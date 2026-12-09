@@ -2,6 +2,14 @@ import { PLACES as P_PARIS } from './places.js';
 import { WALKS as W_PARIS } from './walks.js';
 import { PLACES as P_ROMA, WALKS as W_ROMA } from './roma.js';
 import { PLACES as P_LONDRES, WALKS as W_LONDRES } from './londres.js';
+import * as MADRID from './madrid.js';
+import * as BARCELONA from './barcelona.js';
+import * as VENECIA from './venecia.js';
+import * as BERLIN from './berlin.js';
+import * as PRAGA from './praga.js';
+import * as VIENA from './viena.js';
+import * as LISBOA from './lisboa.js';
+import * as MUNICH from './munich.js';
 import { getRoute } from '../lib/routing.js';
 import { distKm } from '../lib/utils.js';
 
@@ -43,6 +51,14 @@ const DATA = {
   paris: { places: P_PARIS, walks: paris },
   roma: { places: P_ROMA, walks: W_ROMA },
   londres: { places: P_LONDRES, walks: W_LONDRES },
+  madrid: { places: MADRID.PLACES, walks: MADRID.WALKS },
+  barcelona: { places: BARCELONA.PLACES, walks: BARCELONA.WALKS },
+  venecia: { places: VENECIA.PLACES, walks: VENECIA.WALKS },
+  berlin: { places: BERLIN.PLACES, walks: BERLIN.WALKS },
+  praga: { places: PRAGA.PLACES, walks: PRAGA.WALKS },
+  viena: { places: VIENA.PLACES, walks: VIENA.WALKS },
+  lisboa: { places: LISBOA.PLACES, walks: LISBOA.WALKS },
+  munich: { places: MUNICH.PLACES, walks: MUNICH.WALKS },
 };
 
 // Las caminatas recomendadas se tratan como un lugar más: empiezan en el primer punto y terminan en el último

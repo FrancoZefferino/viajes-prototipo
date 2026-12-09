@@ -344,7 +344,7 @@ function legRow(l, fromHotel, back) {
   if (!l) return '';
   const txt = l.mode === 'walk' ? `🚶 ${fmtDur(l.min)} a pie · ${km(l.km)}${l.real ? '' : ' (aprox.)'}`
     : l.mode === 'train' ? `🚆 ~${fmtDur(l.min)} en ${l.label}`
-    : `🚇 ~${fmtDur(l.min)} en metro u ómnibus <i>(estimado)</i>`;
+    : `${l.label === 'vaporetto' ? '⛴️' : '🚇'} ~${fmtDur(l.min)} en ${l.label || 'metro u ómnibus'} <i>(estimado)</i>`;
   const why = l.capped ? ' · para no pasar tu tope de caminata' : l.forced ? ' · elegido por vos' : '';
   const sw = l.mode === 'train' ? '' : `<button class="link sm" onclick="App.legPref('${l.key}','${l.mode === 'walk' ? 'transit' : 'walk'}')">${l.mode === 'walk' ? 'Prefiero transporte' : 'Prefiero caminar'}</button>`
     + (l.forced ? ` <button class="link sm" onclick="App.legPref('${l.key}',null)">Automático</button>` : '');

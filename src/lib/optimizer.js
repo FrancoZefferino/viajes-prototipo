@@ -24,6 +24,7 @@ import { distKm, hm, pathLenKm, projectOnPath, subPath } from './utils.js';
 import { getRoute, getVersion } from './routing.js';
 import { walkLimits, profileFor } from './prefs.js';
 import { jour, dIdx, hotelOf } from './trip.js';
+import { getCity } from '../data/cities.js';
 
 export { walkLimits };
 export const WALK_SPEED = 4.5; // km/h
@@ -67,7 +68,7 @@ export function makeCtx(S, d, extra = {}) {
   }
   for (const [id, m] of Object.entries(tk)) { fixed[id] = m; delete outside[id]; } // con entrada comprada, se entra
   const dt = j ? new Date(j.date + 'T12:00:00') : dateAt(S.trip.start, d);
-  return { fixed, outside, wd: dt.getDay(), month: dt.getMonth() + 1, hotel: hotelOf(d), profile: profileFor(S, j && j.city), prefs: S.legPrefs || {}, startMin: extra.startMin || 0 };
+  return { fixed, outside, wd: dt.getDay(), month: dt.getMonth() + 1, hotel: hotelOf(d), city: j && j.city, profile: profileFor(S, j && j.city), prefs: S.legPrefs || {}, startMin: extra.startMin || 0 };
 }
 
 function baseLeg(a, b) {
@@ -76,14 +77,21 @@ function baseLeg(a, b) {
   const r = getRoute([a, b]);
   return { from: a, to: b, straight, walkKm: r ? r.km : straight * 1.3, real: !!r, key: legKey(a, b), exc: a.access || b.access || null };
 }
+// Cada ciudad puede ajustar el transporte (city.transit: { base, speed, label }) y la caminata (city.walkFactor: subidas)
+let CT = { ...TUNE, label: 'metro u ómnibus', walkFactor: 1 };
+function cityTune(cityId) {
+  const c = getCity(cityId || 'paris'), t = c.transit || {};
+  return { ...TUNE, transitBase: t.base ?? TUNE.transitBase, transitSpeed: t.speed ?? TUNE.transitSpeed, label: t.label || 'metro u ómnibus', walkFactor: c.walkFactor || 1 };
+}
 function setMode(l, mode) {
   l.mode = mode;
-  if (mode === 'walk') { l.km = l.walkKm; l.min = Math.max(1, Math.round(l.walkKm / WALK_SPEED * 60)); }
+  if (mode === 'walk') { l.km = l.walkKm; l.min = Math.max(1, Math.round(l.walkKm / WALK_SPEED * 60 * CT.walkFactor)); }
   else if (mode === 'train') { l.km = l.straight; l.min = l.exc ? l.exc.min : Math.round(20 + l.straight / 35 * 60); l.label = l.exc ? l.exc.label : 'tren'; }
-  else { l.km = l.straight; l.min = Math.round(TUNE.transitBase + l.straight * TUNE.transitDetour / TUNE.transitSpeed * 60); }
+  else { l.km = l.straight; l.min = Math.round(CT.transitBase + l.straight * CT.transitDetour / CT.transitSpeed * 60); l.label = CT.label; }
 }
 
 export function simulate(order, ctx, cache) {
+  CT = cityTune(ctx.city);
   const lim = walkLimits(ctx.profile);
   const its = order.map(id => BY_ID[id]);
   const getLeg = (ka, a, kb, b) => {
@@ -109,8 +117,8 @@ export function simulate(order, ctx, cache) {
     if (l.exc || l.straight > 10) setMode(l, 'train');
     else if (pref && l.straight < 8) { setMode(l, pref); l.forced = true; }
     else {
-      const walkMin = l.walkKm / WALK_SPEED * 60;
-      const tMin = TUNE.transitBase + l.straight * TUNE.transitDetour / TUNE.transitSpeed * 60;
+      const walkMin = l.walkKm / WALK_SPEED * 60 * CT.walkFactor;
+      const tMin = CT.transitBase + l.straight * CT.transitDetour / CT.transitSpeed * 60;
       const walks = l.walkKm <= lim.leg || (l.walkKm <= lim.leg * 1.5 && walkMin - tMin < TUNE.transitSave);
       setMode(l, walks ? 'walk' : 'transit');
     }
@@ -338,7 +346,7 @@ export function quickRouteKm(ids, hotel) {
 const memo = new Map();
 export function planDay(ids, ctx) {
   const key = ids.join(',') + '|' + JSON.stringify(ctx.fixed) + '|' + JSON.stringify(ctx.outside) + '|' + (ctx.hotel ? ctx.hotel.lat + ',' + ctx.hotel.lng : '') +
-    '|' + ctx.profile.fitness + ctx.profile.priority + '|' + JSON.stringify(ctx.prefs) + '|' + ctx.wd + ctx.month + '|' + (ctx.startMin || 0) + '|' + getVersion();
+    '|' + ctx.profile.fitness + ctx.profile.priority + '|' + JSON.stringify(ctx.prefs) + '|' + ctx.wd + ctx.month + '|' + (ctx.startMin || 0) + '|' + (ctx.city || '') + '|' + getVersion();
   if (memo.has(key)) return memo.get(key);
   const r = orderDay(ids, ctx);
   if (memo.size > 400) memo.clear();

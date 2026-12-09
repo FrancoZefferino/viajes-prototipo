@@ -285,7 +285,7 @@ function drawBadges(plans) {
     const el = document.createElement('div');
     el.className = 'tr-mk';
     el.style.setProperty('--c', color);
-    const what = leg.mode === 'train' ? (leg.label || 'tren') : 'metro u ómnibus';
+    const what = leg.mode === 'train' ? (leg.label || 'tren') : (leg.label || 'metro u ómnibus');
     el.title = `En ${what}: ~${leg.min} min` + (leg.mode === 'train' ? '' : ' (estimado)');
     el.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="#fff">${ICONS.excursion}</svg><span>${leg.min}′</span>`;
     const lng = (leg.from.lng + leg.to.lng) / 2, lat = (leg.from.lat + leg.to.lat) / 2;

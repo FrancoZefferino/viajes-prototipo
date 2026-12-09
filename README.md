@@ -1,4 +1,4 @@
-# Viajes — prototipo v9 (París, Roma y Londres)
+# Viajes — prototipo v10 (11 ciudades)
 
 App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lugar, la app calcula el mejor recorrido de cada día y te dice si conviene caminar o tomar transporte.
 
@@ -17,6 +17,11 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: ⚙️ → *Borrar datos de prueba*.
+
+## Qué hay de nuevo en la v10
+
+- **8 ciudades nuevas:** Madrid, Barcelona, Venecia, Berlín, Praga, Viena, Lisboa y Múnich (además de París, Roma y Londres). Cada una tiene entre 35 y 40 lugares (monumentos, museos, parques, tiendas, restaurantes), 5 o 6 caminatas y 3 excursiones de día completo. Horarios, días de cierre y precios son **aproximados**.
+- **Transporte de cada ciudad:** en Venecia el transporte es el **vaporetto** (más lento, así que casi todo se hace a pie); en Lisboa la caminata se calcula un 25 % más lenta por las **subidas**. Praga muestra los precios en **coronas checas (Kč)**.
 
 ## Qué hay de nuevo en la v9
 
