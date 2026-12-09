@@ -58,8 +58,8 @@ export function cleanPrefs(p) {
 }
 
 // Preferencias que valen para el viaje actual (las de la ciudad, si las cambiaste)
-export function profileFor(S) {
-  const c = S.cityPrefs && S.trip && S.cityPrefs[S.trip.city];
+export function profileFor(S, city) {
+  const c = S.cityPrefs && S.trip && S.cityPrefs[city || S.trip.city];
   return c || S.prefs;
 }
 

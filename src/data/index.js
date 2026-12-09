@@ -52,17 +52,22 @@ const asItem = w => {
     open: '00:00', close: '23:59', closed: [], ticket: false, price: 0 };
 };
 
-// ITEMS y BY_ID son los de la ciudad activa. Se rellenan "en el lugar" (los demás archivos guardan la misma referencia).
+// ITEMS: lugares de la ciudad que se está mirando (mapa, Explorar, Caminatas).
+// BY_ID: TODOS los lugares de todas las ciudades (un viaje puede tener varias). Cada lugar sabe su ciudad (it.city).
+// Se rellenan "en el lugar" (los demás archivos guardan la misma referencia).
 export const ITEMS = [];
 export const BY_ID = {};
 export let CITY_ID = null;
+const CITY_ITEMS = {};
+for (const [id, d] of Object.entries(DATA)) {
+  CITY_ITEMS[id] = [...d.places, ...d.walks.map(asItem)].map(it => ({ ...it, city: id }));
+  for (const it of CITY_ITEMS[id]) BY_ID[it.id] = it;
+}
+export const cityItems = id => CITY_ITEMS[id] || [];
 export function setCityData(id) {
-  const d = DATA[id] || DATA.paris;
   CITY_ID = DATA[id] ? id : 'paris';
   ITEMS.length = 0;
-  ITEMS.push(...d.places, ...d.walks.map(asItem));
-  for (const k of Object.keys(BY_ID)) delete BY_ID[k];   // también borra tramos de caminatas y caminatas propias de la ciudad anterior
-  for (const it of ITEMS) BY_ID[it.id] = it;
+  ITEMS.push(...CITY_ITEMS[CITY_ID]);
 }
 setCityData('paris');
 
@@ -77,7 +82,7 @@ export function registerCustomWalk(cw) {
   const A = BY_ID[cw.from], B = BY_ID[cw.to];
   if (!A || !B) return null;
   const it = {
-    id: cw.id, cat: 'paseo', custom: true, from: cw.from, to: cw.to,
+    id: cw.id, cat: 'paseo', custom: true, from: cw.from, to: cw.to, city: A.city,
     name: `Caminata: ${A.name} → ${B.name}`, wiki: null,
     lat: A.lat, lng: A.lng, end: { lat: B.lat, lng: B.lng },
     open: '00:00', close: '23:59', closed: [], ticket: false, price: 0,

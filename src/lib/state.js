@@ -5,7 +5,19 @@ import { defaultPrefs, cleanPrefs } from './prefs.js';
 const KEY = 'viajes-v4';
 
 function defaultStart() { const d = new Date(); d.setDate(d.getDate() + 30); return iso(d); }
-export const freshTrip = (city = 'paris') => ({ city, start: defaultStart(), days: 4, hotel: null });
+const plusDays = (s, n) => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return iso(d); };
+// El viaje: tramos por ciudad (ver lib/trip.js). city = la ciudad que muestra el mapa; start y days se recalculan solos.
+export const freshTrip = (city = 'paris', start = defaultStart(), days = 4) =>
+  ({ city, legs: [{ id: 'L1', city, start, end: plusDays(start, days - 1), hotel: null }], start, days });
+// Viajes guardados antes (una sola ciudad: city, start, days, hotel) → un tramo
+function migrateTrip(t, base) {
+  if (!t) return base;
+  if (Array.isArray(t.legs) && t.legs.length) return { ...base, ...t };
+  const city = t.city || 'paris', start = t.start || base.start, days = Math.max(1, t.days || 4);
+  const f = freshTrip(city, start, days);
+  f.legs[0].hotel = t.hotel || null;
+  return f;
+}
 
 export function freshState() {
   return {
@@ -14,7 +26,7 @@ export function freshState() {
     cityPrefs: {},             // preferencias cambiadas solo para una ciudad: { paris: {...} }
     // Las caminatas (walkShort / walkLong) arrancan apagadas: solo aparecen en el mapa si las activás o las marcás en un día
     filters: { monumento: true, museo: true, parque: true, tienda: true, restaurante: true, walkShort: false, walkLong: false, excursion: true },
-    trip: freshTrip('paris'),   // hotel: { lat, lng, label }
+    trip: freshTrip('paris'),   // legs[].hotel: { lat, lng, label }
     assign: [],          // [{ uid, id, day, time?, outside? }] — un lugar puede estar en más de un día
     customWalks: [],     // [{ id, from, to }] — caminatas creadas por el usuario
     legPrefs: {},        // tramos que el usuario prefiere a pie o en transporte
@@ -32,7 +44,7 @@ function load() {
       const cityPrefs = {};
       for (const [k, v] of Object.entries(o.cityPrefs || {})) cityPrefs[k] = cleanPrefs(v);
       return { ...base, ...o, prefs: cleanPrefs(o.prefs), cityPrefs,
-        trip: { ...base.trip, ...(o.trip || {}) }, filters: { ...base.filters, ...(o.filters || {}) },
+        trip: migrateTrip(o.trip, base.trip), filters: { ...base.filters, ...(o.filters || {}) },
         autoPrefs: { ...base.autoPrefs, ...(o.autoPrefs || {}) } };
     }
   } catch (e) { /* sin almacenamiento disponible */ }

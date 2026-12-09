@@ -13,6 +13,7 @@ import { getCity } from './data/cities.js';
 import { ICONS, iconKey } from './data/icons.js';
 import { getRoute } from './lib/routing.js';
 import { S, UI } from './lib/state.js';
+import { curHotel, hotelOf } from './lib/trip.js';
 
 const STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 const EMPTY = { type: 'FeatureCollection', features: [] };
@@ -231,15 +232,16 @@ function drawMarkers() {
   }
   applyHighlight();
   // alojamiento: ícono de cama, se puede arrastrar para ajustar
-  if (S.trip.hotel) {
+  const hotel = curHotel();   // el alojamiento de la ciudad que se está mirando
+  if (hotel) {
     if (!hotelMarker) {
       const el = document.createElement('div');
       el.className = 'hotel-mk';
       el.title = 'Tu alojamiento (arrastralo para ajustar la ubicación)';
       el.innerHTML = `<div class="hb"><svg viewBox="0 0 24 24" width="21" height="21" fill="#fff">${ICONS.hotel}</svg></div><div class="ht"></div>`;
-      hotelMarker = new maplibregl.Marker({ element: el, anchor: 'bottom', draggable: true }).setLngLat([S.trip.hotel.lng, S.trip.hotel.lat]).addTo(map);
+      hotelMarker = new maplibregl.Marker({ element: el, anchor: 'bottom', draggable: true }).setLngLat([hotel.lng, hotel.lat]).addTo(map);
       hotelMarker.on('dragend', () => { const p = hotelMarker.getLngLat(); handlers.onHotelMoved({ lat: p.lat, lng: p.lng }); });
-    } else hotelMarker.setLngLat([S.trip.hotel.lng, S.trip.hotel.lat]);
+    } else hotelMarker.setLngLat([hotel.lng, hotel.lat]);
     hotelMarker.getElement().style.zIndex = 6;
   } else if (hotelMarker) { hotelMarker.remove(); hotelMarker = null; }
   drawEnd();
@@ -248,7 +250,7 @@ function drawMarkers() {
 // Viendo un día sin alojamiento marcado: una banderita donde termina el recorrido (el comienzo es la parada 1)
 function drawEnd() {
   if (endMarker) { endMarker.remove(); endMarker = null; }
-  if (typeof UI.view !== 'number' || S.trip.hotel || !last) return;
+  if (typeof UI.view !== 'number' || hotelOf(UI.view) || !last) return;
   const p = last.plans.find(x => x.d === UI.view);
   if (!p || p.sim.steps.length < 2) return;
   const s = p.sim.steps[p.sim.steps.length - 1], at = s.it.end || s.it;
@@ -294,7 +296,7 @@ function drawBadges(plans) {
     const color = dayColor(p.d);
     p.sim.steps.forEach((s, i) => {
       if (!s.leg) return;
-      if (i === 0 && S.trip.hotel && !single) return;   // en la vista de todos los días el hotel no se une con líneas
+      if (i === 0 && hotelOf(p.d) && !single) return;   // en la vista de todos los días el hotel no se une con líneas
       add(s.leg, color);
     });
     if (single && p.sim.back) add(p.sim.back, color);
@@ -328,7 +330,7 @@ function buildLines(plans) {
         if (!none || isHl(s.id)) F.push(feat(walkCoords(s.it), { kind: 'path', id: s.id, color, faded, hl: isHl(s.id), ...(faded || isHl(s.id) ? {} : fx(p.d + ':' + i)) }));
       }
       if (none || faded || !s.leg) return;
-      if (i === 0 && S.trip.hotel) { if (single) F.push(feat(legCoords(s.leg), { kind: 'hotel', color, ...fx(p.d + ':' + i) })); return; }
+      if (i === 0 && hotelOf(p.d)) { if (single) F.push(feat(legCoords(s.leg), { kind: 'hotel', color, ...fx(p.d + ':' + i) })); return; }
       F.push(feat(legCoords(s.leg), { kind: s.leg.mode === 'walk' ? 'walk' : 'transit', color, faded: false, ...fx(p.d + ':' + i) }));
     });
     if (!none && !faded && single && p.sim.back) F.push(feat(legCoords(p.sim.back), { kind: 'hotel', color, ...fx(p.d + ':back') }));
@@ -342,7 +344,8 @@ function fitView(plans) {
   const add = p => { b.extend([p.lng, p.lat]); n++; };
   const single = typeof UI.view === 'number';
   plans.forEach(p => { if (single && p.d !== UI.view) return; p.sim.steps.forEach(s => { add(s.it); if (s.it.end) add(s.it.end); }); });
-  if (S.trip.hotel && n) add(S.trip.hotel);
-  if (!n) { map.flyTo({ center: S.trip.hotel ? ll(S.trip.hotel) : cityCenter(), zoom: getCity(S.trip.city).zoom, duration: 600 }); return; }
+  const hotel = curHotel();
+  if (hotel && n) add(hotel);
+  if (!n) { map.flyTo({ center: hotel ? ll(hotel) : cityCenter(), zoom: getCity(S.trip.city).zoom, duration: 600 }); return; }
   map.fitBounds(b, { padding: { top: 130, bottom: 70, left: 70, right: 70 }, maxZoom: 15, duration: 700 });
 }

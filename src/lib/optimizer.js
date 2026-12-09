@@ -23,6 +23,7 @@ import { BY_ID } from '../data/index.js';
 import { distKm, hm, pathLenKm, projectOnPath, subPath } from './utils.js';
 import { getRoute, getVersion } from './routing.js';
 import { walkLimits, profileFor } from './prefs.js';
+import { jour, dIdx, hotelOf } from './trip.js';
 
 export { walkLimits };
 export const WALK_SPEED = 4.5; // km/h
@@ -48,8 +49,10 @@ export function dayIndexOf(start, days, dateStr) {
 export const legKey = (a, b) => a.lat.toFixed(5) + ',' + a.lng.toFixed(5) + '>' + b.lat.toFixed(5) + ',' + b.lng.toFixed(5);
 
 // Contexto de un día: horas fijas (entradas compradas y horas indicadas), lugares "solo por fuera",
-// día de la semana, hotel y preferencias
-export function makeCtx(S, d) {
+// día de la semana, hotel y preferencias. d es una jornada del viaje (ver lib/trip.js).
+// extra.startMin: el día que se cambia de ciudad, la jornada de la segunda ciudad empieza cuando termina la primera.
+export function makeCtx(S, d, extra = {}) {
+  const j = jour(d);
   const fixed = {}, outside = {};
   for (const a of S.assign || []) {
     if (a.day !== d) continue;
@@ -58,13 +61,13 @@ export function makeCtx(S, d) {
   }
   const tk = {};
   for (const t of S.tickets || []) {
-    if (dayIndexOf(S.trip.start, S.trip.days, t.date) !== d) continue;
+    if (dIdx(t.date, t.placeId) !== d) continue;
     const m = hm(t.time);
     if (tk[t.placeId] == null || m < tk[t.placeId]) tk[t.placeId] = m;
   }
   for (const [id, m] of Object.entries(tk)) { fixed[id] = m; delete outside[id]; } // con entrada comprada, se entra
-  const dt = dateAt(S.trip.start, d);
-  return { fixed, outside, wd: dt.getDay(), month: dt.getMonth() + 1, hotel: S.trip.hotel, profile: profileFor(S), prefs: S.legPrefs || {} };
+  const dt = j ? new Date(j.date + 'T12:00:00') : dateAt(S.trip.start, d);
+  return { fixed, outside, wd: dt.getDay(), month: dt.getMonth() + 1, hotel: hotelOf(d), profile: profileFor(S, j && j.city), prefs: S.legPrefs || {}, startMin: extra.startMin || 0 };
 }
 
 function baseLeg(a, b) {
@@ -122,6 +125,7 @@ export function simulate(order, ctx, cache) {
   // 4) horarios
   const fx = Object.values(ctx.fixed);
   let t = Math.min(570, fx.length ? Math.min(...fx) - 20 : 570); // 9:30, o antes si hay una entrada temprano
+  if (ctx.startMin) t = Math.max(t, ctx.startMin);                 // día de cambio de ciudad: después de la otra ciudad
   const dayStart = t;
   let travel = 0, wait = 0, pen = 0;
   const steps = [];
@@ -334,7 +338,7 @@ export function quickRouteKm(ids, hotel) {
 const memo = new Map();
 export function planDay(ids, ctx) {
   const key = ids.join(',') + '|' + JSON.stringify(ctx.fixed) + '|' + JSON.stringify(ctx.outside) + '|' + (ctx.hotel ? ctx.hotel.lat + ',' + ctx.hotel.lng : '') +
-    '|' + ctx.profile.fitness + ctx.profile.priority + '|' + JSON.stringify(ctx.prefs) + '|' + ctx.wd + ctx.month + '|' + getVersion();
+    '|' + ctx.profile.fitness + ctx.profile.priority + '|' + JSON.stringify(ctx.prefs) + '|' + ctx.wd + ctx.month + '|' + (ctx.startMin || 0) + '|' + getVersion();
   if (memo.has(key)) return memo.get(key);
   const r = orderDay(ids, ctx);
   if (memo.size > 400) memo.clear();

@@ -1,4 +1,4 @@
-# Viajes — prototipo v8 (París, Roma y Londres)
+# Viajes — prototipo v9 (París, Roma y Londres)
 
 App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lugar, la app calcula el mejor recorrido de cada día y te dice si conviene caminar o tomar transporte.
 
@@ -17,6 +17,14 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: ⚙️ → *Borrar datos de prueba*.
+
+## Qué hay de nuevo en la v9
+
+- **Un viaje, varias ciudades.** Al elegir una ciudad se abre un **calendario** para marcar el día que llegás y el que te vas. Después podés sumar otra ciudad: en su calendario se ven pintados los días de las demás, con el nombre de la ciudad en cada día.
+- Dos ciudades pueden **compartir un día** (el del cambio de ciudad), pero no más. Ese día tiene las dos jornadas: primero la ciudad que dejás y después la nueva, que empieza cuando termina la otra. Los horarios no se pueden superponer, tampoco entre ciudades. **El traslado no se muestra.**
+- Los días se cuentan por fecha (*Día 6 · París* y *Día 6 · Londres* el día del cambio). Al tocar un día de otra ciudad, el mapa va a esa ciudad. El botón con el nombre de la ciudad (arriba) abre tu viaje: ver otra ciudad, agregar una, cambiar fechas o empezar otro viaje.
+- En **Mi viaje → Ciudades y fechas** cambiás las fechas de cada ciudad, agregás o quitás ciudades. Lo que ya marcaste queda en el mismo día de su ciudad (el Día 2 de París sigue siendo el Día 2 de París).
+- **Alojamiento por ciudad**, y el **armado automático** arma cada ciudad en sus días (el día del cambio pone más o menos la mitad de cosas en cada una).
 
 ## Qué hay de nuevo en la v8
 

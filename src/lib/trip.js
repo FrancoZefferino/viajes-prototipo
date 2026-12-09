@@ -1,0 +1,105 @@
+// =====================================================================
+// VIAJE CON VARIAS CIUDADES
+// El viaje es una lista de tramos: [{ id, city, start, end, hotel }] (fechas 'AAAA-MM-DD', inclusive).
+// Dos tramos pueden compartir UN día (el del cambio de ciudad): ese día tiene dos "jornadas",
+// primero la de la ciudad que dejás y después la de la ciudad a la que llegás. No se dibuja el traslado.
+// Internamente cada jornada es un índice k (0, 1, 2…) y los lugares se asignan a una jornada (a.day = k).
+// Lo que ve la persona es "Día N": N cuenta fechas, así las dos jornadas de un mismo día dicen el mismo número.
+// =====================================================================
+import { S, UI } from './state.js';
+import { BY_ID } from '../data/index.js';
+
+const pad = n => String(n).padStart(2, '0');
+export const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export const addDaysIso = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoOf(d); };
+export const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
+export const legLen = l => daysBetween(l.start, l.end) + 1;
+export const newLegId = () => 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+// colores de cada ciudad del viaje (en el calendario y en la lista de ciudades)
+export const LEG_COLORS = ['#e8590c', '#1971c2', '#2f9e44', '#9c36b5', '#0c8599', '#d6336c', '#5c940d', '#495057'];
+export const legColor = i => LEG_COLORS[i % LEG_COLORS.length];
+
+export const sortLegs = legs => legs.sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end));
+
+export function buildJourneys(legs) {
+  const out = [];
+  legs.forEach((l, li) => { for (let o = 0; o < legLen(l); o++) out.push({ date: addDaysIso(l.start, o), city: l.city, legId: l.id, legIdx: li, off: o }); });
+  out.sort((a, b) => a.date.localeCompare(b.date) || a.legIdx - b.legIdx);
+  const dates = [...new Set(out.map(j => j.date))];
+  out.forEach((j, k) => { j.k = k; j.num = dates.indexOf(j.date) + 1; j.shared = out.filter(x => x.date === j.date).length > 1; });
+  return out;
+}
+
+let J = [], SIG = '';
+const sig = () => JSON.stringify((S.trip.legs || []).map(l => [l.id, l.city, l.start, l.end]));
+// Recalcula las jornadas (y S.trip.days / S.trip.start, que usa el resto de la app) si cambiaron los tramos
+export function syncTrip() {
+  const s = sig();
+  if (s === SIG && S.trip.days === J.length) return J;
+  SIG = s;
+  sortLegs(S.trip.legs);
+  J = buildJourneys(S.trip.legs);
+  S.trip.days = J.length;
+  if (J.length) S.trip.start = J[0].date;
+  if (!S.trip.legs.some(l => l.city === S.trip.city) && S.trip.legs.length) S.trip.city = S.trip.legs[0].city;
+  return J;
+}
+export const journeys = () => syncTrip();
+export const jour = k => syncTrip()[k];
+export const tripDate = k => { const j = jour(k); return new Date((j ? j.date : S.trip.start) + 'T12:00:00'); };
+export const jNum = k => { const j = jour(k); return j ? j.num : k + 1; };
+export const jCity = k => { const j = jour(k); return j ? j.city : S.trip.city; };
+export const legOf = k => { const j = jour(k); return j ? S.trip.legs.find(l => l.id === j.legId) : null; };
+export const hotelOf = k => { const l = legOf(k); return l ? l.hotel || null : null; };
+export const isMulti = () => (S.trip.legs || []).length > 1;
+export const cityOfItem = id => (BY_ID[id] && BY_ID[id].city) || null;
+// Jornadas de una ciudad (índices k)
+export const daysOfCity = city => syncTrip().filter(j => j.city === city).map(j => j.k);
+// La jornada de una fecha: la de la ciudad del lugar si se indica (un día compartido tiene dos jornadas)
+export function dIdx(date, placeId) {
+  const c = placeId ? cityOfItem(placeId) : null;
+  const js = syncTrip().filter(j => j.date === date);
+  const j = (c && js.find(x => x.city === c)) || (c ? null : js[0]);
+  return j ? j.k : -1;
+}
+// El tramo que se está mirando: el del día elegido, o el primero de la ciudad que muestra el mapa
+export function curLeg() {
+  syncTrip();
+  if (typeof UI.view === 'number') { const l = legOf(UI.view); if (l && l.city === S.trip.city) return l; }
+  return S.trip.legs.find(l => l.city === S.trip.city) || S.trip.legs[0] || null;
+}
+export const curHotel = () => { const l = curLeg(); return l ? l.hotel || null : null; };
+
+// Reglas entre tramos: pueden compartir como mucho un día, y solo en el borde (el día que dejás una ciudad y llegás a otra)
+export function legConflict(legs, cand, skipId) {
+  for (const l of legs) {
+    if (l.id === skipId) continue;
+    const a = cand.start > l.start ? cand.start : l.start, b = cand.end < l.end ? cand.end : l.end;
+    if (a > b) continue;                                   // no se tocan
+    const one = a === b && (cand.start === l.end || cand.end === l.start);
+    if (!one) return l;
+  }
+  return null;
+}
+
+// Cambia los tramos y reacomoda los lugares ya marcados: cada uno queda en el mismo día de SU tramo
+// (el "Día 2 de París" sigue siendo el Día 2 de París aunque cambien las fechas).
+// Si el tramo se borró, sus lugares se quitan; si quedó más corto, pasan "fuera del viaje" (con aviso para quitarlos).
+export const OUT_DAY = 9999;
+export function editLegs(fn) {
+  const old = syncTrip().slice();
+  fn(S.trip.legs);
+  sortLegs(S.trip.legs);
+  const now = syncTrip();
+  const legIds = new Set(S.trip.legs.map(l => l.id));
+  let out = 0;
+  S.assign = S.assign.filter(a => {
+    const o = old[a.day];
+    if (!o) return true;                                   // ya estaba fuera del viaje
+    if (!legIds.has(o.legId)) return false;                // se quitó esa ciudad
+    const n = now.find(j => j.legId === o.legId && j.off === o.off);
+    if (n) a.day = n.k; else { a.day = OUT_DAY; out++; }
+    return true;
+  });
+  return { out };
+}
