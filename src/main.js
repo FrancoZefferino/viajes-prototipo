@@ -142,8 +142,8 @@ $('#app').innerHTML = `
   <aside class="panel">
     <div class="grab" id="grab" role="separator" aria-orientation="horizontal" aria-label="Arrastrá para subir o bajar el mapa"><i></i></div>
     <header class="phead">
-      <div class="logo"><span class="logo-mark">V</span>
-        <div><button class="citybtn" id="cityBtn" onclick="App.cityMenu()" title="Ciudades de tu viaje"></button><small>Prototipo · datos de ejemplo</small></div>
+      <div class="logo"><button class="logo-mark" onclick="App.cityMenu()" title="Easy Tripsy · tu viaje y sus ciudades" aria-label="Easy Tripsy: abrir las ciudades de tu viaje"><img src="logo-96.png" alt="Easy Tripsy" width="52" height="52"></button>
+        <div><button class="citybtn" id="cityBtn" onclick="App.cityMenu()" title="Ciudades de tu viaje"></button><small>Easy Tripsy · datos de ejemplo</small></div>
         <button class="btn sm magic" onclick="App.wizard()">✨ Automático</button>
         <button class="gear" onclick="App.settings()" title="Ajustes y preferencias" aria-label="Ajustes">⚙️</button></div>
       <nav class="tabs">
@@ -755,7 +755,7 @@ function openCityPicker(first, ctx = 'new') {
   if (ctx === 'new' && !NT) NT = { legs: [], first };
   const hasTrip = S.assign.length || S.tickets.length;
   const adding = ctx === 'trip' || (NT && NT.legs.length);
-  openModal(`<h2>${first && !adding ? '¡Bienvenido! 👋' : adding ? 'Agregar otra ciudad' : 'Nuevo viaje'}</h2>
+  openModal(`${first && !adding ? `<img class="welcomelogo" src="logo-512.jpg" alt="Easy Tripsy">` : ''}<h2>${first && !adding ? '¡Bienvenido a Easy Tripsy! 👋' : adding ? 'Agregar otra ciudad' : 'Nuevo viaje'}</h2>
     <p class="small">${first && !adding ? 'Armá tu viaje sobre un mapa: marcás los lugares, elegís el día y la app ordena cada jornada para que no pierdas tiempo yendo y viniendo.' : adding ? 'Elegí la ciudad y después sus fechas en el calendario.' : 'Elegí la ciudad y después las fechas. Después podés sumar más ciudades.'}</p>
     <div class="ask" style="margin-top:6px">${adding ? '¿A qué otra ciudad vas?' : '¿Qué ciudad vas a visitar?'}</div>
     ${hasTrip && !first && ctx === 'new' && !adding ? `<div class="flag warn">⚠️ Al empezar un viaje nuevo se borran los lugares, el alojamiento y las entradas de prueba del viaje actual.</div>` : ''}
@@ -866,7 +866,7 @@ function finishNewTrip(legs, p) {
 // Botón de la ciudad (arriba): ver otra ciudad del viaje, editar fechas o empezar otro viaje
 function openCityMenu() {
   const legs = S.trip.legs;
-  openModal(`<h2>📍 Tu viaje</h2>
+  openModal(`<div class="menuhead"><img src="logo-192.png" alt="Easy Tripsy"><h2>Tu viaje</h2></div>
     <div class="legs">${legs.map((l, i) => `<button class="legrow pick ${l.city === S.trip.city ? 'on' : ''}" onclick="App.showCity('${l.city}')">
       <span class="legdot" style="background:${legColor(i)}"></span>
       <div class="grow"><b>${esc(cityName(l.city))}</b><small>${fmtRange(l)} · ${legLen(l)} día${legLen(l) > 1 ? 's' : ''}</small></div>

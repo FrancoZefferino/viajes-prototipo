@@ -27,4 +27,7 @@ await build({
 });
 fs.copyFileSync(root + 'src/style.css', out + 'style.css');
 fs.writeFileSync(out + '.nojekyll', '');
+// imágenes (logo e íconos) de /public
+const pub = root + 'public/';
+if (fs.existsSync(pub)) for (const f of fs.readdirSync(pub)) fs.copyFileSync(pub + f, out + f);
 console.log('Listo: docs/app.js + docs/style.css  (index.html de docs se mantiene)');

@@ -1,4 +1,4 @@
-# Viajes — prototipo v11 (11 ciudades)
+# Easy Tripsy — prototipo v12 (11 ciudades)
 
 App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lugar, la app calcula el mejor recorrido de cada día y te dice si conviene caminar o tomar transporte.
 
@@ -17,6 +17,10 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: ⚙️ → *Borrar datos de prueba*.
+
+## Qué hay de nuevo en la v12
+
+- **Logo de Easy Tripsy** en el encabezado (donde estaba la "V"): al tocarlo se abre el menú de tu viaje para elegir la ciudad. También aparece en la bienvenida, en el menú de ciudades, como ícono de la pestaña del navegador y al agregar la app a la pantalla de inicio del celular. Las imágenes están en `public/`.
 
 ## Qué hay de nuevo en la v11
 
