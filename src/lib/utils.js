@@ -1,4 +1,9 @@
 export const hm = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+// Venecia: en qué isla está un lugar (sin island = la isla grande). En otras ciudades todo es "main".
+export const islandOf = it => (it && it.island) || 'main';
+export const ISLAND_KM = 1.5;   // cruzar a otra isla (vaporetto) "cuesta" como caminar esto de más
+// distancia para comparar recorridos: en línea recta, más el cruce si hay que tomar un vaporetto
+export const hopKm = (a, b) => distKm(a, b) + (islandOf(a) !== islandOf(b) ? ISLAND_KM : 0);
 export const fmt = m => { m = Math.round(m); return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
 export const fmtDur = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h ? `${h} h${r ? ' ' + r + ' min' : ''}` : `${r} min`; };
 let SYM = '€';                                   // moneda de la ciudad activa (€ o £)

@@ -18,6 +18,15 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: ⚙️ → *Borrar datos de prueba*.
 
+## Qué hay de nuevo en la v17
+
+- **Tiendas solo si las pedís**: el armado automático ya no pone compras. Hay un botón «Sumar compras y tiendas» (apagado de entrada) con cuántas por día.
+- **Juntar por cercanía**: si hay lugares a pocas cuadras, el automático arma también una versión que los junta en el mismo día aunque pase tu máximo por día, y te pregunta: «Día 2: 6 monumentos (tu máximo es 4 por día)… ¿Estás de acuerdo?». Si decís que no, respeta tus máximos.
+- **Pasar a tus días lo que les queda al lado**: si algo de lo nuevo queda pegado a un día que armaste vos (por ejemplo San Giorgio frente a San Marcos), te pregunta si lo pasa a ese día.
+- **Sin desvíos grandes**: un lugar poco importante que obliga a ir lejos de todo lo del día se saca.
+- **Venecia**: una caminata ya no «levanta» lugares de otra isla (Giudecca, San Giorgio) como si estuvieran en el camino, y cruzar a otra isla cuenta como más lejos al repartir los días. Las islas quedan después de lo del centro al elegir qué visitar.
+- Los lugares tuyos sin hora van a la mañana cuando el automático completa un día «desde las…».
+
 ## Qué hay de nuevo en la v16
 
 - **Completar un día desde una hora**: en «¿Qué días armo?», un día que ya tiene lugares tuyos se puede **Completar** (deja lo tuyo y suma cosas) o **Rehacer** (lo reemplaza). Por ejemplo: el Louvre a la mañana y el automático arma el resto **desde las 13:00**.

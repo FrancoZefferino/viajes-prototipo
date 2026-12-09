@@ -22,7 +22,7 @@
 // Tiempos de transporte ESTIMADOS hasta conectar la API de Île-de-France Mobilités.
 // =====================================================================
 import { BY_ID } from '../data/index.js';
-import { distKm, hm, pathLenKm, projectOnPath, subPath } from './utils.js';
+import { distKm, hm, pathLenKm, projectOnPath, subPath, islandOf, hopKm } from './utils.js';
 import { getRoute, getVersion } from './routing.js';
 import { walkLimits, profileFor } from './prefs.js';
 import { jour, dIdx, hotelOf } from './trip.js';
@@ -143,7 +143,10 @@ export function simulate(order, ctx, cache) {
   if (ctx.startMin) t = Math.max(t, ctx.startMin);                 // día de cambio de ciudad: después de la otra ciudad
   const AF = ctx.after || {};
   const afterOf = it => AF[it.id] ?? (it.first && it.parent ? AF[it.parent] : undefined);
-  if (its.length && afterOf(its[0]) != null && ctx.fixed[its[0].id] == null) {   // el día arranca más tarde: salís del hotel a tiempo
+  // el día arranca más tarde (todo es "no antes de las…"): salís del hotel a tiempo. Si hay algo tuyo sin esa marca,
+  // el día empieza a la hora de siempre (así lo tuyo va a la mañana y no se gana nada dejándolo para la tarde)
+  const afterAny = it => AF[it.id] ?? (it.parent ? AF[it.parent] : undefined);
+  if (its.length && afterOf(its[0]) != null && ctx.fixed[its[0].id] == null && its.every(it => afterAny(it) != null || ctx.fixed[it.id] != null)) {
     const l0 = legs[0] && !legs[0].none ? legs[0].min : 0;
     t = Math.max(t, afterOf(its[0]) - l0);
   }
@@ -194,6 +197,8 @@ export function permute(n, cb) {
 // Caminatas recomendadas con paradas en el camino
 // ---------------------------------------------------------------------
 const ONWAY_KM = 0.6;        // un lugar a menos de 600 m del trazado se visita durante la caminata (un desvío corto)
+const ONWAY_WATER_KM = 0.25; // en Venecia, menos: 600 m en línea recta suele ser del otro lado del Gran Canal
+const onwayKm = W => (getCity(W.city || 'paris').transit || {}).water ? ONWAY_WATER_KM : ONWAY_KM;
 const MIN_SEG_KM = 0.15;     // no se crean tramos más cortos que esto
 const ONWAY_CATS = ['monumento', 'museo', 'parque', 'tienda', 'restaurante'];
 
@@ -260,7 +265,8 @@ export function makeBlocks(ids, ctx = {}) {
       for (const w of walks) {
         const pr = projectOnPath(BY_ID[w].path, it);
         if ((after[id] || 0) !== (after[w] || 0)) continue;   // lo que ya tenías y lo que se suma después no se mezclan en una caminata
-        if (pr.dist <= ONWAY_KM && (!best || pr.dist < best.pr.dist)) best = { w, pr };
+        if (islandOf(it) !== islandOf(BY_ID[w])) continue;     // Venecia: lo que está en otra isla no queda "en el camino" (hay agua en el medio)
+        if (pr.dist <= onwayKm(BY_ID[w]) && (!best || pr.dist < best.pr.dist)) best = { w, pr };
       }
       if (best) near.get(best.w).push({ id, t: best.pr.t });
     }
@@ -330,19 +336,20 @@ export function orderDay(ids, ctx) {
 export function quickRouteKm(ids, hotel) {
   const blocks = makeBlocks(ids, { fixed: {} });
   if (blocks.length < 2 && !hotel) return 0;
-  const inner = b => { let d = 0; for (let i = 1; i < b.length; i++) d += distKm(exitOf([b[i - 1]]), BY_ID[b[i]]); return d; };
+  const exitPt = b => { const l = BY_ID[b[b.length - 1]]; return l.end ? { lat: l.end.lat, lng: l.end.lng, island: l.island } : l; };
+  const inner = b => { let d = 0; for (let i = 1; i < b.length; i++) d += hopKm(exitPt([b[i - 1]]), BY_ID[b[i]]); return d; };
   const conn = (order) => {
     let d = 0, pos = hotel || null;
-    for (const b of order) { d += inner(b); if (pos) d += distKm(pos, entryOf(b)); pos = exitOf(b); }
-    if (hotel && order.length) d += distKm(pos, hotel);
+    for (const b of order) { d += inner(b); if (pos) d += hopKm(pos, entryOf(b)); pos = exitPt(b); }
+    if (hotel && order.length) d += hopKm(pos, hotel);
     return d;
   };
   const left = blocks.slice(), ord = [];
   let pos = hotel || entryOf(left[0]);
   while (left.length) {
     let bi = 0, bv = null, bd = Infinity;
-    left.forEach((b, i) => [b, b.alt].filter(Boolean).forEach(v => { const d = distKm(pos, entryOf(v)); if (d < bd) { bd = d; bi = i; bv = v; } }));
-    left.splice(bi, 1); ord.push(bv); pos = exitOf(bv);
+    left.forEach((b, i) => [b, b.alt].filter(Boolean).forEach(v => { const d = hopKm(pos, entryOf(v)); if (d < bd) { bd = d; bi = i; bv = v; } }));
+    left.splice(bi, 1); ord.push(bv); pos = exitPt(bv);
   }
   let best = ord, bc = conn(ord), improved = true, guard = 0;
   while (improved && guard++ < 20) {
