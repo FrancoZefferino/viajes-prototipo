@@ -81,7 +81,7 @@ function baseLeg(a, b) {
 let CT = { ...TUNE, label: 'metro u ómnibus', walkFactor: 1 };
 function cityTune(cityId) {
   const c = getCity(cityId || 'paris'), t = c.transit || {};
-  return { ...TUNE, transitBase: t.base ?? TUNE.transitBase, transitSpeed: t.speed ?? TUNE.transitSpeed, label: t.label || 'metro u ómnibus', walkFactor: c.walkFactor || 1 };
+  return { ...TUNE, transitBase: t.base ?? TUNE.transitBase, transitSpeed: t.speed ?? TUNE.transitSpeed, label: t.label || 'metro u ómnibus', walkFactor: c.walkFactor || 1, water: !!t.water };
 }
 function setMode(l, mode) {
   l.mode = mode;
@@ -106,7 +106,7 @@ export function simulate(order, ctx, cache) {
   let pos = ctx.hotel, posK = 'H';
   for (const it of its) {
     legs.push(pos ? getLeg(posK, pos, it.id, it) : null);
-    if (it.end) { pos = { lat: it.end.lat, lng: it.end.lng, access: it.access }; posK = it.id + '@e'; }
+    if (it.end) { pos = { lat: it.end.lat, lng: it.end.lng, access: it.access, island: it.island }; posK = it.id + '@e'; }
     else { pos = it; posK = it.id; }
   }
   const back = ctx.hotel && its.length ? getLeg(posK, pos, 'H', ctx.hotel) : null;
@@ -114,7 +114,10 @@ export function simulate(order, ctx, cache) {
   // 2) a pie o transporte: caminás hasta tu límite; un poco más lejos también si el transporte casi no ahorra tiempo
   for (const l of all) {
     const pref = ctx.prefs[l.key];
-    if (l.exc || l.straight > 10) setMode(l, 'train');
+    const otherIsland = CT.water && (l.from.island || 'main') !== (l.to.island || 'main');   // Venecia: entre islas no se camina
+    if (l.exc && !/vaporetto|barco/.test(l.exc.label)) setMode(l, 'train');          // excursión en tren
+    else if (otherIsland || l.exc) { setMode(l, 'transit'); l.boat = CT.water; }       // excursión en barco o cambio de isla
+    else if (l.straight > 10 && !CT.water) setMode(l, 'train');
     else if (pref && l.straight < 8) { setMode(l, pref); l.forced = true; }
     else {
       const walkMin = l.walkKm / WALK_SPEED * 60 * CT.walkFactor;

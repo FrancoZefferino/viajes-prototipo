@@ -3,7 +3,7 @@
 // como "próximamente". Para sumar una ciudad: cargar sus lugares, caminatas y
 // excursiones (como en roma.js) y registrarla en data/index.js, poner ready: true,
 // y completar viewbox/cc (para buscar el hotel por dirección).
-// transit (opcional): cómo es el transporte de la ciudad { base: minutos fijos, speed: km/h, label }. walkFactor: subidas (1.25 = 25 % más lento a pie).
+// transit (opcional): cómo es el transporte de la ciudad { base: minutos fijos, speed: km/h, label, water: entre islas siempre en barco }. walkFactor: subidas (1.25 = 25 % más lento a pie).
 // =====================================================================
 export const CITIES = [
   { id: 'paris',     name: 'París',     country: 'Francia',      ready: true,  center: [2.3364, 48.8606], zoom: 12.4, blurb: 'Torre Eiffel, Louvre, Montmartre y más', cur: '€', wikiWord: 'Paris', cc: 'fr', viewbox: '2.15,48.95,2.55,48.75' },
@@ -13,7 +13,7 @@ export const CITIES = [
   { id: 'barcelona', name: 'Barcelona', country: 'España',       ready: true,  center: [2.1734, 41.3851], zoom: 12.6, blurb: 'Gaudí, el Barrio Gótico y el mar', cur: '€', wikiWord: 'Barcelona', cc: 'es', viewbox: '2.05,41.47,2.25,41.32' },
   { id: 'munich',    name: 'Múnich',    country: 'Alemania',     ready: true,  center: [11.5755, 48.1374], zoom: 12.8, blurb: 'Marienplatz, cervecerías y el Jardín Inglés', cur: '€', wikiWord: 'Munich', cc: 'de', viewbox: '11.40,48.25,11.75,48.06' },
   { id: 'berlin',    name: 'Berlín',    country: 'Alemania',     ready: true,  center: [13.3950, 52.5150], zoom: 12.2, blurb: 'Brandeburgo, el Muro y la Isla de los Museos', cur: '€', wikiWord: 'Berlin', cc: 'de', viewbox: '13.20,52.60,13.60,52.42' },
-  { id: 'venecia',   name: 'Venecia',   country: 'Italia',       ready: true,  center: [12.3350, 45.4370], zoom: 13.6, blurb: 'San Marcos, canales y las islas de la laguna', cur: '€', wikiWord: 'Venice', cc: 'it', viewbox: '12.28,45.46,12.38,45.41', transit: { base: 12, speed: 10, label: 'vaporetto' } },
+  { id: 'venecia',   name: 'Venecia',   country: 'Italia',       ready: true,  center: [12.3650, 45.4540], zoom: 12.4, blurb: 'San Marcos, canales y las islas de la laguna', cur: '€', wikiWord: 'Venice', cc: 'it', viewbox: '12.28,45.51,12.44,45.39', transit: { base: 12, speed: 13, label: 'vaporetto', water: true } },
   { id: 'amsterdam', name: 'Ámsterdam', country: 'Países Bajos', ready: false, center: [4.9041, 52.3676], zoom: 12.6 },
   { id: 'lisboa',    name: 'Lisboa',    country: 'Portugal',     ready: true,  center: [-9.1393, 38.7123], zoom: 12.8, blurb: 'Alfama, Belém, miradores y tranvías', cur: '€', wikiWord: 'Lisbon', cc: 'pt', viewbox: '-9.25,38.80,-9.08,38.68', walkFactor: 1.25, transit: { label: 'metro, tranvía u ómnibus' } },
   { id: 'praga',     name: 'Praga',     country: 'Chequia',      ready: true,  center: [14.4180, 50.0870], zoom: 13, blurb: 'El castillo, el Puente de Carlos y la Ciudad Vieja', cur: 'Kč', fx: 25, wikiWord: 'Prague', cc: 'cz', viewbox: '14.30,50.13,14.52,50.03' },

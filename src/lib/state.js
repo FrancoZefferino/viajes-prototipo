@@ -24,14 +24,15 @@ export function freshState() {
     onboarded: false,          // ¿ya contestó las preguntas iniciales?
     prefs: defaultPrefs(),     // preferencias generales
     cityPrefs: {},             // preferencias cambiadas solo para una ciudad: { paris: {...} }
-    // Las caminatas (walkShort / walkLong) arrancan apagadas: solo aparecen en el mapa si las activás o las marcás en un día
-    filters: { monumento: true, museo: true, parque: true, tienda: true, restaurante: true, walkShort: false, walkLong: false, excursion: true },
+    // Los restaurantes y las caminatas (walkShort / walkLong) arrancan apagados: solo aparecen en el mapa si las activás o las marcás en un día
+    filters: { monumento: true, museo: true, parque: true, tienda: true, restaurante: false, walkShort: false, walkLong: false, excursion: true },
     trip: freshTrip('paris'),   // legs[].hotel: { lat, lng, label }
     assign: [],          // [{ uid, id, day, time?, outside? }] — un lugar puede estar en más de un día
     customWalks: [],     // [{ id, from, to }] — caminatas creadas por el usuario
     legPrefs: {},        // tramos que el usuario prefiere a pie o en transporte
     tickets: [],
     autoPrefs: { excursions: [], must: [] },
+    restOff: true,       // (v13) los restaurantes arrancan ocultos en el mapa
   };
 }
 
@@ -45,7 +46,9 @@ function load() {
       for (const [k, v] of Object.entries(o.cityPrefs || {})) cityPrefs[k] = cleanPrefs(v);
       return { ...base, ...o, prefs: cleanPrefs(o.prefs), cityPrefs,
         trip: migrateTrip(o.trip, base.trip), filters: { ...base.filters, ...(o.filters || {}) },
-        autoPrefs: { ...base.autoPrefs, ...(o.autoPrefs || {}) } };
+        autoPrefs: { ...base.autoPrefs, ...(o.autoPrefs || {}) },
+        // una sola vez: los restaurantes pasan a estar ocultos (como las caminatas)
+        ...(o.restOff ? {} : { restOff: true, filters: { ...base.filters, ...(o.filters || {}), restaurante: false } }) };
     }
   } catch (e) { /* sin almacenamiento disponible */ }
   return base;

@@ -98,7 +98,7 @@ function deleteCustomWalk(id) {
 }
 // Los filtros del mapa siguen tus intereses (lo que dijiste que "No" te interesa se oculta). Las caminatas no se tocan.
 function applyInterestFilters(p) {
-  for (const c of ['monumento', 'museo', 'parque', 'restaurante', 'tienda']) S.filters[c] = p.interests[c] !== 'none';
+  for (const c of ['monumento', 'museo', 'parque', 'tienda']) S.filters[c] = p.interests[c] !== 'none';   // restaurantes y caminatas: solo si los marcás
 }
 
 let PLANS = [];
@@ -212,7 +212,7 @@ function renderFilters() {
       <div class="fall"><button class="link" onclick="App.filterAll(true)">Marcar todos</button><button class="link" onclick="App.filterAll(false)">Desmarcar todos</button></div>
       ${FILTERS.map(f => `<label class="frow"><input type="checkbox" ${S.filters[f.key] ? 'checked' : ''} onchange="App.filter('${f.key}')">
         <span class="dot" style="background:${f.color}"></span><span class="fl">${f.icon} ${f.label}</span>${f.hint ? `<small>${f.hint}</small>` : ''}</label>`).join('')}
-      <div class="fnote">Las caminatas empiezan desmarcadas: marcalas para verlas en el mapa. Lo que ya pusiste en un día siempre se ve.</div>
+      <div class="fnote">Los restaurantes y las caminatas empiezan desmarcados: marcalos para verlos en el mapa. Lo que ya pusiste en un día siempre se ve.</div>
     </div>` : ''}</div>`;
 }
 function renderDaybar() {
@@ -255,10 +255,11 @@ function renderExploreList() {
   const q = norm(UI.q.trim());
   let html = '';
   for (const [cat, c] of Object.entries(CATS)) {
-    if (cat === 'paseo' || !S.filters[cat]) continue;
+    if (cat === 'paseo' || (!S.filters[cat] && cat !== 'restaurante')) continue;   // los restaurantes siempre en la lista, con su interruptor del mapa
     const list = ITEMS.filter(it => it.cat === cat && (!q || norm(it.name).includes(q)));
     if (!list.length) continue;
-    html += `<div class="group"><div class="ghead"><span class="dot" style="background:${c.color}"></span>${c.icon} ${c.plural} <small>${list.length}</small></div>
+    const sw = cat === 'restaurante' ? `<label class="switch" title="Mostrar en el mapa"><input type="checkbox" ${S.filters.restaurante ? 'checked' : ''} onchange="App.filter('restaurante')"><span></span><em>Ver en el mapa</em></label>` : '';
+    html += `<div class="group"><div class="ghead"><span class="dot" style="background:${c.color}"></span>${c.icon} ${c.plural} <small>${list.length}</small>${sw}</div>
       ${list.map(it => placeRow(it, it.cat === 'excursion' ? `Día completo · ${it.access.label}` : `${fmtDur(it.visit)}${it.ticket ? ' · con entrada' : ''}`)).join('')}</div>`;
   }
   $('#elist').innerHTML = html || `<div class="empty">No hay resultados. Revisá los filtros del mapa.</div>`;
@@ -358,7 +359,7 @@ function legRow(l, fromHotel, back, tour) {
     : l.mode === 'train' ? `🚆 ~${fmtDur(l.min)} en ${l.label}`
     : `${l.label === 'vaporetto' ? '⛴️' : '🚇'} ~${fmtDur(l.min)} en ${l.label || 'metro u ómnibus'} <i>(estimado)</i>`;
   const why = l.capped ? ' · para no pasar tu tope de caminata' : l.forced ? ' · elegido por vos' : '';
-  const sw = l.mode === 'train' ? '' : `<button class="link sm" onclick="App.legPref('${l.key}','${l.mode === 'walk' ? 'transit' : 'walk'}')">${l.mode === 'walk' ? 'Prefiero transporte' : 'Prefiero caminar'}</button>`
+  const sw = l.mode === 'train' || l.boat ? '' : `<button class="link sm" onclick="App.legPref('${l.key}','${l.mode === 'walk' ? 'transit' : 'walk'}')">${l.mode === 'walk' ? 'Prefiero transporte' : 'Prefiero caminar'}</button>`
     + (l.forced ? ` <button class="link sm" onclick="App.legPref('${l.key}',null)">Automático</button>` : '');
   return `<div class="legline">${fromHotel ? '<span class="lh">desde el alojamiento</span> ' : back ? '<span class="lh">vuelta al alojamiento</span> ' : ''}${txt}${why} ${sw}</div>`;
 }
@@ -566,7 +567,8 @@ function openItem(id, fly) {
       ${it.cat === 'excursion' ? `<button class="btn" onclick="App.compare('${id}')">🚌 Ver excursiones organizadas</button>` : it.ticket ? `<button class="btn" onclick="App.compare('${id}')">🎟️ Ver entradas</button>` : ''}
       ${!it.path && !it.custom && it.cat !== 'excursion' ? `<button class="btn line" onclick="App.walkFrom('${id}')">🚶 Caminar desde acá hasta…</button>` : ''}
       ${it.custom ? `<button class="btn line danger" onclick="App.deleteWalk('${id}')">Eliminar caminata</button>` : ''}
-    </div>`, 'pop');
+    </div>
+    <div class="popdone"><button class="btn block done" onclick="App.close()">Listo</button></div>`, 'pop');
   renderPopDays(id);
   if (it.wiki) loadPhotos(it).then(urls => {
     const el = $('#photos');
