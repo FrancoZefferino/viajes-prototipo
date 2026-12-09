@@ -85,6 +85,7 @@ function requestRoutesForView() {
 $('#app').innerHTML = `
 <div class="app">
   <aside class="panel">
+    <div class="grab" id="grab" role="separator" aria-orientation="horizontal" aria-label="Arrastrá para subir o bajar el mapa"><i></i></div>
     <header class="phead">
       <div class="logo"><span class="logo-mark">V</span>
         <div><button class="citybtn" id="cityBtn" onclick="App.newTrip()" title="Cambiar de ciudad o empezar un viaje nuevo"></button><small>Prototipo · datos de ejemplo</small></div>
@@ -107,6 +108,7 @@ $('#app').innerHTML = `
     <div class="ov ov-bl" id="legend"></div>
     <div class="ov ov-tc" id="banner"></div>
   </main>
+  <button class="seemap" id="seemap" onclick="App.seeMap()">🗺️ Ver mapa</button>
 </div>
 <div class="mback" id="mback" onclick="App.close()"></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
@@ -659,7 +661,8 @@ function finishNewTrip(id, p) {
 /* --- armado automático --- */
 // Imprescindibles: lo que se marca acá entra sí o sí en el viaje (se elige por tipo de lugar, de a varios tipos)
 let WZ = { must: new Set(), open: false, cat: 'monumento' };
-const MUST_CATS = ['monumento', 'museo', 'parque', 'paseo', 'restaurante', 'tienda'];
+const MUST_CATS = ['monumento', 'museo', 'parque', 'paseo', 'tienda'];   // sin restaurantes: no se arman solos
+const AUTO_CATS = INTEREST_CATS.filter(c => c !== 'restaurante');
 const mustList = c => ITEMS.filter(it => it.cat === c);
 function renderMust() {
   const box = $('#mustbox'), btn = $('#mustbtn'); if (!box || !btn) return;
@@ -683,7 +686,7 @@ function renderMust() {
 const mustChip = id => { const it = BY_ID[id]; return it ? `<button class="mchip" onclick="App.mustPick('${id}')" title="Quitar">${CATS[it.cat].icon} ${esc(it.name.length > 30 ? it.name.slice(0, 29) + '…' : it.name)} <b>✕</b></button>` : ''; };
 
 function openWizard() {
-  WZ = { must: new Set(((S.autoPrefs && S.autoPrefs.must) || []).filter(id => BY_ID[id])), open: false, cat: 'monumento' };
+  WZ = { must: new Set(((S.autoPrefs && S.autoPrefs.must) || []).filter(id => BY_ID[id] && BY_ID[id].cat !== 'restaurante')), open: false, cat: 'monumento' };
   const p = prof(), per = perDayFrom(p.interests);
   const sel = (k, v) => `<select id="w_${k}">${[0, 1, 2, 3, 4].map(n => `<option ${n === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
   openModal(`<h2>✨ Armar mi viaje automáticamente</h2>
@@ -693,7 +696,8 @@ function openWizard() {
       <label class="field">¿Cuántos días vas a estar?<select id="w_days">${[...Array(30)].map((_, i) => `<option ${i + 1 === S.trip.days ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label>
     </div>
     <h3>¿Qué te gustaría hacer? <small class="small">(máximo por día, según tus preferencias)</small></h3>
-    <div class="wgrid">${INTEREST_CATS.map(k => `<label class="wcell"><span>${CATS[k].icon} ${CATS[k].plural}</span>${sel(k, per[k])}</label>`).join('')}</div>
+    <div class="wgrid">${AUTO_CATS.map(k => `<label class="wcell"><span>${CATS[k].icon} ${CATS[k].plural}</span>${sel(k, per[k])}</label>`).join('')}</div>
+    <p class="small" style="margin:6px 0 0">🍴 Los restaurantes no se agregan solos: los ves en el mapa y en Explorar, y los sumás a tu día cuando quieras.</p>
     <h3>Excursiones de día completo</h3>
     <div class="checks">${EXCURSIONS.map(e => `<label><input type="checkbox" class="w_exc" value="${e.id}" ${S.autoPrefs.excursions.includes(e.id) ? 'checked' : ''}> ${e.name}${e.months ? ' <small>(abr–oct)</small>' : ''}</label>`).join('')}</div>
     <h3>Imprescindibles</h3>
@@ -707,7 +711,7 @@ function openWizard() {
 }
 function runWizard() {
   const start = $('#w_start').value || S.trip.start, days = +$('#w_days').value;
-  const perDay = Object.fromEntries(INTEREST_CATS.map(k => [k, +$('#w_' + k).value]));
+  const perDay = Object.fromEntries(AUTO_CATS.map(k => [k, +$('#w_' + k).value]));
   const excursions = [...document.querySelectorAll('.w_exc:checked')].map(x => x.value);
   const pace = (document.querySelector('input[name=w_pace]:checked') || {}).value || 'normal';
   S.trip.start = start; S.trip.days = days;
@@ -864,6 +868,7 @@ window.App = {
   filterAll(on) { for (const f of FILTERS) S.filters[f.key] = on; afterFilterChange(); },
   filterMenu() { UI.filtersOpen = !UI.filtersOpen; renderFilters(); },
   togglePanel() { setCollapsed(!UI.collapsed); },
+  seeMap() { setSheet('default'); },
   // lista ↔ mapa
   hover(id) {
     if (UI.hover === id) return;
@@ -1046,6 +1051,67 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', e => {
   if (UI.filtersOpen && !e.composedPath().some(el => el.id === 'filters')) { UI.filtersOpen = false; renderFilters(); }   // (composedPath: el menú se redibuja al marcar y el clic ya no 'está' dentro)
 });
+
+/* ---------------- celular: manija para subir o bajar el mapa ---------------- */
+// Una línea entre el mapa y el panel. Arrastrándola hacia arriba el mapa se achica hasta quedar solo el texto
+// (aparece «Ver mapa»); hacia abajo queda solo el mapa y la manija sigue visible abajo para volver a levantarla.
+// Modos: 'default' (55 % de alto, como siempre), 'text' (sin mapa), 'map' (solo mapa), 'manual' (la altura que dejó el usuario).
+const GRAB_H = 32, DEFAULT_RATIO = 0.55;
+const SHEET = { mode: 'default', ratio: DEFAULT_RATIO };
+const isMobile = () => window.matchMedia('(max-width: 900px)').matches;
+const appH = () => document.querySelector('.app').clientHeight || window.innerHeight;
+const mapPx = () => document.querySelector('.mapwrap').getBoundingClientRect().height;
+let sheetRaf = 0;
+function applySheet(px) {
+  const app = document.querySelector('.app'), H = appH();
+  if (px == null) px = SHEET.mode === 'text' ? 0 : SHEET.mode === 'map' ? H - GRAB_H : H * (SHEET.mode === 'default' ? DEFAULT_RATIO : SHEET.ratio);
+  px = Math.max(0, Math.min(H - GRAB_H, Math.round(px)));
+  app.style.setProperty('--mapH', px + 'px');
+  app.classList.toggle('s-text', px === 0);
+  app.classList.toggle('s-map', px >= H - GRAB_H);
+  app.classList.toggle('s-small', px < 170);
+  app.classList.toggle('s-tiny', px < 90);
+  cancelAnimationFrame(sheetRaf); sheetRaf = requestAnimationFrame(resizeMap);
+}
+function setSheet(mode, ratio) {
+  SHEET.mode = mode; if (ratio != null) SHEET.ratio = ratio;
+  applySheet();
+  [80, 300, 600].forEach(ms => setTimeout(resizeMap, ms));   // el mapa se reacomoda cuando termina la animación
+}
+(function initGrab() {
+  const g = $('#grab'), app = document.querySelector('.app');
+  let d = null;
+  const release = () => { g.classList.remove('on'); app.classList.remove('dragging'); };
+  g.addEventListener('pointerdown', e => {
+    if (!isMobile() || e.button) return;
+    try { g.setPointerCapture(e.pointerId); } catch (_) {}
+    d = { y0: e.clientY, h0: mapPx(), from: SHEET.mode, moved: false, done: false };
+    g.classList.add('on'); app.classList.add('dragging');
+  });
+  g.addEventListener('pointermove', e => {
+    if (!d || d.done) return;
+    const dy = e.clientY - d.y0;
+    if (Math.abs(dy) > 5) d.moved = true;
+    if (!d.moved) return;
+    if (d.from === 'map' && dy < 0) { d.done = true; release(); setSheet('default'); return; }   // desde «solo mapa»: al levantarla vuelve a la altura de siempre
+    SHEET.mode = 'manual'; SHEET.ratio = Math.max(0, Math.min(1, (d.h0 + dy) / appH()));
+    applySheet(d.h0 + dy);
+  });
+  const up = () => {
+    if (!d) return;
+    const x = d; d = null; release();
+    if (x.done) return;
+    if (!x.moved) { if (x.from === 'map' || x.from === 'text') setSheet('default'); return; }   // un toque en la manija: de vuelta a la altura de siempre
+    const H = appH(), px = mapPx(), min = Math.max(70, H * 0.1);
+    if (px < min) setSheet('text');                         // casi sin mapa → solo texto
+    else if (H - GRAB_H - px < min) setSheet('map');        // casi sin lista → solo mapa
+    else setSheet('manual', px / H);
+  };
+  g.addEventListener('pointerup', up);
+  g.addEventListener('pointercancel', up);
+  window.addEventListener('resize', () => applySheet());
+  applySheet();
+})();
 
 /* ---------------- inicio ---------------- */
 initMap($('#map'), {

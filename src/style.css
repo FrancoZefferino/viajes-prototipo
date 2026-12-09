@@ -227,7 +227,7 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
 
 /* ---------- pantallas angostas ---------- */
 @media (max-width: 900px) {
-  .app { grid-template-columns: 1fr; grid-template-rows: 55vh 1fr; }
+  .app { grid-template-columns: 1fr; grid-template-rows: var(--mapH, 55vh) 1fr; height: 100vh; height: 100dvh; }
   .panel { order: 2; border-right: 0; border-top: 1px solid var(--line); }
   .ov-tr { top: auto; bottom: 18px; right: 56px; left: 12px; max-width: none; }
   .ov-bl { display: none; }
@@ -359,6 +359,23 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
   .ptoggle .pt-d { display: none; }
   .ptoggle .pt-m { display: inline; }
   .fmenu { width: min(276px, calc(100vw - 24px)); max-height: 46vh; }
+}
+
+/* ---------- v7: manija para subir o bajar el mapa (celular) ---------- */
+.grab, .seemap { display: none; }
+@media (max-width: 900px) {
+  .app.dragging { transition: none; }
+  .panel { box-shadow: 0 -3px 14px rgba(0,0,0,.16); }
+  .mapwrap { overflow: hidden; }
+  .grab { display: flex; align-items: center; justify-content: center; flex: none; height: 32px; background: var(--card); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; cursor: grab; }
+  .grab i { display: block; width: 54px; height: 6px; border-radius: 3px; background: #d4d5da; box-shadow: 0 1px 3px rgba(0,0,0,.4); transition: background .12s, transform .12s; }
+  .grab.on { cursor: grabbing; }
+  .grab.on i { background: #7b7e86; transform: scaleX(1.1); }
+  .app.collapsed .grab { display: none; }
+  .app.s-small .ov-tr { display: none; }
+  .app.s-tiny .ov, .app.s-tiny .ptoggle { display: none; }
+  .seemap { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 20; align-items: center; gap: 6px; height: 44px; padding: 0 20px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 700; font-size: 15px; box-shadow: 0 4px 16px rgba(0,0,0,.3); }
+  .app.s-text:not(.collapsed) .seemap { display: inline-flex; }
 }
 
 /* imprimir / guardar como PDF: solo la entrada */

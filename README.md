@@ -1,4 +1,4 @@
-# Viajes — prototipo v6 (París, Roma y Londres)
+# Viajes — prototipo v7 (París, Roma y Londres)
 
 App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lugar, la app calcula el mejor recorrido de cada día y te dice si conviene caminar o tomar transporte.
 
@@ -18,10 +18,18 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: ⚙️ → *Borrar datos de prueba*.
 
+## Qué hay de nuevo en la v7
+
+- **Celular: manija entre el mapa y la lista.** Una línea gris claro con sombra, justo arriba del nombre de la ciudad. Al apretarla se oscurece.
+  - *Arrastrar hacia arriba:* el mapa se achica y puede quedar solo el texto; cuando no se ve el mapa aparece el botón **Ver mapa**.
+  - *Arrastrar hacia abajo:* queda solo el mapa y la manija sigue visible abajo del todo. Si la levantás, vuelve sola a la altura de siempre (55 %); después se ajusta a mano.
+  - Un toque en la manija (desde solo texto o solo mapa) también vuelve a la altura de siempre. El botón **Ocultar lista** sigue como estaba.
+- **Los restaurantes ya no se arman solos** en *✨ Automático* (el motor no distingue bien qué es cada uno y a veces mandaba de restaurante en restaurante). Siguen en el mapa y en Explorar para sumarlos a mano, y ya no están en «Imprescindibles» ni en el máximo por día.
+
 ## Qué hay de nuevo en la v6
 
 - **Roma y Londres ya están disponibles** (además de París): al tocar el nombre de la ciudad, arriba a la izquierda, o al empezar un viaje nuevo. Cada ciudad trae sus lugares por categoría, 3 excursiones de día completo y 8 caminatas recomendadas. Roma tiene 42 lugares (con las excursiones) y Londres 47, más 8 caminatas cada una, y todo cambia con la ciudad: la lista, el mapa, las caminatas, las fotos, la moneda (€ en Roma, £ en Londres) y la búsqueda del hotel (limitada al país).
-- **⭐ ¿Qué cosas no pueden faltar?** (en *✨ Automático*): elegís un tipo de lugar (monumentos, museos, parques, caminatas, restaurantes, tiendas), marcás lo que quieras y podés combinar varios tipos. Lo marcado entra sí o sí en el viaje, aunque pase el máximo por día: el armado lo acomoda donde menos recorrido agrega y avisa si algún día quedó largo o si un lugar está cerrado todos los días de tu viaje. Se guarda para la próxima vez.
+- **⭐ ¿Qué cosas no pueden faltar?** (en *✨ Automático*): elegís un tipo de lugar (monumentos, museos, parques, caminatas, tiendas), marcás lo que quieras y podés combinar varios tipos. Lo marcado entra sí o sí en el viaje, aunque pase el máximo por día: el armado lo acomoda donde menos recorrido agrega y avisa si algún día quedó largo o si un lugar está cerrado todos los días de tu viaje. Se guarda para la próxima vez.
 - **Quitar del día:** cada parada del itinerario tiene un botón rojo **Quitar** contra la derecha (a la altura de *Indicar hora*). Pide confirmación: "¿Estás seguro de que querés quitar Campo de Marte del Día 1?". Si tenías una entrada comprada para ese día, avisa que no se cancela.
 - **Horarios superpuestos:** si una hora indicada, una entrada comprada o una entrada cargada a mano pisa el horario de otro lugar del mismo día, aparece el aviso *"Se superponen los horarios de X y Y"*, no se guarda el cambio y vuelve al último horario que probaste (marcado en rojo) para que elijas otro.
 - **Pestañas:** las principales (Explorar, Caminatas, Mi viaje, Entradas) son más blancas, y las de los días (Todos, Día 1, Día 2…) quedan en blanco y pasan a un gris muy suave al pasar el cursor.

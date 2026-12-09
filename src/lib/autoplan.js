@@ -13,9 +13,11 @@
 //     si un día cruza por donde otro va a comer, ese lugar se pasa al día que
 //     ya anda por ahí (y una caminata recomendada cuenta los lugares que
 //     quedan en su camino, así no se recorre la misma calle de ida y vuelta).
-//  4. Después se eligen los restaurantes y tiendas: cada uno va al día que ya
-//     pasa cerca (el que menos alarga el recorrido), prefiriendo los más
-//     importantes.
+//  4. Después se eligen las tiendas: cada una va al día que ya pasa cerca
+//     (el que menos alarga el recorrido), prefiriendo las más importantes.
+//     Los restaurantes NO se arman solos (el motor no distingue bien qué es
+//     cada uno y terminaba yendo de restaurante en restaurante): quedan en el
+//     mapa y en Explorar para que cada viajero los sume a mano.
 //  5. Se completan los días con tiempo libre y se hace una última mejora.
 // =====================================================================
 import { ITEMS, BY_ID } from '../data/index.js';
@@ -24,10 +26,10 @@ import { dateAt, dayIndexOf, quickRouteKm } from './optimizer.js';
 
 const BUDGET = { tranquilo: 330, normal: 450, intenso: 570 }; // minutos de visitas + traslados por día
 const CORE = ['monumento', 'museo', 'paseo', 'parque'];
-const FLEX = ['restaurante', 'tienda'];
+const FLEX = ['tienda'];   // restaurantes: fuera del armado automático, se agregan a mano
 const BETA = 0.6;        // cuánto importa que los días queden parejos (km equivalentes por hora² de diferencia)
 const RANK_KM = 0.06;    // cuánto "vale" cada puesto de importancia, medido en km de recorrido
-const FLEX_MAX_KM = 2.5;  // un restaurante o tienda no puede alargar el recorrido del día más que esto
+const FLEX_MAX_KM = 2.5;  // una tienda no puede alargar el recorrido del día más que esto
 const FILL_KM = 1.6;     // al completar días, un lugar nuevo no puede alargar el recorrido más que esto
 const OVERLAP_KM = 1.0;  // castigo (en km de recorrido) por cada lugar de OTRO día que queda sobre el camino de una caminata
 const NEAR_KM = 0.6;     // a esta distancia del trazado de una caminata se considera "en su camino"
@@ -41,6 +43,7 @@ const tOf = it => it.visit + 15;
 
 export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal', tickets = [], hotel = null, must = [], center: CENTER = { lat: 48.8606, lng: 2.3376 } }) {
   const out = [], notes = [];
+  must = must.filter(id => BY_ID[id] && BY_ID[id].cat !== 'restaurante');   // por si quedó guardado alguno de un armado anterior
   const dt = d => dateAt(start, d);
   const closedOn = (it, d) => it.closed.includes(dt(d).getDay()) || !!(it.months && !it.months.includes(dt(d).getMonth() + 1));
   const cap = c => perDay[c] || 0;
@@ -288,7 +291,7 @@ export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal'
     };
     improve();
 
-    // 4) restaurantes y tiendas: cada uno al día que ya pasa cerca (el que menos alarga el recorrido)
+    // 4) tiendas: cada una al día que ya pasa cerca (el que menos alarga el recorrido)
     const want = Object.fromEntries(FLEX.map(c => [c, Math.max(0, cap(c) * R.length - (mustCnt[c] || 0))]));
     for (;;) {
       const base = objective();
@@ -302,7 +305,7 @@ export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal'
             add(it, d);
             const delta = objective() - base;
             del(it, d);
-            if (delta > FLEX_MAX_KM && !mustSet.has(it.id)) continue;   // un restaurante o una tienda que queda lejísimos de todo no se agrega
+            if (delta > FLEX_MAX_KM && !mustSet.has(it.id)) continue;   // una tienda que queda lejísimos de todo no se agrega
             const score = delta + RANK_KM * rank[it.id];
             if (!best || score < best.score) best = { it, d, score };
           }
