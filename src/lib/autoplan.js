@@ -41,17 +41,22 @@ const center = it => (it.end ? { lat: (it.lat + it.end.lat) / 2, lng: (it.lng + 
 const mean = pts => ({ lat: pts.reduce((s, p) => s + p.lat, 0) / pts.length, lng: pts.reduce((s, p) => s + p.lng, 0) / pts.length });
 const tOf = it => it.visit + 15;
 
-export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal', tickets = [], hotel = null, must = [], center: CENTER = { lat: 48.8606, lng: 2.3376 } }) {
+// dates (opcional): la fecha de cada día a armar, si no son seguidos (la persona eligió qué días armar).
+// exclude (opcional): lugares que ya están en otros días del viaje; no se vuelven a proponer.
+export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal', tickets = [], hotel = null, must = [], center: CENTER = { lat: 48.8606, lng: 2.3376 }, dates = null, exclude = [] }) {
   const out = [], notes = [];
-  must = must.filter(id => BY_ID[id] && BY_ID[id].cat !== 'restaurante');   // por si quedó guardado alguno de un armado anterior
-  const dt = d => dateAt(start, d);
+  const EX = new Set(exclude);
+  const POOL = ITEMS.filter(it => !EX.has(it.id));
+  must = must.filter(id => BY_ID[id] && BY_ID[id].cat !== 'restaurante' && !EX.has(id));   // por si quedó guardado alguno de un armado anterior
+  excursions = excursions.filter(id => !EX.has(id));
+  const dt = d => dates ? new Date(dates[d] + 'T12:00:00') : dateAt(start, d);
   const closedOn = (it, d) => it.closed.includes(dt(d).getDay()) || !!(it.months && !it.months.includes(dt(d).getMonth() + 1));
   const cap = c => perDay[c] || 0;
 
   // 1) entradas compradas
   const pinned = {};
   for (const t of tickets) {
-    const d = dayIndexOf(start, days, t.date);
+    const d = dates ? dates.indexOf(t.date) : dayIndexOf(start, days, t.date);
     if (d >= 0 && BY_ID[t.placeId] && pinned[t.placeId] == null) pinned[t.placeId] = d;
   }
 
@@ -122,7 +127,7 @@ export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal'
   };
 
   // lista de candidatos de cada categoría (el orden de la lista = importancia)
-  const byCat = Object.fromEntries([...CORE, ...FLEX].map(c => [c, ITEMS.filter(it => it.cat === c && pinned[it.id] == null)]));
+  const byCat = Object.fromEntries([...CORE, ...FLEX].map(c => [c, POOL.filter(it => it.cat === c && pinned[it.id] == null)]));
   const rank = {};
   for (const c of Object.keys(byCat)) byCat[c].forEach((it, i) => { rank[it.id] = i; });
 
@@ -136,7 +141,7 @@ export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal'
     return near / A.path.length;
   };
   {
-    const cands = [...ITEMS.filter(it => pinned[it.id] == null), ...Object.keys(pinned).map(id => BY_ID[id])]
+    const cands = [...POOL.filter(it => pinned[it.id] == null), ...Object.keys(pinned).map(id => BY_ID[id])]
       .filter(it => it && it.cat !== 'excursion' && !it.access && !it.custom);
     for (let i = 0; i < cands.length; i++) for (let j = i + 1; j < cands.length; j++) {
       const A = cands[i], B = cands[j];
@@ -344,7 +349,7 @@ export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal'
     if (!best || r.score < best.score) best = r;
   }
 
-  for (const it of ITEMS) if (best.dayOf[it.id] != null && !fixedIds.has(it.id)) out.push({ id: it.id, day: best.dayOf[it.id] });
+  for (const it of POOL) if (best.dayOf[it.id] != null && !fixedIds.has(it.id)) out.push({ id: it.id, day: best.dayOf[it.id] });
   for (const id of fixedIds) out.push({ id, day: best.dayOf[id] });
   const dropped = coreQueue.filter(it => best.dayOf[it.id] == null && !mustSet.has(it.id)).length;
   // ¿algún día quedó más largo de lo normal por los imprescindibles?

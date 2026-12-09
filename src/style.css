@@ -570,3 +570,15 @@ input.err, select.err { border-color: var(--danger) !important; box-shadow: 0 0 
 .arrive { background: #e7f5ec; color: #1b5e3a; border-radius: 12px; padding: 10px 12px; margin: 6px 0 12px; font-size: 14px; line-height: 1.45; }
 .arrive .row { margin-top: 8px; align-items: center; gap: 10px; flex-wrap: wrap; }
 .photowrap.atstart .phnav.prev, .photowrap.atend .phnav.next { display: none; }
+
+/* ---------- v15: elegir qué días arma el automático ---------- */
+.wdays { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.wday { position: relative; display: flex; gap: 8px; align-items: flex-start; padding: 9px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; cursor: pointer; }
+.wday input { margin-top: 3px; accent-color: var(--ink); width: 17px; height: 17px; flex: none; }
+.wday span { display: flex; flex-direction: column; min-width: 0; }
+.wday b { font-size: 14px; display: flex; align-items: center; gap: 6px; }
+.wday b i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.wday small { font-size: 12px; color: var(--muted); }
+.wday em { font-style: normal; font-size: 12px; font-weight: 600; color: #2f7a4b; }
+.wday.has em { color: #8a5a12; }
+.wday:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }

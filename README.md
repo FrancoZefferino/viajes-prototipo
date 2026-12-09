@@ -18,6 +18,12 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: ⚙️ → *Borrar datos de prueba*.
 
+## Qué hay de nuevo en la v15
+
+- **Armado automático por días**: el asistente pregunta «¿Qué días armo?». Los días que ya tienen lugares tuyos arrancan sin marcar y se muestran con «N lugares tuyos»; los libres, marcados.
+- Los días que no marcás **quedan exactamente como estaban** (lugares, horas, caminatas propias y entradas), y el automático **no repite** esos lugares en los días que arma.
+- Si todos los días tienen cosas, arrancan todos marcados y avisa qué se reemplaza. El botón dice qué va a hacer («Armar el Día 3», «Armar 2 días»).
+
 ## Qué hay de nuevo en la v14
 
 - **Caminar desde acá hasta…:** después de elegir el destino y el día, se abre la ventana del lugar de destino con la hora a la que llegás caminando (*«Caminando desde el Palacio Ducal llegás el Día 1 a las 12:20»*) y un botón para usarla como hora de inicio (o para agregarlo a ese día con esa hora).
