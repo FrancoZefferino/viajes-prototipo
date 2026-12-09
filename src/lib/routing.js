@@ -4,6 +4,8 @@
 // Para la versión pública conviene un servicio con clave (OpenRouteService,
 // Mapbox, etc.) o un servidor propio.
 //
+// v19: una caminata que "vuelve sobre sus pasos" se corrige sola (ver más abajo).
+//
 // v5: el servicio público a veces responde con error o pide esperar (429).
 // Antes un solo error dejaba ese tramo en línea recta para siempre; ahora se
 // reintenta (con pausa creciente) y, si igual falla, se vuelve a intentar solo
@@ -54,7 +56,9 @@ async function fetchRoute(pts) {
       if (r.status === 429 || r.status >= 500) throw new Error('servicio ocupado (' + r.status + ')');
       const js = await r.json().catch(() => null);
       const r0 = js && js.routes && js.routes[0];
-      if (r.ok && r0) return { coords: r0.geometry.coordinates, km: r0.distance / 1000 };
+      // snap: cuánto tuvo que mover el servicio cada punto para llevarlo a una calle (y adónde)
+      if (r.ok && r0) return { coords: r0.geometry.coordinates, km: r0.distance / 1000,
+        snap: (js.waypoints || []).map(w => ({ d: w.distance || 0, at: w.location || null })) };
       if (js && js.code === 'NoRoute') { const e = new Error('sin ruta'); e.final = true; throw e; }   // no hay camino: reintentar no sirve
       throw new Error('respuesta inválida (' + r.status + ')');
     } catch (e) {
@@ -71,11 +75,123 @@ function scheduleRetry(ms) {
   retryTimer = setTimeout(() => { retryTimer = null; onUpdate(); }, ms + 500);   // al redibujar se vuelven a pedir los tramos pendientes
 }
 
+// ---------------------------------------------------------------------
+// Caminatas que vuelven sobre sus pasos
+// Una caminata se dibuja pidiendo la ruta a pie que pasa por todos sus puntos. Si un punto quedó unos metros
+// adentro de una manzana (o del otro lado de un canal), el servicio lo lleva a la calle más cercana, que puede
+// ser una de adentro: la ruta entra y sale por el mismo lado, o repite calles que la caminata ya recorrió.
+// Pasa en cualquier ciudad, así que no se arregla caminata por caminata: se mide cuánto del trazado pasa otra
+// vez por donde ya pasó y, si es mucho, se prueba sin el punto que lo provoca. Se acepta solo si la ruta
+// nueva repite menos Y sigue pasando cerca de TODOS los puntos de la caminata (así no se pierde nada del
+// recorrido; una caminata que a propósito va y vuelve, por ejemplo a un mirador, queda como está).
+// Lo que funcionó se guarda en el teléfono para no volver a calcularlo.
+// ---------------------------------------------------------------------
+const REP_OK = 0.12;     // km que una caminata puede repetir (cruces, esquinas) sin que sea un problema
+const KEEP_M = 120;      // la ruta corregida tiene que pasar a menos de esto de cada punto de la caminata
+const MAX_TRIES = 10;    // pedidos extra, como mucho, para corregir una caminata
+const FIX_KEY = 'viajes-rutas-v1';
+let fixes = {};
+try { fixes = JSON.parse(localStorage.getItem(FIX_KEY) || '{}') || {}; } catch (e) { fixes = {}; }
+const saveFixes = () => { try { localStorage.setItem(FIX_KEY, JSON.stringify(fixes)); } catch (e) { /* sin lugar: se recalcula la próxima vez */ } };
+
+// coordenadas [lng, lat] → puntos en metros, cada ~10 m a lo largo del trazado
+function resample(coords, step = 10) {
+  if (!coords || coords.length < 2) return [];
+  const lat0 = coords[0][1] * Math.PI / 180, kx = 111320 * Math.cos(lat0), ky = 110540;
+  const P = coords.map(([x, y]) => [x * kx, y * ky]), out = [P[0]];
+  let carry = 0;
+  for (let i = 1; i < P.length; i++) {
+    const [ax, ay] = P[i - 1], [bx, by] = P[i], L = Math.hypot(bx - ax, by - ay);
+    let t = step - carry;
+    while (t <= L) { out.push([ax + (bx - ax) * t / L, ay + (by - ay) * t / L]); t += step; }
+    carry = L - (t - step);
+  }
+  return { pts: out, kx, ky };
+}
+// cuánto (km) del trazado pasa otra vez por donde ya pasó, y por dónde ([lng, lat] de esos tramos)
+export function retrace(coords) {
+  const r = resample(coords);
+  if (!r.pts || r.pts.length < 3) return { km: 0, at: [] };
+  const q = r.pts, SKIP = 8, NEAR2 = 12 * 12;   // no se compara con los últimos ~80 m (es el mismo tramo)
+  let n = 0; const at = [];
+  for (let i = SKIP; i < q.length; i++) {
+    const [x, y] = q[i];
+    for (let j = 0; j <= i - SKIP; j++) {
+      const dx = q[j][0] - x, dy = q[j][1] - y;
+      if (dx * dx + dy * dy < NEAR2) { n++; if (n % 3 === 1) at.push([x / r.kx, y / r.ky]); break; }
+    }
+  }
+  return { km: n * 10 / 1000, at };
+}
+// distancia (m) de un punto {lat, lng} al trazado
+function nearM(coords, p) {
+  const kx = 111320 * Math.cos(p.lat * Math.PI / 180), ky = 110540;
+  let best = Infinity;
+  for (let i = 1; i < coords.length; i++) {
+    const ax = (coords[i - 1][0] - p.lng) * kx, ay = (coords[i - 1][1] - p.lat) * ky, bx = (coords[i][0] - p.lng) * kx, by = (coords[i][1] - p.lat) * ky;
+    const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+    const t = L2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L2)) : 0;
+    best = Math.min(best, Math.hypot(ax + dx * t, ay + dy * t));
+  }
+  return best;
+}
+const mDist = (a, b) => Math.hypot((a[0] - b[0]) * 111320 * Math.cos(a[1] * Math.PI / 180), (a[1] - b[1]) * 110540);
+
+async function improveWalk(pts, first) {
+  let keep = pts.map((_, i) => i), best = { res: first, rep: retrace(first.coords) }, tries = MAX_TRIES;
+  for (let round = 0; round < 3 && best.rep.km > REP_OK && tries > 0; round++) {
+    // primero se prueba sacar los puntos que el servicio tuvo que mover más o que quedaron donde la ruta se repite
+    const snap = best.res.snap || [];
+    const cands = keep.slice(1, -1).map((idx, j) => {
+      const s2 = snap[j + 1] || {}, near = s2.at && best.rep.at.some(a => mDist(a, s2.at) < 80);
+      return { idx, score: (s2.d || 0) + (near ? 100 : 0) };
+    }).sort((a, b) => b.score - a.score).slice(0, 4);
+    let win = null;
+    for (const c of cands) {
+      if (tries-- <= 0) break;
+      const kk = keep.filter(i => i !== c.idx);
+      await sleep(GAP_MS);
+      const res = await fetchRoute(kk.map(i => pts[i])).catch(() => null);
+      if (!res) continue;
+      const rp = retrace(res.coords);
+      if (rp.km < (win ? win.rep.km : best.rep.km) - 0.03 && pts.every(p => nearM(res.coords, p) <= KEEP_M)) win = { keep: kk, res, rep: rp };
+      if (win && win.rep.km <= REP_OK) break;   // ya quedó bien: no hace falta probar más
+    }
+    if (!win) break;
+    keep = win.keep; best = win;
+  }
+  return { keep, res: best.res, rep: best.rep.km };
+}
+// Pide la ruta; si es una caminata (3 puntos o más), la revisa y la corrige si vuelve sobre sus pasos
+async function routeFor(k, pts) {
+  if (pts.length < 3) return fetchRoute(pts);
+  const known = fixes[k];
+  if (known && known.every(i => i < pts.length)) {   // ya se sabe qué puntos saltear
+    const res = await fetchRoute(known.map(i => pts[i])).catch(() => null);
+    if (res && retrace(res.coords).km <= REP_OK) return { ...res, fixed: pts.length - known.length, rep: retrace(res.coords).km };
+    delete fixes[k]; saveFixes();
+  }
+  const first = await fetchRoute(pts);
+  const rep0 = retrace(first.coords).km;
+  if (rep0 <= REP_OK) return { ...first, rep: rep0 };
+  const r = await improveWalk(pts, first);
+  if (r.keep.length < pts.length) { fixes[k] = r.keep; saveFixes(); }
+  return { ...r.res, fixed: pts.length - r.keep.length, rep: r.rep, rep0 };
+}
+// Estado de la ruta de una lista de puntos (para la revisión de caminatas)
+export function routeInfo(pts) {
+  const k = keyOf(pts), r = cache.get(k);
+  if (r) return { state: r.rep > REP_OK ? 'bad' : r.fixed ? 'fixed' : 'ok', rep: r.rep || 0, rep0: r.rep0, fixed: r.fixed || 0, km: r.km };
+  if (pending.has(k)) return { state: 'pending' };
+  if (failed.has(k)) return { state: 'failed' };
+  return { state: 'none' };
+}
+
 function pump() {
   while (active < 2 && queue.length) {
     const { k, pts } = queue.shift();
     active++;
-    fetchRoute(pts)
+    routeFor(k, pts)
       .then(res => {
         cache.set(k, res);
         failed.delete(k);

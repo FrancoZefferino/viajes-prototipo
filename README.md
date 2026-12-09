@@ -18,6 +18,11 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: ⚙️ → *Borrar datos de prueba*.
 
+## Qué hay de nuevo en la v19
+
+- **Caminatas que vuelven sobre sus pasos, corregidas solas (todas las ciudades)**: si un punto del trazado de una caminata quedó adentro de una manzana, la ruta a pie entraba a una calle de adentro y repetía camino. Ahora la app mide cuánto del recorrido pasa otra vez por donde ya pasó y, si es mucho, prueba sin el punto que lo provoca. Solo acepta la corrección si la ruta sigue pasando cerca de todos los puntos de la caminata (una que va y vuelve a propósito, como a un mirador, no se toca). Lo que funcionó queda guardado en el teléfono.
+- **Revisión de caminatas**: abriendo la app con `?revisar` (por ejemplo `https://francozefferino.github.io/viajes-prototipo/?revisar`) se revisan todas las caminatas de todas las ciudades con el servicio de rutas real: cuáles están bien, cuáles se corrigieron solas y cuáles hay que revisar.
+
 ## Qué hay de nuevo en la v18
 
 - **La hora en el popup**: cada lugar sin hora fija muestra a qué hora te toca según el recorrido («🕒 11:30 a 12:45 · según tu recorrido»), con «Fijar otra hora». En una caminata con paradas, de cuando empieza a cuando termina.

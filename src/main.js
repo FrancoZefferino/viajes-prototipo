@@ -7,7 +7,7 @@ import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, LEVELS, PRIO_TXT, PACE_TX
 import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN } from './lib/optimizer.js';
 import { syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY } from './lib/trip.js';
 import { autoPlan } from './lib/autoplan.js';
-import { requestRoute, setOnUpdate, geocode } from './lib/routing.js';
+import { requestRoute, setOnUpdate, geocode, routeInfo } from './lib/routing.js';
 import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, esc, distKm } from './lib/utils.js';
 import { loadPhotos, setPhotoCity } from './lib/photos.js';
 import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity } from './map.js';
@@ -1654,6 +1654,28 @@ function setSheet(mode, ratio) {
   applySheet();
 })();
 
+/* ---------------- revisión de caminatas (abrir la app con ?revisar) ----------------
+   Pide la ruta a pie de cada caminata de todas las ciudades con el servicio real y muestra cuáles están bien,
+   cuáles la app tuvo que corregir sola (volvían sobre sus pasos) y cuáles siguen con problemas. */
+function openAudit() {
+  const list = CITIES.filter(c => c.ready).flatMap(c => cityItems(c.id).filter(it => it.path && !it.virtual).map(it => ({ c, it })));
+  list.forEach(({ it }) => requestRoute(ptsOf(it)));
+  const ICON = { ok: '✅', fixed: '🛠️', bad: '⚠️', failed: '❌', pending: '⏳', none: '⏳' };
+  const draw = () => {
+    const el = $('#audit'); if (!el) return;
+    const rows = list.map(x => ({ ...x, r: routeInfo(ptsOf(x.it)) }));
+    const n = st => rows.filter(x => x.r.state === st).length, wait = n('pending') + n('none');
+    const txt = r => r.state === 'ok' ? `bien${r.rep > 0.02 ? ` (repite ${Math.round(r.rep * 1000)} m: cruces)` : ''}`
+      : r.state === 'fixed' ? `corregida sola: salteó ${r.fixed} punto${r.fixed > 1 ? 's' : ''} (repetía ${Math.round((r.rep0 || 0) * 1000)} m)`
+      : r.state === 'bad' ? `repite ${Math.round(r.rep * 1000)} m: hay que revisarla` : r.state === 'failed' ? 'no se pudo pedir la ruta (se reintenta)' : 'calculando…';
+    el.innerHTML = `<p class="auditsum">${wait ? `⏳ Faltan ${wait} de ${rows.length}… ` : ''}✅ ${n('ok')} bien · 🛠️ ${n('fixed')} corregidas solas · ⚠️ ${n('bad')} con problemas${n('failed') ? ` · ❌ ${n('failed')} sin respuesta` : ''}</p>`
+      + CITIES.filter(c => c.ready).map(c => `<h3>${esc(c.name)}</h3><ul class="auditlist">${rows.filter(x => x.c === c).map(x => `<li class="${x.r.state}">${ICON[x.r.state]} <b>${esc(x.it.name)}</b> <span class="small">${txt(x.r)}</span></li>`).join('')}</ul>`).join('');
+    if (wait || n('failed')) setTimeout(draw, 1500);
+  };
+  openModal(`<h2>🔎 Revisión de caminatas</h2><p class="small">Pido la ruta a pie de cada caminata de todas las ciudades y reviso que no vuelva sobre sus pasos. Tarda un par de minutos.</p><div id="audit"></div>`, 'wide');
+  draw();
+}
+
 /* ---------------- inicio ---------------- */
 initMap($('#map'), {
   openItem: id => handleItemClick(id, false),
@@ -1669,4 +1691,5 @@ setCollapsed(false);
 if (fixClosed()) save();   // lo guardado antes que ahora está cerrado a esa hora/día pasa a «Solo por fuera»
 UI.tab = S.assign.length ? 'trip' : 'explore';
 refresh({ fit: S.assign.length > 0 });
-if (!S.onboarded) openCityPicker(true, 'new');   // ni bien se entra: ¿qué ciudad vas a visitar?
+if (/[?&]revisar\b/.test(location.search)) setTimeout(openAudit, 600);
+else if (!S.onboarded) openCityPicker(true, 'new');   // ni bien se entra: ¿qué ciudad vas a visitar?

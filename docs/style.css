@@ -605,3 +605,11 @@ input.err, select.err { border-color: var(--danger) !important; box-shadow: 0 0 
 .dlglist li { margin: 4px 0; }
 .tchip.plan { background: #eef2f8; color: #22324a; }
 .dorow .muted { color: var(--muted); }
+
+/* ---------- v19: revisión de caminatas ---------- */
+.auditsum { font-weight: 600; margin: 8px 0 4px; }
+.auditlist { list-style: none; padding: 0; margin: 4px 0 10px; }
+.auditlist li { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.auditlist li .small { display: block; margin-left: 24px; }
+.auditlist li.bad .small { color: #b4261a; font-weight: 600; }
+.auditlist li.fixed .small { color: #8a5a12; }
