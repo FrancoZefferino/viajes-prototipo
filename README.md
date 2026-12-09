@@ -1,4 +1,4 @@
-# Viajes — prototipo v7 (París, Roma y Londres)
+# Viajes — prototipo v7.1 (París, Roma y Londres)
 
 App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lugar, la app calcula el mejor recorrido de cada día y te dice si conviene caminar o tomar transporte.
 
@@ -17,6 +17,11 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: ⚙️ → *Borrar datos de prueba*.
+
+## Qué hay de nuevo en la v7.1
+
+- **«Entrar» no se puede elegir con el lugar cerrado** (monumentos y museos). Si la hora indicada es antes de que abra o después de que cierre, la app no guarda la hora, avisa por qué (*«A las 09:00 todavía está cerrado (abre a las 11:00)»*) y te deja elegir otra hora o dejarlo como **Solo por fuera**. El botón *Entrar* aparece bloqueado (🔒) con el motivo, y al tocarlo explica qué hacer.
+- Lo mismo si el día está cerrado (por ejemplo, un museo que cierra los martes): al marcar ese día queda solo por fuera. Si cambiás la fecha de llegada y algo cae en un día de cierre, también pasa a *Solo por fuera* con un aviso. Los viajes guardados antes se acomodan solos al abrir la app.
 
 ## Qué hay de nuevo en la v7
 

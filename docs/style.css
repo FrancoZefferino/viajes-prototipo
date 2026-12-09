@@ -261,6 +261,9 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
 .mini-seg { display: inline-flex; border: 1.5px solid var(--line); border-radius: 10px; overflow: hidden; margin-left: auto; }
 .mini-seg button { padding: 6px 11px; font-size: 13px; font-weight: 600; color: var(--muted); background: #fff; }
 .mini-seg button.on { background: var(--ink); color: #fff; }
+.mini-seg button.blocked { color: #b9b5ab; background: #f1efe9; text-decoration: line-through; cursor: not-allowed; }
+.mini-seg button.blocked.on { background: #8b8880; color: #fff; }
+.blockhint { flex-basis: 100%; margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: #fdf0e3; color: #7a4a14; font-size: 13px; line-height: 1.35; }
 
 /* preferencias */
 .ph3 { margin: 18px 0 8px; }

@@ -39,6 +39,31 @@ const dayShort = d => tripDate(d).toLocaleDateString('es', { weekday: 'short', d
 const uid = () => 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const ptsOf = it => it.path.map(([lat, lng]) => ({ lat, lng }));
 const canOutside = it => it.cat === 'monumento' || it.cat === 'museo';   // se puede visitar solo por fuera
+// «Entrar» solo se puede elegir si el lugar está abierto ese día y a la hora indicada.
+// Devuelve el motivo si está cerrado, o '' si se puede entrar.
+function entryBlock(it, d, time) {
+  if (!it || !canOutside(it)) return '';
+  const dt = tripDate(d);
+  if (it.months && !it.months.includes(dt.getMonth() + 1)) return 'Esa fecha está fuera de temporada: no abre';
+  if (it.closed.includes(dt.getDay())) return `Cierra los ${CLOSED_TXT[dt.getDay()]}: ese día no abre`;
+  if (time) {
+    const t = hm(time);
+    if (t < hm(it.open)) return `A las ${time} todavía está cerrado (abre a las ${it.open})`;
+    if (t >= hm(it.close)) return `A las ${time} ya está cerrado (cierra a las ${it.close})`;
+  }
+  return '';
+}
+// Lo que no se puede entrar (cerrado ese día o a la hora indicada) pasa a «Solo por fuera». No toca lo que ya tiene entrada comprada.
+function fixClosed() {
+  let n = 0;
+  S.assign.forEach(a => {
+    const it = BY_ID[a.id];
+    if (!it || a.outside || !canOutside(it)) return;
+    if (S.tickets.some(t => t.placeId === a.id && dIdx(t.date) === a.day)) return;
+    if (entryBlock(it, a.day, a.time)) { a.outside = true; n++; }
+  });
+  return n;
+}
 const walkTag = it => `Caminata ${isShortWalk(it) ? 'corta' : 'larga'}`;
 // una caminata larga se parte en "tramos" cuando se visitan lugares en su camino: cada tramo apunta a la caminata de verdad
 const rootOf = it => BY_ID[it.parent] || it;
@@ -112,7 +137,7 @@ $('#app').innerHTML = `
 </div>
 <div class="mback" id="mback" onclick="App.close()"></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
-<div class="dlgback" id="dlgback" onclick="if (event.target === this) App.dlg(false)"><div class="dlg" id="dlg" role="alertdialog" aria-modal="true"></div></div>
+<div class="dlgback" id="dlgback" onclick="if (event.target === this) App.dlg(null)"><div class="dlg" id="dlg" role="alertdialog" aria-modal="true"></div></div>
 <div class="qrfull" id="qrfull" onclick="App.qrClose()"><div class="qrbig" id="qrbig"></div><button class="qrx" aria-label="Cerrar">✕</button><div class="qrhint">Tocá para cerrar</div></div>
 <div class="toast" id="toast"></div>`;
 
@@ -311,7 +336,9 @@ function dayTimeline(d) {
     if (s.late) flags.push(`<span class="flag warn">⚠️ No llegás a la hora de ${tkSame.length ? 'tu entrada' : 'lo que indicaste'}</span>`);
     if (s.lateClose && !s.closedDay) flags.push(`<span class="flag warn">⚠️ Llegás muy cerca del cierre</span>`);
     tkOther.forEach(t => flags.push(`<span class="flag warn">⚠️ Tu entrada es para ${dIdx(t.date) >= 0 ? 'el Día ' + (dIdx(t.date) + 1) : 'otra fecha'} (${fmtDay(new Date(t.date + 'T12:00:00'))})</span>`));
+    const blkRow = canOutside(it) && s.outside ? entryBlock(it, d, (getAssign(it.id, d) || {}).time) : '';
     if (s.outside) flags.push(`<span class="flag free">👀 Solo por fuera · ~${OUTSIDE_MIN} min</span>`);
+    if (blkRow) flags.push(`<span class="flag warn">🔒 Para entrar: ${blkRow}</span>`);
     if (s.fixed != null && !tkSame.length) flags.push(`<span class="flag ok">🕒 Hora indicada: ${fmt(s.fixed)}</span>`);
     let status;
     if (tkSame.length) status = tkSame.map(t => `<span class="flag ok">🎟️ Tu entrada: ${t.time} · ${esc(t.provider)}</span>`).join(' ');
@@ -321,7 +348,7 @@ function dayTimeline(d) {
     else if (it.cat === 'paseo') status = `<span class="flag free">🚶 ${it.custom ? 'Caminata creada por vos' : walkTag(it)} de ${km(it.km)}</span>`;
     else if (it.meal) status = `<span class="flag free">🍽️ Ubicado en horario de comida</span>`;
     else status = '';
-    const left = it.cat === 'excursion' ? '' : `<button class="link sm" onclick="App.open('${root.id}', true)">🕒 ${s.fixed != null && !tkSame.length ? 'Cambiar hora' : 'Indicar hora'}</button>${canOutside(it) && !tkSame.length ? ` · <button class="link sm" onclick="App.setOutside('${it.id}',${d},${!s.outside})">${s.outside ? 'Quiero entrar' : 'Solo por fuera'}</button>` : ''}`;
+    const left = it.cat === 'excursion' ? '' : `<button class="link sm" onclick="App.open('${root.id}', true)">🕒 ${s.fixed != null && !tkSame.length ? 'Cambiar hora' : 'Indicar hora'}</button>${canOutside(it) && !tkSame.length && !blkRow ? ` · <button class="link sm" onclick="App.setOutside('${it.id}',${d},${!s.outside})">${s.outside ? 'Quiero entrar' : 'Solo por fuera'}</button>` : ''}`;
     const acts = isCont(it) ? '' : `<div class="stopact"><div class="stopleft">${left}</div><button class="rmbtn" onclick="App.askRemove('${root.id}',${d})" title="Quitar del Día ${d + 1}">Quitar</button></div>`;
     h += `<div class="stop ${UI.sel === root.id ? 'sel' : ''}" data-root="${root.id}"><div class="num" style="background:${color}">${i + 1}</div><div class="grow">
       <h4 onclick="App.select('${root.id}')" title="Mostrar en el mapa">${CATS[it.cat].icon} ${esc(it.name)}</h4>
@@ -388,9 +415,9 @@ function openTicket(id) {
 
 /* ---------------- DIÁLOGOS (confirmar / avisar) ---------------- */
 // Una capa chica por encima de cualquier ventana. onYes / onNo se ejecutan al cerrarla.
-let DLG = { yes: null, no: null };
-function openDialog({ icon = '', title, text, yes, no = '', danger = false, onYes = null, onNo = null }) {
-  DLG = { yes: onYes, no: onNo };
+let DLG = { yes: null, no: null, dismiss: null };
+function openDialog({ icon = '', title, text, yes, no = '', danger = false, onYes = null, onNo = null, onDismiss = null }) {
+  DLG = { yes: onYes, no: onNo, dismiss: onDismiss };
   $('#dlg').innerHTML = `${icon ? `<div class="dlgicon ${danger ? 'danger' : ''}">${icon}</div>` : ''}<h3>${title}</h3><div class="dlgtext">${text}</div>
     <div class="dlgbtns">${no ? `<button class="btn line" id="dlgNo" onclick="App.dlg(false)">${no}</button>` : ''}<button class="btn ${danger ? 'dng' : ''}" id="dlgYes" onclick="App.dlg(true)">${yes}</button></div>`;
   $('#dlgback').classList.add('open');
@@ -398,8 +425,8 @@ function openDialog({ icon = '', title, text, yes, no = '', danger = false, onYe
 }
 function closeDialog(ans) {
   $('#dlgback').classList.remove('open');
-  const f = ans ? DLG.yes : DLG.no;
-  DLG = { yes: null, no: null };
+  const f = ans === null ? (DLG.dismiss || DLG.no) : ans ? DLG.yes : DLG.no;   // null = se cerró con Esc o tocando afuera
+  DLG = { yes: null, no: null, dismiss: null };
   if (f) f();
 }
 const dialogOpen = () => $('#dlgback').classList.contains('open');
@@ -502,12 +529,13 @@ function dayOpt(it, d) {
   const def = (asking && UI.askTime.value) || a.time || (step ? fmt(Math.round(step.start / 15) * 15) : '10:00');
   let timePart;
   if (tk) timePart = `<span class="small">🎟️ La hora la marca tu entrada</span>`;
-  else if (asking) timePart = `<input type="time" id="tm_${d}" class="${UI.askTime.err ? 'err' : ''}" value="${def}" step="300"><button class="btn sm" onclick="App.saveTime('${it.id}',${d})">Fijar hora</button><button class="link sm" onclick="App.askTime(null)">Cancelar</button>${UI.askTime.err ? '<div class="errhint">Elegí otro horario: ese se superpone con otro lugar.</div>' : ''}`;
+  else if (asking) timePart = `<input type="time" id="tm_${d}" class="${UI.askTime.err ? 'err' : ''}" value="${def}" step="300"><button class="btn sm" onclick="App.saveTime('${it.id}',${d})">Fijar hora</button><button class="link sm" onclick="App.askTime(null)">Cancelar</button>${UI.askTime.err ? `<div class="errhint">${UI.askTime.err === 'closed' ? 'Elegí otro horario: a esa hora el lugar está cerrado.' : 'Elegí otro horario: ese se superpone con otro lugar.'}</div>` : ''}`;
   else if (a.time) timePart = `<span class="tchip">🕒 ${a.time}</span><button class="link sm" onclick="App.askTime('${it.id}',${d})">Cambiar</button><button class="link sm danger" onclick="App.clearTime('${it.id}',${d})">Quitar</button>`;
   else timePart = `<button class="btn sm line" onclick="App.askTime('${it.id}',${d})">🕒 Indicar hora</button>`;
+  const blk = canOutside(it) && !tk ? entryBlock(it, d, a.time) : '';
   const vis = canOutside(it) && !tk
-    ? `<div class="mini-seg" role="group"><button class="${a.outside ? '' : 'on'}" onclick="App.setOutside('${it.id}',${d},false)">Entrar</button><button class="${a.outside ? 'on' : ''}" onclick="App.setOutside('${it.id}',${d},true)">Solo por fuera</button></div>` : '';
-  return `<div class="dayopt" style="--c:${color}"><div class="dohead"><span class="dchip" style="--c:${color}">Día ${d + 1}</span><span class="small">${dayShort(d)}</span>${a.outside ? `<span class="small">· ~${OUTSIDE_MIN} min, sin entrada</span>` : ''}</div><div class="dorow">${timePart}${vis}</div></div>`;
+    ? `<div class="mini-seg" role="group"><button class="${a.outside ? '' : 'on'} ${blk ? 'blocked' : ''}" ${blk ? 'aria-disabled="true"' : ''} onclick="App.setOutside('${it.id}',${d},false)">${blk ? '🔒 ' : ''}Entrar</button><button class="${a.outside ? 'on' : ''}" onclick="App.setOutside('${it.id}',${d},true)">Solo por fuera</button></div>` : '';
+  return `<div class="dayopt" style="--c:${color}"><div class="dohead"><span class="dchip" style="--c:${color}">Día ${d + 1}</span><span class="small">${dayShort(d)}</span>${a.outside ? `<span class="small">· ~${OUTSIDE_MIN} min, sin entrada</span>` : ''}</div><div class="dorow">${timePart}${vis}</div>${blk ? `<div class="blockhint">🔒 No se puede entrar: ${blk}. Podés verlo por fuera, o elegir otra hora u otro día.</div>` : ''}</div>`;
 }
 function renderPopDays(id, pending) {
   const el = $('#popDays'); if (!el) return;
@@ -539,8 +567,10 @@ function renderPopDays(id, pending) {
   el.innerHTML = html;
 }
 function afterAssignChange(id, d) {
+  const fixed = fixClosed();
   save(); refresh();
   if (BY_ID[id] && OPEN_ID === id) renderPopDays(id);
+  if (fixed && d != null) { toast(`${BY_ID[id].name} → Día ${d + 1}. Ese día está cerrado: quedó «Solo por fuera»`, 4200); return; }
   if (d != null) {
     const tk = S.tickets.find(t => t.placeId === id && dIdx(t.date) !== d && !S.tickets.some(x => x.placeId === id && dIdx(x.date) === d));
     toast(tk ? `⚠️ Marcado el Día ${d + 1}, pero tu entrada es para otra fecha` : `${BY_ID[id].name} → Día ${d + 1}`);
@@ -722,6 +752,7 @@ function runWizard() {
   S.customWalks.forEach(c => unregisterCustomWalk(c.id));
   S.customWalks = [];
   S.assign = res.assign.map(a => ({ uid: uid(), ...a }));
+  fixClosed();
   UI.view = 'all'; UI.tab = 'trip';
   save(); closeModal(); refresh({ fit: true });
   const n = new Set(S.assign.map(a => a.id)).size;
@@ -916,6 +947,17 @@ window.App = {
     const v = ($('#tm_' + d) || {}).value;
     if (!v) return toast('Elegí una hora');
     const a = getAssign(id, d); if (!a) return;
+    const closedWhy = a.outside ? '' : entryBlock(BY_ID[id], d, v);
+    if (closedWhy) {   // a esa hora está cerrado: no se guarda; se elige otra hora o se deja «solo por fuera»
+      UI.askTime = { id, d, value: v, err: 'closed' };
+      if (OPEN_ID) renderPopDays(OPEN_ID);
+      const again = () => { const el = $('#tm_' + d); if (el) { el.focus(); try { el.showPicker && el.showPicker(); } catch (e) { /* algunos navegadores no abren el selector sin un clic */ } } };
+      openDialog({ icon: '🔒', title: 'No se puede entrar a esa hora',
+        text: `<b>${esc(BY_ID[id].name)}</b>: ${closedWhy}.<br><span class="small">No se guardó el cambio. Elegí otro horario, o dejalo como «Solo por fuera».</span>`,
+        yes: 'Elegir otro horario', no: 'Solo por fuera', onYes: again, onDismiss: again,
+        onNo: () => { const b = getAssign(id, d); if (!b) return; b.outside = true; UI.askTime = { id, d, value: v }; afterOptChange(id); App.saveTime(id, d); } });
+      return;
+    }
     const ov = findOverlap(id, iso(tripDate(d)), v, a.outside);
     if (ov) {   // no se guarda: vuelve al horario que se quiso poner, marcado, para elegir uno nuevo
       UI.askTime = { id, d, value: v, err: true };
@@ -938,7 +980,17 @@ window.App = {
   clearTime(id, d) { const a = getAssign(id, d); if (a) delete a.time; afterOptChange(id); toast('Hora quitada: la app elige la mejor'); },
   setOutside(id, d, v) {
     const a = getAssign(id, d); if (!a) return;
-    if (v) a.outside = true; else delete a.outside;
+    if (!v) {
+      const why = entryBlock(BY_ID[id], d, a.time);
+      if (why) {   // cerrado ese día o a esa hora: no se puede elegir «Entrar»
+        openDialog({ icon: '🔒', title: 'No se puede entrar',
+          text: `<b>${esc(BY_ID[id].name)}</b>: ${why}.<br><span class="small">${a.time ? 'Cambiá la hora para poder entrar, o dejalo solo por fuera.' : 'Elegí otro día para poder entrar, o dejalo solo por fuera.'}</span>`,
+          yes: a.time ? 'Cambiar la hora' : 'Entendido', no: a.time ? 'Dejar solo por fuera' : '',
+          onYes: a.time ? () => { const r = rootOf(BY_ID[id]); if (OPEN_ID !== r.id) openItem(r.id); App.askTime(id, d); } : null });
+        return;
+      }
+      delete a.outside;
+    } else a.outside = true;
     afterOptChange(id); toast(v ? `${BY_ID[id].name}: solo por fuera (~${OUTSIDE_MIN} min)` : `${BY_ID[id].name}: vas a entrar`);
   },
   walkFrom(id) { UI.walkFrom = id; UI.pickHotel = false; closeModal(); renderBanner(); toast('Ahora tocá en el mapa el lugar de destino'); },
@@ -951,7 +1003,7 @@ window.App = {
   deleteWalk(id) { deleteCustomWalk(id); save(); closeModal(); refresh(); toast('Caminata eliminada'); },
   cancelModes() { UI.pickHotel = false; UI.walkFrom = null; renderBanner(); },
   legPref(key, mode) { if (mode) S.legPrefs[key] = mode; else delete S.legPrefs[key]; save(); refresh(); },
-  setStart(v) { if (!v) return; S.trip.start = v; save(); refresh(); },
+  setStart(v) { if (!v) return; S.trip.start = v; const n = fixClosed(); save(); refresh(); if (n) toast(`${n} lugar(es) cierran en esos días: pasaron a «Solo por fuera»`, 4200); },
   setDays(n) { S.trip.days = n; if (typeof UI.view === 'number' && UI.view >= n) UI.view = 'all'; save(); refresh({ fit: true }); },
   dropOutside() { S.assign = S.assign.filter(a => a.day < S.trip.days); save(); refresh(); },
   searchHotel() {
@@ -1042,7 +1094,7 @@ function handleItemClick(id, fly) {
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if ($('#qrfull').classList.contains('open')) { App.qrClose(); return; }
-  if (dialogOpen()) { closeDialog(false); return; }
+  if (dialogOpen()) { closeDialog(null); return; }
   if ($('#modal').classList.contains('open')) closeModal();
   else if (UI.filtersOpen) { UI.filtersOpen = false; renderFilters(); }
   else App.clearSel();
@@ -1125,6 +1177,7 @@ initMap($('#map'), {
 });
 window.addEventListener('resize', resizeMap);
 setCollapsed(false);
+if (fixClosed()) save();   // lo guardado antes que ahora está cerrado a esa hora/día pasa a «Solo por fuera»
 UI.tab = S.assign.length ? 'trip' : 'explore';
 refresh({ fit: S.assign.length > 0 });
 if (!S.onboarded) openCityPicker(true);   // ni bien se entra: ¿qué ciudad vas a visitar?
