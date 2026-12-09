@@ -65,6 +65,11 @@ p { margin: 8px 0; }
 .mk svg { display: block; filter: drop-shadow(0 2px 2px rgba(0,0,0,.28)); }
 .mk.idle { opacity: .92; }
 .mk.faded { opacity: .45; }
+/* número de orden de la parada en su día */
+.mk-num { position: absolute; top: -5px; right: -7px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #fff; color: var(--c); border: 2px solid var(--c); font: 800 10.5px/13px system-ui, -apple-system, sans-serif; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.3); pointer-events: none; box-sizing: border-box; }
+.mk.idle .mk-num { display: none; }
+/* banderita de fin del recorrido del día */
+.end-mk { line-height: 0; pointer-events: none; z-index: 7; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
 .hotel-mk { cursor: grab; display: flex; flex-direction: column; align-items: center; }
 .hotel-mk .hb { width: 38px; height: 38px; border-radius: 11px; background: #1b2a4a; border: 2.5px solid #fff; box-shadow: 0 3px 10px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; }
 .hotel-mk .ht { width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 8px solid #1b2a4a; margin-top: -1px; }

@@ -16,7 +16,7 @@ import { S, UI } from './lib/state.js';
 
 const STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 const EMPTY = { type: 'FeatureCollection', features: [] };
-let map, ready = false, last = null, handlers = {}, markers = [], badges = [], hotelMarker = null, gid = 0;
+let map, ready = false, last = null, handlers = {}, markers = [], badges = [], hotelMarker = null, endMarker = null, gid = 0;
 const markerEls = new Map();   // id → { el, base }  (base: ¿se ve sin necesidad de pasar el cursor?)
 const rootId = id => (BY_ID[id] && BY_ID[id].parent) || id;
 const cityCenter = () => getCity(S.trip.city).center;
@@ -68,8 +68,9 @@ let applied = { hover: null, sel: null };
 export function highlight() {
   applyHighlight();
   const changed = [applied.hover, applied.sel, UI.hover, UI.sel].filter(Boolean);
+  const selChanged = applied.sel !== UI.sel;
   applied = { hover: UI.hover, sel: UI.sel };
-  if (last && ready && changed.some(id => BY_ID[id] && BY_ID[id].path)) map.getSource('lines').setData(buildLines(last.plans));
+  if (last && ready && (selChanged || changed.some(id => BY_ID[id] && BY_ID[id].path))) map.getSource('lines').setData(buildLines(last.plans));
 }
 function applyHighlight() {
   for (const [id, m] of markerEls) {
@@ -81,30 +82,66 @@ function applyHighlight() {
   }
 }
 
+// Flechitas de sentido (›), dibujadas en un canvas. 'chev-w': blanca, va dentro de las líneas gruesas;
+// 'chev-<color>': del color del día con borde blanco, va sobre las líneas finas (transporte, alojamiento).
+function chevron(color) {
+  const k = 4;   // se dibuja a 4× para que se vea nítida en pantallas de alta densidad
+  const W = (color ? 11 : 8) * k, H = (color ? 12 : 8) * k, c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  const hh = (color ? 3 : 2.7) * k, dx = (color ? 1.05 : 0.95) * k;   // media altura y profundidad de la › (abierta, como un ^ ancho)
+  const path = () => { g.beginPath(); g.moveTo(W / 2 - dx, H / 2 - hh); g.lineTo(W / 2 + dx, H / 2); g.lineTo(W / 2 - dx, H / 2 + hh); g.stroke(); };
+  if (color) { g.strokeStyle = '#fff'; g.lineWidth = 4.4 * k; path(); g.strokeStyle = color; g.lineWidth = 2 * k; path(); }
+  else { g.strokeStyle = '#fff'; g.lineWidth = 1.9 * k; path(); }
+  return g.getImageData(0, 0, W, H);
+}
+
+// Cada tramo se dibuja un poquito corrido hacia su derecha (como los carriles de una calle):
+// si la ida y la vuelta pasan por el mismo lugar, quedan una al lado de la otra, cada una con sus flechas.
+const Z = (a, b) => ['interpolate', ['linear'], ['zoom'], 12, a, 15, b];
+const ARROW_ZOOM = 13;   // con el mapa más alejado no se dibujan flechas
+
 function addLayers() {
   map.addSource('lines', { type: 'geojson', data: EMPTY });
+  map.on('styleimagemissing', e => {
+    if (!e.id.startsWith('chev-') || map.hasImage(e.id)) return;
+    map.addImage(e.id, chevron(e.id === 'chev-w' ? null : '#' + e.id.slice(5)), { pixelRatio: 4 });
+  });
   const round = { 'line-join': 'round', 'line-cap': 'round' };
   const color = ['get', 'color'];
-  const op = v => ['case', ['==', ['get', 'faded'], true], 0.22, v];
+  // faded: otro día (viendo un día); dim: no es un tramo del lugar marcado
+  const op = v => ['case', ['==', ['get', 'faded'], true], 0.22, ['==', ['get', 'dim'], true], 0.3, v];
   const kind = k => ['==', ['get', 'kind'], k];
+  const hl = (n, big) => ['case', ['any', ['==', ['get', 'hl'], true], ['==', ['get', 'focus'], true]], big, n];
+  const OFF = { walk: Z(2.4, 4.6), path: Z(3.3, 4.8), transit: Z(1.6, 2.2), hotel: Z(2, 2.6) };
   // paseos sin día: gris punteado
-  const hl = (n, big) => ['case', ['==', ['get', 'hl'], true], big, n];
   map.addLayer({ id: 'walk-idle', type: 'line', source: 'lines', filter: kind('idle'), layout: round,
-    paint: { 'line-color': ['case', ['==', ['get', 'hl'], true], '#6b6a66', GREY], 'line-width': hl(4, 6), 'line-opacity': 0.85, 'line-dasharray': [1, 1.6] } });
+    paint: { 'line-color': ['case', ['==', ['get', 'hl'], true], '#6b6a66', GREY], 'line-width': ['case', ['==', ['get', 'hl'], true], 6, 4], 'line-opacity': 0.85, 'line-dasharray': [1, 1.6] } });
   // tramos en transporte: guiones
   map.addLayer({ id: 'leg-transit', type: 'line', source: 'lines', filter: kind('transit'), layout: { 'line-join': 'round', 'line-cap': 'butt' },
-    paint: { 'line-color': color, 'line-width': 3, 'line-opacity': op(0.85), 'line-dasharray': [3, 2] } });
-  // tramos a pie: línea continua
+    paint: { 'line-color': color, 'line-width': 3, 'line-opacity': op(0.85), 'line-dasharray': [3, 2], 'line-offset': OFF.transit } });
+  // tramos a pie: línea continua (más gruesa de cerca, para que entren las flechas)
   map.addLayer({ id: 'leg-walk', type: 'line', source: 'lines', filter: kind('walk'), layout: round,
-    paint: { 'line-color': color, 'line-width': 4.5, 'line-opacity': op(0.9) } });
+    paint: { 'line-color': color, 'line-width': Z(hl(4.5, 6), hl(8.5, 10)), 'line-opacity': op(0.92), 'line-offset': OFF.walk } });
   // paseos asignados: línea gruesa con borde blanco
   map.addLayer({ id: 'walk-path-casing', type: 'line', source: 'lines', filter: kind('path'), layout: round,
-    paint: { 'line-color': '#fff', 'line-width': hl(10, 14), 'line-opacity': op(0.9) } });
+    paint: { 'line-color': '#fff', 'line-width': Z(hl(9.5, 13), hl(11.5, 14.5)), 'line-opacity': op(0.9), 'line-offset': OFF.path } });
   map.addLayer({ id: 'walk-path', type: 'line', source: 'lines', filter: kind('path'), layout: round,
-    paint: { 'line-color': color, 'line-width': hl(6.5, 9.5), 'line-opacity': op(0.95) } });
+    paint: { 'line-color': color, 'line-width': Z(hl(6.5, 9.5), hl(8.5, 10.5)), 'line-opacity': op(0.95), 'line-offset': OFF.path } });
   // hotel ↔ recorrido (solo viendo un día): puntos
   map.addLayer({ id: 'leg-hotel', type: 'line', source: 'lines', filter: kind('hotel'), layout: round,
-    paint: { 'line-color': color, 'line-width': 4, 'line-opacity': 0.9, 'line-dasharray': [0.1, 2] } });
+    paint: { 'line-color': color, 'line-width': 4, 'line-opacity': op(0.9), 'line-dasharray': [0.1, 2], 'line-offset': OFF.hotel } });
+  // flechas de sentido: blancas dentro de las líneas gruesas, del color del día sobre las finas
+  const arrows = (id, kinds, image, spacing, off) => map.addLayer({ id, type: 'symbol', source: 'lines', minzoom: ARROW_ZOOM,
+    filter: ['in', ['get', 'kind'], ['literal', kinds]],
+    layout: { 'symbol-placement': 'line', 'symbol-spacing': spacing, 'icon-image': image, 'icon-rotation-alignment': 'map',
+      'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-padding': 0,
+      'icon-offset': ['interpolate', ['linear'], ['zoom'], 12, ['literal', [0, off[0]]], 15, ['literal', [0, off[1]]]] },
+    paint: { 'icon-opacity': op(1) } });
+  arrows('arrows-walk', ['walk'], 'chev-w', 30, [2.4, 4.6]);
+  arrows('arrows-path', ['path'], 'chev-w', 32, [3.3, 4.8]);
+  arrows('arrows-thin', ['transit', 'hotel'], ['concat', 'chev-', ['slice', color, 1]], 46, [1.8, 2.4]);
   // zona invisible más ancha para poder hacer clic en los paseos
   map.addLayer({ id: 'walk-hit', type: 'line', source: 'lines', filter: ['in', ['get', 'kind'], ['literal', ['idle', 'path']]], layout: round,
     paint: { 'line-color': '#000', 'line-width': 18, 'line-opacity': 0 } });
@@ -138,12 +175,32 @@ function daysByItem() {
   return m;
 }
 
+// Número de orden de cada parada en su día (1, 2, 3…). Una caminata partida en tramos cuenta una sola vez.
+function stopNumbers(plans) {
+  const out = {};
+  if (!plans || UI.view === 'none') return out;
+  const single = typeof UI.view === 'number';
+  for (const p of plans) {
+    if (single && p.d !== UI.view) continue;
+    const seen = new Set();
+    let n = 0;
+    p.sim.steps.forEach(s => {
+      const r = rootId(s.id);
+      if (seen.has(r)) return;
+      seen.add(r); n++;
+      (out[r] ||= []).push({ d: p.d, n });
+    });
+  }
+  return out;
+}
+
 function drawMarkers() {
   markers.forEach(m => m.remove());
   markers = [];
   markerEls.clear();
   const single = typeof UI.view === 'number';
   const dm = daysByItem();
+  const nums = stopNumbers(last && last.plans);
   for (const it of ITEMS) {
     const days = dm[it.id] ? [...dm[it.id]].sort((a, b) => a - b) : [];
     // los lugares sin día solo se ven si su filtro está activo (las caminatas arrancan apagadas);
@@ -159,6 +216,15 @@ function drawMarkers() {
     el.style.zIndex = z;
     el.title = it.name;
     el.innerHTML = pinSvg(colors, iconKey(it), size);
+    const nn = nums[it.id];
+    if (nn && cls !== 'faded') {
+      const b = document.createElement('span');
+      b.className = 'mk-num';
+      b.style.setProperty('--c', dayColor(nn[0].d));
+      b.textContent = nn.slice(0, 2).map(x => x.n).join('·');
+      b.title = nn.map(x => `Día ${x.d + 1}: parada ${x.n}`).join(' · ');
+      el.appendChild(b);
+    }
     el.addEventListener('click', e => { e.stopPropagation(); handlers.openItem(it.id); });   // la ventana con fotos solo se abre desde acá
     markerEls.set(it.id, { el, base, z });
     markers.push(new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([it.lng, it.lat]).addTo(map));
@@ -176,6 +242,22 @@ function drawMarkers() {
     } else hotelMarker.setLngLat([S.trip.hotel.lng, S.trip.hotel.lat]);
     hotelMarker.getElement().style.zIndex = 6;
   } else if (hotelMarker) { hotelMarker.remove(); hotelMarker = null; }
+  drawEnd();
+}
+
+// Viendo un día sin alojamiento marcado: una banderita donde termina el recorrido (el comienzo es la parada 1)
+function drawEnd() {
+  if (endMarker) { endMarker.remove(); endMarker = null; }
+  if (typeof UI.view !== 'number' || S.trip.hotel || !last) return;
+  const p = last.plans.find(x => x.d === UI.view);
+  if (!p || p.sim.steps.length < 2) return;
+  const s = p.sim.steps[p.sim.steps.length - 1], at = s.it.end || s.it;
+  const el = document.createElement('div');
+  el.className = 'end-mk';
+  el.title = 'Fin del recorrido del día';
+  el.style.setProperty('--c', dayColor(p.d));
+  el.innerHTML = `<svg viewBox="0 0 20 24" width="20" height="24"><path d="M4 23V2" stroke="#fff" stroke-width="4.4" stroke-linecap="round"/><path d="M4 23V2" stroke="#2b2b2b" stroke-width="2" stroke-linecap="round"/><path d="M5 2.5h11.5l-3 4 3 4H5z" fill="var(--c)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+  endMarker = new maplibregl.Marker({ element: el, anchor: 'bottom-left', offset: [8, -2] }).setLngLat([at.lng, at.lat]).addTo(map);
 }
 
 const ll = p => [p.lng, p.lat];
@@ -226,18 +308,30 @@ function buildLines(plans) {
   const assigned = new Set(S.assign.filter(a => a.day < S.trip.days).map(a => a.id));
   // caminatas sin día: solo si activaste el filtro (cortas / largas) o están marcadas / con el cursor encima en la lista
   for (const it of ITEMS) if (it.path && !assigned.has(it.id) && (filterOn(it, S.filters) || isHl(it.id))) F.push(feat(walkCoords(it), { kind: 'idle', id: it.id, hl: isHl(it.id) }));
+  // Con un lugar marcado del recorrido, sus tramos (cómo llegás y adónde seguís) se resaltan y el resto se atenúa
+  const sel = UI.sel, focus = new Set();   // claves "día:paso" de los tramos que llegan a un paso; "día:back" = vuelta
+  if (sel && !none) for (const p of plans) {
+    if (single && p.d !== UI.view) continue;
+    p.sim.steps.forEach((s, i) => {
+      if (rootId(s.id) !== sel) return;
+      focus.add(p.d + ':' + i);
+      focus.add(i + 1 < p.sim.steps.length ? p.d + ':' + (i + 1) : p.d + ':back');
+    });
+  }
+  const anyFocus = focus.size > 0;
+  const fx = key => anyFocus ? (focus.has(key) ? { focus: true } : { dim: true }) : {};
   for (const p of plans) {
     const color = dayColor(p.d), faded = single && p.d !== UI.view;
     p.sim.steps.forEach((s, i) => {
       if (s.it.cat === 'paseo') {
         // en "solo mapa" no se dibuja ningún recorrido: la caminata solo aparece si la marcás o pasás el cursor por su fila
-        if (!none || isHl(s.id)) F.push(feat(walkCoords(s.it), { kind: 'path', id: s.id, color, faded, hl: isHl(s.id) }));
+        if (!none || isHl(s.id)) F.push(feat(walkCoords(s.it), { kind: 'path', id: s.id, color, faded, hl: isHl(s.id), ...(faded || isHl(s.id) ? {} : fx(p.d + ':' + i)) }));
       }
       if (none || faded || !s.leg) return;
-      if (i === 0 && S.trip.hotel) { if (single) F.push(feat(legCoords(s.leg), { kind: 'hotel', color })); return; }
-      F.push(feat(legCoords(s.leg), { kind: s.leg.mode === 'walk' ? 'walk' : 'transit', color, faded: false }));
+      if (i === 0 && S.trip.hotel) { if (single) F.push(feat(legCoords(s.leg), { kind: 'hotel', color, ...fx(p.d + ':' + i) })); return; }
+      F.push(feat(legCoords(s.leg), { kind: s.leg.mode === 'walk' ? 'walk' : 'transit', color, faded: false, ...fx(p.d + ':' + i) }));
     });
-    if (!none && !faded && single && p.sim.back) F.push(feat(legCoords(p.sim.back), { kind: 'hotel', color }));
+    if (!none && !faded && single && p.sim.back) F.push(feat(legCoords(p.sim.back), { kind: 'hotel', color, ...fx(p.d + ':back') }));
   }
   return { type: 'FeatureCollection', features: F };
 }

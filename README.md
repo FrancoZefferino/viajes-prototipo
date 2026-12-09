@@ -1,4 +1,4 @@
-# Viajes — prototipo v7.1 (París, Roma y Londres)
+# Viajes — prototipo v8 (París, Roma y Londres)
 
 App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lugar, la app calcula el mejor recorrido de cada día y te dice si conviene caminar o tomar transporte.
 
@@ -17,6 +17,13 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: ⚙️ → *Borrar datos de prueba*.
+
+## Qué hay de nuevo en la v8
+
+- **Flechas de sentido en el recorrido.** Los tramos a pie y las caminatas llevan flechitas blancas dentro de la línea del color del día; los tramos en transporte y los que van o vuelven del alojamiento, flechitas del color del día con borde blanco. Aparecen de cerca (zoom 13 o más).
+- **Ida y vuelta por la misma calle, como carriles.** Cada tramo se dibuja un poquito corrido hacia su derecha, así la ida y la vuelta quedan una al lado de la otra, cada una con sus flechas.
+- **Número de orden** de cada parada (1, 2, 3…) en su marcador. Viendo un día sin alojamiento marcado, una **banderita** indica dónde termina el recorrido (el comienzo es la parada 1).
+- **Marcar un lugar del recorrido** resalta cómo llegás y adónde seguís, y atenúa el resto de los tramos.
 
 ## Qué hay de nuevo en la v7.1
 
