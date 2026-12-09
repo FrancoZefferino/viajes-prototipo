@@ -8,8 +8,40 @@
     <link rel="icon" type="image/png" sizes="32x32" href="logo-32.png" />
     <link rel="apple-touch-icon" href="logo-180.png" />
     <meta name="apple-mobile-web-app-title" content="Easy Tripsy" />
+    <style>
+      /* pantalla de inicio: se ve al instante (antes de que cargue el mapa y el código) */
+      html, body { margin: 0; background: #fff; }
+      #splash { position: fixed; inset: 0; z-index: 100000; background: #fff; transition: opacity .4s ease; }
+      #splash.done { opacity: 0; pointer-events: none; }
+      #splash .sp-logo { position: absolute; left: 50%; top: 46%; width: min(46vw, 240px); height: auto; aspect-ratio: 1; transform: translate(-50%, -50%); }
+      #splash .sp-bar { position: absolute; left: 50%; top: calc(46% + min(23vw, 120px) + 30px); width: min(46vw, 240px); height: 5px; margin-left: calc(min(46vw, 240px) / -2); border-radius: 5px; background: #e6edf0; overflow: hidden; }
+      #splash .sp-bar i { display: block; height: 100%; width: 0; border-radius: 5px; background: linear-gradient(90deg, #0491ac, #e68c3e); animation: spfill 9s cubic-bezier(.15,.7,.25,1) forwards; }
+      @keyframes spfill { 0% { width: 0; } 45% { width: 68%; } 100% { width: 93%; } }
+      #splash .sp-slow { position: absolute; left: 0; right: 0; top: calc(46% + min(23vw, 120px) + 52px); margin: 0; text-align: center; font: 14px/1.4 system-ui, -apple-system, sans-serif; color: #6d6a63; opacity: 0; transition: opacity .4s; }
+      #splash.slow .sp-slow { opacity: 1; }
+      #splash .sp-slow a { color: #1f4fd1; }
+    </style>
   </head>
   <body>
+    <div id="splash" role="status" aria-label="Cargando Easy Tripsy">
+      <img class="sp-logo" src="logo-512.jpg" alt="Easy Tripsy" width="512" height="512" fetchpriority="high" />
+      <div class="sp-bar"><i></i></div>
+      <p class="sp-slow">Está tardando más de lo normal… <a href="" onclick="location.reload();return false">Reintentar</a></p>
+    </div>
+    <script>
+      (function () {
+        var t0 = Date.now();
+        // la app llama a esto cuando ya dibujó la primera pantalla: la barra se completa y el logo se desvanece
+        window.__splashDone = function () {
+          var s = document.getElementById('splash'); if (!s || s.getAttribute('data-done')) return;
+          s.setAttribute('data-done', '1');
+          var bar = s.querySelector('.sp-bar i');
+          if (bar) { var w = getComputedStyle(bar).width; bar.style.animation = 'none'; bar.style.width = w; void bar.offsetWidth; bar.style.transition = 'width .25s ease-out'; bar.style.width = '100%'; }
+          setTimeout(function () { s.className = 'done'; setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 500); }, Math.max(300, 700 - (Date.now() - t0)));
+        };
+        setTimeout(function () { var s = document.getElementById('splash'); if (s && !s.getAttribute('data-done')) s.className = 'slow'; }, 12000);
+      })();
+    </script>
     <div id="app"></div>
     <script type="module" src="/src/main.js"></script>
   </body>

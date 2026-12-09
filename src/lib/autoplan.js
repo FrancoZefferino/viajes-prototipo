@@ -19,13 +19,18 @@
 //     cada uno y terminaba yendo de restaurante en restaurante): quedan en el
 //     mapa y en Explorar para que cada viajero los sume a mano.
 //  5. Se completan los días con tiempo libre y se hace una última mejora.
-//  6. Se repite todo con muchos puntos de partida distintos (mientras haya tiempo y sigan saliendo mejores) y se
-//     queda el mejor. Al final los días se ordenan por cansancio: el que más cosas tiene va primero y el más
-//     corto queda para el medio o el final (el primer día es el de más energía).
+//  6. Se repite todo con muchos puntos de partida distintos y se queda el mejor; después se sigue buscando sobre ese
+//     mejor (se mueven unos lugares y se vuelve a mejorar) mientras haya tiempo y sigan saliendo repartos mejores.
+//     Al final los días se ordenan por cansancio: el que más cosas tiene va primero y el más corto queda para el
+//     medio o el final (el primer día es el de más energía).
+//  7. DÍAS LIBRES: si todo lo que te gusta entra en menos días (una ciudad chica y muchos días), se arman solo los
+//     días necesarios, bien llenos y uno al lado del otro, y los últimos quedan libres. No se reparte 1 lugar por día.
+//  8. Además de los kilómetros, el objetivo castiga los recorridos de dos días que pasan por la misma zona
+//     (kilómetros de un día que quedan a menos de 250 m del recorrido de otro).
 // =====================================================================
 import { ITEMS, BY_ID } from '../data/index.js';
-import { distKm, pathLenKm, projectOnPath, islandOf } from './utils.js';
-import { dateAt, dayIndexOf, quickRouteKm } from './optimizer.js';
+import { distKm, pathLenKm, projectOnPath, islandOf, hm } from './utils.js';
+import { dateAt, dayIndexOf, quickRoute } from './optimizer.js';
 import { getCity } from '../data/cities.js';
 
 const BUDGET = { tranquilo: 330, normal: 450, intenso: 570 }; // minutos de visitas + traslados por día
@@ -40,10 +45,18 @@ const NEAR_KM = 0.6;     // a esta distancia del trazado de una caminata se cons
 const PROX_KM = 0.6;     // dos lugares a menos de esto se prefieren en el mismo día (si no, el viajero vuelve a la misma zona otro día)
 const PROX_W = 0.7;      // castigo (en km de recorrido) por separar dos lugares pegados; baja a 0 al llegar a PROX_KM
 const MAX_MS = 2200;     // tope de tiempo total para probar variantes del reparto
-const TRIES = 80;        // máximo de repartos distintos que se prueban (se queda el mejor); cada uno tarda unos 15 ms
-const STALE_TRIES = 24;  // si pasan tantos repartos seguidos sin mejorar, se deja de buscar
+const TRIES = 400;       // máximo de repartos "desde cero" que se prueban (se queda el mejor); cada uno tarda unos 15 ms
+const START_SHARE = 0.4; // qué parte del tiempo se usa en probar arranques distintos (el resto, en mejorar el mejor)
+const STALE_TRIES = 40;  // si pasan tantos arranques seguidos sin mejorar, se pasa a mejorar el mejor
+const STALE_KICKS = 160; // si pasan tantas variantes del mejor seguidas sin mejorar, se deja de buscar
+const SLICE_MS = 220;    // tiempo máximo de cada paso de búsqueda (entre paso y paso la pantalla puede respirar)
+const FILL = 0.92;       // un día "lleno" ocupa esta parte del tiempo disponible; con eso se decide si sobran días
+const CROSS_KM = 0.25;   // dos recorridos a menos de esto se consideran "pisados"
+const SAMPLE_KM = 0.15;  // cada cuántos km se toma un punto de un recorrido para medir el pisado
+const CROSS_W = 4.0;     // castigo (en km de recorrido) por cada km de un día que pisa el recorrido de otro
+const MIN_LEN = 0.3;     // un día de un solo lugar "mide" al menos esto para el pisado
 const FATIGUE = 0.25;    // cuánto más "pesa" el cansancio del último día respecto del primero (el día con más cosas va primero)
-const PLACE_KM = 1.5;    // al comparar repartos, cada lugar incluido "vale" tanto (en km de recorrido)
+const PLACE_KM = 4.0;    // al comparar repartos, cada lugar incluido "vale" tanto (en km de recorrido)
 const DROP_KM = 2.0;     // un lugar que obliga a desviarse más que esto (km) se saca; los más importantes aguantan más desvío
 const dropTol = r => DROP_KM + Math.max(0, 8 - (r ?? 8)) * 0.3;
 const center = it => (it.end ? { lat: (it.lat + it.end.lat) / 2, lng: (it.lng + it.end.lng) / 2 } : it);
@@ -57,7 +70,18 @@ const tOf = it => it.visit + 15;
 // slack: los máximos por día son una guía y un día puede pasarse un poco (+2 si el máximo es 3 o más, +1 si es 1 o 2;
 //   si es 0 sigue en 0). Así se juntan en un mismo día lugares que están a pocas cuadras. El total del viaje no cambia
 //   y el tiempo del día sigue mandando. Sin slack, el máximo por día es exacto.
-export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal', tickets = [], hotel = null, must = [], center: CENTER = { lat: 48.8606, lng: 2.3376 }, dates = null, exclude = [], slots = null, slack = false, maxMs = MAX_MS }) {
+// noFree (opcional): días (0, 1, 2…) que no pueden quedar libres (por ejemplo el día en que se cambia de ciudad).
+// shouldStop (opcional): función que devuelve true para cortar la búsqueda y quedarse con lo mejor encontrado hasta ahora.
+// Devuelve además free: los días que quedaron libres porque con menos alcanza para todo lo que te gusta.
+export function autoPlan(opts) {
+  const g = autoPlanSteps(opts);
+  let r = g.next();
+  while (!r.done) r = g.next();
+  return r.value;
+}
+// La misma búsqueda, pero "por pasos": cada tanto devuelve { t, tried } (t: de 0 a 1, cuánto del tiempo se usó) para que la
+// pantalla pueda mostrar el avance y respirar mientras se piensa. El resultado final es lo que devuelve al terminar.
+export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'normal', tickets = [], hotel = null, must = [], center: CENTER = { lat: 48.8606, lng: 2.3376 }, dates = null, exclude = [], slots = null, slack = false, noFree = [], shouldStop = null, maxMs = MAX_MS }) {
   const out = [], notes = [];
   const EX = new Set(exclude);
   const DAY0 = 570;   // 9:30, cuando arranca un día normal
@@ -65,7 +89,10 @@ export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal'
   const keepAll = [...new Set((slots || []).flatMap(x => (x && x.keep) || []))].filter(id => BY_ID[id]);
   keepAll.forEach(id => EX.add(id));
   const partial = d => slot(d).keep.length > 0 || slot(d).from > DAY0 + 60;   // un día a medias no sirve para una excursión
-  const POOL = ITEMS.filter(it => !EX.has(it.id));
+  // lo que recién abre a la tarde-noche (Fuente Mágica 20:00, un monasterio de 15:25 a 17:00) no entra solo en el armado: obligaría a esperar
+  // horas en el medio del día. Si lo marcaste imprescindible o tenés entrada, sí.
+  const LATE = it => !!it.open && hm(it.open) >= 15 * 60;
+  const POOL = ITEMS.filter(it => !EX.has(it.id) && !(LATE(it) && !must.includes(it.id) && !tickets.some(t => t.placeId === it.id)));
   must = must.filter(id => BY_ID[id] && BY_ID[id].cat !== 'restaurante' && !EX.has(id));   // por si quedó guardado alguno de un armado anterior
   excursions = excursions.filter(id => !EX.has(id));
   const dt = d => dates ? new Date(dates[d] + 'T12:00:00') : dateAt(start, d);
@@ -101,8 +128,9 @@ export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal'
   });
 
   // 3) días en la ciudad
-  const R = [...Array(days).keys()].filter(d => !excDays.has(d));
-  if (!R.length) return { assign: out, dropped: 0, notes };
+  let R = [...Array(days).keys()].filter(d => !excDays.has(d));
+  if (!R.length) return { assign: out, dropped: 0, notes, free: [] };
+  const R0 = R.slice();   // todos los días de la ciudad (algunos pueden terminar libres)
   const budget = BUDGET[pace] || BUDGET.normal;
   // un día que arranca más tarde tiene menos tiempo: el día "termina" más o menos a la misma hora
   const END = DAY0 + budget * 1.25;
@@ -121,15 +149,16 @@ export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal'
   const MUST_SLACK = 1.4;   // un día con imprescindibles puede pasarse del tiempo normal hasta este factor
 
   // estado: qué hay en cada día
-  const st = Object.fromEntries(R.map(d => [d, { ids: [], cnt: {}, time: 0 }]));
+  const st = Object.fromEntries(R.map(d => [d, { ids: [], cnt: {}, time: 0, info: null }]));
   const dayOf = {}, fixedIds = new Set(), lockIds = new Set(), tot = {};
-  const add = (it, d) => { const s = st[d]; s.ids.push(it.id); s.cnt[it.cat] = (s.cnt[it.cat] || 0) + 1; s.time += tOf(it); dayOf[it.id] = d; tot[it.cat] = (tot[it.cat] || 0) + 1; };
-  const del = (it, d) => { const s = st[d]; s.ids.splice(s.ids.indexOf(it.id), 1); s.cnt[it.cat]--; s.time -= tOf(it); delete dayOf[it.id]; tot[it.cat]--; };
+  const add = (it, d) => { const s = st[d]; s.ids.push(it.id); s.cnt[it.cat] = (s.cnt[it.cat] || 0) + 1; s.time += tOf(it); s.info = null; dayOf[it.id] = d; tot[it.cat] = (tot[it.cat] || 0) + 1; };
+  const del = (it, d) => { const s = st[d]; s.ids.splice(s.ids.indexOf(it.id), 1); s.cnt[it.cat]--; s.time -= tOf(it); s.info = null; delete dayOf[it.id]; tot[it.cat]--; };
   const extraFor = c => !slack || cap(c) < 1 ? 0 : cap(c) >= 3 ? 2 : 1;
   const dayCap = c => cap(c) + extraFor(c);   // máximo por día (con slack: un poco más si conviene por cercanía)
+  const quota = c => cap(c) * R0.length;      // cuántos de cada tipo entran en todo el viaje (máximo por día × días)
   const move = (it, a, b) => { del(it, a); add(it, b); };
   const reset = () => {
-    for (const d of R) st[d] = { ids: [], cnt: {}, time: 0 };
+    for (const d of R) st[d] = { ids: [], cnt: {}, time: 0, info: null };
     for (const k of Object.keys(dayOf)) delete dayOf[k];
     for (const k of Object.keys(tot)) delete tot[k];
     fixedIds.clear(); lockIds.clear();
@@ -148,13 +177,73 @@ export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal'
   for (const [id, d] of Object.entries(pinned)) if (BY_ID[id].cat !== 'excursion' && !st[d]) out.push({ id, day: d });
   reset();
 
-  // recorrido aproximado de un día (km en línea recta), con memoria
-  const kmCache = new Map();
-  const routeKm = ids => {
-    if (ids.length < 2 && !hotel) return 0;
+  // recorrido aproximado de un día (km en línea recta y orden de visita), con memoria
+  const infoCache = new Map();
+  const infoOf = ids => {
     const k = ids.slice().sort().join(',');
-    let v = kmCache.get(k);
-    if (v == null) { v = quickRouteKm(ids, hotel); kmCache.set(k, v); }
+    let v = infoCache.get(k);
+    if (!v) {
+      const r = ids.length < 2 && !hotel ? { km: 0, order: ids.map(i => [i]) } : quickRoute(ids, hotel);
+      v = { key: k, km: r.km, order: r.order, shape: null, n: ids.length };
+      infoCache.set(k, v);
+    }
+    return v;
+  };
+  const routeKm = ids => infoOf(ids).km;
+  const dayInfo = d => st[d].info || (st[d].info = infoOf(st[d].ids));
+
+  // forma del recorrido de un día (puntos cada ~150 m, en km sobre un plano) para medir cuánto pisa a otro día
+  const KY = 110.57, KX = 111.32 * Math.cos(CENTER.lat * Math.PI / 180), GC = CROSS_KM;
+  const itemPts = new Map();
+  const ptsOfItem = id => {
+    let v = itemPts.get(id);
+    if (v) return v;
+    const it = BY_ID[id], raw = [];
+    if (it.path && it.path.length) for (const q of it.path) raw.push([(q[1] - CENTER.lng) * KX, (q[0] - CENTER.lat) * KY]);
+    else { raw.push([(it.lng - CENTER.lng) * KX, (it.lat - CENTER.lat) * KY]); if (it.end) raw.push([(it.end.lng - CENTER.lng) * KX, (it.end.lat - CENTER.lat) * KY]); }
+    v = raw; itemPts.set(id, v); return v;
+  };
+  const shapeOf = info => {
+    if (info.shape) return info.shape;
+    const pts = [];
+    for (const b of info.order) for (const id of b) if (BY_ID[id]) for (const q of ptsOfItem(id)) pts.push(q);
+    const xs = [], ys = []; let len = 0;
+    for (let i = 0; i < pts.length; i++) {
+      xs.push(pts[i][0]); ys.push(pts[i][1]);
+      if (i + 1 < pts.length) {
+        const dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1], d = Math.hypot(dx, dy), n = Math.floor(d / SAMPLE_KM);
+        len += d;
+        for (let j = 1; j <= n; j++) { const f = j / (n + 1); xs.push(pts[i][0] + dx * f); ys.push(pts[i][1] + dy * f); }
+      }
+    }
+    const grid = new Map();
+    for (let i = 0; i < xs.length; i++) { const key = Math.floor(xs[i] / GC) * 100003 + Math.floor(ys[i] / GC); const l = grid.get(key); if (l) l.push(i); else grid.set(key, [i]); }
+    return (info.shape = { xs, ys, len: Math.max(len, MIN_LEN), grid });
+  };
+  const shareOf = (A, B) => {   // qué parte del recorrido A pasa a menos de CROSS_KM del recorrido B
+    let n = 0;
+    for (let i = 0; i < A.xs.length; i++) {
+      const cx = Math.floor(A.xs[i] / GC), cy = Math.floor(A.ys[i] / GC);
+      let hit = false;
+      for (let a = -1; a <= 1 && !hit; a++) for (let b = -1; b <= 1 && !hit; b++) {
+        const l = B.grid.get((cx + a) * 100003 + cy + b);
+        if (l) for (const j of l) { const dx = B.xs[j] - A.xs[i], dy = B.ys[j] - A.ys[i]; if (dx * dx + dy * dy < GC * GC) { hit = true; break; } }
+      }
+      if (hit) n++;
+    }
+    return n / A.xs.length;
+  };
+  const pairCache = new Map();
+  const crossPair = (ia, ib) => {   // km de recorrido que un día pisa sobre el otro (promedio de los dos sentidos)
+    if (!ia.n || !ib.n) return 0;
+    const k = ia.key < ib.key ? ia.key + '|' + ib.key : ib.key + '|' + ia.key;
+    let v = pairCache.get(k);
+    if (v == null) {
+      const A = shapeOf(ia), B = shapeOf(ib);
+      v = (shareOf(A, B) * A.len + shareOf(B, A) * B.len) / 2;
+      if (pairCache.size > 300000) pairCache.clear();
+      pairCache.set(k, v);
+    }
     return v;
   };
 
@@ -191,30 +280,46 @@ export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal'
     for (const [a, b, w] of conflicts) { const da = dayOf[a], db = dayOf[b]; if (da != null && db != null && da !== db) ov += w; }
     return ov;
   };
-  // objetivo a minimizar: suma de recorridos + desparejo entre días + lugares que dos días comparten de camino
+  const crossKm = () => {
+    let x = 0;
+    for (let i = 0; i < R.length; i++) { const A = dayInfo(R[i]); if (!A.n) continue; for (let j = i + 1; j < R.length; j++) x += crossPair(A, dayInfo(R[j])); }
+    return x;
+  };
+  // objetivo a minimizar: suma de recorridos + desparejo entre días + lugares que dos días comparten de camino + recorridos que se pisan
   const objective = () => {
     let km = 0, tt = 0;
-    for (const d of R) { km += routeKm(st[d].ids); tt += st[d].time; }
+    for (const d of R) { km += dayInfo(d).km; tt += st[d].time; }
     const m = tt / R.length;
     let bal = 0;
     for (const d of R) bal += ((st[d].time - m) / 60) ** 2;
-    return km + BETA * bal + OVERLAP_KM * overlapCount();
+    return km + BETA * bal + OVERLAP_KM * overlapCount() + CROSS_W * crossKm();
   };
   const fits = (cnt, time, it) => mustSet.has(it.id)
     ? time + tOf(it) <= budget * MUST_SLACK
     : (cnt[it.cat] || 0) < dayCap(it.cat) && time + tOf(it) <= budget;
   // un lugar nuevo tampoco puede pasar el total del viaje de su tipo (máximo por día × días)
   const canAdd = (it, d) => !closedOn(it, d) && fits(st[d].cnt, st[d].time, it)
-    && (dayOf[it.id] != null || mustSet.has(it.id) || (tot[it.cat] || 0) < cap(it.cat) * R.length);
+    && (dayOf[it.id] != null || mustSet.has(it.id) || (tot[it.cat] || 0) < quota(it.cat));
 
   // números "al azar" repetibles (para que el mismo viaje dé siempre el mismo armado)
   const prng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const shuffled = (a, rnd) => { const b = a.slice(); if (!rnd) return b; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
-  const coreLists = CORE.map(c => byCat[c].slice(0, cap(c) * R.length));
+  const coreLists = CORE.map(c => byCat[c].slice(0, quota(c)));
   const coreQueue = [];
   for (let i = 0; ; i++) { let any = false; for (const l of coreLists) if (i < l.length) { coreQueue.push(l[i]); any = true; } if (!any) break; }
   const mustCore = [...mustSet].map(id => BY_ID[id]).filter(it => CORE.includes(it.cat));
+
+  // los lugares principales: los más importantes que entran en el tiempo disponible de los días que se arman
+  const pickCore = () => {
+    const free = R.reduce((s, d) => s + budget - st[d].time, 0) * 0.95;
+    const flexWant = FLEX.reduce((s, c) => s + byCat[c].slice(0, quota(c)).reduce((x, it) => x + tOf(it), 0), 0);
+    let coreFree = free - Math.min(flexWant, free * 0.45);
+    const picked = [...mustCore];
+    for (const it of mustCore) coreFree -= tOf(it);
+    for (const it of coreQueue) { if (!mustSet.has(it.id) && tOf(it) <= coreFree) { picked.push(it); coreFree -= tOf(it); } }
+    return picked;
+  };
 
   // CANSANCIO: los días valen igual para el reparto, pero no para quien camina. El primer día es el de más energía
   // (va el que más cosas tiene) y el cansancio se acumula: el día más corto queda en el medio o al final.
@@ -248,17 +353,116 @@ export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal'
     return out2;
   }
 
-  // un intento completo de armado
+  // mejora: pasar lugares de un día a otro, intercambiarlos o reemplazarlos, mientras baje el objetivo
+  const improve = (until, rnd) => {
+    let cur = objective();
+    const movable = () => shuffled(Object.keys(dayOf).filter(id => !fixedIds.has(id) && !lockIds.has(id)).map(id => BY_ID[id]), rnd);
+    for (let pass = 0; pass < 40 && Date.now() < until; pass++) {
+      let improved = false;
+      for (const it of movable()) {                 // pasar un lugar a otro día
+        const from = dayOf[it.id];
+        for (const d of R) {
+          if (d === from || !canAdd(it, d)) continue;
+          move(it, from, d);
+          const c = objective();
+          if (c < cur - 1e-6) { cur = c; improved = true; break; }
+          move(it, d, from);
+        }
+      }
+      const ms = movable();
+      for (let i = 0; i < ms.length && Date.now() < until; i++) for (let j = i + 1; j < ms.length; j++) {   // intercambiar dos lugares
+        const a = ms[i], b = ms[j], da = dayOf[a.id], db = dayOf[b.id];
+        if (da === db) continue;
+        del(a, da); del(b, db);
+        const ok = canAdd(a, db) && canAdd(b, da);
+        add(a, db); add(b, da);
+        if (ok) {
+          const c = objective();
+          if (c < cur - 1e-6) { cur = c; improved = true; continue; }
+        }
+        del(a, db); del(b, da); add(a, da); add(b, db);
+      }
+      for (const it of movable()) {                 // reemplazar un lugar por otro de su categoría que todavía no está
+        if (Date.now() >= until) break;
+        const from = dayOf[it.id];
+        if (from == null || mustSet.has(it.id)) continue;
+        const spare = byCat[it.cat] ? byCat[it.cat].filter(c => dayOf[c.id] == null && rank[c.id] < quota(it.cat) + 8) : [];
+        for (const c of spare) {
+          del(it, from);
+          if (canAdd(c, from)) {
+            add(c, from);
+            const cost = objective() + RANK_KM * (rank[c.id] - rank[it.id]);   // lo menos importante tiene que compensar con recorrido más corto
+            if (cost < cur - 1e-6) { cur = objective(); improved = true; break; }
+            del(c, from);
+          }
+          add(it, from);
+        }
+      }
+      for (const it of movable()) {                 // sacar un lugar que obliga a un desvío grande (queda lejos de todo lo del día)
+        const d = dayOf[it.id];
+        if (d == null || mustSet.has(it.id)) continue;
+        const before = routeKm(st[d].ids);
+        del(it, d);
+        if (before - routeKm(st[d].ids) > dropTol(rank[it.id])) { cur = objective(); improved = true; continue; }
+        add(it, d);
+      }
+      if (!improved) break;
+    }
+  };
+
+  // 4) tiendas: cada una al día que ya pasa cerca (el que menos alarga el recorrido)
+  const tiendasPass = () => {
+    const want = Object.fromEntries(FLEX.map(c => [c, Math.max(0, quota(c) - (mustCnt[c] || 0))]));
+    for (;;) {
+      const base = objective();
+      let best = null;
+      for (const c of FLEX) {
+        if (want[c] <= 0) continue;
+        for (const it of byCat[c]) {
+          if (dayOf[it.id] != null) continue;
+          for (const d of R) {
+            if (!canAdd(it, d)) continue;
+            add(it, d);
+            const delta = objective() - base;
+            del(it, d);
+            if (delta > FLEX_MAX_KM && !mustSet.has(it.id)) continue;   // una tienda que queda lejísimos de todo no se agrega
+            const score = delta + RANK_KM * rank[it.id];
+            if (!best || score < best.score) best = { it, d, score };
+          }
+        }
+      }
+      if (!best) break;
+      add(best.it, best.d); want[best.it.cat]--;
+    }
+  };
+
+  // 5) completar días con tiempo libre con lo que quede a su paso (por importancia)
+  const fillQueue = [];
+  {
+    const lists = [...CORE, ...FLEX].map(c => byCat[c].slice(0, quota(c) + 4));
+    for (let i = 0; ; i++) { let any = false; for (const l of lists) if (i < l.length) { fillQueue.push(l[i]); any = true; } if (!any) break; }
+  }
+  const fillPass = () => {
+    for (const it of fillQueue) {
+      if (dayOf[it.id] != null) continue;
+      let best = null;
+      for (const d of R) {
+        if (!st[d].ids.length || !canAdd(it, d)) continue;
+        const dk = routeKm([...st[d].ids, it.id]) - routeKm(st[d].ids);
+        if (dk <= FILL_KM && (!best || dk < best.dk)) best = { d, dk };
+      }
+      if (best) add(it, best.d);
+    }
+  };
+
+  const result = () => ({ score: objective() - PLACE_KM * Object.keys(dayOf).length, dayOf: { ...dayOf } });
+
+  // un intento completo de armado, desde cero
   function attempt(k, until) {
     const rnd = k ? prng(1234 + k * 77) : null;
     reset();
-    // 3a) lugares principales: los más importantes que entran en el tiempo disponible
-    let free = R.reduce((s, d) => s + budget - st[d].time, 0) * 0.95;
-    const flexWant = FLEX.reduce((s, c) => s + byCat[c].slice(0, cap(c) * R.length).reduce((x, it) => x + tOf(it), 0), 0);
-    let coreFree = free - Math.min(flexWant, free * 0.45);
-    const picked = [...mustCore];
-    for (const it of mustCore) coreFree -= tOf(it);
-    for (const it of coreQueue) { if (!mustSet.has(it.id) && tOf(it) <= coreFree) { picked.push(it); coreFree -= tOf(it); } }
+    // 3a) lugares principales
+    const picked = pickCore();
 
     // semillas: un punto de partida por día, bien separados (entre los más importantes)
     const src = picked.slice(0, Math.max(R.length * 3, 6));
@@ -301,129 +505,100 @@ export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal'
     }
 
     // imprescindibles que quedaron afuera (por cupo o tiempo): se ponen donde menos alargan el recorrido
-    const placeMust = () => {
-      const todo = [...mustSet].map(id => BY_ID[id]).filter(it => dayOf[it.id] == null && !fixedIds.has(it.id));
-      for (const it of todo) {
-        let bestD = null, bc = Infinity;
-        for (const d of R) {
-          if (closedOn(it, d)) continue;
-          add(it, d); const c = objective() + 0.5 * (st[d].time > budget ? (st[d].time - budget) / 60 : 0); del(it, d);
-          if (c < bc) { bc = c; bestD = d; }
-        }
-        if (bestD != null) add(it, bestD);
-      }
-    };
-    placeMust();
-
-    // mejora: pasar lugares de un día a otro, intercambiarlos o reemplazarlos, mientras baje el objetivo
-    const improve = () => {
-      let cur = objective();
-      const movable = () => shuffled(Object.keys(dayOf).filter(id => !fixedIds.has(id) && !lockIds.has(id)).map(id => BY_ID[id]), rnd);
-      for (let pass = 0; pass < 40 && Date.now() < until; pass++) {
-        let improved = false;
-        for (const it of movable()) {                 // pasar un lugar a otro día
-          const from = dayOf[it.id];
-          for (const d of R) {
-            if (d === from || !canAdd(it, d)) continue;
-            move(it, from, d);
-            const c = objective();
-            if (c < cur - 1e-6) { cur = c; improved = true; break; }
-            move(it, d, from);
-          }
-        }
-        const ms = movable();
-        for (let i = 0; i < ms.length && Date.now() < until; i++) for (let j = i + 1; j < ms.length; j++) {   // intercambiar dos lugares
-          const a = ms[i], b = ms[j], da = dayOf[a.id], db = dayOf[b.id];
-          if (da === db) continue;
-          del(a, da); del(b, db);
-          const ok = canAdd(a, db) && canAdd(b, da);
-          add(a, db); add(b, da);
-          if (ok) {
-            const c = objective();
-            if (c < cur - 1e-6) { cur = c; improved = true; continue; }
-          }
-          del(a, db); del(b, da); add(a, da); add(b, db);
-        }
-        for (const it of movable()) {                 // reemplazar un lugar por otro de su categoría que todavía no está
-          if (Date.now() >= until) break;
-          const from = dayOf[it.id];
-          if (from == null || mustSet.has(it.id)) continue;
-          const spare = byCat[it.cat] ? byCat[it.cat].filter(c => dayOf[c.id] == null && rank[c.id] < cap(it.cat) * R.length + 8) : [];
-          for (const c of spare) {
-            del(it, from);
-            if (canAdd(c, from)) {
-              add(c, from);
-              const cost = objective() + RANK_KM * (rank[c.id] - rank[it.id]);   // lo menos importante tiene que compensar con recorrido más corto
-              if (cost < cur - 1e-6) { cur = objective(); improved = true; break; }
-              del(c, from);
-            }
-            add(it, from);
-          }
-        }
-        for (const it of movable()) {                 // sacar un lugar que obliga a un desvío grande (queda lejos de todo lo del día)
-          const d = dayOf[it.id];
-          if (d == null || mustSet.has(it.id)) continue;
-          const before = routeKm(st[d].ids);
-          del(it, d);
-          if (before - routeKm(st[d].ids) > dropTol(rank[it.id])) { cur = objective(); improved = true; continue; }
-          add(it, d);
-        }
-        if (!improved) break;
-      }
-    };
-    improve();
-
-    // 4) tiendas: cada una al día que ya pasa cerca (el que menos alarga el recorrido)
-    const want = Object.fromEntries(FLEX.map(c => [c, Math.max(0, cap(c) * R.length - (mustCnt[c] || 0))]));
-    for (;;) {
-      const base = objective();
-      let best = null;
-      for (const c of FLEX) {
-        if (want[c] <= 0) continue;
-        for (const it of byCat[c]) {
-          if (dayOf[it.id] != null) continue;
-          for (const d of R) {
-            if (!canAdd(it, d)) continue;
-            add(it, d);
-            const delta = objective() - base;
-            del(it, d);
-            if (delta > FLEX_MAX_KM && !mustSet.has(it.id)) continue;   // una tienda que queda lejísimos de todo no se agrega
-            const score = delta + RANK_KM * rank[it.id];
-            if (!best || score < best.score) best = { it, d, score };
-          }
-        }
-      }
-      if (!best) break;
-      add(best.it, best.d); want[best.it.cat]--;
-    }
-
-    // 5) completar días con tiempo libre con lo que quede a su paso (por importancia)
-    const queue = [];
-    const lists = [...CORE, ...FLEX].map(c => byCat[c].slice(0, cap(c) * R.length + 4));
-    for (let i = 0; ; i++) { let any = false; for (const l of lists) if (i < l.length) { queue.push(l[i]); any = true; } if (!any) break; }
-    for (const it of queue) {
-      if (dayOf[it.id] != null) continue;
-      let best = null;
+    const todo = [...mustSet].map(id => BY_ID[id]).filter(it => dayOf[it.id] == null && !fixedIds.has(it.id));
+    for (const it of todo) {
+      let bestD = null, bc = Infinity;
       for (const d of R) {
-        if (!st[d].ids.length || !canAdd(it, d)) continue;
-        const dk = routeKm([...st[d].ids, it.id]) - routeKm(st[d].ids);
-        if (dk <= FILL_KM && (!best || dk < best.dk)) best = { d, dk };
+        if (closedOn(it, d)) continue;
+        add(it, d); const c = objective() + 0.5 * (st[d].time > budget ? (st[d].time - budget) / 60 : 0); del(it, d);
+        if (c < bc) { bc = c; bestD = d; }
       }
-      if (best) add(it, best.d);
+      if (bestD != null) add(it, bestD);
     }
-    improve();
-    const n = Object.keys(dayOf).length;
-    return { score: objective() - PLACE_KM * n, dayOf: { ...dayOf } };
+    improve(until, rnd);
+    tiendasPass();
+    fillPass();
+    improve(until, rnd);
+    return result();
   }
 
-  // se prueban muchos repartos (cada uno parte de semillas distintas) mientras haya tiempo y sigan apareciendo mejores
-  const t0 = Date.now();
+  // otra variante del mejor reparto: se mueven unos pocos lugares al azar y se vuelve a mejorar
+  function variant(snap, k, until) {
+    const rnd = prng(98765 + k * 131);
+    reset();
+    for (const [id, d] of Object.entries(snap)) if (dayOf[id] == null) add(BY_ID[id], d);
+    const ids = () => Object.keys(dayOf).filter(id => !fixedIds.has(id) && !lockIds.has(id));
+    const n = 1 + Math.floor(rnd() * 3) + (k % 4 === 3 ? 2 : 0);   // de vez en cuando, un cambio más grande
+    for (let i = 0; i < n; i++) {
+      const pool = ids(); if (!pool.length) break;
+      const it = BY_ID[pool[Math.floor(rnd() * pool.length)]], from = dayOf[it.id], r = rnd();
+      if (r < 0.55) {                                    // pasarlo a otro día
+        const opts = R.filter(d => d !== from && canAdd(it, d));
+        if (opts.length) move(it, from, opts[Math.floor(rnd() * opts.length)]);
+      } else if (r < 0.85) {                             // intercambiarlo con un lugar de otro día
+        const others = pool.filter(id => dayOf[id] !== from);
+        if (!others.length) continue;
+        const o = BY_ID[others[Math.floor(rnd() * others.length)]], dO = dayOf[o.id];
+        del(it, from); del(o, dO);
+        const ok = canAdd(it, dO) && canAdd(o, from);
+        add(it, dO); add(o, from);
+        if (!ok) { del(it, dO); del(o, from); add(it, from); add(o, dO); }
+      } else if (!mustSet.has(it.id)) del(it, from);     // sacarlo (después se repone con lo que mejor queda)
+    }
+    improve(until, rnd);
+    fillPass();
+    improve(until, rnd);
+    return result();
+  }
+
+  // DÍAS LIBRES: ¿todo lo que te gusta entra en menos días? Se prueban 0, 1, 2… días sueltos (los últimos) y se queda el
+  // menor número de días en el que entra todo sin pasar de FILL del tiempo ni de los máximos por día, y sin perder ningún
+  // lugar (se arma un reparto de prueba). Los días con entradas compradas, con lugares tuyos
+  // o que arrancan más tarde, y los de noFree, nunca quedan libres.
+  const t0 = Date.now(), tEnd = t0 + maxMs;
+  const pinnedDays = new Set(Object.entries(pinned).filter(([id, d]) => BY_ID[id].cat !== 'excursion' && R0.includes(d)).map(([, d]) => d));
+  const fixedDay = d => pinnedDays.has(d) || slot(d).keep.length > 0 || slot(d).from > DAY0 || noFree.includes(d);
+  const hard = R0.filter(fixedDay), loose = R0.filter(d => !fixedDay(d));
+  if (loose.length) {
+    R = R0; reset();
+    const full = pickCore(), cnt = {};
+    for (const it of full) cnt[it.cat] = (cnt[it.cat] || 0) + 1;
+    const probe = act => {   // cuántos de los lugares elegidos entran, en unos pocos armados de prueba, usando solo estos días
+      R = act; let n = 0;
+      for (let k = 0; k < 2 && n < full.length; k++) { const r = attempt(k, Date.now() + 1500); n = Math.max(n, full.filter(it => r.dayOf[it.id] != null).length); }
+      return n;
+    };
+    let found = null, target = null;
+    for (let m = 0; m < loose.length; m++) {
+      const act = [...hard, ...loose.slice(0, m)].sort((a, b) => a - b);
+      if (!act.length) continue;
+      R = act; reset();
+      if (pickCore().length < full.length) continue;                                                  // no entra todo
+      if (full.reduce((x, it) => x + tOf(it), 0) > act.reduce((x, d) => x + Math.max(0, budget * FILL - st[d].time), 0)) continue;   // días muy cargados
+      if (CORE.some(c => (cnt[c] || 0) > act.length * dayCap(c))) continue;                          // pasaría el máximo por día
+      if (target == null) target = probe(R0);                                                         // lo que entra usando todos los días
+      const pr = probe(act);
+      if (pr >= target - Math.floor(target * 0.06)) { found = act; break; }   // se tolera perder un lugar de cada ~17 (los menos importantes)                                          // y con menos días no se pierde ningún lugar
+    }
+    R = found || R0; reset();
+  }
+  const freeDays = R0.filter(d => !R.includes(d));
+
+  // se prueban muchos repartos (cada uno parte de semillas distintas) y después se sigue mejorando el mejor, mientras haya tiempo
   let best = null, stale = 0, tried = 0;
+  const prog = () => ({ t: Math.min(1, (Date.now() - t0) / maxMs), tried });
   for (let k = 0; k < TRIES; k++) {
-    const left = maxMs - (Date.now() - t0);
-    if (k > 0 && left < 25) break;
-    const r = attempt(k, Date.now() + Math.max(Math.min(left, 400), 120)); tried++;
+    const now = Date.now();
+    if (k > 0 && (now > t0 + maxMs * START_SHARE || tEnd - now < 25 || (shouldStop && shouldStop()))) break;
+    const r = attempt(k, Math.min(now + SLICE_MS, tEnd)); tried++;
     if (!best || r.score < best.score - 1e-6) { best = r; stale = 0; } else if (++stale >= STALE_TRIES) break;
+    yield prog();
+  }
+  let kicks = 0, still = 0;
+  while (Date.now() < tEnd - 25 && still < STALE_KICKS && !(shouldStop && shouldStop())) {
+    const r = variant(best.dayOf, kicks++, Math.min(Date.now() + SLICE_MS, tEnd)); tried++;
+    if (r.score < best.score - 1e-6) { best = r; still = 0; } else still++;
+    if (kicks % 3 === 0) yield prog();
   }
   best.dayOf = fatigueOrder(best.dayOf);
 
@@ -441,5 +616,5 @@ export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal'
   const dayIds = Object.fromEntries(R.map(d => [d, []]));
   for (const [id, d] of Object.entries(best.dayOf)) if (dayIds[d]) dayIds[d].push(id);
   const km = R.reduce((x, d) => x + routeKm(dayIds[d]), 0);
-  return { assign: out, dropped, notes, score: best.score, km, tried };
+  return { assign: out, dropped, notes, score: best.score, km, tried, free: freeDays };
 }

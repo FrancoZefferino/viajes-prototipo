@@ -333,9 +333,10 @@ export function orderDay(ids, ctx) {
 
 // Largo aproximado (km, en línea recta) del recorrido de un día. Es rápido: lo usa el armado automático
 // para repartir los lugares entre días sin que dos días pasen por la misma zona.
-export function quickRouteKm(ids, hotel) {
+// Recorrido aproximado de un día (línea recta): { km, order } con el orden de visita (cada bloque es una lista de ids).
+export function quickRoute(ids, hotel) {
   const blocks = makeBlocks(ids, { fixed: {} });
-  if (blocks.length < 2 && !hotel) return 0;
+  if (blocks.length < 2 && !hotel) return { km: 0, order: blocks.map(b => b.slice ? b.slice() : b) };
   const exitPt = b => { const l = BY_ID[b[b.length - 1]]; return l.end ? { lat: l.end.lat, lng: l.end.lng, island: l.island } : l; };
   const inner = b => { let d = 0; for (let i = 1; i < b.length; i++) d += hopKm(exitPt([b[i - 1]]), BY_ID[b[i]]); return d; };
   const conn = (order) => {
@@ -361,8 +362,9 @@ export function quickRouteKm(ids, hotel) {
       if (c < bc - 0.005) { best = cand; bc = c; improved = true; }
     }
   }
-  return bc;
+  return { km: bc, order: best };
 }
+export function quickRouteKm(ids, hotel) { return quickRoute(ids, hotel).km; }
 
 const memo = new Map();
 export function planDay(ids, ctx) {

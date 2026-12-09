@@ -624,3 +624,17 @@ input.err, select.err { border-color: var(--danger) !important; box-shadow: 0 0 
 .erow .btn { flex: none; white-space: nowrap; }
 .flag.early { background: #fff6e0; color: #7a5200; }
 .flag.early .link { color: #7a5200; font-weight: 700; text-decoration: underline; }
+
+/* ---------- pantalla «Armando recorrido…» (mientras el armado automático piensa) ---------- */
+.thinking { position: fixed; inset: 0; z-index: 3500; background: #fff; display: flex; align-items: center; justify-content: center; padding: 24px; opacity: 0; transition: opacity .3s ease; }
+.thinking.show { opacity: 1; }
+.th-card { width: min(86vw, 340px); text-align: center; margin-top: -4vh; }
+.th-card .walker { display: block; margin: 0 auto 6px; }
+.th-card h2 { margin: 6px 0 6px; font-size: 22px; letter-spacing: -.01em; }
+.th-msg { margin: 0 auto 18px; min-height: 2.9em; max-width: 270px; color: var(--muted); font-size: 14px; line-height: 1.45; transition: opacity .22s; }
+.th-msg.swap { opacity: 0; }
+.th-bar { height: 6px; border-radius: 6px; background: #e6edf0; overflow: hidden; }
+.th-bar i { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, #0491ac, #e68c3e); transition: width .35s linear; }
+.th-skip { margin-top: 16px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.thinking.canskip .th-skip { opacity: 1; pointer-events: auto; }
+.th-skip:disabled { opacity: .4 !important; }

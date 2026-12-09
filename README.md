@@ -18,6 +18,14 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: ⚙️ → *Borrar datos de prueba*.
 
+## Qué hay de nuevo en la v22
+
+- **Días libres**: si lo que te gusta entra en menos días que los que elegiste (Praga en 15 días, por ejemplo), el armado llena los primeros días a un ritmo normal y deja el resto como **días libres**, en vez de repartir una cosa por día. Si a propósito querés algo más suelto, lo armás a mano.
+- **Motor más a fondo**: el armado automático ahora piensa entre 4 y 9 segundos (según los días) y prueba muchísimas más combinaciones, con una pantalla «Armando recorrido…» con una persona caminando y una barra de avance (se puede cortar con «Mostrar lo mejor hasta ahora»).
+- **Recorridos que se pisan menos**: además del reparto parejo y cercano, el motor mide cuánto camino de un día pasa pegado al de otro y lo evita. En 60 viajes de prueba, los casos con días que se pisan bajaron de 15 a 4.
+- **Pantalla de inicio**: al abrir la app ya no se ve la pantalla blanca; aparece el logo en el centro con una barra de carga (como TikTok o Instagram).
+- Lo que recién abre a la tarde-noche (Fuente Mágica de Montjuïc a las 20:00, por ejemplo) ya no entra solo en el armado automático: antes alargaba el día con una espera. Lo podés sumar a mano o marcarlo como imprescindible.
+
 ## Qué hay de nuevo en la v21
 
 - **«Límites estrictos»** (en «¿Qué te gustaría hacer?»): apagado de entrada. Apagado, tus máximos por día son una guía: el armado puede sumar hasta 2 más por tipo si tu máximo es 3 o más (hasta 1 más si es 1 o 2) para juntar lugares cercanos y caminar menos. Si un tipo está en 0, sigue en 0; el total del viaje no cambia y el tiempo del día sigue mandando. Prendido, nunca pasa tus máximos. La elección queda guardada.

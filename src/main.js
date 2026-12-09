@@ -6,7 +6,7 @@ import { S, UI, save, resetState, freshTrip } from './lib/state.js';
 import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, LEVELS, PRIO_TXT, PACE_TXT, profileFor, perDayFrom, walkLimits, fitnessText } from './lib/prefs.js';
 import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN } from './lib/optimizer.js';
 import { syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY } from './lib/trip.js';
-import { autoPlan } from './lib/autoplan.js';
+import { autoPlanSteps } from './lib/autoplan.js';
 import { requestRoute, setOnUpdate, geocode, routeInfo } from './lib/routing.js';
 import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, esc, distKm } from './lib/utils.js';
 import { loadPhotos, setPhotoCity } from './lib/photos.js';
@@ -1029,11 +1029,56 @@ function wdayMode(k, m) {
 function runWizard() {
   const chosen = new Set([...document.querySelectorAll('.w_day')].filter(x => x.checked).map(x => +x.value));
   if (!chosen.size) { toast('Marcá al menos un día para armar'); return; }
+  if (THINK) return;   // ya se está armando
   const b = $('#wgo'); if (b) { b.disabled = true; b.textContent = 'Armando tu viaje…'; }
-  setTimeout(() => buildWizard(chosen), 30);   // que se vea "Armando…" antes de ponerse a calcular
+  showThinking();
+  setTimeout(() => buildWizard(chosen).catch(e => {
+    console.error(e); hideThinking(); toast('No pude armar el viaje. Probá de nuevo.');
+    const g = $('#wgo'); if (g) { g.disabled = false; g.textContent = 'Armar mi viaje'; }
+  }), 60);   // que se vea la pantalla "Armando recorrido…" antes de ponerse a calcular
 }
+
+/* ---------------- pantalla «Armando recorrido…» ---------------- */
+// El armado automático piensa varios segundos (prueba muchas combinaciones); mientras tanto se ve una persona caminando y una barra.
+const WALKER_SVG = `<svg class="walker" viewBox="0 0 160 210" width="150" height="197" aria-hidden="true" focusable="false"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="80" cy="199" rx="34" ry="4.5" fill="#1d1c1a" opacity=".08" stroke="none"/><path d="M10 201 H150" stroke="#cfd6da" stroke-width="3" stroke-dasharray="2 13"><animate attributeName="stroke-dashoffset" from="0" to="-15" dur=".45s" repeatCount="indefinite"/></path><g><animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0;0 -4;0 0" keyTimes="0;.25;.5;.75;1" dur=".9s" repeatCount="indefinite"/><g><animateTransform attributeName="transform" type="rotate" values="28 80 124;-28 80 124;28 80 124" keyTimes="0;.5;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1" dur=".9s" repeatCount="indefinite"/><path d="M80 124 L80 160 L80 193 L91 193" stroke="#a29e95" stroke-width="18"/><path d="M80 124 L80 160 L80 193 L91 193" stroke="#fff" stroke-width="8"/></g><g><animateTransform attributeName="transform" type="rotate" values="-26 80 76;26 80 76;-26 80 76" keyTimes="0;.5;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1" dur=".9s" repeatCount="indefinite"/><path d="M80 76 L78 100 L88 120" stroke="#a29e95" stroke-width="14"/><path d="M80 76 L78 100 L88 120" stroke="#fff" stroke-width="6"/></g><rect x="63" y="58" width="34" height="74" rx="17" fill="#fff" stroke="#1d1c1a" stroke-width="6"/><circle cx="82" cy="30" r="19" fill="#fff" stroke="#1d1c1a" stroke-width="6"/><g><animateTransform attributeName="transform" type="rotate" values="-28 80 124;28 80 124;-28 80 124" keyTimes="0;.5;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1" dur=".9s" repeatCount="indefinite"/><path d="M80 124 L80 160 L80 193 L91 193" stroke="#1d1c1a" stroke-width="18"/><path d="M80 124 L80 160 L80 193 L91 193" stroke="#fff" stroke-width="8"/></g><g><animateTransform attributeName="transform" type="rotate" values="26 80 76;-26 80 76;26 80 76" keyTimes="0;.5;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1" dur=".9s" repeatCount="indefinite"/><path d="M80 76 L78 100 L88 120" stroke="#1d1c1a" stroke-width="14"/><path d="M80 76 L78 100 L88 120" stroke="#fff" stroke-width="6"/></g></g></g></svg>`;
+const THINK_MSGS = ['Probando muchas combinaciones de días…', 'Buscando que camines lo menos posible…', 'Cuidando que un día no pise el recorrido de otro…', 'Revisando horarios y días de cierre…', 'Acomodando el cansancio: el día más pesado primero…'];
+let THINK = null;
+function showThinking() {
+  hideThinking(true);
+  const el = document.createElement('div');
+  el.id = 'thinking'; el.className = 'thinking'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+  el.innerHTML = `<div class="th-card">${WALKER_SVG}<h2>Armando recorrido…</h2><p class="th-msg">${THINK_MSGS[0]}</p>
+    <div class="th-bar"><i></i></div><button type="button" class="link th-skip" onclick="App.thinkSkip()">Mostrar lo mejor hasta ahora</button></div>`;
+  document.body.appendChild(el);
+  const svg = el.querySelector('svg');
+  if (svg && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches && svg.pauseAnimations) svg.pauseAnimations();
+  requestAnimationFrame(() => el.classList.add('show'));
+  THINK = { el, t0: Date.now(), stop: false, i: 0, f: 0 };
+  THINK.timer = setInterval(() => {
+    if (!THINK) return;
+    const m = el.querySelector('.th-msg');
+    THINK.i = (THINK.i + 1) % THINK_MSGS.length;
+    m.classList.add('swap');
+    setTimeout(() => { m.textContent = THINK_MSGS[THINK.i]; m.classList.remove('swap'); }, 220);
+    if (Date.now() - THINK.t0 > 3500) el.classList.add('canskip');
+  }, 2300);
+}
+function thinkProgress(f) {   // f: de 0 a 1
+  if (!THINK) return;
+  THINK.f = Math.max(THINK.f, Math.min(1, f));
+  const bar = THINK.el.querySelector('.th-bar i'); if (bar) bar.style.width = Math.round(THINK.f * 100) + '%';
+}
+function hideThinking(now) {
+  if (!THINK) { const old = $('#thinking'); if (old) old.remove(); return; }
+  const t = THINK; THINK = null; clearInterval(t.timer);
+  if (now) { t.el.remove(); return; }
+  t.el.classList.remove('show'); setTimeout(() => t.el.remove(), 320);
+}
+const tick = () => new Promise(r => setTimeout(r, 0));
 let WZ_LAST = null;   // la última comparación del armado (para revisar en pruebas)
-function buildWizard(chosen) {
+// cuánto piensa el armado (ms), según los días a armar: unos segundos para buscar el recorrido más corto y que menos se pise
+const thinkMs = days => Math.max(3500, Math.min(9000, 2500 + 1300 * days));
+async function buildWizard(chosen) {
   // "Completar": lo que ya tiene el día queda y se suma desde la hora elegida
   const fillDays = new Set([...chosen].filter(k => S.assign.some(a => a.day === k) && wMode(k) === 'fill'));
   const fromOf = Object.fromEntries([...chosen].map(k => [k, hm(wFrom(k))]));
@@ -1059,8 +1104,10 @@ function buildWizard(chosen) {
   const J = journeys(), cur = S.trip.city, capOf = {};
   const inCity = (id, c) => BY_ID[id] && BY_ID[id].city === c;
   // un armado completo (cada ciudad en sus días). slack = los máximos son una guía: un día puede pasarse un poco para juntar lugares cercanos
-  const planAll = slack => {
-    const assign = [], notes = []; let score = 0, dist = 0;
+  const totalDays = Math.max(1, chosen.size), budgetMs = thinkMs(totalDays);
+  let doneMs = 0;
+  const planAll = async slack => {
+    const assign = [], notes = [], freeK = []; let score = 0, dist = 0;
     for (const l of S.trip.legs) {
       applyCity(l.city);
       const ks = J.filter(j => j.legId === l.id && chosen.has(j.k)).map(j => j.k), c = getCity(l.city);
@@ -1069,10 +1116,21 @@ function buildWizard(chosen) {
       const pd = l.city === cur ? perDay : Object.fromEntries(AUTO_CATS.map(k => [k, k === 'tienda' && !shops ? 0 : perDayFrom(profileFor(S, l.city).interests)[k]]));
       ks.forEach(k => { capOf[k] = pd; });
       const slots = ks.map(k => ({ from: fromOf[k], keep: fillDays.has(k) ? kept.filter(a => a.day === k).map(a => a.id) : [] }));
-      const res = autoPlan({ start: J[ks[0]].date, dates: ks.map(k => J[k].date), exclude, slots, days: ks.length, perDay: pd, pace, hotel: l.hotel || null,
+      const legMs = Math.max(1500, Math.round((window.__WZ_MS || budgetMs) * ks.length / totalDays));
+      const gen = autoPlanSteps({ start: J[ks[0]].date, dates: ks.map(k => J[k].date), exclude, slots, days: ks.length, perDay: pd, pace, hotel: l.hotel || null,
         excursions: excursions.filter(id => inCity(id, l.city)), must: must.filter(id => inCity(id, l.city)),
-        tickets: S.tickets.filter(t => inCity(t.placeId, l.city)), center: { lat: c.center[1], lng: c.center[0] }, slack, maxMs: 1300 });
+        tickets: S.tickets.filter(t => inCity(t.placeId, l.city)), center: { lat: c.center[1], lng: c.center[0] }, slack,
+        noFree: ks.map((k, i) => J[k].shared ? i : -1).filter(i => i >= 0), shouldStop: () => !!(THINK && THINK.stop), maxMs: legMs });
+      let res;
+      for (;;) {   // se piensa "por pasos" para que la pantalla siga viva y muestre el avance
+        const r = gen.next();
+        if (r.done) { res = r.value; break; }
+        thinkProgress((doneMs + r.value.t * legMs) / (window.__WZ_MS || budgetMs));
+        await tick();
+      }
+      doneMs += legMs;
       res.assign.forEach(a => { if (ks[a.day] != null) assign.push({ ...a, day: ks[a.day] }); });
+      (res.free || []).forEach(i => { if (ks[i] != null) freeK.push(ks[i]); });
       notes.push(...res.notes); score += res.score; dist += res.km;
     }
     applyCity(cur);
@@ -1091,10 +1149,13 @@ function buildWizard(chosen) {
         for (const a of drop) assign.splice(assign.indexOf(a), 1);
       }
     }
-    return { assign, notes, score, km: dist };
+    return { assign, notes, score, km: dist, free: freeK.sort((a, b) => a - b) };
   };
-  const plan = planAll(!strictOn);
-  const ctx = { chosen, fillDays, afterOf, kept, J, pace, over: [] };
+  const plan = await planAll(!strictOn);
+  thinkProgress(1);
+  await new Promise(r => setTimeout(r, Math.max(150, 1400 - (Date.now() - (THINK ? THINK.t0 : 0)))));   // que no parpadee si salió muy rápido
+  hideThinking();
+  const ctx = { chosen, fillDays, afterOf, kept, J, pace, over: [], free: plan.free || [] };
   // ¿algún día pasó su máximo? (solo puede pasar con los límites estrictos apagados): se avisa al terminar, sin preguntar
   if (!strictOn) {
     for (const k of [...chosen].sort((a, b) => a - b)) {
@@ -1105,10 +1166,10 @@ function buildWizard(chosen) {
       for (const [c, n] of Object.entries(cnt)) if (capOf[k] && capOf[k][c] != null && n > capOf[k][c]) ctx.over.push({ k, c, n, max: capOf[k][c] });
     }
   }
-  WZ_LAST = { km: plan.km, score: plan.score, over: ctx.over, strict: strictOn };
+  WZ_LAST = { km: plan.km, score: plan.score, over: ctx.over, strict: strictOn, free: ctx.free };
   applyWizard(plan, ctx);
 }
-function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pace, over = [] }) {
+function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pace, over = [], free = [] }) {
   notes = [...notes];
   // caminatas propias: se quedan las de los días que no se arman
   const keptIds = new Set(kept.map(a => a.id));
@@ -1122,8 +1183,20 @@ function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pa
   const n = new Set(assign.map(a => a.id)).size, ks = [...chosen].sort((a, b) => a - b);
   const what = ks.length === J.length && !ks.some(afterOf) ? `${J.length ? jNum(J.length - 1) : 0} días` : ks.map(k => dlab(k) + (afterOf(k) ? ` (desde las ${afterOf(k)})` : '')).join(', ').replace(/, ([^,]*)$/, ' y $1');
   const overTxt = over.length ? ` Por cercanía, ${over.map(o => `${dlab(o.k)} tiene ${o.n} ${CATS[o.c].plural.toLowerCase()} (tu máximo es ${o.max})`).join('; ')}.` : '';
-  const msg = `Listo: ${n} lugar${n === 1 ? '' : 'es'} en ${what}.${kept.some(a => a.day < OUT_DAY) ? ' Lo demás quedó como estaba.' : ''}${notes.length ? ' ' + [...new Set(notes)].join(' ') : ''}${overTxt}`;
-  const ms = over.length ? 8000 : 4500;
+  // días libres: tres o más seguidos se cuentan como "del Día 6 al Día 15"
+  const lst = ks2 => {
+    const parts = []; let i = 0;
+    while (i < ks2.length) {
+      let j = i; while (j + 1 < ks2.length && ks2[j + 1] === ks2[j] + 1) j++;
+      if (j - i >= 2) parts.push(`del ${dlab(ks2[i])} al ${dlab(ks2[j])}`);
+      else for (let q = i; q <= j; q++) parts.push(dlab(ks2[q]));
+      i = j + 1;
+    }
+    return parts.join(', ').replace(/, ([^,]*)$/, ' y $1');
+  };
+  const freeTxt = free.length ? ` Con lo que te gusta alcanzan ${ks.length - free.length} día${ks.length - free.length === 1 ? '' : 's'}: ${free.length === 1 ? 'el' : 'los'} ${lst(free)} ${free.length === 1 ? 'queda libre' : 'quedan libres'} para lo que quieras.` : '';
+  const msg = `Listo: ${n} lugar${n === 1 ? '' : 'es'} en ${what}.${kept.some(a => a.day < OUT_DAY) ? ' Lo demás quedó como estaba.' : ''}${notes.length ? ' ' + [...new Set(notes)].join(' ') : ''}${freeTxt}${overTxt}`;
+  const ms = over.length || free.length ? 8000 : 4500;
   // ¿algo de lo nuevo queda al lado de un día que armaste vos? se propone pasarlo
   const mv = keptDayMoves(chosen);
   const early = () => askEarly(earlyDays(chosen, pace));   // al final: ¿algún día quedó cortito?
@@ -1220,6 +1293,15 @@ const earlyKm = n => n < 0.15 ? 'al lado de tu recorrido' : `a ${km(n)} de tu re
 function askEarly(queue) {
   while (queue.length && !earlyCands(queue[0]).some(c => c.it.cat !== 'restaurante' && c.it.cat !== 'tienda')) queue.shift();   // nada para ofrecer
   if (!queue.length) return;
+  if (queue.length > 1 && !queue.grouped) {   // varios días terminan temprano: se pregunta una sola vez para todos
+    queue.grouped = true;
+    const lst = queue.map(k => `<li><b>${dlab(k)}</b> <span class="small">(termina a las ${fmt(PLANS[k].sim.end)})</span></li>`).join('');
+    openDialog({ icon: '🕒', title: `${queue.length} días terminan temprano`,
+      text: `Según tus recorridos, estos días te dejan libre buena parte de la tarde:<ul class="dlglist">${lst}</ul><span class="small">¿Querés sumar alguna otra actividad? Te muestro lo más cercano a cada recorrido.</span>`,
+      yes: 'Sí, ver día por día', no: 'No, así está bien',
+      onYes: () => askEarly(queue), onNo: () => { queue.length = 0; } });
+    return;
+  }
   const d = queue[0], top = earlyCands(d).filter(c => c.it.cat !== 'restaurante' && c.it.cat !== 'tienda').slice(0, 3);
   openDialog({ icon: '🕒', title: `El ${dlab(d)} termina temprano`,
     text: `Según tu recorrido terminás a las <b>${fmt(PLANS[d].sim.end)}</b> y te queda libre el resto del día. Lo más cercano a tu recorrido que podrías sumar:
@@ -1602,6 +1684,7 @@ window.App = {
   mustAll(c, on) { for (const it of mustList(c)) { if (on) WZ.must.add(it.id); else WZ.must.delete(it.id); } renderMust(); },
   mustClear() { WZ.must.clear(); renderMust(); },
   runWizard,
+  thinkSkip() { if (THINK) { THINK.stop = true; const b = THINK.el.querySelector('.th-skip'); if (b) b.disabled = true; } },
   early(d) { openEarly(d); },
   earlyCat(c) { if (EARLY) { EARLY.cat = c; renderEarly(); } },
   earlyAdd(id) {
@@ -1661,7 +1744,7 @@ function handleItemClick(id, fly) {
 
 document.addEventListener('keydown', e => {
   if (lightboxOpen() && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { lbGo(e.key === 'ArrowLeft' ? -1 : 1); return; }
-  if (e.key !== 'Escape') return;
+  if (e.key !== 'Escape' || THINK) return;
   if (lightboxOpen()) { closeLightbox(); return; }
   if ($('#qrfull').classList.contains('open')) { App.qrClose(); return; }
   if (dialogOpen()) { closeDialog(null); return; }
@@ -1774,3 +1857,5 @@ UI.tab = S.assign.length ? 'trip' : 'explore';
 refresh({ fit: S.assign.length > 0 });
 if (/[?&]revisar\b/.test(location.search)) setTimeout(openAudit, 600);
 else if (!S.onboarded) openCityPicker(true, 'new');   // ni bien se entra: ¿qué ciudad vas a visitar?
+// la pantalla de inicio (logo + barra de carga, en index.html) se despide cuando ya está dibujada la primera pantalla
+requestAnimationFrame(() => requestAnimationFrame(() => { if (window.__splashDone) window.__splashDone(); }));
