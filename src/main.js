@@ -373,6 +373,7 @@ function dayTimeline(d) {
     h += `<div class="flag free switchday">🔁 Día de cambio de ciudad: primero <b>${esc(cityName(first.city))}</b> y después <b>${esc(cityName(second.city))}</b>.${first.k !== d && PLANS[first.k] && PLANS[first.k].order.length ? ` Acá empezás cuando terminás en ${esc(cityName(first.city))} (${fmt(PLANS[first.k].sim.end)}).` : ''} El traslado no se muestra.</div>`;
   }
   h += `<div class="dayhead"><span><b>${fmtDay(tripDate(d))}</b></span><span>🚶 ${km(r.walkKm)} caminando · 🚇 ${r.transitLegs} tramo(s) en transporte · fin ${fmt(r.end)}</span></div>`;
+  if (earlyDays([d], prof().pace).length && earlyCands(d).some(c => c.it.cat !== 'restaurante' && c.it.cat !== 'tienda')) h += `<div class="flag free early">🕒 Terminás temprano (a las ${fmt(r.end)}). <button class="link sm" onclick="App.early(${d})">Agregar algo más</button></div>`;
   if (r.end > 22 * 60) h += `<div class="flag warn">⚠️ Día muy cargado: terminás después de las 22 h. Pasá algún lugar a otro día.</div>`;
   h += `<div class="edge">${hotel ? '🛏️ Salida del alojamiento' : '▶️ Comienzo del día'} · ${fmt(r.dayStart)}</div>`;
   // ¿hay una excursión organizada comprada este día? (el tren de ida y vuelta va incluido)
@@ -1091,7 +1092,7 @@ function buildWizard(chosen) {
     return { assign, notes, score, km: dist };
   };
   const strict = planAll(false), flex = planAll(true);
-  const ctx = { chosen, fillDays, afterOf, kept, J };
+  const ctx = { chosen, fillDays, afterOf, kept, J, pace };
   // ¿juntar por cercanía hace pasar el máximo por día de algún tipo? Se pregunta solo si de verdad acorta el recorrido
   const over = [];
   for (const k of [...chosen].sort((a, b) => a - b)) {
@@ -1111,7 +1112,7 @@ function buildWizard(chosen) {
     yes: 'Sí, juntarlos', no: 'No, respetar mis máximos',
     onYes: () => applyWizard(flex, ctx), onNo: () => applyWizard(strict, ctx) });
 }
-function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J }) {
+function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pace }) {
   notes = [...notes];
   // caminatas propias: se quedan las de los días que no se arman
   const keptIds = new Set(kept.map(a => a.id));
@@ -1127,7 +1128,8 @@ function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J }) 
   const msg = `Listo: ${n} lugar${n === 1 ? '' : 'es'} en ${what}.${kept.some(a => a.day < OUT_DAY) ? ' Lo demás quedó como estaba.' : ''}${notes.length ? ' ' + [...new Set(notes)].join(' ') : ''}`;
   // ¿algo de lo nuevo queda al lado de un día que armaste vos? se propone pasarlo
   const mv = keptDayMoves(chosen);
-  if (!mv.length) { toast(msg, 4500); return; }
+  const early = () => askEarly(earlyDays(chosen, pace));   // al final: ¿algún día quedó cortito?
+  if (!mv.length) { toast(msg, 4500); early(); return; }
   const nm = id => esc(BY_ID[id].name);
   openDialog({ icon: '📍', title: mv.length === 1 ? `¿Lo paso al ${dlab(mv[0].to)}?` : '¿Los paso a días que ya armaste?',
     text: mv.length === 1
@@ -1138,8 +1140,9 @@ function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J }) 
       for (const m of mv) { const a = S.assign.find(x => x.id === m.id && x.day === m.from); if (a) { a.day = m.to; delete a.after; } }
       fixClosed(); save(); refresh();
       toast(`${msg} ${mv.map(m => BY_ID[m.id].name).join(', ')} pasó al ${[...new Set(mv.map(m => dlab(m.to)))].join(' y ')}.`, 5000);
+      early();
     },
-    onNo: () => toast(msg, 4500) });
+    onNo: () => { toast(msg, 4500); early(); } });
 }
 // Lugares que el automático puso en un día pero que quedan al lado de un día que no se armó (lo armaste vos):
 // se sugiere pasarlos si el recorrido total se acorta bastante y a ese día le queda tiempo
@@ -1179,6 +1182,74 @@ function keptDayMoves(chosen) {
     extra[c.to] = add; used.add(c.id); out.push(c);
   }
   return out;
+}
+
+/* ---------------- un día que termina temprano ---------------- */
+// Si según el recorrido el día termina antes de esta hora (según el ritmo), se ofrece sumar algo más.
+const EARLY_END = { tranquilo: 13 * 60, normal: 14 * 60, intenso: 15 * 60 };
+const EARLY_FILTERS = [['todo', '✨ Todo'], ['monumento', '🏛️ Monumentos'], ['museo', '🖼️ Museos'], ['paseo', '🚶 Caminatas'], ['parque', '🌳 Parques'], ['tienda', '🛍️ Tiendas'], ['restaurante', '🍽️ Comer']];
+let EARLY = null;   // { d, cat, queue, from }: el día que se está completando y los que faltan preguntar
+function earlyDays(ks, pace) {
+  const lim = EARLY_END[pace] || EARLY_END.normal;
+  return [...ks].sort((a, b) => a - b).filter(k => {
+    const P = PLANS[k], j = jour(k);
+    if (!P || !P.order.length || (j && j.shared)) return false;             // vacío, o día de cambio de ciudad (ya va a medias a propósito)
+    if (P.order.some(id => BY_ID[id] && BY_ID[id].cat === 'excursion')) return false;
+    return P.sim.end < lim;
+  });
+}
+// Lugares que se pueden sumar al día: abiertos ese día, que todavía no están en el viaje y que llegan a tiempo; los más cercanos primero
+function earlyCands(d) {
+  const P = PLANS[d]; if (!P) return [];
+  const dt = tripDate(d), ids = idsForDay(d), hotel = hotelOf(d), base = quickRouteKm(ids, hotel);
+  const inTrip = new Set(S.assign.map(a => rootOf(BY_ID[a.id] || { id: a.id }).id));
+  const here = ids.map(id => BY_ID[id]).filter(Boolean);
+  const order = cityItems(jCity(d));
+  const out = [];
+  order.forEach((it, rank) => {
+    if (it.cat === 'excursion' || it.virtual || it.custom || inTrip.has(it.id)) return;
+    if ((it.closed || []).includes(dt.getDay()) || (it.months && !it.months.includes(dt.getMonth() + 1))) return;
+    const near = here.length ? Math.min(...here.map(h => distKm(h, it))) : 0;
+    const arrive = P.sim.end + 10 + near * 13;                               // caminando ~13 min por km
+    if (arrive + it.visit > Math.min(hm(it.close), 21 * 60)) return;        // ya cerró o termina muy tarde
+    const extra = quickRouteKm([...ids, it.id], hotel) - base;
+    if (extra > 6) return;
+    out.push({ it, near, extra, score: extra + 0.06 * rank });
+  });
+  return out.sort((a, b) => a.score - b.score);
+}
+const earlyKm = n => n < 0.15 ? 'al lado de tu recorrido' : `a ${km(n)} de tu recorrido`;
+function askEarly(queue) {
+  while (queue.length && !earlyCands(queue[0]).some(c => c.it.cat !== 'restaurante' && c.it.cat !== 'tienda')) queue.shift();   // nada para ofrecer
+  if (!queue.length) return;
+  const d = queue[0], top = earlyCands(d).filter(c => c.it.cat !== 'restaurante' && c.it.cat !== 'tienda').slice(0, 3);
+  openDialog({ icon: '🕒', title: `El ${dlab(d)} termina temprano`,
+    text: `Según tu recorrido terminás a las <b>${fmt(PLANS[d].sim.end)}</b> y te queda libre el resto del día. Lo más cercano a tu recorrido que podrías sumar:
+      <ul class="dlglist">${top.map(c => `<li>${CATS[c.it.cat].icon} <b>${esc(c.it.name)}</b> <span class="small">(${fmtDur(c.it.visit)} · ${earlyKm(c.near)})</span></li>`).join('')}</ul>
+      <span class="small">¿Querés agregar alguna otra actividad?</span>`,
+    yes: 'Sí, agregar', no: 'No, así está bien',
+    onYes: () => openEarly(d, queue), onNo: () => { queue.shift(); askEarly(queue); } });
+}
+function openEarly(d, queue = [], cat = 'todo') {
+  EARLY = { d, cat, queue, from: PLANS[d] ? PLANS[d].sim.end : 0 };
+  renderEarly();
+}
+function renderEarly() {
+  if (!EARLY) return;
+  $('#toast').classList.remove('show');   // que el aviso del armado no tape el botón «Listo»
+  const { d, cat, from } = EARLY, P = PLANS[d], all = earlyCands(d);
+  const core = c => c.it.cat !== 'restaurante' && c.it.cat !== 'tienda';
+  const count = k => k === 'todo' ? all.filter(core).length : all.filter(c => c.it.cat === k).length;
+  const list = (cat === 'todo' ? all.filter(core) : all.filter(c => c.it.cat === cat)).slice(0, 10);
+  const now = P ? P.sim.end : from;
+  openModal(`<div class="small">${dlab(d)} · ${fmtDay(tripDate(d))}</div><h2>¿Qué querés agregar?</h2>
+    <p class="small" style="margin:0 0 10px">${now > from + 1 ? `Ahora terminás a las <b>${fmt(now)}</b> (antes ${fmt(from)}).` : `Terminás a las <b>${fmt(now)}</b>.`} Te muestro lo más cercano a lo que ya tenés.</p>
+    <div class="mcats">${EARLY_FILTERS.filter(([k]) => k === 'todo' || count(k)).map(([k, t]) => `<button class="mcat ${cat === k ? 'active' : ''}" onclick="App.earlyCat('${k}')">${t}${k !== 'todo' ? ` <b>${count(k)}</b>` : ''}</button>`).join('')}</div>
+    <div class="elist">${list.length ? list.map(c => `<div class="erow"><div class="grow"><b>${CATS[c.it.cat].icon} ${esc(c.it.name)}</b>
+        <small>${c.it.cat === 'paseo' ? km(c.it.km) + ' · ' : ''}${fmtDur(c.it.visit)} · ${earlyKm(c.near)}</small></div>
+        <button class="btn sm" onclick="App.earlyAdd('${c.it.id}')">＋ Agregar</button></div>`).join('')
+      : `<div class="card empty">No encontré más lugares de este tipo que entren en el ${dlab(d)}.</div>`}</div>
+    <div class="stack" style="margin-top:12px"><button class="btn block" onclick="App.earlyDone()">Listo</button></div>`, 'early');
 }
 
 /* --- comparador y compra (SIMULADOS) --- */
@@ -1533,6 +1604,18 @@ window.App = {
   mustAll(c, on) { for (const it of mustList(c)) { if (on) WZ.must.add(it.id); else WZ.must.delete(it.id); } renderMust(); },
   mustClear() { WZ.must.clear(); renderMust(); },
   runWizard,
+  early(d) { openEarly(d); },
+  earlyCat(c) { if (EARLY) { EARLY.cat = c; renderEarly(); } },
+  earlyAdd(id) {
+    if (!EARLY || !BY_ID[id]) return;
+    addAssign(id, EARLY.d); fixClosed(); save(); refresh();
+    toast(`Agregado al ${dlab(EARLY.d)}: ${BY_ID[id].name}`, 2200);
+    renderEarly();
+  },
+  earlyDone() {
+    const q = EARLY ? EARLY.queue : []; EARLY = null; closeModal();
+    if (q.length) { q.shift(); setTimeout(() => askEarly(q), 250); }
+  },
   wdayNote, wdayMode,
   get _plans() { return PLANS; },
   get _wz() { return WZ_LAST; },   // para revisar los recorridos calculados (pruebas)

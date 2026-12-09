@@ -19,6 +19,9 @@
 //     cada uno y terminaba yendo de restaurante en restaurante): quedan en el
 //     mapa y en Explorar para que cada viajero los sume a mano.
 //  5. Se completan los días con tiempo libre y se hace una última mejora.
+//  6. Se repite todo con muchos puntos de partida distintos (mientras haya tiempo y sigan saliendo mejores) y se
+//     queda el mejor. Al final los días se ordenan por cansancio: el que más cosas tiene va primero y el más
+//     corto queda para el medio o el final (el primer día es el de más energía).
 // =====================================================================
 import { ITEMS, BY_ID } from '../data/index.js';
 import { distKm, pathLenKm, projectOnPath, islandOf } from './utils.js';
@@ -34,9 +37,12 @@ const FLEX_MAX_KM = 2.5;  // una tienda no puede alargar el recorrido del día m
 const FILL_KM = 1.6;     // al completar días, un lugar nuevo no puede alargar el recorrido más que esto
 const OVERLAP_KM = 1.0;  // castigo (en km de recorrido) por cada lugar de OTRO día que queda sobre el camino de una caminata
 const NEAR_KM = 0.6;     // a esta distancia del trazado de una caminata se considera "en su camino"
-const SAME_SPOT_KM = 0.3;  // dos lugares tan cerca se consideran "el mismo sitio": mejor irlos en el mismo día
+const PROX_KM = 0.6;     // dos lugares a menos de esto se prefieren en el mismo día (si no, el viajero vuelve a la misma zona otro día)
+const PROX_W = 0.7;      // castigo (en km de recorrido) por separar dos lugares pegados; baja a 0 al llegar a PROX_KM
 const MAX_MS = 2200;     // tope de tiempo total para probar variantes del reparto
-const TRIES = 7;         // cuántos repartos distintos se prueban (se queda el mejor)
+const TRIES = 80;        // máximo de repartos distintos que se prueban (se queda el mejor); cada uno tarda unos 15 ms
+const STALE_TRIES = 24;  // si pasan tantos repartos seguidos sin mejorar, se deja de buscar
+const FATIGUE = 0.25;    // cuánto más "pesa" el cansancio del último día respecto del primero (el día con más cosas va primero)
 const PLACE_KM = 1.5;    // al comparar repartos, cada lugar incluido "vale" tanto (en km de recorrido)
 const DROP_KM = 2.0;     // un lugar que obliga a desviarse más que esto (km) se saca; los más importantes aguantan más desvío
 const dropTol = r => DROP_KM + Math.max(0, 8 - (r ?? 8)) * 0.3;
@@ -158,7 +164,7 @@ export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal'
   // lugares que "comparten camino": si van en días distintos, el viajero pasa dos veces por la misma zona
   //  - un lugar a menos de 600 m del trazado de una caminata
   //  - dos caminatas que van por el mismo lado
-  //  - dos lugares prácticamente en el mismo sitio
+  //  - dos lugares pegados (cuanto más cerca, más conviene el mismo día)
   const conflicts = [];   // [a, b, peso]
   const water = !!(POOL[0] && (getCity(POOL[0].city).transit || {}).water);
   const nearKm = water ? 0.25 : NEAR_KM;   // en Venecia, cerca en línea recta puede ser del otro lado del Gran Canal
@@ -175,7 +181,7 @@ export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal'
       if (A.path && B.path) { if (Math.max(walkOverlap(A, B), walkOverlap(B, A)) >= 0.4) conflicts.push([A.id, B.id, 2]); }
       else if (A.path) { if (projectOnPath(A.path, B).dist <= nearKm) conflicts.push([A.id, B.id, 1]); }
       else if (B.path) { if (projectOnPath(B.path, A).dist <= nearKm) conflicts.push([A.id, B.id, 1]); }
-      else if (distKm(A, B) <= SAME_SPOT_KM) conflicts.push([A.id, B.id, 0.5]);
+      else { const dd = distKm(A, B); if (dd < PROX_KM) conflicts.push([A.id, B.id, PROX_W * (1 - dd / PROX_KM)]); }
     }
   }
   const overlapCount = () => {
@@ -207,6 +213,38 @@ export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal'
   const coreQueue = [];
   for (let i = 0; ; i++) { let any = false; for (const l of coreLists) if (i < l.length) { coreQueue.push(l[i]); any = true; } if (!any) break; }
   const mustCore = [...mustSet].map(id => BY_ID[id]).filter(it => CORE.includes(it.cat));
+
+  // CANSANCIO: los días valen igual para el reparto, pero no para quien camina. El primer día es el de más energía
+  // (va el que más cosas tiene) y el cansancio se acumula: el día más corto queda en el medio o al final.
+  // Solo se mueven los días "comunes": no los que tienen entradas con fecha, lugares tuyos o arrancan más tarde.
+  function fatigueOrder(dayOf) {
+    const pinnedDays = new Set([...fixedIds].map(id => dayOf[id]));
+    const free = R.filter(d => !pinnedDays.has(d) && slot(d).keep.length === 0 && slot(d).from === DAY0);
+    if (free.length < 2) return dayOf;
+    const grp = Object.fromEntries(free.map(d => [d, []]));
+    for (const [id, d] of Object.entries(dayOf)) if (grp[d]) grp[d].push(id);
+    const load = Object.fromEntries(free.map(d => [d, grp[d].reduce((t, id) => t + tOf(BY_ID[id]), 0) + 10 * routeKm(grp[d])]));   // visitas + unos 10 min por km
+    const w = i => 1 + FATIGUE * i / (free.length - 1);
+    const okAt = (g, pos) => grp[g].every(id => !closedOn(BY_ID[id], pos));
+    let bestPerm = null, bestCost = Infinity;
+    const used = new Array(free.length).fill(false), cur = [];
+    const rec = i => {   // cur[i] = qué grupo (de los días originales) va en el día free[i]
+      if (i === free.length) {
+        const c = cur.reduce((t, g, j) => t + load[g] * w(j), 0);
+        if (c < bestCost - 1e-6) { bestCost = c; bestPerm = cur.slice(); }
+        return;
+      }
+      for (let j = 0; j < free.length; j++) {
+        if (used[j] || !okAt(free[j], free[i])) continue;
+        used[j] = true; cur.push(free[j]); rec(i + 1); cur.pop(); used[j] = false;
+      }
+    };
+    if (free.length <= 7) rec(0);
+    if (!bestPerm) return dayOf;
+    const out2 = { ...dayOf };
+    bestPerm.forEach((g, i) => { for (const id of grp[g]) out2[id] = free[i]; });
+    return out2;
+  }
 
   // un intento completo de armado
   function attempt(k, until) {
@@ -376,15 +414,16 @@ export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal'
     return { score: objective() - PLACE_KM * n, dayOf: { ...dayOf } };
   }
 
-  // se prueban varios repartos (cada uno parte de semillas distintas) y se queda el mejor
+  // se prueban muchos repartos (cada uno parte de semillas distintas) mientras haya tiempo y sigan apareciendo mejores
   const t0 = Date.now();
-  let best = null;
+  let best = null, stale = 0, tried = 0;
   for (let k = 0; k < TRIES; k++) {
-    const slot = (maxMs - (Date.now() - t0)) / (TRIES - k);
-    if (k > 0 && slot < 30) break;
-    const r = attempt(k, Date.now() + Math.max(slot, 150));
-    if (!best || r.score < best.score) best = r;
+    const left = maxMs - (Date.now() - t0);
+    if (k > 0 && left < 25) break;
+    const r = attempt(k, Date.now() + Math.max(Math.min(left, 400), 120)); tried++;
+    if (!best || r.score < best.score - 1e-6) { best = r; stale = 0; } else if (++stale >= STALE_TRIES) break;
   }
+  best.dayOf = fatigueOrder(best.dayOf);
 
   for (const it of POOL) if (best.dayOf[it.id] != null && !fixedIds.has(it.id)) out.push({ id: it.id, day: best.dayOf[it.id] });
   for (const id of fixedIds) out.push({ id, day: best.dayOf[id] });
@@ -400,5 +439,5 @@ export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal'
   const dayIds = Object.fromEntries(R.map(d => [d, []]));
   for (const [id, d] of Object.entries(best.dayOf)) if (dayIds[d]) dayIds[d].push(id);
   const km = R.reduce((x, d) => x + routeKm(dayIds[d]), 0);
-  return { assign: out, dropped, notes, score: best.score, km };
+  return { assign: out, dropped, notes, score: best.score, km, tried };
 }

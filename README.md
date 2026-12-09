@@ -18,6 +18,12 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: ⚙️ → *Borrar datos de prueba*.
 
+## Qué hay de nuevo en la v20
+
+- **El día con más cosas va primero**: el automático ahora ordena los días por cansancio. El primer día es el de más energía, así que le toca el más lleno, y el más corto queda para el medio o el final. Respeta las entradas con fecha, lo que armaste vos y los días de cierre de cada lugar.
+- **Aviso cuando un día termina temprano**: después de armar, si un día queda libre antes de las 14 h (13 h con ritmo tranquilo, 15 h con intenso) aparece «El Día N termina temprano» con lo más cercano que podés sumar y la pregunta «¿Querés agregar alguna otra actividad?». Si decís que sí, «¿Qué querés agregar?» con filtros (todo, monumentos, museos, caminatas, parques, tiendas, comer) y un botón para sumar cada lugar; muestra a qué hora pasás a terminar. En cada día corto también queda un aviso «Agregar algo más».
+- **Menos días que se pisan**: antes el armado probaba solo 7 repartos y se quedaba con el mejor de esos. Ahora prueba muchos más (hasta 80, mientras sigan saliendo mejores y con un tope de tiempo) y además prefiere juntar en el mismo día los lugares pegados, en vez de separarlos y volver a la misma zona otro día.
+
 ## Qué hay de nuevo en la v19
 
 - **Caminatas que vuelven sobre sus pasos, corregidas solas (todas las ciudades)**: si un punto del trazado de una caminata quedó adentro de una manzana, la ruta a pie entraba a una calle de adentro y repetía camino. Ahora la app mide cuánto del recorrido pasa otra vez por donde ya pasó y, si es mucho, prueba sin el punto que lo provoca. Solo acepta la corrección si la ruta sigue pasando cerca de todos los puntos de la caminata (una que va y vuelve a propósito, como a un mirador, no se toca). Lo que funcionó queda guardado en el teléfono.

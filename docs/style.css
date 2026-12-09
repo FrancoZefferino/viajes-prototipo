@@ -613,3 +613,14 @@ input.err, select.err { border-color: var(--danger) !important; box-shadow: 0 0 
 .auditlist li .small { display: block; margin-left: 24px; }
 .auditlist li.bad .small { color: #b4261a; font-weight: 600; }
 .auditlist li.fixed .small { color: #8a5a12; }
+
+/* ---------- v20: día que termina temprano ---------- */
+.elist { border: 1px solid var(--line); border-radius: 10px; background: #fff; max-height: 52vh; overflow: auto; }
+.erow { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-bottom: 1px solid #f0ede6; }
+.erow:last-child { border-bottom: 0; }
+.erow .grow { min-width: 0; }
+.erow b { font-size: 14px; display: block; }
+.erow small { color: var(--muted); font-size: 12px; }
+.erow .btn { flex: none; white-space: nowrap; }
+.flag.early { background: #fff6e0; color: #7a5200; }
+.flag.early .link { color: #7a5200; font-weight: 700; text-decoration: underline; }
