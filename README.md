@@ -1,0 +1,133 @@
+# Viajes — prototipo v6 (París, Roma y Londres)
+
+App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lugar, la app calcula el mejor recorrido de cada día y te dice si conviene caminar o tomar transporte.
+
+## Cómo abrirlo
+
+1. Necesitás **Node.js** (versión LTS) de https://nodejs.org. Comprobalo con `node -v` (18 o más).
+2. Descomprimí el zip y abrí en **VS Code** la carpeta que contiene `package.json` (Archivo → Abrir carpeta).
+3. En la terminal de VS Code (Terminal → Nueva terminal):
+
+   ```
+   npm install
+   npm run dev
+   ```
+
+4. Se abre Chrome en `http://localhost:5173`.
+
+> Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
+> La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: ⚙️ → *Borrar datos de prueba*.
+
+## Qué hay de nuevo en la v6
+
+- **Roma y Londres ya están disponibles** (además de París): al tocar el nombre de la ciudad, arriba a la izquierda, o al empezar un viaje nuevo. Cada ciudad trae sus lugares por categoría, 3 excursiones de día completo y 8 caminatas recomendadas. Roma tiene 42 lugares (con las excursiones) y Londres 47, más 8 caminatas cada una, y todo cambia con la ciudad: la lista, el mapa, las caminatas, las fotos, la moneda (€ en Roma, £ en Londres) y la búsqueda del hotel (limitada al país).
+- **⭐ ¿Qué cosas no pueden faltar?** (en *✨ Automático*): elegís un tipo de lugar (monumentos, museos, parques, caminatas, restaurantes, tiendas), marcás lo que quieras y podés combinar varios tipos. Lo marcado entra sí o sí en el viaje, aunque pase el máximo por día: el armado lo acomoda donde menos recorrido agrega y avisa si algún día quedó largo o si un lugar está cerrado todos los días de tu viaje. Se guarda para la próxima vez.
+- **Quitar del día:** cada parada del itinerario tiene un botón rojo **Quitar** contra la derecha (a la altura de *Indicar hora*). Pide confirmación: "¿Estás seguro de que querés quitar Campo de Marte del Día 1?". Si tenías una entrada comprada para ese día, avisa que no se cancela.
+- **Horarios superpuestos:** si una hora indicada, una entrada comprada o una entrada cargada a mano pisa el horario de otro lugar del mismo día, aparece el aviso *"Se superponen los horarios de X y Y"*, no se guarda el cambio y vuelve al último horario que probaste (marcado en rojo) para que elijas otro.
+- **Pestañas:** las principales (Explorar, Caminatas, Mi viaje, Entradas) son más blancas, y las de los días (Todos, Día 1, Día 2…) quedan en blanco y pasan a un gris muy suave al pasar el cursor.
+- **Entrada en el celular:** se abre a pantalla completa. Tocando el QR se agranda solo el QR (en toda la pantalla); otro toque lo cierra.
+- Las ciudades más chicas del armado automático mejoran: un restaurante o una tienda que queda lejísimos de todo el recorrido del día ya no se agrega.
+
+## Qué trajo la v5
+
+- **Armado automático sin pisarse entre días:** reparte los lugares probando mover y cambiar lugares de un día a otro hasta que la suma de recorridos sea la más corta. Dos días ya no pasan por la misma zona: si un día camina por el Sena, los lugares que quedan a su paso van a ese mismo día, y los restaurantes y tiendas se asignan al día que ya anda cerca. (Con el plan de 4 días de ejemplo, el recorrido total bajó de ~21 km a ~14 km en línea recta.)
+- **Sin ida y vuelta por la misma calle:** una caminata recomendada se parte en tramos y los lugares que quedan a menos de 600 m de su trazado se visitan *durante* la caminata. Además se puede hacer en cualquiera de los dos sentidos y la app elige el que mejor encaja (por ejemplo Eiffel → Trocadéro en vez de obligarte a volver). En el itinerario aparece como "tramo 1 de 3", "tramo 2 de 3"…
+- **Rutas a pie más confiables:** si el servicio público de rutas falla o se satura, ahora reintenta solo (antes dejaba el tramo en línea recta para siempre).
+- **Botón Filtros:** un solo botón sobre el mapa que despliega la lista completa con casillas para marcar y desmarcar (más *Marcar todos* / *Desmarcar todos*).
+- **🗺️ Solo mapa:** en la barra de días, muestra los lugares sin ningún recorrido ni insignias de metro.
+- **Panel izquierdo plegable:** la flecha en el borde del mapa (en el celular, el botón *Ocultar lista*) lo esconde para ver solo el mapa.
+- **Pestañas** con color sutil que se oscurece al pasar el cursor.
+- **Lista ↔ mapa:** al pasar el cursor por un lugar de la lista, su ícono en el mapa se agranda y oscurece (también las caminatas ocultas aparecen mientras tanto). Con un clic queda marcado hasta que lo desmarcás (clic de nuevo en la fila, clic en otro lugar o clic en el mapa vacío). La ventana con fotos y recomendaciones solo se abre al tocar el ícono en el mapa.
+- **Entradas:** en lugar de "Ver lugar", un ícono PDF con **Ver entrada**: muestra la entrada con su QR y un botón *Guardar como PDF*. Por ahora el QR es un dibujo de ejemplo (no se puede escanear); cuando conectemos la compra real, acá va la entrada verdadera.
+
+## Qué trajo la v4
+
+- **Ciudad al entrar:** lo primero que te pregunta es qué ciudad vas a visitar. (En la v4 solo estaba París; desde la v6 también Roma y Londres. Madrid, Barcelona, Múnich, Berlín, Venecia, Ámsterdam, Lisboa, Praga y Viena siguen como "Próximamente".)
+- **Preguntas iniciales (solo la primera vez):** qué te gusta (monumentos, museos, caminatas, parques, comida, tiendas: No / Algo / Mucho) y tu **estado físico del 1 al 10** (10 = excelente), más cómo querés moverte (ahorrar caminando / equilibrado / comodidad) y el ritmo.
+- **Rueda ⚙️ de ajustes:** cambiás esas preferencias generales cuando quieras. También podés empezar un viaje nuevo o borrar los datos de prueba.
+- **Al armar un viaje en una ciudad:** te pregunta si seguís con tus preferencias o las cambiás solo para esa ciudad. Se ve en *Mi viaje → Tus preferencias*, donde también podés cambiarlas o volver a las generales.
+- **Caminatas en su propia pestaña:** ya no aparecen en el mapa junto a los demás íconos. Hay cortas (menos de 2 km) y largas (2 km o más), cada grupo con un interruptor *Ver en el mapa*. Una caminata también se ve mientras tenés abierta su ventana, y queda siempre visible, pintada con el color del día, cuando la marcás en un día.
+- **Sin zigzag:** el orden de cada día evita ir y volver sobre la misma zona, usa tiempos de metro más realistas (incluyen caminar a la estación y esperar) y prefiere caminar cuando el transporte casi no ahorra tiempo.
+- **🕒 Indicar hora:** en la ventana de cada lugar, por día. Esa hora queda fija y el resto del día se acomoda alrededor. Sirve aunque no tengas entrada.
+- **Entrar / Solo por fuera** (monumentos y museos): si solo lo vas a ver desde afuera, la visita es de unos 30 minutos, no te sugiere entradas y no importa si está cerrado.
+- **Ícono de tren/metro** con los minutos en cada tramo en transporte del mapa. La línea es recta porque el tiempo es estimado hasta conectar la API oficial de transporte.
+
+## Cómo se usa
+
+- **Marcar lugares:** los puntos arrancan en gris. Tocá el ícono en el mapa → se abre una ventana con fotos, recomendación y **"¿Qué día vas a ir?"**. Elegí el día y el punto se pinta de ese color. Tocá el mismo día para desmarcarlo, u otro día para agregarlo también o moverlo (te avisa si ya lo tenías marcado).
+- **Ver por día o todo el viaje:** arriba a la derecha del mapa: *Todos los días* (cada día con su color, el hotel solo como referencia), *Solo mapa* (los lugares sin recorridos) o un día en particular (con línea punteada desde y hacia el hotel).
+- **Alojamiento:** en *Mi viaje* buscás la dirección o el nombre del hotel. Aparece con un ícono de cama y se puede arrastrar para ajustarlo.
+- **Caminar un recorrido propio:** en la ventana de un lugar, *Caminar desde acá hasta…* → tocás el destino → elegís el día.
+- **A pie o en transporte:** cada tramo del itinerario dice qué conviene según tu estado físico y prioridad, y lo podés cambiar a mano.
+- **Armado automático:** botón *✨ Automático*: días, cuántos lugares de cada tipo por día (arranca con lo que marcaste en tus preferencias), excursiones y ritmo. Arma el viaje y después lo modificás.
+- **Entradas:** comparador de GetYourGuide, Civitatis y Viator con compra dentro de la página (**simulada**). La entrada va al calendario y el recorrido se acomoda a esa hora.
+
+## Cuánto camina cada persona
+
+El estado físico (1–10) y la prioridad definen el tramo máximo que se camina y los kilómetros por día. Por ejemplo, con prioridad *Equilibrado*: estado 3 → tramos de hasta 1,4 km y ~7 km por día; estado 6 → 2,3 km y ~11 km; estado 10 → 3,5 km y ~16 km. *Ahorrar* camina más y *Comodidad* menos. Las excursiones (por ejemplo Versalles, Pompeya o Windsor) siempre son en tren.
+
+## Colores de los días
+
+10 colores que se repiten cada 10 días (el Día 11 usa el color del Día 1). Gris = sin día.
+
+## Tiempos de traslado
+
+- **A pie:** distancia real por las calles (servicio público de OpenStreetMap).
+- **Metro / ómnibus:** **estimados** por ahora, con la misma velocidad promedio en todas las ciudades.
+- **Excursiones:** tiempo de tren aproximado desde la ciudad.
+
+### Conectar los tiempos reales de transporte (PRIM)
+
+1. Sacá tu clave gratuita en https://prim.iledefrance-mobilites.fr (cuenta → "Mon jeton d'API" → generar).
+2. Copiá el archivo `.env.example` como `.env` y pegá la clave en `PRIM_API_KEY=`.
+3. Reiniciá `npm run dev`. (La conexión con la app la terminamos juntos en el próximo paso.)
+
+El archivo `.env` queda solo en tu computadora: no lo compartas.
+
+## Estructura del código
+
+```
+src/main.js              interfaz: panel, ventanas, bienvenida, ajustes, acciones
+src/map.js               mapa (MapLibre + OpenFreeMap), puntos, líneas por día, íconos de metro
+src/style.css            estilos
+src/data/cities.js       ciudades (París, Roma y Londres listas; las demás "próximamente")  ← sumar ciudades acá
+src/data/index.js        categorías, filtros y carga de los datos de la ciudad activa (setCityData)
+src/data/places.js       París: 78 lugares (15 por categoría + 3 excursiones)   ← editar acá
+src/data/walks.js        París: 13 caminatas recomendadas                       ← editar acá
+src/data/roma.js         Roma: 42 lugares + 8 caminatas, con constructores cortos
+src/data/londres.js      Londres: 47 lugares + 8 caminatas, con constructores cortos
+src/data/icons.js        íconos de los puntos (lugares emblemáticos y categorías)
+src/data/providers.js    plataformas de entradas y precios de ejemplo
+src/lib/prefs.js         preferencias, estado físico 1-10 y límites de caminata
+src/lib/optimizer.js     mejor orden de cada día, caminatas por tramos y en ambos sentidos, a pie vs transporte, horas fijas, por fuera
+src/lib/autoplan.js      armado automático (reparto entre días por recorrido más corto)
+src/lib/routing.js       rutas por calles (con reintentos) y búsqueda de direcciones
+src/lib/photos.js        fotos de Wikimedia Commons
+src/lib/state.js         datos guardados en el navegador
+vite.config.js           conexión preparada para la API de transporte (PRIM)
+```
+
+## Lo que es de ejemplo
+
+| Parte | Hoy | Versión real |
+|---|---|---|
+| Precios y compra de entradas | Simulados | APIs de reserva de GetYourGuide / Civitatis / Viator desde un servidor |
+| Tiempos de metro/ómnibus | Estimados | API de Île-de-France Mobilités (PRIM) |
+| Horarios de los lugares | Aproximados | Verificar con fuentes oficiales |
+| Rutas a pie y búsqueda de direcciones | Servicios públicos gratuitos de OpenStreetMap (para pruebas) | Servicio con clave o servidor propio |
+| Datos del usuario y preferencias | En el navegador | Base de datos con cuentas |
+| Roma y Londres | Datos cargados a mano: coordenadas, horarios, días de cierre y precios **aproximados** (en € y £) | Verificar uno por uno con fuentes oficiales |
+| Tiempos de transporte en Roma y Londres | Estimados (la API PRIM es solo de Île-de-France) | Conectar la fuente de datos de transporte de cada ciudad (a definir) |
+| Otras ciudades | "Próximamente" | Cargar lugares, caminatas y excursiones de cada una (ver *Sumar una ciudad*) |
+
+## Sumar una ciudad
+
+1. Copiá `src/data/roma.js` como `src/data/<ciudad>.js` y cargá sus lugares (`mon`, `mus`, `par`, `shop`, `eat`, `exc`) y caminatas. Cada línea es: id, nombre, título en Wikipedia (para las fotos), latitud, longitud, abre, cierra, minutos de visita, precio, descripción, consejo y extras (`closed`, `meal`, `access`). Usá un prefijo propio en los ids.
+2. Registrala en `src/data/index.js` (objeto `DATA`).
+3. En `src/data/cities.js` poné `ready: true` y completá `cur` (moneda), `wikiWord`, `cc` (código de país) y `viewbox` (para buscar el hotel por dirección).
+
+## Versión publicada (GitHub Pages)
+
+La carpeta `docs/` es una copia estática de la app lista para publicar (un solo `app.js`, sin Vite, con MapLibre cargado desde un CDN).
+En GitHub: Settings → Pages → Source: *Deploy from a branch* → Branch `main` / carpeta `/docs`.
+Si cambiás el código, regenerala con `npm install` y `npm run build:docs`.

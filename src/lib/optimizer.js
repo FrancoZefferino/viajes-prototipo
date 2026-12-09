@@ -1,0 +1,343 @@
+// =====================================================================
+// MOTOR DE RECORRIDOS (no usa IA: es un algoritmo de optimización)
+// - El usuario decide qué día va a cada lugar; acá se calcula el MEJOR ORDEN
+//   de cada día: se prueban todas las combinaciones (hasta 7 bloques) o se
+//   usa "vecino más cercano + 2-opt" si hay más.
+// - Una caminata propia de A a B arma un bloque fijo: A → caminata → B.
+// - Cada tramo se resuelve a pie o en transporte según el perfil del viajero
+//   (estado físico + prioridad) y un tope de kilómetros caminados por día.
+// - Costo = minutos de traslado + esperas + penalidades (llegar tarde a una
+//   entrada o a una hora indicada, pasar el cierre, día cerrado, restaurante
+//   fuera de hora) + una molestia por cada tramo en transporte + un costo por
+//   kilómetro recorrido en línea recta. Esos dos últimos son los que evitan el
+//   zigzag: dos recorridos que tardan parecido pero uno va y vuelve, o usa
+//   metro de más, no empatan.
+// - Una caminata recomendada se puede hacer en los dos sentidos, y los lugares que
+//   quedan a menos de 600 m de su trazado se visitan DURANTE la caminata (la caminata
+//   se parte en tramos): así no se camina de ida y vuelta por la misma calle.
+// - Una hora indicada (🕒) fija ese lugar a esa hora y el día se acomoda alrededor.
+// - "Solo por fuera": visita corta, sin entrada y sin importar el horario.
+// Tiempos de transporte ESTIMADOS hasta conectar la API de Île-de-France Mobilités.
+// =====================================================================
+import { BY_ID } from '../data/index.js';
+import { distKm, hm, pathLenKm, projectOnPath, subPath } from './utils.js';
+import { getRoute, getVersion } from './routing.js';
+import { walkLimits, profileFor } from './prefs.js';
+
+export { walkLimits };
+export const WALK_SPEED = 4.5; // km/h
+const MEALS = [[12 * 60, 14 * 60 + 30], [19 * 60, 22 * 60]];
+export const OUTSIDE_MIN = 30; // minutos de una visita "solo por fuera"
+
+// Ajustes del costo de un recorrido (en "minutos equivalentes")
+export const TUNE = {
+  transitBase: 11,     // caminar a la estación + esperar + caminar al destino
+  transitSpeed: 24,    // km/h de viaje en metro/ómnibus (sobre el trazado, no la línea recta)
+  transitDetour: 1.3,  // el trazado del metro es más largo que la línea recta
+  transitSave: 8,      // si el transporte no ahorra al menos esto, preferimos caminar (si no es demasiado lejos)
+  transitNuisance: 7,  // molestia de cada tramo en transporte (comprar/validar, esperar, incertidumbre)
+  perKm: 3,            // costo por km en línea recta: castiga ir y volver sobre la misma zona
+};
+
+export function dateAt(start, i) { const d = new Date(start + 'T12:00:00'); d.setDate(d.getDate() + i); return d; }
+export function dayIndexOf(start, days, dateStr) {
+  const a = new Date(start + 'T12:00:00'), b = new Date(dateStr + 'T12:00:00');
+  const i = Math.round((b - a) / 864e5);
+  return i >= 0 && i < days ? i : -1;
+}
+export const legKey = (a, b) => a.lat.toFixed(5) + ',' + a.lng.toFixed(5) + '>' + b.lat.toFixed(5) + ',' + b.lng.toFixed(5);
+
+// Contexto de un día: horas fijas (entradas compradas y horas indicadas), lugares "solo por fuera",
+// día de la semana, hotel y preferencias
+export function makeCtx(S, d) {
+  const fixed = {}, outside = {};
+  for (const a of S.assign || []) {
+    if (a.day !== d) continue;
+    if (a.time) fixed[a.id] = hm(a.time);
+    if (a.outside) outside[a.id] = true;
+  }
+  const tk = {};
+  for (const t of S.tickets || []) {
+    if (dayIndexOf(S.trip.start, S.trip.days, t.date) !== d) continue;
+    const m = hm(t.time);
+    if (tk[t.placeId] == null || m < tk[t.placeId]) tk[t.placeId] = m;
+  }
+  for (const [id, m] of Object.entries(tk)) { fixed[id] = m; delete outside[id]; } // con entrada comprada, se entra
+  const dt = dateAt(S.trip.start, d);
+  return { fixed, outside, wd: dt.getDay(), month: dt.getMonth() + 1, hotel: S.trip.hotel, profile: profileFor(S), prefs: S.legPrefs || {} };
+}
+
+function baseLeg(a, b) {
+  const straight = distKm(a, b);
+  if (straight < 0.04) return { from: a, to: b, none: true, km: 0, min: 0, mode: 'walk' };
+  const r = getRoute([a, b]);
+  return { from: a, to: b, straight, walkKm: r ? r.km : straight * 1.3, real: !!r, key: legKey(a, b), exc: a.access || b.access || null };
+}
+function setMode(l, mode) {
+  l.mode = mode;
+  if (mode === 'walk') { l.km = l.walkKm; l.min = Math.max(1, Math.round(l.walkKm / WALK_SPEED * 60)); }
+  else if (mode === 'train') { l.km = l.straight; l.min = l.exc ? l.exc.min : Math.round(20 + l.straight / 35 * 60); l.label = l.exc ? l.exc.label : 'tren'; }
+  else { l.km = l.straight; l.min = Math.round(TUNE.transitBase + l.straight * TUNE.transitDetour / TUNE.transitSpeed * 60); }
+}
+
+export function simulate(order, ctx, cache) {
+  const lim = walkLimits(ctx.profile);
+  const its = order.map(id => BY_ID[id]);
+  const getLeg = (ka, a, kb, b) => {
+    if (!cache) return baseLeg(a, b);
+    const k = ka + '>' + kb;
+    let base = cache.get(k);
+    if (!base) { base = baseLeg(a, b); cache.set(k, base); }
+    return { ...base };
+  };
+  // 1) tramos
+  const legs = [];
+  let pos = ctx.hotel, posK = 'H';
+  for (const it of its) {
+    legs.push(pos ? getLeg(posK, pos, it.id, it) : null);
+    if (it.end) { pos = { lat: it.end.lat, lng: it.end.lng, access: it.access }; posK = it.id + '@e'; }
+    else { pos = it; posK = it.id; }
+  }
+  const back = ctx.hotel && its.length ? getLeg(posK, pos, 'H', ctx.hotel) : null;
+  const all = [...legs, back].filter(l => l && !l.none);
+  // 2) a pie o transporte: caminás hasta tu límite; un poco más lejos también si el transporte casi no ahorra tiempo
+  for (const l of all) {
+    const pref = ctx.prefs[l.key];
+    if (l.exc || l.straight > 10) setMode(l, 'train');
+    else if (pref && l.straight < 8) { setMode(l, pref); l.forced = true; }
+    else {
+      const walkMin = l.walkKm / WALK_SPEED * 60;
+      const tMin = TUNE.transitBase + l.straight * TUNE.transitDetour / TUNE.transitSpeed * 60;
+      const walks = l.walkKm <= lim.leg || (l.walkKm <= lim.leg * 1.5 && walkMin - tMin < TUNE.transitSave);
+      setMode(l, walks ? 'walk' : 'transit');
+    }
+  }
+  // 3) tope diario de caminata: los tramos más largos pasan a transporte
+  let walkTotal = all.filter(l => l.mode === 'walk').reduce((s, l) => s + l.km, 0)
+    + its.filter(i => i.cat === 'paseo').reduce((s, i) => s + i.km, 0);
+  if (walkTotal > lim.day) {
+    const cands = all.filter(l => l.mode === 'walk' && !l.forced && l.km > 0.6).sort((a, b) => b.km - a.km);
+    for (const l of cands) { if (walkTotal <= lim.day) break; walkTotal -= l.km; setMode(l, 'transit'); l.capped = true; }
+  }
+  // 4) horarios
+  const fx = Object.values(ctx.fixed);
+  let t = Math.min(570, fx.length ? Math.min(...fx) - 20 : 570); // 9:30, o antes si hay una entrada temprano
+  const dayStart = t;
+  let travel = 0, wait = 0, pen = 0;
+  const steps = [];
+  its.forEach((it, i) => {
+    const l = legs[i] && !legs[i].none ? legs[i] : null;
+    if (l) { t += l.min; travel += l.min; }
+    const arrive = t, fixed = ctx.fixed[it.id] ?? (it.first && it.parent ? ctx.fixed[it.parent] : undefined);
+    const outside = !!(ctx.outside && ctx.outside[it.id]) && it.cat !== 'paseo' && it.cat !== 'excursion';
+    let st;
+    if (fixed != null) { if (t > fixed) pen += (t - fixed) * 40; st = Math.max(t, fixed); }
+    else st = outside ? t : Math.max(t, hm(it.open));
+    wait += st - t;
+    const visit = outside ? Math.min(it.visit, OUTSIDE_MIN) : it.visit, close = hm(it.close);
+    let closedDay = false, offSeason = false, lateClose = false;
+    if (!outside) {   // por fuera no importa el horario ni el día de cierre
+      if (st + visit > close) { pen += (st + visit - close) * 15; lateClose = true; }
+      closedDay = it.closed.includes(ctx.wd);
+      offSeason = !!(it.months && !it.months.includes(ctx.month));
+      if (closedDay || offSeason) pen += 500;
+    }
+    if (it.meal) pen += Math.min(...MEALS.map(([a, b]) => (st < a ? a - st : st > b ? st - b : 0))) * 1.5;
+    steps.push({ id: it.id, it, leg: l, arrive, start: st, end: st + visit, fixed, outside, closedDay, offSeason,
+      late: fixed != null && arrive > fixed, lateClose });
+    t = st + visit;
+  });
+  const b = back && !back.none ? back : null;
+  if (b) travel += b.min;
+  const transitLegs = all.filter(l => l.mode !== 'walk').length;
+  const nuisance = all.filter(l => l.mode === 'transit').length * TUNE.transitNuisance;
+  const straightKm = all.reduce((s2, l) => s2 + l.straight, 0);
+  return { steps, back: b, travel, walkKm: walkTotal, transitLegs, straightKm, dayStart, end: t + (b ? b.min : 0),
+    cost: travel + wait * 0.25 + pen + nuisance + straightKm * TUNE.perKm };
+}
+
+// Algoritmo de Heap: recorre todas las permutaciones de 0..n-1
+export function permute(n, cb) {
+  const a = [...Array(n).keys()], c = new Array(n).fill(0); cb(a); let i = 0;
+  while (i < n) {
+    if (c[i] < i) { if (i % 2 === 0) [a[0], a[i]] = [a[i], a[0]]; else [a[c[i]], a[i]] = [a[i], a[c[i]]]; cb(a); c[i]++; i = 0; }
+    else { c[i] = 0; i++; }
+  }
+}
+
+// ---------------------------------------------------------------------
+// Caminatas recomendadas con paradas en el camino
+// ---------------------------------------------------------------------
+const ONWAY_KM = 0.6;        // un lugar a menos de 600 m del trazado se visita durante la caminata (un desvío corto)
+const MIN_SEG_KM = 0.15;     // no se crean tramos más cortos que esto
+const ONWAY_CATS = ['monumento', 'museo', 'parque', 'tienda', 'restaurante'];
+
+// La misma caminata en sentido inverso (un "ítem virtual" que se registra una sola vez)
+const lenCache = new Map();
+const lenOf = W => { const k = W.id; let v = lenCache.get(k); if (v == null) { v = pathLenKm(W.path); lenCache.set(k, v); } return v; };
+function revWalk(W) {
+  const id = W.id + '~inv';
+  if (BY_ID[id]) return BY_ID[id];
+  const path = [...W.path].reverse(), a = path[0], b = path[path.length - 1];
+  return (BY_ID[id] = { ...W, id, virtual: true, parent: W.id, rev: true, first: true,
+    name: W.name + ' (en sentido inverso)', path, lat: a[0], lng: a[1], end: { lat: b[0], lng: b[1] } });
+}
+// Un tramo de una caminata, entre los km a y b de su trazado
+function segItem(W, k, n, a, b, L) {
+  const id = `${W.id}#${a.toFixed(2)}-${b.toFixed(2)}`, share = (b - a) / L;
+  if (BY_ID[id]) { const c = BY_ID[id]; c.first = k === 1; c.name = `${(BY_ID[c.parent] || c).name} (tramo ${k} de ${n}${W.rev ? ', en sentido inverso' : ''})`; return c; }
+  const path = subPath(W.path, a, b), p0 = path[0], p1 = path[path.length - 1];
+  const root = BY_ID[W.parent || W.id] || W;
+  return (BY_ID[id] = { ...W, id, virtual: true, parent: root.id, first: k === 1, rev: !!W.rev,
+    name: `${root.name} (tramo ${k} de ${n}${W.rev ? ', en sentido inverso' : ''})`, wiki: null, path, lat: p0[0], lng: p0[1], end: { lat: p1[0], lng: p1[1] },
+    km: +(root.km * share).toFixed(2), visit: Math.max(5, Math.round(root.visit * share)) });
+}
+// Cadena de una caminata con sus paradas: [tramo, parada, tramo, parada, tramo]
+function chainFor(W, stops) {
+  if (!stops.length) return [W.id];
+  const L = lenOf(W), raw = [];
+  let cursor = 0;
+  for (const s of stops) {
+    if (s.t - cursor >= MIN_SEG_KM) { raw.push({ seg: [cursor, s.t] }); cursor = s.t; }
+    raw.push({ id: s.id });
+  }
+  if (L - cursor >= MIN_SEG_KM) raw.push({ seg: [cursor, L] });
+  const segs = raw.filter(r => r.seg);
+  if (!segs.length) return [...stops.map(s => s.id), W.id];
+  if (segs.length === 1 && segs[0].seg[1] - segs[0].seg[0] >= 0.9 * L) return raw.map(r => (r.id ? r.id : W.id)); // paradas solo en los extremos
+  let k = 0;
+  return raw.map(r => (r.id ? r.id : segItem(W, ++k, segs.length, r.seg[0], r.seg[1], L).id));
+}
+
+// Bloques de un día. Cada bloque es una lista de ids que se hace seguida:
+//  - caminata propia A→B: [A, caminata, B]
+//  - caminata recomendada: sus tramos con las paradas que quedan en el camino (con .alt = el otro sentido)
+//  - cualquier otro lugar: solo
+export function makeBlocks(ids, ctx = {}) {
+  const fixed = ctx.fixed || {};
+  const used = new Set(), blocks = [];
+  for (const id of ids) {
+    const it = BY_ID[id];
+    if (!it || !it.custom || used.has(id)) continue;
+    const b = [];
+    if (ids.includes(it.from) && !used.has(it.from)) { b.push(it.from); used.add(it.from); }
+    b.push(id); used.add(id);
+    if (ids.includes(it.to) && !used.has(it.to)) { b.push(it.to); used.add(it.to); }
+    blocks.push(b);
+  }
+  const walks = ids.filter(id => !used.has(id) && BY_ID[id] && BY_ID[id].path && !BY_ID[id].virtual);
+  if (walks.length) {
+    const near = new Map(walks.map(w => [w, []]));
+    for (const id of ids) {
+      const it = BY_ID[id];
+      if (used.has(id) || !it || !ONWAY_CATS.includes(it.cat) || fixed[id] != null) continue;   // un lugar con hora fija no se mete en una caminata
+      let best = null;
+      for (const w of walks) {
+        const pr = projectOnPath(BY_ID[w].path, it);
+        if (pr.dist <= ONWAY_KM && (!best || pr.dist < best.pr.dist)) best = { w, pr };
+      }
+      if (best) near.get(best.w).push({ id, t: best.pr.t });
+    }
+    for (const w of walks) {
+      const W = BY_ID[w], L = lenOf(W), stops = near.get(w).sort((a, b) => a.t - b.t);
+      const fwd = chainFor(W, stops);
+      fwd.alt = chainFor(revWalk(W), stops.map(s => ({ id: s.id, t: L - s.t })).reverse());
+      blocks.push(fwd); used.add(w); stops.forEach(s => used.add(s.id));
+    }
+  }
+  for (const id of ids) if (!used.has(id)) { blocks.push([id]); used.add(id); }
+  return blocks;
+}
+
+const entryOf = b => BY_ID[b[0]];
+const exitOf = b => { const l = BY_ID[b[b.length - 1]]; return l.end ? { lat: l.end.lat, lng: l.end.lng } : l; };
+const MAX_SIMS = 12000;
+
+export function orderDay(ids, ctx) {
+  const blocks = makeBlocks(ids, ctx);
+  if (!blocks.length) return [];
+  const cache = new Map();
+  const cost = o => simulate(o, ctx, cache).cost;
+  const withAlt = blocks.map((b, i) => (b.alt ? i : -1)).filter(i => i >= 0);
+  if (blocks.length === 1 && !withAlt.length) return blocks[0].slice();
+  if (blocks.length <= 7) {
+    let fact = 1; for (let i = 2; i <= blocks.length; i++) fact *= i;
+    let m = 0; while (m < withAlt.length && fact * 2 ** (m + 1) <= MAX_SIMS) m++;
+    let best = null, bc = Infinity;
+    for (let mask = 0; mask < 2 ** m; mask++) {
+      const bl = blocks.map((b, i) => { const k = withAlt.indexOf(i); return k >= 0 && k < m && (mask >> k) & 1 ? b.alt : b; });
+      permute(bl.length, perm => { const o = perm.flatMap(i => bl[i]); const c = cost(o); if (c < bc) { bc = c; best = o; } });
+    }
+    return best;
+  }
+  // muchos bloques: vecino más cercano (eligiendo el sentido de cada caminata) + mejoras
+  const left = blocks.slice(), ord = [];
+  let pos = ctx.hotel || entryOf(left[0]);
+  while (left.length) {
+    let bi = 0, bv = null, bd = Infinity;
+    left.forEach((b, i) => [b, b.alt].filter(Boolean).forEach(v => { const d = distKm(pos, entryOf(v)); if (d < bd) { bd = d; bi = i; bv = v; } }));
+    left.splice(bi, 1); ord.push(bv); pos = exitOf(bv);
+  }
+  let best = ord, bc = cost(ord.flat()), improved = true, guard = 0;
+  while (improved && guard++ < 30) {
+    improved = false;
+    for (let i = 0; i < best.length; i++) for (let j = 0; j < best.length; j++) {   // mover un bloque a otra posición
+      if (i === j) continue;
+      const cand = best.slice(); const [b] = cand.splice(i, 1); cand.splice(j, 0, b);
+      const c = cost(cand.flat());
+      if (c < bc - 0.01) { best = cand; bc = c; improved = true; }
+    }
+    for (let i = 0; i < best.length; i++) {                                          // cambiar el sentido de una caminata
+      const o = blocks.find(b => b === best[i] || b.alt === best[i]);
+      const other = o && (best[i] === o ? o.alt : o);
+      if (!other) continue;
+      const cand = best.slice(); cand[i] = other;
+      const c = cost(cand.flat());
+      if (c < bc - 0.01) { best = cand; bc = c; improved = true; }
+    }
+  }
+  return best.flat();
+}
+
+// Largo aproximado (km, en línea recta) del recorrido de un día. Es rápido: lo usa el armado automático
+// para repartir los lugares entre días sin que dos días pasen por la misma zona.
+export function quickRouteKm(ids, hotel) {
+  const blocks = makeBlocks(ids, { fixed: {} });
+  if (blocks.length < 2 && !hotel) return 0;
+  const inner = b => { let d = 0; for (let i = 1; i < b.length; i++) d += distKm(exitOf([b[i - 1]]), BY_ID[b[i]]); return d; };
+  const conn = (order) => {
+    let d = 0, pos = hotel || null;
+    for (const b of order) { d += inner(b); if (pos) d += distKm(pos, entryOf(b)); pos = exitOf(b); }
+    if (hotel && order.length) d += distKm(pos, hotel);
+    return d;
+  };
+  const left = blocks.slice(), ord = [];
+  let pos = hotel || entryOf(left[0]);
+  while (left.length) {
+    let bi = 0, bv = null, bd = Infinity;
+    left.forEach((b, i) => [b, b.alt].filter(Boolean).forEach(v => { const d = distKm(pos, entryOf(v)); if (d < bd) { bd = d; bi = i; bv = v; } }));
+    left.splice(bi, 1); ord.push(bv); pos = exitOf(bv);
+  }
+  let best = ord, bc = conn(ord), improved = true, guard = 0;
+  while (improved && guard++ < 20) {
+    improved = false;
+    for (let i = 0; i < best.length; i++) for (let j = 0; j < best.length; j++) {
+      if (i === j) continue;
+      const cand = best.slice(); const [b] = cand.splice(i, 1); cand.splice(j, 0, b);
+      const c = conn(cand);
+      if (c < bc - 0.005) { best = cand; bc = c; improved = true; }
+    }
+  }
+  return bc;
+}
+
+const memo = new Map();
+export function planDay(ids, ctx) {
+  const key = ids.join(',') + '|' + JSON.stringify(ctx.fixed) + '|' + JSON.stringify(ctx.outside) + '|' + (ctx.hotel ? ctx.hotel.lat + ',' + ctx.hotel.lng : '') +
+    '|' + ctx.profile.fitness + ctx.profile.priority + '|' + JSON.stringify(ctx.prefs) + '|' + ctx.wd + ctx.month + '|' + getVersion();
+  if (memo.has(key)) return memo.get(key);
+  const r = orderDay(ids, ctx);
+  if (memo.size > 400) memo.clear();
+  memo.set(key, r);
+  return r;
+}
