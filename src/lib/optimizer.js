@@ -16,6 +16,8 @@
 //   quedan a menos de 600 m de su trazado se visitan DURANTE la caminata (la caminata
 //   se parte en tramos): así no se camina de ida y vuelta por la misma calle.
 // - Una hora indicada (🕒) fija ese lugar a esa hora y el día se acomoda alrededor.
+// - "No antes de las…" (lo pone el armado automático cuando completa un día desde una hora):
+//   ese lugar no empieza antes de esa hora; lo que ya tenías ocupa el rato anterior.
 // - "Solo por fuera": visita corta, sin entrada y sin importar el horario.
 // Tiempos de transporte ESTIMADOS hasta conectar la API de Île-de-France Mobilités.
 // =====================================================================
@@ -54,10 +56,11 @@ export const legKey = (a, b) => a.lat.toFixed(5) + ',' + a.lng.toFixed(5) + '>' 
 // extra.startMin: el día que se cambia de ciudad, la jornada de la segunda ciudad empieza cuando termina la primera.
 export function makeCtx(S, d, extra = {}) {
   const j = jour(d);
-  const fixed = {}, outside = {};
+  const fixed = {}, outside = {}, after = {};
   for (const a of S.assign || []) {
     if (a.day !== d) continue;
     if (a.time) fixed[a.id] = hm(a.time);
+    else if (a.after) after[a.id] = hm(a.after);
     if (a.outside) outside[a.id] = true;
   }
   const tk = {};
@@ -68,7 +71,8 @@ export function makeCtx(S, d, extra = {}) {
   }
   for (const [id, m] of Object.entries(tk)) { fixed[id] = m; delete outside[id]; } // con entrada comprada, se entra
   const dt = j ? new Date(j.date + 'T12:00:00') : dateAt(S.trip.start, d);
-  return { fixed, outside, wd: dt.getDay(), month: dt.getMonth() + 1, hotel: hotelOf(d), city: j && j.city, profile: profileFor(S, j && j.city), prefs: S.legPrefs || {}, startMin: extra.startMin || 0 };
+  for (const id of Object.keys(fixed)) delete after[id];
+  return { fixed, outside, after, wd: dt.getDay(), month: dt.getMonth() + 1, hotel: hotelOf(d), city: j && j.city, profile: profileFor(S, j && j.city), prefs: S.legPrefs || {}, startMin: extra.startMin || 0 };
 }
 
 function baseLeg(a, b) {
@@ -137,6 +141,12 @@ export function simulate(order, ctx, cache) {
   const fx = Object.values(ctx.fixed);
   let t = Math.min(570, fx.length ? Math.min(...fx) - 20 : 570); // 9:30, o antes si hay una entrada temprano
   if (ctx.startMin) t = Math.max(t, ctx.startMin);                 // día de cambio de ciudad: después de la otra ciudad
+  const AF = ctx.after || {};
+  const afterOf = it => AF[it.id] ?? (it.first && it.parent ? AF[it.parent] : undefined);
+  if (its.length && afterOf(its[0]) != null && ctx.fixed[its[0].id] == null) {   // el día arranca más tarde: salís del hotel a tiempo
+    const l0 = legs[0] && !legs[0].none ? legs[0].min : 0;
+    t = Math.max(t, afterOf(its[0]) - l0);
+  }
   const dayStart = t;
   let travel = 0, wait = 0, pen = 0;
   const steps = [];
@@ -147,7 +157,7 @@ export function simulate(order, ctx, cache) {
     const outside = !!(ctx.outside && ctx.outside[it.id]) && it.cat !== 'paseo' && it.cat !== 'excursion';
     let st;
     if (fixed != null) { if (t > fixed) pen += (t - fixed) * 40; st = Math.max(t, fixed); }
-    else st = outside ? t : Math.max(t, hm(it.open));
+    else st = Math.max(outside ? t : Math.max(t, hm(it.open)), afterOf(it) ?? 0);
     wait += st - t;
     const visit = outside ? Math.min(it.visit, OUTSIDE_MIN) : it.visit, close = hm(it.close);
     let closedDay = false, offSeason = false, lateClose = false;
@@ -229,7 +239,7 @@ function chainFor(W, stops) {
 //  - caminata recomendada: sus tramos con las paradas que quedan en el camino (con .alt = el otro sentido)
 //  - cualquier otro lugar: solo
 export function makeBlocks(ids, ctx = {}) {
-  const fixed = ctx.fixed || {};
+  const fixed = ctx.fixed || {}, after = ctx.after || {};
   const used = new Set(), blocks = [];
   for (const id of ids) {
     const it = BY_ID[id];
@@ -249,6 +259,7 @@ export function makeBlocks(ids, ctx = {}) {
       let best = null;
       for (const w of walks) {
         const pr = projectOnPath(BY_ID[w].path, it);
+        if ((after[id] || 0) !== (after[w] || 0)) continue;   // lo que ya tenías y lo que se suma después no se mezclan en una caminata
         if (pr.dist <= ONWAY_KM && (!best || pr.dist < best.pr.dist)) best = { w, pr };
       }
       if (best) near.get(best.w).push({ id, t: best.pr.t });
@@ -348,7 +359,7 @@ export function quickRouteKm(ids, hotel) {
 
 const memo = new Map();
 export function planDay(ids, ctx) {
-  const key = ids.join(',') + '|' + JSON.stringify(ctx.fixed) + '|' + JSON.stringify(ctx.outside) + '|' + (ctx.hotel ? ctx.hotel.lat + ',' + ctx.hotel.lng : '') +
+  const key = ids.join(',') + '|' + JSON.stringify(ctx.fixed) + '|' + JSON.stringify(ctx.outside) + '|' + JSON.stringify(ctx.after || {}) + '|' + (ctx.hotel ? ctx.hotel.lat + ',' + ctx.hotel.lng : '') +
     '|' + ctx.profile.fitness + ctx.profile.priority + '|' + JSON.stringify(ctx.prefs) + '|' + ctx.wd + ctx.month + '|' + (ctx.startMin || 0) + '|' + (ctx.city || '') + '|' + getVersion();
   if (memo.has(key)) return memo.get(key);
   const r = orderDay(ids, ctx);

@@ -616,6 +616,7 @@ function dayOpt(it, d) {
   if (tk) timePart = `<span class="small">🎟️ La hora la marca tu entrada</span>`;
   else if (asking) timePart = `<input type="time" id="tm_${d}" class="${UI.askTime.err ? 'err' : ''}" value="${def}" step="300"><button class="btn sm" onclick="App.saveTime('${it.id}',${d})">Fijar hora</button><button class="link sm" onclick="App.askTime(null)">Cancelar</button>${UI.askTime.err ? `<div class="errhint">${UI.askTime.err === 'closed' ? 'Elegí otro horario: a esa hora el lugar está cerrado.' : 'Elegí otro horario: ese se superpone con otro lugar.'}</div>` : ''}`;
   else if (a.time) timePart = `<span class="tchip">🕒 ${a.time}</span><button class="link sm" onclick="App.askTime('${it.id}',${d})">Cambiar</button><button class="link sm danger" onclick="App.clearTime('${it.id}',${d})">Quitar</button>`;
+  else if (a.after) timePart = `<span class="tchip after" title="Lo sumó el automático para después de lo tuyo">No antes de las ${a.after}</span><button class="link sm" onclick="App.askTime('${it.id}',${d})">🕒 Indicar hora</button><button class="link sm danger" onclick="App.clearAfter('${it.id}',${d})">Quitar límite</button>`;
   else timePart = `<button class="btn sm line" onclick="App.askTime('${it.id}',${d})">🕒 Indicar hora</button>`;
   const blk = canOutside(it) && !tk ? entryBlock(it, d, a.time) : '';
   const vis = canOutside(it) && !tk
@@ -950,10 +951,20 @@ function openWizard() {
   const excByCity = cs.map(c => [c, cityItems(c).filter(i => i.cat === 'excursion')]).filter(x => x[1].length);
   const p = prof(), per = perDayFrom(p.interests);
   // días: los que ya tienen lugares tuyos arrancan sin marcar (quedan como están); si todos tienen, se marcan todos
-  const cnt = k => new Set(S.assign.filter(a => a.day === k).map(a => rootOf(BY_ID[a.id] || { id: a.id }).id)).size;
-  const wdays = journeys().map(j => ({ k: j.k, city: j.city, n: cnt(j.k) }));
+  const cnt = (k, f = () => true) => new Set(S.assign.filter(a => a.day === k && f(a)).map(a => rootOf(BY_ID[a.id] || { id: a.id }).id)).size;
+  const J0 = journeys();
+  const wdays = J0.map(j => ({ k: j.k, city: j.city, n: cnt(j.k), mine: cnt(j.k, a => !a.auto) }));
   const anyFree = wdays.some(j => !j.n);
-  wdays.forEach(j => { j.on = anyFree ? !j.n : true; });
+  const q15 = m => fmt(Math.min(21 * 60, Math.ceil(m / 15) * 15));
+  wdays.forEach(j => {
+    j.on = anyFree ? !j.n : true;
+    // un día con lugares tuyos se completa (desde que terminás lo tuyo); uno que armó el automático se rehace
+    j.mode = j.mine ? 'fill' : 'redo';
+    const P = PLANS[j.k], prev = j.k > 0 && J0[j.k - 1].date === J0[j.k].date ? PLANS[j.k - 1] : null;
+    j.fillFrom = P && P.order.length ? q15(P.sim.end - (P.sim.back ? P.sim.back.min : 0)) : '13:00';
+    j.dayFrom = prev && prev.order.length ? q15(prev.sim.end) : '09:30';   // día de cambio de ciudad: cuando terminás la primera
+  });
+  WZ.days = Object.fromEntries(wdays.map(j => [j.k, j]));
   const sel = (k, v) => `<select id="w_${k}">${[0, 1, 2, 3, 4].map(n => `<option ${n === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
   openModal(`<h2>✨ Armar mi viaje automáticamente</h2>
     <p class="small">Te propongo un viaje según lo que te gusta. Después lo cambiás como quieras: marcar, desmarcar o mover lugares de día.</p>
@@ -961,8 +972,10 @@ function openWizard() {
       <button class="link sm" onclick="App.close();App.tab('trip')">Cambiar fechas</button></div>
     ${isMulti() ? `<p class="small" style="margin:4px 0 0">Armo cada ciudad en sus días. El día que cambiás de ciudad pongo la mitad de cosas en cada una.</p>` : ''}
     <h3>¿Qué días armo?</h3>
-    <div class="wdays">${wdays.map(j => `<label class="wday ${j.n ? 'has' : ''}"><input type="checkbox" class="w_day" value="${j.k}" ${j.on ? 'checked' : ''} onchange="App.wdayNote()">
-      <span><b><i style="background:${dayColor(j.k)}"></i>${dlab(j.k)}</b><small>${isMulti() ? esc(cityName(j.city)) + ' · ' : ''}${dayShort(j.k)}</small><em>${j.n ? `${j.n} lugar${j.n > 1 ? 'es' : ''} tuyo${j.n > 1 ? 's' : ''}` : 'libre'}</em></span></label>`).join('')}</div>
+    <div class="wdays">${wdays.map(j => `<div class="wday ${j.n ? 'has' : ''}" data-k="${j.k}"><label class="wdhead"><input type="checkbox" class="w_day" value="${j.k}" ${j.on ? 'checked' : ''} onchange="App.wdayNote()">
+      <span><b><i style="background:${dayColor(j.k)}"></i>${dlab(j.k)}</b><small>${isMulti() ? esc(cityName(j.city)) + ' · ' : ''}${dayShort(j.k)}</small><em>${!j.n ? 'libre' : !j.mine ? `${j.n} del automático` : `${j.n} lugar${j.n > 1 ? 'es' : ''}${j.mine === j.n ? ` tuyo${j.n > 1 ? 's' : ''}` : ''}`}</em></span></label>
+      <div class="wdopts">${j.n ? `<div class="mini-seg wmode" role="group"><button type="button" data-m="fill" class="${j.mode === 'fill' ? 'on' : ''}" onclick="App.wdayMode(${j.k},'fill')">Completar</button><button type="button" data-m="redo" class="${j.mode === 'redo' ? 'on' : ''}" onclick="App.wdayMode(${j.k},'redo')">Rehacer</button></div>` : ''}
+        <label class="wfrom">Desde las <input type="time" class="w_from" id="wf_${j.k}" step="900" value="${j.mode === 'fill' && j.n ? j.fillFrom : j.dayFrom}" onchange="App.wdayNote()"></label></div></div>`).join('')}</div>
     <p class="small" id="wdaynote" style="margin:6px 0 0"></p>
     <h3>¿Qué te gustaría hacer? <small class="small">(máximo por día, según tus preferencias)</small></h3>
     <div class="wgrid">${AUTO_CATS.map(k => `<label class="wcell"><span>${CATS[k].icon} ${CATS[k].plural}</span>${sel(k, per[k])}</label>`).join('')}</div>
@@ -978,23 +991,48 @@ function openWizard() {
   renderMust(); wdayNote();
 }
 // Aviso debajo de los días elegidos: qué se arma, qué queda como está y qué se reemplaza
+const wMode = k => (S.assign.some(a => a.day === k) && WZ.days && WZ.days[k] ? WZ.days[k].mode : 'redo');
+const wFrom = k => { const el = $('#wf_' + k); return el && el.value ? el.value : '09:30'; };
 function wdayNote() {
   const el = $('#wdaynote'); if (!el) return;
   const on = [...document.querySelectorAll('.w_day')].filter(x => x.checked).map(x => +x.value);
   const off = [...document.querySelectorAll('.w_day')].filter(x => !x.checked).map(x => +x.value);
-  const redo = on.filter(k => S.assign.some(a => a.day === k));
-  const keepWith = off.filter(k => S.assign.some(a => a.day === k));
+  document.querySelectorAll('.wday').forEach(w => w.classList.toggle('on', on.includes(+w.dataset.k)));
+  const has = k => S.assign.some(a => a.day === k);
+  const redo = on.filter(k => has(k) && wMode(k) === 'redo');
+  const fill = on.filter(k => has(k) && wMode(k) === 'fill');
+  const keepWith = off.filter(has);
   const list = ks => ks.map(dlab).join(', ').replace(/, ([^,]*)$/, ' y $1');
   el.innerHTML = !on.length ? '⚠️ Marcá al menos un día.'
     : [keepWith.length ? `${list(keepWith)} queda${keepWith.length > 1 ? 'n' : ''} como está${keepWith.length > 1 ? 'n' : ''} y no repito esos lugares.` : '',
+       ...fill.map(k => `En el ${dlab(k)} dejo lo tuyo y sumo cosas desde las ${wFrom(k)}.`),
        redo.length ? `⚠️ En ${list(redo)} se reemplaza lo que tenés (las entradas compradas se mantienen).` : ''].filter(Boolean).join(' ');
   const b = $('#wgo'); if (b) { b.disabled = !on.length; b.textContent = on.length && on.length < off.length + on.length ? `Armar ${on.length === 1 ? 'el ' + dlab(on[0]) : on.length + ' días'}` : 'Armar mi viaje'; }
+}
+function wdayMode(k, m) {
+  if (!WZ.days || !WZ.days[k]) return;
+  const j = WZ.days[k]; j.mode = m;
+  const box = document.querySelector(`.wday[data-k="${k}"]`); if (!box) return;
+  box.querySelectorAll('.wmode button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  const inp = $('#wf_' + k); if (inp) inp.value = m === 'fill' ? j.fillFrom : j.dayFrom;
+  const cb = box.querySelector('.w_day'); if (cb) cb.checked = true;
+  wdayNote();
 }
 function runWizard() {
   const chosen = new Set([...document.querySelectorAll('.w_day')].filter(x => x.checked).map(x => +x.value));
   if (!chosen.size) { toast('Marcá al menos un día para armar'); return; }
-  // lo de los días que no se arman queda igual, y esos lugares no se vuelven a proponer
-  const kept = S.assign.filter(a => !chosen.has(a.day));
+  // "Completar": lo que ya tiene el día queda y se suma desde la hora elegida
+  const fillDays = new Set([...chosen].filter(k => S.assign.some(a => a.day === k) && wMode(k) === 'fill'));
+  const fromOf = Object.fromEntries([...chosen].map(k => [k, hm(wFrom(k))]));
+  // "no antes de las…" para lo nuevo: si se completa un día, o si se eligió otra hora (no la que ya venía puesta)
+  const afterOf = k => {
+    const v = wFrom(k), m = fromOf[k], j = WZ.days && WZ.days[k];
+    if (m <= 570) return null;
+    if (!fillDays.has(k) && j && v === j.dayFrom && j.dayFrom !== '09:30') return null;   // día de cambio de ciudad: ya arranca después
+    return v;
+  };
+  // lo de los días que no se arman (y lo de los que se completan) queda igual, y esos lugares no se vuelven a proponer
+  const kept = S.assign.filter(a => !chosen.has(a.day) || fillDays.has(a.day));
   const exclude = [...new Set([...kept.map(a => rootOf(BY_ID[a.id] || { id: a.id }).id),
     ...S.tickets.filter(t => !chosen.has(dIdx(t.date, t.placeId))).map(t => t.placeId)])];
   const perDay = Object.fromEntries(AUTO_CATS.map(k => [k, +$('#w_' + k).value]));
@@ -1011,7 +1049,8 @@ function runWizard() {
     if (!ks.length) continue;
     // la ciudad que se está mirando usa lo elegido en el formulario; las demás, sus propias preferencias
     const pd = l.city === cur ? perDay : Object.fromEntries(AUTO_CATS.map(k => [k, perDayFrom(profileFor(S, l.city).interests)[k]]));
-    const res = autoPlan({ start: J[ks[0]].date, dates: ks.map(k => J[k].date), exclude, days: ks.length, perDay: pd, pace, hotel: l.hotel || null,
+    const slots = ks.map(k => ({ from: fromOf[k], keep: fillDays.has(k) ? kept.filter(a => a.day === k).map(a => a.id) : [] }));
+    const res = autoPlan({ start: J[ks[0]].date, dates: ks.map(k => J[k].date), exclude, slots, days: ks.length, perDay: pd, pace, hotel: l.hotel || null,
       excursions: excursions.filter(id => inCity(id, l.city)), must: must.filter(id => inCity(id, l.city)),
       tickets: S.tickets.filter(t => inCity(t.placeId, l.city)), center: { lat: c.center[1], lng: c.center[0] } });
     res.assign.forEach(a => { if (ks[a.day] != null) assign.push({ ...a, day: ks[a.day] }); });
@@ -1037,13 +1076,14 @@ function runWizard() {
   const keptIds = new Set(kept.map(a => a.id));
   S.customWalks.filter(c => !keptIds.has(c.id)).forEach(c => unregisterCustomWalk(c.id));
   S.customWalks = S.customWalks.filter(c => keptIds.has(c.id));
-  S.assign = [...kept, ...assign.map(a => ({ uid: uid(), ...a }))];
+  S.assign = [...kept, ...assign.map(a => { const af = afterOf(a.day); return { uid: uid(), ...a, auto: true, ...(af ? { after: af } : {}) }; })];
+  for (const k of fillDays) if (!assign.some(a => a.day === k)) notes.push(`El ${dlab(k)} no tiene más tiempo libre desde las ${wFrom(k)}.`);
   fixClosed();
   UI.view = 'all'; UI.tab = 'trip';
   save(); closeModal(); refresh({ fit: true });
   const n = new Set(assign.map(a => a.id)).size, ks = [...chosen].sort((a, b) => a - b);
-  const what = ks.length === J.length ? `${J.length ? jNum(J.length - 1) : 0} días` : ks.map(dlab).join(', ').replace(/, ([^,]*)$/, ' y $1');
-  toast(`Listo: ${n} lugares en ${what}.${kept.some(a => a.day < OUT_DAY) ? ' Lo demás quedó como estaba.' : ''}${notes.length ? ' ' + [...new Set(notes)].join(' ') : ''}`, 4500);
+  const what = ks.length === J.length && !ks.some(afterOf) ? `${J.length ? jNum(J.length - 1) : 0} días` : ks.map(k => dlab(k) + (afterOf(k) ? ` (desde las ${afterOf(k)})` : '')).join(', ').replace(/, ([^,]*)$/, ' y $1');
+  toast(`Listo: ${n} lugar${n === 1 ? '' : 'es'} en ${what}.${kept.some(a => a.day < OUT_DAY) ? ' Lo demás quedó como estaba.' : ''}${notes.length ? ' ' + [...new Set(notes)].join(' ') : ''}`, 4500);
 }
 
 /* --- comparador y compra (SIMULADOS) --- */
@@ -1302,7 +1342,7 @@ window.App = {
       warnOverlap(id, ov, () => { const el = $('#tm_' + d); if (el) { el.focus(); try { el.showPicker && el.showPicker(); } catch (e) { /* algunos navegadores no abren el selector sin un clic */ } } });
       return;
     }
-    a.time = v; UI.askTime = null; afterOptChange(id); toast(`${dlab(d)}: ${BY_ID[id].name} a las ${v}`);
+    a.time = v; delete a.after; UI.askTime = null; afterOptChange(id); toast(`${dlab(d)}: ${BY_ID[id].name} a las ${v}`);
   },
   // quitar un lugar de un día (con confirmación)
   askRemove(id, d) {
@@ -1315,6 +1355,7 @@ window.App = {
   },
   dlg(ans) { closeDialog(ans); },
   clearTime(id, d) { const a = getAssign(id, d); if (a) delete a.time; afterOptChange(id); toast('Hora quitada: la app elige la mejor'); },
+  clearAfter(id, d) { const a = getAssign(id, d); if (a) delete a.after; afterOptChange(id); toast('Listo: la app elige el mejor momento del día'); },
   setOutside(id, d, v) {
     const a = getAssign(id, d); if (!a) return;
     if (!v) {
@@ -1397,7 +1438,8 @@ window.App = {
   mustAll(c, on) { for (const it of mustList(c)) { if (on) WZ.must.add(it.id); else WZ.must.delete(it.id); } renderMust(); },
   mustClear() { WZ.must.clear(); renderMust(); },
   runWizard,
-  wdayNote,
+  wdayNote, wdayMode,
+  get _plans() { return PLANS; },   // para revisar los recorridos calculados (pruebas)
   // preferencias, ajustes y ciudad
   settings: openSettings,
   fitInput,

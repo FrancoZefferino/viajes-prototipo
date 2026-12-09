@@ -43,9 +43,16 @@ const tOf = it => it.visit + 15;
 
 // dates (opcional): la fecha de cada día a armar, si no son seguidos (la persona eligió qué días armar).
 // exclude (opcional): lugares que ya están en otros días del viaje; no se vuelven a proponer.
-export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal', tickets = [], hotel = null, must = [], center: CENTER = { lat: 48.8606, lng: 2.3376 }, dates = null, exclude = [] }) {
+// slots (opcional): por cada día a armar, { from, keep }: desde qué hora (minutos) se arma y qué lugares
+//   tuyos ya tiene ese día (se completan: quedan, cuentan para el recorrido y no se devuelven).
+export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal', tickets = [], hotel = null, must = [], center: CENTER = { lat: 48.8606, lng: 2.3376 }, dates = null, exclude = [], slots = null }) {
   const out = [], notes = [];
   const EX = new Set(exclude);
+  const DAY0 = 570;   // 9:30, cuando arranca un día normal
+  const slot = d => (slots && slots[d]) || { from: DAY0, keep: [] };
+  const keepAll = [...new Set((slots || []).flatMap(x => (x && x.keep) || []))].filter(id => BY_ID[id]);
+  keepAll.forEach(id => EX.add(id));
+  const partial = d => slot(d).keep.length > 0 || slot(d).from > DAY0 + 60;   // un día a medias no sirve para una excursión
   const POOL = ITEMS.filter(it => !EX.has(it.id));
   must = must.filter(id => BY_ID[id] && BY_ID[id].cat !== 'restaurante' && !EX.has(id));   // por si quedó guardado alguno de un armado anterior
   excursions = excursions.filter(id => !EX.has(id));
@@ -57,7 +64,7 @@ export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal'
   const pinned = {};
   for (const t of tickets) {
     const d = dates ? dates.indexOf(t.date) : dayIndexOf(start, days, t.date);
-    if (d >= 0 && BY_ID[t.placeId] && pinned[t.placeId] == null) pinned[t.placeId] = d;
+    if (d >= 0 && BY_ID[t.placeId] && !EX.has(t.placeId) && pinned[t.placeId] == null) pinned[t.placeId] = d;
   }
 
   // 2) excursiones (una por día, nunca todos los días); las que se marcaron como imprescindibles se suman
@@ -69,13 +76,14 @@ export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal'
   usable.forEach((it, i) => {
     if (pinned[it.id] != null) { excDays.add(pinned[it.id]); out.push({ id: it.id, day: pinned[it.id] }); return; }
     const target = Math.min(days - 1, Math.max(1, Math.round((i + 1) * days / (usable.length + 1))));
-    let chosen = -1;
+    let chosen = -1, half = false;
     for (const o of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5]) {
       const d = target + o;
       if (d < 0 || d >= days || excDays.has(d) || closedOn(it, d)) continue;
+      if (partial(d)) { half = true; continue; }
       chosen = d; break;
     }
-    if (chosen < 0) { notes.push(`${it.name} no abre en las fechas de tu viaje.`); return; }
+    if (chosen < 0) { notes.push(half ? `${it.name} necesita un día completo libre.` : `${it.name} no abre en las fechas de tu viaje.`); return; }
     excDays.add(chosen);
     out.push({ id: it.id, day: chosen });
   });
@@ -84,6 +92,9 @@ export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal'
   const R = [...Array(days).keys()].filter(d => !excDays.has(d));
   if (!R.length) return { assign: out, dropped: 0, notes };
   const budget = BUDGET[pace] || BUDGET.normal;
+  // un día que arranca más tarde tiene menos tiempo: el día "termina" más o menos a la misma hora
+  const END = DAY0 + budget * 1.25;
+  const used0 = d => budget - budget * Math.max(0, END - slot(d).from) / (END - DAY0);
 
   // imprescindibles: entran sí o sí (aunque pasen el máximo por día), salvo que estén cerrados todos los días del viaje
   const mustSet = new Set();
@@ -99,18 +110,24 @@ export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal'
 
   // estado: qué hay en cada día
   const st = Object.fromEntries(R.map(d => [d, { ids: [], cnt: {}, time: 0 }]));
-  const dayOf = {}, fixedIds = new Set();
+  const dayOf = {}, fixedIds = new Set(), lockIds = new Set();
   const add = (it, d) => { const s = st[d]; s.ids.push(it.id); s.cnt[it.cat] = (s.cnt[it.cat] || 0) + 1; s.time += tOf(it); dayOf[it.id] = d; };
   const del = (it, d) => { const s = st[d]; s.ids.splice(s.ids.indexOf(it.id), 1); s.cnt[it.cat]--; s.time -= tOf(it); delete dayOf[it.id]; };
   const move = (it, a, b) => { del(it, a); add(it, b); };
   const reset = () => {
     for (const d of R) st[d] = { ids: [], cnt: {}, time: 0 };
     for (const k of Object.keys(dayOf)) delete dayOf[k];
-    fixedIds.clear();
+    fixedIds.clear(); lockIds.clear();
     for (const [id, d] of Object.entries(pinned)) {
       const it = BY_ID[id];
       if (it.cat === 'excursion') continue;
       if (st[d]) { add(it, d); fixedIds.add(id); }
+    }
+    // días que se completan: lo tuyo queda fijo, y el rato antes de "desde las…" ya está ocupado
+    for (const d of R) {
+      let kt = 0;
+      for (const id of slot(d).keep) { const it = BY_ID[id]; if (!it || dayOf[id] != null) continue; add(it, d); lockIds.add(id); kt += tOf(it); }
+      st[d].time += Math.max(0, used0(d) - kt);
     }
   };
   for (const [id, d] of Object.entries(pinned)) if (BY_ID[id].cat !== 'excursion' && !st[d]) out.push({ id, day: d });
@@ -141,7 +158,7 @@ export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal'
     return near / A.path.length;
   };
   {
-    const cands = [...POOL.filter(it => pinned[it.id] == null), ...Object.keys(pinned).map(id => BY_ID[id])]
+    const cands = [...POOL.filter(it => pinned[it.id] == null), ...Object.keys(pinned).map(id => BY_ID[id]), ...keepAll.map(id => BY_ID[id])]
       .filter(it => it && it.cat !== 'excursion' && !it.access && !it.custom);
     for (let i = 0; i < cands.length; i++) for (let j = i + 1; j < cands.length; j++) {
       const A = cands[i], B = cands[j];
@@ -249,7 +266,7 @@ export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal'
     // mejora: pasar lugares de un día a otro, intercambiarlos o reemplazarlos, mientras baje el objetivo
     const improve = () => {
       let cur = objective();
-      const movable = () => shuffled(Object.keys(dayOf).filter(id => !fixedIds.has(id)).map(id => BY_ID[id]), rnd);
+      const movable = () => shuffled(Object.keys(dayOf).filter(id => !fixedIds.has(id) && !lockIds.has(id)).map(id => BY_ID[id]), rnd);
       for (let pass = 0; pass < 40 && Date.now() < until; pass++) {
         let improved = false;
         for (const it of movable()) {                 // pasar un lugar a otro día
@@ -356,6 +373,7 @@ export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal'
   if (mustSet.size) {
     const tm = Object.fromEntries(R.map(d => [d, 0]));
     for (const id of Object.keys(best.dayOf)) { const d = best.dayOf[id]; if (tm[d] != null) tm[d] += tOf(BY_ID[id]); }
+    for (const d of R) tm[d] += Math.max(0, used0(d) - slot(d).keep.reduce((x, id) => x + (BY_ID[id] ? tOf(BY_ID[id]) : 0), 0));
     if (R.some(d => tm[d] > budget)) notes.push('Para que entren todos los imprescindibles, algunos días quedaron largos: podés pasar lugares a otro día.');
   }
   return { assign: out, dropped, notes };

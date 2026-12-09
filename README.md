@@ -18,6 +18,13 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: ⚙️ → *Borrar datos de prueba*.
 
+## Qué hay de nuevo en la v16
+
+- **Completar un día desde una hora**: en «¿Qué días armo?», un día que ya tiene lugares tuyos se puede **Completar** (deja lo tuyo y suma cosas) o **Rehacer** (lo reemplaza). Por ejemplo: el Louvre a la mañana y el automático arma el resto **desde las 13:00**.
+- La hora sugerida es cuando terminás lo tuyo; se puede cambiar. En los días libres también se puede elegir **desde qué hora** arrancar.
+- Lo que suma el automático queda como **«No antes de las 13:00»**: el recorrido pone lo tuyo antes y lo nuevo después. Se ve en el popup del lugar y se puede quitar («Quitar límite») o reemplazar por una hora fija.
+- Los días que armó el automático arrancan en «Rehacer»; los que tienen cosas tuyas, en «Completar». Una excursión de día completo nunca va a un día a medias.
+
 ## Qué hay de nuevo en la v15
 
 - **Armado automático por días**: el asistente pregunta «¿Qué días armo?». Los días que ya tienen lugares tuyos arrancan sin marcar y se muestran con «N lugares tuyos»; los libres, marcados.
