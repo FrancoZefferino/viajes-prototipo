@@ -603,3 +603,5 @@ input.err, select.err { border-color: var(--danger) !important; box-shadow: 0 0 
 .wshops:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .dlglist { margin: 8px 0; padding-left: 20px; text-align: left; }
 .dlglist li { margin: 4px 0; }
+.tchip.plan { background: #eef2f8; color: #22324a; }
+.dorow .muted { color: var(--muted); }

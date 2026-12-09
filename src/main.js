@@ -616,8 +616,13 @@ function dayOpt(it, d) {
   if (tk) timePart = `<span class="small">🎟️ La hora la marca tu entrada</span>`;
   else if (asking) timePart = `<input type="time" id="tm_${d}" class="${UI.askTime.err ? 'err' : ''}" value="${def}" step="300"><button class="btn sm" onclick="App.saveTime('${it.id}',${d})">Fijar hora</button><button class="link sm" onclick="App.askTime(null)">Cancelar</button>${UI.askTime.err ? `<div class="errhint">${UI.askTime.err === 'closed' ? 'Elegí otro horario: a esa hora el lugar está cerrado.' : 'Elegí otro horario: ese se superpone con otro lugar.'}</div>` : ''}`;
   else if (a.time) timePart = `<span class="tchip">🕒 ${a.time}</span><button class="link sm" onclick="App.askTime('${it.id}',${d})">Cambiar</button><button class="link sm danger" onclick="App.clearTime('${it.id}',${d})">Quitar</button>`;
-  else if (a.after) timePart = `<span class="tchip after" title="Lo sumó el automático para después de lo tuyo">No antes de las ${a.after}</span><button class="link sm" onclick="App.askTime('${it.id}',${d})">🕒 Indicar hora</button><button class="link sm danger" onclick="App.clearAfter('${it.id}',${d})">Quitar límite</button>`;
-  else timePart = `<button class="btn sm line" onclick="App.askTime('${it.id}',${d})">🕒 Indicar hora</button>`;
+  else {
+    // sin hora fija: a qué hora te toca según el recorrido (una caminata con paradas: de cuando empieza a cuando termina)
+    const ss = PLANS[d] ? PLANS[d].sim.steps.filter(x => x.id === it.id || x.it.parent === it.id) : [];
+    const when = ss.length ? `<span class="tchip plan">🕒 ${fmt(Math.min(...ss.map(x => x.start)))} a ${fmt(Math.max(...ss.map(x => x.end)))}</span><span class="small muted">según tu recorrido</span>` : '';
+    timePart = when + (a.after ? `<span class="tchip after" title="Lo sumó el automático para después de lo tuyo">No antes de las ${a.after}</span><button class="link sm danger" onclick="App.clearAfter('${it.id}',${d})">Quitar límite</button>` : '')
+      + (when ? `<button class="link sm" onclick="App.askTime('${it.id}',${d})">Fijar otra hora</button>` : `<button class="btn sm line" onclick="App.askTime('${it.id}',${d})">🕒 Indicar hora</button>`);
+  }
   const blk = canOutside(it) && !tk ? entryBlock(it, d, a.time) : '';
   const vis = canOutside(it) && !tk
     ? `<div class="mini-seg" role="group"><button class="${a.outside ? '' : 'on'} ${blk ? 'blocked' : ''}" ${blk ? 'aria-disabled="true"' : ''} onclick="App.setOutside('${it.id}',${d},false)">${blk ? '🔒 ' : ''}Entrar</button><button class="${a.outside ? 'on' : ''}" onclick="App.setOutside('${it.id}',${d},true)">Solo por fuera</button></div>` : '';

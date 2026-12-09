@@ -18,6 +18,11 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: ⚙️ → *Borrar datos de prueba*.
 
+## Qué hay de nuevo en la v18
+
+- **La hora en el popup**: cada lugar sin hora fija muestra a qué hora te toca según el recorrido («🕒 11:30 a 12:45 · según tu recorrido»), con «Fijar otra hora». En una caminata con paradas, de cuando empieza a cuando termina.
+- **Venecia, caminata de Dorsoduro**: la vuelta por las Zattere ahora va pegada al agua. Los puntos del trazado estaban unos metros adentro y la ruta a pie volvía por las calles del centro, repitiendo el camino de la ida. También se corrigió dónde está la Fondamenta delle Zattere.
+
 ## Qué hay de nuevo en la v17
 
 - **Tiendas solo si las pedís**: el armado automático ya no pone compras. Hay un botón «Sumar compras y tiendas» (apagado de entrada) con cuántas por día.
