@@ -54,9 +54,10 @@ const tOf = it => it.visit + 15;
 // exclude (opcional): lugares que ya están en otros días del viaje; no se vuelven a proponer.
 // slots (opcional): por cada día a armar, { from, keep }: desde qué hora (minutos) se arma y qué lugares
 //   tuyos ya tiene ese día (se completan: quedan, cuentan para el recorrido y no se devuelven).
-// flex: el máximo por día de cada tipo se toma para TODO el viaje (máximo × días), así se pueden juntar
-//   en un mismo día lugares que están a pocas cuadras. La app pregunta antes de usar este armado.
-export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal', tickets = [], hotel = null, must = [], center: CENTER = { lat: 48.8606, lng: 2.3376 }, dates = null, exclude = [], slots = null, flex = false, maxMs = MAX_MS }) {
+// slack: los máximos por día son una guía y un día puede pasarse un poco (+2 si el máximo es 3 o más, +1 si es 1 o 2;
+//   si es 0 sigue en 0). Así se juntan en un mismo día lugares que están a pocas cuadras. El total del viaje no cambia
+//   y el tiempo del día sigue mandando. Sin slack, el máximo por día es exacto.
+export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal', tickets = [], hotel = null, must = [], center: CENTER = { lat: 48.8606, lng: 2.3376 }, dates = null, exclude = [], slots = null, slack = false, maxMs = MAX_MS }) {
   const out = [], notes = [];
   const EX = new Set(exclude);
   const DAY0 = 570;   // 9:30, cuando arranca un día normal
@@ -124,7 +125,8 @@ export function autoPlan({ start, days, perDay, excursions = [], pace = 'normal'
   const dayOf = {}, fixedIds = new Set(), lockIds = new Set(), tot = {};
   const add = (it, d) => { const s = st[d]; s.ids.push(it.id); s.cnt[it.cat] = (s.cnt[it.cat] || 0) + 1; s.time += tOf(it); dayOf[it.id] = d; tot[it.cat] = (tot[it.cat] || 0) + 1; };
   const del = (it, d) => { const s = st[d]; s.ids.splice(s.ids.indexOf(it.id), 1); s.cnt[it.cat]--; s.time -= tOf(it); delete dayOf[it.id]; tot[it.cat]--; };
-  const dayCap = c => flex ? cap(c) * R.length : cap(c);   // máximo por día (con flex: lo de todo el viaje)
+  const extraFor = c => !slack || cap(c) < 1 ? 0 : cap(c) >= 3 ? 2 : 1;
+  const dayCap = c => cap(c) + extraFor(c);   // máximo por día (con slack: un poco más si conviene por cercanía)
   const move = (it, a, b) => { del(it, a); add(it, b); };
   const reset = () => {
     for (const d of R) st[d] = { ids: [], cnt: {}, time: 0 };

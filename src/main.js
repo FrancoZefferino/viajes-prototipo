@@ -985,7 +985,8 @@ function openWizard() {
     <p class="small" id="wdaynote" style="margin:6px 0 0"></p>
     <h3>¿Qué te gustaría hacer? <small class="small">(máximo por día, según tus preferencias)</small></h3>
     <div class="wgrid">${AUTO_CATS.filter(k => k !== 'tienda').map(k => `<label class="wcell"><span>${CATS[k].icon} ${CATS[k].plural}</span>${sel(k, per[k])}</label>`).join('')}</div>
-    <label class="wshops"><input type="checkbox" id="w_shops" onchange="document.getElementById('w_tienda').disabled = !this.checked"><span><b>${CATS.tienda.icon} Sumar compras y tiendas</b><small>Si no lo activás, no pongo tiendas: estás de viaje para conocer.</small></span>${sel('tienda', Math.max(1, per.tienda || 0)).replace('<select', '<select disabled')}</label>
+    <label class="wshops"><input type="checkbox" id="w_strict" ${S.autoPrefs.strict ? 'checked' : ''}><span><b>🎯 Límites estrictos</b><small>Nunca paso tus máximos. Apagado, son una guía: puedo sumar 1 o 2 más en un día para juntar lugares cercanos y que camines menos.</small></span></label>
+    <label class="wshops" style="margin-top:8px"><input type="checkbox" id="w_shops" onchange="document.getElementById('w_tienda').disabled = !this.checked"><span><b>${CATS.tienda.icon} Sumar compras y tiendas</b><small>Si no lo activás, no pongo tiendas: estás de viaje para conocer.</small></span>${sel('tienda', Math.max(1, per.tienda || 0)).replace('<select', '<select disabled')}</label>
     <p class="small" style="margin:6px 0 0">🍴 Los restaurantes no se agregan solos: los ves en el mapa y en Explorar, y los sumás a tu día cuando quieras.</p>
     <h3>Excursiones de día completo</h3>
     ${excByCity.map(([c, list]) => `${excByCity.length > 1 || cs.length > 1 ? `<div class="small" style="margin:6px 0 2px"><b>Desde ${esc(cityName(c))}</b></div>` : ''}<div class="checks">${list.map(e => `<label><input type="checkbox" class="w_exc" value="${e.id}" ${S.autoPrefs.excursions.includes(e.id) ? 'checked' : ''}> ${e.name}${e.months ? ' <small>(abr–oct)</small>' : ''}</label>`).join('')}</div>`).join('')}
@@ -1053,11 +1054,12 @@ function buildWizard(chosen) {
   const excursions = [...document.querySelectorAll('.w_exc:checked')].map(x => x.value);
   const pace = (document.querySelector('input[name=w_pace]:checked') || {}).value || 'normal';
   const must = [...WZ.must].filter(id => BY_ID[id]);
-  S.autoPrefs = { excursions, must };
+  const strictOn = !!($('#w_strict') && $('#w_strict').checked);
+  S.autoPrefs = { excursions, must, strict: strictOn };
   const J = journeys(), cur = S.trip.city, capOf = {};
   const inCity = (id, c) => BY_ID[id] && BY_ID[id].city === c;
-  // un armado completo (cada ciudad en sus días). flex = juntar por cercanía aunque un día pase su máximo
-  const planAll = flex => {
+  // un armado completo (cada ciudad en sus días). slack = los máximos son una guía: un día puede pasarse un poco para juntar lugares cercanos
+  const planAll = slack => {
     const assign = [], notes = []; let score = 0, dist = 0;
     for (const l of S.trip.legs) {
       applyCity(l.city);
@@ -1069,7 +1071,7 @@ function buildWizard(chosen) {
       const slots = ks.map(k => ({ from: fromOf[k], keep: fillDays.has(k) ? kept.filter(a => a.day === k).map(a => a.id) : [] }));
       const res = autoPlan({ start: J[ks[0]].date, dates: ks.map(k => J[k].date), exclude, slots, days: ks.length, perDay: pd, pace, hotel: l.hotel || null,
         excursions: excursions.filter(id => inCity(id, l.city)), must: must.filter(id => inCity(id, l.city)),
-        tickets: S.tickets.filter(t => inCity(t.placeId, l.city)), center: { lat: c.center[1], lng: c.center[0] }, flex, maxMs: 1300 });
+        tickets: S.tickets.filter(t => inCity(t.placeId, l.city)), center: { lat: c.center[1], lng: c.center[0] }, slack, maxMs: 1300 });
       res.assign.forEach(a => { if (ks[a.day] != null) assign.push({ ...a, day: ks[a.day] }); });
       notes.push(...res.notes); score += res.score; dist += res.km;
     }
@@ -1091,28 +1093,22 @@ function buildWizard(chosen) {
     }
     return { assign, notes, score, km: dist };
   };
-  const strict = planAll(false), flex = planAll(true);
-  const ctx = { chosen, fillDays, afterOf, kept, J, pace };
-  // ¿juntar por cercanía hace pasar el máximo por día de algún tipo? Se pregunta solo si de verdad acorta el recorrido
-  const over = [];
-  for (const k of [...chosen].sort((a, b) => a - b)) {
-    const cnt = {};
-    for (const a of [...flex.assign.filter(a => a.day === k), ...kept.filter(a => a.day === k && fillDays.has(k))]) {
-      const c = BY_ID[a.id] && BY_ID[a.id].cat; if (c) cnt[c] = (cnt[c] || 0) + 1;
+  const plan = planAll(!strictOn);
+  const ctx = { chosen, fillDays, afterOf, kept, J, pace, over: [] };
+  // ¿algún día pasó su máximo? (solo puede pasar con los límites estrictos apagados): se avisa al terminar, sin preguntar
+  if (!strictOn) {
+    for (const k of [...chosen].sort((a, b) => a - b)) {
+      const cnt = {};
+      for (const a of [...plan.assign.filter(a => a.day === k), ...kept.filter(a => a.day === k && fillDays.has(k))]) {
+        const c = BY_ID[a.id] && BY_ID[a.id].cat; if (c) cnt[c] = (cnt[c] || 0) + 1;
+      }
+      for (const [c, n] of Object.entries(cnt)) if (capOf[k] && capOf[k][c] != null && n > capOf[k][c]) ctx.over.push({ k, c, n, max: capOf[k][c] });
     }
-    for (const [c, n] of Object.entries(cnt)) if (capOf[k] && capOf[k][c] != null && n > capOf[k][c]) over.push({ k, c, n, max: capOf[k][c] });
   }
-  const saved = strict.km - flex.km;
-  WZ_LAST = { strict: { km: strict.km, score: strict.score }, flex: { km: flex.km, score: flex.score }, over };
-  if (!over.length || flex.score > strict.score - 0.8 || saved < 0.4) return applyWizard(strict, ctx);
-  openDialog({ icon: '🗺️', title: '¿Junto lugares que están cerca?',
-    text: `Hay lugares a pocas cuadras entre sí. Si los pongo en el mismo día, caminás menos y no volvés a la misma zona otro día:
-      <ul class="dlglist">${over.map(o => `<li><b>${dlab(o.k)}:</b> ${o.n} ${CATS[o.c].plural.toLowerCase()} <span class="small">(tu máximo es ${o.max} por día)</span></li>`).join('')}</ul>
-      <span class="small">El recorrido queda unos ${km(saved)} más corto. ¿Estás de acuerdo?</span>`,
-    yes: 'Sí, juntarlos', no: 'No, respetar mis máximos',
-    onYes: () => applyWizard(flex, ctx), onNo: () => applyWizard(strict, ctx) });
+  WZ_LAST = { km: plan.km, score: plan.score, over: ctx.over, strict: strictOn };
+  applyWizard(plan, ctx);
 }
-function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pace }) {
+function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pace, over = [] }) {
   notes = [...notes];
   // caminatas propias: se quedan las de los días que no se arman
   const keptIds = new Set(kept.map(a => a.id));
@@ -1125,11 +1121,13 @@ function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pa
   save(); closeModal(); refresh({ fit: true });
   const n = new Set(assign.map(a => a.id)).size, ks = [...chosen].sort((a, b) => a - b);
   const what = ks.length === J.length && !ks.some(afterOf) ? `${J.length ? jNum(J.length - 1) : 0} días` : ks.map(k => dlab(k) + (afterOf(k) ? ` (desde las ${afterOf(k)})` : '')).join(', ').replace(/, ([^,]*)$/, ' y $1');
-  const msg = `Listo: ${n} lugar${n === 1 ? '' : 'es'} en ${what}.${kept.some(a => a.day < OUT_DAY) ? ' Lo demás quedó como estaba.' : ''}${notes.length ? ' ' + [...new Set(notes)].join(' ') : ''}`;
+  const overTxt = over.length ? ` Por cercanía, ${over.map(o => `${dlab(o.k)} tiene ${o.n} ${CATS[o.c].plural.toLowerCase()} (tu máximo es ${o.max})`).join('; ')}.` : '';
+  const msg = `Listo: ${n} lugar${n === 1 ? '' : 'es'} en ${what}.${kept.some(a => a.day < OUT_DAY) ? ' Lo demás quedó como estaba.' : ''}${notes.length ? ' ' + [...new Set(notes)].join(' ') : ''}${overTxt}`;
+  const ms = over.length ? 8000 : 4500;
   // ¿algo de lo nuevo queda al lado de un día que armaste vos? se propone pasarlo
   const mv = keptDayMoves(chosen);
   const early = () => askEarly(earlyDays(chosen, pace));   // al final: ¿algún día quedó cortito?
-  if (!mv.length) { toast(msg, 4500); early(); return; }
+  if (!mv.length) { toast(msg, ms); early(); return; }
   const nm = id => esc(BY_ID[id].name);
   openDialog({ icon: '📍', title: mv.length === 1 ? `¿Lo paso al ${dlab(mv[0].to)}?` : '¿Los paso a días que ya armaste?',
     text: mv.length === 1
@@ -1139,10 +1137,10 @@ function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pa
     onYes: () => {
       for (const m of mv) { const a = S.assign.find(x => x.id === m.id && x.day === m.from); if (a) { a.day = m.to; delete a.after; } }
       fixClosed(); save(); refresh();
-      toast(`${msg} ${mv.map(m => BY_ID[m.id].name).join(', ')} pasó al ${[...new Set(mv.map(m => dlab(m.to)))].join(' y ')}.`, 5000);
+      toast(`${msg} ${mv.map(m => BY_ID[m.id].name).join(', ')} pasó al ${[...new Set(mv.map(m => dlab(m.to)))].join(' y ')}.`, ms + 500);
       early();
     },
-    onNo: () => { toast(msg, 4500); early(); } });
+    onNo: () => { toast(msg, ms); early(); } });
 }
 // Lugares que el automático puso en un día pero que quedan al lado de un día que no se armó (lo armaste vos):
 // se sugiere pasarlos si el recorrido total se acorta bastante y a ese día le queda tiempo

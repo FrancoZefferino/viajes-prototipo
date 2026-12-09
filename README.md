@@ -18,6 +18,12 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: ⚙️ → *Borrar datos de prueba*.
 
+## Qué hay de nuevo en la v21
+
+- **«Límites estrictos»** (en «¿Qué te gustaría hacer?»): apagado de entrada. Apagado, tus máximos por día son una guía: el armado puede sumar hasta 2 más por tipo si tu máximo es 3 o más (hasta 1 más si es 1 o 2) para juntar lugares cercanos y caminar menos. Si un tipo está en 0, sigue en 0; el total del viaje no cambia y el tiempo del día sigue mandando. Prendido, nunca pasa tus máximos. La elección queda guardada.
+- **Sin pregunta de por medio**: ya no aparece «¿Junto lugares que están cerca?». Con los límites apagados, al terminar un aviso dice qué días se pasaron y por cuánto («Por cercanía, Día 2 tiene 5 monumentos (tu máximo es 4)»).
+- Armar tarda la mitad: antes se calculaban dos armados (estricto y flexible) para comparar.
+
 ## Qué hay de nuevo en la v20
 
 - **El día con más cosas va primero**: el automático ahora ordena los días por cansancio. El primer día es el de más energía, así que le toca el más lleno, y el más corto queda para el medio o el final. Respeta las entradas con fecha, lo que armaste vos y los días de cierre de cada lugar.
