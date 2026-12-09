@@ -530,9 +530,30 @@ function closeModal(force) {
   const m = $('#modal');
   if (!force && m.classList.contains('locked')) return;
   m.classList.remove('open'); m.classList.remove('locked'); $('#mback').classList.remove('open');
-  OPEN_ID = null; UI.askTime = null;
+  OPEN_ID = null; UI.askTime = null; UI.arrive = null;
+  closeLightbox();
 }
 let OPEN_ID = null;
+// Fotos de la ventana abierta (para verlas en grande)
+let PHOTOS = { urls: [], name: '' };
+// Versión más grande de una miniatura de Wikimedia (…/900px-Archivo.jpg → …/1280px-Archivo.jpg)
+const bigPhoto = u => u.replace(/\/(\d+)px-([^/]+)$/, (m, w, f) => (+w < 1280 ? '/1280px-' + f : m));
+function openLightbox(i) {
+  const urls = PHOTOS.urls; if (!urls.length) return;
+  let el = $('#lightbox');
+  if (!el) { el = document.createElement('div'); el.id = 'lightbox'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Fotos'); document.body.appendChild(el); }
+  el.innerHTML = `<button class="lbx" onclick="App.lbClose()" aria-label="Cerrar">✕</button>
+    <div class="lbtrack" id="lbtrack">${urls.map((u, k) => `<div class="lbslide"><img src="${bigPhoto(u)}" onerror="this.onerror=null;this.src='${u}'" alt="${esc(PHOTOS.name)} · foto ${k + 1}"></div>`).join('')}</div>
+    ${urls.length > 1 ? `<button class="lbnav prev" onclick="App.lbGo(-1)" aria-label="Anterior">‹</button><button class="lbnav next" onclick="App.lbGo(1)" aria-label="Siguiente">›</button>` : ''}
+    <div class="lbcount" id="lbcount">${i + 1} / ${urls.length}</div><div class="lbcredit">Fotos: Wikimedia Commons</div>`;
+  el.classList.add('open');
+  const tr = $('#lbtrack');
+  requestAnimationFrame(() => { tr.scrollLeft = i * tr.clientWidth; });
+  tr.addEventListener('scroll', () => { const k = Math.round(tr.scrollLeft / tr.clientWidth); const c = $('#lbcount'); if (c) c.textContent = `${k + 1} / ${urls.length}`; }, { passive: true });
+}
+const lightboxOpen = () => { const el = $('#lightbox'); return !!(el && el.classList.contains('open')); };
+function closeLightbox() { const el = $('#lightbox'); if (el) { el.classList.remove('open'); el.innerHTML = ''; } }
+function lbGo(n) { const tr = $('#lbtrack'); if (!tr) return; const k = Math.round(tr.scrollLeft / tr.clientWidth) + n; tr.scrollTo({ left: Math.max(0, Math.min(PHOTOS.urls.length - 1, k)) * tr.clientWidth, behavior: 'smooth' }); }
 
 function hoursLine(it) {
   if (it.open === '00:00' && it.close === '23:59') return 'Abierto siempre';
@@ -555,7 +576,7 @@ function openItem(id, fly) {
   if (it.path) requestRoute(ptsOf(it));
   if (fly) focusItem(it);
   openModal(`
-    ${it.wiki ? `<div class="photos" id="photos"><div class="ph loading"></div><div class="ph loading"></div></div>
+    ${it.wiki ? `<div class="photowrap"><div class="photos" id="photos"><div class="ph loading"></div><div class="ph loading"></div></div></div>
       <div class="credit">Fotos: <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(it.wiki)}" target="_blank" rel="noopener">Wikimedia Commons</a></div>` : ''}
     <span class="tag" style="background:${c.color}1f;color:${c.color}">${c.icon} ${it.cat === 'paseo' && !it.custom ? walkTag(it) : c.label}</span>
     <h2>${esc(it.name)}</h2>
@@ -573,9 +594,15 @@ function openItem(id, fly) {
   if (it.wiki) loadPhotos(it).then(urls => {
     const el = $('#photos');
     if (!el || OPEN_ID !== id) return;
-    const two = urls.slice(0, 2);
-    el.className = 'photos n' + two.length;
-    el.innerHTML = two.length ? two.map(u => `<img src="${u}" alt="${esc(it.name)}" loading="lazy">`).join('') : `<div class="ph">${c.icon}<br>No se encontraron fotos</div>`;
+    PHOTOS = { urls, name: it.name };
+    el.className = 'photos n' + Math.min(urls.length, 3);
+    el.innerHTML = urls.length ? urls.map((u, i) => `<img src="${u}" alt="${esc(it.name)} · foto ${i + 1}" loading="lazy" onclick="App.lightbox(${i})" title="Ver en grande">`).join('') : `<div class="ph">${c.icon}<br>No se encontraron fotos</div>`;
+    // más de 2 fotos: se desliza de costado (con flechas en la compu) y un contador
+    if (urls.length > 2) el.insertAdjacentHTML('afterend', `<button class="phnav prev" onclick="App.phScroll(-1)" aria-label="Fotos anteriores">‹</button><button class="phnav next" onclick="App.phScroll(1)" aria-label="Más fotos">›</button><span class="phcount">📷 ${urls.length}</span>`);
+    if (urls.length > 2) {   // las flechas se esconden en los extremos
+      const nav = () => { const w = el.parentElement; if (!w) return; w.classList.toggle('atstart', el.scrollLeft < 8); w.classList.toggle('atend', el.scrollLeft + el.clientWidth > el.scrollWidth - 8); };
+      el.addEventListener('scroll', nav, { passive: true }); nav();
+    }
   });
 }
 // Para cada día marcado: indicar hora y (monumentos y museos) entrar o solo ver por fuera
@@ -599,7 +626,15 @@ function renderPopDays(id, pending) {
   const el = $('#popDays'); if (!el) return;
   const it = BY_ID[id], days = daysOf(id);
   const tks = S.tickets.filter(t => t.placeId === id);
-  let html = `<div class="ask">¿Qué día vas a ir?</div>
+  let html = '';
+  // recién llegado caminando desde otro lugar: la hora de llegada como sugerencia de hora de inicio
+  if (UI.arrive && UI.arrive.id === id && BY_ID[UI.arrive.from]) {
+    const A = UI.arrive, onDay = days.includes(A.d);
+    html += `<div class="arrive">🚶 Caminando desde <b>${esc(BY_ID[A.from].name)}</b> llegás el <b>${dlab(A.d)}</b> a las <b>${A.time}</b> (aprox.).
+      <div class="row"><button class="btn sm" onclick="App.useArrival()">${onDay ? `Usar ${A.time} como hora de inicio` : `Agregar al ${dlab(A.d)} con inicio ${A.time}`}</button>
+      <button class="link sm" onclick="App.arriveDismiss()">Ahora no</button></div></div>`;
+  }
+  html += `<div class="ask">¿Qué día vas a ir?</div>
     <div class="daygrid">${daysOfCity(it.city).map(d => {
       const on = days.includes(d), closed = isClosed(it, d);
       return `<button class="dbtn ${on ? 'on' : ''} ${closed ? 'closed' : ''}" style="--c:${dayColor(d)}" onclick="App.pickDay('${id}',${d})" title="${closed ? 'Cerrado ese día' : ''}">
@@ -1270,7 +1305,27 @@ window.App = {
     S.customWalks.push(cw); registerCustomWalk(cw); addAssign(cw.id, d);
     requestRoute([BY_ID[from], BY_ID[to]]);
     save(); closeModal(); refresh(); toast(`Caminata agregada al ${dlab(d)}`);
+    // se abre el lugar de destino con la hora a la que llegás caminando, como sugerencia de hora de inicio
+    const st = PLANS[d] && PLANS[d].sim.steps.filter(s => rootOf(s.it).id === cw.id).pop();
+    const fromStep = PLANS[d] && PLANS[d].sim.steps.find(s => rootOf(s.it).id === from);
+    const arr = st ? st.end : (fromStep ? fromStep.end : 600) + BY_ID[cw.id].visit;
+    UI.arrive = { id: to, d, from, time: fmt(Math.min(23 * 60 + 55, Math.ceil(arr / 5) * 5)) };
+    openItem(to, true);
   },
+  useArrival() {
+    const A = UI.arrive; if (!A) return;
+    if (!daysOf(A.id).includes(A.d)) { addAssign(A.id, A.d); save(); refresh(); }
+    UI.askTime = { id: A.id, d: A.d, value: A.time };
+    renderPopDays(A.id);
+    App.saveTime(A.id, A.d);
+    const a = getAssign(A.id, A.d);
+    if (a && a.time === A.time) { UI.arrive = null; renderPopDays(A.id); }
+  },
+  arriveDismiss() { const id = UI.arrive && UI.arrive.id; UI.arrive = null; if (id) renderPopDays(id); },
+  lightbox: openLightbox,
+  lbClose: closeLightbox,
+  lbGo,
+  phScroll(n) { const el = $('#photos'); if (el) el.scrollBy({ left: n * el.clientWidth / 2, behavior: 'smooth' }); },
   deleteWalk(id) { deleteCustomWalk(id); save(); closeModal(); refresh(); toast('Caminata eliminada'); },
   cancelModes() { UI.pickHotel = false; UI.walkFrom = null; renderBanner(); },
   legPref(key, mode) { if (mode) S.legPrefs[key] = mode; else delete S.legPrefs[key]; save(); refresh(); },
@@ -1354,7 +1409,9 @@ function handleItemClick(id, fly) {
 }
 
 document.addEventListener('keydown', e => {
+  if (lightboxOpen() && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { lbGo(e.key === 'ArrowLeft' ? -1 : 1); return; }
   if (e.key !== 'Escape') return;
+  if (lightboxOpen()) { closeLightbox(); return; }
   if ($('#qrfull').classList.contains('open')) { App.qrClose(); return; }
   if (dialogOpen()) { closeDialog(null); return; }
   if ($('#modal').classList.contains('open')) closeModal();

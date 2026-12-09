@@ -1,4 +1,4 @@
-# Easy Tripsy — prototipo v13 (11 ciudades)
+# Easy Tripsy — prototipo v14 (11 ciudades)
 
 App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lugar, la app calcula el mejor recorrido de cada día y te dice si conviene caminar o tomar transporte.
 
@@ -17,6 +17,11 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: ⚙️ → *Borrar datos de prueba*.
+
+## Qué hay de nuevo en la v14
+
+- **Caminar desde acá hasta…:** después de elegir el destino y el día, se abre la ventana del lugar de destino con la hora a la que llegás caminando (*«Caminando desde el Palacio Ducal llegás el Día 1 a las 12:20»*) y un botón para usarla como hora de inicio (o para agregarlo a ese día con esa hora).
+- **Hasta 5 fotos** por lugar: se ven las dos primeras y las demás se deslizan de costado (en la compu, con flechas). Al tocar una foto se ve **en grande**, a pantalla completa, y se pasa de una a otra deslizando o con las flechas.
 
 ## Qué hay de nuevo en la v13
 

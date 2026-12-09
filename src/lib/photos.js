@@ -20,10 +20,10 @@ async function imagesFor(title) {
       const u = ii.thumburl || ii.url;
       if (urls.some(x => key(x) === key(u))) continue;
       urls.push(u);
-      if (urls.length >= 3) break;
+      if (urls.length >= 5) break;
     }
   } catch (e) { /* sin galería */ }
-  return urls.slice(0, 3);
+  return urls.slice(0, 5);   // hasta 5 fotos
 }
 
 let CITY_WORD = 'Paris';   // palabra que se suma al buscar un artículo por nombre
