@@ -73,14 +73,20 @@ export function highlight() {
   applied = { hover: UI.hover, sel: UI.sel };
   if (last && ready && (selChanged || changed.some(id => BY_ID[id] && BY_ID[id].path))) map.getSource('lines').setData(buildLines(last.plans));
 }
+// Con una caminata marcada (clic), lo demás queda casi transparente para ver bien su recorrido
+const walkSelected = () => !!(UI.sel && BY_ID[UI.sel] && BY_ID[UI.sel].path);
 function applyHighlight() {
+  const ws = walkSelected();
   for (const [id, m] of markerEls) {
     const hov = UI.hover === id, sel = UI.sel === id;
     m.el.style.display = m.base || hov || sel ? '' : 'none';
     m.el.classList.toggle('hov', hov && !sel);
     m.el.classList.toggle('sel', sel);
+    m.el.classList.toggle('dimmed', ws && !sel && !hov);
     m.el.style.zIndex = sel ? 10 : hov ? 8 : m.z;
   }
+  badges.forEach(b => b.getElement().classList.toggle('dimmed', ws));
+  if (endMarker) endMarker.getElement().classList.toggle('dimmed', ws);
 }
 
 // Flechitas de sentido (›), dibujadas en un canvas. 'chev-w': blanca, va dentro de las líneas gruesas;
@@ -112,13 +118,13 @@ function addLayers() {
   const round = { 'line-join': 'round', 'line-cap': 'round' };
   const color = ['get', 'color'];
   // faded: otro día (viendo un día); dim: no es un tramo del lugar marcado
-  const op = v => ['case', ['==', ['get', 'faded'], true], 0.22, ['==', ['get', 'dim'], true], 0.3, v];
+  const op = v => ['case', ['==', ['get', 'faded'], true], 0.22, ['==', ['get', 'dim'], true], 0.25, v];
   const kind = k => ['==', ['get', 'kind'], k];
   const hl = (n, big) => ['case', ['any', ['==', ['get', 'hl'], true], ['==', ['get', 'focus'], true]], big, n];
   const OFF = { walk: Z(2.4, 4.6), path: Z(3.3, 4.8), transit: Z(1.6, 2.2), hotel: Z(2, 2.6) };
   // paseos sin día: gris punteado
   map.addLayer({ id: 'walk-idle', type: 'line', source: 'lines', filter: kind('idle'), layout: round,
-    paint: { 'line-color': ['case', ['==', ['get', 'hl'], true], '#6b6a66', GREY], 'line-width': ['case', ['==', ['get', 'hl'], true], 6, 4], 'line-opacity': 0.85, 'line-dasharray': [1, 1.6] } });
+    paint: { 'line-color': ['case', ['==', ['get', 'hl'], true], '#6b6a66', GREY], 'line-width': ['case', ['==', ['get', 'hl'], true], 6, 4], 'line-opacity': op(0.85), 'line-dasharray': [1, 1.6] } });
   // tramos en transporte: guiones
   map.addLayer({ id: 'leg-transit', type: 'line', source: 'lines', filter: kind('transit'), layout: { 'line-join': 'round', 'line-cap': 'butt' },
     paint: { 'line-color': color, 'line-width': 3, 'line-opacity': op(0.85), 'line-dasharray': [3, 2], 'line-offset': OFF.transit } });
@@ -133,6 +139,11 @@ function addLayers() {
   // hotel ↔ recorrido (solo viendo un día): puntos
   map.addLayer({ id: 'leg-hotel', type: 'line', source: 'lines', filter: kind('hotel'), layout: round,
     paint: { 'line-color': color, 'line-width': 4, 'line-opacity': op(0.9), 'line-dasharray': [0.1, 2], 'line-offset': OFF.hotel } });
+  // caminata sin día marcada con un clic: línea continua oscura con borde blanco (y flechas, abajo)
+  map.addLayer({ id: 'walk-idlesel-casing', type: 'line', source: 'lines', filter: kind('idlesel'), layout: round,
+    paint: { 'line-color': '#fff', 'line-width': Z(10, 13), 'line-opacity': 0.95 } });
+  map.addLayer({ id: 'walk-idlesel', type: 'line', source: 'lines', filter: kind('idlesel'), layout: round,
+    paint: { 'line-color': '#4a4843', 'line-width': Z(6.5, 9), 'line-opacity': 1 } });
   // flechas de sentido: blancas dentro de las líneas gruesas, del color del día sobre las finas
   const arrows = (id, kinds, image, spacing, off) => map.addLayer({ id, type: 'symbol', source: 'lines', minzoom: ARROW_ZOOM,
     filter: ['in', ['get', 'kind'], ['literal', kinds]],
@@ -142,9 +153,10 @@ function addLayers() {
     paint: { 'icon-opacity': op(1) } });
   arrows('arrows-walk', ['walk'], 'chev-w', 30, [2.4, 4.6]);
   arrows('arrows-path', ['path'], 'chev-w', 32, [3.3, 4.8]);
+  arrows('arrows-idle', ['idlesel'], 'chev-w', 32, [0, 0]);
   arrows('arrows-thin', ['transit', 'hotel'], ['concat', 'chev-', ['slice', color, 1]], 46, [1.8, 2.4]);
   // zona invisible más ancha para poder hacer clic en los paseos
-  map.addLayer({ id: 'walk-hit', type: 'line', source: 'lines', filter: ['in', ['get', 'kind'], ['literal', ['idle', 'path']]], layout: round,
+  map.addLayer({ id: 'walk-hit', type: 'line', source: 'lines', filter: ['in', ['get', 'kind'], ['literal', ['idle', 'idlesel', 'path']]], layout: round,
     paint: { 'line-color': '#000', 'line-width': 18, 'line-opacity': 0 } });
   map.on('mouseenter', 'walk-hit', () => { map.getCanvas().style.cursor = 'pointer'; });
   map.on('mouseleave', 'walk-hit', () => { map.getCanvas().style.cursor = ''; });
@@ -309,7 +321,7 @@ function buildLines(plans) {
   const isHl = id => { const r = rootId(id); return UI.sel === r || UI.hover === r; };
   const assigned = new Set(S.assign.filter(a => a.day < S.trip.days).map(a => a.id));
   // caminatas sin día: solo si activaste el filtro (cortas / largas) o están marcadas / con el cursor encima en la lista
-  for (const it of ITEMS) if (it.path && !assigned.has(it.id) && (filterOn(it, S.filters) || isHl(it.id))) F.push(feat(walkCoords(it), { kind: 'idle', id: it.id, hl: isHl(it.id) }));
+  for (const it of ITEMS) if (it.path && !assigned.has(it.id) && (filterOn(it, S.filters) || isHl(it.id))) F.push(feat(walkCoords(it), { kind: UI.sel === it.id ? 'idlesel' : 'idle', id: it.id, hl: isHl(it.id) }));
   // Con un lugar marcado del recorrido, sus tramos (cómo llegás y adónde seguís) se resaltan y el resto se atenúa
   const sel = UI.sel, focus = new Set();   // claves "día:paso" de los tramos que llegan a un paso; "día:back" = vuelta
   if (sel && !none) for (const p of plans) {
@@ -335,6 +347,8 @@ function buildLines(plans) {
     });
     if (!none && !faded && single && p.sim.back) F.push(feat(legCoords(p.sim.back), { kind: 'hotel', color, ...fx(p.d + ':back') }));
   }
+  // caminata marcada: todo lo demás casi transparente
+  if (walkSelected()) F.forEach(f => { const id = f.properties.id; if (!id || rootId(id) !== UI.sel) { f.properties.dim = true; delete f.properties.focus; } });
   return { type: 'FeatureCollection', features: F };
 }
 

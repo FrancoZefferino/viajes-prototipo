@@ -1,4 +1,4 @@
-# Viajes — prototipo v10 (11 ciudades)
+# Viajes — prototipo v11 (11 ciudades)
 
 App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lugar, la app calcula el mejor recorrido de cada día y te dice si conviene caminar o tomar transporte.
 
@@ -17,6 +17,13 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: ⚙️ → *Borrar datos de prueba*.
+
+## Qué hay de nuevo en la v11
+
+- **Preferencias por ciudad:** arriba del formulario de preferencias (bienvenida, ⚙️ Ajustes y Mi viaje) hay botones **Todas** y uno por cada ciudad del viaje. Una ciudad usa las de *Todas* hasta que le cambiás algo; desde ahí queda con las suyas (marcada con un punto) y se puede volver a *Todas*. El armado automático usa las de cada ciudad.
+- **Filtro por ciudad en Mi viaje:** tocás *Madrid* (o el nombre de la ciudad arriba de sus días) y se ve solo lo de esa ciudad, también en la barra de días del mapa. El filtro activo queda como *Madrid ×*: la cruz lo quita. La fecha de cada día se ve más oscura.
+- **Caminata marcada:** al tocar una caminata, los demás íconos y recorridos quedan casi transparentes y la caminata se dibuja con línea oscura y flechas de sentido. Solo con un clic, no al pasar por encima.
+- **Excursiones organizadas:** las excursiones de día completo (Toledo, Montserrat, Sintra, Neuschwanstein…) tienen *Ver excursiones organizadas*: paquetes simulados de Civitatis, GetYourGuide y Viator (en bus, con guía, con entradas o en grupo reducido), con horario de salida. Si comprás una, el recorrido muestra la salida y el traslado como incluido.
 
 ## Qué hay de nuevo en la v10
 

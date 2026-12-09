@@ -69,4 +69,4 @@ export function resetState() {
 // hover: lugar sobre el que está el cursor en la lista
 // filtersOpen: menú de filtros desplegado; collapsed: panel de la izquierda oculto
 // askTime: { id, d } cuando se está eligiendo la hora de un lugar; prefsCtx: qué formulario de preferencias está abierto
-export const UI = { tab: 'explore', q: '', view: 'all', ticketDay: 0, pickHotel: false, walkFrom: null, hotelEditing: false, sel: null, hover: null, filtersOpen: false, collapsed: false, askTime: null, prefsCtx: null };
+export const UI = { tab: 'explore', q: '', view: 'all', ticketDay: 0, pickHotel: false, walkFrom: null, hotelEditing: false, sel: null, hover: null, filtersOpen: false, collapsed: false, askTime: null, prefsCtx: null, cityFilter: null };
