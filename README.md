@@ -18,6 +18,14 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
 
+## Qué hay de nuevo en la v32.1
+
+- **La app se puede usar sin tener un viaje armado.** Ya no aparece la bienvenida bloqueada al entrar: se abre directo Inicio, y podés mirar el Mapa, explorar las ciudades (desde el botón de la ciudad, arriba), cambiar tus preferencias y recorrer todas las secciones.
+- **Inicio sin viaje:** el recuadro de arriba dice **«Planificá tu próximo viaje»** y todo él es un botón que lleva a la bienvenida (elegir ciudad, fechas y preferencias). Adentro sigue el botón **Planificación inteligente**: pide primero destino y fechas y, al terminar, abre el asistente. «Siguiente paso» y «Ciudades, fechas y alojamiento» llevan al mismo lugar.
+- **Se puede volver atrás en cada paso:** la bienvenida, el calendario, la lista de ciudades y las preferencias de la primera vez ya no están bloqueadas. Tienen X, «Ahora no, quiero mirar la app», «Cancelar» y «← Volver». Si cancelás, no se crea nada.
+- Sin viaje, Mi viaje, Entradas y Mis viajes (Perfil) muestran un cartel con el botón «Planificar mi viaje», y reservar entradas, marcar un lugar en un día o crear un paseo a pie avisan que primero hay que armar el viaje.
+- Al eliminar el único viaje se vuelve a Inicio sin viaje, sin ventanas.
+
 ## Qué hay de nuevo en la v32
 
 - **Mis viajes** (Perfil): ahora podés tener varios viajes guardados. Cada uno aparece con su foto, nombre, mes, cantidad de días y estado (En preparación, Próximo viaje, Viaje en curso o Viaje finalizado), y el que tenés abierto lleva la marca «Abierto».

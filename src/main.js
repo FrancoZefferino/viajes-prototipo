@@ -39,6 +39,16 @@ function switchCity(id) {
 
 /* ---------------- helpers del viaje ---------------- */
 const prof = () => profileFor(S);                       // preferencias que valen para este viaje
+// ¿Todavía no hay viaje? La app se puede usar igual (para mirarla y explorar las ciudades): el viaje de ejemplo con el que arranca no cuenta
+const noTrip = () => !S.onboarded;
+const noTripCard = (icon, title, text) => `<div class="emptycard"><span class="emptyic">${ic(icon, 28)}</span><h3>${title}</h3><p>${text}</p><button class="btn magic" onclick="App.planTrip()">${ic('map-pin', 16)} Planificar mi viaje</button></div>`;
+// Para lo que necesita un viaje (reservar, marcar días, paseos a pie): avisa y ofrece armarlo
+function askTrip(what) {
+  openModal(`<h2>Primero armá tu viaje</h2><p class="small">${what}</p>
+    <div class="stack" style="margin-top:12px"><button class="btn block magic" onclick="App.planTrip()">${ic('map-pin', 16)} Planificar mi viaje</button><button class="btn block line" onclick="App.close()">Ahora no</button></div>`, 'pop');
+}
+// Empezar un viaje desde cero (primera pantalla: bienvenida y ciudad). wizard = al terminar, seguir con la Planificación inteligente
+function planTrip(wizard) { closeModal(true); NT = null; openCityPicker(!S.onboarded, 'new'); if (wizard === true && NT) NT.wizard = true; }
 const city = () => getCity(S.trip.city);
 const dlab = d => 'Día ' + jNum(d);
 const cityName = id => getCity(id).name;
@@ -257,6 +267,7 @@ function renderFilters() {
     </div>` : ''}</div>`;
 }
 function renderDaybar() {
+  if (noTrip()) { $('#daybar').innerHTML = ''; return; }
   const b = (v, label, color) => `<button class="seg ${UI.view === v ? 'on' : ''}" onclick="App.view(${typeof v === 'number' ? v : `'${v}'`})">${color ? `<span class="dot" style="background:${color}"></span>` : ''}${label}</button>`;
   const multi = isMulti();
   $('#daybar').innerHTML = `<div class="segs">${b('all', ic('calendar-days') + ' ' + (multi ? 'Todos · ' + esc(city().name) : 'Todos los días'))}${b('none', ic('map') + ' Ver solo el mapa')}${journeys().filter(j => !cityFilterOn() || j.city === UI.cityFilter).map(j => b(j.k, dlab(j.k) + (multi ? ` <small class="segcity">${esc(cityName(j.city))}</small>` : ''), dayColor(j.k))).join('')}</div>`;
@@ -294,7 +305,7 @@ function placeRow(it, sub) {
   const days = daysOf(it.id);
   return `<div class="li ${UI.sel === it.id ? 'sel' : ''}" data-id="${it.id}" onmouseenter="App.hover('${it.id}')" onmouseleave="App.hover(null)" onclick="App.select('${it.id}')">
     <div class="grow"><div class="nm">${it.name}</div><div class="sub">${sub}</div></div>
-    <div class="ddots">${days.length ? days.map(d => `<span class="dchip sm" style="--c:${dayColor(d)}">${jNum(d)}</span>`).join('') : '<span class="nod">Sin programar</span>'}</div></div>`;
+    ${noTrip() ? '' : `<div class="ddots">${days.length ? days.map(d => `<span class="dchip sm" style="--c:${dayColor(d)}">${jNum(d)}</span>`).join('') : '<span class="nod">Sin programar</span>'}</div>`}</div>`;
 }
 function renderExploreList() {
   const q = norm(UI.q.trim());
@@ -387,7 +398,28 @@ function nextStep(f) {
   if (f.needTk) return { icon: 'ticket', title: 'Comprá tus entradas', text: `${f.needTk} lugar${f.needTk === 1 ? '' : 'es'} de tu itinerario ${f.needTk === 1 ? 'necesita' : 'necesitan'} entrada. Reservá el horario y evitá las colas.`, btn: 'Ver entradas', act: "App.tab('tickets')" };
   return { icon: 'circle-check', title: 'Tu viaje está listo', text: 'Revisá el recorrido de tu primer día: horarios, traslados y paradas.', btn: 'Ver el Día 1', act: 'App.openDay(0)' };
 }
+// Inicio cuando todavía no hay viaje: todo el recuadro de arriba es un botón hacia la bienvenida (destino y fechas)
+function renderHomeEmpty() {
+  const card = (cls, tab, icon, title, sub) => `<button class="qcard ${cls}" onclick="App.tab('${tab}')"><span class="qic">${ic(icon, 22)}</span><span class="qtx"><b>${title}</b><small>${sub}</small></span>${ic('chevron-right', 14, 'qch')}</button>`;
+  $('#pbody').innerHTML = `
+  <section class="hero none" id="hero">
+    <button class="herogo" onclick="App.planTrip()" aria-label="Planificá tu próximo viaje: elegí tus destinos y fechas"></button>
+    <span class="heroart" aria-hidden="true">${ic('compass', 96)}</span>
+    <div class="herotxt"><h2>Planificá tu próximo viaje</h2>
+      <p>Elegí tus destinos y fechas para empezar.</p>
+      <button class="btn magic herobtn" onclick="App.planTrip(true)">${ic('sparkles', 16)} Planificación inteligente ${ic('chevron-right', 16)}</button></div>
+  </section>
+  <div class="qgrid">
+    ${card('', 'map', 'map', 'Mapa', 'Explorá los lugares de cada ciudad')}
+    ${card('', 'tickets', 'ticket', 'Entradas', 'Gestioná tus entradas y reservas')}
+    ${card('', 'trip', 'briefcase', 'Mi viaje', 'Itinerario, lugares y organización')}
+    ${card('', 'profile', 'sliders-horizontal', 'Preferencias', 'Ajustá tu viaje a tu estilo')}
+  </div>
+  ${card('wide', 'dest', 'map-pin', 'Ciudades, fechas y alojamiento', 'Elegí tus destinos y fechas')}
+  <button class="nextstrip" onclick="App.planTrip()" aria-label="Elegí tu destino y fechas"><span class="nxic">${ic('map-pin', 22)}</span><span class="nxbody"><b>Siguiente paso</b><small>Elegí tu destino y fechas</small></span><span class="nxgo">${ic('arrow-right', 20)}</span></button>`;
+}
 function renderHome() {
+  if (noTrip()) { renderHomeEmpty(); return; }
   const f = tripFacts(), c = S.trip.city, u = cityPhotoOf(c), ns = nextStep(f);
   const nMap = ITEMS.filter(it => it.cat !== 'paseo').length;
   const card = (cls, tab, icon, title, sub) => `<button class="qcard ${cls}" onclick="App.tab('${tab}')"><span class="qic">${ic(icon, 22)}</span><span class="qtx"><b>${title}</b><small>${sub}</small></span>${ic('chevron-right', 14, 'qch')}</button>`;
@@ -437,7 +469,7 @@ function renderProfile() {
     <button class="prow pint" onclick="App.editPref('int')"><span class="prowtop"><span class="pic">${ic('heart', 22)}</span><span class="ptx"><b>Tus intereses</b></span>${ic('chevron-right', 18, 'pch')}</span><span class="ichips">${chips}</span></button>
   </div>
   <button class="prow pplan" onclick="App.wizard()"><span class="pic">${ic('sparkles', 22)}</span><span class="ptx"><b>Planificación inteligente</b><small>Usa estas preferencias para generar tu itinerario.</small></span>${ic('chevron-right', 18, 'pch')}</button>
-  <p style="text-align:center"><button class="link" onclick="App.editTripPrefs()">Preferencias distintas por ciudad</button></p>`;
+  ${noTrip() ? '' : `<p style="text-align:center"><button class="link" onclick="App.editTripPrefs()">Preferencias distintas por ciudad</button></p>`}`;
   loadTripCovers();
 }
 
@@ -459,8 +491,9 @@ function tripInfo(e) {
 }
 const tripCoverHtml = c => { const u = cityPhotoOf(c); return u ? `<img src="${esc(u)}" alt="" decoding="async" loading="lazy" onerror="this.remove()">` : ic('map-pin', 22); };
 function tripsCard() {
-  const rows = tripEntries().map(tripInfo).filter(Boolean);
+  const rows = noTrip() ? [] : tripEntries().map(tripInfo).filter(Boolean);
   return `<div class="card mytrips"><h3>${ic('briefcase', 18)} Mis viajes</h3>
+    ${rows.length ? '' : '<p class="small" style="margin:0 0 12px">Todavía no tenés ningún viaje. Creá el primero cuando quieras.</p>'}
     <div class="trips">${rows.map(r => `<button class="trow ${r.active ? 'on' : ''}" onclick="App.tripMenu('${r.id}')">
       <span class="tcover" data-city="${r.cities[0]}">${tripCoverHtml(r.cities[0])}</span>
       <span class="ttx"><b>${esc(r.name)}${r.active ? '<i class="tnow">Abierto</i>' : ''}</b><small>${r.when} · ${r.days} día${r.days === 1 ? '' : 's'}</small><em class="tst ${r.status[0]}">${r.status[1]}</em></span>
@@ -541,6 +574,7 @@ function savePref() {
 }
 
 function renderTrip() {
+  if (noTrip()) { $('#pbody').innerHTML = noTripCard('briefcase', 'Todavía no armaste tu viaje', 'Elegí tus destinos y fechas y acá vas a ver tu itinerario, día por día.'); return; }
   $('#pbody').innerHTML = `
   <div id="timeline"></div>
   ${infoCard('route', '¿Cómo optimizamos tu recorrido?', 'Easy Tripsy analiza distintas combinaciones de visitas, teniendo en cuenta los horarios de apertura, tus reservas y preferencias. Así reduce los desplazamientos innecesarios y te ayuda a aprovechar mejor el tiempo.', 'Los tiempos de transporte público son estimados.')}
@@ -646,6 +680,7 @@ function dayTimeline(d) {
 
 /* ---------------- ENTRADAS ---------------- */
 function renderTickets() {
+  if (noTrip()) { $('#pbody').innerHTML = noTripCard('ticket', 'Tus entradas, en un solo lugar', 'Cuando armes tu viaje vas a poder reservar y guardar tus entradas acá.'); return; }
   const k = S.trip.days;
   if (UI.ticketDay >= k) UI.ticketDay = 0;
   const byDay = [...Array(k)].map((_, d) => S.tickets.filter(t => dIdx(t.date, t.placeId) === d).sort((a, b) => a.time.localeCompare(b.time)));
@@ -750,7 +785,7 @@ function warnOverlap(placeId, o, again) {
 }
 
 /* ---------------- VENTANAS ---------------- */
-// Una ventana "locked" (pantalla de bienvenida) no se puede cerrar con la X, el fondo ni Esc.
+// Una ventana "locked" no se puede cerrar con la X, el fondo ni Esc (hoy no se usa ninguna: la bienvenida también se puede cerrar).
 function openModal(html, cls = '') {
   const m = $('#modal');
   m.className = 'modal open ' + cls;
@@ -864,6 +899,7 @@ function dayOpt(it, d) {
 }
 function renderPopDays(id, pending) {
   const el = $('#popDays'); if (!el) return;
+  if (noTrip()) { el.innerHTML = `<div class="ask">¿Querés sumarlo a tu viaje?</div><div class="popnote small">Primero elegí tus destinos y fechas.</div><button class="btn sm magic" onclick="App.planTrip()">${ic('map-pin', 16)} Planificar mi viaje</button>`; return; }
   const it = BY_ID[id], days = daysOf(id);
   const tks = S.tickets.filter(t => t.placeId === id);
   let html = '';
@@ -991,14 +1027,14 @@ function renderPrefs() {
       : `<div class="pfnote">Igual que en <b>Todas</b>. Si cambiás algo acá, vale solo para ${esc(cityName(tab))}.</div>`)
     : `<div class="pfnote">Valen para todas las ciudades${P.cities.some(c => P.drafts[c]) ? `, salvo ${P.cities.filter(c => P.drafts[c]).map(c => esc(cityName(c))).join(' y ')}, que tiene${P.cities.filter(c => P.drafts[c]).length > 1 ? 'n' : ''} las suyas` : ''}. Tocá una ciudad para cambiarlas solo ahí.</div>`;
   const foot = first
-    ? `<button class="btn block" style="margin-top:16px" onclick="App.savePrefs()">Empezar</button>`
+    ? `<div class="stack" style="margin-top:16px"><button class="btn block" onclick="App.savePrefs()">Empezar</button><button class="btn block line" onclick="App.prefsBack()">← Volver</button></div>`
     : P.mode === 'settings'
       ? `<button class="btn block" style="margin-top:16px" onclick="App.savePrefs()">Guardar ajustes</button>
-        <h3 class="ph3">Viaje</h3>
+        ${noTrip() ? '' : `<h3 class="ph3">Viaje</h3>
         <div class="row"><div class="grow small" style="align-self:center">${ic('map-pin')} ${S.trip.legs.map(l => `<b>${esc(cityName(l.city))}</b> ${fmtRange(l)}`).join(' · ')}</div><button class="btn sm line" onclick="App.newTrip()">Nuevo viaje</button></div>
-        <p style="text-align:center;margin-top:18px"><button class="link danger" onclick="App.reset()">Eliminar este viaje</button></p>`
+        <p style="text-align:center;margin-top:18px"><button class="link danger" onclick="App.reset()">Eliminar este viaje</button></p>`}`
       : `<div class="stack" style="margin-top:16px"><button class="btn block" onclick="App.savePrefs()">Guardar</button><button class="btn block line" onclick="App.close()">Cancelar</button></div>`;
-  openModal(head + tabs + note + `<div id="pfform" onchange="App.pfDirty()" oninput="App.pfDirty()">${prefsFormHtml(cur)}</div>` + foot, first ? 'wide locked' : 'wide');
+  openModal(head + tabs + note + `<div id="pfform" onchange="App.pfDirty()" oninput="App.pfDirty()">${prefsFormHtml(cur)}</div>` + foot, 'wide');
   fitInput();
 }
 // guarda lo que está en el formulario en el borrador de la pestaña abierta
@@ -1045,8 +1081,9 @@ function openCityPicker(first, ctx = 'new') {
     <div class="citygrid">${CITIES.map(c => c.ready
       ? `<button class="city ready" onclick="App.pickCity('${c.id}')"><b>${c.name}</b><small>${c.country}</small><span>${c.blurb}</span></button>`
       : `<div class="city soon"><b>${c.name}</b><small>${c.country}</small><span class="soonpill">Próximamente</span></div>`).join('')}</div>
-    ${adding && ctx === 'new' ? `<p style="margin-bottom:0"><button class="link" onclick="App.newTripLegs()">← Volver a tu viaje</button></p>` : ''}`,
-    first && !adding ? 'wide locked' : 'wide');
+    ${adding && ctx === 'new' ? `<p style="margin-bottom:0"><button class="link" onclick="App.newTripLegs()">← Volver a tu viaje</button></p>` : ''}
+    ${first && !adding ? `<p style="text-align:center;margin:14px 0 0"><button class="link" onclick="App.close()">Ahora no, quiero mirar la app</button></p>` : ''}`,
+    'wide');
 }
 
 // Calendario para elegir desde / hasta. Muestra pintados los días de las otras ciudades del viaje, con su nombre.
@@ -1087,7 +1124,7 @@ function renderCalendar() {
     <div class="calsum">${sum}</div>
     ${c.err ? `<div class="flag warn">${ic('triangle-alert')} ${c.err}</div>` : ''}
     <div class="stack" style="margin-top:12px"><button class="btn block" ${c.s && c.e ? '' : 'disabled'} onclick="App.calOk()">Confirmar fechas</button>
-      <button class="btn block line" onclick="App.calBack()">${c.ctx === 'new' && !NT.legs.length ? '← Elegir otra ciudad' : 'Cancelar'}</button></div>`, 'wide calmodal' + (c.ctx === 'new' && NT && NT.first && !NT.legs.length ? ' locked' : ''));
+      <button class="btn block line" onclick="App.calBack()">${c.ctx === 'new' && !NT.legs.length ? '← Elegir otra ciudad' : 'Cancelar'}</button></div>`, 'wide calmodal');
 }
 function calOk() {
   const c = CAL; if (!c || !c.s || !c.e) return;
@@ -1130,7 +1167,8 @@ function openNewTripLegs() {
     <p class="small" style="margin-top:0">${legs.length > 1 ? 'Estas son las ciudades de tu viaje.' : '¿Vas a visitar otra ciudad en este viaje? Sumala acá.'} El día que cambiás de ciudad puede ser de las dos.</p>
     ${legsHtml(legs, 'new')}
     ${hasTrip && !NT.first ? `<div class="flag free" style="margin-top:12px">${ic('info')} Tu viaje actual queda guardado en Perfil → Mis viajes.</div>` : ''}
-    <button class="btn block" style="margin-top:14px" onclick="App.startTrip()" ${legs.length ? '' : 'disabled'}>Empezar el viaje</button>`, 'wide' + (NT.first ? ' locked' : ''));
+    <button class="btn block" style="margin-top:14px" onclick="App.startTrip()" ${legs.length ? '' : 'disabled'}>Empezar el viaje</button>
+    <button class="btn block line" style="margin-top:8px" onclick="App.close()">Cancelar</button>`, 'wide');
 }
 function finishNewTrip(legs, p) {
   S.customWalks.forEach(c => unregisterCustomWalk(c.id));
@@ -1151,13 +1189,24 @@ function finishNewTrip(legs, p) {
   if (p) S.cityPrefs[S.trip.city] = p;
   applyInterestFilters(profileFor(S));
   UI.view = 'all'; UI.tab = 'home'; UI.sheet = false; UI.ticketDay = 0; UI.sel = null; UI.hover = null; UI.cityFilter = null;
+  const wz = !!(NT && NT.wizard);
   NT = null;
   save(); closeModal(true); goToCity(); refresh();
+  if (wz) { openWizard(); return; }
   const names = sorted.map(l => cityName(l.city));
   toast(`Nuevo viaje: ${names.join(', ')}. Armalo a mano o con la «Planificación inteligente».`, 3800);
 }
 // Botón de la ciudad (arriba): ver otra ciudad del viaje, editar fechas o empezar otro viaje
 function openCityMenu() {
+  if (noTrip()) {
+    openModal(`<div class="menuhead"><img src="logo-192.png" alt="Easy Tripsy"><h2>Explorar una ciudad</h2></div>
+      <p class="small" style="margin-top:0">Mirá los lugares de cada ciudad en el mapa. Cuando quieras, armá tu viaje.</p>
+      <div class="legs">${CITIES.filter(c => c.ready).map(c => `<button class="legrow pick ${c.id === S.trip.city ? 'on' : ''}" onclick="App.exploreCity('${c.id}')">
+        <div class="grow"><b>${c.name}</b><small>${c.country}</small></div>
+        <span class="small">${c.id === S.trip.city ? 'En el mapa' : 'Ver en el mapa ' + ic('chevron-right', 14)}</span></button>`).join('')}</div>
+      <div class="stack" style="margin-top:14px"><button class="btn block magic" onclick="App.planTrip()">${ic('map-pin', 16)} Planificar mi viaje</button></div>`, 'pop');
+    return;
+  }
   const legs = S.trip.legs;
   openModal(`<div class="menuhead"><img src="logo-192.png" alt="Easy Tripsy"><h2>Tu viaje</h2></div>
     <div class="legs">${legs.map((l, i) => `<button class="legrow pick ${l.city === S.trip.city ? 'on' : ''}" onclick="App.showCity('${l.city}')">
@@ -1201,6 +1250,7 @@ function renderMust() {
 const mustChip = id => { const it = BY_ID[id]; return it ? `<button class="mchip" onclick="App.mustPick('${id}')" title="Quitar">${CATS[it.cat].icon} ${esc(it.name.length > 30 ? it.name.slice(0, 29) + '…' : it.name)} <b>${ic('x')}</b></button>` : ''; };
 
 function openWizard() {
+  if (noTrip()) { planTrip(true); return; }   // primero destino y fechas; al terminar sigue la Planificación inteligente
   const cs = tripCities();
   WZ = { must: new Set(((S.autoPrefs && S.autoPrefs.must) || []).filter(id => BY_ID[id] && BY_ID[id].cat !== 'restaurante' && BY_ID[id].cat !== 'paseo' && cs.includes(BY_ID[id].city))), open: false, cat: 'monumento', city: S.trip.city };
   const excByCity = cs.map(c => [c, cityItems(c).filter(i => i.cat === 'excursion')]).filter(x => x[1].length);
@@ -1722,6 +1772,7 @@ window.App = {
   // Cambiar de sección (Inicio, Mapa, Mi viaje, Entradas, Perfil). «explore» y «walks» (nombres viejos) llevan al Mapa
   tab(t) {
     if (t === 'explore' || t === 'walks') { UI.exTab = t === 'walks' ? 'walks' : 'places'; t = 'map'; }
+    if (t === 'dest' && noTrip()) { planTrip(); return; }
     UI.tab = t; UI.sheet = false; UI.backTab = null;
     if (t !== 'dest') UI.hotelEditing = false;
     renderBadges(); renderPanel(); $('#pbody').scrollTop = 0;
@@ -1818,6 +1869,7 @@ window.App = {
   close() { closeModal(); },
   renderPop(id) { renderPopDays(id); },
   pickDay(id, d) {
+    if (noTrip()) { askTrip('Elegí tus destinos y fechas para marcar este lugar en un día.'); return; }
     const days = daysOf(id);
     if (days.includes(d)) { removeAssign(id, d); save(); refresh(); if (BY_ID[id]) renderPopDays(id); else closeModal(); toast(`Quitado del ${dlab(d)}`); return; }
     if (days.length) { renderPopDays(id, { d }); return; }
@@ -1885,7 +1937,7 @@ window.App = {
     } else a.outside = true;
     afterOptChange(id); toast(v ? `${BY_ID[id].name}: visita exterior (~${OUTSIDE_MIN} min)` : `${BY_ID[id].name}: visita interior`);
   },
-  walkFrom(id) { UI.walkFrom = id; UI.pickHotel = false; closeModal(); toMapScreen(true); renderBanner(); toast('Ahora tocá en el mapa el lugar de destino'); },
+  walkFrom(id) { if (noTrip()) { askTrip('Elegí tus destinos y fechas para crear paseos a pie.'); return; } UI.walkFrom = id; UI.pickHotel = false; closeModal(); toMapScreen(true); renderBanner(); toast('Ahora tocá en el mapa el lugar de destino'); },
   cutDay(d) {
     const c = cutOf(d) || { s: 8 * 60, a: 12 * 60, b: 16 * 60, e: 20 * 60 };
     openModal(`<span class="tag" style="background:var(--accent-soft);color:var(--accent)">${ic('coffee')} Agregar una pausa</span>
@@ -2028,7 +2080,15 @@ window.App = {
   pfReset() { PF.drafts[PF.tab] = null; PF.dirty = false; renderPrefs(); },
   editTripPrefs() { openPrefs({ mode: 'edit', tab: S.trip.city }); },
   useGeneral() { delete S.cityPrefs[S.trip.city]; applyInterestFilters(S.prefs); save(); refresh(); toast('Usando tus preferencias generales'); },
-  newTrip() { NT = null; openCityPicker(!S.onboarded, 'new'); },
+  newTrip() { planTrip(); },
+  planTrip,
+  prefsBack() { PF = null; if (NT && NT.legs.length) openNewTripLegs(); else closeModal(true); },
+  exploreCity(id) {
+    if (!noTrip() || !getCity(id).ready) return;
+    S.trip.legs[0].city = id; syncTrip();   // el viaje de ejemplo acompaña a la ciudad que se está mirando
+    applyCity(S.trip.city); UI.sel = null; UI.hover = null; UI.q = ''; UI.view = 'all';
+    applyInterestFilters(prof()); save(); closeModal(true); goToCity(); refresh({ fit: true });
+  },
   pickCity(id) {
     if (!getCity(id).ready) return;
     openCalendar({ ctx: PICK.ctx, city: id });
@@ -2052,17 +2112,17 @@ window.App = {
     if (res === 'last') {
       // era el único viaje: se empieza de cero
       resetState(); syncTrip(); applyCity(S.trip.city); UI.view = 'all'; UI.ticketDay = 0; UI.tab = 'home'; UI.sheet = false; UI.sel = null; UI.hover = null; UI.cityFilter = null;
-      NT = null; closeModal(true); refresh({ fit: true }); openCityPicker(true);
+      NT = null; closeModal(true); refresh({ fit: true });
       return;
     }
     if (was) afterTripSwitch(); else { closeModal(true); refresh(); }
     toast('Viaje eliminado');
   },
-  compare: openCompare,
-  checkout: openCheckout,
+  compare: (...a) => noTrip() ? askTrip('Elegí tus destinos y fechas para ver y reservar entradas.') : openCompare(...a),
+  checkout: (...a) => noTrip() ? askTrip('Elegí tus destinos y fechas para reservar entradas.') : openCheckout(...a),
   ckTotal,
   buy: confirmBuy,
-  manual: openManual,
+  manual: (...a) => noTrip() ? askTrip('Elegí tus destinos y fechas para registrar entradas.') : openManual(...a),
   saveManual,
   ticketDay(d) { UI.ticketDay = d; renderPanel(); },
   delTicket(id) { S.tickets = S.tickets.filter(t => t.id !== id); save(); refresh(); toast('Entrada eliminada'); },
@@ -2204,6 +2264,6 @@ if (fixClosed()) save();   // lo guardado antes que ahora está cerrado a esa ho
 UI.tab = 'home';
 refresh({ fit: S.assign.length > 0 });
 if (/[?&]revisar\b/.test(location.search)) setTimeout(openAudit, 600);
-else if (!S.onboarded) openCityPicker(true, 'new');   // ni bien se entra: ¿qué ciudad vas a visitar?
+// (sin viaje todavía: se entra a Inicio y se puede mirar la app; el recuadro de arriba lleva a elegir destino y fechas)
 // la pantalla de inicio (logo + barra de carga, en index.html) se despide cuando ya está dibujada la primera pantalla
 requestAnimationFrame(() => requestAnimationFrame(() => { if (window.__splashDone) window.__splashDone(); }));

@@ -1192,3 +1192,12 @@ h2 .ic.ai { color: var(--magic); }
 .tst.prep { color: var(--accent); font-weight: 600; }
 .tst.live { color: var(--magic-ink); font-weight: 600; }
 .trow .pch { flex: none; color: #94A3B8; }
+
+/* ---------- v32.1: Inicio sin viaje ---------- */
+.hero.none { background: linear-gradient(120deg, #E4F3F0 0%, #EEEAFD 100%); }
+.hero.none .heroart { position: absolute; right: -14px; top: 58%; transform: translateY(-50%) rotate(14deg); color: var(--accent); opacity: .17; z-index: -1; pointer-events: none; line-height: 0; }
+.herogo { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; border-radius: inherit; cursor: pointer; }
+.herogo:active { background: rgba(20, 45, 56, .05); }
+.herogo:focus-visible { outline: 3px solid #7FC4BD; outline-offset: -3px; }
+.hero.none .herotxt { position: relative; z-index: 2; pointer-events: none; max-width: 80%; }
+.hero.none .herotxt .herobtn { pointer-events: auto; }
