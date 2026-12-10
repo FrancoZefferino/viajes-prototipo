@@ -10,7 +10,7 @@ import { syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, 
 import { autoPlanSteps } from './lib/autoplan.js';
 import { requestRoute, setOnUpdate, geocode, routeInfo } from './lib/routing.js';
 import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, esc, distKm } from './lib/utils.js';
-import { loadPhotos, setPhotoCity } from './lib/photos.js';
+import { loadPhotos, setPhotoCity, loadThumbs, thumbOf } from './lib/photos.js';
 import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity } from './map.js';
 
 const $ = s => document.querySelector(s);
@@ -85,6 +85,30 @@ const walkTag = it => `Caminata ${isShortWalk(it) ? 'corta' : 'larga'}`;
 const rootOf = it => BY_ID[it.parent] || it;
 const isCont = it => !!(it.virtual && !it.first);                      // tramo que continúa una caminata (no cuenta como parada nueva)
 const nStops = order => order.filter(id => !isCont(BY_ID[id])).length;
+
+// Miniaturas de las listas: foto de Wikimedia si hay; si no, el ícono de la categoría; las caminatas llevan una silueta quieta
+const WALKER_STILL = `<svg class="walkerstill" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="27" cy="8" r="3.8" fill="currentColor" stroke="none"/><path d="M26 14 L23 27"/><path d="M26 16 L19 23 L17 29"/><path d="M26 16 L32 22 L37 20"/><path d="M23 27 L30 35 L30 43"/><path d="M23 27 L18 36 L11 40"/></svg>`;
+let THNEED = [];     // lugares que se dibujaron sin saber todavía su foto
+function thumbTile(it) {
+  const r = rootOf(it);
+  if (r.cat === 'paseo') return `<span class="th walk">${WALKER_STILL}</span>`;
+  const u = thumbOf(r.id);
+  if (u === undefined && r.wiki) THNEED.push(r);
+  const icon = CATS[r.cat] ? CATS[r.cat].icon : '';
+  return u ? `<span class="th has">${icon}<img src="${esc(u)}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove('has');this.remove()"></span>` : `<span class="th">${icon}</span>`;
+}
+// Pide las fotos que faltan (una consulta por tanda) y, si llegó alguna, vuelve a dibujar la lista de Mi viaje
+function flushThumbs() {
+  const need = THNEED; THNEED = [];
+  if (!need.length) return;
+  loadThumbs(need).then(changed => { if (changed && UI.tab === 'trip') renderTimeline(); });
+}
+// El lugar que representa a un día: el primero que no sea comida, tienda ni caminata (y que tenga foto, si se sabe)
+function dayRep(p) {
+  const c = p.order.map(id => BY_ID[id]).filter(it => it && !it.virtual && !['paseo', 'restaurante', 'tienda'].includes(it.cat));
+  c.forEach(it => { if (it.wiki && thumbOf(it.id) === undefined) THNEED.push(it); });
+  return c.find(it => it.wiki && thumbOf(it.id) !== '') || c[0] || BY_ID[p.order[0]];
+}
 
 function addAssign(id, d) { S.assign.push({ uid: uid(), id, day: d }); }
 function removeAssign(id, d) {
@@ -334,22 +358,28 @@ function renderTimeline() {
   const el = $('#timeline'); if (!el) return;
   const d = typeof UI.view === 'number' ? UI.view : 0;
   const lp = listPlans(), nDates = new Set(lp.map(p => jour(p.d).date)).size;
-  el.innerHTML = `${cityFilterHtml()}
+  const nPlaces = new Set(S.assign.filter(a => a.day < S.trip.days).map(a => a.id)).size;
+  el.innerHTML = `${nPlaces ? `<div class="tlhead"><h3>Tu itinerario</h3><span class="tlchip">${ic('map-pin', 14)} ${nPlaces} lugar${nPlaces === 1 ? '' : 'es'}</span></div>` : ''}${cityFilterHtml()}
     <div class="daytabs">
       <button class="daytab ${UI.view === 'all' || UI.view === 'none' ? 'active' : ''}" onclick="App.view('all')"><b>Todos</b><small>${nDates} día${nDates === 1 ? '' : 's'}</small></button>
       ${lp.map(p => `<button class="daytab ${UI.view === p.d ? 'active' : ''}" onclick="App.view(${p.d})">
         <b><span class="swatch" style="background:${dayColor(p.d)}"></span>${dlab(p.d)}</b><small>${isMulti() ? esc(cityName(jCity(p.d))) + ' · ' : ''}${dayShort(p.d)} · ${nStops(p.order) || '—'}</small></button>`).join('')}
     </div>
     ${UI.view === 'all' || UI.view === 'none' ? allDaysSummary() : dayTimeline(d)}`;
+  flushThumbs();
 }
 function allDaysSummary() {
   if (!S.assign.length) return `<div class="card empty">Todavía no marcaste lugares. Tocá un punto gris en el mapa y elegí el día, o usá <b>Crear mi itinerario</b>.</div>`;
   let lastLeg = null;
-  return listPlans().map(p => { const j = jour(p.d), head = isMulti() && j.legId !== lastLeg ? `<button class="sumcity" onclick="App.cityFilter('${j.city}')" title="Ver solo ${esc(cityName(j.city))}">${ic('map-pin')} ${esc(cityName(j.city))} <small>${fmtRange(legOf(p.d))}</small></button>` : ''; lastLeg = j.legId; return head + `<div class="sumday" onclick="App.view(${p.d})">
-    <span class="swatch" style="background:${dayColor(p.d)}"></span>
-    <div class="grow"><b>${dlab(p.d)}</b> <span class="sdate">· ${fmtDay(tripDate(p.d))}</span>
-      <div class="small">${p.order.length ? p.order.filter(id => !isCont(BY_ID[id])).map(id => (BY_ID[id].virtual ? rootOf(BY_ID[id]) : BY_ID[id]).name).join(' → ') : 'Día libre'}</div></div>
-    <div class="small r">${p.order.length ? `fin ${fmt(p.sim.end)}<br>${ic('footprints')} ${km(p.sim.walkKm)}` : ''}</div></div>`; }).join('');
+  return listPlans().map(p => { const j = jour(p.d), head = isMulti() && j.legId !== lastLeg ? `<button class="sumcity" onclick="App.cityFilter('${j.city}')" title="Ver solo ${esc(cityName(j.city))}">${ic('map-pin')} ${esc(cityName(j.city))} <small>${fmtRange(legOf(p.d))}</small></button>` : ''; lastLeg = j.legId;
+    const has = p.order.length, rep = has ? dayRep(p) : null;
+    return head + `<div class="sumday" onclick="App.view(${p.d})">
+    ${has ? thumbTile(rep) : `<span class="th">${ic('sun')}</span>`}
+    <div class="grow">
+      <div class="sumtop"><b class="sumttl"><span class="swatch" style="background:${dayColor(p.d)}"></span>${dlab(p.d)}</b><span class="sdate">· ${fmtDay(tripDate(p.d))}</span></div>
+      <div class="route">${has ? p.order.filter(id => !isCont(BY_ID[id])).map(id => (BY_ID[id].virtual ? rootOf(BY_ID[id]) : BY_ID[id]).name).join(' → ') : 'Día libre'}</div>
+      ${has ? `<div class="sumwalk">${ic('footprints')} ${km(p.sim.walkKm)}<span class="endpill">${ic('clock', 13)} fin ${fmt(p.sim.end)}</span></div>` : ''}</div>
+    <span class="chev">${ic('chevron-right', 18)}</span></div>`; }).join('');
 }
 function legRow(l, fromHotel, back, tour) {
   if (!l) return '';
@@ -411,10 +441,11 @@ function dayTimeline(d) {
     else status = '';
     const left = it.cat === 'excursion' ? '' : `<button class="link sm" onclick="App.open('${root.id}', true)">${ic('clock')} ${s.fixed != null && !tkSame.length ? 'Cambiar hora' : 'Indicar hora'}</button>${canOutside(it) && !tkSame.length && !blkRow ? ` · <button class="link sm" onclick="App.setOutside('${it.id}',${d},${!s.outside})">${s.outside ? 'Quiero entrar' : 'Solo por fuera'}</button>` : ''}`;
     const acts = isCont(it) ? '' : `<div class="stopact"><div class="stopleft">${left}</div><button class="rmbtn" onclick="App.askRemove('${root.id}',${d})" title="Quitar del ${dlab(d)}">Quitar</button></div>`;
-    h += `<div class="stop ${UI.sel === root.id ? 'sel' : ''}" data-root="${root.id}"><div class="num" style="background:${color}">${i + 1}</div><div class="grow">
-      <h4 onclick="App.select('${root.id}')" title="Mostrar en el mapa">${CATS[it.cat].icon} ${esc(it.name)}</h4>
-      <div class="when">${it.cat === 'paseo' ? 'Comienzo' : 'Llegada'} ${fmt(s.arrive)}${s.start - s.arrive >= 60 ? ` · tiempo libre hasta ${fmt(s.start)}` : s.start - s.arrive >= 10 ? ` · espera hasta ${fmt(s.start)}` : ''} · ${it.cat === 'paseo' ? 'caminata' : 'visita'} ${fmtDur(s.end - s.start)} · ${it.cat === 'paseo' ? 'terminás' : 'salís'} ${fmt(s.end)}</div>
-      ${flags.join(' ')} ${status}${acts}</div></div>`;
+    h += `<div class="stop ${UI.sel === root.id ? 'sel' : ''}" data-root="${root.id}">
+      <div class="sthumb" onclick="App.select('${root.id}')" title="Mostrar en el mapa">${thumbTile(root)}<span class="num" style="background:${color}">${i + 1}</span></div>
+      <div class="sbody"><h4 onclick="App.select('${root.id}')" title="Mostrar en el mapa">${esc(it.name)}</h4>
+      <div class="when">${it.cat === 'paseo' ? 'Comienzo' : 'Llegada'} ${fmt(s.arrive)}${s.start - s.arrive >= 60 ? ` · tiempo libre hasta ${fmt(s.start)}` : s.start - s.arrive >= 10 ? ` · espera hasta ${fmt(s.start)}` : ''} · ${it.cat === 'paseo' ? 'caminata' : 'visita'} ${fmtDur(s.end - s.start)} · ${it.cat === 'paseo' ? 'terminás' : 'salís'} ${fmt(s.end)}</div></div>
+      <div class="sextra">${flags.join(' ')}${status}${acts}</div></div>`;
   });
   if (r.back) h += legRow(r.back, false, true, tourDay) + `<div class="edge">${ic('bed-double')} Llegada al alojamiento · ${fmt(r.end)}</div>`;
   return h;

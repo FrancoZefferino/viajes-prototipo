@@ -18,6 +18,13 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: ⚙️ → *Borrar datos de prueba*.
 
+## Qué hay de nuevo en la v26
+
+- **Fotos en Mi viaje**: cada parada lleva una miniatura a la izquierda, con el número del día encima, y en «Todos» cada día es una tarjeta con la foto de su lugar principal, el recorrido, los km y la hora de fin.
+- **Caminatas**: no llevan foto sino una silueta quieta de una persona caminando. Los lugares sin foto muestran el ícono de su categoría.
+- Las fotos salen de Wikimedia Commons, en tamaño chico (una sola consulta por tanda de lugares) y quedan guardadas en el teléfono para no volver a pedirlas.
+- Arriba de la lista dice «Tu itinerario» y cuántos lugares tiene el viaje.
+
 ## Qué hay de nuevo en la v25
 
 - **Encabezado más limpio**: sale el botón «Automático» que estaba al lado de la ciudad y la rueda de ajustes pasa a ser el ícono de **tres rayas** (menú).

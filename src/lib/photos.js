@@ -41,3 +41,55 @@ export async function loadPhotos(item) {
   }
   return (cache[item.id] = urls);
 }
+
+/* ---------------- Miniaturas para las listas ----------------
+   Una sola consulta por tanda de lugares (hasta 40 títulos juntos) y de la foto principal del artículo, en tamaño chico.
+   Queda guardado en el teléfono: la próxima vez no se pide nada. '' = ese lugar no tiene foto (se muestra un ícono). */
+const TH_KEY = 'viajes-thumbs-v1';
+let THUMBS = {};
+try { THUMBS = JSON.parse(localStorage.getItem(TH_KEY)) || {}; } catch (e) { THUMBS = {}; }
+const tried = new Set();     // lo que ya se pidió en esta sesión (no se repite aunque falle)
+const saveThumbs = () => { try { localStorage.setItem(TH_KEY, JSON.stringify(THUMBS)); } catch (e) { /* sin espacio: no pasa nada */ } };
+const TH_API = API + '&prop=pageimages&piprop=thumbnail&pithumbsize=240';
+
+export const thumbOf = id => THUMBS[id];          // undefined = todavía no se sabe · '' = sin foto · url = foto
+export const thumbKnown = id => THUMBS[id] !== undefined;
+
+// Devuelve true si se aprendió algo nuevo (para volver a dibujar la lista)
+export async function loadThumbs(items) {
+  const todo = [];
+  for (const it of items) {
+    if (!it || !it.wiki || THUMBS[it.id] !== undefined || tried.has(it.id)) continue;
+    tried.add(it.id); todo.push(it);
+  }
+  if (!todo.length) return false;
+  const missing = [];
+  for (let i = 0; i < todo.length; i += 40) {
+    const part = todo.slice(i, i + 40);
+    try {
+      const r = await getJSON(`${TH_API}&titles=${encodeURIComponent(part.map(p => p.wiki.replace(/_/g, ' ')).join('|'))}`);
+      const q = r.query || {}, map = {};
+      (q.normalized || []).forEach(n => { map[n.from] = n.to; });
+      (q.redirects || []).forEach(n => { map[n.from] = n.to; });
+      const byTitle = {};
+      Object.values(q.pages || {}).forEach(pg => { byTitle[pg.title] = pg; });
+      for (const it of part) {
+        let t = it.wiki.replace(/_/g, ' ');
+        for (let k = 0; k < 3 && map[t]; k++) t = map[t];
+        const pg = byTitle[t];
+        if (pg && pg.thumbnail) THUMBS[it.id] = pg.thumbnail.source;
+        else if (pg && pg.missing !== undefined) missing.push(it);   // el artículo no existe con ese título: se busca por nombre
+        else if (pg) THUMBS[it.id] = '';                             // existe pero sin foto
+      }
+    } catch (e) { part.forEach(p => tried.delete(p.id)); }          // sin conexión: se reintenta la próxima vez
+  }
+  for (const it of missing.slice(0, 12)) {
+    try {
+      const r = await getJSON(`${TH_API}&generator=search&gsrlimit=1&gsrsearch=${encodeURIComponent(it.name + ' ' + CITY_WORD)}`);
+      const pg = Object.values((r.query && r.query.pages) || {})[0];
+      THUMBS[it.id] = pg && pg.thumbnail ? pg.thumbnail.source : '';
+    } catch (e) { /* queda sin foto por ahora */ }
+  }
+  saveThumbs();
+  return true;
+}
