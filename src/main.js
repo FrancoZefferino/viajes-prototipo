@@ -171,6 +171,7 @@ $('#app').innerHTML = `
     <header class="phead">
       <div class="logo"><button class="logo-mark" onclick="App.cityMenu()" title="Easy Tripsy · tu viaje y sus ciudades" aria-label="Easy Tripsy: abrir las ciudades de tu viaje"><img src="logo-96.png" alt="Easy Tripsy" width="52" height="52"></button>
         <div><button class="citybtn" id="cityBtn" onclick="App.cityMenu()" title="Ciudades de tu viaje"></button><small>Modo demostración</small></div>
+        <button class="planbtn" id="planBtn" onclick="App.plan()" title="Planificación inteligente" aria-label="Planificación inteligente">${ic('sparkles', 18)}<span>Planificación<br>inteligente</span></button>
         <button class="gear" onclick="App.settings()" title="Menú: ajustes y preferencias" aria-label="Menú: ajustes y preferencias">${ic('menu', 22)}</button></div>
       <nav class="tabs">
         <button data-tab="explore" onclick="App.tab('explore')">Explorar</button>
@@ -218,12 +219,14 @@ function renderBadges() {
   $('#cityBtn').innerHTML = `${ic('map-pin')} ${esc(city().name)} <i>${ic('chevron-down')}</i>`;
   $('#bTrip').textContent = new Set(S.assign.filter(a => a.day < S.trip.days).map(a => a.id)).size || '';
   $('#bTk').textContent = S.tickets.length || '';
+  $('#planBtn').classList.toggle('on', UI.tab === 'plan');
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === UI.tab));
 }
 function renderPanel() {
   if (UI.tab === 'explore') renderExplore();
   else if (UI.tab === 'walks') renderWalks();
   else if (UI.tab === 'trip') renderTrip();
+  else if (UI.tab === 'plan') renderPlan();
   else renderTickets();
 }
 function renderOverlay() { renderFilters(); renderDaybar(); renderLegend(); renderBanner(); }
@@ -329,9 +332,30 @@ function legsHtml(legs, ctx) {
     </div>`).join('')}</div>
     <button class="btn sm line block addcity" onclick="App.legAdd('${ctx}')">＋ Agregar otra ciudad</button>`;
 }
+// Tarjeta «Ciudades y fechas» (se ve en Mi viaje y en Planificación inteligente)
+function citiesCard() {
+  const t = S.trip, outside = S.assign.filter(a => a.day >= t.days).length;
+  return `<div class="card"><h3>${ic('map-pin')} Ciudades y fechas</h3>${legsHtml(t.legs, 'trip')}
+    ${isMulti() ? infoCard('map-pin', 'Un viaje, varios destinos', 'Organizá las visitas de cada ciudad en un único itinerario. Los traslados entre ciudades no están incluidos en el cálculo actual.', 'El día que cambiás de ciudad incluye las dos: primero lo que hacés en una y después en la otra.') : ''}
+    ${outside ? `<div class="flag warn">${ic('triangle-alert')} ${outside} visita(s) quedaron en días que ya no forman parte del viaje. <button class="link" onclick="App.dropOutside()">Quitarlos</button></div>` : ''}
+  </div>`;
+}
+// Planificación inteligente: armar el itinerario automático, ciudades y fechas, y estilo de viaje
+function renderPlan() {
+  const p = prof(), own = !!S.cityPrefs[S.trip.city];
+  $('#pbody').innerHTML = `
+  <div class="planhead"><button class="link" onclick="App.plan()">${ic('chevron-left', 16)} Volver</button><h2>${ic('sparkles', 20)} Planificación inteligente</h2></div>
+  <div class="card cta"><div class="ctahead"><span class="ctaicon">${ic('sparkles', 26)}</span><div><h3>Tu viaje, a tu medida.</h3><p>Elegí qué te gusta y dejá que la planificación inteligente organice el resto.</p></div></div>
+    <button class="btn block magic" onclick="App.wizard()">${ic('sparkles')} Crear mi itinerario ${ic('arrow-right')}</button></div>
+  ${citiesCard()}
+  <div class="card"><h3>${ic('sliders-horizontal')} Tu estilo de viaje${own ? ` para ${esc(city().name)}` : ''}</h3>${prefSummary(p)}
+    <p class="small">Para distancias mayores, la app sugiere transporte público. Las excursiones se hacen siempre en tren.</p>
+    <div class="row"><button class="btn sm line" onclick="App.editTripPrefs()">Personalizar para ${esc(city().name)}</button>
+      ${own ? `<button class="btn sm line" onclick="App.useGeneral()">Usar mis preferencias generales</button>` : `<button class="btn sm line" onclick="App.settings()">${ic('settings')} Ajustes generales</button>`}</div>
+  </div>`;
+}
 function renderTrip() {
-  const t = S.trip, p = prof(), own = !!S.cityPrefs[t.city], hotel = curHotel();
-  const outside = S.assign.filter(a => a.day >= t.days).length;
+  const t = S.trip, hotel = curHotel();
   const hotelBox = hotel && !UI.hotelEditing
     ? `<div class="hotelsel"><div class="hicon">${ic('bed-double')}</div><div class="grow"><b>${esc(hotel.label)}</b><small>Podés arrastrar el ícono de la cama en el mapa para ajustar la ubicación.</small></div></div>
        <div class="row"><button class="btn sm line" onclick="App.hotelEdit()">Cambiar</button><button class="btn sm line" onclick="App.clearHotel()">Quitar</button></div>`
@@ -339,18 +363,8 @@ function renderTrip() {
        <div id="hres"></div>
        <button class="link" onclick="App.pickHotel()">${ic('map-pin', 15)} Señalar en mapa</button>`;
   $('#pbody').innerHTML = `
-  <div class="card cta"><div class="ctahead"><span class="ctaicon">${ic('sparkles', 26)}</span><div><h3>Tu viaje, a tu medida.</h3><p>Elegí qué te gusta y dejá que la planificación inteligente organice el resto.</p></div></div>
-    <button class="btn block magic" onclick="App.wizard()">${ic('sparkles')} Crear mi itinerario ${ic('arrow-right')}</button></div>
-  <div class="card"><h3>${ic('map-pin')} Ciudades y fechas</h3>${legsHtml(t.legs, 'trip')}
-    ${isMulti() ? infoCard('map-pin', 'Un viaje, varios destinos', 'Organizá las visitas de cada ciudad en un único itinerario. Los traslados entre ciudades no están incluidos en el cálculo actual.', 'El día que cambiás de ciudad incluye las dos: primero lo que hacés en una y después en la otra.') : ''}
-    ${outside ? `<div class="flag warn">${ic('triangle-alert')} ${outside} visita(s) quedaron en días que ya no forman parte del viaje. <button class="link" onclick="App.dropOutside()">Quitarlos</button></div>` : ''}
-  </div>
+  ${citiesCard()}
   <div class="card"><h3>${ic('bed-double')} Alojamiento${isMulti() ? ' en ' + esc(city().name) : ''}</h3>${hotelBox}</div>
-  <div class="card"><h3>${ic('sliders-horizontal')} Tu estilo de viaje${own ? ` para ${esc(city().name)}` : ''}</h3>${prefSummary(p)}
-    <p class="small">Para distancias mayores, la app sugiere transporte público. Las excursiones se hacen siempre en tren.</p>
-    <div class="row"><button class="btn sm line" onclick="App.editTripPrefs()">Personalizar para ${esc(city().name)}</button>
-      ${own ? `<button class="btn sm line" onclick="App.useGeneral()">Usar mis preferencias generales</button>` : `<button class="btn sm line" onclick="App.settings()">${ic('settings')} Ajustes generales</button>`}</div>
-  </div>
   <div id="timeline"></div>
   ${infoCard('route', '¿Cómo optimizamos tu recorrido?', 'Easy Tripsy analiza distintas combinaciones de visitas, teniendo en cuenta los horarios de apertura, tus reservas y preferencias. Así reduce los desplazamientos innecesarios y te ayuda a aprovechar mejor el tiempo.', 'Los tiempos de transporte público son estimados.')}
   <p style="text-align:center"><button class="link danger" onclick="App.reset()">Borrar mi viaje y empezar de cero</button></p>`;
@@ -371,7 +385,7 @@ function renderTimeline() {
   flushThumbs();
 }
 function allDaysSummary() {
-  if (!S.assign.length) return `<div class="card empty">Todavía no marcaste lugares. Tocá un punto gris en el mapa y elegí el día, o usá <b>Crear mi itinerario</b>.</div>`;
+  if (!S.assign.length) return `<div class="card empty">Todavía no marcaste lugares. Tocá un punto gris en el mapa y elegí el día, o probá la <b>Planificación inteligente</b> del botón de arriba.</div>`;
   let lastLeg = null;
   return listPlans().map(p => { const j = jour(p.d), head = isMulti() && j.legId !== lastLeg ? `<button class="sumcity" onclick="App.cityFilter('${j.city}')" title="Ver solo ${esc(cityName(j.city))}">${ic('map-pin')} ${esc(cityName(j.city))} <small>${fmtRange(legOf(p.d))}</small></button>` : ''; lastLeg = j.legId;
     const has = p.order.length, rep = has ? dayRep(p) : null;
@@ -823,11 +837,11 @@ function pfSave() {
   PF = null;
   const own = P.cities.filter(c => S.cityPrefs[c]).map(cityName);
   if (first) {
-    S.onboarded = true; UI.tab = 'trip';
+    S.onboarded = true; UI.tab = S.assign.length ? 'trip' : 'plan';
     if (NT && NT.legs.length) { finishNewTrip(NT.legs, null); return; }
     applyCity(S.trip.city); applyInterestFilters(prof());
     save(); closeModal(true); goToCity(); refresh();
-    toast('¡Listo! Marcá lugares en el mapa o usá «Crear mi itinerario».', 3800);
+    toast('¡Listo! Marcá lugares en el mapa o usá «Planificación inteligente».', 3800);
     return;
   }
   applyInterestFilters(prof());
@@ -917,7 +931,7 @@ function calOk() {
   afterLegsChange();
   closeModal(true);
   if (adding) { switchCity(cityId); UI.view = 'all'; goToCity(); }
-  UI.tab = 'trip'; refresh({ fit: adding });
+  UI.tab = UI.tab === 'plan' && !adding ? 'plan' : 'trip'; refresh({ fit: adding });
   toast(adding ? `${cityName(cityId)} agregada a tu viaje (${fmtRange({ start: c.s, end: c.e })})` : `Fechas de ${cityName(cityId)} actualizadas${r.out ? ` · ${r.out} lugar(es) quedaron fuera de las fechas` : ''}`, 3800);
 }
 // después de cambiar las ciudades o fechas del viaje
@@ -947,11 +961,11 @@ function finishNewTrip(legs, p) {
   applyCity(S.trip.city);
   if (p) S.cityPrefs[S.trip.city] = p;
   applyInterestFilters(profileFor(S));
-  UI.view = 'all'; UI.tab = 'trip'; UI.ticketDay = 0; UI.sel = null; UI.hover = null;
+  UI.view = 'all'; UI.tab = S.assign.length ? 'trip' : 'plan'; UI.ticketDay = 0; UI.sel = null; UI.hover = null;
   NT = null;
   save(); closeModal(true); goToCity(); refresh();
   const names = sorted.map(l => cityName(l.city));
-  toast(`Nuevo viaje: ${names.join(', ')}. Armalo a mano o con «Crear mi itinerario».`, 3800);
+  toast(`Nuevo viaje: ${names.join(', ')}. Armalo a mano o con la «Planificación inteligente».`, 3800);
 }
 // Botón de la ciudad (arriba): ver otra ciudad del viaje, editar fechas o empezar otro viaje
 function openCityMenu() {
@@ -1516,6 +1530,8 @@ function setCollapsed(v) {
 
 window.App = {
   tab(t) { UI.tab = t; renderBadges(); renderPanel(); $('#pbody').scrollTop = 0; },
+  // botón «Planificación inteligente» del encabezado: abre la vista y, si ya está abierta, vuelve a donde estabas
+  plan() { if (UI.tab === 'plan') UI.tab = UI.prevTab || 'trip'; else { UI.prevTab = UI.tab; UI.tab = 'plan'; } renderBadges(); renderPanel(); $('#pbody').scrollTop = 0; },
   search(v) { UI.q = v; renderExploreList(); },
   filter(k) {
     S.filters[k] = !S.filters[k];

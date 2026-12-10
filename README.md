@@ -18,6 +18,11 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
 
+## Qué hay de nuevo en la v28
+
+- Botón violeta **«Planificación inteligente»** en el encabezado, entre la ciudad y el menú ☰. Abre una vista con «Tu viaje, a tu medida» (crear el itinerario automático), **Ciudades y fechas** y **Tu estilo de viaje**. Tocalo de nuevo (o «Volver») para volver a donde estabas.
+- **Mi viaje** ya no tiene la tarjeta de planificación ni «Tu estilo de viaje»: queda con ciudades y fechas, alojamiento e itinerario. Al empezar un viaje nuevo (sin lugares) la app abre directo la vista de planificación.
+
 ## Qué hay de nuevo en la v27
 
 Revisión de textos y pantallas (el motor que arma los recorridos no cambió: solo cambian las palabras y el diseño de algunas tarjetas).
