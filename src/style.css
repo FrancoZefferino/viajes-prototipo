@@ -1173,3 +1173,22 @@ h2 .ic.ai { color: var(--magic); }
 
 /* mapa más claro: colores suaves (los íconos y las líneas del viaje no se tocan, son del DOM y de otra capa) */
 .maplibregl-canvas { filter: saturate(.72) brightness(1.04) contrast(.94); }
+
+/* ---------- v32: Mis viajes (Perfil) ---------- */
+.sech { margin: 18px 2px 8px; font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+.mytrips { padding: 14px 14px 16px; }
+.mytrips h3 { font-size: 17px; font-weight: 800; letter-spacing: -.02em; margin: 0 0 4px; }
+.trips { display: flex; flex-direction: column; margin-bottom: 12px; }
+.trow { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.trow:last-child { border-bottom: 0; }
+.trow:active { background: var(--bg); }
+.tcover { flex: none; width: 64px; height: 64px; border-radius: 14px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #DCEBEE, #EEF3F6); color: var(--accent); }
+.tcover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ttx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ttx b { font-size: 15px; line-height: 1.25; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; overflow-wrap: anywhere; }
+.tnow { font-style: normal; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--magic-soft); color: var(--magic-ink); white-space: nowrap; }
+.ttx small { color: var(--muted); font-size: 12.5px; }
+.tst { font-style: normal; font-size: 12.5px; color: var(--text-2); }
+.tst.prep { color: var(--accent); font-weight: 600; }
+.tst.live { color: var(--magic-ink); font-weight: 600; }
+.trow .pch { flex: none; color: #94A3B8; }

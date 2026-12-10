@@ -3,10 +3,10 @@ import './style.css';
 import { ITEMS, BY_ID, CATS, FILTERS, CLOSED_TXT, dayColor, filterOn, isShortWalk, registerCustomWalk, unregisterCustomWalk, setCityData, cityItems } from './data/index.js';
 import { CITIES, getCity } from './data/cities.js';
 import { PROVIDERS, offersFor } from './data/providers.js';
-import { S, UI, save, resetState, freshTrip } from './lib/state.js';
+import { S, UI, save, resetState, freshTrip, freshState, activeTripId, tripEntries, tripState, openTrip, addTrip, renameTrip, duplicateTrip, removeTrip } from './lib/state.js';
 import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, LEVELS, PRIO_TXT, PRIO_HINT, PACE_TXT, PACE_ICON, profileFor, perDayFrom, walkLimits, fitnessText } from './lib/prefs.js';
 import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN } from './lib/optimizer.js';
-import { syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, cutFromTexts } from './lib/trip.js';
+import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, cutFromTexts } from './lib/trip.js';
 import { autoPlanSteps } from './lib/autoplan.js';
 import { requestRoute, setOnUpdate, geocode, routeInfo, routeStatus, retryIn, forgetFail } from './lib/routing.js';
 import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, esc, distKm } from './lib/utils.js';
@@ -426,6 +426,8 @@ function renderProfile() {
   const row = (k, icon, label, val) => `<button class="prow" onclick="App.editPref('${k}')"><span class="pic">${ic(icon, 22)}</span><span class="ptx"><b>${label}</b></span><span class="vchip">${val}${ic('chevron-down', 14)}</span>${ic('chevron-right', 18, 'pch')}</button>`;
   $('#pbody').innerHTML = `
   <div class="pagehead"><h2>Tu perfil de viaje</h2></div>
+  ${tripsCard()}
+  <h3 class="sech">Mi estilo de viaje</h3>
   <div class="pwelcome"><span class="pic">${ic('sliders-horizontal', 22)}</span><p>Personalizá tus preferencias para que el itinerario se adapte mejor a vos.</p></div>
   ${own ? `<div class="pfnote own">Para <b>${esc(city().name)}</b> usás preferencias propias. <button class="link" onclick="App.editTripPrefs()">Ver</button> · <button class="link" onclick="App.useGeneral()">Usar las generales</button></div>` : ''}
   <div class="plist">
@@ -436,7 +438,85 @@ function renderProfile() {
   </div>
   <button class="prow pplan" onclick="App.wizard()"><span class="pic">${ic('sparkles', 22)}</span><span class="ptx"><b>Planificación inteligente</b><small>Usa estas preferencias para generar tu itinerario.</small></span>${ic('chevron-right', 18, 'pch')}</button>
   <p style="text-align:center"><button class="link" onclick="App.editTripPrefs()">Preferencias distintas por ciudad</button></p>`;
+  loadTripCovers();
 }
+
+/* ---------------- MIS VIAJES (Perfil) ---------------- */
+// Un viaje guardado (el abierto o cualquier otro) resumido para la lista
+function tripInfo(e) {
+  const st = tripState(e.id);
+  if (!st || !st.trip || !Array.isArray(st.trip.legs) || !st.trip.legs.length) return null;
+  const legs = [...st.trip.legs].sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end));
+  const names = [...new Set(legs.map(l => cityName(l.city)))];
+  const start = legs[0].start, end = legs.reduce((m, l) => (l.end > m ? l.end : m), legs[0].end);
+  const days = buildJourneys(legs).length;     // los mismos «días» que se ven en Inicio
+  const placed = new Set((st.assign || []).filter(a => a.day < days).map(a => a.id)).size;
+  const t = todayIso();
+  const status = end < t ? ['done', 'Viaje finalizado'] : start <= t ? ['live', 'Viaje en curso'] : placed ? ['next', 'Próximo viaje'] : ['prep', 'En preparación'];
+  const d0 = new Date(start + 'T12:00:00'), mo = d0.toLocaleDateString('es', { month: 'long' });
+  return { id: e.id, active: e.active, custom: !!e.name, name: e.name || joinNames(names), names, cities: legs.map(l => l.city),
+    when: `${mo.charAt(0).toUpperCase() + mo.slice(1)} ${d0.getFullYear()}`, days, placed, status };
+}
+const tripCoverHtml = c => { const u = cityPhotoOf(c); return u ? `<img src="${esc(u)}" alt="" decoding="async" loading="lazy" onerror="this.remove()">` : ic('map-pin', 22); };
+function tripsCard() {
+  const rows = tripEntries().map(tripInfo).filter(Boolean);
+  return `<div class="card mytrips"><h3>${ic('briefcase', 18)} Mis viajes</h3>
+    <div class="trips">${rows.map(r => `<button class="trow ${r.active ? 'on' : ''}" onclick="App.tripMenu('${r.id}')">
+      <span class="tcover" data-city="${r.cities[0]}">${tripCoverHtml(r.cities[0])}</span>
+      <span class="ttx"><b>${esc(r.name)}${r.active ? '<i class="tnow">Abierto</i>' : ''}</b><small>${r.when} · ${r.days} día${r.days === 1 ? '' : 's'}</small><em class="tst ${r.status[0]}">${r.status[1]}</em></span>
+      ${ic('chevron-right', 18, 'pch')}</button>`).join('')}</div>
+    <button class="btn block" onclick="App.newTrip()">${ic('plus', 16)} Crear nuevo viaje</button></div>`;
+}
+// Las portadas que todavía no están guardadas se piden una vez por ciudad y se ponen en todos los viajes que la usan
+function loadTripCovers() {
+  const pend = [...new Set([...document.querySelectorAll('.tcover[data-city]')].filter(el => !el.querySelector('img')).map(el => el.dataset.city))];
+  pend.forEach(c => loadCityPhoto(c).then(url => {
+    if (!url) return;
+    document.querySelectorAll('.tcover[data-city="' + c + '"]').forEach(el => { if (!el.querySelector('img')) el.innerHTML = tripCoverHtml(c); });
+  }));
+}
+// Lo que se hace al tocar un viaje de la lista: abrirlo, cambiarle el nombre, duplicarlo o eliminarlo
+let TM = null;
+function openTripMenu(id, mode = 'menu') {
+  const e = tripEntries().find(x => x.id === id), r = e && tripInfo(e);
+  if (!r) return;
+  TM = { id, mode, name: r.name, custom: r.custom };
+  const sub = `${r.custom ? esc(r.names.join(', ')) + ' · ' : ''}${r.when} · ${r.days} día${r.days === 1 ? '' : 's'}`;
+  const only = tripEntries().length < 2;
+  let body;
+  if (mode === 'rename') body = `<h2>Cambiar nombre</h2>
+    <label class="field"><span>Nombre del viaje</span><input id="tname" type="text" maxlength="60" value="${esc(r.custom ? r.name : '')}" placeholder="${esc(joinNames(r.names))}" onkeydown="if(event.key==='Enter')App.tripRenameOk()"></label>
+    <p class="small" style="margin-top:-4px">Si lo dejás vacío, se usa el nombre de las ciudades.</p>
+    <div class="stack"><button class="btn block" onclick="App.tripRenameOk()">Guardar</button><button class="btn block line" onclick="App.tripMenu('${id}')">Cancelar</button></div>`;
+  else if (mode === 'delete') body = `<h2>¿Eliminar este viaje?</h2>
+    <p class="small"><b>${esc(r.name)}</b>: se borran sus lugares, alojamientos y entradas de prueba. No se puede deshacer.${only ? ' Es tu único viaje: después arrancás uno de cero.' : ''}</p>
+    <div class="stack"><button class="btn block dng" onclick="App.tripDeleteOk()">Eliminar viaje</button><button class="btn block line" onclick="App.tripMenu('${id}')">Cancelar</button></div>`;
+  else body = `<h2>${esc(r.name)}</h2><p class="small" style="margin-top:0">${sub}</p>
+    <div class="stack">
+      ${r.active ? `<button class="btn block" onclick="App.close();App.tab('home')">Ir a mi viaje</button>` : `<button class="btn block" onclick="App.tripOpen('${id}')">Abrir este viaje</button>`}
+      <button class="btn block line" onclick="App.tripRename()">Cambiar nombre</button>
+      <button class="btn block line" onclick="App.tripDup()">Duplicar</button>
+    </div>
+    <p style="text-align:center;margin:14px 0 0"><button class="link danger" onclick="App.tripDel()">Eliminar viaje</button></p>`;
+  openModal(body, 'pop');
+}
+// Lo que cambia en la pantalla cuando se abre otro viaje (o se borra el abierto y pasa a abrirse otro)
+function afterTripSwitch() {
+  NT = null; PF = null;
+  syncTrip(); applyCity(S.trip.city);
+  UI.view = 'all'; UI.ticketDay = 0; UI.tab = 'home'; UI.backTab = null; UI.sheet = false; UI.sel = null; UI.hover = null; UI.q = ''; UI.cityFilter = null; UI.hotelEditing = false; UI.pickHotel = false;
+  if (fixClosed()) save();
+  closeModal(true); goToCity(); refresh({ fit: S.assign.length > 0 });
+}
+function switchToTrip(id) {
+  const prev = S.customWalks.slice();
+  prev.forEach(c => unregisterCustomWalk(c.id));
+  if (!openTrip(id)) { prev.forEach(registerCustomWalk); closeModal(true); toast('No se pudo abrir ese viaje'); return; }
+  afterTripSwitch();
+  const r = tripInfo(tripEntries().find(x => x.active));
+  toast(`Abriste «${r ? r.name : 'tu viaje'}»`);
+}
+// Perfil → Preferencias distintas por ciudad (no cambia)
 // Cambiar una sola preferencia desde el Perfil
 let PE = null;
 function openPrefEdit(kind) {
@@ -464,7 +544,7 @@ function renderTrip() {
   $('#pbody').innerHTML = `
   <div id="timeline"></div>
   ${infoCard('route', '¿Cómo optimizamos tu recorrido?', 'Easy Tripsy analiza distintas combinaciones de visitas, teniendo en cuenta los horarios de apertura, tus reservas y preferencias. Así reduce los desplazamientos innecesarios y te ayuda a aprovechar mejor el tiempo.', 'Los tiempos de transporte público son estimados.')}
-  <p style="text-align:center"><button class="link danger" onclick="App.reset()">Borrar mi viaje y empezar de cero</button></p>`;
+  <p style="text-align:center"><button class="link danger" onclick="App.reset()">Eliminar este viaje</button></p>`;
   renderTimeline();
 }
 function renderTimeline() {
@@ -916,7 +996,7 @@ function renderPrefs() {
       ? `<button class="btn block" style="margin-top:16px" onclick="App.savePrefs()">Guardar ajustes</button>
         <h3 class="ph3">Viaje</h3>
         <div class="row"><div class="grow small" style="align-self:center">${ic('map-pin')} ${S.trip.legs.map(l => `<b>${esc(cityName(l.city))}</b> ${fmtRange(l)}`).join(' · ')}</div><button class="btn sm line" onclick="App.newTrip()">Nuevo viaje</button></div>
-        <p style="text-align:center;margin-top:18px"><button class="link danger" onclick="App.reset()">Borrar mi viaje y empezar de cero</button></p>`
+        <p style="text-align:center;margin-top:18px"><button class="link danger" onclick="App.reset()">Eliminar este viaje</button></p>`
       : `<div class="stack" style="margin-top:16px"><button class="btn block" onclick="App.savePrefs()">Guardar</button><button class="btn block line" onclick="App.close()">Cancelar</button></div>`;
   openModal(head + tabs + note + `<div id="pfform" onchange="App.pfDirty()" oninput="App.pfDirty()">${prefsFormHtml(cur)}</div>` + foot, first ? 'wide locked' : 'wide');
   fitInput();
@@ -961,7 +1041,7 @@ function openCityPicker(first, ctx = 'new') {
   openModal(`${first && !adding ? `<img class="welcomelogo" src="logo-512.jpg" alt="Easy Tripsy">` : ''}<h2>${first && !adding ? '¡Bienvenido a Easy Tripsy!' : adding ? 'Agregar otra ciudad' : 'Nuevo viaje'}</h2>
     <p class="small">${first && !adding ? 'Armá tu viaje sobre un mapa: marcás los lugares, elegís el día y la app ordena cada jornada para que no pierdas tiempo yendo y viniendo.' : adding ? 'Elegí la ciudad y después sus fechas en el calendario.' : 'Elegí la ciudad y después las fechas. Después podés sumar más ciudades.'}</p>
     <div class="ask" style="margin-top:6px">${adding ? '¿A qué otra ciudad vas?' : '¿Qué ciudad vas a visitar?'}</div>
-    ${hasTrip && !first && ctx === 'new' && !adding ? `<div class="flag warn">${ic('triangle-alert')} Al empezar un viaje nuevo se borran los lugares, el alojamiento y las entradas de prueba del viaje actual.</div>` : ''}
+    ${hasTrip && !first && ctx === 'new' && !adding ? `<div class="flag free">${ic('info')} Tu viaje actual queda guardado en Perfil → Mis viajes.</div>` : ''}
     <div class="citygrid">${CITIES.map(c => c.ready
       ? `<button class="city ready" onclick="App.pickCity('${c.id}')"><b>${c.name}</b><small>${c.country}</small><span>${c.blurb}</span></button>`
       : `<div class="city soon"><b>${c.name}</b><small>${c.country}</small><span class="soonpill">Próximamente</span></div>`).join('')}</div>
@@ -1049,19 +1129,28 @@ function openNewTripLegs() {
   openModal(`<h2>${NT.first ? 'Tu viaje' : 'Nuevo viaje'}</h2>
     <p class="small" style="margin-top:0">${legs.length > 1 ? 'Estas son las ciudades de tu viaje.' : '¿Vas a visitar otra ciudad en este viaje? Sumala acá.'} El día que cambiás de ciudad puede ser de las dos.</p>
     ${legsHtml(legs, 'new')}
-    ${hasTrip && !NT.first ? `<div class="flag warn" style="margin-top:12px">${ic('triangle-alert')} Al empezar el viaje nuevo se borran los lugares, el alojamiento y las entradas de prueba del viaje actual.</div>` : ''}
+    ${hasTrip && !NT.first ? `<div class="flag free" style="margin-top:12px">${ic('info')} Tu viaje actual queda guardado en Perfil → Mis viajes.</div>` : ''}
     <button class="btn block" style="margin-top:14px" onclick="App.startTrip()" ${legs.length ? '' : 'disabled'}>Empezar el viaje</button>`, 'wide' + (NT.first ? ' locked' : ''));
 }
 function finishNewTrip(legs, p) {
   S.customWalks.forEach(c => unregisterCustomWalk(c.id));
   const sorted = legs.map(l => ({ ...l, hotel: null })).sort((a, b) => a.start.localeCompare(b.start));
-  S.trip = { city: sorted[0].city, legs: sorted, start: sorted[0].start, days: 0 };
-  S.assign = []; S.customWalks = []; S.legPrefs = {}; S.tickets = []; S.autoPrefs = { excursions: [], must: [] };
+  const trip = { city: sorted[0].city, legs: sorted, start: sorted[0].start, days: 0 };
+  if (NT && NT.first) {
+    // el primer viaje reemplaza al de ejemplo con el que arranca la app
+    S.trip = trip;
+    S.assign = []; S.customWalks = []; S.legPrefs = {}; S.tickets = []; S.autoPrefs = { excursions: [], must: [] };
+  } else {
+    // un viaje más: el que estaba abierto queda guardado en «Mis viajes» y el estilo de viaje se mantiene
+    const st = freshState();
+    st.onboarded = true; st.prefs = clonePrefs(S.prefs); st.trip = trip;
+    if (!addTrip(st)) { S.customWalks.forEach(registerCustomWalk); closeModal(true); toast('No hay espacio para guardar otro viaje en este dispositivo.', 4200); return; }
+  }
   syncTrip();
   applyCity(S.trip.city);
   if (p) S.cityPrefs[S.trip.city] = p;
   applyInterestFilters(profileFor(S));
-  UI.view = 'all'; UI.tab = 'home'; UI.sheet = false; UI.ticketDay = 0; UI.sel = null; UI.hover = null;
+  UI.view = 'all'; UI.tab = 'home'; UI.sheet = false; UI.ticketDay = 0; UI.sel = null; UI.hover = null; UI.cityFilter = null;
   NT = null;
   save(); closeModal(true); goToCity(); refresh();
   const names = sorted.map(l => cityName(l.city));
@@ -1944,10 +2033,30 @@ window.App = {
     if (!getCity(id).ready) return;
     openCalendar({ ctx: PICK.ctx, city: id });
   },
-  reset() {
-    S.customWalks.forEach(c => unregisterCustomWalk(c.id));
-    resetState(); syncTrip(); applyCity(S.trip.city); UI.view = 'all'; UI.ticketDay = 0; UI.tab = 'home'; UI.sheet = false; UI.sel = null; UI.hover = null;
-    NT = null; closeModal(true); refresh({ fit: true }); openCityPicker(true);
+  reset() { openTripMenu(activeTripId(), 'delete'); },
+  tripMenu(id) { openTripMenu(id); },
+  tripOpen(id) { switchToTrip(id); },
+  tripRename() { openTripMenu(TM.id, 'rename'); setTimeout(() => { const i = $('#tname'); if (i) i.focus(); }, 60); },
+  tripRenameOk() { const i = $('#tname'); renameTrip(TM.id, i ? i.value : ''); closeModal(true); refresh(); toast('Nombre guardado'); },
+  tripDel() { openTripMenu(TM.id, 'delete'); },
+  tripDup() {
+    const id = duplicateTrip(TM.id, `${TM.name} (copia)`);
+    closeModal(true);
+    if (!id) { toast('No hay espacio para guardar otro viaje en este dispositivo.', 4200); return; }
+    refresh(); toast('Viaje duplicado');
+  },
+  tripDeleteOk() {
+    const id = TM.id, was = id === activeTripId();
+    if (was) S.customWalks.forEach(c => unregisterCustomWalk(c.id));
+    const res = removeTrip(id);
+    if (res === 'last') {
+      // era el único viaje: se empieza de cero
+      resetState(); syncTrip(); applyCity(S.trip.city); UI.view = 'all'; UI.ticketDay = 0; UI.tab = 'home'; UI.sheet = false; UI.sel = null; UI.hover = null; UI.cityFilter = null;
+      NT = null; closeModal(true); refresh({ fit: true }); openCityPicker(true);
+      return;
+    }
+    if (was) afterTripSwitch(); else { closeModal(true); refresh(); }
+    toast('Viaje eliminado');
   },
   compare: openCompare,
   checkout: openCheckout,

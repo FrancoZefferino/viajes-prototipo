@@ -18,6 +18,14 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
 
+## Qué hay de nuevo en la v32
+
+- **Mis viajes** (Perfil): ahora podés tener varios viajes guardados. Cada uno aparece con su foto, nombre, mes, cantidad de días y estado (En preparación, Próximo viaje, Viaje en curso o Viaje finalizado), y el que tenés abierto lleva la marca «Abierto».
+- Tocá un viaje para **abrirlo**, **cambiarle el nombre**, **duplicarlo** o **eliminarlo** (siempre con confirmación). «Crear nuevo viaje» ya no borra el anterior: queda guardado en la lista. El viaje que ya tenías pasa solo a ser el primero, sin perder nada.
+- «Borrar mi viaje y empezar de cero» ahora es **«Eliminar este viaje»**, y pide confirmación. Si era el único, la app arranca de cero; si hay más, se abre otro.
+- Cada viaje conserva sus propios lugares, alojamientos, entradas y preferencias; un viaje nuevo arranca con el mismo estilo de viaje que el anterior.
+- Por dentro: el viaje abierto se guarda como siempre y los demás se guardan aparte (`viajes-trips-v1`), listos para sumar cuentas más adelante. Todo sigue en este dispositivo.
+
 ## Qué hay de nuevo en la v31.2
 
 - Paseos corregidos según la revisión del 10/12: **Soho** (Londres), **Paseo del Arte** (Madrid), **Montjuïc** (Barcelona) y **Barrio de los museos** (Múnich) tenían tramos que volvían sobre sus pasos.
