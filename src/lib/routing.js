@@ -179,13 +179,26 @@ async function routeFor(k, pts) {
   return { ...r.res, fixed: pts.length - r.keep.length, rep: r.rep, rep0 };
 }
 // Estado de la ruta de una lista de puntos (para la revisión de caminatas)
+// (bad: «at» = por dónde repite; fixed: «skipped» = qué puntos salteó)
 export function routeInfo(pts) {
   const k = keyOf(pts), r = cache.get(k);
-  if (r) return { state: r.rep > REP_OK ? 'bad' : r.fixed ? 'fixed' : 'ok', rep: r.rep || 0, rep0: r.rep0, fixed: r.fixed || 0, km: r.km };
+  if (r) {
+    const state = r.rep > REP_OK ? 'bad' : r.fixed ? 'fixed' : 'ok';
+    const keep = fixes[k], skipped = keep ? pts.map((_, i) => i).filter(i => !keep.includes(i)) : [];
+    return { state, rep: r.rep || 0, rep0: r.rep0, fixed: r.fixed || 0, km: r.km, skipped, at: state === 'bad' ? retrace(r.coords).at : [] };
+  }
   if (pending.has(k)) return { state: 'pending' };
   if (failed.has(k)) return { state: 'failed' };
   return { state: 'none' };
 }
+
+// Cuánto falta (ms) para volver a pedir una ruta que falló; 0 si ya se puede
+export function retryIn(pts) {
+  const f = failed.get(keyOf(pts));
+  return f ? Math.max(0, f.t + f.wait - Date.now()) : 0;
+}
+// «Reintentar ahora»: olvida la espera de una ruta que falló
+export function forgetFail(pts) { failed.delete(keyOf(pts)); }
 
 function pump() {
   while (active < 2 && queue.length) {

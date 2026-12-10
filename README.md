@@ -18,6 +18,10 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
 
+## Qué hay de nuevo en la v31.1
+
+- **Revisión de caminatas** (abrir la app con `?revisar`): ahora pide las rutas de a una. Si el servicio gratuito de rutas se ocupa, espera y reintenta de verdad, con una cuenta regresiva y un botón «Reintentar ahora». Antes pedía todas juntas, el servicio las rechazaba y las de otras ciudades nunca se volvían a pedir. Los paseos con ⚠️ dicen cerca de qué puntos repiten, y «Copiar resultados» copia la lista en texto para pegarla en el chat.
+
 ## Qué hay de nuevo en la v31
 
 - **Ciudades, fechas y alojamiento** ahora es una pantalla propia. Se abre desde Inicio, tiene una flecha para volver y una tarjeta por ciudad con sus fechas y su hotel. Podés cargar el alojamiento de cada ciudad sin cambiar de ciudad en el mapa; «Señalar en mapa» te lleva a la ciudad correcta y después vuelve a esta pantalla. Ahí también están «Agregar otra ciudad», el aviso «Un viaje, varios destinos» y el de visitas que quedaron fuera de las fechas.

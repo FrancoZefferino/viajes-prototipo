@@ -611,6 +611,9 @@ input.err, select.err { border-color: var(--danger) !important; box-shadow: 0 0 
 .auditlist li .small { display: block; margin-left: 24px; }
 .auditlist li.bad .small { color: #B42318; font-weight: 600; }
 .auditlist li.fixed .small { color: #8A4B0B; }
+.auditlist li.failed .small, .auditlist li.none .small, .auditlist li.pending .small { color: var(--muted); }
+.auditacts { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+.audittxt { width: 100%; margin-top: 8px; font: 12px/1.4 ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
 
 /* ---------- v20: día que termina temprano ---------- */
 .elist { border: 1px solid var(--line); border-radius: 10px; background: #fff; max-height: 52vh; overflow: auto; }

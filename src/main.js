@@ -8,7 +8,7 @@ import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, LEVELS, PRIO_TXT, PRIO_HI
 import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN } from './lib/optimizer.js';
 import { syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, cutFromTexts } from './lib/trip.js';
 import { autoPlanSteps } from './lib/autoplan.js';
-import { requestRoute, setOnUpdate, geocode, routeInfo } from './lib/routing.js';
+import { requestRoute, setOnUpdate, geocode, routeInfo, routeStatus, retryIn, forgetFail } from './lib/routing.js';
 import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, esc, distKm } from './lib/utils.js';
 import { loadPhotos, setPhotoCity, loadThumbs, thumbOf, cityPhotoOf, loadCityPhoto } from './lib/photos.js';
 import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity } from './map.js';
@@ -1898,6 +1898,13 @@ window.App = {
     UI.pickHotel = l ? l.id : true; UI.walkFrom = null; toMapScreen(true); renderBanner(); toast(isMobile() ? 'Tocá en el mapa donde está tu alojamiento' : 'Hacé clic en el mapa');
   },
   clearHotel(id) { const l = S.trip.legs.find(x => x.id === id); if (l) l.hotel = null; UI.hotelEditing = false; save(); refresh(); },
+  // revisión de caminatas (?revisar)
+  auditRetry() { AUDIT_LIST.forEach(x => { if (routeInfo(x.pts).state === 'failed') forgetFail(x.pts); }); if (AUDIT_DRAW) AUDIT_DRAW(); },
+  auditCopy() {
+    const show = () => { const b = $('#auditcopy'); if (b) { b.innerHTML = `<textarea class="audittxt" readonly rows="8"></textarea>`; const t = b.querySelector('textarea'); t.value = AUDIT_TXT; t.select(); } };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(AUDIT_TXT).then(() => toast('Resultados copiados: pegalos en el chat'), show);
+    else show();
+  },
   wizard: openWizard,
   mustToggle() { WZ.open = !WZ.open; renderMust(); },
   mustCat(c) { WZ.cat = c; renderMust(); },
@@ -2025,23 +2032,48 @@ function backFromMap() {
    Pide la ruta a pie de cada caminata de todas las ciudades con el servicio real y muestra cuáles están bien,
    cuáles la app tuvo que corregir sola (volvían sobre sus pasos) y cuáles siguen con problemas. */
 function openAudit() {
-  const list = CITIES.filter(c => c.ready).flatMap(c => cityItems(c.id).filter(it => it.path && !it.virtual).map(it => ({ c, it })));
-  list.forEach(({ it }) => requestRoute(ptsOf(it)));
-  const ICON = { ok: ic('circle-check'), fixed: ic('wrench'), bad: ic('triangle-alert'), failed: ic('circle-x'), pending: ic('hourglass'), none: ic('hourglass') };
-  const draw = () => {
-    const el = $('#audit'); if (!el) return;
-    const rows = list.map(x => ({ ...x, r: routeInfo(ptsOf(x.it)) }));
-    const n = st => rows.filter(x => x.r.state === st).length, wait = n('pending') + n('none');
-    const txt = r => r.state === 'ok' ? `bien${r.rep > 0.02 ? ` (repite ${Math.round(r.rep * 1000)} m: cruces)` : ''}`
-      : r.state === 'fixed' ? `corregida sola: salteó ${r.fixed} punto${r.fixed > 1 ? 's' : ''} (repetía ${Math.round((r.rep0 || 0) * 1000)} m)`
-      : r.state === 'bad' ? `repite ${Math.round(r.rep * 1000)} m: hay que revisarla` : r.state === 'failed' ? 'no se pudo pedir la ruta (se reintenta)' : 'calculando…';
-    el.innerHTML = `<p class="auditsum">${wait ? `${ic('hourglass')} Faltan ${wait} de ${rows.length}… ` : ''}${ic('circle-check')} ${n('ok')} bien · ${ic('wrench')} ${n('fixed')} corregidas solas · ${ic('triangle-alert')} ${n('bad')} con problemas${n('failed') ? ` · ${ic('circle-x')} ${n('failed')} sin respuesta` : ''}</p>`
-      + CITIES.filter(c => c.ready).map(c => `<h3>${esc(c.name)}</h3><ul class="auditlist">${rows.filter(x => x.c === c).map(x => `<li class="${x.r.state}">${ICON[x.r.state]} <b>${esc(x.it.name)}</b> <span class="small">${txt(x.r)}</span></li>`).join('')}</ul>`).join('');
-    if (wait || n('failed')) setTimeout(draw, 1500);
+  const list = CITIES.filter(c => c.ready).flatMap(c => cityItems(c.id).filter(it => it.path && !it.virtual).map(it => ({ c, it, pts: ptsOf(it) })));
+  // De a una caminata por vez: el servicio gratuito de rutas rechaza los pedidos si llegan muchos juntos.
+  // Si una falla, se espera a que se pueda reintentar (sin mandar otras) y se vuelve a pedir esa misma.
+  const GAP = 1200;
+  let last = 0, timer = null;
+  const feed = rows => {
+    if (routeStatus().pending || Date.now() - last < GAP) return;
+    const fails = rows.filter(x => x.r.state === 'failed');
+    const next = fails.find(x => retryIn(x.pts) === 0) || (!fails.length && rows.find(x => x.r.state === 'none'));
+    if (next) { last = Date.now(); requestRoute(next.pts); }
   };
-  openModal(`<h2>${ic('search')} Revisión de caminatas</h2><p class="small">Pido la ruta a pie de cada caminata de todas las ciudades y reviso que no vuelva sobre sus pasos. Tarda un par de minutos.</p><div id="audit"></div>`, 'wide');
+  const ICON = { ok: ic('circle-check'), fixed: ic('wrench'), bad: ic('triangle-alert'), failed: ic('circle-x'), pending: ic('hourglass'), none: ic('hourglass') };
+  const near = x => {   // puntos de la caminata (contados desde 1) cerca de donde la ruta repite
+    const kx = 111320 * Math.cos(x.pts[0].lat * Math.PI / 180), ky = 110540;
+    return x.pts.map((p, i) => x.r.at.some(([lng, lat]) => Math.hypot((lng - p.lng) * kx, (lat - p.lat) * ky) < 150) ? i + 1 : 0).filter(Boolean);
+  };
+  const nums = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : String(a[0]);
+  const txt = x => {
+    const r = x.r;
+    if (r.state === 'ok') return `bien${r.rep > 0.02 ? ` (repite ${Math.round(r.rep * 1000)} m: cruces)` : ''}`;
+    if (r.state === 'fixed') return `corregida sola: salteó ${r.fixed} punto${r.fixed > 1 ? 's' : ''} (repetía ${Math.round((r.rep0 || 0) * 1000)} m)`;
+    if (r.state === 'bad') { const n = near(x); return `repite ${Math.round(r.rep * 1000)} m${n.length ? ` cerca de ${n.length > 1 ? 'los puntos' : 'el punto'} ${nums(n)} (de ${x.pts.length})` : ''}: hay que revisarla`; }
+    if (r.state === 'failed') { const s = Math.ceil(retryIn(x.pts) / 1000); return s ? `el servicio de rutas está ocupado: reintento en ${s} s` : 'reintentando…'; }
+    return r.state === 'pending' ? 'calculando…' : 'en espera';
+  };
+  const draw = () => {
+    const el = $('#audit'); if (!el) { clearTimeout(timer); return; }
+    const rows = list.map(x => ({ ...x, r: routeInfo(x.pts) }));
+    feed(rows);
+    const n = st => rows.filter(x => x.r.state === st).length, wait = n('pending') + n('none') + n('failed');
+    AUDIT_TXT = rows.map(x => `${x.c.name} · ${x.it.id} · ${x.r.state}${x.r.state === 'bad' ? ` · repite ${Math.round(x.r.rep * 1000)} m · puntos ${near(x).join(',') || '?'} de ${x.pts.length}` : ''}${x.r.state === 'fixed' ? ` · salteó ${x.r.skipped.map(i => i + 1).join(',') || x.r.fixed} de ${x.pts.length} · repetía ${Math.round((x.r.rep0 || 0) * 1000)} m` : ''}`).join('\n');
+    el.innerHTML = `<p class="auditsum">${wait ? `${ic('hourglass')} Faltan ${wait} de ${rows.length}… ` : `${ic('circle-check')} Listo. `}${n('ok')} bien · ${n('fixed')} corregidas solas · ${n('bad')} con problemas</p>
+      <div class="auditacts">${n('failed') ? `<button class="btn sm line" onclick="App.auditRetry()">${ic('repeat', 15)} Reintentar ahora</button>` : ''}<button class="btn sm line" onclick="App.auditCopy()">${ic('file-text', 15)} Copiar resultados</button></div>`;
+    $('#auditlist').innerHTML = CITIES.filter(c => c.ready).map(c => `<h3>${esc(c.name)}</h3><ul class="auditlist">${rows.filter(x => x.c === c).map(x => `<li class="${x.r.state}">${ICON[x.r.state]} <b>${esc(x.it.name)}</b> <span class="small">${txt(x)}</span></li>`).join('')}</ul>`).join('');
+    if (wait) timer = setTimeout(draw, 1000);
+    AUDIT_DRAW = draw;
+  };
+  AUDIT_LIST = list;
+  openModal(`<h2>${ic('search')} Revisión de caminatas</h2><p class="small">Pido la ruta a pie de cada caminata de todas las ciudades, de a una, y reviso que no vuelva sobre sus pasos. Tarda varios minutos: dejá esta ventana abierta.</p><div id="audit"></div><div id="auditcopy"></div><div id="auditlist"></div>`, 'wide');
   draw();
 }
+let AUDIT_TXT = '', AUDIT_LIST = [], AUDIT_DRAW = null;
 
 /* ---------------- inicio ---------------- */
 initMap($('#map'), {
