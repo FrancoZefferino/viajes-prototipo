@@ -141,7 +141,7 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
 .hopt:hover { border-color: var(--accent); }
 .hotelsel { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
 .hotelsel small { display: block; color: var(--muted); font-size: 12px; }
-.hicon { width: 34px; height: 34px; border-radius: 9px; background: #142D38; display: flex; align-items: center; justify-content: center; flex: none; }
+.hicon { width: 34px; height: 34px; border-radius: 9px; color: #fff; background: #142D38; display: flex; align-items: center; justify-content: center; flex: none; }
 .daytabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; padding-bottom: 2px; }
 .daytab { flex: none; text-align: left; border: 1px solid var(--line); background: var(--card); border-radius: 11px; padding: 7px 11px; min-width: 86px; }
 .daytab b { display: flex; align-items: center; gap: 6px; }
@@ -1038,8 +1038,11 @@ h2 .ic.ai { color: var(--magic); }
 .qcard .qch { margin-left: -2px; }
 .sumcard h3 { margin-bottom: 12px; }
 .sumcols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.sumcol { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 2px 6px; text-align: center; }
-.sumcol + .sumcol { border-left: 1px solid var(--line); }
+.sumcol { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 2px 6px 4px; border-radius: 14px; background: none; color: inherit; font: inherit; text-align: center; transition: background .15s; }
+.sumcol:hover { background: var(--soft); }
+.sumcol:active { background: var(--soft); transform: scale(.98); }
+.sumch { position: absolute; top: 3px; right: 3px; color: #94A3B8; }
+.sumcol + .sumcol::before { content: ''; position: absolute; left: -1px; top: 2px; bottom: 2px; width: 1px; background: var(--line); }
 .sumic { flex: none; width: 34px; height: 34px; border-radius: 11px; display: flex; align-items: center; justify-content: center; }
 .sumic.g { background: var(--ok-soft); color: var(--ok); }
 .sumic.v { background: var(--magic-soft); color: var(--magic); }
@@ -1083,6 +1086,21 @@ h2 .ic.ai { color: var(--magic); }
 .prow.pplan { margin: 0 0 6px; background: linear-gradient(120deg, #F4F1FF 0%, #EEF0FE 100%); border-color: var(--magic-line); box-shadow: none; }
 .prow.pplan .pic { background: var(--magic); color: #fff; }
 .prow.pplan .ptx b { color: var(--magic-ink); font-weight: 800; }
+
+/* Ciudades, fechas y alojamiento */
+.pagehead.back { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
+.pagehead.back h2 { font-size: 21px; line-height: 1.15; }
+.backbtn { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--card); color: var(--ink); display: flex; align-items: center; justify-content: center; box-shadow: var(--sh-1); border: 1px solid rgba(20,45,56,.05); }
+.backbtn:active { transform: scale(.94); }
+.destcard .legrow { padding: 0; border: 0; background: none; margin-bottom: 12px; }
+.destcard .legrow .grow b { font-size: 16px; }
+.desthotel { padding-top: 12px; border-top: 1px solid var(--line); }
+.desthotel h4 { display: flex; align-items: center; gap: 7px; margin: 0 0 10px; font-size: 13.5px; font-weight: 700; color: var(--text-2); }
+.desthotel h4 .ic { color: var(--accent); }
+.desthotel .btn.block { width: 100%; }
+.hotelsel.pending .hicon { background: #FFF1E2; color: #D9730D; }
+.hotelsel.pending b { color: var(--warn); }
+.hlinks { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
 
 /* ---------- celular ---------- */
 @media (max-width: 900px) {

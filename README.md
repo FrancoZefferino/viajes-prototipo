@@ -18,6 +18,13 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
 
+## Qué hay de nuevo en la v31
+
+- **Ciudades, fechas y alojamiento** ahora es una pantalla propia. Se abre desde Inicio, tiene una flecha para volver y una tarjeta por ciudad con sus fechas y su hotel. Podés cargar el alojamiento de cada ciudad sin cambiar de ciudad en el mapa; «Señalar en mapa» te lleva a la ciudad correcta y después vuelve a esta pantalla. Ahí también están «Agregar otra ciudad», el aviso «Un viaje, varios destinos» y el de visitas que quedaron fuera de las fechas.
+- **Mi viaje** arranca directo en «Tu itinerario» (ciudades, días y tarjetas de cada día), sin las tarjetas de ciudades y alojamiento.
+- **Inicio**: las tres columnas del «Resumen del viaje» se tocan. Días lleva a Ciudades, fechas y alojamiento; lugares lleva a Mi viaje; hotel lleva directo a buscar el alojamiento de la primera ciudad que lo necesita. El «Siguiente paso» de alojamiento hace lo mismo.
+- Arreglo: el ícono de la cama en la tarjeta del hotel se veía como un cuadrado oscuro.
+
 ## Qué hay de nuevo en la v30
 
 Ajustes de Inicio, Perfil y Mapa para que queden como la propuesta (el motor que arma los recorridos no cambió).

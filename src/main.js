@@ -226,9 +226,11 @@ function renderBadges() {
   document.querySelectorAll('[data-cityname]').forEach(b => { b.innerHTML = cn; });
   const nPl = new Set(S.assign.filter(a => a.day < S.trip.days).map(a => a.id)).size || '', nTk = S.tickets.length || '';
   document.querySelectorAll('[data-badge]').forEach(b => { b.textContent = b.dataset.badge === 'bTrip' ? nPl : nTk; });
-  document.querySelectorAll('.tabs button, .bnav button').forEach(b => b.classList.toggle('active', b.dataset.tab === UI.tab));
+  const cur = UI.tab === 'dest' ? 'home' : UI.tab;   // «Ciudades, fechas y alojamiento» cuelga de Inicio
+  document.querySelectorAll('.tabs button, .bnav button').forEach(b => b.classList.toggle('active', b.dataset.tab === cur));
   const app = document.querySelector('.app');
-  SECTIONS.forEach(([k]) => app.classList.toggle('scr-' + k, k === UI.tab));
+  SECTIONS.forEach(([k]) => app.classList.toggle('scr-' + k, k === cur));
+  app.classList.toggle('scr-dest', UI.tab === 'dest');
   app.classList.toggle('sheet-open', !!UI.sheet && UI.tab === 'map');
 }
 function renderPanel() {
@@ -236,6 +238,7 @@ function renderPanel() {
   else if (UI.tab === 'map') { if (UI.exTab === 'walks') renderWalks(); else renderExplore(); }
   else if (UI.tab === 'trip') renderTrip();
   else if (UI.tab === 'profile') renderProfile();
+  else if (UI.tab === 'dest') renderDest();
   else renderTickets();
 }
 function renderOverlay() { renderFilters(); renderDaybar(); renderLegend(); renderBanner(); }
@@ -329,7 +332,7 @@ function renderWalks() {
 
 /* ---------------- MI VIAJE ---------------- */
 let HRES = [];
-// Lista de ciudades del viaje con sus fechas (en Mi viaje y al armar un viaje nuevo)
+// Lista de ciudades del viaje con sus fechas (al armar un viaje nuevo)
 function legsHtml(legs, ctx) {
   return `<div class="legs">${legs.map((l, i) => `<div class="legrow">
       <span class="legdot" style="background:${legColor(i)}"></span>
@@ -339,13 +342,32 @@ function legsHtml(legs, ctx) {
     </div>`).join('')}</div>
     <button class="btn sm line block addcity" onclick="App.legAdd('${ctx}')">＋ Agregar otra ciudad</button>`;
 }
-// Tarjeta «Ciudades y fechas» (se ve en Mi viaje y en Planificación inteligente)
-function citiesCard() {
-  const t = S.trip, outside = S.assign.filter(a => a.day >= t.days).length;
-  return `<div class="card"><h3>${ic('map-pin')} Ciudades y fechas</h3>${legsHtml(t.legs, 'trip')}
-    ${isMulti() ? infoCard('map-pin', 'Un viaje, varios destinos', 'Organizá las visitas de cada ciudad en un único itinerario. Los traslados entre ciudades no están incluidos en el cálculo actual.', 'El día que cambiás de ciudad incluye las dos: primero lo que hacés en una y después en la otra.') : ''}
-    ${outside ? `<div class="flag warn">${ic('triangle-alert')} ${outside} visita(s) quedaron en días que ya no forman parte del viaje. <button class="link" onclick="App.dropOutside()">Quitarlos</button></div>` : ''}
-  </div>`;
+/* ---------------- CIUDADES, FECHAS Y ALOJAMIENTO ---------------- */
+// Una tarjeta por ciudad del viaje, con sus fechas y su alojamiento. Se abre desde Inicio (no es una sección de la barra).
+function hotelBlock(l) {
+  const ed = UI.hotelEditing === l.id;
+  if (l.hotel && !ed) return `<div class="hotelsel"><div class="hicon">${ic('bed-double')}</div><div class="grow"><b>${esc(l.hotel.label)}</b><small>Podés arrastrar el ícono de la cama en el mapa para ajustar la ubicación.</small></div></div>
+    <div class="row"><button class="btn sm line" onclick="App.hotelEdit('${l.id}')">Cambiar</button><button class="btn sm line" onclick="App.clearHotel('${l.id}')">Quitar</button></div>`;
+  if (!ed) return `<div class="hotelsel pending"><div class="hicon">${ic('bed-double')}</div><div class="grow"><b>Hotel pendiente</b><small>Con tu hotel, cada día sale y vuelve de donde dormís.</small></div></div>
+    <button class="btn sm line block" onclick="App.hotelEdit('${l.id}')">${ic('plus', 16)} Agregar alojamiento</button>`;
+  return `<div class="hsearch"><input id="hq" placeholder="Dirección o nombre del hotel" onkeydown="if(event.key==='Enter')App.searchHotel()"><button class="btn sm" onclick="App.searchHotel()">Buscar</button></div>
+    <div id="hres"></div>
+    <div class="hlinks"><button class="link" onclick="App.pickHotel('${l.id}')">${ic('map-pin', 15)} Señalar en mapa</button><button class="link" onclick="App.hotelCancel()">Cancelar</button></div>`;
+}
+function renderDest() {
+  const t = S.trip, legs = [...t.legs].sort((a, b) => a.start.localeCompare(b.start)), outside = S.assign.filter(a => a.day >= t.days).length;
+  $('#pbody').innerHTML = `
+  <div class="pagehead back"><button class="backbtn" onclick="App.tab('home')" aria-label="Volver al inicio">${ic('chevron-left', 22)}</button><h2>Ciudades, fechas y alojamiento</h2></div>
+  ${legs.map(l => `<div class="card destcard" id="dest_${l.id}">
+    <div class="legrow"><span class="legdot" style="background:${legColor(t.legs.indexOf(l))}"></span>
+      <div class="grow"><b>${esc(cityName(l.city))}</b><small>${fmtRange(l)} · ${legLen(l)} día${legLen(l) > 1 ? 's' : ''}</small></div>
+      <button class="btn sm line" onclick="App.legDates('trip','${l.id}')">Fechas</button>
+      ${legs.length > 1 ? `<button class="link sm danger" onclick="App.legRemove('trip','${l.id}')">Quitar</button>` : ''}</div>
+    <div class="desthotel"><h4>${ic('bed-double', 17)} Alojamiento</h4>${hotelBlock(l)}</div>
+  </div>`).join('')}
+  <button class="btn sm line block addcity" onclick="App.legAdd('trip')">＋ Agregar otra ciudad</button>
+  ${isMulti() ? infoCard('map-pin', 'Un viaje, varios destinos', 'Organizá las visitas de cada ciudad en un único itinerario. Los traslados entre ciudades no están incluidos en el cálculo actual.', 'El día que cambiás de ciudad incluye las dos: primero lo que hacés en una y después en la otra.') : ''}
+  ${outside ? `<div class="flag warn" style="margin-top:12px">${ic('triangle-alert')} ${outside} visita(s) quedaron en días que ya no forman parte del viaje. <button class="link" onclick="App.dropOutside()">Quitarlos</button></div>` : ''}`;
 }
 /* ---------------- INICIO ---------------- */
 // Primera pantalla: foto de la ciudad con el viaje, qué hacer ahora y un resumen
@@ -361,7 +383,7 @@ function tripFacts() {
 }
 function nextStep(f) {
   if (!f.places) return { icon: 'sparkles', title: 'Armá tu itinerario', text: 'Elegí qué te gusta y dejá que la planificación inteligente organice tus días.', btn: 'Crear mi itinerario', act: 'App.wizard()', magic: true };
-  if (f.noHotel) return { icon: 'bed-double', title: 'Cargá tu alojamiento', text: f.noHotel > 1 ? `Faltan ${f.noHotel} alojamientos. Con ellos, cada día sale y vuelve de donde dormís.` : 'Con tu hotel, la app calcula de dónde salís cada mañana y adónde volvés.', btn: 'Agregar alojamiento', act: "App.tab('trip')" };
+  if (f.noHotel) return { icon: 'bed-double', title: 'Cargá tu alojamiento', text: f.noHotel > 1 ? `Faltan ${f.noHotel} alojamientos. Con ellos, cada día sale y vuelve de donde dormís.` : 'Con tu hotel, la app calcula de dónde salís cada mañana y adónde volvés.', btn: 'Agregar alojamiento', act: 'App.hotelNext()' };
   if (f.needTk) return { icon: 'ticket', title: 'Comprá tus entradas', text: `${f.needTk} lugar${f.needTk === 1 ? '' : 'es'} de tu itinerario ${f.needTk === 1 ? 'necesita' : 'necesitan'} entrada. Reservá el horario y evitá las colas.`, btn: 'Ver entradas', act: "App.tab('tickets')" };
   return { icon: 'circle-check', title: 'Tu viaje está listo', text: 'Revisá el recorrido de tu primer día: horarios, traslados y paradas.', btn: 'Ver el Día 1', act: 'App.openDay(0)' };
 }
@@ -369,7 +391,7 @@ function renderHome() {
   const f = tripFacts(), c = S.trip.city, u = cityPhotoOf(c), ns = nextStep(f);
   const nMap = ITEMS.filter(it => it.cat !== 'paseo').length;
   const card = (cls, tab, icon, title, sub) => `<button class="qcard ${cls}" onclick="App.tab('${tab}')"><span class="qic">${ic(icon, 22)}</span><span class="qtx"><b>${title}</b><small>${sub}</small></span>${ic('chevron-right', 14, 'qch')}</button>`;
-  const stat = (cls, icon, big, small, warn) => `<div class="sumcol"><span class="sumic ${cls}">${ic(icon, 18)}</span><span class="sumtx"><b class="${warn ? 'warn' : ''}">${big}</b><small>${small}</small></span></div>`;
+  const stat = (cls, icon, big, small, act, warn) => `<button class="sumcol" onclick="${act}"><span class="sumic ${cls}">${ic(icon, 18)}</span><span class="sumtx"><b class="${warn ? 'warn' : ''}">${big}</b><small>${small}</small></span>${ic('chevron-right', 13, 'sumch')}</button>`;
   const hotel = f.noHotel ? (f.noHotel === f.legs.length ? 'Hotel pendiente' : `Faltan ${f.noHotel}`) : 'Hotel cargado';
   $('#pbody').innerHTML = `
   <section class="hero" id="hero">${u ? heroImg(u) : ''}<div class="herofade"></div>
@@ -383,12 +405,12 @@ function renderHome() {
     ${card('', 'trip', 'briefcase', 'Mi viaje', 'Itinerario, lugares y organización')}
     ${card('', 'profile', 'sliders-horizontal', 'Preferencias', 'Ajustá tu viaje a tu estilo')}
   </div>
-  ${card('wide', 'trip', 'map-pin', 'Ciudades y fechas', 'Gestioná tu destino y la duración del viaje')}
+  ${card('wide', 'dest', 'map-pin', 'Ciudades, fechas y alojamiento', 'Tus ciudades, fechas y hotel')}
   <div class="card sumcard"><h3>${ic('chart-no-axes-column-increasing', 18)} Resumen del viaje</h3>
     <div class="sumcols">
-      ${stat('g', 'calendar-days', `${f.days} día${f.days === 1 ? '' : 's'}`, 'Duración')}
-      ${stat('v', 'map-pin', `${f.places} lugar${f.places === 1 ? '' : 'es'}`, 'En tu viaje')}
-      ${stat('o', 'bed-double', hotel, 'Alojamiento', !!f.noHotel)}
+      ${stat('g', 'calendar-days', `${f.days} día${f.days === 1 ? '' : 's'}`, 'Duración', "App.tab('dest')")}
+      ${stat('v', 'map-pin', `${f.places} lugar${f.places === 1 ? '' : 'es'}`, 'En tu viaje', "App.tab('trip')")}
+      ${stat('o', 'bed-double', hotel, 'Alojamiento', f.noHotel ? 'App.hotelNext()' : "App.tab('dest')", !!f.noHotel)}
     </div>
   </div>
   <button class="nextstrip ${ns.magic ? 'magic' : ''}" onclick="${ns.act}" aria-label="${esc(ns.btn)}"><span class="nxic">${ic(ns.icon, 22)}</span><span class="nxbody"><b>Siguiente paso</b><small>${ns.title}</small></span><span class="nxgo">${ic('arrow-right', 20)}</span></button>`;
@@ -439,16 +461,7 @@ function savePref() {
 }
 
 function renderTrip() {
-  const t = S.trip, hotel = curHotel();
-  const hotelBox = hotel && !UI.hotelEditing
-    ? `<div class="hotelsel"><div class="hicon">${ic('bed-double')}</div><div class="grow"><b>${esc(hotel.label)}</b><small>Podés arrastrar el ícono de la cama en el mapa para ajustar la ubicación.</small></div></div>
-       <div class="row"><button class="btn sm line" onclick="App.hotelEdit()">Cambiar</button><button class="btn sm line" onclick="App.clearHotel()">Quitar</button></div>`
-    : `<div class="hsearch"><input id="hq" placeholder="Dirección o nombre del hotel" onkeydown="if(event.key==='Enter')App.searchHotel()"><button class="btn sm" onclick="App.searchHotel()">Buscar</button></div>
-       <div id="hres"></div>
-       <button class="link" onclick="App.pickHotel()">${ic('map-pin', 15)} Señalar en mapa</button>`;
   $('#pbody').innerHTML = `
-  ${citiesCard()}
-  <div class="card"><h3>${ic('bed-double')} Alojamiento${isMulti() ? ' en ' + esc(city().name) : ''}</h3>${hotelBox}</div>
   <div id="timeline"></div>
   ${infoCard('route', '¿Cómo optimizamos tu recorrido?', 'Easy Tripsy analiza distintas combinaciones de visitas, teniendo en cuenta los horarios de apertura, tus reservas y preferencias. Así reduce los desplazamientos innecesarios y te ayuda a aprovechar mejor el tiempo.', 'Los tiempos de transporte público son estimados.')}
   <p style="text-align:center"><button class="link danger" onclick="App.reset()">Borrar mi viaje y empezar de cero</button></p>`;
@@ -1017,7 +1030,8 @@ function calOk() {
   afterLegsChange();
   closeModal(true);
   if (adding) { switchCity(cityId); UI.view = 'all'; goToCity(); }
-  UI.tab = 'trip'; refresh({ fit: adding });
+  if (UI.tab !== 'dest') UI.tab = 'trip';
+  refresh({ fit: adding });
   toast(adding ? `${cityName(cityId)} agregada a tu viaje (${fmtRange({ start: c.s, end: c.e })})` : `Fechas de ${cityName(cityId)} actualizadas${r.out ? ` · ${r.out} lugar(es) quedaron fuera de las fechas` : ''}`, 3800);
 }
 // después de cambiar las ciudades o fechas del viaje
@@ -1063,7 +1077,7 @@ function openCityMenu() {
       <span class="small">${l.city === S.trip.city ? 'En el mapa' : 'Ver en el mapa ' + ic('chevron-right', 14)}</span></button>`).join('')}</div>
     <div class="stack" style="margin-top:14px">
       <button class="btn block line" onclick="App.legAdd('trip')">＋ Agregar otra ciudad</button>
-      <button class="btn block line" onclick="App.close();App.tab('trip')">Cambiar fechas</button>
+      <button class="btn block line" onclick="App.close();App.tab('dest')">Cambiar fechas</button>
       <button class="btn block line" onclick="App.newTrip()">Empezar un viaje nuevo</button>
     </div>`, 'pop');
 }
@@ -1121,7 +1135,7 @@ function openWizard() {
   openModal(`<h2>${ic('sparkles', 22, 'ai')} Crear mi itinerario</h2>
     <p class="small">Generamos un itinerario según tus preferencias. Después podés ajustarlo: agregar, quitar o mover visitas de día.</p>
     <div class="wtrip">${S.trip.legs.map(l => `<span>${ic('map-pin')} <b>${esc(cityName(l.city))}</b> ${fmtRange(l)}</span>`).join('')}
-      <button class="link sm" onclick="App.close();App.tab('trip')">Cambiar fechas</button></div>
+      <button class="link sm" onclick="App.close();App.tab('dest')">Cambiar fechas</button></div>
     ${isMulti() ? `<p class="small" style="margin:4px 0 0">Cada ciudad se planifica en sus días. El día que cambiás de ciudad, las visitas se reparten entre las dos.</p>` : ''}
     <h3>Días a planificar</h3>
     <div class="wdays">${wdays.map(j => `<div class="wday ${j.n ? 'has' : ''}" data-k="${j.k}"><label class="wdhead"><input type="checkbox" class="w_day" value="${j.k}" ${j.on ? 'checked' : ''} onchange="App.wdayNote()">
@@ -1620,6 +1634,7 @@ window.App = {
   tab(t) {
     if (t === 'explore' || t === 'walks') { UI.exTab = t === 'walks' ? 'walks' : 'places'; t = 'map'; }
     UI.tab = t; UI.sheet = false; UI.backTab = null;
+    if (t !== 'dest') UI.hotelEditing = false;
     renderBadges(); renderPanel(); $('#pbody').scrollTop = 0;
     if (t === 'map') [60, 320].forEach(ms => setTimeout(resizeMap, ms));
   },
@@ -1847,23 +1862,42 @@ window.App = {
   },
   dropOutside() { S.assign = S.assign.filter(a => a.day < S.trip.days); save(); refresh(); },
   searchHotel() {
+    const l = S.trip.legs.find(x => x.id === UI.hotelEditing); if (!l) return;
     const q = ($('#hq').value || '').trim();
     if (q.length < 3) return toast('Escribí la dirección o el nombre del hotel');
     $('#hres').innerHTML = '<div class="small">Buscando…</div>';
-    geocode(q, city()).then(list => {
+    const c = getCity(l.city);
+    geocode(q, c).then(list => {
       HRES = list;
+      if (!$('#hres')) return;
       $('#hres').innerHTML = list.length ? list.map((r, i) => `<button class="hopt" onclick="App.chooseHotel(${i})">${ic('map-pin')} ${esc(r.label)}</button>`).join('')
-        : `<div class="small">No se encontraron resultados para esta dirección. Probá con calle, número y "${esc(city().name)}".</div>`;
-    }).catch(() => { $('#hres').innerHTML = '<div class="small">No se pudo buscar. Probá marcarlo con un clic en el mapa.</div>'; });
+        : `<div class="small">No se encontraron resultados para esta dirección. Probá con calle, número y "${esc(c.name)}".</div>`;
+    }).catch(() => { if ($('#hres')) $('#hres').innerHTML = '<div class="small">No se pudo buscar. Probá marcarlo con un clic en el mapa.</div>'; });
   },
   chooseHotel(i) {
-    const r = HRES[i];
-    curLeg().hotel = { lat: r.lat, lng: r.lng, label: r.label.split(',').slice(0, 3).join(',') };
-    UI.hotelEditing = false; save(); refresh({ fit: true }); toast('Alojamiento guardado');
+    const r = HRES[i], l = S.trip.legs.find(x => x.id === UI.hotelEditing); if (!r || !l) return;
+    l.hotel = { lat: r.lat, lng: r.lng, label: r.label.split(',').slice(0, 3).join(',') };
+    UI.hotelEditing = false; save(); refresh({ fit: l.city === S.trip.city }); toast('Alojamiento guardado');
   },
-  hotelEdit() { UI.hotelEditing = true; renderPanel(); },
-  pickHotel() { UI.pickHotel = true; UI.walkFrom = null; toMapScreen(true); renderBanner(); toast(isMobile() ? 'Tocá en el mapa donde está tu alojamiento' : 'Hacé clic en el mapa'); },
-  clearHotel() { curLeg().hotel = null; UI.hotelEditing = false; save(); refresh(); },
+  // «Agregar» / «Cambiar» el alojamiento de una ciudad: abre la búsqueda en su tarjeta
+  hotelEdit(id) {
+    UI.hotelEditing = id; renderPanel();
+    const q = $('#hq'); if (q) { q.scrollIntoView({ block: 'center' }); q.focus({ preventScroll: true }); }
+  },
+  hotelCancel() { UI.hotelEditing = false; renderPanel(); },
+  // desde Inicio (resumen o «Siguiente paso»): va a la primera ciudad que no tiene alojamiento
+  hotelNext() {
+    const l = [...S.trip.legs].sort((a, b) => a.start.localeCompare(b.start)).find(x => !x.hotel);
+    UI.tab = 'dest'; UI.sheet = false; UI.backTab = null; UI.hotelEditing = l ? l.id : false;
+    renderBadges(); renderPanel(); $('#pbody').scrollTop = 0;
+    if (l) { const q = $('#hq'); if (q) { q.scrollIntoView({ block: 'center' }); q.focus({ preventScroll: true }); } }
+  },
+  pickHotel(id) {
+    const l = S.trip.legs.find(x => x.id === id) || curLeg();
+    if (l && l.city !== S.trip.city) { switchCity(l.city); if (UI.cityFilter) UI.cityFilter = l.city; UI.view = 'all'; save(); goToCity(); refresh({ fit: true }); }
+    UI.pickHotel = l ? l.id : true; UI.walkFrom = null; toMapScreen(true); renderBanner(); toast(isMobile() ? 'Tocá en el mapa donde está tu alojamiento' : 'Hacé clic en el mapa');
+  },
+  clearHotel(id) { const l = S.trip.legs.find(x => x.id === id); if (l) l.hotel = null; UI.hotelEditing = false; save(); refresh(); },
   wizard: openWizard,
   mustToggle() { WZ.open = !WZ.open; renderMust(); },
   mustCat(c) { WZ.cat = c; renderMust(); },
@@ -2014,7 +2048,8 @@ initMap($('#map'), {
   openItem: id => handleItemClick(id, false),
   onMapClick(p) {
     if (!UI.pickHotel) { App.clearSel(); return; }   // un clic en el mapa vacío desmarca el lugar marcado
-    curLeg().hotel = { lat: p.lat, lng: p.lng, label: 'Ubicación marcada en el mapa' };
+    const hl = S.trip.legs.find(x => x.id === UI.pickHotel) || curLeg();
+    hl.hotel = { lat: p.lat, lng: p.lng, label: 'Ubicación marcada en el mapa' };
     UI.pickHotel = false; UI.hotelEditing = false; backFromMap(); save(); refresh(); toast('Alojamiento marcado');
   },
   onHotelMoved(p) { const l = curLeg(); l.hotel = { ...l.hotel, lat: p.lat, lng: p.lng }; save(); refresh(); toast('Ubicación del alojamiento ajustada'); },
