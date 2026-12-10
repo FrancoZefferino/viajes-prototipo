@@ -141,5 +141,5 @@ export const WALKS = [
   w('montjuic', 'Montjuïc: de Plaça d\'Espanya al castillo', 'Montjuïc', 2.4, 70,
     'Escalinatas y escaleras mecánicas hasta el MNAC, la Fundació Miró y los jardines, hasta el castillo.',
     'Hacela de subida en sentido inverso si preferís: el teleférico baja al puerto.',
-    [[41.3750, 2.1491], [41.3725, 2.1505], [41.3712, 2.1517], [41.3685, 2.1533], [41.3686, 2.1600], [41.3660, 2.1630], [41.3637, 2.1664]]),
+    [[41.3750, 2.1491], [41.3725, 2.1505], [41.3712, 2.1517], [41.3685, 2.1533], [41.3686, 2.1600], [41.3637, 2.1664]]),
 ];

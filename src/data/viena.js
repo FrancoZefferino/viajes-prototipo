@@ -133,5 +133,5 @@ export const WALKS = [
   w('belvedere', 'De San Carlos al Belvedere', 'Belvedere,_Vienna', 1.0, 30,
     'De la iglesia barroca por los jardines del Belvedere hasta el palacio superior.',
     'Entrá a los jardines por el Belvedere Inferior y subí hasta El beso.',
-    [[48.1982, 16.3720], [48.1965, 16.3755], [48.1950, 16.3780], [48.1935, 16.3795], [48.1916, 16.3809]]),
+    [[48.1982, 16.3720], [48.1965, 16.3755], [48.1950, 16.3780], [48.1916, 16.3809]]),
 ];

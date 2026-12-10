@@ -169,7 +169,7 @@ export const WALKS = [
   w('castello', 'Castello: por la Riva degli Schiavoni a los Giardini', 'Castello_(Venice)', 1.9, 50,
     'El paseo frente a la laguna, el Arsenal y las calles con ropa colgada de Via Garibaldi, hasta los jardines.',
     'La vista de San Giorgio desde la Riva es de las más lindas.',
-    [[45.4337, 12.3410], [45.4335, 12.3440], [45.4333, 12.3475], [45.4335, 12.3500], [45.4310, 12.3540], [45.4290, 12.3570]]),
+    [[45.4337, 12.3410], [45.4335, 12.3440], [45.4335, 12.3500], [45.4310, 12.3540], [45.4290, 12.3570]]),
   w('frari', 'De Rialto a los Frari por San Polo', 'San_Polo', 0.9, 30,
     'Por el mercado y los campos de San Polo hasta la gran basílica gótica.',
     'Hay muchos carteles amarillos "Per Rialto" y "Per S. Marco" que guían.',

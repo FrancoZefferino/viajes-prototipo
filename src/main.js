@@ -2032,7 +2032,10 @@ function backFromMap() {
    Pide la ruta a pie de cada caminata de todas las ciudades con el servicio real y muestra cuáles están bien,
    cuáles la app tuvo que corregir sola (volvían sobre sus pasos) y cuáles siguen con problemas. */
 function openAudit() {
-  const list = CITIES.filter(c => c.ready).flatMap(c => cityItems(c.id).filter(it => it.path && !it.virtual).map(it => ({ c, it, pts: ptsOf(it) })));
+  // ?revisar=roma,londres revisa solo esas ciudades (por id o por nombre); ?revisar solo, todas
+  const want = (new URLSearchParams(location.search).get('revisar') || '').split(',').map(x => norm(x.trim())).filter(Boolean);
+  const CS = CITIES.filter(c => c.ready && (!want.length || want.includes(c.id) || want.includes(norm(c.name))));
+  const list = CS.flatMap(c => cityItems(c.id).filter(it => it.path && !it.virtual).map(it => ({ c, it, pts: ptsOf(it) })));
   // De a una caminata por vez: el servicio gratuito de rutas rechaza los pedidos si llegan muchos juntos.
   // Si una falla, se espera a que se pueda reintentar (sin mandar otras) y se vuelve a pedir esa misma.
   const GAP = 1200;
@@ -2065,7 +2068,7 @@ function openAudit() {
     AUDIT_TXT = rows.map(x => `${x.c.name} · ${x.it.id} · ${x.r.state}${x.r.state === 'bad' ? ` · repite ${Math.round(x.r.rep * 1000)} m · puntos ${near(x).join(',') || '?'} de ${x.pts.length}` : ''}${x.r.state === 'fixed' ? ` · salteó ${x.r.skipped.map(i => i + 1).join(',') || x.r.fixed} de ${x.pts.length} · repetía ${Math.round((x.r.rep0 || 0) * 1000)} m` : ''}`).join('\n');
     el.innerHTML = `<p class="auditsum">${wait ? `${ic('hourglass')} Faltan ${wait} de ${rows.length}… ` : `${ic('circle-check')} Listo. `}${n('ok')} bien · ${n('fixed')} corregidas solas · ${n('bad')} con problemas</p>
       <div class="auditacts">${n('failed') ? `<button class="btn sm line" onclick="App.auditRetry()">${ic('repeat', 15)} Reintentar ahora</button>` : ''}<button class="btn sm line" onclick="App.auditCopy()">${ic('file-text', 15)} Copiar resultados</button></div>`;
-    $('#auditlist').innerHTML = CITIES.filter(c => c.ready).map(c => `<h3>${esc(c.name)}</h3><ul class="auditlist">${rows.filter(x => x.c === c).map(x => `<li class="${x.r.state}">${ICON[x.r.state]} <b>${esc(x.it.name)}</b> <span class="small">${txt(x)}</span></li>`).join('')}</ul>`).join('');
+    $('#auditlist').innerHTML = CS.map(c => `<h3>${esc(c.name)}</h3><ul class="auditlist">${rows.filter(x => x.c === c).map(x => `<li class="${x.r.state}">${ICON[x.r.state]} <b>${esc(x.it.name)}</b> <span class="small">${txt(x)}</span></li>`).join('')}</ul>`).join('');
     if (wait) timer = setTimeout(draw, 1000);
     AUDIT_DRAW = draw;
   };
