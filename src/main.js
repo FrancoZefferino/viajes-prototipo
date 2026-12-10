@@ -145,8 +145,7 @@ $('#app').innerHTML = `
     <header class="phead">
       <div class="logo"><button class="logo-mark" onclick="App.cityMenu()" title="Easy Tripsy · tu viaje y sus ciudades" aria-label="Easy Tripsy: abrir las ciudades de tu viaje"><img src="logo-96.png" alt="Easy Tripsy" width="52" height="52"></button>
         <div><button class="citybtn" id="cityBtn" onclick="App.cityMenu()" title="Ciudades de tu viaje"></button><small>Datos de ejemplo</small></div>
-        <button class="btn sm magic" onclick="App.wizard()">${ic('sparkles')} Automático</button>
-        <button class="gear" onclick="App.settings()" title="Ajustes y preferencias" aria-label="Ajustes">${ic('settings')}</button></div>
+        <button class="gear" onclick="App.settings()" title="Menú: ajustes y preferencias" aria-label="Menú: ajustes y preferencias">${ic('menu', 22)}</button></div>
       <nav class="tabs">
         <button data-tab="explore" onclick="App.tab('explore')">Explorar</button>
         <button data-tab="walks" onclick="App.tab('walks')">Caminatas</button>
@@ -242,7 +241,6 @@ function renderBanner() {
 function renderExplore() {
   $('#pbody').innerHTML = `
     <div class="search"><input id="q" type="search" placeholder="Buscar un lugar…" value="${esc(UI.q)}" oninput="App.search(this.value)"></div>
-    <p class="small hint-top">Pasá el cursor por un lugar para verlo en el mapa; con un clic (o un toque) queda marcado. Tocá su ícono en el mapa para ver fotos y elegir el día. Los lugares sin día se ven en gris.</p>
     <div id="elist"></div>`;
   renderExploreList();
 }
@@ -273,8 +271,8 @@ function renderWalks() {
     ['walkLong', 'Caminatas largas', '2 km o más', WALKS.filter(w => !isShortWalk(w))],
   ];
   const mine = S.customWalks.map(c => BY_ID[c.id]).filter(it => it && it.city === S.trip.city);
-  let html = `<div class="card tipcard"><b>${ic('footprints')} Las caminatas no se arman solas ni aparecen en el mapa hasta que las marcás.</b>
-    <div class="small">Prendé el interruptor para verlas todas en el mapa, o abrí una y elegí el día para sumarla a tu viaje con un click: ahí se pinta con el color de ese día.</div></div>`;
+  let html = `<div class="card tipcard"><h3>${ic('footprints', 22)} Descubrí la ciudad a pie</h3>
+    <p>Activá «Ver en el mapa» para explorar las caminatas disponibles. Elegí tu favorita y asignale un día para sumarla a tu itinerario.</p></div>`;
   for (const [key, title, hint, list] of groups) {
     html += `<div class="group"><div class="ghead"><span class="dot" style="background:${CATS.paseo.color}"></span>${ic('footprints')} ${title} <small>${hint} · ${list.length}</small>
       <label class="switch" title="Mostrar en el mapa"><input type="checkbox" ${S.filters[key] ? 'checked' : ''} onchange="App.filter('${key}')"><span></span><em>Ver en el mapa</em></label></div>
@@ -313,10 +311,10 @@ function renderTrip() {
        <div class="row"><button class="btn sm line" onclick="App.hotelEdit()">Cambiar</button><button class="btn sm line" onclick="App.clearHotel()">Quitar</button></div>`
     : `<div class="hsearch"><input id="hq" placeholder="Dirección o nombre del hotel" onkeydown="if(event.key==='Enter')App.searchHotel()"><button class="btn sm" onclick="App.searchHotel()">Buscar</button></div>
        <div id="hres"></div>
-       <button class="link" onclick="App.pickHotel()">o marcalo con un clic en el mapa</button>`;
+       <button class="link" onclick="App.pickHotel()">${ic('map-pin', 15)} Señalar en mapa</button>`;
   $('#pbody').innerHTML = `
-  <div class="card cta"><div><b>¿No sabés por dónde empezar?</b><small>Te armo un viaje según lo que te gusta y después lo cambiás a tu manera.</small></div>
-    <button class="btn magic" onclick="App.wizard()">${ic('sparkles')} Armar automático</button></div>
+  <div class="card cta"><div class="ctahead"><span class="ctaicon">${ic('sparkles', 26)}</span><div><h3>Tu viaje, a tu medida.</h3><p>Elegí qué te gusta y dejá que la IA organice el resto.</p></div></div>
+    <button class="btn block magic" onclick="App.wizard()">${ic('sparkles')} Crear mi itinerario ${ic('arrow-right')}</button></div>
   <div class="card"><h3>${ic('map-pin')} Ciudades y fechas</h3>${legsHtml(t.legs, 'trip')}
     ${isMulti() ? `<p class="small" style="margin:8px 0 0">El día que cambiás de ciudad tiene las dos: primero lo que hacés en una y después en la otra. El traslado no se muestra.</p>` : ''}
     ${outside ? `<div class="flag warn">${ic('triangle-alert')} ${outside} lugar(es) quedaron en días que ya no forman parte del viaje. <button class="link" onclick="App.dropOutside()">Quitarlos</button></div>` : ''}
@@ -345,7 +343,7 @@ function renderTimeline() {
     ${UI.view === 'all' || UI.view === 'none' ? allDaysSummary() : dayTimeline(d)}`;
 }
 function allDaysSummary() {
-  if (!S.assign.length) return `<div class="card empty">Todavía no marcaste lugares. Tocá un punto gris en el mapa y elegí el día, o usá <b>${ic('sparkles')} Armar automático</b>.</div>`;
+  if (!S.assign.length) return `<div class="card empty">Todavía no marcaste lugares. Tocá un punto gris en el mapa y elegí el día, o usá <b>Crear mi itinerario</b>.</div>`;
   let lastLeg = null;
   return listPlans().map(p => { const j = jour(p.d), head = isMulti() && j.legId !== lastLeg ? `<button class="sumcity" onclick="App.cityFilter('${j.city}')" title="Ver solo ${esc(cityName(j.city))}">${ic('map-pin')} ${esc(cityName(j.city))} <small>${fmtRange(legOf(p.d))}</small></button>` : ''; lastLeg = j.legId; return head + `<div class="sumday" onclick="App.view(${p.d})">
     <span class="swatch" style="background:${dayColor(p.d)}"></span>
@@ -403,10 +401,10 @@ function dayTimeline(d) {
     if (blkRow) flags.push(`<span class="flag warn">${ic('lock')} Para entrar: ${blkRow}</span>`);
     if (s.fixed != null && !tkSame.length) flags.push(`<span class="flag ok">${ic('clock')} Hora indicada: ${fmt(s.fixed)}</span>`);
     let status;
-    if (tkSame.length) status = tkSame.map(t => it.cat === 'excursion' ? `<span class="flag ok">${ic('bus')} Tu excursión: salida ${t.time} · ${esc(t.provider)}</span>` : `<span class="flag ok">${ic('ticket')} Tu entrada: ${t.time} · ${esc(t.provider)}</span>`).join(' ');
+    if (tkSame.length) status = tkSame.map(t => `<div class="suggest"><span class="flag ok">${it.cat === 'excursion' ? `${ic('bus')} Tu excursión: salida ${t.time}` : `${ic('ticket')} Tu entrada: ${t.time}`} · ${esc(t.provider)}</span><button class="btn sm ghost" onclick="App.ticket('${t.id}')">Ver entrada</button></div>`).join('');
     else if (it.cat === 'excursion') status = `<div class="suggest"><span class="small">${ic('train-front')} Por tu cuenta: ~${fmtDur(it.access.min)} en ${esc(it.access.label)}</span><button class="btn sm" onclick="App.compare('${it.id}')">Excursiones organizadas</button></div>`;
     else if (s.outside) status = `<span class="small">Sin entrada: lo ves desde afuera.</span>`;
-    else if (it.ticket) status = `<div class="suggest"><span class="small">Entrada sugerida: <b>${fmt(Math.ceil(s.start / 30) * 30)}</b></span><button class="btn sm" onclick="App.compare('${it.id}')">Ver entradas</button></div>`;
+    else if (it.ticket) status = `<div class="suggest"><span class="small">Entrada sugerida: <b>${fmt(Math.ceil(s.start / 30) * 30)}</b></span><button class="btn sm" onclick="App.compare('${it.id}')">Comprar entrada</button></div>`;
     else if (it.virtual) status = `<span class="flag free">${ic('footprints')} Parte de “${esc(root.name)}” (${km(it.km)}): los lugares que quedan en su camino se visitan durante la caminata, sin volver sobre tus pasos</span>`;
     else if (it.cat === 'paseo') status = `<span class="flag free">${ic('footprints')} ${it.custom ? 'Caminata creada por vos' : walkTag(it)} de ${km(it.km)}</span>`;
     else if (it.meal) status = `<span class="flag free">${ic('utensils')} Ubicado en horario de comida</span>`;
@@ -595,7 +593,9 @@ function openItem(id, fly) {
     <p class="desc">${it.desc}</p>
     <div id="popDays"></div>
     <div class="actions">
-      ${it.cat === 'excursion' ? `<button class="btn" onclick="App.compare('${id}')">${ic('bus')} Ver excursiones organizadas</button>` : it.ticket ? `<button class="btn" onclick="App.compare('${id}')">${ic('ticket')} Ver entradas</button>` : ''}
+      ${(() => { const mine = S.tickets.filter(t => t.placeId === id).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+        if (mine.length && (it.ticket || it.cat === 'excursion')) return `<button class="btn" onclick="App.ticket('${mine[0].id}')">${ic('ticket')} Ver entrada</button>`;
+        return it.cat === 'excursion' ? `<button class="btn" onclick="App.compare('${id}')">${ic('bus')} Ver excursiones organizadas</button>` : it.ticket ? `<button class="btn" onclick="App.compare('${id}')">${ic('ticket')} Comprar entrada</button>` : ''; })()}
       ${!it.path && !it.custom && it.cat !== 'excursion' ? `<button class="btn line" onclick="App.walkFrom('${id}')">${ic('footprints')} Caminar desde acá hasta…</button>` : ''}
       ${it.custom ? `<button class="btn line danger" onclick="App.deleteWalk('${id}')">Eliminar caminata</button>` : ''}
     </div>
@@ -682,7 +682,7 @@ function afterAssignChange(id, d) {
   if (fixed && d != null) { toast(`${BY_ID[id].name} → ${dlab(d)}. Ese día está cerrado: quedó «Solo por fuera»`, 4200); return; }
   if (d != null) {
     const tk = S.tickets.find(t => t.placeId === id && dIdx(t.date, t.placeId) !== d && !S.tickets.some(x => x.placeId === id && dIdx(x.date, x.placeId) === d));
-    toast(tk ? `${ic('triangle-alert')} Marcado el ${dlab(d)}, pero tu entrada es para otra fecha` : `${BY_ID[id].name} → ${dlab(d)}`);
+    toast(tk ? `Marcado el ${dlab(d)}, pero tu entrada es para otra fecha` : `${BY_ID[id].name} → ${dlab(d)}`);
   }
 }
 function afterOptChange(id) { save(); refresh(); if (OPEN_ID === id) renderPopDays(id); }
@@ -790,7 +790,7 @@ function pfSave() {
     if (NT && NT.legs.length) { finishNewTrip(NT.legs, null); return; }
     applyCity(S.trip.city); applyInterestFilters(prof());
     save(); closeModal(true); goToCity(); refresh();
-    toast('¡Listo! Marcá lugares en el mapa o probá «Automático».', 3800);
+    toast('¡Listo! Marcá lugares en el mapa o usá «Crear mi itinerario».', 3800);
     return;
   }
   applyInterestFilters(prof());
@@ -914,7 +914,7 @@ function finishNewTrip(legs, p) {
   NT = null;
   save(); closeModal(true); goToCity(); refresh();
   const names = sorted.map(l => cityName(l.city));
-  toast(`Nuevo viaje: ${names.join(', ')}. Armalo a mano o con ${ic('sparkles')} Automático.`, 3800);
+  toast(`Nuevo viaje: ${names.join(', ')}. Armalo a mano o con «Crear mi itinerario».`, 3800);
 }
 // Botón de la ciudad (arriba): ver otra ciudad del viaje, editar fechas o empezar otro viaje
 function openCityMenu() {
@@ -981,7 +981,7 @@ function openWizard() {
   });
   WZ.days = Object.fromEntries(wdays.map(j => [j.k, j]));
   const sel = (k, v) => `<select id="w_${k}">${[0, 1, 2, 3, 4].map(n => `<option ${n === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
-  openModal(`<h2>${ic('sparkles', 22, 'ai')} Armar mi viaje automáticamente</h2>
+  openModal(`<h2>${ic('sparkles', 22, 'ai')} Crear mi itinerario</h2>
     <p class="small">Te propongo un viaje según lo que te gusta. Después lo cambiás como quieras: marcar, desmarcar o mover lugares de día.</p>
     <div class="wtrip">${S.trip.legs.map(l => `<span>${ic('map-pin')} <b>${esc(cityName(l.city))}</b> ${fmtRange(l)}</span>`).join('')}
       <button class="link sm" onclick="App.close();App.tab('trip')">Cambiar fechas</button></div>
@@ -1004,7 +1004,7 @@ function openWizard() {
     <div id="mustbox"></div>
     <h3>Ritmo</h3><div class="radios">${radios('w_pace', PACE_TXT, p.pace)}</div>
     <div class="prefnote small">Estado físico <b>${p.fitness}/10</b> · ${PRIO_TXT[p.priority]}. <button class="link" onclick="App.close();App.editTripPrefs()">Cambiar</button></div>
-    <button class="btn block magic" id="wgo" style="margin-top:12px" onclick="App.runWizard()">Armar mi viaje</button>`, 'wide');
+    <button class="btn block magic" id="wgo" style="margin-top:12px" onclick="App.runWizard()">Crear mi itinerario</button>`, 'wide');
   renderMust(); wdayNote();
 }
 // Aviso debajo de los días elegidos: qué se arma, qué queda como está y qué se reemplaza

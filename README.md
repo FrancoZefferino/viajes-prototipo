@@ -18,6 +18,16 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: ⚙️ → *Borrar datos de prueba*.
 
+## Qué hay de nuevo en la v25
+
+- **Encabezado más limpio**: sale el botón «Automático» que estaba al lado de la ciudad y la rueda de ajustes pasa a ser el ícono de **tres rayas** (menú).
+- **«Crear mi itinerario»**: la tarjeta de Mi viaje ahora dice «Tu viaje, a tu medida.» con el botón violeta «Crear mi itinerario». El mismo nombre se usa en el asistente y en los avisos.
+- **«Señalar en mapa»** reemplaza a «o marcalo con un click en el mapa» en Alojamiento.
+- **Comprar entrada / Ver entrada**: si todavía no compraste la entrada del lugar, el botón dice «Comprar entrada» y abre las ofertas (Civitatis y demás); si ya la compraste, dice «Ver entrada» y abre tu entrada, igual que en la pestaña Entradas. Vale tanto en el recorrido del día como en la ficha del lugar.
+- **«Descubrí la ciudad a pie»**: nueva tarjeta en Caminatas, en lugar del aviso de que no se arman solas.
+- Se quitó el texto «Pasá el cursor por un lugar…» de Explorar.
+- Dos avisos mostraban código de íconos en vez de texto; ya están corregidos.
+
 ## Qué hay de nuevo en la v24
 
 Rediseño visual (sin cambiar cómo funciona nada):

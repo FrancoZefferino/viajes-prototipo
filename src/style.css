@@ -112,9 +112,6 @@ p { margin: 8px 0; }
 .field input, .field select { border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; background: #fff; color: var(--ink); font-size: 14.5px; min-height: 42px; width: 100%; }
 input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-.card.cta { display: flex; align-items: center; gap: 12px; background: linear-gradient(135deg, #F1EEFD, #fff0f6); border-color: #DDD5F8; }
-.card.cta > div { flex: 1; }
-.card.cta small { display: block; color: var(--muted); font-size: 12.5px; }
 .empty { text-align: center; color: var(--muted); padding: 16px 8px; font-size: 13.5px; }
 .notice { font-size: 12.5px; color: var(--muted); background: var(--card); border: 1px dashed var(--line); border-radius: 10px; padding: 9px 11px; margin: 12px 0 0; }
 .flag { display: inline-block; font-size: 12px; padding: 4px 8px; border-radius: 7px; margin: 3px 0; }
@@ -126,7 +123,6 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
 
 /* ---------- explorar ---------- */
 .search input { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; font-size: 14.5px; }
-.hint-top { margin: 8px 2px 12px; }
 .group { margin-bottom: 16px; }
 .ghead { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 13.5px; margin: 0 2px 6px; }
 .ghead small { color: var(--muted); font-weight: 500; }
@@ -888,3 +884,16 @@ h2 .ic.ai { color: var(--magic); }
 
 .tabs button { font-size: 13.5px; padding: 9px 2px; }
 .badge { min-width: 17px; height: 17px; margin-left: 3px; font-size: 10.5px; }
+
+/* tarjeta «Crear mi itinerario» (IA) */
+.card.cta { display: flex; flex-direction: column; gap: 14px; padding: 18px; }
+.ctahead { display: flex; align-items: flex-start; gap: 14px; }
+.ctaicon { flex: none; width: 52px; height: 52px; border-radius: 16px; background: var(--magic); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
+.ctahead h3 { margin: 2px 0 4px; font-size: 20px; font-weight: 700; letter-spacing: -.02em; color: #26204D; }
+.ctahead p { margin: 0; color: #655F85; font-size: 15px; line-height: 1.45; }
+.card.cta .btn { gap: 10px; min-height: 50px; font-size: 16px; }
+/* tarjeta de la pestaña Caminatas */
+.tipcard { background: #E9F3F2; border: 0; box-shadow: none; padding: 18px; }
+.tipcard h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
+.tipcard h3 .ic { color: var(--accent); }
+.tipcard p { margin: 0; color: var(--text-2); font-size: 15px; line-height: 1.55; }
