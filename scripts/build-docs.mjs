@@ -27,6 +27,8 @@ await build({
 });
 fs.copyFileSync(root + 'src/style.css', out + 'style.css');
 fs.writeFileSync(out + '.nojekyll', '');
+// tipografía autoalojada (Plus Jakarta Sans)
+fs.cpSync(root + 'src/fonts', out + 'fonts', { recursive: true });
 // imágenes (logo e íconos) de /public
 const pub = root + 'public/';
 if (fs.existsSync(pub)) fs.cpSync(pub, out, { recursive: true });   // incluye /splash (imágenes de arranque del iPhone)

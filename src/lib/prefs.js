@@ -1,3 +1,4 @@
+import { ic } from './icons.js';
 // =====================================================================
 // PREFERENCIAS DEL VIAJERO
 // - Generales (S.prefs): lo que te gusta, tu estado físico (1 a 10), cómo
@@ -13,7 +14,7 @@ export const INTEREST_LABEL = {
   monumento: 'Monumentos históricos', museo: 'Museos', paseo: 'Caminatas',
   parque: 'Parques y jardines', restaurante: 'Comida (restaurantes y cafés)', tienda: 'Tiendas',
 };
-export const INTEREST_ICON = { monumento: '🏛️', museo: '🖼️', paseo: '🚶', parque: '🌳', restaurante: '🍽️', tienda: '🛍️' };
+export const INTEREST_ICON = { monumento: ic('landmark'), museo: ic('image'), paseo: ic('footprints'), parque: ic('trees'), restaurante: ic('utensils'), tienda: ic('shopping-bag') };
 export const LEVELS = { none: 'No', some: 'Algo', lots: 'Mucho' };
 
 // Cuántos lugares de cada tipo por día según cuánto te interesan

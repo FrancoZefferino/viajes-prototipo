@@ -15,7 +15,7 @@
 // - Una caminata recomendada se puede hacer en los dos sentidos, y los lugares que
 //   quedan a menos de 600 m de su trazado se visitan DURANTE la caminata (la caminata
 //   se parte en tramos): así no se camina de ida y vuelta por la misma calle.
-// - Una hora indicada (🕒) fija ese lugar a esa hora y el día se acomoda alrededor.
+// - Una hora indicada fija ese lugar a esa hora y el día se acomoda alrededor.
 // - "No antes de las…" (lo pone el armado automático cuando completa un día desde una hora):
 //   ese lugar no empieza antes de esa hora; lo que ya tenías ocupa el rato anterior.
 // - "Solo por fuera": visita corta, sin entrada y sin importar el horario.

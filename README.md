@@ -18,6 +18,16 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: ⚙️ → *Borrar datos de prueba*.
 
+## Qué hay de nuevo en la v24
+
+Rediseño visual (sin cambiar cómo funciona nada):
+
+- **Paleta unificada**: fondo `#F6F8FA`, tarjetas blancas, texto `#142D38`, secundario `#64748B`. Todas las acciones principales pasan a **verde azulado `#0F766E`** (antes había botones negros, azules, violetas y degradé rosa). El **violeta `#7357E8` queda reservado solo para la inteligencia artificial** (el armado automático). Los colores de los días no cambian, porque el mapa los necesita; el color de los museos pasó de violeta a azul marino para no confundirse con el de la IA.
+- **Tipografía Plus Jakarta Sans** en toda la app (incluida en la carpeta `fonts`, no se pide a internet) y negritas más suaves: títulos 24 px, secundarios 17–19 px, texto 15 px, información adicional 13 px.
+- **Sin emojis**: todo pasó a íconos [Lucide](https://lucide.dev) (licencia ISC), dibujados en línea. Los íconos de las categorías, las advertencias, los diálogos, las flechas y el marcador de «Cortar día» también.
+- **Tarjetas** con bordes casi invisibles, esquinas de 16 a 20 px y sombras muy suaves; los elementos flotantes del mapa (filtros, selector de días, «Ver mapa») llevan una sombra algo más marcada.
+- Las pestañas ahora son un control segmentado, y «Cortar día» pasó de violeta a verde azulado.
+
 ## Qué hay de nuevo en la v23
 
 - **Las caminatas ya no se arman solas**: el armado automático y «imprescindibles» ya no las incluyen (se superponían con los lugares y los demás días). Las sumás vos con un click desde la pestaña **Caminatas**: abrís una y tocás el día.

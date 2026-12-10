@@ -10,6 +10,7 @@ import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { ITEMS, BY_ID, GREY, dayColor, filterOn } from './data/index.js';
 import { getCity } from './data/cities.js';
+import { ic } from './lib/icons.js';
 import { ICONS, iconKey } from './data/icons.js';
 import { getRoute } from './lib/routing.js';
 import { S, UI } from './lib/state.js';
@@ -322,7 +323,7 @@ function drawBadges(plans) {
       el.className = 'cut-mk';
       el.style.setProperty('--c', color);
       el.title = `Pausa de ${fmt(p.sim.cut.a)} a ${fmt(p.sim.cut.b)}`;
-      el.textContent = '✂️';
+      el.innerHTML = ic('scissors', 14);
       badges.push(new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([(a.lng + B.lng) / 2, (a.lat + B.lat) / 2]).addTo(map));
     }
   }

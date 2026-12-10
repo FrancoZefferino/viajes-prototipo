@@ -12,15 +12,16 @@ import * as LISBOA from './lisboa.js';
 import * as MUNICH from './munich.js';
 import { getRoute } from '../lib/routing.js';
 import { distKm } from '../lib/utils.js';
+import { ic } from '../lib/icons.js';
 
 export const CATS = {
-  monumento:   { label: 'Monumento histórico', plural: 'Monumentos',           color: '#8d5524', icon: '🏛️' },
-  museo:       { label: 'Museo',               plural: 'Museos',               color: '#6741d9', icon: '🖼️' },
-  parque:      { label: 'Parque o jardín',     plural: 'Parques',              color: '#2f9e44', icon: '🌳' },
-  tienda:      { label: 'Tienda',              plural: 'Tiendas',              color: '#d6336c', icon: '🛍️' },
-  restaurante: { label: 'Restaurante o café',  plural: 'Restaurantes y cafés', color: '#e8590c', icon: '🍽️' },
-  paseo:       { label: 'Caminata',            plural: 'Caminatas',            color: '#0c8599', icon: '🚶' },
-  excursion:   { label: 'Excursión de día completo', plural: 'Excursiones',    color: '#1971c2', icon: '🚆' },
+  monumento:   { label: 'Monumento histórico', plural: 'Monumentos',           color: '#8d5524', icon: ic('landmark') },
+  museo:       { label: 'Museo',               plural: 'Museos',               color: '#2B4C7E', icon: ic('image') },
+  parque:      { label: 'Parque o jardín',     plural: 'Parques',              color: '#2f9e44', icon: ic('trees') },
+  tienda:      { label: 'Tienda',              plural: 'Tiendas',              color: '#d6336c', icon: ic('shopping-bag') },
+  restaurante: { label: 'Restaurante o café',  plural: 'Restaurantes y cafés', color: '#e8590c', icon: ic('utensils') },
+  paseo:       { label: 'Caminata',            plural: 'Caminatas',            color: '#0c8599', icon: ic('footprints') },
+  excursion:   { label: 'Excursión de día completo', plural: 'Excursiones',    color: '#1971c2', icon: ic('train-front') },
 };
 
 // Caminatas cortas: menos de 2 km. Largas: 2 km o más.
