@@ -26,6 +26,7 @@ import { distKm, hm, pathLenKm, projectOnPath, subPath, islandOf, hopKm } from '
 import { getRoute, getVersion } from './routing.js';
 import { walkLimits, profileFor } from './prefs.js';
 import { jour, dIdx, hotelOf, cutOf } from './trip.js';
+import { windowOf } from './transfers.js';
 import { getCity } from '../data/cities.js';
 
 export { walkLimits };
@@ -72,7 +73,10 @@ export function makeCtx(S, d, extra = {}) {
   for (const [id, m] of Object.entries(tk)) { fixed[id] = m; delete outside[id]; } // con entrada comprada, se entra
   const dt = j ? new Date(j.date + 'T12:00:00') : dateAt(S.trip.start, d);
   for (const id of Object.keys(fixed)) delete after[id];
-  return { fixed, outside, after, wd: dt.getDay(), month: dt.getMonth() + 1, hotel: hotelOf(d), city: j && j.city, profile: profileFor(S, j && j.city), prefs: S.legPrefs || {}, startMin: extra.startMin || 0, cut: cutOf(d) };
+  // traslado entre ciudades (lib/transfers.js): el día de llegada se arma desde 2 h después; el de salida hay que terminarlo 3 h antes
+  const w = windowOf(d);
+  return { fixed, outside, after, wd: dt.getDay(), month: dt.getMonth() + 1, hotel: hotelOf(d), city: j && j.city, profile: profileFor(S, j && j.city), prefs: S.legPrefs || {},
+    startMin: Math.max(extra.startMin || 0, w.from || 0), endMax: w.out ? w.until : null, trf: w, cut: cutOf(d) };
 }
 
 function baseLeg(a, b) {
@@ -186,6 +190,9 @@ export function simulate(order, ctx, cache) {
   const nuisance = all.filter(l => l.mode === 'transit').length * TUNE.transitNuisance;
   const straightKm = all.reduce((s2, l) => s2 + l.straight, 0);
   const end = t + (b ? b.min : 0);
+  // día de salida de una ciudad: si el recorrido no termina antes de la hora límite (salida − 3 h), se castiga y se avisa
+  const overTransfer = ctx.endMax != null && its.length ? Math.max(0, end - ctx.endMax) : 0;
+  pen += overTransfer * 6;
   // día cortado: la pausa cae antes del primer paso que arranca después de que empieza la pausa
   let cutAt = -1;
   if (cut) {
@@ -193,7 +200,7 @@ export function simulate(order, ctx, cache) {
     // pasarse de la hora en que querías terminar y dejar la mañana vacía (se corre todo) se castigan un poco
     pen += Math.max(0, end - cut.e) * 3 + (t - dayStart) * 0.2;
   }
-  return { steps, back: b, travel, walkKm: walkTotal, transitLegs, straightKm, dayStart, end, cutAt, cut,
+  return { steps, back: b, travel, walkKm: walkTotal, transitLegs, straightKm, dayStart, end, cutAt, cut, endMax: ctx.endMax, overTransfer,
     cost: travel + wait * 0.25 + pen + nuisance + straightKm * TUNE.perKm };
 }
 
@@ -439,7 +446,7 @@ export function quickRouteKm(ids, hotel) { return quickRoute(ids, hotel).km; }
 const memo = new Map();
 export function planDay(ids, ctx) {
   const key = ids.join(',') + '|' + JSON.stringify(ctx.fixed) + '|' + JSON.stringify(ctx.outside) + '|' + JSON.stringify(ctx.after || {}) + '|' + (ctx.hotel ? ctx.hotel.lat + ',' + ctx.hotel.lng : '') +
-    '|' + ctx.profile.fitness + ctx.profile.priority + '|' + JSON.stringify(ctx.prefs) + '|' + ctx.wd + ctx.month + '|' + (ctx.startMin || 0) + '|' + JSON.stringify(ctx.cut || null) + '|' + (ctx.city || '') + '|' + getVersion();
+    '|' + ctx.profile.fitness + ctx.profile.priority + '|' + JSON.stringify(ctx.prefs) + '|' + ctx.wd + ctx.month + '|' + (ctx.startMin || 0) + '|' + (ctx.endMax == null ? '' : ctx.endMax) + '|' + JSON.stringify(ctx.cut || null) + '|' + (ctx.city || '') + '|' + getVersion();
   if (memo.has(key)) return memo.get(key);
   const r = orderDay(ids, ctx);
   if (memo.size > 400) memo.clear();

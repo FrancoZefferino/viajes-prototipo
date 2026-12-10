@@ -18,6 +18,15 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
 
+## Qué hay de nuevo en la v34
+
+- **Traslados entre ciudades** (⚙️ toca el motor, aprobado para esta función). En «Ciudades, fechas y alojamiento» aparece entre cada ciudad y la siguiente una tarjeta **Traslado A → B**: tipo (tren, avión, autobús, auto, barco, otro), hora de salida, día y hora de llegada (también trenes nocturnos), referencia y nota. Se guardan por viaje (`S.transfers`, lib/transfers.js).
+- **El armado automático los respeta:** no arma nada desde 3 h antes de la salida (el último día en la ciudad que dejás) ni hasta 2 h después de la llegada (el primer día en la nueva). Si lo que queda de día es poco (menos de 75 min), ese día no se arma y queda para el viaje. El día de cambio con traslado cargado ya no reparte «la mitad» a cada ciudad: lo reparten las horas.
+- **Con dos o más ciudades y sin traslado cargado**, al tocar «Generar itinerario» aparece una ventana para completarlo con **Guardar y seguir**, **Omitir traslado** o Cancelar. Si se omite, no se arman esos días (el último de la primera ciudad y el primero de la segunda; en un día de cambio, ese día) y se ven sin marcar en el asistente con el aviso «Traslado omitido».
+- **Horarios fijos:** no se puede fijar una visita ni registrar una entrada dentro del traslado (aviso «Cae dentro de tu traslado»); los márgenes de 3 h y de 2 h sí se pueden usar.
+- **Mi viaje:** el día de salida y el de llegada muestran el traslado, la hora límite o de inicio, y avisan si el recorrido termina después de la hora límite. En el asistente cada día con traslado dice hasta cuándo o desde cuándo se arma.
+- Antes: «Los traslados entre ciudades no están incluidos en el cálculo actual» (ya no).
+
 ## Qué hay de nuevo en la v33
 
 - **Páginas públicas:** «Acerca de Easy Tripsy», «Términos de uso» y «Política de privacidad» (en `docs/legal/`, fuente en `public/legal/`). Se ven en el celular y en la computadora, y tienen «← Volver a la app». Están pensadas para poder anotarse en los programas de afiliados.

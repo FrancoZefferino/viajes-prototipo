@@ -1,0 +1,91 @@
+// =====================================================================
+// TRASLADOS ENTRE CIUDADES
+// Se cargan a mano entre una ciudad y la siguiente: tipo, hora de salida, día y hora de llegada, referencia y nota.
+// Se guardan en S.transfers con la clave 'idTramoA>idTramoB' (así siguen siendo "ese traslado" aunque cambien las fechas).
+//   { type, depT, arrDate, arrT, ref, note }   → traslado cargado
+//   { skip: true }                              → la persona prefirió omitirlo (ese día no se arma solo)
+// La salida es siempre el último día del primer tramo; la llegada, ese mismo día o hasta el primer día del tramo siguiente.
+// El armado: no se asigna nada desde BUF_BEFORE antes de la salida ni hasta BUF_AFTER después de la llegada.
+// =====================================================================
+import { S } from './state.js';
+import { journeys } from './trip.js';
+import { hm, fmt } from './utils.js';
+
+export const BUF_BEFORE = 180;   // minutos antes de la salida en los que no se arma nada
+export const BUF_AFTER = 120;    // minutos después de la llegada en los que no se arma nada
+export const KINDS = [['tren', 'Tren', 'train-front'], ['avion', 'Avión', 'plane'], ['bus', 'Autobús', 'bus'], ['auto', 'Auto', 'car'], ['barco', 'Barco', 'ship'], ['otro', 'Otro', 'route']];
+export const kindOf = k => KINDS.find(x => x[0] === k) || KINDS[KINDS.length - 1];
+const TIME = /^\d{1,2}:\d{2}$/;
+
+// Pares de tramos seguidos: de uno a otro hay un traslado
+export function pairs() {
+  journeys();                                   // ordena los tramos por fecha
+  const L = S.trip.legs || [], out = [];
+  for (let i = 0; i < L.length - 1; i++) out.push({ key: L[i].id + '>' + L[i + 1].id, from: L[i], to: L[i + 1], i });
+  return out;
+}
+export const pairByKey = key => pairs().find(p => p.key === key) || null;
+export const recOf = key => (S.transfers && S.transfers[key]) || null;
+export function setTransfer(key, v) {
+  S.transfers = S.transfers || {};
+  if (v) S.transfers[key] = v; else delete S.transfers[key];
+}
+// Fechas en las que puede llegar: del día de la salida hasta el primer día del tramo siguiente
+export const arrDates = p => p.to.start > p.from.end ? [p.from.end, p.to.start] : [p.from.end];
+export function arrDateOf(p, t) {
+  const opts = arrDates(p);
+  return t && t.arrDate && t.arrDate >= opts[0] && t.arrDate <= opts[opts.length - 1] ? t.arrDate : opts[opts.length - 1];
+}
+export const hasData = t => !!(t && !t.skip && TIME.test(t.depT || '') && TIME.test(t.arrT || ''));
+export function errorOf(p, t) {
+  if (!hasData(t)) return 'Falta la hora de salida o la de llegada.';
+  return (arrDateOf(p, t) + 'T' + fmt(hm(t.arrT))) <= (p.from.end + 'T' + fmt(hm(t.depT))) ? 'La llegada tiene que ser después de la salida.' : null;
+}
+// 'ok': cargado y válido · 'skip': omitido · 'none': todavía sin cargar
+export function statusOf(p) {
+  const t = recOf(p.key);
+  return t && t.skip ? 'skip' : hasData(t) && !errorOf(p, t) ? 'ok' : 'none';
+}
+
+// Los traslados cargados, con fechas y minutos: { p, t, dep, depM, arr, arrM }
+export function active() {
+  return pairs().map(p => ({ p, t: recOf(p.key) })).filter(x => statusOf(x.p) === 'ok')
+    .map(x => ({ ...x, dep: x.p.from.end, depM: hm(x.t.depT), arr: arrDateOf(x.p, x.t), arrM: hm(x.t.arrT) }));
+}
+// Lo que pide el traslado a una jornada k: hasta qué hora se arma (salida − 3 h) y desde cuál (llegada + 2 h)
+export function windowOf(k) {
+  const w = { from: 0, until: Infinity, out: null, in: null };
+  const j = journeys()[k];
+  if (!j) return w;
+  for (const x of active()) {
+    if (x.p.from.id === j.legId && x.dep === j.date) { w.until = Math.min(w.until, x.depM - BUF_BEFORE); w.out = x; }
+    if (x.p.to.id === j.legId && x.arr === j.date) { w.from = Math.max(w.from, x.arrM + BUF_AFTER); w.in = x; }
+  }
+  return w;
+}
+// Minutos de un día en los que se está viajando (no se puede fijar ahí una visita con hora)
+export function busyOn(date) {
+  const out = [];
+  for (const x of active()) {
+    if (x.dep > date || x.arr < date) continue;
+    out.push({ a: x.dep === date ? x.depM : 0, b: x.arr === date ? x.arrM : 24 * 60, x });
+  }
+  return out;
+}
+// ¿Una visita de f a to (minutos) ese día pisa un traslado? Los márgenes de antes y después sí se pueden usar.
+export const clashOn = (date, f, to) => busyOn(date).find(b => f < b.b && b.a < to) || null;
+
+// Jornadas (k) que no se arman solas porque se omitió el traslado: el último día del primer tramo y el primero del segundo
+export function skippedDays() {
+  const ks = new Set();
+  for (const p of pairs()) {
+    if (statusOf(p) !== 'skip') continue;
+    journeys().forEach(j => { if ((j.legId === p.from.id && j.date === p.from.end) || (j.legId === p.to.id && j.date === p.to.start)) ks.add(j.k); });
+  }
+  return ks;
+}
+// Traslados sin cargar ni omitir que tocan alguno de los días que se van a armar (chosen: Set de jornadas)
+export function missingFor(chosen) {
+  return pairs().filter(p => statusOf(p) === 'none' && journeys().some(j => chosen.has(j.k) && ((j.legId === p.from.id && j.date === p.from.end) || (j.legId === p.to.id && j.date === p.to.start))));
+}
+export const lineOf = x => `${kindOf(x.t.type)[1]} ${fmt(x.depM)} → ${fmt(x.arrM)}`;

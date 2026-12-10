@@ -9,6 +9,7 @@ import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, LEVELS, PRIO_TXT, PRIO_HI
 import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN } from './lib/optimizer.js';
 import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, cutFromTexts } from './lib/trip.js';
 import { autoPlanSteps } from './lib/autoplan.js';
+import { pairs, recOf, setTransfer, arrDates, arrDateOf, errorOf, statusOf, windowOf, clashOn, skippedDays, missingFor, KINDS, kindOf, BUF_BEFORE, BUF_AFTER, lineOf } from './lib/transfers.js';
 import { requestRoute, setOnUpdate, geocode, routeInfo, routeStatus, retryIn, forgetFail } from './lib/routing.js';
 import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, esc, distKm } from './lib/utils.js';
 import { loadPhotos, setPhotoCity, loadThumbs, thumbOf, cityPhotoOf, loadCityPhoto } from './lib/photos.js';
@@ -370,17 +371,126 @@ function renderDest() {
   const t = S.trip, legs = [...t.legs].sort((a, b) => a.start.localeCompare(b.start)), outside = S.assign.filter(a => a.day >= t.days).length;
   $('#pbody').innerHTML = `
   <div class="pagehead back"><button class="backbtn" onclick="App.tab('home')" aria-label="Volver al inicio">${ic('chevron-left', 22)}</button><h2>Ciudades, fechas y alojamiento</h2></div>
-  ${legs.map(l => `<div class="card destcard" id="dest_${l.id}">
+  ${legs.map((l, li) => `<div class="card destcard" id="dest_${l.id}">
     <div class="legrow"><span class="legdot" style="background:${legColor(t.legs.indexOf(l))}"></span>
       <div class="grow"><b>${esc(cityName(l.city))}</b><small>${fmtRange(l)} · ${legLen(l)} día${legLen(l) > 1 ? 's' : ''}</small></div>
       <button class="btn sm line" onclick="App.legDates('trip','${l.id}')">Fechas</button>
       ${legs.length > 1 ? `<button class="link sm danger" onclick="App.legRemove('trip','${l.id}')">Quitar</button>` : ''}</div>
     <div class="desthotel"><h4>${ic('bed-double', 17)} Alojamiento</h4>${hotelBlock(l)}</div>
-  </div>`).join('')}
+  </div>${li < legs.length - 1 ? transferCard(pairs()[li]) : ''}`).join('')}
   <button class="btn sm line block addcity" onclick="App.legAdd('trip')">＋ Agregar otra ciudad</button>
-  ${isMulti() ? infoCard('map-pin', 'Un viaje, varios destinos', 'Organizá las visitas de cada ciudad en un único itinerario. Los traslados entre ciudades no están incluidos en el cálculo actual.', 'El día que cambiás de ciudad incluye las dos: primero lo que hacés en una y después en la otra.') : ''}
+  ${isMulti() ? infoCard('map-pin', 'Un viaje, varios destinos', 'Organizá las visitas de cada ciudad en un único itinerario. Cargá el traslado entre una ciudad y la siguiente: el armado automático no pone visitas 3 h antes de la salida ni 2 h después de la llegada.', 'El día que cambiás de ciudad incluye las dos: primero lo que hacés en una y después en la otra.') : ''}
   ${outside ? `<div class="flag warn" style="margin-top:12px">${ic('triangle-alert')} ${outside} visita(s) quedaron en días que ya no forman parte del viaje. <button class="link" onclick="App.dropOutside()">Quitarlos</button></div>` : ''}`;
 }
+
+/* ---------------- TRASLADOS ENTRE CIUDADES ---------------- */
+const dayLong = iso => new Date(iso + 'T12:00:00').toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
+function transferCard(p) {
+  if (!p) return '';
+  const st = statusOf(p), t = recOf(p.key), A = esc(cityName(p.from.city)), B = esc(cityName(p.to.city));
+  const x = st === 'ok' ? { t, p, dep: p.from.end, depM: hm(t.depT), arr: arrDateOf(p, t), arrM: hm(t.arrT) } : null;
+  const ic1 = ic(st === 'ok' ? kindOf(t.type)[2] : 'route', 20);
+  let sub, note = '';
+  if (x) {
+    sub = `${esc(kindOf(t.type)[1])} · ${fmtDay(new Date(x.dep + 'T12:00:00'))} ${fmt(x.depM)} → ${x.arr === x.dep ? '' : fmtDay(new Date(x.arr + 'T12:00:00')) + ' '}${fmt(x.arrM)}${t.ref ? ' · ' + esc(t.ref) : ''}`;
+    note = `${ic('clock', 14)} El armado automático no pone visitas en ${A} desde las ${fmt(Math.max(0, x.depM - BUF_BEFORE))}, ni en ${B} hasta las ${fmt(x.arrM + BUF_AFTER)}${x.arr === p.to.start ? '' : ' (el día de la llegada)'}.`;
+    if (t.note) note += `<br>${ic('pencil', 14)} ${esc(t.note)}`;
+  } else if (st === 'skip') { sub = 'Omitido'; note = `${ic('triangle-alert', 14)} Sin traslado cargado, el armado automático no arma ese día. Cargalo cuando tengas los horarios.`; }
+  else { sub = 'Todavía sin cargar'; note = 'Con la hora de salida y la de llegada, el itinerario cuida ese día.'; }
+  return `<div class="card trcard ${st}" id="tr_${p.i}">
+    <div class="trhead"><span class="tricon">${ic1}</span><div class="grow"><b>Traslado ${A} → ${B}</b><small>${sub}</small></div>
+      <button class="btn sm ${st === 'ok' ? 'line' : ''}" onclick="App.trOpen('${p.key}')">${st === 'ok' ? 'Editar' : 'Cargar'}</button></div>
+    <p class="trnote">${note}</p></div>`;
+}
+// Los campos del traslado (los usa la ventana de Mis ciudades y el aviso del armado automático). pre: prefijo de los ids
+function trFields(pre, p, t) {
+  const dates = arrDates(p), cur = arrDateOf(p, t), type = (t && t.type) || 'tren';
+  return `<div class="trkinds">${KINDS.map(([k, name, icon]) => `<label class="trkind"><input type="radio" name="${pre}Type" value="${k}" ${k === type ? 'checked' : ''}><span>${ic(icon, 20)}<em>${name}</em></span></label>`).join('')}</div>
+    <div class="trtimes"><label class="field">Salida<input type="time" id="${pre}Dep" step="300" value="${t && t.depT ? fmt(hm(t.depT)) : ''}"></label>
+    <label class="field">Llegada<input type="time" id="${pre}Arr" step="300" value="${t && t.arrT ? fmt(hm(t.arrT)) : ''}"></label></div>
+    ${dates.length > 1 ? `<label class="field">Día de llegada<select id="${pre}ArrD">${dates.map(d => `<option value="${d}" ${d === cur ? 'selected' : ''}>${esc(dayLong(d))}${d === p.from.end ? ' (el mismo día)' : ''}</option>`).join('')}</select></label>` : ''}`;
+}
+function trRead(pre, p, base) {
+  const q = id => document.getElementById(pre + id);
+  const ty = document.querySelector(`input[name=${pre}Type]:checked`);
+  const t = { ...(base || {}), type: ty ? ty.value : 'tren', depT: q('Dep') ? q('Dep').value : '', arrT: q('Arr') ? q('Arr').value : '' };
+  t.arrDate = q('ArrD') ? q('ArrD').value : arrDates(p)[0];
+  delete t.skip;
+  return t;
+}
+let TR = null;
+function openTransfer(key) {
+  const p = pairs().find(x => x.key === key); if (!p) return;
+  const t = recOf(key) && !recOf(key).skip ? recOf(key) : null;
+  TR = { key };
+  openModal(`<h2>${ic('route', 22)} Traslado a ${esc(cityName(p.to.city))}</h2>
+    <p class="small">De ${esc(cityName(p.from.city))} a ${esc(cityName(p.to.city))}. Sale el <b>${esc(dayLong(p.from.end))}</b>, último día en ${esc(cityName(p.from.city))}.</p>
+    ${trFields('tr', p, t)}
+    <label class="field"><span>Referencia <small>(opcional)</small></span><input id="trRef" maxlength="60" placeholder="Reserva, tren o vuelo" value="${t && t.ref ? esc(t.ref) : ''}"></label>
+    <label class="field"><span>Nota <small>(opcional)</small></span><input id="trNote" maxlength="120" placeholder="Estación, terminal, andén…" value="${t && t.note ? esc(t.note) : ''}"></label>
+    <p class="small trwin" id="trWin"></p><div class="flag warn" id="trErr" hidden></div>
+    <div class="stack"><button class="btn block" onclick="App.trSave()">Guardar traslado</button>
+      ${t ? `<button class="btn block line dng" onclick="App.trDelete()">Eliminar traslado</button>` : `<button class="btn block line" onclick="App.trSkip()">Omitir traslado</button>`}</div>`);
+  trLive();
+  const m = $('#modal'); m.oninput = m.onchange = trLive;
+}
+// Debajo de los campos: qué horas deja libres el traslado
+function trLive() {
+  const w = $('#trWin'), e = $('#trErr'); if (!w || !TR) return;
+  const p = pairs().find(x => x.key === TR.key); if (!p) return;
+  const t = trRead('tr', p, null);
+  if (!t.depT || !t.arrT) { w.innerHTML = ''; e.hidden = true; return; }
+  const er = errorOf(p, t);
+  e.hidden = !er; e.innerHTML = er ? ic('triangle-alert') + ' ' + er : '';
+  w.innerHTML = er ? '' : `${ic('clock', 14)} En ${esc(cityName(p.from.city))} el recorrido tiene que terminar a las <b>${fmt(Math.max(0, hm(t.depT) - BUF_BEFORE))}</b> (3 h antes de salir). En ${esc(cityName(p.to.city))} se arma desde las <b>${fmt(hm(t.arrT) + BUF_AFTER)}</b> (2 h después de llegar)${arrDateOf(p, t) === p.to.start ? '' : ', cuando empiece tu primer día'}.`;
+}
+function trSave() {
+  const p = TR && pairs().find(x => x.key === TR.key); if (!p) return;
+  const base = recOf(p.key) && !recOf(p.key).skip ? recOf(p.key) : {};
+  const t = trRead('tr', p, base);
+  t.ref = ($('#trRef').value || '').trim(); t.note = ($('#trNote').value || '').trim();
+  const er = errorOf(p, t);
+  if (er) { const e = $('#trErr'); e.hidden = false; e.innerHTML = ic('triangle-alert') + ' ' + er; return; }
+  setTransfer(p.key, t); save(); closeModal(); refresh({ fit: true });
+  const n = clashingItems(p, t);
+  toast(n ? `Traslado guardado. ${n} visita${n > 1 ? 's' : ''} con hora queda${n > 1 ? 'n' : ''} dentro del viaje.` : 'Traslado guardado');
+}
+// Visitas con hora fija (entradas o «hora indicada») que quedan dentro del traslado recién cargado
+function clashingItems(p, t) {
+  const x = { dep: p.from.end, depM: hm(t.depT), arr: arrDateOf(p, t), arrM: hm(t.arrT) };
+  let n = 0;
+  for (const tk of S.tickets) if (tk.placeId && BY_ID[tk.placeId] && (tk.date === x.dep || tk.date === x.arr)) { const f = hm(tk.time); if (clashOn(tk.date, f, f + slotMin(tk.placeId))) n++; }
+  return n;
+}
+function trDelete() {
+  const p = TR && pairs().find(x => x.key === TR.key); if (!p) return;
+  setTransfer(p.key, null); save(); closeModal(); refresh({ fit: true }); toast('Traslado eliminado');
+}
+function trSkip() {
+  const p = TR && pairs().find(x => x.key === TR.key); if (!p) return;
+  setTransfer(p.key, { skip: true }); save(); closeModal(); refresh({ fit: true });
+  toast('Traslado omitido: esos días no se arman solos');
+}
+// Al pedir el armado automático con dos o más ciudades: si falta el traslado de alguna, se pide acá (o se omite y ese día no se arma)
+function askTransfers(list, done, cancel, err, vals) {
+  if (!list.length) { done(); return; }
+  const p = list[0], t = vals || null, rest = list.slice(1);
+  const A = esc(cityName(p.from.city)), B = esc(cityName(p.to.city));
+  openDialog({ icon: ic('route', 22), title: `Traslado ${A} → ${B}`,
+    text: `<p class="small" style="margin:0 0 8px">Sale el <b>${esc(dayLong(p.from.end))}</b>. Con la hora de salida y la de llegada, el itinerario no pone visitas mientras viajás.</p>
+      ${trFields('dl', p, t)}
+      ${err ? `<div class="flag warn" style="margin-top:8px">${ic('triangle-alert')} ${err}</div>` : ''}
+      <p class="small" style="margin:10px 0 0">Si lo omitís, ${p.from.end === p.to.start ? `el ${esc(dayLong(p.from.end))} (día del cambio) no se arma` : `el ${esc(dayLong(p.from.end))} y el ${esc(dayLong(p.to.start))} no se arman`}. <button class="link sm" onclick="App.dlg(null)">Cancelar</button></p>`,
+    yes: 'Guardar y seguir', no: 'Omitir traslado',
+    onYes: () => {
+      const v = trRead('dl', p, null), er = errorOf(p, v);
+      if (er) { askTransfers(list, done, cancel, er, v); return; }
+      setTransfer(p.key, v); save(); askTransfers(rest, done, cancel);
+    },
+    onNo: () => { setTransfer(p.key, { skip: true }); save(); askTransfers(rest, done, cancel); },
+    onDismiss: () => { if (cancel) cancel(); } });
+}
+
 /* ---------------- INICIO ---------------- */
 // Primera pantalla: foto de la ciudad con el viaje, qué hacer ahora y un resumen
 const joinNames = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1];
@@ -629,15 +739,24 @@ function legRow(l, fromHotel, back, tour) {
     + (l.forced ? ` <button class="link sm" onclick="App.legPref('${l.key}',null)">Traslado recomendado</button>` : '');
   return `<div class="legline">${fromHotel ? '<span class="lh">desde el alojamiento</span> ' : back ? '<span class="lh">regreso al alojamiento</span> ' : ''}${txt}${why} ${sw}</div>`;
 }
+// Avisos de un día con traslado entre ciudades (llegada o salida), también cuando el día está libre
+function trFlags(d) {
+  const tw = windowOf(d); let h = '';
+  if (tw.in) h += `<div class="flag free trflag">${ic(kindOf(tw.in.t.type)[2])} <span>Llegás de ${esc(cityName(tw.in.p.from.city))} a las <b>${fmt(tw.in.arrM)}</b>${tw.in.t.ref ? ' (' + esc(tw.in.t.ref) + ')' : ''}. El recorrido arranca a las <b>${fmt(tw.from)}</b>, 2 h después.</span></div>`;
+  if (tw.out) h += `<div class="flag free trflag">${ic(kindOf(tw.out.t.type)[2])} <span>Traslado a ${esc(cityName(tw.out.p.to.city))}: <b>${esc(lineOf(tw.out))}</b>${tw.out.t.ref ? ' (' + esc(tw.out.t.ref) + ')' : ''}. Terminá el recorrido a las <b>${fmt(Math.max(0, tw.until))}</b>, 3 h antes.</span></div>`;
+  return h;
+}
 function dayTimeline(d) {
   const p = PLANS[d], color = dayColor(d);
-  if (!p || !p.order.length) return `<div class="card empty">${dlabC(d)} libre. Tocá lugares en el mapa y elegí <b>${dlab(d)}</b>.</div>`;
+  if (!p || !p.order.length) return `${trFlags(d)}<div class="card empty">${dlabC(d)} libre. Tocá lugares en el mapa y elegí <b>${dlab(d)}</b>.</div>`;
   const r = p.sim, hotel = hotelOf(d), j = jour(d);
   let h = '';
   if (j && j.shared) {
     const both = journeys().filter(x => x.date === j.date), first = both[0], second = both[both.length - 1];
     h += `<div class="flag free switchday">${ic('repeat')} Día de cambio de ciudad: primero <b>${esc(cityName(first.city))}</b> y después <b>${esc(cityName(second.city))}</b>.${first.k !== d && PLANS[first.k] && PLANS[first.k].order.length ? ` Acá empezás cuando terminás en ${esc(cityName(first.city))} (${fmt(PLANS[first.k].sim.end)}).` : ''} El traslado no se muestra.</div>`;
   }
+  h += trFlags(d);
+  if (r.overTransfer > 0) h += `<div class="flag warn">${ic('triangle-alert')} Con este recorrido terminás a las ${fmt(r.end)}, después de las ${fmt(Math.max(0, r.endMax))} (3 h antes de tu traslado). Pasá alguna visita a otro día.</div>`;
   h += `<div class="statcard"><div class="sctitle">${esc(dayTitle(d))}</div><div class="scgrid"><div>${ic('footprints', 20)}<b>${km(r.walkKm)}</b><small>A pie</small></div><div>${ic('tram-front', 20)}<b>${r.transitLegs} ${r.transitLegs === 1 ? 'tramo' : 'tramos'}</b><small>Transporte</small></div><div>${ic('clock', 20)}<b>${fmt(r.end)}</b><small>Fin previsto</small></div></div><button class="btn line block seemapbtn" onclick="App.dayMap(${d})">${ic('map', 18)} Ver en el mapa</button></div>`;
   if (earlyDays([d], prof().pace).length && earlyCands(d).some(c => c.it.cat !== 'restaurante' && c.it.cat !== 'tienda')) h += `<div class="flag free early">${ic('clock')} Terminás temprano (a las ${fmt(r.end)}). <button class="link sm" onclick="App.early(${d})">Añadir actividades</button></div>`;
   if (r.end > 22 * 60) h += `<div class="flag warn">${ic('triangle-alert')} Jornada extensa: terminás después de las 22 h. Pasá alguna visita a otro día.</div>`;
@@ -661,6 +780,7 @@ function dayTimeline(d) {
     if (s.closedDay) flags.push(`<span class="flag warn">${ic('triangle-alert')} Cerrado ese día (cierra los ${CLOSED_TXT[tripDate(d).getDay()]})</span>`);
     if (s.offSeason) flags.push(`<span class="flag warn">${ic('triangle-alert')} Abre solo de abril a octubre</span>`);
     if (s.late) flags.push(`<span class="flag warn">${ic('triangle-alert')} ${tkSame.length ? 'Conflicto con el horario de tu entrada' : 'Conflicto con el horario que fijaste'}</span>`);
+    if (clashOn(iso(tripDate(d)), s.start, s.end)) flags.push(`<span class="flag warn">${ic('triangle-alert')} Cae dentro de tu traslado entre ciudades</span>`);
     if (s.lateClose && !s.closedDay) flags.push(`<span class="flag warn">${ic('triangle-alert')} Tiempo de visita limitado: llegás cerca del cierre</span>`);
     tkOther.forEach(t => flags.push(`<span class="flag warn">${ic('triangle-alert')} Tu entrada es para ${dIdx(t.date, t.placeId) >= 0 ? 'el ' + dlab(dIdx(t.date, t.placeId)) : 'otra fecha'} (${fmtDay(new Date(t.date + 'T12:00:00'))})</span>`));
     const blkRow = canOutside(it) && s.outside ? entryBlock(it, d, (getAssign(it.id, d) || {}).time) : '';
@@ -780,6 +900,8 @@ function fixedSlots(date, skipId) {
 // El día de cambio de ciudad, además, lo de la primera ciudad tiene que terminar antes de lo de la segunda.
 function findOverlap(placeId, date, time, outside) {
   const f = hm(time), to = f + slotMin(placeId, outside), k = dIdx(date, placeId);
+  const tb = clashOn(date, f, to);      // dentro de un traslado entre ciudades no se puede fijar una visita (los márgenes de antes y después sí)
+  if (tb) return { transfer: tb, from: f, to };
   const hit = fixedSlots(date, placeId).find(sl => {
     if (k < 0 || sl.k < 0 || sl.k === k) return f < sl.to && sl.from < to;
     return sl.k < k ? f < sl.to : sl.from < to;      // otra ciudad ese mismo día: antes (termina antes de empezar acá) o después
@@ -789,6 +911,13 @@ function findOverlap(placeId, date, time, outside) {
 // Avisa del choque; al cerrar el aviso se ejecuta again() para que la persona elija otro horario
 function warnOverlap(placeId, o, again) {
   const A = BY_ID[placeId];
+  if (o.transfer) {
+    const x = o.transfer.x;
+    openDialog({ icon: ic('route', 22), title: 'Cae dentro de tu traslado',
+      text: `<b>${esc(A.name)}</b> (${fmt(o.from)}–${fmt(o.to)}) queda dentro de tu traslado a ${esc(cityName(x.p.to.city))}: ${esc(lineOf(x))}.<br><span class="small">Podés usar el rato antes de la salida y el de después de la llegada.</span>`,
+      yes: 'Elegir otro horario', onYes: again, onNo: again });
+    return;
+  }
   openDialog({ icon: ic('alarm-clock', 22), title: 'Horarios superpuestos',
     text: `Se superponen los horarios de <b>${esc(A.name)}</b> (${fmt(o.from)}–${fmt(o.to)}) y <b>${esc(o.hit.name)}</b> (${fmt(o.hit.from)}–${fmt(o.hit.to)}) ese mismo día.${o.cross ? `<br><span class="small">Ese día primero estás en ${esc(cityName(o.cross.first))} y después en ${esc(cityName(o.cross.second))}: lo de ${esc(cityName(o.cross.second))} tiene que ser después de lo de ${esc(cityName(o.cross.first))}.</span>` : ''}<br><span class="small">No se guardó el cambio. Elegí otro horario para ${esc(A.name)}.</span>`,
     yes: 'Elegir otro horario', onYes: again, onNo: again });
@@ -807,7 +936,7 @@ function closeModal(force) {
   const m = $('#modal');
   if (!force && m.classList.contains('locked')) return;
   m.classList.remove('open'); m.classList.remove('locked'); $('#mback').classList.remove('open');
-  OPEN_ID = null; UI.askTime = null; UI.arrive = null;
+  OPEN_ID = null; UI.askTime = null; UI.arrive = null; TR = null; m.oninput = m.onchange = null;
   closeLightbox();
 }
 let OPEN_ID = null;
@@ -1271,13 +1400,18 @@ function openWizard() {
   const wdays = J0.map(j => ({ k: j.k, city: j.city, n: cnt(j.k), mine: cnt(j.k, a => !a.auto) }));
   const anyFree = wdays.some(j => !j.n);
   const q15 = m => fmt(Math.min(21 * 60, Math.ceil(m / 15) * 15));
+  const skipK = skippedDays();   // días de un traslado omitido: no se arman solos
   wdays.forEach(j => {
-    j.on = anyFree ? !j.n : true;
+    j.on = skipK.has(j.k) ? false : anyFree ? !j.n : true;
+    j.skipped = skipK.has(j.k);
     // un día con lugares tuyos se completa (desde que terminás lo tuyo); uno que armó el automático se rehace
     j.mode = j.mine ? 'fill' : 'redo';
     const P = PLANS[j.k], prev = j.k > 0 && J0[j.k - 1].date === J0[j.k].date ? PLANS[j.k - 1] : null;
     j.fillFrom = P && P.order.length ? q15(P.sim.end - (P.sim.back ? P.sim.back.min : 0)) : '13:00';
     j.dayFrom = prev && prev.order.length ? q15(prev.sim.end) : '09:30';   // día de cambio de ciudad: cuando terminás la primera
+    j.tw = windowOf(j.k);   // traslado: el día de llegada se arma desde 2 h después; el de salida, hasta 3 h antes
+    if (j.tw.from > hm(j.dayFrom)) j.dayFrom = q15(j.tw.from);
+    if (j.tw.from > hm(j.fillFrom)) j.fillFrom = q15(j.tw.from);
   });
   WZ.days = Object.fromEntries(wdays.map(j => [j.k, j]));
   const sel = (k, v) => `<select id="w_${k}">${[0, 1, 2, 3, 4].map(n => `<option ${n === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
@@ -1290,7 +1424,7 @@ function openWizard() {
     <div class="wdays">${wdays.map(j => `<div class="wday ${j.n ? 'has' : ''}" data-k="${j.k}"><label class="wdhead"><input type="checkbox" class="w_day" value="${j.k}" ${j.on ? 'checked' : ''} onchange="App.wdayNote()">
       <span><b><i style="background:${dayColor(j.k)}"></i>${dlab(j.k)}</b><small>${isMulti() ? esc(cityName(j.city)) + ' · ' : ''}${dayShort(j.k)}</small><em>${!j.n ? 'libre' : !j.mine ? `${j.n} visita${j.n > 1 ? 's' : ''} sugerida${j.n > 1 ? 's' : ''}` : `${j.n} visita${j.n > 1 ? 's' : ''}${j.mine === j.n ? ` seleccionada${j.n > 1 ? 's' : ''}` : ''}`}</em></span></label>
       <div class="wdopts">${j.n ? `<div class="mini-seg wmode" role="group"><button type="button" data-m="fill" class="${j.mode === 'fill' ? 'on' : ''}" onclick="App.wdayMode(${j.k},'fill')">Completar</button><button type="button" data-m="redo" class="${j.mode === 'redo' ? 'on' : ''}" onclick="App.wdayMode(${j.k},'redo')">Replanificar</button></div>` : ''}
-        <label class="wfrom">Desde las <input type="time" class="w_from" id="wf_${j.k}" step="900" value="${j.mode === 'fill' && j.n ? j.fillFrom : j.dayFrom}" onchange="App.wdayNote()"></label></div></div>`).join('')}</div>
+        <label class="wfrom">Desde las <input type="time" class="w_from" id="wf_${j.k}" step="900" value="${j.mode === 'fill' && j.n ? j.fillFrom : j.dayFrom}" onchange="App.wdayNote()"></label></div>${wdTrf(j)}</div>`).join('')}</div>
     <p class="small" id="wdaynote" style="margin:6px 0 0"></p>
     <h3>¿Qué te gustaría hacer? <small class="small">(máximo por día, según tus preferencias)</small></h3>
     <div class="wgrid">${AUTO_CATS.filter(k => k !== 'tienda').map(k => `<label class="wcell"><span>${CATS[k].icon} ${CATS[k].plural}</span>${sel(k, per[k])}</label>`).join('')}</div>
@@ -1306,6 +1440,29 @@ function openWizard() {
     <div class="prefnote small">Capacidad para caminar: <b>${fitnessText(p.fitness).toLowerCase()}</b> · ${PRIO_TXT[p.priority]}. <button class="link" onclick="App.close();App.editTripPrefs()">Modificar</button></div>
     <button class="btn block magic" id="wgo" style="margin-top:12px" onclick="App.runWizard()">Generar itinerario</button>`, 'wide');
   renderMust(); wdayNote();
+}
+// Después de cargar u omitir traslados con el asistente abierto: se actualizan las notas, la hora «Desde las» y las marcas de cada día
+function wizRefreshTrf() {
+  if (!WZ.days) return;
+  const sk = skippedDays();
+  Object.values(WZ.days).forEach(j => {
+    j.tw = windowOf(j.k); j.skipped = sk.has(j.k);
+    const box = document.querySelector(`.wday[data-k="${j.k}"]`); if (!box) return;
+    const old = box.querySelector('.wtrf'); if (old) old.remove();
+    box.insertAdjacentHTML('beforeend', wdTrf(j));
+    const inp = $('#wf_' + j.k);
+    if (inp && j.tw.from > hm(inp.value || '09:30')) inp.value = fmt(Math.min(21 * 60, Math.ceil(j.tw.from / 15) * 15));
+    const cb = box.querySelector('.w_day'); if (cb && j.skipped) cb.checked = false;
+  });
+  wdayNote();
+}
+// Nota de un día del asistente que tiene un traslado entre ciudades
+function wdTrf(j) {
+  const t = j.tw || {}, out = [];
+  if (t.in) out.push(`${ic(kindOf(t.in.t.type)[2], 14)} Llegás a las ${fmt(t.in.arrM)}: se arma desde las ${fmt(t.from)}.`);
+  if (t.out) out.push(`${ic(kindOf(t.out.t.type)[2], 14)} Traslado a las ${fmt(t.out.depM)}: se arma hasta las ${fmt(Math.max(0, t.until))}.`);
+  if (j.skipped) out.push(`${ic('triangle-alert', 14)} Traslado omitido: este día no se arma solo.`);
+  return out.length ? `<div class="wtrf">${out.join(' ')}</div>` : '';
 }
 // Aviso debajo de los días elegidos: qué se arma, qué queda como está y qué se reemplaza
 const wMode = k => (S.assign.some(a => a.day === k) && WZ.days && WZ.days[k] ? WZ.days[k].mode : 'redo');
@@ -1339,6 +1496,16 @@ function runWizard() {
   const chosen = new Set([...document.querySelectorAll('.w_day')].filter(x => x.checked).map(x => +x.value));
   if (!chosen.size) { toast('Seleccioná al menos un día para planificar'); return; }
   if (THINK) return;   // ya se está armando
+  // dos o más ciudades: si falta el traslado de alguna, se pide ahora (o se omite y ese día no se arma)
+  const miss = isMulti() ? missingFor(chosen) : [];
+  if (miss.length) { askTransfers(miss, () => { wizRefreshTrf(); runWizard(); }, () => {}); return; }
+  const skipNow = skippedDays(), left = [...chosen].filter(k => !skipNow.has(k));
+  if (isMulti() && skipNow.size && left.length < chosen.size) {   // lo omitido se desmarca y se sigue con el resto
+    document.querySelectorAll('.w_day').forEach(x => { if (skipNow.has(+x.value) && x.checked) x.checked = false; });
+    if (!left.length) { toast('Los días elegidos son de un traslado omitido: cargá el traslado para armarlos'); wdayNote(); return; }
+    toast('Los días de un traslado omitido no se arman');
+    runWizard(); return;
+  }
   const b = $('#wgo'); if (b) { b.disabled = true; b.textContent = 'Diseñando tu itinerario…'; }
   showThinking();
   setTimeout(() => buildWizard(chosen).catch(e => {
@@ -1391,11 +1558,12 @@ const thinkMs = days => Math.max(3500, Math.min(9000, 2500 + 1300 * days));
 async function buildWizard(chosen) {
   // "Completar": lo que ya tiene el día queda y se suma desde la hora elegida
   const fillDays = new Set([...chosen].filter(k => S.assign.some(a => a.day === k) && wMode(k) === 'fill'));
-  const fromOf = Object.fromEntries([...chosen].map(k => [k, hm(wFrom(k))]));
+  const fromOf = Object.fromEntries([...chosen].map(k => [k, Math.max(hm(wFrom(k)), windowOf(k).from || 0)]));   // el día de llegada nunca arranca antes de llegada + 2 h
   // "no antes de las…" para lo nuevo: si se completa un día, o si se eligió otra hora (no la que ya venía puesta)
   const afterOf = k => {
-    const v = wFrom(k), m = fromOf[k], j = WZ.days && WZ.days[k];
+    const v = wFrom(k), m = fromOf[k], j = WZ.days && WZ.days[k], w = windowOf(k);
     if (m <= 570) return null;
+    if (w.in && m <= w.from && !fillDays.has(k)) return null;   // arranca tarde solo por el traslado: ya lo cuida el recorrido
     if (!fillDays.has(k) && j && v === j.dayFrom && j.dayFrom !== '09:30') return null;   // día de cambio de ciudad: ya arranca después
     return v;
   };
@@ -1425,7 +1593,7 @@ async function buildWizard(chosen) {
       // la ciudad que se está mirando usa lo elegido en el formulario; las demás, sus propias preferencias
       const pd = l.city === cur ? perDay : Object.fromEntries(AUTO_CATS.map(k => [k, k === 'tienda' && !shops ? 0 : perDayFrom(profileFor(S, l.city).interests)[k]]));
       ks.forEach(k => { capOf[k] = pd; });
-      const slots = ks.map(k => ({ from: fromOf[k], keep: fillDays.has(k) ? kept.filter(a => a.day === k).map(a => a.id) : [] }));
+      const slots = ks.map(k => { const w = windowOf(k); return { from: fromOf[k], until: isFinite(w.until) ? w.until : undefined, keep: fillDays.has(k) ? kept.filter(a => a.day === k).map(a => a.id) : [] }; });
       const legMs = Math.max(1500, Math.round((window.__WZ_MS || budgetMs) * ks.length / totalDays));
       const gen = autoPlanSteps({ start: J[ks[0]].date, dates: ks.map(k => J[k].date), exclude, slots, days: ks.length, perDay: pd, pace, hotel: l.hotel || null,
         excursions: excursions.filter(id => inCity(id, l.city)), must: must.filter(id => inCity(id, l.city)),
@@ -1449,6 +1617,7 @@ async function buildWizard(chosen) {
     J.forEach(j => (byDate[j.date] ||= []).push(j.k));
     for (const ks of Object.values(byDate)) {
       if (ks.length < 2) continue;
+      if (ks.some(k => { const w = windowOf(k); return w.in || w.out; })) continue;   // con traslado cargado, las horas ya reparten el día
       for (const k of ks) {
         const here = assign.filter(a => a.day === k);
         const keep = Math.max(1, Math.ceil(here.length / 2));
@@ -2078,6 +2247,7 @@ window.App = {
     if (q.length) { q.shift(); setTimeout(() => askEarly(q), 250); }
   },
   wdayNote, wdayMode,
+  trOpen: openTransfer, trSave, trDelete, trSkip,
   get _plans() { return PLANS; },
   get _wz() { return WZ_LAST; },   // para revisar los recorridos calculados (pruebas)
   // preferencias, ajustes y ciudad

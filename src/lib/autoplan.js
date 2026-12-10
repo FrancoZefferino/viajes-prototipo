@@ -65,8 +65,9 @@ const tOf = it => it.visit + 15;
 
 // dates (opcional): la fecha de cada día a armar, si no son seguidos (la persona eligió qué días armar).
 // exclude (opcional): lugares que ya están en otros días del viaje; no se vuelven a proponer.
-// slots (opcional): por cada día a armar, { from, keep }: desde qué hora (minutos) se arma y qué lugares
-//   tuyos ya tiene ese día (se completan: quedan, cuentan para el recorrido y no se devuelven).
+// slots (opcional): por cada día a armar, { from, until, keep }: desde qué hora (minutos) se arma, hasta qué hora (opcional: el día en que
+//   se sale de una ciudad hay que terminar 3 h antes del traslado) y qué lugares tuyos ya tiene ese día (se completan: quedan, cuentan
+//   para el recorrido y no se devuelven). Un día con menos de 75 minutos entre "desde" y "hasta" no se arma.
 // slack: los máximos por día son una guía y un día puede pasarse un poco (+2 si el máximo es 3 o más, +1 si es 1 o 2;
 //   si es 0 sigue en 0). Así se juntan en un mismo día lugares que están a pocas cuadras. El total del viaje no cambia
 //   y el tiempo del día sigue mandando. Sin slack, el máximo por día es exacto.
@@ -86,9 +87,14 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   const EX = new Set(exclude);
   const DAY0 = 570;   // 9:30, cuando arranca un día normal
   const slot = d => (slots && slots[d]) || { from: DAY0, keep: [] };
+  // until: hasta qué hora se arma ese día (día de salida de una ciudad: la hora del traslado menos 3 h). Sin dato, no hay tope.
+  const untilOf = d => (slot(d).until == null ? Infinity : slot(d).until);
+  const restricted = d => slot(d).from > DAY0 || untilOf(d) < Infinity;
+  // un día con menos de 75 minutos de margen entre "desde" y "hasta" (o con un traslado que lo ocupa) no se arma: queda para el traslado
+  const blockedDay = d => untilOf(d) - slot(d).from < 75 && slot(d).keep.length === 0;
   const keepAll = [...new Set((slots || []).flatMap(x => (x && x.keep) || []))].filter(id => BY_ID[id]);
   keepAll.forEach(id => EX.add(id));
-  const partial = d => slot(d).keep.length > 0 || slot(d).from > DAY0 + 60;   // un día a medias no sirve para una excursión
+  const partial = d => slot(d).keep.length > 0 || slot(d).from > DAY0 + 60 || untilOf(d) < 17 * 60;   // un día a medias no sirve para una excursión
   // lo que recién abre a la tarde-noche (Fuente Mágica 20:00, un monasterio de 15:25 a 17:00) no entra solo en el armado: obligaría a esperar
   // horas en el medio del día. Si lo marcaste imprescindible o tenés entrada, sí.
   const LATE = it => !!it.open && hm(it.open) >= 15 * 60;
@@ -118,7 +124,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
     let chosen = -1, half = false;
     for (const o of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5]) {
       const d = target + o;
-      if (d < 0 || d >= days || excDays.has(d) || closedOn(it, d)) continue;
+      if (d < 0 || d >= days || excDays.has(d) || closedOn(it, d) || blockedDay(d)) continue;
       if (partial(d)) { half = true; continue; }
       chosen = d; break;
     }
@@ -128,13 +134,14 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   });
 
   // 3) días en la ciudad
-  let R = [...Array(days).keys()].filter(d => !excDays.has(d));
+  let R = [...Array(days).keys()].filter(d => !excDays.has(d) && !blockedDay(d));
   if (!R.length) return { assign: out, dropped: 0, notes, free: [] };
   const R0 = R.slice();   // todos los días de la ciudad (algunos pueden terminar libres)
   const budget = BUDGET[pace] || BUDGET.normal;
   // un día que arranca más tarde tiene menos tiempo: el día "termina" más o menos a la misma hora
   const END = DAY0 + budget * 1.25;
-  const used0 = d => budget - budget * Math.max(0, END - slot(d).from) / (END - DAY0);
+  // (si el día tiene hora límite, lo que queda después también cuenta como ocupado)
+  const used0 = d => budget - budget * Math.max(0, Math.min(END, untilOf(d)) - Math.max(DAY0, slot(d).from)) / (END - DAY0);
 
   // imprescindibles: entran sí o sí (aunque pasen el máximo por día), salvo que estén cerrados todos los días del viaje
   const mustSet = new Set();
@@ -326,7 +333,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // Solo se mueven los días "comunes": no los que tienen entradas con fecha, lugares tuyos o arrancan más tarde.
   function fatigueOrder(dayOf) {
     const pinnedDays = new Set([...fixedIds].map(id => dayOf[id]));
-    const free = R.filter(d => !pinnedDays.has(d) && slot(d).keep.length === 0 && slot(d).from === DAY0);
+    const free = R.filter(d => !pinnedDays.has(d) && slot(d).keep.length === 0 && !restricted(d));
     if (free.length < 2) return dayOf;
     const grp = Object.fromEntries(free.map(d => [d, []]));
     for (const [id, d] of Object.entries(dayOf)) if (grp[d]) grp[d].push(id);
@@ -557,7 +564,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // o que arrancan más tarde, y los de noFree, nunca quedan libres.
   const t0 = Date.now(), tEnd = t0 + maxMs;
   const pinnedDays = new Set(Object.entries(pinned).filter(([id, d]) => BY_ID[id].cat !== 'excursion' && R0.includes(d)).map(([, d]) => d));
-  const fixedDay = d => pinnedDays.has(d) || slot(d).keep.length > 0 || slot(d).from > DAY0 || noFree.includes(d);
+  const fixedDay = d => pinnedDays.has(d) || slot(d).keep.length > 0 || restricted(d) || noFree.includes(d);
   const hard = R0.filter(fixedDay), loose = R0.filter(d => !fixedDay(d));
   if (loose.length) {
     R = R0; reset();
