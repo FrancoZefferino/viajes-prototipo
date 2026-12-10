@@ -1201,3 +1201,7 @@ h2 .ic.ai { color: var(--magic); }
 .herogo:focus-visible { outline: 3px solid #7FC4BD; outline-offset: -3px; }
 .hero.none .herotxt { position: relative; z-index: 2; pointer-events: none; max-width: 80%; }
 .hero.none .herotxt .herobtn { pointer-events: auto; }
+
+/* v33: Acerca de (Perfil) */
+a.prow { text-decoration: none; color: inherit; }
+a.prow .ptx small { display: block; }

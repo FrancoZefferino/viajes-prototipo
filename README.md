@@ -18,6 +18,13 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
 
+## Qué hay de nuevo en la v33
+
+- **Páginas públicas:** «Acerca de Easy Tripsy», «Términos de uso» y «Política de privacidad» (en `docs/legal/`, fuente en `public/legal/`). Se ven en el celular y en la computadora, y tienen «← Volver a la app». Están pensadas para poder anotarse en los programas de afiliados.
+- **Perfil → Acerca de:** tres filas que abren esas páginas, y la versión de la app al pie.
+- **Datos a completar una sola vez:** nombre del responsable y correo de contacto se escriben en `public/legal/datos.js`; mientras estén vacíos, las páginas los muestran marcados en amarillo como «[completar: …]».
+- Las páginas dicen la verdad de hoy: el viaje se guarda en el dispositivo, no hay cuentas ni analítica, y se listan los servicios externos que consulta la app (GitHub Pages, unpkg, OpenFreeMap, routing.openstreetmap.de, Nominatim, Wikipedia/Commons, Frankfurter). Si se suma un servicio nuevo, hay que sumarlo a la tabla de `privacidad.html`.
+
 ## Qué hay de nuevo en la v32.1
 
 - **La app se puede usar sin tener un viaje armado.** Ya no aparece la bienvenida bloqueada al entrar: se abre directo Inicio, y podés mirar el Mapa, explorar las ciudades (desde el botón de la ciudad, arriba), cambiar tus preferencias y recorrer todas las secciones.

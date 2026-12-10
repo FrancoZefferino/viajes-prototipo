@@ -1,4 +1,5 @@
 import { ic } from './lib/icons.js';
+import { APP_VERSION } from './version.js';
 import './style.css';
 import { ITEMS, BY_ID, CATS, FILTERS, CLOSED_TXT, dayColor, filterOn, isShortWalk, registerCustomWalk, unregisterCustomWalk, setCityData, cityItems } from './data/index.js';
 import { CITIES, getCity } from './data/cities.js';
@@ -469,8 +470,17 @@ function renderProfile() {
     <button class="prow pint" onclick="App.editPref('int')"><span class="prowtop"><span class="pic">${ic('heart', 22)}</span><span class="ptx"><b>Tus intereses</b></span>${ic('chevron-right', 18, 'pch')}</span><span class="ichips">${chips}</span></button>
   </div>
   <button class="prow pplan" onclick="App.wizard()"><span class="pic">${ic('sparkles', 22)}</span><span class="ptx"><b>Planificación inteligente</b><small>Usa estas preferencias para generar tu itinerario.</small></span>${ic('chevron-right', 18, 'pch')}</button>
-  ${noTrip() ? '' : `<p style="text-align:center"><button class="link" onclick="App.editTripPrefs()">Preferencias distintas por ciudad</button></p>`}`;
+  ${noTrip() ? '' : `<p style="text-align:center"><button class="link" onclick="App.editTripPrefs()">Preferencias distintas por ciudad</button></p>`}
+  ${aboutCard()}`;
   loadTripCovers();
+}
+
+/* ---------------- ACERCA DE (Perfil): páginas públicas ---------------- */
+const LEGAL = [['acerca', 'info', 'Acerca de Easy Tripsy', 'Qué es y cómo ganamos dinero'], ['terminos', 'file-text', 'Términos de uso', 'Reglas para usar la app'], ['privacidad', 'shield-check', 'Política de privacidad', 'Qué datos se guardan y dónde']];
+function aboutCard() {
+  return `<h3 class="sech">Acerca de</h3>
+  <div class="plist">${LEGAL.map(([k, icon, t, sub]) => `<a class="prow" href="legal/${k}.html" target="_blank" rel="noopener"><span class="pic">${ic(icon, 22)}</span><span class="ptx"><b>${t}</b><small>${sub}</small></span>${ic('chevron-right', 18, 'pch')}</a>`).join('')}</div>
+  <p class="small" style="text-align:center;margin:6px 0 0">Easy Tripsy · versión ${APP_VERSION}</p>`;
 }
 
 /* ---------------- MIS VIAJES (Perfil) ---------------- */
