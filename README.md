@@ -18,6 +18,15 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
 
+## Qué hay de nuevo en la v30
+
+Ajustes de Inicio, Perfil y Mapa para que queden como la propuesta (el motor que arma los recorridos no cambió).
+
+- **Inicio**: foto de la ciudad más liviana (degradado blanco desde la izquierda y texto oscuro), cuatro tarjetas horizontales (**Mapa, Entradas, Mi viaje, Preferencias**) con una línea de explicación, la tarjeta **Ciudades y fechas**, el **Resumen del viaje** en tres columnas (días, lugares y alojamiento) y, al final, una franja compacta con el **Siguiente paso** y un botón redondo para hacerlo.
+- **Perfil**: cada preferencia en una sola línea con su valor (Capacidad para caminar, Ritmo de viaje, Preferencias de movilidad: Ahorro, Balanceado o Comodidad), tus intereses con sus etiquetas, un mensaje de bienvenida arriba y **Planificación inteligente** como fila violeta. Íconos nuevos para capacidad, ritmo y movilidad.
+- **Mapa**: vuelven los botones **+ / −** de zoom en el celular, **Explorar** tiene ícono de brújula y **Todos los días** tiene ícono de calendario.
+- Quedó igual, a propósito: la lista de Explorar no tiene botón «Ocultar lista» y el encabezado del mapa sigue con el logo a la izquierda y la ciudad a la derecha.
+
 ## Qué hay de nuevo en la v29
 
 Primera entrega de la nueva estructura (el motor que arma los recorridos no cambió).

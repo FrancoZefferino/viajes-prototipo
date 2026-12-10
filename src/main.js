@@ -192,7 +192,7 @@ $('#app').innerHTML = `
     <div class="ov ov-bl" id="legend"></div>
     <div class="ov ov-tc" id="banner"></div>
     <div class="mapacts" id="mapacts">
-      <button onclick="App.sheet(true)">${ic('list', 20)}<span>Explorar</span></button>
+      <button onclick="App.sheet(true)">${ic('compass', 20)}<span>Explorar</span></button>
       <button onclick="App.tab('tickets')">${ic('ticket', 20)}<span>Tus entradas</span></button>
       <button class="magic" onclick="App.wizard()">${ic('sparkles', 20)}<span>Planificar</span></button></div>
   </main>
@@ -256,7 +256,7 @@ function renderFilters() {
 function renderDaybar() {
   const b = (v, label, color) => `<button class="seg ${UI.view === v ? 'on' : ''}" onclick="App.view(${typeof v === 'number' ? v : `'${v}'`})">${color ? `<span class="dot" style="background:${color}"></span>` : ''}${label}</button>`;
   const multi = isMulti();
-  $('#daybar').innerHTML = `<div class="segs">${b('all', multi ? 'Todos · ' + esc(city().name) : 'Todos los días')}${b('none', ic('map') + ' Ver solo el mapa')}${journeys().filter(j => !cityFilterOn() || j.city === UI.cityFilter).map(j => b(j.k, dlab(j.k) + (multi ? ` <small class="segcity">${esc(cityName(j.city))}</small>` : ''), dayColor(j.k))).join('')}</div>`;
+  $('#daybar').innerHTML = `<div class="segs">${b('all', ic('calendar-days') + ' ' + (multi ? 'Todos · ' + esc(city().name) : 'Todos los días'))}${b('none', ic('map') + ' Ver solo el mapa')}${journeys().filter(j => !cityFilterOn() || j.city === UI.cityFilter).map(j => b(j.k, dlab(j.k) + (multi ? ` <small class="segcity">${esc(cityName(j.city))}</small>` : ''), dayColor(j.k))).join('')}</div>`;
   // que el día elegido quede a la vista en la barra (se desliza de costado)
   const segs = $('#daybar .segs'), on = $('#daybar .seg.on');
   if (segs && on && segs.scrollWidth > segs.clientWidth) segs.scrollLeft = Math.max(0, on.offsetLeft - segs.clientWidth / 2 + on.offsetWidth / 2);
@@ -367,49 +367,52 @@ function nextStep(f) {
 }
 function renderHome() {
   const f = tripFacts(), c = S.trip.city, u = cityPhotoOf(c), ns = nextStep(f);
-  const qcard = (tab, icon, title, sub) => `<button class="qcard" onclick="App.tab('${tab}')"><span class="qtop"><span class="qic">${ic(icon, 22)}</span>${ic('chevron-right', 18, 'qch')}</span><b>${title}</b><small>${sub}</small></button>`;
-  const row = (icon, label, val, warn) => `<div class="sumrow"><span class="srl">${ic(icon, 18)}${label}</span><b class="${warn ? 'warn' : ''}">${val}</b></div>`;
+  const nMap = ITEMS.filter(it => it.cat !== 'paseo').length;
+  const card = (cls, tab, icon, title, sub) => `<button class="qcard ${cls}" onclick="App.tab('${tab}')"><span class="qic">${ic(icon, 22)}</span><span class="qtx"><b>${title}</b><small>${sub}</small></span>${ic('chevron-right', 14, 'qch')}</button>`;
+  const stat = (cls, icon, big, small, warn) => `<div class="sumcol"><span class="sumic ${cls}">${ic(icon, 18)}</span><span class="sumtx"><b class="${warn ? 'warn' : ''}">${big}</b><small>${small}</small></span></div>`;
+  const hotel = f.noHotel ? (f.noHotel === f.legs.length ? 'Hotel pendiente' : `Faltan ${f.noHotel}`) : 'Hotel cargado';
   $('#pbody').innerHTML = `
   <section class="hero" id="hero">${u ? heroImg(u) : ''}<div class="herofade"></div>
     <div class="herotxt"><h2>Tu viaje a ${esc(f.title)}</h2>
-      <p>${ic('calendar-days', 16)} ${f.range} · ${f.days} día${f.days === 1 ? '' : 's'}${f.places ? ` · ${f.places} lugar${f.places === 1 ? '' : 'es'}` : ''}</p>
-      <button class="btn magic herobtn" onclick="App.wizard()">${ic('sparkles', 18)} Planificación inteligente ${ic('chevron-right', 18)}</button></div>
+      <p>${f.range} · ${f.days} día${f.days === 1 ? '' : 's'}${f.places ? ` · ${f.places} lugar${f.places === 1 ? '' : 'es'}` : ''}</p>
+      <button class="btn magic herobtn" onclick="App.wizard()">${ic('sparkles', 16)} Planificación inteligente ${ic('chevron-right', 16)}</button></div>
     ${u ? '<span class="herocredit">Foto: Wikimedia Commons</span>' : ''}</section>
-  <div class="card nextcard ${ns.magic ? 'magic' : ''}"><span class="nxic">${ic(ns.icon, 24)}</span><div class="nxbody"><small>Siguiente paso</small><h3>${ns.title}</h3><p>${ns.text}</p>
-    <button class="btn sm ${ns.magic ? 'magic' : ''}" onclick="${ns.act}">${ns.btn}</button></div></div>
   <div class="qgrid">
-    ${qcard('map', 'map', 'Mapa', 'Explorá lugares')}
-    ${qcard('trip', 'briefcase', 'Mi viaje', f.places ? `${f.places} lugar${f.places === 1 ? '' : 'es'}` : 'Tu itinerario')}
-    ${qcard('tickets', 'ticket', 'Entradas', S.tickets.length ? `${S.tickets.length} guardada${S.tickets.length === 1 ? '' : 's'}` : 'Tus reservas')}
-    ${qcard('profile', 'user-round', 'Perfil', 'Tus preferencias')}
+    ${card('', 'map', 'map', 'Mapa', `Explorá los ${nMap} lugares en el mapa`)}
+    ${card('', 'tickets', 'ticket', 'Entradas', 'Gestioná tus entradas y reservas')}
+    ${card('', 'trip', 'briefcase', 'Mi viaje', 'Itinerario, lugares y organización')}
+    ${card('', 'profile', 'sliders-horizontal', 'Preferencias', 'Ajustá tu viaje a tu estilo')}
   </div>
-  <div class="card"><h3>${ic('layers', 18)} Resumen del viaje</h3>
-    ${row('calendar-days', 'Fechas', f.range)}
-    ${row('map-pin', f.names.length > 1 ? 'Ciudades' : 'Ciudad', esc(joinNames(f.names)))}
-    ${row('list', 'Días y lugares', `${f.days} día${f.days === 1 ? '' : 's'} · ${f.places} lugar${f.places === 1 ? '' : 'es'}`)}
-    ${row('bed-double', 'Alojamiento', f.noHotel ? (f.noHotel === f.legs.length ? 'Pendiente' : `Faltan ${f.noHotel}`) : 'Cargado', !!f.noHotel)}
-    ${row('ticket', 'Entradas', S.tickets.length || 'Ninguna todavía')}
-  </div>`;
+  ${card('wide', 'trip', 'map-pin', 'Ciudades y fechas', 'Gestioná tu destino y la duración del viaje')}
+  <div class="card sumcard"><h3>${ic('chart-no-axes-column-increasing', 18)} Resumen del viaje</h3>
+    <div class="sumcols">
+      ${stat('g', 'calendar-days', `${f.days} día${f.days === 1 ? '' : 's'}`, 'Duración')}
+      ${stat('v', 'map-pin', `${f.places} lugar${f.places === 1 ? '' : 'es'}`, 'En tu viaje')}
+      ${stat('o', 'bed-double', hotel, 'Alojamiento', !!f.noHotel)}
+    </div>
+  </div>
+  <button class="nextstrip ${ns.magic ? 'magic' : ''}" onclick="${ns.act}" aria-label="${esc(ns.btn)}"><span class="nxic">${ic(ns.icon, 22)}</span><span class="nxbody"><b>Siguiente paso</b><small>${ns.title}</small></span><span class="nxgo">${ic('arrow-right', 20)}</span></button>`;
   if (!u) loadCityPhoto(c).then(url => { const h = $('#hero'); if (url && h && UI.tab === 'home' && S.trip.city === c && !h.querySelector('.heroimg')) { h.insertAdjacentHTML('afterbegin', heroImg(url)); h.insertAdjacentHTML('beforeend', '<span class="herocredit">Foto: Wikimedia Commons</span>'); } });
 }
 
 /* ---------------- PERFIL ---------------- */
 // Las preferencias que marcaste, una por fila. Tocá una fila para cambiarla.
+const PRIO_SHORT = { ahorrar: 'Ahorro', equilibrado: 'Balanceado', comodidad: 'Comodidad' };
 function renderProfile() {
-  const p = S.prefs, own = !!S.cityPrefs[S.trip.city], lim = walkLimits(p);
+  const p = S.prefs, own = !!S.cityPrefs[S.trip.city];
   const chips = INTEREST_CATS.map(c => { const on = p.interests[c] !== 'none'; return `<span class="ichip ${on ? 'on' : ''}">${on ? ic('check', 13) : ''}${INTEREST_LABEL[c]}</span>`; }).join('');
-  const row = (k, icon, label, body) => `<button class="prow" onclick="App.editPref('${k}')"><span class="pic">${ic(icon, 22)}</span><span class="ptx"><b>${label}</b>${body}</span>${ic('chevron-right', 18, 'pch')}</button>`;
+  const row = (k, icon, label, val) => `<button class="prow" onclick="App.editPref('${k}')"><span class="pic">${ic(icon, 22)}</span><span class="ptx"><b>${label}</b></span><span class="vchip">${val}${ic('chevron-down', 14)}</span>${ic('chevron-right', 18, 'pch')}</button>`;
   $('#pbody').innerHTML = `
-  <div class="pagehead"><h2>Tu perfil de viaje</h2><p>Tus preferencias para armar el itinerario ideal.</p></div>
+  <div class="pagehead"><h2>Tu perfil de viaje</h2></div>
+  <div class="pwelcome"><span class="pic">${ic('sliders-horizontal', 22)}</span><p>Personalizá tus preferencias para que el itinerario se adapte mejor a vos.</p></div>
   ${own ? `<div class="pfnote own">Para <b>${esc(city().name)}</b> usás preferencias propias. <button class="link" onclick="App.editTripPrefs()">Ver</button> · <button class="link" onclick="App.useGeneral()">Usar las generales</button></div>` : ''}
   <div class="plist">
-    ${row('fit', 'footprints', 'Capacidad para caminar', `<span class="vline"><span class="vchip">${fitnessText(p.fitness)}</span><em>${p.fitness}/10</em></span><small>Tramos de hasta ${km(lim.leg)} y unos ${km(lim.day)} por día</small>`)}
-    ${row('pace', 'gauge', 'Ritmo de viaje', `<span class="vline"><span class="vchip">${PACE_TXT[p.pace]}</span></span>`)}
-    ${row('prio', 'wallet', 'Preferencias de movilidad', `<span class="vline"><span class="vchip">${PRIO_TXT[p.priority]}</span></span>`)}
-    ${row('int', 'heart', 'Tus intereses', `<span class="ichips">${chips}</span>`)}
+    ${row('fit', 'person-standing', 'Capacidad para caminar', fitnessText(p.fitness))}
+    ${row('pace', 'timer', 'Ritmo de viaje', PACE_TXT[p.pace])}
+    ${row('prio', 'train-front', 'Preferencias de movilidad', PRIO_SHORT[p.priority])}
+    <button class="prow pint" onclick="App.editPref('int')"><span class="prowtop"><span class="pic">${ic('heart', 22)}</span><span class="ptx"><b>Tus intereses</b></span>${ic('chevron-right', 18, 'pch')}</span><span class="ichips">${chips}</span></button>
   </div>
-  <div class="card cta pcta"><div class="ctahead"><span class="ctaicon">${ic('sparkles', 26)}</span><div><h3>Planificación inteligente</h3><p>Usa estas preferencias para generar tu itinerario.</p></div></div>
-    <button class="btn block magic" onclick="App.wizard()">${ic('sparkles')} Crear mi itinerario ${ic('arrow-right')}</button></div>
+  <button class="prow pplan" onclick="App.wizard()"><span class="pic">${ic('sparkles', 22)}</span><span class="ptx"><b>Planificación inteligente</b><small>Usa estas preferencias para generar tu itinerario.</small></span>${ic('chevron-right', 18, 'pch')}</button>
   <p style="text-align:center"><button class="link" onclick="App.editTripPrefs()">Preferencias distintas por ciudad</button></p>`;
 }
 // Cambiar una sola preferencia desde el Perfil
