@@ -82,10 +82,10 @@ function baseLeg(a, b) {
   return { from: a, to: b, straight, walkKm: r ? r.km : straight * 1.3, real: !!r, key: legKey(a, b), exc: a.access || b.access || null };
 }
 // Cada ciudad puede ajustar el transporte (city.transit: { base, speed, label }) y la caminata (city.walkFactor: subidas)
-let CT = { ...TUNE, label: 'metro u ómnibus', walkFactor: 1 };
+let CT = { ...TUNE, label: 'transporte público', walkFactor: 1 };
 function cityTune(cityId) {
   const c = getCity(cityId || 'paris'), t = c.transit || {};
-  return { ...TUNE, transitBase: t.base ?? TUNE.transitBase, transitSpeed: t.speed ?? TUNE.transitSpeed, label: t.label || 'metro u ómnibus', walkFactor: c.walkFactor || 1, water: !!t.water };
+  return { ...TUNE, transitBase: t.base ?? TUNE.transitBase, transitSpeed: t.speed ?? TUNE.transitSpeed, label: t.label || 'transporte público', walkFactor: c.walkFactor || 1, water: !!t.water };
 }
 function setMode(l, mode) {
   l.mode = mode;

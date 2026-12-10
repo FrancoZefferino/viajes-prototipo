@@ -16,7 +16,20 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 4. Se abre Chrome en `http://localhost:5173`.
 
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
-> La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: ⚙️ → *Borrar datos de prueba*.
+> La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
+
+## Qué hay de nuevo en la v27
+
+Revisión de textos y pantallas (el motor que arma los recorridos no cambió: solo cambian las palabras y el diseño de algunas tarjetas).
+
+- **«Paseo a pie»** reemplaza a «caminata» en toda la app (pestaña, filtros, botones, avisos y nombres).
+- **Visita interior / exterior** (antes «Entrar» / «Solo por fuera»), **Fijar horario / Modificar horario**, **Horario recomendado**, **Inicio del recorrido** y **Agregar una pausa** (con ícono de taza; antes «Cortar día»).
+- Cada parada ahora dice «Llegada · Duración · Salida» y el día abre con una **tarjeta de estadísticas**: a pie, transporte y fin previsto.
+- **Tu estilo de viaje**: intereses con tres niveles (*No me interesa / Medio / Alto*), «Capacidad para caminar» con barra y nivel (Muy baja a Muy alta), «Preferencias de movilidad» (*Priorizar el ahorro / Balanceado / Priorizar la comodidad*) y «Ritmo de viaje» (*Relajado / Equilibrado / Intenso*) en tarjetas. «Comida» pasa a **Gastronomía** y «Tiendas» a **Compras**.
+- **Asistente**: «Días a planificar», «Respetar límites diarios», «Incluir compras», «Visitas imprescindibles», botón **Generar itinerario** y mensajes de espera más neutros.
+- **Entradas**: pantalla vacía con «Registrar entrada», «Titular de la reserva», «Correo electrónico», «Seleccionar» y «Continuar».
+- Tres **tarjetas explicativas**: «¿Cómo optimizamos tu recorrido?», «Diseñá tu propio paseo a pie» y «Un viaje, varios destinos».
+- «Planificación inteligente» en lugar de «IA» en la tarjeta de Mi viaje.
 
 ## Qué hay de nuevo en la v26
 
@@ -39,7 +52,7 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 
 Rediseño visual (sin cambiar cómo funciona nada):
 
-- **Paleta unificada**: fondo `#F6F8FA`, tarjetas blancas, texto `#142D38`, secundario `#64748B`. Todas las acciones principales pasan a **verde azulado `#0F766E`** (antes había botones negros, azules, violetas y degradé rosa). El **violeta `#7357E8` queda reservado solo para la inteligencia artificial** (el armado automático). Los colores de los días no cambian, porque el mapa los necesita; el color de los museos pasó de violeta a azul marino para no confundirse con el de la IA.
+- **Paleta unificada**: fondo `#F6F8FA`, tarjetas blancas, texto `#142D38`, secundario `#64748B`. Todas las acciones principales pasan a **verde azulado `#0F766E`** (antes había botones negros, azules, violetas y degradé rosa). El **violeta `#7357E8` queda reservado para la planificación inteligente** (el armado automático, que por ahora es un algoritmo de optimización y no un modelo de IA generativa). Los colores de los días no cambian, porque el mapa los necesita; el color de los museos pasó de violeta a azul marino para no confundirse con el de la planificación inteligente.
 - **Tipografía Plus Jakarta Sans** en toda la app (incluida en la carpeta `fonts`, no se pide a internet) y negritas más suaves: títulos 24 px, secundarios 17–19 px, texto 15 px, información adicional 13 px.
 - **Sin emojis**: todo pasó a íconos [Lucide](https://lucide.dev) (licencia ISC), dibujados en línea. Los íconos de las categorías, las advertencias, los diálogos, las flechas y el marcador de «Cortar día» también.
 - **Tarjetas** con bordes casi invisibles, esquinas de 16 a 20 px y sombras muy suaves; los elementos flotantes del mapa (filtros, selector de días, «Ver mapa») llevan una sombra algo más marcada.

@@ -36,9 +36,9 @@ export function offersFor(item, fx = 1) {
     return { prov, opt, feat, price: Math.round(item.price * m * 2) / 2 - 0.1 };
   };
   return [
-    mk('gyg', 'Entrada con horario', 'Cancelación gratis hasta 24 h antes', 1.04),
-    mk('civ', 'Entrada + audioguía en español', 'Audioguía en el celular', 1.10),
-    mk('via', 'Entrada sin fila', 'Acceso prioritario', 1.08),
+    mk('gyg', 'Entrada con horario reservado', 'Cancelación gratuita hasta 24 h antes', 1.04),
+    mk('civ', 'Entrada + audioguía en español', 'Audioguía digital', 1.10),
+    mk('via', 'Entrada con acceso prioritario', 'Ingreso sin hacer fila', 1.08),
     mk('gyg', 'Visita guiada en español', 'Grupo reducido · guía local', 1.55),
   ].sort((a, b) => a.price - b.price);
 }

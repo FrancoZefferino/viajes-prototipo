@@ -11,11 +11,11 @@ import { ic } from './icons.js';
 
 export const INTEREST_CATS = ['monumento', 'museo', 'paseo', 'parque', 'restaurante', 'tienda'];
 export const INTEREST_LABEL = {
-  monumento: 'Monumentos históricos', museo: 'Museos', paseo: 'Caminatas',
-  parque: 'Parques y jardines', restaurante: 'Comida (restaurantes y cafés)', tienda: 'Tiendas',
+  monumento: 'Monumentos históricos', museo: 'Museos', paseo: 'Paseos a pie',
+  parque: 'Parques y jardines', restaurante: 'Gastronomía', tienda: 'Compras',
 };
 export const INTEREST_ICON = { monumento: ic('landmark'), museo: ic('image'), paseo: ic('footprints'), parque: ic('trees'), restaurante: ic('utensils'), tienda: ic('shopping-bag') };
-export const LEVELS = { none: 'No', some: 'Algo', lots: 'Mucho' };
+export const LEVELS = { none: 'No me interesa', some: 'Medio', lots: 'Alto' };
 
 // Cuántos lugares de cada tipo por día según cuánto te interesan
 export const PER_DAY = {
@@ -28,11 +28,13 @@ export const PER_DAY = {
 };
 
 export const PRIO_TXT = {
-  ahorrar: 'Ahorrar (caminar más)',
-  equilibrado: 'Equilibrado',
-  comodidad: 'Comodidad (caminar menos)',
+  ahorrar: 'Priorizar el ahorro',
+  equilibrado: 'Balanceado',
+  comodidad: 'Priorizar la comodidad',
 };
-export const PACE_TXT = { tranquilo: 'Tranquilo', normal: 'Normal', intenso: 'Intenso' };
+export const PRIO_HINT = { ahorrar: 'Caminás más', equilibrado: 'Un punto medio', comodidad: 'Caminás menos' };
+export const PACE_TXT = { tranquilo: 'Relajado', normal: 'Equilibrado', intenso: 'Intenso' };
+export const PACE_ICON = { tranquilo: 'coffee', normal: 'compass', intenso: 'zap' };
 
 export function defaultPrefs() {
   return {
@@ -80,9 +82,9 @@ export function walkLimits(profile) {
 }
 
 export function fitnessText(f) {
-  if (f <= 2) return 'Me canso rápido';
-  if (f <= 4) return 'Camino poco';
-  if (f <= 6) return 'Normal';
-  if (f <= 8) return 'Buen estado';
-  return 'Excelente, camino todo el día';
+  if (f <= 2) return 'Muy baja';
+  if (f <= 4) return 'Baja';
+  if (f <= 6) return 'Moderada';
+  if (f <= 8) return 'Alta';
+  return 'Muy alta';
 }

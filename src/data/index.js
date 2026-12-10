@@ -20,7 +20,7 @@ export const CATS = {
   parque:      { label: 'Parque o jardín',     plural: 'Parques',              color: '#2f9e44', icon: ic('trees') },
   tienda:      { label: 'Tienda',              plural: 'Tiendas',              color: '#d6336c', icon: ic('shopping-bag') },
   restaurante: { label: 'Restaurante o café',  plural: 'Restaurantes y cafés', color: '#e8590c', icon: ic('utensils') },
-  paseo:       { label: 'Caminata',            plural: 'Caminatas',            color: '#0c8599', icon: ic('footprints') },
+  paseo:       { label: 'Paseo a pie',         plural: 'Paseos a pie',           color: '#0c8599', icon: ic('footprints') },
   excursion:   { label: 'Excursión de día completo', plural: 'Excursiones',    color: '#1971c2', icon: ic('train-front') },
 };
 
@@ -35,8 +35,8 @@ export const FILTERS = [
   { key: 'parque',      label: CATS.parque.plural,      color: CATS.parque.color,      icon: CATS.parque.icon },
   { key: 'tienda',      label: CATS.tienda.plural,      color: CATS.tienda.color,      icon: CATS.tienda.icon },
   { key: 'restaurante', label: CATS.restaurante.plural, color: CATS.restaurante.color, icon: CATS.restaurante.icon },
-  { key: 'walkShort',   label: 'Caminatas cortas', hint: '< 2 km',  color: CATS.paseo.color, icon: CATS.paseo.icon },
-  { key: 'walkLong',    label: 'Caminatas largas', hint: '≥ 2 km',  color: CATS.paseo.color, icon: CATS.paseo.icon },
+  { key: 'walkShort',   label: 'Paseos a pie cortos', hint: '< 2 km',  color: CATS.paseo.color, icon: CATS.paseo.icon },
+  { key: 'walkLong',    label: 'Paseos a pie largos', hint: '≥ 2 km',  color: CATS.paseo.color, icon: CATS.paseo.icon },
   { key: 'excursion',   label: CATS.excursion.plural,   color: CATS.excursion.color,   icon: CATS.excursion.icon },
 ];
 // ¿Este lugar está activado en los filtros del mapa?
@@ -100,11 +100,11 @@ export function registerCustomWalk(cw) {
   if (!A || !B) return null;
   const it = {
     id: cw.id, cat: 'paseo', custom: true, from: cw.from, to: cw.to, city: A.city,
-    name: `Caminata: ${A.name} → ${B.name}`, wiki: null,
+    name: `Paseo a pie: ${A.name} → ${B.name}`, wiki: null,
     lat: A.lat, lng: A.lng, end: { lat: B.lat, lng: B.lng },
     open: '00:00', close: '23:59', closed: [], ticket: false, price: 0,
-    desc: `Caminata por las calles desde ${A.name} hasta ${B.name}.`,
-    tip: 'Caminata armada por vos. La línea sigue las calles y la duración incluye algunas paradas para mirar y sacar fotos.',
+    desc: `Paseo a pie por las calles desde ${A.name} hasta ${B.name}.`,
+    tip: 'Paseo a pie armado por vos. La línea sigue las calles y la duración incluye algunas paradas para mirar y sacar fotos.',
     get km() { const r = getRoute([A, B]); return r ? r.km : distKm(A, B) * 1.3; },
     get visit() { return Math.round(this.km / 4 * 60) + 5; },
   };

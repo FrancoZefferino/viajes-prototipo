@@ -932,3 +932,56 @@ h2 .ic.ai { color: var(--magic); }
 .sumwalk { display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--text-2); }
 .sumwalk .endpill { margin-left: auto; }
 .sumday .chev { color: #94A3B8; display: flex; }
+
+/* ===== v27: Tu estilo de viaje, estadísticas del día, tarjetas explicativas, Entradas vacío ===== */
+/* nivel de interés: una barra de tres opciones, con el nombre del interés arriba */
+.irow { display: block; padding: 10px 12px; }
+.irow .il { display: flex; align-items: center; gap: 7px; font-size: 14px; margin-bottom: 8px; }
+.irow .il .ic { color: var(--accent); }
+.seg3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #fff; border: 1px solid var(--line-2); border-radius: 12px; padding: 3px; gap: 3px; }
+.seg3 label { display: block; min-width: 0; }
+.seg3 input { position: absolute; opacity: 0; pointer-events: none; }
+.seg3 span { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 36px; padding: 4px 4px; border-radius: 9px; font-size: 13px; font-weight: 600; color: #475569; cursor: pointer; line-height: 1.15; }
+.seg3 input:checked + span { background: var(--accent); color: #fff; box-shadow: 0 1px 3px rgba(15, 118, 110, .35); }
+.seg3 input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* capacidad para caminar: nivel a la izquierda, 6/10 en verde azulado a la derecha */
+.fitval { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.fitval em { font-size: 17px; margin: 0; font-weight: 700; color: var(--ink); }
+.fitval .fitnum { font-size: 22px; color: var(--accent); letter-spacing: 0; }
+.fitscale { margin: 0 0 8px; }
+/* ritmo y prioridad: tres tarjetas */
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 4px; }
+.tile-r input { position: absolute; opacity: 0; pointer-events: none; }
+.tile-r span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; min-height: 78px; height: 100%; padding: 10px 6px; border: 1.5px solid var(--line-2); border-radius: var(--r-md); background: #fff; cursor: pointer; color: #475569; }
+.tile-r b { font-size: 13px; font-weight: 700; line-height: 1.2; color: var(--ink); }
+.tile-r small { font-size: 11.5px; line-height: 1.2; color: var(--muted); }
+.tile-r .ic { color: var(--accent); }
+.tile-r input:checked + span { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.tile-r input:checked + span b { color: var(--accent-ink); }
+.tile-r input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* estadísticas del día */
+.statcard { background: var(--card); border: 1px solid rgba(20, 45, 56, .05); border-radius: var(--r-lg); box-shadow: var(--sh-1); padding: 14px 14px 12px; margin: 0 0 12px; }
+.sctitle { font-size: 19px; font-weight: 700; letter-spacing: -.01em; margin: 0 0 10px; }
+.scgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.scgrid > div { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; background: var(--bg); border-radius: 14px; padding: 10px 11px; min-width: 0; }
+.scgrid .ic { color: var(--accent); margin-bottom: 4px; }
+.scgrid b { font-size: 16px; font-weight: 700; line-height: 1.15; }
+.scgrid small { font-size: 12px; color: var(--muted); }
+
+/* tarjetas explicativas */
+.infocard { display: flex; gap: 12px; align-items: flex-start; background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: var(--r-lg); padding: 14px; margin: 14px 0 0; }
+.infoic { flex: none; width: 38px; height: 38px; border-radius: 12px; background: #fff; color: var(--accent); display: flex; align-items: center; justify-content: center; }
+.infocard b { display: block; font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+.infocard p { margin: 0; font-size: 13.5px; line-height: 1.45; color: #334155; }
+.infocard small { display: block; margin-top: 6px; font-size: 12px; color: var(--muted); }
+
+/* Entradas sin nada cargado ese día */
+.emptycard { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; background: var(--card); border: 1px solid rgba(20, 45, 56, .05); border-radius: var(--r-lg); box-shadow: var(--sh-1); padding: 26px 18px 22px; margin: 4px 0 12px; }
+.emptyic { width: 64px; height: 64px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
+.emptycard h3 { margin: 0; font-size: 17px; font-weight: 700; }
+.emptycard p { margin: 0 0 10px; font-size: 13.5px; color: var(--muted); max-width: 260px; }
+.tile-r, .seg3 label { position: relative; display: block; }
+.seg3 { grid-template-columns: 1.35fr 1fr 1fr; }
+#mustbox + h3 { margin-top: 18px; }
+.mustbtn span { min-width: 0; }

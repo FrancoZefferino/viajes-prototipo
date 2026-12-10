@@ -73,7 +73,7 @@ export const PLACES = [
     'Probá el gianduiotto (helado de chocolate con crema) de Nico.'),
   par('elena', "Parque de Sant'Elena", "Sant'Elena_(Venice)", 45.4270, 12.3630, ...ALL, 40, 0,
     'Un parque con pinos en la punta este de la ciudad, donde casi no llegan turistas.',
-    'Se combina con la caminata por Castello y los Giardini.'),
+    'Se combina con el paseo a pie por Castello y los Giardini.'),
 
   // ---------------- TIENDAS ----------------
   shop('mercado', 'Mercado de Rialto', 'Rialto', 45.4392, 12.3345, '07:30', '12:00', 30, 0,

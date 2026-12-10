@@ -111,7 +111,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   const excDays = new Set();
   const exc = excursions.map(id => BY_ID[id]).filter(Boolean);
   const usable = days > 1 ? exc.slice(0, days - 1) : [];
-  if (exc.length > usable.length) notes.push('No entran todas las excursiones en tan pocos días.');
+  if (exc.length > usable.length) notes.push('Algunas excursiones requieren más días disponibles.');
   usable.forEach((it, i) => {
     if (pinned[it.id] != null) { excDays.add(pinned[it.id]); out.push({ id: it.id, day: pinned[it.id] }); return; }
     const target = Math.min(days - 1, Math.max(1, Math.round((i + 1) * days / (usable.length + 1))));
@@ -610,7 +610,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
     const tm = Object.fromEntries(R.map(d => [d, 0]));
     for (const id of Object.keys(best.dayOf)) { const d = best.dayOf[id]; if (tm[d] != null) tm[d] += tOf(BY_ID[id]); }
     for (const d of R) tm[d] += Math.max(0, used0(d) - slot(d).keep.reduce((x, id) => x + (BY_ID[id] ? tOf(BY_ID[id]) : 0), 0));
-    if (R.some(d => tm[d] > budget)) notes.push('Para que entren todos los imprescindibles, algunos días quedaron largos: podés pasar lugares a otro día.');
+    if (R.some(d => tm[d] > budget)) notes.push('Para incluir todas las visitas imprescindibles, algunas jornadas quedaron extensas: podés pasar visitas a otro día.');
   }
   // largo aproximado de cada día (para comparar este armado con otro)
   const dayIds = Object.fromEntries(R.map(d => [d, []]));

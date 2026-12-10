@@ -299,7 +299,7 @@ function drawBadges(plans) {
     const el = document.createElement('div');
     el.className = 'tr-mk';
     el.style.setProperty('--c', color);
-    const what = leg.mode === 'train' ? (leg.label || 'tren') : (leg.label || 'metro u ómnibus');
+    const what = leg.mode === 'train' ? (leg.label || 'tren') : (leg.label || 'transporte público');
     el.title = `En ${what}: ~${leg.min} min` + (leg.mode === 'train' ? '' : ' (estimado)');
     el.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="#fff">${ICONS.excursion}</svg><span>${leg.min}′</span>`;
     const lng = (leg.from.lng + leg.to.lng) / 2, lat = (leg.from.lat + leg.to.lat) / 2;
@@ -323,7 +323,7 @@ function drawBadges(plans) {
       el.className = 'cut-mk';
       el.style.setProperty('--c', color);
       el.title = `Pausa de ${fmt(p.sim.cut.a)} a ${fmt(p.sim.cut.b)}`;
-      el.innerHTML = ic('scissors', 14);
+      el.innerHTML = ic('coffee', 14);
       badges.push(new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([(a.lng + B.lng) / 2, (a.lat + B.lat) / 2]).addTo(map));
     }
   }
