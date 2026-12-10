@@ -42,6 +42,37 @@ export async function loadPhotos(item) {
   return (cache[item.id] = urls);
 }
 
+/* ---------------- Foto de portada de cada ciudad (pantalla Inicio) ----------------
+   Foto real de Wikimedia Commons: la del artículo de un lugar famoso de la ciudad (si no hay, la del artículo de la ciudad).
+   Queda guardada en el teléfono; mientras no llega (o si no hay internet) la tarjeta usa un degradado. */
+const CP_KEY = 'viajes-cityphoto-v1';
+const CITY_ART = {
+  paris: ['Eiffel Tower', 'Paris'], roma: ['Colosseum', 'Rome'], londres: ['Tower Bridge', 'London'], madrid: ['Palacio Real de Madrid', 'Madrid'],
+  barcelona: ['Sagrada Família', 'Barcelona'], munich: ['Marienplatz', 'Munich'], berlin: ['Brandenburg Gate', 'Berlin'], venecia: ['Grand Canal (Venice)', 'Venice'],
+  lisboa: ['Belém Tower', 'Lisbon'], praga: ['Charles Bridge', 'Prague'], viena: ['Schönbrunn Palace', 'Vienna'],
+};
+let CP = {};
+try { CP = JSON.parse(localStorage.getItem(CP_KEY)) || {}; } catch (e) { CP = {}; }
+const cpTried = new Set();
+export const cityPhotoOf = id => CP[id] || '';
+export async function loadCityPhoto(id) {
+  if (CP[id]) return CP[id];
+  if (cpTried.has(id)) return '';
+  cpTried.add(id);
+  for (const title of CITY_ART[id] || []) {
+    try {
+      const r = await getJSON(`${API}&prop=pageimages&piprop=thumbnail&pithumbsize=1000&titles=${encodeURIComponent(title)}`);
+      const pg = Object.values((r.query && r.query.pages) || {})[0];
+      if (pg && pg.thumbnail && pg.thumbnail.source) {
+        CP[id] = pg.thumbnail.source;
+        try { localStorage.setItem(CP_KEY, JSON.stringify(CP)); } catch (e) { /* sin espacio */ }
+        return CP[id];
+      }
+    } catch (e) { cpTried.delete(id); return ''; }   // sin conexión: se reintenta la próxima vez
+  }
+  return '';
+}
+
 /* ---------------- Miniaturas para las listas ----------------
    Una sola consulta por tanda de lugares (hasta 40 títulos juntos) y de la foto principal del artículo, en tamaño chico.
    Queda guardado en el teléfono: la próxima vez no se pide nada. '' = ese lugar no tiene foto (se muestra un ícono). */

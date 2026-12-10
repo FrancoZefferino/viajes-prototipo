@@ -18,6 +18,18 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
 
+## Qué hay de nuevo en la v29
+
+Primera entrega de la nueva estructura (el motor que arma los recorridos no cambió).
+
+- **Barra inferior fija** con cinco secciones: **Inicio, Mapa, Mi viaje, Entradas y Perfil**. En la computadora son las mismas cinco pestañas arriba del panel, con el mapa siempre a la derecha.
+- **Inicio** es lo primero que se ve: foto real de la ciudad (de Wikimedia Commons, con degradado si no hay internet), «Tu viaje a …» con fechas, días y lugares, el botón violeta **Planificación inteligente**, una tarjeta de **Siguiente paso** (crear itinerario, cargar alojamiento, comprar entradas o ver el Día 1), accesos rápidos y el resumen del viaje.
+- **Mapa** a pantalla completa con tres botones abajo: **Explorar** (la lista sube sobre el mapa), **Tus entradas** y **Planificar**. Los **Paseos a pie** ya no tienen pestaña: son una sección dentro de Explorar (*Lugares | Paseos a pie*).
+- **Perfil** («Tu perfil de viaje»): tus preferencias en filas que se tocan para cambiarlas (capacidad para caminar, ritmo, movilidad e intereses) y la tarjeta de Planificación inteligente. Las preferencias distintas por ciudad quedan como enlace al final.
+- Cada día de **Mi viaje** tiene el botón **Ver en el mapa**. En el celular, tocar una parada o «Señalar en mapa» lleva al mapa y, al terminar, vuelve a donde estabas.
+- El botón violeta del encabezado de la v28 se movió a Inicio, Mapa (Planificar) y Perfil. El logo de Easy Tripsy está en todas las pantallas.
+- Mapa más claro: sin los escudos de las rutas (N 104, A 1…) y con colores más suaves.
+
 ## Qué hay de nuevo en la v28
 
 - Botón violeta **«Planificación inteligente»** en el encabezado, entre la ciudad y el menú ☰. Abre una vista con «Tu viaje, a tu medida» (crear el itinerario automático), **Ciudades y fechas** y **Tu estilo de viaje**. Tocalo de nuevo (o «Volver») para volver a donde estabas.

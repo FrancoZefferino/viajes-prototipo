@@ -71,6 +71,7 @@ export function resetState() {
 // view también puede ser 'none': el mapa solo, sin recorridos
 // sel: lugar marcado desde la lista o el mapa (más grande y oscuro en el mapa hasta que se desmarque)
 // hover: lugar sobre el que está el cursor en la lista
+// tab: sección abierta (home, map, trip, tickets, profile) · exTab: lugares o paseos a pie dentro de Mapa · sheet: lista de Explorar abierta sobre el mapa (celular) · backTab: a qué sección volver después de elegir algo en el mapa
 // filtersOpen: menú de filtros desplegado; collapsed: panel de la izquierda oculto
 // askTime: { id, d } cuando se está eligiendo la hora de un lugar; prefsCtx: qué formulario de preferencias está abierto
-export const UI = { tab: 'explore', q: '', view: 'all', ticketDay: 0, pickHotel: false, walkFrom: null, hotelEditing: false, sel: null, hover: null, filtersOpen: false, collapsed: false, askTime: null, prefsCtx: null, cityFilter: null, arrive: null };
+export const UI = { tab: 'home', exTab: 'places', sheet: false, backTab: null, q: '', view: 'all', ticketDay: 0, pickHotel: false, walkFrom: null, hotelEditing: false, sel: null, hover: null, filtersOpen: false, collapsed: false, askTime: null, prefsCtx: null, cityFilter: null, arrive: null };

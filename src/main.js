@@ -10,7 +10,7 @@ import { syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, 
 import { autoPlanSteps } from './lib/autoplan.js';
 import { requestRoute, setOnUpdate, geocode, routeInfo } from './lib/routing.js';
 import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, esc, distKm } from './lib/utils.js';
-import { loadPhotos, setPhotoCity, loadThumbs, thumbOf } from './lib/photos.js';
+import { loadPhotos, setPhotoCity, loadThumbs, thumbOf, cityPhotoOf, loadCityPhoto } from './lib/photos.js';
 import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity } from './map.js';
 
 const $ = s => document.querySelector(s);
@@ -164,33 +164,39 @@ function requestRoutesForView() {
 }
 
 /* ---------------- estructura ---------------- */
+// Cinco secciones: Inicio, Mapa, Mi viaje, Entradas y Perfil. En el celular van en una barra fija abajo (.bnav);
+// en la computadora son las pestañas de arriba del panel (.tabs), con el mapa siempre visible a la derecha.
+const SECTIONS = [['home', 'house', 'Inicio'], ['map', 'map', 'Mapa'], ['trip', 'briefcase', 'Mi viaje'], ['tickets', 'ticket', 'Entradas'], ['profile', 'user-round', 'Perfil']];
+const BADGE = { trip: 'bTrip', tickets: 'bTk' };
+const secBtn = (cls, [k, icon, label], withIcon) => `<button class="${cls}" data-tab="${k}" onclick="App.tab('${k}')">${withIcon ? ic(icon, 24) : ''}<span class="lbl">${label}</span>${BADGE[k] ? `<span class="badge" data-badge="${BADGE[k]}"></span>` : ''}</button>`;
 $('#app').innerHTML = `
-<div class="app">
+<div class="app scr-home">
   <aside class="panel">
-    <div class="grab" id="grab" role="separator" aria-orientation="horizontal" aria-label="Arrastrá para subir o bajar el mapa"><i></i></div>
+    <div class="grab" id="grab" role="button" tabindex="0" aria-label="Cerrar la lista"><i></i></div>
     <header class="phead">
-      <div class="logo"><button class="logo-mark" onclick="App.cityMenu()" title="Easy Tripsy · tu viaje y sus ciudades" aria-label="Easy Tripsy: abrir las ciudades de tu viaje"><img src="logo-96.png" alt="Easy Tripsy" width="52" height="52"></button>
-        <div><button class="citybtn" id="cityBtn" onclick="App.cityMenu()" title="Ciudades de tu viaje"></button><small>Modo demostración</small></div>
-        <button class="planbtn" id="planBtn" onclick="App.plan()" title="Planificación inteligente" aria-label="Planificación inteligente">${ic('sparkles', 18)}<span>Planificación<br>inteligente</span></button>
+      <div class="logo"><button class="logo-mark" onclick="App.tab('home')" title="Easy Tripsy · Inicio" aria-label="Easy Tripsy: ir al inicio"><img src="logo-96.png" alt="Easy Tripsy" width="52" height="52"></button>
+        <div class="brand"><b>Easy Tripsy</b><small>Modo demostración</small></div>
+        <button class="citybtn" data-cityname onclick="App.cityMenu()" title="Ciudades de tu viaje"></button>
         <button class="gear" onclick="App.settings()" title="Menú: ajustes y preferencias" aria-label="Menú: ajustes y preferencias">${ic('menu', 22)}</button></div>
-      <nav class="tabs">
-        <button data-tab="explore" onclick="App.tab('explore')">Explorar</button>
-        <button data-tab="walks" onclick="App.tab('walks')">Paseos a pie</button>
-        <button data-tab="trip" onclick="App.tab('trip')">Mi viaje <span class="badge" id="bTrip"></span></button>
-        <button data-tab="tickets" onclick="App.tab('tickets')">Entradas <span class="badge" id="bTk"></span></button>
-      </nav>
+      <nav class="tabs">${SECTIONS.map(x => secBtn('', x, false)).join('')}</nav>
     </header>
     <div class="pbody" id="pbody"></div>
   </aside>
   <main class="mapwrap">
     <div id="map"></div>
+    <div class="maphead" id="maphead"><button class="mh-brand" onclick="App.tab('home')" aria-label="Easy Tripsy: ir al inicio"><img src="logo-96.png" alt="" width="34" height="34"><b>Easy Tripsy</b></button>
+      <button class="citybtn" data-cityname onclick="App.cityMenu()" title="Ciudades de tu viaje"></button></div>
     <button class="ptoggle" id="ptoggle" onclick="App.togglePanel()" aria-label="Mostrar u ocultar el panel"></button>
     <div class="ov ov-tl" id="filters"></div>
     <div class="ov ov-tr" id="daybar"></div>
     <div class="ov ov-bl" id="legend"></div>
     <div class="ov ov-tc" id="banner"></div>
+    <div class="mapacts" id="mapacts">
+      <button onclick="App.sheet(true)">${ic('list', 20)}<span>Explorar</span></button>
+      <button onclick="App.tab('tickets')">${ic('ticket', 20)}<span>Tus entradas</span></button>
+      <button class="magic" onclick="App.wizard()">${ic('sparkles', 20)}<span>Planificar</span></button></div>
   </main>
-  <button class="seemap" id="seemap" onclick="App.seeMap()">${ic('map')} Ver mapa</button>
+  <nav class="bnav" id="bnav" aria-label="Secciones">${SECTIONS.map(x => secBtn('', x, true)).join('')}</nav>
 </div>
 <div class="mback" id="mback" onclick="App.close()"></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
@@ -216,17 +222,20 @@ function refreshSoft() {
 setOnUpdate(refreshSoft);
 
 function renderBadges() {
-  $('#cityBtn').innerHTML = `${ic('map-pin')} ${esc(city().name)} <i>${ic('chevron-down')}</i>`;
-  $('#bTrip').textContent = new Set(S.assign.filter(a => a.day < S.trip.days).map(a => a.id)).size || '';
-  $('#bTk').textContent = S.tickets.length || '';
-  $('#planBtn').classList.toggle('on', UI.tab === 'plan');
-  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === UI.tab));
+  const cn = `${ic('map-pin')} ${esc(city().name)} <i>${ic('chevron-down')}</i>`;
+  document.querySelectorAll('[data-cityname]').forEach(b => { b.innerHTML = cn; });
+  const nPl = new Set(S.assign.filter(a => a.day < S.trip.days).map(a => a.id)).size || '', nTk = S.tickets.length || '';
+  document.querySelectorAll('[data-badge]').forEach(b => { b.textContent = b.dataset.badge === 'bTrip' ? nPl : nTk; });
+  document.querySelectorAll('.tabs button, .bnav button').forEach(b => b.classList.toggle('active', b.dataset.tab === UI.tab));
+  const app = document.querySelector('.app');
+  SECTIONS.forEach(([k]) => app.classList.toggle('scr-' + k, k === UI.tab));
+  app.classList.toggle('sheet-open', !!UI.sheet && UI.tab === 'map');
 }
 function renderPanel() {
-  if (UI.tab === 'explore') renderExplore();
-  else if (UI.tab === 'walks') renderWalks();
+  if (UI.tab === 'home') renderHome();
+  else if (UI.tab === 'map') { if (UI.exTab === 'walks') renderWalks(); else renderExplore(); }
   else if (UI.tab === 'trip') renderTrip();
-  else if (UI.tab === 'plan') renderPlan();
+  else if (UI.tab === 'profile') renderProfile();
   else renderTickets();
 }
 function renderOverlay() { renderFilters(); renderDaybar(); renderLegend(); renderBanner(); }
@@ -261,14 +270,19 @@ function renderLegend() {
 }
 function renderBanner() {
   let h = '';
-  if (UI.pickHotel) h = `<div class="banner">${ic('bed-double')} <b>Hacé clic en el mapa</b> donde está tu alojamiento <button class="btn sm line" onclick="App.cancelModes()">Cancelar</button></div>`;
+  if (UI.pickHotel) h = `<div class="banner">${ic('bed-double')} <b>${isMobile() ? 'Tocá en el mapa' : 'Hacé clic en el mapa'}</b> donde está tu alojamiento <button class="btn sm line" onclick="App.cancelModes()">Cancelar</button></div>`;
   else if (UI.walkFrom) h = `<div class="banner">${ic('footprints')} Paseo a pie desde <b>${esc(BY_ID[UI.walkFrom].name)}</b>: tocá el lugar de destino <button class="btn sm line" onclick="App.cancelModes()">Cancelar</button></div>`;
   $('#banner').innerHTML = h;
 }
 
-/* ---------------- EXPLORAR (lugares; las caminatas tienen su propia pestaña) ---------------- */
+/* ---------------- EXPLORAR (lugares y paseos a pie, en la sección Mapa) ---------------- */
+// Arriba de la lista: elegir entre lugares y paseos a pie (y cerrar la lista en el celular)
+const exSwitch = () => `<div class="exhead"><div class="exseg" role="tablist">
+    <button role="tab" aria-selected="${UI.exTab !== 'walks'}" class="${UI.exTab === 'walks' ? '' : 'on'}" onclick="App.exTab('places')">${ic('landmark', 17)} Lugares</button>
+    <button role="tab" aria-selected="${UI.exTab === 'walks'}" class="${UI.exTab === 'walks' ? 'on' : ''}" onclick="App.exTab('walks')">${ic('footprints', 17)} Paseos a pie</button></div>
+  <button class="exclose" onclick="App.sheet(false)" aria-label="Cerrar la lista">${ic('x', 20)}</button></div>`;
 function renderExplore() {
-  $('#pbody').innerHTML = `
+  $('#pbody').innerHTML = exSwitch() + `
     <div class="search"><input id="q" type="search" placeholder="Buscar un lugar…" value="${esc(UI.q)}" oninput="App.search(this.value)"></div>
     <div id="elist"></div>`;
   renderExploreList();
@@ -310,18 +324,11 @@ function renderWalks() {
   if (mine.length) html += `<div class="group"><div class="ghead"><span class="dot" style="background:${CATS.paseo.color}"></span>${ic('footprints')} Mis paseos a pie <small>${mine.length}</small></div>
     ${mine.map(it => placeRow(it, `${km(it.km)} · ${fmtDur(it.visit)} caminando`)).join('')}</div>`;
   html += infoCard('footprints', 'Diseñá tu propio paseo a pie', 'Seleccioná un punto de partida y un destino para crear un paseo a pie personalizado y sumarlo a tu itinerario.');
-  $('#pbody').innerHTML = html;
+  $('#pbody').innerHTML = exSwitch() + html;
 }
 
 /* ---------------- MI VIAJE ---------------- */
 let HRES = [];
-function prefSummary(p) {
-  const lim = walkLimits(p);
-  const ints = INTEREST_CATS.filter(c => p.interests[c] !== 'none').map(c => `<span class="ichip">${INTEREST_ICON[c]} ${INTEREST_LABEL[c]}${p.interests[c] === 'lots' ? ' ' + ic('star', 12) : ''}</span>`).join('');
-  return `<div class="prefsum"><div class="ichips">${ints || '<span class="small">Sin intereses marcados</span>'}</div>
-    <div class="small"><b>Capacidad para caminar: ${fitnessText(p.fitness).toLowerCase()}</b> (${p.fitness}/10)<br>${PRIO_TXT[p.priority]} · ritmo ${PACE_TXT[p.pace].toLowerCase()}<br>
-    Caminás tramos de hasta <b>${km(lim.leg)}</b> y unos <b>${km(lim.day)}</b> por día.</div></div>`;
-}
 // Lista de ciudades del viaje con sus fechas (en Mi viaje y al armar un viaje nuevo)
 function legsHtml(legs, ctx) {
   return `<div class="legs">${legs.map((l, i) => `<div class="legrow">
@@ -340,20 +347,94 @@ function citiesCard() {
     ${outside ? `<div class="flag warn">${ic('triangle-alert')} ${outside} visita(s) quedaron en días que ya no forman parte del viaje. <button class="link" onclick="App.dropOutside()">Quitarlos</button></div>` : ''}
   </div>`;
 }
-// Planificación inteligente: armar el itinerario automático, ciudades y fechas, y estilo de viaje
-function renderPlan() {
-  const p = prof(), own = !!S.cityPrefs[S.trip.city];
-  $('#pbody').innerHTML = `
-  <div class="planhead"><button class="link" onclick="App.plan()">${ic('chevron-left', 16)} Volver</button><h2>${ic('sparkles', 20)} Planificación inteligente</h2></div>
-  <div class="card cta"><div class="ctahead"><span class="ctaicon">${ic('sparkles', 26)}</span><div><h3>Tu viaje, a tu medida.</h3><p>Elegí qué te gusta y dejá que la planificación inteligente organice el resto.</p></div></div>
-    <button class="btn block magic" onclick="App.wizard()">${ic('sparkles')} Crear mi itinerario ${ic('arrow-right')}</button></div>
-  ${citiesCard()}
-  <div class="card"><h3>${ic('sliders-horizontal')} Tu estilo de viaje${own ? ` para ${esc(city().name)}` : ''}</h3>${prefSummary(p)}
-    <p class="small">Para distancias mayores, la app sugiere transporte público. Las excursiones se hacen siempre en tren.</p>
-    <div class="row"><button class="btn sm line" onclick="App.editTripPrefs()">Personalizar para ${esc(city().name)}</button>
-      ${own ? `<button class="btn sm line" onclick="App.useGeneral()">Usar mis preferencias generales</button>` : `<button class="btn sm line" onclick="App.settings()">${ic('settings')} Ajustes generales</button>`}</div>
-  </div>`;
+/* ---------------- INICIO ---------------- */
+// Primera pantalla: foto de la ciudad con el viaje, qué hacer ahora y un resumen
+const joinNames = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1];
+const heroImg = u => `<img class="heroimg" src="${esc(u)}" alt="" decoding="async" onerror="this.remove()">`;
+function tripFacts() {
+  const t = S.trip, legs = [...t.legs].sort((a, b) => a.start.localeCompare(b.start));
+  const names = [...new Set(legs.map(l => cityName(l.city)))];
+  const placed = new Set(S.assign.filter(a => a.day < t.days).map(a => a.id));
+  const noHotel = legs.filter(l => !l.hotel).length;
+  const needTk = [...placed].filter(id => BY_ID[id] && BY_ID[id].ticket && !S.tickets.some(k => k.placeId === id)).length;
+  return { legs, names, title: joinNames(names), range: fmtRange({ start: legs[0].start, end: legs[legs.length - 1].end }), days: t.days, places: placed.size, noHotel, needTk };
 }
+function nextStep(f) {
+  if (!f.places) return { icon: 'sparkles', title: 'Armá tu itinerario', text: 'Elegí qué te gusta y dejá que la planificación inteligente organice tus días.', btn: 'Crear mi itinerario', act: 'App.wizard()', magic: true };
+  if (f.noHotel) return { icon: 'bed-double', title: 'Cargá tu alojamiento', text: f.noHotel > 1 ? `Faltan ${f.noHotel} alojamientos. Con ellos, cada día sale y vuelve de donde dormís.` : 'Con tu hotel, la app calcula de dónde salís cada mañana y adónde volvés.', btn: 'Agregar alojamiento', act: "App.tab('trip')" };
+  if (f.needTk) return { icon: 'ticket', title: 'Comprá tus entradas', text: `${f.needTk} lugar${f.needTk === 1 ? '' : 'es'} de tu itinerario ${f.needTk === 1 ? 'necesita' : 'necesitan'} entrada. Reservá el horario y evitá las colas.`, btn: 'Ver entradas', act: "App.tab('tickets')" };
+  return { icon: 'circle-check', title: 'Tu viaje está listo', text: 'Revisá el recorrido de tu primer día: horarios, traslados y paradas.', btn: 'Ver el Día 1', act: 'App.openDay(0)' };
+}
+function renderHome() {
+  const f = tripFacts(), c = S.trip.city, u = cityPhotoOf(c), ns = nextStep(f);
+  const qcard = (tab, icon, title, sub) => `<button class="qcard" onclick="App.tab('${tab}')"><span class="qtop"><span class="qic">${ic(icon, 22)}</span>${ic('chevron-right', 18, 'qch')}</span><b>${title}</b><small>${sub}</small></button>`;
+  const row = (icon, label, val, warn) => `<div class="sumrow"><span class="srl">${ic(icon, 18)}${label}</span><b class="${warn ? 'warn' : ''}">${val}</b></div>`;
+  $('#pbody').innerHTML = `
+  <section class="hero" id="hero">${u ? heroImg(u) : ''}<div class="herofade"></div>
+    <div class="herotxt"><h2>Tu viaje a ${esc(f.title)}</h2>
+      <p>${ic('calendar-days', 16)} ${f.range} · ${f.days} día${f.days === 1 ? '' : 's'}${f.places ? ` · ${f.places} lugar${f.places === 1 ? '' : 'es'}` : ''}</p>
+      <button class="btn magic herobtn" onclick="App.wizard()">${ic('sparkles', 18)} Planificación inteligente ${ic('chevron-right', 18)}</button></div>
+    ${u ? '<span class="herocredit">Foto: Wikimedia Commons</span>' : ''}</section>
+  <div class="card nextcard ${ns.magic ? 'magic' : ''}"><span class="nxic">${ic(ns.icon, 24)}</span><div class="nxbody"><small>Siguiente paso</small><h3>${ns.title}</h3><p>${ns.text}</p>
+    <button class="btn sm ${ns.magic ? 'magic' : ''}" onclick="${ns.act}">${ns.btn}</button></div></div>
+  <div class="qgrid">
+    ${qcard('map', 'map', 'Mapa', 'Explorá lugares')}
+    ${qcard('trip', 'briefcase', 'Mi viaje', f.places ? `${f.places} lugar${f.places === 1 ? '' : 'es'}` : 'Tu itinerario')}
+    ${qcard('tickets', 'ticket', 'Entradas', S.tickets.length ? `${S.tickets.length} guardada${S.tickets.length === 1 ? '' : 's'}` : 'Tus reservas')}
+    ${qcard('profile', 'user-round', 'Perfil', 'Tus preferencias')}
+  </div>
+  <div class="card"><h3>${ic('layers', 18)} Resumen del viaje</h3>
+    ${row('calendar-days', 'Fechas', f.range)}
+    ${row('map-pin', f.names.length > 1 ? 'Ciudades' : 'Ciudad', esc(joinNames(f.names)))}
+    ${row('list', 'Días y lugares', `${f.days} día${f.days === 1 ? '' : 's'} · ${f.places} lugar${f.places === 1 ? '' : 'es'}`)}
+    ${row('bed-double', 'Alojamiento', f.noHotel ? (f.noHotel === f.legs.length ? 'Pendiente' : `Faltan ${f.noHotel}`) : 'Cargado', !!f.noHotel)}
+    ${row('ticket', 'Entradas', S.tickets.length || 'Ninguna todavía')}
+  </div>`;
+  if (!u) loadCityPhoto(c).then(url => { const h = $('#hero'); if (url && h && UI.tab === 'home' && S.trip.city === c && !h.querySelector('.heroimg')) { h.insertAdjacentHTML('afterbegin', heroImg(url)); h.insertAdjacentHTML('beforeend', '<span class="herocredit">Foto: Wikimedia Commons</span>'); } });
+}
+
+/* ---------------- PERFIL ---------------- */
+// Las preferencias que marcaste, una por fila. Tocá una fila para cambiarla.
+function renderProfile() {
+  const p = S.prefs, own = !!S.cityPrefs[S.trip.city], lim = walkLimits(p);
+  const chips = INTEREST_CATS.map(c => { const on = p.interests[c] !== 'none'; return `<span class="ichip ${on ? 'on' : ''}">${on ? ic('check', 13) : ''}${INTEREST_LABEL[c]}</span>`; }).join('');
+  const row = (k, icon, label, body) => `<button class="prow" onclick="App.editPref('${k}')"><span class="pic">${ic(icon, 22)}</span><span class="ptx"><b>${label}</b>${body}</span>${ic('chevron-right', 18, 'pch')}</button>`;
+  $('#pbody').innerHTML = `
+  <div class="pagehead"><h2>Tu perfil de viaje</h2><p>Tus preferencias para armar el itinerario ideal.</p></div>
+  ${own ? `<div class="pfnote own">Para <b>${esc(city().name)}</b> usás preferencias propias. <button class="link" onclick="App.editTripPrefs()">Ver</button> · <button class="link" onclick="App.useGeneral()">Usar las generales</button></div>` : ''}
+  <div class="plist">
+    ${row('fit', 'footprints', 'Capacidad para caminar', `<span class="vline"><span class="vchip">${fitnessText(p.fitness)}</span><em>${p.fitness}/10</em></span><small>Tramos de hasta ${km(lim.leg)} y unos ${km(lim.day)} por día</small>`)}
+    ${row('pace', 'gauge', 'Ritmo de viaje', `<span class="vline"><span class="vchip">${PACE_TXT[p.pace]}</span></span>`)}
+    ${row('prio', 'wallet', 'Preferencias de movilidad', `<span class="vline"><span class="vchip">${PRIO_TXT[p.priority]}</span></span>`)}
+    ${row('int', 'heart', 'Tus intereses', `<span class="ichips">${chips}</span>`)}
+  </div>
+  <div class="card cta pcta"><div class="ctahead"><span class="ctaicon">${ic('sparkles', 26)}</span><div><h3>Planificación inteligente</h3><p>Usa estas preferencias para generar tu itinerario.</p></div></div>
+    <button class="btn block magic" onclick="App.wizard()">${ic('sparkles')} Crear mi itinerario ${ic('arrow-right')}</button></div>
+  <p style="text-align:center"><button class="link" onclick="App.editTripPrefs()">Preferencias distintas por ciudad</button></p>`;
+}
+// Cambiar una sola preferencia desde el Perfil
+let PE = null;
+function openPrefEdit(kind) {
+  const p = S.prefs; PE = kind;
+  const T = { fit: ['Capacidad para caminar', 'Elegí cuánto te gusta caminar: con eso calculamos tramos y jornadas.'], pace: ['Ritmo de viaje', 'Cuántas visitas te conviene hacer por día.'], prio: ['Preferencias de movilidad', 'Cuándo preferís usar transporte público en vez de caminar.'], int: ['Tus intereses', 'Cuanto más te interese algo, más lugares así te sugerimos.'] }[kind];
+  const body = kind === 'fit' ? fitBlockHtml(p)
+    : kind === 'pace' ? tiles('pf_pace', PACE_TXT, p.pace, PACE_ICON)
+    : kind === 'prio' ? tiles('pf_prio', PRIO_TXT, p.priority, {}, PRIO_HINT, 'onchange="App.fitInput()"')
+    : `<div class="irows">${INTEREST_CATS.map(c => `<div class="irow"><span class="il">${INTEREST_ICON[c]} ${INTEREST_LABEL[c]}</span>${seg3('int_' + c, LEVELS, p.interests[c])}</div>`).join('')}</div>`;
+  FIT_PRIO = p.priority;
+  openModal(`<h2>${T[0]}</h2><p class="small">${T[1]}</p>${body}<div class="stack" style="margin-top:16px"><button class="btn block" onclick="App.savePref()">Guardar</button><button class="btn block line" onclick="App.close()">Cancelar</button></div>`, 'wide');
+  if (kind === 'fit') fitInput();
+}
+function savePref() {
+  const p = clonePrefs(S.prefs), val = (n, d) => (document.querySelector(`input[name=${n}]:checked`) || {}).value || d;
+  if (PE === 'fit') p.fitness = +$('#pf_fit').value || 6;
+  else if (PE === 'pace') p.pace = val('pf_pace', p.pace);
+  else if (PE === 'prio') p.priority = val('pf_prio', p.priority);
+  else INTEREST_CATS.forEach(c => { p.interests[c] = val('int_' + c, p.interests[c]); });
+  PE = null; FIT_PRIO = null; S.prefs = p;
+  applyInterestFilters(prof()); save(); closeModal(true); refresh(); toast('Preferencias guardadas');
+}
+
 function renderTrip() {
   const t = S.trip, hotel = curHotel();
   const hotelBox = hotel && !UI.hotelEditing
@@ -385,7 +466,7 @@ function renderTimeline() {
   flushThumbs();
 }
 function allDaysSummary() {
-  if (!S.assign.length) return `<div class="card empty">Todavía no marcaste lugares. Tocá un punto gris en el mapa y elegí el día, o probá la <b>Planificación inteligente</b> del botón de arriba.</div>`;
+  if (!S.assign.length) return `<div class="card empty">Todavía no marcaste lugares. Tocá un punto gris en el <b>Mapa</b> y elegí el día, o dejá que la <b>Planificación inteligente</b> arme tu itinerario.<br><button class="btn sm magic" style="margin-top:12px" onclick="App.wizard()">${ic('sparkles', 16)} Crear mi itinerario</button></div>`;
   let lastLeg = null;
   return listPlans().map(p => { const j = jour(p.d), head = isMulti() && j.legId !== lastLeg ? `<button class="sumcity" onclick="App.cityFilter('${j.city}')" title="Ver solo ${esc(cityName(j.city))}">${ic('map-pin')} ${esc(cityName(j.city))} <small>${fmtRange(legOf(p.d))}</small></button>` : ''; lastLeg = j.legId;
     const has = p.order.length, rep = has ? dayRep(p) : null;
@@ -417,7 +498,7 @@ function dayTimeline(d) {
     const both = journeys().filter(x => x.date === j.date), first = both[0], second = both[both.length - 1];
     h += `<div class="flag free switchday">${ic('repeat')} Día de cambio de ciudad: primero <b>${esc(cityName(first.city))}</b> y después <b>${esc(cityName(second.city))}</b>.${first.k !== d && PLANS[first.k] && PLANS[first.k].order.length ? ` Acá empezás cuando terminás en ${esc(cityName(first.city))} (${fmt(PLANS[first.k].sim.end)}).` : ''} El traslado no se muestra.</div>`;
   }
-  h += `<div class="statcard"><div class="sctitle">${esc(dayTitle(d))}</div><div class="scgrid"><div>${ic('footprints', 20)}<b>${km(r.walkKm)}</b><small>A pie</small></div><div>${ic('tram-front', 20)}<b>${r.transitLegs} ${r.transitLegs === 1 ? 'tramo' : 'tramos'}</b><small>Transporte</small></div><div>${ic('clock', 20)}<b>${fmt(r.end)}</b><small>Fin previsto</small></div></div></div>`;
+  h += `<div class="statcard"><div class="sctitle">${esc(dayTitle(d))}</div><div class="scgrid"><div>${ic('footprints', 20)}<b>${km(r.walkKm)}</b><small>A pie</small></div><div>${ic('tram-front', 20)}<b>${r.transitLegs} ${r.transitLegs === 1 ? 'tramo' : 'tramos'}</b><small>Transporte</small></div><div>${ic('clock', 20)}<b>${fmt(r.end)}</b><small>Fin previsto</small></div></div><button class="btn line block seemapbtn" onclick="App.dayMap(${d})">${ic('map', 18)} Ver en el mapa</button></div>`;
   if (earlyDays([d], prof().pace).length && earlyCands(d).some(c => c.it.cat !== 'restaurante' && c.it.cat !== 'tienda')) h += `<div class="flag free early">${ic('clock')} Terminás temprano (a las ${fmt(r.end)}). <button class="link sm" onclick="App.early(${d})">Añadir actividades</button></div>`;
   if (r.end > 22 * 60) h += `<div class="flag warn">${ic('triangle-alert')} Jornada extensa: terminás después de las 22 h. Pasá alguna visita a otro día.</div>`;
   const cut = cutOf(d);
@@ -753,14 +834,16 @@ const radios = (name, opts, val, extra = '') => Object.entries(opts).map(([k, v]
 const seg3 = (name, opts, val) => `<div class="seg3">${Object.entries(opts).map(([k, v]) => `<label><input type="radio" name="${name}" value="${k}" ${val === k ? 'checked' : ''}><span>${v}</span></label>`).join('')}</div>`;
 // tres tarjetas para elegir una (ritmo, prioridad): ícono opcional y una frase corta debajo
 const tiles = (name, opts, val, icons = {}, hints = {}, extra = '') => `<div class="tiles">${Object.entries(opts).map(([k, v]) => `<label class="tile-r"><input type="radio" name="${name}" value="${k}" ${val === k ? 'checked' : ''} ${extra}><span>${icons[k] ? ic(icons[k], 22) : ''}<b>${v}</b>${hints[k] ? `<small>${hints[k]}</small>` : ''}</span></label>`).join('')}</div>`;
+const fitBlockHtml = p => `<div class="fitbox"><div class="fitval"><em id="pf_fitt"></em><b class="fitnum"><span id="pf_fitv">${p.fitness}</span>/10</b></div>
+      <input type="range" id="pf_fit" min="1" max="10" step="1" value="${p.fitness}" oninput="App.fitInput()" aria-label="Capacidad para caminar">
+      <div class="fitscale"><span>Muy baja</span><span>Muy alta</span></div>
+      <div class="small" id="pf_fitl"></div></div>`;
+let FIT_PRIO = null;   // la movilidad que vale cuando el formulario no la muestra (editar solo la capacidad para caminar)
 function prefsFormHtml(p) {
   return `<h3 class="ph3">Tus intereses</h3>
     <div class="irows">${INTEREST_CATS.map(c => `<div class="irow"><span class="il">${INTEREST_ICON[c]} ${INTEREST_LABEL[c]}</span>${seg3('int_' + c, LEVELS, p.interests[c])}</div>`).join('')}</div>
     <h3 class="ph3">Capacidad para caminar</h3>
-    <div class="fitbox"><div class="fitval"><em id="pf_fitt"></em><b class="fitnum"><span id="pf_fitv">${p.fitness}</span>/10</b></div>
-      <input type="range" id="pf_fit" min="1" max="10" step="1" value="${p.fitness}" oninput="App.fitInput()" aria-label="Capacidad para caminar">
-      <div class="fitscale"><span>Muy baja</span><span>Muy alta</span></div>
-      <div class="small" id="pf_fitl"></div></div>
+    ${fitBlockHtml(p)}
     <h3 class="ph3">Preferencias de movilidad</h3>
     ${tiles('pf_prio', PRIO_TXT, p.priority, {}, PRIO_HINT, 'onchange="App.fitInput()"')}
     <h3 class="ph3">Ritmo de viaje</h3>
@@ -777,7 +860,7 @@ function readPrefsForm() {
 }
 function fitInput() {
   const el = $('#pf_fit'); if (!el) return;
-  const f = +el.value, pr = (document.querySelector('input[name=pf_prio]:checked') || {}).value || 'equilibrado';
+  const f = +el.value, pr = (document.querySelector('input[name=pf_prio]:checked') || {}).value || FIT_PRIO || 'equilibrado';
   $('#pf_fitv').textContent = f; $('#pf_fitt').textContent = fitnessText(f);
   const lim = walkLimits({ fitness: f, priority: pr });
   $('#pf_fitl').innerHTML = `Con esto caminás tramos de hasta <b>${km(lim.leg)}</b> y unos <b>${km(lim.day)}</b> por día. Para distancias mayores, se sugiere transporte público.`;
@@ -837,7 +920,7 @@ function pfSave() {
   PF = null;
   const own = P.cities.filter(c => S.cityPrefs[c]).map(cityName);
   if (first) {
-    S.onboarded = true; UI.tab = S.assign.length ? 'trip' : 'plan';
+    S.onboarded = true; UI.tab = 'home'; UI.sheet = false;
     if (NT && NT.legs.length) { finishNewTrip(NT.legs, null); return; }
     applyCity(S.trip.city); applyInterestFilters(prof());
     save(); closeModal(true); goToCity(); refresh();
@@ -931,7 +1014,7 @@ function calOk() {
   afterLegsChange();
   closeModal(true);
   if (adding) { switchCity(cityId); UI.view = 'all'; goToCity(); }
-  UI.tab = UI.tab === 'plan' && !adding ? 'plan' : 'trip'; refresh({ fit: adding });
+  UI.tab = 'trip'; refresh({ fit: adding });
   toast(adding ? `${cityName(cityId)} agregada a tu viaje (${fmtRange({ start: c.s, end: c.e })})` : `Fechas de ${cityName(cityId)} actualizadas${r.out ? ` · ${r.out} lugar(es) quedaron fuera de las fechas` : ''}`, 3800);
 }
 // después de cambiar las ciudades o fechas del viaje
@@ -961,7 +1044,7 @@ function finishNewTrip(legs, p) {
   applyCity(S.trip.city);
   if (p) S.cityPrefs[S.trip.city] = p;
   applyInterestFilters(profileFor(S));
-  UI.view = 'all'; UI.tab = S.assign.length ? 'trip' : 'plan'; UI.ticketDay = 0; UI.sel = null; UI.hover = null;
+  UI.view = 'all'; UI.tab = 'home'; UI.sheet = false; UI.ticketDay = 0; UI.sel = null; UI.hover = null;
   NT = null;
   save(); closeModal(true); goToCity(); refresh();
   const names = sorted.map(l => cityName(l.city));
@@ -1117,9 +1200,10 @@ function showThinking() {
   THINK.timer = setInterval(() => {
     if (!THINK) return;
     const m = el.querySelector('.th-msg');
-    THINK.i = (THINK.i + 1) % THINK_MSGS.length;
+    const t = THINK;
+    t.i = (t.i + 1) % THINK_MSGS.length;
     m.classList.add('swap');
-    setTimeout(() => { m.textContent = THINK_MSGS[THINK.i]; m.classList.remove('swap'); }, 220);
+    setTimeout(() => { m.textContent = THINK_MSGS[t.i]; m.classList.remove('swap'); }, 220);   // (t: el cartel ya pudo cerrarse y THINK quedar en null)
     if (Date.now() - THINK.t0 > 3500) el.classList.add('canskip');
   }, 2300);
 }
@@ -1516,7 +1600,7 @@ function afterFilterChange() {
   const sel = UI.sel && BY_ID[UI.sel];
   if (sel && !sel.path && !daysOf(sel.id).length && !filterOn(sel, S.filters)) UI.sel = null;   // el lugar marcado quedó filtrado
   save(); renderFilters(); renderMap({ plans: mapPlans() }); requestRoutesForView();
-  if (UI.tab === 'explore') renderExploreList(); else if (UI.tab === 'walks') renderWalks();
+  if (UI.tab === 'map') { if (UI.exTab === 'walks') renderWalks(); else renderExploreList(); }
 }
 // panel de la izquierda: se puede ocultar para ver solo el mapa
 function setCollapsed(v) {
@@ -1529,9 +1613,25 @@ function setCollapsed(v) {
 }
 
 window.App = {
-  tab(t) { UI.tab = t; renderBadges(); renderPanel(); $('#pbody').scrollTop = 0; },
-  // botón «Planificación inteligente» del encabezado: abre la vista y, si ya está abierta, vuelve a donde estabas
-  plan() { if (UI.tab === 'plan') UI.tab = UI.prevTab || 'trip'; else { UI.prevTab = UI.tab; UI.tab = 'plan'; } renderBadges(); renderPanel(); $('#pbody').scrollTop = 0; },
+  // Cambiar de sección (Inicio, Mapa, Mi viaje, Entradas, Perfil). «explore» y «walks» (nombres viejos) llevan al Mapa
+  tab(t) {
+    if (t === 'explore' || t === 'walks') { UI.exTab = t === 'walks' ? 'walks' : 'places'; t = 'map'; }
+    UI.tab = t; UI.sheet = false; UI.backTab = null;
+    renderBadges(); renderPanel(); $('#pbody').scrollTop = 0;
+    if (t === 'map') [60, 320].forEach(ms => setTimeout(resizeMap, ms));
+  },
+  // celular: la lista de Explorar se abre sobre el mapa (y se cierra con la manija o la X)
+  sheet(v) { UI.sheet = !!v; if (v) { UI.tab = 'map'; renderPanel(); $('#pbody').scrollTop = 0; } renderBadges(); },
+  exTab(k) { UI.exTab = k; renderPanel(); $('#pbody').scrollTop = 0; },
+  openDay(d) { UI.tab = 'trip'; UI.sheet = false; UI.backTab = null; App.view(d); $('#pbody').scrollTop = 0; },
+  // «Ver en el mapa» de un día: en el celular lleva a la sección Mapa con ese día elegido
+  dayMap(d) {
+    if (isMobile()) { UI.tab = 'map'; UI.sheet = false; UI.backTab = null; }
+    App.view(d);
+    if (isMobile()) [60, 320, 700].forEach(ms => setTimeout(resizeMap, ms));
+  },
+  editPref: openPrefEdit,
+  savePref,
   search(v) { UI.q = v; renderExploreList(); },
   filter(k) {
     S.filters[k] = !S.filters[k];
@@ -1540,7 +1640,6 @@ window.App = {
   filterAll(on) { for (const f of FILTERS) S.filters[f.key] = on; afterFilterChange(); },
   filterMenu() { UI.filtersOpen = !UI.filtersOpen; renderFilters(); },
   togglePanel() { setCollapsed(!UI.collapsed); },
-  seeMap() { setSheet('default'); },
   // lista ↔ mapa
   hover(id) {
     if (UI.hover === id) return;
@@ -1552,7 +1651,7 @@ window.App = {
     if (UI.walkFrom) { handleItemClick(id, true); return; }   // eligiendo el destino de una caminata propia
     const it = BY_ID[id]; if (!it) return;
     if (UI.sel === id) UI.sel = null;
-    else { UI.sel = id; if (it.path) requestRoute(ptsOf(it)); showItem(it); }
+    else { UI.sel = id; if (it.path) requestRoute(ptsOf(it)); showItem(it); toMapScreen(); }
     syncRows(); highlight();
   },
   clearSel() { if (UI.sel) { UI.sel = null; syncRows(); highlight(); } },
@@ -1679,7 +1778,7 @@ window.App = {
     } else a.outside = true;
     afterOptChange(id); toast(v ? `${BY_ID[id].name}: visita exterior (~${OUTSIDE_MIN} min)` : `${BY_ID[id].name}: visita interior`);
   },
-  walkFrom(id) { UI.walkFrom = id; UI.pickHotel = false; closeModal(); renderBanner(); toast('Ahora tocá en el mapa el lugar de destino'); },
+  walkFrom(id) { UI.walkFrom = id; UI.pickHotel = false; closeModal(); toMapScreen(true); renderBanner(); toast('Ahora tocá en el mapa el lugar de destino'); },
   cutDay(d) {
     const c = cutOf(d) || { s: 8 * 60, a: 12 * 60, b: 16 * 60, e: 20 * 60 };
     openModal(`<span class="tag" style="background:var(--accent-soft);color:var(--accent)">${ic('coffee')} Agregar una pausa</span>
@@ -1731,7 +1830,7 @@ window.App = {
   lbGo,
   phScroll(n) { const el = $('#photos'); if (el) el.scrollBy({ left: n * el.clientWidth / 2, behavior: 'smooth' }); },
   deleteWalk(id) { deleteCustomWalk(id); save(); closeModal(); refresh(); toast('Paseo a pie eliminado'); },
-  cancelModes() { UI.pickHotel = false; UI.walkFrom = null; renderBanner(); },
+  cancelModes() { const was = UI.pickHotel || UI.walkFrom; UI.pickHotel = false; UI.walkFrom = null; renderBanner(); if (was) backFromMap(); },
   legPref(key, mode) { if (mode) S.legPrefs[key] = mode; else delete S.legPrefs[key]; save(); refresh(); },
   // (viaje de una ciudad) mover la llegada manteniendo la cantidad de días, o cambiar la cantidad de días
   setStart(v) {
@@ -1760,7 +1859,7 @@ window.App = {
     UI.hotelEditing = false; save(); refresh({ fit: true }); toast('Alojamiento guardado');
   },
   hotelEdit() { UI.hotelEditing = true; renderPanel(); },
-  pickHotel() { UI.pickHotel = true; UI.walkFrom = null; renderBanner(); toast('Hacé clic en el mapa'); },
+  pickHotel() { UI.pickHotel = true; UI.walkFrom = null; toMapScreen(true); renderBanner(); toast(isMobile() ? 'Tocá en el mapa donde está tu alojamiento' : 'Hacé clic en el mapa'); },
   clearHotel() { curLeg().hotel = null; UI.hotelEditing = false; save(); refresh(); },
   wizard: openWizard,
   mustToggle() { WZ.open = !WZ.open; renderMust(); },
@@ -1803,7 +1902,7 @@ window.App = {
   },
   reset() {
     S.customWalks.forEach(c => unregisterCustomWalk(c.id));
-    resetState(); syncTrip(); applyCity(S.trip.city); UI.view = 'all'; UI.ticketDay = 0; UI.tab = 'explore'; UI.sel = null; UI.hover = null;
+    resetState(); syncTrip(); applyCity(S.trip.city); UI.view = 'all'; UI.ticketDay = 0; UI.tab = 'home'; UI.sheet = false; UI.sel = null; UI.hover = null;
     NT = null; closeModal(true); refresh({ fit: true }); openCityPicker(true);
   },
   compare: openCompare,
@@ -1821,7 +1920,7 @@ function handleItemClick(id, fly) {
   if (UI.walkFrom) {
     const it = BY_ID[id];
     if (id === UI.walkFrom || it.path || it.custom || it.cat === 'excursion') { toast('Elegí otro lugar de la ciudad como destino'); return; }
-    const from = UI.walkFrom; UI.walkFrom = null; renderBanner();
+    const from = UI.walkFrom; UI.walkFrom = null; renderBanner(); backFromMap();
     openNewWalk(from, id);
     return;
   }
@@ -1832,6 +1931,7 @@ document.addEventListener('keydown', e => {
   if (lightboxOpen() && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { lbGo(e.key === 'ArrowLeft' ? -1 : 1); return; }
   if (e.key !== 'Escape' || THINK) return;
   if (lightboxOpen()) { closeLightbox(); return; }
+  if (UI.sheet && !$('#modal').classList.contains('open') && !dialogOpen()) { App.sheet(false); return; }
   if ($('#qrfull').classList.contains('open')) { App.qrClose(); return; }
   if (dialogOpen()) { closeDialog(null); return; }
   if ($('#modal').classList.contains('open')) closeModal();
@@ -1843,65 +1943,45 @@ document.addEventListener('click', e => {
   if (UI.filtersOpen && !e.composedPath().some(el => el.id === 'filters')) { UI.filtersOpen = false; renderFilters(); }   // (composedPath: el menú se redibuja al marcar y el clic ya no 'está' dentro)
 });
 
-/* ---------------- celular: manija para subir o bajar el mapa ---------------- */
-// Una línea entre el mapa y el panel. Arrastrándola hacia arriba el mapa se achica hasta quedar solo el texto
-// (aparece «Ver mapa»); hacia abajo queda solo el mapa y la manija sigue visible abajo para volver a levantarla.
-// Modos: 'default' (55 % de alto, como siempre), 'text' (sin mapa), 'map' (solo mapa), 'manual' (la altura que dejó el usuario).
-const GRAB_H = 32, DEFAULT_RATIO = 0.55;
-const SHEET = { mode: 'default', ratio: DEFAULT_RATIO };
+/* ---------------- celular: la lista de Explorar sobre el mapa ---------------- */
+// En el celular el mapa solo se ve en la sección Mapa. La lista de Explorar sube desde abajo (como una hoja) y se cierra
+// con la manija (tocándola o arrastrándola hacia abajo), con la X o al elegir un lugar.
 const isMobile = () => window.matchMedia('(max-width: 900px)').matches;
-const appH = () => document.querySelector('.app').clientHeight || window.innerHeight;
-const mapPx = () => document.querySelector('.mapwrap').getBoundingClientRect().height;
-let sheetRaf = 0;
-function applySheet(px) {
-  const app = document.querySelector('.app'), H = appH();
-  if (px == null) px = SHEET.mode === 'text' ? 0 : SHEET.mode === 'map' ? H - GRAB_H : H * (SHEET.mode === 'default' ? DEFAULT_RATIO : SHEET.ratio);
-  px = Math.max(0, Math.min(H - GRAB_H, Math.round(px)));
-  app.style.setProperty('--mapH', px + 'px');
-  app.classList.toggle('s-text', px === 0);
-  app.classList.toggle('s-map', px >= H - GRAB_H);
-  app.classList.toggle('s-small', px < 170);
-  app.classList.toggle('s-tiny', px < 90);
-  cancelAnimationFrame(sheetRaf); sheetRaf = requestAnimationFrame(resizeMap);
+// Lleva a la sección Mapa cuando algo necesita ver el mapa (marcar un lugar, elegir el alojamiento, el destino de un paseo a pie).
+// keepBack: guarda de dónde venías para volver cuando termina
+function toMapScreen(keepBack) {
+  if (!isMobile() || (UI.tab === 'map' && !UI.sheet)) return;
+  if (keepBack && UI.tab !== 'map') UI.backTab = UI.tab;
+  const was = UI.tab; UI.tab = 'map'; UI.sheet = false;
+  renderBadges(); if (was !== 'map') renderPanel();
+  [60, 320].forEach(ms => setTimeout(resizeMap, ms));
 }
-function setSheet(mode, ratio) {
-  SHEET.mode = mode; if (ratio != null) SHEET.ratio = ratio;
-  applySheet();
-  [80, 300, 600].forEach(ms => setTimeout(resizeMap, ms));   // el mapa se reacomoda cuando termina la animación
+function backFromMap() {
+  if (!UI.backTab) return;
+  UI.tab = UI.backTab; UI.backTab = null; UI.sheet = false;
+  renderBadges(); renderPanel();
 }
 (function initGrab() {
-  const g = $('#grab'), app = document.querySelector('.app');
+  const g = $('#grab'), panel = document.querySelector('.panel');
   let d = null;
-  const release = () => { g.classList.remove('on'); app.classList.remove('dragging'); };
   g.addEventListener('pointerdown', e => {
     if (!isMobile() || e.button) return;
     try { g.setPointerCapture(e.pointerId); } catch (_) {}
-    d = { y0: e.clientY, h0: mapPx(), from: SHEET.mode, moved: false, done: false };
-    g.classList.add('on'); app.classList.add('dragging');
+    d = { y0: e.clientY, dy: 0 }; panel.classList.add('dragging');
   });
   g.addEventListener('pointermove', e => {
-    if (!d || d.done) return;
-    const dy = e.clientY - d.y0;
-    if (Math.abs(dy) > 5) d.moved = true;
-    if (!d.moved) return;
-    if (d.from === 'map' && dy < 0) { d.done = true; release(); setSheet('default'); return; }   // desde «solo mapa»: al levantarla vuelve a la altura de siempre
-    SHEET.mode = 'manual'; SHEET.ratio = Math.max(0, Math.min(1, (d.h0 + dy) / appH()));
-    applySheet(d.h0 + dy);
+    if (!d) return;
+    d.dy = Math.max(0, e.clientY - d.y0);
+    panel.style.transform = `translateY(${d.dy}px)`;
   });
   const up = () => {
     if (!d) return;
-    const x = d; d = null; release();
-    if (x.done) return;
-    if (!x.moved) { if (x.from === 'map' || x.from === 'text') setSheet('default'); return; }   // un toque en la manija: de vuelta a la altura de siempre
-    const H = appH(), px = mapPx(), min = Math.max(70, H * 0.1);
-    if (px < min) setSheet('text');                         // casi sin mapa → solo texto
-    else if (H - GRAB_H - px < min) setSheet('map');        // casi sin lista → solo mapa
-    else setSheet('manual', px / H);
+    const x = d; d = null; panel.classList.remove('dragging'); panel.style.transform = '';
+    if (x.dy < 6 || x.dy > 70) App.sheet(false);   // un toque o un arrastre hacia abajo: se cierra; si no, vuelve a su lugar
   };
   g.addEventListener('pointerup', up);
-  g.addEventListener('pointercancel', up);
-  window.addEventListener('resize', () => applySheet());
-  applySheet();
+  g.addEventListener('pointercancel', () => { d = null; panel.classList.remove('dragging'); panel.style.transform = ''; });
+  g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); App.sheet(false); } });
 })();
 
 /* ---------------- revisión de caminatas (abrir la app con ?revisar) ----------------
@@ -1932,14 +2012,14 @@ initMap($('#map'), {
   onMapClick(p) {
     if (!UI.pickHotel) { App.clearSel(); return; }   // un clic en el mapa vacío desmarca el lugar marcado
     curLeg().hotel = { lat: p.lat, lng: p.lng, label: 'Ubicación marcada en el mapa' };
-    UI.pickHotel = false; UI.hotelEditing = false; save(); refresh(); toast('Alojamiento marcado');
+    UI.pickHotel = false; UI.hotelEditing = false; backFromMap(); save(); refresh(); toast('Alojamiento marcado');
   },
   onHotelMoved(p) { const l = curLeg(); l.hotel = { ...l.hotel, lat: p.lat, lng: p.lng }; save(); refresh(); toast('Ubicación del alojamiento ajustada'); },
 });
 window.addEventListener('resize', resizeMap);
 setCollapsed(false);
 if (fixClosed()) save();   // lo guardado antes que ahora está cerrado a esa hora/día pasa a «Solo por fuera»
-UI.tab = S.assign.length ? 'trip' : 'explore';
+UI.tab = 'home';
 refresh({ fit: S.assign.length > 0 });
 if (/[?&]revisar\b/.test(location.search)) setTimeout(openAudit, 600);
 else if (!S.onboarded) openCityPicker(true, 'new');   // ni bien se entra: ¿qué ciudad vas a visitar?

@@ -28,7 +28,7 @@ export function initMap(el, h) {
   handlers = h;
   map = new maplibregl.Map({ container: el, style: STYLE, center: cityCenter(), zoom: getCity(S.trip.city).zoom });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
-  map.on('load', () => { addLayers(); ready = true; if (last) renderMap(last); });
+  map.on('load', () => { softenStyle(); addLayers(); ready = true; if (last) renderMap(last); });
   map.on('click', e => {
     const t = e.originalEvent && e.originalEvent.target;
     if (t && t.closest && t.closest('.mk, .hotel-mk, .tr-mk')) return;
@@ -40,6 +40,12 @@ export function initMap(el, h) {
   });
 }
 
+// Mapa más limpio: se esconden los escudos de las rutas (N 104, A 1…); los colores se suavizan desde el CSS (.maplibregl-canvas)
+function softenStyle() {
+  try {
+    for (const l of (map.getStyle().layers || [])) if (/shield/i.test(l.id)) map.setLayoutProperty(l.id, 'visibility', 'none');
+  } catch (e) { /* si el estilo cambia de nombres, no pasa nada: queda como estaba */ }
+}
 export const resizeMap = () => map && map.resize();
 export function goToCity() {
   if (!map) return;
@@ -376,5 +382,6 @@ function fitView(plans) {
   const hotel = curHotel();
   if (hotel && n) add(hotel);
   if (!n) { map.flyTo({ center: hotel ? ll(hotel) : cityCenter(), zoom: getCity(S.trip.city).zoom, duration: 600 }); return; }
-  map.fitBounds(b, { padding: { top: 130, bottom: 70, left: 70, right: 70 }, maxZoom: 15, duration: 700 });
+  const mob = window.matchMedia('(max-width: 900px)').matches;   // celular: arriba el encabezado y los filtros; abajo la barra de días y los botones
+  map.fitBounds(b, { padding: { top: mob ? 130 : 130, bottom: mob ? 150 : 70, left: mob ? 40 : 70, right: mob ? 40 : 70 }, maxZoom: 15, duration: 700 });
 }
