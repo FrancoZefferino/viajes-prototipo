@@ -8,6 +8,7 @@
 // =====================================================================
 import { S, UI } from './state.js';
 import { BY_ID } from '../data/index.js';
+import { hm } from './utils.js';
 
 const pad = n => String(n).padStart(2, '0');
 export const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -103,3 +104,17 @@ export function editLegs(fn) {
   });
   return { out };
 }
+
+// Día cortado: una pausa en el medio (por ejemplo, de 8 a 12, parar, y de 16 a 20). Se guarda por tramo y número de día,
+// así sigue siendo el mismo día aunque cambien las fechas. { s: empieza, a: pausa, b: retoma, e: termina } en minutos.
+export const cutKey = k => { const j = jour(k); return j ? j.legId + ':' + j.off : null; };
+export function cutOf(k) {
+  const key = cutKey(k), c = key && S.cuts && S.cuts[key];
+  return c && c.s < c.a && c.a < c.b && c.b < c.e ? c : null;
+}
+export function setCut(k, v) {
+  const key = cutKey(k); if (!key) return;
+  S.cuts = S.cuts || {};
+  if (v) S.cuts[key] = { s: Math.round(v.s), a: Math.round(v.a), b: Math.round(v.b), e: Math.round(v.e) }; else delete S.cuts[key];
+}
+export const cutFromTexts = (s, a, b, e) => ({ s: hm(s), a: hm(a), b: hm(b), e: hm(e) });

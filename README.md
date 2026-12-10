@@ -18,6 +18,12 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: ⚙️ → *Borrar datos de prueba*.
 
+## Qué hay de nuevo en la v23
+
+- **Las caminatas ya no se arman solas**: el armado automático y «imprescindibles» ya no las incluyen (se superponían con los lugares y los demás días). Las sumás vos con un click desde la pestaña **Caminatas**: abrís una y tocás el día.
+- **Lo pegado va seguido**: los lugares que están a menos de 250 m uno del otro (o una caminata y el lugar donde empieza o termina) se visitan uno a continuación del otro, sin meter algo lejano en el medio. En una caminata con paradas, el lugar donde arranca va justo antes de ella y el que queda donde termina, justo después.
+- **✂️ Cortar día**: en cada día, «Cortar día» te deja elegir, por ejemplo, de 8 a 12, una pausa, y de 16 a 20. Los lugares se acomodan en dos tandas (lo que no entra antes de la pausa pasa a después), la lista muestra la pausa y en el mapa el día se ve en dos trayectos del mismo color, con una tijera en el medio. «Quitar corte» lo deja como antes.
+
 ## Qué hay de nuevo en la v22
 
 - **Días libres**: si lo que te gusta entra en menos días que los que elegiste (Praga en 15 días, por ejemplo), el armado llena los primeros días a un ritmo normal y deja el resto como **días libres**, en vez de repartir una cosa por día. Si a propósito querés algo más suelto, lo armás a mano.

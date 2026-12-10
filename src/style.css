@@ -638,3 +638,15 @@ input.err, select.err { border-color: var(--danger) !important; box-shadow: 0 0 
 .th-skip { margin-top: 16px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .3s; }
 .thinking.canskip .th-skip { opacity: 1; pointer-events: auto; }
 .th-skip:disabled { opacity: .4 !important; }
+
+/* ---- día cortado ---- */
+.cutbar { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 0 2px 6px; }
+.cutinfo { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.cutrow { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 9px 12px; border: 2px dashed #b9b2d6; border-radius: 12px; background: #f6f4ff; font-size: 13px; }
+.cutrow > span { font-size: 18px; }
+.cutrow b { display: block; color: #4b3bb0; }
+.cutrow small { display: block; color: var(--muted); font-size: 12px; }
+.cutgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.cutgrid label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.cutgrid input { font: inherit; font-size: 16px; padding: 9px 10px; border: 1.5px solid #d8d2c6; border-radius: 10px; background: #fff; color: var(--ink); }
+.cut-mk { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 2.5px solid var(--c); box-shadow: 0 1px 5px rgba(0,0,0,.35); font-size: 13px; line-height: 1; cursor: help; }

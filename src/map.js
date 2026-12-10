@@ -14,6 +14,7 @@ import { ICONS, iconKey } from './data/icons.js';
 import { getRoute } from './lib/routing.js';
 import { S, UI } from './lib/state.js';
 import { curHotel, hotelOf } from './lib/trip.js';
+import { fmt } from './lib/utils.js';
 
 const STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 const EMPTY = { type: 'FeatureCollection', features: [] };
@@ -309,9 +310,21 @@ function drawBadges(plans) {
     p.sim.steps.forEach((s, i) => {
       if (!s.leg) return;
       if (i === 0 && hotelOf(p.d) && !single) return;   // en la vista de todos los días el hotel no se une con líneas
+      if (i === p.sim.cutAt && i > 0) return;           // día cortado: entre las dos tandas no se dibuja el traslado
       add(s.leg, color);
     });
     if (single && p.sim.back) add(p.sim.back, color);
+    // día cortado: una tijera en el medio de las dos tandas
+    const ca = p.sim.cutAt;
+    if (ca > 0 && p.sim.cut) {
+      const A = p.sim.steps[ca - 1].it, B = p.sim.steps[ca].it, a = A.end || A;
+      const el = document.createElement('div');
+      el.className = 'cut-mk';
+      el.style.setProperty('--c', color);
+      el.title = `Pausa de ${fmt(p.sim.cut.a)} a ${fmt(p.sim.cut.b)}`;
+      el.textContent = '✂️';
+      badges.push(new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([(a.lng + B.lng) / 2, (a.lat + B.lat) / 2]).addTo(map));
+    }
   }
 }
 
@@ -342,6 +355,7 @@ function buildLines(plans) {
         if (!none || isHl(s.id)) F.push(feat(walkCoords(s.it), { kind: 'path', id: s.id, color, faded, hl: isHl(s.id), ...(faded || isHl(s.id) ? {} : fx(p.d + ':' + i)) }));
       }
       if (none || faded || !s.leg) return;
+      if (i === p.sim.cutAt && i > 0) return;   // día cortado: dos trayectos separados, sin la línea del medio
       if (i === 0 && hotelOf(p.d)) { if (single) F.push(feat(legCoords(s.leg), { kind: 'hotel', color, ...fx(p.d + ':' + i) })); return; }
       F.push(feat(legCoords(s.leg), { kind: s.leg.mode === 'walk' ? 'walk' : 'transit', color, faded: false, ...fx(p.d + ':' + i) }));
     });

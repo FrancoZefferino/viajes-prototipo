@@ -25,7 +25,7 @@ import { BY_ID } from '../data/index.js';
 import { distKm, hm, pathLenKm, projectOnPath, subPath, islandOf, hopKm } from './utils.js';
 import { getRoute, getVersion } from './routing.js';
 import { walkLimits, profileFor } from './prefs.js';
-import { jour, dIdx, hotelOf } from './trip.js';
+import { jour, dIdx, hotelOf, cutOf } from './trip.js';
 import { getCity } from '../data/cities.js';
 
 export { walkLimits };
@@ -72,7 +72,7 @@ export function makeCtx(S, d, extra = {}) {
   for (const [id, m] of Object.entries(tk)) { fixed[id] = m; delete outside[id]; } // con entrada comprada, se entra
   const dt = j ? new Date(j.date + 'T12:00:00') : dateAt(S.trip.start, d);
   for (const id of Object.keys(fixed)) delete after[id];
-  return { fixed, outside, after, wd: dt.getDay(), month: dt.getMonth() + 1, hotel: hotelOf(d), city: j && j.city, profile: profileFor(S, j && j.city), prefs: S.legPrefs || {}, startMin: extra.startMin || 0 };
+  return { fixed, outside, after, wd: dt.getDay(), month: dt.getMonth() + 1, hotel: hotelOf(d), city: j && j.city, profile: profileFor(S, j && j.city), prefs: S.legPrefs || {}, startMin: extra.startMin || 0, cut: cutOf(d) };
 }
 
 function baseLeg(a, b) {
@@ -139,7 +139,8 @@ export function simulate(order, ctx, cache) {
   }
   // 4) horarios
   const fx = Object.values(ctx.fixed);
-  let t = Math.min(570, fx.length ? Math.min(...fx) - 20 : 570); // 9:30, o antes si hay una entrada temprano
+  const cut = ctx.cut || null;   // día cortado: { s: empieza, a: pausa, b: retoma, e: termina } en minutos
+  let t = Math.min(cut ? cut.s : 570, fx.length ? Math.min(...fx) - 20 : 570); // 9:30 (o la hora que elegiste), o antes si hay una entrada temprano
   if (ctx.startMin) t = Math.max(t, ctx.startMin);                 // día de cambio de ciudad: después de la otra ciudad
   const AF = ctx.after || {};
   const afterOf = it => AF[it.id] ?? (it.first && it.parent ? AF[it.parent] : undefined);
@@ -155,14 +156,18 @@ export function simulate(order, ctx, cache) {
   const steps = [];
   its.forEach((it, i) => {
     const l = legs[i] && !legs[i].none ? legs[i] : null;
+    const t0 = t;
     if (l) { t += l.min; travel += l.min; }
-    const arrive = t, fixed = ctx.fixed[it.id] ?? (it.first && it.parent ? ctx.fixed[it.parent] : undefined);
+    let arrive = t;
+    const fixed = ctx.fixed[it.id] ?? (it.first && it.parent ? ctx.fixed[it.parent] : undefined);
     const outside = !!(ctx.outside && ctx.outside[it.id]) && it.cat !== 'paseo' && it.cat !== 'excursion';
-    let st;
-    if (fixed != null) { if (t > fixed) pen += (t - fixed) * 40; st = Math.max(t, fixed); }
-    else st = Math.max(outside ? t : Math.max(t, hm(it.open)), afterOf(it) ?? 0);
-    wait += st - t;
     const visit = outside ? Math.min(it.visit, OUTSIDE_MIN) : it.visit, close = hm(it.close);
+    const startAt = tt => (fixed != null ? Math.max(tt, fixed) : Math.max(outside ? tt : Math.max(tt, hm(it.open)), afterOf(it) ?? 0));
+    let st = startAt(t);
+    // pausa del día cortado: una visita que se mete en la pausa se hace después (el tramo hasta ahí se camina recién cuando retomás)
+    if (cut && fixed == null && st + visit > cut.a && st < cut.b) { t = Math.max(t0, cut.b) + (l ? l.min : 0); arrive = t; st = startAt(t); }
+    if (fixed != null) { if (t > fixed) pen += (t - fixed) * 40; }
+    wait += st - t;
     let closedDay = false, offSeason = false, lateClose = false;
     if (!outside) {   // por fuera no importa el horario ni el día de cierre
       if (st + visit > close) { pen += (st + visit - close) * 15; lateClose = true; }
@@ -180,7 +185,15 @@ export function simulate(order, ctx, cache) {
   const transitLegs = all.filter(l => l.mode !== 'walk').length;
   const nuisance = all.filter(l => l.mode === 'transit').length * TUNE.transitNuisance;
   const straightKm = all.reduce((s2, l) => s2 + l.straight, 0);
-  return { steps, back: b, travel, walkKm: walkTotal, transitLegs, straightKm, dayStart, end: t + (b ? b.min : 0),
+  const end = t + (b ? b.min : 0);
+  // día cortado: la pausa cae antes del primer paso que arranca después de que empieza la pausa
+  let cutAt = -1;
+  if (cut) {
+    cutAt = steps.findIndex(x => x.start >= cut.a);
+    // pasarse de la hora en que querías terminar y dejar la mañana vacía (se corre todo) se castigan un poco
+    pen += Math.max(0, end - cut.e) * 3 + (t - dayStart) * 0.2;
+  }
+  return { steps, back: b, travel, walkKm: walkTotal, transitLegs, straightKm, dayStart, end, cutAt, cut,
     cost: travel + wait * 0.25 + pen + nuisance + straightKm * TUNE.perKm };
 }
 
@@ -232,8 +245,19 @@ function chainFor(W, stops) {
     raw.push({ id: s.id });
   }
   if (L - cursor >= MIN_SEG_KM) raw.push({ seg: [cursor, L] });
+  // lo que está pegado al principio de la caminata va justo antes de ella, y lo pegado al final, justo después
+  // (los otros lugares cercanos a esa punta se hacen antes o después, de más lejos a más cerca)
+  const P0 = W.path[0], P1 = W.path[W.path.length - 1];
+  const dTo = (id, P) => distKm(BY_ID[id], { lat: P[0], lng: P[1] });
+  const fs = raw.findIndex(r => r.seg);
+  if (fs < 0) raw.sort((a, b) => dTo(b.id, P0) - dTo(a.id, P0));
+  else {
+    const ls = raw.length - 1 - [...raw].reverse().findIndex(r => r.seg);
+    if (fs > 1) raw.splice(0, fs, ...raw.slice(0, fs).sort((a, b) => dTo(b.id, P0) - dTo(a.id, P0)));
+    if (raw.length - ls > 2) raw.splice(ls + 1, raw.length - ls - 1, ...raw.slice(ls + 1).sort((a, b) => dTo(a.id, P1) - dTo(b.id, P1)));
+  }
   const segs = raw.filter(r => r.seg);
-  if (!segs.length) return [...stops.map(s => s.id), W.id];
+  if (!segs.length) return [...raw.map(r => r.id), W.id];
   if (segs.length === 1 && segs[0].seg[1] - segs[0].seg[0] >= 0.9 * L) return raw.map(r => (r.id ? r.id : W.id)); // paradas solo en los extremos
   let k = 0;
   return raw.map(r => (r.id ? r.id : segItem(W, ++k, segs.length, r.seg[0], r.seg[1], L).id));
@@ -285,11 +309,57 @@ const entryOf = b => BY_ID[b[0]];
 const exitOf = b => { const l = BY_ID[b[b.length - 1]]; return l.end ? { lat: l.end.lat, lng: l.end.lng } : l; };
 const MAX_SIMS = 12000;
 
+// Lugares "pegados": a menos de 250 m uno del otro (o el principio/final de una caminata y el lugar donde empieza o termina).
+// Se hacen uno a continuación del otro: si entre dos pegados se mete algo que queda lejos de ambos, el orden se castiga.
+// Un bloque (caminata con sus paradas, A→caminata→B) cuenta como una sola cosa: lo que está adentro ya va seguido.
+const PEGADO_KM = 0.25;
+const PEGADO_PEN = 60;   // minutos equivalentes por cada lugar que se mete en el medio de dos pegados
+const rootOf_ = id => (BY_ID[id] && BY_ID[id].parent) || id;
+export function pegadosOf(ids, blocks = []) {
+  const its = [...new Set(ids)].map(id => BY_ID[id]).filter(Boolean);
+  const pts = it => (it.end ? [it, { lat: it.end.lat, lng: it.end.lng, island: it.island }] : [it]);
+  const dist = (a, b) => { let m = Infinity; for (const p of pts(a)) for (const q of pts(b)) m = Math.min(m, hopKm(p, q)); return m; };
+  const near = new Map(its.map(a => [a.id, new Set()])), pairs = [];
+  for (let i = 0; i < its.length; i++) for (let j = i + 1; j < its.length; j++) {
+    if (dist(its[i], its[j]) < PEGADO_KM) { near.get(its[i].id).add(its[j].id); near.get(its[j].id).add(its[i].id); pairs.push([its[i].id, its[j].id]); }
+  }
+  // grupo de cada lugar: el bloque que lo contiene (si no está en ninguno, él solo)
+  const groupOf = {}, members = {};
+  blocks.forEach((b, gi) => { for (const v of [b, b.alt]) if (v) for (const id of v) { const r = rootOf_(id); groupOf[r] = 'g' + gi; (members['g' + gi] ||= new Set()).add(r); } });
+  for (const it of its) if (!groupOf[it.id]) { groupOf[it.id] = it.id; members[it.id] = new Set([it.id]); }
+  return { pairs, near, groupOf, members };
+}
+// Cuántos lugares se meten en el medio de dos pegados, en un orden de visita
+export function pegadosCount(order, pg) {
+  if (!pg.pairs.length) return 0;
+  const lo = {}, hi = {}, at = [];
+  order.forEach((id, i) => { const g = pg.groupOf[rootOf_(id)] || rootOf_(id); at.push(g); if (lo[g] == null) lo[g] = i; hi[g] = i; });
+  let n = 0;
+  for (const [a, b] of pg.pairs) {
+    const ga = pg.groupOf[a], gb = pg.groupOf[b];
+    if (ga === gb || lo[ga] == null || lo[gb] == null) continue;
+    const [x, y, gx, gy] = hi[ga] < lo[gb] ? [a, b, ga, gb] : hi[gb] < lo[ga] ? [b, a, gb, ga] : [null, null, null, null];
+    if (!x) continue;
+    const seen = new Set();
+    for (let i = hi[gx] + 1; i < lo[gy]; i++) {
+      const g = at[i];
+      if (g === gx || g === gy || seen.has(g)) continue;
+      let mate = false;
+      for (const m of pg.members[g]) if (pg.near.get(x).has(m) || pg.near.get(y).has(m)) { mate = true; break; }
+      if (!mate) seen.add(g);
+    }
+    n += seen.size;
+  }
+  return n;
+}
+export const pegadosPenalty = (order, pg) => pegadosCount(order, pg) * PEGADO_PEN;
+
 export function orderDay(ids, ctx) {
   const blocks = makeBlocks(ids, ctx);
   if (!blocks.length) return [];
   const cache = new Map();
-  const cost = o => simulate(o, ctx, cache).cost;
+  const pg = pegadosOf(ids, blocks);
+  const cost = o => simulate(o, ctx, cache).cost + pegadosPenalty(o, pg);
   const withAlt = blocks.map((b, i) => (b.alt ? i : -1)).filter(i => i >= 0);
   if (blocks.length === 1 && !withAlt.length) return blocks[0].slice();
   if (blocks.length <= 7) {
@@ -369,7 +439,7 @@ export function quickRouteKm(ids, hotel) { return quickRoute(ids, hotel).km; }
 const memo = new Map();
 export function planDay(ids, ctx) {
   const key = ids.join(',') + '|' + JSON.stringify(ctx.fixed) + '|' + JSON.stringify(ctx.outside) + '|' + JSON.stringify(ctx.after || {}) + '|' + (ctx.hotel ? ctx.hotel.lat + ',' + ctx.hotel.lng : '') +
-    '|' + ctx.profile.fitness + ctx.profile.priority + '|' + JSON.stringify(ctx.prefs) + '|' + ctx.wd + ctx.month + '|' + (ctx.startMin || 0) + '|' + (ctx.city || '') + '|' + getVersion();
+    '|' + ctx.profile.fitness + ctx.profile.priority + '|' + JSON.stringify(ctx.prefs) + '|' + ctx.wd + ctx.month + '|' + (ctx.startMin || 0) + '|' + JSON.stringify(ctx.cut || null) + '|' + (ctx.city || '') + '|' + getVersion();
   if (memo.has(key)) return memo.get(key);
   const r = orderDay(ids, ctx);
   if (memo.size > 400) memo.clear();

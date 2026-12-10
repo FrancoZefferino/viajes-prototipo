@@ -5,7 +5,7 @@ import { PROVIDERS, offersFor } from './data/providers.js';
 import { S, UI, save, resetState, freshTrip } from './lib/state.js';
 import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, LEVELS, PRIO_TXT, PACE_TXT, profileFor, perDayFrom, walkLimits, fitnessText } from './lib/prefs.js';
 import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN } from './lib/optimizer.js';
-import { syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY } from './lib/trip.js';
+import { syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, cutFromTexts } from './lib/trip.js';
 import { autoPlanSteps } from './lib/autoplan.js';
 import { requestRoute, setOnUpdate, geocode, routeInfo } from './lib/routing.js';
 import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, esc, distKm } from './lib/utils.js';
@@ -272,8 +272,8 @@ function renderWalks() {
     ['walkLong', 'Caminatas largas', '2 km o más', WALKS.filter(w => !isShortWalk(w))],
   ];
   const mine = S.customWalks.map(c => BY_ID[c.id]).filter(it => it && it.city === S.trip.city);
-  let html = `<div class="card tipcard"><b>🚶 Las caminatas no aparecen en el mapa hasta que las marcás.</b>
-    <div class="small">Prendé el interruptor para verlas todas en el mapa, o abrí una y elegí el día para sumarla a tu viaje: ahí se pinta con el color de ese día.</div></div>`;
+  let html = `<div class="card tipcard"><b>🚶 Las caminatas no se arman solas ni aparecen en el mapa hasta que las marcás.</b>
+    <div class="small">Prendé el interruptor para verlas todas en el mapa, o abrí una y elegí el día para sumarla a tu viaje con un click: ahí se pinta con el color de ese día.</div></div>`;
   for (const [key, title, hint, list] of groups) {
     html += `<div class="group"><div class="ghead"><span class="dot" style="background:${CATS.paseo.color}"></span>🚶 ${title} <small>${hint} · ${list.length}</small>
       <label class="switch" title="Mostrar en el mapa"><input type="checkbox" ${S.filters[key] ? 'checked' : ''} onchange="App.filter('${key}')"><span></span><em>Ver en el mapa</em></label></div>
@@ -375,11 +375,19 @@ function dayTimeline(d) {
   h += `<div class="dayhead"><span><b>${fmtDay(tripDate(d))}</b></span><span>🚶 ${km(r.walkKm)} caminando · 🚇 ${r.transitLegs} tramo(s) en transporte · fin ${fmt(r.end)}</span></div>`;
   if (earlyDays([d], prof().pace).length && earlyCands(d).some(c => c.it.cat !== 'restaurante' && c.it.cat !== 'tienda')) h += `<div class="flag free early">🕒 Terminás temprano (a las ${fmt(r.end)}). <button class="link sm" onclick="App.early(${d})">Agregar algo más</button></div>`;
   if (r.end > 22 * 60) h += `<div class="flag warn">⚠️ Día muy cargado: terminás después de las 22 h. Pasá algún lugar a otro día.</div>`;
+  const cut = cutOf(d);
+  if (cut) {
+    h += `<div class="flag free cutinfo">✂️ <span><b>Día cortado:</b> ${fmt(cut.s)} a ${fmt(cut.a)} y ${fmt(cut.b)} a ${fmt(cut.e)}</span> <button class="link sm" onclick="App.cutDay(${d})">Cambiar</button> · <button class="link sm" onclick="App.cutRemove(${d})">Quitar corte</button></div>`;
+    if (r.cutAt < 0) h += `<div class="flag free">Con este recorrido terminás a las ${fmt(r.end)}, antes de la pausa de ${fmt(cut.a)}: el corte no hace falta.</div>`;
+    else if (r.cutAt === 0) h += `<div class="flag warn">⚠️ Ningún lugar entra antes de la pausa de ${fmt(cut.a)}: el día empieza recién a las ${fmt(cut.b)}. Pasá algo corto a este día o cambiá las horas del corte.</div>`;
+    if (r.end > cut.e) h += `<div class="flag warn">⚠️ Terminás a las ${fmt(r.end)}, después de las ${fmt(cut.e)} que elegiste. Pasá algún lugar a otro día.</div>`;
+  } else h += `<div class="cutbar"><button class="link sm" onclick="App.cutDay(${d})">✂️ Cortar día</button><span class="small">Recorrés un rato, parás (almuerzo, descanso…) y retomás más tarde.</span></div>`;
   h += `<div class="edge">${hotel ? '🛏️ Salida del alojamiento' : '▶️ Comienzo del día'} · ${fmt(r.dayStart)}</div>`;
   // ¿hay una excursión organizada comprada este día? (el tren de ida y vuelta va incluido)
   const tourDay = r.steps.some(s => s.it.cat === 'excursion' && S.tickets.some(t => t.placeId === s.id && dIdx(t.date, t.placeId) === d));
   r.steps.forEach((s, i) => {
     const it = s.it, root = rootOf(it);
+    if (cut && i === r.cutAt) h += `<div class="cutrow"><span>✂️</span><div><b>Pausa de ${fmt(cut.a)} a ${fmt(cut.b)}</b><small>${fmtDur(cut.b - cut.a)} sin actividades · retomás ${fmt(cut.b)}</small></div></div>`;
     h += s.leg ? legRow(s.leg, i === 0 && hotel, false, tourDay) : `<div class="legline short"></div>`;
     const tkSame = S.tickets.filter(t => t.placeId === s.id && dIdx(t.date, t.placeId) === d);
     const tkOther = S.tickets.filter(t => t.placeId === s.id && dIdx(t.date, t.placeId) !== d);
@@ -925,8 +933,8 @@ function openCityMenu() {
 /* --- armado automático --- */
 // Imprescindibles: lo que se marca acá entra sí o sí en el viaje (se elige por tipo de lugar, de a varios tipos)
 let WZ = { must: new Set(), open: false, cat: 'monumento', city: null };
-const MUST_CATS = ['monumento', 'museo', 'parque', 'paseo', 'tienda'];   // sin restaurantes: no se arman solos
-const AUTO_CATS = INTEREST_CATS.filter(c => c !== 'restaurante');
+const MUST_CATS = ['monumento', 'museo', 'parque', 'tienda'];   // sin restaurantes ni caminatas: no se arman solos
+const AUTO_CATS = INTEREST_CATS.filter(c => c !== 'restaurante' && c !== 'paseo');
 const mustList = c => cityItems(WZ.city || S.trip.city).filter(it => it.cat === c);
 const tripCities = () => [...new Set(S.trip.legs.map(l => l.city))];
 function renderMust() {
@@ -953,7 +961,7 @@ const mustChip = id => { const it = BY_ID[id]; return it ? `<button class="mchip
 
 function openWizard() {
   const cs = tripCities();
-  WZ = { must: new Set(((S.autoPrefs && S.autoPrefs.must) || []).filter(id => BY_ID[id] && BY_ID[id].cat !== 'restaurante' && cs.includes(BY_ID[id].city))), open: false, cat: 'monumento', city: S.trip.city };
+  WZ = { must: new Set(((S.autoPrefs && S.autoPrefs.must) || []).filter(id => BY_ID[id] && BY_ID[id].cat !== 'restaurante' && BY_ID[id].cat !== 'paseo' && cs.includes(BY_ID[id].city))), open: false, cat: 'monumento', city: S.trip.city };
   const excByCity = cs.map(c => [c, cityItems(c).filter(i => i.cat === 'excursion')]).filter(x => x[1].length);
   const p = prof(), per = perDayFrom(p.interests);
   // días: los que ya tienen lugares tuyos arrancan sin marcar (quedan como están); si todos tienen, se marcan todos
@@ -987,7 +995,7 @@ function openWizard() {
     <div class="wgrid">${AUTO_CATS.filter(k => k !== 'tienda').map(k => `<label class="wcell"><span>${CATS[k].icon} ${CATS[k].plural}</span>${sel(k, per[k])}</label>`).join('')}</div>
     <label class="wshops"><input type="checkbox" id="w_strict" ${S.autoPrefs.strict ? 'checked' : ''}><span><b>🎯 Límites estrictos</b><small>Nunca paso tus máximos. Apagado, son una guía: puedo sumar 1 o 2 más en un día para juntar lugares cercanos y que camines menos.</small></span></label>
     <label class="wshops" style="margin-top:8px"><input type="checkbox" id="w_shops" onchange="document.getElementById('w_tienda').disabled = !this.checked"><span><b>${CATS.tienda.icon} Sumar compras y tiendas</b><small>Si no lo activás, no pongo tiendas: estás de viaje para conocer.</small></span>${sel('tienda', Math.max(1, per.tienda || 0)).replace('<select', '<select disabled')}</label>
-    <p class="small" style="margin:6px 0 0">🍴 Los restaurantes no se agregan solos: los ves en el mapa y en Explorar, y los sumás a tu día cuando quieras.</p>
+    <p class="small" style="margin:6px 0 0">🍴 Los restaurantes y 🚶 las caminatas no se agregan solos: los sumás vos a tu día con un click (restaurantes en Explorar, caminatas en la pestaña Caminatas).</p>
     <h3>Excursiones de día completo</h3>
     ${excByCity.map(([c, list]) => `${excByCity.length > 1 || cs.length > 1 ? `<div class="small" style="margin:6px 0 2px"><b>Desde ${esc(cityName(c))}</b></div>` : ''}<div class="checks">${list.map(e => `<label><input type="checkbox" class="w_exc" value="${e.id}" ${S.autoPrefs.excursions.includes(e.id) ? 'checked' : ''}> ${e.name}${e.months ? ' <small>(abr–oct)</small>' : ''}</label>`).join('')}</div>`).join('')}
     <h3>Imprescindibles</h3>
@@ -1618,6 +1626,30 @@ window.App = {
     afterOptChange(id); toast(v ? `${BY_ID[id].name}: solo por fuera (~${OUTSIDE_MIN} min)` : `${BY_ID[id].name}: vas a entrar`);
   },
   walkFrom(id) { UI.walkFrom = id; UI.pickHotel = false; closeModal(); renderBanner(); toast('Ahora tocá en el mapa el lugar de destino'); },
+  cutDay(d) {
+    const c = cutOf(d) || { s: 8 * 60, a: 12 * 60, b: 16 * 60, e: 20 * 60 };
+    openModal(`<span class="tag" style="background:#7b61ff1f;color:#5b46d6">✂️ Cortar día</span>
+      <h2>${dlab(d)} con una pausa</h2>
+      <p class="desc">Recorrés una parte del día, parás (almuerzo, descanso, lo que quieras) y retomás más tarde. Acomodo los lugares en dos tandas y en el mapa el día se ve en dos trayectos del mismo color.</p>
+      <div class="cutgrid">
+        <label>Empiezo a las<input type="time" id="cut_s" step="900" value="${fmt(c.s)}"></label>
+        <label>Paro a las<input type="time" id="cut_a" step="900" value="${fmt(c.a)}"></label>
+        <label>Retomo a las<input type="time" id="cut_b" step="900" value="${fmt(c.b)}"></label>
+        <label>Termino a las<input type="time" id="cut_e" step="900" value="${fmt(c.e)}"></label>
+      </div>
+      <div class="flag warn" id="cuterr" style="display:none"></div>
+      <button class="btn block magic" style="margin-top:12px" onclick="App.cutApply(${d})">${cutOf(d) ? 'Guardar cambios' : 'Cortar el día'}</button>
+      ${cutOf(d) ? `<button class="btn block line" style="margin-top:8px" onclick="App.cutRemove(${d});App.close()">Quitar el corte</button>` : ''}`, 'pop');
+  },
+  cutApply(d) {
+    const v = id => ($('#' + id) || {}).value || '';
+    const c = cutFromTexts(v('cut_s') || '08:00', v('cut_a') || '12:00', v('cut_b') || '16:00', v('cut_e') || '20:00');
+    const err = !(c.s < c.a) ? 'Tenés que empezar antes de parar.' : c.a - c.s < 60 ? 'Dejá al menos 1 hora antes de la pausa.' : c.b - c.a < 30 ? 'La pausa tiene que durar al menos 30 minutos.' : c.e - c.b < 60 ? 'Dejá al menos 1 hora después de retomar.' : '';
+    if (err) { const el = $('#cuterr'); el.textContent = '⚠️ ' + err; el.style.display = ''; return; }
+    setCut(d, c); save(); closeModal(); refresh({ fit: true });
+    toast(`${dlab(d)} cortado: ${fmt(c.s)}–${fmt(c.a)} y ${fmt(c.b)}–${fmt(c.e)}`);
+  },
+  cutRemove(d) { setCut(d, null); save(); refresh({ fit: true }); toast(`${dlab(d)}: sin corte`); },
   createWalk(from, to, d) {
     const cw = { id: 'cw-' + Date.now().toString(36), from, to };
     S.customWalks.push(cw); registerCustomWalk(cw); addAssign(cw.id, d);

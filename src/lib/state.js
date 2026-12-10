@@ -30,6 +30,7 @@ export function freshState() {
     assign: [],          // [{ uid, id, day, time?, outside? }] — un lugar puede estar en más de un día
     customWalks: [],     // [{ id, from, to }] — caminatas creadas por el usuario
     legPrefs: {},        // tramos que el usuario prefiere a pie o en transporte
+    cuts: {},            // días cortados con una pausa en el medio: { 'idTramo:númeroDeDía': { s, a, b, e } } (minutos: empieza, pausa, retoma, termina)
     tickets: [],
     autoPrefs: { excursions: [], must: [], strict: false },
     restOff: true,       // (v13) los restaurantes arrancan ocultos en el mapa

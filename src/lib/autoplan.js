@@ -34,7 +34,7 @@ import { dateAt, dayIndexOf, quickRoute } from './optimizer.js';
 import { getCity } from '../data/cities.js';
 
 const BUDGET = { tranquilo: 330, normal: 450, intenso: 570 }; // minutos de visitas + traslados por día
-const CORE = ['monumento', 'museo', 'paseo', 'parque'];
+const CORE = ['monumento', 'museo', 'parque'];   // las caminatas no se arman solas: se suman a mano, con un click
 const FLEX = ['tienda'];   // restaurantes: fuera del armado automático, se agregan a mano
 const BETA = 0.6;        // cuánto importa que los días queden parejos (km equivalentes por hora² de diferencia)
 const RANK_KM = 0.06;    // cuánto "vale" cada puesto de importancia, medido en km de recorrido
@@ -93,7 +93,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // horas en el medio del día. Si lo marcaste imprescindible o tenés entrada, sí.
   const LATE = it => !!it.open && hm(it.open) >= 15 * 60;
   const POOL = ITEMS.filter(it => !EX.has(it.id) && !(LATE(it) && !must.includes(it.id) && !tickets.some(t => t.placeId === it.id)));
-  must = must.filter(id => BY_ID[id] && BY_ID[id].cat !== 'restaurante' && !EX.has(id));   // por si quedó guardado alguno de un armado anterior
+  must = must.filter(id => BY_ID[id] && BY_ID[id].cat !== 'restaurante' && BY_ID[id].cat !== 'paseo' && !EX.has(id));   // por si quedó guardado alguno de un armado anterior
   excursions = excursions.filter(id => !EX.has(id));
   const dt = d => dates ? new Date(dates[d] + 'T12:00:00') : dateAt(start, d);
   const closedOn = (it, d) => it.closed.includes(dt(d).getDay()) || !!(it.months && !it.months.includes(dt(d).getMonth() + 1));
