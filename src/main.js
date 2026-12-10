@@ -14,6 +14,8 @@ import { requestRoute, setOnUpdate, geocode, routeInfo, routeStatus, retryIn, fo
 import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, esc, distKm } from './lib/utils.js';
 import { loadPhotos, setPhotoCity, loadThumbs, thumbOf, cityPhotoOf, loadCityPhoto } from './lib/photos.js';
 import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity, setMe, flyMe } from './map.js';
+import { putFile, getFile, urlOf, delFiles, allKeys, forgetUrls, kindOfFile, sizeTxt, MAX_MB } from './lib/attach.js';
+import { buildIcs, saveIcs } from './lib/ics.js';
 import { geoStatus, getMe, isFake, onGeo, setFake, startGeo, stopGeo } from './lib/geo.js';
 import { nowInfo, startSim, setSimMin, stopSim, markOf, setMark, lastOf, setLast, dayEnded, setEnded, orderOf, etaOf, setPlan, todayJourneys, untilText, upcoming, live } from './lib/live.js';
 
@@ -816,31 +818,48 @@ function dayTimeline(d) {
 }
 
 /* ---------------- ENTRADAS ---------------- */
+const CURS = ['€', '£', 'US$'];
+const priceTxt = t => (t.cur ? t.cur + ' ' + t.price.toFixed(2).replace('.', ',') : money(t.price));
+// Lo pagado en entradas, por moneda: «€ 64,00 · US$ 20,00»
+function paidTotals() {
+  const m = {};
+  for (const t of S.tickets) if (t.price > 0) { const c = t.cur || '€'; m[c] = (m[c] || 0) + t.price; }
+  return Object.entries(m).map(([c, v]) => `${c} ${v.toFixed(2).replace('.', ',')}`);
+}
 function renderTickets() {
   if (noTrip()) { $('#pbody').innerHTML = noTripCard('ticket', 'Tus entradas, en un solo lugar', 'Cuando armes tu viaje vas a poder reservar y guardar tus entradas acá.'); return; }
   const k = S.trip.days;
   if (UI.ticketDay >= k) UI.ticketDay = 0;
+  const F = UI.tkFilter || 'all', fOk = t => F === 'all' || (F === 'used') === !!t.used;
   const byDay = [...Array(k)].map((_, d) => S.tickets.filter(t => dIdx(t.date, t.placeId) === d).sort((a, b) => a.time.localeCompare(b.time)));
-  const outside = S.tickets.filter(t => dIdx(t.date, t.placeId) < 0).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-  const d = UI.ticketDay, list = byDay[d];
-  let html = `<div class="strip">${byDay.map((l, i) => { const dt = tripDate(i); return `<button class="dcell ${i === d ? 'active' : ''} ${l.length ? 'has' : ''}" style="--c:${dayColor(i)}" onclick="App.ticketDay(${i})">
+  const outside = S.tickets.filter(t => dIdx(t.date, t.placeId) < 0 && fOk(t)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const d = UI.ticketDay, all = byDay[d], list = all.filter(fOk);
+  const nUsed = S.tickets.filter(t => t.used).length, nAll = S.tickets.length, tot = paidTotals();
+  let html = '';
+  if (nAll) html += `<div class="tkfilters" role="tablist">${[['all', 'Todas', nAll], ['pend', 'Pendientes', nAll - nUsed], ['used', 'Utilizadas', nUsed]].map(([f, l, n]) => `<button role="tab" aria-selected="${F === f}" class="tkchip ${F === f ? 'on' : ''}" onclick="App.tkFilter('${f}')">${l} <i>${n}</i></button>`).join('')}</div>
+    ${tot.length ? `<p class="tktot">${ic('wallet', 14)} Pagado en entradas: <b>${tot.join(' · ')}</b></p>` : ''}`;
+  html += `<div class="strip">${byDay.map((l, i) => { const dt = tripDate(i); return `<button class="dcell ${i === d ? 'active' : ''} ${l.length ? 'has' : ''}" style="--c:${dayColor(i)}" onclick="App.ticketDay(${i})">
       <span class="wd">${dt.toLocaleDateString('es', { weekday: 'short' })}</span><span class="dn">${dt.getDate()}</span><span class="cnt">${l.length ? l.length + ' entr.' : isMulti() ? esc(cityName(jCity(i))) : dlab(i)}</span></button>`; }).join('')}</div>
     <h3 class="cap">${tripDate(d).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}${isMulti() ? ' · ' + esc(cityName(jCity(d))) : ''}</h3>`;
-  html += list.length ? list.map(t => tkCard(t)).join('') : `<div class="emptycard"><span class="emptyic">${ic('ticket', 28)}</span><h3>Tus entradas, en un solo lugar</h3><p>Todavía no tenés entradas registradas para este día.</p><button class="btn" onclick="App.manual()">＋ Registrar entrada</button></div>`;
+  if (list.length) html += list.map(t => tkCard(t)).join('');
+  else if (all.length) html += `<div class="card empty">Este día no tiene entradas ${F === 'used' ? 'utilizadas' : 'pendientes'}. <button class="link" onclick="App.tkFilter('all')">Ver todas</button></div>`;
+  else html += `<div class="emptycard"><span class="emptyic">${ic('ticket', 28)}</span><h3>Tus entradas, en un solo lugar</h3><p>Todavía no tenés entradas registradas para este día.</p><button class="btn" onclick="App.manual()">＋ Registrar entrada</button></div>`;
   if (outside.length) html += `<h3 style="margin-top:18px">Fuera de las fechas del viaje</h3>` + outside.map(t => tkCard(t, true)).join('');
-  if (list.length) html += `<button class="btn block line" style="margin-top:10px" onclick="App.manual()">＋ Registrar entrada</button>`;
-  html += `<div class="notice">Las compras de este prototipo son <b>simuladas</b>: no se cobra nada ni se emiten entradas reales.</div>`;
+  if (all.length) html += `<button class="btn block line" style="margin-top:10px" onclick="App.manual()">＋ Registrar entrada</button>`;
+  if (S.tickets.some(t => !t.used)) html += `<button class="btn block line" style="margin-top:8px" onclick="App.tkCalAll()">${ic('calendar-plus', 17)} Agregar las pendientes al calendario</button>`;
+  html += `<div class="notice">Las compras de este prototipo son <b>simuladas</b>: no se cobra nada ni se emiten entradas reales. Tus propias entradas (con sus PDF, fotos o QR) se guardan solo en este dispositivo.</div>`;
   $('#pbody').innerHTML = html;
 }
 const PDF_ICON = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#e5484d"/><path d="M14 2v5h5z" fill="#f7a6a8"/><text x="11.6" y="17.2" font-size="6.6" font-weight="800" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif">PDF</text></svg>`;
 function tkCard(t, showDate) {
-  const it = BY_ID[t.placeId];
-  return `<div class="tk"><div class="time">${t.time}</div><div class="grow">
-    <h4>${it ? esc(it.name) : 'Lugar'}</h4>
+  const it = BY_ID[t.placeId], nf = (t.files || []).length;
+  return `<div class="tk ${t.used ? 'used' : ''}"><div class="time">${t.time}</div><div class="grow">
+    <h4>${it ? esc(it.name) : 'Lugar'}${t.used ? ` <span class="usedtag">${ic('check', 12)} Utilizada</span>` : ''}</h4>
     <div class="small">${showDate ? fmtDay(new Date(t.date + 'T12:00:00')) + ' · ' : ''}${esc(t.provider)}${t.option ? ' · ' + esc(t.option) : ''}</div>
-    <div class="small">${t.qty} persona${t.qty > 1 ? 's' : ''}${t.price ? ' · ' + (t.cur ? t.cur + ' ' + t.price.toFixed(2).replace('.', ',') : money(t.price)) : ''}${t.holder ? ' · titular de la reserva: ' + esc(t.holder) : ''}</div>
+    <div class="small">${t.qty} persona${t.qty > 1 ? 's' : ''}${t.price ? ' · Pagado ' + priceTxt(t) : ''}${t.holder ? ' · titular de la reserva: ' + esc(t.holder) : ''}</div>
+    ${nf ? `<div class="small tkatt">${ic('paperclip', 13)} ${nf} archivo${nf > 1 ? 's' : ''} adjunto${nf > 1 ? 's' : ''}</div>` : ''}
     ${t.code ? `<div class="code">Código ${t.code} <span>(simulado)</span></div>` : ''}
-    <div class="tkacts"><button class="pdfbtn" onclick="App.ticket('${t.id}')" title="Ver la entrada para mostrar en la puerta">${PDF_ICON}<span>Ver entrada</span></button><button class="link danger" onclick="App.delTicket('${t.id}')">Eliminar</button></div>
+    <div class="tkacts"><button class="pdfbtn" onclick="App.ticket('${t.id}')" title="Ver la entrada para mostrar en la puerta">${PDF_ICON}<span>Ver entrada</span></button><button class="link" onclick="App.tkUsed('${t.id}')">${t.used ? 'Marcar pendiente' : 'Marcar utilizada'}</button><button class="link danger" onclick="App.delTicket('${t.id}')">Eliminar</button></div>
   </div></div>`;
 }
 
@@ -858,17 +877,57 @@ function fakeQrSvg(seed, n = 25) {
 function openTicket(id) {
   const t = S.tickets.find(x => x.id === id); if (!t) return;
   const it = BY_ID[t.placeId], pv = Object.values(PROVIDERS).find(p => p.name === t.provider);
-  const dt = new Date(t.date + 'T12:00:00');
+  const dt = new Date(t.date + 'T12:00:00'), m = $('#modal'), keep = m.classList.contains('tkmodal') && m.classList.contains('open') ? m.scrollTop : 0;
   const cell = (k, v) => v ? `<div><small>${k}</small><b>${v}</b></div>` : '';
   openModal(`<div class="tkview">
-    <div class="tkhead"><span class="prov" style="color:${pv ? pv.color : 'var(--ink)'}">${esc(t.provider)}</span><span class="tkdemo">ENTRADA DE EJEMPLO</span></div>
+    <div class="tkhead"><span class="prov" style="color:${pv ? pv.color : 'var(--ink)'}">${esc(t.provider)}</span>${t.code ? '<span class="tkdemo">ENTRADA DE EJEMPLO</span>' : t.used ? '<span class="tkdemo ok">UTILIZADA</span>' : ''}</div>
     <h2>${it ? esc(it.name) : 'Lugar'}</h2>
-    <div class="tkgrid">${cell('Fecha', (s2 => s2.charAt(0).toUpperCase() + s2.slice(1))(dt.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })))}${cell('Hora', t.time)}${cell('Personas', t.qty)}${cell('Titular de la reserva', t.holder ? esc(t.holder) : '')}${cell('Opción', t.option ? esc(t.option) : '')}</div>
-    <div class="qrbox"><div class="qr" onclick="App.qrOpen()" role="button" aria-label="Agrandar el código QR">${fakeQrSvg(t.code || t.id)}</div><div class="code">${esc(t.code || t.id)}</div><div class="small">Mostrá este código en la puerta · <b>tocá el QR para agrandarlo</b></div></div>
-    <div class="notice noprint">Esto es una <b>simulación</b>: el QR es un dibujo de ejemplo y no se puede escanear. Cuando se conecte la compra real, acá va a aparecer la entrada verdadera del proveedor (el PDF o el QR que te envía), lista para mostrar en la entrada.</div>
-    <div class="actions noprint"><button class="btn" onclick="App.printTicket()">${ic('file-text')} Guardar como PDF</button><button class="btn line" onclick="App.close()">Cerrar</button></div>
+    <div class="tkgrid">${cell('Fecha', (s2 => s2.charAt(0).toUpperCase() + s2.slice(1))(dt.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })))}${cell('Hora', t.time)}${cell('Personas', t.qty)}${cell('Pagado', t.price ? priceTxt(t) : '')}${cell('Titular de la reserva', t.holder ? esc(t.holder) : '')}${cell('Opción', t.option ? esc(t.option) : '')}</div>
+    <div class="tkfiles noprint"><h3>${ic('paperclip', 16)} Tus archivos</h3><div id="tkflist" class="tkflist"></div>
+      <label class="btn line block tkattach">${ic('plus', 16)} Adjuntar PDF, foto o QR<input type="file" accept="application/pdf,image/*" multiple onchange="App.tkAttach('${t.id}', this)"></label>
+      <p class="small">Se guardan solo en este dispositivo y los tenés también sin conexión.</p></div>
+    ${t.code ? `<div class="qrbox"><div class="qr" onclick="App.qrOpen()" role="button" aria-label="Agrandar el código QR">${fakeQrSvg(t.code || t.id)}</div><div class="code">${esc(t.code || t.id)}</div><div class="small">Mostrá este código en la puerta · <b>tocá el QR para agrandarlo</b></div></div>
+    <div class="notice noprint">Esto es una <b>simulación</b>: el QR es un dibujo de ejemplo y no se puede escanear. Cuando se conecte la compra real, acá va a aparecer la entrada verdadera del proveedor (el PDF o el QR que te envía), lista para mostrar en la entrada.</div>` : `<div class="tkpay noprint">
+      <label class="field">Importe pagado<input type="number" inputmode="decimal" step="0.01" min="0" id="tkPrice" value="${t.price || ''}" placeholder="0,00"></label>
+      <label class="field">Moneda<select id="tkCur">${CURS.map(c => `<option ${(t.cur || '€') === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+      <button class="btn sm line" onclick="App.tkPay('${t.id}')">Guardar importe</button></div>`}
+    <div class="stack tkbtns noprint">
+      <button class="btn line" onclick="App.tkUsed('${t.id}', true)">${ic('circle-check', 17)} ${t.used ? 'Marcar como pendiente' : 'Marcar como utilizada'}</button>
+      <button class="btn line" onclick="App.tkCal('${t.id}')">${ic('calendar-plus', 17)} Agregar al calendario</button>
+      <button class="btn line" onclick="App.printTicket()">${ic('file-text', 17)} Guardar como PDF</button>
+      <button class="btn" onclick="App.close()">Cerrar</button></div>
   </div>`, 'pop tkmodal');
+  m.scrollTop = keep;
+  renderFiles(t);
 }
+// Los archivos adjuntos de una entrada: las fotos se ven en miniatura y se agrandan a pantalla completa; los PDF se abren en el visor del teléfono
+async function renderFiles(t) {
+  const box = $('#tkflist'); if (!box) return;
+  const fs = t.files || [];
+  if (!fs.length) { box.innerHTML = '<p class="small tkempty">Todavía no adjuntaste nada. Sumá el PDF o la captura del QR que te mandó la plataforma.</p>'; return; }
+  const us = await Promise.all(fs.map(f => urlOf(f.id).catch(() => null)));
+  if ($('#tkflist') !== box) return;
+  box.innerHTML = fs.map((f, i) => { const u = us[i]; return `<div class="tkf">
+    ${f.k === 'img' && u ? `<button class="tkfth" onclick="App.imgFull('${f.id}')" aria-label="Mostrar a pantalla completa"><img src="${u}" alt=""></button>` : `<span class="tkfth pdf">${f.k === 'pdf' ? PDF_ICON : ic('image', 20)}</span>`}
+    <div class="grow"><b>${esc(f.name)}</b><small>${f.k === 'pdf' ? 'PDF' : 'Imagen'} · ${sizeTxt(f.size)}${u ? '' : ' · no está en este dispositivo'}</small></div>
+    ${u ? (f.k === 'pdf' ? `<a class="btn sm line" href="${u}" target="_blank" rel="noopener">Abrir</a>` : `<button class="btn sm line" onclick="App.imgFull('${f.id}')">Mostrar</button>`) : ''}
+    <button class="link sm danger" onclick="App.tkFileDel('${t.id}','${f.id}')">Quitar</button></div>`; }).join('');
+}
+// Los archivos que ya no usa ninguna entrada (de ningún viaje) se borran del dispositivo
+function gcFiles() {
+  const keep = new Set(), add = tk => (tk || []).forEach(t => (t.files || []).forEach(f => keep.add(f.id)));
+  add(S.tickets);
+  tripEntries().forEach(e => { if (!e.active) { const st = tripState(e.id); if (st) add(st.tickets); } });
+  allKeys().then(ks => { const dead = ks.filter(k2 => !keep.has(k2)); if (dead.length) { forgetUrls(dead); return delFiles(dead); } }).catch(() => { /* sin almacenamiento: nada que limpiar */ });
+}
+const attachErr = (f, e) => (e && e.message === 'tamaño' ? `«${f.name}» pesa más de ${MAX_MB} MB` : e && e.message === 'tipo' ? `«${f.name}» no es un PDF ni una imagen` : 'No se pudo guardar el archivo en este dispositivo');
+// Entradas → calendario (.ics)
+function ticketEvent(t) {
+  const it = BY_ID[t.placeId]; if (!it) return null;
+  return { uid: t.id, date: t.date, min: hm(t.time), dur: it.visit || 60, title: `${it.name} (entrada)`, place: `${it.name}, ${cityName(it.city || S.trip.city)}`, lat: it.lat, lng: it.lng, city: it.city || S.trip.city, alarm: 60,
+    desc: [t.provider && 'Plataforma: ' + t.provider, t.option && 'Opción: ' + t.option, `Personas: ${t.qty}`, t.holder && 'Titular: ' + t.holder, t.code && 'Código: ' + t.code].filter(Boolean).join('\n') };
+}
+const slug = x => norm(x).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 /* ---------------- DIÁLOGOS (confirmar / avisar) ---------------- */
 // Una capa chica por encima de cualquier ventana. onYes / onNo se ejecutan al cerrarla.
@@ -1909,25 +1968,41 @@ function confirmBuy() {
     <div class="row"><button class="btn" onclick="App.tab('tickets');App.close()">Ver mis entradas</button><button class="btn line" onclick="App.close()">Continuar</button></div></div>`);
   refresh();
 }
+let MF = [];       // archivos elegidos en «Registrar una entrada» (se guardan al tocar «Guardar entrada»)
+function renderMF() {
+  const el = $('#mFiles'); if (!el) return;
+  el.innerHTML = MF.map((f, i) => `<div class="mfile"><span class="grow">${kindOfFile(f) === 'pdf' ? ic('file-text', 15) : ic('image', 15)} ${esc(f.name)} <small>${sizeTxt(f.size)}</small></span><button class="link sm danger" onclick="App.manDrop(${i})" aria-label="Quitar ${esc(f.name)}">Quitar</button></div>`).join('');
+}
 function openManual() {
+  MF = [];
   const opts = ITEMS.filter(i => !i.path).sort((a, b) => a.name.localeCompare(b.name, 'es')).map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+  const cur = getCity(S.trip.city).cur || '€';
   openModal(`<h2>Registrar una entrada</h2>
     <label class="field">Lugar<select id="mPlace">${opts}</select></label>
     <div class="row"><label class="field">Fecha<input type="date" id="mDate" value="${iso(tripDate(UI.ticketDay))}"></label>
       <label class="field">Hora<input type="time" id="mTime" value="10:00" oninput="this.classList.remove('err')"></label></div>
     <div class="row"><label class="field">Plataforma<select id="mProv"><option>GetYourGuide</option><option>Civitatis</option><option>Viator</option><option>Web oficial</option><option>Otra</option></select></label>
       <label class="field">Personas<input type="number" id="mQty" value="1" min="1" max="20"></label></div>
-    <button class="btn block" onclick="App.saveManual()">Guardar entrada</button>`);
+    <div class="row"><label class="field">Importe pagado (opcional)<input type="number" inputmode="decimal" step="0.01" min="0" id="mPrice" placeholder="0,00"></label>
+      <label class="field">Moneda<select id="mCur">${CURS.map(c => `<option ${c === cur ? 'selected' : ''}>${c}</option>`).join('')}</select></label></div>
+    <label class="btn line block tkattach">${ic('paperclip', 16)} Adjuntar PDF, foto o QR<input type="file" id="mFile" accept="application/pdf,image/*" multiple onchange="App.manFiles(this)"></label>
+    <div id="mFiles" class="mfiles"></div>
+    <p class="small" style="margin:6px 0 12px">Los archivos se guardan solo en este dispositivo.</p>
+    <button class="btn block" id="mSave" onclick="App.saveManual()">Guardar entrada</button>`);
 }
-function saveManual() {
+async function saveManual() {
   const placeId = $('#mPlace').value, date = $('#mDate').value, time = $('#mTime').value;
   if (!date || !time) return toast('Completá fecha y hora');
   const ov = findOverlap(placeId, date, time, false);
   if (ov) { const inp = $('#mTime'); inp.classList.add('err'); warnOverlap(placeId, ov, () => { inp.focus(); try { inp.showPicker && inp.showPicker(); } catch (e) { /* nada */ } }); return; }
-  S.tickets.push({ id: 't' + Date.now(), placeId, date, time, provider: $('#mProv').value, option: '', qty: +$('#mQty').value || 1, price: 0 });
+  const btn = $('#mSave'); if (btn) btn.disabled = true;
+  const pr = parseFloat(String($('#mPrice').value || '').replace(',', '.')), tk = { id: 't' + Date.now(), placeId, date, time, provider: $('#mProv').value, option: '', qty: +$('#mQty').value || 1, price: pr > 0 ? +pr.toFixed(2) : 0, cur: $('#mCur').value, files: [] };
+  let bad = '';
+  for (const f of MF) { try { tk.files.push(await putFile(f)); } catch (e) { bad = attachErr(f, e); } }
+  S.tickets.push(tk);
   const d = dIdx(date, placeId);
   if (d >= 0) { if (!daysOf(placeId).includes(d)) addAssign(placeId, d); UI.ticketDay = d; const a = getAssign(placeId, d); if (a) { delete a.outside; delete a.time; } }
-  save(); closeModal(); refresh(); toast('Entrada guardada');
+  MF = []; save(); closeModal(); refresh(); toast(bad ? 'Entrada guardada. ' + bad : 'Entrada guardada');
 }
 
 /* ---------------- acciones (usadas desde el HTML) ---------------- */
@@ -1992,6 +2067,8 @@ function geoRender() {
   if (UI.tab === 'map' && UI.near && UI.exTab !== 'walks') renderNear();
   if (UI.mv && UI.mv.mode === 'main') renderMV();
 }
+
+setTimeout(() => gcFiles(), 4000);     // al abrir: se limpian los archivos que quedaron sin entrada
 
 /* --- próxima reserva (Inicio) --- */
 function nextBooking() {
@@ -2599,6 +2676,7 @@ window.App = {
     const id = TM.id, was = id === activeTripId();
     if (was) S.customWalks.forEach(c => unregisterCustomWalk(c.id));
     const res = removeTrip(id);
+    setTimeout(gcFiles, 300);
     if (res === 'last') {
       // era el único viaje: se empieza de cero
       resetState(); syncTrip(); applyCity(S.trip.city); UI.view = 'all'; UI.ticketDay = 0; UI.tab = 'home'; UI.sheet = false; UI.sel = null; UI.hover = null; UI.cityFilter = null;
@@ -2615,7 +2693,61 @@ window.App = {
   manual: (...a) => noTrip() ? askTrip('Elegí tus destinos y fechas para registrar entradas.') : openManual(...a),
   saveManual,
   ticketDay(d) { UI.ticketDay = d; renderPanel(); },
-  delTicket(id) { S.tickets = S.tickets.filter(t => t.id !== id); save(); refresh(); toast('Entrada eliminada'); },
+  delTicket(id) {
+    const t = S.tickets.find(x => x.id === id); if (!t) return;
+    const go = () => { S.tickets = S.tickets.filter(x => x.id !== id); save(); gcFiles(); refresh(); toast('Entrada eliminada'); };
+    if ((t.files || []).length) openDialog({ icon: ic('trash-2', 26), danger: true, title: '¿Eliminar la entrada?', text: 'Se borran también sus archivos adjuntos de este dispositivo.', yes: 'Eliminar', no: 'Cancelar', onYes: go });
+    else go();
+  },
+  tkFilter(f) { UI.tkFilter = f; renderTickets(); },
+  tkUsed(id, reopen) {
+    const t = S.tickets.find(x => x.id === id); if (!t) return;
+    t.used = !t.used; save(); if (UI.tab === 'tickets') renderTickets(); renderNextBook();
+    if (reopen) openTicket(id); else toast(t.used ? 'Entrada marcada como utilizada' : 'Entrada marcada como pendiente');
+  },
+  async tkAttach(id, input) {
+    const t = S.tickets.find(x => x.id === id); if (!t) return;
+    const fs = [...input.files]; input.value = '';
+    let ok = 0, bad = '';
+    for (const f of fs) { try { (t.files = t.files || []).push(await putFile(f)); ok++; } catch (e) { bad = attachErr(f, e); } }
+    save(); renderFiles(t); if (UI.tab === 'tickets') renderTickets();
+    toast(bad || (ok > 1 ? `${ok} archivos guardados` : 'Archivo guardado'));
+  },
+  tkFileDel(id, fid) {
+    const t = S.tickets.find(x => x.id === id), f = t && (t.files || []).find(x => x.id === fid); if (!f) return;
+    openDialog({ icon: ic('trash-2', 26), danger: true, title: '¿Quitar el archivo?', text: `<b>${esc(f.name)}</b> se borra de este dispositivo.`, yes: 'Quitar', no: 'Cancelar',
+      onYes: () => { t.files = t.files.filter(x => x.id !== fid); save(); forgetUrls([fid]); delFiles([fid]).catch(() => {}); renderFiles(t); if (UI.tab === 'tickets') renderTickets(); } });
+  },
+  imgFull(fid) {
+    urlOf(fid).then(u => { if (!u) return; $('#qrbig').innerHTML = `<img src="${u}" alt="Archivo adjunto">`; $('#qrfull').classList.add('open'); });
+  },
+  tkPay(id) {
+    const t = S.tickets.find(x => x.id === id); if (!t) return;
+    const v = parseFloat(String($('#tkPrice').value || '').replace(',', '.'));
+    t.price = v > 0 ? +v.toFixed(2) : 0; t.cur = $('#tkCur').value;
+    save(); if (UI.tab === 'tickets') renderTickets(); openTicket(id); toast('Importe guardado');
+  },
+  tkCal(id) {
+    const t = S.tickets.find(x => x.id === id), e = t && ticketEvent(t); if (!e) return;
+    saveIcs(`entrada-${slug(BY_ID[t.placeId].name)}-${t.date}.ics`, buildIcs([e]));
+    toast('Listo: abrí el archivo para agregarlo al calendario');
+  },
+  tkCalAll() {
+    const evs = S.tickets.filter(t => !t.used).map(ticketEvent).filter(Boolean);
+    if (!evs.length) return toast('No hay entradas pendientes');
+    saveIcs('entradas-easy-tripsy.ics', buildIcs(evs));
+    toast(`Listo: ${evs.length} entrada${evs.length > 1 ? 's' : ''} para el calendario`);
+  },
+  manFiles(input) {
+    let bad = '';
+    for (const f of [...input.files]) {
+      if (!kindOfFile(f)) bad = attachErr(f, new Error('tipo'));
+      else if (f.size > MAX_MB * 1048576) bad = attachErr(f, new Error('tamaño'));
+      else MF.push(f);
+    }
+    input.value = ''; renderMF(); if (bad) toast(bad);
+  },
+  manDrop(i) { MF.splice(i, 1); renderMF(); },
 };
 
 function handleItemClick(id, fly) {

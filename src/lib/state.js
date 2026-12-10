@@ -163,4 +163,4 @@ export function removeTrip(id) {
 // tab: sección abierta (home, map, trip, tickets, profile) · exTab: lugares o paseos a pie dentro de Mapa · sheet: lista de Explorar abierta sobre el mapa (celular) · backTab: a qué sección volver después de elegir algo en el mapa
 // filtersOpen: menú de filtros desplegado; collapsed: panel de la izquierda oculto
 // askTime: { id, d } cuando se está eligiendo la hora de un lugar; prefsCtx: qué formulario de preferencias está abierto
-export const UI = { tab: 'home', exTab: 'places', sheet: false, backTab: null, q: '', view: 'all', ticketDay: 0, pickHotel: false, walkFrom: null, hotelEditing: false, sel: null, hover: null, filtersOpen: false, collapsed: false, askTime: null, prefsCtx: null, cityFilter: null, arrive: null, near: false, pin: false, mv: null };
+export const UI = { tab: 'home', exTab: 'places', sheet: false, backTab: null, q: '', view: 'all', ticketDay: 0, pickHotel: false, walkFrom: null, hotelEditing: false, sel: null, hover: null, filtersOpen: false, collapsed: false, askTime: null, prefsCtx: null, cityFilter: null, arrive: null, near: false, pin: false, mv: null, tkFilter: 'all' };

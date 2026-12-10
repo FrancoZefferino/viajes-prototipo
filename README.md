@@ -18,6 +18,16 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
 
+## Qué hay de nuevo en la v36
+
+**Entradas con tus archivos.** Cada entrada ahora puede llevar su PDF, su foto o la captura del QR que te mandó la plataforma:
+
+- **Adjuntar** (PDF o imágenes, hasta 15 MB cada una) al registrar la entrada o después, desde su vista. Se guardan **solo en tu dispositivo** (IndexedDB), así que los tenés también sin conexión. Las fotos se ven en miniatura y se agrandan a pantalla completa para mostrarlas en la puerta; los PDF se abren en el visor del teléfono. Al quitar una entrada o un viaje se borran sus archivos.
+- **Utilizada / pendiente**: marcás la entrada cuando ya la usaste y la lista se filtra por *Todas · Pendientes · Utilizadas* (con contadores).
+- **Importe pagado** (opcional, en €, £ o US$) y un resumen por moneda arriba de la lista: «Pagado en entradas: € 64,00 · US$ 20,00». Es la base del Presupuesto (v38).
+- **Agregar al calendario**: genera un archivo `.ics` (con la hora de la ciudad, el lugar, el mapa y un aviso 60 minutos antes) para una entrada o para todas las pendientes. En iPhone se abre la hoja «Agregar al calendario».
+- Arreglo: en el celular, la vista de la entrada quedaba 30 px más angosta por la «X» flotante.
+
 ## Qué hay de nuevo en la v35
 
 - **Tu ubicación en el mapa:** botón de mira junto a los de zoom. La primera vez Safari pide permiso; el punto azul te sigue mientras la app está abierta. Si negás el permiso, un cartel explica cómo activarlo. La ubicación **no se guarda ni se envía a ningún servidor**: se usa en el teléfono.
