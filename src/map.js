@@ -24,10 +24,21 @@ const markerEls = new Map();   // id → { el, base }  (base: ¿se ve sin necesi
 const rootId = id => (BY_ID[id] && BY_ID[id].parent) || id;
 const cityCenter = () => getCity(S.trip.city).center;
 
+// Botón «Mi ubicación» (junto a los de zoom)
+class LocateControl {
+  onAdd() {
+    this.c = document.createElement('div'); this.c.className = 'maplibregl-ctrl maplibregl-ctrl-group';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'loc-ctl'; b.title = 'Mi ubicación'; b.setAttribute('aria-label', 'Mi ubicación');
+    b.innerHTML = ic('locate-fixed', 18); b.onclick = () => handlers.onLocate && handlers.onLocate();
+    this.c.appendChild(b); return this.c;
+  }
+  onRemove() { if (this.c) this.c.remove(); }
+}
 export function initMap(el, h) {
   handlers = h;
   map = new maplibregl.Map({ container: el, style: STYLE, center: cityCenter(), zoom: getCity(S.trip.city).zoom });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
+  map.addControl(new LocateControl(), 'bottom-right');
   map.on('load', () => { softenStyle(); addLayers(); ready = true; if (last) renderMap(last); });
   map.on('click', e => {
     const t = e.originalEvent && e.originalEvent.target;
@@ -47,6 +58,17 @@ function softenStyle() {
   } catch (e) { /* si el estilo cambia de nombres, no pasa nada: queda como estaba */ }
 }
 export const resizeMap = () => map && map.resize();
+// Punto azul con tu ubicación (GPS). pos: { lat, lng } o null para sacarlo
+let meMarker = null;
+export function setMe(pos) {
+  if (!map) return;
+  if (!pos) { if (meMarker) { meMarker.remove(); meMarker = null; } return; }
+  if (!meMarker) {
+    const el = document.createElement('div'); el.className = 'me-mk'; el.setAttribute('aria-label', 'Tu ubicación'); el.innerHTML = '<i></i>';
+    meMarker = new maplibregl.Marker({ element: el }).setLngLat([pos.lng, pos.lat]).addTo(map);
+  } else meMarker.setLngLat([pos.lng, pos.lat]);
+}
+export function flyMe(pos) { if (map && pos) map.flyTo({ center: [pos.lng, pos.lat], zoom: Math.max(map.getZoom(), 14.5), duration: 700 }); }
 export function goToCity() {
   if (!map) return;
   const c = getCity(S.trip.city);

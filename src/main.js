@@ -6,14 +6,16 @@ import { CITIES, getCity } from './data/cities.js';
 import { PROVIDERS, offersFor } from './data/providers.js';
 import { S, UI, save, resetState, freshTrip, freshState, activeTripId, tripEntries, tripState, openTrip, addTrip, renameTrip, duplicateTrip, removeTrip } from './lib/state.js';
 import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, LEVELS, PRIO_TXT, PRIO_HINT, PACE_TXT, PACE_ICON, profileFor, perDayFrom, walkLimits, fitnessText } from './lib/prefs.js';
-import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN } from './lib/optimizer.js';
+import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN, WALK_SPEED } from './lib/optimizer.js';
 import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, cutFromTexts } from './lib/trip.js';
 import { autoPlanSteps } from './lib/autoplan.js';
-import { pairs, recOf, setTransfer, arrDates, arrDateOf, errorOf, statusOf, windowOf, clashOn, skippedDays, missingFor, KINDS, kindOf, BUF_BEFORE, BUF_AFTER, lineOf } from './lib/transfers.js';
+import { active as activeTransfers, pairs, recOf, setTransfer, arrDates, arrDateOf, errorOf, statusOf, windowOf, clashOn, skippedDays, missingFor, KINDS, kindOf, BUF_BEFORE, BUF_AFTER, lineOf } from './lib/transfers.js';
 import { requestRoute, setOnUpdate, geocode, routeInfo, routeStatus, retryIn, forgetFail } from './lib/routing.js';
 import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, esc, distKm } from './lib/utils.js';
 import { loadPhotos, setPhotoCity, loadThumbs, thumbOf, cityPhotoOf, loadCityPhoto } from './lib/photos.js';
-import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity } from './map.js';
+import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity, setMe, flyMe } from './map.js';
+import { geoStatus, getMe, isFake, onGeo, setFake, startGeo, stopGeo } from './lib/geo.js';
+import { nowInfo, startSim, setSimMin, stopSim, markOf, setMark, lastOf, setLast, dayEnded, setEnded, orderOf, etaOf, setPlan, todayJourneys, untilText, upcoming, live } from './lib/live.js';
 
 const $ = s => document.querySelector(s);
 // Todo lo que depende de la ciudad (lugares, caminatas, moneda, fotos) se carga acá.
@@ -300,8 +302,9 @@ const exSwitch = () => `<div class="exhead"><div class="exseg" role="tablist">
 function renderExplore() {
   $('#pbody').innerHTML = exSwitch() + `
     <div class="search"><input id="q" type="search" placeholder="Buscar un lugar…" value="${esc(UI.q)}" oninput="App.search(this.value)"></div>
+    <div class="nearbar" id="nearbar"></div>
     <div id="elist"></div>`;
-  renderExploreList();
+  renderNear();
 }
 function placeRow(it, sub) {
   const days = daysOf(it.id);
@@ -542,6 +545,7 @@ function renderHome() {
       <p>${f.range} · ${f.days} día${f.days === 1 ? '' : 's'}${f.places ? ` · ${f.places} lugar${f.places === 1 ? '' : 'es'}` : ''}</p>
       <button class="btn magic herobtn" onclick="App.wizard()">${ic('sparkles', 16)} Planificación inteligente ${ic('chevron-right', 16)}</button></div>
     ${u ? '<span class="herocredit">Foto: Wikimedia Commons</span>' : ''}</section>
+  <div id="livebar">${liveBarHtml()}</div>
   <div class="qgrid">
     ${card('', 'map', 'map', 'Mapa', `Explorá los ${nMap} lugares en el mapa`)}
     ${card('', 'tickets', 'ticket', 'Entradas', 'Gestioná tus entradas y reservas')}
@@ -556,6 +560,7 @@ function renderHome() {
       ${stat('o', 'bed-double', hotel, 'Alojamiento', f.noHotel ? 'App.hotelNext()' : "App.tab('dest')", !!f.noHotel)}
     </div>
   </div>
+  <div id="nextbook">${nextBookHtml()}</div>
   <button class="nextstrip ${ns.magic ? 'magic' : ''}" onclick="${ns.act}" aria-label="${esc(ns.btn)}"><span class="nxic">${ic(ns.icon, 22)}</span><span class="nxbody"><b>Siguiente paso</b><small>${ns.title}</small></span><span class="nxgo">${ic('arrow-right', 20)}</span></button>`;
   if (!u) loadCityPhoto(c).then(url => { const h = $('#hero'); if (url && h && UI.tab === 'home' && S.trip.city === c && !h.querySelector('.heroimg')) { h.insertAdjacentHTML('afterbegin', heroImg(url)); h.insertAdjacentHTML('beforeend', '<span class="herocredit">Foto: Wikimedia Commons</span>'); } });
 }
@@ -696,8 +701,10 @@ function savePref() {
 function renderTrip() {
   if (noTrip()) { $('#pbody').innerHTML = noTripCard('briefcase', 'Todavía no armaste tu viaje', 'Elegí tus destinos y fechas y acá vas a ver tu itinerario, día por día.'); return; }
   $('#pbody').innerHTML = `
+  <div id="livebar">${liveBarHtml()}</div>
   <div id="timeline"></div>
   ${infoCard('route', '¿Cómo optimizamos tu recorrido?', 'Easy Tripsy analiza distintas combinaciones de visitas, teniendo en cuenta los horarios de apertura, tus reservas y preferencias. Así reduce los desplazamientos innecesarios y te ayuda a aprovechar mejor el tiempo.', 'Los tiempos de transporte público son estimados.')}
+  ${todayJourneys().length ? '' : `<p style="text-align:center"><button class="link" onclick="App.simStart()">Probar el Modo Viaje: simular que hoy es el ${esc(dlab(0))}</button></p>`}
   <p style="text-align:center"><button class="link danger" onclick="App.reset()">Eliminar este viaje</button></p>`;
   renderTimeline();
 }
@@ -937,6 +944,7 @@ function closeModal(force) {
   if (!force && m.classList.contains('locked')) return;
   m.classList.remove('open'); m.classList.remove('locked'); $('#mback').classList.remove('open');
   OPEN_ID = null; UI.askTime = null; UI.arrive = null; TR = null; m.oninput = m.onchange = null;
+  if (UI.mv) { UI.mv = null; maybeStopGeo(); }
   closeLightbox();
 }
 let OPEN_ID = null;
@@ -1947,6 +1955,256 @@ function setCollapsed(v) {
   [60, 300, 600].forEach(ms => setTimeout(resizeMap, ms));   // el mapa se reacomoda cuando termina la animación
 }
 
+/* ---------------- UBICACIÓN, PRÓXIMA RESERVA Y MODO VIAJE ---------------- */
+// Todo lo que sale de la ubicación se calcula en el teléfono: la posición no se guarda ni se manda a ningún servidor (lib/geo.js).
+const isApple = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const walkMin = kmStraight => Math.max(1, Math.round(kmStraight * 1.3 / WALK_SPEED * 60));   // en línea recta × 1,3 ≈ por las calles
+const distTxt = d => d < 1 ? `${Math.max(10, Math.round(d * 100) * 10)} m` : km(d);
+const ptOf = it => ({ lat: it.lat, lng: it.lng });
+// Los dos mapas del teléfono: el que usa el sistema va primero
+function mapsLinks(pt) {
+  const g = { n: 'Google Maps', u: `https://www.google.com/maps/dir/?api=1&destination=${pt.lat},${pt.lng}&travelmode=walking` };
+  const a = { n: 'Apple Maps', u: `https://maps.apple.com/?daddr=${pt.lat},${pt.lng}&dirflg=w` };
+  return isApple() ? [a, g] : [g, a];
+}
+// ¿La ubicación sirve para esta ciudad? (si estás a más de 40 km, probablemente estás probando desde tu casa)
+function myPosFor(city) {
+  const me = getMe(); if (!me) return null;
+  const c = getCity(city).center;
+  return distKm(me, { lat: c[1], lng: c[0] }) <= 40 ? me : null;
+}
+let GEO_FLY = false, geoT = 0, geoTimer = null, geoLast = '';
+function geoMsg(st) {
+  if (st === 'denied') openDialog({ icon: ic('map-pin', 26), title: 'Sin permiso para ver tu ubicación', text: 'Activala en <b>Ajustes del iPhone → Privacidad y seguridad → Localización</b> (en Safari, o en la app si la agregaste a la pantalla de inicio) y volvé a tocar el botón.', yes: 'Entendido' });
+  else if (st === 'unavailable') openDialog({ icon: ic('map-pin', 26), title: 'No pudimos ver tu ubicación', text: 'Tu dispositivo no la dio (puede ser que el GPS esté apagado o que estés sin señal). Probá de nuevo en un lugar abierto.', yes: 'Entendido' });
+}
+onGeo((pos, st) => {
+  setMe(pos);
+  if (GEO_FLY && pos) { GEO_FLY = false; flyMe(pos); }
+  if (GEO_FLY && (st === 'denied' || st === 'unavailable')) { GEO_FLY = false; geoMsg(st); }
+  // la posición llega seguido: se redibuja como mucho cada 4 s (y siempre queda un último redibujo con la posición más nueva)
+  const wait = 4000 - (Date.now() - geoT), seguido = st === 'on' && geoLast === 'on';
+  geoLast = st;
+  if (seguido && wait > 0) { if (!geoTimer) geoTimer = setTimeout(() => { geoTimer = null; geoT = Date.now(); geoRender(); }, wait); return; }
+  geoT = Date.now(); geoRender();
+});
+function geoRender() {
+  if (UI.tab === 'map' && UI.near && UI.exTab !== 'walks') renderNear();
+  if (UI.mv && UI.mv.mode === 'main') renderMV();
+}
+
+/* --- próxima reserva (Inicio) --- */
+function nextBooking() {
+  const items = S.tickets.map(t => ({ kind: 'ticket', id: t.id, date: t.date, min: hm(t.time), title: BY_ID[t.placeId] ? BY_ID[t.placeId].name : 'Entrada', sub: `${t.provider} · ${t.qty} persona${t.qty > 1 ? 's' : ''}` }));
+  for (const x of activeTransfers()) items.push({ kind: 'transfer', id: x.p.key, date: x.dep, min: x.depM, title: `${kindOf(x.t.type)[1]} a ${cityName(x.p.to.city)}`, sub: lineOf(x) + (x.t.ref ? ' · ' + x.t.ref : ''), type: x.t.type });
+  return upcoming(items)[0] || null;
+}
+function bookWhen(x) {
+  const n = nowInfo(), dd = daysBetween(n.date, x.date), t = fmt(x.min);
+  if (dd === 0) return `Hoy ${t} · ${untilText(x.date, x.min)}`;
+  if (dd === 1) return `Mañana ${t}`;
+  return `${fmtDay(new Date(x.date + 'T12:00:00'))} ${t} · ${untilText(x.date, x.min)}`;
+}
+function nextBookHtml() {
+  const b = nextBooking(); if (!b) return '';
+  const icon = b.kind === 'ticket' ? 'ticket' : kindOf(b.type)[2];
+  return `<button class="nextbook" onclick="App.nextBook()"><span class="nbic">${ic(icon, 22)}</span><span class="nbtx"><small>Próxima reserva</small><b>${esc(b.title)}</b><em>${bookWhen(b)}</em><i>${esc(b.sub)}</i></span>${ic('chevron-right', 18, 'pch')}</button>`;
+}
+function renderNextBook() { const el = $('#nextbook'); if (el) el.innerHTML = nextBookHtml(); }
+
+/* --- cerca de mí (Explorar) --- */
+function nearRows() {
+  const me = getMe(), q = norm(UI.q.trim());
+  return ITEMS.filter(it => it.cat !== 'paseo' && (S.filters[it.cat] || it.cat === 'restaurante') && (!q || norm(it.name).includes(q)))
+    .map(it => ({ it, d: distKm(me, it) })).sort((a, b) => a.d - b.d);
+}
+function renderNear() {
+  const bar = $('#nearbar'); if (!bar) return;
+  const st = geoStatus(), me = getMe(), on = UI.near;
+  let msg = '';
+  if (on) {
+    if (st === 'denied' || st === 'unavailable') msg = `<div class="nearmsg">${st === 'denied' ? 'No tenemos permiso para ver tu ubicación. Activala en Ajustes del iPhone → Privacidad y seguridad → Localización.' : 'No pudimos ver tu ubicación. Probá de nuevo en un lugar abierto.'}<br><button class="link sm" onclick="App.nearCenter()">Probar desde el centro de ${esc(cityName(S.trip.city))}</button></div>`;
+    else if (!me) msg = `<div class="nearmsg">Buscando tu ubicación… Si Safari te pregunta, tocá «Permitir».</div>`;
+    else if (isFake()) msg = `<div class="nearmsg">Ubicación de prueba: centro de ${esc(cityName(S.trip.city))}. <button class="link sm" onclick="App.nearReal()">Usar mi ubicación real</button></div>`;
+  }
+  bar.innerHTML = `<button class="nchip ${on ? 'on' : ''}" onclick="App.near()" aria-pressed="${on}">${ic('locate-fixed', 16)} Cerca de mí</button>${msg}`;
+  const list = $('#elist'); if (!list) return;
+  if (on && me) {
+    const rows = nearRows(), c = getCity(S.trip.city).center, away = distKm(me, { lat: c[1], lng: c[0] });
+    let html = '';
+    if (away > 50 && !isFake()) html += `<div class="nearmsg warn">Estás a unos ${Math.round(away)} km de ${esc(cityName(S.trip.city))}: los tiempos serían enormes. <button class="link sm" onclick="App.nearCenter()">Probar desde el centro de la ciudad</button></div>`;
+    html += rows.length ? `<div class="group"><div class="ghead">${ic('locate-fixed', 16)} Del más cercano al más lejano <small>${rows.length}</small></div>${rows.slice(0, 40).map(({ it, d }) => placeRow(it, `${distTxt(d)} · ${d * 1.3 / WALK_SPEED * 60 > 90 ? 'lejos para ir a pie' : '~' + fmtDur(walkMin(d)) + ' a pie'} <i>(en línea recta)</i>`)).join('')}</div>` : `<div class="empty">No hay resultados. Revisá los filtros del mapa.</div>`;
+    list.innerHTML = html;
+  } else if (on) list.innerHTML = '';
+  else renderExploreList();
+}
+
+/* --- Modo Viaje --- */
+// Los lugares de un día en el orden armado, uno por lugar (una caminata con paradas en el medio cuenta como una sola)
+function stopsOf(k) {
+  const p = PLANS[k]; if (!p) return [];
+  const out = [], by = {};
+  for (const s of p.sim.steps) {
+    const root = rootOf(s.it), r = by[root.id];
+    const why = noEntra(s);
+    if (!r) { by[root.id] = { root: root.id, it: root, arrive: s.arrive, start: s.start, end: s.end, bad: why }; out.push(by[root.id]); }
+    else { r.end = Math.max(r.end, s.end); r.bad = r.bad || why; }
+  }
+  return out;
+}
+// Por qué una visita no entra con esos horarios (o '' si entra)
+function noEntra(s) {
+  if (s.closedDay) return 'Cerrado hoy';
+  if (s.offSeason) return 'Fuera de temporada';
+  if (s.late) return `Pasó el horario de las ${fmt(s.fixed)}`;
+  if (!s.outside && s.close != null && s.close - s.start < Math.min(30, s.end - s.start)) return `Cierra a las ${fmt(s.close)}`;
+  if (s.end > 23 * 60 + 30) return 'Terminaría muy tarde';
+  return '';
+}
+const hasTicketToday = (root, k) => S.tickets.some(t => t.placeId === root && dIdx(t.date, t.placeId) === k);
+// Lo que falta del día, en el orden vigente: el que se recalculó (si sigue valiendo) o el del plan
+function pendingOf(k) {
+  const base = stopsOf(k).filter(s => !markOf(k, s.root)), ord = orderOf(k), eta = etaOf(k) || {};
+  if (ord) {
+    const left = ord.filter(r => !markOf(k, r));
+    if (left.length === base.length && base.every(s => left.includes(s.root)))
+      return left.map(r => { const s = base.find(x => x.root === r), e = eta[r]; return e ? { ...s, arrive: e[0], start: e[1], end: e[2], bad: e[3] || '' } : s; });
+  }
+  return base;
+}
+const activeK = () => {
+  const js = todayJourneys(); if (!js.length) return -1;
+  const open = js.find(j => !dayEnded(j.k) && pendingOf(j.k).length);
+  return (open || js[js.length - 1]).k;
+};
+// Recalcula lo que falta del día desde ahora, y desde donde estás (GPS) o desde la última visita hecha
+function liveRecalc(k) {
+  const pend = stopsOf(k).filter(s => !markOf(k, s.root)).map(s => s.root);
+  if (!pend.length) { setPlan(k, null); return { order: [], bad: [] }; }
+  const n = nowInfo(), c = makeCtx(S, k, { startMin: n.min }), me = myPosFor(jCity(k)), last = lastOf(k) && BY_ID[lastOf(k)];
+  const from = me || (last ? (last.end ? last.end : last) : null);
+  if (from) c.startPos = { lat: from.lat, lng: from.lng };
+  const order = planDay(pend, c), sim = simulate(order, c), eta = {}, roots = [];
+  for (const s of sim.steps) {
+    const root = rootOf(s.it).id, why = noEntra(s);
+    if (!eta[root]) { eta[root] = [s.arrive, s.start, s.end, why]; roots.push(root); }
+    else { eta[root][2] = Math.max(eta[root][2], s.end); eta[root][3] = eta[root][3] || why; }
+  }
+  eta._t = n.min; setPlan(k, roots, eta);
+  return { order: roots, bad: roots.filter(r => eta[r][3] && !hasTicketToday(r, k)) };
+}
+function mvOffer(k, bad) {
+  if (!bad.length) return;
+  const names = bad.map(r => '<b>' + esc(BY_ID[r].name) + '</b>').join(', ');
+  openDialog({ icon: ic('clock', 26), title: 'No entra todo hoy', text: `Con la hora que es, ${names} no ${bad.length > 1 ? 'entran' : 'entra'} en el día de hoy. ¿Lo pasamos a otro día?`, yes: 'Elegir día', no: 'Dejarlo hoy', onYes: () => { UI.mv = { k, mode: 'move', roots: bad }; renderMV(); } });
+}
+
+function maybeStopGeo() { if (!UI.near && !UI.mv && !UI.pin) stopGeo(); }
+function mvMark(root, v) {
+  const k = UI.mv && UI.mv.k; if (k == null) return;
+  const first = (pendingOf(k)[0] || {}).root, outOfOrder = !!first && first !== root;
+  setMark(k, root, v); if (v === 'done') setLast(k, root);
+  const r = outOfOrder ? liveRecalc(k) : null;     // si hiciste otra cosa antes, lo que falta se arma de nuevo desde ahí
+  save(); renderLiveBar(); renderMV();
+  if (r) mvOffer(k, r.bad);
+}
+function mvDays(k) {
+  const j = jour(k), n = nowInfo();
+  return journeys().filter(x => x.k !== k && x.city === j.city && x.date > j.date && x.date >= n.date);
+}
+function mvHtml() {
+  const mv = UI.mv, k = mv.k, j = jour(k), p = PLANS[k], n = nowInfo(), L = live();
+  if (!j || !p) return `<h2>Modo Viaje</h2><p class="small">Hoy no es un día de tu viaje.</p><button class="btn block line" onclick="App.close()">Cerrar</button>`;
+  const stops = stopsOf(k), total = stops.length, mk = s => markOf(k, s.root);
+  const done = stops.filter(s => mk(s) === 'done'), skip = stops.filter(s => mk(s) === 'skip'), pend = pendingOf(k);
+  const head = `<h2>${ic('navigation', 22)} Modo Viaje</h2><p class="small mvsub">Hoy · ${esc(dlabC(k))} · ${fmtDay(tripDate(k))}</p>`;
+  const sim = L.sim ? `<div class="mvsim"><span>${ic('clock', 15)} <b>Simulación</b>: hoy es el ${esc(dlab(0))}, son las <b>${fmt(n.min)}</b></span>
+    <div class="mvsimrow"><input type="time" id="simt" value="${fmt(n.min)}" onchange="App.simTime(this.value)" aria-label="Hora simulada"><button class="link sm" onclick="App.simAdd(30)">+30 min</button><button class="link sm" onclick="App.simAdd(60)">+1 h</button><button class="link sm danger" onclick="App.simStop()">Terminar simulación</button></div></div>` : '';
+  if (mv.mode === 'move') {
+    const days = mvDays(k), names = mv.roots.map(r => '<b>' + esc(BY_ID[r].name) + '</b>').join(', ');
+    return `<h2>Pasar a otro día</h2><p class="small">${names}</p>
+      ${days.length ? `<div class="mvdays">${days.map(x => `<button class="btn block line mvday" onclick="App.mvMoveTo(${x.k})"><span class="swatch" style="background:${dayColor(x.k)}"></span><b>${esc(dlab(x.k))}</b> · ${fmtDay(tripDate(x.k))}<small>${nStops(PLANS[x.k].order) || 'Sin'} lugar${nStops(PLANS[x.k].order) === 1 ? '' : 'es'} programado${nStops(PLANS[x.k].order) === 1 ? '' : 's'}</small></button>`).join('')}</div>`
+        : `<p class="small">No hay más días en ${esc(cityName(j.city))} dentro de tu viaje. Podés agregar días en «Ciudades, fechas y alojamiento».</p>`}
+      <button class="btn block line" onclick="App.mvBack()" style="margin-top:10px">Volver</button>`;
+  }
+  // día terminado: resumen
+  if (dayEnded(k)) {
+    const left = pend;
+    return `${head}${sim}<div class="mvsum"><span class="mvbig">${ic('circle-check', 30)}</span><h3>Día terminado</h3>
+      <p>Hiciste <b>${done.length} de ${total}</b> visitas${skip.length ? ` y salteaste ${skip.length}` : ''}.</p></div>
+      ${left.length ? `<h3 class="mvh">Quedaron sin visitar</h3>${left.map(s => `<div class="mvrow muted"><div class="grow"><b>${esc(s.it.name)}</b></div></div>`).join('')}
+        ${mvDays(k).length ? `<button class="btn block line" onclick="App.mvMove('${left.map(s => s.root).join(',')}')">Pasarlos a otro día</button>` : ''}` : ''}
+      <div class="stack"><button class="btn block" onclick="App.close()">Cerrar</button><button class="btn block line" onclick="App.mvReopen()">Reabrir el día</button></div>`;
+  }
+  if (!total) return `${head}${sim}<div class="mvsum"><span class="mvbig">${ic('sun', 30)}</span><h3>Hoy no tenés nada programado</h3><p class="small">Sumá lugares desde el Mapa o dejá que la planificación inteligente arme el día.</p></div>
+    <div class="stack"><button class="btn block" onclick="App.close();App.tab('map')">Ir al mapa</button><button class="btn block line" onclick="App.close()">Cerrar</button></div>`;
+  const nx = pend[0], late = nx ? n.min - nx.arrive : 0, me = myPosFor(j.city);
+  const prog = `<div class="mvprog"><div class="mvbar"><i style="width:${Math.round((done.length + skip.length) / total * 100)}%"></i></div>
+    <div class="mvprogtx"><span><b>${done.length} de ${total}</b> visitas hechas${skip.length ? ` · ${skip.length} salteada${skip.length > 1 ? 's' : ''}` : ''}</span>
+    ${nx ? (late >= 10 ? `<span class="mvchip warn">${ic('clock', 14)} ${fmtDur(late)} atrasado</span>` : `<span class="mvchip ok">${ic('circle-check', 14)} En hora</span>`) : ''}</div></div>`;
+  let next = '';
+  if (nx) {
+    const pt = ptOf(nx.it), [m1, m2] = mapsLinks(pt), dist = me ? distKm(me, pt) : null, st = geoStatus();
+    const where = dist != null ? `<div class="small mvdist">${ic('footprints', 14)} A ${distTxt(dist)} de vos · ~${fmtDur(walkMin(dist))} a pie <i>(en línea recta)</i></div>`
+      : st === 'denied' || st === 'unavailable' ? `<div class="small mvdist">${ic('map-pin', 14)} Sin ubicación: ${st === 'denied' ? 'activala en Ajustes del iPhone → Localización' : 'no pudimos verla'}.</div>`
+      : getMe() ? `<div class="small mvdist">${ic('map-pin', 14)} Estás lejos de ${esc(cityName(j.city))}: no calculamos la distancia.</div>`
+      : `<div class="small mvdist">${ic('map-pin', 14)} <button class="link sm" onclick="App.mvGps()">Usar mi ubicación</button> para saber qué tan lejos estás.</div>`;
+    next = `<div class="mvnext"><div class="mvnh">Próxima parada</div>
+      <div class="mvnrow"><div class="mvth">${thumbTile(nx.it)}</div><div class="grow"><h3>${esc(nx.it.name)}</h3>
+        <div class="small">Llegada prevista <span class="nw">${fmt(nx.arrive)}</span> · <span class="nw">visita de ${fmtDur(nx.end - nx.start)}</span></div>${where}
+        ${nx.bad ? `<div class="flag warn">${ic('triangle-alert')} ${esc(nx.bad)}</div>` : ''}</div></div>
+      <a class="btn block mvgo" href="${m1.u}" target="_blank" rel="noopener">${ic('navigation', 18)} Ir a la próxima</a>
+      <div class="mvalt"><a class="link sm" href="${m2.u}" target="_blank" rel="noopener">Abrir en ${m2.n}</a></div>
+      <div class="mvbtns"><button class="btn block" onclick="App.mvDone('${nx.root}')">${ic('check', 18)} Ya lo visité</button><button class="btn line" onclick="App.mvSkip('${nx.root}')">${ic('skip-forward', 16)} Saltar</button></div></div>`;
+  } else next = `<div class="mvsum"><span class="mvbig">${ic('circle-check', 30)}</span><h3>¡Listo, no queda nada por hoy!</h3><p class="small">Marcaste todas las visitas del día.</p></div>`;
+  const rest = pend.slice(1);
+  const rows = rest.length ? `<h3 class="mvh">Lo que sigue</h3>${rest.map(s => `<div class="mvrow"><button class="mvchk" onclick="App.mvDone('${s.root}')" aria-label="Marcar «${esc(s.it.name)}» como visitado"></button>
+      <div class="grow"><b>${esc(s.it.name)}</b><small>${fmt(s.arrive)}${s.bad ? ` · <span class="mvbad">${esc(s.bad)}</span>` : ''}</small></div>
+      ${s.bad && !hasTicketToday(s.root, k) && mvDays(k).length ? `<button class="link sm" onclick="App.mvMove('${s.root}')">Otro día</button>` : ''}
+      <button class="link sm" onclick="App.mvSkip('${s.root}')">Saltar</button></div>`).join('')}` : '';
+  const hist = [...stops.filter(s => mk(s))].length ? `<h3 class="mvh">Ya pasó</h3>${stops.filter(s => mk(s)).map(s => `<div class="mvrow muted"><span class="mvmark ${mk(s)}">${ic(mk(s) === 'done' ? 'check' : 'skip-forward', 14)}</span>
+      <div class="grow"><b>${esc(s.it.name)}</b><small>${mk(s) === 'done' ? 'Visitado' : 'Salteado'}</small></div><button class="link sm" onclick="App.mvUndo('${s.root}')">Deshacer</button></div>`).join('')}` : '';
+  const when = orderOf(k) && etaOf(k) && etaOf(k)._t != null ? `Recalculado a las ${fmt(etaOf(k)._t)}. ` : '';
+  const recalc = nx ? `<div class="mvrecalc ${late >= 15 ? 'hot' : ''}"><button class="btn block line" onclick="App.mvRecalc()">${ic('refresh-cw', 16)} Recalcular lo que falta</button>
+    <small>${when}Arma de nuevo el resto del día desde ${me ? 'donde estás' : lastOf(k) ? 'tu última visita' : 'tu alojamiento'} y la hora de ahora (${fmt(n.min)}), respetando tus entradas con horario.</small></div>` : '';
+  return `${head}${sim}${prog}${next}${rows}${recalc}${hist}
+    <div class="stack" style="margin-top:14px"><button class="btn block ${nx ? 'line' : ''}" onclick="App.mvEnd()">Finalizar el día</button></div>`;
+}
+function renderMV() {
+  if (!UI.mv) return;
+  const m = $('#modal'); if (!m.classList.contains('open')) return;
+  const keep = m.scrollTop;
+  m.innerHTML = `<button class="mclose" onclick="App.close()" aria-label="Cerrar">${ic('x')}</button>${mvHtml()}`;
+  m.scrollTop = keep;
+}
+function openMV(k) {
+  if (k == null || k < 0) k = activeK();
+  if (k < 0) { toast('Hoy no es un día de tu viaje'); return; }
+  UI.mv = { k, mode: 'main' };
+  if (!live().sim && geoStatus() === 'idle') startGeo();
+  openModal('', 'pop mvmodal'); renderMV(); $('#modal').scrollTop = 0;
+}
+// La pantalla de hoy: tarjeta en Inicio y en Mi viaje
+function liveBarHtml() {
+  if (noTrip()) return '';
+  const js = todayJourneys(), L = live();
+  if (!js.length) return '';
+  const k = activeK(), stops = stopsOf(k), nd = stops.filter(s => markOf(k, s.root)).length;
+  return `<div class="livebar ${L.sim ? 'sim' : ''}"><span class="lbic">${ic('navigation', 20)}</span>
+    <div class="grow"><b>${L.sim ? 'Simulación · ' : ''}Hoy · ${esc(dlabC(k))}</b><small>${dayEnded(k) ? 'Día terminado' : stops.length ? `${nd} de ${stops.length} visitas hechas` : 'Día libre'}${L.sim ? ' · son las ' + fmt(nowInfo().min) : ''}</small></div>
+    <button class="btn sm" onclick="App.mv()">Abrir</button></div>${L.sim ? `<p class="livestop"><button class="link sm" onclick="App.simStop()">Terminar simulación</button></p>` : ''}`;
+}
+function renderLiveBar() { const el = $('#livebar'); if (el) el.innerHTML = liveBarHtml(); }
+// Cada 30 s: el reloj avanza (próxima reserva, atraso, tarjeta de hoy)
+setInterval(() => {
+  if (document.hidden) return;
+  renderNextBook(); renderLiveBar();
+  const a = document.activeElement;
+  if (UI.mv && !(a && a.id === 'simt')) renderMV();
+}, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderNextBook(); renderLiveBar(); if (UI.mv) renderMV(); } });
+
+
 window.App = {
   // Cambiar de sección (Inicio, Mapa, Mi viaje, Entradas, Perfil). «explore» y «walks» (nombres viejos) llevan al Mapa
   tab(t) {
@@ -1969,7 +2227,7 @@ window.App = {
   },
   editPref: openPrefEdit,
   savePref,
-  search(v) { UI.q = v; renderExploreList(); },
+  search(v) { UI.q = v; if (UI.near) renderNear(); else renderExploreList(); },
   filter(k) {
     S.filters[k] = !S.filters[k];
     afterFilterChange();
@@ -1992,6 +2250,58 @@ window.App = {
     syncRows(); highlight();
   },
   clearSel() { if (UI.sel) { UI.sel = null; syncRows(); highlight(); } },
+  // ubicación, Cerca de mí, próxima reserva y Modo Viaje
+  locate() {
+    UI.pin = true;
+    const me = getMe();
+    if (me) { setMe(me); flyMe(me); if (geoStatus() !== 'on' && !isFake()) startGeo(); return; }
+    GEO_FLY = true; startGeo(); toast('Buscando tu ubicación…');
+  },
+  near() { UI.near = !UI.near; if (UI.near && !getMe()) startGeo(); else if (!UI.near) maybeStopGeo(); renderNear(); },
+  nearCenter() { const c = getCity(S.trip.city).center; setFake({ lat: c[1], lng: c[0] }); UI.near = true; renderNear(); },
+  nearReal() { setFake(null); if (!getMe()) startGeo(); renderNear(); },
+  nextBook() { const b = nextBooking(); if (!b) return; if (b.kind === 'ticket') openTicket(b.id); else App.tab('dest'); },
+  mv() { openMV(); },
+  mvGps() { UI.pin = true; startGeo(); renderMV(); },
+  mvDone(r) { mvMark(r, 'done'); },
+  mvSkip(r) { mvMark(r, 'skip'); },
+  mvUndo(r) {
+    const k = UI.mv && UI.mv.k; if (k == null) return;
+    setMark(k, r, null); if (lastOf(k) === r) setLast(k, null);
+    save(); renderLiveBar(); renderMV();
+  },
+  mvRecalc() {
+    const k = UI.mv && UI.mv.k; if (k == null) return;
+    const r = liveRecalc(k); save(); renderMV(); toast(`Recalculé lo que falta desde las ${fmt(nowInfo().min)}`); mvOffer(k, r.bad);
+  },
+  mvEnd() {
+    const k = UI.mv && UI.mv.k; if (k == null) return;
+    const left = pendingOf(k).length, go = () => { setEnded(k, true); save(); renderLiveBar(); renderMV(); $('#modal').scrollTop = 0; };
+    if (left) openDialog({ icon: ic('flag', 26), title: '¿Finalizar el día?', text: `Te quedan ${left} visita${left > 1 ? 's' : ''} sin marcar: van a figurar como «sin visitar».`, yes: 'Finalizar', no: 'Seguir', onYes: go });
+    else go();
+  },
+  mvReopen() { const k = UI.mv && UI.mv.k; if (k == null) return; setEnded(k, false); save(); renderLiveBar(); renderMV(); },
+  mvMove(csv) { UI.mv = { k: UI.mv.k, mode: 'move', roots: csv.split(',') }; renderMV(); $('#modal').scrollTop = 0; },
+  mvBack() { UI.mv.mode = 'main'; renderMV(); },
+  mvMoveTo(k2) {
+    const k = UI.mv.k, roots = UI.mv.roots;
+    for (const r of roots) {
+      const old = getAssign(r, k);
+      if (!getAssign(r, k2)) S.assign.push({ uid: uid(), id: r, day: k2, ...(old && old.outside ? { outside: true } : {}) });
+      removeAssign(r, k); setMark(k, r, null);
+    }
+    refresh();
+    if (!dayEnded(k)) liveRecalc(k);
+    UI.mv.mode = 'main'; UI.mv.roots = null; save(); renderLiveBar(); renderMV();
+    toast(roots.length === 1 ? `Pasé «${BY_ID[roots[0]].name}» al ${dlab(k2)}` : `Pasé ${roots.length} lugares al ${dlab(k2)}`);
+  },
+  simStart() {
+    const p = PLANS[0], d0 = p && p.order.length ? Math.floor(p.sim.dayStart / 5) * 5 : 9 * 60;
+    startSim(d0); save(); renderPanel(); renderNextBook(); openMV(activeK()); toast(`Simulación: hoy es el ${dlab(0)}`);
+  },
+  simStop() { stopSim(); save(); if (UI.mv) closeModal(true); renderPanel(); toast('Terminó la simulación'); },
+  simTime(v) { if (!/^\d{1,2}:\d{2}$/.test(v || '')) return; setSimMin(hm(v)); save(); renderMV(); renderNextBook(); renderLiveBar(); },
+  simAdd(m) { setSimMin(Math.min(24 * 60 - 1, nowInfo().min + m)); save(); renderMV(); renderNextBook(); renderLiveBar(); },
   ticket: openTicket,
   printTicket() { window.print(); },
   qrOpen() {   // solo el QR, a toda la pantalla
@@ -2430,6 +2740,7 @@ let AUDIT_TXT = '', AUDIT_LIST = [], AUDIT_DRAW = null;
 /* ---------------- inicio ---------------- */
 initMap($('#map'), {
   openItem: id => handleItemClick(id, false),
+  onLocate: () => App.locate(),
   onMapClick(p) {
     if (!UI.pickHotel) { App.clearSel(); return; }   // un clic en el mapa vacío desmarca el lugar marcado
     const hl = S.trip.legs.find(x => x.id === UI.pickHotel) || curLeg();

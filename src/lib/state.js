@@ -31,6 +31,7 @@ export function freshState() {
     customWalks: [],     // [{ id, from, to }] — caminatas creadas por el usuario
     legPrefs: {},        // tramos que el usuario prefiere a pie o en transporte
     transfers: {},       // traslados entre ciudades: { 'idTramoA>idTramoB': { type, depT, arrDate, arrT, ref, note } | { skip: true } } (ver lib/transfers.js)
+    live: { sim: null, marks: {}, ended: {}, order: {}, eta: {}, last: {} },   // Modo Viaje (lib/live.js): reloj simulado, visitas hechas o salteadas, días finalizados
     cuts: {},            // días cortados con una pausa en el medio: { 'idTramo:númeroDeDía': { s, a, b, e } } (minutos: empieza, pausa, retoma, termina)
     tickets: [],
     autoPrefs: { excursions: [], must: [], strict: false },
@@ -162,4 +163,4 @@ export function removeTrip(id) {
 // tab: sección abierta (home, map, trip, tickets, profile) · exTab: lugares o paseos a pie dentro de Mapa · sheet: lista de Explorar abierta sobre el mapa (celular) · backTab: a qué sección volver después de elegir algo en el mapa
 // filtersOpen: menú de filtros desplegado; collapsed: panel de la izquierda oculto
 // askTime: { id, d } cuando se está eligiendo la hora de un lugar; prefsCtx: qué formulario de preferencias está abierto
-export const UI = { tab: 'home', exTab: 'places', sheet: false, backTab: null, q: '', view: 'all', ticketDay: 0, pickHotel: false, walkFrom: null, hotelEditing: false, sel: null, hover: null, filtersOpen: false, collapsed: false, askTime: null, prefsCtx: null, cityFilter: null, arrive: null };
+export const UI = { tab: 'home', exTab: 'places', sheet: false, backTab: null, q: '', view: 'all', ticketDay: 0, pickHotel: false, walkFrom: null, hotelEditing: false, sel: null, hover: null, filtersOpen: false, collapsed: false, askTime: null, prefsCtx: null, cityFilter: null, arrive: null, near: false, pin: false, mv: null };

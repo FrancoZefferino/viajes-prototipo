@@ -18,6 +18,17 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
 
+## Qué hay de nuevo en la v35
+
+- **Tu ubicación en el mapa:** botón de mira junto a los de zoom. La primera vez Safari pide permiso; el punto azul te sigue mientras la app está abierta. Si negás el permiso, un cartel explica cómo activarlo. La ubicación **no se guarda ni se envía a ningún servidor**: se usa en el teléfono.
+- **Cerca de mí** (Explorar → Lugares): ordena los lugares del más cercano al más lejano, con la distancia y los minutos a pie *en línea recta* (aprox.). Si estás a más de 50 km de la ciudad (por ejemplo, probando desde tu casa) avisa y ofrece **probar desde el centro de la ciudad**.
+- **Próxima reserva** (Inicio, debajo del Resumen): la entrada o el traslado más cercano, con «hoy, en 3 h», «mañana» o «faltan N días». Al tocarla abre la entrada o las ciudades y traslados.
+- **Modo Viaje** (se abre desde la tarjeta «Hoy» en Inicio y Mi viaje cuando hoy es un día del viaje): progreso «X de Y», «En hora» o «N min atrasado», próxima parada con la hora prevista y la distancia a vos, **Ir a la próxima** (abre Apple Maps o Google Maps a pie), **Ya lo visité**, **Saltar**, **Deshacer**, y **Finalizar el día** con un resumen.
+- **Recalcular lo que falta** (⚙️ toca el motor, aprobado para esta función): arma de nuevo el resto del día desde la hora de ahora y desde donde estás (GPS) o desde tu última visita, respetando las entradas con horario. Se hace solo si marcás una visita fuera de orden. Lo que **no entra** hoy (cerrado, ya pasó su horario, cierra antes de llegar, terminaría muy tarde) se avisa y se ofrece **pasarlo a otro día** de la misma ciudad.
+- **Simular el Modo Viaje:** en Mi viaje, «Probar el Modo Viaje: simular que hoy es el Día 1» (hora ajustable, +30 min / +1 h). La tarjeta violeta recuerda que hay una simulación activa y se termina con «Terminar simulación».
+- La política de privacidad ahora explica la ubicación y el uso de Google Maps / Apple Maps.
+- Arreglos: si el GPS da un error pasajero (señal débil), se sigue escuchando en vez de cortarse.
+
 ## Qué hay de nuevo en la v34
 
 - **Traslados entre ciudades** (⚙️ toca el motor, aprobado para esta función). En «Ciudades, fechas y alojamiento» aparece entre cada ciudad y la siguiente una tarjeta **Traslado A → B**: tipo (tren, avión, autobús, auto, barco, otro), hora de salida, día y hora de llegada (también trenes nocturnos), referencia y nota. Se guardan por viaje (`S.transfers`, lib/transfers.js).

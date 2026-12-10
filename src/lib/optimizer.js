@@ -111,7 +111,8 @@ export function simulate(order, ctx, cache) {
   };
   // 1) tramos
   const legs = [];
-  let pos = ctx.hotel, posK = 'H';
+  // startPos (Modo Viaje): el recorrido sale de donde estás ahora; el regreso sigue siendo al alojamiento
+  let pos = ctx.startPos || ctx.hotel, posK = ctx.startPos ? 'S' : 'H';
   for (const it of its) {
     legs.push(pos ? getLeg(posK, pos, it.id, it) : null);
     if (it.end) { pos = { lat: it.end.lat, lng: it.end.lng, access: it.access, island: it.island }; posK = it.id + '@e'; }
@@ -181,7 +182,7 @@ export function simulate(order, ctx, cache) {
     }
     if (it.meal) pen += Math.min(...MEALS.map(([a, b]) => (st < a ? a - st : st > b ? st - b : 0))) * 1.5;
     steps.push({ id: it.id, it, leg: l, arrive, start: st, end: st + visit, fixed, outside, closedDay, offSeason,
-      late: fixed != null && arrive > fixed, lateClose });
+      late: fixed != null && arrive > fixed, lateClose, close });
     t = st + visit;
   });
   const b = back && !back.none ? back : null;
@@ -381,7 +382,7 @@ export function orderDay(ids, ctx) {
   }
   // muchos bloques: vecino más cercano (eligiendo el sentido de cada caminata) + mejoras
   const left = blocks.slice(), ord = [];
-  let pos = ctx.hotel || entryOf(left[0]);
+  let pos = ctx.startPos || ctx.hotel || entryOf(left[0]);
   while (left.length) {
     let bi = 0, bv = null, bd = Infinity;
     left.forEach((b, i) => [b, b.alt].filter(Boolean).forEach(v => { const d = distKm(pos, entryOf(v)); if (d < bd) { bd = d; bi = i; bv = v; } }));
@@ -445,7 +446,7 @@ export function quickRouteKm(ids, hotel) { return quickRoute(ids, hotel).km; }
 
 const memo = new Map();
 export function planDay(ids, ctx) {
-  const key = ids.join(',') + '|' + JSON.stringify(ctx.fixed) + '|' + JSON.stringify(ctx.outside) + '|' + JSON.stringify(ctx.after || {}) + '|' + (ctx.hotel ? ctx.hotel.lat + ',' + ctx.hotel.lng : '') +
+  const key = ids.join(',') + '|' + JSON.stringify(ctx.fixed) + '|' + JSON.stringify(ctx.outside) + '|' + JSON.stringify(ctx.after || {}) + '|' + (ctx.hotel ? ctx.hotel.lat + ',' + ctx.hotel.lng : '') + (ctx.startPos ? '@' + ctx.startPos.lat.toFixed(4) + ',' + ctx.startPos.lng.toFixed(4) : '') +
     '|' + ctx.profile.fitness + ctx.profile.priority + '|' + JSON.stringify(ctx.prefs) + '|' + ctx.wd + ctx.month + '|' + (ctx.startMin || 0) + '|' + (ctx.endMax == null ? '' : ctx.endMax) + '|' + JSON.stringify(ctx.cut || null) + '|' + (ctx.city || '') + '|' + getVersion();
   if (memo.has(key)) return memo.get(key);
   const r = orderDay(ids, ctx);
