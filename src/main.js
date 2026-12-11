@@ -19,7 +19,7 @@ import { loadPhotos, setPhotoCity, loadThumbs, thumbOf, cityPhotoOf, loadCityPho
 import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity, setMe, flyMe } from './map.js';
 import { putFile, getFile, urlOf, delFiles, allKeys, forgetUrls, fileAgeMs, kindOfFile, sizeTxt, MAX_MB } from './lib/attach.js';
 import { buildIcs, saveIcs } from './lib/ics.js';
-import { B_CATS, B_STATUS, B_CURS, DISPLAY, SYM as CUR_SYM, NOTICE, catOf, isoOfSym, getDisplayCur, setDisplayCur, getRates, refreshRates, convert, lines as budgetLines, summarize, fmtMoney } from './lib/budget.js';
+import { B_CATS, B_STATUS, B_CURS, DISPLAY, SYM as CUR_SYM, NOTICE, catOf, isoOfSym, getDisplayCur, setDisplayCur, getRates, refreshRates, convert, lines as budgetLines, summarize, fmtMoney, fmtExact, fxNow, refOfK, expenseDay, upgradeBudget, unknownPrices, placesNeedingTicket } from './lib/budget.js';
 import { buildPdf } from './lib/pdf.js';
 import { HASH, cleanTripCore, publicCore, MAX_BACKUP, toPayload, encodeLink, decodeLink, modelToText, modelToBlocks, fileSafe, buildBackup, parseBackup } from './lib/share.js';
 import { initOffline, offlineSupported, offlineInfo, refreshOffline, resetOffline, clearViewed, onNetChange, mb } from './lib/offline.js';
@@ -507,7 +507,11 @@ function trSave() {
   const t = trRead('tr', p, base);
   t.ref = ($('#trRef').value || '').trim(); t.note = ($('#trNote').value || '').trim();
   const pr = parseFloat(String($('#trPrice').value || '').replace(',', '.'));
-  if (pr > 0) { t.price = +pr.toFixed(2); t.cur = $('#trCur').value; t.pstatus = $('#trPSt').value; } else { delete t.price; delete t.cur; delete t.pstatus; }
+  if (pr > 0) {
+    t.price = +pr.toFixed(2); t.cur = $('#trCur').value; t.pstatus = $('#trPSt').value;
+    const fx = fxFor(base.price ? { status: base.pstatus, fx: base.fx, amount: base.price, cur: base.cur } : null, { status: t.pstatus, amount: t.price, cur: t.cur });
+    if (fx) t.fx = fx; else delete t.fx;
+  } else { delete t.price; delete t.cur; delete t.pstatus; delete t.fx; }
   const er = errorOf(p, t);
   if (er) { const e = $('#trErr'); e.hidden = false; e.innerHTML = ic('triangle-alert') + ' ' + er; return; }
   setTransfer(p.key, t); if (!save()) return; closeModal(); refresh({ fit: true });
@@ -559,7 +563,7 @@ function tripFacts() {
   const names = [...new Set(legs.map(l => cityName(l.city)))];
   const placed = new Set(S.assign.filter(a => a.day < t.days).map(a => a.id));
   const noHotel = legs.filter(l => !l.hotel).length;
-  const needTk = [...placed].filter(id => BY_ID[id] && BY_ID[id].ticket && !S.tickets.some(k => k.placeId === id)).length;
+  const needTk = placesNeedingTicket().length;
   return { legs, names, title: joinNames(names), range: fmtRange({ start: legs[0].start, end: legs[legs.length - 1].end }), days: t.days, places: placed.size, noHotel, needTk };
 }
 function nextStep(f) {
@@ -721,7 +725,7 @@ function openTripMenu(id, mode = 'menu') {
 // Lo que cambia en la pantalla cuando se abre otro viaje (o se borra el abierto y pasa a abrirse otro)
 function afterTripSwitch() {
   NT = null; PF = null; PL = null; UI.pickPlace = false; UI.xf = emptyX();
-  syncTrip(); applyCity(S.trip.city);
+  syncTrip(); applyCity(S.trip.city); upgradeBudget();
   UI.view = 'all'; UI.ticketDay = 0; UI.tab = 'home'; UI.backTab = null; UI.sheet = false; UI.sel = null; UI.hover = null; UI.q = ''; UI.cityFilter = null; UI.hotelEditing = false; UI.pickHotel = false;
   if (fixClosed()) save();
   closeModal(true); goToCity(); refresh({ fit: S.assign.length > 0 });
@@ -767,10 +771,12 @@ function budgetRates() {
 // Tres estados que nunca se mezclan: estimado, reservado y pagado
 const BCOL = { pagado: '#0F766E', reservado: '#1971C2', estimado: '#E8A33D' };
 const SNAME = Object.fromEntries(B_STATUS);
-const bm = (v, cur) => fmtMoney(v, cur);
+const bm = (v, cur) => fmtExact(v, cur);     // importes exactos, con centavos
+// La cotización de cuando algo se pagó: se conserva si no cambió el pago; si recién ahora se marca como pagado, es la de hoy (si hay una real guardada)
+const fxFor = (prev, next) => next.status !== 'pagado' ? null : prev && prev.status === 'pagado' && prev.fx && prev.amount === next.amount && prev.cur === next.cur ? prev.fx : fxNow();
 function bData() { const cur = getDisplayCur(), rates = getRates(), ls = budgetLines(); return { cur, rates, ls, sm: summarize(ls, cur, rates) }; }
 const bAvail = (B, cur, rates) => (B.amount ? convert(B.amount, B.cur, cur, rates) : 0);
-const bChips = (t, cur) => ['pagado', 'reservado', 'estimado'].map(k => `<span class="bchip s-${k}"><i></i>${SNAME[k]} <b>${bm(t[k], cur)}</b></span>`).join('');
+const bChips = (t, cur, approx) => ['pagado', 'reservado', 'estimado'].map(k => `<span class="bchip s-${k}"><i></i>${SNAME[k]} <b>${approx ? '≈ ' + fmtMoney(t[k], cur) : bm(t[k], cur)}</b></span>`).join('');
 // Barra con las tres partes (pagado, reservado, estimado). Si hay presupuesto disponible, una marca muestra hasta dónde llega.
 function bBar(t, limit) {
   const sc = Math.max(t.total, limit || 0) || 1;
@@ -785,16 +791,19 @@ function budgetMini() {
     : !B.amount ? 'Cargá tu presupuesto disponible.'
     : av >= t.total ? `Te quedan <b>${bm(av - t.total, cur)}</b> de ${bm(av, cur)}` : `<b class="warn">Te pasás por ${bm(t.total - av, cur)}</b> (tenés ${bm(av, cur)})`;
   return `<button class="card budcard" id="budcard" onclick="App.budget()">
-    <span class="budtop"><span class="budic">${ic('wallet', 22)}</span><span class="budtx"><b>Presupuesto</b><small>${sub}</small></span>${empty ? '' : `<span class="budtot">${bm(t.total, cur)}</span>`}${ic('chevron-right', 14, 'qch')}</span>
-    ${empty ? '' : `${bBar(t, av)}<span class="bchips">${bChips(t, cur)}</span>`}</button>`;
+    <span class="budtop"><span class="budic">${ic('wallet', 22)}</span><span class="budtx"><b>Presupuesto</b><small>${sub}</small></span>${empty ? '' : `<span class="budtot" title="Aproximado">≈ ${fmtMoney(t.total, cur)}</span>`}${ic('chevron-right', 14, 'qch')}</span>
+    ${empty ? '' : `${bBar(t, av)}<span class="bchips">${bChips(t, cur, true)}</span>`}</button>`;
 }
 // Una línea de gasto dentro de un día
 function bLine(l, cur, rates) {
   const v = convert(l.amount, l.cur, cur, rates), orig = l.cur !== cur ? fmtMoney(l.amount, l.cur) : '';
-  const note = [l.src === 'place' ? `Visita${l.qty > 1 ? ' · ' + l.qty + ' personas' : ''}` : l.src === 'ticket' ? `Entrada${l.qty > 1 ? ' × ' + l.qty : ''}` : l.src === 'transfer' ? 'Traslado' : '', orig && `(${orig})`].filter(Boolean).join(' ');
+  const note = [l.orphan ? 'Fuera del itinerario: su día ya no existe' : '', l.src === 'place' ? `Visita${l.qty > 1 ? ' · ' + l.qty + ' personas' : ''}` : l.src === 'ticket' ? `Entrada${l.qty > 1 ? ' × ' + l.qty : ''}` : l.src === 'transfer' ? 'Traslado' : '', orig && `(${orig})`].filter(Boolean).join(' ');
   const edit = l.src === 'manual' ? `<button class="bledit" data-id="${esc(l.id)}" onclick="App.bItem(this.dataset.id)" aria-label="Editar gasto">${ic('pencil', 14)}</button>` : '';
   return `<li class="bln"><span class="blc">${ic(catOf(l.cat)[2], 15)}</span><span class="blt">${esc(l.title)}${note ? `<small>${esc(note)}</small>` : ''}</span><span class="blr"><b class="blv">${bm(v, cur)}</b><span class="bst s-${l.status}">${SNAME[l.status]}</span></span>${edit}</li>`;
 }
+// Qué cotización se usó para los pagos (costo del día de pago vs equivalente de hoy) y si el total es parcial por falta de precios
+const noteFx = sm => (sm.hist || sm.eq ? `<p class="small" style="margin:6px 0 0">${ic('info', 13)} ${sm.hist ? `${sm.hist} pago${sm.hist === 1 ? '' : 's'} en otra moneda se muestra${sm.hist === 1 ? '' : 'n'} al cambio del día en que se marcó como pagado, así no cambia con la cotización.` : ''} ${sm.eq ? `${sm.eq} pago${sm.eq === 1 ? '' : 's'} se muestra${sm.eq === 1 ? '' : 'n'} como equivalente al cambio de hoy (no hay cotización del día del pago) y puede variar.` : ''}</p>` : '');
+const noteUnknown = () => { const n = unknownPrices(); return n ? `<p class="small" style="margin:6px 0 0">${ic('triangle-alert', 13)} ${n} entrada${n === 1 ? '' : 's'} o lugar${n === 1 ? '' : 'es'} no tiene${n === 1 ? '' : 'n'} precio cargado: el total es parcial. Un importe de 0 significa gratis; un campo vacío, que no se sabe.</p>` : ''; };
 function openBudget(keep) {
   if (noTrip()) { askTrip('Para llevar el presupuesto necesitás tu viaje: de ahí salen los días, las entradas y los traslados.'); return; }
   const sc = keep && $('#modal') ? $('#modal').scrollTop : 0;
@@ -829,7 +838,8 @@ function openBudget(keep) {
     </div>
     <h3 class="sech">Por categoría</h3><div class="bcats">${catRows}</div>
     <h3 class="sech">Por día</h3><div class="bdays">${dayRows}${freeRow}</div>
-    <p class="small" style="margin:8px 0 0">${ic('info', 13)} Se suma solo lo que cargás en tus entradas, tus visitas con precio (por persona × personas) y tus traslados con costo. Lo demás lo agregás a mano.</p>
+    <p class="small" style="margin:8px 0 0">${ic('info', 13)} Se suma solo lo que cargás en tus entradas, tus visitas con precio (por persona × personas, sin las que hacés «solo por fuera») y tus traslados con costo. Lo demás lo agregás a mano.</p>
+    ${noteFx(sm)}${noteUnknown()}
     <button class="btn block" style="margin-top:12px" onclick="App.bItem()">${ic('plus', 16)} Agregar gasto</button>
     <div class="paynote">${ic('info', 15)} <span>${NOTICE}</span></div>`, 'wide budmodal');
   UI.bud = true;
@@ -839,14 +849,15 @@ function openBudget(keep) {
 function bItem(id) {
   const it = id ? S.budget.items.find(x => x.id === id) : null, cur = getDisplayCur();
   UI.bud = false; UI.bf = it ? it.id : null;
-  const days = [...Array(S.trip.days)].map((_, k) => `<option value="${k}" ${it && it.day === k ? 'selected' : ''}>${esc(dlabC(k))} · ${dayShort(k)}</option>`).join('');
+  const dk = it ? expenseDay(it).k : -1;
+  const days = [...Array(S.trip.days)].map((_, k) => `<option value="${k}" ${it && dk === k ? 'selected' : ''}>${esc(dlabC(k))} · ${dayShort(k)}</option>`).join('');
   openModal(`<h2>${ic('wallet', 22)} ${it ? 'Editar gasto' : 'Agregar gasto'}</h2>
     <label class="field">Qué es<input id="bfTitle" maxlength="60" placeholder="Hotel, cena, taxi…" value="${it ? esc(it.title) : ''}"></label>
     <div class="row"><label class="field">Categoría<select id="bfCat">${B_CATS.map(([k, n]) => `<option value="${k}" ${it && it.cat === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <label class="field">Estado<select id="bfSt">${B_STATUS.map(([k, n]) => `<option value="${k}" ${(it ? it.status : 'estimado') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
     <div class="row"><label class="field">Importe<input id="bfAmt" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="${it ? it.amount : ''}"></label>
       <label class="field" style="max-width:130px">Moneda<select id="bfCur">${B_CURS.map(([k, n]) => `<option value="${k}" ${(it ? it.cur : cur) === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
-    <label class="field">Día<select id="bfDay"><option value="">Todo el viaje</option>${days}</select></label>
+    <label class="field">Día<select id="bfDay">${it && expenseDay(it).orphan ? '<option value="out" selected>Fuera del itinerario (su día ya no existe)</option>' : ''}<option value="">Todo el viaje</option>${days}</select></label>
     <p class="small" style="margin:0 0 10px"><b>Estimado</b>: lo que calculás gastar. <b>Reservado</b>: ya lo reservaste. <b>Pagado</b>: ya lo pagaste.</p>
     <div class="flag warn" id="bfErr" hidden></div>
     <div class="stack"><button class="btn block" onclick="App.bSave()">Guardar</button>
@@ -856,9 +867,14 @@ function bItem(id) {
 function bSave() {
   const amt = parseFloat(String($('#bfAmt').value || '').replace(',', '.'));
   if (!(amt > 0)) { const e = $('#bfErr'); e.hidden = false; e.innerHTML = ic('triangle-alert') + ' Poné un importe mayor a cero.'; return; }
-  const dv = $('#bfDay').value, B = S.budget;
+  const dv = $('#bfDay').value, B = S.budget, prevIt = UI.bf ? B.items.find(x => x.id === UI.bf) : null;
   const rec = { id: UI.bf || 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), cat: $('#bfCat').value, title: ($('#bfTitle').value || '').trim().slice(0, 60),
-    amount: +amt.toFixed(2), cur: $('#bfCur').value, status: $('#bfSt').value, day: dv === '' ? null : +dv };
+    amount: +amt.toFixed(2), cur: $('#bfCur').value, status: $('#bfSt').value, day: dv === '' || dv === 'out' ? null : +dv };
+  // el día se guarda como tramo + posición + fecha (no como número, que cambia si se editan los tramos)
+  const rf = rec.day != null ? refOfK(rec.day) : null;
+  if (rf) { rec.ref = rf.ref; rec.date = rf.date; }
+  else if (prevIt && dv === 'out') { if (prevIt.ref) rec.ref = prevIt.ref; if (prevIt.date) rec.date = prevIt.date; }   // sin tocar el día de un gasto que quedó fuera del itinerario
+  const fx = fxFor(prevIt, rec); if (fx) rec.fx = fx;
   const isNew = !B.items.some(x => x.id === rec.id);
   if (isNew && B.items.length >= BUDGET_MAX) { const e = $('#bfErr'); e.hidden = false; e.innerHTML = ic('triangle-alert') + ` Llegaste al máximo de ${BUDGET_MAX} gastos por viaje. Podés editar o borrar los que ya cargaste.`; return; }
   const ok = tx(() => { const b = S.budget, i = b.items.findIndex(x => x.id === rec.id); if (i >= 0) b.items[i] = rec; else b.items.push(rec); });
@@ -1011,7 +1027,7 @@ function openImported(st, name) {
   } else if (!addTrip(st, name)) {
     S.customWalks.forEach(registerCustomWalk); S.myPlaces.forEach(registerMyPlace); closeModal(true); toast('No hay espacio para guardar otro viaje en este dispositivo.', 4200); return false;
   }
-  syncTrip(); applyCity(S.trip.city);
+  syncTrip(); applyCity(S.trip.city); upgradeBudget();
   applyInterestFilters(profileFor(S));
   UI.view = 'all'; UI.tab = 'home'; UI.sheet = false; UI.ticketDay = 0; UI.sel = null; UI.hover = null; UI.cityFilter = null;
   save(); closeModal(true); goToCity(); refresh({ fit: S.assign.length > 0 });
@@ -1289,7 +1305,7 @@ function tkCard(t, showDate) {
   return `<div class="tk ${t.used ? 'used' : ''}"><div class="time">${t.time}</div><div class="grow">
     <h4>${it ? esc(it.name) : 'Lugar'}${t.used ? ` <span class="usedtag">${ic('check', 12)} Utilizada</span>` : ''}</h4>
     <div class="small">${showDate ? fmtDay(new Date(t.date + 'T12:00:00')) + ' · ' : ''}${esc(t.provider)}${t.option ? ' · ' + esc(t.option) : ''}</div>
-    <div class="small">${t.qty} persona${t.qty > 1 ? 's' : ''}${t.price ? ' · Pagado ' + priceTxt(t) : ''}${t.holder ? ' · titular de la reserva: ' + esc(t.holder) : ''}</div>
+    <div class="small">${t.qty} persona${t.qty > 1 ? 's' : ''}${t.price > 0 ? ' · Pagado ' + priceTxt(t) : t.price === 0 ? ' · Gratis' : ''}${t.holder ? ' · titular de la reserva: ' + esc(t.holder) : ''}</div>
     ${nf ? `<div class="small tkatt">${ic('paperclip', 13)} ${nf} archivo${nf > 1 ? 's' : ''} adjunto${nf > 1 ? 's' : ''}</div>` : ''}
     ${t.code ? `<div class="code">Código ${t.code} <span>(simulado)</span></div>` : ''}
     <div class="tkacts"><button class="pdfbtn" onclick="App.ticket('${t.id}')" title="Ver la entrada para mostrar en la puerta">${PDF_ICON}<span>Ver entrada</span></button><button class="link" onclick="App.tkUsed('${t.id}')">${t.used ? 'Marcar pendiente' : 'Marcar utilizada'}</button><button class="link danger" onclick="App.delTicket('${t.id}')">Eliminar</button></div>
@@ -1321,7 +1337,7 @@ function openTicket(id) {
       <p class="small">Se guardan solo en este dispositivo y los tenés también sin conexión.</p></div>
     ${t.code ? `<div class="qrbox"><div class="qr" onclick="App.qrOpen()" role="button" aria-label="Agrandar el código QR">${fakeQrSvg(t.code || t.id)}</div><div class="code">${esc(t.code || t.id)}</div><div class="small">Mostrá este código en la puerta · <b>tocá el QR para agrandarlo</b></div></div>
     <div class="notice noprint">Esto es una <b>simulación</b>: el QR es un dibujo de ejemplo y no se puede escanear. Cuando se conecte la compra real, acá va a aparecer la entrada verdadera del proveedor (el PDF o el QR que te envía), lista para mostrar en la entrada.</div>` : `<div class="tkpay noprint">
-      <label class="field">Importe pagado<input type="number" inputmode="decimal" step="0.01" min="0" id="tkPrice" value="${t.price || ''}" placeholder="0,00"></label>
+      <label class="field">Importe pagado<input type="number" inputmode="decimal" step="0.01" min="0" id="tkPrice" value="${t.price == null ? '' : t.price}" placeholder="Sin cargar"></label>
       <label class="field">Moneda<select id="tkCur">${CURS.map(c => `<option ${(t.cur || '€') === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
       <button class="btn sm line" onclick="App.tkPay('${t.id}')">Guardar importe</button></div>`}
     <div class="stack tkbtns noprint">
@@ -2180,7 +2196,7 @@ async function buildWizard(chosen) {
       const gen = autoPlanSteps({ start: J[ks[0]].date, dates: ks.map(k => J[k].date), exclude, slots, days: ks.length, perDay: pd, pace, hotel: l.hotel || null,
         excursions: excursions.filter(id => inCity(id, l.city)), must: must.filter(id => inCity(id, l.city)), favs: S.favs.filter(id => inCity(id, l.city)),
         dayBudget: perPersonCap(l.city), freeBias: freeOn,
-        tickets: S.tickets.filter(t => inCity(t.placeId, l.city)), center: { lat: c.center[1], lng: c.center[0] }, slack,
+        tickets: S.tickets.filter(t => inCity(t.placeId, l.city)).map(t => ({ ...t, pp: t.price > 0 ? convert(t.price, isoOfSym(t.cur, isoOfSym(c.cur)), isoOfSym(c.cur)) / (t.qty || 1) : t.price === 0 && t.pv === 2 ? 0 : null })), center: { lat: c.center[1], lng: c.center[0] }, slack,
         noFree: ks.map((k, i) => J[k].shared ? i : -1).filter(i => i >= 0), shouldStop: () => !!(THINK && THINK.stop), maxMs: legMs });
       let res;
       for (;;) {   // se piensa "por pasos" para que la pantalla siga viva y muestre el avance
@@ -2474,7 +2490,7 @@ function confirmBuy() {
     return;
   }
   const code = pv.code + '-' + Math.random().toString(36).slice(2, 8).toUpperCase(), snap = begin();
-  S.tickets.push({ id: 't' + Date.now(), placeId: id, date, time, provider: pv.name, option: CK.o.opt, qty, price: +(CK.o.price * qty).toFixed(2), cur: getCity(BY_ID[id].city).cur || '€', holder: name, email, code });
+  S.tickets.push({ id: 't' + Date.now(), placeId: id, date, time, provider: pv.name, option: CK.o.opt, qty, price: +(CK.o.price * qty).toFixed(2), pv: 2, ...(fxNow() && CK.o.price * qty > 0 ? { fx: fxNow() } : {}), cur: getCity(BY_ID[id].city).cur || '€', holder: name, email, code });
   let moved = '';
   if (d >= 0 && !daysOf(id).includes(d)) {
     const ds = daysOf(id);
@@ -2507,7 +2523,7 @@ function openManual() {
       <label class="field">Hora<input type="time" id="mTime" value="10:00" oninput="this.classList.remove('err')"></label></div>
     <div class="row"><label class="field">Plataforma<select id="mProv"><option>GetYourGuide</option><option>Civitatis</option><option>Viator</option><option>Web oficial</option><option>Otra</option></select></label>
       <label class="field">Personas<input type="number" id="mQty" value="1" min="1" max="20"></label></div>
-    <div class="row"><label class="field">Importe pagado (opcional)<input type="number" inputmode="decimal" step="0.01" min="0" id="mPrice" placeholder="0,00"></label>
+    <div class="row"><label class="field">Importe pagado (opcional)<input type="number" inputmode="decimal" step="0.01" min="0" id="mPrice" placeholder="Sin cargar"></label>
       <label class="field">Moneda<select id="mCur">${CURS.map(c => `<option ${c === cur ? 'selected' : ''}>${c}</option>`).join('')}</select></label></div>
     <label class="btn line block tkattach">${ic('paperclip', 16)} Adjuntar PDF, foto o QR<input type="file" id="mFile" accept="application/pdf,image/*" multiple onchange="App.manFiles(this)"></label>
     <div id="mFiles" class="mfiles"></div>
@@ -2520,7 +2536,8 @@ async function saveManual() {
   const ov = findOverlap(placeId, date, time, false);
   if (ov) { const inp = $('#mTime'); inp.classList.add('err'); warnOverlap(placeId, ov, () => { inp.focus(); try { inp.showPicker && inp.showPicker(); } catch (e) { /* nada */ } }); return; }
   const btn = $('#mSave'); if (btn) btn.disabled = true;
-  const pr = parseFloat(String($('#mPrice').value || '').replace(',', '.')), tk = { id: 't' + Date.now(), placeId, date, time, provider: $('#mProv').value, option: '', qty: +$('#mQty').value || 1, price: pr > 0 ? +pr.toFixed(2) : 0, cur: $('#mCur').value, files: [] };
+  const pr = parseFloat(String($('#mPrice').value || '').replace(',', '.')), tk = { id: 't' + Date.now(), placeId, date, time, provider: $('#mProv').value, option: '', qty: +$('#mQty').value || 1, price: pr >= 0 ? +pr.toFixed(2) : null, pv: 2, cur: $('#mCur').value, files: [] };
+  if (tk.price > 0) { const fx = fxNow(); if (fx) tk.fx = fx; }   // el campo vacío = no se sabe; 0 = gratis
   let bad = '';
   for (const f of MF) { try { tk.files.push(await putFile(f)); } catch (e) { bad = attachErr(f, e); } }
   const snap = begin(), d = dIdx(date, placeId);
@@ -3358,8 +3375,13 @@ window.App = {
   tkPay(id) {
     const t = S.tickets.find(x => x.id === id); if (!t) return;
     const v = parseFloat(String($('#tkPrice').value || '').replace(',', '.'));
-    const cur = $('#tkCur').value;
-    if (!tx(() => { const x = S.tickets.find(y => y.id === id); if (x) { x.price = v > 0 ? +v.toFixed(2) : 0; x.cur = cur; } })) return;
+    const cur = $('#tkCur').value, empty = String($('#tkPrice').value || '').trim() === '';
+    if (!tx(() => {
+      const x = S.tickets.find(y => y.id === id); if (!x) return;
+      const prev = x.price > 0 ? { status: 'pagado', fx: x.fx, amount: x.price, cur: x.cur } : null;
+      x.price = empty || !(v >= 0) ? null : +v.toFixed(2); x.cur = cur; x.pv = 2;           // vacío = no se sabe · 0 = gratis
+      const fx = x.price > 0 ? fxFor(prev, { status: 'pagado', amount: x.price, cur }) : null; if (fx) x.fx = fx; else delete x.fx;
+    })) return;
     if (UI.tab === 'tickets') renderTickets(); openTicket(id); toast('Importe guardado');
   },
   tkCal(id) {
@@ -3519,6 +3541,7 @@ initMap($('#map'), {
 });
 window.addEventListener('resize', resizeMap);
 setCollapsed(false);
+upgradeBudget();   // gastos y entradas guardados con versiones anteriores pasan al formato nuevo (día estable, «no se sabe» ≠ gratis)
 if (fixClosed()) save();   // lo guardado antes que ahora está cerrado a esa hora/día pasa a «Solo por fuera»
 UI.tab = 'home';
 refresh({ fit: S.assign.length > 0 });

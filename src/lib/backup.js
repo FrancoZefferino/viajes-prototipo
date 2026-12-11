@@ -5,7 +5,7 @@
 // queda contado en `dropped` para avisarte.
 // =====================================================================
 import { BY_ID } from '../data/index.js';
-import { freshState } from './state.js';
+import { freshState, cleanFx } from './state.js';
 import { cleanTripCore } from './share.js';
 import { cleanName, cleanNote } from './explore.js';
 
@@ -53,7 +53,7 @@ export function restoreTrip(raw, newUid) {
     const r = (raw.transfers && raw.transfers[k]) || {};
     if (t.skip) continue;
     t.ref = cleanName(r.ref); t.note = cleanNote(r.note).slice(0, 200);
-    if (typeof r.price === 'number' && isFinite(r.price) && r.price >= 0 && B_CUR_IDS.includes(r.cur)) { t.price = r.price; t.cur = r.cur; t.pstatus = B_ST_IDS.includes(r.pstatus) ? r.pstatus : 'estimado'; }
+    if (typeof r.price === 'number' && isFinite(r.price) && r.price >= 0 && B_CUR_IDS.includes(r.cur)) { t.price = r.price; t.cur = r.cur; t.pstatus = B_ST_IDS.includes(r.pstatus) ? r.pstatus : 'estimado'; if (cleanFx(r.fx)) t.fx = cleanFx(r.fx); }
   }
   const mineIds = new Set(core.myPlaces.map(p => p.id));
   const rawTk = Array.isArray(raw.tickets) ? raw.tickets : [];
@@ -62,7 +62,7 @@ export function restoreTrip(raw, newUid) {
   drop('tickets', rawTk.length - tk.length);
   st.tickets = tk.slice(0, MAX_TICKETS).map(t => ({
     id: t.id, placeId: t.placeId, date: t.date, time: t.time, provider: cleanName(t.provider), option: cleanName(t.option), qty: Number.isInteger(t.qty) && t.qty >= 1 && t.qty <= 99 ? t.qty : 1,
-    price: typeof t.price === 'number' && isFinite(t.price) && t.price >= 0 ? t.price : 0, cur: TK_CURS.includes(t.cur) ? t.cur : '€', holder: cleanName(t.holder), email: cleanName(t.email), code: cleanName(t.code),
+    price: typeof t.price === 'number' && isFinite(t.price) && t.price >= 0 ? t.price : null, pv: t.pv === 2 ? 2 : undefined, fx: cleanFx(t.fx) || undefined, cur: TK_CURS.includes(t.cur) ? t.cur : '€', holder: cleanName(t.holder), email: cleanName(t.email), code: cleanName(t.code),
     ...(t.used === true ? { used: true } : {}), files: [] }));
   drop('tickets', tk.length - st.tickets.length);
   const rawNotes = plain(raw.notes).filter(([k, v]) => typeof v === 'string' && k.length < 80);

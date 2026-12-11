@@ -54,6 +54,12 @@ function cleanAuto(a, base) {
 // El presupuesto guardado, saneado (importes finitos y positivos, estados y categorías conocidos)
 export const BUDGET_MAX = 5000;   // tope para CARGAR gastos nuevos (la pantalla avisa al llegar). Lo que ya está guardado o viene de una copia nunca se recorta: se puede editar y borrar
 const B_CATS = ['alojamiento', 'entradas', 'transporte', 'gastronomia', 'otros'], B_STAT = ['estimado', 'reservado', 'pagado'], B_CURS = ['USD', 'EUR', 'GBP', 'CZK'];
+// La cotización del día en que se pagó algo: {d, r:{USD,GBP,CZK}} o nada
+export function cleanFx(f) {
+  if (!f || typeof f !== 'object' || !f.r || typeof f.r !== 'object') return null;
+  const r = {}; for (const k of ['USD', 'GBP', 'CZK']) { if (typeof f.r[k] !== 'number' || !isFinite(f.r[k]) || f.r[k] <= 0) return null; r[k] = f.r[k]; }
+  return { d: typeof f.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(f.d) ? f.d : null, r };
+}
 function cleanBudget(b) {
   const base = freshState().budget;
   if (!b || typeof b !== 'object') return base;
@@ -61,13 +67,21 @@ function cleanBudget(b) {
   return {
     amount: num(b.amount), cur: B_CURS.includes(b.cur) ? b.cur : 'USD',
     people: Number.isInteger(b.people) && b.people >= 1 && b.people <= 20 ? b.people : 1,
-    items: (Array.isArray(b.items) ? b.items : []).filter(i => i && typeof i === 'object' && num(i.amount)).map(i => ({
-      id: String(i.id || 'b' + Math.random().toString(36).slice(2, 8)), cat: B_CATS.includes(i.cat) ? i.cat : 'otros',
-      title: String(i.title || '').slice(0, 60), amount: num(i.amount), cur: B_CURS.includes(i.cur) ? i.cur : 'USD',
-      status: B_STAT.includes(i.status) ? i.status : 'estimado', day: Number.isInteger(i.day) && i.day >= 0 ? i.day : null }))
+    items: (Array.isArray(b.items) ? b.items : []).filter(i => i && typeof i === 'object' && num(i.amount)).map(i => {
+      const r = { id: String(i.id || 'b' + Math.random().toString(36).slice(2, 8)), cat: B_CATS.includes(i.cat) ? i.cat : 'otros',
+        title: String(i.title || '').slice(0, 60), amount: num(i.amount), cur: B_CURS.includes(i.cur) ? i.cur : 'USD',
+        status: B_STAT.includes(i.status) ? i.status : 'estimado', day: Number.isInteger(i.day) && i.day >= 0 ? i.day : null };
+      if (typeof i.ref === 'string' && /^[\w-]{1,40}:\d{1,3}$/.test(i.ref)) r.ref = i.ref;
+      if (typeof i.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(i.date)) r.date = i.date;
+      if (cleanFx(i.fx)) r.fx = cleanFx(i.fx);
+      return r; })
   };
 }
 
+// Precio de una entrada: null = no se sabe · 0 = gratis (confirmado) · mayor que 0 = importe. Las guardadas antes de la v42 con 0 significaban «sin importe cargado»: pasan a «no se sabe»
+export function upgradeTickets(tickets) {
+  return (Array.isArray(tickets) ? tickets : []).filter(t => t && typeof t === 'object').map(t => (t.pv === 2 ? t : { ...t, price: typeof t.price === 'number' && isFinite(t.price) && t.price > 0 ? t.price : null, pv: 2 }));
+}
 // Lo guardado (de este viaje o de otro) → estado completo, con lo que faltara de versiones anteriores
 function normalize(o) {
   const base = freshState();
@@ -76,6 +90,7 @@ function normalize(o) {
   return { ...base, ...o, prefs: cleanPrefs(o.prefs), cityPrefs,
     trip: migrateTrip(o.trip, base.trip), filters: { ...base.filters, ...(o.filters || {}) },
     autoPrefs: cleanAuto(o.autoPrefs, base.autoPrefs), budget: cleanBudget(o.budget),
+    tickets: upgradeTickets(o.tickets),
     favs: Array.isArray(o.favs) ? o.favs.filter(x => typeof x === 'string') : [], myPlaces: Array.isArray(o.myPlaces) ? o.myPlaces : [], notes: o.notes && typeof o.notes === 'object' && !Array.isArray(o.notes) ? o.notes : {},
     // una sola vez: los restaurantes pasan a estar ocultos (como las caminatas)
     ...(o.restOff ? {} : { restOff: true, filters: { ...base.filters, ...(o.filters || {}), restaurante: false } }) };

@@ -105,7 +105,11 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // lo que recién abre a la tarde-noche (Fuente Mágica 20:00, un monasterio de 15:25 a 17:00) no entra solo en el armado: obligaría a esperar
   // horas en el medio del día. Si lo marcaste imprescindible o tenés entrada, sí.
   const LATE = it => !!it.open && hm(it.open) >= 15 * 60;
-  const priceOf = it => (it && it.price > 0 ? it.price : 0);   // costo por persona (0 = gratis o sin dato)
+  // Costo por persona de un lugar. Si ya tenés entrada con importe cargado, manda lo que pagaste de verdad (total ÷ personas, en la moneda de la ciudad,
+  // gratis incluido: t.pp lo calcula quien llama); si no, el precio de referencia (0 = gratis o sin dato). Sin tope de gasto esto no cambia nada del armado.
+  const realPP = new Map();
+  for (const t of tickets) if (typeof t.pp === 'number' && isFinite(t.pp) && t.pp >= 0) realPP.set(t.placeId, [...(realPP.get(t.placeId) || []), t.pp]);
+  const priceOf = it => (!it ? 0 : realPP.has(it.id) ? realPP.get(it.id).reduce((x, y) => x + y, 0) / realPP.get(it.id).length : it.price > 0 ? it.price : 0);
   const DCAP = dayBudget > 0 ? dayBudget : Infinity;             // tope de gasto por día (por persona)
   const keepsAnyway = it => must.includes(it.id) || tickets.some(t => t.placeId === it.id);
   const POOL = ITEMS.filter(it => !EX.has(it.id) && !(LATE(it) && !keepsAnyway(it)) && !(priceOf(it) > DCAP && !keepsAnyway(it)));

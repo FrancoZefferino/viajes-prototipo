@@ -18,6 +18,19 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
 
+## Qué hay de nuevo en la v42 (presupuesto)
+
+Corrige las incidencias 03, 04, 05/30, 06, 07, 08, 09 y 10 de las auditorías.
+
+- **Gratis no es lo mismo que «no se sabe».** Una entrada con 0 es gratis; una sin importe queda como «no se sabe» (se estima con el precio de referencia). Las entradas viejas que tenían 0 pasan a «no se sabe», no a gratis.
+- **Visitas «solo por fuera»** no suman entrada ni piden comprarla.
+- **Cada gasto conserva su día** aunque cambies los tramos del viaje; si su día desaparece queda «fuera del itinerario» (no se pierde ni se reasigna).
+- **Hasta 5.000 gastos nuevos** (el límite solo frena agregar; no recorta lo que ya está guardado).
+- **Lo pagado conserva su cotización** del día del pago; lo viejo se muestra como «equivalente de hoy» con una nota.
+- **El tope diario del armado usa lo que pagaste de verdad** en cada entrada (sin tope, el armado da lo mismo que antes).
+- **Importes exactos** con centavos en el presupuesto, y «≈» en la tarjeta resumen.
+- **«Siguiente paso»** cuenta las entradas que faltan por visita y por fecha.
+
 ## Qué hay de nuevo en la v41
 
 Bloque de almacenamiento (segunda auditoría: incidencias 02, 28, 29 y 33; también «eliminar el único viaje»):
