@@ -1,6 +1,6 @@
 // v52 · Caminatas: la función de Supabase (OpenRouteService) primero y el servicio público de OpenStreetMap de respaldo
 import { t, done } from './fakeenv.mjs';
-const { fetchRoute, requestRoute, getRoute, keyOf } = await import('../../src/lib/routing.js');
+const { fetchRoute, requestRoute, getRoute, keyOf, diagnostics } = await import('../../src/lib/routing.js');
 const { WALK_FN_URL } = await import('../../src/config.js');
 
 // reloj propio: la función se toma pausas de un minuto y acá no se espera
@@ -89,6 +89,47 @@ t(!!WALK_FN_URL && /^https:\/\/[a-z0-9]+\.supabase\.co\/functions\/v1\/walk-rout
   const g = getRoute(pts);
   t(g && g.km === 6.543 && g.snap && g.snap.length === 3, '52: requestRoute guarda en la memoria la ruta que dio la función', [keyOf(pts), g && g.km]);
   t(log.filter(x => x === 'fn').length >= 1 && !log.includes('osrm'), '52: …sin haber tocado el servicio público', log);
+}
+
+// ---------- v54 · cada ruta guarda quién la calculó (incidencia 57) ----------
+{
+  advance(10 * 60000 + 1); reset(); state.fn = FN_OK; state.osrm = 'recto';
+  const d0 = diagnostics();
+  const a = await fetchRoute(PTS);
+  t(a && a.p === 'ors' && log.join() === 'fn', '57: una ruta calculada por la función queda marcada «ors»', [a && a.p, log]);
+  reset(); state.fn = { status: 503, body: { ok: false, error: 'not_configured' } };
+  const b = await fetchRoute(PTS);
+  t(b && b.p === 'osm' && log.join() === 'fn,osrm', '57: una ruta calculada por el respaldo público queda marcada «osm»', [b && b.p, log]);
+  advance(10 * 60000 + 1); reset(); state.fn = FN_OK;
+
+  // de punta a punta: lo que queda en la memoria de la app lleva la marca
+  const pts = [{ lat: 40.4168, lng: -3.7038 }, { lat: 40.4153, lng: -3.6844 }, { lat: 40.4138, lng: -3.6921 }];
+  requestRoute(pts);
+  for (let i = 0; i < 60 && !getRoute(pts); i++) await new Promise(r => setTimeout(r, 50));
+  t(getRoute(pts) && getRoute(pts).p === 'ors', '57: requestRoute guarda en la memoria la ruta con su marca («ors»)', getRoute(pts));
+  reset(); state.fn = { status: 503, body: { ok: false, error: 'not_configured' } };
+  const pts2 = [{ lat: 38.7223, lng: -9.1393 }, { lat: 38.7139, lng: -9.1334 }, { lat: 38.7107, lng: -9.1330 }];
+  requestRoute(pts2);
+  for (let i = 0; i < 60 && !getRoute(pts2); i++) await new Promise(r => setTimeout(r, 50));
+  t(getRoute(pts2) && getRoute(pts2).p === 'osm', '57: …y la del respaldo, «osm» (el servicio de respaldo se usó mientras la función estaba caída)', getRoute(pts2));
+  advance(10 * 60000 + 1); reset(); state.fn = FN_OK;
+
+  // diagnóstico: cuenta lo que pasó, sin datos personales
+  const d1 = diagnostics();
+  t(d1.cache.ors >= d0.cache.ors + 1 && d1.cache.osm >= d0.cache.osm + 1 && d1.cache.total === d1.cache.ors + d1.cache.osm + d1.cache.sinDato, '57: diagnóstico: las rutas guardadas se cuentan por proveedor (y la suma da el total)', [d0.cache, d1.cache]);
+  t(d1.fn.ok === d0.fn.ok + 2 && d1.fn.errors === d0.fn.errors + 2, '57: diagnóstico: la función cuenta sus pedidos correctos y con error', [d0.fn, d1.fn]);
+  t(d1.fn.lastError && d1.fn.lastError.code === 'not_configured', '57: diagnóstico: último error de la función («not_configured»)', d1.fn.lastError);
+  t(d1.osm.ok >= d0.osm.ok + 2 && d1.osm.n >= d0.osm.n + 2 && d1.osm.errors === d0.osm.errors, '57: diagnóstico: el respaldo cuenta sus pedidos', [d0.osm, d1.osm]);
+  t(d1.store && ['ok', 'no', 'sin_probar'].includes(d1.store.idb) && Number.isInteger(d1.store.dirty), '57: diagnóstico: informa si el almacenamiento del navegador está disponible y cuánto falta guardar', d1.store);
+  const txt = JSON.stringify(d1);
+  t(!/-?\d{1,3}\.\d{3,}/.test(txt) && !/eyJ/.test(txt) && !/https?:/.test(txt), '57: diagnóstico: no lleva coordenadas, claves ni direcciones', txt.slice(0, 200));
+
+  // el respaldo sin camino queda anotado como error
+  reset(); state.fn = { status: 503, body: { ok: false } }; state.osrm = 'sin ruta';
+  let err = null; try { await fetchRoute(PTS); } catch (e) { err = e; }
+  const d2 = diagnostics();
+  t(err && d2.osm.errors === d1.osm.errors + 1 && d2.osm.lastError && d2.osm.lastError.code === 'sin_ruta', '57: diagnóstico: si el respaldo no encuentra camino, queda anotado («sin_ruta»)', [err && err.message, d2.osm]);
+  state.osrm = 'recto'; state.fn = FN_OK; advance(10 * 60000 + 1);
 }
 
 done();

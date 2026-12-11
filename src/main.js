@@ -15,7 +15,8 @@ import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, l
 import { autoPlanSteps } from './lib/autoplan.js';
 import { tzOf } from './lib/tz.js';
 import { active as activeTransfers, pairs, recOf, setTransfer, arrDates, arrDateOf, errorOf, statusOf, windowOf, clashOn, skippedDays, missingFor, KINDS, kindOf, BUF_BEFORE, BUF_AFTER, lineOf } from './lib/transfers.js';
-import { requestRoute, setOnUpdate, geocode, routeInfo, routeStatus, retryIn, forgetFail, routesReady, clearRoutes, flushRoutes } from './lib/routing.js';
+import { requestRoute, setOnUpdate, geocode, routeInfo, routeStatus, retryIn, forgetFail, routesReady, clearRoutes, flushRoutes, diagnostics } from './lib/routing.js';
+import { diagText } from './lib/diag.js';
 import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, esc, distKm } from './lib/utils.js';
 import { loadPhotos, setPhotoCity, loadThumbs, thumbOf, cityPhotoOf, loadCityPhoto } from './lib/photos.js';
 import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity, setMe, flyMe, mapProblem } from './map.js';
@@ -1093,6 +1094,7 @@ function appCard() {
     ${arow('download', 'Copia de seguridad', 'Guardar o restaurar', "App.appInfo('bak')")}
     ${arow('bell', 'Notificaciones', 'Próximamente', "App.appInfo('not')")}
     ${arow('user-round', 'Cuenta', 'Sin cuenta', "App.appInfo('acc')")}
+    ${arow('wrench', 'Diagnóstico técnico', 'Para pedir ayuda', "App.appInfo('diag')")}
   </div>`;
 }
 function appCardLoad() {
@@ -1119,6 +1121,13 @@ function openAppInfo(kind) {
   } else if (kind === 'off') {
     openModal(`<h2>${ic('wifi-off', 20)} Sin conexión</h2><div id="offbody"><p class="small">Revisando…</p></div>`, 'pop');
     drawOffline();
+  } else if (kind === 'diag') {
+    // v54: qué servicio calculó las caminatas y si alguno falló (sin coordenadas, claves ni datos de tus viajes)
+    const txt = diagText(diagnostics(), { version: APP_VERSION, online: typeof navigator !== 'undefined' && typeof navigator.onLine === 'boolean' ? navigator.onLine : null });
+    openModal(`<h2>${ic('wrench', 20)} Diagnóstico técnico</h2>
+      <p class="small" style="margin-top:0">Sirve para pedir ayuda si las caminatas no se calculan bien: dice qué servicio las calculó y si alguno falló. No incluye tus viajes, tus lugares ni datos personales.</p>
+      <pre class="diagtxt" id="diagtxt" tabindex="0">${esc(txt)}</pre>
+      <div class="stack" style="margin-top:12px"><button class="btn block" onclick="App.diagCopy()">${ic('copy', 17)} Copiar</button><button class="btn block line" onclick="App.close()">Cerrar</button></div>`, 'pop');
   }
 }
 async function drawOffline() {
@@ -3364,6 +3373,11 @@ window.App = {
   clearHotel(id) { const l = S.trip.legs.find(x => x.id === id); if (l) l.hotel = null; UI.hotelEditing = false; save(); refresh(); },
   // revisión de caminatas (?revisar)
   auditRetry() { AUDIT_LIST.forEach(x => { if (routeInfo(x.pts).state === 'failed') forgetFail(x.pts); }); if (AUDIT_DRAW) AUDIT_DRAW(); },
+  async diagCopy() {
+    const el = $('#diagtxt'); if (!el) return;
+    if (await copyText(el.textContent)) toast('Diagnóstico copiado: pegalo en el chat');
+    else { const r = document.createRange(); r.selectNodeContents(el); const g = getSelection(); g.removeAllRanges(); g.addRange(r); toast('No pude copiarlo solo: quedó seleccionado, copialo vos'); }
+  },
   auditCopy() {
     const show = () => { const b = $('#auditcopy'); if (b) { b.innerHTML = `<textarea class="audittxt" readonly rows="8"></textarea>`; const t = b.querySelector('textarea'); t.value = AUDIT_TXT; t.select(); } };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(AUDIT_TXT).then(() => toast('Resultados copiados: pegalos en el chat'), show);

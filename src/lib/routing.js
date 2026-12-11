@@ -45,6 +45,7 @@ export function cleanRoute(v) {
   const out = { coords, km: v.km };
   if (Array.isArray(v.snap)) out.snap = v.snap.slice(0, 61).map(w => ({ d: num(w && w.d, 0, 1e6) ? w.d : 0, at: w && Array.isArray(w.at) && num(w.at[0], -180, 180) && num(w.at[1], -90, 90) ? [w.at[0], w.at[1]] : null }));
   for (const k of ['fixed', 'rep', 'rep0']) if (num(v[k], 0, 1e6)) out[k] = v[k];
+  if (v.p === 'ors' || v.p === 'osm') out.p = v.p;   // quién la calculó: servicio principal u respaldo (las guardadas antes no lo traen)
   return out;
 }
 const walkFn = createWalkFn({ url: WALK_FN_URL, clean: cleanRoute });
@@ -85,20 +86,22 @@ export async function loadRoutes() {
   return added;
 }
 const dirty = new Map();   // clave → ruta, pendiente de guardar
-let flushTimer = null;
+let flushTimer = null, lastSave = null;   // lastSave: cómo le fue al último guardado (para el diagnóstico)
 function saveRoute(k, res) { dirty.set(k, res); clearTimeout(flushTimer); flushTimer = setTimeout(flushRoutes, 800); }
 export async function flushRoutes() {
   clearTimeout(flushTimer); flushTimer = null;
   if (!dirty.size) return true;
-  const db = await openRdb(); if (!db) { dirty.clear(); return false; }
+  const db = await openRdb(); if (!db) { dirty.clear(); lastSave = { ok: false, at: Date.now() }; return false; }
   const items = [...dirty]; dirty.clear();
-  return new Promise(res => {
+  const ok = await new Promise(res => {
     try {
       const tx = db.transaction(R_ST, 'readwrite'), st = tx.objectStore(R_ST), t = Date.now();
       for (const [k, r] of items) st.put({ t, r }, k);
       tx.oncomplete = () => res(true); tx.onerror = tx.onabort = () => res(false);
     } catch (e) { res(false); }
   });
+  lastSave = { ok, at: Date.now() };
+  return ok;
 }
 // «Restablecer» / «Borrar mapa»: olvida también las rutas guardadas
 export async function clearRoutes() {
@@ -129,10 +132,17 @@ export function requestRoute(pts) {
   pump();
 }
 
-// La caminata por las calles: primero la función de Supabase y, si en este momento no sirve, el servicio público
+// La caminata por las calles: primero la función de Supabase y, si en este momento no sirve, el servicio público.
+// Cada ruta lleva la marca de quién la calculó (p: 'ors' = servicio principal, 'osm' = respaldo público).
 export async function fetchRoute(pts) {
-  return (await walkFn.route(pts)) || fetchPublicRoute(pts);
+  const r = await walkFn.route(pts);
+  if (r) return { ...r, p: 'ors' };
+  return { ...(await fetchPublicRoute(pts)), p: 'osm' };
 }
+
+// Lo que pasó con el servicio público en esta sesión (para el diagnóstico técnico): pedidos, errores y el último motivo
+const osm = { n: 0, ok: 0, errors: 0, lastOkAt: 0, lastError: null };
+const osmFail = code => { osm.errors++; osm.lastError = { code, at: Date.now() }; };
 
 // Servicio público de OpenStreetMap (respaldo): gratis y sin clave, pero sin garantías
 async function fetchPublicRoute(pts) {
@@ -142,23 +152,42 @@ async function fetchPublicRoute(pts) {
   for (let a = 1; a <= TRIES; a++) {
     const ctl = new AbortController();
     const to = setTimeout(() => ctl.abort(), 12000);
+    osm.n++;
     try {
       const r = await fetch(url, { signal: ctl.signal });
-      if (r.status === 429 || r.status >= 500) throw new Error('servicio ocupado (' + r.status + ')');
+      if (r.status === 429 || r.status >= 500) { const e = new Error('servicio ocupado (' + r.status + ')'); e.code = 'http_' + r.status; throw e; }
       const js = await r.json().catch(() => null);
       const r0 = js && js.routes && js.routes[0];
       // snap: cuánto tuvo que mover el servicio cada punto para llevarlo a una calle (y adónde)
-      if (r.ok && r0) return { coords: r0.geometry.coordinates, km: r0.distance / 1000,
-        snap: (js.waypoints || []).map(w => ({ d: w.distance || 0, at: w.location || null })) };
-      if (js && js.code === 'NoRoute') { const e = new Error('sin ruta'); e.final = true; throw e; }   // no hay camino: reintentar no sirve
-      throw new Error('respuesta inválida (' + r.status + ')');
+      if (r.ok && r0) {
+        osm.ok++; osm.lastOkAt = Date.now();
+        return { coords: r0.geometry.coordinates, km: r0.distance / 1000,
+          snap: (js.waypoints || []).map(w => ({ d: w.distance || 0, at: w.location || null })) };
+      }
+      if (js && js.code === 'NoRoute') { const e = new Error('sin ruta'); e.final = true; e.code = 'sin_ruta'; throw e; }   // no hay camino: reintentar no sirve
+      const e = new Error('respuesta inválida (' + r.status + ')'); e.code = r.ok ? 'respuesta_invalida' : 'http_' + r.status; throw e;
     } catch (e) {
       lastErr = e;
+      osmFail(e.code || (e && e.name === 'AbortError' ? 'demora' : 'sin_conexion'));
       if (e.final) break;
     } finally { clearTimeout(to); }
     if (a < TRIES) await sleep(1200 * a);
   }
   throw lastErr || new Error('sin ruta');
+}
+
+// Para el diagnóstico técnico (Perfil): qué pasó con las caminatas en esta sesión y qué hay guardado.
+// Solo cuentas y motivos cortos: nunca coordenadas, claves ni direcciones.
+export function diagnostics() {
+  const cache2 = { total: cache.size, ors: 0, osm: 0, sinDato: 0 };
+  for (const r of cache.values()) { if (r.p === 'ors') cache2.ors++; else if (r.p === 'osm') cache2.osm++; else cache2.sinDato++; }
+  return {
+    fn: walkFn.status(),
+    osm: { ...osm, lastError: osm.lastError ? { ...osm.lastError } : null },
+    cache: cache2,
+    store: { idb: rdb ? 'ok' : rdbTried ? 'no' : 'sin_probar', dirty: dirty.size, lastSave: lastSave ? { ...lastSave } : null },
+    pending: pending.size,
+  };
 }
 
 function scheduleRetry(ms) {

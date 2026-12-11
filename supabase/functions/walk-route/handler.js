@@ -5,9 +5,11 @@
 // La clave de OpenRouteService vive acá, como secreto de Supabase (ORS_API_KEY): nunca llega al
 // navegador ni al código público de la app.
 //
-// En orden: 1) solo contesta a páginas de Belanco, 2) frena a quien pide demasiado, 3) revisa los puntos,
-// 4) llama a OpenRouteService, 5) devuelve el trazado, la distancia y cuánto movió cada punto para llevarlo
-// a una calle (la app usa ese dato para corregir caminatas que vuelven sobre sus pasos).
+// En orden: 1) solo contesta a páginas de Belanco (y a localhost si se activa WALK_ALLOW_LOCALHOST=1, para probar
+// en la computadora), 2) frena a quien pide demasiado, 3) lee el pedido (con tope en bytes) y revisa los puntos,
+// 4) llama a OpenRouteService, 5) revisa que el trazado tenga sentido (distancia, tamaño, que pase por donde se pidió)
+// y lo devuelve junto con cuánto movió cada punto para llevarlo a una calle (la app usa ese dato para corregir
+// caminatas que vuelven sobre sus pasos).
 // No guarda nada: ni los puntos ni las direcciones IP. Si algo falla, en el registro de Supabase queda
 // el tipo de error y, si OpenRouteService rechaza la clave, el motivo que dio (sin la clave ni coordenadas).
 //
@@ -15,18 +17,22 @@
 // index.ts es el único que toca Deno.
 // =====================================================================
 export const ALLOWED_ORIGINS = ['https://belanco.app', 'https://www.belanco.app', 'https://francozefferino.github.io'];
-const LOCAL_RE = /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/;   // para probar en la computadora
+const LOCAL_RE = /^http:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/;   // solo si WALK_ALLOW_LOCALHOST=1: para probar en la computadora
 export const MAX_POINTS = 50;        // lo máximo que acepta OpenRouteService por pedido
 export const MAX_SPAN_KM = 80;       // distancia máxima entre los dos puntos más alejados: una caminata de ciudad ni se acerca
 export const RATE_PER_MIN = 40;      // pedidos por minuto de una misma persona (la app pide bastante menos)
 export const MAX_BODY = 8000;        // bytes; 50 puntos pesan unos 1.500
+// Lo que se acepta de vuelta: los mismos límites que usa la app para guardar una ruta (cleanRoute en src/lib/routing.js)
+export const MAX_COORDS = 20000;     // puntos del trazado
+export const MAX_KM = 500;           // distancia de la caminata
+export const MAX_SNAP_M = 3000;      // lo más lejos que puede quedar el trazado de un punto pedido (OpenRouteService lo lleva a una calle)
+export const RETRY_MIN = 1, RETRY_MAX = 86400, RETRY_DEFAULT = 60;   // segundos que se le pide esperar a la app (1 s a 1 día)
 // OpenRouteService cerró su dirección vieja (api.openrouteservice.org: contesta 410) y ahora atiende en api.heigit.org.
 // La clave sigue siendo la misma y va igual, en el encabezado Authorization.
 const ORS_URL = 'https://api.heigit.org/openrouteservice/v2/directions/foot-walking/geojson';
 const ORS_TIMEOUT = 10000;
 
 const num = (v, a, b) => typeof v === 'number' && Number.isFinite(v) && v >= a && v <= b;
-const okOrigin = o => typeof o === 'string' && (ALLOWED_ORIGINS.includes(o) || LOCAL_RE.test(o));
 // metros entre dos puntos [lng, lat]
 function meters(a, b) {
   const R = 6371008.8, rad = Math.PI / 180, dLat = (b[1] - a[1]) * rad, dLng = (b[0] - a[0]) * rad;
@@ -34,18 +40,38 @@ function meters(a, b) {
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
-function headersFor(origin, extra = {}) {
-  const h = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', Vary: 'Origin', ...extra };
-  if (okOrigin(origin)) {
-    h['Access-Control-Allow-Origin'] = origin;
-    h['Access-Control-Allow-Methods'] = 'POST, GET, OPTIONS';
-    h['Access-Control-Allow-Headers'] = 'content-type, authorization, apikey, x-client-info';
-    h['Access-Control-Max-Age'] = '86400';
-  }
-  return h;
+// Cuántos segundos se le pide esperar a la app. El «retry-after» de OpenRouteService puede venir en segundos o como
+// fecha de HTTP («Tue, 14 Nov 2023 22:14:50 GMT»); se lleva a segundos, entre 1 y un día. Si no se entiende, 60.
+const HTTP_DATE_RE = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4} \d{2}:\d{2}:\d{2} GMT$/;
+function retrySeconds(raw, nowMs) {
+  const s = String(raw == null ? '' : raw).trim();
+  let sec = NaN;
+  if (/^\d{1,12}$/.test(s)) sec = Number(s);
+  else if (HTTP_DATE_RE.test(s)) { const at = Date.parse(s); if (Number.isFinite(at)) sec = Math.ceil((at - nowMs) / 1000); }
+  return Number.isFinite(sec) ? Math.min(RETRY_MAX, Math.max(RETRY_MIN, sec)) : RETRY_DEFAULT;
 }
-const send = (status, body, origin, extra) => new Response(body === null ? null : JSON.stringify(body), { status, headers: headersFor(origin, extra) });
-const fail = (status, error, origin, extra) => send(status, { ok: false, error }, origin, extra);
+
+// El cuerpo del pedido como texto. Se lee por partes y se cuentan BYTES (no caracteres): apenas pasa del tope se corta
+// sin leer el resto. → { text } | { error: 'too_large' } | { error: 'broken' } (la conexión se cortó a la mitad)
+async function readBody(req, max) {
+  if (Number(req.headers.get('content-length')) > max) return { error: 'too_large' };
+  if (!req.body) return { text: '' };
+  const reader = req.body.getReader(), chunks = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > max) { reader.cancel().catch(() => { /* ya se cortó */ }); return { error: 'too_large' }; }
+      chunks.push(value);
+    }
+  } catch (e) { return { error: 'broken' }; }
+  const all = new Uint8Array(total);
+  let at = 0;
+  for (const c of chunks) { all.set(c, at); at += c.byteLength; }
+  return { text: new TextDecoder().decode(all) };
+}
 
 // Los puntos de la caminata, o null si no sirven
 function pointsOf(body) {
@@ -76,24 +102,34 @@ function rateLimiter(now) {
   };
 }
 
-// La respuesta de OpenRouteService convertida a lo que usa la app, o null si viene rara
+// La respuesta de OpenRouteService convertida a lo que usa la app, revisando que tenga sentido.
+// → { route } o, si no sirve, { fallo, motivo }: fallo = 'upstream_error' (viene rara o incoherente: falla del servicio)
+// o 'no_route' (no hay camino que pase por donde se pidió: solo esa caminata va al respaldo); motivo = una palabra para el registro.
 function routeFrom(js, pts) {
   const f = js && Array.isArray(js.features) ? js.features[0] : null;
   const raw = f && f.geometry && f.geometry.coordinates, props = (f && f.properties) || {};
   const dist = props.summary && props.summary.distance;
-  if (!Array.isArray(raw) || raw.length < 2 || !num(dist, 0, 1e7)) return null;
+  if (!Array.isArray(raw) || raw.length < 2 || !num(dist, 0, 1e7)) return { fallo: 'upstream_error', motivo: 'forma' };
+  if (raw.length > MAX_COORDS || dist > MAX_KM * 1000) return { fallo: 'upstream_error', motivo: 'tamano' };
   const coords = [];
+  let largo = 0;   // metros del trazado, sumando tramo a tramo
   for (const c of raw) {
-    if (!Array.isArray(c) || c.length < 2 || !num(c[0], -180, 180) || !num(c[1], -90, 90)) return null;
-    coords.push([c[0], c[1]]);   // sin la altura, si viniera
+    if (!Array.isArray(c) || c.length < 2 || !num(c[0], -180, 180) || !num(c[1], -90, 90)) return { fallo: 'upstream_error', motivo: 'forma' };
+    const p = [c[0], c[1]];   // sin la altura, si viniera
+    if (coords.length) largo += meters(coords[coords.length - 1], p);
+    coords.push(p);
   }
+  // la distancia que informa tiene que ser la del trazado (con margen: 25% o 200 m)
+  if (Math.abs(dist - largo) > Math.max(200, largo * 0.25)) return { fallo: 'upstream_error', motivo: 'distancia' };
   // snap: por cada punto de la caminata, adónde lo llevó OpenRouteService (una calle) y a cuántos metros quedó
   const wp = props.way_points;
   const snap = pts.map((p, i) => {
     const at = Array.isArray(wp) && Number.isInteger(wp[i]) && wp[i] >= 0 && wp[i] < coords.length ? coords[wp[i]] : null;
     return { d: at ? Math.round(meters(p, at)) : 0, at };
   });
-  return { ok: true, coords, km: Math.round(dist) / 1000, snap };
+  // el trazado tiene que empezar y terminar donde se pidió, y ningún punto puede haber quedado lejos de una calle
+  if (meters(pts[0], coords[0]) > MAX_SNAP_M || meters(pts[pts.length - 1], coords[coords.length - 1]) > MAX_SNAP_M || snap.some(s => s.d > MAX_SNAP_M)) return { fallo: 'no_route', motivo: 'lejos' };
+  return { route: { ok: true, coords, km: Math.round(dist) / 1000, snap } };
 }
 
 // Para el registro de Supabase: el motivo con que OpenRouteService rechazó la clave, en pocas palabras.
@@ -117,27 +153,44 @@ function formaDe(key) {
 
 export function createHandler({ env = () => undefined, fetch: doFetch = globalThis.fetch, now = Date.now } = {}) {
   const allow = rateLimiter(now);
+  // localhost solo si se lo pide a propósito (únicamente el valor «1»); en producción esa variable no existe
+  const okOrigin = o => typeof o === 'string' && (ALLOWED_ORIGINS.includes(o) || (env('WALK_ALLOW_LOCALHOST') === '1' && LOCAL_RE.test(o)));
+  function headersFor(origin, extra = {}) {
+    const h = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', Vary: 'Origin', ...extra };
+    if (okOrigin(origin)) {
+      h['Access-Control-Allow-Origin'] = origin;
+      h['Access-Control-Allow-Methods'] = 'POST, GET, OPTIONS';
+      h['Access-Control-Allow-Headers'] = 'content-type, authorization, apikey, x-client-info';
+      h['Access-Control-Expose-Headers'] = 'Retry-After';   // sin esto el navegador no deja que la app lea cuánto esperar
+      h['Access-Control-Max-Age'] = '86400';
+    }
+    return h;
+  }
+  const send = (status, body, origin, extra) => new Response(body === null ? null : JSON.stringify(body), { status, headers: headersFor(origin, extra) });
+  const fail = (status, error, origin, extra) => send(status, { ok: false, error }, origin, extra);
+
   return async function handle(req) {
     const origin = req.headers.get('origin');
     if (req.method === 'OPTIONS') return okOrigin(origin) ? send(204, null, origin) : fail(403, 'origin_not_allowed', origin);
-    if (req.method === 'GET') return send(200, { ok: true, service: 'walk-route', configured: !!env('ORS_API_KEY') }, origin);
+    if (req.method === 'GET') return send(200, { ok: true, service: 'walk-route' }, origin);   // solo dice que está en pie
     if (req.method !== 'POST') return fail(405, 'method_not_allowed', origin);
 
     if (!origin) return fail(403, 'origin_required', origin);
     if (!okOrigin(origin)) return fail(403, 'origin_not_allowed', origin);
 
-    const ip = req.headers.get('cf-connecting-ip') || (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'desconocida';
+    // quién pregunta: la IP que agrega Cloudflare (cf-connecting-ip). x-forwarded-for no sirve: lo puede escribir cualquiera
+    const ip = (req.headers.get('cf-connecting-ip') || '').trim().slice(0, 64) || 'desconocida';
     const wait = allow(ip);
     if (wait) return fail(429, 'too_many', origin, { 'Retry-After': String(wait) });
 
     const key = env('ORS_API_KEY');
     if (!key) return fail(503, 'not_configured', origin);
 
-    if (Number(req.headers.get('content-length')) > MAX_BODY) return fail(413, 'too_large', origin);
-    const text = await req.text();
-    if (text.length > MAX_BODY) return fail(413, 'too_large', origin);
+    const got = await readBody(req, MAX_BODY);
+    if (got.error === 'too_large') return fail(413, 'too_large', origin);
+    if (got.error) return fail(400, 'bad_request', origin);
     let body = null;
-    try { body = JSON.parse(text); } catch (e) { /* queda en null */ }
+    try { body = JSON.parse(got.text); } catch (e) { /* queda en null */ }
     const pts = pointsOf(body);
     if (!pts) return fail(400, 'bad_request', origin);
 
@@ -159,7 +212,7 @@ export function createHandler({ env = () => undefined, fetch: doFetch = globalTh
 
     let js = null;
     try { js = JSON.parse(answer.text); } catch (e) { /* queda en null */ }
-    if (status === 429) return fail(429, 'rate_limited', origin, { 'Retry-After': /^\d{1,5}$/.test(answer.retry || '') ? answer.retry : '60' });
+    if (status === 429) return fail(429, 'rate_limited', origin, { 'Retry-After': String(retrySeconds(answer.retry, now())) });
     if (status === 401 || status === 403) { console.error('walk-route: OpenRouteService rechazó la clave', status, motivoDe(js, answer.text, key), answer.uso, formaDe(key)); return fail(502, 'upstream_auth', origin); }
     if (status >= 400 && status < 500) {
       const code = js && js.error && js.error.code;
@@ -169,8 +222,8 @@ export function createHandler({ env = () => undefined, fetch: doFetch = globalTh
       if (status === 410 || (status === 404 && !code)) return fail(502, 'upstream_gone', origin);
       return fail(422, code === 2009 || code === 2010 ? 'no_route' : 'rejected', origin);
     }
-    const route = status === 200 ? routeFrom(js, pts) : null;
-    if (!route) { console.error('walk-route: respuesta inesperada de OpenRouteService', status); return fail(502, 'upstream_error', origin); }
-    return send(200, route, origin);
+    const out = status === 200 ? routeFrom(js, pts) : { fallo: 'upstream_error', motivo: 'estado' };
+    if (!out.route) { console.error('walk-route: respuesta de OpenRouteService descartada', status, out.motivo); return fail(out.fallo === 'no_route' ? 422 : 502, out.fallo, origin); }
+    return send(200, out.route, origin);
   };
 }

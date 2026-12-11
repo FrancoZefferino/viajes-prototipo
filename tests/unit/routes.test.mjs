@@ -11,4 +11,16 @@ for (const [n, v] of [['null', null], ['sin trazado', { km: 1 }], ['un solo punt
 const messy = cleanRoute({ ...good, snap: [{ d: 'x', at: [999, 1] }, null], fixed: 'a', rep: -4, extra: 'basura' });
 t(messy && messy.snap[0].d === 0 && messy.snap[0].at === null && messy.fixed === undefined && messy.rep === undefined && !('extra' in messy), '41: los datos sueltos dañados se limpian y lo sobrante no pasa');
 t(R_MAX === 600 && R_TTL === 180 * 86400000, '41: límites: 600 rutas y 180 días');
+
+// v54 · cada ruta guarda quién la calculó («ors» = servicio principal, «osm» = respaldo público); las viejas no lo traen
+for (const prov of ['ors', 'osm']) {
+  const c = cleanRoute({ ...good, p: prov });
+  t(c && c.p === prov, `57: cleanRoute conserva el proveedor «${prov}»`, c && c.p);
+}
+t(cleanRoute(good) && !('p' in cleanRoute(good)), '57: una ruta vieja, sin proveedor, queda sin proveedor (no se inventa uno)');
+for (const raro of ['mapbox', 'ORS', '', 5, null, {}, ['ors']]) {
+  const c = cleanRoute({ ...good, p: raro });
+  t(c && !('p' in c), `57: un proveedor desconocido (${JSON.stringify(raro)}) se descarta`, c && c.p);
+}
+
 done();

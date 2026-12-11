@@ -1,7 +1,8 @@
 // v52 · Función de Supabase «walk-route»: calcula las caminatas con OpenRouteService.
 // La clave de OpenRouteService vive solo en el servidor (secreto ORS_API_KEY): la app y esta prueba nunca la comparten.
 import { t, done } from './fakeenv.mjs';
-const { createHandler, ALLOWED_ORIGINS, MAX_POINTS, RATE_PER_MIN } = await import('../../supabase/functions/walk-route/handler.js');
+const { createHandler, ALLOWED_ORIGINS, MAX_POINTS, RATE_PER_MIN, MAX_BODY } = await import('../../supabase/functions/walk-route/handler.js');
+const FN_URL = 'https://tqdwdufcxlhxepeftgao.supabase.co/functions/v1/walk-route';
 
 const logs = [];   // lo que la función anota en el registro de Supabase (no ensucia la salida de la prueba)
 console.error = (...a) => { logs.push(a.map(String).join(' ')); };
@@ -15,6 +16,13 @@ const LINE = [[2.2945, 48.8584], [2.3, 48.857], [2.338, 48.8606], [2.31, 48.866]
 const orsOk = (extra = {}) => ({ status: 200, body: { type: 'FeatureCollection', features: [{ type: 'Feature',
   properties: { way_points: [0, 2, 4], summary: { distance: 6543.21, duration: 4700 } }, geometry: { type: 'LineString', coordinates: LINE } }] }, ...extra });
 
+// distancia (m) entre dos puntos [lng, lat] y largo de un trazado: sirven para armar respuestas coherentes con lo pedido
+const mt = (a, b) => { const R = 6371008.8, q = Math.PI / 180, dl = (b[1] - a[1]) * q, dg = (b[0] - a[0]) * q; const x = Math.sin(dl / 2) ** 2 + Math.cos(a[1] * q) * Math.cos(b[1] * q) * Math.sin(dg / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
+const lenOf = c => c.slice(1).reduce((s, p, i) => s + mt(c[i], p), 0);
+// una respuesta de OpenRouteService con ese trazado; la distancia sale del propio trazado salvo que se indique otra
+const orsGeo = (coords, { dist = lenOf(coords), wp } = {}) => ({ status: 200, body: { type: 'FeatureCollection', features: [{ type: 'Feature',
+  properties: { ...(wp ? { way_points: wp } : {}), summary: { distance: dist, duration: 1 } }, geometry: { type: 'LineString', coordinates: coords } }] } });
+
 // OpenRouteService de mentira: anota cada pedido y contesta lo que se le indique
 function fakeOrs(reply) {
   const calls = [];
@@ -27,18 +35,21 @@ function fakeOrs(reply) {
   f.calls = calls;
   return f;
 }
+// opts.env: otras variables de entorno de la función (por ejemplo WALK_ALLOW_LOCALHOST)
 const mk = (reply, opts = {}) => {
   const f = fakeOrs(reply);
-  const h = createHandler({ env: n => (n === 'ORS_API_KEY' && !opts.noKey ? (opts.key || KEY) : undefined), fetch: f, now: opts.now || (() => 1_700_000_000_000) });
+  const h = createHandler({ env: n => (n === 'ORS_API_KEY' ? (opts.noKey ? undefined : (opts.key || KEY)) : (opts.env || {})[n]), fetch: f, now: opts.now || (() => 1_700_000_000_000) });
   return { h, f };
 };
 const all = [];   // todo lo que la función contestó: al final se revisa que la clave no aparezca en ningún lado
 async function call(h, { method = 'POST', origin = 'https://belanco.app', body, raw, ip = '203.0.113.7', headers = {} } = {}) {
-  const hd = { 'content-type': 'application/json', 'x-forwarded-for': ip, ...headers };
+  // Cloudflare (delante de Supabase) agrega cf-connecting-ip con la IP real de quien pregunta; ip: null = pedido sin ese encabezado
+  const hd = { 'content-type': 'application/json', ...headers };
+  if (ip) hd['cf-connecting-ip'] = ip;
   if (origin) hd.origin = origin;
   const init = { method, headers: hd };
   if (method === 'POST') init.body = raw !== undefined ? raw : JSON.stringify(body);
-  const res = await h(new Request('https://tqdwdufcxlhxepeftgao.supabase.co/functions/v1/walk-route', init));
+  const res = await h(new Request(FN_URL, init));
   const text = await res.text();
   let json = null; try { json = JSON.parse(text); } catch (e) { /* no era JSON */ }
   const out = { status: res.status, headers: res.headers, text, json };
@@ -62,22 +73,49 @@ t(ALLOWED_ORIGINS.includes('https://belanco.app') && ALLOWED_ORIGINS.includes('h
   t(r.status === 403 && f.calls.length === 0, '52: un pedido sin origen (no viene de un navegador) se rechaza sin llamar a OpenRouteService', [r.status, f.calls.length]);
   r = await call(h, { origin: 'https://belanco.app.ajeno.example', body: { coordinates: PTS } });
   t(r.status === 403 && f.calls.length === 0, '52: un dominio que solo empieza igual (belanco.app.ajeno.example) no pasa', r.status);
-  r = await call(h, { origin: 'http://localhost:5240', body: { coordinates: PTS } });
-  t(r.status === 200 && r.headers.get('access-control-allow-origin') === 'http://localhost:5240', '52: localhost se acepta (para probar en la computadora)', r.status);
+}
+
+// ---------- v54 · localhost solo si se lo pide a propósito (incidencia 50) ----------
+// En producción nadie tiene por qué llegar desde localhost: una página corriendo en la computadora de otra persona
+// podría usar la función y gastar el cupo diario. Para probar en la computadora se activa WALK_ALLOW_LOCALHOST=1.
+{
+  let { h, f } = mk(orsOk());
+  let r = await call(h, { origin: 'http://localhost:5240', body: { coordinates: PTS } });
+  t(r.status === 403 && r.json && r.json.error === 'origin_not_allowed' && !r.headers.get('access-control-allow-origin') && f.calls.length === 0, '50: en producción (sin la bandera) localhost NO se acepta y no se llama a OpenRouteService', [r.status, r.text, f.calls.length]);
   r = await call(h, { origin: 'http://127.0.0.1:5173', body: { coordinates: PTS } });
-  t(r.status === 200, '52: 127.0.0.1 también', r.status);
+  t(r.status === 403 && f.calls.length === 0, '50: …ni 127.0.0.1', [r.status, f.calls.length]);
+  r = await call(h, { method: 'OPTIONS', origin: 'http://localhost:5240', headers: { 'access-control-request-method': 'POST' } });
+  t(r.status === 403 && !r.headers.get('access-control-allow-origin'), '50: …ni siquiera la consulta previa (OPTIONS) de localhost', [r.status, r.headers.get('access-control-allow-origin')]);
+  r = await call(h, { origin: 'https://belanco.app', body: { coordinates: PTS } });
+  t(r.status === 200, '50: control: belanco.app sigue andando', r.status);
+
+  ({ h, f } = mk(orsOk(), { env: { WALK_ALLOW_LOCALHOST: '0' } }));
+  r = await call(h, { origin: 'http://localhost:5240', body: { coordinates: PTS } });
+  t(r.status === 403 && f.calls.length === 0, '50: WALK_ALLOW_LOCALHOST=0 NO la activa (solo el valor «1»)', [r.status, f.calls.length]);
+
+  ({ h, f } = mk(orsOk(), { env: { WALK_ALLOW_LOCALHOST: '1' } }));
+  r = await call(h, { origin: 'http://localhost:5240', body: { coordinates: PTS } });
+  t(r.status === 200 && r.headers.get('access-control-allow-origin') === 'http://localhost:5240', '50: con WALK_ALLOW_LOCALHOST=1 localhost se acepta (para probar en la computadora)', [r.status, r.headers.get('access-control-allow-origin')]);
+  r = await call(h, { origin: 'http://127.0.0.1:5173', body: { coordinates: PTS } });
+  t(r.status === 200, '50: …127.0.0.1 también', r.status);
+  r = await call(h, { method: 'OPTIONS', origin: 'http://localhost:5240', headers: { 'access-control-request-method': 'POST' } });
+  t(r.status === 204 && r.headers.get('access-control-allow-origin') === 'http://localhost:5240', '50: …y su consulta previa (OPTIONS)', r.status);
   r = await call(h, { origin: 'https://localhost', body: { coordinates: PTS } });
-  t(r.status === 403, '52: https://localhost (otra cosa que localhost común) no se acepta', r.status);
+  t(r.status === 403, '50: …pero https://localhost (otra cosa que localhost común) no', r.status);
+  r = await call(h, { origin: 'https://sitio-ajeno.example', body: { coordinates: PTS } });
+  t(r.status === 403, '50: …y un sitio ajeno tampoco, con o sin la bandera', r.status);
 }
 
 // ---------- estado del servicio ----------
+// v54 (incidencia 50): el GET ya no cuenta si la clave está cargada; solo dice que la función está en pie
 {
   let { h } = mk(orsOk());
   let r = await call(h, { method: 'GET', origin: null });
-  t(r.status === 200 && r.json && r.json.ok === true && r.json.configured === true, '52: GET informa que el servicio está listo y con clave', r.text);
+  t(r.status === 200 && r.json && r.json.ok === true && r.json.service === 'walk-route', '52: GET informa que el servicio está en pie', r.text);
+  t(r.json && Object.keys(r.json).sort().join() === 'ok,service', '50: …y nada más (no cuenta si la clave está cargada)', r.text);
   ({ h } = mk(orsOk(), { noKey: true }));
   r = await call(h, { method: 'GET', origin: null });
-  t(r.status === 200 && r.json && r.json.ok === true && r.json.configured === false, '52: GET informa que todavía falta cargar la clave', r.text);
+  t(r.text === '{"ok":true,"service":"walk-route"}', '50: …igual con la clave cargada que sin cargar (no se filtra ese dato)', r.text);
   r = await call(h, { method: 'DELETE', origin: 'https://belanco.app' });
   t(r.status === 405, '52: otros métodos (DELETE) dan 405', r.status);
 }
@@ -112,7 +150,9 @@ t(ALLOWED_ORIGINS.includes('https://belanco.app') && ALLOWED_ORIGINS.includes('h
   r = await call(h, { raw: JSON.stringify({ coordinates: PTS, relleno: 'x'.repeat(20000) }) });
   t(r.status === 413 && r.json && r.json.error === 'too_large', '52: un cuerpo enorme → 413', [r.status, r.text]);
   t(f.calls.length === 0, '52: ningún pedido inválido llegó a OpenRouteService', f.calls.length);
-  r = await call(h, { body: { coordinates: Array.from({ length: MAX_POINTS }, (_, i) => [2.29 + i * 0.0002, 48.85 + i * 0.0001]) } });
+  // OpenRouteService contesta con un trazado que pasa por los puntos pedidos
+  const eco = mk((u, init) => { const c = JSON.parse(init.body).coordinates; return orsGeo(c, { wp: c.map((_, i) => i) }); });
+  r = await call(eco.h, { body: { coordinates: Array.from({ length: MAX_POINTS }, (_, i) => [2.29 + i * 0.0002, 48.85 + i * 0.0001]) } });
   t(r.status === 200, `52: justo ${MAX_POINTS} puntos sí se acepta`, [r.status, r.text.slice(0, 120)]);
 }
 
@@ -207,11 +247,23 @@ t(ALLOWED_ORIGINS.includes('https://belanco.app') && ALLOWED_ORIGINS.includes('h
   t(r.status === 429 && r.json && r.json.error === 'too_many' && Number(r.headers.get('retry-after')) >= 1 && f.calls.length === RATE_PER_MIN, '52: el siguiente se frena con 429 «too_many» (con «retry-after») y no llega a OpenRouteService', [r.status, r.text, f.calls.length]);
   r = await call(h, { body: { coordinates: PTS }, ip: '198.51.100.10' });
   t(r.status === 200, '52: otra persona (otra IP) no se ve afectada', r.status);
-  r = await call(h, { body: { coordinates: PTS }, ip: '198.51.100.9', headers: { 'x-forwarded-for': '198.51.100.9, 10.0.0.1' } });
-  t(r.status === 429, '52: se cuenta por la primera IP de x-forwarded-for', r.status);
+  r = await call(h, { body: { coordinates: PTS }, ip: '198.51.100.9', headers: { 'x-forwarded-for': '198.51.100.77, 10.0.0.1' } });
+  t(r.status === 429, '52: se cuenta por la IP de cf-connecting-ip, aunque venga otro x-forwarded-for', r.status);
   now += 61_000;
   r = await call(h, { body: { coordinates: PTS }, ip: '198.51.100.9' });
   t(r.status === 200, '52: pasado el minuto vuelve a pasar', r.status);
+}
+// v54 (incidencia 50): x-forwarded-for lo puede escribir cualquiera, así que no cuenta para el límite.
+// Solo vale cf-connecting-ip, que agrega Cloudflare (los registros de Supabase lo muestran en todos los pedidos reales).
+{
+  const { h, f } = mk(orsOk());
+  let r;
+  for (let i = 0; i < RATE_PER_MIN; i++) r = await call(h, { body: { coordinates: PTS }, ip: null, headers: { 'x-forwarded-for': `10.2.${i}.1` } });
+  t(r.status === 200 && f.calls.length === RATE_PER_MIN, `50: sin cf-connecting-ip, los primeros ${RATE_PER_MIN} pedidos pasan (todos cuentan como «desconocida»)`, [r.status, f.calls.length]);
+  r = await call(h, { body: { coordinates: PTS }, ip: null, headers: { 'x-forwarded-for': '10.2.250.1' } });
+  t(r.status === 429 && f.calls.length === RATE_PER_MIN, '50: …y un x-forwarded-for inventado no abre un cupo nuevo (429)', [r.status, f.calls.length]);
+  r = await call(h, { body: { coordinates: PTS }, ip: '198.51.100.31' });
+  t(r.status === 200, '50: …mientras que quien trae cf-connecting-ip tiene su propio cupo', r.status);
 }
 
 // ---------- v53 · si rechaza la clave, el registro dice el motivo (sin la clave y sin coordenadas) ----------
@@ -243,6 +295,144 @@ t(ALLOWED_ORIGINS.includes('https://belanco.app') && ALLOWED_ORIGINS.includes('h
   t(line.includes('formato=raro'), '53: …o con un espacio al final', line);
   line = await run({ status: 403, body: { error: 'x' } }, { key: BUENA.slice(0, 7) + '\n' + BUENA.slice(7) });
   t(line.includes('formato=raro'), '53: …o con un salto de línea en el medio', line);
+}
+
+// ---------- v54 · el cuerpo se mide en bytes y se corta apenas se pasa del límite (incidencia 61) ----------
+{
+  const { h, f } = mk(orsOk());
+  const BASE = JSON.stringify({ coordinates: PTS, r: '' });
+  const relleno = n => JSON.stringify({ coordinates: PTS, r: 'x'.repeat(n) });
+  const exacto = relleno(MAX_BODY - Buffer.byteLength(BASE));
+  t(Buffer.byteLength(exacto) === MAX_BODY, '61: (preparación) el cuerpo de prueba pesa justo MAX_BODY bytes', Buffer.byteLength(exacto));
+  let r = await call(h, { raw: exacto });
+  t(r.status === 200, '61: un cuerpo de justo MAX_BODY bytes pasa', [r.status, r.text.slice(0, 100)]);
+  r = await call(h, { raw: relleno(MAX_BODY - Buffer.byteLength(BASE) + 1) });
+  t(r.status === 413 && r.json && r.json.error === 'too_large', '61: un byte más ya es 413', [r.status, r.text]);
+  const antes = f.calls.length;
+  r = await call(h, { raw: JSON.stringify({ coordinates: PTS, r: 'ñ'.repeat(4500) }) });   // 4.500 caracteres = 9.000 bytes
+  t(r.status === 413 && r.json && r.json.error === 'too_large' && f.calls.length === antes, '61: el límite es en bytes, no en caracteres (4.500 «ñ» = 9.000 bytes → 413)', [r.status, r.text.slice(0, 80), f.calls.length - antes]);
+  r = await call(h, { raw: JSON.stringify({ coordinates: PTS, r: '€'.repeat(2700) }) });   // 2.700 caracteres = 8.100 bytes
+  t(r.status === 413 && f.calls.length === antes, '61: …tampoco pasa con caracteres de 3 bytes (2.700 «€» = 8.100 bytes)', [r.status, f.calls.length - antes]);
+  const antes1 = f.calls.length;
+  r = await call(h, { raw: JSON.stringify({ coordinates: PTS }), headers: { 'content-length': String(MAX_BODY + 1) } });
+  t(r.status === 413 && f.calls.length === antes1, '61: si el Content-Length declarado ya se pasa, 413 sin llamar a OpenRouteService', [r.status, f.calls.length - antes1]);
+
+  // pedido armado a mano, con el cuerpo como flujo (así llega «por partes», sin Content-Length)
+  const porPartes = async stream => {
+    try {
+      const res = await h(new Request(FN_URL, { method: 'POST', headers: { origin: 'https://belanco.app', 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.50' }, body: stream, duplex: 'half' }));
+      const text = await res.text(); let json = null; try { json = JSON.parse(text); } catch (e) { /* no era JSON */ }
+      return { status: res.status, json, text };
+    } catch (e) { return { status: 'EXCEPCIÓN: ' + (e && e.message), json: null, text: '' }; }
+  };
+  let leidos = 0;
+  const sinFin = new ReadableStream({ pull(c) { leidos++; if (leidos > 500) c.close(); else c.enqueue(new TextEncoder().encode('x'.repeat(1000))); } });
+  r = await porPartes(sinFin);
+  t(r.status === 413 && r.json && r.json.error === 'too_large', '61: un cuerpo enviado por partes que se pasa del límite → 413', [r.status, r.text.slice(0, 80)]);
+  t(leidos < 50, '61: …y se deja de leer apenas se pasa (no se descarga entero: leyó pocas partes)', leidos);
+  const roto = new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('{"coordinates":[[2.29,')); }, pull(c) { c.error(new TypeError('terminated')); } });
+  const antes2 = f.calls.length;
+  r = await porPartes(roto);
+  t(r.status === 400 && r.json && r.json.error === 'bad_request' && f.calls.length === antes2, '61: si la conexión se corta a la mitad del pedido, contesta 400 «bad_request» (no un error 500)', [r.status, r.text.slice(0, 80)]);
+  const bueno = new ReadableStream({ start(c) { const b = new TextEncoder().encode(JSON.stringify({ coordinates: PTS })); c.enqueue(b.slice(0, 20)); c.enqueue(b.slice(20)); c.close(); } });
+  r = await porPartes(bueno);
+  t(r.status === 200 && r.json && r.json.ok === true, '61: un pedido normal enviado por partes se junta bien y se contesta', [r.status, r.text.slice(0, 80)]);
+}
+
+// ---------- v54 · «retry-after»: en segundos o como fecha, entre 1 segundo y 1 día (incidencia 53) ----------
+{
+  const NOW = 1_700_000_000_000;   // el reloj de estas pruebas (mk)
+  const espera = async hdr => {
+    const { h } = mk({ status: 429, body: { error: 'Rate limit exceeded' }, headers: hdr === undefined ? {} : { 'retry-after': hdr } });
+    const r = await call(h, { body: { coordinates: PTS } });
+    return r.status === 429 && r.json && r.json.error === 'rate_limited' ? r.headers.get('retry-after') : 'respuesta inesperada ' + r.status;
+  };
+  const casos = [
+    ['segundos', '120', '120'],
+    ['justo un día', '86400', '86400'],
+    ['cero se sube a 1 segundo', '0', '1'],
+    ['más de un día se recorta a 86400', '99999', '86400'],
+    ['un número gigante también', '123456789', '86400'],
+    ['una fecha 90 segundos adelante', new Date(NOW + 90_000).toUTCString(), '90'],
+    ['una fecha ya pasada → 1 segundo', new Date(NOW - 5_000).toUTCString(), '1'],
+    ['una fecha de dentro de una semana se recorta a 86400', new Date(NOW + 7 * 86400_000).toUTCString(), '86400'],
+    ['sin encabezado → 60', undefined, '60'],
+    ['texto → 60', 'mañana', '60'],
+    ['negativo → 60', '-5', '60'],
+    ['con decimales → 60', '1.5', '60'],
+    ['en notación científica → 60', '1e3', '60'],
+    ['vacío → 60', '', '60'],
+    ['una fecha en otro formato (no la de HTTP) → 60', '2023-11-14T22:15:00Z', '60'],
+  ];
+  for (const [name, hdr, esperado] of casos) {
+    const got = await espera(hdr);
+    t(got === esperado, `53: si OpenRouteService pide esperar — ${name}: «${hdr === undefined ? '' : hdr}» → retry-after ${esperado}`, got);
+  }
+  // el navegador solo deja leer «retry-after» de otro sitio si la respuesta lo autoriza (CORS: Access-Control-Expose-Headers)
+  const lista = v => (v || '').toLowerCase().split(',').map(x => x.trim());
+  const { h } = mk({ status: 429, body: { error: 'x' }, headers: { 'retry-after': '37' } });
+  let r = await call(h, { body: { coordinates: PTS } });
+  t(lista(r.headers.get('access-control-expose-headers')).includes('retry-after'), '53: la respuesta le permite al navegador leer «retry-after» (si no, la app nunca vería cuánto esperar)', r.headers.get('access-control-expose-headers'));
+  const g = mk(orsOk());
+  for (let i = 0; i < RATE_PER_MIN; i++) await call(g.h, { body: { coordinates: PTS }, ip: '198.51.100.60' });
+  r = await call(g.h, { body: { coordinates: PTS }, ip: '198.51.100.60' });
+  t(r.status === 429 && r.json && r.json.error === 'too_many' && lista(r.headers.get('access-control-expose-headers')).includes('retry-after'), '53: …también en el 429 del límite por persona (too_many)', [r.status, r.headers.get('access-control-expose-headers')]);
+}
+
+// ---------- v54 · se revisa que el trazado que vuelve tenga sentido (incidencia 60) ----------
+{
+  const probar = async (reply, pts = PTS) => { const antes = logs.length; const { h } = mk(reply); const r = await call(h, { body: { coordinates: pts } }); return { r, log: logs.slice(antes).join(' | ') }; };
+  const rechazada = (x, status, error) => x.r.status === status && x.r.json && x.r.json.ok !== true && x.r.json.error === error;
+  const aLoLargo = (a, b, n) => Array.from({ length: n }, (_, i) => [a[0] + (b[0] - a[0]) * i / (n - 1), a[1] + (b[1] - a[1]) * i / (n - 1)]);
+
+  // lo que anda bien sigue andando (también con diferencias normales entre la distancia y el trazado)
+  let x = await probar(orsOk());
+  t(x.r.status === 200 && x.r.json && x.r.json.ok === true, '60: control: la respuesta normal (la distancia difiere ~3% del trazado) sigue pasando', [x.r.status, x.r.text.slice(0, 100)]);
+
+  // ¿está en el lugar pedido?
+  const tokio = [[139.6917, 35.6895], [139.7005, 35.6938], [139.7100, 35.7000]];
+  x = await probar(orsGeo(tokio, { wp: [0, 1, 2] }));
+  t(rechazada(x, 422, 'no_route'), '60: un trazado de otra ciudad (Tokio para una caminata de París), con distancia coherente → 422 «no_route»', [x.r.status, x.r.text.slice(0, 100)]);
+  t(/lejos/.test(x.log), '60: …y el registro anota el motivo (lejos), sin coordenadas', x.log);
+  x = await probar(orsGeo(tokio, { dist: 1 }));
+  t(x.r.status >= 400 && x.r.json && x.r.json.ok !== true, '60: el caso de la auditoría (trazado de Tokio y 1 metro de distancia) ya no pasa', [x.r.status, x.r.text.slice(0, 100)]);
+  x = await probar(orsGeo(LINE.map(([a, b]) => [a, b + 0.1])));
+  t(rechazada(x, 422, 'no_route'), '60: un trazado corrido 11 km al norte de lo pedido (sin datos de ajuste) → 422 «no_route»', [x.r.status, x.r.text.slice(0, 100)]);
+  const lejos = metros => { const c = LINE.map(p => [...p]); c[2] = [PTS[1][0] + metros / (111320 * Math.cos(PTS[1][1] * Math.PI / 180)), PTS[1][1]]; return c; };
+  x = await probar(orsGeo(lejos(4000), { wp: [0, 2, 4] }));
+  t(rechazada(x, 422, 'no_route'), '60: si OpenRouteService llevó un punto a 4 km de la calle más cercana → 422 «no_route» (esa caminata va al respaldo)', [x.r.status, x.r.text.slice(0, 100)]);
+  x = await probar(orsGeo(lejos(2500), { wp: [0, 2, 4] }));
+  t(x.r.status === 200 && x.r.json && x.r.json.snap[1].d >= 2400 && x.r.json.snap[1].d <= 2600, '60: …pero a 2,5 km todavía se acepta (y dice cuánto lo movió)', [x.r.status, x.r.json && x.r.json.snap && x.r.json.snap[1]]);
+
+  // ¿la distancia es la del trazado? (tolerancia: 25% o 200 m)
+  const base = lenOf(LINE);
+  x = await probar(orsGeo(LINE, { dist: 100 }));
+  t(rechazada(x, 502, 'upstream_error'), '60: 100 m de distancia para un trazado de ~6,8 km → 502', [x.r.status, x.r.text.slice(0, 100)]);
+  t(/distancia/.test(x.log), '60: …y el registro anota el motivo (distancia)', x.log);
+  x = await probar(orsGeo(LINE, { dist: 100000 }));
+  t(rechazada(x, 502, 'upstream_error'), '60: 100 km de distancia para ese mismo trazado → 502', [x.r.status, x.r.text.slice(0, 100)]);
+  x = await probar(orsGeo(LINE, { dist: base * 1.2 }));
+  t(x.r.status === 200, '60: una distancia 20% mayor que el trazado todavía se acepta', x.r.status);
+  x = await probar(orsGeo(LINE, { dist: base * 0.8 }));
+  t(x.r.status === 200, '60: …y 20% menor también', x.r.status);
+  x = await probar(orsGeo(LINE, { dist: base * 1.4 }));
+  t(rechazada(x, 502, 'upstream_error'), '60: 40% mayor ya no', [x.r.status, x.r.text.slice(0, 100)]);
+  x = await probar(orsGeo(LINE, { dist: base * 0.6 }));
+  t(rechazada(x, 502, 'upstream_error'), '60: 40% menor tampoco', [x.r.status, x.r.text.slice(0, 100)]);
+
+  // tamaño: lo mismo que acepta la app (20.000 puntos, 500 km)
+  const A = [PTS[0][0], PTS[0][1]], B = [PTS[2][0], PTS[2][1]];
+  x = await probar(orsGeo(aLoLargo(A, B, 20000)), [A, B]);
+  t(x.r.status === 200 && x.r.json && x.r.json.coords.length === 20000, '60: un trazado de justo 20.000 puntos se acepta', [x.r.status, x.r.text.slice(0, 80)]);
+  x = await probar(orsGeo(aLoLargo(A, B, 20001)), [A, B]);
+  t(rechazada(x, 502, 'upstream_error'), '60: de 20.001 puntos, no (la app lo descartaría de todos modos)', [x.r.status, x.r.text.slice(0, 80)]);
+  t(/tamano/.test(x.log), '60: …y el registro anota el motivo (tamano)', x.log);
+  const P = [2.29, 48.85], Q = [2.99, 48.85];   // ~51 km entre sí (dentro de los 80 km que acepta la función)
+  const zigzag = n => Array.from({ length: n + 1 }, (_, i) => (i % 2 ? Q : P));   // n tramos idas y vueltas: termina en Q si n es impar
+  x = await probar(orsGeo(zigzag(9)), [P, Q]);
+  t(x.r.status === 200 && x.r.json && x.r.json.km > 450 && x.r.json.km <= 500, '60: un recorrido de ~463 km (dentro de los 500 que acepta la app) se acepta', [x.r.status, x.r.json && x.r.json.km]);
+  x = await probar(orsGeo(zigzag(11)), [P, Q]);
+  t(rechazada(x, 502, 'upstream_error'), '60: uno de ~565 km (más de 500) → 502', [x.r.status, x.r.text.slice(0, 80)]);
 }
 
 // ---------- la clave no se filtra ----------
