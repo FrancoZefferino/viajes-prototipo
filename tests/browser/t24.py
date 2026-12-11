@@ -36,7 +36,7 @@ with sync_playwright() as p:
         chk('Compartir tu itinerario' in m and 'PDF' in m and 'texto' in m and 'Enlace de solo lectura' in m, 'Compartir: tres opciones', m)
         chk('Incluir mi alojamiento' in m, 'Compartir: opción de alojamiento (hay hotel)')
         chk(pg.evaluate("!document.querySelector('#shHotel').checked"), 'Compartir: el alojamiento arranca sin incluir')
-        chk('entradas, reservas, importes ni notas' in m, 'Compartir: avisa qué nunca se comparte')
+        chk('códigos de reserva, importes, notas ni archivos' in m, 'Compartir: avisa qué nunca se comparte')
         o = noover(pg); chk(o[0] and o[1], 'Compartir: sin desborde horizontal', o)
         if W == 390: pg.screenshot(path=OUT+'v39_share_390.png')
         # ---- texto (sin hoja del sistema: se copia)

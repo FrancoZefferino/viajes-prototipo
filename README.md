@@ -18,6 +18,17 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
 
+## Qué hay de nuevo en la v46 (exportaciones y copias)
+
+Corrige las incidencias 14, 15, 25, 26, 27 y 34.
+
+- **La copia de seguridad usa las mismas reglas al guardar y al restaurar**: hasta 500 viajes y 40 MB reales (contando bytes, no letras: acentos y emojis pesan más). Si tus viajes no entran en un archivo, se guardan en **varias partes** («parte 1 de 2»…), y al restaurar podés elegir todas a la vez. Nunca se pide borrar viajes.
+- **Se comprueba antes de entregar**: la app abre la copia como lo haría al restaurar y cuenta qué volvería. Si algo se perdería (visitas, tramos, entradas…), te lo dice y podés cancelar. Al restaurar, un informe con lo que no se pudo recuperar.
+- **Elegir qué viajes guardar**, y si un viaje por sí solo no entra, se te dice cuál y se te ofrece PDF, texto o enlace.
+- **«Listo» solo si se guardó**: si cerrás la hoja de compartir, la app dice «No se guardó nada»; si se descargó, te lo dice y dónde mirar.
+- **PDF**: se escriben todas las letras que la fuente tiene (Œ, š, ž, Ÿ…), las flechas y símbolos pasan a `->`, `<-`… y los caracteres que no se pueden dibujar se cuentan y se te avisan (nada de «?» en silencio).
+- **Enlace compartido**: lleva hora de fin, visitas «por fuera», traslados y alojamiento (solo si lo elegís). Antes de mostrarlo, la app lo abre como lo haría quien lo recibe: si faltaría algo (límite de tramos o visitas, demasiado largo), no te lo da y te ofrece PDF o texto. Los enlaces viejos siguen abriendo. Texto aclarado: se comparte la hora de tus entradas y tus traslados, nunca códigos, importes, notas ni archivos.
+
 ## Qué hay de nuevo en la v45 (sin conexión)
 
 Corrige las incidencias 21, 22, 23 y 24.
@@ -94,7 +105,7 @@ Revisión de datos y privacidad (incidencias 01, 02, 05, 13–18 de la auditorí
 **Compartir.** Botón en *Mi viaje* → hoja con tres formas:
 
 - **Texto** para pegar en un chat (copiar o enviar).
-- **PDF** de una hoja por día, armado en el propio dispositivo (`src/lib/pdf.js`, sin librerías).
+- **PDF** paginado según el espacio disponible (un día puede ocupar más de una hoja y una hoja puede traer varios días), armado en el propio dispositivo (`src/lib/pdf.js`, sin librerías). Usa la letra Helvetica estándar: no dibuja alfabetos como el griego, el cirílico ni el chino, ni emojis; esos caracteres salen como «?» y la app avisa cuáles fueron. Flechas y símbolos comunes se escriben como `->`, `<-`, `<=`…
 - **Enlace de solo lectura**: el itinerario viaja dentro de la dirección (`#viaje=…`, comprimido; el navegador no lo manda a ningún servidor). Quien lo abre ve el itinerario y puede **guardarlo en sus viajes**.
 - Nunca se incluyen entradas, códigos, titulares, notas, presupuesto ni referencias de traslados; el alojamiento queda afuera salvo que lo marques. Todo lo que llega por un enlace se **valida y limpia** antes de mostrarse o guardarse (`cleanTripCore` en `src/lib/share.js`) y tiene límites de tamaño.
 

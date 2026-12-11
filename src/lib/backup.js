@@ -6,7 +6,7 @@
 // =====================================================================
 import { BY_ID } from '../data/index.js';
 import { freshState, cleanFx, cleanLimits } from './state.js';
-import { cleanTripCore } from './share.js';
+import { cleanTripCore, parseBackup, utf8Bytes, MAX_BACKUP, MAX_TRIPS, BACKUP_KIND } from './share.js';
 import { cleanName, cleanNote } from './explore.js';
 
 const B_ST_IDS = ['estimado', 'reservado', 'pagado'], B_CUR_IDS = ['USD', 'EUR', 'GBP', 'CZK'], TK_CURS = ['€', '£', 'US$', 'Kč'];
@@ -78,4 +78,50 @@ export function restoreTrip(raw, newUid) {
   const lv = cleanLive(raw.live); st.live = lv.out; drop('live', lv.dropped);
   const total = Object.values(dropped).reduce((a, b) => a + b, 0);
   return { state: st, dropped, total };
+}
+
+/* ---------------- guardar: dividir, comprobar y entregar solo lo que se puede volver a leer ---------------- */
+// trips: [{ name, state }] → { ok: true, parts: [{ json, bytes, n, names }], trips, bytes } | { ok: false, reason: 'vacio' | 'viaje-grande', name? }
+// Un solo archivo si entra (hasta 500 viajes y 40 MB reales); si no, varias partes, cada una entera y restaurable por separado.
+// Nunca recorta ni pide borrar viajes. El tamaño se mide en bytes UTF-8 exactos del texto que se entrega.
+export function planBackup(trips, { settings = {}, version = '', at, maxBytes = MAX_BACKUP, maxTrips = MAX_TRIPS, setId } = {}) {
+  if (!trips || !trips.length) return { ok: false, reason: 'vacio' };
+  const atIso = at || new Date().toISOString();
+  const head = part => JSON.stringify({ kind: BACKUP_KIND, v: 1, app: 'Easy Tripsy', version, at: atIso, settings, ...(part ? { part } : {}), trips: [] }).slice(0, -2);   // …"trips":[
+  const pieces = trips.map(t => { const j = JSON.stringify(t); return { j, b: utf8Bytes(j), name: t.name }; });
+  const SEP = 2, TAIL = 3;   // ",\n" entre viajes y "\n]}" al final
+  const make = (chunk, part) => ({ json: head(part) + '\n' + chunk.map(c => c.j).join(',\n') + '\n]}', n: chunk.length, names: chunk.map(c => c.name) });
+  const single = utf8Bytes(head(null)) + 1 + pieces.reduce((a, c) => a + c.b, 0) + SEP * (pieces.length - 1) + TAIL;
+  if (pieces.length <= maxTrips && single <= maxBytes) {
+    const p = make(pieces, null); p.bytes = utf8Bytes(p.json);
+    return { ok: true, parts: [p], trips: pieces.length, bytes: p.bytes };
+  }
+  const set = setId || 's' + Date.now().toString(36);
+  const hb = utf8Bytes(head({ n: 99999, of: 99999, set })) + 1 + TAIL;   // con margen para el número de parte
+  if (hb >= maxBytes) return { ok: false, reason: 'grande' };
+  const chunks = []; let cur = [], size = hb;
+  for (const c of pieces) {
+    if (hb + c.b > maxBytes) return { ok: false, reason: 'viaje-grande', name: c.name };
+    if (cur.length && (cur.length >= maxTrips || size + SEP + c.b > maxBytes)) { chunks.push(cur); cur = []; size = hb; }
+    size += c.b + (cur.length ? SEP : 0); cur.push(c);
+  }
+  chunks.push(cur);
+  const parts = chunks.map((ch, i) => { const p = make(ch, { n: i + 1, of: chunks.length, set }); p.bytes = utf8Bytes(p.json); return p; });
+  return { ok: true, parts, trips: pieces.length, bytes: parts.reduce((a, p) => a + p.bytes, 0) };
+}
+// Lo que la restauración de esta misma versión haría con las partes: { ok, unreadable, lost: { tipo: cantidad }, total }
+// ok solo si cada parte se acepta, tiene todos sus viajes y no se pierde ni un dato.
+export function verifyBackup(plan, newUid, opts = {}) {
+  const out = { ok: true, unreadable: 0, lost: {}, total: 0, rejected: [] };
+  plan.parts.forEach((p, i) => {
+    const r = parseBackup(p.json, opts);
+    if (typeof r === 'string') { out.ok = false; out.rejected.push({ part: i + 1, reason: r }); return; }
+    if (r.trips.length !== p.n) { out.ok = false; out.rejected.push({ part: i + 1, reason: 'cantidad' }); }
+    for (const t of r.trips) {
+      const res = restoreTrip(t.state, newUid);
+      if (!res) { out.unreadable++; out.ok = false; continue; }
+      for (const [k, n] of Object.entries(res.dropped)) if (n) { out.lost[k] = (out.lost[k] || 0) + n; out.total += n; out.ok = false; }
+    }
+  });
+  return out;
 }

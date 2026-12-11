@@ -1518,7 +1518,7 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 .shdh span:last-child { color: #64748B; font-size: 13px; }
 .shdh .swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .shstop { display: flex; gap: 10px; padding: 4px 0; font-size: 14px; align-items: baseline; }
-.shtm { flex: 0 0 44px; color: #0F766E; font-weight: 600; font-variant-numeric: tabular-nums; }
+.shtm { flex: 0 0 auto; min-width: 44px; color: #0F766E; font-weight: 600; font-variant-numeric: tabular-nums; }
 .shnm { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .shfree { font-size: 13.5px; color: #64748B; }
 .offst { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; margin: 4px 0 10px; font-size: 14.5px; }

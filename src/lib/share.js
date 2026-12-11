@@ -137,8 +137,12 @@ async function pipe(stream, bytes, cap) {
 // El viaje que se comparte. core = lo que devuelve cleanTripCore; shown = los días tal como se ven (para mostrarlos sin recalcular)
 export function toPayload(core, shown) {
   return { v: PAYLOAD_V, name: core.name, legs: core.legs, assign: core.assign, walks: core.customWalks, mine: core.myPlaces, transfers: core.transfers, cuts: core.cuts,
-    days: shown.map(d => ({ date: d.date, city: d.city, stops: d.stops.map(s => [s.id, s.fromM, s.toM]) })) };
+    // visita = [lugar, desde, hasta, 1 si va «por fuera»]; los días pueden traer sus traslados (tr) y el alojamiento (hotel, solo si se eligió compartirlo)
+    days: shown.map(d => ({ date: d.date, city: d.city, ...(d.transfers && d.transfers.length ? { tr: d.transfers } : {}), ...(d.hotel ? { hotel: d.hotel } : {}),
+      stops: d.stops.map(x => (x.outside ? [x.id, x.fromM, x.toM, 1] : [x.id, x.fromM, x.toM])) })) };
 }
+// Texto corto de afuera: sin caracteres de control, espacios juntos y con tope
+const txt = (v, n) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n) : '');
 export async function encodeLink(payload) {
   const raw = new TextEncoder().encode(JSON.stringify(payload));
   let tag = 'p', bytes = raw;
@@ -174,11 +178,30 @@ export async function decodeLink(hash) {
       if (!it) continue;
       const name = it.name || (it.from && BY_ID[it.from] && BY_ID[it.to] ? `Paseo a pie: ${BY_ID[it.from].name} → ${BY_ID[it.to].name}` : '');
       if (!name) continue;
-      stops.push({ id: s[0], name, fromM: num(s[1], 0, 2000), toM: num(s[2], 0, 2400) });
+      stops.push({ id: s[0], name, fromM: num(s[1], 0, 2000), toM: num(s[2], 0, 2400), ...(s[3] === 1 ? { outside: true } : {}) });
     }
-    shown.push({ date: d.date, city: d.city, stops });
+    const tr = (Array.isArray(d.tr) ? d.tr : []).map(x => txt(x, 200)).filter(Boolean).slice(0, 8), hotel = txt(d.hotel, 80);
+    shown.push({ date: d.date, city: d.city, stops, ...(tr.length ? { tr } : {}), ...(hotel ? { hotel } : {}) });
   }
   return { core, shown };
+}
+
+// Arma el enlace Y lo prueba: lo abre como lo abriría quien lo recibe y compara. Solo entrega un enlace que se ve completo.
+// → { ok: true, url } | { ok: false, reason: 'recortado' (el límite del enlace deja cosas afuera) | 'largo' | 'incompleto' | 'navegador', dropped? }
+export async function makeLink(core, shown) {
+  if (!core) return { ok: false, reason: 'incompleto' };
+  const dropped = Object.fromEntries(Object.entries(core.dropped || {}).filter(([, n]) => n));
+  if (Object.keys(dropped).length) return { ok: false, reason: 'recortado', dropped };
+  let url; try { url = await encodeLink(toPayload(core, shown)); } catch (e) { return { ok: false, reason: 'incompleto' }; }
+  const frag = url.slice(url.indexOf('#'));
+  if (frag.length > MAX_URL) return { ok: false, reason: 'largo' };
+  const back = await decodeLink(frag);
+  if (typeof back === 'string') return { ok: false, reason: back === 'grande' ? 'largo' : back === 'navegador' ? 'navegador' : 'incompleto' };
+  const c = back.core, same = (a, b) => Object.keys(a || {}).length === Object.keys(b || {}).length;
+  const nStops = l => l.reduce((a, d) => a + d.stops.length, 0);
+  const ok = Object.keys(c.dropped || {}).filter(k => c.dropped[k]).length === 0 && c.legs.length === core.legs.length && c.assign.length === core.assign.length && c.myPlaces.length === core.myPlaces.length
+    && c.customWalks.length === core.customWalks.length && same(c.transfers, core.transfers) && same(c.cuts, core.cuts) && back.shown.length === shown.length && nStops(back.shown) === nStops(shown);
+  return ok ? { ok: true, url } : { ok: false, reason: 'incompleto' };
 }
 
 /* ---------------- texto y PDF ---------------- */
@@ -214,19 +237,32 @@ export const fileSafe = s => String(s || 'viaje').normalize('NFC').replace(/[^\p
 
 /* ---------------- copia de seguridad ---------------- */
 export const BACKUP_KIND = 'easy-tripsy-copia';
-export const MAX_BACKUP = 40 * 1048576;   // una copia que la app genera siempre se puede volver a leer (la exportación avisa si no entra)
-const MAX_TRIPS = 500;
-// trips: [{ name, state }] (el estado de cada viaje tal como está guardado). Las entradas van sin archivos adjuntos (esos quedan en el dispositivo).
-export function buildBackup(trips, settings, version) {
-  return { kind: BACKUP_KIND, v: 1, app: 'Easy Tripsy', version, at: new Date().toISOString(), settings: settings || {}, trips };
+// Los MISMOS límites valen al guardar y al restaurar: una copia que la app genera siempre se puede volver a leer.
+export const MAX_BACKUP = 40 * 1048576;   // bytes REALES del archivo (UTF-8), no cantidad de letras
+export const MAX_TRIPS = 500;
+const enc = typeof TextEncoder === 'function' ? new TextEncoder() : null;
+export const utf8Bytes = s => (enc ? enc.encode(s).length : unescape(encodeURIComponent(s)).length);
+// ¿Entra un archivo de esta medida y con esta cantidad de viajes? null = entra; si no, el motivo ('grande' | 'muchos')
+export function backupFits(bytes, nTrips, { maxBytes = MAX_BACKUP, maxTrips = MAX_TRIPS } = {}) {
+  if (bytes > maxBytes) return 'grande';
+  if (nTrips > maxTrips) return 'muchos';
+  return null;
 }
-// El texto de un archivo → { trips: [{ name, state }], settings } o el motivo ('grande' | 'formato' | 'vacio')
-export function parseBackup(text) {
-  if (typeof text !== 'string' || text.length > MAX_BACKUP) return 'grande';
+// trips: [{ name, state }] (el estado de cada viaje tal como está guardado). Las entradas van sin archivos adjuntos (esos quedan en el dispositivo).
+// part: { n, of, set } cuando la copia se divide en varios archivos.
+export function buildBackup(trips, settings, version, part) {
+  return { kind: BACKUP_KIND, v: 1, app: 'Easy Tripsy', version, at: new Date().toISOString(), settings: settings || {}, ...(part ? { part } : {}), trips };
+}
+// El texto de un archivo → { trips: [{ name, state }], settings, part } o el motivo ('grande' | 'formato' | 'vacio')
+export function parseBackup(text, { maxBytes = MAX_BACKUP, maxTrips = MAX_TRIPS } = {}) {
+  if (typeof text !== 'string') return 'formato';
+  if (text.length > maxBytes || (text.length * 3 > maxBytes && utf8Bytes(text) > maxBytes)) return 'grande';   // se mide el archivo de verdad (acentos y emojis ocupan más de una letra)
   let o; try { o = JSON.parse(text); } catch (e) { return 'formato'; }
   if (!o || typeof o !== 'object' || o.kind !== BACKUP_KIND || o.v !== 1 || !Array.isArray(o.trips)) return 'formato';
-  if (o.trips.length > MAX_TRIPS) return 'grande';
+  if (o.trips.length > maxTrips) return 'grande';
   const trips = o.trips.filter(t => t && typeof t === 'object' && t.state && typeof t.state === 'object').map(t => ({ name: cleanName(t.name || ''), state: t.state }));
   if (!trips.length) return 'vacio';
-  return { trips, settings: o.settings && typeof o.settings === 'object' ? o.settings : {} };
+  const pt = o.part && typeof o.part === 'object' ? o.part : null;
+  const part = pt && Number.isInteger(pt.n) && Number.isInteger(pt.of) && pt.n >= 1 && pt.of >= pt.n && pt.of <= 10000 ? { n: pt.n, of: pt.of } : null;
+  return { trips, settings: o.settings && typeof o.settings === 'object' ? o.settings : {}, part };
 }

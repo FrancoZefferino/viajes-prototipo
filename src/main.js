@@ -2,7 +2,7 @@ import { ic } from './lib/icons.js';
 import { APP_VERSION } from './version.js';
 import './style.css';
 import { ITEMS, BY_ID, CATS, FILTERS, CLOSED_TXT, dayColor, filterOn, isShortWalk, registerCustomWalk, unregisterCustomWalk, setCityData, cityItems, registerMyPlace, unregisterMyPlace } from './data/index.js';
-import { restoreTrip } from './lib/backup.js';
+import { restoreTrip, planBackup, verifyBackup } from './lib/backup.js';
 import { fichaOf, cityHas, BOOK_TXT, ACC_TXT, revTxt, hostOf } from './data/fichas.js';
 import { DURS, emptyX, anyX, passX, isFree, cleanName, cleanNote } from './lib/explore.js';
 import { CITIES, getCity } from './data/cities.js';
@@ -22,7 +22,7 @@ import { putFile, getFile, urlOf, delFiles, allKeys, forgetUrls, fileAgeMs, kind
 import { buildIcs, saveIcs } from './lib/ics.js';
 import { B_CATS, B_STATUS, B_CURS, DISPLAY, SYM as CUR_SYM, NOTICE, catOf, isoOfSym, getDisplayCur, setDisplayCur, getRates, refreshRates, convert, lines as budgetLines, summarize, fmtMoney, fmtExact, fxNow, refOfK, expenseDay, upgradeBudget, unknownPrices, placesNeedingTicket } from './lib/budget.js';
 import { buildPdf } from './lib/pdf.js';
-import { HASH, cleanTripCore, publicCore, MAX_BACKUP, toPayload, encodeLink, decodeLink, modelToText, modelToBlocks, fileSafe, buildBackup, parseBackup } from './lib/share.js';
+import { HASH, cleanTripCore, publicCore, MAX_BACKUP, decodeLink, modelToText, modelToBlocks, fileSafe, parseBackup, makeLink } from './lib/share.js';
 import { initOffline, offlineSupported, offlineInfo, refreshOffline, resetOffline, clearViewed, onNetChange, mb } from './lib/offline.js';
 import { geoStatus, getMe, isFake, onGeo, setFake, startGeo, stopGeo } from './lib/geo.js';
 import { nowInfo, nowIn, startSim, setSimMin, stopSim, markOf, setMark, lastOf, setLast, dayEnded, setEnded, orderOf, etaOf, setPlan, todayJourneys, untilText, upcoming, live, realView } from './lib/live.js';
@@ -908,7 +908,7 @@ function currencyCard() {
 }
 
 /* ---------------- COMPARTIR, SIN CONEXIÓN Y COPIA DE SEGURIDAD (v39) ---------------- */
-const MSG_LINK = { formato: 'Ese enlace está incompleto o dañado: pedile a quien te lo mandó que lo copie de nuevo.', navegador: 'Tu navegador es muy viejo para abrir este enlace: actualizalo.', grande: 'Ese enlace es demasiado grande para abrirlo.' };
+const MSG_LINK = { formato: 'Ese enlace está incompleto o dañado: pedile a quien te lo mandó que lo copie de nuevo.', navegador: 'Tu navegador es muy viejo para abrir este enlace: actualizalo, o pedile a quien te lo mandó el PDF.', grande: 'Ese enlace es demasiado grande para abrirlo.' };
 const MSG_BAK = { formato: 'Ese archivo no es una copia de Easy Tripsy.', grande: 'El archivo es demasiado grande para ser una copia de Easy Tripsy.', vacio: 'La copia no tiene ningún viaje.' };
 const tripTitle = () => { const e = tripEntries().find(x => x.active), r = e && tripInfo(e); return r ? r.name : 'Mi viaje'; };
 const longDate = iso => new Date(iso + 'T12:00:00').toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -944,7 +944,7 @@ function openShare() {
   const any = hasStops(), hotels = S.trip.legs.some(l => l.hotel), off = any ? '' : 'disabled';
   const usedIds = new Set(S.assign.filter(a => a.day < S.trip.days).map(a => a.id)), ownUsed = (S.myPlaces || []).filter(p => usedIds.has(p.id)).length;
   openModal(`<h2>${ic('share-2', 20)} Compartir tu itinerario</h2>
-    <p class="small" style="margin-top:0">Elegí cómo mandarlo. Nunca se comparten tus entradas, reservas, importes ni notas.</p>
+    <p class="small" style="margin-top:0">Elegí cómo mandarlo. El PDF, el texto y el enlace muestran la hora de tus entradas y tus traslados, pero nunca códigos de reserva, importes, notas ni archivos.</p>
     ${hotels ? `<label class="wshops" style="margin-bottom:12px"><input type="checkbox" id="shHotel" ${SH.hotel ? 'checked' : ''} onchange="App.shHotel(this.checked)"><span><b>${ic('bed-double')} Incluir mi alojamiento</b><small>Por defecto no se comparte dónde dormís.</small></span></label>` : ''}
     ${any ? '' : `<div class="flag free" style="margin-bottom:12px">${ic('info')} Todavía no hay lugares en tu itinerario.</div>`}
     ${ownUsed ? `<div class="flag" style="margin-bottom:12px">${ic('info')} Tu itinerario incluye ${ownUsed} lugar${ownUsed === 1 ? '' : 'es'} que agregaste vos: se comparte${ownUsed === 1 ? '' : 'n'} su nombre y ubicación, nunca tus notas ni precios.</div>` : ''}
@@ -953,18 +953,23 @@ function openShare() {
       <button class="btn block line" ${off} onclick="App.shText()">${ic('send', 17)} Enviar como texto</button>
       <button class="btn block line" ${off} onclick="App.shLink()">${ic('link', 17)} Enlace de solo lectura</button>
     </div>
-    <p class="small" style="margin-bottom:0">El enlace lleva tu itinerario adentro y no pasa por ningún servidor: quien lo abra lo ve en Easy Tripsy y puede guardarse una copia.</p>`, 'pop');
+    <p class="small" style="margin-bottom:0">El enlace lleva tu itinerario adentro y no pasa por ningún servidor: quien lo abra lo ve en Easy Tripsy y puede guardarse una copia. Si no le abre, mandale el PDF.</p>`, 'pop');
 }
 function saveBlob(file) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.rel = 'noopener';
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000);
 }
-// En el celular se abre la hoja de compartir (Guardar en Archivos, Mensajes, correo…); si no hay, se descarga
-async function deliverFile(file, title) {
-  try { if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title }); return; } }
-  catch (e) { if (e && e.name === 'AbortError') return; }
-  saveBlob(file);
+// En el celular se abre la hoja de compartir (Guardar en Archivos, Mensajes, correo…); si no hay, se descarga.
+// Devuelve qué pasó de verdad: 'shared' (la hoja se completó), 'saved' (se descargó) o 'cancelled' (la persona la cerró)
+async function deliverFiles(files, title) {
+  try { if (navigator.share && navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files, title }); return 'shared'; } }
+  catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; }
+  files.forEach((f, i) => setTimeout(() => saveBlob(f), i * 700));
+  return 'saved';
 }
+const deliverFile = (file, title) => deliverFiles([file], title);
+// Lo que se le dice a la persona según lo que pasó
+const doneMsg = (how, what, plural) => how === 'cancelled' ? 'No se guardó nada: cerraste antes de terminar' : how === 'saved' ? (plural ? `${what} descargados: revisá la carpeta de descargas` : `${what} descargado: revisá la carpeta de descargas`) : `${what} listo`;
 async function copyText(t) {
   try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* sigue */ }
   const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;top:0';
@@ -972,22 +977,32 @@ async function copyText(t) {
 }
 async function sharePdf() {
   const m = shareModel(SH.hotel), bytes = buildPdf({ title: m.title, blocks: modelToBlocks(m) });
-  await deliverFile(new File([bytes], fileSafe('Itinerario ' + m.title) + '.pdf', { type: 'application/pdf' }), m.title);
-  toast('PDF listo');
+  const how = await deliverFile(new File([bytes], fileSafe('Itinerario ' + m.title) + '.pdf', { type: 'application/pdf' }), m.title);
+  const lo = bytes.loss || { simplified: [], replaced: [] };
+  toast(doneMsg(how, 'PDF') + (how !== 'cancelled' && lo.simplified.length ? `. Simplifiqué: ${lo.simplified.slice(0, 8).join(' ')}` : ''), lo.simplified.length ? 5200 : 2600);
+  if (how !== 'cancelled' && lo.replaced.length) setTimeout(() => openDialog({ icon: ic('info', 26), title: 'Algunos caracteres no entraron en el PDF', text: `El PDF no puede dibujar <b>${esc(lo.replaced.slice(0, 12).join(' '))}</b>${lo.replaced.length > 12 ? ' y otros' : ''}: en su lugar quedó un «?». El texto y el enlace sí los conservan.`, yes: 'Entendido' }), 400);
 }
 async function shareText() {
   const m = shareModel(SH.hotel), text = modelToText(m);
-  try { if (navigator.share) { await navigator.share({ title: m.title, text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { if (navigator.share) { await navigator.share({ title: m.title, text }); return; } } catch (e) { if (e && e.name === 'AbortError') { toast('No se envió nada'); return; } }
   toast(await copyText(text) ? 'Itinerario copiado: pegalo donde quieras' : 'No pude copiarlo', 3200);
 }
 async function shareLink() {
   const core = shareCore(SH.hotel), m = shareModel(SH.hotel);
   if (!core) { toast('No pude armar el enlace con este viaje'); return; }
-  SH.link = await encodeLink(toPayload(core, m.days.map(d => ({ date: d.date, city: d.cityId, stops: d.stops }))));
+  const r = await makeLink(core, m.days.map(d => ({ date: d.date, city: d.cityId, stops: d.stops, transfers: d.transfers, hotel: d.hotel })));
+  if (!r.ok) {
+    const why = r.reason === 'recortado' ? `Un enlace no alcanza para este viaje (quedarían afuera: ${esc(lostTxt(r.dropped))}), y no quiero mandarte uno incompleto.` : r.reason === 'navegador' ? MSG_LINK.navegador : r.reason === 'largo' ? 'El viaje es demasiado grande para un enlace.' : 'No pude comprobar que el enlace se abra completo.';
+    openModal(`<h2>${ic('link', 20)} Enlace de solo lectura</h2><div class="flag" style="margin-bottom:12px">${ic('info')} <span>${why}</span></div>
+      <p class="small" style="margin-top:0">Mandá el <b>PDF</b> o el <b>texto</b>: llevan el itinerario completo.</p>
+      <div class="stack"><button class="btn block" onclick="App.shPdf()">${ic('file-text', 17)} Guardar o enviar como PDF</button><button class="btn block line" onclick="App.shText()">${ic('send', 17)} Enviar como texto</button><button class="btn block line" onclick="App.share()">Volver</button></div>`, 'pop');
+    return;
+  }
+  SH.link = r.url;
   openModal(`<h2>${ic('link', 20)} Enlace de solo lectura</h2>
-    <p class="small" style="margin-top:0">Quien lo abra ve tu itinerario en Easy Tripsy y puede guardarse una copia. No ve tus entradas ni tus importes.</p>
+    <p class="small" style="margin-top:0">Quien lo abra ve tu itinerario en Easy Tripsy con sus horarios, traslados${SH.hotel ? ' y alojamiento' : ''}, y puede guardarse una copia. No ve códigos de reserva, importes, notas ni archivos.</p>
     <textarea id="shUrl" class="shurl" readonly rows="4" onclick="this.select()" aria-label="Enlace">${esc(SH.link)}</textarea>
-    ${SH.link.length > 6000 ? `<p class="small">Es un enlace largo: algunas apps lo cortan. Si pasa, mandá el PDF.</p>` : ''}
+    <p class="small">Comprobé que el enlace se abre completo. Si a quien lo recibe no le abre (algunas apps lo cortan o su navegador es viejo), mandale el PDF.</p>
     <div class="stack" style="margin-top:12px"><button class="btn block" onclick="App.shCopy()">${ic('copy', 17)} Copiar enlace</button>
       ${navigator.share ? `<button class="btn block line" onclick="App.shSend()">${ic('send', 17)} Compartir…</button>` : ''}
       <button class="btn block line" onclick="App.share()">Volver</button></div>`, 'pop');
@@ -1007,11 +1022,13 @@ function renderShared() {
   const days = J.map(j => {
     const d = shown.find(x => x.date === j.date && x.city === j.city), st = d ? d.stops : [];
     return `<div class="shday"><div class="shdh"><span class="swatch" style="background:${dayColor(j.k)}"></span><b>Día ${j.num}</b><span>${esc(cityName(j.city))} · ${esc(fmtDay(new Date(j.date + 'T12:00:00')))}</span></div>
-      ${st.length ? st.map(s => `<div class="shstop"><span class="shtm">${s.fromM == null ? '' : fmt(s.fromM)}</span><span class="shnm">${esc(s.name)}</span></div>`).join('') : '<div class="shfree">Día libre</div>'}</div>`;
+      ${d && d.hotel ? `<div class="shfree">${ic('bed-double', 14)} ${esc(d.hotel)}</div>` : ''}
+      ${st.length ? st.map(s => `<div class="shstop"><span class="shtm">${s.fromM == null ? '' : fmt(s.fromM)}${s.toM != null && s.fromM != null && s.toM > s.fromM ? '–' + fmt(s.toM) : ''}</span><span class="shnm">${esc(s.name)}${s.outside ? ' <small>(por fuera)</small>' : ''}</span></div>`).join('') : '<div class="shfree">Día libre</div>'}
+      ${(d && d.tr ? d.tr : []).map(x => `<div class="shfree">${ic('route', 14)} ${esc(x)}</div>`).join('')}</div>`;
   }).join('');
   openModal(`<h2>${ic('luggage', 20)} Itinerario compartido</h2>
     <div class="shhead"><b>${esc(core.name || names)}</b><span>${esc(longDate(a))}${b !== a ? ' al ' + esc(longDate(b)) : ''}</span><span>${nDates} día${nDates === 1 ? '' : 's'} · ${nPlaces} lugar${nPlaces === 1 ? '' : 'es'}${mine.size ? ' · ' + mine.size + ' propio' + (mine.size === 1 ? '' : 's') : ''}</span></div>
-    <p class="small">Es una copia de solo lectura. Si la guardás, queda como un viaje más en tu app y la podés cambiar sin afectar a quien te la mandó.</p>
+    <p class="small">Es una copia de solo lectura. Si la guardás, queda como un viaje más en tu app y la podés cambiar sin afectar a quien te la mandó. Al guardarla, la app vuelve a acomodar los horarios con tus preferencias: las visitas con hora fija y las «por fuera» se mantienen.</p>
     <div class="shdays">${days}</div>
     <div class="stack" style="margin-top:14px"><button class="btn block" onclick="App.shImport()">${ic('plus', 16)} Guardar en mis viajes</button><button class="btn block line" onclick="App.shClose()">Ahora no</button></div>`, 'wide');
 }
@@ -1076,8 +1093,9 @@ function openAppInfo(kind) {
       <p class="small" style="margin-top:0">Tus viajes viven en este dispositivo. Guardá una copia por si cambiás de teléfono o borrás los datos del navegador.</p>
       <div class="flag free" style="margin-bottom:12px">${ic('info')} <span>No incluye los archivos adjuntos de tus entradas (PDF y fotos): guardalos aparte.</span></div>
       <div class="stack"><button class="btn block" ${n ? '' : 'disabled'} onclick="App.bkSave()">${ic('download', 17)} Guardar copia (${n} viaje${n === 1 ? '' : 's'})</button>
+        ${n > 1 ? `<button class="btn block line" onclick="App.bkChoose()">${ic('list', 17)} Elegir qué viajes guardar</button>` : ''}
         <button class="btn block line" onclick="document.getElementById('bkFile').click()">${ic('upload', 17)} Restaurar desde un archivo</button></div>
-      <input type="file" id="bkFile" accept=".json,application/json" hidden onchange="App.bkPick(this)">
+      <input type="file" id="bkFile" accept=".json,application/json" multiple hidden onchange="App.bkPick(this)">
       <p class="small" style="margin-bottom:0">Al restaurar, los viajes del archivo se suman a los tuyos: no se borra ni se reemplaza nada.</p>`, 'pop');
   } else if (kind === 'off') {
     openModal(`<h2>${ic('wifi-off', 20)} Sin conexión</h2><div id="offbody"><p class="small">Revisando…</p></div>`, 'pop');
@@ -1098,52 +1116,95 @@ async function drawOffline() {
     ${o.supported ? `<p style="text-align:center;margin:12px 0 0"><button class="link danger" onclick="App.offReset()">Si algo no anda: restablecer todo lo guardado</button></p>` : ''}`;
 }
 /* ---- copia de seguridad ---- */
-function backupData() {
-  const trips = realTrips().map(e => {
+// Nombres de lo que se puede perder al restaurar (para decirlo con palabras de la app)
+const TIPO = { assign: 'visitas', mine: 'lugares propios', walks: 'paseos', transfers: 'traslados', cuts: 'pausas', legs: 'tramos', tickets: 'entradas', notes: 'notas', favs: 'favoritos', live: 'datos del Modo Viaje' };
+const lostTxt = lost => Object.entries(lost).filter(([, n]) => n).map(([k, n]) => `${n} ${TIPO[k] || k}`).join(', ');
+function backupTrips(ids) {
+  return realTrips().filter(e => !ids || ids.includes(e.id)).map(e => {
     const st = tripState(e.id); if (!st) return null;
     const c = JSON.parse(JSON.stringify(realView(st))); delete c.tid;     // si hay una simulación en curso, va el viaje de verdad (no lo simulado)
     c.tickets = (c.tickets || []).map(t => ({ ...t, files: [] }));          // los adjuntos quedan en el dispositivo
     if (c.live) c.live.sim = null;
     return { name: e.name, state: c };
   }).filter(Boolean);
-  return buildBackup(trips, { cur: getDisplayCur() }, APP_VERSION);
 }
-async function saveBackup() {
+const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+async function saveBackup(ids) {
   if (!realTrips().length) return;
-  const data = backupData(), json = JSON.stringify(data, null, 1);
-  if (json.length > MAX_BACKUP) { toast('Tus viajes pesan demasiado para una sola copia. Guardá algunos viajes por separado (borrá los que ya no uses).', 6000); return; }
-  const name = 'Copia Easy Tripsy ' + todayIso() + '.json';
-  await deliverFile(new File([json], name, { type: 'application/json' }), 'Copia de seguridad de Easy Tripsy');
-  toast(`Copia lista: ${data.trips.length} viaje${data.trips.length === 1 ? '' : 's'}`);
+  const sel = Array.isArray(ids) && ids.length ? ids : null;
+  const plan = planBackup(backupTrips(sel), { settings: { cur: getDisplayCur() }, version: APP_VERSION });
+  if (!plan.ok) {
+    closeModal(true);
+    if (plan.reason === 'viaje-grande') openDialog({ icon: ic('info', 26), title: 'Un viaje no entra en una copia', text: `«${esc(plan.name)}» es demasiado grande para guardarlo en un archivo de copia. No borres nada: mandalo como <b>PDF</b>, <b>texto</b> o <b>enlace</b> desde «Compartir», y guardá los demás viajes con «Elegir viajes».`, yes: 'Entendido' });
+    else toast(plan.reason === 'vacio' ? 'No hay viajes para guardar.' : 'No pude armar la copia con estos datos.', 5200);
+    return;
+  }
+  const v = verifyBackup(plan, uid);
+  if (!v.ok) {
+    const why = [v.total ? `se perderían ${lostTxt(v.lost)} al restaurar` : '', v.unreadable ? plural(v.unreadable, 'viaje no se podría leer', 'viajes no se podrían leer') : '', v.rejected.length ? 'el archivo no pasó la comprobación' : ''].filter(Boolean).join('; ');
+    openDialog({ icon: ic('info', 26), title: 'La copia no queda completa', text: `Comprobé la copia antes de guardarla: ${why}. Podés guardarla igual, pero no va a recuperar todo.`, yes: 'Guardar igual', no: 'Cancelar', onYes: () => deliverBackup(plan) });
+    return;
+  }
+  if (plan.parts.length > 1) { openDialog({ icon: ic('download', 26), title: `Se guarda en ${plan.parts.length} archivos`, text: `Tus viajes no entran en un solo archivo. Guardá <b>los ${plan.parts.length}</b> juntos: al restaurar, elegilos todos a la vez.`, yes: 'Guardar', no: 'Cancelar', onYes: () => deliverBackup(plan) }); return; }
+  await deliverBackup(plan);
+}
+async function deliverBackup(plan) {
+  const n = plan.parts.length, day = todayIso();
+  const files = plan.parts.map((p, i) => new File([p.json], n === 1 ? `Copia Easy Tripsy ${day}.json` : `Copia Easy Tripsy ${day} parte ${i + 1} de ${n}.json`, { type: 'application/json' }));
+  const how = await deliverFiles(files, 'Copia de seguridad de Easy Tripsy');
+  toast(how === 'cancelled' ? 'No se guardó nada: cerraste antes de terminar' : `${how === 'saved' ? (n === 1 ? 'Copia descargada' : `${n} archivos descargados`) : 'Copia lista'}: ${plural(plan.trips, 'viaje', 'viajes')}${how === 'saved' ? '. Revisá la carpeta de descargas' : ''}`, 5200);
+}
+function chooseBackup() {
+  const L = realTrips();
+  openModal(`<h2>${ic('download', 20)} Elegir viajes</h2>
+    <p class="small" style="margin-top:0">Tildá los viajes que querés guardar en la copia.</p>
+    <div class="stack" id="bkSel">${L.map(e => `<label class="wshops"><input type="checkbox" value="${esc(e.id)}" checked><span><b>${esc(e.name)}</b></span></label>`).join('')}</div>
+    <div class="stack" style="margin-top:12px"><button class="btn block" onclick="App.bkSaveSel()">${ic('download', 17)} Guardar los elegidos</button><button class="btn block line" onclick="App.appInfo('bak')">Volver</button></div>`, 'pop');
+}
+function saveBackupSel() {
+  const ids = [...document.querySelectorAll('#bkSel input:checked')].map(i => i.value);
+  if (!ids.length) { toast('Elegí al menos un viaje'); return; }
+  saveBackup(ids);
 }
 async function pickBackup(inp) {
-  const f = inp.files && inp.files[0]; inp.value = '';
-  if (!f) return;
-  if (f.size > MAX_BACKUP) { toast(MSG_BAK.grande, 4200); return; }
-  let r; try { r = parseBackup(await f.text()); } catch (e) { r = 'formato'; }
-  if (typeof r === 'string') { toast(MSG_BAK[r], 4200); return; }
-  const n = r.trips.length;
-  openDialog({ icon: ic('upload', 26), title: '¿Restaurar esta copia?', text: `Tiene <b>${n}</b> viaje${n === 1 ? '' : 's'}. Se suman a tus viajes: no se borra ni se reemplaza nada.`, yes: 'Restaurar', no: 'Cancelar', onYes: () => applyBackup(r) });
+  const files = [...(inp.files || [])]; inp.value = '';
+  if (!files.length) return;
+  const trips = []; let settings = null, parts = [], bad = '';
+  for (const f of files) {
+    if (f.size > MAX_BACKUP) { bad = MSG_BAK.grande; break; }
+    let r; try { r = parseBackup(await f.text()); } catch (e) { r = 'formato'; }
+    if (typeof r === 'string') { bad = MSG_BAK[r] + (files.length > 1 ? ` («${f.name}»)` : ''); break; }
+    trips.push(...r.trips); settings = settings || r.settings; if (r.part) parts.push(r.part);
+  }
+  if (bad) { toast(bad, 4600); return; }
+  const n = trips.length, r = { trips, settings };
+  const sets = parts.length ? Math.max(...parts.map(p => p.of)) : 0, got = new Set(parts.map(p => p.n)).size;
+  const falta = sets && got < sets ? `<br><br>⚠ Esta copia viene en ${sets} partes y elegiste ${got}: faltan ${sets - got}. Podés restaurar estas ahora y las otras después.` : '';
+  const cur = settings && DISPLAY.includes(settings.cur) && settings.cur !== getDisplayCur() ? `<br><br>La copia se hizo viendo precios en ${settings.cur === 'USD' ? 'dólares' : 'euros'}; vos seguís viéndolos en ${getDisplayCur() === 'USD' ? 'dólares' : 'euros'}.` : '';
+  openDialog({ icon: ic('upload', 26), title: '¿Restaurar esta copia?', text: `Tiene <b>${n}</b> viaje${n === 1 ? '' : 's'}. Se suman a tus viajes: no se borra ni se reemplaza nada.${cur}${falta}`, yes: 'Restaurar', no: 'Cancelar', onYes: () => applyBackup(r) });
 }
 function applyBackup(r) {
   const wasBlank = noTrip();
-  let n = 0, bad = 0, full = false, lost = 0, first = null;
+  let n = 0, bad = 0, full = false, first = null; const lost = {};
   for (const t of r.trips) {
     const res = restoreTrip(t.state, uid);
     if (!res) { bad++; continue; }
     const id = importTrip(res.state, t.name);
     if (!id) { full = true; break; }
     if (!first) first = id;
-    lost += res.total; n++;
+    for (const [k, c] of Object.entries(res.dropped)) if (c) lost[k] = (lost[k] || 0) + c;
+    n++;
   }
   closeModal(true);
   if (n && wasBlank && first) switchToTrip(first);        // instalación nueva: se abre el primer viaje restaurado (el de ejemplo no cuenta)
   if (UI.tab === 'profile') renderProfile();
+  const nl = Object.values(lost).reduce((a, b) => a + b, 0);
   const parts = [];
   if (bad) parts.push(bad === 1 ? '1 viaje no se pudo leer' : `${bad} viajes no se pudieron leer`);
-  if (lost) parts.push(lost === 1 ? '1 dato no se pudo restaurar' : `${lost} datos no se pudieron restaurar`);
   if (full) parts.push('no hubo lugar para más: probá de nuevo después de liberar espacio');
+  if (nl) parts.push('hay datos que no se pudieron restaurar');
   toast(n ? `Restauré ${n} viaje${n === 1 ? '' : 's'}${parts.length ? ' (' + parts.join('; ') + ')' : ''}` : full ? 'No hay espacio para guardar más viajes en este dispositivo.' : 'No pude leer ningún viaje de ese archivo.', parts.length ? 7000 : 4600);
+  if (nl) setTimeout(() => openDialog({ icon: ic('info', 26), title: 'Faltaron algunos datos', text: `No se pudieron restaurar: <b>${esc(lostTxt(lost))}</b>. El resto del viaje quedó completo.`, yes: 'Entendido' }), 300);
 }
 // Cartel de «sin conexión»
 function netBar(on) {
@@ -3260,7 +3321,7 @@ window.App = {
   async shCopy() { const ta = $('#shUrl'); if (ta) ta.select(); toast(await copyText(SH.link) ? 'Enlace copiado' : 'No pude copiarlo: mantené apretado el texto para copiarlo'); },
   async shSend() { try { await navigator.share({ title: tripTitle(), url: SH.link }); } catch (e) { /* cancelado */ } },
   shImport: importShared, shClose() { VW = null; clearHash(); closeModal(true); },
-  appInfo: openAppInfo, bkSave: saveBackup, bkPick: pickBackup,
+  appInfo: openAppInfo, bkSave: () => saveBackup(), bkChoose: chooseBackup, bkSaveSel: saveBackupSel, bkPick: pickBackup,
   async offRefresh() {
     toast('Actualizando…', 6000);
     const x = await refreshOffline();
