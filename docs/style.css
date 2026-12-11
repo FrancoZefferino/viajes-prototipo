@@ -622,6 +622,7 @@ input.err, select.err { border-color: var(--danger) !important; box-shadow: 0 0 
 .erow .grow { min-width: 0; }
 .erow b { font-size: 14px; display: block; }
 .erow small { color: var(--muted); font-size: 12px; }
+.erow small.warnline { display: block; color: var(--warn, #b45309); margin-top: 2px; }
 .erow .btn { flex: none; white-space: nowrap; }
 .flag.early { background: #FDF3E3; color: #8A4B0B; }
 .flag.early .link { color: #8A4B0B; font-weight: 600; text-decoration: underline; }

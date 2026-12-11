@@ -111,6 +111,9 @@ function fixClosed() {
   });
   return n;
 }
+// «Hasta las…» guardado de una jornada (minutos) o null
+const limitOf = k => { const r = refOfK(k); const v = r && S.limits ? S.limits[r.ref] : null; return Number.isInteger(v) ? v : null; };
+const limitText = k => { const v = limitOf(k); return v == null ? '' : fmt(v); };
 const walkTag = it => `Paseo a pie ${isShortWalk(it) ? 'corto' : 'largo'}`;
 // una caminata larga se parte en "tramos" cuando se visitan lugares en su camino: cada tramo apunta a la caminata de verdad
 const rootOf = it => BY_ID[it.parent] || it;
@@ -1216,7 +1219,12 @@ function dayTimeline(d) {
   h += trFlags(d);
   if (r.overTransfer > 0) h += `<div class="flag warn">${ic('triangle-alert')} Con este recorrido terminás a las ${fmt(r.end)}, después de las ${fmt(Math.max(0, r.endMax))} (3 h antes de tu traslado). Pasá alguna visita a otro día.</div>`;
   h += `<div class="statcard"><div class="sctitle">${esc(dayTitle(d))}</div><div class="scgrid"><div>${ic('footprints', 20)}<b>${km(r.walkKm)}</b><small>A pie</small></div><div>${ic('tram-front', 20)}<b>${r.transitLegs} ${r.transitLegs === 1 ? 'tramo' : 'tramos'}</b><small>Transporte</small></div><div>${ic('clock', 20)}<b>${fmt(r.end)}</b><small>Fin previsto</small></div></div><button class="btn line block seemapbtn" onclick="App.dayMap(${d})">${ic('map', 18)} Ver en el mapa</button></div>`;
-  if (earlyDays([d], prof().pace).length && earlyCands(d).some(c => c.it.cat !== 'restaurante' && c.it.cat !== 'tienda')) h += `<div class="flag free early">${ic('clock')} Terminás temprano (a las ${fmt(r.end)}). <button class="link sm" onclick="App.early(${d})">Añadir actividades</button></div>`;
+  if (earlyDays([d], prof().pace).length && earlyCands(d).some(c => !c.over.length && c.it.cat !== 'restaurante' && c.it.cat !== 'tienda')) h += `<div class="flag free early">${ic('clock')} Terminás temprano (a las ${fmt(r.end)}). <button class="link sm" onclick="App.early(${d})">Añadir actividades</button></div>`;
+  if (r.limitMax != null) {
+    h += r.overLimit > 0
+      ? `<div class="flag warn">${ic('triangle-alert')} Elegiste terminar a las ${fmt(r.limitMax)} y con este recorrido terminás a las ${fmt(r.end)}.${r.lateFixed ? ' Incluye una visita con hora o entrada fija, que no se mueve sola.' : ' Pasá alguna visita a otro día.'} <button class="link sm" onclick="App.clearLimit(${d})">Quitar el límite</button></div>`
+      : `<div class="flag free">${ic('clock')} Elegiste terminar a las ${fmt(r.limitMax)}. <button class="link sm" onclick="App.clearLimit(${d})">Quitar</button></div>`;
+  }
   if (r.end > 22 * 60) h += `<div class="flag warn">${ic('triangle-alert')} Jornada extensa: terminás después de las 22 h. Pasá alguna visita a otro día.</div>`;
   const cut = cutOf(d);
   if (cut) {
@@ -2003,7 +2011,7 @@ function openWizard() {
       <span><b><i style="background:${dayColor(j.k)}"></i>${dlab(j.k)}</b><small>${isMulti() ? esc(cityName(j.city)) + ' · ' : ''}${dayShort(j.k)}</small><em>${!j.n ? 'libre' : !j.mine ? `${j.n} visita${j.n > 1 ? 's' : ''} sugerida${j.n > 1 ? 's' : ''}` : `${j.n} visita${j.n > 1 ? 's' : ''}${j.mine === j.n ? ` seleccionada${j.n > 1 ? 's' : ''}` : ''}`}</em></span></label>
       <div class="wdopts">${j.n ? `<div class="mini-seg wmode" role="group"><button type="button" data-m="fill" class="${j.mode === 'fill' ? 'on' : ''}" onclick="App.wdayMode(${j.k},'fill')">Completar</button><button type="button" data-m="redo" class="${j.mode === 'redo' ? 'on' : ''}" onclick="App.wdayMode(${j.k},'redo')">Replanificar</button></div>` : ''}
         <span class="wtimes"><label class="wfrom">Desde las <input type="time" class="w_from" id="wf_${j.k}" step="900" value="${j.mode === 'fill' && j.n ? j.fillFrom : j.dayFrom}" onchange="App.wdayNote()"></label>
-        <label class="wfrom">Hasta las <input type="time" class="w_until" id="wu_${j.k}" step="900" value="" onchange="App.wdayNote()" aria-label="Hasta las (opcional)"></label></span></div>${wdTrf(j)}</div>`).join('')}</div>
+        <label class="wfrom">Hasta las <input type="time" class="w_until" id="wu_${j.k}" step="900" value="${limitText(j.k)}" onchange="App.wdayNote()" aria-label="Hasta las (opcional)"></label></span></div>${wdTrf(j)}</div>`).join('')}</div>
     <p class="small" style="margin:6px 0 0">${ic('clock', 13)} Con «Desde las» y «Hasta las» elegís cuándo empieza y termina cada día. Si dejás «Hasta las» vacío, el día termina según tu ritmo.</p>
     <p class="small" id="wdaynote" style="margin:6px 0 0"></p>
     <h3>¿Qué te gustaría hacer? <small class="small">(máximo por día, según tus preferencias)</small></h3>
@@ -2233,7 +2241,7 @@ async function buildWizard(chosen) {
   thinkProgress(1);
   await new Promise(r => setTimeout(r, Math.max(150, 1400 - (Date.now() - (THINK ? THINK.t0 : 0)))));   // que no parpadee si salió muy rápido
   hideThinking();
-  const ctx = { chosen, fillDays, afterOf, kept, J, pace, over: [], free: plan.free || [] };
+  const ctx = { chosen, fillDays, afterOf, kept, J, pace, over: [], free: plan.free || [], limits: Object.fromEntries([...chosen].map(k => [k, untilUser(k)])) };
   // ¿algún día pasó su máximo? (solo puede pasar con los límites estrictos apagados): se avisa al terminar, sin preguntar
   if (!strictOn) {
     for (const k of [...chosen].sort((a, b) => a - b)) {
@@ -2247,8 +2255,13 @@ async function buildWizard(chosen) {
   WZ_LAST = { km: plan.km, score: plan.score, over: ctx.over, strict: strictOn, free: ctx.free };
   applyWizard(plan, ctx);
 }
-function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pace, over = [], free = [] }) {
+function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pace, over = [], free = [], limits = {} }) {
   notes = [...notes];
+  // «Hasta las…» queda guardado con el viaje (por tramo y día): sigue valiendo al recargar, recalcular, editar el día o pedir sugerencias
+  for (const k of chosen) {
+    const r = refOfK(k); if (!r) continue;
+    if (Number.isInteger(limits[k]) && limits[k] >= 360 && limits[k] <= 1439) S.limits[r.ref] = limits[k]; else delete S.limits[r.ref];
+  }
   // caminatas propias: se quedan las de los días que no se arman
   const keptIds = new Set(kept.map(a => a.id));
   S.customWalks.filter(c => !keptIds.has(c.id)).forEach(c => unregisterCustomWalk(c.id));
@@ -2347,14 +2360,28 @@ function earlyDays(ks, pace) {
     return P.sim.end < lim;
   });
 }
-// Lugares que se pueden sumar al día: abiertos ese día, que todavía no están en el viaje y que llegan a tiempo; los más cercanos primero
+// Gasto del día en entradas y visitas con costo, POR PERSONA y en la moneda de la ciudad (lo mismo que mira el tope del armado)
+function dayEntryPP(d) {
+  const iso = isoOfSym(getCity(jCity(d)).cur);
+  return budgetLines().filter(l => l.day === d && (l.src === 'ticket' || l.src === 'place')).reduce((a, l) => a + convert(l.amount, l.cur, iso), 0) / (S.budget.people || 1);
+}
+const dayCapPP = d => { const c = S.autoPrefs && S.autoPrefs.dayCap; return c && c.amount > 0 ? convert(c.amount, c.cur, isoOfSym(getCity(jCity(d)).cur)) / (S.budget.people || 1) : null; };
+const dayCtx = d => { const J = journeys(), prev = d > 0 && J[d - 1] && J[d - 1].date === J[d].date ? PLANS[d - 1] : null; return makeCtx(S, d, prev && prev.order.length ? { startMin: prev.sim.end } : {}); };
+const EARLY_CACHE = new Map();
+const lateCount = sim => sim.steps.filter(x => x.lateClose || x.late || x.closedDay || x.offSeason).length;
+// Lugares que se pueden sumar al día. Cada uno se prueba armando el día completo otra vez (con traslados, regreso al alojamiento, horarios fijos y de cierre):
+//   · compatible: respeta tu «Hasta las…», el traslado del día y tu gasto máximo por día.
+//   · c.over: lista lo que pasaría (hora de fin o gasto); solo se agrega si lo confirmás.
 function earlyCands(d) {
   const P = PLANS[d]; if (!P) return [];
   const dt = tripDate(d), ids = idsForDay(d), hotel = hotelOf(d), base = quickRouteKm(ids, hotel);
+  const ctx = dayCtx(d), cap = dayCapPP(d), spent = dayEntryPP(d);
+  const key = [d, ids.join(','), Math.round(P.sim.end), ctx.limitMax, ctx.endMax, cap == null ? '' : cap.toFixed(2), spent.toFixed(2), S.assign.length].join('|');
+  if (EARLY_CACHE.has(key)) return EARLY_CACHE.get(key);
   const inTrip = new Set(S.assign.map(a => rootOf(BY_ID[a.id] || { id: a.id }).id));
   const here = ids.map(id => BY_ID[id]).filter(Boolean);
   const order = cityItems(jCity(d));
-  const out = [];
+  const pre = [];
   order.forEach((it, rank) => {
     if (it.cat === 'excursion' || it.virtual || it.custom || inTrip.has(it.id)) return;
     if ((it.closed || []).includes(dt.getDay()) || (it.months && !it.months.includes(dt.getMonth() + 1))) return;
@@ -2363,13 +2390,28 @@ function earlyCands(d) {
     if (arrive + it.visit > Math.min(hm(it.close), 21 * 60)) return;        // ya cerró o termina muy tarde
     const extra = quickRouteKm([...ids, it.id], hotel) - base;
     if (extra > 6) return;
-    out.push({ it, near, extra, score: extra + 0.06 * rank });
+    pre.push({ it, near, extra, score: extra + 0.06 * rank });
   });
-  return out.sort((a, b) => a.score - b.score);
+  pre.sort((a, b) => a.score - b.score);
+  const out = [], before = lateCount(P.sim), lim = Math.min(ctx.limitMax == null ? Infinity : ctx.limitMax, ctx.endMax == null ? Infinity : ctx.endMax);
+  for (const c of pre.slice(0, 28)) {
+    const sim = simulate(planDay([...ids, c.it.id], ctx), ctx), st = sim.steps.find(x => x.id === c.it.id);
+    if (!st || st.closedDay || st.offSeason || st.lateClose || lateCount(sim) > before) continue;   // no entra de verdad (cerrado, o rompe otra visita)
+    const over = [], price = c.it.price > 0 ? c.it.price : 0;
+    if (sim.end > lim) over.push(ctx.limitMax != null && ctx.limitMax <= (ctx.endMax == null ? Infinity : ctx.endMax) ? `terminarías a las ${fmt(sim.end)}, después de las ${fmt(ctx.limitMax)} que elegiste` : `terminarías a las ${fmt(sim.end)}, después de la hora límite por tu traslado (${fmt(ctx.endMax)})`);
+    if (cap != null && spent + price > cap + 1e-9) over.push(`el gasto del día pasaría de ${cityMoney(spent, d)} a ${cityMoney(spent + price, d)} (tu máximo es ${cityMoney(cap, d)})`);
+    out.push({ ...c, end: sim.end, over });
+  }
+  out.sort((a, b) => (a.over.length ? 1 : 0) - (b.over.length ? 1 : 0) || a.score - b.score);
+  if (EARLY_CACHE.size > 60) EARLY_CACHE.clear();
+  EARLY_CACHE.set(key, out);
+  return out;
 }
+// Importe por persona en la moneda de la ciudad del día (para los avisos)
+const cityMoney = (v, d) => `${getCity(jCity(d)).cur}${Math.round(v * 100) / 100}`;
 const earlyKm = n => n < 0.15 ? 'al lado de tu recorrido' : `a ${km(n)} de tu recorrido`;
 function askEarly(queue) {
-  while (queue.length && !earlyCands(queue[0]).some(c => c.it.cat !== 'restaurante' && c.it.cat !== 'tienda')) queue.shift();   // nada para ofrecer
+  while (queue.length && !earlyCands(queue[0]).some(c => !c.over.length && c.it.cat !== 'restaurante' && c.it.cat !== 'tienda')) queue.shift();   // nada para ofrecer
   if (!queue.length) return;
   if (queue.length > 1 && !queue.grouped) {   // varios días terminan temprano: se pregunta una sola vez para todos
     queue.grouped = true;
@@ -2380,7 +2422,7 @@ function askEarly(queue) {
       onYes: () => askEarly(queue), onNo: () => { queue.length = 0; } });
     return;
   }
-  const d = queue[0], top = earlyCands(d).filter(c => c.it.cat !== 'restaurante' && c.it.cat !== 'tienda').slice(0, 3);
+  const d = queue[0], top = earlyCands(d).filter(c => !c.over.length && c.it.cat !== 'restaurante' && c.it.cat !== 'tienda').slice(0, 3);
   openDialog({ icon: ic('clock', 22), title: `El ${dlab(d)} termina temprano`,
     text: `Según tu recorrido terminás a las <b>${fmt(PLANS[d].sim.end)}</b> y te queda libre el resto del día. Lo más cercano a tu recorrido que podrías sumar:
       <ul class="dlglist">${top.map(c => `<li>${CATS[c.it.cat].icon} <b>${esc(c.it.name)}</b> <span class="small">(${fmtDur(c.it.visit)} · ${earlyKm(c.near)})</span></li>`).join('')}</ul>
@@ -2404,8 +2446,9 @@ function renderEarly() {
     <p class="small" style="margin:0 0 10px">${now > from + 1 ? `Ahora terminás a las <b>${fmt(now)}</b> (antes ${fmt(from)}).` : `Terminás a las <b>${fmt(now)}</b>.`} Te muestro lo más cercano a lo que ya tenés.</p>
     <div class="mcats">${EARLY_FILTERS.filter(([k]) => k === 'todo' || count(k)).map(([k, t]) => `<button class="mcat ${cat === k ? 'active' : ''}" onclick="App.earlyCat('${k}')">${t}${k !== 'todo' ? ` <b>${count(k)}</b>` : ''}</button>`).join('')}</div>
     <div class="elist">${list.length ? list.map(c => `<div class="erow"><div class="grow"><b>${CATS[c.it.cat].icon} ${esc(c.it.name)}</b>
-        <small>${c.it.cat === 'paseo' ? km(c.it.km) + ' · ' : ''}${fmtDur(c.it.visit)} · ${earlyKm(c.near)}</small></div>
-        <button class="btn sm" onclick="App.earlyAdd('${c.it.id}')">＋ Agregar</button></div>`).join('')
+        <small>${c.it.cat === 'paseo' ? km(c.it.km) + ' · ' : ''}${fmtDur(c.it.visit)} · ${earlyKm(c.near)}${c.over.length ? '' : ` · terminás ${fmt(c.end)}`}</small>
+        ${c.over.length ? `<small class="warnline">${ic('triangle-alert', 12)} Pasa tus límites: ${esc(c.over.join('; '))}.</small>` : ''}</div>
+        <button class="btn sm ${c.over.length ? 'line' : ''}" onclick="App.earlyAdd('${c.it.id}')">${c.over.length ? 'Agregar igual' : '＋ Agregar'}</button></div>`).join('')
       : `<div class="card empty">No hay más lugares de este tipo que entren en el ${dlab(d)}.</div>`}</div>
     <div class="stack" style="margin-top:12px"><button class="btn block" onclick="App.earlyDone()">Listo</button></div>`, 'early');
 }
@@ -2761,11 +2804,11 @@ function mvHtml() {
   }
   // día terminado: resumen
   if (dayEnded(k)) {
-    const left = pend;
+    const left = pend, movable = left.filter(s => !hasTicketToday(s.root, k));   // una visita con entrada de ese día no se mueve sin gestionar la reserva
     return `${head}${sim}<div class="mvsum"><span class="mvbig">${ic('circle-check', 30)}</span><h3>Día terminado</h3>
       <p>Hiciste <b>${done.length} de ${total}</b> visitas${skip.length ? ` y salteaste ${skip.length}` : ''}.</p></div>
-      ${left.length ? `<h3 class="mvh">Quedaron sin visitar</h3>${left.map(s => `<div class="mvrow muted"><div class="grow"><b>${esc(s.it.name)}</b></div></div>`).join('')}
-        ${mvDays(k).length ? `<button class="btn block line" onclick="App.mvMove('${left.map(s => s.root).join(',')}')">Pasarlos a otro día</button>` : ''}` : ''}
+      ${left.length ? `<h3 class="mvh">Quedaron sin visitar</h3>${left.map(s => `<div class="mvrow muted"><div class="grow"><b>${esc(s.it.name)}</b>${hasTicketToday(s.root, k) ? `<small>Tenías entrada para hoy: no se pasa sola a otro día. Revisá la reserva en «Entradas».</small>` : ''}</div></div>`).join('')}
+        ${movable.length && mvDays(k).length ? `<button class="btn block line" onclick="App.mvMove('${movable.map(s => s.root).join(',')}')">${movable.length === left.length ? 'Pasarlos' : movable.length === 1 ? 'Pasar el que no tiene entrada' : 'Pasar los que no tienen entrada'} a otro día</button>` : ''}` : ''}
       <div class="stack"><button class="btn block" onclick="App.close()">Cerrar</button><button class="btn block line" onclick="App.mvReopen()">Reabrir el día</button></div>`;
   }
   if (!total) return `${head}${sim}<div class="mvsum"><span class="mvbig">${ic('sun', 30)}</span><h3>Hoy no tenés nada programado</h3><p class="small">Sumá lugares desde el Mapa o dejá que la planificación inteligente arme el día.</p></div>
@@ -2916,16 +2959,23 @@ window.App = {
   mvMove(csv) { UI.mv = { k: UI.mv.k, mode: 'move', roots: csv.split(',') }; renderMV(); $('#modal').scrollTop = 0; },
   mvBack() { UI.mv.mode = 'main'; renderMV(); },
   mvMoveTo(k2) {
-    const k = UI.mv.k, roots = UI.mv.roots;
+    const k = UI.mv.k, all = UI.mv.roots;
+    // se vuelve a comprobar acá (no solo al mostrar la lista): una visita con entrada de ese día no se mueve sin gestionar la reserva
+    const kept = all.filter(r => hasTicketToday(r, k)), roots = all.filter(r => !hasTicketToday(r, k));
+    const snap = JSON.stringify({ a: S.assign, m: S.live });
     for (const r of roots) {
       const old = getAssign(r, k);
-      if (!getAssign(r, k2)) S.assign.push({ uid: uid(), id: r, day: k2, ...(old && old.outside ? { outside: true } : {}) });
+      if (!getAssign(r, k2)) S.assign.push({ uid: uid(), id: r, day: k2, ...(old && old.outside ? { outside: true } : {}), ...(old && old.time ? { time: old.time } : {}) });   // conserva «solo por fuera» y la hora que elegiste
       removeAssign(r, k); setMark(k, r, null);
     }
     refresh();
     if (!dayEnded(k)) liveRecalc(k);
-    UI.mv.mode = 'main'; UI.mv.roots = null; save(); renderLiveBar(); renderMV();
-    toast(roots.length === 1 ? `Pasé «${BY_ID[roots[0]].name}» al ${dlab(k2)}` : `Pasé ${roots.length} lugares al ${dlab(k2)}`);
+    UI.mv.mode = 'main'; UI.mv.roots = null;
+    if (!save()) { const o = JSON.parse(snap); S.assign = o.a; S.live = o.m; refresh(); renderMV(); return; }
+    renderLiveBar(); renderMV();
+    const note = kept.length ? ` ${kept.length === 1 ? 'Una visita tiene' : kept.length + ' visitas tienen'} entrada de hoy y no se movió: revisá la reserva.` : '';
+    if (!roots.length) toast('Esas visitas tienen entrada para hoy: no se pasan solas a otro día.' + (kept.length ? ' Revisá la reserva en «Entradas».' : ''), 4500);
+    else okToast((roots.length === 1 ? `Pasé «${BY_ID[roots[0]].name}» al ${dlab(k2)}` : `Pasé ${roots.length} lugares al ${dlab(k2)}`) + '.' + note, note ? 5000 : undefined);
   },
   simStart() {
     const p = PLANS[0], d0 = p && p.order.length ? Math.floor(p.sim.dayStart / 5) * 5 : 9 * 60;
@@ -3177,12 +3227,20 @@ window.App = {
   runWizard,
   thinkSkip() { if (THINK) { THINK.stop = true; const b = THINK.el.querySelector('.th-skip'); if (b) b.disabled = true; } },
   early(d) { openEarly(d); },
+  clearLimit(d) { const r = refOfK(d); if (!r || !S.limits[r.ref]) return; const prev = S.limits[r.ref]; delete S.limits[r.ref]; if (!save()) { S.limits[r.ref] = prev; return; } refresh(); okToast('Límite quitado'); },
   earlyCat(c) { if (EARLY) { EARLY.cat = c; renderEarly(); } },
   earlyAdd(id) {
     if (!EARLY || !BY_ID[id]) return;
-    addAssign(id, EARLY.d); fixClosed(); save(); refresh();
-    toast(`Agregado al ${dlab(EARLY.d)}: ${BY_ID[id].name}`, 2200);
-    renderEarly();
+    const d = EARLY.d, c = earlyCands(d).find(x => x.it.id === id);
+    const add = () => {
+      addAssign(id, d); fixClosed();
+      if (!save()) return;
+      refresh(); okToast(`Agregado al ${dlab(d)}: ${BY_ID[id].name}`, 2200);
+      renderEarly();
+    };
+    // una excepción a tus límites solo se aplica si la aceptás, mostrando antes la consecuencia
+    if (c && c.over.length) openDialog({ icon: ic('triangle-alert', 22), title: 'Pasa tus límites', text: `Si agregás <b>${esc(BY_ID[id].name)}</b>, ${esc(c.over.join(' y '))}. ¿Querés agregarlo igual?`, yes: 'Agregar igual', no: 'No agregar', onYes: add });
+    else add();
   },
   earlyDone() {
     const q = EARLY ? EARLY.queue : []; EARLY = null; closeModal();

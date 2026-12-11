@@ -29,6 +29,7 @@ export function freshState() {
     trip: freshTrip('paris'),   // legs[].hotel: { lat, lng, label }
     assign: [],          // [{ uid, id, day, time?, outside? }] — un lugar puede estar en más de un día
     customWalks: [],     // [{ id, from, to }] — caminatas creadas por el usuario
+    limits: {},          // «Hasta las…» por jornada: { 'legId:off': minutos } (clave estable aunque se muevan fechas o tramos)
     legPrefs: {},        // tramos que el usuario prefiere a pie o en transporte
     transfers: {},       // traslados entre ciudades: { 'idTramoA>idTramoB': { type, depT, arrDate, arrT, ref, note } | { skip: true } } (ver lib/transfers.js)
     live: { sim: null, marks: {}, ended: {}, order: {}, eta: {}, last: {} },   // Modo Viaje (lib/live.js): reloj simulado, visitas hechas o salteadas, días finalizados
@@ -44,6 +45,13 @@ export function freshState() {
 }
 
 // Lo que se eligió en el armado automático, saneado (el tope de gasto tiene que ser un importe válido en dólares o euros)
+// «Hasta las…» guardado: solo claves 'tramo:día' y horas válidas (entre las 6:00 y las 24:00)
+export function cleanLimits(l) {
+  const out = {};
+  if (!l || typeof l !== 'object' || Array.isArray(l)) return out;
+  for (const [k, v] of Object.entries(l)) if (!k.startsWith('__') && /^[\w-]{1,40}:\d{1,4}$/.test(k) && Number.isInteger(v) && v >= 360 && v <= 1440) out[k] = v;
+  return out;
+}
 function cleanAuto(a, base) {
   const o = { ...base, ...(a && typeof a === 'object' ? a : {}) };
   const c = o.dayCap;
@@ -90,7 +98,7 @@ function normalize(o) {
   return { ...base, ...o, prefs: cleanPrefs(o.prefs), cityPrefs,
     trip: migrateTrip(o.trip, base.trip), filters: { ...base.filters, ...(o.filters || {}) },
     autoPrefs: cleanAuto(o.autoPrefs, base.autoPrefs), budget: cleanBudget(o.budget),
-    tickets: upgradeTickets(o.tickets),
+    tickets: upgradeTickets(o.tickets), limits: cleanLimits(o.limits),
     favs: Array.isArray(o.favs) ? o.favs.filter(x => typeof x === 'string') : [], myPlaces: Array.isArray(o.myPlaces) ? o.myPlaces : [], notes: o.notes && typeof o.notes === 'object' && !Array.isArray(o.notes) ? o.notes : {},
     // una sola vez: los restaurantes pasan a estar ocultos (como las caminatas)
     ...(o.restOff ? {} : { restOff: true, filters: { ...base.filters, ...(o.filters || {}), restaurante: false } }) };

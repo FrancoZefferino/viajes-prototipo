@@ -18,6 +18,14 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
 
+## Qué hay de nuevo en la v43 (planificación)
+
+Corrige las incidencias 12, 19 y 20 (la 08 quedó resuelta en la v42).
+
+- **«Hasta las…» se guarda con el viaje** (por tramo y día, así no se pierde si cambiás fechas). Vale al recargar, recalcular, editar el día o pedir sugerencias, y vuelve a aparecer en el asistente. Si el recorrido lo pasa, el día avisa y ofrece «Quitar el límite»; una visita con entrada u hora fija puede pasarlo y se avisa como excepción. Va también en las copias de seguridad.
+- **Las sugerencias de «Terminás temprano» arman el día completo** antes de proponer: respetan tu «Hasta las…», la hora límite por un traslado, los horarios de cierre y tu gasto máximo por día. Lo que pasa algún límite se muestra aparte, dice la consecuencia y solo se agrega con «Agregar igual» si lo confirmás.
+- **Finalizar un día no mueve visitas con entrada**: solo se pasan a otro día las que no tienen entrada de ese día (las demás avisan que hay que gestionar la reserva). Las visitas con hora fija sin entrada conservan su hora y lo de «solo por fuera».
+
 ## Qué hay de nuevo en la v42 (presupuesto)
 
 Corrige las incidencias 03, 04, 05/30, 06, 07, 08, 09 y 10 de las auditorías.
