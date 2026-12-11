@@ -3,7 +3,7 @@
 // falló y qué hay guardado en el dispositivo. Sirve para pedir ayuda: se puede copiar y pegar.
 // Solo imprime cuentas y motivos cortos que arma la propia app: nunca coordenadas, claves, direcciones ni IP,
 // aunque vengan en los datos que se le pasan.
-// diagText(datos de diagnostics() en routing.js, { version, now, online }) → texto
+// diagText(datos de diagnostics() en routing.js + search: searchStatus() de search.js, { version, now, online }) → texto
 // =====================================================================
 const int = v => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.round(v)) : 0);
 const obj = v => (v && typeof v === 'object' ? v : {});
@@ -19,11 +19,17 @@ function left(ms) {
   const s = Math.ceil(ms / 1000);
   return s < 60 ? `${s} s` : s < 3600 ? `${Math.ceil(s / 60)} min` : `${Math.ceil(s / 3600)} h`;
 }
+// «6 pedidos (4 correctos, 1 con error, 1 cortado)»; los cortados son los que quien buscaba canceló (otra búsqueda, otra pantalla)
+function usage(x) {
+  const n = int(x.n), ok = int(x.ok), er = int(x.errors), cut = Math.max(0, n - ok - er);
+  return n ? `${n} pedidos (${ok} correctos, ${er} con error${cut ? `, ${cut} ${cut === 1 ? 'cortado' : 'cortados'}` : ''})` : 'sin usar en esta sesión';
+}
 const lastErr = (e, now) => { const x = obj(e); return x.code === undefined && !x.at ? 'ninguno' : `${codeOf(x.code)}${int(x.at) ? ', ' + ago(x.at, now) : ''}`; };
 
 export function diagText(d, { version = '?', now = Date.now(), online = null } = {}) {
   d = obj(d);
   const fn = obj(d.fn), osm = obj(d.osm), cache = obj(d.cache), store = obj(d.store);
+  const mt = obj(obj(d.search).maptiler), nom = obj(obj(d.search).nominatim);
   const fnUsed = int(fn.ok) + int(fn.errors) > 0;
   const estado = int(fn.pausedMs) > 0 ? `en pausa, quedan ${left(int(fn.pausedMs))} (fallos seguidos: ${int(fn.fails)})`
     : int(fn.fails) > 0 ? `con problemas: falló el último pedido, se vuelve a probar en el próximo (fallos seguidos: ${int(fn.fails)})`
@@ -46,6 +52,12 @@ export function diagText(d, { version = '?', now = Date.now(), online = null } =
     'Caminatas · respaldo (OpenStreetMap público)',
     `Pedidos: ${int(osm.n) ? `${int(osm.n)} (${int(osm.ok)} correctos, ${int(osm.errors)} con error)` : 'sin usar en esta sesión'}`,
     `Último error: ${lastErr(osm.lastError, now)}`,
+    '',
+    'Buscador de direcciones',
+    `MapTiler: ${usage(mt)}`,
+    `Último error de MapTiler: ${lastErr(mt.lastError, now)}`,
+    `Respaldo (Nominatim): ${usage(nom)}`,
+    `Último error del respaldo: ${lastErr(nom.lastError, now)}`,
     '',
     'Rutas guardadas en este dispositivo',
     `Total: ${int(cache.total)} (servicio principal ${int(cache.ors)} · respaldo ${int(cache.osm)} · sin dato ${int(cache.sinDato)})`,

@@ -10,6 +10,7 @@ const base = () => ({
   cache: { total: 38, ors: 20, osm: 15, sinDato: 3 },
   store: { idb: 'ok', dirty: 0, lastSave: { ok: true, at: NOW - 60000 } },
   pending: 2,
+  search: { maptiler: { n: 6, ok: 4, errors: 1, lastOkAt: NOW - 60000, lastError: { code: 'clave', at: NOW - 300000 } }, nominatim: { n: 0, ok: 0, errors: 0, lastOkAt: 0, lastError: null } },
 });
 const text = (d = base(), o = {}) => diagText(d, { version: 54, now: NOW, online: true, ...o });
 const line = (re, d, o) => { const m = text(d, o).split('\n').find(l => re.test(l)); return m === undefined ? null : m; };
@@ -73,7 +74,7 @@ const withStore = patch => { const d = base(); d.store = { ...d.store, ...patch 
   d.fn.lastError = { code: 'upstream_auth<script>alert(1)</script>', at: NOW - 1000 };
   d.osm.lastError = { code: 'a'.repeat(200), at: NOW - 1000 };
   const tx = text(d);
-  const errLines = tx.split('\n').filter(l => /^Último error/.test(l));
+  const errLines = tx.split('\n').filter(l => /^Último error:/.test(l));   // las de caminatas (v55 sumó las del buscador, con otro nombre)
   t(errLines.length === 2 && errLines.every(l => /^Último error: [A-Za-z0-9_]+, hace [^<>()]+$/.test(l)), '57: un «código» de error con etiquetas o símbolos se limpia (solo letras, números y guion bajo)', errLines);
   t(tx.split('\n').every(l => l.length < 140), '57: …y uno larguísimo se corta', Math.max(...tx.split('\n').map(l => l.length)));
   const d2 = base(); d2.fn.lastError = { code: 5, at: NOW }; d2.osm.lastError = { code: null, at: NOW };
@@ -92,6 +93,36 @@ const withStore = patch => { const d = base(); d.store = { ...d.store, ...patch 
   t(ok, '57: con datos incompletos o raros no se rompe', out);
   const raro = diagText({ fn: { ok: 'x', errors: NaN, pausedMs: -5 }, osm: {}, cache: { total: 'a' }, store: {} }, { version: 54, now: NOW });
   t(!/NaN|undefined|null|Infinity/.test(raro), '57: …ni escribe «NaN», «undefined» o «null»', raro);
+}
+
+// ---------- v55 · buscador de direcciones (incidencia 62): si MapTiler falla en silencio y responde el respaldo, se nota acá ----------
+{
+  const tx = text();
+  t(/^Buscador de direcciones$/m.test(tx), '62: el diagnóstico tiene su sección del buscador de direcciones', tx);
+  t(line(/^MapTiler:/) === 'MapTiler: 6 pedidos (4 correctos, 1 con error, 1 cortado)', '62: MapTiler: pedidos, correctos, con error y cortados (los que la persona canceló)', line(/^MapTiler:/));
+  t(line(/^Último error de MapTiler/) === 'Último error de MapTiler: clave, hace 5 min', '62: …y su último error con hace cuánto', line(/^Último error de MapTiler/));
+  t(line(/^Respaldo \(Nominatim\)/) === 'Respaldo (Nominatim): sin usar en esta sesión', '62: el respaldo sin usar se dice así', line(/^Respaldo \(Nominatim\)/));
+  t(line(/^Último error del respaldo/) === 'Último error del respaldo: ninguno', '62: …y sin error dice «ninguno»', line(/^Último error del respaldo/));
+  const d2 = base(); d2.search.nominatim = { n: 3, ok: 1, errors: 2, lastOkAt: NOW - 1000, lastError: { code: 'ocupado', at: NOW - 30000 } }; d2.search.maptiler.n = 5;
+  t(line(/^Respaldo \(Nominatim\)/, d2) === 'Respaldo (Nominatim): 3 pedidos (1 correctos, 2 con error)', '62: el respaldo usado cuenta sus pedidos (sin «cortados» si no hubo)', line(/^Respaldo \(Nominatim\)/, d2));
+  t(line(/^MapTiler:/, d2) === 'MapTiler: 5 pedidos (4 correctos, 1 con error)', '62: …y MapTiler sin cortados tampoco los nombra', line(/^MapTiler:/, d2));
+  t(line(/^Último error del respaldo/, d2) === 'Último error del respaldo: ocupado, hace unos segundos', '62: …con su último error', line(/^Último error del respaldo/, d2));
+  const d3 = base(); d3.search.maptiler.n = 8;
+  t(line(/^MapTiler:/, d3) === 'MapTiler: 8 pedidos (4 correctos, 1 con error, 3 cortados)', '62: varios cortados, en plural', line(/^MapTiler:/, d3));
+  // un código de error del buscador con símbolos se limpia, igual que los de las caminatas
+  const d6 = base(); d6.search.maptiler.lastError = { code: 'clave<script>alert(1)</script>', at: NOW - 1000 }; d6.search.nominatim = { n: 1, ok: 0, errors: 1, lastError: { code: 'z'.repeat(200), at: NOW - 1000 } };
+  const e6 = text(d6).split('\n').filter(l => /^Último error (de MapTiler|del respaldo):/.test(l));
+  t(e6.length === 2 && e6.every(l => /: [A-Za-z0-9_]+, hace [^<>()]+$/.test(l)) && e6.every(l => l.length < 90), '62: un código de error del buscador con símbolos se limpia y se corta', e6);
+  // sin datos del buscador (una versión que no los pasa): no se rompe
+  const d4 = base(); delete d4.search;
+  const t4 = text(d4);
+  t(/^MapTiler: sin usar en esta sesión$/m.test(t4) && /^Respaldo \(Nominatim\): sin usar en esta sesión$/m.test(t4) && !/NaN|undefined|null/.test(t4), '62: si no llegan datos del buscador, dice «sin usar» y no escribe «NaN», «undefined» ni «null»', t4);
+  // lo que no es parte del diagnóstico no se imprime: ni lo buscado, ni coordenadas, ni direcciones
+  const d5 = base(); d5.search.maptiler.query = 'Hotel Torre Eiffel'; d5.search.maptiler.url = 'https://api.maptiler.com/geocoding/x.json?key=CLAVE-DE-MENTIRA-123'; d5.search.maptiler.lastError = { code: 'ocupado', at: NOW, text: 'Hotel Torre Eiffel', url: 'https://api.maptiler.com/x?q=Torre Eiffel 48.85840' }; d5.search.nominatim.coords = [2.2945, 48.8584];
+  const t5 = text(d5);
+  t(!/Eiffel|CLAVE-DE-MENTIRA|maptiler\.com|\d{1,3}\.\d{3,}|https?:/i.test(t5.replace(/MapTiler/g, '')), '62: no imprime lo que se buscó, claves, direcciones ni coordenadas', t5);
+  t(t5.split('\n').every(l => l.length < 140), '62: ninguna línea del buscador es larguísima', Math.max(...t5.split('\n').map(l => l.length)));
+  t(tx.length < 2400 && tx.split('\n').length <= 40, '62: con la sección nueva el texto sigue siendo corto', [tx.length, tx.split('\n').length]);
 }
 
 done();

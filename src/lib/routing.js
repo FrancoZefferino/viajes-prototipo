@@ -1,11 +1,13 @@
 // =====================================================================
-// Rutas a pie por las calles y búsqueda de direcciones.
+// Rutas a pie por las calles.
 //
 // Rutas a pie (v52): primero la función de Supabase «walk-route» (OpenRouteService, con la clave guardada del lado
 // del servidor; ver walkfn.js) y, si en ese momento no sirve, el servicio público de OpenStreetMap (gratuito y
-// sin garantías: a veces se satura).
-// Direcciones (v52): primero MapTiler (clave pública limitada a las direcciones de Belanco; ver config.js) y, si
-// falla o no encuentra nada, Nominatim de OpenStreetMap.
+// sin garantías: a veces se satura). La búsqueda de direcciones está en search.js (v55).
+//
+// v55: lo que devuelve el servicio público pasa por el mismo control que las rutas guardadas (cleanRoute); sus pedidos
+// salen como máximo de a uno por segundo (net.js); «Borrar mapa» descarta también lo que estaba en camino; y si el
+// guardado en el teléfono falla, se reintenta.
 //
 // v19: una caminata que "vuelve sobre sus pasos" se corrige sola (ver más abajo).
 //
@@ -13,14 +15,16 @@
 // en línea recta para siempre; ahora se reintenta (con pausa creciente) y, si igual falla, se vuelve a intentar solo
 // pasado un rato, sin que el usuario tenga que hacer nada.
 // =====================================================================
-import { MAPTILER_KEY, WALK_FN_URL } from '../config.js';
-import { createWalkFn } from './walkfn.js';
+import { WALK_FN_URL } from '../config.js';
+import { createWalkFn, askedMs } from './walkfn.js';
+import { makeGate, limit } from './net.js';
 
 const cache = new Map();   // clave → { coords: [[lng,lat]...], km }
 const failed = new Map();  // clave → { n: cantidad de fallos, t: cuándo, wait: ms hasta volver a probar }
 const pending = new Set();
 const queue = [];
 let active = 0, version = 0, onUpdate = () => {}, timer = null, retryTimer = null;
+let gen = 0;               // sube con cada «Borrar mapa»: lo que estaba en camino se descarta al llegar
 
 const TRIES = 3;                 // intentos seguidos por tramo
 const GAP_MS = 120;              // pausa entre pedidos para no saturar el servicio público
@@ -66,12 +70,13 @@ function openRdb() {
 const idbReq = rq => new Promise(res => { rq.onsuccess = () => res(rq.result); rq.onerror = () => res(undefined); });
 // Lee lo guardado, descarta lo que no sirve y vuelve a dibujar si llegó algo. → cantidad de rutas cargadas
 export async function loadRoutes() {
+  const g = gen;
   const db = await openRdb(); if (!db) return 0;
   let added = 0;
   try {
     const tx = db.transaction(R_ST, 'readwrite'), st = tx.objectStore(R_ST), now = Date.now();
     const keys = await idbReq(st.getAllKeys()), vals = await idbReq(st.getAll());
-    if (!keys || !vals) return 0;
+    if (!keys || !vals || g !== gen) return 0;   // si se borró el mapa mientras se leía, lo leído ya no vale
     const live = [];
     keys.forEach((k, i) => {
       const v = vals[i], r = typeof k === 'string' && KEY_RE.test(k) && v && typeof v.t === 'number' && now - v.t < R_TTL && v.t <= now + 86400000 ? cleanRoute(v.r) : null;
@@ -86,12 +91,16 @@ export async function loadRoutes() {
   return added;
 }
 const dirty = new Map();   // clave → ruta, pendiente de guardar
-let flushTimer = null, lastSave = null;   // lastSave: cómo le fue al último guardado (para el diagnóstico)
+const FLUSH_RETRIES = 3;   // veces que se vuelve a intentar si el guardado falló (con espera creciente: ver net.js)
+let flushTimer = null, lastSave = null, flushFails = 0;   // lastSave: cómo le fue al último guardado (para el diagnóstico)
 function saveRoute(k, res) { dirty.set(k, res); clearTimeout(flushTimer); flushTimer = setTimeout(flushRoutes, 800); }
 export async function flushRoutes() {
   clearTimeout(flushTimer); flushTimer = null;
   if (!dirty.size) return true;
-  const db = await openRdb(); if (!db) { dirty.clear(); lastSave = { ok: false, at: Date.now() }; return false; }
+  const g = gen;
+  const db = await openRdb();
+  if (!db) { dirty.clear(); lastSave = { ok: false, at: Date.now() }; return false; }   // sin almacenamiento no hay nada que reintentar
+  if (g !== gen || !dirty.size) return true;                                            // se borró el mapa mientras se abría
   const items = [...dirty]; dirty.clear();
   const ok = await new Promise(res => {
     try {
@@ -100,14 +109,25 @@ export async function flushRoutes() {
       tx.oncomplete = () => res(true); tx.onerror = tx.onabort = () => res(false);
     } catch (e) { res(false); }
   });
+  if (g !== gen) return ok;                                                              // se borró el mapa mientras se guardaba: no se reintenta
   lastSave = { ok, at: Date.now() };
-  return ok;
+  if (ok) { flushFails = 0; return true; }
+  // No se pudo guardar: las rutas vuelven a la lista de pendientes (sin pisar una más nueva de la misma caminata) y se
+  // reintenta un par de veces. Después se rinde: siguen en la memoria y se usan igual; si hace falta, se vuelven a calcular.
+  for (const [k, r] of items) if (!dirty.has(k) && cache.get(k) === r) dirty.set(k, r);
+  if (++flushFails <= FLUSH_RETRIES) { clearTimeout(flushTimer); flushTimer = setTimeout(flushRoutes, limit('flushWaitMs') * flushFails); }
+  else { dirty.clear(); flushFails = 0; }
+  return false;
 }
-// «Restablecer» / «Borrar mapa»: olvida también las rutas guardadas
+// «Restablecer» / «Borrar mapa»: olvida también las rutas guardadas, las que esperan turno y las que estaban en camino.
+// → true si quedó todo borrado (también si el navegador no guarda nada); false si el teléfono no dejó borrar lo guardado
 export async function clearRoutes() {
-  cache.clear(); dirty.clear(); version++;
-  const db = await openRdb(); if (!db) return;
-  await new Promise(res => { try { const tx = db.transaction(R_ST, 'readwrite'); tx.objectStore(R_ST).clear(); tx.oncomplete = tx.onerror = tx.onabort = () => res(); } catch (e) { res(); } });
+  gen++;
+  cache.clear(); dirty.clear(); queue.length = 0; pending.clear(); failed.clear(); version++;
+  for (const x of [flushTimer, timer, retryTimer]) clearTimeout(x);
+  flushTimer = timer = retryTimer = null; flushFails = 0;
+  const db = await openRdb(); if (!db) return typeof indexedDB === 'undefined';
+  return new Promise(res => { try { const tx = db.transaction(R_ST, 'readwrite'); tx.objectStore(R_ST).clear(); tx.oncomplete = () => res(true); tx.onerror = tx.onabort = () => res(false); } catch (e) { res(false); } });
 }
 export const routesReady = loadRoutes().catch(() => 0);
 
@@ -137,32 +157,38 @@ export function requestRoute(pts) {
 export async function fetchRoute(pts) {
   const r = await walkFn.route(pts);
   if (r) return { ...r, p: 'ors' };
-  return { ...(await fetchPublicRoute(pts)), p: 'osm' };
+  return fetchPublicRoute(pts);   // ya viene controlada y marcada «osm»
 }
 
 // Lo que pasó con el servicio público en esta sesión (para el diagnóstico técnico): pedidos, errores y el último motivo
 const osm = { n: 0, ok: 0, errors: 0, lastOkAt: 0, lastError: null };
 const osmFail = code => { osm.errors++; osm.lastError = { code, at: Date.now() }; };
 
-// Servicio público de OpenStreetMap (respaldo): gratis y sin clave, pero sin garantías
+// Servicio público de OpenStreetMap (respaldo): gratis y sin clave, pero sin garantías. Pide como máximo 1 pedido por segundo.
+const osmGate = makeGate('routeGapMs');
 async function fetchPublicRoute(pts) {
   const url = 'https://routing.openstreetmap.de/routed-foot/route/v1/driving/' +
     pts.map(p => p.lng.toFixed(5) + ',' + p.lat.toFixed(5)).join(';') + '?overview=full&geometries=geojson';
   let lastErr;
   for (let a = 1; a <= TRIES; a++) {
+    await osmGate.wait();
     const ctl = new AbortController();
     const to = setTimeout(() => ctl.abort(), 12000);
     osm.n++;
     try {
       const r = await fetch(url, { signal: ctl.signal });
-      if (r.status === 429 || r.status >= 500) { const e = new Error('servicio ocupado (' + r.status + ')'); e.code = 'http_' + r.status; throw e; }
+      if (r.status === 429 || r.status >= 500) {
+        if (r.status === 429) osmGate.penalize(askedMs(r.headers.get('retry-after'), Date.now()));   // si pidió esperar, nadie le pregunta antes
+        const e = new Error('servicio ocupado (' + r.status + ')'); e.code = 'http_' + r.status; throw e;
+      }
       const js = await r.json().catch(() => null);
-      const r0 = js && js.routes && js.routes[0];
-      // snap: cuánto tuvo que mover el servicio cada punto para llevarlo a una calle (y adónde)
+      const r0 = js && Array.isArray(js.routes) ? js.routes[0] : null;
+      // snap: cuánto tuvo que mover el servicio cada punto para llevarlo a una calle (y adónde).
+      // Todo pasa por cleanRoute, igual que lo guardado en el teléfono: si algo no cuadra, cuenta como respuesta inválida.
       if (r.ok && r0) {
-        osm.ok++; osm.lastOkAt = Date.now();
-        return { coords: r0.geometry.coordinates, km: r0.distance / 1000,
-          snap: (js.waypoints || []).map(w => ({ d: w.distance || 0, at: w.location || null })) };
+        const res = cleanRoute({ coords: r0.geometry && r0.geometry.coordinates, km: r0.distance / 1000, p: 'osm',
+          snap: Array.isArray(js.waypoints) ? js.waypoints.map(w => ({ d: w && w.distance, at: w && w.location })) : [] });
+        if (res) { osm.ok++; osm.lastOkAt = Date.now(); return res; }
       }
       if (js && js.code === 'NoRoute') { const e = new Error('sin ruta'); e.final = true; e.code = 'sin_ruta'; throw e; }   // no hay camino: reintentar no sirve
       const e = new Error('respuesta inválida (' + r.status + ')'); e.code = r.ok ? 'respuesta_invalida' : 'http_' + r.status; throw e;
@@ -171,7 +197,7 @@ async function fetchPublicRoute(pts) {
       osmFail(e.code || (e && e.name === 'AbortError' ? 'demora' : 'sin_conexion'));
       if (e.final) break;
     } finally { clearTimeout(to); }
-    if (a < TRIES) await sleep(1200 * a);
+    if (a < TRIES) await sleep(limit('routeRetryMs') * a);
   }
   throw lastErr || new Error('sin ruta');
 }
@@ -258,6 +284,7 @@ function nearM(coords, p) {
 const mDist = (a, b) => Math.hypot((a[0] - b[0]) * 111320 * Math.cos(a[1] * Math.PI / 180), (a[1] - b[1]) * 110540);
 
 async function improveWalk(pts, first) {
+  const g = gen;
   let keep = pts.map((_, i) => i), best = { res: first, rep: retrace(first.coords) }, tries = MAX_TRIES;
   for (let round = 0; round < 3 && best.rep.km > REP_OK && tries > 0; round++) {
     // primero se prueba sacar los puntos que el servicio tuvo que mover más o que quedaron donde la ruta se repite
@@ -268,7 +295,7 @@ async function improveWalk(pts, first) {
     }).sort((a, b) => b.score - a.score).slice(0, 4);
     let win = null;
     for (const c of cands) {
-      if (tries-- <= 0) break;
+      if (tries-- <= 0 || g !== gen) break;   // (si se borró el mapa mientras tanto, no se sigue pidiendo)
       const kk = keep.filter(i => i !== c.idx);
       await sleep(GAP_MS);
       const res = await fetchRoute(kk.map(i => pts[i])).catch(() => null);
@@ -323,9 +350,11 @@ export function forgetFail(pts) { failed.delete(keyOf(pts)); }
 function pump() {
   while (active < 2 && queue.length) {
     const { k, pts } = queue.shift();
+    const g = gen;
     active++;
     routeFor(k, pts)
       .then(res => {
+        if (g !== gen) return;   // se borró el mapa mientras se calculaba: esta ruta ya no corresponde
         cache.set(k, res);
         saveRoute(k, res);
         failed.delete(k);
@@ -334,44 +363,12 @@ function pump() {
         timer = setTimeout(() => onUpdate(), 350);
       })
       .catch(() => {
+        if (g !== gen) return;
         const n = (failed.get(k)?.n || 0) + 1;
         const wait = Math.min(RETRY_BASE * 2 ** (n - 1), RETRY_MAX);
         failed.set(k, { n, t: Date.now(), wait });
         if (n <= 6) scheduleRetry(wait);   // después de 6 fallos seguidos ya no se insiste solo
       })
-      .finally(() => { active--; pending.delete(k); setTimeout(pump, GAP_MS); });
+      .finally(() => { active--; if (g === gen) pending.delete(k); setTimeout(pump, GAP_MS); });
   }
-}
-
-// Busca una dirección en la ciudad (city: { cc, viewbox }) y alrededores.
-// Con clave de MapTiler se busca ahí primero; si falla o no encuentra nada, en Nominatim (OpenStreetMap).
-const DEFAULT_CITY = { cc: 'fr', viewbox: '2.15,48.95,2.55,48.75' };   // viewbox: oeste, norte, este, sur
-async function searchMapTiler(q, city, key) {
-  const [w, n, e, s] = city.viewbox.split(',').map(Number);
-  const url = 'https://api.maptiler.com/geocoding/' + encodeURIComponent(q) + '.json?key=' + encodeURIComponent(key) +
-    '&language=es&limit=6&country=' + city.cc + '&proximity=' + ((w + e) / 2).toFixed(4) + ',' + ((n + s) / 2).toFixed(4);
-  const r = await fetch(url);
-  if (!r.ok) throw new Error('MapTiler no disponible (' + r.status + ')');
-  const js = await r.json();
-  const out = [];
-  for (const f of js && Array.isArray(js.features) ? js.features : []) {
-    const c = f && f.geometry && f.geometry.coordinates, label = f && (f.place_name || f.text);
-    if (label && Array.isArray(c) && num(c[0], -180, 180) && num(c[1], -90, 90)) out.push({ label: String(label), lat: c[1], lng: c[0], src: 'maptiler' });
-  }
-  return out;
-}
-async function searchNominatim(q, city) {
-  const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=es&countrycodes=' + city.cc +
-    '&viewbox=' + city.viewbox + '&q=' + encodeURIComponent(q);
-  const r = await fetch(url);
-  if (!r.ok) throw new Error('búsqueda no disponible');
-  const list = await r.json();
-  return list.map(x => ({ label: x.display_name, lat: +x.lat, lng: +x.lon }));
-}
-export async function geocode(q, city = DEFAULT_CITY, opts = {}) {
-  const key = opts.key !== undefined ? opts.key : MAPTILER_KEY;
-  if (key) {
-    try { const list = await searchMapTiler(q, city, key); if (list.length) return list; } catch (e) { /* sin MapTiler: se sigue con Nominatim */ }
-  }
-  return searchNominatim(q, city);
 }

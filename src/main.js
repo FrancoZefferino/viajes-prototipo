@@ -15,7 +15,8 @@ import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, l
 import { autoPlanSteps } from './lib/autoplan.js';
 import { tzOf } from './lib/tz.js';
 import { active as activeTransfers, pairs, recOf, setTransfer, arrDates, arrDateOf, errorOf, statusOf, windowOf, clashOn, skippedDays, missingFor, KINDS, kindOf, BUF_BEFORE, BUF_AFTER, lineOf } from './lib/transfers.js';
-import { requestRoute, setOnUpdate, geocode, routeInfo, routeStatus, retryIn, forgetFail, routesReady, clearRoutes, flushRoutes, diagnostics } from './lib/routing.js';
+import { requestRoute, setOnUpdate, routeInfo, routeStatus, retryIn, forgetFail, routesReady, clearRoutes, flushRoutes, diagnostics } from './lib/routing.js';
+import { geocode, cleanPlace, kmBetween, searchStatus, FAR_KM } from './lib/search.js';
 import { diagText } from './lib/diag.js';
 import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, esc, distKm } from './lib/utils.js';
 import { loadPhotos, setPhotoCity, loadThumbs, thumbOf, cityPhotoOf, loadCityPhoto } from './lib/photos.js';
@@ -405,7 +406,24 @@ function renderWalks() {
 }
 
 /* ---------------- MI VIAJE ---------------- */
-let HRES = [];
+// Búsqueda de alojamiento: cada búsqueda tiene un número; una respuesta que llega con otro número (porque se buscó de nuevo,
+// se cambió de ciudad o se canceló) se ignora, y el pedido en curso se corta. HRES_FOR dice de qué búsqueda y de qué ciudad son los resultados.
+let HRES = [], HRES_FOR = null, HSEARCH = 0, HCTL = null;
+function cancelHotelSearch() {
+  HSEARCH++; HRES = []; HRES_FOR = null;
+  if (HCTL) { try { HCTL.abort(); } catch (e) { /* ya estaba cortado */ } HCTL = null; }
+}
+// Qué se le dice a quien buscó un alojamiento y no se pudo, según lo que falló. Siempre queda la salida de señalarlo en el mapa.
+const HOTEL_ERR = {
+  sin_conexion: 'No se pudo buscar: parece que no hay conexión. Probá de nuevo o señalá el alojamiento en el mapa.',
+  demora: 'La búsqueda tardó demasiado. Probá de nuevo o señalá el alojamiento en el mapa.',
+  ocupado: 'El buscador está muy ocupado. Esperá un momento y probá de nuevo, o señalá el alojamiento en el mapa.',
+  clave: 'El buscador no está disponible por ahora. Señalá el alojamiento en el mapa.',
+};
+function hotelSearchError(code) {
+  return `<div class="small">${HOTEL_ERR[code] || 'No se pudo buscar. Probá de nuevo o señalá el alojamiento en el mapa.'}</div>`
+    + (code === 'clave' ? '' : `<button class="btn sm line block" onclick="App.searchHotel()">Reintentar</button>`);   // si el acceso está rechazado, repetir no sirve
+}
 // Lista de ciudades del viaje con sus fechas (al armar un viaje nuevo)
 function legsHtml(legs, ctx) {
   return `<div class="legs">${legs.map((l, i) => `<div class="legrow">
@@ -733,7 +751,7 @@ function openTripMenu(id, mode = 'menu') {
 function afterTripSwitch() {
   NT = null; PF = null; PL = null; UI.pickPlace = false; UI.xf = emptyX();
   syncTrip(); applyCity(S.trip.city); upgradeBudget();
-  UI.view = 'all'; UI.ticketDay = 0; UI.tab = 'home'; UI.backTab = null; UI.sheet = false; UI.sel = null; UI.hover = null; UI.q = ''; UI.cityFilter = null; UI.hotelEditing = false; UI.pickHotel = false;
+  UI.view = 'all'; UI.ticketDay = 0; UI.tab = 'home'; UI.backTab = null; UI.sheet = false; UI.sel = null; UI.hover = null; UI.q = ''; UI.cityFilter = null; UI.hotelEditing = false; UI.pickHotel = false; cancelHotelSearch();
   if (fixClosed()) save();
   closeModal(true); goToCity(); refresh({ fit: S.assign.length > 0 });
 }
@@ -1123,7 +1141,7 @@ function openAppInfo(kind) {
     drawOffline();
   } else if (kind === 'diag') {
     // v54: qué servicio calculó las caminatas y si alguno falló (sin coordenadas, claves ni datos de tus viajes)
-    const txt = diagText(diagnostics(), { version: APP_VERSION, online: typeof navigator !== 'undefined' && typeof navigator.onLine === 'boolean' ? navigator.onLine : null });
+    const txt = diagText({ ...diagnostics(), search: searchStatus() }, { version: APP_VERSION, online: typeof navigator !== 'undefined' && typeof navigator.onLine === 'boolean' ? navigator.onLine : null });
     openModal(`<h2>${ic('wrench', 20)} Diagnóstico técnico</h2>
       <p class="small" style="margin-top:0">Sirve para pedir ayuda si las caminatas no se calculan bien: dice qué servicio las calculó y si alguno falló. No incluye tus viajes, tus lugares ni datos personales.</p>
       <pre class="diagtxt" id="diagtxt" tabindex="0">${esc(txt)}</pre>
@@ -3045,7 +3063,7 @@ window.App = {
     if (t === 'explore' || t === 'walks') { UI.exTab = t === 'walks' ? 'walks' : 'places'; t = 'map'; }
     if (t === 'dest' && noTrip()) { planTrip(); return; }
     UI.tab = t; UI.sheet = false; UI.backTab = null;
-    if (t !== 'dest') UI.hotelEditing = false;
+    if (t !== 'dest') { UI.hotelEditing = false; cancelHotelSearch(); }
     renderBadges(); renderPanel(); $('#pbody').scrollTop = 0;
     if (t === 'map') [60, 320].forEach(ms => setTimeout(resizeMap, ms));
   },
@@ -3337,40 +3355,63 @@ window.App = {
     const l = S.trip.legs.find(x => x.id === UI.hotelEditing); if (!l) return;
     const q = ($('#hq').value || '').trim();
     if (q.length < 3) return toast('Escribí la dirección o el nombre del hotel');
+    cancelHotelSearch();                                   // una búsqueda nueva reemplaza a la anterior (y corta su pedido)
+    const id = HSEARCH, ctl = new AbortController(), legId = l.id, c = getCity(l.city);
+    HCTL = ctl;
     $('#hres').innerHTML = '<div class="small">Buscando…</div>';
-    const c = getCity(l.city);
-    geocode(q, c).then(list => {
-      HRES = list;
-      if (!$('#hres')) return;
+    // ¿Sigue vigente esta búsqueda? (no se buscó otra cosa, no se cambió de ciudad ni de pantalla)
+    const vigente = () => id === HSEARCH && UI.hotelEditing === legId && !!$('#hres');
+    geocode(q, c, { signal: ctl.signal }).then(list => {
+      if (!vigente()) return;
+      HCTL = null; HRES = list; HRES_FOR = { id, leg: legId };
       $('#hres').innerHTML = list.length ? list.map((r, i) => `<button class="hopt" onclick="App.chooseHotel(${i})">${ic('map-pin')} ${esc(r.label)}</button>`).join('')
         + (list.some(r => r.src === 'maptiler') ? '<div class="small">© MapTiler © OpenStreetMap contributors</div>' : '')   // el crédito que pide MapTiler
         : `<div class="small">No se encontraron resultados para esta dirección. Probá con calle, número y "${esc(c.name)}".</div>`;
-    }).catch(() => { if ($('#hres')) $('#hres').innerHTML = '<div class="small">No se pudo buscar. Probá marcarlo con un clic en el mapa.</div>'; });
+    }).catch(e => {
+      if ((e && e.code === 'cancelada') || !vigente()) return;
+      HCTL = null;
+      $('#hres').innerHTML = hotelSearchError(e && e.code);
+    });
   },
   chooseHotel(i) {
-    const r = HRES[i], l = S.trip.legs.find(x => x.id === UI.hotelEditing); if (!r || !l) return;
-    l.hotel = { lat: r.lat, lng: r.lng, label: r.label.split(',').slice(0, 3).join(',') };
-    UI.hotelEditing = false; save(); refresh({ fit: l.city === S.trip.city }); okToast('Alojamiento guardado');
+    const f = HRES_FOR, l = f && S.trip.legs.find(x => x.id === f.leg);
+    if (!f || f.id !== HSEARCH || UI.hotelEditing !== f.leg || !l) { toast('Esa búsqueda ya no está vigente. Buscá de nuevo.'); return; }
+    const r = cleanPlace(HRES[i]);                         // el resultado se controla de nuevo justo antes de guardarlo
+    if (!r) { toast('Ese resultado no sirve. Probá con otro o señalá el alojamiento en el mapa.'); return; }
+    const guardar = () => {
+      if (!S.trip.legs.includes(l)) return;
+      l.hotel = { lat: r.lat, lng: r.lng, label: r.label.split(',').slice(0, 3).join(',') };
+      cancelHotelSearch(); UI.hotelEditing = false; save(); refresh({ fit: l.city === S.trip.city }); okToast('Alojamiento guardado');
+    };
+    const c = getCity(l.city), km = c && c.center ? kmBetween(r, { lat: c.center[1], lng: c.center[0] }) : 0;
+    if (km > FAR_KM) {                                     // un resultado de otra ciudad o país: se pregunta antes de guardarlo
+      openDialog({ icon: ic('map-pin', 26), title: '¿Usar este alojamiento?', yes: 'Sí, usarlo', no: 'Elegir otro', onYes: guardar,
+        text: `<b>${esc(r.label.split(',').slice(0, 2).join(','))}</b> queda a unos ${Math.round(km)} km del centro de ${esc(cityName(l.city))}. ¿Querés usarlo igual?` });
+      return;
+    }
+    guardar();
   },
   // «Agregar» / «Cambiar» el alojamiento de una ciudad: abre la búsqueda en su tarjeta
   hotelEdit(id) {
-    UI.hotelEditing = id; renderPanel();
+    cancelHotelSearch(); UI.hotelEditing = id; renderPanel();
     const q = $('#hq'); if (q) { q.scrollIntoView({ block: 'center' }); q.focus({ preventScroll: true }); }
   },
-  hotelCancel() { UI.hotelEditing = false; renderPanel(); },
+  hotelCancel() { cancelHotelSearch(); UI.hotelEditing = false; renderPanel(); },
   // desde Inicio (resumen o «Siguiente paso»): va a la primera ciudad que no tiene alojamiento
   hotelNext() {
     const l = [...S.trip.legs].sort((a, b) => a.start.localeCompare(b.start)).find(x => !x.hotel);
+    cancelHotelSearch();
     UI.tab = 'dest'; UI.sheet = false; UI.backTab = null; UI.hotelEditing = l ? l.id : false;
     renderBadges(); renderPanel(); $('#pbody').scrollTop = 0;
     if (l) { const q = $('#hq'); if (q) { q.scrollIntoView({ block: 'center' }); q.focus({ preventScroll: true }); } }
   },
   pickHotel(id) {
+    cancelHotelSearch();
     const l = S.trip.legs.find(x => x.id === id) || curLeg();
     if (l && l.city !== S.trip.city) { switchCity(l.city); if (UI.cityFilter) UI.cityFilter = l.city; UI.view = 'all'; save(); goToCity(); refresh({ fit: true }); }
     UI.pickHotel = l ? l.id : true; UI.walkFrom = null; toMapScreen(true); renderBanner(); toast(isMobile() ? 'Tocá en el mapa donde está tu alojamiento' : 'Hacé clic en el mapa');
   },
-  clearHotel(id) { const l = S.trip.legs.find(x => x.id === id); if (l) l.hotel = null; UI.hotelEditing = false; save(); refresh(); },
+  clearHotel(id) { const l = S.trip.legs.find(x => x.id === id); if (l) l.hotel = null; cancelHotelSearch(); UI.hotelEditing = false; save(); refresh(); },
   // revisión de caminatas (?revisar)
   auditRetry() { AUDIT_LIST.forEach(x => { if (routeInfo(x.pts).state === 'failed') forgetFail(x.pts); }); if (AUDIT_DRAW) AUDIT_DRAW(); },
   async diagCopy() {
@@ -3429,8 +3470,8 @@ window.App = {
     else toast(MSG[x.r] || MSG['sin-respuesta'], x.r === 'al-dia' ? 2600 : 5200);
     drawOffline(); appCardLoad();
   },
-  async offClear() { await clearViewed(); await clearRoutes(); toast('Borré el mapa y las fotos guardados'); drawOffline(); },
-  offReset() { openDialog({ icon: ic('refresh-cw', 26), danger: true, title: '¿Restablecer lo guardado?', text: 'Se borra todo lo guardado para usar sin conexión y se vuelve a preparar la próxima vez que abras la app con internet. Tus viajes no se tocan.', yes: 'Restablecer', no: 'Cancelar', onYes: async () => { await resetOffline(); await clearRoutes(); toast('Listo. Se vuelve a preparar al abrir la app con conexión.', 4200); drawOffline(); appCardLoad(); } }); },
+  async offClear() { await clearViewed(); const ok = await clearRoutes(); toast(ok ? 'Borré el mapa y las fotos guardados' : 'No pude borrar los trazados guardados. Probá de nuevo.'); drawOffline(); },
+  offReset() { openDialog({ icon: ic('refresh-cw', 26), danger: true, title: '¿Restablecer lo guardado?', text: 'Se borra todo lo guardado para usar sin conexión y se vuelve a preparar la próxima vez que abras la app con internet. Tus viajes no se tocan.', yes: 'Restablecer', no: 'Cancelar', onYes: async () => { await resetOffline(); const ok = await clearRoutes(); toast(ok ? 'Listo. Se vuelve a preparar al abrir la app con conexión.' : 'Restablecí lo demás, pero no pude borrar los trazados guardados. Probá de nuevo.', 4200); drawOffline(); appCardLoad(); } }); },
   get _plans() { return PLANS; },
   get _wz() { return WZ_LAST; },   // para revisar los recorridos calculados (pruebas)
   // preferencias, ajustes y ciudad
@@ -3766,7 +3807,7 @@ initMap($('#map'), {
     if (!UI.pickHotel) { App.clearSel(); return; }   // un clic en el mapa vacío desmarca el lugar marcado
     const hl = S.trip.legs.find(x => x.id === UI.pickHotel) || curLeg();
     hl.hotel = { lat: p.lat, lng: p.lng, label: 'Ubicación marcada en el mapa' };
-    UI.pickHotel = false; UI.hotelEditing = false; backFromMap(); save(); refresh(); okToast('Alojamiento marcado');
+    cancelHotelSearch(); UI.pickHotel = false; UI.hotelEditing = false; backFromMap(); save(); refresh(); okToast('Alojamiento marcado');
   },
   onHotelMoved(p) { const l = curLeg(); l.hotel = { ...l.hotel, lat: p.lat, lng: p.lng }; save(); refresh(); okToast('Ubicación del alojamiento ajustada'); },
 });

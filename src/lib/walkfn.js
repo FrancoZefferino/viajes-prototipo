@@ -23,7 +23,7 @@ const CODE_RE = /^[a-z][a-z_]{1,29}$/;     // los motivos que da la función son
 const HTTP_DATE_RE = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4} \d{2}:\d{2}:\d{2} GMT$/;
 
 // Cuántos ms pide esperar el servicio con retry-after (segundos o fecha de HTTP): 0 si no pide o no se entiende, hasta 24 horas
-function askedMs(retry, t) {
+export function askedMs(retry, t) {
   const s = String(retry == null ? '' : retry).trim();
   let ms = 0;
   if (/^\d{1,12}$/.test(s)) ms = Number(s) * 1000;
