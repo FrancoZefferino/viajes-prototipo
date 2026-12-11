@@ -18,6 +18,7 @@ import { loadPhotos, setPhotoCity, loadThumbs, thumbOf, cityPhotoOf, loadCityPho
 import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity, setMe, flyMe } from './map.js';
 import { putFile, getFile, urlOf, delFiles, allKeys, forgetUrls, kindOfFile, sizeTxt, MAX_MB } from './lib/attach.js';
 import { buildIcs, saveIcs } from './lib/ics.js';
+import { B_CATS, B_STATUS, B_CURS, DISPLAY, SYM as CUR_SYM, NOTICE, catOf, isoOfSym, getDisplayCur, setDisplayCur, getRates, refreshRates, convert, lines as budgetLines, summarize, fmtMoney } from './lib/budget.js';
 import { geoStatus, getMe, isFake, onGeo, setFake, startGeo, stopGeo } from './lib/geo.js';
 import { nowInfo, startSim, setSimMin, stopSim, markOf, setMark, lastOf, setLast, dayEnded, setEnded, orderOf, etaOf, setPlan, todayJourneys, untilText, upcoming, live } from './lib/live.js';
 
@@ -437,7 +438,7 @@ function transferCard(p) {
   const ic1 = ic(st === 'ok' ? kindOf(t.type)[2] : 'route', 20);
   let sub, note = '';
   if (x) {
-    sub = `${esc(kindOf(t.type)[1])} · ${fmtDay(new Date(x.dep + 'T12:00:00'))} ${fmt(x.depM)} → ${x.arr === x.dep ? '' : fmtDay(new Date(x.arr + 'T12:00:00')) + ' '}${fmt(x.arrM)}${t.ref ? ' · ' + esc(t.ref) : ''}`;
+    sub = `${esc(kindOf(t.type)[1])} · ${fmtDay(new Date(x.dep + 'T12:00:00'))} ${fmt(x.depM)} → ${x.arr === x.dep ? '' : fmtDay(new Date(x.arr + 'T12:00:00')) + ' '}${fmt(x.arrM)}${t.ref ? ' · ' + esc(t.ref) : ''}${t.price > 0 ? ' · ' + fmtMoney(t.price, B_CURS.some(c => c[0] === t.cur) ? t.cur : 'EUR') : ''}`;
     note = `${ic('clock', 14)} El armado automático no pone visitas en ${A} desde las ${fmt(Math.max(0, x.depM - BUF_BEFORE))}, ni en ${B} hasta las ${fmt(x.arrM + BUF_AFTER)}${x.arr === p.to.start ? '' : ' (el día de la llegada)'}.`;
     if (t.note) note += `<br>${ic('pencil', 14)} ${esc(t.note)}`;
   } else if (st === 'skip') { sub = 'Omitido'; note = `${ic('triangle-alert', 14)} Sin traslado cargado, el armado automático no arma ese día. Cargalo cuando tengas los horarios.`; }
@@ -473,6 +474,9 @@ function openTransfer(key) {
     ${trFields('tr', p, t)}
     <label class="field"><span>Referencia <small>(opcional)</small></span><input id="trRef" maxlength="60" placeholder="Reserva, tren o vuelo" value="${t && t.ref ? esc(t.ref) : ''}"></label>
     <label class="field"><span>Nota <small>(opcional)</small></span><input id="trNote" maxlength="120" placeholder="Estación, terminal, andén…" value="${t && t.note ? esc(t.note) : ''}"></label>
+    <div class="row"><label class="field"><span>Costo <small>(opcional, para el presupuesto)</small></span><input id="trPrice" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="${t && t.price > 0 ? t.price : ''}"></label>
+      <label class="field" style="max-width:120px"><span>Moneda</span><select id="trCur">${B_CURS.map(([k, n]) => `<option value="${k}" ${((t && t.cur) || getDisplayCur()) === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
+    <label class="field"><span>Estado del costo</span><select id="trPSt">${B_STATUS.map(([k, n]) => `<option value="${k}" ${((t && t.pstatus) || 'reservado') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <p class="small trwin" id="trWin"></p><div class="flag warn" id="trErr" hidden></div>
     <div class="stack"><button class="btn block" onclick="App.trSave()">Guardar traslado</button>
       ${t ? `<button class="btn block line dng" onclick="App.trDelete()">Eliminar traslado</button>` : `<button class="btn block line" onclick="App.trSkip()">Omitir traslado</button>`}</div>`);
@@ -494,6 +498,8 @@ function trSave() {
   const base = recOf(p.key) && !recOf(p.key).skip ? recOf(p.key) : {};
   const t = trRead('tr', p, base);
   t.ref = ($('#trRef').value || '').trim(); t.note = ($('#trNote').value || '').trim();
+  const pr = parseFloat(String($('#trPrice').value || '').replace(',', '.'));
+  if (pr > 0) { t.price = +pr.toFixed(2); t.cur = $('#trCur').value; t.pstatus = $('#trPSt').value; } else { delete t.price; delete t.cur; delete t.pstatus; }
   const er = errorOf(p, t);
   if (er) { const e = $('#trErr'); e.hidden = false; e.innerHTML = ic('triangle-alert') + ' ' + er; return; }
   setTransfer(p.key, t); save(); closeModal(); refresh({ fit: true });
@@ -602,8 +608,10 @@ function renderHome() {
       ${stat('o', 'bed-double', hotel, 'Alojamiento', f.noHotel ? 'App.hotelNext()' : "App.tab('dest')", !!f.noHotel)}
     </div>
   </div>
+  ${budgetMini()}
   <div id="nextbook">${nextBookHtml()}</div>
   <button class="nextstrip ${ns.magic ? 'magic' : ''}" onclick="${ns.act}" aria-label="${esc(ns.btn)}"><span class="nxic">${ic(ns.icon, 22)}</span><span class="nxbody"><b>Siguiente paso</b><small>${ns.title}</small></span><span class="nxgo">${ic('arrow-right', 20)}</span></button>`;
+  budgetRates();
   if (!u) loadCityPhoto(c).then(url => { const h = $('#hero'); if (url && h && UI.tab === 'home' && S.trip.city === c && !h.querySelector('.heroimg')) { h.insertAdjacentHTML('afterbegin', heroImg(url)); h.insertAdjacentHTML('beforeend', '<span class="herocredit">Foto: Wikimedia Commons</span>'); } });
 }
 
@@ -628,6 +636,7 @@ function renderProfile() {
   </div>
   <button class="prow pplan" onclick="App.wizard()"><span class="pic">${ic('sparkles', 22)}</span><span class="ptx"><b>Planificación inteligente</b><small>Usa estas preferencias para generar tu itinerario.</small></span>${ic('chevron-right', 18, 'pch')}</button>
   ${noTrip() ? '' : `<p style="text-align:center"><button class="link" onclick="App.editTripPrefs()">Preferencias distintas por ciudad</button></p>`}
+  ${currencyCard()}
   ${aboutCard()}`;
   loadTripCovers();
 }
@@ -740,15 +749,144 @@ function savePref() {
   applyInterestFilters(prof()); save(); closeModal(true); refresh(); toast('Preferencias guardadas');
 }
 
+/* ---------------- PRESUPUESTO (v38) ---------------- */
+// Trae la cotización (como mucho una vez cada 12 horas) y, si llegó una nueva, corrige la tarjeta de presupuesto que se ve
+function budgetRates() {
+  const before = getRates().fetched;
+  refreshRates().then(r => { if (r.fetched !== before) { const c = $('#budcard'); if (c) c.outerHTML = budgetMini(); } });
+}
+// Tres estados que nunca se mezclan: estimado, reservado y pagado
+const BCOL = { pagado: '#0F766E', reservado: '#1971C2', estimado: '#E8A33D' };
+const SNAME = Object.fromEntries(B_STATUS);
+const bm = (v, cur) => fmtMoney(v, cur);
+function bData() { const cur = getDisplayCur(), rates = getRates(), ls = budgetLines(); return { cur, rates, ls, sm: summarize(ls, cur, rates) }; }
+const bAvail = (B, cur, rates) => (B.amount ? convert(B.amount, B.cur, cur, rates) : 0);
+const bChips = (t, cur) => ['pagado', 'reservado', 'estimado'].map(k => `<span class="bchip s-${k}"><i></i>${SNAME[k]} <b>${bm(t[k], cur)}</b></span>`).join('');
+// Barra con las tres partes (pagado, reservado, estimado). Si hay presupuesto disponible, una marca muestra hasta dónde llega.
+function bBar(t, limit) {
+  const sc = Math.max(t.total, limit || 0) || 1;
+  const seg = ['pagado', 'reservado', 'estimado'].map(k => (t[k] > 0 ? `<i class="s-${k}" style="width:${(t[k] / sc * 100).toFixed(2)}%"></i>` : '')).join('');
+  const mark = limit && t.total > limit ? `<s style="left:${(limit / sc * 100).toFixed(2)}%"></s>` : '';
+  return `<div class="bbar" role="img" aria-label="Pagado ${Math.round(t.pagado)}, reservado ${Math.round(t.reservado)}, estimado ${Math.round(t.estimado)}">${seg}${mark}</div>`;
+}
+// Resumen corto (Inicio y Mi viaje): total, los tres estados y cuánto queda
+function budgetMini() {
+  const { cur, rates, sm } = bData(), B = S.budget, t = sm.total, empty = !sm.n && !B.amount, av = bAvail(B, cur, rates);
+  const sub = empty ? 'Sumá tus gastos y tu presupuesto.'
+    : !B.amount ? 'Cargá tu presupuesto disponible.'
+    : av >= t.total ? `Te quedan <b>${bm(av - t.total, cur)}</b> de ${bm(av, cur)}` : `<b class="warn">Te pasás por ${bm(t.total - av, cur)}</b> (tenés ${bm(av, cur)})`;
+  return `<button class="card budcard" id="budcard" onclick="App.budget()">
+    <span class="budtop"><span class="budic">${ic('wallet', 22)}</span><span class="budtx"><b>Presupuesto</b><small>${sub}</small></span>${empty ? '' : `<span class="budtot">${bm(t.total, cur)}</span>`}${ic('chevron-right', 14, 'qch')}</span>
+    ${empty ? '' : `${bBar(t, av)}<span class="bchips">${bChips(t, cur)}</span>`}</button>`;
+}
+// Una línea de gasto dentro de un día
+function bLine(l, cur, rates) {
+  const v = convert(l.amount, l.cur, cur, rates), orig = l.cur !== cur ? fmtMoney(l.amount, l.cur) : '';
+  const note = [l.src === 'place' ? `Visita${l.qty > 1 ? ' · ' + l.qty + ' personas' : ''}` : l.src === 'ticket' ? `Entrada${l.qty > 1 ? ' × ' + l.qty : ''}` : l.src === 'transfer' ? 'Traslado' : '', orig && `(${orig})`].filter(Boolean).join(' ');
+  const edit = l.src === 'manual' ? `<button class="bledit" data-id="${esc(l.id)}" onclick="App.bItem(this.dataset.id)" aria-label="Editar gasto">${ic('pencil', 14)}</button>` : '';
+  return `<li class="bln"><span class="blc">${ic(catOf(l.cat)[2], 15)}</span><span class="blt">${esc(l.title)}${note ? `<small>${esc(note)}</small>` : ''}</span><span class="blr"><b class="blv">${bm(v, cur)}</b><span class="bst s-${l.status}">${SNAME[l.status]}</span></span>${edit}</li>`;
+}
+function openBudget(keep) {
+  if (noTrip()) { askTrip('Para llevar el presupuesto necesitás tu viaje: de ahí salen los días, las entradas y los traslados.'); return; }
+  const sc = keep && $('#modal') ? $('#modal').scrollTop : 0;
+  const { cur, rates, ls, sm } = bData(), B = S.budget, t = sm.total, av = bAvail(B, cur, rates), K = S.trip.days;
+  const open = UI.bOpen || (UI.bOpen = new Set());
+  const rnote = rates.approx ? 'Cotización aproximada: se actualiza cuando hay conexión.' : `Cotización de referencia del ${new Date(rates.date + 'T12:00:00').toLocaleDateString('es', { day: 'numeric', month: 'long' })}.`;
+  const left = av - t.total;
+  const catRows = B_CATS.map(([k, name, icon]) => { const c = sm.cat[k]; return `<div class="bcat ${c.total ? '' : 'nil'}"><span class="bci">${ic(icon, 18)}</span><span class="bct"><b>${name}</b>${c.total ? `<small>${['pagado', 'reservado', 'estimado'].filter(s => c[s] > 0).map(s => `${SNAME[s]} ${bm(c[s], cur)}`).join(' · ')}</small>` : '<small>Sin gastos todavía</small>'}</span><b class="bcv">${c.total ? bm(c.total, cur) : '—'}</b></div>`; }).join('');
+  const dayRows = [...Array(K)].map((_, k) => {
+    const d = sm.day[k], mine = ls.filter(l => l.day === k);
+    const head = `<span class="swatch" style="background:${dayColor(k)}"></span><span class="bdt"><b>${dlab(k)}</b><small>${isMulti() ? esc(cityName(jCity(k))) + ' · ' : ''}${dayShort(k)}</small></span><b class="bcv">${d ? bm(d.total, cur) : '—'}</b>`;
+    if (!d) return `<div class="bday nil">${head}</div>`;
+    return `<details class="bday" ${open.has(k) ? 'open' : ''} ontoggle="App.bTog(${k}, this.open)"><summary>${head}</summary>
+      <div class="bchips sm">${['pagado', 'reservado', 'estimado'].filter(s => d[s] > 0).map(s => `<span class="bchip s-${s}"><i></i>${SNAME[s]} <b>${bm(d[s], cur)}</b></span>`).join('')}</div>
+      <ul class="blns">${mine.map(l => bLine(l, cur, rates)).join('')}</ul></details>`;
+  }).join('');
+  const free = ls.filter(l => l.day < 0);
+  const freeRow = free.length ? `<details class="bday" ${open.has(-1) ? 'open' : ''} ontoggle="App.bTog(-1, this.open)"><summary><span class="swatch" style="background:#94A3B8"></span><span class="bdt"><b>Todo el viaje</b><small>Sin un día en particular</small></span><b class="bcv">${bm(sm.none.total, cur)}</b></summary>
+      <div class="bchips sm">${['pagado', 'reservado', 'estimado'].filter(s => sm.none[s] > 0).map(s => `<span class="bchip s-${s}"><i></i>${SNAME[s]} <b>${bm(sm.none[s], cur)}</b></span>`).join('')}</div>
+      <ul class="blns">${free.map(l => bLine(l, cur, rates)).join('')}</ul></details>` : '';
+  openModal(`<h2>${ic('wallet', 22)} Presupuesto</h2>
+    <p class="small">Todo en <b>${CUR_SYM[cur]}</b>. ${rnote} <button class="link" onclick="App.bRates()">${ic('refresh-cw', 12)} Actualizar</button></p>
+    <div class="bcurseg"><span class="small">Mostrar en</span><div class="mini-seg" role="group" aria-label="Moneda">${DISPLAY.map(k => `<button class="${k === cur ? 'on' : ''}" onclick="App.setCur('${k}')">${CUR_SYM[k]} ${k === 'USD' ? 'Dólar' : 'Euro'}</button>`).join('')}</div></div>
+    <div class="row bsetup">
+      <label class="field">Presupuesto disponible<span class="bamt"><em>${CUR_SYM[cur]}</em><input id="bAmt" type="number" inputmode="decimal" min="0" step="any" placeholder="Opcional" value="${B.amount ? +av.toFixed(2) : ''}" onchange="App.bAmount()"></span></label>
+      <div class="field"><span>Personas que viajan</span><div class="bstep"><button onclick="App.bPeople(-1)" aria-label="Menos personas" ${B.people <= 1 ? 'disabled' : ''}>${ic('minus', 16)}</button><b id="bPeople">${B.people}</b><button onclick="App.bPeople(1)" aria-label="Más personas" ${B.people >= 20 ? 'disabled' : ''}>${ic('plus', 16)}</button></div></div>
+    </div>
+    <div class="card bsum"><div class="bsumtop"><span class="small">Total del viaje</span><b class="btotal">${bm(t.total, cur)}</b></div>
+      ${bBar(t, av)}
+      <div class="bchips">${bChips(t, cur)}</div>
+      ${B.amount ? `<p class="bleft ${left < 0 ? 'over' : ''}">${left >= 0 ? `${ic('circle-check', 16)} <span>Te quedan <b>${bm(left, cur)}</b> de tu presupuesto</span>` : `${ic('triangle-alert', 16)} <span>Te pasás por <b>${bm(-left, cur)}</b></span>`}</p>` : `<p class="small" style="margin:8px 0 0">Cargá cuánto tenés disponible y ves cuánto te queda.</p>`}
+    </div>
+    <h3 class="sech">Por categoría</h3><div class="bcats">${catRows}</div>
+    <h3 class="sech">Por día</h3><div class="bdays">${dayRows}${freeRow}</div>
+    <p class="small" style="margin:8px 0 0">${ic('info', 13)} Se suma solo lo que cargás en tus entradas, tus visitas con precio (por persona × personas) y tus traslados con costo. Lo demás lo agregás a mano.</p>
+    <button class="btn block" style="margin-top:12px" onclick="App.bItem()">${ic('plus', 16)} Agregar gasto</button>
+    <div class="paynote">${ic('info', 15)} <span>${NOTICE}</span></div>`, 'wide budmodal');
+  UI.bud = true;
+  if (sc) $('#modal').scrollTop = sc;
+  if (!keep) refreshRates().then(r => { if (UI.bud && ($('#bAmt')) && (r.fetched !== rates.fetched)) openBudget(true); });
+}
+function bItem(id) {
+  const it = id ? S.budget.items.find(x => x.id === id) : null, cur = getDisplayCur();
+  UI.bud = false; UI.bf = it ? it.id : null;
+  const days = [...Array(S.trip.days)].map((_, k) => `<option value="${k}" ${it && it.day === k ? 'selected' : ''}>${esc(dlabC(k))} · ${dayShort(k)}</option>`).join('');
+  openModal(`<h2>${ic('wallet', 22)} ${it ? 'Editar gasto' : 'Agregar gasto'}</h2>
+    <label class="field">Qué es<input id="bfTitle" maxlength="60" placeholder="Hotel, cena, taxi…" value="${it ? esc(it.title) : ''}"></label>
+    <div class="row"><label class="field">Categoría<select id="bfCat">${B_CATS.map(([k, n]) => `<option value="${k}" ${it && it.cat === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label class="field">Estado<select id="bfSt">${B_STATUS.map(([k, n]) => `<option value="${k}" ${(it ? it.status : 'estimado') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
+    <div class="row"><label class="field">Importe<input id="bfAmt" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="${it ? it.amount : ''}"></label>
+      <label class="field" style="max-width:130px">Moneda<select id="bfCur">${B_CURS.map(([k, n]) => `<option value="${k}" ${(it ? it.cur : cur) === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
+    <label class="field">Día<select id="bfDay"><option value="">Todo el viaje</option>${days}</select></label>
+    <p class="small" style="margin:0 0 10px"><b>Estimado</b>: lo que calculás gastar. <b>Reservado</b>: ya lo reservaste. <b>Pagado</b>: ya lo pagaste.</p>
+    <div class="flag warn" id="bfErr" hidden></div>
+    <div class="stack"><button class="btn block" onclick="App.bSave()">Guardar</button>
+      ${it ? `<button class="btn block line dng" onclick="App.bDel()">Eliminar gasto</button>` : ''}
+      <button class="btn block line" onclick="App.budget()">Volver al presupuesto</button></div>`, 'wide');
+}
+function bSave() {
+  const amt = parseFloat(String($('#bfAmt').value || '').replace(',', '.'));
+  if (!(amt > 0)) { const e = $('#bfErr'); e.hidden = false; e.innerHTML = ic('triangle-alert') + ' Poné un importe mayor a cero.'; return; }
+  const dv = $('#bfDay').value, B = S.budget;
+  const rec = { id: UI.bf || 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), cat: $('#bfCat').value, title: ($('#bfTitle').value || '').trim().slice(0, 60),
+    amount: +amt.toFixed(2), cur: $('#bfCur').value, status: $('#bfSt').value, day: dv === '' ? null : +dv };
+  const i = B.items.findIndex(x => x.id === rec.id);
+  if (i >= 0) B.items[i] = rec; else B.items.push(rec);
+  save(); renderPanel(); openBudget(); toast('Gasto guardado');
+}
+function bDel() {
+  const id = UI.bf; if (!id) return;
+  openDialog({ icon: ic('trash-2', 24), title: '¿Eliminar este gasto?', text: 'Se saca del presupuesto.', yes: 'Eliminar', no: 'Cancelar', danger: true,
+    onYes: () => { S.budget.items = S.budget.items.filter(x => x.id !== id); save(); renderPanel(); openBudget(); toast('Gasto eliminado'); } });
+}
+function bAmount() {
+  const v = parseFloat(String($('#bAmt').value || '').replace(',', '.')), B = S.budget;
+  B.amount = v > 0 ? +v.toFixed(2) : null; B.cur = getDisplayCur();
+  save(); renderPanel(); openBudget(true);
+}
+function bPeople(n) { const B = S.budget; B.people = Math.max(1, Math.min(20, B.people + n)); save(); renderPanel(); openBudget(true); }
+function setCur(c) { setDisplayCur(c); renderPanel(); if (UI.bud) openBudget(true); }
+function bRates() { toast('Actualizando cotización…'); refreshRates(true).then(r => { if (UI.bud) openBudget(true); toast(r.approx ? 'Sin conexión: se usa una cotización aproximada' : 'Cotización actualizada'); }); }
+function bTog(k, on) { const o = UI.bOpen || (UI.bOpen = new Set()); if (on) o.add(k); else o.delete(k); }
+// Perfil → Moneda
+function currencyCard() {
+  const c = getDisplayCur();
+  return `<h3 class="sech">Moneda</h3>
+  <div class="card pcur"><div class="pcurtx"><b>Mostrar precios y presupuesto en</b><small>${NOTICE}</small></div>
+    <div class="mini-seg" role="group" aria-label="Moneda">${DISPLAY.map(k => `<button class="${k === c ? 'on' : ''}" onclick="App.setCur('${k}')">${CUR_SYM[k]} ${k === 'USD' ? 'Dólar' : 'Euro'}</button>`).join('')}</div></div>`;
+}
+
 function renderTrip() {
   if (noTrip()) { $('#pbody').innerHTML = noTripCard('briefcase', 'Todavía no armaste tu viaje', 'Elegí tus destinos y fechas y acá vas a ver tu itinerario, día por día.'); return; }
   $('#pbody').innerHTML = `
   <div id="livebar">${liveBarHtml()}</div>
+  ${budgetMini()}
   <div id="timeline"></div>
   ${infoCard('route', '¿Cómo optimizamos tu recorrido?', 'Easy Tripsy analiza distintas combinaciones de visitas, teniendo en cuenta los horarios de apertura, tus reservas y preferencias. Así reduce los desplazamientos innecesarios y te ayuda a aprovechar mejor el tiempo.', 'Los tiempos de transporte público son estimados.')}
   ${todayJourneys().length ? '' : `<p style="text-align:center"><button class="link" onclick="App.simStart()">Probar el Modo Viaje: simular que hoy es el ${esc(dlab(0))}</button></p>`}
   <p style="text-align:center"><button class="link danger" onclick="App.reset()">Eliminar este viaje</button></p>`;
   renderTimeline();
+  budgetRates();
 }
 function renderTimeline() {
   const el = $('#timeline'); if (!el) return;
@@ -858,7 +996,7 @@ function dayTimeline(d) {
 }
 
 /* ---------------- ENTRADAS ---------------- */
-const CURS = ['€', '£', 'US$'];
+const CURS = ['€', '£', 'US$', 'Kč'];
 const priceTxt = t => (t.cur ? t.cur + ' ' + t.price.toFixed(2).replace('.', ',') : money(t.price));
 // Lo pagado en entradas, por moneda: «€ 64,00 · US$ 20,00»
 function paidTotals() {
@@ -1069,7 +1207,7 @@ function closeModal(force) {
   const m = $('#modal');
   if (!force && m.classList.contains('locked')) return;
   m.classList.remove('open'); m.classList.remove('locked'); $('#mback').classList.remove('open');
-  OPEN_ID = null; UI.askTime = null; UI.arrive = null; TR = null; m.oninput = m.onchange = null;
+  OPEN_ID = null; UI.askTime = null; UI.arrive = null; UI.bud = false; TR = null; m.oninput = m.onchange = null;
   if (UI.mv) { UI.mv = null; maybeStopGeo(); }
   closeLightbox();
 }
@@ -1479,7 +1617,7 @@ function finishNewTrip(legs, p) {
   if (NT && NT.first) {
     // el primer viaje reemplaza al de ejemplo con el que arranca la app
     S.trip = trip;
-    S.assign = []; S.customWalks = []; S.myPlaces = []; S.legPrefs = {}; S.tickets = []; S.autoPrefs = { excursions: [], must: [] };
+    S.assign = []; S.customWalks = []; S.myPlaces = []; S.legPrefs = {}; S.tickets = []; S.autoPrefs = freshState().autoPrefs; S.budget = freshState().budget;
   } else {
     // un viaje más: el que estaba abierto queda guardado en «Mis viajes» y el estilo de viaje se mantiene
     const st = freshState();
@@ -1587,7 +1725,9 @@ function openWizard() {
     <div class="wdays">${wdays.map(j => `<div class="wday ${j.n ? 'has' : ''}" data-k="${j.k}"><label class="wdhead"><input type="checkbox" class="w_day" value="${j.k}" ${j.on ? 'checked' : ''} onchange="App.wdayNote()">
       <span><b><i style="background:${dayColor(j.k)}"></i>${dlab(j.k)}</b><small>${isMulti() ? esc(cityName(j.city)) + ' · ' : ''}${dayShort(j.k)}</small><em>${!j.n ? 'libre' : !j.mine ? `${j.n} visita${j.n > 1 ? 's' : ''} sugerida${j.n > 1 ? 's' : ''}` : `${j.n} visita${j.n > 1 ? 's' : ''}${j.mine === j.n ? ` seleccionada${j.n > 1 ? 's' : ''}` : ''}`}</em></span></label>
       <div class="wdopts">${j.n ? `<div class="mini-seg wmode" role="group"><button type="button" data-m="fill" class="${j.mode === 'fill' ? 'on' : ''}" onclick="App.wdayMode(${j.k},'fill')">Completar</button><button type="button" data-m="redo" class="${j.mode === 'redo' ? 'on' : ''}" onclick="App.wdayMode(${j.k},'redo')">Replanificar</button></div>` : ''}
-        <label class="wfrom">Desde las <input type="time" class="w_from" id="wf_${j.k}" step="900" value="${j.mode === 'fill' && j.n ? j.fillFrom : j.dayFrom}" onchange="App.wdayNote()"></label></div>${wdTrf(j)}</div>`).join('')}</div>
+        <span class="wtimes"><label class="wfrom">Desde las <input type="time" class="w_from" id="wf_${j.k}" step="900" value="${j.mode === 'fill' && j.n ? j.fillFrom : j.dayFrom}" onchange="App.wdayNote()"></label>
+        <label class="wfrom">Hasta las <input type="time" class="w_until" id="wu_${j.k}" step="900" value="" onchange="App.wdayNote()" aria-label="Hasta las (opcional)"></label></span></div>${wdTrf(j)}</div>`).join('')}</div>
+    <p class="small" style="margin:6px 0 0">${ic('clock', 13)} Con «Desde las» y «Hasta las» elegís cuándo empieza y termina cada día. Si dejás «Hasta las» vacío, el día termina según tu ritmo.</p>
     <p class="small" id="wdaynote" style="margin:6px 0 0"></p>
     <h3>¿Qué te gustaría hacer? <small class="small">(máximo por día, según tus preferencias)</small></h3>
     <div class="wgrid">${AUTO_CATS.filter(k => k !== 'tienda').map(k => `<label class="wcell"><span>${CATS[k].icon} ${CATS[k].plural}</span>${sel(k, per[k])}</label>`).join('')}</div>
@@ -1600,9 +1740,18 @@ function openWizard() {
     <button type="button" id="mustbtn" class="mustbtn" onclick="App.mustToggle()"></button>
     <div id="mustbox"></div>
     <h3>Ritmo de viaje</h3>${tiles('w_pace', PACE_TXT, p.pace, PACE_ICON)}
+    <h3 style="margin-top:18px">Costos <small class="small">(opcional)</small></h3>
+    <label class="wshops"><input type="checkbox" id="w_free" ${S.autoPrefs.freeFirst ? 'checked' : ''}><span><b>${ic('piggy-bank')} Priorizar lo gratuito</b><small>Entre lugares parecidos, elige primero los que no cuestan. Lo imprescindible y tus entradas quedan igual.</small></span></label>
+    <label class="field wcap" style="margin-top:10px"><span>Gasto máximo por día en entradas</span><span class="bamt"><em>${CUR_SYM[getDisplayCur()]}</em><input id="w_cap" type="number" inputmode="decimal" min="0" step="any" placeholder="Sin tope" value="${capShown()}"></span>
+      <small>Para ${S.budget.people} persona${S.budget.people > 1 ? 's' : ''}, en total por día. Cuenta entradas y visitas con costo; no comidas ni traslados. Lo imprescindible y tus entradas ya compradas no se tocan.</small></label>
     <div class="prefnote small">Capacidad para caminar: <b>${fitnessText(p.fitness).toLowerCase()}</b> · ${PRIO_TXT[p.priority]}. <button class="link" onclick="App.close();App.editTripPrefs()">Modificar</button></div>
     <button class="btn block magic" id="wgo" style="margin-top:12px" onclick="App.runWizard()">Generar itinerario</button>`, 'wide');
   renderMust(); wdayNote();
+}
+// Tope de gasto por día que quedó guardado, en la moneda que se muestra ahora
+function capShown() {
+  const c = S.autoPrefs.dayCap; if (!c || !(c.amount > 0)) return '';
+  const cur = getDisplayCur(); return +convert(c.amount, c.cur, cur).toFixed(2);
 }
 // Después de cargar u omitir traslados con el asistente abierto: se actualizan las notas, la hora «Desde las» y las marcas de cada día
 function wizRefreshTrf() {
@@ -1668,6 +1817,10 @@ function runWizard() {
     if (!left.length) { toast('Los días elegidos son de un traslado omitido: cargá el traslado para armarlos'); wdayNote(); return; }
     toast('Los días de un traslado omitido no se arman');
     runWizard(); return;
+  }
+  for (const k of chosen) {   // «Hasta las»: tiene que dejar al menos 1 h 30 min desde que arranca el día
+    const u = $('#wu_' + k), f = windowOf(k).from || 0;
+    if (u && u.value && hm(u.value) < Math.max(hm(wFrom(k)), f) + 90) { toast(`${dlab(k)}: «Hasta las» tiene que ser al menos 1 h 30 min después de «Desde las»`); u.focus(); return; }
   }
   const b = $('#wgo'); if (b) { b.disabled = true; b.textContent = 'Diseñando tu itinerario…'; }
   showThinking();
@@ -1741,7 +1894,12 @@ async function buildWizard(chosen) {
   const pace = (document.querySelector('input[name=w_pace]:checked') || {}).value || 'normal';
   const must = [...WZ.must].filter(id => BY_ID[id]);
   const strictOn = !!($('#w_strict') && $('#w_strict').checked);
-  S.autoPrefs = { excursions, must, strict: strictOn };
+  const freeOn = !!($('#w_free') && $('#w_free').checked);
+  const capV = parseFloat(String(($('#w_cap') || {}).value || '').replace(',', '.'));
+  const dayCap = capV > 0 ? { amount: +capV.toFixed(2), cur: getDisplayCur() } : null;   // por día, para todas las personas, en la moneda que se muestra
+  S.autoPrefs = { excursions, must, strict: strictOn, freeFirst: freeOn, dayCap };
+  const perPersonCap = city => (dayCap ? convert(dayCap.amount, dayCap.cur, isoOfSym(getCity(city).cur)) / S.budget.people : null);   // por persona y en la moneda de la ciudad (lo que mira el armado)
+  const untilUser = k => { const u = $('#wu_' + k); return u && u.value ? hm(u.value) : null; };
   const J = journeys(), cur = S.trip.city, capOf = {};
   const inCity = (id, c) => BY_ID[id] && BY_ID[id].city === c;
   // un armado completo (cada ciudad en sus días). slack = los máximos son una guía: un día puede pasarse un poco para juntar lugares cercanos
@@ -1756,10 +1914,11 @@ async function buildWizard(chosen) {
       // la ciudad que se está mirando usa lo elegido en el formulario; las demás, sus propias preferencias
       const pd = l.city === cur ? perDay : Object.fromEntries(AUTO_CATS.map(k => [k, k === 'tienda' && !shops ? 0 : perDayFrom(profileFor(S, l.city).interests)[k]]));
       ks.forEach(k => { capOf[k] = pd; });
-      const slots = ks.map(k => { const w = windowOf(k); return { from: fromOf[k], until: isFinite(w.until) ? w.until : undefined, keep: fillDays.has(k) ? kept.filter(a => a.day === k).map(a => a.id) : [] }; });
+      const slots = ks.map(k => { const w = windowOf(k), uu = untilUser(k), tu = isFinite(w.until) ? w.until : undefined; return { from: fromOf[k], until: uu == null ? tu : tu == null ? uu : Math.min(tu, uu), keep: fillDays.has(k) ? kept.filter(a => a.day === k).map(a => a.id) : [] }; });
       const legMs = Math.max(1500, Math.round((window.__WZ_MS || budgetMs) * ks.length / totalDays));
       const gen = autoPlanSteps({ start: J[ks[0]].date, dates: ks.map(k => J[k].date), exclude, slots, days: ks.length, perDay: pd, pace, hotel: l.hotel || null,
         excursions: excursions.filter(id => inCity(id, l.city)), must: must.filter(id => inCity(id, l.city)), favs: S.favs.filter(id => inCity(id, l.city)),
+        dayBudget: perPersonCap(l.city), freeBias: freeOn,
         tickets: S.tickets.filter(t => inCity(t.placeId, l.city)), center: { lat: c.center[1], lng: c.center[0] }, slack,
         noFree: ks.map((k, i) => J[k].shared ? i : -1).filter(i => i >= 0), shouldStop: () => !!(THINK && THINK.stop), maxMs: legMs });
       let res;
@@ -2028,10 +2187,18 @@ function openCheckout(id, i) {
     ${tour ? `<p class="small" style="margin:0 0 10px">${ic('bus')} El punto de encuentro y la hora exacta los confirma la empresa después de la reserva.</p>` : ''}
     <div class="paybox">${ic('credit-card')} <b>Pago simulado.</b> En la versión real acá va el pago de la plataforma elegida, sin salir de tu página.</div>
     <div class="total"><span>Total</span><b id="ckTotal"></b></div>
+    <div class="ckapprox small" id="ckApprox"></div>
+    <div class="paynote">${ic('info', 15)} <span>${NOTICE}</span></div>
     <button class="btn block" onclick="App.buy()">Pagar y reservar (simulado)</button>`);
   ckTotal();
+  refreshRates().then(() => { if (CK && $('#ckApprox')) ckTotal(); });
 }
-function ckTotal() { $('#ckTotal').textContent = money(CK.o.price * +$('#ckQty').value); }
+function ckTotal() {
+  const v = CK.o.price * +$('#ckQty').value;
+  $('#ckTotal').textContent = money(v);
+  const from = isoOfSym(getCity(BY_ID[CK.id].city).cur), to = getDisplayCur(), ap = $('#ckApprox');   // lo mismo en la moneda que elegiste (Perfil → Moneda)
+  if (ap) ap.textContent = from !== to ? `≈ ${fmtMoney(convert(v, from, to), to)}` : '';
+}
 function confirmBuy() {
   const date = $('#ckDate').value, time = $('#ckTime').value, qty = +$('#ckQty').value;
   const name = $('#ckName').value.trim(), email = $('#ckEmail').value.trim();
@@ -2738,6 +2905,7 @@ window.App = {
   },
   wdayNote, wdayMode,
   trOpen: openTransfer, trSave, trDelete, trSkip,
+  budget: openBudget, bItem, bSave, bDel, bAmount, bPeople, setCur, bRates, bTog,
   get _plans() { return PLANS; },
   get _wz() { return WZ_LAST; },   // para revisar los recorridos calculados (pruebas)
   // preferencias, ajustes y ciudad

@@ -37,8 +37,33 @@ export function freshState() {
     favs: [],            // ids de lugares favoritos (el armado automático los prefiere un poco)
     myPlaces: [],        // lugares propios: [{ id, city, name, cat, lat, lng, visit, price, desc }]
     notes: {},           // notas propias por lugar: { idDelLugar: 'texto' }
-    autoPrefs: { excursions: [], must: [], strict: false },
+    autoPrefs: { excursions: [], must: [], strict: false, freeFirst: false, dayCap: null },   // freeFirst: priorizar lo gratuito · dayCap: { amount, cur } gasto máximo por día
+    budget: { amount: null, cur: 'USD', people: 1, items: [] },   // Presupuesto (lib/budget.js): lo disponible, personas y gastos cargados a mano
     restOff: true,       // (v13) los restaurantes arrancan ocultos en el mapa
+  };
+}
+
+// Lo que se eligió en el armado automático, saneado (el tope de gasto tiene que ser un importe válido en dólares o euros)
+function cleanAuto(a, base) {
+  const o = { ...base, ...(a && typeof a === 'object' ? a : {}) };
+  const c = o.dayCap;
+  o.freeFirst = o.freeFirst === true;
+  o.dayCap = c && typeof c === 'object' && typeof c.amount === 'number' && isFinite(c.amount) && c.amount > 0 && (c.cur === 'USD' || c.cur === 'EUR') ? { amount: Math.round(c.amount * 100) / 100, cur: c.cur } : null;
+  return o;
+}
+// El presupuesto guardado, saneado (importes finitos y positivos, estados y categorías conocidos)
+const B_CATS = ['alojamiento', 'entradas', 'transporte', 'gastronomia', 'otros'], B_STAT = ['estimado', 'reservado', 'pagado'], B_CURS = ['USD', 'EUR', 'GBP', 'CZK'];
+function cleanBudget(b) {
+  const base = freshState().budget;
+  if (!b || typeof b !== 'object') return base;
+  const num = x => (typeof x === 'number' && isFinite(x) && x > 0 ? Math.round(x * 100) / 100 : null);
+  return {
+    amount: num(b.amount), cur: B_CURS.includes(b.cur) ? b.cur : 'USD',
+    people: Number.isInteger(b.people) && b.people >= 1 && b.people <= 20 ? b.people : 1,
+    items: (Array.isArray(b.items) ? b.items : []).filter(i => i && typeof i === 'object' && num(i.amount)).slice(0, 300).map(i => ({
+      id: String(i.id || 'b' + Math.random().toString(36).slice(2, 8)), cat: B_CATS.includes(i.cat) ? i.cat : 'otros',
+      title: String(i.title || '').slice(0, 60), amount: num(i.amount), cur: B_CURS.includes(i.cur) ? i.cur : 'USD',
+      status: B_STAT.includes(i.status) ? i.status : 'estimado', day: Number.isInteger(i.day) && i.day >= 0 ? i.day : null }))
   };
 }
 
@@ -49,7 +74,7 @@ function normalize(o) {
   for (const [k, v] of Object.entries(o.cityPrefs || {})) cityPrefs[k] = cleanPrefs(v);
   return { ...base, ...o, prefs: cleanPrefs(o.prefs), cityPrefs,
     trip: migrateTrip(o.trip, base.trip), filters: { ...base.filters, ...(o.filters || {}) },
-    autoPrefs: { ...base.autoPrefs, ...(o.autoPrefs || {}) },
+    autoPrefs: cleanAuto(o.autoPrefs, base.autoPrefs), budget: cleanBudget(o.budget),
     favs: Array.isArray(o.favs) ? o.favs.filter(x => typeof x === 'string') : [], myPlaces: Array.isArray(o.myPlaces) ? o.myPlaces : [], notes: o.notes && typeof o.notes === 'object' && !Array.isArray(o.notes) ? o.notes : {},
     // una sola vez: los restaurantes pasan a estar ocultos (como las caminatas)
     ...(o.restOff ? {} : { restOff: true, filters: { ...base.filters, ...(o.filters || {}), restaurante: false } }) };

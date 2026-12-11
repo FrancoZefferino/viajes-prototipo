@@ -1,0 +1,142 @@
+/* Presupuesto del viaje.
+   Todo lo que cuesta algo se junta en «líneas»: {id, cat, title, amount, cur, status, day, src}.
+   Vienen de tres lugares:
+   · las entradas (con importe pagado → pagado; sin importe → reservado, con el precio del lugar si se conoce)
+   · las visitas del itinerario que cuestan algo y todavía no tienen entrada → estimado (precio por persona × personas)
+   · los traslados que tienen costo, y los gastos que carga la persona a mano (alojamiento, comida, etc.)
+   Cada línea está siempre en uno de tres estados: estimado, reservado o pagado. Nunca se mezclan.
+   Los importes se convierten a la moneda elegida (dólar o euro) con la cotización guardada. */
+import { S } from './state.js';
+import { BY_ID } from '../data/index.js';
+import { getCity } from '../data/cities.js';
+import { journeys, dIdx } from './trip.js';
+import { pairByKey } from './transfers.js';
+
+export const B_CATS = [['alojamiento', 'Alojamiento', 'bed-double'], ['entradas', 'Entradas', 'ticket'], ['transporte', 'Transporte', 'train-front'], ['gastronomia', 'Gastronomía', 'utensils'], ['otros', 'Otros', 'wallet']];
+export const B_STATUS = [['estimado', 'Estimado'], ['reservado', 'Reservado'], ['pagado', 'Pagado']];
+export const DISPLAY = ['USD', 'EUR'];                                  // monedas en las que se muestra todo
+export const B_CURS = [['USD', 'US$'], ['EUR', '€'], ['GBP', '£'], ['CZK', 'Kč']];   // monedas en las que se carga un gasto
+export const SYM = { USD: 'US$', EUR: '€', GBP: '£', CZK: 'Kč' };
+const FROM_SYM = { 'US$': 'USD', '$': 'USD', '€': 'EUR', '£': 'GBP', 'Kč': 'CZK' };
+export const isoOfSym = (s, fallback = 'EUR') => FROM_SYM[s] || fallback;
+export const catOf = k => B_CATS.find(c => c[0] === k) || B_CATS[4];
+export const NOTICE = 'El precio es un estimado; la cotización puede variar según tu banco.';
+
+/* ---------- moneda elegida (se guarda en el dispositivo, vale para todos los viajes) ---------- */
+const SKEY = 'viajes-settings-v1';
+export function getDisplayCur() {
+  try { const s = JSON.parse(localStorage.getItem(SKEY)); if (s && DISPLAY.includes(s.cur)) return s.cur; } catch (e) { /* sin ajustes */ }
+  return 'USD';
+}
+export function setDisplayCur(c) {
+  if (!DISPLAY.includes(c)) return;
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(SKEY)) || {}; } catch (e) { s = {}; }
+  s.cur = c;
+  try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch (e) { /* sin lugar */ }
+}
+
+/* ---------- cotizaciones ----------
+   Se piden a Frankfurter (gratis, sin clave; usa las cotizaciones de referencia de bancos centrales) y se guardan en el dispositivo.
+   Sin conexión se usa la última guardada; si nunca hubo, valores de referencia marcados como aproximados. */
+const RKEY = 'viajes-rates-v1';
+const REF = { EUR: 1, USD: 1.15, GBP: 0.86, CZK: 24.5 };     // cuántas unidades de cada moneda vale 1 EUR (solo de respaldo)
+const HOURS = 12;
+export function getRates() {
+  try {
+    const r = JSON.parse(localStorage.getItem(RKEY));
+    if (r && r.rates && r.rates.EUR === 1 && Object.values(r.rates).every(v => typeof v === 'number' && v > 0)) return r;
+  } catch (e) { /* sin cotización guardada */ }
+  return { date: null, fetched: 0, rates: { ...REF }, approx: true };
+}
+const URLS = ['https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD,GBP,CZK', 'https://api.frankfurter.app/latest?from=EUR&to=USD,GBP,CZK'];
+let pending = null, lastFail = 0;
+// Devuelve la cotización vigente; la pide de nuevo si pasaron más de 12 horas (o si force). Si falla, queda la que había
+// (y no se vuelve a intentar durante un minuto, para no pedir en cada pantalla que se dibuja sin conexión).
+export function refreshRates(force) {
+  const cur = getRates();
+  if (!force && cur.fetched && Date.now() - cur.fetched < HOURS * 3600e3) return Promise.resolve(cur);
+  if (!force && Date.now() - lastFail < 60e3) return Promise.resolve(cur);
+  if (pending) return pending;
+  pending = (async () => {
+    for (const u of URLS) {
+      try {
+        const res = await fetch(u, { cache: 'no-store' });
+        if (!res.ok) continue;
+        const j = await res.json();
+        const rates = { EUR: 1, ...j.rates };
+        if (!['USD', 'GBP', 'CZK'].every(k => typeof rates[k] === 'number' && rates[k] > 0)) continue;
+        const r = { date: String(j.date || '').slice(0, 10) || null, fetched: Date.now(), rates, approx: false };
+        try { localStorage.setItem(RKEY, JSON.stringify(r)); } catch (e) { /* sin lugar */ }
+        lastFail = 0;
+        return r;
+      } catch (e) { /* se prueba con el otro servidor */ }
+    }
+    lastFail = Date.now();
+    return cur;
+  })().finally(() => { pending = null; });
+  return pending;
+}
+export function convert(amount, from, to, rates) {
+  if (from === to) return amount;
+  const R = (rates || getRates()).rates;
+  if (!R[from] || !R[to]) return amount;
+  return amount / R[from] * R[to];
+}
+
+/* ---------- líneas ---------- */
+const cityCur = id => isoOfSym(getCity(id).cur);
+const catOfPlace = it => (it.cat === 'restaurante' ? 'gastronomia' : it.cat === 'tienda' ? 'otros' : 'entradas');
+const emptyAmt = () => ({ estimado: 0, reservado: 0, pagado: 0, total: 0 });
+
+// Todo lo que cuesta algo en este viaje, en su moneda original. day: número de día del viaje (o -1 si no es de un día en particular)
+export function lines() {
+  const out = [], B = S.budget || {}, people = B.people || 1, K = S.trip.days || 0;
+  const tk = S.tickets || [];
+  // entradas
+  for (const t of tk) {
+    const it = t.placeId ? BY_ID[t.placeId] : null, day = dIdx(t.date, t.placeId);
+    const title = it ? it.name : (t.provider || 'Entrada');
+    if (t.price > 0) out.push({ id: 'tk' + t.id, cat: 'entradas', title, amount: t.price, cur: isoOfSym(t.cur, it ? cityCur(it.city) : 'EUR'), status: 'pagado', day, src: 'ticket', qty: t.qty || 1 });
+    else if (it && it.price > 0) out.push({ id: 'tk' + t.id, cat: 'entradas', title, amount: it.price * (t.qty || 1), cur: cityCur(it.city), status: 'reservado', day, src: 'ticket', qty: t.qty || 1 });
+  }
+  // visitas del itinerario con costo y sin entrada ese día
+  for (const a of S.assign || []) {
+    if (a.day >= K) continue;
+    const it = BY_ID[a.id];
+    if (!it || !(it.price > 0)) continue;
+    if (tk.some(t => t.placeId === a.id && dIdx(t.date, t.placeId) === a.day)) continue;
+    out.push({ id: 'as' + a.uid, cat: catOfPlace(it), title: it.name, amount: it.price * people, cur: cityCur(it.city), status: 'estimado', day: a.day, src: 'place', qty: people });
+  }
+  // traslados con costo
+  for (const [key, t] of Object.entries(S.transfers || {})) {
+    if (!t || t.skip || !(t.price > 0)) continue;
+    const p = pairByKey(key); if (!p) continue;
+    const j = journeys().find(x => x.date === p.from.end && x.city === p.from.city);
+    out.push({ id: 'tr' + key, cat: 'transporte', title: `${getCity(p.from.city).name} → ${getCity(p.to.city).name}`, amount: t.price, cur: B_CURS.some(c => c[0] === t.cur) ? t.cur : 'EUR',
+      status: B_STATUS.some(s => s[0] === t.pstatus) ? t.pstatus : 'reservado', day: j ? j.k : -1, src: 'transfer', key });
+  }
+  // gastos cargados a mano
+  for (const i of B.items || []) out.push({ id: i.id, cat: i.cat, title: i.title || catOf(i.cat)[1], amount: i.amount, cur: i.cur, status: i.status, day: i.day != null && i.day < K ? i.day : -1, src: 'manual' });
+  return out;
+}
+
+// Suma las líneas en la moneda elegida: total, por categoría y por día; siempre separado en estimado, reservado y pagado
+export function summarize(ls, to, rates) {
+  const tot = emptyAmt(), cat = {}, day = {}, none = emptyAmt();
+  B_CATS.forEach(c => { cat[c[0]] = emptyAmt(); });
+  const add = (o, st, v) => { o[st] += v; o.total += v; };
+  for (const l of ls) {
+    const v = convert(l.amount, l.cur, to, rates);
+    add(tot, l.status, v); add(cat[l.cat] || cat.otros, l.status, v);
+    if (l.day >= 0) add(day[l.day] || (day[l.day] = emptyAmt()), l.status, v); else add(none, l.status, v);
+  }
+  return { total: tot, cat, day, none, n: ls.length };
+}
+
+// Lo que se ve en pantalla: «US$ 1.234» (importes en números redondos: son estimados) y, solo si es menos de 10, con centavos («US$ 4,80»)
+export function fmtMoney(v, cur) {
+  const big = Math.abs(v) >= 10;
+  const s = (big ? Math.round(v) : Math.round(v * 100) / 100).toLocaleString('es-UY', big ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return (SYM[cur] || cur) + ' ' + s;
+}

@@ -18,6 +18,23 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
 
+## Qué hay de nuevo en la v38
+
+**Presupuesto.** En *Mi viaje* y en *Inicio* hay una tarjeta de Presupuesto; al tocarla se abre el detalle:
+
+- **Siempre separado en tres estados**: *estimado* (lo que calculás gastar), *reservado* y *pagado*. Total del viaje, **por categoría** (alojamiento, entradas, transporte, gastronomía, otros) y **por día**, con el detalle de cada gasto.
+- Se arma solo con lo que ya cargaste: las **entradas** (con importe → pagado; sin importe → reservado, con el precio del lugar si se conoce), las **visitas del itinerario con precio** que todavía no tienen entrada (precio por persona × personas que viajan → estimado) y los **traslados con costo** (campo nuevo, opcional, en el formulario del traslado). Lo demás (hotel, comidas, taxis…) lo sumás con **Agregar gasto**.
+- **Presupuesto disponible** y **personas que viajan**: la tarjeta dice cuánto te queda o por cuánto te pasás.
+- **Moneda**: todo se ve en **dólares o euros** (Perfil → Moneda, o el selector dentro del presupuesto). La cotización se pide gratis a Frankfurter (sin clave), se guarda en el dispositivo y se renueva pasadas 12 horas; sin conexión se usa la última guardada (o una aproximada, avisando).
+- En el **pago** (simulado) se ve el equivalente en la moneda elegida y el cartel *«El precio es un estimado; la cotización puede variar según tu banco.»*
+- Corrección: el selector de moneda de las entradas incluye la **corona checa** (Praga).
+
+**Armado automático — extras** (todos opcionales; sin tocarlos el armado da exactamente lo mismo que antes):
+
+- **Hasta las…** por día (además de «Desde las…»): el día termina a esa hora (mínimo 1 h 30 min después del inicio).
+- **Priorizar lo gratuito**: entre lugares parecidos elige primero los que no cuestan (prioridad suave, como los favoritos; lo imprescindible y tus entradas quedan igual).
+- **Gasto máximo por día en entradas**: para todas las personas, en la moneda elegida. Lo que elige el armado no lo pasa; lo imprescindible y lo que ya tenés con entrada no se tocan (si por eso un día lo pasa, te lo avisa). No cuenta comidas ni traslados.
+
 ## Qué hay de nuevo en la v37
 
 **Favoritos, filtros y fichas.** Explorar ahora ayuda a decidir más rápido:
