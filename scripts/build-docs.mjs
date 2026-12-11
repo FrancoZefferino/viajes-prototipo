@@ -1,6 +1,6 @@
 // Genera la versión estática en /docs (la que publica GitHub Pages).
 // Uso:  npm run build:docs
-// Junta todo el código en un solo archivo (docs/app.js) y deja MapLibre cargándose desde un CDN.
+// Junta todo el código en un solo archivo (docs/app.js). MapLibre va guardado dentro de la app (public/vendor → docs/vendor), sin CDN.
 import { build } from 'esbuild';
 import fs from 'node:fs';
 
@@ -36,6 +36,8 @@ if (fs.existsSync(pub)) fs.cpSync(pub, out, { recursive: true });   // incluye /
 {
   const html = fs.readFileSync(out + 'index.html', 'utf8');
   const version = (/APP_VERSION\s*=\s*'([^']+)'/.exec(fs.readFileSync(root + 'src/version.js', 'utf8')) || [])[1] || '0';
+  // la página tiene que apuntar al código de ESTA versión: si no, el service worker nunca podría guardar una versión coherente
+  if (!html.includes('app.js?v=' + version) || !html.includes('style.css?v=' + version)) throw new Error('docs/index.html no apunta a app.js?v=' + version + ' / style.css?v=' + version);
   const own = new Set(['./', 'index.html', 'logo-96.png', 'logo-192.png']);
   const cdn = new Set();
   for (const m of html.matchAll(/(?:href|src)="([^"#]+)"/g)) {

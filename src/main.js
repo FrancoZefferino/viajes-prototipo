@@ -17,7 +17,7 @@ import { active as activeTransfers, pairs, recOf, setTransfer, arrDates, arrDate
 import { requestRoute, setOnUpdate, geocode, routeInfo, routeStatus, retryIn, forgetFail } from './lib/routing.js';
 import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, esc, distKm } from './lib/utils.js';
 import { loadPhotos, setPhotoCity, loadThumbs, thumbOf, cityPhotoOf, loadCityPhoto } from './lib/photos.js';
-import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity, setMe, flyMe } from './map.js';
+import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity, setMe, flyMe, mapProblem } from './map.js';
 import { putFile, getFile, urlOf, delFiles, allKeys, forgetUrls, fileAgeMs, kindOfFile, sizeTxt, MAX_MB } from './lib/attach.js';
 import { buildIcs, saveIcs } from './lib/ics.js';
 import { B_CATS, B_STATUS, B_CURS, DISPLAY, SYM as CUR_SYM, NOTICE, catOf, isoOfSym, getDisplayCur, setDisplayCur, getRates, refreshRates, convert, lines as budgetLines, summarize, fmtMoney, fmtExact, fxNow, refOfK, expenseDay, upgradeBudget, unknownPrices, placesNeedingTicket } from './lib/budget.js';
@@ -1062,7 +1062,7 @@ function appCard() {
 }
 function appCardLoad() {
   if (!$('#offchip')) return;
-  offlineInfo().then(o => { const c = $('#offchip'); if (c) c.textContent = !o.supported ? 'No disponible' : o.ready ? 'Lista' : 'Preparando'; });
+  offlineInfo().then(o => { const c = $('#offchip'); if (c) c.textContent = !o.supported ? 'No disponible' : o.ready ? 'Lista' : o.state === 'incompleto' || o.state === 'sin-respuesta' ? 'Incompleta' : o.state === 'otra-version' ? 'Actualizando' : 'Preparando'; });
 }
 function openAppInfo(kind) {
   const close = `<div class="stack" style="margin-top:14px"><button class="btn block line" onclick="App.close()">Cerrar</button></div>`;
@@ -1086,9 +1086,11 @@ function openAppInfo(kind) {
 }
 async function drawOffline() {
   const o = await offlineInfo(), el = $('#offbody'); if (!el) return;
-  const st = !o.supported ? ['no', 'No disponible en este navegador'] : o.ready ? ['ok', 'Lista para usar sin internet'] : ['wait', 'Todavía se está preparando: abrí la app una vez con conexión y esperá unos segundos'];
+  const WAITMSG = { 'sin-sw': 'Todavía no se preparó: abrí la app una vez con conexión y esperá unos segundos', instalando: 'Se está preparando: esperá unos segundos con conexión', 'sin-control': 'Se está preparando: cerrá y volvé a abrir la app con conexión', 'otra-version': 'Se está guardando una versión nueva. Hasta que termine, sin internet se usa la anterior', incompleto: 'Falta guardar algunos archivos de la app: tocá «Actualizar lo guardado» con conexión', 'sin-respuesta': 'No pude comprobar lo guardado: tocá «Actualizar lo guardado»' };
+  const st = !o.supported ? ['no', 'No disponible en este navegador'] : o.ready ? ['ok', 'Lista para usar sin internet'] : ['wait', WAITMSG[o.state] || WAITMSG['sin-sw']];
+  const mapWarn = o.supported && (!o.map || mapProblem() === 'lib') ? '<p class="small"><b>El mapa no está disponible ahora.</b> Inicio, tu itinerario, el presupuesto y tus entradas funcionan igual.</p>' : '';
   el.innerHTML = `<div class="offst ${st[0]}">${ic(st[0] === 'ok' ? 'circle-check' : st[0] === 'wait' ? 'hourglass' : 'circle-x', 20)}<b>${st[1]}</b></div>
-    <p class="small">Sin internet podés ver tu itinerario, tus entradas, tu presupuesto y el Modo Viaje. El mapa y las fotos se ven en las zonas que ya abriste con conexión: no bajamos mapas enteros.</p>
+    ${mapWarn}<p class="small">Sin internet podés ver tu itinerario, tus entradas, tu presupuesto y el Modo Viaje. El mapa y las fotos se ven en las zonas que ya abriste con conexión: no bajamos mapas enteros.</p>
     ${o.supported ? `<ul class="offlist"><li>La app: <b>${o.files}</b> archivos</li><li>Pedacitos de mapa que ya viste: <b>${o.tiles}</b></li><li>Fotos que ya viste: <b>${o.photos}</b></li>${o.bytes != null ? `<li>Ocupa en total: <b>${mb(o.bytes)}</b></li>` : ''}</ul>` : ''}
     <p class="small">Necesitan internet: la cotización del presupuesto, las rutas a pie nuevas, buscar direcciones, comprar entradas y las fotos que todavía no abriste.</p>
     <p class="small">Para que el teléfono no borre lo guardado, agregá Easy Tripsy a tu pantalla de inicio.</p>
@@ -3259,7 +3261,14 @@ window.App = {
   async shSend() { try { await navigator.share({ title: tripTitle(), url: SH.link }); } catch (e) { /* cancelado */ } },
   shImport: importShared, shClose() { VW = null; clearHash(); closeModal(true); },
   appInfo: openAppInfo, bkSave: saveBackup, bkPick: pickBackup,
-  async offRefresh() { toast('Actualizando…', 6000); const n = await refreshOffline(); toast(n < 0 ? 'No pude actualizar: revisá tu conexión' : 'Listo: la app y sus archivos están al día'); drawOffline(); appCardLoad(); },
+  async offRefresh() {
+    toast('Actualizando…', 6000);
+    const x = await refreshOffline();
+    const MSG = { 'al-dia': 'Listo: la app está al día y completa en tu teléfono', incompleto: `No pude completar la app: faltan ${x.falta || 'algunos'} archivos. Probá de nuevo con mejor conexión`, fallo: 'No pude bajar la versión nueva completa: sigue la anterior, que funciona. Probá de nuevo con mejor conexión', tarda: 'La versión nueva todavía se está bajando: probá de nuevo en un rato', 'sin-red': 'No pude actualizar: revisá tu conexión', 'sin-sw': 'Todavía no se preparó para usar sin internet: abrí la app con conexión y esperá unos segundos', 'sin-respuesta': 'No pude comprobar lo guardado: probá de nuevo', 'otra-version': 'Ya hay una versión nueva guardada' };
+    if (x.r === 'actualizada' || x.r === 'otra-version') { toast('La versión nueva ya está guardada'); openDialog({ icon: ic('refresh-cw', 26), title: 'Hay una versión nueva', text: 'Ya quedó guardada completa en tu teléfono. Recargá la app para usarla. Tus viajes no se tocan.', yes: 'Recargar', no: 'Después', onYes: () => location.reload() }); }
+    else toast(MSG[x.r] || MSG['sin-respuesta'], x.r === 'al-dia' ? 2600 : 5200);
+    drawOffline(); appCardLoad();
+  },
   async offClear() { await clearViewed(); toast('Borré el mapa y las fotos guardados'); drawOffline(); },
   offReset() { openDialog({ icon: ic('refresh-cw', 26), danger: true, title: '¿Restablecer lo guardado?', text: 'Se borra todo lo guardado para usar sin conexión y se vuelve a preparar la próxima vez que abras la app con internet. Tus viajes no se tocan.', yes: 'Restablecer', no: 'Cancelar', onYes: async () => { await resetOffline(); toast('Listo. Se vuelve a preparar al abrir la app con conexión.', 4200); drawOffline(); appCardLoad(); } }); },
   get _plans() { return PLANS; },

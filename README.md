@@ -18,6 +18,17 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
 
+## Qué hay de nuevo en la v45 (sin conexión)
+
+Corrige las incidencias 21, 22, 23 y 24.
+
+- **El mapa viene dentro de la app** (MapLibre 5.6.0 en `vendor/`, guardado con el resto para usar sin internet). Si aun así el mapa no carga, la app arranca igual: Inicio, itinerario, presupuesto y entradas funcionan y el mapa muestra un aviso con el motivo. Si falta solo el fondo (sin conexión y nunca visto), los lugares y recorridos se ven igual y se reintenta al volver internet.
+- **«Lista para usar sin internet» se comprueba de verdad**: hay un service worker activo que controla la app, es de la misma versión que el código que corre y tiene guardados todos los archivos esenciales (incluido MapLibre). Si falta algo, dice qué pasa («Incompleta», «Actualizando», «Preparando») y «Actualizar lo guardado» lo completa.
+- **Un error del servidor no pisa lo guardado**: con HTTP 5xx, 408 o 429 se muestra lo guardado; un 404/401/403 se muestra tal cual (no se guarda ni borra nada). Nunca se guarda un error, y todo lo que se guarda va atado a `waitUntil`.
+- **Cada app guarda lo suyo con su ruta en el nombre** (`et:/ruta/:…`): «Restablecer», `?nosw` y «Borrar mapa y fotos» solo tocan el registro y los cachés de esta app, no los de otra app del mismo dominio. Lo que dejaron las versiones anteriores (mapa, fotos, fichas ya vistos) se pasa al lugar nuevo y se retira lo viejo.
+- **Actualización entera o nada**: la versión nueva se baja a su propio lugar, se revisa archivo por archivo (y que la página sea de esa versión) y recién entonces se marca como lista y reemplaza a la anterior. Si se corta, o el despliegue está a medias, sigue la anterior intacta. La página nueva no se mezcla con archivos viejos, y «Actualizar lo guardado» ya no dice «al día» si no lo está: informa si falló, si falta algo o si hay una versión nueva lista para recargar.
+- Pruebas nuevas: `tests/unit/sw.test.mjs` (54, el service worker con cachés y red simulados) y `tests/browser/t30.py` (navegador real: 503, dos apps en el mismo dominio, instalación cortada, despliegue a medias, mapa que no carga); `t25.py` quedó al día.
+
 ## Qué hay de nuevo en la v44 (Modo Viaje)
 
 Corrige las incidencias 11, 18/31 y 32.

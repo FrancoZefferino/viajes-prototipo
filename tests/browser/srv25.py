@@ -1,7 +1,8 @@
 # Servidores de prueba para el modo sin conexión: la app (5241), un «CDN» (5242), mapa (5244), fotos (5245) y datos (5246).
-import http.server, socketserver, threading, os, sys, time, json
+import http.server, socketserver, threading, os, sys, time, json, re
 DOCS='/home/claude/viajes-prototipo/docs'; ML='/tmp/mlpkg/package/dist'
-SWVER=os.environ.get('SWVER','39'); SLOW=float(os.environ.get('SLOW','0'))
+CUR=re.search(r'const VERSION = "(\d+)"', open(DOCS+'/sw.js').read()).group(1)
+SWVER=os.environ.get('SWVER',CUR); SLOW=float(os.environ.get('SLOW','0'))
 CNT={'style':0,'api':0}
 class H(http.server.BaseHTTPRequestHandler):
     def log_message(self,*a): pass
@@ -20,10 +21,10 @@ class H(http.server.BaseHTTPRequestHandler):
             data=open(f,'rb').read()
             if path=='/index.html':
                 if SLOW: time.sleep(SLOW)
-                data=data.replace(b'https://unpkg.com/maplibre-gl@5.6.0/dist/', b'http://localhost:5242/ml/')
+                if SWVER!=CUR: data=data.replace(('?v='+CUR).encode(), ('?v='+SWVER).encode())
             if path=='/sw.js':
                 data=data.replace(b'https://unpkg.com/maplibre-gl@5.6.0/dist/', b'http://localhost:5242/ml/').replace(b"['tiles.openfreemap.org']", b"['localhost:5244']").replace(b"['upload.wikimedia.org']", b"['localhost:5245']").replace(b"['en.wikipedia.org']", b"['localhost:5246']")
-                data=data.replace(b'const VERSION = "39"', ('const VERSION = "%s"'%SWVER).encode()).replace(b'[MAP]: 1200', b'[MAP]: 30')
+                data=data.replace(('const VERSION = "%s"'%CUR).encode(), ('const VERSION = "%s"'%SWVER).encode()).replace(b'[MAP]: 1200', b'[MAP]: 30')
             ct={'html':'text/html','js':'text/javascript','css':'text/css','png':'image/png','jpg':'image/jpeg','woff2':'font/woff2','webmanifest':'application/manifest+json'}.get(f.rsplit('.',1)[-1],'application/octet-stream')
             return self.send(200,data,ct)
         if port==5242:

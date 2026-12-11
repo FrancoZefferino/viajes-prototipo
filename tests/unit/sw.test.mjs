@@ -1,0 +1,270 @@
+// Service worker (incidencias 22, 23, 24): se carga public/sw.js en un entorno falso (cachés, fetch y eventos controlados)
+import { t, done } from './fakeenv.mjs';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const SRC = fs.readFileSync(process.env.SW_SRC || new URL('../../public/sw.js', import.meta.url), 'utf8');
+const ORIGIN = 'https://x.test';
+const norm = r => (typeof r === 'string' ? r : r.url);
+const noQ = u => u.split('?')[0];
+
+class FakeCache {
+  constructor() { this.m = new Map(); }
+  async match(req, o = {}) {
+    const u = norm(req);
+    if (this.m.has(u)) return this.m.get(u).clone();
+    if (o.ignoreSearch) for (const [k, v] of this.m) if (noQ(k) === noQ(u)) return v.clone();
+    return undefined;
+  }
+  async put(req, res) { if (res.status === 206) throw new TypeError('206'); this.m.set(norm(req), res.clone()); }
+  async add(req) { const r = await FakeCache.fetch(req); if (!r.ok) throw new TypeError('add ' + r.status); await this.put(req, r); }   // (solo lo usan versiones anteriores del worker)
+  async keys() { return [...this.m.keys()].map(u => new Request(u)); }
+  async delete(req) { return this.m.delete(norm(req)); }
+}
+function mkCaches() {
+  const maps = new Map();
+  return {
+    maps,
+    async open(n) { if (!maps.has(n)) maps.set(n, new FakeCache()); return maps.get(n); },
+    async has(n) { return maps.has(n); },
+    async keys() { return [...maps.keys()]; },
+    async delete(n) { return maps.delete(n); },
+  };
+}
+const html = v => `<html><script src="app.js?v=${v}"></script></html>`;
+
+// Arma un entorno: { run(type) , fetchEv(url, init), caches, net (rutas), sw (el contexto) }
+function env({ root = '/app/', version = '9', files, net = {} } = {}) {
+  files = files || ['./', 'index.html', 'manifest.webmanifest', 'app.js?v=' + version, 'style.css?v=' + version, 'vendor/ml.js?v=1'];
+  const src = SRC.replace("'__VERSION__'", JSON.stringify(version)).replace('= __FILES__;', '= ' + JSON.stringify(files) + ';').replace('= __CDN__;', '= [];');
+  const listeners = {}, caches = mkCaches(), log = [];
+  const e = { caches, net, log, calls: { skip: 0, claim: 0 }, listeners };
+  const routes = { ...net };
+  e.routes = routes;
+  const doFetch = async input => {
+    const url = norm(input); log.push(url);
+    const r = routes[url] !== undefined ? routes[url] : routes[url.replace(ORIGIN, '')];
+    const res = typeof r === 'function' ? await r(url) : r;
+    if (res === undefined) return new Response('no', { status: 404 });
+    if (res instanceof Error) throw res;
+    if (res && res.delay) await new Promise(ok => setTimeout(ok, res.delay));
+    if (res && res.err) throw new TypeError('Failed to fetch');
+    return new Response(res.body !== undefined ? res.body : 'ok', { status: res.status || 200, headers: res.headers || {} });
+  };
+  FakeCache.fetch = doFetch;
+  const self = {
+    location: new URL(ORIGIN + root + 'sw.js'),
+    addEventListener: (type, fn) => { (listeners[type] = listeners[type] || []).push(fn); },
+    skipWaiting: async () => { e.calls.skip++; },
+    clients: { claim: async () => { e.calls.claim++; } },
+  };
+  const ctx = vm.createContext({ self, caches, fetch: doFetch, Request, Response, URL, setTimeout: (f, ms) => setTimeout(f, ms >= 4000 ? 60 : ms), clearTimeout, console, Promise, JSON, Set, Map, Error, TypeError, Object, Math });
+  vm.runInContext(src, ctx);
+  e.dispatch = async (type, extra = {}) => {
+    const ev = { waits: [], ...extra, waitUntil(p) { this.waits.push(p); }, respondWith(p) { this.p = Promise.resolve(p); this.responded = true; } };
+    for (const fn of listeners[type] || []) fn(ev);
+    return ev;
+  };
+  e.install = async () => { const ev = await e.dispatch('install'); await Promise.all(ev.waits); };
+  e.activate = async () => { const ev = await e.dispatch('activate'); await Promise.all(ev.waits); };
+  e.fetchEv = async (path, init = {}) => {
+    const url = path.startsWith('http') ? path : ORIGIN + root + path;
+    const ev = await e.dispatch('fetch', { request: { url, method: 'GET', mode: init.mode || 'cors', destination: init.destination || '' } });
+    if (!ev.responded) return { ev, ignored: true };
+    let res, err = null;
+    try { res = await ev.p; } catch (x) { err = x; }
+    await Promise.all(ev.waits);
+    return { ev, res, err, text: res && res.body !== undefined ? await res.clone().text().catch(() => null) : null };
+  };
+  e.msg = async data => {
+    let out; const ev = await e.dispatch('message', { data, ports: [{ postMessage: v => { out = v; } }] });
+    await Promise.all(ev.waits); return out;
+  };
+  return e;
+}
+const A = v => ({ [ORIGIN + '/app/']: { body: html(v) }, [ORIGIN + '/app/index.html']: { body: html(v) }, [ORIGIN + '/app/manifest.webmanifest']: { body: '{}' }, [ORIGIN + '/app/app.js?v=' + v]: { body: 'js' + v }, [ORIGIN + '/app/style.css?v=' + v]: { body: 'css' }, [ORIGIN + '/app/vendor/ml.js?v=1']: { body: 'ml' } });
+const SH = v => 'et:/app/:shell-' + v;
+const names = e => e.caches.keys();
+const ents = async (e, n) => (await (await e.caches.open(n)).keys()).map(r => r.url.replace(ORIGIN, ''));
+const txt = async (e, n, p) => { const r = await (await e.caches.open(n)).match(ORIGIN + p); return r ? r.text() : null; };
+
+// ======================= 24: instalación entera o nada =======================
+{
+  const e = env({ net: A('9') });
+  await e.install();
+  const ks = await names(e);
+  t(ks.includes(SH('9')), '24: la versión se guarda en su propio lugar (et:/ruta/:shell-9)', ks);
+  const en = await ents(e, SH('9'));
+  t(en.length === 7 && en.includes('/app/__listo__'), '24: 6 archivos + la marca «versión entera»', en);
+  t(e.calls.skip === 1, '24: recién entera se pide pasar a usarla');
+}
+{
+  const e = env({ net: A('9') });
+  // había una versión anterior entera
+  const old = await e.caches.open(SH('8')); await old.put(ORIGIN + '/app/index.html', new Response(html('8'))); await old.put(ORIGIN + '/app/__listo__', new Response('{}'));
+  e.routes[ORIGIN + '/app/app.js?v=9'] = { status: 500 };
+  let err = null; try { await e.install(); } catch (x) { err = x; }
+  t(!!err, '24: si un archivo falla, la instalación de la versión nueva falla', err && err.message);
+  t(!(await names(e)).includes(SH('9')), '24: no queda la versión nueva a medias', await names(e));
+  t((await ents(e, SH('8'))).length === 2 && e.calls.skip === 0, '24: la versión anterior queda intacta y no se reemplaza');
+  // una conexión que se corta en el medio
+  e.routes[ORIGIN + '/app/app.js?v=9'] = { err: true }; err = null; try { await e.install(); } catch (x) { err = x; }
+  t(!!err && !(await names(e)).includes(SH('9')), '24: conexión cortada a la mitad: tampoco queda a medias');
+}
+{
+  const e = env({ net: { ...A('9'), [ORIGIN + '/app/index.html']: { body: html('8') }, [ORIGIN + '/app/']: { body: html('8') } } });
+  let err = null; try { await e.install(); } catch (x) { err = x; }
+  t(!!err && !(await names(e)).includes(SH('9')), '24: si la página que baja es de otra versión (despliegue a medias), no se instala', err && err.message);
+}
+{
+  // restos de un intento viejo que se cortó: se descartan al reintentar
+  const e = env({ net: A('9') });
+  const half = await e.caches.open(SH('9')); await half.put(ORIGIN + '/app/app.js?v=9', new Response('viejo'));
+  await e.install();
+  t((await txt(e, SH('9'), '/app/app.js?v=9')) === 'js9', '24: se reintenta desde cero (no se aprovecha lo que quedó a medias)');
+}
+// activar: la anterior se suelta solo si la nueva está entera
+{
+  const e = env({ net: A('9') });
+  const old = await e.caches.open(SH('8')); await old.put(ORIGIN + '/app/index.html', new Response(html('8'))); await old.put(ORIGIN + '/app/__listo__', new Response('{}'));
+  await e.install(); await e.activate();
+  const ks = await names(e);
+  t(!ks.includes(SH('8')) && ks.includes(SH('9')) && e.calls.claim === 1, '24: al activar, se suelta la versión anterior y se toma el control', ks);
+}
+{
+  const e = env({ net: A('9') });
+  const old = await e.caches.open(SH('8')); await old.put(ORIGIN + '/app/index.html', new Response(html('8'))); await old.put(ORIGIN + '/app/__listo__', new Response('{}'));
+  const half = await e.caches.open(SH('9')); await half.put(ORIGIN + '/app/index.html', new Response(html('9')));   // sin marca
+  await e.activate();
+  t((await names(e)).includes(SH('8')), '24: si la nueva NO está entera, la anterior no se borra');
+}
+
+// ======================= 23: nombres con la ruta, migración de los viejos =======================
+{
+  const e = env({ net: A('9') });
+  const mk = async (n, ...u) => { const c = await e.caches.open(n); for (const x of u) await c.put(ORIGIN + x, new Response('v:' + x)); };
+  await mk('et-shell-8', '/index.html'); await mk('et-ext-v1', '/x.js');
+  await mk('et-map-v1', '/9/1/1.pbf', '/9/1/2.pbf'); await mk('et-img-v1', '/a.jpg'); await mk('et-api-v1', '/w/api.php?x=1');
+  await mk('otro-sitio-cache', '/z'); await mk('et-algo-propio', '/z'); await mk('et:/otra-app/:map-v1', '/9/9/9.pbf'); await mk(SH('7'), '/viejo');
+  await e.install(); await e.activate();
+  const ks = await names(e);
+  t(!ks.some(k => /^et-(shell-|ext-v1$|map-v1$|img-v1$|api-v1$)/.test(k)), '23: los cachés viejos sin ruta se retiran', ks);
+  t(ks.includes('otro-sitio-cache') && ks.includes('et-algo-propio') && ks.includes('et:/otra-app/:map-v1'), '23: lo de otros sitios/apps no se toca', ks);
+  t((await ents(e, 'et:/app/:map-v1')).length === 2 && (await ents(e, 'et:/app/:img-v1')).length === 1 && (await ents(e, 'et:/app/:api-v1')).length === 1, '23: lo que ya habías visto (mapa, fotos, fichas) pasa al lugar nuevo', await names(e));
+  t(!ks.includes(SH('7')), '23: sus propias versiones anteriores sí se sueltan');
+  t((await ents(e, 'et:/otra-app/:map-v1')).length === 1, '23: el mapa guardado de otra ruta queda como estaba');
+}
+{
+  // dos apps en el mismo dominio, cada una en su ruta: los nombres no se pisan
+  const a = env({ root: '/a/', net: Object.fromEntries(Object.entries(A('9')).map(([k, v]) => [k.replace('/app/', '/a/'), v])) });
+  await a.install();
+  t((await names(a)).every(k => k.startsWith('et:/a/:')), '23: todo lo que guarda lleva la ruta de la app', await names(a));
+  const r = await a.fetchEv(ORIGIN + '/b/app.js?v=9');
+  t(r.ignored === true, '23: pedidos de otra ruta del mismo dominio no se atienden');
+}
+
+// ======================= 22: errores del servidor =======================
+async function ready(extra = {}) {
+  const e = env({ net: { ...A('9'), ...extra } });
+  await e.install(); await e.activate();
+  return e;
+}
+{
+  const e = await ready();
+  const idx0 = await txt(e, SH('9'), '/app/index.html');
+  // la página: 503 → lo guardado
+  e.routes[ORIGIN + '/app/'] = { status: 503, body: 'Service Unavailable' };
+  let r = await e.fetchEv('', { mode: 'navigate' });
+  t(r.res.status === 200 && r.text === html('9'), '22: página con HTTP 503 → se muestra lo guardado', r.text);
+  t((await txt(e, SH('9'), '/app/index.html')) === idx0, '22: el 503 no se guarda ni pisa lo guardado');
+  for (const code of [500, 502, 504, 408, 429]) { e.routes[ORIGIN + '/app/'] = { status: code, body: 'x' }; r = await e.fetchEv('', { mode: 'navigate' }); t(r.res.status === 200 && r.text === html('9'), `22: página con HTTP ${code} → lo guardado`); }
+  e.routes[ORIGIN + '/app/'] = { err: true }; r = await e.fetchEv('', { mode: 'navigate' });
+  t(r.res.status === 200 && r.text === html('9'), '22: página sin internet → lo guardado');
+  e.routes[ORIGIN + '/app/'] = { delay: 400, body: html('9') }; r = await e.fetchEv('', { mode: 'navigate' });
+  t(r.res.status === 200 && r.text === html('9'), '22: página con internet lenta → lo guardado');
+  // 404: tal cual, sin guardar ni borrar
+  e.routes[ORIGIN + '/app/'] = { status: 404, body: 'nada' }; r = await e.fetchEv('', { mode: 'navigate' });
+  t(r.res.status === 404 && (await txt(e, SH('9'), '/app/index.html')) === idx0, '22: 404 se muestra tal cual, no se guarda y no borra lo guardado', r.res.status);
+  // página de una versión nueva: se muestra pero NO se mezcla con lo guardado
+  e.routes[ORIGIN + '/app/'] = { body: html('10') }; r = await e.fetchEv('', { mode: 'navigate' });
+  t(r.text === html('10') && (await txt(e, SH('9'), '/app/index.html')) === idx0, '22/24: la página de una versión nueva se muestra pero no pisa la guardada (no mezcla versiones)');
+  // misma versión: se refresca y queda atado al evento
+  e.routes[ORIGIN + '/app/'] = { body: html('9') + '<!--n-->' }; r = await e.fetchEv('', { mode: 'navigate' });
+  t(r.ev.waits.length >= 1 && (await txt(e, SH('9'), '/app/index.html')) === html('9') + '<!--n-->', '22: guardar la página va atado a waitUntil', r.ev.waits.length);
+  // sin nada guardado y con 503: se devuelve el 503 (no se inventa)
+  const f = env({ net: { [ORIGIN + '/app/']: { status: 503, body: 'caído' } } });
+  r = await f.fetchEv('', { mode: 'navigate' });
+  t(r.res.status === 503, '22: sin nada guardado y con 503, se devuelve el 503 real', r.res && r.res.status);
+}
+{
+  const e = await ready();
+  // archivos propios sin versión (manifest)
+  e.routes[ORIGIN + '/app/manifest.webmanifest'] = { status: 503, body: 'err' };
+  let r = await e.fetchEv('manifest.webmanifest');
+  t(r.res.status === 200 && r.text === '{}', '22: archivo propio con 503 → lo guardado', r.res.status);
+  t((await txt(e, SH('9'), '/app/manifest.webmanifest')) === '{}', '22: el error no se guarda');
+  e.routes[ORIGIN + '/app/manifest.webmanifest'] = { body: '{"n":1}' }; r = await e.fetchEv('manifest.webmanifest');
+  t(r.ev.waits.length >= 1 && (await txt(e, SH('9'), '/app/manifest.webmanifest')) === '{"n":1}', '22: lo nuevo que llega se guarda atado a waitUntil');
+  e.routes[ORIGIN + '/app/legal/x.html'] = { status: 404, body: 'no' }; r = await e.fetchEv('legal/x.html');
+  t(r.res.status === 404 && !(await ents(e, SH('9'))).includes('/app/legal/x.html'), '22: 404 de un archivo: se muestra y no se guarda');
+  e.routes[ORIGIN + '/app/legal/y.html'] = { status: 403, body: 'no' }; r = await e.fetchEv('legal/y.html');
+  t(r.res.status === 403 && !(await ents(e, SH('9'))).includes('/app/legal/y.html'), '22: 401/403 (sin permiso): se muestra y no se guarda');
+  e.routes[ORIGIN + '/app/legal/z.html'] = { status: 503, body: 'no' }; r = await e.fetchEv('legal/z.html');
+  t(r.res.status === 503 && !(await ents(e, SH('9'))).includes('/app/legal/z.html'), '22: 503 de algo que nunca se guardó: se devuelve el 503 y no se guarda');
+  // archivos con versión: primero lo guardado; los de otra versión no se mezclan
+  e.log.length = 0; r = await e.fetchEv('app.js?v=9');
+  t(r.text === 'js9' && e.log.length === 0, '22: archivo con versión: sale de lo guardado sin pedir nada');
+  e.routes[ORIGIN + '/app/app.js?v=10'] = { body: 'js10' }; r = await e.fetchEv('app.js?v=10');
+  t(r.text === 'js10' && !(await ents(e, SH('9'))).includes('/app/app.js?v=10'), '22/24: un archivo de otra versión se sirve pero no se guarda junto a los de esta');
+  await (await e.caches.open(SH('9'))).delete(ORIGIN + '/app/style.css?v=9');
+  r = await e.fetchEv('style.css?v=9');
+  t(r.text === 'css' && (await ents(e, SH('9'))).includes('/app/style.css?v=9') && r.ev.waits.length >= 1, '22: si falta uno de esta versión, se baja y se completa lo guardado');
+  e.routes[ORIGIN + '/app/style.css?v=9'] = { status: 503, body: 'x' }; await (await e.caches.open(SH('9'))).delete(ORIGIN + '/app/style.css?v=9');
+  r = await e.fetchEv('style.css?v=9');
+  t(r.res.status === 503 && !(await ents(e, SH('9'))).includes('/app/style.css?v=9'), '22: 503 de uno que falta: no se guarda el error');
+}
+{
+  const e = await ready();
+  const MAPH = 'https://tiles.openfreemap.org';
+  // pedacitos del mapa: primero lo guardado; errores no se guardan
+  e.routes[MAPH + '/t/1.pbf'] = { status: 503, body: 'x' };
+  let r = await e.fetchEv(MAPH + '/t/1.pbf');
+  t(r.res.status === 503 && (await ents(e, 'et:/app/:map-v1')).length === 0, '22: pedacito de mapa con 503: se devuelve y NO se guarda');
+  e.routes[MAPH + '/t/1.pbf'] = { body: 'tile' }; r = await e.fetchEv(MAPH + '/t/1.pbf');
+  t(r.ev.waits.length >= 1 && (await ents(e, 'et:/app/:map-v1')).length === 1, '22: pedacito bueno se guarda atado a waitUntil');
+  e.log.length = 0; r = await e.fetchEv(MAPH + '/t/1.pbf'); t(e.log.length === 0 && r.text === 'tile', '22: la segunda vez sale de lo guardado');
+  // estilo: network-first
+  e.routes[MAPH + '/styles/liberty'] = { body: '{"s":1}' }; await e.fetchEv(MAPH + '/styles/liberty');
+  e.routes[MAPH + '/styles/liberty'] = { status: 503, body: 'x' }; r = await e.fetchEv(MAPH + '/styles/liberty');
+  t(r.res.status === 200 && r.text === '{"s":1}', '22: estilo del mapa con 503 → el último guardado', r.text);
+  e.routes[MAPH + '/styles/liberty'] = { err: true }; r = await e.fetchEv(MAPH + '/styles/liberty');
+  t(r.text === '{"s":1}', '22: estilo del mapa sin internet → el último guardado');
+  e.routes['https://en.wikipedia.org/w'] = { status: 503, body: 'x' }; r = await e.fetchEv('https://en.wikipedia.org/w');
+  t(r.res.status === 503 && (await ents(e, 'et:/app/:api-v1')).length === 0, '22: ficha con 503 y sin guardado: se devuelve el error, no se guarda');
+  e.routes['https://en.wikipedia.org/w'] = { body: '{"a":1}' }; await e.fetchEv('https://en.wikipedia.org/w');
+  e.routes['https://en.wikipedia.org/w'] = { status: 502, body: 'x' }; r = await e.fetchEv('https://en.wikipedia.org/w');
+  t(r.text === '{"a":1}', '22: ficha con 502 → la última guardada');
+  e.routes['https://upload.wikimedia.org/a.jpg'] = { status: 500, body: 'x' }; r = await e.fetchEv('https://upload.wikimedia.org/a.jpg');
+  t((await ents(e, 'et:/app/:img-v1')).length === 0, '22: foto con error no se guarda');
+}
+
+// ======================= 21: estado verificable =======================
+{
+  const e = await ready();
+  let s = await e.msg({ t: 'estado' });
+  t(s && s.version === '9' && s.listo === true && s.falta === 0 && s.total === 6, '21: el service worker informa versión y que está entero', JSON.stringify(s));
+  await (await e.caches.open(SH('9'))).delete(ORIGIN + '/app/vendor/ml.js?v=1');
+  s = await e.msg({ t: 'estado' });
+  t(s.listo === false && s.falta === 1, '21: si falta un archivo esencial (MapLibre), NO está listo', JSON.stringify(s));
+  s = await e.msg({ t: 'estado', reparar: true });
+  t(s.listo === true && s.reparados === 1, '21: se puede completar lo que falta', JSON.stringify(s));
+  await (await e.caches.open(SH('9'))).delete(ORIGIN + '/app/index.html');
+  e.routes[ORIGIN + '/app/index.html'] = { body: html('10') };
+  s = await e.msg({ t: 'estado', reparar: true });
+  t(s.listo === false && s.falta === 1, '21/24: completar no trae una página de otra versión', JSON.stringify(s));
+  await (await e.caches.open(SH('9'))).delete(ORIGIN + '/app/__listo__');
+  e.routes[ORIGIN + '/app/index.html'] = { body: html('9') };
+  s = await e.msg({ t: 'estado', reparar: true });
+  t(s.listo === false, '21: sin la marca de versión entera no está lista', JSON.stringify(s));
+}
+done();

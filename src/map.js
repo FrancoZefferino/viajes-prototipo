@@ -6,7 +6,7 @@
 // Lista ↔ mapa: pasar el cursor por un lugar de la lista (UI.hover) lo agranda y oscurece en el mapa;
 // al hacer clic queda marcado (UI.sel) hasta que se desmarque. La ventana con fotos solo se abre desde el mapa.
 // =====================================================================
-import maplibregl from 'maplibre-gl';
+import maplibregl from 'maplibre-gl';   // en el armado es el MapLibre global que carga vendor/maplibre-gl.js (puede faltar: ver initMap)
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { ITEMS, BY_ID, GREY, dayColor, filterOn } from './data/index.js';
 import { getCity } from './data/cities.js';
@@ -35,12 +35,56 @@ class LocateControl {
   }
   onRemove() { if (this.c) this.c.remove(); }
 }
+// Aviso sobre el mapa cuando no se puede mostrar el fondo (sin librería, sin estilo guardado…). El resto de la app sigue andando.
+let mapEl = null, mapNote = null, mapWhy = '';
+export const mapProblem = () => mapWhy;
+function showNote(why, text) {
+  mapWhy = why;
+  if (!mapEl) return;
+  if (!mapNote) { mapNote = document.createElement('div'); mapNote.id = 'mapnote'; mapNote.setAttribute('role', 'status'); mapEl.appendChild(mapNote); }
+  mapNote.textContent = text; mapNote.hidden = false;
+}
+function hideNote() { mapWhy = ''; if (mapNote) mapNote.hidden = true; }
+const NOTE = {
+  lib: 'No se pudo cargar el mapa. Tus lugares, el itinerario y las entradas siguen funcionando; se reintenta al volver la conexión.',
+  style: 'Sin conexión: el fondo del mapa de esta zona todavía no está guardado. Tus lugares y recorridos se ven igual.',
+};
+function bootLayers() {
+  if (ready || !map) return;
+  softenStyle(); addLayers(); ready = true; hideNote();
+  if (last) renderMap(last);
+}
 export function initMap(el, h) {
-  handlers = h;
-  map = new maplibregl.Map({ container: el, style: STYLE, center: cityCenter(), zoom: getCity(S.trip.city).zoom });
-  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
-  map.addControl(new LocateControl(), 'bottom-right');
-  map.on('load', () => { softenStyle(); addLayers(); ready = true; if (last) renderMap(last); });
+  handlers = h; mapEl = el;
+  if (typeof maplibregl === 'undefined' || !maplibregl || !maplibregl.Map) {
+    // la librería del mapa no llegó: la app arranca igual (Inicio, itinerario, presupuesto y entradas no dependen del mapa)
+    showNote('lib', NOTE.lib);
+    window.addEventListener('online', () => {
+      if (mapWhy !== 'lib' || document.getElementById('maplibre-retry')) return;
+      const sc = document.createElement('script'); sc.id = 'maplibre-retry'; sc.src = 'vendor/maplibre-gl.js?v=5.6.0';
+      sc.onload = () => { if (window.maplibregl && window.maplibregl.Map) { hideNote(); startMap(el, h, window.maplibregl); if (last) renderMap(last); } };
+      sc.onerror = () => sc.remove();
+      document.head.appendChild(sc);
+    });
+    return;
+  }
+  startMap(el, h, maplibregl);
+}
+let ML = null;
+function startMap(el, h, lib) {
+  ML = lib;
+  try {
+    map = new lib.Map({ container: el, style: STYLE, center: cityCenter(), zoom: getCity(S.trip.city).zoom });
+    map.addControl(new lib.NavigationControl({ showCompass: false }), 'bottom-right');
+    map.addControl(new LocateControl(), 'bottom-right');
+  } catch (e) { map = null; showNote('lib', NOTE.lib); return; }
+  map.on('load', bootLayers);
+  // si el estilo no llega (sin conexión y nunca guardado), se avisa; cuando vuelve internet se reintenta solo
+  map.on('error', ev => { if (!ready && ev && ev.error && !map.isStyleLoaded()) showNote('style', NOTE.style); });
+  window.addEventListener('online', () => {
+    if (ready || !map) return;
+    try { map.setStyle(STYLE); map.once('style.load', bootLayers); } catch (e) { /* se reintenta la próxima vez */ }
+  });
   map.on('click', e => {
     const t = e.originalEvent && e.originalEvent.target;
     if (t && t.closest && t.closest('.mk, .hotel-mk, .tr-mk')) return;
@@ -66,7 +110,7 @@ export function setMe(pos) {
   if (!pos) { if (meMarker) { meMarker.remove(); meMarker = null; } return; }
   if (!meMarker) {
     const el = document.createElement('div'); el.className = 'me-mk'; el.setAttribute('aria-label', 'Tu ubicación'); el.innerHTML = '<i></i>';
-    meMarker = new maplibregl.Marker({ element: el }).setLngLat([pos.lng, pos.lat]).addTo(map);
+    meMarker = new ML.Marker({ element: el }).setLngLat([pos.lng, pos.lat]).addTo(map);
   } else meMarker.setLngLat([pos.lng, pos.lat]);
 }
 export function flyMe(pos) { if (map && pos) map.flyTo({ center: [pos.lng, pos.lat], zoom: Math.max(map.getZoom(), 14.5), duration: 700 }); }
@@ -79,7 +123,7 @@ export function goToCity() {
 export function focusItem(it) {
   if (!map) return;
   if (it.path) {
-    const b = new maplibregl.LngLatBounds();
+    const b = new ML.LngLatBounds();
     it.path.forEach(([lat, lng]) => b.extend([lng, lat]));
     map.fitBounds(b, { padding: 90, maxZoom: 16, duration: 600 });
   } else map.flyTo({ center: [it.lng, it.lat], zoom: Math.max(map.getZoom(), 15), duration: 600 });
@@ -271,7 +315,7 @@ function drawMarkers() {
     }
     el.addEventListener('click', e => { e.stopPropagation(); handlers.openItem(it.id); });   // la ventana con fotos solo se abre desde acá
     markerEls.set(it.id, { el, base, z });
-    markers.push(new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([it.lng, it.lat]).addTo(map));
+    markers.push(new ML.Marker({ element: el, anchor: 'bottom' }).setLngLat([it.lng, it.lat]).addTo(map));
   }
   applyHighlight();
   // alojamiento: ícono de cama, se puede arrastrar para ajustar
@@ -282,7 +326,7 @@ function drawMarkers() {
       el.className = 'hotel-mk';
       el.title = 'Tu alojamiento (arrastralo para ajustar la ubicación)';
       el.innerHTML = `<div class="hb"><svg viewBox="0 0 24 24" width="21" height="21" fill="#fff">${ICONS.hotel}</svg></div><div class="ht"></div>`;
-      hotelMarker = new maplibregl.Marker({ element: el, anchor: 'bottom', draggable: true }).setLngLat([hotel.lng, hotel.lat]).addTo(map);
+      hotelMarker = new ML.Marker({ element: el, anchor: 'bottom', draggable: true }).setLngLat([hotel.lng, hotel.lat]).addTo(map);
       hotelMarker.on('dragend', () => { const p = hotelMarker.getLngLat(); handlers.onHotelMoved({ lat: p.lat, lng: p.lng }); });
     } else hotelMarker.setLngLat([hotel.lng, hotel.lat]);
     hotelMarker.getElement().style.zIndex = 6;
@@ -302,7 +346,7 @@ function drawEnd() {
   el.title = 'Fin del recorrido del día';
   el.style.setProperty('--c', dayColor(p.d));
   el.innerHTML = `<svg viewBox="0 0 20 24" width="20" height="24"><path d="M4 23V2" stroke="#fff" stroke-width="4.4" stroke-linecap="round"/><path d="M4 23V2" stroke="#2b2b2b" stroke-width="2" stroke-linecap="round"/><path d="M5 2.5h11.5l-3 4 3 4H5z" fill="var(--c)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
-  endMarker = new maplibregl.Marker({ element: el, anchor: 'bottom-left', offset: [8, -2] }).setLngLat([at.lng, at.lat]).addTo(map);
+  endMarker = new ML.Marker({ element: el, anchor: 'bottom-left', offset: [8, -2] }).setLngLat([at.lng, at.lat]).addTo(map);
 }
 
 const ll = p => [p.lng, p.lat];
@@ -332,7 +376,7 @@ function drawBadges(plans) {
     el.title = `En ${what}: ~${leg.min} min` + (leg.mode === 'train' ? '' : ' (estimado)');
     el.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="#fff">${ICONS.excursion}</svg><span>${leg.min}′</span>`;
     const lng = (leg.from.lng + leg.to.lng) / 2, lat = (leg.from.lat + leg.to.lat) / 2;
-    badges.push(new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([lng, lat]).addTo(map));
+    badges.push(new ML.Marker({ element: el, anchor: 'center' }).setLngLat([lng, lat]).addTo(map));
   };
   for (const p of plans) {
     if (single && p.d !== UI.view) continue;
@@ -353,7 +397,7 @@ function drawBadges(plans) {
       el.style.setProperty('--c', color);
       el.title = `Pausa de ${fmt(p.sim.cut.a)} a ${fmt(p.sim.cut.b)}`;
       el.innerHTML = ic('coffee', 14);
-      badges.push(new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([(a.lng + B.lng) / 2, (a.lat + B.lat) / 2]).addTo(map));
+      badges.push(new ML.Marker({ element: el, anchor: 'center' }).setLngLat([(a.lng + B.lng) / 2, (a.lat + B.lat) / 2]).addTo(map));
     }
   }
 }
@@ -397,7 +441,7 @@ function buildLines(plans) {
 }
 
 function fitView(plans) {
-  const b = new maplibregl.LngLatBounds();
+  const b = new ML.LngLatBounds();
   let n = 0;
   const add = p => { b.extend([p.lng, p.lat]); n++; };
   const single = typeof UI.view === 'number';
