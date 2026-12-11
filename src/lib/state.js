@@ -158,6 +158,13 @@ export function addTrip(state, name = '') {
   setS(state); save();
   return id;
 }
+// Suma un viaje que viene de afuera (copia de seguridad) sin abrirlo ni tocar el que está abierto. Devuelve el id, o false si no hay lugar
+export function importTrip(state, name = '') {
+  const nid = newTripId();
+  try { localStorage.setItem(SLOT(nid), JSON.stringify({ ...normalize(state), tid: nid })); } catch (e) { return false; }
+  REG.list.push({ id: nid, name: String(name || '').trim().slice(0, 60) }); regDirty = true; save();
+  return nid;
+}
 export function renameTrip(id, name) {
   const t = REG.list.find(x => x.id === id); if (!t) return;
   t.name = String(name || '').trim().slice(0, 60); regDirty = true; save();

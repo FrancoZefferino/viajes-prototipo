@@ -1,0 +1,194 @@
+// =====================================================================
+// COMPARTIR EL ITINERARIO Y COPIA DE SEGURIDAD
+// · Texto y PDF: salen de un «modelo» del itinerario que arma main.js (días, paradas, horas, traslados).
+// · Enlace de solo lectura: el itinerario viaja DENTRO del enlace (después del #), comprimido. No pasa por ningún servidor:
+//   el navegador no manda lo que va después del # cuando pide la página.
+// · Copia de seguridad: un archivo .json con tus viajes.
+// Todo lo que llega de afuera (un enlace, un archivo) se limpia acá antes de usarse: fechas, ciudades, lugares y tamaños.
+// =====================================================================
+import { CITIES } from '../data/cities.js';
+import { BY_ID } from '../data/index.js';
+import { KINDS } from './transfers.js';
+import { buildJourneys } from './trip.js';
+import { cleanName, cleanNote } from './explore.js';
+
+export const HASH = 'viaje';
+export const PAYLOAD_V = 1;
+const MAX_URL = 40000, MAX_JSON = 400000;
+
+/* ---------------- limpieza de lo que llega de afuera ---------------- */
+const ISO = /^\d{4}-\d{2}-\d{2}$/, ID = /^[A-Za-z0-9._-]{1,64}$/, TIME = /^\d{1,2}:\d{2}$/;
+const isIso = s => { if (typeof s !== 'string' || !ISO.test(s)) return false; const d = new Date(s + 'T12:00:00'); return !isNaN(d) && d.toISOString().slice(0, 10) === s; };
+const isTime = s => typeof s === 'string' && TIME.test(s) && +s.split(':')[0] < 24 && +s.split(':')[1] < 60;
+const num = (x, lo, hi) => (typeof x === 'number' && isFinite(x) && x >= lo && x <= hi ? x : null);
+const days = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
+const cityOk = id => CITIES.some(c => c.id === id && c.ready);
+const OWN_CATS = ['monumento', 'museo', 'parque', 'restaurante', 'tienda'];
+const KIND_IDS = KINDS.map(k => k[0]);
+const MAX_LEGS = 12, MAX_LEG_DAYS = 60, MAX_ASSIGN = 600, MAX_MINE = 100;
+
+// Un viaje (con la forma del estado de la app) → solo lo que se puede usar sin riesgo. null = no sirve.
+// Devuelve { name, legs, assign, customWalks, myPlaces, transfers, cuts }
+export function cleanTripCore(o, { keepHotel = true } = {}) {
+  if (!o || typeof o !== 'object') return null;
+  const trip = o.trip && typeof o.trip === 'object' ? o.trip : {};
+  const legs = [], seen = new Set();
+  for (const l of (Array.isArray(trip.legs) ? trip.legs : []).slice(0, MAX_LEGS)) {
+    if (!l || !cityOk(l.city) || !isIso(l.start) || !isIso(l.end) || l.end < l.start || days(l.start, l.end) + 1 > MAX_LEG_DAYS) continue;
+    let id = typeof l.id === 'string' && ID.test(l.id) && !seen.has(l.id) ? l.id : 'L' + (legs.length + 1) + 'x' + Math.random().toString(36).slice(2, 5);
+    seen.add(id);
+    const h = l.hotel, hotel = keepHotel && h && typeof h === 'object' && num(h.lat, -90, 90) != null && num(h.lng, -180, 180) != null
+      ? { lat: h.lat, lng: h.lng, label: cleanName(h.label) || 'Alojamiento' } : null;
+    legs.push({ id, city: l.city, start: l.start, end: l.end, hotel });
+  }
+  if (!legs.length) return null;
+  legs.sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end));
+  const J = buildJourneys(legs), legIds = new Set(legs.map(l => l.id));
+  // lugares propios: no pueden pisar un lugar que ya trae la app
+  const myPlaces = [], mineIds = new Set();
+  for (const p of (Array.isArray(o.myPlaces) ? o.myPlaces : []).slice(0, MAX_MINE)) {
+    if (!p || typeof p.id !== 'string' || !/^u[a-z0-9]{2,24}$/.test(p.id) || (BY_ID[p.id] && !BY_ID[p.id].mine) || mineIds.has(p.id)) continue;
+    const name = cleanName(p.name);
+    if (!name || !cityOk(p.city) || num(p.lat, -90, 90) == null || num(p.lng, -180, 180) == null) continue;
+    mineIds.add(p.id);
+    myPlaces.push({ id: p.id, city: p.city, name, cat: OWN_CATS.includes(p.cat) ? p.cat : 'monumento', lat: p.lat, lng: p.lng,
+      visit: num(p.visit, 5, 600) || 60, price: num(p.price, 0, 100000), note: cleanNote(p.note).slice(0, 300).trim() });
+  }
+  const builtin = id => typeof id === 'string' && BY_ID[id] && !BY_ID[id].mine && !BY_ID[id].custom && !BY_ID[id].virtual;
+  const customWalks = [], cwIds = new Set();
+  for (const c of (Array.isArray(o.customWalks) ? o.customWalks : []).slice(0, 60)) {
+    if (!c || typeof c.id !== 'string' || !ID.test(c.id) || BY_ID[c.id] && !BY_ID[c.id].custom || cwIds.has(c.id) || !builtin(c.from) || !builtin(c.to) || BY_ID[c.from].city !== BY_ID[c.to].city) continue;
+    cwIds.add(c.id); customWalks.push({ id: c.id, from: c.from, to: c.to });
+  }
+  const cityOfItem = id => mineIds.has(id) ? myPlaces.find(p => p.id === id).city : cwIds.has(id) ? BY_ID[customWalks.find(c => c.id === id).from].city : builtin(id) ? BY_ID[id].city : null;
+  const assign = [];
+  for (const a of (Array.isArray(o.assign) ? o.assign : []).slice(0, MAX_ASSIGN)) {
+    if (!a || typeof a.id !== 'string' || !Number.isInteger(a.day) || a.day < 0 || a.day >= J.length) continue;
+    const c = cityOfItem(a.id);
+    if (!c || c !== J[a.day].city) continue;
+    const r = { id: a.id, day: a.day };
+    if (isTime(a.time)) r.time = a.time;
+    if (a.outside === true) r.outside = true;
+    assign.push(r);
+  }
+  const transfers = {};
+  for (const [k, t] of Object.entries(o.transfers && typeof o.transfers === 'object' ? o.transfers : {}).slice(0, 20)) {
+    const [a, b] = k.split('>');
+    if (!legIds.has(a) || !legIds.has(b) || !t || typeof t !== 'object') continue;
+    if (t.skip === true) { transfers[k] = { skip: true }; continue; }
+    if (KIND_IDS.includes(t.type) && isTime(t.depT) && isTime(t.arrT) && (t.arrDate == null || isIso(t.arrDate))) transfers[k] = { type: t.type, depT: t.depT, arrT: t.arrT, ...(t.arrDate ? { arrDate: t.arrDate } : {}), ref: '', note: '' };
+  }
+  const cuts = {};
+  for (const [k, c] of Object.entries(o.cuts && typeof o.cuts === 'object' ? o.cuts : {}).slice(0, 80)) {
+    const [lid, n] = k.split(':');
+    if (!legIds.has(lid) || !/^\d{1,3}$/.test(n || '') || !c || ![c.s, c.a, c.b, c.e].every(x => Number.isInteger(x) && x >= 0 && x <= 1800) || !(c.s < c.a && c.a < c.b && c.b < c.e)) continue;
+    cuts[k] = { s: c.s, a: c.a, b: c.b, e: c.e };
+  }
+  return { name: cleanName(o.name || ''), legs, assign, customWalks, myPlaces, transfers, cuts };
+}
+
+/* ---------------- el enlace ---------------- */
+const b64u = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = t => { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
+const canZip = () => typeof CompressionStream === 'function' && typeof DecompressionStream === 'function';
+async function pipe(stream, bytes, cap) {
+  const w = stream.writable.getWriter(); w.write(bytes).catch(() => {}); w.close().catch(() => {});
+  const r = stream.readable.getReader(), chunks = []; let n = 0;
+  for (;;) { const { done, value } = await r.read(); if (done) break; n += value.length; if (cap && n > cap) { r.cancel().catch(() => {}); throw new Error('grande'); } chunks.push(value); }
+  const out = new Uint8Array(n); let o = 0; for (const c of chunks) { out.set(c, o); o += c.length; }
+  return out;
+}
+// El viaje que se comparte. core = lo que devuelve cleanTripCore; shown = los días tal como se ven (para mostrarlos sin recalcular)
+export function toPayload(core, shown) {
+  return { v: PAYLOAD_V, name: core.name, legs: core.legs, assign: core.assign, walks: core.customWalks, mine: core.myPlaces, transfers: core.transfers, cuts: core.cuts,
+    days: shown.map(d => ({ date: d.date, city: d.city, stops: d.stops.map(s => [s.id, s.fromM, s.toM]) })) };
+}
+export async function encodeLink(payload) {
+  const raw = new TextEncoder().encode(JSON.stringify(payload));
+  let tag = 'p', bytes = raw;
+  if (canZip()) { try { bytes = await pipe(new CompressionStream('deflate-raw'), raw); tag = 'z'; } catch (e) { bytes = raw; tag = 'p'; } }
+  const base = location.origin + location.pathname.replace(/index\.html$/, '');
+  return `${base}#${HASH}=${tag}.${b64u(bytes)}`;
+}
+// Lo que viene después del # → { core, days, v } o un texto con el motivo si no se pudo ('formato' | 'navegador' | 'grande')
+export async function decodeLink(hash) {
+  const m = new RegExp('^#?' + HASH + '=([zp])\\.([A-Za-z0-9_-]+)$').exec(String(hash || ''));
+  if (!m || hash.length > MAX_URL) return 'formato';
+  let raw;
+  try {
+    const bytes = unb64u(m[2]);
+    if (m[1] === 'z') { if (!canZip()) return 'navegador'; raw = await pipe(new DecompressionStream('deflate-raw'), bytes, MAX_JSON); }
+    else raw = bytes;
+    if (raw.length > MAX_JSON) return 'grande';
+  } catch (e) { return e && e.message === 'grande' ? 'grande' : 'formato'; }
+  let o;
+  try { o = JSON.parse(new TextDecoder().decode(raw)); } catch (e) { return 'formato'; }
+  if (!o || typeof o !== 'object' || o.v !== PAYLOAD_V) return 'formato';
+  const core = cleanTripCore({ name: o.name, trip: { legs: o.legs }, assign: o.assign, customWalks: o.walks, myPlaces: o.mine, transfers: o.transfers, cuts: o.cuts });
+  if (!core) return 'formato';
+  // los días que se muestran: solo fechas y ciudades del viaje, y lugares que existen
+  const mine = new Map(core.myPlaces.map(p => [p.id, p]));
+  const shown = [];
+  for (const d of (Array.isArray(o.days) ? o.days : []).slice(0, 400)) {
+    if (!d || !isIso(d.date) || !core.legs.some(l => l.city === d.city && d.date >= l.start && d.date <= l.end)) continue;
+    const stops = [];
+    for (const s of (Array.isArray(d.stops) ? d.stops : []).slice(0, 60)) {
+      if (!Array.isArray(s) || typeof s[0] !== 'string') continue;
+      const it = mine.get(s[0]) || (BY_ID[s[0]] && !BY_ID[s[0]].mine && !BY_ID[s[0]].custom ? BY_ID[s[0]] : null) || core.customWalks.find(c => c.id === s[0]);
+      if (!it) continue;
+      const name = it.name || (it.from && BY_ID[it.from] && BY_ID[it.to] ? `Paseo a pie: ${BY_ID[it.from].name} → ${BY_ID[it.to].name}` : '');
+      if (!name) continue;
+      stops.push({ id: s[0], name, fromM: num(s[1], 0, 2000), toM: num(s[2], 0, 2400) });
+    }
+    shown.push({ date: d.date, city: d.city, stops });
+  }
+  return { core, shown };
+}
+
+/* ---------------- texto y PDF ---------------- */
+const stopLine = s => `${s.from}${s.to && s.to !== s.from ? '–' + s.to : ''}  ${s.name}${s.outside ? ' (por fuera)' : ''}${s.ticket ? ` · entrada ${s.ticket}` : ''}`;
+// m = { title, sub, days: [{ label, dateTxt, city, hotel, free, stops: [{ name, from, to, ticket, outside }], transfers: [text] }] }
+export function modelToText(m) {
+  const L = [m.title, m.sub, ''];
+  for (const d of m.days) {
+    L.push(`${d.label} · ${d.city}${d.dateTxt ? ' · ' + d.dateTxt : ''}`);
+    if (d.hotel) L.push(`Alojamiento: ${d.hotel}`);
+    if (d.free) L.push('Día libre');
+    d.stops.forEach(s => L.push('• ' + stopLine(s)));
+    (d.transfers || []).forEach(t => L.push('→ ' + t));
+    L.push('');
+  }
+  L.push('Hecho con Easy Tripsy');
+  return L.join('\n');
+}
+export function modelToBlocks(m) {
+  const B = [{ t: 'h1', text: m.title }, { t: 'meta', text: m.sub }, { t: 'rule' }];
+  for (const d of m.days) {
+    B.push({ t: 'h2', text: `${d.label} · ${d.city}${d.dateTxt ? ' · ' + d.dateTxt : ''}` });
+    if (d.hotel) B.push({ t: 'note', text: `Alojamiento: ${d.hotel}`, bullet: false });
+    if (d.free) B.push({ t: 'note', text: 'Día libre', bullet: false });
+    d.stops.forEach(s => B.push({ t: 'li', text: stopLine(s) }));
+    (d.transfers || []).forEach(t => B.push({ t: 'li', text: t, color: '#1971C2' }));
+  }
+  B.push({ t: 'sp', h: 14 }, { t: 'meta', text: 'Los horarios y tiempos de traslado son estimados. Confirmá aperturas y reservas antes de salir.' });
+  return B;
+}
+// Nombre de archivo seguro (solo letras, números, espacios, punto, guion y guion bajo)
+export const fileSafe = s => String(s || 'viaje').normalize('NFC').replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'viaje';
+
+/* ---------------- copia de seguridad ---------------- */
+export const BACKUP_KIND = 'easy-tripsy-copia';
+const MAX_BACKUP = 8 * 1048576, MAX_TRIPS = 30;
+// trips: [{ name, state }] (el estado de cada viaje tal como está guardado). Las entradas van sin archivos adjuntos (esos quedan en el dispositivo).
+export function buildBackup(trips, settings, version) {
+  return { kind: BACKUP_KIND, v: 1, app: 'Easy Tripsy', version, at: new Date().toISOString(), settings: settings || {}, trips };
+}
+// El texto de un archivo → { trips: [{ name, state }], settings } o el motivo ('grande' | 'formato' | 'vacio')
+export function parseBackup(text) {
+  if (typeof text !== 'string' || text.length > MAX_BACKUP) return 'grande';
+  let o; try { o = JSON.parse(text); } catch (e) { return 'formato'; }
+  if (!o || typeof o !== 'object' || o.kind !== BACKUP_KIND || o.v !== 1 || !Array.isArray(o.trips)) return 'formato';
+  const trips = o.trips.slice(0, MAX_TRIPS).filter(t => t && typeof t === 'object' && t.state && typeof t.state === 'object').map(t => ({ name: cleanName(t.name || ''), state: t.state }));
+  if (!trips.length) return 'vacio';
+  return { trips, settings: o.settings && typeof o.settings === 'object' ? o.settings : {} };
+}

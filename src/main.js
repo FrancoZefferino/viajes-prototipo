@@ -6,7 +6,7 @@ import { fichaOf, cityHas, BOOK_TXT, ACC_TXT, revTxt, hostOf } from './data/fich
 import { DURS, emptyX, anyX, passX, isFree, cleanName, cleanNote } from './lib/explore.js';
 import { CITIES, getCity } from './data/cities.js';
 import { PROVIDERS, offersFor } from './data/providers.js';
-import { S, UI, save, resetState, freshTrip, freshState, activeTripId, tripEntries, tripState, openTrip, addTrip, renameTrip, duplicateTrip, removeTrip } from './lib/state.js';
+import { S, UI, save, resetState, freshTrip, freshState, activeTripId, tripEntries, tripState, openTrip, addTrip, importTrip, renameTrip, duplicateTrip, removeTrip } from './lib/state.js';
 import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, LEVELS, PRIO_TXT, PRIO_HINT, PACE_TXT, PACE_ICON, profileFor, perDayFrom, walkLimits, fitnessText } from './lib/prefs.js';
 import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN, WALK_SPEED } from './lib/optimizer.js';
 import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, cutFromTexts } from './lib/trip.js';
@@ -19,6 +19,9 @@ import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity
 import { putFile, getFile, urlOf, delFiles, allKeys, forgetUrls, kindOfFile, sizeTxt, MAX_MB } from './lib/attach.js';
 import { buildIcs, saveIcs } from './lib/ics.js';
 import { B_CATS, B_STATUS, B_CURS, DISPLAY, SYM as CUR_SYM, NOTICE, catOf, isoOfSym, getDisplayCur, setDisplayCur, getRates, refreshRates, convert, lines as budgetLines, summarize, fmtMoney } from './lib/budget.js';
+import { buildPdf } from './lib/pdf.js';
+import { HASH, cleanTripCore, toPayload, encodeLink, decodeLink, modelToText, modelToBlocks, fileSafe, buildBackup, parseBackup } from './lib/share.js';
+import { initOffline, offlineSupported, offlineInfo, refreshOffline, resetOffline, clearViewed, onNetChange, mb } from './lib/offline.js';
 import { geoStatus, getMe, isFake, onGeo, setFake, startGeo, stopGeo } from './lib/geo.js';
 import { nowInfo, startSim, setSimMin, stopSim, markOf, setMark, lastOf, setLast, dayEnded, setEnded, orderOf, etaOf, setPlan, todayJourneys, untilText, upcoming, live } from './lib/live.js';
 
@@ -225,6 +228,7 @@ $('#app').innerHTML = `
 <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
 <div class="dlgback" id="dlgback" onclick="if (event.target === this) App.dlg(null)"><div class="dlg" id="dlg" role="alertdialog" aria-modal="true"></div></div>
 <div class="qrfull" id="qrfull" onclick="App.qrClose()"><div class="qrbig" id="qrbig"></div><button class="qrx" aria-label="Cerrar">${ic('x')}</button><div class="qrhint">Tocá para cerrar</div></div>
+<div class="offbar" id="offbar" role="status">${ic('wifi-off', 15)} Sin conexión · tu viaje sigue acá</div>
 <div class="toast" id="toast"></div>`;
 
 /* ---------------- render ---------------- */
@@ -637,8 +641,9 @@ function renderProfile() {
   <button class="prow pplan" onclick="App.wizard()"><span class="pic">${ic('sparkles', 22)}</span><span class="ptx"><b>Planificación inteligente</b><small>Usa estas preferencias para generar tu itinerario.</small></span>${ic('chevron-right', 18, 'pch')}</button>
   ${noTrip() ? '' : `<p style="text-align:center"><button class="link" onclick="App.editTripPrefs()">Preferencias distintas por ciudad</button></p>`}
   ${currencyCard()}
+  ${appCard()}
   ${aboutCard()}`;
-  loadTripCovers();
+  loadTripCovers(); appCardLoad();
 }
 
 /* ---------------- ACERCA DE (Perfil): páginas públicas ---------------- */
@@ -876,6 +881,267 @@ function currencyCard() {
     <div class="mini-seg" role="group" aria-label="Moneda">${DISPLAY.map(k => `<button class="${k === c ? 'on' : ''}" onclick="App.setCur('${k}')">${CUR_SYM[k]} ${k === 'USD' ? 'Dólar' : 'Euro'}</button>`).join('')}</div></div>`;
 }
 
+/* ---------------- COMPARTIR, SIN CONEXIÓN Y COPIA DE SEGURIDAD (v39) ---------------- */
+const MSG_LINK = { formato: 'Ese enlace está incompleto o dañado: pedile a quien te lo mandó que lo copie de nuevo.', navegador: 'Tu navegador es muy viejo para abrir este enlace: actualizalo.', grande: 'Ese enlace es demasiado grande para abrirlo.' };
+const MSG_BAK = { formato: 'Ese archivo no es una copia de Easy Tripsy.', grande: 'El archivo es demasiado grande para ser una copia de Easy Tripsy.', vacio: 'La copia no tiene ningún viaje.' };
+const tripTitle = () => { const e = tripEntries().find(x => x.active), r = e && tripInfo(e); return r ? r.name : 'Mi viaje'; };
+const longDate = iso => new Date(iso + 'T12:00:00').toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
+const hasStops = () => S.assign.some(a => a.day < S.trip.days);
+let SH = { hotel: false, link: '' };
+
+// El itinerario tal como se ve (días, paradas con hora, traslados): de acá salen el texto, el PDF y el enlace
+function shareModel(withHotel) {
+  const L = S.trip.legs, a = L[0].start, b = L.reduce((m, l) => (l.end > m ? l.end : m), L[0].end);
+  const cities = [...new Set(L.map(l => cityName(l.city)))];
+  const nDates = new Set(PLANS.map(p => jour(p.d).date)).size;
+  const m = { title: tripTitle(), sub: `${longDate(a)}${b !== a ? ' al ' + longDate(b) : ''} · ${joinNames(cities)} · ${nDates} día${nDates === 1 ? '' : 's'}`, days: [] };
+  PLANS.forEach(p => {
+    const j = jour(p.d), stops = [];
+    p.sim.steps.forEach(s => {
+      if (isCont(s.it)) { const last = stops[stops.length - 1]; if (last) { last.toM = Math.round(s.end); last.to = fmt(s.end); } return; }
+      const root = rootOf(s.it), tk = S.tickets.find(t => t.placeId === s.id && dIdx(t.date, t.placeId) === p.d);
+      stops.push({ id: root.id, name: root.name, fromM: Math.round(s.start), toM: Math.round(s.end), from: fmt(s.start), to: fmt(s.end), outside: !!s.outside, ticket: tk ? tk.time : null });
+    });
+    const tr = activeTransfers().filter(x => x.dep === j.date && x.p.from.id === j.legId).map(x => {
+      const same = x.arr === x.dep;
+      return `Traslado a ${cityName(x.p.to.city)}: ${lineOf(x)}${same ? '' : ' (llegás el ' + fmtDay(new Date(x.arr + 'T12:00:00')) + ')'}`;
+    });
+    const hotel = withHotel ? hotelOf(p.d) : null;
+    m.days.push({ label: dlab(p.d), date: j.date, cityId: j.city, city: cityName(j.city), dateTxt: dayTitle(p.d), hotel: hotel ? hotel.label : null, free: !stops.length, stops, transfers: tr });
+  });
+  return m;
+}
+const shareCore = withHotel => cleanTripCore({ name: (tripEntries().find(x => x.active) || {}).name || '', trip: { legs: S.trip.legs }, assign: S.assign.filter(a => a.day < S.trip.days),
+  customWalks: S.customWalks, myPlaces: S.myPlaces, transfers: S.transfers, cuts: S.cuts }, { keepHotel: withHotel });
+
+function openShare() {
+  if (noTrip()) { askTrip('Cuando tengas tu itinerario armado vas a poder compartirlo como PDF, texto o enlace.'); return; }
+  const any = hasStops(), hotels = S.trip.legs.some(l => l.hotel), off = any ? '' : 'disabled';
+  openModal(`<h2>${ic('share-2', 20)} Compartir tu itinerario</h2>
+    <p class="small" style="margin-top:0">Elegí cómo mandarlo. Nunca se comparten tus entradas, reservas, importes ni notas.</p>
+    ${hotels ? `<label class="wshops" style="margin-bottom:12px"><input type="checkbox" id="shHotel" ${SH.hotel ? 'checked' : ''} onchange="App.shHotel(this.checked)"><span><b>${ic('bed-double')} Incluir mi alojamiento</b><small>Por defecto no se comparte dónde dormís.</small></span></label>` : ''}
+    ${any ? '' : `<div class="flag free" style="margin-bottom:12px">${ic('info')} Todavía no hay lugares en tu itinerario.</div>`}
+    <div class="stack">
+      <button class="btn block" ${off} onclick="App.shPdf()">${ic('file-text', 17)} Guardar o enviar como PDF</button>
+      <button class="btn block line" ${off} onclick="App.shText()">${ic('send', 17)} Enviar como texto</button>
+      <button class="btn block line" ${off} onclick="App.shLink()">${ic('link', 17)} Enlace de solo lectura</button>
+    </div>
+    <p class="small" style="margin-bottom:0">El enlace lleva tu itinerario adentro y no pasa por ningún servidor: quien lo abra lo ve en Easy Tripsy y puede guardarse una copia.</p>`, 'pop');
+}
+function saveBlob(file) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000);
+}
+// En el celular se abre la hoja de compartir (Guardar en Archivos, Mensajes, correo…); si no hay, se descarga
+async function deliverFile(file, title) {
+  try { if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title }); return; } }
+  catch (e) { if (e && e.name === 'AbortError') return; }
+  saveBlob(file);
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* sigue */ }
+  const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;top:0';
+  document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* nada */ } ta.remove(); return ok;
+}
+async function sharePdf() {
+  const m = shareModel(SH.hotel), bytes = buildPdf({ title: m.title, blocks: modelToBlocks(m) });
+  await deliverFile(new File([bytes], fileSafe('Itinerario ' + m.title) + '.pdf', { type: 'application/pdf' }), m.title);
+  toast('PDF listo');
+}
+async function shareText() {
+  const m = shareModel(SH.hotel), text = modelToText(m);
+  try { if (navigator.share) { await navigator.share({ title: m.title, text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  toast(await copyText(text) ? 'Itinerario copiado: pegalo donde quieras' : 'No pude copiarlo', 3200);
+}
+async function shareLink() {
+  const core = shareCore(SH.hotel), m = shareModel(SH.hotel);
+  if (!core) { toast('No pude armar el enlace con este viaje'); return; }
+  SH.link = await encodeLink(toPayload(core, m.days.map(d => ({ date: d.date, city: d.cityId, stops: d.stops }))));
+  openModal(`<h2>${ic('link', 20)} Enlace de solo lectura</h2>
+    <p class="small" style="margin-top:0">Quien lo abra ve tu itinerario en Easy Tripsy y puede guardarse una copia. No ve tus entradas ni tus importes.</p>
+    <textarea id="shUrl" class="shurl" readonly rows="4" onclick="this.select()" aria-label="Enlace">${esc(SH.link)}</textarea>
+    ${SH.link.length > 6000 ? `<p class="small">Es un enlace largo: algunas apps lo cortan. Si pasa, mandá el PDF.</p>` : ''}
+    <div class="stack" style="margin-top:12px"><button class="btn block" onclick="App.shCopy()">${ic('copy', 17)} Copiar enlace</button>
+      ${navigator.share ? `<button class="btn block line" onclick="App.shSend()">${ic('send', 17)} Compartir…</button>` : ''}
+      <button class="btn block line" onclick="App.share()">Volver</button></div>`, 'pop');
+}
+// El que recibe el enlace: ve el itinerario y puede guardarlo como un viaje más
+let VW = null;
+async function openSharedFromHash() {
+  if (location.hash.indexOf('#' + HASH + '=') !== 0) return;
+  const r = await decodeLink(location.hash);
+  if (typeof r === 'string') { history.replaceState(null, '', location.pathname + location.search); toast(MSG_LINK[r] || MSG_LINK.formato, 6000); return; }
+  VW = r; renderShared();
+}
+function renderShared() {
+  const { core, shown } = VW, J = buildJourneys(core.legs), mine = new Map(core.myPlaces.map(p => [p.id, p]));
+  const a = core.legs[0].start, b = core.legs.reduce((m, l) => (l.end > m ? l.end : m), core.legs[0].end);
+  const names = joinNames([...new Set(core.legs.map(l => cityName(l.city)))]), nPlaces = new Set(core.assign.map(x => x.id)).size, nDates = new Set(J.map(j => j.date)).size;
+  const days = J.map(j => {
+    const d = shown.find(x => x.date === j.date && x.city === j.city), st = d ? d.stops : [];
+    return `<div class="shday"><div class="shdh"><span class="swatch" style="background:${dayColor(j.k)}"></span><b>Día ${j.num}</b><span>${esc(cityName(j.city))} · ${esc(fmtDay(new Date(j.date + 'T12:00:00')))}</span></div>
+      ${st.length ? st.map(s => `<div class="shstop"><span class="shtm">${s.fromM == null ? '' : fmt(s.fromM)}</span><span class="shnm">${esc(s.name)}</span></div>`).join('') : '<div class="shfree">Día libre</div>'}</div>`;
+  }).join('');
+  openModal(`<h2>${ic('luggage', 20)} Itinerario compartido</h2>
+    <div class="shhead"><b>${esc(core.name || names)}</b><span>${esc(longDate(a))}${b !== a ? ' al ' + esc(longDate(b)) : ''}</span><span>${nDates} día${nDates === 1 ? '' : 's'} · ${nPlaces} lugar${nPlaces === 1 ? '' : 'es'}${mine.size ? ' · ' + mine.size + ' propio' + (mine.size === 1 ? '' : 's') : ''}</span></div>
+    <p class="small">Es una copia de solo lectura. Si la guardás, queda como un viaje más en tu app y la podés cambiar sin afectar a quien te la mandó.</p>
+    <div class="shdays">${days}</div>
+    <div class="stack" style="margin-top:14px"><button class="btn block" onclick="App.shImport()">${ic('plus', 16)} Guardar en mis viajes</button><button class="btn block line" onclick="App.shClose()">Ahora no</button></div>`, 'wide');
+}
+function clearHash() { if (location.hash) history.replaceState(null, '', location.pathname + location.search); }
+// Un viaje armado desde afuera (enlace o copia de seguridad): entra como viaje nuevo, sin tocar el que estaba abierto
+function openImported(st, name) {
+  const first = noTrip();
+  S.customWalks.forEach(c => unregisterCustomWalk(c.id)); unregMine(S.myPlaces);
+  if (first) {
+    S.onboarded = true; S.trip = st.trip; S.assign = st.assign; S.customWalks = st.customWalks; S.myPlaces = st.myPlaces; S.transfers = st.transfers; S.cuts = st.cuts;
+    S.legPrefs = {}; S.tickets = []; S.autoPrefs = freshState().autoPrefs; S.budget = freshState().budget;
+    if (name) renameTrip(activeTripId(), name);
+  } else if (!addTrip(st, name)) {
+    S.customWalks.forEach(registerCustomWalk); S.myPlaces.forEach(registerMyPlace); closeModal(true); toast('No hay espacio para guardar otro viaje en este dispositivo.', 4200); return false;
+  }
+  syncTrip(); applyCity(S.trip.city);
+  applyInterestFilters(profileFor(S));
+  UI.view = 'all'; UI.tab = 'home'; UI.sheet = false; UI.ticketDay = 0; UI.sel = null; UI.hover = null; UI.cityFilter = null;
+  save(); closeModal(true); goToCity(); refresh({ fit: S.assign.length > 0 });
+  return true;
+}
+function importShared() {
+  if (!VW) return;
+  const core = VW.core, st = freshState();
+  st.onboarded = true; st.prefs = clonePrefs(S.prefs); st.favs = [...S.favs]; st.notes = { ...S.notes };
+  st.trip = { city: core.legs[0].city, legs: core.legs, start: core.legs[0].start, days: 0 };
+  st.assign = core.assign.map(a => ({ uid: uid(), ...a })); st.customWalks = core.customWalks; st.myPlaces = core.myPlaces; st.transfers = core.transfers; st.cuts = core.cuts;
+  const nm = core.name;
+  VW = null;
+  if (openImported(st, nm)) { clearHash(); toast('Guardé el viaje en «Mis viajes»', 3600); }
+}
+
+/* ---- Perfil → Aplicación ---- */
+const arow = (icon, label, val, act, id = '') => `<button class="prow" onclick="${act}"><span class="pic">${ic(icon, 22)}</span><span class="ptx"><b>${label}</b></span><span class="vchip" ${id ? `id="${id}"` : ''}>${val}</span>${ic('chevron-right', 18, 'pch')}</button>`;
+function appCard() {
+  return `<h3 class="sech">Aplicación</h3>
+  <div class="plist">
+    ${arow('languages', 'Idioma', 'Español', "App.appInfo('lang')")}
+    ${arow('wifi-off', 'Sin conexión', offlineSupported() ? 'Revisando…' : 'No disponible', "App.appInfo('off')", 'offchip')}
+    ${arow('download', 'Copia de seguridad', 'Guardar o restaurar', "App.appInfo('bak')")}
+    ${arow('bell', 'Notificaciones', 'Próximamente', "App.appInfo('not')")}
+    ${arow('user-round', 'Cuenta', 'Sin cuenta', "App.appInfo('acc')")}
+  </div>`;
+}
+function appCardLoad() {
+  if (!$('#offchip')) return;
+  offlineInfo().then(o => { const c = $('#offchip'); if (c) c.textContent = !o.supported ? 'No disponible' : o.ready ? 'Lista' : 'Preparando'; });
+}
+function openAppInfo(kind) {
+  const close = `<div class="stack" style="margin-top:14px"><button class="btn block line" onclick="App.close()">Cerrar</button></div>`;
+  if (kind === 'lang') openModal(`<h2>${ic('languages', 20)} Idioma</h2><p class="small">Easy Tripsy está en <b>español</b>. Estamos preparando English, Français, Deutsch e Italiano; todavía no están disponibles.</p>${close}`, 'pop');
+  else if (kind === 'not') openModal(`<h2>${ic('bell', 20)} Notificaciones</h2><p class="small">Todavía no podemos mandarte avisos al teléfono. Mientras tanto, <b>Inicio</b> te muestra tu próxima reserva y, desde <b>Entradas</b>, podés agregar cada reserva a tu calendario, que sí te avisa antes.</p>${close}`, 'pop');
+  else if (kind === 'acc') openModal(`<h2>${ic('user-round', 20)} Cuenta</h2><p class="small">Usás Easy Tripsy <b>sin cuenta</b>: tus viajes se guardan en este dispositivo y no los vemos nosotros. Más adelante vas a poder crear una cuenta para tenerlos en varios dispositivos.</p><p class="small">Hasta entonces, tu respaldo es la <b>copia de seguridad</b>.</p>
+    <div class="stack" style="margin-top:14px"><button class="btn block" onclick="App.appInfo('bak')">${ic('download', 17)} Copia de seguridad</button><button class="btn block line" onclick="App.close()">Cerrar</button></div>`, 'pop');
+  else if (kind === 'bak') {
+    const n = tripEntries().length;
+    openModal(`<h2>${ic('download', 20)} Copia de seguridad</h2>
+      <p class="small" style="margin-top:0">Tus viajes viven en este dispositivo. Guardá una copia por si cambiás de teléfono o borrás los datos del navegador.</p>
+      <div class="flag free" style="margin-bottom:12px">${ic('info')} <span>No incluye los archivos adjuntos de tus entradas (PDF y fotos): guardalos aparte.</span></div>
+      <div class="stack"><button class="btn block" ${noTrip() ? 'disabled' : ''} onclick="App.bkSave()">${ic('download', 17)} Guardar copia (${noTrip() ? 0 : n} viaje${n === 1 ? '' : 's'})</button>
+        <button class="btn block line" onclick="document.getElementById('bkFile').click()">${ic('upload', 17)} Restaurar desde un archivo</button></div>
+      <input type="file" id="bkFile" accept=".json,application/json" hidden onchange="App.bkPick(this)">
+      <p class="small" style="margin-bottom:0">Al restaurar, los viajes del archivo se suman a los tuyos: no se borra ni se reemplaza nada.</p>`, 'pop');
+  } else if (kind === 'off') {
+    openModal(`<h2>${ic('wifi-off', 20)} Sin conexión</h2><div id="offbody"><p class="small">Revisando…</p></div>`, 'pop');
+    drawOffline();
+  }
+}
+async function drawOffline() {
+  const o = await offlineInfo(), el = $('#offbody'); if (!el) return;
+  const st = !o.supported ? ['no', 'No disponible en este navegador'] : o.ready ? ['ok', 'Lista para usar sin internet'] : ['wait', 'Todavía se está preparando: abrí la app una vez con conexión y esperá unos segundos'];
+  el.innerHTML = `<div class="offst ${st[0]}">${ic(st[0] === 'ok' ? 'circle-check' : st[0] === 'wait' ? 'hourglass' : 'circle-x', 20)}<b>${st[1]}</b></div>
+    <p class="small">Sin internet podés ver tu itinerario, tus entradas, tu presupuesto y el Modo Viaje. El mapa y las fotos se ven en las zonas que ya abriste con conexión: no bajamos mapas enteros.</p>
+    ${o.supported ? `<ul class="offlist"><li>La app: <b>${o.files}</b> archivos</li><li>Pedacitos de mapa que ya viste: <b>${o.tiles}</b></li><li>Fotos que ya viste: <b>${o.photos}</b></li>${o.bytes != null ? `<li>Ocupa en total: <b>${mb(o.bytes)}</b></li>` : ''}</ul>` : ''}
+    <p class="small">Necesitan internet: la cotización del presupuesto, las rutas a pie nuevas, buscar direcciones, comprar entradas y las fotos que todavía no abriste.</p>
+    <p class="small">Para que el teléfono no borre lo guardado, agregá Easy Tripsy a tu pantalla de inicio.</p>
+    <div class="stack" style="margin-top:12px">${o.supported ? `<button class="btn block" onclick="App.offRefresh()">${ic('refresh-cw', 16)} Actualizar lo guardado</button><button class="btn block line" onclick="App.offClear()">Borrar mapa y fotos guardados</button>` : ''}<button class="btn block line" onclick="App.close()">Cerrar</button></div>
+    ${o.supported ? `<p style="text-align:center;margin:12px 0 0"><button class="link danger" onclick="App.offReset()">Si algo no anda: restablecer todo lo guardado</button></p>` : ''}`;
+}
+/* ---- copia de seguridad ---- */
+function backupData() {
+  const trips = tripEntries().map(e => {
+    const st = tripState(e.id); if (!st) return null;
+    const c = JSON.parse(JSON.stringify(st)); delete c.tid;
+    c.tickets = (c.tickets || []).map(t => ({ ...t, files: [] }));          // los adjuntos quedan en el dispositivo
+    if (c.live) c.live.sim = null;
+    return { name: e.name, state: c };
+  }).filter(Boolean);
+  return buildBackup(trips, { cur: getDisplayCur() }, APP_VERSION);
+}
+async function saveBackup() {
+  if (noTrip()) return;
+  const data = backupData(), name = 'Copia Easy Tripsy ' + todayIso() + '.json';
+  await deliverFile(new File([JSON.stringify(data, null, 1)], name, { type: 'application/json' }), 'Copia de seguridad de Easy Tripsy');
+  toast(`Copia lista: ${data.trips.length} viaje${data.trips.length === 1 ? '' : 's'}`);
+}
+const B_ST_IDS = B_STATUS.map(x => x[0]), B_CUR_IDS = ['USD', 'EUR', 'GBP', 'CZK'];
+const okTime = s => typeof s === 'string' && /^\d{1,2}:\d{2}$/.test(s) && +s.split(':')[0] < 24 && +s.split(':')[1] < 60;
+const okIso = s => { if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; const d = new Date(s + 'T12:00:00'); return !isNaN(d) && d.toISOString().slice(0, 10) === s; };
+// Un viaje de un archivo de copia → estado completo y limpio (null = no sirve). Solo se toman los campos que la app conoce.
+function restoreState(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const core = cleanTripCore({ trip: raw.trip, assign: raw.assign, customWalks: raw.customWalks, myPlaces: raw.myPlaces, transfers: raw.transfers, cuts: raw.cuts });
+  if (!core) return null;
+  const st = freshState();
+  for (const k of Object.keys(st)) if (k in raw && raw[k] != null && typeof raw[k] === typeof st[k] && Array.isArray(raw[k]) === Array.isArray(st[k])) st[k] = raw[k];
+  st.onboarded = true;
+  const rc = raw.trip && raw.trip.city;
+  st.trip = { city: core.legs.some(l => l.city === rc) ? rc : core.legs[0].city, legs: core.legs, start: core.legs[0].start, days: 0 };
+  st.assign = core.assign.map(a => ({ uid: uid(), ...a })); st.customWalks = core.customWalks; st.myPlaces = core.myPlaces; st.cuts = core.cuts;
+  st.transfers = core.transfers;
+  for (const [k, t] of Object.entries(st.transfers)) {
+    const r = (raw.transfers && raw.transfers[k]) || {};
+    if (t.skip) continue;
+    t.ref = cleanName(r.ref); t.note = cleanNote(r.note).slice(0, 200);
+    if (typeof r.price === 'number' && isFinite(r.price) && r.price >= 0 && B_CUR_IDS.includes(r.cur)) { t.price = r.price; t.cur = r.cur; t.pstatus = B_ST_IDS.includes(r.pstatus) ? r.pstatus : 'estimado'; }
+  }
+  const mineIds = new Set(core.myPlaces.map(p => p.id));
+  st.tickets = (Array.isArray(raw.tickets) ? raw.tickets : []).slice(0, 300).filter(t => t && typeof t === 'object' && typeof t.id === 'string' && /^[\w.-]{1,40}$/.test(t.id) && typeof t.placeId === 'string'
+    && ((BY_ID[t.placeId] && !BY_ID[t.placeId].mine) || mineIds.has(t.placeId)) && okIso(t.date) && okTime(t.time)).map(t => ({
+    id: t.id, placeId: t.placeId, date: t.date, time: t.time, provider: cleanName(t.provider), option: cleanName(t.option), qty: Number.isInteger(t.qty) && t.qty >= 1 && t.qty <= 99 ? t.qty : 1,
+    price: typeof t.price === 'number' && isFinite(t.price) && t.price >= 0 ? t.price : 0, cur: CURS.includes(t.cur) ? t.cur : '€', holder: cleanName(t.holder), email: cleanName(t.email), code: cleanName(t.code),
+    ...(t.used === true ? { used: true } : {}), files: [] }));
+  st.notes = Object.fromEntries(Object.entries(raw.notes && typeof raw.notes === 'object' && !Array.isArray(raw.notes) ? raw.notes : {}).filter(([k, v]) => typeof v === 'string' && k.length < 80).slice(0, 500).map(([k, v]) => [k, cleanNote(v)]));
+  st.favs = (Array.isArray(raw.favs) ? raw.favs : []).filter(x => typeof x === 'string' && x.length < 80).slice(0, 500);
+  st.live = freshState().live;
+  return st;
+}
+async function pickBackup(inp) {
+  const f = inp.files && inp.files[0]; inp.value = '';
+  if (!f) return;
+  if (f.size > 8 * 1048576) { toast(MSG_BAK.grande, 4200); return; }
+  let r; try { r = parseBackup(await f.text()); } catch (e) { r = 'formato'; }
+  if (typeof r === 'string') { toast(MSG_BAK[r], 4200); return; }
+  const n = r.trips.length;
+  openDialog({ icon: ic('upload', 26), title: '¿Restaurar esta copia?', text: `Tiene <b>${n}</b> viaje${n === 1 ? '' : 's'}. Se suman a tus viajes: no se borra ni se reemplaza nada.`, yes: 'Restaurar', no: 'Cancelar', onYes: () => applyBackup(r) });
+}
+function applyBackup(r) {
+  let n = 0, bad = 0, full = false;
+  for (const t of r.trips) {
+    const st = restoreState(t.state);
+    if (!st) { bad++; continue; }
+    if (!importTrip(st, t.name)) { full = true; break; }
+    n++;
+  }
+  closeModal(true);
+  if (UI.tab === 'profile') renderProfile();
+  toast(n ? `Restauré ${n} viaje${n === 1 ? '' : 's'}${bad ? ` (${bad} no se pudo${bad === 1 ? '' : 'ieron'} leer)` : ''}${full ? '. No hubo lugar para más.' : ''}` : full ? 'No hay espacio para guardar más viajes en este dispositivo.' : 'No pude leer ningún viaje de ese archivo.', 4600);
+}
+// Cartel de «sin conexión»
+function netBar(on) {
+  const b = $('#offbar'); if (!b) return;
+  const was = b.classList.contains('show');
+  b.classList.toggle('show', !on);
+  if (on && was) { toast('Volviste a tener conexión'); if (UI.tab === 'home' || UI.tab === 'trip') budgetRates(); }
+}
+
 function renderTrip() {
   if (noTrip()) { $('#pbody').innerHTML = noTripCard('briefcase', 'Todavía no armaste tu viaje', 'Elegí tus destinos y fechas y acá vas a ver tu itinerario, día por día.'); return; }
   $('#pbody').innerHTML = `
@@ -893,7 +1159,7 @@ function renderTimeline() {
   const d = typeof UI.view === 'number' ? UI.view : 0;
   const lp = listPlans(), nDates = new Set(lp.map(p => jour(p.d).date)).size;
   const nPlaces = new Set(S.assign.filter(a => a.day < S.trip.days).map(a => a.id)).size;
-  el.innerHTML = `${nPlaces ? `<div class="tlhead"><h3>Tu itinerario</h3><span class="tlchip">${ic('map-pin', 14)} ${nPlaces} lugar${nPlaces === 1 ? '' : 'es'}</span></div>` : ''}${cityFilterHtml()}
+  el.innerHTML = `${nPlaces ? `<div class="tlhead"><h3>Tu itinerario</h3><span class="tlchip">${ic('map-pin', 14)} ${nPlaces} lugar${nPlaces === 1 ? '' : 'es'}</span><button class="tlshare" onclick="App.share()" aria-label="Compartir itinerario" title="Compartir itinerario">${ic('share-2', 18)}</button></div>` : ''}${cityFilterHtml()}
     <div class="daytabs">
       <button class="daytab ${UI.view === 'all' || UI.view === 'none' ? 'active' : ''}" onclick="App.view('all')"><b>Todos</b><small>${nDates} día${nDates === 1 ? '' : 's'}</small></button>
       ${lp.map(p => `<button class="daytab ${UI.view === p.d ? 'active' : ''}" onclick="App.view(${p.d})">
@@ -2906,6 +3172,15 @@ window.App = {
   wdayNote, wdayMode,
   trOpen: openTransfer, trSave, trDelete, trSkip,
   budget: openBudget, bItem, bSave, bDel, bAmount, bPeople, setCur, bRates, bTog,
+  // v39: compartir, sin conexión y copia de seguridad
+  share: openShare, shHotel(on) { SH.hotel = !!on; }, shPdf: sharePdf, shText: shareText, shLink: shareLink,
+  async shCopy() { const ta = $('#shUrl'); if (ta) ta.select(); toast(await copyText(SH.link) ? 'Enlace copiado' : 'No pude copiarlo: mantené apretado el texto para copiarlo'); },
+  async shSend() { try { await navigator.share({ title: tripTitle(), url: SH.link }); } catch (e) { /* cancelado */ } },
+  shImport: importShared, shClose() { VW = null; clearHash(); closeModal(true); },
+  appInfo: openAppInfo, bkSave: saveBackup, bkPick: pickBackup,
+  async offRefresh() { toast('Actualizando…', 6000); const n = await refreshOffline(); toast(n < 0 ? 'No pude actualizar: revisá tu conexión' : 'Listo: la app y sus archivos están al día'); drawOffline(); appCardLoad(); },
+  async offClear() { await clearViewed(); toast('Borré el mapa y las fotos guardados'); drawOffline(); },
+  offReset() { openDialog({ icon: ic('refresh-cw', 26), danger: true, title: '¿Restablecer lo guardado?', text: 'Se borra todo lo guardado para usar sin conexión y se vuelve a preparar la próxima vez que abras la app con internet. Tus viajes no se tocan.', yes: 'Restablecer', no: 'Cancelar', onYes: async () => { await resetOffline(); toast('Listo. Se vuelve a preparar al abrir la app con conexión.', 4200); drawOffline(); appCardLoad(); } }); },
   get _plans() { return PLANS; },
   get _wz() { return WZ_LAST; },   // para revisar los recorridos calculados (pruebas)
   // preferencias, ajustes y ciudad
@@ -3222,6 +3497,10 @@ if (fixClosed()) save();   // lo guardado antes que ahora está cerrado a esa ho
 UI.tab = 'home';
 refresh({ fit: S.assign.length > 0 });
 if (/[?&]revisar\b/.test(location.search)) setTimeout(openAudit, 600);
+initOffline();
+onNetChange(netBar);
+openSharedFromHash();
+window.addEventListener('hashchange', openSharedFromHash);
 // (sin viaje todavía: se entra a Inicio y se puede mirar la app; el recuadro de arriba lleva a elegir destino y fechas)
 // la pantalla de inicio (logo + barra de carga, en index.html) se despide cuando ya está dibujada la primera pantalla
 requestAnimationFrame(() => requestAnimationFrame(() => { if (window.__splashDone) window.__splashDone(); }));

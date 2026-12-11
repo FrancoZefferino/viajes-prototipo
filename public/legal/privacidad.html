@@ -39,6 +39,10 @@
 <p>Cuando tocás «Agregar al calendario», la app arma un archivo de calendario (.ics) en tu dispositivo, con el nombre del lugar, la fecha y la hora de tu entrada, y lo entrega a tu aplicación de calendario. No se envía a ningún servidor nuestro.</p>
 <p>Cuando agregás un lugar propio y tocás «Usar mi ubicación», las coordenadas de ese momento se guardan en tu dispositivo como la ubicación de ese lugar, igual que si lo hubieras marcado en el mapa. Cuando tocás «Buscar su sitio oficial» en la ficha de un lugar, se abre una búsqueda de Google en otra pestaña: Google recibe el nombre del lugar y se rige por su propia política. Los datos de las fichas (web oficial, reserva, accesibilidad) vienen incluidos en la app, con su fuente y la fecha en que se revisaron; no se consultan en vivo.</p>
 
+<p><b>Uso sin conexión.</b> Para que la app abra aunque no tengas internet, el navegador guarda en tu dispositivo una copia de los archivos de la app y, a medida que los mirás, de los pedacitos de mapa y de las fotos de lugares que ya abriste. No se descargan mapas enteros. Esa copia vive solo en tu dispositivo y podés borrarla desde Perfil → Sin conexión.</p>
+<p><b>Compartir un itinerario.</b> Desde «Mi viaje» podés compartir tu itinerario como texto, como PDF o como un enlace de solo lectura. El enlace lleva el itinerario adentro de la propia dirección, después del signo #, que el navegador no envía a ningún servidor: Easy Tripsy no recibe ni guarda lo que compartís. Lo que compartas lo ve quien reciba el enlace o el archivo, y también la aplicación por la que lo mandes (por ejemplo WhatsApp o el correo), según sus propias políticas. Por defecto <b>no se incluye</b> tu alojamiento, y nunca se incluyen tus entradas, códigos, titulares, notas ni presupuesto.</p>
+<p><b>Copia de seguridad.</b> Desde Perfil → Copia de seguridad podés guardar un archivo con todos tus viajes, incluidas las entradas anotadas con sus códigos e importes (sin los archivos adjuntos). Ese archivo se guarda donde lo elijas, en tu dispositivo; guardalo en un lugar seguro porque contiene datos personales. Al restaurarlo, los viajes se suman a los que ya tenés y nunca reemplazan nada.</p>
+
 <h2>3. Tu ubicación</h2>
 <p>Algunas funciones (ver lugares cerca de ti, ver dónde estás en el mapa, seguir tu día de viaje) usan tu ubicación. El navegador te pide permiso y podés negarlo o quitarlo cuando quieras; la app sigue funcionando. La ubicación se usa solo mientras la app está abierta, en tu dispositivo, para calcular distancias y recalcular lo que falta del día; <b>no se guarda y no se envía a ningún servidor</b>, ni de Easy Tripsy ni de terceros.</p>
 <p>Cuando tocás «Ir a la próxima», se abre Google Maps o Apple Maps con el lugar de destino. Esa aplicación obtiene tu ubicación por su cuenta y se rige por su propia política de privacidad.</p>
@@ -50,7 +54,7 @@
 <tbody>
 <tr><td>GitHub Pages</td><td>Aloja la app</td><td>Tu IP y datos técnicos del navegador, como en cualquier sitio web</td></tr>
 <tr><td>unpkg.com</td><td>Carga la librería del mapa (MapLibre)</td><td>Tu IP y datos técnicos del navegador</td></tr>
-<tr><td>OpenFreeMap</td><td>Mapas</td><td>La zona del mapa que estás viendo</td></tr>
+<tr><td>OpenFreeMap</td><td>Mapas</td><td>La zona del mapa que estás viendo. Los pedacitos que ya viste quedan guardados en tu dispositivo para poder abrirlos sin internet</td></tr>
 <tr><td>routing.openstreetmap.de</td><td>Recorridos a pie y tiempos</td><td>Las coordenadas de los puntos del recorrido</td></tr>
 <tr><td>Nominatim (OpenStreetMap)</td><td>Búsqueda de direcciones, por ejemplo el hotel</td><td>El texto que escribís para buscar</td></tr>
 <tr><td>Wikipedia y Wikimedia Commons</td><td>Fotos de lugares y ciudades</td><td>El nombre del lugar que se consulta</td></tr>

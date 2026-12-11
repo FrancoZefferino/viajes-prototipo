@@ -18,6 +18,29 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
 
+## Qué hay de nuevo en la v39
+
+**Sin conexión.** La app se guarda en el dispositivo (service worker `public/sw.js`, con `manifest.webmanifest` para instalarla en la pantalla de inicio):
+
+- Abre aunque no haya internet: la página se pide primero a internet (así llegan las versiones nuevas) y, si no hay o tarda más de 4 s, se usa lo guardado. Tus viajes, entradas, presupuesto y Modo Viaje no dependen de internet.
+- **Mapa y fotos: solo lo que ya viste.** No se descargan mapas enteros (la política de OpenStreetMap lo prohíbe y OpenFreeMap no lo prevé). Hay un tope de pedacitos (1200) y de fotos (300); se sueltan los más viejos y nunca el estilo del mapa.
+- Cartel «Sin conexión · tu viaje sigue acá» al perder la señal; Perfil → Sin conexión muestra el estado, permite actualizar, borrar mapa y fotos guardados o restablecer todo.
+- Escape: abrir la app con `?nosw` borra lo guardado y la instala de nuevo desde cero.
+- Cada versión cambia el nombre de la caché (`et-shell-<versión>`); la anterior se borra sola. La lista de archivos la genera `scripts/build-docs.mjs`.
+
+**Compartir.** Botón en *Mi viaje* → hoja con tres formas:
+
+- **Texto** para pegar en un chat (copiar o enviar).
+- **PDF** de una hoja por día, armado en el propio dispositivo (`src/lib/pdf.js`, sin librerías).
+- **Enlace de solo lectura**: el itinerario viaja dentro de la dirección (`#viaje=…`, comprimido; el navegador no lo manda a ningún servidor). Quien lo abre ve el itinerario y puede **guardarlo en sus viajes**.
+- Nunca se incluyen entradas, códigos, titulares, notas, presupuesto ni referencias de traslados; el alojamiento queda afuera salvo que lo marques. Todo lo que llega por un enlace se **valida y limpia** antes de mostrarse o guardarse (`cleanTripCore` en `src/lib/share.js`) y tiene límites de tamaño.
+
+**Copia de seguridad.** Perfil → Copia de seguridad: guarda todos tus viajes en un archivo (`.json`) y los restaura **sumándolos** (nunca pisa lo que ya tenés). Las entradas van con sus datos pero sin los archivos adjuntos.
+
+**Perfil → Aplicación**: Idioma (próximamente), Sin conexión, Copia de seguridad, Notificaciones (próximamente) y Cuenta (próximamente).
+
+Pruebas: `t24` (compartir, copia, perfil, cartel; 301 comprobaciones), `t25` (service worker real: instalación, apagar el servidor y reabrir, topes, versión nueva, `?nosw`; 49 comprobaciones) y las anteriores sin cambios.
+
 ## Qué hay de nuevo en la v38
 
 **Presupuesto.** En *Mi viaje* y en *Inicio* hay una tarjeta de Presupuesto; al tocarla se abre el detalle:
