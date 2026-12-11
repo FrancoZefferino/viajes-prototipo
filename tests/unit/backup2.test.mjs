@@ -148,4 +148,40 @@ t(parseBackup(planBackup(many(501), { at: AT }).parts[0].json.replace('"trips":[
   t(new Set(u).size === 3 && u.every(Boolean), '14: si faltan o se repiten, los identificadores se arman nuevos y distintos', JSON.stringify(u));
   t(r.state.live.marks['L1:0|eiffel'] === 'done', '14: las marcas del Modo Viaje (por lugar) siguen apuntando bien');
 }
+// ======================= 41 · partes de copias distintas (v56) =======================
+// Antes el aviso de «faltan partes» comparaba solo números: partes 1 y 2 de DOS copias distintas parecían una copia completa.
+{
+  const mp = parts => { try { return typeof share.missingParts === 'function' ? share.missingParts(parts) : 'sin función'; } catch (e) { return 'error: ' + e.message; } };
+  const pt = (n, of, set) => ({ n, of, ...(set === undefined ? {} : { set }) });
+  const brief = r => Array.isArray(r) ? r.map(x => [x.of, x.got, x.missing]) : r;
+  // el identificador viaja con cada parte y sobrevive al leerla
+  const plan = planBackup(many(501), { settings: {}, version: '56', at: AT, setId: 'sABC123' });
+  const a = parseBackup(plan.parts[0].json), b2 = parseBackup(plan.parts[1].json);
+  t(a.part && a.part.set === 'sABC123' && b2.part.set === 'sABC123' && a.part.n === 1 && a.part.of === 2 && b2.part.n === 2, '41: cada parte conserva el identificador de su copia al leerla', JSON.stringify([a.part, b2.part]));
+  const auto = planBackup(many(501), { at: AT });
+  const sa = parseBackup(auto.parts[0].json).part.set, sb = parseBackup(auto.parts[1].json).part.set;
+  t(typeof sa === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(sa) && sa === sb, '41: sin pedirlo, la app le pone a la copia un identificador propio, igual en todas sus partes', [sa, sb]);
+  const raw = (set, extra = {}) => JSON.stringify({ kind: 'easy-tripsy-copia', v: 1, part: { n: 1, of: 2, ...(set === undefined ? {} : { set }), ...extra }, trips: [{ name: 'x', state: {} }] });
+  for (const [label, set] of [['con espacios', 'a b'], ['con etiquetas', '<b>x</b>'], ['demasiado largo', 'x'.repeat(41)], ['un número', 123], ['un objeto', { a: 1 }], ['vacío', '']]) t(parseBackup(raw(set)).part.set === '', `41: un identificador ${label} se descarta (queda vacío)`, JSON.stringify(parseBackup(raw(set)).part));
+  t(parseBackup(raw(undefined)).part.set === '', '41: una copia de una versión anterior (sin identificador) se lee con identificador vacío');
+  t(parseBackup(raw('ok_Set-9')).part.set === 'ok_Set-9', '41: un identificador sano se conserva tal cual');
+
+  // qué partes faltan
+  t(brief(mp([])) + '' === '', '41: sin partes elegidas no falta nada', mp([]));
+  t(brief(mp(null)) + '' === '' && brief(mp(undefined)) + '' === '' && brief(mp('x')) + '' === '', '41: algo que no es una lista no rompe: no falta nada');
+  t(brief(mp([pt(1, 2, 'A'), pt(2, 2, 'A')])) + '' === '', '41: las dos partes de una copia en dos: completa', mp([pt(1, 2, 'A'), pt(2, 2, 'A')]));
+  t(brief(mp([pt(2, 2, 'A'), pt(1, 2, 'A')])) + '' === '', '41: …en cualquier orden');
+  t(JSON.stringify(brief(mp([pt(1, 3, 'A'), pt(3, 3, 'A')]))) === '[[3,2,1]]', '41: partes 1 y 3 de 3: falta 1', JSON.stringify(mp([pt(1, 3, 'A'), pt(3, 3, 'A')])));
+  t(JSON.stringify(brief(mp([pt(1, 2, 'A'), pt(1, 2, 'A')]))) === '[[2,1,1]]', '41: la misma parte elegida dos veces cuenta una sola', JSON.stringify(mp([pt(1, 2, 'A'), pt(1, 2, 'A')])));
+  const mezcla = mp([pt(1, 2, 'A'), pt(2, 2, 'B')]);
+  t(Array.isArray(mezcla) && mezcla.length === 2 && JSON.stringify(brief(mezcla)) === '[[2,1,1],[2,1,1]]', '41: la parte 1 de una copia y la parte 2 de OTRA: faltan partes de las dos (antes no avisaba)', JSON.stringify(mezcla));
+  const unaCompleta = mp([pt(1, 2, 'A'), pt(2, 2, 'A'), pt(1, 3, 'B')]);
+  t(Array.isArray(unaCompleta) && JSON.stringify(brief(unaCompleta)) === '[[3,1,2]]', '41: una copia completa y otra con solo 1 de 3: solo avisa de la incompleta', JSON.stringify(unaCompleta));
+  t(brief(mp([pt(1, 2, 'A'), pt(2, 2, 'A'), pt(1, 2, 'B'), pt(2, 2, 'B')])) + '' === '', '41: dos copias completas juntas: no falta nada');
+  t(JSON.stringify(brief(mp([pt(1, 2, ''), pt(2, 2, '')]))) === '[]' && JSON.stringify(brief(mp([pt(1, 2)]))) === '[[2,1,1]]', '41: copias de versiones anteriores (sin identificador) se agrupan por cantidad de partes, como siempre', JSON.stringify(mp([pt(1, 2)])));
+  t(JSON.stringify(brief(mp([pt(1, 2), pt(1, 3, 'A')]))) === '[[2,1,1],[3,1,2]]', '41: una sin identificador y otra con identificador son copias distintas', JSON.stringify(mp([pt(1, 2), pt(1, 3, 'A')])));
+  t(Array.isArray(mp([null, undefined, 5, 'x', pt(1, 2, 'A'), { n: 'x' }, pt(2, 2, 'A')])) && mp([null, undefined, 5, 'x', pt(1, 2, 'A'), { n: 'x' }, pt(2, 2, 'A')]).length === 0, '41: entradas que no son partes se ignoran');
+  const r1 = mp([pt(1, 4, 'A')])[0];
+  t(r1 && r1.set === 'A' && r1.of === 4 && r1.got === 1 && r1.missing === 3, '41: cada aviso trae el identificador, el total, cuántas partes hay y cuántas faltan', JSON.stringify(r1));
+}
 done();

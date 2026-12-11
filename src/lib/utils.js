@@ -13,6 +13,9 @@ export const km = n => n.toFixed(1).replace('.', ',') + ' km';
 export const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 export const fmtDay = d => d.toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' });
 export const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+// Cantidad de personas de una entrada: siempre un entero de 1 a MAX_QTY (lo escrito a mano puede venir con decimales, negativo, vacío o enorme)
+export const MAX_QTY = 20;
+export const clampQty = v => { const n = Number(String(v == null ? '' : v).trim().replace(',', '.')); return Number.isFinite(n) ? Math.min(MAX_QTY, Math.max(1, Math.round(n))) : 1; };
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export function hash(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
 export function distKm(a, b) {

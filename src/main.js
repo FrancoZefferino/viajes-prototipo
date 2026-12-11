@@ -18,14 +18,14 @@ import { active as activeTransfers, pairs, recOf, setTransfer, arrDates, arrDate
 import { requestRoute, setOnUpdate, routeInfo, routeStatus, retryIn, forgetFail, routesReady, clearRoutes, flushRoutes, diagnostics } from './lib/routing.js';
 import { geocode, cleanPlace, kmBetween, searchStatus, FAR_KM } from './lib/search.js';
 import { diagText } from './lib/diag.js';
-import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, esc, distKm } from './lib/utils.js';
+import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, esc, distKm, clampQty, MAX_QTY } from './lib/utils.js';
 import { loadPhotos, setPhotoCity, loadThumbs, thumbOf, cityPhotoOf, loadCityPhoto } from './lib/photos.js';
 import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity, setMe, flyMe, mapProblem } from './map.js';
 import { putFile, getFile, urlOf, delFiles, allKeys, forgetUrls, fileAgeMs, kindOfFile, sizeTxt, MAX_MB } from './lib/attach.js';
 import { buildIcs, saveIcs } from './lib/ics.js';
 import { B_CATS, B_STATUS, B_CURS, DISPLAY, SYM as CUR_SYM, NOTICE, catOf, isoOfSym, getDisplayCur, setDisplayCur, getRates, refreshRates, convert, lines as budgetLines, summarize, fmtMoney, fmtExact, fxNow, refOfK, expenseDay, upgradeBudget, unknownPrices, placesNeedingTicket } from './lib/budget.js';
 import { buildPdf } from './lib/pdf.js';
-import { HASH, cleanTripCore, publicCore, MAX_BACKUP, decodeLink, modelToText, modelToBlocks, fileSafe, parseBackup, makeLink } from './lib/share.js';
+import { HASH, cleanTripCore, publicCore, MAX_BACKUP, decodeLink, modelToText, modelToBlocks, fileSafe, parseBackup, missingParts, makeLink } from './lib/share.js';
 import { MAX_ZIP } from './lib/zip.js';
 import { initOffline, offlineSupported, offlineInfo, refreshOffline, resetOffline, clearViewed, onNetChange, mb } from './lib/offline.js';
 import { geoStatus, getMe, isFake, onGeo, setFake, startGeo, stopGeo } from './lib/geo.js';
@@ -1150,14 +1150,14 @@ function openAppInfo(kind) {
 }
 async function drawOffline() {
   const o = await offlineInfo(), el = $('#offbody'); if (!el) return;
-  const WAITMSG = { 'sin-sw': 'Todavía no se preparó: abrí la app una vez con conexión y esperá unos segundos', instalando: 'Se está preparando: esperá unos segundos con conexión', 'sin-control': 'Se está preparando: cerrá y volvé a abrir la app con conexión', 'otra-version': 'Se está guardando una versión nueva. Hasta que termine, sin internet se usa la anterior', incompleto: 'Falta guardar algunos archivos de la app: tocá «Actualizar lo guardado» con conexión', 'sin-respuesta': 'No pude comprobar lo guardado: tocá «Actualizar lo guardado»' };
-  const st = !o.supported ? ['no', 'No disponible en este navegador'] : o.ready ? ['ok', 'Lista para usar sin internet'] : ['wait', WAITMSG[o.state] || WAITMSG['sin-sw']];
+  const WAITMSG = { 'sin-sw': 'Todavía no se guardó la app: abrila una vez con conexión y esperá unos segundos', instalando: 'Se está guardando la app: esperá unos segundos con conexión', 'sin-control': 'Se está guardando la app: cerrala y volvé a abrirla con conexión', 'otra-version': 'Se está guardando una versión nueva. Hasta que termine, sin internet se usa la anterior', incompleto: 'Falta guardar algunos archivos de la app: tocá «Actualizar lo guardado» con conexión', 'sin-respuesta': 'No pude comprobar lo guardado: tocá «Actualizar lo guardado»' };
+  const st = !o.supported ? ['no', 'No disponible en este navegador'] : o.ready ? ['ok', 'La app abre sin internet'] : ['wait', WAITMSG[o.state] || WAITMSG['sin-sw']];
   const mapWarn = o.supported && (!o.map || mapProblem() === 'lib') ? '<p class="small"><b>El mapa no está disponible ahora.</b> Inicio, tu itinerario, el presupuesto y tus entradas funcionan igual.</p>' : '';
   el.innerHTML = `<div class="offst ${st[0]}">${ic(st[0] === 'ok' ? 'circle-check' : st[0] === 'wait' ? 'hourglass' : 'circle-x', 20)}<b>${st[1]}</b></div>
-    ${mapWarn}<p class="small">Sin internet podés ver tu itinerario, tus entradas, tu presupuesto y el Modo Viaje. El mapa y las fotos se ven en las zonas que ya abriste con conexión, y las rutas a pie que ya se calcularon quedan guardadas: no bajamos mapas enteros.</p>
+    ${mapWarn}<p class="small">Sin internet podés ver tu itinerario, tus entradas, tu presupuesto y el Modo Viaje. El mapa, las fotos y las rutas a pie se guardan a medida que los abrís o los calculás con conexión: <b>no bajamos mapas enteros</b>. Antes de salir, recorré con conexión los días de tu viaje para que queden guardados en este dispositivo.</p>
     ${o.supported ? `<ul class="offlist"><li>La app: <b>${o.files}</b> archivos</li><li>Pedacitos de mapa que ya viste: <b>${o.tiles}</b></li><li>Fotos que ya viste: <b>${o.photos}</b></li>${o.bytes != null ? `<li>Ocupa en total: <b>${mb(o.bytes)}</b></li>` : ''}</ul>` : ''}
     <p class="small">Necesitan internet: la cotización del presupuesto, las rutas a pie nuevas, buscar direcciones, comprar entradas y las fotos que todavía no abriste.</p>
-    <p class="small">Para que el teléfono no borre lo guardado, agregá Belanco a tu pantalla de inicio.</p>
+    <p class="small">Agregar Belanco a tu pantalla de inicio ayuda a que el teléfono conserve lo guardado, pero no lo garantiza: si necesita espacio, puede borrarlo. Tus viajes viven en este dispositivo, así que guardá una copia en Perfil → Copia de seguridad.</p>
     <div class="stack" style="margin-top:12px">${o.supported ? `<button class="btn block" onclick="App.offRefresh()">${ic('refresh-cw', 16)} Actualizar lo guardado</button><button class="btn block line" onclick="App.offClear()">Borrar mapa y fotos guardados</button>` : ''}<button class="btn block line" onclick="App.close()">Cerrar</button></div>
     ${o.supported ? `<p style="text-align:center;margin:12px 0 0"><button class="link danger" onclick="App.offReset()">Si algo no anda: restablecer todo lo guardado</button></p>` : ''}`;
 }
@@ -1269,8 +1269,10 @@ async function pickBackup(inp) {
   }
   if (bad) { toast(bad, 4600); return; }
   const n = trips.length, r = { trips, settings };
-  const sets = parts.length ? Math.max(...parts.map(p => p.of)) : 0, got = new Set(parts.map(p => p.n)).size;
-  const falta = sets && got < sets ? `<br><br>⚠ Esta copia viene en ${sets} partes y elegiste ${got}: faltan ${sets - got}. Podés restaurar estas ahora y las otras después.` : '';
+  const incompletas = missingParts(parts), copias = new Set(parts.map(p => p.set || '~' + p.of)).size;   // cada copia en partes se arma con las suyas: partes de copias distintas no se completan entre sí
+  const falta = !incompletas.length ? ''
+    : copias === 1 ? `<br><br>⚠ Esta copia viene en ${incompletas[0].of} partes y elegiste ${incompletas[0].got}: faltan ${incompletas[0].missing}. Podés restaurar estas ahora y las otras después.`
+    : `<br><br>⚠ Elegiste partes de ${copias} copias distintas y ${incompletas.length === copias ? 'ninguna está completa' : incompletas.length === 1 ? 'una no está completa' : incompletas.length + ' no están completas'} (tenés ${incompletas.map(m => `${m.got} de ${m.of} partes`).join(' y ')}). Podés restaurar estas ahora y las otras después.`;
   const cur = settings && DISPLAY.includes(settings.cur) && settings.cur !== getDisplayCur() ? `<br><br>La copia se hizo viendo precios en ${settings.cur === 'USD' ? 'dólares' : 'euros'}; vos seguís viéndolos en ${getDisplayCur() === 'USD' ? 'dólares' : 'euros'}.` : '';
   const adj = nAtt ? ` y <b>${nAtt}</b> archivo${nAtt === 1 ? '' : 's'} adjunto${nAtt === 1 ? '' : 's'}` : '';
   openDialog({ icon: ic('upload', 26), title: '¿Restaurar esta copia?', text: `Tiene <b>${n}</b> viaje${n === 1 ? '' : 's'}${adj}. Se suman a tus viajes: no se borra ni se reemplaza nada.${cur}${falta}`, yes: 'Restaurar', no: 'Cancelar', onYes: () => applyBackup(r) });
@@ -2740,7 +2742,7 @@ function openManual() {
     <div class="row"><label class="field">Fecha<input type="date" id="mDate" value="${iso(tripDate(UI.ticketDay))}"></label>
       <label class="field">Hora<input type="time" id="mTime" value="10:00" oninput="this.classList.remove('err')"></label></div>
     <div class="row"><label class="field">Plataforma<select id="mProv"><option>GetYourGuide</option><option>Civitatis</option><option>Viator</option><option>Web oficial</option><option>Otra</option></select></label>
-      <label class="field">Personas<input type="number" id="mQty" value="1" min="1" max="20"></label></div>
+      <label class="field">Personas<input type="number" id="mQty" value="1" min="1" max="${MAX_QTY}" step="1" inputmode="numeric" onchange="App.qtyFix(this)"></label></div>
     <div class="row"><label class="field">Importe pagado (opcional)<input type="number" inputmode="decimal" step="0.01" min="0" id="mPrice" placeholder="Sin cargar"></label>
       <label class="field">Moneda<select id="mCur">${CURS.map(c => `<option ${c === cur ? 'selected' : ''}>${c}</option>`).join('')}</select></label></div>
     <label class="btn line block tkattach">${ic('paperclip', 16)} Adjuntar PDF, foto o QR<input type="file" id="mFile" accept="application/pdf,image/*" multiple onchange="App.manFiles(this)"></label>
@@ -2754,7 +2756,7 @@ async function saveManual() {
   const ov = findOverlap(placeId, date, time, false);
   if (ov) { const inp = $('#mTime'); inp.classList.add('err'); warnOverlap(placeId, ov, () => { inp.focus(); try { inp.showPicker && inp.showPicker(); } catch (e) { /* nada */ } }); return; }
   const btn = $('#mSave'); if (btn) btn.disabled = true;
-  const pr = parseFloat(String($('#mPrice').value || '').replace(',', '.')), tk = { id: 't' + Date.now(), placeId, date, time, provider: $('#mProv').value, option: '', qty: +$('#mQty').value || 1, price: pr >= 0 ? +pr.toFixed(2) : null, pv: 2, cur: $('#mCur').value, files: [] };
+  const pr = parseFloat(String($('#mPrice').value || '').replace(',', '.')), tk = { id: 't' + Date.now(), placeId, date, time, provider: $('#mProv').value, option: '', qty: clampQty($('#mQty').value), price: pr >= 0 ? +pr.toFixed(2) : null, pv: 2, cur: $('#mCur').value, files: [] };
   if (tk.price > 0) { const fx = fxNow(); if (fx) tk.fx = fx; }   // el campo vacío = no se sabe; 0 = gratis
   let bad = '';
   for (const f of MF) { try { tk.files.push(await putFile(f)); } catch (e) { bad = attachErr(f, e); } }
@@ -2845,7 +2847,7 @@ setTimeout(() => gcFiles(), 4000);     // al abrir: se limpian los archivos que 
 
 /* --- próxima reserva (Inicio) --- */
 function nextBooking() {
-  const items = S.tickets.map(t => ({ kind: 'ticket', id: t.id, date: t.date, min: hm(t.time), tz: tzOf(BY_ID[t.placeId] && BY_ID[t.placeId].city), title: BY_ID[t.placeId] ? BY_ID[t.placeId].name : 'Entrada', sub: `${t.provider} · ${t.qty} persona${t.qty > 1 ? 's' : ''}` }));
+  const items = S.tickets.filter(t => !t.used).map(t => ({ kind: 'ticket', id: t.id, date: t.date, min: hm(t.time), tz: tzOf(BY_ID[t.placeId] && BY_ID[t.placeId].city), title: BY_ID[t.placeId] ? BY_ID[t.placeId].name : 'Entrada', sub: `${t.provider} · ${t.qty} persona${t.qty > 1 ? 's' : ''}` }));
   for (const x of activeTransfers()) items.push({ kind: 'transfer', id: x.p.key, date: x.dep, min: x.depM, tz: tzOf(x.p.from.city), title: `${kindOf(x.t.type)[1]} a ${cityName(x.p.to.city)}`, sub: lineOf(x) + (x.t.ref ? ' · ' + x.t.ref : ''), type: x.t.type });
   return upcoming(items)[0] || null;
 }
@@ -3677,6 +3679,7 @@ window.App = {
     input.value = ''; renderMF(); if (bad) toast(bad);
   },
   manDrop(i) { MF.splice(i, 1); renderMF(); },
+  qtyFix(el) { el.value = clampQty(el.value); },   // la cantidad de personas queda siempre entera, de 1 a 20
 };
 
 function handleItemClick(id, fly) {

@@ -9,10 +9,11 @@ export function installFakeIdb() {
     commits: 0, aborted: 0,          // escrituras que se intentaron / se abortaron
     failOpen: false,                 // que ni se pueda abrir
     rows: name => data.get(name) || new Map(),
-    seed(name, key, value) { if (!data.has(name)) data.set(name, new Map()); data.get(name).set(key, structuredClone(value)); },
+    seed(name, key, value) { if (!data.has(name)) data.set(name, new Map()); data.get(name).set(key, clone(value)); },
     reset() { data.clear(); ctl.commitsToFail = 0; ctl.commits = 0; ctl.aborted = 0; ctl.failOpen = false; },
   };
   const later = fn => setTimeout(fn, 0);
+  const clone = v => { try { return structuredClone(v); } catch (e) { return v; } };   // como el navegador: se guarda una copia (los Blob también se copian)
 
   function transaction(storeName, mode) {
     const tx = { oncomplete: null, onerror: null, onabort: null, open: 0, ops: [], finished: false, error: null };
@@ -39,8 +40,9 @@ export function installFakeIdb() {
     const rows = () => { if (!data.has(storeName)) data.set(storeName, new Map()); return data.get(storeName); };
     tx.objectStore = () => ({
       getAllKeys: () => request(() => [...rows().keys()]),
-      getAll: () => request(() => [...rows().values()].map(v => structuredClone(v))),
-      put: (v, k) => request(() => { const c = structuredClone(v); tx.ops.push(() => rows().set(k, c)); }),
+      getAll: () => request(() => [...rows().values()].map(clone)),
+      get: k => request(() => clone(rows().get(k))),
+      put: (v, k) => request(() => { const c = clone(v); tx.ops.push(() => rows().set(k, c)); }),
       delete: k => request(() => { tx.ops.push(() => rows().delete(k)); }),
       clear: () => request(() => { tx.ops.push(() => rows().clear()); }),
     });

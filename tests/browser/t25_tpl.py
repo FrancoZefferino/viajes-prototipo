@@ -104,7 +104,9 @@ with sync_playwright() as p:
     chk(pg.evaluate("document.querySelector('#offchip').textContent") == 'Lista', 'Perfil: «Sin conexión» dice Lista', pg.evaluate("document.querySelector('#offchip').textContent"))
     pg.evaluate("App.appInfo('off')"); pg.wait_for_timeout(900)
     m = pg.evaluate("document.querySelector('#modal').innerText.replace(/\\s+/g,' ')")
-    chk('Lista para usar sin internet' in m and re.search(r'La app: (21|22) archivos', m) and re.search(r'Pedacitos de mapa que ya viste: \d+', m) and 'Ocupa en total' in m, 'Perfil: ventana de sin conexión con el estado', m[:400])
+    chk('La app abre sin internet' in m and 'Lista para usar sin internet' not in m and re.search(r'La app: (21|22) archivos', m) and re.search(r'Pedacitos de mapa que ya viste: \d+', m) and 'Ocupa en total' in m, 'Perfil: ventana de sin conexión con el estado (v56: «La app abre sin internet»)', m[:400])
+    chk('no bajamos mapas enteros' in m and 'recorré con conexión' in m, 'Perfil: aclara que solo queda guardado lo que ya abriste y sugiere recorrer el viaje con conexión antes de salir (v56)', m[:900])
+    chk('no lo garantiza' in m and 'Copia de seguridad' in m and 'Para que el teléfono no borre lo guardado' not in m, 'Perfil: ya no promete que el teléfono no borre lo guardado y manda a la copia de seguridad (v56)', m[-600:])
     pg.screenshot(path=OUT+'v45_off_ready_390.png')
     # ---- servidor vuelve: red lenta → se muestra lo guardado a los 4 s
     start(SLOW=7)

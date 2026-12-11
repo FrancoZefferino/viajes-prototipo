@@ -263,6 +263,23 @@ export function parseBackup(text, { maxBytes = MAX_BACKUP, maxTrips = MAX_TRIPS 
   const trips = o.trips.filter(t => t && typeof t === 'object' && t.state && typeof t.state === 'object').map(t => ({ name: cleanName(t.name || ''), state: t.state }));
   if (!trips.length) return 'vacio';
   const pt = o.part && typeof o.part === 'object' ? o.part : null;
-  const part = pt && Number.isInteger(pt.n) && Number.isInteger(pt.of) && pt.n >= 1 && pt.of >= pt.n && pt.of <= 10000 ? { n: pt.n, of: pt.of } : null;
+  const part = pt && Number.isInteger(pt.n) && Number.isInteger(pt.of) && pt.n >= 1 && pt.of >= pt.n && pt.of <= 10000 ? { n: pt.n, of: pt.of, set: typeof pt.set === 'string' && SET_ID.test(pt.set) ? pt.set : '' } : null;   // set: de qué copia es la parte (vacío en copias de versiones anteriores)
   return { trips, settings: o.settings && typeof o.settings === 'object' ? o.settings : {}, part };
+}
+const SET_ID = /^[A-Za-z0-9_-]{1,40}$/;
+// Las partes elegidas al restaurar (cada una { n, of, set }) → las copias que quedaron incompletas: [{ set, of, got, missing }].
+// Las partes de una misma copia comparten el identificador (set); en copias de versiones anteriores, que no lo tienen, se agrupan por cantidad de partes.
+// Sin partes, o con todas las de cada copia, devuelve [].
+export function missingParts(parts) {
+  if (!Array.isArray(parts)) return [];
+  const groups = new Map();
+  for (const p of parts) {
+    if (!p || typeof p !== 'object' || !Number.isInteger(p.n) || !Number.isInteger(p.of) || p.n < 1 || p.of < p.n) continue;
+    const set = typeof p.set === 'string' ? p.set : '', key = set || '~' + p.of;
+    let g = groups.get(key); if (!g) groups.set(key, g = { set, of: 0, ns: new Set() });
+    g.of = Math.max(g.of, p.of); g.ns.add(p.n);
+  }
+  const out = [];
+  for (const g of groups.values()) { const got = [...g.ns].filter(n => n <= g.of).length; if (got < g.of) out.push({ set: g.set, of: g.of, got, missing: g.of - got }); }
+  return out;
 }
