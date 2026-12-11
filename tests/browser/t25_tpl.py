@@ -38,7 +38,7 @@ with sync_playwright() as p:
     # ---- instalación
     chk(waitfor(pg, "navigator.serviceWorker.controller !== null && navigator.serviceWorker.controller.state === 'activated'"), 'SW: instalado, activo y controlando la página')
     ks = keys(pg); chk('et:/:shell-@N@' in ks, 'SW: caché de la app con la ruta en el nombre', ks)
-    n = count(pg,'et:/:shell-@N@'); chk(n == 22, 'SW: la app guarda sus 21 archivos + la marca de versión entera', n)
+    n = count(pg,'et:/:shell-@N@'); chk(n == 23, 'SW: la app guarda sus 22 archivos + la marca de versión entera', n)
     shell = pg.evaluate("caches.open('et:/:shell-@N@').then(c=>c.keys()).then(k=>k.map(r=>r.url.replace(location.origin,'')))")
     chk('/app.js?v=@N@' in shell and '/style.css?v=@N@' in shell and '/index.html' in shell and '/' in shell and '/legal/privacidad.html' in shell and any('woff2' in x for x in shell), 'SW: están app.js?v=@N@, style.css, index, fuentes y páginas legales', shell)
     chk(any('vendor/maplibre-gl.js' in x for x in shell) and any('vendor/maplibre-gl.css' in x for x in shell), 'SW: MapLibre (js y css) guardado como parte de la app', [x for x in shell if 'vendor' in x])
@@ -73,7 +73,7 @@ with sync_playwright() as p:
     chk(pg.evaluate("!!document.querySelector('#pbody') && document.querySelector('#pbody').innerText.length > 100"), 'SIN INTERNET: la app abre al recargar')
     chk(pg.evaluate("typeof App === 'object' && typeof maplibregl !== 'undefined'"), 'SIN INTERNET: carga el código y MapLibre desde lo guardado')
     chk(pg.evaluate("document.fonts.check('16px \"Plus Jakarta Sans\"')"), 'SIN INTERNET: la tipografía está')
-    chk(pg.evaluate("document.title") == 'Easy Tripsy', 'SIN INTERNET: título')
+    chk(pg.evaluate("document.title") == 'Belanco', 'SIN INTERNET: título')
     st = pg.evaluate("JSON.parse(localStorage.getItem('viajes-v4'))")
     chk(st['assign'][0]['id']=='eiffel' and st['tickets'][0]['code']=='CODE-OFFLINE', 'SIN INTERNET: los viajes y entradas siguen')
     pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(500)

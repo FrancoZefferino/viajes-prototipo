@@ -3,28 +3,28 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Easy Tripsy</title>
+    <title>Belanco</title>
     <link rel="icon" type="image/png" sizes="64x64" href="logo-64.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="logo-32.png" />
     <link rel="apple-touch-icon" href="logo-180.png" />
-    <meta name="apple-mobile-web-app-title" content="Easy Tripsy" />
+    <meta name="apple-mobile-web-app-title" content="Belanco" />
     <style>
       /* pantalla de inicio: se ve al instante (antes de que cargue el mapa y el código) */
       html, body { margin: 0; background: #fff; }
-      #splash { position: fixed; inset: 0; z-index: 100000; background: #fff; transition: opacity .4s ease; }
+      #splash { --sw: min(60vw, 320px); position: fixed; inset: 0; z-index: 100000; background: #fff; transition: opacity .4s ease; }
       #splash.done { opacity: 0; pointer-events: none; }
-      #splash .sp-logo { position: absolute; left: 50%; top: 46%; width: min(46vw, 240px); height: auto; aspect-ratio: 1; transform: translate(-50%, -50%); }
-      #splash .sp-bar { position: absolute; left: 50%; top: calc(46% + min(23vw, 120px) + 30px); width: min(46vw, 240px); height: 5px; margin-left: calc(min(46vw, 240px) / -2); border-radius: 5px; background: #E6ECF0; overflow: hidden; }
+      #splash .sp-logo { position: absolute; left: 50%; top: 46%; width: var(--sw); height: auto; aspect-ratio: 886 / 656; transform: translate(-50%, -50%); }
+      #splash .sp-bar { position: absolute; left: 50%; top: calc(46% + var(--sw) * 0.37 + 26px); width: min(46vw, 240px); height: 5px; margin-left: calc(min(46vw, 240px) / -2); border-radius: 5px; background: #E6ECF0; overflow: hidden; }
       #splash .sp-bar i { display: block; height: 100%; width: 0; border-radius: 5px; background: #0F766E; animation: spfill 9s cubic-bezier(.15,.7,.25,1) forwards; }
       @keyframes spfill { 0% { width: 0; } 45% { width: 68%; } 100% { width: 93%; } }
-      #splash .sp-slow { position: absolute; left: 0; right: 0; top: calc(46% + min(23vw, 120px) + 52px); margin: 0; text-align: center; font: 14px/1.4 "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; color: #64748B; opacity: 0; transition: opacity .4s; }
+      #splash .sp-slow { position: absolute; left: 0; right: 0; top: calc(46% + var(--sw) * 0.37 + 48px); margin: 0; text-align: center; font: 14px/1.4 "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; color: #64748B; opacity: 0; transition: opacity .4s; }
       #splash.slow .sp-slow { opacity: 1; }
       #splash .sp-slow a { color: #0F766E; }
     </style>
   </head>
   <body>
-    <div id="splash" role="status" aria-label="Cargando Easy Tripsy">
-      <img class="sp-logo" src="logo-512.jpg" alt="Easy Tripsy" width="512" height="512" fetchpriority="high" />
+    <div id="splash" role="status" aria-label="Cargando Belanco">
+      <img class="sp-logo" src="logo-splash.png" alt="Belanco" width="886" height="656" fetchpriority="high" />
       <div class="sp-bar"><i></i></div>
       <p class="sp-slow">Está tardando más de lo normal… <a href="" onclick="location.reload();return false">Reintentar</a></p>
     </div>

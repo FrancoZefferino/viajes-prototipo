@@ -217,7 +217,7 @@ export function modelToText(m) {
     (d.transfers || []).forEach(t => L.push('→ ' + t));
     L.push('');
   }
-  L.push('Hecho con Easy Tripsy');
+  L.push('Hecho con Belanco');
   return L.join('\n');
 }
 export function modelToBlocks(m) {
@@ -251,7 +251,7 @@ export function backupFits(bytes, nTrips, { maxBytes = MAX_BACKUP, maxTrips = MA
 // trips: [{ name, state }] (el estado de cada viaje tal como está guardado). Las entradas van sin archivos adjuntos (esos quedan en el dispositivo).
 // part: { n, of, set } cuando la copia se divide en varios archivos.
 export function buildBackup(trips, settings, version, part) {
-  return { kind: BACKUP_KIND, v: 1, app: 'Easy Tripsy', version, at: new Date().toISOString(), settings: settings || {}, ...(part ? { part } : {}), trips };
+  return { kind: BACKUP_KIND, v: 1, app: 'Belanco', version, at: new Date().toISOString(), settings: settings || {}, ...(part ? { part } : {}), trips };
 }
 // El texto de un archivo → { trips: [{ name, state }], settings, part } o el motivo ('grande' | 'formato' | 'vacio')
 export function parseBackup(text, { maxBytes = MAX_BACKUP, maxTrips = MAX_TRIPS } = {}) {

@@ -21,7 +21,7 @@ function stamp(date, min) {
 // ev: { uid, date, min, dur, title, place, lat, lng, city, desc, alarm }
 export function buildIcs(events) {
   const now = new Date(), utc = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}Z`;
-  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Easy Tripsy//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Belanco//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
   for (const e of events) {
     const tz = TZ[e.city], at = tz ? `;TZID=${tz}` : '';
     L.push('BEGIN:VEVENT', `UID:${e.uid}@easytripsy`, `DTSTAMP:${utc}`, `DTSTART${at}:${stamp(e.date, e.min)}`, `DTEND${at}:${stamp(e.date, e.min + Math.max(30, e.dur || 60))}`, `SUMMARY:${esc(e.title)}`);

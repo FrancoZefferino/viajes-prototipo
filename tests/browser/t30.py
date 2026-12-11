@@ -112,7 +112,7 @@ with sync_playwright() as p:
     waitfor(pg, f"caches.keys().then(k => k.includes('et:/:shell-{N}'))"); pg.wait_for_timeout(1500)
     ctl(docs=DOCS, status={'/': 503, '/index.html': 503, '/manifest.webmanifest': 503, '/legal/privacidad.html': 503})
     pg.goto(BASE + '/'); pg.wait_for_timeout(2500)
-    chk(pg.evaluate("!!document.querySelector('#pbody') && document.title === 'Easy Tripsy'"), '22: el servidor devuelve 503 → se abre lo guardado (no la página de error)', pg.evaluate("document.body.innerText.slice(0,80)"))
+    chk(pg.evaluate("!!document.querySelector('#pbody') && document.title === 'Belanco'"), '22: el servidor devuelve 503 → se abre lo guardado (no la página de error)', pg.evaluate("document.body.innerText.slice(0,80)"))
     r = pg.evaluate("fetch('manifest.webmanifest').then(r => [r.status, r.headers.get('content-type')])")
     chk(r[0] == 200, '22: un archivo propio con 503 se sirve de lo guardado', r)
     bad = pg.evaluate(f"caches.open('et:/:shell-{N}').then(c => c.keys()).then(ks => Promise.all(ks.map(k => caches.match(k).then(r => r && r.status)))).then(l => l.filter(s => s !== 200))")

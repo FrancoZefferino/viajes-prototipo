@@ -209,8 +209,8 @@ $('#app').innerHTML = `
   <aside class="panel">
     <div class="grab" id="grab" role="button" tabindex="0" aria-label="Cerrar la lista"><i></i></div>
     <header class="phead">
-      <div class="logo"><button class="logo-mark" onclick="App.tab('home')" title="Easy Tripsy · Inicio" aria-label="Easy Tripsy: ir al inicio"><img src="logo-96.png" alt="Easy Tripsy" width="52" height="52"></button>
-        <div class="brand"><b>Easy Tripsy</b><small>Modo demostración</small></div>
+      <div class="logo"><button class="logo-mark" onclick="App.tab('home')" title="Belanco · Inicio" aria-label="Belanco: ir al inicio"><img src="logo-96.png" alt="Belanco" width="52" height="52"></button>
+        <div class="brand"><b>Belanco</b><small>Modo demostración</small></div>
         <button class="citybtn" data-cityname onclick="App.cityMenu()" title="Ciudades de tu viaje"></button>
         <button class="gear" onclick="App.settings()" title="Menú: ajustes y preferencias" aria-label="Menú: ajustes y preferencias">${ic('menu', 22)}</button></div>
       <nav class="tabs">${SECTIONS.map(x => secBtn('', x, false)).join('')}</nav>
@@ -219,7 +219,7 @@ $('#app').innerHTML = `
   </aside>
   <main class="mapwrap">
     <div id="map"></div>
-    <div class="maphead" id="maphead"><button class="mh-brand" onclick="App.tab('home')" aria-label="Easy Tripsy: ir al inicio"><img src="logo-96.png" alt="" width="34" height="34"><b>Easy Tripsy</b></button>
+    <div class="maphead" id="maphead"><button class="mh-brand" onclick="App.tab('home')" aria-label="Belanco: ir al inicio"><img src="logo-96.png" alt="" width="34" height="34"><b>Belanco</b></button>
       <button class="citybtn" data-cityname onclick="App.cityMenu()" title="Ciudades de tu viaje"></button></div>
     <button class="ptoggle" id="ptoggle" onclick="App.togglePanel()" aria-label="Mostrar u ocultar el panel"></button>
     <div class="ov ov-tl" id="filters"></div>
@@ -661,11 +661,11 @@ function renderProfile() {
 }
 
 /* ---------------- ACERCA DE (Perfil): páginas públicas ---------------- */
-const LEGAL = [['acerca', 'info', 'Acerca de Easy Tripsy', 'Qué es y cómo ganamos dinero'], ['terminos', 'file-text', 'Términos de uso', 'Reglas para usar la app'], ['privacidad', 'shield-check', 'Política de privacidad', 'Qué datos se guardan y dónde']];
+const LEGAL = [['acerca', 'info', 'Acerca de Belanco', 'Qué es y cómo ganamos dinero'], ['terminos', 'file-text', 'Términos de uso', 'Reglas para usar la app'], ['privacidad', 'shield-check', 'Política de privacidad', 'Qué datos se guardan y dónde']];
 function aboutCard() {
   return `<h3 class="sech">Acerca de</h3>
   <div class="plist">${LEGAL.map(([k, icon, t, sub]) => `<a class="prow" href="legal/${k}.html" target="_blank" rel="noopener"><span class="pic">${ic(icon, 22)}</span><span class="ptx"><b>${t}</b><small>${sub}</small></span>${ic('chevron-right', 18, 'pch')}</a>`).join('')}</div>
-  <p class="small" style="text-align:center;margin:6px 0 0">Easy Tripsy · versión ${APP_VERSION}</p>`;
+  <p class="small" style="text-align:center;margin:6px 0 0">Belanco · versión ${APP_VERSION}</p>`;
 }
 
 /* ---------------- MIS VIAJES (Perfil) ---------------- */
@@ -911,7 +911,7 @@ function currencyCard() {
 
 /* ---------------- COMPARTIR, SIN CONEXIÓN Y COPIA DE SEGURIDAD (v39) ---------------- */
 const MSG_LINK = { formato: 'Ese enlace está incompleto o dañado: pedile a quien te lo mandó que lo copie de nuevo.', navegador: 'Tu navegador es muy viejo para abrir este enlace: actualizalo, o pedile a quien te lo mandó el PDF.', grande: 'Ese enlace es demasiado grande para abrirlo.' };
-const MSG_BAK = { formato: 'Ese archivo no es una copia de Easy Tripsy.', grande: 'El archivo es demasiado grande para ser una copia de Easy Tripsy.', vacio: 'La copia no tiene ningún viaje.' };
+const MSG_BAK = { formato: 'Ese archivo no es una copia de Belanco.', grande: 'El archivo es demasiado grande para ser una copia de Belanco.', vacio: 'La copia no tiene ningún viaje.' };
 const tripTitle = () => { const e = tripEntries().find(x => x.active), r = e && tripInfo(e); return r ? r.name : 'Mi viaje'; };
 const longDate = iso => new Date(iso + 'T12:00:00').toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
 const hasStops = () => S.assign.some(a => a.day < S.trip.days);
@@ -955,7 +955,7 @@ function openShare() {
       <button class="btn block line" ${off} onclick="App.shText()">${ic('send', 17)} Enviar como texto</button>
       <button class="btn block line" ${off} onclick="App.shLink()">${ic('link', 17)} Enlace de solo lectura</button>
     </div>
-    <p class="small" style="margin-bottom:0">El enlace lleva tu itinerario adentro y no pasa por ningún servidor: quien lo abra lo ve en Easy Tripsy y puede guardarse una copia. Si no le abre, mandale el PDF.</p>`, 'pop');
+    <p class="small" style="margin-bottom:0">El enlace lleva tu itinerario adentro y no pasa por ningún servidor: quien lo abra lo ve en Belanco y puede guardarse una copia. Si no le abre, mandale el PDF.</p>`, 'pop');
 }
 function saveBlob(file) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.rel = 'noopener';
@@ -1018,7 +1018,7 @@ async function shareLink() {
   }
   SH.link = r.url;
   openModal(`<h2>${ic('link', 20)} Enlace de solo lectura</h2>
-    <p class="small" style="margin-top:0">Quien lo abra ve tu itinerario en Easy Tripsy con sus horarios, traslados${SH.hotel ? ' y alojamiento' : ''}, y puede guardarse una copia. No ve códigos de reserva, importes, notas ni archivos.</p>
+    <p class="small" style="margin-top:0">Quien lo abra ve tu itinerario en Belanco con sus horarios, traslados${SH.hotel ? ' y alojamiento' : ''}, y puede guardarse una copia. No ve códigos de reserva, importes, notas ni archivos.</p>
     <textarea id="shUrl" class="shurl" readonly rows="4" onclick="this.select()" aria-label="Enlace">${esc(SH.link)}</textarea>
     <p class="small">Comprobé que el enlace se abre completo. Si a quien lo recibe no le abre (algunas apps lo cortan o su navegador es viejo), mandale el PDF.</p>
     <div class="stack" style="margin-top:12px"><button class="btn block" onclick="App.shCopy()">${ic('copy', 17)} Copiar enlace</button>
@@ -1101,9 +1101,9 @@ function appCardLoad() {
 }
 function openAppInfo(kind) {
   const close = `<div class="stack" style="margin-top:14px"><button class="btn block line" onclick="App.close()">Cerrar</button></div>`;
-  if (kind === 'lang') openModal(`<h2>${ic('languages', 20)} Idioma</h2><p class="small">Easy Tripsy está en <b>español</b>. Estamos preparando English, Français, Deutsch e Italiano; todavía no están disponibles.</p>${close}`, 'pop');
+  if (kind === 'lang') openModal(`<h2>${ic('languages', 20)} Idioma</h2><p class="small">Belanco está en <b>español</b>. Estamos preparando English, Français, Deutsch e Italiano; todavía no están disponibles.</p>${close}`, 'pop');
   else if (kind === 'not') openModal(`<h2>${ic('bell', 20)} Notificaciones</h2><p class="small">Todavía no podemos mandarte avisos al teléfono. Mientras tanto, <b>Inicio</b> te muestra tu próxima reserva y, desde <b>Entradas</b>, podés agregar cada reserva a tu calendario, que sí te avisa antes.</p>${close}`, 'pop');
-  else if (kind === 'acc') openModal(`<h2>${ic('user-round', 20)} Cuenta</h2><p class="small">Usás Easy Tripsy <b>sin cuenta</b>: tus viajes se guardan en este dispositivo y no los vemos nosotros. Más adelante vas a poder crear una cuenta para tenerlos en varios dispositivos.</p><p class="small">Hasta entonces, tu respaldo es la <b>copia de seguridad</b>.</p>
+  else if (kind === 'acc') openModal(`<h2>${ic('user-round', 20)} Cuenta</h2><p class="small">Usás Belanco <b>sin cuenta</b>: tus viajes se guardan en este dispositivo y no los vemos nosotros. Más adelante vas a poder crear una cuenta para tenerlos en varios dispositivos.</p><p class="small">Hasta entonces, tu respaldo es la <b>copia de seguridad</b>.</p>
     <div class="stack" style="margin-top:14px"><button class="btn block" onclick="App.appInfo('bak')">${ic('download', 17)} Copia de seguridad</button><button class="btn block line" onclick="App.close()">Cerrar</button></div>`, 'pop');
   else if (kind === 'bak') {
     const n = realTrips().length;
@@ -1130,7 +1130,7 @@ async function drawOffline() {
     ${mapWarn}<p class="small">Sin internet podés ver tu itinerario, tus entradas, tu presupuesto y el Modo Viaje. El mapa y las fotos se ven en las zonas que ya abriste con conexión, y las rutas a pie que ya se calcularon quedan guardadas: no bajamos mapas enteros.</p>
     ${o.supported ? `<ul class="offlist"><li>La app: <b>${o.files}</b> archivos</li><li>Pedacitos de mapa que ya viste: <b>${o.tiles}</b></li><li>Fotos que ya viste: <b>${o.photos}</b></li>${o.bytes != null ? `<li>Ocupa en total: <b>${mb(o.bytes)}</b></li>` : ''}</ul>` : ''}
     <p class="small">Necesitan internet: la cotización del presupuesto, las rutas a pie nuevas, buscar direcciones, comprar entradas y las fotos que todavía no abriste.</p>
-    <p class="small">Para que el teléfono no borre lo guardado, agregá Easy Tripsy a tu pantalla de inicio.</p>
+    <p class="small">Para que el teléfono no borre lo guardado, agregá Belanco a tu pantalla de inicio.</p>
     <div class="stack" style="margin-top:12px">${o.supported ? `<button class="btn block" onclick="App.offRefresh()">${ic('refresh-cw', 16)} Actualizar lo guardado</button><button class="btn block line" onclick="App.offClear()">Borrar mapa y fotos guardados</button>` : ''}<button class="btn block line" onclick="App.close()">Cerrar</button></div>
     ${o.supported ? `<p style="text-align:center;margin:12px 0 0"><button class="link danger" onclick="App.offReset()">Si algo no anda: restablecer todo lo guardado</button></p>` : ''}`;
 }
@@ -1192,14 +1192,14 @@ async function saveFull(plan, trips) {
 }
 async function deliverZip(z, plan) {
   const day = todayIso();
-  const how = await deliverFiles([new File([z.blob], `Copia completa Easy Tripsy ${day}.zip`, { type: 'application/zip' })], 'Copia completa de Easy Tripsy');
+  const how = await deliverFiles([new File([z.blob], `Copia completa Belanco ${day}.zip`, { type: 'application/zip' })], 'Copia completa de Belanco');
   const what = `${plural(plan.trips, 'viaje', 'viajes')} y ${plural(z.files, 'archivo adjunto', 'archivos adjuntos')}`;
   toast(how === 'cancelled' ? 'No se guardó nada: cerraste antes de terminar' : `${how === 'saved' ? 'Copia completa: descarga iniciada' : 'Copia completa lista'}: ${what}${how === 'saved' ? '. Revisá la carpeta de descargas' : ''}`, 5600);
 }
 async function deliverBackup(plan) {
   const n = plan.parts.length, day = todayIso();
-  const files = plan.parts.map((p, i) => new File([p.json], n === 1 ? `Copia Easy Tripsy ${day}.json` : `Copia Easy Tripsy ${day} parte ${i + 1} de ${n}.json`, { type: 'application/json' }));
-  const how = await deliverFiles(files, 'Copia de seguridad de Easy Tripsy');
+  const files = plan.parts.map((p, i) => new File([p.json], n === 1 ? `Copia Belanco ${day}.json` : `Copia Belanco ${day} parte ${i + 1} de ${n}.json`, { type: 'application/json' }));
+  const how = await deliverFiles(files, 'Copia de seguridad de Belanco');
   if (how === 'manual') return;
   toast(how === 'cancelled' ? 'No se guardó nada: cerraste antes de terminar' : `${how === 'saved' ? 'Copia: descarga iniciada' : 'Copia lista'}: ${plural(plan.trips, 'viaje', 'viajes')}${how === 'saved' ? '. Revisá la carpeta de descargas' : ''}`, 5200);
 }
@@ -1215,7 +1215,7 @@ function saveBackupSel(full) {
   if (!ids.length) { toast('Elegí al menos un viaje'); return; }
   saveBackup(ids, full === true);
 }
-const MSG_ZIP = { formato: 'Ese .zip no es una copia de Easy Tripsy.', grande: 'Ese .zip es demasiado grande para ser una copia de Easy Tripsy.', metodo: 'Ese .zip está comprimido de otra forma: usá el que guardó Easy Tripsy, sin volver a comprimirlo.', cifrado: 'Ese .zip tiene contraseña: no es una copia de Easy Tripsy.', zip64: 'Ese .zip es demasiado grande para ser una copia de Easy Tripsy.', nombre: 'Ese .zip tiene nombres de archivo que no son seguros: no lo restauré.', solapa: 'Ese .zip está dañado.', entradas: 'Ese .zip tiene demasiados archivos para ser una copia de Easy Tripsy.', crc: 'Ese .zip está dañado: no coincide lo guardado con lo que dice tener.' };
+const MSG_ZIP = { formato: 'Ese .zip no es una copia de Belanco.', grande: 'Ese .zip es demasiado grande para ser una copia de Belanco.', metodo: 'Ese .zip está comprimido de otra forma: usá el que guardó Belanco, sin volver a comprimirlo.', cifrado: 'Ese .zip tiene contraseña: no es una copia de Belanco.', zip64: 'Ese .zip es demasiado grande para ser una copia de Belanco.', nombre: 'Ese .zip tiene nombres de archivo que no son seguros: no lo restauré.', solapa: 'Ese .zip está dañado.', entradas: 'Ese .zip tiene demasiados archivos para ser una copia de Belanco.', crc: 'Ese .zip está dañado: no coincide lo guardado con lo que dice tener.' };
 async function pickBackup(inp) {
   const files = [...(inp.files || [])]; inp.value = '';
   if (!files.length) return;
@@ -1304,7 +1304,7 @@ function renderTrip() {
   <div id="livebar">${liveBarHtml()}</div>
   ${budgetMini()}
   <div id="timeline"></div>
-  ${infoCard('route', '¿Cómo optimizamos tu recorrido?', 'Easy Tripsy analiza distintas combinaciones de visitas, teniendo en cuenta los horarios de apertura, tus reservas y preferencias. Así reduce los desplazamientos innecesarios y te ayuda a aprovechar mejor el tiempo.', 'Los tiempos de transporte público son estimados.')}
+  ${infoCard('route', '¿Cómo optimizamos tu recorrido?', 'Belanco analiza distintas combinaciones de visitas, teniendo en cuenta los horarios de apertura, tus reservas y preferencias. Así reduce los desplazamientos innecesarios y te ayuda a aprovechar mejor el tiempo.', 'Los tiempos de transporte público son estimados.')}
   ${todayJourneys().length ? '' : `<p style="text-align:center"><button class="link" onclick="App.simStart()">Probar el Modo Viaje: simular que hoy es el ${esc(dlab(0))}</button></p>`}
   <p style="text-align:center"><button class="link danger" onclick="App.reset()">Eliminar este viaje</button></p>`;
   renderTimeline();
@@ -1947,7 +1947,7 @@ function openCityPicker(first, ctx = 'new') {
   if (ctx === 'new' && !NT) NT = { legs: [], first };
   const hasTrip = S.assign.length || S.tickets.length;
   const adding = ctx === 'trip' || (NT && NT.legs.length);
-  openModal(`${first && !adding ? `<img class="welcomelogo" src="logo-512.jpg" alt="Easy Tripsy">` : ''}<h2>${first && !adding ? '¡Bienvenido a Easy Tripsy!' : adding ? 'Agregar otra ciudad' : 'Nuevo viaje'}</h2>
+  openModal(`${first && !adding ? `<img class="welcomelogo" src="logo-512.jpg" alt="Belanco">` : ''}<h2>${first && !adding ? '¡Bienvenido a Belanco!' : adding ? 'Agregar otra ciudad' : 'Nuevo viaje'}</h2>
     <p class="small">${first && !adding ? 'Armá tu viaje sobre un mapa: marcás los lugares, elegís el día y la app ordena cada jornada para que no pierdas tiempo yendo y viniendo.' : adding ? 'Elegí la ciudad y después sus fechas en el calendario.' : 'Elegí la ciudad y después las fechas. Después podés sumar más ciudades.'}</p>
     <div class="ask" style="margin-top:6px">${adding ? '¿A qué otra ciudad vas?' : '¿Qué ciudad vas a visitar?'}</div>
     ${hasTrip && !first && ctx === 'new' && !adding ? `<div class="flag free">${ic('info')} Tu viaje actual queda guardado en Perfil → Mis viajes.</div>` : ''}
@@ -2072,7 +2072,7 @@ function finishNewTrip(legs, p) {
 // Botón de la ciudad (arriba): ver otra ciudad del viaje, editar fechas o empezar otro viaje
 function openCityMenu() {
   if (noTrip()) {
-    openModal(`<div class="menuhead"><img src="logo-192.png" alt="Easy Tripsy"><h2>Explorar una ciudad</h2></div>
+    openModal(`<div class="menuhead"><img src="logo-192.png" alt="Belanco"><h2>Explorar una ciudad</h2></div>
       <p class="small" style="margin-top:0">Mirá los lugares de cada ciudad en el mapa. Cuando quieras, armá tu viaje.</p>
       <div class="legs">${CITIES.filter(c => c.ready).map(c => `<button class="legrow pick ${c.id === S.trip.city ? 'on' : ''}" onclick="App.exploreCity('${c.id}')">
         <div class="grow"><b>${c.name}</b><small>${c.country}</small></div>
@@ -2081,7 +2081,7 @@ function openCityMenu() {
     return;
   }
   const legs = S.trip.legs;
-  openModal(`<div class="menuhead"><img src="logo-192.png" alt="Easy Tripsy"><h2>Tu viaje</h2></div>
+  openModal(`<div class="menuhead"><img src="logo-192.png" alt="Belanco"><h2>Tu viaje</h2></div>
     <div class="legs">${legs.map((l, i) => `<button class="legrow pick ${l.city === S.trip.city ? 'on' : ''}" onclick="App.showCity('${l.city}')">
       <span class="legdot" style="background:${legColor(i)}"></span>
       <div class="grow"><b>${esc(cityName(l.city))}</b><small>${fmtRange(l)} · ${legLen(l)} día${legLen(l) > 1 ? 's' : ''}</small></div>
@@ -3608,7 +3608,7 @@ window.App = {
   tkCalAll() {
     const evs = S.tickets.filter(t => !t.used).map(ticketEvent).filter(Boolean);
     if (!evs.length) return toast('No hay entradas pendientes');
-    saveIcs('entradas-easy-tripsy.ics', buildIcs(evs));
+    saveIcs('entradas-belanco.ics', buildIcs(evs));
     toast(`Listo: ${evs.length} entrada${evs.length > 1 ? 's' : ''} para el calendario`);
   },
   manFiles(input) {

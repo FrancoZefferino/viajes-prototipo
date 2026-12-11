@@ -51,7 +51,7 @@ with sync_playwright() as p:
         chk('Panadería' not in clip or True, 'Texto ok')
         for sec in ['ZZ9SECRETO','Franco Secreto','NOTA-SECRETA','GASTO-SECRETO','Hotel Marais Secreto']:
             chk(sec not in clip, f'Texto: no incluye «{sec}»')
-        chk(clip.rstrip().endswith('Hecho con Easy Tripsy'), 'Texto: firma al final')
+        chk(clip.rstrip().endswith('Hecho con Belanco'), 'Texto: firma al final')
         # con alojamiento
         pg.evaluate("document.querySelector('#shHotel').click()"); pg.wait_for_timeout(100)
         pg.evaluate("App.shText()"); pg.wait_for_timeout(500)
@@ -186,7 +186,7 @@ with sync_playwright() as p:
         pg.wait_for_timeout(600)
         chk(sel(pg,'#offchip') in ('No disponible','Preparando','Lista'), 'Perfil: estado de sin conexión visible', sel(pg,'#offchip'))
         if W == 390: pg.screenshot(path=OUT+'v39_perfil_390.png', full_page=False)
-        for k,txts in [('lang',['Easy Tripsy está en español','no están disponibles']),('not',['Todavía no podemos mandarte avisos','calendario']),('acc',['sin cuenta','copia de seguridad']),('bak',['Copia de seguridad','no incluye los archivos adjuntos','Copia completa con adjuntos','Restaurar desde un archivo','no se borra ni se reemplaza nada'])]:
+        for k,txts in [('lang',['Belanco está en español','no están disponibles']),('not',['Todavía no podemos mandarte avisos','calendario']),('acc',['sin cuenta','copia de seguridad']),('bak',['Copia de seguridad','no incluye los archivos adjuntos','Copia completa con adjuntos','Restaurar desde un archivo','no se borra ni se reemplaza nada'])]:
             pg.evaluate(f"App.appInfo('{k}')"); pg.wait_for_timeout(300)
             m = mt(pg); chk(all(t in m for t in txts), f'Perfil: ventana «{k}»', m[:260])
             o = noover(pg); chk(o[0] and o[1], f'Perfil: «{k}» sin desborde', o)
@@ -195,7 +195,7 @@ with sync_playwright() as p:
         with pg.expect_download() as dl:
             pg.evaluate("App.bkSave()")
         d = dl.value; bp = tempfile.mktemp(suffix='.json'); d.save_as(bp); data = json.load(open(bp))
-        chk(d.suggested_filename.startswith('Copia Easy Tripsy 20') and d.suggested_filename.endswith('.json'), 'Copia: nombre del archivo', d.suggested_filename)
+        chk(d.suggested_filename.startswith('Copia Belanco 20') and d.suggested_filename.endswith('.json'), 'Copia: nombre del archivo', d.suggested_filename)
         chk(data['kind']=='easy-tripsy-copia' and data['v']==1 and len(data['trips'])==1, 'Copia: formato y un viaje', {k:data[k] for k in ('kind','v')})
         t0 = data['trips'][0]['state']
         chk(t0['tickets'][0]['files']==[] and t0['tickets'][0]['code']=='ZZ9SECRETO', 'Copia: la entrada va sin adjuntos pero con sus datos')

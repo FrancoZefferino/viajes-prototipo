@@ -38,7 +38,7 @@ if (fs.existsSync(pub)) fs.cpSync(pub, out, { recursive: true });   // incluye /
   const version = (/APP_VERSION\s*=\s*'([^']+)'/.exec(fs.readFileSync(root + 'src/version.js', 'utf8')) || [])[1] || '0';
   // la página tiene que apuntar al código de ESTA versión: si no, el service worker nunca podría guardar una versión coherente
   if (!html.includes('app.js?v=' + version) || !html.includes('style.css?v=' + version)) throw new Error('docs/index.html no apunta a app.js?v=' + version + ' / style.css?v=' + version);
-  const own = new Set(['./', 'index.html', 'logo-96.png', 'logo-192.png']);
+  const own = new Set(['./', 'index.html', 'logo-96.png', 'logo-192.png', 'logo-512.jpg']);   // lo que la app usa pero index.html no nombra (menú y bienvenida)
   const cdn = new Set();
   for (const m of html.matchAll(/(?:href|src)="([^"#]+)"/g)) {
     const u = m[1];

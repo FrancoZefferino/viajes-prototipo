@@ -108,7 +108,7 @@ export function restoreTrip(raw, newUid, opts = {}) {
 export function planBackup(trips, { settings = {}, version = '', at, maxBytes = MAX_BACKUP, maxTrips = MAX_TRIPS, setId } = {}) {
   if (!trips || !trips.length) return { ok: false, reason: 'vacio' };
   const atIso = at || new Date().toISOString();
-  const head = part => JSON.stringify({ kind: BACKUP_KIND, v: 1, app: 'Easy Tripsy', version, at: atIso, settings, ...(part ? { part } : {}), trips: [] }).slice(0, -2);   // …"trips":[
+  const head = part => JSON.stringify({ kind: BACKUP_KIND, v: 1, app: 'Belanco', version, at: atIso, settings, ...(part ? { part } : {}), trips: [] }).slice(0, -2);   // …"trips":[
   const pieces = trips.map(t => { const j = JSON.stringify(t); return { j, b: utf8Bytes(j), name: t.name }; });
   const SEP = 2, TAIL = 3;   // ",\n" entre viajes y "\n]}" al final
   const make = (chunk, part) => ({ json: head(part) + '\n' + chunk.map(c => c.j).join(',\n') + '\n]}', n: chunk.length, names: chunk.map(c => c.name) });

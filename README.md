@@ -1,4 +1,4 @@
-# Easy Tripsy — prototipo v14 (11 ciudades)
+# Belanco — prototipo v14 (11 ciudades)
 
 App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lugar, la app calcula el mejor recorrido de cada día y te dice si conviene caminar o tomar transporte.
 
@@ -17,6 +17,14 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
+
+## Qué hay de nuevo en la v50 (la app pasa a llamarse Belanco)
+
+- **Nombre nuevo: Belanco.** Cambió en toda la app (encabezados, bienvenida, menús, avisos), en las tres páginas públicas (acerca, términos y privacidad), en el nombre que aparece bajo el ícono del iPhone y al instalar la app, en los PDF, el calendario (.ics), los textos que se comparten y los nombres de los archivos de copia de seguridad («Copia Belanco …»).
+- **Logo nuevo** (globo con avión y nombre) en: ícono de la pantalla de inicio (180, 192 y 512 px), pestaña del navegador y encabezado (versión chica, solo el globo con el avión, porque el nombre no se lee a ese tamaño), pantalla de carga de la app (`logo-splash.png`, ahora apaisado) y las 13 imágenes de arranque del iPhone.
+- **Las copias de seguridad viejas siguen sirviendo**: el identificador interno del archivo (`easy-tripsy-copia`) no cambió, así que una copia hecha con el nombre anterior se restaura igual.
+- En el iPhone, el ícono que ya estaba en la pantalla de inicio sigue mostrando el nombre y el logo viejos: hay que borrarlo y volver a agregarlo desde Safari (Compartir → Agregar a pantalla de inicio).
+- Prueba nueva `tests/browser/t34.py` (marca, íconos, imágenes de arranque y pantalla de carga con el logo nuevo).
 
 ## Qué hay de nuevo en la v49 (copia completa con adjuntos)
 
@@ -199,7 +207,7 @@ Pruebas: `t24` (compartir, copia, perfil, cartel; 301 comprobaciones), `t25` (se
 
 ## Qué hay de nuevo en la v33
 
-- **Páginas públicas:** «Acerca de Easy Tripsy», «Términos de uso» y «Política de privacidad» (en `docs/legal/`, fuente en `public/legal/`). Se ven en el celular y en la computadora, y tienen «← Volver a la app». Están pensadas para poder anotarse en los programas de afiliados.
+- **Páginas públicas:** «Acerca de Belanco», «Términos de uso» y «Política de privacidad» (en `docs/legal/`, fuente en `public/legal/`). Se ven en el celular y en la computadora, y tienen «← Volver a la app». Están pensadas para poder anotarse en los programas de afiliados.
 - **Perfil → Acerca de:** tres filas que abren esas páginas, y la versión de la app al pie.
 - **Datos a completar una sola vez:** nombre del responsable y correo de contacto se escriben en `public/legal/datos.js`; mientras estén vacíos, las páginas los muestran marcados en amarillo como «[completar: …]».
 - Las páginas dicen la verdad de hoy: el viaje se guarda en el dispositivo, no hay cuentas ni analítica, y se listan los servicios externos que consulta la app (GitHub Pages, unpkg, OpenFreeMap, routing.openstreetmap.de, Nominatim, Wikipedia/Commons, Frankfurter). Si se suma un servicio nuevo, hay que sumarlo a la tabla de `privacidad.html`.

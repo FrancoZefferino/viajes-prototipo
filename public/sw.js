@@ -1,4 +1,4 @@
-/* Easy Tripsy · uso sin conexión (service worker)
+/* Belanco · uso sin conexión (service worker)
    Qué guarda en el teléfono:
    · la app (página, código, estilos, MapLibre, tipografía, íconos y páginas legales), para abrirla sin internet;
    · lo que ya miraste: pedacitos del mapa, fotos y los datos de las fichas (solo lo que se abre, nunca descargas masivas).

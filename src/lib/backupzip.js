@@ -23,7 +23,7 @@ export function collectFiles(trips) {
   for (const t of trips) for (const tk of ((t.state && t.state.tickets) || [])) for (const f of (tk.files || [])) if (f && typeof f.id === 'string' && !m.has(f.id)) m.set(f.id, f);
   return m;
 }
-const LEEME = (n, f, at) => `Copia de seguridad completa de Easy Tripsy
+const LEEME = (n, f, at) => `Copia de seguridad completa de Belanco
 Hecha el ${at}.
 
 Qué hay adentro
@@ -31,7 +31,7 @@ Qué hay adentro
 - adjuntos/: ${f} archivo${f === 1 ? '' : 's'} de tus entradas (PDF, fotos y capturas de QR).
 
 Cómo restaurarla
-Abrí Easy Tripsy → Perfil → Copia de seguridad → Restaurar desde un archivo, y elegí este archivo .zip.
+Abrí Belanco → Perfil → Copia de seguridad → Restaurar desde un archivo, y elegí este archivo .zip.
 Los viajes se suman a los que ya tengas: no se borra ni se reemplaza nada.
 
 Este archivo contiene datos personales (códigos, importes, entradas). Guardalo en un lugar seguro.

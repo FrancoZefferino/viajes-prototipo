@@ -1,4 +1,4 @@
-/* Easy Tripsy · uso sin conexión (service worker)
+/* Belanco · uso sin conexión (service worker)
    Qué guarda en el teléfono:
    · la app (página, código, estilos, MapLibre, tipografía, íconos y páginas legales), para abrirla sin internet;
    · lo que ya miraste: pedacitos del mapa, fotos y los datos de las fichas (solo lo que se abre, nunca descargas masivas).
@@ -12,7 +12,7 @@
      (no se guarda, y tampoco borra nada). Nunca se guarda un error.
    · Todo lo que se guarda va atado a event.waitUntil: el teléfono no corta el guardado a la mitad.
    Los tres valores marcados con guiones bajos (versión y listas de archivos) los completa el armado (scripts/build-docs.mjs). */
-const VERSION = "49";
+const VERSION = "50";
 const ROOT = new URL('./', self.location).pathname;
 const NS = 'et:' + ROOT + ':';                       // todo lo guardado por esta app lleva este prefijo (incluye la ruta)
 const SHELL = NS + 'shell-' + VERSION;               // lo propio de esta versión
@@ -23,16 +23,17 @@ const FILES = [
  "index.html",
  "logo-96.png",
  "logo-192.png",
+ "logo-512.jpg",
  "logo-64.png",
  "logo-32.png",
  "logo-180.png",
  "manifest.webmanifest",
- "logo-512.jpg",
+ "logo-splash.png",
  "fonts/plus-jakarta-sans-latin-wght-normal.woff2",
- "style.css?v=49",
+ "style.css?v=50",
  "vendor/maplibre-gl.css?v=5.6.0",
  "vendor/maplibre-gl.js?v=5.6.0",
- "app.js?v=49",
+ "app.js?v=50",
  "fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2",
  "legal/acerca.html",
  "legal/datos.js",

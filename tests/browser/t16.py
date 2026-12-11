@@ -49,7 +49,7 @@ with sync_playwright() as p:
         pg.click('#modal .btn.line'); pg.wait_for_timeout(250); ok(not modal(pg), '«Ahora no» cierra')
         # 5) tocar el recuadro abre la bienvenida (primera captura) y se puede cerrar
         tab(pg, 'home', mobile)
-        hero_click(pg); ok(modal(pg) and 'Bienvenido a Easy Tripsy' in mtxt(pg), 'tocar el recuadro abre la bienvenida'); pg.screenshot(path=f'{OUT}bienvenida_{W}.png')
+        hero_click(pg); ok(modal(pg) and 'Bienvenido a Belanco' in mtxt(pg), 'tocar el recuadro abre la bienvenida'); pg.screenshot(path=f'{OUT}bienvenida_{W}.png')
         ok(pg.evaluate("!document.querySelector('#modal').classList.contains('locked') && !!document.querySelector('#modal .mclose')"), 'la bienvenida no está bloqueada y tiene X')
         pg.click('#modal .mclose'); pg.wait_for_timeout(300); ok(not modal(pg), 'X cierra la bienvenida')
         hero_click(pg); pg.click('text=Ahora no, quiero mirar la app'); pg.wait_for_timeout(300); ok(not modal(pg), '«Ahora no, quiero mirar la app» cierra')

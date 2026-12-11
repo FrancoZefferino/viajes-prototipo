@@ -85,7 +85,7 @@ const STY = {
   note: { size: 9.5, lead: 13, bold: false, before: 3, indent: 14, color: '#64748B' },
 };
 
-export function buildPdf({ title = 'Itinerario', blocks = [], footer = 'Easy Tripsy' } = {}) {
+export function buildPdf({ title = 'Itinerario', blocks = [], footer = 'Belanco' } = {}) {
   const rep = { simplified: [], replaced: [] };         // lo que no se pudo escribir tal cual: se devuelve en bytes.loss
   const pages = [[]];       // operaciones de dibujo por página
   let y = H - MT, first = true;
@@ -123,7 +123,7 @@ export function buildPdf({ title = 'Itinerario', blocks = [], footer = 'Easy Tri
   objs[2] = `<< /Type /Pages /Kids [${kids}] /Count ${pages.length} >>`;
   objs[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
   objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
-  objs[5] = `<< /Title ${pstr(toBytes(title, rep))} /Producer (Easy Tripsy) /Creator (Easy Tripsy) >>`;
+  objs[5] = `<< /Title ${pstr(toBytes(title, rep))} /Producer (Belanco) /Creator (Belanco) >>`;
   pages.forEach((ops, i) => {
     const content = ops.join('\n');
     objs[6 + i * 2] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${7 + i * 2} 0 R >>`;
