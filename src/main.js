@@ -7,7 +7,7 @@ import { fichaOf, cityHas, BOOK_TXT, ACC_TXT, revTxt, hostOf } from './data/fich
 import { DURS, emptyX, anyX, passX, isFree, cleanName, cleanNote } from './lib/explore.js';
 import { CITIES, getCity } from './data/cities.js';
 import { PROVIDERS, offersFor } from './data/providers.js';
-import { S, UI, save, resetState, freshTrip, freshState, activeTripId, tripEntries, tripState, openTrip, addTrip, importTrip, renameTrip, duplicateTrip, removeTrip, onSaveFail, isRealTrip, BUDGET_MAX } from './lib/state.js';
+import { S, UI, save, tx, begin, commit, storedTrips, isUnsaved, onSaveState, resetState, freshTrip, freshState, activeTripId, tripEntries, tripState, openTrip, addTrip, importTrip, renameTrip, duplicateTrip, removeTrip, onSaveFail, isRealTrip, BUDGET_MAX } from './lib/state.js';
 import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, LEVELS, PRIO_TXT, PRIO_HINT, PACE_TXT, PACE_ICON, profileFor, perDayFrom, walkLimits, fitnessText } from './lib/prefs.js';
 import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN, WALK_SPEED } from './lib/optimizer.js';
 import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, cutFromTexts } from './lib/trip.js';
@@ -232,6 +232,7 @@ $('#app').innerHTML = `
 <div class="dlgback" id="dlgback" onclick="if (event.target === this) App.dlg(null)"><div class="dlg" id="dlg" role="alertdialog" aria-modal="true"></div></div>
 <div class="qrfull" id="qrfull" onclick="App.qrClose()"><div class="qrbig" id="qrbig"></div><button class="qrx" aria-label="Cerrar">${ic('x')}</button><div class="qrhint">Tocá para cerrar</div></div>
 <div class="offbar" id="offbar" role="status">${ic('wifi-off', 15)} Sin conexión · tu viaje sigue acá</div>
+<button class="savebar" id="savebar" role="alert" onclick="App.appInfo('bak')">${ic('triangle-alert', 15)} Hay cambios sin guardar en este dispositivo · tocá para hacer una copia</button>
 <div class="toast" id="toast"></div>`;
 
 /* ---------------- render ---------------- */
@@ -509,7 +510,7 @@ function trSave() {
   if (pr > 0) { t.price = +pr.toFixed(2); t.cur = $('#trCur').value; t.pstatus = $('#trPSt').value; } else { delete t.price; delete t.cur; delete t.pstatus; }
   const er = errorOf(p, t);
   if (er) { const e = $('#trErr'); e.hidden = false; e.innerHTML = ic('triangle-alert') + ' ' + er; return; }
-  setTransfer(p.key, t); save(); closeModal(); refresh({ fit: true });
+  setTransfer(p.key, t); if (!save()) return; closeModal(); refresh({ fit: true });
   const n = clashingItems(p, t);
   toast(n ? `Traslado guardado. ${n} visita${n > 1 ? 's' : ''} con hora queda${n > 1 ? 'n' : ''} dentro del viaje.` : 'Traslado guardado');
 }
@@ -522,11 +523,11 @@ function clashingItems(p, t) {
 }
 function trDelete() {
   const p = TR && pairs().find(x => x.key === TR.key); if (!p) return;
-  setTransfer(p.key, null); save(); closeModal(); refresh({ fit: true }); toast('Traslado eliminado');
+  setTransfer(p.key, null); if (!save()) return; closeModal(); refresh({ fit: true }); okToast('Traslado eliminado');
 }
 function trSkip() {
   const p = TR && pairs().find(x => x.key === TR.key); if (!p) return;
-  setTransfer(p.key, { skip: true }); save(); closeModal(); refresh({ fit: true });
+  setTransfer(p.key, { skip: true }); if (!save()) return; closeModal(); refresh({ fit: true });
   toast('Traslado omitido: esos días no se arman solos');
 }
 // Al pedir el armado automático con dos o más ciudades: si falta el traslado de alguna, se pide acá (o se omite y ese día no se arma)
@@ -754,7 +755,7 @@ function savePref() {
   else if (PE === 'prio') p.priority = val('pf_prio', p.priority);
   else INTEREST_CATS.forEach(c => { p.interests[c] = val('int_' + c, p.interests[c]); });
   PE = null; FIT_PRIO = null; S.prefs = p;
-  applyInterestFilters(prof()); save(); closeModal(true); refresh(); toast('Preferencias guardadas');
+  applyInterestFilters(prof()); if (!save()) return; closeModal(true); refresh(); okToast('Preferencias guardadas');
 }
 
 /* ---------------- PRESUPUESTO (v38) ---------------- */
@@ -858,21 +859,23 @@ function bSave() {
   const dv = $('#bfDay').value, B = S.budget;
   const rec = { id: UI.bf || 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), cat: $('#bfCat').value, title: ($('#bfTitle').value || '').trim().slice(0, 60),
     amount: +amt.toFixed(2), cur: $('#bfCur').value, status: $('#bfSt').value, day: dv === '' ? null : +dv };
-  const i = B.items.findIndex(x => x.id === rec.id);
-  if (i >= 0) B.items[i] = rec; else B.items.push(rec);
-  save(); renderPanel(); openBudget(); toast('Gasto guardado');
+  const isNew = !B.items.some(x => x.id === rec.id);
+  if (isNew && B.items.length >= BUDGET_MAX) { const e = $('#bfErr'); e.hidden = false; e.innerHTML = ic('triangle-alert') + ` Llegaste al máximo de ${BUDGET_MAX} gastos por viaje. Podés editar o borrar los que ya cargaste.`; return; }
+  const ok = tx(() => { const b = S.budget, i = b.items.findIndex(x => x.id === rec.id); if (i >= 0) b.items[i] = rec; else b.items.push(rec); });
+  if (!ok) { const e = $('#bfErr'); e.hidden = false; e.innerHTML = ic('triangle-alert') + ' No se pudo guardar el gasto. Tus datos quedan acá para que lo vuelvas a intentar.'; return; }
+  renderPanel(); openBudget(); toast('Gasto guardado');
 }
 function bDel() {
   const id = UI.bf; if (!id) return;
   openDialog({ icon: ic('trash-2', 24), title: '¿Eliminar este gasto?', text: 'Se saca del presupuesto.', yes: 'Eliminar', no: 'Cancelar', danger: true,
-    onYes: () => { S.budget.items = S.budget.items.filter(x => x.id !== id); save(); renderPanel(); openBudget(); toast('Gasto eliminado'); } });
+    onYes: () => { if (!tx(() => { S.budget.items = S.budget.items.filter(x => x.id !== id); })) return; renderPanel(); openBudget(); toast('Gasto eliminado'); } });
 }
 function bAmount() {
-  const v = parseFloat(String($('#bAmt').value || '').replace(',', '.')), B = S.budget;
-  B.amount = v > 0 ? +v.toFixed(2) : null; B.cur = getDisplayCur();
-  save(); renderPanel(); openBudget(true);
+  const v = parseFloat(String($('#bAmt').value || '').replace(',', '.'));
+  if (!tx(() => { const B = S.budget; B.amount = v > 0 ? +v.toFixed(2) : null; B.cur = getDisplayCur(); })) return;
+  renderPanel(); openBudget(true);
 }
-function bPeople(n) { const B = S.budget; B.people = Math.max(1, Math.min(20, B.people + n)); save(); renderPanel(); openBudget(true); }
+function bPeople(n) { if (!tx(() => { const B = S.budget; B.people = Math.max(1, Math.min(20, B.people + n)); })) return; renderPanel(); openBudget(true); }
 function setCur(c) { setDisplayCur(c); renderPanel(); if (UI.bud) openBudget(true); }
 function bRates() { toast('Actualizando cotización…'); refreshRates(true).then(r => { if (UI.bud) openBudget(true); toast(r.approx ? 'Sin conexión: se usa una cotización aproximada' : 'Cotización actualizada'); }); }
 function bTog(k, on) { const o = UI.bOpen || (UI.bOpen = new Set()); if (on) o.add(k); else o.delete(k); }
@@ -995,11 +998,15 @@ function renderShared() {
 function clearHash() { if (location.hash) history.replaceState(null, '', location.pathname + location.search); }
 // Un viaje armado desde afuera (enlace o copia de seguridad): entra como viaje nuevo, sin tocar el que estaba abierto
 function openImported(st, name) {
-  const first = noTrip();
+  const first = noTrip(), snap = begin();
   S.customWalks.forEach(c => unregisterCustomWalk(c.id)); unregMine(S.myPlaces);
   if (first) {
     S.onboarded = true; S.trip = st.trip; S.assign = st.assign; S.customWalks = st.customWalks; S.myPlaces = st.myPlaces; S.transfers = st.transfers; S.cuts = st.cuts;
     S.legPrefs = {}; S.tickets = []; S.autoPrefs = freshState().autoPrefs; S.budget = freshState().budget;
+    if (!commit(snap)) {   // no se pudo guardar: queda todo como estaba
+      S.customWalks.forEach(registerCustomWalk); S.myPlaces.forEach(registerMyPlace); closeModal(true);
+      toast('No hay espacio para guardar el viaje en este dispositivo. No se guardó nada.', 4600); return false;
+    }
     if (name) renameTrip(activeTripId(), name);
   } else if (!addTrip(st, name)) {
     S.customWalks.forEach(registerCustomWalk); S.myPlaces.forEach(registerMyPlace); closeModal(true); toast('No hay espacio para guardar otro viaje en este dispositivo.', 4200); return false;
@@ -1340,12 +1347,16 @@ async function renderFiles(t) {
     <button class="link sm danger" onclick="App.tkFileDel('${t.id}','${f.id}')">Quitar</button></div>`; }).join('');
 }
 // Los archivos que ya no usa ninguna entrada (de ningún viaje) se borran del dispositivo
-// Un archivo solo se borra cuando NINGUNA entrada de NINGÚN viaje lo usa. Si algún viaje no se puede leer, no se borra nada.
-// Tampoco se toca un archivo recién subido: todavía puede estar a punto de anotarse en una entrada.
+// Un archivo solo se borra cuando NINGUNA entrada de NINGÚN viaje lo usa, mirando lo que está guardado de verdad (no solo lo que hay en memoria)
+// y también lo que hay en memoria (un cambio que no se pudo guardar todavía puede necesitarlo). Si algo no se puede leer, si hay cambios sin
+// guardar o si no se puede estar seguro, no se borra nada. Tampoco se toca un archivo recién subido: todavía puede estar por anotarse.
 function gcFiles(explicit = []) {
-  const keep = new Set(), add = tk => (tk || []).forEach(t => (t.files || []).forEach(f => keep.add(f.id)));
+  if (isUnsaved()) return;
+  const keep = new Set(), add = tk => (Array.isArray(tk) ? tk : []).forEach(t => ((t && t.files) || []).forEach(f => f && keep.add(f.id)));
   add(S.tickets);
-  for (const e of tripEntries()) { if (e.active) continue; const st = tripState(e.id); if (!st) return; add(st.tickets); }
+  const st = storedTrips();
+  if (!st.ok) return;
+  st.trips.forEach(o => add(o.tickets));
   allKeys().then(ks => { const dead = ks.filter(k2 => !keep.has(k2) && (explicit.includes(k2) || fileAgeMs(k2) > 10 * 60e3)); if (dead.length) { forgetUrls(dead); return delFiles(dead); } }).catch(() => { /* sin almacenamiento: nada que limpiar */ });
 }
 const attachErr = (f, e) => (e && e.message === 'tamaño' ? `«${f.name}» pesa más de ${MAX_MB} MB` : e && e.message === 'tipo' ? `«${f.name}» no es un PDF ni una imagen` : 'No se pudo guardar el archivo en este dispositivo');
@@ -1745,12 +1756,12 @@ function pfSave() {
     S.onboarded = true; UI.tab = 'home'; UI.sheet = false;
     if (NT && NT.legs.length) { finishNewTrip(NT.legs, null); return; }
     applyCity(S.trip.city); applyInterestFilters(prof());
-    save(); closeModal(true); goToCity(); refresh();
+    if (!save()) return; closeModal(true); goToCity(); refresh();
     toast('¡Listo! Marcá lugares en el mapa o usá «Planificación inteligente».', 3800);
     return;
   }
   applyInterestFilters(prof());
-  save(); closeModal(true); refresh();
+  if (!save()) return; closeModal(true); refresh();
   toast(own.length ? `Preferencias guardadas (propias para ${own.join(' y ')})` : 'Preferencias guardadas');
 }
 function openSettings() { openPrefs({ mode: 'settings' }); }
@@ -1881,7 +1892,7 @@ function finishNewTrip(legs, p) {
   UI.view = 'all'; UI.tab = 'home'; UI.sheet = false; UI.ticketDay = 0; UI.sel = null; UI.hover = null; UI.cityFilter = null;
   const wz = !!(NT && NT.wizard);
   NT = null;
-  save(); closeModal(true); goToCity(); refresh();
+  if (!save()) return; closeModal(true); goToCity(); refresh();
   if (wz) { openWizard(); return; }
   const names = sorted.map(l => cityName(l.city));
   toast(`Nuevo viaje: ${names.join(', ')}. Armalo a mano o con la «Planificación inteligente».`, 3800);
@@ -2230,7 +2241,7 @@ function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pa
   for (const k of fillDays) if (!assign.some(a => a.day === k)) notes.push(`El ${dlab(k)} no tiene más tiempo libre desde las ${wFrom(k)}.`);
   fixClosed();
   UI.view = 'all'; UI.tab = 'trip';
-  save(); closeModal(); refresh({ fit: true });
+  if (!save()) return; closeModal(); refresh({ fit: true });
   const n = new Set(assign.map(a => a.id)).size, ks = [...chosen].sort((a, b) => a - b);
   const what = ks.length === J.length && !ks.some(afterOf) ? `${J.length ? jNum(J.length - 1) : 0} días` : ks.map(k => dlab(k) + (afterOf(k) ? ` (desde las ${afterOf(k)})` : '')).join(', ').replace(/, ([^,]*)$/, ' y $1');
   const overTxt = over.length ? ` Por cercanía, ${over.map(o => `${dlab(o.k)} tiene ${o.n} ${CATS[o.c].plural.toLowerCase()} (tu máximo es ${o.max})`).join('; ')}.` : '';
@@ -2462,7 +2473,7 @@ function confirmBuy() {
     warnOverlap(id, ov, () => { sel.focus(); });
     return;
   }
-  const code = pv.code + '-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+  const code = pv.code + '-' + Math.random().toString(36).slice(2, 8).toUpperCase(), snap = begin();
   S.tickets.push({ id: 't' + Date.now(), placeId: id, date, time, provider: pv.name, option: CK.o.opt, qty, price: +(CK.o.price * qty).toFixed(2), cur: getCity(BY_ID[id].city).cur || '€', holder: name, email, code });
   let moved = '';
   if (d >= 0 && !daysOf(id).includes(d)) {
@@ -2472,8 +2483,8 @@ function confirmBuy() {
   }
   const asg = d >= 0 ? getAssign(id, d) : null;      // con entrada comprada se entra y la hora la marca la entrada
   if (asg) { delete asg.outside; delete asg.time; }
+  if (!commit(snap)) { toast('No se pudo guardar la reserva. Probá de nuevo.', 4200); return; }
   if (d >= 0) UI.ticketDay = d;
-  save();
   openModal(`<div class="done"><div class="big">${ic('circle-check')}</div><h2>¡Reserva confirmada!</h2>
     <p>${esc(BY_ID[id].name)}<br><b>${fmtDay(new Date(date + 'T12:00:00'))} a las ${time}</b> · ${qty} persona${qty > 1 ? 's' : ''}</p>
     <div class="code">Código ${code} <span>(simulado)</span></div>
@@ -2512,13 +2523,20 @@ async function saveManual() {
   const pr = parseFloat(String($('#mPrice').value || '').replace(',', '.')), tk = { id: 't' + Date.now(), placeId, date, time, provider: $('#mProv').value, option: '', qty: +$('#mQty').value || 1, price: pr > 0 ? +pr.toFixed(2) : 0, cur: $('#mCur').value, files: [] };
   let bad = '';
   for (const f of MF) { try { tk.files.push(await putFile(f)); } catch (e) { bad = attachErr(f, e); } }
+  const snap = begin(), d = dIdx(date, placeId);
   S.tickets.push(tk);
-  const d = dIdx(date, placeId);
-  if (d >= 0) { if (!daysOf(placeId).includes(d)) addAssign(placeId, d); UI.ticketDay = d; const a = getAssign(placeId, d); if (a) { delete a.outside; delete a.time; } }
-  MF = []; save(); closeModal(); refresh(); toast(bad ? 'Entrada guardada. ' + bad : 'Entrada guardada');
+  if (d >= 0) { if (!daysOf(placeId).includes(d)) addAssign(placeId, d); const a = getAssign(placeId, d); if (a) { delete a.outside; delete a.time; } }
+  if (!commit(snap)) {   // no se pudo guardar: la entrada no queda, el formulario sigue abierto y los archivos todavía no los usa nadie
+    if (tk.files.length) { forgetUrls(tk.files.map(f => f.id)); delFiles(tk.files.map(f => f.id)).catch(() => {}); tk.files = []; }
+    if (btn) btn.disabled = false; toast('No se pudo guardar la entrada. Probá de nuevo.', 4200); return;
+  }
+  if (d >= 0) UI.ticketDay = d;
+  MF = []; closeModal(); refresh(); toast(bad ? 'Entrada guardada. ' + bad : 'Entrada guardada');
 }
 
 /* ---------------- acciones (usadas desde el HTML) ---------------- */
+// Aviso de «listo»: solo si lo último quedó guardado de verdad
+const okToast = (msg, ms) => { if (!isUnsaved()) toast(msg, ms); };
 let toastT;
 function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
 
@@ -2869,7 +2887,7 @@ window.App = {
   },
   mvRecalc() {
     const k = UI.mv && UI.mv.k; if (k == null) return;
-    const r = liveRecalc(k); save(); renderMV(); toast(`Recalculé lo que falta desde las ${fmt(nowInfo().min)}`); mvOffer(k, r.bad);
+    const r = liveRecalc(k); save(); renderMV(); okToast(`Recalculé lo que falta desde las ${fmt(nowInfo().min)}`); mvOffer(k, r.bad);
   },
   mvEnd() {
     const k = UI.mv && UI.mv.k; if (k == null) return;
@@ -2894,9 +2912,9 @@ window.App = {
   },
   simStart() {
     const p = PLANS[0], d0 = p && p.order.length ? Math.floor(p.sim.dayStart / 5) * 5 : 9 * 60;
-    startSim(d0); save(); renderPanel(); renderNextBook(); openMV(activeK()); toast(`Simulación: hoy es el ${dlab(0)}`);
+    startSim(d0); save(); renderPanel(); renderNextBook(); openMV(activeK()); okToast(`Simulación: hoy es el ${dlab(0)}`);
   },
-  simStop() { stopSim(); save(); if (UI.mv) closeModal(true); refresh(); toast('Terminó la simulación: tu viaje quedó como estaba', 3600); },
+  simStop() { stopSim(); save(); if (UI.mv) closeModal(true); refresh(); okToast('Terminó la simulación: tu viaje quedó como estaba', 3600); },
   simTime(v) { if (!/^\d{1,2}:\d{2}$/.test(v || '')) return; setSimMin(hm(v)); save(); renderMV(); renderNextBook(); renderLiveBar(); },
   simAdd(m) { setSimMin(Math.min(24 * 60 - 1, nowInfo().min + m)); save(); renderMV(); renderNextBook(); renderLiveBar(); },
   ticket: openTicket,
@@ -2957,7 +2975,7 @@ window.App = {
   pickDay(id, d) {
     if (noTrip()) { askTrip('Elegí tus destinos y fechas para marcar este lugar en un día.'); return; }
     const days = daysOf(id);
-    if (days.includes(d)) { removeAssign(id, d); save(); refresh(); if (BY_ID[id]) renderPopDays(id); else closeModal(); toast(`Quitado del ${dlab(d)}`); return; }
+    if (days.includes(d)) { removeAssign(id, d); save(); refresh(); if (BY_ID[id]) renderPopDays(id); else closeModal(); okToast(`Quitado del ${dlab(d)}`); return; }
     if (days.length) { renderPopDays(id, { d }); return; }
     addAssign(id, d); afterAssignChange(id, d);
   },
@@ -2967,8 +2985,8 @@ window.App = {
   },
   unassignAll(id) {
     const it = BY_ID[id];
-    if (it.custom) { deleteCustomWalk(id); save(); closeModal(); refresh(); toast('Paseo a pie eliminado'); return; }
-    S.assign = S.assign.filter(a => a.id !== id); save(); refresh(); renderPopDays(id); toast('Quitado de tu viaje');
+    if (it.custom) { deleteCustomWalk(id); save(); closeModal(); refresh(); okToast('Paseo a pie eliminado'); return; }
+    S.assign = S.assign.filter(a => a.id !== id); save(); refresh(); renderPopDays(id); okToast('Quitado de tu viaje');
   },
   // hora indicada y "solo por fuera"
   askTime(id, d) { UI.askTime = id ? { id, d } : null; if (OPEN_ID) renderPopDays(OPEN_ID); },
@@ -3003,7 +3021,7 @@ window.App = {
     openDialog({ icon: ic('trash-2', 22), title: 'Quitar del día', danger: true,
       text: `¿Estás seguro de que querés quitar <b>${esc(it.name)}</b> del <b>${dlab(d)}</b>?${tk ? '<br><span class="small">Tu entrada comprada para ese día no se cancela: sigue en la pestaña Entradas.</span>' : ''}`,
       yes: 'Sí, quitar', no: 'No, volver',
-      onYes: () => { const name = it.name; removeAssign(id, d); save(); refresh(); toast(`${name} quitado del ${dlab(d)}`); } });
+      onYes: () => { const name = it.name; removeAssign(id, d); save(); refresh(); okToast(`${name} quitado del ${dlab(d)}`); } });
   },
   dlg(ans) { closeDialog(ans); },
   clearTime(id, d) { const a = getAssign(id, d); if (a) delete a.time; afterOptChange(id); toast('Hora quitada: la app elige la mejor'); },
@@ -3044,15 +3062,15 @@ window.App = {
     const c = cutFromTexts(v('cut_s') || '08:00', v('cut_a') || '12:00', v('cut_b') || '16:00', v('cut_e') || '20:00');
     const err = !(c.s < c.a) ? 'El recorrido tiene que empezar antes de la pausa.' : c.a - c.s < 60 ? 'Dejá al menos 1 hora entre el inicio del recorrido y la pausa.' : c.b - c.a < 30 ? 'La pausa tiene que durar al menos 30 minutos.' : c.e - c.b < 60 ? 'Dejá al menos 1 hora entre la reanudación y el fin del recorrido.' : '';
     if (err) { const el = $('#cuterr'); el.innerHTML = ic('triangle-alert') + ' ' + esc(err); el.style.display = ''; return; }
-    setCut(d, c); save(); closeModal(); refresh({ fit: true });
+    setCut(d, c); if (!save()) return; closeModal(); refresh({ fit: true });
     toast(`${dlab(d)}: pausa de ${fmt(c.a)} a ${fmt(c.b)}`);
   },
-  cutRemove(d) { setCut(d, null); save(); refresh({ fit: true }); toast(`${dlab(d)}: sin pausa`); },
+  cutRemove(d) { setCut(d, null); save(); refresh({ fit: true }); okToast(`${dlab(d)}: sin pausa`); },
   createWalk(from, to, d) {
     const cw = { id: 'cw-' + Date.now().toString(36), from, to };
     S.customWalks.push(cw); registerCustomWalk(cw); addAssign(cw.id, d);
     requestRoute([BY_ID[from], BY_ID[to]]);
-    save(); closeModal(); refresh(); toast(`Paseo a pie agregado al ${dlab(d)}`);
+    if (!save()) return; closeModal(); refresh(); okToast(`Paseo a pie agregado al ${dlab(d)}`);
     // se abre el lugar de destino con la hora a la que llegás caminando, como sugerencia de hora de inicio
     const st = PLANS[d] && PLANS[d].sim.steps.filter(s => rootOf(s.it).id === cw.id).pop();
     const fromStep = PLANS[d] && PLANS[d].sim.steps.find(s => rootOf(s.it).id === from);
@@ -3074,7 +3092,7 @@ window.App = {
   lbClose: closeLightbox,
   lbGo,
   phScroll(n) { const el = $('#photos'); if (el) el.scrollBy({ left: n * el.clientWidth / 2, behavior: 'smooth' }); },
-  deleteWalk(id) { deleteCustomWalk(id); save(); closeModal(); refresh(); toast('Paseo a pie eliminado'); },
+  deleteWalk(id) { deleteCustomWalk(id); save(); closeModal(); refresh(); okToast('Paseo a pie eliminado'); },
   cancelModes() { const was = UI.pickHotel || UI.walkFrom || UI.pickPlace, wasPlace = UI.pickPlace; UI.pickHotel = false; UI.walkFrom = null; UI.pickPlace = false; renderBanner(); if (was) backFromMap(); if (wasPlace && PL) openPlaceForm(); },
   legPref(key, mode) { if (mode) S.legPrefs[key] = mode; else delete S.legPrefs[key]; save(); refresh(); },
   // (viaje de una ciudad) mover la llegada manteniendo la cantidad de días, o cambiar la cantidad de días
@@ -3104,7 +3122,7 @@ window.App = {
   chooseHotel(i) {
     const r = HRES[i], l = S.trip.legs.find(x => x.id === UI.hotelEditing); if (!r || !l) return;
     l.hotel = { lat: r.lat, lng: r.lng, label: r.label.split(',').slice(0, 3).join(',') };
-    UI.hotelEditing = false; save(); refresh({ fit: l.city === S.trip.city }); toast('Alojamiento guardado');
+    UI.hotelEditing = false; save(); refresh({ fit: l.city === S.trip.city }); okToast('Alojamiento guardado');
   },
   // «Agregar» / «Cambiar» el alojamiento de una ciudad: abre la búsqueda en su tarjeta
   hotelEdit(id) {
@@ -3176,7 +3194,7 @@ window.App = {
   pfDirty() { if (PF) PF.dirty = true; },
   pfReset() { PF.drafts[PF.tab] = null; PF.dirty = false; renderPrefs(); },
   editTripPrefs() { openPrefs({ mode: 'edit', tab: S.trip.city }); },
-  useGeneral() { delete S.cityPrefs[S.trip.city]; applyInterestFilters(S.prefs); save(); refresh(); toast('Usando tus preferencias generales'); },
+  useGeneral() { delete S.cityPrefs[S.trip.city]; applyInterestFilters(S.prefs); save(); refresh(); okToast('Usando tus preferencias generales'); },
   newTrip() { planTrip(); },
   planTrip,
   prefsBack() { PF = null; if (NT && NT.legs.length) openNewTripLegs(); else closeModal(true); },
@@ -3184,7 +3202,7 @@ window.App = {
     if (!noTrip() || !getCity(id).ready) return;
     S.trip.legs[0].city = id; syncTrip();   // el viaje de ejemplo acompaña a la ciudad que se está mirando
     applyCity(S.trip.city); UI.sel = null; UI.hover = null; UI.q = ''; UI.view = 'all';
-    applyInterestFilters(prof()); save(); closeModal(true); goToCity(); refresh({ fit: true });
+    applyInterestFilters(prof()); if (!save()) return; closeModal(true); goToCity(); refresh({ fit: true });
   },
   pickCity(id) {
     if (!getCity(id).ready) return;
@@ -3205,18 +3223,21 @@ window.App = {
   tripDeleteOk() {
     const id = TM.id, was = id === activeTripId();
     if (was) { S.customWalks.forEach(c => unregisterCustomWalk(c.id)); unregMine(S.myPlaces); }
-    const res = removeTrip(id);
-    if (res === false) {   // no se pudo guardar el cambio: el viaje sigue como estaba
+    const undo = () => {   // no se pudo guardar el cambio: el viaje sigue como estaba
       if (was) { S.customWalks.forEach(registerCustomWalk); S.myPlaces.forEach(registerMyPlace); }
-      closeModal(true); refresh(); toast('No pude eliminar el viaje: no hay espacio para guardar el cambio. No se borró nada.', 4600); return;
-    }
-    setTimeout(gcFiles, 300);
+      closeModal(true); refresh(); toast('No pude eliminar el viaje: no hay espacio para guardar el cambio. No se borró nada.', 4600);
+    };
+    const res = removeTrip(id);
+    if (res === false) { undo(); return; }
     if (res === 'last') {
-      // era el único viaje: se empieza de cero
-      resetState(); syncTrip(); applyCity(S.trip.city); UI.view = 'all'; UI.ticketDay = 0; UI.tab = 'home'; UI.sheet = false; UI.sel = null; UI.hover = null; UI.cityFilter = null;
-      NT = null; closeModal(true); refresh({ fit: true });
+      // era el único viaje: se empieza de cero (si no se puede guardar, no se borra nada)
+      if (!resetState()) { undo(); return; }
+      setTimeout(gcFiles, 300);
+      syncTrip(); applyCity(S.trip.city); UI.view = 'all'; UI.ticketDay = 0; UI.tab = 'home'; UI.sheet = false; UI.sel = null; UI.hover = null; UI.cityFilter = null;
+      NT = null; closeModal(true); refresh({ fit: true }); toast('Viaje eliminado');
       return;
     }
+    setTimeout(gcFiles, 300);
     if (was) afterTripSwitch(); else { closeModal(true); refresh(); }
     toast('Viaje eliminado');
   },
@@ -3277,43 +3298,59 @@ window.App = {
     if (PL.lat == null) { toast('Marcá dónde está el lugar'); return; }
     const pr = parseFloat(String(PL.price == null ? '' : PL.price).replace(',', '.'));
     const p = { id: PL.id || 'u' + Date.now().toString(36), city: PL.city, name, cat: PL.cat, lat: PL.lat, lng: PL.lng, visit: PL.visit || 60, price: pr >= 0 ? +pr.toFixed(2) : null, note: cleanNote(PL.note).trim() };
-    const k = S.myPlaces.findIndex(x => x.id === p.id), isNew = k < 0;
+    const k = S.myPlaces.findIndex(x => x.id === p.id), isNew = k < 0, snap = begin();
     if (isNew) { S.myPlaces.push(p); if (!S.favs.includes(p.id)) S.favs.push(p.id); } else S.myPlaces[k] = p;   // un lugar propio arranca como favorito
-    registerMyPlace(p); PL = null; save(); closeModal(true); refresh();
+    if (!commit(snap)) { toast('No se pudo guardar el lugar. Probá de nuevo.', 4200); return; }   // el formulario sigue abierto con lo que escribiste
+    registerMyPlace(p); PL = null; closeModal(true); refresh();
     UI.sel = p.id; openItem(p.id, true); toast(isNew ? 'Lugar agregado. Elegí el día para sumarlo a tu viaje' : 'Cambios guardados');
   },
   placeDel(id) {
     const it = BY_ID[id]; if (!it || !it.mine) return;
     if (S.tickets.some(t => t.placeId === id)) { toast('Primero eliminá las entradas de este lugar'); return; }
     openDialog({ icon: ic('trash-2', 26), danger: true, title: '¿Eliminar este lugar?', text: `<b>${esc(it.name)}</b> se saca de tus días y de tu lista.`, yes: 'Eliminar', no: 'Cancelar', onYes: () => {
-      S.assign = S.assign.filter(a => a.id !== id); S.myPlaces = S.myPlaces.filter(p => p.id !== id); S.favs = S.favs.filter(f => f !== id); delete S.notes[id];
+      if (!tx(() => { S.assign = S.assign.filter(a => a.id !== id); S.myPlaces = S.myPlaces.filter(p => p.id !== id); S.favs = S.favs.filter(f => f !== id); delete S.notes[id]; })) { toast('No se pudo eliminar el lugar: no se borró nada.', 4200); return; }
       if (UI.sel === id) UI.sel = null;
-      unregisterMyPlace(id); save(); closeModal(true); refresh(); toast('Lugar eliminado'); } });
+      unregisterMyPlace(id); closeModal(true); refresh(); toast('Lugar eliminado'); } });
   },
   delTicket(id) {
     const t = S.tickets.find(x => x.id === id); if (!t) return;
-    const go = () => { const gone = ((S.tickets.find(x => x.id === id) || {}).files || []).map(f => f.id); S.tickets = S.tickets.filter(x => x.id !== id); if (save()) gcFiles(gone); refresh(); toast('Entrada eliminada'); };
+    const go = () => {
+      const gone = ((S.tickets.find(x => x.id === id) || {}).files || []).map(f => f.id);
+      if (!tx(() => { S.tickets = S.tickets.filter(x => x.id !== id); })) { closeModal(true); refresh(); toast('No se pudo eliminar la entrada: no se borró nada.', 4200); return; }
+      gcFiles(gone); refresh(); toast('Entrada eliminada');
+    };
     if ((t.files || []).length) openDialog({ icon: ic('trash-2', 26), danger: true, title: '¿Eliminar la entrada?', text: 'Se borran también sus archivos adjuntos de este dispositivo.', yes: 'Eliminar', no: 'Cancelar', onYes: go });
     else go();
   },
   tkFilter(f) { UI.tkFilter = f; renderTickets(); },
   tkUsed(id, reopen) {
     const t = S.tickets.find(x => x.id === id); if (!t) return;
-    t.used = !t.used; save(); if (UI.tab === 'tickets') renderTickets(); renderNextBook();
-    if (reopen) openTicket(id); else toast(t.used ? 'Entrada marcada como utilizada' : 'Entrada marcada como pendiente');
+    if (!tx(() => { const x = S.tickets.find(y => y.id === id); if (x) x.used = !x.used; })) return;
+    const u = (S.tickets.find(y => y.id === id) || {}).used;
+    if (UI.tab === 'tickets') renderTickets(); renderNextBook();
+    if (reopen) openTicket(id); else toast(u ? 'Entrada marcada como utilizada' : 'Entrada marcada como pendiente');
   },
   async tkAttach(id, input) {
     const t = S.tickets.find(x => x.id === id); if (!t) return;
     const fs = [...input.files]; input.value = '';
-    let ok = 0, bad = '';
-    for (const f of fs) { try { (t.files = t.files || []).push(await putFile(f)); ok++; } catch (e) { bad = attachErr(f, e); } }
-    save(); renderFiles(t); if (UI.tab === 'tickets') renderTickets();
-    toast(bad || (ok > 1 ? `${ok} archivos guardados` : 'Archivo guardado'));
+    let bad = '';
+    const added = [];
+    for (const f of fs) { try { added.push(await putFile(f)); } catch (e) { bad = attachErr(f, e); } }
+    if (added.length && !tx(() => { const x = S.tickets.find(y => y.id === id); if (x) (x.files = x.files || []).push(...added); })) {
+      forgetUrls(added.map(f => f.id)); delFiles(added.map(f => f.id)).catch(() => {});   // nadie los usa todavía
+      toast('No se pudo guardar el archivo: no se agregó nada.', 4200); return;
+    }
+    const cur = S.tickets.find(y => y.id === id); if (cur) renderFiles(cur);
+    if (UI.tab === 'tickets') renderTickets();
+    toast(bad || (added.length > 1 ? `${added.length} archivos guardados` : 'Archivo guardado'));
   },
   tkFileDel(id, fid) {
     const t = S.tickets.find(x => x.id === id), f = t && (t.files || []).find(x => x.id === fid); if (!f) return;
     openDialog({ icon: ic('trash-2', 26), danger: true, title: '¿Quitar el archivo?', text: `<b>${esc(f.name)}</b> se borra de este dispositivo.`, yes: 'Quitar', no: 'Cancelar',
-      onYes: () => { t.files = t.files.filter(x => x.id !== fid); if (save()) gcFiles([fid]); renderFiles(t); if (UI.tab === 'tickets') renderTickets(); } });
+      onYes: () => {
+        if (!tx(() => { const x = S.tickets.find(y => y.id === id); if (x) x.files = (x.files || []).filter(z => z.id !== fid); })) { toast('No se pudo quitar el archivo: sigue guardado.', 4200); return; }
+        gcFiles([fid]); const cur = S.tickets.find(y => y.id === id); if (cur) renderFiles(cur); if (UI.tab === 'tickets') renderTickets();
+      } });
   },
   imgFull(fid) {
     urlOf(fid).then(u => { if (!u) return; $('#qrbig').innerHTML = `<img src="${u}" alt="Archivo adjunto">`; $('#qrfull').classList.add('open'); });
@@ -3321,8 +3358,9 @@ window.App = {
   tkPay(id) {
     const t = S.tickets.find(x => x.id === id); if (!t) return;
     const v = parseFloat(String($('#tkPrice').value || '').replace(',', '.'));
-    t.price = v > 0 ? +v.toFixed(2) : 0; t.cur = $('#tkCur').value;
-    save(); if (UI.tab === 'tickets') renderTickets(); openTicket(id); toast('Importe guardado');
+    const cur = $('#tkCur').value;
+    if (!tx(() => { const x = S.tickets.find(y => y.id === id); if (x) { x.price = v > 0 ? +v.toFixed(2) : 0; x.cur = cur; } })) return;
+    if (UI.tab === 'tickets') renderTickets(); openTicket(id); toast('Importe guardado');
   },
   tkCal(id) {
     const t = S.tickets.find(x => x.id === id), e = t && ticketEvent(t); if (!e) return;
@@ -3475,9 +3513,9 @@ initMap($('#map'), {
     if (!UI.pickHotel) { App.clearSel(); return; }   // un clic en el mapa vacío desmarca el lugar marcado
     const hl = S.trip.legs.find(x => x.id === UI.pickHotel) || curLeg();
     hl.hotel = { lat: p.lat, lng: p.lng, label: 'Ubicación marcada en el mapa' };
-    UI.pickHotel = false; UI.hotelEditing = false; backFromMap(); save(); refresh(); toast('Alojamiento marcado');
+    UI.pickHotel = false; UI.hotelEditing = false; backFromMap(); save(); refresh(); okToast('Alojamiento marcado');
   },
-  onHotelMoved(p) { const l = curLeg(); l.hotel = { ...l.hotel, lat: p.lat, lng: p.lng }; save(); refresh(); toast('Ubicación del alojamiento ajustada'); },
+  onHotelMoved(p) { const l = curLeg(); l.hotel = { ...l.hotel, lat: p.lat, lng: p.lng }; save(); refresh(); okToast('Ubicación del alojamiento ajustada'); },
 });
 window.addEventListener('resize', resizeMap);
 setCollapsed(false);
@@ -3487,7 +3525,8 @@ refresh({ fit: S.assign.length > 0 });
 if (/[?&]revisar\b/.test(location.search)) setTimeout(openAudit, 600);
 // Si el teléfono no puede guardar (sin lugar, navegación privada…), se avisa: nunca se hace de cuenta que quedó guardado
 let lastSaveWarn = 0;
-onSaveFail(() => { if (Date.now() - lastSaveWarn < 15000) return; lastSaveWarn = Date.now(); toast('No pude guardar tus cambios: el dispositivo no tiene lugar. Liberá espacio o hacé una copia de seguridad (Perfil).', 7000); });
+onSaveState(un => { const b = $('#savebar'); if (b) b.classList.toggle('show', un); });
+onSaveFail(() => { if (Date.now() - lastSaveWarn < 15000) return; lastSaveWarn = Date.now(); toast('No pude guardar: el dispositivo no tiene lugar. Liberá espacio o hacé una copia de seguridad (Perfil).', 7000); });
 initOffline();
 onNetChange(netBar);
 openSharedFromHash();

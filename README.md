@@ -18,6 +18,17 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
 
+## Qué hay de nuevo en la v41
+
+Bloque de almacenamiento (segunda auditoría: incidencias 02, 28, 29 y 33; también «eliminar el único viaje»):
+
+- **Guardado en tres tiempos.** Cada operación de Mis viajes (abrir, crear, importar, duplicar, renombrar, eliminar) primero agrega copias seguras, después confirma con **una sola escritura chica** (el registro de viajes) y recién entonces limpia. Si se corta en cualquier punto —por falta de lugar o porque se cierra la app—, el viaje que querías conservar sigue guardado y nunca hace falta una escritura nueva para recuperarlo.
+- **Recuperación al abrir.** Si algo quedó a medias, al iniciar se decide con el registro y con la copia más reciente de cada viaje (llevan la hora). Si se pierde o corrompe el registro, se vuelven a listar los viajes guardados. Nunca se descarta un viaje guardado.
+- **Eliminar el viaje abierto o el único viaje** ya no puede dejarte sin el viaje si falla el guardado: o se borra todo o no se borra nada, y la app dice lo que realmente pasó.
+- **Ningún «guardado» falso.** Gastos, entradas, archivos, lugares propios, importes, presupuesto y compra simulada se guardan como una operación: si no se pudo, el cambio se deshace, el formulario sigue abierto con lo que escribiste y el aviso lo dice. Los cambios que no se pueden deshacer (ej. el itinerario) quedan marcados con un cartel «Hay cambios sin guardar» hasta que se pueda guardar; los avisos de «listo» no aparecen si lo último no se guardó. El tope de 5000 gastos avisa antes de llegar y los gastos que ya existen o vienen de una copia nunca se recortan.
+- **Limpieza de archivos.** Un adjunto solo se borra si ninguna entrada de ningún viaje guardado (ni de memoria) lo usa; si algún viaje no se puede leer o hay cambios sin guardar, no se borra nada. Los archivos recién subidos no se tocan.
+- **Pruebas:** `tests/unit/storage2.test.mjs` corta el almacenamiento en cada escritura (desde ahí en adelante, y solo en esa), cierra y reabre la app y comprueba que no se pierde ningún viaje y que lo informado coincide con lo guardado (405 comprobaciones). `tests/browser/t27.py` hace lo mismo en el navegador con IndexedDB y recarga completa.
+
 ## Qué hay de nuevo en la v40
 
 Revisión de datos y privacidad (incidencias 01, 02, 05, 13–18 de la auditoría de la v39):

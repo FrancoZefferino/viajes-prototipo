@@ -5,7 +5,7 @@
 // queda contado en `dropped` para avisarte.
 // =====================================================================
 import { BY_ID } from '../data/index.js';
-import { freshState, BUDGET_MAX } from './state.js';
+import { freshState } from './state.js';
 import { cleanTripCore } from './share.js';
 import { cleanName, cleanNote } from './explore.js';
 
@@ -70,8 +70,6 @@ export function restoreTrip(raw, newUid) {
   const rawFavs = (Array.isArray(raw.favs) ? raw.favs : []).filter(x => typeof x === 'string' && x.length < 80);
   st.favs = rawFavs.slice(0, MAX_FAVS); drop('favs', rawFavs.length - st.favs.length);
   const lv = cleanLive(raw.live); st.live = lv.out; drop('live', lv.dropped);
-  // el presupuesto lo sanea normalize() al guardarse; acá solo se avisa si algo no entra
-  if (raw.budget && Array.isArray(raw.budget.items) && raw.budget.items.length > BUDGET_MAX) drop('budget', raw.budget.items.length - BUDGET_MAX);
   const total = Object.values(dropped).reduce((a, b) => a + b, 0);
   return { state: st, dropped, total };
 }

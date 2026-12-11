@@ -52,7 +52,7 @@ function cleanAuto(a, base) {
   return o;
 }
 // El presupuesto guardado, saneado (importes finitos y positivos, estados y categorías conocidos)
-export const BUDGET_MAX = 5000;   // tope técnico: la pantalla no deja cargar más (así nunca se pierde un gasto al volver a abrir)
+export const BUDGET_MAX = 5000;   // tope para CARGAR gastos nuevos (la pantalla avisa al llegar). Lo que ya está guardado o viene de una copia nunca se recorta: se puede editar y borrar
 const B_CATS = ['alojamiento', 'entradas', 'transporte', 'gastronomia', 'otros'], B_STAT = ['estimado', 'reservado', 'pagado'], B_CURS = ['USD', 'EUR', 'GBP', 'CZK'];
 function cleanBudget(b) {
   const base = freshState().budget;
@@ -61,7 +61,7 @@ function cleanBudget(b) {
   return {
     amount: num(b.amount), cur: B_CURS.includes(b.cur) ? b.cur : 'USD',
     people: Number.isInteger(b.people) && b.people >= 1 && b.people <= 20 ? b.people : 1,
-    items: (Array.isArray(b.items) ? b.items : []).filter(i => i && typeof i === 'object' && num(i.amount)).slice(0, BUDGET_MAX).map(i => ({
+    items: (Array.isArray(b.items) ? b.items : []).filter(i => i && typeof i === 'object' && num(i.amount)).map(i => ({
       id: String(i.id || 'b' + Math.random().toString(36).slice(2, 8)), cat: B_CATS.includes(i.cat) ? i.cat : 'otros',
       title: String(i.title || '').slice(0, 60), amount: num(i.amount), cur: B_CURS.includes(i.cur) ? i.cur : 'USD',
       status: B_STAT.includes(i.status) ? i.status : 'estimado', day: Number.isInteger(i.day) && i.day >= 0 ? i.day : null }))
@@ -89,63 +89,102 @@ const RKEY = 'viajes-trips-v1';
 const SLOT = id => 'viajes-trip-' + id;
 const newTripId = () => 'T' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 let regDirty = false;
+const SLOT_PREFIX = 'viajes-trip-';
+const slotKeys = () => { const out = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(SLOT_PREFIX)) out.push(k); } } catch (e) { /* sin almacenamiento */ } return out; };
+const readRaw = k => { try { const raw = localStorage.getItem(k); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } };
+const tsOf = o => (o && typeof o.ts === 'number' ? o.ts : 0);
 function loadReg() {
   try { const r = JSON.parse(localStorage.getItem(RKEY)); if (r && r.active && Array.isArray(r.list) && r.list.length) return r; } catch (e) { /* sin registro */ }
-  const id = newTripId(), r = { active: id, list: [{ id, name: '' }] };
-  try { localStorage.setItem(RKEY, JSON.stringify(r)); } catch (e) { regDirty = true; }   // se guarda ya: así el viaje de siempre queda registrado
+  // Sin registro (primera vez, o se perdió): se arma con lo que haya guardado. Nunca se pierde un viaje por esto: los guardados aparte se vuelven a listar.
+  const k = readRaw(KEY), id = (k && k.tid) || newTripId(), list = [{ id, name: '' }];
+  for (const sk of slotKeys()) { const sid = sk.slice(SLOT_PREFIX.length); if (sid && sid !== id) list.push({ id: sid, name: '' }); }
+  const r = { active: id, list };
+  try { localStorage.setItem(RKEY, JSON.stringify(r)); } catch (e) { regDirty = true; }
   return r;
 }
 const REG = loadReg();
-// Si el viaje guardado dice ser otro que el del registro (se cortó justo al cambiar), manda el viaje guardado
 function adopt(id) { if (!REG.list.some(t => t.id === id)) REG.list.push({ id, name: '' }); REG.active = id; regDirty = true; }
 
+// Qué viaje queda abierto al iniciar. Manda el registro (es lo último que se confirma al cambiar de viaje); del viaje abierto puede haber
+// dos copias (la principal y la que se dejó aparte al cambiar): se usa la más reciente. Si hay un viaje guardado que el registro no
+// conoce, no se descarta: se agrega.
 function load() {
   try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) {
-      const o = JSON.parse(raw);
-      if (o.tid && o.tid !== REG.active) adopt(o.tid);
-      return normalize(o);
+    const k = readRaw(KEY), slot = readRaw(SLOT(REG.active));
+    const kOk = k && (!k.tid || k.tid === REG.active);
+    let pick = null;
+    if (kOk && slot) pick = tsOf(slot) > tsOf(k) ? slot : k;
+    else pick = kOk ? k : slot;
+    if (!pick && k && k.tid) { adopt(k.tid); pick = k; }
+    if (pick) {
+      const st = normalize(pick);
+      if (pick !== k) { try { st.tid = REG.active; st.ts = Date.now(); if (put(KEY, JSON.stringify(st))) { try { localStorage.removeItem(SLOT(REG.active)); } catch (e) { /* nada */ } } } catch (e) { /* queda la copia aparte */ } }
+      return st;
     }
   } catch (e) { /* sin almacenamiento disponible */ }
   return freshState();
 }
+function put(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
 
 export const S = load();
 
-// Escribir en el dispositivo puede fallar (no hay lugar, modo privado…). Todo lo que guarda dice si pudo o no, y nunca se borra
-// una copia hasta que la nueva quedó bien guardada.
-const put = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
-let onFail = null;
+// Escribir en el dispositivo puede fallar (no hay lugar, modo privado…). Reglas de este bloque:
+//  1. Todo lo que guarda dice si pudo o no.
+//  2. Cada operación que toca varios lugares sigue siempre el mismo orden: primero se AGREGAN copias seguras, después se CONFIRMA con una
+//     sola escritura chica (el registro de viajes) y recién entonces se limpia. Si se corta en cualquier punto, el viaje que se quería
+//     conservar sigue guardado (nunca hace falta una escritura nueva para poder recuperarlo).
+//  3. Al iniciar, load() reconcilia lo que haya quedado a medias.
+let onFail = null, onState = null, unsaved = false;
 export const onSaveFail = fn => { onFail = fn; };
+export const onSaveState = fn => { onState = fn; };
+export const isUnsaved = () => unsaved;
+const setUnsaved = v => { if (v !== unsaved) { unsaved = v; try { if (onState) onState(v); } catch (e) { /* el aviso no puede romper nada */ } } };
 const failed = () => { try { if (onFail) onFail(); } catch (e) { /* el aviso no puede romper nada */ } return false; };
 function writeReg() { if (put(RKEY, JSON.stringify(REG))) { regDirty = false; return true; } regDirty = true; return false; }
-const snapReg = () => ({ active: REG.active, list: REG.list.map(t => ({ ...t })) });
-const backReg = s => { REG.active = s.active; REG.list = s.list; regDirty = true; };
-// Guarda el viaje abierto (y el registro, si cambió). true = quedó guardado
+// Confirma un nuevo registro: si no se pudo escribir, no cambia nada (ni en el disco ni en memoria)
+function commitReg(next) {
+  if (!put(RKEY, JSON.stringify(next))) return false;
+  REG.active = next.active; REG.list = next.list; regDirty = false; return true;
+}
+function writeKey() { S.tid = REG.active; S.ts = Date.now(); return put(KEY, JSON.stringify(S)); }
+function persist() { return writeKey() && (!regDirty || writeReg()); }
+// Guarda el viaje abierto (y el registro, si cambió). true = quedó guardado. false = los cambios quedan solo en pantalla (la app lo marca)
 export function save() {
-  S.tid = REG.active;
-  const ok = put(KEY, JSON.stringify(S)) && (!regDirty || writeReg());
+  const ok = persist();
+  setUnsaved(!ok);
   return ok ? true : failed();
 }
+// Cambia algo y lo guarda como una sola operación: si no se pudo guardar, el cambio se deshace (la pantalla no se contradice con lo guardado)
+export function tx(fn) { const snap = begin(); fn(); return commit(snap); }
+// Lo mismo en dos pasos, para cambios repartidos en varias líneas: snap = begin() → cambios → commit(snap)
+export const begin = () => ({ json: JSON.stringify(S), was: unsaved });
+export function commit(snap) {
+  if (persist()) { setUnsaved(false); return true; }
+  setS(JSON.parse(snap.json)); setUnsaved(snap.was);
+  return failed();
+}
 
+// «Empezar de cero» con el viaje abierto (y también lo que queda cuando se borra el único viaje). false = no se pudo guardar: no se borra nada
 export function resetState() {
-  const f = freshState();
+  const f = { ...freshState(), tid: REG.active, ts: Date.now() };
+  if (!put(KEY, JSON.stringify(f))) return failed();
   for (const k of Object.keys(S)) delete S[k];
   Object.assign(S, f);
+  setUnsaved(false);
   const t = REG.list.find(x => x.id === REG.active);
-  if (t && t.name) { t.name = ''; regDirty = true; }
-  save();
+  if (t && t.name) commitReg({ active: REG.active, list: REG.list.map(x => x.id === REG.active ? { ...x, name: '' } : x) });
+  try { localStorage.removeItem(SLOT(REG.active)); } catch (e) { /* nada */ }
+  return true;
 }
 
 /* ---- API de Mis viajes ---- */
 function setS(next) { for (const k of Object.keys(S)) delete S[k]; Object.assign(S, next); }
 function readSlot(id) { try { const raw = localStorage.getItem(SLOT(id)); return raw ? normalize(JSON.parse(raw)) : null; } catch (e) { return null; } }
 function dropSlot(id) { try { localStorage.removeItem(SLOT(id)); } catch (e) { /* ignorar */ } }
-// El viaje abierto queda guardado en su lugar (para poder volver a abrirlo)
-function park() { return put(SLOT(REG.active), JSON.stringify({ ...S, tid: REG.active })); }
-// Si algo falló a mitad de camino: vuelve el viaje y el registro a como estaban (y lo intenta también en el disco)
-function rollback(prevS, prevReg) { setS(prevS); backReg(prevReg); const ok = put(KEY, JSON.stringify({ ...S, tid: REG.active })); put(RKEY, JSON.stringify(REG)); regDirty = false; return ok; }
+// El viaje abierto queda guardado en su lugar (para poder volver a abrirlo). Lleva la hora: si queda una copia principal vieja, gana esta
+function park() { return put(SLOT(REG.active), JSON.stringify({ ...S, tid: REG.active, ts: Date.now() })); }
+// Después de confirmar un cambio de viaje: el viaje que quedó abierto pasa a la copia principal; si no se pudo, su copia aparte queda como respaldo
+function settle(id) { if (writeKey()) dropSlot(id); }
 
 export const activeTripId = () => REG.active;
 const hasSlot = id => { try { return localStorage.getItem(SLOT(id)) != null; } catch (e) { return false; } };
@@ -154,65 +193,67 @@ export const isRealTrip = st => !!(st && st.onboarded);
 // Los viajes que se pueden mostrar (si de alguno no quedó nada guardado, no aparece)
 export const tripEntries = () => REG.list.filter(t => t.id === REG.active || hasSlot(t.id)).map(t => ({ id: t.id, name: t.name || '', active: t.id === REG.active }));
 export const tripState = id => id === REG.active ? S : readSlot(id);
+// Todo lo que está guardado de verdad (no lo que hay en memoria), para decidir qué archivos siguen en uso. ok:false = hay algo que no se pudo leer: no se debe borrar nada
+export function storedTrips() {
+  const out = []; let ok = true;
+  const k = readRaw(KEY); if (k) out.push(k); else { try { if (localStorage.getItem(KEY) != null) ok = false; } catch (e) { ok = false; } }
+  for (const sk of slotKeys()) { const o = readRaw(sk); if (o) out.push(o); else ok = false; }
+  for (const t of REG.list) if (t.id !== REG.active && !hasSlot(t.id)) ok = false;
+  return { ok, trips: out };
+}
 // Abre otro viaje. El que estaba abierto no se pierde. false = no se pudo (no se cambia nada)
 export function openTrip(id) {
   if (id === REG.active) return true;
   const o = readSlot(id); if (!o) return false;
-  const prevS = { ...S }, prevReg = snapReg(), blank = !isRealTrip(S);
-  if (!blank && !park()) return failed();
-  REG.active = id; if (blank) REG.list = REG.list.filter(t => t.id !== prevReg.active); regDirty = true;
-  setS(o);
-  if (!save()) { rollback(prevS, prevReg); return false; }
-  dropSlot(id);
+  const prevActive = REG.active, blank = !isRealTrip(S);
+  if (!blank && !park()) return failed();                                             // 1. copia segura del abierto
+  const list = blank ? REG.list.filter(t => t.id !== prevActive) : REG.list;
+  if (!commitReg({ active: id, list })) return failed();                              // 2. confirmación
+  setS(o); settle(id);                                                                 // 3. limpieza
   return true;
 }
 // Empieza un viaje nuevo sin borrar el que estaba abierto. Devuelve el id, o false si no se pudo
 export function addTrip(state, name = '') {
-  const prevS = { ...S }, prevReg = snapReg();
-  if (!park()) return failed();
-  const id = newTripId();
-  REG.list.push({ id, name }); REG.active = id; regDirty = true;
-  setS(state);
-  if (!save()) { if (rollback(prevS, prevReg)) dropSlot(prevReg.active); return false; }   // la copia aparte del abierto sobra solo si el abierto quedó bien en su lugar
-  return id;
+  if (!park()) return failed();                                                        // 1. copia segura del abierto…
+  const nid = newTripId();
+  if (!put(SLOT(nid), JSON.stringify({ ...normalize(state), tid: nid, ts: Date.now() }))) return failed();   // …y del nuevo
+  if (!commitReg({ active: nid, list: [...REG.list, { id: nid, name }] })) { dropSlot(nid); return failed(); }   // 2. confirmación
+  setS(state); settle(nid);                                                            // 3. limpieza
+  return nid;
 }
 // Suma un viaje que viene de afuera (copia de seguridad) sin abrirlo ni tocar el que está abierto. Devuelve el id, o false si no hay lugar
 export function importTrip(state, name = '') {
-  const nid = newTripId(), prevReg = snapReg();
-  if (!put(SLOT(nid), JSON.stringify({ ...normalize(state), tid: nid }))) return failed();
-  REG.list.push({ id: nid, name: String(name || '').trim().slice(0, 60) }); regDirty = true;
-  if (!writeReg()) { backReg(prevReg); regDirty = false; dropSlot(nid); return failed(); }
+  const nid = newTripId();
+  if (!put(SLOT(nid), JSON.stringify({ ...normalize(state), tid: nid, ts: Date.now() }))) return failed();
+  if (!commitReg({ active: REG.active, list: [...REG.list, { id: nid, name: String(name || '').trim().slice(0, 60) }] })) { dropSlot(nid); return failed(); }
   return nid;
 }
 export function renameTrip(id, name) {
-  const t = REG.list.find(x => x.id === id); if (!t) return false;
-  const old = t.name; t.name = String(name || '').trim().slice(0, 60); regDirty = true;
-  if (!writeReg()) { t.name = old; regDirty = false; return failed(); }
-  return true;
+  if (!REG.list.some(x => x.id === id)) return false;
+  const nm = String(name || '').trim().slice(0, 60);
+  return commitReg({ active: REG.active, list: REG.list.map(x => x.id === id ? { ...x, name: nm } : x) }) || failed();
 }
 export function duplicateTrip(id, name = '') {
   const src = tripState(id); if (!src) return false;
-  const nid = newTripId(), copy = { ...JSON.parse(JSON.stringify(src)), tid: nid }, prevReg = snapReg();
+  const nid = newTripId(), copy = { ...JSON.parse(JSON.stringify(src)), tid: nid, ts: Date.now() };
   if (!put(SLOT(nid), JSON.stringify(copy))) return failed();
-  REG.list.splice(REG.list.findIndex(t => t.id === id) + 1, 0, { id: nid, name }); regDirty = true;
-  if (!writeReg()) { backReg(prevReg); regDirty = false; dropSlot(nid); return failed(); }
+  const list = REG.list.map(t => ({ ...t })); list.splice(list.findIndex(t => t.id === id) + 1, 0, { id: nid, name });
+  if (!commitReg({ active: REG.active, list })) { dropSlot(nid); return failed(); }
   return nid;
 }
-// Borra un viaje. 'last' = es el único (o no hay otro que se pueda abrir): no se borra, lo resuelve quien llama. false = no se pudo guardar el cambio
+// Borra un viaje. 'last' = es el único (o no hay otro que se pueda abrir): no se borra, lo resuelve quien llama. false = no se pudo (no se borró nada)
+// El viaje se da por borrado en el momento en que el registro lo deja de listar; todo lo demás es limpieza.
 export function removeTrip(id) {
-  const others = REG.list.filter(t => t.id !== id), prevS = { ...S }, prevReg = snapReg();
+  const others = REG.list.filter(t => t.id !== id);
   if (id === REG.active) {
     const next = others.find(t => readSlot(t.id));
     if (!next) return 'last';
     const o = readSlot(next.id);
-    REG.list = others; REG.active = next.id; regDirty = true;
-    setS(o);
-    if (!save()) { rollback(prevS, prevReg); return false; }
-    dropSlot(next.id); dropSlot(id);
+    if (!commitReg({ active: next.id, list: others })) return failed();
+    setS(o); settle(next.id);
     return true;
   }
-  REG.list = others; regDirty = true;
-  if (!writeReg()) { backReg(prevReg); regDirty = false; return failed(); }
+  if (!commitReg({ active: REG.active, list: others })) return failed();
   dropSlot(id);
   return true;
 }
