@@ -17,9 +17,26 @@ export function nowInfo() {
   }
   return { date: isoOf(d), min: d.getHours() * 60 + d.getMinutes(), sim: false };
 }
-export const startSim = min => { live().sim = { min, at: Date.now() }; };
-export const setSimMin = min => { if (live().sim) live().sim = { min, at: Date.now() }; };
-export const stopSim = () => { live().sim = null; };
+// La simulación («probar que hoy es el Día 1») no toca tu viaje de verdad: al empezar se guarda una foto de las visitas y del progreso,
+// y al terminar todo vuelve a como estaba (aunque se haya cerrado la app en el medio, la foto queda guardada con la simulación).
+const copy = x => JSON.parse(JSON.stringify(x));
+const LIVE_PARTS = ['marks', 'ended', 'order', 'eta', 'last'];
+export const startSim = min => {
+  const L = live(), snap = L.sim && L.sim.snap ? L.sim.snap : { assign: copy(S.assign || []), live: Object.fromEntries(LIVE_PARTS.map(k => [k, copy(L[k] || {})])) };
+  L.sim = { min, at: Date.now(), snap };
+};
+export const setSimMin = min => { const L = live(); if (L.sim) L.sim = { ...L.sim, min, at: Date.now() }; };
+export function stopSim() {
+  const L = live(), sn = L.sim && L.sim.snap;
+  if (sn) { S.assign = copy(sn.assign); for (const k of LIVE_PARTS) L[k] = copy(sn.live[k] || {}); }
+  L.sim = null;
+}
+// El viaje como es de verdad: si hay una simulación en curso, sin lo que se hizo durante la prueba
+export function realView(st) {
+  const sn = st && st.live && st.live.sim && st.live.sim.snap;
+  if (!sn) return st;
+  return { ...st, assign: sn.assign, live: { ...st.live, ...Object.fromEntries(LIVE_PARTS.map(k => [k, sn.live[k] || {}])), sim: null } };
+}
 const dayKey = k => cutKey(k) || ('k' + k);
 export const markKey = (k, id) => dayKey(k) + '|' + id;
 export const markOf = (k, id) => live().marks[markKey(k, id)] || null;

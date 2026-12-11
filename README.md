@@ -18,6 +18,18 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
 
+## Qué hay de nuevo en la v40
+
+Revisión de datos y privacidad (incidencias 01, 02, 05, 13–18 de la auditoría de la v39):
+
+- **Guardado seguro.** Si el teléfono no tiene lugar para guardar, la app lo dice (nunca finge que quedó guardado) y deshace el cambio entero: abrir, crear, importar, duplicar, renombrar o borrar un viaje se revierte sin perder nada. El presupuesto admite hasta 5000 gastos (antes se cortaba en 300 sin avisar).
+- **Adjuntos.** Quitar un archivo de una entrada ya no lo borra si otra entrada (o la copia de un viaje) lo sigue usando; solo se borra el que nadie usa, y nunca uno recién subido ni si algún viaje no se puede leer.
+- **Enlace para compartir.** Solo viaja lo que está en el itinerario: los lugares que agregaste vos solo si los usás (nombre y ubicación, nunca nota ni precio), nada «fuera de las fechas», ni alojamiento salvo que lo marques. Aparece un aviso antes de compartir si hay lugares propios.
+- **Copia de seguridad fiel.** Se restaura todo: horarios («después de las»), visitas automáticas, visitas fuera de las fechas y el progreso del Modo Viaje. Ya no se recorta en silencio (hasta 500 viajes y 40 MB); lo que no se pueda leer se cuenta y se avisa al terminar. En una instalación nueva se abre el primer viaje restaurado, y el viaje de ejemplo no cuenta como viaje real en Mis viajes ni en la copia.
+- **Simulación.** El Modo Viaje de prueba ya no modifica tu viaje: al terminar, las visitas y el progreso vuelven a como estaban.
+
+**Pruebas en el repo** (`tests/`): ver `tests/README.md`.
+
 ## Qué hay de nuevo en la v39
 
 **Sin conexión.** La app se guarda en el dispositivo (service worker `public/sw.js`, con `manifest.webmanifest` para instalarla en la pantalla de inicio):

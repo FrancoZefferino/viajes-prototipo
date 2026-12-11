@@ -42,3 +42,5 @@ export async function urlOf(id) {
   const u = URL.createObjectURL(b); urls.set(id, u); return u;
 }
 export function forgetUrls(ids) { ids.forEach(i => { if (urls.has(i)) { URL.revokeObjectURL(urls.get(i)); urls.delete(i); } }); }
+// Cuánto hace que se subió un archivo (el identificador lleva la hora). Si no se puede saber, se lo trata como recién subido.
+export const fileAgeMs = id => { const n = parseInt(String(id).slice(1, 9), 36); return isFinite(n) && n > 1e12 ? Date.now() - n : 0; };

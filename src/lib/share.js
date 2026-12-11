@@ -25,16 +25,24 @@ const days = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12
 const cityOk = id => CITIES.some(c => c.id === id && c.ready);
 const OWN_CATS = ['monumento', 'museo', 'parque', 'restaurante', 'tienda'];
 const KIND_IDS = KINDS.map(k => k[0]);
-const MAX_LEGS = 12, MAX_LEG_DAYS = 60, MAX_ASSIGN = 600, MAX_MINE = 100;
+const LIM = { link: { legs: 12, legDays: 60, assign: 600, mine: 100, walks: 60, transfers: 20, cuts: 80 }, backup: { legs: 60, legDays: 60, assign: 6000, mine: 1000, walks: 600, transfers: 200, cuts: 2000 } };
+export const OUT_OF_TRIP = 9999;   // día que usa la app para «fuera de las fechas del viaje» (ver editLegs)
+const UID = /^[A-Za-z0-9_-]{1,40}$/;
 
 // Un viaje (con la forma del estado de la app) → solo lo que se puede usar sin riesgo. null = no sirve.
-// Devuelve { name, legs, assign, customWalks, myPlaces, transfers, cuts }
-export function cleanTripCore(o, { keepHotel = true } = {}) {
+// Devuelve { name, legs, assign, customWalks, myPlaces, transfers, cuts, dropped }
+// · modo enlace (por defecto): lo mínimo para mostrar un itinerario ajeno. Límites ajustados.
+// · modo copia (backup: true): todo lo que la app guarda de un viaje propio. Nada se recorta sin avisar: lo que no sirva queda contado en dropped.
+export function cleanTripCore(o, { keepHotel = true, backup = false } = {}) {
   if (!o || typeof o !== 'object') return null;
+  const L = backup ? LIM.backup : LIM.link, dropped = {};
+  const drop = (k, n = 1) => { dropped[k] = (dropped[k] || 0) + n; };
   const trip = o.trip && typeof o.trip === 'object' ? o.trip : {};
   const legs = [], seen = new Set();
-  for (const l of (Array.isArray(trip.legs) ? trip.legs : []).slice(0, MAX_LEGS)) {
-    if (!l || !cityOk(l.city) || !isIso(l.start) || !isIso(l.end) || l.end < l.start || days(l.start, l.end) + 1 > MAX_LEG_DAYS) continue;
+  const rawLegs = Array.isArray(trip.legs) ? trip.legs : [];
+  if (rawLegs.length > L.legs) drop('legs', rawLegs.length - L.legs);
+  for (const l of rawLegs.slice(0, L.legs)) {
+    if (!l || !cityOk(l.city) || !isIso(l.start) || !isIso(l.end) || l.end < l.start || days(l.start, l.end) + 1 > L.legDays) { drop('legs'); continue; }
     let id = typeof l.id === 'string' && ID.test(l.id) && !seen.has(l.id) ? l.id : 'L' + (legs.length + 1) + 'x' + Math.random().toString(36).slice(2, 5);
     seen.add(id);
     const h = l.hotel, hotel = keepHotel && h && typeof h === 'object' && num(h.lat, -90, 90) != null && num(h.lng, -180, 180) != null
@@ -46,45 +54,73 @@ export function cleanTripCore(o, { keepHotel = true } = {}) {
   const J = buildJourneys(legs), legIds = new Set(legs.map(l => l.id));
   // lugares propios: no pueden pisar un lugar que ya trae la app
   const myPlaces = [], mineIds = new Set();
-  for (const p of (Array.isArray(o.myPlaces) ? o.myPlaces : []).slice(0, MAX_MINE)) {
-    if (!p || typeof p.id !== 'string' || !/^u[a-z0-9]{2,24}$/.test(p.id) || (BY_ID[p.id] && !BY_ID[p.id].mine) || mineIds.has(p.id)) continue;
+  const rawMine = Array.isArray(o.myPlaces) ? o.myPlaces : [];
+  if (rawMine.length > L.mine) drop('mine', rawMine.length - L.mine);
+  for (const p of rawMine.slice(0, L.mine)) {
+    if (!p || typeof p.id !== 'string' || !/^u[a-z0-9]{2,24}$/.test(p.id) || (BY_ID[p.id] && !BY_ID[p.id].mine) || mineIds.has(p.id)) { drop('mine'); continue; }
     const name = cleanName(p.name);
-    if (!name || !cityOk(p.city) || num(p.lat, -90, 90) == null || num(p.lng, -180, 180) == null) continue;
+    if (!name || !cityOk(p.city) || num(p.lat, -90, 90) == null || num(p.lng, -180, 180) == null) { drop('mine'); continue; }
     mineIds.add(p.id);
     myPlaces.push({ id: p.id, city: p.city, name, cat: OWN_CATS.includes(p.cat) ? p.cat : 'monumento', lat: p.lat, lng: p.lng,
-      visit: num(p.visit, 5, 600) || 60, price: num(p.price, 0, 100000), note: cleanNote(p.note).slice(0, 300).trim() });
+      visit: num(p.visit, 5, 600) || 60, price: backup ? num(p.price, 0, 100000) : null, note: backup ? cleanNote(p.note).slice(0, 300).trim() : '' });   // en un enlace nunca viaja precio ni nota
   }
   const builtin = id => typeof id === 'string' && BY_ID[id] && !BY_ID[id].mine && !BY_ID[id].custom && !BY_ID[id].virtual;
   const customWalks = [], cwIds = new Set();
-  for (const c of (Array.isArray(o.customWalks) ? o.customWalks : []).slice(0, 60)) {
-    if (!c || typeof c.id !== 'string' || !ID.test(c.id) || BY_ID[c.id] && !BY_ID[c.id].custom || cwIds.has(c.id) || !builtin(c.from) || !builtin(c.to) || BY_ID[c.from].city !== BY_ID[c.to].city) continue;
+  const rawWalks = Array.isArray(o.customWalks) ? o.customWalks : [];
+  if (rawWalks.length > L.walks) drop('walks', rawWalks.length - L.walks);
+  for (const c of rawWalks.slice(0, L.walks)) {
+    if (!c || typeof c.id !== 'string' || !ID.test(c.id) || BY_ID[c.id] && !BY_ID[c.id].custom || cwIds.has(c.id) || !builtin(c.from) || !builtin(c.to) || BY_ID[c.from].city !== BY_ID[c.to].city) { drop('walks'); continue; }
     cwIds.add(c.id); customWalks.push({ id: c.id, from: c.from, to: c.to });
   }
   const cityOfItem = id => mineIds.has(id) ? myPlaces.find(p => p.id === id).city : cwIds.has(id) ? BY_ID[customWalks.find(c => c.id === id).from].city : builtin(id) ? BY_ID[id].city : null;
-  const assign = [];
-  for (const a of (Array.isArray(o.assign) ? o.assign : []).slice(0, MAX_ASSIGN)) {
-    if (!a || typeof a.id !== 'string' || !Number.isInteger(a.day) || a.day < 0 || a.day >= J.length) continue;
+  const assign = [], uids = new Set();
+  const rawAssign = Array.isArray(o.assign) ? o.assign : [];
+  if (rawAssign.length > L.assign) drop('assign', rawAssign.length - L.assign);
+  for (const a of rawAssign.slice(0, L.assign)) {
+    if (!a || typeof a.id !== 'string' || !Number.isInteger(a.day) || a.day < 0) { drop('assign'); continue; }
+    const inTrip = a.day < J.length;
+    if (!inTrip && !(backup && a.day === OUT_OF_TRIP)) { drop('assign'); continue; }   // en un enlace solo viajan las visitas que caen en un día del viaje
     const c = cityOfItem(a.id);
-    if (!c || c !== J[a.day].city) continue;
+    if (!c || (inTrip && c !== J[a.day].city)) { drop('assign'); continue; }
     const r = { id: a.id, day: a.day };
     if (isTime(a.time)) r.time = a.time;
     if (a.outside === true) r.outside = true;
+    if (backup) {
+      if (isTime(a.after)) r.after = a.after;
+      if (a.auto === true) r.auto = true;
+      if (typeof a.uid === 'string' && UID.test(a.uid) && !uids.has(a.uid)) { r.uid = a.uid; uids.add(a.uid); }
+    }
     assign.push(r);
   }
   const transfers = {};
-  for (const [k, t] of Object.entries(o.transfers && typeof o.transfers === 'object' ? o.transfers : {}).slice(0, 20)) {
+  const rawTr = Object.entries(o.transfers && typeof o.transfers === 'object' ? o.transfers : {});
+  if (rawTr.length > L.transfers) drop('transfers', rawTr.length - L.transfers);
+  for (const [k, t] of rawTr.slice(0, L.transfers)) {
     const [a, b] = k.split('>');
-    if (!legIds.has(a) || !legIds.has(b) || !t || typeof t !== 'object') continue;
+    if (!legIds.has(a) || !legIds.has(b) || !t || typeof t !== 'object') { drop('transfers'); continue; }
     if (t.skip === true) { transfers[k] = { skip: true }; continue; }
     if (KIND_IDS.includes(t.type) && isTime(t.depT) && isTime(t.arrT) && (t.arrDate == null || isIso(t.arrDate))) transfers[k] = { type: t.type, depT: t.depT, arrT: t.arrT, ...(t.arrDate ? { arrDate: t.arrDate } : {}), ref: '', note: '' };
+    else drop('transfers');
   }
   const cuts = {};
-  for (const [k, c] of Object.entries(o.cuts && typeof o.cuts === 'object' ? o.cuts : {}).slice(0, 80)) {
+  const rawCuts = Object.entries(o.cuts && typeof o.cuts === 'object' ? o.cuts : {});
+  if (rawCuts.length > L.cuts) drop('cuts', rawCuts.length - L.cuts);
+  for (const [k, c] of rawCuts.slice(0, L.cuts)) {
     const [lid, n] = k.split(':');
-    if (!legIds.has(lid) || !/^\d{1,3}$/.test(n || '') || !c || ![c.s, c.a, c.b, c.e].every(x => Number.isInteger(x) && x >= 0 && x <= 1800) || !(c.s < c.a && c.a < c.b && c.b < c.e)) continue;
+    if (!legIds.has(lid) || !/^\d{1,3}$/.test(n || '') || !c || ![c.s, c.a, c.b, c.e].every(x => Number.isInteger(x) && x >= 0 && x <= 1800) || !(c.s < c.a && c.a < c.b && c.b < c.e)) { drop('cuts'); continue; }
     cuts[k] = { s: c.s, a: c.a, b: c.b, e: c.e };
   }
-  return { name: cleanName(o.name || ''), legs, assign, customWalks, myPlaces, transfers, cuts };
+  return { name: cleanName(o.name || ''), legs, assign, customWalks, myPlaces, transfers, cuts, dropped };
+}
+
+// Lo que se comparte con un enlace: SOLO lo del itinerario. Lugares propios únicamente los que están en el recorrido (nombre y ubicación;
+// nunca nota ni precio), paseos propios solo si se usan, sin alojamiento salvo que se pida. Lo privado ni siquiera entra al enlace.
+export function publicCore(st, name, withHotel) {
+  const K = st.trip.days, assign = (st.assign || []).filter(a => a.day < K), used = new Set(assign.map(a => a.id));
+  return cleanTripCore({ name, trip: { legs: st.trip.legs }, assign,
+    customWalks: (st.customWalks || []).filter(c => used.has(c.id)),
+    myPlaces: (st.myPlaces || []).filter(p => used.has(p.id)).map(p => ({ id: p.id, city: p.city, name: p.name, cat: p.cat, lat: p.lat, lng: p.lng, visit: p.visit })),
+    transfers: st.transfers, cuts: st.cuts }, { keepHotel: !!withHotel });
 }
 
 /* ---------------- el enlace ---------------- */
@@ -178,7 +214,8 @@ export const fileSafe = s => String(s || 'viaje').normalize('NFC').replace(/[^\p
 
 /* ---------------- copia de seguridad ---------------- */
 export const BACKUP_KIND = 'easy-tripsy-copia';
-const MAX_BACKUP = 8 * 1048576, MAX_TRIPS = 30;
+export const MAX_BACKUP = 40 * 1048576;   // una copia que la app genera siempre se puede volver a leer (la exportación avisa si no entra)
+const MAX_TRIPS = 500;
 // trips: [{ name, state }] (el estado de cada viaje tal como está guardado). Las entradas van sin archivos adjuntos (esos quedan en el dispositivo).
 export function buildBackup(trips, settings, version) {
   return { kind: BACKUP_KIND, v: 1, app: 'Easy Tripsy', version, at: new Date().toISOString(), settings: settings || {}, trips };
@@ -188,7 +225,8 @@ export function parseBackup(text) {
   if (typeof text !== 'string' || text.length > MAX_BACKUP) return 'grande';
   let o; try { o = JSON.parse(text); } catch (e) { return 'formato'; }
   if (!o || typeof o !== 'object' || o.kind !== BACKUP_KIND || o.v !== 1 || !Array.isArray(o.trips)) return 'formato';
-  const trips = o.trips.slice(0, MAX_TRIPS).filter(t => t && typeof t === 'object' && t.state && typeof t.state === 'object').map(t => ({ name: cleanName(t.name || ''), state: t.state }));
+  if (o.trips.length > MAX_TRIPS) return 'grande';
+  const trips = o.trips.filter(t => t && typeof t === 'object' && t.state && typeof t.state === 'object').map(t => ({ name: cleanName(t.name || ''), state: t.state }));
   if (!trips.length) return 'vacio';
   return { trips, settings: o.settings && typeof o.settings === 'object' ? o.settings : {} };
 }

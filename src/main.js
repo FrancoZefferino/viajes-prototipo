@@ -2,11 +2,12 @@ import { ic } from './lib/icons.js';
 import { APP_VERSION } from './version.js';
 import './style.css';
 import { ITEMS, BY_ID, CATS, FILTERS, CLOSED_TXT, dayColor, filterOn, isShortWalk, registerCustomWalk, unregisterCustomWalk, setCityData, cityItems, registerMyPlace, unregisterMyPlace } from './data/index.js';
+import { restoreTrip } from './lib/backup.js';
 import { fichaOf, cityHas, BOOK_TXT, ACC_TXT, revTxt, hostOf } from './data/fichas.js';
 import { DURS, emptyX, anyX, passX, isFree, cleanName, cleanNote } from './lib/explore.js';
 import { CITIES, getCity } from './data/cities.js';
 import { PROVIDERS, offersFor } from './data/providers.js';
-import { S, UI, save, resetState, freshTrip, freshState, activeTripId, tripEntries, tripState, openTrip, addTrip, importTrip, renameTrip, duplicateTrip, removeTrip } from './lib/state.js';
+import { S, UI, save, resetState, freshTrip, freshState, activeTripId, tripEntries, tripState, openTrip, addTrip, importTrip, renameTrip, duplicateTrip, removeTrip, onSaveFail, isRealTrip, BUDGET_MAX } from './lib/state.js';
 import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, LEVELS, PRIO_TXT, PRIO_HINT, PACE_TXT, PACE_ICON, profileFor, perDayFrom, walkLimits, fitnessText } from './lib/prefs.js';
 import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN, WALK_SPEED } from './lib/optimizer.js';
 import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, cutFromTexts } from './lib/trip.js';
@@ -16,14 +17,14 @@ import { requestRoute, setOnUpdate, geocode, routeInfo, routeStatus, retryIn, fo
 import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, esc, distKm } from './lib/utils.js';
 import { loadPhotos, setPhotoCity, loadThumbs, thumbOf, cityPhotoOf, loadCityPhoto } from './lib/photos.js';
 import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity, setMe, flyMe } from './map.js';
-import { putFile, getFile, urlOf, delFiles, allKeys, forgetUrls, kindOfFile, sizeTxt, MAX_MB } from './lib/attach.js';
+import { putFile, getFile, urlOf, delFiles, allKeys, forgetUrls, fileAgeMs, kindOfFile, sizeTxt, MAX_MB } from './lib/attach.js';
 import { buildIcs, saveIcs } from './lib/ics.js';
 import { B_CATS, B_STATUS, B_CURS, DISPLAY, SYM as CUR_SYM, NOTICE, catOf, isoOfSym, getDisplayCur, setDisplayCur, getRates, refreshRates, convert, lines as budgetLines, summarize, fmtMoney } from './lib/budget.js';
 import { buildPdf } from './lib/pdf.js';
-import { HASH, cleanTripCore, toPayload, encodeLink, decodeLink, modelToText, modelToBlocks, fileSafe, buildBackup, parseBackup } from './lib/share.js';
+import { HASH, cleanTripCore, publicCore, MAX_BACKUP, toPayload, encodeLink, decodeLink, modelToText, modelToBlocks, fileSafe, buildBackup, parseBackup } from './lib/share.js';
 import { initOffline, offlineSupported, offlineInfo, refreshOffline, resetOffline, clearViewed, onNetChange, mb } from './lib/offline.js';
 import { geoStatus, getMe, isFake, onGeo, setFake, startGeo, stopGeo } from './lib/geo.js';
-import { nowInfo, startSim, setSimMin, stopSim, markOf, setMark, lastOf, setLast, dayEnded, setEnded, orderOf, etaOf, setPlan, todayJourneys, untilText, upcoming, live } from './lib/live.js';
+import { nowInfo, startSim, setSimMin, stopSim, markOf, setMark, lastOf, setLast, dayEnded, setEnded, orderOf, etaOf, setPlan, todayJourneys, untilText, upcoming, live, realView } from './lib/live.js';
 
 const $ = s => document.querySelector(s);
 // Todo lo que depende de la ciudad (lugares, caminatas, moneda, fotos) se carga acá.
@@ -57,6 +58,8 @@ function switchCity(id) {
 const prof = () => profileFor(S);                       // preferencias que valen para este viaje
 // ¿Todavía no hay viaje? La app se puede usar igual (para mirarla y explorar las ciudades): el viaje de ejemplo con el que arranca no cuenta
 const noTrip = () => !S.onboarded;
+// Los viajes de verdad (el de ejemplo con el que arranca la app no cuenta)
+const realTrips = () => tripEntries().filter(e => isRealTrip(tripState(e.id)));
 const noTripCard = (icon, title, text) => `<div class="emptycard"><span class="emptyic">${ic(icon, 28)}</span><h3>${title}</h3><p>${text}</p><button class="btn magic" onclick="App.planTrip()">${ic('map-pin', 16)} Planificar mi viaje</button></div>`;
 // Para lo que necesita un viaje (reservar, marcar días, paseos a pie): avisa y ofrece armarlo
 function askTrip(what) {
@@ -672,7 +675,7 @@ function tripInfo(e) {
 }
 const tripCoverHtml = c => { const u = cityPhotoOf(c); return u ? `<img src="${esc(u)}" alt="" decoding="async" loading="lazy" onerror="this.remove()">` : ic('map-pin', 22); };
 function tripsCard() {
-  const rows = noTrip() ? [] : tripEntries().map(tripInfo).filter(Boolean);
+  const rows = realTrips().map(tripInfo).filter(Boolean);
   return `<div class="card mytrips"><h3>${ic('briefcase', 18)} Mis viajes</h3>
     ${rows.length ? '' : '<p class="small" style="margin:0 0 12px">Todavía no tenés ningún viaje. Creá el primero cuando quieras.</p>'}
     <div class="trips">${rows.map(r => `<button class="trow ${r.active ? 'on' : ''}" onclick="App.tripMenu('${r.id}')">
@@ -696,7 +699,7 @@ function openTripMenu(id, mode = 'menu') {
   if (!r) return;
   TM = { id, mode, name: r.name, custom: r.custom };
   const sub = `${r.custom ? esc(r.names.join(', ')) + ' · ' : ''}${r.when} · ${r.days} día${r.days === 1 ? '' : 's'}`;
-  const only = tripEntries().length < 2;
+  const only = realTrips().length < 2;
   let body;
   if (mode === 'rename') body = `<h2>Cambiar nombre</h2>
     <label class="field"><span>Nombre del viaje</span><input id="tname" type="text" maxlength="60" value="${esc(r.custom ? r.name : '')}" placeholder="${esc(joinNames(r.names))}" onkeydown="if(event.key==='Enter')App.tripRenameOk()"></label>
@@ -911,16 +914,17 @@ function shareModel(withHotel) {
   });
   return m;
 }
-const shareCore = withHotel => cleanTripCore({ name: (tripEntries().find(x => x.active) || {}).name || '', trip: { legs: S.trip.legs }, assign: S.assign.filter(a => a.day < S.trip.days),
-  customWalks: S.customWalks, myPlaces: S.myPlaces, transfers: S.transfers, cuts: S.cuts }, { keepHotel: withHotel });
+const shareCore = withHotel => publicCore(S, (tripEntries().find(x => x.active) || {}).name || '', withHotel);
 
 function openShare() {
   if (noTrip()) { askTrip('Cuando tengas tu itinerario armado vas a poder compartirlo como PDF, texto o enlace.'); return; }
   const any = hasStops(), hotels = S.trip.legs.some(l => l.hotel), off = any ? '' : 'disabled';
+  const usedIds = new Set(S.assign.filter(a => a.day < S.trip.days).map(a => a.id)), ownUsed = (S.myPlaces || []).filter(p => usedIds.has(p.id)).length;
   openModal(`<h2>${ic('share-2', 20)} Compartir tu itinerario</h2>
     <p class="small" style="margin-top:0">Elegí cómo mandarlo. Nunca se comparten tus entradas, reservas, importes ni notas.</p>
     ${hotels ? `<label class="wshops" style="margin-bottom:12px"><input type="checkbox" id="shHotel" ${SH.hotel ? 'checked' : ''} onchange="App.shHotel(this.checked)"><span><b>${ic('bed-double')} Incluir mi alojamiento</b><small>Por defecto no se comparte dónde dormís.</small></span></label>` : ''}
     ${any ? '' : `<div class="flag free" style="margin-bottom:12px">${ic('info')} Todavía no hay lugares en tu itinerario.</div>`}
+    ${ownUsed ? `<div class="flag" style="margin-bottom:12px">${ic('info')} Tu itinerario incluye ${ownUsed} lugar${ownUsed === 1 ? '' : 'es'} que agregaste vos: se comparte${ownUsed === 1 ? '' : 'n'} su nombre y ubicación, nunca tus notas ni precios.</div>` : ''}
     <div class="stack">
       <button class="btn block" ${off} onclick="App.shPdf()">${ic('file-text', 17)} Guardar o enviar como PDF</button>
       <button class="btn block line" ${off} onclick="App.shText()">${ic('send', 17)} Enviar como texto</button>
@@ -1040,11 +1044,11 @@ function openAppInfo(kind) {
   else if (kind === 'acc') openModal(`<h2>${ic('user-round', 20)} Cuenta</h2><p class="small">Usás Easy Tripsy <b>sin cuenta</b>: tus viajes se guardan en este dispositivo y no los vemos nosotros. Más adelante vas a poder crear una cuenta para tenerlos en varios dispositivos.</p><p class="small">Hasta entonces, tu respaldo es la <b>copia de seguridad</b>.</p>
     <div class="stack" style="margin-top:14px"><button class="btn block" onclick="App.appInfo('bak')">${ic('download', 17)} Copia de seguridad</button><button class="btn block line" onclick="App.close()">Cerrar</button></div>`, 'pop');
   else if (kind === 'bak') {
-    const n = tripEntries().length;
+    const n = realTrips().length;
     openModal(`<h2>${ic('download', 20)} Copia de seguridad</h2>
       <p class="small" style="margin-top:0">Tus viajes viven en este dispositivo. Guardá una copia por si cambiás de teléfono o borrás los datos del navegador.</p>
       <div class="flag free" style="margin-bottom:12px">${ic('info')} <span>No incluye los archivos adjuntos de tus entradas (PDF y fotos): guardalos aparte.</span></div>
-      <div class="stack"><button class="btn block" ${noTrip() ? 'disabled' : ''} onclick="App.bkSave()">${ic('download', 17)} Guardar copia (${noTrip() ? 0 : n} viaje${n === 1 ? '' : 's'})</button>
+      <div class="stack"><button class="btn block" ${n ? '' : 'disabled'} onclick="App.bkSave()">${ic('download', 17)} Guardar copia (${n} viaje${n === 1 ? '' : 's'})</button>
         <button class="btn block line" onclick="document.getElementById('bkFile').click()">${ic('upload', 17)} Restaurar desde un archivo</button></div>
       <input type="file" id="bkFile" accept=".json,application/json" hidden onchange="App.bkPick(this)">
       <p class="small" style="margin-bottom:0">Al restaurar, los viajes del archivo se suman a los tuyos: no se borra ni se reemplaza nada.</p>`, 'pop');
@@ -1066,9 +1070,9 @@ async function drawOffline() {
 }
 /* ---- copia de seguridad ---- */
 function backupData() {
-  const trips = tripEntries().map(e => {
+  const trips = realTrips().map(e => {
     const st = tripState(e.id); if (!st) return null;
-    const c = JSON.parse(JSON.stringify(st)); delete c.tid;
+    const c = JSON.parse(JSON.stringify(realView(st))); delete c.tid;     // si hay una simulación en curso, va el viaje de verdad (no lo simulado)
     c.tickets = (c.tickets || []).map(t => ({ ...t, files: [] }));          // los adjuntos quedan en el dispositivo
     if (c.live) c.live.sim = null;
     return { name: e.name, state: c };
@@ -1076,63 +1080,41 @@ function backupData() {
   return buildBackup(trips, { cur: getDisplayCur() }, APP_VERSION);
 }
 async function saveBackup() {
-  if (noTrip()) return;
-  const data = backupData(), name = 'Copia Easy Tripsy ' + todayIso() + '.json';
-  await deliverFile(new File([JSON.stringify(data, null, 1)], name, { type: 'application/json' }), 'Copia de seguridad de Easy Tripsy');
+  if (!realTrips().length) return;
+  const data = backupData(), json = JSON.stringify(data, null, 1);
+  if (json.length > MAX_BACKUP) { toast('Tus viajes pesan demasiado para una sola copia. Guardá algunos viajes por separado (borrá los que ya no uses).', 6000); return; }
+  const name = 'Copia Easy Tripsy ' + todayIso() + '.json';
+  await deliverFile(new File([json], name, { type: 'application/json' }), 'Copia de seguridad de Easy Tripsy');
   toast(`Copia lista: ${data.trips.length} viaje${data.trips.length === 1 ? '' : 's'}`);
-}
-const B_ST_IDS = B_STATUS.map(x => x[0]), B_CUR_IDS = ['USD', 'EUR', 'GBP', 'CZK'];
-const okTime = s => typeof s === 'string' && /^\d{1,2}:\d{2}$/.test(s) && +s.split(':')[0] < 24 && +s.split(':')[1] < 60;
-const okIso = s => { if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; const d = new Date(s + 'T12:00:00'); return !isNaN(d) && d.toISOString().slice(0, 10) === s; };
-// Un viaje de un archivo de copia → estado completo y limpio (null = no sirve). Solo se toman los campos que la app conoce.
-function restoreState(raw) {
-  if (!raw || typeof raw !== 'object') return null;
-  const core = cleanTripCore({ trip: raw.trip, assign: raw.assign, customWalks: raw.customWalks, myPlaces: raw.myPlaces, transfers: raw.transfers, cuts: raw.cuts });
-  if (!core) return null;
-  const st = freshState();
-  for (const k of Object.keys(st)) if (k in raw && raw[k] != null && typeof raw[k] === typeof st[k] && Array.isArray(raw[k]) === Array.isArray(st[k])) st[k] = raw[k];
-  st.onboarded = true;
-  const rc = raw.trip && raw.trip.city;
-  st.trip = { city: core.legs.some(l => l.city === rc) ? rc : core.legs[0].city, legs: core.legs, start: core.legs[0].start, days: 0 };
-  st.assign = core.assign.map(a => ({ uid: uid(), ...a })); st.customWalks = core.customWalks; st.myPlaces = core.myPlaces; st.cuts = core.cuts;
-  st.transfers = core.transfers;
-  for (const [k, t] of Object.entries(st.transfers)) {
-    const r = (raw.transfers && raw.transfers[k]) || {};
-    if (t.skip) continue;
-    t.ref = cleanName(r.ref); t.note = cleanNote(r.note).slice(0, 200);
-    if (typeof r.price === 'number' && isFinite(r.price) && r.price >= 0 && B_CUR_IDS.includes(r.cur)) { t.price = r.price; t.cur = r.cur; t.pstatus = B_ST_IDS.includes(r.pstatus) ? r.pstatus : 'estimado'; }
-  }
-  const mineIds = new Set(core.myPlaces.map(p => p.id));
-  st.tickets = (Array.isArray(raw.tickets) ? raw.tickets : []).slice(0, 300).filter(t => t && typeof t === 'object' && typeof t.id === 'string' && /^[\w.-]{1,40}$/.test(t.id) && typeof t.placeId === 'string'
-    && ((BY_ID[t.placeId] && !BY_ID[t.placeId].mine) || mineIds.has(t.placeId)) && okIso(t.date) && okTime(t.time)).map(t => ({
-    id: t.id, placeId: t.placeId, date: t.date, time: t.time, provider: cleanName(t.provider), option: cleanName(t.option), qty: Number.isInteger(t.qty) && t.qty >= 1 && t.qty <= 99 ? t.qty : 1,
-    price: typeof t.price === 'number' && isFinite(t.price) && t.price >= 0 ? t.price : 0, cur: CURS.includes(t.cur) ? t.cur : '€', holder: cleanName(t.holder), email: cleanName(t.email), code: cleanName(t.code),
-    ...(t.used === true ? { used: true } : {}), files: [] }));
-  st.notes = Object.fromEntries(Object.entries(raw.notes && typeof raw.notes === 'object' && !Array.isArray(raw.notes) ? raw.notes : {}).filter(([k, v]) => typeof v === 'string' && k.length < 80).slice(0, 500).map(([k, v]) => [k, cleanNote(v)]));
-  st.favs = (Array.isArray(raw.favs) ? raw.favs : []).filter(x => typeof x === 'string' && x.length < 80).slice(0, 500);
-  st.live = freshState().live;
-  return st;
 }
 async function pickBackup(inp) {
   const f = inp.files && inp.files[0]; inp.value = '';
   if (!f) return;
-  if (f.size > 8 * 1048576) { toast(MSG_BAK.grande, 4200); return; }
+  if (f.size > MAX_BACKUP) { toast(MSG_BAK.grande, 4200); return; }
   let r; try { r = parseBackup(await f.text()); } catch (e) { r = 'formato'; }
   if (typeof r === 'string') { toast(MSG_BAK[r], 4200); return; }
   const n = r.trips.length;
   openDialog({ icon: ic('upload', 26), title: '¿Restaurar esta copia?', text: `Tiene <b>${n}</b> viaje${n === 1 ? '' : 's'}. Se suman a tus viajes: no se borra ni se reemplaza nada.`, yes: 'Restaurar', no: 'Cancelar', onYes: () => applyBackup(r) });
 }
 function applyBackup(r) {
-  let n = 0, bad = 0, full = false;
+  const wasBlank = noTrip();
+  let n = 0, bad = 0, full = false, lost = 0, first = null;
   for (const t of r.trips) {
-    const st = restoreState(t.state);
-    if (!st) { bad++; continue; }
-    if (!importTrip(st, t.name)) { full = true; break; }
-    n++;
+    const res = restoreTrip(t.state, uid);
+    if (!res) { bad++; continue; }
+    const id = importTrip(res.state, t.name);
+    if (!id) { full = true; break; }
+    if (!first) first = id;
+    lost += res.total; n++;
   }
   closeModal(true);
+  if (n && wasBlank && first) switchToTrip(first);        // instalación nueva: se abre el primer viaje restaurado (el de ejemplo no cuenta)
   if (UI.tab === 'profile') renderProfile();
-  toast(n ? `Restauré ${n} viaje${n === 1 ? '' : 's'}${bad ? ` (${bad} no se pudo${bad === 1 ? '' : 'ieron'} leer)` : ''}${full ? '. No hubo lugar para más.' : ''}` : full ? 'No hay espacio para guardar más viajes en este dispositivo.' : 'No pude leer ningún viaje de ese archivo.', 4600);
+  const parts = [];
+  if (bad) parts.push(bad === 1 ? '1 viaje no se pudo leer' : `${bad} viajes no se pudieron leer`);
+  if (lost) parts.push(lost === 1 ? '1 dato no se pudo restaurar' : `${lost} datos no se pudieron restaurar`);
+  if (full) parts.push('no hubo lugar para más: probá de nuevo después de liberar espacio');
+  toast(n ? `Restauré ${n} viaje${n === 1 ? '' : 's'}${parts.length ? ' (' + parts.join('; ') + ')' : ''}` : full ? 'No hay espacio para guardar más viajes en este dispositivo.' : 'No pude leer ningún viaje de ese archivo.', parts.length ? 7000 : 4600);
 }
 // Cartel de «sin conexión»
 function netBar(on) {
@@ -1358,11 +1340,13 @@ async function renderFiles(t) {
     <button class="link sm danger" onclick="App.tkFileDel('${t.id}','${f.id}')">Quitar</button></div>`; }).join('');
 }
 // Los archivos que ya no usa ninguna entrada (de ningún viaje) se borran del dispositivo
-function gcFiles() {
+// Un archivo solo se borra cuando NINGUNA entrada de NINGÚN viaje lo usa. Si algún viaje no se puede leer, no se borra nada.
+// Tampoco se toca un archivo recién subido: todavía puede estar a punto de anotarse en una entrada.
+function gcFiles(explicit = []) {
   const keep = new Set(), add = tk => (tk || []).forEach(t => (t.files || []).forEach(f => keep.add(f.id)));
   add(S.tickets);
-  tripEntries().forEach(e => { if (!e.active) { const st = tripState(e.id); if (st) add(st.tickets); } });
-  allKeys().then(ks => { const dead = ks.filter(k2 => !keep.has(k2)); if (dead.length) { forgetUrls(dead); return delFiles(dead); } }).catch(() => { /* sin almacenamiento: nada que limpiar */ });
+  for (const e of tripEntries()) { if (e.active) continue; const st = tripState(e.id); if (!st) return; add(st.tickets); }
+  allKeys().then(ks => { const dead = ks.filter(k2 => !keep.has(k2) && (explicit.includes(k2) || fileAgeMs(k2) > 10 * 60e3)); if (dead.length) { forgetUrls(dead); return delFiles(dead); } }).catch(() => { /* sin almacenamiento: nada que limpiar */ });
 }
 const attachErr = (f, e) => (e && e.message === 'tamaño' ? `«${f.name}» pesa más de ${MAX_MB} MB` : e && e.message === 'tipo' ? `«${f.name}» no es un PDF ni una imagen` : 'No se pudo guardar el archivo en este dispositivo');
 // Entradas → calendario (.ics)
@@ -2912,7 +2896,7 @@ window.App = {
     const p = PLANS[0], d0 = p && p.order.length ? Math.floor(p.sim.dayStart / 5) * 5 : 9 * 60;
     startSim(d0); save(); renderPanel(); renderNextBook(); openMV(activeK()); toast(`Simulación: hoy es el ${dlab(0)}`);
   },
-  simStop() { stopSim(); save(); if (UI.mv) closeModal(true); renderPanel(); toast('Terminó la simulación'); },
+  simStop() { stopSim(); save(); if (UI.mv) closeModal(true); refresh(); toast('Terminó la simulación: tu viaje quedó como estaba', 3600); },
   simTime(v) { if (!/^\d{1,2}:\d{2}$/.test(v || '')) return; setSimMin(hm(v)); save(); renderMV(); renderNextBook(); renderLiveBar(); },
   simAdd(m) { setSimMin(Math.min(24 * 60 - 1, nowInfo().min + m)); save(); renderMV(); renderNextBook(); renderLiveBar(); },
   ticket: openTicket,
@@ -3210,7 +3194,7 @@ window.App = {
   tripMenu(id) { openTripMenu(id); },
   tripOpen(id) { switchToTrip(id); },
   tripRename() { openTripMenu(TM.id, 'rename'); setTimeout(() => { const i = $('#tname'); if (i) i.focus(); }, 60); },
-  tripRenameOk() { const i = $('#tname'); renameTrip(TM.id, i ? i.value : ''); closeModal(true); refresh(); toast('Nombre guardado'); },
+  tripRenameOk() { const i = $('#tname'), ok = renameTrip(TM.id, i ? i.value : ''); closeModal(true); refresh(); if (ok) toast('Nombre guardado'); },
   tripDel() { openTripMenu(TM.id, 'delete'); },
   tripDup() {
     const id = duplicateTrip(TM.id, `${TM.name} (copia)`);
@@ -3222,6 +3206,10 @@ window.App = {
     const id = TM.id, was = id === activeTripId();
     if (was) { S.customWalks.forEach(c => unregisterCustomWalk(c.id)); unregMine(S.myPlaces); }
     const res = removeTrip(id);
+    if (res === false) {   // no se pudo guardar el cambio: el viaje sigue como estaba
+      if (was) { S.customWalks.forEach(registerCustomWalk); S.myPlaces.forEach(registerMyPlace); }
+      closeModal(true); refresh(); toast('No pude eliminar el viaje: no hay espacio para guardar el cambio. No se borró nada.', 4600); return;
+    }
     setTimeout(gcFiles, 300);
     if (res === 'last') {
       // era el único viaje: se empieza de cero
@@ -3304,7 +3292,7 @@ window.App = {
   },
   delTicket(id) {
     const t = S.tickets.find(x => x.id === id); if (!t) return;
-    const go = () => { S.tickets = S.tickets.filter(x => x.id !== id); save(); gcFiles(); refresh(); toast('Entrada eliminada'); };
+    const go = () => { const gone = ((S.tickets.find(x => x.id === id) || {}).files || []).map(f => f.id); S.tickets = S.tickets.filter(x => x.id !== id); if (save()) gcFiles(gone); refresh(); toast('Entrada eliminada'); };
     if ((t.files || []).length) openDialog({ icon: ic('trash-2', 26), danger: true, title: '¿Eliminar la entrada?', text: 'Se borran también sus archivos adjuntos de este dispositivo.', yes: 'Eliminar', no: 'Cancelar', onYes: go });
     else go();
   },
@@ -3325,7 +3313,7 @@ window.App = {
   tkFileDel(id, fid) {
     const t = S.tickets.find(x => x.id === id), f = t && (t.files || []).find(x => x.id === fid); if (!f) return;
     openDialog({ icon: ic('trash-2', 26), danger: true, title: '¿Quitar el archivo?', text: `<b>${esc(f.name)}</b> se borra de este dispositivo.`, yes: 'Quitar', no: 'Cancelar',
-      onYes: () => { t.files = t.files.filter(x => x.id !== fid); save(); forgetUrls([fid]); delFiles([fid]).catch(() => {}); renderFiles(t); if (UI.tab === 'tickets') renderTickets(); } });
+      onYes: () => { t.files = t.files.filter(x => x.id !== fid); if (save()) gcFiles([fid]); renderFiles(t); if (UI.tab === 'tickets') renderTickets(); } });
   },
   imgFull(fid) {
     urlOf(fid).then(u => { if (!u) return; $('#qrbig').innerHTML = `<img src="${u}" alt="Archivo adjunto">`; $('#qrfull').classList.add('open'); });
@@ -3497,6 +3485,9 @@ if (fixClosed()) save();   // lo guardado antes que ahora está cerrado a esa ho
 UI.tab = 'home';
 refresh({ fit: S.assign.length > 0 });
 if (/[?&]revisar\b/.test(location.search)) setTimeout(openAudit, 600);
+// Si el teléfono no puede guardar (sin lugar, navegación privada…), se avisa: nunca se hace de cuenta que quedó guardado
+let lastSaveWarn = 0;
+onSaveFail(() => { if (Date.now() - lastSaveWarn < 15000) return; lastSaveWarn = Date.now(); toast('No pude guardar tus cambios: el dispositivo no tiene lugar. Liberá espacio o hacé una copia de seguridad (Perfil).', 7000); });
 initOffline();
 onNetChange(netBar);
 openSharedFromHash();

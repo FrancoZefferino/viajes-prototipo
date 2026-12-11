@@ -1,0 +1,26 @@
+from playwright.sync_api import sync_playwright
+import json
+ML=open('/tmp/mlpkg/package/dist/maplibre-gl.js').read()
+MLC=open('/tmp/mlpkg/package/dist/maplibre-gl.css').read()
+STYLE=json.dumps({"version":8,"sources":{},"layers":[{"id":"bg","type":"background","paint":{"background-color":"#e8eef1"}}]})
+def mk(b, W, H=844, mobile=True, wiki=None):
+    ctx = b.new_context(viewport={'width':W,'height':H}, is_mobile=mobile, has_touch=mobile, device_scale_factor=2 if mobile else 1, service_workers='block', permissions=['clipboard-read','clipboard-write'])
+    pg = ctx.new_page(); errs=[]
+    pg.on('pageerror', lambda e: errs.append('PAGEERR '+str(e)+' | '+(getattr(e,'stack','') or '')[:600]))
+    pg.on('console', lambda m: errs.append(m.text) if m.type=='error' and 'Failed to load' not in m.text else None)
+    pg.route('**/maplibre-gl.js', lambda r: r.fulfill(status=200, content_type='text/javascript', body=ML))
+    pg.route('**/maplibre-gl.css', lambda r: r.fulfill(status=200, content_type='text/css', body=MLC))
+    pg.route('**/tiles.openfreemap.org/**', lambda r: r.fulfill(status=200, content_type='application/json', body=STYLE))
+    pg.route('**/routing.openstreetmap.de/**', lambda r: r.abort())
+    if wiki: pg.route('**/*.wikipedia.org/**', wiki)
+    else: pg.route('**/wikipedia.org/**', lambda r: r.abort())
+    pg.route('**/wikimedia.org/**', lambda r: r.abort())
+    return pg, errs
+def setup(pg, city='roma', s='2027-01-19', e='2027-01-25', assign=None, hotel=None, tickets=None, extra=None):
+    pg.goto('http://localhost:5240/'); pg.wait_for_selector('#pbody')
+    st = {'onboarded':True,'restOff':True,'trip':{'city':city,'legs':[{'id':'L','city':city,'start':s,'end':e,'hotel':hotel}]},'assign':assign or [],'tickets':tickets or []}
+    if extra: st.update(extra)
+    pg.evaluate("s => localStorage.setItem('viajes-v4', JSON.stringify(s))", st)
+    pg.reload(); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(1300)
+def browser(p):
+    return p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
