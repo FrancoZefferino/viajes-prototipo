@@ -18,6 +18,17 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
 
+## Qué hay de nuevo en la v49 (copia completa con adjuntos)
+
+Corrige el punto 40 de la auditoría de la v47 y suma la prueba integral sin conexión.
+
+- **Copia completa (.zip)**: Perfil → Copia de seguridad → «Copia completa con adjuntos (.zip)» (también con «Elegir qué viajes guardar»). Lleva los viajes (el mismo JSON de siempre) y, una sola vez cada uno, los PDF, fotos y capturas de QR de todas las entradas. La **copia liviana (.json) sigue igual** y sin adjuntos.
+- **Se comprueba antes de entregarla**: la app vuelve a abrir el .zip recién armado como lo haría al restaurar, compara el CRC de cada archivo y avisa si algún adjunto ya no está en el teléfono (nunca dice «completa» si no lo es). Tope de 500 MB por copia: si lo pasa, se ofrece elegir menos viajes.
+- **Restaurar** acepta .json y .zip (se pueden elegir varios a la vez). Los adjuntos entran con identificadores nuevos (nunca pisan uno existente) y, si uno está dañado, ese archivo no se restaura y la app lo dice; el resto del viaje queda completo. Un .zip comprimido, con contraseña, con nombres peligrosos (`../`), con entradas repetidas o solapadas, o con tamaños que no coinciden se rechaza.
+- **ZIP propio** (`src/lib/zip.js`, sin librerías): método «almacenado» (los PDF y las fotos ya vienen comprimidos), CRC32 por tramos, lectura sin juntar todo en memoria.
+- Pruebas: `tests/unit/zip.test.mjs` (47, validadas con Python y `unzip`), `tests/unit/backupzip.test.mjs` (25) y la prueba integral `tests/browser/t33.py` (cierra la conexión, cierra y abre la app, mira entradas y QR, edita el itinerario, exporta PDF, genera y abre un enlace, guarda copia JSON y ZIP y las restaura «en otro teléfono», comprobando el contenido real de cada archivo con SHA-256).
+- No probado: Safari/WebKit (no se puede instalar en el entorno de trabajo) ni un iPhone físico.
+
 ## Qué hay de nuevo en la v48 (sin conexión y descargas)
 
 Corrige los puntos 41 y 42 de la auditoría de la v47.

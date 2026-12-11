@@ -3,6 +3,7 @@ import { APP_VERSION } from './version.js';
 import './style.css';
 import { ITEMS, BY_ID, CATS, FILTERS, CLOSED_TXT, dayColor, filterOn, isShortWalk, registerCustomWalk, unregisterCustomWalk, setCityData, cityItems, registerMyPlace, unregisterMyPlace } from './data/index.js';
 import { restoreTrip, planBackup, verifyBackup } from './lib/backup.js';
+import { buildBackupZip, readBackupZip } from './lib/backupzip.js';
 import { fichaOf, cityHas, BOOK_TXT, ACC_TXT, revTxt, hostOf } from './data/fichas.js';
 import { DURS, emptyX, anyX, passX, isFree, cleanName, cleanNote } from './lib/explore.js';
 import { CITIES, getCity } from './data/cities.js';
@@ -23,6 +24,7 @@ import { buildIcs, saveIcs } from './lib/ics.js';
 import { B_CATS, B_STATUS, B_CURS, DISPLAY, SYM as CUR_SYM, NOTICE, catOf, isoOfSym, getDisplayCur, setDisplayCur, getRates, refreshRates, convert, lines as budgetLines, summarize, fmtMoney, fmtExact, fxNow, refOfK, expenseDay, upgradeBudget, unknownPrices, placesNeedingTicket } from './lib/budget.js';
 import { buildPdf } from './lib/pdf.js';
 import { HASH, cleanTripCore, publicCore, MAX_BACKUP, decodeLink, modelToText, modelToBlocks, fileSafe, parseBackup, makeLink } from './lib/share.js';
+import { MAX_ZIP } from './lib/zip.js';
 import { initOffline, offlineSupported, offlineInfo, refreshOffline, resetOffline, clearViewed, onNetChange, mb } from './lib/offline.js';
 import { geoStatus, getMe, isFake, onGeo, setFake, startGeo, stopGeo } from './lib/geo.js';
 import { nowInfo, nowIn, startSim, setSimMin, stopSim, markOf, setMark, lastOf, setLast, dayEnded, setEnded, orderOf, etaOf, setPlan, todayJourneys, untilText, upcoming, live, realView } from './lib/live.js';
@@ -1107,11 +1109,12 @@ function openAppInfo(kind) {
     const n = realTrips().length;
     openModal(`<h2>${ic('download', 20)} Copia de seguridad</h2>
       <p class="small" style="margin-top:0">Tus viajes viven en este dispositivo. Guardá una copia por si cambiás de teléfono o borrás los datos del navegador.</p>
-      <div class="flag free" style="margin-bottom:12px">${ic('info')} <span>No incluye los archivos adjuntos de tus entradas (PDF y fotos): guardalos aparte.</span></div>
+      <div class="flag free" style="margin-bottom:12px">${ic('info')} <span>La copia liviana (.json) no incluye los archivos adjuntos de tus entradas. La <b>completa (.zip)</b> sí: PDF, fotos y capturas de QR.</span></div>
       <div class="stack"><button class="btn block" ${n ? '' : 'disabled'} onclick="App.bkSave()">${ic('download', 17)} Guardar copia (${n} viaje${n === 1 ? '' : 's'})</button>
+        <button class="btn block line" ${n ? '' : 'disabled'} onclick="App.bkSaveFull()">${ic('paperclip', 17)} Copia completa con adjuntos (.zip)</button>
         ${n > 1 ? `<button class="btn block line" onclick="App.bkChoose()">${ic('list', 17)} Elegir qué viajes guardar</button>` : ''}
         <button class="btn block line" onclick="document.getElementById('bkFile').click()">${ic('upload', 17)} Restaurar desde un archivo</button></div>
-      <input type="file" id="bkFile" accept=".json,application/json" multiple hidden onchange="App.bkPick(this)">
+      <input type="file" id="bkFile" accept=".json,.zip,application/json,application/zip" multiple hidden onchange="App.bkPick(this)">
       <p class="small" style="margin-bottom:0">Al restaurar, los viajes del archivo se suman a los tuyos: no se borra ni se reemplaza nada.</p>`, 'pop');
   } else if (kind === 'off') {
     openModal(`<h2>${ic('wifi-off', 20)} Sin conexión</h2><div id="offbody"><p class="small">Revisando…</p></div>`, 'pop');
@@ -1133,28 +1136,30 @@ async function drawOffline() {
 }
 /* ---- copia de seguridad ---- */
 // Nombres de lo que se puede perder al restaurar (para decirlo con palabras de la app)
-const TIPO = { assign: 'visitas', mine: 'lugares propios', walks: 'paseos', transfers: 'traslados', cuts: 'pausas', legs: 'tramos', tickets: 'entradas', notes: 'notas', favs: 'favoritos', live: 'datos del Modo Viaje' };
+const TIPO = { assign: 'visitas', mine: 'lugares propios', walks: 'paseos', transfers: 'traslados', cuts: 'pausas', legs: 'tramos', tickets: 'entradas', notes: 'notas', favs: 'favoritos', live: 'datos del Modo Viaje', files: 'archivos adjuntos' };
 const lostTxt = lost => Object.entries(lost).filter(([, n]) => n).map(([k, n]) => `${n} ${TIPO[k] || k}`).join(', ');
-function backupTrips(ids) {
+function backupTrips(ids, full) {
   return realTrips().filter(e => !ids || ids.includes(e.id)).map(e => {
     const st = tripState(e.id); if (!st) return null;
     const c = JSON.parse(JSON.stringify(realView(st))); delete c.tid;     // si hay una simulación en curso, va el viaje de verdad (no lo simulado)
-    c.tickets = (c.tickets || []).map(t => ({ ...t, files: [] }));          // los adjuntos quedan en el dispositivo
+    c.tickets = (c.tickets || []).map(t => ({ ...t, files: full ? (t.files || []).filter(f => f && f.id).map(f => ({ id: f.id, name: f.name, type: f.type, size: f.size, k: f.k })) : [] }));   // la copia liviana no lleva adjuntos: quedan en el dispositivo
     if (c.live) c.live.sim = null;
     return { name: e.name, state: c };
   }).filter(Boolean);
 }
 const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
-async function saveBackup(ids) {
+async function saveBackup(ids, full) {
   if (!realTrips().length) return;
   const sel = Array.isArray(ids) && ids.length ? ids : null;
-  const plan = planBackup(backupTrips(sel), { settings: { cur: getDisplayCur() }, version: APP_VERSION });
+  const trips = backupTrips(sel, full);
+  const plan = planBackup(trips, { settings: { cur: getDisplayCur() }, version: APP_VERSION });
   if (!plan.ok) {
     closeModal(true);
     if (plan.reason === 'viaje-grande') openDialog({ icon: ic('info', 26), title: 'Un viaje no entra en una copia', text: `«${esc(plan.name)}» es demasiado grande para guardarlo en un archivo de copia. No borres nada: mandalo como <b>PDF</b>, <b>texto</b> o <b>enlace</b> desde «Compartir», y guardá los demás viajes con «Elegir viajes».`, yes: 'Entendido' });
     else toast(plan.reason === 'vacio' ? 'No hay viajes para guardar.' : 'No pude armar la copia con estos datos.', 5200);
     return;
   }
+  if (full) { await saveFull(plan, trips); return; }
   const v = verifyBackup(plan, uid);
   if (!v.ok) {
     const why = [v.total ? `se perderían ${lostTxt(v.lost)} al restaurar` : '', v.unreadable ? plural(v.unreadable, 'viaje no se podría leer', 'viajes no se podrían leer') : '', v.rejected.length ? 'el archivo no pasó la comprobación' : ''].filter(Boolean).join('; ');
@@ -1163,6 +1168,33 @@ async function saveBackup(ids) {
   }
   if (plan.parts.length > 1) { openDialog({ icon: ic('download', 26), title: `Se guarda en ${plan.parts.length} archivos`, text: `Tus viajes no entran en un solo archivo. Guardá <b>los ${plan.parts.length}</b> juntos: al restaurar, elegilos todos a la vez.`, yes: 'Guardar', no: 'Cancelar', onYes: () => deliverBackup(plan) }); return; }
   await deliverBackup(plan);
+}
+// Copia completa: viajes + adjuntos en un .zip. Se arma, se vuelve a abrir como lo haría la restauración y recién entonces se entrega.
+async function saveFull(plan, trips) {
+  closeModal(true);
+  toast('Armando la copia completa con tus archivos…', 60000);
+  let z; try { z = await buildBackupZip(plan, trips, getFile); } catch (e) { z = { ok: false, reason: 'error' }; }
+  if (!z.ok) {
+    toast('', 1);
+    if (z.reason === 'grande') openDialog({ icon: ic('info', 26), title: 'La copia completa es demasiado grande', text: `Con los archivos adjuntos pasa de ${mb(MAX_ZIP)}. Probá con <b>«Elegir qué viajes guardar»</b> (menos viajes por copia) o guardá la copia liviana, que no lleva adjuntos. No se borró nada.`, yes: 'Entendido' });
+    else openDialog({ icon: ic('info', 26), title: 'No pude armar la copia completa', text: 'Algo falló al juntar los archivos o al comprobar la copia, así que no la entrego (podría no recuperarse). Probá de nuevo; si sigue igual, guardá la copia liviana.', yes: 'Entendido' });
+    return;
+  }
+  const v = verifyBackup(plan, uid, {}, id => z.have.has(id));
+  toast('', 1);
+  if (!v.ok) {
+    const why = [v.total ? `se perderían ${lostTxt(v.lost)} al restaurar` : '', v.unreadable ? plural(v.unreadable, 'viaje no se podría leer', 'viajes no se podrían leer') : '', v.rejected.length ? 'el archivo no pasó la comprobación' : ''].filter(Boolean).join('; ');
+    const miss = z.missing.length ? ` No encontré en este dispositivo: ${z.missing.slice(0, 5).map(f => `«${esc(f.name)}»`).join(', ')}${z.missing.length > 5 ? ` y ${z.missing.length - 5} más` : ''}.` : '';
+    openDialog({ icon: ic('info', 26), title: 'La copia no queda completa', text: `Comprobé la copia antes de guardarla: ${why}.${miss} Podés guardarla igual, pero no va a recuperar todo.`, yes: 'Guardar igual', no: 'Cancelar', onYes: () => deliverZip(z, plan) });
+    return;
+  }
+  await deliverZip(z, plan);
+}
+async function deliverZip(z, plan) {
+  const day = todayIso();
+  const how = await deliverFiles([new File([z.blob], `Copia completa Easy Tripsy ${day}.zip`, { type: 'application/zip' })], 'Copia completa de Easy Tripsy');
+  const what = `${plural(plan.trips, 'viaje', 'viajes')} y ${plural(z.files, 'archivo adjunto', 'archivos adjuntos')}`;
+  toast(how === 'cancelled' ? 'No se guardó nada: cerraste antes de terminar' : `${how === 'saved' ? 'Copia completa: descarga iniciada' : 'Copia completa lista'}: ${what}${how === 'saved' ? '. Revisá la carpeta de descargas' : ''}`, 5600);
 }
 async function deliverBackup(plan) {
   const n = plan.parts.length, day = todayIso();
@@ -1176,21 +1208,36 @@ function chooseBackup() {
   openModal(`<h2>${ic('download', 20)} Elegir viajes</h2>
     <p class="small" style="margin-top:0">Tildá los viajes que querés guardar en la copia.</p>
     <div class="stack" id="bkSel">${L.map(e => `<label class="wshops"><input type="checkbox" value="${esc(e.id)}" checked><span><b>${esc(e.name)}</b></span></label>`).join('')}</div>
-    <div class="stack" style="margin-top:12px"><button class="btn block" onclick="App.bkSaveSel()">${ic('download', 17)} Guardar los elegidos</button><button class="btn block line" onclick="App.appInfo('bak')">Volver</button></div>`, 'pop');
+    <div class="stack" style="margin-top:12px"><button class="btn block" onclick="App.bkSaveSel()">${ic('download', 17)} Guardar los elegidos</button><button class="btn block line" onclick="App.bkSaveSel(true)">${ic('paperclip', 17)} Guardar los elegidos con adjuntos (.zip)</button><button class="btn block line" onclick="App.appInfo('bak')">Volver</button></div>`, 'pop');
 }
-function saveBackupSel() {
+function saveBackupSel(full) {
   const ids = [...document.querySelectorAll('#bkSel input:checked')].map(i => i.value);
   if (!ids.length) { toast('Elegí al menos un viaje'); return; }
-  saveBackup(ids);
+  saveBackup(ids, full === true);
 }
+const MSG_ZIP = { formato: 'Ese .zip no es una copia de Easy Tripsy.', grande: 'Ese .zip es demasiado grande para ser una copia de Easy Tripsy.', metodo: 'Ese .zip está comprimido de otra forma: usá el que guardó Easy Tripsy, sin volver a comprimirlo.', cifrado: 'Ese .zip tiene contraseña: no es una copia de Easy Tripsy.', zip64: 'Ese .zip es demasiado grande para ser una copia de Easy Tripsy.', nombre: 'Ese .zip tiene nombres de archivo que no son seguros: no lo restauré.', solapa: 'Ese .zip está dañado.', entradas: 'Ese .zip tiene demasiados archivos para ser una copia de Easy Tripsy.', crc: 'Ese .zip está dañado: no coincide lo guardado con lo que dice tener.' };
 async function pickBackup(inp) {
   const files = [...(inp.files || [])]; inp.value = '';
   if (!files.length) return;
-  const trips = []; let settings = null, parts = [], bad = '';
+  const trips = []; let settings = null, parts = [], bad = '', nAtt = 0;
   for (const f of files) {
+    const isZip = /\.zip$/i.test(f.name) || /zip/.test(f.type);
+    const tag = files.length > 1 ? ` («${f.name}»)` : '';
+    if (isZip) {
+      const z = await readBackupZip(f);
+      if (!z.ok) { bad = (MSG_ZIP[z.reason] || MSG_ZIP.formato) + tag; break; }
+      const src = { att: z.att, memo: new Map() }; nAtt += z.att.size;
+      for (const j of z.jsons) {
+        const r = parseBackup(j.text);
+        if (typeof r === 'string') { bad = MSG_BAK[r] + tag; break; }
+        trips.push(...r.trips.map(t => ({ ...t, src }))); settings = settings || r.settings; if (r.part) parts.push(r.part);
+      }
+      if (bad) break;
+      continue;
+    }
     if (f.size > MAX_BACKUP) { bad = MSG_BAK.grande; break; }
     let r; try { r = parseBackup(await f.text()); } catch (e) { r = 'formato'; }
-    if (typeof r === 'string') { bad = MSG_BAK[r] + (files.length > 1 ? ` («${f.name}»)` : ''); break; }
+    if (typeof r === 'string') { bad = MSG_BAK[r] + tag; break; }
     trips.push(...r.trips); settings = settings || r.settings; if (r.part) parts.push(r.part);
   }
   if (bad) { toast(bad, 4600); return; }
@@ -1198,16 +1245,35 @@ async function pickBackup(inp) {
   const sets = parts.length ? Math.max(...parts.map(p => p.of)) : 0, got = new Set(parts.map(p => p.n)).size;
   const falta = sets && got < sets ? `<br><br>⚠ Esta copia viene en ${sets} partes y elegiste ${got}: faltan ${sets - got}. Podés restaurar estas ahora y las otras después.` : '';
   const cur = settings && DISPLAY.includes(settings.cur) && settings.cur !== getDisplayCur() ? `<br><br>La copia se hizo viendo precios en ${settings.cur === 'USD' ? 'dólares' : 'euros'}; vos seguís viéndolos en ${getDisplayCur() === 'USD' ? 'dólares' : 'euros'}.` : '';
-  openDialog({ icon: ic('upload', 26), title: '¿Restaurar esta copia?', text: `Tiene <b>${n}</b> viaje${n === 1 ? '' : 's'}. Se suman a tus viajes: no se borra ni se reemplaza nada.${cur}${falta}`, yes: 'Restaurar', no: 'Cancelar', onYes: () => applyBackup(r) });
+  const adj = nAtt ? ` y <b>${nAtt}</b> archivo${nAtt === 1 ? '' : 's'} adjunto${nAtt === 1 ? '' : 's'}` : '';
+  openDialog({ icon: ic('upload', 26), title: '¿Restaurar esta copia?', text: `Tiene <b>${n}</b> viaje${n === 1 ? '' : 's'}${adj}. Se suman a tus viajes: no se borra ni se reemplaza nada.${cur}${falta}`, yes: 'Restaurar', no: 'Cancelar', onYes: () => applyBackup(r) });
 }
-function applyBackup(r) {
+// Los adjuntos de un viaje que viene de un .zip: cada uno se guarda en el dispositivo con un identificador NUEVO (nunca se pisa uno existente)
+// y la entrada pasa a apuntar a él. Lo que no se pueda leer o guardar se cuenta como perdido. `made`: los que se crearon ahora (para deshacerlos si el viaje no entra).
+async function restoreFiles(state, src, made) {
+  let lost = 0;
+  for (const tk of state.tickets) {
+    const out = [];
+    for (const m of tk.files || []) {
+      if (src.memo.has(m.id)) { const nm = src.memo.get(m.id); if (nm) out.push(nm); else lost++; continue; }
+      let nm = null;
+      try { const a = src.att.get(m.id), b = a && await a.get(m.type); if (b) { nm = await putFile(new File([b], m.name, { type: m.type })); made.push(nm.id); } } catch (e) { nm = null; }
+      src.memo.set(m.id, nm); if (nm) out.push(nm); else lost++;
+    }
+    tk.files = out;
+  }
+  return lost;
+}
+async function applyBackup(r) {
   const wasBlank = noTrip();
   let n = 0, bad = 0, full = false, first = null; const lost = {};
   for (const t of r.trips) {
-    const res = restoreTrip(t.state, uid);
+    const res = restoreTrip(t.state, uid, t.src ? { have: id => t.src.att.has(id) } : {});
     if (!res) { bad++; continue; }
+    const made = [];
+    if (t.src) { const fl = await restoreFiles(res.state, t.src, made); if (fl) res.dropped.files = (res.dropped.files || 0) + fl; }
     const id = importTrip(res.state, t.name);
-    if (!id) { full = true; break; }
+    if (!id) { full = true; if (made.length) { forgetUrls(made); delFiles(made).catch(() => {}); } break; }
     if (!first) first = id;
     for (const [k, c] of Object.entries(res.dropped)) if (c) lost[k] = (lost[k] || 0) + c;
     n++;
@@ -1215,6 +1281,7 @@ function applyBackup(r) {
   closeModal(true);
   if (n && wasBlank && first) switchToTrip(first);        // instalación nueva: se abre el primer viaje restaurado (el de ejemplo no cuenta)
   if (UI.tab === 'profile') renderProfile();
+  if (UI.tab === 'tickets') renderTickets();
   const nl = Object.values(lost).reduce((a, b) => a + b, 0);
   const parts = [];
   if (bad) parts.push(bad === 1 ? '1 viaje no se pudo leer' : `${bad} viajes no se pudieron leer`);
@@ -3338,7 +3405,7 @@ window.App = {
   async shCopy() { const ta = $('#shUrl'); if (ta) ta.select(); toast(await copyText(SH.link) ? 'Enlace copiado' : 'No pude copiarlo: mantené apretado el texto para copiarlo'); },
   async shSend() { try { await navigator.share({ title: tripTitle(), url: SH.link }); } catch (e) { /* cancelado */ } },
   shImport: importShared, shClose() { VW = null; clearHash(); closeModal(true); },
-  appInfo: openAppInfo, bkSave: () => saveBackup(), dlFile, bkChoose: chooseBackup, bkSaveSel: saveBackupSel, bkPick: pickBackup,
+  appInfo: openAppInfo, bkSave: () => saveBackup(), bkSaveFull: () => saveBackup(null, true), dlFile, bkChoose: chooseBackup, bkSaveSel: saveBackupSel, bkPick: pickBackup,
   async offRefresh() {
     toast('Actualizando…', 6000);
     const x = await refreshOffline();

@@ -14,7 +14,7 @@ with sync_playwright() as p:
         hrefs=[rows.nth(i).get_attribute('href') for i in range(rows.count())]
         (OK if hrefs==['legal/acerca.html','legal/terminos.html','legal/privacidad.html'] else FAIL)(f'{W}: hrefs {hrefs}')
         ver=pg.locator('#pbody').inner_text()
-        (OK if 'versión 48' in ver else FAIL)(f'{W}: version visible')
+        (OK if 'versión 49' in ver else FAIL)(f'{W}: version visible')
         rows.nth(2).scroll_into_view_if_needed(); pg.wait_for_timeout(200)
         pg.screenshot(path=f'/tmp/h8/s/v33_perfil_{W}.png')
         # horizontal overflow en perfil

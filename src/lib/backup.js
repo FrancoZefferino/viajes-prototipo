@@ -40,8 +40,27 @@ export function cleanLive(raw) {
   return { out, dropped };
 }
 
+// Los adjuntos de una entrada (solo su ficha: el archivo vive aparte). Sin `have` (copia liviana) no se restaura ninguno.
+// Con `have(id)` (copia completa) se conservan las fichas válidas cuyo archivo está en la copia; el resto se cuenta como perdido.
+const MAX_FILES_PER_TICKET = 50, FILE_MAX = 15 * 1048576;
+const fileName = s => String(s || '').replace(/<[^>]*>/g, '').replace(/[<>"`\\\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 120);
+export function cleanFileMetas(raw, have) {
+  const list = Array.isArray(raw) ? raw : [];
+  if (typeof have !== 'function') return { files: [], dropped: 0 };
+  const files = []; let dropped = 0; const seen = new Set();
+  for (const f of list) {
+    const ok = f && typeof f === 'object' && typeof f.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(f.id) && !seen.has(f.id) && (f.k === 'pdf' || f.k === 'img')
+      && Number.isFinite(f.size) && f.size >= 0 && f.size <= FILE_MAX && files.length < MAX_FILES_PER_TICKET && have(f.id);
+    if (!ok) { dropped++; continue; }
+    seen.add(f.id);
+    files.push({ id: f.id, name: fileName(f.name) || (f.k === 'pdf' ? 'entrada.pdf' : 'foto'), type: typeof f.type === 'string' && /^[\w.+-]{1,40}\/[\w.+-]{1,60}$/.test(f.type) ? f.type : (f.k === 'pdf' ? 'application/pdf' : 'image/jpeg'), size: Math.round(f.size), k: f.k });
+  }
+  return { files, dropped };
+}
+
 // Un viaje del archivo → { state, dropped } con el estado completo y limpio, o null si no sirve. newUid: cómo se arma un identificador nuevo.
-export function restoreTrip(raw, newUid) {
+// opts.have: ver cleanFileMetas (copia completa con adjuntos).
+export function restoreTrip(raw, newUid, opts = {}) {
   if (!raw || typeof raw !== 'object') return null;
   const core = cleanTripCore({ trip: raw.trip, assign: raw.assign, customWalks: raw.customWalks, myPlaces: raw.myPlaces, transfers: raw.transfers, cuts: raw.cuts }, { backup: true });
   if (!core) return null;
@@ -65,11 +84,13 @@ export function restoreTrip(raw, newUid) {
   const tk = rawTk.filter(t => t && typeof t === 'object' && typeof t.id === 'string' && /^[\w.-]{1,40}$/.test(t.id) && typeof t.placeId === 'string'
     && ((BY_ID[t.placeId] && !BY_ID[t.placeId].mine) || mineIds.has(t.placeId)) && okIso(t.date) && okTime(t.time));
   drop('tickets', rawTk.length - tk.length);
-  st.tickets = tk.slice(0, MAX_TICKETS).map(t => ({
+  let lostFiles = 0;
+  st.tickets = tk.slice(0, MAX_TICKETS).map(t => { const cf = cleanFileMetas(t.files, opts.have); lostFiles += cf.dropped; return ({
     id: t.id, placeId: t.placeId, date: t.date, time: t.time, provider: cleanName(t.provider), option: cleanName(t.option), qty: Number.isInteger(t.qty) && t.qty >= 1 && t.qty <= 99 ? t.qty : 1,
     price: typeof t.price === 'number' && isFinite(t.price) && t.price >= 0 ? t.price : null, pv: t.pv === 2 ? 2 : undefined, fx: cleanFx(t.fx) || undefined, cur: TK_CURS.includes(t.cur) ? t.cur : '€', holder: cleanName(t.holder), email: cleanName(t.email), code: cleanName(t.code),
-    ...(t.used === true ? { used: true } : {}), files: [] }));
+    ...(t.used === true ? { used: true } : {}), files: cf.files }); });
   drop('tickets', tk.length - st.tickets.length);
+  if (opts.have) drop('files', lostFiles);
   const rawNotes = plain(raw.notes).filter(([k, v]) => typeof v === 'string' && k.length < 80);
   st.notes = Object.fromEntries(rawNotes.slice(0, MAX_NOTES).map(([k, v]) => [k, cleanNote(v)])); drop('notes', rawNotes.length - Object.keys(st.notes).length);
   const rawFavs = (Array.isArray(raw.favs) ? raw.favs : []).filter(x => typeof x === 'string' && x.length < 80);
@@ -111,14 +132,14 @@ export function planBackup(trips, { settings = {}, version = '', at, maxBytes = 
 }
 // Lo que la restauración de esta misma versión haría con las partes: { ok, unreadable, lost: { tipo: cantidad }, total }
 // ok solo si cada parte se acepta, tiene todos sus viajes y no se pierde ni un dato.
-export function verifyBackup(plan, newUid, opts = {}) {
+export function verifyBackup(plan, newUid, opts = {}, have = null) {
   const out = { ok: true, unreadable: 0, lost: {}, total: 0, rejected: [] };
   plan.parts.forEach((p, i) => {
     const r = parseBackup(p.json, opts);
     if (typeof r === 'string') { out.ok = false; out.rejected.push({ part: i + 1, reason: r }); return; }
     if (r.trips.length !== p.n) { out.ok = false; out.rejected.push({ part: i + 1, reason: 'cantidad' }); }
     for (const t of r.trips) {
-      const res = restoreTrip(t.state, newUid);
+      const res = restoreTrip(t.state, newUid, have ? { have } : {});
       if (!res) { out.unreadable++; out.ok = false; continue; }
       for (const [k, n] of Object.entries(res.dropped)) if (n) { out.lost[k] = (out.lost[k] || 0) + n; out.total += n; out.ok = false; }
     }
