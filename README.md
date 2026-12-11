@@ -18,6 +18,10 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
 
+## Qué hay de nuevo en la v47
+
+Se completaron los datos del responsable (Franco Zefferino) y el correo de contacto en las páginas de Acerca, Términos y Privacidad.
+
 ## Qué hay de nuevo en la v46 (exportaciones y copias)
 
 Corrige las incidencias 14, 15, 25, 26, 27 y 34.
