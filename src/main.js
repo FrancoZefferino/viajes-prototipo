@@ -14,7 +14,7 @@ import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, l
 import { autoPlanSteps } from './lib/autoplan.js';
 import { tzOf } from './lib/tz.js';
 import { active as activeTransfers, pairs, recOf, setTransfer, arrDates, arrDateOf, errorOf, statusOf, windowOf, clashOn, skippedDays, missingFor, KINDS, kindOf, BUF_BEFORE, BUF_AFTER, lineOf } from './lib/transfers.js';
-import { requestRoute, setOnUpdate, geocode, routeInfo, routeStatus, retryIn, forgetFail } from './lib/routing.js';
+import { requestRoute, setOnUpdate, geocode, routeInfo, routeStatus, retryIn, forgetFail, routesReady, clearRoutes, flushRoutes } from './lib/routing.js';
 import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, esc, distKm } from './lib/utils.js';
 import { loadPhotos, setPhotoCity, loadThumbs, thumbOf, cityPhotoOf, loadCityPhoto } from './lib/photos.js';
 import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity, setMe, flyMe, mapProblem } from './map.js';
@@ -960,16 +960,32 @@ function saveBlob(file) {
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000);
 }
 // En el celular se abre la hoja de compartir (Guardar en Archivos, Mensajes, correo…); si no hay, se descarga.
-// Devuelve qué pasó de verdad: 'shared' (la hoja se completó), 'saved' (se descargó) o 'cancelled' (la persona la cerró)
+// Devuelve qué pasó de verdad: 'shared' (la hoja se completó), 'saved' (la descarga YA se inició; un solo archivo),
+// 'manual' (varios archivos sin hoja de compartir: se muestran uno por uno para que cada descarga la inicie un toque tuyo,
+// que es lo único que Safari permite siempre) o 'cancelled' (la persona cerró la hoja).
 async function deliverFiles(files, title) {
   try { if (navigator.share && navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files, title }); return 'shared'; } }
   catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; }
-  files.forEach((f, i) => setTimeout(() => saveBlob(f), i * 700));
-  return 'saved';
+  if (files.length === 1) { saveBlob(files[0]); return 'saved'; }
+  askDownloads(files, title); return 'manual';
+}
+let DLQ = [];
+function askDownloads(files, title) {
+  DLQ = files.map(f => ({ f, done: false }));
+  openModal(`<h2>${ic('download', 20)} ${esc(title || 'Descargas')}</h2>
+    <p class="small" style="margin-top:0">Son <b>${files.length} archivos</b>. Tocá cada botón para descargarlo y revisá que estén los ${files.length} en tus descargas.</p>
+    <div class="stack" id="dlList">${DLQ.map((x, i) => `<button class="btn block line" id="dlb${i}" onclick="App.dlFile(${i})">${ic('download', 16)} ${esc(x.f.name)}</button>`).join('')}</div>
+    <div class="stack" style="margin-top:12px"><button class="btn block" onclick="App.close()">Listo</button></div>`, 'pop');
+}
+function dlFile(i) {
+  const x = DLQ[i]; if (!x) return;
+  saveBlob(x.f); x.done = true;
+  const b = $('#dlb' + i); if (b) { b.classList.add('done'); b.innerHTML = `${ic('circle-check', 16)} ${esc(x.f.name)} · descarga iniciada`; }
+  if (DLQ.every(y => y.done)) toast('Se iniciaron las descargas: revisá que estén todas', 4200);
 }
 const deliverFile = (file, title) => deliverFiles([file], title);
-// Lo que se le dice a la persona según lo que pasó
-const doneMsg = (how, what, plural) => how === 'cancelled' ? 'No se guardó nada: cerraste antes de terminar' : how === 'saved' ? (plural ? `${what} descargados: revisá la carpeta de descargas` : `${what} descargado: revisá la carpeta de descargas`) : `${what} listo`;
+// Lo que se le dice a la persona según lo que pasó ('manual' ya lo explica la propia ventana)
+const doneMsg = (how, what) => how === 'cancelled' ? 'No se guardó nada: cerraste antes de terminar' : how === 'saved' ? `${what}: descarga iniciada. Revisá la carpeta de descargas` : how === 'manual' ? '' : `${what} listo`;
 async function copyText(t) {
   try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* sigue */ }
   const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;top:0';
@@ -979,7 +995,7 @@ async function sharePdf() {
   const m = shareModel(SH.hotel), bytes = buildPdf({ title: m.title, blocks: modelToBlocks(m) });
   const how = await deliverFile(new File([bytes], fileSafe('Itinerario ' + m.title) + '.pdf', { type: 'application/pdf' }), m.title);
   const lo = bytes.loss || { simplified: [], replaced: [] };
-  toast(doneMsg(how, 'PDF') + (how !== 'cancelled' && lo.simplified.length ? `. Simplifiqué: ${lo.simplified.slice(0, 8).join(' ')}` : ''), lo.simplified.length ? 5200 : 2600);
+  if (how !== 'manual') toast(doneMsg(how, 'PDF') + (how !== 'cancelled' && lo.simplified.length ? `. Simplifiqué: ${lo.simplified.slice(0, 8).join(' ')}` : ''), lo.simplified.length ? 5200 : 2600);
   if (how !== 'cancelled' && lo.replaced.length) setTimeout(() => openDialog({ icon: ic('info', 26), title: 'Algunos caracteres no entraron en el PDF', text: `El PDF no puede dibujar <b>${esc(lo.replaced.slice(0, 12).join(' '))}</b>${lo.replaced.length > 12 ? ' y otros' : ''}: en su lugar quedó un «?». El texto y el enlace sí los conservan.`, yes: 'Entendido' }), 400);
 }
 async function shareText() {
@@ -1108,7 +1124,7 @@ async function drawOffline() {
   const st = !o.supported ? ['no', 'No disponible en este navegador'] : o.ready ? ['ok', 'Lista para usar sin internet'] : ['wait', WAITMSG[o.state] || WAITMSG['sin-sw']];
   const mapWarn = o.supported && (!o.map || mapProblem() === 'lib') ? '<p class="small"><b>El mapa no está disponible ahora.</b> Inicio, tu itinerario, el presupuesto y tus entradas funcionan igual.</p>' : '';
   el.innerHTML = `<div class="offst ${st[0]}">${ic(st[0] === 'ok' ? 'circle-check' : st[0] === 'wait' ? 'hourglass' : 'circle-x', 20)}<b>${st[1]}</b></div>
-    ${mapWarn}<p class="small">Sin internet podés ver tu itinerario, tus entradas, tu presupuesto y el Modo Viaje. El mapa y las fotos se ven en las zonas que ya abriste con conexión: no bajamos mapas enteros.</p>
+    ${mapWarn}<p class="small">Sin internet podés ver tu itinerario, tus entradas, tu presupuesto y el Modo Viaje. El mapa y las fotos se ven en las zonas que ya abriste con conexión, y las rutas a pie que ya se calcularon quedan guardadas: no bajamos mapas enteros.</p>
     ${o.supported ? `<ul class="offlist"><li>La app: <b>${o.files}</b> archivos</li><li>Pedacitos de mapa que ya viste: <b>${o.tiles}</b></li><li>Fotos que ya viste: <b>${o.photos}</b></li>${o.bytes != null ? `<li>Ocupa en total: <b>${mb(o.bytes)}</b></li>` : ''}</ul>` : ''}
     <p class="small">Necesitan internet: la cotización del presupuesto, las rutas a pie nuevas, buscar direcciones, comprar entradas y las fotos que todavía no abriste.</p>
     <p class="small">Para que el teléfono no borre lo guardado, agregá Easy Tripsy a tu pantalla de inicio.</p>
@@ -1152,7 +1168,8 @@ async function deliverBackup(plan) {
   const n = plan.parts.length, day = todayIso();
   const files = plan.parts.map((p, i) => new File([p.json], n === 1 ? `Copia Easy Tripsy ${day}.json` : `Copia Easy Tripsy ${day} parte ${i + 1} de ${n}.json`, { type: 'application/json' }));
   const how = await deliverFiles(files, 'Copia de seguridad de Easy Tripsy');
-  toast(how === 'cancelled' ? 'No se guardó nada: cerraste antes de terminar' : `${how === 'saved' ? (n === 1 ? 'Copia descargada' : `${n} archivos descargados`) : 'Copia lista'}: ${plural(plan.trips, 'viaje', 'viajes')}${how === 'saved' ? '. Revisá la carpeta de descargas' : ''}`, 5200);
+  if (how === 'manual') return;
+  toast(how === 'cancelled' ? 'No se guardó nada: cerraste antes de terminar' : `${how === 'saved' ? 'Copia: descarga iniciada' : 'Copia lista'}: ${plural(plan.trips, 'viaje', 'viajes')}${how === 'saved' ? '. Revisá la carpeta de descargas' : ''}`, 5200);
 }
 function chooseBackup() {
   const L = realTrips();
@@ -3321,7 +3338,7 @@ window.App = {
   async shCopy() { const ta = $('#shUrl'); if (ta) ta.select(); toast(await copyText(SH.link) ? 'Enlace copiado' : 'No pude copiarlo: mantené apretado el texto para copiarlo'); },
   async shSend() { try { await navigator.share({ title: tripTitle(), url: SH.link }); } catch (e) { /* cancelado */ } },
   shImport: importShared, shClose() { VW = null; clearHash(); closeModal(true); },
-  appInfo: openAppInfo, bkSave: () => saveBackup(), bkChoose: chooseBackup, bkSaveSel: saveBackupSel, bkPick: pickBackup,
+  appInfo: openAppInfo, bkSave: () => saveBackup(), dlFile, bkChoose: chooseBackup, bkSaveSel: saveBackupSel, bkPick: pickBackup,
   async offRefresh() {
     toast('Actualizando…', 6000);
     const x = await refreshOffline();
@@ -3330,8 +3347,8 @@ window.App = {
     else toast(MSG[x.r] || MSG['sin-respuesta'], x.r === 'al-dia' ? 2600 : 5200);
     drawOffline(); appCardLoad();
   },
-  async offClear() { await clearViewed(); toast('Borré el mapa y las fotos guardados'); drawOffline(); },
-  offReset() { openDialog({ icon: ic('refresh-cw', 26), danger: true, title: '¿Restablecer lo guardado?', text: 'Se borra todo lo guardado para usar sin conexión y se vuelve a preparar la próxima vez que abras la app con internet. Tus viajes no se tocan.', yes: 'Restablecer', no: 'Cancelar', onYes: async () => { await resetOffline(); toast('Listo. Se vuelve a preparar al abrir la app con conexión.', 4200); drawOffline(); appCardLoad(); } }); },
+  async offClear() { await clearViewed(); await clearRoutes(); toast('Borré el mapa y las fotos guardados'); drawOffline(); },
+  offReset() { openDialog({ icon: ic('refresh-cw', 26), danger: true, title: '¿Restablecer lo guardado?', text: 'Se borra todo lo guardado para usar sin conexión y se vuelve a preparar la próxima vez que abras la app con internet. Tus viajes no se tocan.', yes: 'Restablecer', no: 'Cancelar', onYes: async () => { await resetOffline(); await clearRoutes(); toast('Listo. Se vuelve a preparar al abrir la app con conexión.', 4200); drawOffline(); appCardLoad(); } }); },
   get _plans() { return PLANS; },
   get _wz() { return WZ_LAST; },   // para revisar los recorridos calculados (pruebas)
   // preferencias, ajustes y ciudad
@@ -3688,4 +3705,6 @@ openSharedFromHash();
 window.addEventListener('hashchange', openSharedFromHash);
 // (sin viaje todavía: se entra a Inicio y se puede mirar la app; el recuadro de arriba lleva a elegir destino y fechas)
 // la pantalla de inicio (logo + barra de carga, en index.html) se despide cuando ya está dibujada la primera pantalla
-requestAnimationFrame(() => requestAnimationFrame(() => { if (window.__splashDone) window.__splashDone(); }));
+// (se espera un instante a las rutas guardadas, para que los horarios no cambien delante de tus ojos al reabrir sin internet)
+Promise.race([routesReady, new Promise(r => setTimeout(r, 1500))]).then(() => requestAnimationFrame(() => requestAnimationFrame(() => { if (window.__splashDone) window.__splashDone(); })));
+window.addEventListener('pagehide', () => { flushRoutes(); });

@@ -18,6 +18,14 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
 
+## Qué hay de nuevo en la v48 (sin conexión y descargas)
+
+Corrige los puntos 41 y 42 de la auditoría de la v47.
+
+- **Las rutas a pie calculadas quedan guardadas** en el dispositivo (IndexedDB `viajes-rutas-cache`, hasta 600 rutas y 180 días, todo validado al leer). Al cerrar la app por completo y abrirla sin internet, las distancias, los tiempos y los horarios del día son los mismos que con conexión: ya no vuelven a línea recta. «Borrar mapa y fotos» y «Restablecer» también las borran.
+- **Una descarga solo se confirma cuando ya empezó.** Sin hoja de compartir, un archivo se descarga y el aviso dice «descarga iniciada»; si son varios (copia en partes), se muestran uno por uno con un botón cada uno, porque Safari solo permite siempre las descargas que inicia un toque tuyo. Nada de «listo» antes de tiempo.
+- Pruebas: `tests/unit/routes.test.mjs` y `tests/browser/t32.py` (cierra y reabre la app sin conexión comparando horarios, y descarga de verdad los archivos para revisar su contenido).
+
 ## Qué hay de nuevo en la v47
 
 Se completaron los datos del responsable (Franco Zefferino) y el correo de contacto en las páginas de Acerca, Términos y Privacidad.

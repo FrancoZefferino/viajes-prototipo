@@ -23,6 +23,85 @@ const RETRY_BASE = 60000;        // espera antes de volver a probar un tramo que
 const RETRY_MAX = 5 * 60000;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+// ---------------------------------------------------------------------
+// Rutas guardadas en el dispositivo (v48): lo calculado sobrevive a cerrar la app y sirve sin conexión.
+// Antes el mapa vivía solo en memoria: al reabrir sin internet todo volvía a línea recta y los horarios cambiaban.
+// IndexedDB (no localStorage: un trazado pesa varios KB y ahí viven los viajes). Todo lo que se lee se valida;
+// lo dañado, vencido o sobrante se descarta. Solo se carga lo que no está ya en memoria (nunca pisa algo recién calculado).
+// ---------------------------------------------------------------------
+export const R_DB = 'viajes-rutas-cache', R_ST = 'routes', R_MAX = 600, R_TTL = 180 * 86400000;
+const num = (v, a, b) => typeof v === 'number' && isFinite(v) && v >= a && v <= b;
+const KEY_RE = /^-?\d{1,3}\.\d{5},-?\d{1,3}\.\d{5}(;-?\d{1,3}\.\d{5},-?\d{1,3}\.\d{5}){1,60}$/;
+// Una ruta que vino del disco → la misma limpia, o null si no sirve
+export function cleanRoute(v) {
+  if (!v || typeof v !== 'object' || !Array.isArray(v.coords) || v.coords.length < 2 || v.coords.length > 20000 || !num(v.km, 0, 500)) return null;
+  const coords = [];
+  for (const c of v.coords) { if (!Array.isArray(c) || c.length < 2 || !num(c[0], -180, 180) || !num(c[1], -90, 90)) return null; coords.push([c[0], c[1]]); }
+  const out = { coords, km: v.km };
+  if (Array.isArray(v.snap)) out.snap = v.snap.slice(0, 61).map(w => ({ d: num(w && w.d, 0, 1e6) ? w.d : 0, at: w && Array.isArray(w.at) && num(w.at[0], -180, 180) && num(w.at[1], -90, 90) ? [w.at[0], w.at[1]] : null }));
+  for (const k of ['fixed', 'rep', 'rep0']) if (num(v[k], 0, 1e6)) out[k] = v[k];
+  return out;
+}
+let rdb = null, rdbTried = false;
+function openRdb() {
+  if (rdb) return Promise.resolve(rdb);
+  if (rdbTried && !rdb) return Promise.resolve(null);
+  return new Promise(res => {
+    try {
+      if (typeof indexedDB === 'undefined') { rdbTried = true; res(null); return; }
+      const r = indexedDB.open(R_DB, 1);
+      r.onupgradeneeded = () => { try { r.result.createObjectStore(R_ST); } catch (e) { /* ya está */ } };
+      r.onsuccess = () => { rdb = r.result; rdb.onversionchange = () => { try { rdb.close(); } catch (e) { /* nada */ } rdb = null; rdbTried = false; }; res(rdb); };
+      r.onerror = r.onblocked = () => { rdbTried = true; res(null); };
+    } catch (e) { rdbTried = true; res(null); }
+  });
+}
+const idbReq = rq => new Promise(res => { rq.onsuccess = () => res(rq.result); rq.onerror = () => res(undefined); });
+// Lee lo guardado, descarta lo que no sirve y vuelve a dibujar si llegó algo. → cantidad de rutas cargadas
+export async function loadRoutes() {
+  const db = await openRdb(); if (!db) return 0;
+  let added = 0;
+  try {
+    const tx = db.transaction(R_ST, 'readwrite'), st = tx.objectStore(R_ST), now = Date.now();
+    const keys = await idbReq(st.getAllKeys()), vals = await idbReq(st.getAll());
+    if (!keys || !vals) return 0;
+    const live = [];
+    keys.forEach((k, i) => {
+      const v = vals[i], r = typeof k === 'string' && KEY_RE.test(k) && v && typeof v.t === 'number' && now - v.t < R_TTL && v.t <= now + 86400000 ? cleanRoute(v.r) : null;
+      if (!r) { st.delete(k); return; }
+      live.push({ k, t: v.t });
+      if (!cache.has(k)) { cache.set(k, r); added++; }
+    });
+    live.sort((a, b) => b.t - a.t);
+    for (const x of live.slice(R_MAX)) st.delete(x.k);       // quedan las más recientes
+  } catch (e) { /* sin lectura: se sigue como antes, pidiendo rutas */ }
+  if (added) { version++; try { onUpdate(); } catch (e) { /* nada */ } }
+  return added;
+}
+const dirty = new Map();   // clave → ruta, pendiente de guardar
+let flushTimer = null;
+function saveRoute(k, res) { dirty.set(k, res); clearTimeout(flushTimer); flushTimer = setTimeout(flushRoutes, 800); }
+export async function flushRoutes() {
+  clearTimeout(flushTimer); flushTimer = null;
+  if (!dirty.size) return true;
+  const db = await openRdb(); if (!db) { dirty.clear(); return false; }
+  const items = [...dirty]; dirty.clear();
+  return new Promise(res => {
+    try {
+      const tx = db.transaction(R_ST, 'readwrite'), st = tx.objectStore(R_ST), t = Date.now();
+      for (const [k, r] of items) st.put({ t, r }, k);
+      tx.oncomplete = () => res(true); tx.onerror = tx.onabort = () => res(false);
+    } catch (e) { res(false); }
+  });
+}
+// «Restablecer» / «Borrar mapa»: olvida también las rutas guardadas
+export async function clearRoutes() {
+  cache.clear(); dirty.clear(); version++;
+  const db = await openRdb(); if (!db) return;
+  await new Promise(res => { try { const tx = db.transaction(R_ST, 'readwrite'); tx.objectStore(R_ST).clear(); tx.oncomplete = tx.onerror = tx.onabort = () => res(); } catch (e) { res(); } });
+}
+export const routesReady = loadRoutes().catch(() => 0);
+
 export const keyOf = pts => pts.map(p => p.lat.toFixed(5) + ',' + p.lng.toFixed(5)).join(';');
 export const getRoute = pts => cache.get(keyOf(pts)) || null;
 export const getVersion = () => version;
@@ -207,6 +286,7 @@ function pump() {
     routeFor(k, pts)
       .then(res => {
         cache.set(k, res);
+        saveRoute(k, res);
         failed.delete(k);
         version++;
         clearTimeout(timer);
