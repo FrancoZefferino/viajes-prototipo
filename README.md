@@ -346,7 +346,7 @@ Rediseño visual (sin cambiar cómo funciona nada):
 ## Qué hay de nuevo en la v19
 
 - **Caminatas que vuelven sobre sus pasos, corregidas solas (todas las ciudades)**: si un punto del trazado de una caminata quedó adentro de una manzana, la ruta a pie entraba a una calle de adentro y repetía camino. Ahora la app mide cuánto del recorrido pasa otra vez por donde ya pasó y, si es mucho, prueba sin el punto que lo provoca. Solo acepta la corrección si la ruta sigue pasando cerca de todos los puntos de la caminata (una que va y vuelve a propósito, como a un mirador, no se toca). Lo que funcionó queda guardado en el teléfono.
-- **Revisión de caminatas**: abriendo la app con `?revisar` (por ejemplo `https://francozefferino.github.io/viajes-prototipo/?revisar`) se revisan todas las caminatas de todas las ciudades con el servicio de rutas real: cuáles están bien, cuáles se corrigieron solas y cuáles hay que revisar.
+- **Revisión de caminatas**: abriendo la app con `?revisar` (por ejemplo `https://belanco.app/?revisar`) se revisan todas las caminatas de todas las ciudades con el servicio de rutas real: cuáles están bien, cuáles se corrigieron solas y cuáles hay que revisar.
 
 ## Qué hay de nuevo en la v18
 
@@ -542,4 +542,5 @@ vite.config.js           conexión preparada para la API de transporte (PRIM)
 
 La carpeta `docs/` es una copia estática de la app lista para publicar (un solo `app.js`, sin Vite, con MapLibre cargado desde un CDN).
 En GitHub: Settings → Pages → Source: *Deploy from a branch* → Branch `main` / carpeta `/docs`.
+Dirección pública: **https://belanco.app** (en esa misma pantalla figura como *Custom domain*, con *Enforce HTTPS* tildado). El archivo `public/CNAME` (el build lo copia a `docs/CNAME`) tiene que seguir ahí, si no el dominio se pierde.
 Si cambiás el código, regenerala con `npm install` y `npm run build:docs`.
