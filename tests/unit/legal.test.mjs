@@ -21,6 +21,8 @@ const sb = rowOf(/Supabase/), mt = rowOf(/MapTiler/), osrm = rowOf(/routing\.ope
 t(sb && /OpenRouteService/.test(sb[0] + sb[1] + sb[2]) && /recorridos a pie/i.test(sb[1]), '52: la tabla de servicios incluye Supabase / OpenRouteService para los recorridos a pie', sb);
 t(sb && /no (las |los )?guarda/i.test(sb[2]) && /IP/.test(sb[2]), '52: …y aclara que Belanco no guarda los puntos ni la dirección IP', sb && sb[2]);
 t(sb && /OpenRouteService no/i.test(sb[2]), '52: …y que OpenRouteService no ve tu IP', sb && sb[2]);
+t(sb && /HeiGIT/.test(sb[0] + sb[2]), '53: …y nombra a HeiGIT, que opera OpenRouteService (su dirección ahora es api.heigit.org)', sb);
+t(sb && /OpenRouteService puede conservar[^<]*pol[ií]tica/i.test(sb[2]), '53: …y avisa que OpenRouteService puede conservar datos de los pedidos según su propia política (Belanco no puede asegurar lo contrario)', sb && sb[2]);
 t(mt && /direcciones/i.test(mt[1]) && /texto que escrib/i.test(mt[2]), '52: MapTiler figura para la búsqueda de direcciones y dice qué recibe (el texto que escribís)', mt);
 t(osrm && /respaldo/i.test(osrm[1]) && /coordenadas/i.test(osrm[2]), '52: routing.openstreetmap.de figura como respaldo de los recorridos', osrm);
 t(nom && /respaldo/i.test(nom[1]) && /texto que escrib/i.test(nom[2]), '52: Nominatim figura como respaldo de la búsqueda de direcciones', nom);
@@ -29,7 +31,7 @@ t(/OpenFreeMap/.test(P) && /Wikipedia y Wikimedia Commons/.test(P) && /Frankfurt
 
 // ---------- ningún servicio nuevo sin explicar ----------
 // Se leen las direcciones a las que llama el código (cliente y función) y cada una tiene que figurar en Privacidad.
-const EXPLAIN = { 'api.maptiler.com': /MapTiler/, 'nominatim.openstreetmap.org': /Nominatim/, 'routing.openstreetmap.de': /routing\.openstreetmap\.de/, 'supabase.co': /Supabase/, 'api.openrouteservice.org': /OpenRouteService/ };
+const EXPLAIN = { 'api.maptiler.com': /MapTiler/, 'nominatim.openstreetmap.org': /Nominatim/, 'routing.openstreetmap.de': /routing\.openstreetmap\.de/, 'supabase.co': /Supabase/, 'api.heigit.org': /HeiGIT/ };   // OpenRouteService atiende en api.heigit.org: Privacidad nombra a HeiGIT, que lo opera
 const hosts = new Set();
 for (const f of ['src/config.js', 'src/lib/routing.js', 'src/lib/walkfn.js', 'supabase/functions/walk-route/handler.js']) {
   for (const m of read(f).matchAll(/https?:\/\/([a-z0-9][a-z0-9.-]*\.[a-z]{2,})/gi)) hosts.add(m[1].toLowerCase());

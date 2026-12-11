@@ -9,7 +9,7 @@
 // 4) llama a OpenRouteService, 5) devuelve el trazado, la distancia y cuánto movió cada punto para llevarlo
 // a una calle (la app usa ese dato para corregir caminatas que vuelven sobre sus pasos).
 // No guarda nada: ni los puntos ni las direcciones IP. Si algo falla, en el registro de Supabase queda
-// solamente el tipo de error.
+// el tipo de error y, si OpenRouteService rechaza la clave, el motivo que dio (sin la clave ni coordenadas).
 //
 // Es JavaScript común, sin nada de Deno: así se prueba en Node (tests/unit/walkroute.test.mjs).
 // index.ts es el único que toca Deno.
@@ -20,7 +20,9 @@ export const MAX_POINTS = 50;        // lo máximo que acepta OpenRouteService p
 export const MAX_SPAN_KM = 80;       // distancia máxima entre los dos puntos más alejados: una caminata de ciudad ni se acerca
 export const RATE_PER_MIN = 40;      // pedidos por minuto de una misma persona (la app pide bastante menos)
 export const MAX_BODY = 8000;        // bytes; 50 puntos pesan unos 1.500
-const ORS_URL = 'https://api.openrouteservice.org/v2/directions/foot-walking/geojson';
+// OpenRouteService cerró su dirección vieja (api.openrouteservice.org: contesta 410) y ahora atiende en api.heigit.org.
+// La clave sigue siendo la misma y va igual, en el encabezado Authorization.
+const ORS_URL = 'https://api.heigit.org/openrouteservice/v2/directions/foot-walking/geojson';
 const ORS_TIMEOUT = 10000;
 
 const num = (v, a, b) => typeof v === 'number' && Number.isFinite(v) && v >= a && v <= b;
@@ -94,6 +96,25 @@ function routeFrom(js, pts) {
   return { ok: true, coords, km: Math.round(dist) / 1000, snap };
 }
 
+// Para el registro de Supabase: el motivo con que OpenRouteService rechazó la clave, en pocas palabras.
+// Nunca lleva la clave (si la repitiera, se tapa) ni coordenadas (los números con decimales se quitan).
+function motivoDe(js, text, key) {
+  const e = js && js.error;
+  const m = e ? (typeof e === 'string' ? e : e.message || JSON.stringify(e)) : text;
+  return String(m == null ? '' : m).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().split(key).join('***').replace(/-?\d+\.\d+/g, '#').slice(0, 120);
+}
+// …y los contadores de uso que informa (cuántos pedidos le quedan), solo esos encabezados.
+function usoDe(headers) {
+  const out = [];
+  headers.forEach((v, k) => { if (/^(x-ratelimit|retry-after)/.test(k)) out.push(k + '=' + String(v).slice(0, 30)); });
+  return out.join(' ');
+}
+// …y la forma de la clave guardada en Supabase (nunca la clave): su largo y si solo tiene letras, números, + y /
+// (con = al final). Las de OpenRouteService son así: si quedó con comillas, espacios o cortada, se nota acá.
+function formaDe(key) {
+  return 'largo=' + key.length + ' formato=' + (/^[A-Za-z0-9+/]+={0,2}$/.test(key) ? 'ok' : 'raro');
+}
+
 export function createHandler({ env = () => undefined, fetch: doFetch = globalThis.fetch, now = Date.now } = {}) {
   const allow = rateLimiter(now);
   return async function handle(req) {
@@ -130,7 +151,7 @@ export function createHandler({ env = () => undefined, fetch: doFetch = globalTh
         signal: ctl.signal,
       });
       status = r.status;
-      answer = { text: await r.text(), retry: r.headers.get('retry-after') };
+      answer = { text: await r.text(), retry: r.headers.get('retry-after'), uso: usoDe(r.headers) };
     } catch (e) {
       console.error('walk-route: sin respuesta de OpenRouteService', e && e.name);
       return e && e.name === 'AbortError' ? fail(504, 'timeout', origin) : fail(502, 'upstream_error', origin);
@@ -139,10 +160,13 @@ export function createHandler({ env = () => undefined, fetch: doFetch = globalTh
     let js = null;
     try { js = JSON.parse(answer.text); } catch (e) { /* queda en null */ }
     if (status === 429) return fail(429, 'rate_limited', origin, { 'Retry-After': /^\d{1,5}$/.test(answer.retry || '') ? answer.retry : '60' });
-    if (status === 401 || status === 403) { console.error('walk-route: OpenRouteService rechazó la clave', status); return fail(502, 'upstream_auth', origin); }
+    if (status === 401 || status === 403) { console.error('walk-route: OpenRouteService rechazó la clave', status, motivoDe(js, answer.text, key), answer.uso, formaDe(key)); return fail(502, 'upstream_auth', origin); }
     if (status >= 400 && status < 500) {
       const code = js && js.error && js.error.code;
       console.error('walk-route: OpenRouteService', status, code);
+      // 410 (retirado) o 404 sin código de OpenRouteService: la dirección del servicio ya no existe. No es culpa
+      // del recorrido, así que se avisa como falla del servicio (la app hace una pausa en vez de insistir con cada caminata).
+      if (status === 410 || (status === 404 && !code)) return fail(502, 'upstream_gone', origin);
       return fail(422, code === 2009 || code === 2010 ? 'no_route' : 'rejected', origin);
     }
     const route = status === 200 ? routeFrom(js, pts) : null;

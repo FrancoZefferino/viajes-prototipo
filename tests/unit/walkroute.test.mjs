@@ -7,7 +7,8 @@ const logs = [];   // lo que la función anota en el registro de Supabase (no en
 console.error = (...a) => { logs.push(a.map(String).join(' ')); };
 
 const KEY = 'ORS-CLAVE-SECRETA-123';
-const ORS_URL = 'https://api.openrouteservice.org/v2/directions/foot-walking/geojson';
+// OpenRouteService cerró su dirección vieja (api.openrouteservice.org contesta 410) y ahora atiende en api.heigit.org
+const ORS_URL = 'https://api.heigit.org/openrouteservice/v2/directions/foot-walking/geojson';
 const PTS = [[2.2945, 48.8584], [2.3376, 48.8606], [2.2950, 48.8738]];   // [lng, lat]: Eiffel → Louvre → Arco
 // el trazado que devuelve OpenRouteService; el 2.º punto de la caminata quedó ~29 m al este (lo llevó a una calle)
 const LINE = [[2.2945, 48.8584], [2.3, 48.857], [2.338, 48.8606], [2.31, 48.866], [2.295, 48.8738]];
@@ -28,7 +29,7 @@ function fakeOrs(reply) {
 }
 const mk = (reply, opts = {}) => {
   const f = fakeOrs(reply);
-  const h = createHandler({ env: n => (n === 'ORS_API_KEY' && !opts.noKey ? KEY : undefined), fetch: f, now: opts.now || (() => 1_700_000_000_000) });
+  const h = createHandler({ env: n => (n === 'ORS_API_KEY' && !opts.noKey ? (opts.key || KEY) : undefined), fetch: f, now: opts.now || (() => 1_700_000_000_000) });
   return { h, f };
 };
 const all = [];   // todo lo que la función contestó: al final se revisa que la clave no aparezca en ningún lado
@@ -171,6 +172,8 @@ t(ALLOWED_ORIGINS.includes('https://belanco.app') && ALLOWED_ORIGINS.includes('h
     ['no encuentra una calle cerca (2010)', { status: 404, body: { error: { code: 2010, message: 'Could not find routable point within a radius of 350.0 meters of specified coordinate 0: 2.0 48.0.' } } }, 422, 'no_route'],
     ['no hay camino entre los puntos (2009)', { status: 404, body: { error: { code: 2009, message: 'Route could not be found - Unable to find a route between points 1 and 2' } } }, 422, 'no_route'],
     ['rechaza el pedido (400)', { status: 400, body: { error: { code: 2003, message: 'Parameter value is not valid' } } }, 422, 'rejected'],
+    ['la dirección ya no existe (410, como pasó con api.openrouteservice.org)', { status: 410, body: 'Gone' }, 502, 'upstream_gone'],
+    ['404 sin código de OpenRouteService (dirección equivocada, no un recorrido imposible)', { status: 404, body: { message: 'Not Found' } }, 502, 'upstream_gone'],
     ['clave inválida (401)', { status: 401, body: { error: 'Unauthorized' } }, 502, 'upstream_auth'],
     ['clave sin permiso (403)', { status: 403, body: { error: 'Access to this API has been disallowed' } }, 502, 'upstream_auth'],
     ['límite de uso (429)', { status: 429, body: { error: 'Rate limit exceeded' }, headers: { 'retry-after': '37' } }, 429, 'rate_limited'],
@@ -209,6 +212,37 @@ t(ALLOWED_ORIGINS.includes('https://belanco.app') && ALLOWED_ORIGINS.includes('h
   now += 61_000;
   r = await call(h, { body: { coordinates: PTS }, ip: '198.51.100.9' });
   t(r.status === 200, '52: pasado el minuto vuelve a pasar', r.status);
+}
+
+// ---------- v53 · si rechaza la clave, el registro dice el motivo (sin la clave y sin coordenadas) ----------
+{
+  // lo que la función anotó en el registro durante ese único pedido
+  const run = async (reply, opts) => { const antes = logs.length; const { h } = mk(reply, opts); await call(h, { body: { coordinates: PTS } }); return logs.slice(antes).join(' | '); };
+  let line = await run({ status: 403, body: { error: 'Access to this API has been disallowed' } });
+  t(/403/.test(line) && line.includes('Access to this API has been disallowed'), '53: si rechaza la clave, el registro anota el motivo que dio OpenRouteService', line);
+  line = await run({ status: 403, body: { error: 'Quota exceeded' }, headers: { 'x-ratelimit-remaining-day': '0', 'x-ratelimit-limit-day': '2000', 'x-otro-dato': 'no-va' } });
+  t(line.includes('Quota exceeded') && line.includes('x-ratelimit-remaining-day=0') && line.includes('x-ratelimit-limit-day=2000'), '53: …y los contadores de uso que informa (cuántos le quedan)', line);
+  t(!line.includes('x-otro-dato') && !line.includes('no-va'), '53: …pero no anota otros encabezados', line);
+  line = await run({ status: 403, body: { error: 'la clave ' + KEY + ' fue rechazada' } });
+  t(!line.includes(KEY) && line.includes('fue rechazada'), '53: si OpenRouteService repitiera la clave en su mensaje, el registro no la lleva', line);
+  line = await run({ status: 403, body: { error: 'punto 2.2945, 48.8584 sin acceso' } });
+  t(line.includes('sin acceso') && !/\d+\.\d+/.test(line), '53: ni coordenadas, si vinieran en el mensaje', line);
+  line = await run({ status: 403, body: '<html><body><h1>Forbidden by firewall</h1></body></html>' });
+  t(line.includes('Forbidden by firewall') && !line.includes('<'), '53: si la respuesta no es JSON (una página de bloqueo), anota el comienzo del texto sin etiquetas', line);
+  line = await run({ status: 401, body: { error: { code: 4001, message: 'Invalid token' } } });
+  t(/401/.test(line) && line.includes('Invalid token'), '53: el motivo también se saca de mensajes con forma {error:{message}}', line);
+  line = await run({ status: 403, body: { error: 'x'.repeat(500) } });
+  t(line.length > 0 && line.length < 300, '53: un motivo larguísimo se corta', line.length);
+  // la forma de la clave guardada (nunca la clave): sirve para notar que quedó mal copiada en Supabase
+  const BUENA = 'eyJ0ZXN0IjoiY2xhdmUifQ==';   // clave de mentira con el mismo formato que las de OpenRouteService (base64)
+  line = await run({ status: 403, body: { error: 'Access to this API has been disallowed' } }, { key: BUENA });
+  t(line.includes('largo=' + BUENA.length) && line.includes('formato=ok') && !line.includes(BUENA), '53: si rechaza la clave, el registro anota su largo y si el formato es el esperado, sin anotar la clave', line);
+  line = await run({ status: 401, body: { error: 'x' } }, { key: '"' + BUENA + '"' });
+  t(line.includes('formato=raro') && line.includes('largo=' + (BUENA.length + 2)), '53: …y avisa si la clave quedó guardada con comillas', line);
+  line = await run({ status: 403, body: { error: 'x' } }, { key: BUENA + ' ' });
+  t(line.includes('formato=raro'), '53: …o con un espacio al final', line);
+  line = await run({ status: 403, body: { error: 'x' } }, { key: BUENA.slice(0, 7) + '\n' + BUENA.slice(7) });
+  t(line.includes('formato=raro'), '53: …o con un salto de línea en el medio', line);
 }
 
 // ---------- la clave no se filtra ----------
