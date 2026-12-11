@@ -34,6 +34,9 @@ export function freshState() {
     live: { sim: null, marks: {}, ended: {}, order: {}, eta: {}, last: {} },   // Modo Viaje (lib/live.js): reloj simulado, visitas hechas o salteadas, días finalizados
     cuts: {},            // días cortados con una pausa en el medio: { 'idTramo:númeroDeDía': { s, a, b, e } } (minutos: empieza, pausa, retoma, termina)
     tickets: [],
+    favs: [],            // ids de lugares favoritos (el armado automático los prefiere un poco)
+    myPlaces: [],        // lugares propios: [{ id, city, name, cat, lat, lng, visit, price, desc }]
+    notes: {},           // notas propias por lugar: { idDelLugar: 'texto' }
     autoPrefs: { excursions: [], must: [], strict: false },
     restOff: true,       // (v13) los restaurantes arrancan ocultos en el mapa
   };
@@ -47,6 +50,7 @@ function normalize(o) {
   return { ...base, ...o, prefs: cleanPrefs(o.prefs), cityPrefs,
     trip: migrateTrip(o.trip, base.trip), filters: { ...base.filters, ...(o.filters || {}) },
     autoPrefs: { ...base.autoPrefs, ...(o.autoPrefs || {}) },
+    favs: Array.isArray(o.favs) ? o.favs.filter(x => typeof x === 'string') : [], myPlaces: Array.isArray(o.myPlaces) ? o.myPlaces : [], notes: o.notes && typeof o.notes === 'object' && !Array.isArray(o.notes) ? o.notes : {},
     // una sola vez: los restaurantes pasan a estar ocultos (como las caminatas)
     ...(o.restOff ? {} : { restOff: true, filters: { ...base.filters, ...(o.filters || {}), restaurante: false } }) };
 }
@@ -163,4 +167,4 @@ export function removeTrip(id) {
 // tab: sección abierta (home, map, trip, tickets, profile) · exTab: lugares o paseos a pie dentro de Mapa · sheet: lista de Explorar abierta sobre el mapa (celular) · backTab: a qué sección volver después de elegir algo en el mapa
 // filtersOpen: menú de filtros desplegado; collapsed: panel de la izquierda oculto
 // askTime: { id, d } cuando se está eligiendo la hora de un lugar; prefsCtx: qué formulario de preferencias está abierto
-export const UI = { tab: 'home', exTab: 'places', sheet: false, backTab: null, q: '', view: 'all', ticketDay: 0, pickHotel: false, walkFrom: null, hotelEditing: false, sel: null, hover: null, filtersOpen: false, collapsed: false, askTime: null, prefsCtx: null, cityFilter: null, arrive: null, near: false, pin: false, mv: null, tkFilter: 'all' };
+export const UI = { tab: 'home', exTab: 'places', sheet: false, backTab: null, q: '', view: 'all', ticketDay: 0, pickHotel: false, walkFrom: null, hotelEditing: false, sel: null, hover: null, filtersOpen: false, collapsed: false, askTime: null, prefsCtx: null, cityFilter: null, arrive: null, near: false, pin: false, mv: null, tkFilter: 'all', xf: { fav: false, free: false, dur: null, must: false, acc: false }, pickPlace: false };

@@ -40,7 +40,7 @@ export const FILTERS = [
   { key: 'excursion',   label: CATS.excursion.plural,   color: CATS.excursion.color,   icon: CATS.excursion.icon },
 ];
 // ¿Este lugar está activado en los filtros del mapa?
-export const filterOn = (it, filters) => it.cat === 'paseo' ? !!filters[isShortWalk(it) ? 'walkShort' : 'walkLong'] : !!filters[it.cat];
+export const filterOn = (it, filters) => it.mine || (it.cat === 'paseo' ? !!filters[isShortWalk(it) ? 'walkShort' : 'walkLong'] : !!filters[it.cat]);   // un lugar propio se ve siempre
 
 // Orden en que se ofrecen las caminatas de París (cortas y largas intercaladas) para el armado automático.
 // En las demás ciudades se respeta el orden en que están escritas.
@@ -112,3 +112,25 @@ export function registerCustomWalk(cw) {
   return it;
 }
 export function unregisterCustomWalk(id) { delete BY_ID[id]; }
+
+// Lugares propios («Agregar un lugar»): se suman a los de su ciudad. Siempre abiertos. Se registran al abrir el viaje y se sacan al cambiar de viaje.
+const escH = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export function registerMyPlace(p) {
+  if (!p || !CITY_ITEMS[p.city]) return null;
+  const it = {
+    id: p.id, cat: p.cat, mine: true, city: p.city, name: p.name, wiki: null, lat: p.lat, lng: p.lng,
+    open: '00:00', close: '23:59', closed: [], visit: p.visit || 60, ticket: false, price: p.price == null ? null : p.price,
+    desc: p.note ? escH(p.note).replace(/\n/g, '<br>') : 'Un lugar que agregaste vos.', tip: '',
+  };
+  const list = CITY_ITEMS[p.city], k = list.findIndex(x => x.id === p.id);
+  if (k >= 0) list[k] = it; else list.push(it);
+  BY_ID[p.id] = it;
+  if (CITY_ID === p.city) { const j = ITEMS.findIndex(x => x.id === p.id); if (j >= 0) ITEMS[j] = it; else ITEMS.push(it); }
+  return it;
+}
+export function unregisterMyPlace(id) {
+  const it = BY_ID[id]; if (!it || !it.mine) return;
+  const list = CITY_ITEMS[it.city]; if (list) { const k = list.findIndex(x => x.id === id); if (k >= 0) list.splice(k, 1); }
+  const j = ITEMS.findIndex(x => x.id === id); if (j >= 0) ITEMS.splice(j, 1);
+  delete BY_ID[id];
+}

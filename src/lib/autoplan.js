@@ -37,6 +37,8 @@ const BUDGET = { tranquilo: 330, normal: 450, intenso: 570 }; // minutos de visi
 const CORE = ['monumento', 'museo', 'parque'];   // las caminatas no se arman solas: se suman a mano, con un click
 const FLEX = ['tienda'];   // restaurantes: fuera del armado automático, se agregan a mano
 const BETA = 0.6;        // cuánto importa que los días queden parejos (km equivalentes por hora² de diferencia)
+const FAV_LIFT = 0.35;   // un favorito pesa como si estuviera en el puesto (puesto × 0,35) de su categoría
+const FAV_KM = 2;       // un favorito «vale» hasta 2 km de recorrido extra (un imprescindible no tiene tope: entra sí o sí)
 const RANK_KM = 0.06;    // cuánto "vale" cada puesto de importancia, medido en km de recorrido
 const FLEX_MAX_KM = 2.5;  // una tienda no puede alargar el recorrido del día más que esto
 const FILL_KM = 1.6;     // al completar días, un lugar nuevo no puede alargar el recorrido más que esto
@@ -82,7 +84,7 @@ export function autoPlan(opts) {
 }
 // La misma búsqueda, pero "por pasos": cada tanto devuelve { t, tried } (t: de 0 a 1, cuánto del tiempo se usó) para que la
 // pantalla pueda mostrar el avance y respirar mientras se piensa. El resultado final es lo que devuelve al terminar.
-export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'normal', tickets = [], hotel = null, must = [], center: CENTER = { lat: 48.8606, lng: 2.3376 }, dates = null, exclude = [], slots = null, slack = false, noFree = [], shouldStop = null, maxMs = MAX_MS }) {
+export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'normal', tickets = [], hotel = null, must = [], favs = [], center: CENTER = { lat: 48.8606, lng: 2.3376 }, dates = null, exclude = [], slots = null, slack = false, noFree = [], shouldStop = null, maxMs = MAX_MS }) {
   const out = [], notes = [];
   const EX = new Set(exclude);
   const DAY0 = 570;   // 9:30, cuando arranca un día normal
@@ -256,6 +258,17 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
 
   // lista de candidatos de cada categoría (el orden de la lista = importancia)
   const byCat = Object.fromEntries([...CORE, ...FLEX].map(c => [c, POOL.filter(it => it.cat === c && pinned[it.id] == null)]));
+  // favoritos: prioridad SUAVE. Suben de puesto en su categoría (a poco más de un tercio del lugar que tenían: el 30.º pasa a ser el 11.º)
+  // y, al elegir entre dos lugares o decidir si un desvío vale la pena, se les descuentan FAV_KM km. Sin favoritos, nada de esto cambia.
+  // Un «imprescindible» sigue mandando: entra sí o sí; un favorito solo se prefiere cuando hay lugar para elegir.
+  const fv = new Set(favs || []);
+  const bonus = id => fv.has(id) ? FAV_KM : 0;
+  if (fv.size) {
+    for (const c of Object.keys(byCat)) if (byCat[c].some(it => fv.has(it.id))) {
+      const eff = new Map(byCat[c].map((it, i) => [it.id, fv.has(it.id) ? i * FAV_LIFT : i]));
+      byCat[c] = byCat[c].map((it, i) => ({ it, i })).sort((a, b) => (eff.get(a.it.id) - eff.get(b.it.id)) || (a.i - b.i)).map(x => x.it);
+    }
+  }
   const rank = {};
   for (const c of Object.keys(byCat)) byCat[c].forEach((it, i) => { rank[it.id] = i; });
 
@@ -398,7 +411,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
           del(it, from);
           if (canAdd(c, from)) {
             add(c, from);
-            const cost = objective() + RANK_KM * (rank[c.id] - rank[it.id]);   // lo menos importante tiene que compensar con recorrido más corto
+            const cost = objective() + RANK_KM * (rank[c.id] - rank[it.id]) - bonus(c.id) + bonus(it.id);   // lo menos importante tiene que compensar con recorrido más corto
             if (cost < cur - 1e-6) { cur = objective(); improved = true; break; }
             del(c, from);
           }
@@ -410,7 +423,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
         if (d == null || mustSet.has(it.id)) continue;
         const before = routeKm(st[d].ids);
         del(it, d);
-        if (before - routeKm(st[d].ids) > dropTol(rank[it.id])) { cur = objective(); improved = true; continue; }
+        if (before - routeKm(st[d].ids) > dropTol(rank[it.id]) + bonus(it.id)) { cur = objective(); improved = true; continue; }
         add(it, d);
       }
       if (!improved) break;
@@ -433,7 +446,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
             const delta = objective() - base;
             del(it, d);
             if (delta > FLEX_MAX_KM && !mustSet.has(it.id)) continue;   // una tienda que queda lejísimos de todo no se agrega
-            const score = delta + RANK_KM * rank[it.id];
+            const score = delta + RANK_KM * rank[it.id] - bonus(it.id);
             if (!best || score < best.score) best = { it, d, score };
           }
         }

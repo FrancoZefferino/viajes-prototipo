@@ -18,6 +18,18 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
 
+## Qué hay de nuevo en la v37
+
+**Favoritos, filtros y fichas.** Explorar ahora ayuda a decidir más rápido:
+
+- **Favoritos** (corazón en cada lugar y en su ficha): el armado automático los **prefiere** (prioridad suave: les «regala» hasta 2 km de recorrido extra y los sube de puesto en su categoría). Un *imprescindible* sigue mandando; sin favoritos, el armado da exactamente lo mismo que antes (comprobado en 16 escenarios).
+- **Filtros** sobre la lista, el mapa y «Cerca de mí»: *Favoritos · Gratis · Imprescindibles · Accesibles · Hasta 1 h · 1 a 2 h · Más de 2 h*. Se combinan entre sí y con el buscador; «Quitar filtros» los limpia. Si una ciudad todavía no tiene datos de imprescindibles o accesibilidad, el filtro avisa en vez de mostrar una lista vacía.
+- **Ficha del lugar**: web oficial, si conviene reservar, accesibilidad y «Cómo llegar», siempre con **fuente y fecha de revisión**. Solo se muestra lo que una fuente oficial dice; si no hay dato, se ofrece buscar el sitio oficial. Cargada París (13 lugares); el resto, ciudad por ciudad.
+- **Notas propias** en cada lugar (se guardan solas, en tu dispositivo).
+- **Agregar un lugar propio** (nombre, tipo, ubicación marcada en el mapa o con «Usar mi ubicación», tiempo de visita, costo y nota). Se ve siempre en la lista y el mapa, nace como favorito y el armado lo trata como siempre abierto. Se edita y se elimina (si tiene entradas, primero se eliminan las entradas).
+- Un viaje nuevo copia tus favoritos y notas; los lugares propios quedan en el viaje donde los creaste.
+- La política de privacidad aclara el uso de «Usar mi ubicación» al agregar un lugar y el enlace de búsqueda.
+
 ## Qué hay de nuevo en la v36
 
 **Entradas con tus archivos.** Cada entrada ahora puede llevar su PDF, su foto o la captura del QR que te mandó la plataforma:

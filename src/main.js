@@ -1,7 +1,9 @@
 import { ic } from './lib/icons.js';
 import { APP_VERSION } from './version.js';
 import './style.css';
-import { ITEMS, BY_ID, CATS, FILTERS, CLOSED_TXT, dayColor, filterOn, isShortWalk, registerCustomWalk, unregisterCustomWalk, setCityData, cityItems } from './data/index.js';
+import { ITEMS, BY_ID, CATS, FILTERS, CLOSED_TXT, dayColor, filterOn, isShortWalk, registerCustomWalk, unregisterCustomWalk, setCityData, cityItems, registerMyPlace, unregisterMyPlace } from './data/index.js';
+import { fichaOf, cityHas, BOOK_TXT, ACC_TXT, revTxt, hostOf } from './data/fichas.js';
+import { DURS, emptyX, anyX, passX, isFree, cleanName, cleanNote } from './lib/explore.js';
 import { CITIES, getCity } from './data/cities.js';
 import { PROVIDERS, offersFor } from './data/providers.js';
 import { S, UI, save, resetState, freshTrip, freshState, activeTripId, tripEntries, tripState, openTrip, addTrip, renameTrip, duplicateTrip, removeTrip } from './lib/state.js';
@@ -23,6 +25,9 @@ const $ = s => document.querySelector(s);
 // Todo lo que depende de la ciudad (lugares, caminatas, moneda, fotos) se carga acá.
 // Se llama al iniciar, al elegir otra ciudad y al empezar un viaje nuevo.
 let EXCURSIONS = [], WALKS = [];
+// Lugares propios (v37): se suman a su ciudad al abrir el viaje y se sacan al cambiar de viaje
+const regMine = () => (S.myPlaces || []).forEach(registerMyPlace);
+const unregMine = list => (list || []).forEach(p => unregisterMyPlace(p.id));
 function applyCity(id) {
   const c = getCity(id);
   setCityData(c.id);
@@ -31,6 +36,7 @@ function applyCity(id) {
   EXCURSIONS = ITEMS.filter(i => i.cat === 'excursion');
   WALKS = ITEMS.filter(i => i.cat === 'paseo');
   S.customWalks.forEach(registerCustomWalk);
+  regMine();
 }
 syncTrip();
 applyCity(S.trip.city);
@@ -291,6 +297,7 @@ function renderLegend() {
 function renderBanner() {
   let h = '';
   if (UI.pickHotel) h = `<div class="banner">${ic('bed-double')} <b>${isMobile() ? 'Tocá en el mapa' : 'Hacé clic en el mapa'}</b> donde está tu alojamiento <button class="btn sm line" onclick="App.cancelModes()">Cancelar</button></div>`;
+  else if (UI.pickPlace) h = `<div class="banner">${ic('map-pin')} <b>${isMobile() ? 'Tocá en el mapa' : 'Hacé clic en el mapa'}</b> donde está el lugar <button class="btn sm line" onclick="App.cancelModes()">Cancelar</button></div>`;
   else if (UI.walkFrom) h = `<div class="banner">${ic('footprints')} Paseo a pie desde <b>${esc(BY_ID[UI.walkFrom].name)}</b>: tocá el lugar de destino <button class="btn sm line" onclick="App.cancelModes()">Cancelar</button></div>`;
   $('#banner').innerHTML = h;
 }
@@ -304,28 +311,61 @@ const exSwitch = () => `<div class="exhead"><div class="exseg" role="tablist">
 function renderExplore() {
   $('#pbody').innerHTML = exSwitch() + `
     <div class="search"><input id="q" type="search" placeholder="Buscar un lugar…" value="${esc(UI.q)}" oninput="App.search(this.value)"></div>
+    <div class="xbar" id="xbar" role="group" aria-label="Filtros de la lista"></div>
     <div class="nearbar" id="nearbar"></div>
     <div id="elist"></div>`;
-  renderNear();
+  renderX(); renderNear();
+}
+/* --- filtros de la lista (v37): favoritos, gratis, duración, imprescindibles, accesibles --- */
+const favSet = () => new Set(S.favs);
+function renderX() {
+  const el = $('#xbar'); if (!el) return;
+  const x = UI.xf, items = ITEMS.filter(it => it.cat !== 'paseo'), nf = S.favs.filter(id => BY_ID[id] && BY_ID[id].city === S.trip.city && BY_ID[id].cat !== 'paseo').length;
+  const chip = (k, html, on, cls = '') => `<button class="xchip ${on ? 'on' : ''} ${cls}" aria-pressed="${on}" onclick="App.xf('${k}')">${html}</button>`;
+  el.innerHTML = chip('fav', `${ic('heart', 15)} Favoritos <i>${nf}</i>`, x.fav)
+    + chip('free', 'Gratis', x.free)
+    + chip('must', `${ic('star', 15)} Imprescindibles`, x.must, cityHas(items, 'must') ? '' : 'nodata')
+    + chip('acc', `${ic('accessibility', 15)} Accesibles`, x.acc, cityHas(items, 'acc') ? '' : 'nodata')
+    + DURS.map(([k, t]) => chip(k, t, x.dur === k)).join('')
+    + (anyX(x) ? `<button class="xclear" onclick="App.xf('clear')">Quitar filtros</button>` : '');
+}
+const heartBtn = (id, big) => { const on = S.favs.includes(id); return `<button class="heart ${big ? 'big' : ''} ${on ? 'on' : ''}" data-id="${id}" aria-pressed="${on}" aria-label="${on ? 'Quitar de favoritos' : 'Agregar a favoritos'}" onclick="event.stopPropagation();App.fav('${id}')">${ic('heart', big ? 22 : 18)}</button>`; };
+function badgesOf(it) {
+  const f = fichaOf(it.id), b = [];
+  if (it.mine) b.push(`<span class="bdg mine">Mi lugar</span>`);
+  if (isFree(it)) b.push(`<span class="bdg free">Gratis</span>`);
+  if (f && f.must) b.push(`<span class="bdg must">${ic('star', 12)} Imprescindible</span>`);
+  if (f && f.acc && f.acc.lvl === 'si') b.push(`<span class="bdg acc" title="Accesible">${ic('accessibility', 13)}</span>`);
+  return b.join('');
 }
 function placeRow(it, sub) {
-  const days = daysOf(it.id);
+  const days = daysOf(it.id), bd = badgesOf(it);
   return `<div class="li ${UI.sel === it.id ? 'sel' : ''}" data-id="${it.id}" onmouseenter="App.hover('${it.id}')" onmouseleave="App.hover(null)" onclick="App.select('${it.id}')">
-    <div class="grow"><div class="nm">${it.name}</div><div class="sub">${sub}</div></div>
+    <div class="grow"><div class="nm">${it.name}</div><div class="sub">${sub}</div>${bd ? `<div class="bdgs">${bd}</div>` : ''}</div>
+    ${it.cat === 'paseo' ? '' : heartBtn(it.id)}
     ${noTrip() ? '' : `<div class="ddots">${days.length ? days.map(d => `<span class="dchip sm" style="--c:${dayColor(d)}">${jNum(d)}</span>`).join('') : '<span class="nod">Sin programar</span>'}</div>`}</div>`;
 }
+function addPlaceBtn() { return `<button class="addplace" onclick="App.placeNew()">${ic('plus', 17)} Agregar un lugar propio</button>`; }
+function noXMsg() {
+  const x = UI.xf, items = ITEMS.filter(it => it.cat !== 'paseo');
+  if (x.must && !cityHas(items, 'must')) return `Todavía no cargamos los imprescindibles de ${esc(cityName(S.trip.city))}. Los vamos sumando ciudad por ciudad, con su fuente.`;
+  if (x.acc && !cityHas(items, 'acc')) return `Todavía no cargamos los datos de accesibilidad de ${esc(cityName(S.trip.city))}. Los vamos sumando ciudad por ciudad, con su fuente.`;
+  if (x.fav && !S.favs.length) return `Todavía no marcaste favoritos. Tocá el ${ic('heart', 14)} de un lugar para guardarlo: el armado automático lo va a preferir.`;
+  return 'No hay lugares con estos filtros.';
+}
 function renderExploreList() {
-  const q = norm(UI.q.trim());
+  const q = norm(UI.q.trim()), FS = favSet();
   let html = '';
   for (const [cat, c] of Object.entries(CATS)) {
-    if (cat === 'paseo' || (!S.filters[cat] && cat !== 'restaurante')) continue;   // los restaurantes siempre en la lista, con su interruptor del mapa
-    const list = ITEMS.filter(it => it.cat === cat && (!q || norm(it.name).includes(q)));
+    if (cat === 'paseo') continue;
+    const off = !S.filters[cat] && cat !== 'restaurante';   // los restaurantes siempre en la lista, con su interruptor del mapa; los lugares propios, siempre
+    const list = ITEMS.filter(it => it.cat === cat && (!off || it.mine) && (!q || norm(it.name).includes(q)) && passX(it, UI.xf, FS));
     if (!list.length) continue;
     const sw = cat === 'restaurante' ? `<label class="switch" title="Mostrar en el mapa"><input type="checkbox" ${S.filters.restaurante ? 'checked' : ''} onchange="App.filter('restaurante')"><span></span><em>Ver en el mapa</em></label>` : '';
     html += `<div class="group"><div class="ghead"><span class="dot" style="background:${c.color}"></span>${c.icon} ${c.plural} <small>${list.length}</small>${sw}</div>
       ${list.map(it => placeRow(it, it.cat === 'excursion' ? `Día completo · ${it.access.label}` : `${fmtDur(it.visit)}${it.ticket ? ' · con entrada' : ''}`)).join('')}</div>`;
   }
-  $('#elist').innerHTML = html || `<div class="empty">No hay resultados. Revisá los filtros del mapa.</div>`;
+  $('#elist').innerHTML = (html || `<div class="empty">${anyX(UI.xf) ? noXMsg() + ` <button class="link" onclick="App.xf('clear')">Quitar filtros</button>` : 'No hay resultados. Revisá los filtros del mapa.'}</div>`) + (anyX(UI.xf) && !html ? '' : addPlaceBtn());
 }
 
 /* ---------------- CAMINATAS ---------------- */
@@ -662,16 +702,16 @@ function openTripMenu(id, mode = 'menu') {
 }
 // Lo que cambia en la pantalla cuando se abre otro viaje (o se borra el abierto y pasa a abrirse otro)
 function afterTripSwitch() {
-  NT = null; PF = null;
+  NT = null; PF = null; PL = null; UI.pickPlace = false; UI.xf = emptyX();
   syncTrip(); applyCity(S.trip.city);
   UI.view = 'all'; UI.ticketDay = 0; UI.tab = 'home'; UI.backTab = null; UI.sheet = false; UI.sel = null; UI.hover = null; UI.q = ''; UI.cityFilter = null; UI.hotelEditing = false; UI.pickHotel = false;
   if (fixClosed()) save();
   closeModal(true); goToCity(); refresh({ fit: S.assign.length > 0 });
 }
 function switchToTrip(id) {
-  const prev = S.customWalks.slice();
-  prev.forEach(c => unregisterCustomWalk(c.id));
-  if (!openTrip(id)) { prev.forEach(registerCustomWalk); closeModal(true); toast('No se pudo abrir ese viaje'); return; }
+  const prev = S.customWalks.slice(), prevMine = (S.myPlaces || []).slice();
+  prev.forEach(c => unregisterCustomWalk(c.id)); unregMine(prevMine);
+  if (!openTrip(id)) { prev.forEach(registerCustomWalk); prevMine.forEach(registerMyPlace); closeModal(true); toast('No se pudo abrir ese viaje'); return; }
   afterTripSwitch();
   const r = tripInfo(tripEntries().find(x => x.active));
   toast(`Abriste «${r ? r.name : 'tu viaje'}»`);
@@ -929,6 +969,33 @@ function ticketEvent(t) {
 }
 const slug = x => norm(x).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
+/* ---------------- LUGAR PROPIO (v37) ---------------- */
+let PL = null;   // formulario abierto: { id?, city, name, cat, lat, lng, visit, price, note }
+const PL_CATS = [['monumento', 'Monumento'], ['museo', 'Museo'], ['parque', 'Parque'], ['restaurante', 'Café o restaurante'], ['tienda', 'Tienda']];
+const PL_VIS = [[30, '30 min'], [45, '45 min'], [60, '1 h'], [90, '1 h 30'], [120, '2 h'], [180, '3 h']];
+function syncPL() {
+  if (!PL) return;
+  const v = id => { const e = $('#' + id); return e ? e.value : null; };
+  const n = v('plName'), t = v('plVis'), pr = v('plPrice'), nt = v('plNote');
+  if (n != null) PL.name = n; if (t != null) PL.visit = +t; if (pr != null) PL.price = pr; if (nt != null) PL.note = nt;
+}
+function openPlaceForm() {
+  if (!PL) return;
+  const c = getCity(PL.city), center = { lat: c.center[1], lng: c.center[0] }, away = PL.lat != null ? distKm(center, PL) : 0;
+  openModal(`<h2>${PL.id ? 'Editar lugar' : 'Agregar un lugar propio'}</h2>
+    <p class="small plintro">Sumá algo que no está en la lista: un café, un amigo, una tienda, ese rincón que te recomendaron. Se arma el día como con cualquier lugar y se toma como siempre abierto.</p>
+    <label class="field">Nombre<input id="plName" maxlength="60" value="${esc(PL.name)}" placeholder="Ej.: Café de la esquina" autocomplete="off"></label>
+    <div class="field"><span class="lbl">Tipo</span><div class="plcats">${PL_CATS.map(([k, t]) => `<button type="button" class="plcat ${PL.cat === k ? 'on' : ''}" data-k="${k}" aria-pressed="${PL.cat === k}" onclick="App.plCat('${k}')">${CATS[k].icon} ${t}</button>`).join('')}</div></div>
+    <div class="field"><span class="lbl">Dónde está</span>
+      <div class="plloc ${PL.lat != null ? 'ok' : ''}">${PL.lat != null ? `${ic('check', 15)} Ubicación marcada${away > 25 ? ` · queda a unos ${Math.round(away)} km del centro de ${esc(cityName(PL.city))}` : ''}` : 'Todavía sin ubicación'}</div>
+      <div class="plbtns"><button type="button" class="btn sm line" onclick="App.plPick()">${ic('map-pin', 15)} Marcar en el mapa</button><button type="button" class="btn sm line" onclick="App.plMe()">${ic('locate-fixed', 15)} Usar mi ubicación</button></div></div>
+    <div class="row"><label class="field">Tiempo de visita<select id="plVis">${PL_VIS.map(([m, t]) => `<option value="${m}" ${PL.visit === m ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label class="field">Costo (opcional)<input id="plPrice" type="number" inputmode="decimal" step="0.01" min="0" value="${PL.price == null ? '' : PL.price}" placeholder="${esc(c.cur || '€')} por persona"></label></div>
+    <label class="field">Nota (opcional)<textarea id="plNote" rows="2" maxlength="600" placeholder="Algo para acordarte de este lugar">${esc(PL.note || '')}</textarea></label>
+    <button class="btn block" onclick="App.plSave()">${PL.id ? 'Guardar cambios' : 'Guardar lugar'}</button>
+    <button class="btn block line" style="margin-top:8px" onclick="App.plCancel()">Cancelar</button>`, 'wide');
+}
+
 /* ---------------- DIÁLOGOS (confirmar / avisar) ---------------- */
 // Una capa chica por encima de cualquier ventana. onYes / onNo se ejecutan al cerrarla.
 let DLG = { yes: null, no: null, dismiss: null };
@@ -1034,11 +1101,36 @@ function hoursLine(it) {
 }
 function metaLine(it) {
   if (it.cat === 'paseo') return `<span>${ic('ruler')} ${km(it.km)}</span><span>${ic('timer')} ${fmtDur(it.visit)} caminando</span>`;
-  const parts = [`<span>${ic('clock')} ${hoursLine(it)} <i>(aprox.)</i></span>`, `<span>${ic('timer')} ${it.cat === 'excursion' ? 'Día completo' : 'Visita: ' + fmtDur(it.visit)}</span>`];
+  const parts = [`<span>${ic('clock')} ${hoursLine(it)} ${it.mine ? '' : '<i>(aprox.)</i>'}</span>`, `<span>${ic('timer')} ${it.cat === 'excursion' ? 'Día completo' : 'Visita: ' + fmtDur(it.visit)}</span>`];
+  if (it.mine && it.price > 0) parts.push(`<span>${ic('credit-card')} ${money(it.price)} por persona</span>`);
   if (it.access) parts.push(`<span>${ic('train-front')} ~${fmtDur(it.access.min)} desde ${esc(city().name)} en ${it.access.label}</span>`);
   return parts.join('');
 }
 
+// Ficha: web oficial, reserva, seguridad, accesibilidad y cómo llegar. Solo se muestra lo que tiene fuente (nunca se inventa).
+const frow = (icon, k, v) => `<div class="frow2"><span class="fk">${ic(icon, 16)} ${k}</span><span class="fv">${v}</span></div>`;
+function fichaHtml(it) {
+  if (it.cat === 'paseo') return '';
+  const f = fichaOf(it.id), rows = [], links = mapsLinks(it);
+  if (f) {
+    if (f.web) rows.push(frow('globe', 'Web oficial', `<a href="${esc(f.web)}" target="_blank" rel="noopener">${esc(hostOf(f.web))} ${ic('external-link', 13)}</a>`));
+    if (f.book) rows.push(frow('ticket', 'Reserva', `${BOOK_TXT[f.book]}${f.bookTxt ? '. ' + esc(f.bookTxt) : ''}`));
+    if (f.sec) rows.push(frow('shield-check', 'Seguridad', esc(f.sec)));
+    if (f.acc) rows.push(frow('accessibility', 'Accesibilidad', `<b class="acc-${f.acc.lvl}">${ACC_TXT[f.acc.lvl]}</b>${f.acc.txt ? ' · ' + esc(f.acc.txt) : ''}`));
+  }
+  const search = `https://www.google.com/search?q=${encodeURIComponent(it.name + ' ' + cityName(it.city || S.trip.city) + ' sitio oficial')}`;
+  return `<div class="ficha"><h3>Ficha del lugar</h3>
+    ${rows.join('') || `<p class="small fnone">${it.mine ? 'Es un lugar tuyo: acá van tus notas.' : 'Todavía no cargamos la reserva, la seguridad y la accesibilidad de este lugar.'}</p>`}
+    ${f && f.web || it.mine ? '' : `<div class="frow2"><span class="fk">${ic('globe', 16)} Web oficial</span><span class="fv"><a href="${search}" target="_blank" rel="noopener">Buscar su sitio oficial ${ic('external-link', 13)}</a></span></div>`}
+    <div class="frow2"><span class="fk">${ic('navigation', 16)} Cómo llegar</span><span class="fv fgo"><a class="btn sm line" href="${links[0].u}" target="_blank" rel="noopener">A pie · ${links[0].n}</a><a class="link sm" href="${links[1].u}" target="_blank" rel="noopener">${links[1].n}</a></span></div>
+    ${f ? `<p class="fsrc">Fuente: ${esc(f.src || 'sitio oficial')}${f.rev ? ' · revisado en ' + revTxt(f.rev) : ''}. Puede cambiar: confirmalo en la web oficial antes de ir.</p>` : ''}
+  </div>`;
+}
+function notesHtml(it) {
+  return `<div class="notes"><label for="noteTx"><b>${ic('pen-line', 15)} Mis notas</b></label>
+    <textarea id="noteTx" rows="3" maxlength="600" placeholder="Algo para recordar: a qué hora ir, qué pedir, con quién…" oninput="App.noteSave('${it.id}', this.value)">${esc(S.notes[it.id] || '')}</textarea>
+    <div class="small">Quedan guardadas en este dispositivo.</div></div>`;
+}
 // Ventana de un lugar: fotos, recomendación y "¿Qué día vas a ir?"
 function openItem(id, fly) {
   const it = BY_ID[id]; if (!it) return;
@@ -1052,10 +1144,12 @@ function openItem(id, fly) {
     ${it.wiki ? `<div class="photowrap"><div class="photos" id="photos"><div class="ph loading"></div><div class="ph loading"></div></div></div>
       <div class="credit">Fotos: <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(it.wiki)}" target="_blank" rel="noopener">Wikimedia Commons</a></div>` : ''}
     <span class="tag" style="background:${c.color}1f;color:${c.color}">${c.icon} ${it.cat === 'paseo' && !it.custom ? walkTag(it) : c.label}</span>
-    <h2>${esc(it.name)}</h2>
+    <div class="ttl"><h2>${esc(it.name)}</h2>${it.cat === 'paseo' ? '' : heartBtn(id, true)}</div>
     <div class="meta">${metaLine(it)}</div>
-    <div class="tip">${ic('lightbulb')} <b>Recomendación:</b> ${it.tip}</div>
+    ${badgesOf(it) ? `<div class="bdgs pop">${badgesOf(it)}</div>` : ''}
+    ${it.tip ? `<div class="tip">${ic('lightbulb')} <b>Recomendación:</b> ${it.tip}</div>` : ''}
     <p class="desc">${it.desc}</p>
+    ${fichaHtml(it)}
     <div id="popDays"></div>
     <div class="actions">
       ${(() => { const mine = S.tickets.filter(t => t.placeId === id).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
@@ -1063,7 +1157,9 @@ function openItem(id, fly) {
         return it.cat === 'excursion' ? `<button class="btn" onclick="App.compare('${id}')">${ic('bus')} Ver excursiones organizadas</button>` : it.ticket ? `<button class="btn" onclick="App.compare('${id}')">${ic('ticket')} Comprar entrada</button>` : ''; })()}
       ${!it.path && !it.custom && it.cat !== 'excursion' ? `<button class="btn line" onclick="App.walkFrom('${id}')">${ic('footprints')} Crear paseo a pie</button>` : ''}
       ${it.custom ? `<button class="btn line danger" onclick="App.deleteWalk('${id}')">Eliminar paseo a pie</button>` : ''}
+      ${it.mine ? `<button class="btn line" onclick="App.placeEdit('${id}')">${ic('pencil', 16)} Editar</button><button class="btn line danger" onclick="App.placeDel('${id}')">${ic('trash-2', 16)} Eliminar lugar</button>` : ''}
     </div>
+    ${notesHtml(it)}
     <div class="popdone"><button class="btn block done" onclick="App.close()">Listo</button></div>`, 'pop');
   renderPopDays(id);
   if (it.wiki) loadPhotos(it).then(urls => {
@@ -1377,18 +1473,18 @@ function openNewTripLegs() {
     <button class="btn block line" style="margin-top:8px" onclick="App.close()">Cancelar</button>`, 'wide');
 }
 function finishNewTrip(legs, p) {
-  S.customWalks.forEach(c => unregisterCustomWalk(c.id));
+  S.customWalks.forEach(c => unregisterCustomWalk(c.id)); unregMine(S.myPlaces);
   const sorted = legs.map(l => ({ ...l, hotel: null })).sort((a, b) => a.start.localeCompare(b.start));
   const trip = { city: sorted[0].city, legs: sorted, start: sorted[0].start, days: 0 };
   if (NT && NT.first) {
     // el primer viaje reemplaza al de ejemplo con el que arranca la app
     S.trip = trip;
-    S.assign = []; S.customWalks = []; S.legPrefs = {}; S.tickets = []; S.autoPrefs = { excursions: [], must: [] };
+    S.assign = []; S.customWalks = []; S.myPlaces = []; S.legPrefs = {}; S.tickets = []; S.autoPrefs = { excursions: [], must: [] };
   } else {
     // un viaje más: el que estaba abierto queda guardado en «Mis viajes» y el estilo de viaje se mantiene
     const st = freshState();
-    st.onboarded = true; st.prefs = clonePrefs(S.prefs); st.trip = trip;
-    if (!addTrip(st)) { S.customWalks.forEach(registerCustomWalk); closeModal(true); toast('No hay espacio para guardar otro viaje en este dispositivo.', 4200); return; }
+    st.onboarded = true; st.prefs = clonePrefs(S.prefs); st.trip = trip; st.favs = [...S.favs]; st.notes = { ...S.notes };   // los favoritos y las notas son tuyos: pasan al viaje nuevo
+    if (!addTrip(st)) { S.customWalks.forEach(registerCustomWalk); S.myPlaces.forEach(registerMyPlace); closeModal(true); toast('No hay espacio para guardar otro viaje en este dispositivo.', 4200); return; }
   }
   syncTrip();
   applyCity(S.trip.city);
@@ -1663,7 +1759,7 @@ async function buildWizard(chosen) {
       const slots = ks.map(k => { const w = windowOf(k); return { from: fromOf[k], until: isFinite(w.until) ? w.until : undefined, keep: fillDays.has(k) ? kept.filter(a => a.day === k).map(a => a.id) : [] }; });
       const legMs = Math.max(1500, Math.round((window.__WZ_MS || budgetMs) * ks.length / totalDays));
       const gen = autoPlanSteps({ start: J[ks[0]].date, dates: ks.map(k => J[k].date), exclude, slots, days: ks.length, perDay: pd, pace, hotel: l.hotel || null,
-        excursions: excursions.filter(id => inCity(id, l.city)), must: must.filter(id => inCity(id, l.city)),
+        excursions: excursions.filter(id => inCity(id, l.city)), must: must.filter(id => inCity(id, l.city)), favs: S.favs.filter(id => inCity(id, l.city)),
         tickets: S.tickets.filter(t => inCity(t.placeId, l.city)), center: { lat: c.center[1], lng: c.center[0] }, slack,
         noFree: ks.map((k, i) => J[k].shared ? i : -1).filter(i => i >= 0), shouldStop: () => !!(THINK && THINK.stop), maxMs: legMs });
       let res;
@@ -2014,6 +2110,13 @@ function syncRows() {
   document.querySelectorAll('.li[data-id]').forEach(e => e.classList.toggle('sel', e.dataset.id === UI.sel));
   document.querySelectorAll('.stop[data-root]').forEach(e => e.classList.toggle('sel', e.dataset.root === UI.sel));
 }
+// Cambió un filtro de la lista (favoritos, gratis, duración…): la lista y el mapa lo siguen
+function afterXChange() {
+  const sel = UI.sel && BY_ID[UI.sel];
+  if (sel && !sel.path && !daysOf(sel.id).length && !passX(sel, UI.xf, favSet())) UI.sel = null;
+  if (UI.tab === 'map' && UI.exTab !== 'walks') { if (UI.near) renderNear(); else renderExploreList(); }
+  renderMap({ plans: mapPlans() });
+}
 function afterFilterChange() {
   const sel = UI.sel && BY_ID[UI.sel];
   if (sel && !sel.path && !daysOf(sel.id).length && !filterOn(sel, S.filters)) UI.sel = null;   // el lugar marcado quedó filtrado
@@ -2091,8 +2194,8 @@ function renderNextBook() { const el = $('#nextbook'); if (el) el.innerHTML = ne
 
 /* --- cerca de mí (Explorar) --- */
 function nearRows() {
-  const me = getMe(), q = norm(UI.q.trim());
-  return ITEMS.filter(it => it.cat !== 'paseo' && (S.filters[it.cat] || it.cat === 'restaurante') && (!q || norm(it.name).includes(q)))
+  const me = getMe(), q = norm(UI.q.trim()), FS = favSet();
+  return ITEMS.filter(it => it.cat !== 'paseo' && (S.filters[it.cat] || it.cat === 'restaurante' || it.mine) && (!q || norm(it.name).includes(q)) && passX(it, UI.xf, FS))
     .map(it => ({ it, d: distKm(me, it) })).sort((a, b) => a.d - b.d);
 }
 function renderNear() {
@@ -2555,7 +2658,7 @@ window.App = {
   lbGo,
   phScroll(n) { const el = $('#photos'); if (el) el.scrollBy({ left: n * el.clientWidth / 2, behavior: 'smooth' }); },
   deleteWalk(id) { deleteCustomWalk(id); save(); closeModal(); refresh(); toast('Paseo a pie eliminado'); },
-  cancelModes() { const was = UI.pickHotel || UI.walkFrom; UI.pickHotel = false; UI.walkFrom = null; renderBanner(); if (was) backFromMap(); },
+  cancelModes() { const was = UI.pickHotel || UI.walkFrom || UI.pickPlace, wasPlace = UI.pickPlace; UI.pickHotel = false; UI.walkFrom = null; UI.pickPlace = false; renderBanner(); if (was) backFromMap(); if (wasPlace && PL) openPlaceForm(); },
   legPref(key, mode) { if (mode) S.legPrefs[key] = mode; else delete S.legPrefs[key]; save(); refresh(); },
   // (viaje de una ciudad) mover la llegada manteniendo la cantidad de días, o cambiar la cantidad de días
   setStart(v) {
@@ -2674,7 +2777,7 @@ window.App = {
   },
   tripDeleteOk() {
     const id = TM.id, was = id === activeTripId();
-    if (was) S.customWalks.forEach(c => unregisterCustomWalk(c.id));
+    if (was) { S.customWalks.forEach(c => unregisterCustomWalk(c.id)); unregMine(S.myPlaces); }
     const res = removeTrip(id);
     setTimeout(gcFiles, 300);
     if (res === 'last') {
@@ -2693,6 +2796,69 @@ window.App = {
   manual: (...a) => noTrip() ? askTrip('Elegí tus destinos y fechas para registrar entradas.') : openManual(...a),
   saveManual,
   ticketDay(d) { UI.ticketDay = d; renderPanel(); },
+  // v37: favoritos, filtros de la lista, lugares propios y notas
+  fav(id) {
+    const i = S.favs.indexOf(id), on = i < 0;
+    if (on) S.favs.push(id); else S.favs.splice(i, 1);
+    save();
+    document.querySelectorAll(`.heart[data-id="${id}"]`).forEach(b => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Quitar de favoritos' : 'Agregar a favoritos'); });
+    renderX(); if (UI.xf.fav) afterXChange();
+    toast(on ? 'Agregado a favoritos: el armado automático lo prefiere' : 'Quitado de favoritos');
+  },
+  xf(k) {
+    const x = UI.xf, items = ITEMS.filter(it => it.cat !== 'paseo');
+    if (k === 'clear') UI.xf = emptyX();
+    else if ((k === 'must' || k === 'acc') && !x[k] && !cityHas(items, k)) { toast(`Todavía no cargamos ${k === 'must' ? 'los imprescindibles' : 'la accesibilidad'} de ${cityName(S.trip.city)}. Se suman ciudad por ciudad.`, 4200); return; }
+    else if (k === 'd1' || k === 'd2' || k === 'd3') x.dur = x.dur === k ? null : k;
+    else x[k] = !x[k];
+    renderX(); afterXChange();
+  },
+  noteSave(id, v) {
+    clearTimeout(App._nt); App._nt = setTimeout(() => { const t = cleanNote(v).trim(); if (t) S.notes[id] = t; else delete S.notes[id]; save(); }, 350);
+  },
+  placeNew() {
+    if (noTrip()) { askTrip('Elegí tus destinos y fechas para agregar un lugar propio.'); return; }
+    PL = { city: S.trip.city, name: '', cat: 'restaurante', lat: null, lng: null, visit: 60, price: null, note: '' };
+    openPlaceForm();
+  },
+  placeEdit(id) {
+    const p = S.myPlaces.find(x => x.id === id); if (!p) return;
+    PL = { id, city: p.city, name: p.name, cat: p.cat, lat: p.lat, lng: p.lng, visit: p.visit || 60, price: p.price, note: p.note || '' };
+    openPlaceForm();
+  },
+  plCat(k) { if (!PL) return; PL.cat = k; document.querySelectorAll('.plcat').forEach(b => { const on = b.dataset.k === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); },
+  plPick() {
+    if (!PL) return; syncPL();
+    UI.pickPlace = true; UI.pickHotel = false; UI.walkFrom = null;
+    closeModal(); toMapScreen(true); renderBanner(); toast(isMobile() ? 'Tocá en el mapa donde está el lugar' : 'Hacé clic en el mapa donde está el lugar');
+  },
+  plMe() {
+    if (!PL) return; syncPL();
+    const me = getMe();
+    if (!me) { startGeo(); toast('Buscando tu ubicación… probá de nuevo en unos segundos', 3600); return; }
+    PL.lat = me.lat; PL.lng = me.lng; openPlaceForm();
+  },
+  plCancel() { PL = null; closeModal(); },
+  plSave() {
+    if (!PL) return; syncPL();
+    const name = cleanName(PL.name);
+    if (!name) { toast('Escribí el nombre del lugar'); const e = $('#plName'); if (e) e.focus(); return; }
+    if (PL.lat == null) { toast('Marcá dónde está el lugar'); return; }
+    const pr = parseFloat(String(PL.price == null ? '' : PL.price).replace(',', '.'));
+    const p = { id: PL.id || 'u' + Date.now().toString(36), city: PL.city, name, cat: PL.cat, lat: PL.lat, lng: PL.lng, visit: PL.visit || 60, price: pr >= 0 ? +pr.toFixed(2) : null, note: cleanNote(PL.note).trim() };
+    const k = S.myPlaces.findIndex(x => x.id === p.id), isNew = k < 0;
+    if (isNew) { S.myPlaces.push(p); if (!S.favs.includes(p.id)) S.favs.push(p.id); } else S.myPlaces[k] = p;   // un lugar propio arranca como favorito
+    registerMyPlace(p); PL = null; save(); closeModal(true); refresh();
+    UI.sel = p.id; openItem(p.id, true); toast(isNew ? 'Lugar agregado. Elegí el día para sumarlo a tu viaje' : 'Cambios guardados');
+  },
+  placeDel(id) {
+    const it = BY_ID[id]; if (!it || !it.mine) return;
+    if (S.tickets.some(t => t.placeId === id)) { toast('Primero eliminá las entradas de este lugar'); return; }
+    openDialog({ icon: ic('trash-2', 26), danger: true, title: '¿Eliminar este lugar?', text: `<b>${esc(it.name)}</b> se saca de tus días y de tu lista.`, yes: 'Eliminar', no: 'Cancelar', onYes: () => {
+      S.assign = S.assign.filter(a => a.id !== id); S.myPlaces = S.myPlaces.filter(p => p.id !== id); S.favs = S.favs.filter(f => f !== id); delete S.notes[id];
+      if (UI.sel === id) UI.sel = null;
+      unregisterMyPlace(id); save(); closeModal(true); refresh(); toast('Lugar eliminado'); } });
+  },
   delTicket(id) {
     const t = S.tickets.find(x => x.id === id); if (!t) return;
     const go = () => { S.tickets = S.tickets.filter(x => x.id !== id); save(); gcFiles(); refresh(); toast('Entrada eliminada'); };
@@ -2874,6 +3040,7 @@ initMap($('#map'), {
   openItem: id => handleItemClick(id, false),
   onLocate: () => App.locate(),
   onMapClick(p) {
+    if (UI.pickPlace) { if (PL) { PL.lat = p.lat; PL.lng = p.lng; } UI.pickPlace = false; renderBanner(); backFromMap(); if (PL) openPlaceForm(); toast('Ubicación marcada'); return; }
     if (!UI.pickHotel) { App.clearSel(); return; }   // un clic en el mapa vacío desmarca el lugar marcado
     const hl = S.trip.legs.find(x => x.id === UI.pickHotel) || curLeg();
     hl.hotel = { lat: p.lat, lng: p.lng, label: 'Ubicación marcada en el mapa' };

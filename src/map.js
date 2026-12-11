@@ -16,6 +16,7 @@ import { getRoute } from './lib/routing.js';
 import { S, UI } from './lib/state.js';
 import { curHotel, hotelOf } from './lib/trip.js';
 import { fmt } from './lib/utils.js';
+import { passX } from './lib/explore.js';
 
 const STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 const EMPTY = { type: 'FeatureCollection', features: [] };
@@ -243,12 +244,12 @@ function drawMarkers() {
   markerEls.clear();
   const single = typeof UI.view === 'number';
   const dm = daysByItem();
-  const nums = stopNumbers(last && last.plans);
+  const nums = stopNumbers(last && last.plans), FS = new Set(S.favs);
   for (const it of ITEMS) {
     const days = dm[it.id] ? [...dm[it.id]].sort((a, b) => a - b) : [];
     // los lugares sin día solo se ven si su filtro está activo (las caminatas arrancan apagadas);
     // los que no se ven igual se crean, para mostrarlos mientras el cursor está sobre su fila o están marcados
-    const base = days.length > 0 || filterOn(it, S.filters);
+    const base = days.length > 0 || (filterOn(it, S.filters) && passX(it, UI.xf, FS));
     let colors, cls = '', size = it.path ? 26 : 34, z = 2;
     if (!days.length) { colors = [GREY]; cls = 'idle'; size = it.path ? 22 : 28; z = 1; }
     else if (single && days.includes(UI.view)) { colors = [dayColor(UI.view)]; z = 4; size = it.path ? 28 : 38; }
