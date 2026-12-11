@@ -1,16 +1,21 @@
 // =====================================================================
-// Rutas a pie por las calles (servicio público de OpenStreetMap, gratuito,
-// apto para pruebas) y búsqueda de direcciones (Nominatim de OpenStreetMap).
-// Para la versión pública conviene un servicio con clave (OpenRouteService,
-// Mapbox, etc.) o un servidor propio.
+// Rutas a pie por las calles y búsqueda de direcciones.
+//
+// Rutas a pie (v52): primero la función de Supabase «walk-route» (OpenRouteService, con la clave guardada del lado
+// del servidor; ver walkfn.js) y, si en ese momento no sirve, el servicio público de OpenStreetMap (gratuito y
+// sin garantías: a veces se satura).
+// Direcciones (v52): primero MapTiler (clave pública limitada a las direcciones de Belanco; ver config.js) y, si
+// falla o no encuentra nada, Nominatim de OpenStreetMap.
 //
 // v19: una caminata que "vuelve sobre sus pasos" se corrige sola (ver más abajo).
 //
-// v5: el servicio público a veces responde con error o pide esperar (429).
-// Antes un solo error dejaba ese tramo en línea recta para siempre; ahora se
-// reintenta (con pausa creciente) y, si igual falla, se vuelve a intentar solo
+// v5: el servicio público a veces responde con error o pide esperar (429). Antes un solo error dejaba ese tramo
+// en línea recta para siempre; ahora se reintenta (con pausa creciente) y, si igual falla, se vuelve a intentar solo
 // pasado un rato, sin que el usuario tenga que hacer nada.
 // =====================================================================
+import { MAPTILER_KEY, WALK_FN_URL } from '../config.js';
+import { createWalkFn } from './walkfn.js';
+
 const cache = new Map();   // clave → { coords: [[lng,lat]...], km }
 const failed = new Map();  // clave → { n: cantidad de fallos, t: cuándo, wait: ms hasta volver a probar }
 const pending = new Set();
@@ -42,6 +47,7 @@ export function cleanRoute(v) {
   for (const k of ['fixed', 'rep', 'rep0']) if (num(v[k], 0, 1e6)) out[k] = v[k];
   return out;
 }
+const walkFn = createWalkFn({ url: WALK_FN_URL, clean: cleanRoute });
 let rdb = null, rdbTried = false;
 function openRdb() {
   if (rdb) return Promise.resolve(rdb);
@@ -123,7 +129,13 @@ export function requestRoute(pts) {
   pump();
 }
 
-async function fetchRoute(pts) {
+// La caminata por las calles: primero la función de Supabase y, si en este momento no sirve, el servicio público
+export async function fetchRoute(pts) {
+  return (await walkFn.route(pts)) || fetchPublicRoute(pts);
+}
+
+// Servicio público de OpenStreetMap (respaldo): gratis y sin clave, pero sin garantías
+async function fetchPublicRoute(pts) {
   const url = 'https://routing.openstreetmap.de/routed-foot/route/v1/driving/' +
     pts.map(p => p.lng.toFixed(5) + ',' + p.lat.toFixed(5)).join(';') + '?overview=full&geometries=geojson';
   let lastErr;
@@ -302,12 +314,35 @@ function pump() {
   }
 }
 
-// Busca una dirección en la ciudad (city: { cc, viewbox }) y alrededores
-export async function geocode(q, city = { cc: 'fr', viewbox: '2.15,48.95,2.55,48.75' }) {
+// Busca una dirección en la ciudad (city: { cc, viewbox }) y alrededores.
+// Con clave de MapTiler se busca ahí primero; si falla o no encuentra nada, en Nominatim (OpenStreetMap).
+const DEFAULT_CITY = { cc: 'fr', viewbox: '2.15,48.95,2.55,48.75' };   // viewbox: oeste, norte, este, sur
+async function searchMapTiler(q, city, key) {
+  const [w, n, e, s] = city.viewbox.split(',').map(Number);
+  const url = 'https://api.maptiler.com/geocoding/' + encodeURIComponent(q) + '.json?key=' + encodeURIComponent(key) +
+    '&language=es&limit=6&country=' + city.cc + '&proximity=' + ((w + e) / 2).toFixed(4) + ',' + ((n + s) / 2).toFixed(4);
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('MapTiler no disponible (' + r.status + ')');
+  const js = await r.json();
+  const out = [];
+  for (const f of js && Array.isArray(js.features) ? js.features : []) {
+    const c = f && f.geometry && f.geometry.coordinates, label = f && (f.place_name || f.text);
+    if (label && Array.isArray(c) && num(c[0], -180, 180) && num(c[1], -90, 90)) out.push({ label: String(label), lat: c[1], lng: c[0], src: 'maptiler' });
+  }
+  return out;
+}
+async function searchNominatim(q, city) {
   const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=es&countrycodes=' + city.cc +
     '&viewbox=' + city.viewbox + '&q=' + encodeURIComponent(q);
   const r = await fetch(url);
   if (!r.ok) throw new Error('búsqueda no disponible');
   const list = await r.json();
   return list.map(x => ({ label: x.display_name, lat: +x.lat, lng: +x.lon }));
+}
+export async function geocode(q, city = DEFAULT_CITY, opts = {}) {
+  const key = opts.key !== undefined ? opts.key : MAPTILER_KEY;
+  if (key) {
+    try { const list = await searchMapTiler(q, city, key); if (list.length) return list; } catch (e) { /* sin MapTiler: se sigue con Nominatim */ }
+  }
+  return searchNominatim(q, city);
 }

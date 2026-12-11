@@ -3334,6 +3334,7 @@ window.App = {
       HRES = list;
       if (!$('#hres')) return;
       $('#hres').innerHTML = list.length ? list.map((r, i) => `<button class="hopt" onclick="App.chooseHotel(${i})">${ic('map-pin')} ${esc(r.label)}</button>`).join('')
+        + (list.some(r => r.src === 'maptiler') ? '<div class="small">© MapTiler © OpenStreetMap contributors</div>' : '')   // el crédito que pide MapTiler
         : `<div class="small">No se encontraron resultados para esta dirección. Probá con calle, número y "${esc(c.name)}".</div>`;
     }).catch(() => { if ($('#hres')) $('#hres').innerHTML = '<div class="small">No se pudo buscar. Probá marcarlo con un clic en el mapa.</div>'; });
   },

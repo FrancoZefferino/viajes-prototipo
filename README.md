@@ -18,6 +18,17 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
 
+## Qué hay de nuevo en la v52 (buscador de MapTiler y caminatas con OpenRouteService)
+
+- **Caminatas:** los recorridos a pie se piden primero a una función propia de Supabase (`supabase/functions/walk-route`), que usa OpenRouteService con una clave guardada del lado del servidor (secreto `ORS_API_KEY`: no está en el código público ni llega al navegador). Si la función no responde, está saturada o no encuentra camino, la app usa el servicio público de OpenStreetMap de antes; el usuario solo nota que a veces tarda un poco más.
+- **Buscador de hoteles y direcciones con MapTiler** (clave pública, limitada a belanco.app, francozefferino.github.io y localhost, en `src/config.js`), con Nominatim de respaldo si MapTiler falla o no encuentra nada. Debajo de los resultados de MapTiler se muestra su crédito.
+- **Cuidados de la función:** solo contesta a páginas de Belanco (control de origen y CORS), valida los puntos (de 2 a 50 y a menos de 80 km entre sí), frena a quien pida más de 40 por minuto y no guarda ni los puntos ni las direcciones IP. La app, por su lado, no pide más de 30 por minuto y, si la función falla, se toma una pausa que crece de 1 a 10 minutos.
+- **Créditos y privacidad:** «Acerca de» muestra el crédito que pide OpenRouteService y los de MapTiler y OpenStreetMap; la política de privacidad lista los servicios nuevos.
+- **Límites a tener presentes antes de lanzar:** OpenRouteService gratis permite 2.000 pedidos por día y 40 por minuto en total, para todos los usuarios, y según su página de planes no admite uso comercial; el plan gratis de MapTiler tampoco: es solo para uso no comercial y desarrollo. Para cobrar o hacer publicidad hay que pasar a planes pagos, acordarlo con ellos o usar un servidor propio. Los precios y condiciones cambian: confirmarlos en cada sitio.
+- Cómo cargar o cambiar la clave de OpenRouteService: en Supabase, Edge Functions → Secrets → `ORS_API_KEY` (no hace falta volver a publicar la función). La de MapTiler se cambia en `src/config.js`.
+- Si la función contesta `not_configured`, falta cargar el secreto. Si contesta `upstream_auth`, OpenRouteService rechazó el pedido: puede ser una clave mal cargada o que se superó el límite diario (OpenRouteService responde 403 en los dos casos). En ambos la app sigue funcionando con el servicio de respaldo. Una vez que la función está publicada, abrir su dirección en el navegador muestra `configured: true` o `false`.
+- Pruebas nuevas: `tests/unit/walkroute.test.mjs` (la función de Supabase), `walkfn.test.mjs` (el cliente y sus pausas), `routefn.test.mjs` y `geocode.test.mjs` (caminatas y buscador con respaldo) y `tests/browser/t35.py` (la app completa con los servicios simulados).
+
 ## Qué hay de nuevo en la v51 (correo público de Belanco)
 
 - Las tres páginas públicas (Acerca de, Términos y Privacidad) muestran ahora **belanco.app@gmail.com** como correo de contacto (antes mostraban el correo del nombre anterior). Se cambia en un solo lugar: `public/legal/datos.js`.
@@ -216,7 +227,7 @@ Pruebas: `t24` (compartir, copia, perfil, cartel; 301 comprobaciones), `t25` (se
 - **Páginas públicas:** «Acerca de Belanco», «Términos de uso» y «Política de privacidad» (en `docs/legal/`, fuente en `public/legal/`). Se ven en el celular y en la computadora, y tienen «← Volver a la app». Están pensadas para poder anotarse en los programas de afiliados.
 - **Perfil → Acerca de:** tres filas que abren esas páginas, y la versión de la app al pie.
 - **Datos a completar una sola vez:** nombre del responsable y correo de contacto se escriben en `public/legal/datos.js`; mientras estén vacíos, las páginas los muestran marcados en amarillo como «[completar: …]».
-- Las páginas dicen la verdad de hoy: el viaje se guarda en el dispositivo, no hay cuentas ni analítica, y se listan los servicios externos que consulta la app (GitHub Pages, unpkg, OpenFreeMap, routing.openstreetmap.de, Nominatim, Wikipedia/Commons, Frankfurter). Si se suma un servicio nuevo, hay que sumarlo a la tabla de `privacidad.html`.
+- Las páginas dicen la verdad de hoy: el viaje se guarda en el dispositivo, no hay cuentas ni analítica, y se listan los servicios externos que consulta la app (GitHub Pages, unpkg, OpenFreeMap, Supabase y OpenRouteService, routing.openstreetmap.de, MapTiler, Nominatim, Wikipedia/Commons, Frankfurter). Si se suma un servicio nuevo, hay que sumarlo a la tabla de `privacidad.html`.
 
 ## Qué hay de nuevo en la v32.1
 
@@ -484,7 +495,7 @@ El estado físico (1–10) y la prioridad definen el tramo máximo que se camina
 
 ## Tiempos de traslado
 
-- **A pie:** distancia real por las calles (servicio público de OpenStreetMap).
+- **A pie:** distancia real por las calles (OpenRouteService, a través de una función de Supabase; de respaldo, el servicio público de OpenStreetMap).
 - **Metro / ómnibus:** **estimados** por ahora, con la misma velocidad promedio en todas las ciudades.
 - **Excursiones:** tiempo de tren aproximado desde la ciudad.
 

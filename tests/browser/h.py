@@ -12,6 +12,9 @@ def mk(b, W, H=844, mobile=True, wiki=None, tz=None):
     pg.route('**/maplibre-gl.css', lambda r: r.fulfill(status=200, content_type='text/css', body=MLC))
     pg.route('**/tiles.openfreemap.org/**', lambda r: r.fulfill(status=200, content_type='application/json', body=STYLE))
     pg.route('**/routing.openstreetmap.de/**', lambda r: r.abort())
+    pg.route('**/*.supabase.co/**', lambda r: r.abort())          # v52: la función de caminatas (por defecto, caída: se usa el respaldo)
+    pg.route('**/api.maptiler.com/**', lambda r: r.abort())       # v52: buscador de direcciones
+    pg.route('**/nominatim.openstreetmap.org/**', lambda r: r.abort())
     if wiki: pg.route('**/*.wikipedia.org/**', wiki)
     else: pg.route('**/wikipedia.org/**', lambda r: r.abort())
     pg.route('**/wikimedia.org/**', lambda r: r.abort())
