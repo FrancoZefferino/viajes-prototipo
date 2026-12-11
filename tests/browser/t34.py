@@ -24,6 +24,15 @@ js=get('app.js').decode('utf8','replace')
 chk('easy-tripsy-copia' in js, '1: las copias viejas (easy-tripsy-copia) se siguen reconociendo')
 chk('Belanco' in js, '1: app.js dice Belanco')
 
+# 1b. Correo público de contacto: belanco.app@gmail.com (ningún rastro del anterior)
+datos=get('legal/datos.js').decode('utf8')
+chk("email: 'belanco.app@gmail.com'" in datos, '1b: datos.js trae el correo belanco.app@gmail.com')
+for f in ['index.html','app.js','sw.js','manifest.webmanifest','legal/datos.js','legal/acerca.html','legal/terminos.html','legal/privacidad.html','legal/legal.js']:
+    t=get(f).decode('utf8','replace')
+    # única excepción a propósito: el sufijo «@easytripsy» del identificador de los eventos del calendario (.ics); no se cambia para que volver a importar actualice los eventos en vez de duplicarlos
+    viejos=[m.start() for m in re.finditer('easytripsy',t,re.I) if t[max(0,m.start()-1):m.start()]!='@']
+    chk('tripontap' not in t.lower() and not viejos, f'1b: {f} sin rastro del correo ni del nombre viejos', [t.lower().count('tripontap'),len(viejos)])
+
 # 2. Manifest e instalación
 m=json.loads(get('manifest.webmanifest'))
 chk(m['name']=='Belanco' and m['short_name']=='Belanco', '2: manifest name/short_name', [m['name'],m['short_name']])
@@ -81,7 +90,16 @@ with sync_playwright() as p:
         chk(r['imgs'] and all(i[1]==96 and i[0]=='logo-96.png' for i in r['imgs'] if i[0]), f'6 {W}: logo del encabezado es el nuevo (96 px)', r['imgs'])
         pg.evaluate("App.tab('profile')"); pg.wait_for_timeout(400)
         t=pg.locator('#pbody').inner_text()
-        chk('Belanco · versión 50' in t and 'Easy Tripsy' not in t and 'Acerca de Belanco' in t, f'6 {W}: Perfil muestra Belanco · versión 50')
+        chk('Belanco · versión 51' in t and 'Easy Tripsy' not in t and 'Acerca de Belanco' in t, f'6 {W}: Perfil muestra Belanco · versión 51')
+        pg.close()
+    # páginas legales: el correo se arma con datos.js y queda como enlace
+    for name in ('acerca','terminos','privacidad'):
+        pg,errs=mk(b,390,844)
+        pg.goto(BASE+f'legal/{name}.html'); pg.wait_for_timeout(500)
+        r=pg.evaluate("""()=>({mails:[...document.querySelectorAll('a[href^="mailto:"]')].map(a=>[a.getAttribute('href'),a.textContent]),pend:document.querySelectorAll('.pend').length,upd:(document.querySelector('[data-f="actualizado"]')||{}).textContent||'',resp:(document.querySelector('[data-f="responsable"]')||{}).textContent||'',txt:document.body.innerText})""")
+        if name=='privacidad': chk(len(r['mails'])>=2, f'7 {name}: el correo aparece como enlace (al menos 2 veces)', r['mails'])
+        chk(all(m[0]=='mailto:belanco.app@gmail.com' and m[1]=='belanco.app@gmail.com' for m in r['mails']) and 'tripontap' not in r['txt'].lower(), f'7 {name}: todos los enlaces de correo son belanco.app@gmail.com', r['mails'])
+        chk(r['pend']==0 and (name=='acerca' or r['upd']=='11 de diciembre de 2026'), f'7 {name}: sin datos pendientes y fecha de actualización', [r['pend'],r['upd']])
         pg.close()
     # bienvenida (primera vez)
     pg,errs=mk(b,390,844)

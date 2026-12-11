@@ -18,6 +18,12 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
 
+## Qué hay de nuevo en la v51 (correo público de Belanco)
+
+- Las tres páginas públicas (Acerca de, Términos y Privacidad) muestran ahora **belanco.app@gmail.com** como correo de contacto (antes mostraban el correo del nombre anterior). Se cambia en un solo lugar: `public/legal/datos.js`.
+- Los eventos que la app agrega al calendario conservan el identificador interno que ya tenían (termina en `@easytripsy`): así, volver a importar el calendario actualiza esos eventos en vez de duplicarlos. No se ve en ningún lado.
+- `tests/browser/t34.py` ahora también revisa el correo en los tres archivos públicos y en las tres páginas ya armadas.
+
 ## Qué hay de nuevo en la v50 (la app pasa a llamarse Belanco)
 
 - **Nombre nuevo: Belanco.** Cambió en toda la app (encabezados, bienvenida, menús, avisos), en las tres páginas públicas (acerca, términos y privacidad), en el nombre que aparece bajo el ícono del iPhone y al instalar la app, en los PDF, el calendario (.ics), los textos que se comparten y los nombres de los archivos de copia de seguridad («Copia Belanco …»).

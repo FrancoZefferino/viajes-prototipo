@@ -24,6 +24,7 @@ export function buildIcs(events) {
   const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Belanco//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
   for (const e of events) {
     const tz = TZ[e.city], at = tz ? `;TZID=${tz}` : '';
+    // el sufijo @easytripsy del UID no cambia con el nombre nuevo: así, volver a importar el calendario actualiza los eventos ya agregados en vez de duplicarlos
     L.push('BEGIN:VEVENT', `UID:${e.uid}@easytripsy`, `DTSTAMP:${utc}`, `DTSTART${at}:${stamp(e.date, e.min)}`, `DTEND${at}:${stamp(e.date, e.min + Math.max(30, e.dur || 60))}`, `SUMMARY:${esc(e.title)}`);
     if (e.place) L.push(`LOCATION:${esc(e.place)}`);
     if (e.lat != null && e.lng != null) L.push(`GEO:${(+e.lat).toFixed(6)};${(+e.lng).toFixed(6)}`);

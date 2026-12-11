@@ -2,6 +2,6 @@
 // Dejá entre comillas tu nombre (o el de la empresa) y el correo donde querés recibir consultas.
 window.EASY_LEGAL = {
   responsable: 'Franco Zefferino',            // por ejemplo: 'Nombre Apellido'  (o la razón social si abrís una empresa)
-  email: 'tripontap.app@gmail.com',                  // por ejemplo: 'contacto@easytripsy.com'
+  email: 'belanco.app@gmail.com',                    // por ejemplo: 'contacto@belanco.app'
   actualizado: '11 de diciembre de 2026'
 };
