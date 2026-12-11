@@ -1,5 +1,5 @@
 # v43 (incidencias 12, 19, 20): «Hasta las…» persistente, sugerencias que respetan límites, mover visitas con entrada
-import sys, json; sys.path.insert(0,'/tmp/h8')
+import sys, json, datetime; sys.path.insert(0,'/tmp/h8')
 from h import *
 from playwright.sync_api import sync_playwright
 OK=lambda m: print('OK  ',m)
@@ -103,8 +103,9 @@ with sync_playwright() as p:
     pg, errs = mk(b, 390)
     TK = [{'id':'t1','placeId':'louvre','date':'2027-01-19','time':'10:30','provider':'Tiqets','option':'','qty':1,'price':20,'pv':2,'cur':'€','holder':'F','email':'','code':'C1','files':[]}]
     A = [{'uid':'a1','id':'louvre','day':0},{'uid':'a2','id':'eiffel','day':0},{'uid':'a3','id':'arco','day':0,'time':'16:00'}]
+    pg.clock.set_fixed_time(datetime.datetime(2027, 1, 19, 9, 0, tzinfo=datetime.timezone.utc))      # 10:00 en París: hoy es el Día 1 de verdad
     setup(pg, 'paris', '2027-01-19', '2027-01-22', A, None, TK)
-    pg.evaluate("App.simStart()"); pg.wait_for_timeout(1200)
+    pg.evaluate("App.mv()"); pg.wait_for_timeout(1200)
     pg.evaluate("App.mvEnd()"); pg.wait_for_timeout(500); pg.evaluate("if (document.querySelector('#dlgback.open')) App.dlg(true)"); pg.wait_for_timeout(700)
     t = mt(pg)
     chk('Día terminado' in t and 'Tenías entrada para hoy' in t, '19: el resumen avisa que la visita con entrada no se pasa sola', t[:400])

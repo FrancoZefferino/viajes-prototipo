@@ -12,6 +12,7 @@ import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, LEVELS, PRIO_TXT, PRIO_HI
 import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN, WALK_SPEED } from './lib/optimizer.js';
 import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, cutFromTexts } from './lib/trip.js';
 import { autoPlanSteps } from './lib/autoplan.js';
+import { tzOf } from './lib/tz.js';
 import { active as activeTransfers, pairs, recOf, setTransfer, arrDates, arrDateOf, errorOf, statusOf, windowOf, clashOn, skippedDays, missingFor, KINDS, kindOf, BUF_BEFORE, BUF_AFTER, lineOf } from './lib/transfers.js';
 import { requestRoute, setOnUpdate, geocode, routeInfo, routeStatus, retryIn, forgetFail } from './lib/routing.js';
 import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, esc, distKm } from './lib/utils.js';
@@ -24,7 +25,7 @@ import { buildPdf } from './lib/pdf.js';
 import { HASH, cleanTripCore, publicCore, MAX_BACKUP, toPayload, encodeLink, decodeLink, modelToText, modelToBlocks, fileSafe, buildBackup, parseBackup } from './lib/share.js';
 import { initOffline, offlineSupported, offlineInfo, refreshOffline, resetOffline, clearViewed, onNetChange, mb } from './lib/offline.js';
 import { geoStatus, getMe, isFake, onGeo, setFake, startGeo, stopGeo } from './lib/geo.js';
-import { nowInfo, startSim, setSimMin, stopSim, markOf, setMark, lastOf, setLast, dayEnded, setEnded, orderOf, etaOf, setPlan, todayJourneys, untilText, upcoming, live, realView } from './lib/live.js';
+import { nowInfo, nowIn, startSim, setSimMin, stopSim, markOf, setMark, lastOf, setLast, dayEnded, setEnded, orderOf, etaOf, setPlan, todayJourneys, untilText, upcoming, live, realView } from './lib/live.js';
 
 const $ = s => document.querySelector(s);
 // Todo lo que depende de la ciudad (lugares, caminatas, moneda, fotos) se carga acá.
@@ -2670,15 +2671,15 @@ setTimeout(() => gcFiles(), 4000);     // al abrir: se limpian los archivos que 
 
 /* --- próxima reserva (Inicio) --- */
 function nextBooking() {
-  const items = S.tickets.map(t => ({ kind: 'ticket', id: t.id, date: t.date, min: hm(t.time), title: BY_ID[t.placeId] ? BY_ID[t.placeId].name : 'Entrada', sub: `${t.provider} · ${t.qty} persona${t.qty > 1 ? 's' : ''}` }));
-  for (const x of activeTransfers()) items.push({ kind: 'transfer', id: x.p.key, date: x.dep, min: x.depM, title: `${kindOf(x.t.type)[1]} a ${cityName(x.p.to.city)}`, sub: lineOf(x) + (x.t.ref ? ' · ' + x.t.ref : ''), type: x.t.type });
+  const items = S.tickets.map(t => ({ kind: 'ticket', id: t.id, date: t.date, min: hm(t.time), tz: tzOf(BY_ID[t.placeId] && BY_ID[t.placeId].city), title: BY_ID[t.placeId] ? BY_ID[t.placeId].name : 'Entrada', sub: `${t.provider} · ${t.qty} persona${t.qty > 1 ? 's' : ''}` }));
+  for (const x of activeTransfers()) items.push({ kind: 'transfer', id: x.p.key, date: x.dep, min: x.depM, tz: tzOf(x.p.from.city), title: `${kindOf(x.t.type)[1]} a ${cityName(x.p.to.city)}`, sub: lineOf(x) + (x.t.ref ? ' · ' + x.t.ref : ''), type: x.t.type });
   return upcoming(items)[0] || null;
 }
 function bookWhen(x) {
-  const n = nowInfo(), dd = daysBetween(n.date, x.date), t = fmt(x.min);
-  if (dd === 0) return `Hoy ${t} · ${untilText(x.date, x.min)}`;
+  const dd = daysBetween(nowIn(x.tz).date, x.date), t = fmt(x.min);   // «hoy» y «mañana» son los de la ciudad de la reserva
+  if (dd === 0) return `Hoy ${t} · ${untilText(x.date, x.min, x.tz)}`;
   if (dd === 1) return `Mañana ${t}`;
-  return `${fmtDay(new Date(x.date + 'T12:00:00'))} ${t} · ${untilText(x.date, x.min)}`;
+  return `${fmtDay(new Date(x.date + 'T12:00:00'))} ${t} · ${untilText(x.date, x.min, x.tz)}`;
 }
 function nextBookHtml() {
   const b = nextBooking(); if (!b) return '';
@@ -2768,9 +2769,11 @@ function liveRecalc(k) {
   eta._t = n.min; setPlan(k, roots, eta);
   return { order: roots, bad: roots.filter(r => eta[r][3] && !hasTicketToday(r, k)) };
 }
+const SIM_NOMOVE = 'En la simulación no se pasan visitas a otro día: es solo una prueba y no toca tu itinerario.';
 function mvOffer(k, bad) {
   if (!bad.length) return;
   const names = bad.map(r => '<b>' + esc(BY_ID[r].name) + '</b>').join(', ');
+  if (live().sim) { toast(`Con esta hora, ${names} no ${bad.length > 1 ? 'entran' : 'entra'} hoy. ${SIM_NOMOVE}`, 5200); return; }
   openDialog({ icon: ic('clock', 26), title: 'No entra todo hoy', text: `Con la hora que es, ${names} no ${bad.length > 1 ? 'entran' : 'entra'} en el día de hoy. ¿Lo pasamos a otro día?`, yes: 'Elegir día', no: 'Dejarlo hoy', onYes: () => { UI.mv = { k, mode: 'move', roots: bad }; renderMV(); } });
 }
 
@@ -2793,7 +2796,7 @@ function mvHtml() {
   const stops = stopsOf(k), total = stops.length, mk = s => markOf(k, s.root);
   const done = stops.filter(s => mk(s) === 'done'), skip = stops.filter(s => mk(s) === 'skip'), pend = pendingOf(k);
   const head = `<h2>${ic('navigation', 22)} Modo Viaje</h2><p class="small mvsub">Hoy · ${esc(dlabC(k))} · ${fmtDay(tripDate(k))}</p>`;
-  const sim = L.sim ? `<div class="mvsim"><span>${ic('clock', 15)} <b>Simulación</b>: hoy es el ${esc(dlab(0))}, son las <b>${fmt(n.min)}</b></span>
+  const sim = L.sim ? `<div class="mvsim"><span>${ic('clock', 15)} <b>Simulación</b>: hoy es el ${esc(dlab(0))}, son las <b>${fmt(n.min)}</b></span><small class="mvsimnote">Es solo una prueba: lo que marques acá no cambia tu itinerario ni tu progreso real, y se descarta al terminar.</small>
     <div class="mvsimrow"><input type="time" id="simt" value="${fmt(n.min)}" onchange="App.simTime(this.value)" aria-label="Hora simulada"><button class="link sm" onclick="App.simAdd(30)">+30 min</button><button class="link sm" onclick="App.simAdd(60)">+1 h</button><button class="link sm danger" onclick="App.simStop()">Terminar simulación</button></div></div>` : '';
   if (mv.mode === 'move') {
     const days = mvDays(k), names = mv.roots.map(r => '<b>' + esc(BY_ID[r].name) + '</b>').join(', ');
@@ -2808,7 +2811,7 @@ function mvHtml() {
     return `${head}${sim}<div class="mvsum"><span class="mvbig">${ic('circle-check', 30)}</span><h3>Día terminado</h3>
       <p>Hiciste <b>${done.length} de ${total}</b> visitas${skip.length ? ` y salteaste ${skip.length}` : ''}.</p></div>
       ${left.length ? `<h3 class="mvh">Quedaron sin visitar</h3>${left.map(s => `<div class="mvrow muted"><div class="grow"><b>${esc(s.it.name)}</b>${hasTicketToday(s.root, k) ? `<small>Tenías entrada para hoy: no se pasa sola a otro día. Revisá la reserva en «Entradas».</small>` : ''}</div></div>`).join('')}
-        ${movable.length && mvDays(k).length ? `<button class="btn block line" onclick="App.mvMove('${movable.map(s => s.root).join(',')}')">${movable.length === left.length ? 'Pasarlos' : movable.length === 1 ? 'Pasar el que no tiene entrada' : 'Pasar los que no tienen entrada'} a otro día</button>` : ''}` : ''}
+        ${movable.length && mvDays(k).length && !L.sim ? `<button class="btn block line" onclick="App.mvMove('${movable.map(s => s.root).join(',')}')">${movable.length === left.length ? 'Pasarlos' : movable.length === 1 ? 'Pasar el que no tiene entrada' : 'Pasar los que no tienen entrada'} a otro día</button>` : ''}` : ''}
       <div class="stack"><button class="btn block" onclick="App.close()">Cerrar</button><button class="btn block line" onclick="App.mvReopen()">Reabrir el día</button></div>`;
   }
   if (!total) return `${head}${sim}<div class="mvsum"><span class="mvbig">${ic('sun', 30)}</span><h3>Hoy no tenés nada programado</h3><p class="small">Sumá lugares desde el Mapa o dejá que la planificación inteligente arme el día.</p></div>
@@ -2835,7 +2838,7 @@ function mvHtml() {
   const rest = pend.slice(1);
   const rows = rest.length ? `<h3 class="mvh">Lo que sigue</h3>${rest.map(s => `<div class="mvrow"><button class="mvchk" onclick="App.mvDone('${s.root}')" aria-label="Marcar «${esc(s.it.name)}» como visitado"></button>
       <div class="grow"><b>${esc(s.it.name)}</b><small>${fmt(s.arrive)}${s.bad ? ` · <span class="mvbad">${esc(s.bad)}</span>` : ''}</small></div>
-      ${s.bad && !hasTicketToday(s.root, k) && mvDays(k).length ? `<button class="link sm" onclick="App.mvMove('${s.root}')">Otro día</button>` : ''}
+      ${s.bad && !hasTicketToday(s.root, k) && mvDays(k).length && !L.sim ? `<button class="link sm" onclick="App.mvMove('${s.root}')">Otro día</button>` : ''}
       <button class="link sm" onclick="App.mvSkip('${s.root}')">Saltar</button></div>`).join('')}` : '';
   const hist = [...stops.filter(s => mk(s))].length ? `<h3 class="mvh">Ya pasó</h3>${stops.filter(s => mk(s)).map(s => `<div class="mvrow muted"><span class="mvmark ${mk(s)}">${ic(mk(s) === 'done' ? 'check' : 'skip-forward', 14)}</span>
       <div class="grow"><b>${esc(s.it.name)}</b><small>${mk(s) === 'done' ? 'Visitado' : 'Salteado'}</small></div><button class="link sm" onclick="App.mvUndo('${s.root}')">Deshacer</button></div>`).join('')}` : '';
@@ -2956,9 +2959,10 @@ window.App = {
     else go();
   },
   mvReopen() { const k = UI.mv && UI.mv.k; if (k == null) return; setEnded(k, false); save(); renderLiveBar(); renderMV(); },
-  mvMove(csv) { UI.mv = { k: UI.mv.k, mode: 'move', roots: csv.split(',') }; renderMV(); $('#modal').scrollTop = 0; },
+  mvMove(csv) { if (live().sim) { toast(SIM_NOMOVE, 4200); return; } UI.mv = { k: UI.mv.k, mode: 'move', roots: csv.split(',') }; renderMV(); $('#modal').scrollTop = 0; },
   mvBack() { UI.mv.mode = 'main'; renderMV(); },
   mvMoveTo(k2) {
+    if (live().sim) { toast(SIM_NOMOVE, 4200); return; }
     const k = UI.mv.k, all = UI.mv.roots;
     // se vuelve a comprobar acá (no solo al mostrar la lista): una visita con entrada de ese día no se mueve sin gestionar la reserva
     const kept = all.filter(r => hasTicketToday(r, k)), roots = all.filter(r => !hasTicketToday(r, k));

@@ -1273,6 +1273,7 @@ a.prow .ptx small { display: block; }
 .mvmodal { padding-bottom: 22px; }
 .mvsub { margin: -2px 0 12px; }
 .mvsim { margin: 0 0 12px; padding: 10px 12px; border-radius: 14px; background: var(--magic-soft); border: 1px solid var(--magic-line); font-size: 13px; color: var(--magic-ink); }
+.mvsim .mvsimnote { display: block; margin-top: 2px; font-size: 12px; opacity: .85; }
 .mvsimrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 6px; }
 .mvsimrow input { height: 36px; padding: 0 8px; border: 1px solid var(--magic-line); border-radius: 10px; background: #fff; font-weight: 700; }
 .mvsimrow .link { margin: 0; color: var(--magic-ink); }

@@ -1,4 +1,4 @@
-import sys, json, re; sys.path.insert(0,'/tmp/h8')
+import sys, json, re, datetime; sys.path.insert(0,'/tmp/h8')
 from h import *
 OK=lambda m: print('OK  ',m)
 def FAIL(m): print('FALLA',m)
@@ -7,6 +7,8 @@ HR={'lat':41.9028,'lng':12.4964,'label':'Hotel Roma'}; HV={'lat':45.4408,'lng':1
 A=lambda ids,day=0:[{'id':i,'day':day,'uid':f'{i}{day}'} for i in ids]
 D0=['r-coliseo','r-foro','r-panteon','r-trevi','r-navona']
 def S(pg): return pg.evaluate("JSON.parse(localStorage.getItem('viajes-v4'))")
+def LV(s):
+    L = s['live']; return (L.get('sim') or {}).get('parts') or L if L.get('sim') else L   # durante la simulación, lo recalculado vive dentro de la simulación
 def base(pg, tickets=None, extra=None, assign=None):
     setup(pg, 'roma','2027-01-19','2027-01-25', assign or (A(D0,0)+A(['r-espana'],1)), HR, tickets, extra)
 def names(pg):
@@ -79,33 +81,26 @@ with sync_playwright() as p:
         chk('hot' in (pg.locator('.mvrecalc').get_attribute('class') or ''), f'{W}: el recalcular se resalta con retraso')
         # recalcular
         pg.click('.mvrecalc .btn'); pg.wait_for_timeout(600)
-        s=S(pg); chk(len(s['live']['order'])==1 and len(list(s['live']['order'].values())[0])==4, f'{W}: recálculo guardado con 4 pendientes')
+        s=S(pg); chk(len(LV(s)['order'])==1 and len(list(LV(s)['order'].values())[0])==4, f'{W}: recálculo guardado con 4 pendientes')
         a2=arrive(pg); chk(a2 is not None and a2>=a+40-1, f'{W}: ahora llega recién a las {hm(a2)} (hora simulada {hm(a+40)})')
         chk('En hora' in mvtxt(pg) or 'atrasado' not in mvtxt(pg), f'{W}: tras recalcular ya no figura atrasado')
         chk('Recalculado a las' in mvtxt(pg), f'{W}: dice a qué hora se recalculó')
         if W==390: pg.screenshot(path='/tmp/h8/s/v35_mv_recalc.png')
         # marcar otro fuera de orden: recalcula solo
-        before=len(list(S(pg)['live']['order'].values())[0])
+        before=len(list(LV(S(pg))['order'].values())[0])
         pg.click('.mvrow:not(.muted) .mvchk >> nth=1'); pg.wait_for_timeout(600)
-        s=S(pg); o=list(s['live']['order'].values())[0]
+        s=S(pg); o=list(LV(s)['order'].values())[0]
         chk(len(o)==3 and '2 de 5' in mvtxt(pg), f'{W}: fuera de orden → 2 de 5 y quedan {len(o)} en el recorrido nuevo')
         chk(overflow(pg)[0]<=1, f'{W}: sin desborde horizontal {overflow(pg)}')
-        # no entra: 22:30 y recalcular
+        # no entra: 22:30 y recalcular. En la simulación no se pasan visitas a otro día (el viaje real no se toca)
         pg.evaluate("App.simTime('22:30')"); pg.wait_for_timeout(300)
-        pg.click('.mvrecalc .btn'); pg.wait_for_timeout(700)
-        chk(pg.evaluate("document.querySelector('#dlgback').classList.contains('open')") and 'No entra todo hoy' in pg.locator('#dlg').inner_text(), f'{W}: avisa que no entra todo hoy')
-        pg.click('#dlgYes'); pg.wait_for_timeout(500)
-        chk('Pasar a otro día' in mvtxt(pg) and pg.locator('.mvday').count()>=3, f'{W}: ofrece días ({pg.locator(".mvday").count()})')
-        if W==390: pg.screenshot(path='/tmp/h8/s/v35_mv_mover.png')
-        s0=S(pg); n0=len([a for a in s0['assign'] if a['day']==0])
-        pg.click('.mvday >> nth=0'); pg.wait_for_timeout(700)
-        s1=S(pg); n1=len([a for a in s1['assign'] if a['day']==0]); moved=[a for a in s1['assign'] if a['day']==1 and a['id']!='r-espana']
-        chk(n1<n0 and len(moved)>=1 and len([a for a in s1['assign'] if a['id']=='r-coliseo'])==1, f'{W}: se pasaron {n0-n1} lugares al otro día ({[a["id"] for a in moved]})')
-        chk('Pasar a otro día' not in mvtxt(pg), f'{W}: vuelve al Modo Viaje')
-        chk('no queda nada por hoy' in mvtxt(pg), f'{W}: sin pendientes: "no queda nada por hoy"')
+        s0=S(pg); pg.click('.mvrecalc .btn'); pg.wait_for_timeout(700)
+        chk(not pg.evaluate("document.querySelector('#dlgback').classList.contains('open')") and 'no se pasan visitas a otro día' in pg.evaluate("document.querySelector('#toast').textContent"), f'{W}: en la simulación avisa que no entra pero no ofrece mover visitas')
+        chk(json.dumps(S(pg)['assign'], sort_keys=True) == json.dumps(s0['assign'], sort_keys=True) and 'Pasar a otro día' not in mvtxt(pg), f'{W}: el itinerario real no cambia')
         # finalizar (sin pendientes: directo al resumen)
         pg.evaluate("App.simTime('09:30')")
         pg.click('text=Finalizar el día'); pg.wait_for_timeout(500)
+        if pg.evaluate("document.querySelector('#dlgback').classList.contains('open')"): pg.click('#dlgYes'); pg.wait_for_timeout(500)
         tx=mvtxt(pg); chk('Día terminado' in tx and re.search(r'Hiciste \d+ de \d+', tx), f'{W}: resumen del día: {re.findall(r"Hiciste[^.]*", tx)}')
         if W==390: pg.screenshot(path='/tmp/h8/s/v35_mv_fin.png')
         pg.click('text=Reabrir el día'); pg.wait_for_timeout(400)
@@ -132,8 +127,29 @@ with sync_playwright() as p:
         chk('Día terminado' not in mvtxt(pg), f'{W}: "Seguir" no finaliza')
         pg.click('text=Finalizar el día'); pg.wait_for_timeout(400); pg.click('#dlgYes'); pg.wait_for_timeout(500)
         tx=mvtxt(pg); chk('Día terminado' in tx and 'Hiciste 0 de 5' in tx and 'Quedaron sin visitar' in tx and pg.locator('.mvrow.muted').count()==5, f'{W}: resumen con 5 sin visitar')
+        chk(pg.locator('text=Pasarlos a otro día').count()==0, f'{W}: en la simulación no se ofrece pasar visitas a otro día')
+        pg.close()
+
+        # ---------- B3. mover visitas a otro día (Modo Viaje real: 22:30 en Roma del día 1) ----------
+        pg,errs=mk(b,W,H,mobile=mob)
+        pg.clock.set_fixed_time(datetime.datetime(2027,1,19,21,30,tzinfo=datetime.timezone.utc)); base(pg)
+        pg.evaluate("App.mv()"); pg.wait_for_timeout(900)
+        pg.click('.mvrecalc .btn'); pg.wait_for_timeout(700)
+        chk(pg.evaluate("document.querySelector('#dlgback').classList.contains('open')") and 'No entra todo hoy' in pg.locator('#dlg').inner_text(), f'{W}: (real) avisa que no entra todo hoy')
+        pg.click('#dlgYes'); pg.wait_for_timeout(500)
+        chk('Pasar a otro día' in mvtxt(pg) and pg.locator('.mvday').count()>=3, f'{W}: (real) ofrece días ({pg.locator(".mvday").count()})')
+        s0=S(pg); n0=len([a for a in s0['assign'] if a['day']==0])
+        pg.click('.mvday >> nth=0'); pg.wait_for_timeout(700)
+        s1=S(pg); n1=len([a for a in s1['assign'] if a['day']==0]); moved=[a for a in s1['assign'] if a['day']==1 and a['id']!='r-espana']
+        chk(n1<n0 and len(moved)>=1 and len([a for a in s1['assign'] if a['id']=='r-coliseo'])==1, f'{W}: (real) se pasaron {n0-n1} lugares al otro día ({[a["id"] for a in moved]})')
+        pg.close()
+        pg,errs=mk(b,W,H,mobile=mob)
+        pg.clock.set_fixed_time(datetime.datetime(2027,1,19,21,30,tzinfo=datetime.timezone.utc)); base(pg)
+        pg.evaluate("App.mv()"); pg.wait_for_timeout(900)
+        pg.click('text=Finalizar el día'); pg.wait_for_timeout(400); pg.click('#dlgYes'); pg.wait_for_timeout(500)
         pg.click('text=Pasarlos a otro día'); pg.wait_for_timeout(400); pg.click('.mvday >> nth=1'); pg.wait_for_timeout(600)
-        s=S(pg); chk(len([a for a in s['assign'] if a['day']==2])==5 and not [a for a in s['assign'] if a['day']==0], f'{W}: pasó los 5 al día elegido')
+        s=S(pg); chk(len([a for a in s['assign'] if a['day']==2])==5 and not [a for a in s['assign'] if a['day']==0], f'{W}: (real) pasó los 5 al día elegido')
+        chk(not [e for e in errs if 'PAGEERR' in e], f'{W}: sin errores de página {errs[:2]}')
         pg.close()
 
         # ---------- C. Día libre y sin lugares ----------

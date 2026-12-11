@@ -10,6 +10,7 @@
 import { S } from './state.js';
 import { journeys } from './trip.js';
 import { hm, fmt } from './utils.js';
+import { tzOf, instantOf } from './tz.js';
 
 export const BUF_BEFORE = 180;   // minutos antes de la salida en los que no se arma nada
 export const BUF_AFTER = 120;    // minutos después de la llegada en los que no se arma nada
@@ -39,7 +40,9 @@ export function arrDateOf(p, t) {
 export const hasData = t => !!(t && !t.skip && TIME.test(t.depT || '') && TIME.test(t.arrT || ''));
 export function errorOf(p, t) {
   if (!hasData(t)) return 'Falta la hora de salida o la de llegada.';
-  return (arrDateOf(p, t) + 'T' + fmt(hm(t.arrT))) <= (p.from.end + 'T' + fmt(hm(t.depT))) ? 'La llegada tiene que ser después de la salida.' : null;
+  // la salida es hora de la ciudad de origen y la llegada hora de la de destino: se comparan como instantes (Madrid 19:00 → Lisboa 18:20 es un viaje de 1 h 20)
+  const dep = instantOf(p.from.end, hm(t.depT), tzOf(p.from.city)), arr = instantOf(arrDateOf(p, t), hm(t.arrT), tzOf(p.to.city));
+  return arr <= dep ? 'La llegada tiene que ser después de la salida.' : null;
 }
 // 'ok': cargado y válido · 'skip': omitido · 'none': todavía sin cargar
 export function statusOf(p) {

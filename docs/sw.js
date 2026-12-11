@@ -4,7 +4,7 @@
    · lo que ya miraste: pedacitos del mapa, fotos y los datos de las fichas (solo lo que se abre, nunca descargas masivas).
    Lo que NO guarda: cotizaciones, rutas ni búsquedas de direcciones (van directo a internet).
    Los tres valores marcados con guiones bajos (versión y listas de archivos) los completa el armado (scripts/build-docs.mjs). */
-const VERSION = "43";
+const VERSION = "44";
 const SHELL = 'et-shell-' + VERSION;                 // lo propio de esta versión
 const EXT = 'et-ext-v1';                             // código de terceros con versión fija (MapLibre)
 const MAP = 'et-map-v1', IMG = 'et-img-v1', API = 'et-api-v1';
@@ -19,8 +19,8 @@ const FILES = [
  "manifest.webmanifest",
  "logo-512.jpg",
  "fonts/plus-jakarta-sans-latin-wght-normal.woff2",
- "style.css?v=43",
- "app.js?v=43",
+ "style.css?v=44",
+ "app.js?v=44",
  "fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2",
  "legal/acerca.html",
  "legal/datos.js",

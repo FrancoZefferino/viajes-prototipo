@@ -26,10 +26,15 @@ export function cleanLive(raw) {
   for (const [k, v] of plain(raw.ended)) if (KEY.test(k) && v === true && room()) out.ended[k] = true; else dropped++;
   for (const [k, v] of plain(raw.last)) if (KEY.test(k) && typeof v === 'string' && v.length < 80 && room()) out.last[k] = v; else dropped++;
   for (const [k, v] of plain(raw.order)) if (KEY.test(k) && Array.isArray(v) && v.length <= 200 && v.every(x => typeof x === 'string' && x.length < 80) && room()) out.order[k] = v; else dropped++;
+  // eta: { 'tramo:día': { idLugar: [llegada, inicio, fin, motivo], _t: hora del recálculo } } (lo que arma liveRecalc: números, y un texto con el motivo si no entra)
   for (const [k, v] of plain(raw.eta)) {
     if (!KEY.test(k) || !v || typeof v !== 'object' || Array.isArray(v)) { dropped++; continue; }
     const e = {};
-    for (const [r, a] of Object.entries(v)) if (r.length < 80 && Array.isArray(a) && a.length <= 8 && a.every(x => x == null || typeof x === 'number' || typeof x === 'boolean')) e[r] = a;
+    for (const [r, a] of Object.entries(v)) {
+      if (r === '_t') { if (typeof a === 'number' && isFinite(a) && a >= 0 && a <= 1440) e._t = a; else dropped++; continue; }
+      if (r.length < 80 && Array.isArray(a) && a.length <= 8 && a.every(x => x == null || typeof x === 'boolean' || (typeof x === 'number' && isFinite(x)) || (typeof x === 'string' && x.length <= 120))) e[r] = a;
+      else dropped++;
+    }
     if (room()) out.eta[k] = e;
   }
   return { out, dropped };

@@ -1,0 +1,38 @@
+// =====================================================================
+// ZONAS HORARIAS: cada ciudad tiene su zona IANA; las horas de las reservas son hora de allá.
+// Para medir cuánto falta o si un traslado es posible, la hora de cada ciudad se pasa a un instante absoluto (milisegundos),
+// que vale igual desde Uruguay, París o Londres. Para mostrar se sigue usando la hora local de la ciudad.
+// =====================================================================
+export const TZ = { paris: 'Europe/Paris', roma: 'Europe/Rome', londres: 'Europe/London', madrid: 'Europe/Madrid', barcelona: 'Europe/Madrid', venecia: 'Europe/Rome', berlin: 'Europe/Berlin',
+  praga: 'Europe/Prague', viena: 'Europe/Vienna', lisboa: 'Europe/Lisbon', munich: 'Europe/Berlin' };
+export const tzOf = city => TZ[city] || null;
+const pad = n => String(n).padStart(2, '0');
+const DTF = {};
+function dtf(tz) {
+  if (!DTF[tz]) DTF[tz] = new Intl.DateTimeFormat('en-CA', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  return DTF[tz];
+}
+function wall(ms, tz) {
+  const o = {};
+  for (const p of dtf(tz).formatToParts(new Date(ms))) o[p.type] = p.value;
+  return { y: +o.year, mo: +o.month, d: +o.day, h: +o.hour % 24, mi: +o.minute, s: +o.second };
+}
+// Fecha (YYYY-MM-DD) y minutos del día en esa zona (sin zona: la del dispositivo)
+export function partsAt(ms, tz) {
+  if (!tz) { const d = new Date(ms); return { date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, min: d.getHours() * 60 + d.getMinutes() }; }
+  const w = wall(ms, tz);
+  return { date: `${w.y}-${pad(w.mo)}-${pad(w.d)}`, min: w.h * 60 + w.mi };
+}
+// Diferencia en minutos entre la hora de pared de esa zona y UTC, en ese instante
+function offsetMin(ms, tz) {
+  const w = wall(ms, tz);
+  return (Date.UTC(w.y, w.mo - 1, w.d, w.h, w.mi, w.s) - Math.floor(ms / 1000) * 1000) / 60000;
+}
+// Fecha y minutos locales de una ciudad → instante absoluto (ms). Los minutos pueden pasar de 1440 (llegada al día siguiente).
+export function instantOf(date, min, tz) {
+  const [y, mo, d] = String(date).split('-').map(Number);
+  if (!tz) return new Date(y, mo - 1, d, 0, min).getTime();
+  const guess = Date.UTC(y, mo - 1, d, 0, min);
+  const t1 = guess - offsetMin(guess, tz) * 60000;
+  return guess - offsetMin(t1, tz) * 60000;
+}

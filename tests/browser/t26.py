@@ -76,7 +76,9 @@ with sync_playwright() as p:
     pg.evaluate("App.mvEnd()"); pg.wait_for_timeout(300)
     if pg.evaluate("document.querySelector('#dlgback').classList.contains('open')"): pg.evaluate("App.dlg(true)"); pg.wait_for_timeout(500)
     mid = S(pg)
-    chk(mid['assign'] != before['assign'] or mid['live']['ended'], '18: (control) durante la simulación el estado cambia')
+    sp = (mid['live'].get('sim') or {}).get('parts') or {}
+    chk(sp.get('ended') and any(v == 'done' for v in sp.get('marks', {}).values()), '18: (control) lo simulado queda dentro de la simulación', mid['live'])
+    chk(json.dumps(mid['assign'], sort_keys=True) == before_assign and not mid['live'].get('ended') and not mid['live'].get('marks'), '18/31: durante la simulación el viaje real (visitas y progreso) no cambia, ni siquiera «pasar a otro día»')
     # cerrar y reabrir la app en medio de la simulación: sigue la simulación y el viaje real no se tocó todavía
     pg.reload(); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(1200)
     pg.evaluate("App.simStop()"); pg.wait_for_timeout(700)

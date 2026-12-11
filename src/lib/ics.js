@@ -2,8 +2,7 @@
 // «AGREGAR AL CALENDARIO»: arma un archivo .ics (el formato que abren Calendario de Apple, Google Calendar y Outlook).
 // Cada evento va con la zona horaria de la ciudad (la hora de la entrada es hora de allá).
 // =====================================================================
-const TZ = { paris: 'Europe/Paris', roma: 'Europe/Rome', londres: 'Europe/London', madrid: 'Europe/Madrid', barcelona: 'Europe/Madrid', venecia: 'Europe/Rome', berlin: 'Europe/Berlin',
-  praga: 'Europe/Prague', viena: 'Europe/Vienna', lisboa: 'Europe/Lisbon', munich: 'Europe/Berlin' };
+import { TZ } from './tz.js';
 const pad = n => String(n).padStart(2, '0');
 const esc = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 // Las líneas del .ics no pasan de 75 bytes (no de caracteres: una «ó» ocupa 2): lo que sobra sigue en la línea siguiente, con un espacio adelante.

@@ -90,6 +90,15 @@ function cleanBudget(b) {
 export function upgradeTickets(tickets) {
   return (Array.isArray(tickets) ? tickets : []).filter(t => t && typeof t === 'object').map(t => (t.pv === 2 ? t : { ...t, price: typeof t.price === 'number' && isFinite(t.price) && t.price > 0 ? t.price : null, pv: 2 }));
 }
+// Modo Viaje guardado: una simulación hecha con la v40/v41 guardaba una foto del progreso real (se vuelve a ese progreso); y una simulación
+// abandonada hace más de 12 horas se descarta
+function migrateLive(l) {
+  if (!l || typeof l !== 'object' || Array.isArray(l)) return l;
+  const sn = l.sim && l.sim.snap;
+  if (sn) { const out = { ...l, sim: null }; for (const k of ['marks', 'ended', 'order', 'eta', 'last']) out[k] = (sn.live && sn.live[k]) || {}; return out; }
+  if (l.sim && !(Date.now() - l.sim.at < 12 * 3600 * 1000)) return { ...l, sim: null };
+  return l;
+}
 // Lo guardado (de este viaje o de otro) → estado completo, con lo que faltara de versiones anteriores
 function normalize(o) {
   const base = freshState();
@@ -98,7 +107,7 @@ function normalize(o) {
   return { ...base, ...o, prefs: cleanPrefs(o.prefs), cityPrefs,
     trip: migrateTrip(o.trip, base.trip), filters: { ...base.filters, ...(o.filters || {}) },
     autoPrefs: cleanAuto(o.autoPrefs, base.autoPrefs), budget: cleanBudget(o.budget),
-    tickets: upgradeTickets(o.tickets), limits: cleanLimits(o.limits),
+    tickets: upgradeTickets(o.tickets), limits: cleanLimits(o.limits), live: migrateLive(o.live) || base.live,
     favs: Array.isArray(o.favs) ? o.favs.filter(x => typeof x === 'string') : [], myPlaces: Array.isArray(o.myPlaces) ? o.myPlaces : [], notes: o.notes && typeof o.notes === 'object' && !Array.isArray(o.notes) ? o.notes : {},
     // una sola vez: los restaurantes pasan a estar ocultos (como las caminatas)
     ...(o.restOff ? {} : { restOff: true, filters: { ...base.filters, ...(o.filters || {}), restaurante: false } }) };
@@ -205,7 +214,7 @@ function setS(next) { for (const k of Object.keys(S)) delete S[k]; Object.assign
 function readSlot(id) { try { const raw = localStorage.getItem(SLOT(id)); return raw ? normalize(JSON.parse(raw)) : null; } catch (e) { return null; } }
 function dropSlot(id) { try { localStorage.removeItem(SLOT(id)); } catch (e) { /* ignorar */ } }
 // El viaje abierto queda guardado en su lugar (para poder volver a abrirlo). Lleva la hora: si queda una copia principal vieja, gana esta
-function park() { return put(SLOT(REG.active), JSON.stringify({ ...S, tid: REG.active, ts: Date.now() })); }
+function park() { return put(SLOT(REG.active), JSON.stringify({ ...S, ...(S.live && S.live.sim ? { live: { ...S.live, sim: null } } : {}), tid: REG.active, ts: Date.now() })); }   // una simulación del Modo Viaje no sale del viaje que se está viendo
 // Después de confirmar un cambio de viaje: el viaje que quedó abierto pasa a la copia principal; si no se pudo, su copia aparte queda como respaldo
 function settle(id) { if (writeKey()) dropSlot(id); }
 
@@ -259,6 +268,7 @@ export function renameTrip(id, name) {
 export function duplicateTrip(id, name = '') {
   const src = tripState(id); if (!src) return false;
   const nid = newTripId(), copy = { ...JSON.parse(JSON.stringify(src)), tid: nid, ts: Date.now() };
+  if (copy.live && copy.live.sim) copy.live.sim = null;   // la copia nace sin simulación
   if (!put(SLOT(nid), JSON.stringify(copy))) return failed();
   const list = REG.list.map(t => ({ ...t })); list.splice(list.findIndex(t => t.id === id) + 1, 0, { id: nid, name });
   if (!commitReg({ active: REG.active, list })) { dropSlot(nid); return failed(); }

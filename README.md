@@ -18,6 +18,14 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
 
+## Qué hay de nuevo en la v44 (Modo Viaje)
+
+Corrige las incidencias 11, 18/31 y 32.
+
+- **La simulación tiene su propio estado.** Lo que marcás, saltás, terminás o recalculás en «Probar el Modo Viaje» queda dentro de la simulación; tu itinerario y tu progreso real no se tocan, y al terminar se descarta sin pisar nada de lo que hayas hecho de verdad en el medio (agregar visitas, cargar entradas, cambiar fechas). Dentro de la simulación no se pasan visitas a otro día (avisa). Una simulación que quedó abierta se cierra sola a las 12 h, y una de la v40/v41 vuelve al progreso real de antes. Duplicar o cambiar de viaje nunca lleva la simulación.
+- **Zonas horarias.** La hora de cada reserva se mide en la zona de su ciudad: «Próxima reserva» y el Modo Viaje dicen lo mismo desde Uruguay, París o Londres (a las 10:00 en Montevideo, una reserva de las 15:00 en París está a 2 h, no a 5), y «hoy» es el día de la ciudad donde estás. Un traslado entre zonas es válido si llega después de salir de verdad (Madrid 19:00 → Lisboa 18:20 es un vuelo de 1 h 20).
+- **La copia de seguridad conserva todo el Modo Viaje**: los horarios recalculados con su motivo («Cerrado») y la hora del recálculo. Lo que se descarta se cuenta. Hay una prueba de ida y vuelta que compara el viaje exportado con el restaurado.
+
 ## Qué hay de nuevo en la v43 (planificación)
 
 Corrige las incidencias 12, 19 y 20 (la 08 quedó resuelta en la v42).
