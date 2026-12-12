@@ -69,6 +69,7 @@ const CLASE_PERDIDA = /desaparecid|demolid|destruid|\blost\b|destroyed|demolishe
 const EDIFICIOS = ['palacio', 'castillo', 'iglesia', 'torre', 'museo', 'teatro', 'estadio', 'zoo', 'cementerio'];   // un edificio «desaparecido» ya no está; una muralla o unas ruinas «desaparecidas» (Muro de Berlín) suelen conservar partes
 // Una clase llamada «ciudad romana», «colonia», «municipium», «ciudad antigua»… dice que el lugar ES una ciudad aunque también cuelgue de «sitio arqueológico» (Lutecia, Barcino, Londinium).
 const CLASE_CIUDAD = /^((ciudad|city|town)\b(?!\s+(hall|gate|walls?|park|museum|square|cent(er|re)|palace|library|tower|bridge|church|de la\b))|(colonia|colony|municipium|municipio|municipality|polis|asentamiento|settlement|capital|pueblo|village)\b)/i;
+const PEAJE = ['puente', 'calle'];
 const VISITABLES = new Set(GRUPOS.flatMap(([, qs]) => qs));
 const FUERTES = new Set(GRUPOS.filter(([t]) => TIPOS_FUERTES.includes(t)).flatMap(([, qs]) => qs));
 // las clases madre de una clase concreta (más ella misma, si es de las que valen por su propio número)
@@ -191,6 +192,7 @@ export function fusionar(imp, mano) {
 const BASURA = /desambiguaci|disambiguation|wikimedia|wikipedia/i;
 export function descripcion(fila, tipo, ciudadNombre, clases) {
   let d = (fila.desEs || '').trim();
+  if (d && fila.desEn && normalizar(d) === normalizar(fila.desEn)) d = '';   // el «español» de Wikidata a veces es una copia del inglés («cultural property in Seville, Spain»)
   if (d && !BASURA.test(d) && normalizar(d) !== normalizar(fila.nombre)) {
     d = mayuscula(d);
     if (d.length > 160) { const i = d.lastIndexOf(' ', 157); d = d.slice(0, i > 60 ? i : 157) + '…'; }
@@ -210,7 +212,7 @@ export function aFila({ fila, tipo, forzado }, ciudad, clases, osm) {
   let { open, close, closed, price } = est, marcas = 'v';
   const h = el && parseHorario(el.t.opening_hours);
   if (h) ({ open, close, closed } = h); else marcas = 'h' + marcas;
-  const c = el && parseCobro(el.t, ciudad.moneda || 'EUR');
+  const c = el && !PEAJE.includes(tipo) && parseCobro(el.t, ciudad.moneda || 'EUR');   // el «charge» de un puente o una calle es el peaje de los autos, no una entrada
   if (c && c.price != null) {
     if (ciudad.aEur && c.price > 0) { price = Math.max(1, Math.round(c.price * ciudad.aEur)); marcas = marcas.replace('v', 'pv'); }   // monto en otra moneda: pasado a euros a ojo, así que queda como estimado
     else price = c.price;

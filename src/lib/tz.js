@@ -6,7 +6,7 @@
 export const TZ = { paris: 'Europe/Paris', roma: 'Europe/Rome', londres: 'Europe/London', madrid: 'Europe/Madrid', barcelona: 'Europe/Madrid', venecia: 'Europe/Rome', berlin: 'Europe/Berlin',
   praga: 'Europe/Prague', viena: 'Europe/Vienna', lisboa: 'Europe/Lisbon', munich: 'Europe/Berlin',
   milan: 'Europe/Rome', niza: 'Europe/Paris', salzburgo: 'Europe/Vienna',
-  // v58 · 49 ciudades más
+  // v57.1 · 49 ciudades más
   amsterdam: 'Europe/Amsterdam', florencia: 'Europe/Rome', budapest: 'Europe/Budapest', estambul: 'Europe/Istanbul', edimburgo: 'Europe/London', atenas: 'Europe/Athens',
   sevilla: 'Europe/Madrid', oporto: 'Europe/Lisbon', copenhague: 'Europe/Copenhagen', estocolmo: 'Europe/Stockholm', cracovia: 'Europe/Warsaw', dubrovnik: 'Europe/Zagreb',
   dublin: 'Europe/Dublin', brujas: 'Europe/Brussels', napoles: 'Europe/Rome', granada: 'Europe/Madrid', bruselas: 'Europe/Brussels', lucerna: 'Europe/Zurich',

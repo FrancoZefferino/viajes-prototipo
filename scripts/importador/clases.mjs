@@ -38,7 +38,7 @@ export const NO_VISITABLE = ['Q55488', 'Q928830', 'Q1248784', 'Q3918', 'Q3914', 
 export const DENEGAR_CLASE = ['Q11691', 'Q475000', 'Q7309637', 'Q22687', 'Q2897058', 'Q896525', 'Q66344', 'Q18761864'];
 NO_VISITABLE.push(...DENEGAR_CLASE);
 
-// v58 · Wikidata a veces le pone a un edificio famoso una clase «no visitable» de más (una catedral que además es «sede episcopal», un castillo que también es «escuela militar»,
+// v57.1 · Wikidata a veces le pone a un edificio famoso una clase «no visitable» de más (una catedral que además es «sede episcopal», un castillo que también es «escuela militar»,
 // un alcázar que cuelga de «ciudad»). Reglas: (1) una clase MIXTA (que tiene algo visitable y algo no visitable) es un tropiezo de Wikidata y no veta;
 // (2) una clase PURA «no visitable» veta, salvo que el lugar tenga además una clase propia de edificio o sitio (TIPOS_FUERTES) y la pura sea de las blandas
 // (estación, universidad, asentamiento, barrio, evento…); (3) las que dicen que el lugar ES otra cosa (NO_ES_UN_LUGAR: ciudad, país, persona, película…) vetan siempre.

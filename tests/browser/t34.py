@@ -90,7 +90,7 @@ with sync_playwright() as p:
         chk(r['imgs'] and all(i[1]==96 and i[0]=='logo-96.png' for i in r['imgs'] if i[0]), f'6 {W}: logo del encabezado es el nuevo (96 px)', r['imgs'])
         pg.evaluate("App.tab('profile')"); pg.wait_for_timeout(400)
         t=pg.locator('#pbody').inner_text()
-        chk('Belanco · versión 56' in t and 'Easy Tripsy' not in t and 'Acerca de Belanco' in t, f'6 {W}: Perfil muestra Belanco · versión 56')
+        chk('Belanco · versión 57.1' in t and 'Easy Tripsy' not in t and 'Acerca de Belanco' in t, f'6 {W}: Perfil muestra Belanco · versión 57.1')
         pg.close()
     # páginas legales: el correo se arma con datos.js y queda como enlace
     for name in ('acerca','terminos','privacidad'):

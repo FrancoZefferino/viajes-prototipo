@@ -1,0 +1,174 @@
+# v57.1 · 50 ciudades más: selector con buscador (63 ciudades) y, en cada ciudad nueva, mapa, ficha con aviso, moneda, plan automático y velocidad.
+import sys, json, re, subprocess; sys.path.insert(0, '/tmp/h8')
+from h import *
+from playwright.sync_api import sync_playwright
+REPO = '/home/claude/viajes-prototipo'
+OK = lambda m: print('OK  ', m)
+def FAIL(m): print('FALLA', m)
+def chk(c, m, x=None): (OK if c else FAIL)(m + ('' if c or x is None else '  >>> ' + str(x)[:300]))
+def sec(nombre):
+    def deco(fn):
+        try: fn()
+        except Exception as e: FAIL(f'«{nombre}»: la sección se interrumpió: ' + str(e).strip().splitlines()[0][:160])
+    return deco
+def S(pg): return json.loads(pg.evaluate("localStorage.getItem('viajes-v4')"))
+def filas(city):
+    out = subprocess.run(['node', '-e', f"import('{REPO}/src/data/gen/{city}.js').then(m => console.log(JSON.stringify(m.GEN)))"], capture_output=True, text=True).stdout
+    return json.loads(out)
+def gen(pg):
+    pg.evaluate("window.__WZ_MS = 4500"); pg.evaluate('App.wizard()'); pg.wait_for_timeout(500); pg.click('#wgo'); pg.wait_for_timeout(600)
+def waitplan(pg):
+    pg.wait_for_selector('#thinking', state='detached', timeout=120000); pg.wait_for_timeout(800)
+    for _ in range(4):
+        if pg.evaluate("document.querySelector('#dlgback').classList.contains('open')"): pg.click('#dlgNo'); pg.wait_for_timeout(500)
+    pg.wait_for_timeout(1500)
+CITIES_JS = open(REPO + '/src/data/cities.js').read()
+LISTAS = re.findall(r"\{ id: '([a-z]+)',\s+name: '([^']+)',\s+country: '([^']+)',\s+ready: (true|false)", CITIES_JS)
+LISTAS_OK = [(i, n, c) for i, n, c, r in LISTAS if r == 'true']
+VIEJAS13 = ['madrid', 'barcelona', 'berlin', 'munich', 'roma', 'milan', 'venecia', 'lisboa', 'paris', 'niza', 'praga', 'viena', 'salzburgo']
+NUEVAS = [i for i, n, c in LISTAS_OK if i not in VIEJAS13]
+NOMBRE = {i: n for i, n, c in LISTAS_OK}
+tiempos = {}
+TOTAL = len(LISTAS_OK)
+
+with sync_playwright() as p:
+    b = browser(p)
+
+    # ---------- A. el selector de ciudades con buscador ----------
+    @sec('A · buscador del selector')
+    def _():
+        chk(TOTAL == 63 and len(NUEVAS) == 50, f'A: la lista tiene {TOTAL} ciudades listas, 50 de ellas nuevas en la v57.1', (TOTAL, len(NUEVAS)))
+        for W in (390, 1280):
+            pg, errs = mk(b, W, 844 if W < 600 else 800, W < 600)
+            setup(pg, 'paris', '2027-03-10', '2027-03-13')
+            pg.evaluate("App.newTrip()"); pg.wait_for_timeout(600)
+            vis = lambda: pg.evaluate("[...document.querySelectorAll('#citygrid .city')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.querySelector('b').textContent)")
+            chk(len(vis()) == TOTAL, f'{W} · A: el selector muestra las {TOTAL} ciudades', len(vis()))
+            chk(pg.locator('#citysearch').count() == 1, f'{W} · A: hay un buscador arriba de la lista')
+            chk(pg.evaluate("getComputedStyle(document.querySelector('#cityempty')).display") == 'none', f'{W} · A: el aviso «no encontramos» está oculto al abrir')
+            pg.fill('#citysearch', 'lon'); pg.wait_for_timeout(150)
+            chk(vis() == ['Londres'], f'{W} · A: «lon» deja solo Londres', vis())
+            pg.fill('#citysearch', 'amsterdam'); pg.wait_for_timeout(150)
+            chk(vis() == ['Ámsterdam'], f'{W} · A: «amsterdam» (sin tilde) encuentra Ámsterdam', vis())
+            pg.fill('#citysearch', 'SAN SEB'); pg.wait_for_timeout(150)
+            chk(vis() == ['San Sebastián'], f'{W} · A: «SAN SEB» (mayúsculas) encuentra San Sebastián', vis())
+            for pais in ('Italia', 'Alemania', 'Polonia', 'Países Bajos'):
+                esperadas = sorted(n for i, n, c in LISTAS_OK if c == pais)
+                pg.fill('#citysearch', pais.lower().replace('í', 'i')); pg.wait_for_timeout(150)
+                chk(sorted(vis()) == esperadas, f'{W} · A: buscar el país «{pais}» deja sus {len(esperadas)} ciudades', sorted(vis()))
+            pg.fill('#citysearch', 'zzzz'); pg.wait_for_timeout(150)
+            chk(vis() == [] and pg.evaluate("getComputedStyle(document.querySelector('#cityempty')).display") != 'none', f'{W} · A: sin coincidencias se avisa «No encontramos esa ciudad»', vis())
+            pg.fill('#citysearch', ''); pg.wait_for_timeout(150)
+            chk(len(vis()) == TOTAL and pg.evaluate("getComputedStyle(document.querySelector('#cityempty')).display") == 'none', f'{W} · A: al borrar el texto vuelven todas', len(vis()))
+            pg.fill('#citysearch', 'kotor'); pg.wait_for_timeout(150)
+            pg.click('#citygrid .city:not([hidden])'); pg.wait_for_timeout(700)
+            t = pg.locator('#modal').inner_text() if pg.locator('#modal.open').count() else ''
+            chk('Kotor' in t, f'{W} · A: tocar la ciudad filtrada abre el calendario de Kotor', t[:160])
+            chk(not errs, f'{W} · A: sin errores de página', errs[:2])
+            pg.close()
+
+    # ---------- A2. explorar ciudades sin viaje (menú de arriba) y primera pantalla ----------
+    @sec('A2 · explorar sin viaje')
+    def _():
+        for W in (390, 1280):
+            pg, errs = mk(b, W, 844 if W < 600 else 800, W < 600)
+            pg.goto('http://localhost:5240/'); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(1300)
+            if pg.locator('#modal.open').count():
+                chk(pg.locator('#citysearch').count() == 1, f'{W} · A2: la primera pantalla de bienvenida también trae el buscador')
+                pg.evaluate("App.close()"); pg.wait_for_timeout(400)
+            pg.click('[data-cityname]'); pg.wait_for_timeout(400)
+            txt = pg.locator('#modal').inner_text()
+            chk('Explorar una ciudad' in txt, f'{W} · A2: el botón de la ciudad abre «Explorar una ciudad»', txt[:80])
+            filasv = lambda: pg.evaluate("[...document.querySelectorAll('#citylist .legrow')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.querySelector('b').textContent)")
+            chk(len(filasv()) == TOTAL, f'{W} · A2: la lista tiene las {TOTAL} ciudades', len(filasv()))
+            chk(pg.locator('#citysearch').count() == 1, f'{W} · A2: con buscador')
+            pg.fill('#citysearch', 'estambul'); pg.wait_for_timeout(150)
+            chk(filasv() == ['Estambul'], f'{W} · A2: «estambul» deja solo Estambul', filasv())
+            pg.click('#citylist .legrow:not([hidden])'); pg.wait_for_timeout(1000)
+            nom = pg.evaluate("document.querySelector('[data-cityname]').innerText").strip()
+            chk(pg.locator('#modal.open').count() == 0 and nom.startswith('Estambul'), f'{W} · A2: elegir Estambul cambia la ciudad del mapa y cierra la ventana', nom)
+            chk(S(pg).get('onboarded') in (False, None), f'{W} · A2: sigue sin viaje (explorar no lo crea)')
+            n_mk = pg.evaluate("document.querySelectorAll('.mk').length")
+            chk(n_mk >= 30, f'{W} · A2: el mapa de Estambul dibuja {n_mk} marcadores', n_mk)
+            chk(not errs, f'{W} · A2: sin errores de página', errs[:2])
+            pg.close()
+
+    # ---------- B. cada ciudad nueva: mapa, ficha con aviso, moneda, plan automático ----------
+    for city in NUEVAS:
+        @sec(f'B · {city}')
+        def _(city=city):
+            rows = filas(city)
+            W = 390
+            pg, errs = mk(b, W, 844, True)
+            setup(pg, city, '2027-03-10', '2027-03-13')
+            nom = NOMBRE.get(city, city)
+            sym = '£' if city in ('londres', 'edimburgo') else '€'
+            chk(len(rows) >= 20, f'{city} · B: el archivo de datos tiene {len(rows)} lugares importados (≥ 20)')
+            n_mk = pg.evaluate("document.querySelectorAll('.mk').length")
+            chk(n_mk >= min(40, len(rows) // 2), f'{city} · B: el mapa dibuja {n_mk} marcadores', n_mk)
+            nombre_ciudad = pg.evaluate("document.querySelector('[data-cityname]') ? document.querySelector('[data-cityname]').innerText.trim() : ''")
+            chk(nombre_ciudad.startswith(nom), f'{city} · B: el botón de arriba dice «{nom}»', nombre_ciudad)
+            est = [r for r in rows if r[12] and re.search(r'[hpv]', r[12])]
+            real = [r for r in rows if not (r[12] and re.search(r'[hpv]', r[12]))]
+            if est:
+                r = est[0]
+                pg.evaluate(f"App.open('wd-{r[0]}')"); pg.wait_for_timeout(700)
+                ok = pg.locator('#modal.open').count() == 1
+                chk(ok, f'{city} · B: la ficha de «{r[2]}» se abre', pg.evaluate("document.querySelector('#modal') && document.querySelector('#modal').className"))
+                if ok:
+                    t = pg.locator('#modal').inner_text()
+                    chk(r[2] in t, f'{city} · B: la ficha muestra el nombre «{r[2]}»')
+                    chk('Aviso' in t and 'estimad' in t, f'{city} · B: la ficha avisa que hay datos estimados', t[-260:])
+                    chk(r[11] and r[11][:20] in t, f'{city} · B: la ficha muestra la descripción en español', t[:200])
+                pg.evaluate("App.close()"); pg.wait_for_timeout(300)
+            if real:
+                r = real[0]
+                pg.evaluate(f"App.open('wd-{r[0]}')"); pg.wait_for_timeout(700)
+                t = pg.locator('#modal').inner_text() if pg.locator('#modal.open').count() else ''
+                chk('Aviso:' not in t, f'{city} · B: «{r[2]}» (horario y precio de OpenStreetMap) no lleva el aviso', t[-200:])
+                pg.evaluate("App.close()"); pg.wait_for_timeout(300)
+            # moneda: las ofertas de entrada de un lugar con precio se ven con el símbolo de la ciudad (€ o £), con coma decimal, sin mezclar monedas
+            pagos = [r for r in rows if r[10] and r[10] > 0]
+            if pagos:
+                r = pagos[0]
+                pg.evaluate(f"App.compare('wd-{r[0]}')"); pg.wait_for_timeout(700)
+                abierto = pg.locator('#modal.open').count() == 1
+                chk(abierto, f'{city} · B: se abre el comparador de entradas de «{r[2]}»')
+                if abierto:
+                    t = pg.locator('#modal').inner_text().replace('\xa0', ' ')
+                    precios = [x.replace('\xa0', ' ') for x in pg.evaluate("[...document.querySelectorAll('#modal .offer .price')].map(e => e.textContent.trim())")]
+                    chk(len(precios) >= 3 and all(re.match(r'^' + re.escape(sym) + r' \d+,\d{2}$', x) for x in precios), f'{city} · B: las ofertas de «{r[2]}» se ven en {sym} con coma decimal', precios)
+                    chk(('£' not in t) if sym == '€' else ('€' not in t), f'{city} · B: el comparador no mezcla monedas', t[:200])
+                pg.evaluate("App.close()"); pg.wait_for_timeout(300)
+            ms = pg.evaluate("(() => { const a = performance.now(); App.filter('museo'); const b = performance.now(); App.filter('museo'); const c = performance.now(); return [b - a, c - b]; })()")
+            tiempos[city] = max(ms)
+            chk(max(ms) < 3000, f'{city} · B: redibujar el mapa tarda {max(ms):.0f} ms (límite de prueba 3000 ms; el iPhone es más lento)', ms)
+            gen(pg); waitplan(pg)
+            st = S(pg)
+            cnt = {}
+            for a in st['assign']: cnt[a['day']] = cnt.get(a['day'], 0) + 1
+            # una ciudad chica puede entrar entera en 3 días: el armado no inventa un cuarto día vacío
+            chk(len(cnt) >= 3 and all(v >= 2 for v in cnt.values()) and sum(cnt.values()) >= 12, f'{city} · B: el plan automático arma {len(cnt)} días con lugares {cnt}', cnt)
+            ids = {a['id'] for a in st['assign']}
+            chk(len(ids) == len(st['assign']), f'{city} · B: ningún lugar se repite en el plan')
+            n_wd = len([i for i in ids if i.startswith('wd-')])
+            chk(n_wd >= 1 if len(rows) >= 20 else True, f'{city} · B: el plan usa {n_wd} lugares importados de {len(ids)}')
+            chk(not errs, f'{city} · B: sin errores de página', errs[:3])
+            pg.close()
+
+    # ---------- C. en pantalla de escritorio también ----------
+    @sec('C · escritorio')
+    def _():
+        for city in ('londres', 'estambul', 'kotor'):
+            pg, errs = mk(b, 1280, 800, False)
+            setup(pg, city, '2027-03-10', '2027-03-12')
+            n_mk = pg.evaluate("document.querySelectorAll('.mk').length")
+            rows = filas(city)
+            chk(n_mk >= min(25, len(rows) - 3), f'1280 · C: {city} dibuja {n_mk} marcadores', n_mk)
+            pg.evaluate(f"App.open('wd-{rows[0][0]}')"); pg.wait_for_timeout(700)
+            chk(pg.locator('#modal.open').count() == 1, f'1280 · C: {city}: se abre la ficha de «{rows[0][2]}»')
+            chk(not errs, f'1280 · C: {city} sin errores de página', errs[:2])
+            pg.close()
+
+    print('TIEMPOS de redibujado (ms, máx de 2 filtros):', {k: round(v) for k, v in tiempos.items()})
+    b.close()

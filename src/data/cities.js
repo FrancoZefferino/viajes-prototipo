@@ -1,5 +1,5 @@
 // =====================================================================
-// Ciudades. Las que tienen ready: true tienen datos cargados (63 desde la v58); las demás aparecen
+// Ciudades. Las que tienen ready: true tienen datos cargados (63 desde la v57.1); las demás aparecen
 // como "próximamente". Para sumar una ciudad: cargar sus lugares, caminatas y
 // excursiones (como en roma.js) y registrarla en data/index.js, poner ready: true,
 // y completar viewbox/cc (para buscar el hotel por dirección).

@@ -51,7 +51,7 @@ const CITY_ART = {
   barcelona: ['Sagrada Família', 'Barcelona'], munich: ['Marienplatz', 'Munich'], berlin: ['Brandenburg Gate', 'Berlin'], venecia: ['Grand Canal (Venice)', 'Venice'],
   lisboa: ['Belém Tower', 'Lisbon'], praga: ['Charles Bridge', 'Prague'], viena: ['Schönbrunn Palace', 'Vienna'],
   milan: ['Milan Cathedral', 'Milan'], niza: ['Promenade des Anglais', 'Nice'], salzburgo: ['Hohensalzburg Fortress', 'Salzburg'],
-  // v58 · 49 ciudades más: un lugar emblemático (artículo de Wikipedia en inglés) y, si no tiene foto, la ciudad
+  // v57.1 · 49 ciudades más: un lugar emblemático (artículo de Wikipedia en inglés) y, si no tiene foto, la ciudad
   amsterdam: ['Canals of Amsterdam', 'Amsterdam'], florencia: ['Florence Cathedral', 'Florence'], budapest: ['Hungarian Parliament Building', 'Budapest'],
   estambul: ['Hagia Sophia', 'Istanbul'], edimburgo: ['Edinburgh Castle', 'Edinburgh'], atenas: ['Parthenon', 'Athens'], sevilla: ['Seville Cathedral', 'Seville'],
   oporto: ['Dom Luís I Bridge', 'Porto'], copenhague: ['Nyhavn', 'Copenhagen'], estocolmo: ['Gamla stan', 'Stockholm'], cracovia: ['Wawel Castle', 'Kraków'],

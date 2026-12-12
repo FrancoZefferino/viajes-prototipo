@@ -18,7 +18,7 @@ import { active as activeTransfers, pairs, recOf, setTransfer, arrDates, arrDate
 import { requestRoute, setOnUpdate, routeInfo, routeStatus, retryIn, forgetFail, routesReady, clearRoutes, flushRoutes, diagnostics } from './lib/routing.js';
 import { geocode, cleanPlace, kmBetween, searchStatus, FAR_KM } from './lib/search.js';
 import { diagText } from './lib/diag.js';
-import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, esc, distKm, clampQty, MAX_QTY } from './lib/utils.js';
+import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, coincide, esc, distKm, clampQty, MAX_QTY } from './lib/utils.js';
 import { loadPhotos, setPhotoCity, loadThumbs, thumbOf, cityPhotoOf, loadCityPhoto } from './lib/photos.js';
 import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity, setMe, flyMe, mapProblem } from './map.js';
 import { putFile, getFile, urlOf, delFiles, allKeys, forgetUrls, fileAgeMs, kindOfFile, sizeTxt, MAX_MB } from './lib/attach.js';
@@ -1971,7 +1971,7 @@ function openSettings() { openPrefs({ mode: 'settings' }); }
 // NT: el viaje nuevo que se está armando (todavía no reemplaza al actual). PICK: para qué se elige la ciudad.
 let NT = null, PICK = { ctx: 'new' };
 const legsFor = ctx => ctx === 'new' ? (NT ? NT.legs : []) : S.trip.legs;
-// Con muchas ciudades (63 desde la v58) se agrega un buscador por nombre o país; filtra mostrando y ocultando, sin volver a dibujar la lista.
+// Con muchas ciudades (63 desde la v57.1) se agrega un buscador por nombre o país; filtra mostrando y ocultando, sin volver a dibujar la lista.
 const citySearchBox = () => CITIES.filter(c => c.ready).length > 12
   ? `<div class="search" style="margin-top:8px"><input id="citysearch" type="search" placeholder="Buscar ciudad o país…" autocomplete="off" autocapitalize="off" aria-label="Buscar ciudad o país" oninput="App.cityFind(this.value)"></div>` : '';
 function openCityPicker(first, ctx = 'new') {
@@ -3503,9 +3503,8 @@ window.App = {
     applyInterestFilters(prof()); if (!save()) return; closeModal(true); goToCity(); refresh({ fit: true });
   },
   cityFind(v) {
-    const q = norm(String(v || '')).trim();
     let n = 0;
-    document.querySelectorAll('#citygrid .city, #citylist .legrow').forEach(el => { const ok = !q || (el.dataset.q || '').includes(q); el.hidden = !ok; if (ok) n++; });
+    document.querySelectorAll('#citygrid .city, #citylist .legrow').forEach(el => { const ok = coincide(v, el.dataset.q); el.hidden = !ok; if (ok) n++; });
     const e = $('#cityempty'); if (e) e.hidden = n > 0;
   },
   pickCity(id) {

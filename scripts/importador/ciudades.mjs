@@ -1,4 +1,4 @@
-// Las ciudades del importador (13 en la v57, 63 desde la v58): centro, radio de búsqueda, idioma local, mínimos de fama y tope de lugares.
+// Las ciudades del importador (13 en la v57, 63 desde la v57.1): centro, radio de búsqueda, idioma local, mínimos de fama y tope de lugares.
 // lng/lat: centro de la ciudad · km: radio · lang: idioma local (los nombres salen en español y, si no hay, en éste y recién después en inglés)
 // alias: cómo se llama la ciudad en los nombres de Wikidata («Iglesia de San Moisès (Venecia)» pierde el «(Venecia)»)
 // dl: mínimo de idiomas de Wikipedia con que se baja de Wikidata y por debajo del cual no se usa nada, ni para completar · minSl: piso al elegir (menos que eso se usa solo para completar hasta el mínimo)
@@ -28,7 +28,7 @@ export const CIUDADES = [
     excluir: ['Q1706629'] },                                         // monumento a Stalin (ya no existe)
   { id: 'viena',     nombre: 'Viena',     lng: 16.3738, lat: 48.2082, km: 9,   lang: 'de', alias: ['Viena', 'Vienna', 'Wien'], dl: 7, minSl: 9, tope: 120, existente: true, excluir: [] },
   { id: 'salzburgo', nombre: 'Salzburgo', lng: 13.0450, lat: 47.8000, km: 6,   lang: 'de', alias: ['Salzburgo', 'Salzburg'], dl: 4, minSl: 5, tope: 40, existente: false, excluir: [] },
-  // ---- v58: 50 ciudades más (Londres ya tenía lugares escritos a mano; las demás son nuevas) ----
+  // ---- v57.1: 50 ciudades más (Londres ya tenía lugares escritos a mano; las demás son nuevas) ----
   // nivel: cuánto más caro o barato que el precio base (estimado a ojo: 1 = como el resto de Europa occidental); solo mueve las estimaciones por tipo, nunca un dato de OpenStreetMap.
   { id: 'londres',   nombre: 'Londres',   lng: -0.1276, lat: 51.5072, km: 10.5, lang: 'en', alias: ['Londres', 'London'], dl: 8, minSl: 10, tope: 120, existente: true, nivel: 1.1, incluir: { Q192687: 'calle', Q23308: 'museo', Q7725501: 'museo', Q215255: 'plaza', Q55019: 'plaza' }, excluir: ['Q2916209'] },   // incluir: Downing Street · Biblioteca Británica · Shakespeare's Globe · Piccadilly Circus · Covent Garden · excluir: Salón Condal (County Hall, nombre mal traducido)
   { id: 'amsterdam', nombre: 'Ámsterdam', lng: 4.8936,  lat: 52.3732, km: 6,    lang: 'nl', alias: ['Ámsterdam', 'Amsterdam'], dl: 5, minSl: 6, tope: 120, existente: false, nivel: 1.4, incluir: { Q340013: 'casco' }, excluir: [] },   // incluir: Canales de Ámsterdam (UNESCO)
