@@ -1,0 +1,160 @@
+// Descarga los datos abiertos de cada ciudad (Wikidata y OpenStreetMap) y los guarda en raw/.
+// Es la ÚNICA parte del importador que usa internet; el resto trabaja sin red sobre estos archivos (y por eso se puede probar).
+// Uso:  node scripts/importador/descargar.mjs [id de ciudad …]
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { CIUDADES } from './ciudades.mjs';
+import { TOPS } from './clases.mjs';
+
+export const UA = 'Belanco-importador/1.0 (https://belanco.app; belanco.app@gmail.com)';
+
+// Caja (sur, oeste, norte, este) que rodea el círculo de la ciudad, con un 8 % de margen.
+export function cajaDe(c) {
+  const dLat = (c.km / 111.32) * 1.08;
+  const dLng = (c.km / (111.32 * Math.cos((c.lat * Math.PI) / 180))) * 1.08;
+  const r = n => +n.toFixed(4);
+  return { s: r(c.lat - dLat), w: r(c.lng - dLng), n: r(c.lat + dLat), e: r(c.lng + dLng) };
+}
+
+// Wikidata: todo lo que está a menos de `km` del centro y tiene artículo en al menos `minSl` idiomas de Wikipedia.
+export const sparqlLugares = c => `
+SELECT ?item ?label ?desEs ?desEn ?coord ?sl ?enTitle ?esTitle ?img ?classes WHERE {
+  {
+    SELECT ?item (SAMPLE(?coord0) AS ?coord) ?sl (SAMPLE(?img0) AS ?img) (GROUP_CONCAT(DISTINCT ?kk; separator="|") AS ?classes) WHERE {
+      SERVICE wikibase:around { ?item wdt:P625 ?coord0 . bd:serviceParam wikibase:center "Point(${c.lng} ${c.lat})"^^geo:wktLiteral . bd:serviceParam wikibase:radius "${c.km}" . }
+      ?item wikibase:sitelinks ?sl . FILTER(?sl >= ${c.minSl})
+      OPTIONAL { ?item wdt:P18 ?img0 }
+      OPTIONAL { ?item wdt:P31 ?k0 . BIND(STRAFTER(STR(?k0), "entity/") AS ?kk) }
+    }
+    GROUP BY ?item ?sl
+    ORDER BY DESC(?sl) LIMIT 2500
+  }
+  OPTIONAL { ?item schema:description ?desEs FILTER(LANG(?desEs) = "es") }
+  OPTIONAL { ?item schema:description ?desEn FILTER(LANG(?desEn) = "en") }
+  OPTIONAL { ?a schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?enTitle }
+  OPTIONAL { ?b schema:about ?item ; schema:isPartOf <https://es.wikipedia.org/> ; schema:name ?esTitle }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "es,en,de,it,pt,cs,fr". ?item rdfs:label ?label . }
+}`;
+
+// Wikidata: de cada clase concreta (p. ej. «basílica menor»), su nombre y de cuáles clases madre (TOPS) desciende.
+export const sparqlClases = (clases, tops) => `
+SELECT ?k ?kEs ?kEn ?top WHERE {
+  VALUES ?k { ${clases.map(q => 'wd:' + q).join(' ')} }
+  OPTIONAL { ?k rdfs:label ?kEs FILTER(LANG(?kEs) = "es") }
+  OPTIONAL { ?k rdfs:label ?kEn FILTER(LANG(?kEn) = "en") }
+  OPTIONAL { VALUES ?top { ${tops.map(q => 'wd:' + q).join(' ')} } ?k wdt:P279* ?top }
+}`;
+
+// Nombre en inglés de cada clase madre (para comprobar que los números están bien).
+export const sparqlNombres = qs => `
+SELECT ?q ?l WHERE { VALUES ?q { ${qs.map(q => 'wd:' + q).join(' ')} } ?q rdfs:label ?l FILTER(LANG(?l) = "en") }`;
+
+// OpenStreetMap: de esos lugares, lo que tienen cargado (horario, entrada, web). Se buscan por su número de Wikidata dentro de la caja de la ciudad.
+export const overpassPorWikidata = (qids, caja) =>
+  `[out:json][timeout:120];nwr["wikidata"~"^(${qids.join('|')})$"](${caja.s},${caja.w},${caja.n},${caja.e});out tags center;`;
+
+const qDe = uri => String(uri || '').split('/').pop();
+const val = b => (b ? b.value : undefined);
+
+// Resultado de Wikidata → una fila simple por lugar.
+export function filasLugares(json) {
+  const out = new Map();
+  for (const b of (json.results && json.results.bindings) || []) {
+    const q = qDe(val(b.item));
+    if (!q || out.has(q)) continue;
+    const m = /Point\(([-\d.eE]+) ([-\d.eE]+)\)/.exec(val(b.coord) || '');
+    if (!m) continue;
+    out.set(q, {
+      q, nombre: val(b.label) || q, desEs: val(b.desEs), desEn: val(b.desEn),
+      lat: +(+m[2]).toFixed(5), lng: +(+m[1]).toFixed(5), sl: +val(b.sl),
+      en: val(b.enTitle), es: val(b.esTitle), img: val(b.img) ? decodeURIComponent(val(b.img).split('/').pop()) : undefined,
+      clases: (val(b.classes) || '').split('|').filter(Boolean),
+    });
+  }
+  return [...out.values()];
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function pedir(url, opts = {}, intentos = 4) {
+  for (let i = 1; i <= intentos; i++) {
+    const t0 = Date.now();
+    try {
+      const r = await fetch(url, { ...opts, headers: { 'User-Agent': UA, ...(opts.headers || {}) }, signal: AbortSignal.timeout(130000) });
+      const txt = await r.text();
+      if (r.ok) return { ok: true, ms: Date.now() - t0, txt };
+      console.log(`  intento ${i}: estado ${r.status} (${Date.now() - t0} ms) ${txt.slice(0, 100).replace(/\s+/g, ' ')}`);
+      await sleep(r.status === 429 ? (+r.headers.get('retry-after') || 30) * 1000 : 5000 * i);
+    } catch (e) { console.log(`  intento ${i}: ${(e && e.message) || e}`); await sleep(5000 * i); }
+  }
+  return { ok: false, ms: 0, txt: '' };
+}
+const sparql = async q => {
+  const r = await pedir('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), { headers: { Accept: 'application/sparql-results+json' } });
+  return r.ok ? { ...r, json: JSON.parse(r.txt) } : r;
+};
+const ESPEJOS = [
+  'https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter',
+];
+async function overpass(q) {
+  for (let ronda = 0; ronda < 2; ronda++) for (const base of ESPEJOS) {
+    const r = await pedir(base, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }, 1);
+    if (r.ok) { try { return { ...r, json: JSON.parse(r.txt), base }; } catch (e) { console.log('  respuesta no es JSON de', base); } }
+    await sleep(4000);
+  }
+  return { ok: false };
+}
+
+async function main() {
+  const quiero = process.argv.slice(2);
+  const ciudades = CIUDADES.filter(c => !quiero.length || quiero.includes(c.id));
+  mkdirSync('raw', { recursive: true });
+
+  console.log('=== Wikidata: lugares de', ciudades.length, 'ciudades');
+  const todas = new Map();
+  for (const c of ciudades) {
+    const r = await sparql(sparqlLugares(c));
+    if (!r.ok) { console.log(c.id.padEnd(10), 'FALLÓ'); continue; }
+    const filas = filasLugares(r.json);
+    writeFileSync(`raw/${c.id}.wd.json`, JSON.stringify(filas));
+    for (const f of filas) for (const k of f.clases) todas.set(k, (todas.get(k) || 0) + 1);
+    console.log(c.id.padEnd(10), String(filas.length).padStart(5), 'lugares', String(r.ms).padStart(6), 'ms', filas.length >= 2500 ? '(TOPE)' : '');
+    await sleep(5000);
+  }
+
+  console.log('\n=== Wikidata: clases (' + todas.size + ') y de cuáles madres descienden');
+  const clases = [...todas.keys()];
+  const mapa = {};
+  for (let i = 0; i < clases.length; i += 250) {
+    const r = await sparql(sparqlClases(clases.slice(i, i + 250), TOPS));
+    if (!r.ok) { console.log('clases: FALLÓ el tramo', i); continue; }
+    for (const b of r.json.results.bindings) {
+      const k = qDe(val(b.k));
+      const o = (mapa[k] = mapa[k] || { es: undefined, en: undefined, tops: [] });
+      o.es = o.es || val(b.kEs); o.en = o.en || val(b.kEn);
+      const t = qDe(val(b.top)); if (t && !o.tops.includes(t)) o.tops.push(t);
+    }
+    await sleep(4000);
+  }
+  writeFileSync('raw/clases.json', JSON.stringify({ tops: TOPS, clases: mapa, cuenta: Object.fromEntries(todas) }));
+  const nom = await sparql(sparqlNombres(TOPS));
+  const nombres = {};
+  if (nom.ok) for (const b of nom.json.results.bindings) nombres[qDe(val(b.q))] = val(b.l);
+  writeFileSync('raw/tops.json', JSON.stringify(nombres));
+  console.log('clases con madre:', Object.values(mapa).filter(o => o.tops.length).length, 'de', Object.keys(mapa).length);
+
+  console.log('\n=== OpenStreetMap: horarios y entradas de los lugares más conocidos');
+  for (const c of ciudades) {
+    const filas = JSON.parse((await import('node:fs')).readFileSync(`raw/${c.id}.wd.json`, 'utf8')).sort((a, b) => b.sl - a.sl).slice(0, 500);
+    const t0 = Date.now();
+    const r = await overpass(overpassPorWikidata(filas.map(f => f.q), cajaDe(c)));
+    if (!r.ok) { console.log(c.id.padEnd(10), 'OpenStreetMap no respondió'); continue; }
+    const els = r.json.elements || [];
+    const por = {};
+    for (const e of els) { const q = e.tags && e.tags.wikidata; if (!q) continue; (por[q] = por[q] || []).push({ t: e.tags, lat: e.lat || (e.center && e.center.lat), lng: e.lon || (e.center && e.center.lon) }); }
+    writeFileSync(`raw/${c.id}.osm.json`, JSON.stringify(por));
+    const n = k => Object.values(por).filter(a => a.some(x => x.t[k])).length;
+    console.log(c.id.padEnd(10), 'con datos:', String(Object.keys(por).length).padStart(4), '· horario', String(n('opening_hours')).padStart(3), '· entrada', String(n('fee') + n('charge')).padStart(3), '· web', String(n('website') + n('contact:website')).padStart(3), '·', Math.round((Date.now() - t0) / 1000) + ' s', r.base.replace('https://', '').split('/')[0]);
+    await sleep(5000);
+  }
+}
+if (process.argv[1] && process.argv[1].endsWith('descargar.mjs')) main().catch(e => { console.error(e); process.exit(1); });

@@ -1,23 +1,29 @@
 name: Sonda de datos abiertos
-# Temporal: comprueba que desde GitHub se llega a Wikidata y OpenStreetMap y muestra qué devuelven.
-# Corre solo en la rama «importador». Sin claves y sin permisos de escritura.
+# Temporal (rama importador): baja los datos abiertos de las 13 ciudades y los guarda en la rama importador-datos para poder trabajarlos sin red.
 on:
   push:
     branches: [importador]
     paths: ['scripts/importador/**', '.github/workflows/sonda.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   sonda:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - run: node --version
-      - run: node scripts/importador/sonda2.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: raw
-          path: raw/
-          retention-days: 3
+      - run: node scripts/importador/descargar.mjs
+      - name: Guardar los datos en la rama importador-datos
+        if: always()
+        run: |
+          set -e
+          git config user.name "belanco-importador"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan importador-datos
+          git rm -rf --cached . > /dev/null 2>&1 || true
+          find . -mindepth 1 -maxdepth 1 ! -name raw ! -name .git -exec rm -rf {} +
+          git add raw
+          git commit -q -m "datos crudos $(date -u +%F-%H%M)"
+          git push -q --force origin importador-datos
