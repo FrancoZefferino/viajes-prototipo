@@ -29,7 +29,7 @@ for (const c of CIUDADES.filter(x => !quiero.length || quiero.includes(x.id))) {
   // Las ciudades grandes se completan hasta el tope (120) con lo que quedó apenas debajo del piso de idiomas; las chicas, hasta 30 como mínimo.
   // (Se piden de más porque después se sacan los que ya estaban escritos a mano.)
   const minimo = c.tope >= 100 ? c.tope + mano.length : Math.max(0, MINIMO_CIUDAD_CHICA - mano.length);
-  const todos = elegir(filas, c, clases, { minimo, hay: 0, excluir: c.excluir });   // primero todos los candidatos
+  const todos = elegir(filas, c, clases, { minimo, hay: 0, excluir: c.excluir, incluir: c.incluir });   // primero todos los candidatos
   const { nuevos, repetidos } = fusionar(todos, mano);
   const usar = nuevos.slice(0, Math.max(0, c.tope - mano.length));
   const rows = usar.map(x => aFila(x, ciudad, clases, osm[x.fila.q]));

@@ -63,7 +63,8 @@ t(tipoDe(F('Sol', ['Q4']), CL) === null, 'tipo: estación de metro → no es un 
 t(tipoDe(F('Universidad de Viena', ['Q6']), CL) === null, 'tipo: universidad → no');
 t(tipoDe(F('Chamberí', ['Q7']), CL) === null, 'tipo: distrito → no');
 t(tipoDe(F('Torre Picasso', ['Q12']), CL) === null, 'tipo: rascacielos (sin ninguna clase visitable) → no');
-t(tipoDe(F('Sala con museo y metro', ['Q1', 'Q4']), CL) === null, 'tipo: lo que es también estación de metro o universidad se descarta aunque tenga otra clase visitable');
+t(tipoDe(F('Estación de Sol', ['Q1', 'Q4']), CL) === null, 'tipo: lo que es también estación de metro o universidad se descarta aunque tenga otra clase visitable (salvo que el nombre diga qué edificio es, v58)');
+t(tipoDe(F('Museo del Metro', ['Q1', 'Q4']), CL) === 'museo', 'tipo: …un museo dentro de una estación sí, si el nombre dice «museo» (v58)', tipoDe(F('Museo del Metro', ['Q1', 'Q4']), CL));
 t(tipoDe(F('Plaza Mayor', ['Q5']), CL) === 'plaza', 'tipo: plaza');
 t(tipoDe(F('Puente Carlos', ['Q8', 'Q9']), CL) === 'puente', 'tipo: puente que también figura como calle → puente (manda lo más específico)');
 t(tipoDe(F('Gran Vía', ['Q9']), CL) === 'calle', 'tipo: calle');
@@ -297,4 +298,159 @@ t(unido.clases.Q1.es === 'museo' && eq(unido.clases.Q1.tops, ['Q33506']) && unid
 t(unido.cuenta.Q1 === 7 && unido.cuenta.Q3 === 4 && unido.cuenta.Q2 === 1 && unido.tops.length > 5, 'clases: el conteo se acumula y se conservan las clases madre', unido.cuenta);
 t(unirClases(null, { Q3: { es: 'x', en: 'y', tops: [] } }, { Q3: 1 }).clases.Q3.es === 'x', 'clases: sin archivo previo se arranca de lo nuevo');
 
+// ---------- el relleno nunca baja del piso de descarga (dl): sin lugares de pocos idiomas por querer llegar al mínimo ----------
+const filasDl = [F('Castillo Grande', ['Q10'], { q: 'Q801', sl: 9 }), F('Capilla Chica', ['Q3'], { q: 'Q802', sl: 4 }), F('Iglesia Rara', ['Q3'], { q: 'Q803', sl: 3 })];
+const clDl = { ...CL, Q10: { es: 'castillo', tops: ['Q23413'] } };
+const conDl = elegir(filasDl, { id: 'x', minSl: 6, dl: 4, tope: 50 }, clDl, { minimo: 30 }).map(x => x.fila.q);
+const sinDl = elegir(filasDl, { id: 'x', minSl: 6, tope: 50 }, clDl, { minimo: 30 }).map(x => x.fila.q);
+t(conDl.includes('Q801') && conDl.includes('Q802') && !conDl.includes('Q803'), 'elegir: con piso de descarga 4, el relleno usa los de 4 idiomas pero nunca los de 3', conDl);
+t(sinDl.includes('Q803'), 'elegir: (control) sin piso de descarga todo vale para llegar al mínimo, como hasta la v57', sinDl);
+
+// ---------- v58 · lo que se caía con las 50 ciudades nuevas (Partenón, Reales Alcázares, Castillo de Edimburgo, Parlamento de Budapest…) ----------
+const CL58 = {
+  ...CL,
+  Q501: { es: 'templo griego', tops: ['Q44539', 'Q839954', 'Q1370598'] },
+  Q502: { es: 'fortaleza', tops: ['Q23413', 'Q57831'] },
+  Q503: { es: 'palacio imperial romano', tops: ['Q16560', 'Q109607', 'Q839954'] },
+  Q504: { es: 'villa romana', tops: ['Q839954'] },
+  Q505: { es: 'acrópolis', tops: ['Q839954', 'Q57821', 'Q515', 'Q486972'] },                 // clase «mixta»: es ruina y fortificación, pero Wikidata la hace colgar también de «ciudad»
+  Q506: { es: 'sitio arqueológico de la antigua Grecia', tops: ['Q839954'] },
+  Q507: { es: 'ciudad antigua', tops: ['Q515', 'Q486972'] },                                  // clase «pura»: dice que ES una ciudad
+  Q508: { es: 'estructura arquitectónica desaparecida', tops: [] },
+  Q509: { es: 'alcázar', tops: ['Q16560', 'Q23413', 'Q57821', 'Q515', 'Q486972'] },
+  Q510: { es: 'sede episcopal', tops: ['Q486972'] },
+  Q511: { es: 'catedral católica', tops: ['Q16970', 'Q2977', 'Q44539', 'Q1370598'] },
+  Q512: { es: 'universidad pública', tops: ['Q3918'] },
+  Q513: { es: 'escuela militar', tops: ['Q3914'] },
+  Q514: { es: 'estación de ferrocarril', tops: ['Q55488'] },
+  Q515: { es: 'sitio de patrimonio cultural', tops: ['Q358'] },
+  Q516: { es: 'barrio', tops: ['Q123705', 'Q486972'] },
+  Q517: { es: 'Kontor', tops: ['Q330284', 'Q486972'] },                                       // mixta: tiene algo de mercado y de «asentamiento»
+  Q518: { es: 'isla', tops: ['Q23442'] },
+  Q519: { es: 'exhibición de arte', tops: ['Q1656682'] },
+  Q520: { es: 'convento', tops: ['Q1370598', 'Q44613', 'Q486972'] },                          // mixta: culto y monasterio, pero también «asentamiento»
+  Q521: { es: 'estadio', tops: ['Q483110'] },
+  Q522: { es: 'teatro de ópera', tops: ['Q153562', 'Q24354'] },
+  Q523: { es: 'monumento', tops: ['Q4989906'] },
+  Q524: { es: 'obelisco', tops: ['Q170980', 'Q4989906'] },
+  Q525: { es: 'hipódromo', tops: ['Q483110'] },
+  Q526: { es: 'museo', tops: ['Q33506'] },
+  Q527: { es: 'seminario', tops: ['Q3918'] },
+  Q528: { es: 'iglesia', tops: ['Q16970', 'Q44539', 'Q1370598'] },
+  Q529: { es: 'complejo de edificios', tops: [] },
+  Q530: { es: 'legislatura unicameral', tops: [] },
+  Q531: { es: 'fortificación fronteriza', tops: ['Q57821'] },
+  Q532: { es: 'ciudad romana', tops: ['Q515', 'Q839954', 'Q486972'] },                     // clase mixta que SÍ es una ciudad
+  Q533: { es: 'colonia de ciudadanos romanos', tops: ['Q515', 'Q839954', 'Q486972'] },
+  Q534: { es: 'ciudad antigua', tops: ['Q515', 'Q839954', 'Q486972'] },
+  Q535: { es: 'puerta de la ciudad', tops: ['Q82117', 'Q57821'] },
+  Q536: { es: 'city hall', tops: [] },
+  Q25550691: { es: 'casa consistorial', tops: [] },        // como llega de Wikidata: sin clase madre de las nuestras (se reconoce por su propio número)
+  Q7138926: { es: 'edificio parlamentario', tops: [] },
+  Q543654: { es: 'rathaus', tops: [] },
+  Q65177565: { es: 'antigua casa consistorial', tops: [] },
+};
+const T58 = (nombre, clases, extra) => tipoDe(F(nombre, clases, extra), CL58);
+
+// lo «antiguo» que sigue en pie (templos, castillos, palacios y ruinas) se ofrece; lo que era una institución y ya no está, no
+t(['iglesia', 'ruinas'].includes(T58('Partenón', ['Q501'], { desEn: 'former temple of Athena on the Athenian Acropolis, Greece' })), 'v58 tipo: el Partenón («former temple…») sigue en pie y se ofrece', T58('Partenón', ['Q501'], { desEn: 'former temple of Athena on the Athenian Acropolis, Greece' }));
+t(T58('Castillo de Edimburgo', ['Q502'], { desEs: 'antigua fortaleza en Edimburgo, Escocia' }) === 'castillo', 'v58 tipo: «antigua fortaleza» (Castillo de Edimburgo) es un castillo', T58('Castillo de Edimburgo', ['Q502'], { desEs: 'antigua fortaleza en Edimburgo, Escocia' }));
+t(T58('Palacio de Diocleciano', ['Q504', 'Q503'], { desEn: 'ancient palace built for the Roman emperor Diocletian' }) === 'palacio', 'v58 tipo: «ancient palace» (Palacio de Diocleciano, Split) es un palacio', T58('Palacio de Diocleciano', ['Q504', 'Q503'], { desEn: 'ancient palace built for the Roman emperor Diocletian' }));
+t(T58('Templo de Zeus Olímpico', ['Q501'], { desEn: 'ancient Greek temple in Athens' }) !== null && T58('Teatro de Dioniso', ['Q506'], { desEn: 'ancient theater in the Acropolis of Athens' }) === 'ruinas', 'v58 tipo: un templo o un teatro «ancient» que es sitio arqueológico se ofrece', [T58('Templo de Zeus Olímpico', ['Q501'], { desEn: 'ancient Greek temple in Athens' }), T58('Teatro de Dioniso', ['Q506'], { desEn: 'ancient theater in the Acropolis of Athens' })]);
+t(T58('Obelisco de Teodosio', ['Q524'], { desEn: 'ancient Egyptian obelisk of Pharaoh Thutmose III re-erected in Constantinople' }) === 'monumento', 'v58 tipo: un obelisco antiguo sigue siendo un monumento');
+t(T58('Teatro de Dioniso', ['Q522'], { desEn: 'ancient theater in the Acropolis of Athens' }) === 'ruinas' && T58('Estadio Panatenaico', ['Q521'], { desEn: 'ancient Greek stadium in Athens' }) === 'ruinas', 'v58 tipo: un «ancient theater» o «ancient stadium» son ruinas y se ofrecen como tales', [T58('Teatro de Dioniso', ['Q522'], { desEn: 'ancient theater in the Acropolis of Athens' }), T58('Estadio Panatenaico', ['Q521'], { desEn: 'ancient Greek stadium in Athens' })]);
+t(T58('Lansdowne Road', ['Q521'], { desEn: 'former stadium in Dublin' }) === null && T58('Ópera Real de La Valeta', ['Q522'], { desEn: 'former opera house in Valletta' }) === null && T58('Antiguo Teatro', ['Q522'], { desEs: 'antiguo teatro de la ciudad' }) === null, 'v58 tipo: (control) un «antiguo» estadio o teatro es una institución que ya no está: no se ofrece');
+t(T58('Hipódromo de Constantinopla', ['Q525'], { desEs: 'antiguo hipódromo en Estambul, Turquía' }) === null, 'v58 tipo: (control) un «antiguo hipódromo» (estadio) tampoco: si vale la pena, se agrega a mano (incluir)');
+t(T58('Bizancio', ['Q507', 'Q506'], { desEn: 'ancient Greek city, precursor of Constantinople' }) === null && T58('Atenas', ['Q507', 'Q506']) === null, 'v58 tipo: una ciudad (aunque sea antigua o sitio arqueológico) no es un lugar para visitar');
+t(T58('Palacio demolido', ['Q2'], { desEn: 'demolished palace in Naples' }) === null && T58('Monumento a Stalin', ['Q523'], { desEn: 'destroyed monument in Budapest' }) === null, 'v58 tipo: (control) lo demolido o destruido sigue sin ofrecerse');
+t(T58('Gran Palacio de Constantinopla', ['Q2', 'Q508']) === null, 'v58 tipo: una clase «estructura arquitectónica desaparecida» saca un palacio que ya no está');
+t(T58('Santuario de Artemisa Brauronia', ['Q506', 'Q508']) === 'ruinas', 'v58 tipo: …pero si lo que queda son ruinas (sitio arqueológico), se ofrece como ruinas');
+t(T58('Muro de Berlín', ['Q531', 'Q508']) === 'muralla', 'v58 tipo: …y una muralla «desaparecida» (el Muro de Berlín conserva tramos y es de lo más visitado) también', T58('Muro de Berlín', ['Q531', 'Q508']));
+t(T58('Lutecia', ['Q532', 'Q506']) === null && T58('Barcino', ['Q533', 'Q506']) === null && T58('Vindobona', ['Q534', 'Q506']) === null, 'v58 tipo: una «ciudad romana», una «colonia» o una «ciudad antigua» es la ciudad en sí (Lutecia, Barcino, Vindobona): no se ofrece aunque también sea sitio arqueológico', [T58('Lutecia', ['Q532', 'Q506']), T58('Barcino', ['Q533', 'Q506']), T58('Vindobona', ['Q534', 'Q506'])]);
+t(T58('Puerta de Toledo', ['Q535']) !== null && T58('Casa Consistorial', ['Q536', 'Q25550691']) === 'palacio', 'v58 tipo: (control) una «puerta de la ciudad» o un «city hall» no son «la ciudad»', [T58('Puerta de Toledo', ['Q535']), T58('Casa Consistorial', ['Q536', 'Q25550691'])]);
+
+// una clase «rara» de Wikidata ya no veta a un palacio, una catedral o un museo
+t(['palacio', 'castillo'].includes(T58('Reales Alcázares', ['Q2', 'Q509'])), 'v58 tipo: los Reales Alcázares (la clase «alcázar» cuelga también de «ciudad») se ofrecen (como castillo: el nombre dice alcázar)', T58('Reales Alcázares', ['Q2', 'Q509']));
+t(T58('Acrópolis de Atenas', ['Q505', 'Q506'], { desEn: 'ancient citadel above the city of Athens' }) === 'ruinas', 'v58 tipo: la Acrópolis (clase mixta + sitio arqueológico) se ofrece como ruinas', T58('Acrópolis de Atenas', ['Q505', 'Q506'], { desEn: 'ancient citadel above the city of Athens' }));
+t(T58('Catedral de Lyon', ['Q510', 'Q511']) === 'iglesia', 'v58 tipo: una catedral que además es «sede episcopal» (asentamiento) se ofrece', T58('Catedral de Lyon', ['Q510', 'Q511']));
+t(T58('Museo de Bellas Artes', ['Q526', 'Q520']) === 'museo', 'v58 tipo: un museo en un antiguo convento (clase mixta con «asentamiento») se ofrece', T58('Museo de Bellas Artes', ['Q526', 'Q520']));
+t(T58('Iglesia de San Francisco', ['Q528', 'Q520']) === 'iglesia', 'v58 tipo: una iglesia con clase «convento» se ofrece');
+t(T58('Museo Arqueológico Nacional', ['Q526', 'Q519']) === 'museo', 'v58 tipo: un museo con una clase de «exhibición» (evento) se ofrece');
+t(T58('Castelvecchio', ['Q502', 'Q513']) === 'castillo', 'v58 tipo: Castelvecchio (castillo que Wikidata también llama «escuela militar») se ofrece: el nombre dice castillo', T58('Castelvecchio', ['Q502', 'Q513']));
+t(T58('Academia Militar', ['Q502', 'Q513']) === null, 'v58 tipo: (control) lo que también es escuela solo se ofrece si el nombre dice que es un castillo, un museo, una iglesia…');
+t(T58('Universidad de Granada', ['Q526', 'Q512']) === null && T58('Canisianum', ['Q528', 'Q527']) === null, 'v58 tipo: (control) una universidad con colección o iglesia no se ofrece por eso');
+t(T58('Museo de la Universidad', ['Q526', 'Q512']) === 'museo', 'v58 tipo: …salvo que el nombre diga «museo»');
+t(T58('Estación de Liubliana', ['Q514', 'Q515']) === null, 'v58 tipo: (control) una estación que es «patrimonio» sigue sin ofrecerse');
+t(T58('Bryggen', ['Q516', 'Q517']) === null && T58('Djurgården', ['Q516', 'Q518']) === null, 'v58 tipo: (control) un barrio o una isla-barrio no se ofrece aunque tenga algo de mercado o de isla');
+t(T58('Londinium', ['Q507', 'Q506']) === null, 'v58 tipo: (control) una ciudad antigua no se ofrece aunque sea también sitio arqueológico');
+t(T58('Aquincum', ['Q516', 'Q506']) === 'ruinas', 'v58 tipo: ruinas romanas que Wikidata también llama «asentamiento» se ofrecen (Aquincum)', T58('Aquincum', ['Q516', 'Q506']));
+
+// ayuntamientos y parlamentos (se visitan: Estocolmo, Budapest, Bruselas…)
+t(T58('Ayuntamiento de Estocolmo', ['Q25550691']) === 'palacio' && T58('Parlamento de Budapest', ['Q7138926']) === 'palacio' && T58('Ayuntamiento de Tallin', ['Q543654']) === 'palacio' && T58('Ayuntamiento de Bruselas', ['Q65177565']) === 'palacio', 'v58 tipo: un ayuntamiento o un edificio de parlamento se ofrece como palacio', ['Q25550691', 'Q7138926', 'Q543654', 'Q65177565'].map(k => T58('X', [k])));
+t(T58('Hércules Farnesio', ['Q523'], { desEn: 'ancient statue of Hercules in the National Archaeological Museum' }) === null && T58('Atlas Farnesio', ['Q523'], { desEn: 'ancient Roman marble statue of Atlas' }) === null, 'v58 tipo: una estatua antigua de un museo no es un lugar para visitar (Hércules Farnesio, Atlas Farnesio)');
+t(T58('Linterna de Lisícrates', ['Q523'], { desEn: 'ancient Greek choragic monument in Athens' }) === 'monumento', 'v58 tipo: (control) un «ancient monument» sí');
+t(tipoDe(F('Lonja de la Seda', ['Q3257518']), { ...CL58, Q3257518: { es: 'lonja', tops: ['Q11691', 'Q37654'] } }) === null, 'v58 tipo: una lonja o bolsa (hereda de «mercado») sigue sin ofrecerse como lugar de compras: si es un monumento famoso, se agrega a mano (incluir)');
+t(T58('Parlamento Escocés', ['Q530']) === null, 'v58 tipo: (control) la legislatura (la institución) no es un edificio para visitar');
+t(T58('Complejo X', ['Q529']) === null, 'v58 tipo: (control) un «complejo de edificios» sin otra pista no se ofrece');
+
+// incluir: lo famoso que ninguna regla reconoce se agrega a mano, por su número de Wikidata y con su tipo
+const fLonja = F('Lonja de la Seda', ['Q999'], { q: 'Q1226000', sl: 42, lat: 40.02, lng: -3 });
+const fOtra = mk(2, 50, ['Q3']);
+r = elegir([fLonja, fOtra], ciudad, CL58, { minimo: 0 });
+t(!r.some(x => x.fila.q === 'Q1226000'), 'v58 elegir: (control) sin «incluir», un lugar sin tipo no entra', r.map(x => x.fila.q));
+r = elegir([fLonja, fOtra], ciudad, CL58, { minimo: 0, incluir: { Q1226000: 'monumento' } });
+t(r.some(x => x.fila.q === 'Q1226000' && x.tipo === 'monumento') && r.length === 2, 'v58 elegir: con «incluir» entra, con el tipo que se le dio', r.map(x => [x.fila.q, x.tipo]));
+const fBajo = F('Lugar con pocos idiomas', ['Q999'], { q: 'Q1226001', sl: 3, lat: 41, lng: -3 });
+r = elegir([fBajo, fOtra], { ...ciudad, dl: 5 }, CL58, { minimo: 0, incluir: { Q1226001: 'ruinas' } });
+t(r.some(x => x.fila.q === 'Q1226001'), 'v58 elegir: lo que se incluye a mano entra aunque no llegue al piso de idiomas', r.map(x => x.fila.q));
+r = elegir([fLonja, fOtra], ciudad, CL58, { minimo: 0, incluir: { Q1226000: 'monumento' }, excluir: ['Q1226000'] });
+t(!r.some(x => x.fila.q === 'Q1226000'), 'v58 elegir: si un lugar está en «excluir» y en «incluir», gana «excluir»', r.map(x => x.fila.q));
+const fRepe = F('Lonja de la Seda (copia)', ['Q999'], { q: 'Q1226002', sl: 30, lat: 40.02001, lng: -3 });
+r = elegir([fLonja, { ...fRepe, nombre: 'Lonja de la Seda' }], ciudad, CL58, { minimo: 0, incluir: { Q1226000: 'monumento', Q1226002: 'monumento' } });
+t(r.filter(x => /Lonja/.test(x.fila.nombre)).length === 1, 'v58 elegir: lo incluido a mano tampoco se repite (mismo nombre a menos de 60 m)', r.map(x => x.fila.nombre));
+const cand58 = ARMAR.candidatos([mk(10, 10), fLonja, mk(11, 50)], CL58, 1, { Q1226000: 'monumento' });
+t(cand58.some(f => f.q === 'Q1226000'), 'v58 candidatos: lo incluido a mano también se le pide a OpenStreetMap (horarios y entradas), aunque no tenga tipo', cand58.map(f => f.q));
+
+// los barrios y calles agregados a mano (incluir) conservan su nombre; solo el casco antiguo elegido por las reglas, sin nombre en español, se llama «Casco antiguo de …»
+// ---------- las estatuas sueltas piden el doble de fama (las de museo —Afrodita de Siracusa, Venus de Capua— se colaban como «monumento») ----------
+Object.assign(CL58, { Q540: { es: 'estatua', tops: ['Q179700', 'Q860861'] }, Q541: { es: 'estatua ecuestre y monumento', tops: ['Q179700', 'Q4989906', 'Q860861'] } });
+t(T58('Afrodita de Siracusa', ['Q540']) === 'estatua' && TIPOS.estatua && TIPOS.estatua.fama >= 2 && TIPOS.estatua.relleno === false, 'v58 tipo: una estatua es su propio tipo («estatua»), pide al menos el doble de fama y no sirve para completar', [T58('Afrodita de Siracusa', ['Q540']), TIPOS.estatua]);
+t(T58('Monumento ecuestre', ['Q541']) === 'monumento', 'v58 tipo: si además es un monumento, gana «monumento» (sin la exigencia de fama de las estatuas)');
+r = elegir([F('Estatua de museo', ['Q540'], { q: 'Q910', sl: 12, lat: 40.1, lng: -3 }), F('Estatua famosa', ['Q540'], { q: 'Q911', sl: 20, lat: 40.2, lng: -3 })], { ...ciudad, minSl: 6 }, CL58, { minimo: 0 });
+t(r.map(x => x.fila.q).join() === 'Q911', 'v58 elegir: con mínimo 6, una estatua de 12 idiomas no entra (hay que tener 14) y una de 20 sí', r.map(x => x.fila.q));
+r = elegir([F('Estatua de museo', ['Q540'], { q: 'Q910', sl: 12, lat: 40.1, lng: -3 }), mk(1, 40)], { ...ciudad, minSl: 6 }, CL58, { minimo: 5 });
+t(!r.some(x => x.fila.q === 'Q910'), 'v58 elegir: y una estatua tampoco se usa para completar el mínimo', r.map(x => x.fila.q));
+
+// ---------- los centros comerciales y los grandes almacenes piden el doble de fama (Westend, Cevahir, Field's, Kringlan: no son un paseo para un turista) ----------
+Object.assign(CL58, {
+  Q545: { es: 'centro comercial', tops: ['Q31374404', 'Q11315'] },
+  Q546: { es: 'mercado cubierto', tops: ['Q37654'] },
+  Q547: { es: 'grandes almacenes', tops: ['Q216107'] },
+  Q548: { es: 'galería comercial', tops: ['Q597052'] },
+  Q549: { es: 'calle comercial', tops: ['Q21000333'] },
+});
+t(T58('Westend', ['Q545']) === 'centro' && TIPOS.centro && TIPOS.centro.cat === 'tienda' && TIPOS.centro.fama >= 2 && TIPOS.centro.relleno === false, 'v58 tipo: un centro comercial es su propio tipo («centro»), de la categoría tiendas, pide al menos el doble de fama y no sirve para completar', [T58('Westend', ['Q545']), TIPOS.centro]);
+t(T58('Stockmann', ['Q547']) === 'centro', 'v58 tipo: unos grandes almacenes también son «centro»');
+t(T58('Mercado Central', ['Q546', 'Q545']) === 'comprar', 'v58 tipo: un mercado cubierto que además es centro comercial sigue siendo un lugar de compras (el mercado gana)');
+t(T58('Galleria Umberto I', ['Q548']) === 'comprar' && T58('Oxford Street', ['Q549']) === 'comprar' && T58('Bloemenmarkt', ['Q546']) === 'comprar', 'v58 tipo: mercados, galerías comerciales y calles comerciales siguen como «comprar» (sin la exigencia extra)');
+t(T58('Centro Comercial Cevahir', ['Q545'], { desEn: 'former shopping mall in Istanbul' }) === null, 'v58 tipo: un antiguo centro comercial (cerrado) no se ofrece');
+r = elegir([F('Westend', ['Q545'], { q: 'Q920', sl: 8, lat: 40.1, lng: -3 }), F('KaDeWe', ['Q545'], { q: 'Q921', sl: 24, lat: 40.2, lng: -3 })], { ...ciudad, minSl: 6 }, CL58, { minimo: 0 });
+t(r.map(x => x.fila.q).join() === 'Q921', 'v58 elegir: con mínimo 6, un centro comercial de 8 idiomas no entra (hay que tener 14) y uno de 24 sí', r.map(x => x.fila.q));
+r = elegir([F('Westend', ['Q545'], { q: 'Q920', sl: 8, lat: 40.1, lng: -3 }), mk(1, 40)], { ...ciudad, minSl: 6 }, CL58, { minimo: 5 });
+t(!r.some(x => x.fila.q === 'Q920'), 'v58 elegir: y un centro comercial tampoco se usa para completar el mínimo', r.map(x => x.fila.q));
+
+// ---------- un cementerio «desaparecido» ya no se puede visitar (cementerio de Kopli, Tallin) ----------
+Object.assign(CL58, { Q550: { es: 'cementerio desaparecido', tops: ['Q39614'] }, Q551: { es: 'cementerio', tops: ['Q39614'] } });
+t(T58('Cementerio de Kopli', ['Q550'], { desEn: 'former cemetery in Tallinn, Estonia' }) === null, 'v58 tipo: una clase «cementerio desaparecido» descarta el lugar (ya no existe)');
+t(T58('Cementerio de Kopli', ['Q551'], { desEn: 'cemetery in Tallinn, Estonia' }) === 'cementerio', 'v58 tipo: un cementerio de verdad sigue siendo un cementerio (control)');
+
+const fKaz = { fila: F('Kazimierz', ['Q999'], { q: 'Q93706', es: undefined, desEs: undefined }), tipo: 'casco', forzado: true };
+t(genPlaces([aFila(fKaz, { id: 'cracovia', nombre: 'Cracovia', fx: 1 }, CL, null)])[0].name === 'Kazimierz', 'v58 compacto: un barrio incluido a mano como «casco» conserva su nombre (no pasa a llamarse «Casco antiguo de Cracovia»)', genPlaces([aFila(fKaz, { id: 'cracovia', nombre: 'Cracovia', fx: 1 }, CL, null)])[0].name);
+t(genPlaces([aFila({ ...fKaz, forzado: false }, { id: 'cracovia', nombre: 'Cracovia', fx: 1 }, CL, null)])[0].name === 'Casco antiguo de Cracovia', 'v58 compacto: (control) el casco antiguo que eligieron las reglas, sin nombre en español, sigue llamándose «Casco antiguo de <ciudad>»');
+// las listas «incluir» de ciudades.mjs son válidas
+import { CIUDADES as CIU58 } from '../../scripts/importador/ciudades.mjs';
+const conInc = CIU58.filter(c => c.incluir);
+t(conInc.length >= 20, 'v58 incluir: hay lugares agregados a mano en bastantes ciudades', conInc.length);
+t(conInc.every(c => Object.entries(c.incluir).every(([q, tipo]) => /^Q\d+$/.test(q) && TIPOS[tipo])), 'v58 incluir: cada uno es un número de Wikidata con un tipo que existe', conInc.map(c => c.id).filter(id => !Object.entries(CIU58.find(c => c.id === id).incluir).every(([q, tipo]) => /^Q\d+$/.test(q) && TIPOS[tipo])));
+t(CIU58.every(c => !c.incluir || !(c.excluir || []).some(q => c.incluir[q])), 'v58 incluir: nada está a la vez en «incluir» y en «excluir»');
 done();

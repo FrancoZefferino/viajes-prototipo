@@ -51,6 +51,20 @@ const CITY_ART = {
   barcelona: ['Sagrada Família', 'Barcelona'], munich: ['Marienplatz', 'Munich'], berlin: ['Brandenburg Gate', 'Berlin'], venecia: ['Grand Canal (Venice)', 'Venice'],
   lisboa: ['Belém Tower', 'Lisbon'], praga: ['Charles Bridge', 'Prague'], viena: ['Schönbrunn Palace', 'Vienna'],
   milan: ['Milan Cathedral', 'Milan'], niza: ['Promenade des Anglais', 'Nice'], salzburgo: ['Hohensalzburg Fortress', 'Salzburg'],
+  // v58 · 49 ciudades más: un lugar emblemático (artículo de Wikipedia en inglés) y, si no tiene foto, la ciudad
+  amsterdam: ['Canals of Amsterdam', 'Amsterdam'], florencia: ['Florence Cathedral', 'Florence'], budapest: ['Hungarian Parliament Building', 'Budapest'],
+  estambul: ['Hagia Sophia', 'Istanbul'], edimburgo: ['Edinburgh Castle', 'Edinburgh'], atenas: ['Parthenon', 'Athens'], sevilla: ['Seville Cathedral', 'Seville'],
+  oporto: ['Dom Luís I Bridge', 'Porto'], copenhague: ['Nyhavn', 'Copenhagen'], estocolmo: ['Gamla stan', 'Stockholm'], cracovia: ['Wawel Castle', 'Kraków'],
+  dubrovnik: ['Walls of Dubrovnik', 'Dubrovnik'], dublin: ['Trinity College Dublin', 'Dublin'], brujas: ['Belfry of Bruges', 'Bruges'], napoles: ["Castel dell'Ovo", 'Naples'],
+  granada: ['Alhambra', 'Granada'], bruselas: ['Grand-Place', 'Brussels'], lucerna: ['Chapel Bridge', 'Lucerne'], valencia: ['City of Arts and Sciences', 'Valencia'],
+  tallin: ['Tallinn Old Town', 'Tallinn'], split: ["Diocletian's Palace", 'Split, Croatia'], estrasburgo: ['Strasbourg Cathedral', 'Strasbourg'],
+  bolonia: ['Two Towers (Bologna)', 'Bologna'], verona: ['Verona Arena', 'Verona'], bergen: ['Bryggen', 'Bergen'], reikiavik: ['Hallgrímskirkja', 'Reykjavík'],
+  lavaleta: ['Valletta', 'Grand Harbour'], lyon: ['Basilica of Notre-Dame de Fourvière', 'Lyon'], zurich: ['Grossmünster', 'Zürich'], sansebastian: ['San Sebastián'],
+  burdeos: ['Place de la Bourse', 'Bordeaux'], palermo: ['Palermo Cathedral', 'Palermo'], gante: ['Gravensteen', 'Ghent'], liubliana: ['Ljubljana Castle', 'Ljubljana'],
+  varsovia: ['Warsaw Old Town', 'Warsaw'], hamburgo: ['Elbphilharmonie', 'Hamburg'], oslo: ['Oslo Opera House', 'Oslo'], helsinki: ['Helsinki Cathedral', 'Helsinki'],
+  malaga: ['Alcazaba of Málaga', 'Málaga'], siena: ['Piazza del Campo', 'Siena'], riga: ['House of the Blackheads', 'Riga'], gdansk: ['Gdańsk'],
+  bucarest: ['Palace of the Parliament', 'Bucharest'], innsbruck: ['Golden Roof', 'Innsbruck'], marsella: ['Notre-Dame de la Garde', 'Marseille'],
+  vilna: ['Vilnius Cathedral', 'Vilnius'], sarajevo: ['Baščaršija', 'Sarajevo'], colonia: ['Cologne Cathedral', 'Cologne'], kotor: ['Bay of Kotor', 'Kotor'],
 };
 let CP = {};
 try { CP = JSON.parse(localStorage.getItem(CP_KEY)) || {}; } catch (e) { CP = {}; }

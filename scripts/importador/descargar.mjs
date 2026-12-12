@@ -199,7 +199,7 @@ async function osm(ciudades) {
     if (Date.now() > total) { console.log(c.id.padEnd(10), 'sin tiempo: se salta'); continue; }
     if (!existsSync(`raw/${c.id}.wd.json`)) { console.log(c.id.padEnd(10), 'falta el archivo de Wikidata'); continue; }
     const todas = JSON.parse(readFileSync(`raw/${c.id}.wd.json`, 'utf8'));
-    const filas = existsSync('raw/clases.json') ? candidatos(todas, JSON.parse(readFileSync('raw/clases.json', 'utf8')).clases, 320) : todas.sort((a, b) => b.sl - a.sl).slice(0, 320);
+    const filas = existsSync('raw/clases.json') ? candidatos(todas, JSON.parse(readFileSync('raw/clases.json', 'utf8')).clases, 320, c.incluir) : todas.sort((a, b) => b.sl - a.sl).slice(0, 320);
     const t0 = Date.now();
     const r = await overpass(overpassPorWikidata(filas.map(f => f.q), cajaDe(c)), Math.min(total, Date.now() + 150 * 1000));
     if (!r.ok) { console.log(c.id.padEnd(10), 'OpenStreetMap no respondió'); continue; }
