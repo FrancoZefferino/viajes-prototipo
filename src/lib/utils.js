@@ -13,6 +13,12 @@ export const km = n => n.toFixed(1).replace('.', ',') + ' km';
 export const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 export const fmtDay = d => d.toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' });
 export const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+// ¿El texto tiene, para cada palabra de la búsqueda, una palabra que empieza igual? («lon» → «Londres», no «Barcelona»; «san seb» → «San Sebastián»). Sin tildes ni mayúsculas.
+export const coincide = (consulta, texto) => {
+  const palabras = s => norm(String(s || '')).split(/[^a-z0-9]+/).filter(Boolean);
+  const pide = palabras(consulta), hay = palabras(texto);
+  return pide.every(q => hay.some(w => w.startsWith(q)));
+};
 // Cantidad de personas de una entrada: siempre un entero de 1 a MAX_QTY (lo escrito a mano puede venir con decimales, negativo, vacío o enorme)
 export const MAX_QTY = 20;
 export const clampQty = v => { const n = Number(String(v == null ? '' : v).trim().replace(',', '.')); return Number.isFinite(n) ? Math.min(MAX_QTY, Math.max(1, Math.round(n))) : 1; };

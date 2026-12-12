@@ -18,7 +18,7 @@ import { active as activeTransfers, pairs, recOf, setTransfer, arrDates, arrDate
 import { requestRoute, setOnUpdate, routeInfo, routeStatus, retryIn, forgetFail, routesReady, clearRoutes, flushRoutes, diagnostics } from './lib/routing.js';
 import { geocode, cleanPlace, kmBetween, searchStatus, FAR_KM } from './lib/search.js';
 import { diagText } from './lib/diag.js';
-import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, esc, distKm, clampQty, MAX_QTY } from './lib/utils.js';
+import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, coincide, esc, distKm, clampQty, MAX_QTY } from './lib/utils.js';
 import { loadPhotos, setPhotoCity, loadThumbs, thumbOf, cityPhotoOf, loadCityPhoto } from './lib/photos.js';
 import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity, setMe, flyMe, mapProblem } from './map.js';
 import { putFile, getFile, urlOf, delFiles, allKeys, forgetUrls, fileAgeMs, kindOfFile, sizeTxt, MAX_MB } from './lib/attach.js';
@@ -1971,6 +1971,9 @@ function openSettings() { openPrefs({ mode: 'settings' }); }
 // NT: el viaje nuevo que se está armando (todavía no reemplaza al actual). PICK: para qué se elige la ciudad.
 let NT = null, PICK = { ctx: 'new' };
 const legsFor = ctx => ctx === 'new' ? (NT ? NT.legs : []) : S.trip.legs;
+// Con muchas ciudades (63 desde la v57.1) se agrega un buscador por nombre o país; filtra mostrando y ocultando, sin volver a dibujar la lista.
+const citySearchBox = () => CITIES.filter(c => c.ready).length > 12
+  ? `<div class="search" style="margin-top:8px"><input id="citysearch" type="search" placeholder="Buscar ciudad o país…" autocomplete="off" autocapitalize="off" aria-label="Buscar ciudad o país" oninput="App.cityFind(this.value)"></div>` : '';
 function openCityPicker(first, ctx = 'new') {
   PICK = { ctx, first };
   if (ctx === 'new' && !NT) NT = { legs: [], first };
@@ -1980,9 +1983,11 @@ function openCityPicker(first, ctx = 'new') {
     <p class="small">${first && !adding ? 'Armá tu viaje sobre un mapa: marcás los lugares, elegís el día y la app ordena cada jornada para que no pierdas tiempo yendo y viniendo.' : adding ? 'Elegí la ciudad y después sus fechas en el calendario.' : 'Elegí la ciudad y después las fechas. Después podés sumar más ciudades.'}</p>
     <div class="ask" style="margin-top:6px">${adding ? '¿A qué otra ciudad vas?' : '¿Qué ciudad vas a visitar?'}</div>
     ${hasTrip && !first && ctx === 'new' && !adding ? `<div class="flag free">${ic('info')} Tu viaje actual queda guardado en Perfil → Mis viajes.</div>` : ''}
-    <div class="citygrid">${CITIES.map(c => c.ready
-      ? `<button class="city ready" onclick="App.pickCity('${c.id}')"><b>${c.name}</b><small>${c.country}</small><span>${c.blurb}</span></button>`
+    ${citySearchBox()}
+    <div class="citygrid" id="citygrid">${CITIES.map(c => c.ready
+      ? `<button class="city ready" data-q="${esc(norm(c.name + ' ' + c.country))}" onclick="App.pickCity('${c.id}')"><b>${c.name}</b><small>${c.country}</small><span>${c.blurb}</span></button>`
       : `<div class="city soon"><b>${c.name}</b><small>${c.country}</small><span class="soonpill">Próximamente</span></div>`).join('')}</div>
+    <p class="small cityempty" id="cityempty" hidden>No encontramos esa ciudad. Probá con otro nombre o con el país.</p>
     ${adding && ctx === 'new' ? `<p style="margin-bottom:0"><button class="link" onclick="App.newTripLegs()">← Volver a tu viaje</button></p>` : ''}
     ${first && !adding ? `<p style="text-align:center;margin:14px 0 0"><button class="link" onclick="App.close()">Ahora no, quiero mirar la app</button></p>` : ''}`,
     'wide');
@@ -2103,9 +2108,11 @@ function openCityMenu() {
   if (noTrip()) {
     openModal(`<div class="menuhead"><img src="logo-192.png" alt="Belanco"><h2>Explorar una ciudad</h2></div>
       <p class="small" style="margin-top:0">Mirá los lugares de cada ciudad en el mapa. Cuando quieras, armá tu viaje.</p>
-      <div class="legs">${CITIES.filter(c => c.ready).map(c => `<button class="legrow pick ${c.id === S.trip.city ? 'on' : ''}" onclick="App.exploreCity('${c.id}')">
+      ${citySearchBox()}
+      <div class="legs" id="citylist">${CITIES.filter(c => c.ready).map(c => `<button class="legrow pick ${c.id === S.trip.city ? 'on' : ''}" data-q="${esc(norm(c.name + ' ' + c.country))}" onclick="App.exploreCity('${c.id}')">
         <div class="grow"><b>${c.name}</b><small>${c.country}</small></div>
         <span class="small">${c.id === S.trip.city ? 'En el mapa' : 'Ver en el mapa ' + ic('chevron-right', 14)}</span></button>`).join('')}</div>
+      <p class="small cityempty" id="cityempty" hidden>No encontramos esa ciudad. Probá con otro nombre o con el país.</p>
       <div class="stack" style="margin-top:14px"><button class="btn block magic" onclick="App.planTrip()">${ic('map-pin', 16)} Planificar mi viaje</button></div>`, 'pop');
     return;
   }
@@ -3494,6 +3501,11 @@ window.App = {
     S.trip.legs[0].city = id; syncTrip();   // el viaje de ejemplo acompaña a la ciudad que se está mirando
     applyCity(S.trip.city); UI.sel = null; UI.hover = null; UI.q = ''; UI.view = 'all';
     applyInterestFilters(prof()); if (!save()) return; closeModal(true); goToCity(); refresh({ fit: true });
+  },
+  cityFind(v) {
+    let n = 0;
+    document.querySelectorAll('#citygrid .city, #citylist .legrow').forEach(el => { const ok = coincide(v, el.dataset.q); el.hidden = !ok; if (ok) n++; });
+    const e = $('#cityempty'); if (e) e.hidden = n > 0;
   },
   pickCity(id) {
     if (!getCity(id).ready) return;

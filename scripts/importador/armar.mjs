@@ -1,6 +1,6 @@
 // El corazón del importador: de los datos crudos de una ciudad a los lugares que se cargan en Belanco.
 // No usa internet (por eso se puede probar): trabaja sobre lo que bajó descargar.mjs.
-import { GRUPOS, NO_VISITABLE, DENEGAR_CLASE, PALABRAS_MUSEO, PUERTAS, PISTAS } from './clases.mjs';
+import { GRUPOS, NO_VISITABLE, DENEGAR_CLASE, NO_ES_UN_LUGAR, EXIGEN_NOMBRE, TIPOS_FUERTES, CLASES_PROPIAS, PALABRAS_MUSEO, PUERTAS, PISTAS } from './clases.mjs';
 import { parseHorario, parseCobro } from './horario.mjs';
 
 const SIEMPRE = ['00:00', '23:59'];
@@ -27,8 +27,10 @@ export const TIPOS = {
   cementerio: { cat: 'monumento',   peso: 0.6, visit: 45,  price: 0,  open: '08:00', close: '18:00', closed: [],  fama: 1.2, tope: 3,  nombre: 'Cementerio', relleno: false },
   comer:      { cat: 'restaurante', peso: 0.8, visit: 60,  price: 0,  open: '12:00', close: '23:00', closed: [],  fama: 1,   tope: 8,  nombre: 'Restaurante', meal: true },
   comprar:    { cat: 'tienda',      peso: 0.7, visit: 60,  price: 0,  open: '10:00', close: '20:00', closed: [],  fama: 1,   tope: 8,  nombre: 'Lugar de compras' },
+  centro:     { cat: 'tienda',      peso: 0.6, visit: 60,  price: 0,  open: '10:00', close: '21:00', closed: [],  fama: 2.3, tope: 3,  nombre: 'Centro comercial', relleno: false },
   calle:      { cat: 'monumento',   peso: 0.7, visit: 30,  price: 0,  open: SIEMPRE[0], close: SIEMPRE[1], closed: [], fama: 2, tope: 4, nombre: 'Calle', relleno: false },
   muralla:    { cat: 'monumento',   peso: 0.8, visit: 30,  price: 0,  open: SIEMPRE[0], close: SIEMPRE[1], closed: [], fama: 1, tope: 6, nombre: 'Muralla o fortificación' },
+  estatua:    { cat: 'monumento',   peso: 0.7, visit: 10,  price: 0,  open: SIEMPRE[0], close: SIEMPRE[1], closed: [], fama: 2.3, tope: 4, nombre: 'Estatua', relleno: false },
   casco:      { cat: 'monumento',   peso: 1.5, visit: 90,  price: 0,  open: SIEMPRE[0], close: SIEMPRE[1], closed: [], fama: 1.5, tope: 1, nombre: 'Casco antiguo' },
 };
 
@@ -55,22 +57,60 @@ const contiene = (a, b) => {   // ¿un nombre está entero dentro del otro? («g
 // ---------- qué es ----------
 // Lo que no es un lugar para visitar aunque Wikidata lo marque como atracción o palacio: hoteles, rascacielos, instituciones.
 const NO_SE_VISITA = /^(hotel|gran hotel|skyscraper|rascacielos|office building|edificio de oficinas|group of |grupo de |institution|instituci)/i;
-const YA_NO_EXISTE = /^(former|formerly|ancien|antiguo|antigua|desaparecid|demolished|destroyed|lost|proposed|planned|projected|unbuilt|cancelled|canceled|proyectad|planificad|destruid|demolid)/i;
-const TOPS_DE = (fila, clases) => { const s = new Set(); for (const k of fila.clases || []) for (const t of (clases[k] && clases[k].tops) || []) s.add(t); return s; };
+// Lo que ya no existe (o todavía no existe): se descarta siempre.
+const SE_FUE = /^(desaparecid|demolished|destroyed|lost|proposed|planned|projected|unbuilt|cancelled|canceled|proyectad|planificad|destruid|demolid)/i;
+// «antiguo templo», «former temple», «ancient palace»: dice lo que fue o lo viejo que es, y el edificio o las ruinas pueden seguir en pie (Partenón, Castillo de Edimburgo).
+// Solo descarta las instituciones, que con «antiguo» ya no están abiertas (antiguo museo, antiguo estadio, antiguo teatro).
+const ANTES = /^(former|formerly|ancien(ne)?\b|ancient|antiguo|antigua)/i;
+const INSTITUCIONES = ['museo', 'estadio', 'teatro', 'zoo', 'comer', 'comprar', 'centro'];
+// «ancient statue of Hercules in the museum»: una pieza de museo (estatua, relieve, busto), no un lugar al que ir
+const PIEZA_DE_MUSEO = /^(ancient|antiguo|antigua|former)\b[^.]*\b(statues?|sculpt\w*|reliefs?|busts?|artefact\w*|artifact\w*|estatuas?|esculturas?|relieves?|bustos?)\b/i;
+const CLASE_PERDIDA = /desaparecid|demolid|destruid|\blost\b|destroyed|demolished|defunct/i;   // «estructura arquitectónica desaparecida»
+const EDIFICIOS = ['palacio', 'castillo', 'iglesia', 'torre', 'museo', 'teatro', 'estadio', 'zoo', 'cementerio'];   // un edificio «desaparecido» ya no está; una muralla o unas ruinas «desaparecidas» (Muro de Berlín) suelen conservar partes
+// Una clase llamada «ciudad romana», «colonia», «municipium», «ciudad antigua»… dice que el lugar ES una ciudad aunque también cuelgue de «sitio arqueológico» (Lutecia, Barcino, Londinium).
+const CLASE_CIUDAD = /^((ciudad|city|town)\b(?!\s+(hall|gate|walls?|park|museum|square|cent(er|re)|palace|library|tower|bridge|church|de la\b))|(colonia|colony|municipium|municipio|municipality|polis|asentamiento|settlement|capital|pueblo|village)\b)/i;
+const PEAJE = ['puente', 'calle'];
+const VISITABLES = new Set(GRUPOS.flatMap(([, qs]) => qs));
+const FUERTES = new Set(GRUPOS.filter(([t]) => TIPOS_FUERTES.includes(t)).flatMap(([, qs]) => qs));
+// las clases madre de una clase concreta (más ella misma, si es de las que valen por su propio número)
+const topsDeClase = (k, clases) => { const s = new Set((clases[k] && clases[k].tops) || []); if (CLASES_PROPIAS.includes(k)) s.add(k); return s; };
+const pistaDe = tipo => (tipo === 'museo' ? PALABRAS_MUSEO : PISTAS[tipo]);   // varios tipos: el nombre desempata
+
 export function tipoDe(fila, clases) {
   if (!fila.nombre || /^Q\d+$/.test(fila.nombre)) return null;       // Wikidata no tiene su nombre
-  if (NO_SE_VISITA.test(fila.desEn || '') || NO_SE_VISITA.test(fila.desEs || '')) return null;
-  if (YA_NO_EXISTE.test(fila.desEn || '') || YA_NO_EXISTE.test(fila.desEs || '') || /\b(desaparecid|demolid|destruid)[oa]s?\b/i.test(fila.desEs || '')) return null;   // «antiguo museo», «edificio desaparecido», «puente proyectado»…
-  const tops = TOPS_DE(fila, clases);
-  const casco = tops.has('Q676050');                                  // un casco antiguo también es «asentamiento» o «barrio», y aun así se ofrece
-  if (NO_VISITABLE.some(t => tops.has(t) && !(casco && (t === 'Q486972' || t === 'Q123705')))) return null;
+  const descs = [fila.desEn || '', fila.desEs || ''];
+  if (descs.some(d => NO_SE_VISITA.test(d))) return null;
+  if (descs.some(d => SE_FUE.test(d)) || /\b(desaparecid|demolid|destruid)[oa]s?\b/i.test(fila.desEs || '')) return null;   // «edificio desaparecido», «puente proyectado»…
+  if (descs.some(d => PIEZA_DE_MUSEO.test(d))) return null;
   if ((fila.clases || []).some(k => DENEGAR_CLASE.includes(k))) return null;
+  const cs = (fila.clases || []).map(k => ({ k, tops: topsDeClase(k, clases) }));
+  const tops = new Set(); for (const c of cs) for (const t of c.tops) tops.add(t);
+  const casco = tops.has('Q676050');                                  // un casco antiguo también es «asentamiento» o «barrio», y aun así se ofrece
+  const noVis = c => NO_VISITABLE.filter(t => c.tops.has(t) && !(casco && (t === 'Q486972' || t === 'Q123705')));
+  // Clases «no visitables»: una clase mixta (algo visitable y algo no, como «alcázar», que cuelga también de «ciudad») es un tropiezo de Wikidata y no veta.
+  // Una clase pura veta, salvo que sea de las blandas (estación, universidad, asentamiento…) y el lugar tenga además una clase propia de edificio o sitio.
+  const puras = cs.map(c => ({ c, nv: noVis(c) })).filter(x => x.nv.length && (![...x.c.tops].some(t => VISITABLES.has(t)) || x.nv.some(t => DENEGAR_CLASE.includes(t))));   // (bolsas de valores y bancos cuelgan de «mercado» a propósito: siempre vetan)
+  if (!casco && cs.some(c => CLASE_CIUDAD.test((clases[c.k] && (clases[c.k].es || clases[c.k].en)) || ''))) return null;   // la ciudad en sí, no un lugar de la ciudad
+  let relajado = false, pideNombre = false;
+  if (puras.length) {
+    if (puras.some(x => x.nv.some(t => NO_ES_UN_LUGAR.includes(t)))) return null;                    // ES una ciudad, un país, una persona, una película…
+    if (!cs.some(c => !noVis(c).length && [...c.tops].some(t => FUERTES.has(t)))) return null;      // y no hay un edificio o sitio propio que lo salve
+    relajado = true; pideNombre = puras.some(x => x.nv.some(t => EXIGEN_NOMBRE.includes(t)));
+  }
   let tipos = GRUPOS.filter(([, qs]) => qs.some(q => tops.has(q))).map(([tipo]) => tipo);
   if (PUERTAS.some(q => tops.has(q)) && !PISTAS.castillo.test(fila.nombre)) tipos = tipos.filter(t => t !== 'castillo' && t !== 'muralla');
   if (!tipos.length) return null;
+  const tipo = elegirTipo(tipos, fila);
+  if (relajado && (!TIPOS_FUERTES.includes(tipo) || (pideNombre && !(pistaDe(tipo) && pistaDe(tipo).test(fila.nombre))))) return null;   // una escuela, universidad o estación solo se ofrece si el nombre dice qué edificio es
+  if ((tipo === 'teatro' || tipo === 'estadio') && descs.some(d => /^ancient\b/i.test(d))) return 'ruinas';                  // «ancient theater» (Teatro de Dioniso): un teatro de hace dos mil años son ruinas
+  if (descs.some(d => ANTES.test(d)) && INSTITUCIONES.includes(tipo)) return null;                                            // «antiguo museo/estadio/teatro»: ya no está abierto
+  if (EDIFICIOS.includes(tipo) && cs.some(c => CLASE_PERDIDA.test((clases[c.k] && (clases[c.k].es || clases[c.k].en)) || ''))) return null;   // «estructura arquitectónica desaparecida»: un palacio o iglesia que ya no está (si quedan ruinas o una muralla, se ofrece)
+  return tipo;
+}
+
+function elegirTipo(tipos, fila) {
   if (tipos.length === 1) return tipos[0];
-  const pista = t => (t === 'museo' ? PALABRAS_MUSEO : PISTAS[t]);   // varios tipos: el nombre desempata
-  const porNombre = tipos.find(t => pista(t) && pista(t).test(fila.nombre));
+  const porNombre = tipos.find(t => pistaDe(t) && pistaDe(t).test(fila.nombre));
   if (porNombre) return porNombre;
   if (tipos.includes('museo')) {
     const otros = tipos.filter(t => t !== 'museo' && t !== 'calle');
@@ -81,7 +121,11 @@ export function tipoDe(fila, clases) {
 }
 
 // Los lugares visitables más famosos de una ciudad (para pedirle a OpenStreetMap horarios solo de ésos).
-export const candidatos = (filas, clases, n = 300) => filas.filter(f => tipoDe(f, clases)).sort((a, b) => b.sl - a.sl).slice(0, n);
+// incluir: { Q… : tipo } lo que se agregó a mano en ciudades.mjs; también se le pide a OpenStreetMap, aunque ninguna regla lo reconozca.
+export const candidatos = (filas, clases, n = 300, incluir = {}) => {
+  const base = filas.filter(f => tipoDe(f, clases)).sort((a, b) => b.sl - a.sl).slice(0, n);
+  return [...base, ...filas.filter(f => incluir[f.q] && !base.includes(f))];
+};
 
 // ---------- estimaciones ----------
 export function estimar(tipo, fx = 1) {
@@ -99,9 +143,15 @@ const mismoLugar = (a, b, radio) => metros(a, b) <= radio && (normalizar(a.nombr
 
 // filas: lo que bajó de Wikidata para la ciudad · ciudad: { minSl, tope } · clases: de clases.json
 // minimo: cuántos como mínimo (ciudades chicas) · hay: cuántos lugares escritos a mano ya tiene la ciudad (cuentan para el tope).
-export function elegir(filas, ciudad, clases, { minimo = 0, hay = 0, excluir = [] } = {}) {
+// incluir: { Q… : tipo } lugares famosos que ninguna regla reconoce, agregados a mano: entran siempre (aunque no lleguen al piso de idiomas), salvo que también estén en «excluir».
+export function elegir(filas, ciudad, clases, { minimo = 0, hay = 0, excluir = [], incluir = {} } = {}) {
   const fuera = new Set(excluir), todos = [];
-  for (const fila of filas) { if (fuera.has(fila.q)) continue; const tipo = tipoDe(fila, clases); if (tipo) todos.push({ fila, tipo }); }
+  for (const fila of filas) {
+    if (fuera.has(fila.q)) continue;
+    if (incluir[fila.q]) { todos.push({ fila, tipo: incluir[fila.q], forzado: true }); continue; }
+    if (fila.sl < (ciudad.dl || 0)) continue;                         // dl: piso de descarga; por debajo no se usa nada, ni para completar
+    const tipo = tipoDe(fila, clases); if (tipo) todos.push({ fila, tipo });
+  }
   todos.sort(porFama);
   const unicos = [];
   for (const x of todos) if (!unicos.some(y => mismoLugar(x.fila, y.fila, 60))) unicos.push(x);
@@ -111,6 +161,7 @@ export function elegir(filas, ciudad, clases, { minimo = 0, hay = 0, excluir = [
   const tope = tipo => Math.max(1, Math.round(TIPOS[tipo].tope * escala));
   for (const x of unicos) {
     const T = TIPOS[x.tipo];
+    if (x.forzado) { cuenta[x.tipo] = (cuenta[x.tipo] || 0) + 1; pasan.push(x); continue; }
     if (x.fila.sl < Math.max(Math.ceil(ciudad.minSl * T.fama), T.abs || 0)) { debajo.push(x); continue; }
     if ((cuenta[x.tipo] = (cuenta[x.tipo] || 0) + 1) > tope(x.tipo)) continue;
     pasan.push(x);
@@ -141,6 +192,7 @@ export function fusionar(imp, mano) {
 const BASURA = /desambiguaci|disambiguation|wikimedia|wikipedia/i;
 export function descripcion(fila, tipo, ciudadNombre, clases) {
   let d = (fila.desEs || '').trim();
+  if (d && fila.desEn && normalizar(d) === normalizar(fila.desEn)) d = '';   // el «español» de Wikidata a veces es una copia del inglés («cultural property in Seville, Spain»)
   if (d && !BASURA.test(d) && normalizar(d) !== normalizar(fila.nombre)) {
     d = mayuscula(d);
     if (d.length > 160) { const i = d.lastIndexOf(' ', 157); d = d.slice(0, i > 60 ? i : 157) + '…'; }
@@ -154,18 +206,21 @@ export function descripcion(fila, tipo, ciudadNombre, clases) {
 // ---------- la forma compacta con que se guarda en la app ----------
 // [número de Wikidata, categoría, nombre, artículo de Wikipedia (inglés) o null, lat, lng, abre, cierra, días cerrados, minutos de visita, precio, descripción, marcas]
 // marcas: h = horario estimado · p = precio estimado · v = tiempo de visita estimado · m = conviene a la hora de comer
-export function aFila({ fila, tipo }, ciudad, clases, osm) {
+export function aFila({ fila, tipo, forzado }, ciudad, clases, osm) {
   const T = TIPOS[tipo], est = estimar(tipo, ciudad.fx || 1);
   const el = (osm || []).slice().sort((a, b) => Object.keys(b.t || {}).length - Object.keys(a.t || {}).length)[0];
   let { open, close, closed, price } = est, marcas = 'v';
   const h = el && parseHorario(el.t.opening_hours);
   if (h) ({ open, close, closed } = h); else marcas = 'h' + marcas;
-  const c = el && parseCobro(el.t, ciudad.moneda || 'EUR');
-  if (c && c.price != null) price = c.price;
+  const c = el && !PEAJE.includes(tipo) && parseCobro(el.t, ciudad.moneda || 'EUR');   // el «charge» de un puente o una calle es el peaje de los autos, no una entrada
+  if (c && c.price != null) {
+    if (ciudad.aEur && c.price > 0) { price = Math.max(1, Math.round(c.price * ciudad.aEur)); marcas = marcas.replace('v', 'pv'); }   // monto en otra moneda: pasado a euros a ojo, así que queda como estimado
+    else price = c.price;
+  }
   else if (c && c.ticket === false) price = 0;
   else { if (c && c.ticket && !price) price = Math.round(5 * (ciudad.fx || 1)); marcas = marcas.replace('v', 'pv'); }
   if (T.meal) marcas += 'm';
   const wiki = fila.en ? fila.en.replace(/ /g, '_') : null;
-  const nombre = tipo === 'casco' && !fila.es && !fila.desEs ? `Casco antiguo de ${ciudad.nombre}` : limpiarNombre(fila.nombre, ciudad.alias || [ciudad.nombre]);
+  const nombre = tipo === 'casco' && !forzado && !fila.es && !fila.desEs ? `Casco antiguo de ${ciudad.nombre}` : limpiarNombre(fila.nombre, ciudad.alias || [ciudad.nombre]);   // (un barrio agregado a mano como «casco» conserva su nombre)
   return [fila.q, T.cat, mayuscula(nombre), wiki, fila.lat, fila.lng, open, close, closed, est.visit, price, descripcion(fila, tipo, ciudad.nombre, clases), marcas];
 }

@@ -1,0 +1,26 @@
+// Kotor: lugares bajados por scripts/importador. NO se editan a mano: se vuelven a generar (el formato está en make.js, genPlaces).
+// Fuentes: Wikidata (dominio público, CC0) y, para algunos horarios y entradas, OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL).
+export const GEN = [
+["Q1370044","parque","Monte Lovćen","Lovćen",42.4,18.83333,"00:00","23:59",[],60,0,"Montaña en Kotor.","hpv"],
+["Q966429","monumento","Catedral de San Trifón","Kotor_Cathedral",42.42431,18.77142,"09:00","18:00",[],30,0,"Catedral en Kotor.","hpv"],
+["Q1538617","parque","Gospa od Škrpjela","Our_Lady_of_the_Rocks",42.48667,18.68889,"00:00","23:59",[],90,0,"Isla en Montenegro de 0,38 hectáreas de superficie.","hpv"],
+["Q1595178","parque","Islote Sveti Dorde","Sveti_Đorđe_Island",42.48556,18.6907,"00:00","23:59",[],90,0,"Isla en Kotor.","hpv"],
+["Q1288177","parque","Parque nacional Lovćen",null,42.3667,18.8667,"07:00","21:00",[],60,4,"Área protegida de Montenegro.","hpv"],
+["Q12907852","monumento","Fortificaciones de Kotor","Fortifications_of_Kotor",42.42489,18.77104,"00:00","23:59",[],30,0,"Fortificación en Kotor.","hpv"],
+["Q13424615","monumento","Mausoleum of Njegoš","Mausoleum_of_Njegoš",42.40003,18.83778,"00:00","23:59",[],15,4,"Mausoleo en Kotor.","hpv"],
+["Q4981066","monumento","Iglesia de Nuestra Señora de la Salud","Church_of_Our_Lady_of_Remedy",42.4242,18.7731,"09:00","18:00",[],30,0,"Iglesia en Kotor, Montenegro.","hpv"],
+["Q16535581","monumento","Church of Saint Luke in Kotor","Church_of_St._Luke_(Kotor)",42.42548,18.77121,"09:00","18:00",[],30,0,"Iglesia ortodoxa en Kotor.","hpv"],
+["Q26696607","monumento","Serbian Orthodox church of St Nicolas in Kotor","Church_of_St._Nicholas,_Kotor",42.42575,18.7709,"09:00","18:00",[],30,0,"Iglesia ortodoxa en Kotor.","hv"],
+["Q4301536","monumento","Stanjevići Monastery","Stanjevići_Monastery",42.33494,18.83038,"09:00","18:00",[],30,0,"Monasterio en Kotor.","hpv"],
+["Q20526809","monumento","Iglesia de San Nicolás",null,42.48615,18.69872,"09:00","18:00",[],30,0,"Perast, Montenegro.","hpv"],
+["Q19828108","monumento","Vrmac Fortress","Fort_Vrmac",42.42105,18.74924,"00:00","23:59",[],30,0,"Fuerte en Kotor.","hpv"],
+["Q25469414","monumento","Manastir Banja",null,42.5019,18.6928,"09:00","18:00",[],30,0,"Monasterio en Kotor.","hpv"],
+["Q25464652","monumento","Saint Sava Church",null,42.43267,18.69828,"09:00","18:00",[],30,0,"Iglesia en Kotor.","hpv"],
+["Q16677924","museo","Maritime Museum of Montenegro in Kotor",null,42.42506,18.7714,"09:00","18:00",[],90,7,"Museo marítimo en Kotor.","pv"],
+["Q2516006","monumento","Verige Bridge","Verige_bridge",42.47778,18.68778,"00:00","23:59",[],15,0,"Puente en Kotor.","hpv"],
+["Q20526732","monumento","Crkva Gospe od Ružarija u Perastu",null,42.48767,18.69736,"09:00","18:00",[],30,0,"Iglesia en Kotor.","hpv"],
+["Q30149680","monumento","Crkva sv. Marka u Perastu",null,42.48689,18.69779,"09:00","18:00",[],30,0,"Iglesia en Kotor.","hpv"],
+["Q126391371","parque","Aquarium Boka","Aquarium_Boka",42.43617,18.76406,"09:00","16:00",[1,2],60,0,"Acuario público en Kotor.","pv"],
+["Q7839643","monumento","Trg od Oružja","Trg_od_Oružja",42.4249,18.7698,"00:00","23:59",[],20,0,"Plaza en Kotor.","hpv"],
+["Q20949377","monumento","Fort Gorazda","Fort_Gorazda",42.39589,18.76414,"00:00","23:59",[],30,0,"Fortificación en Kotor.","hpv"],
+];

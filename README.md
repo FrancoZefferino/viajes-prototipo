@@ -1,4 +1,4 @@
-# Belanco — prototipo v57 (14 ciudades)
+# Belanco — prototipo v57.1 (63 ciudades)
 
 App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lugar, la app calcula el mejor recorrido de cada día y te dice si conviene caminar o tomar transporte.
 
@@ -17,6 +17,23 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
+
+## Qué hay de nuevo en la v57.1 (50 ciudades más: ahora son 63)
+
+Entran **50 ciudades** con el mismo importador y el mismo criterio de la v57: primero lo más famoso, hasta 120 en las grandes y menos en las chicas para que no se llenen de ruido. Quedan **63 ciudades y 4.463 lugares importados** (3.463 son de las 50 nuevas). Londres, que tenía 47 lugares escritos a mano, suma 73 importados y llega a 120. Las 13 ciudades de la v57 quedan **como estaban** (no se volvieron a generar). No cambia el motor de armado (`autoplan.js`, `optimizer.js`, `prefs.js`), ni el Modo Viaje, ni el diseño.
+
+- **Cuántos lugares trae cada ciudad.** El tope es 120 en las grandes y 50 en las chicas, y cada ciudad llega hasta donde hay lugares que Wikipedia cubre en suficientes idiomas (el piso se baja de a poco, hasta un mínimo propio de cada ciudad, y de ahí no pasa):
+  - Con 100 o más: Londres, Florencia, Budapest, Estambul, Copenhague, Estocolmo, Bruselas, Varsovia y Helsinki (120), Ámsterdam (119), Oslo y Cracovia (114), Nápoles (112) y Atenas (108).
+  - Entre 40 y 90: Vilna 86, Bolonia 83, Bucarest 80, Palermo 77, Tallin 76, Riga 75, Hamburgo 71, Dublín 67, La Valeta 66, Edimburgo 65, Gdansk 64, Sarajevo 63, Sevilla 62, Verona 61, Liubliana 58, Lyon 56, Oporto 55, Colonia 54, Zúrich 53, Estrasburgo 51, Siena 51, Bergen 49, Valencia 45 y Marsella 41.
+  - Chicas, de 30 o menos: Dubrovnik, Brujas, Split, San Sebastián, Burdeos, Gante, Málaga e Innsbruck (30), Granada (31), Reikiavik (33), Lucerna (28) y Kotor (22). Lucerna y Kotor quedan por debajo de 30 porque en su zona no hay más lugares conocidos: bajar más el piso solo suma lugares que casi nadie reconoce.
+  - En algunas ciudades (Brujas, San Sebastián, Siena, Kotor) el armado automático usa 3 días y deja el cuarto vacío: no inventa visitas para llenarlo.
+- **Precios y monedas.** Todas muestran euros, salvo Londres y Edimburgo (libras) y Praga (coronas, como antes). Si OpenStreetMap trae un monto en la moneda del país (forintos, liras, coronas, zloty, francos suizos, lei…), se pasa a euros con un cambio **aproximado y fijo** (`MONEDA` en `scripts/importador/ciudades.mjs`) y queda marcado como estimado. Lo que OpenStreetMap no trae se estima por tipo de lugar y se multiplica por un **nivel de precios** de la ciudad (Zúrich y Oslo 1,6; Copenhague y Reikiavik 1,5; Bucarest y Sarajevo 0,5). Monedas locales: más adelante, si las querés.
+- **Reglas nuevas para clasificar** (todas con pruebas en `tests/unit/importador.test.mjs`): palacios, castillos y alcázares que Wikidata llama «antiguo» o «ancient» se ofrecen (Castillo de Edimburgo, Partenón, Acrópolis), y solo se descartan las instituciones que ya no están abiertas (un antiguo museo, estadio o teatro); lo «desaparecido» o «demolido» se descarta, salvo ruinas y murallas; las ciudades antiguas (Lutecia, Londinium), los guetos y los barrios o islas enteros no son un lugar para visitar; ayuntamientos y parlamentos cuentan como palacios; una pieza de museo (una estatua, un relieve) no es un lugar; los peajes de un puente o una calle no son una entrada; las estatuas y los centros comerciales piden el doble de fama y nunca completan la lista.
+- **A mano, con su motivo.** Lo que ninguna regla reconoce se agrega con `incluir` (Stradun en Dubrovnik, Bryggen en Bergen, Christiania en Copenhague, la Biblioteca del Trinity College en Dublín, el Albaicín en Granada…) y lo que no sirve se saca con `excluir` (guetos, hoteles que figuran como monumento, un hospital, una sala de espectáculos), cada número de Wikidata con su motivo en `scripts/importador/ciudades.mjs`.
+- **Descripciones.** Si la «española» de Wikidata es una copia de la inglesa, no se muestra: se arma la frase con el tipo («Museo en Sevilla.»).
+- **Buscador de ciudades.** Con tantas ciudades, el selector (al crear un viaje y al explorar sin viaje) trae un buscador por nombre o país: sin tildes ni mayúsculas, y cada palabra que escribís tiene que ser el comienzo de una palabra del nombre («lon» encuentra Londres y no Barcelona; «italia» trae sus ciudades).
+- **Peso.** `docs/app.js` pasa de 711 KB a 1,25 MB (de 237 a 376 KB comprimido). Todas las ciudades siguen viajando en el mismo archivo; el siguiente paso, si hace falta, es cargar cada ciudad cuando se elige.
+- **Pruebas.** `tests/unit/importador.test.mjs` (229), `tests/unit/datos.test.mjs` (334: ids únicos, campos, horarios, cantidades por ciudad, buscador, armado de 3 días en las 63 ciudades) y, en el navegador, `t41` (804: selector con buscador a 390 y 1280 px, y por cada ciudad nueva: mapa, ficha con aviso, precios en su moneda, plan de 4 días y velocidad). `t40.py` (la de la v57) no había quedado en el repositorio y se suma ahora. Regresión completa: t14 a t41 (27 pruebas de pantalla, 2.985 verificaciones) y las 25 pruebas unitarias (2.083), todas en 0 fallas. Las pruebas `t25` y `t30` leían el número de versión solo como entero y ahora aceptan «57.1».
 
 ## Qué hay de nuevo en la v57 (hasta 120 lugares por ciudad, importados de datos abiertos)
 

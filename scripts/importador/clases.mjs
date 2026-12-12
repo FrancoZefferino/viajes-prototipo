@@ -5,7 +5,7 @@ export const GRUPOS = [
   ['castillo',   ['Q23413', 'Q57831']],                                                                          // castillo, fortaleza
   ['iglesia',    ['Q16970', 'Q2977', 'Q44613', 'Q160742', 'Q44539', 'Q32815', 'Q34627', 'Q1370598', 'Q108325']], // iglesia, catedral, monasterio, abadía, templo, mezquita, sinagoga, lugar de culto, capilla
   ['museo',      ['Q33506', 'Q207694', 'Q24699794']],                                                            // museo, museo de arte, edificio de museo
-  ['palacio',    ['Q16560', 'Q751876']],                                                                         // palacio, château
+  ['palacio',    ['Q16560', 'Q751876', 'Q25550691', 'Q543654', 'Q65177565', 'Q7138926']],   // palacio, château, ayuntamiento (3 clases), edificio de parlamento
   ['torre',      ['Q12518', 'Q39715']],                                                                          // torre, faro
   ['puente',     ['Q12280']],
   ['plaza',      ['Q174782']],
@@ -15,14 +15,16 @@ export const GRUPOS = [
   ['teatro',     ['Q24354', 'Q153562', 'Q8719053', 'Q1060829']],                                                 // teatro, ópera, salas de conciertos
   ['ruinas',     ['Q839954', 'Q109607']],                                                                        // sitio arqueológico, ruinas
   ['muralla',    ['Q57821', 'Q57346', 'Q16748868']],                                                             // fortificación, muralla (Muro de Berlín, murallas, fuertes)
-  ['monumento',  ['Q4989906', 'Q5003624', 'Q179700', 'Q483453', 'Q1930585', 'Q575759', 'Q82117', 'Q143912', 'Q170980', 'Q28662786', 'Q570116', 'Q1200957', 'Q1081138', 'Q358', 'Q474', 'Q4817', 'Q466544']],   // …acueducto, columna, logia
+  ['monumento',  ['Q4989906', 'Q5003624', 'Q483453', 'Q1930585', 'Q575759', 'Q82117', 'Q143912', 'Q170980', 'Q28662786', 'Q570116', 'Q1200957', 'Q1081138', 'Q358', 'Q474', 'Q4817', 'Q466544']],   // …acueducto, columna, logia
+  ['estatua',    ['Q179700']],                                                                                   // estatua (suelta: pide más fama; si además es monumento, gana «monumento»)
   ['casco',      ['Q676050']],                                                                                   // casco antiguo
   ['isla',       ['Q23442']],
   ['colina',     ['Q54050', 'Q8502', 'Q35509']],
   ['playa',      ['Q40080']],
   ['cementerio', ['Q39614']],
   ['comer',      ['Q11707', 'Q30022']],
-  ['comprar',    ['Q37654', 'Q330284', 'Q31374404', 'Q11315', 'Q597052', 'Q216107', 'Q21000333']],
+  ['comprar',    ['Q37654', 'Q330284', 'Q597052', 'Q21000333']],                                                  // mercados, galerías comerciales y calles comerciales
+  ['centro',     ['Q31374404', 'Q11315', 'Q216107']],                                                             // centros comerciales y grandes almacenes (después de «comprar»: si además es un mercado, gana el mercado)
   ['calle',      ['Q79007', 'Q54114', 'Q7543083', 'Q369730', 'Q93338609']],
 ];
 
@@ -35,6 +37,16 @@ export const NO_VISITABLE = ['Q55488', 'Q928830', 'Q1248784', 'Q3918', 'Q3914', 
 // (sin esperar a que se vuelvan a pedir las clases madre) y también entran en NO_VISITABLE para las próximas descargas.
 export const DENEGAR_CLASE = ['Q11691', 'Q475000', 'Q7309637', 'Q22687', 'Q2897058', 'Q896525', 'Q66344', 'Q18761864'];
 NO_VISITABLE.push(...DENEGAR_CLASE);
+
+// v57.1 · Wikidata a veces le pone a un edificio famoso una clase «no visitable» de más (una catedral que además es «sede episcopal», un castillo que también es «escuela militar»,
+// un alcázar que cuelga de «ciudad»). Reglas: (1) una clase MIXTA (que tiene algo visitable y algo no visitable) es un tropiezo de Wikidata y no veta;
+// (2) una clase PURA «no visitable» veta, salvo que el lugar tenga además una clase propia de edificio o sitio (TIPOS_FUERTES) y la pura sea de las blandas
+// (estación, universidad, asentamiento, barrio, evento…); (3) las que dicen que el lugar ES otra cosa (NO_ES_UN_LUGAR: ciudad, país, persona, película…) vetan siempre.
+export const NO_ES_UN_LUGAR = ['Q515', 'Q15284', 'Q133442', 'Q7275', 'Q3024240', 'Q6256', 'Q3624078', 'Q5', 'Q11424', 'Q7278', 'Q34770', 'Q3305213', ...DENEGAR_CLASE];
+export const EXIGEN_NOMBRE = ['Q3918', 'Q3914', 'Q55488', 'Q928830', 'Q1248784'];   // universidad, escuela, estación y aeropuerto: aun con una clase de edificio, el nombre tiene que decir qué edificio es (Castelvecchio sí, Universidad de Granada no)
+export const TIPOS_FUERTES = ['castillo', 'iglesia', 'museo', 'palacio', 'torre', 'ruinas'];   // un edificio o un sitio por sí mismos
+// Clases que valen por su propio número (en las clases ya bajadas no figuran como clase madre; Wikidata las trae como clase directa del lugar).
+export const CLASES_PROPIAS = ['Q25550691', 'Q543654', 'Q65177565', 'Q7138926'];
 
 // Si el lugar es de un tipo «museo» y de otro (palacio-museo), es museo solo si el nombre lo dice.
 export const PALABRAS_MUSEO = /museo|museu|museum|mus[eé]e|m[uú]zeum|muzeum|galer[ií]|galler|pinacoteca|pinakothek|kunsthalle|kunsthaus/i;

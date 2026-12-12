@@ -33,7 +33,7 @@ def toast(pg): return pg.evaluate("document.querySelector('#toast').textContent"
 def ents(pg, name): return pg.evaluate("(n) => caches.open(n).then(c => c.keys()).then(k => k.map(r => r.url.replace(location.origin,'')))", name)
 
 sw = open(DOCS + '/sw.js').read()
-N = int(re.search(r'const VERSION = "(\d+)"', sw).group(1)); P = N - 1
+N = re.search(r'const VERSION = "([\d.]+)"', sw).group(1); P = str(int(N.split('.')[0]) - 1)
 # versión «anterior» sintética: la misma app con el número de versión anterior (sw.js y página)
 shutil.rmtree(OLD, ignore_errors=True); shutil.copytree(DOCS, OLD)
 s = open(OLD + '/sw.js').read().replace(f'const VERSION = "{N}"', f'const VERSION = "{P}"'); s = s.replace(f'?v={N}', f'?v={P}'); open(OLD + '/sw.js', 'w').write(s)

@@ -6,6 +6,15 @@ import { CIUDADES } from './ciudades.mjs';
 import { TOPS } from './clases.mjs';
 import { candidatos } from './armar.mjs';
 
+// Etapa «clases» ACUMULATIVA: solo se consultan las clases que todavía no se conocen y lo ya conocido no se toca
+// (así, sumar ciudades nuevas no cambia cómo se clasifican los lugares de las ciudades que ya están publicadas).
+export const clasesFaltantes = (lista, previo) => lista.filter(k => !Object.prototype.hasOwnProperty.call((previo && previo.clases) || {}, k));
+export function unirClases(previo, nuevas, cuentaNueva) {
+  const p = previo || { clases: {}, cuenta: {} }, cuenta = { ...(p.cuenta || {}) };
+  for (const [k, n] of Object.entries(cuentaNueva || {})) cuenta[k] = (cuenta[k] || 0) + n;
+  return { tops: TOPS, clases: { ...nuevas, ...(p.clases || {}) }, cuenta };   // lo ya conocido manda
+}
+
 export const UA = 'Belanco-importador/1.0 (https://belanco.app; belanco.app@gmail.com)';
 
 // Caja (sur, oeste, norte, este) que rodea el círculo de la ciudad, con un 8 % de margen.
@@ -149,19 +158,20 @@ async function clases(ciudades) {
     if (!existsSync(`raw/${c.id}.wd.json`)) continue;
     for (const f of JSON.parse(readFileSync(`raw/${c.id}.wd.json`, 'utf8'))) for (const k of f.clases) cuenta.set(k, (cuenta.get(k) || 0) + 1);
   }
-  const lista = [...cuenta.keys()];
-  console.log('=== Wikidata: ' + lista.length + ' clases distintas · nombres y clases madre');
-  const mapa = {};
+  const previo = existsSync('raw/clases.json') ? JSON.parse(readFileSync('raw/clases.json', 'utf8')) : null;
+  const todas = [...cuenta.keys()], lista = clasesFaltantes(todas, previo);
+  console.log('=== Wikidata: ' + todas.length + ' clases distintas, ' + lista.length + ' todavía sin consultar · nombres y clases madre');
+  const mapa = {}, fallidas = new Set();
   for (let i = 0; i < lista.length; i += 300) {
     const r = await sparql(sparqlNombresClases(lista.slice(i, i + 300)));
-    if (!r.ok) { console.log('nombres: FALLÓ el tramo', i); continue; }
+    if (!r.ok) { console.log('nombres: FALLÓ el tramo', i); lista.slice(i, i + 300).forEach(k => fallidas.add(k)); continue; }
     for (const b of r.json.results.bindings) { const k = qDe(val(b.k)); const o = (mapa[k] = mapa[k] || { es: undefined, en: undefined, tops: [] }); o.es = o.es || val(b.kEs); o.en = o.en || val(b.kEn); }
     await sleep(3000);
   }
   let fallos = 0;
   for (let i = 0; i < lista.length; i += 100) {
     const r = await sparql(sparqlAncestros(lista.slice(i, i + 100), TOPS));
-    if (!r.ok) { fallos++; console.log('madres: FALLÓ el tramo', i); continue; }
+    if (!r.ok) { fallos++; console.log('madres: FALLÓ el tramo', i); lista.slice(i, i + 100).forEach(k => fallidas.add(k)); continue; }
     for (const b of r.json.results.bindings) {
       const k = qDe(val(b.k)), t = qDe(val(b.anc));
       const o = (mapa[k] = mapa[k] || { es: undefined, en: undefined, tops: [] });
@@ -169,12 +179,17 @@ async function clases(ciudades) {
     }
     await sleep(2000);
   }
-  writeFileSync('raw/clases.json', JSON.stringify({ tops: TOPS, clases: mapa, cuenta: Object.fromEntries(cuenta) }));
-  const nom = await sparql(sparqlNombres(TOPS));
-  const nombres = {};
-  if (nom.ok) for (const b of nom.json.results.bindings) nombres[qDe(val(b.q))] = val(b.l);
-  writeFileSync('raw/tops.json', JSON.stringify(nombres));
-  console.log('clases con alguna madre:', Object.values(mapa).filter(o => o.tops.length).length, 'de', Object.keys(mapa).length, '· tramos fallidos:', fallos);
+  // una clase cuya consulta falló (nombres o madres) no se guarda: así la próxima vez vuelve a pedirse y no queda «sin madre» por un corte de red
+  for (const k of fallidas) delete mapa[k];
+  const unido = unirClases(previo, mapa, Object.fromEntries([...cuenta].filter(([k]) => k in mapa)));
+  writeFileSync('raw/clases.json', JSON.stringify(unido));
+  if (lista.length || !existsSync('raw/tops.json')) {
+    const nom = await sparql(sparqlNombres(TOPS));
+    const nombres = {};
+    if (nom.ok) for (const b of nom.json.results.bindings) nombres[qDe(val(b.q))] = val(b.l);
+    if (Object.keys(nombres).length || !existsSync('raw/tops.json')) writeFileSync('raw/tops.json', JSON.stringify(nombres));
+  }
+  console.log('clases nuevas:', Object.keys(mapa).length, 'con alguna madre:', Object.values(mapa).filter(o => o.tops.length).length, '· total guardado:', Object.keys(unido.clases).length, '· tramos fallidos:', fallos);
 }
 
 async function osm(ciudades) {
@@ -184,7 +199,7 @@ async function osm(ciudades) {
     if (Date.now() > total) { console.log(c.id.padEnd(10), 'sin tiempo: se salta'); continue; }
     if (!existsSync(`raw/${c.id}.wd.json`)) { console.log(c.id.padEnd(10), 'falta el archivo de Wikidata'); continue; }
     const todas = JSON.parse(readFileSync(`raw/${c.id}.wd.json`, 'utf8'));
-    const filas = existsSync('raw/clases.json') ? candidatos(todas, JSON.parse(readFileSync('raw/clases.json', 'utf8')).clases, 320) : todas.sort((a, b) => b.sl - a.sl).slice(0, 320);
+    const filas = existsSync('raw/clases.json') ? candidatos(todas, JSON.parse(readFileSync('raw/clases.json', 'utf8')).clases, 320, c.incluir) : todas.sort((a, b) => b.sl - a.sl).slice(0, 320);
     const t0 = Date.now();
     const r = await overpass(overpassPorWikidata(filas.map(f => f.q), cajaDe(c)), Math.min(total, Date.now() + 150 * 1000));
     if (!r.ok) { console.log(c.id.padEnd(10), 'OpenStreetMap no respondió'); continue; }

@@ -25,6 +25,56 @@ import { GEN as G_MUNICH } from './gen/munich.js';
 import { GEN as G_MILAN } from './gen/milan.js';
 import { GEN as G_NIZA } from './gen/niza.js';
 import { GEN as G_SALZBURGO } from './gen/salzburgo.js';
+import { GEN as G_LONDRES } from './gen/londres.js';
+import { GEN as G_AMSTERDAM } from './gen/amsterdam.js';
+import { GEN as G_FLORENCIA } from './gen/florencia.js';
+import { GEN as G_BUDAPEST } from './gen/budapest.js';
+import { GEN as G_ESTAMBUL } from './gen/estambul.js';
+import { GEN as G_EDIMBURGO } from './gen/edimburgo.js';
+import { GEN as G_ATENAS } from './gen/atenas.js';
+import { GEN as G_SEVILLA } from './gen/sevilla.js';
+import { GEN as G_OPORTO } from './gen/oporto.js';
+import { GEN as G_COPENHAGUE } from './gen/copenhague.js';
+import { GEN as G_ESTOCOLMO } from './gen/estocolmo.js';
+import { GEN as G_CRACOVIA } from './gen/cracovia.js';
+import { GEN as G_DUBROVNIK } from './gen/dubrovnik.js';
+import { GEN as G_DUBLIN } from './gen/dublin.js';
+import { GEN as G_BRUJAS } from './gen/brujas.js';
+import { GEN as G_NAPOLES } from './gen/napoles.js';
+import { GEN as G_GRANADA } from './gen/granada.js';
+import { GEN as G_BRUSELAS } from './gen/bruselas.js';
+import { GEN as G_LUCERNA } from './gen/lucerna.js';
+import { GEN as G_VALENCIA } from './gen/valencia.js';
+import { GEN as G_TALLIN } from './gen/tallin.js';
+import { GEN as G_SPLIT } from './gen/split.js';
+import { GEN as G_ESTRASBURGO } from './gen/estrasburgo.js';
+import { GEN as G_BOLONIA } from './gen/bolonia.js';
+import { GEN as G_VERONA } from './gen/verona.js';
+import { GEN as G_BERGEN } from './gen/bergen.js';
+import { GEN as G_REIKIAVIK } from './gen/reikiavik.js';
+import { GEN as G_LAVALETA } from './gen/lavaleta.js';
+import { GEN as G_LYON } from './gen/lyon.js';
+import { GEN as G_ZURICH } from './gen/zurich.js';
+import { GEN as G_SANSEBASTIAN } from './gen/sansebastian.js';
+import { GEN as G_BURDEOS } from './gen/burdeos.js';
+import { GEN as G_PALERMO } from './gen/palermo.js';
+import { GEN as G_GANTE } from './gen/gante.js';
+import { GEN as G_LIUBLIANA } from './gen/liubliana.js';
+import { GEN as G_VARSOVIA } from './gen/varsovia.js';
+import { GEN as G_HAMBURGO } from './gen/hamburgo.js';
+import { GEN as G_OSLO } from './gen/oslo.js';
+import { GEN as G_HELSINKI } from './gen/helsinki.js';
+import { GEN as G_MALAGA } from './gen/malaga.js';
+import { GEN as G_SIENA } from './gen/siena.js';
+import { GEN as G_RIGA } from './gen/riga.js';
+import { GEN as G_GDANSK } from './gen/gdansk.js';
+import { GEN as G_BUCAREST } from './gen/bucarest.js';
+import { GEN as G_INNSBRUCK } from './gen/innsbruck.js';
+import { GEN as G_MARSELLA } from './gen/marsella.js';
+import { GEN as G_VILNA } from './gen/vilna.js';
+import { GEN as G_SARAJEVO } from './gen/sarajevo.js';
+import { GEN as G_COLONIA } from './gen/colonia.js';
+import { GEN as G_KOTOR } from './gen/kotor.js';
 import { getRoute } from '../lib/routing.js';
 import { distKm } from '../lib/utils.js';
 import { ic } from '../lib/icons.js';
@@ -68,7 +118,7 @@ const con = (mano, gen) => [...mano, ...genPlaces(gen)];
 const DATA = {
   paris: { places: con(P_PARIS, G_PARIS), walks: paris },
   roma: { places: con(P_ROMA, G_ROMA), walks: W_ROMA },
-  londres: { places: P_LONDRES, walks: W_LONDRES },
+  londres: { places: con(P_LONDRES, G_LONDRES), walks: W_LONDRES },
   madrid: { places: con(MADRID.PLACES, G_MADRID), walks: MADRID.WALKS },
   barcelona: { places: con(BARCELONA.PLACES, G_BARCELONA), walks: BARCELONA.WALKS },
   venecia: { places: con(VENECIA.PLACES, G_VENECIA), walks: VENECIA.WALKS },
@@ -81,6 +131,56 @@ const DATA = {
   milan: { places: genPlaces(G_MILAN), walks: [] },
   niza: { places: genPlaces(G_NIZA), walks: [] },
   salzburgo: { places: genPlaces(G_SALZBURGO), walks: [] },
+  // v57.1: 49 ciudades más, también solo con lo importado
+  amsterdam: { places: genPlaces(G_AMSTERDAM), walks: [] },
+  florencia: { places: genPlaces(G_FLORENCIA), walks: [] },
+  budapest: { places: genPlaces(G_BUDAPEST), walks: [] },
+  estambul: { places: genPlaces(G_ESTAMBUL), walks: [] },
+  edimburgo: { places: genPlaces(G_EDIMBURGO), walks: [] },
+  atenas: { places: genPlaces(G_ATENAS), walks: [] },
+  sevilla: { places: genPlaces(G_SEVILLA), walks: [] },
+  oporto: { places: genPlaces(G_OPORTO), walks: [] },
+  copenhague: { places: genPlaces(G_COPENHAGUE), walks: [] },
+  estocolmo: { places: genPlaces(G_ESTOCOLMO), walks: [] },
+  cracovia: { places: genPlaces(G_CRACOVIA), walks: [] },
+  dubrovnik: { places: genPlaces(G_DUBROVNIK), walks: [] },
+  dublin: { places: genPlaces(G_DUBLIN), walks: [] },
+  brujas: { places: genPlaces(G_BRUJAS), walks: [] },
+  napoles: { places: genPlaces(G_NAPOLES), walks: [] },
+  granada: { places: genPlaces(G_GRANADA), walks: [] },
+  bruselas: { places: genPlaces(G_BRUSELAS), walks: [] },
+  lucerna: { places: genPlaces(G_LUCERNA), walks: [] },
+  valencia: { places: genPlaces(G_VALENCIA), walks: [] },
+  tallin: { places: genPlaces(G_TALLIN), walks: [] },
+  split: { places: genPlaces(G_SPLIT), walks: [] },
+  estrasburgo: { places: genPlaces(G_ESTRASBURGO), walks: [] },
+  bolonia: { places: genPlaces(G_BOLONIA), walks: [] },
+  verona: { places: genPlaces(G_VERONA), walks: [] },
+  bergen: { places: genPlaces(G_BERGEN), walks: [] },
+  reikiavik: { places: genPlaces(G_REIKIAVIK), walks: [] },
+  lavaleta: { places: genPlaces(G_LAVALETA), walks: [] },
+  lyon: { places: genPlaces(G_LYON), walks: [] },
+  zurich: { places: genPlaces(G_ZURICH), walks: [] },
+  sansebastian: { places: genPlaces(G_SANSEBASTIAN), walks: [] },
+  burdeos: { places: genPlaces(G_BURDEOS), walks: [] },
+  palermo: { places: genPlaces(G_PALERMO), walks: [] },
+  gante: { places: genPlaces(G_GANTE), walks: [] },
+  liubliana: { places: genPlaces(G_LIUBLIANA), walks: [] },
+  varsovia: { places: genPlaces(G_VARSOVIA), walks: [] },
+  hamburgo: { places: genPlaces(G_HAMBURGO), walks: [] },
+  oslo: { places: genPlaces(G_OSLO), walks: [] },
+  helsinki: { places: genPlaces(G_HELSINKI), walks: [] },
+  malaga: { places: genPlaces(G_MALAGA), walks: [] },
+  siena: { places: genPlaces(G_SIENA), walks: [] },
+  riga: { places: genPlaces(G_RIGA), walks: [] },
+  gdansk: { places: genPlaces(G_GDANSK), walks: [] },
+  bucarest: { places: genPlaces(G_BUCAREST), walks: [] },
+  innsbruck: { places: genPlaces(G_INNSBRUCK), walks: [] },
+  marsella: { places: genPlaces(G_MARSELLA), walks: [] },
+  vilna: { places: genPlaces(G_VILNA), walks: [] },
+  sarajevo: { places: genPlaces(G_SARAJEVO), walks: [] },
+  colonia: { places: genPlaces(G_COLONIA), walks: [] },
+  kotor: { places: genPlaces(G_KOTOR), walks: [] },
 };
 
 // Las caminatas recomendadas se tratan como un lugar más: empiezan en el primer punto y terminan en el último

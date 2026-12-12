@@ -1,7 +1,7 @@
 # Servidores de prueba para el modo sin conexión: la app (5241), un «CDN» (5242), mapa (5244), fotos (5245) y datos (5246).
 import http.server, socketserver, threading, os, sys, time, json, re
 DOCS='/home/claude/viajes-prototipo/docs'; ML='/tmp/mlpkg/package/dist'
-CUR=re.search(r'const VERSION = "(\d+)"', open(DOCS+'/sw.js').read()).group(1)
+CUR=re.search(r'const VERSION = "([\d.]+)"', open(DOCS+'/sw.js').read()).group(1)
 SWVER=os.environ.get('SWVER',CUR); SLOW=float(os.environ.get('SLOW','0'))
 CNT={'style':0,'api':0}
 class H(http.server.BaseHTTPRequestHandler):

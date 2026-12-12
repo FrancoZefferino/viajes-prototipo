@@ -1,7 +1,7 @@
 // De los datos crudos (raw/) a los archivos de lugares de la app (src/data/gen/) + un informe para revisar.
 // No usa internet. Uso:  node scripts/importador/generar.mjs [--raw raw] [--out src/data/gen] [--informe informe.md] [ciudad …]
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
-import { CIUDADES } from './ciudades.mjs';
+import { CIUDADES, monedaDe } from './ciudades.mjs';
 import { elegir, fusionar, aFila, tipoDe, TIPOS } from './armar.mjs';
 
 const arg = (n, def) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : def; };
@@ -9,8 +9,8 @@ const RAW = arg('raw', 'raw'), OUT = arg('out', 'src/data/gen'), INFORME = arg('
 const quiero = process.argv.slice(2).filter((a, i, v) => !a.startsWith('--') && !(i > 0 && v[i - 1].startsWith('--')));
 
 // Dónde están los lugares escritos a mano de cada ciudad y qué moneda usa.
-const MANO = { paris: 'places', roma: 'roma', madrid: 'madrid', barcelona: 'barcelona', berlin: 'berlin', munich: 'munich', venecia: 'venecia', lisboa: 'lisboa', praga: 'praga', viena: 'viena' };
-const MONEDA = { praga: { moneda: 'CZK', fx: 25 } };
+const MANO = { paris: 'places', roma: 'roma', madrid: 'madrid', barcelona: 'barcelona', berlin: 'berlin', munich: 'munich', venecia: 'venecia', lisboa: 'lisboa', praga: 'praga', viena: 'viena', londres: 'londres' };
+// (la moneda de cada ciudad y su nivel de precios están en ciudades.mjs: monedaDe)
 const MINIMO_CIUDAD_CHICA = 30;
 
 const leer = f => JSON.parse(readFileSync(`${RAW}/${f}`, 'utf8'));
@@ -24,12 +24,12 @@ for (const c of CIUDADES.filter(x => !quiero.length || quiero.includes(x.id))) {
   const filas = leer(`${c.id}.wd.json`);
   const osm = existsSync(`${RAW}/${c.id}.osm.json`) ? leer(`${c.id}.osm.json`) : {};
   const mano = MANO[c.id] ? (await import(`../../src/data/${MANO[c.id]}.js`)).PLACES : [];
-  const ciudad = { ...c, ...(MONEDA[c.id] || { moneda: 'EUR', fx: 1 }) };
+  const ciudad = { ...c, ...monedaDe(c) };
 
   // Las ciudades grandes se completan hasta el tope (120) con lo que quedó apenas debajo del piso de idiomas; las chicas, hasta 30 como mínimo.
   // (Se piden de más porque después se sacan los que ya estaban escritos a mano.)
   const minimo = c.tope >= 100 ? c.tope + mano.length : Math.max(0, MINIMO_CIUDAD_CHICA - mano.length);
-  const todos = elegir(filas, c, clases, { minimo, hay: 0, excluir: c.excluir });   // primero todos los candidatos
+  const todos = elegir(filas, c, clases, { minimo, hay: 0, excluir: c.excluir, incluir: c.incluir });   // primero todos los candidatos
   const { nuevos, repetidos } = fusionar(todos, mano);
   const usar = nuevos.slice(0, Math.max(0, c.tope - mano.length));
   const rows = usar.map(x => aFila(x, ciudad, clases, osm[x.fila.q]));
