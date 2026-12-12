@@ -1,7 +1,7 @@
 {
   "name": "paris-viajes",
   "private": true,
-  "version": "0.57.1",
+  "version": "0.58.0",
   "type": "module",
   "scripts": {
     "dev": "vite --open",
@@ -10,6 +10,7 @@
     "build:docs": "node scripts/build-docs.mjs"
   },
   "dependencies": {
+    "@supabase/auth-js": "2.120.0",
     "maplibre-gl": "^5.0.0"
   },
   "devDependencies": {

@@ -14,6 +14,7 @@ export const LIMITS = {
   searchTimeoutMs: 8000,   // lo máximo que se espera la respuesta de cada servicio de búsqueda
   flushWaitMs: 4000,       // espera antes de volver a guardar las rutas si el guardado falló (se multiplica por el intento)
   routeRetryMs: 1200,      // espera entre intentos seguidos de una ruta al servicio público (se multiplica por el intento)
+  authCoolMs: 60000,       // espera entre un código de la cuenta y el siguiente (el servicio de cuentas pide 60 s)
 };
 const WAIT_MAX = 60000;    // por más que un servicio pida, no se frena más de 1 minuto
 

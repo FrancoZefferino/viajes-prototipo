@@ -267,4 +267,23 @@ async function ready(extra = {}) {
   s = await e.msg({ t: 'estado', reparar: true });
   t(s.listo === false, '21: sin la marca de versión entera no está lista', JSON.stringify(s));
 }
+// ======================= v58: las cuentas (Supabase) nunca pasan por el service worker =======================
+{
+  // Sesiones, códigos y datos de cada persona jamás se guardan en un caché del dispositivo ni se sirven de uno:
+  // van siempre directo a internet, aunque el pedido sea de tipo «script» o «style» (lo que sí se guarda de terceros).
+  const e = await ready();
+  const H = 'https://tqdwdufcxlhxepeftgao.supabase.co';
+  e.routes[H + '/auth/v1/user'] = { body: '{"id":"x"}' };
+  for (const [u, dest] of [[H + '/auth/v1/user', ''], [H + '/auth/v1/user', 'script'], [H + '/functions/v1/walk-route', 'style'], ['https://otro.supabase.co/rest/v1/trips?select=*', ''], [H + '/storage/v1/object/sign/attachments/x', 'image'], ['https://x.supabase.co/a.js', 'script']]) {
+    const r = await e.fetchEv(u, { destination: dest });
+    t(r.ignored === true, `v58: ${u.replace('https://', '')} (${dest || 'fetch'}) va directo a internet, sin pasar por el service worker`);
+  }
+  const todo = [];
+  for (const n of await names(e)) for (const u of await ents(e, n)) todo.push(u);
+  t(!todo.some(u => /supabase/.test(u)), 'v58: nada de Supabase queda guardado en ningún caché del dispositivo', todo.filter(u => /supabase/.test(u)));
+  // y el resto de los scripts de terceros sigue como antes
+  e.routes['https://cdn.otro.test/lib.js'] = { body: 'js' };
+  const c = await e.fetchEv('https://cdn.otro.test/lib.js', { destination: 'script' });
+  t(c.ignored !== true && c.res && c.res.status === 200, 'v58: un script de otro sitio (no Supabase) se sigue atendiendo como antes');
+}
 done();

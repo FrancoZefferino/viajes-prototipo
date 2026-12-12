@@ -76,7 +76,8 @@ with sync_playwright() as p:
             if pg.locator('#modal.open').count():
                 chk(pg.locator('#citysearch').count() == 1, f'{W} · A2: la primera pantalla de bienvenida también trae el buscador')
                 pg.evaluate("App.close()"); pg.wait_for_timeout(400)
-            pg.click('[data-cityname]'); pg.wait_for_timeout(400)
+            pg.evaluate("App.tab('map')"); pg.wait_for_timeout(500)   # v58: sin viaje, Inicio ya no trae el selector de ciudad; se explora desde el Mapa
+            pg.click('[data-cityname]:visible'); pg.wait_for_timeout(400)
             txt = pg.locator('#modal').inner_text()
             chk('Explorar una ciudad' in txt, f'{W} · A2: el botón de la ciudad abre «Explorar una ciudad»', txt[:80])
             filasv = lambda: pg.evaluate("[...document.querySelectorAll('#citylist .legrow')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.querySelector('b').textContent)")

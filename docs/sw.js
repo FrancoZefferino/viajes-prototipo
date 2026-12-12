@@ -12,7 +12,7 @@
      (no se guarda, y tampoco borra nada). Nunca se guarda un error.
    · Todo lo que se guarda va atado a event.waitUntil: el teléfono no corta el guardado a la mitad.
    Los tres valores marcados con guiones bajos (versión y listas de archivos) los completa el armado (scripts/build-docs.mjs). */
-const VERSION = "57.1";
+const VERSION = "58";
 const ROOT = new URL('./', self.location).pathname;
 const NS = 'et:' + ROOT + ':';                       // todo lo guardado por esta app lleva este prefijo (incluye la ruta)
 const SHELL = NS + 'shell-' + VERSION;               // lo propio de esta versión
@@ -30,10 +30,10 @@ const FILES = [
  "manifest.webmanifest",
  "logo-splash.png",
  "fonts/plus-jakarta-sans-latin-wght-normal.woff2",
- "style.css?v=57.1",
+ "style.css?v=58",
  "vendor/maplibre-gl.css?v=5.6.0",
  "vendor/maplibre-gl.js?v=5.6.0",
- "app.js?v=57.1",
+ "app.js?v=58",
  "fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2",
  "legal/acerca.html",
  "legal/datos.js",
@@ -219,6 +219,8 @@ self.addEventListener('fetch', e => {
   }
   if (IMG_HOSTS.includes(u.host)) return e.respondWith(cacheFirst(e, req, IMG, corsFetch));
   if (API_HOSTS.includes(u.host)) return e.respondWith(netFirst(e, req, API));
+  // Las cuentas (Supabase: ingreso, datos de cada persona, archivos): jamás se guardan ni se sirven de un caché; siempre directo a internet
+  if (u.hostname.endsWith('.supabase.co')) return;
   if (req.destination === 'script' || req.destination === 'style') return e.respondWith(cacheFirst(e, req, EXT));
   // lo demás (cotización, rutas a pie, buscador de direcciones) va directo a internet
 });

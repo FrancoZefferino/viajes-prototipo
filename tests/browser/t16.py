@@ -7,7 +7,12 @@ modal = lambda pg: pg.evaluate("document.querySelector('#modal').classList.conta
 mtxt = lambda pg: pg.evaluate("document.querySelector('#modal').innerText.replace(/\\s+/g,' ')")
 body = lambda pg: pg.evaluate("document.querySelector('#pbody').innerText.replace(/\\s+/g,' ')")
 st = lambda pg: pg.evaluate("JSON.parse(localStorage.getItem('viajes-v4')||'null')")
-def tab(pg, t, mobile): pg.click(f'.bnav [data-tab={t}]' if mobile else f'.tabs [data-tab={t}]'); pg.wait_for_timeout(450)
+def tab(pg, t, mobile):
+    pg.click(f'.bnav [data-tab={t}]' if mobile else f'.tabs [data-tab={t}]'); pg.wait_for_timeout(450)
+    # v58: sin viaje y sin sesión, el botón Perfil abre además la pantalla de ingreso; se cierra con «Seguir sin cuenta» y se sigue como siempre
+    saw = t == 'profile' and pg.evaluate("document.querySelector('#modal').classList.contains('authsheet') && document.querySelector('#modal').classList.contains('open')")
+    if saw: pg.click('text=Seguir sin cuenta'); pg.wait_for_timeout(350)
+    return saw
 def hero_click(pg):
     b = pg.evaluate("(()=>{const r=document.querySelector('.hero h2').getBoundingClientRect();return [r.x+r.width/2, r.y+r.height/2]})()")
     pg.mouse.click(b[0], b[1]); pg.wait_for_timeout(450)
@@ -30,13 +35,13 @@ with sync_playwright() as p:
         pg.screenshot(path=f'{OUT}mapa_{W}.png')
         tab(pg, 'trip', mobile); t = body(pg); ok('Todavía no armaste tu viaje' in t and 'Planificar mi viaje' in t, 'Mi viaje: estado vacío con botón'); pg.screenshot(path=f'{OUT}mi_viaje_{W}.png')
         tab(pg, 'tickets', mobile); t = body(pg); ok('Tus entradas, en un solo lugar' in t and 'Planificar mi viaje' in t, 'Entradas: estado vacío con botón')
-        tab(pg, 'profile', mobile); t = body(pg); ok('Todavía no tenés ningún viaje' in t and 'Crear nuevo viaje' in t and 'Preferencias distintas por ciudad' not in t, 'Perfil: sin viajes + crear'); pg.screenshot(path=f'{OUT}perfil_{W}.png')
+        saw = tab(pg, 'profile', mobile); ok(saw, 'v58: sin viaje ni sesión, el botón Perfil abre además la pantalla de ingreso («Seguir sin cuenta» la cierra y queda el Perfil)'); t = body(pg); ok('Todavía no tenés ningún viaje' in t and 'Crear nuevo viaje' in t and 'Preferencias distintas por ciudad' not in t, 'Perfil: sin viajes + crear'); pg.screenshot(path=f'{OUT}perfil_{W}.png')
         ok(pg.evaluate("document.querySelectorAll('.trow').length") == 0, 'Perfil: ninguna fila de viaje de ejemplo')
         # preferencias editables sin viaje
         pg.click('.prow >> nth=1'); pg.wait_for_timeout(300); ok(modal(pg), 'se puede cambiar una preferencia'); pg.click('#modal .btn.line'); pg.wait_for_timeout(200)
         # 3) explorar otra ciudad desde el botón de arriba
-        tab(pg, 'home', mobile)
-        pg.click('[data-cityname]'); pg.wait_for_timeout(300)
+        tab(pg, 'map', mobile)   # v58: sin viaje, Inicio ya no trae el selector de ciudad; se explora desde el Mapa
+        pg.click('[data-cityname]:visible'); pg.wait_for_timeout(300)
         ok('Explorar una ciudad' in mtxt(pg), 'botón de la ciudad: Explorar una ciudad')
         pg.screenshot(path=f'{OUT}explorar_{W}.png')
         pg.click('.legrow:has-text("Roma")'); pg.wait_for_timeout(900)

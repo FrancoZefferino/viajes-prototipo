@@ -30,6 +30,8 @@ import { MAX_ZIP } from './lib/zip.js';
 import { initOffline, offlineSupported, offlineInfo, refreshOffline, resetOffline, clearViewed, onNetChange, mb } from './lib/offline.js';
 import { geoStatus, getMe, isFake, onGeo, setFake, startGeo, stopGeo } from './lib/geo.js';
 import { nowInfo, nowIn, startSim, setSimMin, stopSim, markOf, setMark, lastOf, setLast, dayEnded, setEnded, orderOf, etaOf, setPlan, todayJourneys, untilText, upcoming, live, realView } from './lib/live.js';
+import { auth } from './lib/auth.js';
+import { createAuthUI, initialOf } from './authui.js';
 
 const $ = s => document.querySelector(s);
 // Todo lo que depende de la ciudad (lugares, caminatas, moneda, fotos) se carga acá.
@@ -205,7 +207,7 @@ function requestRoutesForView() {
 // en la computadora son las pestañas de arriba del panel (.tabs), con el mapa siempre visible a la derecha.
 const SECTIONS = [['home', 'house', 'Inicio'], ['map', 'map', 'Mapa'], ['trip', 'briefcase', 'Mi viaje'], ['tickets', 'ticket', 'Entradas'], ['profile', 'user-round', 'Perfil']];
 const BADGE = { trip: 'bTrip', tickets: 'bTk' };
-const secBtn = (cls, [k, icon, label], withIcon) => `<button class="${cls}" data-tab="${k}" onclick="App.tab('${k}')">${withIcon ? ic(icon, 24) : ''}<span class="lbl">${label}</span>${BADGE[k] ? `<span class="badge" data-badge="${BADGE[k]}"></span>` : ''}</button>`;
+const secBtn = (cls, [k, icon, label], withIcon) => `<button class="${cls}" data-tab="${k}" onclick="${k === 'profile' ? 'App.navProfile()' : `App.tab('${k}')`}">${withIcon ? ic(icon, 24) : ''}<span class="lbl">${label}</span>${BADGE[k] ? `<span class="badge" data-badge="${BADGE[k]}"></span>` : ''}</button>`;
 $('#app').innerHTML = `
 <div class="app scr-home">
   <aside class="panel">
@@ -214,7 +216,8 @@ $('#app').innerHTML = `
       <div class="logo"><button class="logo-mark" onclick="App.tab('home')" title="Belanco · Inicio" aria-label="Belanco: ir al inicio"><img src="logo-96.png" alt="Belanco" width="52" height="52"></button>
         <div class="brand"><b>Belanco</b><small>Modo demostración</small></div>
         <button class="citybtn" data-cityname onclick="App.cityMenu()" title="Ciudades de tu viaje"></button>
-        <button class="gear" onclick="App.settings()" title="Menú: ajustes y preferencias" aria-label="Menú: ajustes y preferencias">${ic('menu', 22)}</button></div>
+        <button class="gear" onclick="App.settings()" title="Menú: ajustes y preferencias" aria-label="Menú: ajustes y preferencias">${ic('menu', 22)}</button>
+        <button class="profbtn" data-profbtn onclick="App.profileTop()"></button></div>
       <nav class="tabs">${SECTIONS.map(x => secBtn('', x, false)).join('')}</nav>
     </header>
     <div class="pbody" id="pbody"></div>
@@ -271,6 +274,14 @@ function renderBadges() {
   SECTIONS.forEach(([k]) => app.classList.toggle('scr-' + k, k === cur));
   app.classList.toggle('scr-dest', UI.tab === 'dest');
   app.classList.toggle('sheet-open', !!UI.sheet && UI.tab === 'map');
+  // Sin viaje todavía: arriba a la derecha no van el selector de ciudad ni el menú, sino el perfil (ingresar o ver la cuenta)
+  app.classList.toggle('notrip', noTrip());
+  const me = auth.current();
+  document.querySelectorAll('[data-profbtn]').forEach(b => {
+    b.innerHTML = me ? `<span class="pinit">${esc(initialOf(me))}</span>` : ic('user-round', 22);
+    b.setAttribute('aria-label', me ? `Tu perfil: ${me.name}` : 'Perfil: ingresar o crear una cuenta');
+    b.title = me ? `Tu perfil · ${me.name}` : 'Ingresar o crear una cuenta';
+  });
 }
 function renderPanel() {
   if (UI.tab === 'home') renderHome();
@@ -661,6 +672,7 @@ function renderProfile() {
   const row = (k, icon, label, val) => `<button class="prow" onclick="App.editPref('${k}')"><span class="pic">${ic(icon, 22)}</span><span class="ptx"><b>${label}</b></span><span class="vchip">${val}${ic('chevron-down', 14)}</span>${ic('chevron-right', 18, 'pch')}</button>`;
   $('#pbody').innerHTML = `
   <div class="pagehead"><h2>Tu perfil de viaje</h2></div>
+  ${auth.current() ? AUI.accountCard(auth.current()) : ''}
   ${tripsCard()}
   <h3 class="sech">Mi estilo de viaje</h3>
   <div class="pwelcome"><span class="pic">${ic('sliders-horizontal', 22)}</span><p>Personalizá tus preferencias para que el itinerario se adapte mejor a vos.</p></div>
@@ -1111,7 +1123,7 @@ function appCard() {
     ${arow('wifi-off', 'Sin conexión', offlineSupported() ? 'Revisando…' : 'No disponible', "App.appInfo('off')", 'offchip')}
     ${arow('download', 'Copia de seguridad', 'Guardar o restaurar', "App.appInfo('bak')")}
     ${arow('bell', 'Notificaciones', 'Próximamente', "App.appInfo('not')")}
-    ${arow('user-round', 'Cuenta', 'Sin cuenta', "App.appInfo('acc')")}
+    ${arow('user-round', 'Cuenta', auth.current() ? `<span class="vtrunc">${esc(auth.current().name)}</span>` : 'Sin cuenta', "App.appInfo('acc')")}
     ${arow('wrench', 'Diagnóstico técnico', 'Para pedir ayuda', "App.appInfo('diag')")}
   </div>`;
 }
@@ -1123,8 +1135,7 @@ function openAppInfo(kind) {
   const close = `<div class="stack" style="margin-top:14px"><button class="btn block line" onclick="App.close()">Cerrar</button></div>`;
   if (kind === 'lang') openModal(`<h2>${ic('languages', 20)} Idioma</h2><p class="small">Belanco está en <b>español</b>. Estamos preparando English, Français, Deutsch e Italiano; todavía no están disponibles.</p>${close}`, 'pop');
   else if (kind === 'not') openModal(`<h2>${ic('bell', 20)} Notificaciones</h2><p class="small">Todavía no podemos mandarte avisos al teléfono. Mientras tanto, <b>Inicio</b> te muestra tu próxima reserva y, desde <b>Entradas</b>, podés agregar cada reserva a tu calendario, que sí te avisa antes.</p>${close}`, 'pop');
-  else if (kind === 'acc') openModal(`<h2>${ic('user-round', 20)} Cuenta</h2><p class="small">Usás Belanco <b>sin cuenta</b>: tus viajes se guardan en este dispositivo y no los vemos nosotros. Más adelante vas a poder crear una cuenta para tenerlos en varios dispositivos.</p><p class="small">Hasta entonces, tu respaldo es la <b>copia de seguridad</b>.</p>
-    <div class="stack" style="margin-top:14px"><button class="btn block" onclick="App.appInfo('bak')">${ic('download', 17)} Copia de seguridad</button><button class="btn block line" onclick="App.close()">Cerrar</button></div>`, 'pop');
+  else if (kind === 'acc') AUI.handlers.acctInfo();
   else if (kind === 'bak') {
     const n = realTrips().length;
     openModal(`<h2>${ic('download', 20)} Copia de seguridad</h2>
@@ -3066,7 +3077,15 @@ setInterval(() => {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderNextBook(); renderLiveBar(); if (UI.mv) renderMV(); } });
 
 
+// Cuentas: la pantalla de ingreso, la cuenta en Perfil, cerrar sesión y eliminar la cuenta
+const AUI = createAuthUI({ auth, openModal, closeModal, toast, openDialog });
 window.App = {
+  ...AUI.handlers,
+  // Icono de perfil de arriba: con cuenta lleva a Perfil; sin cuenta abre el ingreso
+  profileTop() { if (auth.current()) App.tab('profile'); else AUI.handlers.authOpen(); },
+  // Botón «Perfil» de la barra: abre Perfil. Mientras no hay un viaje (cuando arriba está el icono de perfil) y no hay sesión, abre además
+  // la misma pantalla de ingreso por encima. Con un viaje queda como siempre: va directo al Perfil (la cuenta se ve en su fila «Cuenta»).
+  navProfile() { App.tab('profile'); if (!auth.current() && noTrip()) AUI.handlers.authOpen(); },
   // Cambiar de sección (Inicio, Mapa, Mi viaje, Entradas, Perfil). «explore» y «walks» (nombres viejos) llevan al Mapa
   tab(t) {
     if (t === 'explore' || t === 'walks') { UI.exTab = t === 'walks' ? 'walks' : 'places'; t = 'map'; }
@@ -3838,6 +3857,9 @@ let lastSaveWarn = 0;
 onSaveState(un => { const b = $('#savebar'); if (b) b.classList.toggle('show', un); });
 onSaveFail(() => { if (Date.now() - lastSaveWarn < 15000) return; lastSaveWarn = Date.now(); toast('No pude guardar: el dispositivo no tiene lugar. Liberá espacio o hacé una copia de seguridad (Perfil).', 7000); });
 initOffline();
+// Cuenta: si quien ingresó o salió cambia (otra pestaña, sesión vencida o cerrada), la pantalla se actualiza
+auth.onChange(() => { renderBadges(); if (UI.tab === 'profile') renderPanel(); });
+auth.start();
 onNetChange(netBar);
 openSharedFromHash();
 window.addEventListener('hashchange', openSharedFromHash);

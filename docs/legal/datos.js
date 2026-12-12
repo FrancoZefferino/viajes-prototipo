@@ -3,5 +3,5 @@
 window.EASY_LEGAL = {
   responsable: 'Franco Zefferino',            // por ejemplo: 'Nombre Apellido'  (o la razón social si abrís una empresa)
   email: 'belanco.app@gmail.com',                    // por ejemplo: 'contacto@belanco.app'
-  actualizado: '11 de diciembre de 2026'
+  actualizado: '12 de diciembre de 2026'
 };
