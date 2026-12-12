@@ -13,7 +13,7 @@
 //     si un día cruza por donde otro va a comer, ese lugar se pasa al día que
 //     ya anda por ahí (y una caminata recomendada cuenta los lugares que
 //     quedan en su camino, así no se recorre la misma calle de ida y vuelta).
-//  4. Después se eligen las tiendas: cada una va al día que ya pasa cerca
+//  4. Después se eligen las tiendas (y, si se pidieron, los paseos a pie): cada una va al día que ya pasa cerca
 //     (el que menos alarga el recorrido), prefiriendo las más importantes.
 //     Los restaurantes NO se arman solos (el motor no distingue bien qué es
 //     cada uno y terminaba yendo de restaurante en restaurante): quedan en el
@@ -34,7 +34,7 @@ import { dateAt, dayIndexOf, quickRoute } from './optimizer.js';
 import { getCity } from '../data/cities.js';
 
 const BUDGET = { tranquilo: 330, normal: 450, intenso: 570 }; // minutos de visitas + traslados por día
-const CORE = ['monumento', 'museo', 'parque'];   // las caminatas no se arman solas: se suman a mano, con un click
+const CORE = ['monumento', 'museo', 'parque'];   // las caminatas no se arman solas (salvo que se pidan: ver FLEXC); si no, se suman a mano, con un click
 const FLEX = ['tienda'];   // restaurantes: fuera del armado automático, se agregan a mano
 const BETA = 0.6;        // cuánto importa que los días queden parejos (km equivalentes por hora² de diferencia)
 const FREE_LIFT = 0.35;  // «priorizar lo gratuito»: un lugar sin costo pesa como si estuviera en el puesto (puesto × 0,35) de su categoría
@@ -118,6 +118,8 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   const dt = d => dates ? new Date(dates[d] + 'T12:00:00') : dateAt(start, d);
   const closedOn = (it, d) => it.closed.includes(dt(d).getDay()) || !!(it.months && !it.months.includes(dt(d).getMonth() + 1));
   const cap = c => perDay[c] || 0;
+  // «Incluir paseos a pie»: solo si se pidieron (perDay.paseo > 0) entran como las tiendas, en el día que ya pasa cerca. Sin pedirlos, nada cambia.
+  const FLEXC = cap('paseo') > 0 ? [...FLEX, 'paseo'] : FLEX;
 
   // 1) entradas compradas
   const pinned = {};
@@ -269,7 +271,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   };
 
   // lista de candidatos de cada categoría (el orden de la lista = importancia)
-  const byCat = Object.fromEntries([...CORE, ...FLEX].map(c => [c, POOL.filter(it => it.cat === c && pinned[it.id] == null)]));
+  const byCat = Object.fromEntries([...CORE, ...FLEXC].map(c => [c, POOL.filter(it => it.cat === c && pinned[it.id] == null)]));
   // favoritos: prioridad SUAVE. Suben de puesto en su categoría (a poco más de un tercio del lugar que tenían: el 30.º pasa a ser el 11.º)
   // y, al elegir entre dos lugares o decidir si un desvío vale la pena, se les descuentan FAV_KM km. Sin favoritos, nada de esto cambia.
   // Un «imprescindible» sigue mandando: entra sí o sí; un favorito solo se prefiere cuando hay lugar para elegir.
@@ -346,7 +348,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // los lugares principales: los más importantes que entran en el tiempo disponible de los días que se arman
   const pickCore = () => {
     const free = R.reduce((s, d) => s + budget - st[d].time, 0) * 0.95;
-    const flexWant = FLEX.reduce((s, c) => s + byCat[c].slice(0, quota(c)).reduce((x, it) => x + tOf(it), 0), 0);
+    const flexWant = FLEXC.reduce((s, c) => s + byCat[c].slice(0, quota(c)).reduce((x, it) => x + tOf(it), 0), 0);
     let coreFree = free - Math.min(flexWant, free * 0.45);
     const picked = [...mustCore];
     for (const it of mustCore) coreFree -= tOf(it);
@@ -447,11 +449,11 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
 
   // 4) tiendas: cada una al día que ya pasa cerca (el que menos alarga el recorrido)
   const tiendasPass = () => {
-    const want = Object.fromEntries(FLEX.map(c => [c, Math.max(0, quota(c) - (mustCnt[c] || 0))]));
+    const want = Object.fromEntries(FLEXC.map(c => [c, Math.max(0, quota(c) - (mustCnt[c] || 0))]));
     for (;;) {
       const base = objective();
       let best = null;
-      for (const c of FLEX) {
+      for (const c of FLEXC) {
         if (want[c] <= 0) continue;
         for (const it of byCat[c]) {
           if (dayOf[it.id] != null) continue;
@@ -474,7 +476,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // 5) completar días con tiempo libre con lo que quede a su paso (por importancia)
   const fillQueue = [];
   {
-    const lists = [...CORE, ...FLEX].map(c => byCat[c].slice(0, quota(c) + 4));
+    const lists = [...CORE, ...FLEXC].map(c => byCat[c].slice(0, quota(c) + 4));
     for (let i = 0; ; i++) { let any = false; for (const l of lists) if (i < l.length) { fillQueue.push(l[i]); any = true; } if (!any) break; }
   }
   const fillPass = () => {

@@ -43,7 +43,7 @@ with sync_playwright() as p:
             setup(pg, 'paris', '2027-03-10', '2027-03-13')
             pg.evaluate("App.newTrip()"); pg.wait_for_timeout(600)
             vis = lambda: pg.evaluate("[...document.querySelectorAll('#citygrid .city')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.querySelector('b').textContent)")
-            chk(len(vis()) == TOTAL, f'{W} · A: el selector muestra las {TOTAL} ciudades', len(vis()))
+            chk(len(pg.query_selector_all('#citygrid .city')) == TOTAL and vis() == [], f'{W} · A: el selector trae las {TOTAL} ciudades, ocultas hasta tocar un país (v58)', len(vis()))
             chk(pg.locator('#citysearch').count() == 1, f'{W} · A: hay un buscador arriba de la lista')
             chk(pg.evaluate("getComputedStyle(document.querySelector('#cityempty')).display") == 'none', f'{W} · A: el aviso «no encontramos» está oculto al abrir')
             pg.fill('#citysearch', 'lon'); pg.wait_for_timeout(150)
@@ -59,7 +59,7 @@ with sync_playwright() as p:
             pg.fill('#citysearch', 'zzzz'); pg.wait_for_timeout(150)
             chk(vis() == [] and pg.evaluate("getComputedStyle(document.querySelector('#cityempty')).display") != 'none', f'{W} · A: sin coincidencias se avisa «No encontramos esa ciudad»', vis())
             pg.fill('#citysearch', ''); pg.wait_for_timeout(150)
-            chk(len(vis()) == TOTAL and pg.evaluate("getComputedStyle(document.querySelector('#cityempty')).display") == 'none', f'{W} · A: al borrar el texto vuelven todas', len(vis()))
+            chk(vis() == [] and pg.evaluate("document.querySelector('#countrygrid').getClientRects().length > 0") and pg.evaluate("getComputedStyle(document.querySelector('#cityempty')).display") == 'none', f'{W} · A: al borrar el texto vuelve la lista de países (v58)', len(vis()))
             pg.fill('#citysearch', 'kotor'); pg.wait_for_timeout(150)
             pg.click('#citygrid .city:not([hidden])'); pg.wait_for_timeout(700)
             t = pg.locator('#modal').inner_text() if pg.locator('#modal.open').count() else ''
@@ -76,11 +76,12 @@ with sync_playwright() as p:
             if pg.locator('#modal.open').count():
                 chk(pg.locator('#citysearch').count() == 1, f'{W} · A2: la primera pantalla de bienvenida también trae el buscador')
                 pg.evaluate("App.close()"); pg.wait_for_timeout(400)
-            pg.click('[data-cityname]'); pg.wait_for_timeout(400)
+            pg.evaluate("App.tab('map')"); pg.wait_for_timeout(500)   # v58: sin viaje, Inicio ya no trae el selector de ciudad; se explora desde el Mapa
+            pg.click('[data-cityname]:visible'); pg.wait_for_timeout(400)
             txt = pg.locator('#modal').inner_text()
             chk('Explorar una ciudad' in txt, f'{W} · A2: el botón de la ciudad abre «Explorar una ciudad»', txt[:80])
             filasv = lambda: pg.evaluate("[...document.querySelectorAll('#citylist .legrow')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.querySelector('b').textContent)")
-            chk(len(filasv()) == TOTAL, f'{W} · A2: la lista tiene las {TOTAL} ciudades', len(filasv()))
+            chk(len(pg.query_selector_all('#citylist .legrow')) == TOTAL and filasv() == [], f'{W} · A2: la lista trae las {TOTAL} ciudades, ocultas hasta tocar un país (v58)', len(filasv()))
             chk(pg.locator('#citysearch').count() == 1, f'{W} · A2: con buscador')
             pg.fill('#citysearch', 'estambul'); pg.wait_for_timeout(150)
             chk(filasv() == ['Estambul'], f'{W} · A2: «estambul» deja solo Estambul', filasv())

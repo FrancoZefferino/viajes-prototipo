@@ -196,6 +196,8 @@ self.addEventListener('fetch', e => {
   }
   if (IMG_HOSTS.includes(u.host)) return e.respondWith(cacheFirst(e, req, IMG, corsFetch));
   if (API_HOSTS.includes(u.host)) return e.respondWith(netFirst(e, req, API));
+  // Las cuentas (Supabase: ingreso, datos de cada persona, archivos): jamás se guardan ni se sirven de un caché; siempre directo a internet
+  if (u.hostname.endsWith('.supabase.co')) return;
   if (req.destination === 'script' || req.destination === 'style') return e.respondWith(cacheFirst(e, req, EXT));
   // lo demás (cotización, rutas a pie, buscador de direcciones) va directo a internet
 });

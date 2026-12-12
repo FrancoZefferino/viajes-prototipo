@@ -90,7 +90,7 @@ with sync_playwright() as p:
         chk(r['imgs'] and all(i[1]==96 and i[0]=='logo-96.png' for i in r['imgs'] if i[0]), f'6 {W}: logo del encabezado es el nuevo (96 px)', r['imgs'])
         pg.evaluate("App.tab('profile')"); pg.wait_for_timeout(400)
         t=pg.locator('#pbody').inner_text()
-        chk('Belanco · versión 57.1' in t and 'Easy Tripsy' not in t and 'Acerca de Belanco' in t, f'6 {W}: Perfil muestra Belanco · versión 57.1')
+        chk('Belanco · versión 58' in t and 'Easy Tripsy' not in t and 'Acerca de Belanco' in t, f'6 {W}: Perfil muestra Belanco · versión 58')
         pg.close()
     # páginas legales: el correo se arma con datos.js y queda como enlace
     for name in ('acerca','terminos','privacidad'):
@@ -99,7 +99,7 @@ with sync_playwright() as p:
         r=pg.evaluate("""()=>({mails:[...document.querySelectorAll('a[href^="mailto:"]')].map(a=>[a.getAttribute('href'),a.textContent]),pend:document.querySelectorAll('.pend').length,upd:(document.querySelector('[data-f="actualizado"]')||{}).textContent||'',resp:(document.querySelector('[data-f="responsable"]')||{}).textContent||'',txt:document.body.innerText})""")
         if name=='privacidad': chk(len(r['mails'])>=2, f'7 {name}: el correo aparece como enlace (al menos 2 veces)', r['mails'])
         chk(all(m[0]=='mailto:belanco.app@gmail.com' and m[1]=='belanco.app@gmail.com' for m in r['mails']) and 'tripontap' not in r['txt'].lower(), f'7 {name}: todos los enlaces de correo son belanco.app@gmail.com', r['mails'])
-        chk(r['pend']==0 and (name=='acerca' or r['upd']=='11 de diciembre de 2026'), f'7 {name}: sin datos pendientes y fecha de actualización', [r['pend'],r['upd']])
+        chk(r['pend']==0 and (name=='acerca' or r['upd']=='12 de diciembre de 2026'), f'7 {name}: sin datos pendientes y fecha de actualización', [r['pend'],r['upd']])
         pg.close()
     # bienvenida (primera vez)
     pg,errs=mk(b,390,844)

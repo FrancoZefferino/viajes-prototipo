@@ -7,7 +7,12 @@ modal = lambda pg: pg.evaluate("document.querySelector('#modal').classList.conta
 mtxt = lambda pg: pg.evaluate("document.querySelector('#modal').innerText.replace(/\\s+/g,' ')")
 body = lambda pg: pg.evaluate("document.querySelector('#pbody').innerText.replace(/\\s+/g,' ')")
 st = lambda pg: pg.evaluate("JSON.parse(localStorage.getItem('viajes-v4')||'null')")
-def tab(pg, t, mobile): pg.click(f'.bnav [data-tab={t}]' if mobile else f'.tabs [data-tab={t}]'); pg.wait_for_timeout(450)
+def tab(pg, t, mobile):
+    pg.click(f'.bnav [data-tab={t}]' if mobile else f'.tabs [data-tab={t}]'); pg.wait_for_timeout(450)
+    # v58: sin viaje y sin sesión, el botón Perfil abre además la pantalla de ingreso; se cierra con «Seguir sin cuenta» y se sigue como siempre
+    saw = t == 'profile' and pg.evaluate("document.querySelector('#modal').classList.contains('authsheet') && document.querySelector('#modal').classList.contains('open')")
+    if saw: pg.click('text=Seguir sin cuenta'); pg.wait_for_timeout(350)
+    return saw
 def hero_click(pg):
     b = pg.evaluate("(()=>{const r=document.querySelector('.hero h2').getBoundingClientRect();return [r.x+r.width/2, r.y+r.height/2]})()")
     pg.mouse.click(b[0], b[1]); pg.wait_for_timeout(450)
@@ -30,16 +35,16 @@ with sync_playwright() as p:
         pg.screenshot(path=f'{OUT}mapa_{W}.png')
         tab(pg, 'trip', mobile); t = body(pg); ok('Todavía no armaste tu viaje' in t and 'Planificar mi viaje' in t, 'Mi viaje: estado vacío con botón'); pg.screenshot(path=f'{OUT}mi_viaje_{W}.png')
         tab(pg, 'tickets', mobile); t = body(pg); ok('Tus entradas, en un solo lugar' in t and 'Planificar mi viaje' in t, 'Entradas: estado vacío con botón')
-        tab(pg, 'profile', mobile); t = body(pg); ok('Todavía no tenés ningún viaje' in t and 'Crear nuevo viaje' in t and 'Preferencias distintas por ciudad' not in t, 'Perfil: sin viajes + crear'); pg.screenshot(path=f'{OUT}perfil_{W}.png')
+        saw = tab(pg, 'profile', mobile); ok(saw, 'v58: sin viaje ni sesión, el botón Perfil abre además la pantalla de ingreso («Seguir sin cuenta» la cierra y queda el Perfil)'); t = body(pg); ok('Todavía no tenés ningún viaje' in t and 'Crear nuevo viaje' in t and 'Preferencias distintas por ciudad' not in t, 'Perfil: sin viajes + crear'); pg.screenshot(path=f'{OUT}perfil_{W}.png')
         ok(pg.evaluate("document.querySelectorAll('.trow').length") == 0, 'Perfil: ninguna fila de viaje de ejemplo')
         # preferencias editables sin viaje
         pg.click('.prow >> nth=1'); pg.wait_for_timeout(300); ok(modal(pg), 'se puede cambiar una preferencia'); pg.click('#modal .btn.line'); pg.wait_for_timeout(200)
         # 3) explorar otra ciudad desde el botón de arriba
-        tab(pg, 'home', mobile)
-        pg.click('[data-cityname]'); pg.wait_for_timeout(300)
+        tab(pg, 'map', mobile)   # v58: sin viaje, Inicio ya no trae el selector de ciudad; se explora desde el Mapa
+        pg.click('[data-cityname]:visible'); pg.wait_for_timeout(300)
         ok('Explorar una ciudad' in mtxt(pg), 'botón de la ciudad: Explorar una ciudad')
         pg.screenshot(path=f'{OUT}explorar_{W}.png')
-        pg.click('.legrow:has-text("Roma")'); pg.wait_for_timeout(900)
+        explore_city(pg, 'Roma', 'Italia'); pg.wait_for_timeout(900)
         ok(not modal(pg) and pg.evaluate("document.querySelector('[data-cityname]').innerText").strip().startswith('Roma'), 'ciudad cambiada a Roma, sin ventana')
         ok(st(pg)['onboarded'] is False, 'sigue sin viaje (no se marcó nada)')
         # 4) popup de un lugar: sin días, con botón para planificar
@@ -60,22 +65,21 @@ with sync_playwright() as p:
         # 6) botón Planificación inteligente: pide destino y fechas, y se puede volver atrás
         pg.click('.herobtn'); pg.wait_for_timeout(450)
         ok(modal(pg) and 'Bienvenido' in mtxt(pg) and not pg.evaluate("!!document.querySelector('#modal h2')&&document.querySelector('#modal h2').innerText.includes('Crear mi itinerario')"), 'Planificación inteligente: primero destino (una sola ventana)')
-        pg.click('.city.ready:has-text("Roma")'); pg.wait_for_timeout(300)
+        pick_city(pg, 'Roma', 'Italia'); pg.wait_for_timeout(300)
         ok('¿Cuándo estás en Roma?' in mtxt(pg), 'calendario')
         pg.click('text=Elegir otra ciudad'); pg.wait_for_timeout(300); ok('Bienvenido' in mtxt(pg), 'atrás desde el calendario vuelve a elegir ciudad')
-        pg.click('.city.ready:has-text("Roma")'); pg.wait_for_timeout(300)
+        pick_city(pg, 'Roma', 'Italia'); pg.wait_for_timeout(300)
         DAYS = pg.locator('.cd:not(.past):not(.empty)'); DAYS.nth(9).click(); pg.locator('.cd:not(.past):not(.empty)').nth(12).click(); pg.click('text=Confirmar fechas'); pg.wait_for_timeout(300)
         ok('Cancelar' in mtxt(pg) and 'Empezar el viaje' in mtxt(pg), 'lista de ciudades con Cancelar')
-        pg.click('text=Empezar el viaje'); pg.wait_for_timeout(500)
-        ok('Personalizá tu experiencia' in mtxt(pg) and '← Volver' in mtxt(pg), 'preferencias con Volver'); pg.screenshot(path=f'{OUT}prefs_{W}.png')
-        pg.click('text=← Volver'); pg.wait_for_timeout(300); ok('Empezar el viaje' in mtxt(pg), 'Volver regresa a la lista de ciudades')
         pg.click('#modal .btn.line:has-text("Cancelar")'); pg.wait_for_timeout(300); ok(not modal(pg) and st(pg)['onboarded'] is False and st(pg)['assign'] == [], 'Cancelar no crea nada: sigue sin viaje')
         # ahora completo todo: viaje + asistente
-        pg.click('.herobtn'); pg.wait_for_timeout(400); pg.click('.city.ready:has-text("Roma")'); pg.wait_for_timeout(300)
+        pg.click('.herobtn'); pg.wait_for_timeout(400); pick_city(pg, 'Roma', 'Italia'); pg.wait_for_timeout(300)
         DAYS = pg.locator('.cd:not(.past):not(.empty)'); DAYS.nth(9).click(); pg.locator('.cd:not(.past):not(.empty)').nth(12).click(); pg.click('text=Confirmar fechas'); pg.wait_for_timeout(300)
-        pg.click('text=Empezar el viaje'); pg.wait_for_timeout(400); pg.click('#modal .btn.block:has-text("Empezar")'); pg.wait_for_timeout(1100)
+        pg.click('text=Empezar el viaje'); pg.wait_for_timeout(1100)
         s = st(pg); ok(s['onboarded'] and s['trip']['legs'][0]['city'] == 'roma', 'viaje creado')
-        ok(modal(pg) and 'Crear mi itinerario' in mtxt(pg), 'después de elegir destino y fechas se abre la Planificación inteligente'); pg.screenshot(path=f'{OUT}asistente_{W}.png')
+        ok('Personalizá tu experiencia' in mtxt(pg) and '← Volver' in mtxt(pg) and 'Continuar' in mtxt(pg), 'la primera vez, antes del armado automático: preferencias con Continuar y Volver'); pg.screenshot(path=f'{OUT}prefs_{W}.png')
+        pg.click('#modal .btn.block:has-text("Continuar")'); pg.wait_for_timeout(900)
+        ok(modal(pg) and 'Crear mi itinerario' in mtxt(pg), 'después de personalizar se abre la Planificación inteligente'); pg.screenshot(path=f'{OUT}asistente_{W}.png')
         pg.click('#modal .mclose'); pg.wait_for_timeout(300)
         # 7) con viaje: Inicio normal (hero sin botón de fondo)
         tab(pg, 'home', mobile); t = body(pg); ok('Tu viaje a Roma' in t and 'Resumen del viaje' in t, 'con viaje: «Tu viaje a Roma» y resumen')

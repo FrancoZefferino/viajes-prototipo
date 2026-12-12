@@ -33,6 +33,10 @@ export { walkLimits };
 export const WALK_SPEED = 4.5; // km/h
 const MEALS = [[12 * 60, 14 * 60 + 30], [19 * 60, 22 * 60]];
 export const OUTSIDE_MIN = 30; // minutos de una visita "solo por fuera"
+// Respiro al llegar: entre la llegada a un lugar y el comienzo de la visita hay 10 minutos (entrar, sacar el celular, ubicarse),
+// redondeados hacia arriba a un múltiplo de 5: llegada 11:34 → +10 = 11:44 → comienzo 11:45.
+export const ARRIVAL_GAP = 10;
+export const startAfterArrival = arrive => Math.ceil((arrive + ARRIVAL_GAP) / 5 - 1e-9) * 5;
 
 // Ajustes del costo de un recorrido (en "minutos equivalentes")
 export const TUNE = {
@@ -169,12 +173,15 @@ export function simulate(order, ctx, cache) {
     const fixed = ctx.fixed[it.id] ?? (it.first && it.parent ? ctx.fixed[it.parent] : undefined);
     const outside = !!(ctx.outside && ctx.outside[it.id]) && it.cat !== 'paseo' && it.cat !== 'excursion';
     const visit = outside ? Math.min(it.visit, OUTSIDE_MIN) : it.visit, close = hm(it.close);
-    const startAt = tt => (fixed != null ? Math.max(tt, fixed) : Math.max(outside ? tt : Math.max(tt, hm(it.open)), afterOf(it) ?? 0));
+    // respiro: no se suma a lo que tiene hora fija (la hora manda) ni al tramo de una caminata que sigue a otro (es la misma actividad)
+    const cont = !!(it.virtual && !it.first);
+    const readyAt = tt => (fixed != null || cont ? tt : startAfterArrival(tt));
+    const startAt = tt => (fixed != null ? Math.max(tt, fixed) : Math.max(outside ? readyAt(tt) : Math.max(readyAt(tt), hm(it.open)), afterOf(it) ?? 0));
     let st = startAt(t);
     // pausa del día cortado: una visita que se mete en la pausa se hace después (el tramo hasta ahí se camina recién cuando retomás)
     if (cut && fixed == null && st + visit > cut.a && st < cut.b) { t = Math.max(t0, cut.b) + (l ? l.min : 0); arrive = t; st = startAt(t); }
     if (fixed != null) { if (t > fixed) pen += (t - fixed) * 40; }
-    wait += st - t;
+    wait += st - readyAt(t);   // el respiro no cuenta como espera: solo lo que se espera de más (apertura, «no antes de las…», hora fija)
     let closedDay = false, offSeason = false, lateClose = false;
     if (!outside) {   // por fuera no importa el horario ni el día de cierre
       if (st + visit > close) { pen += (st + visit - close) * 15; lateClose = true; }

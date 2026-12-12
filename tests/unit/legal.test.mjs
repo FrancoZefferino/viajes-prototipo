@@ -43,18 +43,46 @@ t(SRC.length > 1000 && !/unpkg/i.test(SRC), '65: (control) el código y la pági
 t(!/unpkg/i.test(P) && !rowOf(/unpkg/i), '65: unpkg.com ya no figura en la política (la librería del mapa viene dentro de la app)');
 
 // la introducción no dice que Belanco no tiene ningún servidor: hay una función propia para los recorridos (que no guarda los puntos)
-t(!/ni un servidor propio que reciba tus datos/.test(P) && /ni guardamos tus viajes en ning[uú]n servidor propio/.test(P) && /funci[oó]n nuestra/.test(P), '65: la introducción dice que los viajes no se guardan en ningún servidor propio y que para los recorridos a pie se usa una función nuestra', P.slice(P.indexOf('Belanco te ayuda'), P.indexOf('Belanco te ayuda') + 400));
-t(/Última actualización: 11 de diciembre de 2026/.test(P), '65: la fecha de última actualización de la página (la que se ve sin JavaScript) es la de este cambio', P.slice(P.indexOf('Última actualización'), P.indexOf('Última actualización') + 60));
+t(!/ni un servidor propio que reciba tus datos/.test(P) && /no guardamos tus viajes en ning[uú]n servidor propio/.test(P) && /funci[oó]n nuestra/.test(P), '65: la introducción dice que (por ahora) los viajes no se guardan en ningún servidor propio y que para los recorridos a pie se usa una función nuestra', P.slice(P.indexOf('Belanco te ayuda'), P.indexOf('Belanco te ayuda') + 500));
+t(/Última actualización: 12 de diciembre de 2026/.test(P), '65: la fecha de última actualización de la página (la que se ve sin JavaScript) es la de este cambio', P.slice(P.indexOf('Última actualización'), P.indexOf('Última actualización') + 60));
+t(/actualizado: '12 de diciembre de 2026'/.test(read('public/legal/datos.js')), '58: …y la de datos.js (la que se ve con JavaScript) es la misma');
 // lo que queda guardado en el dispositivo, también las rutas calculadas
-const s2 = P.slice(P.indexOf('2. Qué datos tiene la app'), P.indexOf('3. Tu ubicación'));
+const s2 = P.slice(P.indexOf('2. Qué datos tiene la app'), P.indexOf('3. Tu cuenta'));
 t(s2.length > 500, '65: (control) se encontró la sección 2 de la política', s2.length);
 t(/rutas a pie/i.test(s2) && /180 d[ií]as/.test(s2) && /Borrar mapa y fotos guardados/.test(s2), '65: la sección 2 dice que las rutas a pie calculadas quedan guardadas en el dispositivo (hasta 180 días) y cómo borrarlas', s2.slice(s2.indexOf('Uso sin conexión'), s2.indexOf('Uso sin conexión') + 700));
+
+// ---------- v58 · cuentas: la política, los términos y «Acerca de» dicen la verdad ----------
+const T = plain(read('public/legal/terminos.html'));
+const lead = P.slice(P.indexOf('Belanco te ayuda'), P.indexOf('1. Quién es responsable'));
+const s3 = P.slice(P.indexOf('3. Tu cuenta'), P.indexOf('4. Tu ubicación'));
+const s9 = P.slice(P.indexOf('9. Tus derechos'), P.indexOf('10. Cambios'));
+const s10 = P.slice(P.indexOf('10. Cambios'), P.indexOf('11. Contacto'));
+t(!/no tenemos cuentas de usuario/i.test(P) && !/No hay cuentas/i.test(A) && !/No pedimos nombre, correo/.test(P), '58: ni la política ni «Acerca de» dicen ya que no hay cuentas ni que no se pide el correo', [P.includes('no tenemos cuentas de usuario'), A.includes('No hay cuentas')]);
+t(lead.length > 200 && /sin cuenta/i.test(lead) && /nombre/.test(lead) && /correo/.test(lead) && /contraseña/.test(lead), '58: la introducción dice que se puede usar sin cuenta y que con una cuenta se guardan el nombre, el correo y la contraseña', lead);
+t(/solo en tu (propio )?dispositivo/.test(lead), '58: …y que los viajes, por ahora, siguen solo en el dispositivo', lead);
+t(s3.length > 900, '58: (control) existe la sección «3. Tu cuenta»', s3.length);
+t(/sin cuenta/i.test(s3) && /nombre/.test(s3) && /correo/.test(s3) && /c[oó]digo/.test(s3), '58: la sección de la cuenta dice qué se pide (nombre y correo), para qué sirve el correo (los códigos) y que se puede explorar sin cuenta', s3);
+t(/contraseña[^.]*cifrad/i.test(s3) && /no[^.]*en texto/i.test(s3), '58: …y que la contraseña se guarda solo cifrada, nunca en texto', s3);
+t(/\bIP\b/.test(s3) && /navegador/.test(s3) && /ingreso/.test(s3), '58: …y que el servicio de cuentas registra de cada ingreso la IP y datos del navegador', s3);
+t(/S[aã]o Paulo/.test(s3) && /Brasil/.test(s3) && /Supabase/.test(s3), '58: …y dónde se guardan los datos de la cuenta (Supabase, en São Paulo, Brasil)', s3);
+t(/sesi[oó]n/.test(s3) && /tu dispositivo/.test(s3) && /no tu contraseña/.test(s3), '58: …y que, para mantenerte ingresado, el navegador guarda una sesión (no tu contraseña) en el dispositivo', s3);
+t(/por ahora/i.test(s3) && /viajes/.test(s3) && /solo en tu dispositivo/.test(s3) && /actualizamos esta pol[ií]tica/.test(s3), '58: …y que por ahora los viajes no se guardan en la cuenta, y que se avisa en esta política antes de que eso cambie', s3);
+t(/eliminar tu cuenta/i.test(s3) && /para siempre/.test(s3) && /pedimos tu contraseña/.test(s3) && /no se borran/.test(s3) && /cerrar la sesi[oó]n/.test(s3), '58: …y cómo se cierra la sesión y se elimina la cuenta (con la contraseña, para siempre, sin tocar lo que hay en el dispositivo)', s3);
+t(/registros t[eé]cnicos/.test(s3) && /pol[ií]tica/.test(s3), '58: …y que los registros técnicos del proveedor pueden quedar un tiempo según su política', s3);
+const cu = rowOf(/Supabase \(cuentas\)/);
+t(cu && /cuenta/i.test(cu[1]) && /c[oó]digos?/.test(cu[1]) && /nombre/.test(cu[2]) && /correo/.test(cu[2]) && /contraseña/.test(cu[2]) && /cifrad/.test(cu[2]) && /\bIP\b/.test(cu[2]) && /sin cuenta/.test(cu[2]), '58: la tabla de servicios tiene la fila «Supabase (cuentas)», con lo que recibe y que sin cuenta la app no se conecta', cu);
+t(rowOf(/Supabase/) && /OpenRouteService/.test(rowOf(/Supabase/)[0]), '58: (control) la primera fila de Supabase sigue siendo la de los recorridos a pie');
+t(/eliminar (tu )?cuenta/i.test(s9) && /Perfil/.test(s9), '58: «Tus derechos» dice dónde se elimina la cuenta', s9);
+t(/viajes/.test(s10) && /tu cuenta/.test(s10) && /antes de que/.test(s10), '58: «Cambios» promete avisar antes de que los viajes empiecen a guardarse en la cuenta', s10);
+t(/Tu cuenta\./.test(T) && /contraseña/.test(T) && /eliminar la cuenta/.test(T) && /suspender/.test(T), '58: los términos tienen la cláusula de la cuenta (cuidar la contraseña, eliminarla cuando quieras, suspensión por abuso)', T.slice(T.indexOf('Tu cuenta.') - 20, T.indexOf('Tu cuenta.') + 400));
+t(/sin cuenta/.test(A) && /nombre/.test(A) && /correo/.test(A), '58: «Acerca de» dice que se puede usar sin cuenta y qué se guarda si creás una', A.slice(A.indexOf('Tu privacidad'), A.indexOf('Tu privacidad') + 500));
+t(/Última actualización: 12 de diciembre de 2026/.test(T), '58: los términos también tienen la fecha de este cambio', T.slice(T.indexOf('Última actualización'), T.indexOf('Última actualización') + 60));
 
 // ---------- ningún servicio nuevo sin explicar ----------
 // Se leen las direcciones a las que llama el código (cliente y función) y cada una tiene que figurar en Privacidad.
 const EXPLAIN = { 'api.maptiler.com': /MapTiler/, 'nominatim.openstreetmap.org': /Nominatim/, 'routing.openstreetmap.de': /routing\.openstreetmap\.de/, 'supabase.co': /Supabase/, 'api.heigit.org': /HeiGIT/ };   // OpenRouteService atiende en api.heigit.org: Privacidad nombra a HeiGIT, que lo opera
 const hosts = new Set();
-for (const f of ['src/config.js', 'src/lib/routing.js', 'src/lib/walkfn.js', 'src/lib/search.js', 'supabase/functions/walk-route/handler.js']) {   // search.js: MapTiler y Nominatim viven ahí desde la v55
+for (const f of ['src/config.js', 'src/lib/routing.js', 'src/lib/walkfn.js', 'src/lib/search.js', 'src/lib/auth.js', 'src/authui.js', 'supabase/functions/walk-route/handler.js', 'supabase/functions/delete-account/handler.js']) {   // search.js: MapTiler y Nominatim viven ahí desde la v55
   for (const m of read(f).matchAll(/https?:\/\/([a-z0-9][a-z0-9.-]*\.[a-z]{2,})/gi)) hosts.add(m[1].toLowerCase());
 }
 const own = h => h === 'belanco.app' || h.endsWith('.belanco.app') || h === 'francozefferino.github.io' || h === 'localhost';
@@ -65,7 +93,7 @@ t(hosts.size >= 4 && missing.length === 0, '52: cada dirección a la que llama e
 // ---------- y al revés: nada figura en la tabla si el código ya no lo usa ----------
 const walk = dir => readdirSync(new URL('../../' + dir, import.meta.url), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(dir + '/' + e.name) : /\.(js|mjs)$/.test(e.name) ? [dir + '/' + e.name] : []);
 const CODE = [...walk('src'), 'supabase/functions/walk-route/handler.js', 'public/sw.js'].map(readSafe).join('\n');
-const RULES = [[/GitHub Pages/, null], [/OpenFreeMap/, /openfreemap\.org/], [/Supabase/, /supabase\.co/], [/routing\.openstreetmap\.de/, /routing\.openstreetmap\.de/], [/MapTiler/, /api\.maptiler\.com/], [/Nominatim/, /nominatim\.openstreetmap\.org/],
+const RULES = [[/GitHub Pages/, null], [/OpenFreeMap/, /openfreemap\.org/], [/Supabase \(cuentas\)/, /\/auth\/v1/], [/Supabase/, /supabase\.co/], [/routing\.openstreetmap\.de/, /routing\.openstreetmap\.de/], [/MapTiler/, /api\.maptiler\.com/], [/Nominatim/, /nominatim\.openstreetmap\.org/],
   [/Wikipedia/, /wikipedia\.org/], [/Google Maps/, /google\.com\/maps/], [/Frankfurter/, /frankfurter/]];   // GitHub Pages es donde se aloja la app: no se llama desde el código
 const tbl = rows.filter(r => r.length === 3 && r[0] !== 'Servicio');
 const sinRegla = tbl.filter(r => !RULES.some(([re]) => re.test(r[0]))).map(r => r[0]);

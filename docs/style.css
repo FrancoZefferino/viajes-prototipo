@@ -320,7 +320,10 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
 .city.ready:hover { border-color: var(--accent); background: #fff; box-shadow: var(--sh-1); }
 .city.ready:hover { background: var(--bg); }
 .city.soon { opacity: .6; background: var(--bg); }
-.city[hidden], .legrow[hidden] { display: none; }
+.city[hidden], .legrow[hidden], .citygrid[hidden], .legs[hidden], .countrybar[hidden] { display: none; }
+.countrybar { display: flex; align-items: center; gap: 12px; margin: 12px 0 0; }
+.countrybar h3 { margin: 0; font-size: 18px; }
+.countrybar .link { padding: 6px 0; }
 .cityempty { text-align: center; margin: 14px 0 4px; }
 .city .soonpill { display: inline-block; font-size: 11px; font-weight: 600; background: #E6EBEF; color: #64748B; border-radius: 999px; padding: 2px 8px; }
 
@@ -452,6 +455,13 @@ input.err, select.err { border-color: var(--danger) !important; box-shadow: 0 0 
 .mustbtn i { font-style: normal; color: var(--muted); font-size: 12px; }
 .mustbtn:hover { background: #EEF3F6; }
 .mustbtn.open { border-color: var(--accent); }
+.mustbtn .mbt { display: flex; flex-direction: column; min-width: 0; }
+.mustbtn .mbt b { font-size: 14px; line-height: 1.25; }
+.mustbtn .mbt small { font-weight: 400; font-size: 12px; color: var(--muted); }
+#exclbtn { margin-top: 8px; }
+.wcopy { flex-basis: 100%; text-align: left; padding: 2px 0; }
+.wcopy .ic { vertical-align: -2px; margin-right: 2px; }
+.wshops.off { opacity: .6; cursor: default; }
 .mustpanel { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 8px; background: #FAFBFC; }
 .mcats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .mcat { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 11px; font-size: 13px; font-weight: 600; transition: background .12s; }
@@ -1530,3 +1540,52 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 .offbar { position: fixed; left: 12px; right: 12px; width: fit-content; margin: 0 auto; top: calc(6px + env(safe-area-inset-top, 0px)); transform: translateY(-160%); z-index: 100010; display: flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 999px; background: #1E293B; color: #fff; font-size: 12.5px; line-height: 1.25; box-shadow: 0 6px 22px rgba(15,30,45,.28); opacity: 0; pointer-events: none; transition: transform .25s ease, opacity .25s ease; }
 .offbar.show { transform: none; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .offbar { transition: none; } }
+
+/* =====================================================================
+   v58: cuentas (ingresar, crear la cuenta, perfil y cuenta en Perfil)
+   ===================================================================== */
+/* Sin viaje todavía: arriba a la derecha no van el selector de ciudad ni el menú sino el perfil.
+   (En la sección Mapa el selector de ciudad sigue, porque ahí se explora.) */
+.profbtn { display: none; flex: none; width: 42px; height: 42px; border-radius: 14px; background: var(--soft); color: var(--ink); align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
+.profbtn:hover { background: #E3EAEF; }
+.profbtn:active { transform: scale(.95); }
+.profbtn:focus-visible { outline: 3px solid #9ED4CE; outline-offset: 2px; }
+.profbtn .pinit { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 15px; font-weight: 700; line-height: 1; display: flex; align-items: center; justify-content: center; }
+.app.notrip:not(.scr-map) .phead .citybtn, .app.notrip:not(.scr-map) .phead .gear { display: none; }
+.app.notrip:not(.scr-map) .phead .profbtn { display: inline-flex; }
+.vtrunc { display: inline-block; max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+
+/* La pantalla de ingreso */
+.authsheet { width: min(440px, 94vw); }
+.authsheet input { font-size: 16px; }                      /* 16 px: el iPhone no agranda la pantalla al tocar el campo */
+.authsheet .field { margin-bottom: 12px; }
+.authsheet .field small { color: var(--muted); font-size: 12px; }
+.authtabs { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin: 4px 0 14px; padding: 3px; border-radius: 14px; background: var(--soft); }
+.authtabs button { min-height: 40px; border-radius: 11px; font-size: 14px; font-weight: 600; color: var(--text-2); }
+.authtabs button.on { background: #fff; color: var(--ink); box-shadow: var(--sh-1); }
+.pwwrap { position: relative; display: block; }
+.pwwrap input { padding-right: 48px; }
+.pwwrap .eye { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 10px; color: var(--muted); }
+.pwwrap .eye:hover { background: var(--soft); color: var(--ink); }
+.codeinput { text-align: center; font-size: 26px !important; font-weight: 700; letter-spacing: .32em; font-variant-numeric: tabular-nums; padding-left: calc(12px + .32em) !important; }
+.codeinput::placeholder { color: #B4C0CA; font-weight: 600; }
+.auerr, .auinfo { margin: 0 0 12px; padding: 9px 12px; border-radius: 12px; font-size: 13.5px; line-height: 1.4; }
+.auerr { background: var(--danger-soft); color: var(--danger); }
+.auinfo { background: var(--accent-soft); color: var(--accent-ink); }
+.auerr[hidden] { display: none; }
+.auerr .link { color: var(--danger); text-decoration: underline; }
+.aulinks { margin: 10px 0 12px; text-align: center; }
+.aulegal { margin: 10px 0 0; text-align: center; font-size: 12px; line-height: 1.45; }
+.aulegal a { color: var(--accent); font-weight: 600; text-decoration: underline; }
+.authsheet .btn:disabled { opacity: .6; cursor: default; }
+
+/* La cuenta en Perfil */
+.acctcard { padding: 14px; }
+.acctop { display: flex; align-items: center; gap: 12px; }
+.avatar { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 19px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.acctx { min-width: 0; }
+.acctx b { display: block; font-size: 16px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acctx small { display: block; color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acctnote { margin: 10px 0 0; line-height: 1.4; }
+.acctbtns { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.acctbtns .link.danger { color: var(--danger); }

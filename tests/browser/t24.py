@@ -186,11 +186,12 @@ with sync_playwright() as p:
         pg.wait_for_timeout(600)
         chk(sel(pg,'#offchip') in ('No disponible','Preparando','Lista'), 'Perfil: estado de sin conexión visible', sel(pg,'#offchip'))
         if W == 390: pg.screenshot(path=OUT+'v39_perfil_390.png', full_page=False)
-        for k,txts in [('lang',['Belanco está en español','no están disponibles']),('not',['Todavía no podemos mandarte avisos','calendario']),('acc',['sin cuenta','copia de seguridad']),('bak',['Copia de seguridad','no incluye los archivos adjuntos','Copia completa con adjuntos','Restaurar desde un archivo','no se borra ni se reemplaza nada'])]:
+        for k,txts in [('lang',['Belanco está en español','no están disponibles']),('not',['Todavía no podemos mandarte avisos','calendario']),('acc',['Ingresá a Belanco','Seguir sin cuenta']),('bak',['Copia de seguridad','no incluye los archivos adjuntos','Copia completa con adjuntos','Restaurar desde un archivo','no se borra ni se reemplaza nada'])]:
             pg.evaluate(f"App.appInfo('{k}')"); pg.wait_for_timeout(300)
             m = mt(pg); chk(all(t in m for t in txts), f'Perfil: ventana «{k}»', m[:260])
             o = noover(pg); chk(o[0] and o[1], f'Perfil: «{k}» sin desborde', o)
             if W == 390 and k == 'bak': pg.screenshot(path=OUT+'v39_backup_390.png')
+            if k == 'acc': pg.evaluate("App.close()"); pg.wait_for_timeout(300)   # v58: la fila «Cuenta» abre la pantalla de ingreso (no una explicación)
         # ---- copia de seguridad: guardar
         with pg.expect_download() as dl:
             pg.evaluate("App.bkSave()")

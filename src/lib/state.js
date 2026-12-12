@@ -21,7 +21,8 @@ function migrateTrip(t, base) {
 
 export function freshState() {
   return {
-    onboarded: false,          // ¿ya contestó las preguntas iniciales?
+    onboarded: false,          // ¿ya tiene un viaje de verdad? (hasta entonces se ve el de ejemplo)
+    prefsDone: false,          // ¿ya confirmó «Personalizá tu experiencia»? Se le pide la primera vez que toca el armado automático
     prefs: defaultPrefs(),     // preferencias generales
     cityPrefs: {},             // preferencias cambiadas solo para una ciudad: { paris: {...} }
     // Los restaurantes y las caminatas (walkShort / walkLong) arrancan apagados: solo aparecen en el mapa si las activás o las marcás en un día
@@ -38,7 +39,7 @@ export function freshState() {
     favs: [],            // ids de lugares favoritos (el armado automático los prefiere un poco)
     myPlaces: [],        // lugares propios: [{ id, city, name, cat, lat, lng, visit, price, desc }]
     notes: {},           // notas propias por lugar: { idDelLugar: 'texto' }
-    autoPrefs: { excursions: [], must: [], strict: false, freeFirst: false, dayCap: null },   // freeFirst: priorizar lo gratuito · dayCap: { amount, cur } gasto máximo por día
+    autoPrefs: { excursions: [], must: [], exclude: [], strict: false, freeFirst: false, dayCap: null },   // exclude: lugares que no se quieren en el itinerario automático · freeFirst: priorizar lo gratuito · dayCap: { amount, cur } gasto máximo por día
     budget: { amount: null, cur: 'USD', people: 1, items: [] },   // Presupuesto (lib/budget.js): lo disponible, personas y gastos cargados a mano
     restOff: true,       // (v13) los restaurantes arrancan ocultos en el mapa
   };
@@ -56,6 +57,7 @@ function cleanAuto(a, base) {
   const o = { ...base, ...(a && typeof a === 'object' ? a : {}) };
   const c = o.dayCap;
   o.freeFirst = o.freeFirst === true;
+  o.exclude = Array.isArray(o.exclude) ? [...new Set(o.exclude.filter(x => typeof x === 'string' && x.length > 0 && x.length <= 80))].slice(0, 500) : [];   // solo ids (textos), sin repetir y con tope
   o.dayCap = c && typeof c === 'object' && typeof c.amount === 'number' && isFinite(c.amount) && c.amount > 0 && (c.cur === 'USD' || c.cur === 'EUR') ? { amount: Math.round(c.amount * 100) / 100, cur: c.cur } : null;
   return o;
 }
@@ -104,7 +106,8 @@ function normalize(o) {
   const base = freshState();
   const cityPrefs = {};
   for (const [k, v] of Object.entries(o.cityPrefs || {})) cityPrefs[k] = cleanPrefs(v);
-  return { ...base, ...o, prefs: cleanPrefs(o.prefs), cityPrefs,
+  // lo guardado antes de la v58 no tenía este dato: quien ya tenía un viaje había contestado las preguntas iniciales
+  return { ...base, ...o, prefs: cleanPrefs(o.prefs), cityPrefs, prefsDone: typeof o.prefsDone === 'boolean' ? o.prefsDone : !!o.onboarded,
     trip: migrateTrip(o.trip, base.trip), filters: { ...base.filters, ...(o.filters || {}) },
     autoPrefs: cleanAuto(o.autoPrefs, base.autoPrefs), budget: cleanBudget(o.budget),
     tickets: upgradeTickets(o.tickets), limits: cleanLimits(o.limits), live: migrateLive(o.live) || base.live,

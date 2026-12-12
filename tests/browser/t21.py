@@ -278,7 +278,7 @@ with sync_playwright() as p:
             base(pg, extra={'myPlaces':[PLACE],'favs':['u1','eiffel'],'notes':{'u1':'nota propia','eiffel':'subir temprano'}})
             pg.click('.bnav [data-tab=profile]'); pg.wait_for_timeout(500)
             pg.click('.mytrips .btn'); pg.wait_for_timeout(400)
-            pg.click('.city.ready:has-text("Roma")'); pg.wait_for_timeout(300)
+            pick_city(pg, 'Roma', 'Italia'); pg.wait_for_timeout(300)
             D = pg.locator('.cd:not(.past):not(.empty)')
             D.nth(9).click(); pg.locator('.cd:not(.past):not(.empty)').nth(13).click(); pg.click('text=Confirmar fechas'); pg.wait_for_timeout(300)
             pg.click('text=Empezar el viaje'); pg.wait_for_timeout(1000)
