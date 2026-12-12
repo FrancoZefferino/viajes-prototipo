@@ -1,5 +1,5 @@
 # v46 (incidencias 14, 15, 25, 26, 27, 34): exportaciones y copias, en el navegador
-import sys, json, os; sys.path.insert(0,'/tmp/h8')
+import sys, json, os, re; sys.path.insert(0,'/tmp/h8')
 from h import *
 from playwright.sync_api import sync_playwright
 OK=lambda m: print('OK  ',m)
@@ -49,7 +49,8 @@ with sync_playwright() as p:
     pg2, errs2 = mk(b, 390)
     pg2.goto(url); pg2.wait_for_selector('.shday', timeout=15000); pg2.wait_for_timeout(500)
     v = pg2.evaluate("document.querySelector('.shdays').innerText.replace(/\\u00a0/g,' ').replace(/\\s+/g,' ')")
-    chk('10:00–' in v or '10:00-' in v, '25: el que abre el enlace ve la hora de fin de cada visita', v[:300])
+    # con el respiro de 10 minutos (v58) el Arco del Triunfo arranca a las 10:10 (llegada 10:00): lo que se comprueba es que cada visita muestra «desde–hasta»
+    chk(re.search(r'\d\d:\d\d–\d\d:\d\d Arco del Triunfo', v) is not None and re.search(r'\d\d:\d\d–\d\d:\d\d Torre Eiffel', v) is not None, '25: el que abre el enlace ve la hora de fin de cada visita', v[:300])
     chk('por fuera' in v, '25: ve cuáles van «por fuera»', v[:300])
     chk('Traslado a Roma' in v and 'Tren' in v, '25: ve el traslado entre ciudades', v[:400])
     chk('Hotel Ñandú' in v, '25: ve el alojamiento (se había elegido compartirlo)', v[:400])

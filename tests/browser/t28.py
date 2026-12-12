@@ -32,7 +32,7 @@ with sync_playwright() as p:
     chk(S(pg).get('limits', {}).get(lid + ':0') == 900, '20: sigue después de recargar la app')
     pg.evaluate("App.wizard()"); pg.wait_for_timeout(500)
     chk(pg.input_value('#wu_0') == '15:00', '20: el asistente vuelve a mostrar 15:00', pg.input_value('#wu_0'))
-    chk(pg.input_value('#wu_1') == '', '20: los otros días siguen sin límite')
+    chk(pg.input_value('#wu_1') == '19:30' and list(S(pg).get('limits', {})) == [lid + ':0'], '20: los otros días siguen con el 19:30 de siempre, que no es un límite guardado', (pg.input_value('#wu_1'), S(pg).get('limits')))
     settle(pg)
     # editar el día (agregar una visita) no pierde el límite
     pg.evaluate("App.openDay && App.openDay(0)")

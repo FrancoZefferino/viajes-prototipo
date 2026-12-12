@@ -26,7 +26,7 @@ with sync_playwright() as p:
         # 2) crear un viaje nuevo: no borra el anterior
         pg.click('.mytrips .btn'); pg.wait_for_timeout(400)
         ok(pg.evaluate("!!document.querySelector('.flag.free') && document.querySelector('.flag.free').innerText.includes('Mis viajes')"), 'aviso: el viaje actual queda guardado')
-        pg.click('.city.ready:has-text("París")'); pg.wait_for_timeout(300)
+        pick_city(pg, 'París', 'Francia'); pg.wait_for_timeout(300)
         # calendario: dos días en el mes mostrado
         DAYS = pg.locator('.cd:not(.past):not(.empty)')
         DAYS.nth(9).click(); pg.locator('.cd:not(.past):not(.empty)').nth(13).click(); pg.click('text=Confirmar fechas'); pg.wait_for_timeout(300)

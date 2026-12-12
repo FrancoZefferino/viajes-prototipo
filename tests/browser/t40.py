@@ -40,11 +40,11 @@ with sync_playwright() as p:
             pg, errs = mk(b, W, 844 if W < 600 else 800, W < 600)
             setup(pg, 'paris', '2027-03-10', '2027-03-13')
             pg.evaluate("App.newTrip()"); pg.wait_for_timeout(600)
-            names = pg.evaluate("[...document.querySelectorAll('#modal .citygrid .city.ready b')].map(e => e.textContent)")
+            names = pg.evaluate("[...document.querySelectorAll('#modal #citygrid .city.ready b')].map(e => e.textContent)")
             chk(len(names) == len(LISTAS_OK), f'{W} · A: el selector ofrece las {len(LISTAS_OK)} ciudades que tienen datos', names)
             for cid, nom in NUEVAS.items():
                 chk(nom in names, f'{W} · A: aparece {nom}', names)
-            blurbs = pg.evaluate("[...document.querySelectorAll('#modal .citygrid .city.ready span')].map(e => e.textContent.trim())")
+            blurbs = pg.evaluate("[...document.querySelectorAll('#modal #citygrid .city.ready span')].map(e => e.textContent.trim())")
             chk(all(len(x) > 10 for x in blurbs), f'{W} · A: cada ciudad tiene su frase de presentación', blurbs)
             chk(not errs, f'{W} · A: sin errores de página', errs[:2])
             pg.close()

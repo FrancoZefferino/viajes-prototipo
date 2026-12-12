@@ -1,0 +1,119 @@
+// Armado automático (v58): «Incluir paseos a pie», «Excluir del itinerario» y lo que se guarda de eso
+import { store, t, done } from './fakeenv.mjs';
+const D = await import('../../src/data/index.js');
+const { autoPlan } = await import('../../src/lib/autoplan.js');
+const st = await import('../../src/lib/state.js');
+const { S, freshState, save } = st;
+const { getCity } = await import('../../src/data/cities.js');
+
+const walksOf = city => D.cityItems(city).filter(i => i.cat === 'paseo');
+const run = (city, o = {}) => {
+  D.setCityData(city);
+  const c = getCity(city), dates = ['2027-03-01', '2027-03-02', '2027-03-03'];
+  return autoPlan({ slots: [], start: dates[0], dates, days: 3, perDay: { monumento: 2, museo: 1, parque: 1, tienda: 0, excursion: 0, ...(o.perDay || {}) },
+    pace: 'normal', hotel: null, maxMs: 1500, center: { lat: c.center[1], lng: c.center[0] }, ...Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'perDay')) });
+};
+const ids = r => r.assign.map(a => a.id);
+const isWalk = id => D.BY_ID[id] && D.BY_ID[id].cat === 'paseo';
+const perDayCount = (r, f) => { const m = {}; for (const a of r.assign) if (f(a.id)) m[a.day] = (m[a.day] || 0) + 1; return m; };
+
+// ---- sin pedirlos, los paseos a pie no se arman solos (como siempre)
+const base = run('roma');
+t(base.assign.length >= 6, 'control: Roma, 3 días, arma varias visitas', base.assign.length);
+t(!ids(base).some(isWalk), 'sin «paseo» en lo pedido no se agrega ningún paseo a pie', ids(base).filter(isWalk));
+const cero = run('roma', { perDay: { paseo: 0 } });
+t(!ids(cero).some(isWalk), 'con paseo = 0 tampoco');
+t(JSON.stringify(ids(cero).sort()) === JSON.stringify(ids(base).sort()), 'paseo = 0 arma exactamente lo mismo que sin el dato', [ids(base).length, ids(cero).length]);
+
+// ---- pedidos: 1 por día
+const w1 = run('roma', { perDay: { paseo: 1 } });
+const nW = ids(w1).filter(isWalk);
+t(nW.length >= 1, 'con 1 paseo por día se suma al menos un paseo a pie', nW);
+t(nW.length <= 3 && Object.values(perDayCount(w1, isWalk)).every(n => n <= 1), 'sin holgura: no más de 1 por día ni más de 3 en total', perDayCount(w1, isWalk));
+t(new Set(ids(w1)).size === ids(w1).length, 'no repite lugares', ids(w1).length);
+t(nW.every(id => D.BY_ID[id].city === 'roma' && !D.BY_ID[id].custom), 'son paseos de la ciudad, no los propios');
+const otros = ids(w1).filter(id => !isWalk(id)), otros0 = ids(base);
+t(otros.length >= otros0.length - 3, 'los paseos no vacían lo demás (a lo sumo se corre un poco)', [otros.length, otros0.length]);
+
+// ---- hasta 3 por día (con la holgura, un día puede pasarse un poco)
+const w3 = run('roma', { perDay: { paseo: 3 }, slack: false });
+t(Object.values(perDayCount(w3, isWalk)).every(n => n <= 3), 'con 3 por día, ningún día pasa de 3 paseos', perDayCount(w3, isWalk));
+const sl = run('roma', { perDay: { paseo: 1 }, slack: true });
+t(Object.values(perDayCount(sl, isWalk)).every(n => n <= 2), 'con holgura, un día puede sumar a lo sumo 1 más (2)', perDayCount(sl, isWalk));
+
+// ---- los tiempos del día siguen mandando
+const cuatro = run('roma', { perDay: { monumento: 10, museo: 10, parque: 10, paseo: 10, tienda: 0, excursion: 0 }, slack: false });
+const perDay = {}; for (const a of cuatro.assign) (perDay[a.day] ||= []).push(a.id);
+const tOf = it => it.visit + 15;
+t(Object.values(perDay).every(l => l.reduce((x, id) => x + tOf(D.BY_ID[id]), 0) <= 450 + 1e-9), 'con «10» de todo, cada día sigue entrando en el tiempo de su ritmo (450 min)', Object.fromEntries(Object.entries(perDay).map(([d, l]) => [d, l.reduce((x, id) => x + tOf(D.BY_ID[id]), 0)])));
+t(cuatro.assign.length > base.assign.length, 'y con tantos máximos se arma más que con los de siempre', [cuatro.assign.length, base.assign.length]);
+
+// ---- ciudades sin paseos cargados: no pasa nada raro
+const sinP = run('oporto', { perDay: { paseo: 1 } });
+t(walksOf('oporto').length === 0 && !ids(sinP).some(isWalk) && sinP.assign.length >= 6, 'una ciudad sin paseos cargados arma lo de siempre y no falla', sinP.assign.length);
+
+// ---- excluir
+const todos = walksOf('roma').map(w => w.id);
+const sinW = run('roma', { perDay: { paseo: 2 }, exclude: todos });
+t(!ids(sinW).some(isWalk), 'si se excluyen todos los paseos, no se arma ninguno', ids(sinW).filter(isWalk));
+const uno = nW[0];
+const sinUno = run('roma', { perDay: { paseo: 1 }, exclude: [uno] });
+t(!ids(sinUno).includes(uno), 'un paseo excluido no aparece', uno);
+t(ids(sinUno).filter(isWalk).length >= 1, 'y se arman otros paseos en su lugar', ids(sinUno).filter(isWalk));
+const top = base.assign.find(a => D.BY_ID[a.id].cat === 'monumento').id;
+const sinTop = run('roma', { exclude: [top] });
+t(!ids(sinTop).includes(top) && sinTop.assign.length >= base.assign.length - 1, 'un monumento excluido no aparece y se arma con otros', [top, sinTop.assign.length, base.assign.length]);
+const must = run('roma', { exclude: [top], must: [top] });
+t(!ids(must).includes(top), 'si algo está en imprescindibles y excluido, manda excluir');
+const tienda = D.cityItems('roma').find(i => i.cat === 'tienda');
+if (tienda) {
+  const c1 = run('roma', { perDay: { tienda: 2 } }), c2 = run('roma', { perDay: { tienda: 2 }, exclude: ids(c1).filter(id => D.BY_ID[id].cat === 'tienda') });
+  t(ids(c1).some(id => D.BY_ID[id].cat === 'tienda') && !ids(c2).some(id => ids(c1).includes(id) && D.BY_ID[id].cat === 'tienda'), 'las tiendas excluidas tampoco se agregan');
+}
+D.setCityData('paris');
+
+// ---- lo que se guarda: «Excluir del itinerario» y «ya personalizó»
+const reset = (over = {}) => { store.clear(); for (const k of Object.keys(S)) delete S[k]; Object.assign(S, { ...freshState(), onboarded: true, ...over }); };
+t(Array.isArray(freshState().autoPrefs.exclude) && freshState().autoPrefs.exclude.length === 0, 'un viaje nuevo arranca sin exclusiones');
+reset({ autoPrefs: { excursions: [], must: [], strict: false, freeFirst: false, dayCap: null, exclude: ['r-coliseo', 7, null, 'r-coliseo', '', 'x'.repeat(300), { a: 1 }, 'r-foro'] } });
+t(save() === true, 'se guarda');
+const m2 = await import('../../src/lib/state.js?excl=1');
+t(JSON.stringify(m2.S.autoPrefs.exclude) === JSON.stringify(['r-coliseo', 'r-foro']), 'al cargar quedan solo textos válidos, sin repetir', JSON.stringify(m2.S.autoPrefs.exclude));
+reset({ autoPrefs: { excursions: [], must: [], strict: false, freeFirst: false, dayCap: null, exclude: 'r-coliseo' } }); save();
+const m3 = await import('../../src/lib/state.js?excl=2');
+t(Array.isArray(m3.S.autoPrefs.exclude) && m3.S.autoPrefs.exclude.length === 0, 'si lo guardado no es una lista, queda vacío');
+reset({ autoPrefs: { excursions: [], must: [], strict: false, freeFirst: false, dayCap: null } }); save();
+const m4 = await import('../../src/lib/state.js?excl=3');
+t(Array.isArray(m4.S.autoPrefs.exclude) && m4.S.autoPrefs.exclude.length === 0, 'un viaje guardado antes (sin el dato) queda sin exclusiones');
+reset({ autoPrefs: { excursions: [], must: [], strict: false, freeFirst: false, dayCap: null, exclude: Array.from({ length: 800 }, (_, i) => 'p' + i) } }); save();
+const m5 = await import('../../src/lib/state.js?excl=4');
+t(m5.S.autoPrefs.exclude.length <= 500, 'y no crece sin tope', m5.S.autoPrefs.exclude.length);
+
+// «Personalizá tu experiencia»: lo guardado antes de la v58 no vuelve a pedirlo
+reset({ onboarded: true }); delete S.prefsDone; save();
+const p1 = await import('../../src/lib/state.js?pd=1');
+t(p1.S.prefsDone === true, 'quien ya tenía un viaje (guardado sin el dato) cuenta como ya personalizado', p1.S.prefsDone);
+reset({ onboarded: false }); delete S.prefsDone; save();
+const p2 = await import('../../src/lib/state.js?pd=2');
+t(p2.S.prefsDone === false, 'sin viaje todavía: no personalizó', p2.S.prefsDone);
+reset({ onboarded: true, prefsDone: false }); save();
+const p3 = await import('../../src/lib/state.js?pd=3');
+t(p3.S.prefsDone === false, 'si se guardó expresamente que no, sigue sin personalizar', p3.S.prefsDone);
+reset({ onboarded: true, prefsDone: 'si' }); save();
+const p4 = await import('../../src/lib/state.js?pd=4');
+t(p4.S.prefsDone === true && freshState().prefsDone === false, 'un valor raro se toma como lo que corresponde al viaje (y un estado nuevo parte en falso)', p4.S.prefsDone);
+
+// ---- horarios de «Crear mi itinerario»: el 19:30 que se ofrece y cómo se copian los horarios
+const W = await import('../../src/lib/wizhours.js');
+t(W.UNTIL_DEFAULT === 19 * 60 + 30, 'el fin de jornada que se ofrece es 19:30');
+t(W.untilOffer(570) === '19:30' && W.untilOffer(18 * 60) === '19:30', 'se ofrece 19:30 mientras queden 1 h 30 min desde que arranca el día', [W.untilOffer(570), W.untilOffer(1080)]);
+t(W.untilOffer(18 * 60 + 15) === '' && W.untilOffer(20 * 60) === '', 'si el día arranca tan tarde que no quedan 1 h 30 min, no se ofrece nada');
+t(W.untilChosen('', null) === null && W.untilChosen(undefined, null) === null && W.untilChosen('x', null) === null, '«Hasta las» vacío o inválido: sin límite');
+t(W.untilChosen('17:00', null) === 1020 && W.untilChosen('06:00', 900) === 360, 'cualquier otra hora es un límite elegido');
+t(W.untilChosen('19:30', null) === null && W.untilChosen('19:30', 900) === null, 'el 19:30 que se ofrece no es un límite (si no había uno guardado igual)');
+t(W.untilChosen('19:30', 1170) === 1170, 'pero si ya había un 19:30 guardado, sigue siendo un límite elegido');
+t(W.copyFrom('08:30', 0) === '08:30' && W.copyFrom('08:30', 8 * 60) === '08:30', 'copiar una hora de arranque que el día permite: queda igual');
+t(W.copyFrom('08:30', 11 * 60) === '11:00' && W.copyFrom('08:30', 11 * 60 + 5) === '11:15', 'si el día llega más tarde (traslado), arranca desde que se puede (en cuartos de hora)');
+t(W.copyFrom('', 0) === '09:30' && W.copyFrom('zz', 0) === '09:30', 'sin dato, el arranque de siempre (09:30)');
+t(W.copyFrom('08:30', 23 * 60) === '21:00', 'y nunca más tarde de las 21:00');
+done();

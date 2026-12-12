@@ -13,6 +13,7 @@ import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, LEVELS, PRIO_TXT, PRIO_HI
 import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN, WALK_SPEED } from './lib/optimizer.js';
 import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, cutFromTexts } from './lib/trip.js';
 import { autoPlanSteps } from './lib/autoplan.js';
+import { untilOffer, untilChosen, copyFrom } from './lib/wizhours.js';
 import { tzOf } from './lib/tz.js';
 import { active as activeTransfers, pairs, recOf, setTransfer, arrDates, arrDateOf, errorOf, statusOf, windowOf, clashOn, skippedDays, missingFor, KINDS, kindOf, BUF_BEFORE, BUF_AFTER, lineOf } from './lib/transfers.js';
 import { requestRoute, setOnUpdate, routeInfo, routeStatus, retryIn, forgetFail, routesReady, clearRoutes, flushRoutes, diagnostics } from './lib/routing.js';
@@ -1350,6 +1351,22 @@ function renderTrip() {
   renderTimeline();
   budgetRates();
 }
+// Una tira de botones que se desliza de costado (los días): cada vez que se dibuja de nuevo (también cuando se rehace la pantalla entera) se
+// queda donde estaba. Solo si se eligió OTRO botón y quedó fuera de la vista, se mueve lo justo para mostrarlo (por ejemplo, al llegar desde
+// el mapa con otro día elegido); si el elegido es el mismo, no se toca lo que la persona deslizó.
+const STRIP = {};   // clave de la tira → hasta dónde estaba deslizada (y, con «#on», qué botón estaba elegido)
+function stripKeep(root, sel, activeSel, key) {
+  const e = root && root.querySelector(sel); if (!e) return;
+  if (STRIP[key] != null) e.scrollLeft = STRIP[key];
+  const a = e.querySelector(activeSel), on = a ? [...e.children].indexOf(a) : -1;
+  if (a && STRIP[key + '#on'] !== on) {
+    const r = a.getBoundingClientRect(), t = e.getBoundingClientRect();
+    if (r.left < t.left) e.scrollLeft -= t.left - r.left + 8;
+    else if (r.right > t.right) e.scrollLeft += r.right - t.right + 8;
+  }
+  STRIP[key + '#on'] = on; STRIP[key] = e.scrollLeft;
+  e.addEventListener('scroll', () => { STRIP[key] = e.scrollLeft; }, { passive: true });
+}
 function renderTimeline() {
   const el = $('#timeline'); if (!el) return;
   const d = typeof UI.view === 'number' ? UI.view : 0;
@@ -1362,6 +1379,7 @@ function renderTimeline() {
         <b><span class="swatch" style="background:${dayColor(p.d)}"></span>${dlab(p.d)}</b><small>${isMulti() ? esc(cityName(jCity(p.d))) + ' · ' : ''}${dayShort(p.d)} · ${nStops(p.order) || '—'}</small></button>`).join('')}
     </div>
     ${UI.view === 'all' || UI.view === 'none' ? allDaysSummary() : dayTimeline(d)}`;
+  stripKeep(el, '.daytabs', '.daytab.active', 'daytabs');
   flushThumbs();
 }
 function allDaysSummary() {
@@ -1394,6 +1412,14 @@ function trFlags(d) {
   if (tw.in) h += `<div class="flag free trflag">${ic(kindOf(tw.in.t.type)[2])} <span>Llegás de ${esc(cityName(tw.in.p.from.city))} a las <b>${fmt(tw.in.arrM)}</b>${tw.in.t.ref ? ' (' + esc(tw.in.t.ref) + ')' : ''}. El recorrido arranca a las <b>${fmt(tw.from)}</b>, 2 h después.</span></div>`;
   if (tw.out) h += `<div class="flag free trflag">${ic(kindOf(tw.out.t.type)[2])} <span>Traslado a ${esc(cityName(tw.out.p.to.city))}: <b>${esc(lineOf(tw.out))}</b>${tw.out.t.ref ? ' (' + esc(tw.out.t.ref) + ')' : ''}. Terminá el recorrido a las <b>${fmt(Math.max(0, tw.until))}</b>, 3 h antes.</span></div>`;
   return h;
+}
+// Horarios de una parada: «Llegada 11:34 · Comienzo 11:45 · Duración 45 min · Salida 12:30» (una caminata termina en «Fin»).
+// El comienzo se muestra cuando difiere de la llegada: el respiro de 10 minutos (redondeado a múltiplo de 5), una hora fija o la apertura.
+// Si sobra más de una hora hasta el comienzo, se agrega «Tiempo libre». Cada dato va en su propio tramo para que, si la línea se parte, no quede cortado a la mitad.
+function whenLine(s) {
+  const gap = s.start - s.arrive, nw = x => `<span class="nw">${x}</span>`;
+  return [nw(`Llegada ${fmt(s.arrive)}`), gap >= 60 ? nw(`Tiempo libre ${fmtDur(gap)}`) : '', gap > 0 ? nw(`Comienzo ${fmt(s.start)}`) : '',
+    nw(`Duración ${fmtDur(s.end - s.start)}`), nw(`${s.it.cat === 'paseo' ? 'Fin' : 'Salida'} ${fmt(s.end)}`)].filter(Boolean).join(' · ');
 }
 function dayTimeline(d) {
   const p = PLANS[d], color = dayColor(d);
@@ -1455,7 +1481,7 @@ function dayTimeline(d) {
     h += `<div class="stop ${UI.sel === root.id ? 'sel' : ''}" data-root="${root.id}">
       <div class="sthumb" onclick="App.select('${root.id}')" title="Mostrar en el mapa">${thumbTile(root)}<span class="num" style="background:${color}">${i + 1}</span></div>
       <div class="sbody"><h4 onclick="App.select('${root.id}')" title="Mostrar en el mapa">${esc(it.name)}</h4>
-      <div class="when">${it.cat === 'paseo' ? 'Comienzo' : 'Llegada'} ${fmt(s.arrive)}${s.start - s.arrive >= 60 ? ` · tiempo libre hasta ${fmt(s.start)}` : s.start - s.arrive >= 10 ? ` · espera hasta ${fmt(s.start)}` : ''} · Duración ${fmtDur(s.end - s.start)} · ${it.cat === 'paseo' ? 'Fin' : 'Salida'} ${fmt(s.end)}</div></div>
+      <div class="when">${whenLine(s)}</div></div>
       <div class="sextra">${flags.join(' ')}${status}${acts}</div></div>`;
   });
   if (r.back) h += legRow(r.back, false, true, tourDay) + `<div class="edge">${ic('bed-double')} Llegada al alojamiento · ${fmt(r.end)}</div>`;
@@ -1494,6 +1520,7 @@ function renderTickets() {
   if (S.tickets.some(t => !t.used)) html += `<button class="btn block line" style="margin-top:8px" onclick="App.tkCalAll()">${ic('calendar-plus', 17)} Agregar las pendientes al calendario</button>`;
   html += `<div class="notice">Las compras de este prototipo son <b>simuladas</b>: no se cobra nada ni se emiten entradas reales. Tus propias entradas (con sus PDF, fotos o QR) se guardan solo en este dispositivo.</div>`;
   $('#pbody').innerHTML = html;
+  stripKeep($('#pbody'), '.strip', '.dcell.active', 'tkstrip');
 }
 const PDF_ICON = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#e5484d"/><path d="M14 2v5h5z" fill="#f7a6a8"/><text x="11.6" y="17.2" font-size="6.6" font-weight="800" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif">PDF</text></svg>`;
 function tkCard(t, showDate) {
@@ -1913,19 +1940,18 @@ function fitInput() {
 
 // Preferencias con pestañas: "Todas" (las generales) y una por cada ciudad del viaje.
 // Una ciudad sin preferencias propias usa las de "Todas"; si cambiás algo en su pestaña, queda solo para esa ciudad.
-// PF guarda los borradores mientras el formulario está abierto. Modos: 'first' (bienvenida), 'settings' (la rueda), 'edit' (desde Mi viaje).
+// PF guarda los borradores mientras el formulario está abierto. Modos: 'wizard' (la primera vez que se toca el armado automático), 'settings' (la rueda), 'edit' (desde Mi viaje).
 let PF = null;
 const clonePrefs = p => JSON.parse(JSON.stringify(p));
 function openPrefs(o) {
-  const legs = o.mode === 'first' && NT && NT.legs.length ? NT.legs : S.trip.legs;
-  const cities = [...new Set(legs.map(l => l.city))];
+  const cities = [...new Set(S.trip.legs.map(l => l.city))];
   PF = { mode: o.mode, tab: o.tab && cities.includes(o.tab) ? o.tab : 'all', cities, dirty: false, drafts: { all: clonePrefs(S.prefs) } };
   for (const c of cities) PF.drafts[c] = S.cityPrefs[c] ? clonePrefs(S.cityPrefs[c]) : null;
   UI.prefsCtx = o;
   renderPrefs();
 }
 function renderPrefs() {
-  const P = PF, first = P.mode === 'first', tab = P.tab, isCity = tab !== 'all';
+  const P = PF, first = P.mode === 'wizard', tab = P.tab, isCity = tab !== 'all';
   const showTabs = P.cities.length > 1 || isCity;
   const cur = isCity ? (P.drafts[tab] || P.drafts.all) : P.drafts.all;
   const head = first
@@ -1940,7 +1966,7 @@ function renderPrefs() {
       : `<div class="pfnote">Igual que en <b>Todas</b>. Si cambiás algo acá, vale solo para ${esc(cityName(tab))}.</div>`)
     : `<div class="pfnote">Valen para todas las ciudades${P.cities.some(c => P.drafts[c]) ? `, salvo ${P.cities.filter(c => P.drafts[c]).map(c => esc(cityName(c))).join(' y ')}, que tiene${P.cities.filter(c => P.drafts[c]).length > 1 ? 'n' : ''} las suyas` : ''}. Tocá una ciudad para cambiarlas solo ahí.</div>`;
   const foot = first
-    ? `<div class="stack" style="margin-top:16px"><button class="btn block" onclick="App.savePrefs()">Empezar</button><button class="btn block line" onclick="App.prefsBack()">← Volver</button></div>`
+    ? `<div class="stack" style="margin-top:16px"><button class="btn block" onclick="App.savePrefs()">Continuar</button><button class="btn block line" onclick="App.prefsBack()">← Volver</button></div>`
     : P.mode === 'settings'
       ? `<button class="btn block" style="margin-top:16px" onclick="App.savePrefs()">Guardar ajustes</button>
         ${noTrip() ? '' : `<h3 class="ph3">Viaje</h3>
@@ -1959,17 +1985,14 @@ function pfCapture() {
 }
 function pfSave() {
   pfCapture();
-  const P = PF, first = P.mode === 'first';
-  S.prefs = P.drafts.all;
+  const P = PF, first = P.mode === 'wizard';
+  S.prefs = P.drafts.all; S.prefsDone = true;
   for (const c of P.cities) { if (P.drafts[c]) S.cityPrefs[c] = P.drafts[c]; else delete S.cityPrefs[c]; }
   PF = null;
   const own = P.cities.filter(c => S.cityPrefs[c]).map(cityName);
-  if (first) {
-    S.onboarded = true; UI.tab = 'home'; UI.sheet = false;
-    if (NT && NT.legs.length) { finishNewTrip(NT.legs, null); return; }
-    applyCity(S.trip.city); applyInterestFilters(prof());
-    if (!save()) return; closeModal(true); goToCity(); refresh();
-    toast('¡Listo! Marcá lugares en el mapa o usá «Planificación inteligente».', 3800);
+  if (first) {   // venía del armado automático: sigue con «Crear mi itinerario»
+    applyInterestFilters(prof());
+    if (!save()) return; closeModal(true); refresh(); openWizard();
     return;
   }
   applyInterestFilters(prof());
@@ -1982,11 +2005,38 @@ function openSettings() { openPrefs({ mode: 'settings' }); }
 // NT: el viaje nuevo que se está armando (todavía no reemplaza al actual). PICK: para qué se elige la ciudad.
 let NT = null, PICK = { ctx: 'new' };
 const legsFor = ctx => ctx === 'new' ? (NT ? NT.legs : []) : S.trip.legs;
-// Con muchas ciudades (63 desde la v57.1) se agrega un buscador por nombre o país; filtra mostrando y ocultando, sin volver a dibujar la lista.
+// Elegir ciudad: primero se ven los países (en orden alfabético) y al tocar uno, sus ciudades. Con texto en el buscador se ven las ciudades de
+// cualquier país que coincidan (por nombre o país). Todo se hace mostrando y ocultando, sin volver a dibujar la lista.
+let CCTRY = null;   // país abierto (null: la lista de países)
+const countriesOf = () => {
+  const m = new Map();
+  for (const c of CITIES) { const e = m.get(c.country) || { name: c.country, cities: [], ready: 0 }; e.cities.push(c); if (c.ready) e.ready++; m.set(c.country, e); }
+  return [...m.values()].sort((a, b) => a.name.localeCompare(b.name, 'es'));
+};
+const countryCount = e => `${e.ready} ${e.ready === 1 ? 'ciudad' : 'ciudades'}`;
+const countrySample = e => { const n = e.cities.filter(c => c.ready); return n.slice(0, 3).map(c => c.name).join(', ') + (n.length > 3 ? '…' : ''); };
+const countryTile = e => e.ready
+  ? `<button class="city ready country" data-country="${esc(e.name)}" onclick="App.cityCountry(this.dataset.country)"><b>${esc(e.name)}</b><small>${countryCount(e)}</small><span>${esc(countrySample(e))}</span></button>`
+  : `<div class="city soon"><b>${esc(e.name)}</b><span class="soonpill">Próximamente</span></div>`;
+const countryRow = e => `<button class="legrow pick" data-country="${esc(e.name)}" onclick="App.cityCountry(this.dataset.country)"><div class="grow"><b>${esc(e.name)}</b><small>${countryCount(e)} · ${esc(countrySample(e))}</small></div><span class="small">${ic('chevron-right', 14)}</span></button>`;
+const countryBar = () => `<div class="countrybar" id="countrybar" hidden><button class="link" onclick="App.cityCountry(null)">← Todos los países</button><h3 id="countryname"></h3></div>`;
+function cityShow(q) {
+  const searching = !!String(q || '').trim();
+  let n = 0;
+  document.querySelectorAll('#citygrid .city, #citylist .legrow').forEach(el => {
+    const ok = searching ? coincide(q, el.dataset.q) : CCTRY != null && el.dataset.c === CCTRY;
+    el.hidden = !ok; if (ok) n++;
+  });
+  document.querySelectorAll('#countrygrid, #countrylist').forEach(el => { el.hidden = searching || CCTRY != null; });
+  const bar = $('#countrybar'); if (bar) { bar.hidden = searching || CCTRY == null; const h = $('#countryname'); if (h) h.textContent = CCTRY || ''; }
+  const e = $('#cityempty'); if (e) e.hidden = !(searching && n === 0);
+}
+// Con muchas ciudades (63 desde la v57.1) se agrega un buscador por nombre o país.
 const citySearchBox = () => CITIES.filter(c => c.ready).length > 12
   ? `<div class="search" style="margin-top:8px"><input id="citysearch" type="search" placeholder="Buscar ciudad o país…" autocomplete="off" autocapitalize="off" aria-label="Buscar ciudad o país" oninput="App.cityFind(this.value)"></div>` : '';
-function openCityPicker(first, ctx = 'new') {
+function openCityPicker(first, ctx = 'new', keepCountry = false) {
   PICK = { ctx, first };
+  if (!keepCountry) CCTRY = null;
   if (ctx === 'new' && !NT) NT = { legs: [], first };
   const hasTrip = S.assign.length || S.tickets.length;
   const adding = ctx === 'trip' || (NT && NT.legs.length);
@@ -1995,13 +2045,16 @@ function openCityPicker(first, ctx = 'new') {
     <div class="ask" style="margin-top:6px">${adding ? '¿A qué otra ciudad vas?' : '¿Qué ciudad vas a visitar?'}</div>
     ${hasTrip && !first && ctx === 'new' && !adding ? `<div class="flag free">${ic('info')} Tu viaje actual queda guardado en Perfil → Mis viajes.</div>` : ''}
     ${citySearchBox()}
+    ${countryBar()}
+    <div class="citygrid" id="countrygrid">${countriesOf().map(countryTile).join('')}</div>
     <div class="citygrid" id="citygrid">${CITIES.map(c => c.ready
-      ? `<button class="city ready" data-q="${esc(norm(c.name + ' ' + c.country))}" onclick="App.pickCity('${c.id}')"><b>${c.name}</b><small>${c.country}</small><span>${c.blurb}</span></button>`
-      : `<div class="city soon"><b>${c.name}</b><small>${c.country}</small><span class="soonpill">Próximamente</span></div>`).join('')}</div>
+      ? `<button class="city ready" hidden data-c="${esc(c.country)}" data-q="${esc(norm(c.name + ' ' + c.country))}" onclick="App.pickCity('${c.id}')"><b>${c.name}</b><small>${c.country}</small><span>${c.blurb}</span></button>`
+      : `<div class="city soon" hidden data-c="${esc(c.country)}" data-q="${esc(norm(c.name + ' ' + c.country))}"><b>${c.name}</b><small>${c.country}</small><span class="soonpill">Próximamente</span></div>`).join('')}</div>
     <p class="small cityempty" id="cityempty" hidden>No encontramos esa ciudad. Probá con otro nombre o con el país.</p>
     ${adding && ctx === 'new' ? `<p style="margin-bottom:0"><button class="link" onclick="App.newTripLegs()">← Volver a tu viaje</button></p>` : ''}
     ${first && !adding ? `<p style="text-align:center;margin:14px 0 0"><button class="link" onclick="App.close()">Ahora no, quiero mirar la app</button></p>` : ''}`,
     'wide');
+  cityShow('');
 }
 
 // Calendario para elegir desde / hasta. Muestra pintados los días de las otras ciudades del viaje, con su nombre.
@@ -2099,7 +2152,7 @@ function finishNewTrip(legs, p) {
   } else {
     // un viaje más: el que estaba abierto queda guardado en «Mis viajes» y el estilo de viaje se mantiene
     const st = freshState();
-    st.onboarded = true; st.prefs = clonePrefs(S.prefs); st.trip = trip; st.favs = [...S.favs]; st.notes = { ...S.notes };   // los favoritos y las notas son tuyos: pasan al viaje nuevo
+    st.onboarded = true; st.prefs = clonePrefs(S.prefs); st.prefsDone = S.prefsDone; st.trip = trip; st.favs = [...S.favs]; st.notes = { ...S.notes };   // los favoritos y las notas son tuyos: pasan al viaje nuevo
     if (!addTrip(st)) { S.customWalks.forEach(registerCustomWalk); S.myPlaces.forEach(registerMyPlace); closeModal(true); toast('No hay espacio para guardar otro viaje en este dispositivo.', 4200); return; }
   }
   syncTrip();
@@ -2120,11 +2173,14 @@ function openCityMenu() {
     openModal(`<div class="menuhead"><img src="logo-192.png" alt="Belanco"><h2>Explorar una ciudad</h2></div>
       <p class="small" style="margin-top:0">Mirá los lugares de cada ciudad en el mapa. Cuando quieras, armá tu viaje.</p>
       ${citySearchBox()}
-      <div class="legs" id="citylist">${CITIES.filter(c => c.ready).map(c => `<button class="legrow pick ${c.id === S.trip.city ? 'on' : ''}" data-q="${esc(norm(c.name + ' ' + c.country))}" onclick="App.exploreCity('${c.id}')">
+      ${countryBar()}
+      <div class="legs" id="countrylist">${countriesOf().filter(e => e.ready).map(countryRow).join('')}</div>
+      <div class="legs" id="citylist">${CITIES.filter(c => c.ready).map(c => `<button class="legrow pick ${c.id === S.trip.city ? 'on' : ''}" hidden data-c="${esc(c.country)}" data-q="${esc(norm(c.name + ' ' + c.country))}" onclick="App.exploreCity('${c.id}')">
         <div class="grow"><b>${c.name}</b><small>${c.country}</small></div>
         <span class="small">${c.id === S.trip.city ? 'En el mapa' : 'Ver en el mapa ' + ic('chevron-right', 14)}</span></button>`).join('')}</div>
       <p class="small cityempty" id="cityempty" hidden>No encontramos esa ciudad. Probá con otro nombre o con el país.</p>
       <div class="stack" style="margin-top:14px"><button class="btn block magic" onclick="App.planTrip()">${ic('map-pin', 16)} Planificar mi viaje</button></div>`, 'pop');
+    CCTRY = null; cityShow('');
     return;
   }
   const legs = S.trip.legs;
@@ -2141,38 +2197,60 @@ function openCityMenu() {
 }
 
 /* --- armado automático --- */
-// Imprescindibles: lo que se marca acá entra sí o sí en el viaje (se elige por tipo de lugar, de a varios tipos)
-let WZ = { must: new Set(), open: false, cat: 'monumento', city: null };
+// Imprescindibles: lo que se marca acá entra sí o sí en el viaje (se elige por tipo de lugar, de a varios tipos).
+// Excluir del itinerario: lo que se marca acá no se agrega solo (lo que ya armaste a mano o tiene entrada no se toca). Un lugar no puede estar en las dos listas.
+let WZ = { must: new Set(), excl: new Set(), open: null, cat: 'monumento', city: null };
 const MUST_CATS = ['monumento', 'museo', 'parque', 'tienda'];   // sin restaurantes ni caminatas: no se arman solos
+const EXCL_CATS = [...MUST_CATS, 'paseo'];                      // los paseos a pie sí se pueden excluir (se arman solos si se pide «Incluir paseos a pie»)
 const AUTO_CATS = INTEREST_CATS.filter(c => c !== 'restaurante' && c !== 'paseo');
 const mustList = c => cityItems(WZ.city || S.trip.city).filter(it => it.cat === c);
 const tripCities = () => [...new Set(S.trip.legs.map(l => l.city))];
-function renderMust() {
-  const box = $('#mustbox'), btn = $('#mustbtn'); if (!box || !btn) return;
-  const n = WZ.must.size;
-  btn.className = 'mustbtn' + (WZ.open ? ' open' : '') + (n ? ' has' : '');
-  btn.innerHTML = `<span>${ic('star')} Tus visitas imprescindibles</span><em>${n ? n + (n === 1 ? ' seleccionada' : ' seleccionadas') : 'Ninguna'}</em><i>${WZ.open ? ic('chevron-up', 14) : ic('chevron-down', 14)}</i>`;
-  if (!WZ.open) { box.innerHTML = n ? `<div class="mchips">${[...WZ.must].map(id => mustChip(id)).join('')}</div>` : ''; return; }
+const PICKS_UI = {
+  must: { icon: 'star', title: 'Tus visitas imprescindibles', sub: 'Lugares que no te querés perder.', cats: MUST_CATS, one: 'seleccionada', many: 'seleccionadas', list: 'Visitas seleccionadas',
+    help: 'Elegí un tipo de lugar y marcá lo que no querés perderte. Podés combinar varios tipos: lo marcado se incluye en tu itinerario.' },
+  excl: { icon: 'circle-minus', title: 'Excluir del itinerario', sub: 'Lugares que no querés incluir en tu itinerario.', cats: EXCL_CATS, one: 'excluida', many: 'excluidas', list: 'Visitas excluidas',
+    help: 'Elegí un tipo de lugar y marcá lo que no querés en tu itinerario. Lo que ya armaste vos o tiene entrada comprada no se toca.' },
+};
+const pickSet = kind => (kind === 'excl' ? WZ.excl : WZ.must);
+function renderPick(kind) {
+  const P = PICKS_UI[kind], box = $('#' + kind + 'box'), btn = $('#' + kind + 'btn'); if (!box || !btn) return;
+  const set = pickSet(kind), n = set.size, open = WZ.open === kind;
+  btn.className = 'mustbtn' + (open ? ' open' : '') + (n ? ' has' : '');
+  btn.innerHTML = `${ic(P.icon, 20)}<span class="mbt"><b>${P.title}</b><small>${P.sub}</small></span><em>${n ? n + ' ' + (n === 1 ? P.one : P.many) : 'Ninguna'}</em><i>${open ? ic('chevron-up', 14) : ic('chevron-down', 14)}</i>`;
+  if (!open) { box.innerHTML = n ? `<div class="mchips">${[...set].map(id => pickChip(kind, id)).join('')}</div>` : ''; return; }
+  const cats = P.cats.filter(c => mustList(c).length);   // un tipo sin lugares en la ciudad no se ofrece (por ejemplo, paseos a pie)
+  if (!cats.includes(WZ.cat)) WZ.cat = cats[0] || 'monumento';
   const prev = box.querySelector('.mlist'), top = prev ? prev.scrollTop : 0;
-  const list = mustList(WZ.cat), nSel = list.filter(it => WZ.must.has(it.id)).length;
+  const list = mustList(WZ.cat), nSel = list.filter(it => set.has(it.id)).length;
   box.innerHTML = `<div class="mustpanel">
-    <p class="small" style="margin:0 0 8px">Elegí un tipo de lugar y marcá lo que no querés perderte. Podés combinar varios tipos: lo marcado se incluye en tu itinerario.</p>
+    <p class="small" style="margin:0 0 8px">${P.help}</p>
     ${tripCities().length > 1 ? `<div class="mcats mcities">${tripCities().map(c => `<button class="mcat ${(WZ.city || S.trip.city) === c ? 'active' : ''}" onclick="App.mustCity('${c}')">${ic('map-pin')} ${esc(cityName(c))}</button>`).join('')}</div>` : ''}
-    <div class="mcats">${MUST_CATS.map(c => { const k = mustList(c).filter(it => WZ.must.has(it.id)).length;
+    <div class="mcats">${cats.map(c => { const k = mustList(c).filter(it => set.has(it.id)).length;
       return `<button class="mcat ${WZ.cat === c ? 'active' : ''}" onclick="App.mustCat('${c}')">${CATS[c].icon} ${CATS[c].plural}${k ? ` <b>${k}</b>` : ''}</button>`; }).join('')}</div>
     <div class="mhead"><span>${CATS[WZ.cat].plural} <small>(${nSel} de ${list.length})</small></span>
       <span><button class="link sm" onclick="App.mustAll('${WZ.cat}', true)">Marcar todos</button><button class="link sm" onclick="App.mustAll('${WZ.cat}', false)">Quitar todos</button></span></div>
-    <div class="mlist">${list.map(it => `<label class="mrow ${WZ.must.has(it.id) ? 'on' : ''}"><input type="checkbox" ${WZ.must.has(it.id) ? 'checked' : ''} onchange="App.mustPick('${it.id}')"><span class="mname">${esc(it.name)}</span><small>${it.cat === 'paseo' ? km(it.km) : fmtDur(it.visit)}</small></label>`).join('')}</div>
-    ${n ? `<div class="mhead" style="margin-top:10px"><span>Visitas seleccionadas <small>(${n})</small></span><button class="link sm" onclick="App.mustClear()">Quitar todos</button></div><div class="mchips">${[...WZ.must].map(id => mustChip(id)).join('')}</div>` : ''}
+    <div class="mlist">${list.map(it => `<label class="mrow ${set.has(it.id) ? 'on' : ''}"><input type="checkbox" ${set.has(it.id) ? 'checked' : ''} onchange="App.mustPick('${it.id}')"><span class="mname">${esc(it.name)}</span><small>${it.cat === 'paseo' ? km(it.km) : fmtDur(it.visit)}</small></label>`).join('')}</div>
+    ${n ? `<div class="mhead" style="margin-top:10px"><span>${P.list} <small>(${n})</small></span><button class="link sm" onclick="App.mustClear()">Quitar todos</button></div><div class="mchips">${[...set].map(id => pickChip(kind, id)).join('')}</div>` : ''}
   </div>`;
   const l = box.querySelector('.mlist'); if (l) l.scrollTop = top;
 }
-const mustChip = id => { const it = BY_ID[id]; return it ? `<button class="mchip" onclick="App.mustPick('${id}')" title="Quitar">${CATS[it.cat].icon} ${esc(it.name.length > 30 ? it.name.slice(0, 29) + '…' : it.name)} <b>${ic('x')}</b></button>` : ''; };
+const renderPicks = () => { renderPick('must'); renderPick('excl'); };
+const pickChip = (kind, id) => { const it = BY_ID[id]; return it ? `<button class="mchip" onclick="App.pickItem('${kind}','${id}')" title="Quitar">${CATS[it.cat].icon} ${esc(it.name.length > 30 ? it.name.slice(0, 29) + '…' : it.name)} <b>${ic('x')}</b></button>` : ''; };
+const otherKind = kind => (kind === 'must' ? 'excl' : 'must');
+function pickItem(kind, id) {   // marcar o sacar un lugar; si estaba en la otra lista, sale de ahí
+  const mine = pickSet(kind);
+  if (mine.has(id)) mine.delete(id); else { mine.add(id); pickSet(otherKind(kind)).delete(id); }
+  renderPicks();
+}
 
 function openWizard() {
   if (noTrip()) { planTrip(true); return; }   // primero destino y fechas; al terminar sigue la Planificación inteligente
+  if (!S.prefsDone) { openPrefs({ mode: 'wizard' }); return; }   // la primera vez: «Personalizá tu experiencia»; al «Continuar» vuelve acá
   const cs = tripCities();
-  WZ = { must: new Set(((S.autoPrefs && S.autoPrefs.must) || []).filter(id => BY_ID[id] && BY_ID[id].cat !== 'restaurante' && BY_ID[id].cat !== 'paseo' && cs.includes(BY_ID[id].city))), open: false, cat: 'monumento', city: S.trip.city };
+  const must0 = new Set(((S.autoPrefs && S.autoPrefs.must) || []).filter(id => BY_ID[id] && BY_ID[id].cat !== 'restaurante' && BY_ID[id].cat !== 'paseo' && cs.includes(BY_ID[id].city)));
+  const excl0 = new Set(((S.autoPrefs && S.autoPrefs.exclude) || []).filter(id => BY_ID[id] && EXCL_CATS.includes(BY_ID[id].cat) && cs.includes(BY_ID[id].city) && !must0.has(id)));
+  WZ = { must: must0, excl: excl0, open: null, cat: 'monumento', city: S.trip.city };
+  const hasWalks = cs.some(c => cityItems(c).some(i => i.cat === 'paseo'));   // ¿hay paseos a pie cargados en alguna ciudad del viaje?
   const excByCity = cs.map(c => [c, cityItems(c).filter(i => i.cat === 'excursion')]).filter(x => x[1].length);
   const p = prof(), per = perDayFrom(p.interests);
   // días: los que ya tienen lugares tuyos arrancan sin marcar (quedan como están); si todos tienen, se marcan todos
@@ -2193,9 +2271,11 @@ function openWizard() {
     j.tw = windowOf(j.k);   // traslado: el día de llegada se arma desde 2 h después; el de salida, hasta 3 h antes
     if (j.tw.from > hm(j.dayFrom)) j.dayFrom = q15(j.tw.from);
     if (j.tw.from > hm(j.fillFrom)) j.fillFrom = q15(j.tw.from);
+    j.fromTxt = j.mode === 'fill' && j.n ? j.fillFrom : j.dayFrom;   // con lo que abre «Desde las»
   });
+  const lastK = wdays.length ? wdays[wdays.length - 1].k : -1;
   WZ.days = Object.fromEntries(wdays.map(j => [j.k, j]));
-  const sel = (k, v) => `<select id="w_${k}">${[0, 1, 2, 3, 4].map(n => `<option ${n === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
+  const sel = (k, v) => `<select id="w_${k}">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<option ${n === v ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
   openModal(`<h2>${ic('sparkles', 22, 'ai')} Crear mi itinerario</h2>
     <p class="small">Generamos un itinerario según tus preferencias. Después podés ajustarlo: agregar, quitar o mover visitas de día.</p>
     <div class="wtrip">${S.trip.legs.map(l => `<span>${ic('map-pin')} <b>${esc(cityName(l.city))}</b> ${fmtRange(l)}</span>`).join('')}
@@ -2205,28 +2285,32 @@ function openWizard() {
     <div class="wdays">${wdays.map(j => `<div class="wday ${j.n ? 'has' : ''}" data-k="${j.k}"><label class="wdhead"><input type="checkbox" class="w_day" value="${j.k}" ${j.on ? 'checked' : ''} onchange="App.wdayNote()">
       <span><b><i style="background:${dayColor(j.k)}"></i>${dlab(j.k)}</b><small>${isMulti() ? esc(cityName(j.city)) + ' · ' : ''}${dayShort(j.k)}</small><em>${!j.n ? 'libre' : !j.mine ? `${j.n} visita${j.n > 1 ? 's' : ''} sugerida${j.n > 1 ? 's' : ''}` : `${j.n} visita${j.n > 1 ? 's' : ''}${j.mine === j.n ? ` seleccionada${j.n > 1 ? 's' : ''}` : ''}`}</em></span></label>
       <div class="wdopts">${j.n ? `<div class="mini-seg wmode" role="group"><button type="button" data-m="fill" class="${j.mode === 'fill' ? 'on' : ''}" onclick="App.wdayMode(${j.k},'fill')">Completar</button><button type="button" data-m="redo" class="${j.mode === 'redo' ? 'on' : ''}" onclick="App.wdayMode(${j.k},'redo')">Replanificar</button></div>` : ''}
-        <span class="wtimes"><label class="wfrom">Desde las <input type="time" class="w_from" id="wf_${j.k}" step="900" value="${j.mode === 'fill' && j.n ? j.fillFrom : j.dayFrom}" onchange="App.wdayNote()"></label>
-        <label class="wfrom">Hasta las <input type="time" class="w_until" id="wu_${j.k}" step="900" value="${limitText(j.k)}" onchange="App.wdayNote()" aria-label="Hasta las (opcional)"></label></span></div>${wdTrf(j)}</div>`).join('')}</div>
-    <p class="small" style="margin:6px 0 0">${ic('clock', 13)} Con «Desde las» y «Hasta las» elegís cuándo empieza y termina cada día. Si dejás «Hasta las» vacío, el día termina según tu ritmo.</p>
+        <span class="wtimes"><label class="wfrom">Desde las <input type="time" class="w_from" id="wf_${j.k}" step="900" value="${j.fromTxt}" onchange="App.wdayNote()"></label>
+        <label class="wfrom">Hasta las <input type="time" class="w_until" id="wu_${j.k}" step="900" value="${limitText(j.k) || untilOffer(hm(j.fromTxt))}" onchange="App.wdayNote()" aria-label="Hasta las (opcional)"></label></span>
+        ${j.k < lastK ? `<button type="button" class="link sm wcopy" onclick="App.wcopy(${j.k})">${ic('copy', 13)} Copiar a los días siguientes</button>` : ''}</div>${wdTrf(j)}</div>`).join('')}</div>
+    <p class="small" style="margin:6px 0 0">${ic('clock', 13)} Con «Desde las» y «Hasta las» elegís cuándo empieza y termina cada día. Si dejás las 19:30, el día termina según tu ritmo (casi siempre antes). Con «Copiar a los días siguientes» repetís esos horarios en los días que siguen.</p>
     <p class="small" id="wdaynote" style="margin:6px 0 0"></p>
     <h3>¿Qué te gustaría hacer? <small class="small">(máximo por día, según tus preferencias)</small></h3>
     <div class="wgrid">${AUTO_CATS.filter(k => k !== 'tienda').map(k => `<label class="wcell"><span>${CATS[k].icon} ${CATS[k].plural}</span>${sel(k, per[k])}</label>`).join('')}</div>
     <label class="wshops"><input type="checkbox" id="w_strict" ${S.autoPrefs.strict ? 'checked' : ''}><span><b>${ic('target')} Respetar límites diarios</b><small>Activado, no se supera el máximo por día. Desactivado, es una guía: se pueden sumar 1 o 2 visitas más en un día para agrupar lugares cercanos y caminar menos.</small></span></label>
     <label class="wshops" style="margin-top:8px"><input type="checkbox" id="w_shops" onchange="document.getElementById('w_tienda').disabled = !this.checked"><span><b>${CATS.tienda.icon} Incluir compras</b><small>Incluí tiendas y zonas comerciales en tu itinerario según tus preferencias.</small></span>${sel('tienda', Math.max(1, per.tienda || 0)).replace('<select', '<select disabled')}</label>
-    <p class="small" style="margin:6px 0 0">${ic('utensils')} Los restaurantes y ${ic('footprints')} los paseos a pie no se agregan solos: sumalos vos a cada día desde Explorar (restaurantes) o Paseos a pie.</p>
+    <label class="wshops${hasWalks ? '' : ' off'}" style="margin-top:8px"><input type="checkbox" id="w_paseos" ${hasWalks ? '' : 'disabled'} onchange="document.getElementById('w_paseo').disabled = !this.checked"><span><b>${CATS.paseo.icon} Incluir paseos a pie</b><small>${hasWalks ? 'Sumá caminatas recomendadas por la ciudad a tus días, según tus preferencias.' : 'Todavía no hay paseos a pie cargados para esta ciudad.'}</small></span>${sel('paseo', Math.max(1, per.paseo || 0)).replace('<select', '<select disabled')}</label>
+    <p class="small" style="margin:6px 0 0">${ic('utensils')} Los restaurantes no se agregan solos: sumalos vos a cada día desde Explorar.</p>
     <h3>Excursiones de día completo</h3>
     ${excByCity.map(([c, list]) => `${excByCity.length > 1 || cs.length > 1 ? `<div class="small" style="margin:6px 0 2px"><b>Desde ${esc(cityName(c))}</b></div>` : ''}<div class="checks">${list.map(e => `<label><input type="checkbox" class="w_exc" value="${e.id}" ${S.autoPrefs.excursions.includes(e.id) ? 'checked' : ''}> ${e.name}${e.months ? ' <small>(abr–oct)</small>' : ''}</label>`).join('')}</div>`).join('')}
-    <h3>Visitas imprescindibles</h3>
-    <button type="button" id="mustbtn" class="mustbtn" onclick="App.mustToggle()"></button>
+    <h3>Preferencias de visitas</h3>
+    <button type="button" id="mustbtn" class="mustbtn" onclick="App.pickToggle('must')"></button>
     <div id="mustbox"></div>
-    <h3>Ritmo de viaje</h3>${tiles('w_pace', PACE_TXT, p.pace, PACE_ICON)}
+    <button type="button" id="exclbtn" class="mustbtn" onclick="App.pickToggle('excl')"></button>
+    <div id="exclbox"></div>
+    <h3 style="margin-top:18px">Ritmo de viaje</h3>${tiles('w_pace', PACE_TXT, p.pace, PACE_ICON)}
     <h3 style="margin-top:18px">Costos <small class="small">(opcional)</small></h3>
     <label class="wshops"><input type="checkbox" id="w_free" ${S.autoPrefs.freeFirst ? 'checked' : ''}><span><b>${ic('piggy-bank')} Priorizar lo gratuito</b><small>Entre lugares parecidos, elige primero los que no cuestan. Lo imprescindible y tus entradas quedan igual.</small></span></label>
     <label class="field wcap" style="margin-top:10px"><span>Gasto máximo por día en entradas</span><span class="bamt"><em>${CUR_SYM[getDisplayCur()]}</em><input id="w_cap" type="number" inputmode="decimal" min="0" step="any" placeholder="Sin tope" value="${capShown()}"></span>
       <small>Para ${S.budget.people} persona${S.budget.people > 1 ? 's' : ''}, en total por día. Cuenta entradas y visitas con costo; no comidas ni traslados. Lo imprescindible y tus entradas ya compradas no se tocan.</small></label>
     <div class="prefnote small">Capacidad para caminar: <b>${fitnessText(p.fitness).toLowerCase()}</b> · ${PRIO_TXT[p.priority]}. <button class="link" onclick="App.close();App.editTripPrefs()">Modificar</button></div>
     <button class="btn block magic" id="wgo" style="margin-top:12px" onclick="App.runWizard()">Generar itinerario</button>`, 'wide');
-  renderMust(); wdayNote();
+  renderPicks(); wdayNote();
 }
 // Tope de gasto por día que quedó guardado, en la moneda que se muestra ahora
 function capShown() {
@@ -2275,6 +2359,19 @@ function wdayNote() {
        redo.length ? `${ic('triangle-alert')} En ${list(redo)} se reemplaza lo planificado (las entradas compradas se mantienen).` : ''].filter(Boolean).join(' ');
   const b = $('#wgo'); if (b) { b.disabled = !on.length; b.textContent = on.length && on.length < off.length + on.length ? `Planificar ${on.length === 1 ? 'el ' + dlab(on[0]) : on.length + ' días'}` : 'Generar itinerario'; }
 }
+// Copia el «Desde las» y el «Hasta las» de un día a todos los que siguen (cada uno respeta su hora mínima si tiene un traslado)
+function wcopy(k) {
+  const f = $('#wf_' + k), u = $('#wu_' + k); if (!f) return;
+  const ks = [...document.querySelectorAll('.wday')].map(w => +w.dataset.k).filter(x => x > k);
+  for (const x of ks) {
+    const fx = $('#wf_' + x), ux = $('#wu_' + x); if (!fx) continue;
+    const j = WZ.days && WZ.days[x];
+    fx.value = copyFrom(f.value, (j && j.tw && j.tw.from) || 0);
+    if (ux && u) ux.value = u.value;
+  }
+  wdayNote();
+  if (ks.length) toast(ks.length === 1 ? `Horarios copiados al ${dlab(ks[0])}` : `Horarios copiados a los ${ks.length} días siguientes`);
+}
 function wdayMode(k, m) {
   if (!WZ.days || !WZ.days[k]) return;
   const j = WZ.days[k]; j.mode = m;
@@ -2299,8 +2396,8 @@ function runWizard() {
     runWizard(); return;
   }
   for (const k of chosen) {   // «Hasta las»: tiene que dejar al menos 1 h 30 min desde que arranca el día
-    const u = $('#wu_' + k), f = windowOf(k).from || 0;
-    if (u && u.value && hm(u.value) < Math.max(hm(wFrom(k)), f) + 90) { toast(`${dlab(k)}: «Hasta las» tiene que ser al menos 1 h 30 min después de «Desde las»`); u.focus(); return; }
+    const u = $('#wu_' + k), f = windowOf(k).from || 0, ut = u ? untilChosen(u.value, limitOf(k)) : null;   // el 19:30 que se ofrece no es un límite
+    if (ut != null && ut < Math.max(hm(wFrom(k)), f) + 90) { toast(`${dlab(k)}: «Hasta las» tiene que ser al menos 1 h 30 min después de «Desde las»`); u.focus(); return; }
   }
   const b = $('#wgo'); if (b) { b.disabled = true; b.textContent = 'Diseñando tu itinerario…'; }
   showThinking();
@@ -2365,11 +2462,13 @@ async function buildWizard(chosen) {
   };
   // lo de los días que no se arman (y lo de los que se completan) queda igual, y esos lugares no se vuelven a proponer
   const kept = S.assign.filter(a => !chosen.has(a.day) || fillDays.has(a.day));
+  const noQuiero = [...WZ.excl].filter(id => BY_ID[id] && !S.tickets.some(t => t.placeId === id));   // «Excluir del itinerario» (un lugar con entrada comprada no se toca)
   const exclude = [...new Set([...kept.map(a => rootOf(BY_ID[a.id] || { id: a.id }).id),
-    ...S.tickets.filter(t => !chosen.has(dIdx(t.date, t.placeId))).map(t => t.placeId)])];
+    ...S.tickets.filter(t => !chosen.has(dIdx(t.date, t.placeId))).map(t => t.placeId), ...noQuiero])];
   // compras y tiendas: solo si se pidieron
   const shops = !!($('#w_shops') && $('#w_shops').checked);
-  const perDay = Object.fromEntries(AUTO_CATS.map(k => [k, k === 'tienda' ? (shops ? +$('#w_tienda').value : 0) : +$('#w_' + k).value]));
+  const walks = !!($('#w_paseos') && $('#w_paseos').checked && !$('#w_paseos').disabled);   // paseos a pie: solo si se pidieron
+  const perDay = { ...Object.fromEntries(AUTO_CATS.map(k => [k, k === 'tienda' ? (shops ? +$('#w_tienda').value : 0) : +$('#w_' + k).value])), paseo: walks ? +$('#w_paseo').value : 0 };
   const excursions = [...document.querySelectorAll('.w_exc:checked')].map(x => x.value);
   const pace = (document.querySelector('input[name=w_pace]:checked') || {}).value || 'normal';
   const must = [...WZ.must].filter(id => BY_ID[id]);
@@ -2377,9 +2476,9 @@ async function buildWizard(chosen) {
   const freeOn = !!($('#w_free') && $('#w_free').checked);
   const capV = parseFloat(String(($('#w_cap') || {}).value || '').replace(',', '.'));
   const dayCap = capV > 0 ? { amount: +capV.toFixed(2), cur: getDisplayCur() } : null;   // por día, para todas las personas, en la moneda que se muestra
-  S.autoPrefs = { excursions, must, strict: strictOn, freeFirst: freeOn, dayCap };
+  S.autoPrefs = { excursions, must, exclude: [...WZ.excl].filter(id => BY_ID[id]), strict: strictOn, freeFirst: freeOn, dayCap };
   const perPersonCap = city => (dayCap ? convert(dayCap.amount, dayCap.cur, isoOfSym(getCity(city).cur)) / S.budget.people : null);   // por persona y en la moneda de la ciudad (lo que mira el armado)
-  const untilUser = k => { const u = $('#wu_' + k); return u && u.value ? hm(u.value) : null; };
+  const untilUser = k => { const u = $('#wu_' + k); return u ? untilChosen(u.value, limitOf(k)) : null; };   // el 19:30 que se ofrece no es un límite elegido (no se guarda ni se le pasa al armado)
   const J = journeys(), cur = S.trip.city, capOf = {};
   const inCity = (id, c) => BY_ID[id] && BY_ID[id].city === c;
   // un armado completo (cada ciudad en sus días). slack = los máximos son una guía: un día puede pasarse un poco para juntar lugares cercanos
@@ -2392,7 +2491,8 @@ async function buildWizard(chosen) {
       const ks = J.filter(j => j.legId === l.id && chosen.has(j.k)).map(j => j.k), c = getCity(l.city);
       if (!ks.length) continue;
       // la ciudad que se está mirando usa lo elegido en el formulario; las demás, sus propias preferencias
-      const pd = l.city === cur ? perDay : Object.fromEntries(AUTO_CATS.map(k => [k, k === 'tienda' && !shops ? 0 : perDayFrom(profileFor(S, l.city).interests)[k]]));
+      const pf = perDayFrom(profileFor(S, l.city).interests);
+      const pd = l.city === cur ? perDay : { ...Object.fromEntries(AUTO_CATS.map(k => [k, k === 'tienda' && !shops ? 0 : pf[k]])), paseo: walks ? Math.max(1, pf.paseo || 0) : 0 };
       ks.forEach(k => { capOf[k] = pd; });
       const slots = ks.map(k => { const w = windowOf(k), uu = untilUser(k), tu = isFinite(w.until) ? w.until : undefined; return { from: fromOf[k], until: uu == null ? tu : tu == null ? uu : Math.min(tu, uu), keep: fillDays.has(k) ? kept.filter(a => a.day === k).map(a => a.id) : [] }; });
       const legMs = Math.max(1500, Math.round((window.__WZ_MS || budgetMs) * ks.length / totalDays));
@@ -3233,13 +3333,13 @@ window.App = {
   calOk,
   calBack() {
     const c = CAL; CAL = null;
-    if (c.ctx === 'new') { if (NT.legs.length) openNewTripLegs(); else openCityPicker(NT.first, 'new'); }
+    if (c.ctx === 'new') { if (NT.legs.length) openNewTripLegs(); else openCityPicker(NT.first, 'new', true); }
     else closeModal();
   },
   newTripLegs() { openNewTripLegs(); },
   startTrip() {
     if (!NT || !NT.legs.length) return;
-    if (!S.onboarded) { S.trip.city = NT.legs[0].city; openPrefs({ mode: 'first' }); return; }
+    if (!S.onboarded) S.onboarded = true;   // el primer viaje: desde acá ya hay un viaje de verdad
     finishNewTrip(NT.legs, null);
   },
   open(id, fly) { handleItemClick(id, fly); },
@@ -3453,12 +3553,13 @@ window.App = {
     else show();
   },
   wizard: openWizard,
-  mustToggle() { WZ.open = !WZ.open; renderMust(); },
-  mustCat(c) { WZ.cat = c; renderMust(); },
-  mustCity(c) { WZ.city = c; renderMust(); },
-  mustPick(id) { if (WZ.must.has(id)) WZ.must.delete(id); else WZ.must.add(id); renderMust(); },
-  mustAll(c, on) { for (const it of mustList(c)) { if (on) WZ.must.add(it.id); else WZ.must.delete(it.id); } renderMust(); },
-  mustClear() { WZ.must.clear(); renderMust(); },
+  pickToggle(kind) { WZ.open = WZ.open === kind ? null : kind; renderPicks(); },
+  mustCat(c) { WZ.cat = c; renderPicks(); },
+  mustCity(c) { WZ.city = c; renderPicks(); },
+  mustPick(id) { pickItem(WZ.open || 'must', id); },
+  pickItem,
+  mustAll(c, on) { const kind = WZ.open || 'must'; for (const it of mustList(c)) { if (on) { pickSet(kind).add(it.id); pickSet(otherKind(kind)).delete(it.id); } else pickSet(kind).delete(it.id); } renderPicks(); },
+  mustClear() { pickSet(WZ.open || 'must').clear(); renderPicks(); },
   runWizard,
   thinkSkip() { if (THINK) { THINK.stop = true; const b = THINK.el.querySelector('.th-skip'); if (b) b.disabled = true; } },
   early(d) { openEarly(d); },
@@ -3481,7 +3582,7 @@ window.App = {
     const q = EARLY ? EARLY.queue : []; EARLY = null; closeModal();
     if (q.length) { q.shift(); setTimeout(() => askEarly(q), 250); }
   },
-  wdayNote, wdayMode,
+  wdayNote, wdayMode, wcopy,
   trOpen: openTransfer, trSave, trDelete, trSkip,
   budget: openBudget, bItem, bSave, bDel, bAmount, bPeople, setCur, bRates, bTog,
   // v39: compartir, sin conexión y copia de seguridad
@@ -3514,20 +3615,22 @@ window.App = {
   useGeneral() { delete S.cityPrefs[S.trip.city]; applyInterestFilters(S.prefs); save(); refresh(); okToast('Usando tus preferencias generales'); },
   newTrip() { planTrip(); },
   planTrip,
-  prefsBack() { PF = null; if (NT && NT.legs.length) openNewTripLegs(); else closeModal(true); },
+  prefsBack() { PF = null; closeModal(true); },
   exploreCity(id) {
     if (!noTrip() || !getCity(id).ready) return;
     S.trip.legs[0].city = id; syncTrip();   // el viaje de ejemplo acompaña a la ciudad que se está mirando
     applyCity(S.trip.city); UI.sel = null; UI.hover = null; UI.q = ''; UI.view = 'all';
     applyInterestFilters(prof()); if (!save()) return; closeModal(true); goToCity(); refresh({ fit: true });
   },
-  cityFind(v) {
-    let n = 0;
-    document.querySelectorAll('#citygrid .city, #citylist .legrow').forEach(el => { const ok = coincide(v, el.dataset.q); el.hidden = !ok; if (ok) n++; });
-    const e = $('#cityempty'); if (e) e.hidden = n > 0;
+  cityFind(v) { cityShow(v); },
+  cityCountry(name) {   // tocar un país muestra sus ciudades; «← Todos los países» vuelve a la lista
+    CCTRY = name || null;
+    const q = $('#citysearch'); if (q) q.value = '';
+    cityShow(''); const m = $('#modal'); if (m) m.scrollTop = 0;
   },
   pickCity(id) {
     if (!getCity(id).ready) return;
+    CCTRY = getCity(id).country;   // si se cancela el calendario, se vuelve a las ciudades de ese país
     openCalendar({ ctx: PICK.ctx, city: id });
   },
   reset() { openTripMenu(activeTripId(), 'delete'); },
