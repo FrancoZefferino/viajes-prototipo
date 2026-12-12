@@ -1,0 +1,59 @@
+// De los datos crudos (raw/) a los archivos de lugares de la app (src/data/gen/) + un informe para revisar.
+// No usa internet. Uso:  node scripts/importador/generar.mjs [--raw raw] [--out src/data/gen] [--informe informe.md] [ciudad …]
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { CIUDADES } from './ciudades.mjs';
+import { elegir, fusionar, aFila, tipoDe, TIPOS } from './armar.mjs';
+
+const arg = (n, def) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : def; };
+const RAW = arg('raw', 'raw'), OUT = arg('out', 'src/data/gen'), INFORME = arg('informe', '');
+const quiero = process.argv.slice(2).filter((a, i, v) => !a.startsWith('--') && !(i > 0 && v[i - 1].startsWith('--')));
+
+// Dónde están los lugares escritos a mano de cada ciudad y qué moneda usa.
+const MANO = { paris: 'places', roma: 'roma', madrid: 'madrid', barcelona: 'barcelona', berlin: 'berlin', munich: 'munich', venecia: 'venecia', lisboa: 'lisboa', praga: 'praga', viena: 'viena' };
+const MONEDA = { praga: { moneda: 'CZK', fx: 25 } };
+const MINIMO_CIUDAD_CHICA = 30;
+
+const leer = f => JSON.parse(readFileSync(`${RAW}/${f}`, 'utf8'));
+const clases = leer('clases.json').clases;
+mkdirSync(OUT, { recursive: true });
+const informe = [];
+const resumen = [];
+
+for (const c of CIUDADES.filter(x => !quiero.length || quiero.includes(x.id))) {
+  if (!existsSync(`${RAW}/${c.id}.wd.json`)) { informe.push(`## ${c.nombre}\nSin datos de Wikidata: se salta.\n`); continue; }
+  const filas = leer(`${c.id}.wd.json`);
+  const osm = existsSync(`${RAW}/${c.id}.osm.json`) ? leer(`${c.id}.osm.json`) : {};
+  const mano = MANO[c.id] ? (await import(`../../src/data/${MANO[c.id]}.js`)).PLACES : [];
+  const ciudad = { ...c, ...(MONEDA[c.id] || { moneda: 'EUR', fx: 1 }) };
+
+  const todos = elegir(filas, c, clases, { minimo: Math.max(0, MINIMO_CIUDAD_CHICA - mano.length), hay: 0 });   // primero todos los candidatos
+  const { nuevos, repetidos } = fusionar(todos, mano);
+  const usar = nuevos.slice(0, Math.max(0, c.tope - mano.length));
+  const rows = usar.map(x => aFila(x, ciudad, clases, osm[x.fila.q]));
+  writeFileSync(`${OUT}/${c.id}.js`,
+    `// ${c.nombre}: lugares bajados por scripts/importador. NO se editan a mano: se vuelven a generar (el formato está en make.js, genPlaces).\n` +
+    `// Fuentes: Wikidata (dominio público, CC0) y, para algunos horarios y entradas, OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL).\n` +
+    `export const GEN = [\n${rows.map(r => JSON.stringify(r)).join(',\n')},\n];\n`);
+
+  const porTipo = {}; usar.forEach(x => { porTipo[x.tipo] = (porTipo[x.tipo] || 0) + 1; });
+  const conHorario = rows.filter(r => !r[12].includes('h')).length, conPrecio = rows.filter(r => !r[12].includes('p')).length;
+  const corte = usar.length ? usar[usar.length - 1].fila.sl : 0;
+  resumen.push([c.nombre, mano.length, usar.length, mano.length + usar.length, conHorario, conPrecio, corte]);
+
+  // para revisar a ojo: lo famoso que se dejó afuera por no ser «visitable» y lo que quedó adentro
+  const sinTipo = filas.filter(f => !tipoDe(f, clases)).sort((a, b) => b.sl - a.sl).slice(0, 14);
+  const cortados = nuevos.slice(usar.length, usar.length + 8);
+  informe.push(
+    `## ${c.nombre} — ${mano.length + usar.length} lugares (${mano.length} escritos a mano + ${usar.length} nuevos) · mínimo ${c.minSl} idiomas · el último nuevo tiene ${corte}`,
+    `Tipos: ${Object.entries(porTipo).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(' · ')}`,
+    `Con horario de OpenStreetMap: ${conHorario} · con dato de entrada: ${conPrecio}`,
+    `Ya estaban escritos a mano (${repetidos.length}): ${repetidos.slice(0, 40).map(x => `${x.fila.nombre} = ${x.con}`).join('; ')}`,
+    `Quedan afuera por el tope: ${cortados.map(x => `${x.fila.nombre} (${x.fila.sl})`).join('; ') || '—'}`,
+    `Famosos que NO se ofrecen (no son un lugar para visitar): ${sinTipo.map(f => `${f.nombre} (${f.sl})`).join('; ')}`,
+    `Nuevos, de más a menos famoso:`,
+    ...usar.map((x, i) => `  ${String(i + 1).padStart(3)}. ${String(x.fila.sl).padStart(3)} ${x.tipo.padEnd(10)} ${rows[i][2]}${rows[i][3] ? '' : '  [sin foto]'}`),
+    '');
+}
+console.log('ciudad'.padEnd(11), 'a mano nuevos total  c/horario c/entrada corte');
+for (const r of resumen) console.log(String(r[0]).padEnd(11), String(r[1]).padStart(6), String(r[2]).padStart(6), String(r[3]).padStart(5), String(r[4]).padStart(9), String(r[5]).padStart(9), String(r[6]).padStart(5));
+if (INFORME) writeFileSync(INFORME, informe.join('\n'));

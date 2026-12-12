@@ -10,3 +10,22 @@ export const kinds = prefix => {
 export const ALL = ['00:00', '23:59'];
 // caminata recomendada: (id, nombre, wiki, km, minutos, descripción, consejo, [[lat, lng], …])
 export const walk = prefix => (id, name, wiki, km, visit, desc, tip, path) => ({ id: 'w-' + prefix + id, name, wiki, km, visit, desc, tip, path });
+
+// Lugares que bajó el importador (scripts/importador) en forma compacta:
+// [número de Wikidata, categoría, nombre, artículo de Wikipedia o null, lat, lng, abre, cierra, días cerrados, minutos, precio, descripción, marcas]
+// marcas: h = horario estimado · p = precio estimado · v = tiempo de visita estimado · m = conviene a la hora de comer
+const lista = a => (a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : a[0]);
+const avisoEstimado = marcas => {
+  const partes = [];
+  if (marcas.includes('h')) partes.push('el horario');
+  if (marcas.includes('p')) partes.push('el precio');
+  if (marcas.includes('v')) partes.push('el tiempo de visita');
+  if (!partes.length) return '';
+  const txt = lista(partes);
+  return partes.length > 1 ? `${txt[0].toUpperCase() + txt.slice(1)} son estimados: confirmalos antes de ir.` : `${txt[0].toUpperCase() + txt.slice(1)} es estimado.`;
+};
+export const genPlaces = rows => rows.map(([q, cat, name, wiki, lat, lng, open, close, closed, visit, price, desc, marcas = '']) => {
+  const x = { id: 'wd-' + q, cat, name, wiki: wiki || null, lat, lng, open, close, closed, visit, ticket: price > 0, price, desc, tip: avisoEstimado(marcas), est: marcas.replace('m', '') };
+  if (marcas.includes('m')) x.meal = true;
+  return x;
+});

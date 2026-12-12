@@ -4,6 +4,7 @@
 import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { CIUDADES } from './ciudades.mjs';
 import { TOPS } from './clases.mjs';
+import { candidatos } from './armar.mjs';
 
 export const UA = 'Belanco-importador/1.0 (https://belanco.app; belanco.app@gmail.com)';
 
@@ -15,13 +16,14 @@ export function cajaDe(c) {
   return { s: r(c.lat - dLat), w: r(c.lng - dLng), n: r(c.lat + dLat), e: r(c.lng + dLng) };
 }
 
-// Wikidata: todo lo que está a menos de `km` del centro y tiene artículo en al menos `minSl` idiomas de Wikipedia.
+// Wikidata: todo lo que está a menos de `km` del centro y tiene artículo en al menos `dl` idiomas de Wikipedia.
+// Los nombres salen en español; si no hay, en el idioma local de la ciudad y, si tampoco, en inglés.
 export const sparqlLugares = c => `
 SELECT ?item ?label ?desEs ?desEn ?coord ?sl ?enTitle ?esTitle ?img ?classes WHERE {
   {
     SELECT ?item (SAMPLE(?coord0) AS ?coord) ?sl (SAMPLE(?img0) AS ?img) (GROUP_CONCAT(DISTINCT ?kk; separator="|") AS ?classes) WHERE {
       SERVICE wikibase:around { ?item wdt:P625 ?coord0 . bd:serviceParam wikibase:center "Point(${c.lng} ${c.lat})"^^geo:wktLiteral . bd:serviceParam wikibase:radius "${c.km}" . }
-      ?item wikibase:sitelinks ?sl . FILTER(?sl >= ${c.minSl})
+      ?item wikibase:sitelinks ?sl . FILTER(?sl >= ${c.dl || c.minSl})
       OPTIONAL { ?item wdt:P18 ?img0 }
       OPTIONAL { ?item wdt:P31 ?k0 . BIND(STRAFTER(STR(?k0), "entity/") AS ?kk) }
     }
@@ -32,7 +34,7 @@ SELECT ?item ?label ?desEs ?desEn ?coord ?sl ?enTitle ?esTitle ?img ?classes WHE
   OPTIONAL { ?item schema:description ?desEn FILTER(LANG(?desEn) = "en") }
   OPTIONAL { ?a schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?enTitle }
   OPTIONAL { ?b schema:about ?item ; schema:isPartOf <https://es.wikipedia.org/> ; schema:name ?esTitle }
-  SERVICE wikibase:label { bd:serviceParam wikibase:language "es,en,de,it,pt,cs,fr". ?item rdfs:label ?label . }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "es,${c.lang || 'en'},en,mul". ?item rdfs:label ?label . }
 }`;
 
 // Wikidata: nombre (es / en) de cada clase concreta, p. ej. «basílica menor».
@@ -121,7 +123,7 @@ async function overpass(q, hasta) {
 
 async function main() {
   const [etapa, ...quiero] = process.argv.slice(2);   // etapa: wikidata | clases | osm
-  const ciudades = CIUDADES.filter(c => !quiero.length || quiero.includes(c.id));
+  const ciudades = quiero.length ? quiero.map(id => CIUDADES.find(c => c.id === id)).filter(Boolean) : CIUDADES;   // en el orden pedido
   mkdirSync('raw', { recursive: true });
   if (etapa === 'wikidata') await wikidata(ciudades);
   else if (etapa === 'clases') await clases(ciudades);
@@ -181,7 +183,8 @@ async function osm(ciudades) {
   for (const c of ciudades) {
     if (Date.now() > total) { console.log(c.id.padEnd(10), 'sin tiempo: se salta'); continue; }
     if (!existsSync(`raw/${c.id}.wd.json`)) { console.log(c.id.padEnd(10), 'falta el archivo de Wikidata'); continue; }
-    const filas = JSON.parse(readFileSync(`raw/${c.id}.wd.json`, 'utf8')).sort((a, b) => b.sl - a.sl).slice(0, 500);
+    const todas = JSON.parse(readFileSync(`raw/${c.id}.wd.json`, 'utf8'));
+    const filas = existsSync('raw/clases.json') ? candidatos(todas, JSON.parse(readFileSync('raw/clases.json', 'utf8')).clases, 320) : todas.sort((a, b) => b.sl - a.sl).slice(0, 320);
     const t0 = Date.now();
     const r = await overpass(overpassPorWikidata(filas.map(f => f.q), cajaDe(c)), Math.min(total, Date.now() + 150 * 1000));
     if (!r.ok) { console.log(c.id.padEnd(10), 'OpenStreetMap no respondió'); continue; }
