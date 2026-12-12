@@ -15,6 +15,15 @@ export const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.g
 export const addDaysIso = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoOf(d); };
 export const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
 export const legLen = l => daysBetween(l.start, l.end) + 1;
+// Calendario de fechas (v58.2): el día con el que abre. Al cambiar unas fechas, su llegada; al agregar otra ciudad, la salida de la última
+// (si ya pasó, hoy); en un viaje nuevo, hoy. Los días anteriores a hoy están bloqueados: no se abre en un mes que ya pasó.
+export const calendarRef = ({ s = null, legs = [], today }) => {
+  if (s) return s;
+  const last = legs.length ? legs[legs.length - 1].end : today;
+  return last < today ? today : last;
+};
+// «Mes anterior» solo sirve si el mes mostrado es posterior al de hoy (el mes de hoy ya es el primero con días para elegir)
+export const canGoBack = (month, today) => month > today.slice(0, 7);
 export const newLegId = () => 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 // colores de cada ciudad del viaje (en el calendario y en la lista de ciudades)
 export const LEG_COLORS = ['#e8590c', '#1971c2', '#2f9e44', '#9c36b5', '#0c8599', '#d6336c', '#5c940d', '#495057'];

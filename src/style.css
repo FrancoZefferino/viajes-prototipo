@@ -524,6 +524,7 @@ input.err, select.err { border-color: var(--danger) !important; box-shadow: 0 0 
 .calnav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .calnav b { font-size: 15px; }
 .calnav .btn { min-width: 38px; font-size: 18px; line-height: 1; }
+.calnav .btn:disabled { opacity: .35; cursor: default; }   /* v58.2: «Mes anterior» en el mes de hoy */
 .calgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
 .cw { text-align: center; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; padding-bottom: 4px; }
 .cd { position: relative; min-height: 48px; border-radius: 9px; border: 1px solid transparent; background: none; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 5px 1px 3px; gap: 1px; cursor: pointer; overflow: hidden; }
@@ -1212,12 +1213,35 @@ h2 .ic.ai { color: var(--magic); }
 
 /* ---------- v32.1: Inicio sin viaje ---------- */
 .hero.none { background: linear-gradient(120deg, #E4F3F0 0%, #EEEAFD 100%); }
-.hero.none .heroart { position: absolute; right: -14px; top: 58%; transform: translateY(-50%) rotate(14deg); color: var(--accent); opacity: .17; z-index: -1; pointer-events: none; line-height: 0; }
+.hero.none .heroart { position: absolute; right: -14px; top: 30%; transform: translateY(-50%) rotate(14deg); color: var(--accent); opacity: .17; z-index: -1; pointer-events: none; line-height: 0; }
 .herogo { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; border-radius: inherit; cursor: pointer; }
 .herogo:active { background: rgba(20, 45, 56, .05); }
 .herogo:focus-visible { outline: 3px solid #7FC4BD; outline-offset: -3px; }
-.hero.none .herotxt { position: relative; z-index: 2; pointer-events: none; max-width: 80%; }
-.hero.none .herotxt .herobtn { pointer-events: auto; }
+/* v58.2: Inicio sin viaje con dos botones grandes, uno debajo del otro; tocar el título o el fondo sigue abriendo el selector (como en la v32.1) */
+.hero.none .herotxt { position: relative; z-index: 2; pointer-events: none; max-width: 100%; padding: 18px 14px 16px; }
+.hero.none .herotxt .choice { pointer-events: auto; }
+.hero.none h2, .hero.none .herotxt > p { margin-left: 2px; margin-right: 2px; }
+.herochoices { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+.choice { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 10px 14px 10px 16px; text-align: left; border: 1px solid transparent; border-radius: 18px; transition: transform .1s, box-shadow .15s, filter .15s; }
+.choice:active { transform: scale(.99); }
+.choice:focus-visible { outline: 3px solid #7FC4BD; outline-offset: 2px; }
+.choice .chic { flex: none; display: flex; line-height: 0; }
+.choice .chtx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.choice .chtx b { font-size: 16.5px; font-weight: 800; letter-spacing: -.015em; line-height: 1.15; }
+.choice .chtx small { font-size: 12.5px; line-height: 1.25; font-weight: 500; }
+.choice .chch { flex: none; }
+.choice.go { background: var(--accent); color: #fff; box-shadow: 0 6px 16px rgba(15, 118, 110, .28); }
+.choice.go:hover { filter: brightness(1.06); }
+.choice.go .chtx small { color: rgba(255, 255, 255, .9); }
+.choice.smart { background: var(--magic-soft); color: var(--ink); border-color: var(--magic-line); box-shadow: var(--sh-1); }
+.choice.smart:hover { border-color: var(--magic); }
+.choice.smart .chic, .choice.smart .chch, .choice.smart .chtx small { color: var(--magic); }
+/* v58.2: Inicio con viaje: dos botones con su leyenda debajo */
+.hero .herobtn { display: flex; width: 100%; max-width: 330px; justify-content: flex-start; }
+.hero .herobtn .chev { margin-left: auto; }
+.hero .herobtn:not(.magic) { box-shadow: 0 4px 12px rgba(15, 118, 110, .3); }
+.herocap { display: block; margin: 4px 0 9px 6px; font-size: 12.5px; line-height: 1.3; font-weight: 600; color: var(--muted); }
+.herocap:last-of-type { margin-bottom: 0; }
 
 /* v33: Acerca de (Perfil) */
 a.prow { text-decoration: none; color: inherit; }
@@ -1612,3 +1636,24 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 .wk-mk.dimmed { opacity: .13 !important; transition: opacity .15s; }
 /* los cartelitos quedan por encima de los pines de otros lugares, pero por debajo de los pines del día que se está viendo */
 .tr-mk, .wk-mk { z-index: 3; }
+
+/* ---------- v58.2: escala de 0 a 5, botón del alojamiento y regreso a las preferencias ---------- */
+.seg3.seg6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.seg6 span { font-size: 15px; font-weight: 700; padding: 4px 0; }
+.ihint { margin: -4px 0 8px; }
+.hotelbtn { gap: 8px; }
+.hotelbtn.done { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+.resumebar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--magic-line); background: var(--magic-soft); border-radius: var(--r-md, 14px); font-size: 13px; font-weight: 600; color: var(--ink); }
+.resumebar .ic { color: var(--magic); flex: none; }
+.resumebar span { flex: 1 1 200px; min-width: 0; }
+
+/* ---------- v58.2: cartel «¿Incluir visitas exteriores?» (ícono y texto centrados, botones uno debajo del otro) y su nota ---------- */
+.dlg.center { text-align: center; }
+.dlg.center .dlgicon { width: 64px; height: 64px; margin: 4px auto 14px; background: var(--accent-soft); color: var(--accent); }
+.dlg.center .dlgicon .ic { width: 30px; height: 30px; }
+.dlg.center h3 { font-size: 21px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+.dlg.center .dlgbtns { flex-direction: column-reverse; justify-content: stretch; margin-top: 20px; }
+.dlg.center .dlgbtns .btn { width: 100%; flex: none; }
+.wfreenote { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 2px 0; color: var(--text-2); }
+.wfreenote:empty { display: none; }
+.wfreenote .ic { color: var(--accent); }

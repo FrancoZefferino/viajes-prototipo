@@ -9,23 +9,22 @@ import { ic } from './icons.js';
 // Este archivo no depende del navegador: lo usan el motor y las pruebas.
 // =====================================================================
 
-export const INTEREST_CATS = ['monumento', 'museo', 'paseo', 'parque', 'restaurante', 'tienda'];
+// v58.2: se piden 4 intereses, cada uno en una escala de 0 a 5 (0 = nada, 5 = me encantaría). Gastronomía y Compras se sacaron de acá:
+// los restaurantes no se arman solos y las compras se piden más abajo, en «Crear mi itinerario».
+export const INTEREST_CATS = ['monumento', 'museo', 'paseo', 'parque'];
 export const INTEREST_LABEL = {
-  monumento: 'Monumentos históricos', museo: 'Museos', paseo: 'Paseos a pie',
-  parque: 'Parques y jardines', restaurante: 'Gastronomía', tienda: 'Compras',
+  monumento: 'Monumentos históricos', museo: 'Museos', paseo: 'Paseos a pie', parque: 'Parques y jardines',
 };
-export const INTEREST_ICON = { monumento: ic('landmark'), museo: ic('image'), paseo: ic('footprints'), parque: ic('trees'), restaurante: ic('utensils'), tienda: ic('shopping-bag') };
-export const LEVELS = { none: 'No me interesa', some: 'Medio', lots: 'Alto' };
+export const INTEREST_ICON = { monumento: ic('landmark'), museo: ic('image'), paseo: ic('footprints'), parque: ic('trees') };
+export const SCALE_MAX = 5;
+export const SCALE = [0, 1, 2, 3, 4, 5];
 
-// Cuántos lugares de cada tipo por día según cuánto te interesan
-export const PER_DAY = {
-  monumento:   { none: 0, some: 2, lots: 4 },
-  museo:       { none: 0, some: 1, lots: 3 },
-  paseo:       { none: 0, some: 1, lots: 2 },
-  parque:      { none: 0, some: 1, lots: 2 },
-  restaurante: { none: 0, some: 2, lots: 3 },
-  tienda:      { none: 0, some: 1, lots: 2 },
-};
+// Máximo de lugares por día según la escala (monumentos, museos y parques): 0 → 0, 1 → 1, 2 → 3, 3 → 5, 4 → 7, 5 → 10
+export const PER_DAY_SCALE = [0, 1, 3, 5, 7, 10];
+// Paseos a pie por día (solo se arman si se piden en «Crear mi itinerario»)
+export const PER_DAY_WALKS = [0, 1, 1, 1, 2, 2];
+// Compras: ya no son un interés; si se piden, el punto de partida es 1 por día
+const SHOPS_PER_DAY = 1;
 
 export const PRIO_TXT = {
   ahorrar: 'Priorizar el ahorro',
@@ -41,8 +40,17 @@ export function defaultPrefs() {
     fitness: 6,                 // 1 (me canso rápido) a 10 (excelente estado)
     priority: 'equilibrado',    // ahorrar | equilibrado | comodidad
     pace: 'normal',             // tranquilo | normal | intenso
-    interests: { monumento: 'lots', museo: 'some', paseo: 'some', parque: 'some', restaurante: 'some', tienda: 'some' },
+    interests: { monumento: 4, museo: 3, paseo: 3, parque: 3 },   // de 0 a 5
   };
+}
+
+// Un interés de la escala de 0 a 5. Lo guardado hasta la v58.1 usaba palabras: «No me interesa» (none) → 0, «Medio» (some) → 3 y «Alto» (lots) → 5.
+const OLD_LEVEL = { none: 0, some: 3, lots: 5 };
+export function level(v, def = 3) {
+  if (typeof v === 'string' && Object.prototype.hasOwnProperty.call(OLD_LEVEL, v)) return OLD_LEVEL[v];
+  if (v === null || v === undefined || v === '' || typeof v === 'boolean' || typeof v === 'object') return def;
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.max(0, Math.min(SCALE_MAX, Math.round(n))) : def;
 }
 
 // Unifica datos viejos o incompletos
@@ -52,11 +60,12 @@ export function cleanPrefs(p) {
   const legacy = { baja: 3, media: 6, alta: 9 };
   let f = typeof p.fitness === 'string' ? legacy[p.fitness] : +p.fitness;
   if (!(f >= 1 && f <= 10)) f = d.fitness;
+  const it = p.interests || {};
   return {
     fitness: Math.round(f),
     priority: PRIO_TXT[p.priority] ? p.priority : d.priority,
     pace: PACE_TXT[p.pace] ? p.pace : d.pace,
-    interests: { ...d.interests, ...(p.interests || {}) },
+    interests: Object.fromEntries(INTEREST_CATS.map(c => [c, level(it[c], d.interests[c])])),   // Gastronomía y Compras de versiones anteriores se descartan
   };
 }
 
@@ -66,10 +75,13 @@ export function profileFor(S, city) {
   return c || S.prefs;
 }
 
+// Máximo por día de cada tipo, a partir de la escala (es lo que se ofrece ya cargado en «Crear mi itinerario»)
 export function perDayFrom(interests) {
-  const o = {};
-  for (const c of INTEREST_CATS) o[c] = PER_DAY[c][(interests && interests[c]) || 'some'];
-  return o;
+  const d = defaultPrefs().interests, lv = interests || {}, n = c => level(lv[c], d[c]);
+  return {
+    monumento: PER_DAY_SCALE[n('monumento')], museo: PER_DAY_SCALE[n('museo')], parque: PER_DAY_SCALE[n('parque')],
+    paseo: PER_DAY_WALKS[n('paseo')], tienda: SHOPS_PER_DAY,
+  };
 }
 
 // Cuánto caminás: tramo máximo y kilómetros por día, según estado físico (1-10) y prioridad.

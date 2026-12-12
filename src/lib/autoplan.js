@@ -30,7 +30,8 @@
 // =====================================================================
 import { ITEMS, BY_ID } from '../data/index.js';
 import { distKm, pathLenKm, projectOnPath, islandOf, hm } from './utils.js';
-import { dateAt, dayIndexOf, quickRoute } from './optimizer.js';
+import { dateAt, dayIndexOf, quickRoute, OUTSIDE_MIN } from './optimizer.js';
+import { canExterior } from './exterior.js';
 import { getCity } from '../data/cities.js';
 
 const BUDGET = { tranquilo: 330, normal: 450, intenso: 570 }; // minutos de visitas + traslados por día
@@ -61,11 +62,14 @@ const CROSS_W = 4.0;     // castigo (en km de recorrido) por cada km de un día 
 const MIN_LEN = 0.3;     // un día de un solo lugar "mide" al menos esto para el pisado
 const FATIGUE = 0.25;    // cuánto más "pesa" el cansancio del último día respecto del primero (el día con más cosas va primero)
 const PLACE_KM = 4.0;    // al comparar repartos, cada lugar incluido "vale" tanto (en km de recorrido)
+const TOP_VAL = [120, 60, 36, 24, 12];  // y lo más importante de cada tipo vale mucho más: el nº 1 de su categoría suma 120 de más, el 2º 60, el 3º 36, el 4º 24 y el 5º 12 (después, nada).
+const TOP_PARK = 0.5;   //   Los parques, la mitad: casi nunca son lo que se viene a ver. Así, con máximos por día altos y días variados,
+//                          no se cambia el Coliseo ni los Museos Vaticanos por tres lugares chicos solo porque quedan más cerca.
+const VAR_W = 1.0;       // variedad: castigo (en km de recorrido) por cada lugar de diferencia² entre lo que tiene un día de un tipo y lo que le tocaría si ese tipo se repartiera parejo
 const DROP_KM = 2.0;     // un lugar que obliga a desviarse más que esto (km) se saca; los más importantes aguantan más desvío
 const dropTol = r => DROP_KM + Math.max(0, 8 - (r ?? 8)) * 0.3;
 const center = it => (it.end ? { lat: (it.lat + it.end.lat) / 2, lng: (it.lng + it.end.lng) / 2 } : it);
 const mean = pts => ({ lat: pts.reduce((s, p) => s + p.lat, 0) / pts.length, lng: pts.reduce((s, p) => s + p.lng, 0) / pts.length });
-const tOf = it => it.visit + 15;
 
 // dates (opcional): la fecha de cada día a armar, si no son seguidos (la persona eligió qué días armar).
 // exclude (opcional): lugares que ya están en otros días del viaje; no se vuelven a proponer.
@@ -78,6 +82,10 @@ const tOf = it => it.visit + 15;
 // dayBudget (opcional): gasto máximo por día en entradas y visitas con costo, POR PERSONA y en la moneda de la ciudad. Lo imprescindible, lo que ya
 //   tiene entrada y lo tuyo no se tocan (pueden pasarlo); lo que el armado elige no lo pasa. Sin dayBudget no cambia nada.
 // freeBias (opcional): prefiere los lugares sin costo cuando hay opciones parecidas (prioridad suave, como los favoritos). Sin freeBias no cambia nada.
+// exterior (opcional, v58.2): los lugares con entrada paga cuyo exterior se ve y se recorre sin pagar (ver exterior.js) se arman como VISITA EXTERIOR:
+//   quedan marcados con outside: true, duran OUTSIDE_MIN, no cuestan nada (no cuentan para el tope de gasto) y no importa si están cerrados ese día.
+//   Lo imprescindible, las entradas compradas y lo tuyo siguen siendo visitas normales, con su costo. Sin exterior no cambia nada.
+// varW (opcional, v58.2): cuánto pesa que cada día mezcle monumentos, museos y parques (0 = sin variedad).
 // noFree (opcional): días (0, 1, 2…) que no pueden quedar libres (por ejemplo el día en que se cambia de ciudad).
 // shouldStop (opcional): función que devuelve true para cortar la búsqueda y quedarse con lo mejor encontrado hasta ahora.
 // Devuelve además free: los días que quedaron libres porque con menos alcanza para todo lo que te gusta.
@@ -89,7 +97,7 @@ export function autoPlan(opts) {
 }
 // La misma búsqueda, pero "por pasos": cada tanto devuelve { t, tried } (t: de 0 a 1, cuánto del tiempo se usó) para que la
 // pantalla pueda mostrar el avance y respirar mientras se piensa. El resultado final es lo que devuelve al terminar.
-export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'normal', tickets = [], hotel = null, must = [], favs = [], dayBudget = null, freeBias = false, center: CENTER = { lat: 48.8606, lng: 2.3376 }, dates = null, exclude = [], slots = null, slack = false, noFree = [], shouldStop = null, maxMs = MAX_MS }) {
+export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'normal', tickets = [], hotel = null, must = [], favs = [], dayBudget = null, freeBias = false, exterior = false, varW = VAR_W, center: CENTER = { lat: 48.8606, lng: 2.3376 }, dates = null, exclude = [], slots = null, slack = false, noFree = [], shouldStop = null, maxMs = MAX_MS }) {
   const out = [], notes = [];
   const EX = new Set(exclude);
   const DAY0 = 570;   // 9:30, cuando arranca un día normal
@@ -109,14 +117,30 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // gratis incluido: t.pp lo calcula quien llama); si no, el precio de referencia (0 = gratis o sin dato). Sin tope de gasto esto no cambia nada del armado.
   const realPP = new Map();
   for (const t of tickets) if (typeof t.pp === 'number' && isFinite(t.pp) && t.pp >= 0) realPP.set(t.placeId, [...(realPP.get(t.placeId) || []), t.pp]);
-  const priceOf = it => (!it ? 0 : realPP.has(it.id) ? realPP.get(it.id).reduce((x, y) => x + y, 0) / realPP.get(it.id).length : it.price > 0 ? it.price : 0);
+  const priceOf = it => (!it ? 0 : realPP.has(it.id) ? realPP.get(it.id).reduce((x, y) => x + y, 0) / realPP.get(it.id).length : isExt(it) ? 0 : it.price > 0 ? it.price : 0);
   const DCAP = dayBudget > 0 ? dayBudget : Infinity;             // tope de gasto por día (por persona)
   const keepsAnyway = it => must.includes(it.id) || tickets.some(t => t.placeId === it.id);
-  const POOL = ITEMS.filter(it => !EX.has(it.id) && !(LATE(it) && !keepsAnyway(it)) && !(priceOf(it) > DCAP && !keepsAnyway(it)));
+  // visita exterior: solo si se pidió, el lugar califica y no es imprescindible ni tiene entrada ni es tuyo
+  const isExt = it => !!exterior && !!it && !keepsAnyway(it) && !EX.has(it.id) && canExterior(it);
+  const tOf = it => (isExt(it) ? Math.min(it.visit, OUTSIDE_MIN) : it.visit) + 15;
+  const POOL = ITEMS.filter(it => !EX.has(it.id) && !(LATE(it) && !keepsAnyway(it) && !isExt(it)) && !(priceOf(it) > DCAP && !keepsAnyway(it)));
   must = must.filter(id => BY_ID[id] && BY_ID[id].cat !== 'restaurante' && BY_ID[id].cat !== 'paseo' && !EX.has(id));   // por si quedó guardado alguno de un armado anterior
   excursions = excursions.filter(id => !EX.has(id));
   const dt = d => dates ? new Date(dates[d] + 'T12:00:00') : dateAt(start, d);
-  const closedOn = (it, d) => it.closed.includes(dt(d).getDay()) || !!(it.months && !it.months.includes(dt(d).getMonth() + 1));
+  // ¿se puede visitar el lugar dentro de la ventana de ese día? Un día que arranca más tarde (llegada de un traslado) o termina antes (salida)
+  // tiene poco margen y ahí el orden de las visitas no arregla un horario: un lugar que ya cerró, o que cierra antes de terminar la visita, no se
+  // puede visitar (el armado solo miraba cuánto tiempo libre quedaba y, con «desde las 17:00», le ponía a la tarde un lugar que cerraba a las 16:30).
+  // Hace falta un rato para llegar (WIN_WALK) y la visita entera entre la apertura y el cierre del lugar y antes de «hasta». Un día común no se toca;
+  // lo imprescindible, lo que ya tiene entrada, las visitas por fuera y las excursiones (que piden un día libre) no se descartan por esto.
+  const WIN_WALK = 25;
+  const inWindow = (it, d) => {
+    if (!restricted(d) || keepsAnyway(it) || isExt(it) || it.cat === 'excursion' || (!it.open && !it.close)) return true;
+    const open = it.open ? hm(it.open) : 0;
+    let close = it.close ? hm(it.close) : 24 * 60;
+    if (close <= open) close += 24 * 60;   // cierra pasada la medianoche
+    return Math.max(slot(d).from + WIN_WALK, open) + it.visit <= Math.min(untilOf(d), close);
+  };
+  const closedOn = (it, d) => !isExt(it) && (it.closed.includes(dt(d).getDay()) || !!(it.months && !it.months.includes(dt(d).getMonth() + 1)) || !inWindow(it, d));   // por fuera se ve igual, aunque esté cerrado
   const cap = c => perDay[c] || 0;
   // «Incluir paseos a pie»: solo si se pidieron (perDay.paseo > 0) entran como las tiendas, en el día que ya pasa cerca. Sin pedirlos, nada cambia.
   const FLEXC = cap('paseo') > 0 ? [...FLEX, 'paseo'] : FLEX;
@@ -276,7 +300,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // y, al elegir entre dos lugares o decidir si un desvío vale la pena, se les descuentan FAV_KM km. Sin favoritos, nada de esto cambia.
   // Un «imprescindible» sigue mandando: entra sí o sí; un favorito solo se prefiere cuando hay lugar para elegir.
   const fv = new Set(favs || []);
-  const isFree = id => !!freeBias && !!BY_ID[id] && BY_ID[id].price === 0 && BY_ID[id].cat !== 'excursion';
+  const isFree = id => !!freeBias && !!BY_ID[id] && (BY_ID[id].price === 0 || isExt(BY_ID[id])) && BY_ID[id].cat !== 'excursion';
   const bonus = id => (fv.has(id) ? FAV_KM : 0) + (isFree(id) ? FREE_KM : 0);
   if (fv.size || freeBias) {
     for (const c of Object.keys(byCat)) if (byCat[c].some(it => fv.has(it.id) || isFree(it.id))) {
@@ -320,14 +344,28 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
     for (let i = 0; i < R.length; i++) { const A = dayInfo(R[i]); if (!A.n) continue; for (let j = i + 1; j < R.length; j++) x += crossPair(A, dayInfo(R[j])); }
     return x;
   };
-  // objetivo a minimizar: suma de recorridos + desparejo entre días + lugares que dos días comparten de camino + recorridos que se pisan
+  // variedad: cada tipo de lugar (monumentos, museos, parques) se reparte parejo entre los días, así no queda un día entero de
+  // museos y otro de monumentos (agotador). Es la suma, por tipo, de cuánto se aleja cada día de la cantidad que le tocaría si ese tipo se repartiera parejo.
+  const variety = () => {
+    if (!varW) return 0;
+    let v = 0;
+    for (const c of CORE) {
+      const n = tot[c] || 0;
+      if (n < 2) continue;
+      let sq = 0;
+      for (const d of R) { const x = st[d].cnt[c] || 0; sq += x * x; }
+      v += sq - n * n / R.length;
+    }
+    return v;
+  };
+  // objetivo a minimizar: suma de recorridos + desparejo entre días + lugares que dos días comparten de camino + recorridos que se pisan + variedad
   const objective = () => {
     let km = 0, tt = 0;
     for (const d of R) { km += dayInfo(d).km; tt += st[d].time; }
     const m = tt / R.length;
     let bal = 0;
     for (const d of R) bal += ((st[d].time - m) / 60) ** 2;
-    return km + BETA * bal + OVERLAP_KM * overlapCount() + CROSS_W * crossKm();
+    return km + BETA * bal + OVERLAP_KM * overlapCount() + CROSS_W * crossKm() + varW * variety();
   };
   const fits = (cnt, time, it, cost = 0) => mustSet.has(it.id)
     ? time + tOf(it) <= budget * MUST_SLACK
@@ -492,7 +530,8 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
     }
   };
 
-  const result = () => ({ score: objective() - PLACE_KM * Object.keys(dayOf).length, dayOf: { ...dayOf } });
+  const placeVal = id => PLACE_KM + (rank[id] != null && CORE.includes(BY_ID[id].cat) ? (TOP_VAL[rank[id]] || 0) * (BY_ID[id].cat === 'parque' ? TOP_PARK : 1) : 0);
+  const result = () => ({ score: objective() - Object.keys(dayOf).reduce((sum, id) => sum + placeVal(id), 0), dayOf: { ...dayOf } });
 
   // un intento completo de armado, desde cero
   function attempt(k, until) {
@@ -639,7 +678,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   }
   best.dayOf = fatigueOrder(best.dayOf);
 
-  for (const it of POOL) if (best.dayOf[it.id] != null && !fixedIds.has(it.id)) out.push({ id: it.id, day: best.dayOf[it.id] });
+  for (const it of POOL) if (best.dayOf[it.id] != null && !fixedIds.has(it.id)) out.push({ id: it.id, day: best.dayOf[it.id], ...(isExt(it) ? { outside: true } : {}) });
   for (const id of fixedIds) out.push({ id, day: best.dayOf[id] });
   const dropped = coreQueue.filter(it => best.dayOf[it.id] == null && !mustSet.has(it.id)).length;
   // ¿algún día quedó más largo de lo normal por los imprescindibles?

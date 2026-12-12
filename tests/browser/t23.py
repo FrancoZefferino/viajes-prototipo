@@ -21,7 +21,11 @@ def gen(pg, free=False, cap=None, until=None, days=None):
     pg.evaluate("App.wizard()"); pg.wait_for_timeout(500)
     # todos los días
     pg.evaluate("document.querySelectorAll('.w_day').forEach(x => { if (!x.checked) { x.checked = true; } }); App.wdayNote()")
-    if free: pg.check('#w_free')
+    if free:
+        pg.check('#w_free')
+        # desde la v58.2, al marcarlo sale «¿Incluir visitas exteriores?»; «Solo actividades gratuitas» deja todo como antes
+        pg.wait_for_selector('#dlgback.open #dlgNo', timeout=3000)
+        pg.click('#dlgNo'); pg.wait_for_timeout(300)
     if cap is not None: pg.fill('#w_cap', str(cap))
     if until:
         for k,v in until.items(): pg.fill(f'#wu_{k}', v)
@@ -81,6 +85,7 @@ with sync_playwright() as p:
         # priorizar gratis
         gen(pg, free=True, cap='')
         a2 = S(pg)['autoPrefs']; chk(a2['freeFirst'] is True and a2['dayCap'] is None, 'gratis guardado y tope vacío = sin tope')
+        chk(a2['outsideFree'] is False, 'con «Solo actividades gratuitas» no se guardan las visitas exteriores', a2)
         # hasta las: un día con fin temprano → menos lugares ese día
         gen(pg, until={0:'12:30'})
         d0 = [a for a in prices(pg) if a[0]==0]

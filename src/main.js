@@ -9,9 +9,9 @@ import { DURS, emptyX, anyX, passX, isFree, cleanName, cleanNote } from './lib/e
 import { CITIES, getCity } from './data/cities.js';
 import { PROVIDERS, offersFor } from './data/providers.js';
 import { S, UI, save, tx, begin, commit, storedTrips, isUnsaved, onSaveState, resetState, freshTrip, freshState, activeTripId, tripEntries, tripState, openTrip, addTrip, importTrip, renameTrip, duplicateTrip, removeTrip, onSaveFail, isRealTrip, BUDGET_MAX } from './lib/state.js';
-import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, LEVELS, PRIO_TXT, PRIO_HINT, PACE_TXT, PACE_ICON, profileFor, perDayFrom, walkLimits, fitnessText } from './lib/prefs.js';
+import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, SCALE, level, defaultPrefs, PRIO_TXT, PRIO_HINT, PACE_TXT, PACE_ICON, profileFor, perDayFrom, walkLimits, fitnessText } from './lib/prefs.js';
 import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN, WALK_SPEED } from './lib/optimizer.js';
-import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, cutFromTexts } from './lib/trip.js';
+import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, cutFromTexts, calendarRef, canGoBack } from './lib/trip.js';
 import { autoPlanSteps } from './lib/autoplan.js';
 import { untilOffer, untilChosen, copyFrom } from './lib/wizhours.js';
 import { tzOf } from './lib/tz.js';
@@ -76,7 +76,9 @@ function askTrip(what) {
     <div class="stack" style="margin-top:12px"><button class="btn block magic" onclick="App.planTrip()">${ic('map-pin', 16)} Planificar mi viaje</button><button class="btn block line" onclick="App.close()">Ahora no</button></div>`, 'pop');
 }
 // Empezar un viaje desde cero (primera pantalla: bienvenida y ciudad). wizard = al terminar, seguir con la Planificación inteligente
-function planTrip(wizard) { closeModal(true); NT = null; openCityPicker(!S.onboarded, 'new'); if (wizard === true && NT) NT.wizard = true; }
+// modo: true = «Planificación inteligente» (al terminar pide las preferencias y arma el itinerario); 'manual' = «Organizar mi viaje» (al terminar, directo al mapa)
+function planTrip(modo) { closeModal(true); NT = null; openCityPicker(!S.onboarded, 'new'); if (NT) { if (modo === true) NT.wizard = true; else if (modo === 'manual') NT.manual = true; } }
+const HINT_MANUAL = 'Tocá un lugar del mapa y elegí el día en que vas a ir.';
 const city = () => getCity(S.trip.city);
 const dlab = d => 'Día ' + jNum(d);
 const cityName = id => getCity(id).name;
@@ -166,7 +168,7 @@ function deleteCustomWalk(id) {
 }
 // Los filtros del mapa siguen tus intereses (lo que dijiste que "No" te interesa se oculta). Las caminatas no se tocan.
 function applyInterestFilters(p) {
-  for (const c of ['monumento', 'museo', 'parque', 'tienda']) S.filters[c] = p.interests[c] !== 'none';   // restaurantes y caminatas: solo si los marcás
+  for (const c of ['monumento', 'museo', 'parque']) S.filters[c] = p.interests[c] > 0;   // 0 = no me interesa. Compras, restaurantes y caminatas no dependen de esto
 }
 
 let PLANS = [];
@@ -463,6 +465,7 @@ function renderDest() {
   const t = S.trip, legs = [...t.legs].sort((a, b) => a.start.localeCompare(b.start)), outside = S.assign.filter(a => a.day >= t.days).length;
   $('#pbody').innerHTML = `
   <div class="pagehead back"><button class="backbtn" onclick="App.tab('home')" aria-label="Volver al inicio">${ic('chevron-left', 22)}</button><h2>Ciudades, fechas y alojamiento</h2></div>
+  ${UI.resumePrefs && PF ? `<div class="resumebar">${ic('sliders-horizontal', 18)}<span>Cargá tu alojamiento y seguís con tus preferencias.</span><button class="btn sm line" onclick="App.resumePrefs()">Volver a mis preferencias</button></div>` : ''}
   ${legs.map((l, li) => `<div class="card destcard" id="dest_${l.id}">
     <div class="legrow"><span class="legdot" style="background:${legColor(t.legs.indexOf(l))}"></span>
       <div class="grow"><b>${esc(cityName(l.city))}</b><small>${fmtRange(l)} · ${legLen(l)} día${legLen(l) > 1 ? 's' : ''}</small></div>
@@ -618,8 +621,11 @@ function renderHomeEmpty() {
     <button class="herogo" onclick="App.planTrip()" aria-label="Planificá tu próximo viaje: elegí tus destinos y fechas"></button>
     <span class="heroart" aria-hidden="true">${ic('compass', 96)}</span>
     <div class="herotxt"><h2>Planificá tu próximo viaje</h2>
-      <p>Elegí tus destinos y fechas para empezar.</p>
-      <button class="btn magic herobtn" onclick="App.planTrip(true)">${ic('sparkles', 16)} Planificación inteligente ${ic('chevron-right', 16)}</button></div>
+      <p>Elegí tus destinos, fechas y experiencias.</p>
+      <div class="herochoices">
+        <button class="choice go" data-go="manual" onclick="App.planTrip('manual')"><span class="chic">${ic('briefcase', 26)}</span><span class="chtx"><b>Organizar mi viaje</b><small>Armá tu itinerario paso a paso.</small></span>${ic('chevron-right', 18, 'chch')}</button>
+        <button class="choice smart" data-go="smart" onclick="App.planTrip(true)"><span class="chic">${ic('sparkles', 26)}</span><span class="chtx"><b>Planificación inteligente</b><small>Creá un itinerario automático según tus preferencias.</small></span>${ic('chevron-right', 18, 'chch')}</button>
+      </div></div>
   </section>
   <div class="qgrid">
     ${card('', 'map', 'map', 'Mapa', 'Explorá los lugares de cada ciudad')}
@@ -641,7 +647,10 @@ function renderHome() {
   <section class="hero" id="hero">${u ? heroImg(u) : ''}<div class="herofade"></div>
     <div class="herotxt"><h2>Tu viaje a ${esc(f.title)}</h2>
       <p>${f.range} · ${f.days} día${f.days === 1 ? '' : 's'}${f.places ? ` · ${f.places} lugar${f.places === 1 ? '' : 'es'}` : ''}</p>
-      <button class="btn magic herobtn" onclick="App.wizard()">${ic('sparkles', 16)} Planificación inteligente ${ic('chevron-right', 16)}</button></div>
+      <button class="btn magic herobtn" data-go="smart" onclick="App.wizard()">${ic('sparkles', 16)} Planificación inteligente ${ic('chevron-right', 16, 'chev')}</button>
+      <small class="herocap">Dejá que la app organice tu itinerario.</small>
+      <button class="btn herobtn" data-go="manual" onclick="App.organize()">${ic('briefcase', 16)} Organizar mi viaje ${ic('chevron-right', 16, 'chev')}</button>
+      <small class="herocap">Armá tu itinerario a tu ritmo.</small></div>
     ${u ? '<span class="herocredit">Foto: Wikimedia Commons</span>' : ''}</section>
   <div id="livebar">${liveBarHtml()}</div>
   <div class="qgrid">
@@ -670,7 +679,7 @@ function renderHome() {
 const PRIO_SHORT = { ahorrar: 'Ahorro', equilibrado: 'Balanceado', comodidad: 'Comodidad' };
 function renderProfile() {
   const p = S.prefs, own = !!S.cityPrefs[S.trip.city];
-  const chips = INTEREST_CATS.map(c => { const on = p.interests[c] !== 'none'; return `<span class="ichip ${on ? 'on' : ''}">${on ? ic('check', 13) : ''}${INTEREST_LABEL[c]}</span>`; }).join('');
+  const chips = INTEREST_CATS.map(c => { const on = p.interests[c] > 0; return `<span class="ichip ${on ? 'on' : ''}">${on ? ic('check', 13) : ''}${INTEREST_LABEL[c]} · ${p.interests[c]}</span>`; }).join('');
   const row = (k, icon, label, val) => `<button class="prow" onclick="App.editPref('${k}')"><span class="pic">${ic(icon, 22)}</span><span class="ptx"><b>${label}</b></span><span class="vchip">${val}${ic('chevron-down', 14)}</span>${ic('chevron-right', 18, 'pch')}</button>`;
   $('#pbody').innerHTML = `
   <div class="pagehead"><h2>Tu perfil de viaje</h2></div>
@@ -763,7 +772,7 @@ function openTripMenu(id, mode = 'menu') {
 }
 // Lo que cambia en la pantalla cuando se abre otro viaje (o se borra el abierto y pasa a abrirse otro)
 function afterTripSwitch() {
-  NT = null; PF = null; PL = null; UI.pickPlace = false; UI.xf = emptyX();
+  NT = null; PF = null; PL = null; UI.pickPlace = false; UI.resumePrefs = null; UI.xf = emptyX();
   syncTrip(); applyCity(S.trip.city); upgradeBudget();
   UI.view = 'all'; UI.ticketDay = 0; UI.tab = 'home'; UI.backTab = null; UI.sheet = false; UI.sel = null; UI.hover = null; UI.q = ''; UI.cityFilter = null; UI.hotelEditing = false; UI.pickHotel = false; cancelHotelSearch();
   if (fixClosed()) save();
@@ -786,7 +795,7 @@ function openPrefEdit(kind) {
   const body = kind === 'fit' ? fitBlockHtml(p)
     : kind === 'pace' ? tiles('pf_pace', PACE_TXT, p.pace, PACE_ICON)
     : kind === 'prio' ? tiles('pf_prio', PRIO_TXT, p.priority, {}, PRIO_HINT, 'onchange="App.fitInput()"')
-    : `<div class="irows">${INTEREST_CATS.map(c => `<div class="irow"><span class="il">${INTEREST_ICON[c]} ${INTEREST_LABEL[c]}</span>${seg3('int_' + c, LEVELS, p.interests[c])}</div>`).join('')}</div>`;
+    : `${SCALE_HINT}<div class="irows">${INTEREST_CATS.map(c => `<div class="irow"><span class="il">${INTEREST_ICON[c]} ${INTEREST_LABEL[c]}</span>${seg6('int_' + c, p.interests[c])}</div>`).join('')}</div>`;
   FIT_PRIO = p.priority;
   openModal(`<h2>${T[0]}</h2><p class="small">${T[1]}</p>${body}<div class="stack" style="margin-top:16px"><button class="btn block" onclick="App.savePref()">Guardar</button><button class="btn block line" onclick="App.close()">Cancelar</button></div>`, 'wide');
   if (kind === 'fit') fitInput();
@@ -796,7 +805,7 @@ function savePref() {
   if (PE === 'fit') p.fitness = +$('#pf_fit').value || 6;
   else if (PE === 'pace') p.pace = val('pf_pace', p.pace);
   else if (PE === 'prio') p.priority = val('pf_prio', p.priority);
-  else INTEREST_CATS.forEach(c => { p.interests[c] = val('int_' + c, p.interests[c]); });
+  else INTEREST_CATS.forEach(c => { p.interests[c] = level(val('int_' + c, p.interests[c]), p.interests[c]); });
   PE = null; FIT_PRIO = null; S.prefs = p;
   applyInterestFilters(prof()); if (!save()) return; closeModal(true); refresh(); okToast('Preferencias guardadas');
 }
@@ -1645,8 +1654,9 @@ function openPlaceForm() {
 /* ---------------- DIÁLOGOS (confirmar / avisar) ---------------- */
 // Una capa chica por encima de cualquier ventana. onYes / onNo se ejecutan al cerrarla.
 let DLG = { yes: null, no: null, dismiss: null };
-function openDialog({ icon = '', title, text, yes, no = '', danger = false, onYes = null, onNo = null, onDismiss = null }) {
+function openDialog({ icon = '', title, text, yes, no = '', danger = false, cls = '', onYes = null, onNo = null, onDismiss = null }) {
   DLG = { yes: onYes, no: onNo, dismiss: onDismiss };
+  $('#dlg').className = 'dlg' + (cls ? ' ' + cls : '');   // cls: variante del cartel (v58.2: «center» = ícono y texto centrados y botones uno debajo del otro)
   $('#dlg').innerHTML = `${icon ? `<div class="dlgicon ${danger ? 'danger' : ''}">${icon}</div>` : ''}<h3>${title}</h3><div class="dlgtext">${text}</div>
     <div class="dlgbtns">${no ? `<button class="btn line" id="dlgNo" onclick="App.dlg(false)">${no}</button>` : ''}<button class="btn ${danger ? 'dng' : ''}" id="dlgYes" onclick="App.dlg(true)">${yes}</button></div>`;
   $('#dlgback').classList.add('open');
@@ -1659,6 +1669,20 @@ function closeDialog(ans) {
   if (f) f();
 }
 const dialogOpen = () => $('#dlgback').classList.contains('open');
+
+// v58.2 · «Priorizar lo gratuito» → «¿Incluir visitas exteriores?» (lugares con entrada paga que se ven y se recorren desde afuera, sin pagar)
+function wizFreeNote() {
+  const el = $('#w_freenote'); if (!el) return;
+  const on = !!($('#w_free') && $('#w_free').checked);
+  el.innerHTML = on ? `${WZ.outside ? `${ic('landmark', 15)} Incluye visitas exteriores a lugares con entrada.` : 'Solo actividades gratuitas.'} <button type="button" class="link" onclick="App.askOutside()">Cambiar</button>` : '';
+}
+function askOutside() {
+  openDialog({ icon: ic('landmark'), cls: 'center', title: '¿Incluir visitas exteriores?',
+    text: 'Incorporá lugares de interés turístico que requieren entrada paga, pero que también pueden disfrutarse desde el exterior, sin costo.',
+    yes: 'Sí, incluir visitas exteriores', no: 'Solo actividades gratuitas',
+    onYes: () => { WZ.outside = true; wizFreeNote(); },
+    onNo: () => { WZ.outside = false; wizFreeNote(); } });   // cerrar el cartel sin elegir también es «Solo actividades gratuitas»
+}
 
 // Horarios ya fijados de una fecha: entradas y "hora indicada" (cada uno ocupa la duración de su visita)
 const slotMin = (id, outside) => outside ? OUTSIDE_MIN : (BY_ID[id] ? BY_ID[id].visit : 60);
@@ -1911,6 +1935,9 @@ function openNewWalk(fromId, toId) {
 /* --- preferencias: formulario compartido (bienvenida, ajustes y por ciudad) --- */
 const radios = (name, opts, val, extra = '') => Object.entries(opts).map(([k, v]) => `<label class="pill-r"><input type="radio" name="${name}" value="${k}" ${val === k ? 'checked' : ''} ${extra}><span>${v}</span></label>`).join('');
 // selector de tres opciones en una sola barra (nivel de interés)
+// v58.2: una escala de 0 a 5 (0 = no me interesa, 5 = me encantaría) en una sola fila
+const seg6 = (name, val) => `<div class="seg3 seg6" role="radiogroup">${SCALE.map(n => `<label><input type="radio" name="${name}" value="${n}" ${+val === n ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div>`;
+const SCALE_HINT = '<p class="small ihint">Elegí del <b>0</b> (no me interesa) al <b>5</b> (me encantaría).</p>';
 const seg3 = (name, opts, val) => `<div class="seg3">${Object.entries(opts).map(([k, v]) => `<label><input type="radio" name="${name}" value="${k}" ${val === k ? 'checked' : ''}><span>${v}</span></label>`).join('')}</div>`;
 // tres tarjetas para elegir una (ritmo, prioridad): ícono opcional y una frase corta debajo
 const tiles = (name, opts, val, icons = {}, hints = {}, extra = '') => `<div class="tiles">${Object.entries(opts).map(([k, v]) => `<label class="tile-r"><input type="radio" name="${name}" value="${k}" ${val === k ? 'checked' : ''} ${extra}><span>${icons[k] ? ic(icons[k], 22) : ''}<b>${v}</b>${hints[k] ? `<small>${hints[k]}</small>` : ''}</span></label>`).join('')}</div>`;
@@ -1921,7 +1948,7 @@ const fitBlockHtml = p => `<div class="fitbox"><div class="fitval"><em id="pf_fi
 let FIT_PRIO = null;   // la movilidad que vale cuando el formulario no la muestra (editar solo la capacidad para caminar)
 function prefsFormHtml(p) {
   return `<h3 class="ph3">Tus intereses</h3>
-    <div class="irows">${INTEREST_CATS.map(c => `<div class="irow"><span class="il">${INTEREST_ICON[c]} ${INTEREST_LABEL[c]}</span>${seg3('int_' + c, LEVELS, p.interests[c])}</div>`).join('')}</div>
+    ${SCALE_HINT}<div class="irows">${INTEREST_CATS.map(c => `<div class="irow"><span class="il">${INTEREST_ICON[c]} ${INTEREST_LABEL[c]}</span>${seg6('int_' + c, p.interests[c])}</div>`).join('')}</div>
     <h3 class="ph3">Capacidad para caminar</h3>
     ${fitBlockHtml(p)}
     <h3 class="ph3">Preferencias de movilidad</h3>
@@ -1935,7 +1962,7 @@ function readPrefsForm() {
     fitness: +$('#pf_fit').value || 6,
     priority: val('pf_prio', 'equilibrado'),
     pace: val('pf_pace', 'normal'),
-    interests: Object.fromEntries(INTEREST_CATS.map(c => [c, val('int_' + c, 'some')])),
+    interests: Object.fromEntries(INTEREST_CATS.map(c => [c, level(val('int_' + c, null), defaultPrefs().interests[c])])),
   };
 }
 function fitInput() {
@@ -1974,7 +2001,7 @@ function renderPrefs() {
       : `<div class="pfnote">Igual que en <b>Todas</b>. Si cambiás algo acá, vale solo para ${esc(cityName(tab))}.</div>`)
     : `<div class="pfnote">Valen para todas las ciudades${P.cities.some(c => P.drafts[c]) ? `, salvo ${P.cities.filter(c => P.drafts[c]).map(c => esc(cityName(c))).join(' y ')}, que tiene${P.cities.filter(c => P.drafts[c]).length > 1 ? 'n' : ''} las suyas` : ''}. Tocá una ciudad para cambiarlas solo ahí.</div>`;
   const foot = first
-    ? `<div class="stack" style="margin-top:16px"><button class="btn block" onclick="App.savePrefs()">Continuar</button><button class="btn block line" onclick="App.prefsBack()">← Volver</button></div>`
+    ? `<div class="stack" style="margin-top:16px">${hotelPrefsBtn()}<button class="btn block" onclick="App.savePrefs()">Continuar</button><button class="btn block line" onclick="App.prefsBack()">← Volver</button></div>`
     : P.mode === 'settings'
       ? `<button class="btn block" style="margin-top:16px" onclick="App.savePrefs()">Guardar ajustes</button>
         ${noTrip() ? '' : `<h3 class="ph3">Viaje</h3>
@@ -1983,6 +2010,23 @@ function renderPrefs() {
       : `<div class="stack" style="margin-top:16px"><button class="btn block" onclick="App.savePrefs()">Guardar</button><button class="btn block line" onclick="App.close()">Cancelar</button></div>`;
   openModal(head + tabs + note + `<div id="pfform" onchange="App.pfDirty()" oninput="App.pfDirty()">${prefsFormHtml(cur)}</div>` + foot, 'wide');
   fitInput();
+}
+// v58.2: en «Personalizá tu experiencia» (la primera vez), un atajo para cargar el alojamiento sin perder lo que ya marcaste.
+// Se va a «Ciudades, fechas y alojamiento»; al guardar (o cancelar) el alojamiento se vuelve acá, con el formulario como estaba (PF guarda los borradores).
+function hotelPrefsBtn() {
+  if (noTrip()) return '';
+  return S.trip.legs.some(l => !l.hotel)
+    ? `<button type="button" class="btn block line hotelbtn" data-act="hotel" onclick="App.prefsHotel()">${ic('bed-double', 18)} Agregá tu alojamiento</button>`
+    : `<button type="button" class="btn block line hotelbtn done" data-act="hotel" onclick="App.prefsHotel()">${ic('check', 18)} Alojamiento cargado</button>`;
+}
+function resumePrefs() {
+  const r = UI.resumePrefs; UI.resumePrefs = null;
+  if (!r || !PF || PF.mode !== 'wizard' || noTrip()) return false;
+  cancelHotelSearch(); UI.hotelEditing = false; UI.pickHotel = false; UI.walkFrom = null;
+  UI.tab = r.tab || 'home'; UI.sheet = false; UI.backTab = null;
+  renderBadges(); renderPanel(); renderBanner();
+  renderPrefs();
+  return true;
 }
 // guarda lo que está en el formulario en el borrador de la pestaña abierta
 function pfCapture() {
@@ -2084,7 +2128,7 @@ const WD = ['lu', 'ma', 'mi', 'ju', 'vi', 'sá', 'do'];
 const todayIso = () => isoOf(new Date());
 function openCalendar(o) {
   const legs = legsFor(o.ctx);
-  const ref = o.s || (legs.length ? legs[legs.length - 1].end : addDaysIso(todayIso(), 30));
+  const ref = calendarRef({ s: o.s, legs, today: todayIso() });   // v58.2: abre en el mes de hoy (antes, 30 días después)
   CAL = { ctx: o.ctx, legId: o.legId || null, city: o.city, s: o.s || null, e: o.e || null, month: ref.slice(0, 7), err: '' };
   renderCalendar();
 }
@@ -2109,7 +2153,7 @@ function renderCalendar() {
     <h2>¿Cuándo estás en ${esc(cityName(c.city))}?</h2>
     <p class="small" style="margin-top:0">Tocá el día que llegás y después el día que te vas.${others.length ? ' Los días pintados son de las otras ciudades de tu viaje: podés compartir uno, el del cambio de ciudad.' : ''}</p>
     <div class="cal">
-      <div class="calnav"><button class="btn sm line" onclick="App.calMonth(-1)" aria-label="Mes anterior">${ic('chevron-left', 18)}</button><b>${monthName}</b><button class="btn sm line" onclick="App.calMonth(1)" aria-label="Mes siguiente">${ic('chevron-right', 18)}</button></div>
+      <div class="calnav"><button class="btn sm line" ${canGoBack(c.month, today) ? '' : 'disabled'} onclick="App.calMonth(-1)" aria-label="Mes anterior">${ic('chevron-left', 18)}</button><b>${monthName}</b><button class="btn sm line" onclick="App.calMonth(1)" aria-label="Mes siguiente">${ic('chevron-right', 18)}</button></div>
       <div class="calgrid">${WD.map(w => `<span class="cw">${w}</span>`).join('')}${cells}</div>
     </div>
     ${others.length ? `<div class="callegend">${others.map(l => `<span><i style="background:${legColor(legs.indexOf(l))}"></i>${esc(cityName(l.city))} · ${fmtRange(l)}</span>`).join('')}</div>` : ''}
@@ -2181,10 +2225,11 @@ function finishNewTrip(legs, p) {
   if (p) S.cityPrefs[S.trip.city] = p;
   applyInterestFilters(profileFor(S));
   UI.view = 'all'; UI.tab = 'home'; UI.sheet = false; UI.ticketDay = 0; UI.sel = null; UI.hover = null; UI.cityFilter = null;
-  const wz = !!(NT && NT.wizard);
+  const wz = !!(NT && NT.wizard), mn = !!(NT && NT.manual);
   NT = null;
   if (!save()) return; closeModal(true); goToCity(); refresh();
   if (wz) { openWizard(); return; }
+  if (mn) { App.tab('map'); toast(HINT_MANUAL, 4200); return; }   // «Organizar mi viaje»: a mano, sin preguntar preferencias
   const names = sorted.map(l => cityName(l.city));
   toast(`Nuevo viaje: ${names.join(', ')}. Armalo a mano o con la «Planificación inteligente».`, 3800);
 }
@@ -2225,7 +2270,7 @@ function openCityMenu() {
 let WZ = { must: new Set(), excl: new Set(), open: null, cat: 'monumento', city: null };
 const MUST_CATS = ['monumento', 'museo', 'parque', 'tienda'];   // sin restaurantes ni caminatas: no se arman solos
 const EXCL_CATS = [...MUST_CATS, 'paseo'];                      // los paseos a pie sí se pueden excluir (se arman solos si se pide «Incluir paseos a pie»)
-const AUTO_CATS = INTEREST_CATS.filter(c => c !== 'restaurante' && c !== 'paseo');
+const AUTO_CATS = ['monumento', 'museo', 'parque', 'tienda'];   // lo que arma el automático (los paseos y las compras, solo si se piden; los restaurantes no)
 const mustList = c => cityItems(WZ.city || S.trip.city).filter(it => it.cat === c);
 const tripCities = () => [...new Set(S.trip.legs.map(l => l.city))];
 const PICKS_UI = {
@@ -2272,7 +2317,7 @@ function openWizard() {
   const cs = tripCities();
   const must0 = new Set(((S.autoPrefs && S.autoPrefs.must) || []).filter(id => BY_ID[id] && BY_ID[id].cat !== 'restaurante' && BY_ID[id].cat !== 'paseo' && cs.includes(BY_ID[id].city)));
   const excl0 = new Set(((S.autoPrefs && S.autoPrefs.exclude) || []).filter(id => BY_ID[id] && EXCL_CATS.includes(BY_ID[id].cat) && cs.includes(BY_ID[id].city) && !must0.has(id)));
-  WZ = { must: must0, excl: excl0, open: null, cat: 'monumento', city: S.trip.city };
+  WZ = { must: must0, excl: excl0, open: null, cat: 'monumento', city: S.trip.city, outside: !!(S.autoPrefs && S.autoPrefs.freeFirst && S.autoPrefs.outsideFree) };
   const hasWalks = cs.some(c => cityItems(c).some(i => i.cat === 'paseo'));   // ¿hay paseos a pie cargados en alguna ciudad del viaje?
   const excByCity = cs.map(c => [c, cityItems(c).filter(i => i.cat === 'excursion')]).filter(x => x[1].length);
   const p = prof(), per = perDayFrom(p.interests);
@@ -2328,12 +2373,13 @@ function openWizard() {
     <div id="exclbox"></div>
     <h3 style="margin-top:18px">Ritmo de viaje</h3>${tiles('w_pace', PACE_TXT, p.pace, PACE_ICON)}
     <h3 style="margin-top:18px">Costos <small class="small">(opcional)</small></h3>
-    <label class="wshops"><input type="checkbox" id="w_free" ${S.autoPrefs.freeFirst ? 'checked' : ''}><span><b>${ic('piggy-bank')} Priorizar lo gratuito</b><small>Entre lugares parecidos, elige primero los que no cuestan. Lo imprescindible y tus entradas quedan igual.</small></span></label>
+    <label class="wshops"><input type="checkbox" id="w_free" onchange="App.wizFree()" ${S.autoPrefs.freeFirst ? 'checked' : ''}><span><b>${ic('piggy-bank')} Priorizar lo gratuito</b><small>Entre lugares parecidos, elige primero los que no cuestan. Lo imprescindible y tus entradas quedan igual.</small></span></label>
+    <div id="w_freenote" class="wfreenote small"></div>
     <label class="field wcap" style="margin-top:10px"><span>Gasto máximo por día en entradas</span><span class="bamt"><em>${CUR_SYM[getDisplayCur()]}</em><input id="w_cap" type="number" inputmode="decimal" min="0" step="any" placeholder="Sin tope" value="${capShown()}"></span>
       <small>Para ${S.budget.people} persona${S.budget.people > 1 ? 's' : ''}, en total por día. Cuenta entradas y visitas con costo; no comidas ni traslados. Lo imprescindible y tus entradas ya compradas no se tocan.</small></label>
     <div class="prefnote small">Capacidad para caminar: <b>${fitnessText(p.fitness).toLowerCase()}</b> · ${PRIO_TXT[p.priority]}. <button class="link" onclick="App.close();App.editTripPrefs()">Modificar</button></div>
     <button class="btn block magic" id="wgo" style="margin-top:12px" onclick="App.runWizard()">Generar itinerario</button>`, 'wide');
-  renderPicks(); wdayNote();
+  renderPicks(); wdayNote(); wizFreeNote();
 }
 // Tope de gasto por día que quedó guardado, en la moneda que se muestra ahora
 function capShown() {
@@ -2497,9 +2543,10 @@ async function buildWizard(chosen) {
   const must = [...WZ.must].filter(id => BY_ID[id]);
   const strictOn = !!($('#w_strict') && $('#w_strict').checked);
   const freeOn = !!($('#w_free') && $('#w_free').checked);
+  const outsideOn = freeOn && !!WZ.outside;   // visitas exteriores: solo si priorizó lo gratuito y lo aceptó en el cartel
   const capV = parseFloat(String(($('#w_cap') || {}).value || '').replace(',', '.'));
   const dayCap = capV > 0 ? { amount: +capV.toFixed(2), cur: getDisplayCur() } : null;   // por día, para todas las personas, en la moneda que se muestra
-  S.autoPrefs = { excursions, must, exclude: [...WZ.excl].filter(id => BY_ID[id]), strict: strictOn, freeFirst: freeOn, dayCap };
+  S.autoPrefs = { excursions, must, exclude: [...WZ.excl].filter(id => BY_ID[id]), strict: strictOn, freeFirst: freeOn, outsideFree: outsideOn, dayCap };
   const perPersonCap = city => (dayCap ? convert(dayCap.amount, dayCap.cur, isoOfSym(getCity(city).cur)) / S.budget.people : null);   // por persona y en la moneda de la ciudad (lo que mira el armado)
   const untilUser = k => { const u = $('#wu_' + k); return u ? untilChosen(u.value, limitOf(k)) : null; };   // el 19:30 que se ofrece no es un límite elegido (no se guarda ni se le pasa al armado)
   const J = journeys(), cur = S.trip.city, capOf = {};
@@ -2521,7 +2568,7 @@ async function buildWizard(chosen) {
       const legMs = Math.max(1500, Math.round((window.__WZ_MS || budgetMs) * ks.length / totalDays));
       const gen = autoPlanSteps({ start: J[ks[0]].date, dates: ks.map(k => J[k].date), exclude, slots, days: ks.length, perDay: pd, pace, hotel: l.hotel || null,
         excursions: excursions.filter(id => inCity(id, l.city)), must: must.filter(id => inCity(id, l.city)), favs: S.favs.filter(id => inCity(id, l.city)),
-        dayBudget: perPersonCap(l.city), freeBias: freeOn,
+        dayBudget: perPersonCap(l.city), freeBias: freeOn, exterior: outsideOn,
         tickets: S.tickets.filter(t => inCity(t.placeId, l.city)).map(t => ({ ...t, pp: t.price > 0 ? convert(t.price, isoOfSym(t.cur, isoOfSym(c.cur)), isoOfSym(c.cur)) / (t.qty || 1) : t.price === 0 && t.pv === 2 ? 0 : null })), center: { lat: c.center[1], lng: c.center[0] }, slack,
         noFree: ks.map((k, i) => J[k].shared ? i : -1).filter(i => i >= 0), shouldStop: () => !!(THINK && THINK.stop), maxMs: legMs });
       let res;
@@ -3210,9 +3257,12 @@ window.App = {
   // la misma pantalla de ingreso por encima. Con un viaje queda como siempre: va directo al Perfil (la cuenta se ve en su fila «Cuenta»).
   navProfile() { App.tab('profile'); if (!auth.current() && noTrip()) AUI.handlers.authOpen(); },
   // Cambiar de sección (Inicio, Mapa, Mi viaje, Entradas, Perfil). «explore» y «walks» (nombres viejos) llevan al Mapa
+  // «Organizar mi viaje» con el viaje ya creado: a mano, directo al mapa (sin preferencias)
+  organize() { closeModal(true); App.tab('map'); toast(HINT_MANUAL, 4200); },
   tab(t) {
     if (t === 'explore' || t === 'walks') { UI.exTab = t === 'walks' ? 'walks' : 'places'; t = 'map'; }
     if (t === 'dest' && noTrip()) { planTrip(); return; }
+    UI.resumePrefs = null;                  // si te vas a otra sección, ya no se vuelve a «Personalizá tu experiencia»
     UI.tab = t; UI.sheet = false; UI.backTab = null;
     if (t !== 'dest') { UI.hotelEditing = false; cancelHotelSearch(); }
     renderBadges(); renderPanel(); $('#pbody').scrollTop = 0;
@@ -3352,7 +3402,7 @@ window.App = {
     else c.e = iso;
     renderCalendar();
   },
-  calMonth(n) { const [y, m] = CAL.month.split('-').map(Number), d = new Date(y, m - 1 + n, 1); CAL.month = isoOf(d).slice(0, 7); renderCalendar(); },
+  calMonth(n) { if (n < 0 && !canGoBack(CAL.month, todayIso())) return; const [y, m] = CAL.month.split('-').map(Number), d = new Date(y, m - 1 + n, 1); CAL.month = isoOf(d).slice(0, 7); renderCalendar(); },
   calOk,
   calBack() {
     const c = CAL; CAL = null;
@@ -3489,7 +3539,7 @@ window.App = {
   lbGo,
   phScroll(n) { const el = $('#photos'); if (el) el.scrollBy({ left: n * el.clientWidth / 2, behavior: 'smooth' }); },
   deleteWalk(id) { deleteCustomWalk(id); save(); closeModal(); refresh(); okToast('Paseo a pie eliminado'); },
-  cancelModes() { const was = UI.pickHotel || UI.walkFrom || UI.pickPlace, wasPlace = UI.pickPlace; UI.pickHotel = false; UI.walkFrom = null; UI.pickPlace = false; renderBanner(); if (was) backFromMap(); if (wasPlace && PL) openPlaceForm(); },
+  cancelModes() { const was = UI.pickHotel || UI.walkFrom || UI.pickPlace, wasPlace = UI.pickPlace, wasHotel = !!UI.pickHotel; UI.pickHotel = false; UI.walkFrom = null; UI.pickPlace = false; renderBanner(); if (was) backFromMap(); if (wasPlace && PL) openPlaceForm(); if (wasHotel) resumePrefs(); },
   legPref(key, mode) { if (mode) S.legPrefs[key] = mode; else delete S.legPrefs[key]; save(); refresh(); },
   // (viaje de una ciudad) mover la llegada manteniendo la cantidad de días, o cambiar la cantidad de días
   setStart(v) {
@@ -3533,6 +3583,7 @@ window.App = {
       if (!S.trip.legs.includes(l)) return;
       l.hotel = { lat: r.lat, lng: r.lng, label: r.label.split(',').slice(0, 3).join(',') };
       cancelHotelSearch(); UI.hotelEditing = false; save(); refresh({ fit: l.city === S.trip.city }); okToast('Alojamiento guardado');
+      resumePrefs();   // si se pidió desde «Personalizá tu experiencia», se vuelve ahí
     };
     const c = getCity(l.city), km = c && c.center ? kmBetween(r, { lat: c.center[1], lng: c.center[0] }) : 0;
     if (km > FAR_KM) {                                     // un resultado de otra ciudad o país: se pregunta antes de guardarlo
@@ -3547,7 +3598,7 @@ window.App = {
     cancelHotelSearch(); UI.hotelEditing = id; renderPanel();
     const q = $('#hq'); if (q) { q.scrollIntoView({ block: 'center' }); q.focus({ preventScroll: true }); }
   },
-  hotelCancel() { cancelHotelSearch(); UI.hotelEditing = false; renderPanel(); },
+  hotelCancel() { cancelHotelSearch(); UI.hotelEditing = false; if (resumePrefs()) return; renderPanel(); },
   // desde Inicio (resumen o «Siguiente paso»): va a la primera ciudad que no tiene alojamiento
   hotelNext() {
     const l = [...S.trip.legs].sort((a, b) => a.start.localeCompare(b.start)).find(x => !x.hotel);
@@ -3639,6 +3690,16 @@ window.App = {
   newTrip() { planTrip(); },
   planTrip,
   prefsBack() { PF = null; closeModal(true); },
+  wizFree() { if (!$('#w_free') || !$('#w_free').checked) { WZ.outside = false; wizFreeNote(); return; } wizFreeNote(); askOutside(); },
+  askOutside() { askOutside(); },
+  prefsHotel() {
+    if (!PF || noTrip()) return;
+    pfCapture();                              // lo marcado hasta ahora queda en el borrador
+    UI.resumePrefs = { tab: UI.tab };
+    closeModal(true);
+    App.hotelNext();                          // «Ciudades, fechas y alojamiento», con el buscador listo en la primera ciudad sin alojamiento
+  },
+  resumePrefs() { resumePrefs(); },
   exploreCity(id) {
     if (!noTrip() || !getCity(id).ready) return;
     S.trip.legs[0].city = id; syncTrip();   // el viaje de ejemplo acompaña a la ciudad que se está mirando
@@ -3968,6 +4029,7 @@ initMap($('#map'), {
     const hl = S.trip.legs.find(x => x.id === UI.pickHotel) || curLeg();
     hl.hotel = { lat: p.lat, lng: p.lng, label: 'Ubicación marcada en el mapa' };
     cancelHotelSearch(); UI.pickHotel = false; UI.hotelEditing = false; backFromMap(); save(); refresh(); okToast('Alojamiento marcado');
+    resumePrefs();
   },
   onHotelMoved(p) { const l = curLeg(); l.hotel = { ...l.hotel, lat: p.lat, lng: p.lng }; save(); refresh(); okToast('Ubicación del alojamiento ajustada'); },
 });
