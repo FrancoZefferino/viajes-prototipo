@@ -320,11 +320,12 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
 .city.ready:hover { border-color: var(--accent); background: #fff; box-shadow: var(--sh-1); }
 .city.ready:hover { background: var(--bg); }
 .city.soon { opacity: .6; background: var(--bg); }
-.city[hidden], .legrow[hidden], .citygrid[hidden], .legs[hidden], .countrybar[hidden] { display: none; }
+.city[hidden], .legrow[hidden], .citygrid[hidden], .legs[hidden], .countrybar[hidden], .grouphead[hidden] { display: none; }
 .countrybar { display: flex; align-items: center; gap: 12px; margin: 12px 0 0; }
 .countrybar h3 { margin: 0; font-size: 18px; }
 .countrybar .link { padding: 6px 0; }
 .cityempty { text-align: center; margin: 14px 0 4px; }
+.grouphead { margin: 14px 2px 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .city .soonpill { display: inline-block; font-size: 11px; font-weight: 600; background: #E6EBEF; color: #64748B; border-radius: 999px; padding: 2px 8px; }
 
 /* ---------- v5 ---------- */
@@ -1589,3 +1590,25 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 .acctnote { margin: 10px 0 0; line-height: 1.4; }
 .acctbtns { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
 .acctbtns .link.danger { color: var(--danger); }
+
+/* v58.1 · cómo te movés: etiqueta del traslado en Mi viaje y de los paseos a pie */
+.legline.mv { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px 0 8px 15px; font-size: 12.5px; color: var(--text-2); }
+.legline.mv.walk { border-left: 3px dotted var(--line-2); }
+.legline.mv.transit { border-left: 2px dashed var(--line-2); }
+.legline.mv .lh { flex-basis: 100%; }
+.mvchip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 8px; border-radius: 999px; background: var(--soft); color: var(--ink); white-space: nowrap; }
+.mvchip b { font-weight: 700; }
+.mvchip .ic { flex: none; vertical-align: 0; color: var(--text-2); }
+.legline.mv.transit .mvchip { background: #E5EEF8; color: #1B4670; }
+.legline.mv.transit .mvchip .ic { color: #1B4670; }
+.mvnote { color: var(--muted); font-size: 12px; }
+.tourtag { display: inline-flex; align-items: center; gap: 4px; margin: 3px 0 1px; padding: 2px 9px 2px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 12px; font-weight: 600; }
+.tourtag .ic { vertical-align: 0; }
+/* cartelitos del mapa: minutos de un tramo a pie largo y kilómetros de un paseo recomendado */
+.wk-mk { display: inline-flex; align-items: center; gap: 3px; background: #fff; color: var(--ink); font-size: 11px; font-weight: 700; padding: 3px 7px 3px 5px; border-radius: 999px; border: 2px solid var(--c); box-shadow: 0 1px 5px rgba(0,0,0,.30); cursor: help; line-height: 1; }
+.wk-mk svg { display: block; color: var(--c); }
+.wk-mk.tour { background: var(--c); color: #fff; border-color: #fff; }
+.wk-mk.tour svg { color: #fff; }
+.wk-mk.dimmed { opacity: .13 !important; transition: opacity .15s; }
+/* los cartelitos quedan por encima de los pines de otros lugares, pero por debajo de los pines del día que se está viendo */
+.tr-mk, .wk-mk { z-index: 3; }

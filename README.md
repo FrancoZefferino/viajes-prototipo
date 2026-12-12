@@ -1,4 +1,4 @@
-# Belanco — prototipo v58 (63 ciudades, con cuentas)
+# Belanco — prototipo v58.1 (63 ciudades, con cuentas)
 
 App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lugar, la app calcula el mejor recorrido de cada día y te dice si conviene caminar o tomar transporte.
 
@@ -17,6 +17,20 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
+
+## Qué hay de nuevo en la v58.1 (país primero, traslados más claros y paseos más prolijos)
+
+Pedido de Franco del 12/12/2026, con capturas de la v58 en el iPhone (`APP_VERSION = '58.1'`). No cambia la base de datos ni la función de Supabase.
+
+- **Elegir país, de los más visitados a los menos.** El selector pregunta «¿Qué país vas a visitar?» (o «¿A qué otro destino vas?» si ya hay un viaje) y ordena los países por popularidad en Europa (España, Italia, Francia, Portugal, Reino Unido… hasta Bosnia y Herzegovina), no por orden alfabético; las ciudades de cada país siguen el mismo orden. Es un ranking fijo (`src/lib/countries.js`): la app todavía no cuenta clics de nadie. Al tocar un país pregunta «¿Qué ciudad de Francia vas a visitar?».
+- **El buscador mira primero los países.** Con «f» aparecen los países que empiezan con f (Francia, Finlandia) arriba, bajo el título «Países», y después las ciudades. Buscar «italia» o «paris francia» sigue funcionando. Vale en los tres lugares donde se elige ciudad (nuevo viaje, destinos y «Explorar una ciudad»).
+- **Caminatas razonables.** Por más ganas de caminar que tenga el perfil, un traslado a pie no pasa de **2 km (≈ 27 min)** y el día, de **16 km** (antes 4 km y 24 km). Lo que pasa del tope va en transporte público; un perfil medio queda igual que antes (1,7 km por tramo y 8,7 km por día). Se puede cambiar a mano con «Ir a pie» / «Usar transporte público».
+- **Se ve cómo te movés.** En Mi viaje cada traslado lleva su etiqueta con ícono y minutos en negrita: «12 min a pie · 0,9 km» o «~19 min en transporte público · a pie serían 41 min». La guía del costado es punteada a pie y de guiones en transporte, igual que en el mapa. Si elegiste el modo a mano lo dice («selección manual») y ofrece «Traslado recomendado» para volver.
+- **Paseo a pie ≠ traslado a pie.** Los paseos recomendados llevan la etiqueta «Paseo a pie · X km» en su tarjeta y, en el mapa, siguen siendo la línea gruesa con borde blanco y un cartelito «Paseo X km». Los traslados a pie son ahora puntitos con flechas del color del día, con un cartelito de minutos cuando pasan de 10. Los cartelitos nuevos (minutos y «Paseo X km») solo se ven al mirar un día; ellos y el ícono del transporte quedan por encima de los pines grises.
+- **Elegir a mano un traslado ya no reordena el día.** Antes, al tocar «Ir a pie» el planificador acomodaba todo de nuevo para esquivar justo ese tramo y el traslado desaparecía. Ahora el orden del día no depende de lo que elegiste para cada tramo: cambia ese tramo y nada más.
+- **Menos zigzag alrededor de los paseos.** Los lugares pegados al arranque (se visitan antes) o al final (se visitan después) de un paseo van en el orden más corto, no del más lejano al más cercano (en el paseo «Le Marais» de París eso ahorra alrededor de 1 km).
+- **Código de verificación.** Si el campo queda vacío o no tiene 6 números, el aviso dice «Escribí el código de 6 números que te mandamos por correo.» y deja el cursor en el campo; «no es correcto o ya venció» queda para un código de 6 números que el servidor rechaza.
+- **Pruebas de esta tanda:** `paises.test.mjs` (39), `traslados.test.mjs` (173: topes, tramos largos y cortos, selección manual y orden estable del día), `paseos.test.mjs` (10: orden más corto frente a una búsqueda exhaustiva en las 63 ciudades), `auth.test.mjs` (146, con el código vacío o incompleto) y, en pantalla, `t41.py`, `t43.py` (selector de país), `t44.py` (60: traslados, etiquetas de paseo y cartelitos del mapa) y `t42.py` (165).
 
 ## Qué hay de nuevo en la v58 (cuentas: registro, ingreso y perfil)
 

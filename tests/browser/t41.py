@@ -52,10 +52,15 @@ with sync_playwright() as p:
             chk(vis() == ['Ámsterdam'], f'{W} · A: «amsterdam» (sin tilde) encuentra Ámsterdam', vis())
             pg.fill('#citysearch', 'SAN SEB'); pg.wait_for_timeout(150)
             chk(vis() == ['San Sebastián'], f'{W} · A: «SAN SEB» (mayúsculas) encuentra San Sebastián', vis())
+            visp = lambda: pg.evaluate("[...document.querySelectorAll('#countrygrid .city')].filter(e => e.getClientRects().length > 0).map(e => e.querySelector('b').textContent)")
             for pais in ('Italia', 'Alemania', 'Polonia', 'Países Bajos'):
                 esperadas = sorted(n for i, n, c in LISTAS_OK if c == pais)
                 pg.fill('#citysearch', pais.lower().replace('í', 'i')); pg.wait_for_timeout(150)
-                chk(sorted(vis()) == esperadas, f'{W} · A: buscar el país «{pais}» deja sus {len(esperadas)} ciudades', sorted(vis()))
+                # v58.1: escribir el país muestra el país (no sus ciudades sueltas); al tocarlo se ven sus ciudades
+                chk(visp() == [pais] and vis() == [], f'{W} · A: buscar el país «{pais}» muestra el país, sin ciudades sueltas', (visp(), vis()))
+                pg.click('#countrygrid .city:not([hidden])'); pg.wait_for_timeout(250)
+                chk(sorted(vis()) == esperadas, f'{W} · A: y al tocar «{pais}» se ven sus {len(esperadas)} ciudades', sorted(vis()))
+                pg.evaluate("App.cityCountry(null)"); pg.wait_for_timeout(150)
             pg.fill('#citysearch', 'zzzz'); pg.wait_for_timeout(150)
             chk(vis() == [] and pg.evaluate("getComputedStyle(document.querySelector('#cityempty')).display") != 'none', f'{W} · A: sin coincidencias se avisa «No encontramos esa ciudad»', vis())
             pg.fill('#citysearch', ''); pg.wait_for_timeout(150)

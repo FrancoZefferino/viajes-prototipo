@@ -72,13 +72,15 @@ export function perDayFrom(interests) {
   return o;
 }
 
-// Cuánto caminás: tramo máximo y kilómetros por día, según estado físico (1-10) y prioridad
+// Cuánto caminás: tramo máximo y kilómetros por día, según estado físico (1-10) y prioridad.
+// v58.1: por más ganas de caminar que haya, un tramo a pie no pasa de 2 km (≈ 27 min) ni el día, de 16 km: más allá lo razonable es el transporte público.
+export const MAX_LEG_KM = 2, MAX_DAY_KM = 16;
 const PRIO = { ahorrar: 1.5, equilibrado: 1, comodidad: 0.6 };
 export function walkLimits(profile) {
   const f = Math.max(1, Math.min(10, +profile.fitness || 6));
   const t = (f - 1) / 9;
   const f2 = PRIO[profile.priority] || 1;
-  return { leg: Math.max(0.6, Math.min(4, (0.8 + t * 2.7) * f2)), day: (5 + t * 11) * f2 };
+  return { leg: Math.max(0.6, Math.min(MAX_LEG_KM, (0.8 + t * 2.7) * f2)), day: Math.min(MAX_DAY_KM, (5 + t * 11) * f2) };
 }
 
 export function fitnessText(f) {

@@ -47,7 +47,7 @@ async function register(env, who) {   // alta completa: registro + código del �
     [{ message: 'Failed to fetch' }, 'offline'], [{ message: 'Load failed' }, 'offline'], [{ status: 503, message: 'x' }, 'server'], [{ status: 500, message: 'x' }, 'server'], [{ status: 418, message: 'x' }, 'unknown'], [null, 'unknown'],
   ];
   for (const [e, want] of cases) t(mapError(e) === want, `error ${JSON.stringify(e)} → ${want}`, mapError(e));
-  const all = ['bad_name', 'bad_email', 'weak_password', 'same_password', 'bad_code', 'invalid_credentials', 'email_not_confirmed', 'user_exists', 'rate_limit', 'email_not_authorized', 'signup_disabled', 'offline', 'server', 'wrong_password', 'not_signed_in', 'unknown'];
+  const all = ['bad_name', 'bad_email', 'weak_password', 'same_password', 'bad_code', 'code_format', 'invalid_credentials', 'email_not_confirmed', 'user_exists', 'rate_limit', 'email_not_authorized', 'signup_disabled', 'offline', 'server', 'wrong_password', 'not_signed_in', 'unknown'];
   t(all.every(k => typeof authMessage(k) === 'string' && authMessage(k).length > 8 && !/undefined|\[object/.test(authMessage(k))), 'cada tipo de error tiene un texto en castellano');
   t(authMessage('algo-raro') === authMessage('unknown'), 'un error desconocido usa el texto general');
   t(/conexi/i.test(authMessage('offline')) && /contraseña/i.test(authMessage('invalid_credentials')), 'los textos dicen lo que pasó');
@@ -79,7 +79,17 @@ async function register(env, who) {   // alta completa: registro + código del �
   const r2 = await a.signIn({ email: ANA.email, password: '' });
   t(r2.ok === false && r2.error === 'invalid_credentials' && fake.log.length === 0, 'ingresar sin contraseña: no se manda');
   const r3 = await a.confirmSignUp({ email: ANA.email, code: '12ab56' });
-  t(r3.ok === false && r3.error === 'bad_code' && fake.log.length === 0, 'un código con letras ni se manda');
+  t(r3.ok === false && r3.error === 'code_format' && fake.log.length === 0, 'un código con letras ni se manda (v58.1: avisa que son 6 números)', r3);
+  // v58.1: código vacío o que no tiene 6 números → «Escribí el código de 6 números» (antes decía «no es correcto o ya venció», que asusta y no ayuda)
+  for (const [v, why] of [['', 'vacío'], ['   ', 'solo espacios'], ['- -', 'solo guiones'], [null, 'null'], [undefined, 'sin valor'], ['12345', 'de 5 números'], ['1234567', 'de 7 números'], ['12 34', 'incompleto con espacio']]) {
+    const r = await a.confirmSignUp({ email: ANA.email, code: v });
+    t(r.ok === false && r.error === 'code_format', `confirmar el registro con un código ${why}: code_format`, r);
+    const q = await a.verifyRecoveryCode({ email: ANA.email, code: v });
+    t(q.ok === false && q.error === 'code_format', `recuperar la contraseña con un código ${why}: code_format`, q);
+  }
+  t(fake.log.length === 0, 'ninguno de esos códigos llegó a Supabase', fake.log.length);
+  t(/6 números/.test(authMessage('code_format')) && !/venci|no es correcto/.test(authMessage('code_format')), 'el texto dice «6 números» y no culpa al código', authMessage('code_format'));
+  t(/venci/.test(authMessage('bad_code')), 'y «ya venció» queda para el código de 6 números que el servidor rechaza', authMessage('bad_code'));
 }
 
 // ---------- registro de punta a punta

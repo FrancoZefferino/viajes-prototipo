@@ -16,7 +16,7 @@ const firstName = me => String((me && me.name) || '').trim().split(/\s+/)[0] || 
 const val = id => { const el = document.getElementById(id); return el ? el.value : ''; };
 
 // Qué campo se marca cuando hay un error
-const FIELD_OF = { bad_name: 'au-name', bad_email: 'au-email', user_exists: 'au-email', email_not_authorized: 'au-email', weak_password: 'au-pass', same_password: 'au-pass', invalid_credentials: 'au-pass', bad_code: 'au-code', wrong_password: 'au-delpass' };
+const FIELD_OF = { bad_name: 'au-name', bad_email: 'au-email', user_exists: 'au-email', email_not_authorized: 'au-email', weak_password: 'au-pass', same_password: 'au-pass', invalid_credentials: 'au-pass', bad_code: 'au-code', code_format: 'au-code', wrong_password: 'au-delpass' };
 
 export function createAuthUI({ auth = defaultAuth, openModal, closeModal, toast, openDialog }) {
   let V = null;          // la pantalla de ingreso abierta: { mode: 'in'|'up'|'forgot', step: 'form'|'code'|'newpass', email, name, kind, back, info, reason, resume, busy, cool }

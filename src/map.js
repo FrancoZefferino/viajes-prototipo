@@ -15,7 +15,7 @@ import { ICONS, iconKey } from './data/icons.js';
 import { getRoute } from './lib/routing.js';
 import { S, UI } from './lib/state.js';
 import { curHotel, hotelOf } from './lib/trip.js';
-import { fmt } from './lib/utils.js';
+import { fmt, km, distKm } from './lib/utils.js';
 import { passX } from './lib/explore.js';
 
 const STYLE = 'https://tiles.openfreemap.org/styles/liberty';
@@ -87,7 +87,7 @@ function startMap(el, h, lib) {
   });
   map.on('click', e => {
     const t = e.originalEvent && e.originalEvent.target;
-    if (t && t.closest && t.closest('.mk, .hotel-mk, .tr-mk')) return;
+    if (t && t.closest && t.closest('.mk, .hotel-mk, .tr-mk, .wk-mk')) return;
     if (ready) {
       const f = map.queryRenderedFeatures(e.point, { layers: ['walk-hit'] });
       if (f.length) { handlers.openItem(f[0].properties.id); return; }
@@ -196,16 +196,16 @@ function addLayers() {
   const op = v => ['case', ['==', ['get', 'faded'], true], 0.22, ['==', ['get', 'dim'], true], 0.25, v];
   const kind = k => ['==', ['get', 'kind'], k];
   const hl = (n, big) => ['case', ['any', ['==', ['get', 'hl'], true], ['==', ['get', 'focus'], true]], big, n];
-  const OFF = { walk: Z(2.4, 4.6), path: Z(3.3, 4.8), transit: Z(1.6, 2.2), hotel: Z(2, 2.6) };
+  const OFF = { walk: Z(1.8, 3.2), path: Z(3.3, 4.8), transit: Z(1.6, 2.2), hotel: Z(2, 2.6) };
   // paseos sin día: gris punteado
   map.addLayer({ id: 'walk-idle', type: 'line', source: 'lines', filter: kind('idle'), layout: round,
     paint: { 'line-color': ['case', ['==', ['get', 'hl'], true], '#6b6a66', GREY], 'line-width': ['case', ['==', ['get', 'hl'], true], 6, 4], 'line-opacity': op(0.85), 'line-dasharray': [1, 1.6] } });
   // tramos en transporte: guiones
   map.addLayer({ id: 'leg-transit', type: 'line', source: 'lines', filter: kind('transit'), layout: { 'line-join': 'round', 'line-cap': 'butt' },
     paint: { 'line-color': color, 'line-width': 3, 'line-opacity': op(0.85), 'line-dasharray': [3, 2], 'line-offset': OFF.transit } });
-  // tramos a pie: línea continua (más gruesa de cerca, para que entren las flechas)
+  // tramos a pie: puntitos, como las indicaciones a pie de cualquier mapa (v58.1). El paseo a pie recomendado es, en cambio, la línea gruesa con borde blanco de abajo
   map.addLayer({ id: 'leg-walk', type: 'line', source: 'lines', filter: kind('walk'), layout: round,
-    paint: { 'line-color': color, 'line-width': Z(hl(4.5, 6), hl(8.5, 10)), 'line-opacity': op(0.92), 'line-offset': OFF.walk } });
+    paint: { 'line-color': color, 'line-width': Z(hl(3.6, 5), hl(5.4, 7)), 'line-opacity': op(0.95), 'line-dasharray': [0.1, 1.9], 'line-offset': OFF.walk } });
   // paseos asignados: línea gruesa con borde blanco
   map.addLayer({ id: 'walk-path-casing', type: 'line', source: 'lines', filter: kind('path'), layout: round,
     paint: { 'line-color': '#fff', 'line-width': Z(hl(9.5, 13), hl(11.5, 14.5)), 'line-opacity': op(0.9), 'line-offset': OFF.path } });
@@ -226,7 +226,7 @@ function addLayers() {
       'icon-allow-overlap': true, 'icon-ignore-placement': true, 'icon-padding': 0,
       'icon-offset': ['interpolate', ['linear'], ['zoom'], 12, ['literal', [0, off[0]]], 15, ['literal', [0, off[1]]]] },
     paint: { 'icon-opacity': op(1) } });
-  arrows('arrows-walk', ['walk'], 'chev-w', 30, [2.4, 4.6]);
+  arrows('arrows-walk', ['walk'], ['concat', 'chev-', ['slice', color, 1]], 44, [1.8, 3.2]);
   arrows('arrows-path', ['path'], 'chev-w', 32, [3.3, 4.8]);
   arrows('arrows-idle', ['idlesel'], 'chev-w', 32, [0, 0]);
   arrows('arrows-thin', ['transit', 'hotel'], ['concat', 'chev-', ['slice', color, 1]], 46, [1.8, 2.4]);
@@ -361,7 +361,22 @@ function walkCoords(it) {
   return r ? r.coords : it.path.map(([lat, lng]) => [lng, lat]);
 }
 
-// Ícono de tren/metro en el medio de cada tramo en transporte (la línea es una estimación hasta conectar la API oficial)
+// Punto del medio de una línea (por largo recorrido, no por cantidad de puntos)
+function midPoint(coords) {
+  if (!coords || !coords.length) return null;
+  const at = i => ({ lng: coords[i][0], lat: coords[i][1] }), seg = [];
+  let tot = 0;
+  for (let i = 1; i < coords.length; i++) { const d = distKm(at(i - 1), at(i)); seg.push(d); tot += d; }
+  let acc = 0;
+  for (let i = 0; i < seg.length; i++) {
+    if (acc + seg[i] >= tot / 2) { const f = seg[i] ? (tot / 2 - acc) / seg[i] : 0; return [coords[i][0] + (coords[i + 1][0] - coords[i][0]) * f, coords[i][1] + (coords[i + 1][1] - coords[i][1]) * f]; }
+    acc += seg[i];
+  }
+  return coords[coords.length - 1];
+}
+// Ícono de tren/metro en el medio de cada tramo en transporte (la línea es una estimación hasta conectar la API oficial).
+// Viendo un solo día, además: los minutos de cada tramo a pie de 10 minutos o más, y los kilómetros de cada paseo a pie recomendado.
+const WALK_BADGE_MIN = 10;
 function drawBadges(plans) {
   badges.forEach(m => m.remove());
   badges = [];
@@ -378,6 +393,19 @@ function drawBadges(plans) {
     const lng = (leg.from.lng + leg.to.lng) / 2, lat = (leg.from.lat + leg.to.lat) / 2;
     badges.push(new ML.Marker({ element: el, anchor: 'center' }).setLngLat([lng, lat]).addTo(map));
   };
+  const chip = (cls, color, title, html, lngLat) => {
+    if (!lngLat) return;
+    const el = document.createElement('div');
+    el.className = cls;
+    el.style.setProperty('--c', color);
+    el.title = title;
+    el.innerHTML = html;
+    badges.push(new ML.Marker({ element: el, anchor: 'center' }).setLngLat(lngLat).addTo(map));
+  };
+  const addWalk = (leg, color) => {
+    if (!single || !leg || leg.mode !== 'walk' || leg.min < WALK_BADGE_MIN) return;
+    chip('wk-mk', color, `A pie: ${leg.min} min · ${km(leg.km)}`, `${ic('footprints', 13)}<span>${leg.min}′</span>`, midPoint(legCoords(leg)));
+  };
   for (const p of plans) {
     if (single && p.d !== UI.view) continue;
     const color = dayColor(p.d);
@@ -386,8 +414,20 @@ function drawBadges(plans) {
       if (i === 0 && hotelOf(p.d) && !single) return;   // en la vista de todos los días el hotel no se une con líneas
       if (i === p.sim.cutAt && i > 0) return;           // día cortado: entre las dos tandas no se dibuja el traslado
       add(s.leg, color);
+      addWalk(s.leg, color);
     });
-    if (single && p.sim.back) add(p.sim.back, color);
+    if (single && p.sim.back) { add(p.sim.back, color); addWalk(p.sim.back, color); }
+    // un cartelito por paseo a pie recomendado (los tramos de un mismo paseo comparten el cartelito)
+    if (single) {
+      const seen = new Set();
+      for (const s of p.sim.steps) {
+        if (s.it.cat !== 'paseo') continue;
+        const root = BY_ID[rootId(s.id)] || s.it;
+        if (seen.has(root.id)) continue;
+        seen.add(root.id);
+        chip('wk-mk tour', color, `Paseo a pie: ${root.name}`, `${ic('footprints', 13)}<span>Paseo ${km(root.km)}</span>`, midPoint(walkCoords(root)));
+      }
+    }
     // día cortado: una tijera en el medio de las dos tandas
     const ca = p.sim.cutAt;
     if (ca > 0 && p.sim.cut) {

@@ -99,6 +99,11 @@ function cityTune(cityId) {
 }
 function setMode(l, mode) {
   l.mode = mode;
+  // cuánto serían a pie (también en un tramo en transporte: se muestra «a pie serían 41 min»)
+  if (mode === 'walk' || mode === 'transit') {
+    l.walkMin = Math.max(1, Math.round(l.walkKm / WALK_SPEED * 60 * CT.walkFactor));
+    l.transitMin = Math.round(CT.transitBase + l.straight * CT.transitDetour / CT.transitSpeed * 60);   // y cuánto tardaría en transporte
+  }
   if (mode === 'walk') { l.km = l.walkKm; l.min = Math.max(1, Math.round(l.walkKm / WALK_SPEED * 60 * CT.walkFactor)); }
   else if (mode === 'train') { l.km = l.straight; l.min = l.exc ? l.exc.min : Math.round(20 + l.straight / 35 * 60); l.label = l.exc ? l.exc.label : 'tren'; }
   else { l.km = l.straight; l.min = Math.round(CT.transitBase + l.straight * CT.transitDetour / CT.transitSpeed * 60); l.label = CT.label; }
@@ -256,6 +261,32 @@ function segItem(W, k, n, a, b, L) {
     name: `${root.name} (tramo ${k} de ${n}${W.rev ? ', en sentido inverso' : ''})`, wiki: null, path, lat: p0[0], lng: p0[1], end: { lat: p1[0], lng: p1[1] },
     km: +(root.km * share).toFixed(2), visit: Math.max(5, Math.round(root.visit * share)) });
 }
+// Orden de los lugares pegados a una punta de la caminata (se visitan antes de arrancar o después de terminar): el recorrido más corto que
+// termina en esa punta (antes) o que sale de ella (después). Antes iban «de más lejos a más cerca» y hacían zigzag (en «Le Marais» sobraba 1 km).
+// Hasta MAX_TIDY lugares se prueban todos los órdenes (con poda); con más queda «de más lejos a más cerca», como siempre. Si empatan, gana ese orden.
+const MAX_TIDY = 7;
+const tidyCache = new Map();
+function tidyGroup(ids, P, before) {
+  const to = id => distKm(BY_ID[id], { lat: P[0], lng: P[1] });
+  const base = ids.slice().sort((a, b) => (before ? to(b) - to(a) : to(a) - to(b)));
+  if (ids.length < 2 || ids.length > MAX_TIDY) return base;
+  const key = `${P[0]},${P[1]}|${before ? 'a' : 'd'}|${ids.join(',')}`;
+  const hit = tidyCache.get(key); if (hit) return hit;
+  const d = (a, b) => distKm(BY_ID[a], BY_ID[b]);
+  const total = o => { let n = before ? 0 : to(o[0]); for (let i = 1; i < o.length; i++) n += d(o[i - 1], o[i]); return n + (before ? to(o[o.length - 1]) : 0); };
+  let best = base, bestLen = total(base);
+  const walk = (o, left, len) => {
+    if (len >= bestLen - 1e-9) return;   // ya no puede mejorar al mejor
+    if (!left.length) { const n = len + (before ? to(o[o.length - 1]) : 0); if (n < bestLen - 1e-9) { best = o; bestLen = n; } return; }
+    for (let i = 0; i < left.length; i++) {
+      const id = left[i], step = o.length ? d(o[o.length - 1], id) : (before ? 0 : to(id));
+      walk([...o, id], [...left.slice(0, i), ...left.slice(i + 1)], len + step);
+    }
+  };
+  walk([], ids, 0);
+  tidyCache.set(key, best);
+  return best;
+}
 // Cadena de una caminata con sus paradas: [tramo, parada, tramo, parada, tramo]
 function chainFor(W, stops) {
   if (!stops.length) return [W.id];
@@ -267,15 +298,15 @@ function chainFor(W, stops) {
   }
   if (L - cursor >= MIN_SEG_KM) raw.push({ seg: [cursor, L] });
   // lo que está pegado al principio de la caminata va justo antes de ella, y lo pegado al final, justo después
-  // (los otros lugares cercanos a esa punta se hacen antes o después, de más lejos a más cerca)
+  // (los otros lugares cercanos a esa punta se hacen antes o después, por el recorrido más corto: ver tidyGroup)
   const P0 = W.path[0], P1 = W.path[W.path.length - 1];
-  const dTo = (id, P) => distKm(BY_ID[id], { lat: P[0], lng: P[1] });
+  const tidy = (rs, P, before) => tidyGroup(rs.map(r => r.id), P, before).map(id => ({ id }));
   const fs = raw.findIndex(r => r.seg);
-  if (fs < 0) raw.sort((a, b) => dTo(b.id, P0) - dTo(a.id, P0));
+  if (fs < 0) raw.splice(0, raw.length, ...tidy(raw, P0, true));
   else {
     const ls = raw.length - 1 - [...raw].reverse().findIndex(r => r.seg);
-    if (fs > 1) raw.splice(0, fs, ...raw.slice(0, fs).sort((a, b) => dTo(b.id, P0) - dTo(a.id, P0)));
-    if (raw.length - ls > 2) raw.splice(ls + 1, raw.length - ls - 1, ...raw.slice(ls + 1).sort((a, b) => dTo(a.id, P1) - dTo(b.id, P1)));
+    if (fs > 1) raw.splice(0, fs, ...tidy(raw.slice(0, fs), P0, true));
+    if (raw.length - ls > 2) raw.splice(ls + 1, raw.length - ls - 1, ...tidy(raw.slice(ls + 1), P1, false));
   }
   const segs = raw.filter(r => r.seg);
   if (!segs.length) return [...raw.map(r => r.id), W.id];
@@ -460,9 +491,11 @@ export function quickRouteKm(ids, hotel) { return quickRoute(ids, hotel).km; }
 const memo = new Map();
 export function planDay(ids, ctx) {
   const key = ids.join(',') + '|' + JSON.stringify(ctx.fixed) + '|' + JSON.stringify(ctx.outside) + '|' + JSON.stringify(ctx.after || {}) + '|' + (ctx.hotel ? ctx.hotel.lat + ',' + ctx.hotel.lng : '') + (ctx.startPos ? '@' + ctx.startPos.lat.toFixed(4) + ',' + ctx.startPos.lng.toFixed(4) : '') +
-    '|' + ctx.profile.fitness + ctx.profile.priority + '|' + JSON.stringify(ctx.prefs) + '|' + ctx.wd + ctx.month + '|' + (ctx.startMin || 0) + '|' + (ctx.endMax == null ? '' : ctx.endMax) + '|L' + (ctx.limitMax == null ? '' : ctx.limitMax) + '|' + JSON.stringify(ctx.cut || null) + '|' + (ctx.city || '') + '|' + getVersion();
+    '|' + ctx.profile.fitness + ctx.profile.priority + '|' + ctx.wd + ctx.month + '|' + (ctx.startMin || 0) + '|' + (ctx.endMax == null ? '' : ctx.endMax) + '|L' + (ctx.limitMax == null ? '' : ctx.limitMax) + '|' + JSON.stringify(ctx.cut || null) + '|' + (ctx.city || '') + '|' + getVersion();
   if (memo.has(key)) return memo.get(key);
-  const r = orderDay(ids, ctx);
+  // Lo que el usuario elige a mano para un tramo («Ir a pie» / «Usar transporte público») cambia ese tramo, no el orden del día:
+  // si entrara en el cálculo, el plan se reordenaba para esquivar justo el tramo que acababa de elegir (v58.1)
+  const r = orderDay(ids, ctx.prefs && Object.keys(ctx.prefs).length ? { ...ctx, prefs: {} } : ctx);
   if (memo.size > 400) memo.clear();
   memo.set(key, r);
   return r;

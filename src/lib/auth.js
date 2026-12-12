@@ -55,6 +55,7 @@ const TEXT = {
   weak_password: 'La contraseña no es lo bastante segura: usá al menos 8 caracteres.',
   same_password: 'Elegí una contraseña distinta de la anterior.',
   bad_code: 'El código no es correcto o ya venció. Revisalo o pedí uno nuevo.',
+  code_format: 'Escribí el código de 6 números que te mandamos por correo.',
   invalid_credentials: 'El correo o la contraseña no son correctos.',
   email_not_confirmed: 'Todavía no confirmaste tu correo. Te mandamos un código para hacerlo.',
   user_exists: 'Ya hay una cuenta con ese correo. Ingresá o recuperá tu contraseña.',
@@ -151,7 +152,7 @@ export function createAuth({ url = SUPABASE_URL, key = SUPABASE_KEY, storage = d
     async confirmSignUp({ email, code }) {
       const em = cleanEmail(email), cd = normCode(code);
       if (!validEmail(em)) return fail('bad_email');
-      if (!cd) return fail('bad_code');
+      if (!cd) return fail('code_format');   // vacío o sin 6 números: se avisa cómo se escribe, no que «venció»
       return run(async c => {
         const { error } = await c.verifyOtp({ email: em, token: cd, type: 'signup' });
         if (error) return fail(mapError(error));
@@ -191,7 +192,7 @@ export function createAuth({ url = SUPABASE_URL, key = SUPABASE_KEY, storage = d
     async verifyRecoveryCode({ email, code }) {
       const em = cleanEmail(email), cd = normCode(code);
       if (!validEmail(em)) return fail('bad_email');
-      if (!cd) return fail('bad_code');
+      if (!cd) return fail('code_format');   // vacío o sin 6 números: se avisa cómo se escribe, no que «venció»
       return run(async c => {
         const { error } = await c.verifyOtp({ email: em, token: cd, type: 'recovery' });
         if (error) return fail(mapError(error));
