@@ -100,7 +100,11 @@ export function parseHorario(texto) {
 }
 
 // «fee» y «charge» de OpenStreetMap → { ticket, price }. price = null cuando se cobra pero no se sabe cuánto. null = no hay datos útiles.
-const MONEDAS = { EUR: ['EUR', '€'], CZK: ['CZK', 'Kč', 'Kc'], GBP: ['GBP', '£'] };
+const MONEDAS = {
+  EUR: ['EUR', '€'], CZK: ['CZK', 'Kč', 'Kc'], GBP: ['GBP', '£'],
+  HUF: ['HUF', 'Ft'], TRY: ['TRY', '₺', 'TL'], PLN: ['PLN', 'zł', 'zl'], RON: ['RON', 'lei', 'leu'], BAM: ['BAM', 'KM'], CHF: ['CHF', 'Fr', 'SFr'],
+  DKK: ['DKK', 'kr'], SEK: ['SEK', 'kr'], NOK: ['NOK', 'kr'], ISK: ['ISK', 'kr'],
+};
 export function parseCobro(tags, moneda) {
   if (!tags) return null;
   const fee = String(tags.fee || '').toLowerCase().trim();
@@ -109,8 +113,8 @@ export function parseCobro(tags, moneda) {
   if (fee !== 'yes' && !charge) return null;
   let price = null;
   if (charge) {
-    const m = /(\d+(?:[.,]\d{1,2})?)\s*([A-Za-zÀ-ž€£]{1,4})?/.exec(charge) || [];
-    const antes = /([A-Z]{3}|€|£)\s*(\d+(?:[.,]\d{1,2})?)/.exec(charge);
+    const m = /(\d+(?:[.,]\d{1,2})?)\s*([A-Za-zÀ-ž€£₺$¥]{1,4})?/.exec(charge) || [];
+    const antes = /([A-Z]{3}|€|£|₺|\$)\s*(\d+(?:[.,]\d{1,2})?)/.exec(charge);
     const num = antes ? antes[2] : m[1], mon = antes ? antes[1] : m[2];
     const propias = MONEDAS[moneda] || [moneda];
     if (num && (!mon || propias.some(x => x.toLowerCase() === mon.toLowerCase()))) price = +num.replace(',', '.');

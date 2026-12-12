@@ -1,8 +1,9 @@
-// Las 13 ciudades del importador: centro, radio de búsqueda, idioma local, mínimos de fama y tope de lugares.
+// Las ciudades del importador (13 en la v57, 63 desde la v58): centro, radio de búsqueda, idioma local, mínimos de fama y tope de lugares.
 // lng/lat: centro de la ciudad · km: radio · lang: idioma local (los nombres salen en español y, si no hay, en éste y recién después en inglés)
 // alias: cómo se llama la ciudad en los nombres de Wikidata («Iglesia de San Moisès (Venecia)» pierde el «(Venecia)»)
 // dl: mínimo de idiomas de Wikipedia con que se baja de Wikidata (bajo, para poder elegir después) · minSl: piso al elegir (menos que eso es ruido)
 // tope: lugares como máximo contando los escritos a mano (120 las grandes; en las chicas el piso corta antes: entre 30 y 50)
+// nivel: cuánto más caro (>1) o barato (<1) es el lugar que el resto de Europa occidental; solo mueve los precios ESTIMADOS por tipo (nunca un dato de OpenStreetMap)
 // excluir: lugares que se revisaron a mano y no sirven (hoteles que figuran como monumento, lo que ya no existe, estadios de barrio…), por su número de Wikidata.
 export const CIUDADES = [
   { id: 'madrid',    nombre: 'Madrid',    lng: -3.7038, lat: 40.4168, km: 8,   lang: 'es', alias: ['Madrid'], dl: 6, minSl: 7, tope: 120, existente: true,
@@ -26,4 +27,73 @@ export const CIUDADES = [
     excluir: ['Q1706629'] },                                         // monumento a Stalin (ya no existe)
   { id: 'viena',     nombre: 'Viena',     lng: 16.3738, lat: 48.2082, km: 9,   lang: 'de', alias: ['Viena', 'Vienna', 'Wien'], dl: 7, minSl: 9, tope: 120, existente: true, excluir: [] },
   { id: 'salzburgo', nombre: 'Salzburgo', lng: 13.0450, lat: 47.8000, km: 6,   lang: 'de', alias: ['Salzburgo', 'Salzburg'], dl: 4, minSl: 5, tope: 40, existente: false, excluir: [] },
+  // ---- v58: 50 ciudades más (Londres ya tenía lugares escritos a mano; las demás son nuevas) ----
+  // nivel: cuánto más caro o barato que el precio base (estimado a ojo: 1 = como el resto de Europa occidental); solo mueve las estimaciones por tipo, nunca un dato de OpenStreetMap.
+  { id: 'londres',   nombre: 'Londres',   lng: -0.1276, lat: 51.5072, km: 10.5, lang: 'en', alias: ['Londres', 'London'], dl: 8, minSl: 10, tope: 120, existente: true, nivel: 1.1, excluir: [] },
+  { id: 'amsterdam', nombre: 'Ámsterdam', lng: 4.8936,  lat: 52.3732, km: 6,    lang: 'nl', alias: ['Ámsterdam', 'Amsterdam'], dl: 4, minSl: 6, tope: 120, existente: false, nivel: 1.4, excluir: [] },
+  { id: 'florencia', nombre: 'Florencia', lng: 11.2558, lat: 43.7731, km: 5.5,  lang: 'it', alias: ['Florencia', 'Florence', 'Firenze'], dl: 4, minSl: 6, tope: 120, existente: false, nivel: 1.4, excluir: [] },
+  { id: 'budapest',  nombre: 'Budapest',  lng: 19.0500, lat: 47.4979, km: 8,    lang: 'hu', alias: ['Budapest'], dl: 4, minSl: 6, tope: 120, existente: false, nivel: 0.8, excluir: [] },
+  { id: 'estambul',  nombre: 'Estambul',  lng: 28.9740, lat: 41.0200, km: 10,   lang: 'tr', alias: ['Estambul', 'Istanbul', 'İstanbul', 'Constantinopla'], dl: 6, minSl: 8, tope: 120, existente: false, nivel: 1.2, excluir: [] },
+  { id: 'edimburgo', nombre: 'Edimburgo', lng: -3.1883, lat: 55.9533, km: 6,    lang: 'en', alias: ['Edimburgo', 'Edinburgh'], dl: 4, minSl: 6, tope: 120, existente: false, nivel: 1.1, excluir: [] },
+  { id: 'atenas',    nombre: 'Atenas',    lng: 23.7300, lat: 37.9750, km: 7,    lang: 'en', alias: ['Atenas', 'Athens'], dl: 4, minSl: 6, tope: 120, existente: false, nivel: 1.2, excluir: [] },   // lang en: los nombres griegos salen en alfabeto griego
+  { id: 'sevilla',   nombre: 'Sevilla',   lng: -5.9930, lat: 37.3860, km: 6,    lang: 'es', alias: ['Sevilla', 'Seville'], dl: 4, minSl: 6, tope: 120, existente: false, nivel: 1.0, excluir: [] },
+  { id: 'oporto',    nombre: 'Oporto',    lng: -8.6120, lat: 41.1460, km: 6,    lang: 'pt', alias: ['Oporto', 'Porto'], dl: 4, minSl: 6, tope: 120, existente: false, nivel: 0.9, excluir: [] },
+  { id: 'copenhague', nombre: 'Copenhague', lng: 12.5683, lat: 55.6761, km: 8,  lang: 'da', alias: ['Copenhague', 'Copenhagen', 'København'], dl: 4, minSl: 6, tope: 120, existente: false, nivel: 1.5, excluir: [] },
+  { id: 'estocolmo', nombre: 'Estocolmo', lng: 18.0700, lat: 59.3250, km: 11,   lang: 'sv', alias: ['Estocolmo', 'Stockholm'], dl: 4, minSl: 6, tope: 120, existente: false, nivel: 1.4, excluir: [] },
+  { id: 'cracovia',  nombre: 'Cracovia',  lng: 19.9370, lat: 50.0614, km: 6,    lang: 'pl', alias: ['Cracovia', 'Kraków', 'Krakow', 'Cracow'], dl: 4, minSl: 6, tope: 120, existente: false, nivel: 0.6, excluir: [] },
+  { id: 'dubrovnik', nombre: 'Dubrovnik', lng: 18.1080, lat: 42.6410, km: 4,    lang: 'hr', alias: ['Dubrovnik'], dl: 3, minSl: 5, tope: 50, existente: false, nivel: 1.4, excluir: [] },
+  { id: 'dublin',    nombre: 'Dublín',    lng: -6.2600, lat: 53.3440, km: 6,    lang: 'en', alias: ['Dublín', 'Dublin'], dl: 4, minSl: 6, tope: 120, existente: false, nivel: 1.2, excluir: [] },
+  { id: 'brujas',    nombre: 'Brujas',    lng: 3.2247,  lat: 51.2090, km: 2.5,  lang: 'nl', alias: ['Brujas', 'Bruges', 'Brugge'], dl: 3, minSl: 5, tope: 50, existente: false, nivel: 1.0, excluir: [] },
+  { id: 'napoles',   nombre: 'Nápoles',   lng: 14.2550, lat: 40.8450, km: 7,    lang: 'it', alias: ['Nápoles', 'Naples', 'Napoli'], dl: 4, minSl: 6, tope: 120, existente: false, nivel: 0.9, excluir: [] },
+  { id: 'granada',   nombre: 'Granada',   lng: -3.5940, lat: 37.1760, km: 4,    lang: 'es', alias: ['Granada'], dl: 3, minSl: 5, tope: 50, existente: false, nivel: 1.2, excluir: [] },
+  { id: 'bruselas',  nombre: 'Bruselas',  lng: 4.3600,  lat: 50.8500, km: 6,    lang: 'fr', alias: ['Bruselas', 'Brussels', 'Bruxelles'], dl: 4, minSl: 6, tope: 120, existente: false, nivel: 1.0, excluir: [] },
+  { id: 'lucerna',   nombre: 'Lucerna',   lng: 8.3071,  lat: 47.0502, km: 3.5,  lang: 'de', alias: ['Lucerna', 'Lucerne', 'Luzern'], dl: 3, minSl: 5, tope: 50, existente: false, nivel: 1.5, excluir: [] },
+  { id: 'valencia',  nombre: 'Valencia',  lng: -0.3700, lat: 39.4699, km: 6,    lang: 'es', alias: ['Valencia', 'València'], dl: 4, minSl: 6, tope: 120, existente: false, nivel: 0.9, excluir: [] },
+  { id: 'tallin',    nombre: 'Tallin',    lng: 24.7453, lat: 59.4370, km: 5,    lang: 'et', alias: ['Tallin', 'Tallinn'], dl: 3, minSl: 5, tope: 50, existente: false, nivel: 0.9, excluir: [] },
+  { id: 'split',     nombre: 'Split',     lng: 16.4402, lat: 43.5081, km: 3.5,  lang: 'hr', alias: ['Split'], dl: 3, minSl: 5, tope: 50, existente: false, nivel: 0.9, excluir: [] },
+  { id: 'estrasburgo', nombre: 'Estrasburgo', lng: 7.7500, lat: 48.5839, km: 4.5, lang: 'fr', alias: ['Estrasburgo', 'Strasbourg', 'Straßburg'], dl: 3, minSl: 5, tope: 50, existente: false, nivel: 0.9, excluir: [] },
+  { id: 'bolonia',   nombre: 'Bolonia',   lng: 11.3426, lat: 44.4938, km: 4.5,  lang: 'it', alias: ['Bolonia', 'Bologna'], dl: 4, minSl: 6, tope: 120, existente: false, nivel: 0.8, excluir: [] },
+  { id: 'verona',    nombre: 'Verona',    lng: 10.9916, lat: 45.4384, km: 4,    lang: 'it', alias: ['Verona'], dl: 3, minSl: 5, tope: 50, existente: false, nivel: 0.9, excluir: [] },
+  { id: 'bergen',    nombre: 'Bergen',    lng: 5.3280,  lat: 60.3950, km: 6,    lang: 'nb', alias: ['Bergen'], dl: 3, minSl: 5, tope: 50, existente: false, nivel: 1.3, excluir: [] },
+  { id: 'reikiavik', nombre: 'Reikiavik', lng: -21.9330, lat: 64.1470, km: 5,   lang: 'is', alias: ['Reikiavik', 'Reykjavik', 'Reykjavík'], dl: 3, minSl: 5, tope: 50, existente: false, nivel: 1.5, excluir: [] },
+  { id: 'lavaleta',  nombre: 'La Valeta', lng: 14.5120, lat: 35.9010, km: 3.5,  lang: 'mt', alias: ['La Valeta', 'Valletta'], dl: 3, minSl: 5, tope: 50, existente: false, nivel: 0.8, excluir: [] },
+  { id: 'lyon',      nombre: 'Lyon',      lng: 4.8330,  lat: 45.7640, km: 5.5,  lang: 'fr', alias: ['Lyon'], dl: 4, minSl: 6, tope: 120, existente: false, nivel: 0.9, excluir: [] },
+  { id: 'zurich',    nombre: 'Zúrich',    lng: 8.5400,  lat: 47.3730, km: 5.5,  lang: 'de', alias: ['Zúrich', 'Zurich', 'Zürich'], dl: 4, minSl: 6, tope: 120, existente: false, nivel: 1.6, excluir: [] },
+  { id: 'sansebastian', nombre: 'San Sebastián', lng: -1.9900, lat: 43.3200, km: 4, lang: 'es', alias: ['San Sebastián', 'San Sebastian', 'Donostia'], dl: 3, minSl: 5, tope: 50, existente: false, nivel: 1.0, excluir: [] },
+  { id: 'burdeos',   nombre: 'Burdeos',   lng: -0.5750, lat: 44.8400, km: 5,    lang: 'fr', alias: ['Burdeos', 'Bordeaux'], dl: 4, minSl: 6, tope: 120, existente: false, nivel: 0.9, excluir: [] },
+  { id: 'palermo',   nombre: 'Palermo',   lng: 13.3562, lat: 38.1156, km: 8,    lang: 'it', alias: ['Palermo'], dl: 4, minSl: 6, tope: 120, existente: false, nivel: 0.8, excluir: [] },
+  { id: 'gante',     nombre: 'Gante',     lng: 3.7250,  lat: 51.0540, km: 3.5,  lang: 'nl', alias: ['Gante', 'Ghent', 'Gent'], dl: 3, minSl: 5, tope: 50, existente: false, nivel: 0.9, excluir: [] },
+  { id: 'liubliana', nombre: 'Liubliana', lng: 14.5058, lat: 46.0511, km: 4,    lang: 'sl', alias: ['Liubliana', 'Ljubljana'], dl: 3, minSl: 5, tope: 50, existente: false, nivel: 0.8, excluir: [] },
+  { id: 'varsovia',  nombre: 'Varsovia',  lng: 21.0150, lat: 52.2300, km: 9,    lang: 'pl', alias: ['Varsovia', 'Warsaw', 'Warszawa'], dl: 4, minSl: 6, tope: 120, existente: false, nivel: 0.6, excluir: [] },
+  { id: 'hamburgo',  nombre: 'Hamburgo',  lng: 9.9900,  lat: 53.5450, km: 8,    lang: 'de', alias: ['Hamburgo', 'Hamburg'], dl: 4, minSl: 6, tope: 120, existente: false, nivel: 1.0, excluir: [] },
+  { id: 'oslo',      nombre: 'Oslo',      lng: 10.7300, lat: 59.9200, km: 8,    lang: 'nb', alias: ['Oslo'], dl: 4, minSl: 6, tope: 120, existente: false, nivel: 1.6, excluir: [] },
+  { id: 'helsinki',  nombre: 'Helsinki',  lng: 24.9384, lat: 60.1699, km: 6,    lang: 'fi', alias: ['Helsinki', 'Helsingfors'], dl: 4, minSl: 6, tope: 120, existente: false, nivel: 1.2, excluir: [] },
+  { id: 'malaga',    nombre: 'Málaga',    lng: -4.4200, lat: 36.7200, km: 4.5,  lang: 'es', alias: ['Málaga', 'Malaga'], dl: 3, minSl: 5, tope: 50, existente: false, nivel: 0.9, excluir: [] },
+  { id: 'siena',     nombre: 'Siena',     lng: 11.3308, lat: 43.3188, km: 2.5,  lang: 'it', alias: ['Siena'], dl: 3, minSl: 5, tope: 50, existente: false, nivel: 1.0, excluir: [] },
+  { id: 'riga',      nombre: 'Riga',      lng: 24.1052, lat: 56.9496, km: 4,    lang: 'lv', alias: ['Riga'], dl: 3, minSl: 5, tope: 50, existente: false, nivel: 0.8, excluir: [] },
+  { id: 'gdansk',    nombre: 'Gdansk',    lng: 18.6350, lat: 54.3750, km: 7.5,  lang: 'pl', alias: ['Gdansk', 'Gdańsk', 'Danzig'], dl: 3, minSl: 5, tope: 50, existente: false, nivel: 0.6, excluir: [] },
+  { id: 'bucarest',  nombre: 'Bucarest',  lng: 26.1000, lat: 44.4350, km: 7,    lang: 'ro', alias: ['Bucarest', 'Bucharest', 'București'], dl: 4, minSl: 6, tope: 120, existente: false, nivel: 0.5, excluir: [] },
+  { id: 'innsbruck', nombre: 'Innsbruck', lng: 11.3940, lat: 47.2680, km: 5,    lang: 'de', alias: ['Innsbruck'], dl: 3, minSl: 5, tope: 50, existente: false, nivel: 1.1, excluir: [] },
+  { id: 'marsella',  nombre: 'Marsella',  lng: 5.3720,  lat: 43.2960, km: 6,    lang: 'fr', alias: ['Marsella', 'Marseille'], dl: 4, minSl: 6, tope: 120, existente: false, nivel: 0.8, excluir: [] },
+  { id: 'vilna',     nombre: 'Vilna',     lng: 25.2850, lat: 54.6870, km: 4,    lang: 'lt', alias: ['Vilna', 'Vilnius'], dl: 3, minSl: 5, tope: 50, existente: false, nivel: 0.7, excluir: [] },
+  { id: 'sarajevo',  nombre: 'Sarajevo',  lng: 18.4200, lat: 43.8570, km: 5.5,  lang: 'bs', alias: ['Sarajevo'], dl: 3, minSl: 5, tope: 50, existente: false, nivel: 0.5, excluir: [] },
+  { id: 'colonia',   nombre: 'Colonia',   lng: 6.9583,  lat: 50.9413, km: 6,    lang: 'de', alias: ['Colonia', 'Cologne', 'Köln'], dl: 4, minSl: 6, tope: 120, existente: false, nivel: 0.9, excluir: [] },
+  { id: 'kotor',     nombre: 'Kotor',     lng: 18.7712, lat: 42.4247, km: 6,    lang: 'hr', alias: ['Kotor', 'Cattaro'], dl: 3, minSl: 4, tope: 50, existente: false, nivel: 0.7, excluir: [] },
 ];
+
+// Moneda en la que el importador lee los montos de OpenStreetMap y cómo llegan a la app.
+// La app muestra euros (libras en el Reino Unido y coronas en Praga). Un monto en otra moneda se pasa a euros con un cambio APROXIMADO (aEur) y queda marcado como estimado;
+// el euro, la libra y la corona checa no pasan por ahí. Croacia, Montenegro, Estonia, Letonia, Lituania, Malta, Eslovenia, Irlanda, Grecia y Finlandia usan el euro.
+const MONEDA = {
+  praga: { moneda: 'CZK', fx: 25 },
+  londres: { moneda: 'GBP', fx: 0.85 }, edimburgo: { moneda: 'GBP', fx: 0.85 },
+  budapest: { moneda: 'HUF', aEur: 0.0025 }, estambul: { moneda: 'TRY', aEur: 0.02 },
+  copenhague: { moneda: 'DKK', aEur: 0.134 }, estocolmo: { moneda: 'SEK', aEur: 0.09 },
+  cracovia: { moneda: 'PLN', aEur: 0.235 }, varsovia: { moneda: 'PLN', aEur: 0.235 }, gdansk: { moneda: 'PLN', aEur: 0.235 },
+  bergen: { moneda: 'NOK', aEur: 0.087 }, oslo: { moneda: 'NOK', aEur: 0.087 },
+  reikiavik: { moneda: 'ISK', aEur: 0.0069 },
+  lucerna: { moneda: 'CHF', aEur: 1.07 }, zurich: { moneda: 'CHF', aEur: 1.07 },
+  bucarest: { moneda: 'RON', aEur: 0.196 }, sarajevo: { moneda: 'BAM', aEur: 0.511 },
+};
+// { moneda: la de los montos de OpenStreetMap, fx: factor de los precios estimados (moneda de la app × nivel de la ciudad), aEur: de la moneda local a euros (0 = ya está en la de la app) }
+export const monedaDe = c => { const m = MONEDA[c.id] || { moneda: 'EUR' }; return { moneda: m.moneda, fx: (m.fx || 1) * (c.nivel || 1), aEur: m.aEur || 0 }; };

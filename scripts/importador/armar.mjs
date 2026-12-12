@@ -161,7 +161,10 @@ export function aFila({ fila, tipo }, ciudad, clases, osm) {
   const h = el && parseHorario(el.t.opening_hours);
   if (h) ({ open, close, closed } = h); else marcas = 'h' + marcas;
   const c = el && parseCobro(el.t, ciudad.moneda || 'EUR');
-  if (c && c.price != null) price = c.price;
+  if (c && c.price != null) {
+    if (ciudad.aEur && c.price > 0) { price = Math.max(1, Math.round(c.price * ciudad.aEur)); marcas = marcas.replace('v', 'pv'); }   // monto en otra moneda: pasado a euros a ojo, así que queda como estimado
+    else price = c.price;
+  }
   else if (c && c.ticket === false) price = 0;
   else { if (c && c.ticket && !price) price = Math.round(5 * (ciudad.fx || 1)); marcas = marcas.replace('v', 'pv'); }
   if (T.meal) marcas += 'm';

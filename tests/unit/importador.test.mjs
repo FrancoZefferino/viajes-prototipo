@@ -253,4 +253,48 @@ t(tipoDe(F('Monumento a la Paz', ['Q11']), CL) === 'monumento', 'tipo: (control)
 t(['Gedenkstätte Berliner Mauer', 'Memoriale della Shoah', 'Národní památník na Vítkově', 'Memorial de Auschwitz', 'Mémorial de la Shoah', 'Denkmal für die ermordeten Juden'].every(n => tipoDe(F(n, ['Q1', 'Q11']), CL) === 'monumento'), 'tipo: un memorial con museo (nombre de memorial) → monumento', ['Gedenkstätte Berliner Mauer', 'Memoriale della Shoah', 'Národní památník na Vítkově'].map(n => tipoDe(F(n, ['Q1', 'Q11']), CL)));
 t(tipoDe(F('Gliptoteca de Múnich', ['Q1', 'Q11']), CL) === 'museo' && tipoDe(F('Palacio de Velázquez', ['Q1', 'Q11']), CL) === 'museo', 'tipo: (control) la Gliptoteca y el Palacio de Velázquez siguen siendo museos');
 
+// ---------- v58 · 63 ciudades: monedas distintas del euro, nivel de precios y etapa «clases» acumulativa ----------
+const { CIUDADES, monedaDe } = await import('../../scripts/importador/ciudades.mjs');
+const { clasesFaltantes, unirClases } = await import('../../scripts/importador/descargar.mjs');
+t(CIUDADES.length === 63 && new Set(CIUDADES.map(c => c.id)).size === 63, 'ciudades: son 63 y ninguna se repite', CIUDADES.length);
+const malasC = CIUDADES.filter(c => !(/^[a-z]+$/.test(c.id) && c.nombre && c.lng > -25 && c.lng < 30 && c.lat > 34 && c.lat < 66 && c.km >= 2 && c.km <= 12 && typeof c.lang === 'string' && /^[a-z]{2}$/.test(c.lang) && Array.isArray(c.alias) && c.alias.includes(c.nombre) && c.dl >= 3 && c.minSl >= c.dl && [40, 50, 120].includes(c.tope) && Array.isArray(c.excluir) && (c.nivel === undefined || (c.nivel >= 0.4 && c.nivel <= 2))));
+t(malasC.length === 0, 'ciudades: cada una trae centro en Europa, radio de 2 a 12 km, idioma, alias con su nombre, pisos de idiomas coherentes, tope y nivel de precios razonable', malasC.map(c => c.id));
+t(CIUDADES.filter(c => c.existente).map(c => c.id).sort().join() === 'barcelona,berlin,lisboa,londres,madrid,munich,paris,praga,roma,venecia,viena', 'ciudades: las que ya tenían lugares escritos a mano (incluida Londres) están marcadas', CIUDADES.filter(c => c.existente).map(c => c.id).join());
+const gen2 = CIUDADES.filter(c => !c.existente).map(c => c.id).sort().join(), id13 = ['milan', 'niza', 'salzburgo'];
+t(id13.every(i => gen2.split(',').includes(i)) && CIUDADES.filter(c => c.tope >= 100).length >= 35, 'ciudades: Milán, Niza y Salzburgo siguen sin lugares a mano y hay unas 35 o más ciudades grandes (tope 120)');
+t(eq(monedaDe(CIUDADES.find(c => c.id === 'praga')), { moneda: 'CZK', fx: 25, aEur: 0 }), 'moneda: Praga sigue en coronas con el mismo factor (nada cambia en las ciudades que ya estaban)', monedaDe(CIUDADES.find(c => c.id === 'praga')));
+t(['madrid', 'barcelona', 'berlin', 'munich', 'roma', 'milan', 'venecia', 'lisboa', 'paris', 'niza', 'viena', 'salzburgo'].every(i => eq(monedaDe(CIUDADES.find(c => c.id === i)), { moneda: 'EUR', fx: 1, aEur: 0 })), 'moneda: las 12 ciudades de euros de la v57 siguen con precio base 1 (no se mueve ningún precio ya publicado)');
+const mB = monedaDe(CIUDADES.find(c => c.id === 'budapest')), mZ = monedaDe(CIUDADES.find(c => c.id === 'zurich')), mL = monedaDe(CIUDADES.find(c => c.id === 'londres')), mE = monedaDe(CIUDADES.find(c => c.id === 'edimburgo')), mD = monedaDe(CIUDADES.find(c => c.id === 'dubrovnik'));
+t(mB.moneda === 'HUF' && mB.aEur > 0 && mB.fx === 0.8, 'moneda: Budapest lee forintes, los pasa a euros y su nivel de precios es 0,8', mB);
+t(mZ.moneda === 'CHF' && mZ.aEur > 1 && mZ.fx === 1.6, 'moneda: Zúrich lee francos suizos (valen más que el euro) y es de las más caras', mZ);
+t(mL.moneda === 'GBP' && mE.moneda === 'GBP' && mL.aEur === 0 && Math.abs(mL.fx - 0.85 * 1.1) < 1e-9 && mE.fx === mL.fx, 'moneda: Londres y Edimburgo van en libras (sin pasar por euros) con nivel 1,1', [mL, mE]);
+t(mD.moneda === 'EUR' && mD.aEur === 0 && mD.fx === 1.4, 'moneda: Dubrovnik (Croacia usa el euro) va en euros con nivel 1,4', mD);
+t(CIUDADES.every(c => { const m = monedaDe(c); return m.fx > 0 && m.aEur >= 0 && (m.aEur > 0) === !['EUR', 'GBP', 'CZK'].includes(m.moneda); }), 'moneda: todo lo que no es euro, libra ni corona se pasa a euros con un cambio aproximado (y solo eso)', CIUDADES.filter(c => (monedaDe(c).aEur > 0) === ['EUR', 'GBP', 'CZK'].includes(monedaDe(c).moneda)).map(c => c.id));
+
+t(eq(parseCobro({ fee: 'yes', charge: '2800 HUF' }, 'HUF'), { ticket: true, price: 2800 }) && eq(parseCobro({ fee: 'yes', charge: '4000 Ft' }, 'HUF'), { ticket: true, price: 4000 }), 'cobro: forintes (HUF o Ft)');
+t(eq(parseCobro({ fee: 'yes', charge: '60 zł' }, 'PLN'), { ticket: true, price: 60 }) && eq(parseCobro({ fee: 'yes', charge: 'PLN 25' }, 'PLN'), { ticket: true, price: 25 }), 'cobro: eslotis (zł o PLN)');
+t(eq(parseCobro({ fee: 'yes', charge: 'CHF 25' }, 'CHF'), { ticket: true, price: 25 }) && eq(parseCobro({ fee: 'yes', charge: '120 kr' }, 'NOK'), { ticket: true, price: 120 }) && eq(parseCobro({ fee: 'yes', charge: '95 SEK' }, 'SEK'), { ticket: true, price: 95 }) && eq(parseCobro({ fee: 'yes', charge: '110 DKK' }, 'DKK'), { ticket: true, price: 110 }), 'cobro: francos suizos y coronas noruegas, suecas y danesas');
+t(eq(parseCobro({ fee: 'yes', charge: '12 EUR' }, 'HUF'), { ticket: true, price: null }) && eq(parseCobro({ fee: 'yes', charge: '9 USD' }, 'TRY'), { ticket: true, price: null }), 'cobro: un monto en otra moneda que la local no se toma como si fuera local (queda desconocido)');
+t(eq(parseCobro({ fee: 'yes', charge: '150 ₺' }, 'TRY'), { ticket: true, price: 150 }) && eq(parseCobro({ fee: 'yes', charge: '40 lei' }, 'RON'), { ticket: true, price: 40 }) && eq(parseCobro({ fee: 'yes', charge: '10 KM' }, 'BAM'), { ticket: true, price: 10 }), 'cobro: liras turcas, lei rumanos y marcos bosnios');
+
+const lugarOk = { fila: F('Castillo de Buda', ['Q2']), tipo: 'castillo' };
+const cb = { id: 'budapest', nombre: 'Budapest', ...monedaDe(CIUDADES.find(c => c.id === 'budapest')) };
+const rB = aFila(lugarOk, cb, CL, [{ t: { opening_hours: 'Tu-Su 10:00-18:00', fee: 'yes', charge: '4000 HUF' } }]);
+t(rB[10] === 10 && /p/.test(rB[12]) && !/h/.test(rB[12]), 'importar: 4000 forintes se guardan como 10 € y el precio queda marcado como estimado (el cambio es aproximado)', rB);
+t(aFila(lugarOk, cb, CL, [{ t: { fee: 'yes', charge: '100 HUF' } }])[10] === 1, 'importar: un cobro chiquito nunca se vuelve gratis por el redondeo (mínimo 1 €)');
+const rG = aFila(lugarOk, cb, CL, [{ t: { fee: 'no' } }]);
+t(rG[10] === 0 && !/p/.test(rG[12]), 'importar: «fee=no» sigue siendo gratis y seguro (sin marca de estimado)', rG);
+const rS = aFila(lugarOk, cb, CL, null);
+t(rS[10] === Math.round(TIPOS.castillo.price * 0.8) && /h/.test(rS[12]) && /p/.test(rS[12]), 'importar: sin datos de OpenStreetMap el precio es el del tipo por el nivel de la ciudad (Budapest 0,8)', rS[10]);
+const rM = aFila(lugarOk, { id: 'madrid', nombre: 'Madrid', fx: 1, moneda: 'EUR' }, CL, [{ t: { fee: 'yes', charge: '12 EUR' } }]);
+t(rM[10] === 12 && !/p/.test(rM[12]), 'importar: (control) en euros el monto de OpenStreetMap se usa tal cual y no queda como estimado', rM);
+
+const previo = { clases: { Q1: { es: 'museo', en: 'museum', tops: ['Q33506'] }, Q2: { es: 'sin madre', en: 'x', tops: [] } }, cuenta: { Q1: 5, Q2: 1 } };
+t(eq(clasesFaltantes(['Q1', 'Q3', 'Q2', 'Q4'], previo), ['Q3', 'Q4']), 'clases: solo se consultan las que todavía no se conocen (también las que ya se consultaron y no tienen madre)', clasesFaltantes(['Q1', 'Q3', 'Q2', 'Q4'], previo));
+t(clasesFaltantes(['Q1', 'Q2'], null).length === 2 && clasesFaltantes(['Q1'], { clases: {} }).length === 1 && clasesFaltantes([], previo).length === 0, 'clases: sin archivo previo se consultan todas; sin clases nuevas, ninguna');
+const unido = unirClases(previo, { Q3: { es: 'castillo', en: 'castle', tops: ['Q23413'] }, Q1: { es: 'OTRO', en: 'x', tops: ['Q9'] } }, { Q1: 2, Q3: 4 });
+t(unido.clases.Q1.es === 'museo' && eq(unido.clases.Q1.tops, ['Q33506']) && unido.clases.Q3.es === 'castillo' && eq(unido.clases.Q2, previo.clases.Q2), 'clases: lo que ya se sabía no cambia aunque llegue otro dato (así las ciudades ya publicadas quedan igual) y lo nuevo se suma');
+t(unido.cuenta.Q1 === 7 && unido.cuenta.Q3 === 4 && unido.cuenta.Q2 === 1 && unido.tops.length > 5, 'clases: el conteo se acumula y se conservan las clases madre', unido.cuenta);
+t(unirClases(null, { Q3: { es: 'x', en: 'y', tops: [] } }, { Q3: 1 }).clases.Q3.es === 'x', 'clases: sin archivo previo se arranca de lo nuevo');
+
 done();
