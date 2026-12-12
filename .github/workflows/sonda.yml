@@ -15,4 +15,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node --version
-      - run: node scripts/importador/sonda.mjs
+      - run: node scripts/importador/sonda2.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw
+          path: raw/
+          retention-days: 3
