@@ -1,6 +1,6 @@
 name: Sonda de datos abiertos
 # Temporal (rama importador). Se dispara cambiando scripts/importador/ejecutar.txt: ahí se escriben las etapas a correr
-# (wikidata, clases, osm). Lo que no se vuelve a bajar se recupera de la rama importador-datos.
+# (una por línea: wikidata, clases, osm, y opcionalmente las ciudades). Lo que no se vuelve a bajar se recupera de la rama importador-datos.
 on:
   push:
     branches: [importador]
@@ -25,9 +25,10 @@ jobs:
         env:
           TIEMPO_PEDIDO: '60000'
         run: |
-          for e in $(cat scripts/importador/ejecutar.txt); do
-            echo "##### etapa $e"
-            node scripts/importador/descargar.mjs $e || echo "la etapa $e falló"
-            git add raw && git commit -q -m "etapa $e" || echo "nada nuevo"
+          while read -r linea; do
+            [ -z "$linea" ] && continue
+            echo "##### etapa: $linea"
+            node scripts/importador/descargar.mjs $linea || echo "la etapa «$linea» falló"
+            git add raw && git commit -q -m "etapa $linea" || echo "nada nuevo"
             git push -q --force origin importador-datos || true
-          done
+          done < scripts/importador/ejecutar.txt
