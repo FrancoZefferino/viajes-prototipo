@@ -1,47 +1,33 @@
 name: Sonda de datos abiertos
-# Temporal (rama importador): baja los datos abiertos de las 13 ciudades y los guarda en la rama importador-datos para poder trabajarlos sin red.
+# Temporal (rama importador). Se dispara cambiando scripts/importador/ejecutar.txt: ahí se escriben las etapas a correr
+# (wikidata, clases, osm). Lo que no se vuelve a bajar se recupera de la rama importador-datos.
 on:
   push:
     branches: [importador]
-    paths: ['scripts/importador/**', '.github/workflows/sonda.yml']
-  workflow_dispatch:
+    paths: ['scripts/importador/ejecutar.txt']
 permissions:
   contents: write
 jobs:
   sonda:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
-      - run: node --version
-      - name: Preparar git
+      - name: Recuperar lo ya descargado y preparar la rama de datos
         run: |
           git config user.name "belanco-importador"
           git config user.email "actions@users.noreply.github.com"
-          git checkout --orphan importador-datos
-          git rm -rf --cached . > /dev/null 2>&1 || true
-      - name: Wikidata (lugares)
-        run: node scripts/importador/descargar.mjs wikidata
-      - name: Guardar lugares
-        if: always()
-        run: |
-          git add raw && git commit -q -m "lugares de Wikidata" || echo "nada nuevo"
-          git push -q --force origin importador-datos || true
-      - name: Wikidata (clases)
-        continue-on-error: true
-        run: node scripts/importador/descargar.mjs clases
-      - name: Guardar clases
-        if: always()
-        run: |
-          git add raw && git commit -q -m "clases de Wikidata" || echo "nada nuevo"
-          git push -q origin importador-datos || true
-      - name: OpenStreetMap (horarios, entradas)
-        continue-on-error: true
+          if git fetch -q origin importador-datos 2>/dev/null; then git checkout FETCH_HEAD -- raw; fi
+          git checkout -q --orphan importador-datos
+          git rm -rq --cached . || true
+          mkdir -p raw
+      - name: Etapas
         env:
           TIEMPO_PEDIDO: '60000'
-        run: node scripts/importador/descargar.mjs osm
-      - name: Guardar OpenStreetMap
-        if: always()
         run: |
-          git add raw && git commit -q -m "datos de OpenStreetMap" || echo "nada nuevo"
-          git push -q origin importador-datos || true
+          for e in $(cat scripts/importador/ejecutar.txt); do
+            echo "##### etapa $e"
+            node scripts/importador/descargar.mjs $e || echo "la etapa $e falló"
+            git add raw && git commit -q -m "etapa $e" || echo "nada nuevo"
+            git push -q --force origin importador-datos || true
+          done
