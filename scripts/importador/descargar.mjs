@@ -35,13 +35,20 @@ SELECT ?item ?label ?desEs ?desEn ?coord ?sl ?enTitle ?esTitle ?img ?classes WHE
   SERVICE wikibase:label { bd:serviceParam wikibase:language "es,en,de,it,pt,cs,fr". ?item rdfs:label ?label . }
 }`;
 
-// Wikidata: de cada clase concreta (p. ej. «basílica menor»), su nombre y de cuáles clases madre (TOPS) desciende.
-export const sparqlClases = (clases, tops) => `
-SELECT ?k ?kEs ?kEn ?top WHERE {
+// Wikidata: nombre (es / en) de cada clase concreta, p. ej. «basílica menor».
+export const sparqlNombresClases = clases => `
+SELECT ?k ?kEs ?kEn WHERE {
   VALUES ?k { ${clases.map(q => 'wd:' + q).join(' ')} }
   OPTIONAL { ?k rdfs:label ?kEs FILTER(LANG(?kEs) = "es") }
   OPTIONAL { ?k rdfs:label ?kEn FILTER(LANG(?kEn) = "en") }
-  OPTIONAL { VALUES ?top { ${tops.map(q => 'wd:' + q).join(' ')} } ?k wdt:P279* ?top }
+}`;
+
+// Wikidata: de cuáles clases madre (TOPS) desciende cada clase concreta (se sube una sola vez por clase y después se filtra).
+export const sparqlAncestros = (clases, tops) => `
+SELECT ?k ?anc WHERE {
+  VALUES ?k { ${clases.map(q => 'wd:' + q).join(' ')} }
+  ?k wdt:P279* ?anc .
+  FILTER(?anc IN (${tops.map(q => 'wd:' + q).join(', ')}))
 }`;
 
 // Nombre en inglés de cada clase madre (para comprobar que los números están bien).
@@ -87,10 +94,16 @@ async function pedir(url, opts = {}, intentos = 4) {
   }
   return { ok: false, ms: 0, txt: '' };
 }
-const sparql = async q => {
-  const r = await pedir('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), { headers: { Accept: 'application/sparql-results+json' } });
-  return r.ok ? { ...r, json: JSON.parse(r.txt) } : r;
+const sparql = async (q, intentos = 3) => {
+  for (let i = 1; i <= intentos; i++) {
+    const r = await pedir('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), { headers: { Accept: 'application/sparql-results+json' } }, 1);
+    if (r.ok) { try { return { ...r, json: JSON.parse(r.txt) }; } catch (e) { console.log(`  intento ${i}: respuesta cortada (${r.txt.length} caracteres)`); } }
+    await sleep(6000 * i);
+  }
+  return { ok: false };
 };
+// De OpenStreetMap solo se guarda lo que el importador usa.
+const ETIQUETAS = ['name', 'opening_hours', 'fee', 'charge', 'website', 'contact:website', 'wheelchair', 'tourism', 'historic', 'amenity', 'leisure', 'building', 'shop', 'wikipedia'];
 const ESPEJOS = [
   'https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
   'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter',
@@ -107,47 +120,59 @@ async function overpass(q, hasta) {
 }
 
 async function main() {
-  const [etapa, ...quiero] = process.argv.slice(2);   // etapa: wikidata | osm
+  const [etapa, ...quiero] = process.argv.slice(2);   // etapa: wikidata | clases | osm
   const ciudades = CIUDADES.filter(c => !quiero.length || quiero.includes(c.id));
   mkdirSync('raw', { recursive: true });
   if (etapa === 'wikidata') await wikidata(ciudades);
+  else if (etapa === 'clases') await clases(ciudades);
   else if (etapa === 'osm') await osm(ciudades);
-  else { console.log('Uso: node descargar.mjs wikidata|osm [ciudad …]'); process.exit(2); }
+  else { console.log('Uso: node descargar.mjs wikidata|clases|osm [ciudad …]'); process.exit(2); }
 }
 
 async function wikidata(ciudades) {
   console.log('=== Wikidata: lugares de', ciudades.length, 'ciudades');
-  const todas = new Map();
   for (const c of ciudades) {
     const r = await sparql(sparqlLugares(c));
     if (!r.ok) { console.log(c.id.padEnd(10), 'FALLÓ'); continue; }
     const filas = filasLugares(r.json);
     writeFileSync(`raw/${c.id}.wd.json`, JSON.stringify(filas));
-    for (const f of filas) for (const k of f.clases) todas.set(k, (todas.get(k) || 0) + 1);
     console.log(c.id.padEnd(10), String(filas.length).padStart(5), 'lugares', String(r.ms).padStart(6), 'ms', filas.length >= 2500 ? '(TOPE)' : '');
-    await sleep(5000);
-  }
-
-  console.log('\n=== Wikidata: clases (' + todas.size + ') y de cuáles madres descienden');
-  const clases = [...todas.keys()];
-  const mapa = {};
-  for (let i = 0; i < clases.length; i += 250) {
-    const r = await sparql(sparqlClases(clases.slice(i, i + 250), TOPS));
-    if (!r.ok) { console.log('clases: FALLÓ el tramo', i); continue; }
-    for (const b of r.json.results.bindings) {
-      const k = qDe(val(b.k));
-      const o = (mapa[k] = mapa[k] || { es: undefined, en: undefined, tops: [] });
-      o.es = o.es || val(b.kEs); o.en = o.en || val(b.kEn);
-      const t = qDe(val(b.top)); if (t && !o.tops.includes(t)) o.tops.push(t);
-    }
     await sleep(4000);
   }
-  writeFileSync('raw/clases.json', JSON.stringify({ tops: TOPS, clases: mapa, cuenta: Object.fromEntries(todas) }));
+}
+
+async function clases(ciudades) {
+  const cuenta = new Map();
+  for (const c of ciudades) {
+    if (!existsSync(`raw/${c.id}.wd.json`)) continue;
+    for (const f of JSON.parse(readFileSync(`raw/${c.id}.wd.json`, 'utf8'))) for (const k of f.clases) cuenta.set(k, (cuenta.get(k) || 0) + 1);
+  }
+  const lista = [...cuenta.keys()];
+  console.log('=== Wikidata: ' + lista.length + ' clases distintas · nombres y clases madre');
+  const mapa = {};
+  for (let i = 0; i < lista.length; i += 300) {
+    const r = await sparql(sparqlNombresClases(lista.slice(i, i + 300)));
+    if (!r.ok) { console.log('nombres: FALLÓ el tramo', i); continue; }
+    for (const b of r.json.results.bindings) { const k = qDe(val(b.k)); const o = (mapa[k] = mapa[k] || { es: undefined, en: undefined, tops: [] }); o.es = o.es || val(b.kEs); o.en = o.en || val(b.kEn); }
+    await sleep(3000);
+  }
+  let fallos = 0;
+  for (let i = 0; i < lista.length; i += 100) {
+    const r = await sparql(sparqlAncestros(lista.slice(i, i + 100), TOPS));
+    if (!r.ok) { fallos++; console.log('madres: FALLÓ el tramo', i); continue; }
+    for (const b of r.json.results.bindings) {
+      const k = qDe(val(b.k)), t = qDe(val(b.anc));
+      const o = (mapa[k] = mapa[k] || { es: undefined, en: undefined, tops: [] });
+      if (!o.tops.includes(t)) o.tops.push(t);
+    }
+    await sleep(2000);
+  }
+  writeFileSync('raw/clases.json', JSON.stringify({ tops: TOPS, clases: mapa, cuenta: Object.fromEntries(cuenta) }));
   const nom = await sparql(sparqlNombres(TOPS));
   const nombres = {};
   if (nom.ok) for (const b of nom.json.results.bindings) nombres[qDe(val(b.q))] = val(b.l);
   writeFileSync('raw/tops.json', JSON.stringify(nombres));
-  console.log('clases con madre:', Object.values(mapa).filter(o => o.tops.length).length, 'de', Object.keys(mapa).length);
+  console.log('clases con alguna madre:', Object.values(mapa).filter(o => o.tops.length).length, 'de', Object.keys(mapa).length, '· tramos fallidos:', fallos);
 }
 
 async function osm(ciudades) {
@@ -162,7 +187,11 @@ async function osm(ciudades) {
     if (!r.ok) { console.log(c.id.padEnd(10), 'OpenStreetMap no respondió'); continue; }
     const els = r.json.elements || [];
     const por = {};
-    for (const e of els) { const q = e.tags && e.tags.wikidata; if (!q) continue; (por[q] = por[q] || []).push({ t: e.tags, lat: e.lat || (e.center && e.center.lat), lng: e.lon || (e.center && e.center.lon) }); }
+    for (const e of els) {
+      const q = e.tags && e.tags.wikidata; if (!q) continue;
+      const t = {}; for (const k of ETIQUETAS) if (e.tags[k] !== undefined) t[k] = e.tags[k];
+      (por[q] = por[q] || []).push({ t, lat: e.lat || (e.center && e.center.lat), lng: e.lon || (e.center && e.center.lon) });
+    }
     writeFileSync(`raw/${c.id}.osm.json`, JSON.stringify(por));
     const n = k => Object.values(por).filter(a => a.some(x => x.t[k])).length;
     console.log(c.id.padEnd(10), 'con datos:', String(Object.keys(por).length).padStart(4), '· horario', String(n('opening_hours')).padStart(3), '· entrada', String(n('fee') + n('charge')).padStart(3), '· web', String(n('website') + n('contact:website')).padStart(3), '·', Math.round((Date.now() - t0) / 1000) + ' s', r.base.replace('https://', '').split('/')[0]);

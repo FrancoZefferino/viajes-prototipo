@@ -14,27 +14,35 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node --version
-      - name: Wikidata (lugares, clases)
-        run: node scripts/importador/descargar.mjs wikidata
-      - name: Guardar lo de Wikidata en la rama importador-datos
+      - name: Preparar git
         run: |
-          set -e
           git config user.name "belanco-importador"
           git config user.email "actions@users.noreply.github.com"
           git checkout --orphan importador-datos
           git rm -rf --cached . > /dev/null 2>&1 || true
-          find . -mindepth 1 -maxdepth 1 ! -name raw ! -name .git -exec rm -rf {} +
-          git add raw
-          git commit -q -m "datos crudos de Wikidata $(date -u +%F-%H%M)"
-          git push -q --force origin importador-datos
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+      - name: Wikidata (lugares)
+        run: node scripts/importador/descargar.mjs wikidata
+      - name: Guardar lugares
+        if: always()
+        run: |
+          git add raw && git commit -q -m "lugares de Wikidata" || echo "nada nuevo"
+          git push -q --force origin importador-datos || true
+      - name: Wikidata (clases)
+        continue-on-error: true
+        run: node scripts/importador/descargar.mjs clases
+      - name: Guardar clases
+        if: always()
+        run: |
+          git add raw && git commit -q -m "clases de Wikidata" || echo "nada nuevo"
+          git push -q origin importador-datos || true
       - name: OpenStreetMap (horarios, entradas)
         continue-on-error: true
         env:
           TIEMPO_PEDIDO: '60000'
         run: node scripts/importador/descargar.mjs osm
-      - name: Guardar lo de OpenStreetMap
+      - name: Guardar OpenStreetMap
         if: always()
         run: |
-          git add raw
-          git commit -q -m "datos crudos de OpenStreetMap $(date -u +%F-%H%M)" || echo "nada nuevo"
+          git add raw && git commit -q -m "datos de OpenStreetMap" || echo "nada nuevo"
           git push -q origin importador-datos || true
