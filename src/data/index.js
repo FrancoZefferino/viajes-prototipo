@@ -10,6 +10,21 @@ import * as PRAGA from './praga.js';
 import * as VIENA from './viena.js';
 import * as LISBOA from './lisboa.js';
 import * as MUNICH from './munich.js';
+import { genPlaces } from './make.js';
+// Lugares que bajó el importador (scripts/importador) de Wikidata y OpenStreetMap: se suman, al final de cada categoría, a los escritos a mano.
+import { GEN as G_PARIS } from './gen/paris.js';
+import { GEN as G_ROMA } from './gen/roma.js';
+import { GEN as G_MADRID } from './gen/madrid.js';
+import { GEN as G_BARCELONA } from './gen/barcelona.js';
+import { GEN as G_VENECIA } from './gen/venecia.js';
+import { GEN as G_BERLIN } from './gen/berlin.js';
+import { GEN as G_PRAGA } from './gen/praga.js';
+import { GEN as G_VIENA } from './gen/viena.js';
+import { GEN as G_LISBOA } from './gen/lisboa.js';
+import { GEN as G_MUNICH } from './gen/munich.js';
+import { GEN as G_MILAN } from './gen/milan.js';
+import { GEN as G_NIZA } from './gen/niza.js';
+import { GEN as G_SALZBURGO } from './gen/salzburgo.js';
 import { getRoute } from '../lib/routing.js';
 import { distKm } from '../lib/utils.js';
 import { ic } from '../lib/icons.js';
@@ -48,18 +63,24 @@ const WALK_ORDER = ['w-sena', 'w-trocadero', 'w-montmartre', 'w-islas', 'w-pasaj
 const paris = [...W_PARIS].sort((a, b) => WALK_ORDER.indexOf(a.id) - WALK_ORDER.indexOf(b.id));
 
 // Datos de cada ciudad: lugares (el orden de la lista = importancia) y caminatas recomendadas
+// Dentro de cada categoría, primero van los escritos a mano (los de mayor importancia, a ojo) y después los importados, del más al menos famoso.
+const con = (mano, gen) => [...mano, ...genPlaces(gen)];
 const DATA = {
-  paris: { places: P_PARIS, walks: paris },
-  roma: { places: P_ROMA, walks: W_ROMA },
+  paris: { places: con(P_PARIS, G_PARIS), walks: paris },
+  roma: { places: con(P_ROMA, G_ROMA), walks: W_ROMA },
   londres: { places: P_LONDRES, walks: W_LONDRES },
-  madrid: { places: MADRID.PLACES, walks: MADRID.WALKS },
-  barcelona: { places: BARCELONA.PLACES, walks: BARCELONA.WALKS },
-  venecia: { places: VENECIA.PLACES, walks: VENECIA.WALKS },
-  berlin: { places: BERLIN.PLACES, walks: BERLIN.WALKS },
-  praga: { places: PRAGA.PLACES, walks: PRAGA.WALKS },
-  viena: { places: VIENA.PLACES, walks: VIENA.WALKS },
-  lisboa: { places: LISBOA.PLACES, walks: LISBOA.WALKS },
-  munich: { places: MUNICH.PLACES, walks: MUNICH.WALKS },
+  madrid: { places: con(MADRID.PLACES, G_MADRID), walks: MADRID.WALKS },
+  barcelona: { places: con(BARCELONA.PLACES, G_BARCELONA), walks: BARCELONA.WALKS },
+  venecia: { places: con(VENECIA.PLACES, G_VENECIA), walks: VENECIA.WALKS },
+  berlin: { places: con(BERLIN.PLACES, G_BERLIN), walks: BERLIN.WALKS },
+  praga: { places: con(PRAGA.PLACES, G_PRAGA), walks: PRAGA.WALKS },
+  viena: { places: con(VIENA.PLACES, G_VIENA), walks: VIENA.WALKS },
+  lisboa: { places: con(LISBOA.PLACES, G_LISBOA), walks: LISBOA.WALKS },
+  munich: { places: con(MUNICH.PLACES, G_MUNICH), walks: MUNICH.WALKS },
+  // Ciudades nuevas: solo con lo importado (sin caminatas ni excursiones escritas)
+  milan: { places: genPlaces(G_MILAN), walks: [] },
+  niza: { places: genPlaces(G_NIZA), walks: [] },
+  salzburgo: { places: genPlaces(G_SALZBURGO), walks: [] },
 };
 
 // Las caminatas recomendadas se tratan como un lugar más: empiezan en el primer punto y terminan en el último

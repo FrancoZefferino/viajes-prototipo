@@ -4,7 +4,8 @@
 // que vale igual desde Uruguay, París o Londres. Para mostrar se sigue usando la hora local de la ciudad.
 // =====================================================================
 export const TZ = { paris: 'Europe/Paris', roma: 'Europe/Rome', londres: 'Europe/London', madrid: 'Europe/Madrid', barcelona: 'Europe/Madrid', venecia: 'Europe/Rome', berlin: 'Europe/Berlin',
-  praga: 'Europe/Prague', viena: 'Europe/Vienna', lisboa: 'Europe/Lisbon', munich: 'Europe/Berlin' };
+  praga: 'Europe/Prague', viena: 'Europe/Vienna', lisboa: 'Europe/Lisbon', munich: 'Europe/Berlin',
+  milan: 'Europe/Rome', niza: 'Europe/Paris', salzburgo: 'Europe/Vienna' };
 export const tzOf = city => TZ[city] || null;
 const pad = n => String(n).padStart(2, '0');
 const DTF = {};

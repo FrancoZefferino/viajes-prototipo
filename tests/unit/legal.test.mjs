@@ -16,6 +16,10 @@ t(A.includes('© openrouteservice.org by HeiGIT | Map data © OpenStreetMap cont
 t(A.includes('© MapTiler © OpenStreetMap contributors'), '52: «Acerca de» tiene el crédito de MapTiler y OpenStreetMap');
 t(/href="https:\/\/openrouteservice\.org\/?"/.test(acerca) && /href="https:\/\/www\.maptiler\.com\/copyright\/?"/.test(acerca) && /href="https:\/\/www\.openstreetmap\.org\/copyright"/.test(acerca), '52: …con enlaces a OpenRouteService, a MapTiler y a OpenStreetMap');
 t(/Wikipedia y Wikimedia Commons/.test(A), '52: los créditos que ya estaban (Wikipedia y Wikimedia Commons) siguen');
+// v57: los lugares que baja el importador salen de datos abiertos con sus licencias
+t(/Wikidata/.test(A) && /CC0/.test(A), '57: «Acerca de» acredita a Wikidata (CC0) como fuente de los lugares', A.slice(A.indexOf('Wikidata') - 80, A.indexOf('Wikidata') + 160));
+t(/horarios y entradas[^.]*OpenStreetMap[^.]*ODbL/.test(A), '57: …y que algunos horarios y entradas vienen de OpenStreetMap, con su licencia (ODbL)');
+t(/href="https:\/\/www\.wikidata\.org\/?"/.test(acerca), '57: …con enlace a Wikidata');
 
 // v56: la política dice lo que de verdad pasa con los datos (auditoría, incidencias 46 y 65)
 // ---------- servicios en Privacidad ----------

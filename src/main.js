@@ -1747,7 +1747,7 @@ function openItem(id, fly) {
     <div class="ttl"><h2>${esc(it.name)}</h2>${it.cat === 'paseo' ? '' : heartBtn(id, true)}</div>
     <div class="meta">${metaLine(it)}</div>
     ${badgesOf(it) ? `<div class="bdgs pop">${badgesOf(it)}</div>` : ''}
-    ${it.tip ? `<div class="tip">${ic('lightbulb')} <b>Recomendación:</b> ${it.tip}</div>` : ''}
+    ${it.tip ? `<div class="tip">${ic('lightbulb')} <b>${it.est ? 'Aviso' : 'Recomendación'}:</b> ${it.tip}</div>` : ''}
     <p class="desc">${it.desc}</p>
     ${fichaHtml(it)}
     <div id="popDays"></div>

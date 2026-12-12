@@ -1,0 +1,49 @@
+name: Importador de lugares
+# Se corre a mano (Actions → «Importador de lugares» → Run workflow). Baja datos abiertos de Wikidata y OpenStreetMap y los deja en la rama
+# importador-datos (carpeta raw/); la app NO cambia por correrlo: después hay que generar los archivos con
+#   git fetch origin importador-datos && git archive FETCH_HEAD | tar -x -C /ruta/vacia
+#   node scripts/importador/generar.mjs --raw /ruta/vacia/raw --out src/data/gen --informe informe.md
+# y revisar el informe antes de publicar (ver «Importador» en el README).
+# etapas: una o varias separadas por «;» — wikidata, clases, osm (y opcionalmente las ciudades: «osm berlin madrid»).
+# Lo que no se vuelve a bajar se recupera de la rama importador-datos.
+on:
+  workflow_dispatch:
+    inputs:
+      etapas:
+        description: 'Etapas separadas por ; (wikidata;clases;osm)'
+        required: true
+        default: 'wikidata;clases;osm'
+permissions:
+  contents: write
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recuperar lo ya descargado y preparar la rama de datos
+        run: |
+          git config user.name "belanco-importador"
+          git config user.email "actions@users.noreply.github.com"
+          if git fetch -q origin importador-datos 2>/dev/null; then git checkout FETCH_HEAD -- raw; fi
+          git checkout -q --orphan importador-datos
+          git rm -rq --cached . || true
+          mkdir -p raw
+      - name: Etapas
+        env:
+          TIEMPO_PEDIDO: '60000'
+          ETAPAS: ${{ inputs.etapas }}
+        run: |
+          IFS=';' read -ra LISTA <<< "$ETAPAS"
+          for linea in "${LISTA[@]}"; do
+            linea="$(echo "$linea" | xargs)"
+            [ -z "$linea" ] && continue
+            case "$linea" in
+              wikidata*|clases*|osm*) ;;
+              *) echo "etapa desconocida: $linea"; continue ;;
+            esac
+            echo "##### etapa: $linea"
+            node scripts/importador/descargar.mjs $linea || echo "la etapa «$linea» falló"
+            git add raw && git commit -q -m "etapa $linea" || echo "nada nuevo"
+            git push -q --force origin importador-datos || true
+          done

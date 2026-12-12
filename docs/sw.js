@@ -12,7 +12,7 @@
      (no se guarda, y tampoco borra nada). Nunca se guarda un error.
    · Todo lo que se guarda va atado a event.waitUntil: el teléfono no corta el guardado a la mitad.
    Los tres valores marcados con guiones bajos (versión y listas de archivos) los completa el armado (scripts/build-docs.mjs). */
-const VERSION = "56";
+const VERSION = "57";
 const ROOT = new URL('./', self.location).pathname;
 const NS = 'et:' + ROOT + ':';                       // todo lo guardado por esta app lleva este prefijo (incluye la ruta)
 const SHELL = NS + 'shell-' + VERSION;               // lo propio de esta versión
@@ -30,10 +30,10 @@ const FILES = [
  "manifest.webmanifest",
  "logo-splash.png",
  "fonts/plus-jakarta-sans-latin-wght-normal.woff2",
- "style.css?v=56",
+ "style.css?v=57",
  "vendor/maplibre-gl.css?v=5.6.0",
  "vendor/maplibre-gl.js?v=5.6.0",
- "app.js?v=56",
+ "app.js?v=57",
  "fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2",
  "legal/acerca.html",
  "legal/datos.js",

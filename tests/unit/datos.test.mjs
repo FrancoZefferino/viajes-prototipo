@@ -1,0 +1,82 @@
+// v57 · Los datos de TODAS las ciudades (escritos a mano + importados): sin repetidos, con lo mínimo que la app necesita,
+// los importados después de los escritos a mano en cada categoría, y el armado automático anda en cada ciudad (también las nuevas).
+import { t, done } from './fakeenv.mjs';
+const D = await import('../../src/data/index.js');
+const { CITIES } = await import('../../src/data/cities.js');
+const { TZ } = await import('../../src/lib/tz.js');
+const { autoPlan } = await import('../../src/lib/autoplan.js');
+const { normalizar } = await import('../../scripts/importador/armar.mjs');
+const ready = CITIES.filter(c => c.ready);
+const km = (a, b) => { const R = 6371, r = x => x * Math.PI / 180, h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+const HM = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+t(['milan', 'niza', 'salzburgo'].every(id => ready.some(c => c.id === id)), 'ciudades: Milán, Niza y Salzburgo están en la lista');
+t(ready.every(c => TZ[c.id]), 'ciudades: todas tienen su zona horaria', ready.filter(c => !TZ[c.id]).map(c => c.id));
+t(ready.every(c => c.center && c.viewbox && c.cc && c.wikiWord && c.blurb), 'ciudades: todas tienen centro, caja de búsqueda, país, palabra de Wikipedia y descripción', ready.filter(c => !(c.center && c.viewbox && c.cc && c.wikiWord && c.blurb)).map(c => c.id));
+
+// ---------- ids únicos en toda la app ----------
+const todos = ready.flatMap(c => D.cityItems(c.id));
+const ids = new Map();
+for (const it of todos) ids.set(it.id, (ids.get(it.id) || 0) + 1);
+t([...ids.values()].every(n => n === 1), 'ids: ningún lugar repetido entre ciudades ni dentro de una', [...ids].filter(([, n]) => n > 1).map(([i]) => i).slice(0, 10));
+
+// ---------- cada lugar trae lo que la app necesita ----------
+const malos = [];
+for (const c of ready) for (const it of D.cityItems(c.id)) {
+  if (it.cat === 'paseo') continue;
+  const f = [];
+  if (!D.CATS[it.cat]) f.push('categoría');
+  if (typeof it.name !== 'string' || it.name.length < 2) f.push('nombre');
+  if (!Number.isFinite(it.lat) || !Number.isFinite(it.lng)) f.push('coordenadas');
+  else if (it.cat !== 'excursion' && km({ lat: c.center[1], lng: c.center[0] }, it) > 20) f.push('lejos (' + Math.round(km({ lat: c.center[1], lng: c.center[0] }, it)) + ' km)');
+  if (!HM.test(it.open) || !HM.test(it.close) || it.open >= it.close) f.push('horario ' + it.open + '-' + it.close);
+  if (!Array.isArray(it.closed) || it.closed.some(d => !(d >= 0 && d <= 6))) f.push('días cerrados');
+  if (!(it.visit >= 5 && it.visit <= 600)) f.push('visita ' + it.visit);
+  if (!(it.price >= 0) || it.ticket !== (it.price > 0)) f.push('precio/entrada ' + it.price + '/' + it.ticket);
+  if (typeof it.desc !== 'string' || it.desc.length < 5) f.push('descripción');
+  if (f.length) malos.push(c.id + ' · ' + it.id + ' · ' + f.join(', '));
+}
+t(malos.length === 0, 'datos: todos los lugares tienen categoría, nombre, coordenadas cerca de su ciudad, horario válido, visita, precio y descripción', malos.slice(0, 12));
+
+// ---------- los importados ----------
+const gen = todos.filter(it => it.id.startsWith('wd-'));
+t(gen.length > 800, 'importados: se cargaron los de las 13 ciudades', gen.length);
+t(gen.every(it => /^wd-Q\d+$/.test(it.id) && /estimad/.test(it.tip) && (it.wiki === null || /^[^ ]+$/.test(it.wiki))), 'importados: id estable de Wikidata, el consejo avisa lo estimado y el artículo no tiene espacios', gen.filter(it => !(/^wd-Q\d+$/.test(it.id) && /estimad/.test(it.tip) && (it.wiki === null || /^[^ ]+$/.test(it.wiki)))).map(it => it.id).slice(0, 5));
+t(gen.every(it => !/^[A-Za-z ,'-]+ (in|of) [A-Z]/.test(it.desc) || /[ñáéíóú]/.test(it.desc)), 'importados: las descripciones no están en inglés', gen.filter(it => /^[A-Za-z ,'-]+ (in|of) [A-Z]/.test(it.desc) && !/[ñáéíóú]/.test(it.desc)).map(it => it.desc).slice(0, 5));
+
+for (const c of ready) {
+  const its = D.cityItems(c.id), mano = its.filter(it => !it.id.startsWith('wd-') && it.cat !== 'paseo'), imp = its.filter(it => it.id.startsWith('wd-'));
+  if (!imp.length) continue;
+  // dentro de cada categoría, los importados van después de todos los escritos a mano (la lista es el orden de importancia)
+  const mal = [];
+  for (const cat of Object.keys(D.CATS)) {
+    const ult = its.map((it, i) => (it.cat === cat && !it.id.startsWith('wd-') ? i : -1)).reduce((a, b) => Math.max(a, b), -1);
+    const prim = its.findIndex(it => it.cat === cat && it.id.startsWith('wd-'));
+    if (prim >= 0 && ult > prim) mal.push(cat);
+  }
+  t(mal.length === 0, `${c.id}: los importados van al final de cada categoría (después de los escritos a mano)`, mal);
+  // no repetir lo que ya estaba escrito a mano
+  const rep = [];
+  for (const g of imp) for (const m of mano) {
+    const a = normalizar(g.name), b = normalizar(m.name), [co, la] = a.length <= b.length ? [a, b] : [b, a];
+    if (km(g, m) < 0.25 && co.length >= 5 && (' ' + la + ' ').includes(' ' + co + ' ')) rep.push(g.name + ' = ' + m.name);
+    else if (g.wiki && m.wiki && normalizar(g.wiki) === normalizar(m.wiki)) rep.push(g.name + ' = ' + m.name + ' (mismo artículo)');
+  }
+  t(rep.length === 0, `${c.id}: ningún importado repite uno escrito a mano`, rep.slice(0, 6));
+  const total = mano.filter(it => it.cat !== 'excursion').length + imp.length;
+  const chica = ['niza', 'salzburgo'].includes(c.id);
+  t(chica ? total >= 30 && total <= 50 : total >= 100 && total <= 125, `${c.id}: ${total} lugares (${chica ? 'entre 30 y 50' : 'cerca de 120'})`, total);
+}
+
+// ---------- el armado automático anda en todas las ciudades ----------
+for (const c of ready) {
+  D.setCityData(c.id);
+  const dates = ['2027-03-01', '2027-03-02', '2027-03-03'];
+  const t0 = Date.now();
+  const r = autoPlan({ slots: [], start: dates[0], dates, days: 3, perDay: { monumento: 3, museo: 2, parque: 1, tienda: 0, excursion: 0 }, pace: 'normal', hotel: null, maxMs: 1200, center: { lat: c.center[1], lng: c.center[0] } });
+  const ms = Date.now() - t0, usados = r.assign.map(x => x.id);
+  t(r.assign.length >= 9 && new Set(usados).size === usados.length && usados.every(id => D.BY_ID[id] && D.BY_ID[id].city === c.id), `${c.id}: el armado de 3 días propone ${r.assign.length} lugares, sin repetir y todos de la ciudad (${ms} ms)`, [r.assign.length, usados.length, new Set(usados).size]);
+  t(ms < 4000, `${c.id}: el armado no se pasa de tiempo`, ms);
+}
+D.setCityData('paris');
+done();
