@@ -1,4 +1,4 @@
-# Belanco — prototipo v14 (11 ciudades)
+# Belanco — prototipo v57 (14 ciudades)
 
 App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lugar, la app calcula el mejor recorrido de cada día y te dice si conviene caminar o tomar transporte.
 
@@ -17,6 +17,17 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
+
+## Qué hay de nuevo en la v57 (hasta 120 lugares por ciudad, importados de datos abiertos)
+
+Cada ciudad grande pasa de unos 30–40 lugares escritos a mano a **120** (contando los escritos a mano, que siguen primero en cada categoría) y entran **3 ciudades nuevas: Milán, Niza y Salzburgo**. Niza y Salzburgo son chicas: tienen 30 y 34 para no llenarse de ruido. Londres queda como estaba (no estaba en la lista). No cambia el motor de armado (`autoplan.js`, `optimizer.js`, `prefs.js`), ni el Modo Viaje, ni el diseño.
+
+- **De dónde salen.** `scripts/importador/` baja de **Wikidata** (dominio público, CC0) lo que está cerca del centro de cada ciudad y tiene artículo en varios idiomas de Wikipedia, lo clasifica (castillo, iglesia, museo, palacio, torre, puente, plaza, parque, ruinas, monumento, muralla, isla, colina, playa, cementerio, café o mercado, calle, casco antiguo) y, para algunos lugares, toma horario y precio de **OpenStreetMap** (licencia ODbL: está citado en «Acerca de»). Se corre a mano desde GitHub (Actions → «Importador de lugares») y deja los datos en la rama `importador-datos`; `node scripts/importador/generar.mjs --raw … --out src/data/gen --informe informe.md` arma los archivos de `src/data/gen/` y un informe para revisar. La app no usa internet para esto: los lugares viajan dentro de la app.
+- **El orden es la importancia.** Dentro de cada categoría van primero los escritos a mano y después los importados, de más a menos importante (idiomas de Wikipedia × un peso por tipo: un castillo o una catedral pesan más que un estadio o una calle). El armado automático usa ese orden.
+- **Qué es estimado.** Wikidata no trae horarios ni precios. Cuando OpenStreetMap no los tiene (la mayoría), se estiman por tipo de lugar y la ficha lo avisa («Aviso: el horario, el precio y el tiempo de visita son estimados: confirmalos antes de ir»). Las descripciones salen de Wikidata en español o, si no hay, de una frase armada con el tipo («Museo de arte en Salzburgo.»); nunca en inglés.
+- **Qué se deja afuera a propósito.** Hoteles, rascacielos, bancos y bolsas, estadios que no son famosos, esculturas sueltas, cosas que ya no existen, teatros por debajo del piso de idiomas, y una lista corta por ciudad que se revisó a mano (`excluir` en `scripts/importador/ciudades.mjs`, cada número de Wikidata con su motivo).
+- **Peso.** `docs/app.js` pasa de 557 KB a 711 KB (de 197 a 237 KB comprimido); todas las ciudades viajan en el mismo archivo. Si sigue creciendo, el siguiente paso es cargar cada ciudad cuando se elige.
+- **Pruebas.** `tests/unit/importador.test.mjs` (135: horarios, clasificación, selección, nombres), `tests/unit/datos.test.mjs` (75: ids únicos, campos, horarios válidos, cantidades por ciudad, armado de 3 días en las 14 ciudades) y, en el navegador, una prueba por ciudad (mapa, ficha con aviso, plan de 4 días, velocidad).
 
 ## Qué hay de nuevo en la v56 (adjuntos, copias y textos más claros)
 

@@ -50,6 +50,7 @@ const CITY_ART = {
   paris: ['Eiffel Tower', 'Paris'], roma: ['Colosseum', 'Rome'], londres: ['Tower Bridge', 'London'], madrid: ['Palacio Real de Madrid', 'Madrid'],
   barcelona: ['Sagrada Família', 'Barcelona'], munich: ['Marienplatz', 'Munich'], berlin: ['Brandenburg Gate', 'Berlin'], venecia: ['Grand Canal (Venice)', 'Venice'],
   lisboa: ['Belém Tower', 'Lisbon'], praga: ['Charles Bridge', 'Prague'], viena: ['Schönbrunn Palace', 'Vienna'],
+  milan: ['Milan Cathedral', 'Milan'], niza: ['Promenade des Anglais', 'Nice'], salzburgo: ['Hohensalzburg Fortress', 'Salzburg'],
 };
 let CP = {};
 try { CP = JSON.parse(localStorage.getItem(CP_KEY)) || {}; } catch (e) { CP = {}; }

@@ -1,7 +1,7 @@
 // v57 · Importador de lugares: las piezas que trabajan sin internet (horarios de OpenStreetMap, estimaciones, elección y unión con los lugares escritos a mano).
 import { t, done } from './fakeenv.mjs';
 import { parseHorario, parseCobro } from '../../scripts/importador/horario.mjs';
-import { normalizar, mayuscula, tipoDe, estimar, elegir, fusionar, aFila, descripcion, TIPOS } from '../../scripts/importador/armar.mjs';
+import { normalizar, mayuscula, tipoDe, estimar, elegir, fusionar, aFila, descripcion, limpiarNombre, TIPOS } from '../../scripts/importador/armar.mjs';
 import { genPlaces } from '../../src/data/make.js';
 
 // ---------- horarios de OpenStreetMap → abre / cierra / días cerrados (0 = domingo … 6 = sábado) ----------
@@ -162,6 +162,8 @@ t(descripcion(F('X', ['Q20'], {}), 'casco', 'Salzburgo', CL) === 'Casco antiguo 
 t(TIPOS.estadio.fama >= 3 && TIPOS.estadio.tope <= 2, 'tipos: un estadio necesita mucha más fama que una plaza y no hay más de 2 por ciudad', [TIPOS.estadio.fama, TIPOS.estadio.tope]);
 r = elegir([F('Campo de Fútbol de Vallecas', ['Q10'], { q: 'Q90', sl: 30 }), F('Estadio Giuseppe Meazza', ['Q10'], { q: 'Q91', sl: 81, lat: 41 })], ciudad, CL, { minimo: 0 });
 t(r.map(x => x.fila.q).join() === 'Q91', 'elegir: un estadio de barrio con 30 idiomas queda afuera; San Siro con 81 entra', r.map(x => x.fila.q));
+r = elegir([F('Estadio de afuera', ['Q10'], { q: 'Q92', sl: 41 }), F('Estadio famoso', ['Q10'], { q: 'Q93', sl: 70, lat: 41 })], { ...ciudad, minSl: 5 }, CL, { minimo: 0 });
+t(r.map(x => x.fila.q).join() === 'Q93', 'elegir: en una ciudad chica (mínimo 5) un estadio con 41 idiomas tampoco entra: los estadios piden un mínimo propio (Red Bull Arena, en Salzburgo, se colaba)', r.map(x => x.fila.q));
 r = elegir([F('Calle A', ['Q9'], { q: 'Q70', sl: 22 }), F('Calle B', ['Q9'], { q: 'Q71', sl: 18, lat: 41 })], ciudad, CL, { minimo: 0 });
 t(r.map(x => x.fila.q).join() === 'Q70', 'elegir: una calle necesita el doble de fama que una plaza (22 sí, 18 no, con mínimo 10)', r.map(x => x.fila.q));
 r = elegir([mk(1, 50), mk(2, 8), F('Estadio X', ['Q10'], { q: 'Q80', sl: 9, lat: 42 }), F('Calle X', ['Q9'], { q: 'Q81', sl: 9, lat: 43 }), mk(7, 7)], ciudad, CL, { minimo: 4 });
@@ -172,5 +174,83 @@ r = elegir([F('Altstadt', ['Q20'], { q: 'Q95', sl: 21 }), F('Altstadt vieja', ['
 t(r.length === 1 && r[0].fila.q === 'Q95', 'elegir: un solo casco antiguo por ciudad (el más famoso)', r.map(x => x.fila.q));
 const cand = ARMAR.candidatos ? ARMAR.candidatos([mk(1, 10), mk(2, 50), mk(3, 30, ['Q4']), mk(4, 20)], CL, 2) : null;
 t(cand && cand.map(f => f.q).join() === 'Q2,Q4', 'candidatos: para pedirle horarios a OpenStreetMap solo se usan los visitables más famosos (el metro no, y con tope)', cand && cand.map(f => f.q));
+
+// ---------- segunda vuelta con los datos de las 13 ciudades ----------
+Object.assign(CL, {
+  Q23: { es: 'bolsa de valores', tops: ['Q37654'] },     // llega a «mercado» por herencia: no es un mercado para visitar
+  Q24: { es: 'banco', tops: [] },
+  Q25: { es: 'mercado cubierto', tops: ['Q330284'] },
+});
+t(tipoDe(F('Euronext Lisboa', ['Q11691']), { ...CL, Q11691: { es: 'bolsa de valores', tops: ['Q37654'] } }) === null, 'tipo: una bolsa de valores no es un mercado para comprar (Euronext Lisboa, Börse München, Bolsa de Barcelona se colaban)', tipoDe(F('Euronext Lisboa', ['Q11691']), { ...CL, Q11691: { es: 'bolsa de valores', tops: ['Q37654'] } }));
+t(tipoDe(F('BayernLB', ['Q896525', 'Q16']), { ...CL, Q896525: { es: 'Landesbank', tops: [] } }) === null, 'tipo: un banco no se ofrece aunque figure también como «atracción»');
+t(tipoDe(F('La Boquería', ['Q25']), CL) === 'comprar', 'tipo: un mercado cubierto sí es un lugar de compras');
+t(limpiarNombre('Iglesia de San Moisès (Venecia)', ['Venecia', 'Venice', 'Venezia']) === 'Iglesia de San Moisès', 'nombre: se saca la aclaración «(Venecia)» cuando es la ciudad (ya se sabe)');
+t(limpiarNombre('Bürgersaal (Munich)', ['Múnich', 'Munich']) === 'Bürgersaal' && limpiarNombre('Basílica de San Lorenzo (Milán)', ['Milán']) === 'Basílica de San Lorenzo', 'nombre: también con el nombre en otro idioma o sin tilde');
+t(limpiarNombre('Puente (Rialto)', ['Venecia']) === 'Puente (Rialto)' && limpiarNombre('Plaza Mayor', ['Madrid']) === 'Plaza Mayor', 'nombre: una aclaración que no es la ciudad se deja');
+const chica = { ...ciudad, minSl: 5, tope: 40 };
+const iglesias = Array.from({ length: 30 }, (_, i) => F('Iglesia ' + i, ['Q3'], { q: 'Q' + (300 + i), sl: 60 - i, lat: 41 + i * 0.01 }));
+r = elegir(iglesias, chica, CL, { minimo: 0 });
+t(r.length === Math.round(TIPOS.iglesia.tope * 40 / 120), 'elegir: en una ciudad chica los topes por tipo se reducen en proporción (si no, Niza sería casi puras iglesias)', [r.length, Math.round(TIPOS.iglesia.tope * 40 / 120)]);
+r = elegir(iglesias, ciudad, CL, { minimo: 0 });
+t(r.length === TIPOS.iglesia.tope, 'elegir: en una ciudad grande vale el tope entero', r.length);
+t(TIPOS.colina.tope <= 3 && TIPOS.plaza.tope <= 14, 'tipos: pocas colinas y no más de 14 plazas por ciudad', [TIPOS.colina.tope, TIPOS.plaza.tope]);
+const fCasco = { fila: F('Historisches Zentrum der Stadt Salzburg', ['Q20'], { q: 'Q1621046', es: undefined, desEs: undefined, en: 'Historic_Centre_of_the_City_of_Salzburg' }), tipo: 'casco' };
+t(genPlaces([aFila(fCasco, { id: 'salzburgo', nombre: 'Salzburgo', fx: 1 }, CL, null)])[0].name === 'Casco antiguo de Salzburgo', 'nombre: el casco antiguo sin nombre en español se llama «Casco antiguo de <ciudad>»');
+const fCasco2 = { fila: F('Distrito de Ciutat Vella', ['Q20'], { q: 'Q941385', es: 'Ciutat_Vella_(Barcelona)' }), tipo: 'casco' };
+t(genPlaces([aFila(fCasco2, { id: 'barcelona', nombre: 'Barcelona', fx: 1 }, CL, null)])[0].name === 'Distrito de Ciutat Vella', 'nombre: …pero si tiene nombre en español (artículo en es.wikipedia) se queda como está');
+const fSuf = genPlaces([aFila({ fila: F('Iglesia de San Moisès (Venecia)', ['Q3'], { q: 'Q77' }), tipo: 'iglesia' }, { id: 'venecia', nombre: 'Venecia', alias: ['Venecia', 'Venice'], fx: 1 }, CL, null)])[0];
+t(fSuf.name === 'Iglesia de San Moisès', 'compacto: el nombre sale sin «(Venecia)»', fSuf.name);
+
+// ---------- lo que ya no existe o todavía no existe ----------
+t(tipoDe(F('Museum Witt', ['Q1'], { desEn: 'former museum in Germany' }), CL) === null, 'tipo: un «antiguo museo» (ya no existe) no se ofrece', tipoDe(F('Museum Witt', ['Q1'], { desEn: 'former museum in Germany' }), CL));
+t(tipoDe(F('Casa Parda', ['Q2'], { desEs: 'edificio desaparecido de Múnich' }), CL) === null, 'tipo: ni lo «desaparecido» (descripción en español)');
+t(tipoDe(F('Tercera Travesía', ['Q8'], { desEn: 'proposed bridge in Lisbon' }), CL) === null, 'tipo: ni lo que está proyectado y no existe');
+t(tipoDe(F('Museo del Prado', ['Q1'], { desEn: 'art museum in Madrid, Spain' }), CL) === 'museo', 'tipo: (control) un museo con descripción normal sigue');
+t(tipoDe(F('Palacio Real', ['Q2'], { desEs: 'palacio antiguo de los reyes' }), CL) === 'palacio', 'tipo: (control) «antiguo» en medio de la descripción no cuenta, solo al principio');
+
+// ---------- murallas y fortificaciones no son castillos; el orden de importancia pesa por tipo ----------
+Object.assign(CL, {
+  Q26: { es: 'fortificación fronteriza', tops: ['Q57821'] },
+  Q27: { es: 'fortaleza', tops: ['Q57831', 'Q57821'] },
+  Q28: { es: 'torre fortificada', tops: ['Q12518', 'Q57821'] },
+});
+t(tipoDe(F('Muro de Berlín', ['Q26']), CL) === 'muralla', 'tipo: el Muro de Berlín (una fortificación, no un castillo) → muralla: gratis y siempre abierto', tipoDe(F('Muro de Berlín', ['Q26']), CL));
+t(tipoDe(F('Fortaleza de Hohensalzburg', ['Q27']), CL) === 'castillo', 'tipo: una fortaleza sí es castillo');
+t(tipoDe(F('Daliborka', ['Q28']), CL) === 'torre', 'tipo: una torre fortificada es torre');
+t(TIPOS.muralla && TIPOS.muralla.price === 0 && TIPOS.muralla.open === '00:00' && TIPOS.muralla.cat === 'monumento', 'tipos: «muralla» no cuesta nada y está siempre abierta');
+t(TIPOS.puente.tope <= 6, 'tipos: no más de 6 puentes por ciudad (Praga tenía 8 puentes de ruta)', TIPOS.puente.tope);
+t(Object.values(TIPOS).every(x => x.peso > 0 && x.peso <= 1.6), 'tipos: todos tienen un peso de importancia');
+r = elegir([F('Estadio Meazza', ['Q10'], { q: 'Q110', sl: 81, lat: 41 }), F('La Scala', ['Q16'], { q: 'Q111', sl: 74, lat: 41.1 }), F('Castillo Sforzesco', ['Q15'], { q: 'Q112', sl: 44, lat: 41.2 }), F('Catedral', ['Q3'], { q: 'Q113', sl: 78, lat: 41.3 })], ciudad, CL, { minimo: 0 });
+t(r.map(x => x.fila.q).join() === 'Q113,Q112,Q111,Q110' || r.map(x => x.fila.q).join() === 'Q113,Q111,Q112,Q110', 'elegir: el orden de importancia pesa por tipo (la catedral y el castillo van antes que el estadio, aunque el estadio tenga más idiomas)', r.map(x => x.fila.q));
+const cat1 = elegir([F('Estadio Meazza', ['Q10'], { q: 'Q110', sl: 81, lat: 41 }), F('Castillo Sforzesco', ['Q15'], { q: 'Q112', sl: 44, lat: 41.2 })], ciudad, CL, { minimo: 0 });
+t(cat1[0].fila.q === 'Q112', 'elegir: un castillo con 44 idiomas va antes que un estadio con 81', cat1.map(x => x.fila.q));
+
+// ---------- hoteles, rascacielos e instituciones no son lugares para visitar; las esculturas sueltas tampoco ----------
+t(tipoDe(F('Hotel Danieli', ['Q2'], { desEn: 'hotel' }), CL) === null && tipoDe(F('Hyatt Regency', ['Q16'], { desEs: 'hotel rascacielos en París, Francia' }), CL) === null, 'tipo: un hotel no se ofrece aunque sea famoso o figure como palacio/atracción', [tipoDe(F('Hotel Danieli', ['Q2'], { desEn: 'hotel' }), CL), tipoDe(F('Hyatt Regency', ['Q16'], { desEs: 'hotel rascacielos en París, Francia' }), CL)]);
+t(tipoDe(F('Torre A2A', ['Q4989906'], { desEn: 'skyscraper in Milan' }), { Q4989906: { es: 'monumento', tops: ['Q4989906'] } }) === null, 'tipo: ni un rascacielos');
+t(tipoDe(F('Museos Estatales', ['Q1'], { desEn: 'group of institutions in Berlin, Germany' }), CL) === null, 'tipo: ni un grupo de instituciones');
+t(tipoDe(F('Hotel de Ville', ['Q2'], { desEs: 'ayuntamiento de París' }), CL) === 'palacio', 'tipo: (control) un «Hôtel de Ville» que es el ayuntamiento sigue (la descripción no empieza con hotel)');
+t(!TIPOS.escultura && tipoDe(F('La Piedad', ['Q860861'], {}), { Q860861: { es: 'escultura', tops: ['Q860861'] } }) === null, 'tipo: una escultura suelta no se ofrece (la Piedad, el Laocoonte o la Victoria de Samotracia están dentro de un museo o una iglesia)');
+
+// ---------- un parque arqueológico con nombre de ruina (termas, foro, anfiteatro) es ruinas, no parque ----------
+Object.assign(CL, { Q60: { es: 'parque arqueológico', tops: ['Q22698', 'Q839954'] } });
+t(tipoDe(F('Termas de Caracalla', ['Q60']), CL) === 'ruinas', 'tipo: las Termas de Caracalla (parque + sitio arqueológico) son ruinas', tipoDe(F('Termas de Caracalla', ['Q60']), CL));
+t(tipoDe(F('Foro de Trajano', ['Q60']), CL) === 'ruinas' && tipoDe(F('Anfiteatro de Pompeya', ['Q60']), CL) === 'ruinas', 'tipo: un foro o un anfiteatro también');
+t(tipoDe(F('Parque de los Príncipes', ['Q60']), CL) === 'parque', 'tipo: (control) un parque sin nombre de ruina sigue siendo parque');
+
+// ---------- los teatros no sirven para completar la lista (Venecia y Milán tienen teatros históricos que ya no funcionan) ----------
+t(TIPOS.teatro.relleno === false, 'tipos: un teatro solo entra si pasa el piso de idiomas; nunca para completar hasta el tope');
+const chico = { id: 'x', minSl: 10, tope: 120 };
+r = elegir([F('Teatro Viejo', ['Q10'], { q: 'Q900', sl: 9 }), F('Iglesia Chica', ['Q3'], { q: 'Q901', sl: 8 })].map(f => ({ ...f, clases: f.clases })), chico, { ...CL, Q10: { es: 'teatro', tops: ['Q24354'] } }, { minimo: 5 });
+t(!r.some(x => x.fila.q === 'Q900'), 'elegir: un teatro por debajo del piso no se usa de relleno', r.map(x => x.fila.q));
+
+// ---------- un museo que también es «monumento» (edificio neoclásico, etc.) es un museo ----------
+t(tipoDe(F('Gliptoteca de Múnich', ['Q1', 'Q11']), CL) === 'museo', 'tipo: una clase de museo + «monumento» genérico → museo (la Gliptoteca)', tipoDe(F('Gliptoteca de Múnich', ['Q1', 'Q11']), CL));
+t(tipoDe(F('Palacio Real de Madrid', ['Q2', 'Q17']), CL) === 'palacio', 'tipo: (control) palacio + museo sigue siendo palacio');
+t(tipoDe(F('Monumento a la Paz', ['Q11']), CL) === 'monumento', 'tipo: (control) un monumento que no es museo sigue siendo monumento');
+
+// ---------- ...salvo que el nombre diga que es un memorial: ahí es un monumento aunque tenga un centro de visitantes ----------
+t(['Gedenkstätte Berliner Mauer', 'Memoriale della Shoah', 'Národní památník na Vítkově', 'Memorial de Auschwitz', 'Mémorial de la Shoah', 'Denkmal für die ermordeten Juden'].every(n => tipoDe(F(n, ['Q1', 'Q11']), CL) === 'monumento'), 'tipo: un memorial con museo (nombre de memorial) → monumento', ['Gedenkstätte Berliner Mauer', 'Memoriale della Shoah', 'Národní památník na Vítkově'].map(n => tipoDe(F(n, ['Q1', 'Q11']), CL)));
+t(tipoDe(F('Gliptoteca de Múnich', ['Q1', 'Q11']), CL) === 'museo' && tipoDe(F('Palacio de Velázquez', ['Q1', 'Q11']), CL) === 'museo', 'tipo: (control) la Gliptoteca y el Palacio de Velázquez siguen siendo museos');
 
 done();
