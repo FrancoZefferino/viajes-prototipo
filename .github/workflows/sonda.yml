@@ -10,13 +10,13 @@ permissions:
 jobs:
   sonda:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: node --version
-      - run: node scripts/importador/descargar.mjs
-      - name: Guardar los datos en la rama importador-datos
-        if: always()
+      - name: Wikidata (lugares, clases)
+        run: node scripts/importador/descargar.mjs wikidata
+      - name: Guardar lo de Wikidata en la rama importador-datos
         run: |
           set -e
           git config user.name "belanco-importador"
@@ -25,5 +25,16 @@ jobs:
           git rm -rf --cached . > /dev/null 2>&1 || true
           find . -mindepth 1 -maxdepth 1 ! -name raw ! -name .git -exec rm -rf {} +
           git add raw
-          git commit -q -m "datos crudos $(date -u +%F-%H%M)"
+          git commit -q -m "datos crudos de Wikidata $(date -u +%F-%H%M)"
           git push -q --force origin importador-datos
+      - name: OpenStreetMap (horarios, entradas)
+        continue-on-error: true
+        env:
+          TIEMPO_PEDIDO: '60000'
+        run: node scripts/importador/descargar.mjs osm
+      - name: Guardar lo de OpenStreetMap
+        if: always()
+        run: |
+          git add raw
+          git commit -q -m "datos crudos de OpenStreetMap $(date -u +%F-%H%M)" || echo "nada nuevo"
+          git push -q origin importador-datos || true

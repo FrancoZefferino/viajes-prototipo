@@ -1,7 +1,7 @@
 // Descarga los datos abiertos de cada ciudad (Wikidata y OpenStreetMap) y los guarda en raw/.
 // Es la ÚNICA parte del importador que usa internet; el resto trabaja sin red sobre estos archivos (y por eso se puede probar).
-// Uso:  node scripts/importador/descargar.mjs [id de ciudad …]
-import { writeFileSync, mkdirSync } from 'node:fs';
+// Uso:  node scripts/importador/descargar.mjs wikidata|osm [id de ciudad …]
+import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { CIUDADES } from './ciudades.mjs';
 import { TOPS } from './clases.mjs';
 
@@ -78,7 +78,7 @@ async function pedir(url, opts = {}, intentos = 4) {
   for (let i = 1; i <= intentos; i++) {
     const t0 = Date.now();
     try {
-      const r = await fetch(url, { ...opts, headers: { 'User-Agent': UA, ...(opts.headers || {}) }, signal: AbortSignal.timeout(130000) });
+      const r = await fetch(url, { ...opts, headers: { 'User-Agent': UA, ...(opts.headers || {}) }, signal: AbortSignal.timeout(+process.env.TIEMPO_PEDIDO || 130000) });
       const txt = await r.text();
       if (r.ok) return { ok: true, ms: Date.now() - t0, txt };
       console.log(`  intento ${i}: estado ${r.status} (${Date.now() - t0} ms) ${txt.slice(0, 100).replace(/\s+/g, ' ')}`);
@@ -95,20 +95,27 @@ const ESPEJOS = [
   'https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
   'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter',
 ];
-async function overpass(q) {
-  for (let ronda = 0; ronda < 2; ronda++) for (const base of ESPEJOS) {
+// OpenStreetMap suele estar saturado: se prueba en cada espejo una vez, con un tope de tiempo por ciudad y otro total.
+async function overpass(q, hasta) {
+  for (const base of ESPEJOS) {
+    if (Date.now() > hasta) break;
     const r = await pedir(base, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }, 1);
     if (r.ok) { try { return { ...r, json: JSON.parse(r.txt), base }; } catch (e) { console.log('  respuesta no es JSON de', base); } }
-    await sleep(4000);
+    await sleep(3000);
   }
   return { ok: false };
 }
 
 async function main() {
-  const quiero = process.argv.slice(2);
+  const [etapa, ...quiero] = process.argv.slice(2);   // etapa: wikidata | osm
   const ciudades = CIUDADES.filter(c => !quiero.length || quiero.includes(c.id));
   mkdirSync('raw', { recursive: true });
+  if (etapa === 'wikidata') await wikidata(ciudades);
+  else if (etapa === 'osm') await osm(ciudades);
+  else { console.log('Uso: node descargar.mjs wikidata|osm [ciudad …]'); process.exit(2); }
+}
 
+async function wikidata(ciudades) {
   console.log('=== Wikidata: lugares de', ciudades.length, 'ciudades');
   const todas = new Map();
   for (const c of ciudades) {
@@ -141,12 +148,17 @@ async function main() {
   if (nom.ok) for (const b of nom.json.results.bindings) nombres[qDe(val(b.q))] = val(b.l);
   writeFileSync('raw/tops.json', JSON.stringify(nombres));
   console.log('clases con madre:', Object.values(mapa).filter(o => o.tops.length).length, 'de', Object.keys(mapa).length);
+}
 
-  console.log('\n=== OpenStreetMap: horarios y entradas de los lugares más conocidos');
+async function osm(ciudades) {
+  console.log('=== OpenStreetMap: horarios y entradas de los lugares más conocidos');
+  const total = Date.now() + 14 * 60 * 1000;   // en total no más de 14 minutos
   for (const c of ciudades) {
-    const filas = JSON.parse((await import('node:fs')).readFileSync(`raw/${c.id}.wd.json`, 'utf8')).sort((a, b) => b.sl - a.sl).slice(0, 500);
+    if (Date.now() > total) { console.log(c.id.padEnd(10), 'sin tiempo: se salta'); continue; }
+    if (!existsSync(`raw/${c.id}.wd.json`)) { console.log(c.id.padEnd(10), 'falta el archivo de Wikidata'); continue; }
+    const filas = JSON.parse(readFileSync(`raw/${c.id}.wd.json`, 'utf8')).sort((a, b) => b.sl - a.sl).slice(0, 500);
     const t0 = Date.now();
-    const r = await overpass(overpassPorWikidata(filas.map(f => f.q), cajaDe(c)));
+    const r = await overpass(overpassPorWikidata(filas.map(f => f.q), cajaDe(c)), Math.min(total, Date.now() + 150 * 1000));
     if (!r.ok) { console.log(c.id.padEnd(10), 'OpenStreetMap no respondió'); continue; }
     const els = r.json.elements || [];
     const por = {};
