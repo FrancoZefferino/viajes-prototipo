@@ -61,7 +61,12 @@ with sync_playwright() as p:
         s=S(pg); c=cnt(s)
         print('   visitas por jornada:', dict(sorted(c.items())))
         chk(c.get(2,0)==0, f'{W}: salida 12:00 -> Roma (jornada 2) sin visitas ({c.get(2,0)})')
-        chk(c.get(3,0)==0, f'{W}: llegada 15:30 -> Venecia (jornada 3) sin visitas ({c.get(3,0)})')
+        # el día de llegada arranca 2 h después (17:30): puede quedar sin visitas o con un par de visitas cortas al aire libre (el armado reparte con tiempo
+        # y esto cambia de una vez a otra, también en la v58.3), pero ninguna antes de las 17:30
+        pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(300); pg.evaluate("App.view(3)"); pg.wait_for_timeout(500)
+        llegadas=pg.eval_on_selector_all('.stop .when', 'els => els.map(e => (e.innerText.match(/Llegada (\\d\\d:\\d\\d)/) || [])[1] || null)')
+        pg.evaluate("App.view('all')"); pg.wait_for_timeout(300)
+        chk(c.get(3,0)<=2 and len(llegadas)==c.get(3,0) and all(x and int(x[:2])*60+int(x[3:])>=17*60+30 for x in llegadas), f'{W}: llegada 15:30 -> Venecia (jornada 3): sin visitas o pocas y todas desde las 17:30 ({c.get(3,0)}: {llegadas})')
         chk(sum(v for k,v in c.items() if k in (0,1,4,5))>=4, f'{W}: el resto de los días sí se arma')
         # el día de salida no pasa del límite
         pg.evaluate("App.openDay(2)"); pg.wait_for_timeout(600)

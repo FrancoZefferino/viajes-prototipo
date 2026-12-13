@@ -84,6 +84,12 @@ export function perDayFrom(interests) {
   };
 }
 
+// Máximos por día de una ciudad que no se está mirando en el formulario (viajes de varias ciudades): salen de sus propios gustos.
+// Un 0 en paseos se respeta; los paseos y las compras solo entran si se pidieron en «Crear mi itinerario».
+export function perDayOther(pf, { walks = false, shops = false } = {}) {
+  return { monumento: pf.monumento, museo: pf.museo, parque: pf.parque, tienda: shops ? pf.tienda : 0, paseo: walks ? pf.paseo || 0 : 0 };
+}
+
 // Cuánto caminás: tramo máximo y kilómetros por día, según estado físico (1-10) y prioridad.
 // v58.1: por más ganas de caminar que haya, un tramo a pie no pasa de 2 km (≈ 27 min) ni el día, de 16 km: más allá lo razonable es el transporte público.
 export const MAX_LEG_KM = 2, MAX_DAY_KM = 16;

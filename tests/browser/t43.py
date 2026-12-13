@@ -320,7 +320,10 @@ with sync_playwright() as p:
         hasta = pg.evaluate("[...document.querySelectorAll('.w_until')].map(e => e.value)")
         chk(desde == ['09:30'] * 5 and hasta == ['19:30'] * 5, 'E2: cada día arranca a las 09:30 y termina a las 19:30', (desde, hasta))
         t = mtxt(pg)
-        chk('19:30' in t.split('Días a planificar')[1].split('¿Qué te gustaría hacer?')[0] and 'según tu ritmo' in t, 'E2: la aclaración explica qué pasa con el 19:30', t[t.find('Con «Desde'):t.find('Con «Desde') + 200])
+        ayuda = t.split('Días a planificar')[1].split('¿Qué te gustaría hacer?')[0]
+        chk('19:30' in ayuda and 'Según mi ritmo' in ayuda and 'Hora máxima' in ayuda and 'desde las 07:00' in ayuda, 'E2: la aclaración explica «Desde las» (desde las 07:00), «Según mi ritmo» y «Hora máxima»', ayuda[ayuda.find('«Desde las»'):ayuda.find('«Desde las»') + 260])
+        modos = pg.evaluate("[...document.querySelectorAll('.wday .wend button.on')].map(b => b.dataset.m)")
+        chk(modos == ['pace'] * 5, 'E2: cada día arranca en «Según mi ritmo»', modos)
         chk(not [e for e in errs if 'PAGEERR' in e], 'E2: sin errores de página', errs[:2])
         pg.close()
 
@@ -335,6 +338,8 @@ with sync_playwright() as p:
         pg.click('.wday[data-k="0"] .wcopy'); pg.wait_for_timeout(300)
         desde = pg.evaluate("[...document.querySelectorAll('.w_from')].map(e => e.value)"); hasta = pg.evaluate("[...document.querySelectorAll('.w_until')].map(e => e.value)")
         chk(desde == ['08:30'] * 5 and hasta == ['18:00'] * 5, 'E3: el día 1 copia «Desde 08:30 · Hasta 18:00» a todos los siguientes', (desde, hasta))
+        modos = pg.evaluate("[...document.querySelectorAll('.wday .wend button.on')].map(b => b.dataset.m)")
+        chk(modos == ['hard'] * 5, 'E3: escribir 18:00 pasó el día 1 a «Hora máxima» y la copia lleva también ese modo', modos)
         pg.fill('#wf_2', '10:00'); pg.fill('#wu_2', '16:00'); pg.click('.wday[data-k="2"] .wcopy'); pg.wait_for_timeout(300)
         desde = pg.evaluate("[...document.querySelectorAll('.w_from')].map(e => e.value)"); hasta = pg.evaluate("[...document.querySelectorAll('.w_until')].map(e => e.value)")
         chk(desde == ['08:30', '08:30', '10:00', '10:00', '10:00'] and hasta == ['18:00', '18:00', '16:00', '16:00', '16:00'], 'E3: desde el día 3 solo cambian el 4 y el 5; los anteriores quedan como estaban', (desde, hasta))
@@ -352,6 +357,7 @@ with sync_playwright() as p:
         s = S(pg); ids = asignados(pg)
         chk(len(ids) >= 10, 'E4: se arma el itinerario', len(ids))
         chk(s.get('limits', {}) == {}, 'E4: el 19:30 de «Hasta las» no queda guardado como límite en ningún día', s.get('limits'))
+        chk(s.get('starts', {}) == {}, 'E4: el 09:30 de «Desde las» no queda guardado como arranque elegido en ningún día', s.get('starts'))
         chk('r-coliseo' in ids, 'E4: (control) sin excluir nada, el Coliseo está', ids)
         chk(not [i for i in ids if i.startswith('w-r-')], 'E4: (control) sin pedirlos, no hay paseos a pie', [i for i in ids if i.startswith('w-r-')])
         chk(s['autoPrefs'].get('exclude') == [], 'E4: no quedan exclusiones guardadas', s['autoPrefs'].get('exclude'))

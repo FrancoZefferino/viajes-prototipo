@@ -11,11 +11,11 @@ import { priceBadge, priceKind } from './lib/price.js';
 import { CITIES, getCity } from './data/cities.js';
 import { PROVIDERS, offersFor } from './data/providers.js';
 import { S, UI, save, tx, begin, commit, storedTrips, isUnsaved, onSaveState, resetState, freshTrip, freshState, activeTripId, tripEntries, tripState, openTrip, addTrip, importTrip, renameTrip, duplicateTrip, removeTrip, onSaveFail, isRealTrip, BUDGET_MAX } from './lib/state.js';
-import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, SCALE, level, defaultPrefs, PRIO_TXT, PRIO_HINT, PACE_TXT, PACE_ICON, profileFor, perDayFrom, walkLimits, fitnessText } from './lib/prefs.js';
+import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, SCALE, level, defaultPrefs, PRIO_TXT, PRIO_HINT, PACE_TXT, PACE_ICON, profileFor, perDayFrom, perDayOther, walkLimits, fitnessText } from './lib/prefs.js';
 import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN, WALK_SPEED } from './lib/optimizer.js';
 import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, cutFromTexts, calendarRef, canGoBack } from './lib/trip.js';
 import { autoPlanSteps } from './lib/autoplan.js';
-import { untilOffer, untilChosen, copyFrom } from './lib/wizhours.js';
+import { untilOffer, untilLimit, copyFrom, ceil15, fromTooEarly, START_MIN, START_DEFAULT, UNTIL_DEFAULT } from './lib/wizhours.js';
 import { tzOf } from './lib/tz.js';
 import { active as activeTransfers, pairs, recOf, setTransfer, arrDates, arrDateOf, errorOf, statusOf, windowOf, clashOn, skippedDays, missingFor, KINDS, kindOf, BUF_BEFORE, BUF_AFTER, lineOf } from './lib/transfers.js';
 import { requestRoute, setOnUpdate, routeInfo, routeStatus, retryIn, forgetFail, routesReady, clearRoutes, flushRoutes, diagnostics } from './lib/routing.js';
@@ -128,6 +128,7 @@ function fixClosed() {
 }
 // «Hasta las…» guardado de una jornada (minutos) o null
 const limitOf = k => { const r = refOfK(k); const v = r && S.limits ? S.limits[r.ref] : null; return Number.isInteger(v) ? v : null; };
+const startOf = k => { const r = refOfK(k); const v = r && S.starts ? S.starts[r.ref] : null; return Number.isInteger(v) ? v : null; };   // «Desde las» guardado (solo antes de las 09:30)
 const limitText = k => { const v = limitOf(k); return v == null ? '' : fmt(v); };
 const walkTag = it => `Paseo a pie ${isShortWalk(it) ? 'corto' : 'largo'}`;
 // una caminata larga se parte en "tramos" cuando se visitan lugares en su camino: cada tramo apunta a la caminata de verdad
@@ -1454,6 +1455,7 @@ function dayTimeline(d) {
   if (r.overTransfer > 0) h += `<div class="flag warn">${ic('triangle-alert')} Con este recorrido terminás a las ${fmt(r.end)}, después de las ${fmt(Math.max(0, r.endMax))} (3 h antes de tu traslado). Pasá alguna visita a otro día.</div>`;
   h += `<div class="statcard"><div class="sctitle">${esc(dayTitle(d))}</div><div class="scgrid"><div>${ic('footprints', 20)}<b>${km(r.walkKm)}</b><small>A pie</small></div><div>${ic('tram-front', 20)}<b>${r.transitLegs} ${r.transitLegs === 1 ? 'tramo' : 'tramos'}</b><small>Transporte</small></div><div>${ic('clock', 20)}<b>${fmt(r.end)}</b><small>Fin previsto</small></div></div><button class="btn line block seemapbtn" onclick="App.dayMap(${d})">${ic('map', 18)} Ver en el mapa</button></div>`;
   if (earlyDays([d], prof().pace).length && earlyCands(d).some(c => !c.over.length && c.it.cat !== 'restaurante' && c.it.cat !== 'tienda')) h += `<div class="flag free early">${ic('clock')} Terminás temprano (a las ${fmt(r.end)}). <button class="link sm" onclick="App.early(${d})">Añadir actividades</button></div>`;
+  if (r.dayFrom != null) h += `<div class="flag free">${ic('clock')} Elegiste empezar a las ${fmt(r.dayFrom)}. <button class="link sm" onclick="App.clearStart(${d})">Quitar</button></div>`;
   if (r.limitMax != null) {
     h += r.overLimit > 0
       ? `<div class="flag warn">${ic('triangle-alert')} Elegiste terminar a las ${fmt(r.limitMax)} y con este recorrido terminás a las ${fmt(r.end)}.${r.lateFixed ? ' Incluye una visita con hora o entrada fija, que no se mueve sola.' : ' Pasá alguna visita a otro día.'} <button class="link sm" onclick="App.clearLimit(${d})">Quitar el límite</button></div>`
@@ -2340,7 +2342,7 @@ function openWizard() {
   const J0 = journeys();
   const wdays = J0.map(j => ({ k: j.k, city: j.city, n: cnt(j.k), mine: cnt(j.k, a => !a.auto) }));
   const anyFree = wdays.some(j => !j.n);
-  const q15 = m => fmt(Math.min(21 * 60, Math.ceil(m / 15) * 15));
+  const q15 = m => fmt(ceil15(m));
   const skipK = skippedDays();   // días de un traslado omitido: no se arman solos
   wdays.forEach(j => {
     j.on = skipK.has(j.k) ? false : anyFree ? !j.n : true;
@@ -2349,9 +2351,10 @@ function openWizard() {
     j.mode = j.mine ? 'fill' : 'redo';
     const P = PLANS[j.k], prev = j.k > 0 && J0[j.k - 1].date === J0[j.k].date ? PLANS[j.k - 1] : null;
     j.fillFrom = P && P.order.length ? q15(P.sim.end - (P.sim.back ? P.sim.back.min : 0)) : '13:00';
-    j.dayFrom = prev && prev.order.length ? q15(prev.sim.end) : '09:30';   // día de cambio de ciudad: cuando terminás la primera
+    j.dayFrom = prev && prev.order.length ? q15(prev.sim.end) : startOf(j.k) != null ? fmt(startOf(j.k)) : fmt(START_DEFAULT);   // día de cambio de ciudad: cuando terminás la primera; si no, el «Desde las» que elegiste antes
     j.tw = windowOf(j.k);   // traslado: el día de llegada se arma desde 2 h después; el de salida, hasta 3 h antes
     if (j.tw.from > hm(j.dayFrom)) j.dayFrom = q15(j.tw.from);
+    j.hard = limitOf(j.k) != null;   // «Hora máxima» si ya elegiste una; si no, «Según mi ritmo»
     if (j.tw.from > hm(j.fillFrom)) j.fillFrom = q15(j.tw.from);
     j.fromTxt = j.mode === 'fill' && j.n ? j.fillFrom : j.dayFrom;   // con lo que abre «Desde las»
   });
@@ -2364,13 +2367,14 @@ function openWizard() {
       <button class="link sm" onclick="App.close();App.tab('dest')">Cambiar fechas</button></div>
     ${isMulti() ? `<p class="small" style="margin:4px 0 0">Cada ciudad se planifica en sus días. El día que cambiás de ciudad, las visitas se reparten entre las dos.</p>` : ''}
     <h3>Días a planificar</h3>
-    <div class="wdays">${wdays.map(j => `<div class="wday ${j.n ? 'has' : ''}" data-k="${j.k}"><label class="wdhead"><input type="checkbox" class="w_day" value="${j.k}" ${j.on ? 'checked' : ''} onchange="App.wdayNote()">
+    <div class="wdays">${wdays.map(j => `<div class="wday ${j.n ? 'has' : ''}" data-k="${j.k}" data-end="${j.hard ? 'hard' : 'pace'}"><label class="wdhead"><input type="checkbox" class="w_day" value="${j.k}" ${j.on ? 'checked' : ''} onchange="App.wdayNote()">
       <span><b><i style="background:${dayColor(j.k)}"></i>${dlab(j.k)}</b><small>${isMulti() ? esc(cityName(j.city)) + ' · ' : ''}${dayShort(j.k)}</small><em>${!j.n ? 'libre' : !j.mine ? `${j.n} visita${j.n > 1 ? 's' : ''} sugerida${j.n > 1 ? 's' : ''}` : `${j.n} visita${j.n > 1 ? 's' : ''}${j.mine === j.n ? ` seleccionada${j.n > 1 ? 's' : ''}` : ''}`}</em></span></label>
       <div class="wdopts">${j.n ? `<div class="mini-seg wmode" role="group"><button type="button" data-m="fill" class="${j.mode === 'fill' ? 'on' : ''}" onclick="App.wdayMode(${j.k},'fill')">Completar</button><button type="button" data-m="redo" class="${j.mode === 'redo' ? 'on' : ''}" onclick="App.wdayMode(${j.k},'redo')">Replanificar</button></div>` : ''}
         <span class="wtimes"><label class="wfrom">Desde las <input type="time" class="w_from" id="wf_${j.k}" step="900" value="${j.fromTxt}" onchange="App.wdayNote()"></label>
-        <label class="wfrom">Hasta las <input type="time" class="w_until" id="wu_${j.k}" step="900" value="${limitText(j.k) || untilOffer(hm(j.fromTxt))}" onchange="App.wdayNote()" aria-label="Hasta las (opcional)"></label></span>
+        <label class="wfrom">Hasta las <input type="time" class="w_until" id="wu_${j.k}" step="900" value="${limitText(j.k) || untilOffer(hm(j.fromTxt))}" onchange="App.wuntilEdit(${j.k})" aria-label="Hasta las"></label>
+        <span class="mini-seg wend" role="group" aria-label="Cómo termina el día"><button type="button" data-m="pace" class="${j.hard ? '' : 'on'}" aria-pressed="${j.hard ? 'false' : 'true'}" onclick="App.wuntilMode(${j.k},'pace')">Según mi ritmo</button><button type="button" data-m="hard" class="${j.hard ? 'on' : ''}" aria-pressed="${j.hard ? 'true' : 'false'}" onclick="App.wuntilMode(${j.k},'hard')">Hora máxima</button></span></span>
         ${j.k < lastK ? `<button type="button" class="link sm wcopy" onclick="App.wcopy(${j.k})">${ic('copy', 13)} Copiar a los días siguientes</button>` : ''}</div>${wdTrf(j)}</div>`).join('')}</div>
-    <p class="small" style="margin:6px 0 0">${ic('clock', 13)} Con «Desde las» y «Hasta las» elegís cuándo empieza y termina cada día. Si dejás las 19:30, el día termina según tu ritmo (casi siempre antes). Con «Copiar a los días siguientes» repetís esos horarios en los días que siguen.</p>
+    <p class="small" style="margin:6px 0 0">${ic('clock', 13)} «Desde las» es la hora a la que arranca el día (desde las 07:00). Con «Según mi ritmo», el día termina cuando se completa tu plan, casi siempre antes de las 19:30; con «Hora máxima», el día no pasa de la hora de «Hasta las». Con «Copiar a los días siguientes» repetís esos horarios en los días que siguen.</p>
     <p class="small" id="wdaynote" style="margin:6px 0 0"></p>
     <h3>¿Qué te gustaría hacer? <small class="small">(máximo por día, según tus preferencias)</small></h3>
     <div class="wgrid">${AUTO_CATS.filter(k => k !== 'tienda').map(k => `<label class="wcell"><span>${CATS[k].icon} ${CATS[k].plural}</span>${sel(k, per[k])}</label>`).join('')}</div>
@@ -2410,7 +2414,7 @@ function wizRefreshTrf() {
     const old = box.querySelector('.wtrf'); if (old) old.remove();
     box.insertAdjacentHTML('beforeend', wdTrf(j));
     const inp = $('#wf_' + j.k);
-    if (inp && j.tw.from > hm(inp.value || '09:30')) inp.value = fmt(Math.min(21 * 60, Math.ceil(j.tw.from / 15) * 15));
+    if (inp && j.tw.from > hm(inp.value || fmt(START_DEFAULT))) inp.value = fmt(ceil15(j.tw.from));
     const cb = box.querySelector('.w_day'); if (cb && j.skipped) cb.checked = false;
   });
   wdayNote();
@@ -2425,7 +2429,8 @@ function wdTrf(j) {
 }
 // Aviso debajo de los días elegidos: qué se arma, qué queda como está y qué se reemplaza
 const wMode = k => (S.assign.some(a => a.day === k) && WZ.days && WZ.days[k] ? WZ.days[k].mode : 'redo');
-const wFrom = k => { const el = $('#wf_' + k); return el && el.value ? el.value : '09:30'; };
+const wFrom = k => { const el = $('#wf_' + k); return el && el.value ? el.value : fmt(START_DEFAULT); };
+const wHard = k => { const b = document.querySelector(`.wday[data-k="${k}"] .wend button.on`); return !!b && b.dataset.m === 'hard'; };   // ¿«Hora máxima»?
 function wdayNote() {
   const el = $('#wdaynote'); if (!el) return;
   const on = [...document.querySelectorAll('.w_day')].filter(x => x.checked).map(x => +x.value);
@@ -2442,18 +2447,44 @@ function wdayNote() {
        redo.length ? `${ic('triangle-alert')} En ${list(redo)} se reemplaza lo planificado (las entradas compradas se mantienen).` : ''].filter(Boolean).join(' ');
   const b = $('#wgo'); if (b) { b.disabled = !on.length; b.textContent = on.length && on.length < off.length + on.length ? `Planificar ${on.length === 1 ? 'el ' + dlab(on[0]) : on.length + ' días'}` : 'Generar itinerario'; }
 }
-// Copia el «Desde las» y el «Hasta las» de un día a todos los que siguen (cada uno respeta su hora mínima si tiene un traslado)
+// Copia el «Desde las», el «Hasta las» y cómo termina el día («Según mi ritmo» u «Hora máxima») a todos los que siguen.
+// Cada uno respeta su hora mínima si tiene un traslado, y se avisa qué día no puede arrancar a esa hora.
 function wcopy(k) {
   const f = $('#wf_' + k), u = $('#wu_' + k); if (!f) return;
-  const ks = [...document.querySelectorAll('.wday')].map(w => +w.dataset.k).filter(x => x > k);
+  const ks = [...document.querySelectorAll('.wday')].map(w => +w.dataset.k).filter(x => x > k), hard = wHard(k), late = [];
   for (const x of ks) {
     const fx = $('#wf_' + x), ux = $('#wu_' + x); if (!fx) continue;
-    const j = WZ.days && WZ.days[x];
-    fx.value = copyFrom(f.value, (j && j.tw && j.tw.from) || 0);
+    const j = WZ.days && WZ.days[x], v = copyFrom(f.value, (j && j.tw && j.tw.from) || 0);
+    fx.value = v;
+    if (hm(v) > hm(copyFrom(f.value, 0))) late.push(`${dlab(x)} arranca a las ${v}`);
     if (ux && u) ux.value = u.value;
+    setWend(x, hard ? 'hard' : 'pace');
   }
   wdayNote();
-  if (ks.length) toast(ks.length === 1 ? `Horarios copiados al ${dlab(ks[0])}` : `Horarios copiados a los ${ks.length} días siguientes`);
+  if (!ks.length) return;
+  const base = ks.length === 1 ? `Horarios copiados al ${dlab(ks[0])}` : `Horarios copiados a los ${ks.length} días siguientes`;
+  toast(late.length ? `${base}. ${late.join(' y ')}, no antes: llegás en un traslado.` : base, late.length ? 6000 : undefined);
+}
+// «Según mi ritmo» u «Hora máxima» de un día del asistente
+function setWend(k, m) {
+  const box = document.querySelector(`.wday[data-k="${k}"]`); if (!box) return;
+  box.dataset.end = m;
+  box.querySelectorAll('.wend button').forEach(b => { const on = b.dataset.m === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+}
+// Se toca «Según mi ritmo» (el 19:30 vuelve a ser solo una referencia y no se guarda ningún límite) u «Hora máxima» (vale la hora de «Hasta las»)
+function wuntilMode(k, m) {
+  const u = $('#wu_' + k); if (!u) return;
+  setWend(k, m);
+  if (m === 'pace') u.value = untilOffer(hm(wFrom(k)));
+  else if (!u.value) u.focus();
+  wdayNote();
+}
+// Se cambió la hora de «Hasta las»: una hora distinta de la que se ofrece es una «Hora máxima»; sin hora, el día termina según tu ritmo
+function wuntilEdit(k) {
+  const u = $('#wu_' + k); if (!u) return;
+  if (!u.value) setWend(k, 'pace');
+  else if (hm(u.value) !== UNTIL_DEFAULT) setWend(k, 'hard');
+  wdayNote();
 }
 function wdayMode(k, m) {
   if (!WZ.days || !WZ.days[k]) return;
@@ -2478,9 +2509,13 @@ function runWizard() {
     toast('Los días de un traslado omitido no se arman');
     runWizard(); return;
   }
-  for (const k of chosen) {   // «Hasta las»: tiene que dejar al menos 1 h 30 min desde que arranca el día
-    const u = $('#wu_' + k), f = windowOf(k).from || 0, ut = u ? untilChosen(u.value, limitOf(k)) : null;   // el 19:30 que se ofrece no es un límite
-    if (ut != null && ut < Math.max(hm(wFrom(k)), f) + 90) { toast(`${dlab(k)}: «Hasta las» tiene que ser al menos 1 h 30 min después de «Desde las»`); u.focus(); return; }
+  for (const k of chosen) {
+    const fe = $('#wf_' + k);
+    if (fe && fromTooEarly(fe.value)) { toast(`${dlab(k)}: «Desde las» tiene que ser a partir de las ${fmt(START_MIN)}`); fe.focus(); return; }   // nadie arranca a las 5 de la mañana
+    const u = $('#wu_' + k), f = windowOf(k).from || 0;
+    if (u && wHard(k) && !u.value) { toast(`${dlab(k)}: elegí la «Hora máxima» o pasá a «Según mi ritmo»`); u.focus(); return; }
+    const ut = u ? untilLimit(u.value, wHard(k)) : null;   // con «Según mi ritmo», el 19:30 que se ofrece no es un límite; con «Hora máxima», sí
+    if (ut != null && ut < Math.max(hm(wFrom(k)), f) + 90) { toast(`${dlab(k)}: «Hasta las» tiene que ser al menos 1 h 30 min después de «Desde las»`); u.focus(); return; }   // «Hasta las»: al menos 1 h 30 min desde que arranca el día
   }
   const b = $('#wgo'); if (b) { b.disabled = true; b.textContent = 'Diseñando tu itinerario…'; }
   showThinking();
@@ -2562,7 +2597,8 @@ async function buildWizard(chosen) {
   const dayCap = capV > 0 ? { amount: +capV.toFixed(2), cur: getDisplayCur() } : null;   // por día, para todas las personas, en la moneda que se muestra
   S.autoPrefs = { excursions, must, exclude: [...WZ.excl].filter(id => BY_ID[id]), strict: strictOn, freeFirst: freeOn, outsideFree: outsideOn, dayCap };
   const perPersonCap = city => (dayCap ? convert(dayCap.amount, dayCap.cur, isoOfSym(getCity(city).cur)) / S.budget.people : null);   // por persona y en la moneda de la ciudad (lo que mira el armado)
-  const untilUser = k => { const u = $('#wu_' + k); return u ? untilChosen(u.value, limitOf(k)) : null; };   // el 19:30 que se ofrece no es un límite elegido (no se guarda ni se le pasa al armado)
+  const untilUser = k => { const u = $('#wu_' + k); return u ? untilLimit(u.value, wHard(k)) : null; };   // con «Según mi ritmo», el 19:30 que se ofrece no es un límite elegido (no se guarda ni se le pasa al armado)
+  const startUser = k => { const m = hm(wFrom(k)); return m >= START_MIN && m < 570 ? m : null; };   // «Desde las» antes de las 09:30: se guarda con el día; más tarde, cada visita lleva su «no antes de las…»
   const J = journeys(), cur = S.trip.city, capOf = {};
   const inCity = (id, c) => BY_ID[id] && BY_ID[id].city === c;
   // un armado completo (cada ciudad en sus días). slack = los máximos son una guía: un día puede pasarse un poco para juntar lugares cercanos
@@ -2576,7 +2612,7 @@ async function buildWizard(chosen) {
       if (!ks.length) continue;
       // la ciudad que se está mirando usa lo elegido en el formulario; las demás, sus propias preferencias
       const pf = perDayFrom(profileFor(S, l.city).interests);
-      const pd = l.city === cur ? perDay : { ...Object.fromEntries(AUTO_CATS.map(k => [k, k === 'tienda' && !shops ? 0 : pf[k]])), paseo: walks ? Math.max(1, pf.paseo || 0) : 0 };
+      const pd = l.city === cur ? perDay : perDayOther(pf, { walks, shops });   // un 0 en paseos se respeta en cada ciudad
       ks.forEach(k => { capOf[k] = pd; });
       const slots = ks.map(k => { const w = windowOf(k), uu = untilUser(k), tu = isFinite(w.until) ? w.until : undefined; return { from: fromOf[k], until: uu == null ? tu : tu == null ? uu : Math.min(tu, uu), keep: fillDays.has(k) ? kept.filter(a => a.day === k).map(a => a.id) : [] }; });
       const legMs = Math.max(1500, Math.round((window.__WZ_MS || budgetMs) * ks.length / totalDays));
@@ -2620,7 +2656,7 @@ async function buildWizard(chosen) {
   thinkProgress(1);
   await new Promise(r => setTimeout(r, Math.max(150, 1400 - (Date.now() - (THINK ? THINK.t0 : 0)))));   // que no parpadee si salió muy rápido
   hideThinking();
-  const ctx = { chosen, fillDays, afterOf, kept, J, pace, over: [], free: plan.free || [], limits: Object.fromEntries([...chosen].map(k => [k, untilUser(k)])) };
+  const ctx = { chosen, fillDays, afterOf, kept, J, pace, over: [], free: plan.free || [], limits: Object.fromEntries([...chosen].map(k => [k, untilUser(k)])), starts: Object.fromEntries([...chosen].map(k => [k, startUser(k)])) };
   // ¿algún día pasó su máximo? (solo puede pasar con los límites estrictos apagados): se avisa al terminar, sin preguntar
   if (!strictOn) {
     for (const k of [...chosen].sort((a, b) => a - b)) {
@@ -2634,12 +2670,14 @@ async function buildWizard(chosen) {
   WZ_LAST = { km: plan.km, score: plan.score, over: ctx.over, strict: strictOn, free: ctx.free };
   applyWizard(plan, ctx);
 }
-function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pace, over = [], free = [], limits = {} }) {
+function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pace, over = [], free = [], limits = {}, starts = {} }) {
   notes = [...notes];
-  // «Hasta las…» queda guardado con el viaje (por tramo y día): sigue valiendo al recargar, recalcular, editar el día o pedir sugerencias
+  // «Hasta las…» y «Desde las…» (antes de las 09:30) quedan guardados con el viaje (por tramo y día): siguen valiendo al recargar, recalcular, editar el día o pedir sugerencias
+  if (!S.starts) S.starts = {};
   for (const k of chosen) {
     const r = refOfK(k); if (!r) continue;
     if (Number.isInteger(limits[k]) && limits[k] >= 360 && limits[k] <= 1439) S.limits[r.ref] = limits[k]; else delete S.limits[r.ref];
+    if (Number.isInteger(starts[k]) && starts[k] >= START_MIN && starts[k] < 570) S.starts[r.ref] = starts[k]; else delete S.starts[r.ref];
   }
   // caminatas propias: se quedan las de los días que no se arman
   const keptIds = new Set(kept.map(a => a.id));
@@ -3652,6 +3690,7 @@ window.App = {
   runWizard,
   thinkSkip() { if (THINK) { THINK.stop = true; const b = THINK.el.querySelector('.th-skip'); if (b) b.disabled = true; } },
   early(d) { openEarly(d); },
+  clearStart(d) { const r = refOfK(d); if (!r || !S.starts || S.starts[r.ref] == null) return; const prev = S.starts[r.ref]; delete S.starts[r.ref]; if (!save()) { S.starts[r.ref] = prev; return; } refresh(); okToast('Hora de inicio quitada'); },
   clearLimit(d) { const r = refOfK(d); if (!r || !S.limits[r.ref]) return; const prev = S.limits[r.ref]; delete S.limits[r.ref]; if (!save()) { S.limits[r.ref] = prev; return; } refresh(); okToast('Límite quitado'); },
   earlyCat(c) { if (EARLY) { EARLY.cat = c; renderEarly(); } },
   earlyAdd(id) {
@@ -3671,7 +3710,7 @@ window.App = {
     const q = EARLY ? EARLY.queue : []; EARLY = null; closeModal();
     if (q.length) { q.shift(); setTimeout(() => askEarly(q), 250); }
   },
-  wdayNote, wdayMode, wcopy,
+  wdayNote, wdayMode, wcopy, wuntilMode, wuntilEdit,
   trOpen: openTransfer, trSave, trDelete, trSkip,
   budget: openBudget, bItem, bSave, bDel, bAmount, bPeople, setCur, bRates, bTog,
   // v39: compartir, sin conexión y copia de seguridad

@@ -34,6 +34,7 @@ import { dateAt, dayIndexOf, quickRoute, OUTSIDE_MIN } from './optimizer.js';
 import { canExterior } from './exterior.js';
 import { FREE_CATS, priceKind, isPaidKind, isFreeKind, isFreePlace } from './price.js';
 import { getCity } from '../data/cities.js';
+import { START_MIN } from './wizhours.js';
 
 const BUDGET = { tranquilo: 330, normal: 450, intenso: 570 }; // minutos de visitas + traslados por día
 const CORE = ['monumento', 'museo', 'parque'];   // las caminatas no se arman solas (salvo que se pidan: ver FLEXC); si no, se suman a mano, con un click
@@ -151,11 +152,16 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // «Incluir paseos a pie»: solo si se pidieron (perDay.paseo > 0) entran como las tiendas, en el día que ya pasa cerca. Sin pedirlos, nada cambia.
   const FLEXC = cap('paseo') > 0 ? [...FLEX, 'paseo'] : FLEX;
 
-  // 1) entradas compradas
-  const pinned = {};
+  // 1) entradas compradas. Un lugar con entradas en varias fechas queda fijo en la primera; cada fecha de más es una parada bloqueada
+  // (ocupa su rato en ese día y se suma al resultado), así el lugar aparece en todas las fechas que tienen entrada.
+  const pinned = {}, extraPins = [];
   for (const t of tickets) {
     const d = dates ? dates.indexOf(t.date) : dayIndexOf(start, days, t.date);
-    if (d >= 0 && BY_ID[t.placeId] && !EX.has(t.placeId) && pinned[t.placeId] == null) pinned[t.placeId] = d;
+    // la entrada de un día que se arma manda: aunque el lugar ya esté tomado por otra fecha (otra entrada en un día que no se arma, una visita tuya en otro día),
+    // salvo que ese mismo día ya se quede (completar un día: lo tuyo no se repite)
+    if (!(d >= 0 && BY_ID[t.placeId]) || slot(d).keep.includes(t.placeId)) continue;
+    if (pinned[t.placeId] == null) pinned[t.placeId] = d;
+    else if (pinned[t.placeId] !== d && BY_ID[t.placeId].cat !== 'excursion' && !extraPins.some(x => x.id === t.placeId && x.day === d)) extraPins.push({ id: t.placeId, day: d });
   }
 
   // 2) excursiones (una por día, nunca todos los días); las que se marcaron como imprescindibles se suman
@@ -187,7 +193,10 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // un día que arranca más tarde tiene menos tiempo: el día "termina" más o menos a la misma hora
   const END = DAY0 + budget * 1.25;
   // (si el día tiene hora límite, lo que queda después también cuenta como ocupado)
-  const used0 = d => budget - budget * Math.max(0, Math.min(END, untilOf(d)) - Math.max(DAY0, slot(d).from)) / (END - DAY0);
+  // Arrancar antes de las 9:30 (desde las 7:00) suma tiempo de visita: used0 queda en negativo y ese tiempo se agrega a la capacidad del día.
+  const used0 = d => budget - budget * Math.max(0, Math.min(END, untilOf(d)) - Math.max(START_MIN, slot(d).from)) / (END - DAY0);
+  // lo que ya está ocupado al empezar el día: lo de antes de «desde las…» (menos lo tuyo que se queda, que cuenta dentro de ese rato) o, si arranca temprano, el tiempo de más
+  const pre = (d, kt) => { const u = used0(d); return u < 0 ? u : Math.max(0, u - kt); };
 
   // imprescindibles: entran sí o sí (aunque pasen el máximo por día), salvo que estén cerrados todos los días del viaje
   const mustSet = new Set();
@@ -224,10 +233,17 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
     for (const d of R) {
       let kt = 0;
       for (const id of slot(d).keep) { const it = BY_ID[id]; if (!it || dayOf[id] != null) continue; add(it, d); lockIds.add(id); kt += tOf(it); }
-      st[d].time += Math.max(0, used0(d) - kt);
+      st[d].time += pre(d, kt);
+    }
+    // las fechas de más de un lugar con entradas: cada una ocupa su rato en ese día
+    for (const { id, day } of extraPins) {
+      const s = st[day], it = BY_ID[id];
+      if (!s) continue;
+      s.ids.push(id); s.cnt[it.cat] = (s.cnt[it.cat] || 0) + 1; s.time += tOf(it); s.cost += priceOf(it); s.info = null; tot[it.cat] = (tot[it.cat] || 0) + 1;
     }
   };
   for (const [id, d] of Object.entries(pinned)) if (BY_ID[id].cat !== 'excursion' && !st[d]) out.push({ id, day: d });
+  for (const { id, day } of extraPins) out.push({ id, day });
   reset();
 
   // recorrido aproximado de un día (km en línea recta y orden de visita), con memoria
@@ -406,8 +422,16 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // (va el que más cosas tiene) y el cansancio se acumula: el día más corto queda en el medio o al final.
   // Solo se mueven los días "comunes": no los que tienen entradas con fecha, lugares tuyos o arrancan más tarde.
   function fatigueOrder(dayOf) {
-    const pinnedDays = new Set([...fixedIds].map(id => dayOf[id]));
-    const free = R.filter(d => !pinnedDays.has(d) && slot(d).keep.length === 0 && !restricted(d));
+    const pinnedDays = new Set([...[...fixedIds].map(id => dayOf[id]), ...extraPins.map(x => x.day)]);
+    const freeAll = R.filter(d => !pinnedDays.has(d) && slot(d).keep.length === 0 && !restricted(d));
+    // un día que arranca más temprano tiene más tiempo que otro: los días solo se intercambian entre los que arrancan a la misma hora
+    const byFrom = new Map();
+    for (const d of freeAll) { const k = slot(d).from; if (!byFrom.has(k)) byFrom.set(k, []); byFrom.get(k).push(d); }
+    let res = dayOf;
+    for (const free of byFrom.values()) res = fatigueGroup(res, free);
+    return res;
+  }
+  function fatigueGroup(dayOf, free) {
     if (free.length < 2) return dayOf;
     const grp = Object.fromEntries(free.map(d => [d, []]));
     for (const [id, d] of Object.entries(dayOf)) if (grp[d]) grp[d].push(id);
@@ -638,7 +662,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // lugar (se arma un reparto de prueba). Los días con entradas compradas, con lugares tuyos
   // o que arrancan más tarde, y los de noFree, nunca quedan libres.
   const t0 = Date.now(), tEnd = t0 + maxMs;
-  const pinnedDays = new Set(Object.entries(pinned).filter(([id, d]) => BY_ID[id].cat !== 'excursion' && R0.includes(d)).map(([, d]) => d));
+  const pinnedDays = new Set([...Object.entries(pinned).filter(([id, d]) => BY_ID[id].cat !== 'excursion' && R0.includes(d)).map(([, d]) => d), ...extraPins.filter(x => R0.includes(x.day)).map(x => x.day)]);
   const fixedDay = d => pinnedDays.has(d) || slot(d).keep.length > 0 || restricted(d) || noFree.includes(d);
   const hard = R0.filter(fixedDay), loose = R0.filter(d => !fixedDay(d));
   if (loose.length) {
@@ -691,7 +715,8 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   if (mustSet.size) {
     const tm = Object.fromEntries(R.map(d => [d, 0]));
     for (const id of Object.keys(best.dayOf)) { const d = best.dayOf[id]; if (tm[d] != null) tm[d] += tOf(BY_ID[id]); }
-    for (const d of R) tm[d] += Math.max(0, used0(d) - slot(d).keep.reduce((x, id) => x + (BY_ID[id] ? tOf(BY_ID[id]) : 0), 0));
+    for (const { id, day } of extraPins) if (tm[day] != null) tm[day] += tOf(BY_ID[id]);
+    for (const d of R) tm[d] += pre(d, slot(d).keep.reduce((x, id) => x + (BY_ID[id] ? tOf(BY_ID[id]) : 0), 0));
     if (R.some(d => tm[d] > budget)) notes.push('Para incluir todas las visitas imprescindibles, algunas jornadas quedaron extensas: podés pasar visitas a otro día.');
   }
   // con tope de gasto: ¿algún día lo pasó por lo imprescindible o por entradas que ya tenías?

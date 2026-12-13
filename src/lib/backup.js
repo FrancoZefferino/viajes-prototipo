@@ -5,7 +5,7 @@
 // queda contado en `dropped` para avisarte.
 // =====================================================================
 import { BY_ID } from '../data/index.js';
-import { freshState, cleanFx, cleanLimits } from './state.js';
+import { freshState, cleanFx, cleanLimits, cleanStarts } from './state.js';
 import { cleanTripCore, parseBackup, utf8Bytes, MAX_BACKUP, MAX_TRIPS, BACKUP_KIND } from './share.js';
 import { cleanName, cleanNote } from './explore.js';
 
@@ -96,6 +96,7 @@ export function restoreTrip(raw, newUid, opts = {}) {
   const rawFavs = (Array.isArray(raw.favs) ? raw.favs : []).filter(x => typeof x === 'string' && x.length < 80);
   st.favs = rawFavs.slice(0, MAX_FAVS); drop('favs', rawFavs.length - st.favs.length);
   st.limits = cleanLimits(raw.limits);
+  st.starts = cleanStarts(raw.starts);
   const lv = cleanLive(raw.live); st.live = lv.out; drop('live', lv.dropped);
   const total = Object.values(dropped).reduce((a, b) => a + b, 0);
   return { state: st, dropped, total };

@@ -33,6 +33,7 @@ export { walkLimits };
 export const WALK_SPEED = 4.5; // km/h
 const MEALS = [[12 * 60, 14 * 60 + 30], [19 * 60, 22 * 60]];
 export const OUTSIDE_MIN = 30; // minutos de una visita "solo por fuera"
+export const DAY_START = 9 * 60 + 30; // 9:30: cuando arranca un día si no elegiste otra hora (la hora más temprana que se puede elegir es 7:00)
 // Respiro al llegar: entre la llegada a un lugar y el comienzo de la visita hay 10 minutos (entrar, sacar el celular, ubicarse),
 // redondeados hacia arriba a un múltiplo de 5: llegada 11:34 → +10 = 11:44 → comienzo 11:45.
 export const ARRIVAL_GAP = 10;
@@ -81,7 +82,9 @@ export function makeCtx(S, d, extra = {}) {
   const w = windowOf(d);
   // «Hasta las…» que eligió el usuario para esta jornada (se guarda con clave estable tramo:día)
   const lm = j && S.limits ? S.limits[j.legId + ':' + j.off] : null;
-  return { fixed, outside, after, limitMax: Number.isInteger(lm) ? lm : null, wd: dt.getDay(), month: dt.getMonth() + 1, hotel: hotelOf(d), city: j && j.city, profile: profileFor(S, j && j.city), prefs: S.legPrefs || {},
+  // «Desde las…» elegido para esta jornada, cuando es antes de las 09:30 (lo más tarde se marca por visita con «no antes de las…»)
+  const sf = j && S.starts ? S.starts[j.legId + ':' + j.off] : null;
+  return { fixed, outside, after, limitMax: Number.isInteger(lm) ? lm : null, dayFrom: Number.isInteger(sf) ? sf : null, wd: dt.getDay(), month: dt.getMonth() + 1, hotel: hotelOf(d), city: j && j.city, profile: profileFor(S, j && j.city), prefs: S.legPrefs || {},
     startMin: Math.max(extra.startMin || 0, w.from || 0), endMax: w.out ? w.until : null, trf: w, cut: cutOf(d) };
 }
 
@@ -156,7 +159,8 @@ export function simulate(order, ctx, cache) {
   // 4) horarios
   const fx = Object.values(ctx.fixed);
   const cut = ctx.cut || null;   // día cortado: { s: empieza, a: pausa, b: retoma, e: termina } en minutos
-  let t = Math.min(cut ? cut.s : 570, fx.length ? Math.min(...fx) - 20 : 570); // 9:30 (o la hora que elegiste), o antes si hay una entrada temprano
+  const dayFrom = cut ? null : ctx.dayFrom ?? null, base = dayFrom ?? DAY_START;   // 9:30, o la hora más temprana que elegiste en «Desde las» (un día con pausa usa el horario de su pausa)
+  let t = Math.min(cut ? cut.s : base, fx.length ? Math.min(...fx) - 20 : base); // 9:30 (o la hora que elegiste), o antes si hay una entrada temprano
   if (ctx.startMin) t = Math.max(t, ctx.startMin);                 // día de cambio de ciudad: después de la otra ciudad
   const AF = ctx.after || {};
   const afterOf = it => AF[it.id] ?? (it.first && it.parent ? AF[it.parent] : undefined);
@@ -219,7 +223,7 @@ export function simulate(order, ctx, cache) {
     // pasarse de la hora en que querías terminar y dejar la mañana vacía (se corre todo) se castigan un poco
     pen += Math.max(0, end - cut.e) * 3 + (t - dayStart) * 0.2;
   }
-  return { steps, back: b, travel, walkKm: walkTotal, transitLegs, straightKm, dayStart, end, cutAt, cut, endMax: ctx.endMax, overTransfer, limitMax: ctx.limitMax == null ? null : ctx.limitMax, overLimit, lateFixed,
+  return { steps, back: b, travel, walkKm: walkTotal, transitLegs, straightKm, dayStart, dayFrom, end, cutAt, cut, endMax: ctx.endMax, overTransfer, limitMax: ctx.limitMax == null ? null : ctx.limitMax, overLimit, lateFixed,
     cost: travel + wait * 0.25 + pen + nuisance + straightKm * TUNE.perKm };
 }
 

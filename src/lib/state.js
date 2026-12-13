@@ -31,6 +31,7 @@ export function freshState() {
     assign: [],          // [{ uid, id, day, time?, outside? }] — un lugar puede estar en más de un día
     customWalks: [],     // [{ id, from, to }] — caminatas creadas por el usuario
     limits: {},          // «Hasta las…» por jornada: { 'legId:off': minutos } (clave estable aunque se muevan fechas o tramos)
+    starts: {},          // «Desde las…» por jornada, solo cuando es antes de las 09:30: { 'legId:off': minutos } (los arranques más tarde viajan como «después de» en cada visita)
     legPrefs: {},        // tramos que el usuario prefiere a pie o en transporte
     transfers: {},       // traslados entre ciudades: { 'idTramoA>idTramoB': { type, depT, arrDate, arrT, ref, note } | { skip: true } } (ver lib/transfers.js)
     live: { sim: null, marks: {}, ended: {}, order: {}, eta: {}, last: {} },   // Modo Viaje (lib/live.js): reloj simulado, visitas hechas o salteadas, días finalizados
@@ -51,6 +52,13 @@ export function cleanLimits(l) {
   const out = {};
   if (!l || typeof l !== 'object' || Array.isArray(l)) return out;
   for (const [k, v] of Object.entries(l)) if (!k.startsWith('__') && /^[\w-]{1,40}:\d{1,4}$/.test(k) && Number.isInteger(v) && v >= 360 && v <= 1440) out[k] = v;
+  return out;
+}
+// «Desde las…» guardado: solo claves 'tramo:día' y arranques entre las 07:00 y las 09:29 (a las 09:30 o después el día arranca como siempre)
+export function cleanStarts(l) {
+  const out = {};
+  if (!l || typeof l !== 'object' || Array.isArray(l)) return out;
+  for (const [k, v] of Object.entries(l)) if (!k.startsWith('__') && /^[\w-]{1,40}:\d{1,4}$/.test(k) && Number.isInteger(v) && v >= 420 && v < 570) out[k] = v;
   return out;
 }
 function cleanAuto(a, base) {
@@ -111,7 +119,7 @@ function normalize(o) {
   return { ...base, ...o, prefs: cleanPrefs(o.prefs), cityPrefs, prefsDone: typeof o.prefsDone === 'boolean' ? o.prefsDone : !!o.onboarded,
     trip: migrateTrip(o.trip, base.trip), filters: { ...base.filters, ...(o.filters || {}) },
     autoPrefs: cleanAuto(o.autoPrefs, base.autoPrefs), budget: cleanBudget(o.budget),
-    tickets: upgradeTickets(o.tickets), limits: cleanLimits(o.limits), live: migrateLive(o.live) || base.live,
+    tickets: upgradeTickets(o.tickets), limits: cleanLimits(o.limits), starts: cleanStarts(o.starts), live: migrateLive(o.live) || base.live,
     favs: Array.isArray(o.favs) ? o.favs.filter(x => typeof x === 'string') : [], myPlaces: Array.isArray(o.myPlaces) ? o.myPlaces : [], notes: o.notes && typeof o.notes === 'object' && !Array.isArray(o.notes) ? o.notes : {},
     // una sola vez: los restaurantes pasan a estar ocultos (como las caminatas)
     ...(o.restOff ? {} : { restOff: true, filters: { ...base.filters, ...(o.filters || {}), restaurante: false } }) };
