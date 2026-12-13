@@ -462,4 +462,86 @@ const conInc = CIU58.filter(c => c.incluir);
 t(conInc.length >= 20, 'v57.1 incluir: hay lugares agregados a mano en bastantes ciudades', conInc.length);
 t(conInc.every(c => Object.entries(c.incluir).every(([q, tipo]) => /^Q\d+$/.test(q) && TIPOS[tipo])), 'v57.1 incluir: cada uno es un número de Wikidata con un tipo que existe', conInc.map(c => c.id).filter(id => !Object.entries(CIU58.find(c => c.id === id).incluir).every(([q, tipo]) => /^Q\d+$/.test(q) && TIPOS[tipo])));
 t(CIU58.every(c => !c.incluir || !(c.excluir || []).some(q => c.incluir[q])), 'v57.1 incluir: nada está a la vez en «incluir» y en «excluir»');
+
+const ex = f => { try { return f(); } catch (e) { return 'error: ' + e.message; } };
+// ---------- 0A (v58.6) · B07: una fila importada con precio inválido no se vuelve gratis ----------
+{
+  const { priceKind } = await import('../../src/lib/price.js');
+  const { isFree } = await import('../../src/lib/explore.js');
+  const avisos = [];
+  const mala = aFila(ok, { id: 'x', nombre: 'Xville', fx: 'abc' }, CL, null, avisos);   // un nivel de precios mal escrito en ciudades.mjs da NaN
+  t(mala[10] === null && mala[12].includes('p'), '0A B07 importar: un precio que no sale (NaN por un error de la configuración) queda vacío y marcado como estimado, no como 0', mala);
+  t(avisos.length === 1 && /precio/i.test(avisos[0]) && avisos[0].includes(mala[0]), '0A B07 importar: y se avisa para el informe (qué lugar y por qué)', avisos);
+  const [lug] = genPlaces([mala]);
+  t(priceKind(lug) === 'sinDato' && !isFree(lug) && lug.ticket === false, '0A B07 importar: en la app ese lugar es «sin dato»: no es gratis ni suma al presupuesto', [priceKind(lug), lug.ticket]);
+  const sinMarca = genPlaces([[...mala.slice(0, 12), 'v']])[0];   // un archivo viejo o editado a mano: precio vacío SIN la marca de estimado
+  t(priceKind(sinMarca) === 'sinDato' && !isFree(sinMarca), '0A B07 importar: aunque el archivo no traiga la marca, un precio vacío sigue siendo «sin dato»');
+  const bien = [];
+  const f2 = aFila(ok, { id: 'madrid', nombre: 'Madrid', fx: 1 }, CL, null, bien);
+  t(f2[10] === 0 && bien.length === 0, '0A B07 importar: (control) con una configuración normal el precio es válido y no hay avisos', [f2[10], bien]);
+  const f3 = aFila({ ...ok, tipo: 'museo' }, { id: 'madrid', nombre: 'Madrid', fx: 1 }, CL, [{ t: { fee: 'yes', charge: '9 EUR' } }], bien);
+  t(f3[10] === 9 && !f3[12].includes('p') && bien.length === 0, '0A B07 importar: (control) un precio de OpenStreetMap sigue confirmado (sin marca p)', f3);
+}
+
+// ---------- 0A (v58.6) · B09: sin horario conocido, un monumento o un teatro NO queda «abierto siempre» ----------
+// Sin dato de OpenStreetMap, el tipo «monumento» (y el teatro) tenía 24 horas: un teatro de noche o una casa museo no están abiertos a las 3 de la mañana.
+// Ahora usan una ventana prudente de 09:00 a 19:00 con la marca «s» (sin dato), salvo lo que es de aire libre por su nombre (plaza, estatua, puente, mirador…).
+{
+  const ciu = { id: 'madrid', nombre: 'Madrid', fx: 1 };
+  const nuevo = (nombre, tipo, osm = null, avisos = null) => aFila({ fila: F(nombre, ['Q2']), tipo }, ciu, CL, osm, avisos);
+  const v = r => ({ abre: r[6], cierra: r[7], marcas: r[12] });
+  const rT = nuevo('Teatro Real', 'teatro');
+  t(rT[6] === '09:00' && rT[7] === '19:00' && /h/.test(rT[12]) && /s/.test(rT[12]) && /v/.test(rT[12]), '0A B09 importar: un teatro sin horario no queda abierto las 24 h: usa 09:00–19:00 y la marca «s»', v(rT));
+  const rM = nuevo('Casa de Cervantes', 'monumento');
+  t(rM[6] === '09:00' && rM[7] === '19:00' && /s/.test(rM[12]), '0A B09 importar: un monumento (casa, edificio) sin horario usa 09:00–19:00 con la marca «s»', v(rM));
+  const rC = nuevo('Castillo de la Aljafería', 'monumento');
+  t(rC[6] === '09:00' && /s/.test(rC[12]), '0A B09 importar: «Castillo…» es un recinto: nunca se da por aire libre', v(rC));
+  for (const n of ['Monumento a Cervantes', 'Estatua ecuestre de Felipe III', 'Puerta de Alcalá', 'Columna de la Victoria', 'Mirador del Río']) {
+    const r = nuevo(n, 'monumento');
+    t(r[6] === '00:00' && r[7] === '23:59' && !/s/.test(r[12]) && /h/.test(r[12]), `0A B09 importar: «${n}» es de aire libre: sigue abierto siempre (estimado, sin «s»)`, v(r));
+  }
+  // lo que Wikidata dice que es (fuente, estatua, puerta de la ciudad, arco, memorial…) vale más que adivinar por el nombre: nombres en cualquier idioma
+  const clasesAire = { 'Neptuno': 'Q483453', 'Manneken Pis': 'Q860861', 'Siegestor': 'Q143912', 'Kruispoort': 'Q82117', 'Sarkano strēlnieku piemineklis': 'Q5003624', 'Frihedsstøtten': 'Q170980', 'Homomonument': 'Q575759', 'Atenea Partenos': 'Q1779653', 'Loggia del Mercato Nuovo': 'Q466544', 'Nowy Świat': 'Q79007' };
+  for (const [n, q] of Object.entries(clasesAire)) {
+    const r = aFila({ fila: F(n, [q]), tipo: 'monumento' }, ciu, CL, null, null);
+    t(r[6] === '00:00' && r[7] === '23:59' && !/s/.test(r[12]) && /h/.test(r[12]), `0A B09 importar: «${n}» es de aire libre según Wikidata (${q}): sigue abierto siempre, sin «s»`, v(r));
+  }
+  const rG = aFila({ fila: F('Casa de Lope de Vega', ['Q570116', 'Q41176']), tipo: 'monumento' }, ciu, CL, null, null);
+  t(rG[6] === '09:00' && /s/.test(rG[12]), '0A B09 importar: (control) una atracción turística genérica o un edificio no es de aire libre: sin horario usa 09:00–19:00', v(rG));
+  const rTe = aFila({ fila: F('Teatro Real', ['Q24354', 'Q483453']), tipo: 'teatro' }, ciu, CL, null, null);
+  t(/s/.test(rTe[12]) && rTe[6] === '09:00', '0A B09 importar: un teatro nunca es de aire libre por una clase suelta (Wikidata a veces le pone una fuente en la fachada)', v(rTe));
+  const filaFuente = ['Q2', 'monumento', 'Fuente rara', 'x', 40, -3, '00:00', '23:59', [], 15, 0, 'd', 'hpv'];
+  t(ex(() => ARMAR.aplicarSinDato(filaFuente, 'monumento', true)) === filaFuente, '0A B09 aplicarSinDato: con el aviso de aire libre (tercer parámetro) no cambia la fila');
+  const abiertos = Object.entries(TIPOS).filter(([k, T]) => T.open === '00:00' && !['teatro', 'monumento'].includes(k)).map(([k]) => k);
+  t(abiertos.length >= 8, '0A B09 importar: hay al menos 8 tipos de aire libre con 24 h (plaza, puente, colina, isla, playa, calle, muralla, estatua, casco)', abiertos);
+  for (const k of abiertos) { const r = nuevo('Lugar sin nombre claro', k); t(r[6] === '00:00' && r[7] === '23:59' && !/s/.test(r[12]), `0A B09 importar: el tipo «${k}» es de aire libre por naturaleza: sigue 24 h, aunque el nombre no lo diga`, v(r)); }
+  const rO = nuevo('Teatro Real', 'teatro', [{ t: { opening_hours: 'Mo-Su 10:00-22:00' } }]);
+  t(rO[6] === '10:00' && rO[7] === '22:00' && rO[12] === 'v' || (rO[6] === '10:00' && rO[7] === '22:00' && !/[hs]/.test(rO[12])), '0A B09 importar: con horario de OpenStreetMap manda ese horario (sin «h» ni «s»)', v(rO));
+  const rA = nuevo('Casa de Cervantes', 'monumento', [{ t: { opening_hours: '24/7' } }]);
+  t(rA[6] === '00:00' && rA[7] === '23:59' && !/[hs]/.test(rA[12]), '0A B09 importar: si OpenStreetMap dice 24/7, es un dato: sigue 24 h y confirmado', v(rA));
+  const tip = genPlaces([[...rT]])[0].tip;
+  t(/Sin horario conocido/.test(tip) && /09:00 a 19:00/.test(tip) && /precio/.test(tip) && /tiempo de visita/.test(tip) && !/El horario es estimado|horario, el precio/.test(tip), '0A B09 aviso de la ficha: «Sin horario conocido: el plan usa de 09:00 a 19:00…», sin repetir «horario estimado»', tip);
+  t(genPlaces([[...rT]])[0].est === rT[12].replace('m', ''), '0A B09 genPlaces: la marca «s» llega al lugar (it.est)');
+  t(genPlaces([[...nuevo('Plaza Mayor', 'plaza')]])[0].tip.startsWith('El horario') || /Horario|horario/.test(genPlaces([[...nuevo('Plaza Mayor', 'plaza')]])[0].tip), '0A B09 aviso: (control) una plaza sigue con el aviso de siempre (horario estimado)');
+  // la regla suelta, para parchear los archivos que no se regeneran
+  const filaVieja = ['Q1', 'monumento', 'Casa de Lope de Vega', 'x', 40, -3, '00:00', '23:59', [], 15, 0, 'desc', 'hpv'];
+  const ap = ex(() => ARMAR.aplicarSinDato(filaVieja, 'monumento'));
+  t(Array.isArray(ap) && ap[6] === '09:00' && ap[7] === '19:00' && ap[12] === 'hspv' && filaVieja[6] === '00:00', '0A B09 aplicarSinDato: pasa una fila vieja a 09:00–19:00 y «hspv» sin tocar la original', ap);
+  t(Array.isArray(ap) && JSON.stringify(ex(() => ARMAR.aplicarSinDato(ap, 'monumento'))) === JSON.stringify(ap), '0A B09 aplicarSinDato: es idempotente (aplicarla dos veces da lo mismo)');
+  t(ex(() => ARMAR.aplicarSinDato(filaVieja, 'plaza')) === filaVieja && ex(() => ARMAR.aplicarSinDato(['Q1', 'monumento', 'Plaza Mayor', 'x', 40, -3, '00:00', '23:59', [], 15, 0, 'd', 'hpv'], 'monumento'))[6] === '00:00', '0A B09 aplicarSinDato: un tipo de aire libre o un nombre de aire libre no cambia');
+}
+
+// ---------- 0A (v58.6) · B09: horarios absurdos de OpenStreetMap se descartan (caso real: la Capilla de las Almas, «Tu 03:00-05:15») ----------
+{
+  const ciu = { id: 'oporto', nombre: 'Oporto', fx: 1 };
+  const avisos = [];
+  const r = aFila({ fila: F('Capilla de las Almas', ['Q3'], { q: 'Q9695712' }), tipo: 'iglesia' }, ciu, CL, [{ t: { opening_hours: 'Tu 03:00-05:15' } }], avisos);
+  t(r[6] === '09:00' && r[7] === '18:00' && r[8].length === 0 && /h/.test(r[12]) && !/s/.test(r[12]), '0A B09 importar: un horario que cierra de madrugada (03:00–05:15) se descarta y se usa el del tipo, marcado como estimado', [r[6], r[7], r[8], r[12]]);
+  t(avisos.length === 1 && /Q9695712/.test(avisos[0]) && /horario/i.test(avisos[0]) && /03:00/.test(avisos[0]), '0A B09 importar: y el descarte queda en el informe (lugar, horario descartado)', avisos);
+  const ok1 = aFila({ fila: F('Iglesia de Santa Clara', ['Q3']), tipo: 'iglesia' }, ciu, CL, [{ t: { opening_hours: 'Mo-Su 06:30-20:00' } }], avisos);
+  t(ok1[6] === '06:30' && ok1[7] === '20:00' && !/h/.test(ok1[12]) && avisos.length === 1, '0A B09 importar: (control) abrir a las 06:30 es normal: se respeta', [ok1[6], ok1[7], ok1[12]]);
+  const ok2 = aFila({ fila: F('Parque del Retiro', ['Q13']), tipo: 'parque' }, ciu, CL, [{ t: { opening_hours: 'Mo-Su 05:00-24:00' } }], avisos);
+  t(ok2[6] === '05:00' && ok2[7] === '23:59' && avisos.length === 1, '0A B09 importar: (control) un parque que abre a las 05:00 y cierra a medianoche es plausible: se respeta', [ok2[6], ok2[7]]);
+}
+
 done();

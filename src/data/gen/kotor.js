@@ -7,7 +7,7 @@ export const GEN = [
 ["Q1595178","parque","Islote Sveti Dorde","Sveti_Đorđe_Island",42.48556,18.6907,"00:00","23:59",[],90,0,"Isla en Kotor.","hpv"],
 ["Q1288177","parque","Parque nacional Lovćen",null,42.3667,18.8667,"07:00","21:00",[],60,4,"Área protegida de Montenegro.","hpv"],
 ["Q12907852","monumento","Fortificaciones de Kotor","Fortifications_of_Kotor",42.42489,18.77104,"00:00","23:59",[],30,0,"Fortificación en Kotor.","hpv"],
-["Q13424615","monumento","Mausoleum of Njegoš","Mausoleum_of_Njegoš",42.40003,18.83778,"00:00","23:59",[],15,4,"Mausoleo en Kotor.","hpv"],
+["Q13424615","monumento","Mausoleum of Njegoš","Mausoleum_of_Njegoš",42.40003,18.83778,"09:00","19:00",[],15,4,"Mausoleo en Kotor.","hspv"],
 ["Q4981066","monumento","Iglesia de Nuestra Señora de la Salud","Church_of_Our_Lady_of_Remedy",42.4242,18.7731,"09:00","18:00",[],30,0,"Iglesia en Kotor, Montenegro.","hpv"],
 ["Q16535581","monumento","Church of Saint Luke in Kotor","Church_of_St._Luke_(Kotor)",42.42548,18.77121,"09:00","18:00",[],30,0,"Iglesia ortodoxa en Kotor.","hpv"],
 ["Q26696607","monumento","Serbian Orthodox church of St Nicolas in Kotor","Church_of_St._Nicholas,_Kotor",42.42575,18.7709,"09:00","18:00",[],30,0,"Iglesia ortodoxa en Kotor.","hv"],

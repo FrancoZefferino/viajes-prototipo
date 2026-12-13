@@ -18,7 +18,7 @@ export const GEN = [
 ["Q3669965","monumento","Chiesa di San Fermo","San_Fermo_Maggiore,_Verona",45.43917,11,"09:00","18:00",[],30,0,"Iglesia en Verona.","hpv"],
 ["Q3670901","monumento","Chiesa di San Lorenzo","San_Lorenzo,_Verona",45.44139,10.99139,"09:00","18:00",[],30,0,"Iglesia en Verona.","hpv"],
 ["Q3673253","monumento","Santa Maria Antica de Verona","Santa_Maria_Antica,_Verona",45.44367,10.99907,"09:00","18:00",[],30,0,"Iglesia católica de Verona.","hpv"],
-["Q1477572","monumento","Teatro romano de Verona","Roman_theatre,_Verona",45.44742,11.00164,"00:00","23:59",[],30,0,"Teatro romano en Verona.","hpv"],
+["Q1477572","monumento","Teatro romano de Verona","Roman_theatre,_Verona",45.44742,11.00164,"09:00","19:00",[],30,0,"Teatro romano en Verona.","hspv"],
 ["Q3889774","monumento","Palazzo Canossa","Palazzo_Canossa,_Verona",45.44042,10.98958,"09:30","17:30",[],75,8,"Palacio en Verona.","hpv"],
 ["Q2885181","monumento","Palacio Bevilacqua",null,45.44093,10.99162,"09:30","17:30",[],75,8,"Palacio en Verona.","hpv"],
 ["Q2253540","monumento","Arche scaligere","Scaliger_Tombs",45.44364,10.99893,"00:00","23:59",[],15,0,"Tumba en Verona.","hpv"],

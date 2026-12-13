@@ -1,7 +1,8 @@
 // El corazón del importador: de los datos crudos de una ciudad a los lugares que se cargan en Belanco.
 // No usa internet (por eso se puede probar): trabaja sobre lo que bajó descargar.mjs.
-import { GRUPOS, NO_VISITABLE, DENEGAR_CLASE, NO_ES_UN_LUGAR, EXIGEN_NOMBRE, TIPOS_FUERTES, CLASES_PROPIAS, PALABRAS_MUSEO, PUERTAS, PISTAS } from './clases.mjs';
-import { parseHorario, parseCobro } from './horario.mjs';
+import { GRUPOS, NO_VISITABLE, DENEGAR_CLASE, NO_ES_UN_LUGAR, EXIGEN_NOMBRE, TIPOS_FUERTES, CLASES_PROPIAS, PALABRAS_MUSEO, PUERTAS, PISTAS, AIRE_LIBRE } from './clases.mjs';
+import { parseHorario, parseCobro, horarioAbsurdo } from './horario.mjs';
+import { priceValid, openAir } from '../../src/lib/price.js';   // las mismas reglas que usa la app: precio válido (B07) y lugar de aire libre (B09)
 
 const SIEMPRE = ['00:00', '23:59'];
 // Por tipo de lugar: categoría de Belanco · minutos de visita · precio en € · horario · días cerrados (0 = domingo) · cuánta más fama que el mínimo de la ciudad pide (fama)
@@ -206,11 +207,34 @@ export function descripcion(fila, tipo, ciudadNombre, clases) {
 // ---------- la forma compacta con que se guarda en la app ----------
 // [número de Wikidata, categoría, nombre, artículo de Wikipedia (inglés) o null, lat, lng, abre, cierra, días cerrados, minutos de visita, precio, descripción, marcas]
 // marcas: h = horario estimado · p = precio estimado · v = tiempo de visita estimado · m = conviene a la hora de comer
-export function aFila({ fila, tipo, forzado }, ciudad, clases, osm) {
+// Sin dato de horario (v58.6, B09): un monumento o un teatro NO es de aire libre por naturaleza, así que no puede quedar «abierto las 24 horas» por falta de dato.
+// Se le da una ventana prudente de 09:00 a 19:00 y la marca «s» (sin dato), salvo que su nombre diga que es de aire libre (plaza, estatua, puente, mirador…).
+// Los demás tipos de 24 h (plaza, puente, colina, isla, playa, calle, muralla, estatua, casco) sí son de aire libre: quedan como estaban.
+// Un monumento también queda abierto si Wikidata dice que es una fuente, una estatua, una puerta de la ciudad, un arco, un memorial… (clases.mjs, AIRE_LIBRE);
+// eso se avisa con el tercer parámetro (aireLibre). Un teatro nunca: tiene puertas y función de noche.
+export const VENTANA_SIN_DATO = ['09:00', '19:00'];
+const TIPOS_SIN_DATO = ['teatro', 'monumento'];
+export const aireLibrePorClase = fila => ((fila && fila.clases) || []).some(q => AIRE_LIBRE.includes(q));
+// Recibe una fila ya armada (el formato de make.js, genPlaces) y devuelve la misma o una copia corregida: sirve también para parchear archivos que no se regeneran.
+export function aplicarSinDato(row, tipo, aireLibre = false) {
+  const [, cat, nombre, , , , open, close, , , , , marcas = ''] = row;
+  if (!TIPOS_SIN_DATO.includes(tipo) || !marcas.includes('h') || marcas.includes('s')) return row;
+  if (open !== SIEMPRE[0] || close !== SIEMPRE[1] || openAir({ cat, name: nombre }) || (aireLibre && tipo === 'monumento')) return row;
+  const r = row.slice();
+  [r[6], r[7]] = VENTANA_SIN_DATO;
+  r[12] = marcas.replace('h', 'hs');
+  return r;
+}
+
+export function aFila({ fila, tipo, forzado }, ciudad, clases, osm, avisos = null) {
   const T = TIPOS[tipo], est = estimar(tipo, ciudad.fx || 1);
   const el = (osm || []).slice().sort((a, b) => Object.keys(b.t || {}).length - Object.keys(a.t || {}).length)[0];
   let { open, close, closed, price } = est, marcas = 'v';
-  const h = el && parseHorario(el.t.opening_hours);
+  let h = el && parseHorario(el.t.opening_hours);
+  if (h && horarioAbsurdo(h)) {   // B09: un horario que cierra de madrugada es un error de carga: no se usa (se avisa en el informe)
+    if (avisos) avisos.push(`${fila.q} ${fila.nombre}: se descartó el horario de OpenStreetMap (${h.open}–${h.close}, de madrugada); se usa el del tipo «${tipo}»`);
+    h = null;
+  }
   if (h) ({ open, close, closed } = h); else marcas = 'h' + marcas;
   const c = el && !PEAJE.includes(tipo) && parseCobro(el.t, ciudad.moneda || 'EUR');   // el «charge» de un puente o una calle es el peaje de los autos, no una entrada
   if (c && c.price != null) {
@@ -219,8 +243,14 @@ export function aFila({ fila, tipo, forzado }, ciudad, clases, osm) {
   }
   else if (c && c.ticket === false) price = 0;
   else { if (c && c.ticket && !price) price = Math.round(5 * (ciudad.fx || 1)); marcas = marcas.replace('v', 'pv'); }
+  // B07: un precio que no es un número finito mayor o igual a 0 (por ejemplo NaN por un nivel de precios mal escrito) nunca llega a la app como 0:
+  // queda vacío («sin dato») y marcado como estimado, y se avisa en el informe.
+  if (!priceValid(price)) {
+    if (avisos) avisos.push(`${fila.q} ${fila.nombre}: el precio no es válido (${String(price)}); queda «sin dato»`);
+    price = null; if (!marcas.includes('p')) marcas = marcas.replace('v', 'pv');
+  }
   if (T.meal) marcas += 'm';
   const wiki = fila.en ? fila.en.replace(/ /g, '_') : null;
   const nombre = tipo === 'casco' && !forzado && !fila.es && !fila.desEs ? `Casco antiguo de ${ciudad.nombre}` : limpiarNombre(fila.nombre, ciudad.alias || [ciudad.nombre]);   // (un barrio agregado a mano como «casco» conserva su nombre)
-  return [fila.q, T.cat, mayuscula(nombre), wiki, fila.lat, fila.lng, open, close, closed, est.visit, price, descripcion(fila, tipo, ciudad.nombre, clases), marcas];
+  return aplicarSinDato([fila.q, T.cat, mayuscula(nombre), wiki, fila.lat, fila.lng, open, close, closed, est.visit, price, descripcion(fila, tipo, ciudad.nombre, clases), marcas], tipo, aireLibrePorClase(fila));
 }

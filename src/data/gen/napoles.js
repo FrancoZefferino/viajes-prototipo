@@ -7,7 +7,7 @@ export const GEN = [
 ["Q256486","monumento","Catedral de Nápoles","Naples_Cathedral",40.85261,14.25953,"09:00","18:00",[],30,0,"Templo católico de Campanita (Italia).","hpv"],
 ["Q426339","monumento","Palacio Real de Nápoles","Royal_Palace_of_Naples",40.83614,14.24928,"09:00","20:00",[3],75,8,"Residencia real en Nápoles.","pv"],
 ["Q290549","museo","Museo Nacional de Capodimonte","Museo_di_Capodimonte",40.86699,14.25035,"08:30","19:30",[3],90,9,"Museo nacional de arte y sitio histórico de Nápoles, Italia.","pv"],
-["Q628491","monumento","Teatro de San Carlos","Teatro_di_San_Carlo",40.83739,14.24969,"00:00","23:59",[],30,0,"Teatro de ópera en Nápoles.","hpv"],
+["Q628491","monumento","Teatro de San Carlos","Teatro_di_San_Carlo",40.83739,14.24969,"09:00","19:00",[],30,0,"Teatro de ópera en Nápoles.","hspv"],
 ["Q1048627","monumento","Castel Sant'Elmo","Castel_Sant'Elmo",40.84362,14.23933,"08:30","18:30",[],75,8,"Castillo en Nápoles.","pv"],
 ["Q859732","monumento","Cartuja de San Martino","Certosa_di_San_Martino",40.84341,14.24113,"09:00","18:00",[],30,0,"Antiguo monasterio, ahora museo, en Nápoles, Italia.","hpv"],
 ["Q897839","monumento","Capilla Sansevero","Cappella_Sansevero",40.84919,14.25488,"09:00","19:00",[2],30,12,"Museo en Italia.","v"],
@@ -110,7 +110,7 @@ export const GEN = [
 ["Q832707","museo","Museo nazionale ferroviario di Pietrarsa","National_Railway_Museum_of_Pietrarsa",40.8217,14.3205,"09:30","19:30",[1,2,3],90,9,"Museo de arte en Nápoles.","pv"],
 ["Q3895569","parque","Parque de Capodimonte","Royal_Park_of_Capodimonte",40.86942,14.25204,"07:00","21:00",[],60,0,"Parque urbano en Nápoles.","hpv"],
 ["Q3902211","monumento","Piazza Garibaldi","Piazza_Garibaldi,_Naples",40.85256,14.26963,"00:00","23:59",[],20,0,"Plaza en Nápoles.","hpv"],
-["Q17053341","monumento","Tomba di Virgilio","Tomb_of_Virgil",40.82958,14.21756,"00:00","23:59",[],15,0,"Tumba en Nápoles.","hpv"],
+["Q17053341","monumento","Tomba di Virgilio","Tomb_of_Virgil",40.82958,14.21756,"09:00","19:00",[],15,0,"Tumba en Nápoles.","hspv"],
 ["Q1611116","monumento","Piazza del Gesù Nuovo",null,40.84707,14.25181,"00:00","23:59",[],20,0,"Plaza en Nápoles.","hpv"],
 ["Q1235337","monumento","Piazza della Vittoria",null,40.83237,14.24094,"00:00","23:59",[],20,0,"Plaza en Nápoles.","hpv"],
 ];

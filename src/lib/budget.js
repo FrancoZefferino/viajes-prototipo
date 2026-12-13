@@ -10,7 +10,7 @@ import { S, upgradeTickets } from './state.js';
 import { BY_ID } from '../data/index.js';
 import { getCity } from '../data/cities.js';
 import { journeys, dIdx } from './trip.js';
-import { priceKind } from './price.js';
+import { priceKind, priceValid } from './price.js';
 const isIso = s => { if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; const d = new Date(s + 'T12:00:00'); return !isNaN(d) && d.toISOString().slice(0, 10) === s; };
 import { pairByKey } from './transfers.js';
 
@@ -96,7 +96,7 @@ const convertFx = (amount, from, to, fx) => convert(amount, from, to, { rates: {
 
 /* ---------- precios: null = no se sabe · 0 = gratis (confirmado) · mayor que 0 = importe ----------
    Las entradas guardadas antes de la v42 con importe 0 significaban «sin importe cargado»: al abrirlas pasan a «no se sabe» (no se asume gratis ni pagado). */
-export const priceKnown = p => typeof p === 'number' && isFinite(p) && p >= 0;
+export const priceKnown = priceValid;                                    // la misma regla que el filtro «gratis» (price.js)
 export { upgradeTickets };
 
 /* ---------- el día de un gasto cargado a mano ----------
@@ -143,14 +143,14 @@ export function lines() {
     const price = t.pv === 2 ? t.price : (t.price > 0 ? t.price : null);   // sin migrar: un 0 viejo es «sin importe cargado»
     if (price > 0) out.push({ id: 'tk' + t.id, cat: 'entradas', title, amount: price, cur: isoOfSym(t.cur, it ? cityCur(it.city) : 'EUR'), status: 'pagado', day, src: 'ticket', qty: t.qty || 1, fx: validFx(t.fx) ? t.fx : null });
     else if (price === 0) continue;                                          // gratis, confirmado: no suma nada
-    else if (it && it.price > 0) out.push({ id: 'tk' + t.id, cat: 'entradas', title, amount: it.price * (t.qty || 1), cur: cityCur(it.city), status: 'reservado', day, src: 'ticket', qty: t.qty || 1 });
+    else if (it && priceValid(it.price) && it.price > 0) out.push({ id: 'tk' + t.id, cat: 'entradas', title, amount: it.price * (t.qty || 1), cur: cityCur(it.city), status: 'reservado', day, src: 'ticket', qty: t.qty || 1 });
   }
   // visitas del itinerario con costo y sin entrada ese día (un lugar repetido el mismo día es una sola visita: el costo se cuenta una vez)
   const counted = new Set();
   for (const a of S.assign || []) {
     if (a.day >= K || a.outside) continue;                                   // «solo por fuera» no cuesta entrada
     const it = BY_ID[a.id];
-    if (!it || !(it.price > 0)) continue;
+    if (!it || !(priceValid(it.price) && it.price > 0)) continue;       // un precio que no vale (vacío, NaN, negativo, texto) no suma: se cuenta aparte como «sin precio»
     if (tk.some(t => t.placeId === a.id && dIdx(t.date, t.placeId) === a.day)) continue;
     if (counted.has(a.id + '|' + a.day)) continue;
     counted.add(a.id + '|' + a.day);
@@ -179,9 +179,9 @@ export function placesNeedingTicket() {
 // Cuentan los lugares tuyos sin importe y (v58.3) los importados con un 0 estimado en un lugar que podría cobrar (priceKind «sinDato»): ni se dan por gratis ni suman.
 export function unknownPrices() {
   let n = 0; const K = S.trip.days || 0;
-  for (const t of S.tickets || []) { const it = t.placeId ? BY_ID[t.placeId] : null; const p = t.pv === 2 ? t.price : (t.price > 0 ? t.price : null); if (p == null && !(it && it.price > 0)) n++; }
+  for (const t of S.tickets || []) { const it = t.placeId ? BY_ID[t.placeId] : null; const p = t.pv === 2 ? t.price : (t.price > 0 ? t.price : null); if (p == null && !(it && priceValid(it.price) && it.price > 0)) n++; }
   const counted = new Set();   // un lugar repetido el mismo día es una sola visita
-  for (const a of S.assign || []) { if (a.day >= K || a.outside) continue; const it = BY_ID[a.id]; if (it && ((it.mine && it.price == null) || priceKind(it) === 'sinDato') && !(S.tickets || []).some(t => t.placeId === a.id && dIdx(t.date, t.placeId) === a.day) && !counted.has(a.id + '|' + a.day)) { counted.add(a.id + '|' + a.day); n++; } }
+  for (const a of S.assign || []) { if (a.day >= K || a.outside) continue; const it = BY_ID[a.id]; if (it && ((it.mine && !priceValid(it.price)) || priceKind(it) === 'sinDato') && !(S.tickets || []).some(t => t.placeId === a.id && dIdx(t.date, t.placeId) === a.day) && !counted.has(a.id + '|' + a.day)) { counted.add(a.id + '|' + a.day); n++; } }
   return n;
 }
 

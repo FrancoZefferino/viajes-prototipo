@@ -42,7 +42,7 @@ export const GEN = [
 ["Q2223268","monumento","Chiesa di Santa Teresa alla Kalsa","Santa_Teresa_alla_Kalsa",38.1158,13.3727,"09:00","18:00",[],30,0,"Iglesia en Palermo.","hpv"],
 ["Q2223840","monumento","Iglesia de Santa Ana la Misericordia","Sant'Anna_la_Misericordia",38.11533,13.36514,"09:00","18:00",[],30,0,"Iglesia en Palermo.","hpv"],
 ["Q1768805","monumento","Iglesia de Santa Ninfa de los Cruciferos","Santa_Ninfa_dei_Crociferi",38.11661,13.36045,"09:00","18:00",[],30,0,"Iglesia en Palermo.","hpv"],
-["Q1478356","monumento","Teatro Politeama","Teatro_Politeama,_Palermo",38.125,13.35667,"00:00","23:59",[],30,0,"Teatro en Palermo, Italia.","hpv"],
+["Q1478356","monumento","Teatro Politeama","Teatro_Politeama,_Palermo",38.125,13.35667,"09:00","19:00",[],30,0,"Teatro en Palermo, Italia.","hspv"],
 ["Q55105282","museo","Museo de Motores y Mecanismos","Museum_of_Engines_and_Mechanisms",38.1044,13.3471,"09:00","15:00",[0,6],90,8,"Museo en Italia.","pv"],
 ["Q2219507","monumento","Chiesa di San Francesco d'Assisi","San_Francesco_d'Assisi,_Palermo",38.11667,13.36667,"09:00","18:00",[],30,0,"Basílica menor en Palermo.","hpv"],
 ["Q2223820","monumento","Chiesa di Sant'Agostino","Sant'Agostino,_Palermo",38.11811,13.35758,"09:00","18:00",[],30,0,"Iglesia en Palermo.","hpv"],

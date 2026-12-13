@@ -28,6 +28,21 @@ export const GRUPOS = [
   ['calle',      ['Q79007', 'Q54114', 'Q7543083', 'Q369730', 'Q93338609']],
 ];
 
+// v58.6 · Clases de Wikidata que, por sí mismas, dicen que el lugar está AL AIRE LIBRE (se ve desde la calle, sin puerta que se cierre): fuente, estatua, escultura,
+// puerta de la ciudad, arco, obelisco, columna, memorial, calle, plaza, logia… Un «monumento» con una de estas clases sigue abierto siempre aunque no haya horario
+// (si no, se le daría la ventana de 09:00 a 19:00 de los lugares sin dato; ver aplicarSinDato). Va por número de clase, no por nombre: sirve en cualquier idioma.
+// A propósito NO están las genéricas (monumento, patrimonio cultural, atracción turística, mausoleo, tumba…): hay casas, criptas y panteones con esas clases.
+export const AIRE_LIBRE = [
+  'Q483453',                                              // fuente
+  'Q860861', 'Q179700', 'Q1779653', 'Q659396',            // escultura, estatua, estatua colosal, estatua ecuestre
+  'Q82117', 'Q143912', 'Q12277', 'Q97466153', 'Q53060', 'Q57346',   // puerta de la ciudad, arco de triunfo, arco, arco conmemorativo, puerta, muralla
+  'Q170980', 'Q4817', 'Q51845395',                        // obelisco, columna, columna conmemorativa
+  'Q5003624', 'Q575759', 'Q20011797', 'Q136703445', 'Q1972766',     // monumento conmemorativo, monumento de guerra, memorial de la Shoah, monumento LGBT, monumento coreológico
+  'Q24566025', 'Q640692', 'Q1541043', 'Q178743', 'Q203443', 'Q40843', 'Q11331347', 'Q734271',   // piedra rúnica, llama eterna, tumba del soldado desconocido, estela, lápida, cruz, calvario, fosa común
+  'Q466544', 'Q186637', 'Q40097962', 'Q185600',           // logia, arcada, pórtico
+  'Q79007', 'Q54114', 'Q174782',                          // calle, bulevar, plaza
+];
+
 // Si un lugar llega a alguna de estas clases NO se ofrece, aunque tenga otra clase visitable
 // (estaciones, universidades y escuelas, idiomas, partidos, películas, eventos, ciudades y barrios, países, pinturas, personas).
 export const NO_VISITABLE = ['Q55488', 'Q928830', 'Q1248784', 'Q3918', 'Q3914', 'Q7278', 'Q34770', 'Q11424', 'Q1656682', 'Q515', 'Q15284',

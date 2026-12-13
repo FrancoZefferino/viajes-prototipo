@@ -8,6 +8,7 @@ import { fichaOf, cityHas, BOOK_TXT, ACC_TXT, revTxt, hostOf } from './data/fich
 import { DURS, emptyX, anyX, passX, cleanName, cleanNote } from './lib/explore.js';
 import { canExterior, autoOutside } from './lib/exterior.js';
 import { priceBadge, priceKind } from './lib/price.js';
+import { hoursState, hoursSuffix, datosLine } from './lib/estado.js';
 import { CITIES, getCity } from './data/cities.js';
 import { PROVIDERS, offersFor } from './data/providers.js';
 import { S, UI, save, tx, begin, commit, storedTrips, isUnsaved, onSaveState, resetState, freshTrip, freshState, activeTripId, tripEntries, tripState, openTrip, addTrip, importTrip, renameTrip, duplicateTrip, removeTrip, onSaveFail, isRealTrip, BUDGET_MAX } from './lib/state.js';
@@ -1522,6 +1523,7 @@ function dayTimeline(d) {
     if (s.late) flags.push(`<span class="flag warn">${ic('triangle-alert')} ${tkSame.length ? 'Conflicto con el horario de tu entrada' : 'Conflicto con el horario que fijaste'}</span>`);
     if (clashOn(iso(tripDate(d)), s.start, s.end)) flags.push(`<span class="flag warn">${ic('triangle-alert')} Cae dentro de tu traslado entre ciudades</span>`);
     if (s.lateClose && !s.closedDay) flags.push(`<span class="flag warn">${ic('triangle-alert')} Tiempo de visita limitado: llegás cerca del cierre</span>`);
+    if (hoursState(it) === 'sinDato') flags.push(`<span class="flag free">${ic('clock')} Horario sin confirmar: se usó de ${it.open} a ${it.close}</span>`);
     tkOther.forEach(t => flags.push(`<span class="flag warn">${ic('triangle-alert')} Tu entrada es para ${dIdx(t.date, t.placeId) >= 0 ? 'el ' + dlab(dIdx(t.date, t.placeId)) : 'otra fecha'} (${fmtDay(new Date(t.date + 'T12:00:00'))})</span>`));
     const blkRow = hasEntry(it) && s.outside ? entryBlock(it, d, (getAssign(it.id, d) || {}).time) : '';
     if (s.outside) flags.push(`<span class="flag free">${ic('eye')} Visita exterior · ~${OUTSIDE_MIN} min</span>`);
@@ -1823,7 +1825,8 @@ function priceLine(it) {
 }
 function metaLine(it) {
   if (it.cat === 'paseo') return `<span>${ic('ruler')} ${km(it.km)}</span><span>${ic('timer')} ${fmtDur(it.visit)} caminando</span>`;
-  const parts = [`<span>${ic('clock')} ${hoursLine(it)} ${it.mine ? '' : '<i>(aprox.)</i>'}</span>`, `<span>${ic('timer')} ${it.cat === 'excursion' ? 'Día completo' : 'Visita: ' + fmtDur(it.visit)}</span>`];
+  const hs = hoursSuffix(it);   // v58.6: lo confirmado va tal cual; «(estimado)», «(sin confirmar)» o «(aprox.)» (armado a mano) según el estado del horario
+  const parts = [`<span>${ic('clock')} ${hoursLine(it)} ${hs ? `<i>${hs}</i>` : ''}</span>`, `<span>${ic('timer')} ${it.cat === 'excursion' ? 'Día completo' : 'Visita: ' + fmtDur(it.visit)}</span>`];
   if (it.mine && it.price > 0) parts.push(`<span>${ic('credit-card')} ${money(it.price)} por persona</span>`);
   else parts.push(priceLine(it));
   if (it.access) parts.push(`<span>${ic('train-front')} ~${fmtDur(it.access.min)} desde ${esc(city().name)} en ${it.access.label}</span>`);
@@ -1847,6 +1850,7 @@ function fichaHtml(it) {
     ${f && f.web || it.mine ? '' : `<div class="frow2"><span class="fk">${ic('globe', 16)} Web oficial</span><span class="fv"><a href="${search}" target="_blank" rel="noopener">Buscar su sitio oficial ${ic('external-link', 13)}</a></span></div>`}
     <div class="frow2"><span class="fk">${ic('navigation', 16)} Cómo llegar</span><span class="fv fgo"><a class="btn sm line" href="${links[0].u}" target="_blank" rel="noopener">A pie · ${links[0].n}</a><a class="link sm" href="${links[1].u}" target="_blank" rel="noopener">${links[1].n}</a></span></div>
     ${f ? `<p class="fsrc">Fuente: ${esc(f.src || 'sitio oficial')}${f.rev ? ' · revisado en ' + revTxt(f.rev) : ''}. Puede cambiar: confirmalo en la web oficial antes de ir.</p>` : ''}
+    ${datosLine(it) ? `<p class="fsrc fdatos">${esc(datosLine(it))}</p>` : ''}
   </div>`;
 }
 function notesHtml(it) {

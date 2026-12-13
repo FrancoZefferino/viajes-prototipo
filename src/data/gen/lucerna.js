@@ -10,7 +10,7 @@ export const GEN = [
 ["Q895178","museo","Bourbaki-Panorama","Bourbaki_Panorama",47.05697,8.31122,"10:00","18:00",[1],90,0,"Museo en Suiza.","hv"],
 ["Q691880","monumento","Schloss Meggenhorn","Meggenhorn_Castle",47.03521,8.35622,"09:30","17:30",[],75,14,"Château en Lucerna.","hpv"],
 ["Q1450270","monumento","Franziskanerkirche",null,47.04971,8.30345,"09:00","18:00",[],30,0,"Iglesia de culto católico en Lucerna.","hpv"],
-["Q665311","monumento","Sala de Conciertos de Lucerna","Lucerne_Culture_and_Congress_Centre",47.0506,8.31212,"00:00","23:59",[],30,0,"Sala de conciertos en Lucerna.","hpv"],
+["Q665311","monumento","Sala de Conciertos de Lucerna","Lucerne_Culture_and_Congress_Centre",47.0506,8.31212,"09:00","19:00",[],30,0,"Sala de conciertos en Lucerna.","hspv"],
 ["Q18221786","museo","Richard-Wagner-Museum","Richard_Wagner_Museum,_Lucerne",47.04244,8.32894,"10:00","17:00",[1],90,15,"Museo en Suiza.","pv"],
 ["Q1662690","monumento","Schloss Schauensee","Schauensee_Castle",47.02741,8.28135,"09:30","17:30",[],75,14,"Château en Lucerna.","hpv"],
 ["Q4735602","museo","Alpineum","Alpineum",47.05791,8.31039,"10:00","18:00",[1],90,15,"Museo de arte en Lucerna.","hpv"],

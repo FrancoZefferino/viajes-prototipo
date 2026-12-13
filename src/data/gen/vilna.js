@@ -11,7 +11,7 @@ export const GEN = [
 ["Q1283798","monumento","Iglesia de San Pedro y San Pablo","Church_of_Sts._Peter_and_Paul,_Vilnius",54.69417,25.30639,"09:00","18:00",[],30,0,"Iglesia en Vilna.","hpv"],
 ["Q1988837","monumento","Plaza de la Catedral","Cathedral_Square,_Vilnius",54.68528,25.2875,"00:00","23:59",[],20,0,"Plaza principal del centro histórico de Vilna, junto a la Catedral de estilo neoclásico de esa ciudad de Lituania.","hpv"],
 ["Q1284847","monumento","Palacio de los Grandes Duques de Lituania","Palace_of_the_Grand_Dukes_of_Lithuania",54.68585,25.28896,"10:00","16:00",[1],75,6,"Palacio en Vilna, Lituania.","pv"],
-["Q83238","monumento","Tres Cruces","Three_Crosses",54.68674,25.29755,"00:00","23:59",[],15,0,"Monumento en Vilna.","hpv"],
+["Q83238","monumento","Tres Cruces","Three_Crosses",54.68674,25.29755,"09:00","19:00",[],15,0,"Monumento en Vilna.","hspv"],
 ["Q1790447","museo","Museo Nacional de Lituania","National_Museum_of_Lithuania",54.68722,25.28917,"10:00","18:00",[1],90,7,"Museo nacional en Vilna.","pv"],
 ["Q1076328","monumento","Sinagoga Coral de Vilna","Choral_Synagogue_(Vilnius)",54.67611,25.28139,"09:00","18:00",[],30,0,"Sinagoga en Vilna.","hpv"],
 ["Q1736161","monumento","Vilniaus Dievo Motinos Ėmimo į Dangų katedra","Cathedral_of_the_Theotokos,_Vilnius",54.68111,25.29222,"09:00","18:00",[],30,0,"Catedral en Vilna.","hpv"],

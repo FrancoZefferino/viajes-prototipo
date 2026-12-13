@@ -6,7 +6,7 @@ export const GEN = [
 ["Q1789113","parque","Marjan","Marjan,_Split",43.50855,16.40934,"07:00","21:00",[],60,0,"Parque en Split.","hpv"],
 ["Q4501094","monumento","Jupiterov hram u Splitu","Temple_of_Jupiter,_Split",43.50834,16.43957,"12:30","18:30",[],30,0,"Templo romano en el palacio de Diocletiano de Split, detras de la cristianización baptisterio San Juan Bautista.","pv"],
 ["Q1259993","monumento","Acueducto de Diocleciano","Aqueduct_of_Diocletian",43.52412,16.4895,"00:00","23:59",[],15,0,"Acueducto romano en Split.","hpv"],
-["Q1291166","monumento","Teatro Nacional de Croacia","Croatian_National_Theatre,_Split",43.51111,16.43694,"00:00","23:59",[],30,0,"Teatro ubicado en Split, Croacia.","hpv"],
+["Q1291166","monumento","Teatro Nacional de Croacia","Croatian_National_Theatre,_Split",43.51111,16.43694,"09:00","19:00",[],30,0,"Teatro ubicado en Split, Croacia.","hspv"],
 ["Q5696978","museo","Museo de historia natural y Zoológico de Split","Split_Science_Museum_and_Zoo",43.5085,16.42593,"10:00","18:00",[1],90,9,"Museo en Split.","hpv"],
 ["Q1564354","monumento","Trg Republike",null,43.50899,16.43641,"00:00","23:59",[],20,0,"Plaza en Split.","hpv"],
 ["Q17626060","monumento","Concatedral de San Pedro","Co-Cathedral_of_St._Peter,_Split",43.5102,16.4564,"09:00","18:00",[],30,0,"Iglesia en Split.","hpv"],

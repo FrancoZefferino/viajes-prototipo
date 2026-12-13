@@ -2,6 +2,10 @@
 // PRECIOS CON ESTADOS (v58.3, incidencia 94 de la auditoría de la v58.2)
 // Un precio que no se conoce NUNCA cuenta como gratis.
 //
+// Un precio es válido solo si es un número finito mayor o igual a 0 (v58.6, B07). Vacío, undefined, NaN, negativo, infinito o texto («5»)
+// no son un precio: son «sin dato», en todos los orígenes (importado, escrito a mano, tuyo). Todo lo que decide qué es gratis (filtro, armado,
+// etiquetas, presupuesto) pasa por priceKind, así que no puede haber dos respuestas distintas para el mismo lugar.
+//
 // Cada lugar importado (id «wd-…») trae un precio y una marca «p» cuando ese precio es ESTIMADO (no viene de la fuente). Casi todos los
 // «gratis» importados (el 95 %) son un 0 estimado: sin dato. Las ciudades armadas a mano no guardan fuente ni fecha del precio.
 // De ahí salen estos tipos (solo para monumentos, museos y parques; restaurantes, tiendas, paseos y excursiones no se filtran por precio):
@@ -13,6 +17,9 @@
 // =====================================================================
 
 export const FREE_CATS = ['monumento', 'museo', 'parque'];
+
+// ¿Es un precio que se puede usar? Un número finito mayor o igual a 0 (0 = gratis; mayor que 0 = importe). Todo lo demás es «sin dato».
+export const priceValid = p => typeof p === 'number' && Number.isFinite(p) && p >= 0;
 
 const plain = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
@@ -51,8 +58,9 @@ export function priceStatus(it) {
 export function priceKind(it) {
   const s = priceStatus(it);
   if (!s) return null;
-  const p = it.price, num = typeof p === 'number' && isFinite(p);
-  if (s === 'propio') return !num ? 'sinDato' : p > 0 ? 'pago' : 'libre';   // vacío = no se sabe · 0 = gratis (lo que cargaste vos vale)
+  const p = it.price;
+  if (!priceValid(p)) return 'sinDato';                                     // vacío, NaN, negativo o texto: no se sabe (en todos los orígenes)
+  if (s === 'propio') return p > 0 ? 'pago' : 'libre';                      // 0 = gratis (lo que cargaste vos vale)
   if (s === 'estimado') return p > 0 ? 'estPago' : openAir(it) ? 'estLibre' : 'sinDato';
   return p > 0 ? 'pago' : 'libre';                                          // confirmado o armado a mano
 }

@@ -3,7 +3,7 @@
 export const GEN = [
 ["Q700764","monumento","Castillo Ambras","Ambras_Castle",47.25667,11.43472,"10:00","17:00",[],75,10,"Palacio en Innbrusck (Austria).","pv"],
 ["Q356289","monumento","Hofburg","Hofburg,_Innsbruck",47.2689,11.3944,"09:00","17:00",[],75,10,"Castillo en Innsbruck.","pv"],
-["Q672833","monumento","Bergiselschanze","Bergisel_Ski_Jump",47.24889,11.39917,"00:00","23:59",[],15,0,"Monumento en Innsbruck.","hpv"],
+["Q672833","monumento","Bergiselschanze","Bergisel_Ski_Jump",47.24889,11.39917,"09:00","19:00",[],15,0,"Monumento en Innsbruck.","hspv"],
 ["Q700208","museo","Tejado Dorado","Goldenes_Dachl",47.2686,11.3933,"10:00","17:00",[],90,11,"Museo en Innsbruck.","pv"],
 ["Q258578","monumento","Catedral de Santiago","Innsbruck_Cathedral",47.26936,11.39417,"09:00","18:00",[],30,0,"Catedral en Innsbruck.","hpv"],
 ["Q683996","parque","Bergisel","Bergisel",47.24667,11.39972,"00:00","23:59",[],60,0,"Montaña en Innsbruck.","hpv"],
@@ -24,11 +24,11 @@ export const GEN = [
 ["Q3392861","museo","Cámara de Arte y Curiosidades","Chamber_of_Art_and_Curiosities,_Ambras_Castle",47.25583,11.43389,"10:00","18:00",[1],90,11,"Gabinete de curiosidades en Innsbruck.","hpv"],
 ["Q3162418","parque","Jardín Botánico de la Universidad de Innsbruck","Botanical_Garden_of_the_University_of_Innsbruck",47.2678,11.3798,"08:00","17:00",[],60,0,"Jardín botánico en Innsbruck.","v"],
 ["Q1819966","monumento","Leopoldsbrunnen","Leopold_Fountain",47.26906,11.39546,"00:00","23:59",[],15,0,"Fuente en Innsbruck.","hpv"],
-["Q35772372","monumento","Pogromdenkmal","Pogrom_Monument",47.26361,11.39583,"00:00","23:59",[],15,0,"Monumento en Innsbruck.","hpv"],
+["Q35772372","monumento","Pogromdenkmal","Pogrom_Monument",47.26361,11.39583,"09:00","19:00",[],15,0,"Monumento en Innsbruck.","hspv"],
 ["Q1400334","monumento","Rathaus Innsbruck","Innsbruck_Town_Hall",47.2656,11.3939,"09:30","17:30",[],75,10,"Palacio en Innsbruck.","hpv"],
 ["Q15992098","monumento","Schloss Mentlberg",null,47.2486,11.36302,"09:30","17:30",[],75,10,"Château en Innsbruck.","hpv"],
 ["Q632657","monumento","Ehemalige Ursulinenkirche",null,47.267,11.3911,"09:00","18:00",[],30,0,"Iglesia en Innsbruck.","hpv"],
 ["Q2650841","museo","Alpenverein-Museum","Alpine_Club_Museum",47.2689,11.3949,"10:00","18:00",[1],90,11,"Museo en Austria.","hpv"],
-["Q814224","monumento","Befreiungsdenkmal",null,47.2637,11.3961,"00:00","23:59",[],15,0,"Monumento en Innsbruck.","hpv"],
+["Q814224","monumento","Befreiungsdenkmal",null,47.2637,11.3961,"09:00","19:00",[],15,0,"Monumento en Innsbruck.","hspv"],
 ["Q1544324","parque","Rapoldipark",null,47.2657,11.4064,"07:00","21:00",[],60,0,"Parque en Innsbruck.","hpv"],
 ];

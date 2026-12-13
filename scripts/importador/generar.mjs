@@ -32,7 +32,8 @@ for (const c of CIUDADES.filter(x => !quiero.length || quiero.includes(x.id))) {
   const todos = elegir(filas, c, clases, { minimo, hay: 0, excluir: c.excluir, incluir: c.incluir });   // primero todos los candidatos
   const { nuevos, repetidos } = fusionar(todos, mano);
   const usar = nuevos.slice(0, Math.max(0, c.tope - mano.length));
-  const rows = usar.map(x => aFila(x, ciudad, clases, osm[x.fila.q]));
+  const avisos = [];
+  const rows = usar.map(x => aFila(x, ciudad, clases, osm[x.fila.q], avisos));
   writeFileSync(`${OUT}/${c.id}.js`,
     `// ${c.nombre}: lugares bajados por scripts/importador. NO se editan a mano: se vuelven a generar (el formato está en make.js, genPlaces).\n` +
     `// Fuentes: Wikidata (dominio público, CC0) y, para algunos horarios y entradas, OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL).\n` +
@@ -50,6 +51,7 @@ for (const c of CIUDADES.filter(x => !quiero.length || quiero.includes(x.id))) {
     `## ${c.nombre} — ${mano.length + usar.length} lugares (${mano.length} escritos a mano + ${usar.length} nuevos) · mínimo ${c.minSl} idiomas · el último nuevo tiene ${corte}`,
     `Tipos: ${Object.entries(porTipo).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(' · ')}`,
     `Con horario de OpenStreetMap: ${conHorario} · con dato de entrada: ${conPrecio}`,
+    ...(avisos.length ? [`AVISOS (${avisos.length}): ${avisos.join('; ')}`] : []),
     `Ya estaban escritos a mano (${repetidos.length}): ${repetidos.slice(0, 40).map(x => `${x.fila.nombre} = ${x.con}`).join('; ')}`,
     `Quedan afuera por el tope: ${cortados.map(x => `${x.fila.nombre} (${x.fila.sl})`).join('; ') || '—'}`,
     `Famosos que NO se ofrecen (no son un lugar para visitar): ${sinTipo.map(f => `${f.nombre} (${f.sl})`).join('; ')}`,

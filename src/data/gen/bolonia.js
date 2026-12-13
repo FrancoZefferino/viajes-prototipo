@@ -2,7 +2,7 @@
 // Fuentes: Wikidata (dominio público, CC0) y, para algunos horarios y entradas, OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL).
 export const GEN = [
 ["Q810103","monumento","Basílica de San Petronio","San_Petronio,_Bologna",44.49338,11.34328,"08:30","18:00",[],30,0,"Iglesia en Bolonia, Italia.","pv"],
-["Q3909051","monumento","Pórticos de Bolonia","Porticoes_of_Bologna",44.49139,11.33278,"00:00","23:59",[],15,0,"Monumento histórico en Bolonia.","hpv"],
+["Q3909051","monumento","Pórticos de Bolonia","Porticoes_of_Bologna",44.49139,11.33278,"09:00","19:00",[],15,0,"Monumento histórico en Bolonia.","hspv"],
 ["Q604770","monumento","Palazzo Re Enzo","Palazzo_Re_Enzo",44.49435,11.34329,"09:30","17:30",[],75,7,"Palacio en Bolonia.","hpv"],
 ["Q2004104","monumento","Santuario de Nuestra Señora de San Luca","Madonna_di_San_Luca,_Bologna",44.47915,11.29789,"09:00","18:00",[],30,0,"Iglesia en Bolonia.","hpv"],
 ["Q994471","monumento","Fuente de Neptuno","Fountain_of_Neptune,_Bologna",44.49422,11.34265,"00:00","23:59",[],15,0,"Fuente en Bolonia.","hpv"],
@@ -17,7 +17,7 @@ export const GEN = [
 ["Q2446870","monumento","Basilica di San Giacomo Maggiore","San_Giacomo_Maggiore,_Bologna",44.49545,11.34895,"09:00","18:00",[],30,0,"Iglesia en Bolonia.","hpv"],
 ["Q157818","monumento","Palacio de los notarios","Palazzo_dei_Notai",44.49346,11.34251,"09:30","17:30",[],75,7,"Palazzo en Bolonia.","hpv"],
 ["Q2358398","museo","Museo Cívico Arqueológico de Bolonia","Archaeological_Civic_Museum_of_Bologna",44.49295,11.34357,"10:00","19:00",[2],90,8,"Museo en Italia.","pv"],
-["Q2306368","monumento","Teatro Comunale","Teatro_Comunale_di_Bologna",44.49635,11.35053,"00:00","23:59",[],30,0,"Ópera en Bolonia, Italia.","hpv"],
+["Q2306368","monumento","Teatro Comunale","Teatro_Comunale_di_Bologna",44.49635,11.35053,"09:00","19:00",[],30,0,"Ópera en Bolonia, Italia.","hspv"],
 ["Q2091949","monumento","Piazza Santo Stefano","Piazza_Santo_Stefano",44.49227,11.34814,"00:00","23:59",[],20,0,"Plaza en Bolonia.","hpv"],
 ["Q1476981","monumento","Palazzo dell’Archiginnasio","Archiginnasio_of_Bologna",44.49198,11.34342,"09:30","17:30",[],75,7,"Edificio histórico en Bolonia.","hpv"],
 ["Q3330391","monumento","Chiesa dei Santi Bartolomeo e Gaetano","Santi_Bartolomeo_e_Gaetano",44.49398,11.34714,"09:00","18:00",[],30,0,"Iglesia en Bolonia.","hpv"],

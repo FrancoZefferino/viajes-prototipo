@@ -17,7 +17,7 @@ export const GEN = [
 ["Q2942491","monumento","Catedral de Santa María","Cimiez_Cathedral",43.69583,7.28111,"09:00","18:00",[],30,0,"Catedral situada en Alpes Marítimos, en Francia.","hpv"],
 ["Q3508075","monumento","Synagogue de Nice","Nice_Synagogue",43.69981,7.26934,"09:00","18:00",[],30,0,"Sinagoga situada en Alpes Marítimos, en Francia.","hpv"],
 ["Q421502","monumento","Église Saint-Nicolas-et-Sainte-Alexandra","Saint_Nicholas_and_Saint_Alexandra_Church",43.69939,7.26761,"09:00","18:00",[],30,0,"Iglesia situada en Alpes Marítimos, en Francia.","hpv"],
-["Q608423","monumento","Opéra de Nice","Opéra_de_Nice",43.69544,7.27255,"00:00","23:59",[],30,0,"Teatro de ópera en Niza.","hpv"],
+["Q608423","monumento","Opéra de Nice","Opéra_de_Nice",43.69544,7.27255,"09:00","19:00",[],30,0,"Teatro de ópera en Niza.","hspv"],
 ["Q3330734","museo","Musée national du Sport","Musée_National_du_Sport",43.70639,7.1925,"11:00","17:00",[1],90,10,"Museo en Francia.","pv"],
 ["Q3363889","parque","Parc Phœnix","Parc_Phœnix",43.66811,7.21561,"07:00","21:00",[],60,0,"Zoológico en Niza.","hpv"],
 ["Q3389982","monumento","Place Masséna","Place_Masséna",43.6973,7.27014,"00:00","23:59",[],20,0,"Plaza de Francia.","hpv"],

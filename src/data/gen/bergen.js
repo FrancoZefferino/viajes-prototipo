@@ -1,12 +1,12 @@
 // Bergen: lugares bajados por scripts/importador. NO se editan a mano: se vuelven a generar (el formato está en make.js, genPlaces).
 // Fuentes: Wikidata (dominio público, CC0) y, para algunos horarios y entradas, OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL).
 export const GEN = [
-["Q153430","monumento","Bryggen","Bryggen",60.3975,5.32333,"00:00","23:59",[],15,0,"Barrio de Bergen, Noruega.","hpv"],
+["Q153430","monumento","Bryggen","Bryggen",60.3975,5.32333,"09:00","19:00",[],15,0,"Barrio de Bergen, Noruega.","hspv"],
 ["Q819531","monumento","Catedral de San Olaf de Bergen","Bergen_Cathedral",60.39389,5.33056,"12:00","14:00",[0,1,3,6],30,0,"Catedral luterana en Bergen.","pv"],
 ["Q1420616","parque","Fløyen","Fløyen",60.39839,5.34541,"00:00","23:59",[],60,0,"Montaña de Noruega.","hpv"],
 ["Q583428","monumento","Fortaleza de Bergenhus","Bergenhus_Fortress",60.39972,5.3175,"06:30","23:00",[],75,12,"Castillo en Bergen.","pv"],
 ["Q301787","museo","Museo de Bergen","University_Museum_of_Bergen",60.38762,5.32158,"10:00","18:00",[1],90,13,"Museo en Bergen.","hpv"],
-["Q1341892","monumento","Grieg Hall","Grieg_Hall",60.38886,5.32818,"00:00","23:59",[],30,0,"Grieg hallen.","hpv"],
+["Q1341892","monumento","Grieg Hall","Grieg_Hall",60.38886,5.32818,"09:00","19:00",[],30,0,"Grieg hallen.","hspv"],
 ["Q571683","monumento","Iglesia de Santa María","St_Mary's_Church,_Bergen",60.39889,5.32361,"12:00","14:00",[],30,9,"Iglesia luterana de Bergen, Noruega.","pv"],
 ["Q386192","parque","Ulriken","Ulriken",60.3775,5.3869,"00:00","23:59",[],60,0,"Montaña en Bergen.","hpv"],
 ["Q29329","parque","Acuario de Bergen","Bergen_Aquarium",60.3997,5.3038,"10:00","18:00",[],60,0,"Acuario público de Noruega.","pv"],

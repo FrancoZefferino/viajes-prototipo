@@ -12,7 +12,7 @@ export const GEN = [
 ["Q1431600","monumento","Place des Quinconces","Place_des_Quinconces",44.84556,-0.57361,"00:00","23:59",[],20,0,"Placa en Burdeos, Francia.","hpv"],
 ["Q3390346","monumento","Place de la Bourse","Place_de_la_Bourse,_Bordeaux",44.8414,-0.5701,"00:00","23:59",[],20,0,"Plaza de Francia.","hpv"],
 ["Q3396576","monumento","Puente Jacques-Chaban-Delmas","Pont_Jacques_Chaban-Delmas",44.85828,-0.55181,"00:00","23:59",[],15,0,"Puente levadizo que atraviesa el Garona.","hpv"],
-["Q1541186","monumento","Gran Teatro de Burdeos","Grand_Théâtre_de_Bordeaux",44.8425,-0.57361,"00:00","23:59",[],30,0,"Teatro en Burdeos.","hpv"],
+["Q1541186","monumento","Gran Teatro de Burdeos","Grand_Théâtre_de_Bordeaux",44.8425,-0.57361,"09:00","19:00",[],30,0,"Teatro en Burdeos.","hspv"],
 ["Q1822513","monumento","Palais Rohan, Bordeaux","Palais_Rohan,_Bordeaux",44.83778,-0.57972,"11:00","17:00",[0,6],75,8,"Ayuntamiento de Francia.","pv"],
 ["Q2105012","monumento","Porte Cailhau","Porte_Cailhau",44.83879,-0.56848,"00:00","23:59",[],15,0,"Puerta de la ciudad en Burdeos.","hpv"],
 ["Q16964634","museo","Cité du Vin","Cité_du_Vin",44.8625,-0.55028,"09:30","19:00",[],90,9,"La Cité du Vin es un proyecto turístico francés en Burdeos que combina un museo del vino y un parque temático sobre el tema del vino.","pv"],

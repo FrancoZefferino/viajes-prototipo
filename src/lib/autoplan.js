@@ -32,7 +32,7 @@ import { ITEMS, BY_ID } from '../data/index.js';
 import { distKm, pathLenKm, projectOnPath, islandOf, hm } from './utils.js';
 import { dateAt, dayIndexOf, quickRoute, OUTSIDE_MIN } from './optimizer.js';
 import { canExterior } from './exterior.js';
-import { FREE_CATS, priceKind, isPaidKind, isFreeKind, isFreePlace } from './price.js';
+import { FREE_CATS, priceKind, priceValid, isPaidKind, isFreeKind, isFreePlace } from './price.js';
 import { getCity } from '../data/cities.js';
 import { START_MIN } from './wizhours.js';
 
@@ -126,7 +126,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // gratis incluido: t.pp lo calcula quien llama); si no, el precio de referencia (0 = gratis o sin dato). Sin tope de gasto esto no cambia nada del armado.
   const realPP = new Map();
   for (const t of tickets) if (typeof t.pp === 'number' && isFinite(t.pp) && t.pp >= 0) realPP.set(t.placeId, [...(realPP.get(t.placeId) || []), t.pp]);
-  const priceOf = it => (!it ? 0 : realPP.has(it.id) ? realPP.get(it.id).reduce((x, y) => x + y, 0) / realPP.get(it.id).length : isExt(it) ? 0 : it.price > 0 ? it.price : 0);
+  const priceOf = it => (!it ? 0 : realPP.has(it.id) ? realPP.get(it.id).reduce((x, y) => x + y, 0) / realPP.get(it.id).length : isExt(it) ? 0 : priceValid(it.price) && it.price > 0 ? it.price : 0);
   const DCAP = dayBudget > 0 ? dayBudget : Infinity;             // tope de gasto por día (por persona)
   const keepsAnyway = it => must.includes(it.id) || tickets.some(t => t.placeId === it.id);
   // visita exterior: solo si se pidió, el lugar califica y no es imprescindible ni tiene entrada ni es tuyo

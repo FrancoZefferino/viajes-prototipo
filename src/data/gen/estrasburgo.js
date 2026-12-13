@@ -15,7 +15,7 @@ export const GEN = [
 ["Q845468","museo","Musée d'Art moderne et contemporain de Strasbourg","Strasbourg_Museum_of_Modern_and_Contemporary_Art",48.57944,7.73611,"10:00","18:00",[1],90,9,"Museo en Estrasburgo.","pv"],
 ["Q1534869","monumento","Église protestante Saint-Pierre-le-Jeune de Strasbourg","Saint-Pierre-le-Jeune_Protestant_Church",48.58556,7.74639,"12:00","18:00",[],30,0,"Iglesia situada en Bajo Rin, en Francia.","pv"],
 ["Q740045","monumento","Église Saint-Guillaume de Strasbourg","St_William's_Church,_Strasbourg",48.58208,7.75778,"09:00","18:00",[],30,0,"Iglesia situada en Bajo Rin, en Francia.","hpv"],
-["Q2716513","monumento","Reloj astronómico de Estrasburgo","Strasbourg_astronomical_clock",48.58194,7.75139,"00:00","23:59",[],15,0,"Reloj astronómico en Estrasburgo.","hpv"],
+["Q2716513","monumento","Reloj astronómico de Estrasburgo","Strasbourg_astronomical_clock",48.58194,7.75139,"09:00","19:00",[],15,0,"Reloj astronómico en Estrasburgo.","hspv"],
 ["Q3330600","museo","Musée historique de Strasbourg","Musée_historique_de_Strasbourg",48.58,7.75083,"10:00","18:00",[1],90,9,"Museo en Francia.","pv"],
 ["Q571330","monumento","Église Saint-Nicolas de Strasbourg","Saint_Nicholas_Church,_Strasbourg",48.57833,7.74833,"09:00","18:00",[],30,0,"Iglesia situada en Bajo Rin, en Francia.","hpv"],
 ["Q2212718","monumento","Iglesia San Pedro el Joven Católico","Saint-Pierre-le-Jeune_Catholic_Church",48.58833,7.74889,"09:00","13:00",[],30,0,"Iglesia situada en Bajo Rin, en Francia.","pv"],

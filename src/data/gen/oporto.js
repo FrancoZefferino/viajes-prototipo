@@ -23,7 +23,7 @@ export const GEN = [
 ["Q9054487","monumento","Palácio do Freixo","Palácio_do_Freixo",41.14252,-8.57479,"09:30","17:30",[],75,8,"Monumento nacional en Oporto, Portugal.","hpv"],
 ["Q7228153","monumento","Puente de São João","Ponte_de_São_João",41.13889,-8.59528,"00:00","23:59",[],15,0,"Puente ferroviario en Oporto.","hpv"],
 ["Q9672205","museo","Cadeia da Relação",null,41.14463,-8.61583,"10:00","18:00",[1],90,9,"Edificio de Oporto.","hpv"],
-["Q9695712","monumento","Capilla de las Almas","Chapel_of_Santa_Catarina",41.14986,-8.60556,"03:00","05:15",[0,1,3,4,5,6],30,0,"Capilla en Oporto.","pv"],
+["Q9695712","monumento","Capilla de las Almas","Chapel_of_Santa_Catarina",41.14986,-8.60556,"09:00","18:00",[],30,0,"Capilla en Oporto.","hpv"],
 ["Q10300284","monumento","Iglesia de la Misericordia de Porto",null,41.14359,-8.61464,"09:00","18:00",[],30,5,"Iglesia en Oporto.","hpv"],
 ["Q3208239","restaurante","Café Majestic","Café_Majestic",41.14717,-8.60655,"09:00","23:30",[0],60,0,"Café de Oporto.","pvm"],
 ["Q2940773","museo","Casa de Serralves","Casa_de_Serralves",41.15949,-8.65637,"10:00","18:00",[],90,9,"Museo en Oporto.","pv"],

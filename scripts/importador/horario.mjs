@@ -43,6 +43,10 @@ function ventanas(txt) {   // «09:00-13:00,14:00-18:00» → [540, 1080] (de la
   return Number.isFinite(ini) ? [ini, fin] : null;
 }
 
+// Un horario que cierra de madrugada (a las 06:00 o antes) es un error de carga en OpenStreetMap, no algo que se pueda visitar (caso real: una capilla
+// con «Tu 03:00-05:15»). Lo que pasa de la medianoche ya lo lleva parseHorario a las 23:59, así que esto solo atrapa rangos dentro de la madrugada.
+export const horarioAbsurdo = h => !!h && aMin(h.close) <= 6 * 60;
+
 export function parseHorario(texto) {
   if (!texto || typeof texto !== 'string') return null;
   const s = texto.replace(/"[^"]*"/g, '').split('||')[0].trim();
