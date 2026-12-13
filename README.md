@@ -1,4 +1,4 @@
-# Belanco — prototipo v58.2 (63 ciudades, con cuentas)
+# Belanco — prototipo v58.3 (63 ciudades, con cuentas)
 
 App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lugar, la app calcula el mejor recorrido de cada día y te dice si conviene caminar o tomar transporte.
 
@@ -17,6 +17,17 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
+
+## Qué hay de nuevo en la v58.3 («Datos honestos»: precios, «Solo actividades gratuitas» y visitas exteriores)
+
+Sale de la auditoría independiente de la v58.2 (incidencias 94, 83 y 84), que Franco pidió arreglar el 12/12/2026 (`APP_VERSION = '58.3'`). No cambia la base de datos ni la función de Supabase.
+
+- **Un precio que no se sabe ya no se muestra como «Gratis» (94).** `src/lib/price.js` le da a cada lugar un estado de precio: *confirmado* (importado con precio), *estimado* (importado sin dato confiable: ese 0 solo quería decir «no sé»), *manual* (las 11 ciudades armadas a mano, todavía «sin verificar») y *propio* (lo cargó la persona). En Explorar y en la ficha se ve **«Gratis»** (confirmado o a mano), **«Gratis (estimado)»** (solo lugares al aire libre: plazas, puentes, murallas, calles, fuentes, parques…) o **«Precio sin confirmar»** (monumentos, museos, iglesias… de precio desconocido). El filtro «Gratis» deja solo los dos primeros. En la ficha el importe lleva «(aprox.)» en las ciudades armadas a mano y «(estimado)» en las importadas. De los 2.584 lugares importados cuyo precio era 0, 908 son al aire libre y 1.676 quedan «sin confirmar».
+- **El presupuesto cuenta lo que no tiene precio (94).** `unknownPrices()` suma también los lugares importados sin precio confirmado (antes aportaban 0 sin avisar), salvo los que se visitan por fuera o ya tienen entrada ese día: «N lugares no tienen precio cargado».
+- **«Solo actividades gratuitas» filtra de verdad (83).** El planificador (`freeOnly` en `autoplan.js`) deja afuera todo lo que no es gratis, confirmado o estimado al aire libre. Si se aceptan las visitas exteriores, lo de pago o sin precio solo entra como «Visita exterior». Lo imprescindible y las entradas compradas se mantienen, con aviso. El resumen cuenta lo que pasó: «Solo gratuitas en Madrid: quedaron afuera N lugares con entrada o sin precio confirmado.» y «Se mantuvieron N lugares con entrada porque son imprescindibles o ya tenés la entrada.». Las excursiones y los paseos a pie no cambian; sin la casilla (o con la preferencia suave `freeBias`) el armado es el de siempre. La casilla ahora dice lo que hace: «Arma el itinerario solo con lugares gratuitos. Lo imprescindible y tus entradas se mantienen, con aviso.».
+- **Una sola regla de «Visita exterior» (84).** `exteriorState()` en `exterior.js` (`si` / `no` / `sd`) decide en un único lugar si algo se puede ver por fuera: solo monumentos, nunca un museo, y nada que sea capilla, monasterio, abadía o convento de precio desconocido (la Capilla Sixtina está dentro de los Museos Vaticanos). Un lugar cerrado el día que se marca pasa solo a «Visita exterior» únicamente si se ve por fuera, no es imprescindible y no tiene entrada comprada. La ficha, el aviso «Está cerrado», el cartel «No se puede entrar a esa hora» y el botón de Mi viaje usan esa misma regla; lo que un viaje guardado ya tenía como «Visita exterior» conserva el botón «Visita interior».
+- **Límites que conviene saber.** «Al aire libre» se decide por el tipo y el nombre del lugar, no por un dato verificado. En las ciudades chicas importadas el modo estricto deja pocos lugares (Brujas 3, Granada 4, Niza, Gante e Innsbruck 5; la mediana es 18 y Londres llega a 43): el planificador avisa cuánto quedó afuera y no inventa días llenos. Los precios de las 11 ciudades armadas a mano siguen sin verificar.
+- **Pruebas de esta tanda:** `precios.test.mjs` (104), `gratis.test.mjs` (36), `exterior.test.mjs` (52) y `budget.test.mjs` (34), y `t46.py` en el navegador (etiquetas en Explorar y en la ficha, «Solo gratuitas» en Madrid y Roma, regla de visita exterior con museos y monumentos cerrados, y presupuesto; falla 31 veces sobre la v58.2). `t17` y `t34` se actualizaron al número de versión.
 
 ## Qué hay de nuevo en la v58.2 (inicio nuevo, escala de 0 a 5, alojamiento en las preferencias y visitas exteriores)
 

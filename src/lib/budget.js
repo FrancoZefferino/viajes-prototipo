@@ -10,6 +10,7 @@ import { S, upgradeTickets } from './state.js';
 import { BY_ID } from '../data/index.js';
 import { getCity } from '../data/cities.js';
 import { journeys, dIdx } from './trip.js';
+import { priceKind } from './price.js';
 const isIso = s => { if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; const d = new Date(s + 'T12:00:00'); return !isNaN(d) && d.toISOString().slice(0, 10) === s; };
 import { pairByKey } from './transfers.js';
 
@@ -171,11 +172,12 @@ export function placesNeedingTicket() {
   const K = S.trip.days || 0;
   return [...new Set((S.assign || []).filter(a => a.day < K && !a.outside && BY_ID[a.id] && BY_ID[a.id].ticket && !(S.tickets || []).some(k => k.placeId === a.id && dIdx(k.date, k.placeId) === a.day)).map(a => a.id))];
 }
-// Cuántas entradas o lugares del viaje no tienen precio (no se sabe): el total es parcial
+// Cuántas entradas o lugares del viaje no tienen precio (no se sabe): el total es parcial.
+// Cuentan los lugares tuyos sin importe y (v58.3) los importados con un 0 estimado en un lugar que podría cobrar (priceKind «sinDato»): ni se dan por gratis ni suman.
 export function unknownPrices() {
   let n = 0; const K = S.trip.days || 0;
   for (const t of S.tickets || []) { const it = t.placeId ? BY_ID[t.placeId] : null; const p = t.pv === 2 ? t.price : (t.price > 0 ? t.price : null); if (p == null && !(it && it.price > 0)) n++; }
-  for (const a of S.assign || []) { if (a.day >= K || a.outside) continue; const it = BY_ID[a.id]; if (it && it.mine && it.price == null && !(S.tickets || []).some(t => t.placeId === a.id && dIdx(t.date, t.placeId) === a.day)) n++; }
+  for (const a of S.assign || []) { if (a.day >= K || a.outside) continue; const it = BY_ID[a.id]; if (it && ((it.mine && it.price == null) || priceKind(it) === 'sinDato') && !(S.tickets || []).some(t => t.placeId === a.id && dIdx(t.date, t.placeId) === a.day)) n++; }
   return n;
 }
 

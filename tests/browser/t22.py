@@ -21,7 +21,8 @@ def noover(pg):
 def mt(pg): return pg.evaluate("document.querySelector('#modal').innerText.replace(/\\u00a0/g,' ').replace(/\\s+/g,' ')")
 def sel(pg, q): return pg.evaluate("(q) => { const e = document.querySelector(q); return e ? e.innerText.replace(/\\u00a0/g,' ').replace(/\\s+/g,' ').trim() : null }", q)
 def has(txt, *xs): return all(x in txt for x in xs)
-PARIS_ASSIGN=[{'uid':'a1','id':'eiffel','day':0},{'uid':'a2','id':'louvre','day':0},{'uid':'a3','id':'arco','day':1}]
+# v58.3: un museo cerrado ya no pasa solo a «Visita exterior»; el Louvre del martes viene guardado «solo por fuera» (como lo dejaba la v58.2) y no suma entrada
+PARIS_ASSIGN=[{'uid':'a1','id':'eiffel','day':0},{'uid':'a2','id':'louvre','day':0,'outside':True},{'uid':'a3','id':'arco','day':1}]
 TK=[{'id':'t1','placeId':'arco','date':'2027-01-20','time':'10:00','provider':'Tiqets','qty':2,'price':44,'cur':'€','code':'ZZ9','holder':'Franco'},
     {'id':'t2','placeId':'saintechapelle','date':'2027-01-21','time':'11:00','provider':'Tiqets','qty':2,'price':0,'cur':'€','code':'ZZ8','holder':'Franco'}]
 BUD={'amount':None,'cur':'USD','people':2,'items':[
@@ -50,7 +51,7 @@ with sync_playwright() as p:
         # ---- Pantalla Presupuesto
         pg.click('#budcard'); pg.wait_for_timeout(500)
         t = mt(pg)
-        chk(has(t,'Total del viaje','US$ 566,40'), 'Presupuesto: total US$ 566,40 (el Louvre cerrado el martes ya no suma entrada)')
+        chk(has(t,'Total del viaje','US$ 566,40'), 'Presupuesto: total US$ 566,40 (el Louvre guardado «solo por fuera» no suma entrada)')
         chk(has(t,'Pagado US$ 52,80','Reservado US$ 331,20','Estimado US$ 182,40'), 'Presupuesto: estimado/reservado/pagado separados', t[:400])
         cats = pg.evaluate("[...document.querySelectorAll('.bcat')].map(e => e.innerText.replace(/\\u00a0/g,' ').replace(/\\s+/g,' ').trim())")
         chk(len(cats)==5, f'5 categorías ({len(cats)})')
@@ -64,7 +65,7 @@ with sync_playwright() as p:
         # detalle del día 1
         pg.locator('.bday').nth(0).locator('summary').click(); pg.wait_for_timeout(250)
         d0 = pg.evaluate("document.querySelectorAll('.bday')[0].innerText.replace(/\\u00a0/g,' ')")
-        chk(has(d0,'Torre Eiffel','Estimado','2 personas') and 'Louvre' not in d0, 'detalle del día 1: la Torre Eiffel suma; el Louvre (cerrado el martes, solo por fuera) no')
+        chk(has(d0,'Torre Eiffel','Estimado','2 personas') and 'Louvre' not in d0, 'detalle del día 1: la Torre Eiffel suma; el Louvre (guardado solo por fuera) no')
         pg.locator('.bday').nth(1).locator('summary').click(); pg.wait_for_timeout(250)
         d1 = pg.evaluate("document.querySelectorAll('.bday')[1].innerText.replace(/\\u00a0/g,' ')")
         chk(has(d1,'Pagado','(€ 44)'), f'importe original visible en otra moneda')

@@ -3,12 +3,14 @@
 // Funciones puras (sin navegador): las usan la lista, el mapa, «Cerca de mí» y las pruebas.
 // =====================================================================
 import { fichaOf } from '../data/fichas.js';
+import { FREE_CATS, priceKind, isFreeKind } from './price.js';
 
-export const FREE_CATS = ['monumento', 'museo', 'parque'];                 // restaurantes, tiendas y excursiones no se filtran por «gratis»
+export { FREE_CATS };                                                   // restaurantes, tiendas y excursiones no se filtran por «gratis»
 export const DURS = [['d1', 'Hasta 1 h', 0, 60], ['d2', '1 a 2 h', 61, 120], ['d3', 'Más de 2 h', 121, 99999]];
 export const emptyX = () => ({ fav: false, free: false, dur: null, must: false, acc: false });
 export const anyX = x => !!(x && (x.fav || x.free || x.dur || x.must || x.acc));
-export const isFree = it => FREE_CATS.includes(it.cat) && it.price === 0;
+// «Gratis» (v58.3): lo gratis confirmado o armado a mano y lo estimado al aire libre. Un precio que no se sabe (un 0 estimado en una iglesia, una mezquita…) NO es gratis.
+export const isFree = it => isFreeKind(priceKind(it));
 // favs: un Set con los ids favoritos
 export function passX(it, x, favs) {
   if (!anyX(x)) return true;

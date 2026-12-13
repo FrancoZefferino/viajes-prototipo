@@ -1424,6 +1424,8 @@ a.prow .ptx small { display: block; }
 .bdgs.pop { margin: 0 0 10px; }
 .bdg { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--soft); color: var(--text-2); }
 .bdg.free { background: var(--ok-soft); color: var(--ok); }
+.bdg.free.est { background: transparent; box-shadow: inset 0 0 0 1px var(--ok); }                 /* gratis, pero estimado: el mismo verde, sin relleno */
+.bdg.unk { background: transparent; color: var(--text-2); font-weight: 600; box-shadow: inset 0 0 0 1px var(--line); }   /* no se sabe cuánto cuesta */
 .bdg.must { background: var(--warn-soft); color: var(--warn); }
 .bdg.acc { background: #E7F0FB; color: #1d5fa8; padding: 2px 6px; }
 .bdg.mine { background: #F1E8FA; color: #6b3fa0; }

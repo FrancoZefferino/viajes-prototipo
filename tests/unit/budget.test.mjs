@@ -88,4 +88,21 @@ t(bud.fmtExact(12.49, 'EUR') === '€ 12,49' && bud.fmtExact(25.75, 'USD') === '
   const free = autoPlan({ ...base, tickets: [{ placeId: 'eiffel', pp: 0 }] });
   t(free.assign.length > 0, '07: una entrada gratis confirmada no consume tope');
 }
+
+// ---- 94 (v58.3): un lugar importado sin precio confirmado cuenta como «sin precio» (no como gratis) y no suma nada
+{
+  const { cityItems, BY_ID: BX } = await import('../../src/data/index.js');
+  const { priceKind } = await import('../../src/lib/price.js');
+  const sd = cityItems('paris').find(i => priceKind(i) === 'sinDato'), al = cityItems('paris').find(i => priceKind(i) === 'estLibre'), lb = BX.eiffel;
+  t(!!sd && !!al, '94: hay un lugar de París sin precio confirmado y otro gratis estimado de aire libre', { sd: sd && sd.id, al: al && al.id });
+  reset({ ...legs2(), assign: [{ uid: 'q1', id: sd.id, day: 1 }, { uid: 'q2', id: al.id, day: 1 }, { uid: 'q3', id: 'eiffel', day: 1 }], budget: { ...freshState().budget, people: 2 } });
+  trip.syncTrip();
+  t(bud.unknownPrices() === 1, '94: solo el lugar sin precio confirmado cuenta como «sin precio» (el gratis estimado y el de precio conocido no)', bud.unknownPrices());
+  t(!bud.lines().some(l => l.id === 'asq1' || l.id === 'asq2'), '94: y ni el sin precio ni el gratis estimado suman nada al presupuesto');
+  S.assign[0].outside = true;
+  t(bud.unknownPrices() === 0, '94: si va «solo por fuera» no hay entrada: ya no cuenta como sin precio');
+  delete S.assign[0].outside;
+  S.tickets = [{ id: 'k1', placeId: sd.id, date: '2027-01-02', time: '10:00', qty: 1, price: 4, pv: 2, cur: '€' }];
+  t(bud.unknownPrices() === 0, '94: con entrada cargada ese día (con importe) deja de contar', bud.unknownPrices());
+}
 done();

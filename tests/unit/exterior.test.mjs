@@ -3,6 +3,7 @@ import { store, t, done } from './fakeenv.mjs';
 const D = await import('../../src/data/index.js');
 const C = await import('../../src/data/cities.js');
 const { canExterior } = await import('../../src/lib/exterior.js');
+const { priceKind } = await import('../../src/lib/price.js');
 const { autoPlan } = await import('../../src/lib/autoplan.js');
 const { OUTSIDE_MIN } = await import('../../src/lib/optimizer.js');
 const { getCity } = await import('../../src/data/cities.js');
@@ -45,7 +46,8 @@ t(outs(ext).every(a => canExterior(D.BY_ID[a.id])), 'y todos son lugares cuyo ex
 t(outs(ext).some(a => a.id === 'r-coliseo' || a.id === 'r-foro' || a.id === 'r-castel'), 'entre ellos, lo más importante de Roma (Coliseo, Foro o Castel Sant\'Angelo)', outs(ext).map(a => a.id));
 const porDentro = ext.assign.filter(a => !a.outside && canExterior(D.BY_ID[a.id]));
 t(porDentro.length === 0, 'con visitas exteriores, ningún lugar que califica se arma por dentro (se paga solo lo que no tiene exterior: museos y similares)', porDentro.map(a => a.id));
-t(ext.assign.every(a => !a.outside || price(a.id) > 0), 'solo se marcan como exterior lugares que con entrada cuestan algo (lo gratis queda normal)');
+t(ext.assign.every(a => !a.outside || price(a.id) > 0 || priceKind(D.BY_ID[a.id]) === 'sinDato'), 'solo se marcan como exterior lugares con entrada o de precio sin confirmar (lo gratis queda normal)', ext.assign.filter(a => a.outside && !(price(a.id) > 0) && priceKind(D.BY_ID[a.id]) !== 'sinDato').map(a => a.id));
+t(!ext.assign.some(a => a.id === 'wd-Q2943' && a.outside), 'la Capilla Sixtina (sin precio, dentro de los Museos Vaticanos) no se arma como visita exterior');
 t(new Set(ext.assign.map(a => a.id)).size === ext.assign.length, 'no repite lugares');
 
 // lo imprescindible y las entradas compradas se respetan: se visitan por dentro, con su costo

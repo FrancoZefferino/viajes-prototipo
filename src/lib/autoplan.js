@@ -32,6 +32,7 @@ import { ITEMS, BY_ID } from '../data/index.js';
 import { distKm, pathLenKm, projectOnPath, islandOf, hm } from './utils.js';
 import { dateAt, dayIndexOf, quickRoute, OUTSIDE_MIN } from './optimizer.js';
 import { canExterior } from './exterior.js';
+import { FREE_CATS, priceKind, isPaidKind, isFreeKind, isFreePlace } from './price.js';
 import { getCity } from '../data/cities.js';
 
 const BUDGET = { tranquilo: 330, normal: 450, intenso: 570 }; // minutos de visitas + traslados por día
@@ -82,6 +83,9 @@ const mean = pts => ({ lat: pts.reduce((s, p) => s + p.lat, 0) / pts.length, lng
 // dayBudget (opcional): gasto máximo por día en entradas y visitas con costo, POR PERSONA y en la moneda de la ciudad. Lo imprescindible, lo que ya
 //   tiene entrada y lo tuyo no se tocan (pueden pasarlo); lo que el armado elige no lo pasa. Sin dayBudget no cambia nada.
 // freeBias (opcional): prefiere los lugares sin costo cuando hay opciones parecidas (prioridad suave, como los favoritos). Sin freeBias no cambia nada.
+// freeOnly (opcional, v58.3): «Solo actividades gratuitas» de verdad. De monumentos, museos y parques entra SOLO lo gratis (confirmado, armado a mano o estimado
+//   y de aire libre: ver price.js) o lo que se ve por fuera (con exterior). Lo que no se sabe cuánto cuesta (sinDato) tampoco entra. Lo imprescindible y lo que ya
+//   tiene entrada comprada se arman igual, con un aviso. Lo que no lleva precio (restaurantes, paseos, excursiones elegidas) no se filtra. Sin freeOnly no cambia nada.
 // exterior (opcional, v58.2): los lugares con entrada paga cuyo exterior se ve y se recorre sin pagar (ver exterior.js) se arman como VISITA EXTERIOR:
 //   quedan marcados con outside: true, duran OUTSIDE_MIN, no cuestan nada (no cuentan para el tope de gasto) y no importa si están cerrados ese día.
 //   Lo imprescindible, las entradas compradas y lo tuyo siguen siendo visitas normales, con su costo. Sin exterior no cambia nada.
@@ -97,7 +101,7 @@ export function autoPlan(opts) {
 }
 // La misma búsqueda, pero "por pasos": cada tanto devuelve { t, tried } (t: de 0 a 1, cuánto del tiempo se usó) para que la
 // pantalla pueda mostrar el avance y respirar mientras se piensa. El resultado final es lo que devuelve al terminar.
-export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'normal', tickets = [], hotel = null, must = [], favs = [], dayBudget = null, freeBias = false, exterior = false, varW = VAR_W, center: CENTER = { lat: 48.8606, lng: 2.3376 }, dates = null, exclude = [], slots = null, slack = false, noFree = [], shouldStop = null, maxMs = MAX_MS }) {
+export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'normal', tickets = [], hotel = null, must = [], favs = [], dayBudget = null, freeBias = false, freeOnly = false, exterior = false, varW = VAR_W, center: CENTER = { lat: 48.8606, lng: 2.3376 }, dates = null, exclude = [], slots = null, slack = false, noFree = [], shouldStop = null, maxMs = MAX_MS }) {
   const out = [], notes = [];
   const EX = new Set(exclude);
   const DAY0 = 570;   // 9:30, cuando arranca un día normal
@@ -123,7 +127,9 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // visita exterior: solo si se pidió, el lugar califica y no es imprescindible ni tiene entrada ni es tuyo
   const isExt = it => !!exterior && !!it && !keepsAnyway(it) && !EX.has(it.id) && canExterior(it);
   const tOf = it => (isExt(it) ? Math.min(it.visit, OUTSIDE_MIN) : it.visit) + 15;
-  const POOL = ITEMS.filter(it => !EX.has(it.id) && !(LATE(it) && !keepsAnyway(it) && !isExt(it)) && !(priceOf(it) > DCAP && !keepsAnyway(it)));
+  // «solo gratuitas» (v58.3): lo que lleva precio entra solo si es gratis, si se ve por fuera, o si es imprescindible o tiene entrada
+  const freeOk = it => !freeOnly || !FREE_CATS.includes(it.cat) || isFreeKind(priceKind(it)) || keepsAnyway(it) || isExt(it);
+  const POOL = ITEMS.filter(it => !EX.has(it.id) && freeOk(it) && !(LATE(it) && !keepsAnyway(it) && !isExt(it)) && !(priceOf(it) > DCAP && !keepsAnyway(it)));
   must = must.filter(id => BY_ID[id] && BY_ID[id].cat !== 'restaurante' && BY_ID[id].cat !== 'paseo' && !EX.has(id));   // por si quedó guardado alguno de un armado anterior
   excursions = excursions.filter(id => !EX.has(id));
   const dt = d => dates ? new Date(dates[d] + 'T12:00:00') : dateAt(start, d);
@@ -300,7 +306,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // y, al elegir entre dos lugares o decidir si un desvío vale la pena, se les descuentan FAV_KM km. Sin favoritos, nada de esto cambia.
   // Un «imprescindible» sigue mandando: entra sí o sí; un favorito solo se prefiere cuando hay lugar para elegir.
   const fv = new Set(favs || []);
-  const isFree = id => !!freeBias && !!BY_ID[id] && (BY_ID[id].price === 0 || isExt(BY_ID[id])) && BY_ID[id].cat !== 'excursion';
+  const isFree = id => !!freeBias && !!BY_ID[id] && (isFreePlace(BY_ID[id]) || isExt(BY_ID[id])) && BY_ID[id].cat !== 'excursion';
   const bonus = id => (fv.has(id) ? FAV_KM : 0) + (isFree(id) ? FREE_KM : 0);
   if (fv.size || freeBias) {
     for (const c of Object.keys(byCat)) if (byCat[c].some(it => fv.has(it.id) || isFree(it.id))) {
@@ -694,6 +700,16 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
     for (const [id, d] of Object.entries(best.dayOf)) if (spent[d] != null) spent[d] += priceOf(BY_ID[id]);
     const over = R.filter(d => spent[d] > DCAP + 1e-9).length;
     if (over) notes.push(over === 1 ? 'Un día pasa el gasto máximo que elegiste por lo imprescindible o por entradas que ya tenías.' : `${over} días pasan el gasto máximo que elegiste por lo imprescindible o por entradas que ya tenías.`);
+  }
+  // «solo gratuitas»: qué quedó afuera y qué se mantuvo por imprescindible o por tener entrada
+  if (freeOnly) {
+    const out2 = [...out];
+    const kept = out2.filter(a => BY_ID[a.id] && FREE_CATS.includes(BY_ID[a.id].cat) && keepsAnyway(BY_ID[a.id]) && isPaidKind(priceKind(BY_ID[a.id])) && !a.outside);
+    const nKept = new Set(kept.map(a => a.id)).size;
+    const nOut = ITEMS.filter(it => !EX.has(it.id) && FREE_CATS.includes(it.cat) && !freeOk(it)).length;
+    const cityName = ITEMS[0] && getCity(ITEMS[0].city) ? getCity(ITEMS[0].city).name : '';
+    if (nOut) notes.push(`Solo gratuitas${cityName ? ` en ${cityName}` : ''}: quedaron afuera ${nOut} lugar${nOut === 1 ? '' : 'es'} con entrada o sin precio confirmado.`);
+    if (nKept) notes.push(nKept === 1 ? 'Se mantuvo 1 lugar con entrada porque es imprescindible o ya tenés la entrada.' : `Se mantuvieron ${nKept} lugares con entrada porque son imprescindibles o ya tenés la entrada.`);
   }
   // largo aproximado de cada día (para comparar este armado con otro)
   const dayIds = Object.fromEntries(R.map(d => [d, []]));

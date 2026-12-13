@@ -5,7 +5,9 @@ import { ITEMS, BY_ID, CATS, FILTERS, CLOSED_TXT, dayColor, filterOn, isShortWal
 import { restoreTrip, planBackup, verifyBackup } from './lib/backup.js';
 import { buildBackupZip, readBackupZip } from './lib/backupzip.js';
 import { fichaOf, cityHas, BOOK_TXT, ACC_TXT, revTxt, hostOf } from './data/fichas.js';
-import { DURS, emptyX, anyX, passX, isFree, cleanName, cleanNote } from './lib/explore.js';
+import { DURS, emptyX, anyX, passX, cleanName, cleanNote } from './lib/explore.js';
+import { canExterior, autoOutside } from './lib/exterior.js';
+import { priceBadge, priceKind } from './lib/price.js';
 import { CITIES, getCity } from './data/cities.js';
 import { PROVIDERS, offersFor } from './data/providers.js';
 import { S, UI, save, tx, begin, commit, storedTrips, isUnsaved, onSaveState, resetState, freshTrip, freshState, activeTripId, tripEntries, tripState, openTrip, addTrip, importTrip, renameTrip, duplicateTrip, removeTrip, onSaveFail, isRealTrip, BUDGET_MAX } from './lib/state.js';
@@ -96,11 +98,12 @@ const isClosed = (it, d) => { const dt = tripDate(d); return it.closed.includes(
 const dayShort = d => tripDate(d).toLocaleDateString('es', { weekday: 'short', day: 'numeric' });
 const uid = () => 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const ptsOf = it => it.path.map(([lat, lng]) => ({ lat, lng }));
-const canOutside = it => it.cat === 'monumento' || it.cat === 'museo';   // se puede visitar solo por fuera
+const hasEntry = it => it.cat === 'monumento' || it.cat === 'museo';   // tiene interior y horario: se puede «entrar»
+const canOutside = it => canExterior(it);                              // se ofrece como visita exterior: UNA sola regla, la misma del planificador (exterior.js)
 // «Entrar» solo se puede elegir si el lugar está abierto ese día y a la hora indicada.
 // Devuelve el motivo si está cerrado, o '' si se puede entrar.
 function entryBlock(it, d, time) {
-  if (!it || !canOutside(it)) return '';
+  if (!it || !hasEntry(it)) return '';
   const dt = tripDate(d);
   if (it.months && !it.months.includes(dt.getMonth() + 1)) return 'Esa fecha está fuera de temporada: no abre';
   if (it.closed.includes(dt.getDay())) return `Cierra los ${CLOSED_TXT[dt.getDay()]}: ese día no abre`;
@@ -111,13 +114,14 @@ function entryBlock(it, d, time) {
   }
   return '';
 }
-// Lo que no se puede entrar (cerrado ese día o a la hora indicada) pasa a «Solo por fuera». No toca lo que ya tiene entrada comprada.
+// Lo que no se puede entrar (cerrado ese día o a la hora indicada) pasa a «Visita exterior» SOLO si su exterior se ve de verdad (exterior.js): un museo, una visita
+// imprescindible o un lugar con entrada comprada (de cualquier fecha) se quedan como están, con su aviso de cerrado.
 function fixClosed() {
   let n = 0;
+  const must = (S.autoPrefs && S.autoPrefs.must) || [];
   S.assign.forEach(a => {
     const it = BY_ID[a.id];
-    if (!it || a.outside || !canOutside(it)) return;
-    if (S.tickets.some(t => t.placeId === a.id && dIdx(t.date, t.placeId) === a.day)) return;
+    if (!it || a.outside || !hasEntry(it) || !autoOutside(it, { must, tickets: S.tickets })) return;
     if (entryBlock(it, a.day, a.time)) { a.outside = true; n++; }
   });
   return n;
@@ -365,7 +369,7 @@ const heartBtn = (id, big) => { const on = S.favs.includes(id); return `<button 
 function badgesOf(it) {
   const f = fichaOf(it.id), b = [];
   if (it.mine) b.push(`<span class="bdg mine">Mi lugar</span>`);
-  if (isFree(it)) b.push(`<span class="bdg free">Gratis</span>`);
+  const pb = priceBadge(it); if (pb) b.push(`<span class="bdg ${pb.cls}">${pb.text}</span>`);   // «Gratis», «Gratis (estimado)» o «Precio sin confirmar»
   if (f && f.must) b.push(`<span class="bdg must">${ic('star', 12)} Imprescindible</span>`);
   if (f && f.acc && f.acc.lvl === 'si') b.push(`<span class="bdg acc" title="Accesible">${ic('accessibility', 13)}</span>`);
   return b.join('');
@@ -1479,7 +1483,7 @@ function dayTimeline(d) {
     if (clashOn(iso(tripDate(d)), s.start, s.end)) flags.push(`<span class="flag warn">${ic('triangle-alert')} Cae dentro de tu traslado entre ciudades</span>`);
     if (s.lateClose && !s.closedDay) flags.push(`<span class="flag warn">${ic('triangle-alert')} Tiempo de visita limitado: llegás cerca del cierre</span>`);
     tkOther.forEach(t => flags.push(`<span class="flag warn">${ic('triangle-alert')} Tu entrada es para ${dIdx(t.date, t.placeId) >= 0 ? 'el ' + dlab(dIdx(t.date, t.placeId)) : 'otra fecha'} (${fmtDay(new Date(t.date + 'T12:00:00'))})</span>`));
-    const blkRow = canOutside(it) && s.outside ? entryBlock(it, d, (getAssign(it.id, d) || {}).time) : '';
+    const blkRow = hasEntry(it) && s.outside ? entryBlock(it, d, (getAssign(it.id, d) || {}).time) : '';
     if (s.outside) flags.push(`<span class="flag free">${ic('eye')} Visita exterior · ~${OUTSIDE_MIN} min</span>`);
     if (blkRow) flags.push(`<span class="flag warn">${ic('lock')} Para entrar: ${blkRow}</span>`);
     if (s.fixed != null && !tkSame.length) flags.push(`<span class="flag ok">${ic('clock')} Horario fijado: ${fmt(s.fixed)}</span>`);
@@ -1492,7 +1496,7 @@ function dayTimeline(d) {
     else if (it.cat === 'paseo') status = `<span class="flag free">${ic('footprints')} ${it.custom ? 'Paseo a pie creado por vos' : walkTag(it)} de ${km(it.km)}</span>`;
     else if (it.meal) status = `<span class="flag free">${ic('utensils')} Programado en horario de comida</span>`;
     else status = '';
-    const left = it.cat === 'excursion' ? '' : `<button class="link sm" onclick="App.open('${root.id}', true)">${ic('clock')} ${s.fixed != null && !tkSame.length ? 'Modificar horario' : 'Fijar horario'}</button>${canOutside(it) && !tkSame.length && !blkRow ? ` · <button class="link sm" onclick="App.setOutside('${it.id}',${d},${!s.outside})">${s.outside ? 'Visita interior' : 'Visita exterior'}</button>` : ''}`;
+    const left = it.cat === 'excursion' ? '' : `<button class="link sm" onclick="App.open('${root.id}', true)">${ic('clock')} ${s.fixed != null && !tkSame.length ? 'Modificar horario' : 'Fijar horario'}</button>${(canOutside(it) || s.outside) && !tkSame.length && !blkRow ? ` · <button class="link sm" onclick="App.setOutside('${it.id}',${d},${!s.outside})">${s.outside ? 'Visita interior' : 'Visita exterior'}</button>` : ''}`;
     const acts = isCont(it) ? '' : `<div class="stopact"><div class="stopleft">${left}</div><button class="rmbtn" onclick="App.askRemove('${root.id}',${d})" title="Quitar del ${dlab(d)}">Quitar</button></div>`;
     h += `<div class="stop ${UI.sel === root.id ? 'sel' : ''}" data-root="${root.id}">
       <div class="sthumb" onclick="App.select('${root.id}')" title="Mostrar en el mapa">${thumbTile(root)}<span class="num" style="background:${color}">${i + 1}</span></div>
@@ -1674,7 +1678,7 @@ const dialogOpen = () => $('#dlgback').classList.contains('open');
 function wizFreeNote() {
   const el = $('#w_freenote'); if (!el) return;
   const on = !!($('#w_free') && $('#w_free').checked);
-  el.innerHTML = on ? `${WZ.outside ? `${ic('landmark', 15)} Incluye visitas exteriores a lugares con entrada.` : 'Solo actividades gratuitas.'} <button type="button" class="link" onclick="App.askOutside()">Cambiar</button>` : '';
+  el.innerHTML = on ? `${WZ.outside ? `${ic('landmark', 15)} Incluye visitas exteriores a lugares con entrada o sin precio confirmado.` : 'Solo actividades gratuitas: lugares sin entrada y de aire libre.'} <button type="button" class="link" onclick="App.askOutside()">Cambiar</button>` : '';
 }
 function askOutside() {
   openDialog({ icon: ic('landmark'), cls: 'center', title: '¿Incluir visitas exteriores?',
@@ -1769,10 +1773,19 @@ function hoursLine(it) {
   if (it.open === '00:00' && it.close === '23:59') return 'Abierto siempre';
   return `${it.open}–${it.close}` + (it.closed.length ? ` · cierra los ${it.closed.map(d => CLOSED_TXT[d]).join(' y ')}` : '');
 }
+// El precio con su estado (v58.3): lo confirmado se muestra tal cual; lo armado a mano, «aprox.»; lo estimado, «estimado»; lo que no se sabe, «sin confirmar»
+function priceLine(it) {
+  const k = it.mine ? null : priceKind(it);
+  if (!k) return '';
+  const man = /^wd-/.test(it.id) ? '' : ' <i>(aprox.)</i>';
+  const txt = k === 'libre' ? `Gratis${man}` : k === 'pago' ? `Entrada ${money(it.price)}${man}` : k === 'estLibre' ? 'Gratis <i>(estimado)</i>' : k === 'estPago' ? `Entrada ${money(it.price)} <i>(estimado)</i>` : 'Precio sin confirmar';
+  return `<span>${ic('credit-card')} ${txt}</span>`;
+}
 function metaLine(it) {
   if (it.cat === 'paseo') return `<span>${ic('ruler')} ${km(it.km)}</span><span>${ic('timer')} ${fmtDur(it.visit)} caminando</span>`;
   const parts = [`<span>${ic('clock')} ${hoursLine(it)} ${it.mine ? '' : '<i>(aprox.)</i>'}</span>`, `<span>${ic('timer')} ${it.cat === 'excursion' ? 'Día completo' : 'Visita: ' + fmtDur(it.visit)}</span>`];
   if (it.mine && it.price > 0) parts.push(`<span>${ic('credit-card')} ${money(it.price)} por persona</span>`);
+  else parts.push(priceLine(it));
   if (it.access) parts.push(`<span>${ic('train-front')} ~${fmtDur(it.access.min)} desde ${esc(city().name)} en ${it.access.label}</span>`);
   return parts.join('');
 }
@@ -1864,10 +1877,11 @@ function dayOpt(it, d) {
     timePart = when + (a.after ? `<span class="tchip after" title="Lo sumó el planificador para después de tus visitas">No antes de las ${a.after}</span><button class="link sm danger" onclick="App.clearAfter('${it.id}',${d})">Quitar límite</button>` : '')
       + (when ? `<button class="link sm" onclick="App.askTime('${it.id}',${d})">Fijar otro horario</button>` : `<button class="btn sm line" onclick="App.askTime('${it.id}',${d})">${ic('clock')} Fijar horario</button>`);
   }
-  const blk = canOutside(it) && !tk ? entryBlock(it, d, a.time) : '';
-  const vis = canOutside(it) && !tk
+  const blk = hasEntry(it) && !tk ? entryBlock(it, d, a.time) : '';
+  const canVis = canOutside(it) || !!a.outside;   // lo que ya quedó como visita exterior siempre se puede volver a «interior», aunque hoy no se ofrezca
+  const vis = canVis && !tk
     ? `<div class="mini-seg" role="group"><button class="${a.outside ? '' : 'on'} ${blk ? 'blocked' : ''}" ${blk ? 'aria-disabled="true"' : ''} onclick="App.setOutside('${it.id}',${d},false)">${blk ? ic('lock', 13) + ' ' : ''}Visita interior</button><button class="${a.outside ? 'on' : ''}" onclick="App.setOutside('${it.id}',${d},true)">Visita exterior</button></div>` : '';
-  return `<div class="dayopt" style="--c:${color}"><div class="dohead"><span class="dchip" style="--c:${color}">${dlab(d)}</span><span class="small">${dayShort(d)}</span>${a.outside ? `<span class="small">· ~${OUTSIDE_MIN} min, sin entrada</span>` : ''}</div><div class="dorow">${timePart}${vis}</div>${blk ? `<div class="blockhint">${ic('lock')} No se puede entrar: ${blk}. Podés hacer una visita exterior, o elegir otro horario u otro día.</div>` : ''}</div>`;
+  return `<div class="dayopt" style="--c:${color}"><div class="dohead"><span class="dchip" style="--c:${color}">${dlab(d)}</span><span class="small">${dayShort(d)}</span>${a.outside ? `<span class="small">· ~${OUTSIDE_MIN} min, sin entrada</span>` : ''}</div><div class="dorow">${timePart}${vis}</div>${blk ? `<div class="blockhint">${ic('lock')} No se puede entrar: ${blk}. ${canVis ? 'Podés hacer una visita exterior, o elegir otro horario u otro día.' : 'Elegí otro horario u otro día.'}</div>` : ''}</div>`;
 }
 function renderPopDays(id, pending) {
   const el = $('#popDays'); if (!el) return;
@@ -2373,7 +2387,7 @@ function openWizard() {
     <div id="exclbox"></div>
     <h3 style="margin-top:18px">Ritmo de viaje</h3>${tiles('w_pace', PACE_TXT, p.pace, PACE_ICON)}
     <h3 style="margin-top:18px">Costos <small class="small">(opcional)</small></h3>
-    <label class="wshops"><input type="checkbox" id="w_free" onchange="App.wizFree()" ${S.autoPrefs.freeFirst ? 'checked' : ''}><span><b>${ic('piggy-bank')} Priorizar lo gratuito</b><small>Entre lugares parecidos, elige primero los que no cuestan. Lo imprescindible y tus entradas quedan igual.</small></span></label>
+    <label class="wshops"><input type="checkbox" id="w_free" onchange="App.wizFree()" ${S.autoPrefs.freeFirst ? 'checked' : ''}><span><b>${ic('piggy-bank')} Priorizar lo gratuito</b><small>Arma el itinerario solo con lugares gratuitos. Lo imprescindible y tus entradas se mantienen, con aviso.</small></span></label>
     <div id="w_freenote" class="wfreenote small"></div>
     <label class="field wcap" style="margin-top:10px"><span>Gasto máximo por día en entradas</span><span class="bamt"><em>${CUR_SYM[getDisplayCur()]}</em><input id="w_cap" type="number" inputmode="decimal" min="0" step="any" placeholder="Sin tope" value="${capShown()}"></span>
       <small>Para ${S.budget.people} persona${S.budget.people > 1 ? 's' : ''}, en total por día. Cuenta entradas y visitas con costo; no comidas ni traslados. Lo imprescindible y tus entradas ya compradas no se tocan.</small></label>
@@ -2568,7 +2582,7 @@ async function buildWizard(chosen) {
       const legMs = Math.max(1500, Math.round((window.__WZ_MS || budgetMs) * ks.length / totalDays));
       const gen = autoPlanSteps({ start: J[ks[0]].date, dates: ks.map(k => J[k].date), exclude, slots, days: ks.length, perDay: pd, pace, hotel: l.hotel || null,
         excursions: excursions.filter(id => inCity(id, l.city)), must: must.filter(id => inCity(id, l.city)), favs: S.favs.filter(id => inCity(id, l.city)),
-        dayBudget: perPersonCap(l.city), freeBias: freeOn, exterior: outsideOn,
+        dayBudget: perPersonCap(l.city), freeBias: freeOn, freeOnly: freeOn, exterior: outsideOn,
         tickets: S.tickets.filter(t => inCity(t.placeId, l.city)).map(t => ({ ...t, pp: t.price > 0 ? convert(t.price, isoOfSym(t.cur, isoOfSym(c.cur)), isoOfSym(c.cur)) / (t.qty || 1) : t.price === 0 && t.pv === 2 ? 0 : null })), center: { lat: c.center[1], lng: c.center[0] }, slack,
         noFree: ks.map((k, i) => J[k].shared ? i : -1).filter(i => i >= 0), shouldStop: () => !!(THINK && THINK.stop), maxMs: legMs });
       let res;
@@ -3445,10 +3459,11 @@ window.App = {
       UI.askTime = { id, d, value: v, err: 'closed' };
       if (OPEN_ID) renderPopDays(OPEN_ID);
       const again = () => { const el = $('#tm_' + d); if (el) { el.focus(); try { el.showPicker && el.showPicker(); } catch (e) { /* algunos navegadores no abren el selector sin un clic */ } } };
+      const offerOut = canOutside(BY_ID[id]);   // «Visita exterior» solo en lo que se ve de verdad por fuera (un museo no)
       openDialog({ icon: ic('lock', 22), title: 'No se puede entrar a esa hora',
-        text: `<b>${esc(BY_ID[id].name)}</b>: ${closedWhy}.<br><span class="small">No se guardó el cambio. Elegí otro horario, o dejalo como «Visita exterior».</span>`,
-        yes: 'Elegir otro horario', no: 'Visita exterior', onYes: again, onDismiss: again,
-        onNo: () => { const b = getAssign(id, d); if (!b) return; b.outside = true; UI.askTime = { id, d, value: v }; afterOptChange(id); App.saveTime(id, d); } });
+        text: `<b>${esc(BY_ID[id].name)}</b>: ${closedWhy}.<br><span class="small">No se guardó el cambio. Elegí otro horario${offerOut ? ', o dejalo como «Visita exterior»' : ''}.</span>`,
+        yes: 'Elegir otro horario', no: offerOut ? 'Visita exterior' : '', onYes: again, onDismiss: again,
+        onNo: offerOut ? () => { const b = getAssign(id, d); if (!b) return; b.outside = true; UI.askTime = { id, d, value: v }; afterOptChange(id); App.saveTime(id, d); } : null });
       return;
     }
     const ov = findOverlap(id, iso(tripDate(d)), v, a.outside);
