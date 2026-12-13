@@ -145,12 +145,15 @@ export function lines() {
     else if (price === 0) continue;                                          // gratis, confirmado: no suma nada
     else if (it && it.price > 0) out.push({ id: 'tk' + t.id, cat: 'entradas', title, amount: it.price * (t.qty || 1), cur: cityCur(it.city), status: 'reservado', day, src: 'ticket', qty: t.qty || 1 });
   }
-  // visitas del itinerario con costo y sin entrada ese día
+  // visitas del itinerario con costo y sin entrada ese día (un lugar repetido el mismo día es una sola visita: el costo se cuenta una vez)
+  const counted = new Set();
   for (const a of S.assign || []) {
     if (a.day >= K || a.outside) continue;                                   // «solo por fuera» no cuesta entrada
     const it = BY_ID[a.id];
     if (!it || !(it.price > 0)) continue;
     if (tk.some(t => t.placeId === a.id && dIdx(t.date, t.placeId) === a.day)) continue;
+    if (counted.has(a.id + '|' + a.day)) continue;
+    counted.add(a.id + '|' + a.day);
     out.push({ id: 'as' + a.uid, cat: catOfPlace(it), title: it.name, amount: it.price * people, cur: cityCur(it.city), status: 'estimado', day: a.day, src: 'place', qty: people });
   }
   // traslados con costo
@@ -177,7 +180,8 @@ export function placesNeedingTicket() {
 export function unknownPrices() {
   let n = 0; const K = S.trip.days || 0;
   for (const t of S.tickets || []) { const it = t.placeId ? BY_ID[t.placeId] : null; const p = t.pv === 2 ? t.price : (t.price > 0 ? t.price : null); if (p == null && !(it && it.price > 0)) n++; }
-  for (const a of S.assign || []) { if (a.day >= K || a.outside) continue; const it = BY_ID[a.id]; if (it && ((it.mine && it.price == null) || priceKind(it) === 'sinDato') && !(S.tickets || []).some(t => t.placeId === a.id && dIdx(t.date, t.placeId) === a.day)) n++; }
+  const counted = new Set();   // un lugar repetido el mismo día es una sola visita
+  for (const a of S.assign || []) { if (a.day >= K || a.outside) continue; const it = BY_ID[a.id]; if (it && ((it.mine && it.price == null) || priceKind(it) === 'sinDato') && !(S.tickets || []).some(t => t.placeId === a.id && dIdx(t.date, t.placeId) === a.day) && !counted.has(a.id + '|' + a.day)) { counted.add(a.id + '|' + a.day); n++; } }
   return n;
 }
 

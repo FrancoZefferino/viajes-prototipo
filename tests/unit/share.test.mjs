@@ -40,10 +40,14 @@ t(r.dropped.assign === 1, '14: se informa 1 visita descartada', JSON.stringify(r
 t(r.state.live.sim === null && r.state.live.marks['L1:0|eiffel'] === 'done' && !r.state.live.marks.malo && r.state.live.ended['L1:0'], '14: se restaura el progreso del Modo Viaje (sin simulación)');
 t(r.state.myPlaces.find(p => p.id === 'uusado').note === 'clave del portón 4821', '14: en tu propia copia los lugares conservan nota y precio');
 t(r.state.onboarded === true, '14: el viaje restaurado es de verdad');
-// sin recorte silencioso: 700 visitas válidas
-const many = { ...st, assign: Array.from({ length: 1500 }, (_, i) => ({ id: i % 2 ? 'eiffel' : 'arco', day: i % 3 })) };
+// sin recorte silencioso: 1500 visitas válidas y DISTINTAS (v58.5: el mismo lugar el mismo día es una sola visita, así que cada par lugar-día va una vez), en 12 días de París
+const { cityItems } = await import('../../src/data/index.js');
+const pids = cityItems('paris').map(i => i.id);
+const big = { ...st, trip: { city: 'paris', days: 12, legs: [{ id: 'L1', city: 'paris', start: '2027-01-19', end: '2027-01-30', hotel: null }] } };
+const many = { ...big, assign: Array.from({ length: 1500 }, (_, i) => ({ id: pids[i % pids.length], day: Math.floor(i / pids.length) })) };
 const rm = restoreTrip(many, () => 'u' + Math.random().toString(36).slice(2, 8));
 t(rm.state.assign.length === 1500, '15: una copia grande no se recorta en silencio', rm.state.assign.length);
+t(!rm.dropped.assign && (rm.dups || []).length === 0, '15: y no se cuenta nada como perdido ni como repetido', JSON.stringify(rm.dropped) + ' ' + (rm.dups || []).length);
 const lv = cleanLive({ marks: { a: 'done' }, sim: { min: 5 } });
 t(lv.out.sim === null, '14: la simulación nunca se restaura');
 done();

@@ -493,9 +493,15 @@ export function quickRoute(ids, hotel) {
 export function quickRouteKm(ids, hotel) { return quickRoute(ids, hotel).km; }
 
 const memo = new Map();
+// Lo que el orden de un día mira de cada lugar (ubicación, horario, duración, días de cierre…). Va en la clave de la memoria: un lugar propio que se edita
+// conserva su id pero cambia el mejor orden, y con solo los ids la memoria devolvía el orden de antes (v58.5).
+const placeSig = id => {
+  const it = BY_ID[id];
+  return !it ? '-' : [it.lat, it.lng, it.end ? it.end.lat + '/' + it.end.lng : '', it.open, it.close, it.visit, it.cat === 'paseo' ? it.km : '', it.closed ? it.closed.join('') : '', it.months ? it.months.join('.') : '', it.meal ? 1 : 0].join(',');
+};
 export function planDay(ids, ctx) {
-  const key = ids.join(',') + '|' + JSON.stringify(ctx.fixed) + '|' + JSON.stringify(ctx.outside) + '|' + JSON.stringify(ctx.after || {}) + '|' + (ctx.hotel ? ctx.hotel.lat + ',' + ctx.hotel.lng : '') + (ctx.startPos ? '@' + ctx.startPos.lat.toFixed(4) + ',' + ctx.startPos.lng.toFixed(4) : '') +
-    '|' + ctx.profile.fitness + ctx.profile.priority + '|' + ctx.wd + ctx.month + '|' + (ctx.startMin || 0) + '|' + (ctx.endMax == null ? '' : ctx.endMax) + '|L' + (ctx.limitMax == null ? '' : ctx.limitMax) + '|' + JSON.stringify(ctx.cut || null) + '|' + (ctx.city || '') + '|' + getVersion();
+  const key = ids.join(',') + '|' + ids.map(placeSig).join(';') + '|' + JSON.stringify(ctx.fixed) + '|' + JSON.stringify(ctx.outside) + '|' + JSON.stringify(ctx.after || {}) + '|' + (ctx.hotel ? ctx.hotel.lat + ',' + ctx.hotel.lng : '') + (ctx.startPos ? '@' + ctx.startPos.lat.toFixed(4) + ',' + ctx.startPos.lng.toFixed(4) : '') +
+    '|' + ctx.profile.fitness + ctx.profile.priority + '|' + ctx.wd + ctx.month + '|' + (ctx.startMin || 0) + '|F' + (ctx.dayFrom == null ? '' : ctx.dayFrom) + '|' + (ctx.endMax == null ? '' : ctx.endMax) + '|L' + (ctx.limitMax == null ? '' : ctx.limitMax) + '|' + JSON.stringify(ctx.cut || null) + '|' + (ctx.city || '') + '|' + getVersion();
   if (memo.has(key)) return memo.get(key);
   // Lo que el usuario elige a mano para un tramo («Ir a pie» / «Usar transporte público») cambia ese tramo, no el orden del día:
   // si entrara en el cálculo, el plan se reordenaba para esquivar justo el tramo que acababa de elegir (v58.1)

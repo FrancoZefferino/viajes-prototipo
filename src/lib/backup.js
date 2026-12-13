@@ -99,7 +99,7 @@ export function restoreTrip(raw, newUid, opts = {}) {
   st.starts = cleanStarts(raw.starts);
   const lv = cleanLive(raw.live); st.live = lv.out; drop('live', lv.dropped);
   const total = Object.values(dropped).reduce((a, b) => a + b, 0);
-  return { state: st, dropped, total };
+  return { state: st, dropped, total, dups: core.dups || [] };
 }
 
 /* ---------------- guardar: dividir, comprobar y entregar solo lo que se puede volver a leer ---------------- */

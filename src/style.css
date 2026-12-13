@@ -1662,3 +1662,16 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 .wfreenote { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 2px 0; color: var(--text-2); }
 .wfreenote:empty { display: none; }
 .wfreenote .ic { color: var(--accent); }
+
+/* ---------- v58.5 · tarjeta del día: lo que no entra en su horario y cómo arreglarlo ---------- */
+.daycheck { background: var(--warn-soft); color: var(--warn); border-radius: var(--r-md, 12px); padding: 11px 12px 12px; margin: 8px 0 10px; font-size: 13.5px; }
+.daycheck .dchead { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.daycheck .dchead .ic { flex: none; }
+.daycheck .dcrow { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(138, 75, 11, .2); }
+.daycheck .dchead + .dcrow { margin-top: 8px; }
+.daycheck .dctxt { color: var(--text); line-height: 1.38; }
+.daycheck .dcact { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 8px; }
+.daycheck .dcact .rmbtn { margin-left: auto; min-height: 36px; padding: 6px 13px; font-size: 13px; border-radius: 12px; }
+.daycheck .dcnote { flex-basis: 100%; font-size: 12.5px; color: var(--warn); }
+.sumwarn { display: flex; align-items: center; gap: 5px; margin-top: 5px; font-size: 12.5px; font-weight: 600; color: var(--warn); }
+.sumwarn .ic { flex: none; }

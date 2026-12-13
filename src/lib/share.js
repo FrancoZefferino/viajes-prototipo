@@ -30,7 +30,7 @@ export const OUT_OF_TRIP = 9999;   // día que usa la app para «fuera de las fe
 const UID = /^[A-Za-z0-9_-]{1,40}$/;
 
 // Un viaje (con la forma del estado de la app) → solo lo que se puede usar sin riesgo. null = no sirve.
-// Devuelve { name, legs, assign, customWalks, myPlaces, transfers, cuts, dropped }
+// Devuelve { name, legs, assign, customWalks, myPlaces, transfers, cuts, dropped, dups }  (dups: lugares que venían repetidos el mismo día y quedaron en una sola visita)
 // · modo enlace (por defecto): lo mínimo para mostrar un itinerario ajeno. Límites ajustados.
 // · modo copia (backup: true): todo lo que la app guarda de un viaje propio. Nada se recorta sin avisar: lo que no sirva queda contado en dropped.
 export function cleanTripCore(o, { keepHotel = true, backup = false } = {}) {
@@ -92,6 +92,23 @@ export function cleanTripCore(o, { keepHotel = true, backup = false } = {}) {
     }
     assign.push(r);
   }
+  // El mismo lugar dos veces el mismo día (la pantalla no lo permite: solo llega con una copia vieja o un enlace armado a mano) es UNA visita.
+  // Queda la que el plan ya estaba usando (la última con hora fija; si ninguna la tiene, la última) y lo que se saca se informa en dups.
+  // No cuenta como dato perdido (dropped): la copia de seguridad no se bloquea por esto. Las entradas (otro apartado) no se tocan.
+  const dups = [];
+  {
+    const groups = new Map();
+    assign.forEach((a, i) => { const k = a.id + '|' + a.day; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); });
+    const out = new Set();
+    for (const idx of groups.values()) {
+      if (idx.length < 2) continue;
+      const keep = [...idx].reverse().find(i => assign[i].time) ?? idx[idx.length - 1];
+      const lost = idx.filter(i => i !== keep);
+      lost.forEach(i => out.add(i));
+      dups.push({ id: assign[keep].id, day: assign[keep].day, kept: { time: assign[keep].time || null }, lost: lost.map(i => ({ time: assign[i].time || null })) });
+    }
+    if (out.size) { const rest = assign.filter((a, i) => !out.has(i)); assign.length = 0; assign.push(...rest); }
+  }
   const transfers = {};
   const rawTr = Object.entries(o.transfers && typeof o.transfers === 'object' ? o.transfers : {});
   if (rawTr.length > L.transfers) drop('transfers', rawTr.length - L.transfers);
@@ -110,7 +127,7 @@ export function cleanTripCore(o, { keepHotel = true, backup = false } = {}) {
     if (!legIds.has(lid) || !/^\d{1,3}$/.test(n || '') || !c || ![c.s, c.a, c.b, c.e].every(x => Number.isInteger(x) && x >= 0 && x <= 1800) || !(c.s < c.a && c.a < c.b && c.b < c.e)) { drop('cuts'); continue; }
     cuts[k] = { s: c.s, a: c.a, b: c.b, e: c.e };
   }
-  return { name: cleanName(o.name || ''), legs, assign, customWalks, myPlaces, transfers, cuts, dropped };
+  return { name: cleanName(o.name || ''), legs, assign, customWalks, myPlaces, transfers, cuts, dropped, dups };
 }
 
 // Lo que se comparte con un enlace: SOLO lo del itinerario. Lugares propios únicamente los que están en el recorrido (nombre y ubicación;

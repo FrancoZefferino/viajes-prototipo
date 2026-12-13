@@ -37,6 +37,10 @@ import { getCity } from '../data/cities.js';
 import { START_MIN } from './wizhours.js';
 
 const BUDGET = { tranquilo: 330, normal: 450, intenso: 570 }; // minutos de visitas + traslados por día
+export const dayBudgetOf = pace => BUDGET[pace] || BUDGET.normal;    // lo usa también la reparación de lo que no entra en su horario (lib/dayfit.js)
+export const MUST_SLACK = 1.4;   // un día con imprescindibles puede pasarse del tiempo normal hasta este factor
+// Cuánto puede pasarse un día de su máximo de un tipo cuando el máximo es una guía (slack): +2 si el máximo es 3 o más, +1 si es 1 o 2
+export const slackExtra = (cap, slack) => !slack || cap < 1 ? 0 : cap >= 3 ? 2 : 1;
 const CORE = ['monumento', 'museo', 'parque'];   // las caminatas no se arman solas (salvo que se pidan: ver FLEXC); si no, se suman a mano, con un click
 const FLEX = ['tienda'];   // restaurantes: fuera del armado automático, se agregan a mano
 const BETA = 0.6;        // cuánto importa que los días queden parejos (km equivalentes por hora² de diferencia)
@@ -187,9 +191,9 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
 
   // 3) días en la ciudad
   let R = [...Array(days).keys()].filter(d => !excDays.has(d) && !blockedDay(d));
-  if (!R.length) return { assign: out, dropped: 0, notes, free: [] };
+  if (!R.length) return { assign: out, dropped: 0, notes, free: [], spare: {} };
   const R0 = R.slice();   // todos los días de la ciudad (algunos pueden terminar libres)
-  const budget = BUDGET[pace] || BUDGET.normal;
+  const budget = dayBudgetOf(pace);
   // un día que arranca más tarde tiene menos tiempo: el día "termina" más o menos a la misma hora
   const END = DAY0 + budget * 1.25;
   // (si el día tiene hora límite, lo que queda después también cuenta como ocupado)
@@ -208,14 +212,13 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   }
   const mustCnt = {};
   for (const id of mustSet) mustCnt[BY_ID[id].cat] = (mustCnt[BY_ID[id].cat] || 0) + 1;
-  const MUST_SLACK = 1.4;   // un día con imprescindibles puede pasarse del tiempo normal hasta este factor
 
   // estado: qué hay en cada día
   const st = Object.fromEntries(R.map(d => [d, { ids: [], cnt: {}, time: 0, cost: 0, info: null }]));
   const dayOf = {}, fixedIds = new Set(), lockIds = new Set(), tot = {};
   const add = (it, d) => { const s = st[d]; s.ids.push(it.id); s.cnt[it.cat] = (s.cnt[it.cat] || 0) + 1; s.time += tOf(it); s.cost += priceOf(it); s.info = null; dayOf[it.id] = d; tot[it.cat] = (tot[it.cat] || 0) + 1; };
   const del = (it, d) => { const s = st[d]; s.ids.splice(s.ids.indexOf(it.id), 1); s.cnt[it.cat]--; s.time -= tOf(it); s.cost -= priceOf(it); s.info = null; delete dayOf[it.id]; tot[it.cat]--; };
-  const extraFor = c => !slack || cap(c) < 1 ? 0 : cap(c) >= 3 ? 2 : 1;
+  const extraFor = c => slackExtra(cap(c), slack);
   const dayCap = c => cap(c) + extraFor(c);   // máximo por día (con slack: un poco más si conviene por cercanía)
   const quota = c => cap(c) * R0.length;      // cuántos de cada tipo entran en todo el viaje (máximo por día × días)
   const move = (it, a, b) => { del(it, a); add(it, b); };
@@ -740,5 +743,8 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   const dayIds = Object.fromEntries(R.map(d => [d, []]));
   for (const [id, d] of Object.entries(best.dayOf)) if (dayIds[d]) dayIds[d].push(id);
   const km = R.reduce((x, d) => x + routeKm(dayIds[d]), 0);
-  return { assign: out, dropped, notes, score: best.score, km, tried, free: freeDays };
+  // lugares del mismo tipo que quedaron afuera, por importancia: la reparación de lo que no entra en su horario puede cambiar uno por otro de estos
+  const placed = new Set(out.map(a => a.id)), spare = {};
+  for (const c of Object.keys(byCat)) spare[c] = byCat[c].filter(it => !placed.has(it.id)).slice(0, 12).map(it => ({ id: it.id, ...(isExt(it) ? { outside: true } : {}) }));
+  return { assign: out, dropped, notes, score: best.score, km, tried, free: freeDays, spare };
 }

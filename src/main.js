@@ -13,6 +13,7 @@ import { PROVIDERS, offersFor } from './data/providers.js';
 import { S, UI, save, tx, begin, commit, storedTrips, isUnsaved, onSaveState, resetState, freshTrip, freshState, activeTripId, tripEntries, tripState, openTrip, addTrip, importTrip, renameTrip, duplicateTrip, removeTrip, onSaveFail, isRealTrip, BUDGET_MAX } from './lib/state.js';
 import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, SCALE, level, defaultPrefs, PRIO_TXT, PRIO_HINT, PACE_TXT, PACE_ICON, profileFor, perDayFrom, perDayOther, walkLimits, fitnessText } from './lib/prefs.js';
 import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN, WALK_SPEED } from './lib/optimizer.js';
+import { evalAll, problemsOf, problemText, moveTargets, fitsOn, repairDays, dupIds, dedupeDay } from './lib/dayfit.js';
 import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, cutFromTexts, calendarRef, canGoBack } from './lib/trip.js';
 import { autoPlanSteps } from './lib/autoplan.js';
 import { untilOffer, untilLimit, copyFrom, ceil15, fromTooEarly, START_MIN, START_DEFAULT, UNTIL_DEFAULT } from './lib/wizhours.js';
@@ -178,13 +179,7 @@ function applyInterestFilters(p) {
 
 let PLANS = [];
 function computePlans() {
-  const J = journeys();
-  PLANS = [];
-  J.forEach((j, d) => {
-    const prev = d > 0 && J[d - 1].date === j.date ? PLANS[d - 1] : null;   // día de cambio de ciudad: la 2.ª ciudad empieza cuando termina la 1.ª
-    const c = makeCtx(S, d, prev && prev.order.length ? { startMin: prev.sim.end } : {}), order = planDay(idsForDay(d), c);
-    PLANS.push({ d, order, sim: simulate(order, c) });
-  });
+  PLANS = evalAll();   // (lib/dayfit.js) el orden y la simulación de cada día; un día de cambio de ciudad empieza cuando termina el de la ciudad anterior
 }
 // El mapa muestra una ciudad por vez: los días de esa ciudad
 const mapPlans = () => PLANS.filter(p => jCity(p.d) === S.trip.city);
@@ -1127,7 +1122,11 @@ function importShared() {
   st.assign = core.assign.map(a => ({ uid: uid(), ...a })); st.customWalks = core.customWalks; st.myPlaces = core.myPlaces; st.transfers = core.transfers; st.cuts = core.cuts;
   const nm = core.name;
   VW = null;
-  if (openImported(st, nm)) { clearHash(); toast('Guardé el viaje en «Mis viajes»', 3600); }
+  if (openImported(st, nm)) {
+    clearHash();
+    const bad = PLANS.reduce((x, q) => x + problemsOf(q.sim).length, 0);   // v58.5: con el viaje ya abierto, ¿algo no entra en su horario?
+    toast('Guardé el viaje en «Mis viajes»' + (bad ? `. ${bad === 1 ? 'Una visita no entra' : bad + ' visitas no entran'} en su horario: lo marca cada día.` : ''), bad ? 6000 : 3600);
+  }
 }
 
 /* ---- Perfil → Aplicación ---- */
@@ -1320,9 +1319,14 @@ async function restoreFiles(state, src, made) {
   }
   return lost;
 }
+// Un lugar que venía dos veces el mismo día en la copia (v58.5): quedó una sola visita y se dice cuál
+const dupLine = d => {
+  const v = x => (x.time ? `la de las ${x.time}` : 'una sin hora fija'), nm = (BY_ID[d.id] && BY_ID[d.id].name) || 'Un lugar';
+  return `<li><b>${esc(nm)}</b> <span class="small">(quedó ${v(d.kept)}; saqué ${d.lost.map(v).join(' y ')})</span></li>`;
+};
 async function applyBackup(r) {
   const wasBlank = noTrip();
-  let n = 0, bad = 0, full = false, first = null; const lost = {};
+  let n = 0, bad = 0, full = false, first = null; const lost = {}, dups = [];
   for (const t of r.trips) {
     const res = restoreTrip(t.state, uid, t.src ? { have: id => t.src.att.has(id) } : {});
     if (!res) { bad++; continue; }
@@ -1332,6 +1336,7 @@ async function applyBackup(r) {
     if (!id) { full = true; if (made.length) { forgetUrls(made); delFiles(made).catch(() => {}); } break; }
     if (!first) first = id;
     for (const [k, c] of Object.entries(res.dropped)) if (c) lost[k] = (lost[k] || 0) + c;
+    dups.push(...(res.dups || []));
     n++;
   }
   closeModal(true);
@@ -1344,7 +1349,8 @@ async function applyBackup(r) {
   if (full) parts.push('no hubo lugar para más: probá de nuevo después de liberar espacio');
   if (nl) parts.push('hay datos que no se pudieron restaurar');
   toast(n ? `Restauré ${n} viaje${n === 1 ? '' : 's'}${parts.length ? ' (' + parts.join('; ') + ')' : ''}` : full ? 'No hay espacio para guardar más viajes en este dispositivo.' : 'No pude leer ningún viaje de ese archivo.', parts.length ? 7000 : 4600);
-  if (nl) setTimeout(() => openDialog({ icon: ic('info', 26), title: 'Faltaron algunos datos', text: `No se pudieron restaurar: <b>${esc(lostTxt(lost))}</b>. El resto del viaje quedó completo.`, yes: 'Entendido' }), 300);
+  const dupHtml = dups.length ? `${dups.length === 1 ? 'Un lugar estaba' : dups.length + ' lugares estaban'} <b>dos veces el mismo día</b>: dejé una sola visita de cada uno.<ul class="dlglist">${dups.map(dupLine).join('')}</ul>` : '';
+  if (nl || dups.length) setTimeout(() => openDialog({ icon: ic('info', 26), title: nl ? 'Faltaron algunos datos' : 'Visitas repetidas', text: [nl ? `No se pudieron restaurar: <b>${esc(lostTxt(lost))}</b>. El resto del viaje quedó completo.` : '', dupHtml].filter(Boolean).join('<br><br>'), yes: 'Entendido' }), 300);
 }
 // Cartel de «sin conexión»
 function netBar(on) {
@@ -1407,7 +1413,8 @@ function allDaysSummary() {
     <div class="grow">
       <div class="sumtop"><b class="sumttl"><span class="swatch" style="background:${dayColor(p.d)}"></span>${dlab(p.d)}</b><span class="sdate">· ${fmtDay(tripDate(p.d))}</span></div>
       <div class="route">${has ? p.order.filter(id => !isCont(BY_ID[id])).map(id => (BY_ID[id].virtual ? rootOf(BY_ID[id]) : BY_ID[id]).name).join(' → ') : 'Día libre'}</div>
-      ${has ? `<div class="sumwalk">${ic('footprints')} ${km(p.sim.walkKm)}<span class="endpill">${ic('clock', 13)} Fin previsto ${fmt(p.sim.end)}</span></div>` : ''}</div>
+      ${has ? `<div class="sumwalk">${ic('footprints')} ${km(p.sim.walkKm)}<span class="endpill">${ic('clock', 13)} Fin previsto ${fmt(p.sim.end)}</span></div>` : ''}
+      ${has && problemsOf(p.sim).length ? `<div class="sumwarn">${ic('triangle-alert', 13)} ${problemsOf(p.sim).length === 1 ? 'Una visita no entra' : problemsOf(p.sim).length + ' visitas no entran'} en su horario</div>` : ''}</div>
     <span class="chev">${ic('chevron-right', 18)}</span></div>`; }).join('');
 }
 // Cómo te movés de un lugar al siguiente: una etiqueta con el ícono y los minutos (a pie / en transporte), y al costado lo que ayuda a decidir
@@ -1442,6 +1449,36 @@ function whenLine(s) {
   return [nw(`Llegada ${fmt(s.arrive)}`), gap >= 60 ? nw(`Tiempo libre ${fmtDur(gap)}`) : '', gap > 0 ? nw(`Comienzo ${fmt(s.start)}`) : '',
     nw(`Duración ${fmtDur(s.end - s.start)}`), nw(`${s.it.cat === 'paseo' ? 'Fin' : 'Salida'} ${fmt(s.end)}`)].filter(Boolean).join(' · ');
 }
+// Tarjeta del día (v58.5): lo que no entra en su horario, con el dato concreto y cómo arreglarlo, y un lugar que quedó dos veces el mismo día.
+// «Mover al Día N» solo aparece si en ese día entra de verdad (la misma simulación del recorrido); lo que tiene entrada u horario fijado solo se puede cambiar de horario.
+let FITC = { key: '', map: new Map() };
+function fitTargets(d, id) {
+  // la clave tiene todo lo que mueve el recorrido de un día (visitas y sus horas, entradas, «Desde/Hasta las», hotel y fechas, ritmo, pausas y traslados)
+  const key = JSON.stringify([S.assign.map(a => [a.id, a.day, a.time, a.after, a.outside]), S.tickets.map(t => [t.placeId, t.date, t.time]), S.limits, S.starts, S.trip, S.legPrefs, S.prefs, S.cityPrefs, S.cuts, S.transfers, (S.myPlaces || []).length, (S.customWalks || []).length]);
+  if (FITC.key !== key) FITC = { key, map: new Map() };
+  const k = d + ':' + id;
+  if (!FITC.map.has(k)) FITC.map.set(k, moveTargets(d, id, { max: 2 }));
+  return FITC.map.get(k);
+}
+function dayCheck(d, p) {
+  const pr = problemsOf(p.sim).filter(x => BY_ID[x.rootId]), dups = dupIds(d).filter(id => BY_ID[id]);
+  if (!pr.length && !dups.length) return '';
+  const rows = pr.map(x => {
+    const id = x.rootId, it = BY_ID[id], a = getAssign(id, d);
+    let acts;
+    if (x.fixed || (a && a.time)) acts = `<button class="btn sm ghost" onclick="App.open('${id}', true)">${ic('clock', 15)} Modificar horario</button>`;
+    else {
+      const ts = fitTargets(d, id);
+      acts = (ts.length ? ts.map(t => `<button class="btn sm" onclick="App.fitMove('${id}',${d},${t.k})">Mover al ${dlab(t.k)}</button>`).join('') : '')
+        + (canOutside(it) ? `<button class="btn sm ghost" onclick="App.setOutside('${id}',${d},true)">Visita exterior</button>` : '')
+        + `<button class="rmbtn" onclick="App.askRemove('${id}',${d})" title="Quitar del ${dlab(d)}">Quitar</button>`
+        + (ts.length ? '' : `<div class="dcnote">No hay otro día de esta ciudad donde entre en su horario.</div>`);
+    }
+    return `<div class="dcrow"><div class="dctxt">${esc(problemText(x, d))}</div><div class="dcact">${acts}</div></div>`;
+  }).join('') + dups.map(id => `<div class="dcrow"><div class="dctxt">«${esc(BY_ID[id].name)}» está dos veces el mismo día.</div><div class="dcact"><button class="btn sm" onclick="App.dedupe('${id}',${d})">Dejar una sola</button></div></div>`).join('');
+  const head = pr.length ? `${pr.length === 1 ? 'Una visita no entra' : pr.length + ' visitas no entran'} en su horario` : 'Hay un lugar repetido en este día';
+  return `<div class="daycheck" role="group" aria-label="${esc(head)}"><div class="dchead">${ic('triangle-alert')} <b>${head}</b></div>${rows}</div>`;
+}
 function dayTimeline(d) {
   const p = PLANS[d], color = dayColor(d);
   if (!p || !p.order.length) return `${trFlags(d)}<div class="card empty">${dlabC(d)} libre. Tocá lugares en el mapa y elegí <b>${dlab(d)}</b>.</div>`;
@@ -1453,6 +1490,7 @@ function dayTimeline(d) {
   }
   h += trFlags(d);
   if (r.overTransfer > 0) h += `<div class="flag warn">${ic('triangle-alert')} Con este recorrido terminás a las ${fmt(r.end)}, después de las ${fmt(Math.max(0, r.endMax))} (3 h antes de tu traslado). Pasá alguna visita a otro día.</div>`;
+  h += dayCheck(d, p);
   h += `<div class="statcard"><div class="sctitle">${esc(dayTitle(d))}</div><div class="scgrid"><div>${ic('footprints', 20)}<b>${km(r.walkKm)}</b><small>A pie</small></div><div>${ic('tram-front', 20)}<b>${r.transitLegs} ${r.transitLegs === 1 ? 'tramo' : 'tramos'}</b><small>Transporte</small></div><div>${ic('clock', 20)}<b>${fmt(r.end)}</b><small>Fin previsto</small></div></div><button class="btn line block seemapbtn" onclick="App.dayMap(${d})">${ic('map', 18)} Ver en el mapa</button></div>`;
   if (earlyDays([d], prof().pace).length && earlyCands(d).some(c => !c.over.length && c.it.cat !== 'restaurante' && c.it.cat !== 'tienda')) h += `<div class="flag free early">${ic('clock')} Terminás temprano (a las ${fmt(r.end)}). <button class="link sm" onclick="App.early(${d})">Añadir actividades</button></div>`;
   if (r.dayFrom != null) h += `<div class="flag free">${ic('clock')} Elegiste empezar a las ${fmt(r.dayFrom)}. <button class="link sm" onclick="App.clearStart(${d})">Quitar</button></div>`;
@@ -2605,7 +2643,7 @@ async function buildWizard(chosen) {
   const totalDays = Math.max(1, chosen.size), budgetMs = thinkMs(totalDays);
   let doneMs = 0;
   const planAll = async slack => {
-    const assign = [], notes = [], freeK = []; let score = 0, dist = 0;
+    const assign = [], notes = [], freeK = [], spare = {}; let score = 0, dist = 0;
     for (const l of S.trip.legs) {
       applyCity(l.city);
       const ks = J.filter(j => j.legId === l.id && chosen.has(j.k)).map(j => j.k), c = getCity(l.city);
@@ -2632,6 +2670,7 @@ async function buildWizard(chosen) {
       res.assign.forEach(a => { if (ks[a.day] != null) assign.push({ ...a, day: ks[a.day] }); });
       (res.free || []).forEach(i => { if (ks[i] != null) freeK.push(ks[i]); });
       notes.push(...res.notes); score += res.score; dist += res.km;
+      for (const [c, l] of Object.entries(res.spare || {})) spare[c] = [...(spare[c] || []), ...l];
     }
     applyCity(cur);
     // el día que se cambia de ciudad: más o menos la mitad de cosas en cada una (lo imprescindible y lo que tiene entrada se queda)
@@ -2650,13 +2689,13 @@ async function buildWizard(chosen) {
         for (const a of drop) assign.splice(assign.indexOf(a), 1);
       }
     }
-    return { assign, notes, score, km: dist, free: freeK.sort((a, b) => a - b) };
+    return { assign, notes, score, km: dist, free: freeK.sort((a, b) => a - b), spare };
   };
   const plan = await planAll(!strictOn);
   thinkProgress(1);
   await new Promise(r => setTimeout(r, Math.max(150, 1400 - (Date.now() - (THINK ? THINK.t0 : 0)))));   // que no parpadee si salió muy rápido
   hideThinking();
-  const ctx = { chosen, fillDays, afterOf, kept, J, pace, over: [], free: plan.free || [], limits: Object.fromEntries([...chosen].map(k => [k, untilUser(k)])), starts: Object.fromEntries([...chosen].map(k => [k, startUser(k)])) };
+  const ctx = { chosen, fillDays, afterOf, kept, J, pace, must: new Set(must), spare: plan.spare || {}, capOf, slack: !strictOn, over: [], free: plan.free || [], limits: Object.fromEntries([...chosen].map(k => [k, untilUser(k)])), starts: Object.fromEntries([...chosen].map(k => [k, startUser(k)])) };
   // ¿algún día pasó su máximo? (solo puede pasar con los límites estrictos apagados): se avisa al terminar, sin preguntar
   if (!strictOn) {
     for (const k of [...chosen].sort((a, b) => a - b)) {
@@ -2670,7 +2709,7 @@ async function buildWizard(chosen) {
   WZ_LAST = { km: plan.km, score: plan.score, over: ctx.over, strict: strictOn, free: ctx.free };
   applyWizard(plan, ctx);
 }
-function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pace, over = [], free = [], limits = {}, starts = {} }) {
+function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pace, must = new Set(), spare = {}, capOf = {}, slack = true, over = [], free = [], limits = {}, starts = {} }) {
   notes = [...notes];
   // «Hasta las…» y «Desde las…» (antes de las 09:30) quedan guardados con el viaje (por tramo y día): siguen valiendo al recargar, recalcular, editar el día o pedir sugerencias
   if (!S.starts) S.starts = {};
@@ -2683,12 +2722,17 @@ function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pa
   const keptIds = new Set(kept.map(a => a.id));
   S.customWalks.filter(c => !keptIds.has(c.id)).forEach(c => unregisterCustomWalk(c.id));
   S.customWalks = S.customWalks.filter(c => keptIds.has(c.id));
-  S.assign = [...kept, ...assign.map(a => { const af = afterOf(a.day); return { uid: uid(), ...a, auto: true, ...(af ? { after: af } : {}) }; })];
+  const fresh = assign.map(a => { const af = afterOf(a.day); return { uid: uid(), ...a, auto: true, ...(af ? { after: af } : {}) }; });
+  S.assign = [...kept, ...fresh];
   for (const k of fillDays) if (!assign.some(a => a.day === k)) notes.push(`El ${dlab(k)} no tiene más tiempo libre desde las ${wFrom(k)}.`);
   fixClosed();
+  // v58.5 (86 y 90): lo que el armado dejó fuera de su horario (dos visitas que se pisan, un lugar que ya cerró) se pasa a otro día, se cambia por otro
+  // parecido o, si es opcional, se saca; una reserva, un imprescindible o algo que ya tenías no se toca: si no entra, se avisa y el día lo muestra
+  const fit = repairDays({ days: chosen, made: fresh, must, spare, capOf, slack, pace, afterOf: k => afterOf(k) || null });
+  notes.push(...fit.notes);
   UI.view = 'all'; UI.tab = 'trip';
   if (!save()) return; closeModal(); refresh({ fit: true });
-  const n = new Set(assign.map(a => a.id)).size, ks = [...chosen].sort((a, b) => a - b);
+  const n = new Set(fresh.filter(e => S.assign.includes(e)).map(e => e.id)).size, ks = [...chosen].sort((a, b) => a - b);
   const what = ks.length === J.length && !ks.some(afterOf) ? `${J.length ? jNum(J.length - 1) : 0} días` : ks.map(k => dlab(k) + (afterOf(k) ? ` (desde las ${afterOf(k)})` : '')).join(', ').replace(/, ([^,]*)$/, ' y $1');
   const overTxt = over.length ? ` Por cercanía, ${over.map(o => `${dlab(o.k)} tiene ${o.n} ${CATS[o.c].plural.toLowerCase()} (tu máximo es ${o.max})`).join('; ')}.` : '';
   // días libres: tres o más seguidos se cuentan como "del Día 6 al Día 15"
@@ -2704,7 +2748,7 @@ function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pa
   };
   const freeTxt = free.length ? ` Con tus preferencias alcanzan ${ks.length - free.length} día${ks.length - free.length === 1 ? '' : 's'}: ${free.length === 1 ? 'el' : 'los'} ${lst(free)} ${free.length === 1 ? 'queda libre' : 'quedan libres'}.` : '';
   const msg = `Itinerario listo: ${n} visita${n === 1 ? '' : 's'} en ${what}.${kept.some(a => a.day < OUT_DAY) ? ' Se mantuvieron las visitas existentes.' : ''}${notes.length ? ' ' + [...new Set(notes)].join(' ') : ''}${freeTxt}${overTxt}`;
-  const ms = over.length || free.length ? 8000 : 4500;
+  const ms = fit.notes.length > 1 ? 10000 : over.length || free.length || fit.notes.length ? 8000 : 4500;
   // ¿algo de lo nuevo queda al lado de un día que armaste vos? se propone pasarlo
   const mv = keptDayMoves(chosen);
   const early = () => askEarly(earlyDays(chosen, pace));   // al final: ¿algún día quedó cortito?
@@ -2744,6 +2788,7 @@ function keptDayMoves(chosen) {
         const P = PLANS[k]; if (!P || !P.order.length || P.sim.end + it.visit + 20 > LATE) continue;
         const dt = new Date(J[k].date + 'T12:00:00');
         if ((it.closed || []).includes(dt.getDay()) || (it.months && !it.months.includes(dt.getMonth() + 1))) continue;
+        if (!fitsOn(d, a.id, k)) continue;   // v58.5: y que ese día lo reciba sin que algo deje de entrar en su horario
         const kids = idsOf(k);
         const near = Math.min(...kids.map(i => distKm(BY_ID[i], it)));   // tiene que estar de verdad al lado de lo de ese día
         if (near > 0.7) continue;
@@ -3514,6 +3559,18 @@ window.App = {
     a.time = v; delete a.after; UI.askTime = null; afterOptChange(id); toast(`${dlab(d)}: ${BY_ID[id].name} a las ${v}`);
   },
   // quitar un lugar de un día (con confirmación)
+  // Pasar al otro día lo que no entra en su horario (botón «Mover al Día N» de la tarjeta del día): no se ofrece para lo que tiene entrada u horario fijado
+  fitMove(id, d, k) {
+    const a = getAssign(id, d), it = BY_ID[id];
+    if (!a || !it || a.time || S.tickets.some(t => t.placeId === id && dIdx(t.date, t.placeId) === d)) return;
+    if (getAssign(id, k)) { toast(`${it.name} ya está en el ${dlab(k)}`); return; }
+    if (tx(() => { a.day = k; delete a.after; })) { refresh(); okToast(`${it.name}: pasó al ${dlab(k)}`); }
+  },
+  // Un lugar que quedó dos veces el mismo día (solo pasa con una copia o un enlace viejos): queda una sola visita
+  dedupe(id, d) {
+    const it = BY_ID[id]; let did = false;
+    if (tx(() => { did = dedupeDay(d, id); }) && did) { refresh(); okToast(`${it ? it.name : 'El lugar'}: quedó una sola visita en el ${dlab(d)}`); }
+  },
   askRemove(id, d) {
     const it = BY_ID[id]; if (!it) return;
     const tk = S.tickets.some(t => t.placeId === id && dIdx(t.date, t.placeId) === d);
