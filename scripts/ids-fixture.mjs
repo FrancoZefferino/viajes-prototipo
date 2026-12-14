@@ -6,6 +6,8 @@
 // ids-v587.json: { ciudad: [ids de lugares y caminatas, en orden] } (los ids que ya existen no pueden desaparecer ni cambiar de ciudad)
 // items-hash-0B.json: { ciudad: { n, sha256 } } con la huella de JSON.stringify de los lugares ya armados (los datos no cambian al cargar por ciudad)
 // etapa-N.json: { etapa, ciudades: { id: { ids, n, sha256 } }, agregadas: { ciudad: [ids] } }. La huella de una ciudad se calcula SIN los ids agregados después.
+//   corregidas (opcional): { ciudad: { n, sha256, motivo } } datos de una ciudad de una etapa anterior que esa etapa corrigió a propósito (los ids no cambian, solo un dato);
+//   la huella nueva reemplaza a la anterior y el motivo es obligatorio (lo exige tests/unit/ids.test.mjs). Se guardan con --etapa N --motivo ciudad=texto.
 import '../tests/support/cargar-todo.mjs';   // deja cargadas las ciudades listas (se cargan a pedido desde la v58.8)
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
@@ -28,13 +30,14 @@ export function snapshot() {
 }
 
 // Lo guardado: la base de la v58.7 más una entrada por etapa. base[ciudad] = { ids, n, sha256 } (de cuando se sumó la ciudad); agregadas = ids que se sumaron después a una ciudad ya existente
-export function cargarBase() {
+export function cargarBase(antesDe = Infinity) {   // antesDe: solo las etapas anteriores a esa (sirve para volver a guardar una etapa sin mirar lo que ella misma declaró)
   const v587 = leer('ids-v587.json'), hash = leer('items-hash-0B.json'), base = {}, agregadas = {}, etapas = [];
   for (const [c, ids] of Object.entries(v587)) base[c] = { ids, ...hash[c], desde: '58.7' };
   for (const f of readdirSync(DIR).filter(x => /^etapa-\d+\.json$/.test(x)).sort((a, b) => parseInt(a.slice(6)) - parseInt(b.slice(6)))) {
-    const e = leer(f); etapas.push(e);
+    const e = leer(f); if (e.etapa >= antesDe) continue; etapas.push(e);
     for (const [c, b] of Object.entries(e.ciudades)) base[c] = { ...b, desde: 'etapa ' + e.etapa };
     for (const [c, l] of Object.entries(e.agregadas || {})) agregadas[c] = [...(agregadas[c] || []), ...l];
+    for (const [c, h] of Object.entries(e.corregidas || {})) if (base[c]) base[c] = { ...base[c], n: h.n, sha256: h.sha256, corregida: h.motivo };
   }
   return { base, agregadas, etapas };
 }
@@ -60,8 +63,8 @@ if (entrada) {
   } else if (args.includes('--etapa')) {
     const n = parseInt(args[args.indexOf('--etapa') + 1]);
     if (!(n >= 1)) { console.error('Falta el número de la etapa: --etapa N'); process.exit(2); }
-    const previo = cargarBase();
-    const previas = previo.etapas.filter(e => e.etapa < n), baseAntes = {}, agrAntes = {};
+    const previo = cargarBase(n);
+    const previas = previo.etapas, baseAntes = {}, agrAntes = {};
     for (const [c, b] of Object.entries(previo.base)) if (b.desde === '58.7' || previas.some(e => e.ciudades[c])) baseAntes[c] = b;
     for (const e of previas) for (const [c, l] of Object.entries(e.agregadas || {})) agrAntes[c] = [...(agrAntes[c] || []), ...l];
     const ciudades = {}, agregadas = agregadasHoy(baseAntes, agrAntes);
@@ -69,7 +72,15 @@ if (entrada) {
       const items = cityItems(c.id);
       ciudades[c.id] = { ids: items.map(i => i.id), n: items.length, sha256: sha(JSON.stringify(items)) };
     }
-    writeFileSync(DIR + `etapa-${n}.json`, JSON.stringify({ etapa: n, ciudades, agregadas }) + '\n');
+    // datos de ciudades anteriores que esta etapa cambió a propósito (con los mismos ids): se guardan con su motivo (--motivo ciudad=texto, una vez por ciudad)
+    const motivos = Object.fromEntries(args.map((a, i) => (args[i - 1] === '--motivo' ? a.split(/=(.*)/s).slice(0, 2) : null)).filter(Boolean));
+    const corregidas = {};
+    for (const [c, b] of Object.entries(baseAntes)) {
+      if (!CITIES.some(x => x.id === c && x.ready)) continue;
+      const extra = new Set(agrAntes[c] || []), items = cityItems(c).filter(i => !extra.has(i.id) && !(agregadas[c] || []).includes(i.id));
+      if (JSON.stringify(items.map(i => i.id)) === JSON.stringify(b.ids) && (items.length !== b.n || sha(JSON.stringify(items)) !== b.sha256)) corregidas[c] = { n: items.length, sha256: sha(JSON.stringify(items)), motivo: motivos[c] || '' };
+    }
+    writeFileSync(DIR + `etapa-${n}.json`, JSON.stringify({ etapa: n, ciudades, agregadas, ...(Object.keys(corregidas).length ? { corregidas } : {}) }) + '\n');
     console.log(`Etapa ${n}: ${Object.keys(ciudades).length} ciudades nuevas (${Object.values(ciudades).reduce((a, x) => a + x.n, 0)} lugares) y ${Object.values(agregadas).reduce((a, l) => a + l.length, 0)} lugares agregados a ciudades que ya existían (${Object.keys(agregadas).join(', ') || 'ninguno'})`);
   } else {
     const { base, agregadas } = cargarBase();
