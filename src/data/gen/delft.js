@@ -13,7 +13,6 @@ export const GEN = [
 ["Q2737367","monumento","Waalse kerk",null,52.01226,4.35474,"09:00","18:00",[],30,0,"Iglesia en Delft.","hpv"],
 ["Q1960924","museo","Museum Paul Tétar van Elven",null,52.00972,4.35861,"13:00","17:00",[1],80,10,"Museo en Delft.","pv"],
 ["Q2153292","museo","TU Delft Science Centre",null,51.9979,4.37856,"10:00","18:00",[1],90,10,"Museo tecnológico en Delft.","hpv"],
-["Q16069439","monumento","Spoorviaduct Delft",null,52.0103,4.35472,"00:00","23:59",[],15,0,"Viaducto en Delft.","hpv"],
 ["osmn6381874972","museo","De Koninklijke Porceleyne Fles",null,52.00149,4.36687,"09:30","17:00",[],90,10,"Museo en Delft.","pv"],
 ["osmw148452864","monumento","De Roos",null,52.0139,4.35129,"13:00","16:30",[0,1,2,4],15,0,"Molino en Delft.","pv"],
 ["osmw447037802","monumento","Bagijnetoren",null,52.01314,4.35198,"10:00","19:00",[],40,6,"Torre en Delft.","hpv"],
@@ -31,4 +30,5 @@ export const GEN = [
 ["osmw253950261","monumento","Stanislaskapel",null,52.00869,4.34527,"09:00","18:00",[],30,0,"Iglesia en Delft.","hpv"],
 ["osmn558508909","museo","Tabaks Historisch Museum Delft",null,52.01162,4.34829,"10:00","18:00",[1],90,10,"Museo en Delft.","hpv"],
 ["osmw44337318","monumento","Sint Antonius & Sint Cornelius",null,51.99938,4.33204,"09:00","18:00",[],30,0,"Iglesia en Delft.","hpv"],
+["osmw144911087","monumento","Vierhovenkerk",null,51.99551,4.34815,"09:00","18:00",[],30,0,"Iglesia en Delft.","hpv"],
 ];

@@ -15,5 +15,4 @@ export const GEN = [
 ["Q47716066","monumento","Oratorio dei Santi Rocco e Sebastiano",null,44.10008,9.73781,"09:00","18:00",[],30,0,"Oratorio en Monterosso al Mare (Cinque Terre).","hpv"],
 ["Q3884851","monumento","Oratorio di Santa Maria Assunta",null,44.10028,9.74099,"09:00","18:00",[],30,0,"Oratorio en Monterosso al Mare (Cinque Terre).","hpv"],
 ["Q3949955","monumento","Santuario di Nostra Signora della Salute",null,44.11566,9.72958,"09:00","18:00",[],30,0,"Iglesia en Monterosso al Mare (Cinque Terre).","hpv"],
-["osmw177519753","parque","Corniglia 5 Terre La Spezia",null,44.12655,9.70091,"00:00","23:59",[],90,0,"Playa en Monterosso al Mare (Cinque Terre).","hpv"],
 ];

@@ -6,7 +6,6 @@ export const GEN = [
 ["Q737441","monumento","Templo romano de Évora","Roman_Temple_of_Évora",38.57265,-7.90729,"09:00","18:00",[],30,0,"Templo en Alentejo, Portugal.","hpv"],
 ["Q1085296","monumento","Iglesia de San Francisco","Igreja_de_São_Francisco_(Évora)",38.56896,-7.90862,"09:00","18:00",[],30,0,"Edificio en Évora.","hpv"],
 ["Q2882332","monumento","Palacio de Don Manuel","Royal_Palace_of_Évora",38.56777,-7.9092,"09:30","17:30",[],75,6,"Palacio en Évora.","hpv"],
-["Q17117440","monumento","Cartuja de Santa María de Scala Coeli",null,38.58121,-7.91977,"09:00","18:00",[],30,0,"Monasterio en Évora, Portugal.","hpv"],
 ["Q8187810","monumento","Acueducto de Prata","Água_de_Prata_Aqueduct",38.57915,-7.91937,"00:00","23:59",[],15,0,"Acueducto en Évora.","hpv"],
 ["Q10333873","museo","Museo Nacional Frei Manuel do Cenáculo","Frei_Manuel_do_Cenáculo_National_Museum",38.57194,-7.90694,"09:30","17:30",[1],90,10,"Museo portugués.","v"],
 ["Q7126267","monumento","Paço dos Duques de Cadaval","Palace_of_the_Dukes_of_Cadaval",38.57346,-7.90744,"09:00","18:00",[1],75,6,"Palacio en Évora.","pv"],
@@ -31,4 +30,5 @@ export const GEN = [
 ["osmr2174100","monumento","Convento do Monte Calvário",null,38.57512,-7.91416,"09:00","18:00",[],30,0,"Monasterio en Évora.","hpv"],
 ["osmw162555324","museo","Museu de Arte Sacra",null,38.57153,-7.90623,"09:00","16:00",[1],90,7,"Museo en Évora.","pv"],
 ["osmn12216875442","museo","Museu de Artesanato do Distrito de Evora",null,38.56932,-7.90849,"09:30","18:00",[],90,2,"Museo en Évora.","v"],
+["osmn3575236095","museo","Museu do Relógio",null,38.5712,-7.91064,"14:00","17:30",[1],70,2,"Museo en Évora.","v"],
 ];

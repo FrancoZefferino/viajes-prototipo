@@ -1,7 +1,6 @@
 // Marbella: lugares bajados por scripts/importador. NO se editan a mano: se vuelven a generar (el formato está en make.js, genPlaces).
 // Fuentes: Wikidata (dominio público, CC0) y, para algunos horarios y entradas, OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL).
 export const GEN = [
-["Q215254","monumento","Costa del Sol","Costa_del_Sol",36.51596,-4.88247,"09:00","19:00",[],15,0,"Costa en la provincia de Málaga, España.","hspv"],
 ["Q945281","monumento","Mezquita del Rey Abdelaziz","King_Abdul_Aziz_Mosque",36.50433,-4.92762,"09:00","18:00",[],30,0,"Mezquita en Marbella.","hpv"],
 ["Q7203701","monumento","Plaza de los Naranjos","Plaza_de_los_Naranjos",36.51022,-4.88498,"00:00","23:59",[],20,0,"Plaza en Marbella (España).","hpv"],
 ["Q5392521","monumento","Ermita de Santiago","Ermita_de_Santiago",36.50997,-4.88508,"09:00","18:00",[],30,0,"Ermita de Marbella, España.","hpv"],

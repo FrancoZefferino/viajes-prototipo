@@ -8,7 +8,6 @@ export const GEN = [
 ["Q2640697","monumento","Iglesia de San Maclou","Church_of_Saint-Maclou",49.4398,1.0983,"09:00","18:00",[],30,0,"Iglesia situada en Sena Marítimo, en Francia.","hpv"],
 ["Q3116957","monumento","Gros Horloge","Gros_Horloge",49.44156,1.09118,"10:00","19:00",[],40,6,"Reloj astronómico del siglo XIV de Ruan.","hpv"],
 ["Q2886937","monumento","Basílica de Nuestra Señora de Bonsecours","Basilique_Notre-Dame_de_Bonsecours",49.4216,1.123,"09:00","18:00",[],30,0,"Basílica situada en Sena Marítimo, en Francia.","hpv"],
-["Q1959055","monumento","Château de Rouen","Rouen_Castle",49.44639,1.09444,"09:30","17:30",[],75,9,"Castillo en Ruan.","hpv"],
 ["Q3585083","monumento","Église Sainte-Jeanne-d'Arc de Rouen","Church_of_St_Joan_of_Arc",49.44295,1.08834,"09:00","18:00",[],30,0,"Iglesia situada en Sena Marítimo, en Francia.","hpv"],
 ["Q839285","monumento","Pont Gustave-Flaubert","Pont_Gustave-Flaubert",49.44361,1.06417,"00:00","23:59",[],15,0,"Puente carretero en Ruan.","hpv"],
 ["Q3162568","parque","Jardín de plantas de Ruan","Jardin_des_Plantes_de_Rouen",49.4221,1.0771,"07:00","21:00",[],60,0,"Jardín botánico en Ruan.","hpv"],
@@ -18,7 +17,6 @@ export const GEN = [
 ["Q3582374","monumento","Capilla de Corneille","Church_of_St_Louis,_Rouen",49.4447,1.10018,"09:00","18:00",[],30,0,"Iglesia situada en Sena Marítimo, en Francia.","hpv"],
 ["Q18594013","monumento","Synagogue de Rouen","Rouen_Synagogue",49.4444,1.0891,"09:00","18:00",[],30,0,"Sinagoga situada en Sena Marítimo, en Francia.","hpv"],
 ["Q2887163","monumento","Basilique du Sacré-Cœur de Rouen",null,49.4503,1.06282,"09:00","18:00",[],30,0,"Basílica situada en Sena Marítimo, en Francia.","hpv"],
-["Q2254622","monumento","Pont transbordeur de Rouen","Rouen_Transporter_Bridge",49.43972,1.08111,"00:00","23:59",[],15,0,"Puente transbordador en Ruan.","hpv"],
 ["Q3330892","museo","Museo de Historia Natural de Rouen","Muséum_d'Histoire_Naturelle_de_Rouen",49.44708,1.09931,"14:00","17:30",[1],70,10,"Museo de Francia.","pv"],
 ["Q3146320","monumento","Hôtel de ville de Rouen","Hôtel_de_Ville,_Rouen",49.4433,1.09995,"13:00","17:00",[0,6],75,9,"Instalación de Francia.","pv"],
 ["Q138318579","monumento","Abbaye Royale de Saint Ouen","Saint-Ouen_Abbey,_Rouen",49.4425,1.09972,"09:00","18:00",[],30,0,"Abadía real en Ruan.","hpv"],
@@ -31,4 +29,6 @@ export const GEN = [
 ["osmn4403230180","museo","Musée de la Céramique",null,49.44551,1.09362,"14:00","18:00",[2],80,0,"Museo en Ruan.","v"],
 ["osmw64920532","museo","Musée Flaubert - Histoire de la Médecine",null,49.44535,1.08169,"14:00","17:30",[0,1,6],70,0,"Museo en Ruan.","v"],
 ["osmw64181345","museo","Musée Le Secq des Tournelles",null,49.44443,1.0953,"14:00","18:00",[2],80,0,"Museo en Ruan.","v"],
+["osmw63606070","monumento","Temple Saint-Éloi",null,49.44178,1.08729,"09:00","18:00",[],30,0,"Iglesia en Ruan.","hpv"],
+["osmw64452507","monumento","Ancien couvent des Pénitents",null,49.44269,1.11082,"09:00","18:00",[],30,0,"Monasterio en Ruan.","hpv"],
 ];

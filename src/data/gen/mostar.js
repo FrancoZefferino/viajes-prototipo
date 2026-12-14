@@ -5,7 +5,6 @@ export const GEN = [
 ["Q1729060","monumento","Karađoz-begova džamija","Karađoz_Bey_Mosque",43.34138,17.81391,"09:00","18:00",[],30,0,"Mezquita en Mostar.","hpv"],
 ["Q85181","monumento","Partizansko groblje u Mostaru","Partisan_Memorial_Cemetery_in_Mostar",43.34125,17.79636,"00:00","23:59",[],15,0,"Monumento nacional en Mostar.","hpv"],
 ["Q6916897","monumento","Statua Brucea Leeja u Mostaru","Statue_of_Bruce_Lee,_Mostar",43.3428,17.8042,"00:00","23:59",[],15,0,"Monumento en Mostar.","hpv"],
-["Q11199006","monumento","Saborna crkva u Mostaru","Holy_Trinity_Cathedral,_Mostar",43.33914,17.81863,"09:00","18:00",[],30,0,"Catedral en Mostar.","hpv"],
 ["Q1670506","monumento","Kriva ćuprija","Kriva_Ćuprija",43.33683,17.81312,"00:00","23:59",[],15,0,"Puente en arco en Mostar.","hpv"],
 ["Q956337","monumento","Catedral de María Madre de la Iglesia","Mostar_Cathedral",43.33889,17.79778,"09:00","18:00",[],30,0,"Catedral en Mostar.","hpv"],
 ["Q2784739","museo","Museo Herzegovina","Herzegovina_Museum",43.33899,17.81594,"10:00","18:00",[1],90,12,"Museo en Mostar.","hpv"],
@@ -31,4 +30,5 @@ export const GEN = [
 ["osmw458576081","monumento","Ali-Bega Lafe džamija",null,43.33789,17.80291,"09:00","18:00",[],30,0,"Mezquita en Mostar.","hpv"],
 ["osmw178218191","monumento","Derviš-paše Bajezidagića džamija",null,43.33675,17.80837,"09:00","18:00",[],30,0,"Mezquita en Mostar.","hpv"],
 ["osmw386203552","monumento","Hadži Memijina džamija",null,43.34011,17.81038,"09:00","18:00",[],30,0,"Mezquita en Mostar.","hpv"],
+["osmw373403618","museo","MuM",null,43.3375,17.81572,"10:00","18:00",[1],90,12,"Museo en Mostar.","hpv"],
 ];

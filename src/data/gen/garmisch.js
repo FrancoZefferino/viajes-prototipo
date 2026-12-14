@@ -14,6 +14,4 @@ export const GEN = [
 ["osmn1161728265","parque","Eckbauer",null,47.46647,11.13398,"00:00","23:59",[],60,0,"Cima en Garmisch-Partenkirchen.","hpv"],
 ["osmr163453","parque","Eibsee",null,47.45827,10.97382,"07:00","21:00",[],60,0,"Lago en Garmisch-Partenkirchen.","hpv"],
 ["osmw26735365","parque","Frillensee",null,47.45407,10.98509,"07:00","21:00",[],60,0,"Lago en Garmisch-Partenkirchen.","hpv"],
-["osmn256041782","parque","Hinterreintalschrofen",null,47.39611,11.07583,"00:00","23:59",[],60,0,"Cima en Garmisch-Partenkirchen.","hpv"],
-["osmn2061799676","parque","Hochwanner",null,47.39596,11.05536,"00:00","23:59",[],60,0,"Cima en Garmisch-Partenkirchen.","hpv"],
 ];

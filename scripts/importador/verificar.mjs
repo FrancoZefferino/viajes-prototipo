@@ -97,7 +97,13 @@ export const esPrincipal = (i, total, tipo) => i < (tipo === 'pueblo' ? 10 : 20)
 
 // Las ciudades del catálogo que nombra la descripción de un lugar y que no son las propias. Atrapa un lugar de otra ciudad con coordenadas mal cargadas en Wikidata
 // (el «Madrid Arena» aparecía en Bilbao: su descripción dice «en la ciudad de Madrid»). Busca la palabra entera, sin mayúsculas ni tildes. `todas` y `propias`: nombres.
+// Una palabra al principio de la descripción seguida de «en», «de», «del», «situado»… es el TIPO de lugar («Faro en Antibes»: un faro, no la ciudad de Faro).
+const TIPO_AL_PRINCIPIO = /^\s*(en|de|del|situad[oa]|ubicad[oa])\s/;
 export function otraCiudad(descripcion, todas = [], propias = []) {
   const texto = ` ${normalizar(descripcion)} `, mias = new Set(propias.map(normalizar));
-  return todas.filter(n => { const k = normalizar(n); return k && !mias.has(k) && texto.includes(` ${k} `); });
+  return todas.filter(n => {
+    const k = normalizar(n); if (!k || mias.has(k) || !texto.includes(` ${k} `)) return false;
+    const i = texto.indexOf(` ${k} `);   // la primera aparición; si es la primera palabra y sigue una de las de arriba, es el tipo de lugar y no la ciudad (salvo que vuelva a aparecer más adelante)
+    return !(i === 0 && TIPO_AL_PRINCIPIO.test(texto.slice(k.length + 1)) && !texto.slice(k.length + 2).includes(` ${k} `));
+  });
 }

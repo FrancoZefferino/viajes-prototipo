@@ -14,6 +14,4 @@ export const GEN = [
 ["osmw200437978","monumento","Oratorio di Nostra Signora Assunta",null,44.30345,9.20837,"09:00","18:00",[],30,0,"Iglesia en Portofino.","hpv"],
 ["osmw204790895","monumento","Santuario di Nostra Signora del Carmine",null,44.32187,9.20442,"09:00","18:00",[],30,0,"Iglesia en Portofino.","hpv"],
 ["osmw583586989","monumento","Torre Sarracena",null,44.31358,9.21262,"09:30","17:30",[],75,14,"Castillo en Portofino.","hpv"],
-["osmw1204453538","parque","Bagni Fiore",null,44.31114,9.2101,"00:00","23:59",[],90,0,"Playa en Portofino.","hpv"],
-["osmw175464799","parque","Bagni Margherita",null,44.32641,9.21557,"00:00","23:59",[],90,0,"Playa en Portofino.","hpv"],
 ];
