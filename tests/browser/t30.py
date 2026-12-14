@@ -212,6 +212,8 @@ with sync_playwright() as p:
     src = pg.evaluate("[...document.querySelectorAll('script[src]')].map(s => s.getAttribute('src'))")
     chk(any(f'app.js?v={N}' in s for s in src) and pg.evaluate("typeof App === 'object' && document.querySelector('#pbody').innerText.length > 50"), f'24: sin internet abre la {N} (la nueva, entera)', src)
     chk(pg.evaluate(f"caches.open('et:/:shell-{N}').then(c => c.keys()).then(k => k.length)") >= 20, '24: la nueva tiene todos sus archivos')
+    chk(any('/ciudades/paris.' in u for u in ents(pg, 'et:/:ciudades-v1')), 'v58.8 · 24: la caché de ciudades sigue después de la actualización (París guardada con la versión anterior)', ents(pg, 'et:/:ciudades-v1'))
+    chk(not any('/ciudades/' in u for u in ents(pg, f'et:/:shell-{N}')), 'v58.8 · 24: los archivos de ciudad no entran en la caché de la versión', ents(pg, f'et:/:shell-{N}'))
     pg.close(); ctx.close()
 
     # ---- «Actualizar lo guardado» dice la verdad con una versión nueva
@@ -231,6 +233,44 @@ with sync_playwright() as p:
     chk(ok and ('Hay una versión nueva' in txt or 'al día' in toast(pg)), '24: «Actualizar lo guardado» completa la versión nueva o lo dice; nunca un «al día» falso', toast(pg))
     ks = keys(pg)
     chk(f'et:/:shell-{N}' in ks, '24: la versión nueva quedó entera', ks)
+    pg.close(); ctx.close()
+    # ======================= v58.8 · las ciudades de tus viajes quedan guardadas: se abren sin internet =======================
+    CIT = 'et:/:ciudades-v1'
+    def trip_json(city, pid):
+        return json.dumps({'onboarded': True, 'restOff': True, 'trip': {'city': city, 'legs': [{'id': 'L', 'city': city, 'start': '2027-03-01', 'end': '2027-03-03', 'hotel': None}]}, 'assign': [{'uid': 'a1', 'id': pid, 'day': 0}], 'tickets': []})
+    def dlg_text(pg): return pg.evaluate("(() => { const b = document.querySelector('#dlgback'); return b && b.classList.contains('open') ? document.querySelector('#dlg').innerText.replace(/\\s+/g,' ') : '' })()")
+    start(); ctl(docs=DOCS)
+    ctx = newctx(b); pg = ctx.new_page(); errs = []; attach(pg, errs)
+    pg.goto(BASE + '/'); pg.wait_for_selector('#pbody')
+    chk(waitfor(pg, "navigator.serviceWorker.controller !== null"), 'v58.8: el service worker controla la página')
+    chk(waitfor(pg, "caches.open('et:/:ciudades-v1').then(c => c.keys()).then(k => k.some(r => r.url.includes('/ciudades/paris.')))", 15), 'v58.8: sin ningún viaje, París (la de respaldo) igual queda guardada', ents(pg, CIT))
+    pg.evaluate("(j) => localStorage.setItem('viajes-v4', j)", trip_json('roma', 'r-coliseo'))
+    pg.reload(); pg.wait_for_selector('#pbody')
+    chk(waitfor(pg, "caches.open('et:/:ciudades-v1').then(c => c.keys()).then(k => k.some(r => r.url.includes('/ciudades/roma.')))", 15), 'v58.8: Roma, la ciudad del viaje, queda guardada', ents(pg, CIT))
+    pg.wait_for_timeout(800)
+    stop(); pg.reload(); pg.wait_for_timeout(3500)
+    pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(500)
+    chk('Coliseo' in pg.evaluate("document.querySelector('#pbody').innerText") and dlg_text(pg) == '', 'v58.8: SIN INTERNET: el viaje a Roma abre con su itinerario y sin avisos', [dlg_text(pg)])
+    chk(not [e for e in errs if 'PAGEERR' in e], 'v58.8: sin errores de página', errs[:2])
+    # un viaje a una ciudad que nunca se guardó (y sin internet): aviso claro y la app sigue usable
+    pg.evaluate("(j) => localStorage.setItem('viajes-v4', j)", trip_json('lisboa', 'li-jeronimos'))
+    pg.reload(); pg.wait_for_timeout(3500)
+    d = dlg_text(pg)
+    chk('No pude bajar los datos de Lisboa' in d and 'Reintentar' in d, 'v58.8: SIN INTERNET y sin la ciudad guardada: aviso claro con «Reintentar»', d)
+    chk(pg.evaluate("typeof App === 'object'") and pg.evaluate("localStorage.getItem('viajes-v4')").count('li-jeronimos') == 1, 'v58.8: la app abre y el viaje guardado queda intacto')
+    pg.evaluate("App.tab('profile')"); pg.wait_for_timeout(400)
+    chk(pg.evaluate("document.querySelector('#pbody').innerText.length > 50"), 'v58.8: el Perfil se puede usar mientras tanto')
+    chk(not [e for e in errs if 'PAGEERR' in e], 'v58.8: sin errores de página (ciudad que no baja)', errs[:2])
+    # vuelve internet: «Reintentar» abre el viaje y la ciudad queda guardada
+    start(); ctl(docs=DOCS)
+    pg.evaluate("App.tab('home')"); pg.wait_for_timeout(200)
+    pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(200)
+    if dlg_text(pg) == '':
+        pg.reload(); pg.wait_for_timeout(3000)
+    pg.click('#dlgYes'); pg.wait_for_timeout(2500)
+    pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(500)
+    chk('Jerónimos' in pg.evaluate("document.querySelector('#pbody').innerText") and dlg_text(pg) == '', 'v58.8: con internet, «Reintentar» abre el viaje a Lisboa', dlg_text(pg))
+    chk(waitfor(pg, "caches.open('et:/:ciudades-v1').then(c => c.keys()).then(k => k.some(r => r.url.includes('/ciudades/lisboa.')))", 10), 'v58.8: y Lisboa queda guardada', ents(pg, CIT))
     pg.close(); ctx.close()
     b.close()
 stop()

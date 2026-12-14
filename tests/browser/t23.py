@@ -16,6 +16,9 @@ def noover(pg):
       const m = document.querySelector('#modal.open'); return [d <= w + 1, m ? m.scrollWidth <= m.clientWidth + 1 : true, d, w]; }""")
 def prices(pg):   # precio por persona de cada lugar asignado, por día
     return pg.evaluate("""() => { const s = JSON.parse(localStorage.getItem('viajes-v4')); return s.assign.map(a => [a.day, a.id]); }""")
+def day0(pg):   # el día 1 tal como lo armó la app (App._plans, el mismo gancho de t32 y t33): a qué hora termina, con qué tope y cuántas paradas
+    return pg.evaluate("""() => { const p = App._plans.find(q => q.d === 0); if (!p) return null; const s = p.sim || {}; return { end: Math.round(s.end), lim: s.limitMax, over: s.overLimit || 0, n: (s.steps || []).length }; }""")
+hm = lambda m: f'{m // 60}:{m % 60:02d}'
 PR={}
 def gen(pg, free=False, cap=None, until=None, days=None):
     pg.evaluate("App.wizard()"); pg.wait_for_timeout(500)
@@ -62,6 +65,7 @@ with sync_playwright() as p:
         pg.click('#wgo'); pg.wait_for_function("!document.getElementById('thinking')", timeout=60000); pg.wait_for_timeout(800)
         settle(pg)
         base = prices(pg); chk(len(base) >= 8, f'armado base con {len(base)} lugares')
+        b0 = day0(pg)
         a0 = S(pg)['autoPrefs']; chk(a0['freeFirst'] is False and a0['dayCap'] is None, 'sin elegir nada: no queda ni gratis ni tope')
         # con tope bajo (por 2 personas → 12 US$/día = 5 € por persona)
         gen(pg, cap=80)
@@ -86,10 +90,15 @@ with sync_playwright() as p:
         gen(pg, free=True, cap='')
         a2 = S(pg)['autoPrefs']; chk(a2['freeFirst'] is True and a2['dayCap'] is None, 'gratis guardado y tope vacío = sin tope')
         chk(a2['outsideFree'] is False, 'con «Solo actividades gratuitas» no se guardan las visitas exteriores', a2)
-        # hasta las: un día con fin temprano → menos lugares ese día
+        # hasta las: un día con fin temprano → ese día termina a la hora elegida y antes que sin tope.
+        # (v58.8: antes se comparaba la cantidad de lugares con «≤ 3»; el armado es una búsqueda con límite de tiempo y, según la carga de
+        # la máquina, a veces entran 4 lugares cortos y igual termina a las 12:15. Lo que se promete es la hora, no la cantidad.)
         gen(pg, until={0:'12:30'})
         d0 = [a for a in prices(pg) if a[0]==0]
-        chk(len(d0) <= 3, f'día 1 hasta las 12:30: {len(d0)} lugares (antes {len([a for a in base if a[0]==0])})')
+        u0 = day0(pg)
+        chk(b0 is not None and b0['end'] > 750, f'sin tope el día 1 termina a las {hm(b0["end"]) if b0 else "?"} (después de las 12:30)', b0)
+        chk(u0 is not None and u0['lim'] == 750 and u0['over'] == 0 and u0['end'] <= 750, f'día 1 hasta las 12:30: termina a las {hm(u0["end"]) if u0 else "?"} con {len(d0)} lugares', u0)
+        chk(u0 is not None and b0 is not None and u0['end'] < b0['end'] and len(d0) >= 1, f'día 1 con tope termina antes que sin tope ({hm(u0["end"]) if u0 else "?"} contra {hm(b0["end"]) if b0 else "?"}) y no queda vacío', [u0, b0])
         chk(not [e for e in errs if 'PAGEERR' in e], 'sin errores de página')
         if errs: print('  consola:', errs[:3])
         pg.context.close()
