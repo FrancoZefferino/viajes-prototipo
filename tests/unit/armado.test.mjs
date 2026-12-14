@@ -1,5 +1,6 @@
 // Armado automático (v58): «Incluir paseos a pie», «Excluir del itinerario» y lo que se guarda de eso
 import { store, t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 const D = await import('../../src/data/index.js');
 const { autoPlan } = await import('../../src/lib/autoplan.js');
 const st = await import('../../src/lib/state.js');

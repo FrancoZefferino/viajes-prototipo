@@ -2,6 +2,7 @@
 // contra un Supabase de mentira (tests/support/fakesb.mjs): registro con código por correo, ingreso, recuperación,
 // cierre de sesión, borrado de cuenta, sin conexión y dos cuentas que no se mezclan.
 import { t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 import { createFakeSupabase } from '../support/fakesb.mjs';
 const A = await import('../../src/lib/auth.js');
 const { createAuth, authMessage, mapError, cleanEmail, validEmail, normCode, STORAGE_KEY } = A;

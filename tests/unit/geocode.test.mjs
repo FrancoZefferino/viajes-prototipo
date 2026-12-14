@@ -1,5 +1,6 @@
 // v52 · Buscador de direcciones (por ejemplo el hotel): MapTiler primero y, si no sirve, Nominatim de OpenStreetMap
 import { t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 globalThis.__belancoTune = { searchGapMs: 0 };   // las pruebas de la v52 no esperan entre búsquedas (el ritmo se prueba más abajo)
 setTimeout(() => { console.log('FALLA la prueba se quedó esperando: algún pedido no tiene tiempo máximo o no se puede cancelar'); process.exit(1); }, 45000).unref();
 const { geocode, cleanPlace, kmBetween, searchStatus, MAX_RESULTS, MAX_LABEL, FAR_KM } = await import('../../src/lib/search.js');

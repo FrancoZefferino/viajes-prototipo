@@ -1,5 +1,6 @@
 // v48 · Rutas guardadas (incidencia 41): lo que viene del disco se valida antes de usarse
 import { t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 const { cleanRoute, R_MAX, R_TTL } = await import('../../src/lib/routing.js');
 const good = { coords: [[2.3, 48.8], [2.31, 48.81]], km: 1.2, snap: [{ d: 3, at: [2.3, 48.8] }, { d: 0, at: null }], fixed: 1, rep: 0.05 };
 const r = cleanRoute(good);

@@ -1,5 +1,6 @@
 // Enlace para compartir (incidencia 13): solo viaja lo del itinerario; nada privado. Copia (14/15): se restaura todo y lo que no sirve se cuenta.
 import { t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 const { publicCore, toPayload, encodeLink, decodeLink, cleanTripCore } = await import('../../src/lib/share.js');
 const { restoreTrip, cleanLive } = await import('../../src/lib/backup.js');
 const { freshState } = await import('../../src/lib/state.js');

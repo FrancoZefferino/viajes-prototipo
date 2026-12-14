@@ -10,6 +10,7 @@ import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { CITIES } from '../../src/data/cities.js';
 import { cityItems } from '../../src/data/index.js';
+import { cargarTodo } from '../ciudades-fuente.mjs';
 import { FUENTES, CAMBIO } from '../../src/data/fuentes.js';
 import { hoursState, resumenCiudad } from '../../src/lib/estado.js';
 import { priceValid } from '../../src/lib/price.js';
@@ -99,7 +100,8 @@ export function renderInforme(ciudades, { fecha = null } = {}) {
 }
 
 /* ---------------- el comando ---------------- */
-function main(argv) {
+async function main(argv) {
+  await cargarTodo();   // v58.8: las ciudades se registran a pedido; el informe las mira todas
   const falla = msg => { console.error(msg); process.exit(1); };
   let out = 'informe-datos.md', fecha = new Date().toISOString().slice(0, 10);
   const pedidas = [];

@@ -1,5 +1,6 @@
 // v52 · Caminatas: la función de Supabase (OpenRouteService) primero y el servicio público de OpenStreetMap de respaldo
 import { t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 globalThis.__belancoTune = { routeGapMs: 0, routeRetryMs: 0 };   // en estas pruebas no se espera entre pedidos (el bloque de ritmo, más abajo, sí lo mide)
 setTimeout(() => { console.log('FALLA la prueba se quedó esperando'); process.exit(1); }, 60000).unref();
 const { fetchRoute, requestRoute, getRoute, keyOf, diagnostics } = await import('../../src/lib/routing.js');

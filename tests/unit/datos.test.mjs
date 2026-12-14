@@ -1,6 +1,7 @@
 // v57/v57.1 · Los datos de TODAS las ciudades (63: escritos a mano + importados): sin repetidos, con lo mínimo que la app necesita,
 // los importados después de los escritos a mano en cada categoría, y el armado automático anda en cada ciudad (también las nuevas).
 import { t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 const D = await import('../../src/data/index.js');
 const { CITIES } = await import('../../src/data/cities.js');
 const { TZ } = await import('../../src/lib/tz.js');

@@ -1,6 +1,7 @@
 // v58.4 · Horarios reales (auditoría de la v58.2: 93 hora de inicio y de fin, 85 interés 0 en paseos, 87 varias fechas de entrada por lugar)
 // La v58 prometía poder arrancar el día a las 8:30 y el selector cambiaba, pero el plan seguía arrancando a las 9:30: acá se mira el horario que SALE, no el selector.
 import { store, t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 const st = await import('../../src/lib/state.js');
 const trip = await import('../../src/lib/trip.js');
 const opt = await import('../../src/lib/optimizer.js');

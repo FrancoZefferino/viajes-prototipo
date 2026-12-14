@@ -1,5 +1,6 @@
 // v58.2 · Intereses con escala de 0 a 5 (sin Gastronomía ni Compras) y máximos por día automáticos: 0→0, 1→1, 2→3, 3→5, 4→7, 5→10
 import { store, t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 
 // un estado guardado con la versión anterior (Alto / Medio / No me interesa, y con Gastronomía y Compras): se migra al cargar
 store.restore({

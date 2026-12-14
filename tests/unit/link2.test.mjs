@@ -1,5 +1,6 @@
 // v46 · Enlace compartido (incidencias 25 y 26): el que lo abre ve lo mismo que se mandó, y nunca se entrega un enlace que no se pueda abrir completo
 import { t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 const { publicCore, toPayload, encodeLink, decodeLink, makeLink } = await import('../../src/lib/share.js');
 const { freshState } = await import('../../src/lib/state.js');
 globalThis.location = { origin: 'https://x.test', pathname: '/' };

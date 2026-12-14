@@ -3,6 +3,7 @@
 // abre la app» (módulo nuevo que lee únicamente lo guardado) y se comprueba que ningún viaje que debía conservarse se perdió y que lo que la
 // operación informó coincide con lo que quedó guardado.
 import { store, t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 let gen = 0;
 const boot = () => import('../../src/lib/state.js?r=' + (++gen));
 const mk = (m, marker, extra = {}) => ({ ...m.freshState(), onboarded: true, notes: { m: marker }, trip: { city: 'paris', legs: [{ id: 'L1', city: 'paris', start: '2027-01-19', end: '2027-01-21', hotel: null }], start: '2027-01-19', days: 3 }, ...extra });

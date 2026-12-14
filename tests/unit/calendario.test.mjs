@@ -1,5 +1,6 @@
 // v58.2 · Calendario de fechas: abre en el mes de hoy (no 30 días después) y no deja ir a meses que ya pasaron
 import { t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 const T = await import('../../src/lib/trip.js');
 
 const HOY = '2026-12-12';

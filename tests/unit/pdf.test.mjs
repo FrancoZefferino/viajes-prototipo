@@ -1,5 +1,6 @@
 // v46 · PDF (incidencia 27): ningún carácter se cambia en silencio por «?»
 import { t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 const { buildPdf } = await import('../../src/lib/pdf.js');
 const raw = bytes => { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return s; };
 // Lo que quedó escrito en las páginas, con los números octales ya convertidos a su byte

@@ -2,6 +2,7 @@
 // Ningún id desaparece ni cambia de ciudad, ningún id se repite entre ciudades y cada ciudad tiene la misma huella.
 // (Los archivos de comparación salen de scripts/ids-fixture.mjs, generados con el código de la v58.7.)
 import { t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CITIES } from '../../src/data/cities.js';
