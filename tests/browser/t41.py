@@ -37,6 +37,9 @@ SIN_DECIMALES = ('HUF', 'ISK', 'ALL', 'RSD')
 NOMBRE = {i: n for i, n, c in LISTAS_OK}
 tiempos = {}
 TOTAL = len(LISTAS_OK)
+# Una ciudad chica con su propio «minimo» en el importador (Zermatt 16, Santorini 20, Hallstatt 20…) se mide con ese piso y no con 20: son los lugares que tienen sentido, no se rellena.
+MINIMO_DE = {i: int(m) for i, m in re.findall(r"\{ id: '([a-z]+)',[^\n]*?\bminimo: (\d+)", open(REPO + '/scripts/importador/ciudades.mjs').read())}
+PISO = lambda city: min(20, MINIMO_DE.get(city, 20))
 
 with sync_playwright() as p:
     b = browser(p)
@@ -116,7 +119,7 @@ with sync_playwright() as p:
             setup(pg, city, '2027-03-10', '2027-03-13')
             nom = NOMBRE.get(city, city)
             sym = MONEDA_DE.get(city, '€')   # v58.7: cada ciudad con su moneda (antes se suponía euro, salvo Londres y Edimburgo)
-            chk(len(rows) >= 20, f'{city} · B: el archivo de datos tiene {len(rows)} lugares importados (≥ 20)')
+            chk(len(rows) >= PISO(city), f'{city} · B: el archivo de datos tiene {len(rows)} lugares importados (≥ {PISO(city)})')
             n_mk = pg.evaluate("document.querySelectorAll('.mk').length")
             chk(n_mk >= min(40, len(rows) // 2), f'{city} · B: el mapa dibuja {n_mk} marcadores', n_mk)
             nombre_ciudad = pg.evaluate("document.querySelector('[data-cityname]') ? document.querySelector('[data-cityname]').innerText.trim() : ''")
@@ -168,7 +171,7 @@ with sync_playwright() as p:
             ids = {a['id'] for a in st['assign']}
             chk(len(ids) == len(st['assign']), f'{city} · B: ningún lugar se repite en el plan')
             n_wd = len([i for i in ids if i.startswith('wd-')])
-            chk(n_wd >= 1 if len(rows) >= 20 else True, f'{city} · B: el plan usa {n_wd} lugares importados de {len(ids)}')
+            chk(n_wd >= 1 if len(rows) >= PISO(city) else True, f'{city} · B: el plan usa {n_wd} lugares importados de {len(ids)}')
             chk(not errs, f'{city} · B: sin errores de página', errs[:3])
             pg.close()
 

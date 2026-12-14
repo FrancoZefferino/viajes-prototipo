@@ -197,8 +197,8 @@ export function fusionar(imp, mano) {
 const BASURA = /desambiguaci|disambiguation|wikimedia|wikipedia/i;
 export function descripcion(fila, tipo, ciudadNombre, clases) {
   let d = (fila.desEs || '').trim();
-  if (d && fila.desEn && normalizar(d) === normalizar(fila.desEn)) d = '';
-  d = d.replace(/^([a-záéíóúüñ ,'-]+) in (?=[A-ZÁÉÍÓÚÑ])/, '$1 en ');   // «iglesia in Pisa, Italia» (un «in» inglés en el medio): solo si antes hay palabras en minúscula, para no tocar «Santa Maria in Trastevere»   // el «español» de Wikidata a veces es una copia del inglés («cultural property in Seville, Spain»)
+  if (d && fila.desEn && normalizar(d) === normalizar(fila.desEn)) d = '';   // el «español» de Wikidata a veces es una copia del inglés («cultural property in Seville, Spain»)
+  d = d.replace(/^([a-záéíóúüñ ,'-]+) in (?=[A-ZÁÉÍÓÚÑ])/, '$1 en ');   // «iglesia in Pisa, Italia» (un «in» inglés en el medio): solo si antes hay palabras en minúscula, para no tocar «Santa Maria in Trastevere»
   if (d && !BASURA.test(d) && normalizar(d) !== normalizar(fila.nombre)) {
     d = mayuscula(d);
     if (d.length > 160) { const i = d.lastIndexOf(' ', 157); d = d.slice(0, i > 60 ? i : 157) + '…'; }
