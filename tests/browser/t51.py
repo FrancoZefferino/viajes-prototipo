@@ -157,6 +157,15 @@ with sync_playwright() as p:
         chk(st['trip'] == before['trip'] and st['assign'] == before['assign'], f'{W} G: el viaje guardado queda tal cual (nada se pierde en silencio)', st['trip'])
         chk('paris' in HITS and 'atlantida' not in HITS, f'{W} G: se baja París (la que se muestra en su lugar) y no se pide la desconocida', HITS)
 
+        # ---- K. viaje abierto con un lugar suelto de otra ciudad (visita «fuera de las fechas» de un tramo que se quitó): no rompe, no se pierde y se completa
+        seed(pg, ('T7', trip('paris', assign=[{'uid': 'k1', 'id': 'tuileries', 'day': 0}, {'uid': 'k2', 'id': 'r-coliseo', 'day': 1}])))
+        before = main_state(pg); boot(pg, 3200)
+        st = main_state(pg); eK = [e for e in errs if 'PAGEERR' in e]
+        chk(not eK, f'{W} K: con un lugar suelto de otra ciudad, la app arranca sin errores de página', eK[:2])
+        chk(st['assign'] == before['assign'], f'{W} K: los dos lugares siguen asignados (nada se pierde en silencio)', st['assign'])
+        chk(HITS.get('roma') == 1 and HITS.get('paris') == 1 and dlg(pg) == '', f'{W} K: la ciudad del lugar suelto se baja en segundo plano (una vez) y sin avisos', [HITS.get('roma'), HITS.get('paris'), dlg(pg)])
+        chk('Jardín de las Tullerías' in trip_text(pg), f'{W} K: el itinerario muestra el lugar de la ciudad del viaje')
+
         # ---- H. al abrir sin viaje se baja solo París
         pg.evaluate("localStorage.clear()"); boot(pg, 1200)
         chk(uno(HITS) == [('paris', 1)], f'{W} H: sin viaje guardado se baja solo París', HITS)
