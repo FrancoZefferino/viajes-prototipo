@@ -1,6 +1,7 @@
 // Precios con estados y una sola regla de visita exterior (v58.3, incidencias 94 y 84 de la auditoría de la v58.2):
 // un precio que no se conoce NUNCA cuenta como gratis, y un museo nunca se ofrece «desde afuera».
 import { store, t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 const D = await import('../../src/data/index.js');
 const C = await import('../../src/data/cities.js');
 const P = await import('../../src/lib/price.js');

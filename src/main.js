@@ -1,7 +1,8 @@
 import { ic } from './lib/icons.js';
 import { APP_VERSION } from './version.js';
 import './style.css';
-import { ITEMS, BY_ID, CATS, FILTERS, CLOSED_TXT, dayColor, filterOn, isShortWalk, registerCustomWalk, unregisterCustomWalk, setCityData, cityItems, registerMyPlace, unregisterMyPlace } from './data/index.js';
+import { ITEMS, BY_ID, CATS, FILTERS, CLOSED_TXT, dayColor, filterOn, isShortWalk, registerCustomWalk, unregisterCustomWalk, setCityData, cityItems, registerMyPlace, unregisterMyPlace, isLoaded, loadedIds } from './data/index.js';
+import { prepareState, stateCities, unknownPlaceIds, arranque, warmCities } from './data/cargar.js';
 import { restoreTrip, planBackup, verifyBackup } from './lib/backup.js';
 import { buildBackupZip, readBackupZip } from './lib/backupzip.js';
 import { fichaOf, cityHas, BOOK_TXT, ACC_TXT, revTxt, hostOf } from './data/fichas.js';
@@ -11,7 +12,7 @@ import { priceBadge, priceKind } from './lib/price.js';
 import { hoursState, hoursSuffix, datosLine } from './lib/estado.js';
 import { CITIES, getCity } from './data/cities.js';
 import { PROVIDERS, offersFor } from './data/providers.js';
-import { S, UI, save, tx, begin, commit, storedTrips, isUnsaved, onSaveState, resetState, freshTrip, freshState, activeTripId, tripEntries, tripState, openTrip, addTrip, importTrip, renameTrip, duplicateTrip, removeTrip, onSaveFail, isRealTrip, BUDGET_MAX } from './lib/state.js';
+import { S, UI, save, tx, begin, commit, storedTrips, isUnsaved, onSaveState, resetState, freshTrip, freshState, activeTripId, tripEntries, tripState, openTrip, addTrip, importTrip, renameTrip, duplicateTrip, removeTrip, nextAfterRemove, onSaveFail, isRealTrip, BUDGET_MAX } from './lib/state.js';
 import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, SCALE, level, defaultPrefs, PRIO_TXT, PRIO_HINT, PACE_TXT, PACE_ICON, profileFor, perDayFrom, perDayOther, walkLimits, fitnessText } from './lib/prefs.js';
 import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN, WALK_SPEED } from './lib/optimizer.js';
 import { evalAll, problemsOf, problemText, moveTargets, fitsOn, repairDays, dupIds, dedupeDay } from './lib/dayfit.js';
@@ -59,9 +60,46 @@ function applyCity(id) {
 }
 syncTrip();
 applyCity(S.trip.city);
+/* ---------------- v58.8: las ciudades se bajan cuando un viaje las usa ---------------- */
+// Antes de abrir, empezar, restaurar o mostrar un viaje se espera a las ciudades que hacen falta. Si alguna no baja se avisa (con «Reintentar») y no se toca nada.
+// opts.orphans: ver prepareState · opts.retry: qué hacer al tocar «Reintentar» · opts.quiet: no mostrar el aviso (lo muestra quien llama) · opts.extra: texto que se suma al aviso
+async function needCities(st, opts = {}) {
+  const hace = [...new Set([].concat(st).flatMap(x => stateCities(x)))].filter(id => !isLoaded(id));
+  let shown = false;
+  const slow = hace.length ? setTimeout(() => { shown = true; toast(`Bajando los datos de ${joinNames(hace.map(cityName))}…`, 30000); }, 700) : null;   // solo si tarda
+  const r = await prepareState(st, { orphans: !!opts.orphans });
+  if (slow) clearTimeout(slow);
+  if (shown) toast('', 1);
+  if (!r.ok && !opts.quiet) cityFail(r.failed, opts.retry, opts.extra);
+  return r;
+}
+function cityFail(failed, retry, extra = '') {
+  const nm = joinNames([...new Set(failed.map(cityName))]);
+  openDialog({ icon: ic('wifi-off', 26), title: `No pude bajar los datos de ${esc(nm)}`,
+    text: `Parece que no hay conexión, o es muy lenta. Tus viajes y todo lo que guardaste están a salvo: no se borró ni se cambió nada.${extra} Probá de nuevo cuando tengas internet.`,
+    yes: retry ? 'Reintentar' : 'Entendido', no: retry ? 'Ahora no' : '', onYes: retry || null });
+}
+// Un viaje guardado que menciona una ciudad que esta versión no tiene (por ejemplo, de una versión más nueva): no se toca nada y se avisa
+function unknownNotice() {
+  openDialog({ icon: ic('info', 26), title: 'Una ciudad de tu viaje no está en esta versión', text: 'Tu viaje sigue guardado tal cual. Esta versión de Belanco no tiene los datos de una de sus ciudades, así que el mapa muestra París en su lugar.', yes: 'Entendido' });
+}
+// El viaje abierto tiene una ciudad que no bajó (falló al abrir): reintenta y, si baja, vuelve a armar la pantalla
+async function reloadCities() {
+  const r = await needCities(S, { retry: reloadCities });
+  if (!r.ok) return false;
+  applyCity(S.trip.city); applyInterestFilters(prof()); refresh({ fit: S.assign.length > 0 });
+  return true;
+}
+// Lugares sueltos de un viaje (visitas «fuera de las fechas», entradas…) que son de una ciudad que el viaje ya no tiene: se bajan después de abrir, sin hacer esperar
+function completeOrphans() {
+  if (!unknownPlaceIds(S).length) return;
+  const antes = loadedIds().length;
+  prepareState(S, { orphans: true }).then(() => { if (loadedIds().length > antes) refresh(); }).catch(() => {});
+}
 // Cambiar la ciudad que muestra el mapa (un viaje puede tener varias)
 function switchCity(id) {
   if (S.trip.city === id) return false;
+  if (!isLoaded(id)) { needCities({ trip: { legs: [{ city: id }] } }).then(r => { if (r.ok && switchCity(id)) { save(); goToCity(); refresh({ fit: true }); } }); return false; }   // v58.8
   S.trip.city = id; applyCity(id); UI.sel = null; UI.hover = null; UI.q = '';
   if (typeof UI.view === 'number' && jCity(UI.view) !== id) UI.view = 'all';
   applyInterestFilters(prof());
@@ -779,14 +817,24 @@ function afterTripSwitch() {
   UI.view = 'all'; UI.ticketDay = 0; UI.tab = 'home'; UI.backTab = null; UI.sheet = false; UI.sel = null; UI.hover = null; UI.q = ''; UI.cityFilter = null; UI.hotelEditing = false; UI.pickHotel = false; cancelHotelSearch();
   if (fixClosed()) save();
   closeModal(true); goToCity(); refresh({ fit: S.assign.length > 0 });
+  completeOrphans();
 }
-function switchToTrip(id) {
-  const prev = S.customWalks.slice(), prevMine = (S.myPlaces || []).slice();
-  prev.forEach(c => unregisterCustomWalk(c.id)); unregMine(prevMine);
-  if (!openTrip(id)) { prev.forEach(registerCustomWalk); prevMine.forEach(registerMyPlace); closeModal(true); toast('No se pudo abrir ese viaje'); return; }
-  afterTripSwitch();
-  const r = tripInfo(tripEntries().find(x => x.active));
-  toast(`Abriste «${r ? r.name : 'tu viaje'}»`);
+let SWITCHING = null, BUSY_DEL = false, EXPLORING = null;
+async function switchToTrip(id) {
+  if (SWITCHING === id) return;   // un segundo toque mientras baja la ciudad no abre dos veces
+  SWITCHING = id;
+  try {
+    const st = tripState(id);
+    const need = st ? await needCities(st, { retry: () => switchToTrip(id) }) : { ok: true, unknown: [] };   // v58.8: las ciudades del viaje, antes de abrirlo
+    if (!need.ok) return;
+    const prev = S.customWalks.slice(), prevMine = (S.myPlaces || []).slice();
+    prev.forEach(c => unregisterCustomWalk(c.id)); unregMine(prevMine);
+    if (!openTrip(id)) { prev.forEach(registerCustomWalk); prevMine.forEach(registerMyPlace); closeModal(true); toast('No se pudo abrir ese viaje'); return; }
+    afterTripSwitch();
+    const r = tripInfo(tripEntries().find(x => x.active));
+    toast(`Abriste «${r ? r.name : 'tu viaje'}»`);
+    if (need.unknown.length) setTimeout(unknownNotice, 500);
+  } finally { SWITCHING = null; }
 }
 // Perfil → Preferencias distintas por ciudad (no cambia)
 // Cambiar una sola preferencia desde el Perfil
@@ -1073,7 +1121,9 @@ async function shareLink() {
 let VW = null;
 async function openSharedFromHash() {
   if (location.hash.indexOf('#' + HASH + '=') !== 0) return;
-  const r = await decodeLink(location.hash);
+  let faltan = [];
+  const r = await decodeLink(location.hash, { prepare: async ids => { const p = await needCities({ trip: { legs: ids.map(city => ({ city })) } }, { quiet: true }); faltan = p.failed; return p.ok; } });   // v58.8: las ciudades del enlace, antes de validarlo
+  if (r === 'ciudades') { cityFail(faltan, openSharedFromHash, ' El enlace no se perdió: sigue en la barra del navegador.'); return; }
   if (typeof r === 'string') { history.replaceState(null, '', location.pathname + location.search); toast(MSG_LINK[r] || MSG_LINK.formato, 6000); return; }
   VW = r; renderShared();
 }
@@ -1203,10 +1253,18 @@ function backupTrips(ids, full) {
   }).filter(Boolean);
 }
 const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
-async function saveBackup(ids, full) {
+async function saveBackup(ids, full, sinComprobar = false) {
   if (!realTrips().length) return;
   const sel = Array.isArray(ids) && ids.length ? ids : null;
   const trips = backupTrips(sel, full);
+  if (!sinComprobar) {   // v58.8: para comprobar la copia hacen falta los lugares de todas las ciudades que usan estos viajes
+    const p = await prepareState(trips.map(x => x.state), { orphans: true });
+    if (!p.ok) {
+      closeModal(true);
+      openDialog({ icon: ic('info', 26), title: 'No puedo comprobar la copia ahora', text: `Me faltan los datos de ${esc(joinNames([...new Set(p.failed.map(cityName))]))} y no hay conexión para bajarlos, así que no puedo comprobar que la copia quede completa. La copia lleva todo lo que guardaste. ¿La guardo igual?`, yes: 'Guardar igual', no: 'Cancelar', onYes: () => saveBackup(ids, full, true) });
+      return;
+    }
+  }
   const plan = planBackup(trips, { settings: { cur: getDisplayCur() }, version: APP_VERSION });
   if (!plan.ok) {
     closeModal(true);
@@ -1214,8 +1272,8 @@ async function saveBackup(ids, full) {
     else toast(plan.reason === 'vacio' ? 'No hay viajes para guardar.' : 'No pude armar la copia con estos datos.', 5200);
     return;
   }
-  if (full) { await saveFull(plan, trips); return; }
-  const v = verifyBackup(plan, uid);
+  if (full) { await saveFull(plan, trips, sinComprobar); return; }
+  const v = sinComprobar ? { ok: true } : verifyBackup(plan, uid);
   if (!v.ok) {
     const why = [v.total ? `se perderían ${lostTxt(v.lost)} al restaurar` : '', v.unreadable ? plural(v.unreadable, 'viaje no se podría leer', 'viajes no se podrían leer') : '', v.rejected.length ? 'el archivo no pasó la comprobación' : ''].filter(Boolean).join('; ');
     openDialog({ icon: ic('info', 26), title: 'La copia no queda completa', text: `Comprobé la copia antes de guardarla: ${why}. Podés guardarla igual, pero no va a recuperar todo.`, yes: 'Guardar igual', no: 'Cancelar', onYes: () => deliverBackup(plan) });
@@ -1225,7 +1283,7 @@ async function saveBackup(ids, full) {
   await deliverBackup(plan);
 }
 // Copia completa: viajes + adjuntos en un .zip. Se arma, se vuelve a abrir como lo haría la restauración y recién entonces se entrega.
-async function saveFull(plan, trips) {
+async function saveFull(plan, trips, sinComprobar = false) {
   closeModal(true);
   toast('Armando la copia completa con tus archivos…', 60000);
   let z; try { z = await buildBackupZip(plan, trips, getFile); } catch (e) { z = { ok: false, reason: 'error' }; }
@@ -1235,7 +1293,7 @@ async function saveFull(plan, trips) {
     else openDialog({ icon: ic('info', 26), title: 'No pude armar la copia completa', text: 'Algo falló al juntar los archivos o al comprobar la copia, así que no la entrego (podría no recuperarse). Probá de nuevo; si sigue igual, guardá la copia liviana.', yes: 'Entendido' });
     return;
   }
-  const v = verifyBackup(plan, uid, {}, id => z.have.has(id));
+  const v = sinComprobar ? { ok: true } : verifyBackup(plan, uid, {}, id => z.have.has(id));
   toast('', 1);
   if (!v.ok) {
     const why = [v.total ? `se perderían ${lostTxt(v.lost)} al restaurar` : '', v.unreadable ? plural(v.unreadable, 'viaje no se podría leer', 'viajes no se podrían leer') : '', v.rejected.length ? 'el archivo no pasó la comprobación' : ''].filter(Boolean).join('; ');
@@ -1328,8 +1386,10 @@ const dupLine = d => {
 };
 async function applyBackup(r) {
   const wasBlank = noTrip();
-  let n = 0, bad = 0, full = false, first = null; const lost = {}, dups = [];
+  let n = 0, bad = 0, full = false, first = null; const lost = {}, dups = [], pend = [], pendCities = new Set();
   for (const t of r.trips) {
+    const prep = await prepareState(t.state, { orphans: true });   // v58.8: las ciudades del viaje (y las de lugares sueltos) se bajan antes de comprobarlo
+    if (!prep.ok) { pend.push(t); prep.failed.forEach(c => pendCities.add(c)); continue; }
     const res = restoreTrip(t.state, uid, t.src ? { have: id => t.src.att.has(id) } : {});
     if (!res) { bad++; continue; }
     const made = [];
@@ -1350,7 +1410,9 @@ async function applyBackup(r) {
   if (bad) parts.push(bad === 1 ? '1 viaje no se pudo leer' : `${bad} viajes no se pudieron leer`);
   if (full) parts.push('no hubo lugar para más: probá de nuevo después de liberar espacio');
   if (nl) parts.push('hay datos que no se pudieron restaurar');
-  toast(n ? `Restauré ${n} viaje${n === 1 ? '' : 's'}${parts.length ? ' (' + parts.join('; ') + ')' : ''}` : full ? 'No hay espacio para guardar más viajes en este dispositivo.' : 'No pude leer ningún viaje de ese archivo.', parts.length ? 7000 : 4600);
+  if (pend.length) parts.push(pend.length === 1 ? '1 viaje quedó sin restaurar: faltan datos de ciudades' : `${pend.length} viajes quedaron sin restaurar: faltan datos de ciudades`);
+  toast(n ? `Restauré ${n} viaje${n === 1 ? '' : 's'}${parts.length ? ' (' + parts.join('; ') + ')' : ''}` : full ? 'No hay espacio para guardar más viajes en este dispositivo.' : pend.length && !bad ? 'No pude restaurar: faltan datos de ciudades y no hay conexión.' : 'No pude leer ningún viaje de ese archivo.', parts.length ? 7000 : 4600);
+  if (pend.length) setTimeout(() => cityFail([...pendCities], () => applyBackup({ ...r, trips: pend }), ` ${pend.length === 1 ? 'Un viaje de la copia no se restauró' : pend.length + ' viajes de la copia no se restauraron'}; tu archivo sigue igual y lo podés volver a usar.`), 400);
   const dupHtml = dups.length ? `${dups.length === 1 ? 'Un lugar estaba' : dups.length + ' lugares estaban'} <b>dos veces el mismo día</b>: dejé una sola visita de cada uno.<ul class="dlglist">${dups.map(dupLine).join('')}</ul>` : '';
   if (nl || dups.length) setTimeout(() => openDialog({ icon: ic('info', 26), title: nl ? 'Faltaron algunos datos' : 'Visitas repetidas', text: [nl ? `No se pudieron restaurar: <b>${esc(lostTxt(lost))}</b>. El resto del viaje quedó completo.` : '', dupHtml].filter(Boolean).join('<br><br>'), yes: 'Entendido' }), 300);
 }
@@ -2228,7 +2290,7 @@ function renderCalendar() {
     <div class="stack" style="margin-top:12px"><button class="btn block" ${c.s && c.e ? '' : 'disabled'} onclick="App.calOk()">Confirmar fechas</button>
       <button class="btn block line" onclick="App.calBack()">${c.ctx === 'new' && !NT.legs.length ? '← Elegir otra ciudad' : 'Cancelar'}</button></div>`, 'wide calmodal');
 }
-function calOk() {
+async function calOk() {
   const c = CAL; if (!c || !c.s || !c.e) return;
   const legs = legsFor(c.ctx), hit = legConflict(legs, { start: c.s, end: c.e }, c.legId);
   if (hit) { c.err = `Con ${cityName(hit.city)} (${fmtRange(hit)}) solo podés compartir un día: el del cambio de ciudad.`; renderCalendar(); return; }
@@ -2238,6 +2300,11 @@ function calOk() {
     else NT.legs.push({ id: newLegId(), city: c.city, start: c.s, end: c.e, hotel: null });
     NT.legs.sort((a, b) => a.start.localeCompare(b.start));
     CAL = null; openNewTripLegs(); return;
+  }
+  if (!isLoaded(c.city)) {   // v58.8: una ciudad nueva en el viaje: primero se bajan sus datos
+    if (c.busy) return;
+    c.busy = true; const ok = (await needCities({ trip: { legs: [{ city: c.city }] } }, { retry: () => App.calOk() })).ok; c.busy = false;
+    if (!ok || CAL !== c) return;
   }
   // viaje actual: los lugares ya marcados quedan en el mismo día de su ciudad
   const adding = !c.legId, cityId = c.city;
@@ -2380,6 +2447,7 @@ function pickItem(kind, id) {   // marcar o sacar un lugar; si estaba en la otra
 function openWizard() {
   if (noTrip()) { planTrip(true); return; }   // primero destino y fechas; al terminar sigue la Planificación inteligente
   if (!S.prefsDone) { openPrefs({ mode: 'wizard' }); return; }   // la primera vez: «Personalizá tu experiencia»; al «Continuar» vuelve acá
+  if (!stateCities(S).every(isLoaded)) { reloadCities().then(ok => { if (ok) openWizard(); }); return; }   // v58.8: sin los lugares de la ciudad no se puede planificar (se vaciaría el itinerario)
   const cs = tripCities();
   const must0 = new Set(((S.autoPrefs && S.autoPrefs.must) || []).filter(id => BY_ID[id] && BY_ID[id].cat !== 'restaurante' && BY_ID[id].cat !== 'paseo' && cs.includes(BY_ID[id].city)));
   const excl0 = new Set(((S.autoPrefs && S.autoPrefs.exclude) || []).filter(id => BY_ID[id] && EXCL_CATS.includes(BY_ID[id].cat) && cs.includes(BY_ID[id].city) && !must0.has(id)));
@@ -3019,7 +3087,7 @@ function confirmBuy() {
   if (!commit(snap)) { toast('No se pudo guardar la reserva. Probá de nuevo.', 4200); return; }
   if (d >= 0) UI.ticketDay = d;
   openModal(`<div class="done"><div class="big">${ic('circle-check')}</div><h2>¡Reserva confirmada!</h2>
-    <p>${esc(BY_ID[id].name)}<br><b>${fmtDay(new Date(date + 'T12:00:00'))} a las ${time}</b> · ${qty} persona${qty > 1 ? 's' : ''}</p>
+    <p>${esc((BY_ID[id] || {}).name || 'Lugar')}<br><b>${fmtDay(new Date(date + 'T12:00:00'))} a las ${time}</b> · ${qty} persona${qty > 1 ? 's' : ''}</p>
     <div class="code">Código ${code} <span>(simulado)</span></div>
     <p class="small">Quedó en tu calendario de entradas y el recorrido del día se acomodó a esa hora.${moved}</p>
     <div class="row"><button class="btn" onclick="App.tab('tickets');App.close()">Ver mis entradas</button><button class="btn line" onclick="App.close()">Continuar</button></div></div>`);
@@ -3519,8 +3587,12 @@ window.App = {
     else closeModal();
   },
   newTripLegs() { openNewTripLegs(); },
-  startTrip() {
-    if (!NT || !NT.legs.length) return;
+  async startTrip() {
+    if (!NT || !NT.legs.length || NT.busy) return;
+    const nt = NT; nt.busy = true;   // v58.8: las ciudades del viaje se bajan antes de empezarlo (y un segundo toque no lo empieza dos veces)
+    const ok = (await needCities({ trip: { legs: nt.legs } }, { retry: () => App.startTrip() })).ok;
+    nt.busy = false;
+    if (!ok || NT !== nt) return;
     if (!S.onboarded) S.onboarded = true;   // el primer viaje: desde acá ya hay un viaje de verdad
     finishNewTrip(NT.legs, null);
   },
@@ -3823,8 +3895,12 @@ window.App = {
     App.hotelNext();                          // «Ciudades, fechas y alojamiento», con el buscador listo en la primera ciudad sin alojamiento
   },
   resumePrefs() { resumePrefs(); },
-  exploreCity(id) {
-    if (!noTrip() || !getCity(id).ready) return;
+  async exploreCity(id) {
+    if (!noTrip() || !getCity(id).ready || EXPLORING === id) return;
+    if (!isLoaded(id)) {   // v58.8: la ciudad se baja antes de mostrarla (un segundo toque mientras baja no hace nada)
+      EXPLORING = id; const r = await needCities({ trip: { legs: [{ city: id }] } }, { retry: () => App.exploreCity(id) }); EXPLORING = null;
+      if (!r.ok || !noTrip()) return;
+    }
     S.trip.legs[0].city = id; syncTrip();   // el viaje de ejemplo acompaña a la ciudad que se está mirando
     applyCity(S.trip.city); UI.sel = null; UI.hover = null; UI.q = ''; UI.view = 'all';
     applyInterestFilters(prof()); if (!save()) return; closeModal(true); goToCity(); refresh({ fit: true });
@@ -3852,8 +3928,13 @@ window.App = {
     if (!id) { toast('No hay espacio para guardar otro viaje en este dispositivo.', 4200); return; }
     refresh(); toast('Viaje duplicado');
   },
-  tripDeleteOk() {
+  async tripDeleteOk() {
     const id = TM.id, was = id === activeTripId();
+    if (was) {   // v58.8: las ciudades del viaje que pasa a abrirse (o París, si era el único) tienen que estar cargadas antes de borrar
+      if (BUSY_DEL) return;
+      BUSY_DEL = true; const need = await needCities(nextAfterRemove(id) || freshState(), { retry: () => App.tripDeleteOk() }); BUSY_DEL = false;
+      if (!need.ok) return;
+    }
     if (was) { S.customWalks.forEach(c => unregisterCustomWalk(c.id)); unregMine(S.myPlaces); }
     const undo = () => {   // no se pudo guardar el cambio: el viaje sigue como estaba
       if (was) { S.customWalks.forEach(registerCustomWalk); S.myPlaces.forEach(registerMyPlace); }
@@ -4001,7 +4082,7 @@ window.App = {
   },
   tkCal(id) {
     const t = S.tickets.find(x => x.id === id), e = t && ticketEvent(t); if (!e) return;
-    saveIcs(`entrada-${slug(BY_ID[t.placeId].name)}-${t.date}.ics`, buildIcs([e]));
+    saveIcs(`entrada-${slug((BY_ID[t.placeId] || {}).name || 'lugar')}-${t.date}.ics`, buildIcs([e]));
     toast('Listo: abrí el archivo para agregarlo al calendario');
   },
   tkCalAll() {
@@ -4095,10 +4176,11 @@ function backFromMap() {
 /* ---------------- revisión de caminatas (abrir la app con ?revisar) ----------------
    Pide la ruta a pie de cada caminata de todas las ciudades con el servicio real y muestra cuáles están bien,
    cuáles la app tuvo que corregir sola (volvían sobre sus pasos) y cuáles siguen con problemas. */
-function openAudit() {
+async function openAudit() {
   // ?revisar=roma,londres revisa solo esas ciudades (por id o por nombre); ?revisar solo, todas
   const want = (new URLSearchParams(location.search).get('revisar') || '').split(',').map(x => norm(x.trim())).filter(Boolean);
   const CS = CITIES.filter(c => c.ready && (!want.length || want.includes(c.id) || want.includes(norm(c.name))));
+  await prepareState({ trip: { legs: CS.map(c => ({ city: c.id })) } });   // v58.8: la revisión mira las caminatas de todas esas ciudades: se bajan primero
   const list = CS.flatMap(c => cityItems(c.id).filter(it => it.path && !it.virtual).map(it => ({ c, it, pts: ptsOf(it) })));
   // De a una caminata por vez: el servicio gratuito de rutas rechaza los pedidos si llegan muchos juntos.
   // Si una falla, se espera a que se pueda reintentar (sin mandar otras) y se vuelve a pedir esa misma.
@@ -4162,12 +4244,17 @@ upgradeBudget();   // gastos y entradas guardados con versiones anteriores pasan
 if (fixClosed()) save();   // lo guardado antes que ahora está cerrado a esa hora/día pasa a «Solo por fuera»
 UI.tab = 'home';
 refresh({ fit: S.assign.length > 0 });
+// v58.8: si al abrir no bajó una ciudad del viaje, o el viaje usa una ciudad que esta versión no tiene, se avisa (la app ya arrancó y se puede usar)
+if (arranque.failed.length) setTimeout(() => cityFail(arranque.failed, reloadCities), 700);
+else if (arranque.unknown.length) setTimeout(unknownNotice, 700);
+completeOrphans();
 if (/[?&]revisar\b/.test(location.search)) setTimeout(openAudit, 600);
 // Si el teléfono no puede guardar (sin lugar, navegación privada…), se avisa: nunca se hace de cuenta que quedó guardado
 let lastSaveWarn = 0;
 onSaveState(un => { const b = $('#savebar'); if (b) b.classList.toggle('show', un); });
 onSaveFail(() => { if (Date.now() - lastSaveWarn < 15000) return; lastSaveWarn = Date.now(); toast('No pude guardar: el dispositivo no tiene lugar. Liberá espacio o hacé una copia de seguridad (Perfil).', 7000); });
 initOffline();
+warmCities([...new Set([...loadedIds(), ...tripEntries().flatMap(en => stateCities(tripState(en.id) || {}))])]);   // v58.8: las ciudades que están en uso y las de todos tus viajes quedan guardadas para abrirlas sin internet
 // Cuenta: si quien ingresó o salió cambia (otra pestaña, sesión vencida o cerrada), la pantalla se actualiza
 auth.onChange(() => { renderBadges(); if (UI.tab === 'profile') renderPanel(); });
 auth.start();

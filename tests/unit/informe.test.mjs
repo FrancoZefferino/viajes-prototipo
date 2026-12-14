@@ -3,6 +3,7 @@
 // fecha son, y qué lugares conviene revisar. Lee el catálogo tal como lo usa la app (sin internet) y sirve para mirar una ciudad nueva
 // antes de abrirla a la gente. Código real; los lugares sintéticos de abajo (ids «sy-…») no se agregan al catálogo.
 import './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 import { t, done } from './fakeenv.mjs';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, existsSync, rmSync } from 'node:fs';

@@ -2,6 +2,7 @@
 //  · B07: un precio válido es un número finito mayor o igual a 0; todo lo demás es «sin dato» en todos los orígenes y nunca sale «Gratis».
 //  · estado (confirmado, estimado, sin dato), fuente y fecha de horarios y precios; horario «sin dato» con una ventana razonable; informe por ciudad.
 import { store, t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 const D = await import('../../src/data/index.js');
 const P = await import('../../src/lib/price.js');
 const { isFree } = await import('../../src/lib/explore.js');

@@ -1,4 +1,4 @@
-# Belanco — prototipo v58.7 (63 ciudades, con cuentas)
+# Belanco — prototipo v58.8 (63 ciudades, con cuentas)
 
 App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lugar, la app calcula el mejor recorrido de cada día y te dice si conviene caminar o tomar transporte.
 
@@ -17,6 +17,31 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
+
+## Qué hay de nuevo en la v58.8 («Carga por ciudad»: la app baja los datos de cada ciudad solo cuando los necesita)
+
+Etapa 0B del plan de las 250 ciudades; Franco aprobó el plan el 13/12/2026 (`APP_VERSION = '58.8'`). No agrega ciudades y no toca la base de datos, la función de Supabase ni el motor de armado. Lo que se ve en pantalla es lo mismo: cambia cómo llegan los datos, para que la app siga liviana cuando el catálogo pase de 63 a 250 ciudades.
+
+- **Un archivo por ciudad**: antes los datos de las 63 ciudades viajaban dentro de `app.js`; ahora cada una es un archivo `docs/ciudades/<id>.<huella>.js` (63 archivos, 853 KiB en total, el más grande de 43 KB y una mediana de 3 KB comprimida) que arma `scripts/ciudades-build.mjs` desde `src/data/manuales.js` (las 11 ciudades escritas a mano) y `src/data/gen/<id>.js`. La huella son 8 caracteres del SHA-256 del contenido: un archivo solo cambia cuando cambian los datos de esa ciudad, y subir la versión de la app no los toca. El índice de ciudades (`cities.js`) sigue dentro de `app.js`.
+- **Arranque** (`src/boot.js`): lee el viaje guardado, baja solo las ciudades de ese viaje y recién entonces carga el resto de la app. Sin viaje no baja ninguna ciudad.
+- **Antes de usar una ciudad, se baja** (`src/data/cargar.js`): abrir un viaje, crear uno, agregar un tramo, abrir un enlace o una copia de seguridad y la auditoría esperan los datos de las ciudades que necesitan; si dos toques piden la misma ciudad, se baja una sola vez. Un enlace o una copia con lugares de una ciudad que esta versión no conoce muestra un aviso en vez de fallar. Si el viaje abierto trae lugares que no reconoce, la app baja las demás ciudades en segundo plano (unos 0,85 MB), como hacía la v58.7.
+- **Si no se puede bajar**: aparece «No pude bajar los datos de …» con «Reintentar» y «Ahora no». Abrir, borrar o empezar un viaje y agregar un tramo se rechazan sin cambiar nada de lo guardado. Si falla al abrir la app, arranca igual con el aviso y el asistente de viaje queda bloqueado hasta que se baje la ciudad.
+- **Sin conexión**: el service worker guarda cada ciudad en su propio caché (`ciudades-v1`), que no se borra al cambiar de versión, y la app lo llena sola con las ciudades de tus viajes; las demás no se precargan.
+- **Medición** (celular lento simulado: CPU ×4, 1,6 Mbit/s y 150 ms; tiempo hasta que se va la pantalla de carga, mediana de 5 corridas; 0 errores de página en todas):
+
+  | Escenario | v58.7 | v58.8 |
+  |---|---|---|
+  | Peso de `app.js` | 1.391 KiB (gzip 417) | 582 KiB (gzip 201) |
+  | Celular lento, sin viaje | 15,7 s | 11,3 s |
+  | Celular lento, viaje a Roma | 15,7 s | 11,2 s |
+  | Celular lento, viaje a 3 ciudades | 15,6 s | 11,6 s |
+  | Memoria de JS, celular lento sin viaje | 19,6 MB | 14,2 MB |
+  | CPU ×4 con buena red, Roma | 1,20 s | 0,89 s |
+  | Computadora normal, Roma | 486 ms | 335 ms |
+
+- **Pruebas**: regresión completa forzada del 14/12/2026 (64 minutos, nada salteado): 50 grupos de datos con 3.540 comprobaciones (antes 44 con 3.433) y 37 archivos de pantalla con 4.011 (antes 36 con 3.932), 7.551 en total, 0 fallas y 0 errores de página. Nuevas: `registro` (15), `cargar` (22), `cargar2` (19), `build0b` (10: un archivo por ciudad y reproducibilidad), `ids` (10: los ids de lugares de la v58.7 no cambian), `warm` (12) y `tests/browser/t51.py` (70: ciudad que falla, que no se conoce, doble toque, abrir, borrar y cambiar de ciudad a 390 y 1280 px; en esa corrida completa t51 tenía 62 y se repitió sola con el caso nuevo del viaje abierto con lugares sin reconocer). Ampliadas: `sw.test.mjs` (81), `t30.py` (66, el caché de ciudades sin conexión) y `t23.py` (32: ahora comprueba la hora en que termina el día; fallaba 4 de cada 20 corridas por contar lugares, y en todas las corridas medidas el planificador respetó el límite).
+- **Herramientas**: `scripts/dev/verificar.sh` (pruebas con resultado guardado por archivo, `--solo=` y `--forzar`), `registro.sh`, `secretos.sh` (revisa que no haya claves antes de subir), `medir-todo.py`, `medir-node.mjs` y `medir-arranque.py`, y `.github/workflows/pruebas.yml`, que en cada rama `v…` o `etapa-…` corre las pruebas de datos, comprueba que `docs/ciudades` se regenera idéntico y busca claves. Las pruebas de pantalla no corren ahí.
+- **Límites**: al actualizar de la v58.7 a la v58.8, la primera apertura tiene que ser con conexión para guardar las ciudades de tus viajes (si no, sale el aviso y la app se puede usar igual); si dejás la app abierta mientras se publica una versión nueva, una ciudad que todavía no estaba guardada puede fallar hasta que la vuelvas a abrir; `npm run dev` no carga ciudades (solo desarrollo); si al abrir fallan algunas ciudades y otra no se conoce, solo se muestra el aviso de las que fallaron.
 
 ## Qué hay de nuevo en la v58.7 («Monedas»: cada ciudad con sus precios en su moneda, con el código ISO y la fecha y la fuente de la cotización)
 

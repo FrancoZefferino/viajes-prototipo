@@ -1,6 +1,7 @@
 // Monedas (v58.7, incidencia B12): cada ciudad con su moneda y su código ISO, los precios del catálogo en la moneda de la ciudad,
 // cotizaciones de referencia con fecha y fuente, y lo ya guardado (entradas, presupuesto, copias) sin tocar.
 import { store, t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 

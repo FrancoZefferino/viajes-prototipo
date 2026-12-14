@@ -1,0 +1,36 @@
+name: Pruebas de la rama
+# Valida una rama de trabajo (v58-9, etapa-1…) en una máquina limpia de GitHub: pruebas unitarias, que docs/ciudades salga igual del armado
+# y control de claves. No corre en main (ahí se publica), no escribe nada y no toca la app: solo lee y avisa.
+# Ejecutor estándar (ubuntu-latest): gratis en repositorios públicos. No usar «larger runners»: esos se cobran siempre.
+# Las pruebas de pantalla (Chromium) no corren acá: el armado depende de la velocidad de la máquina y se corren aparte, en el entorno de trabajo.
+on:
+  push:
+    branches: ['v[0-9]*', 'etapa-*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar
+        run: npm install --no-audit --no-fund
+      - name: Pruebas unitarias
+        run: bash scripts/dev/verificar.sh unit --forzar
+      - name: Los archivos de docs/ciudades salen del armado
+        run: |
+          node scripts/build-docs.mjs
+          git status --porcelain -- docs/ciudades | tee /tmp/dif.txt
+          test ! -s /tmp/dif.txt
+      - name: Control de claves
+        run: bash scripts/dev/secretos.sh "$GITHUB_SHA" origin/main

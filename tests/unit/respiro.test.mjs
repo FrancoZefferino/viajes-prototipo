@@ -2,6 +2,7 @@
 // (llegada 11:34 → +10 = 11:44 → comienzo 11:45). No se aplica a lo que tiene hora fija (entrada o «Fijar horario») ni al tramo de una
 // caminata que sigue a otro (es la misma actividad). Lo que abre más tarde o lleva «no antes de las…» sigue esperando hasta esa hora.
 import { store, t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 const st = await import('../../src/lib/state.js');
 const trip = await import('../../src/lib/trip.js');
 const opt = await import('../../src/lib/optimizer.js');

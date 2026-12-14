@@ -1,5 +1,6 @@
 // Presupuesto y precios (incidencias 03, 04, 05/30, 06, 07, 08, 09, 10)
 import { store, t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 const st = await import('../../src/lib/state.js');
 const bud = await import('../../src/lib/budget.js');
 const trip = await import('../../src/lib/trip.js');

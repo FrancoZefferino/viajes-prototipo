@@ -3,6 +3,7 @@
 // declaraba. Un .zip armado a propósito podía traer una página HTML con nombre «entrada.pdf» y tipo «text/html»: al tocar «Abrir»
 // se abría dentro de Belanco, con acceso a todo lo guardado. Ahora se miran los primeros bytes y el tipo lo fija lo detectado.
 import { t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 import { installFakeIdb } from './fakeidb.mjs';
 import { resolveObjectURL } from 'node:buffer';
 const idb = installFakeIdb();

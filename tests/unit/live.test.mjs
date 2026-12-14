@@ -1,5 +1,6 @@
 // Modo Viaje (incidencias 11, 18/31, 32): zonas horarias, simulación aislada, copia de seguridad semántica
 import { store, t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 const st = await import('../../src/lib/state.js');

@@ -1,5 +1,6 @@
 // Guardado seguro de viajes (incidencias 02, 05, 16): si algo no se puede guardar, no se pierde nada y no se avisa «listo».
 import { store, t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 const st = await import('../../src/lib/state.js');
 const { S, freshState, addTrip, openTrip, duplicateTrip, importTrip, removeTrip, tripEntries, tripState, activeTripId, save } = st;
 const mkTrip = (n, extra = {}) => ({ ...freshState(), onboarded: true, trip: { city: 'paris', legs: [{ id: 'L1', city: 'paris', start: '2027-01-19', end: '2027-01-21', hotel: null }], start: '2027-01-19', days: 3 }, assign: [{ uid: 'a' + n, id: 'eiffel', day: 0 }], ...extra });

@@ -3,6 +3,8 @@
 // Junta todo el código en un solo archivo (docs/app.js). MapLibre va guardado dentro de la app (public/vendor → docs/vendor), sin CDN.
 import { build } from 'esbuild';
 import fs from 'node:fs';
+import { buildCityFiles } from './ciudades-build.mjs';
+import { rawOf, readyIds } from './ciudades-fuente.mjs';
 
 const root = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const out = root + 'docs/';
@@ -20,11 +22,31 @@ const noCss = {
   },
 };
 
+// v58.8: cada ciudad es un archivo aparte (docs/ciudades/<id>.<huella>.js); el paquete solo lleva la lista (nombre de archivo por ciudad)
+const { manifest } = await buildCityFiles(out + 'ciudades');
 await build({
-  entryPoints: [root + 'src/main.js'],
+  entryPoints: [root + 'src/boot.js'],
   bundle: true, minify: true, format: 'iife', target: 'es2019',
   outfile: out + 'app.js', plugins: [noCss],
+  define: { __CIUDADES__: JSON.stringify(manifest) },
 });
+// Controles del armado: si algo de esto falla, no se publica un paquete roto o con los datos otra vez adentro
+{
+  const MAX_APP_BYTES = 900000;   // v58.7: 1.423.918 (con las 63 ciudades adentro). Si vuelve a pasar de acá, alguien metió datos de ciudades en el paquete.
+  const app = fs.readFileSync(out + 'app.js', 'utf8');
+  const ids = readyIds();
+  const sinArchivo = ids.filter(id => !manifest[id] || !fs.existsSync(out + 'ciudades/' + manifest[id]) || !app.includes(manifest[id]));
+  if (sinArchivo.length) throw new Error('Ciudades sin archivo o fuera del manifiesto de app.js: ' + sinArchivo.join(', '));
+  const adentro = [];
+  for (const id of ids) {   // la descripción de los primeros lugares de cada ciudad es texto único: si está en app.js, los datos volvieron a entrar al paquete
+    const raw = await rawOf(id);
+    for (const l of [...raw.mano, ...raw.gen.map(r => ({ desc: r[11] }))].slice(0, 2)) if (l.desc && l.desc.length >= 40 && app.includes(l.desc.slice(0, 40))) adentro.push(id);
+  }
+  if (adentro.length) throw new Error('Datos de ciudades dentro de app.js: ' + [...new Set(adentro)].join(', '));
+  if (app.length > MAX_APP_BYTES) throw new Error(`app.js pesa ${app.length} bytes (tope ${MAX_APP_BYTES}): los datos de las ciudades tienen que ir en docs/ciudades/`);
+  const kb = Object.values(fs.readdirSync(out + 'ciudades')).reduce((a, f) => a + fs.statSync(out + 'ciudades/' + f).size, 0);
+  console.log(`Ciudades: ${ids.length} archivos (${Math.round(kb / 1024)} KB en total) · app.js ${Math.round(app.length / 1024)} KB`);
+}
 fs.copyFileSync(root + 'src/style.css', out + 'style.css');
 fs.writeFileSync(out + '.nojekyll', '');
 // tipografía autoalojada (Plus Jakarta Sans)

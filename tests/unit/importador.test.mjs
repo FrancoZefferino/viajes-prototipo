@@ -1,5 +1,6 @@
 // v57 · Importador de lugares: las piezas que trabajan sin internet (horarios de OpenStreetMap, estimaciones, elección y unión con los lugares escritos a mano).
 import { t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 import { parseHorario, parseCobro } from '../../scripts/importador/horario.mjs';
 import { normalizar, mayuscula, tipoDe, estimar, elegir, fusionar, aFila, descripcion, limpiarNombre, TIPOS } from '../../scripts/importador/armar.mjs';
 import { genPlaces } from '../../src/data/make.js';

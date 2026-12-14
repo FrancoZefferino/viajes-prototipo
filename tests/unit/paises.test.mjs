@@ -1,5 +1,6 @@
 // v58.1 · Elegir país: orden por popularidad (no alfabético) y búsqueda que muestra primero los países
 import { t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 const { CITIES } = await import('../../src/data/cities.js');
 const C = await import('../../src/lib/countries.js');
 

@@ -306,6 +306,9 @@ export function removeTrip(id) {
   return true;
 }
 
+// El viaje que pasaría a abrirse si se borrara este (el primero de los otros que se pueda leer), o null si no hay otro. Solo lectura: para tener sus ciudades listas antes de borrar.
+export const nextAfterRemove = id => { const n = REG.list.filter(t => t.id !== id).find(t => readSlot(t.id)); return n ? readSlot(n.id) : null; };
+
 // Estado de la interfaz (no se guarda)
 // view: 'all' (todos los días) o el número de día que se está mirando
 // view también puede ser 'none': el mapa solo, sin recorridos

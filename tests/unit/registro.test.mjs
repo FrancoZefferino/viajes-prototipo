@@ -1,0 +1,46 @@
+// v58.8 · Registro de ciudades: los datos de una ciudad se registran cuando hacen falta (antes estaban todos metidos dentro de data/index.js).
+import { t, done } from './fakeenv.mjs';
+import { readFileSync } from 'node:fs';
+import * as D from '../../src/data/index.js';
+import { rawOf, readyIds, cargarTodo } from '../../scripts/ciudades-fuente.mjs';
+
+const HASH = JSON.parse(readFileSync(new URL('./fixtures/items-hash-0B.json', import.meta.url), 'utf8'));
+const mi = (id, city) => ({ id, city, cat: 'parque', name: 'Mi parque', lat: 40.4, lng: -3.7 });
+
+// 1 · al empezar no hay ninguna ciudad cargada
+t(D.loadedIds().length === 0 && !D.isLoaded('paris'), 'al empezar no hay ninguna ciudad cargada');
+t(D.cityItems('paris').length === 0 && D.ITEMS.length === 0 && D.CITY_ID === null, 'sin ciudades cargadas: no hay lugares ni ciudad actual');
+D.setCityData('kotor');
+t(D.CITY_ID === null && D.ITEMS.length === 0, 'elegir una ciudad que no está cargada no inventa datos (ni cae en otra)');
+t(D.registerMyPlace(mi('uaaa', 'madrid')) === null && !D.BY_ID.uaaa, 'un lugar propio de una ciudad sin cargar no se registra');
+
+// 2 · registrar una ciudad
+const crudo = await rawOf('paris');
+t(D.registerCity('paris', crudo) === true && D.isLoaded('paris') && D.loadedIds().join() === 'paris', 'registrar París la deja cargada');
+t(D.cityItems('paris').length === HASH.paris.n && D.BY_ID['w-sena'] && D.BY_ID['w-sena'].city === 'paris', 'sus lugares y caminatas quedan en BY_ID, cada uno con su ciudad', D.cityItems('paris').length);
+const antes = D.BY_ID['w-sena'];
+t(D.registerCity('paris', crudo) === false && D.BY_ID['w-sena'] === antes && D.cityItems('paris').length === HASH.paris.n, 'registrarla otra vez no hace nada ni duplica');
+
+// 3 · la ciudad actual
+D.setCityData('paris');
+const arreglo = D.ITEMS;
+t(D.CITY_ID === 'paris' && D.ITEMS.length === HASH.paris.n, 'setCityData(paris) llena los lugares de la ciudad actual');
+D.setCityData('kotor');
+t(D.CITY_ID === 'paris' && D.ITEMS === arreglo && D.ITEMS.length === HASH.paris.n, 'una ciudad desconocida o sin cargar cae en París si está cargada, y ITEMS sigue siendo el mismo arreglo');
+
+// 4 · lugares propios
+D.registerCity('madrid', await rawOf('madrid'));
+const mp = D.registerMyPlace(mi('uaaa', 'madrid'));
+t(mp && mp.mine && mp.city === 'madrid' && D.BY_ID.uaaa === mp && D.cityItems('madrid').length === HASH.madrid.n + 1, 'con la ciudad cargada, un lugar propio se registra');
+D.unregisterMyPlace('uaaa');
+t(!D.BY_ID.uaaa && D.cityItems('madrid').length === HASH.madrid.n, 'y se saca sin tocar lo demás');
+
+// 5 · todas
+await cargarTodo();
+const ids = readyIds();
+t(ids.length === 63 && D.loadedIds().length === 63 && ids.every(D.isLoaded), 'cargarTodo() deja las 63 ciudades cargadas', [ids.length, D.loadedIds().length]);
+t(D.CITY_ID === 'paris' && D.ITEMS.length === HASH.paris.n, 'y la ciudad actual es París, como siempre');
+t(ids.every(id => D.cityItems(id).length === HASH[id].n), 'cada ciudad tiene la cantidad de lugares de la v58.7');
+D.setCityData('roma');
+t(D.CITY_ID === 'roma' && D.ITEMS === arreglo && D.ITEMS.length === HASH.roma.n && D.ITEMS.every(i => i.city === 'roma'), 'cambiar de ciudad actual reemplaza el contenido de ITEMS en el mismo arreglo');
+done();

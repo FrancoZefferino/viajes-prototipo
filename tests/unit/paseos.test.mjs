@@ -1,6 +1,7 @@
 // v58.1 · Paseos a pie: los lugares pegados al arranque (se visitan antes) o al final (se visitan después) van en el orden de recorrido más corto,
 // no «de más lejos a más cerca» (eso hacía zigzag: en «Le Marais» sobraban 1.000 m). El óptimo se calcula acá por fuerza bruta, aparte del código.
 import { store, t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 const D = await import('../../src/data/index.js');
 const { CITIES, getCity } = await import('../../src/data/cities.js');
 const { BY_ID } = D;

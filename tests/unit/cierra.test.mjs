@@ -4,6 +4,7 @@
 //     cercano, sacar solo lo opcional) y, si no hay arreglo, se deja y se avisa. Nunca se saca solo una reserva ni un imprescindible.
 //  97 (B05): el mismo lugar dos veces el mismo día (solo llega por una copia de seguridad o un enlace): una sola visita, y se avisa cuál quedó.
 import { store, t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 const D = await import('../../src/data/index.js');
 const opt = await import('../../src/lib/optimizer.js');
 const st = await import('../../src/lib/state.js');

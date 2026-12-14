@@ -286,4 +286,68 @@ async function ready(extra = {}) {
   const c = await e.fetchEv('https://cdn.otro.test/lib.js', { destination: 'script' });
   t(c.ignored !== true && c.res && c.res.status === 200, 'v58: un script de otro sitio (no Supabase) se sigue atendiendo como antes');
 }
+// ======================= v58.8: los archivos de ciudad (docs/ciudades/…) tienen su propia caché y sobreviven a las versiones =======================
+{
+  const C1 = 'ciudades/paris.1a2b3c4d.js', C2 = 'ciudades/roma.5e6f7a8b.js', U1 = ORIGIN + '/app/' + C1, U2 = ORIGIN + '/app/' + C2, CIT = 'et:/app/:ciudades-v1';
+  const e = env({ net: { ...A('9'), [U1]: { body: 'self.__BC=1' }, [U2]: { body: 'self.__BC=2' } } });
+  await e.install(); await e.activate();
+  e.log.length = 0;
+  const a = await e.fetchEv(C1), b = await e.fetchEv(C1);
+  t(a.res && a.res.status === 200 && b.res && b.res.status === 200 && b.text === 'self.__BC=1', 'v58.8: el archivo de una ciudad se sirve (y la segunda vez, igual)', [a.err && a.err.message, b.text]);
+  t(e.log.filter(u => u === U1).length === 1, 'v58.8: pedido dos veces va una sola vez a internet', e.log);
+  t((await ents(e, CIT)).includes('/app/' + C1), 'v58.8: queda en su propia caché (et:/ruta/:ciudades-v1)', await names(e));
+  t(!(await ents(e, SH('9'))).some(u => u.includes('ciudades/')), 'v58.8: no entra en la caché de la versión (la precarga sigue siendo solo la app)', await ents(e, SH('9')));
+  // sin internet: lo guardado se sirve; lo que nunca se guardó da error de red (el cargador lo ve como «no bajó»)
+  e.routes[U1] = { err: true }; e.routes[U2] = { err: true };
+  const off = await e.fetchEv(C1);
+  t(off.res && off.res.status === 200 && off.text === 'self.__BC=1', 'v58.8: sin internet, la ciudad ya guardada se abre igual', [off.err && off.err.message, off.text]);
+  const no = await e.fetchEv(C2);
+  t(!!no.err || (no.res && (no.res.type === 'error' || no.res.status === 0)), 'v58.8: sin internet y sin copia: error de red (no una página falsa)', [no.res && no.res.status, no.err && no.err.message]);
+  t(!(await ents(e, CIT)).includes('/app/' + C2), 'v58.8: lo que falló no se guarda');
+  // una versión nueva de la app: se suelta la versión vieja, pero las ciudades guardadas quedan
+  const e2 = env({ version: '10', net: A('10') });
+  e2.caches.maps.set(CIT, e.caches.maps.get(CIT)); e2.caches.maps.set(SH('9'), e.caches.maps.get(SH('9')));
+  await e2.install(); await e2.activate();
+  const ks = await names(e2);
+  t(!ks.includes(SH('9')) && ks.includes(SH('10')), 'v58.8: la versión vieja se suelta al activarse la nueva', ks);
+  t((await ents(e2, CIT)).includes('/app/' + C1), 'v58.8: el archivo de ciudad sigue guardado después de activarse la versión nueva', ks);
+  // un archivo de ciudad con error del servidor no se guarda
+  const e3 = env({ net: { ...A('9'), [U1]: { status: 500, body: 'x' } } });
+  await e3.install(); await e3.activate();
+  const f = await e3.fetchEv(C1);
+  t(f.res && f.res.status === 500 && !(await ents(e3, CIT)).includes('/app/' + C1), 'v58.8: una respuesta de error del servidor no se guarda como ciudad');
+}
+{
+  // la precarga que arma el build no incluye los archivos de ciudad
+  const built = fs.readFileSync(new URL('../../docs/sw.js', import.meta.url), 'utf8');
+  const m = /const FILES = (\[[\s\S]*?\]);/.exec(built);
+  const files = m ? JSON.parse(m[1]) : null;
+  t(Array.isArray(files) && files.length > 5, 'v58.8: el sw.js armado trae la lista de la app', files && files.length);
+  t(files && !files.some(u => /ciudades\//.test(u)), 'v58.8: la precarga (FILES) no incluye ciudades/', files && files.filter(u => /ciudades\//.test(u)));
+}
+{
+  // más de 600 entradas: se sueltan las más viejas (se revisa cada 25 respuestas guardadas)
+  const net = { ...A('9') }; for (let i = 0; i < 650; i++) net[ORIGIN + '/app/ciudades/c' + i + '.js'] = { body: 'c' + i };
+  const e = env({ net }); await e.install(); await e.activate();
+  for (let i = 0; i < 650; i++) await e.fetchEv('ciudades/c' + i + '.js');
+  const en = await ents(e, 'et:/app/:ciudades-v1');
+  t(en.length === 600, 'v58.8: la caché de ciudades se recorta a 600 entradas', en.length);
+  t(!en.includes('/app/ciudades/c0.js') && !en.includes('/app/ciudades/c49.js') && en.includes('/app/ciudades/c50.js') && en.includes('/app/ciudades/c649.js'), 'v58.8: se sueltan las más viejas y quedan las últimas');
+}
+{
+  // la página puede pedir que se guarden de antemano las ciudades de sus viajes (para abrirlas sin internet)
+  const C1 = 'ciudades/paris.1a2b3c4d.js', C2 = 'ciudades/roma.5e6f7a8b.js', C3 = 'ciudades/lima.9c9c9c9c.js', U1 = ORIGIN + '/app/' + C1, U2 = ORIGIN + '/app/' + C2, CIT = 'et:/app/:ciudades-v1';
+  const e = env({ net: { ...A('9'), [U1]: { body: 'p' }, [U2]: { body: 'r' }, [ORIGIN + '/app/' + C3]: { status: 404 }, 'https://otro.test/ciudades/x.js': { body: 'x' } } });
+  await e.install(); await e.activate();
+  const r = await e.msg({ t: 'ciudades', urls: [C1, C2, C3, 'https://otro.test/ciudades/x.js', 'ciudades/../index.html', '../fuera.js', 'app.js?v=9', 42, null, C1] });
+  t(r && r.guardadas === 2 && r.fallaron === 1, 'v58.8: «ciudades»: guarda las que bajan y cuenta las que no', r);
+  t(r && r.omitidas >= 5, 'v58.8: «ciudades»: lo que no es un archivo de ciudad de esta app se ignora', r);
+  const en = await ents(e, CIT);
+  t(en.length === 2 && en.includes('/app/' + C1) && en.includes('/app/' + C2), 'v58.8: «ciudades»: quedan guardadas solo las dos válidas', en);
+  e.log.length = 0;
+  const r2 = await e.msg({ t: 'ciudades', urls: [C1, C2] });
+  t(r2 && r2.ya === 2 && r2.guardadas === 0 && !e.log.some(u => u.includes('ciudades/')), 'v58.8: «ciudades»: lo que ya estaba guardado no se vuelve a pedir', [r2, e.log]);
+  const r3 = await e.msg({ t: 'ciudades' });
+  t(r3 && r3.guardadas === 0, 'v58.8: «ciudades» sin lista no rompe', r3);
+}
 done();

@@ -2,6 +2,7 @@
 // con la opción activa el armado no mete lugares de pago ni lugares cuyo precio no se conoce.
 // Excepciones, siempre con aviso: lo imprescindible y lo que ya tiene entrada comprada.
 import { store, t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 const D = await import('../../src/data/index.js');
 const { autoPlan } = await import('../../src/lib/autoplan.js');
 const { getCity } = await import('../../src/data/cities.js');

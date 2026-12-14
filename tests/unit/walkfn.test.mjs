@@ -1,6 +1,7 @@
 // v52 · Cliente de la función de caminatas (src/lib/walkfn.js): pide primero a la función de Supabase,
 // se toma una pausa si falla o se satura y no se pasa de pedidos por minuto. Si no sirve, devuelve null y la app usa el respaldo.
 import { t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 const { createWalkFn, FN_PER_MIN, FN_MAX_POINTS, FN_PAUSE, FN_PAUSE_MAX, FN_RETRY_MAX } = await import('../../src/lib/walkfn.js');
 const { cleanRoute } = await import('../../src/lib/routing.js');
 

@@ -1,5 +1,6 @@
 // v46 · Copias de seguridad (incidencias 14, 15 y 34): ida y vuelta completa, sin recortes en silencio y con las MISMAS reglas al guardar y al restaurar
 import { t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 const share = await import('../../src/lib/share.js');
 const bk = await import('../../src/lib/backup.js');
 const { freshState } = await import('../../src/lib/state.js');

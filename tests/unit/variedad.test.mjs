@@ -1,5 +1,6 @@
 // Armado automático (v58.2): días variados («mechados» entre monumentos, museos y parques) y lo más importante de cada ciudad siempre adentro
 import { store, t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 const D = await import('../../src/data/index.js');
 const { autoPlan } = await import('../../src/lib/autoplan.js');
 const { quickRoute } = await import('../../src/lib/optimizer.js');

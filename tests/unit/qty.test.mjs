@@ -2,6 +2,7 @@
 // escribiendo a mano se podía guardar 2,7 personas, -3 o 999 (y el presupuesto dividía el precio por ese número).
 // Ahora siempre queda un número entero de 1 a 20.
 import { t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 const U = await import('../../src/lib/utils.js');
 const q = v => { try { return typeof U.clampQty === 'function' ? U.clampQty(v) : 'sin función'; } catch (e) { return 'error: ' + e.message; } };
 

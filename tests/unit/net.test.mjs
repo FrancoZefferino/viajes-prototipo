@@ -1,5 +1,6 @@
 // v55 · Ritmo hacia los servicios públicos (incidencia 59): como mucho 1 pedido por segundo, y las pruebas lo pueden acelerar
 import { t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 const { limit, makeGate, LIMITS } = await import('../../src/lib/net.js');
 
 const now = () => performance.now();

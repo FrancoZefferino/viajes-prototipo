@@ -1,5 +1,6 @@
 // Visitas exteriores (v58.2): «Priorizar lo gratuito» puede sumar lugares con entrada paga como visita exterior (se ven desde afuera, sin pagar)
 import { store, t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 const D = await import('../../src/data/index.js');
 const C = await import('../../src/data/cities.js');
 const { canExterior } = await import('../../src/lib/exterior.js');

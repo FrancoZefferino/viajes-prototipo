@@ -1,5 +1,6 @@
 // v49 · Copia completa (.zip) con adjuntos (incidencia 40): ida y vuelta, sin perder archivos en silencio
 import { t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 import { createHash } from 'node:crypto';
 const bz = await import('../../src/lib/backupzip.js');
 const bk = await import('../../src/lib/backup.js');
