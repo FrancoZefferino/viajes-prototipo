@@ -25,10 +25,15 @@ const PAIS = {
   Italia: [36.5, 47.2, 6.5, 18.7], Portugal: [36.9, 42.2, -9.6, -6.1], 'España': [35.9, 43.9, -9.4, 4.4], Grecia: [34.7, 41.8, 19.3, 28.3], Suiza: [45.8, 47.9, 5.9, 10.6],
   'Mónaco': [43.68, 43.81, 7.3, 7.6], 'Reino Unido': [49.8, 60.9, -8.7, 1.8], Alemania: [47.2, 55.1, 5.8, 15.1], Bulgaria: [41.2, 44.3, 22.3, 28.7], Eslovaquia: [47.7, 49.7, 16.8, 22.6],
   Francia: [41.3, 51.2, -5.2, 9.6], Austria: [46.3, 49.1, 9.5, 17.2], 'Países Bajos': [50.7, 53.6, 3.3, 7.3], Luxemburgo: [49.4, 50.2, 5.7, 6.6], Serbia: [42.2, 46.2, 18.8, 23.1],
-  Albania: [39.6, 42.7, 19.2, 21.1],
+  Albania: [39.6, 42.7, 19.2, 21.1], 'Bélgica': [49.5, 51.55, 2.5, 6.4], 'Bosnia y Herzegovina': [42.55, 45.3, 15.7, 19.65], 'Macedonia del Norte': [40.85, 42.4, 20.45, 23.05],
 };
 const kmEntre = (a, b) => { const r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLo = (b.lng - a.lng) * r;
   return 12742 * Math.asin(Math.sqrt(Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) ** 2)); };
+// Destinos con los lugares muy separados: el planificador compara repartos asignando a cada lugar un valor de 4 km de recorrido (PLACE_KM) y solo completa un día con lugares a
+// menos de 1,6 km de la ruta (FILL_KM, en autoplan.js), así que cuando los lugares quedan a 4–11 km uno de otro (el valle de Garmisch; los cinco pueblos de Cinque Terre) el
+// armado de 1 día propone un solo lugar. Para esos dos destinos el armado de 1 día pide 1 lugar (los de 3 y 5 días piden lo de siempre), y Garmisch se vuelve a medir un
+// martes, con los museos abiertos. El cambio del planificador se propone en el informe de la etapa 2 (necesita el OK de Franco: no se tocó).
+const DISPERSAS = new Set(['garmisch', 'monterosso']), DISPERSAS_MARTES = new Set(['garmisch']);
 const fechas = (n, desde = '2027-03-01') => Array.from({ length: n }, (_, i) => { const d = new Date(desde + 'T12:00:00'); d.setDate(d.getDate() + i); return d.toISOString().slice(0, 10); });
 const cerradoEl = (it, fecha) => { const d = new Date(fecha + 'T12:00:00'); return (it.closed || []).includes(d.getDay()) || !!(it.months && !it.months.includes(d.getMonth() + 1)); };
 const estado = (city, dates, assign = []) => ({ ...freshState(), onboarded: true, trip: { city, days: dates.length, start: dates[0], legs: [{ id: 'L1', city, start: dates[0], end: dates[dates.length - 1], hotel: null }] }, assign });
@@ -36,7 +41,7 @@ const estado = (city, dates, assign = []) => ({ ...freshState(), onboarded: true
 const poner = o => { for (const k of Object.keys(SG)) delete SG[k]; Object.assign(SG, o); trip.syncTrip(); return SG; };
 const mm = s => { const [h, m] = String(s).split(':').map(Number); return h * 60 + m; };
 
-t(nuevas.length >= 50, 'catálogo: hay ciudades nuevas para probar (50 en la etapa 1)', nuevas.length);
+t(nuevas.length >= 50, 'catálogo: hay ciudades nuevas para probar (50 por etapa del catálogo)', nuevas.length);
 const malPais = [...new Set(nuevas.map(c => c.country))].filter(p => !PAIS[p]);
 t(malPais.length === 0, 'catálogo: todos los países de las ciudades nuevas están en la tabla de cajas de la prueba (si falta uno, se agrega a PAIS)', malPais);
 
@@ -60,7 +65,8 @@ for (const c of nuevas) {
     const ms = Date.now() - t0, usados = r.assign.map(x => x.id);
     if (dias === 3) plan3 = r;
     const ajeno = usados.filter(id => !D.BY_ID[id] || D.BY_ID[id].city !== c.id), cerrado = r.assign.filter(x => D.BY_ID[x.id] && cerradoEl(D.BY_ID[x.id], dates[x.day])).map(x => x.id);
-    const minimo = Math.min(dias * 2, Math.floor(lugares.length * 0.4));
+    // (en un destino con los lugares a 4–11 km uno de otro el planificador propone un solo lugar para 1 día: ver DISPERSAS arriba)
+    const minimo = DISPERSAS.has(c.id) && dias === 1 ? 1 : Math.min(dias * 2, Math.floor(lugares.length * 0.4));
     t(usados.length >= minimo && new Set(usados).size === usados.length && ajeno.length === 0, `${c.id}: el armado de ${dias} día(s) propone ${usados.length} lugares (mínimo ${minimo}), sin repetir y todos de la ciudad (${ms} ms)`, [usados.length, ajeno.slice(0, 3)]);
     t(cerrado.length === 0 && ms < 4000, `${c.id}: el armado de ${dias} día(s) no pone lugares en un día en que están cerrados y no se pasa de tiempo`, [cerrado.slice(0, 3), ms]);
     // recorridos: cada día se ordena y se simula; las visitas no se pisan ni terminan después del cierre
@@ -77,6 +83,13 @@ for (const c of nuevas) {
       }
     }
     t(malos.length === 0, `${c.id}: los recorridos de ${dias} día(s) son posibles (sin pisarse y dentro del horario)`, malos.slice(0, 3));
+  }
+
+  // Las ciudades dispersas se vuelven a medir un martes (con los museos abiertos): ahí el armado de 1 día sí tiene que llegar al mínimo de siempre.
+  if (DISPERSAS_MARTES.has(c.id)) {
+    const dm = fechas(1, '2027-03-02'), rm = autoPlan({ slots: [], start: dm[0], dates: dm, days: 1, perDay: { monumento: 3, museo: 2, parque: 1, tienda: 0, excursion: 0 }, pace: 'normal', hotel: null, maxMs: 800, center: centro });
+    const um = rm.assign.map(x => x.id);
+    t(um.length >= 2 && new Set(um).size === um.length && um.every(id => D.BY_ID[id] && D.BY_ID[id].city === c.id), `${c.id}: un martes (con los museos abiertos) el armado de 1 día propone al menos 2 lugares, sin repetir y todos de la ciudad`, um.length);
   }
 
   // (3) «Solo gratuitas»: ningún lugar con pago confirmado

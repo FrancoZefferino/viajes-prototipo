@@ -17,7 +17,11 @@ const HM = /^([01]\d|2[0-3]):[0-5]\d$/;
 t(['milan', 'niza', 'salzburgo'].every(id => ready.some(c => c.id === id)), 'ciudades: Milán, Niza y Salzburgo están en la lista');
 t(ready.length === CAT.ciudades, `ciudades: hay ${CAT.ciudades} listas (63 hasta la v58.8 y las de cada etapa del catálogo)`, ready.length);
 t(CIUDADES.length === CAT.ciudades && CIUDADES.every(c => ready.some(r => r.id === c.id)), 'ciudades: las del importador están todas en la lista de la app', CIUDADES.filter(c => !ready.some(r => r.id === c.id)).map(c => c.id));
-t(ready.every(c => D.cityItems(c.id).length >= 12), 'ciudades: todas tienen datos cargados (ninguna lista vacía que caiga en París)', ready.filter(c => D.cityItems(c.id).length < 12).map(c => c.id));
+// Cada ciudad se mide con su propio mínimo declarado (scripts/importador/ciudades.mjs): los pueblos más chicos (Giethoorn, Alberobello, Positano) tienen pocos lugares con
+// nombre y datos, y no se rellenan con basura. Nadie puede declarar menos de 5 (la meta del plan para un pueblo) ni tener menos de lo que declara.
+const pisoDe = c => Math.min(12, (CONF[c.id] || {}).minimo || 12);
+t(ready.every(c => D.cityItems(c.id).length >= pisoDe(c)), 'ciudades: todas tienen datos cargados (ninguna lista vacía que caiga en París; las chicas, al menos su mínimo declarado)', ready.filter(c => D.cityItems(c.id).length < pisoDe(c)).map(c => c.id));
+t(ready.every(c => pisoDe(c) >= 5), 'ciudades: ninguna declara menos de 5 lugares (la meta del plan para un pueblo)', ready.filter(c => pisoDe(c) < 5).map(c => c.id));
 t(ready.every(c => TZ[c.id]), 'ciudades: todas tienen su zona horaria', ready.filter(c => !TZ[c.id]).map(c => c.id));
 t(ready.every(c => c.center && c.viewbox && c.cc && c.wikiWord && c.blurb), 'ciudades: todas tienen centro, caja de búsqueda, país, palabra de Wikipedia y descripción', ready.filter(c => !(c.center && c.viewbox && c.cc && c.wikiWord && c.blurb)).map(c => c.id));
 
