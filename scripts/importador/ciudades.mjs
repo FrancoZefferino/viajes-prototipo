@@ -133,6 +133,57 @@ export const CIUDADES = [
   { id: 'utrecht', nombre: 'Utrecht', lng: 5.1214, lat: 52.0907, km: 3, lang: 'nl', alias: ['Utrecht'], dl: 3, minSl: 5, tope: 90, famaParque: 0.8, existente: false, excluir: ['Q1885455', 'Q1896594'] },   // etapa 1 · auditoría en vivo: el castillo de Vredenburg y la Mariakerk ya no existen
   { id: 'tirana', nombre: 'Tirana', lng: 19.8187, lat: 41.3275, km: 5, lang: 'sq', alias: ['Tirana', 'Tiranë'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, nivel: 0.5, excluir: ['Q597573'] },   // etapa 1 · auditoría en vivo: el Teatro Nacional se demolió en 2020 (el nuevo está en obra)
   { id: 'ronda', nombre: 'Ronda', lng: -5.167, lat: 36.7462, km: 2.5, lang: 'es', alias: ['Ronda'], dl: 3, minSl: 5, tope: 50, famaParque: 0.8, osmn: true, existente: false, nivel: 0.8, excluir: ['Q6034381'] },   // etapa 1 · auditoría en vivo: el Museo del Bandolero de Ronda cerró en 2020 y su colección está en El Borge (Málaga)
+  // Etapa 2 del catálogo (50 ciudades)
+  { id: 'positano', nombre: 'Positano', lng: 14.4847, lat: 40.6281, km: 2.5, lang: 'it', alias: ['Positano'], dl: 3, minSl: 4, tope: 50, minimo: 15, famaParque: 0.8, existente: false, nivel: 1.4, excluir: [] },
+  { id: 'matera', nombre: 'Matera', lng: 16.6044, lat: 40.6667, km: 3, lang: 'it', alias: ['Matera'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 0.8, excluir: [] },
+  { id: 'mostar', nombre: 'Mostar', lng: 17.8078, lat: 43.3438, km: 2.5, lang: 'bs', alias: ['Mostar'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 0.6, excluir: [] },
+  { id: 'mikonos', nombre: 'Míkonos (Chora)', lng: 25.328, lat: 37.445, km: 4, lang: 'en', alias: ['Míkonos', 'Mikonos', 'Mykonos', 'Chora', 'Hora'], dl: 3, minSl: 4, tope: 50, minimo: 15, famaParque: 0.8, existente: false, nivel: 1.5, excluir: [] },
+  { id: 'heraclion', nombre: 'Heraclión', lng: 25.1436, lat: 35.3386, km: 6, lang: 'en', alias: ['Heraclión', 'Heraclion', 'Heraklion', 'Iraklio', 'Creta'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, nivel: 0.8, excluir: [] },
+  { id: 'avinon', nombre: 'Aviñón', lng: 4.8056, lat: 43.9492, km: 3, lang: 'fr', alias: ['Aviñón', 'Avinon', 'Avignon'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, excluir: [] },
+  { id: 'toulouse', nombre: 'Toulouse', lng: 1.4442, lat: 43.6044, km: 5, lang: 'fr', alias: ['Toulouse', 'Tolosa'], dl: 5, minSl: 6, tope: 120, famaParque: 0.8, existente: false, excluir: [] },
+  { id: 'carcasona', nombre: 'Carcasona', lng: 2.3573, lat: 43.2098, km: 2.5, lang: 'fr', alias: ['Carcasona', 'Carcassonne'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 0.9, excluir: [] },
+  { id: 'aixenprovence', nombre: 'Aix-en-Provence', lng: 5.4475, lat: 43.5272, km: 3, lang: 'fr', alias: ['Aix-en-Provence', 'Aix en Provence', 'Aix'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, nivel: 1.1, excluir: [] },
+  { id: 'amberes', nombre: 'Amberes', lng: 4.401, lat: 51.2205, km: 4.5, lang: 'nl', alias: ['Amberes', 'Antwerpen', 'Antwerp', 'Anvers'], dl: 5, minSl: 6, tope: 120, famaParque: 0.8, existente: false, excluir: [] },
+  { id: 'antibes', nombre: 'Antibes', lng: 7.125, lat: 43.58, km: 3.5, lang: 'fr', alias: ['Antibes', 'Juan-les-Pins'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.3, excluir: [] },
+  { id: 'saintmalo', nombre: 'Saint-Malo', lng: -2.0257, lat: 48.6493, km: 2.5, lang: 'fr', alias: ['Saint-Malo', 'Saint Malo', 'San Malo'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.1, excluir: [] },
+  { id: 'montsaintmichel', nombre: 'Mont Saint-Michel', lng: -1.5111, lat: 48.6361, km: 2, lang: 'fr', alias: ['Mont Saint-Michel', 'Mont-Saint-Michel', 'Monte Saint-Michel'], dl: 3, minSl: 4, tope: 50, minimo: 15, famaParque: 0.8, existente: false, nivel: 1.2, excluir: [] },
+  { id: 'ruan', nombre: 'Ruan', lng: 1.0993, lat: 49.4431, km: 3, lang: 'fr', alias: ['Ruan', 'Rouen'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, excluir: [] },
+  { id: 'nantes', nombre: 'Nantes', lng: -1.5536, lat: 47.2184, km: 5, lang: 'fr', alias: ['Nantes'], dl: 5, minSl: 6, tope: 120, famaParque: 0.8, existente: false, excluir: [] },
+  { id: 'lille', nombre: 'Lille', lng: 3.0573, lat: 50.6292, km: 4, lang: 'fr', alias: ['Lille', 'Lila'], dl: 5, minSl: 6, tope: 120, famaParque: 0.8, existente: false, excluir: [] },
+  { id: 'montpellier', nombre: 'Montpellier', lng: 3.8767, lat: 43.6108, km: 4, lang: 'fr', alias: ['Montpellier'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, excluir: [] },
+  { id: 'lucca', nombre: 'Lucca', lng: 10.5027, lat: 43.8429, km: 2.5, lang: 'it', alias: ['Lucca'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 0.9, excluir: [] },
+  { id: 'padua', nombre: 'Padua', lng: 11.8768, lat: 45.4064, km: 3.5, lang: 'it', alias: ['Padua', 'Padova'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, nivel: 0.9, excluir: [] },
+  { id: 'ravena', nombre: 'Rávena', lng: 12.2, lat: 44.4184, km: 3.5, lang: 'it', alias: ['Rávena', 'Ravena', 'Ravenna'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, nivel: 0.9, excluir: [] },
+  { id: 'perugia', nombre: 'Perugia', lng: 12.3908, lat: 43.1107, km: 3, lang: 'it', alias: ['Perugia', 'Perusa'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, nivel: 0.8, excluir: [] },
+  { id: 'asis', nombre: 'Asís', lng: 12.6196, lat: 43.0707, km: 3, lang: 'it', alias: ['Asís', 'Asis', 'Assisi'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 0.9, excluir: [] },
+  { id: 'sangimignano', nombre: 'San Gimignano', lng: 11.0433, lat: 43.4677, km: 1.8, lang: 'it', alias: ['San Gimignano'], dl: 3, minSl: 4, tope: 50, minimo: 15, famaParque: 0.8, existente: false, excluir: [] },
+  { id: 'alberobello', nombre: 'Alberobello', lng: 17.237, lat: 40.7842, km: 2, lang: 'it', alias: ['Alberobello'], dl: 3, minSl: 4, tope: 50, minimo: 15, famaParque: 0.8, existente: false, nivel: 0.9, excluir: [] },
+  { id: 'lecce', nombre: 'Lecce', lng: 18.172, lat: 40.3515, km: 3, lang: 'it', alias: ['Lecce'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 0.8, excluir: [] },
+  { id: 'siracusa', nombre: 'Siracusa', lng: 15.28, lat: 37.076, km: 3.5, lang: 'it', alias: ['Siracusa', 'Siracusa Sicilia', 'Syracuse'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, nivel: 0.8, excluir: [] },
+  { id: 'laspezia', nombre: 'La Spezia', lng: 9.824, lat: 44.1025, km: 3.5, lang: 'it', alias: ['La Spezia', 'Spezia'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, nivel: 0.9, excluir: [] },
+  { id: 'monterosso', nombre: 'Monterosso al Mare (Cinque Terre)', lng: 9.7028, lat: 44.1215, km: 5.5, lang: 'it', alias: ['Monterosso al Mare', 'Monterosso', 'Cinque Terre', 'Vernazza', 'Corniglia', 'Manarola', 'Riomaggiore'], dl: 3, minSl: 4, tope: 50, minimo: 15, famaParque: 0.8, existente: false, nivel: 1.2, excluir: [] },
+  { id: 'portofino', nombre: 'Portofino', lng: 9.2089, lat: 44.3033, km: 3, lang: 'it', alias: ['Portofino'], dl: 3, minSl: 4, tope: 50, minimo: 15, famaParque: 0.8, existente: false, nivel: 1.6, excluir: [] },
+  { id: 'coimbra', nombre: 'Coímbra', lng: -8.4292, lat: 40.2111, km: 3.5, lang: 'pt', alias: ['Coímbra', 'Coimbra'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, nivel: 0.7, excluir: [] },
+  { id: 'lagos', nombre: 'Lagos', lng: -8.6742, lat: 37.1028, km: 4, lang: 'pt', alias: ['Lagos'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 0.9, excluir: [] },
+  { id: 'faro', nombre: 'Faro', lng: -7.9304, lat: 37.0194, km: 3.5, lang: 'pt', alias: ['Faro'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 0.8, excluir: [] },
+  { id: 'evora', nombre: 'Évora', lng: -7.9078, lat: 38.5714, km: 2.5, lang: 'pt', alias: ['Évora', 'Evora'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 0.7, excluir: [] },
+  { id: 'cascais', nombre: 'Cascais', lng: -9.4215, lat: 38.6979, km: 4, lang: 'pt', alias: ['Cascais'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, excluir: [] },
+  { id: 'cadiz', nombre: 'Cádiz', lng: -6.2928, lat: 36.5297, km: 3.5, lang: 'es', alias: ['Cádiz', 'Cadiz'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, nivel: 0.8, excluir: [] },
+  { id: 'alicante', nombre: 'Alicante', lng: -0.481, lat: 38.3452, km: 4, lang: 'es', alias: ['Alicante', 'Alacant'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, nivel: 0.8, excluir: [] },
+  { id: 'marbella', nombre: 'Marbella', lng: -4.886, lat: 36.51, km: 4, lang: 'es', alias: ['Marbella'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, nivel: 1.2, excluir: [] },
+  { id: 'zaragoza', nombre: 'Zaragoza', lng: -0.8786, lat: 41.656, km: 5, lang: 'es', alias: ['Zaragoza'], dl: 5, minSl: 6, tope: 120, famaParque: 0.8, existente: false, nivel: 0.8, excluir: [] },
+  { id: 'tarragona', nombre: 'Tarragona', lng: 1.2445, lat: 41.1189, km: 3.5, lang: 'ca', alias: ['Tarragona'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, nivel: 0.8, excluir: [] },
+  { id: 'ibiza', nombre: 'Ibiza (ciudad)', lng: 1.4328, lat: 38.9067, km: 3, lang: 'ca', alias: ['Ibiza', 'Eivissa', 'Ibiza ciudad'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.3, excluir: [] },
+  { id: 'dusseldorf', nombre: 'Düsseldorf', lng: 6.7735, lat: 51.2277, km: 5, lang: 'de', alias: ['Düsseldorf', 'Dusseldorf'], dl: 5, minSl: 6, tope: 120, famaParque: 0.8, existente: false, nivel: 1.1, excluir: [] },
+  { id: 'stuttgart', nombre: 'Stuttgart', lng: 9.1829, lat: 48.7758, km: 5, lang: 'de', alias: ['Stuttgart', 'Estugarda'], dl: 5, minSl: 6, tope: 120, famaParque: 0.8, existente: false, excluir: [] },
+  { id: 'bremen', nombre: 'Bremen', lng: 8.8017, lat: 53.0793, km: 4, lang: 'de', alias: ['Bremen', 'Brema'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, nivel: 0.9, excluir: [] },
+  { id: 'leipzig', nombre: 'Leipzig', lng: 12.3731, lat: 51.3397, km: 4.5, lang: 'de', alias: ['Leipzig', 'Leipsic'], dl: 5, minSl: 6, tope: 120, famaParque: 0.8, existente: false, nivel: 0.8, excluir: [] },
+  { id: 'rothenburg', nombre: 'Rothenburg ob der Tauber', lng: 10.1794, lat: 49.3772, km: 2, lang: 'de', alias: ['Rothenburg ob der Tauber', 'Rothenburg'], dl: 3, minSl: 4, tope: 50, minimo: 15, famaParque: 0.8, existente: false, excluir: [] },
+  { id: 'fussen', nombre: 'Füssen', lng: 10.7022, lat: 47.5705, km: 5, lang: 'de', alias: ['Füssen', 'Fussen', 'Neuschwanstein'], dl: 3, minSl: 4, tope: 50, minimo: 15, famaParque: 0.8, existente: false, excluir: [] },
+  { id: 'garmisch', nombre: 'Garmisch-Partenkirchen', lng: 11.045, lat: 47.46, km: 7.5, lang: 'de', alias: ['Garmisch-Partenkirchen', 'Garmisch', 'Zugspitze'], dl: 3, minSl: 4, tope: 50, minimo: 15, famaParque: 0.8, existente: false, nivel: 1.1, excluir: [] },
+  { id: 'delft', nombre: 'Delft', lng: 4.3571, lat: 52.0116, km: 2.5, lang: 'nl', alias: ['Delft'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, excluir: [] },
+  { id: 'giethoorn', nombre: 'Giethoorn', lng: 6.078, lat: 52.739, km: 2.5, lang: 'nl', alias: ['Giethoorn'], dl: 3, minSl: 4, tope: 50, minimo: 15, famaParque: 0.8, existente: false, excluir: [] },
+  { id: 'ohrid', nombre: 'Ohrid', lng: 20.8016, lat: 41.1171, km: 3.5, lang: 'en', alias: ['Ohrid', 'Ohrid Macedonia'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 0.5, excluir: [] },
 ];
 
 // Moneda de cada ciudad (v58.7: cada ciudad con la suya, ver src/data/monedas.js). En ella se leen los montos de OpenStreetMap («charge=4000 HUF») y en ella se guardan, tal cual y sin pasarlos a euros.
@@ -150,6 +201,8 @@ const MONEDA = {
   bucarest: { moneda: 'RON' }, sarajevo: { moneda: 'BAM' },
   // Etapa 1
   interlaken: { moneda: 'CHF' }, oxford: { moneda: 'GBP' }, glasgow: { moneda: 'GBP' }, ginebra: { moneda: 'CHF' }, bath: { moneda: 'GBP' }, zermatt: { moneda: 'CHF' }, manchester: { moneda: 'GBP' }, liverpool: { moneda: 'GBP' }, belgrado: { moneda: 'RSD' }, berna: { moneda: 'CHF' }, basilea: { moneda: 'CHF' }, cambridge: { moneda: 'GBP' }, tirana: { moneda: 'ALL' },
+  // Etapa 2
+  mostar: { moneda: 'BAM' }, ohrid: { moneda: 'MKD' },
 };
 // { moneda: la de la ciudad (y la de los montos de OpenStreetMap), fx: cuánto vale 1 € ahí por el nivel de precios de la ciudad = factor de los precios estimados }
 export const monedaDe = c => { const m = MONEDA[c.id] || { moneda: 'EUR' }; return { moneda: m.moneda, fx: (m.fx || COTIZACION.tasas[m.moneda] || 1) * (c.nivel || 1) }; };

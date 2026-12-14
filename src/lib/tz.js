@@ -29,7 +29,21 @@ export const TZ = { paris: 'Europe/Paris', roma: 'Europe/Rome', londres: 'Europe
   santiago: 'Europe/Madrid', amalfi: 'Europe/Rome', taormina: 'Europe/Rome', catania: 'Europe/Rome',
   genova: 'Europe/Rome', bari: 'Europe/Rome', berna: 'Europe/Zurich', basilea: 'Europe/Zurich',
   francfort: 'Europe/Berlin', cambridge: 'Europe/London', lahaya: 'Europe/Amsterdam', utrecht: 'Europe/Amsterdam',
-  tirana: 'Europe/Tirane', ronda: 'Europe/Madrid' };
+  tirana: 'Europe/Tirane', ronda: 'Europe/Madrid',
+  // Etapa 2 · 50 ciudades más
+  positano: 'Europe/Rome', matera: 'Europe/Rome', mostar: 'Europe/Sarajevo', mikonos: 'Europe/Athens',
+  heraclion: 'Europe/Athens', avinon: 'Europe/Paris', toulouse: 'Europe/Paris', carcasona: 'Europe/Paris',
+  aixenprovence: 'Europe/Paris', amberes: 'Europe/Brussels', antibes: 'Europe/Paris', saintmalo: 'Europe/Paris',
+  montsaintmichel: 'Europe/Paris', ruan: 'Europe/Paris', nantes: 'Europe/Paris', lille: 'Europe/Paris',
+  montpellier: 'Europe/Paris', lucca: 'Europe/Rome', padua: 'Europe/Rome', ravena: 'Europe/Rome',
+  perugia: 'Europe/Rome', asis: 'Europe/Rome', sangimignano: 'Europe/Rome', alberobello: 'Europe/Rome',
+  lecce: 'Europe/Rome', siracusa: 'Europe/Rome', laspezia: 'Europe/Rome', monterosso: 'Europe/Rome',
+  portofino: 'Europe/Rome', coimbra: 'Europe/Lisbon', lagos: 'Europe/Lisbon', faro: 'Europe/Lisbon',
+  evora: 'Europe/Lisbon', cascais: 'Europe/Lisbon', cadiz: 'Europe/Madrid', alicante: 'Europe/Madrid',
+  marbella: 'Europe/Madrid', zaragoza: 'Europe/Madrid', tarragona: 'Europe/Madrid', ibiza: 'Europe/Madrid',
+  dusseldorf: 'Europe/Berlin', stuttgart: 'Europe/Berlin', bremen: 'Europe/Berlin', leipzig: 'Europe/Berlin',
+  rothenburg: 'Europe/Berlin', fussen: 'Europe/Berlin', garmisch: 'Europe/Berlin', delft: 'Europe/Amsterdam',
+  giethoorn: 'Europe/Amsterdam', ohrid: 'Europe/Skopje' };
 export const tzOf = city => TZ[city] || null;
 const pad = n => String(n).padStart(2, '0');
 const DTF = {};
