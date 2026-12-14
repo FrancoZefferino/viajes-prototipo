@@ -1,0 +1,254 @@
+{
+ "paris": {
+  "n": 133,
+  "sha256": "460d05b5ab63b0c70b4ef2b881d49744067793223f7cf72f7460f8e54e9c37d6"
+ },
+ "roma": {
+  "n": 128,
+  "sha256": "8abcd036253f9020df6ebfcc8c4d28e1d7729aead8ea32be18ca4d34132ff2a6"
+ },
+ "londres": {
+  "n": 128,
+  "sha256": "d60d92b9b0dacb4ea603f7345e4e65f633cf676fc9533de5c6b29b02a1abd55d"
+ },
+ "madrid": {
+  "n": 126,
+  "sha256": "c3416cb29b72964c22aa5b40218e7f6d8cb22551db832082e6295bfa71920d96"
+ },
+ "barcelona": {
+  "n": 126,
+  "sha256": "88becfb23e508d80e7f8f1799e2c9c6ab15e5ae3bb805f6df739a1d609aa40ff"
+ },
+ "munich": {
+  "n": 125,
+  "sha256": "ce5606a05133bbcce385a9db08dce1eef9b455c1a25fb60584ef29f48b3ffa0d"
+ },
+ "berlin": {
+  "n": 126,
+  "sha256": "db7884628ab3c9727bae0653fd583de34f7a23bdb282a063378adfa81353b90c"
+ },
+ "venecia": {
+  "n": 125,
+  "sha256": "52253eb6402c8d1f1d2b1252af8f3476cb3632c33fc44f5b9fc2917988b41ad6"
+ },
+ "milan": {
+  "n": 120,
+  "sha256": "802b4fc8f8c939accc149e5ca939f0e86981d6b3f9042b7395a01730887d3ed6"
+ },
+ "niza": {
+  "n": 30,
+  "sha256": "75100626034a5be526376cfd1ed058b1acf746703503625d57abf63473f11a12"
+ },
+ "salzburgo": {
+  "n": 34,
+  "sha256": "58350314c1b0e6e06276b55fd77c284c4680f23e8544b1a4df1ee304ce6ac811"
+ },
+ "amsterdam": {
+  "n": 119,
+  "sha256": "9134e59311b49a1a676e0fb961500db69cc25257a7537f2d8caed835576e340f"
+ },
+ "lisboa": {
+  "n": 125,
+  "sha256": "6b8ac2e85622a4ea135f63968ccd646f763b330c5ab192a1a74a02cb834799ce"
+ },
+ "praga": {
+  "n": 125,
+  "sha256": "8f8f6816c43fd147393b5bb409d085c413a8d3f5b0fc0b44fa3ceece9626041c"
+ },
+ "viena": {
+  "n": 125,
+  "sha256": "6a7229633815dcd1c45d9b68be1a9609dc0182a34d989ab579990cb8e1853d27"
+ },
+ "florencia": {
+  "n": 120,
+  "sha256": "6c7adaf0f5f296cd55421816687e8ab5564337f3a4fe0c0f9bc2a2db5bca9815"
+ },
+ "budapest": {
+  "n": 120,
+  "sha256": "9dcc197abec0a5a6baa77c7df818967970d7b207f89e98bd73fbc9a227fbc733"
+ },
+ "estambul": {
+  "n": 120,
+  "sha256": "b33f091489532c1b1541cf9b6e96caf725f2a8aa1f31eb59e114f571ef107bd0"
+ },
+ "edimburgo": {
+  "n": 65,
+  "sha256": "6ab94a35356b5f955bd40571b611607dead128e2175f4924d324cbddac7ef305"
+ },
+ "atenas": {
+  "n": 108,
+  "sha256": "3c12f5ffb9ac662f6c56624dc2f5238d75fb2fa71c9ade7f92f17fb94df0e0b6"
+ },
+ "sevilla": {
+  "n": 62,
+  "sha256": "b17316606b4fe8d0df46f4d7682e576ea3160322876a2b593a193861fd831afb"
+ },
+ "oporto": {
+  "n": 55,
+  "sha256": "28f76005ef235785cc6fc74aacde387bd2d5cdc4787c315e0c4e00a72c6eaaf2"
+ },
+ "copenhague": {
+  "n": 120,
+  "sha256": "da9fc2eb8b8a237c0f5961ed77a4bbec2eecfad4ed6f124ff262b0dc0861ed35"
+ },
+ "estocolmo": {
+  "n": 120,
+  "sha256": "f4efc748af475eaf99daaef3ff911ead13746b561d05abb32a0681b417a7bacf"
+ },
+ "cracovia": {
+  "n": 114,
+  "sha256": "4d1fea3d014aef58d097d2f8edcbb375f53b5cc8e0f3f67ba8a2d7702c51f562"
+ },
+ "dubrovnik": {
+  "n": 30,
+  "sha256": "6510876dcf8b6aab8a5c65cf23000ef9408b4001304b881407ae8a0fb1d3547b"
+ },
+ "dublin": {
+  "n": 67,
+  "sha256": "f56a4628c98103bf6b437b89b32d3f180ab74e520829ec780eed98b9a9762d02"
+ },
+ "brujas": {
+  "n": 30,
+  "sha256": "1e581da418eff8f2cd63c931dbb4b2e829064d08eb3a36b7950c2311bcfcda0e"
+ },
+ "napoles": {
+  "n": 112,
+  "sha256": "db4509230ae40f1cfa6e9632db169d444d5de74c9222ff6fe0e26bbb4ad05cef"
+ },
+ "granada": {
+  "n": 31,
+  "sha256": "b03efed8297c33cc9f4231bd51ad25b6631e7ebaa389ca294d005291323ebe8a"
+ },
+ "bruselas": {
+  "n": 120,
+  "sha256": "a656c5b98e4c9debbad3402b318c6d11460ad469a05647a67704fd5c64913518"
+ },
+ "lucerna": {
+  "n": 28,
+  "sha256": "44df58642f21a00e1f0dd21390acda0ba88ba96b0e5d99a4ac3135e776106b95"
+ },
+ "valencia": {
+  "n": 45,
+  "sha256": "0ee07b243f7fcc0937f00d44d00d421d878e4845c0df4b5e09dd45d761b5ac21"
+ },
+ "tallin": {
+  "n": 76,
+  "sha256": "7b025214281d4d2800775c2ed862b14de024a2f951c347e4c7c4481e620bbf0c"
+ },
+ "split": {
+  "n": 30,
+  "sha256": "7a6c22937335c9a59ced4095c9cf2f6dc46befd039dde6b03b8708d4b8d132a3"
+ },
+ "estrasburgo": {
+  "n": 51,
+  "sha256": "14ec079d4690acf3285951750587e132f88cf538eeecc746eca0fb2f30a38918"
+ },
+ "bolonia": {
+  "n": 83,
+  "sha256": "727b29ed2757c6822865e850e4386891719fc80c92f99170fab6794fadd24487"
+ },
+ "verona": {
+  "n": 61,
+  "sha256": "eac08fd85da981a61de6afe5a9f1cf488e8f80eaf8b69d08e773b89f78a3aa98"
+ },
+ "bergen": {
+  "n": 49,
+  "sha256": "65f36d6c3be71c947a10c54747fc03b0cbabd2de80322437cd6d0556b435565a"
+ },
+ "reikiavik": {
+  "n": 33,
+  "sha256": "be89f2c19de457ee4e2430bbb69ce81b75903866b0d0d2d514fe99c4a45e2da1"
+ },
+ "lavaleta": {
+  "n": 66,
+  "sha256": "644301669c26702b08524906e986c69eadfb64c42fb2ae041dfdeb5a2dbdef93"
+ },
+ "lyon": {
+  "n": 56,
+  "sha256": "e3ef3d0a17c9f270c42d764baf0722ba8d907f99870ace5c2670e828364c992c"
+ },
+ "zurich": {
+  "n": 53,
+  "sha256": "1a267c95ba388805624906ba3fa7890eef0d6fcd6823adeb6a20eb2020f7500a"
+ },
+ "sansebastian": {
+  "n": 30,
+  "sha256": "f7217489bf834a8ac47484d71fad0e27e50e94dbc61727215bfc41766cfc5902"
+ },
+ "burdeos": {
+  "n": 30,
+  "sha256": "58d4f1992e337f325c3b7bd295914c3ac5db8dac24e669bea6df4e1d6856898f"
+ },
+ "palermo": {
+  "n": 77,
+  "sha256": "09089f2a9eb6ae41c928fad0c7abec2aa23cf7965b565b2ea8249c06c28c13ff"
+ },
+ "gante": {
+  "n": 30,
+  "sha256": "7ffccac4f6affbb8a832f714c2e19dfd5a849f4e03ed55b4ace80c6699194c76"
+ },
+ "liubliana": {
+  "n": 58,
+  "sha256": "9bb1f6b46999b3ed0dbb26de2cfbb0ad08ac7f31bfb20b9a7fbaeaad985feb72"
+ },
+ "varsovia": {
+  "n": 120,
+  "sha256": "1cd690eb97802e7b8a16633a3595fd4f501750cfc80711bc7c38657c40a0d9f2"
+ },
+ "hamburgo": {
+  "n": 71,
+  "sha256": "fdc5f21c9daf34d3e846049f0fa9ebf02cdc81f1304a4486b2a7d78eed82c226"
+ },
+ "oslo": {
+  "n": 114,
+  "sha256": "f13a83abb14b41b072626a32c0bb08e3d77f8d7aa4e0396a387b2316f71df6d2"
+ },
+ "helsinki": {
+  "n": 120,
+  "sha256": "5e954a9ce4f5675109f2053f8df10ec6ded88e9548933dcf6489117c2282fc2f"
+ },
+ "malaga": {
+  "n": 30,
+  "sha256": "e9aaf61cb5e9449e0c76abc993394b49eec4953721345bc35c496801e9d1c2a8"
+ },
+ "siena": {
+  "n": 51,
+  "sha256": "26999a125626f50b33c9a27124d409a85ba8f42f7c665ee60e2b0800cedf900d"
+ },
+ "riga": {
+  "n": 75,
+  "sha256": "b7c08a18256ec0c989744329acb3982e8e5011f04a0e72a0f1b876ffe7aa6e00"
+ },
+ "gdansk": {
+  "n": 64,
+  "sha256": "69543a405ff340137280e7a8aaa5b5a8d7c820241ce5b276bc2e0ebb3751c0f9"
+ },
+ "bucarest": {
+  "n": 80,
+  "sha256": "c0fbd3571ad699ea68e2627008b2489c63d4f941e65b91685d31be54f85eb660"
+ },
+ "innsbruck": {
+  "n": 30,
+  "sha256": "ee0fa53f1f8b4c969c7abb274725b5692420c5b99fa9841b657e2ca59a3b3a89"
+ },
+ "marsella": {
+  "n": 41,
+  "sha256": "7191b46b9309b9cc7949a040444dd7c28791da42037361490cc69bc5c85bcff0"
+ },
+ "vilna": {
+  "n": 86,
+  "sha256": "ace481af6ab4ecf37dbb41d762cd19d28778e7dff5683327acac6ea781d88798"
+ },
+ "sarajevo": {
+  "n": 63,
+  "sha256": "95d2bd70e9970d33ba86828405ea1a17cb5dc038a4e090b240a256ff5b0e0d53"
+ },
+ "colonia": {
+  "n": 54,
+  "sha256": "ff556a6dbe5972e3c6ecd7e3c3120ce87e3d146dd2c121f381dcf9b80450467b"
+ },
+ "kotor": {
+  "n": 22,
+  "sha256": "479e11ddd9bdf8fc9db3ccb3b47edda8053c30eeddbf1c439aeba2d66e3ca09b"
+ }
+}
