@@ -1,10 +1,11 @@
 // Descarga los datos abiertos de cada ciudad (Wikidata y OpenStreetMap) y los guarda en raw/.
 // Es la ÚNICA parte del importador que usa internet; el resto trabaja sin red sobre estos archivos (y por eso se puede probar).
-// Uso:  node scripts/importador/descargar.mjs wikidata|osm [id de ciudad …]
+// Uso:  node scripts/importador/descargar.mjs wikidata|clases|osm|osmn [id de ciudad …]
 import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { CIUDADES } from './ciudades.mjs';
 import { TOPS } from './clases.mjs';
 import { candidatos } from './armar.mjs';
+import { consultaNativos } from './nativos.mjs';
 
 // Etapa «clases» ACUMULATIVA: solo se consultan las clases que todavía no se conocen y lo ya conocido no se toca
 // (así, sumar ciudades nuevas no cambia cómo se clasifican los lugares de las ciudades que ya están publicadas).
@@ -137,7 +138,8 @@ async function main() {
   if (etapa === 'wikidata') await wikidata(ciudades);
   else if (etapa === 'clases') await clases(ciudades);
   else if (etapa === 'osm') await osm(ciudades);
-  else { console.log('Uso: node descargar.mjs wikidata|clases|osm [ciudad …]'); process.exit(2); }
+  else if (etapa === 'osmn') await osmn(ciudades);
+  else { console.log('Uso: node descargar.mjs wikidata|clases|osm|osmn [ciudad …]'); process.exit(2); }
 }
 
 async function wikidata(ciudades) {
@@ -216,4 +218,26 @@ async function osm(ciudades) {
     await sleep(5000);
   }
 }
+// Lugares con nombre de OpenStreetMap (etapa 1 del catálogo): para las ciudades chicas donde Wikidata no alcanza. No depende de lo que se haya elegido de Wikidata.
+const ETIQUETAS_NATIVOS = [...ETIQUETAS, 'name:es', 'name:en', 'wikidata', 'heritage', 'natural', 'man_made', 'water', 'religion'];
+async function osmn(ciudades) {
+  console.log('=== OpenStreetMap: lugares con nombre de', ciudades.length, 'ciudades chicas');
+  const total = Date.now() + 14 * 60 * 1000;   // en total no más de 14 minutos
+  for (const c of ciudades) {
+    if (Date.now() > total) { console.log(c.id.padEnd(10), 'sin tiempo: se salta'); continue; }
+    const r = await overpass(consultaNativos(c), Math.min(total, Date.now() + 180 * 1000));
+    if (!r.ok) { console.log(c.id.padEnd(10), 'OpenStreetMap no respondió'); continue; }
+    const items = [];
+    for (const e of r.json.elements || []) {
+      const lat = e.lat !== undefined ? e.lat : e.center && e.center.lat, lng = e.lon !== undefined ? e.lon : e.center && e.center.lon;
+      if (lat === undefined || lng === undefined || !e.tags) continue;
+      const t = {}; for (const k of ETIQUETAS_NATIVOS) if (e.tags[k] !== undefined) t[k] = e.tags[k];
+      items.push({ k: e.type[0] + e.id, t, lat, lng });
+    }
+    writeFileSync(`raw/${c.id}.osmn.json`, JSON.stringify(items));
+    console.log(c.id.padEnd(10), String(items.length).padStart(5), 'elementos con nombre',);
+    await sleep(5000);
+  }
+}
+
 if (process.argv[1] && process.argv[1].endsWith('descargar.mjs')) main().catch(e => { console.error(e); process.exit(1); });

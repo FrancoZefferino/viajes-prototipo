@@ -561,4 +561,57 @@ const ex = f => { try { return f(); } catch (e) { return 'error: ' + e.message; 
   t(CIUDADES.filter(c => c.famaParque !== undefined).every(c => !c.existente && c.famaParque > 0 && c.famaParque < 1), 'famaParque: solo lo traen ciudades nuevas (ninguna de las que ya estaban cambia su selección)');
 }
 
+// ---------- Etapa 1 del catálogo: un nombre de Wikidata con marcas de wiki («[[Cannes]]») sale limpio ----------
+t(limpiarNombre('Iglesia de San Miguel Arcángel, [[Cannes]]', ['Cannes']) === 'Iglesia de San Miguel Arcángel, Cannes', 'limpiarNombre: las marcas [[ ]] de wiki se sacan', limpiarNombre('Iglesia de San Miguel Arcángel, [[Cannes]]', ['Cannes']));
+t(limpiarNombre('Iglesia de San Moisès (Cannes)', ['Cannes']) === 'Iglesia de San Moisès', 'limpiarNombre: (control) la aclaración con la propia ciudad se sigue sacando');
+
+// ---------- Etapa 1 del catálogo: lugares con nombre de OpenStreetMap para las ciudades chicas donde Wikidata no alcanza ----------
+{
+  const { tipoOsm, puntosOsm, nativos, consultaNativos } = await import('../../scripts/importador/nativos.mjs');
+  t(tipoOsm({ tourism: 'museum' }).tipo === 'museo' && tipoOsm({ tourism: 'museum' }).etiqueta === 'Museo', 'OSM nativo: un museo es museo');
+  t(tipoOsm({ historic: 'castle' }).tipo === 'castillo' && tipoOsm({ historic: 'ruins' }).tipo === 'ruinas', 'OSM nativo: castillo y ruinas');
+  t(tipoOsm({ amenity: 'place_of_worship', building: 'cathedral' }).etiqueta === 'Catedral' && tipoOsm({ amenity: 'place_of_worship', building: 'chapel' }).etiqueta === 'Capilla' && tipoOsm({ amenity: 'place_of_worship', religion: 'muslim' }).etiqueta === 'Mezquita', 'OSM nativo: el lugar de culto dice si es catedral, capilla o mezquita');
+  t(tipoOsm({ natural: 'waterfall' }).tipo === 'parque' && tipoOsm({ natural: 'waterfall' }).etiqueta === 'Cascada' && tipoOsm({ tourism: 'viewpoint' }).etiqueta === 'Mirador', 'OSM nativo: cascada y mirador con su nombre propio');
+  t(tipoOsm({ tourism: 'hotel' }) === null && tipoOsm({ shop: 'bakery' }) === null && tipoOsm({}) === null, 'OSM nativo: un hotel, una panadería o nada no son un lugar para visitar');
+  t(puntosOsm({ historic: 'castle' }) === 3 && puntosOsm({ tourism: 'viewpoint' }) === 2 && puntosOsm({ tourism: 'viewpoint', website: 'https://x.test' }) === 3, 'OSM nativo: un castillo vale 3; un mirador solo, 2, y con sitio web, 3');
+  t(puntosOsm({ amenity: 'place_of_worship' }) === 0 && puntosOsm({ amenity: 'place_of_worship', wikidata: 'Q1' }) === 3 && puntosOsm({ amenity: 'place_of_worship', wikipedia: 'it:Duomo', wikidata: 'Q1' }) === 6 && puntosOsm({ amenity: 'place_of_worship', heritage: '2' }) === 2, 'OSM nativo: una iglesia sin más datos no vale nada; con Wikidata, 3; con Wikipedia y Wikidata, 6; solo patrimonio, 2');
+
+  const C = { id: 'zz', nombre: 'Zermatt', lat: 46.0207, lng: 7.7491, km: 6, alias: ['Zermatt'] };
+  const el = (k, t0, lat, lng) => ({ k, t: t0, lat, lng });
+  const items = [
+    el('n1', { name: 'Riffelsee', natural: 'waterfall', wikidata: 'Q672967', 'name:en': 'Riffel Lake' }, 45.99, 7.77),
+    el('w2', { name: 'Chiesa di San Mauro', amenity: 'place_of_worship', building: 'church', wikipedia: 'en:Church of St. Maurice' }, 46.021, 7.749),
+    el('w3', { name: 'Chiesa di San Mauro', amenity: 'place_of_worship', building: 'church', wikidata: 'Q99' }, 46.0211, 7.7491),   // el mismo templo cargado dos veces
+    el('n4', { name: 'Capilla sin nada', amenity: 'place_of_worship' }, 46.02, 7.75),                      // sin Wikipedia, Wikidata ni patrimonio: afuera
+    el('n5', { tourism: 'museum' }, 46.02, 7.75),                                                           // sin nombre: afuera
+    el('n6', { name: 'Gornergrat', 'name:es': 'Gornergrat (mirador)', tourism: 'viewpoint', website: 'https://g.test', opening_hours: 'Mo-Su 08:00-18:00' }, 45.983, 7.785),
+    el('n7', { name: 'Museo ya elegido', tourism: 'museum', wikidata: 'Q15251785' }, 46.0, 7.75),            // ya está en Wikidata (mismo número)
+    el('n8', { name: 'Matterhorn Museum', tourism: 'museum' }, 46.0197, 7.7465),                            // ya elegido por nombre y cercanía
+    el('n9', { name: 'Castillo lejano', historic: 'castle' }, 46.2, 7.75),                                  // a más de 1,15 radios
+    el('n10', { name: 'Excluido a mano', historic: 'castle', wikidata: 'Q777' }, 46.02, 7.75),
+    el('r11', { name: 'Parque sin fama', leisure: 'park' }, 46.02, 7.75),                                   // parque sin Wikipedia ni Wikidata: afuera
+    el('n12', { name: 'Hotel Palace', tourism: 'hotel', wikidata: 'Q5' }, 46.02, 7.75),
+  ];
+  const r = nativos(items, C, { qs: new Set(['Q15251785']), ya: [{ nombre: 'Matterhorn Museum', lat: 46.0198, lng: 7.7466 }], excluir: ['Q777'] });
+  const ids = r.map(x => x.fila.q);
+  t(ids.join() === 'osmn1,osmn6,osmw2', 'OSM nativo: quedan el lago, el mirador y la iglesia (una sola vez), de más a menos puntos', ids);
+  t(r[0].fila.nombre === 'Riffelsee' && r[1].fila.nombre === 'Gornergrat (mirador)', 'OSM nativo: el nombre sale de name:es si hay, y si no de name', r.map(x => x.fila.nombre));
+  t(r[2].fila.en === 'Church of St. Maurice' && r[0].fila.en === null, 'OSM nativo: el artículo de Wikipedia en inglés sirve para la foto; otro idioma o ninguno, sin foto', r.map(x => x.fila.en));
+  t(r[0].tipo === 'parque' && r[0].fila.etiqueta === 'Cascada' && r[2].tipo === 'iglesia' && r[2].fila.etiqueta === 'Iglesia' && r.every(x => x.nativo === true && Array.isArray(x.fila.clases) && x.fila.clases.length === 0 && x.fila.desEs === null), 'OSM nativo: llevan tipo y etiqueta, no tienen clases de Wikidata ni descripción propia');
+  t(r[1].tags.opening_hours === 'Mo-Su 08:00-18:00' && r[0].tags.wikidata === 'Q672967', 'OSM nativo: las etiquetas viajan para sacar el horario y la entrada', r[2].tags);
+  const solo8 = [items.find(i => i.k === 'n8')];
+  t(nativos(solo8, C, {}).length === 1 && nativos(solo8, C, { ya: [{ nombre: 'Matterhorn Museum', lat: 46.0198, lng: 7.7466 }] }).length === 0, 'OSM nativo: sin el lugar ya elegido entra; con él, por nombre y cercanía, no se repite');
+  t(nativos([], C, {}).length === 0 && nativos(null, C, {}).length === 0, 'OSM nativo: sin datos, nada');
+
+  const q = consultaNativos({ ...C, km: 6.5 });
+  t(/\[out:json\]\[timeout:\d+\]/.test(q) && q.includes('around:6500,46.0207,7.7491') && q.includes('out center tags') && q.includes('["wikidata"]') && q.includes('place_of_worship'), 'OSM nativo: la consulta pide lo que tiene nombre alrededor del centro (radio en metros) y trae el centro de las áreas', q.slice(0, 160));
+
+  // el lugar nativo se arma como cualquier otro: horario y entrada de OpenStreetMap, descripción con su etiqueta y un id estable
+  const ciuN = { ...C, fx: 1, moneda: 'EUR' }, CLn = {};
+  const row = aFila({ fila: r[1].fila, tipo: r[1].tipo }, ciuN, CLn, [{ t: r[1].tags, lat: 45.983, lng: 7.785 }]);
+  t(row[0] === 'osmn6' && row[6] === '08:00' && row[7] === '18:00' && !row[12].includes('h') && row[11] === 'Mirador en Zermatt.', 'OSM nativo: se arma con el horario de OpenStreetMap y la descripción con su etiqueta', row);
+  const g = genPlaces([row]);
+  t(g[0].id === 'wd-osmn6' && g[0].cat === 'monumento' && /estimad/.test(g[0].tip), 'OSM nativo: en la app es «wd-osmn6», con su categoría y el aviso de dato estimado', [g[0].id, g[0].cat, g[0].tip]);
+}
+
 done();

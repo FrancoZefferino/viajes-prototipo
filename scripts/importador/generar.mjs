@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { CIUDADES, monedaDe } from './ciudades.mjs';
 import { elegir, fusionar, aFila, tipoDe, TIPOS } from './armar.mjs';
+import { nativos } from './nativos.mjs';
 import { COTIZACION } from '../../src/data/monedas.js';
 
 const arg = (n, def) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : def; };
@@ -30,7 +31,13 @@ for (const c of CIUDADES.filter(x => !quiero.length || quiero.includes(x.id))) {
   // Las ciudades grandes se completan hasta el tope (120) con lo que quedó apenas debajo del piso de idiomas; las chicas, hasta 30 como mínimo.
   // (Se piden de más porque después se sacan los que ya estaban escritos a mano.)
   const minimo = c.tope >= 100 ? c.tope + mano.length : Math.max(0, (c.minimo ?? MINIMO_CIUDAD_CHICA) - mano.length);   // minimo: los pueblos no se rellenan hasta 30
-  const todos = elegir(filas, c, clases, { minimo, hay: 0, excluir: c.excluir, incluir: c.incluir });   // primero todos los candidatos
+  let todos = elegir(filas, c, clases, { minimo, hay: 0, excluir: c.excluir, incluir: c.incluir });   // primero todos los candidatos
+  // Ciudades chicas (osmn: true) donde Wikidata no llega al mínimo: se completa con lugares con nombre de OpenStreetMap (raw/<id>.osmn.json), de más a menos puntos.
+  const natCand = c.osmn && existsSync(`${RAW}/${c.id}.osmn.json`) ? leer(`${c.id}.osmn.json`) : [];
+  const natElegidos = natCand.length && todos.length < minimo
+    ? nativos(natCand, c, { qs: new Set(todos.map(x => x.fila.q)), ya: todos.map(x => x.fila), excluir: c.excluir }).slice(0, minimo - todos.length) : [];
+  for (const x of natElegidos) osm[x.fila.q] = [{ t: x.tags, lat: x.fila.lat, lng: x.fila.lng }];
+  todos = [...todos, ...natElegidos];
   const { nuevos, repetidos } = fusionar(todos, mano);
   const usar = nuevos.slice(0, Math.max(0, c.tope - mano.length));
   const avisos = [];
@@ -42,7 +49,7 @@ for (const c of CIUDADES.filter(x => !quiero.length || quiero.includes(x.id))) {
 
   const porTipo = {}; usar.forEach(x => { porTipo[x.tipo] = (porTipo[x.tipo] || 0) + 1; });
   const conHorario = rows.filter(r => !r[12].includes('h')).length, conPrecio = rows.filter(r => !r[12].includes('p')).length;
-  const corte = usar.length ? usar[usar.length - 1].fila.sl : 0;
+  const deWd = usar.filter(x => !x.nativo), corte = deWd.length ? deWd[deWd.length - 1].fila.sl : 0;
   resumen.push([c.nombre, mano.length, usar.length, mano.length + usar.length, conHorario, conPrecio, corte]);
 
   // para revisar a ojo: lo famoso que se dejó afuera por no ser «visitable» y lo que quedó adentro
@@ -53,12 +60,13 @@ for (const c of CIUDADES.filter(x => !quiero.length || quiero.includes(x.id))) {
     `Moneda: ${ciudad.moneda}${ciudad.moneda === 'EUR' ? '' : ` · precios estimados con 1 € = ${COTIZACION.tasas[ciudad.moneda] || '?'} ${ciudad.moneda} (${COTIZACION.fuente}, ${COTIZACION.fecha}) × nivel de la ciudad ${c.nivel || 1}`}`,
     `Tipos: ${Object.entries(porTipo).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(' · ')}`,
     `Con horario de OpenStreetMap: ${conHorario} · con dato de entrada: ${conPrecio}`,
+    ...(natCand.length ? [`Completado con lugares con nombre de OpenStreetMap: ${usar.filter(x => x.nativo).length} (de ${natCand.length} elementos bajados; entran los que tienen Wikipedia, Wikidata, patrimonio o una etiqueta de turismo)`] : []),
     ...(avisos.length ? [`AVISOS (${avisos.length}): ${avisos.join('; ')}`] : []),
     `Ya estaban escritos a mano (${repetidos.length}): ${repetidos.slice(0, 40).map(x => `${x.fila.nombre} = ${x.con}`).join('; ')}`,
     `Quedan afuera por el tope: ${cortados.map(x => `${x.fila.nombre} (${x.fila.sl})`).join('; ') || '—'}`,
     `Famosos que NO se ofrecen (no son un lugar para visitar): ${sinTipo.map(f => `${f.nombre} (${f.sl})`).join('; ')}`,
     `Nuevos, de más a menos famoso:`,
-    ...usar.map((x, i) => `  ${String(i + 1).padStart(3)}. ${String(x.fila.sl).padStart(3)} ${x.tipo.padEnd(10)} ${rows[i][2]}${rows[i][3] ? '' : '  [sin foto]'}`),
+    ...usar.map((x, i) => `  ${String(i + 1).padStart(3)}. ${x.nativo ? 'osm' : String(x.fila.sl).padStart(3)} ${x.tipo.padEnd(10)} ${rows[i][2]}${rows[i][3] ? '' : '  [sin foto]'}`),
     '');
 }
 console.log('ciudad'.padEnd(11), 'a mano nuevos total  c/horario c/entrada corte');

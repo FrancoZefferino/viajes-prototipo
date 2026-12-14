@@ -62,7 +62,7 @@ t(malos.length === 0, 'datos: todos los lugares tienen categoría, nombre, coord
 // ---------- los importados ----------
 const gen = todos.filter(it => it.id.startsWith('wd-'));
 t(gen.length > 3500, 'importados: se cargaron los de todas las ciudades', gen.length);
-t(gen.every(it => /^wd-Q\d+$/.test(it.id) && /estimad/.test(it.tip) && (it.wiki === null || /^[^ ]+$/.test(it.wiki))), 'importados: id estable de Wikidata, el consejo avisa lo estimado y el artículo no tiene espacios', gen.filter(it => !(/^wd-Q\d+$/.test(it.id) && /estimad/.test(it.tip) && (it.wiki === null || /^[^ ]+$/.test(it.wiki)))).map(it => it.id).slice(0, 5));
+t(gen.every(it => /^wd-(Q\d+|osm[nwr]\d+)$/.test(it.id) && /estimad/.test(it.tip) && (it.wiki === null || /^[^ ]+$/.test(it.wiki))), 'importados: id estable de Wikidata, el consejo avisa lo estimado y el artículo no tiene espacios', gen.filter(it => !(/^wd-Q\d+$/.test(it.id) && /estimad/.test(it.tip) && (it.wiki === null || /^[^ ]+$/.test(it.wiki)))).map(it => it.id).slice(0, 5));
 t(gen.every(it => !/^[A-Za-z ,'-]+ (in|of) [A-Z]/.test(it.desc) || /[ñáéíóú]/.test(it.desc)), 'importados: las descripciones no están en inglés', gen.filter(it => /^[A-Za-z ,'-]+ (in|of) [A-Z]/.test(it.desc) && !/[ñáéíóú]/.test(it.desc)).map(it => it.desc).slice(0, 5));
 
 for (const c of ready) {

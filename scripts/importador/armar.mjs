@@ -39,18 +39,19 @@ export const TIPOS = {
 export const normalizar = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 // «Iglesia de San Moisès (Venecia)» → sin la aclaración cuando es la propia ciudad (en la app ya se sabe de qué ciudad es).
 export function limpiarNombre(nombre, alias = []) {
-  const m = /^(.*\S)\s*\(([^)]+)\)\s*$/.exec(nombre || '');
+  nombre = String(nombre || '').replace(/\[\[|\]\]/g, '');   // a veces la etiqueta de Wikidata trae marcas de wiki: «Iglesia de San Miguel, [[Cannes]]»
+  const m = /^(.*\S)\s*\(([^)]+)\)\s*$/.exec(nombre);
   if (m && alias.some(a => normalizar(a) === normalizar(m[2]))) return m[1];
   return nombre;
 }
 export const mayuscula = s => (s ? s[0].toLocaleUpperCase('es') + s.slice(1) : s);
-const metros = (a, b) => {   // distancia en metros entre dos puntos { lat, lng }
+export const metros = (a, b) => {   // distancia en metros entre dos puntos { lat, lng }
   const R = 6371000, rad = x => (x * Math.PI) / 180;
   const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(h));
 };
-const contiene = (a, b) => {   // ¿un nombre está entero dentro del otro? («gran via» dentro de «gran via y edificio metropolis»)
+export const contiene = (a, b) => {   // ¿un nombre está entero dentro del otro? («gran via» dentro de «gran via y edificio metropolis»)
   const [corto, largo] = a.length <= b.length ? [a, b] : [b, a];
   return corto.length >= 5 && (` ${largo} `).includes(` ${corto} `);
 };
@@ -204,7 +205,7 @@ export function descripcion(fila, tipo, ciudadNombre, clases) {
   }
   const grupo = (GRUPOS.find(([t]) => t === tipo) || [, []])[1];
   const claseEs = (fila.clases || []).map(k => clases[k]).filter(c => c && c.es && (c.tops || []).some(t => grupo.includes(t))).map(c => c.es).sort((a, b) => a.length - b.length)[0];
-  return `${mayuscula(claseEs || TIPOS[tipo].nombre)} en ${ciudadNombre}.`;
+  return `${mayuscula(claseEs || fila.etiqueta || TIPOS[tipo].nombre)} en ${ciudadNombre}.`;   // etiqueta: lo que dice OpenStreetMap que es (Cascada, Mirador…) cuando no hay clase de Wikidata
 }
 
 // ---------- la forma compacta con que se guarda en la app ----------
