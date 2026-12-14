@@ -26,6 +26,9 @@ const PAIS = {
   'Mónaco': [43.68, 43.81, 7.3, 7.6], 'Reino Unido': [49.8, 60.9, -8.7, 1.8], Alemania: [47.2, 55.1, 5.8, 15.1], Bulgaria: [41.2, 44.3, 22.3, 28.7], Eslovaquia: [47.7, 49.7, 16.8, 22.6],
   Francia: [41.3, 51.2, -5.2, 9.6], Austria: [46.3, 49.1, 9.5, 17.2], 'Países Bajos': [50.7, 53.6, 3.3, 7.3], Luxemburgo: [49.4, 50.2, 5.7, 6.6], Serbia: [42.2, 46.2, 18.8, 23.1],
   Albania: [39.6, 42.7, 19.2, 21.1], 'Bélgica': [49.5, 51.55, 2.5, 6.4], 'Bosnia y Herzegovina': [42.55, 45.3, 15.7, 19.65], 'Macedonia del Norte': [40.85, 42.4, 20.45, 23.05],
+  // etapa 3 (v58.11): los países del norte y Letonia, Estonia e Irlanda
+  Noruega: [57.8, 71.3, 4.2, 31.2], Suecia: [55.2, 69.1, 10.9, 24.2], Dinamarca: [54.5, 57.8, 8.0, 15.3], Finlandia: [59.7, 70.2, 19.0, 31.7], Islandia: [63.2, 66.6, -24.6, -13.4],
+  Irlanda: [51.3, 55.5, -10.8, -5.9], Letonia: [55.6, 58.1, 20.9, 28.3], Estonia: [57.4, 59.8, 21.7, 28.3],
 };
 const kmEntre = (a, b) => { const r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLo = (b.lng - a.lng) * r;
   return 12742 * Math.asin(Math.sqrt(Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) ** 2)); };

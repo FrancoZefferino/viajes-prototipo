@@ -184,6 +184,57 @@ export const CIUDADES = [
   { id: 'delft', nombre: 'Delft', lng: 4.3571, lat: 52.0116, km: 2.5, lang: 'nl', alias: ['Delft'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, osmn: true, existente: false, excluir: ['Q16069439'] },   // etapa 2: Wikidata deja 13 de 30, se completa con OpenStreetMap · etapa 2: el viaducto ferroviario se demolió en 2015 al abrirse el túnel de Delft
   { id: 'giethoorn', nombre: 'Giethoorn', lng: 6.078, lat: 52.739, km: 2.5, lang: 'nl', alias: ['Giethoorn'], dl: 3, minSl: 4, tope: 50, minimo: 5, famaParque: 0.8, osmn: true, existente: false, incluir: { Q1025664: 'casco' }, excluir: [] },   // etapa 2: Wikidata deja 0 de 15, se completa con OpenStreetMap · etapa 2: el pueblo y sus canales es lo que se visita; Wikidata lo da como asentamiento · mínimo honesto: el pueblo, 2 molinos y 2 museos; no hay más con nombre
   { id: 'ohrid', nombre: 'Ohrid', lng: 20.8016, lat: 41.1171, km: 3.5, lang: 'en', alias: ['Ohrid', 'Ohrid Macedonia'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, osmn: true, existente: false, nivel: 0.5, excluir: [] },   // etapa 2: Wikidata deja 16 de 30, se completa con OpenStreetMap
+  // Etapa 3 del catálogo (50 ciudades)
+  { id: 'alesund', nombre: 'Ålesund', lng: 6.1549, lat: 62.4722, km: 3, lang: 'nb', alias: ['Ålesund', 'Alesund', 'Aalesund'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.5, excluir: [] },
+  { id: 'tromso', nombre: 'Tromsø', lng: 18.9553, lat: 69.6492, km: 5, lang: 'nb', alias: ['Tromsø', 'Tromso'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.6, excluir: [] },
+  { id: 'stavanger', nombre: 'Stavanger', lng: 5.7331, lat: 58.97, km: 4, lang: 'nb', alias: ['Stavanger'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.6, excluir: [] },
+  { id: 'trondheim', nombre: 'Trondheim', lng: 10.3951, lat: 63.4305, km: 4, lang: 'nb', alias: ['Trondheim'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.5, excluir: [] },
+  { id: 'flam', nombre: 'Flåm', lng: 7.1138, lat: 60.8627, km: 5, lang: 'nb', alias: ['Flåm', 'Flam'], dl: 3, minSl: 4, tope: 50, minimo: 15, famaParque: 0.8, existente: false, nivel: 1.7, excluir: [] },
+  { id: 'gotemburgo', nombre: 'Gotemburgo', lng: 11.9746, lat: 57.7089, km: 5, lang: 'sv', alias: ['Gotemburgo', 'Göteborg', 'Goteborg', 'Gothenburg'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, nivel: 1.3, excluir: [] },
+  { id: 'malmo', nombre: 'Malmö', lng: 13.0038, lat: 55.605, km: 3.5, lang: 'sv', alias: ['Malmö', 'Malmo'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.3, excluir: [] },
+  { id: 'uppsala', nombre: 'Uppsala', lng: 17.6389, lat: 59.8586, km: 3, lang: 'sv', alias: ['Uppsala'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.3, excluir: [] },
+  { id: 'visby', nombre: 'Visby', lng: 18.2948, lat: 57.6348, km: 2.5, lang: 'sv', alias: ['Visby'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.3, excluir: [] },
+  { id: 'aarhus', nombre: 'Aarhus', lng: 10.2039, lat: 56.1629, km: 4.5, lang: 'da', alias: ['Aarhus', 'Århus'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, nivel: 1.4, excluir: [] },
+  { id: 'odense', nombre: 'Odense', lng: 10.3883, lat: 55.3959, km: 3.5, lang: 'da', alias: ['Odense'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.3, excluir: [] },
+  { id: 'roskilde', nombre: 'Roskilde', lng: 12.0803, lat: 55.6415, km: 3, lang: 'da', alias: ['Roskilde'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.3, excluir: [] },
+  { id: 'turku', nombre: 'Turku', lng: 22.2666, lat: 60.4518, km: 3.5, lang: 'fi', alias: ['Turku', 'Åbo'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.1, excluir: [] },
+  { id: 'rovaniemi', nombre: 'Rovaniemi', lng: 25.7294, lat: 66.5039, km: 8, lang: 'fi', alias: ['Rovaniemi'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.2, excluir: [] },
+  { id: 'tampere', nombre: 'Tampere', lng: 23.761, lat: 61.4978, km: 3.5, lang: 'fi', alias: ['Tampere', 'Tammerfors'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.1, excluir: [] },
+  { id: 'akureyri', nombre: 'Akureyri', lng: -18.1262, lat: 65.6885, km: 3.5, lang: 'is', alias: ['Akureyri'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.5, excluir: [] },
+  { id: 'vik', nombre: 'Vík', lng: -19.006, lat: 63.4194, km: 9, lang: 'is', alias: ['Vík', 'Vik', 'Vík í Mýrdal', 'Vik i Myrdal'], dl: 3, minSl: 4, tope: 50, minimo: 15, famaParque: 0.8, existente: false, nivel: 1.5, excluir: [] },
+  { id: 'killarney', nombre: 'Killarney', lng: -9.5044, lat: 52.0599, km: 7, lang: 'en', alias: ['Killarney'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.2, excluir: [] },
+  { id: 'galway', nombre: 'Galway', lng: -9.0568, lat: 53.2707, km: 3, lang: 'en', alias: ['Galway'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.2, excluir: [] },
+  { id: 'cork', nombre: 'Cork', lng: -8.4756, lat: 51.8985, km: 3.5, lang: 'en', alias: ['Cork'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.2, excluir: [] },
+  { id: 'kilkenny', nombre: 'Kilkenny', lng: -7.2448, lat: 52.6541, km: 2.5, lang: 'en', alias: ['Kilkenny'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.2, excluir: [] },
+  { id: 'belfast', nombre: 'Belfast', lng: -5.9301, lat: 54.5973, km: 4.5, lang: 'en', alias: ['Belfast'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, nivel: 1.1, excluir: [] },
+  { id: 'york', nombre: 'York', lng: -1.0873, lat: 53.96, km: 2.5, lang: 'en', alias: ['York'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, nivel: 1.1, excluir: [] },
+  { id: 'brighton', nombre: 'Brighton', lng: -0.1372, lat: 50.8225, km: 3.5, lang: 'en', alias: ['Brighton', 'Brighton and Hove'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.1, excluir: [] },
+  { id: 'canterbury', nombre: 'Canterbury', lng: 1.0789, lat: 51.2802, km: 2.5, lang: 'en', alias: ['Canterbury', 'Cantórbery'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.1, excluir: [] },
+  { id: 'windsor', nombre: 'Windsor', lng: -0.6044, lat: 51.4839, km: 3, lang: 'en', alias: ['Windsor', 'Eton'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.1, excluir: [] },
+  { id: 'stratford', nombre: 'Stratford-upon-Avon', lng: -1.707, lat: 52.1917, km: 3.5, lang: 'en', alias: ['Stratford-upon-Avon', 'Stratford upon Avon', 'Stratford'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.1, excluir: [] },
+  { id: 'cardiff', nombre: 'Cardiff', lng: -3.1791, lat: 51.4816, km: 4, lang: 'en', alias: ['Cardiff', 'Caerdydd'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, nivel: 1.1, excluir: [] },
+  { id: 'inverness', nombre: 'Inverness', lng: -4.2247, lat: 57.4778, km: 4, lang: 'en', alias: ['Inverness'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.1, excluir: [] },
+  { id: 'standrews', nombre: 'St Andrews', lng: -2.7967, lat: 56.3398, km: 2.5, lang: 'en', alias: ['St Andrews', 'Saint Andrews', 'San Andrés'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.1, excluir: [] },
+  { id: 'stirling', nombre: 'Stirling', lng: -3.9369, lat: 56.1165, km: 3.5, lang: 'en', alias: ['Stirling'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, excluir: [] },
+  { id: 'jurmala', nombre: 'Jūrmala', lng: 23.78, lat: 56.97, km: 6, lang: 'lv', alias: ['Jūrmala', 'Jurmala', 'Yurmala'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 0.9, excluir: [] },
+  { id: 'lovaina', nombre: 'Lovaina', lng: 4.7005, lat: 50.8798, km: 3, lang: 'nl', alias: ['Lovaina', 'Leuven', 'Louvain'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, excluir: [] },
+  { id: 'lubeck', nombre: 'Lübeck', lng: 10.6866, lat: 53.8655, km: 3, lang: 'de', alias: ['Lübeck', 'Lubeck'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, excluir: [] },
+  { id: 'potsdam', nombre: 'Potsdam', lng: 13.0645, lat: 52.3906, km: 5.5, lang: 'de', alias: ['Potsdam'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, excluir: [] },
+  { id: 'friburgo', nombre: 'Friburgo de Brisgovia', lng: 7.8421, lat: 47.999, km: 3.5, lang: 'de', alias: ['Friburgo de Brisgovia', 'Friburgo', 'Freiburg', 'Freiburg im Breisgau'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, excluir: [] },
+  { id: 'bamberg', nombre: 'Bamberg', lng: 10.8918, lat: 49.8917, km: 2.5, lang: 'de', alias: ['Bamberg'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 0.9, excluir: [] },
+  { id: 'ratisbona', nombre: 'Ratisbona', lng: 12.1016, lat: 49.0134, km: 2.5, lang: 'de', alias: ['Ratisbona', 'Regensburg'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, excluir: [] },
+  { id: 'wurzburgo', nombre: 'Wurzburgo', lng: 9.9534, lat: 49.7913, km: 3, lang: 'de', alias: ['Wurzburgo', 'Würzburg', 'Wurzburg'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, nivel: 0.9, excluir: [] },
+  { id: 'aquisgran', nombre: 'Aquisgrán', lng: 6.0839, lat: 50.7753, km: 3, lang: 'de', alias: ['Aquisgrán', 'Aquisgran', 'Aachen'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, excluir: [] },
+  { id: 'treveris', nombre: 'Tréveris', lng: 6.6371, lat: 49.7499, km: 3, lang: 'de', alias: ['Tréveris', 'Treveris', 'Trier'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, nivel: 0.9, excluir: [] },
+  { id: 'badenbaden', nombre: 'Baden-Baden', lng: 8.2398, lat: 48.7606, km: 3.5, lang: 'de', alias: ['Baden-Baden', 'Baden Baden'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.1, excluir: [] },
+  { id: 'graz', nombre: 'Graz', lng: 15.4395, lat: 47.0707, km: 3.5, lang: 'de', alias: ['Graz'], dl: 4, minSl: 5, tope: 90, famaParque: 0.8, existente: false, excluir: [] },
+  { id: 'linz', nombre: 'Linz', lng: 14.2858, lat: 48.3069, km: 3.5, lang: 'de', alias: ['Linz'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, excluir: [] },
+  { id: 'melk', nombre: 'Melk', lng: 15.3304, lat: 48.2276, km: 2, lang: 'de', alias: ['Melk'], dl: 3, minSl: 4, tope: 50, minimo: 15, famaParque: 0.8, existente: false, excluir: [] },
+  { id: 'zellamsee', nombre: 'Zell am See', lng: 12.7943, lat: 47.325, km: 4.5, lang: 'de', alias: ['Zell am See', 'Zell'], dl: 3, minSl: 4, tope: 50, minimo: 15, famaParque: 0.8, existente: false, nivel: 1.2, excluir: [] },
+  { id: 'tartu', nombre: 'Tartu', lng: 26.729, lat: 58.378, km: 3, lang: 'et', alias: ['Tartu'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 0.8, excluir: [] },
+  { id: 'grindelwald', nombre: 'Grindelwald', lng: 8.0414, lat: 46.6242, km: 6, lang: 'de', alias: ['Grindelwald'], dl: 3, minSl: 4, tope: 50, minimo: 15, famaParque: 0.8, existente: false, nivel: 1.6, excluir: [] },
+  { id: 'lauterbrunnen', nombre: 'Lauterbrunnen', lng: 7.9091, lat: 46.5934, km: 6, lang: 'de', alias: ['Lauterbrunnen'], dl: 3, minSl: 4, tope: 50, minimo: 15, famaParque: 0.8, existente: false, nivel: 1.6, excluir: [] },
+  { id: 'montreux', nombre: 'Montreux', lng: 6.9114, lat: 46.4312, km: 3.5, lang: 'fr', alias: ['Montreux'], dl: 4, minSl: 5, tope: 50, famaParque: 0.8, existente: false, nivel: 1.6, excluir: [] },
 ];
 
 // Moneda de cada ciudad (v58.7: cada ciudad con la suya, ver src/data/monedas.js). En ella se leen los montos de OpenStreetMap («charge=4000 HUF») y en ella se guardan, tal cual y sin pasarlos a euros.
@@ -203,6 +254,8 @@ const MONEDA = {
   interlaken: { moneda: 'CHF' }, oxford: { moneda: 'GBP' }, glasgow: { moneda: 'GBP' }, ginebra: { moneda: 'CHF' }, bath: { moneda: 'GBP' }, zermatt: { moneda: 'CHF' }, manchester: { moneda: 'GBP' }, liverpool: { moneda: 'GBP' }, belgrado: { moneda: 'RSD' }, berna: { moneda: 'CHF' }, basilea: { moneda: 'CHF' }, cambridge: { moneda: 'GBP' }, tirana: { moneda: 'ALL' },
   // Etapa 2
   mostar: { moneda: 'BAM' }, ohrid: { moneda: 'MKD' },
+  // Etapa 3
+  alesund: { moneda: 'NOK' }, tromso: { moneda: 'NOK' }, stavanger: { moneda: 'NOK' }, trondheim: { moneda: 'NOK' }, flam: { moneda: 'NOK' }, gotemburgo: { moneda: 'SEK' }, malmo: { moneda: 'SEK' }, uppsala: { moneda: 'SEK' }, visby: { moneda: 'SEK' }, aarhus: { moneda: 'DKK' }, odense: { moneda: 'DKK' }, roskilde: { moneda: 'DKK' }, akureyri: { moneda: 'ISK' }, vik: { moneda: 'ISK' }, belfast: { moneda: 'GBP' }, york: { moneda: 'GBP' }, brighton: { moneda: 'GBP' }, canterbury: { moneda: 'GBP' }, windsor: { moneda: 'GBP' }, stratford: { moneda: 'GBP' }, cardiff: { moneda: 'GBP' }, inverness: { moneda: 'GBP' }, standrews: { moneda: 'GBP' }, stirling: { moneda: 'GBP' }, grindelwald: { moneda: 'CHF' }, lauterbrunnen: { moneda: 'CHF' }, montreux: { moneda: 'CHF' },
 };
 // { moneda: la de la ciudad (y la de los montos de OpenStreetMap), fx: cuánto vale 1 € ahí por el nivel de precios de la ciudad = factor de los precios estimados }
 export const monedaDe = c => { const m = MONEDA[c.id] || { moneda: 'EUR' }; return { moneda: m.moneda, fx: (m.fx || COTIZACION.tasas[m.moneda] || 1) * (c.nivel || 1) }; };

@@ -34,7 +34,12 @@ MONEDA_DE = {'londres': '£', 'edimburgo': '£', 'budapest': 'HUF', 'estambul': 
             'interlaken': 'CHF', 'ginebra': 'CHF', 'zermatt': 'CHF', 'berna': 'CHF', 'basilea': 'CHF',
             'oxford': '£', 'glasgow': '£', 'bath': '£', 'manchester': '£', 'liverpool': '£', 'cambridge': '£', 'belgrado': 'RSD', 'tirana': 'ALL',
             # etapa 2 (v58.10): las dos ciudades de moneda propia (las otras 48 van en euros)
-            'mostar': 'BAM', 'ohrid': 'MKD'}
+            'mostar': 'BAM', 'ohrid': 'MKD',
+            # etapa 3 (v58.11): las 27 ciudades fuera del euro (Noruega, Suecia, Dinamarca, Islandia, Reino Unido y Suiza; las otras 23 van en euros)
+            'alesund': 'NOK', 'tromso': 'NOK', 'stavanger': 'NOK', 'trondheim': 'NOK', 'flam': 'NOK',
+            'gotemburgo': 'SEK', 'malmo': 'SEK', 'uppsala': 'SEK', 'visby': 'SEK', 'aarhus': 'DKK', 'odense': 'DKK', 'roskilde': 'DKK', 'akureyri': 'ISK', 'vik': 'ISK',
+            'belfast': '£', 'york': '£', 'brighton': '£', 'canterbury': '£', 'windsor': '£', 'stratford': '£', 'cardiff': '£', 'inverness': '£', 'standrews': '£', 'stirling': '£',
+            'grindelwald': 'CHF', 'lauterbrunnen': 'CHF', 'montreux': 'CHF'}
 SIN_DECIMALES = ('HUF', 'ISK', 'ALL', 'RSD', 'MKD')
 NOMBRE = {i: n for i, n, c in LISTAS_OK}
 tiempos = {}
