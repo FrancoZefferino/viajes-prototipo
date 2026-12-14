@@ -230,9 +230,13 @@ export function aplicarSinDato(row, tipo, aireLibre = false) {
   return r;
 }
 
+// El elemento de OpenStreetMap de donde salen el horario y el cobro de un lugar: el que más etiquetas trae (un mismo lugar puede estar como edificio, como museo y como punto).
+// Lo usan el generador y la auditoría (scripts/dev/auditar-etapa.mjs): así no pueden discrepar sobre qué es «confirmado».
+export const elementoOsm = osm => (osm || []).slice().sort((a, b) => Object.keys(b.t || {}).length - Object.keys(a.t || {}).length)[0];
+
 export function aFila({ fila, tipo, forzado }, ciudad, clases, osm, avisos = null) {
   const T = TIPOS[tipo], est = estimar(tipo, ciudad.fx || 1);
-  const el = (osm || []).slice().sort((a, b) => Object.keys(b.t || {}).length - Object.keys(a.t || {}).length)[0];
+  const el = elementoOsm(osm);
   let { open, close, closed, price } = est, marcas = 'v';
   let h = el && parseHorario(el.t.opening_hours);
   if (h && horarioAbsurdo(h)) {   // B09: un horario que cierra de madrugada es un error de carga: no se usa (se avisa en el informe)

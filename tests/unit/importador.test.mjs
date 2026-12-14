@@ -2,7 +2,7 @@
 import { t, done } from './fakeenv.mjs';
 import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 import { parseHorario, parseCobro } from '../../scripts/importador/horario.mjs';
-import { normalizar, mayuscula, tipoDe, estimar, elegir, fusionar, aFila, descripcion, limpiarNombre, TIPOS } from '../../scripts/importador/armar.mjs';
+import { normalizar, mayuscula, tipoDe, estimar, elegir, fusionar, aFila, descripcion, limpiarNombre, elementoOsm, TIPOS } from '../../scripts/importador/armar.mjs';
 import { genPlaces } from '../../src/data/make.js';
 import { COTIZACION } from '../../src/data/monedas.js';   // v58.7: la cotización de referencia que usan los precios estimados
 import { CAT } from '../support/catalogo.mjs';
@@ -614,6 +614,11 @@ t(limpiarNombre('Iglesia de San Moisès (Cannes)', ['Cannes']) === 'Iglesia de S
   const V = [el('n41', { name: 'La petite Venise', tourism: 'attraction', wikipedia: 'fr:Petite Venise', wikidata: 'Q41' }, 46.0200, 7.7500), el('n42', { name: 'La petite Venise', tourism: 'viewpoint', wikipedia: 'fr:Petite Venise' }, 46.0220, 7.7510)];   // a unos 240 m
   t(nativos(V, C, {}).length === 1 && nativos(V, C, {})[0].fila.q === 'osmn41', 'OSM nativo: dos puntos con el mismo nombre a menos de 600 m son el mismo lugar (queda el de más puntos)', nativos(V, C, {}).map(x => x.fila.q));
   t(nativos([el('n51', { name: 'Plaza Mayor', tourism: 'attraction', wikidata: 'Q51' }, 46.0200, 7.7500), el('n52', { name: 'Plaza Mayor', tourism: 'attraction', wikidata: 'Q52' }, 46.0300, 7.7500)], C, {}).length === 2, 'OSM nativo: el mismo nombre a más de 600 m son lugares distintos');
+
+  // el elemento de OpenStreetMap de donde salen el horario y el cobro: el que más etiquetas trae (lo usan el generador y la auditoría, para que no puedan discrepar)
+  const E3 = [{ t: { building: 'yes' } }, { t: { name: 'Museo', opening_hours: 'Th-Su 14:00-18:00', tourism: 'museum' } }, { t: { name: 'Museo', building: 'yes' } }];
+  t(elementoOsm(E3).t.opening_hours === 'Th-Su 14:00-18:00' && elementoOsm([{ t: { a: '1' } }]).t.a === '1' && elementoOsm([]) === undefined && elementoOsm(null) === undefined && elementoOsm(undefined) === undefined, 'OSM: se usa el elemento con más etiquetas (no el primero) y sin elementos no hay ninguno', elementoOsm(E3));
+  t(E3[0].t.building === 'yes' && E3.length === 3, 'OSM: elegir el elemento no altera la lista original');
 
   // limpieza de la revisión de Amalfi y Taormina: lo que solo trae un nombre y nada que diga que vale la pena (una cueva marina suelta, un auto viejo marcado como ruina)
   t(puntosOsm({ historic: 'ruins' }) < 3 && puntosOsm({ historic: 'archaeological_site' }) < 3 && puntosOsm({ natural: 'cave_entrance' }) < 3, 'OSM nativo: una ruina, un sitio arqueológico o una cueva con solo nombre no alcanzan (puede ser un auto viejo o una cueva marina más)', [puntosOsm({ historic: 'ruins' }), puntosOsm({ natural: 'cave_entrance' })]);
