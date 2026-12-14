@@ -200,7 +200,9 @@ with sync_playwright() as p:
         pg.click('#countrygrid .city:has-text("España")'); pg.wait_for_timeout(300)
         chk(pg.inner_text('#cityask') == '¿Qué ciudad de España vas a visitar?', 'E: tocada España, la pregunta pasa a «¿Qué ciudad de España vas a visitar?»', pg.inner_text('#cityask'))
         cs = vis_c()
-        chk('Madrid' in cs and 'Barcelona' in cs and all(c in ciudades_esp for c in cs) if (ciudades_esp := ['Madrid', 'Barcelona', 'Sevilla', 'Granada', 'Valencia', 'San Sebastián', 'Málaga']) else False, 'E: se ven solo ciudades de España', cs)
+        ciudades_esp = ['Madrid', 'Barcelona', 'Sevilla', 'Granada', 'Valencia', 'San Sebastián', 'Málaga',   # las primeras
+                        'Palma de Mallorca', 'Toledo', 'Córdoba', 'Bilbao', 'Segovia', 'Salamanca', 'Girona', 'Santiago de Compostela', 'Ronda']   # etapa 1 del catálogo (v58.9)
+        chk('Madrid' in cs and 'Barcelona' in cs and sorted(cs) == sorted(ciudades_esp), 'E: se ven solo las ciudades de España (las 16)', cs)
         chk(vis_p() == [], 'E: y ya no se ve ningún país')
         pg.context.close()
 
