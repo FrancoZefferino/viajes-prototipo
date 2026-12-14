@@ -615,6 +615,13 @@ t(limpiarNombre('Iglesia de San Moisès (Cannes)', ['Cannes']) === 'Iglesia de S
   t(nativos(V, C, {}).length === 1 && nativos(V, C, {})[0].fila.q === 'osmn41', 'OSM nativo: dos puntos con el mismo nombre a menos de 600 m son el mismo lugar (queda el de más puntos)', nativos(V, C, {}).map(x => x.fila.q));
   t(nativos([el('n51', { name: 'Plaza Mayor', tourism: 'attraction', wikidata: 'Q51' }, 46.0200, 7.7500), el('n52', { name: 'Plaza Mayor', tourism: 'attraction', wikidata: 'Q52' }, 46.0300, 7.7500)], C, {}).length === 2, 'OSM nativo: el mismo nombre a más de 600 m son lugares distintos');
 
+  // limpieza de la revisión de Amalfi y Taormina: lo que solo trae un nombre y nada que diga que vale la pena (una cueva marina suelta, un auto viejo marcado como ruina)
+  t(puntosOsm({ historic: 'ruins' }) < 3 && puntosOsm({ historic: 'archaeological_site' }) < 3 && puntosOsm({ natural: 'cave_entrance' }) < 3, 'OSM nativo: una ruina, un sitio arqueológico o una cueva con solo nombre no alcanzan (puede ser un auto viejo o una cueva marina más)', [puntosOsm({ historic: 'ruins' }), puntosOsm({ natural: 'cave_entrance' })]);
+  t(puntosOsm({ historic: 'ruins', wikidata: 'Q1' }) >= 3 && puntosOsm({ historic: 'archaeological_site', website: 'https://x.test', opening_hours: 'Mo-Su 09:00-17:00' }) >= 3 && puntosOsm({ natural: 'cave_entrance', wikipedia: 'it:Grotta Azzurra' }) >= 3, 'OSM nativo: las ruinas y las cuevas con Wikipedia, Wikidata, o web y horario sí entran');
+  t(puntosOsm({ natural: 'beach' }) === 3 && puntosOsm({ natural: 'waterfall' }) === 3 && puntosOsm({ historic: 'castle' }) === 3, 'OSM nativo: una playa, una cascada o un castillo con nombre siguen entrando (son lugares que se visitan)');
+  const R = [el('n61', { name: 'Carcassa vecchia auto', historic: 'ruins' }, 46.0210, 7.7495), el('n62', { name: 'Grotta dei Gamberi', natural: 'cave_entrance' }, 46.0211, 7.7496), el('n63', { name: 'Sala dei Cavalieri', historic: 'ruins', wikidata: 'Q63' }, 46.0212, 7.7497), el('n64', { name: 'Playa Chica', natural: 'beach' }, 46.0213, 7.7498)];
+  t(nativos(R, C, {}).map(x => x.fila.q).join() === 'osmn63,osmn64', 'OSM nativo: entran la ruina con Wikidata y la playa; no el auto viejo ni la cueva sin más datos', nativos(R, C, {}).map(x => x.fila.q));
+
   const q = consultaNativos({ ...C, km: 6.5 });
   t(/\[out:json\]\[timeout:\d+\]/.test(q) && q.includes('around:6500,46.0207,7.7491') && q.includes('out center tags') && q.includes('["wikidata"]') && q.includes('place_of_worship'), 'OSM nativo: la consulta pide lo que tiene nombre alrededor del centro (radio en metros) y trae el centro de las áreas', q.slice(0, 160));
 

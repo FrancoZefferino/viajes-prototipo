@@ -6,19 +6,20 @@ import { normalizar, metros, contiene } from './armar.mjs';
 
 // clave, valor, tipo de Belanco, cómo se llama en una frase, puntos propios (cuánto dice por sí sola esa etiqueta; 3 alcanza para entrar)
 // El orden manda: si un elemento tiene varias etiquetas, gana la primera regla que coincide.
+// Base 2 en ruinas, sitios arqueológicos y cuevas: con solo el nombre pueden ser cualquier cosa (un auto viejo marcado como ruina, una cueva marina más); entran con Wikipedia, Wikidata, patrimonio o web.
 const LAGO = t => ['lake', 'reservoir', 'pond', 'lagoon'].includes(t.water);
 const REGLAS = [
   ['tourism', 'museum', 'museo', 'Museo', 3], ['tourism', 'gallery', 'museo', 'Galería de arte', 0],
   ['tourism', 'zoo', 'zoo', 'Zoo', 3], ['tourism', 'aquarium', 'zoo', 'Acuario', 3], ['tourism', 'theme_park', 'parque', 'Parque de atracciones', 3],
   ['historic', 'castle', 'castillo', 'Castillo', 3], ['historic', 'fort', 'castillo', 'Fuerte', 3], ['historic', 'palace', 'palacio', 'Palacio', 3], ['historic', 'manor', 'palacio', 'Casa señorial', 0],
   ['historic', 'citywalls', 'muralla', 'Muralla', 2], ['historic', 'city_gate', 'monumento', 'Puerta de la ciudad', 2],
-  ['historic', 'ruins', 'ruinas', 'Ruinas', 3], ['historic', 'archaeological_site', 'ruinas', 'Sitio arqueológico', 3],
+  ['historic', 'ruins', 'ruinas', 'Ruinas', 2], ['historic', 'archaeological_site', 'ruinas', 'Sitio arqueológico', 2],
   ['historic', 'monastery', 'iglesia', 'Monasterio', 0], ['historic', 'church', 'iglesia', 'Iglesia', 0],
   ['historic', 'tower', 'torre', 'Torre', 0], ['man_made', 'tower', 'torre', 'Torre', 0], ['man_made', 'lighthouse', 'torre', 'Faro', 3], ['man_made', 'windmill', 'monumento', 'Molino', 0],
   ['historic', 'monument', 'monumento', 'Monumento', 0], ['historic', 'memorial', 'monumento', 'Memorial', 0],
   ['amenity', 'place_of_worship', 'iglesia', 'Iglesia', 0],
   ['leisure', 'park', 'parque', 'Parque', 0], ['leisure', 'garden', 'parque', 'Jardín', 0], ['leisure', 'nature_reserve', 'parque', 'Reserva natural', 0],
-  ['natural', 'beach', 'playa', 'Playa', 3], ['natural', 'waterfall', 'parque', 'Cascada', 3], ['natural', 'cave_entrance', 'parque', 'Cueva', 3], ['natural', 'hot_spring', 'parque', 'Fuente termal', 3],
+  ['natural', 'beach', 'playa', 'Playa', 3], ['natural', 'waterfall', 'parque', 'Cascada', 3], ['natural', 'cave_entrance', 'parque', 'Cueva', 2], ['natural', 'hot_spring', 'parque', 'Fuente termal', 3],
   ['natural', 'peak', 'colina', 'Cima', 0], ['natural', 'bay', 'parque', 'Bahía', 0], ['natural', 'glacier', 'parque', 'Glaciar', 0], ['natural', 'water', 'parque', 'Lago', 0, LAGO],
   ['tourism', 'viewpoint', 'monumento', 'Mirador', 2], ['tourism', 'attraction', 'monumento', 'Atracción turística', 2],
 ];

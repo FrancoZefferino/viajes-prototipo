@@ -14,6 +14,8 @@ const dia = (fecha, ids) => Object.fromEntries(ids.split(' ').map(id => [id, { f
 export const FUENTES = {
   ...dia('2026-12-11', 'barcelona berlin lisboa madrid milan munich niza paris praga roma salzburgo venecia viena'),
   ...dia('2026-12-12', 'amsterdam atenas bergen bolonia brujas bruselas bucarest budapest burdeos colonia copenhague cracovia dublin dubrovnik edimburgo estambul estocolmo estrasburgo florencia gante gdansk granada hamburgo helsinki innsbruck kotor lavaleta liubliana londres lucerna lyon malaga marsella napoles oporto oslo palermo reikiavik riga sansebastian sarajevo sevilla siena split tallin valencia varsovia verona vilna zurich'),
+  // Etapa 1 del catálogo: 50 ciudades, de Pisa a Ronda (Wikidata, OpenStreetMap por números y lugares con nombre de OpenStreetMap, todo bajado el 14/12/2026)
+  ...dia('2026-12-14', 'pisa sintra palma santorini toledo interlaken monaco oxford cordoba glasgow ginebra sorrento nuremberg bath bilbao turin sofia bratislava cannes zermatt manchester liverpool hallstatt roterdam heidelberg annecy dresde colmar luxemburgo belgrado rodas lacanea salonica segovia salamanca girona santiago amalfi taormina catania genova bari berna basilea francfort cambridge lahaya utrecht tirana ronda'),
 };
 
 // CAMBIO (v58.7, incidencia B12): las 14 ciudades que pasaron a su propia moneda. Guarda el cambio con el que se pasaron a esa moneda los precios ESTIMADOS por tipo de lugar
