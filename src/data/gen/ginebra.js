@@ -10,7 +10,7 @@ export const GEN = [
 ["Q671822","museo","Museo Ariana","Musée_Ariana",46.2254,6.13884,"10:00","17:00",[1],90,0,"Museo de arte en Ginebra.","v"],
 ["Q667858","museo","Biblioteca Bodmeriana","Bodmer_Library",46.2153,6.1806,"14:00","18:00",[1,2,3],80,15,"Biblioteca y museo suizo.","pv"],
 ["Q683406","museo","Museo Internacional de la Cruz Roja y de la Media Luna Roja","International_Red_Cross_and_Red_Crescent_Museum",46.22722,6.13694,"10:00","17:00",[1],90,15,"Museo en Ginebra.","pv"],
-["Q678043","monumento","Mosquée de Genève","Geneva_Mosque",46.2,6.15,"09:00","18:00",[],30,0,"Mezquita en Ginebra.","hpv"],
+["Q678043","monumento","Mosquée de Genève","Geneva_Mosque",46.22361111,6.12194444,"09:00","18:00",[],30,0,"Mezquita en Ginebra.","hpv"],
 ["Q1094083","monumento","Monument Brunswick","Brunswick_Monument",46.20847,6.14894,"00:00","23:59",[],15,0,"Mausoleo en Ginebra.","hpv"],
 ["Q1955752","museo","Musée d'ethnographie de Genève","Musée_d'ethnographie_de_Genève",46.1978,6.13731,"11:00","18:00",[1],90,0,"Museo etnográfico en Ginebra.","v"],
 ["Q2333715","monumento","Palais Wilson","Palais_Wilson",46.2149,6.151,"09:30","17:30",[],75,13,"Palacio en Ginebra.","hpv"],

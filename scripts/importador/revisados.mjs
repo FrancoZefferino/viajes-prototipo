@@ -10,5 +10,7 @@ export const REVISADOS = {
   Q2344391: 'Stephanskloster (Heidelberg): ruinas (OpenStreetMap: historic=ruins, tourism=attraction)',
   Q5142855: 'Colegio de Fonseca (Salamanca): terminó el colegio mayor en 1780; el edificio sigue en pie y OpenStreetMap trae su horario',
   Q1786069: 'Central de Birsfelden (Basilea): 05:00–22:00 es el horario explícito de OpenStreetMap (paso público sobre la represa del Rin)',
+  // etapa 2 (14/12/2026): la dirección oficial confirma la coordenada guardada
+  Q675617: 'Archivo Literario Suizo (Berna): sigue en Hallwylstrasse 15, en la Biblioteca Nacional junto a la parada Helvetiaplatz (nb.admin.ch); la coordenada guardada está ahí y la que Wikidata trae hoy cae 1 km al oeste. Se consulta con cita (lunes a viernes, 10 a 17)',
   Q547717: 'Goetheturm (Fráncfort): la torre original se quemó en 2017; la nueva, de 2020, está en el mismo lugar y abierta',
 };

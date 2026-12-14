@@ -22,7 +22,7 @@ CITIES_JS = open(REPO + '/src/data/cities.js').read()
 LISTAS = re.findall(r"\{ id: '([a-z]+)',\s+name: '([^']+)',\s+country: '([^']+)',\s+ready: (true|false)", CITIES_JS)
 LISTAS_OK = [(i, n, c) for i, n, c, r in LISTAS if r == 'true']
 def sin_tilde(x): return ''.join(ch for ch in unicodedata.normalize('NFD', x) if unicodedata.category(ch) != 'Mn').lower()
-ORDEN_POPULAR = ['España', 'Italia', 'Francia', 'Portugal', 'Reino Unido', 'Alemania', 'Países Bajos', 'Grecia', 'Turquía', 'Austria', 'Chequia', 'Hungría', 'Suiza', 'Croacia', 'Bélgica', 'Polonia', 'Irlanda', 'Dinamarca', 'Suecia', 'Noruega', 'Islandia', 'Finlandia', 'Malta', 'Eslovenia', 'Estonia', 'Letonia', 'Lituania', 'Rumania', 'Bulgaria', 'Albania', 'Montenegro', 'Eslovaquia', 'Serbia', 'Luxemburgo', 'Mónaco', 'Bosnia y Herzegovina']
+ORDEN_POPULAR = ['España', 'Italia', 'Francia', 'Portugal', 'Reino Unido', 'Alemania', 'Países Bajos', 'Grecia', 'Turquía', 'Austria', 'Chequia', 'Hungría', 'Suiza', 'Croacia', 'Bélgica', 'Polonia', 'Irlanda', 'Dinamarca', 'Suecia', 'Noruega', 'Islandia', 'Finlandia', 'Malta', 'Eslovenia', 'Estonia', 'Letonia', 'Lituania', 'Rumania', 'Bulgaria', 'Albania', 'Montenegro', 'Eslovaquia', 'Serbia', 'Luxemburgo', 'Mónaco', 'Macedonia del Norte', 'Bosnia y Herzegovina']
 _hay = {c for i, n, c in LISTAS_OK}
 PAISES = [p for p in ORDEN_POPULAR if p in _hay] + sorted(_hay - set(ORDEN_POPULAR), key=sin_tilde)   # v58.1: del más al menos visitado (antes, alfabético)
 def ciudades_de(pais): return [n for i, n, c in LISTAS_OK if c == pais]
@@ -139,7 +139,7 @@ with sync_playwright() as p:
             chk(vis_c() == ['Londres'] and vis_p() == [], f'{W} · C: buscar «lon» muestra la ciudad Londres y ningún país', (vis_c(), vis_p()[:3]))
             pg.fill('#citysearch', 'f'); pg.wait_for_timeout(150)
             chk(vis_p() == ['Francia', 'Finlandia'], f'{W} · C: escribir «f» muestra los países Francia y Finlandia', vis_p())
-            chk(vis_c() == ['Florencia', 'Fráncfort', 'Santorini (Fira)'], f'{W} · C: y debajo solo las ciudades cuyo nombre empieza con f (Florencia, Fráncfort, Fira), no las ciudades de Francia', vis_c())
+            chk(vis_c() == ['Florencia', 'Faro', 'Fráncfort', 'Füssen', 'Santorini (Fira)'], f'{W} · C: y debajo solo las ciudades cuyo nombre empieza con f (Florencia, Faro, Fráncfort, Füssen, Fira), no las ciudades de Francia', vis_c())
             chk(pg.evaluate("document.querySelector('#hd_countries').getClientRects().length > 0 && document.querySelector('#hd_cities').getClientRects().length > 0"), f'{W} · C: con las dos listas se ven los títulos «Países» y «Ciudades»')
             chk(pg.evaluate("document.querySelector('#countrygrid').getBoundingClientRect().top < document.querySelector('#citygrid').getBoundingClientRect().top"), f'{W} · C: los países quedan arriba de las ciudades')
             pg.fill('#citysearch', 'fr'); pg.wait_for_timeout(150)

@@ -6,7 +6,7 @@ export const GEN = [
 ["Q201902","monumento","Mole Antonelliana","Mole_Antonelliana",45.06898,7.69324,"10:00","19:00",[],40,5,"Edificio emblemático de Turín.","hpv"],
 ["Q19829","monumento","Palacio Carignano","Palazzo_Carignano",45.06901,7.68559,"10:00","17:00",[1],75,8,"Residencia real de la Casa de Saboya en Turín.","pv"],
 ["Q19826","monumento","Palacio Madama","Palazzo_Madama,_Turin",45.07094,7.68578,"10:00","18:00",[2],75,8,"Residencia real de la Casa de Saboya en Turín.","pv"],
-["Q19830","monumento","Castillo del Valentino","Castello_del_Valentino",45.05379,7.68482,"09:30","17:30",[],75,8,"Residencia real de la Casa de Saboya en Turín.","hpv"],
+["Q19830","monumento","Castillo del Valentino","Castello_del_Valentino",45.05403,7.6868677,"09:30","17:30",[],75,8,"Residencia real de la Casa de Saboya en Turín.","hpv"],
 ["Q2245152","museo","Galleria Sabauda","Galleria_Sabauda",45.07412,7.68618,"10:00","19:00",[],90,9,"Museo de arte en Turín.","pv"],
 ["Q19874","museo","Museo Nacional del Cine de Turín","National_Museum_of_Cinema",45.06954,7.69323,"09:00","19:00",[2],90,9,"Museo de Turín, Italia.","pv"],
 ["Q657635","monumento","Iglesia de San Lorenzo","San_Lorenzo,_Turin",45.07211,7.68483,"09:00","18:00",[],30,0,"Iglesia en Turín.","hpv"],
