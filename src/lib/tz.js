@@ -15,7 +15,21 @@ export const TZ = { paris: 'Europe/Paris', roma: 'Europe/Rome', londres: 'Europe
   burdeos: 'Europe/Paris', palermo: 'Europe/Rome', gante: 'Europe/Brussels', liubliana: 'Europe/Ljubljana', varsovia: 'Europe/Warsaw', hamburgo: 'Europe/Berlin',
   oslo: 'Europe/Oslo', helsinki: 'Europe/Helsinki', malaga: 'Europe/Madrid', siena: 'Europe/Rome', riga: 'Europe/Riga', gdansk: 'Europe/Warsaw',
   bucarest: 'Europe/Bucharest', innsbruck: 'Europe/Vienna', marsella: 'Europe/Paris', vilna: 'Europe/Vilnius', sarajevo: 'Europe/Sarajevo', colonia: 'Europe/Berlin',
-  kotor: 'Europe/Podgorica' };
+  kotor: 'Europe/Podgorica',
+  // Etapa 1 · 50 ciudades más
+  pisa: 'Europe/Rome', sintra: 'Europe/Lisbon', palma: 'Europe/Madrid', santorini: 'Europe/Athens',
+  toledo: 'Europe/Madrid', interlaken: 'Europe/Zurich', monaco: 'Europe/Monaco', oxford: 'Europe/London',
+  cordoba: 'Europe/Madrid', glasgow: 'Europe/London', ginebra: 'Europe/Zurich', sorrento: 'Europe/Rome',
+  nuremberg: 'Europe/Berlin', bath: 'Europe/London', bilbao: 'Europe/Madrid', turin: 'Europe/Rome',
+  sofia: 'Europe/Sofia', bratislava: 'Europe/Bratislava', cannes: 'Europe/Paris', zermatt: 'Europe/Zurich',
+  manchester: 'Europe/London', liverpool: 'Europe/London', hallstatt: 'Europe/Vienna', roterdam: 'Europe/Amsterdam',
+  heidelberg: 'Europe/Berlin', annecy: 'Europe/Paris', dresde: 'Europe/Berlin', colmar: 'Europe/Paris',
+  luxemburgo: 'Europe/Luxembourg', belgrado: 'Europe/Belgrade', rodas: 'Europe/Athens', lacanea: 'Europe/Athens',
+  salonica: 'Europe/Athens', segovia: 'Europe/Madrid', salamanca: 'Europe/Madrid', girona: 'Europe/Madrid',
+  santiago: 'Europe/Madrid', amalfi: 'Europe/Rome', taormina: 'Europe/Rome', catania: 'Europe/Rome',
+  genova: 'Europe/Rome', bari: 'Europe/Rome', berna: 'Europe/Zurich', basilea: 'Europe/Zurich',
+  francfort: 'Europe/Berlin', cambridge: 'Europe/London', lahaya: 'Europe/Amsterdam', utrecht: 'Europe/Amsterdam',
+  tirana: 'Europe/Tirane', ronda: 'Europe/Madrid' };
 export const tzOf = city => TZ[city] || null;
 const pad = n => String(n).padStart(2, '0');
 const DTF = {};

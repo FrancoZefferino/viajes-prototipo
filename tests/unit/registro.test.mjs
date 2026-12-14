@@ -3,6 +3,7 @@ import { t, done } from './fakeenv.mjs';
 import { readFileSync } from 'node:fs';
 import * as D from '../../src/data/index.js';
 import { rawOf, readyIds, cargarTodo } from '../../scripts/ciudades-fuente.mjs';
+import { CAT } from '../support/catalogo.mjs';
 
 const HASH = JSON.parse(readFileSync(new URL('./fixtures/items-hash-0B.json', import.meta.url), 'utf8'));
 const mi = (id, city) => ({ id, city, cat: 'parque', name: 'Mi parque', lat: 40.4, lng: -3.7 });
@@ -38,7 +39,7 @@ t(!D.BY_ID.uaaa && D.cityItems('madrid').length === HASH.madrid.n, 'y se saca si
 // 5 · todas
 await cargarTodo();
 const ids = readyIds();
-t(ids.length === 63 && D.loadedIds().length === 63 && ids.every(D.isLoaded), 'cargarTodo() deja las 63 ciudades cargadas', [ids.length, D.loadedIds().length]);
+t(ids.length === CAT.ciudades && D.loadedIds().length === CAT.ciudades && ids.every(D.isLoaded), `cargarTodo() deja las ${CAT.ciudades} ciudades cargadas`, [ids.length, D.loadedIds().length]);
 t(D.CITY_ID === 'paris' && D.ITEMS.length === HASH.paris.n, 'y la ciudad actual es París, como siempre');
 t(ids.every(id => D.cityItems(id).length === HASH[id].n), 'cada ciudad tiene la cantidad de lugares de la v58.7');
 D.setCityData('roma');

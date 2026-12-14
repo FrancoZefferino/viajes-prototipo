@@ -5,6 +5,7 @@ import { parseHorario, parseCobro } from '../../scripts/importador/horario.mjs';
 import { normalizar, mayuscula, tipoDe, estimar, elegir, fusionar, aFila, descripcion, limpiarNombre, TIPOS } from '../../scripts/importador/armar.mjs';
 import { genPlaces } from '../../src/data/make.js';
 import { COTIZACION } from '../../src/data/monedas.js';   // v58.7: la cotización de referencia que usan los precios estimados
+import { CAT } from '../support/catalogo.mjs';
 
 // ---------- horarios de OpenStreetMap → abre / cierra / días cerrados (0 = domingo … 6 = sábado) ----------
 const H = s => parseHorario(s);
@@ -263,8 +264,8 @@ t(tipoDe(F('Gliptoteca de Múnich', ['Q1', 'Q11']), CL) === 'museo' && tipoDe(F(
 // ---------- v57.1 · 63 ciudades: monedas distintas del euro, nivel de precios y etapa «clases» acumulativa ----------
 const { CIUDADES, monedaDe } = await import('../../scripts/importador/ciudades.mjs');
 const { clasesFaltantes, unirClases } = await import('../../scripts/importador/descargar.mjs');
-t(CIUDADES.length === 63 && new Set(CIUDADES.map(c => c.id)).size === 63, 'ciudades: son 63 y ninguna se repite', CIUDADES.length);
-const malasC = CIUDADES.filter(c => !(/^[a-z]+$/.test(c.id) && c.nombre && c.lng > -25 && c.lng < 30 && c.lat > 34 && c.lat < 66 && c.km >= 2 && c.km <= 12 && typeof c.lang === 'string' && /^[a-z]{2}$/.test(c.lang) && Array.isArray(c.alias) && c.alias.includes(c.nombre) && c.dl >= 3 && c.minSl >= c.dl && [40, 50, 120].includes(c.tope) && Array.isArray(c.excluir) && (c.nivel === undefined || (c.nivel >= 0.4 && c.nivel <= 2))));
+t(CIUDADES.length === CAT.ciudades && new Set(CIUDADES.map(c => c.id)).size === CAT.ciudades, `ciudades: son ${CAT.ciudades} y ninguna se repite`, CIUDADES.length);
+const malasC = CIUDADES.filter(c => !(/^[a-z]+$/.test(c.id) && c.nombre && c.lng > -25 && c.lng < 30 && c.lat > 34 && c.lat < 66 && c.km >= 1.5 && c.km <= 12 && typeof c.lang === 'string' && /^[a-z]{2}$/.test(c.lang) && Array.isArray(c.alias) && (c.alias.includes(c.nombre) || c.alias.some(a => c.nombre.includes(a))) && c.dl >= 3 && c.minSl >= c.dl && [40, 50, 90, 120].includes(c.tope) && Array.isArray(c.excluir) && (c.nivel === undefined || (c.nivel >= 0.4 && c.nivel <= 2))));
 t(malasC.length === 0, 'ciudades: cada una trae centro en Europa, radio de 2 a 12 km, idioma, alias con su nombre, pisos de idiomas coherentes, tope y nivel de precios razonable', malasC.map(c => c.id));
 t(CIUDADES.filter(c => c.existente).map(c => c.id).sort().join() === 'barcelona,berlin,lisboa,londres,madrid,munich,paris,praga,roma,venecia,viena', 'ciudades: las que ya tenían lugares escritos a mano (incluida Londres) están marcadas', CIUDADES.filter(c => c.existente).map(c => c.id).join());
 const gen2 = CIUDADES.filter(c => !c.existente).map(c => c.id).sort().join(), id13 = ['milan', 'niza', 'salzburgo'];

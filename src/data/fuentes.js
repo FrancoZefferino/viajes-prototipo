@@ -26,6 +26,11 @@ export const CAMBIO = {
   bergen: bce('NOK', 10.726), oslo: bce('NOK', 10.726), reikiavik: bce('ISK', 136.8),
   lucerna: bce('CHF', 0.9297), zurich: bce('CHF', 0.9297), bucarest: bce('RON', 5.3491),
   sarajevo: { moneda: 'BAM', tasa: 1.95583, fecha: '2026-12-11', fuente: 'Cambio fijo por ley (consejo monetario de Bosnia y Herzegovina)' },
+  // Etapa 1 del catálogo: las ciudades de libra y de franco suizo (BCE, 11/12/2026) y las dos monedas que el BCE no publica (banco central de cada país)
+  oxford: bce('GBP', 0.83505), glasgow: bce('GBP', 0.83505), bath: bce('GBP', 0.83505), manchester: bce('GBP', 0.83505), liverpool: bce('GBP', 0.83505), cambridge: bce('GBP', 0.83505),
+  interlaken: bce('CHF', 0.9297), ginebra: bce('CHF', 0.9297), zermatt: bce('CHF', 0.9297), berna: bce('CHF', 0.9297), basilea: bce('CHF', 0.9297),
+  tirana: { moneda: 'ALL', tasa: 90.72, fecha: '2026-11-11', fuente: 'Banka e Shqipërisë (tipo de cambio oficial)' },
+  belgrado: { moneda: 'RSD', tasa: 117.4948, fecha: '2026-10-05', fuente: 'Narodna banka Srbije (tipo de cambio oficial medio)' },
 };
 
 export const VERIFICADO = {};

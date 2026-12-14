@@ -2,6 +2,7 @@
 // los importados después de los escritos a mano en cada categoría, y el armado automático anda en cada ciudad (también las nuevas).
 import { t, done } from './fakeenv.mjs';
 import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
+import { CAT } from '../support/catalogo.mjs';
 const D = await import('../../src/data/index.js');
 const { CITIES } = await import('../../src/data/cities.js');
 const { TZ } = await import('../../src/lib/tz.js');
@@ -14,8 +15,8 @@ const km = (a, b) => { const R = 6371, r = x => x * Math.PI / 180, h = Math.sin(
 const HM = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 t(['milan', 'niza', 'salzburgo'].every(id => ready.some(c => c.id === id)), 'ciudades: Milán, Niza y Salzburgo están en la lista');
-t(ready.length === 63, 'ciudades: hay 63 listas (14 de antes + 49 nuevas; Londres ya estaba escrita a mano)', ready.length);
-t(CIUDADES.length === 63 && CIUDADES.every(c => ready.some(r => r.id === c.id)), 'ciudades: las 63 del importador están todas en la lista de la app', CIUDADES.filter(c => !ready.some(r => r.id === c.id)).map(c => c.id));
+t(ready.length === CAT.ciudades, `ciudades: hay ${CAT.ciudades} listas (63 hasta la v58.8 y las de cada etapa del catálogo)`, ready.length);
+t(CIUDADES.length === CAT.ciudades && CIUDADES.every(c => ready.some(r => r.id === c.id)), 'ciudades: las del importador están todas en la lista de la app', CIUDADES.filter(c => !ready.some(r => r.id === c.id)).map(c => c.id));
 t(ready.every(c => D.cityItems(c.id).length >= 12), 'ciudades: todas tienen datos cargados (ninguna lista vacía que caiga en París)', ready.filter(c => D.cityItems(c.id).length < 12).map(c => c.id));
 t(ready.every(c => TZ[c.id]), 'ciudades: todas tienen su zona horaria', ready.filter(c => !TZ[c.id]).map(c => c.id));
 t(ready.every(c => c.center && c.viewbox && c.cc && c.wikiWord && c.blurb), 'ciudades: todas tienen centro, caja de búsqueda, país, palabra de Wikipedia y descripción', ready.filter(c => !(c.center && c.viewbox && c.cc && c.wikiWord && c.blurb)).map(c => c.id));
@@ -60,7 +61,7 @@ t(malos.length === 0, 'datos: todos los lugares tienen categoría, nombre, coord
 
 // ---------- los importados ----------
 const gen = todos.filter(it => it.id.startsWith('wd-'));
-t(gen.length > 3500, 'importados: se cargaron los de las 63 ciudades', gen.length);
+t(gen.length > 3500, 'importados: se cargaron los de todas las ciudades', gen.length);
 t(gen.every(it => /^wd-Q\d+$/.test(it.id) && /estimad/.test(it.tip) && (it.wiki === null || /^[^ ]+$/.test(it.wiki))), 'importados: id estable de Wikidata, el consejo avisa lo estimado y el artículo no tiene espacios', gen.filter(it => !(/^wd-Q\d+$/.test(it.id) && /estimad/.test(it.tip) && (it.wiki === null || /^[^ ]+$/.test(it.wiki)))).map(it => it.id).slice(0, 5));
 t(gen.every(it => !/^[A-Za-z ,'-]+ (in|of) [A-Z]/.test(it.desc) || /[ñáéíóú]/.test(it.desc)), 'importados: las descripciones no están en inglés', gen.filter(it => /^[A-Za-z ,'-]+ (in|of) [A-Z]/.test(it.desc) && !/[ñáéíóú]/.test(it.desc)).map(it => it.desc).slice(0, 5));
 

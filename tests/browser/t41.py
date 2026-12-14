@@ -3,6 +3,7 @@ import sys, json, re, subprocess; sys.path.insert(0, '/tmp/h8')
 from h import *
 from playwright.sync_api import sync_playwright
 REPO = '/home/claude/viajes-prototipo'
+CAT = json.load(open(REPO + '/tests/support/catalogo.json'))   # cuántas ciudades y países trae el catálogo publicado
 OK = lambda m: print('OK  ', m)
 def FAIL(m): print('FALLA', m)
 def chk(c, m, x=None): (OK if c else FAIL)(m + ('' if c or x is None else '  >>> ' + str(x)[:300]))
@@ -39,7 +40,7 @@ with sync_playwright() as p:
     # ---------- A. el selector de ciudades con buscador ----------
     @sec('A · buscador del selector')
     def _():
-        chk(TOTAL == 63 and len(NUEVAS) == 50, f'A: la lista tiene {TOTAL} ciudades listas, 50 de ellas nuevas en la v57.1', (TOTAL, len(NUEVAS)))
+        chk(TOTAL == CAT['ciudades'] and len(NUEVAS) == 50, f'A: la lista tiene {TOTAL} ciudades listas, 50 de ellas nuevas en la v57.1', (TOTAL, len(NUEVAS)))
         for W in (390, 1280):
             pg, errs = mk(b, W, 844 if W < 600 else 800, W < 600)
             setup(pg, 'paris', '2027-03-10', '2027-03-13')

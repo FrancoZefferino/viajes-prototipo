@@ -7,6 +7,7 @@ export const COUNTRY_RANK = [
   'España', 'Italia', 'Francia', 'Portugal', 'Reino Unido', 'Alemania', 'Países Bajos', 'Grecia', 'Turquía', 'Austria',
   'Chequia', 'Hungría', 'Suiza', 'Croacia', 'Bélgica', 'Polonia', 'Irlanda', 'Dinamarca', 'Suecia', 'Noruega',
   'Islandia', 'Finlandia', 'Malta', 'Eslovenia', 'Estonia', 'Letonia', 'Lituania', 'Rumania', 'Montenegro', 'Bosnia y Herzegovina',
+  'Eslovaquia', 'Bulgaria', 'Luxemburgo', 'Serbia', 'Mónaco', 'Albania',   // etapa 1 del catálogo
 ];
 const rankOf = name => { const i = COUNTRY_RANK.indexOf(name); return i < 0 ? COUNTRY_RANK.length : i; };
 const porPais = (a, b) => rankOf(a) - rankOf(b) || a.localeCompare(b, 'es');

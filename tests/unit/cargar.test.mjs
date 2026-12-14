@@ -3,6 +3,7 @@ import { t, done } from './fakeenv.mjs';
 import * as D from '../../src/data/index.js';
 import { rawOf } from '../../scripts/ciudades-fuente.mjs';
 import { stateCities, unknownCities, setLoader, ensureCities, allLoaded, readyIds, browserLoader } from '../../src/data/cargar.js';
+import { CAT } from '../support/catalogo.mjs';
 
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const espera = ms => new Promise(r => setTimeout(r, ms));
@@ -58,7 +59,7 @@ t(eq(r.ok, ['oporto', 'amsterdam', 'florencia']), 'el resultado respeta el orden
 
 t(allLoaded() === false, 'allLoaded: todavía faltan ciudades');
 r = await ensureCities(readyIds());
-t(readyIds().length === 63 && r.failed.length === 0 && r.unknown.length === 0 && allLoaded() && D.loadedIds().length === 63, 'ensureCities(readyIds()) deja las 63 ciudades cargadas');
+t(readyIds().length === CAT.ciudades && r.failed.length === 0 && r.unknown.length === 0 && allLoaded() && D.loadedIds().length === CAT.ciudades, `ensureCities(readyIds()) deja las ${CAT.ciudades} ciudades cargadas`);
 
 // ---------- el cargador del navegador (con un document de mentira) ----------
 const RAW = { mano: [], gen: [], walks: [] };

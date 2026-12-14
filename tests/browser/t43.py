@@ -3,6 +3,7 @@
 import sys, json, re; sys.path.insert(0, '/tmp/h8')
 from h import *
 from playwright.sync_api import sync_playwright
+CAT = json.load(open('/home/claude/viajes-prototipo/tests/support/catalogo.json'))   # cuántas ciudades y países trae el catálogo publicado
 OK = lambda m: print('OK  ', m)
 def FAIL(m): print('FALLA', m)
 def chk(c, m, x=None): (OK if c else FAIL)(m + ('' if c or x is None else '  >>> ' + str(x)[:300]))
@@ -106,7 +107,7 @@ with sync_playwright() as p:
     # ---------- C. elegir ciudad: primero los países; al tocar uno se ven sus ciudades ----------
     @sec('C · selector por países')
     def _():
-        chk(len(LISTAS_OK) == 63 and len(PAISES) == 30, f'C: (control) hay {len(LISTAS_OK)} ciudades en {len(PAISES)} países', (len(LISTAS_OK), len(PAISES)))
+        chk(len(LISTAS_OK) == CAT['ciudades'] and len(PAISES) == CAT['paises'], f'C: (control) hay {len(LISTAS_OK)} ciudades en {len(PAISES)} países', (len(LISTAS_OK), len(PAISES)))
         for W in (390, 1280):
             pg, errs = mk(b, W, 844 if W < 600 else 800, W < 600)
             setup(pg, 'paris', '2027-03-10', '2027-03-13')

@@ -4,6 +4,7 @@ import { store, t, done } from './fakeenv.mjs';
 import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { CAT } from '../support/catalogo.mjs';
 
 const M = await import('../../src/data/monedas.js').catch(e => ({ _error: String(e.message || e) }));
 const { CITIES, getCity } = await import('../../src/data/cities.js');
@@ -55,10 +56,11 @@ t(mH === 'HUF 2.700' && mI === 'ISK 3.000', 'B1: money() con la moneda de la ciu
 t(mE === '€ 9,00' && mL === '£ 45,50' && mK === 'Kč 250,00', 'B2: …y Roma, Londres y Praga se ven exactamente como antes', [mE, mL, mK]);
 
 // ---------------------------------------------------------------- C · las ciudades
-const NOEURO = { londres: 'GBP', edimburgo: 'GBP', praga: 'CZK', budapest: 'HUF', estambul: 'TRY', copenhague: 'DKK', estocolmo: 'SEK', cracovia: 'PLN', varsovia: 'PLN', gdansk: 'PLN', bergen: 'NOK', oslo: 'NOK', reikiavik: 'ISK', lucerna: 'CHF', zurich: 'CHF', bucarest: 'RON', sarajevo: 'BAM' };
+const NOEURO = { londres: 'GBP', edimburgo: 'GBP', praga: 'CZK', budapest: 'HUF', estambul: 'TRY', copenhague: 'DKK', estocolmo: 'SEK', cracovia: 'PLN', varsovia: 'PLN', gdansk: 'PLN', bergen: 'NOK', oslo: 'NOK', reikiavik: 'ISK', lucerna: 'CHF', zurich: 'CHF', bucarest: 'RON', sarajevo: 'BAM',
+  oxford: 'GBP', glasgow: 'GBP', bath: 'GBP', manchester: 'GBP', liverpool: 'GBP', cambridge: 'GBP', interlaken: 'CHF', ginebra: 'CHF', zermatt: 'CHF', berna: 'CHF', basilea: 'CHF', tirana: 'ALL', belgrado: 'RSD' };   // las de la etapa 1 del catálogo van al final
 const listas = CITIES.filter(c => c.ready);
 const isoDe = c => (M.isoOf ? M.isoOf(c.cur, null) : null);
-t(listas.length === 63, 'C0: (control) hay 63 ciudades listas', listas.length);
+t(listas.length === CAT.ciudades, `C0: (control) hay ${CAT.ciudades} ciudades listas`, listas.length);
 t(Object.entries(NOEURO).every(([id, iso]) => isoDe(getCity(id)) === iso), 'C1: las 17 ciudades que no usan euro tienen su moneda (14 pasan de € a la suya: Budapest, Estambul, Copenhague, Estocolmo, Cracovia, Varsovia, Gdansk, Bergen, Oslo, Reikiavik, Lucerna, Zúrich, Bucarest, Sarajevo)', Object.entries(NOEURO).filter(([id, iso]) => isoDe(getCity(id)) !== iso).map(([id]) => id + ':' + getCity(id).cur));
 t(listas.filter(c => !NOEURO[c.id]).every(c => c.cur === '€'), 'C2: las otras 46 siguen en euros', listas.filter(c => !NOEURO[c.id] && c.cur !== '€').map(c => c.id + ':' + c.cur));
 t(listas.every(c => M.tokenOf && M.tokenOf(isoDe(c)) === c.cur), 'C3: la moneda de cada ciudad está escrita como la tabla manda (símbolo de siempre o código ISO)');
@@ -67,7 +69,7 @@ t(Object.entries(NOEURO).filter(([id]) => !['londres', 'edimburgo', 'praga'].inc
 {
   const ids = new Set(listas.map(c => c.id));
   const cr = imp.CIUDADES.filter(c => ids.has(c.id));
-  t(cr.length === 63 && cr.every(c => imp.monedaDe(c).moneda === isoDe(getCity(c.id))), 'C7: el importador y la app usan la misma moneda para cada una de las 63 ciudades', cr.filter(c => imp.monedaDe(c).moneda !== isoDe(getCity(c.id))).map(c => c.id));
+  t(cr.length === CAT.ciudades && cr.every(c => imp.monedaDe(c).moneda === isoDe(getCity(c.id))), 'C7: el importador y la app usan la misma moneda para cada ciudad', cr.filter(c => imp.monedaDe(c).moneda !== isoDe(getCity(c.id))).map(c => c.id));
 }
 
 // ---------------------------------------------------------------- D · los datos de las 14 ciudades regeneradas
@@ -113,7 +115,7 @@ t(['budapest', 'estambul', 'oslo', 'reikiavik', 'zurich', 'sarajevo'].every(id =
 {
   const nivelOk = Object.keys(NOEURO).filter(id => !['londres', 'edimburgo', 'praga'].includes(id)).every(id => { const c = CAMBIO && CAMBIO[id]; return c && c.moneda === NOEURO[id] && typeof c.tasa === 'number' && c.tasa > 0 && /^\d{4}-\d{2}-\d{2}$/.test(c.fecha) && typeof c.fuente === 'string' && c.fuente.length > 8; });
   t(nivelOk, 'D12: cada ciudad que pasó a su moneda guarda el cambio con el que se estimaron sus precios: moneda, cotización, fecha y fuente (B12)', CAMBIO && Object.keys(CAMBIO));
-  t(CAMBIO && Object.keys(CAMBIO).length === 14 && Object.keys(CAMBIO).every(id => FUENTES[id]), 'D13: son 14 y todas tienen también su fecha de datos');
+  t(CAMBIO && Object.keys(CAMBIO).length === Object.keys(NOEURO).length - 3 && Object.keys(CAMBIO).every(id => FUENTES[id]), 'D13: hay una por cada ciudad que no usa euro (menos Londres, Edimburgo y Praga, que ya traían el suyo) y todas tienen también su fecha de datos');
 }
 
 // ---------------------------------------------------------------- E · cotizaciones y presupuesto (budget.js)
