@@ -1,13 +1,13 @@
-// v58.8 · Carga por ciudad: los datos de las ciudades son exactamente los de la v58.7.
+// v58.8 · Carga por ciudad: los datos de las ciudades son exactamente los de la v58.7 (y, desde la etapa 1 del catálogo, los guardados de cada etapa).
 // Ningún id desaparece ni cambia de ciudad, ningún id se repite entre ciudades y cada ciudad tiene la misma huella.
-// (Los archivos de comparación salen de scripts/ids-fixture.mjs, generados con el código de la v58.7.)
+// (Los archivos de comparación salen de scripts/ids-fixture.mjs: la base se generó con el código de la v58.7 y cada etapa suma el suyo con --etapa N.)
 import { t, done } from './fakeenv.mjs';
 import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CITIES } from '../../src/data/cities.js';
 import { BY_ID, cityItems } from '../../src/data/index.js';
-import { sha } from '../../scripts/ids-fixture.mjs';
+import { sha, cargarBase } from '../../scripts/ids-fixture.mjs';
 import { PLACES as P_PARIS } from '../../src/data/places.js';
 import { WALKS as W_PARIS } from '../../src/data/walks.js';
 import { PLACES as P_ROMA, WALKS as W_ROMA } from '../../src/data/roma.js';
@@ -21,39 +21,46 @@ import * as VIENA from '../../src/data/viena.js';
 import * as LISBOA from '../../src/data/lisboa.js';
 import * as MUNICH from '../../src/data/munich.js';
 
-const leer = n => JSON.parse(readFileSync(new URL('./fixtures/' + n, import.meta.url), 'utf8'));
-const IDS = leer('ids-v587.json'), HASH = leer('items-hash-0B.json');
+// La base guardada: las 63 ciudades de la v58.7 (ids-v587.json, items-hash-0B.json) y, por cada etapa del catálogo, las ciudades que se sumaron (etapa-N.json)
+// y los lugares que se agregaron a ciudades que ya existían (ej. Viena, etapa 1). Todo lo demás tiene que seguir igual.
+const { base, agregadas } = cargarBase();
 const listas = CITIES.filter(c => c.ready).map(c => c.id);
+const extra = c => new Set(agregadas[c] || []);
+const sinAgregados = c => cityItems(c).filter(i => !extra(c).has(i.id));
+const deLa587 = Object.values(base).filter(b => b.desde === '58.7').length;
 
-t(Object.keys(IDS).length === 63 && Object.keys(HASH).length === 63, 'hay 63 ciudades en los archivos de comparación', [Object.keys(IDS).length, Object.keys(HASH).length]);
-t(JSON.stringify([...listas].sort()) === JSON.stringify(Object.keys(IDS).sort()), 'las ciudades listas de cities.js son las mismas que las de la v58.7 (ninguna se perdió ni se agregó sola)', listas.filter(x => !IDS[x]));
+t(deLa587 === 63, 'la base de la v58.7 tiene las 63 ciudades', deLa587);
+t(JSON.stringify([...listas].sort()) === JSON.stringify(Object.keys(base).sort()), 'las ciudades listas de cities.js son las de la base guardada (v58.7 y las etapas): ninguna se perdió ni se agregó sola', [listas.filter(x => !base[x]), Object.keys(base).filter(x => !listas.includes(x))].map(l => l.slice(0, 6)));
 
-// (a) todo id de la v58.7 sigue existiendo, en la misma ciudad y en el mismo orden
-let faltan = [], otraCiudad = [], orden = [];
-for (const [ciudad, ids] of Object.entries(IDS)) {
-  for (const id of ids) {
+// (a) todo id guardado sigue existiendo, en la misma ciudad y en el mismo orden; lo único nuevo es lo que cada etapa declaró como agregado
+let faltan = [], otraCiudad = [], orden = [], agregadoMal = [];
+for (const [ciudad, b] of Object.entries(base)) {
+  for (const id of b.ids) {
     if (!BY_ID[id]) faltan.push(id);
     else if (BY_ID[id].city !== ciudad) otraCiudad.push([id, BY_ID[id].city, ciudad]);
   }
-  if (JSON.stringify(cityItems(ciudad).map(i => i.id)) !== JSON.stringify(ids)) orden.push(ciudad);
+  if (JSON.stringify(sinAgregados(ciudad).map(i => i.id)) !== JSON.stringify(b.ids)) orden.push(ciudad);
+  for (const id of extra(ciudad)) if (!BY_ID[id] || BY_ID[id].city !== ciudad) agregadoMal.push(id);
 }
-t(faltan.length === 0, 'ningún id de la v58.7 desapareció', faltan.slice(0, 5));
+t(faltan.length === 0, 'ningún id guardado desapareció', faltan.slice(0, 5));
 t(otraCiudad.length === 0, 'ningún id cambió de ciudad', otraCiudad.slice(0, 5));
-t(orden.length === 0, 'cada ciudad tiene los mismos lugares y caminatas, en el mismo orden', orden.slice(0, 5));
+t(orden.length === 0, 'cada ciudad tiene los mismos lugares y caminatas, en el mismo orden (más, a lo sumo, lo que una etapa declaró agregado)', orden.slice(0, 5));
+t(agregadoMal.length === 0, 'lo que una etapa declaró agregado a una ciudad que ya existía está en esa ciudad', agregadoMal.slice(0, 5));
 
 // (b) ningún id se repite entre ciudades
 const visto = new Map(), repetidos = [];
 for (const c of listas) for (const it of cityItems(c)) { if (visto.has(it.id)) repetidos.push([it.id, visto.get(it.id), c]); else visto.set(it.id, c); }
 t(repetidos.length === 0, 'ningún id se repite entre ciudades', repetidos.slice(0, 5));
-t(visto.size === Object.values(IDS).reduce((a, l) => a + l.length, 0), 'la cantidad total de lugares es la de la v58.7 (4966)', visto.size);
+const total = Object.values(base).reduce((a, b) => a + b.ids.length, 0) + Object.values(agregadas).reduce((a, l) => a + l.length, 0);
+t(visto.size === total, 'la cantidad total de lugares es la de la base guardada más lo declarado agregado (' + total + ')', visto.size);
 
-// (c) la huella de cada ciudad (n y sha256 de los lugares ya armados) es la de la v58.7
+// (c) la huella de cada ciudad (n y sha256 de los lugares ya armados, sin lo agregado después) es la guardada: lo que ya existía no cambió ni un dato
 const huellas = [];
 for (const c of listas) {
-  const items = cityItems(c), h = HASH[c];
+  const items = sinAgregados(c), h = base[c];
   if (!h || items.length !== h.n || sha(JSON.stringify(items)) !== h.sha256) huellas.push(c);
 }
-t(huellas.length === 0, 'los datos de cada ciudad tienen la misma huella que en la v58.7', huellas.slice(0, 8));
+t(huellas.length === 0, 'los datos de cada ciudad tienen la misma huella que los guardados', huellas.slice(0, 8));
 
 // (d) lo escrito a mano y lo importado se puede guardar como datos puros (JSON) y volver a leer igual: así se puede bajar como archivo
 const MANO = { paris: [P_PARIS, W_PARIS], roma: [P_ROMA, W_ROMA], londres: [P_LONDRES, W_LONDRES], madrid: [MADRID.PLACES, MADRID.WALKS], barcelona: [BARCELONA.PLACES, BARCELONA.WALKS], venecia: [VENECIA.PLACES, VENECIA.WALKS], berlin: [BERLIN.PLACES, BERLIN.WALKS], praga: [PRAGA.PLACES, PRAGA.WALKS], viena: [VIENA.PLACES, VIENA.WALKS], lisboa: [LISBOA.PLACES, LISBOA.WALKS], munich: [MUNICH.PLACES, MUNICH.WALKS] };
@@ -62,6 +69,6 @@ const noPuro = Object.entries(MANO).filter(([, [p, w]]) => !puro(p) || !puro(w))
 t(Object.keys(MANO).length === 11 && noPuro.length === 0, 'las 11 ciudades escritas a mano son datos puros: sobreviven a JSON sin cambiar', noPuro);
 const noPuroGen = [];
 for (const c of listas) { const { GEN } = await import(`../../src/data/gen/${c}.js`); if (!Array.isArray(GEN) || !puro(GEN)) noPuroGen.push(c); }
-t(noPuroGen.length === 0, 'lo importado de las 63 ciudades también es dato puro', noPuroGen);
+t(noPuroGen.length === 0, 'lo importado de todas las ciudades también es dato puro', noPuroGen);
 
 done();

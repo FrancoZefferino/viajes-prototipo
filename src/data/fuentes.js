@@ -14,6 +14,8 @@ const dia = (fecha, ids) => Object.fromEntries(ids.split(' ').map(id => [id, { f
 export const FUENTES = {
   ...dia('2026-12-11', 'barcelona berlin lisboa madrid milan munich niza paris praga roma salzburgo venecia viena'),
   ...dia('2026-12-12', 'amsterdam atenas bergen bolonia brujas bruselas bucarest budapest burdeos colonia copenhague cracovia dublin dubrovnik edimburgo estambul estocolmo estrasburgo florencia gante gdansk granada hamburgo helsinki innsbruck kotor lavaleta liubliana londres lucerna lyon malaga marsella napoles oporto oslo palermo reikiavik riga sansebastian sarajevo sevilla siena split tallin valencia varsovia verona vilna zurich'),
+  // Etapa 1 del catálogo: 50 ciudades, de Pisa a Ronda (Wikidata, OpenStreetMap por números y lugares con nombre de OpenStreetMap, todo bajado el 14/12/2026)
+  ...dia('2026-12-14', 'pisa sintra palma santorini toledo interlaken monaco oxford cordoba glasgow ginebra sorrento nuremberg bath bilbao turin sofia bratislava cannes zermatt manchester liverpool hallstatt roterdam heidelberg annecy dresde colmar luxemburgo belgrado rodas lacanea salonica segovia salamanca girona santiago amalfi taormina catania genova bari berna basilea francfort cambridge lahaya utrecht tirana ronda'),
 };
 
 // CAMBIO (v58.7, incidencia B12): las 14 ciudades que pasaron a su propia moneda. Guarda el cambio con el que se pasaron a esa moneda los precios ESTIMADOS por tipo de lugar
@@ -26,6 +28,14 @@ export const CAMBIO = {
   bergen: bce('NOK', 10.726), oslo: bce('NOK', 10.726), reikiavik: bce('ISK', 136.8),
   lucerna: bce('CHF', 0.9297), zurich: bce('CHF', 0.9297), bucarest: bce('RON', 5.3491),
   sarajevo: { moneda: 'BAM', tasa: 1.95583, fecha: '2026-12-11', fuente: 'Cambio fijo por ley (consejo monetario de Bosnia y Herzegovina)' },
+  // Etapa 1 del catálogo: las ciudades de libra y de franco suizo (BCE, 11/12/2026) y las dos monedas que el BCE no publica (banco central de cada país)
+  oxford: bce('GBP', 0.83505), glasgow: bce('GBP', 0.83505), bath: bce('GBP', 0.83505), manchester: bce('GBP', 0.83505), liverpool: bce('GBP', 0.83505), cambridge: bce('GBP', 0.83505),
+  interlaken: bce('CHF', 0.9297), ginebra: bce('CHF', 0.9297), zermatt: bce('CHF', 0.9297), berna: bce('CHF', 0.9297), basilea: bce('CHF', 0.9297),
+  tirana: { moneda: 'ALL', tasa: 90.72, fecha: '2026-11-11', fuente: 'Banka e Shqipërisë (tipo de cambio oficial)' },
+  belgrado: { moneda: 'RSD', tasa: 117.4948, fecha: '2026-10-05', fuente: 'Narodna banka Srbije (tipo de cambio oficial medio)' },
 };
 
-export const VERIFICADO = {};
+// Lo que alguien verificó a mano contra una fuente oficial, con su fecha: { fuente, fecha, horario?: true, precio?: true }
+export const VERIFICADO = {
+  'vi-burggarten': { fuente: 'Turismo de Viena (wien.info), horario de noviembre a febrero', fecha: '2026-12-14', horario: true },
+};

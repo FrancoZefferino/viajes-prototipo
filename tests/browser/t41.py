@@ -1,8 +1,10 @@
 # v57.1 · 50 ciudades más: selector con buscador (63 ciudades) y, en cada ciudad nueva, mapa, ficha con aviso, moneda, plan automático y velocidad.
+# tiempo-maximo: 7200   (recorre todas las ciudades una por una, unos 15 s cada una: con 250 ciudades son más de 60 minutos)
 import sys, json, re, subprocess; sys.path.insert(0, '/tmp/h8')
 from h import *
 from playwright.sync_api import sync_playwright
 REPO = '/home/claude/viajes-prototipo'
+CAT = json.load(open(REPO + '/tests/support/catalogo.json'))   # cuántas ciudades y países trae el catálogo publicado
 OK = lambda m: print('OK  ', m)
 def FAIL(m): print('FALLA', m)
 def chk(c, m, x=None): (OK if c else FAIL)(m + ('' if c or x is None else '  >>> ' + str(x)[:300]))
@@ -27,11 +29,17 @@ LISTAS = re.findall(r"\{ id: '([a-z]+)',\s+name: '([^']+)',\s+country: '([^']+)'
 LISTAS_OK = [(i, n, c) for i, n, c, r in LISTAS if r == 'true']
 VIEJAS13 = ['madrid', 'barcelona', 'berlin', 'munich', 'roma', 'milan', 'venecia', 'lisboa', 'paris', 'niza', 'praga', 'viena', 'salzburgo']
 NUEVAS = [i for i, n, c in LISTAS_OK if i not in VIEJAS13]
-MONEDA_DE = {'londres': '£', 'edimburgo': '£', 'budapest': 'HUF', 'estambul': 'TRY', 'copenhague': 'DKK', 'estocolmo': 'SEK', 'cracovia': 'PLN', 'varsovia': 'PLN', 'gdansk': 'PLN', 'bergen': 'NOK', 'oslo': 'NOK', 'reikiavik': 'ISK', 'lucerna': 'CHF', 'zurich': 'CHF', 'bucarest': 'RON', 'sarajevo': 'BAM'}
-SIN_DECIMALES = ('HUF', 'ISK')
+MONEDA_DE = {'londres': '£', 'edimburgo': '£', 'budapest': 'HUF', 'estambul': 'TRY', 'copenhague': 'DKK', 'estocolmo': 'SEK', 'cracovia': 'PLN', 'varsovia': 'PLN', 'gdansk': 'PLN', 'bergen': 'NOK', 'oslo': 'NOK', 'reikiavik': 'ISK', 'lucerna': 'CHF', 'zurich': 'CHF', 'bucarest': 'RON', 'sarajevo': 'BAM',
+            # etapa 1 del catálogo (v58.9): las ciudades de Suiza y del Reino Unido, y las de dinar serbio y lek albanés (las demás van en euros; Bulgaria ya usa el euro)
+            'interlaken': 'CHF', 'ginebra': 'CHF', 'zermatt': 'CHF', 'berna': 'CHF', 'basilea': 'CHF',
+            'oxford': '£', 'glasgow': '£', 'bath': '£', 'manchester': '£', 'liverpool': '£', 'cambridge': '£', 'belgrado': 'RSD', 'tirana': 'ALL'}
+SIN_DECIMALES = ('HUF', 'ISK', 'ALL', 'RSD')
 NOMBRE = {i: n for i, n, c in LISTAS_OK}
 tiempos = {}
 TOTAL = len(LISTAS_OK)
+# Una ciudad chica con su propio «minimo» en el importador (Zermatt 16, Santorini 20, Hallstatt 20…) se mide con ese piso y no con 20: son los lugares que tienen sentido, no se rellena.
+MINIMO_DE = {i: int(m) for i, m in re.findall(r"\{ id: '([a-z]+)',[^\n]*?\bminimo: (\d+)", open(REPO + '/scripts/importador/ciudades.mjs').read())}
+PISO = lambda city: min(20, MINIMO_DE.get(city, 20))
 
 with sync_playwright() as p:
     b = browser(p)
@@ -39,7 +47,7 @@ with sync_playwright() as p:
     # ---------- A. el selector de ciudades con buscador ----------
     @sec('A · buscador del selector')
     def _():
-        chk(TOTAL == 63 and len(NUEVAS) == 50, f'A: la lista tiene {TOTAL} ciudades listas, 50 de ellas nuevas en la v57.1', (TOTAL, len(NUEVAS)))
+        chk(TOTAL == CAT['ciudades'] and len(NUEVAS) == TOTAL - len(VIEJAS13), f'A: la lista tiene {TOTAL} ciudades listas ({len(VIEJAS13)} de las primeras y {len(NUEVAS)} más)', (TOTAL, len(NUEVAS)))
         for W in (390, 1280):
             pg, errs = mk(b, W, 844 if W < 600 else 800, W < 600)
             setup(pg, 'paris', '2027-03-10', '2027-03-13')
@@ -111,7 +119,7 @@ with sync_playwright() as p:
             setup(pg, city, '2027-03-10', '2027-03-13')
             nom = NOMBRE.get(city, city)
             sym = MONEDA_DE.get(city, '€')   # v58.7: cada ciudad con su moneda (antes se suponía euro, salvo Londres y Edimburgo)
-            chk(len(rows) >= 20, f'{city} · B: el archivo de datos tiene {len(rows)} lugares importados (≥ 20)')
+            chk(len(rows) >= PISO(city), f'{city} · B: el archivo de datos tiene {len(rows)} lugares importados (≥ {PISO(city)})')
             n_mk = pg.evaluate("document.querySelectorAll('.mk').length")
             chk(n_mk >= min(40, len(rows) // 2), f'{city} · B: el mapa dibuja {n_mk} marcadores', n_mk)
             nombre_ciudad = pg.evaluate("document.querySelector('[data-cityname]') ? document.querySelector('[data-cityname]').innerText.trim() : ''")
@@ -147,8 +155,9 @@ with sync_playwright() as p:
                     precios = [x.replace('\xa0', ' ') for x in pg.evaluate("[...document.querySelectorAll('#modal .offer .price')].map(e => e.textContent.trim())")]
                     forma = r'^' + re.escape(sym) + (r' [\d.]+$' if sym in SIN_DECIMALES else r' \d+,\d{2}$')   # HUF e ISK no llevan decimales; las demás, coma decimal
                     chk(len(precios) >= 3 and all(re.match(forma, x) for x in precios), f'{city} · B: las ofertas de «{r[2]}» se ven en {sym}' + ('' if sym in SIN_DECIMALES else ' con coma decimal'), precios)
-                    otras = [x for x in ('€', '£', 'Kč', 'US$', 'HUF', 'TRY', 'DKK', 'SEK', 'NOK', 'ISK', 'PLN', 'CHF', 'RON', 'BAM') if x != sym]
-                    chk(not [x for x in otras if x in t], f'{city} · B: el comparador no mezcla monedas', t[:200])
+                    otras = [x for x in ('€', '£', 'Kč', 'US$', 'HUF', 'TRY', 'DKK', 'SEK', 'NOK', 'ISK', 'PLN', 'CHF', 'RON', 'BAM', 'ALL', 'RSD') if x != sym]
+                    mezcladas = [x for x in otras if re.search(r'(?<![A-Za-z])' + re.escape(x) + r'(?![A-Za-z])', t)]
+                    chk(not mezcladas, f'{city} · B: el comparador no mezcla monedas', (mezcladas, t[:200]))
                 pg.evaluate("App.close()"); pg.wait_for_timeout(300)
             ms = pg.evaluate("(() => { const a = performance.now(); App.filter('museo'); const b = performance.now(); App.filter('museo'); const c = performance.now(); return [b - a, c - b]; })()")
             tiempos[city] = max(ms)
@@ -162,7 +171,7 @@ with sync_playwright() as p:
             ids = {a['id'] for a in st['assign']}
             chk(len(ids) == len(st['assign']), f'{city} · B: ningún lugar se repite en el plan')
             n_wd = len([i for i in ids if i.startswith('wd-')])
-            chk(n_wd >= 1 if len(rows) >= 20 else True, f'{city} · B: el plan usa {n_wd} lugares importados de {len(ids)}')
+            chk(n_wd >= 1 if len(rows) >= PISO(city) else True, f'{city} · B: el plan usa {n_wd} lugares importados de {len(ids)}')
             chk(not errs, f'{city} · B: sin errores de página', errs[:3])
             pg.close()
 

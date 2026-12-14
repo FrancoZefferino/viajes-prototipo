@@ -34,10 +34,15 @@ def pick_city(pg, nombre, pais):
     """v58: el selector de ciudades empieza por los países: se toca el país y después la ciudad (si ya está abierto el país, se toca la ciudad)."""
     if pg.evaluate("(() => { const g = document.querySelector('#countrygrid'); return !!g && g.getClientRects().length > 0; })()"):
         pg.click(f'#countrygrid [data-country="{pais}"]'); pg.wait_for_timeout(250)
-    pg.click(f'#citygrid .city.ready:has-text("{nombre}")')
+    pg.click(f'#citygrid .city.ready:has(b:text-is("{nombre}"))')   # el nombre exacto: «Roma» también está en el texto de «Segovia» («acueducto romano»)
 
 def explore_city(pg, nombre, pais):
     """v58: «Explorar una ciudad» (sin viaje) también empieza por los países: se toca el país y después la ciudad."""
     if pg.evaluate("(() => { const g = document.querySelector('#countrylist'); return !!g && g.getClientRects().length > 0; })()"):
         pg.click(f'#countrylist [data-country="{pais}"]'); pg.wait_for_timeout(250)
-    pg.click(f'#citylist .legrow:has-text("{nombre}")')
+    pg.click(f'#citylist .legrow:has(b:text-is("{nombre}"))')
+
+def app_version():
+    """v58.9: la versión que declara el código (src/version.js). Las pruebas no la repiten a mano: así no hay que tocarlas en cada versión."""
+    import re
+    return re.search(r"APP_VERSION\s*=\s*'([^']+)'", open('/home/claude/viajes-prototipo/src/version.js', encoding='utf-8').read()).group(1)

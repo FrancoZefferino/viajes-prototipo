@@ -77,7 +77,12 @@ const suma = T.reduce((a, c) => ({ lugares: a.lugares + c.resumen.lugares, hs: a
 t(suma.lugares === listas.reduce((n, c) => n + E.resumenCiudad(D.cityItems(c.id)).lugares, 0), 'C8: la suma de lugares de las ciudades es la que cuenta la app', suma);
 t(T.length > 0 && suma.hc + suma.he + suma.hs + suma.hm === suma.lugares, 'C9: confirmado + estimado + sin dato + manual = todos los lugares con horario', suma);
 t(typeof txt === 'string' && txt.includes(suma.lugares.toLocaleString('es-UY')), 'C10: el informe dice cuántos lugares hay en total', suma.lugares);
-t(suma.hs >= 150 && suma.hs <= 300, 'C11: hay entre 150 y 300 horarios «sin dato» en todo el catálogo (hoy son 209)', suma.hs);
+// C11: la guarda de siempre (150 a 300) vale para las 63 ciudades de la v58.7; las que se sumaron después se miden por proporción (un «sin dato» es un teatro o un monumento sin horario en OpenStreetMap)
+const V587 = JSON.parse(readFileSync(new URL('./fixtures/ids-v587.json', import.meta.url), 'utf8'));
+const hsViejas = T.filter(c => V587[c.id]).reduce((n, c) => n + c.resumen.horario.sinDato, 0);
+const nuevasT = T.filter(c => !V587[c.id]), hsNuevas = nuevasT.reduce((n, c) => n + c.resumen.horario.sinDato, 0), lugaresNuevas = nuevasT.reduce((n, c) => n + c.resumen.lugares, 0);
+t(hsViejas >= 150 && hsViejas <= 300 && hsViejas + hsNuevas === suma.hs, 'C11: hay entre 150 y 300 horarios «sin dato» en las ciudades de la v58.7 (hoy son 209)', [hsViejas, hsNuevas, suma.hs]);
+t(hsNuevas <= Math.ceil(lugaresNuevas * 0.08), 'C11b: en las ciudades nuevas los horarios «sin dato» no pasan del 8 % de sus lugares', [hsNuevas, lugaresNuevas]);
 const listados = (txt.match(/Sin horario conocido \((\d+)\)/g) || []).map(s => +s.match(/\((\d+)\)/)[1]).reduce((a, b) => a + b, 0);
 t(T.length > 0 && listados === suma.hs, 'C12: las listas «Sin horario conocido» suman los mismos horarios sin dato', [listados, suma.hs]);
 t(typeof txt === 'string' && txt.includes('Datos del 11/12/2026') && txt.includes('Datos del 12/12/2026'), 'C13: cada ciudad dice la fecha de sus datos (11/12 las 13 primeras, 12/12 las otras 50)');

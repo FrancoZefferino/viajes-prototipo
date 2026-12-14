@@ -1,6 +1,7 @@
 import sys, json, re, subprocess, os, time, shutil; sys.path.insert(0,'/tmp/h8')
 from playwright.sync_api import sync_playwright
 # v45 · Sin conexión (incidencias 21, 22, 23, 24) con service worker REAL
+# tiempo-maximo: 1800   (desde la v58.9 abre una por una todas las ciudades que sumaron las etapas del catálogo)
 DOCS = os.environ.get('DOCS', '/home/claude/viajes-prototipo/docs')
 OLD = '/tmp/h8/docs_old30'
 PORT = 5251; BASE = f'http://localhost:{PORT}'
@@ -271,6 +272,70 @@ with sync_playwright() as p:
     pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(500)
     chk('Jerónimos' in pg.evaluate("document.querySelector('#pbody').innerText") and dlg_text(pg) == '', 'v58.8: con internet, «Reintentar» abre el viaje a Lisboa', dlg_text(pg))
     chk(waitfor(pg, "caches.open('et:/:ciudades-v1').then(c => c.keys()).then(k => k.some(r => r.url.includes('/ciudades/lisboa.')))", 10), 'v58.8: y Lisboa queda guardada', ents(pg, CIT))
+    pg.close(); ctx.close()
+    # ======================= v58.9 · las ciudades nuevas de la etapa 1 del catálogo también quedan guardadas y se abren sin internet =======================
+    start(); ctl(docs=DOCS)
+    ctx = newctx(b); pg = ctx.new_page(); errs = []; attach(pg, errs)
+    pg.goto(BASE + '/'); pg.wait_for_selector('#pbody')
+    chk(waitfor(pg, "navigator.serviceWorker.controller !== null"), 'v58.9: el service worker controla la página')
+    pg.evaluate("(j) => localStorage.setItem('viajes-v4', j)", trip_json('toledo', 'wd-Q1123180'))
+    pg.reload(); pg.wait_for_selector('#pbody')
+    chk(waitfor(pg, "caches.open('et:/:ciudades-v1').then(c => c.keys()).then(k => k.some(r => r.url.includes('/ciudades/toledo.')))", 15), 'v58.9: Toledo (ciudad nueva), la del viaje, queda guardada', ents(pg, CIT))
+    chk(not waitfor(pg, "caches.open('et:/:ciudades-v1').then(c => c.keys()).then(k => k.some(r => r.url.includes('/ciudades/pisa.')))", 2), 'v58.9: las ciudades que no son de tus viajes no se guardan de más', ents(pg, CIT))
+    pg.wait_for_timeout(800)
+    stop(); pg.reload(); pg.wait_for_timeout(3500)
+    pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(500)
+    chk('Catedral de Toledo' in pg.evaluate("document.querySelector('#pbody').innerText") and dlg_text(pg) == '', 'v58.9: SIN INTERNET: el viaje a Toledo abre con su itinerario y sin avisos', [dlg_text(pg)])
+    chk(not [e for e in errs if 'PAGEERR' in e], 'v58.9: sin errores de página (Toledo sin internet)', errs[:2])
+    # una ciudad nueva que nunca se guardó (y sin internet): aviso claro; con internet, «Reintentar» la abre y la guarda
+    pg.evaluate("(j) => localStorage.setItem('viajes-v4', j)", trip_json('pisa', 'wd-Q39054'))
+    pg.reload(); pg.wait_for_timeout(3500)
+    d = dlg_text(pg)
+    chk('No pude bajar los datos de Pisa' in d and 'Reintentar' in d, 'v58.9: SIN INTERNET y sin la ciudad guardada: aviso claro con «Reintentar» (Pisa)', d)
+    chk(pg.evaluate("localStorage.getItem('viajes-v4')").count('wd-Q39054') == 1, 'v58.9: el viaje guardado a Pisa queda intacto')
+    start(); ctl(docs=DOCS)
+    pg.evaluate("App.tab('home')"); pg.wait_for_timeout(200)
+    pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(200)
+    if dlg_text(pg) == '':
+        pg.reload(); pg.wait_for_timeout(3000)
+    pg.click('#dlgYes'); pg.wait_for_timeout(2500)
+    pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(500)
+    chk('Torre de Pisa' in pg.evaluate("document.querySelector('#pbody').innerText") and dlg_text(pg) == '', 'v58.9: con internet, «Reintentar» abre el viaje a Pisa', dlg_text(pg))
+    chk(waitfor(pg, "caches.open('et:/:ciudades-v1').then(c => c.keys()).then(k => k.some(r => r.url.includes('/ciudades/pisa.')))", 10), 'v58.9: y Pisa queda guardada', ents(pg, CIT))
+    chk(not [e for e in errs if 'PAGEERR' in e], 'v58.9: sin errores de página (Pisa)', errs[:2])
+    pg.close(); ctx.close()
+    # ======================= v58.9 · todas las ciudades que trajeron las etapas del catálogo: con su viaje quedan guardadas y se abren sin internet, una por una =======================
+    import glob
+    ETAPAS = {}
+    for f in sorted(glob.glob('/home/claude/viajes-prototipo/tests/unit/fixtures/etapa-*.json')): ETAPAS.update(json.load(open(f))['ciudades'])
+    def primero(city):   # (id, nombre) del primer lugar de la ciudad: el más famoso de su archivo de datos
+        pid = ETAPAS[city]['ids'][0]
+        out = subprocess.run(['node', '-e', f"import('/home/claude/viajes-prototipo/src/data/gen/{city}.js').then(m => console.log(JSON.stringify(m.GEN.find(f => f[0] === '{pid[3:]}')))) "], capture_output=True, text=True).stdout
+        return pid, json.loads(out)[2]
+    PRIMERO = {c: primero(c) for c in ETAPAS}
+    start(); ctl(docs=DOCS)
+    ctx = newctx(b); pg = ctx.new_page(); errs = []; attach(pg, errs)
+    pg.goto(BASE + '/'); pg.wait_for_selector('#pbody')
+    chk(waitfor(pg, "navigator.serviceWorker.controller !== null"), f'v58.9 · {len(PRIMERO)} ciudades nuevas: el service worker controla la página')
+    # (1) con internet: se abre el viaje de cada ciudad y su archivo de datos queda guardado
+    for c, (pid, nombre) in PRIMERO.items():
+        pg.evaluate("(j) => localStorage.setItem('viajes-v4', j)", trip_json(c, pid))
+        pg.reload(); pg.wait_for_selector('#pbody')
+        waitfor(pg, f"caches.open('et:/:ciudades-v1').then(c => c.keys()).then(k => k.some(r => r.url.includes('/ciudades/{c}.')))", 15)
+    guardadas = ents(pg, CIT)
+    faltan = [c for c in PRIMERO if not any(f'/ciudades/{c}.' in u for u in guardadas)]
+    chk(not faltan, f'v58.9 · con internet, las {len(PRIMERO)} ciudades nuevas quedan guardadas (cada una con su viaje)', faltan[:6])
+    # (2) sin internet: cada viaje abre con su primer lugar a la vista y sin avisos
+    stop()
+    malas = []
+    for c, (pid, nombre) in PRIMERO.items():
+        pg.evaluate("(j) => localStorage.setItem('viajes-v4', j)", trip_json(c, pid))
+        pg.reload(); waitfor(pg, "typeof App !== 'undefined' && !!document.querySelector('#pbody')", 10)
+        pg.evaluate("App.tab('trip')")
+        visto = waitfor(pg, f"document.querySelector('#pbody').innerText.includes({json.dumps(nombre)})", 8)
+        if not visto or dlg_text(pg) != '': malas.append((c, nombre, dlg_text(pg)[:80]))
+    chk(not malas, f'v58.9 · SIN INTERNET, las {len(PRIMERO)} ciudades nuevas abren su viaje con su primer lugar y sin avisos', malas[:4])
+    chk(not [e for e in errs if 'PAGEERR' in e], f'v58.9 · sin errores de página ({len(PRIMERO)} ciudades nuevas sin internet)', errs[:2])
     pg.close(); ctx.close()
     b.close()
 stop()

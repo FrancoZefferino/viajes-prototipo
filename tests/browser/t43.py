@@ -3,6 +3,7 @@
 import sys, json, re; sys.path.insert(0, '/tmp/h8')
 from h import *
 from playwright.sync_api import sync_playwright
+CAT = json.load(open('/home/claude/viajes-prototipo/tests/support/catalogo.json'))   # cuántas ciudades y países trae el catálogo publicado
 OK = lambda m: print('OK  ', m)
 def FAIL(m): print('FALLA', m)
 def chk(c, m, x=None): (OK if c else FAIL)(m + ('' if c or x is None else '  >>> ' + str(x)[:300]))
@@ -21,10 +22,11 @@ CITIES_JS = open(REPO + '/src/data/cities.js').read()
 LISTAS = re.findall(r"\{ id: '([a-z]+)',\s+name: '([^']+)',\s+country: '([^']+)',\s+ready: (true|false)", CITIES_JS)
 LISTAS_OK = [(i, n, c) for i, n, c, r in LISTAS if r == 'true']
 def sin_tilde(x): return ''.join(ch for ch in unicodedata.normalize('NFD', x) if unicodedata.category(ch) != 'Mn').lower()
-ORDEN_POPULAR = ['España', 'Italia', 'Francia', 'Portugal', 'Reino Unido', 'Alemania', 'Países Bajos', 'Grecia', 'Turquía', 'Austria', 'Chequia', 'Hungría', 'Suiza', 'Croacia', 'Bélgica', 'Polonia', 'Irlanda', 'Dinamarca', 'Suecia', 'Noruega', 'Islandia', 'Finlandia', 'Malta', 'Eslovenia', 'Estonia', 'Letonia', 'Lituania', 'Rumania', 'Montenegro', 'Bosnia y Herzegovina']
+ORDEN_POPULAR = ['España', 'Italia', 'Francia', 'Portugal', 'Reino Unido', 'Alemania', 'Países Bajos', 'Grecia', 'Turquía', 'Austria', 'Chequia', 'Hungría', 'Suiza', 'Croacia', 'Bélgica', 'Polonia', 'Irlanda', 'Dinamarca', 'Suecia', 'Noruega', 'Islandia', 'Finlandia', 'Malta', 'Eslovenia', 'Estonia', 'Letonia', 'Lituania', 'Rumania', 'Bulgaria', 'Albania', 'Montenegro', 'Eslovaquia', 'Serbia', 'Luxemburgo', 'Mónaco', 'Bosnia y Herzegovina']
 _hay = {c for i, n, c in LISTAS_OK}
 PAISES = [p for p in ORDEN_POPULAR if p in _hay] + sorted(_hay - set(ORDEN_POPULAR), key=sin_tilde)   # v58.1: del más al menos visitado (antes, alfabético)
 def ciudades_de(pais): return [n for i, n, c in LISTAS_OK if c == pais]
+def cuenta(pais): k = len(ciudades_de(pais)); return f'{k} ciudad' + ('' if k == 1 else 'es')
 
 with sync_playwright() as p:
     b = browser(p)
@@ -106,7 +108,7 @@ with sync_playwright() as p:
     # ---------- C. elegir ciudad: primero los países; al tocar uno se ven sus ciudades ----------
     @sec('C · selector por países')
     def _():
-        chk(len(LISTAS_OK) == 63 and len(PAISES) == 30, f'C: (control) hay {len(LISTAS_OK)} ciudades en {len(PAISES)} países', (len(LISTAS_OK), len(PAISES)))
+        chk(len(LISTAS_OK) == CAT['ciudades'] and len(PAISES) == CAT['paises'], f'C: (control) hay {len(LISTAS_OK)} ciudades en {len(PAISES)} países', (len(LISTAS_OK), len(PAISES)))
         for W in (390, 1280):
             pg, errs = mk(b, W, 844 if W < 600 else 800, W < 600)
             setup(pg, 'paris', '2027-03-10', '2027-03-13')
@@ -116,7 +118,7 @@ with sync_playwright() as p:
             chk(vis_p() == PAISES, f'{W} · C: al abrir se ven los {len(PAISES)} países, del más al menos visitado (España, Italia, Francia…, Bosnia al final)', vis_p())
             chk(vis_c() == [], f'{W} · C: y ninguna ciudad suelta', vis_c()[:5])
             sub = pg.evaluate("Object.fromEntries([...document.querySelectorAll('#countrygrid .city')].map(e => [e.querySelector('b').textContent, e.querySelector('small').textContent]))")
-            chk(sub.get('España') == '7 ciudades' and sub.get('Italia') == '9 ciudades' and sub.get('Malta') == '1 ciudad', f'{W} · C: cada país dice cuántas ciudades tiene (7 ciudades, 1 ciudad)', {k: sub.get(k) for k in ('España', 'Italia', 'Malta')})
+            chk(sub.get('España') == cuenta('España') and sub.get('Italia') == cuenta('Italia') and sub.get('Malta') == '1 ciudad' and cuenta('España') != '7 ciudades', f'{W} · C: cada país dice cuántas ciudades tiene ({cuenta("España")}, {cuenta("Italia")}, 1 ciudad)', {k: sub.get(k) for k in ('España', 'Italia', 'Malta')})
             chk(pg.evaluate("getComputedStyle(document.querySelector('#countrybar')).display") == 'none', f'{W} · C: sin «← Todos los países» en la primera pantalla')
             pg.click('#countrygrid .city:has-text("España")'); pg.wait_for_timeout(300)
             chk(vis_c() == ciudades_de('España'), f'{W} · C: tocar «España» muestra sus {len(ciudades_de("España"))} ciudades', vis_c())
@@ -137,20 +139,20 @@ with sync_playwright() as p:
             chk(vis_c() == ['Londres'] and vis_p() == [], f'{W} · C: buscar «lon» muestra la ciudad Londres y ningún país', (vis_c(), vis_p()[:3]))
             pg.fill('#citysearch', 'f'); pg.wait_for_timeout(150)
             chk(vis_p() == ['Francia', 'Finlandia'], f'{W} · C: escribir «f» muestra los países Francia y Finlandia', vis_p())
-            chk(vis_c() == ['Florencia'], f'{W} · C: y debajo solo Florencia (ciudad que empieza con f), no las ciudades de Francia', vis_c())
+            chk(vis_c() == ['Florencia', 'Fráncfort', 'Santorini (Fira)'], f'{W} · C: y debajo solo las ciudades cuyo nombre empieza con f (Florencia, Fráncfort, Fira), no las ciudades de Francia', vis_c())
             chk(pg.evaluate("document.querySelector('#hd_countries').getClientRects().length > 0 && document.querySelector('#hd_cities').getClientRects().length > 0"), f'{W} · C: con las dos listas se ven los títulos «Países» y «Ciudades»')
             chk(pg.evaluate("document.querySelector('#countrygrid').getBoundingClientRect().top < document.querySelector('#citygrid').getBoundingClientRect().top"), f'{W} · C: los países quedan arriba de las ciudades')
             pg.fill('#citysearch', 'fr'); pg.wait_for_timeout(150)
-            chk(vis_p() == ['Francia'] and vis_c() == [], f'{W} · C: «fr» deja solo Francia', (vis_p(), vis_c()))
-            chk(pg.evaluate("document.querySelector('#hd_countries').getClientRects().length === 0 && document.querySelector('#hd_cities').getClientRects().length === 0"), f'{W} · C: con una sola lista no se muestran los títulos')
+            chk(vis_p() == ['Francia'] and vis_c() == ['Fráncfort'], f'{W} · C: «fr» muestra primero el país Francia y debajo la ciudad Fráncfort (no las ciudades de Francia)', (vis_p(), vis_c()))
             pg.click('#countrygrid .city:has-text("Francia")'); pg.wait_for_timeout(300)
             chk(vis_c() == ciudades_de('Francia') and vis_p() == [], f'{W} · C: tocar «Francia» muestra las ciudades de Francia', vis_c())
             chk(pg.input_value('#citysearch') == '' and pg.inner_text('#cityask') == '¿Qué ciudad de Francia vas a visitar?', f'{W} · C: y la pregunta pasa a «¿Qué ciudad de Francia vas a visitar?»', pg.inner_text('#cityask'))
             pg.click('#countrybar .link'); pg.wait_for_timeout(250)
             pg.fill('#citysearch', 'es'); pg.wait_for_timeout(150)
-            chk(vis_p() == ['España', 'Eslovenia', 'Estonia'] and vis_c() == ['Estrasburgo', 'Estambul', 'Estocolmo'], f'{W} · C: «es» → España, Eslovenia, Estonia y después Estrasburgo, Estambul, Estocolmo (por popularidad del país)', (vis_p(), vis_c()))
+            chk(vis_p() == ['España', 'Eslovenia', 'Estonia', 'Eslovaquia'] and vis_c() == ['Estrasburgo', 'Estambul', 'Estocolmo'], f'{W} · C: «es» → España, Eslovenia, Estonia, Eslovaquia y después Estrasburgo, Estambul, Estocolmo (por popularidad del país)', (vis_p(), vis_c()))
             pg.fill('#citysearch', 'italia'); pg.wait_for_timeout(150)
             chk(vis_p() == ['Italia'] and vis_c() == [], f'{W} · C: buscar «italia» muestra el país; sus ciudades aparecen al tocarlo', (vis_p(), vis_c()))
+            chk(pg.evaluate("document.querySelector('#hd_countries').getClientRects().length === 0 && document.querySelector('#hd_cities').getClientRects().length === 0"), f'{W} · C: con una sola lista no se muestran los títulos')
             pg.fill('#citysearch', 'paris francia'); pg.wait_for_timeout(150)
             chk(vis_c() == ['París'] and vis_p() == [], f'{W} · C: con dos palabras vale ciudad + país («paris francia» → París)', (vis_p(), vis_c()))
             pg.fill('#citysearch', ''); pg.wait_for_timeout(150)
@@ -160,7 +162,7 @@ with sync_playwright() as p:
             pg.fill('#citysearch', ''); pg.wait_for_timeout(150)
             # elegir una ciudad desde su país abre el calendario de esa ciudad
             pg.click('#countrygrid .city:has-text("Italia")'); pg.wait_for_timeout(300)
-            pg.click('#citygrid .city.ready:has-text("Roma")'); pg.wait_for_timeout(700)
+            pg.click('#citygrid .city.ready:has(b:text-is("Roma"))'); pg.wait_for_timeout(700)
             t = pg.locator('#modal').inner_text() if pg.locator('#modal.open').count() else ''
             chk('Roma' in t and ('Desde' in t or 'calendario' in t.lower() or 'fechas' in t.lower()), f'{W} · C: tocar «Roma» (dentro de Italia) abre el calendario de Roma', t[:140])
             chk(not [e for e in errs if 'PAGEERR' in e], f'{W} · C: sin errores de página', errs[:2])
@@ -181,7 +183,7 @@ with sync_playwright() as p:
             chk(vis_p() == PAISES and vis_c() == [], f'{W} · C2: «Explorar una ciudad» empieza por los países', (vis_p()[:4], vis_c()[:3]))
             chk(vis_p()[:3] == ['España', 'Italia', 'Francia'], f'{W} · C2: y los países van del más al menos visitado', vis_p()[:4])
             pg.fill('#citysearch', 'f'); pg.wait_for_timeout(150)
-            chk(vis_p() == ['Francia', 'Finlandia'] and vis_c() == ['Florencia'], f'{W} · C2: escribir «f» muestra primero los países Francia y Finlandia y después Florencia', (vis_p(), vis_c()))
+            chk(vis_p() == ['Francia', 'Finlandia'] and vis_c() == ['Florencia', 'Fráncfort', 'Santorini (Fira)'], f'{W} · C2: escribir «f» muestra primero los países Francia y Finlandia y después Florencia, Fráncfort y Fira', (vis_p(), vis_c()))
             pg.click('#countrylist .legrow:has-text("Francia")'); pg.wait_for_timeout(300)
             chk(vis_c() == ciudades_de('Francia') and vis_p() == [], f'{W} · C2: tocar «Francia» muestra las ciudades de Francia', (vis_c(), vis_p()[:2]))
             pg.click('#countrybar .link'); pg.wait_for_timeout(250)

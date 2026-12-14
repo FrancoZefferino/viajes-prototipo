@@ -2,6 +2,7 @@
 // los importados después de los escritos a mano en cada categoría, y el armado automático anda en cada ciudad (también las nuevas).
 import { t, done } from './fakeenv.mjs';
 import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
+import { CAT } from '../support/catalogo.mjs';
 const D = await import('../../src/data/index.js');
 const { CITIES } = await import('../../src/data/cities.js');
 const { TZ } = await import('../../src/lib/tz.js');
@@ -14,8 +15,8 @@ const km = (a, b) => { const R = 6371, r = x => x * Math.PI / 180, h = Math.sin(
 const HM = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 t(['milan', 'niza', 'salzburgo'].every(id => ready.some(c => c.id === id)), 'ciudades: Milán, Niza y Salzburgo están en la lista');
-t(ready.length === 63, 'ciudades: hay 63 listas (14 de antes + 49 nuevas; Londres ya estaba escrita a mano)', ready.length);
-t(CIUDADES.length === 63 && CIUDADES.every(c => ready.some(r => r.id === c.id)), 'ciudades: las 63 del importador están todas en la lista de la app', CIUDADES.filter(c => !ready.some(r => r.id === c.id)).map(c => c.id));
+t(ready.length === CAT.ciudades, `ciudades: hay ${CAT.ciudades} listas (63 hasta la v58.8 y las de cada etapa del catálogo)`, ready.length);
+t(CIUDADES.length === CAT.ciudades && CIUDADES.every(c => ready.some(r => r.id === c.id)), 'ciudades: las del importador están todas en la lista de la app', CIUDADES.filter(c => !ready.some(r => r.id === c.id)).map(c => c.id));
 t(ready.every(c => D.cityItems(c.id).length >= 12), 'ciudades: todas tienen datos cargados (ninguna lista vacía que caiga en París)', ready.filter(c => D.cityItems(c.id).length < 12).map(c => c.id));
 t(ready.every(c => TZ[c.id]), 'ciudades: todas tienen su zona horaria', ready.filter(c => !TZ[c.id]).map(c => c.id));
 t(ready.every(c => c.center && c.viewbox && c.cc && c.wikiWord && c.blurb), 'ciudades: todas tienen centro, caja de búsqueda, país, palabra de Wikipedia y descripción', ready.filter(c => !(c.center && c.viewbox && c.cc && c.wikiWord && c.blurb)).map(c => c.id));
@@ -28,9 +29,11 @@ const nombresDe = pais => ready.filter(c => c.country === pais).map(c => c.name)
 t(JSON.stringify(busca('lon')) === JSON.stringify(['Londres']), 'buscador: «lon» encuentra solo Londres (no Barcelona ni Colonia)', busca('lon'));
 t(JSON.stringify(busca('amsterdam')) === JSON.stringify(['Ámsterdam']) && JSON.stringify(busca('AMSTERDAM')) === JSON.stringify(['Ámsterdam']), 'buscador: sin tilde y en mayúsculas encuentra Ámsterdam', busca('amsterdam'));
 t(JSON.stringify(busca('SAN SEB')) === JSON.stringify(['San Sebastián']) && JSON.stringify(busca('  san  seb ')) === JSON.stringify(['San Sebastián']), 'buscador: varias palabras, mayúsculas y espacios de más → San Sebastián', busca('SAN SEB'));
-t(JSON.stringify(busca('sa')) === JSON.stringify(['Salzburgo', 'San Sebastián', 'Sarajevo']), 'buscador: «sa» encuentra las que tienen una palabra que empieza así', busca('sa'));
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();   // (con las etapas del catálogo la lista crece: se compara contra otra forma de calcular lo mismo, no contra una lista fija)
+const conPalabraQueEmpieza = p => ready.filter(c => norm(c.name + ' ' + c.country).split(/[^a-z0-9]+/).some(w => w.startsWith(p))).map(c => c.name).sort();
+t(JSON.stringify(busca('sa')) === JSON.stringify(conPalabraQueEmpieza('sa')) && ['Salzburgo', 'San Sebastián', 'Sarajevo'].every(n => busca('sa').includes(n)), 'buscador: «sa» encuentra las que tienen una palabra que empieza así', busca('sa'));
 t(JSON.stringify(busca('italia')) === JSON.stringify(nombresDe('Italia')) && nombresDe('Italia').length >= 9, 'buscador: el país «Italia» deja todas sus ciudades', busca('italia'));
-t(JSON.stringify(busca('reino unido')) === JSON.stringify(['Edimburgo', 'Londres']) && JSON.stringify(busca('paises bajos')) === JSON.stringify(['Ámsterdam']) && JSON.stringify(busca('bosnia')) === JSON.stringify(['Sarajevo']), 'buscador: países con varias palabras (Reino Unido, Países Bajos) y Bosnia', [busca('reino unido'), busca('paises bajos'), busca('bosnia')]);
+t(JSON.stringify(busca('reino unido')) === JSON.stringify(nombresDe('Reino Unido')) && ['Edimburgo', 'Londres'].every(n => nombresDe('Reino Unido').includes(n)) && JSON.stringify(busca('paises bajos')) === JSON.stringify(nombresDe('Países Bajos')) && nombresDe('Países Bajos').includes('Ámsterdam') && JSON.stringify(busca('bosnia')) === JSON.stringify(nombresDe('Bosnia y Herzegovina')) && nombresDe('Bosnia y Herzegovina').includes('Sarajevo'), 'buscador: países con varias palabras (Reino Unido, Países Bajos) y Bosnia dejan todas sus ciudades', [busca('reino unido'), busca('paises bajos'), busca('bosnia')]);
 t(busca('').length === ready.length && busca('   ').length === ready.length, 'buscador: sin texto están todas', busca('').length);
 t(busca('zzzz').length === 0 && busca('ona').length === 0 && busca('lonx').length === 0, 'buscador: lo que no empieza ninguna palabra (zzzz, «ona» del medio de Barcelona) no encuentra nada', [busca('zzzz'), busca('ona'), busca('lonx')]);
 
@@ -60,8 +63,8 @@ t(malos.length === 0, 'datos: todos los lugares tienen categoría, nombre, coord
 
 // ---------- los importados ----------
 const gen = todos.filter(it => it.id.startsWith('wd-'));
-t(gen.length > 3500, 'importados: se cargaron los de las 63 ciudades', gen.length);
-t(gen.every(it => /^wd-Q\d+$/.test(it.id) && /estimad/.test(it.tip) && (it.wiki === null || /^[^ ]+$/.test(it.wiki))), 'importados: id estable de Wikidata, el consejo avisa lo estimado y el artículo no tiene espacios', gen.filter(it => !(/^wd-Q\d+$/.test(it.id) && /estimad/.test(it.tip) && (it.wiki === null || /^[^ ]+$/.test(it.wiki)))).map(it => it.id).slice(0, 5));
+t(gen.length > 3500, 'importados: se cargaron los de todas las ciudades', gen.length);
+t(gen.every(it => /^wd-(Q\d+|osm[nwr]\d+)$/.test(it.id) && /estimad/.test(it.tip) && (it.wiki === null || /^[^ ]+$/.test(it.wiki))), 'importados: id estable de Wikidata, el consejo avisa lo estimado y el artículo no tiene espacios', gen.filter(it => !(/^wd-Q\d+$/.test(it.id) && /estimad/.test(it.tip) && (it.wiki === null || /^[^ ]+$/.test(it.wiki)))).map(it => it.id).slice(0, 5));
 t(gen.every(it => !/^[A-Za-z ,'-]+ (in|of) [A-Z]/.test(it.desc) || /[ñáéíóú]/.test(it.desc)), 'importados: las descripciones no están en inglés', gen.filter(it => /^[A-Za-z ,'-]+ (in|of) [A-Z]/.test(it.desc) && !/[ñáéíóú]/.test(it.desc)).map(it => it.desc).slice(0, 5));
 
 for (const c of ready) {
@@ -86,7 +89,9 @@ for (const c of ready) {
   const total = mano.filter(it => it.cat !== 'excursion').length + imp.length;
   // v57.1: cada ciudad trae hasta su «tope» (120 las grandes, 50 las chicas, 40 Niza y Salzburgo) y menos si no hay tantos lugares conocidos; las 12 grandes de la v57 (con lo escrito a mano) quedan cerca de 120
   const tope = (CONF[c.id] || {}).tope || 120, chica = tope <= 50, v57 = ['madrid', 'barcelona', 'berlin', 'munich', 'roma', 'milan', 'venecia', 'lisboa', 'paris', 'praga', 'viena', 'londres'].includes(c.id);
-  t(v57 ? total >= 100 && total <= 125 : total >= (chica ? 20 : 30) && total <= tope + 5, `${c.id}: ${total} lugares (${v57 ? 'cerca de 120' : 'hasta ' + tope + ', al menos ' + (chica ? 20 : 30)})`, total);
+  // Etapa 1: una ciudad con su propio «minimo» (pueblos y ciudades dentro de una región turística: Zermatt, Hallstatt, Sorrento…) se mide con ese mínimo; el resto, con 20 o 30 como siempre.
+  const piso = (CONF[c.id] || {}).minimo || (chica ? 20 : 30);
+  t(v57 ? total >= 100 && total <= 125 : total >= piso && total <= tope + 5, `${c.id}: ${total} lugares (${v57 ? 'cerca de 120' : 'hasta ' + tope + ', al menos ' + piso})`, total);
 }
 
 // ---------- el armado automático anda en todas las ciudades ----------
@@ -96,7 +101,12 @@ for (const c of ready) {
   const t0 = Date.now();
   const r = autoPlan({ slots: [], start: dates[0], dates, days: 3, perDay: { monumento: 3, museo: 2, parque: 1, tienda: 0, excursion: 0 }, pace: 'normal', hotel: null, maxMs: 1200, center: { lat: c.center[1], lng: c.center[0] } });
   const ms = Date.now() - t0, usados = r.assign.map(x => x.id);
-  t(r.assign.length >= 9 && new Set(usados).size === usados.length && usados.every(id => D.BY_ID[id] && D.BY_ID[id].city === c.id), `${c.id}: el armado de 3 días propone ${r.assign.length} lugares, sin repetir y todos de la ciudad (${ms} ms)`, [r.assign.length, usados.length, new Set(usados).size]);
+  // lo mínimo que se espera: 9 lugares (o el 60 % de la ciudad si es chica), pero nunca más del 80 % de lo que el perfil de la prueba (3 monumentos, 2 museos y 1 parque por día) le puede pedir:
+  // un pueblo de montaña como Zermatt tiene 11 parques, 3 museos y 2 monumentos, y con un parque por día el armado propone 7 (no 9)
+  const cuenta = {}; for (const it of D.cityItems(c.id)) cuenta[it.cat] = (cuenta[it.cat] || 0) + 1;
+  const capacidad = Math.min(cuenta.monumento || 0, 9) + Math.min(cuenta.museo || 0, 6) + Math.min(cuenta.parque || 0, 3);
+  const piso = Math.min(9, Math.floor(D.cityItems(c.id).length * 0.6), Math.floor(capacidad * 0.8));
+  t(r.assign.length >= piso && new Set(usados).size === usados.length && usados.every(id => D.BY_ID[id] && D.BY_ID[id].city === c.id), `${c.id}: el armado de 3 días propone ${r.assign.length} lugares, sin repetir y todos de la ciudad (${ms} ms)`, [r.assign.length, usados.length, new Set(usados).size]);
   t(ms < 4000, `${c.id}: el armado no se pasa de tiempo`, ms);
 }
 D.setCityData('paris');

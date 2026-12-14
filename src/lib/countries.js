@@ -6,7 +6,9 @@ import { norm, coincide } from './utils.js';
 export const COUNTRY_RANK = [
   'España', 'Italia', 'Francia', 'Portugal', 'Reino Unido', 'Alemania', 'Países Bajos', 'Grecia', 'Turquía', 'Austria',
   'Chequia', 'Hungría', 'Suiza', 'Croacia', 'Bélgica', 'Polonia', 'Irlanda', 'Dinamarca', 'Suecia', 'Noruega',
-  'Islandia', 'Finlandia', 'Malta', 'Eslovenia', 'Estonia', 'Letonia', 'Lituania', 'Rumania', 'Montenegro', 'Bosnia y Herzegovina',
+  'Islandia', 'Finlandia', 'Malta', 'Eslovenia', 'Estonia', 'Letonia', 'Lituania', 'Rumania',
+  'Bulgaria', 'Albania', 'Montenegro', 'Eslovaquia', 'Serbia', 'Luxemburgo', 'Mónaco',   // los de la etapa 1 del catálogo, por cuánta gente los visita (Bulgaria y Albania, bastante más que Montenegro)
+  'Bosnia y Herzegovina',   // el último: el ejemplo del pedido («mucha más gente va a España antes que a Bosnia»)
 ];
 const rankOf = name => { const i = COUNTRY_RANK.indexOf(name); return i < 0 ? COUNTRY_RANK.length : i; };
 const porPais = (a, b) => rankOf(a) - rankOf(b) || a.localeCompare(b, 'es');

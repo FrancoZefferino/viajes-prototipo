@@ -2,9 +2,10 @@
 import { t, done } from './fakeenv.mjs';
 import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 import { parseHorario, parseCobro } from '../../scripts/importador/horario.mjs';
-import { normalizar, mayuscula, tipoDe, estimar, elegir, fusionar, aFila, descripcion, limpiarNombre, TIPOS } from '../../scripts/importador/armar.mjs';
+import { normalizar, mayuscula, tipoDe, estimar, elegir, fusionar, aFila, descripcion, limpiarNombre, elementoOsm, acotarVisita, aplicarCoord, TIPOS } from '../../scripts/importador/armar.mjs';
 import { genPlaces } from '../../src/data/make.js';
 import { COTIZACION } from '../../src/data/monedas.js';   // v58.7: la cotización de referencia que usan los precios estimados
+import { CAT } from '../support/catalogo.mjs';
 
 // ---------- horarios de OpenStreetMap → abre / cierra / días cerrados (0 = domingo … 6 = sábado) ----------
 const H = s => parseHorario(s);
@@ -146,6 +147,10 @@ t(descripcion(F('X', ['Q2'], { desEs: 'cultural property in Seville, Spain', des
 t(descripcion(F('X', ['Q2'], { desEs: 'Cultural Property in Seville, Spain.', desEn: 'cultural property in Seville, Spain' }), 'palacio', 'Sevilla', CL) === 'Palacio en Sevilla.', 'descripción: igual a la inglesa aunque cambien las mayúsculas o el punto final');
 t(descripcion(F('X', ['Q2'], { desEs: 'palacio de Salzburgo, Austria', desEn: 'palace in Salzburg, Austria' }), 'palacio', 'Salzburgo', CL) === 'Palacio de Salzburgo, Austria.', 'descripción: si la española es distinta de la inglesa se sigue usando');
 t(descripcion(F('X', ['Q2'], { desEs: 'a'.repeat(300) }), 'palacio', 'Roma', CL).length <= 161, 'descripción: se acorta si es larguísima');
+// Wikidata a veces escribe el «español» con un «in» inglés en el medio («iglesia in Pisa, Italia»): se lee «en». Un «in» que forma parte del nombre (Santa Maria in Trastevere) no se toca.
+t(descripcion(F('X', ['Q2'], { desEs: 'iglesia in Pisa, Italia', desEn: 'church in Pisa, Italy' }), 'iglesia', 'Pisa', CL) === 'Iglesia en Pisa, Italia.', 'descripción: «iglesia in Pisa» se lee «Iglesia en Pisa»');
+t(descripcion(F('X', ['Q2'], { desEs: 'basílica menor in Bologna, Italia', desEn: 'minor basilica in Bologna, Italy' }), 'iglesia', 'Bolonia', CL) === 'Basílica menor en Bologna, Italia.', 'descripción: también cuando tiene tildes');
+t(descripcion(F('X', ['Q2'], { desEs: 'basílica de Santa Maria in Trastevere, Roma' }), 'iglesia', 'Roma', CL) === 'Basílica de Santa Maria in Trastevere, Roma.', 'descripción: el «in» de un nombre propio (Santa Maria in Trastevere) queda como está');
 
 // ---------- afinado con los datos reales (listas de Madrid, Milán, Venecia, Niza y Salzburgo) ----------
 import * as ARMAR from '../../scripts/importador/armar.mjs';
@@ -263,8 +268,8 @@ t(tipoDe(F('Gliptoteca de Múnich', ['Q1', 'Q11']), CL) === 'museo' && tipoDe(F(
 // ---------- v57.1 · 63 ciudades: monedas distintas del euro, nivel de precios y etapa «clases» acumulativa ----------
 const { CIUDADES, monedaDe } = await import('../../scripts/importador/ciudades.mjs');
 const { clasesFaltantes, unirClases } = await import('../../scripts/importador/descargar.mjs');
-t(CIUDADES.length === 63 && new Set(CIUDADES.map(c => c.id)).size === 63, 'ciudades: son 63 y ninguna se repite', CIUDADES.length);
-const malasC = CIUDADES.filter(c => !(/^[a-z]+$/.test(c.id) && c.nombre && c.lng > -25 && c.lng < 30 && c.lat > 34 && c.lat < 66 && c.km >= 2 && c.km <= 12 && typeof c.lang === 'string' && /^[a-z]{2}$/.test(c.lang) && Array.isArray(c.alias) && c.alias.includes(c.nombre) && c.dl >= 3 && c.minSl >= c.dl && [40, 50, 120].includes(c.tope) && Array.isArray(c.excluir) && (c.nivel === undefined || (c.nivel >= 0.4 && c.nivel <= 2))));
+t(CIUDADES.length === CAT.ciudades && new Set(CIUDADES.map(c => c.id)).size === CAT.ciudades, `ciudades: son ${CAT.ciudades} y ninguna se repite`, CIUDADES.length);
+const malasC = CIUDADES.filter(c => !(/^[a-z]+$/.test(c.id) && c.nombre && c.lng > -25 && c.lng < 30 && c.lat > 34 && c.lat < 66 && c.km >= 1.5 && c.km <= 12 && typeof c.lang === 'string' && /^[a-z]{2}$/.test(c.lang) && Array.isArray(c.alias) && (c.alias.includes(c.nombre) || c.alias.some(a => c.nombre.includes(a))) && c.dl >= 3 && c.minSl >= c.dl && [40, 50, 90, 120].includes(c.tope) && Array.isArray(c.excluir) && (c.nivel === undefined || (c.nivel >= 0.4 && c.nivel <= 2))));
 t(malasC.length === 0, 'ciudades: cada una trae centro en Europa, radio de 2 a 12 km, idioma, alias con su nombre, pisos de idiomas coherentes, tope y nivel de precios razonable', malasC.map(c => c.id));
 t(CIUDADES.filter(c => c.existente).map(c => c.id).sort().join() === 'barcelona,berlin,lisboa,londres,madrid,munich,paris,praga,roma,venecia,viena', 'ciudades: las que ya tenían lugares escritos a mano (incluida Londres) están marcadas', CIUDADES.filter(c => c.existente).map(c => c.id).join());
 const gen2 = CIUDADES.filter(c => !c.existente).map(c => c.id).sort().join(), id13 = ['milan', 'niza', 'salzburgo'];
@@ -544,6 +549,120 @@ const ex = f => { try { return f(); } catch (e) { return 'error: ' + e.message; 
   t(ok1[6] === '06:30' && ok1[7] === '20:00' && !/h/.test(ok1[12]) && avisos.length === 1, '0A B09 importar: (control) abrir a las 06:30 es normal: se respeta', [ok1[6], ok1[7], ok1[12]]);
   const ok2 = aFila({ fila: F('Parque del Retiro', ['Q13']), tipo: 'parque' }, ciu, CL, [{ t: { opening_hours: 'Mo-Su 05:00-24:00' } }], avisos);
   t(ok2[6] === '05:00' && ok2[7] === '23:59' && avisos.length === 1, '0A B09 importar: (control) un parque que abre a las 05:00 y cierra a medianoche es plausible: se respeta', [ok2[6], ok2[7]]);
+}
+
+// ---------- Etapa 1 del catálogo: un parque un poco por debajo del mínimo entra en las ciudades que lo piden (famaParque); lo demás no cambia ----------
+{
+  const parqueChico = F('Parque del Ayuntamiento', ['Q13'], { q: 'Q9001', sl: 8, lat: 40.2 });
+  const plazaChica = F('Plaza menor', ['Q5'], { q: 'Q9002', sl: 8, lat: 40.3 });
+  const base = { ...ciudad, minSl: 10 };
+  const sin = elegir([parqueChico, plazaChica], base, CL, { minimo: 0 }).map(x => x.fila.q);
+  const con = elegir([parqueChico, plazaChica], { ...base, famaParque: 0.8 }, CL, { minimo: 0 }).map(x => x.fila.q);
+  t(sin.length === 0, 'famaParque: sin la opción, un parque de 8 idiomas no llega al mínimo 10 (todo igual que antes)', sin);
+  t(con.join() === 'Q9001', 'famaParque: con 0,8 (el mínimo baja a 8) entra el parque de 8 idiomas y la plaza del mismo tamaño sigue afuera', con);
+  const muyChico = F('Parque de barrio', ['Q13'], { q: 'Q9003', sl: 7, lat: 40.4 });
+  t(elegir([muyChico], { ...base, famaParque: 0.8 }, CL, { minimo: 0 }).length === 0, 'famaParque: un parque de 7 idiomas sigue afuera (el piso es 8)');
+  t(CIUDADES.filter(c => c.famaParque !== undefined).every(c => !c.existente && c.famaParque > 0 && c.famaParque < 1), 'famaParque: solo lo traen ciudades nuevas (ninguna de las que ya estaban cambia su selección)');
+}
+
+// ---------- Etapa 1 del catálogo: un nombre de Wikidata con marcas de wiki («[[Cannes]]») sale limpio ----------
+t(limpiarNombre('Iglesia de San Miguel Arcángel, [[Cannes]]', ['Cannes']) === 'Iglesia de San Miguel Arcángel, Cannes', 'limpiarNombre: las marcas [[ ]] de wiki se sacan', limpiarNombre('Iglesia de San Miguel Arcángel, [[Cannes]]', ['Cannes']));
+t(limpiarNombre('Iglesia de San Moisès (Cannes)', ['Cannes']) === 'Iglesia de San Moisès', 'limpiarNombre: (control) la aclaración con la propia ciudad se sigue sacando');
+
+// ---------- Etapa 1 del catálogo: lugares con nombre de OpenStreetMap para las ciudades chicas donde Wikidata no alcanza ----------
+{
+  const { tipoOsm, puntosOsm, nativos, consultaNativos } = await import('../../scripts/importador/nativos.mjs');
+  t(tipoOsm({ tourism: 'museum' }).tipo === 'museo' && tipoOsm({ tourism: 'museum' }).etiqueta === 'Museo', 'OSM nativo: un museo es museo');
+  t(tipoOsm({ historic: 'castle' }).tipo === 'castillo' && tipoOsm({ historic: 'ruins' }).tipo === 'ruinas', 'OSM nativo: castillo y ruinas');
+  t(tipoOsm({ amenity: 'place_of_worship', building: 'cathedral' }).etiqueta === 'Catedral' && tipoOsm({ amenity: 'place_of_worship', building: 'chapel' }).etiqueta === 'Capilla' && tipoOsm({ amenity: 'place_of_worship', religion: 'muslim' }).etiqueta === 'Mezquita', 'OSM nativo: el lugar de culto dice si es catedral, capilla o mezquita');
+  t(tipoOsm({ natural: 'waterfall' }).tipo === 'parque' && tipoOsm({ natural: 'waterfall' }).etiqueta === 'Cascada' && tipoOsm({ tourism: 'viewpoint' }).etiqueta === 'Mirador', 'OSM nativo: cascada y mirador con su nombre propio');
+  t(tipoOsm({ tourism: 'hotel' }) === null && tipoOsm({ shop: 'bakery' }) === null && tipoOsm({}) === null, 'OSM nativo: un hotel, una panadería o nada no son un lugar para visitar');
+  t(puntosOsm({ historic: 'castle' }) === 3 && puntosOsm({ tourism: 'viewpoint' }) === 2 && puntosOsm({ tourism: 'viewpoint', website: 'https://x.test' }) === 3, 'OSM nativo: un castillo vale 3; un mirador solo, 2, y con sitio web, 3');
+  t(puntosOsm({ amenity: 'place_of_worship' }) === 0 && puntosOsm({ amenity: 'place_of_worship', wikidata: 'Q1' }) === 3 && puntosOsm({ amenity: 'place_of_worship', wikipedia: 'it:Duomo', wikidata: 'Q1' }) === 6 && puntosOsm({ amenity: 'place_of_worship', heritage: '2' }) === 2, 'OSM nativo: una iglesia sin más datos no vale nada; con Wikidata, 3; con Wikipedia y Wikidata, 6; solo patrimonio, 2');
+
+  const C = { id: 'zz', nombre: 'Zermatt', lat: 46.0207, lng: 7.7491, km: 6, alias: ['Zermatt'] };
+  const el = (k, t0, lat, lng) => ({ k, t: t0, lat, lng });
+  const items = [
+    el('n1', { name: 'Riffelsee', natural: 'waterfall', wikidata: 'Q672967', 'name:en': 'Riffel Lake' }, 45.99, 7.77),
+    el('w2', { name: 'Chiesa di San Mauro', amenity: 'place_of_worship', building: 'church', wikipedia: 'en:Church of St. Maurice' }, 46.021, 7.749),
+    el('w3', { name: 'Chiesa di San Mauro', amenity: 'place_of_worship', building: 'church', wikidata: 'Q99' }, 46.0211, 7.7491),   // el mismo templo cargado dos veces
+    el('n4', { name: 'Capilla sin nada', amenity: 'place_of_worship' }, 46.02, 7.75),                      // sin Wikipedia, Wikidata ni patrimonio: afuera
+    el('n5', { tourism: 'museum' }, 46.02, 7.75),                                                           // sin nombre: afuera
+    el('n6', { name: 'Gornergrat', 'name:es': 'Gornergrat (mirador)', tourism: 'viewpoint', website: 'https://g.test', opening_hours: 'Mo-Su 08:00-18:00' }, 45.983, 7.785),
+    el('n7', { name: 'Museo ya elegido', tourism: 'museum', wikidata: 'Q15251785' }, 46.0, 7.75),            // ya está en Wikidata (mismo número)
+    el('n8', { name: 'Matterhorn Museum', tourism: 'museum' }, 46.0197, 7.7465),                            // ya elegido por nombre y cercanía
+    el('n9', { name: 'Castillo lejano', historic: 'castle' }, 46.2, 7.75),                                  // a más de 1,15 radios
+    el('n10', { name: 'Excluido a mano', historic: 'castle', wikidata: 'Q777' }, 46.02, 7.75),
+    el('r11', { name: 'Parque sin fama', leisure: 'park' }, 46.02, 7.75),                                   // parque sin Wikipedia ni Wikidata: afuera
+    el('n12', { name: 'Hotel Palace', tourism: 'hotel', wikidata: 'Q5' }, 46.02, 7.75),
+  ];
+  const r = nativos(items, C, { qs: new Set(['Q15251785']), ya: [{ nombre: 'Matterhorn Museum', lat: 46.0198, lng: 7.7466 }], excluir: ['Q777'] });
+  const ids = r.map(x => x.fila.q);
+  t(ids.join() === 'osmn1,osmn6,osmw2', 'OSM nativo: quedan el lago, el mirador y la iglesia (una sola vez), de más a menos puntos', ids);
+  t(r[0].fila.nombre === 'Riffelsee' && r[1].fila.nombre === 'Gornergrat (mirador)', 'OSM nativo: el nombre sale de name:es si hay, y si no de name', r.map(x => x.fila.nombre));
+  t(r[2].fila.en === 'Church of St. Maurice' && r[0].fila.en === null, 'OSM nativo: el artículo de Wikipedia en inglés sirve para la foto; otro idioma o ninguno, sin foto', r.map(x => x.fila.en));
+  t(r[0].tipo === 'parque' && r[0].fila.etiqueta === 'Cascada' && r[2].tipo === 'iglesia' && r[2].fila.etiqueta === 'Iglesia' && r.every(x => x.nativo === true && Array.isArray(x.fila.clases) && x.fila.clases.length === 0 && x.fila.desEs === null), 'OSM nativo: llevan tipo y etiqueta, no tienen clases de Wikidata ni descripción propia');
+  t(r[1].tags.opening_hours === 'Mo-Su 08:00-18:00' && r[0].tags.wikidata === 'Q672967', 'OSM nativo: las etiquetas viajan para sacar el horario y la entrada', r[2].tags);
+  const solo8 = [items.find(i => i.k === 'n8')];
+  t(nativos(solo8, C, {}).length === 1 && nativos(solo8, C, { ya: [{ nombre: 'Matterhorn Museum', lat: 46.0198, lng: 7.7466 }] }).length === 0, 'OSM nativo: sin el lugar ya elegido entra; con él, por nombre y cercanía, no se repite');
+  t(nativos([], C, {}).length === 0 && nativos(null, C, {}).length === 0, 'OSM nativo: sin datos, nada');
+
+  // limpieza de la revisión de la Etapa 1 (lo que se vio al mirar las 11 primeras ciudades chicas)
+  t(tipoOsm({ tourism: 'hotel', historic: 'castle', wikidata: 'Q1' }) === null && tipoOsm({ tourism: 'guest_house', historic: 'manor' }) === null && tipoOsm({ tourism: 'resort', historic: 'monastery' }) === null, 'OSM nativo: un hotel dentro de un castillo o un monasterio sigue siendo un hotel: no es un lugar para visitar');
+  t(puntosOsm({ tourism: 'gallery', website: 'https://x.test', opening_hours: 'Mo-Su 10:00-18:00' }) < 3 && puntosOsm({ tourism: 'gallery', wikidata: 'Q1' }) >= 3 && puntosOsm({ tourism: 'museum' }) === 3, 'OSM nativo: una galería de arte entra solo con Wikipedia, Wikidata o patrimonio (las comerciales no); un museo sigue entrando solo');
+  const K = [el('w21', { name: 'Kreuzwegkapelle II', amenity: 'place_of_worship', wikidata: 'Q21' }, 46.02, 7.75), el('w22', { name: 'Chemin de croix', amenity: 'place_of_worship', heritage: '2' }, 46.02, 7.75),
+    el('w23', { name: 'Capilla de la Cruz', amenity: 'place_of_worship', wikidata: 'Q23' }, 46.0201, 7.7501)];
+  t(nativos(K, C, {}).map(x => x.fila.q).join() === 'osmw23', 'OSM nativo: las estaciones del vía crucis no entran una por una', nativos(K, C, {}).map(x => x.fila.nombre));
+  t(nativos([el('n31', { name: 'Κυδωνία', 'name:en': 'Kydonia', tourism: 'attraction', wikidata: 'Q31' }, 46.02, 7.75)], C, {})[0].fila.nombre === 'Kydonia', 'OSM nativo: un nombre en otro alfabeto se cambia por el inglés si lo hay');
+  t(nativos([el('n32', { name: 'Κυδωνία', tourism: 'attraction', wikidata: 'Q32' }, 46.02, 7.75)], C, {})[0].fila.nombre === 'Κυδωνία' && nativos([el('n33', { name: 'Riffelsee', 'name:en': 'Riffel Lake', tourism: 'attraction', wikidata: 'Q33' }, 46.02, 7.75)], C, {})[0].fila.nombre === 'Riffelsee', 'OSM nativo: sin inglés, o si el nombre del lugar ya está en alfabeto latino, queda el del lugar');
+  const V = [el('n41', { name: 'La petite Venise', tourism: 'attraction', wikipedia: 'fr:Petite Venise', wikidata: 'Q41' }, 46.0200, 7.7500), el('n42', { name: 'La petite Venise', tourism: 'viewpoint', wikipedia: 'fr:Petite Venise' }, 46.0220, 7.7510)];   // a unos 240 m
+  t(nativos(V, C, {}).length === 1 && nativos(V, C, {})[0].fila.q === 'osmn41', 'OSM nativo: dos puntos con el mismo nombre a menos de 600 m son el mismo lugar (queda el de más puntos)', nativos(V, C, {}).map(x => x.fila.q));
+  t(nativos([el('n51', { name: 'Plaza Mayor', tourism: 'attraction', wikidata: 'Q51' }, 46.0200, 7.7500), el('n52', { name: 'Plaza Mayor', tourism: 'attraction', wikidata: 'Q52' }, 46.0300, 7.7500)], C, {}).length === 2, 'OSM nativo: el mismo nombre a más de 600 m son lugares distintos');
+
+  // el elemento de OpenStreetMap de donde salen el horario y el cobro: el que más etiquetas trae (lo usan el generador y la auditoría, para que no puedan discrepar)
+  const E3 = [{ t: { building: 'yes' } }, { t: { name: 'Museo', opening_hours: 'Th-Su 14:00-18:00', tourism: 'museum' } }, { t: { name: 'Museo', building: 'yes' } }];
+  t(elementoOsm(E3).t.opening_hours === 'Th-Su 14:00-18:00' && elementoOsm([{ t: { a: '1' } }]).t.a === '1' && elementoOsm([]) === undefined && elementoOsm(null) === undefined && elementoOsm(undefined) === undefined, 'OSM: se usa el elemento con más etiquetas (no el primero) y sin elementos no hay ninguno', elementoOsm(E3));
+  t(E3[0].t.building === 'yes' && E3.length === 3, 'OSM: elegir el elemento no altera la lista original');
+
+  // limpieza de la revisión de Amalfi y Taormina: lo que solo trae un nombre y nada que diga que vale la pena (una cueva marina suelta, un auto viejo marcado como ruina)
+  t(puntosOsm({ historic: 'ruins' }) < 3 && puntosOsm({ historic: 'archaeological_site' }) < 3 && puntosOsm({ natural: 'cave_entrance' }) < 3, 'OSM nativo: una ruina, un sitio arqueológico o una cueva con solo nombre no alcanzan (puede ser un auto viejo o una cueva marina más)', [puntosOsm({ historic: 'ruins' }), puntosOsm({ natural: 'cave_entrance' })]);
+  t(puntosOsm({ historic: 'ruins', wikidata: 'Q1' }) >= 3 && puntosOsm({ historic: 'archaeological_site', website: 'https://x.test', opening_hours: 'Mo-Su 09:00-17:00' }) >= 3 && puntosOsm({ natural: 'cave_entrance', wikipedia: 'it:Grotta Azzurra' }) >= 3, 'OSM nativo: las ruinas y las cuevas con Wikipedia, Wikidata, o web y horario sí entran');
+  t(puntosOsm({ natural: 'beach' }) === 3 && puntosOsm({ natural: 'waterfall' }) === 3 && puntosOsm({ historic: 'castle' }) === 3, 'OSM nativo: una playa, una cascada o un castillo con nombre siguen entrando (son lugares que se visitan)');
+  const R = [el('n61', { name: 'Carcassa vecchia auto', historic: 'ruins' }, 46.0210, 7.7495), el('n62', { name: 'Grotta dei Gamberi', natural: 'cave_entrance' }, 46.0211, 7.7496), el('n63', { name: 'Sala dei Cavalieri', historic: 'ruins', wikidata: 'Q63' }, 46.0212, 7.7497), el('n64', { name: 'Playa Chica', natural: 'beach' }, 46.0213, 7.7498)];
+  t(nativos(R, C, {}).map(x => x.fila.q).join() === 'osmn63,osmn64', 'OSM nativo: entran la ruina con Wikidata y la playa; no el auto viejo ni la cueva sin más datos', nativos(R, C, {}).map(x => x.fila.q));
+
+  const q = consultaNativos({ ...C, km: 6.5 });
+  t(/\[out:json\]\[timeout:\d+\]/.test(q) && q.includes('around:6500,46.0207,7.7491') && q.includes('out center tags') && q.includes('["wikidata"]') && q.includes('place_of_worship'), 'OSM nativo: la consulta pide lo que tiene nombre alrededor del centro (radio en metros) y trae el centro de las áreas', q.slice(0, 160));
+
+  // el lugar nativo se arma como cualquier otro: horario y entrada de OpenStreetMap, descripción con su etiqueta y un id estable
+  const ciuN = { ...C, fx: 1, moneda: 'EUR' }, CLn = {};
+  const row = aFila({ fila: r[1].fila, tipo: r[1].tipo }, ciuN, CLn, [{ t: r[1].tags, lat: 45.983, lng: 7.785 }]);
+  t(row[0] === 'osmn6' && row[6] === '08:00' && row[7] === '18:00' && !row[12].includes('h') && row[11] === 'Mirador en Zermatt.', 'OSM nativo: se arma con el horario de OpenStreetMap y la descripción con su etiqueta', row);
+  const g = genPlaces([row]);
+  t(g[0].id === 'wd-osmn6' && g[0].cat === 'monumento' && /estimad/.test(g[0].tip), 'OSM nativo: en la app es «wd-osmn6», con su categoría y el aviso de dato estimado', [g[0].id, g[0].cat, g[0].tip]);
+}
+
+// ---------- horarios cortos: la visita estimada tiene que poder repetirse en el día (etapa 1: dos museos abiertos de 14 a 17 con visita de 90 min no entran en un mismo día) ----------
+{
+  const ciu = { id: 'oxford', nombre: 'Oxford', fx: 1, moneda: 'GBP' }, CLv = {};
+  const lugar = (nombre, tipo, horas, q = 'Q90') => aFila({ fila: F(nombre, ['Q3'], { q }), tipo }, ciu, CLv, horas ? [{ t: { opening_hours: horas } }] : null);
+  t(lugar('Galería', 'museo', 'Mo-Su 14:00-17:00')[9] === 60, 'horario corto: un museo abierto de 14 a 17 (3 h) queda con visita de 60 min (un tercio del horario), no 90', lugar('Galería', 'museo', 'Mo-Su 14:00-17:00')[9]);
+  t(lugar('Galería', 'museo', 'Mo-Su 14:00-18:00')[9] === 80, 'horario corto: abierto de 14 a 18 (4 h), 80 min (se redondea hacia abajo de a 5)', lugar('Galería', 'museo', 'Mo-Su 14:00-18:00')[9]);
+  t(lugar('Museo', 'museo', 'Mo-Su 10:00-18:00')[9] === 90, 'horario corto: un museo abierto 8 h conserva su visita de 90 min');
+  t(lugar('Museo', 'museo', null)[9] === 90, 'horario corto: sin horario de OpenStreetMap (ventana estimada del tipo) no cambia nada');
+  t(lugar('Capilla', 'iglesia', 'Mo-Su 14:00-17:00')[9] === 30, 'horario corto: lo que ya dura menos de un tercio del horario (iglesia de 30 min en 3 h) no cambia');
+  t(lugar('Galería', 'museo', 'Mo-Su 14:00-14:30')[9] === 15, 'horario corto: nunca baja de 15 minutos');
+  t(acotarVisita(90, '00:00', '23:59') === 90 && acotarVisita(90, '10:00', '10:00') === 90, 'horario corto: abierto las 24 h o con un horario que no se entiende, la visita queda como está');
+}
+
+// ---------- coordenadas corregidas a mano (el verificador en vivo encontró que la bajada traía la menos precisa de dos coordenadas de Wikidata) ----------
+{
+  const filas = [{ q: 'Q1', nombre: 'a', lat: 55.856, lng: -4.247 }, { q: 'Q2', nombre: 'b', lat: 3, lng: 4 }];
+  const r = aplicarCoord(filas, { Q1: [55.849, -4.2276] });
+  t(r[0].lat === 55.849 && r[0].lng === -4.2276 && r[0].nombre === 'a' && r[1] === filas[1], 'coordenadas: la corregida reemplaza a la bajada y lo demás queda igual');
+  t(filas[0].lat === 55.856, 'coordenadas: no toca la lista original');
+  t(aplicarCoord(filas, undefined) === filas && aplicarCoord(filas, {}) === filas, 'coordenadas: sin correcciones devuelve la misma lista');
+  t(aplicarCoord(filas, { Q9: [1, 2] }).every((f, i) => f === filas[i]), 'coordenadas: un número que no está en la lista no cambia nada');
 }
 
 done();

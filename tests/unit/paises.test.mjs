@@ -16,6 +16,8 @@ const ord = C.orderCountries(entries);
 t(JSON.stringify(names(ord).slice(0, 3)) === JSON.stringify(['España', 'Italia', 'Francia']), 'arriba: España, Italia y Francia', names(ord).slice(0, 3));
 t(names(ord).indexOf('España') < names(ord).indexOf('Bosnia y Herzegovina'), 'España antes que Bosnia y Herzegovina (el ejemplo del pedido)');
 t(names(ord)[names(ord).length - 1] === 'Bosnia y Herzegovina', 'Bosnia y Herzegovina queda al final', names(ord).slice(-3));
+// los países de la etapa 1 (Bulgaria, Albania, Eslovaquia, Serbia, Mónaco) se ordenan por cuánta gente los visita, siempre antes que Bosnia
+t(JSON.stringify(names(ord).slice(-9)) === JSON.stringify(['Rumania', 'Bulgaria', 'Albania', 'Montenegro', 'Eslovaquia', 'Serbia', 'Luxemburgo', 'Mónaco', 'Bosnia y Herzegovina']), 'etapa 1: Bulgaria, Albania, Eslovaquia, Serbia, Luxemburgo y Mónaco entran por su popularidad, antes de Bosnia', names(ord).slice(-9));
 t(ord.length === entries.length, 'no se pierde ni se repite ningún país', [ord.length, entries.length]);
 t(JSON.stringify(names(ord)) !== JSON.stringify(names(ord).slice().sort((a, b) => a.localeCompare(b, 'es'))), 'ya no es el orden alfabético');
 // un país nuevo que todavía no está en la lista va después de los de la lista, en orden alfabético
@@ -31,11 +33,11 @@ t(JSON.stringify(names(f.countries)) === JSON.stringify(['Francia', 'Finlandia']
 t(f.cities.map(c => c.name).includes('Florencia'), '«f»: Florencia (ciudad que empieza con f) viene después, en ciudades', f.cities.map(c => c.name));
 t(!f.cities.some(c => c.country === 'Francia' && !/^f/i.test(c.name.normalize('NFD').replace(/[̀-ͯ]/g, ''))), '«f»: no se listan las ciudades de Francia solo por ser de Francia', f.cities.map(c => c.name));
 const fr = buscar('fr');
-t(JSON.stringify(names(fr.countries)) === JSON.stringify(['Francia']) && fr.cities.length === 0, '«fr»: solo Francia', [names(fr.countries), fr.cities.map(c => c.name)]);
+t(JSON.stringify(names(fr.countries)) === JSON.stringify(['Francia']) && JSON.stringify(fr.cities.map(c => c.name)) === JSON.stringify(['Fráncfort']), '«fr»: el país Francia y, después, la ciudad Fráncfort (no las ciudades de Francia solo por ser de Francia)', [names(fr.countries), fr.cities.map(c => c.name)]);
 const lon = buscar('lon');
 t(lon.countries.length === 0 && JSON.stringify(lon.cities.map(c => c.name)) === JSON.stringify(['Londres']), '«lon»: solo la ciudad Londres', [names(lon.countries), lon.cities.map(c => c.name)]);
 const es = buscar('es');
-t(JSON.stringify(names(es.countries)) === JSON.stringify(['España', 'Eslovenia', 'Estonia']), '«es»: países España, Eslovenia y Estonia, en ese orden', names(es.countries));
+t(JSON.stringify(names(es.countries)) === JSON.stringify(['España', 'Eslovenia', 'Estonia', 'Eslovaquia']), '«es»: países España, Eslovenia, Estonia y Eslovaquia, en ese orden (por popularidad)', names(es.countries));
 const esc = es.cities.map(c => c.name);
 t(esc.includes('Estrasburgo') && esc.includes('Estambul') && esc.includes('Estocolmo') && !esc.includes('Madrid'), '«es»: ciudades que empiezan con «es», sin las ciudades de España', esc);
 t(esc.indexOf('Estrasburgo') < esc.indexOf('Estambul') && esc.indexOf('Estambul') < esc.indexOf('Estocolmo'), '«es»: las ciudades van por la popularidad de su país (Francia, Turquía, Suecia)', esc);
@@ -49,7 +51,7 @@ const vacio = buscar('   ');
 t(vacio.countries.length === 0 && vacio.cities.length === 0, 'una búsqueda vacía no trae nada (se muestra la lista de países)');
 t(buscar('zzz').countries.length === 0 && buscar('zzz').cities.length === 0, 'sin coincidencias: nada');
 t(buscar('¿?').countries.length === 0 && buscar('¿?').cities.length === 0, 'una búsqueda de solo signos se trata como vacía (no trae todo)');
-t(buscar('ñ').cities.map(c => c.name).join() === 'Niza,Nápoles' || buscar('ñ').cities.map(c => c.name).join() === 'Nápoles,Niza', '«ñ» se lee como «n» (sin tildes ni virgulillas) y no rompe', buscar('ñ').cities.map(c => c.name));
+t(buscar('ñ').cities.map(c => c.name).sort((x, y) => x.localeCompare(y, 'es')).join() === 'Nápoles,Niza,Núremberg', '«ñ» se lee como «n» (sin tildes ni virgulillas) y no rompe', buscar('ñ').cities.map(c => c.name));
 // una ciudad que no está lista también se encuentra (se muestra «Próximamente»)
 const conSoon = C.searchPlaces('ber', [{ name: 'Alemania' }], [{ name: 'Berlín', country: 'Alemania', ready: false }, { name: 'Bergen', country: 'Noruega', ready: true }]);
 t(conSoon.cities.map(c => c.name).join() === 'Bergen,Berlín' || conSoon.cities.map(c => c.name).join() === 'Berlín,Bergen', 'las ciudades que todavía no están listas también salen en la búsqueda', conSoon.cities.map(c => c.name));

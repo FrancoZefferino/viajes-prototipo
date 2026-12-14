@@ -1,10 +1,14 @@
 // Descarga los datos abiertos de cada ciudad (Wikidata y OpenStreetMap) y los guarda en raw/.
 // Es la ÚNICA parte del importador que usa internet; el resto trabaja sin red sobre estos archivos (y por eso se puede probar).
-// Uso:  node scripts/importador/descargar.mjs wikidata|osm [id de ciudad …]
+// Uso:  node scripts/importador/descargar.mjs wikidata|clases|osm|osmn|vivo [id de ciudad …]
 import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
 import { CIUDADES } from './ciudades.mjs';
 import { TOPS } from './clases.mjs';
 import { candidatos } from './armar.mjs';
+import { consultaNativos } from './nativos.mjs';
+import { consultaVivo, unirVivo } from './verificar.mjs';
 
 // Etapa «clases» ACUMULATIVA: solo se consultan las clases que todavía no se conocen y lo ya conocido no se toca
 // (así, sumar ciudades nuevas no cambia cómo se clasifican los lugares de las ciudades que ya están publicadas).
@@ -137,7 +141,9 @@ async function main() {
   if (etapa === 'wikidata') await wikidata(ciudades);
   else if (etapa === 'clases') await clases(ciudades);
   else if (etapa === 'osm') await osm(ciudades);
-  else { console.log('Uso: node descargar.mjs wikidata|clases|osm [ciudad …]'); process.exit(2); }
+  else if (etapa === 'osmn') await osmn(ciudades);
+  else if (etapa === 'vivo') await vivo(ciudades);
+  else { console.log('Uso: node descargar.mjs wikidata|clases|osm|osmn|vivo [ciudad …]'); process.exit(2); }
 }
 
 async function wikidata(ciudades) {
@@ -216,4 +222,49 @@ async function osm(ciudades) {
     await sleep(5000);
   }
 }
+// Lugares con nombre de OpenStreetMap (etapa 1 del catálogo): para las ciudades chicas donde Wikidata no alcanza. No depende de lo que se haya elegido de Wikidata.
+const ETIQUETAS_NATIVOS = [...ETIQUETAS, 'name:es', 'name:en', 'wikidata', 'heritage', 'natural', 'man_made', 'water', 'religion'];
+async function osmn(ciudades) {
+  console.log('=== OpenStreetMap: lugares con nombre de', ciudades.length, 'ciudades chicas');
+  const total = Date.now() + 14 * 60 * 1000;   // en total no más de 14 minutos
+  for (const c of ciudades) {
+    if (Date.now() > total) { console.log(c.id.padEnd(10), 'sin tiempo: se salta'); continue; }
+    const r = await overpass(consultaNativos(c), Math.min(total, Date.now() + 180 * 1000));
+    if (!r.ok) { console.log(c.id.padEnd(10), 'OpenStreetMap no respondió'); continue; }
+    const items = [];
+    for (const e of r.json.elements || []) {
+      const lat = e.lat !== undefined ? e.lat : e.center && e.center.lat, lng = e.lon !== undefined ? e.lon : e.center && e.center.lon;
+      if (lat === undefined || lng === undefined || !e.tags) continue;
+      const t = {}; for (const k of ETIQUETAS_NATIVOS) if (e.tags[k] !== undefined) t[k] = e.tags[k];
+      items.push({ k: e.type[0] + e.id, t, lat, lng });
+    }
+    writeFileSync(`raw/${c.id}.osmn.json`, JSON.stringify(items));
+    console.log(c.id.padEnd(10), String(items.length).padStart(5), 'elementos con nombre',);
+    await sleep(5000);
+  }
+}
+
 if (process.argv[1] && process.argv[1].endsWith('descargar.mjs')) main().catch(e => { console.error(e); process.exit(1); });
+
+// Verificación en vivo (etapas del catálogo): vuelve a pedirle a Wikidata las coordenadas, los nombres y el fin de existencia de TODO lo que quedó en
+// src/data/gen/<ciudad>.js y lo guarda en raw/<ciudad>.vf.json. Corre después de generar los archivos; scripts/dev/auditar-etapa.mjs lo compara.
+async function vivo(ciudades) {
+  console.log('=== Wikidata en vivo: verificación de', ciudades.length, 'ciudades');
+  const fecha = new Date().toISOString().slice(0, 10);
+  for (const c of ciudades) {
+    const ruta = resolve('src/data/gen', c.id + '.js');
+    if (!existsSync(ruta)) { console.log(c.id.padEnd(10), 'sin archivo de lugares'); continue; }
+    const { GEN } = await import(pathToFileURL(ruta).href);
+    const qs = GEN.map(f => f[0]).filter(q => /^Q\d+$/.test(q)), q = {};
+    let fallo = false;
+    for (let i = 0; i < qs.length && !fallo; i += 80) {
+      const r = await sparql(consultaVivo(qs.slice(i, i + 80), c.lang));
+      if (!r.ok) fallo = true; else Object.assign(q, unirVivo(r.json.results.bindings));
+      await sleep(1500);
+    }
+    if (fallo) { console.log(c.id.padEnd(10), 'FALLÓ'); continue; }
+    writeFileSync(`raw/${c.id}.vf.json`, JSON.stringify({ fecha, q }));
+    console.log(c.id.padEnd(10), String(Object.keys(q).length).padStart(4), 'de', String(qs.length).padStart(4), 'números respondidos');
+    await sleep(2000);
+  }
+}

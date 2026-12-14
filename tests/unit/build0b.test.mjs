@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import vm from 'node:vm';
 import { buildCityFiles } from '../../scripts/ciudades-build.mjs';
 import { rawOf, readyIds } from '../../scripts/ciudades-fuente.mjs';
+import { CAT } from '../support/catalogo.mjs';
 
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const dir = mkdtempSync(join(tmpdir(), 'ciudades-'));
@@ -15,10 +16,10 @@ const ids = readyIds();
 writeFileSync(join(dir, 'zzz.deadbeef.js'), '// sobrante de una versión anterior');
 writeFileSync(join(dir, 'LEEME.txt'), 'no es un archivo de ciudad');
 const r1 = await buildCityFiles(dir);
-t(eq(Object.keys(r1.manifest), ids) && ids.length === 63, 'el manifiesto tiene las 63 ciudades listas, en el orden del índice', Object.keys(r1.manifest).length);
+t(eq(Object.keys(r1.manifest), ids) && ids.length === CAT.ciudades, `el manifiesto tiene las ${CAT.ciudades} ciudades listas, en el orden del índice`, Object.keys(r1.manifest).length);
 t(ids.every(id => new RegExp('^' + id + '\\.[0-9a-f]{8}\\.js$').test(r1.manifest[id])), 'cada archivo se llama <id>.<huella de 8 letras o números>.js');
 const js = readdirSync(dir).filter(f => f.endsWith('.js')).sort();
-t(eq(js, Object.values(r1.manifest).sort()), 'en la carpeta quedan exactamente los 63 archivos del manifiesto: el sobrante de una versión anterior se borró', js.length);
+t(eq(js, Object.values(r1.manifest).sort()), 'en la carpeta quedan exactamente los archivos del manifiesto: el sobrante de una versión anterior se borró', js.length);
 t(readdirSync(dir).includes('LEEME.txt'), 'lo que no es un archivo de ciudad no se toca');
 
 // 2 · cada archivo, al ejecutarse como script, deja en self.__BC[id] exactamente los datos de esa ciudad
@@ -29,7 +30,7 @@ for (const id of ids) {
   if (!eq(sandbox.self.__BC && sandbox.self.__BC[id], await rawOf(id))) distintos.push(id);
 }
 t(distintos.length === 0, 'al ejecutar cada archivo quedan los mismos datos que en el código fuente', distintos.slice(0, 5));
-t(ids.every(id => r1.bytes[id] > 200) && Object.keys(r1.bytes).length === 63, 'se informa el tamaño de cada archivo');
+t(ids.every(id => r1.bytes[id] > 200) && Object.keys(r1.bytes).length === CAT.ciudades, 'se informa el tamaño de cada archivo');
 
 // 3 · reconstruir da exactamente lo mismo; cambiar un dato cambia solo el nombre de esa ciudad
 const r2 = await buildCityFiles(dir);
