@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { CITIES } from '../../src/data/cities.js';
 import { cityItems } from '../../src/data/index.js';
-import { FUENTES } from '../../src/data/fuentes.js';
+import { FUENTES, CAMBIO } from '../../src/data/fuentes.js';
 import { hoursState, resumenCiudad } from '../../src/lib/estado.js';
 import { priceValid } from '../../src/lib/price.js';
 
@@ -47,7 +47,7 @@ export function datosCiudad(id, items) {
   const sinHorario = lista.filter(it => hoursState(it) === 'sinDato').map(it => ({ id: it.id, nombre: it.name })).sort(porNombre);
   const raros = [];
   for (const it of lista) for (const r of revisar(it)) raros.push({ id: it.id, nombre: it.name, codigo: r.codigo, texto: r.texto });
-  return { id, nombre: c ? c.name : id, pais: c ? c.country : '', fuente: FUENTES[id] || null, resumen: resumenCiudad(lista), sinHorario, revisar: raros };
+  return { id, nombre: c ? c.name : id, pais: c ? c.country : '', fuente: FUENTES[id] || null, cambio: CAMBIO[id] || null, resumen: resumenCiudad(lista), sinHorario, revisar: raros };
 }
 
 // Las ciudades listas del catálogo (o solo las pedidas), ordenadas por nombre
@@ -86,6 +86,7 @@ export function renderInforme(ciudades, { fecha = null } = {}) {
     const ESTADOS = [['confirmado', 'confirmado'], ['estimado', 'estimado'], ['sinDato', 'sin dato'], ['manual', 'manual']];
     L.push(`- Horario: ${partes(h, ESTADOS)}`);
     L.push(`- Precio: ${partes(p, ESTADOS)}`);
+    if (c.cambio) L.push(`- Moneda: ${c.cambio.moneda} · Cambio usado para los precios estimados: 1 € = ${String(c.cambio.tasa).replace('.', ',')} ${c.cambio.moneda} (${c.cambio.fuente}, ${dmy(c.cambio.fecha)})`);
     if (c.sinHorario.length) L.push(`- Sin horario conocido (${c.sinHorario.length}): ${c.sinHorario.map(x => x.nombre).join(', ')}`);
     if (c.revisar.length) {
       L.push(`- Para revisar (${c.revisar.length}):`);

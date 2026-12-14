@@ -129,9 +129,11 @@ export const candidatos = (filas, clases, n = 300, incluir = {}) => {
 };
 
 // ---------- estimaciones ----------
+// Un precio estimado en una moneda de números grandes (forinto, corona checa o islandesa, lira) se redondea a la decena: 2.060, no 2.063
+const aRedondo = (v, fx) => (fx >= 10 ? Math.round(v / 10) * 10 : Math.round(v));
 export function estimar(tipo, fx = 1) {
   const T = TIPOS[tipo];
-  const price = fx >= 10 ? Math.round((T.price * fx) / 10) * 10 : Math.round(T.price * fx);
+  const price = aRedondo(T.price * fx, fx);
   return { visit: T.visit, price, open: T.open, close: T.close, closed: [...T.closed] };
 }
 
@@ -237,12 +239,9 @@ export function aFila({ fila, tipo, forzado }, ciudad, clases, osm, avisos = nul
   }
   if (h) ({ open, close, closed } = h); else marcas = 'h' + marcas;
   const c = el && !PEAJE.includes(tipo) && parseCobro(el.t, ciudad.moneda || 'EUR');   // el «charge» de un puente o una calle es el peaje de los autos, no una entrada
-  if (c && c.price != null) {
-    if (ciudad.aEur && c.price > 0) { price = Math.max(1, Math.round(c.price * ciudad.aEur)); marcas = marcas.replace('v', 'pv'); }   // monto en otra moneda: pasado a euros a ojo, así que queda como estimado
-    else price = c.price;
-  }
+  if (c && c.price != null) price = c.price;      // monto de OpenStreetMap en la moneda de la ciudad: se guarda tal cual y queda como exacto (no se pasa a euros: la app lo muestra en su moneda)
   else if (c && c.ticket === false) price = 0;
-  else { if (c && c.ticket && !price) price = Math.round(5 * (ciudad.fx || 1)); marcas = marcas.replace('v', 'pv'); }
+  else { if (c && c.ticket && !price) price = aRedondo(5 * (ciudad.fx || 1), ciudad.fx || 1); marcas = marcas.replace('v', 'pv'); }
   // B07: un precio que no es un número finito mayor o igual a 0 (por ejemplo NaN por un nivel de precios mal escrito) nunca llega a la app como 0:
   // queda vacío («sin dato») y marcado como estimado, y se avisa en el informe.
   if (!priceValid(price)) {

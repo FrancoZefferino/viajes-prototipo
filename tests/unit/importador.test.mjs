@@ -3,6 +3,7 @@ import { t, done } from './fakeenv.mjs';
 import { parseHorario, parseCobro } from '../../scripts/importador/horario.mjs';
 import { normalizar, mayuscula, tipoDe, estimar, elegir, fusionar, aFila, descripcion, limpiarNombre, TIPOS } from '../../scripts/importador/armar.mjs';
 import { genPlaces } from '../../src/data/make.js';
+import { COTIZACION } from '../../src/data/monedas.js';   // v58.7: la cotización de referencia que usan los precios estimados
 
 // ---------- horarios de OpenStreetMap → abre / cierra / días cerrados (0 = domingo … 6 = sábado) ----------
 const H = s => parseHorario(s);
@@ -267,14 +268,14 @@ t(malasC.length === 0, 'ciudades: cada una trae centro en Europa, radio de 2 a 1
 t(CIUDADES.filter(c => c.existente).map(c => c.id).sort().join() === 'barcelona,berlin,lisboa,londres,madrid,munich,paris,praga,roma,venecia,viena', 'ciudades: las que ya tenían lugares escritos a mano (incluida Londres) están marcadas', CIUDADES.filter(c => c.existente).map(c => c.id).join());
 const gen2 = CIUDADES.filter(c => !c.existente).map(c => c.id).sort().join(), id13 = ['milan', 'niza', 'salzburgo'];
 t(id13.every(i => gen2.split(',').includes(i)) && CIUDADES.filter(c => c.tope >= 100).length >= 35, 'ciudades: Milán, Niza y Salzburgo siguen sin lugares a mano y hay unas 35 o más ciudades grandes (tope 120)');
-t(eq(monedaDe(CIUDADES.find(c => c.id === 'praga')), { moneda: 'CZK', fx: 25, aEur: 0 }), 'moneda: Praga sigue en coronas con el mismo factor (nada cambia en las ciudades que ya estaban)', monedaDe(CIUDADES.find(c => c.id === 'praga')));
-t(['madrid', 'barcelona', 'berlin', 'munich', 'roma', 'milan', 'venecia', 'lisboa', 'paris', 'niza', 'viena', 'salzburgo'].every(i => eq(monedaDe(CIUDADES.find(c => c.id === i)), { moneda: 'EUR', fx: 1, aEur: 0 })), 'moneda: las 12 ciudades de euros de la v57 siguen con precio base 1 (no se mueve ningún precio ya publicado)');
+t(eq(monedaDe(CIUDADES.find(c => c.id === 'praga')), { moneda: 'CZK', fx: 25 }), 'moneda: Praga sigue en coronas con el mismo factor (nada cambia en las ciudades que ya estaban)', monedaDe(CIUDADES.find(c => c.id === 'praga')));
+t(['madrid', 'barcelona', 'berlin', 'munich', 'roma', 'milan', 'venecia', 'lisboa', 'paris', 'niza', 'viena', 'salzburgo'].every(i => eq(monedaDe(CIUDADES.find(c => c.id === i)), { moneda: 'EUR', fx: 1 })), 'moneda: las 12 ciudades de euros de la v57 siguen con precio base 1 (no se mueve ningún precio ya publicado)');
 const mB = monedaDe(CIUDADES.find(c => c.id === 'budapest')), mZ = monedaDe(CIUDADES.find(c => c.id === 'zurich')), mL = monedaDe(CIUDADES.find(c => c.id === 'londres')), mE = monedaDe(CIUDADES.find(c => c.id === 'edimburgo')), mD = monedaDe(CIUDADES.find(c => c.id === 'dubrovnik'));
-t(mB.moneda === 'HUF' && mB.aEur > 0 && mB.fx === 0.8, 'moneda: Budapest lee forintes, los pasa a euros y su nivel de precios es 0,8', mB);
-t(mZ.moneda === 'CHF' && mZ.aEur > 1 && mZ.fx === 1.6, 'moneda: Zúrich lee francos suizos (valen más que el euro) y es de las más caras', mZ);
-t(mL.moneda === 'GBP' && mE.moneda === 'GBP' && mL.aEur === 0 && Math.abs(mL.fx - 0.85 * 1.1) < 1e-9 && mE.fx === mL.fx, 'moneda: Londres y Edimburgo van en libras (sin pasar por euros) con nivel 1,1', [mL, mE]);
-t(mD.moneda === 'EUR' && mD.aEur === 0 && mD.fx === 1.4, 'moneda: Dubrovnik (Croacia usa el euro) va en euros con nivel 1,4', mD);
-t(CIUDADES.every(c => { const m = monedaDe(c); return m.fx > 0 && m.aEur >= 0 && (m.aEur > 0) === !['EUR', 'GBP', 'CZK'].includes(m.moneda); }), 'moneda: todo lo que no es euro, libra ni corona se pasa a euros con un cambio aproximado (y solo eso)', CIUDADES.filter(c => (monedaDe(c).aEur > 0) === ['EUR', 'GBP', 'CZK'].includes(monedaDe(c).moneda)).map(c => c.id));
+t(mB.moneda === 'HUF' && mB.aEur === undefined && Math.abs(mB.fx - COTIZACION.tasas.HUF * 0.8) < 1e-9, 'moneda: Budapest lee forintes y los guarda en forintes (v58.7); su factor es la cotización de referencia por su nivel de precios (0,8)', mB);
+t(mZ.moneda === 'CHF' && mZ.aEur === undefined && Math.abs(mZ.fx - COTIZACION.tasas.CHF * 1.6) < 1e-9, 'moneda: Zúrich lee francos suizos (valen casi lo mismo que el euro) y es de las más caras (nivel 1,6)', mZ);
+t(mL.moneda === 'GBP' && mE.moneda === 'GBP' && Math.abs(mL.fx - 0.85 * 1.1) < 1e-9 && mE.fx === mL.fx, 'moneda: Londres y Edimburgo van en libras (sin pasar por euros) con nivel 1,1', [mL, mE]);
+t(mD.moneda === 'EUR' && mD.fx === 1.4, 'moneda: Dubrovnik (Croacia usa el euro) va en euros con nivel 1,4', mD);
+t(CIUDADES.every(c => { const m = monedaDe(c); return m.fx > 0 && isFinite(m.fx) && m.aEur === undefined && COTIZACION.tasas[m.moneda] > 0; }), 'moneda: ninguna ciudad se pasa a euros (los montos de OpenStreetMap se guardan en la moneda local) y todas tienen una moneda con cotización de referencia', CIUDADES.filter(c => !(COTIZACION.tasas[monedaDe(c).moneda] > 0)).map(c => c.id));
 
 t(eq(parseCobro({ fee: 'yes', charge: '2800 HUF' }, 'HUF'), { ticket: true, price: 2800 }) && eq(parseCobro({ fee: 'yes', charge: '4000 Ft' }, 'HUF'), { ticket: true, price: 4000 }), 'cobro: forintes (HUF o Ft)');
 t(eq(parseCobro({ fee: 'yes', charge: '60 zł' }, 'PLN'), { ticket: true, price: 60 }) && eq(parseCobro({ fee: 'yes', charge: 'PLN 25' }, 'PLN'), { ticket: true, price: 25 }), 'cobro: eslotis (zł o PLN)');
@@ -285,12 +286,12 @@ t(eq(parseCobro({ fee: 'yes', charge: '150 ₺' }, 'TRY'), { ticket: true, price
 const lugarOk = { fila: F('Castillo de Buda', ['Q2']), tipo: 'castillo' };
 const cb = { id: 'budapest', nombre: 'Budapest', ...monedaDe(CIUDADES.find(c => c.id === 'budapest')) };
 const rB = aFila(lugarOk, cb, CL, [{ t: { opening_hours: 'Tu-Su 10:00-18:00', fee: 'yes', charge: '4000 HUF' } }]);
-t(rB[10] === 10 && /p/.test(rB[12]) && !/h/.test(rB[12]), 'importar: 4000 forintes se guardan como 10 € y el precio queda marcado como estimado (el cambio es aproximado)', rB);
-t(aFila(lugarOk, cb, CL, [{ t: { fee: 'yes', charge: '100 HUF' } }])[10] === 1, 'importar: un cobro chiquito nunca se vuelve gratis por el redondeo (mínimo 1 €)');
+t(rB[10] === 4000 && !/p/.test(rB[12]) && !/h/.test(rB[12]), 'importar: 4000 forintes se guardan como 4000 forintes y el precio ya no queda marcado como estimado (no hay cambio de moneda)', rB);
+t(aFila(lugarOk, cb, CL, [{ t: { fee: 'yes', charge: '100 HUF' } }])[10] === 100, 'importar: un cobro chiquito se guarda tal cual (no hay redondeo a euros que lo vuelva 0)');
 const rG = aFila(lugarOk, cb, CL, [{ t: { fee: 'no' } }]);
 t(rG[10] === 0 && !/p/.test(rG[12]), 'importar: «fee=no» sigue siendo gratis y seguro (sin marca de estimado)', rG);
 const rS = aFila(lugarOk, cb, CL, null);
-t(rS[10] === Math.round(TIPOS.castillo.price * 0.8) && /h/.test(rS[12]) && /p/.test(rS[12]), 'importar: sin datos de OpenStreetMap el precio es el del tipo por el nivel de la ciudad (Budapest 0,8)', rS[10]);
+t(rS[10] === estimar('castillo', cb.fx).price && rS[10] >= 1000 && /h/.test(rS[12]) && /p/.test(rS[12]), 'importar: sin datos de OpenStreetMap el precio es el del tipo por el nivel y la cotización de la ciudad, en forintes (Budapest)', rS[10]);
 const rM = aFila(lugarOk, { id: 'madrid', nombre: 'Madrid', fx: 1, moneda: 'EUR' }, CL, [{ t: { fee: 'yes', charge: '12 EUR' } }]);
 t(rM[10] === 12 && !/p/.test(rM[12]), 'importar: (control) en euros el monto de OpenStreetMap se usa tal cual y no queda como estimado', rM);
 const ce = { id: 'estambul', nombre: 'Estambul', ...monedaDe(CIUDADES.find(c => c.id === 'estambul')) };

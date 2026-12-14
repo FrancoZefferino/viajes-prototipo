@@ -1,6 +1,7 @@
 // Estado de la app. Se guarda en el navegador (localStorage).
 import { iso } from './utils.js';
 import { defaultPrefs, cleanPrefs } from './prefs.js';
+import { CODIGOS } from '../data/monedas.js';
 
 const KEY = 'viajes-v4';
 
@@ -72,11 +73,13 @@ function cleanAuto(a, base) {
 }
 // El presupuesto guardado, saneado (importes finitos y positivos, estados y categorías conocidos)
 export const BUDGET_MAX = 5000;   // tope para CARGAR gastos nuevos (la pantalla avisa al llegar). Lo que ya está guardado o viene de una copia nunca se recorta: se puede editar y borrar
-const B_CATS = ['alojamiento', 'entradas', 'transporte', 'gastronomia', 'otros'], B_STAT = ['estimado', 'reservado', 'pagado'], B_CURS = ['USD', 'EUR', 'GBP', 'CZK'];
-// La cotización del día en que se pagó algo: {d, r:{USD,GBP,CZK}} o nada
+const B_CATS = ['alojamiento', 'entradas', 'transporte', 'gastronomia', 'otros'], B_STAT = ['estimado', 'reservado', 'pagado'], B_CURS = CODIGOS;   // las 14 monedas de data/monedas.js
+// La cotización del día en que se pagó algo: {d, r:{USD,GBP,CZK, + las demás monedas si la app las tenía}} o nada.
+// Dólar, libra y corona son obligatorias (así se guardaba hasta la v58.6); de las otras se conserva cada una que sea un número válido y se descarta la rota o desconocida.
 export function cleanFx(f) {
   if (!f || typeof f !== 'object' || !f.r || typeof f.r !== 'object') return null;
   const r = {}; for (const k of ['USD', 'GBP', 'CZK']) { if (typeof f.r[k] !== 'number' || !isFinite(f.r[k]) || f.r[k] <= 0) return null; r[k] = f.r[k]; }
+  for (const k of CODIGOS) if (k !== 'EUR' && !(k in r) && typeof f.r[k] === 'number' && isFinite(f.r[k]) && f.r[k] > 0) r[k] = f.r[k];
   return { d: typeof f.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(f.d) ? f.d : null, r };
 }
 function cleanBudget(b) {

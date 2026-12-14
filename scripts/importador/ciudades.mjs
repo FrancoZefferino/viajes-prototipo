@@ -6,6 +6,8 @@
 // nivel: cuánto más caro (>1) o barato (<1) es el lugar que el resto de Europa occidental; solo mueve los precios ESTIMADOS por tipo (nunca un dato de OpenStreetMap)
 // excluir: lugares que se revisaron a mano y no sirven (hoteles que figuran como monumento, lo que ya no existe, estadios de barrio…), por su número de Wikidata.
 // incluir: lugares famosos que ninguna regla reconoce (barrios, calles, plazas, bibliotecas con visita…), agregados a mano con su tipo: { Q… : 'tipo' }. Entran siempre (si también están en «excluir», gana «excluir»).
+import { COTIZACION } from '../../src/data/monedas.js';
+
 export const CIUDADES = [
   { id: 'madrid',    nombre: 'Madrid',    lng: -3.7038, lat: 40.4168, km: 8,   lang: 'es', alias: ['Madrid'], dl: 6, minSl: 7, tope: 120, existente: true,
     excluir: ['Q1423431', 'Q1635932', 'Q3145654', 'Q3567521', 'Q2735873'] },     // Madrid Arena y Palacio Vistalegre (recintos de espectáculos), Hotel Ritz, Hotel Palace, Templo mormón
@@ -82,19 +84,19 @@ export const CIUDADES = [
   { id: 'kotor',     nombre: 'Kotor',     lng: 18.7712, lat: 42.4247, km: 12,    lang: 'hr', alias: ['Kotor', 'Cattaro'], dl: 3, minSl: 4, tope: 50, existente: false, nivel: 0.7, excluir: [] },
 ];
 
-// Moneda en la que el importador lee los montos de OpenStreetMap y cómo llegan a la app.
-// La app muestra euros (libras en el Reino Unido y coronas en Praga). Un monto en otra moneda se pasa a euros con un cambio APROXIMADO (aEur) y queda marcado como estimado;
-// el euro, la libra y la corona checa no pasan por ahí. Croacia, Montenegro, Estonia, Letonia, Lituania, Malta, Eslovenia, Irlanda, Grecia y Finlandia usan el euro.
+// Moneda de cada ciudad (v58.7: cada ciudad con la suya, ver src/data/monedas.js). En ella se leen los montos de OpenStreetMap («charge=4000 HUF») y en ella se guardan, tal cual y sin pasarlos a euros.
+// Los precios ESTIMADOS por tipo de lugar se calculan en euros de Europa occidental y se pasan a la moneda local con la cotización de referencia (COTIZACION, BCE) por el nivel de la ciudad.
+// Londres, Edimburgo y Praga traen su factor a mano, el de siempre. Croacia, Montenegro, Estonia, Letonia, Lituania, Malta, Eslovenia, Irlanda, Grecia y Finlandia usan el euro.
 const MONEDA = {
   praga: { moneda: 'CZK', fx: 25 },
   londres: { moneda: 'GBP', fx: 0.85 }, edimburgo: { moneda: 'GBP', fx: 0.85 },
-  budapest: { moneda: 'HUF', aEur: 0.0025 }, estambul: { moneda: 'TRY', aEur: 0.02 },
-  copenhague: { moneda: 'DKK', aEur: 0.134 }, estocolmo: { moneda: 'SEK', aEur: 0.09 },
-  cracovia: { moneda: 'PLN', aEur: 0.235 }, varsovia: { moneda: 'PLN', aEur: 0.235 }, gdansk: { moneda: 'PLN', aEur: 0.235 },
-  bergen: { moneda: 'NOK', aEur: 0.087 }, oslo: { moneda: 'NOK', aEur: 0.087 },
-  reikiavik: { moneda: 'ISK', aEur: 0.0069 },
-  lucerna: { moneda: 'CHF', aEur: 1.07 }, zurich: { moneda: 'CHF', aEur: 1.07 },
-  bucarest: { moneda: 'RON', aEur: 0.196 }, sarajevo: { moneda: 'BAM', aEur: 0.511 },
+  budapest: { moneda: 'HUF' }, estambul: { moneda: 'TRY' },
+  copenhague: { moneda: 'DKK' }, estocolmo: { moneda: 'SEK' },
+  cracovia: { moneda: 'PLN' }, varsovia: { moneda: 'PLN' }, gdansk: { moneda: 'PLN' },
+  bergen: { moneda: 'NOK' }, oslo: { moneda: 'NOK' },
+  reikiavik: { moneda: 'ISK' },
+  lucerna: { moneda: 'CHF' }, zurich: { moneda: 'CHF' },
+  bucarest: { moneda: 'RON' }, sarajevo: { moneda: 'BAM' },
 };
-// { moneda: la de los montos de OpenStreetMap, fx: factor de los precios estimados (moneda de la app × nivel de la ciudad), aEur: de la moneda local a euros (0 = ya está en la de la app) }
-export const monedaDe = c => { const m = MONEDA[c.id] || { moneda: 'EUR' }; return { moneda: m.moneda, fx: (m.fx || 1) * (c.nivel || 1), aEur: m.aEur || 0 }; };
+// { moneda: la de la ciudad (y la de los montos de OpenStreetMap), fx: cuánto vale 1 € ahí por el nivel de precios de la ciudad = factor de los precios estimados }
+export const monedaDe = c => { const m = MONEDA[c.id] || { moneda: 'EUR' }; return { moneda: m.moneda, fx: (m.fx || COTIZACION.tasas[m.moneda] || 1) * (c.nivel || 1) }; };

@@ -27,6 +27,8 @@ LISTAS = re.findall(r"\{ id: '([a-z]+)',\s+name: '([^']+)',\s+country: '([^']+)'
 LISTAS_OK = [(i, n, c) for i, n, c, r in LISTAS if r == 'true']
 VIEJAS13 = ['madrid', 'barcelona', 'berlin', 'munich', 'roma', 'milan', 'venecia', 'lisboa', 'paris', 'niza', 'praga', 'viena', 'salzburgo']
 NUEVAS = [i for i, n, c in LISTAS_OK if i not in VIEJAS13]
+MONEDA_DE = {'londres': '£', 'edimburgo': '£', 'budapest': 'HUF', 'estambul': 'TRY', 'copenhague': 'DKK', 'estocolmo': 'SEK', 'cracovia': 'PLN', 'varsovia': 'PLN', 'gdansk': 'PLN', 'bergen': 'NOK', 'oslo': 'NOK', 'reikiavik': 'ISK', 'lucerna': 'CHF', 'zurich': 'CHF', 'bucarest': 'RON', 'sarajevo': 'BAM'}
+SIN_DECIMALES = ('HUF', 'ISK')
 NOMBRE = {i: n for i, n, c in LISTAS_OK}
 tiempos = {}
 TOTAL = len(LISTAS_OK)
@@ -108,7 +110,7 @@ with sync_playwright() as p:
             pg, errs = mk(b, W, 844, True)
             setup(pg, city, '2027-03-10', '2027-03-13')
             nom = NOMBRE.get(city, city)
-            sym = '£' if city in ('londres', 'edimburgo') else '€'
+            sym = MONEDA_DE.get(city, '€')   # v58.7: cada ciudad con su moneda (antes se suponía euro, salvo Londres y Edimburgo)
             chk(len(rows) >= 20, f'{city} · B: el archivo de datos tiene {len(rows)} lugares importados (≥ 20)')
             n_mk = pg.evaluate("document.querySelectorAll('.mk').length")
             chk(n_mk >= min(40, len(rows) // 2), f'{city} · B: el mapa dibuja {n_mk} marcadores', n_mk)
@@ -143,8 +145,10 @@ with sync_playwright() as p:
                 if abierto:
                     t = pg.locator('#modal').inner_text().replace('\xa0', ' ')
                     precios = [x.replace('\xa0', ' ') for x in pg.evaluate("[...document.querySelectorAll('#modal .offer .price')].map(e => e.textContent.trim())")]
-                    chk(len(precios) >= 3 and all(re.match(r'^' + re.escape(sym) + r' \d+,\d{2}$', x) for x in precios), f'{city} · B: las ofertas de «{r[2]}» se ven en {sym} con coma decimal', precios)
-                    chk(('£' not in t) if sym == '€' else ('€' not in t), f'{city} · B: el comparador no mezcla monedas', t[:200])
+                    forma = r'^' + re.escape(sym) + (r' [\d.]+$' if sym in SIN_DECIMALES else r' \d+,\d{2}$')   # HUF e ISK no llevan decimales; las demás, coma decimal
+                    chk(len(precios) >= 3 and all(re.match(forma, x) for x in precios), f'{city} · B: las ofertas de «{r[2]}» se ven en {sym}' + ('' if sym in SIN_DECIMALES else ' con coma decimal'), precios)
+                    otras = [x for x in ('€', '£', 'Kč', 'US$', 'HUF', 'TRY', 'DKK', 'SEK', 'NOK', 'ISK', 'PLN', 'CHF', 'RON', 'BAM') if x != sym]
+                    chk(not [x for x in otras if x in t], f'{city} · B: el comparador no mezcla monedas', t[:200])
                 pg.evaluate("App.close()"); pg.wait_for_timeout(300)
             ms = pg.evaluate("(() => { const a = performance.now(); App.filter('museo'); const b = performance.now(); App.filter('museo'); const c = performance.now(); return [b - a, c - b]; })()")
             tiempos[city] = max(ms)

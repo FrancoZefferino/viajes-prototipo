@@ -16,4 +16,16 @@ export const FUENTES = {
   ...dia('2026-12-12', 'amsterdam atenas bergen bolonia brujas bruselas bucarest budapest burdeos colonia copenhague cracovia dublin dubrovnik edimburgo estambul estocolmo estrasburgo florencia gante gdansk granada hamburgo helsinki innsbruck kotor lavaleta liubliana londres lucerna lyon malaga marsella napoles oporto oslo palermo reikiavik riga sansebastian sarajevo sevilla siena split tallin valencia varsovia verona vilna zurich'),
 };
 
+// CAMBIO (v58.7, incidencia B12): las 14 ciudades que pasaron a su propia moneda. Guarda el cambio con el que se pasaron a esa moneda los precios ESTIMADOS por tipo de lugar
+// (los que trae OpenStreetMap ya vienen en la moneda local, sin cambio). Es un dato de cuando se generó la ciudad, como la fecha de FUENTES: no sigue a COTIZACION (data/monedas.js),
+// que sirve para convertir en pantalla. Si se vuelve a generar una ciudad con otra cotización, se actualiza acá. 1 € = tasa unidades de la moneda.
+const bce = (moneda, tasa) => ({ moneda, tasa, fecha: '2026-12-11', fuente: 'Banco Central Europeo' });
+export const CAMBIO = {
+  budapest: bce('HUF', 368.43), estambul: bce('TRY', 55.4064), copenhague: bce('DKK', 7.4751), estocolmo: bce('SEK', 11.2785),
+  cracovia: bce('PLN', 4.4675), varsovia: bce('PLN', 4.4675), gdansk: bce('PLN', 4.4675),
+  bergen: bce('NOK', 10.726), oslo: bce('NOK', 10.726), reikiavik: bce('ISK', 136.8),
+  lucerna: bce('CHF', 0.9297), zurich: bce('CHF', 0.9297), bucarest: bce('RON', 5.3491),
+  sarajevo: { moneda: 'BAM', tasa: 1.95583, fecha: '2026-12-11', fuente: 'Cambio fijo por ley (consejo monetario de Bosnia y Herzegovina)' },
+};
+
 export const VERIFICADO = {};

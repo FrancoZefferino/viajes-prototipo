@@ -76,7 +76,8 @@ with sync_playwright() as p:
             chk(esp in t, f'B: la ficha de {pid} muestra «{esp}»', t[:300])
             pg.evaluate("App.close()"); pg.wait_for_timeout(250)
         pg.evaluate("App.open('wd-Q170495')"); pg.wait_for_timeout(700)
-        chk(re.search(r'Entrada € \d+,\d\d \(estimado\)', modal_txt(pg)) is not None, 'B: el precio estimado se muestra con su importe: «Entrada € 11,00 (estimado)»', modal_txt(pg)[:300])
+        # v58.7: Estambul muestra sus precios en liras (TRY), con lo que valen en la moneda elegida: «Entrada TRY 600,00 ≈ US$ 12 (estimado)»
+        chk(re.search(r'Entrada TRY \d+,\d\d( ≈ US\$ [\d.,]+)? \(estimado\)', modal_txt(pg)) is not None, 'B: el precio estimado se muestra con su importe en liras: «Entrada TRY 600,00 ≈ US$ 12 (estimado)»', modal_txt(pg)[:300])
         chk(not [e for e in errs if 'PAGEERR' in e], 'B: sin errores de página', errs[:2]); pg.context.close()
         pg, errs = mk(b, 390)
         setup(pg, 'roma', '2027-01-19', '2027-01-22')

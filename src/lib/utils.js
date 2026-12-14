@@ -1,3 +1,4 @@
+import { fmtLocal } from '../data/monedas.js';
 export const hm = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 // Venecia: en qué isla está un lugar (sin island = la isla grande). En otras ciudades todo es "main".
 export const islandOf = it => (it && it.island) || 'main';
@@ -6,9 +7,9 @@ export const ISLAND_KM = 1.5;   // cruzar a otra isla (vaporetto) "cuesta" como 
 export const hopKm = (a, b) => distKm(a, b) + (islandOf(a) !== islandOf(b) ? ISLAND_KM : 0);
 export const fmt = m => { m = Math.round(m); return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
 export const fmtDur = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h ? `${h} h${r ? ' ' + r + ' min' : ''}` : `${r} min`; };
-let SYM = '€';                                   // moneda de la ciudad activa (€ o £)
+let SYM = '€';                                   // moneda de la ciudad activa: su símbolo de siempre (€ £ Kč) o su código (HUF, TRY, DKK…)
 export const setCurrency = s => { SYM = s; };
-export const money = n => SYM + ' ' + n.toFixed(2).replace('.', ',');
+export const money = n => fmtLocal(n, SYM);       // «€ 9,00», «£ 45,50», «HUF 2.700» (forintes y coronas islandesas sin decimales)
 export const km = n => n.toFixed(1).replace('.', ',') + ' km';
 export const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 export const fmtDay = d => d.toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' });

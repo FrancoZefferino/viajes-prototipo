@@ -29,7 +29,8 @@ import { loadPhotos, setPhotoCity, loadThumbs, thumbOf, cityPhotoOf, loadCityPho
 import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity, setMe, flyMe, mapProblem } from './map.js';
 import { putFile, getFile, urlOf, delFiles, allKeys, forgetUrls, fileAgeMs, kindOfFile, sizeTxt, MAX_MB } from './lib/attach.js';
 import { buildIcs, saveIcs } from './lib/ics.js';
-import { B_CATS, B_STATUS, B_CURS, DISPLAY, SYM as CUR_SYM, NOTICE, catOf, isoOfSym, getDisplayCur, setDisplayCur, getRates, refreshRates, convert, lines as budgetLines, summarize, fmtMoney, fmtExact, fxNow, refOfK, expenseDay, upgradeBudget, unknownPrices, placesNeedingTicket } from './lib/budget.js';
+import { B_CATS, B_STATUS, B_CURS, DISPLAY, SYM as CUR_SYM, NOTICE, catOf, isoOfSym, getDisplayCur, setDisplayCur, getRates, refreshRates, convert, lines as budgetLines, summarize, fmtMoney, fmtExact, fxNow, refOfK, expenseDay, upgradeBudget, unknownPrices, placesNeedingTicket, ticketCur } from './lib/budget.js';
+import { fmtLocal, tokenOf, TOKENS } from './data/monedas.js';
 import { buildPdf } from './lib/pdf.js';
 import { HASH, cleanTripCore, publicCore, MAX_BACKUP, decodeLink, modelToText, modelToBlocks, fileSafe, parseBackup, missingParts, makeLink } from './lib/share.js';
 import { MAX_ZIP } from './lib/zip.js';
@@ -1552,13 +1553,15 @@ function dayTimeline(d) {
 }
 
 /* ---------------- ENTRADAS ---------------- */
-const CURS = ['€', '£', 'US$', 'Kč'];
-const priceTxt = t => (t.cur ? t.cur + ' ' + t.price.toFixed(2).replace('.', ',') : money(t.price));
-// Lo pagado en entradas, por moneda: «€ 64,00 · US$ 20,00»
+const CURS = TOKENS;      // las 14 monedas (data/monedas.js): las de siempre primero (€ £ US$ Kč) y después las del catálogo (HUF, TRY…)
+// La moneda de una entrada, como se escribe en pantalla y en los formularios. Una vieja que no trae la suya se lee en la de su ciudad de antes (euros en las 14 que pasaron a su moneda en la v58.7)
+const curTok = t => tokenOf(ticketCur(t, BY_ID[t.placeId]));
+const priceTxt = t => fmtLocal(t.price, curTok(t));
+// Lo pagado en entradas, por moneda: «€ 64,00 · US$ 20,00 · HUF 12.000»
 function paidTotals() {
   const m = {};
-  for (const t of S.tickets) if (t.price > 0) { const c = t.cur || '€'; m[c] = (m[c] || 0) + t.price; }
-  return Object.entries(m).map(([c, v]) => `${c} ${v.toFixed(2).replace('.', ',')}`);
+  for (const t of S.tickets) if (t.price > 0) { const c = curTok(t); m[c] = (m[c] || 0) + t.price; }
+  return Object.entries(m).map(([c, v]) => fmtLocal(v, c));
 }
 function renderTickets() {
   if (noTrip()) { $('#pbody').innerHTML = noTripCard('ticket', 'Tus entradas, en un solo lugar', 'Cuando armes tu viaje vas a poder reservar y guardar tus entradas acá.'); return; }
@@ -1624,7 +1627,7 @@ function openTicket(id) {
     ${t.code ? `<div class="qrbox"><div class="qr" onclick="App.qrOpen()" role="button" aria-label="Agrandar el código QR">${fakeQrSvg(t.code || t.id)}</div><div class="code">${esc(t.code || t.id)}</div><div class="small">Mostrá este código en la puerta · <b>tocá el QR para agrandarlo</b></div></div>
     <div class="notice noprint">Esto es una <b>simulación</b>: el QR es un dibujo de ejemplo y no se puede escanear. Cuando se conecte la compra real, acá va a aparecer la entrada verdadera del proveedor (el PDF o el QR que te envía), lista para mostrar en la entrada.</div>` : `<div class="tkpay noprint">
       <label class="field">Importe pagado<input type="number" inputmode="decimal" step="0.01" min="0" id="tkPrice" value="${t.price == null ? '' : t.price}" placeholder="Sin cargar"></label>
-      <label class="field">Moneda<select id="tkCur">${CURS.map(c => `<option ${(t.cur || '€') === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+      <label class="field">Moneda<select id="tkCur">${CURS.map(c => `<option ${curTok(t) === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
       <button class="btn sm line" onclick="App.tkPay('${t.id}')">Guardar importe</button></div>`}
     <div class="stack tkbtns noprint">
       <button class="btn line" onclick="App.tkUsed('${t.id}', true)">${ic('circle-check', 17)} ${t.used ? 'Marcar como pendiente' : 'Marcar como utilizada'}</button>
@@ -1816,18 +1819,23 @@ function hoursLine(it) {
   return `${it.open}–${it.close}` + (it.closed.length ? ` · cierra los ${it.closed.map(d => CLOSED_TXT[d]).join(' y ')}` : '');
 }
 // El precio con su estado (v58.3): lo confirmado se muestra tal cual; lo armado a mano, «aprox.»; lo estimado, «estimado»; lo que no se sabe, «sin confirmar»
+// v58.7: si el precio está en una moneda que no es el euro ni la que elegiste (Perfil → Moneda), se agrega lo que vale en esa: «HUF 2.650 ≈ US$ 7,78». En euros no se agrega nada.
+function equivalente(it) {
+  const from = isoOfSym(getCity(it.city).cur), to = getDisplayCur();
+  return from === 'EUR' || from === to || !(it.price > 0) ? '' : ` ≈ ${fmtMoney(convert(it.price, from, to), to)}`;
+}
 function priceLine(it) {
   const k = it.mine ? null : priceKind(it);
   if (!k) return '';
   const man = /^wd-/.test(it.id) ? '' : ' <i>(aprox.)</i>';
-  const txt = k === 'libre' ? `Gratis${man}` : k === 'pago' ? `Entrada ${money(it.price)}${man}` : k === 'estLibre' ? 'Gratis <i>(estimado)</i>' : k === 'estPago' ? `Entrada ${money(it.price)} <i>(estimado)</i>` : 'Precio sin confirmar';
+  const txt = k === 'libre' ? `Gratis${man}` : k === 'pago' ? `Entrada ${money(it.price)}${equivalente(it)}${man}` : k === 'estLibre' ? 'Gratis <i>(estimado)</i>' : k === 'estPago' ? `Entrada ${money(it.price)}${equivalente(it)} <i>(estimado)</i>` : 'Precio sin confirmar';
   return `<span>${ic('credit-card')} ${txt}</span>`;
 }
 function metaLine(it) {
   if (it.cat === 'paseo') return `<span>${ic('ruler')} ${km(it.km)}</span><span>${ic('timer')} ${fmtDur(it.visit)} caminando</span>`;
   const hs = hoursSuffix(it);   // v58.6: lo confirmado va tal cual; «(estimado)», «(sin confirmar)» o «(aprox.)» (armado a mano) según el estado del horario
   const parts = [`<span>${ic('clock')} ${hoursLine(it)} ${hs ? `<i>${hs}</i>` : ''}</span>`, `<span>${ic('timer')} ${it.cat === 'excursion' ? 'Día completo' : 'Visita: ' + fmtDur(it.visit)}</span>`];
-  if (it.mine && it.price > 0) parts.push(`<span>${ic('credit-card')} ${money(it.price)} por persona</span>`);
+  if (it.mine && it.price > 0) parts.push(`<span>${ic('credit-card')} ${money(it.price)}${equivalente(it)} por persona</span>`);
   else parts.push(priceLine(it));
   if (it.access) parts.push(`<span>${ic('train-front')} ~${fmtDur(it.access.min)} desde ${esc(city().name)} en ${it.access.label}</span>`);
   return parts.join('');
@@ -2661,7 +2669,7 @@ async function buildWizard(chosen) {
       const gen = autoPlanSteps({ start: J[ks[0]].date, dates: ks.map(k => J[k].date), exclude, slots, days: ks.length, perDay: pd, pace, hotel: l.hotel || null,
         excursions: excursions.filter(id => inCity(id, l.city)), must: must.filter(id => inCity(id, l.city)), favs: S.favs.filter(id => inCity(id, l.city)),
         dayBudget: perPersonCap(l.city), freeBias: freeOn, freeOnly: freeOn, exterior: outsideOn,
-        tickets: S.tickets.filter(t => inCity(t.placeId, l.city)).map(t => ({ ...t, pp: t.price > 0 ? convert(t.price, isoOfSym(t.cur, isoOfSym(c.cur)), isoOfSym(c.cur)) / (t.qty || 1) : t.price === 0 && t.pv === 2 ? 0 : null })), center: { lat: c.center[1], lng: c.center[0] }, slack,
+        tickets: S.tickets.filter(t => inCity(t.placeId, l.city)).map(t => ({ ...t, pp: t.price > 0 ? convert(t.price, ticketCur(t, BY_ID[t.placeId]), isoOfSym(c.cur)) / (t.qty || 1) : t.price === 0 && t.pv === 2 ? 0 : null })), center: { lat: c.center[1], lng: c.center[0] }, slack,
         noFree: ks.map((k, i) => J[k].shared ? i : -1).filter(i => i >= 0), shouldStop: () => !!(THINK && THINK.stop), maxMs: legMs });
       let res;
       for (;;) {   // se piensa "por pasos" para que la pantalla siga viva y muestre el avance
@@ -2874,7 +2882,7 @@ function earlyCands(d) {
   return out;
 }
 // Importe por persona en la moneda de la ciudad del día (para los avisos)
-const cityMoney = (v, d) => `${getCity(jCity(d)).cur}${Math.round(v * 100) / 100}`;
+const cityMoney = (v, d) => fmtLocal(Math.round(v * 100) / 100, getCity(jCity(d)).cur);   // «€ 12,00», «HUF 2.700»
 const earlyKm = n => n < 0.15 ? 'al lado de tu recorrido' : `a ${km(n)} de tu recorrido`;
 function askEarly(queue) {
   while (queue.length && !earlyCands(queue[0]).some(c => !c.over.length && c.it.cat !== 'restaurante' && c.it.cat !== 'tienda')) queue.shift();   // nada para ofrecer

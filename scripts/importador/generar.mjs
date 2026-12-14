@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { CIUDADES, monedaDe } from './ciudades.mjs';
 import { elegir, fusionar, aFila, tipoDe, TIPOS } from './armar.mjs';
+import { COTIZACION } from '../../src/data/monedas.js';
 
 const arg = (n, def) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : def; };
 const RAW = arg('raw', 'raw'), OUT = arg('out', 'src/data/gen'), INFORME = arg('informe', '');
@@ -49,6 +50,7 @@ for (const c of CIUDADES.filter(x => !quiero.length || quiero.includes(x.id))) {
   const cortados = nuevos.slice(usar.length, usar.length + 8);
   informe.push(
     `## ${c.nombre} — ${mano.length + usar.length} lugares (${mano.length} escritos a mano + ${usar.length} nuevos) · mínimo ${c.minSl} idiomas · el último nuevo tiene ${corte}`,
+    `Moneda: ${ciudad.moneda}${ciudad.moneda === 'EUR' ? '' : ` · precios estimados con 1 € = ${COTIZACION.tasas[ciudad.moneda] || '?'} ${ciudad.moneda} (${COTIZACION.fuente}, ${COTIZACION.fecha}) × nivel de la ciudad ${c.nivel || 1}`}`,
     `Tipos: ${Object.entries(porTipo).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(' · ')}`,
     `Con horario de OpenStreetMap: ${conHorario} · con dato de entrada: ${conPrecio}`,
     ...(avisos.length ? [`AVISOS (${avisos.length}): ${avisos.join('; ')}`] : []),

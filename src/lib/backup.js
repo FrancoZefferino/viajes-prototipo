@@ -8,8 +8,9 @@ import { BY_ID } from '../data/index.js';
 import { freshState, cleanFx, cleanLimits, cleanStarts } from './state.js';
 import { cleanTripCore, parseBackup, utf8Bytes, MAX_BACKUP, MAX_TRIPS, BACKUP_KIND } from './share.js';
 import { cleanName, cleanNote } from './explore.js';
+import { CODIGOS, TOKENS } from '../data/monedas.js';
 
-const B_ST_IDS = ['estimado', 'reservado', 'pagado'], B_CUR_IDS = ['USD', 'EUR', 'GBP', 'CZK'], TK_CURS = ['€', '£', 'US$', 'Kč'];
+const B_ST_IDS = ['estimado', 'reservado', 'pagado'], B_CUR_IDS = CODIGOS, TK_CURS = TOKENS;   // las 14 monedas de data/monedas.js (en una entrada: el símbolo de siempre o el código)
 const MAX_TICKETS = 5000, MAX_NOTES = 5000, MAX_FAVS = 5000, MAX_LIVE = 5000;
 const okTime = s => typeof s === 'string' && /^\d{1,2}:\d{2}$/.test(s) && +s.split(':')[0] < 24 && +s.split(':')[1] < 60;
 const okIso = s => { if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; const d = new Date(s + 'T12:00:00'); return !isNaN(d) && d.toISOString().slice(0, 10) === s; };
