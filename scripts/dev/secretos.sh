@@ -9,7 +9,7 @@ while IFS= read -r f; do
   TOTAL=$((TOTAL+1))
   git show "$RAMA:$f" 2>/dev/null | grep -aoEi "$PAT" | sort -u > "$T/n"; git show "$BASE:$f" 2>/dev/null | grep -aoEi "$PAT" | sort -u > "$T/o"
   D=$(comm -13 "$T/o" "$T/n"); [ -n "$D" ] && { echo "NUEVO en $f:"; echo "$D" | cut -c1-70; NUEVAS=$((NUEVAS+1)); }
-done < <(git diff --name-only --diff-filter=AMR "$BASE" "$RAMA")
-ADD=$(git diff "$BASE" "$RAMA" | grep -a '^+' | grep -aoEi "$PAT" | sort -u | wc -l); rm -rf "$T"
+done < <(git diff --name-only --diff-filter=AMR "$BASE" "$RAMA" -- . ':!scripts/dev/secretos.sh')
+ADD=$(git diff "$BASE" "$RAMA" -- . ':!scripts/dev/secretos.sh' | grep -a '^+' | grep -aoEi "$PAT" | sort -u | wc -l); rm -rf "$T"
 echo "archivos revisados: $TOTAL · con coincidencias nuevas: $NUEVAS · coincidencias en lineas agregadas: $ADD"
 [ "$NUEVAS" = 0 ] && [ "$ADD" = 0 ]
