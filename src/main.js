@@ -2,7 +2,7 @@ import { ic } from './lib/icons.js';
 import { APP_VERSION } from './version.js';
 import './style.css';
 import { ITEMS, BY_ID, CATS, FILTERS, CLOSED_TXT, dayColor, filterOn, isShortWalk, registerCustomWalk, unregisterCustomWalk, setCityData, cityItems, registerMyPlace, unregisterMyPlace, isLoaded, loadedIds } from './data/index.js';
-import { prepareState, stateCities, unknownPlaceIds, arranque } from './data/cargar.js';
+import { prepareState, stateCities, unknownPlaceIds, arranque, warmCities } from './data/cargar.js';
 import { restoreTrip, planBackup, verifyBackup } from './lib/backup.js';
 import { buildBackupZip, readBackupZip } from './lib/backupzip.js';
 import { fichaOf, cityHas, BOOK_TXT, ACC_TXT, revTxt, hostOf } from './data/fichas.js';
@@ -4254,6 +4254,7 @@ let lastSaveWarn = 0;
 onSaveState(un => { const b = $('#savebar'); if (b) b.classList.toggle('show', un); });
 onSaveFail(() => { if (Date.now() - lastSaveWarn < 15000) return; lastSaveWarn = Date.now(); toast('No pude guardar: el dispositivo no tiene lugar. Liberá espacio o hacé una copia de seguridad (Perfil).', 7000); });
 initOffline();
+warmCities([...new Set([...loadedIds(), ...tripEntries().flatMap(en => stateCities(tripState(en.id) || {}))])]);   // v58.8: las ciudades que están en uso y las de todos tus viajes quedan guardadas para abrirlas sin internet
 // Cuenta: si quien ingresó o salió cambia (otra pestaña, sesión vencida o cerrada), la pantalla se actualiza
 auth.onChange(() => { renderBadges(); if (UI.tab === 'profile') renderPanel(); });
 auth.start();

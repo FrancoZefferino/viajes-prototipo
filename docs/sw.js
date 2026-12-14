@@ -18,6 +18,8 @@ const NS = 'et:' + ROOT + ':';                       // todo lo guardado por est
 const SHELL = NS + 'shell-' + VERSION;               // lo propio de esta versión
 const EXT = NS + 'ext-v1';                           // código de terceros con versión fija (si lo hubiera)
 const MAP = NS + 'map-v1', IMG = NS + 'img-v1', API = NS + 'api-v1';
+const CIT = NS + 'ciudades-v1';                      // los datos de cada ciudad (ciudades/<id>.<huella>.js): no cambian con la versión de la app, así que NO se borran con ella
+const CITY = ROOT + 'ciudades/';
 const FILES = [
  "./",
  "index.html",
@@ -47,7 +49,7 @@ const MAP_HOSTS = ['tiles.openfreemap.org'];
 const IMG_HOSTS = ['upload.wikimedia.org'];
 const API_HOSTS = ['en.wikipedia.org'];
 const TILE_RE = /\.(pbf|png|jpg|webp|mvt)(\?|$)|\/(fonts|sprites)\//;   // lo que sí se puede soltar del mapa cuando hay demasiado
-const LIMIT = { [MAP]: 1200, [IMG]: 300, [API]: 200 };   // cuántas respuestas se guardan como mucho en cada lugar (se van soltando las más viejas)
+const LIMIT = { [MAP]: 1200, [IMG]: 300, [API]: 200, [CIT]: 600 };   // cuántas respuestas se guardan como mucho en cada lugar (se van soltando las más viejas)
 const WAIT = 4000;                                        // con internet lento (más de 4 s) se muestra lo guardado
 const LEGACY = /^et-(shell-[\w.-]+|ext-v1|map-v1|img-v1|api-v1)$/;   // nombres de las versiones anteriores (sin ruta): se pasan al lugar nuevo
 const abs = u => new URL(u, self.location).href;
@@ -135,7 +137,24 @@ async function estado(reparar) {
 self.addEventListener('message', e => {
   const m = e.data || {}, port = e.ports && e.ports[0];
   if (m.t === 'estado' && port) e.waitUntil(estado(!!m.reparar).then(r => port.postMessage(r), () => port.postMessage(null)));
+  if (m.t === 'ciudades') e.waitUntil(warm(m.urls).then(r => { if (port) port.postMessage(r); }, () => { if (port) port.postMessage(null); }));
 });
+// Guarda de antemano los archivos de ciudad de los viajes de la persona (para abrirlos sin internet). Solo archivos de ciudad de esta app.
+async function warm(urls) {
+  const out = { guardadas: 0, ya: 0, fallaron: 0, omitidas: 0 };
+  const c = await caches.open(CIT);
+  for (const u of (Array.isArray(urls) ? urls : []).slice(0, 400)) {
+    let a = null;
+    try { a = new URL(u, self.location); } catch (err) { /* no es una dirección */ }
+    if (!a || a.origin !== self.location.origin || !a.pathname.startsWith(CITY) || !a.pathname.endsWith('.js')) { out.omitidas++; continue; }
+    if (await c.match(a.href)) { out.ya++; continue; }
+    try {
+      const r = await fetch(a.href);
+      if (r.ok) { await c.put(a.href, r); await trim(CIT); out.guardadas++; } else out.fallaron++;
+    } catch (err) { out.fallaron++; }
+  }
+  return out;
+}
 
 const puts = {};
 async function trim(name) {
@@ -201,6 +220,13 @@ async function cacheFirst(e, req, name, refetch) {
   store(e, name, req, r);
   return r;
 }
+// Datos de una ciudad: el nombre lleva la huella de su contenido, así que lo guardado nunca queda viejo → primero lo guardado.
+// Sin copia y sin internet: error de red (el cargador de la página lo ve como «no bajó» y avisa; nunca una página falsa).
+async function cityFile(e, req) {
+  const c = await caches.open(CIT), hit = await c.match(req);
+  if (hit) return hit;
+  try { const r = await fetch(req); store(e, CIT, req, r); return r; } catch (err) { return Response.error(); }
+}
 // Fotos de Wikimedia: se piden con CORS para que se guarden con su tamaño real (una respuesta «opaca» ocupa mucho más lugar)
 const corsFetch = req => fetch(req.url, { mode: 'cors', credentials: 'omit' }).catch(() => fetch(req));
 
@@ -211,6 +237,7 @@ self.addEventListener('fetch', e => {
   if (u.origin === self.location.origin) {
     if (!u.pathname.startsWith(ROOT)) return;        // lo que no es de esta app (otra ruta del mismo dominio) no se toca
     if (req.mode === 'navigate' && (u.pathname === ROOT || u.pathname === ROOT + 'index.html')) return e.respondWith(page(e, req));
+    if (u.pathname.startsWith(CITY)) return e.respondWith(cityFile(e, req));
     return e.respondWith(own(e, req, u));
   }
   if (MAP_HOSTS.includes(u.host)) {

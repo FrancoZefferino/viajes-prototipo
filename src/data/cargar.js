@@ -109,3 +109,22 @@ export async function prepareState(sts, { orphans = false } = {}) {
   }
   return { ok: !failed.length, failed, unknown };
 }
+
+// Ciudades sin conexión (v58.8): el service worker guarda los archivos de ciudad que la app usa; acá se le pide que guarde de antemano
+// los de todos los viajes de la persona (en el primer arranque la página todavía no estaba controlada por el service worker, así que
+// los archivos que ya bajó no pasaron por su caché).
+let archivos = null;   // { id → nombre de archivo }: lo deja boot.js junto con el cargador
+export const setManifest = m => { archivos = m && typeof m === 'object' ? m : null; };
+// Nunca lanza. true si hizo el pedido; false si no había nada que pedir o no hay service worker activo (o no contestó a tiempo).
+export async function warmCities(ids, { sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : null, ms = 10000 } = {}) {
+  let tm = null;
+  try {
+    if (!sw || !archivos) return false;
+    const urls = [...new Set((Array.isArray(ids) ? ids : []).filter(esListo).map(id => archivos[id]).filter(f => typeof f === 'string' && f).map(f => 'ciudades/' + f))];
+    if (!urls.length) return false;
+    const reg = await Promise.race([sw.ready, new Promise(ok => { tm = setTimeout(() => ok(null), ms); })]);
+    if (!reg || !reg.active) return false;
+    reg.active.postMessage({ t: 'ciudades', urls });
+    return true;
+  } catch (e) { return false; } finally { clearTimeout(tm); }
+}
