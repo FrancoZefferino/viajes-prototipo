@@ -1,11 +1,14 @@
 // Descarga los datos abiertos de cada ciudad (Wikidata y OpenStreetMap) y los guarda en raw/.
 // Es la ÚNICA parte del importador que usa internet; el resto trabaja sin red sobre estos archivos (y por eso se puede probar).
-// Uso:  node scripts/importador/descargar.mjs wikidata|clases|osm|osmn [id de ciudad …]
+// Uso:  node scripts/importador/descargar.mjs wikidata|clases|osm|osmn|vivo [id de ciudad …]
 import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
 import { CIUDADES } from './ciudades.mjs';
 import { TOPS } from './clases.mjs';
 import { candidatos } from './armar.mjs';
 import { consultaNativos } from './nativos.mjs';
+import { consultaVivo, unirVivo } from './verificar.mjs';
 
 // Etapa «clases» ACUMULATIVA: solo se consultan las clases que todavía no se conocen y lo ya conocido no se toca
 // (así, sumar ciudades nuevas no cambia cómo se clasifican los lugares de las ciudades que ya están publicadas).
@@ -139,7 +142,8 @@ async function main() {
   else if (etapa === 'clases') await clases(ciudades);
   else if (etapa === 'osm') await osm(ciudades);
   else if (etapa === 'osmn') await osmn(ciudades);
-  else { console.log('Uso: node descargar.mjs wikidata|clases|osm|osmn [ciudad …]'); process.exit(2); }
+  else if (etapa === 'vivo') await vivo(ciudades);
+  else { console.log('Uso: node descargar.mjs wikidata|clases|osm|osmn|vivo [ciudad …]'); process.exit(2); }
 }
 
 async function wikidata(ciudades) {
@@ -241,3 +245,26 @@ async function osmn(ciudades) {
 }
 
 if (process.argv[1] && process.argv[1].endsWith('descargar.mjs')) main().catch(e => { console.error(e); process.exit(1); });
+
+// Verificación en vivo (etapas del catálogo): vuelve a pedirle a Wikidata las coordenadas, los nombres y el fin de existencia de TODO lo que quedó en
+// src/data/gen/<ciudad>.js y lo guarda en raw/<ciudad>.vf.json. Corre después de generar los archivos; scripts/dev/auditar-etapa.mjs lo compara.
+async function vivo(ciudades) {
+  console.log('=== Wikidata en vivo: verificación de', ciudades.length, 'ciudades');
+  const fecha = new Date().toISOString().slice(0, 10);
+  for (const c of ciudades) {
+    const ruta = resolve('src/data/gen', c.id + '.js');
+    if (!existsSync(ruta)) { console.log(c.id.padEnd(10), 'sin archivo de lugares'); continue; }
+    const { GEN } = await import(pathToFileURL(ruta).href);
+    const qs = GEN.map(f => f[0]).filter(q => /^Q\d+$/.test(q)), q = {};
+    let fallo = false;
+    for (let i = 0; i < qs.length && !fallo; i += 80) {
+      const r = await sparql(consultaVivo(qs.slice(i, i + 80), c.lang));
+      if (!r.ok) fallo = true; else Object.assign(q, unirVivo(r.json.results.bindings));
+      await sleep(1500);
+    }
+    if (fallo) { console.log(c.id.padEnd(10), 'FALLÓ'); continue; }
+    writeFileSync(`raw/${c.id}.vf.json`, JSON.stringify({ fecha, q }));
+    console.log(c.id.padEnd(10), String(Object.keys(q).length).padStart(4), 'de', String(qs.length).padStart(4), 'números respondidos');
+    await sleep(2000);
+  }
+}

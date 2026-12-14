@@ -4,7 +4,8 @@ name: Importador de lugares
 #   git fetch origin importador-datos && git archive FETCH_HEAD | tar -x -C /ruta/vacia
 #   node scripts/importador/generar.mjs --raw /ruta/vacia/raw --out src/data/gen --informe informe.md
 # y revisar el informe antes de publicar (ver «Importador» en el README).
-# etapas: una o varias separadas por «;» — wikidata, clases, osm (y opcionalmente las ciudades: «osm berlin madrid»).
+# etapas: una o varias separadas por «;» — wikidata, clases, osm, osmn y vivo (y opcionalmente las ciudades: «osm berlin madrid»).
+# vivo = verificación contra Wikidata de lo que ya está generado en src/data/gen (se corre después de generar y subir la rama).
 # Lo que no se vuelve a bajar se recupera de la rama importador-datos.
 on:
   workflow_dispatch:
@@ -39,7 +40,7 @@ jobs:
             linea="$(echo "$linea" | xargs)"
             [ -z "$linea" ] && continue
             case "$linea" in
-              wikidata*|clases*|osm*) ;;
+              wikidata*|clases*|osm*|vivo*) ;;
               *) echo "etapa desconocida: $linea"; continue ;;
             esac
             echo "##### etapa: $linea"
