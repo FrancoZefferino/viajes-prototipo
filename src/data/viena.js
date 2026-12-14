@@ -79,7 +79,7 @@ export const PLACES = [
   par('burggarten', 'Burggarten', 'Burggarten', 48.20428, 16.36582, '07:00', '17:30', 30, 0,
     'El jardín imperial junto a la Hofburg, con el monumento a Mozart, el invernadero Palmenhaus y prados para descansar.',
     'Es gratis. De noviembre a febrero abre de 7 a 17:30; en marzo, hasta las 19; de abril a octubre, de 6 a 22.'),
-  par('eistraum', 'Wiener Eistraum (pista de patinaje del Ayuntamiento)', 'Rathausplatz,_Vienna', 48.2103, 16.3588, '10:00', '20:00', 90, 10.5,
+  par('eistraum', 'Wiener Eistraum (pista de patinaje del Ayuntamiento)', 'Vienna_City_Hall', 48.2103, 16.3588, '10:00', '20:00', 90, 10.5,
     'La pista de patinaje frente al Ayuntamiento, una de las pistas al aire libre más grandes del mundo, con la fachada iluminada del Rathaus de fondo.',
     'De temporada: la pista chica del mercado navideño va del 13/11/2026 al 6/1/2027 (24/12 hasta las 18:30, 31/12 cerrada) y la grande, del 22/1 al 7/3/2027. En 2026 la entrada costaba 10,50 € y el alquiler de patines, hasta 9,50 €.',
     { months: [12, 2] }),

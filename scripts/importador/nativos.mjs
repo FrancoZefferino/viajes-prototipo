@@ -8,7 +8,7 @@ import { normalizar, metros, contiene } from './armar.mjs';
 // El orden manda: si un elemento tiene varias etiquetas, gana la primera regla que coincide.
 const LAGO = t => ['lake', 'reservoir', 'pond', 'lagoon'].includes(t.water);
 const REGLAS = [
-  ['tourism', 'museum', 'museo', 'Museo', 3], ['tourism', 'gallery', 'museo', 'Galería de arte', 3],
+  ['tourism', 'museum', 'museo', 'Museo', 3], ['tourism', 'gallery', 'museo', 'Galería de arte', 0],
   ['tourism', 'zoo', 'zoo', 'Zoo', 3], ['tourism', 'aquarium', 'zoo', 'Acuario', 3], ['tourism', 'theme_park', 'parque', 'Parque de atracciones', 3],
   ['historic', 'castle', 'castillo', 'Castillo', 3], ['historic', 'fort', 'castillo', 'Fuerte', 3], ['historic', 'palace', 'palacio', 'Palacio', 3], ['historic', 'manor', 'palacio', 'Casa señorial', 0],
   ['historic', 'citywalls', 'muralla', 'Muralla', 2], ['historic', 'city_gate', 'monumento', 'Puerta de la ciudad', 2],
@@ -33,8 +33,14 @@ const CULTO = (t, etiqueta) => {
   return etiqueta;
 };
 
+// Un hotel instalado en un castillo o un monasterio sigue siendo un hotel.
+const ALOJAMIENTO = ['hotel', 'hostel', 'motel', 'guest_house', 'apartment', 'chalet', 'resort', 'camp_site', 'caravan_site'];
+// Las estaciones del vía crucis son un solo recorrido: cada capilla suelta es ruido en una lista de lugares.
+const ESTACIONES = /kreuzweg|v[ií]a\s*crucis|chemin\s+de\s+croix|stations?\s+of\s+the\s+cross/i;
+
 // { tipo, etiqueta, base } del primer rasgo que coincide, o null si no es un lugar para visitar (hotel, tienda, nada).
 export function tipoOsm(t = {}) {
+  if (ALOJAMIENTO.includes(t.tourism)) return null;
   for (const [clave, valor, tipo, etiqueta, base, extra] of REGLAS) {
     if (t[clave] !== valor || (extra && !extra(t))) continue;
     return { tipo, etiqueta: tipo === 'iglesia' ? CULTO(t, etiqueta) : etiqueta, base };
@@ -48,7 +54,13 @@ export function puntosOsm(t = {}) {
   return r.base + (t.wikipedia ? 3 : 0) + (t.wikidata ? 3 : 0) + (t.heritage ? 2 : 0) + (t.website || t['contact:website'] ? 1 : 0) + (t.opening_hours ? 1 : 0);
 }
 
-const mismoLugar = (a, b, radio) => metros(a, b) <= radio && (normalizar(a.nombre) === normalizar(b.nombre) || contiene(normalizar(a.nombre), normalizar(b.nombre)));
+// Dos puntos son el mismo lugar si se llaman igual y están a menos de 600 m (una plaza o un barrio cargado con varios puntos), o si uno contiene el nombre del otro a menos de `radio`.
+const mismoLugar = (a, b, radio) => { const d = metros(a, b), na = normalizar(a.nombre), nb = normalizar(b.nombre); return (na === nb && d <= 600) || (d <= radio && contiene(na, nb)); };
+// En alfabeto latino si la mitad o más de sus letras lo son (un nombre en griego, cirílico o árabe no le dice nada al que lee en español).
+const latino = s => { const L = s.match(/\p{L}/gu) || [], lat = s.match(/\p{Script=Latin}/gu) || []; return L.length > 0 && lat.length / L.length >= 0.5; };
+// español → el del lugar (si está en alfabeto latino o no hay inglés) → inglés
+const nombreDe = t => { const es = String(t['name:es'] || '').trim(), loc = String(t.name || '').trim(), en = String(t['name:en'] || '').trim();
+  return es || (loc && (latino(loc) || !en) ? loc : en || loc); };
 
 // items: lo que bajó de OpenStreetMap ([{ k: 'n123', t: etiquetas, lat, lng }]) · ciudad: { lat, lng, km }
 // qs: números de Wikidata que ya están entre los candidatos · ya: [{ nombre, lat, lng }] lo que ya se eligió · excluir: números de Wikidata o «osmn123» que no van.
@@ -56,8 +68,8 @@ const mismoLugar = (a, b, radio) => metros(a, b) <= radio && (normalizar(a.nombr
 export function nativos(items, ciudad, { qs = new Set(), ya = [], excluir = [] } = {}) {
   const fuera = new Set(excluir), cands = [];
   for (const it of items || []) {
-    const t = it.t || {}, nombre = String(t['name:es'] || t.name || t['name:en'] || '').trim()   // español, si no el del lugar (idioma local) y, si tampoco, inglés;
-    if (nombre.length < 3 || !Number.isFinite(it.lat) || !Number.isFinite(it.lng)) continue;
+    const t = it.t || {}, nombre = nombreDe(t);
+    if (nombre.length < 3 || ESTACIONES.test(nombre) || !Number.isFinite(it.lat) || !Number.isFinite(it.lng)) continue;
     const r = tipoOsm(t), puntos = puntosOsm(t); if (!r || puntos < 3) continue;
     const q = /^Q\d+$/.test(t.wikidata || '') ? t.wikidata : null, clave = 'osm' + it.k;
     if (fuera.has(clave) || (q && (fuera.has(q) || qs.has(q)))) continue;

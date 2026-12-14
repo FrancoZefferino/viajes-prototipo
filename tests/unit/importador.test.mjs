@@ -603,6 +603,18 @@ t(limpiarNombre('Iglesia de San Moisès (Cannes)', ['Cannes']) === 'Iglesia de S
   t(nativos(solo8, C, {}).length === 1 && nativos(solo8, C, { ya: [{ nombre: 'Matterhorn Museum', lat: 46.0198, lng: 7.7466 }] }).length === 0, 'OSM nativo: sin el lugar ya elegido entra; con él, por nombre y cercanía, no se repite');
   t(nativos([], C, {}).length === 0 && nativos(null, C, {}).length === 0, 'OSM nativo: sin datos, nada');
 
+  // limpieza de la revisión de la Etapa 1 (lo que se vio al mirar las 11 primeras ciudades chicas)
+  t(tipoOsm({ tourism: 'hotel', historic: 'castle', wikidata: 'Q1' }) === null && tipoOsm({ tourism: 'guest_house', historic: 'manor' }) === null && tipoOsm({ tourism: 'resort', historic: 'monastery' }) === null, 'OSM nativo: un hotel dentro de un castillo o un monasterio sigue siendo un hotel: no es un lugar para visitar');
+  t(puntosOsm({ tourism: 'gallery', website: 'https://x.test', opening_hours: 'Mo-Su 10:00-18:00' }) < 3 && puntosOsm({ tourism: 'gallery', wikidata: 'Q1' }) >= 3 && puntosOsm({ tourism: 'museum' }) === 3, 'OSM nativo: una galería de arte entra solo con Wikipedia, Wikidata o patrimonio (las comerciales no); un museo sigue entrando solo');
+  const K = [el('w21', { name: 'Kreuzwegkapelle II', amenity: 'place_of_worship', wikidata: 'Q21' }, 46.02, 7.75), el('w22', { name: 'Chemin de croix', amenity: 'place_of_worship', heritage: '2' }, 46.02, 7.75),
+    el('w23', { name: 'Capilla de la Cruz', amenity: 'place_of_worship', wikidata: 'Q23' }, 46.0201, 7.7501)];
+  t(nativos(K, C, {}).map(x => x.fila.q).join() === 'osmw23', 'OSM nativo: las estaciones del vía crucis no entran una por una', nativos(K, C, {}).map(x => x.fila.nombre));
+  t(nativos([el('n31', { name: 'Κυδωνία', 'name:en': 'Kydonia', tourism: 'attraction', wikidata: 'Q31' }, 46.02, 7.75)], C, {})[0].fila.nombre === 'Kydonia', 'OSM nativo: un nombre en otro alfabeto se cambia por el inglés si lo hay');
+  t(nativos([el('n32', { name: 'Κυδωνία', tourism: 'attraction', wikidata: 'Q32' }, 46.02, 7.75)], C, {})[0].fila.nombre === 'Κυδωνία' && nativos([el('n33', { name: 'Riffelsee', 'name:en': 'Riffel Lake', tourism: 'attraction', wikidata: 'Q33' }, 46.02, 7.75)], C, {})[0].fila.nombre === 'Riffelsee', 'OSM nativo: sin inglés, o si el nombre del lugar ya está en alfabeto latino, queda el del lugar');
+  const V = [el('n41', { name: 'La petite Venise', tourism: 'attraction', wikipedia: 'fr:Petite Venise', wikidata: 'Q41' }, 46.0200, 7.7500), el('n42', { name: 'La petite Venise', tourism: 'viewpoint', wikipedia: 'fr:Petite Venise' }, 46.0220, 7.7510)];   // a unos 240 m
+  t(nativos(V, C, {}).length === 1 && nativos(V, C, {})[0].fila.q === 'osmn41', 'OSM nativo: dos puntos con el mismo nombre a menos de 600 m son el mismo lugar (queda el de más puntos)', nativos(V, C, {}).map(x => x.fila.q));
+  t(nativos([el('n51', { name: 'Plaza Mayor', tourism: 'attraction', wikidata: 'Q51' }, 46.0200, 7.7500), el('n52', { name: 'Plaza Mayor', tourism: 'attraction', wikidata: 'Q52' }, 46.0300, 7.7500)], C, {}).length === 2, 'OSM nativo: el mismo nombre a más de 600 m son lugares distintos');
+
   const q = consultaNativos({ ...C, km: 6.5 });
   t(/\[out:json\]\[timeout:\d+\]/.test(q) && q.includes('around:6500,46.0207,7.7491') && q.includes('out center tags') && q.includes('["wikidata"]') && q.includes('place_of_worship'), 'OSM nativo: la consulta pide lo que tiene nombre alrededor del centro (radio en metros) y trae el centro de las áreas', q.slice(0, 160));
 
