@@ -169,7 +169,12 @@ with sync_playwright() as p:
             cnt = {}
             for a in st['assign']: cnt[a['day']] = cnt.get(a['day'], 0) + 1
             # una ciudad chica puede entrar entera en 3 días: el armado no inventa un cuarto día vacío
-            chk(len(cnt) >= 3 and all(v >= 2 for v in cnt.values()) and sum(cnt.values()) >= 12, f'{city} · B: el plan automático arma {len(cnt)} días con lugares {cnt}', cnt)
+            # un pueblo de 14 lugares o menos (Giethoorn 5, Alberobello 7, Positano 11, Cinque Terre 14…) puede entrar entero en uno o dos días: ahí se pide que el plan use casi todos sus lugares
+            # (80 % o más, 2 o más por día) en vez de 3 días con 12 lugares; todas las demás ciudades siguen con la regla de siempre
+            total = sum(cnt.values())
+            normal = len(cnt) >= 3 and all(v >= 2 for v in cnt.values()) and total >= 12
+            entera = len(rows) <= 14 and len(cnt) >= 1 and all(v >= 2 for v in cnt.values()) and total >= 0.8 * len(rows)
+            chk(normal or entera, f'{city} · B: el plan automático arma {len(cnt)} días con lugares {cnt}' + ('' if normal else f' (la ciudad tiene {len(rows)}: casi todos entran en menos días)'), cnt)
             ids = {a['id'] for a in st['assign']}
             chk(len(ids) == len(st['assign']), f'{city} · B: ningún lugar se repite en el plan')
             n_wd = len([i for i in ids if i.startswith('wd-')])
