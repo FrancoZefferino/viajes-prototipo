@@ -7,14 +7,15 @@
 //   · no figura como disuelto o demolido (P576) ni con fecha de fin (P582) ya pasada · no es una página de desambiguación.
 // Y de todo lo que figura «confirmado»: que la etiqueta de OpenStreetMap que lo respalda (opening_hours, fee o charge) exista.
 import { normalizar, metros } from './armar.mjs';
+import { leerPunto, elegirCoordenada } from './coordenadas.mjs';
 
 const DESAMBIGUACION = 'Q4167410';
 const TOLERANCIA_M = 150;
 
-// SPARQL de una tanda de números de Wikidata: coordenadas, fin de existencia, nombres y si es una página de desambiguación.
-export const consultaVivo = (qs, lang) => `SELECT ?q ?c ?dis ?fin ?lEs ?lEn ${lang && lang !== 'es' && lang !== 'en' ? '?lLoc ' : ''}?desamb WHERE {
+// SPARQL de una tanda de números de Wikidata: coordenadas vigentes (cada una con su precisión), fin de existencia, nombres y si es una página de desambiguación.
+export const consultaVivo = (qs, lang) => `SELECT ?q ?cla ?clo ?cpr ?dis ?fin ?lEs ?lEn ${lang && lang !== 'es' && lang !== 'en' ? '?lLoc ' : ''}?desamb WHERE {
   VALUES ?q { ${qs.map(q => 'wd:' + q).join(' ')} }
-  OPTIONAL { ?q wdt:P625 ?c }
+  OPTIONAL { ?q p:P625 ?cs . ?cs a wikibase:BestRank ; psv:P625 ?cv . ?cv wikibase:geoLatitude ?cla ; wikibase:geoLongitude ?clo . OPTIONAL { ?cv wikibase:geoPrecision ?cpr } }
   OPTIONAL { ?q wdt:P576 ?dis }
   OPTIONAL { ?q wdt:P582 ?fin }
   OPTIONAL { ?q rdfs:label ?lEs FILTER(LANG(?lEs) = "es") }
@@ -25,20 +26,29 @@ ${lang && lang !== 'es' && lang !== 'en' ? `  OPTIONAL { ?q rdfs:label ?lLoc FIL
 const val = o => (o && o.value != null ? o.value : null);
 const dia = s => (s ? String(s).slice(0, 10) : null);
 
-// bindings de SPARQL → { Q: { lat, lng, es, en, loc, dis, fin, desamb } } (una entidad sale en varias filas por los OPTIONAL: se juntan)
-export function unirVivo(bindings) {
-  const out = {};
+// bindings de SPARQL → { Q: { lat, lng, nc, es, en, loc, dis, fin, desamb } } (una entidad sale en varias filas por los OPTIONAL: se juntan).
+// Un lugar puede tener varias coordenadas vigentes: queda la más precisa (coordenadas.mjs, la misma regla que usa la bajada) y `nc` dice cuántas había.
+// `centro` (el círculo de la ciudad: { lat, lng, km }) es opcional; con él una coordenada de otro lado no le gana a la que cae dentro de la ciudad.
+export function unirVivo(bindings, centro) {
+  const out = {}, puntos = {};
   for (const b of bindings || []) {
     const q = (val(b.q) || '').split('/').pop(); if (!/^Q\d+$/.test(q)) continue;
-    const r = out[q] || (out[q] = { lat: null, lng: null, es: null, en: null, loc: null, dis: null, fin: null, desamb: false });
-    const p = /^Point\((-?[\d.]+) (-?[\d.]+)\)$/.exec(val(b.c) || '');
-    if (p && r.lat === null) { r.lng = +p[1]; r.lat = +p[2]; }
+    const r = out[q] || (out[q] = { lat: null, lng: null, nc: 0, es: null, en: null, loc: null, dis: null, fin: null, desamb: false });
+    const lista = puntos[q] || (puntos[q] = new Map());
+    const la = val(b.cla), lo = val(b.clo), pr = val(b.cpr);
+    const p = la !== null && lo !== null && Number.isFinite(+la) && Number.isFinite(+lo) ? { lat: +la, lng: +lo, ...(pr !== null && Number.isFinite(+pr) ? { pr: +pr } : {}) } : leerPunto(val(b.c));   // (?c = «Point(lng lat)» es la forma vieja de la respuesta)
+    if (p) { const k = p.lat + ',' + p.lng; if (!lista.has(k) || (p.pr !== undefined && lista.get(k).pr === undefined)) lista.set(k, p); }
     if (val(b.lEs) && !r.es) r.es = val(b.lEs);
     if (val(b.lEn) && !r.en) r.en = val(b.lEn);
     if (val(b.lLoc) && !r.loc) r.loc = val(b.lLoc);
     if (val(b.dis) && !r.dis) r.dis = dia(val(b.dis));
     if (val(b.fin) && !r.fin) r.fin = dia(val(b.fin));
     if (val(b.desamb) === 'true') r.desamb = true;
+  }
+  for (const [q, lista] of Object.entries(puntos)) {
+    const e = elegirCoordenada([...lista.values()], centro);
+    if (e) { out[q].lat = e.lat; out[q].lng = e.lng; }
+    out[q].nc = lista.size;
   }
   return out;
 }
@@ -87,7 +97,13 @@ export const esPrincipal = (i, total, tipo) => i < (tipo === 'pueblo' ? 10 : 20)
 
 // Las ciudades del catálogo que nombra la descripción de un lugar y que no son las propias. Atrapa un lugar de otra ciudad con coordenadas mal cargadas en Wikidata
 // (el «Madrid Arena» aparecía en Bilbao: su descripción dice «en la ciudad de Madrid»). Busca la palabra entera, sin mayúsculas ni tildes. `todas` y `propias`: nombres.
+// Una palabra al principio de la descripción seguida de «en», «de», «del», «situado»… es el TIPO de lugar («Faro en Antibes»: un faro, no la ciudad de Faro).
+const TIPO_AL_PRINCIPIO = /^\s*(en|de|del|situad[oa]|ubicad[oa])\s/;
 export function otraCiudad(descripcion, todas = [], propias = []) {
   const texto = ` ${normalizar(descripcion)} `, mias = new Set(propias.map(normalizar));
-  return todas.filter(n => { const k = normalizar(n); return k && !mias.has(k) && texto.includes(` ${k} `); });
+  return todas.filter(n => {
+    const k = normalizar(n); if (!k || mias.has(k) || !texto.includes(` ${k} `)) return false;
+    const i = texto.indexOf(` ${k} `);   // la primera aparición; si es la primera palabra y sigue una de las de arriba, es el tipo de lugar y no la ciudad (salvo que vuelva a aparecer más adelante)
+    return !(i === 0 && TIPO_AL_PRINCIPIO.test(texto.slice(k.length + 1)) && !texto.slice(k.length + 2).includes(` ${k} `));
+  });
 }

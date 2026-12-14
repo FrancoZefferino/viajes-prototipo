@@ -56,7 +56,8 @@ for (const a of ALTAS) {
     if (h) { H[h] = (H[h] || 0) + 1; H.total++; if (principal) { PH[h] = (PH[h] || 0) + 1; PH.total++; } }
     if (p) { P[p] = (P[p] || 0) + 1; P.total++; if (principal) { PP[p] = (PP[p] || 0) + 1; PP.total++; } }
     for (const r of revisar(it)) { if (REVISADOS[f[0]]) revis.push([f, [r]]); else rarezas.push(`${f[2]}: ${r.texto}`); }   // (lo ya mirado va a «revisadas y conservadas»)
-    const otras = otraCiudad(f[11], NOMBRES, propias); if (otras.length) rarezas.push(`${f[2]}: la descripción nombra otra ciudad del catálogo (${otras.join(', ')}): «${f[11]}»`);
+    const otras = otraCiudad(f[11], NOMBRES, propias);
+    if (otras.length) { const texto = `la descripción nombra otra ciudad del catálogo (${otras.join(', ')}): «${f[11]}»`; if (REVISADOS[f[0]]) revis.push([f, [{ texto }]]); else rarezas.push(`${f[2]}: ${texto}`); }   // (si ya se miró, va a «revisadas y conservadas»)
     // lo «confirmado» tiene que tener su etiqueta de OpenStreetMap
     const tags = esWd(f) ? (elementoOsm(osm[f[0]]) || {}).t || {} : (nativos.get(f[0].replace(/^osm/, '')) || {}).t || {};
     for (const c of confirmadoSinFuente(f, tags)) sinFuente.push(`${f[2]} (${c})`);

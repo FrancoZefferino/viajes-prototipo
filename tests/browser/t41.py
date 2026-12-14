@@ -32,8 +32,10 @@ NUEVAS = [i for i, n, c in LISTAS_OK if i not in VIEJAS13]
 MONEDA_DE = {'londres': '£', 'edimburgo': '£', 'budapest': 'HUF', 'estambul': 'TRY', 'copenhague': 'DKK', 'estocolmo': 'SEK', 'cracovia': 'PLN', 'varsovia': 'PLN', 'gdansk': 'PLN', 'bergen': 'NOK', 'oslo': 'NOK', 'reikiavik': 'ISK', 'lucerna': 'CHF', 'zurich': 'CHF', 'bucarest': 'RON', 'sarajevo': 'BAM',
             # etapa 1 del catálogo (v58.9): las ciudades de Suiza y del Reino Unido, y las de dinar serbio y lek albanés (las demás van en euros; Bulgaria ya usa el euro)
             'interlaken': 'CHF', 'ginebra': 'CHF', 'zermatt': 'CHF', 'berna': 'CHF', 'basilea': 'CHF',
-            'oxford': '£', 'glasgow': '£', 'bath': '£', 'manchester': '£', 'liverpool': '£', 'cambridge': '£', 'belgrado': 'RSD', 'tirana': 'ALL'}
-SIN_DECIMALES = ('HUF', 'ISK', 'ALL', 'RSD')
+            'oxford': '£', 'glasgow': '£', 'bath': '£', 'manchester': '£', 'liverpool': '£', 'cambridge': '£', 'belgrado': 'RSD', 'tirana': 'ALL',
+            # etapa 2 (v58.10): las dos ciudades de moneda propia (las otras 48 van en euros)
+            'mostar': 'BAM', 'ohrid': 'MKD'}
+SIN_DECIMALES = ('HUF', 'ISK', 'ALL', 'RSD', 'MKD')
 NOMBRE = {i: n for i, n, c in LISTAS_OK}
 tiempos = {}
 TOTAL = len(LISTAS_OK)
@@ -155,7 +157,7 @@ with sync_playwright() as p:
                     precios = [x.replace('\xa0', ' ') for x in pg.evaluate("[...document.querySelectorAll('#modal .offer .price')].map(e => e.textContent.trim())")]
                     forma = r'^' + re.escape(sym) + (r' [\d.]+$' if sym in SIN_DECIMALES else r' \d+,\d{2}$')   # HUF e ISK no llevan decimales; las demás, coma decimal
                     chk(len(precios) >= 3 and all(re.match(forma, x) for x in precios), f'{city} · B: las ofertas de «{r[2]}» se ven en {sym}' + ('' if sym in SIN_DECIMALES else ' con coma decimal'), precios)
-                    otras = [x for x in ('€', '£', 'Kč', 'US$', 'HUF', 'TRY', 'DKK', 'SEK', 'NOK', 'ISK', 'PLN', 'CHF', 'RON', 'BAM', 'ALL', 'RSD') if x != sym]
+                    otras = [x for x in ('€', '£', 'Kč', 'US$', 'HUF', 'TRY', 'DKK', 'SEK', 'NOK', 'ISK', 'PLN', 'CHF', 'RON', 'BAM', 'ALL', 'RSD', 'MKD') if x != sym]
                     mezcladas = [x for x in otras if re.search(r'(?<![A-Za-z])' + re.escape(x) + r'(?![A-Za-z])', t)]
                     chk(not mezcladas, f'{city} · B: el comparador no mezcla monedas', (mezcladas, t[:200]))
                 pg.evaluate("App.close()"); pg.wait_for_timeout(300)
@@ -167,7 +169,12 @@ with sync_playwright() as p:
             cnt = {}
             for a in st['assign']: cnt[a['day']] = cnt.get(a['day'], 0) + 1
             # una ciudad chica puede entrar entera en 3 días: el armado no inventa un cuarto día vacío
-            chk(len(cnt) >= 3 and all(v >= 2 for v in cnt.values()) and sum(cnt.values()) >= 12, f'{city} · B: el plan automático arma {len(cnt)} días con lugares {cnt}', cnt)
+            # un pueblo de 14 lugares o menos (Giethoorn 5, Alberobello 7, Positano 11, Cinque Terre 14…) puede entrar entero en uno o dos días: ahí se pide que el plan use casi todos sus lugares
+            # (80 % o más, 2 o más por día) en vez de 3 días con 12 lugares; todas las demás ciudades siguen con la regla de siempre
+            total = sum(cnt.values())
+            normal = len(cnt) >= 3 and all(v >= 2 for v in cnt.values()) and total >= 12
+            entera = len(rows) <= 14 and len(cnt) >= 1 and all(v >= 2 for v in cnt.values()) and total >= 0.8 * len(rows)
+            chk(normal or entera, f'{city} · B: el plan automático arma {len(cnt)} días con lugares {cnt}' + ('' if normal else f' (la ciudad tiene {len(rows)}: casi todos entran en menos días)'), cnt)
             ids = {a['id'] for a in st['assign']}
             chk(len(ids) == len(st['assign']), f'{city} · B: ningún lugar se repite en el plan')
             n_wd = len([i for i in ids if i.startswith('wd-')])

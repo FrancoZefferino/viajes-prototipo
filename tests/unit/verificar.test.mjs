@@ -87,6 +87,9 @@ const B = (q, o = {}) => ({ q: v('http://www.wikidata.org/entity/' + q), ...Obje
   t(otraCiudad('Catedral de Bilbao', TODAS, ['Bilbao']).length === 0 && otraCiudad('Palacio en Madrid', TODAS, ['Madrid']).length === 0, 'verificar: nombrar la propia ciudad no es una rareza');
   t(otraCiudad('Estatua romana en el Foro', TODAS, []).length === 0 && otraCiudad('Palacio en Madrileños', TODAS, []).length === 0, 'verificar: se busca la palabra entera (romana no es Roma)');
   t(otraCiudad('Museo en MONACO', TODAS, ['Bilbao']).join() === 'Mónaco' && otraCiudad('Castillo en Niza y en Roma', TODAS, []).join() === 'Roma,Niza', 'verificar: sin importar mayúsculas ni tildes; devuelve todas las que nombra, en el orden de la lista');
+  // un faro (el tipo de lugar) no es la ciudad de Faro: al principio de la descripción, seguido de «en», «de», «situado»…, la palabra es el tipo de lugar
+  t(otraCiudad('Faro en Antibes.', ['Faro', 'Antibes'], ['Antibes']).length === 0 && otraCiudad('Faro situado en Portugal.', ['Faro'], []).length === 0 && otraCiudad('Faro de las Islas Baleares, España.', ['Faro'], []).length === 0, 'verificar: «Faro» al principio de la descripción es el tipo de lugar (un faro), no la ciudad de Faro');
+  t(otraCiudad('Museo cerca de Faro, Portugal.', ['Faro'], []).join() === 'Faro' && otraCiudad('Faro, ciudad de Portugal.', ['Faro'], []).join() === 'Faro', 'verificar: «Faro» en otro lugar de la descripción, o seguido de una coma, sí es la ciudad');
   t(otraCiudad('', TODAS, []).length === 0 && otraCiudad(null, TODAS, []).length === 0 && otraCiudad('Iglesia en Madrid', [], []).length === 0, 'verificar: sin descripción o sin lista de ciudades, nada');
   t(otraCiudad('Iglesia de Santiago de Compostela', TODAS, ['Santiago']).length === 1 && otraCiudad('Iglesia de Santiago de Compostela', TODAS, ['Santiago de Compostela', 'Santiago']).length === 0, 'verificar: los alias de la propia ciudad se pasan como propios');
 }

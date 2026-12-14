@@ -1,0 +1,67 @@
+// Etapa 2 del catálogo (50 ciudades, de Positano a Ohrid: de 113 a 163). La tabla alimenta scripts/dev/alta-ciudades.mjs.
+// Cada fila: id, nombre, país, lng, lat, radio en km, clase, idioma local, alias, nivel de precios, moneda, wikiWord (título de Wikipedia en inglés para la foto),
+// código de país, zona horaria, walkFactor (0 = el de siempre) y la frase del selector.
+// Clases (plan-250, sección 5): grande (hasta 120 lugares), mediana (60 a 100), chica (30 a 60) y pueblo (15 a 30; sin rellenar).
+// Los lugares famosos que ninguna regla reconoce (incluir) y los que no sirven (excluir) se ajustan después de la primera importación, mirando el informe.
+// Casos con trato aparte (plan-250, sección 5): Monterosso al Mare cubre las cinco aldeas de las Cinque Terre (centro entre ellas, 5,5 km); Garmisch-Partenkirchen llega
+// hasta la Zugspitze (centro corrido hacia el sur, 7,5 km); Füssen incluye Neuschwanstein y Hohenschwangau (5 km); Heraclión incluye el palacio de Cnosos (6 km).
+// Ohrid trae un país nuevo (Macedonia del Norte, moneda MKD). Padua, Évora y Cascais ya eran excursiones: pasan a ser ciudad (DESTINO_DE_EXCURSION).
+export const ETAPA = 2;
+export const PRESETS = {
+  grande: { dl: 5, minSl: 6, tope: 120 },
+  mediana: { dl: 4, minSl: 5, tope: 90 },
+  chica: { dl: 4, minSl: 5, tope: 50 },
+  pueblo: { dl: 3, minSl: 4, tope: 50, minimo: 15 },
+};
+export const ALTAS = [
+  ['positano', 'Positano', 'Italia', 14.4847, 40.6281, 2.5, 'pueblo', 'it', ['Positano'], 1.4, '€', 'Positano', 'it', 'Europe/Rome', 1.3, 'Casas de colores colgadas del acantilado, la playa Grande y la iglesia de la Asunción'],
+  ['matera', 'Matera', 'Italia', 16.6044, 40.6667, 3, 'chica', 'it', ['Matera'], 0.8, '€', 'Matera', 'it', 'Europe/Rome', 1.2, 'Los Sassi excavados en la roca, las iglesias rupestres y el barranco de la Gravina'],
+  ['mostar', 'Mostar', 'Bosnia y Herzegovina', 17.8078, 43.3438, 2.5, 'chica', 'bs', ['Mostar'], 0.6, 'BAM', 'Mostar', 'ba', 'Europe/Sarajevo', 1.1, 'El Puente Viejo sobre el Neretva, el bazar otomano y la mezquita de Koski Mehmed Pasha'],
+  ['mikonos', 'Míkonos (Chora)', 'Grecia', 25.328, 37.445, 4, 'pueblo', 'en', ['Míkonos', 'Mikonos', 'Mykonos', 'Chora', 'Hora'], 1.5, '€', 'Mykonos', 'gr', 'Europe/Athens', 1.15, 'Los molinos de viento, la Pequeña Venecia y callejones blancos junto al mar'],
+  ['heraclion', 'Heraclión', 'Grecia', 25.1436, 35.3386, 6, 'mediana', 'en', ['Heraclión', 'Heraclion', 'Heraklion', 'Iraklio', 'Creta'], 0.8, '€', 'Heraklion', 'gr', 'Europe/Athens', 0, 'El palacio minoico de Cnosos, el museo arqueológico y la fortaleza veneciana de Koules'],
+  ['avinon', 'Aviñón', 'Francia', 4.8056, 43.9492, 3, 'mediana', 'fr', ['Aviñón', 'Avinon', 'Avignon'], 1, '€', 'Avignon', 'fr', 'Europe/Paris', 0, 'El Palacio de los Papas, el puente de Saint-Bénézet y las murallas medievales'],
+  ['toulouse', 'Toulouse', 'Francia', 1.4442, 43.6044, 5, 'grande', 'fr', ['Toulouse', 'Tolosa'], 1, '€', 'Toulouse', 'fr', 'Europe/Paris', 0, 'La ciudad rosa: la basílica de Saint-Sernin, el Capitole y el Canal del Midi'],
+  ['carcasona', 'Carcasona', 'Francia', 2.3573, 43.2098, 2.5, 'chica', 'fr', ['Carcasona', 'Carcassonne'], 0.9, '€', 'Carcassonne', 'fr', 'Europe/Paris', 1.1, 'La Cité medieval con sus murallas y torres, y el Canal del Midi'],
+  ['aixenprovence', 'Aix-en-Provence', 'Francia', 5.4475, 43.5272, 3, 'mediana', 'fr', ['Aix-en-Provence', 'Aix en Provence', 'Aix'], 1.1, '€', 'Aix-en-Provence', 'fr', 'Europe/Paris', 0, 'El Cours Mirabeau, las fuentes, el barrio Mazarin y el taller de Cézanne'],
+  ['amberes', 'Amberes', 'Bélgica', 4.401, 51.2205, 4.5, 'grande', 'nl', ['Amberes', 'Antwerpen', 'Antwerp', 'Anvers'], 1, '€', 'Antwerp', 'be', 'Europe/Brussels', 0, 'La Grote Markt, la catedral de Rubens, el puerto y la estación central'],
+  ['antibes', 'Antibes', 'Francia', 7.125, 43.58, 3.5, 'chica', 'fr', ['Antibes', 'Juan-les-Pins'], 1.3, '€', 'Antibes', 'fr', 'Europe/Paris', 0, 'El casco viejo amurallado, el museo Picasso y el Cap d’Antibes'],
+  ['saintmalo', 'Saint-Malo', 'Francia', -2.0257, 48.6493, 2.5, 'chica', 'fr', ['Saint-Malo', 'Saint Malo', 'San Malo'], 1.1, '€', 'Saint-Malo', 'fr', 'Europe/Paris', 0, 'La ciudad corsaria entre murallas, las playas y los fuertes de la bahía'],
+  ['montsaintmichel', 'Mont Saint-Michel', 'Francia', -1.5111, 48.6361, 2, 'pueblo', 'fr', ['Mont Saint-Michel', 'Mont-Saint-Michel', 'Monte Saint-Michel'], 1.2, '€', 'Mont-Saint-Michel', 'fr', 'Europe/Paris', 1.2, 'La abadía sobre la isla de las mareas y sus callejones medievales'],
+  ['ruan', 'Ruan', 'Francia', 1.0993, 49.4431, 3, 'mediana', 'fr', ['Ruan', 'Rouen'], 1, '€', 'Rouen', 'fr', 'Europe/Paris', 0, 'La catedral gótica que pintó Monet, el Gros-Horloge y las casas de entramado'],
+  ['nantes', 'Nantes', 'Francia', -1.5536, 47.2184, 5, 'grande', 'fr', ['Nantes'], 1, '€', 'Nantes', 'fr', 'Europe/Paris', 0, 'El castillo de los duques de Bretaña, las Máquinas de la Isla y el pasaje Pommeraye'],
+  ['lille', 'Lille', 'Francia', 3.0573, 50.6292, 4, 'grande', 'fr', ['Lille', 'Lila'], 1, '€', 'Lille', 'fr', 'Europe/Paris', 0, 'La Grand-Place, el Viejo Lille y el Palacio de Bellas Artes'],
+  ['montpellier', 'Montpellier', 'Francia', 3.8767, 43.6108, 4, 'mediana', 'fr', ['Montpellier'], 1, '€', 'Montpellier', 'fr', 'Europe/Paris', 0, 'La plaza de la Comedia, el Arco del Triunfo y el casco antiguo con su jardín botánico'],
+  ['lucca', 'Lucca', 'Italia', 10.5027, 43.8429, 2.5, 'chica', 'it', ['Lucca'], 0.9, '€', 'Lucca', 'it', 'Europe/Rome', 0, 'Las murallas renacentistas para recorrer a pie, la Piazza dell’Anfiteatro y la torre Guinigi'],
+  ['padua', 'Padua', 'Italia', 11.8768, 45.4064, 3.5, 'mediana', 'it', ['Padua', 'Padova'], 0.9, '€', 'Padua', 'it', 'Europe/Rome', 0, 'La capilla de los Scrovegni con los frescos de Giotto, la basílica de San Antonio y el Prato della Valle'],
+  ['ravena', 'Rávena', 'Italia', 12.2, 44.4184, 3.5, 'mediana', 'it', ['Rávena', 'Ravena', 'Ravenna'], 0.9, '€', 'Ravenna', 'it', 'Europe/Rome', 0, 'Los mosaicos bizantinos de San Vital y Sant’Apollinare, patrimonio de la humanidad'],
+  ['perugia', 'Perugia', 'Italia', 12.3908, 43.1107, 3, 'mediana', 'it', ['Perugia', 'Perusa'], 0.8, '€', 'Perugia', 'it', 'Europe/Rome', 1.2, 'La Fontana Maggiore, la Rocca Paolina y la Galería Nacional de Umbría'],
+  ['asis', 'Asís', 'Italia', 12.6196, 43.0707, 3, 'chica', 'it', ['Asís', 'Asis', 'Assisi'], 0.9, '€', 'Assisi', 'it', 'Europe/Rome', 1.2, 'La basílica de San Francisco con los frescos de Giotto y la ciudad de piedra rosada'],
+  ['sangimignano', 'San Gimignano', 'Italia', 11.0433, 43.4677, 1.8, 'pueblo', 'it', ['San Gimignano'], 1, '€', 'San Gimignano', 'it', 'Europe/Rome', 1.15, 'Las torres medievales sobre la colina y las callejas de la Toscana'],
+  ['alberobello', 'Alberobello', 'Italia', 17.237, 40.7842, 2, 'pueblo', 'it', ['Alberobello'], 0.9, '€', 'Alberobello', 'it', 'Europe/Rome', 1.1, 'Los trulli de piedra con techo cónico, patrimonio de la humanidad'],
+  ['lecce', 'Lecce', 'Italia', 18.172, 40.3515, 3, 'chica', 'it', ['Lecce'], 0.8, '€', 'Lecce', 'it', 'Europe/Rome', 0, 'La Florencia del Sur: el barroco leccese, el anfiteatro romano y Santa Croce'],
+  ['siracusa', 'Siracusa', 'Italia', 15.28, 37.076, 3.5, 'mediana', 'it', ['Siracusa', 'Siracusa Sicilia', 'Syracuse'], 0.8, '€', 'Syracuse, Sicily', 'it', 'Europe/Rome', 1.1, 'La isla de Ortigia, el parque arqueológico con el teatro griego y la fuente Aretusa'],
+  ['laspezia', 'La Spezia', 'Italia', 9.824, 44.1025, 3.5, 'mediana', 'it', ['La Spezia', 'Spezia'], 0.9, '€', 'La Spezia', 'it', 'Europe/Rome', 0, 'El golfo, el museo naval, el castillo de San Jorge y la salida hacia las Cinque Terre'],
+  ['monterosso', 'Monterosso al Mare (Cinque Terre)', 'Italia', 9.7028, 44.1215, 5.5, 'pueblo', 'it', ['Monterosso al Mare', 'Monterosso', 'Cinque Terre', 'Vernazza', 'Corniglia', 'Manarola', 'Riomaggiore'], 1.2, '€', 'Cinque Terre', 'it', 'Europe/Rome', 1.3, 'Los cinco pueblos de colores sobre el mar: Monterosso, Vernazza, Corniglia, Manarola y Riomaggiore'],
+  ['portofino', 'Portofino', 'Italia', 9.2089, 44.3033, 3, 'pueblo', 'it', ['Portofino'], 1.6, '€', 'Portofino', 'it', 'Europe/Rome', 1.2, 'El puerto de pescadores, el castillo Brown y el camino a San Fruttuoso'],
+  ['coimbra', 'Coímbra', 'Portugal', -8.4292, 40.2111, 3.5, 'mediana', 'pt', ['Coímbra', 'Coimbra'], 0.7, '€', 'Coimbra', 'pt', 'Europe/Lisbon', 1.2, 'La universidad más antigua de Portugal, su biblioteca barroca y la Sé Velha'],
+  ['lagos', 'Lagos', 'Portugal', -8.6742, 37.1028, 4, 'chica', 'pt', ['Lagos'], 0.9, '€', 'Lagos, Portugal', 'pt', 'Europe/Lisbon', 0, 'Los acantilados de la Ponta da Piedade, las playas y el casco antiguo del Algarve'],
+  ['faro', 'Faro', 'Portugal', -7.9304, 37.0194, 3.5, 'chica', 'pt', ['Faro'], 0.8, '€', 'Faro, Portugal', 'pt', 'Europe/Lisbon', 0, 'La ciudad vieja amurallada, la capilla de los Huesos y la laguna de la Ría Formosa'],
+  ['evora', 'Évora', 'Portugal', -7.9078, 38.5714, 2.5, 'chica', 'pt', ['Évora', 'Evora'], 0.7, '€', 'Évora', 'pt', 'Europe/Lisbon', 0, 'El templo romano, la capilla de los Huesos y la catedral en la ciudad blanca'],
+  ['cascais', 'Cascais', 'Portugal', -9.4215, 38.6979, 4, 'chica', 'pt', ['Cascais'], 1, '€', 'Cascais', 'pt', 'Europe/Lisbon', 0, 'La Boca do Inferno, la villa de pescadores y la costa de Lisboa'],
+  ['cadiz', 'Cádiz', 'España', -6.2928, 36.5297, 3.5, 'mediana', 'es', ['Cádiz', 'Cadiz'], 0.8, '€', 'Cádiz', 'es', 'Europe/Madrid', 0, 'La catedral dorada, La Caleta, la Torre Tavira y el casco antiguo sobre el mar'],
+  ['alicante', 'Alicante', 'España', -0.481, 38.3452, 4, 'mediana', 'es', ['Alicante', 'Alacant'], 0.8, '€', 'Alicante', 'es', 'Europe/Madrid', 0, 'El castillo de Santa Bárbara, la Explanada y las playas'],
+  ['marbella', 'Marbella', 'España', -4.886, 36.51, 4, 'mediana', 'es', ['Marbella'], 1.2, '€', 'Marbella', 'es', 'Europe/Madrid', 0, 'El casco antiguo, el paseo marítimo y la Costa del Sol'],
+  ['zaragoza', 'Zaragoza', 'España', -0.8786, 41.656, 5, 'grande', 'es', ['Zaragoza'], 0.8, '€', 'Zaragoza', 'es', 'Europe/Madrid', 0, 'La basílica del Pilar, la Aljafería y el Ebro'],
+  ['tarragona', 'Tarragona', 'España', 1.2445, 41.1189, 3.5, 'mediana', 'ca', ['Tarragona'], 0.8, '€', 'Tarragona', 'es', 'Europe/Madrid', 0, 'El anfiteatro romano frente al mar, las murallas y la catedral'],
+  ['ibiza', 'Ibiza (ciudad)', 'España', 1.4328, 38.9067, 3, 'chica', 'ca', ['Ibiza', 'Eivissa', 'Ibiza ciudad'], 1.3, '€', 'Ibiza Town', 'es', 'Europe/Madrid', 1.15, 'Dalt Vila amurallada, el puerto y los callejones de La Marina'],
+  ['dusseldorf', 'Düsseldorf', 'Alemania', 6.7735, 51.2277, 5, 'grande', 'de', ['Düsseldorf', 'Dusseldorf'], 1.1, '€', 'Düsseldorf', 'de', 'Europe/Berlin', 0, 'La Altstadt, la Königsallee y el paseo del Rin'],
+  ['stuttgart', 'Stuttgart', 'Alemania', 9.1829, 48.7758, 5, 'grande', 'de', ['Stuttgart', 'Estugarda'], 1, '€', 'Stuttgart', 'de', 'Europe/Berlin', 0, 'Los museos de Mercedes-Benz y Porsche, el Schlossplatz y los viñedos'],
+  ['bremen', 'Bremen', 'Alemania', 8.8017, 53.0793, 4, 'mediana', 'de', ['Bremen', 'Brema'], 0.9, '€', 'Bremen', 'de', 'Europe/Berlin', 0, 'Los Músicos de Bremen, el Schnoor y el ayuntamiento con su Roland'],
+  ['leipzig', 'Leipzig', 'Alemania', 12.3731, 51.3397, 4.5, 'grande', 'de', ['Leipzig', 'Leipsic'], 0.8, '€', 'Leipzig', 'de', 'Europe/Berlin', 0, 'La iglesia de Santo Tomás de Bach, la Marktplatz y el Monumento a la Batalla de las Naciones'],
+  ['rothenburg', 'Rothenburg ob der Tauber', 'Alemania', 10.1794, 49.3772, 2, 'pueblo', 'de', ['Rothenburg ob der Tauber', 'Rothenburg'], 1, '€', 'Rothenburg ob der Tauber', 'de', 'Europe/Berlin', 1.1, 'La ciudad medieval amurallada de casas de entramado y callejas de cuento'],
+  ['fussen', 'Füssen', 'Alemania', 10.7022, 47.5705, 5, 'pueblo', 'de', ['Füssen', 'Fussen', 'Neuschwanstein'], 1, '€', 'Füssen', 'de', 'Europe/Berlin', 1.1, 'El castillo de Neuschwanstein, Hohenschwangau y la ciudad vieja a los pies de los Alpes'],
+  ['garmisch', 'Garmisch-Partenkirchen', 'Alemania', 11.045, 47.46, 7.5, 'pueblo', 'de', ['Garmisch-Partenkirchen', 'Garmisch', 'Zugspitze'], 1.1, '€', 'Garmisch-Partenkirchen', 'de', 'Europe/Berlin', 1.3, 'La Zugspitze, la garganta de Partnach y los pueblos de los Alpes bávaros'],
+  ['delft', 'Delft', 'Países Bajos', 4.3571, 52.0116, 2.5, 'chica', 'nl', ['Delft'], 1, '€', 'Delft', 'nl', 'Europe/Amsterdam', 0, 'El casco antiguo de canales, la cerámica azul y la Nieuwe Kerk'],
+  ['giethoorn', 'Giethoorn', 'Países Bajos', 6.078, 52.739, 2.5, 'pueblo', 'nl', ['Giethoorn'], 1, '€', 'Giethoorn', 'nl', 'Europe/Amsterdam', 0, 'El pueblo sin calles: canales, puentes de madera y casas con techo de paja'],
+  ['ohrid', 'Ohrid', 'Macedonia del Norte', 20.8016, 41.1171, 3.5, 'chica', 'en', ['Ohrid', 'Ohrid Macedonia'], 0.5, 'MKD', 'Ohrid', 'mk', 'Europe/Skopje', 1.2, 'El lago, la iglesia de San Juan en Kaneo, el teatro antiguo y el castillo de Samuel'],
+];

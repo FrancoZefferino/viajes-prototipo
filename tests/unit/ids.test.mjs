@@ -23,7 +23,7 @@ import * as MUNICH from '../../src/data/munich.js';
 
 // La base guardada: las 63 ciudades de la v58.7 (ids-v587.json, items-hash-0B.json) y, por cada etapa del catálogo, las ciudades que se sumaron (etapa-N.json)
 // y los lugares que se agregaron a ciudades que ya existían (ej. Viena, etapa 1). Todo lo demás tiene que seguir igual.
-const { base, agregadas } = cargarBase();
+const { base, agregadas, etapas } = cargarBase();
 const listas = CITIES.filter(c => c.ready).map(c => c.id);
 const extra = c => new Set(agregadas[c] || []);
 const sinAgregados = c => cityItems(c).filter(i => !extra(c).has(i.id));
@@ -61,6 +61,12 @@ for (const c of listas) {
   if (!h || items.length !== h.n || sha(JSON.stringify(items)) !== h.sha256) huellas.push(c);
 }
 t(huellas.length === 0, 'los datos de cada ciudad tienen la misma huella que los guardados', huellas.slice(0, 8));
+
+// (c2) si una etapa corrigió a propósito un dato de una ciudad que ya existía, quedó escrito qué ciudad, qué cambió y por qué (los ids siguen siendo los mismos)
+const corregidas = etapas.flatMap(e => Object.entries(e.corregidas || {}).map(([c, h]) => [e.etapa, c, h]));
+const sinMotivo = corregidas.filter(([, , h]) => String(h.motivo || '').trim().length < 15).map(([e, c]) => `${c} (etapa ${e})`);
+t(sinMotivo.length === 0, `las ${corregidas.length} correcciones de datos de ciudades anteriores declaradas por las etapas tienen su motivo`, sinMotivo);
+t(corregidas.every(([, c]) => base[c] && base[c].corregida), 'cada corrección declarada quedó aplicada en la base de comparación', corregidas.map(x => x[1]));
 
 // (d) lo escrito a mano y lo importado se puede guardar como datos puros (JSON) y volver a leer igual: así se puede bajar como archivo
 const MANO = { paris: [P_PARIS, W_PARIS], roma: [P_ROMA, W_ROMA], londres: [P_LONDRES, W_LONDRES], madrid: [MADRID.PLACES, MADRID.WALKS], barcelona: [BARCELONA.PLACES, BARCELONA.WALKS], venecia: [VENECIA.PLACES, VENECIA.WALKS], berlin: [BERLIN.PLACES, BERLIN.WALKS], praga: [PRAGA.PLACES, PRAGA.WALKS], viena: [VIENA.PLACES, VIENA.WALKS], lisboa: [LISBOA.PLACES, LISBOA.WALKS], munich: [MUNICH.PLACES, MUNICH.WALKS] };

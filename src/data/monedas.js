@@ -30,6 +30,7 @@ export const MONEDAS = {
   BAM: { sym: 'BAM', dec: 2, nombre: 'Marco convertible bosnio' },
   ALL: { sym: 'ALL', dec: 0, nombre: 'Lek albanés' },
   RSD: { sym: 'RSD', dec: 0, nombre: 'Dinar serbio' },
+  MKD: { sym: 'MKD', dec: 0, nombre: 'Denar macedonio' },
 };
 
 export const CODIGOS = Object.keys(MONEDAS);
@@ -42,19 +43,20 @@ export const COTIZACION = Object.freeze({
   tasas: Object.freeze({
     EUR: 1, USD: 1.082, GBP: 0.83505, CZK: 24.495, HUF: 368.43, TRY: 55.4064, DKK: 7.4751, SEK: 11.2785, NOK: 10.726, ISK: 136.8, PLN: 4.4675, CHF: 0.9297, RON: 5.3491,
     BAM: 1.95583,
-    ALL: 90.72, RSD: 117.4948,   // el BCE no las publica: salen del banco central de cada país (FUENTE_COTIZACION)
+    ALL: 90.72, RSD: 117.4948, MKD: 61.6196,   // el BCE no las publica: salen del banco central de cada país (FUENTE_COTIZACION)
   }),
 });
 
-// Etapa 1 del catálogo (Tirana y Belgrado): el lek albanés y el dinar serbio no están entre las monedas del BCE (ni de Frankfurter), así que su cotización de referencia sale
+// Etapas 1 y 2 del catálogo (Tirana, Belgrado y Ohrid): el lek albanés, el dinar serbio y el denar macedonio no están entre las monedas del BCE (ni de Frankfurter), así que su cotización de referencia sale
 // del banco central de cada país, con su propia fecha. No se pide por red: si cambia mucho, se cambia acá (y se vuelven a generar los precios estimados de esa ciudad).
 export const FUENTE_COTIZACION = Object.freeze({
   ALL: Object.freeze({ fecha: '2026-11-11', fuente: 'Banka e Shqipërisë (tipo de cambio oficial)' }),
   RSD: Object.freeze({ fecha: '2026-10-05', fuente: 'Narodna banka Srbije (tipo de cambio oficial medio)' }),
+  MKD: Object.freeze({ fecha: '2026-12-14', fuente: 'Narodna banka na Severna Makedonija (tipo de cambio medio oficial; consultado en allratestoday.com)' }),
 });
 
-// Las que el BCE (y por lo tanto Frankfurter) publica todos los días: se piden juntas. El euro vale 1, el marco bosnio tiene cambio fijo y el lek y el dinar no los publica el BCE: no se piden.
-export const PEDIDAS = CODIGOS.filter(k => !['EUR', 'BAM', 'ALL', 'RSD'].includes(k));
+// Las que el BCE (y por lo tanto Frankfurter) publica todos los días: se piden juntas. El euro vale 1, el marco bosnio tiene cambio fijo y el lek, el dinar serbio y el denar no los publica el BCE: no se piden.
+export const PEDIDAS = CODIGOS.filter(k => !['EUR', 'BAM', 'ALL', 'RSD', 'MKD'].includes(k));
 
 // Símbolos de siempre que se guardaron en entradas y ciudades antes de que existiera esta tabla
 const DE_SIMBOLO = { '€': 'EUR', '£': 'GBP', 'Kč': 'CZK', 'US$': 'USD', $: 'USD' };

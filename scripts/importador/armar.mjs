@@ -233,6 +233,7 @@ export function aplicarSinDato(row, tipo, aireLibre = false) {
 
 // Coordenadas corregidas a mano por ciudad (ciudades.mjs, «coord»: { Q…: [lat, lng] }). Wikidata a veces trae dos coordenadas para un mismo lugar y la bajada se queda con la menos
 // precisa (a 150 m a 1,4 km de donde está); el verificador en vivo (auditar-etapa.mjs) lo marca y se corrige con la que coincide con Wikidata hoy y con OpenStreetMap.
+// (Eso era hasta la etapa 1: desde la 2 la bajada y la verificación eligen la coordenada más precisa con la misma regla, coordenadas.mjs; esto queda para lo que aun así haya que corregir.)
 export function aplicarCoord(filas, coord) {
   if (!coord || !Object.keys(coord).length) return filas;
   return filas.map(f => (coord[f.q] ? { ...f, lat: coord[f.q][0], lng: coord[f.q][1] } : f));

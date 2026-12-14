@@ -9,6 +9,7 @@ import { TOPS } from './clases.mjs';
 import { candidatos } from './armar.mjs';
 import { consultaNativos } from './nativos.mjs';
 import { consultaVivo, unirVivo } from './verificar.mjs';
+import { leerPuntos, elegirCoordenada } from './coordenadas.mjs';
 
 // Etapa «clases» ACUMULATIVA: solo se consultan las clases que todavía no se conocen y lo ya conocido no se toca
 // (así, sumar ciudades nuevas no cambia cómo se clasifican los lugares de las ciudades que ya están publicadas).
@@ -31,10 +32,11 @@ export function cajaDe(c) {
 
 // Wikidata: todo lo que está a menos de `km` del centro y tiene artículo en al menos `dl` idiomas de Wikipedia.
 // Los nombres salen en español; si no hay, en el idioma local de la ciudad y, si tampoco, en inglés.
+// Un lugar puede tener varias coordenadas: se traen todas las que caen dentro del círculo, separadas por «|» (desde la etapa 2; antes se tomaba una al azar con SAMPLE).
 export const sparqlLugares = c => `
 SELECT ?item ?label ?desEs ?desEn ?coord ?sl ?enTitle ?esTitle ?img ?classes WHERE {
   {
-    SELECT ?item (SAMPLE(?coord0) AS ?coord) ?sl (SAMPLE(?img0) AS ?img) (GROUP_CONCAT(DISTINCT ?kk; separator="|") AS ?classes) WHERE {
+    SELECT ?item (GROUP_CONCAT(DISTINCT STR(?coord0); separator="|") AS ?coord) ?sl (SAMPLE(?img0) AS ?img) (GROUP_CONCAT(DISTINCT ?kk; separator="|") AS ?classes) WHERE {
       SERVICE wikibase:around { ?item wdt:P625 ?coord0 . bd:serviceParam wikibase:center "Point(${c.lng} ${c.lat})"^^geo:wktLiteral . bd:serviceParam wikibase:radius "${c.km}" . }
       ?item wikibase:sitelinks ?sl . FILTER(?sl >= ${c.dl || c.minSl})
       OPTIONAL { ?item wdt:P18 ?img0 }
@@ -77,22 +79,37 @@ export const overpassPorWikidata = (qids, caja) =>
 const qDe = uri => String(uri || '').split('/').pop();
 const val = b => (b ? b.value : undefined);
 
-// Resultado de Wikidata → una fila simple por lugar.
-export function filasLugares(json) {
+// Resultado de Wikidata → una fila simple por lugar. Si el lugar trae varias coordenadas, queda la más precisa que se pueda saber sin más datos (la de más decimales)
+// y la fila lleva `nc` (cuántas había): wikidata() las confirma después con la precisión que declara Wikidata (aplicarCoordenadasVivas).
+// `ciudad` { lat, lng, km } es opcional: con el círculo de la ciudad, una coordenada de otro lado no gana a la que cae dentro.
+export function filasLugares(json, ciudad) {
   const out = new Map();
   for (const b of (json.results && json.results.bindings) || []) {
     const q = qDe(val(b.item));
     if (!q || out.has(q)) continue;
-    const m = /Point\(([-\d.eE]+) ([-\d.eE]+)\)/.exec(val(b.coord) || '');
-    if (!m) continue;
+    const pts = [...new Map(leerPuntos(val(b.coord)).map(p => [p.lat + ',' + p.lng, p])).values()];
+    const e = elegirCoordenada(pts, ciudad);
+    if (!e) continue;
     out.set(q, {
       q, nombre: val(b.label) || q, desEs: val(b.desEs), desEn: val(b.desEn),
-      lat: +(+m[2]).toFixed(5), lng: +(+m[1]).toFixed(5), sl: +val(b.sl),
+      lat: +e.lat.toFixed(5), lng: +e.lng.toFixed(5), ...(pts.length > 1 ? { nc: pts.length } : {}), sl: +val(b.sl),
       en: val(b.enTitle), es: val(b.esTitle), img: val(b.img) ? decodeURIComponent(val(b.img).split('/').pop()) : undefined,
       clases: (val(b.classes) || '').split('|').filter(Boolean),
     });
   }
   return [...out.values()];
+}
+
+// Los lugares con varias coordenadas pasan a la que Wikidata declara más precisa (`vivas` es lo que devuelve unirVivo con la consulta de consultaVivo).
+// Lo que Wikidata no contestó (o ya no tiene coordenadas) queda como estaba. Cambia las filas en su lugar y devuelve cuántas corrigió o confirmó.
+export function aplicarCoordenadasVivas(filas, vivas) {
+  let n = 0;
+  for (const f of filas) {
+    const v = f.nc > 1 && vivas && vivas[f.q];
+    if (!v || v.lat === null || v.lng === null || v.lat === undefined || v.lng === undefined) continue;
+    f.lat = +v.lat.toFixed(5); f.lng = +v.lng.toFixed(5); n++;
+  }
+  return n;
 }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -123,13 +140,26 @@ const ESPEJOS = [
   'https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
   'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter',
 ];
-// OpenStreetMap suele estar saturado: se prueba en cada espejo una vez, con un tope de tiempo por ciudad y otro total.
+// OpenStreetMap suele estar saturado: en cada vuelta se prueba cada espejo una vez; si todos fallan se espera y se vuelve a empezar (hasta 3 vueltas),
+// con un tope de tiempo por ciudad y otro total. Una respuesta con «remark» de error de ejecución (se quedó sin tiempo o sin memoria) viene cortada: no se usa.
 async function overpass(q, hasta) {
-  for (const base of ESPEJOS) {
-    if (Date.now() > hasta) break;
-    const r = await pedir(base, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }, 1);
-    if (r.ok) { try { return { ...r, json: JSON.parse(r.txt), base }; } catch (e) { console.log('  respuesta no es JSON de', base); } }
-    await sleep(3000);
+  for (let vuelta = 1; vuelta <= 3; vuelta++) {
+    for (const base of ESPEJOS) {
+      if (Date.now() > hasta) return { ok: false };
+      const r = await pedir(base, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }, 1);
+      if (r.ok) {
+        try {
+          const json = JSON.parse(r.txt);
+          if (json.remark && /runtime error|out of memory|timed out/i.test(json.remark)) console.log('  respuesta cortada de', base, '·', String(json.remark).slice(0, 80));
+          else return { ...r, json, base };
+        } catch (e) { console.log('  respuesta no es JSON de', base); }
+      }
+      await sleep(3000);
+    }
+    const espera = 45000 * vuelta;
+    if (vuelta === 3 || Date.now() + espera > hasta) break;
+    console.log('  todos los espejos ocupados: se espera', espera / 1000, 's (vuelta', vuelta, 'de 3)');
+    await sleep(espera);
   }
   return { ok: false };
 }
@@ -151,9 +181,17 @@ async function wikidata(ciudades) {
   for (const c of ciudades) {
     const r = await sparql(sparqlLugares(c));
     if (!r.ok) { console.log(c.id.padEnd(10), 'FALLÓ'); continue; }
-    const filas = filasLugares(r.json);
+    const filas = filasLugares(r.json, c);
+    // los lugares con más de una coordenada se confirman con la precisión que declara Wikidata (la misma consulta y la misma regla que la verificación en vivo)
+    const varias = filas.filter(f => f.nc > 1), vivas = {};
+    for (let i = 0; i < varias.length; i += 80) {
+      const rr = await sparql(consultaVivo(varias.slice(i, i + 80).map(f => f.q), c.lang));
+      if (rr.ok) Object.assign(vivas, unirVivo(rr.json.results.bindings, c)); else console.log(c.id.padEnd(10), 'no se pudo confirmar la precisión del tramo', i);
+      await sleep(1500);
+    }
+    const confirmadas = aplicarCoordenadasVivas(filas, vivas);
     writeFileSync(`raw/${c.id}.wd.json`, JSON.stringify(filas));
-    console.log(c.id.padEnd(10), String(filas.length).padStart(5), 'lugares', String(r.ms).padStart(6), 'ms', filas.length >= 2500 ? '(TOPE)' : '');
+    console.log(c.id.padEnd(10), String(filas.length).padStart(5), 'lugares', String(r.ms).padStart(6), 'ms', filas.length >= 2500 ? '(TOPE)' : '', '· con varias coordenadas:', varias.length, '(confirmadas con su precisión:', confirmadas + ')');
     await sleep(4000);
   }
 }
@@ -207,7 +245,7 @@ async function osm(ciudades) {
     const todas = JSON.parse(readFileSync(`raw/${c.id}.wd.json`, 'utf8'));
     const filas = existsSync('raw/clases.json') ? candidatos(todas, JSON.parse(readFileSync('raw/clases.json', 'utf8')).clases, 320, c.incluir) : todas.sort((a, b) => b.sl - a.sl).slice(0, 320);
     const t0 = Date.now();
-    const r = await overpass(overpassPorWikidata(filas.map(f => f.q), cajaDe(c)), Math.min(total, Date.now() + 150 * 1000));
+    const r = await overpass(overpassPorWikidata(filas.map(f => f.q), cajaDe(c)), Math.min(total, Date.now() + 240 * 1000));
     if (!r.ok) { console.log(c.id.padEnd(10), 'OpenStreetMap no respondió'); continue; }
     const els = r.json.elements || [];
     const por = {};
@@ -229,7 +267,7 @@ async function osmn(ciudades) {
   const total = Date.now() + 14 * 60 * 1000;   // en total no más de 14 minutos
   for (const c of ciudades) {
     if (Date.now() > total) { console.log(c.id.padEnd(10), 'sin tiempo: se salta'); continue; }
-    const r = await overpass(consultaNativos(c), Math.min(total, Date.now() + 180 * 1000));
+    const r = await overpass(consultaNativos(c), Math.min(total, Date.now() + 270 * 1000));
     if (!r.ok) { console.log(c.id.padEnd(10), 'OpenStreetMap no respondió'); continue; }
     const items = [];
     for (const e of r.json.elements || []) {
@@ -259,7 +297,7 @@ async function vivo(ciudades) {
     let fallo = false;
     for (let i = 0; i < qs.length && !fallo; i += 80) {
       const r = await sparql(consultaVivo(qs.slice(i, i + 80), c.lang));
-      if (!r.ok) fallo = true; else Object.assign(q, unirVivo(r.json.results.bindings));
+      if (!r.ok) fallo = true; else Object.assign(q, unirVivo(r.json.results.bindings, c));
       await sleep(1500);
     }
     if (fallo) { console.log(c.id.padEnd(10), 'FALLÓ'); continue; }

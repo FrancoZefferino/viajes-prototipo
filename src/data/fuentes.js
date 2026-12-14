@@ -16,6 +16,8 @@ export const FUENTES = {
   ...dia('2026-12-12', 'amsterdam atenas bergen bolonia brujas bruselas bucarest budapest burdeos colonia copenhague cracovia dublin dubrovnik edimburgo estambul estocolmo estrasburgo florencia gante gdansk granada hamburgo helsinki innsbruck kotor lavaleta liubliana londres lucerna lyon malaga marsella napoles oporto oslo palermo reikiavik riga sansebastian sarajevo sevilla siena split tallin valencia varsovia verona vilna zurich'),
   // Etapa 1 del catálogo: 50 ciudades, de Pisa a Ronda (Wikidata, OpenStreetMap por números y lugares con nombre de OpenStreetMap, todo bajado el 14/12/2026)
   ...dia('2026-12-14', 'pisa sintra palma santorini toledo interlaken monaco oxford cordoba glasgow ginebra sorrento nuremberg bath bilbao turin sofia bratislava cannes zermatt manchester liverpool hallstatt roterdam heidelberg annecy dresde colmar luxemburgo belgrado rodas lacanea salonica segovia salamanca girona santiago amalfi taormina catania genova bari berna basilea francfort cambridge lahaya utrecht tirana ronda'),
+  // Etapa 2 del catálogo: 50 ciudades más, de Positano a Ohrid (mismos datos abiertos, bajados el 14/12/2026)
+  ...dia('2026-12-14', 'positano matera mostar mikonos heraclion avinon toulouse carcasona aixenprovence amberes antibes saintmalo montsaintmichel ruan nantes lille montpellier lucca padua ravena perugia asis sangimignano alberobello lecce siracusa laspezia monterosso portofino coimbra lagos faro evora cascais cadiz alicante marbella zaragoza tarragona ibiza dusseldorf stuttgart bremen leipzig rothenburg fussen garmisch delft giethoorn ohrid'),
 };
 
 // CAMBIO (v58.7, incidencia B12): las 14 ciudades que pasaron a su propia moneda. Guarda el cambio con el que se pasaron a esa moneda los precios ESTIMADOS por tipo de lugar
@@ -33,6 +35,9 @@ export const CAMBIO = {
   interlaken: bce('CHF', 0.9297), ginebra: bce('CHF', 0.9297), zermatt: bce('CHF', 0.9297), berna: bce('CHF', 0.9297), basilea: bce('CHF', 0.9297),
   tirana: { moneda: 'ALL', tasa: 90.72, fecha: '2026-11-11', fuente: 'Banka e Shqipërisë (tipo de cambio oficial)' },
   belgrado: { moneda: 'RSD', tasa: 117.4948, fecha: '2026-10-05', fuente: 'Narodna banka Srbije (tipo de cambio oficial medio)' },
+  // Etapa 2 del catálogo: Mostar (marco convertible, cambio fijo por ley, como Sarajevo) y Ohrid (denar macedonio: el BCE no lo publica, sale del banco central)
+  mostar: { moneda: 'BAM', tasa: 1.95583, fecha: '2026-12-11', fuente: 'Cambio fijo por ley (consejo monetario de Bosnia y Herzegovina)' },
+  ohrid: { moneda: 'MKD', tasa: 61.6196, fecha: '2026-12-14', fuente: 'Narodna banka na Severna Makedonija (tipo de cambio medio oficial; consultado en allratestoday.com)' },
 };
 
 // Lo que alguien verificó a mano contra una fuente oficial, con su fecha: { fuente, fecha, horario?: true, precio?: true }
