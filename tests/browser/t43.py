@@ -183,7 +183,7 @@ with sync_playwright() as p:
             chk(vis_p() == PAISES and vis_c() == [], f'{W} · C2: «Explorar una ciudad» empieza por los países', (vis_p()[:4], vis_c()[:3]))
             chk(vis_p()[:3] == ['España', 'Italia', 'Francia'], f'{W} · C2: y los países van del más al menos visitado', vis_p()[:4])
             pg.fill('#citysearch', 'f'); pg.wait_for_timeout(150)
-            chk(vis_p() == ['Francia', 'Finlandia'] and vis_c() == ['Florencia', 'Fráncfort', 'Santorini (Fira)'], f'{W} · C2: escribir «f» muestra primero los países Francia y Finlandia y después Florencia, Fráncfort y Fira', (vis_p(), vis_c()))
+            chk(vis_p() == ['Francia', 'Finlandia'] and vis_c() == ['Florencia', 'Faro', 'Fráncfort', 'Füssen', 'Santorini (Fira)'], f'{W} · C2: escribir «f» muestra primero los países Francia y Finlandia y después Florencia, Faro, Fráncfort, Füssen y Fira', (vis_p(), vis_c()))
             pg.click('#countrylist .legrow:has-text("Francia")'); pg.wait_for_timeout(300)
             chk(vis_c() == ciudades_de('Francia') and vis_p() == [], f'{W} · C2: tocar «Francia» muestra las ciudades de Francia', (vis_c(), vis_p()[:2]))
             pg.click('#countrybar .link'); pg.wait_for_timeout(250)

@@ -11,7 +11,8 @@ def mk(*a, **k):
 
 # excursión → (ciudad nueva, nombre en pantalla, ciudad desde la que se la ve, país de la ciudad nueva)
 EXC = {'m-toledo': ('toledo', 'Toledo', 'madrid', 'España'), 'm-segovia': ('segovia', 'Segovia', 'madrid', 'España'), 'b-girona': ('girona', 'Girona', 'barcelona', 'España'),
-       'li-sintra': ('sintra', 'Sintra', 'lisboa', 'Portugal'), 'be-dresde': ('dresde', 'Dresde', 'berlin', 'Alemania'), 'vi-bratislava': ('bratislava', 'Bratislava', 'viena', 'Eslovaquia')}
+       'li-sintra': ('sintra', 'Sintra', 'lisboa', 'Portugal'), 'be-dresde': ('dresde', 'Dresde', 'berlin', 'Alemania'), 'vi-bratislava': ('bratislava', 'Bratislava', 'viena', 'Eslovaquia'),
+       'v-padua': ('padua', 'Padua', 'venecia', 'Italia'), 'li-evora': ('evora', 'Évora', 'lisboa', 'Portugal'), 'li-cascais': ('cascais', 'Cascais', 'lisboa', 'Portugal')}   # etapa 2
 def modal_txt(pg): return pg.evaluate("(() => { const m = document.querySelector('#modal'); return m && m.classList.contains('open') ? m.innerText.replace(/\\s+/g,' ') : '' })()")
 def estable(pg, n=10):
     # la ficha de un lugar cambia sola mientras busca las fotos («Buscando…» → «No se encontraron fotos»): se espera a que el texto deje de cambiar

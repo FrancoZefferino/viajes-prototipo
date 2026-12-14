@@ -179,9 +179,11 @@ export const CITIES = LISTA.map(c => (c.fx || isoOf(c.cur) === 'EUR' ? c : { ...
 export const getCity = id => CITIES.find(c => c.id === id) || CITIES[0];
 
 // Excursiones que además son una ciudad con sus propios días (etapa 1 del catálogo): la excursión conserva su id —hay viajes guardados que la usan— y su
-// ficha ofrece «Ver [ciudad] como destino». excursión → id de la ciudad. Cada etapa suma las suyas (Potsdam, Padua, Cascais… en las siguientes).
+// ficha ofrece «Ver [ciudad] como destino». excursión → id de la ciudad. Cada etapa suma las suyas (Potsdam, Melk… en las siguientes).
 export const DESTINO_DE_EXCURSION = Object.freeze({
   'm-toledo': 'toledo', 'm-segovia': 'segovia', 'b-girona': 'girona', 'li-sintra': 'sintra', 'be-dresde': 'dresde', 'vi-bratislava': 'bratislava',
+  // etapa 2
+  'v-padua': 'padua', 'li-evora': 'evora', 'li-cascais': 'cascais',
 });
 export const destinoDeExcursion = excId => {
   const id = DESTINO_DE_EXCURSION[excId];
