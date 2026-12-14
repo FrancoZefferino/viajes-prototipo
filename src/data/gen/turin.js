@@ -19,7 +19,7 @@ export const GEN = [
 ["Q3508094","monumento","Sinagoga de Turín","Synagogue_of_Turin",45.06027,7.68214,"09:00","18:00",[],30,0,"Sinagoga en Turín.","hpv"],
 ["Q3867873","museo","Museo de Arte Oriental","Museum_of_Oriental_Art_(Turin)",45.07441,7.67935,"11:00","18:00",[1],90,9,"Museo italiano.","pv"],
 ["Q3657503","monumento","Capilla de la Sábana Santa","Chapel_of_the_Holy_Shroud",45.0733,7.68543,"09:00","18:00",[],30,0,"Capilla católica en lacatedral de Turín.","hpv"],
-["Q2836365","museo","Museo dell'automobile di Torino","Museo_Nazionale_dell'Automobile",45.03185,7.67348,"10:00","14:00",[],90,9,"Museo industrial en Turín.","pv"],
+["Q2836365","museo","Museo dell'automobile di Torino","Museo_Nazionale_dell'Automobile",45.03185,7.67348,"10:00","14:00",[],80,9,"Museo industrial en Turín.","pv"],
 ["Q975240","museo","Pinacoteca Giovanni e Marella Agnelli","Pinacoteca_Giovanni_e_Marella_Agnelli",45.03243,7.66573,"10:00","19:00",[1],90,9,"Pinacoteca en Turín.","pv"],
 ["Q2887164","monumento","Basílica del Corpus Domini","Basilica_of_Corpus_Domini",45.07278,7.68278,"09:00","18:00",[],30,0,"Santuario en Turín.","hpv"],
 ["Q868498","monumento","Iglesia de la Gran Madre di Dio","Gran_Madre_di_Dio,_Turin",45.0622,7.6991,"09:00","18:00",[],30,0,"Turín.","hpv"],

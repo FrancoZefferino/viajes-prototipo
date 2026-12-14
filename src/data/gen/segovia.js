@@ -14,7 +14,7 @@ export const GEN = [
 ["Q19950092","monumento","Iglesia de San Esteban","Church_of_San_Esteban_(Segovia)",40.95198,-4.12488,"09:00","18:00",[],30,0,"Edificio en Segovia.","hpv"],
 ["Q30001710","monumento","Iglesia de San Juan de los Caballeros",null,40.95111,-4.1175,"09:00","18:00",[],30,0,"Edificio en Segovia, sede del Museo Zuloaga.","hpv"],
 ["Q18194102","monumento","Puerta de San Andrés","Puerta_de_San_Andrés",40.94978,-4.12714,"00:00","23:59",[],15,0,"Puerta monumental en Segovia.","hpv"],
-["Q28664145","museo","Museo Zuloaga",null,40.951,-4.11731,"16:00","20:00",[1],90,0,"Museo de la ciudad de Segovia, (España).","v"],
+["Q28664145","museo","Museo Zuloaga",null,40.951,-4.11731,"16:00","20:00",[1],80,0,"Museo de la ciudad de Segovia, (España).","v"],
 ["Q113573245","monumento","Casa de las Cadenas",null,40.9493,-4.1173,"09:30","17:30",[],75,7,"Edificio en Segovia.","hpv"],
 ["Q5912556","monumento","Iglesia de la Santísima Trinidad",null,40.9513,-4.12238,"09:00","18:00",[],30,0,"Edificio en Segovia.","hpv"],
 ["Q48330514","monumento","Iglesia de San Andrés",null,40.95143,-4.12793,"09:00","18:00",[],30,0,"Edificio en Segovia.","hpv"],

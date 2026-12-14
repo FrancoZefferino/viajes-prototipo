@@ -21,8 +21,6 @@ export const GEN = [
 ["Q9064319","museo","Pueblo español de Palma de Mallorca",null,39.5725,2.62806,"10:00","18:00",[1],90,10,"Museo en Palma de Mallorca.","hpv"],
 ["Q559220","monumento","Torre de Paraires",null,39.55083,2.62389,"10:00","19:00",[],40,6,"Bien de interés cultural en la ciudad de Palma.","hpv"],
 ["Q577830","monumento","Fuerte de San Carlos",null,39.54639,2.62306,"00:00","23:59",[],30,0,"Fortificación en Palma de Mallorca, Islas Baleares, España.","hv"],
-["Q108384748","monumento","Convento de San Francisco",null,39.56897,2.65344,"09:00","18:00",[],30,0,"Antiguo monasterio en Palma de Mallorca.","hpv"],
-["Q1334706","monumento","Monasterio de la Real",null,39.60417,2.64028,"09:00","18:00",[],30,0,"Bien de interés cultural.","hpv"],
 ["Q98126695","monumento","Antonio Maura","Monument_to_Antonio_Maura",39.57124,2.6489,"00:00","23:59",[],15,0,"Monumento conmemorativo en Palma (España).","hpv"],
 ["Q55059338","parque","Canódromo Balear","Canódromo_Balear",39.57806,2.64528,"07:00","21:00",[],60,0,"Antiguo canódromo de Palma, actualmente un parque.","hpv"],
 ["Q19658434","monumento","Can Casasayas",null,39.5712,2.64918,"09:00","19:00",[],15,0,"Dos edificios en Palma de Mallorca.","hspv"],

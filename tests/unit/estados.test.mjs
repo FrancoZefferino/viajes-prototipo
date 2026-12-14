@@ -2,6 +2,7 @@
 //  · B07: un precio válido es un número finito mayor o igual a 0; todo lo demás es «sin dato» en todos los orígenes y nunca sale «Gratis».
 //  · estado (confirmado, estimado, sin dato), fuente y fecha de horarios y precios; horario «sin dato» con una ventana razonable; informe por ciudad.
 import { store, t, done } from './fakeenv.mjs';
+import { readFileSync } from 'node:fs';
 import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 const D = await import('../../src/data/index.js');
 const P = await import('../../src/lib/price.js');
@@ -13,6 +14,8 @@ const { priceKind, isFreeKind, isPaidKind, isFreePlace, FREE_CATS } = P;
 const openAirPlace = it => P.openAir(it);
 const { S, freshState } = st;
 const { CITIES } = await import('../../src/data/cities.js');
+const V587 = JSON.parse(readFileSync(new URL('./fixtures/ids-v587.json', import.meta.url), 'utf8'));   // los lugares de las 63 ciudades de la v58.7
+const VIEJOS = new Set(Object.values(V587).flat());
 // lo que todavía no existe no tiene que tirar la prueba entera: se anota como falla de esa verificación
 const ex = f => { try { return f(); } catch (e) { return 'error: ' + e.message; } };
 const valid = v => ex(() => P.priceValid(v));
@@ -249,14 +252,18 @@ for (const [it, esp] of SUF) t(call('hoursSuffix', it) === esp, `0A etiqueta del
   const alReves = todos.filter(it => min(it.close) <= min(it.open));
   t(alReves.length === 0, '0A datos: ningún lugar cierra a la misma hora que abre ni antes', alReves.slice(0, 5).map(it => it.id + ' ' + it.open + '-' + it.close));
   const madrugada = todos.filter(it => min(it.open) < 360 && !(it.open === '00:00' && it.close === '23:59'));   // (las 24 horas son otra cosa)
-  const raros = madrugada.filter(it => it.cat !== 'parque');
-  t(madrugada.length >= 1 && madrugada.length <= 8 && raros.length === 0, `0A datos: los pocos lugares que abren antes de las 06:00 (${madrugada.length}) son parques (revisados uno por uno); la capilla de Oporto ya no`, madrugada.map(it => it.id + ' ' + it.name + ' ' + it.open));
+  // Revisados uno por uno: parques, y la central hidroeléctrica de Birsfelden (Basilea, etapa 1), cuyo paso público dice «05:00–22:00» en OpenStreetMap
+  const REVISADOS = ['wd-Q1786069'];
+  const raros = madrugada.filter(it => it.cat !== 'parque' && !REVISADOS.includes(it.id));
+  t(madrugada.length >= 1 && madrugada.length <= 8 && raros.length === 0, `0A datos: los pocos lugares que abren antes de las 06:00 (${madrugada.length}) son parques o están revisados uno por uno (la central de Birsfelden); la capilla de Oporto ya no`, madrugada.map(it => it.id + ' ' + it.name + ' ' + it.open));
   const cierraTemprano = todos.filter(it => min(it.close) <= 360);
   t(cierraTemprano.length === 0, '0A datos: ningún lugar cierra de madrugada (06:00 o antes)', cierraTemprano.slice(0, 5).map(it => it.id));
   const capilla = D.BY_ID['wd-Q9695712'];
   t(capilla && capilla.open === '09:00' && capilla.close === '18:00' && capilla.closed.length === 0 && /h/.test(capilla.est), '0A datos: la Capilla de las Almas (Oporto) usa el horario del tipo (09:00–18:00), marcado como estimado', capilla);
   const conS = todos.filter(it => /^wd-/.test(it.id) && String(it.est).includes('s'));
-  t(conS.length >= 150 && conS.length <= 300, `0A datos: ${conS.length} lugares sin dato de horario (teatros, óperas, salas, casas…) con la ventana de 09:00 a 19:00`, conS.length);
+  const conSviejos = conS.filter(it => VIEJOS.has(it.id)), conSnuevos = conS.filter(it => !VIEJOS.has(it.id)), nuevosWd = todos.filter(it => /^wd-/.test(it.id) && !VIEJOS.has(it.id));
+  t(conSviejos.length >= 150 && conSviejos.length <= 300, `0A datos: ${conSviejos.length} lugares sin dato de horario en las ciudades de la v58.7 (teatros, óperas, salas, casas…) con la ventana de 09:00 a 19:00`, conSviejos.length);
+  t(conSnuevos.length <= Math.ceil(nuevosWd.length * 0.08), `0A datos: en lo que se sumó después (${nuevosWd.length} lugares) los sin dato de horario son ${conSnuevos.length}, no más del 8 %`, [conSnuevos.length, nuevosWd.length]);
   const malS = conS.filter(it => it.open !== '09:00' || it.close !== '19:00' || !String(it.est).includes('h') || it.cat !== 'monumento' || openAirPlace(it));
   t(malS.length === 0, '0A datos: todo «sin dato» tiene 09:00–19:00, la marca de horario estimado, es un monumento y no es de aire libre por su nombre', malS.slice(0, 5).map(it => it.id + ' ' + it.name));
   const tip = conS.filter(it => !/Sin horario conocido: el plan usa de 09:00 a 19:00/.test(it.tip));

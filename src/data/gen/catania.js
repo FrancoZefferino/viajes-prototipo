@@ -8,7 +8,7 @@ export const GEN = [
 ["Q1082066","monumento","Fontana dell'Elefante","Elephant_Fountain",37.5025,15.08708,"00:00","23:59",[],15,0,"Fuente en Catania.","hpv"],
 ["Q1516573","monumento","Iglesia de San Benedetto","San_Benedetto,_Catania",37.50369,15.08447,"09:00","18:00",[],30,0,"Iglesia en Catania.","hpv"],
 ["Q488863","monumento","San Nicolò l'Arena","Monastery_of_San_Nicolò_l'Arena",37.50361,15.07944,"09:00","18:00",[],30,0,"Antiguo monasterio en Catania.","hpv"],
-["Q1459750","monumento","Palazzo Biscari","Palazzo_Biscari",37.50222,15.09028,"10:00","13:00",[0],75,7,"Palacio en Catania.","pv"],
+["Q1459750","monumento","Palazzo Biscari","Palazzo_Biscari",37.50222,15.09028,"10:00","13:00",[0],60,7,"Palacio en Catania.","pv"],
 ["Q600690","monumento","Teatro romano de Catania","Roman_Theatre_of_Catania",37.50278,15.08361,"09:00","17:00",[],45,5,"Teatro romano en Catania.","hpv"],
 ["Q3382260","monumento","Piazza del Duomo","Piazza_del_Duomo,_Catania",37.5025,15.0872,"00:00","23:59",[],20,0,"Plaza en Catania.","hpv"],
 ["Q1067599","monumento","Iglesia de la Badia di Sant'Agata","Badia_di_Sant'Agata",37.5031,15.08807,"09:00","18:00",[],30,0,"Iglesia en Catania.","hpv"],

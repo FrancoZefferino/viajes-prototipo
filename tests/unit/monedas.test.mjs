@@ -24,8 +24,8 @@ const close = (a, b, tol = 1e-6) => typeof a === 'number' && Math.abs(a - b) <= 
 
 // ---------------------------------------------------------------- A · la tabla de monedas (data/monedas.js)
 t(!M._error && M.MONEDAS && M.COTIZACION, 'A0: existe data/monedas.js con MONEDAS y COTIZACION', M._error);
-const CODIGOS = ['EUR', 'USD', 'GBP', 'CZK', 'HUF', 'TRY', 'DKK', 'SEK', 'NOK', 'ISK', 'PLN', 'CHF', 'RON', 'BAM'];
-t(M.MONEDAS && eq(Object.keys(M.MONEDAS).sort(), [...CODIGOS].sort()), 'A1: la tabla tiene el euro, el dólar y las 12 monedas del catálogo (libra, corona checa, forinto, lira, coronas danesa/sueca/noruega/islandesa, esloti, franco suizo, leu, marco)', M.MONEDAS && Object.keys(M.MONEDAS));
+const CODIGOS = ['EUR', 'USD', 'GBP', 'CZK', 'HUF', 'TRY', 'DKK', 'SEK', 'NOK', 'ISK', 'PLN', 'CHF', 'RON', 'BAM', 'ALL', 'RSD'];   // etapa 1: + lek albanés (Tirana) y dinar serbio (Belgrado)
+t(M.MONEDAS && eq(Object.keys(M.MONEDAS).sort(), [...CODIGOS].sort()), 'A1: la tabla tiene el euro, el dólar y las 14 monedas del catálogo (libra, corona checa, forinto, lira, coronas danesa/sueca/noruega/islandesa, esloti, franco suizo, leu, marco, lek, dinar serbio)', M.MONEDAS && Object.keys(M.MONEDAS));
 t(M.MONEDAS && CODIGOS.every(k => typeof M.MONEDAS[k].sym === 'string' && M.MONEDAS[k].sym && [0, 2].includes(M.MONEDAS[k].dec) && typeof M.MONEDAS[k].nombre === 'string' && M.MONEDAS[k].nombre), 'A2: cada moneda trae símbolo, decimales (0 o 2) y nombre');
 t(M.MONEDAS && M.MONEDAS.EUR.sym === '€' && M.MONEDAS.GBP.sym === '£' && M.MONEDAS.CZK.sym === 'Kč' && M.MONEDAS.USD.sym === 'US$', 'A3: el euro, la libra, la corona checa y el dólar conservan el símbolo de siempre (nada cambia en lo ya publicado)');
 t(M.MONEDAS && ['HUF', 'TRY', 'DKK', 'SEK', 'NOK', 'ISK', 'PLN', 'CHF', 'RON', 'BAM'].every(k => M.MONEDAS[k].sym === k), 'A4: las monedas nuevas se muestran con su código ISO (kr sería ambiguo entre cuatro países; el código también entra en un PDF)');
@@ -119,7 +119,7 @@ t(['budapest', 'estambul', 'oslo', 'reikiavik', 'zurich', 'sarajevo'].every(id =
 }
 
 // ---------------------------------------------------------------- E · cotizaciones y presupuesto (budget.js)
-t(eq(bud.B_CURS.slice(0, 4), [['USD', 'US$'], ['EUR', '€'], ['GBP', '£'], ['CZK', 'Kč']]) && CODIGOS.every(k => bud.B_CURS.some(([c]) => c === k)) && bud.B_CURS.length === 14, 'E1: se puede cargar un gasto en las 14 monedas (las cuatro de siempre primero y en el mismo orden)', bud.B_CURS);
+t(eq(bud.B_CURS.slice(0, 4), [['USD', 'US$'], ['EUR', '€'], ['GBP', '£'], ['CZK', 'Kč']]) && CODIGOS.every(k => bud.B_CURS.some(([c]) => c === k)) && bud.B_CURS.length === CODIGOS.length, 'E1: se puede cargar un gasto en las 16 monedas (las cuatro de siempre primero y en el mismo orden)', bud.B_CURS);
 t(eq(bud.DISPLAY, ['USD', 'EUR']), 'E2: Perfil → Moneda sigue siendo dólares o euros');
 t(CODIGOS.every(k => bud.SYM[k] === (M.MONEDAS && M.MONEDAS[k].sym)), 'E3: SYM sale de la misma tabla', bud.SYM);
 t(bud.isoOfSym('HUF') === 'HUF' && bud.isoOfSym('€') === 'EUR' && bud.isoOfSym('Kč') === 'CZK' && bud.isoOfSym('kr') === 'EUR' && bud.isoOfSym('x', 'USD') === 'USD', 'E4: isoOfSym entiende símbolos y códigos');
@@ -172,7 +172,7 @@ t(close(bud.convert(100, 'EUR', 'HUF', { rates: { EUR: 1, HUF: 370 } }), 37000) 
   t(bud.validFx(f) && bud.validFx({ d: '2026-12-01', r: { USD: 1.1, GBP: 0.86, CZK: 24.5 } }), 'E19: …y una cotización de pago guardada por la v58.6 (solo dólar, libra y corona) sigue siendo válida');
   t(!bud.validFx({ d: null, r: { USD: 1.1, GBP: 0.86 } }) && !bud.validFx({ r: { USD: 1.1, GBP: 0, CZK: 24 } }) && !bud.validFx(null), 'E20: una incompleta o rota no vale');
   const c1 = st.cleanFx(f), c2 = st.cleanFx({ d: '2026-12-01', r: { USD: 1.1, GBP: 0.86, CZK: 24.5 } });
-  t(c1 && c1.r.HUF === 368.43 && c1.r.BAM === 1.95583 && Object.keys(c1.r).length === 13, 'E21: al guardar o restaurar se conservan las monedas nuevas', c1 && Object.keys(c1.r));
+  t(c1 && c1.r.HUF === 368.43 && c1.r.BAM === 1.95583 && Object.keys(c1.r).length === CODIGOS.length - 1, 'E21: al guardar o restaurar se conservan las monedas nuevas', c1 && Object.keys(c1.r));
   t(eq(c2, { d: '2026-12-01', r: { USD: 1.1, GBP: 0.86, CZK: 24.5 } }), 'E22: …y la de la v58.6 queda exactamente igual', c2);
   const c3 = st.cleanFx({ d: '2026-12-01', r: { USD: 1.1, GBP: 0.86, CZK: 24.5, HUF: -3, XXX: 5, TRY: 'x', DKK: 7.4 } });
   t(c3 && eq(Object.keys(c3.r).sort(), ['CZK', 'DKK', 'GBP', 'USD']), 'E23: un valor roto o una moneda desconocida se descartan sin tirar el resto', c3 && c3.r);

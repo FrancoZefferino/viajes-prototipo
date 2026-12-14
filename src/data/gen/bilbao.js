@@ -30,7 +30,7 @@ export const GEN = [
 ["Q9007238","monumento","Iglesia de San Nicolás",null,43.26023,-2.9228,"09:00","18:00",[],30,0,"Iglesia de Bilbao.","hpv"],
 ["Q3396958","monumento","Puente de Deusto","Deusto_Bridge",43.26972,-2.94055,"00:00","23:59",[],15,0,"Puente basculante sobre la ría de Bilbao en Bilbao, capital de la provincia vasca de Vizcaya, en el norte de España.","hpv"],
 ["Q3396530","monumento","Puente Euskalduna",null,43.26763,-2.9467,"00:00","23:59",[],15,0,"Puente en Bilbao.","hpv"],
-["Q13221631","museo","Museo de reproducciones artísticas","Reproductions_Museum_Bilbao",43.25589,-2.92826,"10:00","14:00",[1],90,9,"Museo en el País Vasco.","pv"],
+["Q13221631","museo","Museo de reproducciones artísticas","Reproductions_Museum_Bilbao",43.25589,-2.92826,"10:00","14:00",[1],80,9,"Museo en el País Vasco.","pv"],
 ["Q17624410","monumento","Casa Arróspide",null,43.25944,-2.94056,"09:00","19:00",[],15,0,"Bien de interés cultural.","hspv"],
 ["Q5474472","parque","Parque Etxebarria",null,43.26222,-2.91944,"07:00","21:00",[],60,0,"Parque de Bilbao.","hpv"],
 ["Q8228909","tienda","Mercado de la Ribera","Mercado_de_la_Ribera",43.25552,-2.92424,"10:00","20:00",[],60,0,"Mercado de abastos en Bilbao.","hpv"],

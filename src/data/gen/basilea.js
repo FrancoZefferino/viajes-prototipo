@@ -21,7 +21,7 @@ export const GEN = [
 ["Q449659","monumento","Mittlere Brücke","Middle_Bridge,_Basel",47.56,7.58972,"00:00","23:59",[],15,0,"Puente en arco en Basilea.","hpv"],
 ["Q1786069","monumento","Kraftwerk Birsfelden",null,47.56056,7.62583,"05:00","22:00",[],15,0,"Puente peatonal en Basilea.","pv"],
 ["Q2749161","museo","Museo de la Música","Music_Museum_(Basel)",47.55472,7.58806,"11:00","17:00",[1,2],90,14,"Museo de música en Basilea.","pv"],
-["Q1551099","museo","Museo Judío de Suiza","Jewish_Museum_of_Switzerland",47.55763,7.5831,"13:00","16:00",[6],90,14,"Museo en Basilea, Suiza.","pv"],
+["Q1551099","museo","Museo Judío de Suiza","Jewish_Museum_of_Switzerland",47.55763,7.5831,"13:00","16:00",[6],60,14,"Museo en Basilea, Suiza.","pv"],
 ["Q687022","monumento","Elisabethenkirche","Elisabethenkirche,_Basel",47.5528,7.59111,"09:00","18:00",[],30,0,"Iglesia en Basilea.","hpv"],
 ["Q455516","monumento","Synagoge Basel",null,47.5544,7.5825,"09:00","18:00",[],30,0,"Sinagoga en Basilea.","hpv"],
 ["Q676514","museo","Museo de la caricatura y el dibujo animado de Basilea","Cartoonmuseum_Basel_–_Centre_for_Narrative_Art",47.55447,7.59635,"11:00","17:00",[1],90,14,"Museo de historietas en Basilea.","pv"],

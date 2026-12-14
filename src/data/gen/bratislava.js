@@ -49,7 +49,6 @@ export const GEN = [
 ["Q5422018","monumento","Paluďaiho palác",null,48.1552,17.1055,"09:30","17:30",[],75,7,"Château en Bratislava.","hpv"],
 ["Q1368596","monumento","Hodžovo námestie","Hodžovo_námestie",48.14857,17.10763,"00:00","23:59",[],20,0,"Plaza en Bratislava.","hpv"],
 ["Q13442015","parque","Medická záhrada","Medical_Garden",48.1504,17.1178,"06:00","21:00",[],60,0,"Parque en Bratislava.","pv"],
-["Q1212248","monumento","Pamätník Márie Terézie v Prešporku","Maria_Theresa_monument_(Bratislava)",48.14028,17.11,"09:00","19:00",[],15,0,"Monumento en Bratislava.","hspv"],
 ["Q3545439","monumento","Kaplnka svätého Jakuba","Saint_James's_Chapel,_Bratislava",48.14467,17.11213,"09:00","18:00",[],30,0,"Capilla en Bratislava.","hpv"],
 ["Q12769536","monumento","Kostol Najsvätejšej Trojice (Podhradie)","Holy_Trinity_Church,_Podhradie",48.1403,17.0975,"09:00","18:00",[],30,0,"Iglesia en Bratislava.","hpv"],
 ["Q13402991","monumento","Chrám svätého Rastislava",null,48.16361,17.15583,"09:00","18:00",[],30,0,"Iglesia en Bratislava.","hpv"],

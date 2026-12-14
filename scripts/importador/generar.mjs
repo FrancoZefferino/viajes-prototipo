@@ -2,7 +2,7 @@
 // No usa internet. Uso:  node scripts/importador/generar.mjs [--raw raw] [--out src/data/gen] [--informe informe.md] [ciudad …]
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { CIUDADES, monedaDe } from './ciudades.mjs';
-import { elegir, fusionar, aFila, tipoDe, TIPOS } from './armar.mjs';
+import { elegir, fusionar, aFila, tipoDe, aplicarCoord, TIPOS } from './armar.mjs';
 import { nativos } from './nativos.mjs';
 import { COTIZACION } from '../../src/data/monedas.js';
 
@@ -23,7 +23,7 @@ const resumen = [];
 
 for (const c of CIUDADES.filter(x => !quiero.length || quiero.includes(x.id))) {
   if (!existsSync(`${RAW}/${c.id}.wd.json`)) { informe.push(`## ${c.nombre}\nSin datos de Wikidata: se salta.\n`); continue; }
-  const filas = leer(`${c.id}.wd.json`);
+  const filas = aplicarCoord(leer(`${c.id}.wd.json`), c.coord);   // (coordenadas corregidas a mano, si la ciudad las tiene)
   const osm = existsSync(`${RAW}/${c.id}.osm.json`) ? leer(`${c.id}.osm.json`) : {};
   const mano = MANO[c.id] ? (await import(`../../src/data/${MANO[c.id]}.js`)).PLACES : [];
   const ciudad = { ...c, ...monedaDe(c) };

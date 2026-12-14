@@ -14,7 +14,7 @@ export const GEN = [
 ["Q5878811","museo","Holburne Museum","Holburne_Museum",51.3858,-2.35092,"11:00","17:00",[],90,0,"Museo de arte en Bath.","v"],
 ["Q3328433","museo","Museum of East Asian Art","Museum_of_East_Asian_Art,_Bath",51.3864,-2.3633,"12:00","17:00",[1],90,9,"Museo de arte en Bath.","pv"],
 ["Q7593538","monumento","St John's Church","St_John's_Church,_Bath",51.3797,-2.35556,"09:00","18:00",[],30,0,"Iglesia en Bath.","hpv"],
-["Q4986599","museo","Museo de Arquitectura de Bath","Museum_of_Bath_Architecture",51.3868,-2.36029,"14:00","17:00",[1],90,9,"Museo de historia local en Bath.","pv"],
+["Q4986599","museo","Museo de Arquitectura de Bath","Museum_of_Bath_Architecture",51.3868,-2.36029,"14:00","17:00",[1],60,9,"Museo de historia local en Bath.","pv"],
 ["Q7374979","parque","Royal Victoria Park","Royal_Victoria_Park,_Bath",51.3858,-2.3704,"07:00","21:00",[],60,0,"Jardín botánico en Bath.","hpv"],
 ["Q13550196","parque","Sydney Gardens","Sydney_Gardens",51.38639,-2.34944,"07:00","21:00",[],60,0,"Parque en Bath.","hpv"],
 ["Q7926563","museo","Victoria Art Gallery","Victoria_Art_Gallery",51.3826,-2.3586,"10:00","17:00",[1],90,9,"Museo de arte en Bath.","pv"],

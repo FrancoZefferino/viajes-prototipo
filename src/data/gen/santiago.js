@@ -14,7 +14,7 @@ export const GEN = [
 ["Q12397290","monumento","Pazo de San Lorenzo de Trasouto","Pazo_de_San_Lorenzo_de_Trasouto",42.87806,-8.55778,"09:00","18:00",[],30,0,"Edificio residencial/religioso en Santiago de Compostela, La Coruña, España.","hpv"],
 ["Q1804574","parque","Monte Pedroso","Monte_Pedroso",42.89824,-8.56501,"00:00","23:59",[],60,0,"Montaña de España.","hpv"],
 ["Q3398340","monumento","Monasterio de San Martín Pinario","Monastery_of_San_Martiño_Pinario",42.88194,-8.54444,"09:00","18:00",[],30,0,"Edificio de la ciudad de Santiago de Compostela, (España).","hpv"],
-["Q3089563","museo","Museo do Pobo Galego",null,42.88275,-8.53914,"11:00","14:00",[1],90,5,"Museo en Galicia.","v"],
+["Q3089563","museo","Museo do Pobo Galego",null,42.88275,-8.53914,"11:00","14:00",[1],60,5,"Museo en Galicia.","v"],
 ["Q16449586","monumento","Palacio de Gelmírez",null,42.88083,-8.54523,"09:30","17:30",[],75,7,"Antiguo palacio arzobispal de Santiago de Compostela.","hpv"],
 ["Q12386144","monumento","Casco viejo de Santiago de Compostela","Old_Town_of_Santiago_de_Compostela",42.88076,-8.54468,"00:00","23:59",[],90,0,"Patrimonio de la Humanidad de España.","hpv"],
 ["Q387097","monumento","Capilla de Ánimas","Capela_de_Ánimas",42.88167,-8.54181,"09:00","18:00",[],30,0,"Capilla en Santiago de Compostela.","hpv"],
@@ -28,7 +28,6 @@ export const GEN = [
 ["Q12390601","monumento","Iglesia de San Félix de Solovio",null,42.87944,-8.54167,"09:00","18:00",[],30,0,"Iglesia en Santiago de Compostela.","hpv"],
 ["Q12390602","monumento","Iglesia de San Fructuoso",null,42.88064,-8.54675,"09:00","18:00",[],30,0,"Iglesia en Santiago de Compostela.","hpv"],
 ["Q18464888","monumento","Iglesia de Santa María Salomé",null,42.8785,-8.54365,"09:00","18:00",[],30,0,"Iglesia en Santiago de Compostela.","hpv"],
-["Q2513091","monumento","Muralla de Santiago de Compostela","Walls_of_Santiago_de_Compostela",42.88083,-8.54444,"00:00","23:59",[],30,0,"Muralla urbana medieval parcialmente conservada de Santiago de Compostela, provincia de La Coruña, España.","hpv"],
 ["Q12398104","monumento","Plaza de la Quintana","Quintana_Square",42.88056,-8.54361,"00:00","23:59",[],20,0,"Plaza en Santiago de Compostela.","hpv"],
 ["Q3394488","museo","Museo Catedralicio de Santiago de Compostela",null,42.88028,-8.54514,"10:00","20:00",[],90,8,"Museo en Santiago de Compostela, Galicia, España.","pv"],
 ];

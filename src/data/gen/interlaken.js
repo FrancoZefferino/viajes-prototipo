@@ -15,7 +15,7 @@ export const GEN = [
 ["osmr10037456","parque","Japanischer Garten",null,46.68863,7.86383,"07:00","21:00",[],60,0,"Parque en Interlaken.","hpv"],
 ["osmn495077298","monumento","Ruine Rotenfluh",null,46.65335,7.86447,"09:30","17:30",[],75,13,"Castillo en Interlaken.","hpv"],
 ["osmw171037349","monumento","Schloss Unterseen",null,46.68623,7.84975,"09:30","17:30",[],75,13,"Castillo en Interlaken.","hpv"],
-["osmn3904780215","museo","Dorfmuseum Bönigen",null,46.68607,7.8933,"14:00","17:00",[0,1,2,3],90,14,"Museo en Interlaken.","pv"],
+["osmn3904780215","museo","Dorfmuseum Bönigen",null,46.68607,7.8933,"14:00","17:00",[0,1,2,3],60,14,"Museo en Interlaken.","pv"],
 ["osmn1339903942","parque","Seilpark Interlaken",null,46.67357,7.85419,"13:00","18:00",[],60,0,"Parque de atracciones en Interlaken.","pv"],
 ["osmw215481413","museo","Brünig Dampfbahn BDB",null,46.69109,7.87464,"10:00","18:00",[1],90,14,"Museo en Interlaken.","hpv"],
 ["osmw202410138","monumento","Schlosskirche",null,46.68749,7.86432,"09:00","18:00",[],30,0,"Iglesia en Interlaken.","hpv"],

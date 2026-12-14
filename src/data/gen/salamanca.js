@@ -21,7 +21,7 @@ export const GEN = [
 ["Q17996357","monumento","Palacio de Anaya",null,40.96089,-5.66563,"09:30","17:30",[],75,7,"Edificio de Salamanca, (España).","hpv"],
 ["Q5912788","monumento","La Clerecía","La_Clerecía,_Salamanca",40.9628,-5.66618,"09:00","18:00",[],30,0,"Edificio en Salamanca, España.","hpv"],
 ["Q5142855","monumento","Colegio Mayor de Santiago el Zebedeo","Colegio_Mayor_de_Santiago_el_Zebedeo",40.96556,-5.67028,"10:00","19:00",[],15,0,"Antiguo colegio mayor de Salamanca, (España).","pv"],
-["Q2840268","museo","Casa-museo de Unamuno",null,40.96129,-5.66745,"10:00","13:00",[0,6],90,4,"Museo de la ciudad de Salamanca, (España).","v"],
+["Q2840268","museo","Casa-museo de Unamuno",null,40.96129,-5.66745,"10:00","13:00",[0,6],60,4,"Museo de la ciudad de Salamanca, (España).","v"],
 ["Q21480550","monumento","Convento de las Madres Bernardas",null,40.96134,-5.64742,"09:00","18:00",[],30,0,"Convento femenino de monjas cistercienses de San Bernardo situado en la ciudad de Salamanca.","hpv"],
 ["Q5489407","monumento","Iglesia de San Pablo",null,40.96194,-5.66359,"09:00","18:00",[],30,0,"Edificio en Salamanca, España.","hpv"],
 ["Q21480503","parque","Campo de San Francisco",null,40.96612,-5.66858,"07:00","21:00",[],60,0,"Parque en Salamanca.","hpv"],

@@ -197,7 +197,8 @@ export function fusionar(imp, mano) {
 const BASURA = /desambiguaci|disambiguation|wikimedia|wikipedia/i;
 export function descripcion(fila, tipo, ciudadNombre, clases) {
   let d = (fila.desEs || '').trim();
-  if (d && fila.desEn && normalizar(d) === normalizar(fila.desEn)) d = '';   // el «español» de Wikidata a veces es una copia del inglés («cultural property in Seville, Spain»)
+  if (d && fila.desEn && normalizar(d) === normalizar(fila.desEn)) d = '';
+  d = d.replace(/^([a-záéíóúüñ ,'-]+) in (?=[A-ZÁÉÍÓÚÑ])/, '$1 en ');   // «iglesia in Pisa, Italia» (un «in» inglés en el medio): solo si antes hay palabras en minúscula, para no tocar «Santa Maria in Trastevere»   // el «español» de Wikidata a veces es una copia del inglés («cultural property in Seville, Spain»)
   if (d && !BASURA.test(d) && normalizar(d) !== normalizar(fila.nombre)) {
     d = mayuscula(d);
     if (d.length > 160) { const i = d.lastIndexOf(' ', 157); d = d.slice(0, i > 60 ? i : 157) + '…'; }
@@ -230,9 +231,25 @@ export function aplicarSinDato(row, tipo, aireLibre = false) {
   return r;
 }
 
+// Coordenadas corregidas a mano por ciudad (ciudades.mjs, «coord»: { Q…: [lat, lng] }). Wikidata a veces trae dos coordenadas para un mismo lugar y la bajada se queda con la menos
+// precisa (a 150 m a 1,4 km de donde está); el verificador en vivo (auditar-etapa.mjs) lo marca y se corrige con la que coincide con Wikidata hoy y con OpenStreetMap.
+export function aplicarCoord(filas, coord) {
+  if (!coord || !Object.keys(coord).length) return filas;
+  return filas.map(f => (coord[f.q] ? { ...f, lat: coord[f.q][0], lng: coord[f.q][1] } : f));
+}
+
 // El elemento de OpenStreetMap de donde salen el horario y el cobro de un lugar: el que más etiquetas trae (un mismo lugar puede estar como edificio, como museo y como punto).
 // Lo usan el generador y la auditoría (scripts/dev/auditar-etapa.mjs): así no pueden discrepar sobre qué es «confirmado».
 export const elementoOsm = osm => (osm || []).slice().sort((a, b) => Object.keys(b.t || {}).length - Object.keys(a.t || {}).length)[0];
+
+// Horario corto (etapa 1): la visita estimada del tipo no puede pasar de un tercio del horario conocido. Dos museos abiertos de 14 a 17 con visita de 90 min no entran en un mismo día
+// y el armado no mira eso (es del motor): con un tercio entran tres y el recorrido sigue siendo posible. Es un tiempo estimado (marca «v»), nunca baja de 15 min.
+const aMinutos = h => { const [a, b] = String(h).split(':').map(Number); return a * 60 + b; };
+export const acotarVisita = (visita, open, close) => {
+  const ventana = aMinutos(close) - aMinutos(open);
+  if (!(ventana > 0)) return visita;
+  return Math.min(visita, Math.max(15, Math.floor(ventana / 3 / 5) * 5));
+};
 
 export function aFila({ fila, tipo, forzado }, ciudad, clases, osm, avisos = null) {
   const T = TIPOS[tipo], est = estimar(tipo, ciudad.fx || 1);
@@ -257,5 +274,7 @@ export function aFila({ fila, tipo, forzado }, ciudad, clases, osm, avisos = nul
   if (T.meal) marcas += 'm';
   const wiki = fila.en ? fila.en.replace(/ /g, '_') : null;
   const nombre = tipo === 'casco' && !forzado && !fila.es && !fila.desEs ? `Casco antiguo de ${ciudad.nombre}` : limpiarNombre(fila.nombre, ciudad.alias || [ciudad.nombre]);   // (un barrio agregado a mano como «casco» conserva su nombre)
-  return aplicarSinDato([fila.q, T.cat, mayuscula(nombre), wiki, fila.lat, fila.lng, open, close, closed, est.visit, price, descripcion(fila, tipo, ciudad.nombre, clases), marcas], tipo, aireLibrePorClase(fila));
+  const r = aplicarSinDato([fila.q, T.cat, mayuscula(nombre), wiki, fila.lat, fila.lng, open, close, closed, est.visit, price, descripcion(fila, tipo, ciudad.nombre, clases), marcas], tipo, aireLibrePorClase(fila));
+  const visita = acotarVisita(r[9], r[6], r[7]);   // con el horario ya definitivo (el de «sin dato» también)
+  return visita === r[9] ? r : Object.assign(r.slice(), { 9: visita });
 }

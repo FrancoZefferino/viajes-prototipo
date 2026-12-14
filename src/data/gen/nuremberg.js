@@ -39,7 +39,6 @@ export const GEN = [
 ["Q1605293","monumento","Henkersteg",null,49.45307,11.07296,"00:00","23:59",[],15,0,"Puente peatonal en Núremberg.","hpv"],
 ["Q1327984","monumento","Maxbrücke",null,49.4534,11.0726,"00:00","23:59",[],15,0,"Puente en arco en Núremberg.","hpv"],
 ["Q1439511","monumento","St. Klara",null,49.4485,11.0797,"09:00","18:00",[],30,0,"Iglesia en Núremberg.","hpv"],
-["Q16678427","monumento","Synagoge Adass Jisroel",null,49.44597,11.07281,"09:00","18:00",[],30,0,"Sinagoga en Núremberg.","hpv"],
 ["Q1792415","museo","Kunsthalle Nürnberg","Kunsthalle_Nürnberg",49.44961,11.08258,"10:00","18:00",[1],90,9,"Kunsthalle en Núremberg.","hpv"],
 ["Q1920112","museo","Memorium Nürnberger Prozesse","Memorium_Nuremberg_Trials",49.45444,11.04806,"10:00","18:00",[2],90,9,"Museo en Alemania.","pv"],
 ["Q1954644","museo","Museum für Kommunikation Nürnberg","Museum_of_Communication_(Nuremberg)",49.44556,11.07444,"10:00","18:00",[1],90,9,"Museo en Alemania.","hpv"],

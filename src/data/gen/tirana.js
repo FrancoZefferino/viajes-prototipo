@@ -18,7 +18,6 @@ export const GEN = [
 ["Q637170","museo","Museo arqueológico nacional","National_Archaeological_Museum_(Tirana)",41.31829,19.8219,"09:00","14:00",[],90,450,"Museo en Tirana, Albania.","pv"],
 ["Q6366870","monumento","Tyrbja e Kapllan Pashës","Kapllan_Pasha_Tomb",41.32778,19.82167,"09:00","19:00",[],15,0,"Monumento cultural en Albania.","hspv"],
 ["Q1106373","monumento","Kalaja e Tiranës","Fortress_of_Justinian",41.326,19.82125,"09:30","17:30",[],75,410,"Monumento cultural en Albania.","hpv"],
-["Q597573","monumento","Teatro nacional de Albania","National_Theatre_(Albania)",41.3265,19.8205,"09:00","19:00",[],30,0,"Teatro en Tirana.","hspv"],
 ["Q13047909","monumento","Xhamia e Kokonozit","Kokonozi_Mosque",41.3301,19.825,"09:00","18:00",[],30,0,"Mezquita en Tirana.","hpv"],
 ["Q473371","monumento","Palacio de las Brigadas","Presidential_Palace,_Tirana",41.31165,19.83359,"09:00","19:00",[],15,0,"Monumento del patrimonio cultural de Albania.","hspv"],
 ["Q73397","parque","Parku i liqenit artificial të Tiranës","Grand_Park_of_Tirana",41.3139,19.8239,"07:00","21:00",[],60,0,"Parque urbano en Tirana.","hpv"],

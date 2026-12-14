@@ -42,6 +42,9 @@ const B = (q, o = {}) => ({ q: v('http://www.wikidata.org/entity/' + q), ...Obje
   t(codigos(fila(), vivo({ dis: '1990-01-01' })) === 'desaparecido' && codigos(fila(), vivo({ fin: '2020-05-01' })) === 'desaparecido' && codigos(fila(), vivo({ dis: '2999-01-01' })) === '', 'verificar: un fin de existencia ya pasado se avisa como «posiblemente desaparecido»; uno futuro no');
   t(codigos(fila(), vivo({ desamb: true })) === 'desambiguacion', 'verificar: una página de desambiguación no es un lugar');
   t(compararFila(fila(), vivo({ lat: 43.7262 }), { hoy: HOY })[0].texto.includes('m'), 'verificar: cada diferencia trae su texto');
+  // «Casco antiguo de X» es el nombre que Belanco le da a un casco antiguo sin nombre en español: no se compara con la etiqueta de Wikidata («San Nicola», «Altstadt»)
+  t(codigos(fila({ 2: 'Casco antiguo de Bari' }), vivo({ es: null, en: 'San Nicola' })) === '' && codigos(fila({ 2: 'Casco antiguo de Fráncfort' }), vivo({ es: null, en: 'Altstadt' })) === '', 'verificar: el nombre «Casco antiguo de …» (nombre propio de Belanco) no se marca como diferencia');
+  t(codigos(fila({ 2: 'Casco antiguo de Bari' }), vivo({ lat: 43.7262 })) === 'coord' && codigos(fila({ 2: 'Casco antiguo de Bari' }), vivo({ dis: '1990-01-01' })) === 'desaparecido', 'verificar: …pero todo lo demás de un casco antiguo se sigue comparando');
 }
 
 // ---------- la muestra ----------

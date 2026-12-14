@@ -2,7 +2,7 @@
 import { t, done } from './fakeenv.mjs';
 import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 import { parseHorario, parseCobro } from '../../scripts/importador/horario.mjs';
-import { normalizar, mayuscula, tipoDe, estimar, elegir, fusionar, aFila, descripcion, limpiarNombre, elementoOsm, TIPOS } from '../../scripts/importador/armar.mjs';
+import { normalizar, mayuscula, tipoDe, estimar, elegir, fusionar, aFila, descripcion, limpiarNombre, elementoOsm, acotarVisita, aplicarCoord, TIPOS } from '../../scripts/importador/armar.mjs';
 import { genPlaces } from '../../src/data/make.js';
 import { COTIZACION } from '../../src/data/monedas.js';   // v58.7: la cotización de referencia que usan los precios estimados
 import { CAT } from '../support/catalogo.mjs';
@@ -147,6 +147,10 @@ t(descripcion(F('X', ['Q2'], { desEs: 'cultural property in Seville, Spain', des
 t(descripcion(F('X', ['Q2'], { desEs: 'Cultural Property in Seville, Spain.', desEn: 'cultural property in Seville, Spain' }), 'palacio', 'Sevilla', CL) === 'Palacio en Sevilla.', 'descripción: igual a la inglesa aunque cambien las mayúsculas o el punto final');
 t(descripcion(F('X', ['Q2'], { desEs: 'palacio de Salzburgo, Austria', desEn: 'palace in Salzburg, Austria' }), 'palacio', 'Salzburgo', CL) === 'Palacio de Salzburgo, Austria.', 'descripción: si la española es distinta de la inglesa se sigue usando');
 t(descripcion(F('X', ['Q2'], { desEs: 'a'.repeat(300) }), 'palacio', 'Roma', CL).length <= 161, 'descripción: se acorta si es larguísima');
+// Wikidata a veces escribe el «español» con un «in» inglés en el medio («iglesia in Pisa, Italia»): se lee «en». Un «in» que forma parte del nombre (Santa Maria in Trastevere) no se toca.
+t(descripcion(F('X', ['Q2'], { desEs: 'iglesia in Pisa, Italia', desEn: 'church in Pisa, Italy' }), 'iglesia', 'Pisa', CL) === 'Iglesia en Pisa, Italia.', 'descripción: «iglesia in Pisa» se lee «Iglesia en Pisa»');
+t(descripcion(F('X', ['Q2'], { desEs: 'basílica menor in Bologna, Italia', desEn: 'minor basilica in Bologna, Italy' }), 'iglesia', 'Bolonia', CL) === 'Basílica menor en Bologna, Italia.', 'descripción: también cuando tiene tildes');
+t(descripcion(F('X', ['Q2'], { desEs: 'basílica de Santa Maria in Trastevere, Roma' }), 'iglesia', 'Roma', CL) === 'Basílica de Santa Maria in Trastevere, Roma.', 'descripción: el «in» de un nombre propio (Santa Maria in Trastevere) queda como está');
 
 // ---------- afinado con los datos reales (listas de Madrid, Milán, Venecia, Niza y Salzburgo) ----------
 import * as ARMAR from '../../scripts/importador/armar.mjs';
@@ -636,6 +640,29 @@ t(limpiarNombre('Iglesia de San Moisès (Cannes)', ['Cannes']) === 'Iglesia de S
   t(row[0] === 'osmn6' && row[6] === '08:00' && row[7] === '18:00' && !row[12].includes('h') && row[11] === 'Mirador en Zermatt.', 'OSM nativo: se arma con el horario de OpenStreetMap y la descripción con su etiqueta', row);
   const g = genPlaces([row]);
   t(g[0].id === 'wd-osmn6' && g[0].cat === 'monumento' && /estimad/.test(g[0].tip), 'OSM nativo: en la app es «wd-osmn6», con su categoría y el aviso de dato estimado', [g[0].id, g[0].cat, g[0].tip]);
+}
+
+// ---------- horarios cortos: la visita estimada tiene que poder repetirse en el día (etapa 1: dos museos abiertos de 14 a 17 con visita de 90 min no entran en un mismo día) ----------
+{
+  const ciu = { id: 'oxford', nombre: 'Oxford', fx: 1, moneda: 'GBP' }, CLv = {};
+  const lugar = (nombre, tipo, horas, q = 'Q90') => aFila({ fila: F(nombre, ['Q3'], { q }), tipo }, ciu, CLv, horas ? [{ t: { opening_hours: horas } }] : null);
+  t(lugar('Galería', 'museo', 'Mo-Su 14:00-17:00')[9] === 60, 'horario corto: un museo abierto de 14 a 17 (3 h) queda con visita de 60 min (un tercio del horario), no 90', lugar('Galería', 'museo', 'Mo-Su 14:00-17:00')[9]);
+  t(lugar('Galería', 'museo', 'Mo-Su 14:00-18:00')[9] === 80, 'horario corto: abierto de 14 a 18 (4 h), 80 min (se redondea hacia abajo de a 5)', lugar('Galería', 'museo', 'Mo-Su 14:00-18:00')[9]);
+  t(lugar('Museo', 'museo', 'Mo-Su 10:00-18:00')[9] === 90, 'horario corto: un museo abierto 8 h conserva su visita de 90 min');
+  t(lugar('Museo', 'museo', null)[9] === 90, 'horario corto: sin horario de OpenStreetMap (ventana estimada del tipo) no cambia nada');
+  t(lugar('Capilla', 'iglesia', 'Mo-Su 14:00-17:00')[9] === 30, 'horario corto: lo que ya dura menos de un tercio del horario (iglesia de 30 min en 3 h) no cambia');
+  t(lugar('Galería', 'museo', 'Mo-Su 14:00-14:30')[9] === 15, 'horario corto: nunca baja de 15 minutos');
+  t(acotarVisita(90, '00:00', '23:59') === 90 && acotarVisita(90, '10:00', '10:00') === 90, 'horario corto: abierto las 24 h o con un horario que no se entiende, la visita queda como está');
+}
+
+// ---------- coordenadas corregidas a mano (el verificador en vivo encontró que la bajada traía la menos precisa de dos coordenadas de Wikidata) ----------
+{
+  const filas = [{ q: 'Q1', nombre: 'a', lat: 55.856, lng: -4.247 }, { q: 'Q2', nombre: 'b', lat: 3, lng: 4 }];
+  const r = aplicarCoord(filas, { Q1: [55.849, -4.2276] });
+  t(r[0].lat === 55.849 && r[0].lng === -4.2276 && r[0].nombre === 'a' && r[1] === filas[1], 'coordenadas: la corregida reemplaza a la bajada y lo demás queda igual');
+  t(filas[0].lat === 55.856, 'coordenadas: no toca la lista original');
+  t(aplicarCoord(filas, undefined) === filas && aplicarCoord(filas, {}) === filas, 'coordenadas: sin correcciones devuelve la misma lista');
+  t(aplicarCoord(filas, { Q9: [1, 2] }).every((f, i) => f === filas[i]), 'coordenadas: un número que no está en la lista no cambia nada');
 }
 
 done();

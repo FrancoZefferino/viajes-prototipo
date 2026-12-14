@@ -18,7 +18,7 @@ export const GEN = [
 ["osmn1342102326","monumento","Regina Giovanna Roman villa",null,40.63404,14.35163,"09:00","17:00",[],45,7,"Sitio arqueológico en Sorrento.","hpv"],
 ["osmw1080003444","monumento","Sedil Dominova",null,40.62591,14.37337,"09:00","19:00",[],15,0,"Atracción turística en Sorrento.","hspv"],
 ["osmw1030979562","monumento","Villa romana Capo di Massa",null,40.62653,14.34013,"09:00","17:00",[],45,7,"Sitio arqueológico en Sorrento.","hpv"],
-["osmw367153156","monumento","Bastione di Parsano",null,40.62424,14.37249,"10:00","13:00",[],75,0,"Castillo en Sorrento.","v"],
+["osmw367153156","monumento","Bastione di Parsano",null,40.62424,14.37249,"10:00","13:00",[],60,0,"Castillo en Sorrento.","v"],
 ["osmr13807226","parque","Area Marina Protetta Punta Campanella",null,40.60293,14.38908,"07:00","21:00",[],60,0,"Reserva natural en Sorrento.","hpv"],
 ["osmn7770222516","parque","Bagni Regina Giovanna",null,40.63418,14.35121,"00:00","23:59",[],90,0,"Playa en Sorrento.","hpv"],
 ["osmw1118014405","parque","La Marinella",null,40.63488,14.38971,"00:00","23:59",[],90,0,"Playa en Sorrento.","hpv"],

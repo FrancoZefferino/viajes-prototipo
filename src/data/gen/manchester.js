@@ -19,7 +19,6 @@ export const GEN = [
 ["Q3539290","monumento","Trinity Bridge","Trinity_Bridge,_Greater_Manchester",53.48248,-2.25086,"00:00","23:59",[],15,0,"Puente peatonal en Mánchester.","hpv"],
 ["Q4711262","monumento","Albert Square","Albert_Square,_Manchester",53.47944,-2.245,"00:00","23:59",[],20,0,"Plaza en Mánchester.","hpv"],
 ["Q3374980","museo","People's History Museum","People's_History_Museum",53.48129,-2.25334,"10:00","16:00",[1,2],90,0,"Museo de historia en Mánchester.","v"],
-["Q4883720","parque","Belle Vue Zoological Gardens","Belle_Vue_Zoological_Gardens",53.4636,-2.1875,"07:00","21:00",[],60,0,"Zoológico en Mánchester.","hpv"],
 ["Q7131318","museo","Pankhurst Centre","Pankhurst_Centre",53.46312,-2.2275,"10:00","18:00",[1],90,8,"Museo en Mánchester.","hpv"],
 ["Q1888733","monumento","Manchester Central Mosque","Manchester_Central_Mosque",53.45556,-2.21944,"09:00","18:00",[],30,0,"Mezquita en Mánchester.","hpv"],
 ["Q7592459","monumento","St Ann's Church, Manchester","St_Ann's_Church,_Manchester",53.48167,-2.24583,"09:00","18:00",[],30,0,"Iglesia en Mánchester.","hpv"],

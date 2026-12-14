@@ -19,7 +19,7 @@ export const GEN = [
 ["osmw65073554","museo","Villa Domergue",null,43.55991,7.04122,"10:00","18:00",[1],90,13,"Museo en Cannes.","hpv"],
 ["osmn2824215844","museo","Musée du Masque de fer et du Fort Royal",null,43.5239,7.04532,"10:00","18:00",[1],90,13,"Museo en Cannes.","hpv"],
 ["osmw67124400","monumento","Tour des Danys",null,43.57424,7.02116,"09:00","19:00",[],15,0,"Atracción turística en Cannes.","hspv"],
-["osmw65074083","museo","Chapelle Bellini",null,43.56039,7.03237,"14:00","17:00",[0,6],90,13,"Museo en Cannes.","pv"],
+["osmw65074083","museo","Chapelle Bellini",null,43.56039,7.03237,"14:00","17:00",[0,6],60,13,"Museo en Cannes.","pv"],
 ["osmw67152287","monumento","Chapelle Notre-Dame-des-Anges du Cannet",null,43.57387,7.01389,"09:00","18:00",[],30,0,"Iglesia en Cannes.","hpv"],
 ["osmw67124055","monumento","Église Sainte-Catherine",null,43.5732,7.01731,"09:00","18:00",[],30,0,"Iglesia en Cannes.","hpv"],
 ["osmw64947425","monumento","Palais des Festivals et des Congrès",null,43.55068,7.01775,"09:00","19:00",[],15,0,"Atracción turística en Cannes.","hspv"],

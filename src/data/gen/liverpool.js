@@ -37,6 +37,5 @@ export const GEN = [
 ["Q2495090","monumento","Toxteth Unitarian Chapel","Toxteth_Unitarian_Chapel",53.38133,-2.95794,"09:00","18:00",[],30,0,"Iglesia en Liverpool.","hpv"],
 ["Q7879171","monumento","Ullet Road Unitarian Church","Ullet_Road_Unitarian_Church",53.3898,-2.9381,"09:00","18:00",[],30,0,"Iglesia en Liverpool.","hpv"],
 ["Q7981971","monumento","Welsh Presbyterian Church","Welsh_Presbyterian_Church,_Liverpool",53.3938,-2.96383,"09:00","18:00",[],30,0,"Iglesia en Liverpool.","hpv"],
-["Q5055046","museo","Cavern Mecca","Cavern_Mecca",53.40638,-2.9868,"10:00","18:00",[1],90,8,"Museo de música en Liverpool.","hpv"],
 ["Q6244561","monumento","John Lennon Peace Monument","John_Lennon_Peace_Monument",53.3967,-2.99096,"00:00","23:59",[],15,0,"Monumento en Liverpool.","hpv"],
 ];

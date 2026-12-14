@@ -11,7 +11,6 @@ export const GEN = [
 ["Q5912472","monumento","Iglesia de la Merced",null,36.74455,-5.16751,"09:00","18:00",[],30,0,"Iglesia de Ronda, España.","hpv"],
 ["Q5909784","monumento","Iglesia de Nuestro Padre Jesús",null,36.74046,-5.16256,"09:00","18:00",[],30,0,"Iglesia, patrimonio histórico de Andalucía de importancia arquitectónica en Ronda, España.","hpv"],
 ["Q5912897","monumento","Iglesia del Socorro",null,36.74318,-5.16546,"09:00","18:00",[],30,0,"Ronda.","hpv"],
-["Q6034381","museo","Museo del Bandolero",null,36.73826,-5.1651,"10:00","18:00",[1],90,8,"Museo de El Borge, Málaga (España).","hpv"],
 ["Q6058179","monumento","Palacio del Marqués de Salvatierra",null,36.73936,-5.16371,"09:30","17:30",[],75,7,"Edificio en Ronda.","hpv"],
 ["Q5911960","monumento","Iglesia de Santa María La Mayor",null,36.73763,-5.16543,"09:00","18:00",[],30,0,"Bien de interés cultural.","hpv"],
 ["Q5912781","monumento","Iglesia del Espíritu Santo",null,36.73502,-5.16387,"09:00","18:00",[],30,0,"Iglesia, patrimonio histórico de Andalucía de importancia arquitectónica en Ronda, España.","hpv"],
@@ -31,4 +30,5 @@ export const GEN = [
 ["osmr13645010","monumento","Muralla urbana",null,36.73698,-5.16639,"00:00","23:59",[],30,0,"Muralla en Ronda.","hpv"],
 ["osmn280764185","museo","Museo Lara",null,36.73936,-5.16516,"10:00","18:00",[1],90,8,"Museo en Ronda.","hpv"],
 ["osmn886119351","monumento","Fuente de los Ocho Caños",null,36.74028,-5.1628,"00:00","23:59",[],15,0,"Atracción turística en Ronda.","hpv"],
+["osmn10723914214","museo","Museo del Carruaje de Ronda",null,36.73979,-5.16543,"10:00","18:00",[1],90,8,"Museo en Ronda.","hpv"],
 ];

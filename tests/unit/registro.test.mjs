@@ -41,7 +41,10 @@ await cargarTodo();
 const ids = readyIds();
 t(ids.length === CAT.ciudades && D.loadedIds().length === CAT.ciudades && ids.every(D.isLoaded), `cargarTodo() deja las ${CAT.ciudades} ciudades cargadas`, [ids.length, D.loadedIds().length]);
 t(D.CITY_ID === 'paris' && D.ITEMS.length === HASH.paris.n, 'y la ciudad actual es París, como siempre');
-t(ids.every(id => D.cityItems(id).length === HASH[id].n), 'cada ciudad tiene la cantidad de lugares de la v58.7');
+// Viena tiene 3 más que en la v58.7: el Rathauspark, el Burggarten y la pista Wiener Eistraum (pedido de Franco del 14/12/2026, dentro de la etapa 1). Las demás de la v58.7, los mismos.
+const MAS = { viena: 3 };
+t(ids.filter(id => HASH[id]).every(id => D.cityItems(id).length === HASH[id].n + (MAS[id] || 0)), 'cada ciudad de la v58.7 tiene la cantidad de lugares de la v58.7 (Viena, tres más por el pedido del 14/12)', ids.filter(id => HASH[id] && D.cityItems(id).length !== HASH[id].n + (MAS[id] || 0)));
+t(ids.filter(id => !HASH[id]).length === CAT.ciudades - Object.keys(HASH).length && ids.filter(id => !HASH[id]).every(id => D.cityItems(id).length >= 16), 'y las que se sumaron después también tienen sus lugares (al menos 16 cada una)');
 D.setCityData('roma');
 t(D.CITY_ID === 'roma' && D.ITEMS === arreglo && D.ITEMS.length === HASH.roma.n && D.ITEMS.every(i => i.city === 'roma'), 'cambiar de ciudad actual reemplaza el contenido de ITEMS en el mismo arreglo');
 done();

@@ -19,7 +19,7 @@ export const GEN = [
 ["Q30933","monumento","Bundesplatz","Bundesplatz",46.94722,7.44417,"00:00","23:59",[],20,0,"Plaza del Gobierno en Berna, la capital de Suiza.","hpv"],
 ["Q559126","monumento","Fuente Anna Seiler","Anna-Seiler-Brunnen",46.94815,7.44428,"00:00","23:59",[],15,0,"Fuente de agua potable en Berna.","hpv"],
 ["Q1588585","monumento","Kafigturm","Käfigturm",46.94816,7.44394,"10:00","19:00",[],40,8,"Antigua puerta de la ciudad y torre fortificada del siglo XVII en la ciudad de Berna, Suiza.","hpv"],
-["Q1286799","museo","Naturhistorisches Museum Bern","Natural_History_Museum_of_Bern",46.94214,7.44891,"14:00","17:00",[],90,14,"Museo científico en Berna.","pv"],
+["Q1286799","museo","Naturhistorisches Museum Bern","Natural_History_Museum_of_Bern",46.94214,7.44891,"14:00","17:00",[],60,14,"Museo científico en Berna.","pv"],
 ["Q686102","monumento","Fuente de Moisés","Mosesbrunnen",46.94741,7.45057,"00:00","23:59",[],15,0,"Fuente de agua potable en Berna.","hpv"],
 ["Q678445","monumento","Simsonbrunnen","Simsonbrunnen",46.94798,7.45042,"00:00","23:59",[],15,0,"Fuente de agua potable en Berna.","hpv"],
 ["Q869926","monumento","Teatro de la Ópera de Berna","Bern_Theatre",46.94937,7.4475,"10:00","14:00",[0],30,0,"Teatro en Berna.","pv"],

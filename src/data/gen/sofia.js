@@ -11,7 +11,6 @@ export const GEN = [
 ["Q2991178","museo","Galería de Arte Nacional de Bulgaria","National_Art_Gallery,_Bulgaria",42.69648,23.32679,"10:00","18:00",[1],90,5,"Museo de arte en Sofía.","pv"],
 ["Q873892","monumento","Iglesia Rusa, Sofía","Russian_Church,_Sofia",42.6957,23.3291,"07:45","18:30",[],30,0,"Iglesia en Sofía, Bulgaria.","pv"],
 ["Q598811","monumento","Catedral de San José","Cathedral_of_St_Joseph,_Sofia",42.69861,23.31972,"09:00","18:00",[],30,0,"Catedral en Sofía.","hpv"],
-["Q1509145","monumento","Mausoleo de Georgi Dimitrov","Georgi_Dimitrov_Mausoleum",42.69586,23.32625,"09:00","19:00",[],15,0,"Mausoleo en Sofía.","hspv"],
 ["Q2989415","monumento","Seven Saints Church","Seven_Saints_Church,_Sofia",42.6897,23.3278,"09:00","18:00",[],30,0,"Iglesia de Bulgaria.","hpv"],
 ["Q1858012","monumento","Teatro Nacional Ivan Vazov","Ivan_Vazov_National_Theatre",42.69417,23.32656,"09:00","19:00",[],30,0,"Teatro de Sofía, Bulgaria.","hspv"],
 ["Q1138538","monumento","Puente de los Leones","Lions'_Bridge,_Sofia",42.705,23.32389,"00:00","23:59",[],15,0,"Puente peatonal en Sofía.","hpv"],

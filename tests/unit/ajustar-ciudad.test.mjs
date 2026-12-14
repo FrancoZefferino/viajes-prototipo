@@ -9,6 +9,10 @@ t(/\/\/ lagos de montaña$/.test(a), 'ajustar: el motivo queda como comentario a
 const b = ajustarLinea(a, { incluir: { Q668432: 'parque', Q672967: 'parque' }, excluir: ['Q9', 'Q10'], nota: 'otro' });
 t(b.includes("incluir: { Q672967: 'parque', Q668432: 'parque' }") && b.includes("excluir: ['Q9', 'Q10']") && /lagos de montaña · otro$/.test(b), 'ajustar: lo nuevo se suma sin repetir y los motivos se acumulan', b);
 t(ajustarLinea(base, {}) === base, 'ajustar: sin cambios la línea queda idéntica');
+const c1 = ajustarLinea(base, { coord: { Q5566961: [55.849, -4.2276] }, nota: 'coordenada de Wikidata en vivo' });
+t(c1.includes("excluir: [], coord: { Q5566961: [55.849, -4.2276] } }") && /coordenada de Wikidata en vivo$/.test(c1), 'ajustar: las coordenadas corregidas quedan al final de la línea, con su motivo', c1);
+const c2 = ajustarLinea(c1, { coord: { Q55369253: [41.128014, 16.86865], Q5566961: [55.8487, -4.2278] } });
+t(c2.includes("coord: { Q5566961: [55.8487, -4.2278], Q55369253: [41.128014, 16.86865] }"), 'ajustar: otra corrección se suma y la del mismo número se reemplaza', c2);
 let fallo = false; try { ajustarLinea('esto no es una ciudad', {}); } catch (e) { fallo = true; }
 t(fallo, 'ajustar: una línea que no es de ciudad da error y no se toca');
 done();

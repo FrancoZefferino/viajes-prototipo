@@ -50,7 +50,7 @@ export function compararFila(fila, vivo, { hoy = new Date().toISOString().slice(
   if (vivo.lat === null || vivo.lng === null) out.push({ codigo: 'sin-coordenadas', texto: 'Wikidata ya no tiene coordenadas para este lugar' });
   else { const d = metros({ lat: fila[4], lng: fila[5] }, vivo); if (d > TOLERANCIA_M) out.push({ codigo: 'coord', texto: `las coordenadas difieren ${Math.round(d)} m de las de Wikidata` }); }
   const etiquetas = [vivo.es, vivo.en, vivo.loc].filter(Boolean).map(normalizar);
-  if (etiquetas.length && nombre && !etiquetas.some(e => e === nombre || e.includes(nombre) || nombre.includes(e))) out.push({ codigo: 'nombre', texto: `el nombre «${fila[2]}» no coincide con «${vivo.es || vivo.en || vivo.loc}»` });
+  if (etiquetas.length && nombre && !/^casco antiguo de /.test(nombre) && !etiquetas.some(e => e === nombre || e.includes(nombre) || nombre.includes(e))) out.push({ codigo: 'nombre', texto: `el nombre «${fila[2]}» no coincide con «${vivo.es || vivo.en || vivo.loc}»` });
   const fin = [vivo.dis, vivo.fin].filter(Boolean).sort()[0];
   if (fin && fin <= hoy) out.push({ codigo: 'desaparecido', texto: `Wikidata lo da por terminado o demolido (${fin})` });
   if (vivo.desamb) out.push({ codigo: 'desambiguacion', texto: 'es una página de desambiguación, no un lugar' });

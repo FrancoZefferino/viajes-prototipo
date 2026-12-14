@@ -8,7 +8,7 @@ export const GEN = [
 ["Q1771753","parque","Sunnegga",null,46.01694,7.77031,"00:00","23:59",[],60,0,"Montaña en Zermatt.","hpv"],
 ["Q1626806","parque","Stellisee",null,46.0135,7.8006,"07:00","21:00",[],60,0,"Parque en Zermatt.","hpv"],
 ["Q607178","parque","Grünsee bei Zermatt","Grünsee_(Zermatt)",46.0056,7.78573,"07:00","21:00",[],60,0,"Parque en Zermatt.","hpv"],
-["Q15251785","museo","Matterhorn Museum","Matterhorn_Museum",46.01972,7.74611,"15:00","18:00",[],90,16,"Museo en Zermatt.","pv"],
+["Q15251785","museo","Matterhorn Museum","Matterhorn_Museum",46.01972,7.74611,"15:00","18:00",[],60,16,"Museo en Zermatt.","pv"],
 ["osmn11537755196","parque","Bösentrift","Bösentrift",46.04253,7.80279,"00:00","23:59",[],60,0,"Cima en Zermatt.","hpv"],
 ["osmn11537289295","parque","Unterrothorn","Unterrothorn",46.02083,7.79754,"00:00","23:59",[],60,0,"Cima en Zermatt.","hpv"],
 ["osmw239782741","monumento","Kapelle der Heiligen Familie",null,46.01308,7.74529,"09:00","18:00",[],30,0,"Capilla en Zermatt.","hpv"],

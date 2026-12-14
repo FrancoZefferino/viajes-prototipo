@@ -101,7 +101,12 @@ for (const c of ready) {
   const t0 = Date.now();
   const r = autoPlan({ slots: [], start: dates[0], dates, days: 3, perDay: { monumento: 3, museo: 2, parque: 1, tienda: 0, excursion: 0 }, pace: 'normal', hotel: null, maxMs: 1200, center: { lat: c.center[1], lng: c.center[0] } });
   const ms = Date.now() - t0, usados = r.assign.map(x => x.id);
-  t(r.assign.length >= Math.min(9, Math.floor(D.cityItems(c.id).length * 0.6)) && new Set(usados).size === usados.length && usados.every(id => D.BY_ID[id] && D.BY_ID[id].city === c.id), `${c.id}: el armado de 3 días propone ${r.assign.length} lugares, sin repetir y todos de la ciudad (${ms} ms)`, [r.assign.length, usados.length, new Set(usados).size]);
+  // lo mínimo que se espera: 9 lugares (o el 60 % de la ciudad si es chica), pero nunca más del 80 % de lo que el perfil de la prueba (3 monumentos, 2 museos y 1 parque por día) le puede pedir:
+  // un pueblo de montaña como Zermatt tiene 11 parques, 3 museos y 2 monumentos, y con un parque por día el armado propone 7 (no 9)
+  const cuenta = {}; for (const it of D.cityItems(c.id)) cuenta[it.cat] = (cuenta[it.cat] || 0) + 1;
+  const capacidad = Math.min(cuenta.monumento || 0, 9) + Math.min(cuenta.museo || 0, 6) + Math.min(cuenta.parque || 0, 3);
+  const piso = Math.min(9, Math.floor(D.cityItems(c.id).length * 0.6), Math.floor(capacidad * 0.8));
+  t(r.assign.length >= piso && new Set(usados).size === usados.length && usados.every(id => D.BY_ID[id] && D.BY_ID[id].city === c.id), `${c.id}: el armado de 3 días propone ${r.assign.length} lugares, sin repetir y todos de la ciudad (${ms} ms)`, [r.assign.length, usados.length, new Set(usados).size]);
   t(ms < 4000, `${c.id}: el armado no se pasa de tiempo`, ms);
 }
 D.setCityData('paris');

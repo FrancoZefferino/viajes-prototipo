@@ -24,7 +24,7 @@ export const GEN = [
 ["Q753046","monumento","Palacio del Reloj",null,43.71978,10.39977,"09:30","17:30",[],75,8,"Edificio histórico en Pisa, Italia.","hpv"],
 ["Q783096","monumento","Chiesa di San Giorgio ai Tedeschi","San_Giorgio_ai_Tedeschi",43.72177,10.39715,"09:00","18:00",[],30,0,"Iglesia en Pisa.","hpv"],
 ["Q3671449","monumento","Chiesa di San Nicola","San_Nicola,_Pisa",43.71675,10.39674,"09:00","18:00",[],30,0,"Pisa.","hpv"],
-["Q3670083","monumento","Iglesia de San Francisco","San_Francesco,_Pisa",43.71875,10.40675,"09:00","18:00",[],30,0,"Iglesia in Pisa, Italia.","hpv"],
+["Q3670083","monumento","Iglesia de San Francisco","San_Francesco,_Pisa",43.71875,10.40675,"09:00","18:00",[],30,0,"Iglesia en Pisa, Italia.","hpv"],
 ["Q1102884","monumento","Iglesia de San Roque de Pisa","San_Rocco,_Pisa",43.71954,10.39967,"09:00","18:00",[],30,0,"Iglesia en Pisa.","hpv"],
 ["Q3672967","monumento","Iglesia de Santa Clara","Santa_Chiara,_Pisa",43.72176,10.39566,"09:00","18:00",[],30,0,"Pisa.","hpv"],
 ["Q3889504","monumento","Palazzo Agostini","Palazzo_Agostini,_Pisa",43.71668,10.39827,"09:30","17:30",[],75,8,"Palacio en Pisa.","hpv"],

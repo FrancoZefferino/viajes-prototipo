@@ -6,7 +6,7 @@ export const GEN = [
 ["Q932383","monumento","Monasterio de Sant Pere de Galligants","Sant_Pere_de_Galligants",41.98889,2.82639,"09:00","18:00",[],30,0,"Monasterio de la ciudad de Gerona, (España).","hpv"],
 ["Q8245078","monumento","Baños árabes",null,41.9882,2.82575,"10:00","14:00",[],15,3,"Bien de Interés Cultural.","v"],
 ["Q4893249","monumento","Monasterio de San Daniel de Gerona","Monastery_of_Sant_Daniel,_Girona",41.98833,2.83333,"09:00","18:00",[],30,0,"Bien de Interés Cultural.","hpv"],
-["Q5120741","museo","Museo del Cine - Colección Tomàs Mallol","Cinema_Museum_(Girona)",41.98367,2.82236,"10:00","14:00",[],90,9,"Museo de la ciudad de Gerona (España).","pv"],
+["Q5120741","museo","Museo del Cine - Colección Tomàs Mallol","Cinema_Museum_(Girona)",41.98367,2.82236,"10:00","14:00",[],80,9,"Museo de la ciudad de Gerona (España).","pv"],
 ["Q11694558","museo","Museo de Arte de Gerona",null,41.98684,2.82605,"10:00","18:00",[1],90,9,"Museo de la ciudad de Gerona, (España).","hpv"],
 ["Q13981422","monumento","Convento de Santo Domingo","Convent_de_Sant_Domènec_de_Girona",41.98559,2.82793,"09:00","18:00",[],30,0,"Bien de interés cultural (RI-51-0005074).","hpv"],
 ["Q9046960","museo","Museo de Arqueología de Cataluña","Archaeology_Museum_of_Catalonia_(Girona)",41.98875,2.82639,"10:00","18:00",[1],90,9,"Museo de la ciudad de Gerona, (España).","hpv"],
