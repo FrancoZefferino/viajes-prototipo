@@ -135,7 +135,7 @@ with sync_playwright() as p:
         pg.evaluate("App.manual()"); pg.wait_for_timeout(600)
         opts = pg.evaluate("[...document.querySelectorAll('#mCur option')].map(o => o.textContent)")
         chk(pg.input_value('#mCur') == 'HUF', 'D1: en Budapest la moneda de una entrada nueva ya viene en HUF', pg.input_value('#mCur'))
-        chk(opts[:4] == ['€', '£', 'US$', 'Kč'] and all(x in opts for x in ['HUF', 'TRY', 'DKK', 'SEK', 'NOK', 'ISK', 'PLN', 'CHF', 'RON', 'BAM', 'ALL', 'RSD']) and len(opts) == 16, 'D2: se puede elegir cualquiera de las 16 monedas (las de siempre primero; el lek y el dinar de la etapa 1 al final)', opts)
+        chk(opts[:4] == ['€', '£', 'US$', 'Kč'] and all(x in opts for x in ['HUF', 'TRY', 'DKK', 'SEK', 'NOK', 'ISK', 'PLN', 'CHF', 'RON', 'BAM', 'ALL', 'RSD', 'MKD']) and len(opts) == 17, 'D2: se puede elegir cualquiera de las 17 monedas (las de siempre primero; el lek y el dinar de la etapa 1 y el denar de la etapa 2 al final)', opts)
         pg.fill('#mPrice', '3000'); pg.click('#mSave'); pg.wait_for_timeout(900)
         tk = S(pg)['tickets']
         chk(len(tk) == 1 and tk[0]['cur'] == 'HUF' and tk[0]['price'] == 3000, 'D3: la entrada queda en forintes', tk)
@@ -172,7 +172,7 @@ with sync_playwright() as p:
         chk(mm is not None and mm.group(1) == exacto(esperado), f'E1: el total suma cada gasto convertido desde su moneda ({exacto(esperado)})', t[:300])
         pg.evaluate("App.bItem()"); pg.wait_for_timeout(500)
         opts = pg.evaluate("[...document.querySelectorAll('#bfCur option')].map(o => o.value)")
-        chk(opts[:4] == ['USD', 'EUR', 'GBP', 'CZK'] and len(opts) == 16 and 'HUF' in opts and 'BAM' in opts and opts[-2:] == ['ALL', 'RSD'], 'E2: al cargar un gasto se elige entre las 16 monedas (las de siempre primero)', opts)
+        chk(opts[:4] == ['USD', 'EUR', 'GBP', 'CZK'] and len(opts) == 17 and 'HUF' in opts and 'BAM' in opts and opts[-2:] == ['RSD', 'MKD'], 'E2: al cargar un gasto se elige entre las 17 monedas (las de siempre primero)', opts)
         pg.fill('#bfTitle', 'Termas'); pg.select_option('#bfCur', 'HUF', timeout=3000); pg.fill('#bfAmt', '4000'); pg.evaluate("App.bSave()"); pg.wait_for_timeout(700)
         its = S(pg)['budget']['items']
         chk(len(its) == 4 and its[-1]['cur'] == 'HUF' and its[-1]['amount'] == 4000 and its[-1]['title'] == 'Termas', 'E3: un gasto cargado en forintes se guarda en forintes', its[-1:])

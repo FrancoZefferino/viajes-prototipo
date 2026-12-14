@@ -24,7 +24,7 @@ const close = (a, b, tol = 1e-6) => typeof a === 'number' && Math.abs(a - b) <= 
 
 // ---------------------------------------------------------------- A · la tabla de monedas (data/monedas.js)
 t(!M._error && M.MONEDAS && M.COTIZACION, 'A0: existe data/monedas.js con MONEDAS y COTIZACION', M._error);
-const CODIGOS = ['EUR', 'USD', 'GBP', 'CZK', 'HUF', 'TRY', 'DKK', 'SEK', 'NOK', 'ISK', 'PLN', 'CHF', 'RON', 'BAM', 'ALL', 'RSD'];   // etapa 1: + lek albanés (Tirana) y dinar serbio (Belgrado)
+const CODIGOS = ['EUR', 'USD', 'GBP', 'CZK', 'HUF', 'TRY', 'DKK', 'SEK', 'NOK', 'ISK', 'PLN', 'CHF', 'RON', 'BAM', 'ALL', 'RSD', 'MKD'];   // etapa 1: + lek albanés (Tirana) y dinar serbio (Belgrado); etapa 2: + denar macedonio (Ohrid)
 t(M.MONEDAS && eq(Object.keys(M.MONEDAS).sort(), [...CODIGOS].sort()), 'A1: la tabla tiene el euro, el dólar y las 14 monedas del catálogo (libra, corona checa, forinto, lira, coronas danesa/sueca/noruega/islandesa, esloti, franco suizo, leu, marco, lek, dinar serbio)', M.MONEDAS && Object.keys(M.MONEDAS));
 t(M.MONEDAS && CODIGOS.every(k => typeof M.MONEDAS[k].sym === 'string' && M.MONEDAS[k].sym && [0, 2].includes(M.MONEDAS[k].dec) && typeof M.MONEDAS[k].nombre === 'string' && M.MONEDAS[k].nombre), 'A2: cada moneda trae símbolo, decimales (0 o 2) y nombre');
 t(M.MONEDAS && M.MONEDAS.EUR.sym === '€' && M.MONEDAS.GBP.sym === '£' && M.MONEDAS.CZK.sym === 'Kč' && M.MONEDAS.USD.sym === 'US$', 'A3: el euro, la libra, la corona checa y el dólar conservan el símbolo de siempre (nada cambia en lo ya publicado)');
@@ -44,6 +44,8 @@ t(M.fmtLocal && M.fmtLocal(9, 'EUR') === '€ 9,00' && M.fmtLocal(45.5, 'GBP') =
 t(M.fmtLocal && M.fmtLocal(2700, 'HUF') === 'HUF 2.700' && M.fmtLocal(2699.6, 'HUF') === 'HUF 2.700' && M.fmtLocal(3000, 'ISK') === 'ISK 3.000' && M.fmtLocal(0, 'HUF') === 'HUF 0' && M.fmtLocal(1234567, 'HUF') === 'HUF 1.234.567', 'A15: forintes y coronas islandesas: sin decimales y con punto de miles', M.fmtLocal && [M.fmtLocal(2700, 'HUF'), M.fmtLocal(1234567, 'HUF')]);
 t(M.fmtLocal && M.fmtLocal(120, 'DKK') === 'DKK 120,00' && M.fmtLocal(1250, 'TRY') === 'TRY 1250,00' && M.fmtLocal(25, 'CHF') === 'CHF 25,00' && M.fmtLocal(9.9, 'BAM') === 'BAM 9,90', 'A16: las otras monedas nuevas llevan dos decimales', M.fmtLocal && [M.fmtLocal(120, 'DKK'), M.fmtLocal(1250, 'TRY')]);
 t(M.fmtLocal && M.fmtLocal(5, 'XXX') === 'XXX 5,00' && M.fmtLocal(5, '€') === '€ 5,00', 'A17: un código desconocido se muestra tal cual y un símbolo de siempre también se acepta');
+t(['ALL', 'RSD', 'MKD'].every(k => M.FUENTE_COTIZACION && M.FUENTE_COTIZACION[k] && /^\d{4}-\d{2}-\d{2}$/.test(M.FUENTE_COTIZACION[k].fecha) && M.FUENTE_COTIZACION[k].fuente && TS[k] > 0) && Array.isArray(M.PEDIDAS) && !M.PEDIDAS.includes('MKD'), 'A19: el lek, el dinar serbio y el denar macedonio traen la fecha y la fuente de su banco central, y no se piden al BCE');
+t(M.MONEDAS && M.MONEDAS.MKD && M.MONEDAS.MKD.sym === 'MKD' && M.MONEDAS.MKD.dec === 0 && TS.MKD > 60 && TS.MKD < 63, 'A20: el denar macedonio (Ohrid) se muestra con su código, sin decimales, y vale entre 60 y 63 por euro');
 
 // ---------------------------------------------------------------- B · money() de la ciudad activa
 util.setCurrency('HUF'); const mH = util.money(2700);
@@ -57,7 +59,8 @@ t(mE === '€ 9,00' && mL === '£ 45,50' && mK === 'Kč 250,00', 'B2: …y Roma,
 
 // ---------------------------------------------------------------- C · las ciudades
 const NOEURO = { londres: 'GBP', edimburgo: 'GBP', praga: 'CZK', budapest: 'HUF', estambul: 'TRY', copenhague: 'DKK', estocolmo: 'SEK', cracovia: 'PLN', varsovia: 'PLN', gdansk: 'PLN', bergen: 'NOK', oslo: 'NOK', reikiavik: 'ISK', lucerna: 'CHF', zurich: 'CHF', bucarest: 'RON', sarajevo: 'BAM',
-  oxford: 'GBP', glasgow: 'GBP', bath: 'GBP', manchester: 'GBP', liverpool: 'GBP', cambridge: 'GBP', interlaken: 'CHF', ginebra: 'CHF', zermatt: 'CHF', berna: 'CHF', basilea: 'CHF', tirana: 'ALL', belgrado: 'RSD' };   // las de la etapa 1 del catálogo van al final
+  oxford: 'GBP', glasgow: 'GBP', bath: 'GBP', manchester: 'GBP', liverpool: 'GBP', cambridge: 'GBP', interlaken: 'CHF', ginebra: 'CHF', zermatt: 'CHF', berna: 'CHF', basilea: 'CHF', tirana: 'ALL', belgrado: 'RSD',
+  mostar: 'BAM', ohrid: 'MKD' };   // las de la etapa 1 del catálogo van después, y al final las de la etapa 2 (Mostar y Ohrid)
 const listas = CITIES.filter(c => c.ready);
 const isoDe = c => (M.isoOf ? M.isoOf(c.cur, null) : null);
 t(listas.length === CAT.ciudades, `C0: (control) hay ${CAT.ciudades} ciudades listas`, listas.length);
