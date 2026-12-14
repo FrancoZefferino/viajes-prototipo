@@ -140,13 +140,26 @@ const ESPEJOS = [
   'https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
   'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter',
 ];
-// OpenStreetMap suele estar saturado: se prueba en cada espejo una vez, con un tope de tiempo por ciudad y otro total.
+// OpenStreetMap suele estar saturado: en cada vuelta se prueba cada espejo una vez; si todos fallan se espera y se vuelve a empezar (hasta 3 vueltas),
+// con un tope de tiempo por ciudad y otro total. Una respuesta con «remark» de error de ejecución (se quedó sin tiempo o sin memoria) viene cortada: no se usa.
 async function overpass(q, hasta) {
-  for (const base of ESPEJOS) {
-    if (Date.now() > hasta) break;
-    const r = await pedir(base, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }, 1);
-    if (r.ok) { try { return { ...r, json: JSON.parse(r.txt), base }; } catch (e) { console.log('  respuesta no es JSON de', base); } }
-    await sleep(3000);
+  for (let vuelta = 1; vuelta <= 3; vuelta++) {
+    for (const base of ESPEJOS) {
+      if (Date.now() > hasta) return { ok: false };
+      const r = await pedir(base, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }, 1);
+      if (r.ok) {
+        try {
+          const json = JSON.parse(r.txt);
+          if (json.remark && /runtime error|out of memory|timed out/i.test(json.remark)) console.log('  respuesta cortada de', base, '·', String(json.remark).slice(0, 80));
+          else return { ...r, json, base };
+        } catch (e) { console.log('  respuesta no es JSON de', base); }
+      }
+      await sleep(3000);
+    }
+    const espera = 45000 * vuelta;
+    if (vuelta === 3 || Date.now() + espera > hasta) break;
+    console.log('  todos los espejos ocupados: se espera', espera / 1000, 's (vuelta', vuelta, 'de 3)');
+    await sleep(espera);
   }
   return { ok: false };
 }
@@ -232,7 +245,7 @@ async function osm(ciudades) {
     const todas = JSON.parse(readFileSync(`raw/${c.id}.wd.json`, 'utf8'));
     const filas = existsSync('raw/clases.json') ? candidatos(todas, JSON.parse(readFileSync('raw/clases.json', 'utf8')).clases, 320, c.incluir) : todas.sort((a, b) => b.sl - a.sl).slice(0, 320);
     const t0 = Date.now();
-    const r = await overpass(overpassPorWikidata(filas.map(f => f.q), cajaDe(c)), Math.min(total, Date.now() + 150 * 1000));
+    const r = await overpass(overpassPorWikidata(filas.map(f => f.q), cajaDe(c)), Math.min(total, Date.now() + 240 * 1000));
     if (!r.ok) { console.log(c.id.padEnd(10), 'OpenStreetMap no respondió'); continue; }
     const els = r.json.elements || [];
     const por = {};
@@ -254,7 +267,7 @@ async function osmn(ciudades) {
   const total = Date.now() + 14 * 60 * 1000;   // en total no más de 14 minutos
   for (const c of ciudades) {
     if (Date.now() > total) { console.log(c.id.padEnd(10), 'sin tiempo: se salta'); continue; }
-    const r = await overpass(consultaNativos(c), Math.min(total, Date.now() + 180 * 1000));
+    const r = await overpass(consultaNativos(c), Math.min(total, Date.now() + 270 * 1000));
     if (!r.ok) { console.log(c.id.padEnd(10), 'OpenStreetMap no respondió'); continue; }
     const items = [];
     for (const e of r.json.elements || []) {
