@@ -1,4 +1,4 @@
-# Belanco — prototipo v58.7 (63 ciudades, con cuentas)
+# Belanco — prototipo v58.8 (63 ciudades, con cuentas)
 
 App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lugar, la app calcula el mejor recorrido de cada día y te dice si conviene caminar o tomar transporte.
 
