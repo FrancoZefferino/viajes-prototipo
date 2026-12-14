@@ -13,7 +13,8 @@ import '../../tests/unit/fakeenv.mjs';
 import { cargarTodo } from '../ciudades-fuente.mjs';
 import { cityItems } from '../../src/data/index.js';
 import { hoursState, priceState } from '../../src/lib/estado.js';
-import { compararFila, muestra, resumir, confirmadoSinFuente, esPrincipal } from '../importador/verificar.mjs';
+import { compararFila, muestra, resumir, confirmadoSinFuente, esPrincipal, otraCiudad } from '../importador/verificar.mjs';
+import { CITIES } from '../../src/data/cities.js';
 import { elementoOsm } from '../importador/armar.mjs';
 import { revisar } from '../importador/informe-datos.mjs';
 import { metros } from '../importador/armar.mjs';
@@ -31,8 +32,9 @@ const nombresP = [];
 const filas = [], detalle = [], tot = { lugares: 0, wd: 0, osm: 0, hor: { confirmado: 0, estimado: 0, sinDato: 0, total: 0 }, pre: { confirmado: 0, estimado: 0, sinDato: 0, total: 0 },
   phor: { confirmado: 0, estimado: 0, sinDato: 0, total: 0 }, ppre: { confirmado: 0, estimado: 0, sinDato: 0, total: 0 }, comp: 0, dif: 0, pcomp: 0, pdif: 0, mcomp: 0, mdif: 0, sinFuente: 0, sinVivo: 0, raros: 0 };
 
+const NOMBRES = CITIES.map(c => c.name);   // todas las ciudades del catálogo, para ver si la descripción de un lugar nombra otra
 for (const a of ALTAS) {
-  const [id, nombre, , , , , tipo] = a;
+  const [id, nombre, , , , , tipo] = a, propias = [nombre, ...(a[8] || [])];
   if (pedidas.length && !pedidas.includes(id)) continue;
   const ruta = resolve('src/data/gen', id + '.js');
   if (!existsSync(ruta)) { filas.push(`| ${nombre} | sin archivo de lugares |`); continue; }
@@ -53,6 +55,7 @@ for (const a of ALTAS) {
     if (h) { H[h] = (H[h] || 0) + 1; H.total++; if (principal) { PH[h] = (PH[h] || 0) + 1; PH.total++; } }
     if (p) { P[p] = (P[p] || 0) + 1; P.total++; if (principal) { PP[p] = (PP[p] || 0) + 1; PP.total++; } }
     for (const r of revisar(it)) rarezas.push(`${f[2]}: ${r.texto}`);
+    const otras = otraCiudad(f[11], NOMBRES, propias); if (otras.length) rarezas.push(`${f[2]}: la descripción nombra otra ciudad del catálogo (${otras.join(', ')}): «${f[11]}»`);
     // lo «confirmado» tiene que tener su etiqueta de OpenStreetMap
     const tags = esWd(f) ? (elementoOsm(osm[f[0]]) || {}).t || {} : (nativos.get(f[0].replace(/^osm/, '')) || {}).t || {};
     for (const c of confirmadoSinFuente(f, tags)) sinFuente.push(`${f[2]} (${c})`);

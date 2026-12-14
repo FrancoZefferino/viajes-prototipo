@@ -3,7 +3,7 @@
 // con su fuente (coordenadas, nombre, si ya no existe, página de desambiguación), la muestra al azar de 10 por ciudad (siempre la misma con la misma semilla)
 // y el control de que nada figure «confirmado» sin la etiqueta de OpenStreetMap que lo respalda.
 import { t, done } from './fakeenv.mjs';
-const { consultaVivo, unirVivo, compararFila, muestra, resumir, confirmadoSinFuente, esPrincipal } = await import('../../scripts/importador/verificar.mjs');
+const { consultaVivo, unirVivo, compararFila, muestra, resumir, confirmadoSinFuente, esPrincipal, otraCiudad } = await import('../../scripts/importador/verificar.mjs');
 
 // ---------- la consulta ----------
 {
@@ -77,4 +77,15 @@ const B = (q, o = {}) => ({ q: v('http://www.wikidata.org/entity/' + q), ...Obje
   t(esPrincipal(0, 100, 'grande') && esPrincipal(19, 100, 'grande') && !esPrincipal(20, 100, 'grande'), 'verificar: en una ciudad grande los principales son los 20 primeros');
   t(esPrincipal(9, 100, 'pueblo') && !esPrincipal(10, 100, 'pueblo') && esPrincipal(7, 8, 'pueblo') && !esPrincipal(8, 8, 'pueblo'), 'verificar: en un pueblo son los 10 primeros (o todos si hay menos)');
 }
+// ---------- la descripción nombra otra ciudad ----------
+{
+  const TODAS = ['Madrid', 'Bilbao', 'Mónaco', 'Roma', 'Santiago de Compostela', 'Niza'];
+  t(otraCiudad('Pabellón multiusos situado en la ciudad de Madrid, España.', TODAS, ['Bilbao']).join() === 'Madrid', 'verificar: un lugar de Madrid con coordenadas de Bilbao se detecta por su descripción', otraCiudad('Pabellón multiusos situado en la ciudad de Madrid, España.', TODAS, ['Bilbao']));
+  t(otraCiudad('Catedral de Bilbao', TODAS, ['Bilbao']).length === 0 && otraCiudad('Palacio en Madrid', TODAS, ['Madrid']).length === 0, 'verificar: nombrar la propia ciudad no es una rareza');
+  t(otraCiudad('Estatua romana en el Foro', TODAS, []).length === 0 && otraCiudad('Palacio en Madrileños', TODAS, []).length === 0, 'verificar: se busca la palabra entera (romana no es Roma)');
+  t(otraCiudad('Museo en MONACO', TODAS, ['Bilbao']).join() === 'Mónaco' && otraCiudad('Castillo en Niza y en Roma', TODAS, []).join() === 'Roma,Niza', 'verificar: sin importar mayúsculas ni tildes; devuelve todas las que nombra, en el orden de la lista');
+  t(otraCiudad('', TODAS, []).length === 0 && otraCiudad(null, TODAS, []).length === 0 && otraCiudad('Iglesia en Madrid', [], []).length === 0, 'verificar: sin descripción o sin lista de ciudades, nada');
+  t(otraCiudad('Iglesia de Santiago de Compostela', TODAS, ['Santiago']).length === 1 && otraCiudad('Iglesia de Santiago de Compostela', TODAS, ['Santiago de Compostela', 'Santiago']).length === 0, 'verificar: los alias de la propia ciudad se pasan como propios');
+}
+
 done();

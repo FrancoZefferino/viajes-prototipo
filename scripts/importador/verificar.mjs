@@ -84,3 +84,10 @@ export function confirmadoSinFuente(fila, tags = {}) {
 
 // Los principales de una ciudad: los 20 primeros de la lista (los 10 primeros en un pueblo). Plan-250, sección 6: 15–20 en las ciudades y 5–10 en los pueblos.
 export const esPrincipal = (i, total, tipo) => i < (tipo === 'pueblo' ? 10 : 20) && i < total;
+
+// Las ciudades del catálogo que nombra la descripción de un lugar y que no son las propias. Atrapa un lugar de otra ciudad con coordenadas mal cargadas en Wikidata
+// (el «Madrid Arena» aparecía en Bilbao: su descripción dice «en la ciudad de Madrid»). Busca la palabra entera, sin mayúsculas ni tildes. `todas` y `propias`: nombres.
+export function otraCiudad(descripcion, todas = [], propias = []) {
+  const texto = ` ${normalizar(descripcion)} `, mias = new Set(propias.map(normalizar));
+  return todas.filter(n => { const k = normalizar(n); return k && !mias.has(k) && texto.includes(` ${k} `); });
+}
