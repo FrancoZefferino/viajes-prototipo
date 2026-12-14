@@ -1,7 +1,7 @@
 // v58.8 · Carga de ciudades a pedido. Los datos de cada ciudad ya no viajan dentro de la app: un viaje las pide cuando las usa.
 // Todo acá es a prueba de fallas: ensureCities nunca lanza (si algo no baja, lo cuenta) y nunca queda esperando para siempre.
 import { CITIES } from './cities.js';
-import { registerCity, isLoaded } from './index.js';
+import { registerCity, isLoaded, BY_ID } from './index.js';
 
 const listas = () => CITIES.filter(c => c.ready).map(c => c.id);
 const esListo = id => typeof id === 'string' && CITIES.some(c => c.id === id && c.ready);
@@ -75,4 +75,37 @@ export function browserLoader(manifest, { timeoutMs = 20000, doc = typeof docume
     s.async = true; s.src = base + 'ciudades/' + file;
     doc.head.appendChild(s);
   });
+}
+
+// Lo que dejó el arranque (boot.js) para que main.js lo avise: ciudades del viaje abierto que no bajaron y ciudades que esta versión no conoce.
+export const arranque = { failed: [], unknown: [] };
+
+// Ids de lugares que un estado menciona (visitas, entradas, paseos) y que no se reconocen: no están cargados ni son lugares o paseos propios del mismo estado.
+// Si hay, pueden ser de una ciudad que todavía no se cargó (por ejemplo, visitas «fuera de las fechas» de un tramo que se quitó).
+export function unknownPlaceIds(st) {
+  if (!st || typeof st !== 'object') return [];
+  const lista = x => (Array.isArray(x) ? x.filter(o => o && typeof o === 'object') : []);
+  const propios = new Set([...lista(st.myPlaces), ...lista(st.customWalks)].map(o => o.id));
+  const out = new Set(), add = id => { if (typeof id === 'string' && id && !BY_ID[id] && !propios.has(id)) out.add(id); };
+  lista(st.assign).forEach(a => add(a.id));
+  lista(st.tickets).forEach(k => add(k.placeId));
+  lista(st.customWalks).forEach(c => { add(c.from); add(c.to); });
+  return [...out];
+}
+
+// Prepara uno o varios estados (un viaje, una copia, un enlace) antes de usarlos: baja las ciudades que mencionan.
+// orphans: además, si mencionan lugares que no se reconocen, baja TODAS las ciudades una vez para poder validarlos como siempre (solo para copias y enlaces:
+// al abrir la app no se hace, para que el arranque siga liviano). Un id de ciudad que no está en el índice (un viaje de una etapa posterior) queda en
+// unknown y se deja cargada París, que es la que muestra el mapa en su lugar.
+// → { ok, failed, unknown }. ok:false = falta algo que hace falta y no se pudo bajar (se puede reintentar). Nunca lanza.
+export async function prepareState(sts, { orphans = false } = {}) {
+  const lista = (Array.isArray(sts) ? sts : [sts]).filter(x => x && typeof x === 'object');
+  const hace = [...new Set(lista.flatMap(stateCities))], unknown = [...new Set(lista.flatMap(unknownCities))];
+  if (unknown.length) hace.push('paris');
+  const failed = [...(await ensureCities(hace)).failed];
+  if (!failed.length && orphans && !allLoaded() && lista.some(x => unknownPlaceIds(x).length)) {
+    const todas = await ensureCities(readyIds());
+    if (lista.some(x => unknownPlaceIds(x).length)) failed.push(...todas.failed);   // si lo que falta es justo lo que hacía falta, no se puede comprobar
+  }
+  return { ok: !failed.length, failed, unknown };
 }

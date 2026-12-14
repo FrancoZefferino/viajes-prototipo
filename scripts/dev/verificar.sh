@@ -44,7 +44,7 @@ pantalla() {
     k=$(echo "$H $(sha256sum < "$f")" | sha256sum | cut -c1-16)
     if guardada "pantalla-$n" "$k"; then SALTADAS=$((SALTADAS+1)); OKS=$((OKS+$(cut -d' ' -f2 "$CACHE/pantalla-$n.ok"))); echo "pantalla-$n: OK=$(cut -d' ' -f2 "$CACHE/pantalla-$n.ok") FALLA=0 (guardado)"; continue; fi
     (cd /tmp/h8 && timeout 900 python3 "$n.py" > "$LOG/pantalla-$n.log" 2>&1); CORRIDAS=$((CORRIDAS+1))
-    e=$(( $(grep -ac 'Traceback' "$LOG/pantalla-$n.log") + $(grep -ac 'PAGEERR' "$LOG/pantalla-$n.log") ))
+    e=$(( $(grep -ac 'Traceback' "$LOG/pantalla-$n.log") + $(grep -a 'PAGEERR' "$LOG/pantalla-$n.log" | grep -avc 'PAGEERR total: 0') ))
     cierra "pantalla-$n" "$(grep -ac '^OK' "$LOG/pantalla-$n.log")" "$(grep -ac '^FALLA' "$LOG/pantalla-$n.log")" "$e" "$k" "$LOG/pantalla-$n.log"
   done
   [ $SRV = 1 ] && kill "$(cat "$LOG/srv.pid")" 2>/dev/null

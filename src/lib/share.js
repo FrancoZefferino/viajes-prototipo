@@ -167,8 +167,9 @@ export async function encodeLink(payload) {
   const base = location.origin + location.pathname.replace(/index\.html$/, '');
   return `${base}#${HASH}=${tag}.${b64u(bytes)}`;
 }
-// Lo que viene después del # → { core, days, v } o un texto con el motivo si no se pudo ('formato' | 'navegador' | 'grande')
-export async function decodeLink(hash) {
+// Lo que viene después del # → { core, days, v } o un texto con el motivo si no se pudo ('formato' | 'navegador' | 'grande' | 'ciudades')
+// prepare(ciudades) (v58.8): se espera entre leer el enlace y validarlo; es donde la app baja las ciudades que el enlace usa. Si devuelve false o falla → 'ciudades'.
+export async function decodeLink(hash, { prepare } = {}) {
   const m = new RegExp('^#?' + HASH + '=([zp])\\.([A-Za-z0-9_-]+)$').exec(String(hash || ''));
   if (!m || hash.length > MAX_URL) return 'formato';
   let raw;
@@ -181,6 +182,11 @@ export async function decodeLink(hash) {
   let o;
   try { o = JSON.parse(new TextDecoder().decode(raw)); } catch (e) { return 'formato'; }
   if (!o || typeof o !== 'object' || o.v !== PAYLOAD_V) return 'formato';
+  if (typeof prepare === 'function') {
+    const dePrimeras = x => (Array.isArray(x) ? x.slice(0, 60) : []);
+    const ciudades = [...new Set([...dePrimeras(o.legs), ...dePrimeras(o.mine)].map(x => x && x.city).filter(c => typeof c === 'string'))];
+    try { if ((await prepare(ciudades)) === false) return 'ciudades'; } catch (e) { return 'ciudades'; }
+  }
   const core = cleanTripCore({ name: o.name, trip: { legs: o.legs }, assign: o.assign, customWalks: o.walks, myPlaces: o.mine, transfers: o.transfers, cuts: o.cuts });
   if (!core) return 'formato';
   // los días que se muestran: solo fechas y ciudades del viaje, y lugares que existen
