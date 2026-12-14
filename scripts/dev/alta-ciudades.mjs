@@ -31,7 +31,7 @@ for (const [id, nombre, pais, lng, lat, km, clase, lang, alias, nivel, cur, wiki
   const viewbox = `${(lng - hw).toFixed(2)},${(lat + hh).toFixed(2)},${(lng + hw).toFixed(2)},${(lat - hh).toFixed(2)}`;
   const zoom = Math.min(13.2, Math.max(12.2, +(13.4 - 0.1 * km).toFixed(1)));
   lineas.cities.push(`  { id: ${q(id)}, name: ${q(nombre)}, country: ${q(pais)}, ready: true, center: [${num(lng)}, ${num(lat)}], zoom: ${zoom}, blurb: ${q(frase)}, cur: ${q(cur)}, wikiWord: ${q(wiki)}, cc: ${q(cc)}, viewbox: ${q(viewbox)}${walk ? `, walkFactor: ${num(walk)}` : ''} },`);
-  lineas.imp.push(`  { id: ${q(id)}, nombre: ${q(nombre)}, lng: ${num(lng)}, lat: ${num(lat)}, km: ${num(km)}, lang: ${q(lang)}, alias: [${alias.map(q).join(', ')}], dl: ${P.dl}, minSl: ${P.minSl}, tope: ${P.tope}${P.minimo ? `, minimo: ${P.minimo}` : ''}, existente: false${nivel !== 1 ? `, nivel: ${num(nivel)}` : ''}, excluir: [] },`);
+  lineas.imp.push(`  { id: ${q(id)}, nombre: ${q(nombre)}, lng: ${num(lng)}, lat: ${num(lat)}, km: ${num(km)}, lang: ${q(lang)}, alias: [${alias.map(q).join(', ')}], dl: ${P.dl}, minSl: ${P.minSl}, tope: ${P.tope}${P.minimo ? `, minimo: ${P.minimo}` : ''}, famaParque: 0.8, existente: false${nivel !== 1 ? `, nivel: ${num(nivel)}` : ''}, excluir: [] },`);
   lineas.tz.push(`${id}: ${q(tz)}`);
   const iso = ISO[cur] || cur;
   if (iso !== 'EUR') lineas.moneda.push(`${id}: { moneda: ${q(iso)} }`);

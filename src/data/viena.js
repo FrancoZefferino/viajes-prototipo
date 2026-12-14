@@ -72,6 +72,17 @@ export const PLACES = [
   par('prater', 'Prater (Hauptallee)', 'Prater', 48.2110, 16.4040, ...ALL, 60, 0,
     'Un enorme parque verde con una avenida de castaños de 4 km, además del parque de diversiones.',
     'Alquilá una bici para recorrerlo.'),
+  // Etapa 1 del catálogo (pedido de Franco del 14/12/2026): el parque del Ayuntamiento, el jardín de la Hofburg y la pista de patinaje de invierno
+  par('rathauspark', 'Rathauspark', 'Rathauspark', 48.21053, 16.35962, '07:00', '17:30', 30, 0,
+    'El parque que rodea la plaza del Ayuntamiento, con prados simétricos y árboles antiguos; en invierno, junto a la pista de patinaje y el mercado navideño.',
+    'Está pegado al Ayuntamiento: se recorre en el mismo rato que esa visita.'),
+  par('burggarten', 'Burggarten', 'Burggarten', 48.20428, 16.36582, '07:00', '17:30', 30, 0,
+    'El jardín imperial junto a la Hofburg, con el monumento a Mozart, el invernadero Palmenhaus y prados para descansar.',
+    'Es gratis. De noviembre a febrero abre de 7 a 17:30; en marzo, hasta las 19; de abril a octubre, de 6 a 22.'),
+  par('eistraum', 'Wiener Eistraum (pista de patinaje del Ayuntamiento)', 'Rathausplatz,_Vienna', 48.2103, 16.3588, '10:00', '20:00', 90, 10.5,
+    'La pista de patinaje frente al Ayuntamiento, una de las pistas al aire libre más grandes del mundo, con la fachada iluminada del Rathaus de fondo.',
+    'De temporada: la pista chica del mercado navideño va del 13/11/2026 al 6/1/2027 (24/12 hasta las 18:30, 31/12 cerrada) y la grande, del 22/1 al 7/3/2027. En 2026 la entrada costaba 10,50 € y el alquiler de patines, hasta 9,50 €.',
+    { months: [12, 2] }),
 
   // ---------------- TIENDAS ----------------
   shop('naschmarkt', 'Naschmarkt', 'Naschmarkt', 48.1985, 16.3628, '06:00', '19:30', 60, 0,

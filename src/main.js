@@ -10,7 +10,7 @@ import { DURS, emptyX, anyX, passX, cleanName, cleanNote } from './lib/explore.j
 import { canExterior, autoOutside } from './lib/exterior.js';
 import { priceBadge, priceKind } from './lib/price.js';
 import { hoursState, hoursSuffix, datosLine } from './lib/estado.js';
-import { CITIES, getCity } from './data/cities.js';
+import { CITIES, getCity, destinoDeExcursion } from './data/cities.js';
 import { PROVIDERS, offersFor } from './data/providers.js';
 import { S, UI, save, tx, begin, commit, storedTrips, isUnsaved, onSaveState, resetState, freshTrip, freshState, activeTripId, tripEntries, tripState, openTrip, addTrip, importTrip, renameTrip, duplicateTrip, removeTrip, nextAfterRemove, onSaveFail, isRealTrip, BUDGET_MAX } from './lib/state.js';
 import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, SCALE, level, defaultPrefs, PRIO_TXT, PRIO_HINT, PACE_TXT, PACE_ICON, profileFor, perDayFrom, perDayOther, walkLimits, fitnessText } from './lib/prefs.js';
@@ -1952,6 +1952,7 @@ function openItem(id, fly) {
       ${(() => { const mine = S.tickets.filter(t => t.placeId === id).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
         if (mine.length && (it.ticket || it.cat === 'excursion')) return `<button class="btn" onclick="App.ticket('${mine[0].id}')">${ic('ticket')} Ver entrada</button>`;
         return it.cat === 'excursion' ? `<button class="btn" onclick="App.compare('${id}')">${ic('bus')} Ver excursiones organizadas</button>` : it.ticket ? `<button class="btn" onclick="App.compare('${id}')">${ic('ticket')} Comprar entrada</button>` : ''; })()}
+      ${(() => { const d = it.cat === 'excursion' ? destinoDeExcursion(id) : null; return d ? `<button class="btn line" onclick="App.destino('${d.id}')">${ic('map-pin', 16)} Ver ${esc(d.name)} como destino</button>` : ''; })()}
       ${!it.path && !it.custom && it.cat !== 'excursion' ? `<button class="btn line" onclick="App.walkFrom('${id}')">${ic('footprints')} Crear paseo a pie</button>` : ''}
       ${it.custom ? `<button class="btn line danger" onclick="App.deleteWalk('${id}')">Eliminar paseo a pie</button>` : ''}
       ${it.mine ? `<button class="btn line" onclick="App.placeEdit('${id}')">${ic('pencil', 16)} Editar</button><button class="btn line danger" onclick="App.placeDel('${id}')">${ic('trash-2', 16)} Eliminar lugar</button>` : ''}
@@ -3911,6 +3912,8 @@ window.App = {
     const q = $('#citysearch'); if (q) q.value = '';
     cityShow(''); const m = $('#modal'); if (m) m.scrollTop = 0;
   },
+  // «Ver [ciudad] como destino» (ficha de una excursión que también es una ciudad): empieza un viaje nuevo a esa ciudad, con el calendario abierto
+  destino(id) { const c = getCity(id); if (!c.ready || c.id !== id) return; planTrip(); App.pickCity(id); },
   pickCity(id) {
     if (!getCity(id).ready) return;
     CCTRY = getCity(id).country;   // si se cancela el calendario, se vuelve a las ciudades de ese país

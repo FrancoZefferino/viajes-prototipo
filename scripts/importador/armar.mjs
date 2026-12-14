@@ -165,7 +165,8 @@ export function elegir(filas, ciudad, clases, { minimo = 0, hay = 0, excluir = [
   for (const x of unicos) {
     const T = TIPOS[x.tipo];
     if (x.forzado) { cuenta[x.tipo] = (cuenta[x.tipo] || 0) + 1; pasan.push(x); continue; }
-    if (x.fila.sl < Math.max(Math.ceil(ciudad.minSl * T.fama), T.abs || 0)) { debajo.push(x); continue; }
+    const fama = x.tipo === 'parque' && ciudad.famaParque ? ciudad.famaParque : T.fama;           // famaParque (etapa 1): los parques un poco por debajo del mínimo entran en las ciudades nuevas que lo piden
+    if (x.fila.sl < Math.max(Math.ceil(ciudad.minSl * fama), T.abs || 0)) { debajo.push(x); continue; }
     if ((cuenta[x.tipo] = (cuenta[x.tipo] || 0) + 1) > tope(x.tipo)) continue;
     pasan.push(x);
   }

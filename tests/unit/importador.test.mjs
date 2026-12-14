@@ -547,4 +547,18 @@ const ex = f => { try { return f(); } catch (e) { return 'error: ' + e.message; 
   t(ok2[6] === '05:00' && ok2[7] === '23:59' && avisos.length === 1, '0A B09 importar: (control) un parque que abre a las 05:00 y cierra a medianoche es plausible: se respeta', [ok2[6], ok2[7]]);
 }
 
+// ---------- Etapa 1 del catálogo: un parque un poco por debajo del mínimo entra en las ciudades que lo piden (famaParque); lo demás no cambia ----------
+{
+  const parqueChico = F('Parque del Ayuntamiento', ['Q13'], { q: 'Q9001', sl: 8, lat: 40.2 });
+  const plazaChica = F('Plaza menor', ['Q5'], { q: 'Q9002', sl: 8, lat: 40.3 });
+  const base = { ...ciudad, minSl: 10 };
+  const sin = elegir([parqueChico, plazaChica], base, CL, { minimo: 0 }).map(x => x.fila.q);
+  const con = elegir([parqueChico, plazaChica], { ...base, famaParque: 0.8 }, CL, { minimo: 0 }).map(x => x.fila.q);
+  t(sin.length === 0, 'famaParque: sin la opción, un parque de 8 idiomas no llega al mínimo 10 (todo igual que antes)', sin);
+  t(con.join() === 'Q9001', 'famaParque: con 0,8 (el mínimo baja a 8) entra el parque de 8 idiomas y la plaza del mismo tamaño sigue afuera', con);
+  const muyChico = F('Parque de barrio', ['Q13'], { q: 'Q9003', sl: 7, lat: 40.4 });
+  t(elegir([muyChico], { ...base, famaParque: 0.8 }, CL, { minimo: 0 }).length === 0, 'famaParque: un parque de 7 idiomas sigue afuera (el piso es 8)');
+  t(CIUDADES.filter(c => c.famaParque !== undefined).every(c => !c.existente && c.famaParque > 0 && c.famaParque < 1), 'famaParque: solo lo traen ciudades nuevas (ninguna de las que ya estaban cambia su selección)');
+}
+
 done();

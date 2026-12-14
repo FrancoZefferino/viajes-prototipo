@@ -127,3 +127,13 @@ const LISTA = [
 // fx: cuánto vale 1 € en esa moneda. Londres, Edimburgo y Praga lo traen a mano; a las demás ciudades que no usan euro se lo pone la cotización de referencia.
 export const CITIES = LISTA.map(c => (c.fx || isoOf(c.cur) === 'EUR' ? c : { ...c, fx: COTIZACION.tasas[isoOf(c.cur)] }));
 export const getCity = id => CITIES.find(c => c.id === id) || CITIES[0];
+
+// Excursiones que además son una ciudad con sus propios días (etapa 1 del catálogo): la excursión conserva su id —hay viajes guardados que la usan— y su
+// ficha ofrece «Ver [ciudad] como destino». excursión → id de la ciudad. Cada etapa suma las suyas (Potsdam, Padua, Cascais… en las siguientes).
+export const DESTINO_DE_EXCURSION = Object.freeze({
+  'm-toledo': 'toledo', 'm-segovia': 'segovia', 'b-girona': 'girona', 'li-sintra': 'sintra', 'be-dresde': 'dresde', 'vi-bratislava': 'bratislava',
+});
+export const destinoDeExcursion = excId => {
+  const id = DESTINO_DE_EXCURSION[excId];
+  return (id && CITIES.find(c => c.id === id && c.ready)) || null;
+};

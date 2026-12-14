@@ -33,4 +33,7 @@ export const CAMBIO = {
   belgrado: { moneda: 'RSD', tasa: 117.4948, fecha: '2026-10-05', fuente: 'Narodna banka Srbije (tipo de cambio oficial medio)' },
 };
 
-export const VERIFICADO = {};
+// Lo que alguien verificó a mano contra una fuente oficial, con su fecha: { fuente, fecha, horario?: true, precio?: true }
+export const VERIFICADO = {
+  'vi-burggarten': { fuente: 'Turismo de Viena (wien.info), horario de noviembre a febrero', fecha: '2026-12-14', horario: true },
+};
