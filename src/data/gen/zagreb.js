@@ -7,7 +7,6 @@ export const GEN = [
 ["Q377002","monumento","Plaza Ban Jelačić","Ban_Jelačić_Square",45.81306,15.97722,"00:00","23:59",[],20,0,"Plaza central de la ciudad de Zagreb, Croacia.","hpv"],
 ["Q268151","monumento","Teatro nacional de Croacia de Zagreb","Croatian_National_Theatre,_Zagreb",45.8095,15.97,"09:00","19:00",[],30,0,"Teatro en Zagreb.","hspv"],
 ["Q220113","parque","Jardín zoológico de Zagreb","Zagreb_Zoo",45.8221,16.02128,"09:00","20:00",[],60,4,"Zoológico en Zagreb.","pv"],
-["Q6333102","monumento","Sinagoga de Zagreb","Zagreb_Synagogue",45.8118,15.9781,"09:00","18:00",[],30,0,"Sinagoga en Zagreb.","hpv"],
 ["Q2501733","monumento","Plaza de San Marcos","St._Mark's_Square,_Zagreb",45.81639,15.97389,"00:00","23:59",[],20,0,"Plaza en Zagreb.","hpv"],
 ["Q18889320","monumento","Basílica del Corazón de Jesús","Basilica_of_the_Heart_of_Jesus,_Zagreb",45.80889,15.98241,"09:00","18:00",[],30,0,"Iglesia en Zagreb.","hpv"],
 ["Q1275381","monumento","Katedrala Preobraženja Gospodnjeg u Zagrebu","Cathedral_of_the_Transfiguration_of_the_Lord,_Zagreb",45.81265,15.9739,"09:00","18:00",[],30,0,"Catedral en Zagreb.","hpv"],

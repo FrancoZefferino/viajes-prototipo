@@ -3,8 +3,6 @@
 export const GEN = [
 ["Q391973","monumento","Catedral de Santiago","Šibenik_Cathedral",43.73556,15.88917,"09:30","19:30",[],30,5,"Catedral en Šibenik, Croacia.","pv"],
 ["Q7590832","monumento","Fortaleza de San Nicolás","St._Nicholas_Fortress",43.72161,15.85453,"09:30","17:30",[],75,8,"Fortaleza en Šibenik.","hpv"],
-["osmr13374364","monumento","Biskupska palača",null,43.73555,15.88899,"09:30","17:30",[],75,8,"Castillo en Šibenik.","hpv"],
-["osmr13374363","monumento","Kneževa palača",null,43.73524,15.88935,"09:30","17:30",[],75,8,"Castillo en Šibenik.","hpv"],
 ["Q12758474","monumento","Saborna crkva Uspenja Presvete Bogorodice u Šibeniku","Cathedral_of_the_Dormition_of_the_Theotokos,_Šibenik",43.73504,15.89202,"09:00","18:00",[],30,0,"Catedral en Šibenik.","hpv"],
 ["osmw290393207","monumento","Crkva sv. Dominika",null,43.73651,15.88849,"09:00","18:00",[],30,0,"Iglesia en Šibenik.","hpv"],
 ["Q12631737","monumento","Gradska vijećnica u Šibeniku",null,43.73582,15.88949,"09:30","17:30",[],75,8,"Palacio en Šibenik.","hpv"],

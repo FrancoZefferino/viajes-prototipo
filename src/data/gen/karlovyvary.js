@@ -5,7 +5,6 @@ export const GEN = [
 ["Q3501799","monumento","Kostel svaté Máří Magdaleny",null,50.2225,12.8844,"09:00","17:00",[],30,0,"Iglesia en Karlovy Vary.","v"],
 ["osmw244749041","monumento","Kostel sv. Anny",null,50.2457,12.86075,"09:00","18:00",[],30,0,"Iglesia en Karlovy Vary.","hpv"],
 ["osmw189224977","monumento","Povýšení svatého Kříže",null,50.23513,12.8526,"09:00","18:00",[],30,0,"Iglesia en Karlovy Vary.","hpv"],
-["Q9349815","monumento","Synagoga v Karlových Varech",null,50.2258,12.8781,"09:00","18:00",[],30,0,"Sinagoga en Karlovy Vary.","hpv"],
 ["Q27865889","monumento","Goethova vyhlídka","Goethe's_Lookout",50.22403,12.90334,"10:00","19:00",[],40,0,"Torre de observación en Karlovy Vary.","hv"],
 ["osmn4691853947","museo","Jan Becher",null,50.23038,12.86698,"09:00","20:00",[],90,200,"Museo en Karlovy Vary.","pv"],
 ["osmw245249073","museo","Museum Moser",null,50.22785,12.83758,"10:00","18:00",[1],90,200,"Museo en Karlovy Vary.","hpv"],

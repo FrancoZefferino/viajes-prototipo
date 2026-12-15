@@ -25,7 +25,7 @@ export const GEN = [
 ["osmw205197320","museo","Nedkovich House",null,42.14982,24.75369,"09:30","18:00",[0,1],90,6,"Museo en Plovdiv.","pv"],
 ["osmw1078837470","parque","Plovdiv Zoo",null,42.14467,24.71121,"09:30","17:30",[],160,13,"Zoo en Plovdiv.","pv"],
 ["Q966311","monumento","Church of the Holy Mother of God, Plovdiv","Church_of_the_Holy_Mother_of_God,_Plovdiv",42.14781,24.75064,"09:00","18:00",[],30,0,"Catedral ortodoxa en Plovdiv.","hpv"],
-["Q1501330","museo","Plovdiv Regional History Museum","Plovdiv_Regional_Historical_Museum",42.1498,24.75336,"09:30","18:00",[0],90,6,"Museo de historia en Plovdiv.","pv"],
+["Q1501330","museo","Plovdiv Regional History Museum","Plovdiv_Regional_Historical_Museum",42.1514,24.74525,"09:30","18:00",[0],90,6,"Museo de historia en Plovdiv.","pv"],
 ["osmw69115686","parque","\"Tsar Simeon Garden\" Park",null,42.14132,24.74683,"00:00","23:59",[],60,0,"Parque en Plovdiv.","pv"],
 ["osmn9036247844","museo","Late Antiquity Building Irene",null,42.14498,24.75179,"10:00","18:00",[1],90,6,"Museo en Plovdiv.","hpv"],
 ["osmw205445990","monumento","Monument to the Unification of Bulgaria",null,42.15131,24.74446,"00:00","23:59",[],15,0,"Monumento en Plovdiv.","hpv"],

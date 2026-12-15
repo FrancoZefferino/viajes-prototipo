@@ -32,7 +32,6 @@ export const GEN = [
 ["Q11746934","monumento","Bazylika św. Józefa i klasztor karmelitów bosych w Poznaniu",null,52.4137,16.9304,"09:00","18:00",[],30,0,"Iglesia en Poznań.","hpv"],
 ["Q53208","parque","Fort Winiary","Fort_Winiary",52.42147,16.93528,"07:00","21:00",[],60,0,"Parque en Poznań.","hpv"],
 ["Q7107952","parque","Ostrów Tumski","Ostrów_Tumski,_Poznań",52.41141,16.94786,"00:00","23:59",[],90,0,"Isla en Poznań.","hpv"],
-["Q11793456","monumento","Nowa Synagoga w Poznaniu","New_Synagogue_(Poznań)",52.4108,16.9351,"09:00","18:00",[],30,0,"Sinagoga en Poznań.","hpv"],
 ["Q52965","monumento","Kolegiata św. Marii Magdaleny w Poznaniu",null,52.4068,16.9359,"09:00","18:00",[],30,0,"Iglesia en Poznań.","hpv"],
 ["Q11713349","museo","ICHOT „Brama Poznania”","Porta_Posnania",52.4122,16.9511,"10:00","18:00",[1],90,27,"Museo arqueológico en Poznań.","pv"],
 ["Q11823368","monumento","Pomnik Ofiar Czerwca 1956","Monument_to_the_Victims_of_June_1956",52.408,16.9174,"00:00","23:59",[],15,0,"Monumento en Poznań.","hpv"],

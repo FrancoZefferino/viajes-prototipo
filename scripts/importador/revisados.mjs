@@ -38,4 +38,21 @@ export const REVISADOS = {
   Q457320: 'Niedermünster (Ratisbona): Wikidata anota la disolución del convento (1803); la iglesia sigue en uso (Dompfarrkirche) y las excavaciones romanas y altomedievales bajo la iglesia se visitan con reserva (tourismus.regensburg.de: document Niedermünster)',
   // etapa 3 (14/12/2026): la descripción de Wikidata nombra el cantón de Berna, no la ciudad
   Q675392: 'Mürren (Lauterbrunnen): la descripción de Wikidata dice «Oberland de Berna», que es la región del cantón de Berna, no la ciudad de Berna',
+  // etapa 4 (15/12/2026): Wikidata anota el fin de la institución, del edificio original o los daños de 2004, pero lo que se visita existe
+  Q4281383: 'Sinagoga de Maribor: Wikidata anota el fin de la sinagoga medieval (1501, la expulsión de los judíos); hoy es museo y centro cultural, abierto de lunes a viernes de 8 a 16 y con entrada (OpenStreetMap: tourism=museum, opening_hours, fee=yes; sinagogamaribor.si)',
+  Q16116808: 'Fortaleza Barone o Šubićevac (Šibenik): Wikidata anota solo el año 2000, no un derribo; la fortaleza se visita, con horario por temporada y entrada de pago (OpenStreetMap: historic=castle, opening_hours, fee=yes)',
+  Q12644027: 'Fortaleza de San Juan (Šibenik): Wikidata anota solo el año 2000, no un derribo; está en el cerro sobre el casco antiguo y OpenStreetMap la marca como fortaleza de acceso libre (historic=castle, fee=no)',
+  Q3132366: 'Iglesia del Santo Salvador (Prizren): Wikidata anota 2004, el incendio de los disturbios de marzo; la iglesia (c. 1330) se conservó y se restauró en 2010 (Blago Fund: Holy Savior Church); se ve junto a la fortaleza y el interior puede estar cerrado',
+  Q3065266: 'Iglesia de San Nicolás (Prizren): Wikidata anota 2004, el vandalismo de los disturbios; se restauró desde 2005 con apoyo de la Unión Europea (Wikipedia: Church of St. Nicholas, Prizren); Wikidata la ubicaba 1,3 km más allá y se usan las coordenadas de OpenStreetMap (Kisha e Shën Nikollës Tutiqëve); el interior puede estar cerrado',
+  Q940447: 'Catedral de San Jorge (Prizren): Wikidata anota 2004, el incendio de los disturbios de marzo; se renovó y es la catedral ortodoxa serbia en uso (Wikipedia: Cathedral of Saint George, Prizren); se ve por fuera y el acceso al interior es limitado (Lonely Planet)',
+  Q15265687: 'Catedral patriarcal de la Ascensión (Veliko Tarnovo): Wikidata anota la caída de la ciudad (1393) con la catedral medieval; el edificio actual es la reconstrucción de 1981 en la colina Tsarevets y se visita',
+  Q542499: 'Puerta de Santa Catalina (Brașov): Wikidata anota 1827, sin más detalle; la puerta medieval sigue en pie junto a la muralla y se ve y se cruza a pie (OpenStreetMap: historic=city_gate, tourism=attraction)',
+  Q481571: 'Sinagoga de la Cigüeña Blanca (Breslavia): Wikidata anota 1968, cuando dejó de ser sinagoga; se restauró (reabrió en 2010) y se visita',
+  Q2064095: 'Catedral de Poznań (basílica de San Pedro y San Pablo): Wikidata anota los daños de 1945; se reconstruyó tras la guerra y es la catedral en uso, abierta a los visitantes (OpenStreetMap: sitio web de la catedral)',
+  Q52965: 'Colegiata de Santa María Magdalena o «Fara» (Poznań): Wikidata anota 1802 como fin de la colegiata; la iglesia barroca sigue en pie, en uso y se visita',
+  // etapa 4 (15/12/2026): Wikidata ubica el lugar lejos de donde está; se usan las coordenadas de OpenStreetMap (mismo número de Wikidata o el mismo nombre)
+  Q2525093: 'Villa Favorita (Lugano): Wikidata la ubica en un punto grueso (46° exactos) a 458 m del parque; se usan las coordenadas de OpenStreetMap (leisure=park, mismo número de Wikidata)',
+  Q5529123: 'Mezquita de Gazi Mehmed Pasha (Prizren): Wikidata la ubica a 1,2 km del edificio; se usan las coordenadas de OpenStreetMap (building=mosque, mismo número de Wikidata)',
+  Q13436034: 'Monasterio de Praskvica (Budva): Wikidata lo ubica a 1,3 km del monasterio; se usan las coordenadas de OpenStreetMap (amenity=monastery, mismo número de Wikidata)',
+  Q1501330: 'Museo regional de historia (Plovdiv): Wikidata lo ubica a 690 m del museo; se usan las coordenadas de OpenStreetMap (tourism=museum, lunes a sábado de 9:30 a 18, mismo número de Wikidata)',
 };

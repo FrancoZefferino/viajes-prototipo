@@ -25,7 +25,6 @@ export const GEN = [
 ["Q489439","monumento","Iglica","Iglica",51.10754,17.07554,"09:00","19:00",[],15,0,"Monumento de patrimonio arquitectónico en Breslavia.","hspv"],
 ["Q114597","monumento","Antiguo cementerio judío de Breslavia","Old_Jewish_Cemetery,_Wrocław",51.08694,17.025,"09:00","18:00",[],30,0,"Cementerio judío en Breslavia.","hpv"],
 ["Q11741013","monumento","Kolegiata Świętego Krzyża i św. Bartłomieja we Wrocławiu","Collegiate_Church_of_the_Holy_Cross_and_St._Bartholomew,_Wrocław",51.115,17.04389,"09:00","18:00",[],30,0,"Iglesia en Breslavia.","hpv"],
-["Q327947","monumento","Nowa Synagoga we Wrocławiu","New_Synagogue_(Breslau)",51.10454,17.02834,"09:00","18:00",[],30,0,"Sinagoga que ya no existe en Breslavia.","hpv"],
 ["Q3886511","parque","Park Szczytnicki","Szczytnicki_Park",51.1139,17.0817,"07:00","21:00",[],60,0,"Parque en Breslavia.","hpv"],
 ["Q30076871","monumento","Figura św. Jana Nepomucena we Wrocławiu",null,51.11475,17.04395,"09:00","19:00",[],15,0,"Monumento en Breslavia.","hspv"],
 ["Q9187469","monumento","Cerkiew Świętych Cyryla i Metodego we Wrocławiu","Sts._Cyril_and_Methodius_Church_(Wrocław)",51.1145,17.0402,"09:00","18:00",[],30,0,"Iglesia en Breslavia.","hpv"],

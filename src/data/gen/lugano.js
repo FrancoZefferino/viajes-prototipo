@@ -13,6 +13,6 @@ export const GEN = [
 ["Q3672672","monumento","Chiesa di Sant’Antonio Abate","Sant'Antonio_Abate,_Lugano",46.00497,8.95142,"09:00","18:00",[],30,0,"Iglesia en Lugano.","hpv"],
 ["Q3673656","monumento","Chiesa di Santa Maria degli Angeli",null,46.00001,8.94904,"09:00","18:00",[],30,0,"Iglesia de culto católico en Lugano.","hpv"],
 ["Q3329515","museo","Museo cantonale di storia naturale",null,46.00414,8.96036,"09:00","17:00",[0,1],90,0,"Museo en Suiza.","v"],
-["Q2525093","parque","Villa Favorita",null,46,8.98139,"07:00","21:00",[],60,0,"Parque en Lugano.","hpv"],
+["Q2525093","parque","Villa Favorita",null,46.00139,8.97581,"07:00","21:00",[],60,0,"Parque en Lugano.","hpv"],
 ["osmn813256078","museo","Museo Hermann Hesse",null,45.98297,8.91884,"10:30","17:30",[],90,15,"Museo en Lugano.","pv"],
 ];
