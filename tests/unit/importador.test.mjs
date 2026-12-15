@@ -269,7 +269,7 @@ t(tipoDe(F('Gliptoteca de Múnich', ['Q1', 'Q11']), CL) === 'museo' && tipoDe(F(
 const { CIUDADES, monedaDe } = await import('../../scripts/importador/ciudades.mjs');
 const { clasesFaltantes, unirClases } = await import('../../scripts/importador/descargar.mjs');
 t(CIUDADES.length === CAT.ciudades && new Set(CIUDADES.map(c => c.id)).size === CAT.ciudades, `ciudades: son ${CAT.ciudades} y ninguna se repite`, CIUDADES.length);
-const malasC = CIUDADES.filter(c => !(/^[a-z]+$/.test(c.id) && c.nombre && c.lng > -25 && c.lng < 30 && c.lat > 34 && c.lat < 66 && c.km >= 1.5 && c.km <= 12 && typeof c.lang === 'string' && /^[a-z]{2}$/.test(c.lang) && Array.isArray(c.alias) && (c.alias.includes(c.nombre) || c.alias.some(a => c.nombre.includes(a))) && c.dl >= 3 && c.minSl >= c.dl && [40, 50, 90, 120].includes(c.tope) && Array.isArray(c.excluir) && (c.nivel === undefined || (c.nivel >= 0.4 && c.nivel <= 2))));
+const malasC = CIUDADES.filter(c => !(/^[a-z]+$/.test(c.id) && c.nombre && c.lng > -25 && c.lng < 30 && c.lat > 34 && c.lat < 71.5 && c.km >= 1.5 && c.km <= 12 && typeof c.lang === 'string' && /^[a-z]{2}$/.test(c.lang) && Array.isArray(c.alias) && (c.alias.includes(c.nombre) || c.alias.some(a => c.nombre.includes(a))) && c.dl >= 3 && c.minSl >= c.dl && [40, 50, 90, 120].includes(c.tope) && Array.isArray(c.excluir) && (c.nivel === undefined || (c.nivel >= 0.4 && c.nivel <= 2))));
 t(malasC.length === 0, 'ciudades: cada una trae centro en Europa, radio de 2 a 12 km, idioma, alias con su nombre, pisos de idiomas coherentes, tope y nivel de precios razonable', malasC.map(c => c.id));
 t(CIUDADES.filter(c => c.existente).map(c => c.id).sort().join() === 'barcelona,berlin,lisboa,londres,madrid,munich,paris,praga,roma,venecia,viena', 'ciudades: las que ya tenían lugares escritos a mano (incluida Londres) están marcadas', CIUDADES.filter(c => c.existente).map(c => c.id).join());
 const gen2 = CIUDADES.filter(c => !c.existente).map(c => c.id).sort().join(), id13 = ['milan', 'niza', 'salzburgo'];
@@ -467,7 +467,9 @@ t(genPlaces([aFila({ ...fKaz, forzado: false }, { id: 'cracovia', nombre: 'Craco
 import { CIUDADES as CIU58 } from '../../scripts/importador/ciudades.mjs';
 const conInc = CIU58.filter(c => c.incluir);
 t(conInc.length >= 20, 'v57.1 incluir: hay lugares agregados a mano en bastantes ciudades', conInc.length);
-t(conInc.every(c => Object.entries(c.incluir).every(([q, tipo]) => /^Q\d+$/.test(q) && TIPOS[tipo])), 'v57.1 incluir: cada uno es un número de Wikidata con un tipo que existe', conInc.map(c => c.id).filter(id => !Object.entries(CIU58.find(c => c.id === id).incluir).every(([q, tipo]) => /^Q\d+$/.test(q) && TIPOS[tipo])));
+// un número de Wikidata lleva solo el tipo (su importancia es la de Wikipedia); un elemento de OpenStreetMap (etapa 3) lleva «tipo» o «tipo@puntos»
+const incluirValido = ([q, tipo]) => /^Q\d+$/.test(q) ? !!TIPOS[tipo] : /^osm[nwr]\d+$/.test(q) && (m => !!m && !!TIPOS[m[1]] && (m[2] === undefined || (+m[2] >= 1 && +m[2] <= 200)))(/^(\w+)(?:@(\d+))?$/.exec(String(tipo)));
+t(conInc.every(c => Object.entries(c.incluir).every(incluirValido)), 'v57.1 incluir: cada uno es un número de Wikidata con un tipo que existe (o un elemento de OpenStreetMap con «tipo» o «tipo@puntos»)', conInc.map(c => c.id).filter(id => !Object.entries(CIU58.find(c => c.id === id).incluir).every(incluirValido)));
 t(CIU58.every(c => !c.incluir || !(c.excluir || []).some(q => c.incluir[q])), 'v57.1 incluir: nada está a la vez en «incluir» y en «excluir»');
 
 const ex = f => { try { return f(); } catch (e) { return 'error: ' + e.message; } };
@@ -613,6 +615,21 @@ t(limpiarNombre('Iglesia de San Moisès (Cannes)', ['Cannes']) === 'Iglesia de S
   const K = [el('w21', { name: 'Kreuzwegkapelle II', amenity: 'place_of_worship', wikidata: 'Q21' }, 46.02, 7.75), el('w22', { name: 'Chemin de croix', amenity: 'place_of_worship', heritage: '2' }, 46.02, 7.75),
     el('w23', { name: 'Capilla de la Cruz', amenity: 'place_of_worship', wikidata: 'Q23' }, 46.0201, 7.7501)];
   t(nativos(K, C, {}).map(x => x.fila.q).join() === 'osmw23', 'OSM nativo: las estaciones del vía crucis no entran una por una', nativos(K, C, {}).map(x => x.fila.nombre));
+  // Etapa 3: las placas Stolpersteine («piedras de tropiezo»: una por persona) traen Wikidata en Noruega y Wikipedia en Alemania, pero no son un lugar para visitar
+  const S = [el('n61', { name: 'Israel Steinfeld', historic: 'memorial', website: 'https://www.snublestein.no/Israel-Steinfeld/p=414/', wikidata: 'Q44182443' }, 46.02, 7.75),
+    el('n62', { name: 'Sonja Prenski geb. Lawenda', historic: 'memorial', wikipedia: 'de:Liste der Stolpersteine in Lübeck', wikidata: 'Q62' }, 46.021, 7.751),
+    el('n63', { name: 'Monumento a Fulano', historic: 'memorial', wikipedia: 'de:Fulano-Denkmal', wikidata: 'Q63' }, 46.022, 7.752),
+    el('n64', { name: 'Piedra de tropiezo X', historic: 'memorial', memorial: 'stolperstein', wikidata: 'Q64' }, 46.023, 7.753),
+    el('n65', { name: 'Placa de Y', historic: 'memorial', memorial: 'plaque', wikidata: 'Q65' }, 46.024, 7.754)];
+  t(nativos(S, C, {}).map(x => x.fila.q).join() === 'osmn63', 'OSM nativo: las placas Stolpersteine y las placas sueltas no entran (son una persona, no un lugar para visitar); un monumento de verdad sí', nativos(S, C, {}).map(x => x.fila.nombre));
+  // Etapa 3 · «incluir» también vale para lo que solo está en OpenStreetMap: el mirador de Aksla (Ålesund) no tiene Wikipedia ni Wikidata y ninguna regla lo deja entrar solo
+  const { nativosForzados } = await import('../../scripts/importador/nativos.mjs');
+  const FZ = [el('n81', { name: 'Aksla', tourism: 'viewpoint', natural: 'peak' }, 46.02, 7.75), el('w82', { name: 'Jardín sin fama', leisure: 'garden', opening_hours: 'Mo-Su 09:00-17:00' }, 46.021, 7.751), el('n83', { name: 'Otra cosa', tourism: 'attraction' }, 46.022, 7.752)];
+  const fz = nativosForzados(FZ, { osmn81: 'colina@20', osmw82: 'parque', osmn99: 'parque' }, C);
+  t(nativos(FZ, C, {}).length === 0, 'OSM nativo: sin pedirlo, un mirador, un jardín y una atracción sin Wikipedia ni Wikidata no entran', nativos(FZ, C, {}).map(x => x.fila.nombre));
+  t(fz.length === 2 && fz[0].fila.q === 'osmn81' && fz[0].tipo === 'colina' && fz[0].fila.sl === 20 && fz[1].fila.q === 'osmw82' && fz[1].tipo === 'parque' && fz[1].fila.sl === 10 && fz.every(x => x.nativo && x.forzado && x.tags && x.fila.nombre), 'OSM nativo: con «incluir» entra lo pedido (con su tipo y sus puntos: 10 si no se dicen) aunque ninguna regla lo reconozca; un número que no está no hace nada', fz.map(x => [x.fila.q, x.tipo, x.fila.sl]));
+  t(nativosForzados(FZ, { osmn81: 'nave' }, C).length === 0 && nativosForzados(null, { osmn81: 'colina' }, C).length === 0 && nativosForzados(FZ, undefined, C).length === 0 && nativosForzados(FZ, { Q5: 'parque' }, C).length === 0, 'OSM nativo: un tipo que no existe, datos vacíos, nada pedido o un número de Wikidata no traen nada');
+  t(fz[0].fila.etiqueta === 'Cima' && fz[1].fila.etiqueta === 'Jardín', 'OSM nativo: lo pedido a mano dice qué es como cualquier otro (cima, jardín)', fz.map(x => x.fila.etiqueta));
   t(nativos([el('n31', { name: 'Κυδωνία', 'name:en': 'Kydonia', tourism: 'attraction', wikidata: 'Q31' }, 46.02, 7.75)], C, {})[0].fila.nombre === 'Kydonia', 'OSM nativo: un nombre en otro alfabeto se cambia por el inglés si lo hay');
   t(nativos([el('n32', { name: 'Κυδωνία', tourism: 'attraction', wikidata: 'Q32' }, 46.02, 7.75)], C, {})[0].fila.nombre === 'Κυδωνία' && nativos([el('n33', { name: 'Riffelsee', 'name:en': 'Riffel Lake', tourism: 'attraction', wikidata: 'Q33' }, 46.02, 7.75)], C, {})[0].fila.nombre === 'Riffelsee', 'OSM nativo: sin inglés, o si el nombre del lugar ya está en alfabeto latino, queda el del lugar');
   const V = [el('n41', { name: 'La petite Venise', tourism: 'attraction', wikipedia: 'fr:Petite Venise', wikidata: 'Q41' }, 46.0200, 7.7500), el('n42', { name: 'La petite Venise', tourism: 'viewpoint', wikipedia: 'fr:Petite Venise' }, 46.0220, 7.7510)];   // a unos 240 m

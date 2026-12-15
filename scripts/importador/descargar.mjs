@@ -261,7 +261,7 @@ async function osm(ciudades) {
   }
 }
 // Lugares con nombre de OpenStreetMap (etapa 1 del catálogo): para las ciudades chicas donde Wikidata no alcanza. No depende de lo que se haya elegido de Wikidata.
-const ETIQUETAS_NATIVOS = [...ETIQUETAS, 'name:es', 'name:en', 'wikidata', 'heritage', 'natural', 'man_made', 'water', 'religion'];
+const ETIQUETAS_NATIVOS = [...ETIQUETAS, 'name:es', 'name:en', 'wikidata', 'heritage', 'natural', 'man_made', 'water', 'religion', 'memorial'];   // memorial (etapa 3): para dejar afuera las placas Stolpersteine
 async function osmn(ciudades) {
   console.log('=== OpenStreetMap: lugares con nombre de', ciudades.length, 'ciudades chicas');
   const total = Date.now() + 14 * 60 * 1000;   // en total no más de 14 minutos

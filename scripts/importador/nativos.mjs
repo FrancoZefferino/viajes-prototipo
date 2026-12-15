@@ -2,7 +2,7 @@
 // Wikidata solo conoce los lugares con artículo en varios idiomas; en un pueblo turístico eso deja 3 u 8 lugares. OpenStreetMap tiene muchos más con nombre,
 // pero sin una medida de fama: acá se eligen por lo que dicen sus etiquetas (Wikipedia, Wikidata, patrimonio, turismo) y solo se usan para completar el mínimo
 // de la ciudad, después de lo de Wikidata. No usa internet (la consulta la hace descargar.mjs): sirve y se prueba sobre los archivos de raw/.
-import { normalizar, metros, contiene } from './armar.mjs';
+import { normalizar, metros, contiene, TIPOS } from './armar.mjs';
 
 // clave, valor, tipo de Belanco, cómo se llama en una frase, puntos propios (cuánto dice por sí sola esa etiqueta; 3 alcanza para entrar)
 // El orden manda: si un elemento tiene varias etiquetas, gana la primera regla que coincide.
@@ -38,6 +38,10 @@ const CULTO = (t, etiqueta) => {
 const ALOJAMIENTO = ['hotel', 'hostel', 'motel', 'guest_house', 'apartment', 'chalet', 'resort', 'camp_site', 'caravan_site'];
 // Las estaciones del vía crucis son un solo recorrido: cada capilla suelta es ruido en una lista de lugares.
 const ESTACIONES = /kreuzweg|v[ií]a\s*crucis|chemin\s+de\s+croix|stations?\s+of\s+the\s+cross/i;
+// Etapa 3 · Las placas Stolpersteine («piedras de tropiezo», una por persona) y las placas sueltas no son un lugar para visitar: en Noruega traen Wikidata y en Alemania una
+// Wikipedia que apunta a la lista de piedras, y sin esta regla entrarían de a decenas con muchos puntos.
+const PIEDRAS = /stolperstein|snublestein|snubbelsten|struikelsteen|pietre\s+d.inciampo|pierres?\s+d.achoppement|stumbling\s*stone/i;
+const esPiedra = t => ['stolperstein', 'plaque'].includes(t.memorial) || PIEDRAS.test([t.name, t.website, t.wikipedia, t['name:es'], t['name:en']].filter(Boolean).join(' '));
 
 // { tipo, etiqueta, base } del primer rasgo que coincide, o null si no es un lugar para visitar (hotel, tienda, nada).
 export function tipoOsm(t = {}) {
@@ -70,7 +74,7 @@ export function nativos(items, ciudad, { qs = new Set(), ya = [], excluir = [] }
   const fuera = new Set(excluir), cands = [];
   for (const it of items || []) {
     const t = it.t || {}, nombre = nombreDe(t);
-    if (nombre.length < 3 || ESTACIONES.test(nombre) || !Number.isFinite(it.lat) || !Number.isFinite(it.lng)) continue;
+    if (nombre.length < 3 || ESTACIONES.test(nombre) || esPiedra(t) || !Number.isFinite(it.lat) || !Number.isFinite(it.lng)) continue;
     const r = tipoOsm(t), puntos = puntosOsm(t); if (!r || puntos < 3) continue;
     const q = /^Q\d+$/.test(t.wikidata || '') ? t.wikidata : null, clave = 'osm' + it.k;
     if (fuera.has(clave) || (q && (fuera.has(q) || qs.has(q)))) continue;
@@ -83,6 +87,23 @@ export function nativos(items, ciudad, { qs = new Set(), ya = [], excluir = [] }
   for (const x of cands) {
     if (ya.some(y => mismoLugar(x.fila, y, 200)) || out.some(y => mismoLugar(x.fila, y.fila, 200))) continue;
     out.push(x);
+  }
+  return out;
+}
+
+// Etapa 3 · «incluir» (ciudades.mjs) también vale para lo que solo está en OpenStreetMap, sin Wikipedia ni Wikidata (el mirador de Aksla en Ålesund): { osmn123: 'colina@20', osmw45: 'parque' }.
+// El tipo puede llevar «@puntos» (cuánto pesa frente a lo de Wikidata, que usa sus idiomas de Wikipedia; 10 si no se dice). Entran siempre, salvo que también estén en «excluir».
+// Devuelve [{ fila, tipo, nativo: true, forzado: true, tags, puntos }] en el orden del archivo; lo que no está en los datos bajados, o con un tipo que no existe, no trae nada.
+export function nativosForzados(items, incluir, ciudad) {
+  const out = [];
+  if (!incluir || typeof incluir !== 'object') return out;
+  for (const it of items || []) {
+    const clave = 'osm' + it.k, pedido = incluir[clave]; if (!pedido) continue;
+    const [tipo, p] = String(pedido).split('@'); if (!TIPOS[tipo]) continue;
+    const t = it.t || {}, nombre = nombreDe(t);
+    if (nombre.length < 2 || !Number.isFinite(it.lat) || !Number.isFinite(it.lng)) continue;
+    const puntos = +p > 0 ? +p : 10, r = tipoOsm(t), en = /^en:(.+)$/.exec(t.wikipedia || '');
+    out.push({ fila: { q: clave, nombre, desEs: null, desEn: null, lat: +it.lat.toFixed(5), lng: +it.lng.toFixed(5), sl: puntos, en: en ? en[1] : null, es: null, img: null, clases: [], etiqueta: r ? r.etiqueta : TIPOS[tipo].nombre }, tipo, nativo: true, forzado: true, tags: t, puntos });
   }
   return out;
 }
