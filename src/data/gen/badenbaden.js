@@ -4,7 +4,6 @@ export const GEN = [
 ["Q82314","monumento","Schloss Hohenbaden","Hohenbaden_Castle",48.77667,8.24444,"09:30","17:30",[],75,10,"Castillo de ladera en Baden-Baden.","hpv"],
 ["Q561944","museo","Museo Fabergé","Fabergé_Museum",48.7621,8.2434,"11:00","18:00",[],90,11,"Museo de Baden-Baden.","pv"],
 ["Q897215","monumento","Kloster Lichtenthal","Lichtenthal_Abbey",48.745,8.25616,"09:00","18:00",[],30,0,"Abadía en Baden-Baden.","hpv"],
-["Q1980382","monumento","Neues Schloss","New_Castle_(Baden-Baden)",48.7644,8.24167,"09:30","17:30",[],75,10,"Castillo en Baden-Baden.","hpv"],
 ["Q1479961","museo","Museum Frieder Burda",null,48.7579,8.23803,"10:00","18:00",[1],90,11,"Museo de arte en Baden-Baden.","pv"],
 ["Q176342","monumento","Festspielhaus Baden-Baden","Festspielhaus_Baden-Baden",48.7669,8.23229,"09:00","19:00",[],30,0,"Sala de conciertos y de ópera de Baden-Baden, Alemania.","hspv"],
 ["Q316770","parque","Lichtentaler Allee","Lichtentaler_Allee",48.7597,8.23871,"07:00","21:00",[],60,0,"Parque en Baden-Baden.","hpv"],

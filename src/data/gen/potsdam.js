@@ -14,7 +14,6 @@ export const GEN = [
 ["Q674963","monumento","Palacio de Charlottenhof","Charlottenhof_Palace",52.3955,13.0259,"09:30","17:30",[],75,9,"Palacio en Potsdam.","hpv"],
 ["Q573662","monumento","Palacio de mármol","Marmorpalais",52.41267,13.06975,"10:00","16:00",[1],75,9,"Château en Potsdam.","pv"],
 ["Q695045","monumento","Puerta de Brandeburgo","Brandenburg_Gate_(Potsdam)",52.3995,13.048,"00:00","23:59",[],15,0,"Arco de triunfo en Potsdam.","hpv"],
-["Q526909","monumento","Jagdschloss Glienicke","Jagdschloss_Glienicke",52.4108,13.0989,"09:30","17:30",[],75,9,"Château en Potsdam.","hpv"],
 ["Q819742","monumento","Friedenskirche","Church_of_Peace,_Potsdam",52.40097,13.04341,"09:00","18:00",[],30,0,"Iglesia en Potsdam.","hpv"],
 ["Q314088","monumento","Iglesia de la Guarnición","Garrison_Church,_Potsdam",52.3958,13.0536,"09:00","18:00",[],30,5,"Iglesia castrense en Potsdam.","hpv"],
 ["Q573737","monumento","Iglesia de San Nicolás","St._Nicholas_Church,_Potsdam",52.3963,13.0608,"11:00","19:00",[],30,0,"Potsdam.","pv"],
