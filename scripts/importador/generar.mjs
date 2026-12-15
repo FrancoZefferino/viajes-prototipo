@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { CIUDADES, monedaDe } from './ciudades.mjs';
 import { elegir, fusionar, aFila, tipoDe, aplicarCoord, TIPOS } from './armar.mjs';
-import { nativos } from './nativos.mjs';
+import { nativos, nativosForzados } from './nativos.mjs';
 import { COTIZACION } from '../../src/data/monedas.js';
 
 const arg = (n, def) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : def; };
@@ -31,9 +31,13 @@ for (const c of CIUDADES.filter(x => !quiero.length || quiero.includes(x.id))) {
   // Las ciudades grandes se completan hasta el tope (120) con lo que quedó apenas debajo del piso de idiomas; las chicas, hasta 30 como mínimo.
   // (Se piden de más porque después se sacan los que ya estaban escritos a mano.)
   const minimo = c.tope >= 100 ? c.tope + mano.length : Math.max(0, (c.minimo ?? MINIMO_CIUDAD_CHICA) - mano.length);   // minimo: los pueblos no se rellenan hasta 30
-  let todos = elegir(filas, c, clases, { minimo, hay: 0, excluir: c.excluir, incluir: c.incluir });   // primero todos los candidatos
   // Ciudades chicas (osmn: true) donde Wikidata no llega al mínimo: se completa con lugares con nombre de OpenStreetMap (raw/<id>.osmn.json), de más a menos puntos.
   const natCand = c.osmn && existsSync(`${RAW}/${c.id}.osmn.json`) ? leer(`${c.id}.osmn.json`) : [];
+  // «incluir» también vale para lo que solo está en OpenStreetMap (etapa 3): entra como cualquier lugar pedido a mano, con los puntos que se le dieron (10 si no se dice).
+  const forzados = nativosForzados(natCand, c.incluir, ciudad).filter(x => !(c.excluir || []).includes(x.fila.q));
+  const incluirTodo = { ...(c.incluir || {}), ...Object.fromEntries(forzados.map(x => [x.fila.q, x.tipo])) };
+  let todos = elegir([...filas, ...forzados.map(x => x.fila)], c, clases, { minimo, hay: 0, excluir: c.excluir, incluir: incluirTodo });   // primero todos los candidatos
+  for (const x of todos) if (forzados.some(f => f.fila.q === x.fila.q)) { x.nativo = true; osm[x.fila.q] = [{ t: forzados.find(f => f.fila.q === x.fila.q).tags, lat: x.fila.lat, lng: x.fila.lng }]; }
   const natElegidos = natCand.length && todos.length < minimo
     ? nativos(natCand, c, { qs: new Set(todos.map(x => x.fila.q)), ya: todos.map(x => x.fila), excluir: c.excluir }).slice(0, minimo - todos.length) : [];
   for (const x of natElegidos) osm[x.fila.q] = [{ t: x.tags, lat: x.fila.lat, lng: x.fila.lng }];

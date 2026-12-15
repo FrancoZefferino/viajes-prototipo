@@ -43,7 +43,21 @@ export const TZ = { paris: 'Europe/Paris', roma: 'Europe/Rome', londres: 'Europe
   marbella: 'Europe/Madrid', zaragoza: 'Europe/Madrid', tarragona: 'Europe/Madrid', ibiza: 'Europe/Madrid',
   dusseldorf: 'Europe/Berlin', stuttgart: 'Europe/Berlin', bremen: 'Europe/Berlin', leipzig: 'Europe/Berlin',
   rothenburg: 'Europe/Berlin', fussen: 'Europe/Berlin', garmisch: 'Europe/Berlin', delft: 'Europe/Amsterdam',
-  giethoorn: 'Europe/Amsterdam', ohrid: 'Europe/Skopje' };
+  giethoorn: 'Europe/Amsterdam', ohrid: 'Europe/Skopje',
+  // Etapa 3 · 50 ciudades más
+  alesund: 'Europe/Oslo', tromso: 'Europe/Oslo', stavanger: 'Europe/Oslo', trondheim: 'Europe/Oslo',
+  flam: 'Europe/Oslo', gotemburgo: 'Europe/Stockholm', malmo: 'Europe/Stockholm', uppsala: 'Europe/Stockholm',
+  visby: 'Europe/Stockholm', aarhus: 'Europe/Copenhagen', odense: 'Europe/Copenhagen', roskilde: 'Europe/Copenhagen',
+  turku: 'Europe/Helsinki', rovaniemi: 'Europe/Helsinki', tampere: 'Europe/Helsinki', akureyri: 'Atlantic/Reykjavik',
+  vik: 'Atlantic/Reykjavik', killarney: 'Europe/Dublin', galway: 'Europe/Dublin', cork: 'Europe/Dublin',
+  kilkenny: 'Europe/Dublin', belfast: 'Europe/London', york: 'Europe/London', brighton: 'Europe/London',
+  canterbury: 'Europe/London', windsor: 'Europe/London', stratford: 'Europe/London', cardiff: 'Europe/London',
+  inverness: 'Europe/London', standrews: 'Europe/London', stirling: 'Europe/London', jurmala: 'Europe/Riga',
+  lovaina: 'Europe/Brussels', lubeck: 'Europe/Berlin', potsdam: 'Europe/Berlin', friburgo: 'Europe/Berlin',
+  bamberg: 'Europe/Berlin', ratisbona: 'Europe/Berlin', wurzburgo: 'Europe/Berlin', aquisgran: 'Europe/Berlin',
+  treveris: 'Europe/Berlin', badenbaden: 'Europe/Berlin', graz: 'Europe/Vienna', linz: 'Europe/Vienna',
+  melk: 'Europe/Vienna', zellamsee: 'Europe/Vienna', tartu: 'Europe/Tallinn', grindelwald: 'Europe/Zurich',
+  lauterbrunnen: 'Europe/Zurich', montreux: 'Europe/Zurich' };
 export const tzOf = city => TZ[city] || null;
 const pad = n => String(n).padStart(2, '0');
 const DTF = {};

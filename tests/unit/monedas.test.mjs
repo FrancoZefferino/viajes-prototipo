@@ -60,12 +60,15 @@ t(mE === '€ 9,00' && mL === '£ 45,50' && mK === 'Kč 250,00', 'B2: …y Roma,
 // ---------------------------------------------------------------- C · las ciudades
 const NOEURO = { londres: 'GBP', edimburgo: 'GBP', praga: 'CZK', budapest: 'HUF', estambul: 'TRY', copenhague: 'DKK', estocolmo: 'SEK', cracovia: 'PLN', varsovia: 'PLN', gdansk: 'PLN', bergen: 'NOK', oslo: 'NOK', reikiavik: 'ISK', lucerna: 'CHF', zurich: 'CHF', bucarest: 'RON', sarajevo: 'BAM',
   oxford: 'GBP', glasgow: 'GBP', bath: 'GBP', manchester: 'GBP', liverpool: 'GBP', cambridge: 'GBP', interlaken: 'CHF', ginebra: 'CHF', zermatt: 'CHF', berna: 'CHF', basilea: 'CHF', tirana: 'ALL', belgrado: 'RSD',
-  mostar: 'BAM', ohrid: 'MKD' };   // las de la etapa 1 del catálogo van después, y al final las de la etapa 2 (Mostar y Ohrid)
+  mostar: 'BAM', ohrid: 'MKD',   // las de la etapa 1 del catálogo van después, y al final las de la etapa 2 (Mostar y Ohrid)
+  // etapa 3 del catálogo (27 ciudades que no usan euro)
+  alesund: 'NOK', tromso: 'NOK', stavanger: 'NOK', trondheim: 'NOK', flam: 'NOK', gotemburgo: 'SEK', malmo: 'SEK', uppsala: 'SEK', visby: 'SEK', aarhus: 'DKK', odense: 'DKK', roskilde: 'DKK', akureyri: 'ISK', vik: 'ISK',
+  belfast: 'GBP', york: 'GBP', brighton: 'GBP', canterbury: 'GBP', windsor: 'GBP', stratford: 'GBP', cardiff: 'GBP', inverness: 'GBP', standrews: 'GBP', stirling: 'GBP', grindelwald: 'CHF', lauterbrunnen: 'CHF', montreux: 'CHF' };
 const listas = CITIES.filter(c => c.ready);
 const isoDe = c => (M.isoOf ? M.isoOf(c.cur, null) : null);
 t(listas.length === CAT.ciudades, `C0: (control) hay ${CAT.ciudades} ciudades listas`, listas.length);
-t(Object.entries(NOEURO).every(([id, iso]) => isoDe(getCity(id)) === iso), 'C1: las 17 ciudades que no usan euro tienen su moneda (14 pasan de € a la suya: Budapest, Estambul, Copenhague, Estocolmo, Cracovia, Varsovia, Gdansk, Bergen, Oslo, Reikiavik, Lucerna, Zúrich, Bucarest, Sarajevo)', Object.entries(NOEURO).filter(([id, iso]) => isoDe(getCity(id)) !== iso).map(([id]) => id + ':' + getCity(id).cur));
-t(listas.filter(c => !NOEURO[c.id]).every(c => c.cur === '€'), 'C2: las otras 46 siguen en euros', listas.filter(c => !NOEURO[c.id] && c.cur !== '€').map(c => c.id + ':' + c.cur));
+t(Object.entries(NOEURO).every(([id, iso]) => isoDe(getCity(id)) === iso), `C1: las ${Object.keys(NOEURO).length} ciudades que no usan euro tienen su moneda (la cantidad sale de la lista de arriba, no se escribe a mano)`, Object.entries(NOEURO).filter(([id, iso]) => isoDe(getCity(id)) !== iso).map(([id]) => id + ':' + getCity(id).cur));
+t(listas.filter(c => !NOEURO[c.id]).every(c => c.cur === '€'), `C2: las otras ${listas.filter(c => !NOEURO[c.id]).length} siguen en euros`, listas.filter(c => !NOEURO[c.id] && c.cur !== '€').map(c => c.id + ':' + c.cur));
 t(listas.every(c => M.tokenOf && M.tokenOf(isoDe(c)) === c.cur), 'C3: la moneda de cada ciudad está escrita como la tabla manda (símbolo de siempre o código ISO)');
 t(getCity('londres').cur === '£' && getCity('edimburgo').cur === '£' && getCity('praga').cur === 'Kč' && getCity('londres').fx === 0.85 && getCity('praga').fx === 25, 'C4: Londres, Edimburgo y Praga no cambian (ni su símbolo ni su factor)');
 t(Object.entries(NOEURO).filter(([id]) => !['londres', 'edimburgo', 'praga'].includes(id)).every(([id, iso]) => C.tasas && getCity(id).fx === C.tasas[iso]), 'C5: el factor de cada ciudad nueva es la cotización de referencia de su moneda (para precios de referencia en la moneda local)');
