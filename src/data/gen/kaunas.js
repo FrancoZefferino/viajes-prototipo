@@ -2,7 +2,6 @@
 // Fuentes: Wikidata (dominio público, CC0) y, para algunos horarios y entradas, OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL).
 export const GEN = [
 ["Q2468497","monumento","Castillo de Kaunas","Kaunas_Castle",54.89889,23.885,"10:00","17:00",[0,1],75,6,"Castillo en Kaunas.","pv"],
-["Q2478089","monumento","Fortaleza de Kaunas","Kaunas_Fortress",54.8989,23.8854,"09:30","17:30",[],75,6,"Complejo arquitectónico en Lituania.","hpv"],
 ["Q1686988","monumento","Catedral Basílica de San Pedro y San Pablo","Kaunas_Archcathedral_Basilica",54.897,23.889,"09:00","18:00",[],30,0,"Catedral en Kaunas.","hpv"],
 ["Q3266986","parque","Jardín zoológico Lituano","Lithuanian_Zoo",54.90139,23.95139,"11:00","20:00",[],60,0,"Zoológico en Kaunas.","pv"],
 ["Q3444101","monumento","Kauno Švč. Mergelės Marijos Ėmimo į dangų (Vytauto Didžiojo) bažnyčia","Church_of_Vytautas_the_Great",54.89502,23.88661,"09:00","18:00",[],30,0,"Iglesia en Kaunas.","hpv"],

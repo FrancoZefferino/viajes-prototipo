@@ -119,4 +119,37 @@ const B = (q, o = {}) => ({ q: v('http://www.wikidata.org/entity/' + q), ...Obje
   t(posiblesRepetidos([F('osmn1', 'monumento', 'Iglesia', 45.0, 13.0), F('osmw2', 'monumento', 'Kirche', 45.00001, 13.0)]).length === 1, 'repetidos: dos de OpenStreetMap en el mismo punto se avisan');
 }
 
+// ---------- dos lugares de pago de la misma categoría pegados (etapa 4: Brașov, Skopie y Kaunas traían dos entradas para el mismo edificio) ----------
+{
+  const P = (id, cat, nombre, lat, lng, precio) => [id, cat, nombre, null, lat, lng, '10:00', '18:00', [], 90, precio, 'x', 'hpv'];
+  // la Casa Sfatului y el museo que está adentro: los dos museos, los dos con entrada, a 12 m (Brașov)
+  const a = posiblesRepetidos([P('Q439345', 'museo', 'Casa Sfatului', 45.6424, 25.58888, 27), P('Q4959053', 'museo', 'Muzeul Județean de Istorie', 45.6423, 25.58881, 27)]);
+  t(a.length === 1 && a[0][2] <= 15 && /pago/.test(a[0][3]), 'repetidos: dos lugares de pago de la misma categoría a 12 m se avisan (puede ser el mismo edificio)', JSON.stringify(a.map(x => x[3])));
+  // si uno es gratis (la plaza y la fuente), no
+  t(posiblesRepetidos([P('Q1', 'monumento', 'Plaza', 45.0, 13.0, 0), P('Q2', 'monumento', 'Fuente', 45.0001, 13.0, 6)]).length === 0, 'repetidos: si uno de los dos es gratis no se avisa por esta regla');
+  // de distinta categoría (el palacio y el museo de adentro) tampoco: uno se mira por fuera y el otro por dentro
+  t(posiblesRepetidos([P('Q1', 'monumento', 'Palacio', 45.0, 13.0, 6), P('Q2', 'museo', 'Museo', 45.0001, 13.0, 10)]).length === 0, 'repetidos: de distinta categoría no se avisa por esta regla');
+  // más lejos de 30 m no
+  t(posiblesRepetidos([P('Q1', 'museo', 'Museo A', 45.0, 13.0, 10), P('Q2', 'museo', 'Museo B', 45.0004, 13.0, 10)]).length === 0, 'repetidos: a 45 m no se avisa por esta regla');
+  // justo en el borde: a 28 m sí, a 35 m no
+  t(posiblesRepetidos([P('Q1', 'museo', 'Museo A', 45.0, 13.0, 10), P('Q2', 'museo', 'Museo B', 45.00025, 13.0, 10)]).length === 1, 'repetidos: a 28 m se avisa');
+  t(posiblesRepetidos([P('Q1', 'museo', 'Museo A', 45.0, 13.0, 10), P('Q2', 'museo', 'Museo B', 45.00032, 13.0, 10)]).length === 0, 'repetidos: a 35 m no se avisa');
+  // el par de un lugar de OpenStreetMap que ya se avisó por otra regla no se repite
+  t(posiblesRepetidos([P('Q1', 'museo', 'Museo A', 45.0, 13.0, 10), P('osmn2', 'museo', 'Otro museo', 45.00005, 13.0, 10)]).length === 1, 'repetidos: un par que ya se avisa por otra regla sale una sola vez');
+}
+
+// ---------- etapa 4: ningún posible repetido sin mirar en las 37 ciudades (los mirados y conservados están en REPETIDOS_REVISADOS) ----------
+{
+  const { readFileSync } = await import('node:fs');
+  const { REPETIDOS_REVISADOS } = await import('../../scripts/importador/revisados.mjs');
+  const fx = JSON.parse(readFileSync(new URL('./fixtures/etapa-4.json', import.meta.url), 'utf8'));
+  const sin = [], usados = new Set();
+  for (const id of Object.keys(fx.ciudades)) {
+    const filas = readFileSync(new URL(`../../src/data/gen/${id}.js`, import.meta.url), 'utf8').split('\n').filter(l => l.trimStart().startsWith('["')).map(l => JSON.parse(l.trim().replace(/,$/, '')));
+    for (const [x, y] of posiblesRepetidos(filas)) { const k = [x[0], y[0]].sort().join('|'); if (REPETIDOS_REVISADOS[k]) usados.add(k); else sin.push(`${id}: ${k}`); }
+  }
+  t(Object.keys(fx.ciudades).length === 37 && sin.length === 0, 'etapa 4: ningún posible lugar repetido sin mirar en las 37 ciudades (los mirados y conservados están en REPETIDOS_REVISADOS)', sin);
+  t(Object.keys(REPETIDOS_REVISADOS).every(k => usados.has(k)), 'etapa 4: cada par de REPETIDOS_REVISADOS sigue existiendo (si ya no, se saca de la lista)', Object.keys(REPETIDOS_REVISADOS).filter(k => !usados.has(k)));
+}
+
 done();

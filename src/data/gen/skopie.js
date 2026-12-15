@@ -26,7 +26,6 @@ export const GEN = [
 ["Q1271865","museo","Čifte Hammam","Čifte_Hammam",42.00111,21.43722,"10:00","18:00",[1],90,310,"Museo de arte en Skopie.","pv"],
 ["Q65295584","museo","Museo Arqueológico de la República de Macedonia del Norte","Archaeological_Museum_of_the_Republic_of_North_Macedonia",41.99675,21.43432,"10:00","18:00",[1],90,310,"Museo en Skopie.","pv"],
 ["Q1131501","monumento","Skopje Clock Tower",null,42.00203,21.44129,"10:00","19:00",[],40,180,"Beffroi en Skopie.","hpv"],
-["Q3094685","museo","National Gallery of North Macedonia","National_Gallery_(North_Macedonia)",41.9986,21.4356,"10:00","18:00",[1],90,310,"Museo en Skopie.","hpv"],
 ["Q12911113","monumento","Tomb of the King's Daughter","Kral_Kızı_Mausoleum",42.00083,21.45139,"09:00","19:00",[],15,0,"Türbe en Skopie.","hspv"],
 ["osmr21405466","monumento","Suli An",null,42.00167,21.43776,"09:00","19:00",[],15,0,"Atracción turística en Skopie.","hspv"],
 ["Q610351","monumento","Church of the Nativity of the Theotokos, Skopje","Church_of_the_Nativity_of_the_Theotokos,_Skopje",41.99613,21.4394,"09:00","18:00",[],30,0,"Iglesia ortodoxa en Skopie.","hpv"],

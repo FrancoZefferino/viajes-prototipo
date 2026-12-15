@@ -10,7 +10,6 @@ export const GEN = [
 ["Q15868125","monumento","Cerkev sv. Petra, Piran",null,45.52854,13.56899,"09:00","18:00",[],30,0,"Iglesia filial en Piran.","hpv"],
 ["Q7963237","monumento","Piransko obzidje","Walls_of_Piran",45.52751,13.57158,"00:00","23:59",[],30,0,"Muralla en Piran.","hpv"],
 ["Q15633517","monumento","Cerkev Matere Božje od zdravja, Piran",null,45.53011,13.56339,"09:00","18:00",[],30,0,"Iglesia filial en Piran.","hpv"],
-["Q12786849","monumento","Cerkev sv. Frančiška Asiškega, Piran",null,45.52867,13.56985,"09:00","18:00",[],30,0,"Iglesia filial en Piran.","hpv"],
 ["Q121296332","parque","Akvarij Piran","Piran_Aquarium",45.52797,13.56711,"09:00","20:00",[],60,5,"Acuario público en Piran.","pv"],
 ["Q15985313","monumento","Prvomajski trg, Piran",null,45.5293,13.56605,"00:00","23:59",[],20,0,"Plaza en Piran.","hpv"],
 ["Q60362421","monumento","Tartinijev spomenik",null,45.52859,13.56836,"00:00","23:59",[],15,0,"Monumento conmemorativo en Piran.","hpv"],

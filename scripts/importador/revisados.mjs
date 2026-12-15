@@ -60,7 +60,8 @@ export const REVISADOS = {
 // Posibles lugares repetidos (posiblesRepetidos en verificar.mjs) que se miraron y son dos lugares distintos, de la etapa 4 (15/12/2026).
 // Clave: los dos números de lugar, ordenados y unidos con «|». Valor: por qué no son el mismo. Los que sí eran el mismo (Wildschloss y el Castillo Schalun en Vaduz, el monasterio de
 // Santa María en Zadar, Vila Piranesi y el acuario de Piran, el museo Astra y el museo Franz Binder en Sibiu, el Museo de la Farmacia y la Casa Hintz en Cluj-Napoca, el Museo de Arte y el
-// Palacio Barroco en Timișoara y la cervecería y el Egon Schiele Art Centrum en Český Krumlov) se sacaron de la lista (ciudades.mjs).
+// Palacio Barroco en Timișoara, la cervecería y el Egon Schiele Art Centrum en Český Krumlov, la Galería Nacional y el hammam de Daut Pasha en Skopie, el Museo de Historia y la Casa Sfatului en
+// Brașov, la iglesia de San Francisco y el monasterio de los Menores en Piran, y la «Fortaleza de Kaunas» —el anillo de fuertes— puesta en el castillo) se sacaron de la lista (ciudades.mjs).
 export const REPETIDOS_REVISADOS = {
   'Q1792561|osmn3685747206': 'Vaduz: el Kunstmuseum Liechtenstein y la Hilti Art Foundation son dos instituciones con nombre propio, una al lado de la otra',
   'Q972697|osmn4231615562': 'Vaduz: el Postmuseum y el tesoro (Schatzkammer Liechtenstein) son dos museos de la misma calle',
@@ -72,4 +73,12 @@ export const REPETIDOS_REVISADOS = {
   'osmw1249103228|osmw1249103229': 'Piran: Marija Snežna (Madonna della Neve) y Marija Tolažnica (Madonna della Consolazione) son dos iglesias, con páginas de Wikipedia distintas',
   'Q179523|osmw35273660': 'Poznań: la Plaza Mayor y el Museo Militar de Gran Polonia (en una de sus casas) son dos lugares',
   'Q19558397|osmn3124544659': 'Český Krumlov: el ayuntamiento y el Museo del Derecho de Tortura son dos lugares de la misma plaza',
+  'Q12639210|Q2986837': 'Zagreb: la torre Lotrščak (fortaleza del siglo XIII) y el palacio Dverce son dos edificios, cada uno con su número de Wikidata y su ficha',
+  'osmn2418992321|osmn4324965014': 'Zadar: el Museo del Vidrio Antiguo y el Museo de las Ilusiones son dos museos con sitio web y horario propios (OpenStreetMap)',
+  'Q12284656|osmw313311224': 'Plovdiv: la Casa Lamartine y la Casa Klianti son dos casas museo del casco antiguo (la Klianti tiene su propio número de Wikidata, Q50073497, y su página de Old Plovdiv)',
+  'Q26046109|Q26260744': 'Plovdiv: el odeón romano y la biblioteca de Filipópolis son dos ruinas distintas (Wikidata: «odeón romano antiguo» y «biblioteca»)',
+  'osmw205197318|osmw205197320': 'Plovdiv: la Casa Georgiadi y la Casa Nedkovich son dos casas museo, cada una con su número de Wikidata (Q29961275 y Q61412843)',
+  'Q1501330|Q637043': 'Plovdiv: el Museo Regional de Historia (con la coordenada de OpenStreetMap, ver arriba) y el Museo Arqueológico son dos museos distintos',
+  'osmn2634652195|osmn2634652318': 'Brașov: el Museo de Arte (Q18544238) y el Museo de Etnografía (Q1221305) son dos museos, cada uno con su sitio web',
+  'osmn3413993784|osmn457951415': 'Pécs: el Museo de la Minería del Mecsek (Q1175250) y el Museo Vasarely (Q1426026) son dos museos con página propia',
 };

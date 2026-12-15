@@ -111,8 +111,9 @@ export function otraCiudad(descripcion, todas = [], propias = []) {
 // Posibles lugares repetidos dentro de una ciudad (filas de src/data/gen: [id, cat, nombre, wiki, lat, lng, …]). Un lugar de OpenStreetMap («osm…») que repite a otro suele estar a pocos metros
 // (el castillo de Wikidata y el «mirador» de OpenStreetMap que es la misma ruina; el palacio y el museo que tiene adentro) o tener el mismo nombre en otro idioma a menos de 60 m (dos palabras de 4 o más
 // letras en común: «samostan» y «marije»); y la misma página de Wikipedia en dos filas es el mismo lugar, esté donde esté. Dos de Wikidata cercanos NO se avisan (cada número es un lugar: la plaza y su
-// monumento). Devuelve [[fila, fila, metros, motivo]…] para MIRAR a mano, no decide: los pares mirados y conservados van a REPETIDOS_REVISADOS (revisados.mjs).
-export function posiblesRepetidos(filas, { cerca = 20, parecidos = 60 } = {}) {
+// monumento); salvo dos de la misma categoría, los dos con entrada de pago, a 30 m o menos (la Casa Sfatului y el museo que está adentro, Brașov; el hammam y la galería nacional, Skopie): dos entradas para
+// el mismo edificio. Devuelve [[fila, fila, metros, motivo]…] para MIRAR a mano, no decide: los pares mirados y conservados van a REPETIDOS_REVISADOS (revisados.mjs).
+export function posiblesRepetidos(filas, { cerca = 20, parecidos = 60, pago = 30 } = {}) {
   const palabras = n => new Set(normalizar(n).split(' ').filter(p => p.length >= 4));
   const nativo = f => /^osm/.test(String(f[0])), out = [];
   for (let i = 0; i < filas.length; i++) for (let j = i + 1; j < filas.length; j++) {
@@ -123,6 +124,7 @@ export function posiblesRepetidos(filas, { cerca = 20, parecidos = 60 } = {}) {
       if (d <= cerca) motivo = `a ${d} m uno del otro (uno es de OpenStreetMap)`;
       else if (d <= parecidos) { const pa = palabras(a[2]), comunes = [...palabras(b[2])].filter(p => pa.has(p)); if (comunes.length >= 2) motivo = `a ${d} m y con «${comunes.join('» y «')}» en el nombre`; }
     }
+    if (!motivo && a[1] === b[1] && a[10] > 0 && b[10] > 0 && d <= pago) motivo = `a ${d} m, los dos de pago y de la misma categoría (¿el mismo edificio con dos entradas?)`;
     if (motivo) out.push([a, b, d, motivo]);
   }
   return out;

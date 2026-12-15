@@ -29,7 +29,6 @@ export const GEN = [
 ["Q575341","monumento","Biserica „Sfânta Treime” Șchei - Pe Tocile din Brașov","Tocile_Church",45.63136,25.57528,"09:00","18:00",[],30,0,"Iglesia en Brașov.","hpv"],
 ["Q849071","monumento","Biserica evanghelică maghiară Blumăna",null,45.646,25.5966,"09:00","18:00",[],30,0,"Iglesia luterana en Brașov.","hpv"],
 ["Q41179355","museo","Muzeul Civilizației Urbane Brașov","Museum_of_Urban_Civilization",45.64154,25.58914,"10:00","18:00",[1],90,27,"Museo etnográfico en Brașov.","hpv"],
-["Q4959053","museo","Muzeul Județean de Istorie Brașov","Brașov_County_Museum_of_History",45.6423,25.58881,"10:00","18:00",[1],90,27,"Museo de historia en Brașov.","hpv"],
 ["Q12741353","monumento","Statuia lui Johannes Honterus",null,45.64077,25.58778,"00:00","23:59",[],15,0,"Monumento en Brașov.","hpv"],
 ["Q997089","monumento","Turnul Alb din Brașov",null,45.6429,25.5866,"10:00","19:00",[],40,16,"Torre en Brașov.","hpv"],
 ];
