@@ -6,7 +6,7 @@ export const GEN = [
 ["Q1329563","museo","Museo Nacional de Breslavia","National_Museum_in_Wrocław",51.111,17.0475,"10:30","16:00",[1],90,27,"Museo de arte en Breslavia.","pv"],
 ["Q1753248","museo","Panorama de Racławice","Racławice_Panorama",51.11014,17.04458,"09:00","16:00",[],90,27,"Cuadro de Wojciech Kossak.","pv"],
 ["Q2657474","monumento","Ostrów Tumski we Wrocławiu","Cathedral_Island,_Wrocław",51.1154,17.0443,"00:00","23:59",[],90,0,"Casco antiguo en Breslavia.","hpv"],
-["Q220237","parque","Ogród Zoologiczny we Wrocławiu","Wrocław_Zoo",51.10471,17.07075,"07:00","21:00",[],60,13,"Zoológico en Breslavia.","hpv"],
+["Q220237","parque","Ogród Zoologiczny we Wrocławiu","Wrocław_Zoo",51.10471,17.07075,"09:00","18:00",[],180,59,"Zoológico en Breslavia.","hpv"],
 ["Q910225","monumento","Ayuntamiento de Breslavia","Wrocław_Town_Hall",51.10961,17.03182,"10:00","17:00",[1,2],75,24,"Ratusz en Breslavia.","pv"],
 ["Q1330584","monumento","Basílica de Santa Isabel de Hungría","St._Elizabeth's_Church,_Wrocław",51.11167,17.03028,"09:00","18:00",[],30,0,"Iglesia en Breslavia.","hpv"],
 ["Q1548947","monumento","Mercado de Wrocław","Market_Square,_Wrocław",51.10944,17.03194,"00:00","23:59",[],20,0,"Plaza de mercado en Breslavia.","hpv"],
