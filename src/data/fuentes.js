@@ -20,6 +20,8 @@ export const FUENTES = {
   ...dia('2026-12-14', 'positano matera mostar mikonos heraclion avinon toulouse carcasona aixenprovence amberes antibes saintmalo montsaintmichel ruan nantes lille montpellier lucca padua ravena perugia asis sangimignano alberobello lecce siracusa laspezia monterosso portofino coimbra lagos faro evora cascais cadiz alicante marbella zaragoza tarragona ibiza dusseldorf stuttgart bremen leipzig rothenburg fussen garmisch delft giethoorn ohrid'),
   // Etapa 3 del catálogo: 50 ciudades más, de Ålesund a Montreux (mismos datos abiertos, bajados el 14/12/2026)
   ...dia('2026-12-14', 'alesund tromso stavanger trondheim flam gotemburgo malmo uppsala visby aarhus odense roskilde turku rovaniemi tampere akureyri vik killarney galway cork kilkenny belfast york brighton canterbury windsor stratford cardiff inverness standrews stirling jurmala lovaina lubeck potsdam friburgo bamberg ratisbona wurzburgo aquisgran treveris badenbaden graz linz melk zellamsee tartu grindelwald lauterbrunnen montreux'),
+  // Etapa 4 del catálogo: 37 ciudades más, de Lausana a Kaunas, hasta llegar a 250 (mismos datos abiertos, bajados el 15/12/2026)
+  ...dia('2026-12-15', 'lausana lugano stmoritz vaduz sanmarino bled piran maribor zagreb zadar rovinj pula hvar sibenik budva cetinje skopie prizren berat gjirokaster saranda plovdiv velikotarnovo brasov sibiu sighisoara clujnapoca timisoara breslavia poznan zakopane ceskykrumlov karlovyvary kutnahora eger pecs kaunas'),
 };
 
 // CAMBIO (v58.7, incidencia B12): las 14 ciudades que pasaron a su propia moneda. Guarda el cambio con el que se pasaron a esa moneda los precios ESTIMADOS por tipo de lugar

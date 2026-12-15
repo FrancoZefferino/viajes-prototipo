@@ -39,7 +39,11 @@ MONEDA_DE = {'londres': '£', 'edimburgo': '£', 'budapest': 'HUF', 'estambul': 
             'alesund': 'NOK', 'tromso': 'NOK', 'stavanger': 'NOK', 'trondheim': 'NOK', 'flam': 'NOK',
             'gotemburgo': 'SEK', 'malmo': 'SEK', 'uppsala': 'SEK', 'visby': 'SEK', 'aarhus': 'DKK', 'odense': 'DKK', 'roskilde': 'DKK', 'akureyri': 'ISK', 'vik': 'ISK',
             'belfast': '£', 'york': '£', 'brighton': '£', 'canterbury': '£', 'windsor': '£', 'stratford': '£', 'cardiff': '£', 'inverness': '£', 'standrews': '£', 'stirling': '£',
-            'grindelwald': 'CHF', 'lauterbrunnen': 'CHF', 'montreux': 'CHF'}
+            'grindelwald': 'CHF', 'lauterbrunnen': 'CHF', 'montreux': 'CHF',
+            # etapa 4 (v58.12): las 21 ciudades fuera del euro (franco suizo, denar, lek, leu, esloti, corona checa y forinto; las otras 16 van en euros)
+            'lausana': 'CHF', 'lugano': 'CHF', 'stmoritz': 'CHF', 'vaduz': 'CHF', 'skopie': 'MKD', 'berat': 'ALL', 'gjirokaster': 'ALL', 'saranda': 'ALL',
+            'brasov': 'RON', 'sibiu': 'RON', 'sighisoara': 'RON', 'clujnapoca': 'RON', 'timisoara': 'RON', 'breslavia': 'PLN', 'poznan': 'PLN', 'zakopane': 'PLN',
+            'ceskykrumlov': 'Kč', 'karlovyvary': 'Kč', 'kutnahora': 'Kč', 'eger': 'HUF', 'pecs': 'HUF'}
 SIN_DECIMALES = ('HUF', 'ISK', 'ALL', 'RSD', 'MKD')
 NOMBRE = {i: n for i, n, c in LISTAS_OK}
 tiempos = {}
