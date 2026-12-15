@@ -43,11 +43,16 @@ const ESTACIONES = /kreuzweg|v[ií]a\s*crucis|chemin\s+de\s+croix|stations?\s+of
 const PIEDRAS = /stolperstein|snublestein|snubbelsten|struikelsteen|pietre\s+d.inciampo|pierres?\s+d.achoppement|stumbling\s*stone/i;
 const esPiedra = t => ['stolperstein', 'plaque'].includes(t.memorial) || PIEDRAS.test([t.name, t.website, t.wikipedia, t['name:es'], t['name:en']].filter(Boolean).join(' '));
 
+// Etapa 4 · Un «castle» de OpenStreetMap que por su nombre es un palacio (Biskupska palača en Zadar, Pałac Mielżyńskich en Poznań) se llama palacio; los fuertes, las torres y las ciudadelas
+// siguen como castillo. Palabras enteras: «Palacký» o «Palatine» no cuentan.
+const PALACIO = /(?<![\p{L}])(?:pala[cč]a|pa[łl]ac|pal[aá]c|palota|palat(?:ul)?|palazzo|palais|palast|pal[aá]cio|palace|paleis)(?![\p{L}])/iu;
+
 // { tipo, etiqueta, base } del primer rasgo que coincide, o null si no es un lugar para visitar (hotel, tienda, nada).
 export function tipoOsm(t = {}) {
   if (ALOJAMIENTO.includes(t.tourism)) return null;
   for (const [clave, valor, tipo, etiqueta, base, extra] of REGLAS) {
     if (t[clave] !== valor || (extra && !extra(t))) continue;
+    if (tipo === 'castillo' && etiqueta === 'Castillo' && PALACIO.test(t.name || '')) return { tipo: 'palacio', etiqueta: 'Palacio', base };
     return { tipo, etiqueta: tipo === 'iglesia' ? CULTO(t, etiqueta) : etiqueta, base };
   }
   return null;

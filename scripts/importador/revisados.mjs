@@ -38,4 +38,47 @@ export const REVISADOS = {
   Q457320: 'Niedermünster (Ratisbona): Wikidata anota la disolución del convento (1803); la iglesia sigue en uso (Dompfarrkirche) y las excavaciones romanas y altomedievales bajo la iglesia se visitan con reserva (tourismus.regensburg.de: document Niedermünster)',
   // etapa 3 (14/12/2026): la descripción de Wikidata nombra el cantón de Berna, no la ciudad
   Q675392: 'Mürren (Lauterbrunnen): la descripción de Wikidata dice «Oberland de Berna», que es la región del cantón de Berna, no la ciudad de Berna',
+  // etapa 4 (15/12/2026): Wikidata anota el fin de la institución, del edificio original o los daños de 2004, pero lo que se visita existe
+  Q4281383: 'Sinagoga de Maribor: Wikidata anota el fin de la sinagoga medieval (1501, la expulsión de los judíos); hoy es museo y centro cultural, abierto de lunes a viernes de 8 a 16 y con entrada (OpenStreetMap: tourism=museum, opening_hours, fee=yes; sinagogamaribor.si)',
+  Q16116808: 'Fortaleza Barone o Šubićevac (Šibenik): Wikidata anota solo el año 2000, no un derribo; la fortaleza se visita, con horario por temporada y entrada de pago (OpenStreetMap: historic=castle, opening_hours, fee=yes)',
+  Q12644027: 'Fortaleza de San Juan (Šibenik): Wikidata anota solo el año 2000, no un derribo; está en el cerro sobre el casco antiguo y OpenStreetMap la marca como fortaleza de acceso libre (historic=castle, fee=no)',
+  Q3132366: 'Iglesia del Santo Salvador (Prizren): Wikidata anota 2004, el incendio de los disturbios de marzo; la iglesia (c. 1330) se conservó y se restauró en 2010 (Blago Fund: Holy Savior Church); se ve junto a la fortaleza y el interior puede estar cerrado',
+  Q3065266: 'Iglesia de San Nicolás (Prizren): Wikidata anota 2004, el vandalismo de los disturbios; se restauró desde 2005 con apoyo de la Unión Europea (Wikipedia: Church of St. Nicholas, Prizren); Wikidata la ubicaba 1,3 km más allá y se usan las coordenadas de OpenStreetMap (Kisha e Shën Nikollës Tutiqëve); el interior puede estar cerrado',
+  Q940447: 'Catedral de San Jorge (Prizren): Wikidata anota 2004, el incendio de los disturbios de marzo; se renovó y es la catedral ortodoxa serbia en uso (Wikipedia: Cathedral of Saint George, Prizren); se ve por fuera y el acceso al interior es limitado (Lonely Planet)',
+  Q15265687: 'Catedral patriarcal de la Ascensión (Veliko Tarnovo): Wikidata anota la caída de la ciudad (1393) con la catedral medieval; el edificio actual es la reconstrucción de 1981 en la colina Tsarevets y se visita',
+  Q542499: 'Puerta de Santa Catalina (Brașov): Wikidata anota 1827, sin más detalle; la puerta medieval sigue en pie junto a la muralla y se ve y se cruza a pie (OpenStreetMap: historic=city_gate, tourism=attraction)',
+  Q481571: 'Sinagoga de la Cigüeña Blanca (Breslavia): Wikidata anota 1968, cuando dejó de ser sinagoga; se restauró (reabrió en 2010) y se visita',
+  Q2064095: 'Catedral de Poznań (basílica de San Pedro y San Pablo): Wikidata anota los daños de 1945; se reconstruyó tras la guerra y es la catedral en uso, abierta a los visitantes (OpenStreetMap: sitio web de la catedral)',
+  Q52965: 'Colegiata de Santa María Magdalena o «Fara» (Poznań): Wikidata anota 1802 como fin de la colegiata; la iglesia barroca sigue en pie, en uso y se visita',
+  // etapa 4 (15/12/2026): Wikidata ubica el lugar lejos de donde está; se usan las coordenadas de OpenStreetMap (mismo número de Wikidata o el mismo nombre)
+  Q2525093: 'Villa Favorita (Lugano): Wikidata la ubica en un punto grueso (46° exactos) a 458 m del parque; se usan las coordenadas de OpenStreetMap (leisure=park, mismo número de Wikidata)',
+  Q5529123: 'Mezquita de Gazi Mehmed Pasha (Prizren): Wikidata la ubica a 1,2 km del edificio; se usan las coordenadas de OpenStreetMap (building=mosque, mismo número de Wikidata)',
+  Q13436034: 'Monasterio de Praskvica (Budva): Wikidata lo ubica a 1,3 km del monasterio; se usan las coordenadas de OpenStreetMap (amenity=monastery, mismo número de Wikidata)',
+  Q1501330: 'Museo regional de historia (Plovdiv): Wikidata lo ubica a 690 m del museo; se usan las coordenadas de OpenStreetMap (tourism=museum, lunes a sábado de 9:30 a 18, mismo número de Wikidata)',
+};
+
+// Posibles lugares repetidos (posiblesRepetidos en verificar.mjs) que se miraron y son dos lugares distintos, de la etapa 4 (15/12/2026).
+// Clave: los dos números de lugar, ordenados y unidos con «|». Valor: por qué no son el mismo. Los que sí eran el mismo (Wildschloss y el Castillo Schalun en Vaduz, el monasterio de
+// Santa María en Zadar, Vila Piranesi y el acuario de Piran, el museo Astra y el museo Franz Binder en Sibiu, el Museo de la Farmacia y la Casa Hintz en Cluj-Napoca, el Museo de Arte y el
+// Palacio Barroco en Timișoara, la cervecería y el Egon Schiele Art Centrum en Český Krumlov, la Galería Nacional y el hammam de Daut Pasha en Skopie, el Museo de Historia y la Casa Sfatului en
+// Brașov, la iglesia de San Francisco y el monasterio de los Menores en Piran, y la «Fortaleza de Kaunas» —el anillo de fuertes— puesta en el castillo) se sacaron de la lista (ciudades.mjs).
+export const REPETIDOS_REVISADOS = {
+  'Q1792561|osmn3685747206': 'Vaduz: el Kunstmuseum Liechtenstein y la Hilti Art Foundation son dos instituciones con nombre propio, una al lado de la otra',
+  'Q972697|osmn4231615562': 'Vaduz: el Postmuseum y el tesoro (Schatzkammer Liechtenstein) son dos museos de la misma calle',
+  'Q3670091|osmn5840181054': 'San Marino: la iglesia de San Francisco y el Museo del Sello y la Moneda son dos lugares de la misma calle',
+  'Q3064968|osmn1755318129': 'San Marino: la estatua de la Libertad (en la plaza) y el Museo de Armas Modernas son dos lugares',
+  'Q37411608|osmn5840181054': 'San Marino: el Museo de la Tortura y el Museo del Sello y la Moneda son dos museos',
+  'Q15868125|osmn4137809589': 'Piran: la iglesia de San Pedro y la casa natal de Tartini son dos lugares, uno junto al otro',
+  'Q15633517|osmn707125777': 'Piran: la iglesia de Nuestra Señora de la Salud y el faro de la punta son dos lugares en el mismo extremo',
+  'osmw1249103228|osmw1249103229': 'Piran: Marija Snežna (Madonna della Neve) y Marija Tolažnica (Madonna della Consolazione) son dos iglesias, con páginas de Wikipedia distintas',
+  'Q179523|osmw35273660': 'Poznań: la Plaza Mayor y el Museo Militar de Gran Polonia (en una de sus casas) son dos lugares',
+  'Q19558397|osmn3124544659': 'Český Krumlov: el ayuntamiento y el Museo del Derecho de Tortura son dos lugares de la misma plaza',
+  'Q12639210|Q2986837': 'Zagreb: la torre Lotrščak (fortaleza del siglo XIII) y el palacio Dverce son dos edificios, cada uno con su número de Wikidata y su ficha',
+  'osmn2418992321|osmn4324965014': 'Zadar: el Museo del Vidrio Antiguo y el Museo de las Ilusiones son dos museos con sitio web y horario propios (OpenStreetMap)',
+  'Q12284656|osmw313311224': 'Plovdiv: la Casa Lamartine y la Casa Klianti son dos casas museo del casco antiguo (la Klianti tiene su propio número de Wikidata, Q50073497, y su página de Old Plovdiv)',
+  'Q26046109|Q26260744': 'Plovdiv: el odeón romano y la biblioteca de Filipópolis son dos ruinas distintas (Wikidata: «odeón romano antiguo» y «biblioteca»)',
+  'osmw205197318|osmw205197320': 'Plovdiv: la Casa Georgiadi y la Casa Nedkovich son dos casas museo, cada una con su número de Wikidata (Q29961275 y Q61412843)',
+  'Q1501330|Q637043': 'Plovdiv: el Museo Regional de Historia (con la coordenada de OpenStreetMap, ver arriba) y el Museo Arqueológico son dos museos distintos',
+  'osmn2634652195|osmn2634652318': 'Brașov: el Museo de Arte (Q18544238) y el Museo de Etnografía (Q1221305) son dos museos, cada uno con su sitio web',
+  'osmn3413993784|osmn457951415': 'Pécs: el Museo de la Minería del Mecsek (Q1175250) y el Museo Vasarely (Q1426026) son dos museos con página propia',
 };

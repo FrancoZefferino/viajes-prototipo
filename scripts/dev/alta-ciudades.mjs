@@ -17,7 +17,7 @@ const F = { cities: 'src/data/cities.js', tz: 'src/lib/tz.js', imp: 'scripts/imp
 const txt = Object.fromEntries(Object.entries(F).map(([k, f]) => [k, readFileSync(f, 'utf8')]));
 const q = s => `'${String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 const num = n => String(+n);
-const ISO = { '€': 'EUR', '£': 'GBP' };
+const ISO = { '€': 'EUR', '£': 'GBP', 'Kč': 'CZK' };   // los símbolos de siempre (monedas.js, DE_SIMBOLO); el resto se escribe con su código ISO
 
 const yaEstan = new Set([...txt.cities.matchAll(/\{ id: '([a-z]+)',/g)].map(m => m[1]));
 const nuevas = ALTAS.filter(a => !yaEstan.has(a[0]));

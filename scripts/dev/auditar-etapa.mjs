@@ -13,12 +13,12 @@ import '../../tests/unit/fakeenv.mjs';
 import { cargarTodo } from '../ciudades-fuente.mjs';
 import { cityItems } from '../../src/data/index.js';
 import { hoursState, priceState } from '../../src/lib/estado.js';
-import { compararFila, muestra, resumir, confirmadoSinFuente, esPrincipal, otraCiudad } from '../importador/verificar.mjs';
+import { compararFila, muestra, resumir, confirmadoSinFuente, esPrincipal, otraCiudad, posiblesRepetidos } from '../importador/verificar.mjs';
 import { CITIES } from '../../src/data/cities.js';
 import { elementoOsm } from '../importador/armar.mjs';
 import { revisar } from '../importador/informe-datos.mjs';
 import { metros } from '../importador/armar.mjs';
-import { REVISADOS } from '../importador/revisados.mjs';
+import { REVISADOS, REPETIDOS_REVISADOS } from '../importador/revisados.mjs';
 
 const arg = (n, def) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : def; };
 const lista = arg('lista', null);   // --lista archivo.txt: los nombres de los lugares principales de cada ciudad, para leerlos de corrido
@@ -69,10 +69,17 @@ for (const a of ALTAS) {
       else if (d.length) { dif.push([f, d]); if (principal) difP.push([f, d]); }
     }
   });
+  // posibles lugares repetidos (el mismo lugar cargado dos veces, de Wikidata y de OpenStreetMap): los mirados y conservados van a «revisadas y conservadas»
+  const repes = [];
+  for (const [x, y, d, motivo] of posiblesRepetidos(GEN)) {
+    const clave = [x[0], y[0]].sort().join('|'), texto = `posible repetido: «${x[2]}» (${x[0]}) y «${y[2]}» (${y[0]}), ${motivo}`;
+    if (REPETIDOS_REVISADOS[clave]) repes.push(`- ${nombre} · ${texto} → se deja: ${REPETIDOS_REVISADOS[clave]}`); else rarezas.push(texto);
+  }
   const wd = GEN.filter(esWd), muest = muestra(wd, 10, id), mdif = vf ? muest.filter(f => compararFila(f, vf.q[f[0]] || null, { hoy }).length).length : 0;
   nombresP.push(`${nombre} (${tipo}, ${n}): ${listaC.join(' · ')}`);
   filas.push(`| ${nombre} | ${tipo} | ${n} (${wd.length} + ${n - wd.length}) | ${pc(PH.confirmado, PH.total)} / ${pc(PH.estimado, PH.total)} / ${pc(PH.sinDato, PH.total)} | ${pc(PP.confirmado, PP.total)} / ${pc(PP.estimado, PP.total)} / ${pc(PP.sinDato, PP.total)} | ${vf ? `${dif.length} de ${comp} (${difP.length} en principales)` : 'sin verificar'} | ${vf ? `${mdif} de ${muest.length}` : '—'} | ${sinFuente.length} | ${rarezas.length} |`);
   for (const [f, d] of dif) detalle.push(`- ${nombre} · ${f[2]} (${f[0]}): ${d.map(x => x.texto).join('; ')}`);
+  revisados.push(...repes);
   for (const [f, d] of revis) revisados.push(`- ${nombre} · ${f[2]} (${f[0]}): ${d.map(x => x.texto).join('; ')} → se deja: ${REVISADOS[f[0]]}`);
   for (const x of sinFuente) detalle.push(`- ${nombre} · confirmado sin etiqueta: ${x}`);
   for (const x of rarezas) detalle.push(`- ${nombre} · para mirar: ${x}`);
@@ -89,7 +96,7 @@ const md = [
   `**Precios de entrada** (todos los que llevan precio): ${t(tot.pre)}.  `, `**Precios de entrada** (principales): ${t(tot.ppre)}.`, '',
   tot.comp ? `**Contra Wikidata en vivo:** ${tot.comp} lugares comparados (coordenadas, nombre, fin de existencia, desambiguación): ${tot.dif} con alguna diferencia (${pc(tot.dif, tot.comp)}); entre los principales ${tot.pdif} de ${tot.pcomp} (${pc(tot.pdif, tot.pcomp)}).${tot.sinVivo ? ` Ciudades sin verificar: ${tot.sinVivo}.` : ''}` : `**Contra Wikidata en vivo:** todavía sin verificar (${tot.sinVivo} ciudades).`,
   tot.mcomp ? `**Muestra de 10 lugares al azar por ciudad:** ${tot.mdif} con diferencias de ${tot.mcomp} (tasa de error ${resumir([...Array(tot.mcomp)].map((_, i) => ({ ok: i >= tot.mdif }))).tasa} %).` : '',
-  `**«Confirmado» sin la etiqueta que lo respalda:** ${tot.sinFuente} (tiene que ser 0).  `, `**Lugares con algo para mirar** (horario de madrugada, cierre antes de abrir, visita que no entra, precio roto): ${tot.raros}.`, '',
+  `**«Confirmado» sin la etiqueta que lo respalda:** ${tot.sinFuente} (tiene que ser 0).  `, `**Lugares con algo para mirar** (horario de madrugada, cierre antes de abrir, visita que no entra, precio roto, posible lugar repetido): ${tot.raros}.`, '',
   '| Ciudad | Clase | Lugares (Wikidata + OSM) | Horario de los principales: conf. / est. / sin dato | Precio de los principales: conf. / est. / sin dato | Difieren de Wikidata (todos) | Muestra de 10 con diferencias | Confirmado sin etiqueta | Para mirar |', '|---|---|---|---|---|---|---|---|---|', ...filas, '',
   '## Detalle (pendientes)', '', ...(detalle.length ? detalle : ['Nada pendiente.']), '',
   `## Revisadas y conservadas (${revisados.length})`, '', ...(revisados.length ? revisados : ['Ninguna.']), '',

@@ -1,4 +1,4 @@
-import sys, json, re, base64, subprocess, os, tempfile; sys.path.insert(0,'/tmp/h8')
+import sys, json, re, base64, subprocess, os, tempfile, time; sys.path.insert(0,'/tmp/h8')
 from h import *
 OUT='/tmp/h8/s/'
 _mk=mk; ALL=[]
@@ -235,7 +235,14 @@ with sync_playwright() as p:
         fp = tempfile.mktemp(suffix='.json'); open(fp,'w').write(json.dumps(evil))
         n1 = pg.evaluate("JSON.parse(localStorage.getItem('viajes-trips-v1')).list.length")
         pg.evaluate("App.appInfo('bak')"); pg.wait_for_timeout(200)
-        pg.set_input_files('#bkFile', fp); pg.wait_for_timeout(500); pg.evaluate("App.dlg(true)"); pg.wait_for_timeout(800)
+        pg.set_input_files('#bkFile', fp)
+        # La copia menciona lugares que no se reconocen: antes de restaurarla la app baja TODAS las ciudades (250 archivos). Se espera a que termine de verdad, sin tiempos fijos.
+        pg.wait_for_function("document.querySelector('#dlgback').classList.contains('open')", timeout=15000)
+        t0 = time.time(); pg.evaluate("App.dlg(true)")
+        try: pg.wait_for_function(f"JSON.parse(localStorage.getItem('viajes-trips-v1')).list.length > {n1}", timeout=30000)
+        except Exception: pass
+        print('INFO copia con lugares desconocidos: restaurada en %d ms' % round((time.time() - t0) * 1000))
+        pg.wait_for_timeout(300)
         reg = pg.evaluate("JSON.parse(localStorage.getItem('viajes-trips-v1'))")
         chk(len(reg['list'])==n1+1, 'Copia hostil: entra el viaje válido y se descarta el que no sirve', (n1, len(reg['list'])))
         chk('no se pudo leer' in toast(pg), 'Copia hostil: avisa lo que no se pudo leer', toast(pg))

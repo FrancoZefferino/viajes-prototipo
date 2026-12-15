@@ -8,6 +8,7 @@ export const COUNTRY_RANK = [
   'Chequia', 'Hungría', 'Suiza', 'Croacia', 'Bélgica', 'Polonia', 'Irlanda', 'Dinamarca', 'Suecia', 'Noruega',
   'Islandia', 'Finlandia', 'Malta', 'Eslovenia', 'Estonia', 'Letonia', 'Lituania', 'Rumania',
   'Bulgaria', 'Albania', 'Montenegro', 'Eslovaquia', 'Serbia', 'Luxemburgo', 'Mónaco',   // los de la etapa 1 del catálogo, por cuánta gente los visita (Bulgaria y Albania, bastante más que Montenegro)
+  'San Marino', 'Liechtenstein', 'Kosovo',   // etapa 4: los tres países nuevos, de más a menos visitados; van detrás de Mónaco
   'Macedonia del Norte',   // etapa 2 (Ohrid): poca gente la elige, va justo antes de Bosnia
   'Bosnia y Herzegovina',   // el último: el ejemplo del pedido («mucha más gente va a España antes que a Bosnia»)
 ];

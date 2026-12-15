@@ -39,7 +39,11 @@ MONEDA_DE = {'londres': '£', 'edimburgo': '£', 'budapest': 'HUF', 'estambul': 
             'alesund': 'NOK', 'tromso': 'NOK', 'stavanger': 'NOK', 'trondheim': 'NOK', 'flam': 'NOK',
             'gotemburgo': 'SEK', 'malmo': 'SEK', 'uppsala': 'SEK', 'visby': 'SEK', 'aarhus': 'DKK', 'odense': 'DKK', 'roskilde': 'DKK', 'akureyri': 'ISK', 'vik': 'ISK',
             'belfast': '£', 'york': '£', 'brighton': '£', 'canterbury': '£', 'windsor': '£', 'stratford': '£', 'cardiff': '£', 'inverness': '£', 'standrews': '£', 'stirling': '£',
-            'grindelwald': 'CHF', 'lauterbrunnen': 'CHF', 'montreux': 'CHF'}
+            'grindelwald': 'CHF', 'lauterbrunnen': 'CHF', 'montreux': 'CHF',
+            # etapa 4 (v58.12): las 21 ciudades fuera del euro (franco suizo, denar, lek, leu, esloti, corona checa y forinto; las otras 16 van en euros)
+            'lausana': 'CHF', 'lugano': 'CHF', 'stmoritz': 'CHF', 'vaduz': 'CHF', 'skopie': 'MKD', 'berat': 'ALL', 'gjirokaster': 'ALL', 'saranda': 'ALL',
+            'brasov': 'RON', 'sibiu': 'RON', 'sighisoara': 'RON', 'clujnapoca': 'RON', 'timisoara': 'RON', 'breslavia': 'PLN', 'poznan': 'PLN', 'zakopane': 'PLN',
+            'ceskykrumlov': 'Kč', 'karlovyvary': 'Kč', 'kutnahora': 'Kč', 'eger': 'HUF', 'pecs': 'HUF'}
 SIN_DECIMALES = ('HUF', 'ISK', 'ALL', 'RSD', 'MKD')
 NOMBRE = {i: n for i, n, c in LISTAS_OK}
 tiempos = {}
@@ -174,14 +178,15 @@ with sync_playwright() as p:
             cnt = {}
             for a in st['assign']: cnt[a['day']] = cnt.get(a['day'], 0) + 1
             # una ciudad chica puede entrar entera en 3 días: el armado no inventa un cuarto día vacío
-            # un pueblo de 14 lugares o menos (Giethoorn 5, Alberobello 7, Positano 11, Cinque Terre 14…) puede entrar entero en uno o dos días: ahí se pide que el plan use casi todos sus lugares
+            # un pueblo de 16 lugares o menos (Giethoorn 5, Alberobello 7, Positano 11, Cinque Terre 14, Hvar y Gjirokastër 15…) puede entrar entero en uno o dos días: dos días de 8 lugares, y el armado pone entre 6 y 9 por día
+            # (en los 237 planes de esta prueba el día más cargado tiene 9). Ahí se pide que el plan use casi todos sus lugares
             # (80 % o más, 2 o más por día) en vez de 3 días con 12 lugares; todas las demás ciudades siguen con la regla de siempre
             total = sum(cnt.values())
             normal = len(cnt) >= 3 and all(v >= 2 for v in cnt.values()) and total >= 12
             # destino disperso (etapa 3, v58.11): el planificador no junta lugares a más de 4 km del grupo del día, y la cima de Schmittenhöhe queda a 4,4 km del pueblo de Zell am See,
             # así que va sola en un día (cambio del planificador propuesto en los informes de las etapas 2 y 3, no hecho); ahí alcanza con que el plan use casi todos sus lugares
             DISPERSOS = ('zellamsee',)
-            entera = len(rows) <= 14 and len(cnt) >= 1 and (city in DISPERSOS or all(v >= 2 for v in cnt.values())) and total >= 0.8 * len(rows)
+            entera = len(rows) <= 16 and len(cnt) >= 1 and (city in DISPERSOS or all(v >= 2 for v in cnt.values())) and total >= 0.8 * len(rows)
             chk(normal or entera, f'{city} · B: el plan automático arma {len(cnt)} días con lugares {cnt}' + ('' if normal else f' (la ciudad tiene {len(rows)}: casi todos entran en menos días)'), cnt)
             ids = {a['id'] for a in st['assign']}
             chk(len(ids) == len(st['assign']), f'{city} · B: ningún lugar se repite en el plan')

@@ -1,0 +1,25 @@
+// Berat: lugares bajados por scripts/importador. NO se editan a mano: se vuelven a generar (el formato está en make.js, genPlaces).
+// Fuentes: Wikidata (dominio público, CC0) y, para algunos horarios y entradas, OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL).
+export const GEN = [
+["Q723262","monumento","Xhamia e Bardhë","White_Mosque,_Berat",40.70858,19.94494,"09:00","18:00",[],30,0,"Mezquita en Berat.","hpv"],
+["Q657549","monumento","Xhamia e Hysen Pashës","Hysen_Pasha_Mosque",40.70616,19.94034,"09:00","18:00",[],30,0,"Mezquita.","hpv"],
+["Q1796429","monumento","Xhamia e mbretit","King_Mosque,_Berat",40.70556,19.95194,"09:00","18:00",[],30,0,"Monumento del patrimonio cultural de Albania.","hpv"],
+["Q5643755","monumento","Teqeja halevite","Halveti_Tekke,_Berat",40.706,19.9525,"09:00","18:00",[],30,0,"Monumento cultural de Albania.","hpv"],
+["Q258036","monumento","Xhamia e Kuqe","Red_Mosque,_Berat",40.70726,19.94572,"09:00","18:00",[],30,0,"Mezquita en Albania.","hpv"],
+["Q883658","monumento","Xhamia e Plumbit","Lead_Mosque,_Berat",40.70444,19.95528,"09:00","18:00",[],30,0,"Mezquita en Berat.","hpv"],
+["Q15040990","monumento","Kishat e Kalase: Godina e kishes se Shën Triadhës","Holy_Trinity_Church_(Berat)",40.70778,19.94453,"09:30","16:00",[],30,0,"Iglesia en Berat.","pv"],
+["Q7590526","monumento","Iglesia de Santa María de Blanquerna","St._Mary_of_Blachernae_Church_(Berat)",40.7092,19.9443,"09:30","16:00",[],30,0,"Edificio religioso en el interior del castillo de Berat, Albania.","pv"],
+["Q1713447","monumento","Xhamia e Beqarëve","Bachelors'_Mosque",40.70472,19.95,"09:00","18:00",[],30,0,"Monumento cultural en Albania.","hpv"],
+["Q16349422","museo","Museo iconográfico Onufri","Onufri_Iconographic_Museum",40.709,19.945,"09:00","14:00",[1],90,450,"Museo en Berat, Albania.","pv"],
+["Q7590658","monumento","Kisha e Shën Mehillit","St._Michael_Church_(Berat)",40.70483,19.94664,"09:00","18:00",[],30,0,"Iglesia en Berat.","hpv"],
+["Q99299901","museo","Museo Solomon","Solomon_Museum",40.7065,19.94828,"10:00","18:00",[1],90,450,"Museo en Berat, Albania.","hpv"],
+["osmw234491944","monumento","Katedralja Fjetja e Shën Mërisë","Cathedral_of_Dormition_of_St._Mary_(Berat)",40.70911,19.94534,"09:00","18:00",[],30,0,"Iglesia en Berat.","hpv"],
+["Q1319245","monumento","Ura e Beratit","Gorica_Bridge",40.70328,19.94461,"00:00","23:59",[],15,0,"Monumento cultural de Albania.","hpv"],
+["Q7386768","monumento","Teqeja e Ryfaive","Rüfai_Tekke,_Berat",40.70594,19.95244,"09:00","19:00",[],15,0,"Sitio histórico en Berat.","hspv"],
+["Q3304897","museo","Museo etnográfico nacional de Berat","Ethnographic_Museum_of_Berat",40.7076,19.9504,"10:00","18:00",[1],90,450,"Museo en Berat, Albania.","hpv"],
+["Q7591833","monumento","Kisha e Shën Todrit","St._Theodore_Church_(Berat)",40.70992,19.94631,"09:00","18:00",[],30,0,"Monumento cultural de Albania.","hpv"],
+["Q15198467","parque","Ishulli i Beratit","Osum_Island",40.70278,19.95139,"00:00","23:59",[],90,0,"Isla en Albania.","hpv"],
+["osmn10079781001","monumento","Fortifikimi i Goricës",null,40.70039,19.94397,"09:30","17:30",[],75,410,"Fuerte en Berat.","hpv"],
+["osmn3664223267","monumento","Kalaja e Beratit",null,40.70844,19.94553,"09:30","17:30",[],75,410,"Castillo en Berat.","hpv"],
+["osmw425315929","monumento","Kisha e Shën Spiridhonit",null,40.70236,19.94686,"08:00","19:00",[],30,0,"Iglesia en Berat.","pv"],
+];

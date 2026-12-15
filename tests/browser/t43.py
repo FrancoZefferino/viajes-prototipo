@@ -22,7 +22,7 @@ CITIES_JS = open(REPO + '/src/data/cities.js').read()
 LISTAS = re.findall(r"\{ id: '([a-z]+)',\s+name: '([^']+)',\s+country: '([^']+)',\s+ready: (true|false)", CITIES_JS)
 LISTAS_OK = [(i, n, c) for i, n, c, r in LISTAS if r == 'true']
 def sin_tilde(x): return ''.join(ch for ch in unicodedata.normalize('NFD', x) if unicodedata.category(ch) != 'Mn').lower()
-ORDEN_POPULAR = ['España', 'Italia', 'Francia', 'Portugal', 'Reino Unido', 'Alemania', 'Países Bajos', 'Grecia', 'Turquía', 'Austria', 'Chequia', 'Hungría', 'Suiza', 'Croacia', 'Bélgica', 'Polonia', 'Irlanda', 'Dinamarca', 'Suecia', 'Noruega', 'Islandia', 'Finlandia', 'Malta', 'Eslovenia', 'Estonia', 'Letonia', 'Lituania', 'Rumania', 'Bulgaria', 'Albania', 'Montenegro', 'Eslovaquia', 'Serbia', 'Luxemburgo', 'Mónaco', 'Macedonia del Norte', 'Bosnia y Herzegovina']
+ORDEN_POPULAR = ['España', 'Italia', 'Francia', 'Portugal', 'Reino Unido', 'Alemania', 'Países Bajos', 'Grecia', 'Turquía', 'Austria', 'Chequia', 'Hungría', 'Suiza', 'Croacia', 'Bélgica', 'Polonia', 'Irlanda', 'Dinamarca', 'Suecia', 'Noruega', 'Islandia', 'Finlandia', 'Malta', 'Eslovenia', 'Estonia', 'Letonia', 'Lituania', 'Rumania', 'Bulgaria', 'Albania', 'Montenegro', 'Eslovaquia', 'Serbia', 'Luxemburgo', 'Mónaco', 'San Marino', 'Liechtenstein', 'Kosovo', 'Macedonia del Norte', 'Bosnia y Herzegovina']
 _hay = {c for i, n, c in LISTAS_OK}
 PAISES = [p for p in ORDEN_POPULAR if p in _hay] + sorted(_hay - set(ORDEN_POPULAR), key=sin_tilde)   # v58.1: del más al menos visitado (antes, alfabético)
 def ciudades_de(pais): return [n for i, n, c in LISTAS_OK if c == pais]
