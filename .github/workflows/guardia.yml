@@ -1,0 +1,36 @@
+name: Guardia
+# Equipo de agentes · Fase 1. En TODA rama que no sea main: guarda de proceso (scripts/dev/guardia.sh: archivos prohibidos y archivos protegidos
+# sin la aprobación escrita de Franco), control de claves y auditoría de dependencias. Solo lee y avisa; no escribe nada ni toca la app.
+# Arranca en modo AVISO (no falla): para que bloquee, cambiar GUARDIA_MODO a «bloqueo» cuando se haya medido el ruido.
+# Ejecutor estándar (ubuntu-latest): gratis en repositorios públicos. No usar «larger runners»: esos se cobran siempre.
+on:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: guardia-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  guardia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GUARDIA_MODO: aviso
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Guarda de proceso (archivos prohibidos y protegidos)
+        run: bash scripts/dev/guardia.sh "$GITHUB_SHA" origin/main
+      - name: Control de claves
+        run: bash scripts/dev/secretos.sh "$GITHUB_SHA" origin/main
+      - name: Dependencias (informativo, no falla)
+        continue-on-error: true
+        run: |
+          npm install --no-audit --no-fund
+          npm audit --omit=dev --audit-level=high
