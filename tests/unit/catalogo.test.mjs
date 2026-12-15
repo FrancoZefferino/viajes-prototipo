@@ -34,9 +34,10 @@ const kmEntre = (a, b) => { const r = Math.PI / 180, dLa = (b.lat - a.lat) * r, 
   return 12742 * Math.asin(Math.sqrt(Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) ** 2)); };
 // Destinos con los lugares muy separados: el planificador compara repartos asignando a cada lugar un valor de 4 km de recorrido (PLACE_KM) y solo completa un día con lugares a
 // menos de 1,6 km de la ruta (FILL_KM, en autoplan.js), así que cuando los lugares quedan a 4–11 km uno de otro (el valle de Garmisch; los cinco pueblos de Cinque Terre) el
-// armado de 1 día propone un solo lugar. Para esos dos destinos el armado de 1 día pide 1 lugar (los de 3 y 5 días piden lo de siempre), y Garmisch se vuelve a medir un
-// martes, con los museos abiertos. El cambio del planificador se propone en el informe de la etapa 2 (necesita el OK de Franco: no se tocó).
-const DISPERSAS = new Set(['garmisch', 'monterosso']), DISPERSAS_MARTES = new Set(['garmisch']);
+// armado de 1 día propone un solo lugar. Para esos destinos el armado de 1 día pide 1 lugar (los de 3 y 5 días piden lo de siempre), y Garmisch se vuelve a medir un
+// martes, con los museos abiertos. Etapa 3: se suman Grindelwald (el Eiger, First y los glaciares quedan a 4–8 km) y Montreux (el castillo de Chillon a 3 km, Glion y Caux en la ladera).
+// El cambio del planificador se propone en los informes de las etapas 2 y 3 (necesita el OK de Franco: no se tocó).
+const DISPERSAS = new Set(['garmisch', 'monterosso', 'grindelwald', 'montreux']), DISPERSAS_MARTES = new Set(['garmisch']);
 const fechas = (n, desde = '2027-03-01') => Array.from({ length: n }, (_, i) => { const d = new Date(desde + 'T12:00:00'); d.setDate(d.getDate() + i); return d.toISOString().slice(0, 10); });
 const cerradoEl = (it, fecha) => { const d = new Date(fecha + 'T12:00:00'); return (it.closed || []).includes(d.getDay()) || !!(it.months && !it.months.includes(d.getMonth() + 1)); };
 const estado = (city, dates, assign = []) => ({ ...freshState(), onboarded: true, trip: { city, days: dates.length, start: dates[0], legs: [{ id: 'L1', city, start: dates[0], end: dates[dates.length - 1], hotel: null }] }, assign });

@@ -33,7 +33,7 @@ t(JSON.stringify(names(f.countries)) === JSON.stringify(['Francia', 'Finlandia']
 t(f.cities.map(c => c.name).includes('Florencia'), '«f»: Florencia (ciudad que empieza con f) viene después, en ciudades', f.cities.map(c => c.name));
 t(!f.cities.some(c => c.country === 'Francia' && !/^f/i.test(c.name.normalize('NFD').replace(/[̀-ͯ]/g, ''))), '«f»: no se listan las ciudades de Francia solo por ser de Francia', f.cities.map(c => c.name));
 const fr = buscar('fr');
-t(JSON.stringify(names(fr.countries)) === JSON.stringify(['Francia']) && JSON.stringify(fr.cities.map(c => c.name)) === JSON.stringify(['Fráncfort']), '«fr»: el país Francia y, después, la ciudad Fráncfort (no las ciudades de Francia solo por ser de Francia)', [names(fr.countries), fr.cities.map(c => c.name)]);
+t(JSON.stringify(names(fr.countries)) === JSON.stringify(['Francia']) && JSON.stringify(fr.cities.map(c => c.name)) === JSON.stringify(['Fráncfort', 'Friburgo de Brisgovia']), '«fr»: el país Francia y, después, las ciudades que empiezan con «fr»: Fráncfort y Friburgo de Brisgovia (etapa 3) (no las ciudades de Francia solo por ser de Francia)', [names(fr.countries), fr.cities.map(c => c.name)]);
 const lon = buscar('lon');
 t(lon.countries.length === 0 && JSON.stringify(lon.cities.map(c => c.name)) === JSON.stringify(['Londres']), '«lon»: solo la ciudad Londres', [names(lon.countries), lon.cities.map(c => c.name)]);
 const es = buscar('es');

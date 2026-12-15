@@ -1,0 +1,25 @@
+// Belfast: lugares bajados por scripts/importador. NO se editan a mano: se vuelven a generar (el formato está en make.js, genPlaces).
+// Fuentes: Wikidata (dominio público, CC0) y, para algunos horarios y entradas, OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL).
+export const GEN = [
+["Q3351920","monumento","Ayuntamiento de Belfast","Belfast_City_Hall",54.5965,-5.93005,"09:30","17:30",[],75,8,"Palacio en Belfast.","hpv"],
+["Q2287825","museo","SS Nomadic","SS_Nomadic",54.60637,-5.91115,"10:00","18:00",[1],90,9,"Transbordador del RMS Titanic y del RMS Olympic y único buque de la White Star Line conservado en la actualidad.","hpv"],
+["Q2942467","monumento","Catedral de Santa Ana","St_Anne's_Cathedral,_Belfast",54.6027,-5.92884,"09:00","18:00",[],30,0,"Catedral anglicana en Belfast, Irlanda del Norte.","hpv"],
+["Q3115229","parque","Jardín Botánico de Belfast","Botanic_Gardens_(Belfast)",54.582,-5.931,"07:30","16:30",[],60,0,"Jardín público en Belfast, Irlanda del Norte.","pv"],
+["Q1144269","monumento","Catedral de San Pedro","St_Peter's_Cathedral,_Belfast",54.599,-5.94448,"09:00","18:00",[],30,0,"Catedral católica en Belfast.","hpv"],
+["Q924254","museo","Titanic Belfast","Titanic_Belfast",54.6083,-5.90975,"10:00","18:00",[1],90,9,"Museo en Belfast.","hpv"],
+["Q1504233","museo","HMS Caroline","HMS_Caroline_(1914)",54.61306,-5.90278,"10:00","18:00",[1],90,9,"Barco museo en Belfast.","hpv"],
+["Q3547979","museo","Ulster Museum","Ulster_Museum",54.582,-5.935,"10:00","17:00",[1],90,0,"Museo en Belfast.","v"],
+["Q2638495","monumento","Albert Memorial Clock","Albert_Memorial_Clock,_Belfast",54.6008,-5.92444,"10:00","19:00",[],40,6,"Torre en Belfast.","hpv"],
+["Q7809806","monumento","Monumento conmemorativo del Titanic en Belfast","Titanic_Memorial,_Belfast",54.5967,-5.92899,"00:00","23:59",[],15,0,"Monumento conmemorativo en Belfast.","hpv"],
+["Q5295642","monumento","Donegall Square","Donegall_Square",54.59694,-5.93,"00:00","23:59",[],20,0,"Plaza en Belfast.","hpv"],
+["Q6553590","museo","Linen Hall Library","Linen_Hall_Library",54.5974,-5.93154,"09:30","17:30",[0,6],90,9,"Museo independiente en Belfast.","pv"],
+["Q3403972","museo","HM Prison Crumlin Road","HM_Prison_Belfast",54.609,-5.94238,"10:00","16:30",[],90,9,"Museo en Belfast.","pv"],
+["Q7593181","tienda","Mercado de St George","St_George's_Market",54.5958,-5.92203,"10:00","14:00",[1,2,3,4],60,0,"Mercado cubierto en Belfast.","pv"],
+["Q5189405","restaurante","Crown Liquor Saloon","Crown_Liquor_Saloon",54.5947,-5.93423,"12:00","23:00",[],60,0,"Restaurante en Belfast.","hpvm"],
+["osmn14077561738","museo","Eileen Hickey Irish Republican History Museum","Irish_Republican_History_Museum",54.59973,-5.95057,"10:00","14:00",[0,1],80,9,"Museo en Belfast.","pv"],
+["osmr13361890","monumento","Goliath","Samson_and_Goliath_(cranes)",54.60473,-5.90502,"09:00","19:00",[],15,0,"Atracción turística en Belfast.","hspv"],
+["osmw614133410","museo","Royal Ulster Rifles Museum",null,54.60081,-5.92708,"10:00","16:00",[0,1,6],90,9,"Museo en Belfast.","pv"],
+["osmr13361844","monumento","Samson","Samson_and_Goliath_(cranes)",54.60959,-5.89794,"09:00","19:00",[],15,0,"Atracción turística en Belfast.","hspv"],
+["osmn12543575350","museo","Northern Ireland War Memorial",null,54.60245,-5.92807,"10:00","18:00",[1],90,9,"Museo en Belfast.","hpv"],
+["osmw32443996","monumento","Palm House",null,54.58356,-5.9337,"10:00","16:00",[],15,0,"Atracción turística en Belfast.","pv"],
+];
