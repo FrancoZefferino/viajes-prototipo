@@ -1,0 +1,16 @@
+---
+paths:
+  - "src/data/**"
+  - "scripts/importador/**"
+  - "scripts/dev/altas/**"
+  - "docs/ciudades/**"
+---
+# Datos de lugares y ciudades
+
+- **Lo estimado nunca se presenta como confirmado.** Cada lugar generado lleva marcas de procedencia (`src/data/make.js`): `h` horario estimado, `s` sin dato de horario (el plan usa una ventana prudente), `p` precio estimado, `v` tiempo de visita estimado, `m` conviene a la hora de comer. La app arma la frase «…son estimados: confirmalos antes de ir». Una pantalla o un texto nuevo que muestre horario, precio o duración de un lugar con marca tiene que decirlo.
+- Fuentes: Wikidata (CC0) y OpenStreetMap (ODbL). Se respeta la atribución.
+- `src/data/gen/<ciudad>.js` son filas generadas `[wikidataId, categoría, nombre, wikiTitle, lat, lng, abre, cierra, díasCerrado, visita, precio, descripción, marcas]`: no se editan a mano. Los ajustes van por `scripts/dev/ajustar-ciudad.mjs` (con su motivo) y el alta de ciudades por `scripts/dev/alta-ciudades.mjs`.
+- `docs/ciudades/<id>.<huella>.js` los arma `node scripts/build-docs.mjs`; nunca a mano (CI comprueba que salgan idénticos del armado).
+- **Los ids publicados no se cambian ni se sacan sin el OK de Franco**: los viajes guardados de la gente apuntan a ellos.
+- Un cambio de datos es riesgo normal (nivel 1); una etapa de catálogo o una limpieza masiva, nivel 3: auditoría por lotes con `scripts/dev/auditar-etapa.mjs`; lo revisado y conservado queda en `scripts/importador/revisados.mjs`, con su motivo.
+- Al sumar ciudades hay valores fijos en pruebas que dependen del catálogo (`tests/support/catalogo.json`, `t41`, `t43`, `t45`, `t50`, `COUNTRY_RANK`, monedas…). La lista completa está en el documento del Proyecto `claude/estado-actual-y-como-retomar.md` (sección «Dónde está cada cosa», «Qué actualizar en cada etapa»). Conviene correr temprano una pasada de pantalla de diagnóstico para encontrar las expectativas viejas.
