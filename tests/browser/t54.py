@@ -133,6 +133,8 @@ with sync_playwright() as p:
             pg.click('#pbody [data-row=travelprefs]'); wait_ui(pg, 500)
             chk(titulo(pg) == 'Tu perfil de viaje', f'{tag}: «Preferencias de viaje» lleva a Perfil (también un invitado)', titulo(pg))
             chk(pg.evaluate("(() => { const a = document.querySelector('#estilo'), c = document.querySelector('#pbody'); if (!a) return false; const r = a.getBoundingClientRect(), q = c.getBoundingClientRect(); return r.top >= q.top - 2 && r.top < q.bottom - 40; })()"), f'{tag}: …y se ve «Mi estilo de viaje» (no hay que buscarlo)')
+            # (revisión, ronda 2) no alcanza con ver el título «Mi estilo de viaje» pegado al borde de abajo: la primera preferencia tiene que verse entera
+            chk(pg.evaluate("(() => { const a = document.querySelector('#pbody .plist .prow'), c = document.querySelector('#pbody'); if (!a) return false; const r = a.getBoundingClientRect(), q = c.getBoundingClientRect(); return r.top >= q.top - 2 && r.bottom <= q.bottom + 2; })()"), f'{tag}: …con su primera preferencia («Capacidad para caminar») a la vista, entera')
             # «Mis viajes» (abrir, duplicar o eliminar viajes y crear uno nuevo) tiene su fila en Ajustes: sin cuenta, la «F» abre el ingreso y no habría otra forma a la vista de llegar a la lista
             pg.click(f'{nav} [data-tab=settings]'); wait_ui(pg, 400)
             fila = pg.evaluate("(() => { const r = document.querySelector('#pbody [data-row=trips]'); return r ? r.innerText.replace(/\\s+/g, ' ').trim() : null; })()")
@@ -142,6 +144,10 @@ with sync_playwright() as p:
             pg.click('#pbody [data-row=trips]'); wait_ui(pg, 500)
             chk(titulo(pg) == 'Tu perfil de viaje' and not modal_open(pg), f'{tag}: «Mis viajes» lleva a Perfil, sin pantalla de ingreso (también un invitado)', titulo(pg))
             chk(pg.evaluate("(() => { const a = document.querySelector('#misviajes'), c = document.querySelector('#pbody'); if (!a) return false; const r = a.getBoundingClientRect(), q = c.getBoundingClientRect(); return r.top >= q.top - 2 && r.bottom <= q.bottom + 2; })()"), f'{tag}: …con la tarjeta «Mis viajes» a la vista')
+            # (revisión, ronda 2) sin cuenta, «Mis viajes» es lo primero que hay debajo del título: no hace falta desplazar nada y el título «Tu perfil de viaje» no se esconde
+            chk(pg.evaluate("document.querySelector('#pbody').scrollTop") == 0 and pg.evaluate("(() => { const h = document.querySelector('#pbody .pagehead h2'), c = document.querySelector('#pbody'); if (!h) return false; const r = h.getBoundingClientRect(), q = c.getBoundingClientRect(); return r.top >= q.top - 2 && r.bottom <= q.bottom + 2; })()"), f'{tag}: …sin esconder el título «Tu perfil de viaje» (sin cuenta no hay nada que desplazar)', pg.evaluate("document.querySelector('#pbody').scrollTop"))
+            # (revisión, ronda 2) sin cuenta, la «F» abre el ingreso: no es «la página actual» para un lector de pantalla, aunque estés mirando Perfil
+            chk(pg.evaluate("document.querySelector('.phead .profbtn').getAttribute('aria-current')") is None, f'{tag}: …y la «F» no se anuncia como «página actual» (sin cuenta abre el ingreso)')
             chk(vis(pg, '#misviajes button.btn') and 'Crear nuevo viaje' in pg.evaluate("document.querySelector('#misviajes').innerText"), f'{tag}: …y «Crear nuevo viaje» a un toque')
             chk(not [e for e in errs if 'PAGEERR' in e], f'{tag}: sin errores de página', errs[:2])
             pg.context.close()

@@ -40,7 +40,8 @@ t(!/Guardar ajustes/.test(main) && /Guardar cambios<\/button>/.test(main), '58.1
 // ---------- (revisión de la v58.14) ninguna ruta vieja «Perfil → …» de lo que se mudó a Ajustes: ni en un texto ni en un comentario ----------
 const MUDADO = 'Copia de seguridad|Sin conexión|Moneda|Idioma|Notificaciones|Aplicación|Diagnóstico|Acerca|Términos|Privacidad|Política';
 const rutaVieja = new RegExp(`Perfil\\s*→\\s*(${MUDADO})`);
-const candidatas = [...fuentes, 'public/legal/privacidad.html', 'public/legal/terminos.html', 'public/legal/acerca.html', 'README.md'];
+// (el README no entra: es un historial por versión —«Qué hay de nuevo en la vNN»— y cada nota conserva el camino que tenía en su momento; ver la revisión de la ronda 2)
+const candidatas = [...fuentes, 'public/legal/privacidad.html', 'public/legal/terminos.html', 'public/legal/acerca.html'];
 const conRutaVieja = candidatas.filter(p => { try { return rutaVieja.test(read(p)); } catch { return false; } });
 t(conRutaVieja.length === 0, '58.14: ningún texto ni comentario manda a «Perfil → …» (eso está en Ajustes)', conRutaVieja);
 t(/podés borrarlo desde Ajustes → Sin conexión → «Borrar mapa y fotos guardados»/.test(P), '58.14: la política dice que lo guardado para el uso sin conexión se borra desde Ajustes → Sin conexión');
@@ -51,6 +52,9 @@ t(!/Perfil → Mis viajes/.test(main) && (main.match(/queda guardado en Ajustes 
 
 // ---------- (revisión de la v58.14) la «F» anuncia dónde estás ----------
 t(/aria-current/.test(main) && /setAttribute\('aria-current', 'page'\)/.test(main), '58.14: la «F» se anuncia con aria-current cuando estás en Perfil');
+t(/if \(UI\.tab === 'profile' && me\) b\.setAttribute\('aria-current', 'page'\); else b\.removeAttribute\('aria-current'\);/.test(main), '58.14: …pero solo con sesión (sin cuenta la «F» abre el ingreso: no es «la página actual»)');
+// (revisión, ronda 2) «Mis viajes» sin cuenta queda pegada al título: solo se desplaza si lo pedido no está ya debajo del título (si no, «Tu perfil de viaje» se esconde)
+t(/profileGo\(id\) \{[\s\S]*?\.pagehead[\s\S]*?\n  \},/.test(main), '58.14: «profileGo» mira dónde está el título antes de desplazar (para no esconderlo sin necesidad)');
 
 // ---------- la versión ----------
 t(/APP_VERSION = '58\.14'/.test(read('src/version.js')), '58.14: la versión del código es 58.14');

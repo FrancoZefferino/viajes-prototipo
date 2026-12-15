@@ -249,7 +249,8 @@ function requestRoutesForView() {
 /* ---------------- estructura ---------------- */
 // Cinco secciones: Inicio, Mapa, Mi viaje, Entradas y Ajustes. En el celular van en una barra fija abajo (.bnav);
 // en la computadora son las pestañas de arriba del panel (.tabs), con el mapa siempre visible a la derecha.
-// Perfil (la cuenta, Mis viajes y el estilo de viaje) no es una sección de la barra: se entra por la «F» de arriba (UI.tab === 'profile').
+// Perfil (la cuenta, Mis viajes y el estilo de viaje) no es una sección de la barra: se entra por la «F» de arriba (UI.tab === 'profile'),
+// por filas de Ajustes («Mi cuenta», «Mis viajes», «Preferencias de viaje») y por la tarjeta «Preferencias» de Inicio.
 const SECTIONS = [['home', 'house', 'Inicio'], ['map', 'map', 'Mapa'], ['trip', 'briefcase', 'Mi viaje'], ['tickets', 'ticket', 'Entradas'], ['settings', 'settings', 'Ajustes']];
 const BADGE = { trip: 'bTrip', tickets: 'bTk' };
 const secBtn = (cls, [k, icon, label], withIcon) => `<button class="${cls}" data-tab="${k}" onclick="App.tab('${k}')">${withIcon ? ic(icon, 24) : ''}<span class="lbl">${label}</span>${BADGE[k] ? `<span class="badge" data-badge="${BADGE[k]}"></span>` : ''}</button>`;
@@ -324,7 +325,7 @@ function renderBadges() {
   const me = auth.current();
   document.querySelectorAll('[data-profbtn]').forEach(b => {
     b.classList.toggle('on', UI.tab === 'profile');   // estás en Perfil
-    if (UI.tab === 'profile') b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');   // y se anuncia a quien usa lector de pantalla
+    if (UI.tab === 'profile' && me) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');   // y se anuncia a quien usa lector de pantalla (sin cuenta la «F» abre el ingreso: no es «la página actual»)
     b.innerHTML = me ? `<span class="pinit">${esc(initialOf(me))}</span>` : ic('user-round', 22);
     b.setAttribute('aria-label', me ? `Tu perfil: ${me.name}` : 'Perfil: ingresar o crear una cuenta');
     b.title = me ? `Tu perfil · ${me.name}` : 'Ingresar o crear una cuenta';
@@ -733,7 +734,7 @@ function renderHome() {
 }
 
 /* ---------------- PERFIL ---------------- */
-// Lo personal: la cuenta, Mis viajes y el estilo de viaje. Se entra por la «F» de arriba (con sesión) o por «Mi cuenta» de Ajustes.
+// Lo personal: la cuenta, Mis viajes y el estilo de viaje. Se entra por la «F» de arriba (con sesión), por «Mi cuenta», «Mis viajes» y «Preferencias de viaje» de Ajustes, o por la tarjeta «Preferencias» de Inicio.
 // Las preferencias que marcaste, una por fila. Tocá una fila para cambiarla.
 const PRIO_SHORT = { ahorrar: 'Ahorro', equilibrado: 'Balanceado', comodidad: 'Comodidad' };
 function renderProfile() {
@@ -3461,11 +3462,14 @@ window.App = {
   ...AUI.handlers,
   // La «F» de arriba (con o sin viaje) y «Mi cuenta» de Ajustes: con cuenta llevan a Perfil; sin cuenta abren el ingreso
   profileTop() { if (auth.current()) App.tab('profile'); else AUI.handlers.authOpen(); },
-  // Ajustes → «Preferencias de viaje»: abre Perfil (también sin cuenta) y deja a la vista la parte pedida (id), sin tener que buscarla
+  // Ajustes → «Mis viajes» y «Preferencias de viaje»: abren Perfil (también sin cuenta) y dejan a la vista la parte pedida (id), sin tener que buscarla
   profileGo(id) {
     App.tab('profile');
     const el = document.getElementById(id), body = $('#pbody');
-    if (el && body) body.scrollTop += el.getBoundingClientRect().top - body.getBoundingClientRect().top - 8;
+    if (!el || !body) return;
+    // Si lo pedido ya está pegado al título (sin cuenta, «Mis viajes» es lo primero), no se desplaza: así el título «Tu perfil de viaje» no se esconde
+    const titulo = body.querySelector('.pagehead'), tope = titulo ? titulo.getBoundingClientRect().bottom : body.getBoundingClientRect().top;
+    if (el.getBoundingClientRect().top - tope > 40) body.scrollTop += el.getBoundingClientRect().top - body.getBoundingClientRect().top - 8;
   },
   // Cambiar de sección (Inicio, Mapa, Mi viaje, Entradas, Ajustes). «explore» y «walks» (nombres viejos) llevan al Mapa
   // «Organizar mi viaje» con el viaje ya creado: a mano, directo al mapa (sin preferencias)

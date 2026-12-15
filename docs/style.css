@@ -1584,7 +1584,7 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 .profbtn .pinit { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 15px; font-weight: 700; line-height: 1; display: flex; align-items: center; justify-content: center; }
 .app.notrip:not(.scr-map) .phead .citybtn, .app.notrip:not(.scr-map) .phead .gear { display: none; }
 /* Con la «F» al lado del selector y del menú, la fila de arriba tiene cinco piezas. «Belanco» y «Modo demostración» no se achican
-   (la segunda pasa a dos renglones si no entra) y la ciudad cede primero: el nombre se corta con «…» y la flecha queda a la vista (hasta 341 px; en pantallas más chicas se saca la flecha, ver más abajo). */
+   (la segunda pasa a dos renglones si no entra) y la ciudad cede primero: el nombre se corta con «…» y la flecha queda a la vista (desde los 341 px de ancho; en pantallas más angostas se saca la flecha, ver más abajo). */
 .logo .brand { min-width: 78px; }
 .logo .brand small { white-space: normal; line-height: 1.15; }
 .logo .citybtn { flex: 0 100 auto; min-width: 46px; max-width: none; }
