@@ -8,18 +8,18 @@ with sync_playwright() as p:
         mob = W<600
         pg,errs=mk(b,W,844 if mob else 900,mobile=mob)
         setup(pg)
-        pg.evaluate("App.tab('profile')"); pg.wait_for_timeout(500)
+        pg.evaluate("App.tab('settings')"); pg.wait_for_timeout(500)
         rows=pg.locator('a.prow[href^="legal/"]')
-        (OK if rows.count()==3 else FAIL)(f'{W}: 3 enlaces legales en Perfil ({rows.count()})')
+        (OK if rows.count()==3 else FAIL)(f'{W}: 3 enlaces legales en Ajustes ({rows.count()})')
         hrefs=[rows.nth(i).get_attribute('href') for i in range(rows.count())]
         (OK if hrefs==['legal/acerca.html','legal/terminos.html','legal/privacidad.html'] else FAIL)(f'{W}: hrefs {hrefs}')
         ver=pg.locator('#pbody').inner_text()
         (OK if f'versión {app_version()}' in ver else FAIL)(f'{W}: version visible')
         rows.nth(2).scroll_into_view_if_needed(); pg.wait_for_timeout(200)
-        pg.screenshot(path=f'/tmp/h8/s/v33_perfil_{W}.png')
+        pg.screenshot(path=f'/tmp/h8/s/v33_ajustes_{W}.png')
         # horizontal overflow en perfil
         ov=pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
-        (OK if ov<=0 else FAIL)(f'{W}: sin desborde en Perfil ({ov})')
+        (OK if ov<=0 else FAIL)(f'{W}: sin desborde en Ajustes ({ov})')
         print('   errs:', errs[:3])
         pg.close()
         for name in ('acerca','terminos','privacidad'):

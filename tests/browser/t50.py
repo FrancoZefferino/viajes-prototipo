@@ -68,7 +68,7 @@ with sync_playwright() as p:
             chk(sin_desborde(pg), f'A4 ({W}): sin desborde horizontal')
             if W == 390: pg.screenshot(path=OUT + 'v587_ficha_budapest_390.png')
             cerrar(pg)
-            # Perfil → Moneda: en euros, el equivalente pasa a euros
+            # Ajustes → Moneda: en euros, el equivalente pasa a euros
             pg.evaluate("localStorage.setItem('viajes-settings-v1', JSON.stringify({cur: 'EUR'}))"); pg.reload(); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(1200)
             abrir(pg, pid); m = meta(pg)
             eq = re.search(r'≈ (€ [\d.,]+)', m)

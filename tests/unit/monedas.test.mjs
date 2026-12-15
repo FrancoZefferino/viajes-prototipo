@@ -129,7 +129,7 @@ t(['budapest', 'estambul', 'oslo', 'reikiavik', 'zurich', 'sarajevo'].every(id =
 
 // ---------------------------------------------------------------- E · cotizaciones y presupuesto (budget.js)
 t(eq(bud.B_CURS.slice(0, 4), [['USD', 'US$'], ['EUR', '€'], ['GBP', '£'], ['CZK', 'Kč']]) && CODIGOS.every(k => bud.B_CURS.some(([c]) => c === k)) && bud.B_CURS.length === CODIGOS.length, 'E1: se puede cargar un gasto en las 16 monedas (las cuatro de siempre primero y en el mismo orden)', bud.B_CURS);
-t(eq(bud.DISPLAY, ['USD', 'EUR']), 'E2: Perfil → Moneda sigue siendo dólares o euros');
+t(eq(bud.DISPLAY, ['USD', 'EUR']), 'E2: Ajustes → Moneda sigue siendo dólares o euros');
 t(CODIGOS.every(k => bud.SYM[k] === (M.MONEDAS && M.MONEDAS[k].sym)), 'E3: SYM sale de la misma tabla', bud.SYM);
 t(bud.isoOfSym('HUF') === 'HUF' && bud.isoOfSym('€') === 'EUR' && bud.isoOfSym('Kč') === 'CZK' && bud.isoOfSym('kr') === 'EUR' && bud.isoOfSym('x', 'USD') === 'USD', 'E4: isoOfSym entiende símbolos y códigos');
 

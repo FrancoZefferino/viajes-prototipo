@@ -97,11 +97,13 @@ with sync_playwright() as p:
             chk(not vis(pg, '.phead .gear'), f'{tag}: …ni el menú de tres líneas')
             chk(vis(pg, '.phead .profbtn'), f'{tag}: …y en ese lugar hay un icono de perfil')
             chk(pg.evaluate("document.querySelector('.phead .profbtn svg') !== null && document.querySelector('.phead .profbtn').getAttribute('aria-label').includes('ingresar')"), f'{tag}: el icono es el de perfil y dice para qué sirve (lector de pantalla)')
-            nav = '.bnav [data-tab=profile]' if mobile else '.tabs [data-tab=profile]'
-            chk(vis(pg, nav) and pg.evaluate("s => document.querySelector(s).innerText.trim()", nav) == 'Perfil', f'{tag}: el botón «Perfil» de la barra queda como estaba')
-            if mobile: chk(pg.evaluate("document.querySelector('.bnav [data-tab=profile] svg') !== null"), f'{tag}: …con su icono')
+            # v58.14: donde estaba el botón «Perfil» de la barra ahora está «Ajustes»; a Perfil se entra por la «F» de arriba
+            nav = '.bnav [data-tab=settings]' if mobile else '.tabs [data-tab=settings]'
+            chk(vis(pg, nav) and pg.evaluate("s => document.querySelector(s).innerText.trim()", nav) == 'Ajustes', f'{tag}: la barra trae «Ajustes» (donde estaba «Perfil»)')
+            if mobile: chk(pg.evaluate("document.querySelector('.bnav [data-tab=settings] svg') !== null"), f'{tag}: …con su icono')
+            chk(pg.evaluate("document.querySelector('[data-tab=profile]')") is None, f'{tag}: …y ya no hay un botón «Perfil» en la barra')
             # el resto de las secciones sin viaje
-            for t in ('trip', 'tickets', 'profile'):
+            for t in ('trip', 'tickets', 'settings', 'profile'):
                 pg.evaluate(f"App.tab('{t}')"); wait_ui(pg, 250)
                 chk(not vis(pg, '.phead .citybtn') and not vis(pg, '.phead .gear') and vis(pg, '.phead .profbtn'), f'{tag}: sección «{t}» sin viaje: tampoco selector ni menú, sí el perfil')
             # el mapa sigue pudiendo explorar ciudades
@@ -110,12 +112,13 @@ with sync_playwright() as p:
             chk(vis(pg, sel), f'{tag}: en el Mapa el selector de ciudad sigue (ahí se explora)')
             # con un viaje, vuelven los controles
             setup(pg, 'roma', '2027-01-19', '2027-01-25')
-            chk(vis(pg, '.phead .citybtn') and vis(pg, '.phead .gear') and not vis(pg, '.phead .profbtn'), f'{tag}: con un viaje seleccionado vuelven el selector de ciudad y el menú, y se va el icono de perfil')
+            # v58.14: la «F» ya no se esconde con un viaje: está siempre (por ella se entra a Perfil)
+            chk(vis(pg, '.phead .citybtn') and vis(pg, '.phead .gear') and vis(pg, '.phead .profbtn'), f'{tag}: con un viaje seleccionado vuelven el selector de ciudad y el menú, y la «F» sigue arriba')
             chk(pg.evaluate("document.querySelector('.phead .citybtn').innerText.includes('Roma')"), f'{tag}: …el selector muestra la ciudad del viaje')
-            # con un viaje (aunque no haya sesión) el botón «Perfil» de la barra queda como estaba: va directo al Perfil
+            # con un viaje (aunque no haya sesión) el botón «Ajustes» de la barra va directo a Ajustes, sin pantalla de ingreso
             pg.click(nav); wait_ui(pg, 600)
-            chk(pg.evaluate("document.querySelector('[data-tab=profile].active') !== null") and not modal_open(pg), f'{tag}: con un viaje, el botón «Perfil» de la barra va directo al Perfil, sin pantalla de ingreso (queda como estaba)')
-            chk('Tu perfil de viaje' in pg.evaluate("document.querySelector('#pbody').innerText"), f'{tag}: …y se ve el Perfil de siempre')
+            chk(pg.evaluate("document.querySelector('[data-tab=settings].active') !== null") and not modal_open(pg), f'{tag}: con un viaje, el botón «Ajustes» de la barra va directo a Ajustes, sin pantalla de ingreso')
+            chk(pg.evaluate("document.querySelector('#pbody .pagehead h2').innerText.trim()") == 'Ajustes', f'{tag}: …y se ve Ajustes')
             # invitado: ni un pedido a Supabase para las cuentas
             chk(len(fake.calls('/auth/v1')) == 0 and len(fake.calls('/functions/v1/delete-account')) == 0, f'{tag}: un invitado no hace ningún pedido al servicio de cuentas', fake.calls('/auth/v1'))
             pg.context.close()
@@ -130,17 +133,20 @@ with sync_playwright() as p:
             chk('Ingresá a Belanco' in sheet_text(pg) and pg.locator('.authtabs button').count() == 2, f'{tag}: el icono de arriba abre «Ingresá a Belanco» con las pestañas Ingresar / Crear cuenta', sheet_text(pg)[:120])
             pg.click('text=Seguir sin cuenta'); wait_ui(pg, 350)
             chk(not modal_open(pg), f'{tag}: «Seguir sin cuenta» cierra la pantalla')
-            nav = '.bnav [data-tab=profile]' if mobile else '.tabs [data-tab=profile]'
-            pg.click(nav); pg.wait_for_selector('#modal.authsheet.open', timeout=4000); wait_ui(pg, 250)
+            # v58.14: la barra ya no tiene «Perfil» sino «Ajustes», que no abre el ingreso. La misma pantalla se alcanza con la fila «Mi cuenta» de Ajustes
+            nav = '.bnav [data-tab=settings]' if mobile else '.tabs [data-tab=settings]'
+            pg.click(nav); wait_ui(pg, 450)
+            chk(not modal_open(pg) and pg.evaluate("document.querySelector('[data-tab=settings].active') !== null"), f'{tag}: el botón «Ajustes» de la barra abre Ajustes, sin pantalla de ingreso')
+            chk(pg.evaluate("document.querySelector('#pbody [data-row=account]').innerText").count('Sin cuenta') >= 1, f'{tag}: …y la fila «Mi cuenta» dice «Sin cuenta»')
+            pg.click('#pbody [data-row=account]'); pg.wait_for_selector('#modal.authsheet.open', timeout=4000); wait_ui(pg, 250)
             bottom = pg.evaluate("document.querySelector('#modal').innerHTML")
-            chk(top == bottom, f'{tag}: el botón «Perfil» de la barra abre exactamente la misma pantalla de ingreso', (len(top), len(bottom)))
-            chk(pg.evaluate("document.querySelector('[data-tab=profile].active') !== null"), f'{tag}: …y Perfil queda como sección activa debajo')
+            chk(top == bottom, f'{tag}: la fila «Mi cuenta» de Ajustes abre exactamente la misma pantalla de ingreso que la «F» de arriba', (len(top), len(bottom)))
+            chk(pg.evaluate("document.querySelector('[data-tab=settings].active') !== null"), f'{tag}: …y Ajustes queda como sección activa debajo')
             pg.keyboard.press('Escape'); wait_ui(pg, 350)
             chk(not modal_open(pg), f'{tag}: Esc la cierra')
-            chk('Tu perfil de viaje' in pg.evaluate("document.querySelector('#pbody').innerText"), f'{tag}: al cerrarla, el invitado puede usar Perfil (preferencias, copia de seguridad, páginas legales)')
-            chk(pg.evaluate("document.querySelector('#pbody').innerText").count('Sin cuenta') >= 1, f'{tag}: …y la fila «Cuenta» dice «Sin cuenta»')
-            pg.click('#pbody .prow:has-text("Cuenta")'); pg.wait_for_selector('#modal.authsheet.open', timeout=4000)
-            chk('Ingresá a Belanco' in sheet_text(pg), f'{tag}: la fila «Cuenta» de Perfil también lleva a la misma pantalla')
+            chk(all(x in pg.evaluate("document.querySelector('#pbody').innerText") for x in ('Ajustes', 'Copia de seguridad', 'Política de privacidad')), f'{tag}: al cerrarla, el invitado puede usar Ajustes (copia de seguridad, páginas legales)')
+            pg.click('#pbody [data-row=account]'); pg.wait_for_selector('#modal.authsheet.open', timeout=4000)
+            chk('Ingresá a Belanco' in sheet_text(pg), f'{tag}: la fila «Mi cuenta» vuelve a abrir la misma pantalla')
             pg.click('#mback', position={'x': 5, 'y': 5}); wait_ui(pg, 350)
             chk(not modal_open(pg), f'{tag}: tocar afuera también la cierra')
             # otras formas de entrar a Perfil no abren la pantalla de ingreso por sí solas
@@ -185,13 +191,13 @@ with sync_playwright() as p:
         chk(pg.evaluate("document.querySelector('#toast').innerText").startswith('¡Listo, Ana!'), f'{tag}: avisa «¡Listo, Ana!»', pg.evaluate("document.querySelector('#toast').innerText"))
         chk(pg.evaluate("document.querySelector('.phead .profbtn .pinit').innerText") == 'A', f'{tag}: arriba, el icono de perfil pasa a ser la inicial de Ana')
         pg.click('.phead .profbtn'); wait_ui(pg, 400)
-        chk(pg.evaluate("document.querySelector('[data-tab=profile].active') !== null") and not modal_open(pg), f'{tag}: con la sesión abierta, el icono de arriba lleva a Perfil (no abre la pantalla de ingreso)')
+        chk(pg.evaluate("document.querySelector('#pbody .pagehead h2').innerText.trim()") == 'Tu perfil de viaje' and pg.evaluate("document.querySelector('.phead .profbtn').classList.contains('on')") and not modal_open(pg), f'{tag}: con la sesión abierta, el icono de arriba lleva a Perfil y queda marcado (no abre la pantalla de ingreso)')
         card = pg.evaluate("document.querySelector('[data-acct]') ? document.querySelector('[data-acct]').innerText : ''")
         chk('Ana Pérez' in card and 'ana@example.com' in card and 'Cerrar sesión' in card and 'Eliminar cuenta' in card, f'{tag}: Perfil muestra la tarjeta de la cuenta (nombre, correo, cerrar sesión, eliminar)', card)
         chk('solo en este dispositivo' in card, f'{tag}: …y dice la verdad: por ahora los viajes viven solo en este dispositivo', card)
-        chk(pg.evaluate("document.querySelector('#pbody').innerText").count('Ana Pérez') >= 2, f'{tag}: …y la fila «Cuenta» de Aplicación muestra el nombre')
-        nav = pg.evaluate("document.querySelector('.bnav [data-tab=profile]').click(), 1"); wait_ui(pg, 300)
-        chk(not modal_open(pg), f'{tag}: con sesión, el botón «Perfil» de la barra no abre la pantalla de ingreso')
+        # v58.14: el nombre ya no se repite en una fila «Cuenta» de Perfil: en Ajustes, «Mi cuenta» dice quién sos
+        nav = pg.evaluate("document.querySelector('.bnav [data-tab=settings]').click(), 1"); wait_ui(pg, 300)
+        chk(not modal_open(pg) and 'Ana Pérez' in pg.evaluate("document.querySelector('#pbody [data-row=account]').innerText"), f'{tag}: con sesión, el botón «Ajustes» de la barra no abre la pantalla de ingreso, y la fila «Mi cuenta» muestra a Ana')
         # lo que queda en el dispositivo
         d = dump(pg)
         chk(PA not in d, f'{tag}: la contraseña no queda guardada en el dispositivo')
@@ -256,7 +262,7 @@ with sync_playwright() as p:
         chk(not modal_open(pg) and logged(pg) == 'ana@example.com', f'{tag}: con la contraseña correcta ingresa (el correo en mayúsculas sirve)', logged(pg))
         chk(pg.evaluate("document.querySelector('#toast').innerText") == 'Ingresaste como Ana Pérez.', f'{tag}: avisa «Ingresaste como Ana Pérez.»', pg.evaluate("document.querySelector('#toast').innerText"))
         chk(json.dumps(S(pg), sort_keys=True) == trips_before, f'{tag}: entrar a la cuenta no toca el viaje guardado en el dispositivo')
-        chk(vis(pg, '.phead .citybtn') and not vis(pg, '.phead .profbtn'), f'{tag}: con viaje, el encabezado conserva selector y menú aunque haya sesión')
+        chk(vis(pg, '.phead .citybtn') and vis(pg, '.phead .gear') and pg.evaluate("document.querySelector('.phead .profbtn .pinit').innerText") == 'A', f'{tag}: con viaje, el encabezado conserva selector y menú aunque haya sesión, y la «F» muestra la inicial de Ana')
         # cerrar sesión
         pg.evaluate("App.tab('profile')"); wait_ui(pg, 300)
         pg.click('[data-acct] >> text=Cerrar sesión'); pg.wait_for_selector('#dlgback.open'); wait_ui(pg, 200)
@@ -265,14 +271,16 @@ with sync_playwright() as p:
         chk(logged(pg) == 'ana@example.com', f'{tag}: «Cancelar» no cierra la sesión')
         pg.click('[data-acct] >> text=Cerrar sesión'); pg.wait_for_selector('#dlgback.open'); pg.click('#dlgYes'); pg.wait_for_timeout(900)
         chk(logged(pg) is None, f'{tag}: «Cerrar sesión»: no queda sesión en el dispositivo')
-        chk(pg.evaluate("document.querySelector('[data-acct]')") is None and 'Sin cuenta' in pg.evaluate("document.querySelector('#pbody').innerText"), f'{tag}: Perfil vuelve al estado de invitado')
+        chk(pg.evaluate("document.querySelector('[data-acct]')") is None and 'Tu perfil de viaje' in pg.evaluate("document.querySelector('#pbody').innerText"), f'{tag}: Perfil vuelve al estado de invitado (sin la tarjeta de la cuenta)')
+        pg.evaluate("App.tab('settings')"); wait_ui(pg, 300)      # v58.14: lo de «Sin cuenta» se ve ahora en la fila «Mi cuenta» de Ajustes
+        chk('Sin cuenta' in pg.evaluate("document.querySelector('#pbody [data-row=account]').innerText"), f'{tag}: …y en Ajustes la fila «Mi cuenta» dice «Sin cuenta»')
         chk(json.dumps(S(pg), sort_keys=True) == trips_before, f'{tag}: …y el viaje del dispositivo sigue igual')
         lo = [l for l in fake.calls('/auth/v1') if l['path'].endswith('/logout')]
         chk(len(lo) == 1 and lo[-1]['scope'] == 'local', f'{tag}: avisó al servidor que cierra solo este dispositivo', lo)
         # cerrar sesión sin conexión
         pg.evaluate("App.authOpen()"); pg.wait_for_selector('#modal.authsheet.open'); pg.fill('#au-email', 'ana@example.com'); pg.fill('#au-pass', PA); submit(pg, 1300)
         net['offline'] = True
-        pg.click('.bnav [data-tab=profile]'); wait_ui(pg, 300)
+        pg.click('.phead .profbtn'); wait_ui(pg, 300)      # v58.14: con sesión, la «F» lleva a Perfil (antes: el botón «Perfil» de la barra)
         pg.evaluate("App.signOutAsk()"); pg.wait_for_selector('#dlgback.open'); pg.click('#dlgYes'); pg.wait_for_timeout(900)
         chk(logged(pg) is None, f'{tag}: sin conexión también se cierra la sesión en este dispositivo')
         net['offline'] = False

@@ -8,9 +8,12 @@ mtxt = lambda pg: pg.evaluate("document.querySelector('#modal').innerText.replac
 body = lambda pg: pg.evaluate("document.querySelector('#pbody').innerText.replace(/\\s+/g,' ')")
 st = lambda pg: pg.evaluate("JSON.parse(localStorage.getItem('viajes-v4')||'null')")
 def tab(pg, t, mobile):
-    pg.click(f'.bnav [data-tab={t}]' if mobile else f'.tabs [data-tab={t}]'); pg.wait_for_timeout(450)
-    # v58: sin viaje y sin sesión, el botón Perfil abre además la pantalla de ingreso; se cierra con «Seguir sin cuenta» y se sigue como siempre
-    saw = t == 'profile' and pg.evaluate("document.querySelector('#modal').classList.contains('authsheet') && document.querySelector('#modal').classList.contains('open')")
+    # v58.14: «Perfil» ya no es un botón de la barra (se entra por la «F» de arriba, o por Inicio → Preferencias): se abre con App.tab.
+    # El resto de las secciones se toca en la barra. Si alguna abriera sola la pantalla de ingreso, se cierra con «Seguir sin cuenta» y se devuelve True (quien llama lo comprueba).
+    if t == 'profile': pg.evaluate("App.tab('profile')")
+    else: pg.click(f'.bnav [data-tab={t}]' if mobile else f'.tabs [data-tab={t}]')
+    pg.wait_for_timeout(450)
+    saw = pg.evaluate("document.querySelector('#modal').classList.contains('authsheet') && document.querySelector('#modal').classList.contains('open')")
     if saw: pg.click('text=Seguir sin cuenta'); pg.wait_for_timeout(350)
     return saw
 def hero_click(pg):
@@ -35,7 +38,7 @@ with sync_playwright() as p:
         pg.screenshot(path=f'{OUT}mapa_{W}.png')
         tab(pg, 'trip', mobile); t = body(pg); ok('Todavía no armaste tu viaje' in t and 'Planificar mi viaje' in t, 'Mi viaje: estado vacío con botón'); pg.screenshot(path=f'{OUT}mi_viaje_{W}.png')
         tab(pg, 'tickets', mobile); t = body(pg); ok('Tus entradas, en un solo lugar' in t and 'Planificar mi viaje' in t, 'Entradas: estado vacío con botón')
-        saw = tab(pg, 'profile', mobile); ok(saw, 'v58: sin viaje ni sesión, el botón Perfil abre además la pantalla de ingreso («Seguir sin cuenta» la cierra y queda el Perfil)'); t = body(pg); ok('Todavía no tenés ningún viaje' in t and 'Crear nuevo viaje' in t and 'Preferencias distintas por ciudad' not in t, 'Perfil: sin viajes + crear'); pg.screenshot(path=f'{OUT}perfil_{W}.png')
+        saw = tab(pg, 'settings', mobile); ok(not saw and 'Ajustes' in body(pg), 'v58.14: sin viaje ni sesión, el botón «Ajustes» de la barra abre Ajustes y NO la pantalla de ingreso (antes lo hacía «Perfil»)'); tab(pg, 'profile', mobile); t = body(pg); ok('Todavía no tenés ningún viaje' in t and 'Crear nuevo viaje' in t and 'Preferencias distintas por ciudad' not in t, 'Perfil: sin viajes + crear'); pg.screenshot(path=f'{OUT}perfil_{W}.png')
         ok(pg.evaluate("document.querySelectorAll('.trow').length") == 0, 'Perfil: ninguna fila de viaje de ejemplo')
         # preferencias editables sin viaje
         pg.click('.prow >> nth=1'); pg.wait_for_timeout(300); ok(modal(pg), 'se puede cambiar una preferencia'); pg.click('#modal .btn.line'); pg.wait_for_timeout(200)

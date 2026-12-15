@@ -1,4 +1,4 @@
-// v54 · Diagnóstico técnico (Perfil → Aplicación): el texto que se ve y se copia para pedir ayuda.
+// v54 · Diagnóstico técnico (Ajustes → Ayuda e información): el texto que se ve y se copia para pedir ayuda.
 // Cuenta qué servicio calculó las caminatas y por qué falló alguno. Nunca lleva coordenadas, claves, direcciones ni IP.
 import { t, done } from './fakeenv.mjs';
 import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas

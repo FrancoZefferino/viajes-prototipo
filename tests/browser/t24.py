@@ -179,19 +179,19 @@ with sync_playwright() as p:
             chk(sh['customWalks']==[] and sh['transfers']=={} and sh['cuts']=={}, 'Enlace hostil: sin paseo, traslado ni pausa inválidos', (sh['customWalks'], sh['transfers'], sh['cuts']))
             chk('<' not in json.dumps(reg_name := pgh.evaluate("JSON.parse(localStorage.getItem('viajes-trips-v1')).list.map(t=>t.name)")), 'Enlace hostil: nombre del viaje sin etiquetas', reg_name)
             chk(not [e for e in eh if 'PAGEERR' in e], 'Enlace hostil: sin errores de página', eh)
-        # ---- Perfil → Aplicación
-        pg.evaluate("App.close()"); pg.evaluate("App.tab('profile')"); pg.wait_for_timeout(600)
+        # ---- Ajustes → Aplicación (v58.14: estas filas se mudaron de Perfil a Ajustes)
+        pg.evaluate("App.close()"); pg.evaluate("App.tab('settings')"); pg.wait_for_timeout(600)
         ap = sel(pg, '#pbody')
-        chk('Aplicación' in ap and 'Idioma Español' in ap and 'Sin conexión' in ap and 'Copia de seguridad' in ap and 'Notificaciones Próximamente' in ap and 'Cuenta Sin cuenta' in ap, 'Perfil: sección Aplicación con 5 filas', ap[-500:])
+        # ahora cada fila lleva una frase corta debajo, y la fila «Cuenta» pasó a ser «Mi cuenta», arriba de todo
+        chk('Aplicación' in ap and 'Idioma Español' in ap and 'Sin conexión Qué funciona sin internet' in ap and 'Copia de seguridad Guardá o restaurá tus viajes' in ap and 'Notificaciones Avisos en tu teléfono Próximamente' in ap and 'Mi cuenta Sin cuenta' in ap, 'Ajustes: sección Aplicación con sus filas y «Mi cuenta»', ap[:700])
         pg.wait_for_timeout(600)
-        chk(sel(pg,'#offchip') in ('No disponible','Preparando','Lista'), 'Perfil: estado de sin conexión visible', sel(pg,'#offchip'))
-        if W == 390: pg.screenshot(path=OUT+'v39_perfil_390.png', full_page=False)
-        for k,txts in [('lang',['Belanco está en español','no están disponibles']),('not',['Todavía no podemos mandarte avisos','calendario']),('acc',['Ingresá a Belanco','Seguir sin cuenta']),('bak',['Copia de seguridad','no incluye los archivos adjuntos','Copia completa con adjuntos','Restaurar desde un archivo','no se borra ni se reemplaza nada'])]:
+        chk(sel(pg,'#offchip') in ('No disponible','Preparando','Lista'), 'Ajustes: estado de sin conexión visible', sel(pg,'#offchip'))
+        if W == 390: pg.screenshot(path=OUT+'v39_ajustes_390.png', full_page=False)
+        for k,txts in [('lang',['Belanco está en español','no están disponibles']),('not',['Todavía no podemos mandarte avisos','calendario']),('bak',['Copia de seguridad','no incluye los archivos adjuntos','Copia completa con adjuntos','Restaurar desde un archivo','no se borra ni se reemplaza nada'])]:
             pg.evaluate(f"App.appInfo('{k}')"); pg.wait_for_timeout(300)
-            m = mt(pg); chk(all(t in m for t in txts), f'Perfil: ventana «{k}»', m[:260])
-            o = noover(pg); chk(o[0] and o[1], f'Perfil: «{k}» sin desborde', o)
+            m = mt(pg); chk(all(t in m for t in txts), f'Ajustes: ventana «{k}»', m[:260])
+            o = noover(pg); chk(o[0] and o[1], f'Ajustes: «{k}» sin desborde', o)
             if W == 390 and k == 'bak': pg.screenshot(path=OUT+'v39_backup_390.png')
-            if k == 'acc': pg.evaluate("App.close()"); pg.wait_for_timeout(300)   # v58: la fila «Cuenta» abre la pantalla de ingreso (no una explicación)
         # ---- copia de seguridad: guardar
         with pg.expect_download() as dl:
             pg.evaluate("App.bkSave()")

@@ -1,4 +1,5 @@
 import sys; sys.path.insert(0,'/tmp/h8')
+# v58.14: «Perfil» ya no es un botón de la barra (la barra trae «Ajustes»): se abre con App.tab('profile'), que es lo que hacen la «F» de arriba y Inicio → Preferencias.
 from h import *
 import json as J
 OUT='/tmp/h8/s/t14_'
@@ -17,7 +18,7 @@ with sync_playwright() as p:
         asg = [{'uid':'a1','id':'r-coliseo','day':0},{'uid':'a2','id':'r-foro','day':0},{'uid':'a3','id':'r-panteon','day':1}]
         setup(pg, 'roma', '2027-01-19', '2027-01-25', asg, None, [], None)
         # 1) migración: el viaje que ya tenías es el primero, abierto
-        pg.click('.bnav [data-tab=profile]' if mobile else '.tabs [data-tab=profile]'); pg.wait_for_timeout(500)
+        pg.evaluate("App.tab('profile')"); pg.wait_for_timeout(500)
         r = rows(pg); print(r)
         ok(len(r) == 1 and 'Roma' in r[0] and 'Abierto' in r[0] and 'Enero 2027' in r[0] and '7 días' in r[0] and 'Próximo viaje' in r[0], 'migración: una fila Roma Abierto, Enero 2027 · 7 días · Próximo viaje')
         ok(len(ls(pg)) >= 2 and reg(pg) and len(reg(pg)['list']) == 1, 'registro creado: ' + str(ls(pg)))
@@ -34,7 +35,7 @@ with sync_playwright() as p:
         print(' toast:', pg.evaluate("document.querySelector('#toast').innerText"), '| actual:', cur(pg))
         ok('paris' in cur(pg) and 'assign=0' in cur(pg), 'viaje nuevo (París) abierto y vacío')
         ok(len(reg(pg)['list']) == 2, 'registro con 2 viajes')
-        pg.click('.bnav [data-tab=profile]' if mobile else '.tabs [data-tab=profile]'); pg.wait_for_timeout(500)
+        pg.evaluate("App.tab('profile')"); pg.wait_for_timeout(500)
         r = rows(pg); print(r)
         ok(len(r) == 2 and 'París' in r[1] and 'Abierto' in r[1] and 'Roma' in r[0] and 'Abierto' not in r[0] and 'En preparación' in r[1], 'lista: Roma (guardado) y París (Abierto, En preparación)')
         pg.screenshot(path=f'{OUT}perfil2_{W}.png')
@@ -48,7 +49,7 @@ with sync_playwright() as p:
         ok('scr-home' in pg.evaluate("document.querySelector('.app').className"), 'va a Inicio')
         ok(pg.evaluate("document.querySelector('.hero h2, .herotxt h2').innerText").find('Roma') >= 0, 'Inicio muestra Roma')
         # 4) renombrar
-        pg.click('.bnav [data-tab=profile]' if mobile else '.tabs [data-tab=profile]'); pg.wait_for_timeout(400)
+        pg.evaluate("App.tab('profile')"); pg.wait_for_timeout(400)
         pg.click('.trow:nth-child(1)'); pg.click('text=Cambiar nombre'); pg.wait_for_timeout(300)
         pg.fill('#tname', 'Vacaciones de enero'); pg.click('#modal >> text=Guardar'); pg.wait_for_timeout(400)
         r = rows(pg); print(r); ok('Vacaciones de enero' in r[0], 'renombrado')
@@ -59,14 +60,14 @@ with sync_playwright() as p:
         pg.click('.trow:nth-child(2)'); pg.click('text=Abrir este viaje'); pg.wait_for_timeout(900)
         ok('assign=3' in cur(pg), 'la copia tiene los 3 lugares'); print('  ', cur(pg))
         # 6) eliminar la copia (abierta): pasa a abrirse otro
-        pg.click('.bnav [data-tab=profile]' if mobile else '.tabs [data-tab=profile]'); pg.wait_for_timeout(400)
+        pg.evaluate("App.tab('profile')"); pg.wait_for_timeout(400)
         pg.click('.trow:nth-child(2)'); pg.click('text=Eliminar viaje'); pg.wait_for_timeout(300)
         ok(pg.evaluate("document.querySelector('#modal').innerText.includes('¿Eliminar este viaje?')"), 'pide confirmación')
         pg.screenshot(path=f'{OUT}borrar_{W}.png')
         pg.click('.btn.dng'); pg.wait_for_timeout(900)
         print(' actual:', cur(pg), '| reg:', reg(pg)['list'])
         ok(len(reg(pg)['list']) == 2, 'quedan 2 viajes')
-        pg.click('.bnav [data-tab=profile]' if mobile else '.tabs [data-tab=profile]'); pg.wait_for_timeout(400)
+        pg.evaluate("App.tab('profile')"); pg.wait_for_timeout(400)
         r = rows(pg); print(r); ok(len(r) == 2 and sum('Abierto' in x for x in r) == 1, 'una sola fila abierta')
         # eliminar uno que no está abierto
         idx = [i for i, x in enumerate(r) if 'Abierto' not in x][0] + 1
