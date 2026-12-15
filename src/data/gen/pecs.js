@@ -23,7 +23,7 @@ export const GEN = [
 ["Q1000628","monumento","Ferhád pasa dzsámija",null,46.07627,18.23165,"09:00","18:00",[],30,0,"Mezquita en Pécs.","hpv"],
 ["Q1095808","monumento","Idrisz Baba türbéje",null,46.07751,18.21039,"09:00","19:00",[],15,0,"Türbe en Pécs.","hspv"],
 ["Q26231579","parque","Misina","Misina",46.09895,18.21933,"00:00","23:59",[],60,0,"Montaña en Pécs.","hpv"],
-["Q1242860","parque","Pécsi Állatkert és Akvárium-Terrárium","Pécs_Zoo",46.0938,18.2269,"09:00","17:00",[],60,0,"Zoológico en Pécs.","pv"],
+["Q1242860","parque","Pécsi Állatkert és Akvárium-Terrárium","Pécs_Zoo",46.0938,18.2269,"09:00","17:00",[],160,5670,"Zoológico en Pécs.","pv"],
 ["Q874325","museo","Csontváry Múzeum",null,46.07744,18.22517,"10:00","18:00",[1],90,2580,"Museo en Pécs.","pv"],
 ["Q764296","monumento","Zsolnay-mauzóleum",null,46.08,18.25111,"09:00","19:00",[],15,1290,"Mausoleo en Pécs.","hspv"],
 ];

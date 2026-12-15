@@ -107,3 +107,23 @@ export function otraCiudad(descripcion, todas = [], propias = []) {
     return !(i === 0 && TIPO_AL_PRINCIPIO.test(texto.slice(k.length + 1)) && !texto.slice(k.length + 2).includes(` ${k} `));
   });
 }
+
+// Posibles lugares repetidos dentro de una ciudad (filas de src/data/gen: [id, cat, nombre, wiki, lat, lng, …]). Un lugar de OpenStreetMap («osm…») que repite a otro suele estar a pocos metros
+// (el castillo de Wikidata y el «mirador» de OpenStreetMap que es la misma ruina; el palacio y el museo que tiene adentro) o tener el mismo nombre en otro idioma a menos de 60 m (dos palabras de 4 o más
+// letras en común: «samostan» y «marije»); y la misma página de Wikipedia en dos filas es el mismo lugar, esté donde esté. Dos de Wikidata cercanos NO se avisan (cada número es un lugar: la plaza y su
+// monumento). Devuelve [[fila, fila, metros, motivo]…] para MIRAR a mano, no decide: los pares mirados y conservados van a REPETIDOS_REVISADOS (revisados.mjs).
+export function posiblesRepetidos(filas, { cerca = 20, parecidos = 60 } = {}) {
+  const palabras = n => new Set(normalizar(n).split(' ').filter(p => p.length >= 4));
+  const nativo = f => /^osm/.test(String(f[0])), out = [];
+  for (let i = 0; i < filas.length; i++) for (let j = i + 1; j < filas.length; j++) {
+    const a = filas[i], b = filas[j], d = Math.round(metros({ lat: a[4], lng: a[5] }, { lat: b[4], lng: b[5] }));
+    let motivo = null;
+    if (a[3] && a[3] === b[3]) motivo = `la misma página de Wikipedia (${a[3]}), a ${d} m`;
+    else if (nativo(a) || nativo(b)) {
+      if (d <= cerca) motivo = `a ${d} m uno del otro (uno es de OpenStreetMap)`;
+      else if (d <= parecidos) { const pa = palabras(a[2]), comunes = [...palabras(b[2])].filter(p => pa.has(p)); if (comunes.length >= 2) motivo = `a ${d} m y con «${comunes.join('» y «')}» en el nombre`; }
+    }
+    if (motivo) out.push([a, b, d, motivo]);
+  }
+  return out;
+}

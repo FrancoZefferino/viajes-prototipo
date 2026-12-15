@@ -14,7 +14,6 @@ export const GEN = [
 ["Q6675722","monumento","Piața Mare din Sibiu","Piața_Mare",45.79662,24.15176,"00:00","23:59",[],20,0,"Plaza en Sibiu.","hpv"],
 ["Q1659631","monumento","Biserica dintre Brazi din Sibiu","Church_between_the_Fir_trees",45.79992,24.14123,"09:00","18:00",[],30,0,"Iglesia en Sibiu.","hpv"],
 ["Q18545112","monumento","Palatul Brukenthal",null,45.79655,24.15055,"09:30","17:30",[],75,24,"Palacio en Sibiu.","hpv"],
-["Q12053061","museo","Muzeul „Astra” din Sibiu","ASTRA_Museum",45.7976,24.15103,"10:00","18:00",[1],90,27,"Museo en Sibiu.","hpv"],
 ["osmn2634651848","museo","Muzeul de Vânătoare \"August von Spiess\"",null,45.78663,24.1469,"10:00","16:00",[1],90,27,"Museo en Sibiu.","pv"],
 ["Q12738249","monumento","Puente de las Mentiras","Bridge_of_Lies",45.79834,24.15079,"00:00","23:59",[],15,0,"Puente peatonal en Sibiu, Rumania.","hpv"],
 ["Q30675330","monumento","Turnul Sfatului din Sibiu","Council_Tower_of_Sibiu",45.79758,24.15227,"10:00","19:00",[],40,16,"Beffroi en Sibiu.","hpv"],

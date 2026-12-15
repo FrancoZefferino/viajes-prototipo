@@ -50,7 +50,7 @@ export const GEN = [
 ["Q9338987","monumento","Sobór Narodzenia Przenajświętszej Bogurodzicy we Wrocławiu",null,51.11163,17.02413,"09:00","18:00",[],30,0,"Iglesia en Breslavia.","hpv"],
 ["Q7116782","monumento","Most Oławski","Oławski_Bridge",51.10557,17.05164,"00:00","23:59",[],15,0,"Puente en Breslavia.","hpv"],
 ["Q7157339","monumento","Most Pokoju","Peace_Bridge,_Wrocław",51.11157,17.0488,"00:00","23:59",[],15,0,"Puente en Breslavia.","hpv"],
-["Q18420920","parque","Afrykarium","Africarium",51.10468,17.07439,"09:00","17:00",[],60,0,"Oceanario en Breslavia.","pv"],
+["Q18420920","parque","Afrykarium","Africarium",51.10468,17.07439,"09:00","17:00",[],160,59,"Oceanario en Breslavia.","pv"],
 ["Q11695630","monumento","Dzielnica Czterech Świątyń","Four_Denominations_District",51.10972,17.02359,"09:00","19:00",[],15,0,"Sitio histórico en Breslavia.","hspv"],
 ["Q48840882","museo","Hydropolis","Hydropolis,_Wrocław",51.1038,17.0574,"10:00","18:00",[],90,27,"Museo científico en Breslavia.","pv"],
 ["Q6940763","museo","Muzeum Architektury we Wrocławiu","Museum_of_Architecture,_Wrocław",51.10944,17.04222,"12:00","17:00",[1],90,27,"Museo de arquitectura en Breslavia.","pv"],

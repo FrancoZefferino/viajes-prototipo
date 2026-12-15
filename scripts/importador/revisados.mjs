@@ -56,3 +56,20 @@ export const REVISADOS = {
   Q13436034: 'Monasterio de Praskvica (Budva): Wikidata lo ubica a 1,3 km del monasterio; se usan las coordenadas de OpenStreetMap (amenity=monastery, mismo número de Wikidata)',
   Q1501330: 'Museo regional de historia (Plovdiv): Wikidata lo ubica a 690 m del museo; se usan las coordenadas de OpenStreetMap (tourism=museum, lunes a sábado de 9:30 a 18, mismo número de Wikidata)',
 };
+
+// Posibles lugares repetidos (posiblesRepetidos en verificar.mjs) que se miraron y son dos lugares distintos, de la etapa 4 (15/12/2026).
+// Clave: los dos números de lugar, ordenados y unidos con «|». Valor: por qué no son el mismo. Los que sí eran el mismo (Wildschloss y el Castillo Schalun en Vaduz, el monasterio de
+// Santa María en Zadar, Vila Piranesi y el acuario de Piran, el museo Astra y el museo Franz Binder en Sibiu, el Museo de la Farmacia y la Casa Hintz en Cluj-Napoca, el Museo de Arte y el
+// Palacio Barroco en Timișoara y la cervecería y el Egon Schiele Art Centrum en Český Krumlov) se sacaron de la lista (ciudades.mjs).
+export const REPETIDOS_REVISADOS = {
+  'Q1792561|osmn3685747206': 'Vaduz: el Kunstmuseum Liechtenstein y la Hilti Art Foundation son dos instituciones con nombre propio, una al lado de la otra',
+  'Q972697|osmn4231615562': 'Vaduz: el Postmuseum y el tesoro (Schatzkammer Liechtenstein) son dos museos de la misma calle',
+  'Q3670091|osmn5840181054': 'San Marino: la iglesia de San Francisco y el Museo del Sello y la Moneda son dos lugares de la misma calle',
+  'Q3064968|osmn1755318129': 'San Marino: la estatua de la Libertad (en la plaza) y el Museo de Armas Modernas son dos lugares',
+  'Q37411608|osmn5840181054': 'San Marino: el Museo de la Tortura y el Museo del Sello y la Moneda son dos museos',
+  'Q15868125|osmn4137809589': 'Piran: la iglesia de San Pedro y la casa natal de Tartini son dos lugares, uno junto al otro',
+  'Q15633517|osmn707125777': 'Piran: la iglesia de Nuestra Señora de la Salud y el faro de la punta son dos lugares en el mismo extremo',
+  'osmw1249103228|osmw1249103229': 'Piran: Marija Snežna (Madonna della Neve) y Marija Tolažnica (Madonna della Consolazione) son dos iglesias, con páginas de Wikipedia distintas',
+  'Q179523|osmw35273660': 'Poznań: la Plaza Mayor y el Museo Militar de Gran Polonia (en una de sus casas) son dos lugares',
+  'Q19558397|osmn3124544659': 'Český Krumlov: el ayuntamiento y el Museo del Derecho de Tortura son dos lugares de la misma plaza',
+};

@@ -1,7 +1,7 @@
 // Bled: lugares bajados por scripts/importador. NO se editan a mano: se vuelven a generar (el formato está en make.js, genPlaces).
 // Fuentes: Wikidata (dominio público, CC0) y, para algunos horarios y entradas, OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL).
 export const GEN = [
-["Q648902","monumento","Lago Bled","Lake_Bled",46.36444,14.09472,"09:00","17:00",[],45,6,"Yacimiento arqueológico en Bled.","hpv"],
+["Q648902","parque","Lago Bled","Lake_Bled",46.36444,14.09472,"07:00","21:00",[],60,0,"Parque en Bled.","hpv"],
 ["Q2049047","monumento","Castillo de Bled","Bled_Castle",46.37009,14.10093,"08:00","18:00",[],75,17,"Castillo montano en Bled.","v"],
 ["Q2877401","parque","Isla de Bled",null,46.36223,14.09004,"00:00","23:59",[],90,0,"Isla lacustre en Bled.","hpv"],
 ["Q21124085","monumento","Cerkev sv. Martina, Bled","St._Martin's_Parish_Church_(Bled)",46.37041,14.10438,"09:00","18:00",[],30,0,"Iglesia parroquial en Bled.","hpv"],

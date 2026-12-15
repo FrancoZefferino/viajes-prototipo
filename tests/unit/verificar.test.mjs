@@ -3,7 +3,7 @@
 // con su fuente (coordenadas, nombre, si ya no existe, página de desambiguación), la muestra al azar de 10 por ciudad (siempre la misma con la misma semilla)
 // y el control de que nada figure «confirmado» sin la etiqueta de OpenStreetMap que lo respalda.
 import { t, done } from './fakeenv.mjs';
-const { consultaVivo, unirVivo, compararFila, muestra, resumir, confirmadoSinFuente, esPrincipal, otraCiudad } = await import('../../scripts/importador/verificar.mjs');
+const { consultaVivo, unirVivo, compararFila, muestra, resumir, confirmadoSinFuente, esPrincipal, otraCiudad, posiblesRepetidos } = await import('../../scripts/importador/verificar.mjs');
 
 // ---------- la consulta ----------
 {
@@ -92,6 +92,31 @@ const B = (q, o = {}) => ({ q: v('http://www.wikidata.org/entity/' + q), ...Obje
   t(otraCiudad('Museo cerca de Faro, Portugal.', ['Faro'], []).join() === 'Faro' && otraCiudad('Faro, ciudad de Portugal.', ['Faro'], []).join() === 'Faro', 'verificar: «Faro» en otro lugar de la descripción, o seguido de una coma, sí es la ciudad');
   t(otraCiudad('', TODAS, []).length === 0 && otraCiudad(null, TODAS, []).length === 0 && otraCiudad('Iglesia en Madrid', [], []).length === 0, 'verificar: sin descripción o sin lista de ciudades, nada');
   t(otraCiudad('Iglesia de Santiago de Compostela', TODAS, ['Santiago']).length === 1 && otraCiudad('Iglesia de Santiago de Compostela', TODAS, ['Santiago de Compostela', 'Santiago']).length === 0, 'verificar: los alias de la propia ciudad se pasan como propios');
+}
+// ---------- posibles lugares repetidos (etapa 4: Vaduz, Zadar, Cluj-Napoca, Timișoara, Český Krumlov y Sibiu traían el mismo lugar dos veces) ----------
+{
+  const F = (id, cat, nombre, lat, lng, wiki = null) => [id, cat, nombre, wiki, lat, lng, '09:00', '18:00', [], 60, 0, 'x', 'hpv'];
+  const ids = r => r.map(([a, b]) => `${a[0]}|${b[0]}`).join();
+  // el castillo de Wikidata y el «mirador» de OpenStreetMap que es la misma ruina (Vaduz: 7 m)
+  const a = posiblesRepetidos([F('Q1', 'monumento', 'Castillo Schalun', 47.1509, 9.5336), F('osmn2', 'monumento', 'Wildschloss', 47.15085, 9.53355)]);
+  t(a.length === 1 && ids(a) === 'Q1|osmn2' && a[0][2] <= 10 && /m/.test(a[0][3]), 'repetidos: un lugar de OpenStreetMap a pocos metros de uno de Wikidata se avisa, con la distancia y el motivo', a);
+  // el palacio (monumento) y el museo que tiene adentro (museo): otra categoría, el mismo lugar (Timișoara: 9 m)
+  t(posiblesRepetidos([F('Q1', 'monumento', 'Palacio Barroco', 45.7536, 21.2257), F('osmn2', 'museo', 'Muzeul de Artă', 45.75367, 21.2257)]).length === 1, 'repetidos: la categoría distinta no lo salva (el palacio y el museo que tiene adentro)');
+  // dos de Wikidata (una plaza y su monumento) no son repetidos: cada número de Wikidata es un lugar
+  t(posiblesRepetidos([F('Q1', 'monumento', 'Plaza Mayor', 52.4082, 16.9335), F('Q2', 'monumento', 'Fuente de la plaza', 52.40822, 16.93352)]).length === 0, 'repetidos: dos lugares de Wikidata cercanos no se avisan (son dos números distintos)');
+  // pero la misma página de Wikipedia en dos lugares, sí, aunque estén lejos
+  t(posiblesRepetidos([F('Q1', 'monumento', 'Torre', 45.0, 13.0, 'Tower_X'), F('Q2', 'monumento', 'Torre vieja', 45.003, 13.0, 'Tower_X')]).length === 1, 'repetidos: la misma página de Wikipedia en dos lugares se avisa, aunque estén a 300 m');
+  // el mismo monasterio con el nombre en dos idiomas (Zadar: 27 m): dos palabras largas en común, a menos de 60 m
+  t(posiblesRepetidos([F('Q1', 'monumento', 'Benediktinski samostan sv. Marije', 44.11627, 15.2255), F('osmw2', 'monumento', 'Samostan svete Marije', 44.11645, 15.22565)]).length === 1, 'repetidos: el mismo nombre en dos idiomas a menos de 60 m (dos palabras de 4 o más letras en común) se avisa');
+  // una sola palabra genérica en común («muzeul») no alcanza, y a 100 m tampoco
+  t(posiblesRepetidos([F('Q1', 'museo', 'Muzeul Astra din Sibiu', 45.7971, 24.1519), F('osmn2', 'museo', 'Muzeul de Etnografie și Artă Populară', 45.79745, 24.1519)]).length === 0, 'repetidos: una sola palabra genérica en común («muzeul») no es un repetido (a 39 m)');
+  t(posiblesRepetidos([F('Q1', 'monumento', 'Benediktinski samostan sv. Marije', 44.11627, 15.2255), F('osmw2', 'monumento', 'Samostan svete Marije', 44.1172, 15.2255)]).length === 0, 'repetidos: ni siquiera con el nombre parecido a 100 m: son dos lugares');
+  // cada par una sola vez, de a tres: el de OpenStreetMap con los dos de Wikidata vecinos
+  const c = posiblesRepetidos([F('Q1', 'monumento', 'A', 45.0, 13.0), F('Q2', 'monumento', 'B', 45.00005, 13.0), F('osmn3', 'monumento', 'C', 45.00002, 13.0)]);
+  t(c.length === 2 && c.every(([x, y]) => y[0] === 'osmn3' || x[0] === 'osmn3'), 'repetidos: el de OpenStreetMap se compara con cada vecino una sola vez (y los dos de Wikidata entre sí, no)', c.map(x => [x[0][0], x[1][0]]));
+  t(posiblesRepetidos([]).length === 0 && posiblesRepetidos([F('Q1', 'museo', 'Solo', 45, 13)]).length === 0, 'repetidos: sin lugares, o con uno solo, no hay nada que avisar');
+  // dos de OpenStreetMap en el mismo punto también se avisan (la misma cosa cargada dos veces)
+  t(posiblesRepetidos([F('osmn1', 'monumento', 'Iglesia', 45.0, 13.0), F('osmw2', 'monumento', 'Kirche', 45.00001, 13.0)]).length === 1, 'repetidos: dos de OpenStreetMap en el mismo punto se avisan');
 }
 
 done();

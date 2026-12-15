@@ -30,7 +30,7 @@ export const GEN = [
 ["Q3586117","monumento","Église réformée Saint-François",null,46.51971,6.63335,"09:00","18:00",[],30,0,"Iglesia de culto protestante en Lausana.","hpv"],
 ["Q3586118","monumento","Église réformée Saint-Laurent",null,46.52226,6.63082,"09:00","18:00",[],30,0,"Iglesia de culto protestante en Lausana.","hpv"],
 ["Q3330558","museo","Musée et jardin botaniques cantonaux","Musée_et_jardins_botaniques_cantonaux",46.5134,6.6236,"10:00","17:00",[],90,15,"Museo científico en Lausana.","pv"],
-["Q2859199","parque","Aquatis",null,46.54086,6.65729,"07:00","21:00",[],60,0,"Acuario público en Lausana.","hpv"],
+["Q2859199","parque","Aquatis",null,46.54086,6.65729,"09:00","18:00",[],180,33,"Acuario público en Lausana.","hpv"],
 ["Q3330589","museo","Musée historique Lausanne",null,46.52212,6.63486,"11:00","18:00",[1],90,15,"Museo en Lausana.","pv"],
 ["Q14630546","museo","Musée monétaire cantonal",null,46.52357,6.63374,"11:00","17:00",[1],90,0,"Museo de historia en Lausana.","v"],
 ["Q3329516","museo","Museo Cantonal de Geología de Lausana",null,46.52367,6.63389,"11:00","17:00",[1],90,0,"Museo científico en Lausana.","v"],

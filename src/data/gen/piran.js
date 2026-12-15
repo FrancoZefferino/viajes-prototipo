@@ -18,7 +18,6 @@ export const GEN = [
 ["osmw1249103229","monumento","Marija Tolažnica / Madonna della Consolazione",null,45.52901,13.56952,"09:00","18:00",[],30,0,"Iglesia en Piran.","hpv"],
 ["osmn707125777","monumento","Punta",null,45.53022,13.56321,"10:00","19:00",[],40,5,"Faro en Piran.","hpv"],
 ["osmw281327649","monumento","Sv. Rok / S. Rocco",null,45.52617,13.56923,"09:00","18:00",[],30,0,"Iglesia en Piran.","hpv"],
-["osmw263964411","monumento","Vila Piranesi",null,45.52796,13.56718,"09:30","17:30",[],75,8,"Castillo en Piran.","hpv"],
 ["osmn2989407290","monumento","Dolfinova Vrata",null,45.52881,13.56688,"00:00","23:59",[],15,0,"Puerta de la ciudad en Piran.","hpv"],
 ["osmn2466198893","monumento","Prva Rasporska vrata",null,45.52781,13.56953,"00:00","23:59",[],15,0,"Puerta de la ciudad en Piran.","hpv"],
 ];

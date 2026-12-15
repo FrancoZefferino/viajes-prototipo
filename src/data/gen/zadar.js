@@ -21,5 +21,4 @@ export const GEN = [
 ["osmw363348067","parque","Perivoj Vladimira Nazora",null,44.11096,15.23061,"07:00","21:00",[],60,0,"Parque en Zadar.","hpv"],
 ["osmn2418992321","museo","Muzej antičkog stakla",null,44.11433,15.22953,"09:00","16:00",[0],90,9,"Museo en Zadar.","pv"],
 ["osmn4324965014","museo","Muzej iluzija",null,44.11412,15.22974,"10:00","16:00",[],90,9,"Museo en Zadar.","pv"],
-["osmw380666175","monumento","Samostan svete Marije",null,44.11517,15.22513,"09:00","19:00",[],15,0,"Atracción turística en Zadar.","hspv"],
 ];

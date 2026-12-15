@@ -8,7 +8,6 @@ export const GEN = [
 ["Q2067482","monumento","Castillo de Hunyadi","Huniade_Castle",45.75306,21.22694,"09:30","17:30",[],75,24,"Château en Timișoara.","hpv"],
 ["Q1078584","monumento","Catedral ortodoxa serbia","Cathedral_of_the_Ascension_of_the_Lord,_Timișoara",45.75794,21.2279,"09:00","18:00",[],30,0,"Catedral en Timișoara, Rumania.","hpv"],
 ["Q535287","monumento","Sinagoga din Cetate","Cetate_Synagogue",45.75649,21.22601,"09:00","18:00",[],30,0,"Sinagoga en Timișoara.","hpv"],
-["osmn2634652196","museo","Muzeul de Artă",null,45.75735,21.22929,"10:00","18:00",[1,2],90,27,"Museo en Timișoara.","pv"],
 ["Q808559","monumento","Palacio Barroco","Baroque_Palace,_Timișoara",45.75736,21.22941,"09:30","17:30",[],75,24,"Palacio en Timișoara.","hpv"],
 ["Q2073128","monumento","Columna de la Peste","Plague_Column,_Timișoara",45.75795,21.22901,"00:00","23:59",[],15,0,"Monumento en Rumania.","hpv"],
 ["Q422722","monumento","Plaza de la Unión","Union_Square,_Timișoara",45.75795,21.22901,"00:00","23:59",[],20,0,"Plaza en Timișoara.","hpv"],

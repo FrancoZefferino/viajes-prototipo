@@ -16,5 +16,4 @@ export const GEN = [
 ["osmw351951309","monumento","Rotes Haus",null,47.1448,9.52182,"09:00","19:00",[],15,0,"Atracción turística en Vaduz.","hspv"],
 ["osmn935278222","monumento","Landtag des Fürstentums Liechtenstein",null,47.13773,9.52269,"09:00","19:00",[],15,0,"Atracción turística en Vaduz.","hspv"],
 ["osmw183330561","monumento","Evangelische Kirche",null,47.15158,9.51318,"09:00","18:00",[],30,0,"Iglesia en Vaduz.","hpv"],
-["osmn498566336","monumento","Wildschloss",null,47.15085,9.53355,"09:00","19:00",[],15,0,"Mirador en Vaduz.","hspv"],
 ];

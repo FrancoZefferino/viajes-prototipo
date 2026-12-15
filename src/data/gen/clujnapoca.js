@@ -17,7 +17,6 @@ export const GEN = [
 ["Q265573","monumento","Palatul Primăriei din Cluj","Cluj-Napoca_City_Hall",46.76852,23.58496,"09:30","17:30",[],75,24,"Palacio en Cluj-Napoca.","hpv"],
 ["Q519570","monumento","Gueto de Cluj-Napoca","Kolozsvár_Ghetto",46.79673,23.61178,"09:00","19:00",[],15,0,"Guetos en la Europa ocupada por los nazis en Cluj-Napoca.","hspv"],
 ["Q832824","monumento","Piața Avram Iancu din Cluj-Napoca","Avram_Iancu_Square,_Cluj-Napoca",46.77171,23.5963,"00:00","23:59",[],20,0,"Plaza en Cluj-Napoca.","hpv"],
-["osmn2634652435","museo","MNIT Muzeul Farmaciei",null,46.77104,23.58977,"10:00","18:00",[0,6],90,27,"Museo en Cluj-Napoca.","pv"],
 ["Q831944","monumento","Biserica Calvaria de la Cluj-Mănăștur","Cluj-Mănăștur_Calvaria_Church",46.76139,23.55778,"09:00","18:00",[],30,0,"Iglesia de culto católico en Cluj-Napoca.","hpv"],
 ["Q1413401","monumento","Biserica Ortodoxă Sf. Treime din Cluj","Church_on_the_Hill_(Cluj-Napoca)",46.76545,23.58896,"09:00","18:00",[],30,0,"Iglesia ortodoxa rumana en Cluj-Napoca.","hpv"],
 ["Q339439","monumento","Biserica de pe Ulița Lupilor",null,46.76812,23.59593,"09:00","18:00",[],30,0,"Iglesia de culto protestante en Cluj-Napoca.","hpv"],

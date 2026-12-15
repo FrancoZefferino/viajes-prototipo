@@ -5,7 +5,6 @@ export const GEN = [
 ["Q6837188","monumento","Kostel svatého Víta v Českém Krumlově","Church_of_Saint_Vitus_(Český_Krumlov)",48.81,14.31611,"09:00","18:00",[],30,0,"Iglesia en Český Krumlov.","hpv"],
 ["osmw60849662","museo","Ateliér Egona Schieleho",null,48.80728,14.3164,"09:00","19:00",[],90,200,"Museo en Český Krumlov.","pv"],
 ["osmn9959358631","museo","Film legends muzeum",null,48.81079,14.31585,"10:00","18:00",[],90,200,"Museo en Český Krumlov.","pv"],
-["osmr188683","monumento","Městský pivovar",null,48.81065,14.31325,"09:00","19:00",[],15,0,"Atracción turística en Český Krumlov.","hspv"],
 ["osmn3124544656","museo","Muzeum loutek - Pohádkový dům",null,48.81139,14.31517,"10:00","17:00",[],90,200,"Museo en Český Krumlov.","pv"],
 ["osmn3124544659","museo","Muzeum útrpného práva",null,48.81093,14.31503,"10:00","18:00",[],90,200,"Museo en Český Krumlov.","pv"],
 ["osmn2820497107","museo","Muzeum vltavínů",null,48.81127,14.31448,"10:00","17:00",[],90,200,"Museo en Český Krumlov.","pv"],
