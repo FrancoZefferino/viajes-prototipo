@@ -1,6 +1,6 @@
 // Pantallas de la cuenta de Belanco: ingresar o crear la cuenta (con un código de 6 números que llega por correo),
 // recuperar la contraseña, ver la cuenta en Perfil, cerrar sesión y eliminar la cuenta.
-// La misma pantalla de ingreso la abren el icono de perfil de arriba y el botón «Perfil» de abajo.
+// La misma pantalla de ingreso la abren el icono de perfil de arriba (la «F») y la fila «Mi cuenta» de Ajustes.
 // Acá no se guarda ninguna contraseña: se lee del campo en el momento de enviarla y se la pasa al servicio de cuentas.
 import { ic } from './lib/icons.js';
 import { esc } from './lib/utils.js';

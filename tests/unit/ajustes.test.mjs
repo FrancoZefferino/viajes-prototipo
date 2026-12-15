@@ -37,6 +37,21 @@ t(/<h2>\$\{ic\('sliders-horizontal'\)\} Ajustes del viaje<\/h2>/.test(main), '58
 t(!/<h2>\$\{ic\('sliders-horizontal'\)\} Ajustes<\/h2>/.test(main), '58.14: …y no queda ninguna ventana que se llame solo «Ajustes»');
 t(!/Guardar ajustes/.test(main) && /Guardar cambios<\/button>/.test(main), '58.14: …y su botón dice «Guardar cambios» (no «Guardar ajustes»)');
 
+// ---------- (revisión de la v58.14) ninguna ruta vieja «Perfil → …» de lo que se mudó a Ajustes: ni en un texto ni en un comentario ----------
+const MUDADO = 'Copia de seguridad|Sin conexión|Moneda|Idioma|Notificaciones|Aplicación|Diagnóstico|Acerca|Términos|Privacidad|Política';
+const rutaVieja = new RegExp(`Perfil\\s*→\\s*(${MUDADO})`);
+const candidatas = [...fuentes, 'public/legal/privacidad.html', 'public/legal/terminos.html', 'public/legal/acerca.html', 'README.md'];
+const conRutaVieja = candidatas.filter(p => { try { return rutaVieja.test(read(p)); } catch { return false; } });
+t(conRutaVieja.length === 0, '58.14: ningún texto ni comentario manda a «Perfil → …» (eso está en Ajustes)', conRutaVieja);
+t(/podés borrarlo desde Ajustes → Sin conexión → «Borrar mapa y fotos guardados»/.test(P), '58.14: la política dice que lo guardado para el uso sin conexión se borra desde Ajustes → Sin conexión');
+
+// ---------- (revisión de la v58.14) «Mis viajes»: sin cuenta, la «F» abre el ingreso, así que Ajustes tiene su propia fila hacia la lista ----------
+t(/srow\('trips', 'briefcase', 'Mis viajes'/.test(main) && /<div class="card mytrips" id="misviajes">/.test(main), '58.14: Ajustes tiene la fila «Mis viajes», que lleva a la tarjeta de Perfil (id misviajes)');
+t(!/Perfil → Mis viajes/.test(main) && (main.match(/queda guardado en Ajustes → Mis viajes/g) || []).length === 2, '58.14: «Tu viaje actual queda guardado…» manda a Ajustes → Mis viajes (a Perfil no llega quien no tiene cuenta)');
+
+// ---------- (revisión de la v58.14) la «F» anuncia dónde estás ----------
+t(/aria-current/.test(main) && /setAttribute\('aria-current', 'page'\)/.test(main), '58.14: la «F» se anuncia con aria-current cuando estás en Perfil');
+
 // ---------- la versión ----------
 t(/APP_VERSION = '58\.14'/.test(read('src/version.js')), '58.14: la versión del código es 58.14');
 done();

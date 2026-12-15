@@ -324,6 +324,7 @@ function renderBadges() {
   const me = auth.current();
   document.querySelectorAll('[data-profbtn]').forEach(b => {
     b.classList.toggle('on', UI.tab === 'profile');   // estás en Perfil
+    if (UI.tab === 'profile') b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');   // y se anuncia a quien usa lector de pantalla
     b.innerHTML = me ? `<span class="pinit">${esc(initialOf(me))}</span>` : ic('user-round', 22);
     b.setAttribute('aria-label', me ? `Tu perfil: ${me.name}` : 'Perfil: ingresar o crear una cuenta');
     b.title = me ? `Tu perfil · ${me.name}` : 'Ingresar o crear una cuenta';
@@ -771,6 +772,7 @@ function renderSettings() {
   <h3 class="sech">Cuenta</h3>
   <div class="plist">
     ${srow('account', 'user-round', 'Mi cuenta', me ? `<span class="trunc">${esc(me.name)} · ${esc(me.email)}</span>` : 'Sin cuenta · ingresá o creá una', 'App.profileTop()')}
+    ${srow('trips', 'briefcase', 'Mis viajes', 'Abrí, duplicá o eliminá tus viajes', "App.profileGo('misviajes')")}
     ${srow('travelprefs', 'sliders-horizontal', 'Preferencias de viaje', 'Caminar, ritmo, movilidad e intereses', "App.profileGo('estilo')")}
   </div>
   <h3 class="sech">Aplicación</h3>
@@ -809,7 +811,7 @@ function tripInfo(e) {
 const tripCoverHtml = c => { const u = cityPhotoOf(c); return u ? `<img src="${esc(u)}" alt="" decoding="async" loading="lazy" onerror="this.remove()">` : ic('map-pin', 22); };
 function tripsCard() {
   const rows = realTrips().map(tripInfo).filter(Boolean);
-  return `<div class="card mytrips"><h3>${ic('briefcase', 18)} Mis viajes</h3>
+  return `<div class="card mytrips" id="misviajes"><h3>${ic('briefcase', 18)} Mis viajes</h3>
     ${rows.length ? '' : '<p class="small" style="margin:0 0 12px">Todavía no tenés ningún viaje. Creá el primero cuando quieras.</p>'}
     <div class="trips">${rows.map(r => `<button class="trow ${r.active ? 'on' : ''}" onclick="App.tripMenu('${r.id}')">
       <span class="tcover" data-city="${r.cities[0]}">${tripCoverHtml(r.cities[0])}</span>
@@ -1909,7 +1911,7 @@ function hoursLine(it) {
   return `${it.open}–${it.close}` + (it.closed.length ? ` · cierra los ${it.closed.map(d => CLOSED_TXT[d]).join(' y ')}` : '');
 }
 // El precio con su estado (v58.3): lo confirmado se muestra tal cual; lo armado a mano, «aprox.»; lo estimado, «estimado»; lo que no se sabe, «sin confirmar»
-// v58.7: si el precio está en una moneda que no es el euro ni la que elegiste (Perfil → Moneda), se agrega lo que vale en esa: «HUF 2.650 ≈ US$ 7,78». En euros no se agrega nada.
+// v58.7: si el precio está en una moneda que no es el euro ni la que elegiste (Ajustes → Moneda), se agrega lo que vale en esa: «HUF 2.650 ≈ US$ 7,78». En euros no se agrega nada.
 function equivalente(it) {
   const from = isoOfSym(getCity(it.city).cur), to = getDisplayCur();
   return from === 'EUR' || from === to || !(it.price > 0) ? '' : ` ≈ ${fmtMoney(convert(it.price, from, to), to)}`;
@@ -2263,7 +2265,7 @@ function openCityPicker(first, ctx = 'new', keepCountry = false) {
   openModal(`${first && !adding ? `<img class="welcomelogo" src="logo-512.jpg" alt="Belanco">` : ''}<h2>${first && !adding ? '¡Bienvenido a Belanco!' : adding ? 'Agregar otra ciudad' : 'Nuevo viaje'}</h2>
     <p class="small">${first && !adding ? 'Armá tu viaje sobre un mapa: marcás los lugares, elegís el día y la app ordena cada jornada para que no pierdas tiempo yendo y viniendo.' : adding ? 'Elegí la ciudad y después sus fechas en el calendario.' : 'Elegí la ciudad y después las fechas. Después podés sumar más ciudades.'}</p>
     <div class="ask" id="cityask" style="margin-top:6px">${askText({ adding })}</div>
-    ${hasTrip && !first && ctx === 'new' && !adding ? `<div class="flag free">${ic('info')} Tu viaje actual queda guardado en Perfil → Mis viajes.</div>` : ''}
+    ${hasTrip && !first && ctx === 'new' && !adding ? `<div class="flag free">${ic('info')} Tu viaje actual queda guardado en Ajustes → Mis viajes.</div>` : ''}
     ${citySearchBox()}
     ${countryBar()}
     <h4 class="grouphead" id="hd_countries" hidden>Países</h4>
@@ -2364,7 +2366,7 @@ function openNewTripLegs() {
   openModal(`<h2>${NT.first ? 'Tu viaje' : 'Nuevo viaje'}</h2>
     <p class="small" style="margin-top:0">${legs.length > 1 ? 'Estas son las ciudades de tu viaje.' : '¿Vas a visitar otra ciudad en este viaje? Sumala acá.'} El día que cambiás de ciudad puede ser de las dos.</p>
     ${legsHtml(legs, 'new')}
-    ${hasTrip && !NT.first ? `<div class="flag free" style="margin-top:12px">${ic('info')} Tu viaje actual queda guardado en Perfil → Mis viajes.</div>` : ''}
+    ${hasTrip && !NT.first ? `<div class="flag free" style="margin-top:12px">${ic('info')} Tu viaje actual queda guardado en Ajustes → Mis viajes.</div>` : ''}
     <button class="btn block" style="margin-top:14px" onclick="App.startTrip()" ${legs.length ? '' : 'disabled'}>Empezar el viaje</button>
     <button class="btn block line" style="margin-top:8px" onclick="App.close()">Cancelar</button>`, 'wide');
 }
@@ -3087,7 +3089,7 @@ function openCheckout(id, i) {
 function ckTotal() {
   const v = CK.o.price * +$('#ckQty').value;
   $('#ckTotal').textContent = money(v);
-  const from = isoOfSym(getCity(BY_ID[CK.id].city).cur), to = getDisplayCur(), ap = $('#ckApprox');   // lo mismo en la moneda que elegiste (Perfil → Moneda)
+  const from = isoOfSym(getCity(BY_ID[CK.id].city).cur), to = getDisplayCur(), ap = $('#ckApprox');   // lo mismo en la moneda que elegiste (Ajustes → Moneda)
   if (ap) ap.textContent = from !== to ? `≈ ${fmtMoney(convert(v, from, to), to)}` : '';
 }
 function confirmBuy() {

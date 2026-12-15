@@ -455,6 +455,8 @@ with sync_playwright() as p:
         chk('<img src=x' in pg.evaluate("document.querySelector('[data-acct] .acctx b').innerText") and pg.evaluate("document.querySelectorAll('[data-acct] img, .phead .profbtn img').length") == 0, f'{tag}: …se ve tal cual, sin crear ninguna imagen')
         pg.evaluate("App.acctInfo()"); wait_ui(pg, 300)
         chk(pg.evaluate("window.__xss") == 0 and pg.evaluate("document.querySelectorAll('#modal [data-acct] img').length") == 0, f'{tag}: tampoco en la ventana «Cuenta»')
+        pg.evaluate("App.close()"); pg.evaluate("App.tab('settings')"); wait_ui(pg, 400)      # v58.14: la fila «Mi cuenta» de Ajustes también muestra el nombre
+        chk(pg.evaluate("window.__xss") == 0 and pg.evaluate("document.querySelectorAll('#pbody [data-row=account] img').length") == 0 and '<img src=x' in pg.evaluate("document.querySelector('#pbody [data-row=account]').innerText"), f'{tag}: ni en la fila «Mi cuenta» de Ajustes (se ve como texto)')
         all_errs.extend(errs); pg.context.close()
 
     # ---------- J. cuando se pide por qué, y se sigue con lo que se estaba haciendo ----------

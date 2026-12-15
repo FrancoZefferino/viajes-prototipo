@@ -73,7 +73,7 @@ def encabezado(pg):
     }""")
 
 APP_ROWS = ['Idioma', 'Moneda', 'Sin conexión', 'Copia de seguridad', 'Notificaciones', 'Diagnóstico técnico', 'Acerca de Belanco', 'Términos de uso', 'Política de privacidad']
-SOLO_PERFIL = ['Mis viajes', 'Mi estilo de viaje', 'Cerrar sesión', 'Eliminar cuenta', 'Planificación inteligente', 'Capacidad para caminar']
+SOLO_PERFIL = ['Mi estilo de viaje', 'Cerrar sesión', 'Eliminar cuenta', 'Planificación inteligente', 'Capacidad para caminar']
 SOLO_AJUSTES = ['Idioma', 'Sin conexión', 'Copia de seguridad', 'Notificaciones', 'Política de privacidad', 'Términos de uso', 'Diagnóstico técnico', 'Acerca de Belanco', 'Mostrar precios']
 PA, PB = 'clave-de-ana-123', 'clave-de-beto-456'
 fake = Fake(5254)
@@ -97,6 +97,7 @@ with sync_playwright() as p:
             tx = texto(pg)
             for r in APP_ROWS: chk(r in tx or (r == 'Moneda' and 'Mostrar precios y presupuesto en' in tx), f'{tag}: Ajustes muestra «{r}»', tx[:200])
             for r in SOLO_PERFIL: chk(r not in tx, f'{tag}: …y no muestra «{r}» (eso es de Perfil)')
+            chk(pg.evaluate("document.querySelector('#pbody .mytrips')") is None, f'{tag}: …ni la lista de viajes (Ajustes solo tiene la fila «Mis viajes»; la lista es de Perfil)')
             heads = pg.evaluate("[...document.querySelectorAll('#pbody .sech')].map(x => x.innerText.trim())")
             chk(heads[:1] == ['Cuenta'] and 'Aplicación' in heads and 'Ayuda e información' in heads, f'{tag}: está ordenado en grupos: Cuenta, Aplicación y Ayuda e información', heads)
             # privacidad, términos y acerca de: directo en Ajustes, sin una página más en el medio
@@ -132,6 +133,16 @@ with sync_playwright() as p:
             pg.click('#pbody [data-row=travelprefs]'); wait_ui(pg, 500)
             chk(titulo(pg) == 'Tu perfil de viaje', f'{tag}: «Preferencias de viaje» lleva a Perfil (también un invitado)', titulo(pg))
             chk(pg.evaluate("(() => { const a = document.querySelector('#estilo'), c = document.querySelector('#pbody'); if (!a) return false; const r = a.getBoundingClientRect(), q = c.getBoundingClientRect(); return r.top >= q.top - 2 && r.top < q.bottom - 40; })()"), f'{tag}: …y se ve «Mi estilo de viaje» (no hay que buscarlo)')
+            # «Mis viajes» (abrir, duplicar o eliminar viajes y crear uno nuevo) tiene su fila en Ajustes: sin cuenta, la «F» abre el ingreso y no habría otra forma a la vista de llegar a la lista
+            pg.click(f'{nav} [data-tab=settings]'); wait_ui(pg, 400)
+            fila = pg.evaluate("(() => { const r = document.querySelector('#pbody [data-row=trips]'); return r ? r.innerText.replace(/\\s+/g, ' ').trim() : null; })()")
+            chk(fila is not None and fila.startswith('Mis viajes'), f'{tag}: Ajustes → Cuenta tiene la fila «Mis viajes»', fila)
+            orden = pg.evaluate("[...document.querySelectorAll('#pbody [data-row]')].slice(0, 3).map(x => x.dataset.row)")
+            chk(orden == ['account', 'trips', 'travelprefs'], f'{tag}: …entre «Mi cuenta» y «Preferencias de viaje»', orden)
+            pg.click('#pbody [data-row=trips]'); wait_ui(pg, 500)
+            chk(titulo(pg) == 'Tu perfil de viaje' and not modal_open(pg), f'{tag}: «Mis viajes» lleva a Perfil, sin pantalla de ingreso (también un invitado)', titulo(pg))
+            chk(pg.evaluate("(() => { const a = document.querySelector('#misviajes'), c = document.querySelector('#pbody'); if (!a) return false; const r = a.getBoundingClientRect(), q = c.getBoundingClientRect(); return r.top >= q.top - 2 && r.bottom <= q.bottom + 2; })()"), f'{tag}: …con la tarjeta «Mis viajes» a la vista')
+            chk(vis(pg, '#misviajes button.btn') and 'Crear nuevo viaje' in pg.evaluate("document.querySelector('#misviajes').innerText"), f'{tag}: …y «Crear nuevo viaje» a un toque')
             chk(not [e for e in errs if 'PAGEERR' in e], f'{tag}: sin errores de página', errs[:2])
             pg.context.close()
 
@@ -161,6 +172,7 @@ with sync_playwright() as p:
             pg.click('.phead .profbtn'); wait_ui(pg, 500)
             chk(titulo(pg) == 'Tu perfil de viaje' and not modal_open(pg), f'{tag}: con sesión, la «F» lleva directo a Perfil', titulo(pg))
             chk(pg.evaluate("document.querySelector('.phead .profbtn').classList.contains('on')"), f'{tag}: …y la «F» se marca como la pantalla en la que estás')
+            chk(pg.evaluate("document.querySelector('.phead .profbtn').getAttribute('aria-current')") == 'page', f'{tag}: …y se anuncia con aria-current=«page» (para lectores de pantalla)')
             card = pg.evaluate("document.querySelector('[data-acct]') ? document.querySelector('[data-acct]').innerText : ''")
             chk(nombre in card and email in card and 'Cerrar sesión' in card and 'Eliminar cuenta' in card, f'{tag}: Perfil muestra la cuenta (nombre, correo, cerrar sesión, eliminar)', card)
             chk('solo en este dispositivo' in card, f'{tag}: …y sigue diciendo que los viajes viven solo en este dispositivo', card)
@@ -174,9 +186,13 @@ with sync_playwright() as p:
             pg.click(f"{'.bnav' if mobile else '.tabs'} [data-tab=settings]"); wait_ui(pg, 400)
             fila = pg.evaluate("document.querySelector('#pbody [data-row=account]').innerText")
             chk(nombre in fila and email in fila, f'{tag}: en Ajustes, «Mi cuenta» muestra {nombre} y su correo', fila)
-            chk(not modal_open(pg) and not pg.evaluate("document.querySelector('.phead .profbtn').classList.contains('on')"), f'{tag}: …y con Ajustes abierto la «F» ya no está marcada')
+            chk(not modal_open(pg) and not pg.evaluate("document.querySelector('.phead .profbtn').classList.contains('on')") and pg.evaluate("document.querySelector('.phead .profbtn').getAttribute('aria-current')") is None, f'{tag}: …y con Ajustes abierto la «F» ya no está marcada (ni anunciada)')
             pg.click('#pbody [data-row=account]'); wait_ui(pg, 400)
             chk(titulo(pg) == 'Tu perfil de viaje' and not modal_open(pg), f'{tag}: con sesión, «Mi cuenta» lleva a Perfil', titulo(pg))
+            # con sesión, la fila «Mis viajes» de Ajustes también lleva a la lista
+            pg.click(f"{'.bnav' if mobile else '.tabs'} [data-tab=settings]"); wait_ui(pg, 400)
+            pg.click('#pbody [data-row=trips]'); wait_ui(pg, 500)
+            chk(titulo(pg) == 'Tu perfil de viaje' and 'Roma' in pg.evaluate("(document.querySelector('#misviajes') || {innerText: ''}).innerText"), f'{tag}: con sesión, «Mis viajes» de Ajustes lleva a Perfil con el viaje a Roma a la vista', titulo(pg))
             # Inicio sigue teniendo su tarjeta «Preferencias» hacia Perfil
             pg.evaluate("App.tab('home')"); wait_ui(pg, 400)
             pg.click('#pbody .qcard:has-text("Preferencias")'); wait_ui(pg, 400)
@@ -193,7 +209,7 @@ with sync_playwright() as p:
     # ---------- C. el encabezado no se rompe, nada se desborda, filas del tamaño de un dedo ----------
     @sec('C · medidas')
     def _():
-        for W in (390, 360, 320):
+        for W in (430, 390, 375, 360, 320):
             for ciudad in ('roma', 'barcelona', 'sansebastian'):
                 pg, errs = newpage(b, fake, W, True); goto_guest(pg); setup(pg, ciudad, '2027-01-19', '2027-01-25'); tag = f'{W} · {ciudad} · C'
                 e = encabezado(pg)
@@ -228,6 +244,11 @@ with sync_playwright() as p:
             pg, errs = newpage(b, fake, W, True); goto_guest(pg); tag = f'{W} · E'
             setup(pg, 'roma', '2027-01-19', '2027-01-25')
             pg.click('.phead .profbtn'); pg.wait_for_selector('#modal.authsheet.open', timeout=4000); wait_ui(pg, 250)
+            ov = pg.evaluate("(() => { const m = document.querySelector('#modal'); return { hoja: m.scrollWidth - m.clientWidth, pagina: document.documentElement.scrollWidth - window.innerWidth }; })()")
+            chk(ov['hoja'] <= 1 and ov['pagina'] <= 0, f'{tag}: la hoja de ingreso no se desborda', ov)
+            pg.click('.authtabs button:nth-child(2)'); wait_ui(pg, 250)
+            ov = pg.evaluate("(() => { const m = document.querySelector('#modal'); return { hoja: m.scrollWidth - m.clientWidth, pagina: document.documentElement.scrollWidth - window.innerWidth }; })()")
+            chk(ov['hoja'] <= 1 and ov['pagina'] <= 0, f'{tag}: …ni la de «Crear cuenta»', ov)
             registrar(pg, NOMBRE, CORREO, 'clave-larga-789')
             pg.evaluate("App.tab('settings')"); wait_ui(pg, 400)
             fila = pg.evaluate("""() => { const r = document.querySelector('#pbody [data-row=account]'), s = r.querySelector('.ptx small'), t = s.querySelector('.trunc') || s;

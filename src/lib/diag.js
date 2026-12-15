@@ -1,5 +1,5 @@
 // =====================================================================
-// Diagnóstico técnico (Perfil → Aplicación): un texto corto que dice qué servicio calculó las caminatas, si alguno
+// Diagnóstico técnico (Ajustes → Ayuda e información): un texto corto que dice qué servicio calculó las caminatas, si alguno
 // falló y qué hay guardado en el dispositivo. Sirve para pedir ayuda: se puede copiar y pegar.
 // Solo imprime cuentas y motivos cortos que arma la propia app: nunca coordenadas, claves, direcciones ni IP,
 // aunque vengan en los datos que se le pasan.
