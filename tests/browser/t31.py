@@ -8,7 +8,7 @@ def chk(c,m,x=None): (OK if c else FAIL)(m + ('' if c or x is None else '  >>> '
 def S(pg): return pg.evaluate("JSON.parse(localStorage.getItem('viajes-v4'))")
 def toast(pg): return pg.evaluate("document.querySelector('#toast').textContent")
 def txt(pg, q): return pg.evaluate("(q) => { const e = document.querySelector(q); return e ? e.innerText.replace(/\\u00a0/g,' ').replace(/\\s+/g,' ').trim() : null }", q)
-OUT='/tmp/h8/out31'
+OUT='/tmp/h8/out31'; os.makedirs(OUT, exist_ok=True)   # v58.13: en una máquina recién preparada la carpeta no existe
 A = [{'uid':'a1','id':'eiffel','day':0},{'uid':'a2','id':'louvre','day':0,'outside':True},{'uid':'a3','id':'arco','day':1}]
 STUB_SHARE = "(mode) => { window.__sh = []; if (mode === 'none') { delete navigator.share; delete navigator.canShare; return; } navigator.canShare = () => true; navigator.share = async d => { if (mode === 'cancel') { const e = new Error('x'); e.name = 'AbortError'; throw e; } const out = []; for (const f of (d.files || [])) out.push({ name: f.name, text: f.type.includes('json') ? await f.text() : '', size: f.size }); window.__sh.push({ files: out, text: d.text || null }); }; }"
 with sync_playwright() as p:

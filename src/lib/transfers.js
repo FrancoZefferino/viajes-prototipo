@@ -3,7 +3,8 @@
 // Se cargan a mano entre una ciudad y la siguiente: tipo, hora de salida, día y hora de llegada, referencia y nota.
 // Se guardan en S.transfers con la clave 'idTramoA>idTramoB' (así siguen siendo "ese traslado" aunque cambien las fechas).
 //   { type, depT, arrDate, arrT, ref, note }   → traslado cargado
-//   { skip: true }                              → la persona prefirió omitirlo (ese día no se arma solo)
+//   { skip: true }                              → la persona prefirió omitirlo. v58.13: si las dos ciudades comparten un día, ese día no se arma solo;
+//                                                  si cada ciudad tiene sus propios días, se arman completos (como si se viajara de noche)
 // La salida es siempre el último día del primer tramo; la llegada, ese mismo día o hasta el primer día del tramo siguiente.
 // El armado: no se asigna nada desde BUF_BEFORE antes de la salida ni hasta BUF_AFTER después de la llegada.
 // =====================================================================
@@ -36,6 +37,13 @@ export const arrDates = p => p.to.start > p.from.end ? [p.from.end, p.to.start] 
 export function arrDateOf(p, t) {
   const opts = arrDates(p);
   return t && t.arrDate && t.arrDate >= opts[0] && t.arrDate <= opts[opts.length - 1] ? t.arrDate : opts[opts.length - 1];
+}
+// v58.13: el día de llegada que se propone. El mismo día, salvo que la llegada sea a una hora anterior (o igual) a la salida: entonces el
+// siguiente (tren nocturno). Se comparan instantes, porque cada hora es de su ciudad (Madrid 19:00 → Lisboa 18:20 llega el mismo día).
+export function autoArrDate(p, depT, arrT) {
+  const opts = arrDates(p);
+  if (opts.length < 2 || !TIME.test(depT || '') || !TIME.test(arrT || '')) return opts[0];
+  return instantOf(opts[0], hm(arrT), tzOf(p.to.city)) > instantOf(p.from.end, hm(depT), tzOf(p.from.city)) ? opts[0] : opts[1];
 }
 export const hasData = t => !!(t && !t.skip && TIME.test(t.depT || '') && TIME.test(t.arrT || ''));
 export function errorOf(p, t) {
@@ -78,11 +86,14 @@ export function busyOn(date) {
 // ¿Una visita de f a to (minutos) ese día pisa un traslado? Los márgenes de antes y después sí se pueden usar.
 export const clashOn = (date, f, to) => busyOn(date).find(b => f < b.b && b.a < to) || null;
 
-// Jornadas (k) que no se arman solas porque se omitió el traslado: el último día del primer tramo y el primero del segundo
+// ¿Las dos ciudades del traslado comparten un día (el último de una es el primero de la otra)?
+export const sharedDay = p => p.from.end === p.to.start;
+// Jornadas (k) que no se arman solas porque se omitió el traslado. v58.13: solo pasa si las dos ciudades comparten ese día (las dos jornadas
+// de esa fecha); con cada ciudad en sus propios días, omitir el traslado no deja ningún día sin armar.
 export function skippedDays() {
   const ks = new Set();
   for (const p of pairs()) {
-    if (statusOf(p) !== 'skip') continue;
+    if (statusOf(p) !== 'skip' || !sharedDay(p)) continue;
     journeys().forEach(j => { if ((j.legId === p.from.id && j.date === p.from.end) || (j.legId === p.to.id && j.date === p.to.start)) ks.add(j.k); });
   }
   return ks;
