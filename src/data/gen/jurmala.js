@@ -3,7 +3,7 @@
 export const GEN = [
 ["Q555767","monumento","Sala de conciertos de Dzintari",null,56.97806,23.81278,"09:00","19:00",[],30,0,"Sala de conciertos en Jūrmala.","hspv"],
 ["Q4205923","monumento","Jomas iela",null,56.97314,23.80194,"00:00","23:59",[],30,0,"Calle en Jūrmala.","hpv"],
-["Q316777","parque","Akvaparks","Livu_Akvaparks",56.97417,23.86023,"07:00","21:00",[],60,0,"Parque acuático en Jūrmala.","hpv"],
+["Q316777","parque","Akvaparks","Livu_Akvaparks",56.97417,23.86023,"09:00","18:00",[],180,20,"Zoo en Jūrmala.","hpv"],
 ["osmw105114039","museo","Aspazijas māja",null,56.97149,23.78133,"10:00","17:00",[1,2],90,9,"Museo en Jūrmala.","pv"],
 ["osmn1668588574","museo","Raiņa un Aspazijas vasarnīca",null,56.97594,23.80801,"10:00","18:00",[1],90,9,"Museo en Jūrmala.","hpv"],
 ["osmw105132512","museo","Jūrmalas pilsētas muzejs",null,56.97121,23.80141,"10:00","17:00",[1,2],90,0,"Museo en Jūrmala.","v"],

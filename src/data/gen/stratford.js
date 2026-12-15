@@ -6,7 +6,7 @@ export const GEN = [
 ["Q1770409","museo","Lugar de nacimiento de William Shakespeare","Shakespeare's_Birthplace",52.1939,-1.708,"10:00","16:00",[],90,9,"Museo independiente en Stratford-upon-Avon.","pv"],
 ["Q902137","museo","Anne Hathaway's Cottage","Anne_Hathaway's_Cottage",52.19065,-1.7315,"10:00","16:00",[],90,9,"Museo independiente en Stratford-upon-Avon.","pv"],
 ["Q653334","monumento","Swan Theatre","Swan_Theatre,_Stratford-upon-Avon",52.1904,-1.7044,"09:00","19:00",[],30,0,"Teatro en Stratford-upon-Avon.","hspv"],
-["Q7621945","parque","Stratford Butterfly Farm","Stratford_Butterfly_Farm",52.1896,-1.7003,"07:00","21:00",[],60,0,"Mariposario en Stratford-upon-Avon.","hpv"],
+["Q7621945","parque","Stratford Butterfly Farm","Stratford_Butterfly_Farm",52.1896,-1.7003,"09:00","18:00",[],180,20,"Mariposario en Stratford-upon-Avon.","hpv"],
 ["Q5135123","monumento","Clopton Bridge","Clopton_Bridge",52.1915,-1.70027,"00:00","23:59",[],15,0,"Puente en Stratford-upon-Avon.","hpv"],
 ["osmw158005197","monumento","Hall's Croft","Hall's_Croft",52.1886,-1.70865,"09:00","19:00",[],15,0,"Atracción turística en Stratford-upon-Avon.","hspv"],
 ["osmw158005203","monumento","Nash's House","Nash's_House",52.19081,-1.70738,"09:00","19:00",[],15,0,"Atracción turística en Stratford-upon-Avon.","hspv"],

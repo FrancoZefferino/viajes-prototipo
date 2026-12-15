@@ -1,7 +1,7 @@
 // Gotemburgo: lugares bajados por scripts/importador. NO se editan a mano: se vuelven a generar (el formato está en make.js, genPlaces).
 // Fuentes: Wikidata (dominio público, CC0) y, para algunos horarios y entradas, OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL).
 export const GEN = [
-["Q1413270","parque","Liseberg","Liseberg",57.69556,11.99,"07:00","21:00",[],60,0,"Parque de atracciones situado en Gotemburgo, Suecia.","hpv"],
+["Q1413270","parque","Liseberg","Liseberg",57.69556,11.99,"09:00","18:00",[],180,320,"Parque de atracciones situado en Gotemburgo, Suecia.","hpv"],
 ["Q1992004","museo","Museo de Bellas Artes de Gotemburgo","Gothenburg_Museum_of_Art",57.69639,11.98056,"11:00","17:00",[1],90,150,"Museo de arte en Gotemburgo.","pv"],
 ["Q1236650","monumento","Göteborgs domkyrka","Gothenburg_Cathedral",57.70444,11.96528,"10:00","16:00",[],30,0,"Catedral luterana en Gotemburgo.","pv"],
 ["Q2915211","monumento","Sinagoga de Gotemburgo","Gothenburg_Synagogue",57.70556,11.9725,"09:00","18:00",[],30,0,"Sinagoga en Gotemburgo.","hpv"],

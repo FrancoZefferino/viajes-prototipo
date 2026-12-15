@@ -143,7 +143,7 @@ with sync_playwright() as p:
             chk(pg.evaluate("document.querySelector('#hd_countries').getClientRects().length > 0 && document.querySelector('#hd_cities').getClientRects().length > 0"), f'{W} · C: con las dos listas se ven los títulos «Países» y «Ciudades»')
             chk(pg.evaluate("document.querySelector('#countrygrid').getBoundingClientRect().top < document.querySelector('#citygrid').getBoundingClientRect().top"), f'{W} · C: los países quedan arriba de las ciudades')
             pg.fill('#citysearch', 'fr'); pg.wait_for_timeout(150)
-            chk(vis_p() == ['Francia'] and vis_c() == ['Fráncfort'], f'{W} · C: «fr» muestra primero el país Francia y debajo la ciudad Fráncfort (no las ciudades de Francia)', (vis_p(), vis_c()))
+            chk(vis_p() == ['Francia'] and vis_c() == ['Fráncfort', 'Friburgo de Brisgovia'], f'{W} · C: «fr» muestra primero el país Francia y debajo las ciudades que empiezan con «fr»: Fráncfort y Friburgo de Brisgovia (no las ciudades de Francia)', (vis_p(), vis_c()))
             pg.click('#countrygrid .city:has-text("Francia")'); pg.wait_for_timeout(300)
             chk(vis_c() == ciudades_de('Francia') and vis_p() == [], f'{W} · C: tocar «Francia» muestra las ciudades de Francia', vis_c())
             chk(pg.input_value('#citysearch') == '' and pg.inner_text('#cityask') == '¿Qué ciudad de Francia vas a visitar?', f'{W} · C: y la pregunta pasa a «¿Qué ciudad de Francia vas a visitar?»', pg.inner_text('#cityask'))

@@ -5,7 +5,7 @@ export const GEN = [
 ["Q222028","parque","Tammerkoski","Tammerkoski",61.49806,23.76389,"07:00","21:00",[],60,0,"Parque en Tampere.","hpv"],
 ["Q2624126","museo","Museo Mumin","Moomin_Museum",61.49583,23.78167,"10:00","18:00",[1],90,11,"Museo en Tampere, Finlandia.","hpv"],
 ["Q1190334","monumento","Näsinneula","Näsinneula",61.50479,23.74266,"10:00","19:00",[],40,7,"Torre de observación en Tampere.","hpv"],
-["Q961917","parque","Särkänniemi","Särkänniemi",61.50528,23.74389,"07:00","21:00",[],60,0,"Parque de atracciones en Tampere.","hpv"],
+["Q961917","parque","Särkänniemi","Särkänniemi",61.50528,23.74389,"09:00","18:00",[],180,24,"Zoo en Tampere.","hpv"],
 ["Q2577991","monumento","Iglesia de Kaleva","Kaleva_Church",61.49914,23.79403,"09:00","18:00",[],30,0,"Iglesia en Tampere.","hpv"],
 ["Q4356287","monumento","Tampereen Raatihuone","Tampere_City_Hall",61.49802,23.75945,"09:30","17:30",[],75,10,"Palacio en Tampere.","hpv"],
 ["Q1569430","monumento","Aleksanterinkirkko","Alexander_Church",61.49716,23.74902,"12:00","18:00",[0,6],30,0,"Iglesia en Tampere.","pv"],
