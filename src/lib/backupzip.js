@@ -31,7 +31,7 @@ Qué hay adentro
 - adjuntos/: ${f} archivo${f === 1 ? '' : 's'} de tus entradas (PDF, fotos y capturas de QR).
 
 Cómo restaurarla
-Abrí Belanco → Perfil → Copia de seguridad → Restaurar desde un archivo, y elegí este archivo .zip.
+Abrí Belanco → Ajustes → Copia de seguridad → Restaurar desde un archivo, y elegí este archivo .zip.
 Los viajes se suman a los que ya tengas: no se borra ni se reemplaza nada.
 
 Este archivo contiene datos personales (códigos, importes, entradas). Guardalo en un lugar seguro.

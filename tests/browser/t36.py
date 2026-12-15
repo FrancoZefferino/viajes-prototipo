@@ -1,4 +1,4 @@
-# v54: diagnóstico técnico (Perfil → Aplicación) y marca de proveedor en las rutas guardadas.
+# v54: diagnóstico técnico (Ajustes → Ayuda e información) y marca de proveedor en las rutas guardadas.
 # Los servicios están simulados: no se llama a ninguno de verdad.
 import sys, json, math, re, os; sys.path.insert(0,'/tmp/h8')
 from h import *
@@ -59,10 +59,10 @@ with sync_playwright() as p:
         setup(pg, 'paris', '2027-01-19', '2027-01-22', A, None, [])
         ks = wait_saved(pg, 2)
         chk(len(ks) >= 2 and all(abs(k[0] - FN_MARK) < 1e-9 and k[1] == 'ors' for k in ks), f'{W}: lo guardado en el teléfono lleva la marca «ors» (calculado por la función)', ks)
-        # la fila está en Perfil → Aplicación
-        pg.evaluate("App.tab('profile')"); pg.wait_for_timeout(500)
+        # la fila está en Ajustes → Ayuda e información
+        pg.evaluate("App.tab('settings')"); pg.wait_for_timeout(500)
         row = pg.evaluate("[...document.querySelectorAll('.prow')].some(r => /Diagnóstico técnico/.test(r.textContent))")
-        chk(row, f'{W}: en Perfil → Aplicación hay una fila «Diagnóstico técnico»')
+        chk(row, f'{W}: en Ajustes → Ayuda e información hay una fila «Diagnóstico técnico»')
         txt = open_diag(pg)
         chk('Belanco · diagnóstico técnico' in txt and f'Versión: {VER}' in txt, f'{W}: el diagnóstico dice qué es y la versión ({VER})', txt[:80])
         chk('Caminatas · servicio principal (OpenRouteService)' in txt and 'Caminatas · respaldo (OpenStreetMap público)' in txt and 'Rutas guardadas en este dispositivo' in txt, f'{W}: tiene las tres secciones', txt)

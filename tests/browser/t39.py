@@ -106,7 +106,7 @@ with sync_playwright() as p:
         for W in (390, 1280):
             pg, errs = mk(b, W, 844 if W < 600 else 800, W < 600)
             setup(pg, 'paris', '2027-01-19', '2027-01-21', assign=[{'uid': 'a1', 'id': 'eiffel', 'day': 0}])
-            pg.evaluate("App.tab('profile')"); pg.wait_for_timeout(500)
+            pg.evaluate("App.tab('settings')"); pg.wait_for_timeout(500)
             pg.evaluate("App.appInfo('off')"); pg.wait_for_timeout(1200)
             m = pg.evaluate("document.querySelector('#modal').innerText.replace(/\\s+/g, ' ')")
             chk('Lista para usar sin internet' not in m, f'{W} · 44: ya no dice «Lista para usar sin internet» (prometía todo el viaje)', m[:160])

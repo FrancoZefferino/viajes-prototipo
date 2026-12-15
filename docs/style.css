@@ -1574,16 +1574,44 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 /* =====================================================================
    v58: cuentas (ingresar, crear la cuenta, perfil y cuenta en Perfil)
    ===================================================================== */
-/* Sin viaje todavía: arriba a la derecha no van el selector de ciudad ni el menú sino el perfil.
+/* La «F» (el perfil) está siempre arriba a la derecha, con o sin viaje (v58.14). Sin viaje todavía no van el selector de ciudad ni el menú.
    (En la sección Mapa el selector de ciudad sigue, porque ahí se explora.) */
-.profbtn { display: none; flex: none; width: 42px; height: 42px; border-radius: 14px; background: var(--soft); color: var(--ink); align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
+.profbtn { display: inline-flex; flex: none; width: 42px; height: 42px; border-radius: 14px; background: var(--soft); color: var(--ink); align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
 .profbtn:hover { background: #E3EAEF; }
 .profbtn:active { transform: scale(.95); }
 .profbtn:focus-visible { outline: 3px solid #9ED4CE; outline-offset: 2px; }
+.profbtn.on { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent-line); }   /* estás en Perfil */
 .profbtn .pinit { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 15px; font-weight: 700; line-height: 1; display: flex; align-items: center; justify-content: center; }
 .app.notrip:not(.scr-map) .phead .citybtn, .app.notrip:not(.scr-map) .phead .gear { display: none; }
-.app.notrip:not(.scr-map) .phead .profbtn { display: inline-flex; }
-.vtrunc { display: inline-block; max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+/* Con la «F» al lado del selector y del menú, la fila de arriba tiene cinco piezas. «Belanco» y «Modo demostración» no se achican
+   (la segunda pasa a dos renglones si no entra) y la ciudad cede primero: el nombre se corta con «…» y la flecha queda a la vista (desde los 341 px de ancho; en pantallas más angostas se saca la flecha, ver más abajo). */
+.logo .brand { min-width: 78px; }
+.logo .brand small { white-space: normal; line-height: 1.15; }
+.logo .citybtn { flex: 0 100 auto; min-width: 46px; max-width: none; }
+.citybtn .cn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 430px) {   /* celulares: el pin se va (la flecha ya dice que es un menú) y todo se junta un poco, para que el nombre de la ciudad entre */
+  .logo { gap: 7px; }
+  .logo-mark { width: 44px; height: 44px; }
+  .logo-mark img { width: 40px; height: 40px; }
+  .logo .citybtn > .ic:first-child { display: none; }
+}
+@media (max-width: 380px) {
+  .logo { gap: 6px; }
+  .logo .brand { min-width: 76px; }
+  .logo-mark { width: 42px; height: 42px; }
+  .logo-mark img { width: 38px; height: 38px; }
+  .phead .gear, .phead .profbtn { width: 38px; height: 38px; border-radius: 12px; }
+  .phead .profbtn .pinit { width: 28px; height: 28px; font-size: 14px; }
+}
+@media (max-width: 340px) {   /* los más chicos (320 px): sin la flecha, para que se lea el nombre */
+  .logo { gap: 5px; }
+  .logo-mark { width: 38px; height: 38px; }
+  .logo-mark img { width: 34px; height: 34px; }
+  .phead .gear, .phead .profbtn { width: 36px; height: 36px; }
+  .logo .citybtn i { display: none; }
+}
+/* v58.14: el subtítulo de «Mi cuenta» (nombre · correo) se corta con «…» en una sola línea, como la tarjeta de cuenta de Perfil (reemplaza a .vtrunc, que usaba la fila «Cuenta» que ya no existe) */
+.ptx small .trunc { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* La pantalla de ingreso */
 .authsheet { width: min(440px, 94vw); }

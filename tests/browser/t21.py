@@ -276,7 +276,7 @@ with sync_playwright() as p:
         if W==390:
             pg,errs = mk(b,W,H,mobile=mob)
             base(pg, extra={'myPlaces':[PLACE],'favs':['u1','eiffel'],'notes':{'u1':'nota propia','eiffel':'subir temprano'}})
-            pg.click('.bnav [data-tab=profile]'); pg.wait_for_timeout(500)
+            pg.evaluate("App.tab('profile')"); pg.wait_for_timeout(500)
             pg.click('.mytrips .btn'); pg.wait_for_timeout(400)
             pick_city(pg, 'Roma', 'Italia'); pg.wait_for_timeout(300)
             D = pg.locator('.cd:not(.past):not(.empty)')
@@ -288,7 +288,7 @@ with sync_playwright() as p:
             chk('u1' not in ids(pg) and 'eiffel' not in ids(pg), f'{W}: en Roma no aparece el lugar propio de París')
             chk(chips(pg)[0].startswith('Favoritos') and chips(pg)[0].endswith('0'), f'{W}: el contador de Roma cuenta solo favoritos de Roma ({chips(pg)[0]})')
             # volver a París
-            pg.click('.bnav [data-tab=profile]'); pg.wait_for_timeout(500)
+            pg.evaluate("App.tab('profile')"); pg.wait_for_timeout(500)
             pg.click('.trow:nth-child(1)'); pg.click('text=Abrir este viaje'); pg.wait_for_timeout(1100)
             s = S(pg); chk(s['trip']['city']=='paris' and len(s['myPlaces'])==1, f'{W}: al volver a París vuelve su lugar propio')
             openx(pg); chk('u1' in ids(pg), f'{W}: y está en la lista')

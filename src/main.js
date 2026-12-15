@@ -247,11 +247,13 @@ function requestRoutesForView() {
 }
 
 /* ---------------- estructura ---------------- */
-// Cinco secciones: Inicio, Mapa, Mi viaje, Entradas y Perfil. En el celular van en una barra fija abajo (.bnav);
+// Cinco secciones: Inicio, Mapa, Mi viaje, Entradas y Ajustes. En el celular van en una barra fija abajo (.bnav);
 // en la computadora son las pestañas de arriba del panel (.tabs), con el mapa siempre visible a la derecha.
-const SECTIONS = [['home', 'house', 'Inicio'], ['map', 'map', 'Mapa'], ['trip', 'briefcase', 'Mi viaje'], ['tickets', 'ticket', 'Entradas'], ['profile', 'user-round', 'Perfil']];
+// Perfil (la cuenta, Mis viajes y el estilo de viaje) no es una sección de la barra: se entra por la «F» de arriba (UI.tab === 'profile'),
+// por filas de Ajustes («Mi cuenta», «Mis viajes», «Preferencias de viaje») y por la tarjeta «Preferencias» de Inicio.
+const SECTIONS = [['home', 'house', 'Inicio'], ['map', 'map', 'Mapa'], ['trip', 'briefcase', 'Mi viaje'], ['tickets', 'ticket', 'Entradas'], ['settings', 'settings', 'Ajustes']];
 const BADGE = { trip: 'bTrip', tickets: 'bTk' };
-const secBtn = (cls, [k, icon, label], withIcon) => `<button class="${cls}" data-tab="${k}" onclick="${k === 'profile' ? 'App.navProfile()' : `App.tab('${k}')`}">${withIcon ? ic(icon, 24) : ''}<span class="lbl">${label}</span>${BADGE[k] ? `<span class="badge" data-badge="${BADGE[k]}"></span>` : ''}</button>`;
+const secBtn = (cls, [k, icon, label], withIcon) => `<button class="${cls}" data-tab="${k}" onclick="App.tab('${k}')">${withIcon ? ic(icon, 24) : ''}<span class="lbl">${label}</span>${BADGE[k] ? `<span class="badge" data-badge="${BADGE[k]}"></span>` : ''}</button>`;
 $('#app').innerHTML = `
 <div class="app scr-home">
   <aside class="panel">
@@ -260,7 +262,7 @@ $('#app').innerHTML = `
       <div class="logo"><button class="logo-mark" onclick="App.tab('home')" title="Belanco · Inicio" aria-label="Belanco: ir al inicio"><img src="logo-96.png" alt="Belanco" width="52" height="52"></button>
         <div class="brand"><b>Belanco</b><small>Modo demostración</small></div>
         <button class="citybtn" data-cityname onclick="App.cityMenu()" title="Ciudades de tu viaje"></button>
-        <button class="gear" onclick="App.settings()" title="Menú: ajustes y preferencias" aria-label="Menú: ajustes y preferencias">${ic('menu', 22)}</button>
+        <button class="gear" onclick="App.settings()" title="Menú del viaje: preferencias y acciones" aria-label="Menú del viaje: preferencias y acciones">${ic('menu', 22)}</button>
         <button class="profbtn" data-profbtn onclick="App.profileTop()"></button></div>
       <nav class="tabs">${SECTIONS.map(x => secBtn('', x, false)).join('')}</nav>
     </header>
@@ -308,7 +310,7 @@ function refreshSoft() {
 setOnUpdate(refreshSoft);
 
 function renderBadges() {
-  const cn = `${ic('map-pin')} ${esc(city().name)} <i>${ic('chevron-down')}</i>`;
+  const cn = `${ic('map-pin')} <span class="cn">${esc(city().name)}</span> <i>${ic('chevron-down')}</i>`;   // el nombre va en su propio span: si no entra, se corta con «…» y el pin y la flecha quedan
   document.querySelectorAll('[data-cityname]').forEach(b => { b.innerHTML = cn; });
   const nPl = new Set(S.assign.filter(a => a.day < S.trip.days).map(a => a.id)).size || '', nTk = S.tickets.length || '';
   document.querySelectorAll('[data-badge]').forEach(b => { b.textContent = b.dataset.badge === 'bTrip' ? nPl : nTk; });
@@ -318,10 +320,12 @@ function renderBadges() {
   SECTIONS.forEach(([k]) => app.classList.toggle('scr-' + k, k === cur));
   app.classList.toggle('scr-dest', UI.tab === 'dest');
   app.classList.toggle('sheet-open', !!UI.sheet && UI.tab === 'map');
-  // Sin viaje todavía: arriba a la derecha no van el selector de ciudad ni el menú, sino el perfil (ingresar o ver la cuenta)
+  // Sin viaje todavía: arriba a la derecha no van el selector de ciudad ni el menú. La «F» (el perfil: ingresar o ver la cuenta) está siempre, con o sin viaje
   app.classList.toggle('notrip', noTrip());
   const me = auth.current();
   document.querySelectorAll('[data-profbtn]').forEach(b => {
+    b.classList.toggle('on', UI.tab === 'profile');   // estás en Perfil
+    if (UI.tab === 'profile' && me) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');   // y se anuncia a quien usa lector de pantalla (sin cuenta la «F» abre el ingreso: no es «la página actual»)
     b.innerHTML = me ? `<span class="pinit">${esc(initialOf(me))}</span>` : ic('user-round', 22);
     b.setAttribute('aria-label', me ? `Tu perfil: ${me.name}` : 'Perfil: ingresar o crear una cuenta');
     b.title = me ? `Tu perfil · ${me.name}` : 'Ingresar o crear una cuenta';
@@ -332,6 +336,7 @@ function renderPanel() {
   else if (UI.tab === 'map') { if (UI.exTab === 'walks') renderWalks(); else renderExplore(); }
   else if (UI.tab === 'trip') renderTrip();
   else if (UI.tab === 'profile') renderProfile();
+  else if (UI.tab === 'settings') renderSettings();
   else if (UI.tab === 'dest') renderDest();
   else renderTickets();
 }
@@ -729,6 +734,7 @@ function renderHome() {
 }
 
 /* ---------------- PERFIL ---------------- */
+// Lo personal: la cuenta, Mis viajes y el estilo de viaje. Se entra por la «F» de arriba (con sesión), por «Mi cuenta», «Mis viajes» y «Preferencias de viaje» de Ajustes, o por la tarjeta «Preferencias» de Inicio.
 // Las preferencias que marcaste, una por fila. Tocá una fila para cambiarla.
 const PRIO_SHORT = { ahorrar: 'Ahorro', equilibrado: 'Balanceado', comodidad: 'Comodidad' };
 function renderProfile() {
@@ -739,7 +745,7 @@ function renderProfile() {
   <div class="pagehead"><h2>Tu perfil de viaje</h2></div>
   ${auth.current() ? AUI.accountCard(auth.current()) : ''}
   ${tripsCard()}
-  <h3 class="sech">Mi estilo de viaje</h3>
+  <h3 class="sech" id="estilo">Mi estilo de viaje</h3>
   <div class="pwelcome"><span class="pic">${ic('sliders-horizontal', 22)}</span><p>Personalizá tus preferencias para que el itinerario se adapte mejor a vos.</p></div>
   ${own ? `<div class="pfnote own">Para <b>${esc(city().name)}</b> usás preferencias propias. <button class="link" onclick="App.editTripPrefs()">Ver</button> · <button class="link" onclick="App.useGeneral()">Usar las generales</button></div>` : ''}
   <div class="plist">
@@ -749,19 +755,42 @@ function renderProfile() {
     <button class="prow pint" onclick="App.editPref('int')"><span class="prowtop"><span class="pic">${ic('heart', 22)}</span><span class="ptx"><b>Tus intereses</b></span>${ic('chevron-right', 18, 'pch')}</span><span class="ichips">${chips}</span></button>
   </div>
   <button class="prow pplan" onclick="App.wizard()"><span class="pic">${ic('sparkles', 22)}</span><span class="ptx"><b>Planificación inteligente</b><small>Usa estas preferencias para generar tu itinerario.</small></span>${ic('chevron-right', 18, 'pch')}</button>
-  ${noTrip() ? '' : `<p style="text-align:center"><button class="link" onclick="App.editTripPrefs()">Preferencias distintas por ciudad</button></p>`}
-  ${currencyCard()}
-  ${appCard()}
-  ${aboutCard()}`;
-  loadTripCovers(); appCardLoad();
+  ${noTrip() ? '' : `<p style="text-align:center"><button class="link" onclick="App.editTripPrefs()">Preferencias distintas por ciudad</button></p>`}`;
+  loadTripCovers();
 }
 
-/* ---------------- ACERCA DE (Perfil): páginas públicas ---------------- */
+/* ---------------- AJUSTES ---------------- */
+// La app en sí (idioma, moneda, sin conexión, copia de seguridad, avisos) y la ayuda (diagnóstico, qué es Belanco, términos y privacidad).
+// Lo personal (la cuenta, Mis viajes, el estilo de viaje) está en Perfil, detrás de la «F» de arriba. Las filas llevan data-row para encontrarlas.
 const LEGAL = [['acerca', 'info', 'Acerca de Belanco', 'Qué es y cómo ganamos dinero'], ['terminos', 'file-text', 'Términos de uso', 'Reglas para usar la app'], ['privacidad', 'shield-check', 'Política de privacidad', 'Qué datos se guardan y dónde']];
-function aboutCard() {
-  return `<h3 class="sech">Acerca de</h3>
-  <div class="plist">${LEGAL.map(([k, icon, t, sub]) => `<a class="prow" href="legal/${k}.html" target="_blank" rel="noopener"><span class="pic">${ic(icon, 22)}</span><span class="ptx"><b>${t}</b><small>${sub}</small></span>${ic('chevron-right', 18, 'pch')}</a>`).join('')}</div>
+function srow(key, icon, label, sub, act, chip = '', chipId = '') {
+  return `<button class="prow" data-row="${key}" onclick="${act}"><span class="pic">${ic(icon, 22)}</span><span class="ptx"><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span>${chip ? `<span class="vchip" ${chipId ? `id="${chipId}"` : ''}>${chip}</span>` : ''}${ic('chevron-right', 18, 'pch')}</button>`;
+}
+function renderSettings() {
+  const me = auth.current();
+  $('#pbody').innerHTML = `
+  <div class="pagehead"><h2>Ajustes</h2></div>
+  <h3 class="sech">Cuenta</h3>
+  <div class="plist">
+    ${srow('account', 'user-round', 'Mi cuenta', me ? `<span class="trunc">${esc(me.name)} · ${esc(me.email)}</span>` : 'Sin cuenta · ingresá o creá una', 'App.profileTop()')}
+    ${srow('trips', 'briefcase', 'Mis viajes', 'Abrí, duplicá o eliminá tus viajes', "App.profileGo('misviajes')")}
+    ${srow('travelprefs', 'sliders-horizontal', 'Preferencias de viaje', 'Caminar, ritmo, movilidad e intereses', "App.profileGo('estilo')")}
+  </div>
+  <h3 class="sech">Aplicación</h3>
+  <div class="plist">
+    ${srow('lang', 'languages', 'Idioma', '', "App.appInfo('lang')", 'Español')}
+    ${srow('offline', 'wifi-off', 'Sin conexión', 'Qué funciona sin internet', "App.appInfo('off')", offlineSupported() ? 'Revisando…' : 'No disponible', 'offchip')}
+    ${srow('backup', 'download', 'Copia de seguridad', 'Guardá o restaurá tus viajes', "App.appInfo('bak')")}
+    ${srow('notif', 'bell', 'Notificaciones', 'Avisos en tu teléfono', "App.appInfo('not')", 'Próximamente')}
+  </div>
+  ${currencyCard()}
+  <h3 class="sech">Ayuda e información</h3>
+  <div class="plist">
+    ${srow('diag', 'wrench', 'Diagnóstico técnico', 'Para pedir ayuda', "App.appInfo('diag')")}
+    ${LEGAL.map(([k, icon, t, sub]) => `<a class="prow" href="legal/${k}.html" target="_blank" rel="noopener"><span class="pic">${ic(icon, 22)}</span><span class="ptx"><b>${t}</b><small>${sub}</small></span>${ic('chevron-right', 18, 'pch')}</a>`).join('')}
+  </div>
   <p class="small" style="text-align:center;margin:6px 0 0">Belanco · versión ${APP_VERSION}</p>`;
+  appCardLoad();
 }
 
 /* ---------------- MIS VIAJES (Perfil) ---------------- */
@@ -783,7 +812,7 @@ function tripInfo(e) {
 const tripCoverHtml = c => { const u = cityPhotoOf(c); return u ? `<img src="${esc(u)}" alt="" decoding="async" loading="lazy" onerror="this.remove()">` : ic('map-pin', 22); };
 function tripsCard() {
   const rows = realTrips().map(tripInfo).filter(Boolean);
-  return `<div class="card mytrips"><h3>${ic('briefcase', 18)} Mis viajes</h3>
+  return `<div class="card mytrips" id="misviajes"><h3>${ic('briefcase', 18)} Mis viajes</h3>
     ${rows.length ? '' : '<p class="small" style="margin:0 0 12px">Todavía no tenés ningún viaje. Creá el primero cuando quieras.</p>'}
     <div class="trips">${rows.map(r => `<button class="trow ${r.active ? 'on' : ''}" onclick="App.tripMenu('${r.id}')">
       <span class="tcover" data-city="${r.cities[0]}">${tripCoverHtml(r.cities[0])}</span>
@@ -1007,7 +1036,7 @@ function bPeople(n) { if (!tx(() => { const B = S.budget; B.people = Math.max(1,
 function setCur(c) { setDisplayCur(c); renderPanel(); if (UI.bud) openBudget(true); }
 function bRates() { toast('Actualizando cotización…'); refreshRates(true).then(r => { if (UI.bud) openBudget(true); toast(r.approx ? 'Sin conexión: se usa una cotización aproximada' : 'Cotización actualizada'); }); }
 function bTog(k, on) { const o = UI.bOpen || (UI.bOpen = new Set()); if (on) o.add(k); else o.delete(k); }
-// Perfil → Moneda
+// Ajustes → Moneda
 function currencyCard() {
   const c = getDisplayCur();
   return `<h3 class="sech">Moneda</h3>
@@ -1195,19 +1224,8 @@ function importShared() {
   }
 }
 
-/* ---- Perfil → Aplicación ---- */
-const arow = (icon, label, val, act, id = '') => `<button class="prow" onclick="${act}"><span class="pic">${ic(icon, 22)}</span><span class="ptx"><b>${label}</b></span><span class="vchip" ${id ? `id="${id}"` : ''}>${val}</span>${ic('chevron-right', 18, 'pch')}</button>`;
-function appCard() {
-  return `<h3 class="sech">Aplicación</h3>
-  <div class="plist">
-    ${arow('languages', 'Idioma', 'Español', "App.appInfo('lang')")}
-    ${arow('wifi-off', 'Sin conexión', offlineSupported() ? 'Revisando…' : 'No disponible', "App.appInfo('off')", 'offchip')}
-    ${arow('download', 'Copia de seguridad', 'Guardar o restaurar', "App.appInfo('bak')")}
-    ${arow('bell', 'Notificaciones', 'Próximamente', "App.appInfo('not')")}
-    ${arow('user-round', 'Cuenta', auth.current() ? `<span class="vtrunc">${esc(auth.current().name)}</span>` : 'Sin cuenta', "App.appInfo('acc')")}
-    ${arow('wrench', 'Diagnóstico técnico', 'Para pedir ayuda', "App.appInfo('diag')")}
-  </div>`;
-}
+/* ---- Ajustes → Aplicación ---- */
+// El estado de «Sin conexión» se completa cuando se sabe (la fila la dibuja renderSettings)
 function appCardLoad() {
   if (!$('#offchip')) return;
   offlineInfo().then(o => { const c = $('#offchip'); if (c) c.textContent = !o.supported ? 'No disponible' : o.ready ? 'Lista' : o.state === 'incompleto' || o.state === 'sin-respuesta' ? 'Incompleta' : o.state === 'otra-version' ? 'Actualizando' : 'Preparando'; });
@@ -1216,7 +1234,6 @@ function openAppInfo(kind) {
   const close = `<div class="stack" style="margin-top:14px"><button class="btn block line" onclick="App.close()">Cerrar</button></div>`;
   if (kind === 'lang') openModal(`<h2>${ic('languages', 20)} Idioma</h2><p class="small">Belanco está en <b>español</b>. Estamos preparando English, Français, Deutsch e Italiano; todavía no están disponibles.</p>${close}`, 'pop');
   else if (kind === 'not') openModal(`<h2>${ic('bell', 20)} Notificaciones</h2><p class="small">Todavía no podemos mandarte avisos al teléfono. Mientras tanto, <b>Inicio</b> te muestra tu próxima reserva y, desde <b>Entradas</b>, podés agregar cada reserva a tu calendario, que sí te avisa antes.</p>${close}`, 'pop');
-  else if (kind === 'acc') AUI.handlers.acctInfo();
   else if (kind === 'bak') {
     const n = realTrips().length;
     openModal(`<h2>${ic('download', 20)} Copia de seguridad</h2>
@@ -1249,7 +1266,7 @@ async function drawOffline() {
     ${mapWarn}<p class="small">Sin internet podés ver tu itinerario, tus entradas, tu presupuesto y el Modo Viaje. El mapa, las fotos y las rutas a pie se guardan a medida que los abrís o los calculás con conexión: <b>no bajamos mapas enteros</b>. Antes de salir, recorré con conexión los días de tu viaje para que queden guardados en este dispositivo.</p>
     ${o.supported ? `<ul class="offlist"><li>La app: <b>${o.files}</b> archivos</li><li>Pedacitos de mapa que ya viste: <b>${o.tiles}</b></li><li>Fotos que ya viste: <b>${o.photos}</b></li>${o.bytes != null ? `<li>Ocupa en total: <b>${mb(o.bytes)}</b></li>` : ''}</ul>` : ''}
     <p class="small">Necesitan internet: la cotización del presupuesto, las rutas a pie nuevas, buscar direcciones, comprar entradas y las fotos que todavía no abriste.</p>
-    <p class="small">Agregar Belanco a tu pantalla de inicio ayuda a que el teléfono conserve lo guardado, pero no lo garantiza: si necesita espacio, puede borrarlo. Tus viajes viven en este dispositivo, así que guardá una copia en Perfil → Copia de seguridad.</p>
+    <p class="small">Agregar Belanco a tu pantalla de inicio ayuda a que el teléfono conserve lo guardado, pero no lo garantiza: si necesita espacio, puede borrarlo. Tus viajes viven en este dispositivo, así que guardá una copia en Ajustes → Copia de seguridad.</p>
     <div class="stack" style="margin-top:12px">${o.supported ? `<button class="btn block" onclick="App.offRefresh()">${ic('refresh-cw', 16)} Actualizar lo guardado</button><button class="btn block line" onclick="App.offClear()">Borrar mapa y fotos guardados</button>` : ''}<button class="btn block line" onclick="App.close()">Cerrar</button></div>
     ${o.supported ? `<p style="text-align:center;margin:12px 0 0"><button class="link danger" onclick="App.offReset()">Si algo no anda: restablecer todo lo guardado</button></p>` : ''}`;
 }
@@ -1895,7 +1912,7 @@ function hoursLine(it) {
   return `${it.open}–${it.close}` + (it.closed.length ? ` · cierra los ${it.closed.map(d => CLOSED_TXT[d]).join(' y ')}` : '');
 }
 // El precio con su estado (v58.3): lo confirmado se muestra tal cual; lo armado a mano, «aprox.»; lo estimado, «estimado»; lo que no se sabe, «sin confirmar»
-// v58.7: si el precio está en una moneda que no es el euro ni la que elegiste (Perfil → Moneda), se agrega lo que vale en esa: «HUF 2.650 ≈ US$ 7,78». En euros no se agrega nada.
+// v58.7: si el precio está en una moneda que no es el euro ni la que elegiste (Ajustes → Moneda), se agrega lo que vale en esa: «HUF 2.650 ≈ US$ 7,78». En euros no se agrega nada.
 function equivalente(it) {
   const from = isoOfSym(getCity(it.city).cur), to = getDisplayCur();
   return from === 'EUR' || from === to || !(it.price > 0) ? '' : ` ≈ ${fmtMoney(convert(it.price, from, to), to)}`;
@@ -2134,7 +2151,7 @@ function renderPrefs() {
   const cur = isCity ? (P.drafts[tab] || P.drafts.all) : P.drafts.all;
   const head = first
     ? `<h2>Personalizá tu experiencia</h2><p class="small">Con esto te sugerimos qué ver y calculamos cuánto conviene caminar o usar transporte público. Podés cambiarlo cuando quieras desde el menú ${ic('menu')}.</p>`
-    : P.mode === 'settings' ? `<h2>${ic('sliders-horizontal')} Ajustes</h2>` : `<h2>Tu estilo de viaje</h2>`;
+    : P.mode === 'settings' ? `<h2>${ic('sliders-horizontal')} Ajustes del viaje</h2>` : `<h2>Tu estilo de viaje</h2>`;
   const tabs = showTabs ? `<div class="pftabs" role="tablist">
       <button class="pftab ${tab === 'all' ? 'on' : ''}" onclick="App.pfTab('all')">Todas</button>
       ${P.cities.map(c => `<button class="pftab ${tab === c ? 'on' : ''}" onclick="App.pfTab('${c}')">${esc(cityName(c))}${P.drafts[c] ? '<i title="Preferencias propias">•</i>' : ''}</button>`).join('')}</div>` : '';
@@ -2146,7 +2163,7 @@ function renderPrefs() {
   const foot = first
     ? `<div class="stack" style="margin-top:16px">${hotelPrefsBtn()}<button class="btn block" onclick="App.savePrefs()">Continuar</button><button class="btn block line" onclick="App.prefsBack()">← Volver</button></div>`
     : P.mode === 'settings'
-      ? `<button class="btn block" style="margin-top:16px" onclick="App.savePrefs()">Guardar ajustes</button>
+      ? `<button class="btn block" style="margin-top:16px" onclick="App.savePrefs()">Guardar cambios</button>
         ${noTrip() ? '' : `<h3 class="ph3">Viaje</h3>
         <div class="row"><div class="grow small" style="align-self:center">${ic('map-pin')} ${S.trip.legs.map(l => `<b>${esc(cityName(l.city))}</b> ${fmtRange(l)}`).join(' · ')}</div><button class="btn sm line" onclick="App.newTrip()">Nuevo viaje</button></div>
         <p style="text-align:center;margin-top:18px"><button class="link danger" onclick="App.reset()">Eliminar este viaje</button></p>`}`
@@ -2249,7 +2266,7 @@ function openCityPicker(first, ctx = 'new', keepCountry = false) {
   openModal(`${first && !adding ? `<img class="welcomelogo" src="logo-512.jpg" alt="Belanco">` : ''}<h2>${first && !adding ? '¡Bienvenido a Belanco!' : adding ? 'Agregar otra ciudad' : 'Nuevo viaje'}</h2>
     <p class="small">${first && !adding ? 'Armá tu viaje sobre un mapa: marcás los lugares, elegís el día y la app ordena cada jornada para que no pierdas tiempo yendo y viniendo.' : adding ? 'Elegí la ciudad y después sus fechas en el calendario.' : 'Elegí la ciudad y después las fechas. Después podés sumar más ciudades.'}</p>
     <div class="ask" id="cityask" style="margin-top:6px">${askText({ adding })}</div>
-    ${hasTrip && !first && ctx === 'new' && !adding ? `<div class="flag free">${ic('info')} Tu viaje actual queda guardado en Perfil → Mis viajes.</div>` : ''}
+    ${hasTrip && !first && ctx === 'new' && !adding ? `<div class="flag free">${ic('info')} Tu viaje actual queda guardado en Ajustes → Mis viajes.</div>` : ''}
     ${citySearchBox()}
     ${countryBar()}
     <h4 class="grouphead" id="hd_countries" hidden>Países</h4>
@@ -2350,7 +2367,7 @@ function openNewTripLegs() {
   openModal(`<h2>${NT.first ? 'Tu viaje' : 'Nuevo viaje'}</h2>
     <p class="small" style="margin-top:0">${legs.length > 1 ? 'Estas son las ciudades de tu viaje.' : '¿Vas a visitar otra ciudad en este viaje? Sumala acá.'} El día que cambiás de ciudad puede ser de las dos.</p>
     ${legsHtml(legs, 'new')}
-    ${hasTrip && !NT.first ? `<div class="flag free" style="margin-top:12px">${ic('info')} Tu viaje actual queda guardado en Perfil → Mis viajes.</div>` : ''}
+    ${hasTrip && !NT.first ? `<div class="flag free" style="margin-top:12px">${ic('info')} Tu viaje actual queda guardado en Ajustes → Mis viajes.</div>` : ''}
     <button class="btn block" style="margin-top:14px" onclick="App.startTrip()" ${legs.length ? '' : 'disabled'}>Empezar el viaje</button>
     <button class="btn block line" style="margin-top:8px" onclick="App.close()">Cancelar</button>`, 'wide');
 }
@@ -3073,7 +3090,7 @@ function openCheckout(id, i) {
 function ckTotal() {
   const v = CK.o.price * +$('#ckQty').value;
   $('#ckTotal').textContent = money(v);
-  const from = isoOfSym(getCity(BY_ID[CK.id].city).cur), to = getDisplayCur(), ap = $('#ckApprox');   // lo mismo en la moneda que elegiste (Perfil → Moneda)
+  const from = isoOfSym(getCity(BY_ID[CK.id].city).cur), to = getDisplayCur(), ap = $('#ckApprox');   // lo mismo en la moneda que elegiste (Ajustes → Moneda)
   if (ap) ap.textContent = from !== to ? `≈ ${fmtMoney(convert(v, from, to), to)}` : '';
 }
 function confirmBuy() {
@@ -3443,12 +3460,18 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { re
 const AUI = createAuthUI({ auth, openModal, closeModal, toast, openDialog });
 window.App = {
   ...AUI.handlers,
-  // Icono de perfil de arriba: con cuenta lleva a Perfil; sin cuenta abre el ingreso
+  // La «F» de arriba (con o sin viaje) y «Mi cuenta» de Ajustes: con cuenta llevan a Perfil; sin cuenta abren el ingreso
   profileTop() { if (auth.current()) App.tab('profile'); else AUI.handlers.authOpen(); },
-  // Botón «Perfil» de la barra: abre Perfil. Mientras no hay un viaje (cuando arriba está el icono de perfil) y no hay sesión, abre además
-  // la misma pantalla de ingreso por encima. Con un viaje queda como siempre: va directo al Perfil (la cuenta se ve en su fila «Cuenta»).
-  navProfile() { App.tab('profile'); if (!auth.current() && noTrip()) AUI.handlers.authOpen(); },
-  // Cambiar de sección (Inicio, Mapa, Mi viaje, Entradas, Perfil). «explore» y «walks» (nombres viejos) llevan al Mapa
+  // Ajustes → «Mis viajes» y «Preferencias de viaje»: abren Perfil (también sin cuenta) y dejan a la vista la parte pedida (id), sin tener que buscarla
+  profileGo(id) {
+    App.tab('profile');
+    const el = document.getElementById(id), body = $('#pbody');
+    if (!el || !body) return;
+    // Si lo pedido ya está pegado al título (sin cuenta, «Mis viajes» es lo primero), no se desplaza: así el título «Tu perfil de viaje» no se esconde
+    const titulo = body.querySelector('.pagehead'), tope = titulo ? titulo.getBoundingClientRect().bottom : body.getBoundingClientRect().top;
+    if (el.getBoundingClientRect().top - tope > 40) body.scrollTop += el.getBoundingClientRect().top - body.getBoundingClientRect().top - 8;
+  },
+  // Cambiar de sección (Inicio, Mapa, Mi viaje, Entradas, Ajustes). «explore» y «walks» (nombres viejos) llevan al Mapa
   // «Organizar mi viaje» con el viaje ya creado: a mano, directo al mapa (sin preferencias)
   organize() { closeModal(true); App.tab('map'); toast(HINT_MANUAL, 4200); },
   tab(t) {
@@ -4269,11 +4292,11 @@ if (/[?&]revisar\b/.test(location.search)) setTimeout(openAudit, 600);
 // Si el teléfono no puede guardar (sin lugar, navegación privada…), se avisa: nunca se hace de cuenta que quedó guardado
 let lastSaveWarn = 0;
 onSaveState(un => { const b = $('#savebar'); if (b) b.classList.toggle('show', un); });
-onSaveFail(() => { if (Date.now() - lastSaveWarn < 15000) return; lastSaveWarn = Date.now(); toast('No pude guardar: el dispositivo no tiene lugar. Liberá espacio o hacé una copia de seguridad (Perfil).', 7000); });
+onSaveFail(() => { if (Date.now() - lastSaveWarn < 15000) return; lastSaveWarn = Date.now(); toast('No pude guardar: el dispositivo no tiene lugar. Liberá espacio o hacé una copia de seguridad (Ajustes).', 7000); });
 initOffline();
 warmCities([...new Set([...loadedIds(), ...tripEntries().flatMap(en => stateCities(tripState(en.id) || {}))])]);   // v58.8: las ciudades que están en uso y las de todos tus viajes quedan guardadas para abrirlas sin internet
 // Cuenta: si quien ingresó o salió cambia (otra pestaña, sesión vencida o cerrada), la pantalla se actualiza
-auth.onChange(() => { renderBadges(); if (UI.tab === 'profile') renderPanel(); });
+auth.onChange(() => { renderBadges(); if (UI.tab === 'profile' || UI.tab === 'settings') renderPanel(); });
 auth.start();
 onNetChange(netBar);
 openSharedFromHash();

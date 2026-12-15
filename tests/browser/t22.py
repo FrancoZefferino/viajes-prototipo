@@ -121,14 +121,14 @@ with sync_playwright() as p:
         # persistencia
         pg.reload(); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(1200)
         chk('US$ 566' in (sel(pg,'#budcard') or ''), 'después de recargar sigue igual')
-        # ---- Perfil: moneda
-        pg.evaluate("App.tab('profile')"); pg.wait_for_timeout(500)
+        # ---- Ajustes: moneda
+        pg.evaluate("App.tab('settings')"); pg.wait_for_timeout(500)
         pt = pg.evaluate("document.querySelector('#pbody').innerText.replace(/\\u00a0/g,' ')")
-        chk(has(pt,'Moneda','Mostrar precios y presupuesto en','Dólar','Euro','El precio es un estimado'), 'Perfil: sección Moneda')
+        chk(has(pt,'Moneda','Mostrar precios y presupuesto en','Dólar','Euro','El precio es un estimado'), 'Ajustes: sección Moneda')
         pg.click('.pcur button:has-text("Euro")'); pg.wait_for_timeout(300)
-        chk(pg.evaluate("JSON.parse(localStorage.getItem('viajes-settings-v1')).cur")=='EUR', 'Perfil: cambia a euro')
-        n = noover(pg); chk(n[0], f'Perfil sin desborde {n}')
-        pg.screenshot(path=OUT+f'v38_perfil_{W}.png')
+        chk(pg.evaluate("JSON.parse(localStorage.getItem('viajes-settings-v1')).cur")=='EUR', 'Ajustes: cambia a euro')
+        n = noover(pg); chk(n[0], f'Ajustes sin desborde {n}')
+        pg.screenshot(path=OUT+f'v38_ajustes_{W}.png')
         pg.click('.pcur button:has-text("Dólar")'); pg.wait_for_timeout(300)
         # ---- pago: aviso + aproximado
         pg.evaluate("App.tab('map')"); pg.wait_for_timeout(500)
