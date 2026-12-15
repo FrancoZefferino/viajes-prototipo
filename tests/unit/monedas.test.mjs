@@ -63,7 +63,10 @@ const NOEURO = { londres: 'GBP', edimburgo: 'GBP', praga: 'CZK', budapest: 'HUF'
   mostar: 'BAM', ohrid: 'MKD',   // las de la etapa 1 del catálogo van después, y al final las de la etapa 2 (Mostar y Ohrid)
   // etapa 3 del catálogo (27 ciudades que no usan euro)
   alesund: 'NOK', tromso: 'NOK', stavanger: 'NOK', trondheim: 'NOK', flam: 'NOK', gotemburgo: 'SEK', malmo: 'SEK', uppsala: 'SEK', visby: 'SEK', aarhus: 'DKK', odense: 'DKK', roskilde: 'DKK', akureyri: 'ISK', vik: 'ISK',
-  belfast: 'GBP', york: 'GBP', brighton: 'GBP', canterbury: 'GBP', windsor: 'GBP', stratford: 'GBP', cardiff: 'GBP', inverness: 'GBP', standrews: 'GBP', stirling: 'GBP', grindelwald: 'CHF', lauterbrunnen: 'CHF', montreux: 'CHF' };
+  belfast: 'GBP', york: 'GBP', brighton: 'GBP', canterbury: 'GBP', windsor: 'GBP', stratford: 'GBP', cardiff: 'GBP', inverness: 'GBP', standrews: 'GBP', stirling: 'GBP', grindelwald: 'CHF', lauterbrunnen: 'CHF', montreux: 'CHF',
+  // etapa 4 del catálogo (21 ciudades que no usan euro: franco suizo, denar, lek, leu, esloti, corona checa y forinto)
+  lausana: 'CHF', lugano: 'CHF', stmoritz: 'CHF', vaduz: 'CHF', skopie: 'MKD', berat: 'ALL', gjirokaster: 'ALL', saranda: 'ALL', brasov: 'RON', sibiu: 'RON', sighisoara: 'RON', clujnapoca: 'RON', timisoara: 'RON',
+  breslavia: 'PLN', poznan: 'PLN', zakopane: 'PLN', ceskykrumlov: 'CZK', karlovyvary: 'CZK', kutnahora: 'CZK', eger: 'HUF', pecs: 'HUF' };
 const listas = CITIES.filter(c => c.ready);
 const isoDe = c => (M.isoOf ? M.isoOf(c.cur, null) : null);
 t(listas.length === CAT.ciudades, `C0: (control) hay ${CAT.ciudades} ciudades listas`, listas.length);

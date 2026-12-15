@@ -29,6 +29,10 @@ const PAIS = {
   // etapa 3 (v58.11): los países del norte y Letonia, Estonia e Irlanda
   Noruega: [57.8, 71.3, 4.2, 31.2], Suecia: [55.2, 69.1, 10.9, 24.2], Dinamarca: [54.5, 57.8, 8.0, 15.3], Finlandia: [59.7, 70.2, 19.0, 31.7], Islandia: [63.2, 66.6, -24.6, -13.4],
   Irlanda: [51.3, 55.5, -10.8, -5.9], Letonia: [55.6, 58.1, 20.9, 28.3], Estonia: [57.4, 59.8, 21.7, 28.3],
+  // etapa 4 (v58.12): los Balcanes, Europa central y el este, y los tres países nuevos (Liechtenstein, San Marino y Kosovo)
+  Croacia: [42.3, 46.6, 13.4, 19.5], Eslovenia: [45.4, 46.9, 13.3, 16.7], Montenegro: [41.8, 43.6, 18.4, 20.4], Rumania: [43.6, 48.3, 20.2, 29.7], Polonia: [49.0, 54.9, 14.1, 24.2],
+  Chequia: [48.5, 51.1, 12.0, 18.9], 'Hungría': [45.7, 48.6, 16.1, 22.9], Lituania: [53.9, 56.5, 20.9, 26.9], Kosovo: [41.85, 43.3, 20.0, 21.8],
+  Liechtenstein: [47.04, 47.28, 9.47, 9.64], 'San Marino': [43.89, 43.99, 12.4, 12.52],
 };
 const kmEntre = (a, b) => { const r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLo = (b.lng - a.lng) * r;
   return 12742 * Math.asin(Math.sqrt(Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) ** 2)); };

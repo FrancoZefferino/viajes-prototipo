@@ -57,7 +57,18 @@ export const TZ = { paris: 'Europe/Paris', roma: 'Europe/Rome', londres: 'Europe
   bamberg: 'Europe/Berlin', ratisbona: 'Europe/Berlin', wurzburgo: 'Europe/Berlin', aquisgran: 'Europe/Berlin',
   treveris: 'Europe/Berlin', badenbaden: 'Europe/Berlin', graz: 'Europe/Vienna', linz: 'Europe/Vienna',
   melk: 'Europe/Vienna', zellamsee: 'Europe/Vienna', tartu: 'Europe/Tallinn', grindelwald: 'Europe/Zurich',
-  lauterbrunnen: 'Europe/Zurich', montreux: 'Europe/Zurich' };
+  lauterbrunnen: 'Europe/Zurich', montreux: 'Europe/Zurich',
+  // Etapa 4 · 37 ciudades más
+  lausana: 'Europe/Zurich', lugano: 'Europe/Zurich', stmoritz: 'Europe/Zurich', vaduz: 'Europe/Vaduz',
+  sanmarino: 'Europe/San_Marino', bled: 'Europe/Ljubljana', piran: 'Europe/Ljubljana', maribor: 'Europe/Ljubljana',
+  zagreb: 'Europe/Zagreb', zadar: 'Europe/Zagreb', rovinj: 'Europe/Zagreb', pula: 'Europe/Zagreb',
+  hvar: 'Europe/Zagreb', sibenik: 'Europe/Zagreb', budva: 'Europe/Podgorica', cetinje: 'Europe/Podgorica',
+  skopie: 'Europe/Skopje', prizren: 'Europe/Belgrade', berat: 'Europe/Tirane', gjirokaster: 'Europe/Tirane',
+  saranda: 'Europe/Tirane', plovdiv: 'Europe/Sofia', velikotarnovo: 'Europe/Sofia', brasov: 'Europe/Bucharest',
+  sibiu: 'Europe/Bucharest', sighisoara: 'Europe/Bucharest', clujnapoca: 'Europe/Bucharest', timisoara: 'Europe/Bucharest',
+  breslavia: 'Europe/Warsaw', poznan: 'Europe/Warsaw', zakopane: 'Europe/Warsaw', ceskykrumlov: 'Europe/Prague',
+  karlovyvary: 'Europe/Prague', kutnahora: 'Europe/Prague', eger: 'Europe/Budapest', pecs: 'Europe/Budapest',
+  kaunas: 'Europe/Vilnius' };
 export const tzOf = city => TZ[city] || null;
 const pad = n => String(n).padStart(2, '0');
 const DTF = {};

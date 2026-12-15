@@ -47,6 +47,17 @@ export const CAMBIO = {
   akureyri: bce('ISK', 136.8), vik: bce('ISK', 136.8),
   belfast: bce('GBP', 0.83505), york: bce('GBP', 0.83505), brighton: bce('GBP', 0.83505), canterbury: bce('GBP', 0.83505), windsor: bce('GBP', 0.83505), stratford: bce('GBP', 0.83505), cardiff: bce('GBP', 0.83505), inverness: bce('GBP', 0.83505), standrews: bce('GBP', 0.83505), stirling: bce('GBP', 0.83505),
   grindelwald: bce('CHF', 0.9297), lauterbrunnen: bce('CHF', 0.9297), montreux: bce('CHF', 0.9297),
+  // Etapa 4 del catálogo: franco suizo (Suiza y Liechtenstein), leu, esloti, corona checa y forinto (BCE, 11/12/2026; las mismas tasas de las etapas anteriores) y las dos monedas que el BCE no publica
+  // (lek de Albania y denar de Macedonia del Norte: el mismo cambio y la misma fuente que Tirana y Ohrid, no se pidieron de nuevo)
+  lausana: bce('CHF', 0.9297), lugano: bce('CHF', 0.9297), stmoritz: bce('CHF', 0.9297), vaduz: bce('CHF', 0.9297),
+  brasov: bce('RON', 5.3491), sibiu: bce('RON', 5.3491), sighisoara: bce('RON', 5.3491), clujnapoca: bce('RON', 5.3491), timisoara: bce('RON', 5.3491),
+  breslavia: bce('PLN', 4.4675), poznan: bce('PLN', 4.4675), zakopane: bce('PLN', 4.4675),
+  ceskykrumlov: bce('CZK', 24.495), karlovyvary: bce('CZK', 24.495), kutnahora: bce('CZK', 24.495),
+  eger: bce('HUF', 368.43), pecs: bce('HUF', 368.43),
+  berat: { moneda: 'ALL', tasa: 90.72, fecha: '2026-11-11', fuente: 'Banka e Shqipërisë (tipo de cambio oficial)' },
+  gjirokaster: { moneda: 'ALL', tasa: 90.72, fecha: '2026-11-11', fuente: 'Banka e Shqipërisë (tipo de cambio oficial)' },
+  saranda: { moneda: 'ALL', tasa: 90.72, fecha: '2026-11-11', fuente: 'Banka e Shqipërisë (tipo de cambio oficial)' },
+  skopie: { moneda: 'MKD', tasa: 61.6196, fecha: '2026-12-14', fuente: 'Narodna banka na Severna Makedonija (tipo de cambio medio oficial; consultado en allratestoday.com)' },
 };
 
 // Lo que alguien verificó a mano contra una fuente oficial, con su fecha: { fuente, fecha, horario?: true, precio?: true }
