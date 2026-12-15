@@ -17,7 +17,7 @@ export const GEN = [
 ["osmw363113433","monumento","Samostan sv. Frane",null,44.11649,15.22187,"10:00","14:00",[0],15,5,"Atracción turística en Zadar.","v"],
 ["osmw1303569168","monumento","Svjetionik Oštri Rat",null,44.13007,15.20428,"10:00","19:00",[],40,5,"Faro en Zadar.","hpv"],
 ["osmn3839987919","museo","Zlato i srebro Zadra",null,44.1153,15.22502,"10:00","18:00",[1],90,9,"Museo en Zadar.","hpv"],
-["osmr2839782","monumento","Biskupska palača",null,44.11589,15.22407,"09:30","17:30",[],75,8,"Castillo en Zadar.","hpv"],
+["osmr2839782","monumento","Biskupska palača",null,44.11589,15.22407,"09:30","17:30",[],75,8,"Palacio en Zadar.","hpv"],
 ["osmw363348067","parque","Perivoj Vladimira Nazora",null,44.11096,15.23061,"07:00","21:00",[],60,0,"Parque en Zadar.","hpv"],
 ["osmn2418992321","museo","Muzej antičkog stakla",null,44.11433,15.22953,"09:00","16:00",[0],90,9,"Museo en Zadar.","pv"],
 ["osmn4324965014","museo","Muzej iluzija",null,44.11412,15.22974,"10:00","16:00",[],90,9,"Museo en Zadar.","pv"],

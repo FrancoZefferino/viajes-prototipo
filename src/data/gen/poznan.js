@@ -8,7 +8,7 @@ export const GEN = [
 ["Q52961","monumento","Castillo Real","Royal_Castle,_Poznań",52.40913,16.93098,"09:30","17:30",[],75,24,"Monumento de Poznań.","hpv"],
 ["osmw262334001","monumento","Fort Colomb",null,52.40385,16.91761,"17:00","23:59",[],75,24,"Fuerte en Poznań.","pv"],
 ["Q11032351","monumento","Iglesia colegial de Poznan","Poznań_Fara",52.40608,16.934,"09:00","18:00",[],30,0,"Basílica menor católica situada en el casco antiguo de Poznan (Polonia).","hpv"],
-["osmw129410803","monumento","Pałac Mielżyńskich",null,52.40908,16.93366,"09:30","17:30",[],75,24,"Castillo en Poznań.","hpv"],
+["osmw129410803","monumento","Pałac Mielżyńskich",null,52.40908,16.93366,"09:30","17:30",[],75,24,"Palacio en Poznań.","hpv"],
 ["Q165076","museo","Fort VII w Poznaniu","Fort_VII",52.4168,16.86909,"10:00","18:00",[1],90,27,"Museo militar en Poznań.","hpv"],
 ["osmw366976799","monumento","Palacio Dzialynski",null,52.40851,16.93226,"09:30","17:30",[],75,24,"Palacio en Poznań.","hpv"],
 ["osmw262848267","museo","Odwach/ Muzeum Powstania Wielkopolskiego 1918-1919",null,52.40826,16.93309,"10:00","18:00",[1],90,27,"Museo en Poznań.","hpv"],

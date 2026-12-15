@@ -682,4 +682,15 @@ t(limpiarNombre('Iglesia de San Moisès (Cannes)', ['Cannes']) === 'Iglesia de S
   t(aplicarCoord(filas, { Q9: [1, 2] }).every((f, i) => f === filas[i]), 'coordenadas: un número que no está en la lista no cambia nada');
 }
 
+// ---------- etapa 4: un «castillo» de OpenStreetMap que por su nombre es un palacio se llama palacio (Biskupska palača en Zadar, Pałac Mielżyńskich en Poznań) ----------
+{
+  const { tipoOsm } = await import('../../scripts/importador/nativos.mjs');
+  const pal = (name, extra = {}) => tipoOsm({ name, historic: 'castle', ...extra });
+  t(['Biskupska palača', 'Pałac Mielżyńskich', 'Palác Kinských', 'Palatul Culturii', 'Palazzo Ducale', 'Palais Lascaris', 'Old Palace', 'Pálffy palota'].every(n => pal(n).etiqueta === 'Palacio' && pal(n).tipo === 'palacio'), 'OSM nativo: un «castle» con palacio en el nombre (en croata, polaco, checo, rumano, italiano, francés, inglés y húngaro) es un palacio', ['Biskupska palača', 'Pałac Mielżyńskich', 'Palác Kinských', 'Palatul Culturii', 'Palazzo Ducale', 'Palais Lascaris', 'Old Palace', 'Pálffy palota'].map(n => pal(n).etiqueta));
+  t(['Castello della Guaita', 'Fort Stoja', 'Citadela', 'Torre del Montale', 'Schloss Vaduz', 'Hrad Kost'].every(n => pal(n).etiqueta === 'Castillo' && pal(n).tipo === 'castillo'), 'OSM nativo: castillos, fuertes, torres y ciudadelas siguen siendo «Castillo»', ['Castello della Guaita', 'Fort Stoja', 'Citadela', 'Torre del Montale'].map(n => pal(n).etiqueta));
+  t(tipoOsm({ historic: 'castle' }).etiqueta === 'Castillo' && tipoOsm({ name: 'Palace', historic: 'palace' }).etiqueta === 'Palacio' && tipoOsm({ name: 'Fortezza', historic: 'fort' }).etiqueta === 'Fuerte', 'OSM nativo: sin nombre sigue como antes; historic=palace sigue siendo palacio y historic=fort sigue siendo fuerte');
+  t(tipoOsm({ name: 'Palace Hotel', tourism: 'hotel', historic: 'castle' }) === null, 'OSM nativo: un hotel con palacio en el nombre sigue sin ser un lugar para visitar');
+  t(pal('Biskupska palača').base === tipoOsm({ historic: 'castle' }).base, 'OSM nativo: el palacio conserva los puntos propios del castillo (la etiqueta cambia, no la importancia)');
+}
+
 done();
