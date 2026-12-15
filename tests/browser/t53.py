@@ -1,7 +1,9 @@
 # v58.13 · Traslado omitido: un día queda libre solo si dos ciudades comparten ese día y se omite el traslado.
 # A. El viaje de Franco (Roma 11-14, Florencia 15-17, Venecia 18-20 de enero, sin hospedaje ni traslados): con «Omitir traslado» se arman los 10 días.
 # B. Dos ciudades el mismo día (Roma 19-21, Venecia 21-23) y «Omitir traslado»: el 21 queda sin armar (como antes).
-# C. «Día de llegada»: se propone el mismo día y pasa al siguiente solo si la llegada es a una hora anterior a la salida (tren nocturno).
+# C. «Día de llegada»: se propone el mismo día y pasa al siguiente solo si la llegada es a una hora anterior a la salida (tren nocturno), también al editar
+#    y después de un error; la tarjeta y el aviso dicen que el primer día en la ciudad nueva se arma completo.
+# D. Un día de llegada elegido a mano no se cambia solo (ni al editar).
 # tiempo-maximo: 600
 import sys, json; sys.path.insert(0, '/tmp/h8')
 from h import *
@@ -77,20 +79,45 @@ with sync_playwright() as p:
         pg.evaluate("window.__WZ_MS = 4000"); pg.evaluate('App.wizard()'); pg.wait_for_timeout(800)
         pg.click('#wgo'); pg.wait_for_timeout(600)
         chk(pg.input_value('#dlArrD') == '2027-01-14', 'C1: sin horas, se propone llegar el mismo día', pg.input_value('#dlArrD'))
-        pg.fill('#dlDep', '22:30'); pg.fill('#dlArr', '07:00'); pg.wait_for_timeout(200)
-        chk(pg.input_value('#dlArrD') == '2027-01-15', 'C2: tren nocturno (llega a una hora anterior): pasa al día siguiente', pg.input_value('#dlArrD'))
+        # después de un error (falta la llegada) el día sigue acomodándose solo
+        pg.fill('#dlDep', '22:30'); pg.click('#dlgYes'); pg.wait_for_timeout(500)
+        chk(dlg_open(pg) and 'Falta' in pg.locator('#dlg').inner_text(), 'C2: sin hora de llegada, el cartel vuelve con el error')
+        pg.fill('#dlArr', '07:00'); pg.wait_for_timeout(200)
+        chk(pg.input_value('#dlArrD') == '2027-01-15', 'C3: tren nocturno (llega a una hora anterior), también después del error: pasa al día siguiente', pg.input_value('#dlArrD'))
         pg.fill('#dlDep', '20:00'); pg.fill('#dlArr', '21:40'); pg.wait_for_timeout(200)
-        chk(pg.input_value('#dlArrD') == '2027-01-14', 'C3: 20:00 → 21:40: vuelve al mismo día', pg.input_value('#dlArrD'))
+        chk(pg.input_value('#dlArrD') == '2027-01-14', 'C4: 20:00 → 21:40: vuelve al mismo día', pg.input_value('#dlArrD'))
         pg.click('#dlgYes'); pg.wait_for_timeout(600)
         pg.wait_for_selector('#thinking', state='detached', timeout=180000); pg.wait_for_timeout(1500)
         s = S(pg); t = s['transfers'].get('L1>L2') or {}; c = cnt(s)
-        chk(t.get('arrDate') == '2027-01-14' and t.get('depT') == '20:00', 'C4: se guarda la llegada el mismo día', t)
-        chk(all(c.get(k, 0) >= 2 for k in range(7)), 'C5: se arman los 7 días (el 14 hasta las 17:00 y el 15 completo)', dict(sorted(c.items())))
-        # elegir a mano el día de llegada: después ya no se cambia solo
-        pg.evaluate("App.tab('dest')"); pg.wait_for_timeout(300); pg.click('.trcard .btn'); pg.wait_for_timeout(400)
-        chk(pg.input_value('#trArrD') == '2027-01-14', 'C6: al editar, muestra el día guardado', pg.input_value('#trArrD'))
-        pg.select_option('#trArrD', '2027-01-15'); pg.fill('#trArr', '23:00'); pg.wait_for_timeout(200)
-        chk(pg.input_value('#trArrD') == '2027-01-15', 'C7: lo elegido a mano no se cambia al escribir la hora', pg.input_value('#trArrD'))
+        chk(t.get('arrDate') == '2027-01-14' and t.get('depT') == '20:00' and not t.get('arrPick'), 'C5: se guarda la llegada el mismo día, como propuesta (no elegida a mano)', t)
+        chk(all(c.get(k, 0) >= 2 for k in range(7)), 'C6: se arman los 7 días', dict(sorted(c.items())))
+        pg.evaluate("App.tab('dest')"); pg.wait_for_timeout(300)
+        tj = pg.locator('.trcard').inner_text()
+        chk('primer día se arma completo' in tj and 'hasta las 23:40' not in tj, 'C7: la tarjeta dice que el primer día en Florencia se arma completo', tj[-200:])
+        # al editar un traslado guardado con el día propuesto, el día sigue acomodándose con las horas
+        pg.click('.trcard .btn'); pg.wait_for_timeout(400)
+        w = pg.locator('#trWin').inner_text()
+        chk(pg.input_value('#trArrD') == '2027-01-14' and 'primer día se arma completo' in w and 'se arma desde' not in w, 'C8: al editar, día guardado y aviso correcto debajo de los campos', (pg.input_value('#trArrD'), w))
+        pg.fill('#trDep', '22:30'); pg.fill('#trArr', '07:00'); pg.wait_for_timeout(200)
+        chk(pg.input_value('#trArrD') == '2027-01-15', 'C9: al editar, un nocturno pasa al día siguiente', pg.input_value('#trArrD'))
         chk(not [e for e in errs if 'PAGEERR' in e], 'C: sin errores de página', errs[:2])
+        pg.context.close()
+
+    @sec('D · día elegido a mano')
+    def _():
+        pg, errs = mk(b, 390)
+        setup(pg, extra={'trip': {'city': 'roma', 'legs': [{'id': 'L1', 'city': 'roma', 'start': '2027-01-11', 'end': '2027-01-14', 'hotel': None},
+            {'id': 'L2', 'city': 'florencia', 'start': '2027-01-15', 'end': '2027-01-17', 'hotel': None}]}})
+        pg.evaluate("App.tab('dest')"); pg.wait_for_timeout(300); pg.click('.trcard .btn'); pg.wait_for_timeout(400)
+        chk(pg.input_value('#trArrD') == '2027-01-14', 'D1: traslado nuevo: se propone el mismo día', pg.input_value('#trArrD'))
+        pg.select_option('#trArrD', '2027-01-15'); pg.fill('#trDep', '20:00'); pg.fill('#trArr', '21:40'); pg.wait_for_timeout(200)
+        chk(pg.input_value('#trArrD') == '2027-01-15', 'D2: lo elegido a mano no se cambia al escribir las horas', pg.input_value('#trArrD'))
+        pg.evaluate('App.trSave()'); pg.wait_for_timeout(500)
+        t = S(pg)['transfers'].get('L1>L2') or {}
+        chk(t.get('arrDate') == '2027-01-15' and t.get('arrPick') is True, 'D3: se guarda como elegido a mano', t)
+        pg.click('.trcard .btn'); pg.wait_for_timeout(400)
+        pg.fill('#trArr', '23:00'); pg.wait_for_timeout(200)
+        chk(pg.input_value('#trArrD') == '2027-01-15', 'D4: al editar, lo elegido a mano se mantiene', pg.input_value('#trArrD'))
+        chk(not [e for e in errs if 'PAGEERR' in e], 'D: sin errores de página', errs[:2])
         pg.context.close()
     b.close()

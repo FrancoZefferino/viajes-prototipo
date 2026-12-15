@@ -20,7 +20,7 @@ import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, l
 import { autoPlanSteps } from './lib/autoplan.js';
 import { untilOffer, untilLimit, copyFrom, ceil15, fromTooEarly, START_MIN, START_DEFAULT, UNTIL_DEFAULT } from './lib/wizhours.js';
 import { tzOf } from './lib/tz.js';
-import { active as activeTransfers, pairs, recOf, setTransfer, arrDates, arrDateOf, autoArrDate, sharedDay, errorOf, statusOf, windowOf, clashOn, skippedDays, missingFor, KINDS, kindOf, BUF_BEFORE, BUF_AFTER, lineOf } from './lib/transfers.js';
+import { active as activeTransfers, pairs, recOf, setTransfer, arrDates, arrDateOf, autoArrDate, sharedDay, hasData as hasTrData, errorOf, statusOf, windowOf, clashOn, skippedDays, missingFor, KINDS, kindOf, BUF_BEFORE, BUF_AFTER, lineOf } from './lib/transfers.js';
 import { requestRoute, setOnUpdate, routeInfo, routeStatus, retryIn, forgetFail, routesReady, clearRoutes, flushRoutes, diagnostics } from './lib/routing.js';
 import { geocode, cleanPlace, kmBetween, searchStatus, FAR_KM } from './lib/search.js';
 import { diagText } from './lib/diag.js';
@@ -528,7 +528,8 @@ function transferCard(p) {
   let sub, note = '';
   if (x) {
     sub = `${esc(kindOf(t.type)[1])} · ${fmtDay(new Date(x.dep + 'T12:00:00'))} ${fmt(x.depM)} → ${x.arr === x.dep ? '' : fmtDay(new Date(x.arr + 'T12:00:00')) + ' '}${fmt(x.arrM)}${t.ref ? ' · ' + esc(t.ref) : ''}${t.price > 0 ? ' · ' + fmtMoney(t.price, B_CURS.some(c => c[0] === t.cur) ? t.cur : 'EUR') : ''}`;
-    note = `${ic('clock', 14)} El armado automático no pone visitas en ${A} desde las ${fmt(Math.max(0, x.depM - BUF_BEFORE))}, ni en ${B} hasta las ${fmt(x.arrM + BUF_AFTER)}${x.arr === p.to.start ? '' : ' (el día de la llegada)'}.`;
+    note = x.arr === p.to.start ? `${ic('clock', 14)} El armado automático no pone visitas en ${A} desde las ${fmt(Math.max(0, x.depM - BUF_BEFORE))}, ni en ${B} hasta las ${fmt(x.arrM + BUF_AFTER)}.`
+      : `${ic('clock', 14)} El armado automático no pone visitas en ${A} desde las ${fmt(Math.max(0, x.depM - BUF_BEFORE))}. En ${B}, tu primer día se arma completo.`;   // v58.13: llega antes del primer día en la ciudad nueva
     if (t.note) note += `<br>${ic('pencil', 14)} ${esc(t.note)}`;
   } else if (st === 'skip') { sub = 'Omitido'; note = sharedDay(p) ? `${ic('triangle-alert', 14)} Sin traslado cargado, el armado automático no arma el día del cambio. Cargalo cuando tengas los horarios.` : `${ic('info', 14)} Sin traslado cargado, los días se arman completos, como si viajaras de noche. Cargalo cuando tengas los horarios.`; }
   else { sub = 'Todavía sin cargar'; note = 'Con la hora de salida y la de llegada, el itinerario cuida ese día.'; }
@@ -541,8 +542,10 @@ function transferCard(p) {
 function trFields(pre, p, t) {
   // v58.13: sin un día de llegada ya elegido, se propone el mismo día y se acomoda solo con las horas (pasa al siguiente si se llega a una hora
   // anterior a la de salida, como un tren nocturno) hasta que la persona elige el día a mano
-  const picked = !!(t && t.arrDate), dates = arrDates(p), cur = picked ? arrDateOf(p, t) : autoArrDate(p, t && t.depT, t && t.arrT), type = (t && t.type) || 'tren';
-  const auto = dates.length > 1 ? ` oninput="App.trAuto('${pre}', '${esc(p.key)}')"` : '';
+  //   Un traslado guardado sin día elegido a mano (arrPick) sigue acomodándose solo; uno guardado sin arrDate (copia importada) muestra el día que usa el armado.
+  const dates = arrDates(p), picked = !!(t && (t.arrPick || (!t.arrDate && hasTrData(t)) || (t.arrDate && t.arrDate !== autoArrDate(p, t.depT, t.arrT))));
+  const cur = t && (t.arrDate || picked) ? arrDateOf(p, t) : autoArrDate(p, t && t.depT, t && t.arrT), type = (t && t.type) || 'tren';
+  const auto = dates.length > 1 ? ` oninput="App.trAuto('${pre}', '${esc(p.key)}')" onchange="App.trAuto('${pre}', '${esc(p.key)}')"` : '';
   return `<div class="trkinds">${KINDS.map(([k, name, icon]) => `<label class="trkind"><input type="radio" name="${pre}Type" value="${k}" ${k === type ? 'checked' : ''}><span>${ic(icon, 20)}<em>${name}</em></span></label>`).join('')}</div>
     <div class="trtimes"><label class="field">Salida<input type="time" id="${pre}Dep" step="300"${auto} value="${t && t.depT ? fmt(hm(t.depT)) : ''}"></label>
     <label class="field">Llegada<input type="time" id="${pre}Arr" step="300"${auto} value="${t && t.arrT ? fmt(hm(t.arrT)) : ''}"></label></div>
@@ -559,6 +562,7 @@ function trRead(pre, p, base) {
   const ty = document.querySelector(`input[name=${pre}Type]:checked`);
   const t = { ...(base || {}), type: ty ? ty.value : 'tren', depT: q('Dep') ? q('Dep').value : '', arrT: q('Arr') ? q('Arr').value : '' };
   t.arrDate = q('ArrD') ? q('ArrD').value : arrDates(p)[0];
+  if (q('ArrD') && q('ArrD').dataset.auto === '0') t.arrPick = true; else delete t.arrPick;   // v58.13: el día de llegada lo eligió la persona
   delete t.skip;
   return t;
 }
@@ -589,7 +593,7 @@ function trLive() {
   if (!t.depT || !t.arrT) { w.innerHTML = ''; e.hidden = true; return; }
   const er = errorOf(p, t);
   e.hidden = !er; e.innerHTML = er ? ic('triangle-alert') + ' ' + er : '';
-  w.innerHTML = er ? '' : `${ic('clock', 14)} En ${esc(cityName(p.from.city))} el recorrido tiene que terminar a las <b>${fmt(Math.max(0, hm(t.depT) - BUF_BEFORE))}</b> (3 h antes de salir). En ${esc(cityName(p.to.city))} se arma desde las <b>${fmt(hm(t.arrT) + BUF_AFTER)}</b> (2 h después de llegar)${arrDateOf(p, t) === p.to.start ? '' : ', cuando empiece tu primer día'}.`;
+  w.innerHTML = er ? '' : `${ic('clock', 14)} En ${esc(cityName(p.from.city))} el recorrido tiene que terminar a las <b>${fmt(Math.max(0, hm(t.depT) - BUF_BEFORE))}</b> (3 h antes de salir). ${arrDateOf(p, t) === p.to.start ? `En ${esc(cityName(p.to.city))} se arma desde las <b>${fmt(hm(t.arrT) + BUF_AFTER)}</b> (2 h después de llegar).` : `En ${esc(cityName(p.to.city))}, tu primer día se arma completo.`}`;
 }
 function trSave() {
   const p = TR && pairs().find(x => x.key === TR.key); if (!p) return;
@@ -2635,7 +2639,7 @@ function runWizard() {
   if (isMulti() && skipNow.size && left.length < chosen.size) {   // lo omitido se desmarca y se sigue con el resto
     document.querySelectorAll('.w_day').forEach(x => { if (skipNow.has(+x.value) && x.checked) x.checked = false; });
     if (!left.length) { toast('Los días elegidos son de un traslado omitido: cargá el traslado para armarlos'); wdayNote(); return; }
-    toast('Los días de un traslado omitido no se arman');
+    toast('El día del cambio de un traslado omitido no se arma');
     runWizard(); return;
   }
   for (const k of chosen) {
