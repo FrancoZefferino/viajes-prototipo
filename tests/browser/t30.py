@@ -1,5 +1,6 @@
 import sys, json, re, subprocess, os, time, shutil; sys.path.insert(0,'/tmp/h8')
 from playwright.sync_api import sync_playwright
+from h import ajustes_sub      # v58.15: Ajustes tiene dos niveles (ayudante compartido de tests/browser/h.py)
 # v45 · Sin conexión (incidencias 21, 22, 23, 24) con service worker REAL
 # tiempo-maximo: 1800   (desde la v58.9 abre una por una todas las ciudades que sumaron las etapas del catálogo)
 DOCS = os.environ.get('DOCS', '/home/claude/viajes-prototipo/docs')
@@ -64,10 +65,12 @@ with sync_playwright() as p:
     chk(not any('unpkg.com' in u for u in reqs), '21: la app no pide nada a unpkg.com (sin CDN)', [u for u in reqs if 'unpkg' in u])
     chk(pg.evaluate("typeof maplibregl !== 'undefined' && !!document.querySelector('#map .maplibregl-canvas')"), '21: el mapa arranca con MapLibre propio')
     pg.evaluate("App.tab('settings')"); pg.wait_for_timeout(900)
+    ajustes_sub(pg, 'app')      # v58.15: «Sin conexión» está en Ajustes → Aplicación
     chk(waitfor(pg, "document.querySelector('#offchip') && document.querySelector('#offchip').textContent === 'Lista'", 10), '21: Ajustes dice «Lista» solo cuando está todo', pg.evaluate("document.querySelector('#offchip') && document.querySelector('#offchip').textContent"))
     # falta un archivo esencial → NO dice lista
     pg.evaluate(f"caches.open('et:/:shell-{N}').then(c => c.delete(new Request('/vendor/maplibre-gl.js?v=5.6.0')))")
     pg.evaluate("App.tab('home')"); pg.evaluate("App.tab('settings')"); pg.wait_for_timeout(1200)
+    ajustes_sub(pg, 'app')
     chip = pg.evaluate("document.querySelector('#offchip').textContent")
     chk(chip != 'Lista', '21: si falta un archivo esencial (MapLibre) ya no dice «Lista»', chip)
     pg.evaluate("App.appInfo('off')"); pg.wait_for_timeout(1200)
@@ -78,6 +81,7 @@ with sync_playwright() as p:
     chk(any('vendor/maplibre-gl.js' in u for u in ents(pg, f'et:/:shell-{N}')), '21: el archivo que faltaba volvió a guardarse')
     pg.wait_for_timeout(800)
     pg.evaluate("App.close()"); pg.evaluate("App.tab('home')"); pg.evaluate("App.tab('settings')")
+    ajustes_sub(pg, 'app')
     chk(waitfor(pg, "document.querySelector('#offchip').textContent === 'Lista'", 8), '21: vuelve a decir «Lista»')
     pg.evaluate("App.appInfo('off')"); pg.wait_for_timeout(1200)
     m2 = pg.evaluate("document.querySelector('#modal').innerText.replace(/\\s+/g,' ')")

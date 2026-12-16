@@ -123,6 +123,7 @@ with sync_playwright() as p:
         chk('US$ 566' in (sel(pg,'#budcard') or ''), 'después de recargar sigue igual')
         # ---- Ajustes: moneda
         pg.evaluate("App.tab('settings')"); pg.wait_for_timeout(500)
+        ajustes_sub(pg, 'moneda')      # v58.15: la tarjeta de Moneda está en Ajustes → Moneda y precios
         pt = pg.evaluate("document.querySelector('#pbody').innerText.replace(/\\u00a0/g,' ')")
         chk(has(pt,'Moneda','Mostrar precios y presupuesto en','Dólar','Euro','El precio es un estimado'), 'Ajustes: sección Moneda')
         pg.click('.pcur button:has-text("Euro")'); pg.wait_for_timeout(300)

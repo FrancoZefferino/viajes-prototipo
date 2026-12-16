@@ -89,6 +89,7 @@ with sync_playwright() as p:
         chk(r['t']=='Belanco' and r['brand'] and all(x=='Belanco' for x in r['brand']) and not r['body'], f'6 {W}: título y marca de la app = Belanco', r)
         chk(r['imgs'] and all(i[1]==96 and i[0]=='logo-96.png' for i in r['imgs'] if i[0]), f'6 {W}: logo del encabezado es el nuevo (96 px)', r['imgs'])
         pg.evaluate("App.tab('settings')"); pg.wait_for_timeout(400)
+        ajustes_sub(pg, 'ayuda')      # v58.15: la versión y «Acerca de Belanco» están en Ajustes → Ayuda e información
         t=pg.locator('#pbody').inner_text()
         chk(f'Belanco · versión {app_version()}' in t and 'Easy Tripsy' not in t and 'Acerca de Belanco' in t, f'6 {W}: Ajustes muestra Belanco · versión {app_version()}')
         pg.close()
