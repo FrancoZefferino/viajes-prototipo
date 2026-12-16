@@ -60,33 +60,28 @@ with sync_playwright() as p:
         chk(not [e for e in errs if 'PAGEERR' in e], 'A: sin errores de página', errs[:2])
         pg.close()
 
-    # ---------- B. la barra de días no vuelve al principio al elegir un día ----------
+    # ---------- B. los días elegidos: Mi viaje usa el selector (v58.15) y Entradas conserva su tira, que no vuelve al principio al elegir un día ----------
     @sec('B · barra de días')
     def _():
         pg, errs = mk(b, 390)
         asg = [{'uid': f'a{i}', 'id': ids, 'day': d} for i, (ids, d) in enumerate([('r-coliseo', 0), ('r-foro', 1), ('r-panteon', 2), ('r-trevi', 3), ('r-navona', 4), ('r-espana', 5), ('r-castel', 6)])]
         setup(pg, 'roma', '2027-01-19', '2027-01-30', assign=asg)
         pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(900)
-        sel = '#timeline .daytabs'
-        chk(pg.evaluate(f"document.querySelector('{sel}').scrollWidth > document.querySelector('{sel}').clientWidth + 100"), 'B: la barra de 12 días no entra entera en el celular (hay que deslizarla)')
-        pg.evaluate(f"document.querySelector('{sel}').scrollLeft = 330"); pg.wait_for_timeout(200)
-        antes = pg.evaluate(f"document.querySelector('{sel}').scrollLeft")
-        chk(antes > 200, 'B: (control) se deslizó la barra hacia la derecha', antes)
-        # Día 6 (el 7.º botón: «Todos» + 6 días) está a la vista tras deslizar
-        vis = pg.evaluate("""() => { const t = document.querySelector('#timeline .daytabs'), tr = t.getBoundingClientRect();
-          return [...t.querySelectorAll('.daytab')].map((b, i) => { const r = b.getBoundingClientRect(); return [i, r.left >= tr.left - 1 && r.right <= tr.right + 1]; }).filter(x => x[1]).map(x => x[0]); }""")
-        k = vis[len(vis) // 2]
-        pg.click(f'{sel} .daytab:nth-child({k + 1})'); pg.wait_for_timeout(500)
-        despues = pg.evaluate(f"document.querySelector('{sel}').scrollLeft")
-        chk(abs(despues - antes) <= 2, f'B: al elegir el botón {k + 1} la barra se queda donde estaba (no vuelve al principio)', (antes, despues))
-        act = pg.evaluate("""() => { const t = document.querySelector('#timeline .daytabs'), a = t.querySelector('.daytab.active'), tr = t.getBoundingClientRect(), r = a.getBoundingClientRect();
-          return [a.innerText.replace(/\\s+/g, ' '), r.left >= tr.left - 1 && r.right <= tr.right + 1]; }""")
-        chk(act[1], 'B: y el día elegido queda a la vista', act)
-        # un día que está fuera de la vista: al elegirlo desde otra pantalla (p. ej. el mapa) la barra lo deja visible
+        # v58.15: la tira de 12 botones que había que deslizar (y que no debía volver al principio) se reemplazó en Mi viaje por el selector ‹ Día N ▾ ›:
+        # no se desliza nada, y la lista de los 12 días se abre en una hoja. (La tira de Entradas sigue igual, más abajo.)
+        chk(pg.evaluate("document.querySelector('#timeline .dpick') !== null && document.querySelector('#timeline .daytabs') === null"), 'B: Mi viaje usa el selector de días (ya no la tira que había que deslizar)')
+        chk(pg.evaluate("(() => { const p = document.querySelector('#timeline .dpick').getBoundingClientRect(); return p.left >= 0 && p.right <= innerWidth; })()"), 'B: …y entra entero en el celular aunque el viaje tenga 12 días')
+        pg.click('#timeline .dpc'); pg.wait_for_timeout(400)
+        n = pg.evaluate("document.querySelectorAll('#modal .dsrow').length")
+        chk(n == 13, 'B: …la hoja trae «Todos los días» y los 12 días', n)
+        pg.evaluate("document.querySelector('#modal .dsrow:last-child').scrollIntoView()"); pg.wait_for_timeout(250)
+        pg.click('#modal .dsrow:last-child'); pg.wait_for_timeout(500)
+        lab = pg.evaluate("document.querySelector('#timeline .dpc').innerText.replace(/\\s+/g, ' ').trim()")
+        chk(lab == 'Día 12 · Roma', 'B: …y el último día se elige directo, aunque esté lejos', lab)
+        # un día elegido desde otra pantalla (p. ej. el mapa) se ve en el selector de Mi viaje
         pg.evaluate("App.tab('map')"); pg.wait_for_timeout(300); pg.evaluate("App.view(10)"); pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(800)
-        act2 = pg.evaluate("""() => { const t = document.querySelector('#timeline .daytabs'), a = t.querySelector('.daytab.active'), tr = t.getBoundingClientRect(), r = a.getBoundingClientRect();
-          return [a.innerText.replace(/\\s+/g, ' '), r.left >= tr.left - 1 && r.right <= tr.right + 1, t.scrollLeft]; }""")
-        chk(act2[1] and act2[2] > 0, 'B: si el día elegido estaba fuera de la vista, la barra se mueve lo justo para mostrarlo', act2)
+        lab2 = pg.evaluate("document.querySelector('#timeline .dpc').innerText.replace(/\\s+/g, ' ').trim()")
+        chk(lab2 == 'Día 11 · Roma', 'B: si el día se eligió en otra pantalla, Mi viaje lo muestra elegido', lab2)
         # ENTRADAS: la tira de días tampoco salta
         pg.evaluate("App.tab('tickets')"); pg.wait_for_timeout(700)
         has = pg.evaluate("!!document.querySelector('#pbody .strip')")
@@ -217,7 +212,7 @@ with sync_playwright() as p:
     # ---------- D. «Personalizá tu experiencia» aparece al tocar el armado automático (no al crear el viaje) ----------
     def mtxt(pg): return pg.inner_text('#modal') if pg.locator('#modal.open').count() else ''
     def crear_viaje(pg, wizard=False):
-        """Elegir Roma (Italia) → fechas → «Empezar el viaje». Con wizard=True se parte desde «Planificación inteligente»."""
+        """Elegir Roma (Italia) → fechas → «Empezar el viaje». Con wizard=True se parte desde «Generar itinerario inteligente»."""
         pg.evaluate("App.planTrip(true)" if wizard else "App.planTrip()"); pg.wait_for_timeout(500)
         pick_city(pg, 'Roma', 'Italia'); pg.wait_for_timeout(300)
         DAYS = pg.locator('.cd:not(.past):not(.empty)'); DAYS.nth(9).click(); pg.locator('.cd:not(.past):not(.empty)').nth(12).click()
@@ -261,14 +256,14 @@ with sync_playwright() as p:
         chk(not [e for e in errs if 'PAGEERR' in e], 'D1: sin errores de página', errs[:2])
         pg.close()
 
-    @sec('D2 · «Planificación inteligente» desde cero')
+    @sec('D2 · «Generar itinerario inteligente» desde cero')
     def _():
         pg, errs = mk(b, 390)
         pg.goto('http://localhost:5240/'); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(1300)
         if pg.locator('#modal.open').count(): pg.evaluate("App.close()"); pg.wait_for_timeout(300)
         crear_viaje(pg, wizard=True)
         t = mtxt(pg)
-        chk('Personalizá tu experiencia' in t and 'Continuar' in t, 'D2: desde «Planificación inteligente», después de elegir ciudad y fechas aparece «Personalizá tu experiencia»', t[:100])
+        chk('Personalizá tu experiencia' in t and 'Continuar' in t, 'D2: desde «Generar itinerario inteligente», después de elegir ciudad y fechas aparece «Personalizá tu experiencia»', t[:100])
         chk(S(pg)['onboarded'] is True, 'D2: y el viaje ya está creado')
         pg.click('#modal .btn.block:has-text("Continuar")'); pg.wait_for_timeout(900)
         t = mtxt(pg)

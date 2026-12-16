@@ -46,3 +46,9 @@ def app_version():
     """v58.9: la versión que declara el código (src/version.js). Las pruebas no la repiten a mano: así no hay que tocarlas en cada versión."""
     import re
     return re.search(r"APP_VERSION\s*=\s*'([^']+)'", open('/home/claude/viajes-prototipo/src/version.js', encoding='utf-8').read()).group(1)
+
+def ajustes_sub(pg, k, ms=350):
+    """v58.15: Ajustes tiene dos niveles. Con la primera pantalla de Ajustes a la vista (App.tab('settings')), entra al tema k:
+    cuenta (Mi cuenta, Mis viajes, Preferencias), app (Idioma, Sin conexión, Copia de seguridad, Notificaciones),
+    moneda (la tarjeta de Moneda) o ayuda (Diagnóstico técnico, Acerca de, Términos, Privacidad y la versión)."""
+    pg.click(f'#pbody [data-sub={k}]'); pg.wait_for_timeout(ms)

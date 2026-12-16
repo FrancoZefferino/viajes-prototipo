@@ -10,18 +10,18 @@ import { rawOf, readyIds } from './ciudades-fuente.mjs';
 const LS = String.fromCharCode(0x2028), PS = String.fromCharCode(0x2029);
 const seguro = json => json.split(LS).join('\\u2028').split(PS).join('\\u2029');
 
-// → { manifest: { id → nombre de archivo }, bytes: { id → tamaño } }. fuente e ids se pueden cambiar para probar.
+// → { manifest: { id → nombre de archivo }, bytes: { id → tamaño }, lugares: { id → cantidad de lugares (v58.15: los globos del mapa) } }. fuente e ids se pueden cambiar para probar.
 export async function buildCityFiles(outDir, { fuente = rawOf, ids = readyIds() } = {}) {
   mkdirSync(outDir, { recursive: true });
-  const manifest = {}, bytes = {};
+  const manifest = {}, bytes = {}, lugares = {};
   for (const id of ids) {
     const raw = await fuente(id);
     const cuerpo = `(self.__BC=self.__BC||{})[${JSON.stringify(id)}]=${seguro(JSON.stringify({ mano: raw.mano, gen: raw.gen, walks: raw.walks }))};\n`;
     const nombre = `${id}.${createHash('sha256').update(cuerpo).digest('hex').slice(0, 8)}.js`;
     writeFileSync(join(outDir, nombre), cuerpo);
-    manifest[id] = nombre; bytes[id] = Buffer.byteLength(cuerpo);
+    manifest[id] = nombre; bytes[id] = Buffer.byteLength(cuerpo); lugares[id] = raw.mano.length + raw.gen.length;
   }
   const vigentes = new Set(Object.values(manifest));
   for (const f of readdirSync(outDir)) if (f.endsWith('.js') && !vigentes.has(f)) unlinkSync(join(outDir, f));   // los de una versión anterior ya no sirven
-  return { manifest, bytes };
+  return { manifest, bytes, lugares };
 }

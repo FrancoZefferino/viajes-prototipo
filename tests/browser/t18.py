@@ -12,10 +12,12 @@ def st(pg, shared=True, transfers=None, tickets=None):
 def S(pg): return pg.evaluate("JSON.parse(localStorage.getItem('viajes-v4'))")
 def gen(pg):
     pg.evaluate("window.__WZ_MS = 4500"); pg.evaluate('App.wizard()'); pg.wait_for_timeout(500); pg.click('#wgo'); pg.wait_for_timeout(600)
+def cerrar_dlg(pg):   # v58.15: la ventana de avisos «Itinerario listo» no tiene «No»: se cierra con «Entendido»; las demás, con «No» como siempre
+    pg.click('#dlgNo' if pg.locator('#dlgNo').count() else '#dlgYes')
 def waitplan(pg):
     pg.wait_for_selector('#thinking', state='detached', timeout=120000); pg.wait_for_timeout(800)
     for _ in range(4):
-        if pg.evaluate("document.querySelector('#dlgback').classList.contains('open')"): pg.click('#dlgNo'); pg.wait_for_timeout(500)
+        if pg.evaluate("document.querySelector('#dlgback').classList.contains('open')"): cerrar_dlg(pg); pg.wait_for_timeout(500)
     pg.wait_for_timeout(1500)
 def cnt(s):
     c={}
@@ -112,7 +114,7 @@ with sync_playwright() as p:
         chk('Omitido' in pg.locator('.trcard').inner_text() and 'Cargar' in pg.locator('.trcard .btn').inner_text(), f'{W}: tarjeta dice Omitido')
         if W==390: pg.screenshot(path='/tmp/h8/s/v34_dest_omitido.png', full_page=True)
         # reabrir el asistente: los dias del traslado omitido arrancan sin marcar
-        pg.click('.hero [data-go=smart]') if pg.locator('.hero [data-go=smart]').count() else pg.evaluate("App.wizard()"); pg.wait_for_timeout(500)
+        pg.click('#howplan [data-go=smart]') if pg.locator('#howplan [data-go=smart]').count() else pg.evaluate("App.wizard()"); pg.wait_for_timeout(500)
         un=pg.evaluate("[...document.querySelectorAll('.w_day')].map(x=>[x.value,x.checked])")
         print('   días asistente:', un)
         chk(dict(un).get('2') is False and dict(un).get('3') is False, f'{W}: días omitidos sin marcar')

@@ -181,9 +181,11 @@ with sync_playwright() as p:
             chk(not [e for e in eh if 'PAGEERR' in e], 'Enlace hostil: sin errores de página', eh)
         # ---- Ajustes → Aplicación (v58.14: estas filas se mudaron de Perfil a Ajustes)
         pg.evaluate("App.close()"); pg.evaluate("App.tab('settings')"); pg.wait_for_timeout(600)
+        ajustes_sub(pg, 'cuenta'); cu = sel(pg, '#pbody')      # v58.15: «Mi cuenta» está en Ajustes → Cuenta
+        pg.evaluate("App.tab('settings')"); pg.wait_for_timeout(400); ajustes_sub(pg, 'app')      # …y las filas de Aplicación, en Ajustes → Aplicación
         ap = sel(pg, '#pbody')
         # ahora cada fila lleva una frase corta debajo, y la fila «Cuenta» pasó a ser «Mi cuenta», arriba de todo
-        chk('Aplicación' in ap and 'Idioma Español' in ap and 'Sin conexión Qué funciona sin internet' in ap and 'Copia de seguridad Guardá o restaurá tus viajes' in ap and 'Notificaciones Avisos en tu teléfono Próximamente' in ap and 'Mi cuenta Sin cuenta' in ap, 'Ajustes: sección Aplicación con sus filas y «Mi cuenta»', ap[:700])
+        chk('Aplicación' in ap and 'Idioma Español' in ap and 'Sin conexión Qué funciona sin internet' in ap and 'Copia de seguridad Guardá o restaurá tus viajes' in ap and 'Notificaciones Avisos en tu teléfono Próximamente' in ap and 'Mi cuenta Sin cuenta' in cu, 'Ajustes: sección Aplicación con sus filas (y «Mi cuenta» en Cuenta)', (ap[:500], cu[:200]))
         pg.wait_for_timeout(600)
         chk(sel(pg,'#offchip') in ('No disponible','Preparando','Lista'), 'Ajustes: estado de sin conexión visible', sel(pg,'#offchip'))
         if W == 390: pg.screenshot(path=OUT+'v39_ajustes_390.png', full_page=False)

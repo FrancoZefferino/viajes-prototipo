@@ -61,6 +61,7 @@ with sync_playwright() as p:
         chk(len(ks) >= 2 and all(abs(k[0] - FN_MARK) < 1e-9 and k[1] == 'ors' for k in ks), f'{W}: lo guardado en el teléfono lleva la marca «ors» (calculado por la función)', ks)
         # la fila está en Ajustes → Ayuda e información
         pg.evaluate("App.tab('settings')"); pg.wait_for_timeout(500)
+        ajustes_sub(pg, 'ayuda')      # v58.15: Ajustes tiene dos niveles; «Diagnóstico técnico» está en Ayuda e información
         row = pg.evaluate("[...document.querySelectorAll('.prow')].some(r => /Diagnóstico técnico/.test(r.textContent))")
         chk(row, f'{W}: en Ajustes → Ayuda e información hay una fila «Diagnóstico técnico»')
         txt = open_diag(pg)

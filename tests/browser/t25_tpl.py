@@ -1,5 +1,6 @@
 import sys, json, re, subprocess, os, time, signal; sys.path.insert(0,'/tmp/h8')
 from playwright.sync_api import sync_playwright
+from h import ajustes_sub      # v58.15: Ajustes tiene dos niveles (ayudante compartido de tests/browser/h.py)
 OUT='/tmp/h8/s/'
 OK=lambda m: print('OK  ',m)
 def FAIL(m): print('FALLA',m)
@@ -101,6 +102,7 @@ with sync_playwright() as p:
     chk(not pg.evaluate("document.querySelector('#offbar').classList.contains('show')"), 'CON INTERNET: el cartel se va')
     # Ajustes → estado
     pg.evaluate("App.tab('settings')"); pg.wait_for_timeout(700)
+    ajustes_sub(pg, 'app')      # v58.15: «Sin conexión» está en Ajustes → Aplicación
     chk(pg.evaluate("document.querySelector('#offchip').textContent") == 'Lista', 'Ajustes: «Sin conexión» dice Lista', pg.evaluate("document.querySelector('#offchip').textContent"))
     pg.evaluate("App.appInfo('off')"); pg.wait_for_timeout(900)
     m = pg.evaluate("document.querySelector('#modal').innerText.replace(/\\s+/g,' ')")

@@ -39,7 +39,6 @@ p { margin: 8px 0; }
 .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .logo > div { flex: 1; }
 .logo b { display: block; font-size: 17px; }
-.logo small { display: block; color: var(--muted); font-size: 12px; }
 .logo-mark { width: 56px; height: 56px; border-radius: 14px; background: #fff; border: 1px solid var(--line); padding: 1px; display: flex; align-items: center; justify-content: center; flex: none; cursor: pointer; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
 .logo-mark img { width: 52px; height: 52px; display: block; border-radius: 11px; }
 .logo-mark:hover { border-color: #CBD5DD; }
@@ -51,8 +50,6 @@ p { margin: 8px 0; }
 .citybtn { display: inline-flex; align-items: center; gap: 4px; font-size: 17px; font-weight: 600; letter-spacing: -.01em; border-radius: 8px; padding: 1px 6px 1px 0; }
 .citybtn i { font-style: normal; font-size: 12px; color: var(--muted); }
 .citybtn:hover { background: var(--bg); }
-.gear { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-size: 18px; flex: none; }
-.gear:hover { background: var(--bg); }
 .badge { display: inline-flex; align-items: center; justify-content: center; background: var(--accent); color: #fff; font-size: 11px; font-weight: 600; min-width: 18px; height: 18px; border-radius: 9px; padding: 0 5px; margin-left: 4px; }
 .badge:empty { display: none; }
 .pbody { flex: 1; overflow: auto; padding: 14px 16px 30px; }
@@ -441,6 +438,15 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
 .dlgtext { color: #334155; font-size: 14.5px; line-height: 1.5; }
 .dlgbtns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 18px; }
 .dlgbtns .btn { flex: 1 1 auto; }
+/* v58.15: carteles que se leen con calma (el resultado del armado con avisos): ✕ arriba a la derecha, todo el aviso a la vista (si es largo, se desliza dentro del cartel) */
+.dlg.withx { position: relative; max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; }
+.dlgx { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--soft); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dlgx:hover { background: #E3EAEF; }
+.dlgx:focus-visible { outline: 3px solid #9ED4CE; outline-offset: 2px; }
+.dlg.withx h3 { padding-right: 50px; margin-bottom: 8px; }
+.dlg .dlgsum { margin: 0 0 10px; font-weight: 600; color: var(--ink); }
+.dlg .dlgnote { margin: 0 0 8px; padding-left: 12px; border-left: 3px solid var(--accent-line); }
+.dlg .dlgnote:last-child { margin-bottom: 0; }
 .btn.dng { background: var(--danger); }
 .btn:focus-visible { outline: 3px solid #7FC4BD; outline-offset: 2px; }
 
@@ -696,14 +702,11 @@ button, input, select { font-family: inherit; }
 .logo-mark { width: 48px; height: 48px; border-radius: 14px; border: 1px solid var(--line); box-shadow: none; padding: 0; }
 .logo-mark img { width: 46px; height: 46px; border-radius: 13px; }
 .logo-mark:hover { border-color: var(--accent-line); }
-.logo small { font-size: 12.5px; font-weight: 400; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .logo > div { min-width: 0; }
 .citybtn { font-size: 20px; font-weight: 700; letter-spacing: -.02em; border-radius: 10px; padding: 1px 6px 1px 0; gap: 6px; line-height: 1.2; }
 .citybtn .ic { color: var(--accent); }
 .citybtn i { display: inline-flex; color: var(--muted); }
 .citybtn:hover { background: none; color: var(--accent); }
-.gear { width: 42px; height: 42px; border-radius: 14px; border: 0; background: var(--soft); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
-.gear:hover { background: #E3EAEF; }
 .btn.sm.magic { border-radius: 14px; min-height: 42px; padding: 0 14px; }
 
 /* pestañas: control segmentado */
@@ -1020,7 +1023,6 @@ h2 .ic.ai { color: var(--magic); }
 .seemapbtn { display: none; }
 .logo .brand { flex: 1; min-width: 0; }
 .brand b { display: block; font-size: 18px; font-weight: 800; letter-spacing: -.025em; line-height: 1.15; white-space: nowrap; }
-.brand small { display: block; margin-top: 1px; color: var(--muted); font-size: 11.5px; white-space: nowrap; }
 .logo .citybtn { flex: none; max-width: 44%; border: 1px solid var(--line-2); background: var(--card); border-radius: 999px; padding: 8px 10px 8px 12px; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .logo .citybtn:hover { background: var(--bg); }
 .logo .citybtn .ic { flex: none; color: var(--accent); }
@@ -1042,7 +1044,6 @@ h2 .ic.ai { color: var(--magic); }
 .herotxt { width: 100%; max-width: 82%; padding: 18px 16px 24px; }
 .hero h2 { margin: 0 0 5px; font-size: 23px; line-height: 1.12; font-weight: 800; letter-spacing: -.03em; color: var(--ink); }
 .hero p { margin: 0 0 12px; font-size: 13px; font-weight: 600; color: var(--muted); }
-.herobtn { min-height: 40px; padding: 0 12px 0 14px; border-radius: 14px; font-size: 13.5px; gap: 6px; box-shadow: 0 4px 12px rgba(115,87,232,.32); }
 .herocredit { position: absolute; right: 8px; bottom: 6px; padding: 1px 7px; border-radius: 6px; background: rgba(255,255,255,.72); font-size: 10px; color: rgba(20,45,56,.78); }
 .qgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 10px; }
 .qcard { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 10px 8px 10px 10px; text-align: left; background: var(--card); border: 1px solid rgba(20,45,56,.05); border-radius: var(--r-lg); box-shadow: var(--sh-1); transition: border-color .15s, transform .1s; }
@@ -1109,9 +1110,11 @@ h2 .ic.ai { color: var(--magic); }
 .prow.pplan .ptx b { color: var(--magic-ink); font-weight: 800; }
 
 /* Ciudades, fechas y alojamiento */
-.pagehead.back { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
+/* v58.15: la flecha para volver queda pegada arriba aunque la pantalla se desplace (si no, «Preferencias de viaje» → Perfil la dejaba fuera de la vista).
+   top: -16px = el relleno de arriba de .pbody (14 a 16 px): sticky cuenta desde el borde del contenido, y así queda a ras sin dejar ver lo que pasa por encima. */
+.pagehead.back { display: flex; align-items: center; gap: 10px; margin: -6px 0 8px; padding: 6px 0; position: sticky; top: -16px; z-index: 4; background: var(--bg); }
 .pagehead.back h2 { font-size: 21px; line-height: 1.15; }
-.backbtn { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--card); color: var(--ink); display: flex; align-items: center; justify-content: center; box-shadow: var(--sh-1); border: 1px solid rgba(20,45,56,.05); }
+.backbtn { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--card); color: var(--ink); display: flex; align-items: center; justify-content: center; box-shadow: var(--sh-1); border: 1px solid rgba(20,45,56,.05); }
 .backbtn:active { transform: scale(.94); }
 .destcard .legrow { padding: 0; border: 0; background: none; margin-bottom: 12px; }
 .destcard .legrow .grow b { font-size: 16px; }
@@ -1185,7 +1188,6 @@ h2 .ic.ai { color: var(--magic); }
 @media (max-width: 380px) {
   .qgrid .qch { display: none; }
   .logo .citybtn > .ic:first-child, .maphead .citybtn > .ic:first-child { display: none; }
-  .brand small { font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) { .app.scr-map .panel, .app.scr-map.sheet-open .panel { transition: none; } .heroimg { animation: none; } }
 
@@ -1217,7 +1219,7 @@ h2 .ic.ai { color: var(--magic); }
 .herogo { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; border-radius: inherit; cursor: pointer; }
 .herogo:active { background: rgba(20, 45, 56, .05); }
 .herogo:focus-visible { outline: 3px solid #7FC4BD; outline-offset: -3px; }
-/* v58.2: Inicio sin viaje con dos botones grandes, uno debajo del otro; tocar el título o el fondo sigue abriendo el selector (como en la v32.1) */
+/* v58.15: Inicio sin viaje con un solo botón grande, «Definir viaje»; tocar el título o el fondo sigue abriendo el selector (como desde la v32.1) */
 .hero.none .herotxt { position: relative; z-index: 2; pointer-events: none; max-width: 100%; padding: 18px 14px 16px; }
 .hero.none .herotxt .choice { pointer-events: auto; }
 .hero.none h2, .hero.none .herotxt > p { margin-left: 2px; margin-right: 2px; }
@@ -1236,12 +1238,16 @@ h2 .ic.ai { color: var(--magic); }
 .choice.smart { background: var(--magic-soft); color: var(--ink); border-color: var(--magic-line); box-shadow: var(--sh-1); }
 .choice.smart:hover { border-color: var(--magic); }
 .choice.smart .chic, .choice.smart .chch, .choice.smart .chtx small { color: var(--magic); }
-/* v58.2: Inicio con viaje: dos botones con su leyenda debajo */
-.hero .herobtn { display: flex; width: 100%; max-width: 330px; justify-content: flex-start; }
-.hero .herobtn .chev { margin-left: auto; }
-.hero .herobtn:not(.magic) { box-shadow: 0 4px 12px rgba(15, 118, 110, .3); }
-.herocap { display: block; margin: 4px 0 9px 6px; font-size: 12.5px; line-height: 1.3; font-weight: 600; color: var(--muted); }
-.herocap:last-of-type { margin-bottom: 0; }
+/* v58.15: Inicio con viaje: debajo de la tarjeta del viaje, «¿Cómo querés planificar tu itinerario?» con los dos caminos (el inteligente, lila; el manual, verde) */
+.howplan { padding: 16px 14px 14px; }
+.howplan h3 { margin: 0 0 4px; font-size: 18px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+.howplan > p { margin: 0 0 12px; }
+/* v58.15: Inicio sin viaje: «¿Qué sigue?», tarjeta lila que cuenta los 3 pasos (solo informa) */
+.whatnext { margin: 0 0 12px; padding: 14px 14px 16px; border-radius: 20px; background: var(--magic-soft); border: 1px solid var(--magic-line); }
+.whatnext h3 { margin: 0 0 12px; font-size: 17px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
+.whatnext ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.whatnext li { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; min-width: 0; font-size: 13px; line-height: 1.25; font-weight: 600; color: var(--ink); }
+.whatnext .num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--magic); color: #fff; font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
 
 /* v33: Acerca de (Perfil) */
 a.prow { text-decoration: none; color: inherit; }
@@ -1574,19 +1580,17 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 /* =====================================================================
    v58: cuentas (ingresar, crear la cuenta, perfil y cuenta en Perfil)
    ===================================================================== */
-/* La «F» (el perfil) está siempre arriba a la derecha, con o sin viaje (v58.14). Sin viaje todavía no van el selector de ciudad ni el menú.
-   (En la sección Mapa el selector de ciudad sigue, porque ahí se explora.) */
+/* La «F» (el perfil) está siempre arriba a la derecha, con o sin viaje (v58.14). Desde la v58.15 ya no hay menú de 3 rayitas, y el selector de
+   ciudad se muestra solo en el Mapa, con o sin viaje (en las demás pantallas el encabezado es el logo, «Belanco» y la «F»). */
 .profbtn { display: inline-flex; flex: none; width: 42px; height: 42px; border-radius: 14px; background: var(--soft); color: var(--ink); align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
 .profbtn:hover { background: #E3EAEF; }
 .profbtn:active { transform: scale(.95); }
 .profbtn:focus-visible { outline: 3px solid #9ED4CE; outline-offset: 2px; }
 .profbtn.on { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent-line); }   /* estás en Perfil */
 .profbtn .pinit { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 15px; font-weight: 700; line-height: 1; display: flex; align-items: center; justify-content: center; }
-.app.notrip:not(.scr-map) .phead .citybtn, .app.notrip:not(.scr-map) .phead .gear { display: none; }
-/* Con la «F» al lado del selector y del menú, la fila de arriba tiene cinco piezas. «Belanco» y «Modo demostración» no se achican
-   (la segunda pasa a dos renglones si no entra) y la ciudad cede primero: el nombre se corta con «…» y la flecha queda a la vista (desde los 341 px de ancho; en pantallas más angostas se saca la flecha, ver más abajo). */
+.app:not(.scr-map) .phead .citybtn { display: none; }
+/* En el Mapa, la fila de arriba (escritorio) tiene logo, «Belanco», la ciudad y la «F». «Belanco» no se achica y la ciudad cede primero: el nombre se corta con «…» y la flecha queda a la vista (desde los 341 px de ancho; en pantallas más angostas se saca la flecha, ver más abajo). */
 .logo .brand { min-width: 78px; }
-.logo .brand small { white-space: normal; line-height: 1.15; }
 .logo .citybtn { flex: 0 100 auto; min-width: 46px; max-width: none; }
 .citybtn .cn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 430px) {   /* celulares: el pin se va (la flecha ya dice que es un menú) y todo se junta un poco, para que el nombre de la ciudad entre */
@@ -1600,14 +1604,14 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
   .logo .brand { min-width: 76px; }
   .logo-mark { width: 42px; height: 42px; }
   .logo-mark img { width: 38px; height: 38px; }
-  .phead .gear, .phead .profbtn { width: 38px; height: 38px; border-radius: 12px; }
+  .phead .profbtn { width: 38px; height: 38px; border-radius: 12px; }
   .phead .profbtn .pinit { width: 28px; height: 28px; font-size: 14px; }
 }
 @media (max-width: 340px) {   /* los más chicos (320 px): sin la flecha, para que se lea el nombre */
   .logo { gap: 5px; }
   .logo-mark { width: 38px; height: 38px; }
   .logo-mark img { width: 34px; height: 34px; }
-  .phead .gear, .phead .profbtn { width: 36px; height: 36px; }
+  .phead .profbtn { width: 36px; height: 36px; }
   .logo .citybtn i { display: none; }
 }
 /* v58.14: el subtítulo de «Mi cuenta» (nombre · correo) se corta con «…» en una sola línea, como la tarjeta de cuenta de Perfil (reemplaza a .vtrunc, que usaba la fila «Cuenta» que ya no existe) */
@@ -1703,3 +1707,52 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 .daycheck .dcnote { flex-basis: 100%; font-size: 12.5px; color: var(--warn); }
 .sumwarn { display: flex; align-items: center; gap: 5px; margin-top: 5px; font-size: 12.5px; font-weight: 600; color: var(--warn); }
 .sumwarn .ic { flex: none; }
+
+/* =====================================================================
+   v58.15: selector de días del Mapa y de Mi viaje: ‹ [● Día 1 · Roma ▾] ›  (las flechas van de a un día; el centro abre «Seleccionar día»)
+   ===================================================================== */
+.dpick { display: flex; align-items: center; gap: 4px; padding: 4px; background: var(--card); border-radius: 16px; box-shadow: var(--sh-float); max-width: 100%; }
+.dpb { flex: none; width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; color: var(--ink); background: transparent; -webkit-tap-highlight-color: transparent; }
+.dpb:hover:not(:disabled) { background: var(--soft); }
+.dpb:active:not(:disabled) { transform: scale(.94); }
+.dpb:disabled { opacity: .3; cursor: default; }
+.dpb:focus-visible, .dpc:focus-visible { outline: 3px solid #9ED4CE; outline-offset: 1px; }
+.dpc { flex: 1 1 auto; min-width: 0; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border-radius: 12px; background: var(--soft); color: var(--ink); font-size: 14.5px; font-weight: 700; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.dpc:hover { background: #E3EAEF; }
+.dpc .ic { flex: none; color: var(--accent); }
+.dpc .dpd { color: var(--muted); }
+.dpc .dpt { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dpc .dot, .dsrow .dot { flex: none; width: 12px; height: 12px; border-radius: 50%; }
+.ov-tr .dpick { width: max-content; margin-left: auto; }
+.ov-tr .dpc { min-width: 178px; }
+.dpick[data-where="trip"] { box-shadow: none; border: 1px solid var(--line); margin: 0 0 12px; }
+@media (max-width: 900px) { .ov-tr .dpick { width: 100%; } .ov-tr .dpc { min-width: 0; } }
+/* la hoja «Seleccionar día»: abajo en el celular, centrada en escritorio */
+.modal.daysheet { width: min(420px, 94vw); padding: 18px 18px 14px; }
+.modal.daysheet h2 { margin: 0 0 12px; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+.dslist { display: flex; flex-direction: column; gap: 4px; max-height: min(60vh, 460px); overflow-y: auto; overscroll-behavior: contain; margin: 0 -6px; padding: 0 6px; }
+.dsrow { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 11px 12px; border-radius: 14px; background: transparent; border: 1.5px solid transparent; color: var(--ink); }
+.dsrow:hover { background: var(--soft); }
+.dsrow.on { background: var(--accent-soft); border-color: var(--accent-line); }
+.dsrow > .ic { flex: none; color: var(--accent); }
+.dsrow .dstx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dsrow .dstx b { font-size: 15px; font-weight: 700; }
+.dsrow .dstx small { color: var(--muted); font-size: 12.5px; font-weight: 500; }
+.dsrow .dsok { flex: none; color: var(--accent); }
+@media (max-width: 900px) {
+  .modal.daysheet { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 84vh; border-radius: 24px 24px 0 0; padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateY(14px); }
+  .modal.daysheet.open { transform: translateY(0); }
+}
+
+/* =====================================================================
+   v58.15: globos de ciudades en el Mapa (sin viaje). Lejos, los pines se esconden y cada ciudad es un globo con su nombre y sus lugares.
+   ===================================================================== */
+#map.zout .mk, #map.zout .hotel-mk, #map.zout .wk-mk, #map.zout .tr-mk { display: none; }
+.cgs { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }   /* capa de los globos que se ven: deja pasar los toques al mapa; el lugar de cada globo lo pone el código (transform). z-index 1: por debajo de los botones del mapa (+, −, ubicación: 2) y del aviso del mapa (3) */
+.cg { position: absolute; left: 0; top: 0; pointer-events: auto; font-family: var(--font); margin: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 12px 7px; border-radius: 16px; background: var(--card); color: var(--ink); border: 1.5px solid var(--accent-line); box-shadow: var(--sh-float); font-size: 13px; line-height: 1.15; white-space: nowrap; cursor: pointer; z-index: 3; -webkit-tap-highlight-color: transparent; }
+.cg b { font-weight: 800; letter-spacing: -.01em; }
+.cg span { font-size: 11.5px; font-weight: 600; color: var(--accent); }
+.cg::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 10px; height: 10px; background: var(--card); border-right: 1.5px solid var(--accent-line); border-bottom: 1.5px solid var(--accent-line); transform: translateX(-50%) rotate(45deg); }
+.cg:hover { border-color: var(--accent); }
+.cg:focus-visible { border-color: var(--accent); outline: 3px solid #9ED4CE; outline-offset: 2px; }
+.cg:active { background: var(--accent-soft); }

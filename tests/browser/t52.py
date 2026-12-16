@@ -72,8 +72,11 @@ with sync_playwright() as p:
     chk(st['trip']['city'] == 'toledo' and st['trip']['days'] == 3 and st['trip']['legs'][0]['city'] == 'toledo', 'C · el viaje nuevo queda en Toledo, de 3 días', st['trip'])
     txt = pg.evaluate("document.querySelector('#pbody').innerText.replace(/\\s+/g,' ')")
     chk('Tu viaje a Toledo' in txt, 'C · la pantalla del viaje dice «Tu viaje a Toledo»', txt[:80])
-    n = re.search(r'Explorá los (\d+) lugares', txt)
-    chk(bool(n) and int(n[1]) >= 8, 'C · la pantalla del viaje cuenta los lugares propios de Toledo (la ciudad se cargó sola)', txt[:200])
+    # v58.15: el Inicio con viaje ya no trae la tarjeta «Mapa · Explorá los N lugares» (los atajos se sacaron, están en la barra de abajo):
+    # que la ciudad se cargó sola se comprueba ahora por los marcadores que dibuja el mapa de Toledo (mismo piso: 8 lugares)
+    pg.evaluate("App.tab('map')"); pg.wait_for_timeout(2000)
+    n_mk = pg.evaluate("document.querySelectorAll('.mk').length")
+    chk(n_mk >= 8, 'C · el mapa del viaje dibuja los lugares propios de Toledo (la ciudad se cargó sola)', n_mk)
     chk(not errs, 'C · sin errores de página', errs[:2])
     pg.context.close()
     b.close()

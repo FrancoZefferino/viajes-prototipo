@@ -9,8 +9,9 @@ with sync_playwright() as p:
         pg,errs=mk(b,W,844 if mob else 900,mobile=mob)
         setup(pg)
         pg.evaluate("App.tab('settings')"); pg.wait_for_timeout(500)
+        ajustes_sub(pg, 'ayuda')      # v58.15: los enlaces legales y la versión están en Ajustes → Ayuda e información
         rows=pg.locator('a.prow[href^="legal/"]')
-        (OK if rows.count()==3 else FAIL)(f'{W}: 3 enlaces legales en Ajustes ({rows.count()})')
+        (OK if rows.count()==3 else FAIL)(f'{W}: 3 enlaces legales en Ajustes → Ayuda e información ({rows.count()})')
         hrefs=[rows.nth(i).get_attribute('href') for i in range(rows.count())]
         (OK if hrefs==['legal/acerca.html','legal/terminos.html','legal/privacidad.html'] else FAIL)(f'{W}: hrefs {hrefs}')
         ver=pg.locator('#pbody').inner_text()
