@@ -23,12 +23,12 @@ const noCss = {
 };
 
 // v58.8: cada ciudad es un archivo aparte (docs/ciudades/<id>.<huella>.js); el paquete solo lleva la lista (nombre de archivo por ciudad)
-const { manifest } = await buildCityFiles(out + 'ciudades');
+const { manifest, lugares } = await buildCityFiles(out + 'ciudades');   // v58.15: «lugares» (id → cantidad) va al paquete para los globos del mapa, sin bajar las ciudades
 await build({
   entryPoints: [root + 'src/boot.js'],
   bundle: true, minify: true, format: 'iife', target: 'es2019',
   outfile: out + 'app.js', plugins: [noCss],
-  define: { __CIUDADES__: JSON.stringify(manifest) },
+  define: { __CIUDADES__: JSON.stringify(manifest), __LUGARES__: JSON.stringify(lugares) },
 });
 // Controles del armado: si algo de esto falla, no se publica un paquete roto o con los datos otra vez adentro
 {

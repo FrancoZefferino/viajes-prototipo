@@ -9,7 +9,7 @@
 import maplibregl from 'maplibre-gl';   // en el armado es el MapLibre global que carga vendor/maplibre-gl.js (puede faltar: ver initMap)
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { ITEMS, BY_ID, GREY, dayColor, filterOn } from './data/index.js';
-import { getCity } from './data/cities.js';
+import { getCity, CITIES } from './data/cities.js';
 import { ic } from './lib/icons.js';
 import { ICONS, iconKey } from './data/icons.js';
 import { getRoute } from './lib/routing.js';
@@ -22,6 +22,10 @@ const STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 const EMPTY = { type: 'FeatureCollection', features: [] };
 let map, ready = false, last = null, handlers = {}, markers = [], badges = [], hotelMarker = null, endMarker = null, gid = 0;
 const markerEls = new Map();   // id → { el, base }  (base: ¿se ve sin necesidad de pasar el cursor?)
+/* global __LUGARES__ */
+const LUGARES = typeof __LUGARES__ !== 'undefined' ? __LUGARES__ : {};   // v58.15: id de ciudad → cantidad de lugares (se calcula al armar la app)
+const Z_PINES = 10;   // sin viaje: más cerca que esto se ven los pines de la ciudad abierta; más lejos, los globos de las ciudades
+let globos = [], globosRaf = 0;
 const rootId = id => (BY_ID[id] && BY_ID[id].parent) || id;
 const cityCenter = () => getCity(S.trip.city).center;
 
@@ -79,6 +83,7 @@ function startMap(el, h, lib) {
     map.addControl(new LocateControl(), 'bottom-right');
   } catch (e) { map = null; showNote('lib', NOTE.lib); return; }
   map.on('load', bootLayers);
+  map.on('move', pedirGlobos); map.on('resize', pedirGlobos);
   // si el estilo no llega (sin conexión y nunca guardado), se avisa; cuando vuelve internet se reintenta solo
   map.on('error', ev => { if (!ready && ev && ev.error && !map.isStyleLoaded()) showNote('style', NOTE.style); });
   window.addEventListener('online', () => {
@@ -247,9 +252,50 @@ function pinSvg(colors, key, size) {
     <g transform="translate(8.4 7.6) scale(.8)" fill="#fff">${ICONS[key] || ICONS.monumento}</g></svg>`;
 }
 
+// v58.15 · Globos de ciudades. Solo sin viaje (se está explorando): al alejar el mapa se esconden los pines y aparece un globo por ciudad,
+// con su nombre y cantidad de lugares; tocarlo lleva a esa ciudad. Si dos se pisan queda el de más lugares y el otro aparece al acercar.
+// Con un viaje el mapa queda como siempre. La ciudad abierta muestra sus pines de cerca (zoom ≥ Z_PINES) y su globo de lejos.
+const explorando = () => !S.onboarded;
+function crearGlobos() {
+  if (globos.length || !map || !ML) return;
+  for (const c of CITIES) {
+    const n = LUGARES[c.id];
+    if (!c.ready || !n || !c.center) continue;
+    const el = document.createElement('button');
+    el.type = 'button'; el.className = 'cg'; el.dataset.city = c.id; el.style.display = 'none';
+    el.setAttribute('aria-label', `${c.name}: ${n} lugares`);
+    el.innerHTML = `<b></b><span>${n} lugares</span>`;
+    el.firstChild.textContent = c.name;
+    el.addEventListener('click', e => { e.stopPropagation(); handlers.onCityBubble && handlers.onCityBubble(c.id); });
+    const w = Math.round(26 + 7.4 * Math.max(c.name.length, `${n} lugares`.length * .86)), h = 53;   // medida aproximada, para acomodarlos antes de dibujarlos
+    globos.push({ id: c.id, n, el, w, h, lng: c.center[0], lat: c.center[1], mk: new ML.Marker({ element: el, anchor: 'bottom', offset: [0, -7] }).setLngLat(c.center).addTo(map) });   // la colita (7 px) apunta al centro de la ciudad
+  }
+  globos.sort((a, b) => b.n - a.n || a.id.localeCompare(b.id));   // más lugares primero: si dos se pisan, queda el más grande
+}
+function acomodarGlobos() {
+  globosRaf = 0;
+  if (!map || !mapEl) return;
+  const on = explorando();
+  if (on) crearGlobos();
+  mapEl.classList.toggle('zout', on && globos.length > 0 && map.getZoom() < Z_PINES);   // lejos: los pines se esconden (CSS), pero solo si hay globos que los reemplacen
+  if (!on) { for (const g of globos) g.el.style.display = 'none'; return; }
+  const z = map.getZoom(), W = mapEl.clientWidth, H = mapEl.clientHeight, ocupados = [];
+  for (const g of globos) {
+    let ver = !(g.id === S.trip.city && z >= Z_PINES);   // la ciudad abierta, de cerca, se ve con sus pines
+    if (ver) {
+      const p = map.project([g.lng, g.lat]), r = { l: p.x - g.w / 2, r: p.x + g.w / 2, t: p.y - g.h, b: p.y };
+      if (r.r < 0 || r.l > W || r.b < 0 || r.t > H || ocupados.some(q => r.l < q.r + 4 && q.l < r.r + 4 && r.t < q.b + 4 && q.t < r.b + 4)) ver = false;
+      else ocupados.push(r);
+    }
+    g.el.style.display = ver ? '' : 'none';
+  }
+}
+const pedirGlobos = () => { if (!globosRaf) globosRaf = requestAnimationFrame(acomodarGlobos); };
+
 export function renderMap(args) {
   last = args;
   if (!map) return;
+  pedirGlobos();
   drawMarkers();
   drawBadges(args.plans);
   applied = { hover: UI.hover, sel: UI.sel };

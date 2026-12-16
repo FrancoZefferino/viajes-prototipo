@@ -112,7 +112,7 @@ with sync_playwright() as p:
         chk('Omitido' in pg.locator('.trcard').inner_text() and 'Cargar' in pg.locator('.trcard .btn').inner_text(), f'{W}: tarjeta dice Omitido')
         if W==390: pg.screenshot(path='/tmp/h8/s/v34_dest_omitido.png', full_page=True)
         # reabrir el asistente: los dias del traslado omitido arrancan sin marcar
-        pg.click('.hero [data-go=smart]') if pg.locator('.hero [data-go=smart]').count() else pg.evaluate("App.wizard()"); pg.wait_for_timeout(500)
+        pg.click('#howplan [data-go=smart]') if pg.locator('#howplan [data-go=smart]').count() else pg.evaluate("App.wizard()"); pg.wait_for_timeout(500)
         un=pg.evaluate("[...document.querySelectorAll('.w_day')].map(x=>[x.value,x.checked])")
         print('   días asistente:', un)
         chk(dict(un).get('2') is False and dict(un).get('3') is False, f'{W}: días omitidos sin marcar')

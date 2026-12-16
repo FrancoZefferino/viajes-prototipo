@@ -110,11 +110,12 @@ with sync_playwright() as p:
             pg.evaluate("App.tab('map')"); wait_ui(pg, 400)
             sel = '.maphead .citybtn' if mobile else '.phead .citybtn'
             chk(vis(pg, sel), f'{tag}: en el Mapa el selector de ciudad sigue (ahí se explora)')
-            # con un viaje, vuelven los controles
+            # con un viaje: v58.15: el selector de ciudad solo se muestra en el Mapa (y ya no hay menú de 3 rayitas); la «F» está siempre
             setup(pg, 'roma', '2027-01-19', '2027-01-25')
-            # v58.14: la «F» ya no se esconde con un viaje: está siempre (por ella se entra a Perfil)
-            chk(vis(pg, '.phead .citybtn') and vis(pg, '.phead .gear') and vis(pg, '.phead .profbtn'), f'{tag}: con un viaje seleccionado vuelven el selector de ciudad y el menú, y la «F» sigue arriba')
-            chk(pg.evaluate("document.querySelector('.phead .citybtn').innerText.includes('Roma')"), f'{tag}: …el selector muestra la ciudad del viaje')
+            chk(not vis(pg, '.phead .citybtn') and pg.evaluate("document.querySelector('.gear') === null") and vis(pg, '.phead .profbtn'), f'{tag}: con un viaje, en Inicio tampoco hay selector de ciudad ni menú de 3 rayitas, y la «F» sigue arriba')
+            pg.evaluate("App.tab('map')"); wait_ui(pg, 400)
+            chk(vis(pg, sel) and pg.evaluate("s => document.querySelector(s).innerText.includes('Roma')", sel), f'{tag}: …y en el Mapa el selector muestra la ciudad del viaje')
+            pg.evaluate("App.tab('home')"); wait_ui(pg, 300)
             # con un viaje (aunque no haya sesión) el botón «Ajustes» de la barra va directo a Ajustes, sin pantalla de ingreso
             pg.click(nav); wait_ui(pg, 600)
             chk(pg.evaluate("document.querySelector('[data-tab=settings].active') !== null") and not modal_open(pg), f'{tag}: con un viaje, el botón «Ajustes» de la barra va directo a Ajustes, sin pantalla de ingreso')
@@ -262,7 +263,7 @@ with sync_playwright() as p:
         chk(not modal_open(pg) and logged(pg) == 'ana@example.com', f'{tag}: con la contraseña correcta ingresa (el correo en mayúsculas sirve)', logged(pg))
         chk(pg.evaluate("document.querySelector('#toast').innerText") == 'Ingresaste como Ana Pérez.', f'{tag}: avisa «Ingresaste como Ana Pérez.»', pg.evaluate("document.querySelector('#toast').innerText"))
         chk(json.dumps(S(pg), sort_keys=True) == trips_before, f'{tag}: entrar a la cuenta no toca el viaje guardado en el dispositivo')
-        chk(vis(pg, '.phead .citybtn') and vis(pg, '.phead .gear') and pg.evaluate("document.querySelector('.phead .profbtn .pinit').innerText") == 'A', f'{tag}: con viaje, el encabezado conserva selector y menú aunque haya sesión, y la «F» muestra la inicial de Ana')
+        chk(pg.evaluate("document.querySelector('.gear') === null") and pg.evaluate("document.querySelector('.phead .profbtn .pinit').innerText") == 'A', f'{tag}: con viaje y con sesión, el encabezado no tiene menú de 3 rayitas y la «F» muestra la inicial de Ana')
         # cerrar sesión
         pg.evaluate("App.tab('profile')"); wait_ui(pg, 300)
         pg.click('[data-acct] >> text=Cerrar sesión'); pg.wait_for_selector('#dlgback.open'); wait_ui(pg, 200)

@@ -13,6 +13,9 @@ def sec(nombre):
     return deco
 def S(pg): return json.loads(pg.evaluate("localStorage.getItem('viajes-v4')"))
 def toast(pg): return pg.evaluate("document.querySelector('#toast').textContent")
+# v58.15: los avisos del planificador («Solo gratuitas en Madrid: quedaron afuera…», «Se mantuvieron 2 lugares con entrada…») salen en la ventana «Itinerario listo»,
+# que se cierra a mano, y ya no en el cartel negro que desaparecía solo (sin avisos queda el cartel corto). Se lee lo que haya a la vista, ventana o cartel.
+def aviso(pg): return pg.evaluate("((document.querySelector('#dlgback.open') ? document.querySelector('#dlg').innerText : '') + ' ' + document.querySelector('#toast').textContent).replace(/\\u00a0/g, ' ').replace(/\\s+/g, ' ')")
 def modal_txt(pg): return pg.evaluate("document.querySelector('#modal').innerText.replace(/\\u00a0/g, ' ').replace(/\\s+/g, ' ')")
 def openx(pg):
     pg.evaluate("App.tab('map')"); pg.wait_for_timeout(700)
@@ -175,7 +178,8 @@ with sync_playwright() as p:
             note = pg.inner_text('#w_freenote').strip()
             chk('solo actividades gratuitas' in note.lower(), f'{W} · D: la nota dice «Solo actividades gratuitas»', note)
             generar(pg)
-            tt = toast(pg)
+            tt = aviso(pg)
+            chk(pg.evaluate("document.querySelector('#dlgback').classList.contains('open')") and 'Itinerario listo' in pg.inner_text('#dlg h3'), f'{W} · D: el aviso sale en la ventana «Itinerario listo» (no en el cartel negro que desaparece)')
             st = S(pg); ids = [a['id'] for a in st['assign']]
             pag = [i for i in ids if i in PAGOS_MADRID]
             chk(len(ids) >= 8 and not pag, f'{W} · D: Madrid «Solo gratuitas»: ningún lugar de pago ({len(ids)} lugares)', pag)
@@ -200,7 +204,7 @@ with sync_playwright() as p:
         abrir_wiz(pg, 'roma', '2027-01-19', '2027-01-22', extra={'autoPrefs': AP(must=['r-coliseo'])}, tickets=tk)
         pg.click('#w_free'); pg.wait_for_timeout(400); pg.click('#dlgNo'); pg.wait_for_timeout(400)
         generar(pg)
-        tt = toast(pg); st = S(pg); ids = {a['id']: a for a in st['assign']}
+        tt = aviso(pg); st = S(pg); ids = {a['id']: a for a in st['assign']}
         chk('r-coliseo' in ids and 'r-borghese' in ids, 'D: el Coliseo imprescindible y la Galería Borghese con entrada se arman igual', list(ids)[:8])
         chk('Se mantuvieron 2 lugares con entrada' in tt, 'D: y se avisa que se mantuvieron 2 lugares con entrada', tt[:400])
         pg.context.close()
