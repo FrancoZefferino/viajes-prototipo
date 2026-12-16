@@ -2,7 +2,8 @@
    Qué guarda en el teléfono:
    · la app (página, código, estilos, MapLibre, tipografía, íconos y páginas legales), para abrirla sin internet;
    · lo que ya miraste: pedacitos del mapa, fotos y los datos de las fichas (solo lo que se abre, nunca descargas masivas).
-   Lo que NO guarda: cotizaciones, rutas ni búsquedas de direcciones (van directo a internet).
+   Lo que NO guarda: cotizaciones, rutas ni búsquedas de direcciones (van directo a internet), ni scripts o estilos de otros sitios
+   que esta versión no haya listado de antemano con su dirección exacta (CDN): cualquier otro va directo a internet y no queda guardado.
    Reglas que sigue:
    · Cada versión se guarda ENTERA o no se guarda: se baja todo a su propio lugar, se revisa archivo por archivo (y que la página
      sea de esa versión) y recién entonces se «marca» como lista y pasa a usarse. Si algo falla en el medio, sigue la versión anterior
@@ -16,10 +17,11 @@ const VERSION = "58.16";
 const ROOT = new URL('./', self.location).pathname;
 const NS = 'et:' + ROOT + ':';                       // todo lo guardado por esta app lleva este prefijo (incluye la ruta)
 const SHELL = NS + 'shell-' + VERSION;               // lo propio de esta versión
-const EXT = NS + 'ext-v1';                           // código de terceros con versión fija (si lo hubiera)
+const EXT = NS + 'ext-v1';                           // código de terceros con dirección y versión fijas, listado de antemano en CDN (hoy ninguno): lo único de otro sitio que se sirve de lo guardado
 const MAP = NS + 'map-v1', IMG = NS + 'img-v1', API = NS + 'api-v1';
 const CIT = NS + 'ciudades-v1';                      // los datos de cada ciudad (ciudades/<id>.<huella>.js): no cambian con la versión de la app, así que NO se borran con ella
 const CITY = ROOT + 'ciudades/';
+const CITY_FILE = /^[a-z0-9]+\.[0-9a-f]{8}\.js$/;    // lo que sigue a ciudades/: <id>.<huella de 8 hexadecimales>.js (así los nombra scripts/build-docs.mjs)
 const FILES = [
  "./",
  "index.html",
@@ -55,6 +57,7 @@ const LEGACY = /^et-(shell-[\w.-]+|ext-v1|map-v1|img-v1|api-v1)$/;   // nombres 
 const abs = u => new URL(u, self.location).href;
 const INDEX = abs('index.html');
 const KNOWN = new Set(FILES.map(abs));               // lo que pertenece a ESTA versión
+const PINNED = new Set(CDN.map(abs));                // código de otros sitios que esta versión lista de antemano: solo esas direcciones exactas se sirven de lo guardado
 const MARK = abs('__listo__');                       // marca de «esta versión está entera» (se guarda al final)
 
 const later = ms => new Promise((_, no) => setTimeout(() => no(new Error('tarde')), ms));
@@ -112,6 +115,12 @@ async function migrate(keys) {
   }
   for (const k of old) await caches.delete(k);
 }
+// Código de otros sitios: queda solo lo que esta versión lista (CDN). Lo que dejó una versión anterior (guardaba cualquier script o estilo de afuera) se suelta.
+async function sueltaTerceros() {
+  if (!PINNED.size) { await caches.delete(EXT); return; }
+  const x = await caches.open(EXT);
+  for (const rq of await x.keys()) if (!PINNED.has(rq.url)) await x.delete(rq);
+}
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
@@ -119,6 +128,7 @@ self.addEventListener('activate', e => {
     // la versión anterior se suelta solo cuando esta está entera
     if (listo) for (const k of keys) if (k.startsWith(NS + 'shell-') && k !== SHELL) await caches.delete(k);
     await migrate(keys);
+    await quiet(sueltaTerceros());                   // si esto fallara, no frena la activación: lo que sobre ya no se sirve (solo se sirve lo listado)
     await self.clients.claim();
   })());
 });
@@ -139,14 +149,16 @@ self.addEventListener('message', e => {
   if (m.t === 'estado' && port) e.waitUntil(estado(!!m.reparar).then(r => port.postMessage(r), () => port.postMessage(null)));
   if (m.t === 'ciudades') e.waitUntil(warm(m.urls).then(r => { if (port) port.postMessage(r); }, () => { if (port) port.postMessage(null); }));
 });
+// ¿Es un archivo de ciudad de ESTA app? Exactamente ciudades/<id>.<huella>.js, del mismo origen, sin credenciales, sin «?» ni «#» (aunque vengan vacíos) y sin subcarpetas.
+const esCiudad = a => a.href === a.origin + a.pathname && a.origin === self.location.origin && a.pathname.startsWith(CITY) && CITY_FILE.test(a.pathname.slice(CITY.length));
 // Guarda de antemano los archivos de ciudad de los viajes de la persona (para abrirlos sin internet). Solo archivos de ciudad de esta app.
 async function warm(urls) {
   const out = { guardadas: 0, ya: 0, fallaron: 0, omitidas: 0 };
   const c = await caches.open(CIT);
   for (const u of (Array.isArray(urls) ? urls : []).slice(0, 400)) {
     let a = null;
-    try { a = new URL(u, self.location); } catch (err) { /* no es una dirección */ }
-    if (!a || a.origin !== self.location.origin || !a.pathname.startsWith(CITY) || !a.pathname.endsWith('.js')) { out.omitidas++; continue; }
+    try { a = typeof u === 'string' ? new URL(u, self.location) : null; } catch (err) { /* no es una dirección */ }
+    if (!a || !esCiudad(a)) { out.omitidas++; continue; }
     if (await c.match(a.href)) { out.ya++; continue; }
     try {
       const r = await fetch(a.href);
@@ -248,6 +260,7 @@ self.addEventListener('fetch', e => {
   if (API_HOSTS.includes(u.host)) return e.respondWith(netFirst(e, req, API));
   // Las cuentas (Supabase: ingreso, datos de cada persona, archivos): jamás se guardan ni se sirven de un caché; siempre directo a internet
   if (u.hostname.endsWith('.supabase.co')) return;
-  if (req.destination === 'script' || req.destination === 'style') return e.respondWith(cacheFirst(e, req, EXT));
+  // Código de otro sitio: solo lo que esta versión listó de antemano (dirección exacta). Cualquier otro script o estilo va directo a internet y no se guarda.
+  if (PINNED.has(req.url) && (req.destination === 'script' || req.destination === 'style')) return e.respondWith(cacheFirst(e, req, EXT));
   // lo demás (cotización, rutas a pie, buscador de direcciones) va directo a internet
 });
