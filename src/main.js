@@ -24,7 +24,7 @@ import { active as activeTransfers, pairs, recOf, setTransfer, arrDates, arrDate
 import { requestRoute, setOnUpdate, routeInfo, routeStatus, retryIn, forgetFail, routesReady, clearRoutes, flushRoutes, diagnostics } from './lib/routing.js';
 import { geocode, cleanPlace, kmBetween, searchStatus, FAR_KM } from './lib/search.js';
 import { diagText } from './lib/diag.js';
-import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, esc, distKm, clampQty, MAX_QTY } from './lib/utils.js';
+import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, esc, escBr, distKm, clampQty, MAX_QTY } from './lib/utils.js';
 import { searchPlaces, flagOf, countryEntries, countLabel, featuredCountries, alphaCountries, pickTitle, searchCitiesIn } from './lib/countries.js';
 import { loadPhotos, setPhotoCity, loadThumbs, thumbOf, cityPhotoOf, loadCityPhoto, loadCityThumbs, cityThumbOf } from './lib/photos.js';
 import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity, setMe, flyMe, mapProblem } from './map.js';
@@ -440,7 +440,7 @@ function badgesOf(it) {
 function placeRow(it, sub) {
   const days = daysOf(it.id), bd = badgesOf(it);
   return `<div class="li ${UI.sel === it.id ? 'sel' : ''}" data-id="${it.id}" onmouseenter="App.hover('${it.id}')" onmouseleave="App.hover(null)" onclick="App.select('${it.id}')">
-    <div class="grow"><div class="nm">${it.name}</div><div class="sub">${sub}</div>${bd ? `<div class="bdgs">${bd}</div>` : ''}</div>
+    <div class="grow"><div class="nm">${esc(it.name)}</div><div class="sub">${sub}</div>${bd ? `<div class="bdgs">${bd}</div>` : ''}</div>
     ${it.cat === 'paseo' ? '' : heartBtn(it.id)}
     ${noTrip() ? '' : `<div class="ddots">${days.length ? days.map(d => `<span class="dchip sm" style="--c:${dayColor(d)}">${jNum(d)}</span>`).join('') : '<span class="nod">Sin programar</span>'}</div>`}</div>`;
 }
@@ -462,7 +462,7 @@ function renderExploreList() {
     if (!list.length) continue;
     const sw = cat === 'restaurante' ? `<label class="switch" title="Mostrar en el mapa"><input type="checkbox" ${S.filters.restaurante ? 'checked' : ''} onchange="App.filter('restaurante')"><span></span><em>Ver en el mapa</em></label>` : '';
     html += `<div class="group"><div class="ghead"><span class="dot" style="background:${c.color}"></span>${c.icon} ${c.plural} <small>${list.length}</small>${sw}</div>
-      ${list.map(it => placeRow(it, it.cat === 'excursion' ? `Día completo · ${it.access.label}` : `${fmtDur(it.visit)}${it.ticket ? ' · con entrada' : ''}`)).join('')}</div>`;
+      ${list.map(it => placeRow(it, it.cat === 'excursion' ? `Día completo · ${esc(it.access.label)}` : `${fmtDur(it.visit)}${it.ticket ? ' · con entrada' : ''}`)).join('')}</div>`;
   }
   $('#elist').innerHTML = (html || `<div class="empty">${anyX(UI.xf) ? noXMsg() + ` <button class="link" onclick="App.xf('clear')">Quitar filtros</button>` : 'No hay resultados. Revisá los filtros del mapa.'}</div>`) + (anyX(UI.xf) && !html ? '' : addPlaceBtn());
 }
@@ -1968,7 +1968,7 @@ function metaLine(it) {
   const parts = [`<span>${ic('clock')} ${hoursLine(it)} ${hs ? `<i>${hs}</i>` : ''}</span>`, `<span>${ic('timer')} ${it.cat === 'excursion' ? 'Día completo' : 'Visita: ' + fmtDur(it.visit)}</span>`];
   if (it.mine && it.price > 0) parts.push(`<span>${ic('credit-card')} ${money(it.price)}${equivalente(it)} por persona</span>`);
   else parts.push(priceLine(it));
-  if (it.access) parts.push(`<span>${ic('train-front')} ~${fmtDur(it.access.min)} desde ${esc(city().name)} en ${it.access.label}</span>`);
+  if (it.access) parts.push(`<span>${ic('train-front')} ~${fmtDur(it.access.min)} desde ${esc(city().name)} en ${esc(it.access.label)}</span>`);
   return parts.join('');
 }
 
@@ -2013,8 +2013,8 @@ function openItem(id, fly) {
     <div class="ttl"><h2>${esc(it.name)}</h2>${it.cat === 'paseo' ? '' : heartBtn(id, true)}</div>
     <div class="meta">${metaLine(it)}</div>
     ${badgesOf(it) ? `<div class="bdgs pop">${badgesOf(it)}</div>` : ''}
-    ${it.tip ? `<div class="tip">${ic('lightbulb')} <b>${it.est ? 'Aviso' : 'Recomendación'}:</b> ${it.tip}</div>` : ''}
-    <p class="desc">${it.desc}</p>
+    ${it.tip ? `<div class="tip">${ic('lightbulb')} <b>${it.est ? 'Aviso' : 'Recomendación'}:</b> ${esc(it.tip)}</div>` : ''}
+    <p class="desc">${escBr(it.desc)}</p>
     ${fichaHtml(it)}
     <div id="popDays"></div>
     <div class="actions">
@@ -3201,7 +3201,7 @@ function renderMF() {
 }
 function openManual() {
   MF = [];
-  const opts = ITEMS.filter(i => !i.path).sort((a, b) => a.name.localeCompare(b.name, 'es')).map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+  const opts = ITEMS.filter(i => !i.path).sort((a, b) => a.name.localeCompare(b.name, 'es')).map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
   const cur = getCity(S.trip.city).cur || '€';
   openModal(`<h2>Registrar una entrada</h2>
     <label class="field">Lugar<select id="mPlace">${opts}</select></label>
