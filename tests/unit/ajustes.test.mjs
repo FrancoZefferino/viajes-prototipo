@@ -70,6 +70,11 @@ for (const f of ['acerca', 'terminos', 'privacidad']) t(/<a class="back" href="\
 t(/get\('ir'\) === 'ayuda'/.test(main), '58.15: la app abre Ajustes → Ayuda e información con ?ir=ayuda');
 t(!/Ajustes → Mis viajes|Ajustes → Sin conexión|Ajustes → Copia de seguridad|Ajustes → Moneda\b(?! y precios)/.test(main + read('src/lib/backupzip.js') + read('public/legal/privacidad.html')), '58.15: ningún texto manda a un camino de Ajustes de un solo nivel (ahora hay que pasar por Cuenta, Aplicación o Moneda y precios)');
 
+// ---------- (revisión de la v58.15) «Personalizá tu experiencia»: dónde se cambia ----------
+// Sin cuenta, la «F» abre el ingreso y no el perfil: el texto tiene que mandar a un camino que funcione con y sin cuenta (Ajustes → Cuenta → Preferencias de viaje).
+t(/Podés cambiarlo cuando quieras desde Ajustes → Cuenta → Preferencias de viaje\./.test(main), '58.15: «Personalizá tu experiencia» manda a Ajustes → Cuenta → Preferencias de viaje');
+t(!/cuando quieras desde tu perfil, en la «F»/.test(main), '58.15: …y ya no dice «desde tu perfil, en la «F»» (sin cuenta la «F» abre el ingreso)');
+
 // ---------- la versión ----------
 t(/APP_VERSION = '58\.15'/.test(read('src/version.js')), '58.15: la versión del código es 58.15');
 done();

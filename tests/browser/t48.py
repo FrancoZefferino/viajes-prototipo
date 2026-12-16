@@ -15,6 +15,8 @@ def sec(nombre):
     return deco
 def S(pg): return json.loads(pg.evaluate("localStorage.getItem('viajes-v4')"))
 def toast(pg): return pg.evaluate("document.querySelector('#toast').textContent")
+def aviso(pg):   # v58.15: el aviso del final del armado sale en la ventana «Itinerario listo» (con ✕ y «Entendido»); si no hay ventana, en el cartel de siempre
+    return pg.evaluate("(() => { const d = document.querySelector('#dlgback.open #dlg'); return (d ? d.innerText + ' ' : '') + document.querySelector('#toast').textContent; })()")
 def card(pg): return pg.inner_text('.daycheck') if pg.locator('.daycheck').count() else ''
 def btns(pg): return [x.strip() for x in pg.eval_on_selector_all('.daycheck button', 'els => els.map(e => e.innerText.replace(/\\s+/g, " ").trim())')]
 def sin_desborde(pg): return pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1")
@@ -161,7 +163,7 @@ with sync_playwright() as p:
         setup(pg, 'roma', '2027-01-19', '2027-01-19', [], None, [], {'autoPrefs': AP(must=CARGADO)})
         pg.evaluate("window.__WZ_MS = 2500"); pg.evaluate("App.wizard()"); pg.wait_for_timeout(900)
         pg.click('#wgo'); pg.wait_for_function("!document.getElementById('thinking')", timeout=90000); pg.wait_for_timeout(900)
-        t = toast(pg); settle(pg)
+        t = aviso(pg); settle(pg)
         st = S(pg)
         chk(sorted(a['id'] for a in st['assign']) == sorted(CARGADO), 'F1: los seis imprescindibles siguen en el itinerario (con un solo día no se saca ninguno)', [a['id'] for a in st['assign']])
         chk(re.search(r'(Una visita no entra|\d visitas no entran) del todo en su horario', t) is not None, 'F2: el aviso del final cuenta cuál no entra', t)

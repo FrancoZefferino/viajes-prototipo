@@ -47,6 +47,7 @@ def alejar(pg, n):
     pg.wait_for_timeout(500)
 def pines(pg): return pg.evaluate("[...document.querySelectorAll('#map .mk')].filter(e => getComputedStyle(e).display !== 'none').length")
 def globos(pg): return pg.evaluate("[...document.querySelectorAll('#map .cg')].filter(e => getComputedStyle(e).display !== 'none').map(e => { const r = e.getBoundingClientRect(); return {id: e.dataset.city, nombre: e.querySelector('b').innerText.trim(), n: e.querySelector('span').innerText.trim(), l: r.left, r: r.right, t: r.top, b: r.bottom}; })")
+def en_dom(pg): return pg.evaluate("document.querySelectorAll('#map .cg').length")   # globos que existen en la página (se vean o no)
 def se_pisan(gs): return [(a['id'], c['id']) for i, a in enumerate(gs) for c in gs[i + 1:] if a['l'] < c['r'] and c['l'] < a['r'] and a['t'] < c['b'] and c['t'] < a['b']]
 DOW = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom']; MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
 def fecha(iso): d = datetime.date.fromisoformat(iso); return f'{DOW[d.weekday()]} {d.day} {MES[d.month - 1]}'
@@ -159,7 +160,7 @@ with sync_playwright() as p:
             chk(pg.evaluate("!!document.querySelector('#dlg .dlgx')") and pg.evaluate("document.querySelector('#dlg .dlgx').getAttribute('aria-label')") == 'Cerrar', f'{tag}: …con una ✕ para cerrarla')
             r = pg.evaluate("""() => { const e = document.querySelector('#dlg .dlgx'); if (!e) return null; const x = e.getBoundingClientRect(), d = document.querySelector('#dlg').getBoundingClientRect();
                 return { derecha: d.right - x.right, arriba: x.top - d.top, ancho: x.width, alto: x.height }; }""")
-            chk(bool(r) and r['derecha'] < 24 and r['arriba'] < 24 and r['ancho'] >= 36 and r['alto'] >= 36, f'{tag}: …la ✕ está arriba a la derecha y se puede tocar con el dedo (≥ 36 px)', r)
+            chk(bool(r) and r['derecha'] < 24 and r['arriba'] < 24 and r['ancho'] >= 44 and r['alto'] >= 44, f'{tag}: …la ✕ está arriba a la derecha y se puede tocar con el dedo (≥ 44 px)', r)
             btns = pg.evaluate("[...document.querySelectorAll('#dlg .dlgbtns button')].map(b => b.innerText.trim())")
             chk(btns == ['Entendido'], f'{tag}: …y un solo botón: «Entendido»', btns)
             pg.wait_for_timeout(10500)   # el cartel negro más largo duraba 10 s
@@ -369,6 +370,8 @@ with sync_playwright() as p:
         chk('ir=' not in pg.evaluate("location.search"), f'{tag}: …sin dejar el parámetro en la dirección', pg.evaluate("location.href"))
         atras(pg)
         chk(titulo(pg) == 'Ajustes', f'{tag}: …y la flecha sigue llevando a Ajustes')
+        pg.goto('http://localhost:5240/?ir=ayuda&zzz=1'); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(900)
+        chk(titulo(pg) == 'Ayuda e información' and pg.evaluate("location.search") == '?zzz=1', f'{tag}: con otros parámetros en la dirección, solo se quita «ir» (el resto se conserva)', pg.evaluate("location.href"))
         pg.goto('http://localhost:5240/?ir=cualquiera'); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(900)
         chk(titulo(pg) != 'Ajustes' and not pg.evaluate("document.querySelector('.bnav [data-tab=settings]').classList.contains('active')"), f'{tag}: un parámetro desconocido no cambia nada', titulo(pg))
         chk(not [e for e in errs if 'PAGEERR' in e], f'{tag}: sin errores de página', errs[:2])
@@ -385,6 +388,8 @@ with sync_playwright() as p:
             sel = '#daybar'
             chk(vis(pg, sel + ' .dpick') and pg.evaluate("document.querySelector('#daybar .seg, #daybar .segs') === null"), f'{tag}: el Mapa tiene el selector nuevo y ya no la tira de días')
             chk(dp_label(pg, sel) == 'Todos los días' and dp_off(pg, sel) == [True, False], f'{tag}: empieza en «Todos los días» (‹ apagada, › encendida)', (dp_label(pg, sel), dp_off(pg, sel)))
+            tam = pg.evaluate("[...document.querySelectorAll('#daybar .dpb, #daybar .dpc')].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })")
+            chk(len(tam) == 3 and all(w >= 44 and h >= 44 for w, h in tam), f'{tag}: los tres botones del selector (‹, el día y ›) se pueden tocar con el dedo (≥ 44 px)', tam)
             if mobile:
                 r = pg.evaluate("(() => { const a = document.querySelector('#daybar .dpick').getBoundingClientRect(), n = document.querySelector('.mapacts').getBoundingClientRect(); return {l: a.left, r: a.right, b: a.bottom, nt: n.top, w: innerWidth}; })()")
                 chk(r['l'] >= 0 and r['r'] <= r['w'] and r['b'] <= r['nt'], f'{tag}: …entra en la pantalla y no pisa los botones de abajo', r)
@@ -405,6 +410,8 @@ with sync_playwright() as p:
             h = [[a, c.replace(',', ''), e] for a, c, e in hoja(pg)]
             chk(h == esperado, f'{tag}: …lista Todos los días, cada día con su fecha y cantidad de lugares («Día libre» si no hay), y «Ver solo el mapa»', h)
             chk(pg.evaluate("!!document.querySelector('#modal .dsrow.on svg')"), f'{tag}: …la elegida lleva ✓')
+            roles = pg.evaluate("({lista: document.querySelectorAll('#modal [role=listbox], #modal [role=option]').length, actual: [...document.querySelectorAll('#modal .dsrow')].filter(e => e.getAttribute('aria-current') === 'true').map(e => e.classList.contains('on')), filas: document.querySelectorAll('#modal .dsrow').length})")
+            chk(roles['lista'] == 0 and roles['actual'] == [True], f'{tag}: …sin roles de lista (un lector de pantalla esperaría moverse con flechas) y la elegida marcada con aria-current', roles)
             pg.click('#modal .mclose'); wait_ui(pg, 350)
             chk(not modal_open(pg) and dp_label(pg, sel) == 'Todos los días', f'{tag}: la ✕ cierra sin cambiar el día')
             pg.click(sel + ' .dpc'); wait_ui(pg, 350)
@@ -488,9 +495,11 @@ with sync_playwright() as p:
     def _():
         for W, mobile in ((390, True), (1280, False)):
             pg, errs = mk(b, W, 844 if mobile else 800, mobile); tag = f'{W} · F'
-            goto_guest(pg)
+            goto_guest(pg); pg.wait_for_timeout(1800)
+            chk(en_dom(pg) == 0, f'{tag}: al arrancar (en Inicio) no hay ningún globo en la página: se crean solo cuando se ven', en_dom(pg))
             go(pg, mobile, 'map'); pg.wait_for_timeout(1800)
             chk(pines(pg) > 20, f'{tag}: sin viaje, al abrir el Mapa se ven los pines de la ciudad (como siempre)', pines(pg))
+            chk(en_dom(pg) <= 5, f'{tag}: …y de cerca casi no hay globos en la página (solo los de ciudades que entran en pantalla)', en_dom(pg))
             chk('París' not in [g['nombre'] for g in globos(pg)], f'{tag}: …y la ciudad abierta no muestra su globo mientras se ve de cerca', [g['nombre'] for g in globos(pg)])
             alejar(pg, 3)
             chk(pines(pg) == 0, f'{tag}: al alejar, los pines se esconden (no queda «solo París»)', pines(pg))
@@ -499,17 +508,41 @@ with sync_playwright() as p:
             par = [g for g in gs if g['id'] == 'paris']
             chk(par and par[0]['n'] == f"{lugares('paris')} lugares", f"{tag}: …con su cantidad de lugares ({lugares('paris')})", par)
             chk(not se_pisan(gs), f'{tag}: …y los globos no se pisan entre sí', se_pisan(gs))
+            chk(en_dom(pg) == len(gs) and en_dom(pg) < 80, f'{tag}: …y en la página están solo los que se ven (no los 250): {en_dom(pg)}', (en_dom(pg), len(gs)))
+            chk(pg.evaluate("(() => { const c = document.querySelector('#map .cgs'); return !!c && getComputedStyle(c).pointerEvents === 'none' && c.closest('.maplibregl-canvas-container') !== null; })()"), f'{tag}: …en una capa que deja pasar los toques al mapa (solo los globos reciben toques) y vive dentro del mapa')
             alejar(pg, 5)
             gs2 = globos(pg)
             chk(0 < len(gs2) < 250 and not se_pisan(gs2), f'{tag}: muy alejado se ordenan: aparecen solo los que entran, sin pisarse ({len(gs2)} de 250)', (len(gs2), se_pisan(gs2)))
+            chk(en_dom(pg) == len(gs2) and en_dom(pg) < 80, f'{tag}: …y siguen estando en la página solo los que se ven ({en_dom(pg)})', (en_dom(pg), len(gs2)))
             otro = next((g for g in gs2 if g['id'] != 'paris'), None)
             chk(otro is not None, f'{tag}: …y hay globos de otras ciudades para tocar', [g['nombre'] for g in gs2])
+            CHIP = "[...document.querySelectorAll('.citybtn .cn')].filter(e => e.getClientRects().length).map(e => e.textContent.trim())"
             if otro:
+                # arrastrar desde arriba de un globo mueve el mapa: no es un toque, así que no abre esa ciudad (ni al soltar, que el globo queda bajo el dedo)
+                cand = pg.evaluate("""(() => { const vw = innerWidth, vh = innerHeight; return [...document.querySelectorAll('#map .cg')].map(e => { const r = e.getBoundingClientRect(), x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2, t = document.elementFromPoint(x, y); return { id: e.dataset.city, nombre: e.querySelector('b').innerText.trim(), x, y, l: r.left, t: r.top, libre: !!(t && t.closest('.cg') === e), d: Math.hypot(x - vw / 2, y - vh / 2) }; }).filter(c => c.libre && c.id !== 'paris').sort((a, b) => a.d - b.d); })()""")
+                chk(len(cand) > 0, f'{tag}: …hay un globo de otra ciudad al alcance para arrastrar desde él', [g['nombre'] for g in gs2])
+                if cand:
+                    gp = cand[0]
+                    pg.mouse.move(gp['x'], gp['y']); pg.mouse.down(); pg.mouse.move(gp['x'] + 40, gp['y'] + 24, steps=8); pg.wait_for_timeout(300); pg.mouse.up(); pg.wait_for_timeout(600)
+                    gq = next((g for g in globos(pg) if g['id'] == gp['id']), None)
+                    chk(gq is not None and abs((gq['l'] - gp['l']) - 40) <= 8 and abs((gq['t'] - gp['t']) - 24) <= 8, f"{tag}: arrastrar desde el globo de {gp['nombre']} mueve el mapa (el globo acompaña)", (gp['l'], gp['t'], gq and gq['l'], gq and gq['t']))
+                    chip0 = pg.evaluate(CHIP)
+                    chk(chip0 and all('París' in c for c in chip0) and not any(gp['nombre'] in c for c in chip0), f"{tag}: …y no abre {gp['nombre']} (arrastrar no es tocar)", chip0)
                 pg.click(f"#map .cg[data-city={otro['id']}]"); pg.wait_for_timeout(3500)
-                chip = pg.evaluate("[...document.querySelectorAll('.citybtn .cn')].filter(e => e.getClientRects().length).map(e => e.textContent.trim())")
+                chip = pg.evaluate(CHIP)
                 chk(chip and all(otro['nombre'] in c for c in chip), f"{tag}: tocar el globo de {otro['nombre']} lleva el mapa a esa ciudad (el botón de ciudad la nombra)", chip)
                 chk(pines(pg) > 5, f'{tag}: …y salen los pines de esa ciudad', pines(pg))
                 chk(otro['nombre'] not in [g['nombre'] for g in globos(pg)], f"{tag}: …y su globo se esconde mientras la mirás de cerca")
+                # con el teclado: se llega a un globo con Tab, se ve dónde está el foco y Enter abre su ciudad
+                alejar(pg, 6)
+                pg.focus('#map canvas'); pg.keyboard.press('Tab'); pg.wait_for_timeout(200)
+                foco = pg.evaluate("""(() => { const a = document.activeElement; if (!a || !a.classList.contains('cg')) return null; const s = getComputedStyle(a); return { id: a.dataset.city, nombre: a.querySelector('b').innerText.trim(), estilo: s.outlineStyle, ancho: parseFloat(s.outlineWidth) }; })()""")
+                chk(foco is not None, f'{tag}: con el teclado (Tab desde el mapa) se llega a un globo', foco)
+                chk(foco is not None and foco['estilo'] != 'none' and foco['ancho'] >= 2, f'{tag}: …y se ve dónde está el foco (contorno)', foco)
+                if foco:
+                    pg.keyboard.press('Enter'); pg.wait_for_timeout(3500)
+                    chip2 = pg.evaluate(CHIP)
+                    chk(chip2 and all(foco['nombre'] in c for c in chip2), f"{tag}: …y Enter abre la ciudad del globo ({foco['nombre']})", chip2)
             chk(not [e for e in errs if 'PAGEERR' in e], f'{tag}: sin errores de página', errs[:2])
             pg.context.close()
 
@@ -518,7 +551,7 @@ with sync_playwright() as p:
         setup(pg, 'roma', '2027-01-19', '2027-01-25', assign=ASG, extra={'prefsDone': True})
         go(pg, True, 'map'); pg.wait_for_timeout(1500)
         alejar(pg, 6)
-        chk(len(globos(pg)) == 0, f'{tag}: con un viaje no hay globos de ciudades', len(globos(pg)))
+        chk(len(globos(pg)) == 0 and en_dom(pg) == 0, f'{tag}: con un viaje no hay globos de ciudades (ni escondidos en la página)', (len(globos(pg)), en_dom(pg)))
         chk(pines(pg) > 20, f'{tag}: …y los pines siguen a la vista aunque alejes', pines(pg))
         chk(not [e for e in errs if 'PAGEERR' in e], f'{tag}: sin errores de página', errs[:2])
         pg.context.close()

@@ -21,6 +21,8 @@ def cnt(s):
     for a in s['assign']: c[a['day']] = c.get(a['day'], 0) + 1
     return c
 def dlg_open(pg): return pg.evaluate("document.querySelector('#dlgback').classList.contains('open')")
+def cerrar_dlg(pg):   # v58.15: la ventana de avisos «Itinerario listo» no tiene «No»: se cierra con «Entendido»; las demás, con «No» como siempre
+    pg.click('#dlgNo' if pg.locator('#dlgNo').count() else '#dlgYes')
 def armar_omitiendo(pg):
     pg.evaluate("window.__WZ_MS = 6000"); pg.evaluate('App.wizard()'); pg.wait_for_timeout(800)
     pg.click('#wgo'); pg.wait_for_timeout(600)
@@ -28,10 +30,10 @@ def armar_omitiendo(pg):
     for _ in range(4):
         if not dlg_open(pg): break
         textos.append(pg.locator('#dlg').inner_text())
-        pg.click('#dlgNo'); pg.wait_for_timeout(700)
+        cerrar_dlg(pg); pg.wait_for_timeout(700)
     pg.wait_for_selector('#thinking', state='detached', timeout=180000); pg.wait_for_timeout(1500)
     for _ in range(4):
-        if dlg_open(pg): pg.click('#dlgNo'); pg.wait_for_timeout(500)
+        if dlg_open(pg): cerrar_dlg(pg); pg.wait_for_timeout(500)
     return textos
 
 with sync_playwright() as p:

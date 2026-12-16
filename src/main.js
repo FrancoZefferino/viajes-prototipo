@@ -374,13 +374,13 @@ function dayPickerHtml(where) {
   return `<div class="dpick" data-where="${where}">${arrow('prev', prev, 'Día anterior', 'chevron-left')}<button class="dpc" onclick="App.daySheet('${where}')" aria-haspopup="dialog" aria-label="Elegir el día">${label}${ic('chevron-down', 16, 'dpd')}</button>${arrow('next', next, 'Día siguiente', 'chevron-right')}</div>`;
 }
 function openDaySheet(where) {
-  const cur = pickView(where), multi = isMulti();
-  const row = (v, lead, title, sub) => `<button class="dsrow ${cur === v ? 'on' : ''}" role="option" aria-selected="${cur === v}" onclick="App.dayGo(${viewArg(v)})">${lead}<span class="dstx"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${cur === v ? ic('check', 20, 'dsok') : ''}</button>`;
+  const cur = pickView(where);
+  const row = (v, lead, title, sub) => `<button class="dsrow ${cur === v ? 'on' : ''}"${cur === v ? ' aria-current="true"' : ''} onclick="App.dayGo(${viewArg(v)})">${lead}<span class="dstx"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${cur === v ? ic('check', 20, 'dsok') : ''}</button>`;
   const days = dayList().map(j => {
     const p = PLANS.find(x => x.d === j.k), n = p ? nStops(p.order) : 0;
     return row(j.k, `<span class="dot" style="background:${dayColor(j.k)}"></span>`, `${dlab(j.k)} · ${esc(cityName(j.city))}`, `${esc(fmtDay(tripDate(j.k)).replace(',', ''))} · ${n ? `${n} lugar${n === 1 ? '' : 'es'}` : 'Día libre'}`);
   }).join('');
-  openModal(`<h2>Seleccionar día</h2><div class="dslist" role="listbox" aria-label="Días del viaje">${row('all', ic('calendar-days', 18), allLabel(where), '')}${days}${where === 'map' ? row('none', ic('map', 18), 'Ver solo el mapa', '') : ''}</div>`, 'daysheet');
+  openModal(`<h2>Seleccionar día</h2><div class="dslist" role="group" aria-label="Días del viaje">${row('all', ic('calendar-days', 18), allLabel(where), '')}${days}${where === 'map' ? row('none', ic('map', 18), 'Ver solo el mapa', '') : ''}</div>`, 'daysheet');
 }
 function renderDaybar() {
   if (noTrip()) { $('#daybar').innerHTML = ''; return; }
@@ -2182,7 +2182,7 @@ function renderPrefs() {
   const showTabs = P.cities.length > 1 || isCity;
   const cur = isCity ? (P.drafts[tab] || P.drafts.all) : P.drafts.all;
   const head = first
-    ? `<h2>Personalizá tu experiencia</h2><p class="small">Con esto te sugerimos qué ver y calculamos cuánto conviene caminar o usar transporte público. Podés cambiarlo cuando quieras desde tu perfil, en la «F».</p>`
+    ? `<h2>Personalizá tu experiencia</h2><p class="small">Con esto te sugerimos qué ver y calculamos cuánto conviene caminar o usar transporte público. Podés cambiarlo cuando quieras desde Ajustes → Cuenta → Preferencias de viaje.</p>`
     : `<h2>Tu estilo de viaje</h2>`;
   const tabs = showTabs ? `<div class="pftabs" role="tablist">
       <button class="pftab ${tab === 'all' ? 'on' : ''}" onclick="App.pfTab('all')">Todas</button>
@@ -3521,7 +3521,7 @@ window.App = {
     if (el.getBoundingClientRect().top - tope > 40) body.scrollTop += el.getBoundingClientRect().top - body.getBoundingClientRect().top - margen;
   },
   // Cambiar de sección (Inicio, Mapa, Mi viaje, Entradas, Ajustes). «explore» y «walks» (nombres viejos) llevan al Mapa
-  // «Organizar mi viaje» con el viaje ya creado: a mano, directo al mapa (sin preferencias)
+  // «Crear itinerario manualmente» con el viaje ya creado: a mano, directo al mapa (sin preferencias)
   organize() { closeModal(true); App.tab('map'); toast(HINT_MANUAL, 4200); },
   tab(t) {
     if (t === 'explore' || t === 'walks') { UI.exTab = t === 'walks' ? 'walks' : 'places'; t = 'map'; }
@@ -3965,7 +3965,6 @@ window.App = {
   // preferencias, ajustes y ciudad
   fitInput,
   savePrefs: pfSave,
-  saveSettings: pfSave,
   pfTab(t) { pfCapture(); PF.tab = t; renderPrefs(); },
   pfDirty() { if (PF) PF.dirty = true; },
   pfReset() { PF.drafts[PF.tab] = null; PF.dirty = false; renderPrefs(); },
@@ -4336,7 +4335,7 @@ upgradeBudget();   // gastos y entradas guardados con versiones anteriores pasan
 if (fixClosed()) save();   // lo guardado antes que ahora está cerrado a esa hora/día pasa a «Solo por fuera»
 UI.tab = 'home';
 // v58.15: «← Volver a la app» de los textos legales (Acerca de, Términos, Privacidad) abre Ajustes → Ayuda e información (?ir=ayuda); el parámetro no queda en la dirección
-if (new URLSearchParams(location.search).get('ir') === 'ayuda') { UI.tab = 'settings'; UI.setPage = 'ayuda'; history.replaceState(null, '', location.pathname + location.hash); }
+{ const q = new URLSearchParams(location.search); if (q.get('ir') === 'ayuda') { UI.tab = 'settings'; UI.setPage = 'ayuda'; q.delete('ir'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } }   // (solo se quita «ir»: lo demás de la dirección, como ?revisar, se conserva)
 refresh({ fit: S.assign.length > 0 });
 // v58.8: si al abrir no bajó una ciudad del viaje, o el viaje usa una ciudad que esta versión no tiene, se avisa (la app ya arrancó y se puede usar)
 if (arranque.failed.length) setTimeout(() => cityFail(arranque.failed, reloadCities), 700);

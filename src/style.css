@@ -440,10 +440,10 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
 .dlgbtns .btn { flex: 1 1 auto; }
 /* v58.15: carteles que se leen con calma (el resultado del armado con avisos): ✕ arriba a la derecha, todo el aviso a la vista (si es largo, se desliza dentro del cartel) */
 .dlg.withx { position: relative; max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; }
-.dlgx { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--soft); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dlgx { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--soft); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .dlgx:hover { background: #E3EAEF; }
 .dlgx:focus-visible { outline: 3px solid #9ED4CE; outline-offset: 2px; }
-.dlg.withx h3 { padding-right: 46px; margin-bottom: 8px; }
+.dlg.withx h3 { padding-right: 50px; margin-bottom: 8px; }
 .dlg .dlgsum { margin: 0 0 10px; font-weight: 600; color: var(--ink); }
 .dlg .dlgnote { margin: 0 0 8px; padding-left: 12px; border-left: 3px solid var(--accent-line); }
 .dlg .dlgnote:last-child { margin-bottom: 0; }
@@ -1712,12 +1712,12 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
    v58.15: selector de días del Mapa y de Mi viaje: ‹ [● Día 1 · Roma ▾] ›  (las flechas van de a un día; el centro abre «Seleccionar día»)
    ===================================================================== */
 .dpick { display: flex; align-items: center; gap: 4px; padding: 4px; background: var(--card); border-radius: 16px; box-shadow: var(--sh-float); max-width: 100%; }
-.dpb { flex: none; width: 42px; height: 42px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; color: var(--ink); background: transparent; -webkit-tap-highlight-color: transparent; }
+.dpb { flex: none; width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; color: var(--ink); background: transparent; -webkit-tap-highlight-color: transparent; }
 .dpb:hover:not(:disabled) { background: var(--soft); }
 .dpb:active:not(:disabled) { transform: scale(.94); }
 .dpb:disabled { opacity: .3; cursor: default; }
 .dpb:focus-visible, .dpc:focus-visible { outline: 3px solid #9ED4CE; outline-offset: 1px; }
-.dpc { flex: 1 1 auto; min-width: 0; min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border-radius: 12px; background: var(--soft); color: var(--ink); font-size: 14.5px; font-weight: 700; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.dpc { flex: 1 1 auto; min-width: 0; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border-radius: 12px; background: var(--soft); color: var(--ink); font-size: 14.5px; font-weight: 700; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
 .dpc:hover { background: #E3EAEF; }
 .dpc .ic { flex: none; color: var(--accent); }
 .dpc .dpd { color: var(--muted); }
@@ -1748,9 +1748,11 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
    v58.15: globos de ciudades en el Mapa (sin viaje). Lejos, los pines se esconden y cada ciudad es un globo con su nombre y sus lugares.
    ===================================================================== */
 #map.zout .mk, #map.zout .hotel-mk, #map.zout .wk-mk, #map.zout .tr-mk { display: none; }
-.cg { font-family: var(--font); margin: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 12px 7px; border-radius: 16px; background: var(--card); color: var(--ink); border: 1.5px solid var(--accent-line); box-shadow: var(--sh-float); font-size: 13px; line-height: 1.15; white-space: nowrap; cursor: pointer; z-index: 3; -webkit-tap-highlight-color: transparent; }
+.cgs { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }   /* capa de los globos que se ven: deja pasar los toques al mapa; el lugar de cada globo lo pone el código (transform) */
+.cg { position: absolute; left: 0; top: 0; pointer-events: auto; font-family: var(--font); margin: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 12px 7px; border-radius: 16px; background: var(--card); color: var(--ink); border: 1.5px solid var(--accent-line); box-shadow: var(--sh-float); font-size: 13px; line-height: 1.15; white-space: nowrap; cursor: pointer; z-index: 3; -webkit-tap-highlight-color: transparent; }
 .cg b { font-weight: 800; letter-spacing: -.01em; }
 .cg span { font-size: 11.5px; font-weight: 600; color: var(--accent); }
 .cg::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 10px; height: 10px; background: var(--card); border-right: 1.5px solid var(--accent-line); border-bottom: 1.5px solid var(--accent-line); transform: translateX(-50%) rotate(45deg); }
-.cg:hover, .cg:focus-visible { border-color: var(--accent); outline: none; }
-.cg:active { transform: scale(.96); }
+.cg:hover { border-color: var(--accent); }
+.cg:focus-visible { border-color: var(--accent); outline: 3px solid #9ED4CE; outline-offset: 2px; }
+.cg:active { background: var(--accent-soft); }
