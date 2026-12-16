@@ -165,4 +165,96 @@ with sync_playwright() as p:
             vis = pg.evaluate("(() => { const c = document.querySelector('.map-credit'); return !!c && c.getClientRects().length > 0; })()")
             chk(n == 1 and vis, f'{tag}: aunque el estilo del mapa no llegue, el crédito sigue a la vista', [n, vis])
             pg.context.close()
+
+        # ---------- A6 · los enlaces que hacen cosas (?nosw borra lo guardado, ?revisar gasta el cupo de rutas) piden confirmación antes ----------
+        # Se abre la app con el enlace y se mira, SIN tocar nada, que no haya pasado nada todavía; después se contesta de las cuatro formas (Cancelar, Esc, tocar afuera, aceptar).
+        def con_enlace(query):
+            pg, errs = mk(b, W, 844 if W < 600 else 800, W < 600)
+            pedidos = []
+            def contar(r): pedidos.append(r.request.url); r.abort()
+            pg.route('**/routing.openstreetmap.de/**', contar); pg.route('**/*.supabase.co/**', contar)   # (las que registra mk() las pisan estas, que además cuentan)
+            setup(pg, 'roma')
+            pg.evaluate("caches.open('et:/:map-v1').then(c => c.put('/falso.pbf', new Response('x')))")   # algo «guardado para usar sin conexión» que ?nosw borraría
+            pedidos.clear()
+            pg.goto('http://localhost:5240/' + query); pg.wait_for_selector('#pbody')
+            pg.evaluate("window.__marca = 1")                                                              # si la página se recarga, esto desaparece
+            return pg, errs, pedidos
+        def cartel(pg, ms=6000):
+            try: pg.wait_for_selector('#dlgback.open', timeout=ms); return True
+            except Exception: return False
+        def hay_guardado(pg): return 'et:/:map-v1' in pg.evaluate("caches.keys()")
+        def cuadro(pg):
+            try: pg.wait_for_function("document.activeElement && document.activeElement.id", timeout=1500)   # la app pone el foco 40 ms después de abrir el cuadro
+            except Exception: pass
+            return pg.evaluate("""() => ({ titulo: (document.querySelector('#dlg h3') || {}).textContent, botones: [...document.querySelectorAll('#dlg .dlgbtns button')].map(b => b.textContent.trim()),
+                                          foco: document.activeElement && document.activeElement.id })""")
+        def contestar(pg, como):
+            if como == 'cancelar': pg.click('#dlgNo')
+            elif como == 'esc': pg.keyboard.press('Escape')
+            elif como == 'afuera': pg.mouse.click(4, 4)          # el cuadro está centrado: la esquina es la capa de atrás
+            else: pg.click('#dlgYes')
+        COMO = {'cancelar': 'Cancelar', 'esc': 'Esc', 'afuera': 'tocar afuera', 'aceptar': 'aceptar'}
+
+        @sec(f'{tag} · ?nosw pide confirmación')
+        def _():
+            for como in ('cancelar', 'esc', 'afuera', 'aceptar'):
+                nom = f'{tag} · ?nosw ({COMO[como]})'
+                pg, errs, _p = con_enlace('?nosw&zz=1')
+                hay = cartel(pg)
+                chk(hay, f'{nom}: aparece un cuadro que pregunta antes de hacer nada')
+                if hay:
+                    c = cuadro(pg)
+                    chk(c['titulo'] == '¿Restablecer lo guardado?' and c['botones'] == ['Cancelar', 'Restablecer'], f'{nom}: dice qué se va a hacer y ofrece Cancelar / Restablecer', c)
+                    chk(c['foco'] == 'dlgNo', f'{nom}: el foco queda en «Cancelar» (un Enter distraído no borra nada)', c)
+                pg.wait_for_timeout(1500)
+                chk(hay_guardado(pg) and pg.evaluate("window.__marca === 1"), f'{nom}: mientras no contestás, lo guardado sigue ahí y la página no se recargó', [hay_guardado(pg), pg.evaluate("String(window.__marca)")])
+                if hay: contestar(pg, como)
+                if como != 'aceptar':
+                    pg.wait_for_timeout(2500)
+                    chk(not pg.evaluate("document.querySelector('#dlgback').classList.contains('open')"), f'{nom}: el cuadro se cierra')
+                    chk(hay_guardado(pg) and pg.evaluate("window.__marca === 1"), f'{nom}: no se borró nada y no se recargó', [hay_guardado(pg), pg.evaluate("String(window.__marca)")])
+                    chk('nosw' not in pg.url and 'zz=1' in pg.url, f'{nom}: la dirección queda sin «nosw» y conserva lo demás', pg.url)
+                    pg.reload(); pg.wait_for_selector('#pbody')
+                    chk(not cartel(pg, 1800) and hay_guardado(pg), f'{nom}: al recargar no vuelve a preguntar y lo guardado sigue', pg.url)
+                else:
+                    try: pg.wait_for_function("!location.search.includes('nosw')", timeout=10000); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(1200)
+                    except Exception as e: FAIL(f'{nom}: no se recargó sin «nosw»: ' + str(e).strip().splitlines()[0][:150])
+                    chk(not hay_guardado(pg), f'{nom}: ahora sí se borró lo guardado', pg.evaluate("caches.keys()"))
+                    chk('nosw' not in pg.url and 'zz=1' in pg.url, f'{nom}: la dirección queda sin «nosw» y conserva lo demás', pg.url)
+                    chk(not cartel(pg, 1500), f'{nom}: la app recargada no vuelve a preguntar')
+                chk(not errs, f'{nom}: sin errores de página', errs[:2])
+                pg.context.close()
+
+        @sec(f'{tag} · ?revisar pide confirmación')
+        def _():
+            for como in ('cancelar', 'esc', 'afuera', 'aceptar'):
+                nom = f'{tag} · ?revisar ({COMO[como]})'
+                pg, errs, pedidos = con_enlace('?revisar=roma&zz=1')
+                hay = cartel(pg)
+                chk(hay, f'{nom}: aparece un cuadro que pregunta antes de hacer nada')
+                if hay:
+                    c = cuadro(pg)
+                    chk(c['titulo'] == '¿Revisar las caminatas?' and c['botones'] == ['Cancelar', 'Revisar caminatas'], f'{nom}: dice qué se va a hacer y ofrece Cancelar / Revisar caminatas', c)
+                    chk(c['foco'] == 'dlgNo', f'{nom}: el foco queda en «Cancelar»', c)
+                pg.wait_for_timeout(2500)
+                chk(not pedidos and pg.locator('#audit').count() == 0, f'{nom}: mientras no contestás no se pide ninguna ruta y no se abre la revisión', [pedidos[:2], pg.locator('#audit').count()])
+                if hay: contestar(pg, como)
+                if como != 'aceptar':
+                    pg.wait_for_timeout(3500)
+                    chk(not pg.evaluate("document.querySelector('#dlgback').classList.contains('open')"), f'{nom}: el cuadro se cierra')
+                    chk(not pedidos and pg.locator('#audit').count() == 0, f'{nom}: no se pidió ninguna ruta ni se abrió la revisión', [pedidos[:2], pg.locator('#audit').count()])
+                    chk('revisar' not in pg.url and 'zz=1' in pg.url, f'{nom}: la dirección queda sin «revisar» y conserva lo demás', pg.url)
+                    pg.reload(); pg.wait_for_selector('#pbody')
+                    chk(not cartel(pg, 1800) and pg.locator('#audit').count() == 0, f'{nom}: al recargar no vuelve a preguntar ni a revisar', pg.url)
+                else:
+                    try: pg.wait_for_selector('#audit', timeout=10000)
+                    except Exception: pass
+                    chk(pg.locator('#audit').count() == 1, f'{nom}: recién ahora se abre la revisión')
+                    t0 = 0
+                    while not pedidos and t0 < 8000: pg.wait_for_timeout(250); t0 += 250
+                    chk(len(pedidos) > 0, f'{nom}: …y se empiezan a pedir las rutas', len(pedidos))
+                    chk(pg.evaluate("[...document.querySelectorAll('#auditlist h3')].map(h => h.textContent)") == ['Roma'], f'{nom}: revisa solo la ciudad que dice el enlace', pg.evaluate("[...document.querySelectorAll('#auditlist h3')].map(h => h.textContent)"))
+                    chk('revisar' not in pg.url and 'zz=1' in pg.url, f'{nom}: la dirección queda sin «revisar» y conserva lo demás', pg.url)
+                chk(not errs, f'{nom}: sin errores de página', errs[:2])
+                pg.context.close()
     b.close()

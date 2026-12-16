@@ -1849,6 +1849,9 @@ function closeDialog(ans) {
   if (f) f();
 }
 const dialogOpen = () => $('#dlgback').classList.contains('open');
+// v58.17 (A6): pregunta y devuelve una promesa: true si la persona acepta; false si elige «no», cierra con la ✕, con Esc o toca afuera.
+// La usan los enlaces que hacen cosas (?nosw, ?revisar): sin un «sí» claro no pasa nada.
+const preguntar = o => new Promise(res => openDialog({ ...o, onYes: () => res(true), onNo: () => res(false), onDismiss: () => res(false) }));
 
 // v58.2 · «Priorizar lo gratuito» → «¿Incluir visitas exteriores?» (lugares con entrada paga que se ven y se recorren desde afuera, sin pagar)
 function wizFreeNote() {
@@ -4310,9 +4313,9 @@ function backFromMap() {
 /* ---------------- revisión de caminatas (abrir la app con ?revisar) ----------------
    Pide la ruta a pie de cada caminata de todas las ciudades con el servicio real y muestra cuáles están bien,
    cuáles la app tuvo que corregir sola (volvían sobre sus pasos) y cuáles siguen con problemas. */
-async function openAudit() {
-  // ?revisar=roma,londres revisa solo esas ciudades (por id o por nombre); ?revisar solo, todas
-  const want = (new URLSearchParams(location.search).get('revisar') || '').split(',').map(x => norm(x.trim())).filter(Boolean);
+async function openAudit(param) {
+  // ?revisar=roma,londres revisa solo esas ciudades (por id o por nombre); ?revisar solo, todas (param es lo que vino después del «=»)
+  const want = String(param || '').split(',').map(x => norm(x.trim())).filter(Boolean);
   const CS = CITIES.filter(c => c.ready && (!want.length || want.includes(c.id) || want.includes(norm(c.name))));
   await prepareState({ trip: { legs: CS.map(c => ({ city: c.id })) } });   // v58.8: la revisión mira las caminatas de todas esas ciudades: se bajan primero
   const list = CS.flatMap(c => cityItems(c.id).filter(it => it.path && !it.virtual).map(it => ({ c, it, pts: ptsOf(it) })));
@@ -4385,12 +4388,25 @@ refresh({ fit: S.assign.length > 0 });
 if (arranque.failed.length) setTimeout(() => cityFail(arranque.failed, reloadCities), 700);
 else if (arranque.unknown.length) setTimeout(unknownNotice, 700);
 completeOrphans();
-if (/[?&]revisar\b/.test(location.search)) setTimeout(openAudit, 600);
+// v58.17 (A6): ?revisar pide la ruta a pie de cada caminata al servicio de rutas y gasta del cupo diario que compartimos entre todos: un enlace no puede hacerlo solo.
+// Se pregunta primero; con «Cancelar», la ✕, Esc o tocando afuera no se pide nada. En cualquier caso la dirección queda sin «revisar» (no pregunta de nuevo al recargar).
+if (/[?&]revisar\b/.test(location.search)) {
+  const cuales = new URLSearchParams(location.search).get('revisar');
+  setTimeout(async () => {
+    const si = await preguntar({ icon: ic('search', 26), danger: true, title: '¿Revisar las caminatas?',
+      text: 'Este enlace pide la ruta a pie de cada caminata de las ciudades, una por una. Tarda varios minutos y gasta del cupo diario de rutas que compartimos entre todos. Si no lo pediste vos, tocá «Cancelar».',
+      yes: 'Revisar caminatas', no: 'Cancelar' });
+    const u = new URL(location.href); u.searchParams.delete('revisar'); history.replaceState(null, '', u.pathname + u.search + u.hash);
+    if (si) openAudit(cuales);
+  }, 600);
+}
 // Si el teléfono no puede guardar (sin lugar, navegación privada…), se avisa: nunca se hace de cuenta que quedó guardado
 let lastSaveWarn = 0;
 onSaveState(un => { const b = $('#savebar'); if (b) b.classList.toggle('show', un); });
 onSaveFail(() => { if (Date.now() - lastSaveWarn < 15000) return; lastSaveWarn = Date.now(); toast('No pude guardar: el dispositivo no tiene lugar. Liberá espacio o hacé una copia de seguridad (Ajustes → Aplicación).', 7000); });
-initOffline();
+// v58.17 (A6): ?nosw borra todo lo guardado para usar sin conexión: antes se pregunta (mismo cartel que «Restablecer» de Ajustes)
+initOffline({ confirmar: () => preguntar({ icon: ic('refresh-cw', 26), danger: true, title: '¿Restablecer lo guardado?',
+  text: 'Este enlace pide borrar todo lo guardado para usar sin conexión y volver a prepararlo. Tus viajes no se tocan. Si no lo pediste vos, tocá «Cancelar».', yes: 'Restablecer', no: 'Cancelar' }) });
 warmCities([...new Set([...loadedIds(), ...tripEntries().flatMap(en => stateCities(tripState(en.id) || {}))])]);   // v58.8: las ciudades que están en uso y las de todos tus viajes quedan guardadas para abrirlas sin internet
 // Cuenta: si quien ingresó o salió cambia (otra pestaña, sesión vencida o cerrada), la pantalla se actualiza
 auth.onChange(() => { renderBadges(); if (UI.tab === 'profile' || UI.tab === 'settings') renderPanel(); });

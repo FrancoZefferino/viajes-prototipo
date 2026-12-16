@@ -3,7 +3,7 @@
 // El service worker (public/sw.js) guarda la app y lo que ya miraste. Acá se registra y se muestra cómo está.
 // Todo lo que se toca (registro y cachés) es SOLO de esta app: el registro de la ruta donde vive y los cachés que llevan esa ruta
 // en el nombre («et:/ruta/:…»). Otra app en el mismo dominio no se ve afectada.
-// Escape: abrir la app con ?nosw borra lo guardado de esta app y la vuelve a instalar desde cero (por si algo quedara trabado).
+// Escape: abrir la app con ?nosw borra lo guardado de esta app y la vuelve a instalar desde cero (por si algo quedara trabado), pero solo si la persona lo confirma.
 // =====================================================================
 import { APP_VERSION } from '../version.js';
 
@@ -40,14 +40,23 @@ export async function resetOffline() {
     }
   } catch (e) { /* nada */ }
 }
-export function initOffline() {
+// La dirección actual sin un parámetro (se conservan los demás y el «#»)
+const sinParametro = nombre => { const u = new URL(location.href); u.searchParams.delete(nombre); return u.pathname + u.search + u.hash; };
+// v58.17 (A6): «?nosw» borra todo lo guardado, y un enlace cualquiera no puede hacerlo solo: antes se pregunta. confirmar() devuelve una promesa que
+// vale true únicamente si la persona acepta. Si no acepta (o cierra el cuadro), si no hay quien pregunte o si preguntar falla, no se toca nada:
+// la dirección queda sin «nosw» (así no pregunta de nuevo al recargar) y la app se registra como en cualquier carga.
+export function initOffline({ confirmar } = {}) {
   if (!offlineSupported()) return;
-  if (/[?&]nosw\b/.test(location.search)) {
-    resetOffline().then(() => { const u = new URL(location.href); u.searchParams.delete('nosw'); location.replace(u.pathname + u.search + u.hash); });
-    return;
-  }
-  const go = () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
-  if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+  const registrar = () => {
+    const go = () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+    if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+  };
+  if (!/[?&]nosw\b/.test(location.search)) return registrar();
+  Promise.resolve().then(() => confirmar()).catch(() => false).then(si => {
+    if (si === true) return resetOffline().then(() => location.replace(sinParametro('nosw')));   // aceptó: se restablece y se recarga (al recargar se vuelve a registrar)
+    history.replaceState(null, '', sinParametro('nosw'));
+    registrar();
+  });
 }
 // Cómo está lo guardado: { supported, ready, state, map, files, tiles, photos, bytes }
 //   state: 'listo' | 'sin-sw' | 'instalando' | 'sin-control' | 'otra-version' | 'incompleto' | 'sin-respuesta'

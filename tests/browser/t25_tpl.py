@@ -138,7 +138,10 @@ with sync_playwright() as p:
     chk(waitfor(pg, "navigator.serviceWorker.getRegistrations().then(r=>r.length>0)"), 'Se vuelve a instalar al abrir con conexión')
     pg.evaluate("fetch('http://localhost:5244/7/7/7.pbf').then(r=>r.text())"); pg.wait_for_timeout(400)
     chk(count(pg,'et:/:map-v1') >= 1, '?nosw: (antes) hay mapa guardado', count(pg,'et:/:map-v1'))
-    pg.goto('http://localhost:5241/?nosw'); pg.wait_for_timeout(3500)
+    # v58.17 (A6): ?nosw ya no borra solo: pregunta primero, y recién al aceptar restablece
+    pg.goto('http://localhost:5241/?nosw'); pg.wait_for_selector('#dlgYes'); pg.wait_for_timeout(1500)
+    chk(count(pg,'et:/:map-v1') >= 1, '?nosw: mientras no aceptás, lo guardado sigue ahí', count(pg,'et:/:map-v1'))
+    pg.click('#dlgYes'); pg.wait_for_timeout(3500)
     chk('nosw' not in pg.url, '?nosw: la dirección queda limpia', pg.url)
     chk(count(pg,'et:/:map-v1') == 0 and count(pg,'et:/:img-v1') == 0, '?nosw: borra lo guardado (mapa y fotos)', (count(pg,'et:/:map-v1'), count(pg,'et:/:img-v1')))
     chk(waitfor(pg, "caches.keys().then(k=>k.some(x=>x.startsWith('et:/:shell-')))", 15), '?nosw: la app se instala de nuevo desde cero')
