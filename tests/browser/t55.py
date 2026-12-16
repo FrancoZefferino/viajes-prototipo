@@ -118,7 +118,8 @@ with sync_playwright() as p:
             chk('Personalizá tu experiencia' in t, f'{tag}: «Generar itinerario inteligente» por primera vez abre «Personalizá tu experiencia»', t[:120])
             hs = pg.evaluate("[...document.querySelectorAll('#pfform .ph3')].map(e => e.innerText.trim())")
             chk(hs == PREFS, f'{tag}: …con el mismo orden y los mismos nombres', hs)
-            chk('menú' not in t and 'tu perfil' in t, f'{tag}: …y ya no manda al «menú ≡»: dice que se cambia desde tu perfil', t[:260])
+            # v58.15: el texto dice dónde se cambia ahora (Ajustes → Cuenta → Preferencias de viaje), no «desde tu perfil, en la «F»»
+            chk('menú' not in t and 'Ajustes → Cuenta → Preferencias de viaje' in t, f'{tag}: …y ya no manda al «menú ≡»: dice que se cambia desde Ajustes → Cuenta → Preferencias de viaje', t[:260])
             pg.click('#modal button:has-text("Continuar")'); wait_ui(pg, 500)
             t = sheet_text(pg)
             chk('Preferencia de caminata:' in t and 'Capacidad para caminar' not in t, f'{tag}: …y la nota del asistente dice «Preferencia de caminata»', t[:300])
@@ -533,16 +534,32 @@ with sync_playwright() as p:
                 chk(chip and all(otro['nombre'] in c for c in chip), f"{tag}: tocar el globo de {otro['nombre']} lleva el mapa a esa ciudad (el botón de ciudad la nombra)", chip)
                 chk(pines(pg) > 5, f'{tag}: …y salen los pines de esa ciudad', pines(pg))
                 chk(otro['nombre'] not in [g['nombre'] for g in globos(pg)], f"{tag}: …y su globo se esconde mientras la mirás de cerca")
-                # con el teclado: se llega a un globo con Tab, se ve dónde está el foco y Enter abre su ciudad
+                # con el teclado: se llega a un globo con Tab (a uno de OTRA ciudad que la abierta), se ve dónde está el foco, Enter abre su ciudad y el foco no se pierde
                 alejar(pg, 6)
-                pg.focus('#map canvas'); pg.keyboard.press('Tab'); pg.wait_for_timeout(200)
-                foco = pg.evaluate("""(() => { const a = document.activeElement; if (!a || !a.classList.contains('cg')) return null; const s = getComputedStyle(a); return { id: a.dataset.city, nombre: a.querySelector('b').innerText.trim(), estilo: s.outlineStyle, ancho: parseFloat(s.outlineWidth) }; })()""")
-                chk(foco is not None, f'{tag}: con el teclado (Tab desde el mapa) se llega a un globo', foco)
+                pg.focus('#map canvas'); foco = None
+                for _ in range(8):
+                    pg.keyboard.press('Tab'); pg.wait_for_timeout(120)
+                    foco = pg.evaluate("""(() => { const a = document.activeElement; if (!a || !a.classList.contains('cg')) return null; const s = getComputedStyle(a); return { id: a.dataset.city, nombre: a.querySelector('b').innerText.trim(), estilo: s.outlineStyle, ancho: parseFloat(s.outlineWidth) }; })()""")
+                    if foco and foco['id'] != otro['id']: break
+                chk(foco is not None and foco['id'] != otro['id'], f'{tag}: con el teclado (Tab desde el mapa) se llega a un globo de otra ciudad que la abierta', foco)
                 chk(foco is not None and foco['estilo'] != 'none' and foco['ancho'] >= 2, f'{tag}: …y se ve dónde está el foco (contorno)', foco)
                 if foco:
                     pg.keyboard.press('Enter'); pg.wait_for_timeout(3500)
                     chip2 = pg.evaluate(CHIP)
-                    chk(chip2 and all(foco['nombre'] in c for c in chip2), f"{tag}: …y Enter abre la ciudad del globo ({foco['nombre']})", chip2)
+                    chk(chip2 and all(foco['nombre'] in c for c in chip2) and not any(otro['nombre'] in c for c in chip2), f"{tag}: …y Enter abre la ciudad del globo ({foco['nombre']})", chip2)
+                    activo = pg.evaluate("document.activeElement ? document.activeElement.tagName : null")
+                    chk(activo == 'CANVAS', f'{tag}: …y el foco no se pierde cuando el globo se esconde (queda en el mapa)', activo)
+                # los botones del mapa (+, −, ubicación) van por encima de los globos: con un globo justo debajo del «−», el toque tiene que llegar al botón
+                alejar(pg, 6)
+                pos = pg.evaluate("""(() => { const b = document.querySelector('.maplibregl-ctrl-zoom-out'); if (!b) return null; const r = b.getBoundingClientRect(); return { bx: (r.left + r.right) / 2, by: (r.top + r.bottom) / 2 }; })()""")
+                gl = pg.evaluate("""(() => { const vw = innerWidth, vh = innerHeight; return [...document.querySelectorAll('#map .cg')].map(e => { const r = e.getBoundingClientRect(), x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2, t = document.elementFromPoint(x, y); return { id: e.dataset.city, x, y, libre: !!(t && t.closest('.cg') === e), d: Math.hypot(x - vw / 2, y - vh / 2) }; }).filter(c => c.libre).sort((a, b) => a.d - b.d); })()""")
+                chk(bool(pos) and len(gl) > 0, f'{tag}: …hay un globo para llevar debajo del botón «−» del mapa', (pos, len(gl)))
+                if pos and gl:
+                    pg.mouse.move(gl[0]['x'], gl[0]['y']); pg.mouse.down(); pg.mouse.move(pos['bx'], pos['by'], steps=10); pg.wait_for_timeout(300)
+                    res = pg.evaluate("""(p) => { const t = document.elementFromPoint(p.bx, p.by); const cubre = [...document.querySelectorAll('#map .cg')].some(e => { const r = e.getBoundingClientRect(); return r.left <= p.bx && p.bx <= r.right && r.top <= p.by && p.by <= r.bottom; }); return { cubre, boton: !!(t && t.closest('.maplibregl-ctrl-zoom-out')), globo: !!(t && t.closest('.cg')) }; }""", pos)
+                    pg.mouse.up(); pg.wait_for_timeout(500)
+                    chk(res['cubre'], f'{tag}: …y un globo quedó justo debajo del botón «−» (la prueba es de verdad)', res)
+                    chk(res['boton'] and not res['globo'], f'{tag}: …y el botón «−» sigue por encima del globo (el toque llega al botón, no al globo)', res)
             chk(not [e for e in errs if 'PAGEERR' in e], f'{tag}: sin errores de página', errs[:2])
             pg.context.close()
 

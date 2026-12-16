@@ -67,6 +67,10 @@ def modal_open(pg): return pg.evaluate("document.querySelector('#modal').classLi
 def vis(pg, sel): return pg.evaluate("s => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(), c = getComputedStyle(e); return c.display !== 'none' && c.visibility !== 'hidden' && r.width > 0 && r.height > 0; }", sel)
 def logged(pg): return pg.evaluate("(() => { try { const j = JSON.parse(localStorage.getItem('belanco-auth-v1') || 'null'); return j && j.user ? j.user.email : null; } catch (e) { return 'ROTO'; } })()")
 def wait_ui(pg, ms=120): pg.wait_for_timeout(ms)
+def sub(pg, k):
+    """v58.15: desde la primera pantalla de Ajustes, entra al tema k (cuenta, app, moneda o ayuda). La fila «Mi cuenta» está dentro de «Cuenta»."""
+    pg.click(f'#pbody [data-sub={k}]'); pg.wait_for_timeout(350)
+def atras(pg): pg.click('#pbody .pagehead.back .backbtn'); pg.wait_for_timeout(350)
 def goto_guest(pg):
     pg.goto('http://localhost:5240/'); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(900)
 def sheet_text(pg): return pg.evaluate("document.querySelector('#modal').innerText")
@@ -138,14 +142,20 @@ with sync_playwright() as p:
             nav = '.bnav [data-tab=settings]' if mobile else '.tabs [data-tab=settings]'
             pg.click(nav); wait_ui(pg, 450)
             chk(not modal_open(pg) and pg.evaluate("document.querySelector('[data-tab=settings].active') !== null"), f'{tag}: el botón «Ajustes» de la barra abre Ajustes, sin pantalla de ingreso')
-            chk(pg.evaluate("document.querySelector('#pbody [data-row=account]').innerText").count('Sin cuenta') >= 1, f'{tag}: …y la fila «Mi cuenta» dice «Sin cuenta»')
+            sub(pg, 'cuenta')      # v58.15: «Mi cuenta» está dentro de Ajustes → Cuenta
+            chk(pg.evaluate("document.querySelector('#pbody [data-row=account]').innerText").count('Sin cuenta') >= 1, f'{tag}: …y en Ajustes → Cuenta la fila «Mi cuenta» dice «Sin cuenta»')
             pg.click('#pbody [data-row=account]'); pg.wait_for_selector('#modal.authsheet.open', timeout=4000); wait_ui(pg, 250)
             bottom = pg.evaluate("document.querySelector('#modal').innerHTML")
             chk(top == bottom, f'{tag}: la fila «Mi cuenta» de Ajustes abre exactamente la misma pantalla de ingreso que la «F» de arriba', (len(top), len(bottom)))
             chk(pg.evaluate("document.querySelector('[data-tab=settings].active') !== null"), f'{tag}: …y Ajustes queda como sección activa debajo')
             pg.keyboard.press('Escape'); wait_ui(pg, 350)
             chk(not modal_open(pg), f'{tag}: Esc la cierra')
-            chk(all(x in pg.evaluate("document.querySelector('#pbody').innerText") for x in ('Ajustes', 'Copia de seguridad', 'Política de privacidad')), f'{tag}: al cerrarla, el invitado puede usar Ajustes (copia de seguridad, páginas legales)')
+            # v58.15: Ajustes tiene dos niveles: se vuelve a la primera pantalla y se entra a Aplicación y a Ayuda e información
+            atras(pg); t_ini = pg.evaluate("document.querySelector('#pbody .pagehead h2').innerText.trim()")
+            sub(pg, 'app'); t_app = pg.evaluate("document.querySelector('#pbody').innerText"); atras(pg)
+            sub(pg, 'ayuda'); t_ayu = pg.evaluate("document.querySelector('#pbody').innerText"); atras(pg)
+            chk(t_ini == 'Ajustes' and all(x in t_app + t_ayu for x in ('Copia de seguridad', 'Política de privacidad')), f'{tag}: al cerrarla, el invitado puede usar Ajustes (copia de seguridad, páginas legales)', (t_ini, (t_app + t_ayu)[:200]))
+            sub(pg, 'cuenta')
             pg.click('#pbody [data-row=account]'); pg.wait_for_selector('#modal.authsheet.open', timeout=4000)
             chk('Ingresá a Belanco' in sheet_text(pg), f'{tag}: la fila «Mi cuenta» vuelve a abrir la misma pantalla')
             pg.click('#mback', position={'x': 5, 'y': 5}); wait_ui(pg, 350)
@@ -198,6 +208,7 @@ with sync_playwright() as p:
         chk('solo en este dispositivo' in card, f'{tag}: …y dice la verdad: por ahora los viajes viven solo en este dispositivo', card)
         # v58.14: el nombre ya no se repite en una fila «Cuenta» de Perfil: en Ajustes, «Mi cuenta» dice quién sos
         nav = pg.evaluate("document.querySelector('.bnav [data-tab=settings]').click(), 1"); wait_ui(pg, 300)
+        sub(pg, 'cuenta')      # v58.15: «Mi cuenta» está dentro de Ajustes → Cuenta
         chk(not modal_open(pg) and 'Ana Pérez' in pg.evaluate("document.querySelector('#pbody [data-row=account]').innerText"), f'{tag}: con sesión, el botón «Ajustes» de la barra no abre la pantalla de ingreso, y la fila «Mi cuenta» muestra a Ana')
         # lo que queda en el dispositivo
         d = dump(pg)
@@ -274,6 +285,7 @@ with sync_playwright() as p:
         chk(logged(pg) is None, f'{tag}: «Cerrar sesión»: no queda sesión en el dispositivo')
         chk(pg.evaluate("document.querySelector('[data-acct]')") is None and 'Tu perfil de viaje' in pg.evaluate("document.querySelector('#pbody').innerText"), f'{tag}: Perfil vuelve al estado de invitado (sin la tarjeta de la cuenta)')
         pg.evaluate("App.tab('settings')"); wait_ui(pg, 300)      # v58.14: lo de «Sin cuenta» se ve ahora en la fila «Mi cuenta» de Ajustes
+        sub(pg, 'cuenta')      # v58.15: …que está dentro de Ajustes → Cuenta
         chk('Sin cuenta' in pg.evaluate("document.querySelector('#pbody [data-row=account]').innerText"), f'{tag}: …y en Ajustes la fila «Mi cuenta» dice «Sin cuenta»')
         chk(json.dumps(S(pg), sort_keys=True) == trips_before, f'{tag}: …y el viaje del dispositivo sigue igual')
         lo = [l for l in fake.calls('/auth/v1') if l['path'].endswith('/logout')]
@@ -457,6 +469,7 @@ with sync_playwright() as p:
         pg.evaluate("App.acctInfo()"); wait_ui(pg, 300)
         chk(pg.evaluate("window.__xss") == 0 and pg.evaluate("document.querySelectorAll('#modal [data-acct] img').length") == 0, f'{tag}: tampoco en la ventana «Cuenta»')
         pg.evaluate("App.close()"); pg.evaluate("App.tab('settings')"); wait_ui(pg, 400)      # v58.14: la fila «Mi cuenta» de Ajustes también muestra el nombre
+        sub(pg, 'cuenta')      # v58.15: …y está dentro de Ajustes → Cuenta
         chk(pg.evaluate("window.__xss") == 0 and pg.evaluate("document.querySelectorAll('#pbody [data-row=account] img').length") == 0 and '<img src=x' in pg.evaluate("document.querySelector('#pbody [data-row=account]').innerText"), f'{tag}: ni en la fila «Mi cuenta» de Ajustes (se ve como texto)')
         all_errs.extend(errs); pg.context.close()
 

@@ -293,7 +293,11 @@ function globoEl(g) {
   el.append(b, sp);
   return el;
 }
-function quitarGlobos() { for (const el of vivos.values()) el.remove(); vivos.clear(); }
+function soltar(el) {   // un globo que se va con el foco puesto (se usa con teclado: Tab y Enter abren la ciudad y su globo se esconde): el foco pasa al mapa en vez de perderse
+  if (document.activeElement === el && map) map.getCanvas().focus({ preventScroll: true });
+  el.remove();
+}
+function quitarGlobos() { for (const el of vivos.values()) soltar(el); vivos.clear(); }
 function acomodarGlobos() {
   if (!map || !mapEl) return;
   const on = explorando();
@@ -308,7 +312,7 @@ function acomodarGlobos() {
     if (!el) { el = globoEl(g); vivos.set(g.id, el); capa().appendChild(el); }
     el.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y - 7)}px) translate(-50%, -100%)`;   // la colita (7 px) apunta al centro de la ciudad
   }
-  for (const [id, el] of vivos) if (!quedan.has(id)) { el.remove(); vivos.delete(id); }
+  for (const [id, el] of vivos) if (!quedan.has(id)) { soltar(el); vivos.delete(id); }
   mapEl.classList.toggle('zout', lista.length > 0 && z < Z_PINES);   // lejos: los pines se esconden (CSS), pero solo si hay globos que los reemplacen
 }
 
