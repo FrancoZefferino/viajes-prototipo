@@ -30,10 +30,19 @@ def cambiar(txt, id_, campo, valor):
 CAMBIADO = cambiar(cambiar(cambiar(ORIGINAL, 'r-coliseo', 'name', NOMBRE), 'r-coliseo', 'desc', DESC), 'r-coliseo', 'tip', TIP)
 CAMBIADO = cambiar(CAMBIADO, 'r-pompeya', 'label', ACCESO)
 
-def abrir(b, W, extra=None):
+# Un estilo de mapa «sucio»: la atribución de su fuente trae HTML con DOS atributos peligrosos seguidos (onload y onerror): el MapLibre 5.6.0 vendido limpia el primero y se
+# salta el segundo (GHSA-jrc7-96c5-q579, la falla CL-02 de la auditoría), así que el onerror se ejecutaría. Una capa usa esa fuente, de modo que MapLibre la da por «en uso» y su
+# control de atribución la dibuja. El mapa de la app no debe dibujarla nunca (con un solo atributo peligroso, MapLibre sí lo limpia: ese caso no prueba nada).
+ESTILO_SUCIO = json.dumps({'version': 8, 'name': 'sucio',
+    'sources': {'g': {'type': 'geojson', 'data': {'type': 'FeatureCollection', 'features': [{'type': 'Feature', 'properties': {}, 'geometry': {'type': 'Point', 'coordinates': [12.49, 41.89]}}]},
+                      'attribution': '<img src=x onload=0 onerror=window.__xss=6>Estilo sucio'}},
+    'layers': [{'id': 'bg', 'type': 'background', 'paint': {'background-color': '#e8eef1'}}, {'id': 'g', 'type': 'circle', 'source': 'g'}]})
+def abrir(b, W, estilo=None):
     mobile = W < 600
     pg, errs = mk(b, W, 844 if mobile else 800, mobile)
     pg.route('**/ciudades/roma.*.js', lambda r: r.fulfill(status=200, content_type='text/javascript', body=CAMBIADO))
+    if estilo == 'sucio': pg.route('**/tiles.openfreemap.org/**', lambda r: r.fulfill(status=200, content_type='application/json', body=ESTILO_SUCIO))
+    elif estilo == 'caido': pg.route('**/tiles.openfreemap.org/**', lambda r: r.abort())
     setup(pg, 'roma')
     return pg, errs
 def txt(pg, sel):
@@ -125,5 +134,35 @@ with sync_playwright() as p:
             chk(h.count() >= 1 and h.first.evaluate("e => e.textContent") == 'Café de la esquina & Cía', f'{tag}: el nombre del lugar propio se ve con su «&»', h.first.evaluate("e => e.textContent") if h.count() else None)
             chk(pg.evaluate("window.__xss === undefined"), f'{tag}: no se ejecutó nada con la nota', pg.evaluate("String(window.__xss)"))
             chk(not errs, f'{tag}: lugar propio · sin errores de página', errs[:2])
+            pg.context.close()
+
+        # ---------- A1 · el crédito del mapa es nuestro: texto fijo, siempre visible y sin HTML que venga del estilo ----------
+        @sec(f'{tag} · crédito del mapa')
+        def _():
+            pg, errs = abrir(b, W, estilo='sucio')
+            pg.evaluate("App.tab('map')"); pg.wait_for_timeout(1800)
+            n_attr = pg.evaluate("document.querySelectorAll('.maplibregl-ctrl-attrib').length")
+            chk(n_attr == 0, f'{tag}: no está el control de atribución de MapLibre (arma su HTML con lo que dice el estilo)', n_attr)
+            chk(pg.evaluate("window.__xss === undefined"), f'{tag}: un estilo con HTML en su atribución no ejecuta nada', pg.evaluate("String(window.__xss)"))
+            n_img = pg.evaluate("document.querySelectorAll('.maplibregl-ctrl img, .map-credit img').length")
+            chk(n_img == 0, f'{tag}: …ni dibuja ningún <img> en los controles del mapa', n_img)
+            enlaces = pg.evaluate("[...document.querySelectorAll('.map-credit a')].map(a => [a.textContent, a.getAttribute('href'), a.getAttribute('target'), a.getAttribute('rel')])")
+            chk([e[0] for e in enlaces] == ['OpenFreeMap', '© OpenMapTiles', 'Datos de OpenStreetMap'], f'{tag}: el crédito nombra a OpenFreeMap, OpenMapTiles y OpenStreetMap', enlaces)
+            chk([e[1] for e in enlaces] == ['https://openfreemap.org', 'https://www.openmaptiles.org/', 'https://www.openstreetmap.org/copyright'], f'{tag}: …con sus enlaces', enlaces)
+            chk(len(enlaces) == 3 and all(e[2] == '_blank' and 'noopener' in (e[3] or '') and 'noreferrer' in (e[3] or '') for e in enlaces), f'{tag}: …que abren en otra pestaña con rel="noopener noreferrer"', enlaces)
+            vis = pg.evaluate("""() => { const c = document.querySelector('.map-credit'); if (!c) return null; const r = c.getBoundingClientRect(); if (!r.width || !r.height) return { w: r.width, h: r.height };
+                const x = r.left + r.width / 2, y = r.top + r.height / 2, top = document.elementFromPoint(x, y);
+                return { dentro: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, libre: !!top && !!top.closest('.map-credit'), w: Math.round(r.width), h: Math.round(r.height) }; }""")
+            chk(bool(vis) and bool(vis.get('dentro')) and bool(vis.get('libre')), f'{tag}: el crédito se ve entero y no lo tapa nada', vis)
+            chk(not errs, f'{tag}: crédito · sin errores de página', errs[:2])
+            pg.context.close()
+
+        @sec(f'{tag} · crédito sin estilo')
+        def _():
+            pg, errs = abrir(b, W, estilo='caido')
+            pg.evaluate("App.tab('map')"); pg.wait_for_timeout(1800)
+            n = pg.evaluate("document.querySelectorAll('.map-credit').length")
+            vis = pg.evaluate("(() => { const c = document.querySelector('.map-credit'); return !!c && c.getClientRects().length > 0; })()")
+            chk(n == 1 and vis, f'{tag}: aunque el estilo del mapa no llegue, el crédito sigue a la vista', [n, vis])
             pg.context.close()
     b.close()
