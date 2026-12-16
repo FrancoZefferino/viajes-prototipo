@@ -1,4 +1,5 @@
 // v58.1 · Elegir país: orden por popularidad y búsqueda que muestra primero los países.
+// v58.16 · Pantalla nueva de elegir país y ciudad: banderas, países con su cuenta de ciudades, destacados, orden A–Z, el título según desde dónde se elige y la búsqueda dentro de un país.
 import { norm, coincide } from './utils.js';
 
 // De los más a los menos visitados. Es una lista fija: la app todavía no mide qué se toca, así que el orden sale de cuánta gente suele viajar
@@ -32,8 +33,31 @@ export function searchPlaces(q, countries, cities) {
   };
 }
 
-// La pregunta de arriba del selector: «¿Qué país vas a visitar?»; con un país abierto, «¿Qué ciudad de Francia vas a visitar?».
-const DE = { 'Reino Unido': 'del Reino Unido', 'Países Bajos': 'de los Países Bajos' };
-export const askText = ({ adding, country } = {}) => country
-  ? (adding ? `¿A qué ciudad ${DE[country] || 'de ' + country} vas?` : `¿Qué ciudad ${DE[country] || 'de ' + country} vas a visitar?`)
-  : (adding ? '¿A qué otro destino vas?' : '¿Qué país vas a visitar?');
+// ---- v58.16 ----
+// Bandera: el código de país de dos letras (es, it, gb…) se escribe con los símbolos regionales de Unicode (🇪🇸). Sin un código válido no hay bandera.
+// (Son emoji: no hace falta ningún archivo. En Windows se ven como las dos letras del país.)
+export const flagOf = cc => /^[a-z]{2}$/i.test(String(cc == null ? '' : cc))
+  ? [...String(cc).toLowerCase()].map(ch => String.fromCodePoint(0x1F1E6 + ch.charCodeAt(0) - 97)).join('') : '';
+
+// Los países que salen de las ciudades: { name, cc, cities (todas), ready (cuántas tienen datos) }, del más al menos visitado.
+export function countryEntries(cities) {
+  const by = new Map();
+  for (const c of cities) {
+    const e = by.get(c.country) || { name: c.country, cc: '', cities: [], ready: 0 };
+    e.cities.push(c); if (c.ready) e.ready++; if (!e.cc && c.cc) e.cc = c.cc;
+    by.set(c.country, e);
+  }
+  return orderCountries([...by.values()]);
+}
+export const countLabel = n => (n === 1 ? '1 ciudad' : `${n} ciudades`);
+// «Destinos destacados»: los primeros de la lista de más visitados que tienen ciudades listas.
+export const featuredCountries = (entries, n = 4) => orderCountries(entries.filter(e => e.ready > 0)).slice(0, n);
+// «Todos los países · A–Z»: sin mirar tildes ni mayúsculas (Bélgica va entre Austria y Bosnia).
+export const alphaCountries = entries => entries.slice().sort((a, b) => { const x = norm(a.name), y = norm(b.name); return x < y ? -1 : x > y ? 1 : 0; });
+// La pregunta de arriba de la pantalla, según desde dónde se elige la ciudad.
+export const pickTitle = ({ adding = false, explore = false } = {}) => (explore ? '¿Qué ciudad querés explorar?' : adding ? '¿A qué otro destino viajás?' : '¿A dónde viajás?');
+// Buscar dentro de la pantalla de un país: las ciudades listas de ese país cuyo nombre tiene una palabra que empieza como cada palabra escrita. Sin texto, todas, en el orden de siempre.
+export function searchCitiesIn(q, country, cities) {
+  const propias = cities.filter(c => c.ready && c.country === country), pide = palabras(q);
+  return pide.length ? propias.filter(c => pide.every(w => palabras(c.name).some(x => x.startsWith(w)))) : propias;
+}

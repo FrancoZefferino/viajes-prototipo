@@ -227,11 +227,11 @@ with sync_playwright() as p:
             chk(sin_desborde(pg), f'{tag}: no se desborda a los costados')
             if W == 390:
                 pg.click('#hero .choice'); pg.wait_for_timeout(500)
-                chk(modal_open(pg) and 'Bienvenido' in sheet_text(pg), f'{tag}: «Definir viaje» abre la elección de ciudades y fechas', sheet_text(pg)[:80])
+                chk(modal_open(pg) and '¿A dónde viajás?' in sheet_text(pg) and 'Bienvenido' not in sheet_text(pg), f'{tag}: «Definir viaje» abre la elección de destino (v58.16: «¿A dónde viajás?», sin bienvenida)', sheet_text(pg)[:80])
                 pg.evaluate("App.close()"); wait_ui(pg, 300)
                 c = pg.evaluate("(() => { const r = document.querySelector('#hero h2').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()")
                 pg.mouse.click(c[0], c[1]); pg.wait_for_timeout(500)   # tocar el título (o el fondo del recuadro) hace lo mismo, como desde la v32.1
-                chk(modal_open(pg) and 'Bienvenido' in sheet_text(pg), f'{tag}: …y tocar el título del recuadro también lo abre', sheet_text(pg)[:80])
+                chk(modal_open(pg) and '¿A dónde viajás?' in sheet_text(pg), f'{tag}: …y tocar el título del recuadro también lo abre', sheet_text(pg)[:80])
                 pick_city(pg, 'Roma', 'Italia'); pg.wait_for_timeout(300)
                 DAYS = pg.locator('.cd:not(.past):not(.empty)'); DAYS.nth(9).click(); pg.locator('.cd:not(.past):not(.empty)').nth(12).click()
                 pg.click('text=Confirmar fechas'); pg.wait_for_timeout(300)

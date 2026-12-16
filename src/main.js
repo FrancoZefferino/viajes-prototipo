@@ -25,8 +25,8 @@ import { requestRoute, setOnUpdate, routeInfo, routeStatus, retryIn, forgetFail,
 import { geocode, cleanPlace, kmBetween, searchStatus, FAR_KM } from './lib/search.js';
 import { diagText } from './lib/diag.js';
 import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, esc, distKm, clampQty, MAX_QTY } from './lib/utils.js';
-import { orderCountries, orderCities, searchPlaces, askText } from './lib/countries.js';
-import { loadPhotos, setPhotoCity, loadThumbs, thumbOf, cityPhotoOf, loadCityPhoto } from './lib/photos.js';
+import { searchPlaces, flagOf, countryEntries, countLabel, featuredCountries, alphaCountries, pickTitle, searchCitiesIn } from './lib/countries.js';
+import { loadPhotos, setPhotoCity, loadThumbs, thumbOf, cityPhotoOf, loadCityPhoto, loadCityThumbs, cityThumbOf } from './lib/photos.js';
 import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity, setMe, flyMe, mapProblem } from './map.js';
 import { putFile, getFile, urlOf, delFiles, allKeys, forgetUrls, fileAgeMs, kindOfFile, sizeTxt, MAX_MB } from './lib/attach.js';
 import { buildIcs, saveIcs } from './lib/ics.js';
@@ -1492,13 +1492,19 @@ function netBar(on) {
   if (on && was) { toast('Volviste a tener conexión'); if (UI.tab === 'home' || UI.tab === 'trip') budgetRates(); }
 }
 
+// v58.16: «¿Cómo optimizamos tu recorrido?» en Mi viaje es una tarjeta plegable: cerrada se ve el ícono, el título y una flechita; al tocarla se despliega el texto.
+// Queda como la dejaste mientras usás la app (UI.optOpen); solo esta tarjeta se pliega: las otras tarjetas explicativas (infoCard) no cambian.
+const OPT_TEXT = 'Belanco analiza distintas combinaciones de visitas, teniendo en cuenta los horarios de apertura, tus reservas y preferencias. Así reduce los desplazamientos innecesarios y te ayuda a aprovechar mejor el tiempo.';
+const optCard = () => `<div class="infocard foldcard${UI.optOpen ? ' open' : ''}" id="optcard">
+  <button class="foldhead" type="button" aria-expanded="${UI.optOpen ? 'true' : 'false'}" aria-controls="optbody" onclick="App.optToggle()"><span class="infoic">${ic('route', 20)}</span><b>¿Cómo optimizamos tu recorrido?</b>${ic('chevron-down', 20, 'foldch')}</button>
+  <div class="foldbody" id="optbody"${UI.optOpen ? '' : ' hidden'}><p>${OPT_TEXT}</p><small>Los tiempos de transporte público son estimados.</small></div></div>`;
 function renderTrip() {
   if (noTrip()) { $('#pbody').innerHTML = noTripCard('briefcase', 'Todavía no armaste tu viaje', 'Elegí tus destinos y fechas y acá vas a ver tu itinerario, día por día.'); return; }
   $('#pbody').innerHTML = `
   <div id="livebar">${liveBarHtml()}</div>
-  ${budgetMini()}
   <div id="timeline"></div>
-  ${infoCard('route', '¿Cómo optimizamos tu recorrido?', 'Belanco analiza distintas combinaciones de visitas, teniendo en cuenta los horarios de apertura, tus reservas y preferencias. Así reduce los desplazamientos innecesarios y te ayuda a aprovechar mejor el tiempo.', 'Los tiempos de transporte público son estimados.')}
+  ${budgetMini()}
+  ${optCard()}
   ${todayJourneys().length ? '' : `<p style="text-align:center"><button class="link" onclick="App.simStart()">Probar el Modo Viaje: simular que hoy es el ${esc(dlab(0))}</button></p>`}
   <p style="text-align:center"><button class="link danger" onclick="App.reset()">Eliminar este viaje</button></p>`;
   renderTimeline();
@@ -2239,87 +2245,114 @@ function pfSave() {
   toast(own.length ? `Preferencias guardadas (propias para ${own.join(' y ')})` : 'Preferencias guardadas');
 }
 
-/* --- ciudades del viaje: elegir ciudad → calendario (desde / hasta) → lista de ciudades --- */
+/* --- ciudades del viaje: elegir país y ciudad → fechas → lista de ciudades --- */
 // NT: el viaje nuevo que se está armando (todavía no reemplaza al actual). PICK: para qué se elige la ciudad.
 let NT = null, PICK = { ctx: 'new' };
 const legsFor = ctx => ctx === 'new' ? (NT ? NT.legs : []) : S.trip.legs;
-// Elegir país y ciudad: primero se ven los países (del más al menos visitado, ver lib/countries.js) y al tocar uno, sus ciudades. Con texto en el
-// buscador salen primero los países que coinciden y después las ciudades cuyo nombre coincide. Todo se hace mostrando y ocultando, sin volver a dibujar.
-let CCTRY = null;   // país abierto (null: la lista de países)
-let CADD = false;   // el selector está agregando otra ciudad a un viaje (cambia el texto de la pregunta)
-const countriesOf = () => {
-  const m = new Map();
-  for (const c of CITIES) { const e = m.get(c.country) || { name: c.country, cities: [], ready: 0 }; e.cities.push(c); if (c.ready) e.ready++; m.set(c.country, e); }
-  return orderCountries([...m.values()]);
-};
-const countryCount = e => `${e.ready} ${e.ready === 1 ? 'ciudad' : 'ciudades'}`;
-const countrySample = e => { const n = e.cities.filter(c => c.ready); return n.slice(0, 3).map(c => c.name).join(', ') + (n.length > 3 ? '…' : ''); };
-const countryTile = e => e.ready
-  ? `<button class="city ready country" data-country="${esc(e.name)}" onclick="App.cityCountry(this.dataset.country)"><b>${esc(e.name)}</b><small>${countryCount(e)}</small><span>${esc(countrySample(e))}</span></button>`
-  : `<div class="city soon"><b>${esc(e.name)}</b><span class="soonpill">Próximamente</span></div>`;
-const countryRow = e => `<button class="legrow pick" data-country="${esc(e.name)}" onclick="App.cityCountry(this.dataset.country)"><div class="grow"><b>${esc(e.name)}</b><small>${countryCount(e)} · ${esc(countrySample(e))}</small></div><span class="small">${ic('chevron-right', 14)}</span></button>`;
-const countryBar = () => `<div class="countrybar" id="countrybar" hidden><button class="link" onclick="App.cityCountry(null)">← Todos los países</button><h3 id="countryname"></h3></div>`;
-function cityShow(q) {
-  const searching = !!String(q || '').trim();
-  const hit = searching ? searchPlaces(q, countriesOf(), CITIES) : null;
-  const paises = hit && new Set(hit.countries.map(e => e.name)), ciudades = hit && new Set(hit.cities.map(c => c.id));
-  let nP = 0, nC = 0;
-  document.querySelectorAll('#countrygrid .city, #countrylist .legrow').forEach(el => {
-    const ok = searching ? paises.has(el.dataset.country) : CCTRY == null;
-    el.hidden = !ok; if (ok) nP++;
+// v58.16 · Elegir país y ciudad: una sola pantalla para armar un viaje nuevo, sumar una ciudad y explorar desde el Mapa (solo cambian el título y qué pasa al tocar la ciudad).
+// Primera pantalla: «Destinos destacados» y «Todos los países» de la A a la Z. Con texto en el buscador salen primero las ciudades y después los países (ver lib/countries.js).
+// Con un país abierto se ven sus ciudades, cada una con su foto. Al escribir se dibuja de nuevo solo la lista (el buscador no, para que no se cierre el teclado).
+let CCTRY = null;   // país abierto (null: la primera pantalla)
+let PKQ = '';       // lo escrito en el buscador
+let COUNTRIES = null;
+const countriesOf = () => COUNTRIES || (COUNTRIES = countryEntries(CITIES).filter(e => e.ready > 0));
+const pkFlag = cc => `<span class="pkflag" aria-hidden="true">${flagOf(cc)}</span>`;
+const pkTx = (name, sub) => `<span class="pktx"><b>${esc(name)}</b><small>${sub}</small></span>`;
+const countryTile = e => `<button class="pkfeat" data-country="${esc(e.name)}" onclick="App.cityCountry(this.dataset.country)">${pkFlag(e.cc)}${pkTx(e.name, countLabel(e.ready))}${ic('chevron-right', 16, 'pkch')}</button>`;
+const countryRow = (e, sub) => `<button class="pkrow" data-country="${esc(e.name)}" onclick="App.cityCountry(this.dataset.country)">${pkFlag(e.cc)}${pkTx(e.name, sub || countLabel(e.ready))}${ic('chevron-right', 16, 'pkch')}</button>`;
+// La miniatura de una ciudad: el ícono del mapa y, encima, su foto cuando ya se conoce (si no carga, se ve el ícono)
+const thumbNow = id => cityThumbOf(getCity(id));   // la foto guardada, si vale para los títulos de hoy de esa ciudad
+const thumbHtml = id => { const u = thumbNow(id); return `<span class="pkthumb" data-id="${esc(id)}">${ic('map-pin', 22)}${u ? `<img src="${esc(u)}" alt="" decoding="async" onerror="this.remove()">` : ''}</span>`; };
+function paintCityThumbs() {
+  document.querySelectorAll('#modal .pkthumb[data-id]').forEach(el => {
+    const u = thumbNow(el.dataset.id);
+    if (u && !el.querySelector('img')) { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.onerror = () => im.remove(); im.src = u; el.appendChild(im); }
   });
-  document.querySelectorAll('#citygrid .city, #citylist .legrow').forEach(el => {
-    const ok = searching ? ciudades.has(el.dataset.id) : CCTRY != null && el.dataset.c === CCTRY;
-    el.hidden = !ok; if (ok) nC++;
-  });
-  document.querySelectorAll('#countrygrid, #countrylist').forEach(el => { el.hidden = !searching && CCTRY != null; });
-  const bar = $('#countrybar'); if (bar) { bar.hidden = searching || CCTRY == null; const h = $('#countryname'); if (h) h.textContent = CCTRY || ''; }
-  const both = searching && nP > 0 && nC > 0;   // los títulos «Países» y «Ciudades» solo hacen falta si hay de las dos
-  ['#hd_countries', '#hd_cities'].forEach(id => { const el = $(id); if (el) el.hidden = !both; });
-  const ask = $('#cityask'); if (ask) ask.textContent = askText({ adding: CADD, country: !searching && CCTRY ? CCTRY : null });
-  const e = $('#cityempty'); if (e) e.hidden = !(searching && nP + nC === 0);
+  pkCredit();
 }
-// Con muchas ciudades (63 desde la v57.1) se agrega un buscador por nombre o país.
-const citySearchBox = () => CITIES.filter(c => c.ready).length > 12
-  ? `<div class="search" style="margin-top:8px"><input id="citysearch" type="search" placeholder="Buscar país o ciudad…" autocomplete="off" autocapitalize="off" aria-label="Buscar país o ciudad" oninput="App.cityFind(this.value)"></div>` : '';
-function openCityPicker(first, ctx = 'new', keepCountry = false) {
-  PICK = { ctx, first };
-  if (!keepCountry) CCTRY = null;
-  if (ctx === 'new' && !NT) NT = { legs: [], first };
+// Las fotos de las ciudades salen de Wikimedia Commons: donde se muestran, se dice (igual que en la foto grande de cada ciudad y de cada lugar)
+function pkCredit() {
+  const el = $('#pkcredit'); if (!el) return;
+  const e = CCTRY && countriesOf().find(c => c.name === CCTRY);
+  el.innerHTML = e && e.cities.some(c => c.ready && cityThumbOf(c)) ? '<p class="pkcredit">Fotos: Wikimedia Commons</p>' : '';
+}
+const wantThumbs = list => { const falta = list.filter(c => cityThumbOf(c) === undefined); if (falta.length) loadCityThumbs(falta).then(paintCityThumbs); };
+// Una ciudad de la lista: en la pantalla de un país lleva su foto; entre los resultados de la búsqueda, un pin. Al explorar, la que está en el mapa dice «En el mapa».
+const cityRow = (c, photo) => {
+  const here = PICK.explore && c.id === S.trip.city;
+  return `<button class="pkcity${here ? ' on' : ''}" data-id="${esc(c.id)}" onclick="App.${PICK.explore ? 'exploreCity' : 'pickCity'}('${c.id}')">${photo ? thumbHtml(c.id) : `<span class="pkpin">${ic('map-pin', 20)}</span>`}${pkTx(c.name, `${pkFlag(c.cc)} ${esc(c.country)}`)}${here ? '<span class="pkon">En el mapa</span>' : ic('chevron-right', 16, 'pkch')}</button>`;
+};
+function pkTopHtml() {
+  if (CCTRY) {
+    const e = countriesOf().find(x => x.name === CCTRY);
+    return `<div class="countrybar" id="countrybar"><button class="link" onclick="App.cityCountry(null)">← Todos los países</button><div class="pkcountry">${pkFlag(e ? e.cc : '')}<h2 id="countryname" tabindex="-1">${esc(CCTRY)}</h2></div></div>`;
+  }
   const hasTrip = S.assign.length || S.tickets.length;
-  const adding = ctx === 'trip' || (NT && NT.legs.length);
-  CADD = !!adding;
-  openModal(`${first && !adding ? `<img class="welcomelogo" src="logo-512.jpg" alt="Belanco">` : ''}<h2>${first && !adding ? '¡Bienvenido a Belanco!' : adding ? 'Agregar otra ciudad' : 'Nuevo viaje'}</h2>
-    <p class="small">${first && !adding ? 'Armá tu viaje sobre un mapa: marcás los lugares, elegís el día y la app ordena cada jornada para que no pierdas tiempo yendo y viniendo.' : adding ? 'Elegí la ciudad y después sus fechas en el calendario.' : 'Elegí la ciudad y después las fechas. Después podés sumar más ciudades.'}</p>
-    <div class="ask" id="cityask" style="margin-top:6px">${askText({ adding })}</div>
-    ${hasTrip && !first && ctx === 'new' && !adding ? `<div class="flag free">${ic('info')} Tu viaje actual queda guardado en Ajustes → Cuenta → Mis viajes.</div>` : ''}
-    ${citySearchBox()}
-    ${countryBar()}
-    <h4 class="grouphead" id="hd_countries" hidden>Países</h4>
-    <div class="citygrid" id="countrygrid">${countriesOf().map(countryTile).join('')}</div>
-    <h4 class="grouphead" id="hd_cities" hidden>Ciudades</h4>
-    <div class="citygrid" id="citygrid">${orderCities(CITIES).map(c => c.ready
-      ? `<button class="city ready" hidden data-c="${esc(c.country)}" data-id="${c.id}" onclick="App.pickCity('${c.id}')"><b>${c.name}</b><small>${c.country}</small><span>${c.blurb}</span></button>`
-      : `<div class="city soon" hidden data-c="${esc(c.country)}" data-id="${c.id}"><b>${c.name}</b><small>${c.country}</small><span class="soonpill">Próximamente</span></div>`).join('')}</div>
-    <p class="small cityempty" id="cityempty" hidden>No encontramos ese país ni esa ciudad. Probá con otro nombre.</p>
-    ${adding && ctx === 'new' ? `<p style="margin-bottom:0"><button class="link" onclick="App.newTripLegs()">← Volver a tu viaje</button></p>` : ''}
-    ${first && !adding ? `<p style="text-align:center;margin:14px 0 0"><button class="link" onclick="App.close()">Ahora no, quiero mirar la app</button></p>` : ''}`,
-    'wide');
-  cityShow('');
+  return `<h2 class="pktitle" id="cityask" tabindex="-1">${pickTitle({ adding: PICK.adding, explore: PICK.explore })}</h2><p class="pksub">Buscá un país o ciudad.</p>
+    ${hasTrip && !PICK.first && PICK.ctx === 'new' && !PICK.adding && !PICK.explore ? `<div class="flag free">${ic('info')} Tu viaje actual queda guardado en Ajustes → Cuenta → Mis viajes.</div>` : ''}`;
+}
+function pkListHtml() {
+  const q = PKQ.trim(), all = countriesOf(), nada = t => `<p class="small cityempty" id="cityempty">${t}</p>`;
+  if (CCTRY) {
+    const cs = searchCitiesIn(q, CCTRY, CITIES);
+    return cs.length ? `<div class="pklist" id="pk_citylist">${cs.map(c => cityRow(c, true)).join('')}</div>` : nada(`No encontramos esa ciudad en ${esc(CCTRY)}.`);
+  }
+  if (q) {
+    const hit = searchPlaces(q, all, CITIES.filter(c => c.ready));
+    if (!hit.countries.length && !hit.cities.length) return nada('No encontramos ese país ni esa ciudad. Probá con otro nombre.');
+    return `${hit.cities.length ? `<section id="pk_cities"><h4 class="pkhd pkgrp">Ciudades</h4><div class="pklist">${hit.cities.map(c => cityRow(c, false)).join('')}</div></section>` : ''}
+      ${hit.countries.length ? `<section id="pk_countries"><h4 class="pkhd pkgrp">Países</h4><div class="pklist">${hit.countries.map(e => countryRow(e, 'Explorar ciudades')).join('')}</div></section>` : ''}`;
+  }
+  return `<section id="pk_feat"><h4 class="pkhd">Destinos destacados</h4><div class="pkfeats">${featuredCountries(all).map(countryTile).join('')}</div></section>
+    <section id="pk_all"><div class="pkhd2"><h4>Todos los países</h4><span>${all.length} países · A–Z</span></div><div class="pklist">${alphaCountries(all).map(e => countryRow(e)).join('')}</div></section>`;
+}
+// Dibuja la parte de arriba y la lista según el país abierto y lo escrito; el buscador queda como está
+function pkRender() {
+  const top = $('#pktop'), list = $('#pklist'); if (!top || !list) return;
+  top.innerHTML = pkTopHtml(); list.innerHTML = pkListHtml();
+  const i = $('#citysearch'); if (i) { i.placeholder = CCTRY ? `Buscar ciudad en ${CCTRY}` : 'Buscar país o ciudad'; i.setAttribute('aria-label', i.placeholder); }
+  const x = $('#pkclear'); if (x) x.hidden = !PKQ.trim();
+  pkCredit();
+}
+// Al cambiar de pantalla el botón que se tocó ya no existe y el foco se perdía al principio de la página: pasa al título de la pantalla nueva (sin recuadro)
+const focusTitle = sel => { const e = $(sel); if (e && e.focus) e.focus({ preventScroll: true }); };
+const pkFocus = () => focusTitle(CCTRY ? '#countryname' : '#cityask');
+const pkCountryThumbs = () => { const e = CCTRY && countriesOf().find(c => c.name === CCTRY); if (e) wantThumbs(e.cities.filter(c => c.ready)); };   // las fotos se piden solo al abrir un país (nunca en la primera pantalla ni al buscar)
+// El encabezado de las tres pantallas (elegir destino, fechas y «Tu viaje»): el logo chico y «Belanco»; la ✕ de cerrar la pone openModal. El logo es decorativo (al lado ya dice «Belanco»).
+const pkHead = () => `<div class="pkhead"><img src="logo-96.png" alt="" width="28" height="28"><b>Belanco</b></div>`;
+const pkSearchBox = () => `<div class="pksearch">${ic('search', 18, 'pksi')}<input id="citysearch" type="text" inputmode="search" enterkeyhint="search" placeholder="Buscar país o ciudad" aria-label="Buscar país o ciudad" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="App.cityFind(this.value)"><button class="pkclear" id="pkclear" type="button" aria-label="Borrar lo escrito" onclick="App.cityClear()" hidden>${ic('x', 16)}</button></div>`;
+function openCityPicker(first, ctx = 'new', keepCountry = false, explore = false) {
+  if (!keepCountry) CCTRY = null;
+  PKQ = '';
+  if (!explore && ctx === 'new' && !NT) NT = { legs: [], first };
+  const adding = !explore && (ctx === 'trip' || !!(NT && NT.legs.length));
+  PICK = { ctx, first, explore, adding };
+  openModal(`${pkHead()}
+    <div id="pktop"></div>
+    ${pkSearchBox()}
+    <div id="pklist"></div><div id="pkcredit"></div>
+    ${explore ? `<div class="stack pkend"><button class="btn block magic" onclick="App.planTrip()">${ic('map-pin', 16)} Planificar mi viaje</button></div>` : ''}
+    ${adding && ctx === 'new' ? `<p class="pkend"><button class="link" onclick="App.newTripLegs()">← Volver a tu viaje</button></p>` : ''}`,
+    'wide pickmodal');
+  pkRender(); pkCountryThumbs(); pkFocus();
 }
 
 // Calendario para elegir desde / hasta. Muestra pintados los días de las otras ciudades del viaje, con su nombre.
 let CAL = null;
 const WD = ['lu', 'ma', 'mi', 'ju', 'vi', 'sá', 'do'];
 const todayIso = () => isoOf(new Date());
+// Los 3 pasos de armar un viaje nuevo: «Destino → 2 Fechas → 3 Planificación» (n = el paso en que estás; los anteriores llevan un tilde)
+const stepsHtml = n => `<ol class="steps" aria-label="Paso ${n} de 3">${['Destino', 'Fechas', 'Planificación'].map((t, i) =>
+  `${i ? '<li class="sep" aria-hidden="true"></li>' : ''}<li class="step${i + 1 < n ? ' done' : i + 1 === n ? ' on' : ''}"${i + 1 === n ? ' aria-current="step"' : ''}>${i + 1 < n ? ic('check', 14) : `<i>${i + 1}</i>`} <span>${t}</span></li>`).join('')}</ol>`;
 function openCalendar(o) {
   const legs = legsFor(o.ctx);
   const ref = calendarRef({ s: o.s, legs, today: todayIso() });   // v58.2: abre en el mes de hoy (antes, 30 días después)
   CAL = { ctx: o.ctx, legId: o.legId || null, city: o.city, s: o.s || null, e: o.e || null, month: ref.slice(0, 7), err: '' };
-  renderCalendar();
+  renderCalendar(); focusTitle('.caltitle');
+  if (thumbNow(o.city) === undefined) wantThumbs([getCity(o.city)]);   // si se llegó buscando, la foto de la ciudad todavía no se pidió
 }
 function renderCalendar() {
-  const c = CAL, legs = legsFor(c.ctx), others = legs.filter(l => l.id !== c.legId);
+  const c = CAL, legs = legsFor(c.ctx), others = legs.filter(l => l.id !== c.legId), city = getCity(c.city);
   const [Y, M] = c.month.split('-').map(Number), first = new Date(Y, M - 1, 1), lead = (first.getDay() + 6) % 7, nDays = new Date(Y, M, 0).getDate();
   const today = todayIso();
   let cells = '';
@@ -2334,19 +2367,29 @@ function renderCalendar() {
       <b>${n}</b>${on.map(x => `<i style="color:${legColor(x.i)}">${esc(cityName(x.l.city))}</i>`).join('')}</button>`;
   }
   const monthName = (m => m.charAt(0).toUpperCase() + m.slice(1))(first.toLocaleDateString('es', { month: 'long', year: 'numeric' }));
-  const sum = c.s ? `${fmtDay(new Date(c.s + 'T12:00:00'))}${c.e ? ' → ' + fmtDay(new Date(c.e + 'T12:00:00')) + ` · <b>${daysBetween(c.s, c.e) + 1} día${c.s === c.e ? '' : 's'}</b>` : ' → <i>tocá el día de salida</i>'}` : '<i>Tocá el día de llegada</i>';
-  openModal(`<span class="tag" style="background:var(--accent-soft);color:var(--accent)">${ic('map-pin')} ${esc(cityName(c.city))}</span>
-    <h2>¿Cuándo estás en ${esc(cityName(c.city))}?</h2>
-    <p class="small" style="margin-top:0">Tocá el día que llegás y después el día que te vas.${others.length ? ' Los días pintados son de las otras ciudades de tu viaje: podés compartir uno, el del cambio de ciudad.' : ''}</p>
+  const both = c.s && c.e, nights = both ? daysBetween(c.s, c.e) : 0, day = iso => fmtDay(new Date(iso + 'T12:00:00'));
+  const box = (label, iso) => `<div class="datebox${iso ? ' set' : ''}">${ic('calendar-days', 18)}<span class="dbt"><small>${label}</small><b>${iso ? day(iso) : 'Elegí un día'}</b></span></div>`;
+  const sum = both ? `${ic('bed-double', 18)}<span>${nights + 1} día${nights ? 's' : ''} · ${nights} noche${nights === 1 ? '' : 's'}</span>` : `<i>${c.s ? 'Tocá el día de salida' : 'Tocá el día de llegada'}</i>`;
+  const cancel = !(c.ctx === 'new' && !NT.legs.length);   // el primer destino de un viaje nuevo no se cancela: se cambia con «Cambiar»
+  const m0 = $('#modal'), keep = m0 && m0.classList.contains('open') && m0.classList.contains('calmodal') ? m0.scrollTop : 0;   // al tocar un día se redibuja todo: que no salte al principio
+  openModal(`${pkHead()}
+    ${c.ctx === 'new' ? stepsHtml(2) : ''}
+    <div class="cityplate">${thumbHtml(c.city)}<span class="pktx"><b>${esc(city.name)}</b><small>${pkFlag(city.cc)} ${esc(city.country)}</small></span>${c.legId ? '' : `<button class="btn sm line" onclick="App.calChange()">Cambiar</button>`}</div>
+    <h2 class="caltitle" tabindex="-1">¿Cuándo viajás?</h2>
+    <p class="small calhint">Tocá el día que llegás y después el día que te vas.${others.length ? ' Los días pintados son de las otras ciudades de tu viaje: podés compartir uno, el del cambio de ciudad.' : ''}</p>
+    <div class="dateboxes">${box('Llegada', c.s)}${box('Salida', c.e)}</div>
     <div class="cal">
       <div class="calnav"><button class="btn sm line" ${canGoBack(c.month, today) ? '' : 'disabled'} onclick="App.calMonth(-1)" aria-label="Mes anterior">${ic('chevron-left', 18)}</button><b>${monthName}</b><button class="btn sm line" onclick="App.calMonth(1)" aria-label="Mes siguiente">${ic('chevron-right', 18)}</button></div>
       <div class="calgrid">${WD.map(w => `<span class="cw">${w}</span>`).join('')}${cells}</div>
     </div>
     ${others.length ? `<div class="callegend">${others.map(l => `<span><i style="background:${legColor(legs.indexOf(l))}"></i>${esc(cityName(l.city))} · ${fmtRange(l)}</span>`).join('')}</div>` : ''}
-    <div class="calsum">${sum}</div>
-    ${c.err ? `<div class="flag warn">${ic('triangle-alert')} ${c.err}</div>` : ''}
-    <div class="stack" style="margin-top:12px"><button class="btn block" ${c.s && c.e ? '' : 'disabled'} onclick="App.calOk()">Confirmar fechas</button>
-      <button class="btn block line" onclick="App.calBack()">${c.ctx === 'new' && !NT.legs.length ? '← Elegir otra ciudad' : 'Cancelar'}</button></div>`, 'wide calmodal');
+    <div class="calfoot">
+      <div class="calsum">${sum}</div>
+      ${c.err ? `<div class="flag warn">${ic('triangle-alert')} ${c.err}</div>` : ''}
+      <button class="btn block" ${both ? '' : 'disabled'} onclick="App.calOk()">Confirmar fechas</button>
+      ${cancel ? `<button class="link quiet" onclick="App.calBack()">Cancelar</button>` : ''}
+    </div>`, 'wide pickmodal calmodal');   // «Cancelar» va dentro del pie fijo: siempre a la vista, y la franja segura de abajo (iPhone) queda por debajo de los dos botones
+  if (keep) $('#modal').scrollTop = keep;
 }
 async function calOk() {
   const c = CAL; if (!c || !c.s || !c.e) return;
@@ -2387,15 +2430,18 @@ function afterLegsChange() {
   if (UI.ticketDay >= S.trip.days) UI.ticketDay = 0;
   fixClosed(); save();
 }
-// Viaje nuevo: la lista de ciudades que se va armando
+// Viaje nuevo: la lista de ciudades que se va armando (paso 3)
 function openNewTripLegs() {
   const hasTrip = S.assign.length || S.tickets.length, legs = NT.legs;
-  openModal(`<h2>${NT.first ? 'Tu viaje' : 'Nuevo viaje'}</h2>
+  openModal(`${pkHead()}
+    ${stepsHtml(3)}
+    <h2 id="tripttl" tabindex="-1">${NT.first ? 'Tu viaje' : 'Nuevo viaje'}</h2>
     <p class="small" style="margin-top:0">${legs.length > 1 ? 'Estas son las ciudades de tu viaje.' : '¿Vas a visitar otra ciudad en este viaje? Sumala acá.'} El día que cambiás de ciudad puede ser de las dos.</p>
     ${legsHtml(legs, 'new')}
     ${hasTrip && !NT.first ? `<div class="flag free" style="margin-top:12px">${ic('info')} Tu viaje actual queda guardado en Ajustes → Cuenta → Mis viajes.</div>` : ''}
     <button class="btn block" style="margin-top:14px" onclick="App.startTrip()" ${legs.length ? '' : 'disabled'}>Empezar el viaje</button>
-    <button class="btn block line" style="margin-top:8px" onclick="App.close()">Cancelar</button>`, 'wide');
+    <button class="btn block line" style="margin-top:8px" onclick="App.close()">Cancelar</button>`, 'wide pickmodal');
+  focusTitle('#tripttl');
 }
 function finishNewTrip(legs, p) {
   S.customWalks.forEach(c => unregisterCustomWalk(c.id)); unregMine(S.myPlaces);
@@ -2425,22 +2471,7 @@ function finishNewTrip(legs, p) {
 }
 // Botón de la ciudad (arriba): ver otra ciudad del viaje, editar fechas o empezar otro viaje
 function openCityMenu() {
-  if (noTrip()) {
-    openModal(`<div class="menuhead"><img src="logo-192.png" alt="Belanco"><h2>Explorar una ciudad</h2></div>
-      <p class="small" style="margin-top:0">Mirá los lugares de cada ciudad en el mapa. Cuando quieras, armá tu viaje.</p>
-      ${citySearchBox()}
-      ${countryBar()}
-      <h4 class="grouphead" id="hd_countries" hidden>Países</h4>
-      <div class="legs" id="countrylist">${countriesOf().filter(e => e.ready).map(countryRow).join('')}</div>
-      <h4 class="grouphead" id="hd_cities" hidden>Ciudades</h4>
-      <div class="legs" id="citylist">${orderCities(CITIES.filter(c => c.ready)).map(c => `<button class="legrow pick ${c.id === S.trip.city ? 'on' : ''}" hidden data-c="${esc(c.country)}" data-id="${c.id}" onclick="App.exploreCity('${c.id}')">
-        <div class="grow"><b>${c.name}</b><small>${c.country}</small></div>
-        <span class="small">${c.id === S.trip.city ? 'En el mapa' : 'Ver en el mapa ' + ic('chevron-right', 14)}</span></button>`).join('')}</div>
-      <p class="small cityempty" id="cityempty" hidden>No encontramos ese país ni esa ciudad. Probá con otro nombre.</p>
-      <div class="stack" style="margin-top:14px"><button class="btn block magic" onclick="App.planTrip()">${ic('map-pin', 16)} Planificar mi viaje</button></div>`, 'pop');
-    CCTRY = null; CADD = false; cityShow('');
-    return;
-  }
+  if (noTrip()) { openCityPicker(false, 'new', false, true); return; }   // v58.16: explorar usa la misma pantalla de elegir país y ciudad
   const legs = S.trip.legs;
   openModal(`<div class="menuhead"><img src="logo-192.png" alt="Belanco"><h2>Tu viaje</h2></div>
     <div class="legs">${legs.map((l, i) => `<button class="legrow pick ${l.city === S.trip.city ? 'on' : ''}" onclick="App.showCity('${l.city}')">
@@ -3993,11 +4024,24 @@ window.App = {
     applyCity(S.trip.city); UI.sel = null; UI.hover = null; UI.q = ''; UI.view = 'all';
     applyInterestFilters(prof()); if (!save()) return; closeModal(true); goToCity(); refresh({ fit: true });
   },
-  cityFind(v) { cityShow(v); },
-  cityCountry(name) {   // tocar un país muestra sus ciudades; «← Todos los países» vuelve a la lista
-    CCTRY = name || null;
+  optToggle() {   // v58.16: despliega o pliega «¿Cómo optimizamos tu recorrido?» en el lugar (sin redibujar Mi viaje, así el foco del botón no se pierde)
+    UI.optOpen = !UI.optOpen;
+    const c = $('#optcard'), h = c && c.querySelector('.foldhead'), b = $('#optbody');
+    if (c) c.classList.toggle('open', UI.optOpen);
+    if (h) h.setAttribute('aria-expanded', UI.optOpen ? 'true' : 'false');
+    if (b) b.hidden = !UI.optOpen;
+  },
+  cityFind(v) { PKQ = String(v == null ? '' : v); pkRender(); },
+  cityClear() { const i = $('#citysearch'); PKQ = ''; if (i) { i.value = ''; i.focus(); } pkRender(); },   // la ✕ del buscador: borra, vuelve a la primera pantalla y deja el cursor ahí
+  cityCountry(name) {   // tocar un país muestra sus ciudades (con su foto); «← Todos los países» vuelve a la lista
+    CCTRY = name || null; PKQ = '';
     const q = $('#citysearch'); if (q) q.value = '';
-    cityShow(''); const m = $('#modal'); if (m) m.scrollTop = 0;
+    pkRender(); const m = $('#modal'); if (m) m.scrollTop = 0;
+    pkCountryThumbs(); pkFocus();
+  },
+  calChange() {   // «Cambiar» en las fechas: vuelve a elegir la ciudad, en la pantalla de su país
+    const c = CAL; if (!c) return; CAL = null;
+    openCityPicker(PICK.first, c.ctx, true);
   },
   // «Ver [ciudad] como destino» (ficha de una excursión que también es una ciudad): empieza un viaje nuevo a esa ciudad, con el calendario abierto
   destino(id) { const c = getCity(id); if (!c.ready || c.id !== id) return; planTrip(); App.pickCity(id); },
