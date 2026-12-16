@@ -3,7 +3,7 @@
 // Se corre el script REAL del paso «Etapas» con un node y un git de mentira, para ver qué recibiría de verdad.
 import { t, done } from './fakeenv.mjs';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, readFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -77,6 +77,70 @@ for (const malo of ['osm *', 'osm $(echo hola)', 'osm `echo hola`', 'osm --help'
   const pushes = r.git.filter(l => l.startsWith('[push]'));
   t(pushes.length === 2 && pushes.every(l => / \[origin\] \[importador-datos\]$/.test(l)), 'importador: cada etapa empuja solo a origin importador-datos', r.git);
   t(!/git push[^\n]*\b(main|v\d)/.test(script), 'importador: el script no empuja a main ni a ramas de versión');
+}
+
+// ---------- A7 · cadena de suministro del CI ----------
+// 1 · acciones fijadas a un SHA (una etiqueta como «v4» se puede mover) y «npm ci» (respeta package-lock.json; «npm install» lo reescribe)
+for (const f of ['pruebas.yml', 'guardia.yml', 'importador.yml']) {
+  const txt = leer('.github/workflows/' + f);
+  const usos = [...txt.matchAll(/^[ \t]*(?:-[ \t]+)?uses:[ \t]*(\S+)([^\n]*)$/gm)];
+  t(usos.length > 0, `${f}: usa acciones`);
+  for (const [, ref, resto] of usos) t(/^[\w.-]+\/[\w.-]+@[0-9a-f]{40}$/.test(ref) && /#\s*v\d+\.\d+\.\d+/.test(resto), `${f}: «${ref.split('@')[0]}» va fijada a un SHA de 40 caracteres, con su versión en un comentario`, ref + resto);
+  t(!/\bnpm install\b/.test(txt), `${f}: no usa «npm install» (usa «npm ci»)`);
+}
+t(/\bnpm ci\b/.test(leer('.github/workflows/pruebas.yml')) && /\bnpm ci\b/.test(leer('.github/workflows/guardia.yml')), 'pruebas.yml y guardia.yml instalan con «npm ci»');
+t(/verificar-vendor\.mjs/.test(leer('.github/workflows/pruebas.yml')), 'pruebas.yml comprueba que el MapLibre vendido es el de package.json');
+
+// 2 · package-lock.json existe y coincide con package.json; MapLibre con versión exacta (la del archivo vendido)
+{
+  const pkg = JSON.parse(leer('package.json'));
+  t(existsSync(join(RAIZ, 'package-lock.json')), 'existe package-lock.json');
+  const lock = existsSync(join(RAIZ, 'package-lock.json')) ? JSON.parse(leer('package-lock.json')) : { packages: {} };
+  t(lock.lockfileVersion >= 2, 'package-lock.json: formato moderno (lockfileVersion 2 o más)', lock.lockfileVersion);
+  t(/^\d+\.\d+\.\d+$/.test(pkg.dependencies['maplibre-gl']), 'package.json: maplibre-gl con versión exacta (sin ^ ni ~), igual a la del archivo vendido', pkg.dependencies['maplibre-gl']);
+  t((lock.packages['node_modules/maplibre-gl'] || {}).version === pkg.dependencies['maplibre-gl'], 'package-lock.json: maplibre-gl en la misma versión que package.json', (lock.packages['node_modules/maplibre-gl'] || {}).version);
+  const raiz = lock.packages[''] || {};
+  const pedidas = { ...pkg.dependencies, ...pkg.devDependencies }, enLock = { ...raiz.dependencies, ...raiz.devDependencies };
+  t(Object.keys(pedidas).length > 0 && Object.entries(pedidas).every(([k, v]) => enLock[k] === v), 'package-lock.json: tiene las mismas dependencias directas que package.json', { pedidas, enLock });
+}
+
+// 3 · scripts/dev/verificar-vendor.mjs: el MapLibre de public/vendor es, byte por byte, el del paquete de npm que fija package.json
+const VERIF = join(RAIZ, 'scripts', 'dev', 'verificar-vendor.mjs');
+const JS = v => `/**\n * MapLibre GL JS\n * @license 3-Clause BSD. Full text of license: https://github.com/maplibre/maplibre-gl-js/blob/v${v}/LICENSE.txt\n */\n(function () { /* ${v} */ })();\n`;
+const CSS = '.maplibregl-map { position: relative; }\n';
+const fixture = (o = {}) => {
+  const dir = mkdtempSync(join(tmpdir(), 'vend-')); dirs.push(dir);
+  const v = o.version || '5.6.0';
+  writeFileSync(join(dir, 'package.json'), JSON.stringify({ dependencies: { 'maplibre-gl': o.rango || v } }));
+  mkdirSync(join(dir, 'public/vendor'), { recursive: true });
+  writeFileSync(join(dir, 'public/vendor/maplibre-gl.js'), o.jsVendido ?? JS(v));
+  writeFileSync(join(dir, 'public/vendor/maplibre-gl.css'), o.cssVendido ?? CSS);
+  if (!o.sinNpm) {
+    mkdirSync(join(dir, 'node_modules/maplibre-gl/dist'), { recursive: true });
+    writeFileSync(join(dir, 'node_modules/maplibre-gl/package.json'), JSON.stringify({ name: 'maplibre-gl', version: o.versionNpm || v }));
+    writeFileSync(join(dir, 'node_modules/maplibre-gl/dist/maplibre-gl.js'), JS(o.versionNpm || v));
+    writeFileSync(join(dir, 'node_modules/maplibre-gl/dist/maplibre-gl.css'), CSS);
+  }
+  return dir;
+};
+const vendor = dir => { const r = spawnSync('node', [VERIF, dir], { encoding: 'utf8' }); return { code: r.status, out: (r.stdout || '') + (r.stderr || '') }; };
+{
+  const ok = vendor(fixture());
+  t(ok.code === 0, 'vendor: todo coincide → sale con 0', ok);
+  const rango = vendor(fixture({ rango: '^5.6.0' }));
+  t(rango.code === 1 && /exacta/.test(rango.out), 'vendor: package.json con ^ → falla y pide la versión exacta', rango);
+  const encabezado = vendor(fixture({ jsVendido: JS('5.5.0') }));
+  t(encabezado.code === 1 && /5\.5\.0/.test(encabezado.out), 'vendor: el archivo vendido dice otra versión → falla y la nombra', encabezado);
+  const parche = vendor(fixture({ jsVendido: JS('5.6.0') + '// agregado a mano\n' }));
+  t(parche.code === 1 && /distinto/.test(parche.out), 'vendor: el JS vendido difiere del de npm → falla', parche);
+  const css = vendor(fixture({ cssVendido: CSS + '.x { color: red; }\n' }));
+  t(css.code === 1 && /distinto/.test(css.out), 'vendor: el CSS vendido difiere del de npm → falla', css);
+  const viejo = vendor(fixture({ versionNpm: '5.24.2' }));
+  t(viejo.code === 1 && /npm ci/.test(viejo.out), 'vendor: node_modules tiene otra versión que package.json → falla y pide «npm ci»', viejo);
+  const sinNpm = vendor(fixture({ sinNpm: true }));
+  t(sinNpm.code === 0 && /sin node_modules/.test(sinNpm.out), 'vendor: sin node_modules compara solo la versión del encabezado, y lo avisa', sinNpm);
+  const real = vendor(RAIZ);
+  t(real.code === 0, 'vendor: el repositorio real coincide', real);
 }
 
 for (const d of dirs) rmSync(d, { recursive: true, force: true });
