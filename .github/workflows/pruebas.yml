@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
-      - name: Instalar (npm ci: exactamente las versiones de package-lock.json)
+      - name: Instalar con npm ci (las versiones exactas de package-lock.json)
         run: npm ci --no-audit --no-fund
       - name: El MapLibre vendido es el de package.json
         run: node scripts/dev/verificar-vendor.mjs

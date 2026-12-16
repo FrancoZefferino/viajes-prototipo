@@ -3,7 +3,7 @@
 // Se corre el script REAL del paso «Etapas» con un node y un git de mentira, para ver qué recibiría de verdad.
 import { t, done } from './fakeenv.mjs';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, readFileSync, rmSync, existsSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, readFileSync, rmSync, existsSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -141,6 +141,48 @@ const vendor = dir => { const r = spawnSync('node', [VERIF, dir], { encoding: 'u
   t(sinNpm.code === 0 && /sin node_modules/.test(sinNpm.out), 'vendor: sin node_modules compara solo la versión del encabezado, y lo avisa', sinNpm);
   const real = vendor(RAIZ);
   t(real.code === 0, 'vendor: el repositorio real coincide', real);
+}
+
+// ---------- 4 · GitHub tiene que poder LEER cada flujo (hallazgo del 16/12, v58.17) ----------
+// Un título con «: » sin comillas («- name: Instalar (npm ci: …)») es YAML inválido: GitHub no arma ningún trabajo y la corrida
+// queda en «failure» sin pasos. Pasó en dos subidas seguidas (A7 y A4) y las pruebas de la rama no corrieron, sin que nada lo mostrara.
+// Se lee con un lector de YAML de verdad (PyYAML o Ruby, el que haya); sin ninguno se avisa y no se comprueba.
+const LECTORES = [
+  { nombre: 'PyYAML', cmd: 'python3', sonda: ['-I', '-c', 'import yaml'], args: ['-I', '-c', 'import sys, json, yaml; print(json.dumps(yaml.safe_load(open(sys.argv[1], encoding="utf-8"))))'] },
+  { nombre: 'Ruby', cmd: 'ruby', sonda: ['-ryaml', '-e', ''], args: ['-ryaml', '-rjson', '-e', 'puts JSON.generate(YAML.safe_load(File.read(ARGV[0], encoding: "UTF-8")))'] },
+];
+const lector = LECTORES.find(l => { const p = spawnSync(l.cmd, l.sonda, { encoding: 'utf8' }); return !p.error && p.status === 0; });
+if (!lector) console.log('NOTA: no hay PyYAML ni Ruby en esta máquina; no se comprobó que los flujos sean YAML válido');
+else {
+  const leerYaml = abs => {
+    const p = spawnSync(lector.cmd, [...lector.args, abs], { encoding: 'utf8' });
+    if (p.status !== 0) return { ok: false, error: (p.stderr || '').trim().split('\n').slice(-3).join(' | ') };
+    try { return { ok: true, datos: JSON.parse(p.stdout) }; } catch (e) { return { ok: false, error: 'salida ilegible: ' + e.message }; }
+  };
+  // el lector no es complaciente: rechaza justo el error que pasó y lee bien el arreglo
+  const tmp = mkdtempSync(join(tmpdir(), 'yml-')); dirs.push(tmp);
+  const prueba = (nombre, txt) => { const f = join(tmp, nombre); writeFileSync(f, txt); return leerYaml(f); };
+  const roto = prueba('roto.yml', 'jobs:\n  a:\n    steps:\n      - name: Instalar (npm ci: exactamente las versiones)\n        run: npm ci\n');
+  t(!roto.ok, `lector de YAML (${lector.nombre}): rechaza un título con «: » sin comillas`, roto);
+  const rotoRun = prueba('roto2.yml', 'jobs:\n  a:\n    steps:\n      - run: echo "dice: hola"\n');
+  t(!rotoRun.ok, `lector de YAML (${lector.nombre}): rechaza un «run:» de una línea con «: » sin comillas`, rotoRun);
+  const bien = prueba('bien.yml', 'name: x\non:\n  push:\n    branches: [main]\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Instalar con npm ci (las versiones exactas)\n        run: |\n          echo "dice: hola"\n');
+  t(bien.ok && bien.datos.jobs.a.steps[0].name === 'Instalar con npm ci (las versiones exactas)' && /dice: hola/.test(bien.datos.jobs.a.steps[0].run), `lector de YAML (${lector.nombre}): lee bien el título sin «: » y un «: » dentro de un «run: |»`, bien);
+
+  const flujos = readdirSync(join(RAIZ, '.github', 'workflows')).filter(n => /\.ya?ml$/.test(n)).sort();
+  t(flujos.length >= 3, 'hay al menos los tres flujos (pruebas, guardia, importador)', flujos);
+  for (const f of flujos) {
+    const y = leerYaml(join(RAIZ, '.github', 'workflows', f));
+    t(y.ok, `${f}: es YAML válido (GitHub lo puede leer)`, y.error);
+    if (!y.ok) continue;
+    const d = y.datos, on = d.on ?? d.true;   // «on» sin comillas lo leen como true los lectores de YAML 1.1
+    t(typeof d.name === 'string' && d.name.length > 0 && !!on && d.jobs && Object.keys(d.jobs).length > 0, `${f}: tiene nombre, disparador y al menos un trabajo`);
+    for (const [id, job] of Object.entries(d.jobs || {})) {
+      const pasos = job.steps || [];
+      t(pasos.length > 0 && pasos.every(s => typeof s.uses === 'string' || typeof s.run === 'string'), `${f}: el trabajo «${id}» tiene pasos y cada uno usa una acción o corre un comando`);
+      t(pasos.every(s => s.name === undefined || typeof s.name === 'string'), `${f}: el trabajo «${id}» tiene todos los títulos de los pasos como texto`);
+    }
+  }
 }
 
 for (const d of dirs) rmSync(d, { recursive: true, force: true });
