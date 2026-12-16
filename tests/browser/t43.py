@@ -71,6 +71,12 @@ with sync_playwright() as p:
         # no se desliza nada, y la lista de los 12 días se abre en una hoja. (La tira de Entradas sigue igual, más abajo.)
         chk(pg.evaluate("document.querySelector('#timeline .dpick') !== null && document.querySelector('#timeline .daytabs') === null"), 'B: Mi viaje usa el selector de días (ya no la tira que había que deslizar)')
         chk(pg.evaluate("(() => { const p = document.querySelector('#timeline .dpick').getBoundingClientRect(); return p.left >= 0 && p.right <= innerWidth; })()"), 'B: …y entra entero en el celular aunque el viaje tenga 12 días')
+        # v58.16 (hallazgo al corregir el corte de Wikipedia en estas pruebas): con Wikipedia caída (igual que sin internet en el teléfono) las fotos de los lugares no llegan,
+        # y Mi viaje se quedaba redibujando unas 40 veces por segundo (ya pasaba antes de esta versión): los botones no se dejaban tocar. Ahora se redibuja una vez y se queda quieto.
+        pg.evaluate("window.__tl = 0; new MutationObserver(m => { window.__tl += m.length; }).observe(document.querySelector('#timeline'), { childList: true })")
+        pg.wait_for_timeout(2000)
+        n_redib = pg.evaluate("window.__tl")
+        chk(n_redib <= 6, f'B: sin las fotos de los lugares (Wikipedia caída) Mi viaje no se queda redibujando sin parar ({n_redib} cambios en 2 s)', n_redib)
         pg.click('#timeline .dpc'); pg.wait_for_timeout(400)
         n = pg.evaluate("document.querySelectorAll('#modal .dsrow').length")
         chk(n == 13, 'B: …la hoja trae «Todos los días» y los 12 días', n)

@@ -1866,6 +1866,7 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 }
 .calfoot .flag { margin: 0; }
 .calfoot .btn { margin: 0; }
+.calfoot .link.quiet { align-self: center; margin: -2px 0 -4px; }   /* «Cancelar» dentro del pie, debajo de «Confirmar fechas» */
 .calsum { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 22px; margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
 .calsum .ic { color: var(--accent); }
 .calsum i { font-style: normal; font-weight: 500; color: var(--muted); }

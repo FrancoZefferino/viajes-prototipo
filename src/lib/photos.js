@@ -101,8 +101,10 @@ const TH_API = API + '&prop=pageimages&piprop=thumbnail&pithumbsize=240';
 export const thumbOf = id => THUMBS[id];          // undefined = todavía no se sabe · '' = sin foto · url = foto
 export const thumbKnown = id => THUMBS[id] !== undefined;
 
-// Devuelve true si se aprendió algo nuevo (para volver a dibujar la lista)
+// Devuelve true solo si se aprendió algo nuevo (para volver a dibujar la lista). Si todo falló (sin conexión, error de Wikipedia) devuelve false: Mi viaje se
+// redibuja cuando se aprende algo y al redibujarse vuelve a pedir lo que falta; si avisara «aprendí algo» sin haber aprendido nada, sin internet se redibujaría sin parar.
 export async function loadThumbs(items) {
+  let learned = false;
   const todo = [];
   for (const it of items) {
     if (!it || !it.wiki || THUMBS[it.id] !== undefined || tried.has(it.id)) continue;
@@ -123,9 +125,9 @@ export async function loadThumbs(items) {
         let t = it.wiki.replace(/_/g, ' ');
         for (let k = 0; k < 3 && map[t]; k++) t = map[t];
         const pg = byTitle[t];
-        if (pg && pg.thumbnail) THUMBS[it.id] = pg.thumbnail.source;
+        if (pg && pg.thumbnail) { THUMBS[it.id] = pg.thumbnail.source; learned = true; }
         else if (pg && pg.missing !== undefined) missing.push(it);   // el artículo no existe con ese título: se busca por nombre
-        else if (pg) THUMBS[it.id] = '';                             // existe pero sin foto
+        else if (pg) { THUMBS[it.id] = ''; learned = true; }         // existe pero sin foto
       }
     } catch (e) { part.forEach(p => tried.delete(p.id)); }          // sin conexión: se reintenta la próxima vez
   }
@@ -133,11 +135,11 @@ export async function loadThumbs(items) {
     try {
       const r = await getJSON(`${TH_API}&generator=search&gsrlimit=1&gsrsearch=${encodeURIComponent(it.name + ' ' + CITY_WORD)}`);
       const pg = Object.values((r.query && r.query.pages) || {})[0];
-      THUMBS[it.id] = pg && pg.thumbnail ? pg.thumbnail.source : '';
+      THUMBS[it.id] = pg && pg.thumbnail ? pg.thumbnail.source : ''; learned = true;
     } catch (e) { /* queda sin foto por ahora */ }
   }
-  saveThumbs();
-  return true;
+  if (learned) saveThumbs();
+  return learned;
 }
 
 /* ---------------- Fotos de las ciudades (pantalla de un país, v58.16) ----------------

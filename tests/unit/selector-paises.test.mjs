@@ -200,6 +200,15 @@ if (typeof P.loadCityThumbs === 'function') {
       t(Q.cityThumbOf(paris) === 'https://img/nueva-paris.jpg' && g.paris && g.paris.u === 'https://img/nueva-paris.jpg' && typeof g.paris.k === 'string' && Object.values(g).every(e => e && typeof e.u === 'string' && typeof e.k === 'string'), `…y lo que se guarda después queda en la forma correcta (caché con ${que})`, g);
     }
   }
+
+  // 11) (revisión, ronda 2) la misma regla al GUARDAR: si Wikipedia contestara una «foto» cuya dirección no es http(s), no se guarda ni se usa
+  FOTOS = { 'Raro 1, Lugar': 'javascript:alert(1)', 'Raro Uno': 'https://img/raro1.jpg', 'Raro Dos': 'data:text/html,hola', 'Raro Tres': 'ftp://img/raro3.jpg' };
+  const raro1 = ciudad('raro1', 'Raro Uno', 'Raro 1, Lugar'), raro2 = ciudad('raro2', 'Raro Dos', 'Raro Dos'), raro3 = ciudad('raro3', 'Raro Tres', 'Raro Tres');
+  const cambio11 = await P.loadCityThumbs([raro1, raro2, raro3]);
+  const g11 = guardado();
+  t(of('raro1') === 'https://img/raro1.jpg', 'una dirección que no es http(s) no vale como foto: se prueba con el título que sigue', of('raro1'));
+  t(of('raro2') === '' && of('raro3') === '', 'y si ningún título trae una dirección válida, la ciudad queda «sin foto» (no se usa la rara)', [of('raro2'), of('raro3')]);
+  t(cambio11 === true && Object.values(g11).every(e => e && /^(https?:\/\/.*)?$/i.test(e.u)), 'y en el teléfono no se guarda ninguna dirección rara', Object.values(g11).map(e => e && e.u));
 }
 
 done();

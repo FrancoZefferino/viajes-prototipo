@@ -2387,8 +2387,8 @@ function renderCalendar() {
       <div class="calsum">${sum}</div>
       ${c.err ? `<div class="flag warn">${ic('triangle-alert')} ${c.err}</div>` : ''}
       <button class="btn block" ${both ? '' : 'disabled'} onclick="App.calOk()">Confirmar fechas</button>
-    </div>
-    ${cancel ? `<p class="pkend"><button class="link quiet" onclick="App.calBack()">Cancelar</button></p>` : ''}`, 'wide pickmodal calmodal');
+      ${cancel ? `<button class="link quiet" onclick="App.calBack()">Cancelar</button>` : ''}
+    </div>`, 'wide pickmodal calmodal');   // «Cancelar» va dentro del pie fijo: siempre a la vista, y la franja segura de abajo (iPhone) queda por debajo de los dos botones
   if (keep) $('#modal').scrollTop = keep;
 }
 async function calOk() {

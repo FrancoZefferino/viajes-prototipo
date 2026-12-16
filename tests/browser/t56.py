@@ -287,6 +287,34 @@ with sync_playwright() as p:
             chk(not errs, f'{tag}: sin errores de página', errs[:2])
             pg.close()
 
+    # ---------- D3. (revisión, ronda 2) con la franja segura de abajo del iPhone, «Cancelar» y «Confirmar fechas» no quedan tapados ni sobre la barra de inicio ----------
+    # El iPhone con barra de inicio tiene unos 34 px de franja segura abajo (env(safe-area-inset-bottom)): en las pruebas valía 0 y por eso nadie veía que el pie fijo tapaba «Cancelar».
+    @sec('D3 · franja segura de abajo')
+    def _():
+        FRANJA = 34
+        for (Wd, Hd, mobile, franja) in ((390, 844, True, FRANJA), (360, 640, True, FRANJA), (1280, 800, False, 0)):
+            tag = f'{Wd}×{Hd} · D3' + (f' (franja {franja} px)' if franja else '')
+            pg, errs = mk(b, Wd, Hd, mobile, wiki=wiki)
+            if franja: pg.context.new_cdp_session(pg).send('Emulation.setSafeAreaInsetsOverride', {'insets': {'bottom': franja}})
+            abrir(pg); pick_city(pg, 'Roma', 'Italia'); pg.wait_for_timeout(500)
+            pg.evaluate("App.calPick('2027-03-10'); App.calPick('2027-03-13')"); pg.wait_for_timeout(200)
+            pg.click('text=Confirmar fechas'); pg.wait_for_timeout(500)
+            pg.click('text=Agregar otra ciudad'); pg.wait_for_timeout(400)
+            pick_city(pg, 'Florencia', 'Italia'); pg.wait_for_timeout(500)       # la segunda ciudad del viaje tiene «Cancelar»
+            real = pg.evaluate("""() => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;padding-bottom:env(safe-area-inset-bottom,0px)'; document.body.appendChild(d); const v = parseFloat(getComputedStyle(d).paddingBottom); d.remove(); return v; }""")
+            chk(real == franja, f'{tag}: la franja segura de la prueba vale {franja} px', real)
+            for donde, y in (('arriba', 0), ('abajo', 999999)):
+                pg.evaluate("y => { document.querySelector('#modal').scrollTop = y; }", y); pg.wait_for_timeout(250)
+                r = pg.evaluate("""() => { const q = t => [...document.querySelectorAll('#modal .link.quiet, #modal .btn')].find(x => x.textContent.trim() === t);
+                  const c = q('Cancelar'), k = q('Confirmar fechas'); if (!c || !k) return null;
+                  const rc = c.getBoundingClientRect(), rk = k.getBoundingClientRect(), px = e => { const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && (t === e || e.contains(t)); };
+                  return { cancelar: [Math.round(rc.top), Math.round(rc.bottom)], confirmar: [Math.round(rk.top), Math.round(rk.bottom)], vh: innerHeight, cancelarSeVe: rc.top >= 0 && rc.bottom <= innerHeight && px(c), confirmarSeVe: rk.top >= 0 && rk.bottom <= innerHeight && px(k) }; }""")
+                chk(r and r['cancelarSeVe'], f'{tag}: con el calendario {donde}, «Cancelar» se ve entero y nada lo tapa', r)
+                chk(r and r['confirmarSeVe'], f'{tag}: …y «Confirmar fechas» también', r)
+                chk(r and r['cancelar'][1] <= r['vh'] - franja + 1 and r['confirmar'][1] <= r['vh'] - franja + 1, f'{tag}: …y los dos quedan arriba de la franja segura de abajo ({franja} px), no sobre la barra de inicio', r)
+            chk(not errs, f'{tag}: sin errores de página', errs[:2])
+            pg.close()
+
     # ---------- E. Las otras dos entradas al selector: agregar una ciudad al viaje y explorar desde el mapa ----------
     @sec('E · agregar y explorar')
     def _():
@@ -422,6 +450,7 @@ with sync_playwright() as p:
             c = caja(pg, '.cityplate .btn'); chk(grande(c, ancho=False), f'{tag}: «Cambiar» mide al menos {MIN} px de alto', c)
             pg.evaluate("App.calPick('2027-03-10'); App.calPick('2027-03-13')"); pg.wait_for_timeout(200)
             pg.click('text=Confirmar fechas'); pg.wait_for_timeout(500)
+            f = foco(pg); chk(f and f['id'] == 'tripttl' and f['ol'] == 'none' and txt(pg, '#tripttl') == 'Tu viaje', f'{tag}: al confirmar las fechas, «Tu viaje» abre con el foco en su título (sin recuadro)', (f, txt(pg, '#tripttl')))
             pg.click('text=Agregar otra ciudad'); pg.wait_for_timeout(400)
             pick_city(pg, 'Florencia', 'Italia'); pg.wait_for_timeout(500)
             c = caja(pg, '#modal .link.quiet'); chk(grande(c, ancho=False), f'{tag}: «Cancelar» mide al menos {MIN} px de alto', c)
