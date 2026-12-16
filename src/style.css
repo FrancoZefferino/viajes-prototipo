@@ -1756,3 +1756,132 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 .cg:hover { border-color: var(--accent); }
 .cg:focus-visible { border-color: var(--accent); outline: 3px solid #9ED4CE; outline-offset: 2px; }
 .cg:active { background: var(--accent-soft); }
+
+/* =====================================================================
+   v58.16: elegir país y ciudad (viaje nuevo, agregar ciudad y explorar), fechas con pasos y Mi viaje
+   ===================================================================== */
+/* un botón que todavía no se puede tocar se ve apagado (antes solo se notaba en algunos) */
+.btn:disabled { opacity: .45; cursor: default; }
+.btn:disabled:hover { filter: none; background: var(--accent); }
+.btn.line:disabled:hover { background: var(--card); border-color: var(--line-2); }
+.btn.ghost:disabled:hover { background: var(--accent-soft); }
+.btn.magic:disabled:hover { background: var(--magic); }
+.btn.dng:disabled:hover { background: var(--danger); }
+.link.quiet { color: var(--muted); font-weight: 500; font-size: 14px; padding: 10px 14px; }
+.link.quiet:hover { color: var(--ink); text-decoration: underline; }
+
+/* la ventana de elegir destino y fechas: pantalla completa en el celular, ventana centrada en la compu */
+.modal.pickmodal { padding: 14px 18px 20px; --pmb: 20px; }   /* --pmb: el relleno de abajo de la ventana (lo usa el pie de las fechas para pegarse al borde) */
+@media (max-width: 640px) {
+  .modal.pickmodal, .modal.pickmodal.open { top: 0; left: 0; width: 100vw; height: 100vh; height: 100dvh; max-height: none; border-radius: 0; transform: none; box-shadow: none;
+    --pmb: calc(20px + env(safe-area-inset-bottom, 0px)); padding: calc(14px + env(safe-area-inset-top, 0px)) 18px var(--pmb); overscroll-behavior: contain; }
+}
+.pickmodal .mclose { margin: 0 -4px 0 8px; top: env(safe-area-inset-top, 0px); }
+.pkhead { display: flex; align-items: center; gap: 8px; min-height: 38px; margin: 0 0 6px; }
+.pkhead img { width: 28px; height: 28px; border-radius: 8px; flex: none; display: block; }
+.pkhead b { font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
+.pktitle { margin: 8px 0 2px; font-size: 26px; font-weight: 800; letter-spacing: -.025em; line-height: 1.15; }
+.pksub { margin: 0 0 12px; color: var(--muted); font-size: 14.5px; }
+#pktop .flag { display: block; margin: 0 0 12px; }
+.pksearch { position: relative; margin: 0 0 6px; }
+.pksearch input { width: 100%; box-sizing: border-box; min-height: 48px; padding: 12px 46px 12px 44px; border: 1px solid var(--line-2); border-radius: 14px; background: #fff; font-size: 16px; color: var(--ink); }
+.pksearch input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px #CFE9E5; }
+.pksi { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.pkclear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); background: transparent; }
+.pkclear:hover { background: var(--soft); color: var(--ink); }
+.pkclear[hidden] { display: none; }
+.pkhd { margin: 16px 2px 8px; font-size: 14px; font-weight: 700; color: var(--ink); letter-spacing: -.005em; }
+.pkgrp { margin: 14px 2px 6px; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; }
+.pkhd2 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 18px 2px 8px; }
+.pkhd2 h4 { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); }
+.pkhd2 span { font-size: 12.5px; color: var(--muted); }
+.pkflag { flex: none; font-size: 26px; line-height: 1; }
+.pktx small .pkflag, .pktx small { font-size: 12.5px; }
+.pktx { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; text-align: left; }
+.pktx b { font-size: 15.5px; font-weight: 700; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.pktx small { color: var(--muted); line-height: 1.25; }
+.pkch { flex: none; color: var(--muted); }
+.pkfeats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pkfeat { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 72px; padding: 10px 10px 10px 12px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: var(--sh-1); text-align: left; -webkit-tap-highlight-color: transparent; }
+.pkfeat .pkflag { font-size: 28px; }
+.pkfeat .pktx small { white-space: nowrap; }
+.pkfeat:hover, .pkrow:hover, .pkcity:hover { background: var(--bg); }
+.pkfeat:active, .pkrow:active, .pkcity:active { background: var(--soft); }
+.pklist { border: 1px solid var(--line); border-radius: 16px; background: #fff; overflow: hidden; }
+.pkrow, .pkcity { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 14px; text-align: left; background: #fff; border: 0; border-top: 1px solid var(--line); -webkit-tap-highlight-color: transparent; }
+.pklist > :first-child { border-top: 0; }
+.pkrow { min-height: 56px; }
+.pkcity { min-height: 64px; }
+.pkpin { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; }
+.pkthumb { position: relative; flex: none; width: 52px; height: 52px; border-radius: 14px; background: var(--accent-soft); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; overflow: hidden; }
+.pkthumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.pkon { flex: none; font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 4px 10px; }
+.pkcity.on { background: var(--accent-soft); }
+.pickmodal .countrybar { flex-direction: column; align-items: flex-start; gap: 2px; margin: 6px 0 10px; }
+.pickmodal .countrybar .link { padding: 8px 0; font-size: 14px; }
+.pkcountry { display: flex; align-items: center; gap: 10px; }
+.pkcountry .pkflag { font-size: 34px; }
+.pkcountry h2 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.025em; }
+.pickmodal .cityempty { margin: 22px 0 6px; font-size: 14px; }
+.pkcredit { margin: 10px 2px 0; font-size: 11.5px; color: var(--muted); text-align: center; }
+.pkend { margin: 16px 0 0; text-align: center; }
+.stack.pkend { text-align: initial; }
+
+/* pasos del viaje nuevo: Destino → Fechas → Planificación */
+.steps { list-style: none; display: flex; align-items: center; gap: 8px; margin: 2px 0 12px; padding: 0; }
+.step { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.step i { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--soft); color: var(--muted); font-style: normal; font-size: 12px; font-weight: 700; }
+.step.on { color: var(--ink); }
+.step.on i { background: var(--accent); color: #fff; }
+.step.done { color: var(--accent); }
+.step.done .ic { box-sizing: border-box; width: 22px; height: 22px; padding: 4px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
+.steps .sep { flex: 1 1 8px; min-width: 8px; height: 1px; background: var(--line-2); }
+@media (max-width: 350px) { .step:not(.on) span { display: none; } }
+
+/* fechas */
+.cityplate { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+.cityplate .pkthumb { width: 48px; height: 48px; }
+.cityplate .btn.sm { flex: none; }
+.caltitle { margin: 0 0 4px; font-size: 26px; font-weight: 800; letter-spacing: -.025em; line-height: 1.15; }
+.calhint { margin: 0 0 12px; }
+.dateboxes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 12px; }
+.datebox { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px; border: 1.5px solid var(--line-2); border-radius: 14px; background: #fff; color: var(--muted); }
+.datebox .ic { flex: none; }
+.datebox .dbt { display: flex; flex-direction: column; min-width: 0; }
+.datebox small { font-size: 12px; color: var(--muted); line-height: 1.2; }
+.datebox b { font-size: 15px; font-weight: 700; color: var(--muted); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.datebox.set { border-color: var(--accent); color: var(--accent); }
+.datebox.set b { color: var(--ink); }
+/* el pie se pega al borde de abajo de la ventana: el «bottom» negativo cancela el relleno de la ventana (si no, el navegador lo frena arriba del relleno y por debajo se asoma el calendario) */
+.calfoot { position: sticky; bottom: calc(-1 * var(--pmb, 20px)); z-index: 2; display: flex; flex-direction: column; gap: 8px; margin: 10px -18px calc(-1 * var(--pmb, 20px)); padding: 10px 18px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--card); border-top: 1px solid var(--line); }
+/* en el celular la ventana de fechas es una columna: «Confirmar fechas» queda abajo de todo aunque el calendario sea corto (la ✕ no ocupa lugar: se apoya sobre el encabezado) */
+@media (max-width: 640px) {
+  .modal.calmodal { display: flex; flex-direction: column; }
+  .modal.calmodal > * { flex: none; }
+  .modal.calmodal .mclose { float: none; align-self: flex-end; margin: 0 -4px -38px 8px; }
+  .modal.calmodal .calfoot { margin-top: auto; }
+}
+.calfoot .flag { margin: 0; }
+.calfoot .btn { margin: 0; }
+.calsum { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 22px; margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+.calsum .ic { color: var(--accent); }
+.calsum i { font-style: normal; font-weight: 500; color: var(--muted); }
+
+/* Mi viaje: el bloque de título, fichas de ciudad y selector de días, un poco más bajo (de 180 px a unos 157) */
+#timeline .tlhead { margin: 2px 2px 8px; }
+#timeline .cfilters { gap: 8px; padding: 8px 8px 0 0; margin: 0 0 8px; }
+#timeline .cfchip { padding: 5px 14px; }
+#timeline .dpick[data-where="trip"] { padding: 3px; margin: 0 0 8px; }
+#timeline + .budcard { margin-top: 14px; }
+
+/* «¿Cómo optimizamos tu recorrido?»: tarjeta plegable (solo esta; las demás tarjetas explicativas no se pliegan) */
+.foldcard { display: block; padding: 0; }
+.foldcard .foldhead { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 10px 14px; text-align: left; background: none; border: 0; border-radius: var(--r-lg); color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.foldcard .foldhead b { display: block; flex: 1 1 auto; min-width: 0; margin: 0; font-size: 15px; font-weight: 700; }
+.foldcard .foldhead:focus-visible { outline: 3px solid #9ED4CE; outline-offset: -3px; }
+.foldch { flex: none; color: var(--accent); transform: rotate(0deg); transition: transform .2s; }
+.foldcard.open .foldch { transform: rotate(180deg); }
+.foldbody { padding: 0 14px 14px 64px; }
+.foldbody[hidden] { display: none; }
+.foldbody p { margin: 0; font-size: 13.5px; line-height: 1.45; color: #334155; }
+.foldbody small { display: block; margin-top: 6px; font-size: 12px; color: var(--muted); }

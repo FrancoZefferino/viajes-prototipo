@@ -1,4 +1,4 @@
-// v58.1 · Elegir país: orden por popularidad (no alfabético) y búsqueda que muestra primero los países
+// v58.1 · Elegir país: orden por popularidad (no alfabético) y búsqueda de países y ciudades (v58.16: en la pantalla se muestran primero las ciudades; acá solo se prueba qué coincide)
 import { t, done } from './fakeenv.mjs';
 import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 const { CITIES } = await import('../../src/data/cities.js');
@@ -64,12 +64,9 @@ t(idx('madrid') < idx('barcelona') && idx('barcelona') < idx('roma') && idx('rom
 t(idx('roma') < idx('venecia') && idx('venecia') < idx('milan'), 'dentro de un país queda el orden de siempre (Roma, Venecia, Milán)', [idx('roma'), idx('venecia'), idx('milan')]);
 
 // ---- el texto de la pregunta
-t(C.askText({ first: true }) === '¿Qué país vas a visitar?', 'primer viaje: «¿Qué país vas a visitar?»', C.askText({ first: true }));
-t(C.askText({}) === '¿Qué país vas a visitar?', 'viaje nuevo: «¿Qué país vas a visitar?»', C.askText({}));
-t(C.askText({ adding: true }) === '¿A qué otro destino vas?', 'agregar otro destino: «¿A qué otro destino vas?»', C.askText({ adding: true }));
-t(C.askText({ country: 'Francia' }) === '¿Qué ciudad de Francia vas a visitar?', 'con un país abierto: «¿Qué ciudad de Francia vas a visitar?»', C.askText({ country: 'Francia' }));
-t(C.askText({ adding: true, country: 'Italia' }) === '¿A qué ciudad de Italia vas?', 'agregando con un país abierto: «¿A qué ciudad de Italia vas?»', C.askText({ adding: true, country: 'Italia' }));
-t(C.askText({ country: 'Reino Unido' }) === '¿Qué ciudad del Reino Unido vas a visitar?', 'con artículo: «del Reino Unido»', C.askText({ country: 'Reino Unido' }));
-t(C.askText({ adding: true, country: 'Países Bajos' }) === '¿A qué ciudad de los Países Bajos vas?', 'con artículo: «de los Países Bajos»', C.askText({ adding: true, country: 'Países Bajos' }));
+// v58.16: la pantalla de elegir país y ciudad cambió («¿A dónde viajás?», «¿A qué otro destino viajás?», «¿Qué ciudad querés explorar?», y con un país
+// abierto ya no hay pregunta sino la bandera y el nombre del país). Las frases viejas de askText («¿Qué país vas a visitar?», «¿Qué ciudad de Francia
+// vas a visitar?», con artículos como «del Reino Unido») dejaron de existir; los textos nuevos se prueban en selector-paises.test.mjs.
+t(C.askText === undefined, 'v58.16: la pregunta vieja (askText) ya no existe: la reemplaza pickTitle', typeof C.askText);
 
 done();

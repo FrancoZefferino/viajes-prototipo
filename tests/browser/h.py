@@ -17,9 +17,11 @@ def mk(b, W, H=844, mobile=True, wiki=None, tz=None, tune=None):
     pg.route('**/*.supabase.co/**', lambda r: r.abort())          # v52: la función de caminatas (por defecto, caída: se usa el respaldo)
     pg.route('**/api.maptiler.com/**', lambda r: r.abort())       # v52: buscador de direcciones
     pg.route('**/nominatim.openstreetmap.org/**', lambda r: r.abort())
+    # v58.16: «Wikipedia se corta» tiene que alcanzar a es./en.wikipedia.org y upload.wikimedia.org (el patrón anterior, **/wikipedia.org/**, solo servía para el dominio pelado:
+    # en un entorno con internet esas pruebas habrían bajado fotos de verdad; acá, con la red cerrada, daba lo mismo)
     if wiki: pg.route('**/*.wikipedia.org/**', wiki)
-    else: pg.route('**/wikipedia.org/**', lambda r: r.abort())
-    pg.route('**/wikimedia.org/**', lambda r: r.abort())
+    else: pg.route('**/*.wikipedia.org/**', lambda r: r.abort())
+    pg.route('**/*.wikimedia.org/**', lambda r: r.abort())
     return pg, errs
 def setup(pg, city='roma', s='2027-01-19', e='2027-01-25', assign=None, hotel=None, tickets=None, extra=None):
     pg.goto('http://localhost:5240/'); pg.wait_for_selector('#pbody')
@@ -31,16 +33,15 @@ def browser(p):
     return p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
 
 def pick_city(pg, nombre, pais):
-    """v58: el selector de ciudades empieza por los países: se toca el país y después la ciudad (si ya está abierto el país, se toca la ciudad)."""
-    if pg.evaluate("(() => { const g = document.querySelector('#countrygrid'); return !!g && g.getClientRects().length > 0; })()"):
-        pg.click(f'#countrygrid [data-country="{pais}"]'); pg.wait_for_timeout(250)
-    pg.click(f'#citygrid .city.ready:has(b:text-is("{nombre}"))')   # el nombre exacto: «Roma» también está en el texto de «Segovia» («acueducto romano»)
+    """v58.16: el selector nuevo empieza por «Todos los países» (y los destacados): se toca el país y después la ciudad
+    (si ya está abierta la pantalla de un país, se toca la ciudad). Sirve igual para un viaje nuevo, para sumar una ciudad y para explorar."""
+    if pg.evaluate("(() => { const g = document.querySelector('#pk_all'); return !!g && g.getClientRects().length > 0; })()"):
+        pg.click(f'#pk_all [data-country="{pais}"]'); pg.wait_for_timeout(250)
+    pg.click(f'#pk_citylist .pkcity:has(b:text-is("{nombre}"))')   # el nombre exacto: «Roma» también está en el texto de «Segovia» («acueducto romano»)
 
 def explore_city(pg, nombre, pais):
-    """v58: «Explorar una ciudad» (sin viaje) también empieza por los países: se toca el país y después la ciudad."""
-    if pg.evaluate("(() => { const g = document.querySelector('#countrylist'); return !!g && g.getClientRects().length > 0; })()"):
-        pg.click(f'#countrylist [data-country="{pais}"]'); pg.wait_for_timeout(250)
-    pg.click(f'#citylist .legrow:has(b:text-is("{nombre}"))')
+    """v58.16: «Explorar una ciudad» (sin viaje) usa la misma pantalla de país y ciudad que armar un viaje."""
+    pick_city(pg, nombre, pais)
 
 def app_version():
     """v58.9: la versión que declara el código (src/version.js). Las pruebas no la repiten a mano: así no hay que tocarlas en cada versión."""

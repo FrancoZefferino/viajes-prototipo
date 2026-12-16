@@ -39,7 +39,7 @@ with sync_playwright() as p:
         chk(bt == [f'Ver {nombre} como destino'], f'A · {exc}: la ficha ofrece «Ver {nombre} como destino»', bt)
         pg.evaluate(f"document.querySelector('button[onclick=\"App.destino(\\'{cid}\\')\"]').click()"); pg.wait_for_timeout(900)
         mt = modal_txt(pg)
-        chk(f'¿Cuándo estás en {nombre}?' in mt and 'Confirmar fechas' in mt, f'A · {exc}: se abre el calendario de {nombre} para armar un viaje nuevo', mt[:120])
+        chk('¿Cuándo viajás?' in mt and nombre in mt and 'Confirmar fechas' in mt, f'A · {exc}: se abre el calendario de {nombre} (v58.16: «¿Cuándo viajás?» con la tarjeta de la ciudad) para armar un viaje nuevo', mt[:120])
         chk(json.dumps(trip_state(pg)['trip'], sort_keys=True) == before, f'A · {exc}: el viaje que estaba armado (en {origen}) no cambió')
         chk(not errs and not [e for e in errs if e], f'A · {exc}: sin errores de página', errs[:2])
         pg.context.close()
@@ -55,7 +55,7 @@ with sync_playwright() as p:
             FAIL(f'B · {que}: no se pudo abrir ({str(e)[:80]})')
     antes = estable(pg)
     pg.evaluate("App.destino('paris-no-existe')"); pg.wait_for_timeout(300)
-    chk(modal_txt(pg) == antes and '¿Cuándo estás en' not in modal_txt(pg), 'B · un destino que no existe no cambia nada (y no rompe)', modal_txt(pg)[:100])
+    chk(modal_txt(pg) == antes and '¿Cuándo viajás?' not in modal_txt(pg), 'B · un destino que no existe no cambia nada (y no rompe)', modal_txt(pg)[:100])
     chk(not errs, 'B · sin errores de página', errs[:2])
     pg.context.close()
 

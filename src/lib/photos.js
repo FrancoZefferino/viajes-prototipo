@@ -139,3 +139,61 @@ export async function loadThumbs(items) {
   saveThumbs();
   return true;
 }
+
+/* ---------------- Fotos de las ciudades (pantalla de un país, v58.16) ----------------
+   La foto principal del artículo de Wikipedia de cada ciudad, en miniatura. Para cada ciudad se prueba, en orden: el lugar emblemático de la lista de
+   arriba (las primeras 63), la palabra de Wikipedia de la ciudad y su nombre; vale el primero que tenga foto. Una consulta por vuelta con el título
+   que toca de cada ciudad (hasta 40 juntos): las que no tuvieron foto pasan al título siguiente en la vuelta que sigue. Queda guardado en el teléfono
+   (aparte de las fotos de los lugares): '' = ninguna tiene foto (se ve el ícono del mapa); sin conexión no se guarda nada y se reintenta. */
+const CT_KEY = 'viajes-citythumbs-v1';
+let CTH = {};
+try { CTH = JSON.parse(localStorage.getItem(CT_KEY)) || {}; } catch (e) { CTH = {}; }
+const saveCityThumbs = () => { try { localStorage.setItem(CT_KEY, JSON.stringify(CTH)); } catch (e) { /* sin espacio: no pasa nada */ } };
+const CT_API = API + '&prop=pageimages&piprop=thumbnail&pithumbsize=200';
+
+export const cityThumbOf = id => CTH[id];          // undefined = todavía no se sabe · '' = sin foto · url = foto
+export const cityThumbTitles = c => {
+  const out = [];
+  for (const t of [...(CITY_ART[c.id] || []), c.wikiWord, c.name]) if (t && !out.includes(t)) out.push(t);
+  return out;
+};
+
+async function runCityThumbs(list) {
+  let pend = [], learned = false;
+  for (const c of list || []) {
+    if (!c || !c.id || CTH[c.id] !== undefined) continue;
+    const titles = cityThumbTitles(c);
+    if (titles.length) pend.push({ id: c.id, titles, i: 0 });
+  }
+  while (pend.length) {
+    const next = [];
+    for (let k = 0; k < pend.length; k += 40) {
+      const part = pend.slice(k, k + 40);
+      let q;
+      try { q = (await getJSON(`${CT_API}&titles=${encodeURIComponent(part.map(p => p.titles[p.i]).join('|'))}`)).query || {}; }
+      catch (e) { saveCityThumbs(); return learned; }   // sin conexión: lo ya aprendido queda; lo demás se reintenta la próxima vez
+      const map = {}, byTitle = {};
+      (q.normalized || []).forEach(n => { map[n.from] = n.to; });
+      (q.redirects || []).forEach(n => { map[n.from] = n.to; });
+      Object.values(q.pages || {}).forEach(pg => { byTitle[pg.title] = pg; });
+      for (const p of part) {
+        let t = p.titles[p.i];
+        for (let j = 0; j < 3 && map[t]; j++) t = map[t];
+        const pg = byTitle[t];
+        if (pg && pg.thumbnail && pg.thumbnail.source) { CTH[p.id] = pg.thumbnail.source; learned = true; }
+        else if (++p.i < p.titles.length) next.push(p);
+        else CTH[p.id] = '';                                  // ningún título tiene foto
+      }
+    }
+    pend = next;
+  }
+  saveCityThumbs();
+  return learned;
+}
+let ctChain = Promise.resolve();
+// Devuelve true si se aprendió alguna foto nueva. Las llamadas se hacen de a una: dos pantallas que piden lo mismo no lo piden dos veces.
+export function loadCityThumbs(list) {
+  const p = ctChain.then(() => runCityThumbs(list), () => runCityThumbs(list));
+  ctChain = p.catch(() => {});
+  return p;
+}

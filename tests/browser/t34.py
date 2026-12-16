@@ -108,7 +108,9 @@ with sync_playwright() as p:
     bx=pg.evaluate("(()=>{const e=document.querySelector('.hero h2');if(!e)return null;const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()")
     if bx: pg.mouse.click(bx[0],bx[1]); pg.wait_for_timeout(600)
     dlg=pg.evaluate("(()=>{const m=document.querySelector('#modal');return m?{t:m.innerText,img:[...m.querySelectorAll('img')].map(i=>[i.getAttribute('src'),i.alt,i.naturalWidth])}:null})()")
-    chk(dlg and 'Bienvenido a Belanco' in dlg['t'] and dlg['img'] and dlg['img'][0][0]=='logo-512.jpg' and dlg['img'][0][2]==512 and dlg['img'][0][1]=='Belanco', '6: bienvenida con el logo nuevo', dlg)
+    # v58.16: la bienvenida con el logo grande ya no existe: la primera pantalla es «¿A dónde viajás?» con un encabezado chico (logo-96.png, 96 px reales) y «Belanco».
+    # El logo sigue siendo el nuevo (los colores de logo-96.png se miden en el punto 3); la imagen del encabezado es decorativa (alt vacío) porque al lado está escrito «Belanco».
+    chk(dlg and '¿A dónde viajás?' in dlg['t'] and 'Bienvenido' not in dlg['t'] and dlg['img'] and dlg['img'][0][0]=='logo-96.png' and dlg['img'][0][2]==96, '6: la primera pantalla (elegir destino) lleva el logo nuevo en el encabezado', dlg)
     pg.screenshot(path='/tmp/h8/s/v50_bienvenida.png')
     pg.close(); b.close()
 print(f'\nRESULTADO t34: {OKS[0]} OK, {OKS[1]} FALLAS')
