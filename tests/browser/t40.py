@@ -46,6 +46,9 @@ with sync_playwright() as p:
             # Ya no muestra la frase de presentación de cada ciudad (lo pidió Franco): en su lugar se comprueba que cada ciudad diga a qué país pertenece.
             total = pg.evaluate("[...document.querySelectorAll('#modal #pk_all .pkrow small')].map(e => parseInt(e.textContent, 10)).reduce((a, b) => a + b, 0)")
             chk(total == len(LISTAS_OK), f'{W} · A: los países del selector suman las {len(LISTAS_OK)} ciudades que tienen datos', total)
+            # v58.16 (revisión): además de la suma, se entra a cada país y se junta lo que ofrece: tienen que estar las ciudades que tienen datos, cada una una vez
+            vistas, desparejo, npaises = recorrer_paises(pg)
+            chk(npaises == 40 and sorted(vistas) == sorted(n for _, n in LISTAS_OK) and not desparejo, f'{W} · A: al abrir cada uno de los {npaises} países se ven en total las {len(LISTAS_OK)} ciudades que tienen datos (cada una una vez, y tantas como dice el «N ciudades» del país)', (len(vistas), desparejo[:3]))
             for cid, nom in NUEVAS.items():
                 pg.fill('#citysearch', nom); pg.wait_for_timeout(200)
                 names = pg.evaluate("[...document.querySelectorAll('#modal #pk_cities .pkcity b')].map(e => e.textContent)")

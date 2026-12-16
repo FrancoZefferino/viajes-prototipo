@@ -256,7 +256,6 @@ with sync_playwright() as p:
             pg.click('#modal >> text=Cancelar'); pg.wait_for_timeout(300)
             chk(txt(pg, '#modal h2') == 'Tu viaje' and 'Florencia' not in modal_txt(pg), f'{tag}: «Cancelar» vuelve a «Tu viaje» sin Florencia')
             # editar las fechas de una ciudad que ya está en la lista: sin «Cambiar» (la ciudad no se cambia), con «Cancelar»
-            pg.evaluate("App.legDates('new', App.__nt && 0)") if False else None
             pg.click('#modal .legrow .btn:has-text("Fechas")'); pg.wait_for_timeout(400)
             chk(txt(pg, '#modal h2') == '¿Cuándo viajás?' and pg.locator('.cityplate button').count() == 0 and pg.locator('#modal >> text=Cancelar').count() >= 1, f'{tag}: editar fechas de una ciudad que ya está: sin «Cambiar», con «Cancelar»')
             pg.click('#modal >> text=Cancelar'); pg.wait_for_timeout(300)
@@ -388,4 +387,49 @@ with sync_playwright() as p:
         r = pg.evaluate("""() => { const x = document.createElement('button'); x.className = 'btn block'; x.disabled = true; x.textContent = 'x'; document.body.appendChild(x); const o = +getComputedStyle(x).opacity, c = getComputedStyle(x).cursor; x.remove(); return { o, c }; }""")
         chk(r['o'] < 0.6 and r['c'] != 'pointer', 'G: cualquier .btn deshabilitado se ve apagado y sin mano', r)
         pg.close()
+
+    # ---------- H. (revisión) los botones chicos se pueden tocar con el dedo (44 px) y el foco no se pierde al cambiar de pantalla ----------
+    @sec('H · botones táctiles y foco')
+    def _():
+        MIN = 44
+        def caja(pg, sel):
+            return pg.evaluate("""s => { const e = [...document.querySelectorAll(s)].find(x => x.getClientRects().length > 0); if (!e) return null; const r = e.getBoundingClientRect(); return { w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10 }; }""", sel)
+        def foco(pg):
+            return pg.evaluate("""(() => { const a = document.activeElement; return a ? { id: a.id || '', cls: String(a.className || ''), tag: a.tagName, ol: getComputedStyle(a).outlineStyle, ti: a.getAttribute('tabindex') } : null; })()""")
+        def grande(c, ancho=True): return bool(c) and c['h'] >= MIN and (not ancho or c['w'] >= MIN)
+        for Wd in (390, 1280):
+            mobile = Wd < 600; tag = f'{Wd} · H'
+            pg, errs = mk(b, Wd, 844 if mobile else 800, mobile, wiki=wiki); W['reqs'].clear(); W['sinfoto'].clear(); W['faltan'].clear()
+            abrir(pg)
+            c = caja(pg, '#modal .mclose'); chk(grande(c), f'{tag}: la ✕ de cerrar de la ventana mide al menos {MIN} × {MIN} px', c)
+            # entrar a un país: el botón tocado desaparece al redibujar, así que el foco pasa al nombre del país
+            pg.click('#pk_all [data-country="Bélgica"]'); pg.wait_for_timeout(500)
+            f = foco(pg); chk(f and f['id'] == 'countryname' and f['ol'] == 'none', f'{tag}: al entrar a un país el foco queda en su nombre (sin recuadro)', f)
+            c = caja(pg, '#countrybar .link'); chk(grande(c, ancho=False), f'{tag}: «← Todos los países» mide al menos {MIN} px de alto', c)
+            pg.fill('#citysearch', 'bru'); pg.wait_for_timeout(150)
+            c = caja(pg, '#pkclear'); chk(grande(c), f'{tag}: la ✕ del buscador mide al menos {MIN} × {MIN} px', c)
+            pg.click('#pkclear'); pg.wait_for_timeout(150)
+            chk(foco(pg)['id'] == 'citysearch', f'{tag}: la ✕ del buscador deja el cursor en el buscador')
+            pg.click('#countrybar .link'); pg.wait_for_timeout(300)
+            f = foco(pg); chk(f and f['id'] == 'cityask' and f['ol'] == 'none', f'{tag}: «← Todos los países» deja el foco en la pregunta de arriba', f)
+            # tocar un país que salió en los resultados de la búsqueda también lo lleva al nombre del país
+            pg.fill('#citysearch', 'ital'); pg.wait_for_timeout(200)
+            pg.click('#pk_countries [data-country="Italia"]'); pg.wait_for_timeout(400)
+            f = foco(pg); chk(f and f['id'] == 'countryname', f'{tag}: tocar un país en los resultados de la búsqueda deja el foco en su nombre', f)
+            # fechas: el foco pasa al título, y los botones chicos de la tarjeta y de abajo se pueden tocar
+            pick_city(pg, 'Roma', 'Italia'); pg.wait_for_timeout(500)
+            f = foco(pg); chk(f and f['cls'].find('caltitle') >= 0 and f['ol'] == 'none', f'{tag}: al abrir las fechas el foco queda en «¿Cuándo viajás?»', f)
+            c = caja(pg, '.cityplate .btn'); chk(grande(c, ancho=False), f'{tag}: «Cambiar» mide al menos {MIN} px de alto', c)
+            pg.evaluate("App.calPick('2027-03-10'); App.calPick('2027-03-13')"); pg.wait_for_timeout(200)
+            pg.click('text=Confirmar fechas'); pg.wait_for_timeout(500)
+            pg.click('text=Agregar otra ciudad'); pg.wait_for_timeout(400)
+            pick_city(pg, 'Florencia', 'Italia'); pg.wait_for_timeout(500)
+            c = caja(pg, '#modal .link.quiet'); chk(grande(c, ancho=False), f'{tag}: «Cancelar» mide al menos {MIN} px de alto', c)
+            c = caja(pg, '.calnav .btn:last-of-type'); c2 = caja(pg, '.calnav .btn'); chk(grande(c) and grande(c2), f'{tag}: las flechas del mes miden al menos {MIN} × {MIN} px', (c2, c))
+            c = caja(pg, '#modal .calfoot .btn'); chk(grande(c, ancho=False), f'{tag}: «Confirmar fechas» mide al menos {MIN} px de alto', c)
+            # «Cambiar» vuelve a la pantalla del país: el foco queda en el nombre del país
+            pg.click('.cityplate >> text=Cambiar'); pg.wait_for_timeout(400)
+            f = foco(pg); chk(f and f['id'] == 'countryname' and txt(pg, '#countryname') == 'Italia', f'{tag}: «Cambiar» vuelve a Italia y deja el foco en su nombre', (f, txt(pg, '#countryname')))
+            chk(not errs, f'{tag}: sin errores de página', errs[:2])
+            pg.close()
     b.close()

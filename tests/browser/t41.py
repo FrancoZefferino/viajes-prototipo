@@ -70,6 +70,9 @@ with sync_playwright() as p:
             hay_aviso = lambda: pg.evaluate("(() => { const e = document.querySelector('#cityempty'); return !!e && e.getClientRects().length > 0; })()")
             suma = pg.evaluate("[...document.querySelectorAll('#pk_all .pkrow small')].map(e => parseInt(e.textContent, 10)).reduce((a, b) => a + b, 0)")
             chk(suma == TOTAL and vis() == [], f'{W} · A: el selector ofrece las {TOTAL} ciudades (la suma de «N ciudades» de los países), sin mostrar ninguna suelta hasta tocar un país (v58.16)', (suma, len(vis())))
+            # v58.16 (revisión): además de la suma, se entra a cada país y se junta lo que ofrece: tienen que estar las ciudades que tienen datos, cada una una vez
+            vistas, desparejo, npaises = recorrer_paises(pg)
+            chk(npaises == 40 and sorted(vistas) == sorted(NOMBRE.values()) and not desparejo, f'{W} · A: al abrir cada uno de los {npaises} países se ven en total las {TOTAL} ciudades (cada una una vez, y tantas como dice el «N ciudades» del país)', (len(vistas), desparejo[:3]))
             chk(pg.locator('#citysearch').count() == 1, f'{W} · A: hay un buscador arriba de la lista')
             chk(not hay_aviso(), f'{W} · A: el aviso «no encontramos» no se ve al abrir')
             pg.fill('#citysearch', 'lon'); pg.wait_for_timeout(150)

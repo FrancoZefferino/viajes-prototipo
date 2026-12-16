@@ -39,6 +39,20 @@ def pick_city(pg, nombre, pais):
         pg.click(f'#pk_all [data-country="{pais}"]'); pg.wait_for_timeout(250)
     pg.click(f'#pk_citylist .pkcity:has(b:text-is("{nombre}"))')   # el nombre exacto: «Roma» también está en el texto de «Segovia» («acueducto romano»)
 
+def recorrer_paises(pg):
+    """v58.16 (revisión): con la primera pantalla del selector abierta, entra a cada país de «Todos los países» y junta las ciudades que ofrece.
+    Devuelve (los nombres de todas las ciudades que se vieron, los países cuya cantidad no coincide con su «N ciudades», cuántos países hay).
+    Así se comprueba que la pantalla de un país no deja afuera ninguna ciudad (contar la suma de los «N ciudades» sale de los mismos datos y no lo detecta)."""
+    paises = pg.evaluate("[...document.querySelectorAll('#pk_all .pkrow')].map(e => [e.dataset.country, parseInt(e.querySelector('small').textContent, 10)])")
+    vistas, desparejo = [], []
+    for pais, n in paises:
+        pg.click(f'#pk_all [data-country="{pais}"]'); pg.wait_for_timeout(120)
+        ciu = pg.evaluate("[...document.querySelectorAll('#modal #pk_citylist .pkcity b')].map(e => e.textContent)")
+        if len(ciu) != n: desparejo.append((pais, n, len(ciu)))
+        vistas += ciu
+        pg.click('#countrybar .link'); pg.wait_for_timeout(120)
+    return vistas, desparejo, len(paises)
+
 def explore_city(pg, nombre, pais):
     """v58.16: «Explorar una ciudad» (sin viaje) usa la misma pantalla de país y ciudad que armar un viaje."""
     pick_city(pg, nombre, pais)

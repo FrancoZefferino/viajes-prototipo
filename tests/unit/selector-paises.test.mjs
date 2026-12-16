@@ -67,7 +67,7 @@ t(en('paris', 'Francia').join() === 'París', '«paris» en Francia → París')
 
 // ---- miniaturas de las ciudades (foto del artículo de Wikipedia, una consulta por tanda)
 const P = await import('../../src/lib/photos.js');
-t(typeof P.cityThumbTitles === 'function' && typeof P.loadCityThumbs === 'function' && typeof P.cityThumbOf === 'function', 'photos.js ofrece cityThumbTitles, loadCityThumbs y cityThumbOf');
+t(typeof P.cityThumbTitles === 'function' && typeof P.loadCityThumbs === 'function' && typeof P.cityThumbOf === 'function' && typeof P.cityThumbKey === 'function', 'photos.js ofrece cityThumbTitles, cityThumbKey, loadCityThumbs y cityThumbOf');
 if (typeof P.cityThumbTitles === 'function') {
   const T = c => P.cityThumbTitles(c);
   t(JSON.stringify(T({ id: 'paris', name: 'París', wikiWord: 'Paris' })) === JSON.stringify(['Eiffel Tower', 'Paris', 'París']), 'una de las primeras 63: su lugar emblemático, después la ciudad, después el nombre (sin repetir)', T({ id: 'paris', name: 'París', wikiWord: 'Paris' }));
@@ -77,10 +77,11 @@ if (typeof P.cityThumbTitles === 'function') {
 
 if (typeof P.loadCityThumbs === 'function') {
   const calls = [];
-  let FOTOS = {}, REDIR = {}, CAIDA = false;
+  let FOTOS = {}, REDIR = {}, CAIDA = false, ERROR_JSON = false, CORTE_EN = 0;
   globalThis.fetch = async url => {
     const u = new URL(String(url)); calls.push(u);
-    if (CAIDA) throw new Error('sin conexión');
+    if (CAIDA || (CORTE_EN && calls.length === CORTE_EN)) throw new Error('sin conexión');
+    if (ERROR_JSON) return { json: async () => ({ error: { code: 'ratelimited', info: 'demasiados pedidos' } }) };   // Wikipedia responde 200 con un error, sin «query»
     const titulos = (u.searchParams.get('titles') || '').split('|');
     const pages = {}, redirects = [];
     titulos.forEach((tt, i) => {
@@ -91,21 +92,23 @@ if (typeof P.loadCityThumbs === 'function') {
     });
     return { json: async () => ({ query: { redirects, pages } }) };
   };
-  const ciudad = (id, name, wikiWord) => ({ id, name, wikiWord });
-  const guardado = () => JSON.parse(localStorage.getItem('viajes-citythumbs-v1') || '{}');
+  const REG = {};
+  const ciudad = (id, name, wikiWord) => (REG[id] = { id, name, wikiWord });
+  const of = id => P.cityThumbOf(REG[id]);   // v58.16 (revisión): la foto se valida contra los títulos de la ciudad tal como está ahora
+  const guardado = () => JSON.parse(localStorage.getItem('viajes-citythumbs-v1') || '{}');   // id → { u: foto o '', k: huella de los títulos con que se pidió }
 
   // 1) una sola consulta con el primer título de cada ciudad; las que quedan sin foto prueban con el siguiente
   FOTOS = { 'Eiffel Tower': 'https://img/eiffel.jpg', 'Toledo, Spain': 'https://img/toledo.jpg', 'Nada': null, 'Y': 'https://img/y.jpg' };   // «Y1w» no existe en Wikipedia; «Nada» existe pero sin foto
   const lote = [ciudad('paris', 'París', 'Paris'), ciudad('toledo', 'Toledo', 'Toledo, Spain'), ciudad('x1', 'Nada', 'Nada'), ciudad('y1', 'Y', 'Y1w')];
   const cambio = await P.loadCityThumbs(lote);
   t(cambio === true, 'avisa que aprendió fotos nuevas', cambio);
-  t(P.cityThumbOf('paris') === 'https://img/eiffel.jpg' && P.cityThumbOf('toledo') === 'https://img/toledo.jpg', 'cada ciudad queda con la foto de su artículo', [P.cityThumbOf('paris'), P.cityThumbOf('toledo')]);
-  t(P.cityThumbOf('y1') === 'https://img/y.jpg', 'si el primer título no existe o no tiene foto, prueba con el siguiente (su palabra de Wikipedia no existe: sale la foto de su nombre)', P.cityThumbOf('y1'));
-  t(P.cityThumbOf('x1') === '', 'si ningún título tiene foto queda en «sin foto» (el ícono del lugar)', P.cityThumbOf('x1'));
+  t(of('paris') === 'https://img/eiffel.jpg' && of('toledo') === 'https://img/toledo.jpg', 'cada ciudad queda con la foto de su artículo', [of('paris'), of('toledo')]);
+  t(of('y1') === 'https://img/y.jpg', 'si el primer título no existe o no tiene foto, prueba con el siguiente (su palabra de Wikipedia no existe: sale la foto de su nombre)', of('y1'));
+  t(of('x1') === '', 'si ningún título tiene foto queda en «sin foto» (el ícono del lugar)', of('x1'));
   t(calls.length === 2 && calls[0].searchParams.get('titles') === 'Eiffel Tower|Toledo, Spain|Nada|Y1w', 'una consulta con el primer título de todas', calls.map(u => u.searchParams.get('titles')));
   t(calls[1] && calls[1].searchParams.get('titles') === 'Y', 'y una segunda solo con el título siguiente de las que no tuvieron foto (las que ya tienen o ya no tienen más títulos no se vuelven a pedir)', calls[1] && calls[1].searchParams.get('titles'));
   t(calls.every(u => u.hostname === 'en.wikipedia.org' && u.searchParams.get('prop') === 'pageimages' && u.searchParams.get('pithumbsize') && +u.searchParams.get('pithumbsize') <= 400), 'pide miniaturas chicas (hasta 400 px) a Wikipedia', calls.map(u => u.searchParams.get('pithumbsize')));
-  t(guardado().paris === 'https://img/eiffel.jpg' && guardado().x1 === '', 'queda guardado en el teléfono (también «sin foto»)', guardado());
+  t(guardado().paris && guardado().paris.u === 'https://img/eiffel.jpg' && guardado().x1 && guardado().x1.u === '' && guardado().paris.k === P.cityThumbKey(REG.paris), 'queda guardado en el teléfono con la huella de sus títulos (también «sin foto»)', guardado());
 
   // 2) la próxima vez no se pide nada
   const antes = calls.length;
@@ -115,7 +118,7 @@ if (typeof P.loadCityThumbs === 'function') {
   // 3) una redirección (Wikipedia cambia el título): la foto igual llega a su ciudad
   FOTOS = { 'Toledo, Castilla-La Mancha': 'https://img/redir.jpg' }; REDIR = { 'Villa Uno': 'Toledo, Castilla-La Mancha' };
   await P.loadCityThumbs([ciudad('r1', 'Villa', 'Villa Uno')]);
-  t(P.cityThumbOf('r1') === 'https://img/redir.jpg', 'sigue las redirecciones de Wikipedia', P.cityThumbOf('r1'));
+  t(of('r1') === 'https://img/redir.jpg', 'sigue las redirecciones de Wikipedia', of('r1'));
   REDIR = {};
 
   // 4) muchas ciudades: tandas de hasta 40 títulos
@@ -124,20 +127,79 @@ if (typeof P.loadCityThumbs === 'function') {
   const n0 = calls.length;
   await P.loadCityThumbs(mil);
   t(calls.length - n0 === 3 && calls.slice(n0).map(u => u.searchParams.get('titles').split('|').length).join() === '40,40,5', '85 ciudades se piden en 3 consultas (40, 40 y 5)', calls.slice(n0).map(u => u.searchParams.get('titles').split('|').length));
-  t(mil.every((c, i) => P.cityThumbOf(c.id) === 'https://img/c' + i + '.jpg'), 'y todas quedan con su foto');
+  t(mil.every((c, i) => of(c.id) === 'https://img/c' + i + '.jpg'), 'y todas quedan con su foto');
 
   // 5) sin conexión: no se guarda nada falso y la próxima vez se reintenta
   CAIDA = true; FOTOS = { 'Lejos': 'https://img/lejos.jpg' };
   const n1 = calls.length;
   const caida = await P.loadCityThumbs([ciudad('z1', 'Lejos', 'Lejos')]);
-  t(caida === false && P.cityThumbOf('z1') === undefined && guardado().z1 === undefined, 'sin conexión no guarda «sin foto» (todavía no se sabe)', [caida, P.cityThumbOf('z1')]);
+  t(caida === false && of('z1') === undefined && guardado().z1 === undefined, 'sin conexión no guarda «sin foto» (todavía no se sabe)', [caida, of('z1')]);
   CAIDA = false;
   await P.loadCityThumbs([ciudad('z1', 'Lejos', 'Lejos')]);
-  t(calls.length > n1 + 1 && P.cityThumbOf('z1') === 'https://img/lejos.jpg', 'y al volver la conexión lo vuelve a pedir y lo guarda', [calls.length - n1, P.cityThumbOf('z1')]);
+  t(calls.length > n1 + 1 && of('z1') === 'https://img/lejos.jpg', 'y al volver la conexión lo vuelve a pedir y lo guarda', [calls.length - n1, of('z1')]);
 
-  // 6) una consulta que no llega a mitad de camino no deja fotos a medias
+  // 6) una lista vacía no consulta nada
   const n2 = calls.length;
   t((await P.loadCityThumbs([])) === false && calls.length === n2, 'una lista vacía no consulta nada');
+
+  // 7) (revisión de la v58.16) si se corrigen los títulos de una ciudad, lo guardado ya no vale y se vuelve a pedir; también si estaba «sin foto»
+  FOTOS = { 'Vieja': 'https://img/vieja.jpg', 'Nueva': 'https://img/nueva.jpg', 'Sin': null, 'Con': 'https://img/con.jpg' };
+  await P.loadCityThumbs([ciudad('k1', 'K1', 'Vieja'), ciudad('k2', 'K2', 'Sin')]);
+  t(of('k1') === 'https://img/vieja.jpg' && of('k2') === '', 'se guardan una foto y un «sin foto»', [of('k1'), of('k2')]);
+  const k1b = ciudad('k1', 'K1', 'Nueva'), k2b = ciudad('k2', 'K2', 'Con');
+  t(P.cityThumbOf(k1b) === undefined && P.cityThumbOf(k2b) === undefined, 'con otros títulos lo guardado no vale: todavía no se sabe (no se muestra una foto equivocada)', [P.cityThumbOf(k1b), P.cityThumbOf(k2b)]);
+  const n3 = calls.length;
+  const cambio3 = await P.loadCityThumbs([k1b, k2b]);
+  t(cambio3 === true && calls.length > n3 && of('k1') === 'https://img/nueva.jpg' && of('k2') === 'https://img/con.jpg' && guardado().k1.u === 'https://img/nueva.jpg', 'y se vuelve a pedir con los títulos nuevos (también la que estaba «sin foto»)', [cambio3, of('k1'), of('k2')]);
+  const n4 = calls.length;
+  await P.loadCityThumbs([k1b, k2b]);
+  t(calls.length === n4, 'con los mismos títulos no se vuelve a pedir');
+  t(P.cityThumbKey(ciudad('q', 'Q', 'A')) !== P.cityThumbKey(ciudad('q', 'Q', 'B')) && P.cityThumbKey(ciudad('q', 'Q', 'A')) === P.cityThumbKey({ id: 'otro', name: 'Q', wikiWord: 'A' }), 'la huella depende de los títulos (no del id) y es la misma para los mismos títulos');
+
+  // 8) (revisión) una respuesta de error de Wikipedia (200, sin «query»: por ejemplo por exceso de pedidos) es una caída, no un «sin foto» para siempre
+  ERROR_JSON = true; FOTOS = { 'Quedó': 'https://img/quedo.jpg' };
+  const n5 = calls.length;
+  const e1 = await P.loadCityThumbs([ciudad('e1', 'Quedó', 'Quedó')]);
+  t(e1 === false && of('e1') === undefined && guardado().e1 === undefined && calls.length === n5 + 1, 'un error de Wikipedia no se guarda y no se insiste en la misma vuelta', [e1, of('e1'), calls.length - n5]);
+  ERROR_JSON = false;
+  await P.loadCityThumbs([REG.e1]);
+  t(of('e1') === 'https://img/quedo.jpg', 'y cuando Wikipedia responde bien, la foto llega', of('e1'));
+
+  // 9) la conexión se corta a mitad de camino (después de la primera tanda de 40): lo aprendido queda y lo que falta se pide la próxima vez
+  FOTOS = {}; for (let i = 0; i < 45; i++) FOTOS['Mitad ' + i] = 'https://img/mitad' + i + '.jpg';
+  const medio = Array.from({ length: 45 }, (_, i) => ciudad('h' + i, 'Mitad ' + i, 'Mitad ' + i));
+  CORTE_EN = calls.length + 2;
+  const parcial = await P.loadCityThumbs(medio);
+  CORTE_EN = 0;
+  const sabidas = medio.filter(c => of(c.id) !== undefined);
+  t(parcial === true && sabidas.length === 40 && sabidas.every(c => of(c.id) === 'https://img/mitad' + c.id.slice(1) + '.jpg') && Object.keys(guardado()).filter(k => /^h\d+$/.test(k)).length === 40, 'lo aprendido en la primera tanda (40) queda guardado y las 5 que faltaban no se inventan', [parcial, sabidas.length]);
+  const n6 = calls.length;
+  await P.loadCityThumbs(medio);
+  t(calls.length === n6 + 1 && calls[n6].searchParams.get('titles').split('|').length === 5 && medio.every(c => of(c.id) === 'https://img/mitad' + c.id.slice(1) + '.jpg'), 'y la próxima vez se piden solo esas 5', [calls.length - n6, calls[n6] && calls[n6].searchParams.get('titles')]);
+
+  // 10) (revisión) lo que haya guardado en el teléfono se valida al leerlo: roto, de otra forma o con una dirección que no es de una foto no rompe nada ni se usa
+  const KEY = 'viajes-citythumbs-v1';
+  const paris = ciudad('paris', 'París', 'Paris'), bueno = { u: 'https://img/guardada.jpg', k: P.cityThumbKey(paris) };
+  const rotos = {
+    'un número': '5', 'un texto': '"texto"', 'una lista': '[]', 'null': 'null', 'que no es JSON': '{no es json',
+    'un valor que no es de la forma esperada': JSON.stringify({ paris: { a: 1 }, x1: null, x2: 7, x3: 'https://img/viejo-formato.jpg' }),
+    'una dirección que no es de una foto': JSON.stringify({ paris: { u: 'javascript:alert(1)', k: bueno.k }, toledo: { u: 'data:text/html,hola', k: 'abc' } }),
+    'una entrada buena y otras rotas': JSON.stringify({ paris: bueno, rota: 3, rota2: { u: 5, k: 'x' }, otra: [] }),
+  };
+  let n = 0;
+  for (const [que, valor] of Object.entries(rotos)) {
+    localStorage.setItem(KEY, valor);
+    let Q = null, err = null;
+    try { Q = await import('../../src/lib/photos.js?roto=' + (++n)); } catch (e) { err = e; }
+    t(!err && Q && Q.cityThumbOf(paris) === (que.startsWith('una entrada buena') ? bueno.u : undefined), `caché guardado con ${que}: se carga sin romper y solo vale lo que tiene la forma correcta`, err && String(err.message));
+    if (!Q) continue;
+    FOTOS = { 'Paris': 'https://img/nueva-paris.jpg', 'Eiffel Tower': 'https://img/nueva-paris.jpg' };
+    if (!que.startsWith('una entrada buena')) {
+      await Q.loadCityThumbs([paris]);
+      const g = guardado();
+      t(Q.cityThumbOf(paris) === 'https://img/nueva-paris.jpg' && g.paris && g.paris.u === 'https://img/nueva-paris.jpg' && typeof g.paris.k === 'string' && Object.values(g).every(e => e && typeof e.u === 'string' && typeof e.k === 'string'), `…y lo que se guarda después queda en la forma correcta (caché con ${que})`, g);
+    }
+  }
 }
 
 done();

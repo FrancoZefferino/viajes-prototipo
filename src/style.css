@@ -1767,7 +1767,7 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 .btn.ghost:disabled:hover { background: var(--accent-soft); }
 .btn.magic:disabled:hover { background: var(--magic); }
 .btn.dng:disabled:hover { background: var(--danger); }
-.link.quiet { color: var(--muted); font-weight: 500; font-size: 14px; padding: 10px 14px; }
+.link.quiet { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-weight: 500; font-size: 14px; padding: 0 14px; }
 .link.quiet:hover { color: var(--ink); text-decoration: underline; }
 
 /* la ventana de elegir destino y fechas: pantalla completa en el celular, ventana centrada en la compu */
@@ -1776,18 +1776,20 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
   .modal.pickmodal, .modal.pickmodal.open { top: 0; left: 0; width: 100vw; height: 100vh; height: 100dvh; max-height: none; border-radius: 0; transform: none; box-shadow: none;
     --pmb: calc(20px + env(safe-area-inset-bottom, 0px)); padding: calc(14px + env(safe-area-inset-top, 0px)) 18px var(--pmb); overscroll-behavior: contain; }
 }
-.pickmodal .mclose { margin: 0 -4px 0 8px; top: env(safe-area-inset-top, 0px); }
-.pkhead { display: flex; align-items: center; gap: 8px; min-height: 38px; margin: 0 0 6px; }
+/* v58.16 (revisión): los botones chicos de estas pantallas miden al menos 44 px de alto para tocarlos con el dedo (la ✕ de cerrar, la ✕ del buscador, «← Todos los países», «Cambiar», «Cancelar» y las flechas del mes) */
+.pickmodal .mclose { width: 44px; height: 44px; margin: 0 -7px 0 8px; top: env(safe-area-inset-top, 0px); }
+.pkhead { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; }
 .pkhead img { width: 28px; height: 28px; border-radius: 8px; flex: none; display: block; }
 .pkhead b { font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
 .pktitle { margin: 8px 0 2px; font-size: 26px; font-weight: 800; letter-spacing: -.025em; line-height: 1.15; }
 .pksub { margin: 0 0 12px; color: var(--muted); font-size: 14.5px; }
 #pktop .flag { display: block; margin: 0 0 12px; }
+.pickmodal h2[tabindex="-1"]:focus { outline: none; }   /* el foco pasa al título de la pantalla nueva (para el teclado y el lector de pantalla); no es un botón: sin recuadro */
 .pksearch { position: relative; margin: 0 0 6px; }
 .pksearch input { width: 100%; box-sizing: border-box; min-height: 48px; padding: 12px 46px 12px 44px; border: 1px solid var(--line-2); border-radius: 14px; background: #fff; font-size: 16px; color: var(--ink); }
 .pksearch input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px #CFE9E5; }
 .pksi { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
-.pkclear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); background: transparent; }
+.pkclear { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); background: transparent; }
 .pkclear:hover { background: var(--soft); color: var(--ink); }
 .pkclear[hidden] { display: none; }
 .pkhd { margin: 16px 2px 8px; font-size: 14px; font-weight: 700; color: var(--ink); letter-spacing: -.005em; }
@@ -1817,8 +1819,8 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 .pkthumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .pkon { flex: none; font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 4px 10px; }
 .pkcity.on { background: var(--accent-soft); }
-.pickmodal .countrybar { flex-direction: column; align-items: flex-start; gap: 2px; margin: 6px 0 10px; }
-.pickmodal .countrybar .link { padding: 8px 0; font-size: 14px; }
+.pickmodal .countrybar { flex-direction: column; align-items: flex-start; gap: 0; margin: 0 0 10px; }
+.pickmodal .countrybar .link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; font-size: 14px; }
 .pkcountry { display: flex; align-items: center; gap: 10px; }
 .pkcountry .pkflag { font-size: 34px; }
 .pkcountry h2 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.025em; }
@@ -1841,7 +1843,8 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 /* fechas */
 .cityplate { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
 .cityplate .pkthumb { width: 48px; height: 48px; }
-.cityplate .btn.sm { flex: none; }
+.cityplate .btn.sm { flex: none; min-height: 44px; }
+.calnav .btn.sm { min-width: 44px; min-height: 44px; }
 .caltitle { margin: 0 0 4px; font-size: 26px; font-weight: 800; letter-spacing: -.025em; line-height: 1.15; }
 .calhint { margin: 0 0 12px; }
 .dateboxes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 12px; }
@@ -1858,7 +1861,7 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 @media (max-width: 640px) {
   .modal.calmodal { display: flex; flex-direction: column; }
   .modal.calmodal > * { flex: none; }
-  .modal.calmodal .mclose { float: none; align-self: flex-end; margin: 0 -4px -38px 8px; }
+  .modal.calmodal .mclose { float: none; align-self: flex-end; margin: 0 -7px -44px 8px; }
   .modal.calmodal .calfoot { margin-top: auto; }
 }
 .calfoot .flag { margin: 0; }
