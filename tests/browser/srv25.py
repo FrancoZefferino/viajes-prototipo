@@ -22,6 +22,9 @@ class H(http.server.BaseHTTPRequestHandler):
             if path=='/index.html':
                 if SLOW: time.sleep(SLOW)
                 if SWVER!=CUR: data=data.replace(('?v='+CUR).encode(), ('?v='+SWVER).encode())
+                # v58.17 (A4): la página trae su política de seguridad (solo deja pedir a los sitios de la app). Esta prueba le pide cosas a los servidores locales
+                # que hacen de mapa (5244), fotos (5245) y datos (5246): se los permite acá, solo en la copia que sirve. El resto de la política queda igual.
+                data=data.replace(b"connect-src 'self'", b"connect-src 'self' http://localhost:5244 http://localhost:5246").replace(b"img-src 'self'", b"img-src 'self' http://localhost:5245")
             if path=='/sw.js':
                 data=data.replace(b'https://unpkg.com/maplibre-gl@5.6.0/dist/', b'http://localhost:5242/ml/').replace(b"['tiles.openfreemap.org']", b"['localhost:5244']").replace(b"['upload.wikimedia.org']", b"['localhost:5245']").replace(b"['en.wikipedia.org']", b"['localhost:5246']")
                 data=data.replace(('const VERSION = "%s"'%CUR).encode(), ('const VERSION = "%s"'%SWVER).encode()).replace(b'[MAP]: 1200', b'[MAP]: 30')

@@ -7,6 +7,9 @@ def mk(b, W, H=844, mobile=True, wiki=None, tz=None, tune=None):
     ctx = b.new_context(viewport={'width':W,'height':H}, is_mobile=mobile, has_touch=mobile, device_scale_factor=2 if mobile else 1, service_workers='block', permissions=['clipboard-read','clipboard-write'], **({'timezone_id': tz} if tz else {}))
     # v55: las pruebas no esperan la pausa de 1 s entre pedidos a los servicios de afuera; una prueba puede pedir otros valores con tune={...}
     ctx.add_init_script('window.__belancoTune = ' + json.dumps({'routeGapMs': 0, 'searchGapMs': 0, **(tune or {})}) + ';')
+    # v58.17 (A4): la página trae una política de seguridad (CSP). Todo lo que frena se anota en window.__cspv y cuenta como error de la página (errs):
+    # así cualquier prueba de pantalla falla si la app intenta algo que la política no deja pasar.
+    ctx.add_init_script("window.__cspv = []; document.addEventListener('securitypolicyviolation', e => { const d = e.effectiveDirective || e.violatedDirective; window.__cspv.push([d, e.blockedURI]); console.error('CSP: ' + d + ' · ' + e.blockedURI); });")
     pg = ctx.new_page(); errs=[]
     pg.on('pageerror', lambda e: errs.append('PAGEERR '+str(e)+' | '+(getattr(e,'stack','') or '')[:600]))
     pg.on('console', lambda m: errs.append(m.text) if m.type=='error' and 'Failed to load' not in m.text else None)
