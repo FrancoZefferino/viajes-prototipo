@@ -1,12 +1,16 @@
 from playwright.sync_api import sync_playwright, Page as _Page, Frame as _Frame
-import json, re as _re
+import json
 # v58.17 (A4): la página trae una política de seguridad sin 'unsafe-eval'. Cuando la condición de un wait_for_function que es un TEXTO suelto («!document.getElementById('x')») no se cumple de entrada,
-# Playwright sigue probándola dentro de la página con eval y la política lo frena (EvalError, y queda anotado como error de la página). En cambio una función («() => …») sí se puede esperar:
-# acá todo texto suelto se convierte en una, así que ninguna prueba (de hoy ni futura) tiene que acordarse de escribirla así.
-_ES_FUNCION = _re.compile(r'\s*(?:async\s+)?(?:function\b|(?:\([^()]*\)|[A-Za-z_$][\w$]*)\s*=>)')
+# Playwright sigue probándola dentro de la página con eval y la política lo frena (EvalError, y queda anotado como error de la página). En cambio una función («() => …») sí se puede esperar.
+# Acá TODA condición escrita como texto (suelta, con «;» al final, una flecha, una flecha entre paréntesis, «function () {…}») se mete en una sola función que Playwright reconoce siempre: la condición
+# va dentro de su cuerpo (el navegador la lee como parte de la función, sin eval) y, si vale una función, se la llama (lo mismo que hace Playwright con un texto). Así ninguna prueba, de hoy ni futura,
+# tiene que acordarse de escribirla de cierta forma. t58.py (sección E) comprueba en un navegador, con la política puesta, que cada forma espera de verdad y sin violaciones.
 def en_funcion(expr):
-    """Un texto de JavaScript que es una expresión suelta pasa a ser «() => (expresión)»; lo que ya es una función queda igual."""
-    return expr if not isinstance(expr, str) or _ES_FUNCION.match(expr) else '() => (' + expr + ')'
+    """Una condición de espera escrita como texto pasa a ser «(arg) => { const f = (condición); return typeof f === "function" ? f(arg) : f; }»; lo que no es un texto queda igual."""
+    if not isinstance(expr, str): return expr
+    return '(arg) => { const f = (\n' + expr.strip().rstrip(';').strip() + '\n); return typeof f === "function" ? f(arg) : f; }'
+assert en_funcion(None) is None and en_funcion(3) == 3, 'en_funcion: lo que no es texto queda igual'
+assert en_funcion('x === 1;').startswith('(arg) => {') and 'x === 1\n)' in en_funcion('x === 1;') and ';\n)' not in en_funcion('x === 1;'), 'en_funcion: saca el «;» del final y deja la condición dentro del cuerpo'
 def _con_funcion(original):
     def wait_for_function(self, expression, *a, **k): return original(self, en_funcion(expression), *a, **k)
     return wait_for_function

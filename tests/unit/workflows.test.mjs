@@ -152,8 +152,10 @@ const LECTORES = [
   { nombre: 'Ruby', cmd: 'ruby', sonda: ['-ryaml', '-e', ''], args: ['-ryaml', '-rjson', '-e', 'puts JSON.generate(YAML.safe_load(File.read(ARGV[0], encoding: "UTF-8")))'] },
 ];
 const lector = LECTORES.find(l => { const p = spawnSync(l.cmd, l.sonda, { encoding: 'utf8' }); return !p.error && p.status === 0; });
-if (!lector) console.log('NOTA: no hay PyYAML ni Ruby en esta máquina; no se comprobó que los flujos sean YAML válido');
-else {
+if (!lector) {
+  console.log('NOTA: no hay PyYAML ni Ruby en esta máquina; no se comprobó que los flujos sean YAML válido');
+  t(!process.env.CI, 'en GitHub (CI) tiene que haber un lector de YAML: sin uno esta sección no comprobaría nada y lo diría solo en una nota');
+} else {
   const leerYaml = abs => {
     const p = spawnSync(lector.cmd, [...lector.args, abs], { encoding: 'utf8' });
     if (p.status !== 0) return { ok: false, error: (p.stderr || '').trim().split('\n').slice(-3).join(' | ') };
@@ -169,6 +171,11 @@ else {
   const bien = prueba('bien.yml', 'name: x\non:\n  push:\n    branches: [main]\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Instalar con npm ci (las versiones exactas)\n        run: |\n          echo "dice: hola"\n');
   t(bien.ok && bien.datos.jobs.a.steps[0].name === 'Instalar con npm ci (las versiones exactas)' && /dice: hola/.test(bien.datos.jobs.a.steps[0].run), `lector de YAML (${lector.nombre}): lee bien el título sin «: » y un «: » dentro de un «run: |»`, bien);
 
+  // lo que escribe quien corre un flujo (inputs.*, github.event.*, nombres de rama…) nunca va pegado dentro de un «run:» (se vuelve un comando): llega por «env:» y se usa entre comillas
+  const conInterpolacion = d => Object.entries((d && d.jobs) || {}).flatMap(([id, job]) => (job.steps || []).filter(s => typeof s.run === 'string' && /\$\{\{/.test(s.run)).map(s => `${id}: ${String(s.name || s.run).slice(0, 50)}`));
+  const inyectable = prueba('inyectable.yml', 'jobs:\n  a:\n    steps:\n      - name: Malo\n        run: echo ${{ inputs.etapas }}\n      - name: Bueno\n        env:\n          X: ${{ inputs.etapas }}\n        run: echo "$X"\n');
+  t(inyectable.ok && conInterpolacion(inyectable.datos).length === 1 && conInterpolacion(inyectable.datos)[0].startsWith('a: Malo'), 'regla «sin ${{ }} dentro de un run»: marca el paso que pega la entrada en el comando y deja pasar el que la pasa por env:', conInterpolacion(inyectable.datos));
+
   const flujos = readdirSync(join(RAIZ, '.github', 'workflows')).filter(n => /\.ya?ml$/.test(n)).sort();
   t(flujos.length >= 3, 'hay al menos los tres flujos (pruebas, guardia, importador)', flujos);
   for (const f of flujos) {
@@ -177,6 +184,7 @@ else {
     if (!y.ok) continue;
     const d = y.datos, on = d.on ?? d.true;   // «on» sin comillas lo leen como true los lectores de YAML 1.1
     t(typeof d.name === 'string' && d.name.length > 0 && !!on && d.jobs && Object.keys(d.jobs).length > 0, `${f}: tiene nombre, disparador y al menos un trabajo`);
+    t(conInterpolacion(d).length === 0, `${f}: ningún «run:» lleva «\${{ }}» pegado (las entradas llegan por env:)`, conInterpolacion(d));
     for (const [id, job] of Object.entries(d.jobs || {})) {
       const pasos = job.steps || [];
       t(pasos.length > 0 && pasos.every(s => typeof s.uses === 'string' || typeof s.run === 'string'), `${f}: el trabajo «${id}» tiene pasos y cada uno usa una acción o corre un comando`);

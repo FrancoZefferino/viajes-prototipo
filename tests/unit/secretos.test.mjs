@@ -119,5 +119,20 @@ for (const [tipo, valor] of Object.entries(FALSOS)) {
   t(r.code === 0 && /agregadas: 0/.test(r.out), 'historial limpio: sale con 0', r);
 }
 
+// 7 · una línea AGREGADA que empieza con «++ b/» se ve en el diff como «+++ b/…», igual que el encabezado de un archivo (revisión independiente, ronda 2). No se puede tomar por un
+//     archivo: se revisa como cualquier otra línea agregada, y su texto nunca sale como «nombre de archivo» en la línea de la coincidencia que viene después.
+{
+  const gh = FALSOS['token-github'], jwt = FALSOS['jwt'];
+  const dir = nuevo({ 'src/viejo.js': `const a = '${gh}';\nconst b = '${jwt}';\n` });   // los dos valores ya estaban en la base: lo único que puede marcarlos son las líneas agregadas
+  commit(dir, 'una línea que imita un encabezado', { 'src/viejo.js': `const a = '${gh}';\nconst b = '${jwt}';\n++ b/${gh}\nconst c = '${jwt}';\n` });
+  const r = correr(dir, 'rama', 'main');
+  t(r.code === 1, 'línea agregada que imita un encabezado: se revisa y se marca (sale con 1)', r);
+  t(r.out.includes('src/viejo.js · token-github · largo ' + gh.length), 'línea que imita un encabezado: la marca con su archivo de verdad, su tipo y su largo', r.out);
+  t(r.out.includes('src/viejo.js · jwt · largo ' + jwt.length), 'línea que imita un encabezado: la línea que viene después también se marca con su archivo de verdad', r.out);
+  t(!muestraValor(r.out, gh) && !muestraValor(r.out, jwt), 'línea que imita un encabezado: ni el valor ni un tramo sale como «nombre de archivo»', r.out);
+  const h = correr(dir, '--historia', 'rama');
+  t(h.code === 1 && !muestraValor(h.out, gh) && !muestraValor(h.out, jwt), 'línea que imita un encabezado: en el modo --historia también se marca y sin mostrar el valor', h);
+}
+
 for (const d of dirs) rmSync(d, { recursive: true, force: true });
 done();

@@ -7,6 +7,8 @@
 #     tiles.openfreemap.org): sin violaciones y sin errores. Las teselas son simuladas (la red de este entorno no llega a OpenFreeMap): que el mapa REAL ande bajo la política
 #     hay que verlo en el iPhone una vez publicada la versión.
 #  D. Dentro de otra página (un marco de otro sitio) la app no arranca: queda un aviso con un enlace que la abre sola, en una ventana nueva, y ahí sí anda.
+#  E. Las esperas de las pruebas (wait_for_function) funcionan con la política puesta: Playwright, para esperar una condición escrita como texto, la evalúa dentro de la página y la
+#     política (sin 'unsafe-eval') lo frena; tests/browser/h.py convierte toda condición en una función que sí se puede esperar. Se comprueba con cada forma que puede tener.
 # tiempo-maximo: 600
 import sys, json, re, struct, zlib, subprocess, threading, http.server, socketserver; sys.path.insert(0, '/tmp/h8')
 from h import *
@@ -16,7 +18,7 @@ OK = lambda m: print('OK  ', m)
 def FAIL(m): print('FALLA', m)
 def chk(c, m, x=None): (OK if c else FAIL)(m + ('' if c or x is None else '  >>> ' + str(x)[:300]))
 import os
-SOLO = os.environ.get('T58_SOLO', 'ABCD')   # solo para depurar: T58_SOLO=BD corre únicamente esas secciones
+SOLO = os.environ.get('T58_SOLO', 'ABCDE')   # solo para depurar: T58_SOLO=BD corre únicamente esas secciones
 def sec(nombre, letra):
     def deco(fn):
         if letra not in SOLO: return
@@ -208,5 +210,21 @@ with sync_playwright() as p:
         srv = Serv(('127.0.0.1', 5249), Marco); threading.Thread(target=srv.serve_forever, daemon=True).start()
         try: marco_de_afuera()
         finally: srv.shutdown(); srv.server_close()
+
+    # ---------- E. las esperas de las pruebas con la política puesta ----------
+    @sec('E · las esperas de las pruebas con la política puesta', 'E')
+    def _():
+        pg, errs = mk(b, 1280, 800, False)
+        pg.goto('http://localhost:5240/'); pg.wait_for_selector('#pbody')
+        formas = [('un texto suelto', "window.__listo === true"), ('un texto con «;» al final', "window.__listo === true;"), ('una función flecha', "() => window.__listo === true"),
+                  ('una función entre paréntesis', "(() => window.__listo === true)"), ('una flecha con una llamada entre sus parámetros', "(a = Math.abs(1)) => window.__listo === true"),
+                  ('una función con «function»', "function () { return window.__listo === true; }")]
+        for nombre, cond in formas:
+            pg.evaluate("window.__listo = false; setTimeout(() => { window.__listo = true; }, 500)")
+            try: pg.wait_for_function(cond, timeout=6000); ok, por = pg.evaluate("window.__listo === true"), None
+            except Exception as e: ok, por = False, str(e).strip().splitlines()[0][:160]
+            chk(ok, f'E: una espera escrita como {nombre} espera de verdad hasta que se cumple', por)
+        chk(vio(pg) == [] and not errs, 'E: …y ninguna espera dispara una violación de la política ni un error de la página', (vio(pg), errs[:2]))
+        pg.context.close()
 
     b.close()
