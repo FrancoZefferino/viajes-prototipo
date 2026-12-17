@@ -34,9 +34,9 @@ function mkCaches() {
 const html = v => `<html><script src="app.js?v=${v}"></script></html>`;
 
 // Arma un entorno: { run(type) , fetchEv(url, init), caches, net (rutas), sw (el contexto) }
-function env({ root = '/app/', version = '9', files, net = {} } = {}) {
+function env({ root = '/app/', version = '9', files, net = {}, cdn = [] } = {}) {
   files = files || ['./', 'index.html', 'manifest.webmanifest', 'app.js?v=' + version, 'style.css?v=' + version, 'vendor/ml.js?v=1'];
-  const src = SRC.replace("'__VERSION__'", JSON.stringify(version)).replace('= __FILES__;', '= ' + JSON.stringify(files) + ';').replace('= __CDN__;', '= [];');
+  const src = SRC.replace("'__VERSION__'", JSON.stringify(version)).replace('= __FILES__;', '= ' + JSON.stringify(files) + ';').replace('= __CDN__;', '= ' + JSON.stringify(cdn) + ';');
   const listeners = {}, caches = mkCaches(), log = [];
   const e = { caches, net, log, calls: { skip: 0, claim: 0 }, listeners };
   const routes = { ...net };
@@ -270,7 +270,7 @@ async function ready(extra = {}) {
 // ======================= v58: las cuentas (Supabase) nunca pasan por el service worker =======================
 {
   // Sesiones, códigos y datos de cada persona jamás se guardan en un caché del dispositivo ni se sirven de uno:
-  // van siempre directo a internet, aunque el pedido sea de tipo «script» o «style» (lo que sí se guarda de terceros).
+  // van siempre directo a internet, aunque el pedido sea de tipo «script» o «style» (lo que antes se guardaba de terceros).
   const e = await ready();
   const H = 'https://tqdwdufcxlhxepeftgao.supabase.co';
   e.routes[H + '/auth/v1/user'] = { body: '{"id":"x"}' };
@@ -281,10 +281,16 @@ async function ready(extra = {}) {
   const todo = [];
   for (const n of await names(e)) for (const u of await ents(e, n)) todo.push(u);
   t(!todo.some(u => /supabase/.test(u)), 'v58: nada de Supabase queda guardado en ningún caché del dispositivo', todo.filter(u => /supabase/.test(u)));
-  // y el resto de los scripts de terceros sigue como antes
-  e.routes['https://cdn.otro.test/lib.js'] = { body: 'js' };
-  const c = await e.fetchEv('https://cdn.otro.test/lib.js', { destination: 'script' });
-  t(c.ignored !== true && c.res && c.res.status === 200, 'v58: un script de otro sitio (no Supabase) se sigue atendiendo como antes');
+  // v58.17 (A5): CAMBIÓ A PROPÓSITO. Hasta la v58.16 el resto de los scripts y estilos de terceros se «seguía atendiendo como antes»: se guardaban y se servían primero de la caché
+  // (la prueba pedía c.ignored !== true). Era el agujero: un script inyectado de cualquier sitio quedaba guardado para siempre. Ahora van directo a internet y no se guardan.
+  e.routes['https://cdn.otro.test/lib.js'] = { body: 'js' }; e.routes['https://cdn.otro.test/lib.css'] = { body: 'css' };
+  for (const [u, dest] of [['https://cdn.otro.test/lib.js', 'script'], ['https://cdn.otro.test/lib.css', 'style']]) {
+    const c = await e.fetchEv(u, { destination: dest });
+    t(c.ignored === true, `v58.17 (A5): ${u.replace('https://', '')} (${dest}), de otro sitio, va directo a internet, sin pasar por el service worker`);
+  }
+  const afuera = [];
+  for (const n of await names(e)) for (const u of await ents(e, n)) if (/otro\.test/.test(u)) afuera.push(u);
+  t(afuera.length === 0, 'v58.17 (A5): nada de otro sitio queda guardado en ningún caché', afuera);
 }
 // ======================= v58.8: los archivos de ciudad (docs/ciudades/…) tienen su propia caché y sobreviven a las versiones =======================
 {
@@ -349,5 +355,72 @@ async function ready(extra = {}) {
   t(r2 && r2.ya === 2 && r2.guardadas === 0 && !e.log.some(u => u.includes('ciudades/')), 'v58.8: «ciudades»: lo que ya estaba guardado no se vuelve a pedir', [r2, e.log]);
   const r3 = await e.msg({ t: 'ciudades' });
   t(r3 && r3.guardadas === 0, 'v58.8: «ciudades» sin lista no rompe', r3);
+}
+// ======================= v58.17 (A5): el service worker no guarda ni sirve código de terceros que nadie listó =======================
+{
+  // Antes se guardaba (y se servía primero de la caché) CUALQUIER script o estilo de otro sitio: uno inyectado quedaba guardado para siempre.
+  // Ahora solo se sirve de la caché lo que esta versión lista de antemano (CDN, con dirección exacta); todo lo demás va directo a internet.
+  const EXTN = 'et:/app/:ext-v1', PIN = 'https://cdn.fijo.test/lib@1.2.3.js';
+  const e = env({ cdn: [PIN], net: { ...A('9'), [PIN]: { body: 'js-fijo' }, 'https://cdn.fijo.test/otro.js': { body: 'otro' }, 'https://evil.test/x.js': { body: 'evil' }, 'https://evil.test/x.css': { body: 'evil-css' } } });
+  await e.install(); await e.activate();
+  t((await ents(e, EXTN)).includes(PIN), 'v58.17 (A5): lo que la versión lista en CDN se baja al instalar', await names(e));
+  e.log.length = 0;
+  const a = await e.fetchEv(PIN, { destination: 'script' });
+  t(a.ignored !== true && a.text === 'js-fijo' && !e.log.includes(PIN), 'v58.17 (A5): lo listado se sirve de la caché, sin ir a internet', [a.ignored, a.text, e.log]);
+  e.routes[PIN] = { err: true };
+  const off = await e.fetchEv(PIN, { destination: 'script' });
+  t(off.ignored !== true && off.text === 'js-fijo', 'v58.17 (A5): …y sin internet también', off.text);
+  for (const [u, dest] of [['https://cdn.fijo.test/otro.js', 'script'], ['https://evil.test/x.js', 'script'], ['https://evil.test/x.css', 'style'], [PIN + '?v=2', 'script']]) {
+    const r = await e.fetchEv(u, { destination: dest });
+    t(r.ignored === true, `v58.17 (A5): ${u.replace('https://', '')} (${dest}) no está en la lista: va directo a internet, sin pasar por el service worker`);
+  }
+  const todo = [];
+  for (const n of await names(e)) for (const u of await ents(e, n)) todo.push(u);
+  t(!todo.some(u => /evil\.test|fijo\.test\/otro/.test(u)), 'v58.17 (A5): lo que no estaba en la lista no queda guardado en ningún caché', todo.filter(u => /evil\.test|fijo\.test\/otro/.test(u)));
+}
+{
+  // Lo que dejó una versión anterior en la caché de terceros se suelta al activarse esta (si no, un script guardado antes seguiría sirviéndose)
+  const EXTN = 'et:/app/:ext-v1', PIN = 'https://cdn.fijo.test/lib@1.2.3.js';
+  const sucia = e => e.caches.open(EXTN).then(async c => { await c.put('https://evil.test/x.js', new Response('evil')); await c.put(PIN, new Response('js-fijo')); });
+  const e0 = env({ net: A('9') }); await sucia(e0);
+  await e0.install(); await e0.activate();
+  t(!(await names(e0)).includes(EXTN), 'v58.17 (A5): sin lista de terceros, se suelta toda la caché de terceros que dejó una versión anterior', await names(e0));
+  const e1 = env({ cdn: [PIN], net: { ...A('9'), [PIN]: { body: 'js-fijo' } } }); await sucia(e1);
+  await e1.install(); await e1.activate();
+  const en = await ents(e1, EXTN);
+  t(en.length === 1 && en[0] === PIN, 'v58.17 (A5): con lista, queda solo lo listado (lo demás que había se suelta)', en);
+}
+{
+  // «ciudades» solo acepta ciudades/<id>.<huella>.js de esta misma app (id en minúsculas y dígitos, huella de 8 hexadecimales), sin «?» ni «#», y hasta 400 por pedido
+  const BUENO = 'ciudades/paris.1a2b3c4d.js', U = ORIGIN + '/app/', CIT = 'et:/app/:ciudades-v1';
+  const raros = ['ciudades/paris.1a2b3c4d.js?x=1', 'ciudades/paris.1a2b3c4d.js#f', 'ciudades/otra/paris.1a2b3c4d.js', 'ciudades/sinhuella.js', 'ciudades/PARIS.1a2b3c4d.js', 'ciudades/paris.1A2B3C4D.js',
+    'ciudades/paris.1a2b3c4.js', 'ciudades/paris.1a2b3c4d5.js', 'ciudades/pa%2fris.1a2b3c4d.js', 'ciudades/.1a2b3c4d.js', 'ciudades/paris.1a2b3c4d.json', 'ciudades/paris.1a2b3c4d.js.map',
+    'ciudades/paris..js', 'ciudades/paris.1a2b3c4d.js/', 'ciudades/paris.1a2b3c4d.js?', 'ciudades/paris.1a2b3c4d.js#', 'ciudades/', 'ciudades', '//otro.test/app/ciudades/paris.1a2b3c4d.js', 'https://u:p@x.test/app/ciudades/paris.1a2b3c4d.js',
+    'ciudades/%2e%2e/index.html', 'ciudades/pa ris.1a2b3c4d.js', 'ciudades/pa_ris.1a2b3c4d.js', 'ciudades/pa-ris.1a2b3c4d.js'];
+  const net = { ...A('9'), [U + BUENO]: { body: 'p' } };
+  for (const u of raros) { const h = new URL(u, U).href; if (!(h in net)) net[h] = { body: 'raro' }; }   // si el worker los pidiera, tendrían respuesta: se vería en el registro de pedidos (lo que ya existe, como index.html, no se pisa)
+  const e = env({ net }); await e.install(); await e.activate(); e.log.length = 0;
+  const r = await e.msg({ t: 'ciudades', urls: [BUENO, ...raros] });
+  t(r && r.guardadas === 1 && r.omitidas === raros.length && r.fallaron === 0, 'v58.17 (A5): «ciudades»: de lo raro (con ?, #, carpetas, sin huella, mayúsculas, otro origen, claves en la dirección…) no guarda nada', r);
+  t(e.log.filter(u => u.includes('/ciudades/')).join() === U + BUENO, 'v58.17 (A5): «ciudades»: ni siquiera lo pide a internet (solo se pidió el archivo válido)', e.log.filter(u => u.includes('/ciudades/')));
+  const en = await ents(e, CIT);
+  t(en.length === 1 && en[0] === '/app/' + BUENO, 'v58.17 (A5): «ciudades»: en la caché queda solo el archivo válido', en);
+}
+{
+  const U = ORIGIN + '/app/';
+  const muchas = Array.from({ length: 450 }, (_, i) => `ciudades/c${i}.${(0x10000000 + i).toString(16)}.js`);
+  const net = { ...A('9') }; for (const u of muchas) net[U + u] = { body: 'x' };
+  const e = env({ net }); await e.install(); await e.activate(); e.log.length = 0;
+  const r = await e.msg({ t: 'ciudades', urls: muchas });
+  t(r && r.guardadas === 400 && e.log.filter(u => u.includes('/ciudades/')).length === 400, 'v58.17 (A5): «ciudades»: el tope de 400 por pedido se mantiene', r);
+}
+{
+  // la regla de la forma tiene que dejar pasar TODO lo que arma el build (si un día cambia el nombre de los archivos, esta prueba avisa antes de que «ciudades» deje de guardar)
+  const U = ORIGIN + '/app/';
+  const reales = fs.readdirSync(new URL('../../docs/ciudades/', import.meta.url)).filter(f => f.endsWith('.js')).map(f => 'ciudades/' + f).slice(0, 400);
+  const net = { ...A('9') }; for (const u of reales) net[U + u] = { body: 'x' };
+  const e = env({ net }); await e.install(); await e.activate();
+  const r = await e.msg({ t: 'ciudades', urls: reales });
+  t(reales.length >= 250 && r && r.omitidas === 0 && r.guardadas === reales.length, `v58.17 (A5): «ciudades» acepta todos los archivos de ciudad que arma el build (${reales.length})`, r);
 }
 done();

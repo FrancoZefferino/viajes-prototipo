@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Recuperar lo ya descargado y preparar la rama de datos
         run: |
           git config user.name "belanco-importador"
@@ -35,16 +35,23 @@ jobs:
           TIEMPO_PEDIDO: '60000'
           ETAPAS: ${{ inputs.etapas }}
         run: |
+          # v58.17 (A9): lista cerrada. La etapa tiene que ser exactamente una de estas y cada ciudad, un nombre simple (minúsculas y números, como los
+          # ids de la app); lo demás se descarta. Todo llega a node como argumentos separados y entre comillas: nada de comodines, sustituciones ni opciones.
           IFS=';' read -ra LISTA <<< "$ETAPAS"
           for linea in "${LISTA[@]}"; do
-            linea="$(echo "$linea" | xargs)"
-            [ -z "$linea" ] && continue
-            case "$linea" in
-              wikidata*|clases*|osm*|vivo*) ;;
-              *) echo "etapa desconocida: $linea"; continue ;;
+            read -ra PARTES <<< "$linea"
+            [ "${#PARTES[@]}" -eq 0 ] && continue
+            case "${PARTES[0]}" in
+              wikidata|clases|osm|osmn|vivo) ;;
+              *) printf 'etapa desconocida: %q\n' "${PARTES[0]}"; continue ;;
             esac
-            echo "##### etapa: $linea"
-            node scripts/importador/descargar.mjs $linea || echo "la etapa «$linea» falló"
-            git add raw && git commit -q -m "etapa $linea" || echo "nada nuevo"
+            valida=1
+            for ciudad in "${PARTES[@]:1}"; do
+              [[ "$ciudad" =~ ^[a-z0-9]+$ ]] || { printf 'ciudad no válida en la etapa %s: %q\n' "${PARTES[0]}" "$ciudad"; valida=0; }
+            done
+            [ "$valida" = 1 ] || continue
+            echo "##### etapa: ${PARTES[*]}"
+            node scripts/importador/descargar.mjs "${PARTES[@]}" || echo "la etapa «${PARTES[*]}» falló"
+            git add raw && git commit -q -m "etapa ${PARTES[*]}" || echo "nada nuevo"
             git push -q --force origin importador-datos || true
           done

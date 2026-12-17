@@ -38,6 +38,22 @@ class LocateControl {
   }
   onRemove() { if (this.c) this.c.remove(); }
 }
+// v58.17 (A1): el crédito del mapa es de la app, no del estilo. El control de atribución de MapLibre arma su HTML con lo que dice el estilo (viene de afuera) y el MapLibre
+// vendido (5.6.0) tiene una falla en el limpiador de ese HTML (GHSA-jrc7-96c5-q579); además, en el celular queda plegado detrás de una «i». Esto es texto fijo, siempre visible,
+// con los tres créditos que pide OpenFreeMap (OpenFreeMap, © OpenMapTiles y datos de OpenStreetMap). Se arma solo con textContent y atributos: nunca con HTML.
+const CREDITOS = [['OpenFreeMap', 'https://openfreemap.org'], ['© OpenMapTiles', 'https://www.openmaptiles.org/'], ['Datos de OpenStreetMap', 'https://www.openstreetmap.org/copyright']];
+class CreditControl {
+  onAdd() {
+    const c = this.c = document.createElement('div'); c.className = 'maplibregl-ctrl map-credit';
+    c.setAttribute('role', 'group'); c.setAttribute('aria-label', 'Créditos del mapa');
+    CREDITOS.forEach(([texto, href], i) => {
+      if (i) c.appendChild(document.createTextNode(' '));
+      const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = texto; c.appendChild(a);
+    });
+    return c;
+  }
+  onRemove() { if (this.c) this.c.remove(); }
+}
 // Aviso sobre el mapa cuando no se puede mostrar el fondo (sin librería, sin estilo guardado…). El resto de la app sigue andando.
 let mapEl = null, mapNote = null, mapWhy = '';
 export const mapProblem = () => mapWhy;
@@ -77,7 +93,8 @@ let ML = null;
 function startMap(el, h, lib) {
   ML = lib;
   try {
-    map = new lib.Map({ container: el, style: STYLE, center: cityCenter(), zoom: getCity(S.trip.city).zoom });
+    map = new lib.Map({ container: el, style: STYLE, center: cityCenter(), zoom: getCity(S.trip.city).zoom, attributionControl: false });
+    map.addControl(new CreditControl(), 'bottom-right');   // el primero en abrirse queda abajo del todo, donde estaba la atribución de MapLibre
     map.addControl(new lib.NavigationControl({ showCompass: false }), 'bottom-right');
     map.addControl(new LocateControl(), 'bottom-right');
   } catch (e) { map = null; showNote('lib', NOTE.lib); return; }

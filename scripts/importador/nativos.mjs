@@ -2,7 +2,7 @@
 // Wikidata solo conoce los lugares con artículo en varios idiomas; en un pueblo turístico eso deja 3 u 8 lugares. OpenStreetMap tiene muchos más con nombre,
 // pero sin una medida de fama: acá se eligen por lo que dicen sus etiquetas (Wikipedia, Wikidata, patrimonio, turismo) y solo se usan para completar el mínimo
 // de la ciudad, después de lo de Wikidata. No usa internet (la consulta la hace descargar.mjs): sirve y se prueba sobre los archivos de raw/.
-import { normalizar, metros, contiene, TIPOS } from './armar.mjs';
+import { normalizar, metros, contiene, textoSeguro, TIPOS } from './armar.mjs';
 
 // clave, valor, tipo de Belanco, cómo se llama en una frase, puntos propios (cuánto dice por sí sola esa etiqueta; 3 alcanza para entrar)
 // El orden manda: si un elemento tiene varias etiquetas, gana la primera regla que coincide.
@@ -79,7 +79,7 @@ export function nativos(items, ciudad, { qs = new Set(), ya = [], excluir = [] }
   const fuera = new Set(excluir), cands = [];
   for (const it of items || []) {
     const t = it.t || {}, nombre = nombreDe(t);
-    if (nombre.length < 3 || ESTACIONES.test(nombre) || esPiedra(t) || !Number.isFinite(it.lat) || !Number.isFinite(it.lng)) continue;
+    if (nombre.length < 3 || !textoSeguro(nombre) || ESTACIONES.test(nombre) || esPiedra(t) || !Number.isFinite(it.lat) || !Number.isFinite(it.lng)) continue;
     const r = tipoOsm(t), puntos = puntosOsm(t); if (!r || puntos < 3) continue;
     const q = /^Q\d+$/.test(t.wikidata || '') ? t.wikidata : null, clave = 'osm' + it.k;
     if (fuera.has(clave) || (q && (fuera.has(q) || qs.has(q)))) continue;

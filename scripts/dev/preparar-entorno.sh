@@ -14,8 +14,9 @@ echo "Preparando el entorno de Belanco en $RAIZ"
 # 1 · Node y dependencias
 if command -v node >/dev/null && command -v npm >/dev/null; then bien "node $(node --version)"; else mal "falta node o npm"; fi
 if [ -d node_modules/esbuild ] && [ -d node_modules/maplibre-gl ]; then bien "dependencias (node_modules)"
-elif npm install --no-audit --no-fund --no-package-lock > /tmp/npm-install.log 2>&1; then bien "dependencias instaladas (npm install, sin crear package-lock.json)"
-else mal "npm install falló (ver /tmp/npm-install.log)"; fi
+elif [ -f package-lock.json ] && npm ci --no-audit --no-fund > /tmp/npm-install.log 2>&1; then bien "dependencias instaladas (npm ci: las versiones de package-lock.json)"
+elif [ ! -f package-lock.json ] && npm install --no-audit --no-fund --no-package-lock > /tmp/npm-install.log 2>&1; then bien "dependencias instaladas (npm install, sin package-lock.json)"
+else mal "la instalación de dependencias falló (ver /tmp/npm-install.log)"; fi
 
 if [ "$PANTALLA" = 1 ]; then
   # 2 · maplibre-gl 5.6.0 para las pruebas de pantalla

@@ -91,7 +91,10 @@ p { margin: 8px 0; }
 .hotel-mk { cursor: grab; display: flex; flex-direction: column; align-items: center; }
 .hotel-mk .hb { width: 38px; height: 38px; border-radius: 11px; background: #142D38; border: 2.5px solid #fff; box-shadow: 0 3px 10px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; }
 .hotel-mk .ht { width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 8px solid #142D38; margin-top: -1px; }
-.maplibregl-ctrl-attrib { font-size: 10px; }
+/* v58.17 (A1): crédito fijo del mapa (reemplaza al control de atribución de MapLibre, que se saca) */
+.maplibregl-ctrl-bottom-right .maplibregl-ctrl.map-credit { margin: 0; padding: 1px 6px; max-width: 72vw; font-size: 10px; line-height: 15px; text-align: right; color: rgba(0,0,0,.75); background: rgba(255,255,255,.75); }
+.map-credit a { color: inherit; text-decoration: none; }
+.map-credit a:hover, .map-credit a:focus-visible { text-decoration: underline; }
 
 /* ---------- controles ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; padding: 10px 14px; font-weight: 600; background: var(--accent); color: #fff; min-height: 42px; white-space: nowrap; }

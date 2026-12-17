@@ -91,13 +91,12 @@ export function registerCustomWalk(cw) {
 export function unregisterCustomWalk(id) { delete BY_ID[id]; }
 
 // Lugares propios («Agregar un lugar»): se suman a los de su ciudad. Siempre abiertos. Se registran al abrir el viaje y se sacan al cambiar de viaje.
-const escH = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export function registerMyPlace(p) {
   if (!p || !CITY_ITEMS[p.city]) return null;
   const it = {
     id: p.id, cat: p.cat, mine: true, city: p.city, name: p.name, wiki: null, lat: p.lat, lng: p.lng,
     open: '00:00', close: '23:59', closed: [], visit: p.visit || 60, ticket: false, price: p.price == null ? null : p.price,
-    desc: p.note ? escH(p.note).replace(/\n/g, '<br>') : 'Un lugar que agregaste vos.', tip: '',
+    desc: p.note ? String(p.note) : 'Un lugar que agregaste vos.', tip: '',   // texto plano: la ficha lo escapa al dibujarlo (escBr), una sola vez
   };
   const list = CITY_ITEMS[p.city], k = list.findIndex(x => x.id === p.id);
   if (k >= 0) list[k] = it; else list.push(it);

@@ -24,6 +24,8 @@ export const coincide = (consulta, texto) => {
 export const MAX_QTY = 20;
 export const clampQty = v => { const n = Number(String(v == null ? '' : v).trim().replace(',', '.')); return Number.isFinite(n) ? Math.min(MAX_QTY, Math.max(1, Math.round(n))) : 1; };
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Texto plano → HTML seguro: escapa y deja los saltos de línea como <br>. Las notas y las descripciones se guardan tal cual se escribieron y se escapan UNA vez, al dibujarlas.
+export const escBr = s => (s == null ? '' : esc(s)).replace(/\r?\n/g, '<br>');
 export function hash(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
 export function distKm(a, b) {
   const R = 6371, r = x => x * Math.PI / 180, dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng);

@@ -1,5 +1,25 @@
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, Page as _Page, Frame as _Frame
 import json
+# v58.17 (A4): la página trae una política de seguridad sin 'unsafe-eval'. Cuando la condición de un wait_for_function que es un TEXTO suelto («!document.getElementById('x')») no se cumple de entrada,
+# Playwright sigue probándola dentro de la página con eval y la política lo frena (EvalError, y queda anotado como error de la página). En cambio una función («() => …») sí se puede esperar.
+# Acá TODA condición escrita como texto (suelta, con «;» al final, una flecha, una flecha entre paréntesis, «function () {…}») se mete en una sola función que Playwright reconoce siempre: la condición
+# va dentro de su cuerpo (el navegador la lee como parte de la función, sin eval) y, si vale una función, se la llama (lo mismo que hace Playwright con un texto). Así ninguna prueba, de hoy ni futura,
+# tiene que acordarse de escribirla de cierta forma. t58.py (sección E) comprueba en un navegador, con la política puesta, que cada forma espera de verdad y sin violaciones.
+def en_funcion(expr):
+    """Una condición de espera escrita como texto pasa a ser «(arg) => { const f = (condición); return typeof f === "function" ? f(arg) : f; }»; lo que no es un texto queda igual."""
+    if not isinstance(expr, str): return expr
+    return '(arg) => { const f = (\n' + expr.strip().rstrip(';').strip() + '\n); return typeof f === "function" ? f(arg) : f; }'
+assert en_funcion(None) is None and en_funcion(3) == 3, 'en_funcion: lo que no es texto queda igual'
+assert en_funcion('x === 1;').startswith('(arg) => {') and 'x === 1\n)' in en_funcion('x === 1;') and ';\n)' not in en_funcion('x === 1;'), 'en_funcion: saca el «;» del final y deja la condición dentro del cuerpo'
+def _con_funcion(original):
+    def wait_for_function(self, expression, *a, **k): return original(self, en_funcion(expression), *a, **k)
+    return wait_for_function
+_Page.wait_for_function = _con_funcion(_Page.wait_for_function)
+_Frame.wait_for_function = _con_funcion(_Frame.wait_for_function)
+# v58.17 (A4): con la política puesta la página no puede pedir (fetch) un enlace «blob:» —la app nunca lo hace—. Las pruebas que quieren ver QUÉ trae un adjunto que la app abre como blob ya no
+# lo piden: el contexto anota cada Blob en el momento en que la app lo convierte en enlace (window.__blobs, por dirección) y la prueba lo lee de ahí (blob_tipo). Solo se guardan los últimos 200.
+ANOTAR_BLOBS = "(() => { const crear = URL.createObjectURL.bind(URL); window.__blobs = new Map(); URL.createObjectURL = b => { const u = crear(b); window.__blobs.set(u, b); if (window.__blobs.size > 200) window.__blobs.delete(window.__blobs.keys().next().value); return u; }; })();"
+def blob_tipo(pg, href): return pg.evaluate("h => { const b = window.__blobs && window.__blobs.get(h); return b ? b.type : null; }", href)
 ML=open('/tmp/mlpkg/package/dist/maplibre-gl.js').read()
 MLC=open('/tmp/mlpkg/package/dist/maplibre-gl.css').read()
 STYLE=json.dumps({"version":8,"sources":{},"layers":[{"id":"bg","type":"background","paint":{"background-color":"#e8eef1"}}]})
@@ -7,6 +27,10 @@ def mk(b, W, H=844, mobile=True, wiki=None, tz=None, tune=None):
     ctx = b.new_context(viewport={'width':W,'height':H}, is_mobile=mobile, has_touch=mobile, device_scale_factor=2 if mobile else 1, service_workers='block', permissions=['clipboard-read','clipboard-write'], **({'timezone_id': tz} if tz else {}))
     # v55: las pruebas no esperan la pausa de 1 s entre pedidos a los servicios de afuera; una prueba puede pedir otros valores con tune={...}
     ctx.add_init_script('window.__belancoTune = ' + json.dumps({'routeGapMs': 0, 'searchGapMs': 0, **(tune or {})}) + ';')
+    # v58.17 (A4): la página trae una política de seguridad (CSP). Todo lo que frena se anota en window.__cspv y cuenta como error de la página (errs):
+    # así cualquier prueba de pantalla falla si la app intenta algo que la política no deja pasar.
+    ctx.add_init_script("window.__cspv = []; document.addEventListener('securitypolicyviolation', e => { const d = e.effectiveDirective || e.violatedDirective; window.__cspv.push([d, e.blockedURI]); console.error('CSP: ' + d + ' · ' + e.blockedURI); });")
+    ctx.add_init_script(ANOTAR_BLOBS)
     pg = ctx.new_page(); errs=[]
     pg.on('pageerror', lambda e: errs.append('PAGEERR '+str(e)+' | '+(getattr(e,'stack','') or '')[:600]))
     pg.on('console', lambda m: errs.append(m.text) if m.type=='error' and 'Failed to load' not in m.text else None)

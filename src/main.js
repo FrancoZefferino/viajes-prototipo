@@ -24,7 +24,7 @@ import { active as activeTransfers, pairs, recOf, setTransfer, arrDates, arrDate
 import { requestRoute, setOnUpdate, routeInfo, routeStatus, retryIn, forgetFail, routesReady, clearRoutes, flushRoutes, diagnostics } from './lib/routing.js';
 import { geocode, cleanPlace, kmBetween, searchStatus, FAR_KM } from './lib/search.js';
 import { diagText } from './lib/diag.js';
-import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, esc, distKm, clampQty, MAX_QTY } from './lib/utils.js';
+import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, esc, escBr, distKm, clampQty, MAX_QTY } from './lib/utils.js';
 import { searchPlaces, flagOf, countryEntries, countLabel, featuredCountries, alphaCountries, pickTitle, searchCitiesIn } from './lib/countries.js';
 import { loadPhotos, setPhotoCity, loadThumbs, thumbOf, cityPhotoOf, loadCityPhoto, loadCityThumbs, cityThumbOf } from './lib/photos.js';
 import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity, setMe, flyMe, mapProblem } from './map.js';
@@ -440,7 +440,7 @@ function badgesOf(it) {
 function placeRow(it, sub) {
   const days = daysOf(it.id), bd = badgesOf(it);
   return `<div class="li ${UI.sel === it.id ? 'sel' : ''}" data-id="${it.id}" onmouseenter="App.hover('${it.id}')" onmouseleave="App.hover(null)" onclick="App.select('${it.id}')">
-    <div class="grow"><div class="nm">${it.name}</div><div class="sub">${sub}</div>${bd ? `<div class="bdgs">${bd}</div>` : ''}</div>
+    <div class="grow"><div class="nm">${esc(it.name)}</div><div class="sub">${sub}</div>${bd ? `<div class="bdgs">${bd}</div>` : ''}</div>
     ${it.cat === 'paseo' ? '' : heartBtn(it.id)}
     ${noTrip() ? '' : `<div class="ddots">${days.length ? days.map(d => `<span class="dchip sm" style="--c:${dayColor(d)}">${jNum(d)}</span>`).join('') : '<span class="nod">Sin programar</span>'}</div>`}</div>`;
 }
@@ -462,7 +462,7 @@ function renderExploreList() {
     if (!list.length) continue;
     const sw = cat === 'restaurante' ? `<label class="switch" title="Mostrar en el mapa"><input type="checkbox" ${S.filters.restaurante ? 'checked' : ''} onchange="App.filter('restaurante')"><span></span><em>Ver en el mapa</em></label>` : '';
     html += `<div class="group"><div class="ghead"><span class="dot" style="background:${c.color}"></span>${c.icon} ${c.plural} <small>${list.length}</small>${sw}</div>
-      ${list.map(it => placeRow(it, it.cat === 'excursion' ? `Día completo · ${it.access.label}` : `${fmtDur(it.visit)}${it.ticket ? ' · con entrada' : ''}`)).join('')}</div>`;
+      ${list.map(it => placeRow(it, it.cat === 'excursion' ? `Día completo · ${esc(it.access.label)}` : `${fmtDur(it.visit)}${it.ticket ? ' · con entrada' : ''}`)).join('')}</div>`;
   }
   $('#elist').innerHTML = (html || `<div class="empty">${anyX(UI.xf) ? noXMsg() + ` <button class="link" onclick="App.xf('clear')">Quitar filtros</button>` : 'No hay resultados. Revisá los filtros del mapa.'}</div>`) + (anyX(UI.xf) && !html ? '' : addPlaceBtn());
 }
@@ -1544,7 +1544,7 @@ function allDaysSummary() {
     ${has ? thumbTile(rep) : `<span class="th">${ic('sun')}</span>`}
     <div class="grow">
       <div class="sumtop"><b class="sumttl"><span class="swatch" style="background:${dayColor(p.d)}"></span>${dlab(p.d)}</b><span class="sdate">· ${fmtDay(tripDate(p.d))}</span></div>
-      <div class="route">${has ? p.order.filter(id => !isCont(BY_ID[id])).map(id => (BY_ID[id].virtual ? rootOf(BY_ID[id]) : BY_ID[id]).name).join(' → ') : 'Día libre'}</div>
+      <div class="route">${has ? p.order.filter(id => !isCont(BY_ID[id])).map(id => esc((BY_ID[id].virtual ? rootOf(BY_ID[id]) : BY_ID[id]).name)).join(' → ') : 'Día libre'}</div>
       ${has ? `<div class="sumwalk">${ic('footprints')} ${km(p.sim.walkKm)}<span class="endpill">${ic('clock', 13)} Fin previsto ${fmt(p.sim.end)}</span></div>` : ''}
       ${has && problemsOf(p.sim).length ? `<div class="sumwarn">${ic('triangle-alert', 13)} ${problemsOf(p.sim).length === 1 ? 'Una visita no entra' : problemsOf(p.sim).length + ' visitas no entran'} en su horario</div>` : ''}</div>
     <span class="chev">${ic('chevron-right', 18)}</span></div>`; }).join('');
@@ -1556,8 +1556,8 @@ function legRow(l, fromHotel, back, tour) {
   if (tour && l.mode === 'train') return `<div class="legline">${ic('bus')} ~${fmtDur(l.min)} · traslado incluido en tu excursión organizada</div>`;
   const walk = l.mode === 'walk', lead = fromHotel ? '<span class="lh">desde el alojamiento</span> ' : back ? '<span class="lh">regreso al alojamiento</span> ' : '';
   const chip = walk ? `${ic('footprints', 15)} <b>${fmtDur(l.min)}</b> a pie · ${km(l.km)}${l.real ? '' : ' (aprox.)'}`
-    : l.mode === 'train' ? `${ic('train-front', 15)} <b>~${fmtDur(l.min)}</b> en ${l.label}`
-    : `${l.label === 'vaporetto' ? ic('ship', 15) : ic('tram-front', 15)} <b>~${fmtDur(l.min)}</b> en ${l.label || 'transporte público'}`;
+    : l.mode === 'train' ? `${ic('train-front', 15)} <b>~${fmtDur(l.min)}</b> en ${esc(l.label)}`
+    : `${l.label === 'vaporetto' ? ic('ship', 15) : ic('tram-front', 15)} <b>~${fmtDur(l.min)}</b> en ${esc(l.label || 'transporte público')}`;
   const notes = [];
   if (!walk && l.mode !== 'train') { if (l.walkMin) notes.push(`a pie serían ${fmtDur(l.walkMin)}`); if (!l.boat) notes.push('estimado'); }
   if (walk && l.transitMin != null && (l.forced || (l.min >= 20 && l.min - l.transitMin >= 8)) && l.transitMin < l.min) notes.push(`en transporte público serían ~${fmtDur(l.transitMin)}`);
@@ -1849,6 +1849,9 @@ function closeDialog(ans) {
   if (f) f();
 }
 const dialogOpen = () => $('#dlgback').classList.contains('open');
+// v58.17 (A6): pregunta y devuelve una promesa: true si la persona acepta; false si elige «no», cierra con la ✕, con Esc o toca afuera.
+// La usan los enlaces que hacen cosas (?nosw, ?revisar): sin un «sí» claro no pasa nada.
+const preguntar = o => new Promise(res => openDialog({ ...o, onYes: () => res(true), onNo: () => res(false), onDismiss: () => res(false) }));
 
 // v58.2 · «Priorizar lo gratuito» → «¿Incluir visitas exteriores?» (lugares con entrada paga que se ven y se recorren desde afuera, sin pagar)
 function wizFreeNote() {
@@ -1933,7 +1936,7 @@ function openLightbox(i) {
   let el = $('#lightbox');
   if (!el) { el = document.createElement('div'); el.id = 'lightbox'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Fotos'); document.body.appendChild(el); }
   el.innerHTML = `<button class="lbx" onclick="App.lbClose()" aria-label="Cerrar">${ic('x')}</button>
-    <div class="lbtrack" id="lbtrack">${urls.map((u, k) => `<div class="lbslide"><img src="${bigPhoto(u)}" onerror="this.onerror=null;this.src='${u}'" alt="${esc(PHOTOS.name)} · foto ${k + 1}"></div>`).join('')}</div>
+    <div class="lbtrack" id="lbtrack">${urls.map((u, k) => `<div class="lbslide"><img src="${esc(bigPhoto(u))}" data-orig="${esc(u)}" onerror="this.onerror=null;this.src=this.dataset.orig" alt="${esc(PHOTOS.name)} · foto ${k + 1}"></div>`).join('')}</div>
     ${urls.length > 1 ? `<button class="lbnav prev" onclick="App.lbGo(-1)" aria-label="Anterior">${ic('chevron-left', 26)}</button><button class="lbnav next" onclick="App.lbGo(1)" aria-label="Siguiente">${ic('chevron-right', 26)}</button>` : ''}
     <div class="lbcount" id="lbcount">${i + 1} / ${urls.length}</div><div class="lbcredit">Fotos: Wikimedia Commons</div>`;
   el.classList.add('open');
@@ -1968,7 +1971,7 @@ function metaLine(it) {
   const parts = [`<span>${ic('clock')} ${hoursLine(it)} ${hs ? `<i>${hs}</i>` : ''}</span>`, `<span>${ic('timer')} ${it.cat === 'excursion' ? 'Día completo' : 'Visita: ' + fmtDur(it.visit)}</span>`];
   if (it.mine && it.price > 0) parts.push(`<span>${ic('credit-card')} ${money(it.price)}${equivalente(it)} por persona</span>`);
   else parts.push(priceLine(it));
-  if (it.access) parts.push(`<span>${ic('train-front')} ~${fmtDur(it.access.min)} desde ${esc(city().name)} en ${it.access.label}</span>`);
+  if (it.access) parts.push(`<span>${ic('train-front')} ~${fmtDur(it.access.min)} desde ${esc(city().name)} en ${esc(it.access.label)}</span>`);
   return parts.join('');
 }
 
@@ -2013,8 +2016,8 @@ function openItem(id, fly) {
     <div class="ttl"><h2>${esc(it.name)}</h2>${it.cat === 'paseo' ? '' : heartBtn(id, true)}</div>
     <div class="meta">${metaLine(it)}</div>
     ${badgesOf(it) ? `<div class="bdgs pop">${badgesOf(it)}</div>` : ''}
-    ${it.tip ? `<div class="tip">${ic('lightbulb')} <b>${it.est ? 'Aviso' : 'Recomendación'}:</b> ${it.tip}</div>` : ''}
-    <p class="desc">${it.desc}</p>
+    ${it.tip ? `<div class="tip">${ic('lightbulb')} <b>${it.est ? 'Aviso' : 'Recomendación'}:</b> ${esc(it.tip)}</div>` : ''}
+    <p class="desc">${escBr(it.desc)}</p>
     ${fichaHtml(it)}
     <div id="popDays"></div>
     <div class="actions">
@@ -2034,7 +2037,7 @@ function openItem(id, fly) {
     if (!el || OPEN_ID !== id) return;
     PHOTOS = { urls, name: it.name };
     el.className = 'photos n' + Math.min(urls.length, 3);
-    el.innerHTML = urls.length ? urls.map((u, i) => `<img src="${u}" alt="${esc(it.name)} · foto ${i + 1}" loading="lazy" onclick="App.lightbox(${i})" title="Ver en grande">`).join('') : `<div class="ph">${c.icon}<br>No se encontraron fotos</div>`;
+    el.innerHTML = urls.length ? urls.map((u, i) => `<img src="${esc(u)}" alt="${esc(it.name)} · foto ${i + 1}" loading="lazy" onclick="App.lightbox(${i})" title="Ver en grande">`).join('') : `<div class="ph">${c.icon}<br>No se encontraron fotos</div>`;
     // más de 2 fotos: se desliza de costado (con flechas en la compu) y un contador
     if (urls.length > 2) el.insertAdjacentHTML('afterend', `<button class="phnav prev" onclick="App.phScroll(-1)" aria-label="Fotos anteriores">${ic('chevron-left', 20)}</button><button class="phnav next" onclick="App.phScroll(1)" aria-label="Más fotos">${ic('chevron-right', 20)}</button><span class="phcount">${ic('camera')} ${urls.length}</span>`);
     if (urls.length > 2) {   // las flechas se esconden en los extremos
@@ -2589,7 +2592,7 @@ function openWizard() {
     <label class="wshops${hasWalks ? '' : ' off'}" style="margin-top:8px"><input type="checkbox" id="w_paseos" ${hasWalks ? '' : 'disabled'} onchange="document.getElementById('w_paseo').disabled = !this.checked"><span><b>${CATS.paseo.icon} Incluir paseos a pie</b><small>${hasWalks ? 'Sumá caminatas recomendadas por la ciudad a tus días, según tus preferencias.' : 'Todavía no hay paseos a pie cargados para esta ciudad.'}</small></span>${sel('paseo', Math.max(1, per.paseo || 0)).replace('<select', '<select disabled')}</label>
     <p class="small" style="margin:6px 0 0">${ic('utensils')} Los restaurantes no se agregan solos: sumalos vos a cada día desde Explorar.</p>
     <h3>Excursiones de día completo</h3>
-    ${excByCity.map(([c, list]) => `${excByCity.length > 1 || cs.length > 1 ? `<div class="small" style="margin:6px 0 2px"><b>Desde ${esc(cityName(c))}</b></div>` : ''}<div class="checks">${list.map(e => `<label><input type="checkbox" class="w_exc" value="${e.id}" ${S.autoPrefs.excursions.includes(e.id) ? 'checked' : ''}> ${e.name}${e.months ? ' <small>(abr–oct)</small>' : ''}</label>`).join('')}</div>`).join('')}
+    ${excByCity.map(([c, list]) => `${excByCity.length > 1 || cs.length > 1 ? `<div class="small" style="margin:6px 0 2px"><b>Desde ${esc(cityName(c))}</b></div>` : ''}<div class="checks">${list.map(e => `<label><input type="checkbox" class="w_exc" value="${e.id}" ${S.autoPrefs.excursions.includes(e.id) ? 'checked' : ''}> ${esc(e.name)}${e.months ? ' <small>(abr–oct)</small>' : ''}</label>`).join('')}</div>`).join('')}
     <h3>Preferencias de visitas</h3>
     <button type="button" id="mustbtn" class="mustbtn" onclick="App.pickToggle('must')"></button>
     <div id="mustbox"></div>
@@ -3201,7 +3204,7 @@ function renderMF() {
 }
 function openManual() {
   MF = [];
-  const opts = ITEMS.filter(i => !i.path).sort((a, b) => a.name.localeCompare(b.name, 'es')).map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+  const opts = ITEMS.filter(i => !i.path).sort((a, b) => a.name.localeCompare(b.name, 'es')).map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
   const cur = getCity(S.trip.city).cur || '€';
   openModal(`<h2>Registrar una entrada</h2>
     <label class="field">Lugar<select id="mPlace">${opts}</select></label>
@@ -4310,9 +4313,9 @@ function backFromMap() {
 /* ---------------- revisión de caminatas (abrir la app con ?revisar) ----------------
    Pide la ruta a pie de cada caminata de todas las ciudades con el servicio real y muestra cuáles están bien,
    cuáles la app tuvo que corregir sola (volvían sobre sus pasos) y cuáles siguen con problemas. */
-async function openAudit() {
-  // ?revisar=roma,londres revisa solo esas ciudades (por id o por nombre); ?revisar solo, todas
-  const want = (new URLSearchParams(location.search).get('revisar') || '').split(',').map(x => norm(x.trim())).filter(Boolean);
+async function openAudit(param) {
+  // ?revisar=roma,londres revisa solo esas ciudades (por id o por nombre); ?revisar solo, todas (param es lo que vino después del «=»)
+  const want = String(param || '').split(',').map(x => norm(x.trim())).filter(Boolean);
   const CS = CITIES.filter(c => c.ready && (!want.length || want.includes(c.id) || want.includes(norm(c.name))));
   await prepareState({ trip: { legs: CS.map(c => ({ city: c.id })) } });   // v58.8: la revisión mira las caminatas de todas esas ciudades: se bajan primero
   const list = CS.flatMap(c => cityItems(c.id).filter(it => it.path && !it.virtual).map(it => ({ c, it, pts: ptsOf(it) })));
@@ -4385,12 +4388,25 @@ refresh({ fit: S.assign.length > 0 });
 if (arranque.failed.length) setTimeout(() => cityFail(arranque.failed, reloadCities), 700);
 else if (arranque.unknown.length) setTimeout(unknownNotice, 700);
 completeOrphans();
-if (/[?&]revisar\b/.test(location.search)) setTimeout(openAudit, 600);
+// v58.17 (A6): ?revisar pide la ruta a pie de cada caminata al servicio de rutas y gasta del cupo diario que compartimos entre todos: un enlace no puede hacerlo solo.
+// Se pregunta primero; con «Cancelar», la ✕, Esc o tocando afuera no se pide nada. En cualquier caso la dirección queda sin «revisar» (no pregunta de nuevo al recargar).
+if (/[?&]revisar\b/.test(location.search)) {
+  const cuales = new URLSearchParams(location.search).get('revisar');
+  setTimeout(async () => {
+    const si = await preguntar({ icon: ic('search', 26), danger: true, title: '¿Revisar las caminatas?',
+      text: 'Este enlace pide la ruta a pie de cada caminata de las ciudades, una por una. Tarda varios minutos y gasta del cupo diario de rutas que compartimos entre todos. Si no lo pediste vos, tocá «Cancelar».',
+      yes: 'Revisar caminatas', no: 'Cancelar' });
+    const u = new URL(location.href); u.searchParams.delete('revisar'); history.replaceState(null, '', u.pathname + u.search + u.hash);
+    if (si) openAudit(cuales);
+  }, 600);
+}
 // Si el teléfono no puede guardar (sin lugar, navegación privada…), se avisa: nunca se hace de cuenta que quedó guardado
 let lastSaveWarn = 0;
 onSaveState(un => { const b = $('#savebar'); if (b) b.classList.toggle('show', un); });
 onSaveFail(() => { if (Date.now() - lastSaveWarn < 15000) return; lastSaveWarn = Date.now(); toast('No pude guardar: el dispositivo no tiene lugar. Liberá espacio o hacé una copia de seguridad (Ajustes → Aplicación).', 7000); });
-initOffline();
+// v58.17 (A6): ?nosw borra todo lo guardado para usar sin conexión: antes se pregunta (mismo cartel que «Restablecer» de Ajustes)
+initOffline({ confirmar: () => preguntar({ icon: ic('refresh-cw', 26), danger: true, title: '¿Restablecer lo guardado?',
+  text: 'Este enlace pide borrar todo lo guardado para usar sin conexión y volver a prepararlo. Tus viajes no se tocan. Si no lo pediste vos, tocá «Cancelar».', yes: 'Restablecer', no: 'Cancelar' }) });
 warmCities([...new Set([...loadedIds(), ...tripEntries().flatMap(en => stateCities(tripState(en.id) || {}))])]);   // v58.8: las ciudades que están en uso y las de todos tus viajes quedan guardadas para abrirlas sin internet
 // Cuenta: si quien ingresó o salió cambia (otra pestaña, sesión vencida o cerrada), la pantalla se actualiza
 auth.onChange(() => { renderBadges(); if (UI.tab === 'profile' || UI.tab === 'settings') renderPanel(); });

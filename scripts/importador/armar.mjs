@@ -37,6 +37,9 @@ export const TIPOS = {
 
 // ---------- nombres ----------
 export const normalizar = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+// v58.17 (A3): lo que baja de Wikidata y de OpenStreetMap lo puede editar cualquiera. Un nombre o una descripción con «<», «>» o caracteres de control no entra a la app.
+// «&» y las comillas SÍ son válidos (Snijders & Rockoxhuis, Kasteel "Te Couwelaar"): se escapan al dibujarlos.
+export const textoSeguro = s => typeof s === 'string' && !/[<>\u0000-\u001f\u007f-\u009f]/.test(s);
 // «Iglesia de San Moisès (Venecia)» → sin la aclaración cuando es la propia ciudad (en la app ya se sabe de qué ciudad es).
 export function limpiarNombre(nombre, alias = []) {
   nombre = String(nombre || '').replace(/\[\[|\]\]/g, '');   // a veces la etiqueta de Wikidata trae marcas de wiki: «Iglesia de San Miguel, [[Cannes]]»
@@ -151,6 +154,7 @@ const mismoLugar = (a, b, radio) => metros(a, b) <= radio && (normalizar(a.nombr
 export function elegir(filas, ciudad, clases, { minimo = 0, hay = 0, excluir = [], incluir = {} } = {}) {
   const fuera = new Set(excluir), todos = [];
   for (const fila of filas) {
+    if (!textoSeguro(fila.nombre)) continue;   // v58.17 (A3): ni siquiera lo que se pide «incluir» a mano entra con «<», «>» o caracteres de control en el nombre
     if (fuera.has(fila.q)) continue;
     if (incluir[fila.q]) { todos.push({ fila, tipo: incluir[fila.q], forzado: true }); continue; }
     if (fila.sl < (ciudad.dl || 0)) continue;                         // dl: piso de descarga; por debajo no se usa nada, ni para completar
@@ -197,6 +201,7 @@ export function fusionar(imp, mano) {
 const BASURA = /desambiguaci|disambiguation|wikimedia|wikipedia/i;
 export function descripcion(fila, tipo, ciudadNombre, clases) {
   let d = (fila.desEs || '').trim();
+  if (!textoSeguro(d)) d = '';   // v58.17 (A3): una descripción con «<», «>» o caracteres de control se descarta y queda la frase genérica de abajo
   if (d && fila.desEn && normalizar(d) === normalizar(fila.desEn)) d = '';   // el «español» de Wikidata a veces es una copia del inglés («cultural property in Seville, Spain»)
   d = d.replace(/^([a-záéíóúüñ ,'-]+) in (?=[A-ZÁÉÍÓÚÑ])/, '$1 en ');   // «iglesia in Pisa, Italia» (un «in» inglés en el medio): solo si antes hay palabras en minúscula, para no tocar «Santa Maria in Trastevere»
   if (d && !BASURA.test(d) && normalizar(d) !== normalizar(fila.nombre)) {
@@ -205,8 +210,8 @@ export function descripcion(fila, tipo, ciudadNombre, clases) {
     return /[.!?…]$/.test(d) ? d : d + '.';
   }
   const grupo = (GRUPOS.find(([t]) => t === tipo) || [, []])[1];
-  const claseEs = (fila.clases || []).map(k => clases[k]).filter(c => c && c.es && (c.tops || []).some(t => grupo.includes(t))).map(c => c.es).sort((a, b) => a.length - b.length)[0];
-  return `${mayuscula(claseEs || fila.etiqueta || TIPOS[tipo].nombre)} en ${ciudadNombre}.`;   // etiqueta: lo que dice OpenStreetMap que es (Cascada, Mirador…) cuando no hay clase de Wikidata
+  const claseEs = (fila.clases || []).map(k => clases[k]).filter(c => c && textoSeguro(c.es) && c.es && (c.tops || []).some(t => grupo.includes(t))).map(c => c.es).sort((a, b) => a.length - b.length)[0];
+  return `${mayuscula(claseEs || (textoSeguro(fila.etiqueta) ? fila.etiqueta : '') || TIPOS[tipo].nombre)} en ${ciudadNombre}.`;   // etiqueta: lo que dice OpenStreetMap que es (Cascada, Mirador…) cuando no hay clase de Wikidata
 }
 
 // ---------- la forma compacta con que se guarda en la app ----------

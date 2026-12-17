@@ -153,7 +153,7 @@ with sync_playwright() as p:
     chk('otro-sitio' in ks and 'et-ajeno' in ks, '23: cachés de otros sitios/apps no se tocan', ks)
     # ?nosw en /a/ (se reinstaló al abrir) tampoco toca /b/
     pa.goto(BASE + '/a/'); pa.wait_for_selector('#pbody'); waitfor(pa, f"caches.keys().then(k => k.includes('et:/a/:shell-{N}'))")
-    pa.goto(BASE + '/a/?nosw'); pa.wait_for_timeout(3500)
+    pa.goto(BASE + '/a/?nosw'); pa.wait_for_selector('#dlgYes'); pa.click('#dlgYes'); pa.wait_for_timeout(3500)   # v58.17 (A6): ?nosw pregunta antes de restablecer
     ks = keys(pa)
     chk(f'et:/b/:shell-{N}' in ks and 'otro-sitio' in ks and 'et-ajeno' in ks, '23: ?nosw en /a/ no toca a /b/ ni a otros sitios', ks)
     regs = pa.evaluate("navigator.serviceWorker.getRegistrations().then(r => r.map(x => x.scope))")
@@ -224,7 +224,7 @@ with sync_playwright() as p:
     # ---- «Actualizar lo guardado» dice la verdad con una versión nueva
     start(); ctl(docs=OLD)
     ctx = newctx(b); pg = ctx.new_page(); errs = []; attach(pg, errs)
-    pg.goto(BASE + '/?nosw'); pg.wait_for_timeout(2500)
+    pg.goto(BASE + '/?nosw'); pg.wait_for_selector('#dlgYes'); pg.click('#dlgYes'); pg.wait_for_timeout(2500)   # v58.17 (A6): ?nosw pregunta antes de restablecer
     pg.goto(BASE + '/'); pg.wait_for_selector('#pbody')
     waitfor(pg, f"caches.keys().then(k => k.includes('et:/:shell-{P}'))"); pg.wait_for_timeout(1500)
     ctl(docs=DOCS, status={'/app.js': 503})

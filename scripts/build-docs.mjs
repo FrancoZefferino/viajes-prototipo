@@ -5,6 +5,7 @@ import { build } from 'esbuild';
 import fs from 'node:fs';
 import { buildCityFiles } from './ciudades-build.mjs';
 import { rawOf, readyIds } from './ciudades-fuente.mjs';
+import { aplicarBloque } from './csp.mjs';
 
 const root = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const out = root + 'docs/';
@@ -56,8 +57,10 @@ const pub = root + 'public/';
 if (fs.existsSync(pub)) fs.cpSync(pub, out, { recursive: true });   // incluye /splash (imágenes de arranque del iPhone)
 // Uso sin conexión: el service worker lleva la lista de archivos de esta versión y su número (así cada versión nueva lo actualiza)
 {
-  const html = fs.readFileSync(out + 'index.html', 'utf8');
-  const version = (/APP_VERSION\s*=\s*'([^']+)'/.exec(fs.readFileSync(root + 'src/version.js', 'utf8')) || [])[1] || '0';
+  // v58.17 (A4): la política de seguridad, el «referrer» y el cortafuego de marcos quedan en docs/index.html (los arma scripts/csp.mjs). Se escribe solo si cambia algo.
+  const actual = fs.readFileSync(out + 'index.html', 'utf8'), html = aplicarBloque(actual);
+  if (html !== actual) fs.writeFileSync(out + 'index.html', html);
+  const version =(/APP_VERSION\s*=\s*'([^']+)'/.exec(fs.readFileSync(root + 'src/version.js', 'utf8')) || [])[1] || '0';
   // la página tiene que apuntar al código de ESTA versión: si no, el service worker nunca podría guardar una versión coherente
   if (!html.includes('app.js?v=' + version) || !html.includes('style.css?v=' + version)) throw new Error('docs/index.html no apunta a app.js?v=' + version + ' / style.css?v=' + version);
   const own = new Set(['./', 'index.html', 'logo-96.png', 'logo-192.png', 'logo-512.jpg']);   // lo que la app usa pero index.html no nombra (menú y bienvenida)
