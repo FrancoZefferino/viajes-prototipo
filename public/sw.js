@@ -80,7 +80,7 @@ self.addEventListener('install', e => {
   })());
 });
 
-// Lo que dejaron las versiones anteriores (nombres sin ruta): lo visto (mapa, fotos, fichas) pasa al lugar nuevo y lo viejo se borra
+// Lo que dejaron las versiones anteriores (nombres sin ruta): lo visto del mapa y de las fichas pasa al lugar nuevo y lo viejo se borra (las fotos no pasan: ver más abajo)
 async function migrate(keys) {
   const old = keys.filter(k => LEGACY.test(k));
   const to = { 'et-map-v1': MAP, 'et-api-v1': API };   // las fotos de los nombres sin ruta (et-img-v1) no pasan: se guardaban sin revisar y pudieron guardar errores; se vuelven a ver cuando se abran

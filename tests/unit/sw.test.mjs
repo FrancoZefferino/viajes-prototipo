@@ -249,7 +249,7 @@ async function ready(extra = {}) {
   e.routes['https://en.wikipedia.org/w'] = { status: 502, body: 'x' }; r = await e.fetchEv('https://en.wikipedia.org/w');
   t(r.text === '{"a":1}', '22: ficha con 502 → la última guardada');
   e.routes['https://upload.wikimedia.org/a.jpg'] = { status: 500, body: 'x' }; r = await e.fetchEv('https://upload.wikimedia.org/a.jpg');
-  t((await ents(e, 'et:/app/:img-v1')).length === 0, '22: foto con error no se guarda');
+  t((await nFotos(e)) === 0, '22: foto con error no se guarda (en ninguna caché de fotos)', await names(e));   // v58.18: antes miraba img-v1, que desde esta versión siempre está vacía; nFotos mira todas las de fotos
 }
 
 // ======================= v58.18: fotos de Wikimedia =======================

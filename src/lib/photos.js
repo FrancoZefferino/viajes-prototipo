@@ -5,15 +5,24 @@ const key = u => decodeURIComponent(u.split('/').pop().replace(/^\d+px-/, '')).t
 const getJSON = url => fetch(url).then(r => r.json());
 
 /* ---------------- Anchos de miniatura que Wikimedia acepta (v58.18) ----------------
-   Wikimedia solo entrega miniaturas en unos anchos fijos y, desde 2026, rechaza con un error 429 («Use thumbnail steps») el pedido directo de una imagen con
-   cualquier otro ancho (la lista está en la página «Common thumbnail sizes» de MediaWiki). La app pedía 900, 1000, 240 y 200 px, que no están en la lista. Ahora todo pedido a la API
-   usa un ancho de la lista (GRANDE para las fotos de la ficha y las portadas, CHICA para las miniaturas) y, como lo que quedó guardado en el teléfono puede traer un ancho
-   viejo, las direcciones de miniaturas se pasan por stdThumb al leerlas. */
+   Según la documentación pública de Wikimedia, sus miniaturas salen solo en unos anchos fijos (la lista está en la página «Common thumbnail sizes» de MediaWiki) y, desde 2026, un
+   pedido directo con cualquier otro ancho puede rechazarse con un error 429 («Use thumbnail steps»). La app pedía 900, 1000, 240 y 200 px, que no están en la lista. Ahora todo pedido
+   a la API usa un ancho de la lista (GRANDE para las fotos de la ficha y las portadas, CHICA para las miniaturas). Pero el pedido de Wikipedia limita el lado MÁS LARGO, así que una
+   foto vertical llega con un ancho menor que el pedido (y casi nunca de la lista), y lo que quedó guardado en el teléfono puede traer un ancho viejo: las direcciones de miniaturas
+   se pasan por stdThumb al leerlas (y las de la ficha, al armarlas). */
 const STEPS = [20, 40, 60, 120, 250, 330, 500, 960, 1280, 1920, 3840];
 const GRANDE = 960, CHICA = 250;
-// El ancho de la lista más cercano (en un empate, el más grande). El más cercano y no «el siguiente»: una miniatura guardada con 1000 px viene de una foto más ancha que 1000,
-// así que 960 seguro existe, mientras que 1280 podría ser más grande que la original (Wikimedia no agranda: contesta con un error).
-export const stdWidth = w => { let best = STEPS[0]; for (const s of STEPS) if (Math.abs(s - w) <= Math.abs(best - w)) best = s; return best; };
+// Los anchos con que la app pidió miniaturas hasta la v58.17 (240 y 200 px) y que quedaron guardados en el teléfono: pasan a 250. Ese paso no existe solo si la foto original es más
+// angosta que 250 px (casi inexistente) y la miniatura tiene su ícono de reemplazo (onerror).
+const VIEJOS = { 240: 250, 200: 250 };
+// El mayor ancho de la lista que no pasa de w. Una miniatura de w px sale de una foto original de al menos w px, así que un ancho menor existe siempre; uno mayor podría ser más ancho
+// que la original y Wikimedia no agranda (contesta con un error: en la ficha, el cuadro con el texto en vez de la foto). Cuesta un paso de nitidez en las fotos verticales.
+export const stdWidth = w => {
+  if (VIEJOS[w]) return VIEJOS[w];
+  let best = STEPS[0];
+  for (const s of STEPS) if (s <= w) best = s;
+  return best;
+};
 // …/thumb/a/ab/Archivo.jpg/240px-Archivo.jpg → …/250px-Archivo.jpg. Solo cambia el ancho de una miniatura de Wikimedia (también «page1-240px-…» de un PDF); todo lo demás vuelve igual.
 export function stdThumb(u) {
   if (typeof u !== 'string' || u.length > 600 || !u.startsWith('https://upload.wikimedia.org/') || /[?#]/.test(u)) return u;
