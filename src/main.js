@@ -189,11 +189,16 @@ function thumbTile(it) {
   const icon = CATS[r.cat] ? CATS[r.cat].icon : '';
   return u ? `<span class="th has">${icon}<img src="${esc(u)}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove('has');this.remove()"></span>` : `<span class="th">${icon}</span>`;
 }
-// Pide las fotos que faltan (una consulta por tanda) y, si llegó alguna, vuelve a dibujar la lista de Mi viaje
+// Pide las fotos que faltan (una consulta por tanda) y, si llegó alguna, vuelve a dibujar la pantalla que las muestra:
+// la lista de Mi viaje o la de Entradas (se mira en qué pantalla está la persona cuando llega la respuesta, no cuando se pidió)
 function flushThumbs() {
   const need = THNEED; THNEED = [];
   if (!need.length) return;
-  loadThumbs(need).then(changed => { if (changed && UI.tab === 'trip') renderTimeline(); });
+  loadThumbs(need).then(changed => {
+    if (!changed) return;
+    if (UI.tab === 'trip') renderTimeline();
+    else if (UI.tab === 'tickets') renderTickets();
+  });
 }
 // El lugar que representa a un día: el primero que no sea comida, tienda ni caminata (y que tenga foto, si se sabe)
 function dayRep(p) {
@@ -1717,11 +1722,14 @@ function renderTickets() {
   html += `<div class="notice">Las compras de este prototipo son <b>simuladas</b>: no se cobra nada ni se emiten entradas reales. Tus propias entradas (con sus PDF, fotos o QR) se guardan solo en este dispositivo.</div>`;
   $('#pbody').innerHTML = html;
   stripKeep($('#pbody'), '.strip', '.dcell.active', 'tkstrip');
+  flushThumbs();
 }
 const PDF_ICON = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#e5484d"/><path d="M14 2v5h5z" fill="#f7a6a8"/><text x="11.6" y="17.2" font-size="6.6" font-weight="800" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif">PDF</text></svg>`;
 function tkCard(t, showDate) {
   const it = BY_ID[t.placeId], nf = (t.files || []).length;
-  return `<div class="tk ${t.used ? 'used' : ''}"><div class="time">${t.time}</div><div class="grow">
+  // foto chica del lugar (o el ícono de su categoría); si el lugar ya no existe, el ícono de entrada
+  const th = it ? thumbTile(it) : `<span class="th">${ic('ticket', 22)}</span>`;
+  return `<div class="tk ${t.used ? 'used' : ''}"><div class="tkl"><div class="time">${t.time}</div><span class="tkth">${th}</span></div><div class="grow">
     <h4>${it ? esc(it.name) : 'Lugar'}${t.used ? ` <span class="usedtag">${ic('check', 12)} Utilizada</span>` : ''}</h4>
     <div class="small">${showDate ? fmtDay(new Date(t.date + 'T12:00:00')) + ' · ' : ''}${esc(t.provider)}${t.option ? ' · ' + esc(t.option) : ''}</div>
     <div class="small">${t.qty} persona${t.qty > 1 ? 's' : ''}${t.price > 0 ? ' · Pagado ' + priceTxt(t) : t.price === 0 ? ' · Gratis' : ''}${t.holder ? ' · titular de la reserva: ' + esc(t.holder) : ''}</div>

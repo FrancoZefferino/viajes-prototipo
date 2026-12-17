@@ -4,20 +4,39 @@ const cache = {};
 const key = u => decodeURIComponent(u.split('/').pop().replace(/^\d+px-/, '')).toLowerCase();
 const getJSON = url => fetch(url).then(r => r.json());
 
+/* ---------------- Anchos de miniatura que Wikimedia acepta (v58.18) ----------------
+   Wikimedia solo entrega miniaturas en unos anchos fijos y, desde 2026, rechaza con un error 429 («Use thumbnail steps») el pedido directo de una imagen con
+   cualquier otro ancho (la lista está en la página «Common thumbnail sizes» de MediaWiki). La app pedía 900, 1000, 240 y 200 px, que no están en la lista. Ahora todo pedido a la API
+   usa un ancho de la lista (GRANDE para las fotos de la ficha y las portadas, CHICA para las miniaturas) y, como lo que quedó guardado en el teléfono puede traer un ancho
+   viejo, las direcciones de miniaturas se pasan por stdThumb al leerlas. */
+const STEPS = [20, 40, 60, 120, 250, 330, 500, 960, 1280, 1920, 3840];
+const GRANDE = 960, CHICA = 250;
+// El ancho de la lista más cercano (en un empate, el más grande). El más cercano y no «el siguiente»: una miniatura guardada con 1000 px viene de una foto más ancha que 1000,
+// así que 960 seguro existe, mientras que 1280 podría ser más grande que la original (Wikimedia no agranda: contesta con un error).
+export const stdWidth = w => { let best = STEPS[0]; for (const s of STEPS) if (Math.abs(s - w) <= Math.abs(best - w)) best = s; return best; };
+// …/thumb/a/ab/Archivo.jpg/240px-Archivo.jpg → …/250px-Archivo.jpg. Solo cambia el ancho de una miniatura de Wikimedia (también «page1-240px-…» de un PDF); todo lo demás vuelve igual.
+export function stdThumb(u) {
+  if (typeof u !== 'string' || u.length > 600 || !u.startsWith('https://upload.wikimedia.org/') || /[?#]/.test(u)) return u;
+  const i = u.lastIndexOf('/'), head = u.slice(0, i + 1);
+  if (!head.includes('/thumb/')) return u;
+  const m = /^((?:lossy-|qlow-)?(?:page\d+-)?)(\d+)(px-.+)$/.exec(u.slice(i + 1));
+  return m ? head + m[1] + stdWidth(+m[2]) + m[3] : u;
+}
+
 async function imagesFor(title) {
   const urls = [];
   try {
-    const r = await getJSON(`${API}&prop=pageimages&piprop=thumbnail&pithumbsize=900&titles=${encodeURIComponent(title)}`);
+    const r = await getJSON(`${API}&prop=pageimages&piprop=thumbnail&pithumbsize=${GRANDE}&titles=${encodeURIComponent(title)}`);
     const pg = Object.values(r.query.pages)[0];
-    if (pg && pg.thumbnail) urls.push(pg.thumbnail.source);
+    if (pg && pg.thumbnail) urls.push(stdThumb(pg.thumbnail.source));
   } catch (e) { /* sin foto principal */ }
   try {
-    const r = await getJSON(`${API}&generator=images&gimlimit=50&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=900&titles=${encodeURIComponent(title)}`);
+    const r = await getJSON(`${API}&generator=images&gimlimit=50&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=${GRANDE}&titles=${encodeURIComponent(title)}`);
     for (const pg of Object.values((r.query && r.query.pages) || {})) {
       const ii = pg.imageinfo && pg.imageinfo[0];
       if (!ii || ii.mime !== 'image/jpeg' || ii.width < 900 || ii.height < 500) continue;
       if (/map|plan|logo|flag|location|seal|signature|coat|diagram|carte/i.test(pg.title)) continue;
-      const u = ii.thumburl || ii.url;
+      const u = stdThumb(ii.thumburl || ii.url);
       if (urls.some(x => key(x) === key(u))) continue;
       urls.push(u);
       if (urls.length >= 5) break;
@@ -69,19 +88,19 @@ const CITY_ART = {
 let CP = {};
 try { CP = JSON.parse(localStorage.getItem(CP_KEY)) || {}; } catch (e) { CP = {}; }
 const cpTried = new Set();
-export const cityPhotoOf = id => CP[id] || '';
+export const cityPhotoOf = id => stdThumb(CP[id]) || '';
 export async function loadCityPhoto(id) {
-  if (CP[id]) return CP[id];
+  if (CP[id]) return stdThumb(CP[id]);
   if (cpTried.has(id)) return '';
   cpTried.add(id);
   for (const title of CITY_ART[id] || []) {
     try {
-      const r = await getJSON(`${API}&prop=pageimages&piprop=thumbnail&pithumbsize=1000&titles=${encodeURIComponent(title)}`);
+      const r = await getJSON(`${API}&prop=pageimages&piprop=thumbnail&pithumbsize=${GRANDE}&titles=${encodeURIComponent(title)}`);
       const pg = Object.values((r.query && r.query.pages) || {})[0];
       if (pg && pg.thumbnail && pg.thumbnail.source) {
         CP[id] = pg.thumbnail.source;
         try { localStorage.setItem(CP_KEY, JSON.stringify(CP)); } catch (e) { /* sin espacio */ }
-        return CP[id];
+        return stdThumb(CP[id]);
       }
     } catch (e) { cpTried.delete(id); return ''; }   // sin conexión: se reintenta la próxima vez
   }
@@ -96,9 +115,9 @@ let THUMBS = {};
 try { THUMBS = JSON.parse(localStorage.getItem(TH_KEY)) || {}; } catch (e) { THUMBS = {}; }
 const tried = new Set();     // lo que ya se pidió en esta sesión (no se repite aunque falle)
 const saveThumbs = () => { try { localStorage.setItem(TH_KEY, JSON.stringify(THUMBS)); } catch (e) { /* sin espacio: no pasa nada */ } };
-const TH_API = API + '&prop=pageimages&piprop=thumbnail&pithumbsize=240';
+const TH_API = API + '&prop=pageimages&piprop=thumbnail&pithumbsize=' + CHICA;
 
-export const thumbOf = id => THUMBS[id];          // undefined = todavía no se sabe · '' = sin foto · url = foto
+export const thumbOf = id => stdThumb(THUMBS[id]);   // undefined = todavía no se sabe · '' = sin foto · url = foto (con un ancho de la lista aunque se haya guardado con otro)
 export const thumbKnown = id => THUMBS[id] !== undefined;
 
 // Devuelve true solo si se aprendió algo nuevo (para volver a dibujar la lista). Si todo falló (sin conexión, error de Wikipedia) devuelve false: Mi viaje se
@@ -159,7 +178,7 @@ try {
   if (raw && typeof raw === 'object' && !Array.isArray(raw)) for (const id of Object.keys(raw)) { const e = raw[id]; if (e && typeof e === 'object' && !Array.isArray(e) && okUrl(e.u) && typeof e.k === 'string') CTH[id] = { u: e.u, k: e.k }; }
 } catch (e) { CTH = Object.create(null); }
 const saveCityThumbs = () => { try { localStorage.setItem(CT_KEY, JSON.stringify(CTH)); } catch (e) { /* sin espacio: no pasa nada */ } };
-const CT_API = API + '&prop=pageimages&piprop=thumbnail&pithumbsize=200';
+const CT_API = API + '&prop=pageimages&piprop=thumbnail&pithumbsize=' + CHICA;
 
 export const cityThumbTitles = c => {
   const out = [];
@@ -169,7 +188,7 @@ export const cityThumbTitles = c => {
 // La huella de los títulos de una ciudad (un número corto en base 36): cambia cuando cambia alguno de sus títulos
 export const cityThumbKey = c => { const s = cityThumbTitles(c).join('|'); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 // La foto de la ciudad: undefined = todavía no se sabe (o se guardó con otros títulos) · '' = sin foto · url = foto
-export const cityThumbOf = c => { const e = c && c.id ? CTH[c.id] : null; return e && e.k === cityThumbKey(c) ? e.u : undefined; };
+export const cityThumbOf = c => { const e = c && c.id ? CTH[c.id] : null; return e && e.k === cityThumbKey(c) ? stdThumb(e.u) : undefined; };
 
 async function runCityThumbs(list) {
   let pend = [], learned = false;

@@ -72,7 +72,7 @@ export async function offlineInfo() {
       if (!ours(k)) continue;
       const n = (await (await caches.open(k)).keys()).length;
       if (k === p + 'shell-' + APP_VERSION) o.files = Math.max(0, n - 1);   // sin contar la marca de «versión entera»
-      else if (k === p + 'map-v1') o.tiles += n; else if (k === p + 'img-v1') o.photos += n;
+      else if (k === p + 'map-v1') o.tiles += n; else if (k === p + 'img-v2' || k === p + 'img-v1') o.photos += n;   // v58.18: las fotos están en img-v2 (img-v1 es la de las versiones hasta la 58.17: el service worker la suelta al activarse)
     }
     if (!reg || !reg.active) o.state = reg && (reg.installing || reg.waiting) ? 'instalando' : 'sin-sw';
     else if (!ctl || ctl.scriptURL !== reg.active.scriptURL) o.state = 'sin-control';
@@ -118,7 +118,7 @@ export async function refreshOffline(waitMs = 60000) {
 }
 // Lo guardado de lo que miraste (mapa y fotos), sin tocar la app
 export async function clearViewed() {
-  try { const p = cachePrefix(); for (const k of ['map-v1', 'img-v1', 'api-v1']) await caches.delete(p + k); } catch (e) { /* nada */ }
+  try { const p = cachePrefix(); for (const k of ['map-v1', 'img-v2', 'img-v1', 'api-v1']) await caches.delete(p + k); } catch (e) { /* nada */ }
 }
 export function onNetChange(cb) {
   window.addEventListener('online', () => cb(true)); window.addEventListener('offline', () => cb(false));

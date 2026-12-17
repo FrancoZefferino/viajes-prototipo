@@ -41,12 +41,13 @@ function env({ root = '/app/', version = '9', files, net = {}, cdn = [] } = {}) 
   const e = { caches, net, log, calls: { skip: 0, claim: 0 }, listeners };
   const routes = { ...net };
   e.routes = routes;
-  const doFetch = async input => {
+  const doFetch = async (input, init) => {
     const url = norm(input); log.push(url);
     const r = routes[url] !== undefined ? routes[url] : routes[url.replace(ORIGIN, '')];
-    const res = typeof r === 'function' ? await r(url) : r;
+    const res = typeof r === 'function' ? await r(url, init) : r;   // v58.18: la función recibe también las opciones del pedido (por ejemplo mode: 'cors')
     if (res === undefined) return new Response('no', { status: 404 });
     if (res instanceof Error) throw res;
+    if (res && res.raw) return res.raw();                              // v58.18: una respuesta ya armada (una «opaca», que un Response de verdad no puede imitar)
     if (res && res.delay) await new Promise(ok => setTimeout(ok, res.delay));
     if (res && res.err) throw new TypeError('Failed to fetch');
     return new Response(res.body !== undefined ? res.body : 'ok', { status: res.status || 200, headers: res.headers || {} });
@@ -86,6 +87,7 @@ const A = v => ({ [ORIGIN + '/app/']: { body: html(v) }, [ORIGIN + '/app/index.h
 const SH = v => 'et:/app/:shell-' + v;
 const names = e => e.caches.keys();
 const ents = async (e, n) => (await (await e.caches.open(n)).keys()).map(r => r.url.replace(ORIGIN, ''));
+const nFotos = async e => { let n = 0; for (const k of await names(e)) if (/:img-v\d+$/.test(k)) n += (await ents(e, k)).length; return n; };   // v58.18: cuántas fotos hay guardadas (en la caché de fotos que sea)
 const txt = async (e, n, p) => { const r = await (await e.caches.open(n)).match(ORIGIN + p); return r ? r.text() : null; };
 
 // ======================= 24: instalación entera o nada =======================
@@ -150,7 +152,9 @@ const txt = async (e, n, p) => { const r = await (await e.caches.open(n)).match(
   const ks = await names(e);
   t(!ks.some(k => /^et-(shell-|ext-v1$|map-v1$|img-v1$|api-v1$)/.test(k)), '23: los cachés viejos sin ruta se retiran', ks);
   t(ks.includes('otro-sitio-cache') && ks.includes('et-algo-propio') && ks.includes('et:/otra-app/:map-v1'), '23: lo de otros sitios/apps no se toca', ks);
-  t((await ents(e, 'et:/app/:map-v1')).length === 2 && (await ents(e, 'et:/app/:img-v1')).length === 1 && (await ents(e, 'et:/app/:api-v1')).length === 1, '23: lo que ya habías visto (mapa, fotos, fichas) pasa al lugar nuevo', await names(e));
+  t((await ents(e, 'et:/app/:map-v1')).length === 2 && (await ents(e, 'et:/app/:api-v1')).length === 1, '23: lo que ya habías visto (mapa y fichas) pasa al lugar nuevo', await names(e));
+  // v58.18: antes pasaban también las fotos. Las de las versiones sin ruta se guardaban sin revisar (una respuesta «opaca» podía ser un error) y no se puede saber cuáles lo eran: se sueltan y se vuelven a ver cuando se abran
+  t((await nFotos(e)) === 0, 'v58.18: 23: las fotos guardadas con los nombres viejos NO pasan al lugar nuevo (pudieron guardar errores)', await names(e));
   t(!ks.includes(SH('7')), '23: sus propias versiones anteriores sí se sueltan');
   t((await ents(e, 'et:/otra-app/:map-v1')).length === 1, '23: el mapa guardado de otra ruta queda como estaba');
 }
@@ -246,6 +250,44 @@ async function ready(extra = {}) {
   t(r.text === '{"a":1}', '22: ficha con 502 → la última guardada');
   e.routes['https://upload.wikimedia.org/a.jpg'] = { status: 500, body: 'x' }; r = await e.fetchEv('https://upload.wikimedia.org/a.jpg');
   t((await ents(e, 'et:/app/:img-v1')).length === 0, '22: foto con error no se guarda');
+}
+
+// ======================= v58.18: fotos de Wikimedia =======================
+// Un error pasajero de Wikimedia no puede quedar guardado como si fuera la foto. El pedido con CORS (el que se puede revisar) se guarda solo si llegó bien. Si ese pedido falla (un error
+// de Wikimedia a veces viene sin los permisos de CORS), se deja pasar el pedido de la propia página: la foto se ve si llegó, pero esa respuesta «opaca» no se puede revisar (puede ser
+// un error 429) y por eso nunca se guarda: hasta la v58.17 quedaba guardada y, como las fotos salen primero de lo guardado, la foto no volvía a bajar nunca.
+{
+  const F = 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/X.jpg/960px-X.jpg', IMGC = 'et:/app/:img-v2';
+  const opaca = () => ({ type: 'opaque', ok: false, status: 0, clone: () => opaca() });
+  const e = await ready();
+  let pedidos = [];
+  e.routes[F] = (u, init) => { pedidos.push(init && init.mode ? init.mode : 'de la página'); return init && init.mode === 'cors' ? { err: true } : { raw: opaca }; };   // sin CORS falla; el pedido de la página llega «opaco»
+  let r = await e.fetchEv(F);
+  t(r.res && r.res.type === 'opaque' && pedidos.join() === 'cors,de la página', 'v58.18: foto de Wikimedia: pide con CORS y, si falla, deja pasar el pedido de la página (la foto se ve si llegó)', [pedidos, r.res && r.res.type]);
+  t((await nFotos(e)) === 0, 'v58.18: …pero esa respuesta «opaca» (puede ser un error 429 que no se puede revisar) NO se guarda', await names(e));
+  e.routes[F] = { body: 'jpg', headers: { 'content-type': 'image/jpeg' } }; e.log.length = 0;
+  r = await e.fetchEv(F);
+  t(r.text === 'jpg' && e.log.includes(F), 'v58.18: la próxima vez la pide de nuevo a internet (el error pasajero no quedó pegado) y llega la foto', [r.text, e.log]);
+  t((await ents(e, IMGC)).length === 1, 'v58.18: la foto que llegó bien se guarda, en la caché de fotos nueva (img-v2)', await names(e));
+  e.log.length = 0; r = await e.fetchEv(F);
+  t(e.log.length === 0 && r.text === 'jpg', 'v58.18: y la segunda vez sale de lo guardado, sin pedirla otra vez');
+  for (const st of [429, 403, 500, 503]) {
+    const G = 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Y.jpg/960px-Y' + st + '.jpg';
+    e.routes[G] = { status: st, body: 'x' }; r = await e.fetchEv(G);
+    t(r.res.status === st && !(await ents(e, IMGC)).includes(G) && (await ents(e, IMGC)).length === 1, `v58.18: foto con error ${st}: se devuelve tal cual y NO se guarda`, await ents(e, IMGC));
+  }
+}
+{
+  // la caché de fotos de las versiones hasta la 58.17 (img-v1) se suelta al activar la nueva: pudo haber guardado errores
+  const e = env({ net: A('9') });
+  const c = await e.caches.open('et:/app/:img-v1'); await c.put(ORIGIN + '/roto.jpg', new Response('error 429')); await c.put(ORIGIN + '/otra.jpg', new Response('jpg'));
+  await e.install(); await e.activate();
+  const ks = await names(e);
+  t(!ks.includes('et:/app/:img-v1') && (await nFotos(e)) === 0, 'v58.18: al activar la versión nueva se suelta la caché de fotos de antes (img-v1), con lo que hubiera guardado mal', ks);
+  const o = env({ root: '/otra-app/', net: Object.fromEntries(Object.entries(A('9')).map(([k, v]) => [k.replace('/app/', '/otra-app/'), v])) });
+  const co = await o.caches.open('et:/app/:img-v1'); await co.put(ORIGIN + '/x.jpg', new Response('jpg'));
+  await o.install(); await o.activate();
+  t((await names(o)).includes('et:/app/:img-v1'), 'v58.18: …y solo la de esta app: lo que guardó otra ruta del mismo dominio no se toca');
 }
 
 // ======================= 21: estado verificable =======================

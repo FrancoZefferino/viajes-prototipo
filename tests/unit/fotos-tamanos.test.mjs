@@ -1,0 +1,96 @@
+// v58.18 · Wikimedia solo entrega miniaturas en unos anchos fijos (20, 40, 60, 120, 250, 330, 500, 960, 1280, 1920 y 3840 px) y, desde 2026, rechaza con un error 429
+// los pedidos directos de una miniatura con cualquier otro ancho («Use thumbnail steps»). La app pedía 900 px (fotos de la ficha), 1000 px (portadas de ciudades),
+// 240 px (miniaturas de los lugares) y 200 px (miniaturas de las ciudades): ninguno está en la lista. Ahora todo pedido a la API usa un ancho de la lista (960 las fotos
+// grandes y las portadas, 250 las miniaturas) y las direcciones que quedaron guardadas en el teléfono con un ancho viejo se corrigen al leerlas (al ancho de la lista más cercano).
+import { t, done, store } from './fakeenv.mjs';
+const P = await import('../../src/lib/photos.js');
+
+const LISTA = [20, 40, 60, 120, 250, 330, 500, 960, 1280, 1920, 3840];
+const base = 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Tour_Eiffel.jpg/';
+
+// 1) stdWidth: el ancho de la lista más cercano (en un empate, el más grande). Más cerca = la foto casi no cambia de tamaño y, sobre todo, no se pide más grande que la original
+t(typeof P.stdWidth === 'function' && typeof P.stdThumb === 'function', 'photos.js ofrece stdWidth y stdThumb', [typeof P.stdWidth, typeof P.stdThumb]);
+if (typeof P.stdWidth === 'function') {
+  const pares = [[1, 20], [20, 20], [29, 20], [30, 40], [31, 40], [200, 250], [240, 250], [250, 250], [251, 250], [300, 330], [900, 960], [960, 960], [1000, 960], [1100, 960], [1200, 1280], [1280, 1280], [1281, 1280], [3840, 3840], [5000, 3840]];
+  t(pares.every(([w, e]) => P.stdWidth(w) === e), 'cada ancho pasa al de la lista más cercano (en un empate, el más grande) y nunca pasa de 3840', pares.map(([w]) => [w, P.stdWidth(w)]));
+  t(LISTA.every(w => P.stdWidth(w) === w), 'los anchos de la lista quedan como están');
+}
+
+// 2) stdThumb: solo toca el ancho de una miniatura de Wikimedia; todo lo demás queda igual
+if (typeof P.stdThumb === 'function') {
+  const S = P.stdThumb;
+  t(S(base + '900px-Tour_Eiffel.jpg') === base + '960px-Tour_Eiffel.jpg', '900 px → 960 px', S(base + '900px-Tour_Eiffel.jpg'));
+  t(S(base + '240px-Tour_Eiffel.jpg') === base + '250px-Tour_Eiffel.jpg', '240 px → 250 px', S(base + '240px-Tour_Eiffel.jpg'));
+  t(S(base + '200px-Tour_Eiffel.jpg') === base + '250px-Tour_Eiffel.jpg', '200 px → 250 px', S(base + '200px-Tour_Eiffel.jpg'));
+  t(S(base + '1000px-Tour_Eiffel.jpg') === base + '960px-Tour_Eiffel.jpg', '1000 px → 960 px (el más cercano: la foto original es más ancha que 1000, así que 960 seguro existe)', S(base + '1000px-Tour_Eiffel.jpg'));
+  t(S(base + '5000px-Tour_Eiffel.jpg') === base + '3840px-Tour_Eiffel.jpg', 'más de 3840 px → 3840 px (nunca se pide más grande que el último paso)', S(base + '5000px-Tour_Eiffel.jpg'));
+  t(LISTA.every(w => S(base + w + 'px-Tour_Eiffel.jpg') === base + w + 'px-Tour_Eiffel.jpg'), 'una miniatura que ya tiene un ancho de la lista no se toca');
+  const en = 'https://upload.wikimedia.org/wikipedia/en/thumb/8/8a/Foo.jpg/';
+  t(S(en + '240px-Foo.jpg') === en + '250px-Foo.jpg', 'sirve igual para los archivos de la propia Wikipedia (…/wikipedia/en/thumb/…)', S(en + '240px-Foo.jpg'));
+  const svg = 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Logo.svg/';
+  t(S(svg + '240px-Logo.svg.png') === svg + '250px-Logo.svg.png', 'un SVG que Wikimedia entrega como PNG: cambia solo el ancho', S(svg + '240px-Logo.svg.png'));
+  const pdf = 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Doc.pdf/';
+  t(S(pdf + 'page1-240px-Doc.pdf.jpg') === pdf + 'page1-250px-Doc.pdf.jpg', 'una página de un PDF (page1-240px-…): cambia solo el ancho', S(pdf + 'page1-240px-Doc.pdf.jpg'));
+  t(S(pdf + 'lossy-page1-240px-Doc.pdf.jpg') === pdf + 'lossy-page1-250px-Doc.pdf.jpg' && S(base + 'qlow-240px-Tour_Eiffel.jpg') === base + 'qlow-250px-Tour_Eiffel.jpg', 'con los prefijos «lossy-» y «qlow-» que Wikimedia suma a algunas miniaturas: cambia solo el ancho', [S(pdf + 'lossy-page1-240px-Doc.pdf.jpg'), S(base + 'qlow-240px-Tour_Eiffel.jpg')]);
+  const raro = 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Foo_800px-wide.jpg/';
+  t(S(raro + '240px-Foo_800px-wide.jpg') === raro + '250px-Foo_800px-wide.jpg', 'un nombre de archivo que trae «800px-» adentro: solo cambia el ancho del principio del último tramo', S(raro + '240px-Foo_800px-wide.jpg'));
+  const original = 'https://upload.wikimedia.org/wikipedia/commons/8/85/Tour_Eiffel_800px-x.jpg';
+  t(S(original) === original, 'la foto original (sin /thumb/) queda igual', S(original));
+  const otros = ['https://img/alfa.jpg', 'http://localhost:5240/nope-1.jpg" onerror="window.__xss=9', "http://localhost:5240/nope-2.jpg'+(window.__xss=10)+'", 'data:image/png;base64,AAAA', 'https://example.org/thumb/a/b/F.jpg/240px-F.jpg', ''];
+  t(otros.every(u => S(u) === u), 'las direcciones que no son miniaturas de Wikimedia (otros sitios, comillas, data:, vacío) quedan idénticas', otros.map(S));
+  t(S(undefined) === undefined && S(null) === null && S(12) === 12, 'lo que no es un texto vuelve igual', [S(undefined), S(null), S(12)]);
+}
+
+// 3) lo que la app le pide a la API de Wikipedia: solo anchos de la lista
+const pedidos = [];
+let QUERY = {};
+globalThis.fetch = async url => {
+  const u = new URL(String(url)); pedidos.push(u);
+  return { json: async () => ({ query: QUERY }) };
+};
+const ancho = (pred, nombre) => { const q = pedidos.filter(pred); return q.length ? q.map(u => +(u.searchParams.get('pithumbsize') || u.searchParams.get('iiurlwidth'))) : nombre + ': sin pedido'; };
+
+QUERY = { pages: { 1: { title: 'Eiffel Tower', thumbnail: { source: base + '960px-Tour_Eiffel.jpg' } } } };
+await P.loadPhotos({ id: 'torre', wiki: 'Eiffel_Tower', name: 'Torre Eiffel' });
+const fichaA = ancho(u => u.searchParams.get('prop') === 'pageimages', 'ficha · foto principal'), fichaB = ancho(u => u.searchParams.get('generator') === 'images', 'ficha · galería');
+t(Array.isArray(fichaA) && fichaA.every(w => LISTA.includes(w)) && fichaA[0] === 960, 'la foto principal de la ficha se pide de 960 px', fichaA);
+t(Array.isArray(fichaB) && fichaB.every(w => LISTA.includes(w)) && fichaB[0] === 960, 'la galería de la ficha se pide de 960 px', fichaB);
+
+pedidos.length = 0;
+QUERY = { pages: { 1: { title: 'Eiffel Tower', thumbnail: { source: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Tour_Eiffel.jpg/250px-Tour_Eiffel.jpg' } } } };
+await P.loadThumbs([{ id: 'torre2', wiki: 'Eiffel Tower', name: 'Torre Eiffel' }]);
+const th = ancho(u => u.searchParams.get('prop') === 'pageimages', 'miniaturas de los lugares');
+t(Array.isArray(th) && th.length >= 1 && th.every(w => LISTA.includes(w)) && th[0] === 250, 'las miniaturas de los lugares se piden de 250 px', th);
+
+pedidos.length = 0;
+await P.loadCityThumbs([{ id: 'xx', name: 'Xx', wikiWord: 'Xx' }]);
+const ct = ancho(u => u.searchParams.get('prop') === 'pageimages', 'miniaturas de las ciudades');
+t(Array.isArray(ct) && ct.length >= 1 && ct.every(w => LISTA.includes(w)) && ct[0] === 250, 'las miniaturas de las ciudades se piden de 250 px', ct);
+
+pedidos.length = 0;
+await P.loadCityPhoto('paris');
+const cp = ancho(u => u.searchParams.get('prop') === 'pageimages', 'portada de la ciudad');
+t(Array.isArray(cp) && cp.length >= 1 && cp.every(w => LISTA.includes(w)) && cp[0] === 960, 'la portada de una ciudad se pide de 960 px (como antes: 1000 px más o menos)', cp);
+
+// 4) si Wikipedia contesta con un ancho viejo (240 o 200 px) o lo que ya estaba guardado en el teléfono lo tiene, se lee con un ancho de la lista
+store.clear(); pedidos.length = 0;
+QUERY = { pages: { 1: { title: 'Alfa', thumbnail: { source: base + '240px-Tour_Eiffel.jpg' } } } };
+await P.loadThumbs([{ id: 'alfa', wiki: 'Alfa', name: 'Alfa' }]);
+t(P.thumbOf('alfa') === base + '250px-Tour_Eiffel.jpg', 'una miniatura que llega con 240 px se muestra con 250 px', P.thumbOf('alfa'));
+t(P.thumbOf('nunca') === undefined, 'un lugar que no se conoce sigue en «no se sabe» (undefined)', P.thumbOf('nunca'));
+
+const ciudad = { id: 'paris', name: 'París', wikiWord: 'Paris' };
+const huella = P.cityThumbKey(ciudad);
+store.restore({
+  'viajes-thumbs-v1': JSON.stringify({ a: base + '240px-Tour_Eiffel.jpg', b: '', c: 'https://img/c.jpg' }),
+  'viajes-citythumbs-v1': JSON.stringify({ paris: { u: base + '200px-Tour_Eiffel.jpg', k: huella }, sinfoto: { u: '', k: 'zz' } }),
+  'viajes-cityphoto-v1': JSON.stringify({ paris: base + '1000px-Tour_Eiffel.jpg', roma: 'https://img/roma.jpg' }),
+});
+const Q = await import('../../src/lib/photos.js?guardado=' + Date.now());
+t(Q.thumbOf('a') === base + '250px-Tour_Eiffel.jpg', 'lo guardado de los lugares con 240 px se lee con 250 px', Q.thumbOf('a'));
+t(Q.thumbOf('b') === '' && Q.thumbOf('c') === 'https://img/c.jpg' && Q.thumbOf('zz') === undefined, '…«sin foto», una dirección de otro sitio y un lugar desconocido quedan como estaban', [Q.thumbOf('b'), Q.thumbOf('c'), Q.thumbOf('zz')]);
+t(Q.cityThumbOf(ciudad) === base + '250px-Tour_Eiffel.jpg', 'lo guardado de las ciudades con 200 px se lee con 250 px', Q.cityThumbOf(ciudad));
+t(Q.cityThumbOf({ id: 'sinfoto', name: 'Zzz', wikiWord: 'Zzz' }) === undefined, '…y una ciudad guardada con otros títulos sigue valiendo «no se sabe»', Q.cityThumbOf({ id: 'sinfoto', name: 'Zzz', wikiWord: 'Zzz' }));
+t(Q.cityPhotoOf('paris') === base + '960px-Tour_Eiffel.jpg' && Q.cityPhotoOf('roma') === 'https://img/roma.jpg' && Q.cityPhotoOf('nada') === '', 'lo guardado de las portadas con 1000 px se lee con 960 px (y lo demás queda igual)', [Q.cityPhotoOf('paris'), Q.cityPhotoOf('roma'), Q.cityPhotoOf('nada')]);
+
+done();
