@@ -1544,7 +1544,7 @@ function allDaysSummary() {
     ${has ? thumbTile(rep) : `<span class="th">${ic('sun')}</span>`}
     <div class="grow">
       <div class="sumtop"><b class="sumttl"><span class="swatch" style="background:${dayColor(p.d)}"></span>${dlab(p.d)}</b><span class="sdate">· ${fmtDay(tripDate(p.d))}</span></div>
-      <div class="route">${has ? p.order.filter(id => !isCont(BY_ID[id])).map(id => (BY_ID[id].virtual ? rootOf(BY_ID[id]) : BY_ID[id]).name).join(' → ') : 'Día libre'}</div>
+      <div class="route">${has ? p.order.filter(id => !isCont(BY_ID[id])).map(id => esc((BY_ID[id].virtual ? rootOf(BY_ID[id]) : BY_ID[id]).name)).join(' → ') : 'Día libre'}</div>
       ${has ? `<div class="sumwalk">${ic('footprints')} ${km(p.sim.walkKm)}<span class="endpill">${ic('clock', 13)} Fin previsto ${fmt(p.sim.end)}</span></div>` : ''}
       ${has && problemsOf(p.sim).length ? `<div class="sumwarn">${ic('triangle-alert', 13)} ${problemsOf(p.sim).length === 1 ? 'Una visita no entra' : problemsOf(p.sim).length + ' visitas no entran'} en su horario</div>` : ''}</div>
     <span class="chev">${ic('chevron-right', 18)}</span></div>`; }).join('');
@@ -1556,8 +1556,8 @@ function legRow(l, fromHotel, back, tour) {
   if (tour && l.mode === 'train') return `<div class="legline">${ic('bus')} ~${fmtDur(l.min)} · traslado incluido en tu excursión organizada</div>`;
   const walk = l.mode === 'walk', lead = fromHotel ? '<span class="lh">desde el alojamiento</span> ' : back ? '<span class="lh">regreso al alojamiento</span> ' : '';
   const chip = walk ? `${ic('footprints', 15)} <b>${fmtDur(l.min)}</b> a pie · ${km(l.km)}${l.real ? '' : ' (aprox.)'}`
-    : l.mode === 'train' ? `${ic('train-front', 15)} <b>~${fmtDur(l.min)}</b> en ${l.label}`
-    : `${l.label === 'vaporetto' ? ic('ship', 15) : ic('tram-front', 15)} <b>~${fmtDur(l.min)}</b> en ${l.label || 'transporte público'}`;
+    : l.mode === 'train' ? `${ic('train-front', 15)} <b>~${fmtDur(l.min)}</b> en ${esc(l.label)}`
+    : `${l.label === 'vaporetto' ? ic('ship', 15) : ic('tram-front', 15)} <b>~${fmtDur(l.min)}</b> en ${esc(l.label || 'transporte público')}`;
   const notes = [];
   if (!walk && l.mode !== 'train') { if (l.walkMin) notes.push(`a pie serían ${fmtDur(l.walkMin)}`); if (!l.boat) notes.push('estimado'); }
   if (walk && l.transitMin != null && (l.forced || (l.min >= 20 && l.min - l.transitMin >= 8)) && l.transitMin < l.min) notes.push(`en transporte público serían ~${fmtDur(l.transitMin)}`);
@@ -1936,7 +1936,7 @@ function openLightbox(i) {
   let el = $('#lightbox');
   if (!el) { el = document.createElement('div'); el.id = 'lightbox'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Fotos'); document.body.appendChild(el); }
   el.innerHTML = `<button class="lbx" onclick="App.lbClose()" aria-label="Cerrar">${ic('x')}</button>
-    <div class="lbtrack" id="lbtrack">${urls.map((u, k) => `<div class="lbslide"><img src="${bigPhoto(u)}" onerror="this.onerror=null;this.src='${u}'" alt="${esc(PHOTOS.name)} · foto ${k + 1}"></div>`).join('')}</div>
+    <div class="lbtrack" id="lbtrack">${urls.map((u, k) => `<div class="lbslide"><img src="${esc(bigPhoto(u))}" data-orig="${esc(u)}" onerror="this.onerror=null;this.src=this.dataset.orig" alt="${esc(PHOTOS.name)} · foto ${k + 1}"></div>`).join('')}</div>
     ${urls.length > 1 ? `<button class="lbnav prev" onclick="App.lbGo(-1)" aria-label="Anterior">${ic('chevron-left', 26)}</button><button class="lbnav next" onclick="App.lbGo(1)" aria-label="Siguiente">${ic('chevron-right', 26)}</button>` : ''}
     <div class="lbcount" id="lbcount">${i + 1} / ${urls.length}</div><div class="lbcredit">Fotos: Wikimedia Commons</div>`;
   el.classList.add('open');
@@ -2037,7 +2037,7 @@ function openItem(id, fly) {
     if (!el || OPEN_ID !== id) return;
     PHOTOS = { urls, name: it.name };
     el.className = 'photos n' + Math.min(urls.length, 3);
-    el.innerHTML = urls.length ? urls.map((u, i) => `<img src="${u}" alt="${esc(it.name)} · foto ${i + 1}" loading="lazy" onclick="App.lightbox(${i})" title="Ver en grande">`).join('') : `<div class="ph">${c.icon}<br>No se encontraron fotos</div>`;
+    el.innerHTML = urls.length ? urls.map((u, i) => `<img src="${esc(u)}" alt="${esc(it.name)} · foto ${i + 1}" loading="lazy" onclick="App.lightbox(${i})" title="Ver en grande">`).join('') : `<div class="ph">${c.icon}<br>No se encontraron fotos</div>`;
     // más de 2 fotos: se desliza de costado (con flechas en la compu) y un contador
     if (urls.length > 2) el.insertAdjacentHTML('afterend', `<button class="phnav prev" onclick="App.phScroll(-1)" aria-label="Fotos anteriores">${ic('chevron-left', 20)}</button><button class="phnav next" onclick="App.phScroll(1)" aria-label="Más fotos">${ic('chevron-right', 20)}</button><span class="phcount">${ic('camera')} ${urls.length}</span>`);
     if (urls.length > 2) {   // las flechas se esconden en los extremos
@@ -2592,7 +2592,7 @@ function openWizard() {
     <label class="wshops${hasWalks ? '' : ' off'}" style="margin-top:8px"><input type="checkbox" id="w_paseos" ${hasWalks ? '' : 'disabled'} onchange="document.getElementById('w_paseo').disabled = !this.checked"><span><b>${CATS.paseo.icon} Incluir paseos a pie</b><small>${hasWalks ? 'Sumá caminatas recomendadas por la ciudad a tus días, según tus preferencias.' : 'Todavía no hay paseos a pie cargados para esta ciudad.'}</small></span>${sel('paseo', Math.max(1, per.paseo || 0)).replace('<select', '<select disabled')}</label>
     <p class="small" style="margin:6px 0 0">${ic('utensils')} Los restaurantes no se agregan solos: sumalos vos a cada día desde Explorar.</p>
     <h3>Excursiones de día completo</h3>
-    ${excByCity.map(([c, list]) => `${excByCity.length > 1 || cs.length > 1 ? `<div class="small" style="margin:6px 0 2px"><b>Desde ${esc(cityName(c))}</b></div>` : ''}<div class="checks">${list.map(e => `<label><input type="checkbox" class="w_exc" value="${e.id}" ${S.autoPrefs.excursions.includes(e.id) ? 'checked' : ''}> ${e.name}${e.months ? ' <small>(abr–oct)</small>' : ''}</label>`).join('')}</div>`).join('')}
+    ${excByCity.map(([c, list]) => `${excByCity.length > 1 || cs.length > 1 ? `<div class="small" style="margin:6px 0 2px"><b>Desde ${esc(cityName(c))}</b></div>` : ''}<div class="checks">${list.map(e => `<label><input type="checkbox" class="w_exc" value="${e.id}" ${S.autoPrefs.excursions.includes(e.id) ? 'checked' : ''}> ${esc(e.name)}${e.months ? ' <small>(abr–oct)</small>' : ''}</label>`).join('')}</div>`).join('')}
     <h3>Preferencias de visitas</h3>
     <button type="button" id="mustbtn" class="mustbtn" onclick="App.pickToggle('must')"></button>
     <div id="mustbox"></div>

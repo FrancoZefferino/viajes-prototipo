@@ -1,5 +1,17 @@
-from playwright.sync_api import sync_playwright
-import json
+from playwright.sync_api import sync_playwright, Page as _Page, Frame as _Frame
+import json, re as _re
+# v58.17 (A4): la página trae una política de seguridad sin 'unsafe-eval'. Cuando la condición de un wait_for_function que es un TEXTO suelto («!document.getElementById('x')») no se cumple de entrada,
+# Playwright sigue probándola dentro de la página con eval y la política lo frena (EvalError, y queda anotado como error de la página). En cambio una función («() => …») sí se puede esperar:
+# acá todo texto suelto se convierte en una, así que ninguna prueba (de hoy ni futura) tiene que acordarse de escribirla así.
+_ES_FUNCION = _re.compile(r'\s*(?:async\s+)?(?:function\b|(?:\([^()]*\)|[A-Za-z_$][\w$]*)\s*=>)')
+def en_funcion(expr):
+    """Un texto de JavaScript que es una expresión suelta pasa a ser «() => (expresión)»; lo que ya es una función queda igual."""
+    return expr if not isinstance(expr, str) or _ES_FUNCION.match(expr) else '() => (' + expr + ')'
+def _con_funcion(original):
+    def wait_for_function(self, expression, *a, **k): return original(self, en_funcion(expression), *a, **k)
+    return wait_for_function
+_Page.wait_for_function = _con_funcion(_Page.wait_for_function)
+_Frame.wait_for_function = _con_funcion(_Frame.wait_for_function)
 ML=open('/tmp/mlpkg/package/dist/maplibre-gl.js').read()
 MLC=open('/tmp/mlpkg/package/dist/maplibre-gl.css').read()
 STYLE=json.dumps({"version":8,"sources":{},"layers":[{"id":"bg","type":"background","paint":{"background-color":"#e8eef1"}}]})

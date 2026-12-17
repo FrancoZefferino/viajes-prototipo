@@ -2,6 +2,9 @@
 # y en la lista de «Registrar una entrada». Para verlo se pide el archivo de datos de Roma con el Coliseo y Pompeya cambiados: nombre, descripción, consejo y
 # medio de llegada con marcas HTML y un «&». Si no se escapara, aparecería un elemento <img> y se ejecutaría su onerror (window.__xss). El «&» tiene que verse
 # tal cual, y los lugares propios (cuya nota se guardaba ya escapada) tienen que seguir viéndose bien, sin «&amp;» ni «<br>» a la vista.
+# Después de la primera revisión independiente se sumaron: el resumen de todos los días, la fila de traslado (medio de llegada), la lista de excursiones del asistente, un barrido
+# de las pantallas con TODOS los textos de Roma cambiados (si alguna dibuja uno sin escapar aparece un <img src="x">) y las direcciones de las fotos, que vienen de Wikipedia
+# y se armaban dentro del HTML (src="…") y dentro de un onerror en línea (this.src='…').
 import sys, json, re, glob; sys.path.insert(0, '/tmp/h8')
 from h import *
 from playwright.sync_api import sync_playwright
@@ -37,13 +40,43 @@ ESTILO_SUCIO = json.dumps({'version': 8, 'name': 'sucio',
     'sources': {'g': {'type': 'geojson', 'data': {'type': 'FeatureCollection', 'features': [{'type': 'Feature', 'properties': {}, 'geometry': {'type': 'Point', 'coordinates': [12.49, 41.89]}}]},
                       'attribution': '<img src=x onload=0 onerror=window.__xss=6>Estilo sucio'}},
     'layers': [{'id': 'bg', 'type': 'background', 'paint': {'background-color': '#e8eef1'}}, {'id': 'g', 'type': 'circle', 'source': 'g'}]})
-def abrir(b, W, estilo=None):
+# Segunda vuelta de la revisión independiente (ronda 1): faltaban tres lugares donde un texto de los datos se dibujaba sin escapar (el resumen de todos los días, el medio de
+# transporte entre un lugar y el siguiente y la lista de excursiones del asistente) y la dirección de una foto, que se armaba dentro del HTML y dentro de un onerror en línea.
+NOMBRE_EXC = '<img src=x onerror=window.__xss=7>Pompeya & Vesubio'
+CAMBIADO_B = cambiar(CAMBIADO, 'r-pompeya', 'name', NOMBRE_EXC)
+def todo_hostil(txt):
+    """Todos los textos de los lugares del archivo (nombre, descripción, consejo y medio de llegada) con una marca HTML delante: si alguna pantalla dibuja uno sin escapar, aparece un <img src="x">."""
+    return re.sub(r'"(name|desc|tip|label)":"((?:[^"\\]|\\.)*)"', lambda m: '"%s":%s' % (m.group(1), json.dumps('<img src=x onerror=window.__xss=11>' + json.loads('"%s"' % m.group(2)))), txt)
+TODO_HOSTIL = todo_hostil(ORIGINAL)
+HOTEL = {'lat': 41.9, 'lng': 12.49, 'label': 'Hotel X'}
+def dias(*por_dia):
+    """Lugares marcados en cada día del viaje: dias(['r-coliseo'], ['r-foro', 'r-pompeya']) pone uno el día 1 y dos el día 2."""
+    return [{'uid': f'a{d}{j}', 'id': id_, 'day': d} for d, ids in enumerate(por_dia) for j, id_ in enumerate(ids)]
+FOTO_1 = 'http://localhost:5240/nope-1.jpg" onerror="window.__xss=9'          # rompe el atributo src="…" y suma un onerror
+FOTO_2 = "http://localhost:5240/nope-2.jpg'+(window.__xss=10)+'"             # rompe la cadena de this.src='…' que había dentro del onerror en línea
+PNG = __import__('base64').b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==')
+def wiki_hostil(r):
+    u = r.request.url
+    if 'prop=pageimages' in u: cuerpo = {'query': {'pages': {'1': {'thumbnail': {'source': FOTO_1}}}}}
+    elif 'generator=images' in u: cuerpo = {'query': {'pages': {'2': {'title': 'File:Vista.jpg', 'imageinfo': [{'mime': 'image/jpeg', 'width': 1200, 'height': 800, 'thumburl': FOTO_2, 'url': FOTO_2}]}}}}
+    else: cuerpo = {'query': {'search': []}}
+    r.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps(cuerpo))
+FOTO_OK = 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Vista_de_Roma.jpg/900px-Vista_de_Roma.jpg'
+def wiki_normal(r):
+    u = r.request.url
+    if 'prop=pageimages' in u: cuerpo = {'query': {'pages': {'1': {'thumbnail': {'source': FOTO_OK}}}}}
+    else: cuerpo = {'query': {'pages': {}}}
+    r.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps(cuerpo))
+def foto_wikimedia(r):
+    if '/1280px-' in r.request.url: r.fulfill(status=404, body='')           # la versión grande «no existe»: el visor tiene que volver a la de 900 px
+    else: r.fulfill(status=200, content_type='image/png', body=PNG)
+def abrir(b, W, estilo=None, datos=None, wiki=None, **extra):
     mobile = W < 600
-    pg, errs = mk(b, W, 844 if mobile else 800, mobile)
-    pg.route('**/ciudades/roma.*.js', lambda r: r.fulfill(status=200, content_type='text/javascript', body=CAMBIADO))
+    pg, errs = mk(b, W, 844 if mobile else 800, mobile, wiki=wiki)
+    pg.route('**/ciudades/roma.*.js', lambda r: r.fulfill(status=200, content_type='text/javascript', body=datos or CAMBIADO))
     if estilo == 'sucio': pg.route('**/tiles.openfreemap.org/**', lambda r: r.fulfill(status=200, content_type='application/json', body=ESTILO_SUCIO))
     elif estilo == 'caido': pg.route('**/tiles.openfreemap.org/**', lambda r: r.abort())
-    setup(pg, 'roma')
+    setup(pg, 'roma', **extra)
     return pg, errs
 def txt(pg, sel):
     return pg.evaluate("s => { const e = document.querySelector(s); return e ? e.textContent : null; }", sel)
@@ -164,6 +197,96 @@ with sync_playwright() as p:
             n = pg.evaluate("document.querySelectorAll('.map-credit').length")
             vis = pg.evaluate("(() => { const c = document.querySelector('.map-credit'); return !!c && c.getClientRects().length > 0; })()")
             chk(n == 1 and vis, f'{tag}: aunque el estilo del mapa no llegue, el crédito sigue a la vista', [n, vis])
+            pg.context.close()
+
+        # ---------- Revisión independiente, ronda 1 · el resumen de todos los días, el medio de transporte entre lugares y la lista de excursiones del asistente ----------
+        @sec(f'{tag} · resumen, traslados y asistente')
+        def _():
+            pg, errs = abrir(b, W, datos=CAMBIADO_B, hotel=HOTEL, assign=dias(['r-coliseo'], ['r-foro', 'r-pompeya']))
+            imgs = lambda: pg.evaluate("document.querySelectorAll('img[src=\"x\"]').length")
+            pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(900)
+            pg.evaluate("App.view('all')"); pg.wait_for_timeout(700)
+            rutas = pg.eval_on_selector_all('.sumday .route', "els => els.map(e => e.textContent)")
+            chk(len(rutas) >= 2 and rutas[0] == NOMBRE, f'{tag}: el resumen de todos los días muestra el nombre del lugar tal cual, con el «&» y las marcas como texto', rutas[:2])
+            chk(len(rutas) >= 2 and NOMBRE_EXC in rutas[1] and 'Foro Romano' in rutas[1] and ' → ' in rutas[1], f'{tag}: …y en un día con dos lugares los une con « → » sin perder ninguno', rutas[:2])
+            chk(pg.locator('.sumday .route img').count() == 0 and imgs() == 0, f'{tag}: el resumen no crea ningún elemento <img>', [pg.locator('.sumday .route img').count(), imgs()])
+            pg.evaluate("App.view(1)"); pg.wait_for_timeout(900)
+            tr = pg.eval_on_selector_all('.legline.mv.transit .mvchip', "els => els.map(e => e.textContent.replace(/\\s+/g, ' ').trim())")
+            chk(len(tr) >= 1 and all(ACCESO in t for t in tr), f'{tag}: la fila de traslado de la excursión muestra el medio de llegada tal cual', tr)
+            chk(pg.locator('.legline img').count() == 0 and imgs() == 0, f'{tag}: …y no crea ningún elemento <img>', [pg.locator('.legline img').count(), imgs()])
+            pg.evaluate("App.wizard()"); pg.wait_for_timeout(900)
+            exc = pg.eval_on_selector_all('.w_exc', "els => els.map(e => e.parentElement.textContent.trim())")
+            chk(any(NOMBRE_EXC in e for e in exc), f'{tag}: la lista de excursiones del asistente muestra el nombre tal cual', exc)
+            chk(pg.locator('.checks img').count() == 0 and imgs() == 0, f'{tag}: …y no crea ningún elemento <img>', [pg.locator('.checks img').count(), imgs()])
+            chk(pg.evaluate("window.__xss === undefined"), f'{tag}: no se ejecutó nada al dibujar el resumen, el traslado ni el asistente', pg.evaluate("String(window.__xss)"))
+            chk(not errs, f'{tag}: resumen, traslados y asistente · sin errores de página', errs[:2])
+            pg.context.close()
+
+        # ---------- el mismo control, pero con TODOS los textos de Roma cambiados y recorriendo las pantallas: si alguna dibuja un texto de los datos sin escapar, aparece un <img src="x"> ----------
+        @sec(f'{tag} · barrido con todos los textos de Roma cambiados')
+        def _():
+            entrada = {'id': 't1', 'placeId': 'r-coliseo', 'date': '2027-01-20', 'time': '10:00', 'provider': 'Tiqets', 'qty': 2, 'price': 32, 'code': 'ABC123', 'holder': 'Franco'}
+            chk(TODO_HOSTIL.count('onerror=window.__xss=11') >= 60, f'{tag}: (control) el archivo de Roma de la prueba trae cambiados todos sus nombres, descripciones, consejos y medios de llegada', TODO_HOSTIL.count('onerror=window.__xss=11'))
+            pg, errs = abrir(b, W, datos=TODO_HOSTIL, hotel=HOTEL, assign=dias(['r-coliseo', 'r-foro', 'r-panteon'], ['r-pompeya'], ['r-tivoli']), tickets=[entrada])
+            def limpio(donde):
+                # (la marca se borra después de leerla: así cada pantalla se juzga por sí sola y un fallo no tapa a las siguientes)
+                n = pg.evaluate("document.querySelectorAll('img[src=\"x\"]').length"); x = pg.evaluate("String(window.__xss)"); pg.evaluate("delete window.__xss")
+                chk(n == 0 and x == 'undefined', f'{tag}: {donde}: ningún texto de los datos crea un elemento ni ejecuta nada', [n, x])
+            pg.evaluate("App.tab('map')"); pg.wait_for_timeout(900)
+            if W < 600: pg.evaluate("App.sheet(true)"); pg.wait_for_timeout(500)
+            vistos = pg.eval_on_selector_all('.li .nm', "els => els.filter(e => e.textContent.startsWith('<img src=x onerror=window.__xss=11>')).length")
+            chk(vistos >= 3, f'{tag}: (control) la lista muestra los nombres cambiados como texto, así que el barrido no mira una pantalla vacía', vistos)
+            limpio('lista de lugares')
+            pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(900)
+            for v in ('all', 0, 1, 2):
+                pg.evaluate(f"App.view({json.dumps(v)})"); pg.wait_for_timeout(800)
+                limpio(f'itinerario ({"todos los días" if v == "all" else "día %d" % (v + 1)})')
+            for id_ in ('r-coliseo', 'r-pompeya', 'r-tivoli', 'r-foro'):
+                pg.evaluate(f"App.open('{id_}')"); pg.wait_for_timeout(900)
+                limpio(f'ficha de {id_}')
+                pg.evaluate("App.close()"); pg.wait_for_timeout(300)
+            pg.evaluate("App.tab('tickets')"); pg.wait_for_timeout(900)
+            limpio('entradas')
+            pg.evaluate("App.budget()"); pg.wait_for_timeout(700)
+            limpio('presupuesto')
+            pg.evaluate("App.close()"); pg.wait_for_timeout(300)
+            pg.evaluate("App.manual()"); pg.wait_for_timeout(700)
+            limpio('registrar una entrada')
+            pg.evaluate("App.close()"); pg.wait_for_timeout(300)
+            pg.evaluate("App.wizard()"); pg.wait_for_timeout(900)
+            limpio('asistente del itinerario')
+            chk(not errs, f'{tag}: barrido · sin errores de página', errs[:2])
+            pg.context.close()
+
+        # ---------- las fotos: la dirección viene de Wikipedia y se arma dentro del HTML (src="…") y dentro de un onerror en línea (this.src='…') ----------
+        @sec(f'{tag} · fotos con direcciones raras')
+        def _():
+            pg, errs = abrir(b, W, wiki=wiki_hostil)
+            pg.evaluate("App.tab('map')"); pg.wait_for_timeout(700)
+            pg.evaluate("App.open('r-coliseo')"); pg.wait_for_timeout(2500)
+            fotos = pg.eval_on_selector_all('#photos img', "els => els.map(e => ({src: e.getAttribute('src'), onerror: e.hasAttribute('onerror')}))")
+            chk([f['src'] for f in fotos] == [FOTO_1, FOTO_2], f'{tag}: la ficha muestra las dos fotos con su dirección tal cual (las comillas de la dirección no abren atributos)', fotos)
+            chk(len(fotos) == 2 and not any(f['onerror'] for f in fotos), f'{tag}: …y ninguna foto de la ficha recibe un onerror que venga de la dirección', fotos)
+            pg.evaluate("App.lightbox(0)"); pg.wait_for_timeout(1800)
+            lb = pg.eval_on_selector_all('#lightbox img', "els => els.map(e => ({src: e.getAttribute('src'), orig: e.getAttribute('data-orig')}))")
+            chk([x['src'] for x in lb] == [FOTO_1, FOTO_2], f'{tag}: el visor muestra las dos fotos con su dirección tal cual', lb)
+            chk(pg.evaluate("window.__xss === undefined"), f'{tag}: no se ejecutó nada con las direcciones de las fotos (ni en la ficha ni en el visor)', pg.evaluate("String(window.__xss)"))
+            chk(not errs, f'{tag}: fotos con direcciones raras · sin errores de página', errs[:2])
+            pg.context.close()
+
+        # el arreglo no tiene que romper lo que el visor ya hacía: si la foto grande (1280 px) no existe, vuelve a la de 900 px
+        @sec(f'{tag} · el visor vuelve a la foto chica')
+        def _():
+            pg, errs = abrir(b, W, wiki=wiki_normal)
+            pg.route('**/upload.wikimedia.org/**', foto_wikimedia)       # (pisa la que registra mk(), que las corta todas)
+            pg.evaluate("App.tab('map')"); pg.wait_for_timeout(700)
+            pg.evaluate("App.open('r-coliseo')"); pg.wait_for_timeout(2500)
+            tira = pg.eval_on_selector_all('#photos img', "els => els.map(e => ({src: e.getAttribute('src'), w: e.naturalWidth}))")
+            chk(len(tira) == 1 and tira[0]['src'] == FOTO_OK and tira[0]['w'] == 1, f'{tag}: (control) la ficha muestra la foto de 900 px', tira)
+            pg.evaluate("App.lightbox(0)"); pg.wait_for_timeout(1800)
+            lb = pg.eval_on_selector_all('#lightbox img', "els => els.map(e => ({src: e.src, w: e.naturalWidth}))")
+            chk(len(lb) == 1 and lb[0]['src'] == FOTO_OK and lb[0]['w'] == 1, f'{tag}: el visor pide la versión grande, no existe y vuelve a la de 900 px', lb)
+            chk(not errs, f'{tag}: el visor vuelve a la foto chica · sin errores de página', errs[:2])
             pg.context.close()
 
         # ---------- A6 · los enlaces que hacen cosas (?nosw borra lo guardado, ?revisar gasta el cupo de rutas) piden confirmación antes ----------
