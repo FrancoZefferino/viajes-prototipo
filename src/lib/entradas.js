@@ -76,16 +76,21 @@ function dateIssues(date) {
   const out = [];
   let prev = null;
   for (const j of journeys().filter(x => x.date === date)) {
-    const ev = evalDay(j.k, prev && prev.d === j.k - 1 ? prev : null);
+    const chained = prev && prev.d === j.k - 1 ? prev : null;
+    const ev = evalDay(j.k, chained);
     prev = ev;
     const w = windowOf(j.k);
-    // La primera visita no puede quedar «tarde» por el viaje desde el hotel cuando el día lo arrancó la propia hora fija: el motor arranca el día
-    // 20 min antes de la primera hora fija sin contar ese tramo (optimizer.js, sin tocar) y en la realidad se sale antes del hotel. Si el día
-    // arrancó más tarde por otra cosa (llegada de un traslado, la ciudad anterior ese mismo día), el «tarde» es real.
+    // La hora más temprana a la que puede empezar esta jornada (la misma que le pasa evalDay al motor): la llegada del traslado + 2 h,
+    // o el final de la ciudad anterior ese mismo día. Sin nada de eso, 0: se puede salir del hotel a cualquier hora.
+    const sm = Math.max(w.from || 0, chained && chained.order.length ? chained.sim.end : 0);
+    // La primera visita del día: el motor arranca el día 20 min antes de la primera hora fija sin contar el tramo desde el hotel (optimizer.js,
+    // sin tocar), así que puede marcarla «tarde» aunque alcance con salir antes. Solo es «no llegás» si, saliendo a la hora más temprana posible
+    // (sm) y con ese mismo tramo, igual se llega después de su hora.
     ev.sim.steps.forEach((s, i) => {
       if (s.fixed == null || s.outside) return;
       const base = { k: j.k, id: s.it.parent || s.id, fixed: s.fixed, arrive: s.arrive, start: s.start, end: s.end };
-      if (s.late && !(i === 0 && ev.sim.dayStart <= s.fixed - 20)) out.push({ ...base, kind: 'late' });
+      const reachable = i === 0 && sm + (s.arrive - ev.sim.dayStart) <= s.fixed;
+      if (s.late && !reachable) out.push({ ...base, kind: 'late' });
       if (w.out && s.end > w.out.depM) out.push({ ...base, kind: 'salida', dep: w.out.depM });
       if (s.lateClose && !s.closedDay && !s.offSeason) out.push({ ...base, kind: 'cierre', close: s.close });
     });

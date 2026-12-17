@@ -137,6 +137,19 @@ await safe('llegada temprano', () => {
   S.transfers = { 'LM>LL': { type: 'bus', depT: '22:00', arrDate: '2027-03-12', arrT: '06:00' } };
   const c = E.newConflicts({ placeId: brit.id, date: '2027-03-12', time: '10:00' });
   t(c.filter(x => x.kind === 'late').length === 0, 'revisión 1: bus que llega 06:00 y Museo Británico 10:00 con el hotel lejos: sin «no llegás» (te sobran 2 h)', c);
+  // revisión 2: si el día no puede empezar antes (llegada + 2 h = 09:35) y desde el hotel lejos se tarda ~40 min, no llegás a las 10:00: es real
+  S.transfers = { 'LM>LL': { type: 'bus', depT: '22:00', arrDate: '2027-03-12', arrT: '07:35' } };
+  const c2 = E.newConflicts({ placeId: brit.id, date: '2027-03-12', time: '10:00' });
+  t(c2.some(x => x.id === brit.id && x.kind === 'late'), 'revisión 2: bus que llega 07:35 (el día arranca 09:35) y el museo a las 10:00 con ~40 min desde el hotel: avisa «no llegás»', c2);
+});
+// Revisión 2: día compartido sin traslado cargado: la segunda ciudad arranca cuando termina la primera; si desde ahí no llegás, se avisa
+await safe('día compartido', () => {
+  reset([{ id: 'LM', city: 'madrid', start: '2027-03-10', end: '2027-03-12', hotel: null }, { id: 'LL', city: 'londres', start: '2027-03-12', end: '2027-03-14', hotel: { lat: 51.60, lng: -0.25, label: 'Hotel lejos' } }]);
+  S.assign.push({ uid: 'a1', id: prado.id, day: 2 }); S.tickets.push(tk(prado.id, '2027-03-12', '14:00'));   // Madrid hasta las 17:00
+  const c = E.newConflicts({ placeId: brit.id, date: '2027-03-12', time: '17:20' });
+  t(c.some(x => x.id === brit.id && x.kind === 'late'), 'revisión 2: Londres a las 17:20 cuando lo de Madrid termina 17:00 y desde el hotel se tarda ~40 min: avisa «no llegás»', c);
+  const c2 = E.newConflicts({ placeId: brit.id, date: '2027-03-12', time: '18:30' });
+  t(c2.filter(x => x.kind === 'late').length === 0, 'revisión 2: a las 18:30 sí llegás: sin «no llegás»', c2);
 });
 // Revisión 1: un conflicto que ya estaba y la entrada nueva empeora (más de 10 min) también se avisa
 await safe('empeora', () => {
@@ -146,13 +159,23 @@ await safe('empeora', () => {
   const c = E.newConflicts({ placeId: 'r-panteon', date: '2027-03-10', time: '12:05' });   // el Panteón en el medio empuja los Vaticanos más tarde
   t(c.some(x => x.id === 'r-vaticanos' && x.kind === 'late'), 'revisión 1: los Vaticanos, que ya llegaban tarde, llegan bastante más tarde: se avisa', c);
 });
-// Revisión 1: si la simulación falla, se guarda sin avisos y el estado queda como estaba
+// Revisión 1 y 2: si la simulación falla, se guarda sin avisos y el estado queda como estaba. Se fuerza un error de verdad: un lugar con datos
+// rotos (closed: null) que hace fallar la simulación del día SOLO al probar la entrada nueva (el día de antes está bien).
 await safe('falla', () => {
   roma();
   S.assign.push({ uid: 'a1', id: 'r-coliseo', day: 0 });
-  const antes = JSON.stringify([S.assign, S.tickets]);
-  const r = E.ticketChecks({ placeId: 'no-existe', date: '2027-03-10', time: '10:00', move: true, it: { cat: 'museo', open: '09:00', close: '18:00', closed: [] } });
-  t(Array.isArray(r.conflicts) && JSON.stringify([S.assign, S.tickets]) === antes, 'revisión 1: con un lugar que no existe, no se rompe ni cambia nada', r);
+  BY_ID['zz-roto'] = { id: 'zz-roto', city: 'roma', name: 'Lugar roto', cat: 'museo', open: '09:00', close: '18:00', visit: 60, lat: 41.9, lng: 12.5, closed: null };
+  try {
+    const antes = JSON.stringify([S.assign, S.tickets]);
+    let tiro = null;
+    try { E.newConflicts({ placeId: 'zz-roto', date: '2027-03-10', time: '15:00', move: true }); } catch (e) { tiro = e; }
+    t(tiro !== null, 'falla: el lugar roto hace fallar la simulación (si no, esta prueba no probaría nada)');
+    t(JSON.stringify([S.assign, S.tickets]) === antes, 'falla: aunque la simulación falle, lo guardado queda como estaba');
+    let r = null, err = null;
+    try { r = E.ticketChecks({ placeId: 'zz-roto', date: '2027-03-10', time: '15:00', move: true, it: BY_ID['zz-roto'] }); } catch (e) { err = e; }
+    t(!err && r && Array.isArray(r.conflicts) && r.conflicts.length === 0, 'falla: ticketChecks no se rompe y deja guardar sin avisos', String(err));
+    t(JSON.stringify([S.assign, S.tickets]) === antes, 'falla: y no cambia nada');
+  } finally { delete BY_ID['zz-roto']; }
 });
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -180,7 +203,6 @@ await safe('fechas', () => {
   const antes = E.ticketsInTrip();
   trip.editLegs(L => { L[0].start = '2027-03-12'; L[0].end = '2027-03-14'; });
   const fuera = E.ticketsLeftOut(antes);
-  S.tickets.find(x => x.id === 'k2').used = true;
   t(fuera.length === 1 && fuera[0].id === 'k1', 'fechas: al correr el viaje, la entrada del 11/03 queda fuera y se avisa (la del 12/03 sigue adentro)', fuera.map(x => x.id));
   // revisión 1: una entrada ya usada no se avisa
   roma(); S.tickets.push({ ...tk('r-coliseo', '2027-03-11', '10:00', 'k3'), used: true });
