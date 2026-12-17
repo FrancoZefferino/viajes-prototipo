@@ -20,6 +20,7 @@ import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, l
 import { autoPlanSteps } from './lib/autoplan.js';
 import { untilOffer, untilLimit, copyFrom, ceil15, fromTooEarly, START_MIN, START_DEFAULT, UNTIL_DEFAULT } from './lib/wizhours.js';
 import { tzOf } from './lib/tz.js';
+import { timeSlots, suggestTime, closedAt, sameDayOther, placeTicket, newConflicts, ticketsInTrip, ticketsLeftOut } from './lib/entradas.js';
 import { active as activeTransfers, pairs, recOf, setTransfer, arrDates, arrDateOf, autoArrDate, sharedDay, hasData as hasTrData, errorOf, statusOf, windowOf, clashOn, skippedDays, missingFor, KINDS, kindOf, BUF_BEFORE, BUF_AFTER, lineOf } from './lib/transfers.js';
 import { requestRoute, setOnUpdate, routeInfo, routeStatus, retryIn, forgetFail, routesReady, clearRoutes, flushRoutes, diagnostics } from './lib/routing.js';
 import { geocode, cleanPlace, kmBetween, searchStatus, FAR_KM } from './lib/search.js';
@@ -1669,7 +1670,8 @@ function dayTimeline(d) {
     if (tkSame.length) status = tkSame.map(t => `<div class="suggest"><span class="flag ok">${it.cat === 'excursion' ? `${ic('bus')} Tu excursión: salida ${t.time}` : `${ic('ticket')} Tu entrada: ${t.time}`} · ${esc(t.provider)}</span><button class="btn sm ghost" onclick="App.ticket('${t.id}')">Ver entrada</button></div>`).join('');
     else if (it.cat === 'excursion') status = `<div class="suggest"><span class="small">${ic('train-front')} Por tu cuenta: ~${fmtDur(it.access.min)} en ${esc(it.access.label)}</span><button class="btn sm" onclick="App.compare('${it.id}')">Excursiones organizadas</button></div>`;
     else if (s.outside) status = `<span class="small">Sin entrada: lo ves desde afuera.</span>`;
-    else if (it.ticket) status = `<div class="suggest"><span class="small">Horario recomendado: <b>${fmt(Math.ceil(s.start / 30) * 30)}</b></span><button class="btn sm" onclick="App.compare('${it.id}')">Comprar entrada</button></div>`;
+    else if (it.ticket) { const sg = suggestTime(it, s.start);   // v58.19 (AUD-02): un turno que se puede comprar; si llegás después del último, se dice
+      status = `<div class="suggest"><span class="small">${sg.time ? `Horario recomendado: <b>${sg.time}</b>` : `Llegás después del último turno (${sg.last})`}</span><button class="btn sm" onclick="App.compare('${it.id}')">Comprar entrada</button></div>`; }
     else if (it.virtual) status = `<span class="flag free">${ic('footprints')} Parte de “${esc(root.name)}” (${km(it.km)}): los lugares que quedan en su camino se visitan durante el paseo a pie, sin volver sobre tus pasos</span>`;
     else if (it.cat === 'paseo') status = `<span class="flag free">${ic('footprints')} ${it.custom ? 'Paseo a pie creado por vos' : walkTag(it)} de ${km(it.km)}</span>`;
     else if (it.meal) status = `<span class="flag free">${ic('utensils')} Programado en horario de comida</span>`;
@@ -2419,7 +2421,7 @@ async function calOk() {
     if (!ok || CAL !== c) return;
   }
   // viaje actual: los lugares ya marcados quedan en el mismo día de su ciudad
-  const adding = !c.legId, cityId = c.city;
+  const adding = !c.legId, cityId = c.city, tkIn = ticketsInTrip();
   const r = editLegs(legs2 => {
     if (adding) legs2.push({ id: newLegId(), city: cityId, start: c.s, end: c.e, hotel: null });
     else { const l = legs2.find(x => x.id === c.legId); l.start = c.s; l.end = c.e; }
@@ -2431,6 +2433,15 @@ async function calOk() {
   if (UI.tab !== 'dest') UI.tab = 'trip';
   refresh({ fit: adding });
   toast(adding ? `${cityName(cityId)} agregada a tu viaje (${fmtRange({ start: c.s, end: c.e })})` : `Fechas de ${cityName(cityId)} actualizadas${r.out ? ` · ${r.out} lugar(es) quedaron fuera de las fechas` : ''}`, 3800);
+  tkOutNote(tkIn);
+}
+// v58.19: al cambiar fechas, las entradas compradas NO se mueven (son para su fecha): si alguna quedó fuera del viaje, se avisa
+function tkOutNote(before) {
+  const out = ticketsLeftOut(before);
+  if (!out.length) return;
+  openDialog({ icon: ic('ticket', 22), title: out.length === 1 ? 'Una entrada quedó fuera del viaje' : `${out.length} entradas quedaron fuera del viaje`,
+    text: `Tus entradas son para su fecha y no se mueven solas: ${out.map(t => `<b>${esc((BY_ID[t.placeId] || {}).name || 'Entrada')}</b> (${fmtDay(new Date(t.date + 'T12:00:00'))} a las ${esc(t.time)})`).join(', ')}.<br><span class="small">Siguen en Entradas, en «Fuera de las fechas del viaje». Si el cambio está bien, cambiá o cancelá la reserva con la plataforma.</span>`,
+    yes: 'Entendido' });
 }
 // después de cambiar las ciudades o fechas del viaje
 function afterLegsChange() {
@@ -3112,7 +3123,9 @@ let OFFERS = [], CK = null;
 function suggestFor(id) {
   const ds = daysOf(id), d = ds.length ? ds[0] : 0;
   const st = PLANS[d] && PLANS[d].sim.steps.find(s => s.id === id);
-  return { dayIdx: d, time: st ? fmt(Math.ceil(st.start / 30) * 30) : null };
+  if (!st) return { dayIdx: d, time: null };
+  const r = suggestTime(BY_ID[id], st.start);   // v58.19 (AUD-02): siempre un turno que se puede elegir; si llegás después del último, se dice
+  return { dayIdx: d, time: r.time, late: r.late, last: r.last, arrive: st.start };
 }
 function openCompare(id) {
   const it = BY_ID[id], tour = it.cat === 'excursion'; OFFERS = offersFor(it, getCity(it.city).fx || 1); const sg = suggestFor(id);
@@ -3122,7 +3135,8 @@ function openCompare(id) {
     <div class="small">${tour ? 'Comparar excursiones organizadas' : 'Comparar entradas'}</div><h2>${esc(it.name)}</h2>
     ${tour ? `<p class="small" style="margin-top:0">Si preferís ir por tu cuenta: ~${fmtDur(it.access.min)} en ${esc(it.access.label)}. Con una excursión organizada el viaje está incluido y no tenés que organizar nada.</p>` : ''}
     ${tour ? (marked.length ? `<div class="flag ok" style="margin-bottom:12px">${ic('compass')} La tenés marcada el ${dlab(marked[0])} (${fmtDay(tripDate(marked[0]))})</div>` : '')
-      : sg.time ? `<div class="flag ok" style="margin-bottom:12px">${ic('compass')} Según tu recorrido llegás el ${dlab(sg.dayIdx)}: te conviene la entrada de las <b>${sg.time}</b></div>` : ''}
+      : sg.time ? `<div class="flag ok" style="margin-bottom:12px">${ic('compass')} Según tu recorrido llegás el ${dlab(sg.dayIdx)}: te conviene la entrada de las <b>${sg.time}</b></div>`
+      : sg.late ? `<div class="flag warn" style="margin-bottom:12px">${ic('triangle-alert')} Según tu recorrido del ${dlab(sg.dayIdx)} llegarías a las ${fmt(sg.arrive)}, después del último turno (${sg.last}). Elegí otro día o reorganizá ese día.</div>` : ''}
     ${OFFERS.map((o, i) => { const pv = PROVIDERS[o.prov]; return `
       <div class="offer ${i === 0 ? 'best' : ''}">
         <div class="grow"><div class="prov" style="color:${pv.color}">${pv.name}</div>
@@ -3131,12 +3145,6 @@ function openCompare(id) {
           <button class="btn sm" onclick="App.checkout('${id}',${i})">Seleccionar</button></div>
       </div>`; }).join('')}
     <div class="notice">Precios <b>de ejemplo</b>. En la versión real se consultan en vivo a GetYourGuide, Civitatis y Viator.</div>`);
-}
-function timeSlots(it) {
-  if (it.cat === 'excursion') return ['07:00', '07:30', '08:00', '08:30', '09:00', '09:30'];   // horarios de salida de las excursiones
-  const o = hm(it.open), c = Math.min(hm(it.close) - it.visit, 22 * 60), out = [];
-  for (let m = Math.ceil(Math.max(o, 480) / 30) * 30; m <= c; m += 30) out.push(fmt(m));
-  return out.length ? out : [fmt(Math.max(o, 540))];
 }
 function openCheckout(id, i) {
   const it = BY_ID[id], o = OFFERS[i], pv = PROVIDERS[o.prov], sg = suggestFor(id), slots = timeSlots(it);
@@ -3173,7 +3181,27 @@ function ckTotal() {
   const from = isoOfSym(getCity(BY_ID[CK.id].city).cur), to = getDisplayCur(), ap = $('#ckApprox');   // lo mismo en la moneda que elegiste (Ajustes → Moneda y precios)
   if (ap) ap.textContent = from !== to ? `≈ ${fmtMoney(convert(v, from, to), to)}` : '';
 }
-function confirmBuy() {
+// v58.19 · Entradas confiables: lo que conviene revisar antes de guardar una entrada (no bloquea: «Elegir otro horario» o guardar igual).
+// AUD-04 lugar cerrado a esa hora · AUD-03 otra entrada al mismo lugar ese día · AUD-01/06 lo que quedaría en conflicto en el día (misma simulación que la pantalla)
+function ticketWarnings(placeId, date, time, move) {
+  const it = BY_ID[placeId], out = [], nm = id => esc((BY_ID[id] || {}).name || 'Lugar');
+  const why = closedAt(it, date, time);
+  if (why) out.push(`<b>${nm(placeId)}</b>: ${esc(why)}.`);
+  const other = sameDayOther(placeId, date, time);
+  if (other) out.push(`Ya tenés una entrada para <b>${nm(placeId)}</b> ese día a las ${esc(other.time)}: el itinerario muestra una sola visita, la más temprana.`);
+  for (const x of newConflicts({ placeId, date, time, move })) {
+    if (x.kind === 'late') out.push(`No llegás a <b>${nm(x.id)}</b> a las ${fmt(x.fixed)}: con el recorrido de ese día llegarías a las ${fmt(x.arrive)}.`);
+    else if (x.kind === 'salida') out.push(`<b>${nm(x.id)}</b> terminaría a las ${fmt(x.end)}, después de la salida de tu traslado (${fmt(x.dep)}).`);
+    else if (x.kind === 'cierre') out.push(`<b>${nm(x.id)}</b> terminaría a las ${fmt(x.end)}, después del cierre (${fmt(x.close)}).`);
+  }
+  return out;
+}
+function warnTicket(list, again, goOn, goLabel) {
+  openDialog({ icon: ic('triangle-alert', 22), title: 'Revisá esta entrada',
+    text: list.map(x => `<p style="margin:0 0 8px">${x}</p>`).join('') + '<span class="small">Las horas de llegada son estimadas con tu recorrido. Todavía no se guardó nada.</span>',
+    yes: 'Elegir otro horario', no: goLabel, onYes: again, onDismiss: again, onNo: goOn });
+}
+function confirmBuy(force) {
   const date = $('#ckDate').value, time = $('#ckTime').value, qty = +$('#ckQty').value;
   const name = $('#ckName').value.trim(), email = $('#ckEmail').value.trim();
   if (!date) return toast('Elegí un día');
@@ -3186,16 +3214,15 @@ function confirmBuy() {
     warnOverlap(id, ov, () => { sel.focus(); });
     return;
   }
+  if (force !== true) {
+    const w = ticketWarnings(id, date, time, true);
+    if (w.length) { const sel = $('#ckTime'); sel.classList.add('err'); warnTicket(w, () => { sel.focus(); }, () => confirmBuy(true), 'Comprar igual'); return; }
+  }
   const code = pv.code + '-' + Math.random().toString(36).slice(2, 8).toUpperCase(), snap = begin();
   S.tickets.push({ id: 't' + Date.now(), placeId: id, date, time, provider: pv.name, option: CK.o.opt, qty, price: +(CK.o.price * qty).toFixed(2), pv: 2, ...(fxNow() && CK.o.price * qty > 0 ? { fx: fxNow() } : {}), cur: getCity(BY_ID[id].city).cur || '€', holder: name, email, code });
-  let moved = '';
-  if (d >= 0 && !daysOf(id).includes(d)) {
-    const ds = daysOf(id);
-    if (ds.length === 1) { removeAssign(id, ds[0]); moved = ` Lo pasamos del ${dlab(ds[0])} al ${dlab(d)} para que coincida con tu entrada.`; }
-    addAssign(id, d);
-  }
-  const asg = d >= 0 ? getAssign(id, d) : null;      // con entrada comprada se entra y la hora la marca la entrada
-  if (asg) { delete asg.outside; delete asg.time; }
+  // con entrada comprada se entra y la hora la marca la entrada; v58.19 (AUD-05): si el otro día también tiene entrada, la visita de ese día se queda
+  const pt = placeTicket(id, d, { move: true });
+  const moved = pt.moved != null ? ` Lo pasamos del ${dlab(pt.moved)} al ${dlab(d)} para que coincida con tu entrada.` : '';
   if (!commit(snap)) { toast('No se pudo guardar la reserva. Probá de nuevo.', 4200); return; }
   if (d >= 0) UI.ticketDay = d;
   openModal(`<div class="done"><div class="big">${ic('circle-check')}</div><h2>¡Reserva confirmada!</h2>
@@ -3227,11 +3254,16 @@ function openManual() {
     <p class="small" style="margin:6px 0 12px">Los archivos se guardan solo en este dispositivo.</p>
     <button class="btn block" id="mSave" onclick="App.saveManual()">Guardar entrada</button>`);
 }
-async function saveManual() {
+async function saveManual(force) {
   const placeId = $('#mPlace').value, date = $('#mDate').value, time = $('#mTime').value;
   if (!date || !time) return toast('Completá fecha y hora');
   const ov = findOverlap(placeId, date, time, false);
-  if (ov) { const inp = $('#mTime'); inp.classList.add('err'); warnOverlap(placeId, ov, () => { inp.focus(); try { inp.showPicker && inp.showPicker(); } catch (e) { /* nada */ } }); return; }
+  const pick = () => { const inp = $('#mTime'); if (!inp) return; inp.focus(); try { inp.showPicker && inp.showPicker(); } catch (e) { /* nada */ } };
+  if (ov) { const inp = $('#mTime'); inp.classList.add('err'); warnOverlap(placeId, ov, pick); return; }
+  if (force !== true) {   // v58.19: una entrada de afuera puede ser un acceso especial: se avisa y se puede guardar igual
+    const w = ticketWarnings(placeId, date, time, false);
+    if (w.length) { $('#mTime').classList.add('err'); warnTicket(w, pick, () => saveManual(true), 'Guardar igual'); return; }
+  }
   const btn = $('#mSave'); if (btn) btn.disabled = true;
   const pr = parseFloat(String($('#mPrice').value || '').replace(',', '.')), tk = { id: 't' + Date.now(), placeId, date, time, provider: $('#mProv').value, option: '', qty: clampQty($('#mQty').value), price: pr >= 0 ? +pr.toFixed(2) : null, pv: 2, cur: $('#mCur').value, files: [] };
   if (tk.price > 0) { const fx = fxNow(); if (fx) tk.fx = fx; }   // el campo vacío = no se sabe; 0 = gratis
@@ -3239,7 +3271,7 @@ async function saveManual() {
   for (const f of MF) { try { tk.files.push(await putFile(f)); } catch (e) { bad = attachErr(f, e); } }
   const snap = begin(), d = dIdx(date, placeId);
   S.tickets.push(tk);
-  if (d >= 0) { if (!daysOf(placeId).includes(d)) addAssign(placeId, d); const a = getAssign(placeId, d); if (a) { delete a.outside; delete a.time; } }
+  placeTicket(placeId, d, { move: false });
   if (!commit(snap)) {   // no se pudo guardar: la entrada no queda, el formulario sigue abierto y los archivos todavía no los usa nadie
     if (tk.files.length) { forgetUrls(tk.files.map(f => f.id)); delFiles(tk.files.map(f => f.id)).catch(() => {}); tk.files = []; }
     if (btn) btn.disabled = false; toast('No se pudo guardar la entrada. Probá de nuevo.', 4200); return;
@@ -3701,7 +3733,7 @@ window.App = {
     openDialog({ icon: ic('trash-2', 22), title: 'Quitar ciudad', danger: true,
       text: `¿Querés quitar <b>${esc(cityName(l.city))}</b> (${fmtRange(l)}) de tu viaje?${n ? `<br><span class="small">Se quitan los ${n} lugar(es) que marcaste ahí. Las entradas compradas no se borran.</span>` : ''}`,
       yes: 'Sí, quitar', no: 'No, volver',
-      onYes: () => { editLegs(legs2 => { legs2.splice(legs2.findIndex(x => x.id === id), 1); }); afterLegsChange(); refresh({ fit: true }); toast(`${cityName(l.city)} quitada del viaje`); } });
+      onYes: () => { const tkIn = ticketsInTrip(); editLegs(legs2 => { legs2.splice(legs2.findIndex(x => x.id === id), 1); }); afterLegsChange(); refresh({ fit: true }); toast(`${cityName(l.city)} quitada del viaje`); tkOutNote(tkIn); } });
   },
   calPick(iso) {
     const c = CAL; if (!c) return;
@@ -3870,12 +3902,15 @@ window.App = {
   // (viaje de una ciudad) mover la llegada manteniendo la cantidad de días, o cambiar la cantidad de días
   setStart(v) {
     if (!v) return;
+    const tkIn = ticketsInTrip();
     editLegs(legs => { const dv = daysBetween(legs[0].start, v); legs.forEach(x => { x.start = addDaysIso(x.start, dv); x.end = addDaysIso(x.end, dv); }); });
     const n = fixClosed(); afterLegsChange(); refresh(); if (n) toast(`${n} lugar(es) cierran en esos días: pasaron a «Visita exterior»`, 4200);
+    tkOutNote(tkIn);
   },
   setDays(n) {
+    const tkIn = ticketsInTrip();
     editLegs(legs => { const l = legs[legs.length - 1]; l.end = addDaysIso(l.start, Math.max(0, legLen(l) - 1 + (n - S.trip.days))); });
-    afterLegsChange(); refresh({ fit: true });
+    afterLegsChange(); refresh({ fit: true }); tkOutNote(tkIn);
   },
   dropOutside() { S.assign = S.assign.filter(a => a.day < S.trip.days); save(); refresh(); },
   searchHotel() {
