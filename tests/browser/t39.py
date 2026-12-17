@@ -39,9 +39,14 @@ with sync_playwright() as p:
             casos = [('2.7', 3), ('-3', 1), ('999', 20), ('', 1), ('0', 1), ('7', 7)]
             for i, (typed, want) in enumerate(casos):
                 pg.evaluate("App.manual()"); pg.wait_for_timeout(400)
-                pg.select_option('#mPlace', 'eiffel'); pg.fill('#mDate', f'2027-01-{19 + i % 3}'); pg.fill('#mTime', '09:00' if i < 3 else '16:30')
+                # v58.19: 10:00 y no 09:00 (la Torre Eiffel abre 09:30 y una entrada antes de abrir ahora se avisa: AUD-04). Las de las 16:30 caen en un día
+                # que ya tiene entrada a las 10:00: eso se avisa (AUD-03) y se guarda con «Guardar igual», que es lo que se prueba acá
+                pg.select_option('#mPlace', 'eiffel'); pg.fill('#mDate', f'2027-01-{19 + i % 3}'); pg.fill('#mTime', '10:00' if i < 3 else '16:30')
                 pg.evaluate("v => { document.querySelector('#mQty').value = v; }", typed)
                 pg.click('#mSave'); pg.wait_for_timeout(700)
+                aviso = pg.evaluate("document.querySelector('#dlgback').classList.contains('open') ? document.querySelector('#dlg').innerText : ''")
+                chk((i < 3 and not aviso) or (i >= 3 and 'Ya tenés una entrada' in aviso), f'{W} · 45: aviso esperado al guardar la entrada {i + 1}', aviso[:160])
+                if aviso: pg.click('#dlgNo'); pg.wait_for_timeout(700)
                 tks = S(pg)['tickets']
                 chk(len(tks) == i + 1 and tks[-1]['qty'] == want, f'{W} · 45: al guardar con «{typed}» queda guardado {want} persona(s)', [t['qty'] for t in tks])
             body = txt(pg, '#pbody') or ''
