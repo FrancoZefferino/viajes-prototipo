@@ -1,5 +1,5 @@
-// v58.18 · Wikimedia solo entrega miniaturas en unos anchos fijos (20, 40, 60, 120, 250, 330, 500, 960, 1280, 1920 y 3840 px) y, desde 2026, rechaza con un error 429
-// los pedidos directos de una miniatura con cualquier otro ancho («Use thumbnail steps»). La app pedía 900 px (fotos de la ficha), 1000 px (portadas de ciudades),
+// v58.18 · Según la documentación pública de Wikimedia (no comprobada contra su servidor), las miniaturas salen solo en unos anchos fijos (20, 40, 60, 120, 250, 330, 500, 960, 1280,
+// 1920 y 3840 px) y, desde 2026, un pedido directo con cualquier otro ancho puede rechazarse con un error 429 («Use thumbnail steps»). La app pedía 900 px (fotos de la ficha), 1000 px (portadas de ciudades),
 // 240 px (miniaturas de los lugares) y 200 px (miniaturas de las ciudades): ninguno está en la lista. Ahora todo pedido a la API usa un ancho de la lista (960 las fotos
 // grandes y las portadas, 250 las miniaturas) y las direcciones que quedaron guardadas en el teléfono con un ancho viejo (o que Wikipedia devuelve con un ancho raro, como pasa con las
 // fotos verticales) se corrigen al leerlas: al mayor ancho de la lista que no pase del que traen, para no pedir nunca una miniatura más ancha que la foto original (revisión independiente, ronda 1).
@@ -44,6 +44,13 @@ if (typeof P.stdThumb === 'function') {
   t(S(raro + '240px-Foo_800px-wide.jpg') === raro + '250px-Foo_800px-wide.jpg', 'un nombre de archivo que trae «800px-» adentro: solo cambia el ancho del principio del último tramo', S(raro + '240px-Foo_800px-wide.jpg'));
   const original = 'https://upload.wikimedia.org/wikipedia/commons/8/85/Tour_Eiffel_800px-x.jpg';
   t(S(original) === original, 'la foto original (sin /thumb/) queda igual', S(original));
+  // revisión independiente, ronda 2: una dirección larga (nombre de archivo en cirílico de unas 60 letras: codificado y repetido en la carpeta y en el último tramo pasa de 600 caracteres) también se corrige
+  const cir = encodeURIComponent('Достопримечательность_площадь_старинный_замок_в_центре_города_весной_2019.jpg');
+  const larga = 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/' + cir + '/';
+  t((larga + '785px-' + cir).length > 600 && (larga + '785px-' + cir).length < 2000, 'precondición: la dirección larga de la prueba pasa de 600 caracteres y no llega a 2000', (larga + '785px-' + cir).length);
+  t(S(larga + '785px-' + cir) === larga + '500px-' + cir, 'una dirección de más de 600 caracteres (nombre largo en cirílico) también se corrige: 785 px → 500 px', S(larga + '785px-' + cir).slice(-40));
+  const enorme = base + '785px-' + 'x'.repeat(2100) + '.jpg';
+  t(S(enorme) === enorme, 'una dirección absurdamente larga (más de 2000 caracteres) queda igual', S(enorme).length);
   const otros = ['https://img/alfa.jpg', 'http://localhost:5240/nope-1.jpg" onerror="window.__xss=9', "http://localhost:5240/nope-2.jpg'+(window.__xss=10)+'", 'data:image/png;base64,AAAA', 'https://example.org/thumb/a/b/F.jpg/240px-F.jpg', ''];
   t(otros.every(u => S(u) === u), 'las direcciones que no son miniaturas de Wikimedia (otros sitios, comillas, data:, vacío) quedan idénticas', otros.map(S));
   t(S(undefined) === undefined && S(null) === null && S(12) === 12, 'lo que no es un texto vuelve igual', [S(undefined), S(null), S(12)]);
@@ -100,12 +107,16 @@ t(Q.thumbOf('b') === '' && Q.thumbOf('c') === 'https://img/c.jpg' && Q.thumbOf('
 t(Q.cityThumbOf(ciudad) === base + '250px-Tour_Eiffel.jpg', 'lo guardado de las ciudades con 200 px se lee con 250 px', Q.cityThumbOf(ciudad));
 t(Q.cityThumbOf({ id: 'sinfoto', name: 'Zzz', wikiWord: 'Zzz' }) === undefined, '…y una ciudad guardada con otros títulos sigue valiendo «no se sabe»', Q.cityThumbOf({ id: 'sinfoto', name: 'Zzz', wikiWord: 'Zzz' }));
 t(Q.cityPhotoOf('paris') === base + '960px-Tour_Eiffel.jpg' && Q.cityPhotoOf('roma') === 'https://img/roma.jpg' && Q.cityPhotoOf('nada') === '', 'lo guardado de las portadas con 1000 px se lee con 960 px (y lo demás queda igual)', [Q.cityPhotoOf('paris'), Q.cityPhotoOf('roma'), Q.cityPhotoOf('nada')]);
+pedidos.length = 0;
+const guardada = await Q.loadCityPhoto('paris');
+t(guardada === base + '960px-Tour_Eiffel.jpg' && pedidos.length === 0, 'la portada que ya estaba guardada (1000 px) vuelve con 960 px al pedirla y no hace ningún pedido (revisión independiente, ronda 2: borrar stdThumb de ese camino no hacía fallar nada)', [guardada, pedidos.length]);
 
-// 5) lo que Wikipedia devuelve se corrige antes de usarse. Una foto vertical llega con un ancho raro (el pedido de 960 px limita el lado más largo, así que el ancho queda más chico):
+// 5) lo que Wikipedia devuelve se corrige antes de usarse. Una foto vertical llega con un ancho raro (el pedido con pithumbsize limita el lado más largo, así que el ancho queda más chico):
 // la ficha, la portada de una ciudad y las miniaturas tienen que usar un ancho de la lista que no pase del que llegó (revisión independiente, ronda 1: sin estas pruebas, borrar
 // stdThumb de imagesFor, de loadCityPhoto o de loadThumbs no hacía fallar nada)
 store.clear(); pedidos.length = 0;
 const R = await import('../../src/lib/photos.js?api=' + Date.now());
+// (el 1000 px de la galería es un dato inventado para detectar si falta la corrección: iiurlwidth fija el ancho, así que en la práctica llega 960)
 const base2 = 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Otra_vista.jpg/', orig3 = 'https://upload.wikimedia.org/wikipedia/commons/d/d1/Original_sin_miniatura.jpg';
 QUERY = { pages: {
   1: { title: 'Vertical', thumbnail: { source: base + '785px-Tour_Eiffel.jpg' }, imageinfo: [{ mime: 'image/jpeg', width: 3000, height: 2000, thumburl: base2 + '1000px-Otra_vista.jpg', url: base2.replace('/thumb/', '/').replace('/Otra_vista.jpg/', '/Otra_vista.jpg') }] },
