@@ -20,7 +20,7 @@ import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, l
 import { autoPlanSteps } from './lib/autoplan.js';
 import { untilOffer, untilLimit, copyFrom, ceil15, fromTooEarly, START_MIN, START_DEFAULT, UNTIL_DEFAULT } from './lib/wizhours.js';
 import { tzOf } from './lib/tz.js';
-import { timeSlots, suggestTime, closedAt, sameDayOther, placeTicket, newConflicts, ticketsInTrip, ticketsLeftOut } from './lib/entradas.js';
+import { timeSlots, suggestTime, placeTicket, ticketChecks, ticketsInTrip, ticketsLeftOut } from './lib/entradas.js';
 import { active as activeTransfers, pairs, recOf, setTransfer, arrDates, arrDateOf, autoArrDate, sharedDay, hasData as hasTrData, errorOf, statusOf, windowOf, clashOn, skippedDays, missingFor, KINDS, kindOf, BUF_BEFORE, BUF_AFTER, lineOf } from './lib/transfers.js';
 import { requestRoute, setOnUpdate, routeInfo, routeStatus, retryIn, forgetFail, routesReady, clearRoutes, flushRoutes, diagnostics } from './lib/routing.js';
 import { geocode, cleanPlace, kmBetween, searchStatus, FAR_KM } from './lib/search.js';
@@ -3184,12 +3184,11 @@ function ckTotal() {
 // v58.19 · Entradas confiables: lo que conviene revisar antes de guardar una entrada (no bloquea: «Elegir otro horario» o guardar igual).
 // AUD-04 lugar cerrado a esa hora · AUD-03 otra entrada al mismo lugar ese día · AUD-01/06 lo que quedaría en conflicto en el día (misma simulación que la pantalla)
 function ticketWarnings(placeId, date, time, move) {
-  const it = BY_ID[placeId], out = [], nm = id => esc((BY_ID[id] || {}).name || 'Lugar');
-  const why = closedAt(it, date, time);
-  if (why) out.push(`<b>${nm(placeId)}</b>: ${esc(why)}.`);
-  const other = sameDayOther(placeId, date, time);
-  if (other) out.push(`Ya tenés una entrada para <b>${nm(placeId)}</b> ese día a las ${esc(other.time)}: el itinerario muestra una sola visita, la más temprana.`);
-  for (const x of newConflicts({ placeId, date, time, move })) {
+  const out = [], nm = id => esc((BY_ID[id] || {}).name || 'Lugar');
+  const r = ticketChecks({ placeId, date, time, move, it: BY_ID[placeId] });
+  if (r.closed) out.push(`<b>${nm(placeId)}</b>: ${esc(r.closed)}.`);
+  if (r.other) out.push(`Ya tenés una entrada para <b>${nm(placeId)}</b> ese día a las ${esc(r.other.time)}: el itinerario muestra una sola visita, la más temprana.`);
+  for (const x of r.conflicts) {
     if (x.kind === 'late') out.push(`No llegás a <b>${nm(x.id)}</b> a las ${fmt(x.fixed)}: con el recorrido de ese día llegarías a las ${fmt(x.arrive)}.`);
     else if (x.kind === 'salida') out.push(`<b>${nm(x.id)}</b> terminaría a las ${fmt(x.end)}, después de la salida de tu traslado (${fmt(x.dep)}).`);
     else if (x.kind === 'cierre') out.push(`<b>${nm(x.id)}</b> terminaría a las ${fmt(x.end)}, después del cierre (${fmt(x.close)}).`);

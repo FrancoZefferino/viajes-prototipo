@@ -131,6 +131,30 @@ await safe('primera del día', () => {
   t(c2.some(x => x.id === 'r-vaticanos' && x.kind === 'late'), 'primera del día: la segunda entrada sin tiempo para llegar sigue avisándose', c2);
 });
 
+// Revisión 1: con un traslado que llega temprano (bus 06:00, ventana desde 08:00) el día lo arranca igual la entrada: no es «no llegás»
+await safe('llegada temprano', () => {
+  reset([{ id: 'LM', city: 'madrid', start: '2027-03-10', end: '2027-03-11', hotel: null }, { id: 'LL', city: 'londres', start: '2027-03-12', end: '2027-03-14', hotel: { lat: 51.60, lng: -0.25, label: 'Hotel lejos' } }]);
+  S.transfers = { 'LM>LL': { type: 'bus', depT: '22:00', arrDate: '2027-03-12', arrT: '06:00' } };
+  const c = E.newConflicts({ placeId: brit.id, date: '2027-03-12', time: '10:00' });
+  t(c.filter(x => x.kind === 'late').length === 0, 'revisión 1: bus que llega 06:00 y Museo Británico 10:00 con el hotel lejos: sin «no llegás» (te sobran 2 h)', c);
+});
+// Revisión 1: un conflicto que ya estaba y la entrada nueva empeora (más de 10 min) también se avisa
+await safe('empeora', () => {
+  roma();
+  S.assign.push({ uid: 'a1', id: 'r-coliseo', day: 0 }, { uid: 'a2', id: 'r-vaticanos', day: 0 });
+  S.tickets.push(tk('r-coliseo', '2027-03-10', '10:00'), tk('r-vaticanos', '2027-03-10', '12:00'));   // los Vaticanos ya llegaban ~12:23
+  const c = E.newConflicts({ placeId: 'r-panteon', date: '2027-03-10', time: '12:05' });   // el Panteón en el medio empuja los Vaticanos más tarde
+  t(c.some(x => x.id === 'r-vaticanos' && x.kind === 'late'), 'revisión 1: los Vaticanos, que ya llegaban tarde, llegan bastante más tarde: se avisa', c);
+});
+// Revisión 1: si la simulación falla, se guarda sin avisos y el estado queda como estaba
+await safe('falla', () => {
+  roma();
+  S.assign.push({ uid: 'a1', id: 'r-coliseo', day: 0 });
+  const antes = JSON.stringify([S.assign, S.tickets]);
+  const r = E.ticketChecks({ placeId: 'no-existe', date: '2027-03-10', time: '10:00', move: true, it: { cat: 'museo', open: '09:00', close: '18:00', closed: [] } });
+  t(Array.isArray(r.conflicts) && JSON.stringify([S.assign, S.tickets]) === antes, 'revisión 1: con un lugar que no existe, no se rompe ni cambia nada', r);
+});
+
 // ---------------------------------------------------------------------------------------------------------------------
 // AUD-06 · el día del traslado: cada ciudad con su hora (también con husos distintos)
 // ---------------------------------------------------------------------------------------------------------------------
@@ -156,7 +180,12 @@ await safe('fechas', () => {
   const antes = E.ticketsInTrip();
   trip.editLegs(L => { L[0].start = '2027-03-12'; L[0].end = '2027-03-14'; });
   const fuera = E.ticketsLeftOut(antes);
+  S.tickets.find(x => x.id === 'k2').used = true;
   t(fuera.length === 1 && fuera[0].id === 'k1', 'fechas: al correr el viaje, la entrada del 11/03 queda fuera y se avisa (la del 12/03 sigue adentro)', fuera.map(x => x.id));
+  // revisión 1: una entrada ya usada no se avisa
+  roma(); S.tickets.push({ ...tk('r-coliseo', '2027-03-11', '10:00', 'k3'), used: true });
+  const a2 = E.ticketsInTrip(); trip.editLegs(L => { L[0].start = '2027-03-12'; L[0].end = '2027-03-14'; });
+  t(E.ticketsLeftOut(a2).length === 0, 'revisión 1: una entrada ya usada que queda fuera no se avisa');
 });
 
 done();

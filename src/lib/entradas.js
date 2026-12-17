@@ -76,18 +76,16 @@ function dateIssues(date) {
   const out = [];
   let prev = null;
   for (const j of journeys().filter(x => x.date === date)) {
-    const before = prev && prev.d === j.k - 1 ? prev : null;
-    const ev = evalDay(j.k, before);
+    const ev = evalDay(j.k, prev && prev.d === j.k - 1 ? prev : null);
     prev = ev;
     const w = windowOf(j.k);
-    // el día que no arranca atado a otra cosa (llegada de un traslado, la ciudad anterior ese mismo día): la primera visita no puede quedar «tarde»
-    // por el viaje desde el hotel. El motor arranca el día 20 min antes de la primera hora fija sin contar ese tramo (optimizer.js, sin tocar):
-    // en la realidad se sale antes del hotel.
-    const freeStart = !(before && before.order.length) && !(w.from > 0);
+    // La primera visita no puede quedar «tarde» por el viaje desde el hotel cuando el día lo arrancó la propia hora fija: el motor arranca el día
+    // 20 min antes de la primera hora fija sin contar ese tramo (optimizer.js, sin tocar) y en la realidad se sale antes del hotel. Si el día
+    // arrancó más tarde por otra cosa (llegada de un traslado, la ciudad anterior ese mismo día), el «tarde» es real.
     ev.sim.steps.forEach((s, i) => {
       if (s.fixed == null || s.outside) return;
       const base = { k: j.k, id: s.it.parent || s.id, fixed: s.fixed, arrive: s.arrive, start: s.start, end: s.end };
-      if (s.late && !(i === 0 && freeStart)) out.push({ ...base, kind: 'late' });
+      if (s.late && !(i === 0 && ev.sim.dayStart <= s.fixed - 20)) out.push({ ...base, kind: 'late' });
       if (w.out && s.end > w.out.depM) out.push({ ...base, kind: 'salida', dep: w.out.depM });
       if (s.lateClose && !s.closedDay && !s.offSeason) out.push({ ...base, kind: 'cierre', close: s.close });
     });
@@ -95,9 +93,11 @@ function dateIssues(date) {
   return out;
 }
 const keyOf = x => x.k + '|' + x.id + '|' + x.kind;
-// Los conflictos que aparecerían al guardar esta entrada (y que no estaban antes). No cambia nada: prueba y deja todo como estaba.
+const WORSE = 10;   // un conflicto que ya estaba cuenta como nuevo si empeora más de 10 min (llegás o terminás más tarde)
+const worse = (x, b) => (x.kind === 'late' ? x.arrive - b.arrive : x.end - b.end) > WORSE;
+// Los conflictos que aparecerían al guardar esta entrada (y que no estaban antes, o que empeoran). No cambia nada: prueba y deja todo como estaba.
 export function newConflicts({ placeId, date, time, move = false }) {
-  const before = new Set(dateIssues(date).map(keyOf));
+  const before = new Map(dateIssues(date).map(x => [keyOf(x), x]));
   const A = S.assign, T = S.tickets;
   let after;
   try {
@@ -106,9 +106,16 @@ export function newConflicts({ placeId, date, time, move = false }) {
     placeTicket(placeId, dIdx(date, placeId), { move });
     after = dateIssues(date);
   } finally { S.assign = A; S.tickets = T; }
-  return after.filter(x => !before.has(keyOf(x)));
+  return after.filter(x => !before.has(keyOf(x)) || worse(x, before.get(keyOf(x))));
+}
+// Todo lo que conviene revisar antes de guardar una entrada. Si la simulación fallara, no frena el guardado: devuelve sin conflictos
+// (el estado ya quedó restaurado por newConflicts).
+export function ticketChecks({ placeId, date, time, move = false, it }) {
+  let conflicts = [];
+  try { conflicts = newConflicts({ placeId, date, time, move }); } catch (e) { conflicts = []; }
+  return { closed: closedAt(it, date, time), other: sameDayOther(placeId, date, time), conflicts };
 }
 
 /* ---------------- cambio de fechas: entradas que quedan fuera del viaje ---------------- */
 export const ticketsInTrip = () => S.tickets.filter(t => dIdx(t.date, t.placeId) >= 0).map(t => t.id);
-export const ticketsLeftOut = before => S.tickets.filter(t => before.includes(t.id) && dIdx(t.date, t.placeId) < 0);
+export const ticketsLeftOut = before => S.tickets.filter(t => !t.used && before.includes(t.id) && dIdx(t.date, t.placeId) < 0);   // una entrada ya usada no se avisa
