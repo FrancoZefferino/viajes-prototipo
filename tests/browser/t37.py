@@ -23,6 +23,12 @@ TWO_LEGS = {'trip': {'city': 'paris', 'legs': [
 
 def ok_json(body): return lambda route: route.fulfill(status=200, content_type='application/json', body=body)
 def status(code, body='{}', headers=None): return lambda route: route.fulfill(status=code, content_type='application/json', body=body, headers=headers or {})
+def soltar(held):
+    # v58.17: un pedido que la prueba deja colgado a propósito («colgado», o una respuesta tardía que no llegó a darse) queda pendiente en Playwright hasta que el proceso termina, y entonces la herramienta
+    # imprime un CancelledError de cada uno (ruido de la herramienta, no de la app: pasa igual con la app de la v58.16; que se vea o no depende de detalles del apagado). Se los cierra antes de apagar el contexto.
+    for r in held:
+        try: r.abort()
+        except Exception: pass
 
 def legs(pg): return json.loads(pg.evaluate("localStorage.getItem('viajes-v4')"))['trip']['legs']
 def hres(pg): return pg.evaluate("(document.querySelector('#hres') || {innerText: ''}).innerText")
@@ -82,6 +88,7 @@ with sync_playwright() as p:
             h = legs(pg)[0].get('hotel') or {}
             chk((h.get('label') or '').startswith('Museo del Louvre') and abs(h.get('lat', 0) - 48.8606) < 1e-6, f'{W} · 54: elegir guarda el resultado de la búsqueda vigente', h)
             chk(noerr(errs), f'{W} · 54: sin errores de página', errs[:2])
+            soltar(held)
             pg.context.close()
 
     # ---------- cambiar de ciudad con una búsqueda en camino (54) ----------
@@ -112,6 +119,7 @@ with sync_playwright() as p:
         lg = legs(pg)
         chk(not lg[0].get('hotel') and (lg[1].get('hotel') or {}).get('label', '').startswith('Coliseo'), '54: una búsqueda nueva en Roma guarda el alojamiento en Roma (y París queda sin alojamiento)', [lg[0].get('hotel'), lg[1].get('hotel')])
         chk(noerr(errs), '54: sin errores de página', errs[:2])
+        soltar(held)
         pg.context.close()
 
     # ---------- cancelar con la búsqueda en camino (54) ----------
@@ -130,6 +138,7 @@ with sync_playwright() as p:
         chk(pg.evaluate("!document.querySelector('#hq')") and not (legs(pg)[0].get('hotel')), '54: «Cancelar» cierra la búsqueda y la respuesta que llega después no guarda nada')
         chk(len(cortadas) >= 1, '54: «Cancelar» corta el pedido en la red', cortadas)
         chk(noerr(errs), '54: sin errores de página', errs[:2])
+        soltar(held)
         pg.context.close()
 
     # ---------- cada falla, su mensaje y «Reintentar» (62) ----------
@@ -165,6 +174,7 @@ with sync_playwright() as p:
                     txt = settled(pg)
                     chk(nopt(pg) == 1 and 'Torre Eiffel' in txt, '390 · 62: «Reintentar» repite la búsqueda y ahora muestra el resultado', txt)
                 chk(noerr(errs), f'{W} · 62: {nombre}: sin errores de página', errs[:2])
+                soltar(held)
                 pg.context.close()
 
     # ---------- resultados que no sirven (55) ----------

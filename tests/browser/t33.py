@@ -55,6 +55,8 @@ def net(route):
 def newctx(b, sw=True):
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=2, service_workers='allow' if sw else 'block', accept_downloads=True, permissions=['clipboard-read', 'clipboard-write'])
     ctx.add_init_script("try { delete navigator.share; delete navigator.canShare; } catch (e) {}")
+    # la política de la página no deja pedir con fetch un enlace blob (la app nunca lo hace): el contexto anota cada Blob que la app convierte en enlace y la prueba lo lee de ahí
+    ctx.add_init_script("(() => { const crear = URL.createObjectURL.bind(URL); window.__blobs = new Map(); URL.createObjectURL = b => { const u = crear(b); window.__blobs.set(u, b); return u; }; })();")
     ctx.route('**/*', net); return ctx
 def page(ctx, errs):
     pg = ctx.new_page(); pg.on('pageerror', lambda e: errs.append('PAGEERR ' + str(e)[:300])); return pg
@@ -119,7 +121,7 @@ with sync_playwright() as p:
     chk(pg.evaluate("document.querySelectorAll('#tkflist .tkf').length") == 2, '3: la entrada 1 muestra sus 2 archivos (PDF y QR)')
     chk(waitfor(pg, "(() => { const i = document.querySelector('#tkflist img'); return !!i && i.complete && i.naturalWidth === 210; })()", 8), '3: la captura del QR se dibuja (210×210 px) sin conexión')
     href = pg.evaluate("(document.querySelector('#tkflist a[href^=blob]') || {}).href || ''")
-    got = pg.evaluate("async h => { const r = await fetch(h); const u = new Uint8Array(await r.arrayBuffer()); return [...new Uint8Array(await crypto.subtle.digest('SHA-256', u))].map(x => x.toString(16).padStart(2, '0')).join(''); }", href) if href else ''
+    got = pg.evaluate("async h => { const b = window.__blobs.get(h); const u = new Uint8Array(await b.arrayBuffer()); return [...new Uint8Array(await crypto.subtle.digest('SHA-256', u))].map(x => x.toString(16).padStart(2, '0')).join(''); }", href) if href else ''
     chk(got == sha(PDF), '3: el PDF adjunto se abre y es idéntico al original (SHA-256)', got[:16])
     pg.evaluate("App.imgFull('f9aaa2')"); pg.wait_for_timeout(600)
     chk(pg.evaluate("document.querySelector('#qrfull').classList.contains('open') && document.querySelector('#qrbig img').naturalWidth") == 210, '3: el QR se agranda a pantalla completa')

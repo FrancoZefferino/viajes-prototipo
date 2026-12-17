@@ -52,7 +52,7 @@ def all_states(pg):
     return [json.loads(pg.evaluate("k => localStorage.getItem(k)", k)) for k in pg.evaluate("Object.keys(localStorage).filter(k => k === 'viajes-v4' || k.startsWith('viajes-trip-'))")]
 def dlg_txt(pg): return pg.evaluate("document.querySelector('#dlg').innerText")
 def toast_txt(pg): return pg.evaluate("document.querySelector('#toast').textContent")
-def blob_type(pg, href): return pg.evaluate("h => fetch(h).then(r => r.blob()).then(b => b.type)", href)
+def blob_type(pg, href): return blob_tipo(pg, href)      # la política no deja pedir un enlace blob con fetch: se lee el Blob que la app convirtió en enlace (h.py)
 def pwned(pg): return pg.evaluate("!!window.__pwned || document.title === 'pwned'")
 def fresh(pg):
     pg.goto('http://localhost:5240/'); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(1300)
