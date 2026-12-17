@@ -4,20 +4,49 @@ const cache = {};
 const key = u => decodeURIComponent(u.split('/').pop().replace(/^\d+px-/, '')).toLowerCase();
 const getJSON = url => fetch(url).then(r => r.json());
 
+/* ---------------- Anchos de miniatura que Wikimedia acepta (v58.18) ----------------
+   Según la documentación pública de Wikimedia, sus miniaturas salen solo en unos anchos fijos (la lista está en la página «Common thumbnail sizes» de MediaWiki) y, desde 2026, un
+   pedido directo con cualquier otro ancho puede rechazarse con un error 429 («Use thumbnail steps»). La app pedía 900, 1000, 240 y 200 px, que no están en la lista. Ahora todo pedido
+   a la API usa un ancho de la lista (GRANDE para las fotos de la ficha y las portadas, CHICA para las miniaturas). Pero el parámetro pithumbsize (foto principal de la ficha, portadas y
+   miniaturas) limita el lado MÁS LARGO, así que una foto vertical llega con un ancho menor que el pedido (y casi nunca de la lista); la galería usa iiurlwidth, que fija el ancho. Y lo que
+   quedó guardado en el teléfono puede traer un ancho viejo: las direcciones de miniaturas se pasan por stdThumb al leerlas (y las de la ficha, al armarlas). */
+const STEPS = [20, 40, 60, 120, 250, 330, 500, 960, 1280, 1920, 3840];
+const GRANDE = 960, CHICA = 250;
+// Los anchos con que la app pidió miniaturas hasta la v58.17 (240 y 200 px; quedaron guardados en el teléfono) y también los que llegan hoy de una miniatura pedida con 250 (por ejemplo,
+// 200 px en una foto vertical 4:5): pasan a 250. Ese paso no existe solo si la foto original es más angosta que 250 px (casi inexistente) y la miniatura tiene su ícono de reemplazo (onerror).
+const VIEJOS = { 240: 250, 200: 250 };
+// El mayor ancho de la lista que no pasa de w (de 1 a 19 px devuelve 20, el primero: no hay miniaturas tan chicas). Una miniatura de w px sale de una foto original de al menos w px, así que un ancho menor existe siempre; uno mayor podría ser más ancho
+// que la original y Wikimedia no agranda (contesta con un error: en la ficha, el cuadro con el texto en vez de la foto). Cuesta un paso de nitidez en las fotos verticales.
+export const stdWidth = w => {
+  if (VIEJOS[w]) return VIEJOS[w];
+  let best = STEPS[0];
+  for (const s of STEPS) if (s <= w) best = s;
+  return best;
+};
+// …/thumb/a/ab/Archivo.jpg/240px-Archivo.jpg → …/250px-Archivo.jpg. Solo cambia el ancho de una miniatura de Wikimedia (también «page1-240px-…» de un PDF); todo lo demás vuelve igual.
+// El tope de 2000 caracteres solo deja afuera lo absurdo: un nombre de archivo en cirílico o griego de unas 60 letras ya pasa de 600 una vez codificado y repetido en la dirección.
+export function stdThumb(u) {
+  if (typeof u !== 'string' || u.length > 2000 || !u.startsWith('https://upload.wikimedia.org/') || /[?#]/.test(u)) return u;
+  const i = u.lastIndexOf('/'), head = u.slice(0, i + 1);
+  if (!head.includes('/thumb/')) return u;
+  const m = /^((?:lossy-|qlow-)?(?:page\d+-)?)(\d+)(px-.+)$/.exec(u.slice(i + 1));
+  return m ? head + m[1] + stdWidth(+m[2]) + m[3] : u;
+}
+
 async function imagesFor(title) {
   const urls = [];
   try {
-    const r = await getJSON(`${API}&prop=pageimages&piprop=thumbnail&pithumbsize=900&titles=${encodeURIComponent(title)}`);
+    const r = await getJSON(`${API}&prop=pageimages&piprop=thumbnail&pithumbsize=${GRANDE}&titles=${encodeURIComponent(title)}`);
     const pg = Object.values(r.query.pages)[0];
-    if (pg && pg.thumbnail) urls.push(pg.thumbnail.source);
+    if (pg && pg.thumbnail) urls.push(stdThumb(pg.thumbnail.source));
   } catch (e) { /* sin foto principal */ }
   try {
-    const r = await getJSON(`${API}&generator=images&gimlimit=50&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=900&titles=${encodeURIComponent(title)}`);
+    const r = await getJSON(`${API}&generator=images&gimlimit=50&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=${GRANDE}&titles=${encodeURIComponent(title)}`);
     for (const pg of Object.values((r.query && r.query.pages) || {})) {
       const ii = pg.imageinfo && pg.imageinfo[0];
       if (!ii || ii.mime !== 'image/jpeg' || ii.width < 900 || ii.height < 500) continue;
       if (/map|plan|logo|flag|location|seal|signature|coat|diagram|carte/i.test(pg.title)) continue;
-      const u = ii.thumburl || ii.url;
+      const u = stdThumb(ii.thumburl || ii.url);
       if (urls.some(x => key(x) === key(u))) continue;
       urls.push(u);
       if (urls.length >= 5) break;
@@ -69,19 +98,19 @@ const CITY_ART = {
 let CP = {};
 try { CP = JSON.parse(localStorage.getItem(CP_KEY)) || {}; } catch (e) { CP = {}; }
 const cpTried = new Set();
-export const cityPhotoOf = id => CP[id] || '';
+export const cityPhotoOf = id => stdThumb(CP[id]) || '';
 export async function loadCityPhoto(id) {
-  if (CP[id]) return CP[id];
+  if (CP[id]) return stdThumb(CP[id]);
   if (cpTried.has(id)) return '';
   cpTried.add(id);
   for (const title of CITY_ART[id] || []) {
     try {
-      const r = await getJSON(`${API}&prop=pageimages&piprop=thumbnail&pithumbsize=1000&titles=${encodeURIComponent(title)}`);
+      const r = await getJSON(`${API}&prop=pageimages&piprop=thumbnail&pithumbsize=${GRANDE}&titles=${encodeURIComponent(title)}`);
       const pg = Object.values((r.query && r.query.pages) || {})[0];
       if (pg && pg.thumbnail && pg.thumbnail.source) {
         CP[id] = pg.thumbnail.source;
         try { localStorage.setItem(CP_KEY, JSON.stringify(CP)); } catch (e) { /* sin espacio */ }
-        return CP[id];
+        return stdThumb(CP[id]);
       }
     } catch (e) { cpTried.delete(id); return ''; }   // sin conexión: se reintenta la próxima vez
   }
@@ -96,9 +125,9 @@ let THUMBS = {};
 try { THUMBS = JSON.parse(localStorage.getItem(TH_KEY)) || {}; } catch (e) { THUMBS = {}; }
 const tried = new Set();     // lo que ya se pidió en esta sesión (no se repite aunque falle)
 const saveThumbs = () => { try { localStorage.setItem(TH_KEY, JSON.stringify(THUMBS)); } catch (e) { /* sin espacio: no pasa nada */ } };
-const TH_API = API + '&prop=pageimages&piprop=thumbnail&pithumbsize=240';
+const TH_API = API + '&prop=pageimages&piprop=thumbnail&pithumbsize=' + CHICA;
 
-export const thumbOf = id => THUMBS[id];          // undefined = todavía no se sabe · '' = sin foto · url = foto
+export const thumbOf = id => stdThumb(THUMBS[id]);   // undefined = todavía no se sabe · '' = sin foto · url = foto (con un ancho de la lista aunque se haya guardado con otro)
 export const thumbKnown = id => THUMBS[id] !== undefined;
 
 // Devuelve true solo si se aprendió algo nuevo (para volver a dibujar la lista). Si todo falló (sin conexión, error de Wikipedia) devuelve false: Mi viaje se
@@ -159,7 +188,7 @@ try {
   if (raw && typeof raw === 'object' && !Array.isArray(raw)) for (const id of Object.keys(raw)) { const e = raw[id]; if (e && typeof e === 'object' && !Array.isArray(e) && okUrl(e.u) && typeof e.k === 'string') CTH[id] = { u: e.u, k: e.k }; }
 } catch (e) { CTH = Object.create(null); }
 const saveCityThumbs = () => { try { localStorage.setItem(CT_KEY, JSON.stringify(CTH)); } catch (e) { /* sin espacio: no pasa nada */ } };
-const CT_API = API + '&prop=pageimages&piprop=thumbnail&pithumbsize=200';
+const CT_API = API + '&prop=pageimages&piprop=thumbnail&pithumbsize=' + CHICA;
 
 export const cityThumbTitles = c => {
   const out = [];
@@ -169,7 +198,7 @@ export const cityThumbTitles = c => {
 // La huella de los títulos de una ciudad (un número corto en base 36): cambia cuando cambia alguno de sus títulos
 export const cityThumbKey = c => { const s = cityThumbTitles(c).join('|'); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 // La foto de la ciudad: undefined = todavía no se sabe (o se guardó con otros títulos) · '' = sin foto · url = foto
-export const cityThumbOf = c => { const e = c && c.id ? CTH[c.id] : null; return e && e.k === cityThumbKey(c) ? e.u : undefined; };
+export const cityThumbOf = c => { const e = c && c.id ? CTH[c.id] : null; return e && e.k === cityThumbKey(c) ? stdThumb(e.u) : undefined; };
 
 async function runCityThumbs(list) {
   let pend = [], learned = false;

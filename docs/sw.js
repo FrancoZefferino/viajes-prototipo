@@ -11,14 +11,17 @@
    · Los nombres de lo guardado llevan la ruta donde vive la app (et:/ruta/:…): dos apps en el mismo dominio no se pisan.
    · Un error del servidor (5xx, 408, 429) NO reemplaza a lo guardado: se muestra lo guardado. Un 404/401/403 se muestra tal cual
      (no se guarda, y tampoco borra nada). Nunca se guarda un error.
+   · Las fotos de Wikimedia solo se guardan si se pudo comprobar que llegaron bien (respuesta con CORS y «ok»). Si el pedido que se puede comprobar falla, se deja pasar el
+     pedido de la propia página: la foto se ve si llegó, pero esa respuesta no se puede revisar (podría ser un error 429) y NO se guarda.
    · Todo lo que se guarda va atado a event.waitUntil: el teléfono no corta el guardado a la mitad.
    Los tres valores marcados con guiones bajos (versión y listas de archivos) los completa el armado (scripts/build-docs.mjs). */
-const VERSION = "58.17";
+const VERSION = "58.18";
 const ROOT = new URL('./', self.location).pathname;
 const NS = 'et:' + ROOT + ':';                       // todo lo guardado por esta app lleva este prefijo (incluye la ruta)
 const SHELL = NS + 'shell-' + VERSION;               // lo propio de esta versión
 const EXT = NS + 'ext-v1';                           // código de terceros con dirección y versión fijas, listado de antemano en CDN (hoy ninguno): lo único de otro sitio que se sirve de lo guardado
-const MAP = NS + 'map-v1', IMG = NS + 'img-v1', API = NS + 'api-v1';
+const MAP = NS + 'map-v1', IMG = NS + 'img-v2', API = NS + 'api-v1';
+const IMG_V1 = NS + 'img-v1';                        // las fotos que guardaron las versiones hasta la 58.17: podían incluir respuestas de error sin revisar → se sueltan al activar la versión nueva
 const CIT = NS + 'ciudades-v1';                      // los datos de cada ciudad (ciudades/<id>.<huella>.js): no cambian con la versión de la app, así que NO se borran con ella
 const CITY = ROOT + 'ciudades/';
 const CITY_FILE = /^[a-z0-9]+\.[0-9a-f]{8}\.js$/;    // lo que sigue a ciudades/: <id>.<huella de 8 hexadecimales>.js (así los nombra scripts/build-docs.mjs)
@@ -34,10 +37,10 @@ const FILES = [
  "manifest.webmanifest",
  "logo-splash.png",
  "fonts/plus-jakarta-sans-latin-wght-normal.woff2",
- "style.css?v=58.17",
+ "style.css?v=58.18",
  "vendor/maplibre-gl.css?v=5.6.0",
  "vendor/maplibre-gl.js?v=5.6.0",
- "app.js?v=58.17",
+ "app.js?v=58.18",
  "fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2",
  "legal/acerca.html",
  "legal/datos.js",
@@ -100,10 +103,10 @@ self.addEventListener('install', e => {
   })());
 });
 
-// Lo que dejaron las versiones anteriores (nombres sin ruta): lo visto (mapa, fotos, fichas) pasa al lugar nuevo y lo viejo se borra
+// Lo que dejaron las versiones anteriores (nombres sin ruta): lo visto del mapa y de las fichas pasa al lugar nuevo y lo viejo se borra (las fotos no pasan: ver más abajo)
 async function migrate(keys) {
   const old = keys.filter(k => LEGACY.test(k));
-  const to = { 'et-map-v1': MAP, 'et-img-v1': IMG, 'et-api-v1': API };
+  const to = { 'et-map-v1': MAP, 'et-api-v1': API };   // las fotos de los nombres sin ruta (et-img-v1) no pasan: se guardaban sin revisar y pudieron guardar errores; se vuelven a ver cuando se abran
   for (const k of old) {
     const dest = to[k];
     if (!dest) continue;
@@ -128,6 +131,7 @@ self.addEventListener('activate', e => {
     // la versión anterior se suelta solo cuando esta está entera
     if (listo) for (const k of keys) if (k.startsWith(NS + 'shell-') && k !== SHELL) await caches.delete(k);
     await migrate(keys);
+    await quiet(caches.delete(IMG_V1));              // las fotos guardadas hasta la 58.17 (algunas pudieron ser un error): se vuelven a bajar cuando se abran
     await quiet(sueltaTerceros());                   // si esto fallara, no frena la activación: lo que sobre ya no se sirve (solo se sirve lo listado)
     await self.clients.claim();
   })());
@@ -179,8 +183,9 @@ async function trim(name) {
   for (let i = 0; i < extra; i++) await c.delete(ks[i]);
 }
 // Guarda una copia sin demorar la respuesta; el guardado queda atado al evento (el teléfono no lo corta). Los errores no se guardan.
-function store(e, name, req, res) {
-  if (!res || !(res.ok || res.type === 'opaque')) return;
+// Con «comprobada», una respuesta opaca (que no deja ver si es una foto o un error) tampoco se guarda: solo lo que llegó «ok».
+function store(e, name, req, res, comprobada) {
+  if (!res || !(res.ok || (res.type === 'opaque' && !comprobada))) return;
   const copy = res.clone();                          // se copia ya, antes de que la página consuma la respuesta
   e.waitUntil(quiet((async () => { const c = await caches.open(name); await c.put(req, copy); await trim(name); })()));
 }
@@ -225,11 +230,11 @@ async function netFirst(e, req, name, loose) {
   try { return (await net).r; } catch (err) { return loose ? Response.error() : Promise.reject(err); }
 }
 // Lo que no cambia (pedacitos del mapa, tipografías del mapa): primero lo guardado
-async function cacheFirst(e, req, name, refetch) {
+async function cacheFirst(e, req, name, refetch, comprobada) {
   const c = await caches.open(name), hit = await c.match(req);
   if (hit) return hit;
   const r = await (refetch ? refetch(req) : fetch(req));
-  store(e, name, req, r);
+  store(e, name, req, r, comprobada);
   return r;
 }
 // Datos de una ciudad: el nombre lleva la huella de su contenido, así que lo guardado nunca queda viejo → primero lo guardado.
@@ -239,7 +244,10 @@ async function cityFile(e, req) {
   if (hit) return hit;
   try { const r = await fetch(req); store(e, CIT, req, r); return r; } catch (err) { return Response.error(); }
 }
-// Fotos de Wikimedia: se piden con CORS para que se guarden con su tamaño real (una respuesta «opaca» ocupa mucho más lugar)
+// Fotos de Wikimedia: se piden con CORS para poder comprobar que llegaron bien y guardarlas con su tamaño real (una respuesta «opaca» ocupa mucho más lugar).
+// Si ese pedido falla (un error de Wikimedia a veces viene sin los permisos de CORS), se deja pasar el pedido de la propia página: la foto se ve si llegó, pero esa respuesta
+// no se puede revisar (podría ser un error 429) y por eso no se guarda (cacheFirst con «comprobada»). Hasta la v58.17 sí se guardaba y, como las fotos salen primero de lo
+// guardado, un error pasajero dejaba esa foto rota para siempre.
 const corsFetch = req => fetch(req.url, { mode: 'cors', credentials: 'omit' }).catch(() => fetch(req));
 
 self.addEventListener('fetch', e => {
@@ -256,7 +264,7 @@ self.addEventListener('fetch', e => {
     // el estilo y el índice de pedacitos cambian de vez en cuando; los pedacitos y las tipografías, no
     return e.respondWith(TILE_RE.test(u.pathname) ? cacheFirst(e, req, MAP) : netFirst(e, req, MAP));
   }
-  if (IMG_HOSTS.includes(u.host)) return e.respondWith(cacheFirst(e, req, IMG, corsFetch));
+  if (IMG_HOSTS.includes(u.host)) return e.respondWith(cacheFirst(e, req, IMG, corsFetch, true));
   if (API_HOSTS.includes(u.host)) return e.respondWith(netFirst(e, req, API));
   // Las cuentas (Supabase: ingreso, datos de cada persona, archivos): jamás se guardan ni se sirven de un caché; siempre directo a internet
   if (u.hostname.endsWith('.supabase.co')) return;

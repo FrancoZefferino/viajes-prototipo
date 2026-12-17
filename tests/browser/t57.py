@@ -61,14 +61,14 @@ def wiki_hostil(r):
     elif 'generator=images' in u: cuerpo = {'query': {'pages': {'2': {'title': 'File:Vista.jpg', 'imageinfo': [{'mime': 'image/jpeg', 'width': 1200, 'height': 800, 'thumburl': FOTO_2, 'url': FOTO_2}]}}}}
     else: cuerpo = {'query': {'search': []}}
     r.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps(cuerpo))
-FOTO_OK = 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Vista_de_Roma.jpg/900px-Vista_de_Roma.jpg'
+FOTO_OK = 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Vista_de_Roma.jpg/960px-Vista_de_Roma.jpg'   # v58.18: la app pide 960 px (un ancho de la lista de Wikimedia); antes pedía 900 y esta respuesta simulada tenía 900
 def wiki_normal(r):
     u = r.request.url
     if 'prop=pageimages' in u: cuerpo = {'query': {'pages': {'1': {'thumbnail': {'source': FOTO_OK}}}}}
     else: cuerpo = {'query': {'pages': {}}}
     r.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps(cuerpo))
 def foto_wikimedia(r):
-    if '/1280px-' in r.request.url: r.fulfill(status=404, body='')           # la versión grande «no existe»: el visor tiene que volver a la de 900 px
+    if '/1280px-' in r.request.url: r.fulfill(status=404, body='')           # la versión grande «no existe»: el visor tiene que volver a la de 960 px
     else: r.fulfill(status=200, content_type='image/png', body=PNG)
 def abrir(b, W, estilo=None, datos=None, wiki=None, **extra):
     mobile = W < 600
@@ -274,7 +274,7 @@ with sync_playwright() as p:
             chk(not errs, f'{tag}: fotos con direcciones raras · sin errores de página', errs[:2])
             pg.context.close()
 
-        # el arreglo no tiene que romper lo que el visor ya hacía: si la foto grande (1280 px) no existe, vuelve a la de 900 px
+        # el arreglo no tiene que romper lo que el visor ya hacía: si la foto grande (1280 px) no existe, vuelve a la de 960 px (v58.18; antes 900)
         @sec(f'{tag} · el visor vuelve a la foto chica')
         def _():
             pg, errs = abrir(b, W, wiki=wiki_normal)
@@ -282,10 +282,10 @@ with sync_playwright() as p:
             pg.evaluate("App.tab('map')"); pg.wait_for_timeout(700)
             pg.evaluate("App.open('r-coliseo')"); pg.wait_for_timeout(2500)
             tira = pg.eval_on_selector_all('#photos img', "els => els.map(e => ({src: e.getAttribute('src'), w: e.naturalWidth}))")
-            chk(len(tira) == 1 and tira[0]['src'] == FOTO_OK and tira[0]['w'] == 1, f'{tag}: (control) la ficha muestra la foto de 900 px', tira)
+            chk(len(tira) == 1 and tira[0]['src'] == FOTO_OK and tira[0]['w'] == 1, f'{tag}: (control) la ficha muestra la foto de 960 px', tira)
             pg.evaluate("App.lightbox(0)"); pg.wait_for_timeout(1800)
             lb = pg.eval_on_selector_all('#lightbox img', "els => els.map(e => ({src: e.src, w: e.naturalWidth}))")
-            chk(len(lb) == 1 and lb[0]['src'] == FOTO_OK and lb[0]['w'] == 1, f'{tag}: el visor pide la versión grande, no existe y vuelve a la de 900 px', lb)
+            chk(len(lb) == 1 and lb[0]['src'] == FOTO_OK and lb[0]['w'] == 1, f'{tag}: el visor pide la versión grande, no existe y vuelve a la de 960 px', lb)
             chk(not errs, f'{tag}: el visor vuelve a la foto chica · sin errores de página', errs[:2])
             pg.context.close()
 

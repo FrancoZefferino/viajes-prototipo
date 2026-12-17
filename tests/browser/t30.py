@@ -170,7 +170,9 @@ with sync_playwright() as p:
     pg.wait_for_timeout(1200)
     ks = keys(pg)
     chk('et-map-v1' not in ks and 'et-img-v1' not in ks and 'cache-de-otro' in ks, '23: lo ajeno queda', ks)
-    chk(len(ents(pg, 'et:/:map-v1')) == 2 and len(ents(pg, 'et:/:img-v1')) == 1, '23: lo que ya habías visto del mapa y fotos pasó al lugar nuevo', (ks))
+    chk(len(ents(pg, 'et:/:map-v1')) == 2, '23: lo que ya habías visto del mapa pasó al lugar nuevo', (ks))
+    # v58.18: las fotos de los nombres viejos (sin ruta) ya no pasan: se guardaban sin revisar y pudieron guardar errores; se vuelven a ver cuando se abran
+    chk(len(ents(pg, 'et:/:img-v2')) == 0 and 'et:/:img-v1' not in ks, '23: las fotos guardadas con los nombres viejos se sueltan (no pasan al lugar nuevo)', (ks))
     pg.close(); ctx.close()
 
     # ======================= 24 · actualización entera o nada =======================

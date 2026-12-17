@@ -1892,3 +1892,8 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 .foldbody[hidden] { display: none; }
 .foldbody p { margin: 0; font-size: 13.5px; line-height: 1.45; color: #334155; }
 .foldbody small { display: block; margin-top: 6px; font-size: 12px; color: var(--muted); }
+
+/* v58.18 · Entradas: la hora y, debajo, una foto chica del lugar (si no hay foto, el ícono de su categoría) */
+.tk .tkl { flex: none; width: 56px; display: flex; flex-direction: column; gap: 8px; }
+.tk .tkth { display: block; width: 56px; height: 56px; }
+.tk .tkth .th { border-radius: 12px; }
