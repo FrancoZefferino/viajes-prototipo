@@ -14,6 +14,7 @@ export const LIMITES = {
   kmMin: 0.8, kmMax: 5.5, kmBorde: 0.1,
   rodeo: [1.3, 1.5],            // entre dos anclas seguidas: recorrido / línea recta
   rodeoPisoKm: 0.15,            // …midiendo la línea recta como de 150 m por lo menos (en tramos cortos, dar vuelta una manzana no es un rodeo)
+  pasadaMargenM: 10,            // …y el ancla se ubica en la pasada que la toca: una pasada vecina no cuenta si otra queda más de 10 m más cerca
   extremosM: [400, 300],        // principio y fin, en línea recta (menos es casi un circuito)
   nombradoM: [100, 150],        // cada lugar que el texto nombra, a la traza
   solape: [0.3, 0.4],           // parte compartida con otro paseo de la ciudad, mirada desde los dos
@@ -142,8 +143,11 @@ export function controlar(paseo, ctx = {}) {
     an.forEach((a, i) => {
       const d = distM(tz, a);
       tope(d, L.anclaDistM, max => `ancla «${a.nombre}» (${a.ref}): queda a ${Math.round(d)} m de la traza (máximo ${max})`);
-      // por dónde pasa el recorrido cerca de esta ancla: la primera pasada que no retrocede respecto de la anterior
-      const ps = pasadas(tz, a, Math.max(L.anclaDistM[1], d + 5)), sig = ps.find(p => p.t >= prev - 0.005);
+      // por dónde pasa el recorrido por esta ancla: de las pasadas que no retroceden respecto de la anterior, la primera que la toca.
+      // En un zigzag de rampas el recorrido pasa cerca del ancla (por la rampa de abajo) antes de pasar por ella: esa pasada no cuenta
+      // si hay otra más de pasadaMargenM metros más cerca. Si pasa dos veces por el ancla misma, vale la primera.
+      const ps = pasadas(tz, a, Math.max(L.anclaDistM[1], d + 5)), validas = ps.filter(p => p.t >= prev - 0.005);
+      const mejor = validas.reduce((m, p) => Math.min(m, p.d), Infinity), sig = validas.find(p => p.d <= mejor + L.pasadaMargenM);
       if (!sig) fallas.push(`anclas fuera de orden: el recorrido pasa por «${a.nombre}» (${a.ref}) antes que por la anterior${i > 0 ? ` («${an[i - 1].nombre}»)` : ''}`);
       const t = sig ? sig.t : (ps.length ? ps[ps.length - 1].t : 0);
       alt.push(t); prev = Math.max(prev, t);

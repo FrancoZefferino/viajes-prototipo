@@ -157,6 +157,15 @@ t(otras.fallas.length === 0 && otras.avisos.length === 0, '(control de la prueba
 t(falla(con(conTraza([[0, 0], [300, 400], [600, 0], [900, 400], [1200, 0]]), anclasDe([[0, 0], [600, 0], [1200, 0]])), /anclas|rodeo|vuelta/i), 'control · la traza mide más de 1,5 veces la línea de anclas: falla (el servicio dio un rodeo)');
 t(aviso(con(conTraza([[0, 0], [300, 330], [600, 0], [900, 330], [1200, 0]]), c => { c.anclas = [ancla(0, 0), ancla(300, 330), ancla(600, 0), ancla(1200, 0)]; c.nombrados = []; c.ruta = null; }), /anclas|rodeo|vuelta/i), 'control · entre 1,3 y 1,5 veces: aviso');
 t(falla(con(conTraza([[0, 0], [1000, 0], [1500, 600], [2000, 0], [3000, 0]]), anclasDe([[0, 0], [1000, 0], [2000, 0], [3000, 0]])), /rodeo/i), 'control · el rodeo se mide entre anclas seguidas: una vuelta de 1,56 veces en un tramo falla aunque el paseo entero mida 1,19 veces su línea de anclas');
+// un zigzag de rampas (subida a un mirador): rampas a 25 m una de otra; el ancla del medio está a mitad de la segunda rampa,
+// y la primera rampa pasa a 25 m de ella ANTES de dar la vuelta. El recorrido «pasa por» el ancla donde la toca, no donde pasa cerca.
+const ZIG = [[-500, 0], [80, 0], [80, 25], [0, 25], [0, 50], [600, 50]];
+const zz = con(conTraza(ZIG), c => { c.anclas = [ancla(-500, 0), ancla(0, 0), ancla(20, 25), ancla(300, 50), ancla(600, 50)]; c.nombrados = []; c.ruta = null; });
+t(!zz.fallas.some(f => /rodeo/i.test(f)) && !zz.avisos.some(f => /rodeo/i.test(f)), 'control · zigzag de rampas: un ancla a mitad de rampa se mide donde el recorrido pasa por ella (no donde pasa cerca, por la rampa de abajo): no inventa un rodeo', zz);
+t(zz.valores && zz.valores.anclas && cerca(zz.valores.anclas[2].km, 0.665, 0.005), '…y su lugar en el recorrido es el de esa pasada (665 m, no los 520 m de la rampa de abajo)', zz.valores && zz.valores.anclas);
+// si el recorrido pasa dos veces por el ancla misma (una vuelta que vuelve a cruzarla), vale la primera: la vuelta se le cuenta al tramo siguiente y sigue siendo un rodeo
+const dosVeces = con(conTraza([[0, 0], [600, 0], [900, 0], [900, 300], [600, 300], [600, -300], [1500, -300]]), anclasDe([[0, 0], [600, 0], [600, -300], [1500, -300]]));
+t(dosVeces.valores && cerca(dosVeces.valores.anclas[1].km, 0.6, 0.005) && falla(dosVeces, /rodeo/i), 'control · si pasa dos veces por el ancla misma, vale la primera pasada y la vuelta se sigue viendo como rodeo', dosVeces);
 t(falla(con(null, c => { c.anclas = [ancla(0, 0), ancla(450, 0), ancla(900, 0), ancla(900, 300)]; c.ruta = null; }), /puntas/i), 'control · la traza sigue 300 m después de la última ancla: falla (el recorrido tiene que ir de la primera ancla a la última)');
 t(falla(con(conTraza([[0, 0], [500, 0], [500, 450], [200, 150]]), anclasDe([[0, 0], [500, 0], [500, 450], [200, 150]])), /principio|extremos|circuito/i), 'control · termina a 250 m de donde empezó: falla (casi un circuito)');
 t(aviso(con(conTraza([[0, 0], [500, 0], [500, 450], [280, 210]]), anclasDe([[0, 0], [500, 0], [500, 450], [280, 210]])), /principio|extremos|circuito/i), 'control · termina a 350 m: aviso');
