@@ -45,7 +45,7 @@ export default [
   {
     id: 'w-budapest-parlamento-mercado',
     nombre: 'Pest de norte a sur: del Parlamento al Mercado Central',
-    wiki: 'Danube Promenade',
+    wiki: 'Kossuth Square',
     anclas: ['osm:w503389087@0.497', 'b:wd-Q473811', 'osm:w1136508952@0', 'osm:w24037145@0.415', 'osm:w24037146@0.153', 'osm:w313938174@0.519', 'osm:w23226567@0.608', 'osm:w1533591996@1', 'osm:w4059966@0.465', 'osm:w4059966@0'],
     desde: 'Plaza Kossuth (Parlamento)', hasta: 'Fővám tér (Mercado Central)',
     desc: 'El centro de Pest de punta a punta: de la plaza del Parlamento, joya neogótica sobre el Danubio, se baja a la orilla por el memorial de los Zapatos y se pasa frente al Puente de las Cadenas; se sigue por el paseo peatonal del Dunakorzó hasta Vigadó tér, se entra a Vörösmarty tér y se recorre Váci utca, la principal calle peatonal, hasta el Mercado Central.',

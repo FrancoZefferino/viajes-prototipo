@@ -25,7 +25,7 @@ export default [
   {
     id: 'w-florencia-san-miniato',
     nombre: 'Subida a San Miniato: del Ponte alle Grazie a la basílica',
-    wiki: 'Piazzale Michelangelo',
+    wiki: 'San Miniato al Monte',
     anclas: ['osm:w118807859@0.511', 'osm:w49137076@0.828', 'osm:w24880693@0.84', 'osm:w706139034@0.836', 'osm:w30030780@0.5', 'osm:w24967618@0.477', 'osm:w43285352@0.5', 'osm:w171854420@0.875', 'osm:w43285349@0', 'osm:w233265213@0', 'osm:w158183860@0.449', 'osm:w226115072@0.5', 'osm:w30806116@1', 'b:wd-Q844337'],
     desde: 'Ponte alle Grazie', hasta: 'San Miniato al Monte',
     dir: 'rec',
