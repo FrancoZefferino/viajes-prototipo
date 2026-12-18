@@ -1,7 +1,8 @@
 name: Fotos de Wikipedia (control semanal)
 # v58.20 · El 17/12/2026 Wikimedia pasó las miniaturas a thumb.wikimedia.org y la política de seguridad de la app las bloqueó sin que ninguna prueba lo viera (las pruebas
-# simulan Wikipedia). Una vez por semana se le pide a la API REAL lo mismo que pide la app y falla si manda fotos desde un sitio que la app no deja mostrar o no guarda
-# (scripts/dev/fotos-dominios.mjs). Si Wikipedia no contesta bien (por ejemplo, exceso de pedidos desde los servidores de GitHub), queda un aviso y no falla.
+# simulan Wikipedia). Una vez por semana se le pide a la API REAL lo mismo que pide la app y falla si manda fotos desde un sitio que la app no deja mostrar o no guarda,
+# o si una foto de prueba no llega o llega sin el permiso CORS que necesita el service worker para guardarla (scripts/dev/fotos-dominios.mjs). Si Wikipedia no contesta
+# bien (por ejemplo, exceso de pedidos desde los servidores de GitHub), queda un aviso y no falla. El script termina antes de 7 minutos; el tope de abajo es 10.
 # Solo lee: no escribe nada, no usa claves y no toca la app. Ejecutor estándar (ubuntu-latest): gratis en repositorios públicos.
 # GitHub pausa los flujos programados de un repositorio público que pasa 60 días sin actividad: se vuelve a activar desde la pestaña Actions.
 on:

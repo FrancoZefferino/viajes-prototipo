@@ -117,6 +117,72 @@ if (C) {
   t(iguales([...new Set(anchos)].sort((a, b) => a - b), [250, 960]) && pedidosC.some(u => u.searchParams.get('generator') === 'images'), 'v58.20 · …los mismos que la app: foto principal de 960 y de 250 px, y la galería de 960 px', anchos);
   const sinRed = await C.fotosDeLaApp(async () => null);
   t(Array.isArray(sinRed) && sinRed.length === 0 && globalThis.fetch === antes, 'v58.20 · sin respuestas (Wikipedia caída) el control no consigue fotos y no se rompe', sinRed);
+
+  // ---------- 5 · el control termina siempre a tiempo y con el código justo (revisión independiente, ronda 1) ----------
+  // GitHub corta el flujo a los 10 minutos y eso queda en rojo: si Wikipedia no contesta, el control tiene que salir antes con 2 (aviso), no quedarse esperando.
+  // Y una foto de cada sitio se pide como la pide el service worker: sin el permiso CORS se ve, pero no se guarda para verla sin conexión.
+  const hay = typeof C.main === 'function' && typeof C.pedirReal === 'function' && typeof C.fotoReal === 'function' && C.PLAZO_MS > 0 && typeof C.ORIGEN === 'string';
+  t(hay, 'v58.20 · el control expone main, pedirReal, fotoReal, PLAZO_MS y ORIGEN, para probarlos sin salir a la red', Object.keys(C));
+  if (hay) {
+    const log = () => {}, dichos = [], anota = m => dichos.push(String(m));
+    const foto = (status, tipo = 'image/jpeg', cors = '*') => async () => ({ status, tipo, cors });
+    const fotosPedidas = [], fotoOk = async u => { fotosPedidas.push(u); return { status: 200, tipo: 'image/jpeg', cors: '*' }; };
+    t(await C.main({ pedir: contestar, pedirFoto: fotoOk, esperaEntre: 0, log }) === 0, 'v58.20 · main: todo permitido y la foto llega con su permiso CORS → sale con 0');
+    t(fotosPedidas.length === 1 && fotosPedidas[0].startsWith('https://thumb.wikimedia.org/'), 'v58.20 · …pide una foto de cada sitio (hoy, una de thumb.wikimedia.org)', fotosPedidas);
+    t(await C.main({ pedir: contestar, pedirFoto: foto(200, 'image/jpeg', C.ORIGEN), esperaEntre: 0, log }) === 0, 'v58.20 · main: también vale el permiso CORS para el origen pedido (no solo «*»)');
+    const otroSitio = async url => JSON.parse(JSON.stringify(await contestar(url)).replaceAll('thumb.wikimedia.org', 'fotos.nuevas.example'));
+    dichos.length = 0;
+    t(await C.main({ pedir: otroSitio, pedirFoto: fotoOk, esperaEntre: 0, log: anota }) === 1 && dichos.some(d => d.includes('https://fotos.nuevas.example')), 'v58.20 · main: si la API manda fotos de un sitio sin permiso → sale con 1 y lo nombra', dichos);
+    let n = 0;
+    t(await C.main({ pedir: async () => { n++; return null; }, pedirFoto: fotoOk, esperaEntre: 0, log }) === 2, 'v58.20 · main: Wikipedia no contesta → sale con 2 (no concluyente: aviso, no rojo)');
+    t(n === 1, 'v58.20 · …y después del primer pedido fallido no sigue pidiendo (cada pedido fallido gasta minutos en reintentos)', n);
+    n = 0;
+    t(await C.main({ pedir: async () => { n++; return { query: {} }; }, pedirFoto: fotoOk, hasta: Date.now() - 1, esperaEntre: 0, log }) === 2 && n === 0, 'v58.20 · main: sin tiempo (pasó el plazo) → sale con 2 sin pedir nada', n);
+    dichos.length = 0;
+    t(await C.main({ pedir: async () => ({ batchcomplete: '' }), pedirFoto: fotoOk, esperaEntre: 0, log: anota }) === 1 && dichos.some(d => /ninguna foto/.test(d)), 'v58.20 · main: Wikipedia contesta pero la app no consigue ninguna foto → sale con 1', dichos);
+    dichos.length = 0;
+    t(await C.main({ pedir: contestar, pedirFoto: foto(200, 'image/jpeg', ''), esperaEntre: 0, log: anota }) === 1 && dichos.some(d => /sin conexión/.test(d)), 'v58.20 · main: la foto llega sin permiso CORS → sale con 1 (se ve, pero no se guarda para verla sin conexión)', dichos);
+    for (const [st, tipo] of [[400, 'text/html'], [404, 'text/html'], [200, 'text/html']]) t(await C.main({ pedir: contestar, pedirFoto: foto(st, tipo), esperaEntre: 0, log }) === 1, `v58.20 · main: la foto que pediría la app no llega (${st} ${tipo}) → sale con 1`);
+    for (const st of [403, 429, 503]) t(await C.main({ pedir: contestar, pedirFoto: foto(st, 'text/html'), esperaEntre: 0, log }) === 2, `v58.20 · main: la foto de prueba da ${st} (bloqueo, exceso de pedidos o caída) → sale con 2`);
+    t(await C.main({ pedir: contestar, pedirFoto: async () => null, esperaEntre: 0, log }) === 2, 'v58.20 · main: la foto de prueba no contesta → sale con 2');
+
+    // pedirReal: tope por pedido, esperas acotadas por el plazo, y qué cuenta como «Wikipedia contestó»
+    const resp = (status, body, headers = {}) => ({ ok: status >= 200 && status < 300, status, headers: { get: k => headers[k.toLowerCase()] ?? null }, json: async () => { if (typeof body === 'string') throw new Error('no es JSON'); return body; } });
+    const guion = pasos => { const llamadas = []; return { llamadas, fetch: async (url, opts) => { llamadas.push(opts); const p = pasos[Math.min(llamadas.length - 1, pasos.length - 1)]; if (p instanceof Error) throw p; return p; } }; };
+    let g = guion([resp(200, { batchcomplete: '' })]), esperas = [];
+    const r1 = await C.pedirReal('https://en.wikipedia.org/w/api.php?x', { fetch: g.fetch, esperar: async ms => { esperas.push(ms); }, log });
+    t(r1 && r1.batchcomplete === '' && g.llamadas.length === 1, 'v58.20 · pedirReal: una respuesta sin «query» (galería vacía) es una respuesta, no un fallo', r1);
+    t(g.llamadas[0] && g.llamadas[0].signal instanceof AbortSignal && /fotos-dominios/.test((g.llamadas[0].headers || {})['User-Agent'] || ''), 'v58.20 · pedirReal: cada pedido lleva su tope de tiempo (signal) y el User-Agent del control', g.llamadas[0]);
+    g = guion([resp(200, { error: { code: 'badvalue' } })]);
+    const r2 = await C.pedirReal('u', { fetch: g.fetch, esperar: async () => {}, log });
+    t(r2 && r2.error && g.llamadas.length === 1, 'v58.20 · pedirReal: un error que no es pasajero también es una respuesta (la app la recibiría igual)');
+    g = guion([resp(200, { error: { code: 'ratelimited' } }), resp(200, { query: {} })]); esperas = [];
+    const r3 = await C.pedirReal('u', { fetch: g.fetch, esperar: async ms => { esperas.push(ms); }, log });
+    t(r3 && r3.query && g.llamadas.length === 2 && iguales(esperas, [15000]), 'v58.20 · pedirReal: un error pasajero (ratelimited) se reintenta', { llamadas: g.llamadas.length, esperas });
+    g = guion([resp(429, '', { 'retry-after': '5' }), resp(200, { query: {} })]); esperas = [];
+    await C.pedirReal('u', { fetch: g.fetch, esperar: async ms => { esperas.push(ms); }, log });
+    t(iguales(esperas, [7000]), 'v58.20 · pedirReal: ante un 429 espera lo que pide Retry-After, más 2 s', esperas);
+    g = guion([resp(429, '', { 'retry-after': '1000' }), resp(200, { query: {} })]); esperas = [];
+    await C.pedirReal('u', { fetch: g.fetch, esperar: async ms => { esperas.push(ms); }, log });
+    t(iguales(esperas, [120000]), 'v58.20 · pedirReal: …pero nunca más de 2 minutos', esperas);
+    g = guion([new Error('sin conexión')]); esperas = [];
+    const r4 = await C.pedirReal('u', { fetch: g.fetch, esperar: async ms => { esperas.push(ms); }, log });
+    t(r4 === null && g.llamadas.length === 4 && iguales(esperas, [15000, 30000, 45000]), 'v58.20 · pedirReal: sin conexión, 4 intentos con esperas de 15, 30 y 45 s, y después null', { llamadas: g.llamadas.length, esperas });
+    g = guion([resp(429, '', { 'retry-after': '60' })]); esperas = [];
+    const r5 = await C.pedirReal('u', { fetch: g.fetch, esperar: async ms => { esperas.push(ms); }, hasta: Date.now() + 10000, log });
+    t(r5 === null && g.llamadas.length === 1 && esperas.length === 0, 'v58.20 · pedirReal: si la espera pasaría el plazo, no espera: devuelve null enseguida', { llamadas: g.llamadas.length, esperas });
+    g = guion([resp(200, { query: {} })]);
+    t(await C.pedirReal('u', { fetch: g.fetch, esperar: async () => {}, hasta: Date.now() - 1, log }) === null && g.llamadas.length === 0, 'v58.20 · pedirReal: con el plazo vencido no pide nada');
+
+    // fotoReal: la foto como la pide el service worker (con CORS), con un origen neutro (sin datos del proyecto) y su tope de tiempo
+    g = guion([resp(200, '', { 'content-type': 'image/jpeg', 'access-control-allow-origin': '*' })]);
+    const f1 = await C.fotoReal('https://thumb.wikimedia.org/x/250px-a.jpg', { fetch: g.fetch });
+    const o1 = g.llamadas[0] || {};
+    t(iguales(f1, { status: 200, tipo: 'image/jpeg', cors: '*' }), 'v58.20 · fotoReal: devuelve el código, el tipo y el permiso CORS de la foto', f1);
+    t((o1.headers || {}).Origin === C.ORIGEN && C.ORIGEN === 'https://example.org' && o1.signal instanceof AbortSignal && /fotos-dominios/.test((o1.headers || {})['User-Agent'] || ''), 'v58.20 · fotoReal: pide con un origen neutro (https://example.org), el User-Agent del control y su tope de tiempo', o1);
+    g = guion([new Error('sin conexión')]);
+    t(await C.fotoReal('u', { fetch: g.fetch }) === null, 'v58.20 · fotoReal: sin respuesta → null (el control lo toma como no concluyente)');
+  }
 }
 
 done();

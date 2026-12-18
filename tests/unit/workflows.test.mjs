@@ -91,6 +91,20 @@ for (const f of ['pruebas.yml', 'guardia.yml', 'importador.yml', 'fotos-dominios
 t(/\bnpm ci\b/.test(leer('.github/workflows/pruebas.yml')) && /\bnpm ci\b/.test(leer('.github/workflows/guardia.yml')), 'pruebas.yml y guardia.yml instalan con «npm ci»');
 t(/verificar-vendor\.mjs/.test(leer('.github/workflows/pruebas.yml')), 'pruebas.yml comprueba que el MapLibre vendido es el de package.json');
 
+// v58.20 · el control semanal de las fotos (fotos-dominios.yml): solo lee, sin claves; si Wikipedia no contesta (salida 2) queda un aviso, no rojo,
+// y el tope de tiempo del script entra en el del flujo (si GitHub lo corta por tiempo, queda en rojo en lugar del aviso)
+{
+  const yml = leer('.github/workflows/fotos-dominios.yml');
+  t(/^permissions:\n  contents: read\n(?![ \t])/m.test(yml), 'fotos-dominios.yml: solo permiso de lectura (contents: read)');
+  t(!/secrets\./.test(yml), 'fotos-dominios.yml: no usa claves');
+  t(/^on:\n  schedule:\n    - cron: '[^']+'\n  workflow_dispatch:/m.test(yml), 'fotos-dominios.yml: corre una vez por semana y se puede lanzar a mano');
+  const paso = (/run: \|\n((?: {10}.*\n?)+)/.exec(yml) || [])[1] || '';
+  t(/set \+e/.test(paso) && /node scripts\/dev\/fotos-dominios\.mjs/.test(paso) && /if \[ "\$c" = 2 \]; then echo "::warning::[^"]+"; exit 0; fi/.test(paso) && /exit "\$c"\s*$/.test(paso), 'fotos-dominios.yml: la salida 2 (no concluyente) queda como aviso; 0 y 1 pasan tal cual', paso);
+  const min = +((/timeout-minutes:\s*(\d+)/.exec(yml) || [])[1] || 0);
+  const { PLAZO_MS } = await import('../../scripts/dev/fotos-dominios.mjs');
+  t(min > 0 && PLAZO_MS > 0 && PLAZO_MS + 2 * 60000 <= min * 60000, 'fotos-dominios.yml: el plazo del control, más 2 minutos de margen, entra en el tope del flujo', { min, PLAZO_MS });
+}
+
 // 2 · package-lock.json existe y coincide con package.json; MapLibre con versión exacta (la del archivo vendido)
 {
   const pkg = JSON.parse(leer('package.json'));
