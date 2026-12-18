@@ -42,6 +42,8 @@ Los paseos a pie nuevos no se escriben a mano con coordenadas: se arman con dato
 
 Cada paseo generado lleva dos formas del mismo recorrido: `traza` (el recorrido completo, que la app dibuja sin pedir nada a internet) y `path` (hasta 12 puntos de esa traza, que usa el planificador). Los kilómetros son el largo de la traza; los minutos, una estimación por fórmula.
 
+**Estado en la v58.21.** Tienen paseos generados 8 ciudades (23 paseos): Oslo (4), Florencia (4), Budapest (3), Atenas (3), Sevilla (3), Oporto (3), Dubrovnik (2) y Hallstatt (1). Los 72 paseos escritos a mano de las 11 ciudades del principio siguen igual (se revisan con este método más adelante, sin cambiar sus ids). En una ciudad que todavía no tiene paseos recomendados, la pestaña «Paseos a pie» lo dice y explica cómo armar uno propio. `tests/unit/paseos-datos.test.mjs` vuelve a controlar cada paseo publicado contra su registro (y prueba el control con copias rotas a propósito); `tests/unit/fixtures/etapa-5.json` declara los ids nuevos, así los de siempre conservan su huella.
+
 ## Qué hay de nuevo en la v58.8 («Carga por ciudad»: la app baja los datos de cada ciudad solo cuando los necesita)
 
 Etapa 0B del plan de las 250 ciudades; Franco aprobó el plan el 13/12/2026 (`APP_VERSION = '58.8'`). No agrega ciudades y no toca la base de datos, la función de Supabase ni el motor de armado. Lo que se ve en pantalla es lo mismo: cambia cómo llegan los datos, para que la app siga liviana cuando el catálogo pase de 63 a 250 ciudades.

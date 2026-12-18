@@ -2,7 +2,7 @@
 #   A · ciudad sin paseos (Belgrado): la pestaña lo dice y explica cómo armar uno propio; «Ir al mapa» solo en el celular.
 #   B · un paseo con traza (de prueba, metido al vuelo en el archivo de Belgrado): se dibuja con su traza, entero y partido en tramos por el motor,
 #       y NUNCA pide su ruta (las rutas están caídas en toda la prueba: se cuentan los pedidos). Control: un paseo de los de antes sí la pide.
-#   C · datos reales: Oslo tiene paseos, se abren, no piden ruta y el asistente deja incluirlos.   (se suma cuando los datos estén generados)
+#   C · datos reales: Oslo tiene paseos en las dos listas, se abren, se dibujan con su traza, no piden ruta, y el asistente deja incluirlos y arma el viaje con ellos.
 #   D · ?revisar no lista ni pide los paseos que traen su recorrido guardado.
 # El paseo de prueba pasa a 40 m de dos lugares reales de Belgrado (una mezquita y un museo), así el motor lo parte en tres tramos.
 import sys, json, re, glob, math; sys.path.insert(0, '/tmp/h8')
@@ -153,6 +153,58 @@ with sync_playwright() as p:
         chk(isinstance(linea, list) and len(linea) >= 2, 'B control: y mientras la ruta no llega se dibuja uniendo sus puntos', linea and len(linea))
         chk(noerr(errs), 'B control: sin errores de página', errs[:2])
         pg.context.close()
+
+    @sec('C · datos reales: los paseos de Oslo')
+    def _():
+        arch = glob.glob(REPO + '/docs/ciudades/oslo.*.js')
+        txt = open(arch[0], encoding='utf-8').read() if len(arch) == 1 else ''
+        reales = json.loads(txt[txt.index('=', txt.index(']=') + 1) + 1:].rstrip().rstrip(';'))['walks'] if txt else []
+        chk(len(reales) >= 3 and all(w['id'].startswith('w-oslo-') and len(w.get('traza') or []) >= 2 for w in reales), 'C: (control) el archivo de Oslo que se publica trae sus paseos, cada uno con su traza', [w.get('id') for w in reales])
+        cortos, largos = [w['id'] for w in reales if w['km'] < 2], [w['id'] for w in reales if w['km'] >= 2]
+        plano = lambda x: re.sub(r'\s+', ' ', x.replace('\u00a0', ' '))
+        for W, movil, donde in ((1280, False, 'computadora'), (390, True, 'celular')):
+            pg, errs = mk(b, W, mobile=movil)
+            pedidos = con_rutas_caidas(pg, parche=False)
+            setup(pg, 'oslo', '2027-01-19', '2027-01-21')
+            paseos(pg); t = cuerpo(pg)
+            chk('Todavía no hay paseos recomendados' not in t, f'C {donde}: la pestaña de Oslo ya no dice que no hay paseos', t[:200])
+            chk(cortos and largos and 'Paseos a pie cortos' in t and 'Paseos a pie largos' in t, f'C {donde}: Oslo tiene paseos en las dos listas (cortos y largos)', [cortos, largos, t[:200]])
+            filas = pg.evaluate("[...document.querySelectorAll('#pbody .li[data-id^=\"w-oslo-\"]')].map(e => e.dataset.id)")
+            chk(sorted(filas) == sorted(w['id'] for w in reales), f'C {donde}: la pestaña lista los {len(reales)} paseos de Oslo, una vez cada uno', filas)
+            pg.evaluate("App.filter('walkShort')"); pg.evaluate("App.filter('walkLong')"); pg.wait_for_timeout(600)      # «Ver en el mapa» en las dos listas
+            for w in reales:
+                linea = pg.evaluate(f"App._walkLine('{w['id']}')")
+                tz = w['traza']
+                chk(isinstance(linea, list) and len(linea) == len(tz) and linea[0] == [tz[0][1], tz[0][0]] and linea[-1] == [tz[-1][1], tz[-1][0]],
+                    f"C {donde}: {w['id']} se dibuja con su traza completa ({len(tz)} puntos)", None if not linea else [len(linea), len(tz)])
+                pg.evaluate(f"App.open('{w['id']}')"); pg.wait_for_selector('#modal.open'); pg.wait_for_timeout(250)
+                ficha = plano(pg.inner_text('#modal'))
+                chk(plano(w['name']) in ficha and 'Recorrido trazado sobre OpenStreetMap' in ficha and ('Referencia' in ficha) == bool(w.get('fuentes')),
+                    f"C {donde}: {w['id']} se abre: su nombre, de dónde sale el recorrido y sus referencias", ficha[:160] + ' … ' + ficha[-200:])
+                pg.evaluate("App.close()"); pg.wait_for_timeout(200)
+            pg.wait_for_timeout(900)
+            chk(not [n for n in pedidos if n >= 3], f'C {donde}: con las dos listas en el mapa y cada paseo abierto, NO se pidió ninguna ruta de paseo', pedidos)
+            # el asistente deja incluirlos (antes, en Oslo, la opción estaba apagada con «todavía no hay paseos»)
+            pedidos.clear()
+            pg.evaluate("window.__WZ_MS = 2500"); pg.evaluate("App.wizard()"); pg.wait_for_timeout(800)
+            tm = pg.inner_text('#modal')
+            chk('Incluir paseos a pie' in tm and not pg.is_disabled('#w_paseos') and 'todavía no hay paseos' not in tm.lower(), f'C {donde}: el asistente ofrece «Incluir paseos a pie» y se puede tildar', tm[:200])
+            pg.check('#w_paseos')
+            chk(pg.is_checked('#w_paseos') and not pg.is_disabled('#w_paseo'), f'C {donde}: al tildar se habilita el máximo de paseos por día')
+            pg.click('#exclbtn'); pg.wait_for_timeout(300)
+            tabs = pg.evaluate("[...document.querySelectorAll('#exclbox .mcat')].map(e => e.innerText.replace(/\\s+/g, ' ').trim())")
+            chk(any('Paseos a pie' in x for x in tabs), f'C {donde}: y en «Excluir» aparece la solapa de paseos', tabs)
+            if not movil:
+                # y arma el viaje con ellos, sin pedir la ruta de ningún paseo
+                pg.click('#wgo'); pg.wait_for_function("!document.getElementById('thinking')", timeout=90000); pg.wait_for_timeout(2500)
+                ids = [a['id'] for a in json.loads(pg.evaluate("localStorage.getItem('viajes-v4')"))['assign']]
+                puestos = [i for i in ids if i.startswith('w-oslo-')]
+                chk(len(ids) >= 6 and len(puestos) >= 1, 'C: el asistente arma el viaje de Oslo con al menos un paseo a pie nuevo', [len(ids), puestos])
+                dibujados = pg.evaluate("""() => App._plans.flatMap(q => q.sim.steps).filter(s => s.it.path).map(s => ({ id: s.it.id, n: (App._walkLine(s.it.id) || []).length }))""")
+                chk(dibujados and all(x['id'].split('~')[0].split('#')[0] in puestos and x['n'] >= 2 for x in dibujados), 'C: y cada paseo (o tramo de paseo) del itinerario tiene su línea para dibujar', dibujados)
+                chk(not [n for n in pedidos if n >= 3], 'C: armado el viaje, tampoco se pidió ninguna ruta de paseo', pedidos)
+            chk(noerr(errs), f'C {donde}: sin errores de página', errs[:2])
+            pg.context.close()
 
     @sec('D · ?revisar no pide los paseos con el recorrido guardado')
     def _():
