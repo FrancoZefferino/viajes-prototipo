@@ -1,0 +1,1134 @@
+{
+ "ciudad": "florencia",
+ "paseos": {
+  "w-florencia-duomo-pitti": {
+   "anclas": [
+    {
+     "ref": "osm:w637311394@0.297",
+     "nombre": "Piazza del Duomo",
+     "lat": 43.772718,
+     "lng": 11.255813,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w637311396@1",
+     "nombre": "Piazza San Giovanni",
+     "lat": 43.772893,
+     "lng": 11.25534,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w463282020@0.5",
+     "nombre": "Via dei Calzaiuoli",
+     "lat": 43.771539,
+     "lng": 11.255331,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q849846",
+     "nombre": "Plaza de la Señoría",
+     "lat": 43.76972,
+     "lng": 11.25556,
+     "distM": 11.2
+    },
+    {
+     "ref": "osm:w1188117817@1",
+     "nombre": "Piazzale degli Uffizi",
+     "lat": 43.769119,
+     "lng": 11.255872,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w773625353@0",
+     "nombre": "Piazzale degli Uffizi",
+     "lat": 43.767863,
+     "lng": 11.255292,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w893019532@0",
+     "nombre": "Via Por Santa Maria",
+     "lat": 43.768438,
+     "lng": 11.253455,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w24999532@0.5",
+     "nombre": "Ponte Vecchio",
+     "lat": 43.768016,
+     "lng": 11.253146,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w30030270@0.5",
+     "nombre": "Via dei Guicciardini",
+     "lat": 43.766943,
+     "lng": 11.251754,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w787858333@0.28",
+     "nombre": "Piazza dei Pitti",
+     "lat": 43.765266,
+     "lng": 11.249911,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q732511",
+     "nombre": "Baptisterio de San Juan",
+     "lat": 43.77306,
+     "lng": 11.255,
+     "distM": 33.2
+    },
+    {
+     "ref": "b:wd-Q191739",
+     "nombre": "Santa María del Fiore",
+     "lat": 43.77306,
+     "lng": 11.25694,
+     "distM": 98.3
+    },
+    {
+     "ref": "b:wd-Q1140023",
+     "nombre": "Campanario de Giotto",
+     "lat": 43.77281,
+     "lng": 11.25581,
+     "distM": 9.9
+    },
+    {
+     "ref": "b:wd-Q860816",
+     "nombre": "Iglesia de Orsanmichele",
+     "lat": 43.77071,
+     "lng": 11.25505,
+     "distM": 20
+    },
+    {
+     "ref": "b:wd-Q849846",
+     "nombre": "Plaza de la Señoría",
+     "lat": 43.76972,
+     "lng": 11.25556,
+     "distM": 11.2
+    },
+    {
+     "ref": "b:wd-Q271928",
+     "nombre": "Palazzo Vecchio",
+     "lat": 43.76944,
+     "lng": 11.25611,
+     "distM": 31.6
+    },
+    {
+     "ref": "b:wd-Q51252",
+     "nombre": "Galería Uffizi",
+     "lat": 43.76833,
+     "lng": 11.25528,
+     "distM": 17.5
+    },
+    {
+     "ref": "b:wd-Q208633",
+     "nombre": "Ponte Vecchio",
+     "lat": 43.76799,
+     "lng": 11.25319,
+     "distM": 4.8
+    },
+    {
+     "ref": "b:wd-Q29286",
+     "nombre": "Palacio Pitti",
+     "lat": 43.76515,
+     "lng": 11.25001,
+     "distM": 15.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Ponte Vecchio es el puente más antiguo sobre el Arno y el único de Florencia que sobrevivió a la Segunda Guerra Mundial; a nivel de calle es peatonal y lo bordean tiendas de orfebres",
+     "fuente": "wikivoyage:en:Florence"
+    },
+    {
+     "dato": "La iglesia más destacada es el Duomo, la catedral de Santa Maria del Fiore",
+     "fuente": "wikivoyage:en:Florence"
+    },
+    {
+     "dato": "Via dei Calzaiuoli es peatonal (highway=pedestrian)",
+     "fuente": "osm:w463282020"
+    },
+    {
+     "dato": "El Piazzale degli Uffizi es peatonal (highway=pedestrian)",
+     "fuente": "osm:w773625353"
+    },
+    {
+     "dato": "Via dei Guicciardini es peatonal (highway=pedestrian)",
+     "fuente": "osm:w30030270"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.338,
+    "puntos": 21,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 951,
+    "anclas": [
+     {
+      "ref": "osm:w637311394@0.297",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w637311396@1",
+      "distM": 0.3,
+      "km": 0.053
+     },
+     {
+      "ref": "osm:w463282020@0.5",
+      "distM": 0.2,
+      "km": 0.206
+     },
+     {
+      "ref": "b:wd-Q849846",
+      "distM": 11.2,
+      "km": 0.44
+     },
+     {
+      "ref": "osm:w1188117817@1",
+      "distM": 0.2,
+      "km": 0.533
+     },
+     {
+      "ref": "osm:w773625353@0",
+      "distM": 0.3,
+      "km": 0.679
+     },
+     {
+      "ref": "osm:w893019532@0",
+      "distM": 0.2,
+      "km": 0.856
+     },
+     {
+      "ref": "osm:w24999532@0.5",
+      "distM": 0.4,
+      "km": 0.909
+     },
+     {
+      "ref": "osm:w30030270@0.5",
+      "distM": 0.7,
+      "km": 1.077
+     },
+     {
+      "ref": "osm:w787858333@0.28",
+      "distM": 0.4,
+      "km": 1.338
+     }
+    ],
+    "sepMaxKm": 0.237,
+    "rodeo": 1.161,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q732511",
+      "nombre": "Baptisterio de San Juan",
+      "distM": 33.2
+     },
+     {
+      "ref": "b:wd-Q191739",
+      "nombre": "Santa María del Fiore",
+      "distM": 98.3
+     },
+     {
+      "ref": "b:wd-Q1140023",
+      "nombre": "Campanario de Giotto",
+      "distM": 9.9
+     },
+     {
+      "ref": "b:wd-Q860816",
+      "nombre": "Iglesia de Orsanmichele",
+      "distM": 20
+     },
+     {
+      "ref": "b:wd-Q849846",
+      "nombre": "Plaza de la Señoría",
+      "distM": 11.2
+     },
+     {
+      "ref": "b:wd-Q271928",
+      "nombre": "Palazzo Vecchio",
+      "distM": 31.6
+     },
+     {
+      "ref": "b:wd-Q51252",
+      "nombre": "Galería Uffizi",
+      "distM": 17.5
+     },
+     {
+      "ref": "b:wd-Q208633",
+      "nombre": "Ponte Vecchio",
+      "distM": 4.8
+     },
+     {
+      "ref": "b:wd-Q29286",
+      "nombre": "Palacio Pitti",
+      "distM": 15.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.017
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "fc752d9e25348c4664e2a5cbe6271376ada1fb941a8d328e55066403ef982716",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/11.255813,43.772718;11.25534,43.772893;11.255331,43.771539;11.25556,43.76972;11.255872,43.769119;11.255292,43.767863;11.253455,43.768438;11.253146,43.768016;11.251754,43.766943;11.249911,43.765266?overview=full&geometries=geojson",
+    "cuando": "2026-12-18T18:52:24.426Z",
+    "distanciaM": 1360.3
+   }
+  },
+  "w-florencia-san-miniato": {
+   "anclas": [
+    {
+     "ref": "osm:w118807859@0.511",
+     "nombre": "Ponte alle Grazie",
+     "lat": 43.766208,
+     "lng": 11.258737,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w49137076@0.828",
+     "nombre": "Lungarno Serristori",
+     "lat": 43.765466,
+     "lng": 11.258594,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w24880693@0.84",
+     "nombre": "Piazza Nicola Demidoff",
+     "lat": 43.765203,
+     "lng": 11.260762,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w706139034@0.836",
+     "nombre": "Via dell'Olmo",
+     "lat": 43.764515,
+     "lng": 11.260907,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w30030780@0.5",
+     "nombre": "Via di San Niccolò",
+     "lat": 43.764219,
+     "lng": 11.261896,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w24967618@0.477",
+     "nombre": "Piazza Giuseppe Poggi",
+     "lat": 43.764659,
+     "lng": 11.264422,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w43285352@0.5",
+     "nombre": "Rampe Giuseppe Poggi",
+     "lat": 43.76431,
+     "lng": 11.264534,
+     "distM": 3.2
+    },
+    {
+     "ref": "osm:w171854420@0.875",
+     "nombre": "Rampe Giuseppe Poggi",
+     "lat": 43.763989,
+     "lng": 11.265682,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w43285349@0",
+     "nombre": "Viale Giuseppe Poggi",
+     "lat": 43.763447,
+     "lng": 11.264183,
+     "distM": 2.2
+    },
+    {
+     "ref": "osm:w233265213@0",
+     "nombre": "Piazzale Michelangelo",
+     "lat": 43.763098,
+     "lng": 11.265118,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w158183860@0.449",
+     "nombre": "Piazzale Michelangiolo",
+     "lat": 43.762373,
+     "lng": 11.264353,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w226115072@0.5",
+     "nombre": "Via di San Salvatore al Monte",
+     "lat": 43.761328,
+     "lng": 11.264727,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w30806116@1",
+     "nombre": "Via delle Porte Sante",
+     "lat": 43.760058,
+     "lng": 11.265549,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q844337",
+     "nombre": "Basílica de San Miniato al Monte",
+     "lat": 43.75944,
+     "lng": 11.265,
+     "distM": 18.9
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2517000",
+     "nombre": "Ponte alle Grazie",
+     "lat": 43.76621,
+     "lng": 11.25873,
+     "distM": 0.8
+    },
+    {
+     "ref": "b:wd-Q3908806",
+     "nombre": "Porta San Niccolò",
+     "lat": 43.76464,
+     "lng": 11.26449,
+     "distM": 6
+    },
+    {
+     "ref": "b:wd-Q1348158",
+     "nombre": "Piazzale Michelangelo",
+     "lat": 43.76292,
+     "lng": 11.26516,
+     "distM": 3.2
+    },
+    {
+     "ref": "b:wd-Q844337",
+     "nombre": "Basílica de San Miniato al Monte",
+     "lat": 43.75944,
+     "lng": 11.265,
+     "distM": 18.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El panorama clásico de la ciudad es el del Piazzale Michelangelo, en la ladera al sur del río, y el de San Miniato al Monte, un poco más arriba; todos los buses turísticos paran ahí y se llena",
+     "fuente": "wikivoyage:en:Florence"
+    },
+    {
+     "dato": "Se recomienda subir al mirador del Piazzale Michelangelo poco antes del atardecer para ver la puesta de sol sobre el Arno",
+     "fuente": "wikivoyage:es:Florencia"
+    },
+    {
+     "dato": "San Miniato al Monte es una obra del románico",
+     "fuente": "wikivoyage:es:Florencia"
+    },
+    {
+     "dato": "Las Rampe Giuseppe Poggi son peatonales (highway=pedestrian)",
+     "fuente": "osm:w43285352"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.734,
+    "puntos": 52,
+    "resumen": 12,
+    "minutos": 45,
+    "retroceso": 0,
+    "extremosM": 884,
+    "anclas": [
+     {
+      "ref": "osm:w118807859@0.511",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w49137076@0.828",
+      "distM": 0.4,
+      "km": 0.1
+     },
+     {
+      "ref": "osm:w24880693@0.84",
+      "distM": 0.3,
+      "km": 0.281
+     },
+     {
+      "ref": "osm:w706139034@0.836",
+      "distM": 0.2,
+      "km": 0.384
+     },
+     {
+      "ref": "osm:w30030780@0.5",
+      "distM": 0.4,
+      "km": 0.48
+     },
+     {
+      "ref": "osm:w24967618@0.477",
+      "distM": 0.2,
+      "km": 0.703
+     },
+     {
+      "ref": "osm:w43285352@0.5",
+      "distM": 3.2,
+      "km": 0.753
+     },
+     {
+      "ref": "osm:w171854420@0.875",
+      "distM": 0.2,
+      "km": 0.932
+     },
+     {
+      "ref": "osm:w43285349@0",
+      "distM": 2.2,
+      "km": 1.086
+     },
+     {
+      "ref": "osm:w233265213@0",
+      "distM": 0.8,
+      "km": 1.175
+     },
+     {
+      "ref": "osm:w158183860@0.449",
+      "distM": 0.4,
+      "km": 1.342
+     },
+     {
+      "ref": "osm:w226115072@0.5",
+      "distM": 0.1,
+      "km": 1.474
+     },
+     {
+      "ref": "osm:w30806116@1",
+      "distM": 0,
+      "km": 1.651
+     },
+     {
+      "ref": "b:wd-Q844337",
+      "distM": 18.9,
+      "km": 1.734
+     }
+    ],
+    "sepMaxKm": 0.209,
+    "rodeo": 1.195,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2517000",
+      "nombre": "Ponte alle Grazie",
+      "distM": 0.8
+     },
+     {
+      "ref": "b:wd-Q3908806",
+      "nombre": "Porta San Niccolò",
+      "distM": 6
+     },
+     {
+      "ref": "b:wd-Q1348158",
+      "nombre": "Piazzale Michelangelo",
+      "distM": 3.2
+     },
+     {
+      "ref": "b:wd-Q844337",
+      "nombre": "Basílica de San Miniato al Monte",
+      "distM": 18.9
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.016
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "07b4973a71fc757f106dc417b7d9cb812623c8592d0fd4d9f46f7ed09e4f042e",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/11.258737,43.766208;11.258594,43.765466;11.260762,43.765203;11.260907,43.764515;11.261896,43.764219;11.264422,43.764659;11.264534,43.76431;11.265682,43.763989;11.264183,43.763447;11.265118,43.763098;11.264353,43.762373;11.264727,43.761328;11.265549,43.760058;11.265,43.75944?overview=full&geometries=geojson",
+    "cuando": "2026-12-18T18:52:25.686Z",
+    "distanciaM": 1762
+   }
+  },
+  "w-florencia-san-lorenzo-annunziata": {
+   "anclas": [
+    {
+     "ref": "osm:w619531295@1",
+     "nombre": "Piazza Madonna degli Aldobrandini",
+     "lat": 43.774709,
+     "lng": 11.252864,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w595450255@1",
+     "nombre": "Piazza San Lorenzo",
+     "lat": 43.775497,
+     "lng": 11.253609,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w595450255@0.403",
+     "nombre": "Piazza San Lorenzo",
+     "lat": 43.775207,
+     "lng": 11.254513,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w24550706@0.423",
+     "nombre": "Via dei Gori",
+     "lat": 43.774908,
+     "lng": 11.255474,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w23701907@0.213",
+     "nombre": "Via Camillo Cavour",
+     "lat": 43.77543,
+     "lng": 11.256304,
+     "distM": 2.2
+    },
+    {
+     "ref": "osm:w23701907@0.853",
+     "nombre": "Via Camillo Cavour",
+     "lat": 43.777322,
+     "lng": 11.257762,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w773811574@0.395",
+     "nombre": "Piazza San Marco",
+     "lat": 43.777628,
+     "lng": 11.258509,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w39351083@0.44",
+     "nombre": "Via Ricasoli",
+     "lat": 43.776905,
+     "lng": 11.258632,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w119417141@0.113",
+     "nombre": "Via degli Alfani",
+     "lat": 43.77628,
+     "lng": 11.258379,
+     "distM": 2
+    },
+    {
+     "ref": "osm:w24551271@0.918",
+     "nombre": "Via dei Servi",
+     "lat": 43.775605,
+     "lng": 11.259607,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w113005151@1",
+     "nombre": "Piazza della Santissima Annunziata",
+     "lat": 43.776239,
+     "lng": 11.260359,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w461736844@0.714",
+     "nombre": "Piazza della Santissima Annunziata",
+     "lat": 43.776744,
+     "lng": 11.260862,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1357573",
+     "nombre": "Capilla de los Médici",
+     "lat": 43.7752,
+     "lng": 11.25312,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q573881",
+     "nombre": "Basílica de San Lorenzo de Florencia",
+     "lat": 43.775,
+     "lng": 11.25389,
+     "distM": 41.7
+    },
+    {
+     "ref": "b:wd-Q911047",
+     "nombre": "Palacio Medici Riccardi",
+     "lat": 43.77529,
+     "lng": 11.25599,
+     "distM": 16.8
+    },
+    {
+     "ref": "b:wd-Q3382259",
+     "nombre": "Piazza San Marco",
+     "lat": 43.7779,
+     "lng": 11.2587,
+     "distM": 33.3
+    },
+    {
+     "ref": "b:wd-Q13453137",
+     "nombre": "Museo Nacional de San Marcos",
+     "lat": 43.7782,
+     "lng": 11.25933,
+     "distM": 86.5
+    },
+    {
+     "ref": "b:wd-Q10855544",
+     "nombre": "Galería de la Academia de Florencia",
+     "lat": 43.77694,
+     "lng": 11.25889,
+     "distM": 15.7
+    },
+    {
+     "ref": "b:wd-Q866192",
+     "nombre": "Piazza della Santissima Annunziata",
+     "lat": 43.7764,
+     "lng": 11.2607,
+     "distM": 8.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La fachada de San Lorenzo nunca se terminó; rodeando la iglesia por detrás está la entrada aparte de las Capillas de los Médici, y en la sacristía chica hay esculturas de Miguel Ángel",
+     "fuente": "wikivoyage:en:Florence"
+    },
+    {
+     "dato": "El convento de San Marco guarda frescos de Fra Angelico y de su taller",
+     "fuente": "wikivoyage:en:Florence"
+    },
+    {
+     "dato": "En el antiguo convento de San Marco el museo conserva la mejor colección de obras de Fra Angelico",
+     "fuente": "wikivoyage:es:Florencia"
+    },
+    {
+     "dato": "La Galleria dell'Accademia está en Via Ricasoli y tiene el David original de Miguel Ángel; el de la Piazza della Signoria es una copia",
+     "fuente": "wikivoyage:en:Florence"
+    },
+    {
+     "dato": "El tramo de Via Camillo Cavour junto al Palacio Medici Riccardi es peatonal (highway=pedestrian)",
+     "fuente": "osm:w23701907"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.235,
+    "puntos": 14,
+    "resumen": 11,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 681,
+    "anclas": [
+     {
+      "ref": "osm:w619531295@1",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w595450255@1",
+      "distM": 0.2,
+      "km": 0.124
+     },
+     {
+      "ref": "osm:w595450255@0.403",
+      "distM": 0.7,
+      "km": 0.203
+     },
+     {
+      "ref": "osm:w24550706@0.423",
+      "distM": 0.1,
+      "km": 0.287
+     },
+     {
+      "ref": "osm:w23701907@0.213",
+      "distM": 2.2,
+      "km": 0.4
+     },
+     {
+      "ref": "osm:w23701907@0.853",
+      "distM": 0.5,
+      "km": 0.64
+     },
+     {
+      "ref": "osm:w773811574@0.395",
+      "distM": 0.4,
+      "km": 0.734
+     },
+     {
+      "ref": "osm:w39351083@0.44",
+      "distM": 0.7,
+      "km": 0.847
+     },
+     {
+      "ref": "osm:w119417141@0.113",
+      "distM": 2,
+      "km": 0.929
+     },
+     {
+      "ref": "osm:w24551271@0.918",
+      "distM": 0.4,
+      "km": 1.067
+     },
+     {
+      "ref": "osm:w113005151@1",
+      "distM": 0.3,
+      "km": 1.16
+     },
+     {
+      "ref": "osm:w461736844@0.714",
+      "distM": 0.5,
+      "km": 1.235
+     }
+    ],
+    "sepMaxKm": 0.24,
+    "rodeo": 1,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1357573",
+      "nombre": "Capilla de los Médici",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q573881",
+      "nombre": "Basílica de San Lorenzo de Florencia",
+      "distM": 41.7
+     },
+     {
+      "ref": "b:wd-Q911047",
+      "nombre": "Palacio Medici Riccardi",
+      "distM": 16.8
+     },
+     {
+      "ref": "b:wd-Q3382259",
+      "nombre": "Piazza San Marco",
+      "distM": 33.3
+     },
+     {
+      "ref": "b:wd-Q13453137",
+      "nombre": "Museo Nacional de San Marcos",
+      "distM": 86.5
+     },
+     {
+      "ref": "b:wd-Q10855544",
+      "nombre": "Galería de la Academia de Florencia",
+      "distM": 15.7
+     },
+     {
+      "ref": "b:wd-Q866192",
+      "nombre": "Piazza della Santissima Annunziata",
+      "distM": 8.9
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.014
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "0ec299788a6f4839054614a983f12eff07485aabbbdca681e5368dc0150e79e1",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/11.252864,43.774709;11.253609,43.775497;11.254513,43.775207;11.255474,43.774908;11.256304,43.77543;11.257762,43.777322;11.258509,43.777628;11.258632,43.776905;11.258379,43.77628;11.259607,43.775605;11.260359,43.776239;11.260862,43.776744?overview=full&geometries=geojson",
+    "cuando": "2026-12-18T18:52:26.946Z",
+    "distanciaM": 1252.5
+   }
+  },
+  "w-florencia-tornabuoni-oltrarno": {
+   "anclas": [
+    {
+     "ref": "osm:w690244703@0.559",
+     "nombre": "Piazza di Santa Maria Novella",
+     "lat": 43.774024,
+     "lng": 11.249319,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w24714937@0",
+     "nombre": "Via delle Belle Donne",
+     "lat": 43.773583,
+     "lng": 11.250144,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w24714939@0.482",
+     "nombre": "Via del Trebbio",
+     "lat": 43.772936,
+     "lng": 11.250922,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w38605304@0.39",
+     "nombre": "Piazza degli Antinori",
+     "lat": 43.772425,
+     "lng": 11.251351,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w759622247@0.023",
+     "nombre": "Via dei Tornabuoni",
+     "lat": 43.771525,
+     "lng": 11.25136,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w843937617@0.167",
+     "nombre": "Via dei Tornabuoni",
+     "lat": 43.769955,
+     "lng": 11.251043,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w158020282@0.696",
+     "nombre": "Via Maggio",
+     "lat": 43.767296,
+     "lng": 11.249272,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w24785445@0.167",
+     "nombre": "Via dei Michelozzi",
+     "lat": 43.766577,
+     "lng": 11.248741,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w673221323@0.455",
+     "nombre": "Piazza di Santo Spirito",
+     "lat": 43.766794,
+     "lng": 11.247713,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w673221323@0",
+     "nombre": "Piazza di Santo Spirito",
+     "lat": 43.766512,
+     "lng": 11.246913,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w24985320@0.385",
+     "nombre": "Via Sant'Agostino",
+     "lat": 43.767233,
+     "lng": 11.246145,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w8241794@0.559",
+     "nombre": "Via Santa Monaca",
+     "lat": 43.768044,
+     "lng": 11.24496,
+     "distM": 2.3
+    },
+    {
+     "ref": "osm:w354964377@0.418",
+     "nombre": "Piazza del Carmine",
+     "lat": 43.768444,
+     "lng": 11.243892,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q51175",
+     "nombre": "Iglesia de Santa María Novella",
+     "lat": 43.7743,
+     "lng": 11.24937,
+     "distM": 31.2
+    },
+    {
+     "ref": "b:wd-Q3889546",
+     "nombre": "Palacio Antinori",
+     "lat": 43.77282,
+     "lng": 11.25113,
+     "distM": 10.1
+    },
+    {
+     "ref": "b:wd-Q521619",
+     "nombre": "Palacio Strozzi",
+     "lat": 43.7713,
+     "lng": 11.25239,
+     "distM": 82.5
+    },
+    {
+     "ref": "b:wd-Q3902327",
+     "nombre": "Piazza Santa Trinita",
+     "lat": 43.77008,
+     "lng": 11.25124,
+     "distM": 7.5
+    },
+    {
+     "ref": "b:wd-Q545578",
+     "nombre": "Puente Santa Trinidad",
+     "lat": 43.76889,
+     "lng": 11.25028,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q1519975",
+     "nombre": "Basílica del Santo Spirito",
+     "lat": 43.76722,
+     "lng": 11.24778,
+     "distM": 33.5
+    },
+    {
+     "ref": "b:wd-Q1042634",
+     "nombre": "Iglesia de Santa María del Carmine",
+     "lat": 43.76778,
+     "lng": 11.24361,
+     "distM": 76.4
+    },
+    {
+     "ref": "b:wd-Q1996075",
+     "nombre": "Capilla Brancacci",
+     "lat": 43.76777,
+     "lng": 11.2437,
+     "distM": 73.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Via Tornabuoni y Via Maggio están entre las grandes calles de compras de la ciudad",
+     "fuente": "wikivoyage:en:Florence"
+    },
+    {
+     "dato": "El Oltrarno es la «orilla izquierda» de Florencia, hogar de generaciones de artesanos; se llega cruzando el Ponte Vecchio o el Ponte Santa Trinita, y ahí están varios de los mejores restaurantes",
+     "fuente": "wikivoyage:en:Florence"
+    },
+    {
+     "dato": "En el Oltrarno todavía se respira, entre sus tiendas de artesanías centenarias, el ambiente de la Florencia del pasado",
+     "fuente": "wikivoyage:es:Florencia"
+    },
+    {
+     "dato": "En Santa Maria del Carmine están los frescos de Masaccio, Lippi y Masolino de la Capilla Brancacci",
+     "fuente": "wikivoyage:en:Florence"
+    },
+    {
+     "dato": "El tramo de Via dei Tornabuoni junto a la Piazza degli Antinori es peatonal (highway=pedestrian)",
+     "fuente": "osm:w759622247"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.55,
+    "puntos": 30,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 756,
+    "anclas": [
+     {
+      "ref": "osm:w690244703@0.559",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w24714937@0",
+      "distM": 0.5,
+      "km": 0.116
+     },
+     {
+      "ref": "osm:w24714939@0.482",
+      "distM": 1.4,
+      "km": 0.222
+     },
+     {
+      "ref": "osm:w38605304@0.39",
+      "distM": 0,
+      "km": 0.314
+     },
+     {
+      "ref": "osm:w759622247@0.023",
+      "distM": 0.1,
+      "km": 0.414
+     },
+     {
+      "ref": "osm:w843937617@0.167",
+      "distM": 0.8,
+      "km": 0.593
+     },
+     {
+      "ref": "osm:w158020282@0.696",
+      "distM": 0.2,
+      "km": 0.927
+     },
+     {
+      "ref": "osm:w24785445@0.167",
+      "distM": 1.1,
+      "km": 1.023
+     },
+     {
+      "ref": "osm:w673221323@0.455",
+      "distM": 0.1,
+      "km": 1.122
+     },
+     {
+      "ref": "osm:w673221323@0",
+      "distM": 0,
+      "km": 1.202
+     },
+     {
+      "ref": "osm:w24985320@0.385",
+      "distM": 0,
+      "km": 1.312
+     },
+     {
+      "ref": "osm:w8241794@0.559",
+      "distM": 2.3,
+      "km": 1.447
+     },
+     {
+      "ref": "osm:w354964377@0.418",
+      "distM": 0.5,
+      "km": 1.55
+     }
+    ],
+    "sepMaxKm": 0.327,
+    "rodeo": 1.025,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q51175",
+      "nombre": "Iglesia de Santa María Novella",
+      "distM": 31.2
+     },
+     {
+      "ref": "b:wd-Q3889546",
+      "nombre": "Palacio Antinori",
+      "distM": 10.1
+     },
+     {
+      "ref": "b:wd-Q521619",
+      "nombre": "Palacio Strozzi",
+      "distM": 82.5
+     },
+     {
+      "ref": "b:wd-Q3902327",
+      "nombre": "Piazza Santa Trinita",
+      "distM": 7.5
+     },
+     {
+      "ref": "b:wd-Q545578",
+      "nombre": "Puente Santa Trinidad",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-Q1519975",
+      "nombre": "Basílica del Santo Spirito",
+      "distM": 33.5
+     },
+     {
+      "ref": "b:wd-Q1042634",
+      "nombre": "Iglesia de Santa María del Carmine",
+      "distM": 76.4
+     },
+     {
+      "ref": "b:wd-Q1996075",
+      "nombre": "Capilla Brancacci",
+      "distM": 73.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.021
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "14a0b06649938bb8e7939a5175be31846ab214fe38a88d00aed33c4bb14be5f2",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/11.249319,43.774024;11.250144,43.773583;11.250922,43.772936;11.251351,43.772425;11.25136,43.771525;11.251043,43.769955;11.249272,43.767296;11.248741,43.766577;11.247713,43.766794;11.246913,43.766512;11.246145,43.767233;11.24496,43.768044;11.243892,43.768444?overview=full&geometries=geojson",
+    "cuando": "2026-12-18T18:52:28.210Z",
+    "distanciaM": 1583.4
+   }
+  }
+ },
+ "descartados": {}
+}

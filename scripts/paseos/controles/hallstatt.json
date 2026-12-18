@@ -1,0 +1,170 @@
+{
+ "ciudad": "hallstatt",
+ "paseos": {
+  "w-hallstatt-orilla-del-lago": {
+   "anclas": [
+    {
+     "ref": "osm:w514738038@0.135",
+     "nombre": "Seestraße",
+     "lat": 47.557164,
+     "lng": 13.647123,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w128792120@0.5",
+     "nombre": "Seestraße",
+     "lat": 47.55937,
+     "lng": 13.647428,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w27662321@0.915",
+     "nombre": "Marktplatz",
+     "lat": 47.562431,
+     "lng": 13.649449,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w102017547@0.736",
+     "nombre": "Gosaumühlstraße",
+     "lat": 47.564604,
+     "lng": 13.649937,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-osmn8754248059",
+     "nombre": "Franz Josef I",
+     "lat": 47.55718,
+     "lng": 13.64731,
+     "distM": 14.4
+    },
+    {
+     "ref": "b:wd-Q16334458",
+     "nombre": "Museum Hallstatt",
+     "lat": 47.5619,
+     "lng": 13.649,
+     "distM": 21.8
+    },
+    {
+     "ref": "b:wd-osmn1493026407",
+     "nombre": "Dreifaltikgeitssäule",
+     "lat": 47.56242,
+     "lng": 13.64935,
+     "distM": 7.4
+    },
+    {
+     "ref": "b:wd-Q19796924",
+     "nombre": "Evangelische Pfarrkirche Hallstatt",
+     "lat": 47.56271,
+     "lng": 13.64953,
+     "distM": 16.9
+    },
+    {
+     "ref": "osm:n4844412062",
+     "nombre": "(sin nombre: tourism=viewpoint)",
+     "lat": 47.564594,
+     "lng": 13.649947,
+     "distM": 0.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El centro de Hallstatt es solo para peatones y buses, y se cruza a pie de una punta a la otra; los buses paran en Lahn",
+     "fuente": "wikivoyage:en:Hallstatt"
+    },
+    {
+     "dato": "El mirador de Hallstatt, a orillas del lago, permite sacar la foto de postal con el pueblo, el lago y las montañas",
+     "fuente": "wikivoyage:en:Hallstatt"
+    },
+    {
+     "dato": "Al sur hay un mirador en una isla a la que se llega por un puente de madera: suele estar tranquilo y es bueno para ver las montañas",
+     "fuente": "wikivoyage:en:Hallstatt"
+    },
+    {
+     "dato": "Hay un mirador sobre la Gosaumühlstraße (tourism=viewpoint)",
+     "fuente": "osm:n4844412062"
+    },
+    {
+     "dato": "La Seestraße es una calle de convivencia junto al lago (highway=living_street)",
+     "fuente": "osm:w128792120"
+    },
+    {
+     "dato": "El monumento a Francisco José I está en Lahn (historic=memorial)",
+     "fuente": "osm:n8754248059"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.93,
+    "puntos": 16,
+    "resumen": 9,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 849,
+    "anclas": [
+     {
+      "ref": "osm:w514738038@0.135",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w128792120@0.5",
+      "distM": 1.1,
+      "km": 0.256
+     },
+     {
+      "ref": "osm:w27662321@0.915",
+      "distM": 0,
+      "km": 0.656
+     },
+     {
+      "ref": "osm:w102017547@0.736",
+      "distM": 0.5,
+      "km": 0.93
+     }
+    ],
+    "sepMaxKm": 0.371,
+    "rodeo": 1.13,
+    "nombrados": [
+     {
+      "ref": "b:wd-osmn8754248059",
+      "nombre": "Franz Josef I",
+      "distM": 14.4
+     },
+     {
+      "ref": "b:wd-Q16334458",
+      "nombre": "Museum Hallstatt",
+      "distM": 21.8
+     },
+     {
+      "ref": "b:wd-osmn1493026407",
+      "nombre": "Dreifaltikgeitssäule",
+      "distM": 7.4
+     },
+     {
+      "ref": "b:wd-Q19796924",
+      "nombre": "Evangelische Pfarrkirche Hallstatt",
+      "distM": 16.9
+     },
+     {
+      "ref": "osm:n4844412062",
+      "nombre": "(sin nombre: tourism=viewpoint)",
+      "distM": 0.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.011
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "8c0abe021c88cf4da1da3afd5d90d7fc3c7f6191f1beac437c26858bf48b017a",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/13.647123,47.557164;13.647428,47.55937;13.649449,47.562431;13.649937,47.564604?overview=full&geometries=geojson",
+    "cuando": "2026-12-18T18:52:23.142Z",
+    "distanciaM": 940.5
+   }
+  }
+ },
+ "descartados": {}
+}

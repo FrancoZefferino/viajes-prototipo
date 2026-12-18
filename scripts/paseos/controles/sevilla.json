@@ -1,0 +1,1024 @@
+{
+ "ciudad": "sevilla",
+ "paseos": {
+  "w-sevilla-catedral-plaza-de-espana": {
+   "anclas": [
+    {
+     "ref": "osm:w760265075@0.204",
+     "nombre": "Plaza Nueva",
+     "lat": 37.388471,
+     "lng": -5.995563,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w331354698@0.5",
+     "nombre": "Avenida de la Constitución",
+     "lat": 37.387359,
+     "lng": -5.994248,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w37379053@0.5",
+     "nombre": "Calle Alemanes",
+     "lat": 37.386769,
+     "lng": -5.992898,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w761673864@0.15",
+     "nombre": "Plaza Virgen de los Reyes",
+     "lat": 37.386124,
+     "lng": -5.992322,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w1422425641@0.5",
+     "nombre": "Plaza del Triunfo",
+     "lat": 37.384956,
+     "lng": -5.992098,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w274760341@0.5",
+     "nombre": "Patio de Banderas",
+     "lat": 37.384661,
+     "lng": -5.991395,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w67377799@0.5",
+     "nombre": "Calle Judería",
+     "lat": 37.384214,
+     "lng": -5.990536,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1353973516@0.5",
+     "nombre": "Plaza de Doña Elvira",
+     "lat": 37.384684,
+     "lng": -5.990558,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w1422425639@0.5",
+     "nombre": "Plaza de los Venerables",
+     "lat": 37.385029,
+     "lng": -5.989793,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w1422425635@0.5",
+     "nombre": "Plaza Alfaro",
+     "lat": 37.384808,
+     "lng": -5.988726,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w28113943@0.5",
+     "nombre": "Paseo de Catalina de Ribera",
+     "lat": 37.383442,
+     "lng": -5.988232,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w28113943@0.05",
+     "nombre": "Paseo de Catalina de Ribera",
+     "lat": 37.381679,
+     "lng": -5.989242,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w871756766@0.5",
+     "nombre": "Avenida Isabel la Católica",
+     "lat": 37.377493,
+     "lng": -5.988334,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w871756764@0.471",
+     "nombre": "Glorieta Aníbal González",
+     "lat": 37.37678,
+     "lng": -5.98767,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q956018",
+     "nombre": "Plaza de España",
+     "lat": 37.37708,
+     "lng": -5.9869,
+     "distM": 12.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q5518485",
+     "nombre": "Plaza Nueva",
+     "lat": 37.38847,
+     "lng": -5.99558,
+     "distM": 1.8
+    },
+    {
+     "ref": "b:wd-Q231606",
+     "nombre": "Catedral de Santa María de la Sede de Sevilla",
+     "lat": 37.38574,
+     "lng": -5.9931,
+     "distM": 74.3
+    },
+    {
+     "ref": "b:wd-Q834479",
+     "nombre": "Giralda",
+     "lat": 37.38614,
+     "lng": -5.99238,
+     "distM": 4.5
+    },
+    {
+     "ref": "b:wd-Q3906571",
+     "nombre": "Plaza del Triunfo",
+     "lat": 37.38503,
+     "lng": -5.99237,
+     "distM": 25.1
+    },
+    {
+     "ref": "b:wd-Q477051",
+     "nombre": "Archivo General de Indias",
+     "lat": 37.38478,
+     "lng": -5.99308,
+     "distM": 88.9
+    },
+    {
+     "ref": "b:wd-Q498261",
+     "nombre": "Reales Alcázares",
+     "lat": 37.38443,
+     "lng": -5.99119,
+     "distM": 9.3
+    },
+    {
+     "ref": "wd:Q2421643",
+     "nombre": "Barrio de Santa Cruz",
+     "lat": 37.385,
+     "lng": -5.99028,
+     "distM": 17
+    },
+    {
+     "ref": "b:wd-Q3162660",
+     "nombre": "Paseo de Catalina de Ribera y Jardines de Murillo",
+     "lat": 37.38346,
+     "lng": -5.98791,
+     "distM": 25.3
+    },
+    {
+     "ref": "b:wd-Q956018",
+     "nombre": "Plaza de España",
+     "lat": 37.37708,
+     "lng": -5.9869,
+     "distM": 12.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Catedral de Sevilla es la catedral gótica más grande del mundo; se construyó en el siglo XV sobre la antigua mezquita de la ciudad",
+     "fuente": "wikivoyage:es:Sevilla"
+    },
+    {
+     "dato": "La Giralda es el minarete de la antigua mezquita, que hoy es el campanario de la catedral",
+     "fuente": "wikivoyage:en:Seville"
+    },
+    {
+     "dato": "El Archivo General de Indias es un edificio renacentista, Patrimonio de la Humanidad, junto al Alcázar; al Real Alcázar se entra desde la plaza del Triunfo",
+     "fuente": "wikivoyage:en:Seville"
+    },
+    {
+     "dato": "El barrio de Santa Cruz es el antiguo barrio judío, en las proximidades de la catedral, con muros cubiertos de flores",
+     "fuente": "wikivoyage:es:Sevilla"
+    },
+    {
+     "dato": "La Plaza de España es el monumento principal de la Exposición Iberoamericana de 1929; se pueden subir las escaleras y ver la plaza desde cierta altura",
+     "fuente": "wikivoyage:es:Sevilla"
+    },
+    {
+     "dato": "El semicírculo de la Plaza de España tiene pequeños mapas de cerámica de cada región de España",
+     "fuente": "wikivoyage:en:Seville"
+    },
+    {
+     "dato": "El Paseo de Catalina de Ribera y los Jardines de Murillo son un bien de interés cultural",
+     "fuente": "wikidata:Q3162660"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.386,
+    "puntos": 46,
+    "resumen": 12,
+    "minutos": 60,
+    "retroceso": 0,
+    "extremosM": 1486,
+    "anclas": [
+     {
+      "ref": "osm:w760265075@0.204",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w331354698@0.5",
+      "distM": 0.6,
+      "km": 0.214
+     },
+     {
+      "ref": "osm:w37379053@0.5",
+      "distM": 0.6,
+      "km": 0.405
+     },
+     {
+      "ref": "osm:w761673864@0.15",
+      "distM": 0.3,
+      "km": 0.511
+     },
+     {
+      "ref": "osm:w1422425641@0.5",
+      "distM": 0.5,
+      "km": 0.678
+     },
+     {
+      "ref": "osm:w274760341@0.5",
+      "distM": 0.2,
+      "km": 0.771
+     },
+     {
+      "ref": "osm:w67377799@0.5",
+      "distM": 0.1,
+      "km": 0.889
+     },
+     {
+      "ref": "osm:w1353973516@0.5",
+      "distM": 0.2,
+      "km": 0.951
+     },
+     {
+      "ref": "osm:w1422425639@0.5",
+      "distM": 0,
+      "km": 1.029
+     },
+     {
+      "ref": "osm:w1422425635@0.5",
+      "distM": 1.4,
+      "km": 1.178
+     },
+     {
+      "ref": "osm:w28113943@0.5",
+      "distM": 0.2,
+      "km": 1.362
+     },
+     {
+      "ref": "osm:w28113943@0.05",
+      "distM": 0.4,
+      "km": 1.577
+     },
+     {
+      "ref": "osm:w871756766@0.5",
+      "distM": 1.7,
+      "km": 2.184
+     },
+     {
+      "ref": "osm:w871756764@0.471",
+      "distM": 0,
+      "km": 2.298
+     },
+     {
+      "ref": "b:wd-Q956018",
+      "distM": 12.3,
+      "km": 2.386
+     }
+    ],
+    "sepMaxKm": 0.47,
+    "rodeo": 1.292,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q5518485",
+      "nombre": "Plaza Nueva",
+      "distM": 1.8
+     },
+     {
+      "ref": "b:wd-Q231606",
+      "nombre": "Catedral de Santa María de la Sede de Sevilla",
+      "distM": 74.3
+     },
+     {
+      "ref": "b:wd-Q834479",
+      "nombre": "Giralda",
+      "distM": 4.5
+     },
+     {
+      "ref": "b:wd-Q3906571",
+      "nombre": "Plaza del Triunfo",
+      "distM": 25.1
+     },
+     {
+      "ref": "b:wd-Q477051",
+      "nombre": "Archivo General de Indias",
+      "distM": 88.9
+     },
+     {
+      "ref": "b:wd-Q498261",
+      "nombre": "Reales Alcázares",
+      "distM": 9.3
+     },
+     {
+      "ref": "wd:Q2421643",
+      "nombre": "Barrio de Santa Cruz",
+      "distM": 17
+     },
+     {
+      "ref": "b:wd-Q3162660",
+      "nombre": "Paseo de Catalina de Ribera y Jardines de Murillo",
+      "distM": 25.3
+     },
+     {
+      "ref": "b:wd-Q956018",
+      "nombre": "Plaza de España",
+      "distM": 12.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.014
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "03276478b60abc0589acad3bced36a69bab952701b1592e32bc4e2960ba232cf",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-5.995563,37.388471;-5.994248,37.387359;-5.992898,37.386769;-5.992322,37.386124;-5.992098,37.384956;-5.991395,37.384661;-5.990536,37.384214;-5.990558,37.384684;-5.989793,37.385029;-5.988726,37.384808;-5.988232,37.383442;-5.989242,37.381679;-5.988334,37.377493;-5.98767,37.37678;-5.9869,37.37708?overview=full&geometries=geojson",
+    "cuando": "2026-12-18T18:52:37.166Z",
+    "distanciaM": 2419.4
+   }
+  },
+  "w-sevilla-arenal-triana": {
+   "anclas": [
+    {
+     "ref": "osm:w736610166@0",
+     "nombre": "Calle Almirantazgo",
+     "lat": 37.385194,
+     "lng": -5.993961,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w56767115@0.5",
+     "nombre": "Calle Almirantazgo",
+     "lat": 37.385209,
+     "lng": -5.994703,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w367117199@0.68",
+     "nombre": "Calle Dos de Mayo",
+     "lat": 37.385028,
+     "lng": -5.995662,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w22742501@0.78",
+     "nombre": "Calle Temprado",
+     "lat": 37.383879,
+     "lng": -5.995765,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w366862390@1",
+     "nombre": "Calle Temprado",
+     "lat": 37.383301,
+     "lng": -5.995482,
+     "distM": 3.5
+    },
+    {
+     "ref": "osm:w446488324@0.5",
+     "nombre": "Pasaje José María del Rey",
+     "lat": 37.382752,
+     "lng": -5.995715,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:n4345258294",
+     "nombre": "Torre del Oro",
+     "lat": 37.382402,
+     "lng": -5.996316,
+     "distM": 10.3
+    },
+    {
+     "ref": "osm:n4092270199",
+     "nombre": "Momuento a Carmen",
+     "lat": 37.385395,
+     "lng": -5.999282,
+     "distM": 6
+    },
+    {
+     "ref": "osm:n4092270440",
+     "nombre": "Antonio Mairena",
+     "lat": 37.386721,
+     "lng": -6.001015,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w700068771@0.5",
+     "nombre": "Puente de Isabel II",
+     "lat": 37.3863,
+     "lng": -6.00234,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w700068775@0.5",
+     "nombre": "Plaza del Altozano",
+     "lat": 37.385106,
+     "lng": -6.003226,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w444286271@0.04",
+     "nombre": "Calle Betis",
+     "lat": 37.385344,
+     "lng": -6.002471,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w444286271@0.5",
+     "nombre": "Calle Betis",
+     "lat": 37.383202,
+     "lng": -5.999607,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w444286271@1",
+     "nombre": "Calle Betis",
+     "lat": 37.380274,
+     "lng": -5.997702,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q477051",
+     "nombre": "Archivo General de Indias",
+     "lat": 37.38478,
+     "lng": -5.99308,
+     "distM": 90.1
+    },
+    {
+     "ref": "osm:w225686967",
+     "nombre": "Postigo del Aceite",
+     "lat": 37.385256,
+     "lng": -5.994969,
+     "distM": 4.2
+    },
+    {
+     "ref": "b:wd-Q5710444",
+     "nombre": "Atarazanas Reales de Sevilla",
+     "lat": 37.38466,
+     "lng": -5.99546,
+     "distM": 44.4
+    },
+    {
+     "ref": "b:wd-Q858907",
+     "nombre": "Hospital de la Santa Caridad",
+     "lat": 37.384,
+     "lng": -5.99539,
+     "distM": 36.3
+    },
+    {
+     "ref": "b:wd-Q2606632",
+     "nombre": "Torre de la Plata",
+     "lat": 37.3832,
+     "lng": -5.99543,
+     "distM": 4.5
+    },
+    {
+     "ref": "b:wd-Q943873",
+     "nombre": "Torre del Oro",
+     "lat": 37.38246,
+     "lng": -5.9963,
+     "distM": 5.6
+    },
+    {
+     "ref": "b:wd-Q2274061",
+     "nombre": "Plaza de toros de la Real Maestranza",
+     "lat": 37.38596,
+     "lng": -5.99841,
+     "distM": 105.1
+    },
+    {
+     "ref": "b:wd-Q1862973",
+     "nombre": "Puente de Isabel II",
+     "lat": 37.38633,
+     "lng": -6.00237,
+     "distM": 4.7
+    },
+    {
+     "ref": "b:wd-Q5757560",
+     "nombre": "Castillo de San Jorge de Sevilla",
+     "lat": 37.38561,
+     "lng": -6.00356,
+     "distM": 44.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Las Atarazanas Reales son antiguos astilleros",
+     "fuente": "wikidata:Q5710444"
+    },
+    {
+     "dato": "El Hospital de la Santa Caridad es una iglesia y hospital barrocos",
+     "fuente": "wikidata:Q858907"
+    },
+    {
+     "dato": "La Torre del Oro es una torre vigía del siglo XIII; hoy es la sede del Museo Marítimo",
+     "fuente": "wikivoyage:es:Sevilla"
+    },
+    {
+     "dato": "La plaza de toros, conocida como La Real Maestranza, es una de las más importantes del mundo",
+     "fuente": "wikivoyage:es:Sevilla"
+    },
+    {
+     "dato": "Desde el otro lado del río (Puente de Triana) se ven, en conjunto, la Torre del Oro, la Giralda y la Plaza de Toros de la Maestranza",
+     "fuente": "wikivoyage:es:Sevilla"
+    },
+    {
+     "dato": "El Castillo de San Jorge está en Triana y fue sede de la Inquisición en Sevilla; Triana es el barrio más auténtico de Sevilla",
+     "fuente": "wikivoyage:es:Sevilla"
+    },
+    {
+     "dato": "La calle Betis está entre el puente de Triana (Isabel II) y el de San Telmo; tiene gran cantidad de bares y restaurantes junto al río",
+     "fuente": "wikivoyage:es:Sevilla"
+    },
+    {
+     "dato": "El Postigo del Aceite es una puerta de la ciudad (historic=city_gate)",
+     "fuente": "osm:w225686967"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.426,
+    "puntos": 35,
+    "resumen": 12,
+    "minutos": 65,
+    "retroceso": 0,
+    "extremosM": 637,
+    "anclas": [
+     {
+      "ref": "osm:w736610166@0",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w56767115@0.5",
+      "distM": 0.2,
+      "km": 0.078
+     },
+     {
+      "ref": "osm:w367117199@0.68",
+      "distM": 0,
+      "km": 0.168
+     },
+     {
+      "ref": "osm:w22742501@0.78",
+      "distM": 0.6,
+      "km": 0.335
+     },
+     {
+      "ref": "osm:w366862390@1",
+      "distM": 3.5,
+      "km": 0.402
+     },
+     {
+      "ref": "osm:w446488324@0.5",
+      "distM": 0.3,
+      "km": 0.477
+     },
+     {
+      "ref": "osm:n4345258294",
+      "distM": 10.3,
+      "km": 0.629
+     },
+     {
+      "ref": "osm:n4092270199",
+      "distM": 6,
+      "km": 1.052
+     },
+     {
+      "ref": "osm:n4092270440",
+      "distM": 1.7,
+      "km": 1.275
+     },
+     {
+      "ref": "osm:w700068771@0.5",
+      "distM": 0.6,
+      "km": 1.449
+     },
+     {
+      "ref": "osm:w700068775@0.5",
+      "distM": 0.6,
+      "km": 1.609
+     },
+     {
+      "ref": "osm:w444286271@0.04",
+      "distM": 0.2,
+      "km": 1.7
+     },
+     {
+      "ref": "osm:w444286271@0.5",
+      "distM": 0.1,
+      "km": 2.048
+     },
+     {
+      "ref": "osm:w444286271@1",
+      "distM": 0.2,
+      "km": 2.426
+     }
+    ],
+    "sepMaxKm": 0.422,
+    "rodeo": 1.164,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q477051",
+      "nombre": "Archivo General de Indias",
+      "distM": 90.1
+     },
+     {
+      "ref": "osm:w225686967",
+      "nombre": "Postigo del Aceite",
+      "distM": 4.2
+     },
+     {
+      "ref": "b:wd-Q5710444",
+      "nombre": "Atarazanas Reales de Sevilla",
+      "distM": 44.4
+     },
+     {
+      "ref": "b:wd-Q858907",
+      "nombre": "Hospital de la Santa Caridad",
+      "distM": 36.3
+     },
+     {
+      "ref": "b:wd-Q2606632",
+      "nombre": "Torre de la Plata",
+      "distM": 4.5
+     },
+     {
+      "ref": "b:wd-Q943873",
+      "nombre": "Torre del Oro",
+      "distM": 5.6
+     },
+     {
+      "ref": "b:wd-Q2274061",
+      "nombre": "Plaza de toros de la Real Maestranza",
+      "distM": 105.1
+     },
+     {
+      "ref": "b:wd-Q1862973",
+      "nombre": "Puente de Isabel II",
+      "distM": 4.7
+     },
+     {
+      "ref": "b:wd-Q5757560",
+      "nombre": "Castillo de San Jorge de Sevilla",
+      "distM": 44.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [
+    "lugar nombrado «Plaza de toros de la Real Maestranza» (b:wd-Q2274061): queda a 105 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "eaa9cc7e1bb2ee7bc95e493882541847a9f04c750d31615d46ca15aed955c2d3",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-5.993961,37.385194;-5.994703,37.385209;-5.995662,37.385028;-5.995765,37.383879;-5.995482,37.383301;-5.995715,37.382752;-5.996316,37.382402;-5.999282,37.385395;-6.001015,37.386721;-6.00234,37.3863;-6.003226,37.385106;-6.002471,37.385344;-5.999607,37.383202;-5.997702,37.380274?overview=full&geometries=geojson",
+    "cuando": "2026-12-18T18:52:38.428Z",
+    "distanciaM": 2450.7
+   }
+  },
+  "w-sevilla-sierpes-macarena": {
+   "anclas": [
+    {
+     "ref": "osm:w760265071@0.514",
+     "nombre": "Plaza de San Francisco",
+     "lat": 37.388537,
+     "lng": -5.993952,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w18615552@0.14",
+     "nombre": "Calle Sierpes",
+     "lat": 37.389658,
+     "lng": -5.994243,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w19095780@0.5",
+     "nombre": "Calle Sagasta",
+     "lat": 37.390125,
+     "lng": -5.993777,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w18616007@0.5",
+     "nombre": "Calle Cuna",
+     "lat": 37.391596,
+     "lng": -5.993519,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w28028545@0.5",
+     "nombre": "Calle Laraña",
+     "lat": 37.392791,
+     "lng": -5.992982,
+     "distM": 1.6
+    },
+    {
+     "ref": "osm:r6395331",
+     "nombre": "Plaza de la Encarnación",
+     "lat": 37.393057,
+     "lng": -5.991868,
+     "distM": 2.7
+    },
+    {
+     "ref": "osm:w762373678@0.5",
+     "nombre": "Calle Regina",
+     "lat": 37.39409,
+     "lng": -5.991649,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w243044486@0.95",
+     "nombre": "Calle Jerónimo Hernández",
+     "lat": 37.394478,
+     "lng": -5.990413,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w28026995@0.5",
+     "nombre": "Calle Dueñas",
+     "lat": 37.394763,
+     "lng": -5.989603,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w19804753@0.5",
+     "nombre": "Calle Doña María Coronel",
+     "lat": 37.394849,
+     "lng": -5.988238,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w331357855@0.5",
+     "nombre": "Calle Bustos Tavera",
+     "lat": 37.39549,
+     "lng": -5.987971,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w331366854@0.66",
+     "nombre": "Calle San Luis",
+     "lat": 37.398391,
+     "lng": -5.988021,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w306527812@0.5",
+     "nombre": "Calle San Luis",
+     "lat": 37.401255,
+     "lng": -5.988797,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w1428300410@0.34",
+     "nombre": "Plaza Esperanza Macarena",
+     "lat": 37.402634,
+     "lng": -5.989285,
+     "distM": 0.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2917864",
+     "nombre": "Plaza de San Francisco",
+     "lat": 37.38853,
+     "lng": -5.99399,
+     "distM": 3.7
+    },
+    {
+     "ref": "b:wd-Q5912858",
+     "nombre": "Iglesia del Divino Salvador",
+     "lat": 37.38998,
+     "lng": -5.9926,
+     "distM": 62.1
+    },
+    {
+     "ref": "b:wd-Q1064212",
+     "nombre": "Palacio de la Condesa de Lebrija",
+     "lat": 37.39213,
+     "lng": -5.99382,
+     "distM": 21.8
+    },
+    {
+     "ref": "b:wd-Q3087671",
+     "nombre": "Metropol Parasol",
+     "lat": 37.39325,
+     "lng": -5.99188,
+     "distM": 8.1
+    },
+    {
+     "ref": "b:wd-Q7126325",
+     "nombre": "Palacio de Las Dueñas",
+     "lat": 37.39472,
+     "lng": -5.98917,
+     "distM": 6
+    },
+    {
+     "ref": "b:wd-Q3582357",
+     "nombre": "Iglesia de San Luis de los Franceses",
+     "lat": 37.39838,
+     "lng": -5.98831,
+     "distM": 24.1
+    },
+    {
+     "ref": "b:wd-Q621729",
+     "nombre": "Puerta de la Macarena",
+     "lat": 37.40279,
+     "lng": -5.98923,
+     "distM": 15.9
+    },
+    {
+     "ref": "b:wd-Q1108897",
+     "nombre": "Basílica de Nuestra Señora de la Esperanza de la Macarena",
+     "lat": 37.4025,
+     "lng": -5.98944,
+     "distM": 20.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Las principales calles comerciales de Sevilla son la calle Sierpes y la calle Tetuán",
+     "fuente": "wikivoyage:es:Sevilla"
+    },
+    {
+     "dato": "En la plaza del Salvador hay bares de tapas históricos",
+     "fuente": "wikivoyage:es:Sevilla"
+    },
+    {
+     "dato": "El Palacio de la Condesa de Lebrija está en la calle Cuna y reúne una colección de mosaicos romanos",
+     "fuente": "wikivoyage:en:Seville"
+    },
+    {
+     "dato": "Metropol Parasol es una enorme estructura de madera con forma de setas gigantes, conocida como «las setas», en la plaza de la Encarnación; el nivel superior ofrece de las mejores vistas de Sevilla",
+     "fuente": "wikivoyage:en:Seville"
+    },
+    {
+     "dato": "El Palacio de las Dueñas, de la Casa de Alba, se construyó en el siglo XV",
+     "fuente": "wikivoyage:en:Seville"
+    },
+    {
+     "dato": "La Iglesia de San Luis de los Franceses es una iglesia católica barroca",
+     "fuente": "wikidata:Q3582357"
+    },
+    {
+     "dato": "El tramo de muralla del Arco de la Macarena es, con diferencia, el mejor conservado de los que quedan en pie",
+     "fuente": "wikivoyage:es:Sevilla"
+    },
+    {
+     "dato": "La calle Sierpes y la calle Cuna son peatonales (highway=pedestrian)",
+     "fuente": "osm:w18615552"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.21,
+    "puntos": 33,
+    "resumen": 12,
+    "minutos": 60,
+    "retroceso": 0,
+    "extremosM": 1612,
+    "anclas": [
+     {
+      "ref": "osm:w760265071@0.514",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w18615552@0.14",
+      "distM": 1.1,
+      "km": 0.131
+     },
+     {
+      "ref": "osm:w19095780@0.5",
+      "distM": 1.7,
+      "km": 0.225
+     },
+     {
+      "ref": "osm:w18616007@0.5",
+      "distM": 0.5,
+      "km": 0.429
+     },
+     {
+      "ref": "osm:w28028545@0.5",
+      "distM": 1.6,
+      "km": 0.624
+     },
+     {
+      "ref": "osm:r6395331",
+      "distM": 2.7,
+      "km": 0.757
+     },
+     {
+      "ref": "osm:w762373678@0.5",
+      "distM": 1,
+      "km": 0.887
+     },
+     {
+      "ref": "osm:w243044486@0.95",
+      "distM": 0.2,
+      "km": 1.05
+     },
+     {
+      "ref": "osm:w28026995@0.5",
+      "distM": 0.3,
+      "km": 1.16
+     },
+     {
+      "ref": "osm:w19804753@0.5",
+      "distM": 0.1,
+      "km": 1.294
+     },
+     {
+      "ref": "osm:w331357855@0.5",
+      "distM": 0.5,
+      "km": 1.39
+     },
+     {
+      "ref": "osm:w331366854@0.66",
+      "distM": 1.2,
+      "km": 1.713
+     },
+     {
+      "ref": "osm:w306527812@0.5",
+      "distM": 0.6,
+      "km": 2.037
+     },
+     {
+      "ref": "osm:w1428300410@0.34",
+      "distM": 0.6,
+      "km": 2.21
+     }
+    ],
+    "sepMaxKm": 0.324,
+    "rodeo": 1.3,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2917864",
+      "nombre": "Plaza de San Francisco",
+      "distM": 3.7
+     },
+     {
+      "ref": "b:wd-Q5912858",
+      "nombre": "Iglesia del Divino Salvador",
+      "distM": 62.1
+     },
+     {
+      "ref": "b:wd-Q1064212",
+      "nombre": "Palacio de la Condesa de Lebrija",
+      "distM": 21.8
+     },
+     {
+      "ref": "b:wd-Q3087671",
+      "nombre": "Metropol Parasol",
+      "distM": 8.1
+     },
+     {
+      "ref": "b:wd-Q7126325",
+      "nombre": "Palacio de Las Dueñas",
+      "distM": 6
+     },
+     {
+      "ref": "b:wd-Q3582357",
+      "nombre": "Iglesia de San Luis de los Franceses",
+      "distM": 24.1
+     },
+     {
+      "ref": "b:wd-Q621729",
+      "nombre": "Puerta de la Macarena",
+      "distM": 15.9
+     },
+     {
+      "ref": "b:wd-Q1108897",
+      "nombre": "Basílica de Nuestra Señora de la Esperanza de la Macarena",
+      "distM": 20.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "9341637dcb06a0ce1d63253a8b5eca82257d0f4b1810847cd5517e4ca970d6b3",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-5.993952,37.388537;-5.994243,37.389658;-5.993777,37.390125;-5.993519,37.391596;-5.992982,37.392791;-5.991868,37.393057;-5.991649,37.39409;-5.990413,37.394478;-5.989603,37.394763;-5.988238,37.394849;-5.987971,37.39549;-5.988021,37.398391;-5.988797,37.401255;-5.989285,37.402634?overview=full&geometries=geojson",
+    "cuando": "2026-12-18T18:52:39.689Z",
+    "distanciaM": 2225.5
+   }
+  }
+ },
+ "descartados": {}
+}

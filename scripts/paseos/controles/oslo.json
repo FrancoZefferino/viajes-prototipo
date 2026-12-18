@@ -1,0 +1,908 @@
+{
+ "ciudad": "oslo",
+ "paseos": {
+  "w-oslo-karl-johan": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q1783215",
+     "nombre": "Jernbanetorget",
+     "lat": 59.91101,
+     "lng": 10.75003,
+     "distM": 8.4
+    },
+    {
+     "ref": "osm:w130795756@0.257",
+     "nombre": "Karl Johans gate",
+     "lat": 59.91289,
+     "lng": 10.741994,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w231919281@0.402",
+     "nombre": "Karl Johans gate",
+     "lat": 59.914933,
+     "lng": 10.734974,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w1553284112@1",
+     "nombre": "Slottsplassen",
+     "lat": 59.917014,
+     "lng": 10.727858,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1783215",
+     "nombre": "Jernbanetorget",
+     "lat": 59.91101,
+     "lng": 10.75003,
+     "distM": 8.4
+    },
+    {
+     "ref": "b:wd-Q1063209",
+     "nombre": "Catedral del Salvador de Oslo",
+     "lat": 59.91232,
+     "lng": 10.74696,
+     "distM": 54.7
+    },
+    {
+     "ref": "b:wd-Q6515317",
+     "nombre": "Edificio del Storting",
+     "lat": 59.91306,
+     "lng": 10.74,
+     "distM": 43.8
+    },
+    {
+     "ref": "b:wd-Q565382",
+     "nombre": "Teatro nacional",
+     "lat": 59.9143,
+     "lng": 10.73425,
+     "distM": 80.5
+    },
+    {
+     "ref": "wd:Q7894428",
+     "nombre": "Universitetsplassen",
+     "lat": 59.9151,
+     "lng": 10.7349,
+     "distM": 14.3
+    },
+    {
+     "ref": "b:wd-Q863932",
+     "nombre": "Palacio Real de Oslo",
+     "lat": 59.91722,
+     "lng": 10.7275,
+     "distM": 30.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Karl Johans gate es la calle principal de Oslo, casi toda peatonal, y une la Estación Central con el Palacio Real",
+     "fuente": "wikivoyage:en:Oslo"
+    },
+    {
+     "dato": "Sobre la calle o a su lado están la Catedral, el Parlamento (Stortinget), el Teatro Nacional y la Universidad",
+     "fuente": "wikivoyage:en:Oslo"
+    },
+    {
+     "dato": "Se recomienda caminarla hacia arriba, en dirección al Palacio Real",
+     "fuente": "wikivoyage:en:Oslo/Sentrum"
+    },
+    {
+     "dato": "Karl Johans gate es una calle de Oslo",
+     "fuente": "wikidata:Q1490775"
+    },
+    {
+     "dato": "El tramo de Egertorget es peatonal (highway=pedestrian)",
+     "fuente": "osm:w130795756"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.448,
+    "puntos": 11,
+    "resumen": 7,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1403,
+    "anclas": [
+     {
+      "ref": "b:wd-Q1783215",
+      "distM": 8.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w130795756@0.257",
+      "distM": 0.1,
+      "km": 0.494
+     },
+     {
+      "ref": "osm:w231919281@0.402",
+      "distM": 0.4,
+      "km": 0.953
+     },
+     {
+      "ref": "osm:w1553284112@1",
+      "distM": 0.5,
+      "km": 1.448
+     }
+    ],
+    "sepMaxKm": 0.494,
+    "rodeo": 1.079,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1783215",
+      "nombre": "Jernbanetorget",
+      "distM": 8.4
+     },
+     {
+      "ref": "b:wd-Q1063209",
+      "nombre": "Catedral del Salvador de Oslo",
+      "distM": 54.7
+     },
+     {
+      "ref": "b:wd-Q6515317",
+      "nombre": "Edificio del Storting",
+      "distM": 43.8
+     },
+     {
+      "ref": "b:wd-Q565382",
+      "nombre": "Teatro nacional",
+      "distM": 80.5
+     },
+     {
+      "ref": "wd:Q7894428",
+      "nombre": "Universitetsplassen",
+      "distM": 14.3
+     },
+     {
+      "ref": "b:wd-Q863932",
+      "nombre": "Palacio Real de Oslo",
+      "distM": 30.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "a393fa9f4f2950575c0cfaabc4adbc382d2c043b75b7abb2605a34b262a18a0d",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/10.75003,59.91101;10.741994,59.91289;10.734974,59.914933;10.727858,59.917014?overview=full&geometries=geojson",
+    "cuando": "2026-12-18T18:52:18.080Z",
+    "distanciaM": 1463.1
+   }
+  },
+  "w-oslo-puerto": {
+   "anclas": [
+    {
+     "ref": "osm:w936127310",
+     "nombre": "Edvard Munch plass",
+     "lat": 59.906203,
+     "lng": 10.755649,
+     "distM": 2.2
+    },
+    {
+     "ref": "osm:w936514844",
+     "nombre": "Kirsten Flagstads plass",
+     "lat": 59.907986,
+     "lng": 10.751401,
+     "distM": 4.4
+    },
+    {
+     "ref": "osm:w858546156@1",
+     "nombre": "Havnepromenaden",
+     "lat": 59.908816,
+     "lng": 10.750351,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w858546156@0.5",
+     "nombre": "Havnepromenaden",
+     "lat": 59.907747,
+     "lng": 10.748635,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w355306770@0",
+     "nombre": "Akershusstranda",
+     "lat": 59.903881,
+     "lng": 10.740342,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w4252516@0.5",
+     "nombre": "Akershusstranda",
+     "lat": 59.907209,
+     "lng": 10.735022,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1060298499@0.48",
+     "nombre": "Brynjulf Bulls plass",
+     "lat": 59.911194,
+     "lng": 10.731223,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w58757269@0.5",
+     "nombre": "Stranden",
+     "lat": 59.90944,
+     "lng": 10.726581,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w546693045@0.044",
+     "nombre": "Strandpromenaden",
+     "lat": 59.90673,
+     "lng": 10.721268,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q844926",
+     "nombre": "Museo Munch",
+     "lat": 59.90575,
+     "lng": 10.75531,
+     "distM": 55.7
+    },
+    {
+     "ref": "b:wd-Q43280",
+     "nombre": "Ópera de Oslo",
+     "lat": 59.90694,
+     "lng": 10.75361,
+     "distM": 21.5
+    },
+    {
+     "ref": "b:wd-Q644464",
+     "nombre": "Fortaleza de Akershus",
+     "lat": 59.90661,
+     "lng": 10.73625,
+     "distM": 44.3
+    },
+    {
+     "ref": "b:wd-Q251078",
+     "nombre": "Rådhusplassen",
+     "lat": 59.9109,
+     "lng": 10.7326,
+     "distM": 1.9
+    },
+    {
+     "ref": "wd:Q417409",
+     "nombre": "Aker Brygge",
+     "lat": 59.90972,
+     "lng": 10.72667,
+     "distM": 20
+    },
+    {
+     "ref": "wd:Q7810647",
+     "nombre": "Tjuvholmen",
+     "lat": 59.9071,
+     "lng": 10.722,
+     "distM": 0.6
+    },
+    {
+     "ref": "b:wd-Q761048",
+     "nombre": "Astrup Fearnley Museet for Moderne Kunst",
+     "lat": 59.90667,
+     "lng": 10.72139,
+     "distM": 9.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Havnepromenaden es una ruta a pie señalizada por el borde del puerto (route=foot)",
+     "fuente": "osm:r7809508"
+    },
+    {
+     "dato": "Aker Brygge fue un astillero y hoy es una zona peatonal a lo largo del puerto",
+     "fuente": "wikivoyage:es:Oslo"
+    },
+    {
+     "dato": "La fortaleza de Akershus domina el puerto",
+     "fuente": "wikivoyage:en:Oslo/Sentrum"
+    },
+    {
+     "dato": "Tjuvholmen es un barrio de Oslo",
+     "fuente": "wikidata:Q7810647"
+    },
+    {
+     "dato": "El muelle Stranden, en Aker Brygge, es peatonal (highway=pedestrian)",
+     "fuente": "osm:w58757269"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 3.236,
+    "puntos": 47,
+    "resumen": 12,
+    "minutos": 85,
+    "retroceso": 0,
+    "extremosM": 1921,
+    "anclas": [
+     {
+      "ref": "osm:w936127310",
+      "distM": 2.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w936514844",
+      "distM": 4.4,
+      "km": 0.366
+     },
+     {
+      "ref": "osm:w858546156@1",
+      "distM": 0.3,
+      "km": 0.504
+     },
+     {
+      "ref": "osm:w858546156@0.5",
+      "distM": 0.3,
+      "km": 0.658
+     },
+     {
+      "ref": "osm:w355306770@0",
+      "distM": 0.2,
+      "km": 1.374
+     },
+     {
+      "ref": "osm:w4252516@0.5",
+      "distM": 0.1,
+      "km": 1.882
+     },
+     {
+      "ref": "osm:w1060298499@0.48",
+      "distM": 0.6,
+      "km": 2.464
+     },
+     {
+      "ref": "osm:w58757269@0.5",
+      "distM": 0.2,
+      "km": 2.807
+     },
+     {
+      "ref": "osm:w546693045@0.044",
+      "distM": 0.1,
+      "km": 3.236
+     }
+    ],
+    "sepMaxKm": 0.63,
+    "rodeo": 1.191,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q844926",
+      "nombre": "Museo Munch",
+      "distM": 55.7
+     },
+     {
+      "ref": "b:wd-Q43280",
+      "nombre": "Ópera de Oslo",
+      "distM": 21.5
+     },
+     {
+      "ref": "b:wd-Q644464",
+      "nombre": "Fortaleza de Akershus",
+      "distM": 44.3
+     },
+     {
+      "ref": "b:wd-Q251078",
+      "nombre": "Rådhusplassen",
+      "distM": 1.9
+     },
+     {
+      "ref": "wd:Q417409",
+      "nombre": "Aker Brygge",
+      "distM": 20
+     },
+     {
+      "ref": "wd:Q7810647",
+      "nombre": "Tjuvholmen",
+      "distM": 0.6
+     },
+     {
+      "ref": "b:wd-Q761048",
+      "nombre": "Astrup Fearnley Museet for Moderne Kunst",
+      "distM": 9.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "fa2221d0188835882d0266b98c583a2e32a8bfdb131c7f649b293fc63a6b5434",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/10.755649,59.906203;10.751401,59.907986;10.750351,59.908816;10.748635,59.907747;10.740342,59.903881;10.735022,59.907209;10.731223,59.911194;10.726581,59.90944;10.721268,59.90673?overview=full&geometries=geojson",
+    "cuando": "2026-12-18T18:52:19.350Z",
+    "distanciaM": 3264.1
+   }
+  },
+  "w-oslo-akerselva": {
+   "anclas": [
+    {
+     "ref": "osm:w1543828308@0.881",
+     "nombre": "(sin nombre: highway=cycleway)",
+     "lat": 59.936808,
+     "lng": 10.761633,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w3236544@0.523",
+     "nombre": "(sin nombre: highway=cycleway)",
+     "lat": 59.935994,
+     "lng": 10.757143,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w532768320@1",
+     "nombre": "(sin nombre: highway=cycleway)",
+     "lat": 59.93356,
+     "lng": 10.757395,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w532768341@0.081",
+     "nombre": "(sin nombre: highway=cycleway)",
+     "lat": 59.931045,
+     "lng": 10.757962,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w3236543@0.534",
+     "nombre": "(sin nombre: highway=cycleway)",
+     "lat": 59.928722,
+     "lng": 10.755563,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w118142434@0.619",
+     "nombre": "(sin nombre: highway=cycleway)",
+     "lat": 59.925682,
+     "lng": 10.75256,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w4826560@0.056",
+     "nombre": "(sin nombre: highway=cycleway)",
+     "lat": 59.924002,
+     "lng": 10.752784,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w70116493@0.933",
+     "nombre": "(sin nombre: highway=cycleway)",
+     "lat": 59.923975,
+     "lng": 10.754191,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w511229550@0.405",
+     "nombre": "Rigmor Luihns vei",
+     "lat": 59.922185,
+     "lng": 10.754527,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w3236546@0.362",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 59.919584,
+     "lng": 10.753316,
+     "distM": 2.6
+    },
+    {
+     "ref": "osm:w1299263393@0.034",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 59.918259,
+     "lng": 10.756845,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w1299263393@0.891",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 59.917363,
+     "lng": 10.761497,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w1136218954@0.644",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 59.91502,
+     "lng": 10.759977,
+     "distM": 1.8
+    },
+    {
+     "ref": "osm:w630470132@0.102",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 59.913469,
+     "lng": 10.758442,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1779633",
+     "nombre": "Aamodt bru",
+     "lat": 59.926,
+     "lng": 10.7528,
+     "distM": 1.6
+    },
+    {
+     "ref": "osm:r1103963",
+     "nombre": "Kuba park",
+     "lat": 59.924754,
+     "lng": 10.752641,
+     "distM": 21.5
+    },
+    {
+     "ref": "b:wd-Q557132",
+     "nombre": "Ankerbrua",
+     "lat": 59.91833,
+     "lng": 10.75639,
+     "distM": 10.6
+    },
+    {
+     "ref": "b:wd-Q7070969",
+     "nombre": "Nybrua",
+     "lat": 59.91778,
+     "lng": 10.75917,
+     "distM": 6.6
+    },
+    {
+     "ref": "b:wd-Q2511288",
+     "nombre": "Vaterlands bro",
+     "lat": 59.91345,
+     "lng": 10.75823,
+     "distM": 8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Hay un sendero señalizado a lo largo del Akerselva (route=foot «Turvei langs Akerselva»)",
+     "fuente": "osm:r1629175"
+    },
+    {
+     "dato": "El río y sus saltos de agua movían las fábricas; a su orilla se conservan fábricas de ladrillo rojo, por ejemplo en Sagene",
+     "fuente": "wikivoyage:en:Oslo"
+    },
+    {
+     "dato": "Se puede pasear por el parque de la orilla del río, con sus cascadas; el río corre por el lado oeste de Grünerløkka",
+     "fuente": "wikivoyage:es:Oslo"
+    },
+    {
+     "dato": "La policía aconseja evitar de noche la orilla del río entre Grønland y Cuba",
+     "fuente": "wikivoyage:en:Oslo"
+    },
+    {
+     "dato": "Akerselva es un río de Oslo",
+     "fuente": "wikidata:Q555450"
+    },
+    {
+     "dato": "Sagene es un distrito de Oslo",
+     "fuente": "wikidata:Q628531"
+    },
+    {
+     "dato": "Kuba es un parque junto al río (leisure=park)",
+     "fuente": "osm:r1103963"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 3.501,
+    "puntos": 69,
+    "resumen": 12,
+    "minutos": 90,
+    "retroceso": 0,
+    "extremosM": 2587,
+    "anclas": [
+     {
+      "ref": "osm:w1543828308@0.881",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w3236544@0.523",
+      "distM": 0.1,
+      "km": 0.298
+     },
+     {
+      "ref": "osm:w532768320@1",
+      "distM": 0.1,
+      "km": 0.597
+     },
+     {
+      "ref": "osm:w532768341@0.081",
+      "distM": 1.3,
+      "km": 0.894
+     },
+     {
+      "ref": "osm:w3236543@0.534",
+      "distM": 1.3,
+      "km": 1.194
+     },
+     {
+      "ref": "osm:w118142434@0.619",
+      "distM": 0.1,
+      "km": 1.593
+     },
+     {
+      "ref": "osm:w4826560@0.056",
+      "distM": 0,
+      "km": 1.791
+     },
+     {
+      "ref": "osm:w70116493@0.933",
+      "distM": 0.3,
+      "km": 1.891
+     },
+     {
+      "ref": "osm:w511229550@0.405",
+      "distM": 0,
+      "km": 2.091
+     },
+     {
+      "ref": "osm:w3236546@0.362",
+      "distM": 2.6,
+      "km": 2.408
+     },
+     {
+      "ref": "osm:w1299263393@0.034",
+      "distM": 0.2,
+      "km": 2.705
+     },
+     {
+      "ref": "osm:w1299263393@0.891",
+      "distM": 1.4,
+      "km": 3.002
+     },
+     {
+      "ref": "osm:w1136218954@0.644",
+      "distM": 1.8,
+      "km": 3.301
+     },
+     {
+      "ref": "osm:w630470132@0.102",
+      "distM": 0.2,
+      "km": 3.501
+     }
+    ],
+    "sepMaxKm": 0.376,
+    "rodeo": 1.21,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1779633",
+      "nombre": "Aamodt bru",
+      "distM": 1.6
+     },
+     {
+      "ref": "osm:r1103963",
+      "nombre": "Kuba park",
+      "distM": 21.5
+     },
+     {
+      "ref": "b:wd-Q557132",
+      "nombre": "Ankerbrua",
+      "distM": 10.6
+     },
+     {
+      "ref": "b:wd-Q7070969",
+      "nombre": "Nybrua",
+      "distM": 6.6
+     },
+     {
+      "ref": "b:wd-Q2511288",
+      "nombre": "Vaterlands bro",
+      "distM": 8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "fe884a438a1d3e9a43632f1c8abbb2610ac235547613e5b91385cf54f2229537",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/10.761633,59.936808;10.757143,59.935994;10.757395,59.93356;10.757962,59.931045;10.755563,59.928722;10.75256,59.925682;10.752784,59.924002;10.754191,59.923975;10.754527,59.922185;10.753316,59.919584;10.756845,59.918259;10.761497,59.917363;10.759977,59.91502;10.758442,59.913469?overview=full&geometries=geojson",
+    "cuando": "2026-12-18T18:52:20.613Z",
+    "distanciaM": 3545.4
+   }
+  },
+  "w-oslo-vigeland": {
+   "anclas": [
+    {
+     "ref": "osm:n7324977695",
+     "nombre": "Gustav Vigeland",
+     "lat": 59.925128,
+     "lng": 10.707551,
+     "distM": 5.4
+    },
+    {
+     "ref": "wd:Q16678093",
+     "nombre": "El niño enojado",
+     "lat": 59.92603,
+     "lng": 10.70356,
+     "distM": 4.2
+    },
+    {
+     "ref": "wd:Q11785240",
+     "nombre": "el monolito",
+     "lat": 59.92767,
+     "lng": 10.6989,
+     "distM": 3.9
+    },
+    {
+     "ref": "osm:n260642493",
+     "nombre": "Livshjulet",
+     "lat": 59.928518,
+     "lng": 10.69637,
+     "distM": 1.4
+    },
+    {
+     "ref": "b:wd-Q7928869",
+     "nombre": "Museo Vigeland",
+     "lat": 59.9228,
+     "lng": 10.7001,
+     "distM": 26.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:n7324977695",
+     "nombre": "Gustav Vigeland",
+     "lat": 59.925128,
+     "lng": 10.707551,
+     "distM": 5.4
+    },
+    {
+     "ref": "wd:Q16678093",
+     "nombre": "El niño enojado",
+     "lat": 59.92603,
+     "lng": 10.70356,
+     "distM": 4.2
+    },
+    {
+     "ref": "osm:w488565859",
+     "nombre": "Fontenen i Vigelandsanlegget",
+     "lat": 59.926903,
+     "lng": 10.701208,
+     "distM": 15.2
+    },
+    {
+     "ref": "wd:Q11785240",
+     "nombre": "el monolito",
+     "lat": 59.92767,
+     "lng": 10.6989,
+     "distM": 3.9
+    },
+    {
+     "ref": "osm:n260642493",
+     "nombre": "Livshjulet",
+     "lat": 59.928518,
+     "lng": 10.69637,
+     "distM": 1.4
+    },
+    {
+     "ref": "b:wd-Q7928869",
+     "nombre": "Museo Vigeland",
+     "lat": 59.9228,
+     "lng": 10.7001,
+     "distM": 26.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Todas las esculturas del parque son de Gustav Vigeland",
+     "fuente": "wikivoyage:es:Oslo"
+    },
+    {
+     "dato": "El parque de Frogner es famoso por las esculturas de Vigeland",
+     "fuente": "wikivoyage:en:Oslo"
+    },
+    {
+     "dato": "«El niño enojado» (The Angry Boy) es una escultura de Gustav Vigeland",
+     "fuente": "wikidata:Q16678093"
+    },
+    {
+     "dato": "El Monolito es una escultura de Gustav Vigeland",
+     "fuente": "wikidata:Q11785240"
+    },
+    {
+     "dato": "El Museo Vigeland está dedicado al arte y la vida de Gustav Vigeland",
+     "fuente": "wikidata:Q7928869"
+    },
+    {
+     "dato": "Livshjulet (la Rueda de la Vida) figura como escultura (tourism=artwork)",
+     "fuente": "osm:n260642493"
+    },
+    {
+     "dato": "La fuente del conjunto de Vigeland (Fontenen i Vigelandsanlegget) figura como atracción",
+     "fuente": "osm:w488565859"
+    },
+    {
+     "dato": "Hay una estatua de Gustav Vigeland junto a Kirkeveien (tourism=artwork)",
+     "fuente": "osm:n7324977695"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.618,
+    "puntos": 32,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0.043,
+    "extremosM": 475,
+    "anclas": [
+     {
+      "ref": "osm:n7324977695",
+      "distM": 5.4,
+      "km": 0
+     },
+     {
+      "ref": "wd:Q16678093",
+      "distM": 4.2,
+      "km": 0.274
+     },
+     {
+      "ref": "wd:Q11785240",
+      "distM": 3.9,
+      "km": 0.61
+     },
+     {
+      "ref": "osm:n260642493",
+      "distM": 1.4,
+      "km": 0.79
+     },
+     {
+      "ref": "b:wd-Q7928869",
+      "distM": 26.1,
+      "km": 1.618
+     }
+    ],
+    "sepMaxKm": 0.666,
+    "rodeo": 1.244,
+    "nombrados": [
+     {
+      "ref": "osm:n7324977695",
+      "nombre": "Gustav Vigeland",
+      "distM": 5.4
+     },
+     {
+      "ref": "wd:Q16678093",
+      "nombre": "El niño enojado",
+      "distM": 4.2
+     },
+     {
+      "ref": "osm:w488565859",
+      "nombre": "Fontenen i Vigelandsanlegget",
+      "distM": 15.2
+     },
+     {
+      "ref": "wd:Q11785240",
+      "nombre": "el monolito",
+      "distM": 3.9
+     },
+     {
+      "ref": "osm:n260642493",
+      "nombre": "Livshjulet",
+      "distM": 1.4
+     },
+     {
+      "ref": "b:wd-Q7928869",
+      "nombre": "Museo Vigeland",
+      "distM": 26.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.017
+   },
+   "avisos": [
+    "ancla «Museo Vigeland» (b:wd-Q7928869): queda a 26 m de la traza (máximo 40)"
+   ],
+   "ruta": {
+    "sha256": "acd932b0f9a863671e9cd70fe7165cbc873b2be65dcedf02862c7944225978c2",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/10.707551,59.925128;10.70356,59.92603;10.6989,59.92767;10.69637,59.928518;10.7001,59.9228?overview=full&geometries=geojson",
+    "cuando": "2026-12-18T18:52:21.872Z",
+    "distanciaM": 1645.9
+   }
+  }
+ },
+ "descartados": {}
+}

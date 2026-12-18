@@ -1,0 +1,718 @@
+{
+ "ciudad": "atenas",
+ "paseos": {
+  "w-atenas-paseo-arqueologico": {
+   "anclas": [
+    {
+     "ref": "osm:w970238502@0.05",
+     "nombre": "Διονυσίου Αρεοπαγίτου",
+     "lat": 37.969669,
+     "lng": 23.731527,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w298284884@0.5",
+     "nombre": "Διονυσίου Αρεοπαγίτου",
+     "lat": 37.969784,
+     "lng": 23.726155,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w911389021@1",
+     "nombre": "Διονυσίου Αρεοπαγίτου",
+     "lat": 37.970343,
+     "lng": 23.721771,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w763490824@0.5",
+     "nombre": "Αποστόλου Παύλου",
+     "lat": 37.97116,
+     "lng": 23.721135,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w219403896@0.5",
+     "nombre": "Αποστόλου Παύλου",
+     "lat": 37.974773,
+     "lng": 23.719789,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w900539141@0.9",
+     "nombre": "Πλατεία Αγίων Ασωμάτων",
+     "lat": 37.976897,
+     "lng": 23.72111,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w977757277@0.5",
+     "nombre": "Ερμού",
+     "lat": 37.977447,
+     "lng": 23.720621,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w219361268@0.5",
+     "nombre": "Ερμού",
+     "lat": 37.977808,
+     "lng": 23.718024,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w409094515@0.9",
+     "nombre": "Ερμού",
+     "lat": 37.977672,
+     "lng": 23.715227,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1567576",
+     "nombre": "Arco de Adriano",
+     "lat": 37.97017,
+     "lng": 23.732,
+     "distM": 69
+    },
+    {
+     "ref": "b:wd-Q421084",
+     "nombre": "Museo de la Acrópolis",
+     "lat": 37.96842,
+     "lng": 23.72847,
+     "distM": 112.2
+    },
+    {
+     "ref": "b:wd-Q1227044",
+     "nombre": "Teatro de Dioniso",
+     "lat": 37.9704,
+     "lng": 23.72778,
+     "distM": 96.4
+    },
+    {
+     "ref": "b:wd-Q1328165",
+     "nombre": "Odeón de Herodes Ático",
+     "lat": 37.97084,
+     "lng": 23.72452,
+     "distM": 95.1
+    },
+    {
+     "ref": "b:wd-Q630974",
+     "nombre": "Cerámico",
+     "lat": 37.97833,
+     "lng": 23.71861,
+     "distM": 66.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Un paseo arqueológico, en su mayoría sin autos, empieza en la avenida Vasilisis Amalias, pasa frente al Museo de la Acrópolis, la Acrópolis, el teatro Herodion y Thissio (calle Apostolou Pavlou), sigue por la calle Ermou y termina en la zona de Kerameikos (Gazi), donde hay muchos bares",
+     "fuente": "wikivoyage:es:Atenas"
+    },
+    {
+     "dato": "Conviene calzado cómodo y con buena tracción: el mármol sobre el que se camina es suave y resbaladizo",
+     "fuente": "wikivoyage:es:Atenas"
+    },
+    {
+     "dato": "El Teatro de Dioniso está en la ladera sur de la Acrópolis",
+     "fuente": "wikivoyage:es:Atenas"
+    },
+    {
+     "dato": "El Cerámico es un antiguo cementerio, justo fuera de las murallas que rodeaban Atenas; queda en Ermou 148",
+     "fuente": "wikivoyage:es:Atenas"
+    },
+    {
+     "dato": "Dionysiou Areopagitou y Apostolou Pavlou son peatonales (highway=pedestrian)",
+     "fuente": "osm:w298284884"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.271,
+    "puntos": 18,
+    "resumen": 12,
+    "minutos": 65,
+    "retroceso": 0,
+    "extremosM": 1682,
+    "anclas": [
+     {
+      "ref": "osm:w970238502@0.05",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w298284884@0.5",
+      "distM": 1.3,
+      "km": 0.478
+     },
+     {
+      "ref": "osm:w911389021@1",
+      "distM": 0.3,
+      "km": 0.87
+     },
+     {
+      "ref": "osm:w763490824@0.5",
+      "distM": 1.4,
+      "km": 0.979
+     },
+     {
+      "ref": "osm:w219403896@0.5",
+      "distM": 1,
+      "km": 1.395
+     },
+     {
+      "ref": "osm:w900539141@0.9",
+      "distM": 0.3,
+      "km": 1.703
+     },
+     {
+      "ref": "osm:w977757277@0.5",
+      "distM": 0.3,
+      "km": 1.794
+     },
+     {
+      "ref": "osm:w219361268@0.5",
+      "distM": 1.4,
+      "km": 2.025
+     },
+     {
+      "ref": "osm:w409094515@0.9",
+      "distM": 0.3,
+      "km": 2.271
+     }
+    ],
+    "sepMaxKm": 0.472,
+    "rodeo": 1.177,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1567576",
+      "nombre": "Arco de Adriano",
+      "distM": 69
+     },
+     {
+      "ref": "b:wd-Q421084",
+      "nombre": "Museo de la Acrópolis",
+      "distM": 112.2
+     },
+     {
+      "ref": "b:wd-Q1227044",
+      "nombre": "Teatro de Dioniso",
+      "distM": 96.4
+     },
+     {
+      "ref": "b:wd-Q1328165",
+      "nombre": "Odeón de Herodes Ático",
+      "distM": 95.1
+     },
+     {
+      "ref": "b:wd-Q630974",
+      "nombre": "Cerámico",
+      "distM": 66.9
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.003
+   },
+   "avisos": [
+    "lugar nombrado «Museo de la Acrópolis» (b:wd-Q421084): queda a 112 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "8651d633b2af787f9db889a084302c0b9eb74d75924a6f35cb8a3f7f7735e44b",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/23.731527,37.969669;23.726155,37.969784;23.721771,37.970343;23.721135,37.97116;23.719789,37.974773;23.72111,37.976897;23.720621,37.977447;23.718024,37.977808;23.715227,37.977672?overview=full&geometries=geojson",
+    "cuando": "2026-12-18T18:52:33.346Z",
+    "distanciaM": 2279
+   }
+  },
+  "w-atenas-plaka-monastiraki": {
+   "anclas": [
+    {
+     "ref": "osm:w224401400@1",
+     "nombre": "Ερμού",
+     "lat": 37.975692,
+     "lng": 23.734002,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w403438001@0.5",
+     "nombre": "Ermou",
+     "lat": 37.976054,
+     "lng": 23.73127,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w403438001@0.365",
+     "nombre": "Ermou",
+     "lat": 37.97614,
+     "lng": 23.730603,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w23216361@0.093",
+     "nombre": "Φωκίωνος",
+     "lat": 37.975557,
+     "lng": 23.730486,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w318678267@0.49",
+     "nombre": "Μητροπόλεως",
+     "lat": 37.975522,
+     "lng": 23.729953,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w294492610@0.92",
+     "nombre": "Καπνικαρέας",
+     "lat": 37.975795,
+     "lng": 23.728237,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w403438001@0",
+     "nombre": "Ermou",
+     "lat": 37.976357,
+     "lng": 23.728801,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w86438974@0.5",
+     "nombre": "Ερμού",
+     "lat": 37.976619,
+     "lng": 23.726856,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w453933598@1",
+     "nombre": "Άρεως",
+     "lat": 37.976024,
+     "lng": 23.725884,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w23216541@1",
+     "nombre": "Άρεως",
+     "lat": 37.974587,
+     "lng": 23.725161,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w86307114@1",
+     "nombre": "Πελοπίδα",
+     "lat": 37.974506,
+     "lng": 23.727066,
+     "distM": 2.1
+    },
+    {
+     "ref": "osm:w294492608@0.5",
+     "nombre": "Αδριανού",
+     "lat": 37.973913,
+     "lng": 23.729629,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w193768730@0.5",
+     "nombre": "Αδριανού",
+     "lat": 37.971778,
+     "lng": 23.730342,
+     "distM": 0.7
+    },
+    {
+     "ref": "b:wd-Q1160691",
+     "nombre": "Linterna de Lisícrates",
+     "lat": 37.97108,
+     "lng": 23.72995,
+     "distM": 8
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1137997",
+     "nombre": "Plaza Síntagma",
+     "lat": 37.97556,
+     "lng": 23.73472,
+     "distM": 64.8
+    },
+    {
+     "ref": "b:wd-Q1728667",
+     "nombre": "Iglesia de Panagia Kapnikarea",
+     "lat": 37.97637,
+     "lng": 23.7286,
+     "distM": 12.2
+    },
+    {
+     "ref": "b:wd-Q981372",
+     "nombre": "Catedral de la Anunciación de Santa María",
+     "lat": 37.97528,
+     "lng": 23.73,
+     "distM": 26.9
+    },
+    {
+     "ref": "b:wd-Q15958739",
+     "nombre": "Mezquita Tzistarakis",
+     "lat": 37.97595,
+     "lng": 23.72592,
+     "distM": 5.2
+    },
+    {
+     "ref": "b:wd-Q1455447",
+     "nombre": "Biblioteca de Adriano",
+     "lat": 37.97556,
+     "lng": 23.72611,
+     "distM": 36.9
+    },
+    {
+     "ref": "b:wd-Q1435551",
+     "nombre": "Ágora romana de Atenas",
+     "lat": 37.97417,
+     "lng": 23.72611,
+     "distM": 32
+    },
+    {
+     "ref": "b:wd-Q372717",
+     "nombre": "Torre de los Vientos",
+     "lat": 37.97418,
+     "lng": 23.727,
+     "distM": 33.1
+    },
+    {
+     "ref": "b:wd-Q1160691",
+     "nombre": "Linterna de Lisícrates",
+     "lat": 37.97108,
+     "lng": 23.72995,
+     "distM": 8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Plaka es un distrito histórico al pie de la Acrópolis, con casas neoclásicas del siglo XIX restauradas, calles peatonales, tiendas y restaurantes, y ruinas de la época romana",
+     "fuente": "wikivoyage:es:Atenas"
+    },
+    {
+     "dato": "La iglesia de Panagia Kapnikarea es uno de los templos más antiguos de Atenas y un edificio bizantino, de principios del siglo XI",
+     "fuente": "wikivoyage:es:Atenas"
+    },
+    {
+     "dato": "Junto a la plaza Monastiraki está el mercado de las pulgas, que atrae a multitud de turistas y se compone principalmente de pequeñas tiendas de antigüedades",
+     "fuente": "wikivoyage:es:Atenas"
+    },
+    {
+     "dato": "La Torre de los Vientos es una torre octogonal situada justo al este del mercado romano",
+     "fuente": "wikivoyage:es:Atenas"
+    },
+    {
+     "dato": "Ermou y parte de Adrianou son peatonales (highway=pedestrian)",
+     "fuente": "osm:w403438001"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.023,
+    "puntos": 34,
+    "resumen": 12,
+    "minutos": 60,
+    "retroceso": 0.005,
+    "extremosM": 616,
+    "anclas": [
+     {
+      "ref": "osm:w224401400@1",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w403438001@0.5",
+      "distM": 0.6,
+      "km": 0.243
+     },
+     {
+      "ref": "osm:w403438001@0.365",
+      "distM": 0.4,
+      "km": 0.302
+     },
+     {
+      "ref": "osm:w23216361@0.093",
+      "distM": 0.3,
+      "km": 0.377
+     },
+     {
+      "ref": "osm:w318678267@0.49",
+      "distM": 0.3,
+      "km": 0.44
+     },
+     {
+      "ref": "osm:w294492610@0.92",
+      "distM": 0.5,
+      "km": 0.6
+     },
+     {
+      "ref": "osm:w403438001@0",
+      "distM": 0.2,
+      "km": 0.688
+     },
+     {
+      "ref": "osm:w86438974@0.5",
+      "distM": 0.4,
+      "km": 0.884
+     },
+     {
+      "ref": "osm:w453933598@1",
+      "distM": 0.8,
+      "km": 1.034
+     },
+     {
+      "ref": "osm:w23216541@1",
+      "distM": 0.3,
+      "km": 1.204
+     },
+     {
+      "ref": "osm:w86307114@1",
+      "distM": 2.1,
+      "km": 1.41
+     },
+     {
+      "ref": "osm:w294492608@0.5",
+      "distM": 0.5,
+      "km": 1.68
+     },
+     {
+      "ref": "osm:w193768730@0.5",
+      "distM": 0.7,
+      "km": 1.934
+     },
+     {
+      "ref": "b:wd-Q1160691",
+      "distM": 8,
+      "km": 2.023
+     }
+    ],
+    "sepMaxKm": 0.244,
+    "rodeo": 1.228,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1137997",
+      "nombre": "Plaza Síntagma",
+      "distM": 64.8
+     },
+     {
+      "ref": "b:wd-Q1728667",
+      "nombre": "Iglesia de Panagia Kapnikarea",
+      "distM": 12.2
+     },
+     {
+      "ref": "b:wd-Q981372",
+      "nombre": "Catedral de la Anunciación de Santa María",
+      "distM": 26.9
+     },
+     {
+      "ref": "b:wd-Q15958739",
+      "nombre": "Mezquita Tzistarakis",
+      "distM": 5.2
+     },
+     {
+      "ref": "b:wd-Q1455447",
+      "nombre": "Biblioteca de Adriano",
+      "distM": 36.9
+     },
+     {
+      "ref": "b:wd-Q1435551",
+      "nombre": "Ágora romana de Atenas",
+      "distM": 32
+     },
+     {
+      "ref": "b:wd-Q372717",
+      "nombre": "Torre de los Vientos",
+      "distM": 33.1
+     },
+     {
+      "ref": "b:wd-Q1160691",
+      "nombre": "Linterna de Lisícrates",
+      "distM": 8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "a41b3836adc0c0e0956762765d74a090d9b9bcdc411e37edceb1a04de0234f60",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/23.734002,37.975692;23.73127,37.976054;23.730603,37.97614;23.730486,37.975557;23.729953,37.975522;23.728237,37.975795;23.728801,37.976357;23.726856,37.976619;23.725884,37.976024;23.725161,37.974587;23.727066,37.974506;23.729629,37.973913;23.730342,37.971778;23.72995,37.97108?overview=full&geometries=geojson",
+    "cuando": "2026-12-18T18:52:34.616Z",
+    "distanciaM": 2036.4
+   }
+  },
+  "w-atenas-jardin-nacional": {
+   "anclas": [
+    {
+     "ref": "osm:w221139568@0.9",
+     "nombre": "Βασιλίσσης Αμαλίας",
+     "lat": 37.975466,
+     "lng": 23.735698,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w327261700@0",
+     "nombre": "Βασιλίσσης Αμαλίας",
+     "lat": 37.974235,
+     "lng": 23.735447,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:n7813657521",
+     "nombre": "Αριστοτέλης Βαλαωρίτης",
+     "lat": 37.973489,
+     "lng": 23.736766,
+     "distM": 5.8
+    },
+    {
+     "ref": "osm:n7813657433",
+     "nombre": "Ιωάννης-Γαβριήλ Εϋνάρδος",
+     "lat": 37.97272,
+     "lng": 23.737245,
+     "distM": 5.4
+    },
+    {
+     "ref": "osm:n7813657427",
+     "nombre": "Ζαν Μορεάς",
+     "lat": 37.972283,
+     "lng": 23.737689,
+     "distM": 4.5
+    },
+    {
+     "ref": "osm:r19023845",
+     "nombre": "Πλατεία Σταδίου",
+     "lat": 37.96949,
+     "lng": 23.739938,
+     "distM": 17.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q3531128",
+     "nombre": "Tomb of the Unknown Soldier, Athens",
+     "lat": 37.97535,
+     "lng": 23.73635,
+     "distM": 58.4
+    },
+    {
+     "ref": "osm:r11505137",
+     "nombre": "Jardín Nacional",
+     "lat": 37.973576,
+     "lng": 23.737467,
+     "distM": 34.7
+    },
+    {
+     "ref": "b:wd-Q147478",
+     "nombre": "Zappeion",
+     "lat": 37.97139,
+     "lng": 23.73639,
+     "distM": 117.1
+    },
+    {
+     "ref": "osm:r19023845",
+     "nombre": "Πλατεία Σταδίου",
+     "lat": 37.96949,
+     "lng": 23.739938,
+     "distM": 17.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Frente al edificio del Parlamento está el Monumento al Soldado Desconocido, custodiado por los evzones, la guardia presidencial con traje tradicional",
+     "fuente": "wikivoyage:es:Atenas"
+    },
+    {
+     "dato": "El Jardín Nacional fue en sus primeros años el jardín del Palacio (actual Parlamento); su entrada principal está en la avenida Amalias",
+     "fuente": "wikivoyage:es:Atenas"
+    },
+    {
+     "dato": "El Jardín Nacional puede dar un respiro del calor y el ruido del centro; está entre el Parlamento y el Zappeion",
+     "fuente": "wikivoyage:es:Atenas"
+    },
+    {
+     "dato": "El Estadio Panathinaikó (Kallimarmaro), de mármol pentélico blanco, fue restaurado para los primeros Juegos Olímpicos modernos, en 1896",
+     "fuente": "wikivoyage:es:Atenas"
+    },
+    {
+     "dato": "La plaza de la entrada del estadio (Πλατεία Σταδίου, «Plaza del Estadio») es peatonal",
+     "fuente": "osm:r19023845"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.98,
+    "puntos": 34,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 759,
+    "anclas": [
+     {
+      "ref": "osm:w221139568@0.9",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w327261700@0",
+      "distM": 0.1,
+      "km": 0.138
+     },
+     {
+      "ref": "osm:n7813657521",
+      "distM": 5.8,
+      "km": 0.326
+     },
+     {
+      "ref": "osm:n7813657433",
+      "distM": 5.4,
+      "km": 0.457
+     },
+     {
+      "ref": "osm:n7813657427",
+      "distM": 4.5,
+      "km": 0.539
+     },
+     {
+      "ref": "osm:r19023845",
+      "distM": 17.5,
+      "km": 0.98
+     }
+    ],
+    "sepMaxKm": 0.366,
+    "rodeo": 1.251,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q3531128",
+      "nombre": "Tomb of the Unknown Soldier, Athens",
+      "distM": 58.4
+     },
+     {
+      "ref": "osm:r11505137",
+      "nombre": "Jardín Nacional",
+      "distM": 34.7
+     },
+     {
+      "ref": "b:wd-Q147478",
+      "nombre": "Zappeion",
+      "distM": 117.1
+     },
+     {
+      "ref": "osm:r19023845",
+      "nombre": "Πλατεία Σταδίου",
+      "distM": 17.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [
+    "lugar nombrado «Zappeion» (b:wd-Q147478): queda a 117 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "9e5b63f6c05de1c241407beeba0ffbe921fb64e419ee68253e4a06fa982009c9",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/23.735698,37.975466;23.735447,37.974235;23.736766,37.973489;23.737245,37.97272;23.737689,37.972283;23.739938,37.96949?overview=full&geometries=geojson",
+    "cuando": "2026-12-18T18:52:35.876Z",
+    "distanciaM": 986.9
+   }
+  }
+ },
+ "descartados": {}
+}

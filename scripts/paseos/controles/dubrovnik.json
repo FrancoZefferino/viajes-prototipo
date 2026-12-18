@@ -1,0 +1,767 @@
+{
+ "ciudad": "dubrovnik",
+ "paseos": {
+  "w-dubrovnik-stradun-banje": {
+   "anclas": [
+    {
+     "ref": "osm:w36932833@0.158",
+     "nombre": "Brsalje",
+     "lat": 42.641776,
+     "lng": 18.106517,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w987089809@0.97",
+     "nombre": "Placa",
+     "lat": 42.641638,
+     "lng": 18.107288,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w987089809@0.5",
+     "nombre": "Placa",
+     "lat": 42.641318,
+     "lng": 18.1089,
+     "distM": 3
+    },
+    {
+     "ref": "osm:w987089809@0.03",
+     "nombre": "Placa",
+     "lat": 42.641045,
+     "lng": 18.110528,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w290668105@0.5",
+     "nombre": "Pred Dvorom",
+     "lat": 42.640559,
+     "lng": 18.110443,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w290668105@0.95",
+     "nombre": "Pred Dvorom",
+     "lat": 42.640119,
+     "lng": 18.110399,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w1297393780@0.5",
+     "nombre": "Mali Mul",
+     "lat": 42.640188,
+     "lng": 18.110905,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w935862679@0.5",
+     "nombre": "Veliki mul",
+     "lat": 42.641087,
+     "lng": 18.110829,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w286072251@0.3",
+     "nombre": "Sv. Dominika",
+     "lat": 42.641353,
+     "lng": 18.110885,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w286072251@0.665",
+     "nombre": "Sv. Dominika",
+     "lat": 42.641583,
+     "lng": 18.111438,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w286072254@0.5",
+     "nombre": "Trg oružja",
+     "lat": 42.642005,
+     "lng": 18.112448,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w286072253@0.5",
+     "nombre": "Vrata od Ploča",
+     "lat": 42.64204,
+     "lng": 18.112896,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w37373172@0.95",
+     "nombre": "Frana Supila",
+     "lat": 42.641989,
+     "lng": 18.113755,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w37373172@0.808",
+     "nombre": "Frana Supila",
+     "lat": 42.641934,
+     "lng": 18.115679,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q3509061",
+     "nombre": "Vrata od Pila",
+     "lat": 42.64174,
+     "lng": 18.10685,
+     "distM": 2.2
+    },
+    {
+     "ref": "b:wd-Q2624621",
+     "nombre": "Fuente de Onofrio",
+     "lat": 42.64153,
+     "lng": 18.10722,
+     "distM": 13.1
+    },
+    {
+     "ref": "b:wd-Q1818100",
+     "nombre": "Stradun",
+     "lat": 42.6414,
+     "lng": 18.1081,
+     "distM": 9.8
+    },
+    {
+     "ref": "b:wd-Q2986276",
+     "nombre": "Palacio Sponza",
+     "lat": 42.64111,
+     "lng": 18.11056,
+     "distM": 7.4
+    },
+    {
+     "ref": "b:wd-Q3509014",
+     "nombre": "Torre del Reloj",
+     "lat": 42.64099,
+     "lng": 18.1107,
+     "distM": 13.8
+    },
+    {
+     "ref": "b:wd-Q2986286",
+     "nombre": "Iglesia de San Blas",
+     "lat": 42.64056,
+     "lng": 18.11028,
+     "distM": 14.7
+    },
+    {
+     "ref": "b:wd-Q2497590",
+     "nombre": "Museo de Dubrovnik",
+     "lat": 42.64028,
+     "lng": 18.11083,
+     "distM": 11
+    },
+    {
+     "ref": "b:wd-Q584428",
+     "nombre": "Catedral de Dubrovnik",
+     "lat": 42.6399,
+     "lng": 18.1104,
+     "distM": 18.8
+    },
+    {
+     "ref": "b:wd-Q3509039",
+     "nombre": "Dominikanski samostan i crkva u Dubrovniku",
+     "lat": 42.64158,
+     "lng": 18.11144,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q3509567",
+     "nombre": "Vrata od Ploča",
+     "lat": 42.642,
+     "lng": 18.11274,
+     "distM": 2.9
+    },
+    {
+     "ref": "b:wd-Q11908072",
+     "nombre": "Plaža Banje",
+     "lat": 42.64139,
+     "lng": 18.11583,
+     "distM": 61
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Puerta de Pile, en el extremo occidental del Stradun, es un punto de partida conveniente para pasear por el casco antiguo",
+     "fuente": "wikivoyage:es:Dubrovnik"
+    },
+    {
+     "dato": "La Gran Fuente de Onofrio está en la entrada occidental (Pile) del casco antiguo",
+     "fuente": "wikivoyage:es:Dubrovnik"
+    },
+    {
+     "dato": "El Stradun (Placa) es la calle central de la ciudad; la arquitectura barroca uniforme de sus casas viene de la restauración posterior al terremoto de 1667",
+     "fuente": "wikivoyage:es:Dubrovnik"
+    },
+    {
+     "dato": "El Palacio Sponza es un palacio gótico renacentista, uno de los pocos edificios que mantuvo su forma desde antes del terremoto de 1667",
+     "fuente": "wikivoyage:es:Dubrovnik"
+    },
+    {
+     "dato": "En la cima del campanario están los «Zelenci» (Los Verdes), estatuas de bronce que golpean la campana",
+     "fuente": "wikivoyage:es:Dubrovnik"
+    },
+    {
+     "dato": "La Iglesia de San Blas es una iglesia barroca dedicada al santo patrón de la ciudad",
+     "fuente": "wikivoyage:es:Dubrovnik"
+    },
+    {
+     "dato": "El Palacio del Rector alberga un museo dedicado a la historia de la ciudad",
+     "fuente": "wikivoyage:es:Dubrovnik"
+    },
+    {
+     "dato": "La catedral barroca actual data del siglo XVIII",
+     "fuente": "wikivoyage:es:Dubrovnik"
+    },
+    {
+     "dato": "El puerto viejo es la parte oriental del casco antiguo",
+     "fuente": "wikivoyage:es:Dubrovnik"
+    },
+    {
+     "dato": "El Monasterio Dominicano es un complejo histórico excepcionalmente valioso, con un importante tesoro artístico",
+     "fuente": "wikivoyage:es:Dubrovnik"
+    },
+    {
+     "dato": "La playa de Banje es una playa de guijarros cerca del casco antiguo, con vistas a las murallas y al casco antiguo",
+     "fuente": "wikivoyage:es:Dubrovnik"
+    },
+    {
+     "dato": "La calle Sv. Dominika va de la Torre del Reloj a la Puerta de Ploče y pasa junto al monasterio dominico (highway=pedestrian)",
+     "fuente": "osm:w286072251"
+    },
+    {
+     "dato": "El Stradun es la calle principal de Dubrovnik",
+     "fuente": "wikidata:Q1818100"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.125,
+    "puntos": 24,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 750,
+    "anclas": [
+     {
+      "ref": "osm:w36932833@0.158",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w987089809@0.97",
+      "distM": 0.2,
+      "km": 0.065
+     },
+     {
+      "ref": "osm:w987089809@0.5",
+      "distM": 3,
+      "km": 0.201
+     },
+     {
+      "ref": "osm:w987089809@0.03",
+      "distM": 0.7,
+      "km": 0.338
+     },
+     {
+      "ref": "osm:w290668105@0.5",
+      "distM": 1.4,
+      "km": 0.392
+     },
+     {
+      "ref": "osm:w290668105@0.95",
+      "distM": 0.6,
+      "km": 0.441
+     },
+     {
+      "ref": "osm:w1297393780@0.5",
+      "distM": 0.3,
+      "km": 0.519
+     },
+     {
+      "ref": "osm:w935862679@0.5",
+      "distM": 0.7,
+      "km": 0.654
+     },
+     {
+      "ref": "osm:w286072251@0.3",
+      "distM": 0.3,
+      "km": 0.687
+     },
+     {
+      "ref": "osm:w286072251@0.665",
+      "distM": 0.3,
+      "km": 0.739
+     },
+     {
+      "ref": "osm:w286072254@0.5",
+      "distM": 0.2,
+      "km": 0.843
+     },
+     {
+      "ref": "osm:w286072253@0.5",
+      "distM": 0.1,
+      "km": 0.88
+     },
+     {
+      "ref": "osm:w37373172@0.95",
+      "distM": 0.4,
+      "km": 0.96
+     },
+     {
+      "ref": "osm:w37373172@0.808",
+      "distM": 0.4,
+      "km": 1.125
+     }
+    ],
+    "sepMaxKm": 0.158,
+    "rodeo": 1.043,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q3509061",
+      "nombre": "Vrata od Pila",
+      "distM": 2.2
+     },
+     {
+      "ref": "b:wd-Q2624621",
+      "nombre": "Fuente de Onofrio",
+      "distM": 13.1
+     },
+     {
+      "ref": "b:wd-Q1818100",
+      "nombre": "Stradun",
+      "distM": 9.8
+     },
+     {
+      "ref": "b:wd-Q2986276",
+      "nombre": "Palacio Sponza",
+      "distM": 7.4
+     },
+     {
+      "ref": "b:wd-Q3509014",
+      "nombre": "Torre del Reloj",
+      "distM": 13.8
+     },
+     {
+      "ref": "b:wd-Q2986286",
+      "nombre": "Iglesia de San Blas",
+      "distM": 14.7
+     },
+     {
+      "ref": "b:wd-Q2497590",
+      "nombre": "Museo de Dubrovnik",
+      "distM": 11
+     },
+     {
+      "ref": "b:wd-Q584428",
+      "nombre": "Catedral de Dubrovnik",
+      "distM": 18.8
+     },
+     {
+      "ref": "b:wd-Q3509039",
+      "nombre": "Dominikanski samostan i crkva u Dubrovniku",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q3509567",
+      "nombre": "Vrata od Ploča",
+      "distM": 2.9
+     },
+     {
+      "ref": "b:wd-Q11908072",
+      "nombre": "Plaža Banje",
+      "distM": 61
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.022
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "ca986ebb4859e2a59a461749b6a96c0f145c4c363e63835ad960aafa3f46b5bd",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/18.106517,42.641776;18.107288,42.641638;18.1089,42.641318;18.110528,42.641045;18.110443,42.640559;18.110399,42.640119;18.110905,42.640188;18.110829,42.641087;18.110885,42.641353;18.111438,42.641583;18.112448,42.642005;18.112896,42.64204;18.113755,42.641989;18.115679,42.641934?overview=full&geometries=geojson",
+    "cuando": "2026-12-18T18:52:44.757Z",
+    "distanciaM": 1150.7
+   }
+  },
+  "w-dubrovnik-lovrijenac-san-juan": {
+   "anclas": [
+    {
+     "ref": "osm:w37521337@0",
+     "nombre": "Skalini Doktor Marka Foteza",
+     "lat": 42.641209,
+     "lng": 18.104149,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w37521333@0.6",
+     "nombre": "Poljana dr. Kathleen Vaughan Wilkes",
+     "lat": 42.641551,
+     "lng": 18.104994,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w37384471@0.5",
+     "nombre": "Svetog Đurđa",
+     "lat": 42.641671,
+     "lng": 18.105364,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w36932833@0.47",
+     "nombre": "Brsalje",
+     "lat": 42.641385,
+     "lng": 18.105768,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w36932833@0.158",
+     "nombre": "Brsalje",
+     "lat": 42.641776,
+     "lng": 18.106517,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w495042181@0.5",
+     "nombre": "Poljana Paska Miličevića",
+     "lat": 42.641262,
+     "lng": 18.107368,
+     "distM": 1.8
+    },
+    {
+     "ref": "osm:w37385636@0.8",
+     "nombre": "Od Puča",
+     "lat": 42.641039,
+     "lng": 18.107829,
+     "distM": 2.3
+    },
+    {
+     "ref": "osm:w37385636@0.5",
+     "nombre": "Od Puča",
+     "lat": 42.640821,
+     "lng": 18.108583,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w37385636@0.2",
+     "nombre": "Od Puča",
+     "lat": 42.640597,
+     "lng": 18.109336,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w37410949@0.5",
+     "nombre": "Gundulićeva poljana",
+     "lat": 42.640268,
+     "lng": 18.109776,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w37410947@0.5",
+     "nombre": "Uz Jezuite",
+     "lat": 42.639951,
+     "lng": 18.109617,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w290664475@0.5",
+     "nombre": "Uz Jezuite",
+     "lat": 42.639717,
+     "lng": 18.109492,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w1297383709@0.02",
+     "nombre": "Poljana Ruđera Boškovića",
+     "lat": 42.639456,
+     "lng": 18.109706,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w37406069@0.5",
+     "nombre": "Ispod Mira",
+     "lat": 42.639166,
+     "lng": 18.109926,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w185945760@0.7",
+     "nombre": "Ispod Mira",
+     "lat": 42.639006,
+     "lng": 18.110341,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w37409197@0.5",
+     "nombre": "Ispod Mira",
+     "lat": 42.639196,
+     "lng": 18.111084,
+     "distM": 3.4
+    },
+    {
+     "ref": "osm:w37406065@0.3",
+     "nombre": "Od Pustijerne",
+     "lat": 42.639905,
+     "lng": 18.111637,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w843280364@0.1",
+     "nombre": "Od Pustijerne",
+     "lat": 42.639837,
+     "lng": 18.112299,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q3396134",
+     "nombre": "Lovrijenac",
+     "lat": 42.64073,
+     "lng": 18.10441,
+     "distM": 54.9
+    },
+    {
+     "ref": "b:wd-Q3509061",
+     "nombre": "Vrata od Pila",
+     "lat": 42.64174,
+     "lng": 18.10685,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q5884916",
+     "nombre": "Crkva sv. Blagovijesti u Dubrovniku",
+     "lat": 42.6409,
+     "lng": 18.10886,
+     "distM": 15.2
+    },
+    {
+     "ref": "osm:w37410949",
+     "nombre": "Gundulićeva poljana",
+     "lat": 42.640268,
+     "lng": 18.109776,
+     "distM": 0.6
+    },
+    {
+     "ref": "wd:Q682758",
+     "nombre": "Crkva sv. Ignacija u Dubrovniku",
+     "lat": 42.6395,
+     "lng": 18.10936,
+     "distM": 14.7
+    },
+    {
+     "ref": "b:wd-Q12644033",
+     "nombre": "Tvrđava Sv. Ivan u Dubrovniku",
+     "lat": 42.64009,
+     "lng": 18.11247,
+     "distM": 30.9
+    },
+    {
+     "ref": "b:wd-Q12640048",
+     "nombre": "Pomorski muzej",
+     "lat": 42.6398,
+     "lng": 18.1122,
+     "distM": 7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El fuerte Lovrijenac se eleva por encima de 37 m de roca y ofrece espectaculares vistas de la ciudad amurallada; antes de entrar al casco antiguo da una buena vista de la ciudad y su muralla",
+     "fuente": "wikivoyage:es:Dubrovnik"
+    },
+    {
+     "dato": "La Iglesia de San Ignacio es una iglesia jesuita, en una plaza elevada cerca del borde sur del casco antiguo, a la que se llega por una escalera barroca inspirada en la de la Plaza de España de Roma",
+     "fuente": "wikivoyage:es:Dubrovnik"
+    },
+    {
+     "dato": "En el fuerte de San Juan, en la esquina sureste, se visitan el Acuario (planta baja) y el Museo Marítimo",
+     "fuente": "wikivoyage:en:Dubrovnik"
+    },
+    {
+     "dato": "Se recomienda explorar las calles y callejones a los lados del Stradun",
+     "fuente": "wikivoyage:es:Dubrovnik"
+    },
+    {
+     "dato": "La iglesia de la Anunciación (Crkva sv. Blagovijesti) es una iglesia de Dubrovnik",
+     "fuente": "wikidata:Q5884916"
+    },
+    {
+     "dato": "Od Puča es una calle peatonal del casco antiguo, paralela al Stradun (highway=footway)",
+     "fuente": "osm:w37385636"
+    },
+    {
+     "dato": "Gundulićeva poljana es una plaza peatonal (highway=pedestrian)",
+     "fuente": "osm:w37410949"
+    },
+    {
+     "dato": "Uz Jezuite es la escalera que lleva a la plaza de la iglesia (highway=steps)",
+     "fuente": "osm:w290664475"
+    },
+    {
+     "dato": "Ispod Mira es una calle peatonal que sale de la plaza de la iglesia, Poljana Ruđera Boškovića, hacia el este (highway=footway)",
+     "fuente": "osm:w37406069"
+    },
+    {
+     "dato": "Od Pustijerne es una calle peatonal que termina junto al Museo Marítimo, en el fuerte de San Juan (highway=footway)",
+     "fuente": "osm:w843280364"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.168,
+    "puntos": 36,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 684,
+    "anclas": [
+     {
+      "ref": "osm:w37521337@0",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w37521333@0.6",
+      "distM": 0.1,
+      "km": 0.1
+     },
+     {
+      "ref": "osm:w37384471@0.5",
+      "distM": 0.3,
+      "km": 0.142
+     },
+     {
+      "ref": "osm:w36932833@0.47",
+      "distM": 0.3,
+      "km": 0.247
+     },
+     {
+      "ref": "osm:w36932833@0.158",
+      "distM": 0,
+      "km": 0.34
+     },
+     {
+      "ref": "osm:w495042181@0.5",
+      "distM": 1.8,
+      "km": 0.461
+     },
+     {
+      "ref": "osm:w37385636@0.8",
+      "distM": 2.3,
+      "km": 0.509
+     },
+     {
+      "ref": "osm:w37385636@0.5",
+      "distM": 1.4,
+      "km": 0.576
+     },
+     {
+      "ref": "osm:w37385636@0.2",
+      "distM": 1.1,
+      "km": 0.642
+     },
+     {
+      "ref": "osm:w37410949@0.5",
+      "distM": 0.6,
+      "km": 0.709
+     },
+     {
+      "ref": "osm:w37410947@0.5",
+      "distM": 0.7,
+      "km": 0.747
+     },
+     {
+      "ref": "osm:w290664475@0.5",
+      "distM": 0.2,
+      "km": 0.775
+     },
+     {
+      "ref": "osm:w1297383709@0.02",
+      "distM": 0,
+      "km": 0.818
+     },
+     {
+      "ref": "osm:w37406069@0.5",
+      "distM": 0.1,
+      "km": 0.879
+     },
+     {
+      "ref": "osm:w185945760@0.7",
+      "distM": 0.1,
+      "km": 0.924
+     },
+     {
+      "ref": "osm:w37409197@0.5",
+      "distM": 3.4,
+      "km": 0.992
+     },
+     {
+      "ref": "osm:w37406065@0.3",
+      "distM": 0.2,
+      "km": 1.112
+     },
+     {
+      "ref": "osm:w843280364@0.1",
+      "distM": 0.3,
+      "km": 1.168
+     }
+    ],
+    "sepMaxKm": 0.091,
+    "rodeo": 0.811,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q3396134",
+      "nombre": "Lovrijenac",
+      "distM": 54.9
+     },
+     {
+      "ref": "b:wd-Q3509061",
+      "nombre": "Vrata od Pila",
+      "distM": 0.1
+     },
+     {
+      "ref": "b:wd-Q5884916",
+      "nombre": "Crkva sv. Blagovijesti u Dubrovniku",
+      "distM": 15.2
+     },
+     {
+      "ref": "osm:w37410949",
+      "nombre": "Gundulićeva poljana",
+      "distM": 0.6
+     },
+     {
+      "ref": "wd:Q682758",
+      "nombre": "Crkva sv. Ignacija u Dubrovniku",
+      "distM": 14.7
+     },
+     {
+      "ref": "b:wd-Q12644033",
+      "nombre": "Tvrđava Sv. Ivan u Dubrovniku",
+      "distM": 30.9
+     },
+     {
+      "ref": "b:wd-Q12640048",
+      "nombre": "Pomorski muzej",
+      "distM": 7
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-dubrovnik-stradun-banje",
+      "parte": 0.149
+     }
+    ],
+    "rutaDif": 0.021
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "670ea6311fe7090cbe8349a31bd86c708bd5199e353f91b72045f371da71e789",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/18.104149,42.641209;18.104994,42.641551;18.105364,42.641671;18.105768,42.641385;18.106517,42.641776;18.107368,42.641262;18.107829,42.641039;18.108583,42.640821;18.109336,42.640597;18.109776,42.640268;18.109617,42.639951;18.109492,42.639717;18.109706,42.639456;18.109926,42.639166;18.110341,42.639006;18.111084,42.639196;18.111637,42.639905;18.112299,42.639837?overview=full&geometries=geojson",
+    "cuando": "2026-12-18T18:52:46.016Z",
+    "distanciaM": 1193.4
+   }
+  }
+ },
+ "descartados": {}
+}
