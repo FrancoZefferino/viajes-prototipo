@@ -26,6 +26,7 @@ export default [
   {
     id: 'w-oslo-puerto',
     nombre: 'Paseo del puerto: del Museo Munch a Tjuvholmen',
+    wiki: 'Aker Brygge',
     anclas: ['osm:w936127310', 'osm:w936514844', 'osm:w858546156@1', 'osm:w858546156@0.5', 'osm:w355306770@0', 'osm:w4252516@0.5', 'osm:w1060298499@0.48', 'osm:w58757269@0.5', 'osm:w546693045@0.044'],
     desde: 'Museo Munch', hasta: 'Tjuvholmen (Museo Astrup Fearnley)',
     desc: 'El borde del fiordo por el paseo marítimo de Oslo: sale del Museo Munch, cruza a la explanada de la Ópera, rodea por el muelle el pie de la Fortaleza de Akershus, pasa por la plaza del Ayuntamiento y sigue por los antiguos astilleros de Aker Brygge hasta la punta de Tjuvholmen.',

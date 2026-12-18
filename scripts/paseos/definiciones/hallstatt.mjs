@@ -9,6 +9,7 @@ export default [
   {
     id: 'w-hallstatt-orilla-del-lago',
     nombre: 'Hallstatt junto al lago: de Lahn al mirador de la postal',
+    wiki: 'Hallstatt',
     anclas: ['osm:w514738038@0.135', 'osm:w128792120@0.5', 'osm:w27662321@0.915', 'osm:w102017547@0.736'],
     desde: 'Lahn (monumento a Francisco José I)', hasta: 'Mirador de la postal (Gosaumühlstraße)',
     desc: 'El pueblo de punta a punta por la calle del lago: sale de Lahn, donde paran los buses y está el monumento a Francisco José I, sigue por la Seestraße, pasa frente al Museo de Hallstatt y llega a la Plaza del Mercado, con su columna de la Trinidad; después bordea la iglesia evangélica y sale al mirador de la foto de postal.',

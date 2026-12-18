@@ -7,6 +7,7 @@ export default [
   {
     id: 'w-florencia-duomo-pitti',
     nombre: 'Centro de Florencia: del Duomo al Palacio Pitti',
+    wiki: 'Historic Centre of Florence',
     anclas: ['osm:w637311394@0.297', 'osm:w637311396@1', 'osm:w463282020@0.5', 'b:wd-Q849846', 'osm:w1188117817@1', 'osm:w773625353@0', 'osm:w893019532@0', 'osm:w24999532@0.5', 'osm:w30030270@0.5', 'osm:w787858333@0.28'],
     desde: 'Piazza del Duomo (Campanario de Giotto)', hasta: 'Piazza dei Pitti',
     desc: 'La línea que une los grandes monumentos del centro, casi toda peatonal: del Baptisterio, la Catedral y el Campanario de Giotto se sigue por Via dei Calzaiuoli, junto a Orsanmichele, hasta la Plaza de la Señoría y el Palazzo Vecchio; se cruza el patio de los Uffizi hasta el Arno, se pasa el Ponte Vecchio entre sus joyerías y se llega al Palacio Pitti.',
@@ -24,6 +25,7 @@ export default [
   {
     id: 'w-florencia-san-miniato',
     nombre: 'Subida a San Miniato: del Ponte alle Grazie a la basílica',
+    wiki: 'Piazzale Michelangelo',
     anclas: ['osm:w118807859@0.511', 'osm:w49137076@0.828', 'osm:w24880693@0.84', 'osm:w706139034@0.836', 'osm:w30030780@0.5', 'osm:w24967618@0.477', 'osm:w43285352@0.5', 'osm:w171854420@0.875', 'osm:w43285349@0', 'osm:w233265213@0', 'osm:w158183860@0.449', 'osm:w226115072@0.5', 'osm:w30806116@1', 'b:wd-Q844337'],
     desde: 'Ponte alle Grazie', hasta: 'San Miniato al Monte',
     dir: 'rec',
@@ -41,6 +43,7 @@ export default [
   {
     id: 'w-florencia-san-lorenzo-annunziata',
     nombre: 'San Lorenzo y San Marco: de la Capilla de los Médici a la Annunziata',
+    wiki: 'Piazza della Santissima Annunziata',
     anclas: ['osm:w619531295@1', 'osm:w595450255@1', 'osm:w595450255@0.403', 'osm:w24550706@0.423', 'osm:w23701907@0.213', 'osm:w23701907@0.853', 'osm:w773811574@0.395', 'osm:w39351083@0.44', 'osm:w119417141@0.113', 'osm:w24551271@0.918', 'osm:w113005151@1', 'osm:w461736844@0.714'],
     desde: 'Piazza Madonna degli Aldobrandini', hasta: 'Piazza della Santissima Annunziata',
     desc: 'Del barrio de San Lorenzo a las plazas del norte del centro: se sale de la entrada de la Capilla de los Médici, detrás de San Lorenzo, se rodea la basílica de fachada sin terminar y se pasa junto al Palacio Medici Riccardi; por Via Cavour se llega a la Piazza San Marco, con el convento de los frescos de Fra Angelico, y por Via Ricasoli, frente a la Galería de la Academia, a la Piazza della Santissima Annunziata.',
@@ -58,6 +61,7 @@ export default [
   {
     id: 'w-florencia-tornabuoni-oltrarno',
     nombre: 'Tornabuoni y Oltrarno: de Santa Maria Novella al Carmine',
+    wiki: "Via de' Tornabuoni",
     anclas: ['osm:w690244703@0.559', 'osm:w24714937@0', 'osm:w24714939@0.482', 'osm:w38605304@0.39', 'osm:w759622247@0.023', 'osm:w843937617@0.167', 'osm:w158020282@0.696', 'osm:w24785445@0.167', 'osm:w673221323@0.455', 'osm:w673221323@0', 'osm:w24985320@0.385', 'osm:w8241794@0.559', 'osm:w354964377@0.418'],
     desde: 'Piazza di Santa Maria Novella', hasta: 'Piazza del Carmine',
     desc: 'De la iglesia de Santa Maria Novella al otro lado del Arno: se baja por Via dei Tornabuoni, una de las grandes calles de compras, junto al Palacio Strozzi y la Piazza Santa Trinita, se cruza el río por el Ponte Santa Trinita y se entra en el Oltrarno, el barrio de los artesanos, por Via Maggio hasta la basílica del Santo Spirito y la iglesia del Carmine.',
