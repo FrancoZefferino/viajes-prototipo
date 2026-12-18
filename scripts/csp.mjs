@@ -34,7 +34,8 @@ export const SITIOS = {
   ],
   // De dónde la app MUESTRA imágenes (img-src), además de lo propio, data: y blob:.
   imagenes: [
-    'https://upload.wikimedia.org',               // fotos de los lugares (la dirección la devuelve Wikipedia: ver DERIVADOS)
+    'https://upload.wikimedia.org',               // fotos de los lugares guardadas antes del 17/12/2026 y originales de la galería (la dirección la devuelve Wikipedia: ver DERIVADOS)
+    'https://thumb.wikimedia.org',                // v58.20 · las miniaturas de los lugares desde el 17/12/2026 (también la devuelve Wikipedia: ver DERIVADOS)
     'https://tiles.openfreemap.org',              // teselas e íconos del mapa
   ],
   // Solo enlaces que la persona toca (se abren en otra pestaña) o créditos escritos como texto: no son pedidos de la app.
@@ -66,7 +67,8 @@ export const SITIOS = {
 
 // Sitios de la política que el código no escribe: se conocen por lo que devuelve otro sitio. Cada uno con su motivo.
 export const DERIVADOS = {
-  'https://upload.wikimedia.org': 'Las fotos de los lugares: la dirección no está escrita en el código, la devuelve Wikipedia (campo de la miniatura) al pedir los datos de cada lugar.',
+  'https://upload.wikimedia.org': 'Las fotos de los lugares: la dirección no está escrita en el código, la devuelve Wikipedia (campo de la miniatura) al pedir los datos de cada lugar. Desde el 17/12/2026 quedan acá las que el teléfono guardó antes y los originales que la galería usa cuando la foto no se achica.',
+  'https://thumb.wikimedia.org': 'v58.20 · Las miniaturas de los lugares desde el 17/12/2026: Wikimedia las pasó de upload.wikimedia.org a thumb.wikimedia.org (ticket T427465) y la API de Wikipedia devuelve esa dirección, con ?utm_… al final. Sin este permiso la política las bloqueaba y no se veía ninguna foto.',
 };
 
 // La política. Cada línea dice qué puede cargar cada tipo de cosa.
