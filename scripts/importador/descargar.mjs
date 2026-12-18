@@ -1,6 +1,7 @@
 // Descarga los datos abiertos de cada ciudad (Wikidata y OpenStreetMap) y los guarda en raw/.
 // Es la ÚNICA parte del importador que usa internet; el resto trabaja sin red sobre estos archivos (y por eso se puede probar).
-// Uso:  node scripts/importador/descargar.mjs wikidata|clases|osm|osmn|vivo [id de ciudad …]
+// Uso:  node scripts/importador/descargar.mjs wikidata|clases|osm|osmn|vivo|paseosf|paseost [id de ciudad …]
+//   paseosf y paseost (v58.21) son las descargas de los paseos a pie: fuentes y trazados. Ver «Paseos a pie» en el README.
 import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
@@ -10,6 +11,7 @@ import { candidatos } from './armar.mjs';
 import { consultaNativos } from './nativos.mjs';
 import { consultaVivo, unirVivo } from './verificar.mjs';
 import { leerPuntos, elegirCoordenada } from './coordenadas.mjs';
+import { resolver, cargarDatos, lugaresDe } from '../paseos/anclas.mjs';
 
 // Etapa «clases» ACUMULATIVA: solo se consultan las clases que todavía no se conocen y lo ya conocido no se toca
 // (así, sumar ciudades nuevas no cambia cómo se clasifican los lugares de las ciudades que ya están publicadas).
@@ -168,12 +170,17 @@ async function main() {
   const [etapa, ...quiero] = process.argv.slice(2);   // etapa: wikidata | clases | osm
   const ciudades = quiero.length ? quiero.map(id => CIUDADES.find(c => c.id === id)).filter(Boolean) : CIUDADES;   // en el orden pedido
   mkdirSync('raw', { recursive: true });
+  if (etapa === 'paseosf' || etapa === 'paseost') {   // sin nombrar ciudades: solo las que tienen definiciones de paseos (nunca las 250)
+    const lista = quiero.length ? ciudades : CIUDADES.filter(c => existsSync(`scripts/paseos/definiciones/${c.id}.mjs`));
+    await (etapa === 'paseosf' ? paseosf : paseost)(lista);
+    return;
+  }
   if (etapa === 'wikidata') await wikidata(ciudades);
   else if (etapa === 'clases') await clases(ciudades);
   else if (etapa === 'osm') await osm(ciudades);
   else if (etapa === 'osmn') await osmn(ciudades);
   else if (etapa === 'vivo') await vivo(ciudades);
-  else { console.log('Uso: node descargar.mjs wikidata|clases|osm|osmn|vivo [ciudad …]'); process.exit(2); }
+  else { console.log('Uso: node descargar.mjs wikidata|clases|osm|osmn|vivo|paseosf|paseost [ciudad …]'); process.exit(2); }
 }
 
 async function wikidata(ciudades) {
@@ -304,5 +311,197 @@ async function vivo(ciudades) {
     writeFileSync(`raw/${c.id}.vf.json`, JSON.stringify({ fecha, q }));
     console.log(c.id.padEnd(10), String(Object.keys(q).length).padStart(4), 'de', String(qs.length).padStart(4), 'números respondidos');
     await sleep(2000);
+  }
+}
+
+// ---------- v58.21 · Paseos a pie: fuentes (paseosf) y trazados (paseost) ----------
+// Los paseos nuevos se arman con datos abiertos (ver scripts/paseos/): estas dos etapas bajan lo que hace falta y lo dejan en raw/paseos/.
+//   paseosf: de OpenStreetMap, las calles y los lugares para caminar de la ciudad; de Wikivoyage, el artículo en español y en inglés (referencia).
+//   paseost: el recorrido de cada paseo definido, pedido una sola vez al servicio público de rutas a pie de OpenStreetMap (el mismo que usa la app).
+// Las funciones de arriba de cada etapa son puras (se prueban sin red en tests/unit/paseos-gen.test.mjs).
+const ETIQUETAS_PASEOS = ['name', 'name:es', 'name:en', 'alt_name', 'highway', 'footway', 'bridge', 'tunnel', 'man_made', 'tourism', 'place', 'leisure', 'natural', 'historic', 'waterway',
+  'area', 'foot', 'access', 'surface', 'step_count', 'incline', 'covered', 'wikidata', 'wikipedia', 'route', 'network', 'ref'];
+const NO_A_PIE = '["highway"!~"^(motorway|motorway_link|trunk|trunk_link|construction|proposed|raceway|bus_guideway)$"]';
+
+// La consulta de una ciudad. caja: { s, w, n, e }. lugares: [{ lat, lng }] (los de Belanco: se bajan las calles con nombre que los rodean).
+// calles: nombres exactos de calles que se quieren además; extras: elementos por número («w123», «n45», «r6»). Estos dos salen de la definición de la ciudad.
+export function overpassPaseos(caja, { lugares = [], calles = [], extras = [] } = {}) {
+  const b = `(${caja.s},${caja.w},${caja.n},${caja.e})`, ids = { n: [], w: [], r: [] };
+  for (const c of calles) if (typeof c !== 'string' || !c.trim() || /["\\\n\r]/.test(c)) throw new Error(`paseosf: nombre de calle no válido: ${JSON.stringify(c)}`);
+  for (const x of extras) { const m = /^([nwr])(\d+)$/.exec(String(x)); if (!m) throw new Error(`paseosf: elemento no válido: ${JSON.stringify(x)}`); ids[m[1]].push(m[2]); }
+  // en una cadena de Overpass la barra invertida se escribe doble: primero se escapan los signos de la expresión y después las barras
+  const expr = calles.map(c => c.replace(/[.*+?^${}()|[\]]/g, '\\$&').replace(/\\/g, '\\\\')).join('|');
+  const lineas = [
+    `way["highway"~"^(pedestrian|footway|path|steps|living_street|track|cycleway)$"]["name"]${b};`,
+    `way["highway"]["bridge"]["name"]${b};`,
+    `way["man_made"="pier"]["name"]${b};`,
+    ...(calles.length ? [`way["highway"]["name"~"^(${expr})$"]${b};`] : []),
+    ...lugares.map(p => `way(around:300,${p.lat},${p.lng})["highway"]["name"]${NO_A_PIE};`),
+    ...(ids.w.length ? [`way(id:${ids.w.join(',')});`] : []),
+    ...(ids.n.length ? [`node(id:${ids.n.join(',')});`] : []),
+  ];
+  const areas = [
+    `nwr["tourism"="viewpoint"]${b};`,
+    `nwr["place"="square"]["name"]${b};`,
+    `nwr["leisure"~"^(park|garden)$"]["name"]${b};`,
+    `relation["route"~"^(foot|hiking)$"]["name"]${b};`,
+    ...(ids.r.length ? [`relation(id:${ids.r.join(',')});`] : []),
+  ];
+  return `[out:json][timeout:170];\n(\n  ${lineas.join('\n  ')}\n)->.lineas;\n(\n  ${areas.join('\n  ')}\n)->.areas;\n.lineas out tags geom;\n.areas out tags center;`;
+}
+
+// La respuesta de Overpass → filas { k: 'w123', t: etiquetas que sirven, lat, lng, g?: [[lat, lng], …] } en un orden fijo (nodos, vías y relaciones, por número).
+// Una vía trae su recorrido (g) y su centro; un área, solo su centro. Lo que no tiene etiquetas o lugar no se guarda.
+export function reducirOsmPaseos(json) {
+  const r6 = v => +(+v).toFixed(6), por = new Map();
+  for (const e of (json && json.elements) || []) {
+    if (!e || !e.tags || !/^(node|way|relation)$/.test(e.type)) continue;
+    const t = {};
+    for (const k of ETIQUETAS_PASEOS) if (e.tags[k] !== undefined) t[k] = e.tags[k];
+    const g = e.type === 'way' && Array.isArray(e.geometry) ? e.geometry.filter(p => p && Number.isFinite(p.lat) && Number.isFinite(p.lon)).map(p => [r6(p.lat), r6(p.lon)]) : [];
+    let lat, lng;
+    if (Number.isFinite(e.lat) && Number.isFinite(e.lon)) { lat = e.lat; lng = e.lon; }
+    else if (e.center) { lat = e.center.lat; lng = e.center.lon; }
+    else if (e.bounds) { lat = (e.bounds.minlat + e.bounds.maxlat) / 2; lng = (e.bounds.minlon + e.bounds.maxlon) / 2; }
+    else if (g.length) { lat = g.reduce((a, p) => a + p[0], 0) / g.length; lng = g.reduce((a, p) => a + p[1], 0) / g.length; }
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+    const fila = { k: e.type[0] + e.id, t, lat: r6(lat), lng: r6(lng) };
+    if (g.length >= 2) fila.g = g;
+    const ya = por.get(fila.k);
+    if (!ya || (fila.g && !ya.g)) por.set(fila.k, fila);      // un mismo elemento puede venir dos veces: gana el que trae su recorrido
+  }
+  const orden = { n: 0, w: 1, r: 2 };
+  return [...por.values()].sort((a, b) => orden[a.k[0]] - orden[b.k[0]] || +a.k.slice(1) - +b.k.slice(1));
+}
+
+// Artículos de Wikivoyage de cada ciudad (referencia para escribir los paseos; no se copia ni se traduce). Una ciudad que no está acá usa su nombre.
+// Los que no existen se saltean y quedan anotados en la salida de la etapa.
+export const WV_TITULOS = {
+  oslo: { es: ['Oslo'], en: ['Oslo', 'Oslo/Sentrum'] },
+  hallstatt: { es: ['Hallstatt'], en: ['Hallstatt'] },
+  amsterdam: { es: ['Ámsterdam'], en: ['Amsterdam', 'Amsterdam/Binnenstad', 'Amsterdam/Canal District', 'Amsterdam/Jordaan'] },
+  estambul: { es: ['Estambul'], en: ['Istanbul', 'Istanbul/Sultanahmet-Old City', 'Istanbul/Galata'] },
+  florencia: { es: ['Florencia'], en: ['Florence'] },
+  budapest: { es: ['Budapest'], en: ['Budapest', 'Budapest/Castle Hill', 'Budapest/Central Pest'] },
+  atenas: { es: ['Atenas'], en: ['Athens'] },
+  sevilla: { es: ['Sevilla'], en: ['Seville'] },
+  oporto: { es: ['Oporto'], en: ['Porto'] },
+  dubrovnik: { es: ['Dubrovnik'], en: ['Dubrovnik'] },
+};
+export function urlWikivoyage(idioma, titulo) {
+  if (idioma !== 'es' && idioma !== 'en') throw new Error('Wikivoyage: solo en español (es) o en inglés (en)');
+  const p = new URLSearchParams({ action: 'query', prop: 'revisions|info', rvprop: 'ids|timestamp|content', rvslots: 'main', inprop: 'url', redirects: '1', format: 'json', formatversion: '2', titles: String(titulo) });
+  return `https://${idioma}.wikivoyage.org/w/api.php?${p}`;
+}
+// La respuesta de la API → { idioma, titulo, pedido, revid, fecha, url, licencia, texto }, o null si el artículo no existe.
+export function articuloWv(json, idioma, pedido) {
+  const pg = json && json.query && Array.isArray(json.query.pages) ? json.query.pages[0] : null;
+  const rev = pg && !pg.missing && Array.isArray(pg.revisions) ? pg.revisions[0] : null;
+  const texto = rev && rev.slots && rev.slots.main ? rev.slots.main.content : null;
+  if (typeof texto !== 'string') return null;
+  return { idioma, titulo: pg.title, pedido, revid: rev.revid, fecha: rev.timestamp, url: pg.fullurl || `https://${idioma}.wikivoyage.org/wiki/${encodeURIComponent(String(pg.title).replace(/ /g, '_'))}`,
+    licencia: 'CC BY-SA 4.0 (texto de Wikivoyage, de sus autores)', texto };
+}
+
+// El pedido de un recorrido: el mismo servicio y la misma forma que usa la app (src/lib/routing.js). puntos: [[lat, lng], …] en orden.
+export function urlRuta(puntos) {
+  if (!Array.isArray(puntos) || puntos.length < 2 || !puntos.every(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]))) throw new Error('urlRuta: hacen falta dos puntos [latitud, longitud] o más');
+  const n = v => String(+(+v).toFixed(6));
+  return `https://routing.openstreetmap.de/routed-foot/route/v1/driving/${puntos.map(p => `${n(p[1])},${n(p[0])}`).join(';')}?overview=full&geometries=geojson`;
+}
+// De la respuesta se guarda el recorrido, su largo y dónde cayó cada punto pedido (lo demás no hace falta para auditar).
+export function respuestaRuta(json) {
+  if (!json || typeof json !== 'object') return { code: 'sin respuesta' };
+  const r0 = Array.isArray(json.routes) ? json.routes[0] : null;
+  if (json.code !== 'Ok' || !r0) return { code: String(json.code || 'sin respuesta'), ...(json.message ? { message: String(json.message).slice(0, 200) } : {}) };
+  return { code: 'Ok', routes: [{ distance: r0.distance, duration: r0.duration, geometry: r0.geometry }],
+    waypoints: (json.waypoints || []).map(w => ({ name: w.name, location: w.location, distance: w.distance })) };
+}
+// Qué paseos hay que pedir: los que no tienen recorrido, los que cambiaron de anclas, aquellos donde un ancla cambió de lugar y los que no dieron recorrido.
+// → { pedir: [{ id, anclas, puntos, url }], quedan: { id: trazado anterior }, errores: [{ id, error }] }. Lo que ya no está definido no queda.
+export function rutasPendientes(defs, previas, datos) {
+  const out = { pedir: [], quedan: {}, errores: [] };
+  for (const d of defs) {
+    let puntos;
+    try { puntos = d.anclas.map(r => resolver(r, datos)).map(a => [a.lat, a.lng]); }
+    catch (e) { out.errores.push({ id: d.id, error: (e && e.message) || String(e) }); continue; }
+    if (puntos.length < 2) { out.errores.push({ id: d.id, error: 'hacen falta dos anclas o más' }); continue; }
+    const pv = (previas || {})[d.id];
+    const igual = pv && pv.respuesta && pv.respuesta.code === 'Ok' && JSON.stringify(pv.anclas) === JSON.stringify(d.anclas) && Array.isArray(pv.puntos) && pv.puntos.length === puntos.length
+      && pv.puntos.every((q, i) => Math.abs(q[0] - puntos[i][0]) < 1e-6 && Math.abs(q[1] - puntos[i][1]) < 1e-6);
+    if (igual) out.quedan[d.id] = pv;
+    else out.pedir.push({ id: d.id, anclas: d.anclas, puntos, url: urlRuta(puntos) });
+  }
+  return out;
+}
+
+// Lo que escribió una persona para la ciudad: sus paseos (export default) y, si hace falta, calles por nombre (CALLES) y elementos por número (EXTRAS).
+async function definicionesDe(id) {
+  const f = resolve('scripts/paseos/definiciones', id + '.mjs');
+  if (!existsSync(f)) return { defs: [], calles: [], extras: [] };
+  const m = await import(pathToFileURL(f).href);
+  return { defs: Array.isArray(m.default) ? m.default : [], calles: m.CALLES || [], extras: m.EXTRAS || [] };
+}
+
+async function paseosf(ciudades) {
+  console.log('=== Paseos a pie · fuentes de', ciudades.length, 'ciudades: OpenStreetMap (calles y lugares para caminar) y Wikivoyage (referencia)');
+  mkdirSync('raw/paseos', { recursive: true });
+  const total = Date.now() + 45 * 60 * 1000;
+  for (const c of ciudades) {
+    if (Date.now() > total) { console.log(c.id.padEnd(10), 'sin tiempo: se salta'); continue; }
+    const d = await definicionesDe(c.id);
+    const lugares = (await lugaresDe(c.id)).map(l => ({ lat: +l.lat.toFixed(4), lng: +l.lng.toFixed(4) }));
+    const t0 = Date.now();
+    const r = await overpass(overpassPaseos(cajaDe(c), { lugares, calles: d.calles, extras: d.extras }), Math.min(total, Date.now() + 300 * 1000));
+    if (!r.ok) console.log(c.id.padEnd(10), 'OpenStreetMap no respondió');
+    else {
+      const filas = reducirOsmPaseos(r.json), n = f => filas.filter(f).length;
+      writeFileSync(`raw/paseos/${c.id}.osm.json`, JSON.stringify(filas));
+      console.log(c.id.padEnd(10), 'elementos', String(filas.length).padStart(5), '· vías con recorrido', String(n(x => x.g)).padStart(5), '· miradores', String(n(x => x.t.tourism === 'viewpoint')).padStart(3),
+        '· plazas', String(n(x => x.t.place === 'square')).padStart(3), '·', Math.round((Date.now() - t0) / 1000) + ' s', r.base.replace(/^https:\/\/([^/]+).*/, '$1'));
+      const faltan = d.calles.filter(nombre => !filas.some(x => x.t.name === nombre));
+      if (faltan.length) console.log(c.id.padEnd(10), 'calles pedidas que OpenStreetMap no tiene con ese nombre:', faltan.join(' · '));
+    }
+    const tit = WV_TITULOS[c.id] || { es: [c.nombre], en: [c.nombre] }, wv = { ciudad: c.id, es: [], en: [] };
+    let caidos = 0;
+    for (const idioma of ['es', 'en']) {
+      for (const titulo of tit[idioma]) {
+        const p = await pedir(urlWikivoyage(idioma, titulo), {}, 3);
+        let a = null;
+        if (!p.ok) caidos++;
+        else { try { a = articuloWv(JSON.parse(p.txt), idioma, titulo); } catch (e) { caidos++; } }
+        if (a) wv[idioma].push(a);
+        console.log(c.id.padEnd(10), `Wikivoyage ${idioma} «${titulo}»:`, a ? `${a.texto.length} caracteres (revisión ${a.revid})` : (p.ok ? 'no existe' : 'no respondió'));
+        await sleep(1100);
+      }
+    }
+    if (!caidos || wv.es.length + wv.en.length) writeFileSync(`raw/paseos/${c.id}.wv.json`, JSON.stringify(wv));   // si no respondió nada, se conserva lo anterior
+    await sleep(5000);
+  }
+}
+
+async function paseost(ciudades) {
+  console.log('=== Paseos a pie · trazados de', ciudades.length, 'ciudades: un pedido por paseo al servicio de rutas a pie de OpenStreetMap');
+  mkdirSync('raw/paseos', { recursive: true });
+  for (const c of ciudades) {
+    const d = await definicionesDe(c.id);
+    if (!d.defs.length) { console.log(c.id.padEnd(10), 'sin paseos definidos'); continue; }
+    const datos = await cargarDatos('raw', c.id);
+    const f = `raw/paseos/${c.id}.rutas.json`, previas = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {};
+    const { pedir: lista, quedan, errores } = rutasPendientes(d.defs, previas, datos), rutas = { ...quedan };
+    for (const e of errores) console.log(c.id.padEnd(10), 'no se pide', e.id, '·', e.error);
+    for (const x of lista) {
+      const r = await pedir(x.url, {}, 3);
+      let json = null;
+      if (r.ok) { try { json = JSON.parse(r.txt); } catch (e) { json = null; } }
+      const respuesta = respuestaRuta(json);
+      rutas[x.id] = { anclas: x.anclas, puntos: x.puntos, pedido: x.url, cuando: new Date().toISOString(), respuesta };
+      console.log(c.id.padEnd(10), x.id.padEnd(34), respuesta.code, respuesta.code === 'Ok' ? `· ${(respuesta.routes[0].distance / 1000).toFixed(2)} km · ${respuesta.routes[0].geometry.coordinates.length} puntos` : '');
+      await sleep(1100);
+    }
+    const enOrden = {};
+    for (const def of d.defs) if (rutas[def.id]) enOrden[def.id] = rutas[def.id];
+    writeFileSync(f, JSON.stringify(enOrden));
+    console.log(c.id.padEnd(10), 'pedidos:', lista.length, '· sin cambios:', Object.keys(quedan).length, '· con error:', errores.length);
   }
 }

@@ -33,7 +33,7 @@ export function fuenteDe(fuente, datos) {
   m = /^wikidata:(Q\d+)$/.exec(s);
   if (m) return (datos.wd || {})[m[1]] || (datos.belanco || {})['wd-' + m[1]] ? 'Wikidata' : null;
   m = /^wikivoyage:(es|en):(.+)$/.exec(s);
-  if (m) { const a = (datos.wv || {})[m[1]]; return a && a.titulo && titulo(a.titulo) === titulo(m[2]) ? 'Wikivoyage' : null; }
+  if (m) return ((datos.wv || {})[m[1]] || []).some(a => a && a.titulo && titulo(a.titulo) === titulo(m[2])) ? 'Wikivoyage' : null;
   return null;
 }
 

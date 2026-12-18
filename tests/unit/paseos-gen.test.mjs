@@ -182,11 +182,11 @@ mkdirSync(join(raw, 'paseos'), { recursive: true });
 const LUGARES = [{ id: 'wd-Q1', name: 'Museo de juguete', cat: 'museo', wiki: 'Toy_Museum', ...LL(600, 30) }, { id: 'wd-Q2', name: 'Torre lejana', cat: 'monumento', wiki: null, ...LL(3000, 3000) }];
 writeFileSync(join(raw, 'juguete.wd.json'), JSON.stringify([{ q: 'Q9', nombre: 'Plaza de juguete', ...LL(0, 0), en: 'Toy Square' }, { q: 'Q10', nombre: 'Esquina', ...LL(900, 0) }]));
 writeFileSync(join(raw, 'paseos', 'juguete.osm.json'), JSON.stringify([{ k: 'n1', t: { tourism: 'viewpoint', name: 'Mirador' }, ...LL(900, 600) }, { k: 'w2', t: { highway: 'pedestrian', name: 'Peatonal' }, ...LL(450, 0), g: linea([[0, 0], [900, 0]]) }]));
-writeFileSync(join(raw, 'paseos', 'juguete.wv.json'), JSON.stringify({ es: { titulo: 'Juguete', revid: 1, texto: 'x' }, en: null }));
+writeFileSync(join(raw, 'paseos', 'juguete.wv.json'), JSON.stringify({ ciudad: 'juguete', es: [{ idioma: 'es', titulo: 'Juguete', revid: 1, texto: 'x' }, { idioma: 'es', titulo: 'Juguete/Centro', revid: 2, texto: 'y' }], en: [] }));
 const DEF = { id: 'w-juguete-puerto', nombre: TXT.nombre, wiki: 'Toy Square', anclas: ['wd:Q9', 'osm:w2@0.5', 'wd:Q10', 'osm:n1'], desde: 'Puerto', hasta: 'Mirador', desc: TXT.desc, tip: TXT.tip,
   nombra: ['b:wd-Q1'], hechos: [{ dato: 'calle peatonal', fuente: 'osm:w2' }, { dato: 'mirador', fuente: 'osm:n1' }, { dato: 'referencia general', fuente: 'wikivoyage:es:Juguete' }], refs: ['Wikivoyage'] };
 const datos = await A.cargarDatos(raw, 'juguete', { lugares: LUGARES });
-t(datos.belanco['wd-Q1'] && datos.wd.Q9 && datos.osm.w2 && datos.osm.w2.g.length > 10 && datos.wikis.has('Toy Square') && datos.wikis.has('Toy Museum') && datos.wv.es, 'cargarDatos junta los lugares de Belanco, las filas de Wikidata, los elementos de OSM, los títulos de Wikipedia y los artículos de Wikivoyage', Object.keys(datos));
+t(datos.belanco['wd-Q1'] && datos.wd.Q9 && datos.osm.w2 && datos.osm.w2.g.length > 10 && datos.wikis.has('Toy Square') && datos.wikis.has('Toy Museum') && datos.wv.es.length === 2 && datos.wv.en.length === 0, 'cargarDatos junta los lugares de Belanco, las filas de Wikidata, los elementos de OSM, los títulos de Wikipedia y los artículos de Wikivoyage', Object.keys(datos));
 const puntos = DEF.anclas.map(r => A.resolver(r, datos)).map(a => [a.lat, a.lng]);
 const geo = TB.map(([lat, lng]) => [lng, lat]);
 const rutaOk = { anclas: DEF.anclas, puntos, pedido: 'https://ejemplo/…', cuando: '2026-12-18T12:00:00Z', respuesta: { code: 'Ok', routes: [{ distance: pathLenKm(TB) * 1000, duration: 1000, geometry: { type: 'LineString', coordinates: geo } }], waypoints: [] } };
@@ -215,6 +215,8 @@ const TIPDIR = 'Empezá por el puerto: el mirador queda para el final.', cd = ap
 t(cd.paseo && cd.paseo.dir === 'rec' && Object.keys(cd.paseo).join() === 'id,name,wiki,km,visit,desc,tip,desde,hasta,dir,fuentes,path,traza' && !ap({ ...DEF, tip: TIPDIR }).paseo, 'armarPaseo: «dir» va después de las puntas; el mismo consejo sin «dir» se descarta', cd.paseo ? Object.keys(cd.paseo) : cd.fallas);
 const movida = { ...rutaOk, puntos: rutaOk.puntos.map((q, i) => (i === 1 ? [q[0] + 0.0005, q[1]] : q)) };
 t(/trazado viejo/i.test(GEN.armarPaseo(DEF, { ruta: movida, datos, ciudad: { id: 'juguete', walkFactor: 1 } }).fallas.join(' ')), 'armarPaseo: si un ancla cambió de lugar desde que se pidió el recorrido, el trazado es viejo', GEN.armarPaseo(DEF, { ruta: movida, datos, ciudad: { id: 'juguete', walkFactor: 1 } }).fallas);
+t(GEN.fuenteDe('wikivoyage:es:Juguete/Centro', datos) === 'Wikivoyage' && GEN.fuenteDe('wikivoyage:es:Otra', datos) === null && GEN.fuenteDe('wikivoyage:en:Juguete', datos) === null && GEN.fuenteDe('osm:w2', datos) === 'OpenStreetMap' && GEN.fuenteDe('wikidata:Q1', datos) === 'Wikidata' && GEN.fuenteDe('komoot:1', datos) === null,
+  'fuenteDe: una fuente vale si es un elemento de OpenStreetMap, una fila de Wikidata (o un lugar de Belanco con ese Q) o un artículo de Wikivoyage bajado, en ese idioma; cualquier otra, no');
 const archivo = join(out, 'juguete.js');
 t(existsSync(archivo) && /No se edita a mano/.test(readFileSync(archivo, 'utf8')) && /OpenStreetMap/.test(readFileSync(archivo, 'utf8')), 'el archivo de la ciudad dice que es generado y de dónde sale el recorrido');
 const { PASEOS } = existsSync(archivo) ? await import(pathToFileURL(archivo).href) : { PASEOS: [] };
@@ -238,6 +240,62 @@ t(dudoso.escritos.length === 1 && dudoso.descartados.length === 1 && /w-juguete-
 mkdirSync(join(raiz, 'out3'), { recursive: true }); writeFileSync(join(raiz, 'out3', 'juguete.js'), 'export const PASEOS = [];\n');   // quedó de una corrida anterior
 const sinNada = await GEN.generarCiudad('juguete', { rawDir: raw, defs: [DEF2], outDir: join(raiz, 'out3'), ctrlDir: join(raiz, 'ctl3'), lugares: LUGARES, ciudad: { id: 'juguete', name: 'Juguete', walkFactor: 1 } });
 t(sinNada.escritos.length === 0 && !existsSync(join(raiz, 'out3', 'juguete.js')) && existsSync(join(raiz, 'ctl3', 'juguete.json')), 'una ciudad que se queda sin ningún paseo no deja archivo de paseos, ni siquiera el de una corrida anterior (la app lo dice en vez de inventarlo), pero sí el registro de por qué');
+
+// =============== descargas (scripts/importador/descargar.mjs): solo las partes puras, sin red ===============
+const D = await imp('../../scripts/importador/descargar.mjs');
+const hay = n => typeof D[n] === 'function';
+t(!D.__falta && ['overpassPaseos', 'reducirOsmPaseos', 'urlWikivoyage', 'articuloWv', 'urlRuta', 'respuestaRuta', 'rutasPendientes'].every(hay) && !!D.WV_TITULOS, 'descargar.mjs exporta las partes puras de las etapas de paseos', D.__falta || ['overpassPaseos', 'reducirOsmPaseos', 'urlWikivoyage', 'articuloWv', 'urlRuta', 'respuestaRuta', 'rutasPendientes'].filter(n => !hay(n)));
+if (!D.__falta && hay('overpassPaseos') && hay('rutasPendientes')) {
+  const q = D.overpassPaseos({ s: 59.8, w: 10.6, n: 60.0, e: 10.9 }, { lugares: [{ lat: 59.9066, lng: 10.7362 }, { lat: 59.9172, lng: 10.7275 }], calles: ['Karl Johans gate', 'Calle (rara) 1.5'], extras: ['w123', 'n45', 'r6'] });
+  t(/^\[out:json\]\[timeout:\d+\];/.test(q) && q.includes('(59.8,10.6,60,10.9)'), 'overpassPaseos: consulta en JSON, con tope de tiempo y dentro de la caja de la ciudad (sur, oeste, norte, este)', q.slice(0, 160));
+  t(/way\["highway"~"\^\(pedestrian\|footway\|path\|steps[^"]*\)\$"\]\["name"\]/.test(q) && /"tourism"="viewpoint"/.test(q) && /"place"="square"/.test(q) && /\["bridge"\]\["name"\]/.test(q) && /"man_made"="pier"/.test(q), '…pide calles peatonales, senderos y escaleras con nombre, puentes y muelles con nombre, miradores y plazas');
+  t(q.includes('way(around:300,59.9066,10.7362)["highway"]["name"]') && q.includes('(around:300,59.9172,10.7275)') && /motorway/.test(q), '…y las calles con nombre a 300 m o menos de cada lugar de Belanco (sin autopistas)');
+  t(q.includes('["name"~"^(Karl Johans gate|Calle \\\\(rara\\\\) 1\\\\.5)$"]'), '…y las calles pedidas por nombre exacto, con los signos de la expresión escapados', q.split('\n').find(l => /Karl Johans/.test(l)));
+  t(q.includes('way(id:123)') && q.includes('node(id:45)') && q.includes('relation(id:6)'), '…y los elementos pedidos por número');
+  t(/out tags geom;/.test(q) && /out tags center;/.test(q), '…las líneas con su recorrido y las áreas solo con su centro');
+  const q0 = D.overpassPaseos({ s: 1, w: 2, n: 3, e: 4 }, {});
+  t(!/name"~"\^\(\)/.test(q0) && !/id:\)/.test(q0) && !/around/.test(q0), 'overpassPaseos sin lugares, calles ni extras no deja cláusulas vacías', q0);
+  t(!!tira(() => D.overpassPaseos({ s: 1, w: 2, n: 3, e: 4 }, { extras: ['x1'] })) && !!tira(() => D.overpassPaseos({ s: 1, w: 2, n: 3, e: 4 }, { calles: ['con "comillas"'] })), '…y rechaza un extra mal escrito o un nombre con comillas (no se arma una consulta con texto raro)');
+
+  const crudoOsm = { elements: [
+    { type: 'way', id: 9, tags: { highway: 'pedestrian', name: 'Peatonal', source: 'x', created_by: 'y', surface: 'paving_stones' }, bounds: { minlat: 1, minlon: 2, maxlat: 1.002, maxlon: 2.004 }, geometry: [{ lat: 1.00000049, lon: 2 }, { lat: 1.001, lon: 2.002 }, { lat: 1.002, lon: 2.004 }] },
+    { type: 'node', id: 5, lat: 1.5, lon: 2.5, tags: { tourism: 'viewpoint', name: 'Mirador', 'name:es': 'Mirador del Sur' } },
+    { type: 'way', id: 7, center: { lat: 1.2, lon: 2.2 }, tags: { place: 'square', name: 'Plaza' } },
+    { type: 'relation', id: 3, center: { lat: 1.3, lon: 2.3 }, tags: { route: 'foot', name: 'Camino' } },
+    { type: 'node', id: 6, lat: 1, lon: 2 },                                    // sin etiquetas: no sirve
+    { type: 'way', id: 8, tags: { highway: 'footway', name: 'Sin lugar' } },    // sin coordenadas: no sirve
+  ] };
+  const red = D.reducirOsmPaseos(crudoOsm);
+  t(JSON.stringify(red.map(e => e.k)) === '["n5","w7","w9","r3"]', 'reducirOsmPaseos: una fila por elemento con etiquetas y lugar, con su clave (n…, w…, r…), en un orden fijo', red.map(e => e.k));
+  const w9 = red.find(e => e.k === 'w9') || {};
+  t(w9.g && w9.g.length === 3 && w9.g[0][0] === 1 && w9.g[2][1] === 2.004 && cerca(w9.lat, 1.001, 1e-9) && cerca(w9.lng, 2.002, 1e-9), '…una vía trae su recorrido [latitud, longitud] con 6 decimales y su centro', w9);
+  t(w9.t && w9.t.highway === 'pedestrian' && w9.t.surface === 'paving_stones' && !('source' in w9.t) && !('created_by' in w9.t) && red[0].t['name:es'] === 'Mirador del Sur' && !red.find(e => e.k === 'w7').g, '…guarda solo las etiquetas que sirven, y un área queda con su centro, sin recorrido');
+
+  const u = D.urlWikivoyage('es', 'Ámsterdam');
+  t(u.startsWith('https://es.wikivoyage.org/w/api.php?') && /action=query/.test(u) && /titles=%C3%81msterdam/.test(u) && /redirects=1/.test(u) && /rvprop=ids%7Ctimestamp%7Ccontent/.test(u) && /format=json/.test(u) && /formatversion=2/.test(u), 'urlWikivoyage: la API de MediaWiki de Wikivoyage en ese idioma, con el título codificado y las redirecciones resueltas', u);
+  t(!!tira(() => D.urlWikivoyage('de', 'Oslo')) && !!tira(() => D.urlWikivoyage('es.evil.example/', 'Oslo')), '…solo en español o en inglés');
+  const art = D.articuloWv({ query: { pages: [{ pageid: 1, title: 'Oslo', fullurl: 'https://en.wikivoyage.org/wiki/Oslo', revisions: [{ revid: 77, timestamp: '2026-11-02T10:00:00Z', slots: { main: { content: 'Texto del artículo' } } }] }] } }, 'en', 'Oslo');
+  t(art && art.idioma === 'en' && art.titulo === 'Oslo' && art.revid === 77 && art.fecha === '2026-11-02T10:00:00Z' && art.url === 'https://en.wikivoyage.org/wiki/Oslo' && /CC BY-SA/.test(art.licencia) && art.texto === 'Texto del artículo', 'articuloWv: guarda el título, la revisión, la fecha, la dirección, la licencia y el texto', art);
+  t(D.articuloWv({ query: { pages: [{ title: 'Nada', missing: true }] } }, 'en', 'Nada') === null && D.articuloWv({}, 'en', 'x') === null, '…y null si el artículo no existe');
+  t(['oslo', 'hallstatt', 'amsterdam', 'estambul', 'florencia', 'budapest', 'atenas', 'sevilla', 'oporto', 'dubrovnik'].every(c => D.WV_TITULOS[c] && D.WV_TITULOS[c].es.length >= 1 && D.WV_TITULOS[c].en.length >= 1), 'WV_TITULOS: las 10 ciudades tienen su artículo en español y en inglés');
+
+  const ur = D.urlRuta([[59.9109, 10.7505], [59.91722, 10.7275001]]);
+  t(ur === 'https://routing.openstreetmap.de/routed-foot/route/v1/driving/10.7505,59.9109;10.7275,59.91722?overview=full&geometries=geojson', 'urlRuta: el servicio de rutas a pie de OpenStreetMap, con los puntos en orden longitud,latitud (el mismo pedido que hace la app)', ur);
+  t(!!tira(() => D.urlRuta([[59.9, 10.7]])) && !!tira(() => D.urlRuta([[59.9, 10.7], ['a', 1]])), '…con menos de dos puntos o un punto que no es un número, no arma el pedido');
+  const rr = D.respuestaRuta({ code: 'Ok', routes: [{ distance: 1300.5, duration: 900, weight: 1, weight_name: 'duration', legs: [{ steps: [], summary: '' }], geometry: { type: 'LineString', coordinates: [[10.75, 59.91], [10.72, 59.92]] } }, { distance: 9 }], waypoints: [{ hint: 'AAAA', name: 'Karl Johans gate', location: [10.75, 59.91], distance: 3.2 }] });
+  t(rr.code === 'Ok' && rr.routes.length === 1 && rr.routes[0].distance === 1300.5 && rr.routes[0].geometry.coordinates.length === 2 && !('legs' in rr.routes[0]) && rr.waypoints[0].name === 'Karl Johans gate' && rr.waypoints[0].distance === 3.2 && !('hint' in rr.waypoints[0]), 'respuestaRuta: de la respuesta se guarda el recorrido, su largo y dónde cayó cada punto; lo demás no', rr);
+  t(D.respuestaRuta({ code: 'NoRoute', message: 'x' }).code === 'NoRoute' && D.respuestaRuta(null).code === 'sin respuesta', '…y una respuesta sin recorrido queda con su código');
+
+  const dA = { id: 'w-juguete-a', anclas: ['wd:Q9', 'osm:w2@0.5', 'osm:n1'] }, dB = { id: 'w-juguete-b', anclas: ['wd:Q9', 'wd:Q10', 'osm:n1'] }, dC = { id: 'w-juguete-c', anclas: ['wd:Q9', 'b:no-existe', 'osm:n1'] };
+  const ptsA = dA.anclas.map(r => A.resolver(r, datos)).map(a => [a.lat, a.lng]);
+  const previas = { 'w-juguete-a': { anclas: dA.anclas, puntos: ptsA, respuesta: { code: 'Ok' } }, 'w-juguete-b': { anclas: ['wd:Q9', 'osm:n1'], puntos: [], respuesta: { code: 'Ok' } }, 'w-juguete-borrado': { anclas: [], puntos: [] } };
+  const pe = D.rutasPendientes([dA, dB, dC], previas, datos);
+  t(JSON.stringify(pe.pedir.map(x => x.id)) === '["w-juguete-b"]' && pe.pedir[0].puntos.length === 3 && pe.pedir[0].url === D.urlRuta(pe.pedir[0].puntos), 'rutasPendientes: se pide solo el paseo cuyas anclas cambiaron (o que no tiene trazado)', pe.pedir);
+  t(Object.keys(pe.quedan).join() === 'w-juguete-a' && pe.errores.length === 1 && pe.errores[0].id === 'w-juguete-c' && /b:no-existe/.test(pe.errores[0].error), '…el que no cambió no se vuelve a pedir, el borrado de las definiciones se va, y el que tiene un ancla que no existe queda como error', [Object.keys(pe.quedan), pe.errores]);
+  const movidas = { 'w-juguete-a': { anclas: dA.anclas, puntos: ptsA.map((q, i) => (i === 1 ? [q[0] + 0.001, q[1]] : q)), respuesta: { code: 'Ok' } } };
+  t(D.rutasPendientes([dA], movidas, datos).pedir.length === 1, '…y si un ancla cambió de lugar (cambiaron los datos), también se vuelve a pedir');
+  t(D.rutasPendientes([dA], { 'w-juguete-a': { anclas: dA.anclas, puntos: ptsA, respuesta: { code: 'NoRoute' } } }, datos).pedir.length === 1, '…lo mismo si el pedido anterior no dio un recorrido');
+}
 
 // =============== la línea de comandos ===============
 // Con una ciudad real (Belgrado: sus lugares salen de los datos de la app) y definiciones de prueba en una carpeta aparte.

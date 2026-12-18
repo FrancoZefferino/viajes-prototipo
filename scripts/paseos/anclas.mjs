@@ -83,7 +83,7 @@ export async function lugaresDe(ciudad) {
 // Junta todo lo bajado de una ciudad: { belanco, wd, osm, wikis, wv }. Lo usan el generador y la etapa que pide los trazados (paseost):
 // una sola lectura de las fuentes, para que un ancla no pueda resolverse distinto al trazar que al generar.
 //   belanco: lugares de Belanco por id · wd: filas de Wikidata por Q · osm: elementos de OpenStreetMap por clave (n…, w…, r…)
-//   wikis: títulos de Wikipedia que figuran en esos datos (con espacios) · wv: los artículos de Wikivoyage bajados { es, en }
+//   wikis: títulos de Wikipedia que figuran en esos datos (con espacios) · wv: los artículos de Wikivoyage bajados { es: [artículo…], en: […] }
 export async function cargarDatos(rawDir, ciudad, { lugares } = {}) {
   const leer = (f, vacio) => (existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : vacio);
   const lista = lugares || await lugaresDe(ciudad);
@@ -93,6 +93,6 @@ export async function cargarDatos(rawDir, ciudad, { lugares } = {}) {
   for (const f of leer(join(rawDir, ciudad + '.wd.json'), [])) { if (!f || !f.q) continue; wd[f.q] = f; if (f.en) wikis.add(titulo(f.en)); }
   for (const e of leer(join(rawDir, ciudad + '.osmn.json'), [])) if (e && e.k) osm[e.k] = e;
   for (const e of leer(join(rawDir, 'paseos', ciudad + '.osm.json'), [])) if (e && e.k) osm[e.k] = e;
-  const wv = leer(join(rawDir, 'paseos', ciudad + '.wv.json'), null) || {};
-  return { belanco, wd, osm, wikis, wv: { es: wv.es || null, en: wv.en || null } };
+  const wv = leer(join(rawDir, 'paseos', ciudad + '.wv.json'), null) || {}, articulos = v => (Array.isArray(v) ? v.filter(Boolean) : []);
+  return { belanco, wd, osm, wikis, wv: { es: articulos(wv.es), en: articulos(wv.en) } };
 }
