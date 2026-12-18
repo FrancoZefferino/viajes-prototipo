@@ -322,6 +322,16 @@ if (!D.__falta && hay('overpassPaseos') && hay('rutasPendientes')) {
 }
 
 // con qué nombre se presentan los pedidos: el del importador, salvo en una prueba local (IMPORTADOR_UA)
+// la consulta de paseos de una ciudad grande (Ámsterdam, Estambul) tarda más que los 60 s que el workflow le da a un pedido común:
+// la descarga de fuentes espera lo que la consulta puede tardar en el servidor, diga lo que diga TIEMPO_PEDIDO
+t(typeof D.tiempoPedido === 'function' && D.tiempoPedido({}) === 130000 && D.tiempoPedido({ TIEMPO_PEDIDO: '60000' }) === 60000, 'tiempoPedido: un pedido común espera lo que diga TIEMPO_PEDIDO (130 s si no dice nada)', typeof D.tiempoPedido);
+if (typeof D.tiempoPedido === 'function') {
+  t(D.tiempoPedido({ TIEMPO_PEDIDO: '60000' }, 185000) === 185000 && D.tiempoPedido({ TIEMPO_PEDIDO: '300000' }, 185000) === 300000 && D.tiempoPedido({ TIEMPO_PEDIDO: 'x' }, 0) === 130000, '…y una consulta que necesita más espera ese mínimo (nunca menos de lo que diga TIEMPO_PEDIDO)');
+  const qT = D.overpassPaseos({ s: 1, w: 2, n: 3, e: 4 }, {}), seg = +(/\[timeout:(\d+)\]/.exec(qT) || [])[1];
+  t(seg > 0 && D.ESPERA_PASEOS_MS >= (seg + 10) * 1000, 'la descarga de paseos espera al menos lo que la consulta puede correr en el servidor (su «timeout») más 10 s', [seg, D.ESPERA_PASEOS_MS]);
+  const fuente = readFileSync(new URL('../../scripts/importador/descargar.mjs', import.meta.url), 'utf8');
+  t(/overpass\(overpassPaseos\([^\n]*ESPERA_PASEOS_MS\)/.test(fuente) && /AbortSignal\.timeout\(tiempoPedido\(process\.env, minimo\)\)/.test(fuente), '…y ese mínimo llega de verdad al pedido (paseosf se lo pasa a la consulta y el pedido lo usa)');
+}
 t(typeof D.agente === 'function' && D.agente({}) === D.UA && /belanco\.app/.test(D.UA), 'agente: sin nada puesto, los pedidos se presentan como el importador de Belanco', typeof D.agente);
 if (typeof D.agente === 'function') {
   t(D.agente({ IMPORTADOR_UA: 'prueba-local/1.0' }) === 'prueba-local/1.0', '…para una prueba local se puede poner otro nombre');

@@ -118,11 +118,15 @@ export function aplicarCoordenadasVivas(filas, vivas) {
 }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function pedir(url, opts = {}, intentos = 4) {
+// Cuánto se espera una respuesta: lo que diga TIEMPO_PEDIDO (130 s si no dice nada) o, si el pedido necesita más, ese mínimo.
+export const tiempoPedido = (env, minimo = 0) => Math.max(+env.TIEMPO_PEDIDO || 130000, +minimo || 0);
+// La consulta de paseos de una ciudad grande puede correr hasta su «timeout» (170 s) en el servidor: se la espera eso y un poco más.
+export const ESPERA_PASEOS_MS = 185000;
+async function pedir(url, opts = {}, intentos = 4, minimo = 0) {
   for (let i = 1; i <= intentos; i++) {
     const t0 = Date.now();
     try {
-      const r = await fetch(url, { ...opts, headers: { 'User-Agent': agente(process.env), ...(opts.headers || {}) }, signal: AbortSignal.timeout(+process.env.TIEMPO_PEDIDO || 130000) });
+      const r = await fetch(url, { ...opts, headers: { 'User-Agent': agente(process.env), ...(opts.headers || {}) }, signal: AbortSignal.timeout(tiempoPedido(process.env, minimo)) });
       const txt = await r.text();
       if (r.ok) return { ok: true, ms: Date.now() - t0, txt };
       console.log(`  intento ${i}: estado ${r.status} (${Date.now() - t0} ms) ${txt.slice(0, 100).replace(/\s+/g, ' ')}`);
@@ -147,11 +151,11 @@ const ESPEJOS = [
 ];
 // OpenStreetMap suele estar saturado: en cada vuelta se prueba cada espejo una vez; si todos fallan se espera y se vuelve a empezar (hasta 3 vueltas),
 // con un tope de tiempo por ciudad y otro total. Una respuesta con «remark» de error de ejecución (se quedó sin tiempo o sin memoria) viene cortada: no se usa.
-async function overpass(q, hasta) {
+async function overpass(q, hasta, minimo = 0) {
   for (let vuelta = 1; vuelta <= 3; vuelta++) {
     for (const base of ESPEJOS) {
       if (Date.now() > hasta) return { ok: false };
-      const r = await pedir(base, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }, 1);
+      const r = await pedir(base, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }, 1, minimo);
       if (r.ok) {
         try {
           const json = JSON.parse(r.txt);
@@ -463,7 +467,7 @@ async function paseosf(ciudades) {
     const d = await definicionesDe(c.id);
     const lugares = (await lugaresDe(c.id)).map(l => ({ lat: +l.lat.toFixed(4), lng: +l.lng.toFixed(4) }));
     const t0 = Date.now();
-    const r = await overpass(overpassPaseos(cajaDe(c), { lugares, calles: d.calles, extras: d.extras }), Math.min(total, Date.now() + 300 * 1000));
+    const r = await overpass(overpassPaseos(cajaDe(c), { lugares, calles: d.calles, extras: d.extras }), Math.min(total, Date.now() + 660 * 1000), ESPERA_PASEOS_MS);
     if (!r.ok) console.log(c.id.padEnd(10), 'OpenStreetMap no respondió');
     else {
       const filas = reducirOsmPaseos(r.json), n = f => filas.filter(f).length;
