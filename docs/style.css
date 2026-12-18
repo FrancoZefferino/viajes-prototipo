@@ -923,6 +923,15 @@ h2 .ic.ai { color: var(--magic); }
 .tipcard { background: #E9F3F2; border: 0; box-shadow: none; padding: 18px; }
 .tipcard h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
 .tipcard h3 .ic { color: var(--accent); }
+/* v58.21 · ciudad sin paseos recomendados: el título es una frase (más chico que el de la tarjeta común) y el botón va debajo */
+.tipcard.nowalks h3 { font-size: 16.5px; line-height: 1.3; align-items: flex-start; }
+.tipcard.nowalks h3 .ic { flex: none; margin-top: 1px; }
+.tipcard.nowalks p { margin: 0; }
+.tipcard.nowalks .btn { margin-top: 14px; }
+/* v58.21 · ficha de un paseo generado: de dónde sale el recorrido */
+.fuentes { margin: -2px 0 10px; }
+.fuentes .ic { vertical-align: -2px; margin-right: 3px; }
+.fuentes a { color: inherit; }
 .tipcard p { margin: 0; color: var(--text-2); font-size: 15px; line-height: 1.55; }
 
 /* ---------- v26: miniaturas en las listas ---------- */

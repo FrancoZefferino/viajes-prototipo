@@ -13,6 +13,7 @@ import { getCity, CITIES } from './data/cities.js';
 import { ic } from './lib/icons.js';
 import { ICONS, iconKey } from './data/icons.js';
 import { getRoute } from './lib/routing.js';
+import { trazaCoords } from './lib/traza.js';
 import { S, UI } from './lib/state.js';
 import { curHotel, hotelOf } from './lib/trip.js';
 import { fmt, km, distKm } from './lib/utils.js';
@@ -444,9 +445,13 @@ function legCoords(l) {
 }
 function walkCoords(it) {
   if (it.custom) { const r = getRoute([BY_ID[it.from], BY_ID[it.to]]); return r ? r.coords : [ll(it), ll(it.end)]; }
+  const tz = trazaCoords(it, BY_ID);   // v58.21: un paseo generado trae su recorrido guardado: se dibuja ese (entero o el tramo que toque), sin pedir nada
+  if (tz) return tz;
   const r = getRoute(it.path.map(([lat, lng]) => ({ lat, lng })));
   return r ? r.coords : it.path.map(([lat, lng]) => [lng, lat]);
 }
+// La línea que el mapa dibuja para un paseo (o un tramo): [[lng, lat], …]. La usan las pruebas y la hoja de paseos (App._walkLine).
+export const walkLine = id => { const it = BY_ID[id]; return it && (it.path || it.custom) ? walkCoords(it) : null; };
 
 // Punto del medio de una línea (por largo recorrido, no por cantidad de puntos)
 function midPoint(coords) {

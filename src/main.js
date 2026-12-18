@@ -28,7 +28,7 @@ import { diagText } from './lib/diag.js';
 import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, esc, escBr, distKm, clampQty, MAX_QTY } from './lib/utils.js';
 import { searchPlaces, flagOf, countryEntries, countLabel, featuredCountries, alphaCountries, pickTitle, searchCitiesIn } from './lib/countries.js';
 import { loadPhotos, setPhotoCity, loadThumbs, thumbOf, cityPhotoOf, loadCityPhoto, loadCityThumbs, cityThumbOf } from './lib/photos.js';
-import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity, setMe, flyMe, mapProblem } from './map.js';
+import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity, setMe, flyMe, mapProblem, walkLine } from './map.js';
 import { putFile, getFile, urlOf, delFiles, allKeys, forgetUrls, fileAgeMs, kindOfFile, sizeTxt, MAX_MB } from './lib/attach.js';
 import { buildIcs, saveIcs } from './lib/ics.js';
 import { B_CATS, B_STATUS, B_CURS, DISPLAY, SYM as CUR_SYM, NOTICE, catOf, isoOfSym, getDisplayCur, setDisplayCur, getRates, refreshRates, convert, lines as budgetLines, summarize, fmtMoney, fmtExact, fxNow, refOfK, expenseDay, upgradeBudget, unknownPrices, placesNeedingTicket, ticketCur } from './lib/budget.js';
@@ -141,6 +141,9 @@ const isClosed = (it, d) => { const dt = tripDate(d); return it.closed.includes(
 const dayShort = d => tripDate(d).toLocaleDateString('es', { weekday: 'short', day: 'numeric' });
 const uid = () => 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const ptsOf = it => it.path.map(([lat, lng]) => ({ lat, lng }));
+// v58.21 · Todo pedido de la ruta de un paseo pasa por acá. Un paseo generado trae su recorrido guardado (traza): no se pide nada, ni entero ni en tramos
+// (los tramos y la versión invertida que arma el motor heredan la traza). Los paseos de antes y los propios siguen pidiendo su ruta como siempre.
+const pedirRutaPaseo = it => { if (it && it.path && !it.traza) requestRoute(ptsOf(it)); };
 const hasEntry = it => it.cat === 'monumento' || it.cat === 'museo';   // tiene interior y horario: se puede «entrar»
 const canOutside = it => canExterior(it);                              // se ofrece como visita exterior: UNA sola regla, la misma del planificador (exterior.js)
 // «Entrar» solo se puede elegir si el lugar está abierto ese día y a la hora indicada.
@@ -242,10 +245,10 @@ function cityFilterHtml() {
 }
 function requestRoutesForView() {
   const assigned = new Set(S.assign.map(a => a.id));
-  for (const it of WALKS) if (!assigned.has(it.id) && (filterOn(it, S.filters) || UI.sel === it.id || UI.hover === it.id)) requestRoute(ptsOf(it));
+  for (const it of WALKS) if (!assigned.has(it.id) && (filterOn(it, S.filters) || UI.sel === it.id || UI.hover === it.id)) pedirRutaPaseo(it);
   for (const p of PLANS) {
     for (const s of p.sim.steps) {
-      if (s.it.path) requestRoute(ptsOf(s.it));
+      pedirRutaPaseo(s.it);
       if (s.it.custom) requestRoute([BY_ID[s.it.from], BY_ID[s.it.to]]);
       if (s.leg && s.leg.straight < 5) requestRoute([s.leg.from, s.leg.to]);
     }
@@ -480,6 +483,16 @@ function renderWalks() {
     ['walkLong', 'Paseos a pie largos', '2 km o más', WALKS.filter(w => !isShortWalk(w))],
   ];
   const mine = S.customWalks.map(c => BY_ID[c.id]).filter(it => it && it.city === S.trip.city);
+  const mias = mine.length ? `<div class="group"><div class="ghead"><span class="dot" style="background:${CATS.paseo.color}"></span>${ic('footprints')} Mis paseos a pie <small>${mine.length}</small></div>
+    ${mine.map(it => placeRow(it, `${km(it.km)} · ${fmtDur(it.visit)} caminando`)).join('')}</div>` : '';
+  // v58.21 · La ciudad todavía no tiene paseos recomendados: se dice y se explica cómo armar uno propio (antes se veían dos listas vacías con su interruptor).
+  // «Ir al mapa» solo en el celular, donde la lista tapa el mapa; en la computadora el mapa ya está al lado.
+  if (!WALKS.length) {
+    $('#pbody').innerHTML = exSwitch() + `<div class="card tipcard nowalks"><h3>${ic('footprints', 22)} Todavía no hay paseos recomendados para ${esc(city().name)}.</h3>
+      <p>Podés armar el tuyo: abrí un lugar en el mapa, tocá «Crear paseo a pie» y elegí adónde querés llegar.</p>
+      ${isMobile() ? `<button class="btn" onclick="App.sheet(false)">${ic('map', 16)} Ir al mapa</button>` : ''}</div>` + mias;
+    return;
+  }
   let html = `<div class="card tipcard"><h3>${ic('footprints', 22)} Descubrí la ciudad a pie</h3>
     <p>Activá «Ver en el mapa» para explorar los paseos a pie disponibles. Elegí tu favorito y asignale un día para sumarlo a tu itinerario.</p></div>`;
   for (const [key, title, hint, list] of groups) {
@@ -487,8 +500,7 @@ function renderWalks() {
       <label class="switch" title="Mostrar en el mapa"><input type="checkbox" ${S.filters[key] ? 'checked' : ''} onchange="App.filter('${key}')"><span></span><em>Ver en el mapa</em></label></div>
       ${list.map(it => placeRow(it, `${km(it.km)} · ${fmtDur(it.visit)} caminando`)).join('')}</div>`;
   }
-  if (mine.length) html += `<div class="group"><div class="ghead"><span class="dot" style="background:${CATS.paseo.color}"></span>${ic('footprints')} Mis paseos a pie <small>${mine.length}</small></div>
-    ${mine.map(it => placeRow(it, `${km(it.km)} · ${fmtDur(it.visit)} caminando`)).join('')}</div>`;
+  html += mias;
   html += infoCard('footprints', 'Diseñá tu propio paseo a pie', 'Seleccioná un punto de partida y un destino para crear un paseo a pie personalizado y sumarlo a tu itinerario.');
   $('#pbody').innerHTML = exSwitch() + html;
 }
@@ -1987,6 +1999,12 @@ function metaLine(it) {
 
 // Ficha: web oficial, reserva, seguridad, accesibilidad y cómo llegar. Solo se muestra lo que tiene fuente (nunca se inventa).
 const frow = (icon, k, v) => `<div class="frow2"><span class="fk">${ic(icon, 16)} ${k}</span><span class="fv">${v}</span></div>`;
+// v58.21 · Paseos generados: de dónde sale el recorrido (trazado sobre datos de OpenStreetMap) y qué se consultó como referencia
+function fuentesPaseo(it) {
+  if (!it.traza) return '';
+  const refs = (it.fuentes || []).filter(Boolean);
+  return `<p class="small fuentes">${ic('route', 14)} Recorrido trazado sobre <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.${refs.length ? ` Referencia${refs.length > 1 ? 's' : ''}: ${refs.map(esc).join(', ')}.` : ''}</p>`;
+}
 function fichaHtml(it) {
   if (it.cat === 'paseo') return '';
   const f = fichaOf(it.id), rows = [], links = mapsLinks(it);
@@ -2017,7 +2035,7 @@ function openItem(id, fly) {
   const c = CATS[it.cat];
   // el lugar queda marcado en el mapa (y una caminata apagada se dibuja) hasta que se desmarque
   if (UI.sel !== id) { UI.sel = id; syncRows(); highlight(); }
-  if (it.path) requestRoute(ptsOf(it));
+  pedirRutaPaseo(it);
   if (fly) focusItem(it);
   openModal(`
     ${it.wiki ? `<div class="photowrap"><div class="photos" id="photos"><div class="ph loading"></div><div class="ph loading"></div></div></div>
@@ -2028,6 +2046,7 @@ function openItem(id, fly) {
     ${badgesOf(it) ? `<div class="bdgs pop">${badgesOf(it)}</div>` : ''}
     ${it.tip ? `<div class="tip">${ic('lightbulb')} <b>${it.est ? 'Aviso' : 'Recomendación'}:</b> ${esc(it.tip)}</div>` : ''}
     <p class="desc">${escBr(it.desc)}</p>
+    ${fuentesPaseo(it)}
     ${fichaHtml(it)}
     <div id="popDays"></div>
     <div class="actions">
@@ -3630,14 +3649,14 @@ window.App = {
   hover(id) {
     if (UI.hover === id) return;
     UI.hover = id;
-    if (id && BY_ID[id] && BY_ID[id].path) requestRoute(ptsOf(BY_ID[id]));
+    if (id) pedirRutaPaseo(BY_ID[id]);
     highlight();
   },
   select(id) {
     if (UI.walkFrom) { handleItemClick(id, true); return; }   // eligiendo el destino de una caminata propia
     const it = BY_ID[id]; if (!it) return;
     if (UI.sel === id) UI.sel = null;
-    else { UI.sel = id; if (it.path) requestRoute(ptsOf(it)); showItem(it); toMapScreen(); }
+    else { UI.sel = id; pedirRutaPaseo(it); showItem(it); toMapScreen(); }
     syncRows(); highlight();
   },
   clearSel() { if (UI.sel) { UI.sel = null; syncRows(); highlight(); } },
@@ -4038,6 +4057,7 @@ window.App = {
   offReset() { openDialog({ icon: ic('refresh-cw', 26), danger: true, title: '¿Restablecer lo guardado?', text: 'Se borra todo lo guardado para usar sin conexión y se vuelve a preparar la próxima vez que abras la app con internet. Tus viajes no se tocan.', yes: 'Restablecer', no: 'Cancelar', onYes: async () => { await resetOffline(); const ok = await clearRoutes(); toast(ok ? 'Listo. Se vuelve a preparar al abrir la app con conexión.' : 'Restablecí lo demás, pero no pude borrar los trazados guardados. Probá de nuevo.', 4200); drawOffline(); appCardLoad(); } }); },
   get _plans() { return PLANS; },
   get _wz() { return WZ_LAST; },   // para revisar los recorridos calculados (pruebas)
+  _walkLine(id) { return walkLine(id); },   // v58.21: la línea que dibuja el mapa para un paseo o un tramo (pruebas y hoja de paseos)
   // preferencias, ajustes y ciudad
   fitInput,
   savePrefs: pfSave,
@@ -4360,7 +4380,9 @@ async function openAudit(param) {
   const want = String(param || '').split(',').map(x => norm(x.trim())).filter(Boolean);
   const CS = CITIES.filter(c => c.ready && (!want.length || want.includes(c.id) || want.includes(norm(c.name))));
   await prepareState({ trip: { legs: CS.map(c => ({ city: c.id })) } });   // v58.8: la revisión mira las caminatas de todas esas ciudades: se bajan primero
-  const list = CS.flatMap(c => cityItems(c.id).filter(it => it.path && !it.virtual).map(it => ({ c, it, pts: ptsOf(it) })));
+  // v58.21: los paseos que traen su recorrido guardado (traza) no se piden: ya se controlaron al generarlos
+  const todos = CS.flatMap(c => cityItems(c.id).filter(it => it.path && !it.virtual).map(it => ({ c, it, pts: ptsOf(it) })));
+  const list = todos.filter(x => !x.it.traza), guardados = todos.length - list.length;
   // De a una caminata por vez: el servicio gratuito de rutas rechaza los pedidos si llegan muchos juntos.
   // Si una falla, se espera a que se pueda reintentar (sin mandar otras) y se vuelve a pedir esa misma.
   const GAP = 1200;
@@ -4392,6 +4414,7 @@ async function openAudit(param) {
     const n = st => rows.filter(x => x.r.state === st).length, wait = n('pending') + n('none') + n('failed');
     AUDIT_TXT = rows.map(x => `${x.c.name} · ${x.it.id} · ${x.r.state}${x.r.state === 'bad' ? ` · repite ${Math.round(x.r.rep * 1000)} m · puntos ${near(x).join(',') || '?'} de ${x.pts.length}` : ''}${x.r.state === 'fixed' ? ` · salteó ${x.r.skipped.map(i => i + 1).join(',') || x.r.fixed} de ${x.pts.length} · repetía ${Math.round((x.r.rep0 || 0) * 1000)} m` : ''}`).join('\n');
     el.innerHTML = `<p class="auditsum">${wait ? `${ic('hourglass')} Faltan ${wait} de ${rows.length}… ` : `${ic('circle-check')} Listo. `}${n('ok')} bien · ${n('fixed')} corregidas solas · ${n('bad')} con problemas</p>
+      ${guardados ? `<p class="small">${guardados} paseo${guardados > 1 ? 's traen' : ' trae'} su recorrido guardado: no hace falta pedirlo${guardados > 1 ? 's' : ''}.</p>` : ''}
       <div class="auditacts">${n('failed') ? `<button class="btn sm line" onclick="App.auditRetry()">${ic('repeat', 15)} Reintentar ahora</button>` : ''}<button class="btn sm line" onclick="App.auditCopy()">${ic('file-text', 15)} Copiar resultados</button></div>`;
     $('#auditlist').innerHTML = CS.map(c => `<h3>${esc(c.name)}</h3><ul class="auditlist">${rows.filter(x => x.c === c).map(x => `<li class="${x.r.state}">${ICON[x.r.state]} <b>${esc(x.it.name)}</b> <span class="small">${txt(x)}</span></li>`).join('')}</ul>`).join('');
     if (wait) timer = setTimeout(draw, 1000);
