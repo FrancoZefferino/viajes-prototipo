@@ -583,6 +583,10 @@
     {
      "dato": "Kuba es un parque junto al río (leisure=park)",
      "fuente": "osm:r1103963"
+    },
+    {
+     "dato": "Bentsebrugata cruza el río por un puente (highway=tertiary, bridge=yes), al lado del principio del paseo",
+     "fuente": "osm:w4826568"
     }
    ],
    "valores": {

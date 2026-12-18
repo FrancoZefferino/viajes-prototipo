@@ -42,6 +42,9 @@ const PROHIBIDO = [
 // (solo el consejo dado al que camina: «empezá», «conviene terminar»; contar dónde «empieza» o «termina» el paseo no es aconsejar un orden)
 const SENTIDO = pal('empezá|empezar|empiec[ea]s?|arrancá|arrancar|comenzá|comenzar|terminá|terminar|termines?|para el final|al revés|sentido|de bajada|de subida|cuesta abajo|cuesta arriba|bajando|subiendo|'
   + 'atardecer|amanecer|anochecer|puesta del? sol|salida del sol|de noche|a la noche|por la noche|de día|por la mañana|a la mañana|de mañana|por la tarde|a la tarde|de tarde|temprano|mediodía|a primera hora|a última hora');
+// el planificador puede dar vuelta un paseo (y hasta la v58.22 no mira su sentido recomendado): el consejo tiene que ser cierto de los dos lados.
+// No vale señalar «este sentido» ni mandar a subir o a bajar: el sentido se nombra por sus puntas («conviene hacerlo de la estación hacia el palacio»).
+const SEGUN_ARMADO = pal('est[ea] (?:mismo )?(?:sentido|orden|dirección)|al revés|subí|subil[oa]s?|bajá|bajal[oa]s?');
 const CAMPOS = { nombre: 'nombre', desde: 'principio', hasta: 'final', desc: 'descripción', tip: 'consejo' };
 const igual = s => String(s || '').trim().toLocaleLowerCase('es');
 
@@ -64,6 +67,8 @@ export function controlarTexto(d) {
   if (d.dir != null && d.dir !== 'rec') f.push(`sentido: «${d.dir}» no es un valor conocido (solo «rec»: el sentido escrito es el recomendado)`);
   const ms = SENTIDO.exec(txt('tip'));
   if (ms && d.dir !== 'rec') f.push(`sentido: el consejo habla de un orden, un sentido o un momento del día («${ms[0]}») y el paseo no declara su sentido recomendado (dir)`);
+  const ma = SEGUN_ARMADO.exec(txt('tip'));
+  if (ma) f.push(`sentido: el consejo depende de cómo quedó armado el paseo («${ma[0]}»): el planificador puede darlo vuelta. El sentido se nombra por sus puntas («de … hacia …») y el consejo no manda a subir ni a bajar`);
   return f;
 }
 

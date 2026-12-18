@@ -12,7 +12,7 @@ export default [
     desde: 'Jernbanetorget (Estación Central)', hasta: 'Palacio Real',
     dir: 'rec',
     desc: 'La calle principal de Oslo de punta a punta, casi toda peatonal: sale de la plaza de la Estación Central, pasa junto a la Catedral, el Parlamento, el Teatro Nacional y la plaza de la Universidad, y termina en la explanada del Palacio Real.',
-    tip: 'Hacelo en este sentido: vas viendo el Palacio al fondo de la calle y el último tramo entra en su parque.',
+    tip: 'Conviene hacerlo de la Estación Central hacia el Palacio: lo vas viendo al fondo de la calle y el último tramo entra en su parque.',
     nombra: ['b:wd-Q1783215', 'b:wd-Q1063209', 'b:wd-Q6515317', 'b:wd-Q565382', 'wd:Q7894428', 'b:wd-Q863932'],
     hechos: [
       { dato: 'Karl Johans gate es la calle principal de Oslo, casi toda peatonal, y une la Estación Central con el Palacio Real', fuente: 'wikivoyage:en:Oslo' },
@@ -49,7 +49,7 @@ export default [
     desde: 'Bentsebrugata (Sagene)', hasta: 'Puente de Vaterland',
     dir: 'rec',
     desc: 'El río que cruza Oslo de norte a sur, por el sendero señalizado de su orilla: sale de Sagene, baja entre saltos de agua y viejas fábricas de ladrillo, pasa por el puente de Aamodt, el parque Kuba y los puentes de Grünerløkka, Ankerbrua y Nybrua, y entra al centro por el puente de Vaterland.',
-    tip: 'Hacelo río abajo y de día: el sendero va bajando hacia el centro, y la policía aconseja evitar de noche la orilla entre Kuba y Grønland.',
+    tip: 'Conviene hacerlo río abajo, de Sagene al centro, y de día: el sendero va bajando, y la policía aconseja evitar de noche la orilla entre Kuba y Grønland.',
     nombra: ['b:wd-Q1779633', 'osm:r1103963', 'b:wd-Q557132', 'b:wd-Q7070969', 'b:wd-Q2511288'],
     hechos: [
       { dato: 'Hay un sendero señalizado a lo largo del Akerselva (route=foot «Turvei langs Akerselva»)', fuente: 'osm:r1629175' },
@@ -59,6 +59,7 @@ export default [
       { dato: 'Akerselva es un río de Oslo', fuente: 'wikidata:Q555450' },
       { dato: 'Sagene es un distrito de Oslo', fuente: 'wikidata:Q628531' },
       { dato: 'Kuba es un parque junto al río (leisure=park)', fuente: 'osm:r1103963' },
+      { dato: 'Bentsebrugata cruza el río por un puente (highway=tertiary, bridge=yes), al lado del principio del paseo', fuente: 'osm:w4826568' },
     ],
     refs: ['Wikivoyage', 'Wikidata'],
   },
@@ -68,8 +69,8 @@ export default [
     wiki: 'Vigeland Sculpture Park',
     anclas: ['osm:n7324977695', 'wd:Q16678093', 'wd:Q11785240', 'osm:n260642493', 'b:wd-Q7928869'],
     desde: 'Entrada de Kirkeveien', hasta: 'Museo Vigeland',
-    desc: 'El parque de esculturas de Gustav Vigeland por su eje y, para cerrar, el museo del escultor: desde la entrada de Kirkeveien, junto a la estatua de Vigeland, se cruza el puente donde está «El niño enojado», se pasa por la Fuente y se llega al Monolito y a la Rueda de la Vida; de ahí se vuelve por el parque hasta el Museo Vigeland.',
-    tip: 'En el puente, buscá entre las esculturas «El niño enojado» (Sinnataggen).',
+    desc: 'El parque de esculturas de Gustav Vigeland por su eje y, para cerrar, el museo del escultor: desde la entrada de Kirkeveien, junto a la estatua de Vigeland, se pasa al lado de «El niño enojado» y por la Fuente, y se llega al Monolito y a la Rueda de la Vida; de ahí se vuelve por el parque hasta el Museo Vigeland.',
+    tip: 'Entre tantas esculturas, no te pierdas «El niño enojado» (Sinnataggen): el paseo pasa a su lado.',
     nombra: ['osm:n7324977695', 'wd:Q16678093', 'osm:w488565859', 'wd:Q11785240', 'osm:n260642493', 'b:wd-Q7928869'],
     hechos: [
       { dato: 'Todas las esculturas del parque son de Gustav Vigeland', fuente: 'wikivoyage:es:Oslo' },

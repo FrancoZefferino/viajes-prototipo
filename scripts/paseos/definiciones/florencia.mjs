@@ -30,7 +30,7 @@ export default [
     desde: 'Ponte alle Grazie', hasta: 'San Miniato al Monte',
     dir: 'rec',
     desc: 'La subida a los miradores del sur del río: se cruza el Arno por el Ponte alle Grazie, se sigue por Via di San Niccolò hasta la Porta San Niccolò y se sube por las rampas peatonales al Piazzale Michelangelo, el panorama clásico de la ciudad; un poco más arriba está la basílica románica de San Miniato al Monte.',
-    tip: 'Subí poco antes del atardecer para ver la puesta de sol sobre el Arno desde el Piazzale Michelangelo; es parada de todos los buses turísticos y se llena de gente.',
+    tip: 'Conviene llegar al Piazzale Michelangelo poco antes del atardecer, para ver la puesta de sol sobre el Arno; es parada de todos los buses turísticos y se llena de gente.',
     nombra: ['b:wd-Q2517000', 'b:wd-Q3908806', 'b:wd-Q1348158', 'b:wd-Q844337'],
     hechos: [
       { dato: 'El panorama clásico de la ciudad es el del Piazzale Michelangelo, en la ladera al sur del río, y el de San Miniato al Monte, un poco más arriba; todos los buses turísticos paran ahí y se llena', fuente: 'wikivoyage:en:Florence' },

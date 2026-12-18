@@ -122,6 +122,17 @@ t(malo('tip', 'Los domingos hay mercado en la plaza.').length > 0 && malo('tip',
 t(malo('desc', TXT.desc + ' Antes pasa por el Largo de São Domingos.').length === 0 && malo('tip', 'La iglesia de Santo Domingo queda a un costado de la plaza.').length === 0, 'texto: un nombre propio con «Domingo» o «Domingos» no es un horario', malo('desc', TXT.desc + ' Antes pasa por el Largo de São Domingos.'));
 t(malo('tip', 'El recorrido termina frente al mercado, que se abre a la plaza.').length === 0, 'texto: contar dónde termina («termina frente al mercado») o que algo «se abre a la plaza» no es un consejo de orden ni un horario', malo('tip', 'El recorrido termina frente al mercado, que se abre a la plaza.'));
 t(malo('tip', 'Terminá en el mirador, que es lo mejor del paseo.').length > 0 && malo('tip', 'Conviene empezar por el puerto y dejar el mirador para después.').length > 0, 'texto: aconsejar dónde empezar o terminar («terminá en…», «conviene empezar por…») sí pide declarar el sentido');
+// El planificador puede dar vuelta un paseo (y hasta la v58.22 no mira su sentido recomendado): el consejo tiene que ser cierto igual.
+const conDir = tip => C.controlarTexto({ ...TXT, tip, dir: 'rec' });
+t(conDir('Hacelo en este sentido: las cuestas son empinadas y así las bajás.').some(f => /^sentido: el consejo depende de cómo quedó armado/.test(f))
+  && conDir('Seguí este orden: primero el puerto.').length > 0 && conDir('No lo hagas al revés: el mirador queda arriba.').length > 0,
+  'texto: «en este sentido», «este orden» o «al revés» dependen de cómo quedó armado el paseo: se rechazan aunque declare su sentido', conDir('Hacelo en este sentido: las cuestas son empinadas y así las bajás.'));
+t(conDir('Subí poco antes del atardecer para ver la puesta de sol.').some(f => /^sentido: el consejo depende/.test(f)) && conDir('Tiene escalones: bajalo despacio.').length > 0,
+  'texto: mandar a subir o a bajar («subí», «bajalo») supone un sentido: se rechaza', conDir('Subí poco antes del atardecer para ver la puesta de sol.'));
+t(conDir('Conviene hacerlo del puerto hacia el mirador: las cuestas son empinadas y así las bajás.').length === 0 && conDir('Conviene llegar al mirador poco antes del atardecer.').length === 0
+  && conDir('Conviene hacerlo río abajo y de día.').length === 0 && malo('tip', 'Se pueden subir las escaleras de la plaza.').length === 0,
+  'texto: nombrar el sentido por sus puntas («del puerto hacia el mirador»), «así las bajás», «río abajo» o «se pueden subir» pasan',
+  [conDir('Conviene hacerlo del puerto hacia el mirador: las cuestas son empinadas y así las bajás.'), conDir('Conviene hacerlo río abajo y de día.'), malo('tip', 'Se pueden subir las escaleras de la plaza.')]);
 t(malo('tip', 'Sube una cuesta empinada: llevá calzado cómodo.').length === 0, 'texto: «cuesta» como pendiente no es un precio', malo('tip', 'Sube una cuesta empinada: llevá calzado cómodo.'));
 t(malo('tip', 'La subida cuesta 3 euros en el funicular.').length > 0 && malo('tip', 'El mirador es de pago.').length > 0, 'texto: «cuesta 3 euros» y «de pago» sí son precios');
 t(malo('tip', 'Tiene <b>sombra</b> casi todo el camino.').length > 0 && malo('tip', 'Tiene sombra  casi todo el camino.').length > 0, 'texto: sin etiquetas ni espacios dobles');

@@ -39,7 +39,7 @@ export const PASEOS = [
     km: 0.98,
     visit: 30,
     desc: "Un respiro verde en pleno centro: frente al Parlamento, donde los evzones custodian el Monumento al Soldado Desconocido, se entra al Jardín Nacional, que fue el jardín del Palacio; sus senderos con sombra salen junto al Zappeion y, cruzando la avenida, se llega a la plaza del Estadio Panathinaikó, de mármol blanco, sede de los primeros Juegos Olímpicos modernos.",
-    tip: "El Jardín Nacional es de los lugares más frescos para escapar del calor y del ruido del centro.",
+    tip: "Si aprieta el calor, el Jardín Nacional es un buen refugio: árboles frondosos y menos ruido que en las avenidas del centro.",
     desde: "Monumento al Soldado Desconocido",
     hasta: "Plaza del Estadio Panathinaikó",
     fuentes: ["Wikivoyage"],

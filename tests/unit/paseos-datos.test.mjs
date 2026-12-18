@@ -115,6 +115,61 @@ for (const c of CON) for (const p of PASEOS[c]) {
   const m = revisar(p, entorno(c, p));
   t(m.length === 0, `${p.id}: campos, km, minutos, resumen y todos los controles (${p.km} km, ${p.visit} min, ${p.traza.length} puntos)`, m.slice(0, 4));
 }
+
+// --- cada paseo, contra lo que escribió una persona (su definición) y contra las fuentes que citan sus hechos.
+// Si alguien cambia un texto en la definición y no genera de nuevo, o toca a mano el texto generado o sus fuentes, esta prueba lo dice.
+const { REFERENCIAS } = await import('../../scripts/paseos/controles.mjs');
+const DEFS = {};
+for (const c of CON) DEFS[c] = (await import(`../../scripts/paseos/definiciones/${c}.mjs`)).default;
+const FUENTE = { osm: 'OpenStreetMap', wikidata: 'Wikidata', wikivoyage: 'Wikivoyage' };
+// contraDefinicion(paseo, definición, registro) → lista de problemas (vacía si está bien)
+function contraDefinicion(p, def, reg) {
+  if (!def) return ['definición: el paseo no tiene definición en scripts/paseos/definiciones'];
+  const m = [], nada = v => (v == null ? null : v);
+  const escrito = { name: def.nombre, desc: def.desc, tip: def.tip, desde: def.desde, hasta: def.hasta, dir: def.dir, wiki: def.wiki ? String(def.wiki).trim().replace(/ /g, '_') : null };
+  for (const [k, v] of Object.entries(escrito)) if (nada(p[k]) !== nada(v)) m.push(`definición: «${k}» no es lo que dice la definición (se cambia la definición y se genera de nuevo)`);
+  if (!reg || !Array.isArray(reg.hechos) || !reg.hechos.length) { m.push('hechos: el registro no guarda los hechos del paseo'); return m; }
+  if (!eq(reg.anclas.map(a => a.ref), def.anclas)) m.push('definición: las anclas del registro no son las de la definición');
+  if (!eq(reg.nombrados.map(a => a.ref), def.nombra)) m.push('definición: los lugares nombrados del registro no son los de la definición');
+  if (!eq(reg.hechos, def.hechos)) m.push('definición: los hechos del registro no son los de la definición');
+  const citadas = reg.hechos.map(h => (h && typeof h.dato === 'string' && h.dato.trim() ? FUENTE[String(h.fuente).split(':')[0]] : undefined));
+  if (citadas.includes(undefined)) m.push('hechos: hay un hecho vacío o con una fuente que no es osm:…, wikidata:… ni wikivoyage:…');
+  const fuentes = REFERENCIAS.filter(r => citadas.includes(r));
+  if (!eq(p.fuentes, fuentes)) m.push(`fuentes: el paseo dice [${p.fuentes}] y sus hechos citan [${fuentes}] (OpenStreetMap se nombra siempre)`);
+  if (def.refs != null && !eq([...def.refs].sort(), [...fuentes].sort())) m.push(`fuentes: la definición dice [${def.refs}] y sus hechos citan [${fuentes}]`);
+  return m;
+}
+const defDe = (c, id) => DEFS[c].find(d => d.id === id);
+t(CON.every(c => eq(DEFS[c].map(d => d.id).filter(id => !(id in (REG[c].descartados || {}))), PASEOS[c].map(p => p.id))),
+  'los paseos de cada ciudad son los de su definición, en el mismo orden (menos los descartados, que el registro nombra)', CON.filter(c => !eq(DEFS[c].map(d => d.id).filter(id => !(id in (REG[c].descartados || {}))), PASEOS[c].map(p => p.id))));
+{
+  const mal = CON.flatMap(c => PASEOS[c].map(p => [p.id, contraDefinicion(p, defDe(c, p.id), REG[c].paseos[p.id])])).filter(x => x[1].length);
+  t(mal.length === 0, `los ${GENERADOS.size} paseos generados dicen lo que dice su definición (nombre, textos, puntas, sentido, Wikipedia, anclas, lugares y hechos) y nombran las fuentes que citan sus hechos`, mal.slice(0, 6));
+}
+{
+  const c = 'oslo', id = 'w-oslo-akerselva', real = PASEOS.oslo.find(p => p.id === id);
+  const rota = (nombre, espera, cambio) => {
+    const p = copia(real), def = copia(defDe(c, id)), reg = copia(REG[c].paseos[id]);
+    cambio(p, def, reg);
+    const m = contraDefinicion(p, def, reg);
+    t(m.some(x => espera.test(x)), `control del control: ${nombre} → lo detecta`, m.slice(0, 3));
+  };
+  rota('un consejo cambiado en la definición sin generar de nuevo', /^definición: «tip»/, (p, def) => { def.tip += ' Otra frase.'; });
+  rota('una descripción tocada a mano en el paseo generado', /^definición: «desc»/, p => { p.desc = p.desc.replace('río', 'arroyo'); });
+  rota('un nombre cambiado en la definición sin generar de nuevo', /^definición: «name»/, (p, def) => { def.nombre += ' (nuevo)'; });
+  rota('un principio cambiado a mano', /^definición: «desde»/, p => { p.desde = 'Otro lugar'; });
+  rota('el sentido recomendado sacado a mano', /^definición: «dir»/, p => { delete p.dir; });
+  rota('otro artículo de Wikipedia', /^definición: «wiki»/, p => { p.wiki = 'Oslo'; });
+  rota('un ancla cambiada en la definición sin pedir el recorrido de nuevo', /^definición: las anclas/, (p, def) => { def.anclas[2] = 'osm:w1@0.5'; });
+  rota('un lugar nombrado de más en la definición', /^definición: los lugares nombrados/, (p, def) => { def.nombra.push('wd:Q1'); });
+  rota('un hecho cambiado en la definición sin generar de nuevo', /^definición: los hechos/, (p, def) => { def.hechos[0].dato += ' y algo más'; });
+  rota('una fuente de más en el paseo (Wikidata, sin ningún hecho que la cite)', /^fuentes: el paseo dice/, (p, def, reg) => { reg.hechos = reg.hechos.filter(h => !/^wikidata:/.test(h.fuente)); def.hechos = copia(reg.hechos); });
+  rota('una fuente de menos en el paseo', /^fuentes: el paseo dice/, p => { p.fuentes = ['Wikivoyage']; });
+  rota('un hecho con una fuente que no existe (Komoot)', /^hechos: hay un hecho/, (p, def, reg) => { reg.hechos[0].fuente = 'komoot:123'; def.hechos = copia(reg.hechos); });
+  const sinDef = contraDefinicion(real, defDe(c, 'w-oslo-no-existe'), REG[c].paseos[id]);
+  t(sinDef.some(x => /^definición: el paseo no tiene/.test(x)), 'control del control: un paseo sin definición → lo detecta', sinDef);
+}
+
 const repetidos = [...GENERADOS].filter(id => TODOS_LOS_IDS.filter(x => x === id).length !== 1);
 t(repetidos.length === 0, 'cada paseo generado aparece una sola vez en todo el catálogo (ningún id repetido, ninguno sin armar)', repetidos);
 

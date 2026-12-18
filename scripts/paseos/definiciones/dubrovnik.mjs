@@ -39,7 +39,7 @@ export default [
     anclas: ['osm:w37521337@0', 'osm:w37521333@0.6', 'osm:w37384471@0.5', 'osm:w36932833@0.47', 'osm:w36932833@0.158', 'osm:w495042181@0.5', 'osm:w37385636@0.8', 'osm:w37385636@0.5', 'osm:w37385636@0.2', 'osm:w37410949@0.5', 'osm:w37410947@0.5', 'osm:w290664475@0.5', 'osm:w1297383709@0.02', 'osm:w37406069@0.5', 'osm:w185945760@0.7', 'osm:w37409197@0.5', 'osm:w37406065@0.3', 'osm:w843280364@0.1'],
     desde: 'Al pie del fuerte Lovrijenac', hasta: 'Fuerte de San Juan (puerto viejo)',
     desc: 'El Dubrovnik que queda a un costado del Stradun: desde el fuerte Lovrijenac, sobre una roca, se entra por la Puerta de Pile y se toma Od Puča, la calle paralela, que pasa por la iglesia de la Anunciación hasta la plaza Gundulić. Al lado, una escalera barroca inspirada en la de la Plaza de España de Roma sube a la iglesia jesuita de San Ignacio; desde su plaza, Ispod Mira y Od Pustijerne llevan al fuerte de San Juan.',
-    tip: 'El fuerte Lovrijenac ofrece vistas espectaculares de la ciudad amurallada. En el fuerte de San Juan funcionan el Acuario y el Museo Marítimo.',
+    tip: 'El fuerte Lovrijenac es un gran mirador hacia la ciudad y su muralla. En el fuerte de San Juan funcionan el Acuario y el Museo Marítimo.',
     nombra: ['b:wd-Q3396134', 'b:wd-Q3509061', 'b:wd-Q5884916', 'osm:w37410949', 'wd:Q682758', 'b:wd-Q12644033', 'b:wd-Q12640048'],
     hechos: [
       { dato: 'El fuerte Lovrijenac se eleva por encima de 37 m de roca y ofrece espectaculares vistas de la ciudad amurallada; antes de entrar al casco antiguo da una buena vista de la ciudad y su muralla', fuente: 'wikivoyage:es:Dubrovnik' },

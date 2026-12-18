@@ -39,7 +39,7 @@ export default [
     desde: 'Iglesia del Carmen', hasta: 'Cais de Gaia (teleférico)',
     dir: 'rec',
     desc: 'Del centro al río: desde la Iglesia del Carmen y la Fonte dos Leões se pasa por la Librería Lello y la Torre de los Clérigos, barroca. La peatonal Rua das Flores lleva a la Iglesia de la Misericordia y al Palacio de la Bolsa, vecino de la Iglesia de San Francisco. Abajo espera la Praça da Ribeira; el piso bajo del puente Don Luis I cruza a Vila Nova de Gaia, la orilla de las bodegas de vino de Oporto.',
-    tip: 'Hacelo en este sentido: las cuestas del centro son empinadas y así las bajás. Desde el Cais de Gaia, el teleférico evita subir a pie hasta el Jardim do Morro, junto al piso alto del puente.',
+    tip: 'Conviene ir del Carmen hacia el río: las cuestas del centro son empinadas y así las bajás. Desde el Cais de Gaia, el teleférico evita subir a pie hasta el Jardim do Morro, junto al piso alto del puente.',
     nombra: ['b:wd-Q10300891', 'b:wd-Q66814756', 'wd:Q3408689', 'b:wd-Q20986654', 'b:wd-Q10300284', 'b:wd-Q1371109', 'b:wd-Q1549939', 'b:wd-Q7322292', 'b:wd-Q1322447', 'osm:w332760531'],
     hechos: [
       { dato: 'La Librería Lello, en la Rua das Carmelitas, es una librería antigua con un interior asombroso y una escalera de caracol', fuente: 'wikivoyage:en:Porto' },
@@ -62,7 +62,7 @@ export default [
     anclas: ['osm:w26119759@0.097', 'osm:w747471006@0.6', 'osm:w112465238@0.5', 'osm:w385795770@0.5', 'osm:w228931095@0.5', 'osm:w142214758@0.5', 'osm:w210851328@0.5', 'osm:w1027278834@0.5', 'osm:w31573135@0.5', 'osm:w1563170655@0.438'],
     desde: 'Capilla de las Almas', hasta: 'Muralla Fernandina',
     desc: 'La calle para pasear de Oporto: la Capilla de las Almas, con su famosa fachada de azulejos, está a un paso del Mercado de Bolhão, de productos frescos. La peatonal Santa Catarina, la gran calle comercial, pasa frente al Café Majestic hasta la Iglesia de San Ildefonso y la Praça da Batalha; de ahí, la Rua de Augusto Rosa lleva a la Igreja de Santa Clara y a un tramo de la Muralla Fernandina, del siglo XIV.',
-    tip: 'El Mercado de Bolhão conserva el sabor de otros tiempos. Junto a la muralla sale el funicular dos Guindais, que baja a la Ribeira con vistas del Duero y del puente Don Luis I.',
+    tip: 'El Mercado de Bolhão sigue siendo un mercado a la antigua. Junto a la muralla sale el funicular dos Guindais, que baja a la Ribeira con vistas del Duero y del puente Don Luis I.',
     nombra: ['b:wd-Q9695712', 'b:wd-Q10328805', 'b:wd-Q3208239', 'b:wd-Q2781524', 'b:wd-Q4868561', 'b:wd-Q3819477', 'b:wd-Q10333266', 'osm:w156208913'],
     hechos: [
       { dato: 'La Capilla de las Almas está en la Rua de Santa Catarina; se puede apreciar su famosa fachada de azulejos', fuente: 'wikivoyage:es:Oporto' },

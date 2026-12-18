@@ -25,7 +25,7 @@ export const PASEOS = [
     km: 1.17,
     visit: 35,
     desc: "El Dubrovnik que queda a un costado del Stradun: desde el fuerte Lovrijenac, sobre una roca, se entra por la Puerta de Pile y se toma Od Puča, la calle paralela, que pasa por la iglesia de la Anunciación hasta la plaza Gundulić. Al lado, una escalera barroca inspirada en la de la Plaza de España de Roma sube a la iglesia jesuita de San Ignacio; desde su plaza, Ispod Mira y Od Pustijerne llevan al fuerte de San Juan.",
-    tip: "El fuerte Lovrijenac ofrece vistas espectaculares de la ciudad amurallada. En el fuerte de San Juan funcionan el Acuario y el Museo Marítimo.",
+    tip: "El fuerte Lovrijenac es un gran mirador hacia la ciudad y su muralla. En el fuerte de San Juan funcionan el Acuario y el Museo Marítimo.",
     desde: "Al pie del fuerte Lovrijenac",
     hasta: "Fuerte de San Juan (puerto viejo)",
     fuentes: ["Wikivoyage","Wikidata"],
