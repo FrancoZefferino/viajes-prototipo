@@ -1,7 +1,8 @@
 // Fotos desde Wikimedia Commons (gratis, con crédito) vía la API de Wikipedia.
 const API = 'https://en.wikipedia.org/w/api.php?origin=*&format=json&redirects=1&action=query';
 const cache = {};
-const key = u => decodeURIComponent(u.split('/').pop().replace(/^\d+px-/, '')).toLowerCase();
+// el archivo de una foto, para no repetirla en la galería: sin la consulta, porque desde el 17/12/2026 la misma foto llega con «?utm_campaign=api» (principal) y «?utm_campaign=imageinfo» (galería)
+const key = u => decodeURIComponent(u.split(/[?#]/)[0].split('/').pop().replace(/^\d+px-/, '')).toLowerCase();
 const getJSON = url => fetch(url).then(r => r.json());
 
 /* ---------------- Anchos de miniatura que Wikimedia acepta (v58.18) ----------------
@@ -25,12 +26,16 @@ export const stdWidth = w => {
 };
 // …/thumb/a/ab/Archivo.jpg/240px-Archivo.jpg → …/250px-Archivo.jpg. Solo cambia el ancho de una miniatura de Wikimedia (también «page1-240px-…» de un PDF); todo lo demás vuelve igual.
 // El tope de 2000 caracteres solo deja afuera lo absurdo: un nombre de archivo en cirílico o griego de unas 60 letras ya pasa de 600 una vez codificado y repetido en la dirección.
+// v58.20: desde el 17/12/2026 la API manda las miniaturas desde thumb.wikimedia.org y con «?utm_…» al final (las guardadas antes son de upload.wikimedia.org, sin consulta). Los dos
+// sitios contestan 400 a un ancho fuera de la lista, así que se corrige en los dos; la consulta (o el «#…») queda tal cual, detrás del camino corregido.
+const WIKIMEDIA = /^https:\/\/(upload|thumb)\.wikimedia\.org\//;
 export function stdThumb(u) {
-  if (typeof u !== 'string' || u.length > 2000 || !u.startsWith('https://upload.wikimedia.org/') || /[?#]/.test(u)) return u;
-  const i = u.lastIndexOf('/'), head = u.slice(0, i + 1);
+  if (typeof u !== 'string' || u.length > 2000 || !WIKIMEDIA.test(u)) return u;
+  const q = u.search(/[?#]/), path = q < 0 ? u : u.slice(0, q), rest = q < 0 ? '' : u.slice(q);
+  const i = path.lastIndexOf('/'), head = path.slice(0, i + 1);
   if (!head.includes('/thumb/')) return u;
-  const m = /^((?:lossy-|qlow-)?(?:page\d+-)?)(\d+)(px-.+)$/.exec(u.slice(i + 1));
-  return m ? head + m[1] + stdWidth(+m[2]) + m[3] : u;
+  const m = /^((?:lossy-|qlow-)?(?:page\d+-)?)(\d+)(px-.+)$/.exec(path.slice(i + 1));
+  return m ? head + m[1] + stdWidth(+m[2]) + m[3] + rest : u;
 }
 
 async function imagesFor(title) {

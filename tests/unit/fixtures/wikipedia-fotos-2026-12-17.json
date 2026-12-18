@@ -1,0 +1,255 @@
+{
+ "_nota": "Respuestas REALES de la API de Wikipedia (en.wikipedia.org/w/api.php), grabadas el 17/12/2026 y recortadas a lo que usa la app. Desde esa fecha la API entrega las miniaturas desde thumb.wikimedia.org con ?utm_… al final (la galería con utm_campaign=imageinfo, la foto principal con utm_campaign=api) y una foto que no se achica (thumbnail_unscaled) como su original en upload.wikimedia.org, también con ?utm_….",
+ "pedidos": {
+  "principal_960": "action=query&prop=pageimages&piprop=thumbnail&pithumbsize=960&titles=Eiffel Tower|Colosseum|Milan Cathedral|Cologne Cathedral|Sagrada Família",
+  "miniatura_250": "action=query&prop=pageimages&piprop=thumbnail&pithumbsize=250&titles=(los mismos)",
+  "galeria_960": "action=query&generator=images&gimlimit=50&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=960&titles=Eiffel Tower"
+ },
+ "principal_960": {
+  "batchcomplete": "",
+  "query": {
+   "pages": {
+    "88384": {
+     "pageid": 88384,
+     "ns": 0,
+     "title": "Cologne Cathedral",
+     "thumbnail": {
+      "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/K%C3%B6lner_Dom_-_Westfassade_2022_ohne_Ger%C3%BCst-0968_b.jpg/960px-K%C3%B6lner_Dom_-_Westfassade_2022_ohne_Ger%C3%BCst-0968_b.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "width": 960,
+      "height": 1558
+     }
+    },
+    "49603": {
+     "pageid": 49603,
+     "ns": 0,
+     "title": "Colosseum",
+     "thumbnail": {
+      "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/960px-Colosseo_2020.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "width": 960,
+      "height": 673
+     }
+    },
+    "9232": {
+     "pageid": 9232,
+     "ns": 0,
+     "title": "Eiffel Tower",
+     "thumbnail": {
+      "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg/960px-Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "width": 960,
+      "height": 1599
+     }
+    },
+    "222543": {
+     "pageid": 222543,
+     "ns": 0,
+     "title": "Milan Cathedral",
+     "thumbnail": {
+      "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Milan_Cathedral_from_Piazza_del_Duomo.jpg/960px-Milan_Cathedral_from_Piazza_del_Duomo.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "width": 960,
+      "height": 721
+     }
+    },
+    "59545": {
+     "pageid": 59545,
+     "ns": 0,
+     "title": "Sagrada Família",
+     "thumbnail": {
+      "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Fachada_de_la_Sagrada_Familia_-_2026_-_a.jpg/960px-Fachada_de_la_Sagrada_Familia_-_2026_-_a.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "width": 960,
+      "height": 1440
+     }
+    }
+   }
+  }
+ },
+ "miniatura_250": {
+  "batchcomplete": "",
+  "query": {
+   "pages": {
+    "88384": {
+     "pageid": 88384,
+     "ns": 0,
+     "title": "Cologne Cathedral",
+     "thumbnail": {
+      "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/K%C3%B6lner_Dom_-_Westfassade_2022_ohne_Ger%C3%BCst-0968_b.jpg/250px-K%C3%B6lner_Dom_-_Westfassade_2022_ohne_Ger%C3%BCst-0968_b.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "width": 250,
+      "height": 406
+     }
+    },
+    "49603": {
+     "pageid": 49603,
+     "ns": 0,
+     "title": "Colosseum",
+     "thumbnail": {
+      "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/250px-Colosseo_2020.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "width": 250,
+      "height": 175
+     }
+    },
+    "9232": {
+     "pageid": 9232,
+     "ns": 0,
+     "title": "Eiffel Tower",
+     "thumbnail": {
+      "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg/250px-Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "width": 250,
+      "height": 416
+     }
+    },
+    "222543": {
+     "pageid": 222543,
+     "ns": 0,
+     "title": "Milan Cathedral",
+     "thumbnail": {
+      "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Milan_Cathedral_from_Piazza_del_Duomo.jpg/250px-Milan_Cathedral_from_Piazza_del_Duomo.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "width": 250,
+      "height": 188
+     }
+    },
+    "59545": {
+     "pageid": 59545,
+     "ns": 0,
+     "title": "Sagrada Família",
+     "thumbnail": {
+      "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Fachada_de_la_Sagrada_Familia_-_2026_-_a.jpg/250px-Fachada_de_la_Sagrada_Familia_-_2026_-_a.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+      "width": 250,
+      "height": 375
+     }
+    }
+   }
+  }
+ },
+ "galeria_960": {
+  "query": {
+   "pages": {
+    "-40": {
+     "pageid": null,
+     "ns": 6,
+     "title": "File:Tour Eiffel Wikimedia Commons (cropped).jpg",
+     "imagerepository": "shared",
+     "imageinfo": [
+      {
+       "size": 4337484,
+       "width": 2900,
+       "height": 4830,
+       "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg/960px-Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+       "thumbwidth": 960,
+       "thumbheight": 1599,
+       "url": "https://upload.wikimedia.org/wikipedia/commons/8/85/Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+       "descriptionurl": "https://commons.wikimedia.org/wiki/File:Tour_Eiffel_Wikimedia_Commons_(cropped).jpg",
+       "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/48220385",
+       "mime": "image/jpeg"
+      }
+     ]
+    },
+    "-1": {
+     "pageid": null,
+     "ns": 6,
+     "title": "File:1000 Eiffel tower night illumination by Pierre Bideau in Paris Photo by Giles Laurent.jpg",
+     "imagerepository": "shared",
+     "imageinfo": [
+      {
+       "size": 10778401,
+       "width": 3686,
+       "height": 5529,
+       "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/1000_Eiffel_tower_night_illumination_by_Pierre_Bideau_in_Paris_Photo_by_Giles_Laurent.jpg/960px-1000_Eiffel_tower_night_illumination_by_Pierre_Bideau_in_Paris_Photo_by_Giles_Laurent.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+       "thumbwidth": 960,
+       "thumbheight": 1440,
+       "url": "https://upload.wikimedia.org/wikipedia/commons/9/95/1000_Eiffel_tower_night_illumination_by_Pierre_Bideau_in_Paris_Photo_by_Giles_Laurent.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+       "descriptionurl": "https://commons.wikimedia.org/wiki/File:1000_Eiffel_tower_night_illumination_by_Pierre_Bideau_in_Paris_Photo_by_Giles_Laurent.jpg",
+       "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/175921704",
+       "mime": "image/jpeg"
+      }
+     ]
+    },
+    "-2": {
+     "pageid": null,
+     "ns": 6,
+     "title": "File:2013 Fireworks on Eiffel Tower 11.jpg",
+     "imagerepository": "shared",
+     "imageinfo": [
+      {
+       "size": 11897183,
+       "width": 3931,
+       "height": 2948,
+       "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/2013_Fireworks_on_Eiffel_Tower_11.jpg/960px-2013_Fireworks_on_Eiffel_Tower_11.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+       "thumbwidth": 960,
+       "thumbheight": 720,
+       "url": "https://upload.wikimedia.org/wikipedia/commons/0/06/2013_Fireworks_on_Eiffel_Tower_11.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+       "descriptionurl": "https://commons.wikimedia.org/wiki/File:2013_Fireworks_on_Eiffel_Tower_11.jpg",
+       "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/27403840",
+       "mime": "image/jpeg"
+      }
+     ]
+    },
+    "-4": {
+     "pageid": null,
+     "ns": 6,
+     "title": "File:Construction tour eiffel.JPG",
+     "imagerepository": "shared",
+     "imageinfo": [
+      {
+       "size": 74973,
+       "width": 665,
+       "height": 538,
+       "thumburl": "https://upload.wikimedia.org/wikipedia/commons/9/97/Construction_tour_eiffel.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+       "thumbwidth": 960,
+       "thumbheight": 777,
+       "url": "https://upload.wikimedia.org/wikipedia/commons/9/97/Construction_tour_eiffel.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+       "descriptionurl": "https://commons.wikimedia.org/wiki/File:Construction_tour_eiffel.JPG",
+       "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/598705",
+       "mime": "image/jpeg"
+      }
+     ]
+    },
+    "-5": {
+     "pageid": null,
+     "ns": 6,
+     "title": "File:Construction tour eiffel2.JPG",
+     "imagerepository": "shared",
+     "imageinfo": [
+      {
+       "size": 93209,
+       "width": 659,
+       "height": 528,
+       "thumburl": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Construction_tour_eiffel2.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+       "thumbwidth": 960,
+       "thumbheight": 769,
+       "url": "https://upload.wikimedia.org/wikipedia/commons/a/a0/Construction_tour_eiffel2.JPG?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+       "descriptionurl": "https://commons.wikimedia.org/wiki/File:Construction_tour_eiffel2.JPG",
+       "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/598710",
+       "mime": "image/jpeg"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "galeria_960_no_imagen": {
+  "_nota": "Una entrada real de la misma galería que no es una imagen (un audio): la API le pone de miniatura un ícono servido desde en.wikipedia.org. La app la descarta (en la galería solo usa JPEG).",
+  "query": {
+   "pages": {
+    "-39": {
+     "ns": 6,
+     "title": "File:Tour Eiffel Pronunciation.ogg",
+     "missing": "",
+     "known": "",
+     "imagerepository": "shared",
+     "imageinfo": [
+      {
+       "size": 33330,
+       "width": 0,
+       "height": 0,
+       "thumburl": "https://en.wikipedia.org/w/resources/assets/file-type-icons/fileicon-ogg.png",
+       "thumbwidth": 960,
+       "thumbheight": 960,
+       "url": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Tour_Eiffel_Pronunciation.ogg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+       "descriptionurl": "https://commons.wikimedia.org/wiki/File:Tour_Eiffel_Pronunciation.ogg",
+       "mime": "application/ogg"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

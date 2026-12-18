@@ -277,6 +277,24 @@ async function ready(extra = {}) {
     t(r.res.status === st && !(await ents(e, IMGC)).includes(G) && (await ents(e, IMGC)).length === 1, `v58.18: foto con error ${st}: se devuelve tal cual y NO se guarda`, await ents(e, IMGC));
   }
 }
+// v58.20: desde el 17/12/2026 la API de Wikipedia manda las miniaturas desde thumb.wikimedia.org, con «?utm_…» al final. El service worker las trata igual que las de
+// upload.wikimedia.org: las pide con CORS, guarda solo las que llegaron bien (en img-v2, con su consulta) y la vez siguiente salen de lo guardado (se ven sin conexión).
+{
+  const F = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/250px-Colosseo_2020.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail', IMGC = 'et:/app/:img-v2';
+  const e = await ready();
+  const modos = [];
+  e.routes[F] = (u, init) => { modos.push(init && init.mode ? init.mode : 'de la página'); return { body: 'webp', headers: { 'content-type': 'image/webp' } }; };
+  let r = await e.fetchEv(F, { destination: 'image', mode: 'no-cors' });
+  t(!r.ignored && r.text === 'webp' && modos[0] === 'cors', 'v58.20: una miniatura de thumb.wikimedia.org la atiende el service worker y la pide con CORS', [r.ignored, r.text, modos]);
+  t((await ents(e, IMGC)).includes(F), 'v58.20: …y queda guardada en la caché de fotos (img-v2), con su ?utm_…', await ents(e, IMGC));
+  e.log.length = 0; r = await e.fetchEv(F, { destination: 'image', mode: 'no-cors' });
+  t(e.log.length === 0 && r.text === 'webp', 'v58.20: la vez siguiente sale de lo guardado, sin pedirla otra vez (se ve sin conexión)', e.log);
+  for (const st of [400, 429, 403]) {
+    const G = F.replace('250px-', st + '-250px-');
+    e.routes[G] = { status: st, body: 'x' }; r = await e.fetchEv(G, { destination: 'image', mode: 'no-cors' });
+    t(r.res && r.res.status === st && !(await ents(e, IMGC)).includes(G), `v58.20: una miniatura de thumb.wikimedia.org con error ${st} se devuelve tal cual y NO se guarda`, await ents(e, IMGC));
+  }
+}
 {
   // la caché de fotos de las versiones hasta la 58.17 (img-v1) se suelta al activar la nueva: pudo haber guardado errores
   const e = env({ net: A('9') });

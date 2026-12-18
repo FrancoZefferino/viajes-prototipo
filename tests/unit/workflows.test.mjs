@@ -81,7 +81,7 @@ for (const malo of ['osm *', 'osm $(echo hola)', 'osm `echo hola`', 'osm --help'
 
 // ---------- A7 · cadena de suministro del CI ----------
 // 1 · acciones fijadas a un SHA (una etiqueta como «v4» se puede mover) y «npm ci» (respeta package-lock.json; «npm install» lo reescribe)
-for (const f of ['pruebas.yml', 'guardia.yml', 'importador.yml']) {
+for (const f of ['pruebas.yml', 'guardia.yml', 'importador.yml', 'fotos-dominios.yml']) {   // v58.20: también el control semanal de las fotos
   const txt = leer('.github/workflows/' + f);
   const usos = [...txt.matchAll(/^[ \t]*(?:-[ \t]+)?uses:[ \t]*(\S+)([^\n]*)$/gm)];
   t(usos.length > 0, `${f}: usa acciones`);
