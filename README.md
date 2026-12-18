@@ -22,7 +22,7 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 
 Los paseos a pie nuevos no se escriben a mano con coordenadas: se arman con datos abiertos (OpenStreetMap, Wikidata y Wikivoyage) y cada paso deja rastro. No se usa Komoot, AllTrails ni Wikiloc.
 
-1. **Fuentes.** En GitHub, *Actions → Importador de lugares*, etapa `paseosf <ciudad …>`: baja de OpenStreetMap las calles con nombre que rodean los lugares de la ciudad, sus calles peatonales, senderos, escaleras, puentes, muelles, miradores y plazas; y de Wikivoyage el artículo en español y en inglés, solo como referencia (no se copia ni se traduce). Queda en la rama `importador-datos`, carpeta `raw/paseos/`.
+1. **Fuentes.** En GitHub, *Actions → Importador de lugares*, etapa `paseosf <ciudad …>`: baja de OpenStreetMap las calles con nombre que rodean los lugares de la ciudad, sus calles peatonales, senderos, escaleras, puentes, muelles, miradores, plazas, parques, esculturas, monumentos y fuentes con nombre, y los senderos señalizados (rutas a pie) con sus tramos, tengan nombre o no; y de Wikivoyage el artículo en español y en inglés, solo como referencia (no se copia ni se traduce). Queda en la rama `importador-datos`, carpeta `raw/paseos/`.
 2. **Definición.** `scripts/paseos/definiciones/<ciudad>.mjs`: por cada paseo, sus puntos de paso («anclas»: referencias a datos bajados, como `b:<id de un lugar de Belanco>`, `wd:Q…` o `osm:w…@0.5`; ninguna coordenada se escribe a mano), el texto propio, los lugares que nombra y de dónde sale cada hecho. Si hace falta una calle que no vino, se la pide por nombre (`CALLES`) o por número (`EXTRAS`) y se corre de nuevo `paseosf`.
 3. **Trazado.** Etapa `paseost <ciudad …>`: un pedido por paseo al servicio público de rutas a pie de OpenStreetMap (el mismo que usa la app), como mucho uno por segundo; lo que no cambió no se vuelve a pedir. Queda en `raw/paseos/<ciudad>.rutas.json`.
 4. **Generar.**
@@ -33,6 +33,12 @@ Los paseos a pie nuevos no se escriben a mano con coordenadas: se arman con dato
    ```
 
    Escribe `src/data/paseos/<ciudad>.js` solo con los paseos que pasan todos los controles (`scripts/paseos/controles.mjs`: anclas, rodeos, retrocesos, largo, lugares nombrados, superposición, texto sin precios ni horarios…) y `scripts/paseos/controles/<ciudad>.json` con el rastro de cada uno. Un paseo con una falla no se genera y queda en el informe con su motivo; uno con avisos se genera marcado «dudoso». Una ciudad puede terminar con un paseo o con ninguno: la app lo dice en vez de inventarlo.
+
+**Para elegir las anclas** está `node scripts/paseos/explorar.mjs --raw /ruta/vacia/raw <ciudad>` (no usa internet): sin más, lista las calles con nombre, plazas, miradores, puentes, monumentos y senderos señalizados; con `--lugares`, los lugares de Belanco con su referencia; con `--calle "<nombre>"` o `--ruta "<nombre>"`, los tramos de esa calle o de ese sendero en orden, con su número; con `--cerca <referencia o lat,lng> --radio <metros>`, lo que hay cerca, con la fracción ya escrita (`osm:w123@0.37`); con `--busca <texto>` y `--wv <texto>`, búsqueda por nombre y en los artículos de Wikivoyage.
+
+**Para probar un recorrido antes de fijarlo** (hace falta salida a `routing.openstreetmap.de`): desde una carpeta de trabajo que tenga `raw/` y accesos a `scripts/` y `src/`, `IMPORTADOR_UA='prueba-paseos/1.0' node scripts/importador/descargar.mjs paseost <ciudad>` y después el generador con `--raw`, `--out` y `--controles` apuntando a esa carpeta. El recorrido que se publica es siempre el que pidió GitHub (paso 3).
+
+**Para mirar los paseos sobre el mapa real**: `python3 scripts/paseos/hoja.py --salida <carpeta> [--paseos <dir>] [--controles <dir>] [ciudad …]` arma una imagen por paseo, `hoja.html` y `hoja.pdf` (necesita salida a `tiles.openfreemap.org` y el paquete de MapLibre de las pruebas). Cada paseo se mira antes de publicarlo; la hoja es un documento de trabajo y no va a `docs/`.
 
 Cada paseo generado lleva dos formas del mismo recorrido: `traza` (el recorrido completo, que la app dibuja sin pedir nada a internet) y `path` (hasta 12 puntos de esa traza, que usa el planificador). Los kilómetros son el largo de la traza; los minutos, una estimación por fórmula.
 

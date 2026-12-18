@@ -23,6 +23,9 @@ export function unirClases(previo, nuevas, cuentaNueva) {
 }
 
 export const UA = 'Belanco-importador/1.0 (https://belanco.app; belanco.app@gmail.com)';
+// Con qué nombre se presenta cada pedido. En GitHub siempre es el del importador; IMPORTADOR_UA sirve para una prueba local (por ejemplo, probar
+// el trazado de un paseo antes de fijarlo) y solo acepta un nombre simple, de una línea.
+export const agente = env => (typeof env.IMPORTADOR_UA === 'string' && /^[\w .\/()-]{3,80}$/.test(env.IMPORTADOR_UA) ? env.IMPORTADOR_UA : UA);
 
 // Caja (sur, oeste, norte, este) que rodea el círculo de la ciudad, con un 8 % de margen.
 export function cajaDe(c) {
@@ -119,7 +122,7 @@ async function pedir(url, opts = {}, intentos = 4) {
   for (let i = 1; i <= intentos; i++) {
     const t0 = Date.now();
     try {
-      const r = await fetch(url, { ...opts, headers: { 'User-Agent': UA, ...(opts.headers || {}) }, signal: AbortSignal.timeout(+process.env.TIEMPO_PEDIDO || 130000) });
+      const r = await fetch(url, { ...opts, headers: { 'User-Agent': agente(process.env), ...(opts.headers || {}) }, signal: AbortSignal.timeout(+process.env.TIEMPO_PEDIDO || 130000) });
       const txt = await r.text();
       if (r.ok) return { ok: true, ms: Date.now() - t0, txt };
       console.log(`  intento ${i}: estado ${r.status} (${Date.now() - t0} ms) ${txt.slice(0, 100).replace(/\s+/g, ' ')}`);
@@ -320,7 +323,7 @@ async function vivo(ciudades) {
 //   paseost: el recorrido de cada paseo definido, pedido una sola vez al servicio público de rutas a pie de OpenStreetMap (el mismo que usa la app).
 // Las funciones de arriba de cada etapa son puras (se prueban sin red en tests/unit/paseos-gen.test.mjs).
 const ETIQUETAS_PASEOS = ['name', 'name:es', 'name:en', 'alt_name', 'highway', 'footway', 'bridge', 'tunnel', 'man_made', 'tourism', 'place', 'leisure', 'natural', 'historic', 'waterway',
-  'area', 'foot', 'access', 'surface', 'step_count', 'incline', 'covered', 'wikidata', 'wikipedia', 'route', 'network', 'ref'];
+  'area', 'foot', 'access', 'surface', 'step_count', 'incline', 'covered', 'wikidata', 'wikipedia', 'route', 'network', 'ref', 'amenity', 'artwork_type', 'memorial', 'from', 'to'];
 const NO_A_PIE = '["highway"!~"^(motorway|motorway_link|trunk|trunk_link|construction|proposed|raceway|bus_guideway)$"]';
 
 // La consulta de una ciudad. caja: { s, w, n, e }. lugares: [{ lat, lng }] (los de Belanco: se bajan las calles con nombre que los rodean).
@@ -339,21 +342,26 @@ export function overpassPaseos(caja, { lugares = [], calles = [], extras = [] } 
     ...lugares.map(p => `way(around:300,${p.lat},${p.lng})["highway"]["name"]${NO_A_PIE};`),
     ...(ids.w.length ? [`way(id:${ids.w.join(',')});`] : []),
     ...(ids.n.length ? [`node(id:${ids.n.join(',')});`] : []),
+    `way(r.rutas)${b};`,                                    // los tramos de los senderos señalizados: muchos no tienen nombre (un sendero de parque, la orilla de un río)
   ];
   const areas = [
     `nwr["tourism"="viewpoint"]${b};`,
     `nwr["place"="square"]["name"]${b};`,
     `nwr["leisure"~"^(park|garden)$"]["name"]${b};`,
-    `relation["route"~"^(foot|hiking)$"]["name"]${b};`,
+    `nwr["tourism"~"^(artwork|attraction)$"]["name"]${b};`,     // esculturas, monumentos y fuentes con nombre: por dónde pasar dentro de un parque o de una plaza
+    `nwr["historic"]["name"]["memorial"!~"^(stolperstein|plaque)$"]${b};`,
+    `nwr["amenity"="fountain"]["name"]${b};`,
     ...(ids.r.length ? [`relation(id:${ids.r.join(',')});`] : []),
   ];
-  return `[out:json][timeout:170];\n(\n  ${lineas.join('\n  ')}\n)->.lineas;\n(\n  ${areas.join('\n  ')}\n)->.areas;\n.lineas out tags geom;\n.areas out tags center;`;
+  // .rutas: las rutas a pie señalizadas con nombre; salen con la lista de sus tramos (out body) para saber qué vías son de cada una
+  return `[out:json][timeout:170];\nrelation["route"~"^(foot|hiking)$"]["name"]${b}->.rutas;\n(\n  ${lineas.join('\n  ')}\n)->.lineas;\n(\n  ${areas.join('\n  ')}\n)->.areas;\n.lineas out tags geom;\n.areas out tags center;\n.rutas out body center;`;
 }
 
 // La respuesta de Overpass → filas { k: 'w123', t: etiquetas que sirven, lat, lng, g?: [[lat, lng], …] } en un orden fijo (nodos, vías y relaciones, por número).
 // Una vía trae su recorrido (g) y su centro; un área, solo su centro. Lo que no tiene etiquetas o lugar no se guarda.
+// Una ruta a pie señalizada trae además m: las claves de sus tramos que están entre las vías bajadas.
 export function reducirOsmPaseos(json) {
-  const r6 = v => +(+v).toFixed(6), por = new Map();
+  const r6 = v => +(+v).toFixed(6), por = new Map(), miembros = new Map();
   for (const e of (json && json.elements) || []) {
     if (!e || !e.tags || !/^(node|way|relation)$/.test(e.type)) continue;
     const t = {};
@@ -369,7 +377,10 @@ export function reducirOsmPaseos(json) {
     if (g.length >= 2) fila.g = g;
     const ya = por.get(fila.k);
     if (!ya || (fila.g && !ya.g)) por.set(fila.k, fila);      // un mismo elemento puede venir dos veces: gana el que trae su recorrido
+    if (e.type === 'relation' && e.tags.route && Array.isArray(e.members)) miembros.set(fila.k, e.members.filter(m => m && m.type === 'way').map(m => 'w' + m.ref));
   }
+  // una ruta señalizada guarda cuáles de las vías bajadas son sus tramos, en su orden (las que quedaron fuera de la ciudad no se bajaron)
+  for (const [k, lista] of miembros) por.get(k).m = lista.filter(w => por.has(w) && por.get(w).g);
   const orden = { n: 0, w: 1, r: 2 };
   return [...por.values()].sort((a, b) => orden[a.k[0]] - orden[b.k[0]] || +a.k.slice(1) - +b.k.slice(1));
 }
@@ -458,7 +469,8 @@ async function paseosf(ciudades) {
       const filas = reducirOsmPaseos(r.json), n = f => filas.filter(f).length;
       writeFileSync(`raw/paseos/${c.id}.osm.json`, JSON.stringify(filas));
       console.log(c.id.padEnd(10), 'elementos', String(filas.length).padStart(5), '· vías con recorrido', String(n(x => x.g)).padStart(5), '· miradores', String(n(x => x.t.tourism === 'viewpoint')).padStart(3),
-        '· plazas', String(n(x => x.t.place === 'square')).padStart(3), '·', Math.round((Date.now() - t0) / 1000) + ' s', r.base.replace(/^https:\/\/([^/]+).*/, '$1'));
+        '· plazas', String(n(x => x.t.place === 'square')).padStart(3), '· rutas señalizadas', String(n(x => x.m)).padStart(3), '(con tramos:', n(x => x.m && x.m.length) + ')',
+        '·', Math.round((Date.now() - t0) / 1000) + ' s', r.base.replace(/^https:\/\/([^/]+).*/, '$1'));
       const faltan = d.calles.filter(nombre => !filas.some(x => x.t.name === nombre));
       if (faltan.length) console.log(c.id.padEnd(10), 'calles pedidas que OpenStreetMap no tiene con ese nombre:', faltan.join(' · '));
     }

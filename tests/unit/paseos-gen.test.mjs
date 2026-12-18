@@ -253,6 +253,10 @@ if (!D.__falta && hay('overpassPaseos') && hay('rutasPendientes')) {
   t(q.includes('["name"~"^(Karl Johans gate|Calle \\\\(rara\\\\) 1\\\\.5)$"]'), '…y las calles pedidas por nombre exacto, con los signos de la expresión escapados', q.split('\n').find(l => /Karl Johans/.test(l)));
   t(q.includes('way(id:123)') && q.includes('node(id:45)') && q.includes('relation(id:6)'), '…y los elementos pedidos por número');
   t(/out tags geom;/.test(q) && /out tags center;/.test(q), '…las líneas con su recorrido y las áreas solo con su centro');
+  t(/relation\["route"~"\^\(foot\|hiking\)\$"\]\["name"\]\(59\.8,10\.6,60,10\.9\)->\.rutas;/.test(q) && q.includes('way(r.rutas)(59.8,10.6,60,10.9);') && /\.rutas out body center;/.test(q),
+    '…y los senderos señalizados con nombre: la ruta con la lista de sus tramos, y sus tramos (tengan nombre o no) dentro de la caja de la ciudad', q.split('\n').filter(l => /rutas/.test(l)));
+  t(/nwr\["tourism"~"\^\(artwork\|attraction\)\$"\]\["name"\]/.test(q) && /nwr\["amenity"="fountain"\]\["name"\]/.test(q) && /nwr\["historic"\]\["name"\]\["memorial"!~"\^\(stolperstein\|plaque\)\$"\]/.test(q),
+    '…y esculturas, monumentos y fuentes con nombre (sin placas ni piedras de tropiezo), para tener por dónde pasar dentro de un parque', q.split('\n').filter(l => /artwork|fountain|historic/.test(l)));
   const q0 = D.overpassPaseos({ s: 1, w: 2, n: 3, e: 4 }, {});
   t(!/name"~"\^\(\)/.test(q0) && !/id:\)/.test(q0) && !/around/.test(q0), 'overpassPaseos sin lugares, calles ni extras no deja cláusulas vacías', q0);
   t(!!tira(() => D.overpassPaseos({ s: 1, w: 2, n: 3, e: 4 }, { extras: ['x1'] })) && !!tira(() => D.overpassPaseos({ s: 1, w: 2, n: 3, e: 4 }, { calles: ['con "comillas"'] })), '…y rechaza un extra mal escrito o un nombre con comillas (no se arma una consulta con texto raro)');
@@ -270,6 +274,17 @@ if (!D.__falta && hay('overpassPaseos') && hay('rutasPendientes')) {
   const w9 = red.find(e => e.k === 'w9') || {};
   t(w9.g && w9.g.length === 3 && w9.g[0][0] === 1 && w9.g[2][1] === 2.004 && cerca(w9.lat, 1.001, 1e-9) && cerca(w9.lng, 2.002, 1e-9), '…una vía trae su recorrido [latitud, longitud] con 6 decimales y su centro', w9);
   t(w9.t && w9.t.highway === 'pedestrian' && w9.t.surface === 'paving_stones' && !('source' in w9.t) && !('created_by' in w9.t) && red[0].t['name:es'] === 'Mirador del Sur' && !red.find(e => e.k === 'w7').g, '…guarda solo las etiquetas que sirven, y un área queda con su centro, sin recorrido');
+
+  const conRuta = D.reducirOsmPaseos({ elements: [
+    { type: 'way', id: 21, tags: { highway: 'footway' }, geometry: [{ lat: 1, lon: 2 }, { lat: 1.001, lon: 2 }] },              // tramo de la ruta, sin nombre
+    { type: 'way', id: 22, tags: { highway: 'path', name: 'Sendero' }, geometry: [{ lat: 1.001, lon: 2 }, { lat: 1.002, lon: 2 }] },
+    { type: 'relation', id: 30, center: { lat: 1.001, lon: 2 }, tags: { route: 'foot', name: 'Camino del río' },
+      members: [{ type: 'way', ref: 22, role: '' }, { type: 'way', ref: 21, role: '' }, { type: 'way', ref: 99, role: '' }, { type: 'node', ref: 5, role: 'guidepost' }] },
+    { type: 'relation', id: 31, center: { lat: 1.3, lon: 2.3 }, tags: { place: 'square', name: 'Plaza grande' }, members: [{ type: 'way', ref: 21, role: 'outer' }] },
+  ] });
+  const r30 = conRuta.find(e => e.k === 'r30') || {};
+  t(JSON.stringify(r30.m) === '["w22","w21"]' && !r30.g && conRuta.some(e => e.k === 'w21' && e.g), 'reducirOsmPaseos: una ruta señalizada guarda la lista de sus tramos bajados, en su orden (los que quedaron fuera de la ciudad no figuran), y un tramo sin nombre se conserva', r30);
+  t(!('m' in (conRuta.find(e => e.k === 'r31') || { m: 1 })), '…y lo que no es una ruta (una plaza hecha de varias partes) no lleva lista de tramos', conRuta.find(e => e.k === 'r31'));
 
   const u = D.urlWikivoyage('es', 'Ámsterdam');
   t(u.startsWith('https://es.wikivoyage.org/w/api.php?') && /action=query/.test(u) && /titles=%C3%81msterdam/.test(u) && /redirects=1/.test(u) && /rvprop=ids%7Ctimestamp%7Ccontent/.test(u) && /format=json/.test(u) && /formatversion=2/.test(u), 'urlWikivoyage: la API de MediaWiki de Wikivoyage en ese idioma, con el título codificado y las redirecciones resueltas', u);
@@ -297,6 +312,13 @@ if (!D.__falta && hay('overpassPaseos') && hay('rutasPendientes')) {
   t(D.rutasPendientes([dA], { 'w-juguete-a': { anclas: dA.anclas, puntos: ptsA, respuesta: { code: 'NoRoute' } } }, datos).pedir.length === 1, '…lo mismo si el pedido anterior no dio un recorrido');
 }
 
+// con qué nombre se presentan los pedidos: el del importador, salvo en una prueba local (IMPORTADOR_UA)
+t(typeof D.agente === 'function' && D.agente({}) === D.UA && /belanco\.app/.test(D.UA), 'agente: sin nada puesto, los pedidos se presentan como el importador de Belanco', typeof D.agente);
+if (typeof D.agente === 'function') {
+  t(D.agente({ IMPORTADOR_UA: 'prueba-local/1.0' }) === 'prueba-local/1.0', '…para una prueba local se puede poner otro nombre');
+  t(D.agente({ IMPORTADOR_UA: 'x\r\nHost: otro' }) === D.UA && D.agente({ IMPORTADOR_UA: '' }) === D.UA && D.agente({ IMPORTADOR_UA: 'a'.repeat(200) }) === D.UA, '…que no puede traer saltos de línea, quedar vacío ni ser larguísimo: ahí vale el del importador');
+}
+
 // =============== la línea de comandos ===============
 // Con una ciudad real (Belgrado: sus lugares salen de los datos de la app) y definiciones de prueba en una carpeta aparte.
 import { spawnSync } from 'node:child_process';
@@ -312,5 +334,50 @@ const c2 = cli('--raw', rawCli, '--defs', defsDir, '--out', outCli, '--controles
 t(c2.status === 0 && /belgrado: 0 paseo\(s\), 1 descartado\(s\)/.test(c2.stdout) && /b:no-existe/.test(c2.stdout) && /sin trazado/.test(c2.stdout), '…sin nombrar ciudades toma las que tienen definiciones; dice cuántos paseos salieron y por qué se descartó cada uno', [c2.status, c2.stdout.slice(0, 300), c2.stderr.slice(0, 200)]);
 t(existsSync(join(ctlCli, 'belgrado.json')) && !existsSync(join(outCli, 'belgrado.js')) && existsSync(infCli) && /w-belgrado-prueba/.test(readFileSync(infCli, 'utf8')), '…escribe el registro de controles y el informe donde se le pide, y ningún archivo de paseos si no quedó ninguno');
 rmSync(raiz, { recursive: true, force: true });
+
+// =============== explorar.mjs: buscar en lo bajado las calles y los puntos para las anclas ===============
+const X = await imp('../../scripts/paseos/explorar.mjs');
+t(!X.__falta, 'existe scripts/paseos/explorar.mjs', X.__falta);
+if (!X.__falta) {
+  const via = (k, name, pts, extra = {}) => ({ k, t: { name, highway: 'pedestrian', ...extra }, lat: pts[0][0], lng: pts[0][1], g: pts });
+  const filasX = [
+    via('w3', 'Calle Larga', linea([[400, 0], [900, 0]], 100)),                 // el tramo del medio
+    via('w1', 'Calle Larga', linea([[0, 0], [400, 0]], 100)),                   // el primero
+    via('w2', 'Calle Larga', linea([[1500, 0], [900, 0]], 100)),                // el último, dibujado al revés
+    via('w9', 'Calle Larga', linea([[3000, 500], [3200, 500]], 100)),           // un pedazo suelto con el mismo nombre
+    via('w5', 'Pasaje Corto', linea([[400, 0], [400, 150]], 50), { highway: 'steps' }),
+    { k: 'n7', t: { tourism: 'viewpoint', name: 'Mirador' }, lat: P(700, 40)[0], lng: P(700, 40)[1] },
+    { k: 'w8', t: { name: 'Plaza', place: 'square' }, lat: P(100, 100)[0], lng: P(100, 100)[1] },   // un área: sin recorrido
+  ];
+  const calles = X.callesDe(filasX);
+  t(calles.length === 2 && calles[0].nombre === 'Calle Larga' && calles[0].vias.length === 4 && cerca(calles[0].km, 1.7, 0.01) && calles[1].nombre === 'Pasaje Corto' && cerca(calles[1].km, 0.15, 0.01),
+    'callesDe: junta las vías por nombre, la más larga primero, y no cuenta lo que no es una línea', calles.map(c => [c.nombre, c.km, c.vias.length]));
+  t(calles[0].tipos.pedestrian === 4 && calles[1].tipos.steps === 1, '…y dice de qué tipo son sus tramos', calles.map(c => c.tipos));
+  const cad = X.cadenas(calles[0].vias);
+  t(cad.length === 2 && cad[0].tramos.map(x => x.k).join() === 'w1,w3,w2' && cad[0].tramos[2].inv === true && cad[0].tramos[0].inv === false && cad[0].tramos[1].inv === false && cerca(cad[0].km, 1.5, 0.01),
+    'cadenas: ordena los tramos de una calle de punta a punta (de oeste a este), marcando el que está dibujado al revés', cad.map(c => [c.km, c.tramos.map(x => x.k + (x.inv ? '~' : ''))]));
+  t(cad[1].tramos.length === 1 && cad[1].tramos[0].k === 'w9' && cerca(cad[1].km, 0.2, 0.01), '…y deja aparte el pedazo suelto, después del largo', cad[1]);
+  t(cerca(cad[0].tramos[0].desdeKm, 0, 0.001) && cerca(cad[0].tramos[1].desdeKm, 0.4, 0.01) && cerca(cad[0].tramos[2].desdeKm, 0.9, 0.01), '…con el kilómetro de la calle donde empieza cada tramo', cad[0].tramos.map(x => x.desdeKm));
+  t(cerca(cad[0].desde[1], P(0, 0)[1], 1e-5) && cerca(cad[0].hasta[1], P(1500, 0)[1], 1e-5), '…y las dos puntas de la cadena', [cad[0].desde, cad[0].hasta]);
+  const fr = X.fraccionCerca(filasX[2].g, LL(1200, 30));   // w2 va de 1.500 a 900: x = 1.200 queda en la mitad
+  t(cerca(fr.f, 0.5, 0.01) && cerca(fr.d, 30, 2), 'fraccionCerca: a qué fracción del largo de la vía queda su punto más cercano a un lugar, y a cuántos metros', fr);
+  const fr0 = X.fraccionCerca(filasX[2].g, LL(1600, 0));
+  t(fr0.f === 0 && cerca(fr0.d, 100, 2), '…y pasada la punta, la fracción es la de la punta', fr0);
+  const cc = X.cercaDe(filasX, LL(700, 0), 120);
+  t(cc.length === 2 && cc[0].k === 'w3' && cerca(cc[0].d, 0, 1) && cerca(cc[0].f, 0.6, 0.01) && cc[1].k === 'n7' && cerca(cc[1].d, 40, 2) && cc[1].f === undefined,
+    'cercaDe: lo que hay a tantos metros o menos de un punto, lo más cercano primero; en una vía, con la fracción lista para escribir el ancla', cc);
+  t(cc[0].nombre === 'Calle Larga' && cc[0].que === 'highway=pedestrian' && cc[1].que === 'tourism=viewpoint', '…con el nombre y qué es cada cosa', cc.map(x => [x.nombre, x.que]));
+  t(X.cercaDe(filasX, LL(100, 100), 30).some(x => x.k === 'w8') && !X.cercaDe(filasX, LL(100, 100), 30).some(x => x.k === 'w1'), '…un área cuenta por su centro, y lo que queda más lejos no aparece', X.cercaDe(filasX, LL(100, 100), 30));
+  const filasR = [...filasX, via('w40', undefined, linea([[0, 300], [500, 300]], 100), { highway: 'footway' }), via('w41', 'Costanera', linea([[500, 300], [800, 300]], 100)),
+    { k: 'r50', t: { route: 'foot', name: 'Camino del río' }, lat: P(400, 300)[0], lng: P(400, 300)[1], m: ['w41', 'w40', 'w77'] },
+    { k: 'r51', t: { route: 'hiking', name: 'Ruta sin tramos' }, lat: 1, lng: 2 }];
+  const rutasX = X.rutasDe(filasR);
+  t(rutasX.length === 2 && rutasX[0].nombre === 'Camino del río' && rutasX[0].k === 'r50' && rutasX[0].vias.map(v => v.k).join() === 'w41,w40' && cerca(rutasX[0].km, 0.8, 0.01) && rutasX[1].vias.length === 0,
+    'rutasDe: los senderos señalizados con sus tramos bajados (tengan nombre o no) y su largo, el más largo primero', rutasX.map(r => [r.k, r.nombre, r.km, r.vias.map(v => v.k)]));
+  const cadR = X.cadenas(rutasX[0].vias);
+  t(cadR.length === 1 && cadR[0].tramos.map(x => x.k).join() === 'w40,w41' && cerca(cadR[0].km, 0.8, 0.01), '…que se pueden ordenar de punta a punta igual que una calle', cadR);
+  const sinT = X.normal('Akersgåta — İstiklal Çaddesi');
+  t(sinT === 'akersgata — istiklal caddesi', 'normal: para buscar por texto no importan los acentos ni las mayúsculas', sinT);
+}
 
 done();
