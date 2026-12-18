@@ -86,3 +86,11 @@ export function trazaCoords(it, byId) {
   memo.set(it, c);
   return c;
 }
+
+// Qué paseos quedan FUERA de la búsqueda del armado automático: los que traen su recorrido guardado, cuando no se pidieron paseos
+// (perDay.paseo en 0 o sin dato). El planificador no elige paseos si no se piden, pero igual los compara con cada lugar («comparten camino»)
+// en cada reparto que prueba: medido en la v58.21, una ciudad con paseos llega al MISMO itinerario tardando entre 8 % y 24 % más. Sacándolos
+// de entrada (van en «exclude»), el armado sin paseos de esa ciudad queda como antes de tener paseos. No cambia el resultado: un paseo que no
+// está en ningún día no pesa en el puntaje. Los paseos escritos a mano y los propios no se tocan acá (las ciudades de siempre arman igual).
+export const paseosFueraDelArmado = (perDay, lugares) => ((perDay && perDay.paseo > 0) ? []
+  : (lugares || []).filter(it => it.cat === 'paseo' && Array.isArray(it.traza) && !it.custom).map(it => it.id));

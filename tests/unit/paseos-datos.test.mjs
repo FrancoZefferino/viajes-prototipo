@@ -233,6 +233,25 @@ for (const ciudad of ['oslo', 'oporto', 'budapest']) {
   t(nuevos.every(id => caminados.has(id)), `${ciudad}: y cada paseo nuevo está en el recorrido de su día`, nuevos.filter(id => !caminados.has(id)));
   t(con.ms < 4000 && sin.ms < 4000, `${ciudad}: el armado no se pasa de tiempo (con paseos ${con.ms} ms, sin paseos ${sin.ms} ms; presupuesto 1500)`, [con.ms, sin.ms]);
 }
+// ---------- sin pedir paseos, sacarlos de la búsqueda no cambia el itinerario ----------
+// main.js le pasa al planificador, en «exclude», los paseos con recorrido guardado cuando no se pidieron (traza.js, paseosFueraDelArmado): así no
+// los compara con cada lugar en cada reparto. Acá se comprueba que eso es neutro. Hallstatt: su búsqueda termina sola mucho antes del presupuesto
+// (no la corta el reloj), así que los dos armados tienen que dar lo mismo, reparto por reparto.
+{
+  const { paseosFueraDelArmado } = await import('../../src/lib/traza.js');
+  D.setCityData('hallstatt');
+  const c = getCity('hallstatt'), perDay = { monumento: 2, museo: 1, parque: 1, tienda: 0, excursion: 0, paseo: 0 };
+  const correr = exclude => autoPlan({ slots: [], start: DIAS[0], dates: DIAS, days: 3, perDay, pace: 'normal', hotel: null, slack: false, maxMs: 6000, exclude, center: { lat: c.center[1], lng: c.center[0] } });
+  const fuera = paseosFueraDelArmado(perDay, D.cityItems('hallstatt')), reparto = r => r.assign.map(a => a.id + ':' + a.day).sort().join(' ');
+  t(eq(fuera, PASEOS.hallstatt.map(p => p.id)), 'Hallstatt sin paseos pedidos: quedan fuera de la búsqueda sus paseos generados', fuera);
+  const con = correr([]), sin = correr(fuera);
+  t(con.assign.length >= 6 && Math.abs(con.score - sin.score) < 1e-9 && reparto(con) === reparto(sin), 'con los paseos fuera de la búsqueda el armado da el mismo itinerario y el mismo puntaje', [con.score, sin.score, con.assign.length, sin.assign.length]);
+  t(con.tried === sin.tried, 'y prueba la misma cantidad de repartos (la búsqueda es la misma, solo que más liviana)', [con.tried, sin.tried]);
+  const uno = con.assign[0].id, sinUno = correr([uno]);
+  t(!sinUno.assign.some(a => a.id === uno) && reparto(sinUno) !== reparto(con), '(control) excluir un lugar de verdad sí cambia el itinerario: la comparación ve las diferencias', uno);
+  t(eq(paseosFueraDelArmado({ ...perDay, paseo: 1 }, D.cityItems('hallstatt')), []), 'con paseos pedidos no queda ninguno fuera');
+  t(eq(paseosFueraDelArmado(perDay, D.cityItems('roma')), []) && D.cityItems('roma').some(i => i.cat === 'paseo'), 'en Roma (paseos escritos a mano) no se saca ninguno: arma igual que ayer');
+}
 D.setCityData('paris');
 
 done();

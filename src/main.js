@@ -18,6 +18,7 @@ import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN, WALK_SPEED } fro
 import { evalAll, problemsOf, problemText, moveTargets, fitsOn, repairDays, dupIds, dedupeDay } from './lib/dayfit.js';
 import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, cutFromTexts, calendarRef, canGoBack } from './lib/trip.js';
 import { autoPlanSteps } from './lib/autoplan.js';
+import { paseosFueraDelArmado } from './lib/traza.js';
 import { untilOffer, untilLimit, copyFrom, ceil15, fromTooEarly, START_MIN, START_DEFAULT, UNTIL_DEFAULT } from './lib/wizhours.js';
 import { tzOf } from './lib/tz.js';
 import { timeSlots, suggestTime, placeTicket, ticketChecks, ticketsInTrip, ticketsLeftOut } from './lib/entradas.js';
@@ -2852,7 +2853,7 @@ async function buildWizard(chosen) {
   const totalDays = Math.max(1, chosen.size), budgetMs = thinkMs(totalDays);
   let doneMs = 0;
   const planAll = async slack => {
-    const assign = [], notes = [], freeK = [], spare = {}; let score = 0, dist = 0;
+    const assign = [], notes = [], freeK = [], spare = {}, fuera = []; let score = 0, dist = 0;
     for (const l of S.trip.legs) {
       applyCity(l.city);
       const ks = J.filter(j => j.legId === l.id && chosen.has(j.k)).map(j => j.k), c = getCity(l.city);
@@ -2863,7 +2864,11 @@ async function buildWizard(chosen) {
       ks.forEach(k => { capOf[k] = pd; });
       const slots = ks.map(k => { const w = windowOf(k), uu = untilUser(k), tu = isFinite(w.until) ? w.until : undefined; return { from: fromOf[k], until: uu == null ? tu : tu == null ? uu : Math.min(tu, uu), keep: fillDays.has(k) ? kept.filter(a => a.day === k).map(a => a.id) : [] }; });
       const legMs = Math.max(1500, Math.round((window.__WZ_MS || budgetMs) * ks.length / totalDays));
-      const gen = autoPlanSteps({ start: J[ks[0]].date, dates: ks.map(k => J[k].date), exclude, slots, days: ks.length, perDay: pd, pace, hotel: l.hotel || null,
+      // v58.21: si en esta ciudad no se pidieron paseos, los que traen su recorrido guardado no entran a la búsqueda (el planificador no los elegiría,
+      // pero los compararía con cada lugar en cada reparto y tardaría más en llegar al mismo itinerario: ver paseosFueraDelArmado en lib/traza.js)
+      const sinPedir = paseosFueraDelArmado(pd, cityItems(l.city));
+      fuera.push(...sinPedir);
+      const gen = autoPlanSteps({ start: J[ks[0]].date, dates: ks.map(k => J[k].date), exclude: sinPedir.length ? [...new Set([...exclude, ...sinPedir])] : exclude, slots, days: ks.length, perDay: pd, pace, hotel: l.hotel || null,
         excursions: excursions.filter(id => inCity(id, l.city)), must: must.filter(id => inCity(id, l.city)), favs: S.favs.filter(id => inCity(id, l.city)),
         dayBudget: perPersonCap(l.city), freeBias: freeOn, freeOnly: freeOn, exterior: outsideOn,
         tickets: S.tickets.filter(t => inCity(t.placeId, l.city)).map(t => ({ ...t, pp: t.price > 0 ? convert(t.price, ticketCur(t, BY_ID[t.placeId]), isoOfSym(c.cur)) / (t.qty || 1) : t.price === 0 && t.pv === 2 ? 0 : null })), center: { lat: c.center[1], lng: c.center[0] }, slack,
@@ -2898,7 +2903,7 @@ async function buildWizard(chosen) {
         for (const a of drop) assign.splice(assign.indexOf(a), 1);
       }
     }
-    return { assign, notes, score, km: dist, free: freeK.sort((a, b) => a - b), spare };
+    return { assign, notes, score, km: dist, free: freeK.sort((a, b) => a - b), spare, fuera };
   };
   const plan = await planAll(!strictOn);
   thinkProgress(1);
@@ -2915,7 +2920,7 @@ async function buildWizard(chosen) {
       for (const [c, n] of Object.entries(cnt)) if (capOf[k] && capOf[k][c] != null && n > capOf[k][c]) ctx.over.push({ k, c, n, max: capOf[k][c] });
     }
   }
-  WZ_LAST = { km: plan.km, score: plan.score, over: ctx.over, strict: strictOn, free: ctx.free };
+  WZ_LAST = { km: plan.km, score: plan.score, over: ctx.over, strict: strictOn, free: ctx.free, fuera: plan.fuera };   // fuera: paseos no pedidos que no entraron a la búsqueda (v58.21)
   applyWizard(plan, ctx);
 }
 function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pace, must = new Set(), spare = {}, capOf = {}, slack = true, over = [], free = [], limits = {}, starts = {} }) {

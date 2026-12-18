@@ -203,8 +203,28 @@ with sync_playwright() as p:
                 dibujados = pg.evaluate("""() => App._plans.flatMap(q => q.sim.steps).filter(s => s.it.path).map(s => ({ id: s.it.id, n: (App._walkLine(s.it.id) || []).length }))""")
                 chk(dibujados and all(x['id'].split('~')[0].split('#')[0] in puestos and x['n'] >= 2 for x in dibujados), 'C: y cada paseo (o tramo de paseo) del itinerario tiene su línea para dibujar', dibujados)
                 chk(not [n for n in pedidos if n >= 3], 'C: armado el viaje, tampoco se pidió ninguna ruta de paseo', pedidos)
+                chk(pg.evaluate("App._wz && App._wz.fuera") == [], 'C: con paseos pedidos, ninguno queda fuera de la búsqueda del armado', pg.evaluate("App._wz && App._wz.fuera"))
+            else:
+                # sin pedir paseos: los de Oslo (con su recorrido guardado) quedan fuera de la búsqueda, y el viaje se arma sin ninguno
+                pg.evaluate("if (document.querySelector('#exclbox .mlist')) document.querySelector('#exclbtn').click()"); pg.uncheck('#w_paseos')
+                pg.click('#wgo'); pg.wait_for_function("!document.getElementById('thinking')", timeout=90000); pg.wait_for_timeout(1500)
+                ids = [a['id'] for a in json.loads(pg.evaluate("localStorage.getItem('viajes-v4')"))['assign']]
+                fuera = pg.evaluate("App._wz && App._wz.fuera")
+                chk(len(ids) >= 6 and not [i for i in ids if i.startswith('w-oslo-')], 'C celular: sin pedir paseos, el viaje de Oslo se arma sin ninguno', [len(ids), [i for i in ids if i.startswith('w-')]])
+                chk(isinstance(fuera, list) and sorted(fuera) == sorted(w['id'] for w in reales), 'C celular: y los paseos de Oslo quedan fuera de la búsqueda del armado (así tarda lo mismo que antes de tenerlos)', fuera)
             chk(noerr(errs), f'C {donde}: sin errores de página', errs[:2])
             pg.context.close()
+
+    @sec('C · control: en Roma (paseos escritos a mano) el armado sin paseos no saca ninguno de la búsqueda')
+    def _():
+        pg, errs = mk(b, 1280, mobile=False)
+        setup(pg, 'roma', '2027-01-19', '2027-01-21')
+        pg.evaluate("window.__WZ_MS = 2500"); pg.evaluate("App.wizard()"); pg.wait_for_timeout(800)
+        pg.click('#wgo'); pg.wait_for_function("!document.getElementById('thinking')", timeout=90000); pg.wait_for_timeout(1200)
+        ids = [a['id'] for a in json.loads(pg.evaluate("localStorage.getItem('viajes-v4')"))['assign']]
+        chk(len(ids) >= 6 and pg.evaluate("App._wz && App._wz.fuera") == [], 'C control: Roma arma como siempre y no deja ningún paseo fuera de la búsqueda', [len(ids), pg.evaluate("App._wz && App._wz.fuera")])
+        chk(noerr(errs), 'C control: sin errores de página', errs[:2])
+        pg.context.close()
 
     @sec('D · ?revisar no pide los paseos con el recorrido guardado')
     def _():

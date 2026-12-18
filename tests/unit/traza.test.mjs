@@ -3,7 +3,7 @@
 // Los tramos del motor se miden sobre el resumen; acá se comprueba que cada tramo dibuje SU parte de la traza (y no el paseo entero).
 import { t, done } from './fakeenv.mjs';
 import { pathLenKm, projectOnPath, subPath } from '../../src/lib/utils.js';
-const { trazaCoords } = await import('../../src/lib/traza.js');
+const { trazaCoords, paseosFueraDelArmado } = await import('../../src/lib/traza.js');
 
 // ---- geometría de juguete, en metros desde un origen (latitud de Oslo: ahí un grado de longitud mide la mitad que en el ecuador) ----
 const LAT0 = 59.91, LNG0 = 10.74, KY = 110.57, KX = 111.32 * Math.cos(LAT0 * Math.PI / 180);
@@ -92,5 +92,23 @@ t(trazaCoords({ ...tramo(W, 0, 0.2), parent: 'w-no-existe' }, BY) === null, 'un 
 const sinNum = { ...W, id: 'w-t-ele#roto', virtual: true, parent: W.id, path: subPath(RES, 0.1, 0.3) };
 let dS = null; try { dS = trazaCoords(sinNum, BY); } catch (e) { tiro = e; }
 t(!tiro && dS && cerca(lenM(aLatLng(dS)), (0.2 / S1) * T1 * 1000, 1), 'un tramo con un id que no trae los km: se ubica por sus propios puntos', dS && lenM(aLatLng(dS)));
+
+// ---- qué paseos quedan fuera de la búsqueda del armado automático cuando NO se pidieron paseos ----
+// El planificador no elige paseos si no se piden, pero igual los compara con cada lugar en cada reparto que prueba: con paseos en la ciudad,
+// llega al mismo itinerario probando menos repartos por segundo. Los que traen su recorrido guardado se sacan de entrada (así el armado sin
+// paseos de una ciudad queda como antes de tener paseos). Los escritos a mano y los propios no se tocan en esta versión.
+{
+  const lista = [{ id: 'm1', cat: 'monumento' }, { id: 'w-viejo', cat: 'paseo', path: [[1, 1], [1, 2]] }, { id: 'w-x-nuevo', cat: 'paseo', path: [[1, 1], [1, 2]], traza: [[1, 1], [1, 1.5], [1, 2]] },
+    { id: 'w-x-otro', cat: 'paseo', path: [[2, 1], [2, 2]], traza: [[2, 1], [2, 2]] }, { id: 'cw-mio', cat: 'paseo', custom: true, path: [[1, 1], [1, 2]], traza: [[1, 1], [1, 2]] }, { id: 'p1', cat: 'parque', traza: [[1, 1], [1, 2]] }];
+  const f = paseosFueraDelArmado || (() => undefined), eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  t(typeof paseosFueraDelArmado === 'function', 'traza.js exporta paseosFueraDelArmado(perDay, lugares)');
+  t(eq(f({ monumento: 2, paseo: 0 }, lista), ['w-x-nuevo', 'w-x-otro']), 'sin paseos pedidos (paseo: 0): quedan fuera los paseos de la ciudad que traen su recorrido guardado', f({ monumento: 2, paseo: 0 }, lista));
+  t(eq(f({ monumento: 2 }, lista), ['w-x-nuevo', 'w-x-otro']) && eq(f(null, lista), ['w-x-nuevo', 'w-x-otro']), 'sin el dato de paseos (o sin máximos) es lo mismo que 0', [f({ monumento: 2 }, lista), f(null, lista)]);
+  t(eq(f({ paseo: 1 }, lista), []) && eq(f({ paseo: 3 }, lista), []), 'con paseos pedidos no se saca ninguno', f({ paseo: 1 }, lista));
+  t(!(f({ paseo: 0 }, lista) || []).includes('w-viejo'), 'un paseo escrito a mano (sin traza) no se saca: las ciudades de siempre arman igual que ayer');
+  t(!(f({ paseo: 0 }, lista) || []).includes('cw-mio'), 'un paseo propio tampoco');
+  t(!(f({ paseo: 0 }, lista) || []).includes('p1') && !(f({ paseo: 0 }, lista) || []).includes('m1'), 'ni nada que no sea un paseo');
+  t(eq(f({ paseo: 0 }, []), []) && eq(f({ paseo: 0 }, undefined), []), 'una ciudad sin lugares (o sin lista) devuelve una lista vacía, sin romper', [f({ paseo: 0 }, [])]);
+}
 
 done();
