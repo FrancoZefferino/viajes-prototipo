@@ -3,6 +3,9 @@
 Estado: v58.22 (19/12/2026). Este documento es la referencia única del sistema de paseos a pie generados. Está escrito para que
 otra sesión pueda sumar ciudades **sin cambiar los criterios y sin escribir lógica nueva por ciudad**.
 
+**Si llegás de un hilo nuevo, empezá por la sección 14**: dónde estamos, qué ciudades faltan, qué decisiones esperan a Franco y los
+primeros pasos. No hace falta la conversación anterior ni el Proyecto de Claude.
+
 Si algo de acá contradice al código, manda el código: avisarle a Franco y corregir este documento en la misma versión.
 
 ## 0. Lo esencial en una página
@@ -432,7 +435,7 @@ archivo, su registro y su definición. Lo que sí se corre siempre:
 ### 9.1 Ciudad nueva (sin paseos hoy)
 
 Trabajar en la rama de la versión. Conviene por tandas chicas: la v58.21 fueron 8 ciudades y 23 paseos; la v58.22, 2 ciudades y 21.
-La lista de ciudades candidatas vive en el Proyecto (no en este repositorio).
+Las ciudades pendientes y su orden de prioridad están en 14.2; qué ciudades entran en cada tanda lo decide Franco.
 
 0. **Antes de empezar.** La ciudad tiene que estar lista en la app (`ready` en `src/data/cities.js`) y figurar en
    `scripts/importador/ciudades.mjs`, y la rama `importador-datos` tiene que tener su `raw/<ciudad>.wd.json`. Comprobado el 19/12/2026:
@@ -594,3 +597,160 @@ Ninguna es necesaria para seguir sumando ciudades. Cada una se propone en un inf
 - Fuentes bajadas y sin definiciones: Ámsterdam y Estambul.
 - Comprobado el 19/12/2026: generar las 10 ciudades con lo crudo de `importador-datos` (`0ba989f`) da archivos idénticos, byte por byte,
   a los publicados en `src/data/paseos/` y `scripts/paseos/controles/`.
+
+## 14. Para retomar desde un hilo nuevo
+
+Esta sección alcanza para seguir el trabajo de paseos **sin la conversación anterior y sin el Proyecto de Claude**. Es una foto del
+19/12/2026 y se actualiza al cerrar cada tanda (14.6). Si algo de acá no coincide con el repositorio, manda el repositorio.
+
+### 14.1 Dónde estamos
+
+- **Publicado:** la v58.22 (commit `937b230`). Este documento entró a `main` después, sin versión nueva y sin tocar la app.
+- **Paseos:** lo que dice la sección 13. Generados: 10 ciudades y 44 paseos. Escritos a mano: 9 ciudades y 51 paseos. Sin paseos: 231.
+- **Lo crudo:** rama `importador-datos`, commit `0ba989f`. Tiene `raw/<ciudad>.wd.json` de las 250 ciudades; `raw/paseos/<ciudad>.osm.json`
+  y `.wv.json` de 12 (las 10 con paseos generados, Ámsterdam y Estambul); y `raw/paseos/<ciudad>.rutas.json` de las 10 con paseos generados.
+- **En curso:** nada. No hay ninguna tanda empezada, ninguna definición a medio escribir ni ninguna rama de paseos sin fusionar.
+- **El Proyecto de Claude** («APP para viajes») guarda los informes de cada versión y el diseño original, pero los últimos hilos no
+  pudieron leerlo ni escribirlo, así que puede estar atrasado. Para paseos, lo que vale es este documento y el repositorio. Si un hilo
+  nuevo tampoco puede leerlo, se le dice a Franco y se sigue.
+
+### 14.2 Ciudades pendientes
+
+**A · El plan acordado: quedan 45.** El plan de paseos nuevos son las 52 ciudades del catálogo original (la base de la v58.7,
+`tests/unit/fixtures/ids-v587.json`) que no tenían paseos, más Hallstatt: 53. Están hechas 8 (Oslo, Florencia, Budapest, Atenas, Sevilla,
+Oporto, Dubrovnik y Hallstatt). Faltan, en el orden del catálogo:
+
+Milán (`milan`), Niza (`niza`), Salzburgo (`salzburgo`), Ámsterdam (`amsterdam`), Estambul (`estambul`), Edimburgo (`edimburgo`),
+Copenhague (`copenhague`), Estocolmo (`estocolmo`), Cracovia (`cracovia`), Dublín (`dublin`), Brujas (`brujas`),
+Nápoles (`napoles`), Granada (`granada`), Bruselas (`bruselas`), Lucerna (`lucerna`), Valencia (`valencia`), Tallin (`tallin`),
+Split (`split`), Estrasburgo (`estrasburgo`), Bolonia (`bolonia`), Verona (`verona`), Bergen (`bergen`), Reikiavik (`reikiavik`),
+La Valeta (`lavaleta`), Lyon (`lyon`), Zúrich (`zurich`), San Sebastián (`sansebastian`), Burdeos (`burdeos`),
+Palermo (`palermo`), Gante (`gante`), Liubliana (`liubliana`), Varsovia (`varsovia`), Hamburgo (`hamburgo`),
+Helsinki (`helsinki`), Málaga (`malaga`), Siena (`siena`), Riga (`riga`), Gdansk (`gdansk`), Bucarest (`bucarest`),
+Innsbruck (`innsbruck`), Marsella (`marsella`), Vilna (`vilna`), Sarajevo (`sarajevo`), Colonia (`colonia`), Kotor (`kotor`)
+
+Ámsterdam y Estambul ya tienen las fuentes bajadas (`paseosf`): son el arranque más barato. El orden dentro de las 45 no está decidido:
+lo elige Franco en cada tanda.
+
+**B · Las 9 ciudades «de siempre»: 51 paseos escritos a mano para revisar** con el procedimiento de 9.2 (mismos ids, misma cantidad, mismo
+orden): Londres 8, Madrid 6, Barcelona 6, Berlín 6, Venecia 5, Praga 5, Viena 5, Lisboa 5 y Múnich 5. Dos avisos: Venecia es el caso sin
+probar (agua) y Londres es la ciudad de control de varias pruebas (8.3), así que conviene que sean las últimas. El hilo que cerró la
+v58.22 había propuesto seguir por Londres: es una decisión de Franco, no hay nada empezado.
+
+**C · Las otras 186 ciudades sin paseos** (las que se sumaron al catálogo después de la v58.7). **No están en ningún plan acordado:**
+no se empiezan sin que Franco lo pida. Por país:
+
+- **Italia (22):** pisa, sorrento, turin, amalfi, taormina, catania, genova, bari, positano, matera, lucca, padua, ravena,
+  perugia, asis, sangimignano, alberobello, lecce, siracusa, laspezia, monterosso, portofino
+- **Alemania (20):** nuremberg, heidelberg, dresde, francfort, dusseldorf, stuttgart, bremen, leipzig, rothenburg, fussen,
+  garmisch, lubeck, potsdam, friburgo, bamberg, ratisbona, wurzburgo, aquisgran, treveris, badenbaden
+- **Reino Unido (16):** oxford, glasgow, bath, manchester, liverpool, cambridge, belfast, york, brighton, canterbury, windsor,
+  stratford, cardiff, inverness, standrews, stirling
+- **España (15):** palma, toledo, cordoba, bilbao, segovia, salamanca, girona, santiago, ronda, cadiz, alicante, marbella,
+  zaragoza, tarragona, ibiza
+- **Francia (14):** cannes, annecy, colmar, avinon, toulouse, carcasona, aixenprovence, antibes, saintmalo, montsaintmichel,
+  ruan, nantes, lille, montpellier
+- **Suiza (11):** interlaken, ginebra, zermatt, berna, basilea, grindelwald, lauterbrunnen, montreux, lausana, lugano, stmoritz
+- **Croacia (6):** zagreb, zadar, rovinj, pula, hvar, sibenik
+- **Grecia (6):** santorini, rodas, lacanea, salonica, mikonos, heraclion
+- **Portugal (6):** sintra, coimbra, lagos, faro, evora, cascais
+- **Noruega (5):** alesund, tromso, stavanger, trondheim, flam
+- **Países Bajos (5):** roterdam, lahaya, utrecht, delft, giethoorn
+- **Rumania (5):** brasov, sibiu, sighisoara, clujnapoca, timisoara
+- **Albania (4):** tirana, berat, gjirokaster, saranda
+- **Austria (4):** graz, linz, melk, zellamsee
+- **Irlanda (4):** killarney, galway, cork, kilkenny
+- **Suecia (4):** gotemburgo, malmo, uppsala, visby
+- **Bulgaria (3):** sofia, plovdiv, velikotarnovo
+- **Chequia (3):** ceskykrumlov, karlovyvary, kutnahora
+- **Dinamarca (3):** aarhus, odense, roskilde
+- **Eslovenia (3):** bled, piran, maribor
+- **Finlandia (3):** turku, rovaniemi, tampere
+- **Polonia (3):** breslavia, poznan, zakopane
+- **Bélgica (2):** amberes, lovaina
+- **Hungría (2):** eger, pecs
+- **Islandia (2):** akureyri, vik
+- **Macedonia del Norte (2):** ohrid, skopie
+- **Montenegro (2):** budva, cetinje
+- **Bosnia y Herzegovina (1):** mostar
+- **Eslovaquia (1):** bratislava
+- **Estonia (1):** tartu
+- **Kosovo (1):** prizren
+- **Letonia (1):** jurmala
+- **Liechtenstein (1):** vaduz
+- **Lituania (1):** kaunas
+- **Luxemburgo (1):** luxemburgo
+- **Mónaco (1):** monaco
+- **San Marino (1):** sanmarino
+- **Serbia (1):** belgrado
+
+Para volver a sacar las tres listas del repositorio (por si este documento quedó atrasado):
+
+```
+node --input-type=module -e "
+import { readdirSync, readFileSync } from 'node:fs';
+import { CITIES } from './src/data/cities.js';
+import { MANUALES } from './src/data/manuales.js';
+const gen = new Set(readdirSync('src/data/paseos').map(f => f.replace(/\.js$/, '')));
+const base = Object.keys(JSON.parse(readFileSync('tests/unit/fixtures/ids-v587.json', 'utf8')));
+const mano = id => ((MANUALES[id] || {}).walks || []).length > 0;
+const sin = CITIES.filter(c => c.ready && !gen.has(c.id) && !mano(c.id)).map(c => c.id);
+const a = sin.filter(id => base.includes(id)), c = sin.filter(id => !base.includes(id));
+console.log('A · plan acordado (' + a.length + '):', a.join(' '));
+console.log('B · de siempre:', CITIES.filter(x => mano(x.id)).map(x => x.id + ' ' + MANUALES[x.id].walks.length).join(' · '));
+console.log('C · el resto (' + c.length + '):', c.join(' '));
+"
+```
+
+### 14.3 Decisiones abiertas (esperan a Franco; ninguna se hace sin su OK)
+
+1. **Cambios del motor para los paseos** (desvíos a lugares cercanos, respetar el sentido recomendado y recortar un paseo que no entra en
+   el día). Según el cierre de los hilos anteriores, hay un diseño aprobado por Franco que vive en el Proyecto
+   (`claude/diseno-paseos-a-pie.md`) y **no está en este repositorio ni implementado**. El 19/12/2026 Franco pidió no tocar el motor.
+   Este documento **no** es una autorización: antes de empezar hay que pedirle el diseño y su OK de nuevo, para esa tarea.
+2. **Sacar también los paseos `deSiempre` de la búsqueda** cuando no se piden paseos (10, punto 3).
+3. **El tope de 7 lugares pegados** del motor (10, punto 2).
+4. **Los dos recorridos que cambiaron en la v58.22** («Eje histórico» en París y «Roma Antigua»): falta que Franco los mire y diga si
+   quedan así.
+5. **Detalles de redacción de la v58.21 que quedaron sin corregir.** La lista estaba en el informe de esa versión (en el Proyecto). Uno
+   se ve en el repositorio: el consejo de un paseo de Atenas dice «donde termina el paseo», que deja de ser cierto si el planificador lo
+   da vuelta (el control de texto no lo detecta: ver 3.5). Al tocar una ciudad ya hecha, releer sus consejos con ese ojo.
+6. **Por cuál de las 9 ciudades de siempre seguir** (14.2 B) y **cuántas ciudades por tanda**. Las dos tandas hechas fueron de unos 20
+   paseos; a ese ritmo, las 45 ciudades del plan son varias versiones. Una tanda mucho más grande es riesgo masivo (nivel 3) y le quita
+   tiempo a la revisión de cada paseo sobre el mapa, que es lo que sostiene la calidad.
+
+### 14.4 Limitaciones conocidas, en corto
+
+El detalle está en la sección 10 y en 8.4. Las que más pesan al planificar:
+
+- El sistema no inventa paseos: cada uno lo define y lo revisa alguien. No hay atajo automático que mantenga la calidad.
+- Los controles miden forma y geometría; que el recorrido sea agradable y que cada hecho sea cierto se comprueba a ojo.
+- Solo paseos lineales de 0,8 a 5,5 km: sin circuitos ni idas y vueltas.
+- El planificador puede dar vuelta cualquier paseo y no mira el sentido recomendado.
+- Venecia y las ciudades muy grandes en OpenStreetMap son los casos a vigilar.
+- Lo crudo vive solo en la rama `importador-datos`; el recorrido depende de un servicio público.
+
+### 14.5 Primeros pasos de un hilo nuevo
+
+1. `bash scripts/dev/preparar-entorno.sh` y resolver lo que marque con ✗.
+2. `git ls-remote origin refs/heads/main refs/heads/importador-datos` y comparar con 14.1. Si `main` avanzó, mirar con `git log` qué
+   entró (la v58.22 es `937b230`; después solo documentación, hasta que se publique otra versión).
+3. Intentar leer el estado del Proyecto como dice `CLAUDE.md`. Si no se puede, decírselo a Franco en una línea y seguir con esto.
+4. Leer este documento entero. Como mínimo: 0, 4, 9, 10 y 11.
+5. Comprobar que el punto de partida está sano, sin cambiar nada:
+
+   ```
+   git fetch origin importador-datos && mkdir -p <T> && git archive FETCH_HEAD raw | tar -x -C <T>
+   node scripts/paseos/generar.mjs --raw <T>/raw --out <T>/out --controles <T>/ctl
+   diff -rq <T>/out src/data/paseos && diff -rq <T>/ctl scripts/paseos/controles && echo IDENTICO
+   bash scripts/dev/verificar.sh unit --solo=paseos-datos,paseos-gen,traza,paseos,ids,registro,armado
+   ```
+
+   Tiene que decir «44 paseo(s) en 10 ciudad(es) · 10 con avisos · 0 descartado(s)», `IDENTICO` y 0 fallas. Si no, se frena y se avisa.
+6. **Preguntarle a Franco qué ciudades entran en la tanda** antes de bajar nada. No se empieza una ciudad por cuenta propia.
+7. Rama de trabajo nueva para la versión y, de ahí en más, la sección 9 (9.1 para una ciudad nueva, 9.2 para una de siempre).
+
+### 14.6 Qué actualizar acá al cerrar cada tanda
+
+En la misma versión que suma los paseos: la sección 13 y 14.1 (cantidades y commits), 14.2 (sacar las ciudades hechas), el punto 5 de la
+sección 10 (avisos vigentes), 8.3 si cambió algún valor fijo y 14.3 si Franco decidió algo. Un documento atrasado es peor que ninguno.

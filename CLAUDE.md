@@ -19,6 +19,7 @@ Proyecto de Claude («APP para viajes», carpeta `claude/`), no en el repositori
 
 ## Paseos a pie generados
 Antes de tocar paseos (sumar una ciudad, revisar una de las 9 «de siempre», cambiar un control o un texto), leé `scripts/paseos/LEEME.md`: arquitectura, límites y fórmulas, criterios geográficos, integración con el armado, casos conocidos, pruebas y el procedimiento paso a paso.
+Su sección 14 («Para retomar desde un hilo nuevo») tiene el estado, las ciudades pendientes, las decisiones que esperan a Franco y los primeros pasos: alcanza para seguir con paseos aunque el hilo no pueda leer el Proyecto (si no se puede, se le dice a Franco y se sigue desde el repositorio).
 Hay **un solo generador para todas las ciudades**: por ciudad se escribe únicamente su archivo de definiciones (`scripts/paseos/definiciones/<ciudad>.mjs`). Si una ciudad parece pedir lógica propia o un límite más flojo, se frena y se consulta a Franco. `LIMITES`, la fórmula de minutos, las reglas de texto y las fuentes permitidas no se cambian sin su OK.
 
 ## Reglas que no se negocian
