@@ -1,0 +1,564 @@
+# Paseos a pie generados: cómo funciona y cómo se extiende
+
+Estado: v58.22 (19/12/2026). Este documento es la referencia única del sistema de paseos a pie generados. Está escrito para que
+otra sesión pueda sumar ciudades **sin cambiar los criterios y sin escribir lógica nueva por ciudad**.
+
+Si algo de acá contradice al código, manda el código: avisarle a Franco y corregir este documento en la misma versión.
+
+## 0. Lo esencial en una página
+
+1. **Ya hay un solo generador para todas las ciudades.** `scripts/paseos/` no tiene ni una línea que dependa de una ciudad. Lo que
+   cambia de una ciudad a otra es **contenido** (su archivo de definiciones), no lógica. Sumar una ciudad es escribir un archivo de
+   datos y correr los mismos pasos. Si para una ciudad parece hacer falta tocar el generador o un límite, es una señal de alarma:
+   se frena y se le consulta a Franco.
+2. **Cada paseo sale de una definición** (`scripts/paseos/definiciones/<ciudad>.mjs`) que escribe una persona o una sesión: por dónde
+   pasa (anclas), qué dice (texto propio) y de dónde sale cada hecho. Kilómetros, minutos, recorrido y resumen **se calculan**; nunca
+   se escriben a mano.
+3. **Ninguna coordenada sale de memoria.** Un ancla es una referencia a un dato ya bajado (`b:`, `wd:`, `osm:`).
+4. **El recorrido se pide una sola vez**, desde GitHub Actions, al servicio público de rutas a pie de OpenStreetMap, y queda guardado
+   en el paseo (`traza`). La app lo dibuja sin pedir nada a internet.
+5. **Un paseo con una falla no se genera.** Uno con avisos se genera marcado «dudoso» y se mira con más cuidado. No se aflojan los
+   límites para que un paseo pase: se corrige la definición o se descarta el paseo. Una ciudad puede quedar con un paseo o con ninguno.
+6. **Los archivos generados no se editan a mano**: `src/data/paseos/<ciudad>.js` y `scripts/paseos/controles/<ciudad>.json`. Una prueba
+   (`tests/unit/paseos-datos.test.mjs`) vuelve a controlar cada paseo publicado y lo detecta.
+7. **Fuentes permitidas:** OpenStreetMap, Wikidata y Wikivoyage (solo como referencia: no se copia ni se traduce). **No** Komoot,
+   AllTrails ni Wikiloc.
+8. **Los controles miden forma, no verdad ni belleza.** Que un paseo sea lindo, que el texto sea cierto y que el servicio de rutas no lo
+   haya mandado por una avenida fea no lo comprueba ninguna prueba: para eso está la hoja con el mapa real (`hoja.py`) y la lectura de
+   cada hecho contra su fuente. Ese paso es obligatorio y es manual.
+9. **El motor de armado no se toca** (`src/lib/autoplan.js`, `optimizer.js`, `routing.js`). Todo lo de paseos vive fuera de él. En este
+   documento «generador» es `scripts/paseos/`; «motor» es siempre el planificador protegido.
+10. Publicar sigue las reglas de siempre (`CLAUDE.md`): una versión por vez, regresión completa, revisión independiente y OK de Franco.
+
+## 1. Arquitectura
+
+### 1.1 El camino de un paseo
+
+```
+ (persona o sesión)                 (GitHub Actions → rama importador-datos, carpeta raw/)
+ definiciones/<ciudad>.mjs ──┐      paseosf: raw/paseos/<ciudad>.osm.json  (calles, plazas, miradores, senderos…)
+   anclas, texto, hechos     │               raw/paseos/<ciudad>.wv.json   (artículos de Wikivoyage, referencia)
+                             │      paseost: raw/paseos/<ciudad>.rutas.json (el recorrido crudo de cada paseo)
+                             │      (de antes) raw/<ciudad>.wd.json, raw/<ciudad>.osmn.json
+                             ▼
+                    scripts/paseos/generar.mjs  (sin internet; determinista)
+                      anclas.mjs  → resuelve cada referencia contra lo bajado
+                      geo.mjs     → traza, resumen, retroceso, solape, pasadas
+                      controles.mjs → fallas, avisos, valores medidos
+                             │
+        ┌────────────────────┴─────────────────────┐
+        ▼                                          ▼
+ src/data/paseos/<ciudad>.js              scripts/paseos/controles/<ciudad>.json
+ (lo que entra a la app)                  (el rastro: anclas resueltas, valores, avisos, huella del crudo)
+        │
+        ▼  scripts/ciudades-fuente.mjs (rawOf: walks = escritos a mano + generados)
+        ▼  scripts/ciudades-build.mjs / build-docs.mjs → docs/ciudades/<id>.<huella>.js
+        ▼
+ La app:  src/data/index.js (asItem: un paseo es un lugar con cat 'paseo')
+          src/lib/traza.js  (qué línea se dibuja; qué paseos quedan fuera de la búsqueda del armado)
+          src/map.js, src/main.js (dibujo, pestaña, ficha, asistente)
+          motor (sin tocar): usa `path`, parte el paseo en tramos y lo puede invertir
+```
+
+### 1.2 Archivos
+
+| Archivo | Qué hace | ¿Depende de la ciudad? |
+|---|---|---|
+| `scripts/paseos/definiciones/<ciudad>.mjs` | Lo único que se escribe por ciudad: paseos (`export default`), `CALLES`, `EXTRAS` | **Sí: es el contenido** |
+| `scripts/paseos/anclas.mjs` | `resolver(ref, datos)`, `cargarDatos(rawDir, ciudad)`, `lugaresDe(ciudad)` | No |
+| `scripts/paseos/geo.mjs` | `trazaDe`, `resumenDe`, `simplificar`, `retroceso`, `solape`, `pasadas`, `indicesDe`, `largoKm`, `distM`, `alturaKm`, `entreM` | No |
+| `scripts/paseos/controles.mjs` | `LIMITES`, `minutos`, `controlarTexto`, `controlar` | No (usa `walkFactor` de la ciudad) |
+| `scripts/paseos/generar.mjs` | `armarPaseo`, `generarCiudad`, `fuenteDe`; línea de comandos | No |
+| `scripts/paseos/explorar.mjs` | Herramienta para elegir anclas mirando lo bajado. No decide nada | No |
+| `scripts/paseos/hoja.py` | Cada paseo sobre el mapa real, con texto, números y avisos (HTML y PDF). Documento de trabajo | No |
+| `scripts/paseos/controles/<ciudad>.json` | Registro generado: anclas con su distancia, lugares nombrados, hechos, valores, avisos, huella y fecha del crudo | Generado |
+| `src/data/paseos/<ciudad>.js` | Generado: `export const PASEOS = [...]` | Generado |
+| `scripts/importador/descargar.mjs` | Etapas `paseosf` y `paseost`; `WV_TITULOS` (artículos de Wikivoyage por ciudad) | `WV_TITULOS` sí (ver 8) |
+| `.github/workflows/importador.yml` | Corre las etapas (lista cerrada) y sube `raw/` a la rama `importador-datos` | No |
+| `scripts/ciudades-fuente.mjs` | `paseosGenerados(id)`, `rawOf(id)`: suma los generados después de los escritos a mano | No |
+| `src/data/manuales.js` | Paseos escritos a mano que quedan (9 ciudades). París y Roma: `walks: []` | Sí (lo viejo) |
+| `src/lib/traza.js` | `trazaCoords(it, byId)`, `paseosFueraDelArmado(perDay, lugares)` | No |
+| `src/map.js` | `walkCoords` usa la traza si existe; `walkLine(id)` para pruebas y hoja | No |
+| `src/main.js` | `pedirRutaPaseo`, pestaña sin paseos, `fuentesPaseo`, `?revisar`, `exclude` del asistente | No |
+| `scripts/ids-fixture.mjs`, `tests/unit/fixtures/etapa-N.json` | Huellas e ids publicados por etapa | Una etapa por versión |
+
+## 2. Los datos
+
+### 2.1 La definición (lo que se escribe)
+
+```js
+export const CALLES = [];   // calles que hacen falta y no vinieron: por nombre exacto de OpenStreetMap
+export const EXTRAS = [];   // elementos por número: 'w123', 'n45', 'r6'
+
+export default [
+  {
+    id: 'w-<ciudad>-<nombre-corto>',     // minúsculas, números y guiones. La ciudad es su id sin signos
+    nombre: '…',                          // 8 a 70 caracteres
+    wiki: 'Título de Wikipedia en inglés',// opcional: de ahí sale la foto. Tiene que figurar en lo bajado (ver 3.6)
+    anclas: ['b:wd-Q…', 'osm:w…@0.25', 'wd:Q…', 'osm:n…'],   // 3 o más, en el orden en que se camina
+    desde: '…', hasta: '…',               // 2 a 40 caracteres cada uno, distintos
+    dir: 'rec',                           // solo si el consejo recomienda un sentido o un momento del día
+    desc: '…',                            // 120 a 420 caracteres
+    tip: '…',                             // 10 a 220 caracteres
+    nombra: ['b:…', 'wd:…', 'osm:…'],     // cada lugar que el texto nombra (se mide su distancia al recorrido)
+    hechos: [{ dato: '…', fuente: 'osm:w123' | 'wikidata:Q42' | 'wikivoyage:en:Oslo/Sentrum' }],   // al menos uno
+    refs: ['Wikivoyage', 'Wikidata'],     // opcional; si está, tiene que coincidir con lo que citan los hechos
+    deSiempre: true,                      // SOLO en un paseo de los 72 de siempre que se revisa (ver 9.2). Nunca en uno nuevo
+  },
+];
+```
+
+El **orden** de la lista importa tres veces: es el orden en que la app lista los paseos, es la importancia que les da el planificador
+(el primero pesa más) y decide qué paseo se descarta cuando dos se superponen (cae el segundo).
+
+### 2.2 Las anclas (`anclas.mjs`)
+
+| Forma | Qué punto es |
+|---|---|
+| `b:<id>` | Un lugar de Belanco de esa ciudad (sus coordenadas) |
+| `wd:Q…` | Una fila de Wikidata ya bajada (`raw/<ciudad>.wd.json`) |
+| `osm:n…` | Un nodo de OpenStreetMap |
+| `osm:w…` / `osm:r…` | Si es una línea abierta, su punto medio; si es un área (línea cerrada) o una relación, su centro |
+| `osm:w…@0.25` | El punto a esa fracción (0 a 1) del largo de la vía. Solo en vías que traen su recorrido |
+
+Una referencia que no está en lo bajado, o una coordenada suelta, es un error que la nombra. `cargarDatos` es la **única** lectura de
+las fuentes: la usan el trazado (`paseost`) y el generador, así un ancla no puede resolverse distinto en un paso que en otro.
+
+### 2.3 El paseo generado
+
+Campos, en este orden fijo: `id, name, wiki, km, visit, desc, tip, desde, hasta, [dir], [deSiempre], fuentes, path, traza`.
+
+- `traza`: el recorrido completo, `[latitud, longitud]` con 5 decimales, hasta 250 puntos. Es lo que se dibuja.
+- `path`: el **resumen**, de 3 a 12 puntos que son puntos de la traza (los mismos, en orden, con el primero y el último). Es lo que usa
+  el motor. Existe porque con la traza entera el armado se vuelve lento.
+- `km`: largo de la traza, con 2 decimales. `visit`: minutos por fórmula (3.3).
+- `fuentes`: qué referencias citan los hechos, además de OpenStreetMap (que se nombra siempre): `Wikivoyage` y/o `Wikidata`.
+- Nada del andamiaje entra a la app: ni anclas, ni hechos, ni lugares nombrados (viven en el registro).
+
+### 2.4 El registro de controles
+
+Por cada paseo: `anclas` y `nombrados` resueltos (ref, nombre, lat, lng, distancia a la traza), `hechos`, `valores` medidos, `avisos` y
+`ruta` (`sha256` de la respuesta cruda, `pedido`, `cuando`, `distanciaM`). Más `descartados: { id: [fallas] }`. Con el registro, la prueba
+de datos vuelve a correr todos los controles sin necesitar `raw/`.
+
+## 3. Algoritmos, reglas y parámetros
+
+### 3.1 Descargas
+
+**`paseosf <ciudad…>`** (fuentes). Una consulta a Overpass por ciudad, dentro de la caja de la ciudad (`cajaDe`: el círculo del
+importador con 8 % de margen), con `timeout:170`:
+
+- vías con nombre de tipo `pedestrian, footway, path, steps, living_street, track, cycleway`; puentes y muelles con nombre;
+- toda vía con nombre a 300 m o menos de cada lugar de Belanco (sin autopistas ni vías en obra);
+- las calles de `CALLES` (nombre exacto) y los elementos de `EXTRAS`;
+- rutas a pie señalizadas con nombre (`route=foot|hiking`) con la lista de sus tramos, y esos tramos aunque no tengan nombre;
+- por su centro: miradores, plazas, parques y jardines, esculturas y atracciones, sitios históricos (sin placas ni piedras de tropiezo)
+  y fuentes, todos con nombre.
+
+De cada elemento se guardan solo las etiquetas de `ETIQUETAS_PASEOS`. Se prueba cada espejo de Overpass hasta 3 vueltas; cada pedido
+espera 185 s (`ESPERA_PASEOS_MS`), cada ciudad tiene hasta 11 minutos y la etapa entera, 45. De Wikivoyage se bajan los artículos de
+`WV_TITULOS[ciudad]` en español y en inglés (si la ciudad no figura, el artículo con su nombre), con revisión, fecha y licencia.
+Si OpenStreetMap no responde, se conserva el archivo anterior.
+
+**`paseost <ciudad…>`** (trazados). Un pedido por paseo, uno por segundo como mucho, a
+`routing.openstreetmap.de/routed-foot/route/v1/driving/<lng,lat;…>?overview=full&geometries=geojson` (el mismo servicio que usa la app
+de respaldo). Solo se piden los pendientes (`rutasPendientes`): los que no tienen recorrido, los que cambiaron de anclas, aquellos
+donde un ancla cambió de lugar (más de 1e-6 grados) y los que no dieron recorrido. Lo que ya no está definido se borra del archivo.
+
+Sin nombrar ciudades, las dos etapas toman solo las que tienen archivo de definiciones. Nombrándola, `paseosf` sirve para una ciudad que
+todavía no lo tiene (es lo normal: primero se bajan las fuentes y después se escribe).
+
+### 3.2 De la respuesta a la traza (`geo.mjs`)
+
+1. `trazaDe`: pasa a `[lat, lng]`, redondea a 5 decimales, saca puntos repetidos seguidos y simplifica con Douglas–Peucker a **4 m** de
+   tolerancia y **250 puntos** como mucho (si no alcanzan, quedan los que más forma dan). Siempre deja al menos 3 puntos.
+2. `resumenDe`: la misma simplificación sobre la traza, a **10 m** y **12 puntos** como mucho; mínimo 3. Devuelve los mismos puntos
+   de la traza, no copias: por eso `traza.js` puede ubicar cada punto del resumen dentro de la traza.
+3. Todo se mide en el mismo plano local que usa la app (`pathLenKm` y `projectOnPath` de `src/lib/utils.js`): los km del generador son
+   los que la app muestra y reparte.
+
+### 3.3 Kilómetros y minutos
+
+- `km = +pathLenKm(traza).toFixed(2)`.
+- `visit = max(10, redondeo a 5 de (km / 2,3 × 60 × walkFactor))`. Son 2,3 km/h: paso de paseo con paradas. `walkFactor` es el factor de
+  cuestas de la ciudad en `src/data/cities.js` (1 si no tiene; Oporto 1,25). **Es una estimación**: nunca se presenta como dato medido.
+
+### 3.4 Controles geométricos (`controles.mjs`, `LIMITES`)
+
+Cada franja es `[aviso, falla]`.
+
+| Control | Aviso | Falla | Cómo se mide |
+|---|---|---|---|
+| Cantidad de anclas | — | menos de 3 | |
+| Separación entre anclas seguidas | > 1,0 km | > 1,2 km | línea recta |
+| Ancla a la traza | > 25 m | > 40 m | distancia al punto más cercano de la traza |
+| Puntas | — | > 60 m | la traza empieza en la primera ancla y termina en la última |
+| Orden de las anclas | — | fuera de orden | ver «pasadas» abajo |
+| Rodeo entre anclas seguidas | > 1,3 | > 1,5 | km recorridos entre las dos / línea recta (con piso de 150 m) |
+| Retroceso | ≥ 5 % | ≥ 8 % | parte del recorrido que pasa otra vez por donde ya pasó |
+| Largo | a menos de 0,1 km de un límite | < 0,8 km o > 5,5 km | largo de la traza |
+| Principio y fin | < 400 m | < 300 m | línea recta entre las puntas (menos es casi un circuito) |
+| Lugar nombrado a la traza | > 100 m | > 150 m | cada referencia de `nombra` |
+| Superposición con otro paseo de la ciudad | ≥ 30 % | ≥ 40 % | el mayor de los dos sentidos |
+| Traza contra el servicio | — | > 3 % | largo de la traza frente a la distancia que informó el servicio |
+| Traza | — | > 250 puntos, > 5 decimales, repetidos seguidos | |
+| Resumen | — | fuera de 3–12, un punto que no es de la traza, otro orden, otras puntas | |
+| km y minutos | — | no coinciden con la traza y la fórmula | |
+
+Detalles que importan:
+
+- **Retroceso** (`retroceso`): muestras cada 10 m; una cuenta si queda a menos de 12 m de otra muestra de 80 m antes o más. Es la misma
+  medida que la revisión de caminatas de la app (`retrace` en `routing.js`); una prueba comprueba que dan lo mismo.
+- **Superposición** (`solape`): muestras de un paseo cada 25 m que quedan a 30 m o menos del otro. Se mira desde los dos: un paseo corto
+  metido entero dentro de uno largo también es repetir. Solo se compara con los paseos **generados antes** en la misma ciudad.
+- **Pasadas** (dónde «pasa» el recorrido por un ancla): `pasadas(traza, ancla, max(40, d + 5))` da cada vez que la traza se acerca al
+  ancla. Valen las que no retroceden respecto del ancla anterior (5 m de margen); de esas, la primera que queda a 10 m o menos
+  (`pasadaMargenM`) de la más cercana. Así, en un zigzag de rampas, no cuenta la rampa de abajo que pasa cerca antes de llegar. Si el
+  recorrido pasa dos veces por el ancla misma, vale la primera y la vuelta se sigue contando como rodeo.
+- **Rodeo**: se mide **entre anclas seguidas**, no sobre el paseo entero. Una vuelta de 1,56 veces en un tramo falla aunque el total dé 1,19.
+
+### 3.5 Controles de texto (`controlarTexto`)
+
+- Obligatorios: nombre, principio, final, descripción y consejo. Sin espacios al borde, dobles espacios, saltos de línea ni `<` `>`.
+- Largos: nombre 8–70, descripción 120–420, consejo 10–220, puntas 2–40. Principio y final no pueden llamarse igual.
+- **Prohibido en cualquier campo**: precios («€», «gratis», «precio», «tarifa», «de pago», «cuesta 3…»), horarios («10:30», «abre»,
+  «cierra», «horario», «los lunes»), distancias («2 km», «300 m», «tres cuadras») y duraciones («40 minutos», «media hora»). Esos
+  datos se vencen o viven en los campos del paseo. La lista exacta está en `PROHIBIDO` (`controles.mjs`).
+- **Sentido**: si el consejo aconseja dónde empezar o terminar, un sentido o un momento del día («empezá», «terminá», «atardecer», «de
+  noche», «por la mañana»…), el paseo tiene que declarar `dir: 'rec'`. Contar dónde «empieza» o «termina» no es aconsejar.
+- **El consejo tiene que ser cierto con el paseo en cualquier sentido**: el planificador puede darlo vuelta. Se rechaza siempre «este
+  sentido», «este orden», «al revés», «subí», «bajalo». El sentido se nombra por sus puntas: «conviene hacerlo de la estación hacia el palacio».
+- `dir` solo admite `'rec'`. `deSiempre` solo admite `true`.
+
+### 3.6 Fuentes y hechos (`generar.mjs`)
+
+- Cada hecho lleva una fuente que se puede ir a mirar en lo bajado: `osm:<n|w|r><número>` (tiene que estar en los elementos bajados),
+  `wikidata:Q…` (una fila bajada o un lugar de Belanco con ese Q) o `wikivoyage:<es|en>:<título>` (un artículo bajado, en ese idioma).
+  Cualquier otra forma descarta el paseo. Un paseo sin hechos se descarta.
+- `fuentes` sale de lo que citan los hechos, en orden fijo. Si la definición trae `refs`, tiene que coincidir.
+- `wiki` (la foto): el título tiene que figurar en los datos bajados (el título en inglés de una fila de Wikidata o el `wiki` de un
+  lugar de Belanco). Conviene comprobar que ese artículo tenga foto principal.
+- **Trazado viejo**: si el recorrido guardado se pidió con otras anclas, o un ancla cambió de lugar desde entonces, el paseo se descarta
+  hasta pedirlo de nuevo.
+- El generador es determinista: sin fechas de hoy ni orden al azar. Generar dos veces con lo mismo da exactamente lo mismo.
+
+### 3.7 Id
+
+- Paseo nuevo: `w-<ciudad>-<nombre-corto>` (minúsculas, números y guiones), único en todo el catálogo.
+- Paseo de siempre revisado: conserva su id (`w-sena`, `w-r-centro`) y lo declara con `deSiempre: true`.
+- **Un id publicado no se cambia ni se saca sin el OK de Franco**: los viajes guardados apuntan a él.
+
+## 4. Criterios geográficos: cómo se piensa un paseo
+
+Los controles fijan estas decisiones de diseño. No son parámetros a ajustar por ciudad.
+
+- **Lineal, de A a B.** No hay circuitos ni idas y vueltas: el motor trata un paseo como un tramo con principio y final, y lo encadena
+  con lo que hay cerca de cada punta. Un mirador o un muelle sin salida va como principio o como final, no en el medio.
+- **Entre 0,8 y 5,5 km.** Los 44 publicados van de 0,93 a 4,81 km (mediana 1,6 km). Un recorrido más largo se parte en dos paseos.
+- **Camina por donde se camina.** Las anclas van sobre calles peatonales, senderos, puentes y plazas (`osm:w…@fracción`), no en el
+  centro de un edificio: un lugar de Belanco (`b:`) suele quedar a decenas de metros de la calle y da aviso o falla de distancia.
+- **Anclas cada pocas cuadras.** El servicio elige el camino más corto entre dos anclas; para que vaya por la calle que se quiere se
+  pone un ancla sobre ella. Los publicados tienen entre 4 y 23 anclas; la separación entre dos seguidas suele estar entre 65 y 300 m
+  (mediana 125 m; la mayor, 990 m). Más anclas no es mejor: cada una es un punto donde el servicio puede hacer una vuelta rara.
+- **Lo que el texto nombra tiene que estar a la vista**: a 100 m o menos (hasta 150 con aviso). Un lugar más lejos no se nombra como
+  parte del paseo.
+- **Paseos distintos.** Dos paseos de una ciudad no comparten más del 40 % (30 % ya es aviso).
+- **Cuántos por ciudad.** No hay cupo: los que la ciudad tenga y pasen. En la v58.21 quedaron entre 1 (Hallstatt) y 4 (Oslo, Florencia).
+  Un candidato que no se puede contar sin inventar se deja afuera y se anota por qué en el encabezado de la definición.
+- **Orden de la lista**: del más representativo al menos. En París se conservó el orden histórico (cortos y largos intercalados).
+
+Qué hacer ante cada falla (siempre en la definición, nunca en `LIMITES`):
+
+| Falla | Causa habitual | Arreglo |
+|---|---|---|
+| Ancla lejos de la traza | El ancla es el centro de un edificio, una plaza grande o un parque | Cambiarla por un punto de la vía (`explorar.mjs --cerca <ref>` da la fracción ya escrita) |
+| Rodeo | Calle sin paso peatonal, ancla del otro lado de un río o de una vía, o vereda mal conectada en OpenStreetMap | Agregar un ancla intermedia sobre la calle buscada, o mover el ancla al puente o cruce real |
+| Anclas fuera de orden | La lista no sigue el recorrido | Reordenar o sacar el ancla |
+| Retroceso | Un ancla en un callejón o mirador sin salida | Moverla al cruce, o hacer de ese punto el principio o el final |
+| Principio y fin cerca | El paseo es casi un circuito | Terminarlo antes, en otro punto de interés |
+| Largo | Demasiado corto o demasiado largo | Estirar hasta otro punto de interés real, o partir en dos |
+| Lugar nombrado lejos | El texto nombra algo que no está sobre el camino | Sacarlo del texto o acercar el recorrido |
+| Superposición | Dos paseos por el mismo eje | Rediseñar uno o quedarse con uno solo |
+| Traza contra el servicio > 3 % | Ver 6, punto 9 | No se disimula: se consulta |
+
+## 5. Integración con la app y con el motor de armado
+
+### 5.1 Cómo entra a los datos
+
+`rawOf(id)` devuelve `walks = [...escritos a mano, ...generados]`. `registerCity` pasa cada uno por `asItem`: categoría `paseo`,
+`lat/lng` = primer punto de `path`, `end` = último, abierto todo el día, sin entrada ni precio. Los campos nuevos (`traza`, `desde`,
+`hasta`, `fuentes`, `dir`, `deSiempre`) viajan tal cual. `build-docs.mjs` arma `docs/ciudades/<id>.<huella>.js` (nunca a mano).
+
+### 5.2 Qué cambia en la app cuando un paseo trae `traza`
+
+- **Dibujo** (`map.js` → `trazaCoords`): entero, la traza; invertido (`…~inv`), la traza al revés; un tramo (`…#a-b`), la parte de la
+  traza que le toca. No se pide ninguna ruta (`pedirRutaPaseo` no hace nada si hay traza).
+- **Ficha**: «Recorrido trazado sobre OpenStreetMap» y las referencias (`fuentesPaseo`).
+- **`?revisar`**: no lista ni pide los paseos con traza (ya se controlaron al generarlos).
+- **Pestaña «Paseos a pie»**: cortos (menos de 2 km) y largos; si la ciudad no tiene, lo dice y explica cómo armar uno propio.
+- **Asistente**: «Incluir paseos a pie» se habilita si alguna ciudad del viaje tiene paseos cargados.
+
+### 5.3 Cómo los usa el motor (sin cambios; se describe para no romperlo)
+
+- El motor **solo mira `path`** (el resumen), nunca la traza.
+- Sin pedir paseos (`perDay.paseo` en 0), el planificador no elige ninguno. Pidiéndolos, entran como las tiendas (`FLEXC`): cada paseo va
+  al día que ya pasa cerca, si no alarga el recorrido más de 2,5 km (`FLEX_MAX_KM`), prefiriendo los primeros de la lista.
+- «Comparten camino» (`autoplan.js`): un lugar a 600 m o menos del `path` de un paseo (250 m en Venecia) conviene el mismo día; dos
+  paseos cuyo `path` se pega en 40 % o más (puntos a 250 m), también.
+- `makeBlocks` (`optimizer.js`): los lugares a 600 m del `path` se visitan durante el paseo. El paseo se parte en **tramos**
+  (`<id>#<km desde>-<km hasta>`, medidos sobre el resumen, mínimo 150 m) con las paradas en el medio; cada tramo lleva su parte
+  proporcional de km y minutos. Cada bloque tiene su alternativa **en sentido inverso** (`<id>~inv`) y el motor elige la que conviene.
+- Los lugares pegados a una punta se ordenan por el recorrido más corto hasta `MAX_TIDY = 7`.
+
+### 5.4 El puente entre los dos: `src/lib/traza.js`
+
+- `trazaCoords(it, byId)`: el motor mide los tramos en km **sobre el resumen**; acá se pasan a km **sobre la traza**: exacto en cada punto
+  del resumen y proporcional entre dos. Si el recorrido pasa dos veces por un punto, gana la pasada más cercana a los km que trae el id
+  del tramo. Un extremo está «sobre» el resumen si queda a menos de 2 m. Si un punto del resumen no estuviera en la traza (no debería:
+  lo comprueba la prueba de datos), reparte por regla de tres en vez de romperse. Devuelve `null` si el paseo no trae traza.
+- `paseosFueraDelArmado(perDay, lugares)`: cuando **no** se pidieron paseos, devuelve los ids de los paseos con traza (ni propios ni
+  `deSiempre`) y `main.js` los pasa en `exclude`. Motivo, medido en la v58.21: aunque no los elija, el planificador compara cada paseo
+  con cada lugar en cada reparto, y una ciudad con paseos llegaba al mismo itinerario con más cálculo (8 % a 24 % según el comentario
+  del código; 6 % a 16 % según la medición anotada en el commit `c1cfebb`). Sacarlos no cambia el resultado: lo comprueba una prueba.
+
+## 6. Diferencias con la versión anterior
+
+| | Hasta la v58.20 (escritos a mano) | Desde la v58.21 (generados) |
+|---|---|---|
+| De dónde sale el recorrido | 6 a 10 coordenadas escritas a ojo en `src/data/<ciudad>.js` | Anclas que son referencias a datos bajados; el recorrido lo calcula un servicio de rutas |
+| Cuándo se traza | Cada vez, en el teléfono del usuario (función `walk-route` o el servicio público) | Una vez, en GitHub Actions; queda guardado en `traza` |
+| Sin conexión o con el servicio caído | Línea recta entre los puntos | El recorrido real, siempre |
+| Kilómetros y minutos | Escritos a mano | Medidos sobre la traza y calculados por fórmula |
+| Control de calidad | `?revisar` a mano, después de publicar; la app salteaba puntos si la ruta volvía sobre sí misma | Controles automáticos antes de generar; un paseo con una falla no existe |
+| Texto | Libre, con horarios y consejos sin fuente | Propio, sin precios, horarios, distancias ni duraciones; cada hecho cita su fuente |
+| Rastro | Ninguno | Registro por paseo y huella del recorrido crudo |
+| Lo que ve el motor | `path` = los puntos a mano | `path` = resumen de hasta 12 puntos de la traza |
+| Ciudad sin paseos | Dos listas vacías con su interruptor | Un cartel que lo dice y explica cómo armar uno propio |
+| Costo en el armado sin paseos | — | Los paseos con traza salen de la búsqueda (`paseosFueraDelArmado`) |
+
+La v58.22 no cambió el método: lo aplicó a los 21 paseos de siempre de París y Roma (mismos ids y orden, `deSiempre: true`). Cambió
+recorridos donde el viejo era incoherente («Eje histórico» va del Rond-Point al Louvre; «Roma Antigua» va por la Via dei Fori Imperiali).
+
+## 7. Qué es reutilizable y qué depende de cada ciudad
+
+**Igual para todas (no se toca por ciudad):** `anclas.mjs`, `geo.mjs`, `controles.mjs` con sus `LIMITES`, `generar.mjs`,
+`explorar.mjs`, `hoja.py`, las dos etapas de descarga, `traza.js`, el dibujo, la ficha, el asistente y todas las pruebas de
+`traza.test.mjs` y `paseos-gen.test.mjs`.
+
+**Por ciudad (contenido):**
+
+1. `scripts/paseos/definiciones/<ciudad>.mjs`.
+2. `WV_TITULOS[ciudad]` en `descargar.mjs`, solo si hacen falta artículos de distritos o el artículo no se llama como la ciudad.
+3. `walkFactor` en `src/data/cities.js` (ya existe para las ciudades con cuestas; se usa, no se cambia para un paseo).
+4. Una entrada en la etapa de huellas de la versión (`tests/unit/fixtures/etapa-N.json`).
+5. Solo en las 9 ciudades de siempre: sacar sus `WALKS` escritos a mano (9.2).
+
+**Deuda conocida: valores fijos por ciudad dentro de pruebas** (hay que tocarlos al sumar ciudades; ver 8.3). No es lógica por ciudad,
+pero es el único lugar donde sumar una ciudad obliga a editar algo que no es contenido.
+
+## 8. Pruebas
+
+### 8.1 Qué hay
+
+| Prueba | Qué garantiza |
+|---|---|
+| `tests/unit/traza.test.mjs` | `trazaCoords` entero, invertido, por tramos, con vuelta por la misma calle y con datos raros; `paseosFueraDelArmado` |
+| `tests/unit/paseos-gen.test.mjs` | Geometría, anclas, cada límite con su caso de aviso y de falla, texto, generador de punta a punta con un crudo de juguete, determinismo, partes puras de las descargas, línea de comandos y `explorar.mjs`. Sin red ni datos reales |
+| `tests/unit/paseos-datos.test.mjs` | **La que escala la calidad.** Por cada paseo publicado: campos, km (contra la esfera, ±1 %), minutos, resumen, todos los controles vueltos a correr con su registro, avisos y valores iguales a los guardados, texto y hechos iguales a su definición, fuentes iguales a las citadas, id único en el catálogo, armado en la app y presente en `docs/ciudades`. Además: unas 50 roturas a propósito sobre un paseo real («control del control»: cada una tiene que ser detectada), los 72 ids de siempre presentes, `deSiempre` solo donde corresponde, y el armado con y sin paseos en 5 ciudades |
+| `tests/unit/paseos.test.mjs` | Orden más corto de los lugares pegados a las puntas, en todas las ciudades; el límite de 7 anotado |
+| `tests/unit/ids.test.mjs`, `registro.test.mjs` | Ningún id publicado desaparece ni cambia; huellas por etapa |
+| `tests/unit/workflows.test.mjs` | `paseosf` y `paseost` en la lista cerrada del workflow |
+| `tests/unit/legal.test.mjs` | «Acerca de» acredita los paseos y dice la cobertura real |
+| `tests/browser/t62.py` | Pestaña sin paseos; un paseo con traza se dibuja entero y por tramos y no pide rutas; Oslo real; el asistente; `?revisar` |
+
+### 8.2 Qué hace falta para decir «misma calidad» en una ciudad nueva
+
+Nada nuevo por ciudad: `paseos-datos.test.mjs` recorre sola todo `src/data/paseos/`. Una ciudad nueva queda cubierta al existir su
+archivo, su registro y su definición. Lo que sí se corre siempre:
+
+1. `bash scripts/dev/verificar.sh unit --solo=paseos-datos,paseos-gen,traza,paseos,ids,registro,armado` mientras se trabaja.
+2. Regresión completa con `--forzar` antes de publicar (delegada al `ejecutor-pruebas`).
+3. La hoja sobre el mapa real, paseo por paseo (no es automática).
+
+### 8.3 Valores fijos que hay que actualizar
+
+| Dónde | Qué | Cuándo |
+|---|---|---|
+| `paseos-datos.test.mjs` | `GENERADOS.size >= 44` (es un piso: no hace falta tocarlo al sumar) | — |
+| `paseos-datos.test.mjs` | `viejos.length === 51`, la lista de 9 ciudades, `DE_SIEMPRE`, el conteo `=== 21`, `MANUALES.londres.walks.length === 8` | Al revisar una ciudad de siempre |
+| `ids.test.mjs` | `MANO` (paseos escritos a mano por ciudad) | Al revisar una ciudad de siempre |
+| `registro.test.mjs` | `MAS` (lugares de más en ciudades de la v58.7) | Al sumar paseos a una ciudad de la base v58.7 |
+| `tests/unit/fixtures/etapa-N.json` | Etapa nueva con `agregadas` (paseos nuevos) o `corregidas` + motivo (ciudad de siempre) | Siempre |
+| `armado.test.mjs`, `t43.py`, `t62.py` | Usan **Belgrado** como «ciudad sin paseos» | Si Belgrado recibe paseos, elegir otra |
+| `t57.py`, `t62.py`, `paseos-datos.test.mjs` | Usan **Londres** («South Bank») como «ciudad con paseos escritos a mano» | Londres conviene que sea la última de las 9 |
+| `legal.test.mjs`, `registro.test.mjs` | Versión del código | En cada versión |
+
+### 8.4 Lo que las pruebas no cubren (hay que saberlo)
+
+- Que el recorrido sea agradable o seguro: el servicio puede elegir una avenida, una escalera o un cruce feo. Se ve en la hoja.
+- Que un hecho diga lo que dice su fuente: se comprueba que la fuente **existe** en lo bajado, no que el dato esté ahí.
+- El título `wiki` de un paseo ya publicado (hace falta `raw/`): se controla solo al generar.
+- El armado con paseos se prueba en 5 ciudades fijas (Oslo, Oporto, Budapest, París, Roma), no en todas.
+- Venecia (agua e islas) no tiene todavía ningún paseo generado: el camino `water` del motor con un paseo con traza no está probado.
+
+## 9. Procedimiento para extender el sistema
+
+### 9.1 Ciudad nueva (sin paseos hoy)
+
+Trabajar en la rama de la versión. Conviene por tandas chicas: la v58.21 fueron 8 ciudades y 23 paseos; la v58.22, 2 ciudades y 21.
+La lista de ciudades candidatas vive en el Proyecto (no en este repositorio).
+
+1. **Fuentes.** Si la ciudad necesita artículos de distritos de Wikivoyage, agregarlos a `WV_TITULOS` y subir la rama. Después correr la
+   etapa **sobre la rama de trabajo** (el workflow lee las definiciones y `WV_TITULOS` de la rama desde la que se lanza):
+
+   ```
+   gh api -X POST repos/FrancoZefferino/viajes-prototipo/actions/workflows/importador.yml/dispatches \
+     -f ref=<rama> -f 'inputs[etapas]=paseosf <ciudad1> <ciudad2>'
+   gh api "repos/FrancoZefferino/viajes-prototipo/actions/workflows/importador.yml/runs?per_page=3" \
+     --jq '.workflow_runs[]|"\(.created_at) \(.head_branch) \(.status)/\(.conclusion)"'
+   ```
+
+   Leer el registro de la corrida: una ciudad que diga «OpenStreetMap no respondió» se repite sola.
+
+2. **Traer lo bajado** a una carpeta vacía fuera del repositorio:
+
+   ```
+   git fetch origin importador-datos && mkdir -p <T> && git archive FETCH_HEAD raw | tar -x -C <T>
+   ```
+
+3. **Explorar** (sin internet):
+
+   ```
+   node scripts/paseos/explorar.mjs --raw <T>/raw <ciudad>                      # calles, plazas, miradores, senderos, Wikivoyage
+   node scripts/paseos/explorar.mjs --raw <T>/raw <ciudad> --lugares            # lugares de Belanco con su b:<id>
+   node scripts/paseos/explorar.mjs --raw <T>/raw <ciudad> --calle "<nombre>"   # tramos en orden, para osm:w…@fracción
+   node scripts/paseos/explorar.mjs --raw <T>/raw <ciudad> --cerca <ref> --radio 200
+   node scripts/paseos/explorar.mjs --raw <T>/raw <ciudad> --wv "<texto>"       # párrafos de Wikivoyage: referencia, no se copian
+   ```
+
+4. **Escribir la definición** siguiendo 2.1, 3.5, 3.6 y 4. Texto propio. Cada hecho, con su fuente. Lo que no se puede contar sin
+   inventar se deja afuera y se anota en el encabezado del archivo.
+
+5. **Probar el recorrido** (opcional; necesita salida a `routing.openstreetmap.de`). En `<T>`, con accesos a `scripts/` y `src/`:
+
+   ```
+   ln -s <repo>/scripts <T>/scripts && ln -s <repo>/src <T>/src && cd <T>
+   IMPORTADOR_UA='prueba-paseos/1.0' node scripts/importador/descargar.mjs paseost <ciudad>
+   node <repo>/scripts/paseos/generar.mjs --raw <T>/raw --out <T>/out --controles <T>/ctl --informe <T>/informe.md <ciudad>
+   python3 <repo>/scripts/paseos/hoja.py --salida <T>/hoja --paseos <T>/out --controles <T>/ctl <ciudad>
+   ```
+
+   Iterar sobre la definición hasta que no haya fallas y cada aviso tenga una explicación. **Esto es un ensayo**: el recorrido que se
+   publica es siempre el que pide GitHub en el paso 6. (Comprobado el 19/12/2026 con Hallstatt: sin cambios en la definición no pide
+   nada y deja el archivo igual; la hoja sale en HTML, PDF y una imagen por paseo.)
+
+6. **Trazado oficial.** Subir la rama con la definición y lanzar `paseost <ciudad…>` como en el paso 1. Volver a traer `raw/` (paso 2).
+
+7. **Generar** en el repositorio:
+
+   ```
+   node scripts/paseos/generar.mjs --raw <T>/raw --informe <T>/informe-paseos.md <ciudad…>
+   ```
+
+   Sin ciudades regenera todas; el resultado de las que no cambiaron tiene que quedar idéntico (`git status` limpio para ellas).
+   Otras opciones: `--out`, `--controles` y `--defs` (para generar a otra carpeta sin tocar el repositorio).
+   Leer el informe: ningún descartado sin motivo entendido; cada paseo con avisos, revisado.
+
+8. **Mirar cada paseo en el mapa real** con `hoja.py` sobre lo generado. Comprobar: que vaya por donde dice el texto, que no cruce por
+   lugares absurdos, que las puntas tengan sentido y que cada hecho esté en su fuente. Lo que no convence se corrige en la definición
+   (vuelta al paso 4) o se saca. La hoja no va a `docs/`.
+
+9. **Huellas y pruebas.** `node scripts/ids-fixture.mjs --etapa <N>` (los paseos nuevos quedan como `agregadas`), actualizar los
+   valores de 8.3, `README.md` («Estado»), versión y `node scripts/build-docs.mjs`.
+
+10. **Cierre de versión**: pruebas dirigidas, regresión completa con `--forzar`, `secretos.sh`, `guardia.sh` en modo bloqueo,
+    `revisor-independiente`, informe y OK de Franco para publicar (habilidad `belanco-publicar-version`).
+
+### 9.2 Ciudad de siempre (las 9 que quedan con paseos escritos a mano)
+
+Londres 8, Madrid 6, Barcelona 6, Berlín 6, Venecia 5, Praga 5, Viena 5, Lisboa 5 y Múnich 5 (51 paseos). Igual que 9.1, más:
+
+- **Mismos ids, misma cantidad y mismo orden.** Cada definición lleva `deSiempre: true` y el id viejo. Ninguno se borra sin el OK de Franco.
+- **La ciudad entera de una vez.** La superposición solo se mide entre paseos generados: una ciudad a medias no controla un paseo nuevo
+  contra uno viejo.
+- Sacar sus `WALKS` de `src/data/<ciudad>.js` y dejar `walks: []` en `src/data/manuales.js`.
+- En la etapa de huellas la ciudad va como `corregida`, con motivo: `node scripts/ids-fixture.mjs --etapa <N> --motivo <ciudad>=<texto>`.
+- Si el recorrido viejo era incoherente, se cambia el recorrido y se le avisa a Franco en el informe (pasó con «Eje histórico» y «Roma Antigua»).
+- Un paseo viejo que no pasa los controles (por ejemplo, un circuito) **no se descarta por cuenta propia**: su id está publicado. Se
+  rediseña como lineal o se le plantea a Franco.
+- Los paseos `deSiempre` siguen a la vista del armado aunque no se pidan paseos (así arma como antes). Cambiar eso es otra decisión.
+
+### 9.3 Listo cuando
+
+- [ ] Generar da 0 descartados inesperados y cada aviso está explicado en el informe.
+- [ ] Regenerar todo deja idénticas las ciudades que no se tocaron.
+- [ ] Cada paseo se miró en la hoja y cada hecho se leyó contra su fuente.
+- [ ] `paseos-datos`, `paseos-gen`, `traza`, `paseos`, `ids` y `registro` en verde; regresión completa con `--forzar` sin fallas.
+- [ ] No se tocó `LIMITES`, la fórmula de minutos, el motor ni un id publicado (o está el OK de Franco, textual).
+- [ ] `src/data/paseos/` y `scripts/paseos/controles/` salen del generador, sin ediciones a mano.
+
+## 10. Casos extremos y errores conocidos
+
+1. **`dir: 'rec'` no lo usa nadie todavía.** El dato viaja, pero el planificador elige el sentido que más le conviene y puede invertir un
+   paseo con sentido recomendado. Por eso el consejo tiene que valer en los dos sentidos. Respetarlo exige tocar el motor: necesita el OK de Franco.
+2. **Tope de 7 lugares pegados (`MAX_TIDY`).** Con 8 o más pegados a una punta, el motor los deja «de más lejos a más cerca». Hoy pasa en
+   «Le Marais» (8 pegados al arranque): queda más de 1 km por encima del orden más corto. Está fijado en `paseos.test.mjs` para que salte
+   si el motor cambia. Un paseo que arranca en una plaza muy cargada de lugares puede caer en lo mismo.
+3. **Los paseos `deSiempre` no salen de la búsqueda** cuando no se piden paseos: París y Roma pagan el costo de cálculo que las ciudades
+   nuevas ya no pagan. Fue a propósito (no cambiar cómo arman). Sacarlos es una propuesta aparte, con OK de Franco.
+4. **No hay circuitos.** Una vuelta a un lago, a una muralla o a un parque no entra con este diseño. «Callecitas de Montmartre» pasa con
+   aviso (392 m entre puntas).
+5. **Avisos vigentes: 10 de 44 paseos.** Seis por un lugar nombrado entre 100 y 150 m (Torre Eiffel, Coliseo dos veces, Museo de la
+   Acrópolis, Zappeion, Maestranza), uno por rodeo (Budapest, 1,37), uno por superposición (`w-puentes` con `w-sena`, 32 %), uno por
+   ancla a 26 m (Museo Vigeland) y uno por casi circuito (Montmartre). Ningún paseo fue descartado en las 10 ciudades.
+6. **Zigzag de rampas** (subida al Piazzale Michelangelo): resuelto con la regla de las pasadas (3.4). Si aparece un rodeo imposible en
+   una subida con rampas, mirar primero si el ancla está sobre la rampa correcta.
+7. **Ciudades grandes en Overpass.** Ámsterdam y Estambul necesitaron la espera de 185 s. Sus fuentes están bajadas, pero **no tienen
+   definiciones todavía**. Si una ciudad no baja, no se reduce la consulta por cuenta propia: se reintenta o se consulta.
+8. **Volver a correr `paseosf` en una ciudad terminada puede mover sus anclas** (cambió la geometría de una vía en OpenStreetMap). El
+   generador lo detecta («trazado viejo») y hay que pedir el recorrido de nuevo, que puede salir distinto. No se vuelve a bajar una ciudad
+   terminada sin necesidad. Lo mismo si se corrigen las coordenadas de un lugar de Belanco usado como ancla `b:`.
+9. **Traza contra el servicio: el margen es fino.** El límite es 3 % y los publicados dan entre 0,3 % y 2,8 % («Le Marais» 2,8 %, «Islas»
+   2,4 %): la simplificación a 4 m y el plano local acortan un poco. Un paseo muy sinuoso puede fallar por esto sin estar mal.
+   No se «arregla» sacando anclas a ciegas: se anota y se consulta si corresponde recalibrar.
+10. **km contra la esfera: también fino en paseos cortos.** La prueba de datos tolera 1 % y hoy el máximo es 0,63 %. En un paseo de menos
+    de 1 km orientado norte–sur se suman el plano local (hasta 0,6 %) y el redondeo a 2 decimales (hasta 0,6 %): podría fallar sin que
+    haya un error. No pasó todavía.
+11. **La rama `importador-datos` es la única copia del crudo** y el workflow la reescribe en cada corrida (rama huérfana, subida forzada),
+    arrastrando lo anterior. Si se perdiera, los paseos publicados siguen sirviendo (traen su traza), pero no se podrían regenerar
+    idénticos: el servicio contestaría con el mapa de ese día. El registro guarda la huella de cada respuesta para auditar.
+12. **Un solo servicio de rutas, público y gratuito.** Si cambia o se cae, `paseost` no anda; la app no se entera porque no lo usa para
+    estos paseos.
+13. **Ciudad a medias.** Si una ciudad mezcla paseos escritos a mano y generados, la lista muestra primero los viejos y la superposición
+    entre unos y otros no se controla. Evitarlo.
+14. **`hoja.py`** necesita `/usr/bin/google-chrome`, el paquete de MapLibre en `/tmp/mlpkg` y salida a `tiles.openfreemap.org`.
+15. **Venecia.** El motor tiene reglas propias para el agua. Ningún paseo generado pasó todavía por ahí: tratarla como caso especial y
+    mirarla con más cuidado.
+
+## 11. Qué no se cambia sin el OK de Franco
+
+- `LIMITES`, la fórmula de minutos, las reglas de texto y las fuentes permitidas: son los criterios de calidad. Un cambio, además,
+  hace fallar `paseos-datos.test.mjs` en los paseos ya publicados (avisos y valores guardados), y eso es intencional.
+- El motor (`autoplan.js`, `optimizer.js`, `routing.js`) y `supabase/`.
+- Cualquier id publicado, incluidos los 51 paseos de siempre que faltan revisar.
+- Publicar.
+
+## 12. Mejoras propuestas (no hechas)
+
+Ninguna es necesaria para seguir sumando ciudades. Cada una se propone en un informe antes de hacerla.
+
+1. Mover `WV_TITULOS` al archivo de definiciones de cada ciudad (`export const WIKIVOYAGE`), para que todo lo que depende de la ciudad
+   viva en un solo archivo.
+2. Sacar de las pruebas las listas fijas de 8.3 y derivarlas de los datos (por ejemplo, «ciudad sin paseos» elegida sola).
+3. Correr el armado con paseos sobre una muestra rotativa de ciudades con paseos generados, no sobre 5 fijas.
+4. Que el planificador respete `dir: 'rec'` (toca el motor: nivel 2).
+5. Sacar también los paseos `deSiempre` de la búsqueda cuando no se piden (cambia cómo arman París y Roma en tiempo, no en resultado).
+6. Un control automático del hecho contra su fuente cuando la fuente es una etiqueta de OpenStreetMap o un artículo bajado.
+
+## 13. Estado al cierre de la v58.22
+
+- 250 ciudades listas. Con paseos: 19. Generados: 10 ciudades, 44 paseos, 82,8 km (París 13, Roma 8, Oslo 4, Florencia 4, Budapest 3,
+  Atenas 3, Sevilla 3, Oporto 3, Dubrovnik 2, Hallstatt 1). Escritos a mano, sin revisar: 9 ciudades, 51 paseos. Sin paseos: 231.
+- Fuentes bajadas y sin definiciones: Ámsterdam y Estambul.
+- Comprobado el 19/12/2026: generar las 10 ciudades con lo crudo de `importador-datos` (`0ba989f`) da archivos idénticos, byte por byte,
+  a los publicados en `src/data/paseos/` y `scripts/paseos/controles/`.
