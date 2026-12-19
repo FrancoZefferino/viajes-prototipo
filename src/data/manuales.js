@@ -2,8 +2,7 @@
 // v58.8: este archivo NO viaja dentro de la app. Lo usan scripts/ciudades-fuente.mjs y las pruebas para armar los archivos de cada ciudad
 // (docs/ciudades/<id>.<huella>.js) que la app baja cuando un viaje usa esa ciudad.
 import { PLACES as P_PARIS } from './places.js';
-import { WALKS as W_PARIS } from './walks.js';
-import { PLACES as P_ROMA, WALKS as W_ROMA } from './roma.js';
+import { PLACES as P_ROMA } from './roma.js';
 import { PLACES as P_LONDRES, WALKS as W_LONDRES } from './londres.js';
 import * as MADRID from './madrid.js';
 import * as BARCELONA from './barcelona.js';
@@ -14,14 +13,12 @@ import * as VIENA from './viena.js';
 import * as LISBOA from './lisboa.js';
 import * as MUNICH from './munich.js';
 
-// Orden en que se ofrecen las caminatas de París (cortas y largas intercaladas) para el armado automático.
-// En las demás ciudades se respeta el orden en que están escritas.
-const WALK_ORDER = ['w-sena', 'w-trocadero', 'w-montmartre', 'w-islas', 'w-pasajes', 'w-marais', 'w-puentes', 'w-latino', 'w-vendome', 'w-canal', 'w-champs', 'w-eje', 'w-coulee'];
-const paris = [...W_PARIS].sort((a, b) => WALK_ORDER.indexOf(a.id) - WALK_ORDER.indexOf(b.id));
-
+// v58.22: los paseos a pie de París (13) y de Roma (8) ya no se escriben a mano: son generados (src/data/paseos/paris.js y roma.js, que suma
+// scripts/ciudades-fuente.mjs), con el mismo id y en el mismo orden en que se ofrecían (en París, cortos y largos intercalados: es el orden de su definición).
+// En las demás ciudades las caminatas siguen escritas a mano y se respeta el orden en que están.
 export const MANUALES = {
-  paris: { mano: P_PARIS, walks: paris },
-  roma: { mano: P_ROMA, walks: W_ROMA },
+  paris: { mano: P_PARIS, walks: [] },
+  roma: { mano: P_ROMA, walks: [] },
   londres: { mano: P_LONDRES, walks: W_LONDRES },
   madrid: { mano: MADRID.PLACES, walks: MADRID.WALKS },
   barcelona: { mano: BARCELONA.PLACES, walks: BARCELONA.WALKS },

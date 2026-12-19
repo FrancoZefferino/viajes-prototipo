@@ -1,0 +1,3327 @@
+{
+ "ciudad": "paris",
+ "paseos": {
+  "w-sena": {
+   "anclas": [
+    {
+     "ref": "osm:w592230707@0.118",
+     "nombre": "Parvis Notre-Dame - Place Jean-Paul II",
+     "lat": 48.853102,
+     "lng": 2.348813,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w4221391@0",
+     "nombre": "Rue Saint-Julien Le Pauvre",
+     "lat": 48.852641,
+     "lng": 2.347632,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w4040038@0.672",
+     "nombre": "Quai Saint-Michel",
+     "lat": 48.85354,
+     "lng": 2.345148,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1088885343@0.511",
+     "nombre": "Quai des Grands Augustins",
+     "lat": 48.854957,
+     "lng": 2.342042,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w84789825@0.507",
+     "nombre": "Quai de Conti",
+     "lat": 48.856954,
+     "lng": 2.338995,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w744633330@0.813",
+     "nombre": "Place Justin Godart",
+     "lat": 48.858233,
+     "lng": 2.334016,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w867326115@0.777",
+     "nombre": "Quai Voltaire",
+     "lat": 48.859126,
+     "lng": 2.330595,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w17955213@0.051",
+     "nombre": "Promenade Édouard Glissant",
+     "lat": 48.860212,
+     "lng": 2.327697,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w17955213@0.41",
+     "nombre": "Promenade Édouard Glissant",
+     "lat": 48.861235,
+     "lng": 2.324523,
+     "distM": 1.9
+    },
+    {
+     "ref": "osm:w17955213@0.737",
+     "nombre": "Promenade Édouard Glissant",
+     "lat": 48.862077,
+     "lng": 2.321559,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w947108748@0.154",
+     "nombre": "Promenade des Berges de la Seine — André Gorz",
+     "lat": 48.862982,
+     "lng": 2.318633,
+     "distM": 1.8
+    },
+    {
+     "ref": "osm:w298806032@0.467",
+     "nombre": "Promenade des Berges de la Seine — Port des Invalides",
+     "lat": 48.86312,
+     "lng": 2.313498,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w733670609@0.07",
+     "nombre": "Promenade Gisèle Halimi",
+     "lat": 48.863032,
+     "lng": 2.310241,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w298806029@0.296",
+     "nombre": "Promenade Gisèle Halimi",
+     "lat": 48.862892,
+     "lng": 2.306995,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w727682191@0.383",
+     "nombre": "Place de la Résistance",
+     "lat": 48.862529,
+     "lng": 2.301822,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w947089578@0.769",
+     "nombre": "Quai Branly",
+     "lat": 48.861368,
+     "lng": 2.297205,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w17066635@0.032",
+     "nombre": "Pont d'Iéna",
+     "lat": 48.85903,
+     "lng": 2.293459,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:notredame",
+     "nombre": "Catedral de Notre-Dame",
+     "lat": 48.853,
+     "lng": 2.3499,
+     "distM": 80.6
+    },
+    {
+     "ref": "b:bouquinistes",
+     "nombre": "Bouquinistes del Sena",
+     "lat": 48.854,
+     "lng": 2.345,
+     "distM": 40.5
+    },
+    {
+     "ref": "b:wd-Q1329141",
+     "nombre": "Puente de las Artes",
+     "lat": 48.85833,
+     "lng": 2.33778,
+     "distM": 75.2
+    },
+    {
+     "ref": "b:orsay",
+     "nombre": "Museo d'Orsay",
+     "lat": 48.86,
+     "lng": 2.3266,
+     "distM": 63.2
+    },
+    {
+     "ref": "b:alexandre",
+     "nombre": "Puente Alejandro III",
+     "lat": 48.8639,
+     "lng": 2.3136,
+     "distM": 85.4
+    },
+    {
+     "ref": "b:eiffel",
+     "nombre": "Torre Eiffel",
+     "lat": 48.8584,
+     "lng": 2.2945,
+     "distM": 91.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Los bouquinistes son vendedores de libros usados y antiguos que trabajan en amplios sectores de las orillas del Sena",
+     "fuente": "wikidata:Q2348104"
+    },
+    {
+     "dato": "Los puestos de los libreros están en los muelles del Sena",
+     "fuente": "wikivoyage:en:Paris/6th arrondissement"
+    },
+    {
+     "dato": "El atrio de Notre-Dame (Parvis Notre-Dame - Place Jean-Paul II) es peatonal (highway=pedestrian)",
+     "fuente": "osm:w592230707"
+    },
+    {
+     "dato": "La Promenade Édouard Glissant, en la ribera a la altura del Museo de Orsay, es peatonal (highway=pedestrian)",
+     "fuente": "osm:w17955213"
+    },
+    {
+     "dato": "El paseo de la ribera en el Port des Invalides, junto al Puente Alejandro III, es peatonal (highway=pedestrian)",
+     "fuente": "osm:w298806032"
+    },
+    {
+     "dato": "El Puente Alejandro III cruza el Sena en París",
+     "fuente": "wikidata:Q390418"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 4.814,
+    "puntos": 67,
+    "resumen": 12,
+    "minutos": 125,
+    "retroceso": 0.002,
+    "extremosM": 4107,
+    "anclas": [
+     {
+      "ref": "osm:w592230707@0.118",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w4221391@0",
+      "distM": 0.2,
+      "km": 0.184
+     },
+     {
+      "ref": "osm:w4040038@0.672",
+      "distM": 0.1,
+      "km": 0.406
+     },
+     {
+      "ref": "osm:w1088885343@0.511",
+      "distM": 0.1,
+      "km": 0.692
+     },
+     {
+      "ref": "osm:w84789825@0.507",
+      "distM": 0,
+      "km": 1.024
+     },
+     {
+      "ref": "osm:w744633330@0.813",
+      "distM": 0.1,
+      "km": 1.454
+     },
+     {
+      "ref": "osm:w867326115@0.777",
+      "distM": 0.6,
+      "km": 1.787
+     },
+     {
+      "ref": "osm:w17955213@0.051",
+      "distM": 0.4,
+      "km": 2.046
+     },
+     {
+      "ref": "osm:w17955213@0.41",
+      "distM": 1.9,
+      "km": 2.306
+     },
+     {
+      "ref": "osm:w17955213@0.737",
+      "distM": 0.2,
+      "km": 2.542
+     },
+     {
+      "ref": "osm:w947108748@0.154",
+      "distM": 1.8,
+      "km": 2.778
+     },
+     {
+      "ref": "osm:w298806032@0.467",
+      "distM": 0.4,
+      "km": 3.159
+     },
+     {
+      "ref": "osm:w733670609@0.07",
+      "distM": 0.4,
+      "km": 3.398
+     },
+     {
+      "ref": "osm:w298806029@0.296",
+      "distM": 0.2,
+      "km": 3.637
+     },
+     {
+      "ref": "osm:w727682191@0.383",
+      "distM": 0,
+      "km": 4.034
+     },
+     {
+      "ref": "osm:w947089578@0.769",
+      "distM": 0.2,
+      "km": 4.418
+     },
+     {
+      "ref": "osm:w17066635@0.032",
+      "distM": 0.1,
+      "km": 4.814
+     }
+    ],
+    "sepMaxKm": 0.391,
+    "rodeo": 1.234,
+    "nombrados": [
+     {
+      "ref": "b:notredame",
+      "nombre": "Catedral de Notre-Dame",
+      "distM": 80.6
+     },
+     {
+      "ref": "b:bouquinistes",
+      "nombre": "Bouquinistes del Sena",
+      "distM": 40.5
+     },
+     {
+      "ref": "b:wd-Q1329141",
+      "nombre": "Puente de las Artes",
+      "distM": 75.2
+     },
+     {
+      "ref": "b:orsay",
+      "nombre": "Museo d'Orsay",
+      "distM": 63.2
+     },
+     {
+      "ref": "b:alexandre",
+      "nombre": "Puente Alejandro III",
+      "distM": 85.4
+     },
+     {
+      "ref": "b:eiffel",
+      "nombre": "Torre Eiffel",
+      "distM": 91.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "1f75850eb629b500f83fb4403f0fc53b850dda3ae66feaad38de35c713aa6e00",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/2.348813,48.853102;2.347632,48.852641;2.345148,48.85354;2.342042,48.854957;2.338995,48.856954;2.334016,48.858233;2.330595,48.859126;2.327697,48.860212;2.324523,48.861235;2.321559,48.862077;2.318633,48.862982;2.313498,48.86312;2.310241,48.863032;2.306995,48.862892;2.301822,48.862529;2.297205,48.861368;2.293459,48.85903?overview=full&geometries=geojson",
+    "cuando": "2026-12-19T16:20:17.846Z",
+    "distanciaM": 4861.5
+   }
+  },
+  "w-trocadero": {
+   "anclas": [
+    {
+     "ref": "osm:w24915641@0.907",
+     "nombre": "Avenue Kléber",
+     "lat": 48.863877,
+     "lng": 2.287671,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w1381692247@0.985",
+     "nombre": "Place du Trocadéro et du 11 Novembre 1918",
+     "lat": 48.862983,
+     "lng": 2.288167,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w51259542@0.834",
+     "nombre": "Place du Trocadéro",
+     "lat": 48.862123,
+     "lng": 2.288475,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w27878420@0.54",
+     "nombre": "Avenue Hussein 1er de Jordanie",
+     "lat": 48.861741,
+     "lng": 2.289098,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w25831359@0.54",
+     "nombre": "Avenue Albert 1er de Monaco",
+     "lat": 48.861022,
+     "lng": 2.289442,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w196696917@0.947",
+     "nombre": "Place de Varsovie",
+     "lat": 48.860242,
+     "lng": 2.290552,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w1322100009@0.547",
+     "nombre": "Pont d'Iéna",
+     "lat": 48.85977,
+     "lng": 2.292155,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w17066635@0.032",
+     "nombre": "Pont d'Iéna",
+     "lat": 48.85903,
+     "lng": 2.293459,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:chaillot",
+     "nombre": "Trocadéro (Palais de Chaillot)",
+     "lat": 48.8625,
+     "lng": 2.288,
+     "distM": 4.9
+    },
+    {
+     "ref": "osm:n1697202142",
+     "nombre": "Explanada de Trocadero",
+     "lat": 48.861995,
+     "lng": 2.288733,
+     "distM": 13.5
+    },
+    {
+     "ref": "osm:r13716106",
+     "nombre": "Plaza del Trocadero",
+     "lat": 48.861309,
+     "lng": 2.289514,
+     "distM": 26.5
+    },
+    {
+     "ref": "wd:Q540781",
+     "nombre": "puente de Jena",
+     "lat": 48.85972,
+     "lng": 2.29222,
+     "distM": 0.8
+    },
+    {
+     "ref": "b:eiffel",
+     "nombre": "Torre Eiffel",
+     "lat": 48.8584,
+     "lng": 2.2945,
+     "distM": 103.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Llegar por Trocadéro es una de las maneras recomendadas de acercarse a la Torre Eiffel, viéndola desde el otro lado",
+     "fuente": "wikivoyage:en:Paris/7th arrondissement"
+    },
+    {
+     "dato": "La Esplanade du Trocadéro es un mirador (tourism=viewpoint)",
+     "fuente": "osm:n1697202142"
+    },
+    {
+     "dato": "Los Jardins du Trocadéro son un parque (leisure=park)",
+     "fuente": "osm:r13716106"
+    },
+    {
+     "dato": "La Avenue Albert 1er de Monaco, dentro de los jardines, es peatonal (highway=pedestrian)",
+     "fuente": "osm:w25831359"
+    },
+    {
+     "dato": "El puente de Jena (Pont d’Iéna) es un puente de París",
+     "fuente": "wikidata:Q540781"
+    },
+    {
+     "dato": "El Pont d’Iéna tiene vereda para caminar (highway=footway, bridge=yes)",
+     "fuente": "osm:w1322100009"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.96,
+    "puntos": 24,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 684,
+    "anclas": [
+     {
+      "ref": "osm:w24915641@0.907",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1381692247@0.985",
+      "distM": 0.1,
+      "km": 0.122
+     },
+     {
+      "ref": "osm:w51259542@0.834",
+      "distM": 0,
+      "km": 0.285
+     },
+     {
+      "ref": "osm:w27878420@0.54",
+      "distM": 0,
+      "km": 0.437
+     },
+     {
+      "ref": "osm:w25831359@0.54",
+      "distM": 0,
+      "km": 0.548
+     },
+     {
+      "ref": "osm:w196696917@0.947",
+      "distM": 0.5,
+      "km": 0.669
+     },
+     {
+      "ref": "osm:w1322100009@0.547",
+      "distM": 0.1,
+      "km": 0.82
+     },
+     {
+      "ref": "osm:w17066635@0.032",
+      "distM": 0.1,
+      "km": 0.96
+     }
+    ],
+    "sepMaxKm": 0.128,
+    "rodeo": 1.089,
+    "nombrados": [
+     {
+      "ref": "b:chaillot",
+      "nombre": "Trocadéro (Palais de Chaillot)",
+      "distM": 4.9
+     },
+     {
+      "ref": "osm:n1697202142",
+      "nombre": "Explanada de Trocadero",
+      "distM": 13.5
+     },
+     {
+      "ref": "osm:r13716106",
+      "nombre": "Plaza del Trocadero",
+      "distM": 26.5
+     },
+     {
+      "ref": "wd:Q540781",
+      "nombre": "puente de Jena",
+      "distM": 0.8
+     },
+     {
+      "ref": "b:eiffel",
+      "nombre": "Torre Eiffel",
+      "distM": 103.2
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-sena",
+      "parte": 0.051
+     }
+    ],
+    "rutaDif": 0.021
+   },
+   "avisos": [
+    "lugar nombrado «Torre Eiffel» (b:eiffel): queda a 103 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "ad564b3a7ad771232b5dcd37dc3b2e8f330dee11c6b3587ae24747e84e2d7e71",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/2.287671,48.863877;2.288167,48.862983;2.288475,48.862123;2.289098,48.861741;2.289442,48.861022;2.290552,48.860242;2.292155,48.85977;2.293459,48.85903?overview=full&geometries=geojson",
+    "cuando": "2026-12-19T16:20:19.049Z",
+    "distanciaM": 980.6
+   }
+  },
+  "w-montmartre": {
+   "anclas": [
+    {
+     "ref": "osm:w181509068@0.347",
+     "nombre": "Place des Abbesses",
+     "lat": 48.884559,
+     "lng": 2.338351,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w172427159@0.353",
+     "nombre": "Rue des Abbesses",
+     "lat": 48.885505,
+     "lng": 2.335889,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w1476887631@0.755",
+     "nombre": "Rue Lepic",
+     "lat": 48.88572,
+     "lng": 2.33468,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w143406300@0.854",
+     "nombre": "Rue Lepic",
+     "lat": 48.886896,
+     "lng": 2.333848,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w77483303@0.646",
+     "nombre": "Rue Lepic",
+     "lat": 48.887655,
+     "lng": 2.334877,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w77483311@0.614",
+     "nombre": "Rue Lepic",
+     "lat": 48.887322,
+     "lng": 2.336505,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w50059821@0.966",
+     "nombre": "Rue Girardon",
+     "lat": 48.887675,
+     "lng": 2.337517,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w61655865@0.504",
+     "nombre": "Place Dalida",
+     "lat": 48.888432,
+     "lng": 2.337953,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w29868694@0.29",
+     "nombre": "Rue de l'Abreuvoir",
+     "lat": 48.888085,
+     "lng": 2.339304,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w548391041@0.281",
+     "nombre": "Rue des Saules",
+     "lat": 48.887303,
+     "lng": 2.339713,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w336784444@0.888",
+     "nombre": "Rue Norvins",
+     "lat": 48.886677,
+     "lng": 2.340889,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w45189765@0.415",
+     "nombre": "Rue Saint-Éleuthère",
+     "lat": 48.885836,
+     "lng": 2.341612,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w34867486@0.675",
+     "nombre": "Rue Azaïs",
+     "lat": 48.886011,
+     "lng": 2.34224,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w167651946@0.499",
+     "nombre": "Parvis du Sacré-Cœur",
+     "lat": 48.886186,
+     "lng": 2.343101,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "wd:Q10860702",
+     "nombre": "Muro de los Te amo",
+     "lat": 48.88462,
+     "lng": 2.33843,
+     "distM": 8.8
+    },
+    {
+     "ref": "wd:Q924480",
+     "nombre": "Moulin de la Galette",
+     "lat": 48.88736,
+     "lng": 2.33708,
+     "distM": 9.4
+    },
+    {
+     "ref": "osm:w61655865",
+     "nombre": "Place Dalida",
+     "lat": 48.888508,
+     "lng": 2.33814,
+     "distM": 9.8
+    },
+    {
+     "ref": "b:wd-Q526595",
+     "nombre": "Place du Tertre",
+     "lat": 48.88667,
+     "lng": 2.34083,
+     "distM": 1.8
+    },
+    {
+     "ref": "b:sacrecoeur",
+     "nombre": "Basílica del Sacré-Cœur",
+     "lat": 48.8867,
+     "lng": 2.3431,
+     "distM": 56.4
+    },
+    {
+     "ref": "wd:Q99562",
+     "nombre": "funicular de Montmartre",
+     "lat": 48.88528,
+     "lng": 2.3425,
+     "distM": 56.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Muro de los Te amo es un mural de Montmartre dedicado al amor",
+     "fuente": "wikidata:Q10860702"
+    },
+    {
+     "dato": "El Moulin de la Galette está en la Rue Lepic",
+     "fuente": "wikivoyage:en:Paris/18th arrondissement"
+    },
+    {
+     "dato": "La Rue Lepic es empedrada (surface=sett)",
+     "fuente": "osm:w77483303"
+    },
+    {
+     "dato": "La Place Dalida es peatonal (highway=pedestrian)",
+     "fuente": "osm:w61655865"
+    },
+    {
+     "dato": "La Rue Norvins es peatonal en su tramo junto a la Place du Tertre (highway=pedestrian)",
+     "fuente": "osm:w336784444"
+    },
+    {
+     "dato": "En la Place du Tertre, la plaza de los artistas, muchos pintores hacen retratos",
+     "fuente": "wikivoyage:en:Paris/18th arrondissement"
+    },
+    {
+     "dato": "Al Sacré-Cœur se sube por las escaleras de la Rue Foyatier o en el funicular",
+     "fuente": "wikivoyage:en:Paris/18th arrondissement"
+    },
+    {
+     "dato": "El funicular de Montmartre sirve al barrio de Montmartre",
+     "fuente": "wikidata:Q99562"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.58,
+    "puntos": 42,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 392,
+    "anclas": [
+     {
+      "ref": "osm:w181509068@0.347",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w172427159@0.353",
+      "distM": 0,
+      "km": 0.226
+     },
+     {
+      "ref": "osm:w1476887631@0.755",
+      "distM": 0,
+      "km": 0.329
+     },
+     {
+      "ref": "osm:w143406300@0.854",
+      "distM": 0.5,
+      "km": 0.49
+     },
+     {
+      "ref": "osm:w77483303@0.646",
+      "distM": 0.5,
+      "km": 0.622
+     },
+     {
+      "ref": "osm:w77483311@0.614",
+      "distM": 1.3,
+      "km": 0.749
+     },
+     {
+      "ref": "osm:w50059821@0.966",
+      "distM": 0.2,
+      "km": 0.849
+     },
+     {
+      "ref": "osm:w61655865@0.504",
+      "distM": 0.3,
+      "km": 0.94
+     },
+     {
+      "ref": "osm:w29868694@0.29",
+      "distM": 0,
+      "km": 1.055
+     },
+     {
+      "ref": "osm:w548391041@0.281",
+      "distM": 0.2,
+      "km": 1.158
+     },
+     {
+      "ref": "osm:w336784444@0.888",
+      "distM": 0.2,
+      "km": 1.286
+     },
+     {
+      "ref": "osm:w45189765@0.415",
+      "distM": 1.1,
+      "km": 1.425
+     },
+     {
+      "ref": "osm:w34867486@0.675",
+      "distM": 0.1,
+      "km": 1.511
+     },
+     {
+      "ref": "osm:w167651946@0.499",
+      "distM": 0.4,
+      "km": 1.58
+     }
+    ],
+    "sepMaxKm": 0.208,
+    "rodeo": 1.086,
+    "nombrados": [
+     {
+      "ref": "wd:Q10860702",
+      "nombre": "Muro de los Te amo",
+      "distM": 8.8
+     },
+     {
+      "ref": "wd:Q924480",
+      "nombre": "Moulin de la Galette",
+      "distM": 9.4
+     },
+     {
+      "ref": "osm:w61655865",
+      "nombre": "Place Dalida",
+      "distM": 9.8
+     },
+     {
+      "ref": "b:wd-Q526595",
+      "nombre": "Place du Tertre",
+      "distM": 1.8
+     },
+     {
+      "ref": "b:sacrecoeur",
+      "nombre": "Basílica del Sacré-Cœur",
+      "distM": 56.4
+     },
+     {
+      "ref": "wd:Q99562",
+      "nombre": "funicular de Montmartre",
+      "distM": 56.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.02
+   },
+   "avisos": [
+    "principio y fin: quedan a 392 m en línea recta (mínimo 300): es casi un circuito"
+   ],
+   "ruta": {
+    "sha256": "d67cfa6139055cb7481d84495c894c14f9c3706c50251bc193f85e60a407c7e4",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/2.338351,48.884559;2.335889,48.885505;2.33468,48.88572;2.333848,48.886896;2.334877,48.887655;2.336505,48.887322;2.337517,48.887675;2.337953,48.888432;2.339304,48.888085;2.339713,48.887303;2.340889,48.886677;2.341612,48.885836;2.34224,48.886011;2.343101,48.886186?overview=full&geometries=geojson",
+    "cuando": "2026-12-19T16:20:20.247Z",
+    "distanciaM": 1613.2
+   }
+  },
+  "w-islas": {
+   "anclas": [
+    {
+     "ref": "osm:w64051397@0.419",
+     "nombre": "Place du Pont-Neuf - Christo et Jeanne-Claude",
+     "lat": 48.857062,
+     "lng": 2.341285,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w53567908@0.542",
+     "nombre": "Place Dauphine",
+     "lat": 48.856406,
+     "lng": 2.342308,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w53570785@0.391",
+     "nombre": "Quai des Orfèvres",
+     "lat": 48.85513,
+     "lng": 2.343261,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w1192612774@0.251",
+     "nombre": "Quai des Orfèvres",
+     "lat": 48.854359,
+     "lng": 2.344859,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1192612777@0.112",
+     "nombre": "Boulevard du Palais",
+     "lat": 48.855228,
+     "lng": 2.345726,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w4447171@0.584",
+     "nombre": "Rue de Lutèce",
+     "lat": 48.855039,
+     "lng": 2.346752,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w196330107@0.764",
+     "nombre": "Parvis Notre-Dame - Place Jean-Paul II",
+     "lat": 48.85404,
+     "lng": 2.347483,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w592230707@0.529",
+     "nombre": "Parvis Notre-Dame - Place Jean-Paul II",
+     "lat": 48.853341,
+     "lng": 2.348985,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w691905064@0.366",
+     "nombre": "Rue du Cloître Notre-Dame",
+     "lat": 48.853294,
+     "lng": 2.350285,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w20444588@0.4",
+     "nombre": "Pont Saint-Louis",
+     "lat": 48.852748,
+     "lng": 2.352676,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w286541@0.111",
+     "nombre": "Rue Saint-Louis en l'Île",
+     "lat": 48.851954,
+     "lng": 2.356211,
+     "distM": 2.7
+    },
+    {
+     "ref": "osm:w1296929328@0.932",
+     "nombre": "Rue Saint-Louis en l'Île",
+     "lat": 48.850961,
+     "lng": 2.358979,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w20445190@0.187",
+     "nombre": "Pont de Sully",
+     "lat": 48.850483,
+     "lng": 2.360308,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w200452259",
+     "nombre": "Henri IV",
+     "lat": 48.857136,
+     "lng": 2.340968,
+     "distM": 24.3
+    },
+    {
+     "ref": "b:wd-Q335277",
+     "nombre": "Puente Nuevo",
+     "lat": 48.8575,
+     "lng": 2.34167,
+     "distM": 56
+    },
+    {
+     "ref": "wd:Q1810430",
+     "nombre": "Place Dauphine",
+     "lat": 48.85654,
+     "lng": 2.34243,
+     "distM": 16.3
+    },
+    {
+     "ref": "b:saintechapelle",
+     "nombre": "Sainte-Chapelle",
+     "lat": 48.8554,
+     "lng": 2.345,
+     "distM": 53.9
+    },
+    {
+     "ref": "b:notredame",
+     "nombre": "Catedral de Notre-Dame",
+     "lat": 48.853,
+     "lng": 2.3499,
+     "distM": 40.3
+    },
+    {
+     "ref": "wd:Q1140060",
+     "nombre": "puente Saint-Louis",
+     "lat": 48.85278,
+     "lng": 2.35279,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-Q211034",
+     "nombre": "Île Saint-Louis",
+     "lat": 48.85167,
+     "lng": 2.35639,
+     "distM": 18.6
+    },
+    {
+     "ref": "b:berthillon",
+     "nombre": "Berthillon",
+     "lat": 48.8517,
+     "lng": 2.3567,
+     "distM": 4.9
+    },
+    {
+     "ref": "wd:Q1196688",
+     "nombre": "puente de Sully",
+     "lat": 48.85,
+     "lng": 2.35917,
+     "distM": 91.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Henri IV es una estatua (artwork_type=statue) en el Pont Neuf",
+     "fuente": "osm:w200452259"
+    },
+    {
+     "dato": "La Place Dauphine es una plaza de París",
+     "fuente": "wikidata:Q1810430"
+    },
+    {
+     "dato": "La Rue de Lutèce es peatonal (highway=pedestrian)",
+     "fuente": "osm:w4447171"
+    },
+    {
+     "dato": "El Pont Saint-Louis es un puente peatonal (highway=pedestrian, bridge=yes)",
+     "fuente": "osm:w20444588"
+    },
+    {
+     "dato": "La Île Saint-Louis es una isla fluvial de París",
+     "fuente": "wikidata:Q211034"
+    },
+    {
+     "dato": "En la Île Saint-Louis se recomienda tomar un helado de Berthillon, en la Rue Saint-Louis en l’Île",
+     "fuente": "wikivoyage:en:Paris/4th arrondissement"
+    },
+    {
+     "dato": "El puente de Sully es un puente de París",
+     "fuente": "wikidata:Q1196688"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.926,
+    "puntos": 31,
+    "resumen": 12,
+    "minutos": 50,
+    "retroceso": 0,
+    "extremosM": 1572,
+    "anclas": [
+     {
+      "ref": "osm:w64051397@0.419",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w53567908@0.542",
+      "distM": 0.3,
+      "km": 0.136
+     },
+     {
+      "ref": "osm:w53570785@0.391",
+      "distM": 0.6,
+      "km": 0.309
+     },
+     {
+      "ref": "osm:w1192612774@0.251",
+      "distM": 0.1,
+      "km": 0.455
+     },
+     {
+      "ref": "osm:w1192612777@0.112",
+      "distM": 1,
+      "km": 0.57
+     },
+     {
+      "ref": "osm:w4447171@0.584",
+      "distM": 0.4,
+      "km": 0.661
+     },
+     {
+      "ref": "osm:w196330107@0.764",
+      "distM": 0.7,
+      "km": 0.822
+     },
+     {
+      "ref": "osm:w592230707@0.529",
+      "distM": 0.2,
+      "km": 0.975
+     },
+     {
+      "ref": "osm:w691905064@0.366",
+      "distM": 1.3,
+      "km": 1.092
+     },
+     {
+      "ref": "osm:w20444588@0.4",
+      "distM": 0.3,
+      "km": 1.285
+     },
+     {
+      "ref": "osm:w286541@0.111",
+      "distM": 2.7,
+      "km": 1.578
+     },
+     {
+      "ref": "osm:w1296929328@0.932",
+      "distM": 1.2,
+      "km": 1.809
+     },
+     {
+      "ref": "osm:w20445190@0.187",
+      "distM": 0.4,
+      "km": 1.926
+     }
+    ],
+    "sepMaxKm": 0.273,
+    "rodeo": 1.103,
+    "nombrados": [
+     {
+      "ref": "osm:w200452259",
+      "nombre": "Henri IV",
+      "distM": 24.3
+     },
+     {
+      "ref": "b:wd-Q335277",
+      "nombre": "Puente Nuevo",
+      "distM": 56
+     },
+     {
+      "ref": "wd:Q1810430",
+      "nombre": "Place Dauphine",
+      "distM": 16.3
+     },
+     {
+      "ref": "b:saintechapelle",
+      "nombre": "Sainte-Chapelle",
+      "distM": 53.9
+     },
+     {
+      "ref": "b:notredame",
+      "nombre": "Catedral de Notre-Dame",
+      "distM": 40.3
+     },
+     {
+      "ref": "wd:Q1140060",
+      "nombre": "puente Saint-Louis",
+      "distM": 0.5
+     },
+     {
+      "ref": "b:wd-Q211034",
+      "nombre": "Île Saint-Louis",
+      "distM": 18.6
+     },
+     {
+      "ref": "b:berthillon",
+      "nombre": "Berthillon",
+      "distM": 4.9
+     },
+     {
+      "ref": "wd:Q1196688",
+      "nombre": "puente de Sully",
+      "distM": 91.7
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-sena",
+      "parte": 0.013
+     }
+    ],
+    "rutaDif": 0.024
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "50a1b0aa08bf9d9f69733f6e82804e695b4122ed66ca847e9e013a0cc25e05d0",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/2.341285,48.857062;2.342308,48.856406;2.343261,48.85513;2.344859,48.854359;2.345726,48.855228;2.346752,48.855039;2.347483,48.85404;2.348985,48.853341;2.350285,48.853294;2.352676,48.852748;2.356211,48.851954;2.358979,48.850961;2.360308,48.850483?overview=full&geometries=geojson",
+    "cuando": "2026-12-19T16:20:21.450Z",
+    "distanciaM": 1973.6
+   }
+  },
+  "w-pasajes": {
+   "anclas": [
+    {
+     "ref": "osm:w54054007@0.42",
+     "nombre": "Galerie de Montpensier",
+     "lat": 48.86498,
+     "lng": 2.337102,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w19856737@0.039",
+     "nombre": "Rue de Beaujolais",
+     "lat": 48.866351,
+     "lng": 2.337625,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w1192963471@0.5",
+     "nombre": "Galerie Vivienne",
+     "lat": 48.866535,
+     "lng": 2.340105,
+     "distM": 1.8
+    },
+    {
+     "ref": "osm:w4263229@0.259",
+     "nombre": "Rue de la Banque",
+     "lat": 48.868007,
+     "lng": 2.340988,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w321632661@0.097",
+     "nombre": "Rue Vivienne",
+     "lat": 48.868999,
+     "lng": 2.340153,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w152319685@0.635",
+     "nombre": "Passage des Panoramas",
+     "lat": 48.870798,
+     "lng": 2.341614,
+     "distM": 1.8
+    },
+    {
+     "ref": "osm:w108264426@0.726",
+     "nombre": "Passage Jouffroy",
+     "lat": 48.8724,
+     "lng": 2.34214,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w4263203",
+     "nombre": "Jardin du Palais Royal",
+     "lat": 48.865006,
+     "lng": 2.337818,
+     "distM": 48.7
+    },
+    {
+     "ref": "b:vivienne",
+     "nombre": "Galerie Vivienne",
+     "lat": 48.8664,
+     "lng": 2.3398,
+     "distM": 17.4
+    },
+    {
+     "ref": "wd:Q1854102",
+     "nombre": "Palacio de la Bolsa de París",
+     "lat": 48.86917,
+     "lng": 2.34083,
+     "distM": 33.4
+    },
+    {
+     "ref": "b:panoramas",
+     "nombre": "Passage des Panoramas",
+     "lat": 48.8712,
+     "lng": 2.3418,
+     "distM": 2.5
+    },
+    {
+     "ref": "wd:Q1027566",
+     "nombre": "boulevard Montmartre",
+     "lat": 48.87167,
+     "lng": 2.34139,
+     "distM": 37.4
+    },
+    {
+     "ref": "osm:w108264426",
+     "nombre": "Passage Jouffroy",
+     "lat": 48.872225,
+     "lng": 2.342071,
+     "distM": 1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Galerie de Montpensier, en el Jardin du Palais Royal, es una galería con arcadas (covered=arcade)",
+     "fuente": "osm:w54054007"
+    },
+    {
+     "dato": "La Galerie Vivienne es la mejor conservada de las galerías y su piso de mosaico es lo más destacado",
+     "fuente": "wikivoyage:en:Paris/2nd arrondissement"
+    },
+    {
+     "dato": "La Galerie Vivienne es un pasaje cubierto de París",
+     "fuente": "wikidata:Q1314020"
+    },
+    {
+     "dato": "El Palacio de la Bolsa es el edificio que albergó la Bolsa de valores de París",
+     "fuente": "wikidata:Q1854102"
+    },
+    {
+     "dato": "Los pasajes cubiertos de la zona se construyeron en el siglo XIX; entre ellos, el Passage Jouffroy y, del otro lado del bulevar, el Passage des Panoramas",
+     "fuente": "wikivoyage:en:Paris/9th arrondissement"
+    },
+    {
+     "dato": "El Passage des Panoramas es cubierto (covered=yes)",
+     "fuente": "osm:w152319685"
+    },
+    {
+     "dato": "El Passage Jouffroy es cubierto (covered=yes)",
+     "fuente": "osm:w108264426"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.191,
+    "puntos": 19,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 900,
+    "anclas": [
+     {
+      "ref": "osm:w54054007@0.42",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w19856737@0.039",
+      "distM": 0.6,
+      "km": 0.168
+     },
+     {
+      "ref": "osm:w1192963471@0.5",
+      "distM": 1.8,
+      "km": 0.393
+     },
+     {
+      "ref": "osm:w4263229@0.259",
+      "distM": 1.4,
+      "km": 0.568
+     },
+     {
+      "ref": "osm:w321632661@0.097",
+      "distM": 0,
+      "km": 0.751
+     },
+     {
+      "ref": "osm:w152319685@0.635",
+      "distM": 1.8,
+      "km": 1.009
+     },
+     {
+      "ref": "osm:w108264426@0.726",
+      "distM": 0,
+      "km": 1.191
+     }
+    ],
+    "sepMaxKm": 0.226,
+    "rodeo": 1.231,
+    "nombrados": [
+     {
+      "ref": "osm:w4263203",
+      "nombre": "Jardin du Palais Royal",
+      "distM": 48.7
+     },
+     {
+      "ref": "b:vivienne",
+      "nombre": "Galerie Vivienne",
+      "distM": 17.4
+     },
+     {
+      "ref": "wd:Q1854102",
+      "nombre": "Palacio de la Bolsa de París",
+      "distM": 33.4
+     },
+     {
+      "ref": "b:panoramas",
+      "nombre": "Passage des Panoramas",
+      "distM": 2.5
+     },
+     {
+      "ref": "wd:Q1027566",
+      "nombre": "boulevard Montmartre",
+      "distM": 37.4
+     },
+     {
+      "ref": "osm:w108264426",
+      "nombre": "Passage Jouffroy",
+      "distM": 1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.022
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "21c6c51c1d37a7ea72f23a7061f8a18c9a6372b91df15f51ea8786d0e6e9bbf9",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/2.337102,48.86498;2.337625,48.866351;2.340105,48.866535;2.340988,48.868007;2.340153,48.868999;2.341614,48.870798;2.34214,48.8724?overview=full&geometries=geojson",
+    "cuando": "2026-12-19T16:20:22.650Z",
+    "distanciaM": 1217.7
+   }
+  },
+  "w-marais": {
+   "anclas": [
+    {
+     "ref": "osm:w4476805@0.942",
+     "nombre": "Place de l'Hôtel de Ville",
+     "lat": 48.856771,
+     "lng": 2.351075,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w569948205@0.554",
+     "nombre": "Rue de Rivoli",
+     "lat": 48.857251,
+     "lng": 2.352492,
+     "distM": 3.2
+    },
+    {
+     "ref": "osm:w4574394@0.089",
+     "nombre": "Rue de la Verrerie",
+     "lat": 48.857479,
+     "lng": 2.354337,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w1153389327@0.961",
+     "nombre": "Rue de la Verrerie",
+     "lat": 48.856908,
+     "lng": 2.355766,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w60208514@0.604",
+     "nombre": "Rue Vieille du Temple",
+     "lat": 48.857482,
+     "lng": 2.357517,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w23071694@0.432",
+     "nombre": "Rue des Rosiers",
+     "lat": 48.857146,
+     "lng": 2.359447,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w576429487@0.395",
+     "nombre": "Rue des Rosiers",
+     "lat": 48.856666,
+     "lng": 2.360396,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w4574429@0.844",
+     "nombre": "Rue des Francs Bourgeois",
+     "lat": 48.857251,
+     "lng": 2.361758,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w390298282@0.549",
+     "nombre": "Rue des Francs Bourgeois",
+     "lat": 48.856659,
+     "lng": 2.363633,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1078989768@0.012",
+     "nombre": "Place des Vosges",
+     "lat": 48.855621,
+     "lng": 2.36532,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "wd:Q1469337",
+     "nombre": "Place de l'Hôtel-de-Ville",
+     "lat": 48.85667,
+     "lng": 2.35139,
+     "distM": 25.9
+    },
+    {
+     "ref": "wd:Q3176233",
+     "nombre": "Rue des Rosiers",
+     "lat": 48.85709,
+     "lng": 2.35958,
+     "distM": 2.6
+    },
+    {
+     "ref": "b:carnavalet",
+     "nombre": "Museo Carnavalet",
+     "lat": 48.8575,
+     "lng": 2.3625,
+     "distM": 46.2
+    },
+    {
+     "ref": "b:vosges",
+     "nombre": "Plaza de los Vosgos",
+     "lat": 48.8556,
+     "lng": 2.3655,
+     "distM": 13.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Place de l’Hôtel-de-Ville es una plaza de París",
+     "fuente": "wikidata:Q1469337"
+    },
+    {
+     "dato": "El Marais es el antiguo barrio judío, y la Rue des Rosiers es su calle",
+     "fuente": "wikivoyage:es:París"
+    },
+    {
+     "dato": "La Rue des Rosiers es peatonal en un tramo (highway=pedestrian)",
+     "fuente": "osm:w23071694"
+    },
+    {
+     "dato": "La Plaza de los Vosgos es una plaza parisina de la primera mitad del siglo XVII",
+     "fuente": "wikidata:Q898629"
+    },
+    {
+     "dato": "Dentro de la Place des Vosges hay senderos para caminar (highway=footway)",
+     "fuente": "osm:w1078989768"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.45,
+    "puntos": 26,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1051,
+    "anclas": [
+     {
+      "ref": "osm:w4476805@0.942",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w569948205@0.554",
+      "distM": 3.2,
+      "km": 0.16
+     },
+     {
+      "ref": "osm:w4574394@0.089",
+      "distM": 0,
+      "km": 0.337
+     },
+     {
+      "ref": "osm:w1153389327@0.961",
+      "distM": 1.2,
+      "km": 0.465
+     },
+     {
+      "ref": "osm:w60208514@0.604",
+      "distM": 1,
+      "km": 0.651
+     },
+     {
+      "ref": "osm:w23071694@0.432",
+      "distM": 1.7,
+      "km": 0.845
+     },
+     {
+      "ref": "osm:w576429487@0.395",
+      "distM": 0.9,
+      "km": 0.932
+     },
+     {
+      "ref": "osm:w4574429@0.844",
+      "distM": 0.2,
+      "km": 1.082
+     },
+     {
+      "ref": "osm:w390298282@0.549",
+      "distM": 0.1,
+      "km": 1.238
+     },
+     {
+      "ref": "osm:w1078989768@0.012",
+      "distM": 0.1,
+      "km": 1.45
+     }
+    ],
+    "sepMaxKm": 0.169,
+    "rodeo": 1.292,
+    "nombrados": [
+     {
+      "ref": "wd:Q1469337",
+      "nombre": "Place de l'Hôtel-de-Ville",
+      "distM": 25.9
+     },
+     {
+      "ref": "wd:Q3176233",
+      "nombre": "Rue des Rosiers",
+      "distM": 2.6
+     },
+     {
+      "ref": "b:carnavalet",
+      "nombre": "Museo Carnavalet",
+      "distM": 46.2
+     },
+     {
+      "ref": "b:vosges",
+      "nombre": "Plaza de los Vosgos",
+      "distM": 13.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.028
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "469af025938642b74038e8533ac33125bf179baed67b3d9ed744f9338826ba6b",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/2.351075,48.856771;2.352492,48.857251;2.354337,48.857479;2.355766,48.856908;2.357517,48.857482;2.359447,48.857146;2.360396,48.856666;2.361758,48.857251;2.363633,48.856659;2.36532,48.855621?overview=full&geometries=geojson",
+    "cuando": "2026-12-19T16:20:23.851Z",
+    "distanciaM": 1491.3
+   }
+  },
+  "w-puentes": {
+   "anclas": [
+    {
+     "ref": "osm:w123461259@0.041",
+     "nombre": "Quai François Mitterrand",
+     "lat": 48.86005,
+     "lng": 2.333618,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w123461259@0.394",
+     "nombre": "Quai François Mitterrand",
+     "lat": 48.859542,
+     "lng": 2.335866,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w123461259@0.668",
+     "nombre": "Quai François Mitterrand",
+     "lat": 48.859276,
+     "lng": 2.337657,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w454298362@0.379",
+     "nombre": "Puente de las Artes",
+     "lat": 48.858301,
+     "lng": 2.337495,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w690232817@0.371",
+     "nombre": "Quai de Conti",
+     "lat": 48.85699,
+     "lng": 2.339056,
+     "distM": 2.3
+    },
+    {
+     "ref": "osm:w20326518@0.754",
+     "nombre": "Puente Nuevo",
+     "lat": 48.856347,
+     "lng": 2.340673,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w64051397@0.419",
+     "nombre": "Place du Pont-Neuf - Christo et Jeanne-Claude",
+     "lat": 48.857062,
+     "lng": 2.341285,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w53567908@0.542",
+     "nombre": "Place Dauphine",
+     "lat": 48.856406,
+     "lng": 2.342308,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "wd:Q589000",
+     "nombre": "puente del Carrousel",
+     "lat": 48.85939,
+     "lng": 2.33292,
+     "distM": 84
+    },
+    {
+     "ref": "b:wd-Q1329141",
+     "nombre": "Puente de las Artes",
+     "lat": 48.85833,
+     "lng": 2.33778,
+     "distM": 18.7
+    },
+    {
+     "ref": "b:wd-Q335277",
+     "nombre": "Puente Nuevo",
+     "lat": 48.8575,
+     "lng": 2.34167,
+     "distM": 56
+    },
+    {
+     "ref": "osm:w200452259",
+     "nombre": "Henri IV",
+     "lat": 48.857136,
+     "lng": 2.340968,
+     "distM": 24.3
+    },
+    {
+     "ref": "b:vertgalant",
+     "nombre": "Square du Vert-Galant",
+     "lat": 48.8575,
+     "lng": 2.34,
+     "distM": 85.2
+    },
+    {
+     "ref": "wd:Q1810430",
+     "nombre": "Place Dauphine",
+     "lat": 48.85654,
+     "lng": 2.34243,
+     "distM": 15.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El puente del Carrousel es un puente de París",
+     "fuente": "wikidata:Q589000"
+    },
+    {
+     "dato": "El Pont des Arts es una pasarela para caminar con piso de madera (highway=footway, bridge=yes, surface=wood)",
+     "fuente": "osm:w454298362"
+    },
+    {
+     "dato": "El Pont Neuf («puente nuevo») es en realidad el más antiguo de París",
+     "fuente": "wikivoyage:en:Paris"
+    },
+    {
+     "dato": "Henri IV es una estatua (artwork_type=statue) en el Pont Neuf",
+     "fuente": "osm:w200452259"
+    },
+    {
+     "dato": "La Place Dauphine es una plaza de París",
+     "fuente": "wikidata:Q1810430"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.076,
+    "puntos": 16,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 753,
+    "anclas": [
+     {
+      "ref": "osm:w123461259@0.041",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w123461259@0.394",
+      "distM": 0.1,
+      "km": 0.197
+     },
+     {
+      "ref": "osm:w123461259@0.668",
+      "distM": 0.4,
+      "km": 0.332
+     },
+     {
+      "ref": "osm:w454298362@0.379",
+      "distM": 0.1,
+      "km": 0.467
+     },
+     {
+      "ref": "osm:w690232817@0.371",
+      "distM": 2.3,
+      "km": 0.694
+     },
+     {
+      "ref": "osm:w20326518@0.754",
+      "distM": 1.3,
+      "km": 0.85
+     },
+     {
+      "ref": "osm:w64051397@0.419",
+      "distM": 0.4,
+      "km": 0.941
+     },
+     {
+      "ref": "osm:w53567908@0.542",
+      "distM": 0.5,
+      "km": 1.076
+     }
+    ],
+    "sepMaxKm": 0.185,
+    "rodeo": 1.229,
+    "nombrados": [
+     {
+      "ref": "wd:Q589000",
+      "nombre": "puente del Carrousel",
+      "distM": 84
+     },
+     {
+      "ref": "b:wd-Q1329141",
+      "nombre": "Puente de las Artes",
+      "distM": 18.7
+     },
+     {
+      "ref": "b:wd-Q335277",
+      "nombre": "Puente Nuevo",
+      "distM": 56
+     },
+     {
+      "ref": "osm:w200452259",
+      "nombre": "Henri IV",
+      "distM": 24.3
+     },
+     {
+      "ref": "b:vertgalant",
+      "nombre": "Square du Vert-Galant",
+      "distM": 85.2
+     },
+     {
+      "ref": "wd:Q1810430",
+      "nombre": "Place Dauphine",
+      "distM": 15.7
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-sena",
+      "parte": 0.318
+     },
+     {
+      "id": "w-islas",
+      "parte": 0.182
+     }
+    ],
+    "rutaDif": 0.01
+   },
+   "avisos": [
+    "superposición: el 32 % va por donde va w-sena (máximo 40 %)"
+   ],
+   "ruta": {
+    "sha256": "6157416639960f7c8557adda0f83a1ab83ab786ad28dab0e3b830f4215ce3e69",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/2.333618,48.86005;2.335866,48.859542;2.337657,48.859276;2.337495,48.858301;2.339056,48.85699;2.340673,48.856347;2.341285,48.857062;2.342308,48.856406?overview=full&geometries=geojson",
+    "cuando": "2026-12-19T16:20:25.049Z",
+    "distanciaM": 1087.6
+   }
+  },
+  "w-latino": {
+   "anclas": [
+    {
+     "ref": "osm:w22617761@0.406",
+     "nombre": "Place Saint-Germain des Prés",
+     "lat": 48.854079,
+     "lng": 2.333464,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w72224017@0.879",
+     "nombre": "Rue de l'Échaudé",
+     "lat": 48.853348,
+     "lng": 2.335588,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w23017877@0.623",
+     "nombre": "Rue de Buci",
+     "lat": 48.853762,
+     "lng": 2.337854,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w19780809@0.554",
+     "nombre": "Rue de l'Ancienne Comédie",
+     "lat": 48.853009,
+     "lng": 2.338656,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w4216828@0.824",
+     "nombre": "Rue de l'Odéon",
+     "lat": 48.851499,
+     "lng": 2.338694,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w22651086@0.814",
+     "nombre": "Place de l'Odéon",
+     "lat": 48.85002,
+     "lng": 2.33881,
+     "distM": 1.9
+    },
+    {
+     "ref": "osm:w1015052150@0.729",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 48.848072,
+     "lng": 2.339491,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w164010801@0.804",
+     "nombre": "Rue Soufflot",
+     "lat": 48.846854,
+     "lng": 2.343074,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1302829645@0.398",
+     "nombre": "Place du Panthéon",
+     "lat": 48.84581,
+     "lng": 2.345313,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w13863524@0.318",
+     "nombre": "Rue Clotilde",
+     "lat": 48.84581,
+     "lng": 2.346945,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w632107019@0.68",
+     "nombre": "Rue Clovis",
+     "lat": 48.84624,
+     "lng": 2.348588,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w1015556772@0.641",
+     "nombre": "Rue Mouffetard",
+     "lat": 48.843986,
+     "lng": 2.349358,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w22879975@0.099",
+     "nombre": "Rue Mouffetard",
+     "lat": 48.840999,
+     "lng": 2.349645,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q334186",
+     "nombre": "Abadía de Saint-Germain-des-Prés",
+     "lat": 48.85389,
+     "lng": 2.33444,
+     "distM": 25.8
+    },
+    {
+     "ref": "b:deuxmagots",
+     "nombre": "Les Deux Magots",
+     "lat": 48.854,
+     "lng": 2.3333,
+     "distM": 9
+    },
+    {
+     "ref": "b:procope",
+     "nombre": "Le Procope",
+     "lat": 48.853,
+     "lng": 2.3388,
+     "distM": 10.7
+    },
+    {
+     "ref": "wd:Q1133501",
+     "nombre": "Teatro del Odéon",
+     "lat": 48.8495,
+     "lng": 2.33875,
+     "distM": 26.1
+    },
+    {
+     "ref": "wd:Q3076041",
+     "nombre": "Fuente Médici",
+     "lat": 48.84806,
+     "lng": 2.33917,
+     "distM": 22.4
+    },
+    {
+     "ref": "b:pantheon",
+     "nombre": "Panteón",
+     "lat": 48.8462,
+     "lng": 2.3464,
+     "distM": 50.2
+    },
+    {
+     "ref": "b:wd-Q583251",
+     "nombre": "Saint-Étienne-du-Mont",
+     "lat": 48.84653,
+     "lng": 2.34803,
+     "distM": 21.7
+    },
+    {
+     "ref": "wd:Q2112543",
+     "nombre": "rue Mouffetard",
+     "lat": 48.84194,
+     "lng": 2.34972,
+     "distM": 0.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "En Saint-Germain-des-Prés están dos de los cafés más famosos del mundo, el Café de Flore y Les Deux Magots",
+     "fuente": "wikivoyage:es:París"
+    },
+    {
+     "dato": "La Rue de Buci es peatonal (highway=pedestrian)",
+     "fuente": "osm:w23017877"
+    },
+    {
+     "dato": "El Café Procope es un restaurante de la Rue de l’Ancienne Comédie",
+     "fuente": "wikidata:Q751293"
+    },
+    {
+     "dato": "El Teatro del Odéon es un teatro del distrito 6 de París",
+     "fuente": "wikidata:Q1133501"
+    },
+    {
+     "dato": "El Jardín de Luxemburgo es un jardín grande abierto al público",
+     "fuente": "wikivoyage:en:Paris/6th arrondissement"
+    },
+    {
+     "dato": "La Fuente Médici es una fuente de París",
+     "fuente": "wikidata:Q3076041"
+    },
+    {
+     "dato": "La Rue Mouffetard es peatonal (highway=pedestrian)",
+     "fuente": "osm:w1015556772"
+    },
+    {
+     "dato": "La Rue Mouffetard figura entre los mercados al aire libre de París",
+     "fuente": "wikivoyage:en:Paris"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.604,
+    "puntos": 53,
+    "resumen": 12,
+    "minutos": 70,
+    "retroceso": 0,
+    "extremosM": 1870,
+    "anclas": [
+     {
+      "ref": "osm:w22617761@0.406",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w72224017@0.879",
+      "distM": 0.3,
+      "km": 0.192
+     },
+     {
+      "ref": "osm:w23017877@0.623",
+      "distM": 0,
+      "km": 0.389
+     },
+     {
+      "ref": "osm:w19780809@0.554",
+      "distM": 0.8,
+      "km": 0.502
+     },
+     {
+      "ref": "osm:w4216828@0.824",
+      "distM": 0.1,
+      "km": 0.689
+     },
+     {
+      "ref": "osm:w22651086@0.814",
+      "distM": 1.9,
+      "km": 0.859
+     },
+     {
+      "ref": "osm:w1015052150@0.729",
+      "distM": 1.1,
+      "km": 1.111
+     },
+     {
+      "ref": "osm:w164010801@0.804",
+      "distM": 0.1,
+      "km": 1.444
+     },
+     {
+      "ref": "osm:w1302829645@0.398",
+      "distM": 0.2,
+      "km": 1.671
+     },
+     {
+      "ref": "osm:w13863524@0.318",
+      "distM": 0.1,
+      "km": 1.823
+     },
+     {
+      "ref": "osm:w632107019@0.68",
+      "distM": 0,
+      "km": 1.997
+     },
+     {
+      "ref": "osm:w1015556772@0.641",
+      "distM": 0.9,
+      "km": 2.271
+     },
+     {
+      "ref": "osm:w22879975@0.099",
+      "distM": 0.4,
+      "km": 2.604
+     }
+    ],
+    "sepMaxKm": 0.331,
+    "rodeo": 1.157,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q334186",
+      "nombre": "Abadía de Saint-Germain-des-Prés",
+      "distM": 25.8
+     },
+     {
+      "ref": "b:deuxmagots",
+      "nombre": "Les Deux Magots",
+      "distM": 9
+     },
+     {
+      "ref": "b:procope",
+      "nombre": "Le Procope",
+      "distM": 10.7
+     },
+     {
+      "ref": "wd:Q1133501",
+      "nombre": "Teatro del Odéon",
+      "distM": 26.1
+     },
+     {
+      "ref": "wd:Q3076041",
+      "nombre": "Fuente Médici",
+      "distM": 22.4
+     },
+     {
+      "ref": "b:pantheon",
+      "nombre": "Panteón",
+      "distM": 50.2
+     },
+     {
+      "ref": "b:wd-Q583251",
+      "nombre": "Saint-Étienne-du-Mont",
+      "distM": 21.7
+     },
+     {
+      "ref": "wd:Q2112543",
+      "nombre": "rue Mouffetard",
+      "distM": 0.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.019
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "0fdf05539a83c7e0a3e8abcceddca5abb025a30ea017cc265c0ac5ad665654fa",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/2.333464,48.854079;2.335588,48.853348;2.337854,48.853762;2.338656,48.853009;2.338694,48.851499;2.33881,48.85002;2.339491,48.848072;2.343074,48.846854;2.345313,48.84581;2.346945,48.84581;2.348588,48.84624;2.349358,48.843986;2.349645,48.840999?overview=full&geometries=geojson",
+    "cuando": "2026-12-19T16:20:26.256Z",
+    "distanciaM": 2653.4
+   }
+  },
+  "w-vendome": {
+   "anclas": [
+    {
+     "ref": "osm:w1330892438@0.801",
+     "nombre": "Place de la Concorde",
+     "lat": 48.866012,
+     "lng": 2.3222,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w693014368@0.045",
+     "nombre": "Rue de Rivoli",
+     "lat": 48.866302,
+     "lng": 2.323825,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w693014368@0.301",
+     "nombre": "Rue de Rivoli",
+     "lat": 48.865634,
+     "lng": 2.326077,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w4234143@0.372",
+     "nombre": "Rue de Castiglione",
+     "lat": 48.865567,
+     "lng": 2.327526,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w1073882764@0.644",
+     "nombre": "Rue de Castiglione",
+     "lat": 48.866372,
+     "lng": 2.328337,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w4234146@0.487",
+     "nombre": "Place Vendôme",
+     "lat": 48.867545,
+     "lng": 2.329306,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w25325260@0.482",
+     "nombre": "Rue de la Paix",
+     "lat": 48.869242,
+     "lng": 2.331188,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w362489567@0.058",
+     "nombre": "Place de l'Opéra",
+     "lat": 48.870742,
+     "lng": 2.332015,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:n3462104314",
+     "nombre": "Ópera Garnier",
+     "lat": 48.871433,
+     "lng": 2.331965,
+     "distM": 10.8
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:concorde",
+     "nombre": "Plaza de la Concordia",
+     "lat": 48.8656,
+     "lng": 2.3212,
+     "distM": 86.1
+    },
+    {
+     "ref": "wd:Q1503331",
+     "nombre": "Obelisco de Luxor",
+     "lat": 48.86548,
+     "lng": 2.32113,
+     "distM": 97.8
+    },
+    {
+     "ref": "b:wd-Q643520",
+     "nombre": "Plaza Vendôme",
+     "lat": 48.8675,
+     "lng": 2.32944,
+     "distM": 10.2
+    },
+    {
+     "ref": "wd:Q1111051",
+     "nombre": "Columna Vendôme",
+     "lat": 48.86747,
+     "lng": 2.32941,
+     "distM": 10.5
+    },
+    {
+     "ref": "wd:Q3141845",
+     "nombre": "Rue de la Paix",
+     "lat": 48.86913,
+     "lng": 2.33113,
+     "distM": 3.5
+    },
+    {
+     "ref": "b:cafepaix",
+     "nombre": "Café de la Paix",
+     "lat": 48.871,
+     "lng": 2.3315,
+     "distM": 35.8
+    },
+    {
+     "ref": "b:garnier",
+     "nombre": "Ópera Garnier",
+     "lat": 48.872,
+     "lng": 2.3316,
+     "distM": 78.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "En la Place de la Concorde está el obelisco",
+     "fuente": "wikivoyage:es:París"
+    },
+    {
+     "dato": "El Obelisco de Luxor es un obelisco del distrito 8 de París",
+     "fuente": "wikidata:Q1503331"
+    },
+    {
+     "dato": "La Plaza Vendôme es una plaza del centro de París",
+     "fuente": "wikidata:Q643520"
+    },
+    {
+     "dato": "La Columna Vendôme es un monumento de París",
+     "fuente": "wikidata:Q1111051"
+    },
+    {
+     "dato": "La Rue de la Paix une la Ópera con la Place Vendôme",
+     "fuente": "wikivoyage:es:París"
+    },
+    {
+     "dato": "En la Place de l’Opéra hay un mirador (tourism=viewpoint) llamado Palais Garnier",
+     "fuente": "osm:n3462104314"
+    },
+    {
+     "dato": "El Café de la Paix es un café y restaurante parisino",
+     "fuente": "wikidata:Q2933008"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.263,
+    "puntos": 25,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 929,
+    "anclas": [
+     {
+      "ref": "osm:w1330892438@0.801",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w693014368@0.045",
+      "distM": 0.5,
+      "km": 0.136
+     },
+     {
+      "ref": "osm:w693014368@0.301",
+      "distM": 0.1,
+      "km": 0.32
+     },
+     {
+      "ref": "osm:w4234143@0.372",
+      "distM": 0.5,
+      "km": 0.453
+     },
+     {
+      "ref": "osm:w1073882764@0.644",
+      "distM": 0.5,
+      "km": 0.56
+     },
+     {
+      "ref": "osm:w4234146@0.487",
+      "distM": 0.1,
+      "km": 0.709
+     },
+     {
+      "ref": "osm:w25325260@0.482",
+      "distM": 0.2,
+      "km": 0.959
+     },
+     {
+      "ref": "osm:w362489567@0.058",
+      "distM": 0.1,
+      "km": 1.162
+     },
+     {
+      "ref": "osm:n3462104314",
+      "distM": 10.8,
+      "km": 1.263
+     }
+    ],
+    "sepMaxKm": 0.233,
+    "rodeo": 1.149,
+    "nombrados": [
+     {
+      "ref": "b:concorde",
+      "nombre": "Plaza de la Concordia",
+      "distM": 86.1
+     },
+     {
+      "ref": "wd:Q1503331",
+      "nombre": "Obelisco de Luxor",
+      "distM": 97.8
+     },
+     {
+      "ref": "b:wd-Q643520",
+      "nombre": "Plaza Vendôme",
+      "distM": 10.2
+     },
+     {
+      "ref": "wd:Q1111051",
+      "nombre": "Columna Vendôme",
+      "distM": 10.5
+     },
+     {
+      "ref": "wd:Q3141845",
+      "nombre": "Rue de la Paix",
+      "distM": 3.5
+     },
+     {
+      "ref": "b:cafepaix",
+      "nombre": "Café de la Paix",
+      "distM": 35.8
+     },
+     {
+      "ref": "b:garnier",
+      "nombre": "Ópera Garnier",
+      "distM": 78.9
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.018
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "1c5bbfe0528de89cff6dd47b826017d9b7645b388a9c7dd1a45165b27c025a42",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/2.3222,48.866012;2.323825,48.866302;2.326077,48.865634;2.327526,48.865567;2.328337,48.866372;2.329306,48.867545;2.331188,48.869242;2.332015,48.870742;2.331965,48.871433?overview=full&geometries=geojson",
+    "cuando": "2026-12-19T16:20:27.454Z",
+    "distanciaM": 1285.8
+   }
+  },
+  "w-canal": {
+   "anclas": [
+    {
+     "ref": "osm:w23235941@0.949",
+     "nombre": "Quai de Valmy",
+     "lat": 48.868791,
+     "lng": 2.366942,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w48965642@0.396",
+     "nombre": "Quai de Valmy",
+     "lat": 48.87092,
+     "lng": 2.365225,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w310297251@0.124",
+     "nombre": "Quai de Valmy",
+     "lat": 48.873309,
+     "lng": 2.363437,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w632440458@0.33",
+     "nombre": "Quai de Valmy",
+     "lat": 48.875387,
+     "lng": 2.363418,
+     "distM": 1.8
+    },
+    {
+     "ref": "osm:w632440458@0.9",
+     "nombre": "Quai de Valmy",
+     "lat": 48.877339,
+     "lng": 2.365108,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w48965339@0.715",
+     "nombre": "Quai de Jemmapes",
+     "lat": 48.878489,
+     "lng": 2.366865,
+     "distM": 1.5
+    },
+    {
+     "ref": "osm:w48964115@0.31",
+     "nombre": "Quai de Jemmapes",
+     "lat": 48.880123,
+     "lng": 2.368674,
+     "distM": 1.5
+    },
+    {
+     "ref": "osm:w52719989@0.001",
+     "nombre": "Boulevard de la Villette",
+     "lat": 48.881491,
+     "lng": 2.370056,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1472216038@0.997",
+     "nombre": "Boulevard de la Villette",
+     "lat": 48.882901,
+     "lng": 2.370333,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w37030123@0.302",
+     "nombre": "Place de la Bataille de Stalingrad",
+     "lat": 48.883766,
+     "lng": 2.369511,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w23235941",
+     "nombre": "Quai de Valmy",
+     "lat": 48.86925,
+     "lng": 2.366582,
+     "distM": 4.5
+    },
+    {
+     "ref": "osm:w35548582",
+     "nombre": "Passerelle Arletty",
+     "lat": 48.873176,
+     "lng": 2.363881,
+     "distM": 21.2
+    },
+    {
+     "ref": "osm:w76910102",
+     "nombre": "Square des Recollets",
+     "lat": 48.873658,
+     "lng": 2.363329,
+     "distM": 10.5
+    },
+    {
+     "ref": "osm:w48965339",
+     "nombre": "Quai de Jemmapes",
+     "lat": 48.878166,
+     "lng": 2.366587,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w37030123",
+     "nombre": "Place de la Bataille de Stalingrad",
+     "lat": 48.883678,
+     "lng": 2.369892,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w63971487",
+     "nombre": "Rotonde de la Villette",
+     "lat": 48.883463,
+     "lng": 2.369546,
+     "distM": 33.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Canal Saint-Martin es un canal de París",
+     "fuente": "wikidata:Q860172"
+    },
+    {
+     "dato": "El Canal Saint-Martin está en el distrito 10",
+     "fuente": "wikivoyage:es:París"
+    },
+    {
+     "dato": "Alrededor del Canal Saint-Martin abundan los cafés acogedores",
+     "fuente": "wikivoyage:es:París"
+    },
+    {
+     "dato": "La Passerelle Arletty es un puente para caminar con piso de madera (highway=footway, bridge=yes, surface=wood)",
+     "fuente": "osm:w35548582"
+    },
+    {
+     "dato": "El Square des Récollets es un parque (leisure=park)",
+     "fuente": "osm:w76910102"
+    },
+    {
+     "dato": "La Rotonde de la Villette es un lugar de interés (tourism=attraction)",
+     "fuente": "osm:w63971487"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.065,
+    "puntos": 30,
+    "resumen": 12,
+    "minutos": 55,
+    "retroceso": 0,
+    "extremosM": 1667,
+    "anclas": [
+     {
+      "ref": "osm:w23235941@0.949",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w48965642@0.396",
+      "distM": 0,
+      "km": 0.283
+     },
+     {
+      "ref": "osm:w310297251@0.124",
+      "distM": 0.6,
+      "km": 0.582
+     },
+     {
+      "ref": "osm:w632440458@0.33",
+      "distM": 1.8,
+      "km": 0.831
+     },
+     {
+      "ref": "osm:w632440458@0.9",
+      "distM": 0.4,
+      "km": 1.08
+     },
+     {
+      "ref": "osm:w48965339@0.715",
+      "distM": 1.5,
+      "km": 1.312
+     },
+     {
+      "ref": "osm:w48964115@0.31",
+      "distM": 1.5,
+      "km": 1.554
+     },
+     {
+      "ref": "osm:w52719989@0.001",
+      "distM": 0.1,
+      "km": 1.739
+     },
+     {
+      "ref": "osm:w1472216038@0.997",
+      "distM": 0,
+      "km": 1.928
+     },
+     {
+      "ref": "osm:w37030123@0.302",
+      "distM": 0.4,
+      "km": 2.065
+     }
+    ],
+    "sepMaxKm": 0.295,
+    "rodeo": 1.287,
+    "nombrados": [
+     {
+      "ref": "osm:w23235941",
+      "nombre": "Quai de Valmy",
+      "distM": 4.5
+     },
+     {
+      "ref": "osm:w35548582",
+      "nombre": "Passerelle Arletty",
+      "distM": 21.2
+     },
+     {
+      "ref": "osm:w76910102",
+      "nombre": "Square des Recollets",
+      "distM": 10.5
+     },
+     {
+      "ref": "osm:w48965339",
+      "nombre": "Quai de Jemmapes",
+      "distM": 0.6
+     },
+     {
+      "ref": "osm:w37030123",
+      "nombre": "Place de la Bataille de Stalingrad",
+      "distM": 0
+     },
+     {
+      "ref": "osm:w63971487",
+      "nombre": "Rotonde de la Villette",
+      "distM": 33.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.016
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "46b772826daf44854f429f2f0bfac508ca5fa5ccff55f13f0d7c6db46296fe55",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/2.366942,48.868791;2.365225,48.87092;2.363437,48.873309;2.363418,48.875387;2.365108,48.877339;2.366865,48.878489;2.368674,48.880123;2.370056,48.881491;2.370333,48.882901;2.369511,48.883766?overview=full&geometries=geojson",
+    "cuando": "2026-12-19T16:20:28.655Z",
+    "distanciaM": 2099.5
+   }
+  },
+  "w-champs": {
+   "anclas": [
+    {
+     "ref": "osm:w25095051@0.556",
+     "nombre": "Rond-Point des Champs-Élysées - Marcel Dassault",
+     "lat": 48.86961,
+     "lng": 2.309681,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1192598408@0.183",
+     "nombre": "Promenade des Champs-Élysées",
+     "lat": 48.870568,
+     "lng": 2.305972,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w69332148@0.453",
+     "nombre": "Promenade des Champs-Élysées",
+     "lat": 48.871189,
+     "lng": 2.303949,
+     "distM": 1.9
+    },
+    {
+     "ref": "osm:w989043277@0.562",
+     "nombre": "Promenade des Champs-Élysées",
+     "lat": 48.87226,
+     "lng": 2.300587,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w989043268@0.161",
+     "nombre": "Promenade des Champs-Élysées",
+     "lat": 48.87318,
+     "lng": 2.297799,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w294269538@0",
+     "nombre": "Passage du Souvenir",
+     "lat": 48.873986,
+     "lng": 2.295401,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:champselysees",
+     "nombre": "Avenida de los Campos Elíseos",
+     "lat": 48.8698,
+     "lng": 2.3076,
+     "distM": 15.6
+    },
+    {
+     "ref": "b:wd-Q390243",
+     "nombre": "Plaza Charles-de-Gaulle",
+     "lat": 48.87389,
+     "lng": 2.29472,
+     "distM": 51
+    },
+    {
+     "ref": "b:arco",
+     "nombre": "Arco del Triunfo",
+     "lat": 48.8738,
+     "lng": 2.295,
+     "distM": 36
+    },
+    {
+     "ref": "b:wd-Q523312",
+     "nombre": "Tumba del soldado desconocido",
+     "lat": 48.87375,
+     "lng": 2.29513,
+     "distM": 33.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La avenida va de la Place de la Concorde al Arco del Triunfo y es una de las avenidas de compras más prestigiosas de París",
+     "fuente": "wikivoyage:en:Paris/8th arrondissement"
+    },
+    {
+     "dato": "Los Champs-Élysées son la avenida más famosa de París, con sus grandes tiendas y restaurantes",
+     "fuente": "wikivoyage:en:Paris"
+    },
+    {
+     "dato": "La Promenade des Champs-Élysées es la vereda para caminar de la avenida (highway=footway)",
+     "fuente": "osm:w69332148"
+    },
+    {
+     "dato": "La Tumba del soldado desconocido está bajo el Arco del Triunfo, que queda rodeado por una gran rotonda",
+     "fuente": "wikivoyage:en:Paris/8th arrondissement"
+    },
+    {
+     "dato": "El Passage du Souvenir es un túnel para caminar (highway=footway, tunnel=yes)",
+     "fuente": "osm:w294269538"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.184,
+    "puntos": 16,
+    "resumen": 6,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 1152,
+    "anclas": [
+     {
+      "ref": "osm:w25095051@0.556",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1192598408@0.183",
+      "distM": 1.1,
+      "km": 0.31
+     },
+     {
+      "ref": "osm:w69332148@0.453",
+      "distM": 1.9,
+      "km": 0.477
+     },
+     {
+      "ref": "osm:w989043277@0.562",
+      "distM": 0.2,
+      "km": 0.75
+     },
+     {
+      "ref": "osm:w989043268@0.161",
+      "distM": 0.1,
+      "km": 0.98
+     },
+     {
+      "ref": "osm:w294269538@0",
+      "distM": 0.3,
+      "km": 1.183
+     }
+    ],
+    "sepMaxKm": 0.292,
+    "rodeo": 1.063,
+    "nombrados": [
+     {
+      "ref": "b:champselysees",
+      "nombre": "Avenida de los Campos Elíseos",
+      "distM": 15.6
+     },
+     {
+      "ref": "b:wd-Q390243",
+      "nombre": "Plaza Charles-de-Gaulle",
+      "distM": 51
+     },
+     {
+      "ref": "b:arco",
+      "nombre": "Arco del Triunfo",
+      "distM": 36
+     },
+     {
+      "ref": "b:wd-Q523312",
+      "nombre": "Tumba del soldado desconocido",
+      "distM": 33.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.021
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "3eade9f553ade390466ce279a57dbbca4eb0da613da28d9aa510dfab6645f922",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/2.309681,48.86961;2.305972,48.870568;2.303949,48.871189;2.300587,48.87226;2.297799,48.87318;2.295401,48.873986?overview=full&geometries=geojson",
+    "cuando": "2026-12-19T16:20:29.855Z",
+    "distanciaM": 1208.4
+   }
+  },
+  "w-eje": {
+   "anclas": [
+    {
+     "ref": "osm:w68915104@0.01",
+     "nombre": "Avenue Franklin Delano Roosevelt",
+     "lat": 48.86829,
+     "lng": 2.31014,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w69331874@0.853",
+     "nombre": "Promenade des Champs-Élysées",
+     "lat": 48.867869,
+     "lng": 2.312906,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w1288424385@0.158",
+     "nombre": "Promenade des Champs-Élysées",
+     "lat": 48.866863,
+     "lng": 2.316046,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w74762020@0.962",
+     "nombre": "Promenade des Champs-Élysées",
+     "lat": 48.866543,
+     "lng": 2.318502,
+     "distM": 1.5
+    },
+    {
+     "ref": "osm:w1330892436@0.451",
+     "nombre": "Plaza de la Concordia",
+     "lat": 48.865755,
+     "lng": 2.321313,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w1379308928@0.386",
+     "nombre": "Fer à Cheval",
+     "lat": 48.864657,
+     "lng": 2.323603,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w54568947@0.692",
+     "nombre": "Allée Centrale",
+     "lat": 48.863935,
+     "lng": 2.325952,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w54568947@0.005",
+     "nombre": "Allée Centrale",
+     "lat": 48.863009,
+     "lng": 2.32886,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w227483542",
+     "nombre": "Arc de Triomphe du Carrousel",
+     "lat": 48.861728,
+     "lng": 2.332908,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w568455193",
+     "nombre": "Louis XIV",
+     "lat": 48.861067,
+     "lng": 2.334982,
+     "distM": 7.9
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w69331874",
+     "nombre": "Promenade des Champs-Élysées",
+     "lat": 48.868154,
+     "lng": 2.312007,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:concorde",
+     "nombre": "Plaza de la Concordia",
+     "lat": 48.8656,
+     "lng": 2.3212,
+     "distM": 19.2
+    },
+    {
+     "ref": "wd:Q1503331",
+     "nombre": "Obelisco de Luxor",
+     "lat": 48.86548,
+     "lng": 2.32113,
+     "distM": 33.4
+    },
+    {
+     "ref": "b:tuileries",
+     "nombre": "Jardín de las Tullerías",
+     "lat": 48.8635,
+     "lng": 2.3275,
+     "distM": 5.7
+    },
+    {
+     "ref": "b:wd-Q631104",
+     "nombre": "Arco de Triunfo del Carrusel",
+     "lat": 48.86167,
+     "lng": 2.33278,
+     "distM": 10.3
+    },
+    {
+     "ref": "wd:Q13397",
+     "nombre": "Pirámide del Museo del Louvre",
+     "lat": 48.861,
+     "lng": 2.33586,
+     "distM": 72.4
+    },
+    {
+     "ref": "b:louvre",
+     "nombre": "Museo del Louvre",
+     "lat": 48.861,
+     "lng": 2.3358,
+     "distM": 68.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Eje histórico es una línea de monumentos, edificios y vías de París",
+     "fuente": "wikidata:Q791938"
+    },
+    {
+     "dato": "El eje histórico es una línea de monumentos que pasa por el distrito 1",
+     "fuente": "wikivoyage:en:Paris/1st arrondissement"
+    },
+    {
+     "dato": "Se recomienda caminar el eje desde el Arco del Triunfo: los Champs-Élysées, el obelisco de la Place de la Concorde, los jardines de las Tullerías y, al salir, la pirámide del Louvre",
+     "fuente": "wikivoyage:en:Paris"
+    },
+    {
+     "dato": "La Promenade des Champs-Élysées es la vereda para caminar de la avenida (highway=footway)",
+     "fuente": "osm:w69331874"
+    },
+    {
+     "dato": "La Allée Centrale del Jardín de las Tullerías es un sendero para caminar (highway=footway)",
+     "fuente": "osm:w54568947"
+    },
+    {
+     "dato": "El Arco de Triunfo del Carrusel es un monumento de París",
+     "fuente": "wikidata:Q631104"
+    },
+    {
+     "dato": "La Pirámide del Louvre está en el patio del Museo del Louvre",
+     "fuente": "wikidata:Q13397"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.233,
+    "puntos": 26,
+    "resumen": 12,
+    "minutos": 60,
+    "retroceso": 0,
+    "extremosM": 1979,
+    "anclas": [
+     {
+      "ref": "osm:w68915104@0.01",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "osm:w69331874@0.853",
+      "distM": 0.2,
+      "km": 0.237
+     },
+     {
+      "ref": "osm:w1288424385@0.158",
+      "distM": 0.1,
+      "km": 0.493
+     },
+     {
+      "ref": "osm:w74762020@0.962",
+      "distM": 1.5,
+      "km": 0.717
+     },
+     {
+      "ref": "osm:w1330892436@0.451",
+      "distM": 0.2,
+      "km": 0.941
+     },
+     {
+      "ref": "osm:w1379308928@0.386",
+      "distM": 0.1,
+      "km": 1.18
+     },
+     {
+      "ref": "osm:w54568947@0.692",
+      "distM": 0.1,
+      "km": 1.419
+     },
+     {
+      "ref": "osm:w54568947@0.005",
+      "distM": 0,
+      "km": 1.656
+     },
+     {
+      "ref": "osm:w227483542",
+      "distM": 0.5,
+      "km": 2.017
+     },
+     {
+      "ref": "osm:w568455193",
+      "distM": 7.9,
+      "km": 2.233
+     }
+    ],
+    "sepMaxKm": 0.329,
+    "rodeo": 1.282,
+    "nombrados": [
+     {
+      "ref": "osm:w69331874",
+      "nombre": "Promenade des Champs-Élysées",
+      "distM": 0.1
+     },
+     {
+      "ref": "b:concorde",
+      "nombre": "Plaza de la Concordia",
+      "distM": 19.2
+     },
+     {
+      "ref": "wd:Q1503331",
+      "nombre": "Obelisco de Luxor",
+      "distM": 33.4
+     },
+     {
+      "ref": "b:tuileries",
+      "nombre": "Jardín de las Tullerías",
+      "distM": 5.7
+     },
+     {
+      "ref": "b:wd-Q631104",
+      "nombre": "Arco de Triunfo del Carrusel",
+      "distM": 10.3
+     },
+     {
+      "ref": "wd:Q13397",
+      "nombre": "Pirámide del Museo del Louvre",
+      "distM": 72.4
+     },
+     {
+      "ref": "b:louvre",
+      "nombre": "Museo del Louvre",
+      "distM": 68.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.004
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "9c23d6882820090fc0331f4eb9fb8542ebfc744622c8d63a6d1d801f0c0a50b3",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/2.31014,48.86829;2.312906,48.867869;2.316046,48.866863;2.318502,48.866543;2.321313,48.865755;2.323603,48.864657;2.325952,48.863935;2.32886,48.863009;2.332908,48.861728;2.334982,48.861067?overview=full&geometries=geojson",
+    "cuando": "2026-12-19T16:20:31.055Z",
+    "distanciaM": 2242.6
+   }
+  },
+  "w-coulee": {
+   "anclas": [
+    {
+     "ref": "osm:w118763302@0.089",
+     "nombre": "Coulée Verte René-Dumont",
+     "lat": 48.848647,
+     "lng": 2.373046,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w118763298@0.664",
+     "nombre": "Coulée Verte René-Dumont",
+     "lat": 48.847021,
+     "lng": 2.37642,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w808194903@0.47",
+     "nombre": "Coulée Verte René-Dumont",
+     "lat": 48.84539,
+     "lng": 2.379786,
+     "distM": 3
+    },
+    {
+     "ref": "osm:w257350706@0.638",
+     "nombre": "Coulée Verte René-Dumont",
+     "lat": 48.843678,
+     "lng": 2.383439,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w1108394975@1",
+     "nombre": "Coulée Verte René-Dumont",
+     "lat": 48.842334,
+     "lng": 2.387357,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w22909517@0.664",
+     "nombre": "Promenade Plantée",
+     "lat": 48.841123,
+     "lng": 2.392853,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w808194889@0.133",
+     "nombre": "Coulée Verte René-Dumont",
+     "lat": 48.841134,
+     "lng": 2.398521,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w107710261@0.904",
+     "nombre": "Ligne de Paris-Bastille à Marles-en-Brie",
+     "lat": 48.84097,
+     "lng": 2.402619,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w808194887@0.259",
+     "nombre": "La Coulée Verte",
+     "lat": 48.840628,
+     "lng": 2.406709,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w228005266",
+     "nombre": "Le viaduc des arts",
+     "lat": 48.846323,
+     "lng": 2.377851,
+     "distM": 2.5
+    },
+    {
+     "ref": "osm:w155987676",
+     "nombre": "Coulée verte René-Dumont",
+     "lat": 48.840837,
+     "lng": 2.402789,
+     "distM": 13.9
+    },
+    {
+     "ref": "osm:w358417047",
+     "nombre": "Jardin de Reuilly - Paul-Pernin",
+     "lat": 48.842193,
+     "lng": 2.387456,
+     "distM": 11.6
+    },
+    {
+     "ref": "osm:w107710261",
+     "nombre": "Ligne de Paris-Bastille à Marles-en-Brie",
+     "lat": 48.840894,
+     "lng": 2.403493,
+     "distM": 0.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Coulée verte René-Dumont es un jardín público lineal de París",
+     "fuente": "wikidata:Q2060889"
+    },
+    {
+     "dato": "Es un parque largo hecho sobre una vía de tren abandonada; cerca de la mitad va elevada sobre el viejo viaducto del ferrocarril",
+     "fuente": "wikivoyage:en:Paris/12th arrondissement"
+    },
+    {
+     "dato": "Le viaduc des arts es un viaducto (bridge=viaduct)",
+     "fuente": "osm:w228005266"
+    },
+    {
+     "dato": "El Jardin de Reuilly - Paul-Pernin es un parque (leisure=park)",
+     "fuente": "osm:w358417047"
+    },
+    {
+     "dato": "Un tramo del sendero lleva el nombre de la antigua línea de tren: «Ligne de Paris-Bastille à Marles-en-Brie»",
+     "fuente": "osm:w107710261"
+    },
+    {
+     "dato": "Ese sendero pasa por un túnel (tunnel=yes)",
+     "fuente": "osm:w22909614"
+    },
+    {
+     "dato": "La Promenade Plantée y el Viaduc des Arts están en el distrito 12",
+     "fuente": "wikivoyage:es:París"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.73,
+    "puntos": 23,
+    "resumen": 6,
+    "minutos": 70,
+    "retroceso": 0,
+    "extremosM": 2620,
+    "anclas": [
+     {
+      "ref": "osm:w118763302@0.089",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w118763298@0.664",
+      "distM": 1.3,
+      "km": 0.306
+     },
+     {
+      "ref": "osm:w808194903@0.47",
+      "distM": 3,
+      "km": 0.611
+     },
+     {
+      "ref": "osm:w257350706@0.638",
+      "distM": 0.4,
+      "km": 0.943
+     },
+     {
+      "ref": "osm:w1108394975@1",
+      "distM": 0.8,
+      "km": 1.275
+     },
+     {
+      "ref": "osm:w22909517@0.664",
+      "distM": 0.2,
+      "km": 1.7
+     },
+     {
+      "ref": "osm:w808194889@0.133",
+      "distM": 1.1,
+      "km": 2.124
+     },
+     {
+      "ref": "osm:w107710261@0.904",
+      "distM": 1,
+      "km": 2.427
+     },
+     {
+      "ref": "osm:w808194887@0.259",
+      "distM": 0.2,
+      "km": 2.73
+     }
+    ],
+    "sepMaxKm": 0.424,
+    "rodeo": 1.028,
+    "nombrados": [
+     {
+      "ref": "osm:w228005266",
+      "nombre": "Le viaduc des arts",
+      "distM": 2.5
+     },
+     {
+      "ref": "osm:w155987676",
+      "nombre": "Coulée verte René-Dumont",
+      "distM": 13.9
+     },
+     {
+      "ref": "osm:w358417047",
+      "nombre": "Jardin de Reuilly - Paul-Pernin",
+      "distM": 11.6
+     },
+     {
+      "ref": "osm:w107710261",
+      "nombre": "Ligne de Paris-Bastille à Marles-en-Brie",
+      "distM": 0.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "57b2102dbfedaf48b0bbf0ca45500d2b0dfba9683f55349e2db255d9888bb50c",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/2.373046,48.848647;2.37642,48.847021;2.379786,48.84539;2.383439,48.843678;2.387357,48.842334;2.392853,48.841123;2.398521,48.841134;2.402619,48.84097;2.406709,48.840628?overview=full&geometries=geojson",
+    "cuando": "2026-12-19T16:20:32.257Z",
+    "distanciaM": 2765.7
+   }
+  }
+ },
+ "descartados": {}
+}

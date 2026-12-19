@@ -1,8 +1,8 @@
 // =====================================================================
-// Roma — lugares, excursiones y caminatas recomendadas.
-// Mismo formato que places.js y walks.js, con constructores cortos.
+// Roma — lugares y excursiones.
+// Mismo formato que places.js, con constructores cortos.
 // Horarios, días de cierre y precios son APROXIMADOS (en €): verificar antes de lanzar.
-// Las coordenadas son aproximadas; las caminatas se ajustan a las calles con OpenStreetMap.
+// Las coordenadas son aproximadas.
 // closed: 0 = domingo, 1 = lunes ... · visit: minutos · price: precio de referencia por persona
 // ids con prefijo "r-" para no chocar con las demás ciudades.
 // =====================================================================
@@ -168,56 +168,5 @@ export const PLACES = [
     { closed: [1], access: { min: 40, label: 'tren urbano Roma–Lido' } }),
 ];
 
-// =====================================================================
-// Caminatas recomendadas. Cada una son puntos de paso [lat, lng]; la app traza el camino por las calles.
-// =====================================================================
-export const WALKS = [
-  {
-    id: 'w-r-centro', name: 'Centro histórico: de la Plaza de España al Panteón y Navona', wiki: 'Historic_Centre_of_Rome', km: 2.4, visit: 60,
-    desc: 'El paseo clásico: la escalinata, la Fontana de Trevi, el Panteón y la Piazza Navona, por calles angostas llenas de cafés y tiendas.',
-    tip: 'Hacelo al atardecer o de noche: hay menos gente y los monumentos están iluminados.',
-    path: [[41.9059, 12.4824], [41.9047, 12.4832], [41.9034, 12.4838], [41.9020, 12.4837], [41.9009, 12.4833], [41.9014, 12.4817], [41.9010, 12.4801], [41.8998, 12.4795], [41.8996, 12.4787], [41.8986, 12.4771], [41.8984, 12.4754], [41.8992, 12.4731]],
-  },
-  {
-    id: 'w-r-antigua', name: 'Roma Antigua: del Coliseo al Foro y al Capitolio', wiki: 'Roman_Forum', km: 2.0, visit: 55,
-    desc: 'Se camina junto a las ruinas por la Via dei Fori Imperiali: el Arco de Constantino, los Foros imperiales, la Columna de Trajano y la plaza del Capitolio.',
-    tip: 'Mejor temprano por la mañana, cuando hay menos calor y el Coliseo se ve sin gente.',
-    path: [[41.8902, 12.4922], [41.8930, 12.4862], [41.8945, 12.4850], [41.8958, 12.4843], [41.8960, 12.4825], [41.8946, 12.4826], [41.8934, 12.4829]],
-  },
-  {
-    id: 'w-r-trastevere', name: 'Trastevere y la Isla Tiberina', wiki: 'Trastevere', km: 2.3, visit: 60,
-    desc: 'Desde Campo de\' Fiori cruzando el Ponte Sisto hasta el barrio más pintoresco de Roma: plazas, iglesias con mosaicos y callejuelas con hiedra, hasta la isla del Tíber.',
-    tip: 'Es ideal al final de la tarde y para cenar. En la Piazza di Santa Maria hay música callejera.',
-    path: [[41.8956, 12.4722], [41.8942, 12.4713], [41.8928, 12.4710], [41.8912, 12.4706], [41.8897, 12.4700], [41.8887, 12.4720], [41.8884, 12.4745], [41.8884, 12.4770], [41.8906, 12.4785]],
-  },
-  {
-    id: 'w-r-vaticano', name: "De la Piazza Navona al Castel Sant'Angelo y San Pedro", wiki: 'Via_della_Conciliazione', km: 2.1, visit: 50,
-    desc: 'Por el Puente Sant\'Angelo y su fila de ángeles hasta el castillo, y después la Via della Conciliazione, la gran avenida que lleva a la plaza de San Pedro.',
-    tip: 'Al atardecer el castillo y el puente se iluminan. Mirá hacia la cúpula mientras avanzás por la avenida.',
-    path: [[41.8992, 12.4731], [41.9005, 12.4710], [41.9013, 12.4690], [41.9020, 12.4668], [41.9030, 12.4640], [41.9025, 12.4610], [41.9022, 12.4585], [41.9022, 12.4573]],
-  },
-  {
-    id: 'w-r-villa', name: 'Villa Borghese: de la Plaza del Pueblo a la Galería', wiki: 'Villa_Borghese_gardens', km: 2.0, visit: 50,
-    desc: 'Desde la Piazza del Popolo se sube a la terraza del Pincio y se atraviesa el gran parque, junto al lago, hasta la Galería Borghese.',
-    tip: 'La terraza del Pincio es el mejor lugar para ver el atardecer sobre la ciudad.',
-    path: [[41.9108, 12.4763], [41.9112, 12.4780], [41.9115, 12.4800], [41.9125, 12.4830], [41.9130, 12.4860], [41.9137, 12.4893], [41.9142, 12.4921]],
-  },
-  {
-    id: 'w-r-gianicolo', name: 'Subida al Gianicolo desde Trastevere', wiki: 'Janiculum', km: 1.5, visit: 40,
-    desc: 'De la Basílica de Santa María en Trastevere hasta la terraza del Gianicolo, pasando por la monumental Fuente del Acqua Paola.',
-    tip: 'Es una cuesta fuerte pero corta. Arriba hay un mirador con vista a toda la ciudad.',
-    path: [[41.8896, 12.4698], [41.8888, 12.4685], [41.8893, 12.4648], [41.8903, 12.4635], [41.8914, 12.4617]],
-  },
-  {
-    id: 'w-r-aventino', name: 'Aventino: Boca de la Verdad, Circo Máximo y Jardín de los Naranjos', wiki: 'Aventine_Hill', km: 1.8, visit: 50,
-    desc: 'Un recorrido tranquilo por el monte Aventino: la Boca de la Verdad, el Circo Máximo, el Jardín de los Naranjos y la Cerradura de Malta.',
-    tip: 'Terminá en la Plaza de los Caballeros de Malta y mirá por el ojo de la cerradura: se ve la cúpula de San Pedro.',
-    path: [[41.8883, 12.4814], [41.8872, 12.4835], [41.8860, 12.4850], [41.8855, 12.4830], [41.8832, 12.4797]],
-  },
-  {
-    id: 'w-r-monti', name: 'Barrio Monti: del Coliseo a Santa María la Mayor', wiki: 'Monti_(rione_of_Rome)', km: 1.4, visit: 40,
-    desc: 'El barrio más "de vecinos" del centro: tiendas de diseño, vinotecas, plazas pequeñas y callejuelas, hasta la gran basílica de Santa María la Mayor.',
-    tip: 'Buen lugar para cenar tranquilo. Pasá por la Piazza della Madonna dei Monti.',
-    path: [[41.8913, 12.4905], [41.8930, 12.4905], [41.8951, 12.4903], [41.8962, 12.4915], [41.8970, 12.4945], [41.8976, 12.4980]],
-  },
-];
+// Los 8 paseos a pie de Roma (w-r-centro … w-r-monti) son generados desde la v58.22: src/data/paseos/roma.js
+// (definición en scripts/paseos/definiciones/roma.mjs). Conservan su id y su orden.

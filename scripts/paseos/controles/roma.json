@@ -1,0 +1,2250 @@
+{
+ "ciudad": "roma",
+ "paseos": {
+  "w-r-centro": {
+   "anclas": [
+    {
+     "ref": "osm:w330541735@0.5",
+     "nombre": "Plaza de España",
+     "lat": 41.905712,
+     "lng": 12.482339,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w203960284@1",
+     "nombre": "Via Frattina",
+     "lat": 41.904611,
+     "lng": 12.483006,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w26837446@0.05",
+     "nombre": "Via di Sant'Andrea delle Fratte",
+     "lat": 41.903649,
+     "lng": 12.483382,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w366692688@0.569",
+     "nombre": "Via del Nazareno",
+     "lat": 41.902694,
+     "lng": 12.483794,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w203752592@0.037",
+     "nombre": "Via della Stamperia",
+     "lat": 41.901592,
+     "lng": 12.4835,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w131235419@0.511",
+     "nombre": "Piazza di Trevi",
+     "lat": 41.900855,
+     "lng": 12.483321,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w60616321@0.312",
+     "nombre": "Via dei Crociferi",
+     "lat": 41.900929,
+     "lng": 12.482296,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w203858809@0.372",
+     "nombre": "Via di Santa Maria in Via",
+     "lat": 41.901357,
+     "lng": 12.481422,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w370495506@0.409",
+     "nombre": "Piazza Colonna",
+     "lat": 41.901122,
+     "lng": 12.47991,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w246725658@0.431",
+     "nombre": "Via dei Bergamaschi",
+     "lat": 41.900299,
+     "lng": 12.479677,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w25631919@0.378",
+     "nombre": "Piazza di Pietra",
+     "lat": 41.899979,
+     "lng": 12.479493,
+     "distM": 1.6
+    },
+    {
+     "ref": "osm:w207376925@0.469",
+     "nombre": "Via dei Pastini",
+     "lat": 41.899515,
+     "lng": 12.478295,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w1413408156@0.694",
+     "nombre": "Piazza della Rotonda",
+     "lat": 41.8991,
+     "lng": 12.476785,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w174639750@0",
+     "nombre": "Salita de' Crescenzi",
+     "lat": 41.899,
+     "lng": 12.475846,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w128740193@0.381",
+     "nombre": "Piazza di Sant'Eustachio",
+     "lat": 41.89842,
+     "lng": 12.475508,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w236815953@0.08",
+     "nombre": "Corso del Rinascimento",
+     "lat": 41.898769,
+     "lng": 12.473908,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w159654532@0.719",
+     "nombre": "Corsia Agonale",
+     "lat": 41.899136,
+     "lng": 12.473689,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:r-espana",
+     "nombre": "Plaza de España y Escalinata",
+     "lat": 41.906,
+     "lng": 12.4828,
+     "distM": 49.8
+    },
+    {
+     "ref": "b:wd-Q1114231",
+     "nombre": "Fuente de la Barcaza",
+     "lat": 41.90581,
+     "lng": 12.48221,
+     "distM": 13.7
+    },
+    {
+     "ref": "b:r-trevi",
+     "nombre": "Fontana de Trevi",
+     "lat": 41.9009,
+     "lng": 12.4833,
+     "distM": 4.3
+    },
+    {
+     "ref": "b:wd-Q63785",
+     "nombre": "Plaza Colonna",
+     "lat": 41.90106,
+     "lng": 12.47992,
+     "distM": 6.9
+    },
+    {
+     "ref": "b:wd-Q265384",
+     "nombre": "Columna de Marco Aurelio",
+     "lat": 41.90083,
+     "lng": 12.48,
+     "distM": 32.8
+    },
+    {
+     "ref": "b:r-panteon",
+     "nombre": "Panteón",
+     "lat": 41.8986,
+     "lng": 12.4769,
+     "distM": 56.1
+    },
+    {
+     "ref": "b:r-navona",
+     "nombre": "Piazza Navona",
+     "lat": 41.8992,
+     "lng": 12.4731,
+     "distM": 49.3
+    },
+    {
+     "ref": "b:wd-Q655470",
+     "nombre": "Fuente de los Cuatro Ríos",
+     "lat": 41.89895,
+     "lng": 12.47307,
+     "distM": 55.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Al pie de la escalinata de la Piazza di Spagna está la Fontana della Barcaccia",
+     "fuente": "wikivoyage:es:Roma"
+    },
+    {
+     "dato": "La Fontana di Trevi es una fuente de Roma",
+     "fuente": "wikidata:Q185382"
+    },
+    {
+     "dato": "La Piazza di Trevi es peatonal (highway=pedestrian)",
+     "fuente": "osm:w131235419"
+    },
+    {
+     "dato": "La Columna de Marco Aurelio figura con su lugar en la Plaza Colonna",
+     "fuente": "wikidata:Q265384"
+    },
+    {
+     "dato": "La Via dei Pastini es peatonal (highway=pedestrian)",
+     "fuente": "osm:w207376925"
+    },
+    {
+     "dato": "La Piazza della Rotonda, la plaza del Panteón, es peatonal (highway=pedestrian)",
+     "fuente": "osm:w1413408156"
+    },
+    {
+     "dato": "La Piazza Navona es una plaza ovalada con tres fuentes de mármol",
+     "fuente": "wikivoyage:es:Roma"
+    },
+    {
+     "dato": "La Fuente de los Cuatro Ríos figura con su lugar en la Piazza Navona",
+     "fuente": "wikidata:Q655470"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.944,
+    "puntos": 58,
+    "resumen": 12,
+    "minutos": 50,
+    "retroceso": 0,
+    "extremosM": 1020,
+    "anclas": [
+     {
+      "ref": "osm:w330541735@0.5",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w203960284@1",
+      "distM": 0.2,
+      "km": 0.147
+     },
+     {
+      "ref": "osm:w26837446@0.05",
+      "distM": 0.8,
+      "km": 0.258
+     },
+     {
+      "ref": "osm:w366692688@0.569",
+      "distM": 0,
+      "km": 0.391
+     },
+     {
+      "ref": "osm:w203752592@0.037",
+      "distM": 0.3,
+      "km": 0.548
+     },
+     {
+      "ref": "osm:w131235419@0.511",
+      "distM": 0.9,
+      "km": 0.645
+     },
+     {
+      "ref": "osm:w60616321@0.312",
+      "distM": 0.7,
+      "km": 0.738
+     },
+     {
+      "ref": "osm:w203858809@0.372",
+      "distM": 1.3,
+      "km": 0.857
+     },
+     {
+      "ref": "osm:w370495506@0.409",
+      "distM": 0.1,
+      "km": 1.032
+     },
+     {
+      "ref": "osm:w246725658@0.431",
+      "distM": 0.5,
+      "km": 1.15
+     },
+     {
+      "ref": "osm:w25631919@0.378",
+      "distM": 1.6,
+      "km": 1.215
+     },
+     {
+      "ref": "osm:w207376925@0.469",
+      "distM": 0.9,
+      "km": 1.335
+     },
+     {
+      "ref": "osm:w1413408156@0.694",
+      "distM": 0.4,
+      "km": 1.478
+     },
+     {
+      "ref": "osm:w174639750@0",
+      "distM": 0.3,
+      "km": 1.566
+     },
+     {
+      "ref": "osm:w128740193@0.381",
+      "distM": 1.3,
+      "km": 1.662
+     },
+     {
+      "ref": "osm:w236815953@0.08",
+      "distM": 0.2,
+      "km": 1.833
+     },
+     {
+      "ref": "osm:w159654532@0.719",
+      "distM": 0.4,
+      "km": 1.944
+     }
+    ],
+    "sepMaxKm": 0.138,
+    "rodeo": 1.165,
+    "nombrados": [
+     {
+      "ref": "b:r-espana",
+      "nombre": "Plaza de España y Escalinata",
+      "distM": 49.8
+     },
+     {
+      "ref": "b:wd-Q1114231",
+      "nombre": "Fuente de la Barcaza",
+      "distM": 13.7
+     },
+     {
+      "ref": "b:r-trevi",
+      "nombre": "Fontana de Trevi",
+      "distM": 4.3
+     },
+     {
+      "ref": "b:wd-Q63785",
+      "nombre": "Plaza Colonna",
+      "distM": 6.9
+     },
+     {
+      "ref": "b:wd-Q265384",
+      "nombre": "Columna de Marco Aurelio",
+      "distM": 32.8
+     },
+     {
+      "ref": "b:r-panteon",
+      "nombre": "Panteón",
+      "distM": 56.1
+     },
+     {
+      "ref": "b:r-navona",
+      "nombre": "Piazza Navona",
+      "distM": 49.3
+     },
+     {
+      "ref": "b:wd-Q655470",
+      "nombre": "Fuente de los Cuatro Ríos",
+      "distM": 55.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.015
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "1c3256f4440910c4979343dbd041e122310e0fd92f41261fafc750c91e901632",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/12.482339,41.905712;12.483006,41.904611;12.483382,41.903649;12.483794,41.902694;12.4835,41.901592;12.483321,41.900855;12.482296,41.900929;12.481422,41.901357;12.47991,41.901122;12.479677,41.900299;12.479493,41.899979;12.478295,41.899515;12.476785,41.8991;12.475846,41.899;12.475508,41.89842;12.473908,41.898769;12.473689,41.899136?overview=full&geometries=geojson",
+    "cuando": "2026-12-19T16:20:33.525Z",
+    "distanciaM": 1973.5
+   }
+  },
+  "w-r-antigua": {
+   "anclas": [
+    {
+     "ref": "osm:w180216921@0.903",
+     "nombre": "Piazza del Colosseo",
+     "lat": 41.89004,
+     "lng": 12.490429,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w215801336@1",
+     "nombre": "Piazza del Colosseo",
+     "lat": 41.890702,
+     "lng": 12.491154,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w229538793@0.666",
+     "nombre": "Via dei Fori Imperiali",
+     "lat": 41.891695,
+     "lng": 12.489898,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w1410563621@0",
+     "nombre": "Via dei Fori Imperiali",
+     "lat": 41.892991,
+     "lng": 12.487407,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w243722805@0.43",
+     "nombre": "Via dei Fori Imperiali",
+     "lat": 41.894196,
+     "lng": 12.485491,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w203150441@0.643",
+     "nombre": "Via dei Fori Imperiali",
+     "lat": 41.895213,
+     "lng": 12.483819,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w1544765580@0.679",
+     "nombre": "Piazza Venezia",
+     "lat": 41.89554,
+     "lng": 12.48275,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w135417827@0.974",
+     "nombre": "Via del Teatro di Marcello",
+     "lat": 41.894729,
+     "lng": 12.48178,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w36779949@0.312",
+     "nombre": "Cordonata",
+     "lat": 41.893674,
+     "lng": 12.482178,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w999270651@0.913",
+     "nombre": "Piazza del Campidoglio",
+     "lat": 41.89342,
+     "lng": 12.48287,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q5786",
+     "nombre": "Arco de Constantino",
+     "lat": 41.88983,
+     "lng": 12.49061,
+     "distM": 27.6
+    },
+    {
+     "ref": "b:r-coliseo",
+     "nombre": "Coliseo",
+     "lat": 41.8902,
+     "lng": 12.4922,
+     "distM": 103.1
+    },
+    {
+     "ref": "wd:Q1031951",
+     "nombre": "Via dei Fori Imperiali",
+     "lat": 41.89207,
+     "lng": 12.48926,
+     "distM": 1
+    },
+    {
+     "ref": "b:wd-Q216568",
+     "nombre": "Foros imperiales",
+     "lat": 41.89444,
+     "lng": 12.48556,
+     "distM": 25.8
+    },
+    {
+     "ref": "b:wd-Q874832",
+     "nombre": "Plaza Venezia",
+     "lat": 41.89639,
+     "lng": 12.4825,
+     "distM": 96.3
+    },
+    {
+     "ref": "b:wd-Q506234",
+     "nombre": "Monumento a Víctor Manuel II",
+     "lat": 41.89472,
+     "lng": 12.48306,
+     "distM": 82
+    },
+    {
+     "ref": "wd:Q590073",
+     "nombre": "Cordonata Capitolina",
+     "lat": 41.89363,
+     "lng": 12.48226,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-Q34925",
+     "nombre": "Colina Capitolina",
+     "lat": 41.89333,
+     "lng": 12.48306,
+     "distM": 18.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Arco de Constantino está a la derecha del Coliseo",
+     "fuente": "wikivoyage:en:Rome"
+    },
+    {
+     "dato": "La Via dei Fori Imperiali une el Coliseo con la Piazza Venezia, y a sus dos lados está la zona principal para ver las ruinas de la Roma antigua",
+     "fuente": "wikivoyage:en:Rome"
+    },
+    {
+     "dato": "La Via dei Fori Imperiali figura en Wikidata",
+     "fuente": "wikidata:Q1031951"
+    },
+    {
+     "dato": "La Cordonata es una escalinata (highway=steps)",
+     "fuente": "osm:w36779949"
+    },
+    {
+     "dato": "La Cordonata Capitolina figura en Wikidata",
+     "fuente": "wikidata:Q590073"
+    },
+    {
+     "dato": "La Piazza del Campidoglio es peatonal (highway=pedestrian)",
+     "fuente": "osm:w999270651"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.427,
+    "puntos": 31,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 729,
+    "anclas": [
+     {
+      "ref": "osm:w180216921@0.903",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w215801336@1",
+      "distM": 0.4,
+      "km": 0.125
+     },
+     {
+      "ref": "osm:w229538793@0.666",
+      "distM": 0.2,
+      "km": 0.309
+     },
+     {
+      "ref": "osm:w1410563621@0",
+      "distM": 0,
+      "km": 0.573
+     },
+     {
+      "ref": "osm:w243722805@0.43",
+      "distM": 0.7,
+      "km": 0.781
+     },
+     {
+      "ref": "osm:w203150441@0.643",
+      "distM": 1.2,
+      "km": 0.961
+     },
+     {
+      "ref": "osm:w1544765580@0.679",
+      "distM": 0.3,
+      "km": 1.062
+     },
+     {
+      "ref": "osm:w135417827@0.974",
+      "distM": 0,
+      "km": 1.218
+     },
+     {
+      "ref": "osm:w36779949@0.312",
+      "distM": 0,
+      "km": 1.359
+     },
+     {
+      "ref": "osm:w999270651@0.913",
+      "distM": 0,
+      "km": 1.427
+     }
+    ],
+    "sepMaxKm": 0.251,
+    "rodeo": 1.217,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q5786",
+      "nombre": "Arco de Constantino",
+      "distM": 27.6
+     },
+     {
+      "ref": "b:r-coliseo",
+      "nombre": "Coliseo",
+      "distM": 103.1
+     },
+     {
+      "ref": "wd:Q1031951",
+      "nombre": "Via dei Fori Imperiali",
+      "distM": 1
+     },
+     {
+      "ref": "b:wd-Q216568",
+      "nombre": "Foros imperiales",
+      "distM": 25.8
+     },
+     {
+      "ref": "b:wd-Q874832",
+      "nombre": "Plaza Venezia",
+      "distM": 96.3
+     },
+     {
+      "ref": "b:wd-Q506234",
+      "nombre": "Monumento a Víctor Manuel II",
+      "distM": 82
+     },
+     {
+      "ref": "wd:Q590073",
+      "nombre": "Cordonata Capitolina",
+      "distM": 0.5
+     },
+     {
+      "ref": "b:wd-Q34925",
+      "nombre": "Colina Capitolina",
+      "distM": 18.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [
+    "lugar nombrado «Coliseo» (b:r-coliseo): queda a 103 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "847c9a3d2d17c0fd5ac0fff62513cc59893dda6d5e6c627446d84b8a0c9903e7",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/12.490429,41.89004;12.491154,41.890702;12.489898,41.891695;12.487407,41.892991;12.485491,41.894196;12.483819,41.895213;12.48275,41.89554;12.48178,41.894729;12.482178,41.893674;12.48287,41.89342?overview=full&geometries=geojson",
+    "cuando": "2026-12-19T16:20:34.723Z",
+    "distanciaM": 1441.8
+   }
+  },
+  "w-r-trastevere": {
+   "anclas": [
+    {
+     "ref": "osm:w366693992@0.52",
+     "nombre": "Campo de' Fiori",
+     "lat": 41.895466,
+     "lng": 12.472065,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w128751464@0.506",
+     "nombre": "Via dei Balestrari",
+     "lat": 41.894879,
+     "lng": 12.472324,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w51433847@0.607",
+     "nombre": "Vicolo del Polverone",
+     "lat": 41.894074,
+     "lng": 12.471313,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w127840346@0.683",
+     "nombre": "Via Giulia",
+     "lat": 41.893522,
+     "lng": 12.47064,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w24609539@0.63",
+     "nombre": "Ponte Sisto",
+     "lat": 41.892427,
+     "lng": 12.470889,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w142947155@0.887",
+     "nombre": "Piazza Trilussa",
+     "lat": 41.891813,
+     "lng": 12.470284,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w27805594@0.966",
+     "nombre": "Vicolo de' Renzi",
+     "lat": 41.890826,
+     "lng": 12.470582,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w203868072@0",
+     "nombre": "Piazza di Sant'Apollonia",
+     "lat": 41.88972,
+     "lng": 12.470685,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w27805632@0.399",
+     "nombre": "Via della Lungaretta",
+     "lat": 41.889648,
+     "lng": 12.47154,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w33654867@0.995",
+     "nombre": "Via della Lungaretta",
+     "lat": 41.889516,
+     "lng": 12.473434,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w33684471@0.476",
+     "nombre": "Via della Lungaretta",
+     "lat": 41.889314,
+     "lng": 12.475929,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w27806651@0.034",
+     "nombre": "Via della Lungarina",
+     "lat": 41.889268,
+     "lng": 12.477535,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w381223151@0.466",
+     "nombre": "Ponte Cestio",
+     "lat": 41.89002,
+     "lng": 12.477306,
+     "distM": 2
+    },
+    {
+     "ref": "osm:w95513392@0.434",
+     "nombre": "Piazza Fatebenefratelli",
+     "lat": 41.890685,
+     "lng": 12.477122,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:r-campo",
+     "nombre": "Mercado de Campo de' Fiori",
+     "lat": 41.8956,
+     "lng": 12.4722,
+     "distM": 18
+    },
+    {
+     "ref": "wd:Q586329",
+     "nombre": "Ponte Sisto",
+     "lat": 41.89234,
+     "lng": 12.47079,
+     "distM": 1.5
+    },
+    {
+     "ref": "b:wd-Q1137391",
+     "nombre": "Basílica de Santa María en Trastevere",
+     "lat": 41.88944,
+     "lng": 12.46972,
+     "distM": 85.4
+    },
+    {
+     "ref": "wd:Q734903",
+     "nombre": "puente Cestio",
+     "lat": 41.88999,
+     "lng": 12.47725,
+     "distM": 5.3
+    },
+    {
+     "ref": "b:wd-Q545404",
+     "nombre": "Isla Tiberina",
+     "lat": 41.89083,
+     "lng": 12.47722,
+     "distM": 17.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Ponte Sisto es un puente peatonal (highway=pedestrian, bridge=yes)",
+     "fuente": "osm:w24609539"
+    },
+    {
+     "dato": "El Ponte Sisto figura entre los lugares para ver de Trastevere",
+     "fuente": "wikivoyage:en:Rome/Trastevere"
+    },
+    {
+     "dato": "La Via della Lungaretta es peatonal (highway=pedestrian)",
+     "fuente": "osm:w27805632"
+    },
+    {
+     "dato": "Del otro lado del Tíber está el barrio de Trastevere, con muchos lugares para comer y beber",
+     "fuente": "wikivoyage:es:Roma"
+    },
+    {
+     "dato": "La iglesia de Santa María en Trastevere es un símbolo de la Roma medieval temprana",
+     "fuente": "wikivoyage:es:Roma"
+    },
+    {
+     "dato": "El puente Cestio figura en Wikidata",
+     "fuente": "wikidata:Q734903"
+    },
+    {
+     "dato": "La Isola Tiberina es la isla del Tíber",
+     "fuente": "wikivoyage:es:Roma"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.624,
+    "puntos": 25,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 674,
+    "anclas": [
+     {
+      "ref": "osm:w366693992@0.52",
+      "distM": 0.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:w128751464@0.506",
+      "distM": 0.2,
+      "km": 0.091
+     },
+     {
+      "ref": "osm:w51433847@0.607",
+      "distM": 1.3,
+      "km": 0.214
+     },
+     {
+      "ref": "osm:w127840346@0.683",
+      "distM": 0.5,
+      "km": 0.304
+     },
+     {
+      "ref": "osm:w24609539@0.63",
+      "distM": 0.3,
+      "km": 0.459
+     },
+     {
+      "ref": "osm:w142947155@0.887",
+      "distM": 0.3,
+      "km": 0.557
+     },
+     {
+      "ref": "osm:w27805594@0.966",
+      "distM": 0.1,
+      "km": 0.686
+     },
+     {
+      "ref": "osm:w203868072@0",
+      "distM": 0,
+      "km": 0.837
+     },
+     {
+      "ref": "osm:w27805632@0.399",
+      "distM": 0.5,
+      "km": 0.91
+     },
+     {
+      "ref": "osm:w33654867@0.995",
+      "distM": 1.3,
+      "km": 1.067
+     },
+     {
+      "ref": "osm:w33684471@0.476",
+      "distM": 0.5,
+      "km": 1.275
+     },
+     {
+      "ref": "osm:w27806651@0.034",
+      "distM": 0.3,
+      "km": 1.408
+     },
+     {
+      "ref": "osm:w381223151@0.466",
+      "distM": 2,
+      "km": 1.525
+     },
+     {
+      "ref": "osm:w95513392@0.434",
+      "distM": 0.4,
+      "km": 1.624
+     }
+    ],
+    "sepMaxKm": 0.208,
+    "rodeo": 1.032,
+    "nombrados": [
+     {
+      "ref": "b:r-campo",
+      "nombre": "Mercado de Campo de' Fiori",
+      "distM": 18
+     },
+     {
+      "ref": "wd:Q586329",
+      "nombre": "Ponte Sisto",
+      "distM": 1.5
+     },
+     {
+      "ref": "b:wd-Q1137391",
+      "nombre": "Basílica de Santa María en Trastevere",
+      "distM": 85.4
+     },
+     {
+      "ref": "wd:Q734903",
+      "nombre": "puente Cestio",
+      "distM": 5.3
+     },
+     {
+      "ref": "b:wd-Q545404",
+      "nombre": "Isla Tiberina",
+      "distM": 17.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "68649851524c4f2fe6025a4d0997aef7fc8f32c7cb00579f7ac215ff2713047f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/12.472065,41.895466;12.472324,41.894879;12.471313,41.894074;12.47064,41.893522;12.470889,41.892427;12.470284,41.891813;12.470582,41.890826;12.470685,41.88972;12.47154,41.889648;12.473434,41.889516;12.475929,41.889314;12.477535,41.889268;12.477306,41.89002;12.477122,41.890685?overview=full&geometries=geojson",
+    "cuando": "2026-12-19T16:20:35.919Z",
+    "distanciaM": 1644.9
+   }
+  },
+  "w-r-vaticano": {
+   "anclas": [
+    {
+     "ref": "osm:w125988148@0.104",
+     "nombre": "Piazza Navona",
+     "lat": 41.8998,
+     "lng": 12.472798,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w204003771@0.308",
+     "nombre": "Via dei Coronari",
+     "lat": 41.900476,
+     "lng": 12.471002,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w204003771@0.719",
+     "nombre": "Via dei Coronari",
+     "lat": 41.900527,
+     "lng": 12.469013,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w937394534@0.557",
+     "nombre": "Via di Panico",
+     "lat": 41.900875,
+     "lng": 12.467104,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w25752465@0.583",
+     "nombre": "Puente Sant'Angelo",
+     "lat": 41.901798,
+     "lng": 12.466472,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w128817391@0.008",
+     "nombre": "Viale Giuseppe Ceccarelli",
+     "lat": 41.902439,
+     "lng": 12.465422,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w1392913712@0.432",
+     "nombre": "Via della Conciliazione",
+     "lat": 41.902366,
+     "lng": 12.463002,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w1305982935@0.526",
+     "nombre": "Via della Conciliazione",
+     "lat": 41.902288,
+     "lng": 12.460001,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w23173348@0.416",
+     "nombre": "Piazza Pio Dodicesimo",
+     "lat": 41.902188,
+     "lng": 12.458506,
+     "distM": 1.1
+    },
+    {
+     "ref": "wd:Q83425",
+     "nombre": "Plaza de San Pedro",
+     "lat": 41.90218,
+     "lng": 12.45724,
+     "distM": 10
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:r-navona",
+     "nombre": "Piazza Navona",
+     "lat": 41.8992,
+     "lng": 12.4731,
+     "distM": 70.8
+    },
+    {
+     "ref": "wd:Q1032187",
+     "nombre": "via dei Coronari",
+     "lat": 41.9005,
+     "lng": 12.46959,
+     "distM": 1.9
+    },
+    {
+     "ref": "b:wd-Q870476",
+     "nombre": "Puente de Sant’Angelo",
+     "lat": 41.9018,
+     "lng": 12.46645,
+     "distM": 1.7
+    },
+    {
+     "ref": "b:r-castel",
+     "nombre": "Castel Sant'Angelo",
+     "lat": 41.9031,
+     "lng": 12.4663,
+     "distM": 65.8
+    },
+    {
+     "ref": "wd:Q1140395",
+     "nombre": "Via della Conciliazione",
+     "lat": 41.9023,
+     "lng": 12.462,
+     "distM": 3.7
+    },
+    {
+     "ref": "b:wd-Q83425",
+     "nombre": "Plaza de San Pedro",
+     "lat": 41.90218,
+     "lng": 12.45724,
+     "distM": 10
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "En la Edad Media los peregrinos que iban a San Pedro pasaban por la Via dei Coronari para cruzar el Tíber",
+     "fuente": "wikivoyage:en:Rome/Old Rome"
+    },
+    {
+     "dato": "La Via dei Coronari es peatonal (highway=pedestrian)",
+     "fuente": "osm:w204003771"
+    },
+    {
+     "dato": "El Ponte Sant’Angelo es un puente peatonal (highway=pedestrian, bridge=yes)",
+     "fuente": "osm:w25752465"
+    },
+    {
+     "dato": "La Via della Conciliazione se abre frente a la basílica, en la Plaza de San Pedro",
+     "fuente": "wikivoyage:en:Rome/Vatican"
+    },
+    {
+     "dato": "La Via della Conciliazione figura en Wikidata",
+     "fuente": "wikidata:Q1140395"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.607,
+    "puntos": 20,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1317,
+    "anclas": [
+     {
+      "ref": "osm:w125988148@0.104",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "osm:w204003771@0.308",
+      "distM": 1,
+      "km": 0.214
+     },
+     {
+      "ref": "osm:w204003771@0.719",
+      "distM": 0.3,
+      "km": 0.379
+     },
+     {
+      "ref": "osm:w937394534@0.557",
+      "distM": 0.3,
+      "km": 0.581
+     },
+     {
+      "ref": "osm:w25752465@0.583",
+      "distM": 0.1,
+      "km": 0.713
+     },
+     {
+      "ref": "osm:w128817391@0.008",
+      "distM": 0,
+      "km": 0.874
+     },
+     {
+      "ref": "osm:w1392913712@0.432",
+      "distM": 1,
+      "km": 1.075
+     },
+     {
+      "ref": "osm:w1305982935@0.526",
+      "distM": 0,
+      "km": 1.323
+     },
+     {
+      "ref": "osm:w23173348@0.416",
+      "distM": 1.1,
+      "km": 1.449
+     },
+     {
+      "ref": "wd:Q83425",
+      "distM": 10,
+      "km": 1.602
+     }
+    ],
+    "sepMaxKm": 0.249,
+    "rodeo": 1.283,
+    "nombrados": [
+     {
+      "ref": "b:r-navona",
+      "nombre": "Piazza Navona",
+      "distM": 70.8
+     },
+     {
+      "ref": "wd:Q1032187",
+      "nombre": "via dei Coronari",
+      "distM": 1.9
+     },
+     {
+      "ref": "b:wd-Q870476",
+      "nombre": "Puente de Sant’Angelo",
+      "distM": 1.7
+     },
+     {
+      "ref": "b:r-castel",
+      "nombre": "Castel Sant'Angelo",
+      "distM": 65.8
+     },
+     {
+      "ref": "wd:Q1140395",
+      "nombre": "Via della Conciliazione",
+      "distM": 3.7
+     },
+     {
+      "ref": "b:wd-Q83425",
+      "nombre": "Plaza de San Pedro",
+      "distM": 10
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "ce65af27aa4912423bea57e0251626b3f817020529786a2d679df34a971920ea",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/12.472798,41.8998;12.471002,41.900476;12.469013,41.900527;12.467104,41.900875;12.466472,41.901798;12.465422,41.902439;12.463002,41.902366;12.460001,41.902288;12.458506,41.902188;12.45724,41.90218?overview=full&geometries=geojson",
+    "cuando": "2026-12-19T16:20:37.115Z",
+    "distanciaM": 1622.4
+   }
+  },
+  "w-r-villa": {
+   "anclas": [
+    {
+     "ref": "osm:w202306913@0.845",
+     "nombre": "Piazza del Popolo",
+     "lat": 41.910845,
+     "lng": 12.476298,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w130269667@0.67",
+     "nombre": "Piazza del Popolo",
+     "lat": 41.911222,
+     "lng": 12.476849,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w23952555@0.513",
+     "nombre": "Viale Gabriele D'Annunzio",
+     "lat": 41.911252,
+     "lng": 12.477502,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w23952555@0.285",
+     "nombre": "Viale Gabriele D'Annunzio",
+     "lat": 41.910446,
+     "lng": 12.478437,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w23952555@0.012",
+     "nombre": "Viale Gabriele D'Annunzio",
+     "lat": 41.909647,
+     "lng": 12.479776,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w23442673@0.907",
+     "nombre": "Viale Adamo Mickievicz",
+     "lat": 41.91046,
+     "lng": 12.478975,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w1388799888@0.499",
+     "nombre": "Piazzale Napoleone Primo",
+     "lat": 41.911338,
+     "lng": 12.478968,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w225726883@1",
+     "nombre": "Piazza Bucharest",
+     "lat": 41.910939,
+     "lng": 12.479571,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w23801673@0.529",
+     "nombre": "Viale dell'Obelisco",
+     "lat": 41.911012,
+     "lng": 12.480587,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w190344686@0.114",
+     "nombre": "Viale delle Magnolie",
+     "lat": 41.911432,
+     "lng": 12.482086,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w190344686@0.625",
+     "nombre": "Viale delle Magnolie",
+     "lat": 41.911985,
+     "lng": 12.483511,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w67844360@1",
+     "nombre": "Viale della Fontana Rotonda",
+     "lat": 41.912658,
+     "lng": 12.48425,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w23316154@0.215",
+     "nombre": "Viale Pietro Canonica",
+     "lat": 41.913164,
+     "lng": 12.485339,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w23316154@0.698",
+     "nombre": "Viale Pietro Canonica",
+     "lat": 41.914133,
+     "lng": 12.486235,
+     "distM": 1.6
+    },
+    {
+     "ref": "osm:w92713941@0.574",
+     "nombre": "Viale Pietro Canonica",
+     "lat": 41.914997,
+     "lng": 12.486989,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w23765801@0.449",
+     "nombre": "Viale dei Cavalli Marini",
+     "lat": 41.914457,
+     "lng": 12.487978,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w23765800@0.619",
+     "nombre": "Piazzale dei Cavalli Marini",
+     "lat": 41.913591,
+     "lng": 12.489205,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w196030654@0.342",
+     "nombre": "Viale del Museo Borghese",
+     "lat": 41.912951,
+     "lng": 12.490865,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w196030654@0.8",
+     "nombre": "Viale del Museo Borghese",
+     "lat": 41.91352,
+     "lng": 12.491466,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w190344645@0.67",
+     "nombre": "Piazzale del Museo Borghese",
+     "lat": 41.913949,
+     "lng": 12.491921,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q824997",
+     "nombre": "Piazza del Popolo",
+     "lat": 41.91071,
+     "lng": 12.47632,
+     "distM": 15.6
+    },
+    {
+     "ref": "wd:Q568194",
+     "nombre": "Obelisco Flaminio",
+     "lat": 41.9107,
+     "lng": 12.47635,
+     "distM": 17.1
+    },
+    {
+     "ref": "b:r-pincio",
+     "nombre": "Terraza del Pincio",
+     "lat": 41.911,
+     "lng": 12.4793,
+     "distM": 1.6
+    },
+    {
+     "ref": "b:r-borghesepark",
+     "nombre": "Villa Borghese (parque)",
+     "lat": 41.913,
+     "lng": 12.49,
+     "distM": 39.6
+    },
+    {
+     "ref": "b:r-borghese",
+     "nombre": "Galería Borghese",
+     "lat": 41.9142,
+     "lng": 12.4921,
+     "distM": 31.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Obelisco Flaminio figura con su lugar en la Piazza del Popolo",
+     "fuente": "wikidata:Q568194"
+    },
+    {
+     "dato": "El Pincio, sobre la Piazza del Popolo y al borde de los Jardines Borghese, es un buen mirador y una de las dos vistas más populares de Roma",
+     "fuente": "wikivoyage:en:Rome"
+    },
+    {
+     "dato": "Villa Borghese es uno de los parques más interesantes de Roma",
+     "fuente": "wikivoyage:es:Roma"
+    },
+    {
+     "dato": "El Viale delle Magnolie es peatonal (highway=pedestrian)",
+     "fuente": "osm:w190344686"
+    },
+    {
+     "dato": "El Viale Pietro Canonica es peatonal (highway=pedestrian)",
+     "fuente": "osm:w23316154"
+    },
+    {
+     "dato": "El Viale del Museo Borghese es peatonal (highway=pedestrian)",
+     "fuente": "osm:w196030654"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.304,
+    "puntos": 40,
+    "resumen": 12,
+    "minutos": 60,
+    "retroceso": 0,
+    "extremosM": 1339,
+    "anclas": [
+     {
+      "ref": "osm:w202306913@0.845",
+      "distM": 0.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:w130269667@0.67",
+      "distM": 0.2,
+      "km": 0.089
+     },
+     {
+      "ref": "osm:w23952555@0.513",
+      "distM": 1.2,
+      "km": 0.227
+     },
+     {
+      "ref": "osm:w23952555@0.285",
+      "distM": 0.7,
+      "km": 0.346
+     },
+     {
+      "ref": "osm:w23952555@0.012",
+      "distM": 0.4,
+      "km": 0.488
+     },
+     {
+      "ref": "osm:w23442673@0.907",
+      "distM": 0.5,
+      "km": 0.614
+     },
+     {
+      "ref": "osm:w1388799888@0.499",
+      "distM": 0,
+      "km": 0.75
+     },
+     {
+      "ref": "osm:w225726883@1",
+      "distM": 0.7,
+      "km": 0.845
+     },
+     {
+      "ref": "osm:w23801673@0.529",
+      "distM": 0.2,
+      "km": 0.935
+     },
+     {
+      "ref": "osm:w190344686@0.114",
+      "distM": 1,
+      "km": 1.068
+     },
+     {
+      "ref": "osm:w190344686@0.625",
+      "distM": 1.2,
+      "km": 1.2
+     },
+     {
+      "ref": "osm:w67844360@1",
+      "distM": 0.2,
+      "km": 1.334
+     },
+     {
+      "ref": "osm:w23316154@0.215",
+      "distM": 0.9,
+      "km": 1.464
+     },
+     {
+      "ref": "osm:w23316154@0.698",
+      "distM": 1.6,
+      "km": 1.594
+     },
+     {
+      "ref": "osm:w92713941@0.574",
+      "distM": 0.8,
+      "km": 1.708
+     },
+     {
+      "ref": "osm:w23765801@0.449",
+      "distM": 0.7,
+      "km": 1.838
+     },
+     {
+      "ref": "osm:w23765800@0.619",
+      "distM": 1.2,
+      "km": 1.983
+     },
+     {
+      "ref": "osm:w196030654@0.342",
+      "distM": 0.5,
+      "km": 2.163
+     },
+     {
+      "ref": "osm:w196030654@0.8",
+      "distM": 0.2,
+      "km": 2.243
+     },
+     {
+      "ref": "osm:w190344645@0.67",
+      "distM": 0.1,
+      "km": 2.304
+     }
+    ],
+    "sepMaxKm": 0.155,
+    "rodeo": 1.162,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q824997",
+      "nombre": "Piazza del Popolo",
+      "distM": 15.6
+     },
+     {
+      "ref": "wd:Q568194",
+      "nombre": "Obelisco Flaminio",
+      "distM": 17.1
+     },
+     {
+      "ref": "b:r-pincio",
+      "nombre": "Terraza del Pincio",
+      "distM": 1.6
+     },
+     {
+      "ref": "b:r-borghesepark",
+      "nombre": "Villa Borghese (parque)",
+      "distM": 39.6
+     },
+     {
+      "ref": "b:r-borghese",
+      "nombre": "Galería Borghese",
+      "distM": 31.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.012
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "2948759d495dcdd83034e613e796194855bd556654b4a833580ac83f9b23a23a",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/12.476298,41.910845;12.476849,41.911222;12.477502,41.911252;12.478437,41.910446;12.479776,41.909647;12.478975,41.91046;12.478968,41.911338;12.479571,41.910939;12.480587,41.911012;12.482086,41.911432;12.483511,41.911985;12.48425,41.912658;12.485339,41.913164;12.486235,41.914133;12.486989,41.914997;12.487978,41.914457;12.489205,41.913591;12.490865,41.912951;12.491466,41.91352;12.491921,41.913949?overview=full&geometries=geojson",
+    "cuando": "2026-12-19T16:20:38.315Z",
+    "distanciaM": 2331
+   }
+  },
+  "w-r-gianicolo": {
+   "anclas": [
+    {
+     "ref": "osm:w203868077@0.097",
+     "nombre": "Piazza di Santa Maria in Trastevere",
+     "lat": 41.889761,
+     "lng": 12.47003,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w33654265@0.825",
+     "nombre": "Via della Paglia",
+     "lat": 41.889488,
+     "lng": 12.468572,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w22951553@0",
+     "nombre": "Via Luigi Masi",
+     "lat": 41.88876,
+     "lng": 12.467849,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w23751720@0.722",
+     "nombre": "Rampa di Monte Aureo",
+     "lat": 41.887763,
+     "lng": 12.467202,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w27350837@0.281",
+     "nombre": "Via Garibaldi",
+     "lat": 41.888419,
+     "lng": 12.466083,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w27350837@0.048",
+     "nombre": "Via Garibaldi",
+     "lat": 41.888629,
+     "lng": 12.465011,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w705240400@1",
+     "nombre": "Via di Porta San Pancrazio",
+     "lat": 41.88906,
+     "lng": 12.46369,
+     "distM": 1.8
+    },
+    {
+     "ref": "osm:w27350785@0.446",
+     "nombre": "Passeggiata del Gianicolo",
+     "lat": 41.889909,
+     "lng": 12.462546,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w27350785@0.801",
+     "nombre": "Passeggiata del Gianicolo",
+     "lat": 41.890608,
+     "lng": 12.46153,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w212926074@0.283",
+     "nombre": "Viale del Parco di Villa Corsini",
+     "lat": 41.891487,
+     "lng": 12.461576,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1137391",
+     "nombre": "Basílica de Santa María en Trastevere",
+     "lat": 41.88944,
+     "lng": 12.46972,
+     "distM": 35.9
+    },
+    {
+     "ref": "wd:Q1258576",
+     "nombre": "San Pietro in Montorio",
+     "lat": 41.88857,
+     "lng": 12.46651,
+     "distM": 25.3
+    },
+    {
+     "ref": "wd:Q1435809",
+     "nombre": "Fuente Acqua Paola",
+     "lat": 41.88875,
+     "lng": 12.46417,
+     "distM": 33.8
+    },
+    {
+     "ref": "osm:n1001130475",
+     "nombre": "Terrazza del Gianicolo",
+     "lat": 41.891477,
+     "lng": 12.461388,
+     "distM": 16
+    },
+    {
+     "ref": "b:r-gianicolo",
+     "nombre": "Colina del Gianicolo",
+     "lat": 41.8915,
+     "lng": 12.4616,
+     "distM": 2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Al Gianicolo se llega subiendo por la Via Garibaldi desde Trastevere y entrando a la Passeggiata del Gianicolo hasta el mirador",
+     "fuente": "wikivoyage:es:Roma"
+    },
+    {
+     "dato": "La colina del Janículo, sobre Trastevere, da una de las dos vistas más populares de Roma",
+     "fuente": "wikivoyage:en:Rome"
+    },
+    {
+     "dato": "La Piazza di Santa Maria in Trastevere es peatonal (highway=pedestrian)",
+     "fuente": "osm:w203868077"
+    },
+    {
+     "dato": "La Rampa di Monte Aureo es una escalera (highway=steps)",
+     "fuente": "osm:w23751720"
+    },
+    {
+     "dato": "San Pietro in Montorio figura en Wikidata",
+     "fuente": "wikidata:Q1258576"
+    },
+    {
+     "dato": "La Fuente Acqua Paola figura en Wikidata",
+     "fuente": "wikidata:Q1435809"
+    },
+    {
+     "dato": "La Terrazza del Gianicolo figura en OpenStreetMap",
+     "fuente": "osm:n1001130475"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.307,
+    "puntos": 31,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 726,
+    "anclas": [
+     {
+      "ref": "osm:w203868077@0.097",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w33654265@0.825",
+      "distM": 0.2,
+      "km": 0.128
+     },
+     {
+      "ref": "osm:w22951553@0",
+      "distM": 0.1,
+      "km": 0.277
+     },
+     {
+      "ref": "osm:w23751720@0.722",
+      "distM": 0.1,
+      "km": 0.47
+     },
+     {
+      "ref": "osm:w27350837@0.281",
+      "distM": 0.2,
+      "km": 0.663
+     },
+     {
+      "ref": "osm:w27350837@0.048",
+      "distM": 0.2,
+      "km": 0.755
+     },
+     {
+      "ref": "osm:w705240400@1",
+      "distM": 1.8,
+      "km": 0.887
+     },
+     {
+      "ref": "osm:w27350785@0.446",
+      "distM": 0.2,
+      "km": 1.037
+     },
+     {
+      "ref": "osm:w27350785@0.801",
+      "distM": 0.7,
+      "km": 1.152
+     },
+     {
+      "ref": "osm:w212926074@0.283",
+      "distM": 0.4,
+      "km": 1.306
+     }
+    ],
+    "sepMaxKm": 0.133,
+    "rodeo": 1.288,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1137391",
+      "nombre": "Basílica de Santa María en Trastevere",
+      "distM": 35.9
+     },
+     {
+      "ref": "wd:Q1258576",
+      "nombre": "San Pietro in Montorio",
+      "distM": 25.3
+     },
+     {
+      "ref": "wd:Q1435809",
+      "nombre": "Fuente Acqua Paola",
+      "distM": 33.8
+     },
+     {
+      "ref": "osm:n1001130475",
+      "nombre": "Terrazza del Gianicolo",
+      "distM": 16
+     },
+     {
+      "ref": "b:r-gianicolo",
+      "nombre": "Colina del Gianicolo",
+      "distM": 2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.02
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "57b65a49a1dc4693ee08c37b718e0d68704ac6d96f540f0d4e0ab26927fcce99",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/12.47003,41.889761;12.468572,41.889488;12.467849,41.88876;12.467202,41.887763;12.466083,41.888419;12.465011,41.888629;12.46369,41.88906;12.462546,41.889909;12.46153,41.890608;12.461576,41.891487?overview=full&geometries=geojson",
+    "cuando": "2026-12-19T16:20:39.512Z",
+    "distanciaM": 1333.4
+   }
+  },
+  "w-r-aventino": {
+   "anclas": [
+    {
+     "ref": "osm:w128862124@0.244",
+     "nombre": "Piazza della Bocca della Verità",
+     "lat": 41.888311,
+     "lng": 12.481356,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w124053214@0.079",
+     "nombre": "Via della Greca",
+     "lat": 41.887477,
+     "lng": 12.48191,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w106205317@0.918",
+     "nombre": "Via del Circo Massimo",
+     "lat": 41.886295,
+     "lng": 12.483429,
+     "distM": 1.9
+    },
+    {
+     "ref": "osm:w124643397@0.679",
+     "nombre": "Piazzale Ugo La Malfa",
+     "lat": 41.885397,
+     "lng": 12.484377,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w52582207@0.397",
+     "nombre": "Via di Valle Murcia",
+     "lat": 41.885311,
+     "lng": 12.483182,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w24468734@0.774",
+     "nombre": "Via di Santa Sabina",
+     "lat": 41.88491,
+     "lng": 12.481051,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w24468732@0.324",
+     "nombre": "Piazza Pietro d'Illiria",
+     "lat": 41.884439,
+     "lng": 12.480084,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w24468853@0.297",
+     "nombre": "Via di Santa Sabina",
+     "lat": 41.883755,
+     "lng": 12.479565,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w24534437@0.399",
+     "nombre": "Piazza dei Cavalieri di Malta",
+     "lat": 41.882932,
+     "lng": 12.478459,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:r-bocca",
+     "nombre": "Boca de la Verdad",
+     "lat": 41.8883,
+     "lng": 12.4814,
+     "distM": 3.5
+    },
+    {
+     "ref": "wd:Q609293",
+     "nombre": "Santa Maria in Cosmedin",
+     "lat": 41.88812,
+     "lng": 12.48157,
+     "distM": 22.2
+    },
+    {
+     "ref": "b:r-circomax",
+     "nombre": "Circo Máximo",
+     "lat": 41.8861,
+     "lng": 12.4853,
+     "distM": 97.4
+    },
+    {
+     "ref": "b:r-aranci",
+     "nombre": "Jardín de los Naranjos",
+     "lat": 41.8847,
+     "lng": 12.4797,
+     "distM": 42.4
+    },
+    {
+     "ref": "b:wd-Q592244",
+     "nombre": "Basílica de Santa Sabina",
+     "lat": 41.8843,
+     "lng": 12.47994,
+     "distM": 2
+    },
+    {
+     "ref": "osm:w24534437",
+     "nombre": "Piazza dei Cavalieri di Malta",
+     "lat": 41.88289,
+     "lng": 12.478557,
+     "distM": 8.8
+    },
+    {
+     "ref": "osm:n3512305861",
+     "nombre": "El hueco en la puerta",
+     "lat": 41.882927,
+     "lng": 12.47841,
+     "distM": 4.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La iglesia de Santa Maria in Cosmedin es famosa por la Boca de la Verdad, que está en su pórtico",
+     "fuente": "wikivoyage:es:Roma"
+    },
+    {
+     "dato": "El Aventino es una de las siete colinas legendarias de Roma",
+     "fuente": "wikivoyage:en:Rome/Aventino-Testaccio"
+    },
+    {
+     "dato": "La colina del Aventino queda del otro lado del Circo Máximo, frente al Palatino",
+     "fuente": "wikivoyage:en:Rome"
+    },
+    {
+     "dato": "La Via di Valle Murcia es peatonal (highway=pedestrian)",
+     "fuente": "osm:w52582207"
+    },
+    {
+     "dato": "El naranjal del Parco Savello, en el Aventino, es uno de los miradores de Roma",
+     "fuente": "wikivoyage:en:Rome"
+    },
+    {
+     "dato": "Pasando Santa Sabina, por el ojo de una cerradura se ve la Basílica de San Pedro enmarcada entre dos filas de árboles",
+     "fuente": "wikivoyage:en:Rome/Aventino-Testaccio"
+    },
+    {
+     "dato": "La Piazza dei Cavalieri di Malta es una plaza peatonal (place=square, highway=pedestrian)",
+     "fuente": "osm:w24534437"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.088,
+    "puntos": 21,
+    "resumen": 11,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 642,
+    "anclas": [
+     {
+      "ref": "osm:w128862124@0.244",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w124053214@0.079",
+      "distM": 1,
+      "km": 0.119
+     },
+     {
+      "ref": "osm:w106205317@0.918",
+      "distM": 1.9,
+      "km": 0.301
+     },
+     {
+      "ref": "osm:w124643397@0.679",
+      "distM": 0.4,
+      "km": 0.434
+     },
+     {
+      "ref": "osm:w52582207@0.397",
+      "distM": 0.6,
+      "km": 0.543
+     },
+     {
+      "ref": "osm:w24468734@0.774",
+      "distM": 0.7,
+      "km": 0.739
+     },
+     {
+      "ref": "osm:w24468732@0.324",
+      "distM": 0.6,
+      "km": 0.854
+     },
+     {
+      "ref": "osm:w24468853@0.297",
+      "distM": 1.1,
+      "km": 0.959
+     },
+     {
+      "ref": "osm:w24534437@0.399",
+      "distM": 0.2,
+      "km": 1.088
+     }
+    ],
+    "sepMaxKm": 0.182,
+    "rodeo": 1.072,
+    "nombrados": [
+     {
+      "ref": "b:r-bocca",
+      "nombre": "Boca de la Verdad",
+      "distM": 3.5
+     },
+     {
+      "ref": "wd:Q609293",
+      "nombre": "Santa Maria in Cosmedin",
+      "distM": 22.2
+     },
+     {
+      "ref": "b:r-circomax",
+      "nombre": "Circo Máximo",
+      "distM": 97.4
+     },
+     {
+      "ref": "b:r-aranci",
+      "nombre": "Jardín de los Naranjos",
+      "distM": 42.4
+     },
+     {
+      "ref": "b:wd-Q592244",
+      "nombre": "Basílica de Santa Sabina",
+      "distM": 2
+     },
+     {
+      "ref": "osm:w24534437",
+      "nombre": "Piazza dei Cavalieri di Malta",
+      "distM": 8.8
+     },
+     {
+      "ref": "osm:n3512305861",
+      "nombre": "El hueco en la puerta",
+      "distM": 4.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "bdbb627a78628d9e09283eb8c25542282f0239648b8f13e3621e224249a78776",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/12.481356,41.888311;12.48191,41.887477;12.483429,41.886295;12.484377,41.885397;12.483182,41.885311;12.481051,41.88491;12.480084,41.884439;12.479565,41.883755;12.478459,41.882932?overview=full&geometries=geojson",
+    "cuando": "2026-12-19T16:20:40.714Z",
+    "distanciaM": 1097.7
+   }
+  },
+  "w-r-monti": {
+   "anclas": [
+    {
+     "ref": "osm:w272903664@0.635",
+     "nombre": "Largo Gaetana Agnesi",
+     "lat": 41.891663,
+     "lng": 12.491242,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w31875409@0.101",
+     "nombre": "Via Nicola Salvi",
+     "lat": 41.891433,
+     "lng": 12.491775,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w290266289@0.366",
+     "nombre": "Via degli Annibaldi",
+     "lat": 41.892315,
+     "lng": 12.491709,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w22885714@0.572",
+     "nombre": "Via degli Annibaldi",
+     "lat": 41.893334,
+     "lng": 12.491315,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w232940101@0.913",
+     "nombre": "Via dei Serpenti",
+     "lat": 41.894705,
+     "lng": 12.490759,
+     "distM": 1.8
+    },
+    {
+     "ref": "osm:w206908813@0.735",
+     "nombre": "Via degli Zingari",
+     "lat": 41.89516,
+     "lng": 12.491744,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w189465655@0.482",
+     "nombre": "Via Urbana",
+     "lat": 41.896051,
+     "lng": 12.493894,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w189465655@0.994",
+     "nombre": "Via Urbana",
+     "lat": 41.897158,
+     "lng": 12.494882,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w24876797@0.102",
+     "nombre": "Via di Santa Maria Maggiore",
+     "lat": 41.897406,
+     "lng": 12.49616,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w429476395@0.115",
+     "nombre": "Via Liberiana",
+     "lat": 41.897449,
+     "lng": 12.497876,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w366647668@0.063",
+     "nombre": "Piazza di Santa Maria Maggiore",
+     "lat": 41.89739,
+     "lng": 12.499411,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:r-coliseo",
+     "nombre": "Coliseo",
+     "lat": 41.8902,
+     "lng": 12.4922,
+     "distM": 138.9
+    },
+    {
+     "ref": "osm:w29702263",
+     "nombre": "Piazza della Madonna dei Monti",
+     "lat": 41.894914,
+     "lng": 12.490886,
+     "distM": 6.3
+    },
+    {
+     "ref": "b:wd-Q186282",
+     "nombre": "Basílica de Santa María la Mayor",
+     "lat": 41.8975,
+     "lng": 12.49861,
+     "distM": 38
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Largo Gaetana Agnesi es peatonal (highway=pedestrian)",
+     "fuente": "osm:w272903664"
+    },
+    {
+     "dato": "La Piazza della Madonna dei Monti figura en OpenStreetMap",
+     "fuente": "osm:w29702263"
+    },
+    {
+     "dato": "La Via Urbana es de adoquines (surface=sett)",
+     "fuente": "osm:w189465655"
+    },
+    {
+     "dato": "Santa Maria Maggiore es una de las cuatro basílicas que forman las iglesias mayores de Roma",
+     "fuente": "wikivoyage:en:Rome"
+    },
+    {
+     "dato": "Santa María la Mayor es una de las iglesias más bonitas de Roma",
+     "fuente": "wikivoyage:es:Roma"
+    },
+    {
+     "dato": "La Basílica de Santa María la Mayor figura en Wikidata",
+     "fuente": "wikidata:Q186282"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.428,
+    "puntos": 28,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 927,
+    "anclas": [
+     {
+      "ref": "osm:w272903664@0.635",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w31875409@0.101",
+      "distM": 0.4,
+      "km": 0.088
+     },
+     {
+      "ref": "osm:w290266289@0.366",
+      "distM": 0.8,
+      "km": 0.206
+     },
+     {
+      "ref": "osm:w22885714@0.572",
+      "distM": 0.2,
+      "km": 0.323
+     },
+     {
+      "ref": "osm:w232940101@0.913",
+      "distM": 1.8,
+      "km": 0.483
+     },
+     {
+      "ref": "osm:w206908813@0.735",
+      "distM": 1.3,
+      "km": 0.601
+     },
+     {
+      "ref": "osm:w189465655@0.482",
+      "distM": 0.2,
+      "km": 0.819
+     },
+     {
+      "ref": "osm:w189465655@0.994",
+      "distM": 0.3,
+      "km": 0.966
+     },
+     {
+      "ref": "osm:w24876797@0.102",
+      "distM": 0.2,
+      "km": 1.09
+     },
+     {
+      "ref": "osm:w429476395@0.115",
+      "distM": 0.1,
+      "km": 1.259
+     },
+     {
+      "ref": "osm:w366647668@0.063",
+      "distM": 0.1,
+      "km": 1.428
+     }
+    ],
+    "sepMaxKm": 0.204,
+    "rodeo": 1.125,
+    "nombrados": [
+     {
+      "ref": "b:r-coliseo",
+      "nombre": "Coliseo",
+      "distM": 138.9
+     },
+     {
+      "ref": "osm:w29702263",
+      "nombre": "Piazza della Madonna dei Monti",
+      "distM": 6.3
+     },
+     {
+      "ref": "b:wd-Q186282",
+      "nombre": "Basílica de Santa María la Mayor",
+      "distM": 38
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.015
+   },
+   "avisos": [
+    "lugar nombrado «Coliseo» (b:r-coliseo): queda a 139 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "c6a1a3737f3fe28e6954264c7b80b3b98ca2f8b6addce97ef594ae192284822f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/12.491242,41.891663;12.491775,41.891433;12.491709,41.892315;12.491315,41.893334;12.490759,41.894705;12.491744,41.89516;12.493894,41.896051;12.494882,41.897158;12.49616,41.897406;12.497876,41.897449;12.499411,41.89739?overview=full&geometries=geojson",
+    "cuando": "2026-12-19T16:20:41.913Z",
+    "distanciaM": 1449.8
+   }
+  }
+ },
+ "descartados": {}
+}

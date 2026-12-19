@@ -1,6 +1,6 @@
 // =====================================================================
 // Londres — lugares, excursiones y caminatas recomendadas.
-// Mismo formato que places.js y walks.js, con constructores cortos.
+// Mismo formato que places.js, con constructores cortos.
 // Horarios, días de cierre y precios son APROXIMADOS (en £): verificar antes de lanzar.
 // Muchos museos de Londres son gratis (price 0). Las coordenadas son aproximadas.
 // closed: 0 = domingo, 1 = lunes ... · visit: minutos · price: precio de referencia por persona

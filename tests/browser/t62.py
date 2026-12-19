@@ -146,10 +146,14 @@ with sync_playwright() as p:
     def _():
         pg, errs = mk(b, 1280, mobile=False)
         pedidos = con_rutas_caidas(pg, parche=False)
-        setup(pg, 'paris', '2027-01-19', '2027-01-21', assign=[{'uid': 'a1', 'id': 'w-sena', 'day': 0}])
+        # v58.22: el control era «Orillas del Sena» en París, que desde esta versión trae su recorrido guardado; pasa a un paseo que sigue escrito a mano.
+        setup(pg, 'londres', '2027-01-19', '2027-01-21', assign=[{'uid': 'a1', 'id': 'w-l-southbank', 'day': 0}])
         pg.wait_for_function("window.App && App._plans && App._plans.length > 0", timeout=15000); pg.wait_for_timeout(2500)
-        chk([n for n in pedidos if n >= 3], 'B control: en París, «Orillas del Sena» (sin traza guardada) pide su ruta como siempre', pedidos)
-        linea = pg.evaluate("App._walkLine ? App._walkLine('w-sena') : null")
+        arch = glob.glob(REPO + '/docs/ciudades/londres.*.js'); txt = open(arch[0], encoding='utf-8').read() if len(arch) == 1 else ''
+        viejo = [w for w in (json.loads(txt[txt.index('=', txt.index(']=') + 1) + 1:].rstrip().rstrip(';'))['walks'] if txt else []) if w['id'] == 'w-l-southbank']
+        chk(len(viejo) == 1 and not viejo[0].get('traza'), 'B control: (control) en el archivo de Londres que se publica, «South Bank» sigue sin recorrido guardado', viejo and list(viejo[0].keys()))
+        chk([n for n in pedidos if n >= 3], 'B control: en Londres, «South Bank» (sin traza guardada) pide su ruta como siempre', pedidos)
+        linea = pg.evaluate("App._walkLine ? App._walkLine('w-l-southbank') : null")
         chk(isinstance(linea, list) and len(linea) >= 2, 'B control: y mientras la ruta no llega se dibuja uniendo sus puntos', linea and len(linea))
         chk(noerr(errs), 'B control: sin errores de página', errs[:2])
         pg.context.close()
