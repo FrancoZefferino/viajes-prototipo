@@ -27,7 +27,7 @@ const T1 = pathLenKm(TRZ.slice(0, 5)), T2 = pathLenKm(TRZ.slice(4)), LT = T1 + T
 t(LT > LS * 1.03, '(control) la traza es más larga que su resumen: si se dibujara el resumen se notaría', [LS, LT]);
 
 // ---- sin traza: no es asunto de este módulo ----
-t(trazaCoords({ id: 'w-sena', path: RES }, BY) === null, 'un paseo sin traza (los 72 de antes, o uno propio) devuelve null: se sigue dibujando como hoy');
+t(trazaCoords({ id: 'w-l-southbank', path: RES }, BY) === null, 'un paseo sin traza (los escritos a mano de antes, o uno propio) devuelve null: se sigue dibujando como hoy');
 t(trazaCoords(null, BY) === null && trazaCoords(undefined, BY) === null, 'sin paseo devuelve null (no tira)');
 
 // ---- entero y al revés ----
@@ -99,13 +99,15 @@ t(!tiro && dS && cerca(lenM(aLatLng(dS)), (0.2 / S1) * T1 * 1000, 1), 'un tramo 
 // paseos de una ciudad queda como antes de tener paseos). Los escritos a mano y los propios no se tocan en esta versión.
 {
   const lista = [{ id: 'm1', cat: 'monumento' }, { id: 'w-viejo', cat: 'paseo', path: [[1, 1], [1, 2]] }, { id: 'w-x-nuevo', cat: 'paseo', path: [[1, 1], [1, 2]], traza: [[1, 1], [1, 1.5], [1, 2]] },
-    { id: 'w-x-otro', cat: 'paseo', path: [[2, 1], [2, 2]], traza: [[2, 1], [2, 2]] }, { id: 'cw-mio', cat: 'paseo', custom: true, path: [[1, 1], [1, 2]], traza: [[1, 1], [1, 2]] }, { id: 'p1', cat: 'parque', traza: [[1, 1], [1, 2]] }];
+    { id: 'w-x-otro', cat: 'paseo', path: [[2, 1], [2, 2]], traza: [[2, 1], [2, 2]] }, { id: 'cw-mio', cat: 'paseo', custom: true, path: [[1, 1], [1, 2]], traza: [[1, 1], [1, 2]] }, { id: 'p1', cat: 'parque', traza: [[1, 1], [1, 2]] },
+    { id: 'w-revisado', cat: 'paseo', deSiempre: true, path: [[3, 1], [3, 2]], traza: [[3, 1], [3, 1.5], [3, 2]] }];
   const f = paseosFueraDelArmado || (() => undefined), eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   t(typeof paseosFueraDelArmado === 'function', 'traza.js exporta paseosFueraDelArmado(perDay, lugares)');
   t(eq(f({ monumento: 2, paseo: 0 }, lista), ['w-x-nuevo', 'w-x-otro']), 'sin paseos pedidos (paseo: 0): quedan fuera los paseos de la ciudad que traen su recorrido guardado', f({ monumento: 2, paseo: 0 }, lista));
   t(eq(f({ monumento: 2 }, lista), ['w-x-nuevo', 'w-x-otro']) && eq(f(null, lista), ['w-x-nuevo', 'w-x-otro']), 'sin el dato de paseos (o sin máximos) es lo mismo que 0', [f({ monumento: 2 }, lista), f(null, lista)]);
   t(eq(f({ paseo: 1 }, lista), []) && eq(f({ paseo: 3 }, lista), []), 'con paseos pedidos no se saca ninguno', f({ paseo: 1 }, lista));
   t(!(f({ paseo: 0 }, lista) || []).includes('w-viejo'), 'un paseo escrito a mano (sin traza) no se saca: las ciudades de siempre arman igual que ayer');
+  t(!(f({ paseo: 0 }, lista) || []).includes('w-revisado'), 'v58.22: un paseo de siempre revisado (trae traza y deSiempre: true) tampoco se saca: París y Roma arman igual que ayer');
   t(!(f({ paseo: 0 }, lista) || []).includes('cw-mio'), 'un paseo propio tampoco');
   t(!(f({ paseo: 0 }, lista) || []).includes('p1') && !(f({ paseo: 0 }, lista) || []).includes('m1'), 'ni nada que no sea un paseo');
   t(eq(f({ paseo: 0 }, []), []) && eq(f({ paseo: 0 }, undefined), []), 'una ciudad sin lugares (o sin lista) devuelve una lista vacía, sin romper', [f({ paseo: 0 }, [])]);

@@ -42,7 +42,7 @@ Los paseos a pie nuevos no se escriben a mano con coordenadas: se arman con dato
 
 Cada paseo generado lleva dos formas del mismo recorrido: `traza` (el recorrido completo, que la app dibuja sin pedir nada a internet) y `path` (hasta 12 puntos de esa traza, que usa el planificador). Los kilómetros son el largo de la traza; los minutos, una estimación por fórmula.
 
-**Estado en la v58.21.** Tienen paseos generados 8 ciudades (23 paseos): Oslo (4), Florencia (4), Budapest (3), Atenas (3), Sevilla (3), Oporto (3), Dubrovnik (2) y Hallstatt (1). Los 72 paseos escritos a mano de las 11 ciudades del principio siguen igual (se revisan con este método más adelante, sin cambiar sus ids). En una ciudad que todavía no tiene paseos recomendados, la pestaña «Paseos a pie» lo dice y explica cómo armar uno propio. `tests/unit/paseos-datos.test.mjs` vuelve a controlar cada paseo publicado contra su registro (y prueba el control con copias rotas a propósito); `tests/unit/fixtures/etapa-5.json` declara los ids nuevos, así los de siempre conservan su huella.
+**Estado en la v58.22.** Tienen paseos generados 10 ciudades (44 paseos). Las 8 de la v58.21, con paseos nuevos (23): Oslo (4), Florencia (4), Budapest (3), Atenas (3), Sevilla (3), Oporto (3), Dubrovnik (2) y Hallstatt (1). Y, desde la v58.22, París (13) y Roma (8): son sus paseos «de siempre», revisados con este método. Un paseo de siempre revisado conserva su id y su lugar en la lista —los viajes guardados apuntan a él— y lo declara en su definición con `deSiempre: true` (el control de id lo deja pasar sin el nombre de la ciudad, y el armado lo sigue teniendo a la vista aunque no se pidan paseos, como antes; `tests/unit/paseos-datos.test.mjs` comprueba que solo lo lleven ids que ya existían en la v58.7). Quedan 51 paseos escritos a mano, sin revisar, en 9 ciudades: Londres (8), Madrid (6), Barcelona (6), Berlín (6), Venecia (5), Praga (5), Viena (5), Lisboa (5) y Múnich (5); se revisan igual, sin cambiar sus ids. En una ciudad que todavía no tiene paseos recomendados, la pestaña «Paseos a pie» lo dice y explica cómo armar uno propio. `tests/unit/paseos-datos.test.mjs` vuelve a controlar cada paseo publicado contra su registro (y prueba el control con copias rotas a propósito); `tests/unit/fixtures/etapa-5.json` declara los ids nuevos de la v58.21 y `etapa-6.json`, con su motivo, que los datos de París y Roma cambiaron a propósito en la v58.22 (mismos ids, mismo orden).
 
 ## Qué hay de nuevo en la v58.8 («Carga por ciudad»: la app baja los datos de cada ciudad solo cuando los necesita)
 
@@ -763,8 +763,8 @@ src/style.css            estilos
 src/data/cities.js       ciudades (París, Roma y Londres listas; las demás "próximamente")  ← sumar ciudades acá
 src/data/index.js        categorías, filtros y carga de los datos de la ciudad activa (setCityData)
 src/data/places.js       París: 78 lugares (15 por categoría + 3 excursiones)   ← editar acá
-src/data/walks.js        París: 13 caminatas recomendadas                       ← editar acá
-src/data/roma.js         Roma: 42 lugares + 8 caminatas, con constructores cortos
+src/data/roma.js         Roma: 42 lugares, con constructores cortos
+src/data/paseos/         paseos a pie generados (París 13, Roma 8 y las 8 ciudades de la v58.21): no se editan a mano, ver «Paseos a pie»
 src/data/londres.js      Londres: 47 lugares + 8 caminatas, con constructores cortos
 src/data/icons.js        íconos de los puntos (lugares emblemáticos y categorías)
 src/data/providers.js    plataformas de entradas y precios de ejemplo

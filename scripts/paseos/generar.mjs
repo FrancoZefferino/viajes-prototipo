@@ -80,6 +80,7 @@ export function armarPaseo(def, { ruta, datos, ciudad, otros = [], idsUsados = n
   const paseo = { id: def.id, name: def.nombre, wiki: def.wiki ? String(def.wiki).trim().replace(/ /g, '_') : null, km, visit: minutos(km, ciudad.walkFactor),
     desc: def.desc, tip: def.tip, desde: def.desde, hasta: def.hasta };
   if (def.dir != null) paseo.dir = def.dir;
+  if (def.deSiempre != null) paseo.deSiempre = def.deSiempre;   // v58.22: uno de los paseos de siempre, revisado: conserva su id (ver controles.mjs)
   paseo.fuentes = fuentes; paseo.path = resumenDe(traza); paseo.traza = traza;
 
   const c = controlar(paseo, { ciudad, anclas, nombrados, otros, idsUsados, wikis: datos.wikis, ruta: { code: resp.code, distance: r0.distance } });

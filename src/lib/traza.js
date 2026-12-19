@@ -92,5 +92,7 @@ export function trazaCoords(it, byId) {
 // en cada reparto que prueba: medido en la v58.21, una ciudad con paseos llega al MISMO itinerario tardando entre 8 % y 24 % más. Sacándolos
 // de entrada (van en «exclude»), el armado sin paseos de esa ciudad queda como antes de tener paseos. No cambia el resultado: un paseo que no
 // está en ningún día no pesa en el puntaje. Los paseos escritos a mano y los propios no se tocan acá (las ciudades de siempre arman igual).
+// v58.22: tampoco los paseos de siempre que se revisaron con el método nuevo (traen traza y deSiempre: true): París y Roma siguen armando como ayer.
+// Sacarlos también a ellos es una propuesta aparte, que necesita el OK de Franco.
 export const paseosFueraDelArmado = (perDay, lugares) => ((perDay && perDay.paseo > 0) ? []
-  : (lugares || []).filter(it => it.cat === 'paseo' && Array.isArray(it.traza) && !it.custom).map(it => it.id));
+  : (lugares || []).filter(it => it.cat === 'paseo' && Array.isArray(it.traza) && !it.custom && !it.deSiempre).map(it => it.id));

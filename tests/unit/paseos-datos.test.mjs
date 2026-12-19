@@ -15,7 +15,7 @@ const dir = mkdtempSync(join(tmpdir(), 'paseos-'));
 const PASEO = { id: 'w-pruebaciudad-uno', name: 'Paseo de prueba', km: 1.2, visit: 30, desc: 'd', tip: 't', desde: 'A', hasta: 'B', fuentes: [],
   path: [[1, 1], [1, 1.005], [1, 1.01]], traza: [[1, 1], [1, 1.002], [1, 1.005], [1, 1.008], [1, 1.01]] };
 writeFileSync(join(dir, 'pruebaciudad.js'), `export const PASEOS = ${JSON.stringify([PASEO])};\n`);
-writeFileSync(join(dir, 'paris.js'), `export const PASEOS = ${JSON.stringify([{ ...PASEO, id: 'w-paris-prueba' }])};\n`);
+writeFileSync(join(dir, 'londres.js'), `export const PASEOS = ${JSON.stringify([{ ...PASEO, id: 'w-londres-prueba' }])};\n`);
 writeFileSync(join(dir, 'rota.js'), 'export const PASEOS = [ esto no es JavaScript ;\n');
 writeFileSync(join(dir, 'sinlista.js'), 'export const OTRA = 1;\n');
 
@@ -31,11 +31,13 @@ tiro = null; try { await pg('sinlista', dir); } catch (e) { tiro = e; }
 t(tiro && /PASEOS/.test(String(tiro.message)), 'un archivo que no exporta la lista PASEOS también tira un error claro', tiro && String(tiro.message));
 
 // rawOf: lo escrito a mano primero y lo generado después (así los ids de siempre conservan su orden)
-const hoy = await F.rawOf('paris');
-t(JSON.stringify(hoy.walks) === JSON.stringify(MANUALES.paris.walks), 'París, sin paseos generados: rawOf devuelve los paseos escritos a mano, como siempre', hoy.walks.length);
-const con = await F.rawOf('paris', { paseos: dir });
-t(con.walks.length === MANUALES.paris.walks.length + 1 && con.walks[con.walks.length - 1].id === 'w-paris-prueba' && con.walks[0].id === MANUALES.paris.walks[0].id,
+// (Londres: desde la v58.22 París y Roma ya no tienen paseos escritos a mano, los suyos son generados.)
+const hoy = await F.rawOf('londres');
+t(MANUALES.londres.walks.length === 8 && JSON.stringify(hoy.walks) === JSON.stringify(MANUALES.londres.walks), 'Londres, sin paseos generados: rawOf devuelve los paseos escritos a mano, como siempre', hoy.walks.length);
+const con = await F.rawOf('londres', { paseos: dir });
+t(con.walks.length === MANUALES.londres.walks.length + 1 && con.walks[con.walks.length - 1].id === 'w-londres-prueba' && con.walks[0].id === MANUALES.londres.walks[0].id,
   'con un archivo de paseos generados: van DESPUÉS de los escritos a mano', con.walks.map(w => w.id).slice(-2));
+t(MANUALES.paris.walks.length === 0 && MANUALES.roma.walks.length === 0, 'v58.22: París y Roma ya no tienen paseos escritos a mano (los 21 pasaron a generados, con el mismo id)', [MANUALES.paris.walks.length, MANUALES.roma.walks.length]);
 t(JSON.stringify(con.mano) === JSON.stringify(hoy.mano) && con.gen === hoy.gen, '…y los lugares de la ciudad no cambian');
 const sola = await F.rawOf('pruebaciudad', { paseos: dir });
 t(sola.mano.length === 0 && sola.gen.length === 0 && sola.walks.length === 1, 'una ciudad sin nada escrito a mano recibe igual sus paseos generados', [sola.mano.length, sola.gen.length, sola.walks.length]);
@@ -62,6 +64,28 @@ for (const c of CON) { PASEOS[c] = await F.paseosGenerados(c); REG[c] = JSON.par
 t(Object.entries(V5821).every(([c, n]) => (PASEOS[c] || []).length === n), 'v58.21: Atenas 3, Budapest 3, Dubrovnik 2, Florencia 4, Hallstatt 1, Oporto 3, Oslo 4 y Sevilla 3 paseos generados (23)', Object.fromEntries(CON.map(c => [c, PASEOS[c].length])));
 t(CON.every(c => REG[c].ciudad === c && eq(Object.keys(REG[c].paseos), PASEOS[c].map(p => p.id))), 'el registro de cada ciudad nombra exactamente los paseos de su archivo, en el mismo orden', CON.filter(c => !eq(Object.keys(REG[c].paseos), PASEOS[c].map(p => p.id))));
 const GENERADOS = new Set(CON.flatMap(c => PASEOS[c].map(p => p.id)));
+// v58.22: los 13 paseos de París y los 8 de Roma (de los 72 «de siempre», escritos a mano hasta la v58.21) se revisaron con el método nuevo. Conservan
+// su id y su orden —los viajes guardados apuntan a ellos— y lo declaran con deSiempre: true. Los ids de siempre son los de la base de la v58.7.
+const V587 = JSON.parse(readFileSync(new URL('tests/unit/fixtures/ids-v587.json', RAIZ), 'utf8'));
+const DE_SIEMPRE = { paris: ['w-sena', 'w-trocadero', 'w-montmartre', 'w-islas', 'w-pasajes', 'w-marais', 'w-puentes', 'w-latino', 'w-vendome', 'w-canal', 'w-champs', 'w-eje', 'w-coulee'],
+  roma: ['w-r-centro', 'w-r-antigua', 'w-r-trastevere', 'w-r-vaticano', 'w-r-villa', 'w-r-gianicolo', 'w-r-aventino', 'w-r-monti'] };
+t(Object.entries(DE_SIEMPRE).every(([c, ids]) => eq((PASEOS[c] || []).map(p => p.id), ids)), 'v58.22: París tiene sus 13 paseos de siempre y Roma sus 8, generados, con el mismo id y en el mismo orden',
+  Object.fromEntries(Object.keys(DE_SIEMPRE).map(c => [c, (PASEOS[c] || []).map(p => p.id)])));
+t(Object.entries(DE_SIEMPRE).every(([c, ids]) => eq(V587[c].filter(id => /^w-/.test(id)), ids)), '…que son exactamente los paseos de esas ciudades en la base de la v58.7 (ninguno se perdió ni cambió de lugar)',
+  Object.fromEntries(Object.keys(DE_SIEMPRE).map(c => [c, V587[c].filter(id => /^w-/.test(id))])));
+{
+  // deSiempre es lo único que deja pasar un id sin el nombre de la ciudad (controles.mjs): acá se cierra del todo. Lo lleva un paseo generado
+  // si y solo si su id ya era un paseo DE ESA MISMA CIUDAD en la base de la v58.7 (no alcanza con que el id exista en otra ciudad).
+  const malDeSiempre = porCiudad => Object.entries(porCiudad).flatMap(([c, ps]) => { const deBase = new Set((V587[c] || []).filter(id => /^w-/.test(id)));
+    return ps.filter(p => (p.deSiempre === true) !== deBase.has(p.id) || ('deSiempre' in p && p.deSiempre !== true)).map(p => c + ':' + p.id); });
+  const real = Object.fromEntries(CON.map(c => [c, PASEOS[c]])), mal = malDeSiempre(real);
+  t(mal.length === 0 && CON.flatMap(c => PASEOS[c]).filter(p => p.deSiempre === true).length === 21, 'deSiempre: true lo llevan los 21 paseos generados cuyo id ya era un paseo de su misma ciudad en la v58.7, y ningún otro', mal);
+  // roturas a propósito: un paseo de Oslo con un id viejo de Londres, uno nuevo de París que se declara «de siempre», uno de siempre que no lo declara, y un valor que no es true
+  const rota = f => { const x = JSON.parse(JSON.stringify(real)); f(x); return malDeSiempre(x); };
+  t(eq(rota(x => { x.oslo[0].id = 'w-l-hyde'; x.oslo[0].deSiempre = true; }), ['oslo:w-l-hyde']), '…un paseo de otra ciudad no puede usar un id de siempre ajeno (Oslo con «w-l-hyde», que es de Londres)', rota(x => { x.oslo[0].id = 'w-l-hyde'; x.oslo[0].deSiempre = true; }));
+  t(eq(rota(x => { x.paris.push({ id: 'w-paris-nuevo', deSiempre: true }); }), ['paris:w-paris-nuevo']), '…un paseo nuevo no puede declararse «de siempre»', rota(x => { x.paris.push({ id: 'w-paris-nuevo', deSiempre: true }); }));
+  t(eq(rota(x => { delete x.roma[0].deSiempre; }), ['roma:' + real.roma[0].id]) && eq(rota(x => { x.roma[1].deSiempre = 'si'; }), ['roma:' + real.roma[1].id]), '…y uno de siempre tiene que declararlo, con true', [rota(x => { delete x.roma[0].deSiempre; }), rota(x => { x.roma[1].deSiempre = 'si'; })]);
+}
 
 // --- cuentas propias de esta prueba (no las del generador): largo por la fórmula del círculo máximo y minutos por la fórmula del diseño
 const RAD = Math.PI / 180;
@@ -70,7 +94,7 @@ const largoKm = pts => pts.slice(1).reduce((s, p, i) => s + hav(pts[i], p), 0);
 const minutosDe = (km, wf) => Math.max(10, Math.round(km / 2.3 * 60 * wf / 5) * 5);   // 2,3 km/h por el factor de cuestas, de a 5 y nunca menos de 10
 const esPunto = p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
 const mismo = (a, b) => a[0] === b[0] && a[1] === b[1];
-const TEXTOS = ['id', 'name', 'desc', 'tip', 'desde', 'hasta'], CAMPOS = [...TEXTOS, 'km', 'visit', 'fuentes', 'path', 'traza', 'wiki', 'dir'];
+const TEXTOS = ['id', 'name', 'desc', 'tip', 'desde', 'hasta'], CAMPOS = [...TEXTOS, 'km', 'visit', 'fuentes', 'path', 'traza', 'wiki', 'dir', 'deSiempre'];
 
 // revisar(paseo, entorno) → lista de problemas (vacía si está bien). entorno: { ciudad, wf, reg, otros, idsUsados }
 //   reg: lo que el registro de controles guarda de ese paseo · otros: los paseos anteriores de su ciudad · idsUsados: todos los demás ids del catálogo
@@ -126,7 +150,7 @@ const FUENTE = { osm: 'OpenStreetMap', wikidata: 'Wikidata', wikivoyage: 'Wikivo
 function contraDefinicion(p, def, reg) {
   if (!def) return ['definición: el paseo no tiene definición en scripts/paseos/definiciones'];
   const m = [], nada = v => (v == null ? null : v);
-  const escrito = { name: def.nombre, desc: def.desc, tip: def.tip, desde: def.desde, hasta: def.hasta, dir: def.dir, wiki: def.wiki ? String(def.wiki).trim().replace(/ /g, '_') : null };
+  const escrito = { name: def.nombre, desc: def.desc, tip: def.tip, desde: def.desde, hasta: def.hasta, dir: def.dir, deSiempre: def.deSiempre, wiki: def.wiki ? String(def.wiki).trim().replace(/ /g, '_') : null };
   for (const [k, v] of Object.entries(escrito)) if (nada(p[k]) !== nada(v)) m.push(`definición: «${k}» no es lo que dice la definición (se cambia la definición y se genera de nuevo)`);
   if (!reg || !Array.isArray(reg.hechos) || !reg.hechos.length) { m.push('hechos: el registro no guarda los hechos del paseo'); return m; }
   if (!eq(reg.anclas.map(a => a.ref), def.anclas)) m.push('definición: las anclas del registro no son las de la definición');
@@ -144,7 +168,7 @@ t(CON.every(c => eq(DEFS[c].map(d => d.id).filter(id => !(id in (REG[c].descarta
   'los paseos de cada ciudad son los de su definición, en el mismo orden (menos los descartados, que el registro nombra)', CON.filter(c => !eq(DEFS[c].map(d => d.id).filter(id => !(id in (REG[c].descartados || {}))), PASEOS[c].map(p => p.id))));
 {
   const mal = CON.flatMap(c => PASEOS[c].map(p => [p.id, contraDefinicion(p, defDe(c, p.id), REG[c].paseos[p.id])])).filter(x => x[1].length);
-  t(mal.length === 0, `los ${GENERADOS.size} paseos generados dicen lo que dice su definición (nombre, textos, puntas, sentido, Wikipedia, anclas, lugares y hechos) y nombran las fuentes que citan sus hechos`, mal.slice(0, 6));
+  t(mal.length === 0, `los ${GENERADOS.size} paseos generados dicen lo que dice su definición (nombre, textos, puntas, sentido, id de siempre, Wikipedia, anclas, lugares y hechos) y nombran las fuentes que citan sus hechos`, mal.slice(0, 6));
 }
 {
   const c = 'oslo', id = 'w-oslo-akerselva', real = PASEOS.oslo.find(p => p.id === id);
@@ -231,9 +255,15 @@ for (const c of CON) for (const p of PASEOS[c]) {
 t(armadoMal.length === 0, 'cada paseo generado queda armado como un paseo de su ciudad: con su traza, su resumen, sus textos, su principio y su final, y sin entrada', armadoMal);
 const todosLosPaseos = CITIES.filter(c => c.ready).flatMap(c => D.cityItems(c.id).filter(i => i.cat === 'paseo'));
 const viejos = todosLosPaseos.filter(i => !GENERADOS.has(i.id));
-t(viejos.length === 72, 'los paseos escritos a mano siguen siendo 72', viejos.length);
-t(viejos.every(i => !('traza' in i) && !('desde' in i) && !('fuentes' in i)), 'y ninguno de los 72 trae traza, principio, final ni fuentes: se dibujan y se piden como siempre', viejos.filter(i => 'traza' in i || 'desde' in i || 'fuentes' in i).map(i => i.id));
-t(todosLosPaseos.length === 72 + GENERADOS.size && GENERADOS.size >= 23, `en total, ${todosLosPaseos.length} paseos: los 72 de siempre y ${GENERADOS.size} generados`, [todosLosPaseos.length, GENERADOS.size]);
+// Hasta la v58.21 eran 72; en la v58.22 París (13) y Roma (8) pasaron a generados: quedan 51 escritos a mano, en 9 ciudades.
+t(viejos.length === 51, 'los paseos escritos a mano son 51 (los 72 de siempre menos los 21 de París y Roma, que ahora son generados)', viejos.length);
+t(eq([...new Set(viejos.map(i => i.city))].sort(), ['barcelona', 'berlin', 'lisboa', 'londres', 'madrid', 'munich', 'praga', 'venecia', 'viena']), 'y son de las 9 ciudades que todavía no se revisaron', [...new Set(viejos.map(i => i.city))].sort());
+t(viejos.every(i => !('traza' in i) && !('desde' in i) && !('fuentes' in i) && !('deSiempre' in i)), 'ninguno de los 51 trae traza, principio, final ni fuentes: se dibujan y se piden como siempre', viejos.filter(i => 'traza' in i || 'desde' in i || 'fuentes' in i || 'deSiempre' in i).map(i => i.id));
+t(todosLosPaseos.length === 51 + GENERADOS.size && GENERADOS.size >= 44, `en total, ${todosLosPaseos.length} paseos: 51 escritos a mano y ${GENERADOS.size} generados`, [todosLosPaseos.length, GENERADOS.size]);
+{
+  const ids = new Set(todosLosPaseos.map(i => i.id)), deBase = Object.values(V587).flat().filter(id => /^w-/.test(id));
+  t(deBase.length === 72 && deBase.every(id => ids.has(id)) && todosLosPaseos.length === ids.size, 'los 72 paseos de siempre siguen estando, cada uno una sola vez', [deBase.length, deBase.filter(id => !ids.has(id)), todosLosPaseos.length - ids.size]);
+}
 
 // --- el archivo de cada ciudad que se publica (docs/ciudades/<id>.<huella>.js) trae sus paseos
 const publicados = readdirSync(new URL('docs/ciudades/', RAIZ)), sinPublicar = [];
@@ -264,7 +294,12 @@ const armar = (ciudad, paseo) => {
 const cargaMax = r => { const m = {}; for (const a of r.assign) m[a.day] = (m[a.day] || 0) + D.BY_ID[a.id].visit + 15; return Math.max(0, ...Object.values(m)); };
 const poner = (ciudad, assign) => { for (const k of Object.keys(SG)) delete SG[k];
   Object.assign(SG, { ...freshState(), onboarded: true, trip: { city: ciudad, days: 3, start: DIAS[0], legs: [{ id: 'L1', city: ciudad, start: DIAS[0], end: DIAS[2], hotel: null }] }, assign }); trip.syncTrip(); return SG; };
-for (const ciudad of ['oslo', 'oporto', 'budapest']) {
+// v58.22: también París y Roma, cuyos paseos de siempre ahora traen su recorrido guardado. Un viaje guardado apunta al paseo por su id (w-sena, w-r-centro);
+// los tramos («…#a-b») y el sentido inverso («…~inv») los arma el planificador cada vez, sobre el resumen nuevo: acá se comprueba que cada uno se dibuja
+// con la parte de la traza que le toca (sus puntas quedan donde empieza y termina ese tramo).
+const { trazaCoords } = await import('../../src/lib/traza.js');
+const lejosM = (lngLat, lat, lng) => hav([lngLat[1], lngLat[0]], [lat, lng]) * 1000;
+for (const ciudad of ['oslo', 'oporto', 'budapest', 'paris', 'roma']) {
   const sin = armar(ciudad, 0), con = armar(ciudad, 1);
   const usados = con.r.assign.map(a => a.id), nuevos = usados.filter(id => GENERADOS.has(id));
   t(!sin.r.assign.some(a => GENERADOS.has(a.id)) && sin.r.assign.length >= 6, `${ciudad}: (control) sin pedir paseos el armado no pone ninguno y arma lo de siempre`, sin.r.assign.length);
@@ -272,13 +307,17 @@ for (const ciudad of ['oslo', 'oporto', 'budapest']) {
   t(nuevos.length >= 1 && nuevos.length <= 3, `${ciudad}: …que incluye al menos un paseo nuevo, y no más de uno por día (${nuevos.join(', ')})`, nuevos);
   t(cargaMax(con.r) <= Math.max(TOPE, cargaMax(sin.r)), `${ciudad}: ningún día queda más cargado que el tope del ritmo (${TOPE} min) ni que el día más cargado sin paseos`, [cargaMax(con.r), cargaMax(sin.r)]);
   // cada día, ordenado y simulado como lo hace la app: las visitas no se pisan, nada termina después del cierre y el paseo está en el recorrido
-  const S = poner(ciudad, con.r.assign.map((x, i) => ({ uid: 'u' + i, id: x.id, day: x.day }))), malos = [], caminados = new Set();
+  const S = poner(ciudad, con.r.assign.map((x, i) => ({ uid: 'u' + i, id: x.id, day: x.day }))), malos = [], caminados = new Set(), malDibujo = [], formas = new Set();
   for (let d = 0; d < 3; d++) {
     const ids = con.r.assign.filter(x => x.day === d).map(x => x.id); if (!ids.length) continue;
     const ctx = opt.makeCtx(S, d), sim = opt.simulate(opt.orderDay(ids, ctx), ctx);
     sim.steps.forEach((s, k) => {
       const ant = sim.steps[k - 1], base = String(s.it.id).split(/[~#]/)[0];
-      if (GENERADOS.has(base)) caminados.add(base);
+      if (GENERADOS.has(base)) {
+        caminados.add(base); formas.add(/#/.test(s.it.id) ? 'tramo' : /~inv$/.test(s.it.id) ? 'inverso' : 'entero');
+        const co = trazaCoords(s.it, D.BY_ID), fin = s.it.end || {};
+        if (!co || co.length < 2 || lejosM(co[0], s.it.lat, s.it.lng) > 120 || lejosM(co[co.length - 1], fin.lat, fin.lng) > 120) malDibujo.push(s.it.id);
+      }
       if (ant && s.start < ant.end) malos.push(`día ${d + 1}: ${s.it.id} empieza antes de que termine ${ant.it.id}`);
       if (s.lateClose) malos.push(`día ${d + 1}: ${s.it.id} termina después del cierre`);
       if (!(s.end > s.start)) malos.push(`día ${d + 1}: ${s.it.id} sin duración`);
@@ -286,6 +325,7 @@ for (const ciudad of ['oslo', 'oporto', 'budapest']) {
   }
   t(malos.length === 0, `${ciudad}: los tres días son posibles (sin pisarse y dentro del horario)`, malos.slice(0, 3));
   t(nuevos.every(id => caminados.has(id)), `${ciudad}: y cada paseo nuevo está en el recorrido de su día`, nuevos.filter(id => !caminados.has(id)));
+  t(malDibujo.length === 0, `${ciudad}: cada paseo del recorrido (${[...formas].sort().join(', ')}) se dibuja con la parte de su traza que le toca`, malDibujo);
   t(con.ms < 4000 && sin.ms < 4000, `${ciudad}: el armado no se pasa de tiempo (con paseos ${con.ms} ms, sin paseos ${sin.ms} ms; presupuesto 1500)`, [con.ms, sin.ms]);
 }
 // ---------- sin pedir paseos, sacarlos de la búsqueda no cambia el itinerario ----------
@@ -305,7 +345,9 @@ for (const ciudad of ['oslo', 'oporto', 'budapest']) {
   const uno = con.assign[0].id, sinUno = correr([uno]);
   t(!sinUno.assign.some(a => a.id === uno) && reparto(sinUno) !== reparto(con), '(control) excluir un lugar de verdad sí cambia el itinerario: la comparación ve las diferencias', uno);
   t(eq(paseosFueraDelArmado({ ...perDay, paseo: 1 }, D.cityItems('hallstatt')), []), 'con paseos pedidos no queda ninguno fuera');
-  t(eq(paseosFueraDelArmado(perDay, D.cityItems('roma')), []) && D.cityItems('roma').some(i => i.cat === 'paseo'), 'en Roma (paseos escritos a mano) no se saca ninguno: arma igual que ayer');
+  t(eq(paseosFueraDelArmado(perDay, D.cityItems('londres')), []) && D.cityItems('londres').some(i => i.cat === 'paseo'), 'en Londres (paseos escritos a mano) no se saca ninguno: arma igual que ayer');
+  for (const c of ['paris', 'roma']) t(eq(paseosFueraDelArmado(perDay, D.cityItems(c)), []) && D.cityItems(c).filter(i => i.cat === 'paseo' && i.traza && i.deSiempre === true).length === DE_SIEMPRE[c].length,
+    `en ${c} (paseos de siempre, revisados: traen traza y deSiempre) tampoco se saca ninguno: arma con los mismos paseos a la vista que ayer`, paseosFueraDelArmado(perDay, D.cityItems(c)));
 }
 D.setCityData('paris');
 

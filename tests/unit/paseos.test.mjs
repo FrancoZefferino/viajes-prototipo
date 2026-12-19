@@ -52,16 +52,32 @@ t(grupos >= 80, `58.1: (control) se revisaron ${grupos} grupos de lugares pegado
 t(malos.length === 0, `58.1: en todos esos grupos el orden es el recorrido más corto (${malos.length} fuera de orden)`, malos.slice(0, 6));
 t(mejoraMax > 0.9, `58.1: el caso más enredado antes (${mejorEn}) ahorra más de 900 m frente al orden «de más lejos a más cerca»`, mejoraMax.toFixed(3));
 
-// ---- caso puntual de París: «Le Marais» con sus lugares cercanos (el orden viejo daba 2,90 km; el mejor, 1,87 km)
+// ---- casos puntuales de París
+// Hasta la v58.21 el caso era «Le Marais» con su recorrido dibujado a mano: 7 lugares pegados al arranque, 1,87 km en vez de 2,90 km.
+// En la v58.22 los paseos de París se revisaron y traen el recorrido real: «Le Marais» arranca en la Place de l'Hôtel de Ville y ahora le quedan
+// 8 lugares pegados al arranque, uno más que el tope del motor (MAX_TIDY = 7 en optimizer.js, que no se toca sin el OK de Franco). El caso puntual
+// pasa a «De la Concorde a la Ópera por la Place Vendôme» (6 pegados al arranque) y lo de «Le Marais» queda anotado tal cual es, para que salte el día que el motor cambie.
 D.setCityData('paris');
+const pegadosAntes = w => {
+  const cerca = D.cityItems('paris').filter(p => ONWAY.includes(p.cat) && !p.virtual && !p.end && projectOnPath(w.path, p).dist <= 0.6);
+  const ch = opt.makeBlocks([w.id, ...cerca.map(p => p.id)], {}).find(b => b.some(id => id === w.id || (BY_ID[id] && BY_ID[id].parent === w.id)));
+  const iT = ch.findIndex(isTour), antes = ch.slice(0, iT).map(id => BY_ID[id]), P = pt(w.path[0]);
+  const lejosACerca = [...antes].sort((x, y) => hop(y, P) - hop(x, P));
+  let mejor = Infinity; if (antes.length <= 8) for (const o of perms(antes)) mejor = Math.min(mejor, lenIn(o, P));
+  return { cerca, ch, iT, antes, largo: lenIn(antes, P), viejo: lenIn(lejosACerca, P), mejor };
+};
+const vendome = D.cityItems('paris').find(i => i.id === 'w-vendome');
+t(!!vendome && vendome.cat === 'paseo' && vendome.name.includes('Place Vendôme'), '58.1: (control) existe el paseo «De la Concorde a la Ópera por la Place Vendôme» en París', vendome && vendome.name);
+const V = pegadosAntes(vendome);
+t(V.antes.length === 6, '58.1: «De la Concorde a la Ópera por la Place Vendôme» tiene 6 lugares pegados al arranque, que se visitan antes del paseo', V.antes.map(x => x.name));
+t(V.largo < 2.06 && Math.abs(V.largo - V.mejor) < 1e-9, `58.1: y se recorren en 2,04 km, que es el orden más corto: ${V.largo.toFixed(2)} km`, [V.largo, V.mejor]);
+t(V.viejo - V.largo > 0.7, `58.1: «de más lejos a más cerca» serían 2,77 km: se ahorran más de 700 m (${V.viejo.toFixed(2)} km)`, V.viejo);
+
 const marais = D.cityItems('paris').find(i => i.cat === 'paseo' && i.name.startsWith('Le Marais'));
 t(!!marais, '58.1: (control) existe el paseo «Le Marais» en París');
-const cerca = D.cityItems('paris').filter(p => ONWAY.includes(p.cat) && !p.virtual && !p.end && projectOnPath(marais.path, p).dist <= 0.6);
-const ch = opt.makeBlocks([marais.id, ...cerca.map(p => p.id)], {}).find(b => b.some(id => id === marais.id || (BY_ID[id] && BY_ID[id].parent === marais.id)));
-const iT = ch.findIndex(isTour), antes = ch.slice(0, iT).map(id => BY_ID[id]);
-t(antes.length === 7, '58.1: «Le Marais» tiene 7 lugares pegados al arranque, que se visitan antes del paseo', antes.map(x => x.name));
-const largo = lenIn(antes, pt(marais.path[0]));
-t(largo < 1.9, `58.1: y se recorren en 1,87 km (no 2,90 km): ${largo.toFixed(2)} km`, largo);
+const { cerca, ch, iT, antes, largo, viejo, mejor } = pegadosAntes(marais);
+t(antes.length === 8, '58.22: «Le Marais» tiene ahora 8 lugares pegados al arranque (uno más que el tope del motor)', antes.map(x => x.name));
+t(Math.abs(largo - viejo) < 1e-9 && largo - mejor > 1, `58.22: (límite conocido del motor, no es lo deseable) con 8 pegados quedan «de más lejos a más cerca»: ${largo.toFixed(2)} km, y el orden más corto son ${mejor.toFixed(2)} km`, [largo, viejo, mejor]);
 
 // ---- lo demás de la cadena no cambia: sigue siendo [pegados antes…, tramos con paradas en el camino por orden de recorrido…, pegados después…]
 const medio = ch.slice(iT).filter(id => !isTour(id));

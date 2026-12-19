@@ -402,6 +402,11 @@ export const WV_TITULOS = {
   sevilla: { es: ['Sevilla'], en: ['Seville'] },
   oporto: { es: ['Oporto'], en: ['Porto'] },
   dubrovnik: { es: ['Dubrovnik'], en: ['Dubrovnik'] },
+  // v58.22 · las dos primeras ciudades «de siempre» que se revisan con el método nuevo: la ciudad y los distritos por donde van sus paseos
+  paris: { es: ['París'], en: ['Paris', 'Paris/1st arrondissement', 'Paris/2nd arrondissement', 'Paris/3rd arrondissement', 'Paris/4th arrondissement', 'Paris/5th arrondissement',
+    'Paris/6th arrondissement', 'Paris/7th arrondissement', 'Paris/8th arrondissement', 'Paris/9th arrondissement', 'Paris/10th arrondissement', 'Paris/11th arrondissement',
+    'Paris/12th arrondissement', 'Paris/16th arrondissement', 'Paris/18th arrondissement'] },
+  roma: { es: ['Roma'], en: ['Rome', 'Rome/Old Rome', 'Rome/Modern Centre', 'Rome/Colosseo', 'Rome/Vatican', 'Rome/Trastevere', 'Rome/Aventino-Testaccio', 'Rome/North Centre', 'Rome/Esquilino-San Giovanni'] },
 };
 export function urlWikivoyage(idioma, titulo) {
   if (idioma !== 'es' && idioma !== 'en') throw new Error('Wikivoyage: solo en español (es) o en inglés (en)');

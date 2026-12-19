@@ -187,6 +187,13 @@ t(aviso(con(null, c => { c.otros = [{ id: 'w-juguete-otro', traza: linea([[420, 
 t(falla(con(null, c => { c.otros = [{ id: 'w-juguete-corto', traza: linea([[300, 0], [700, 0]]) }]; }), /w-juguete-corto/), 'control · otro paseo corto queda entero adentro de este (31 % de este, 100 % del otro): falla, la superposición se mira desde los dos');
 t(falla(con(p => { p.fuentes = ['Komoot']; }), /fuentes/i) && con(p => { p.fuentes = []; }).fallas.length === 0, 'control · «fuentes» solo admite las referencias abiertas (Wikivoyage, Wikidata); vacía vale: el recorrido siempre nombra a OpenStreetMap');
 t(falla(con(p => { p.id = 'w-otra-puerto'; }), /id/i) && falla(con(p => { p.id = 'w-juguete-Puerto!'; }), /id/i) && falla(con(null, c => { c.idsUsados = new Set(['w-juguete-puerto']); }), /id/i), 'control · id de otra ciudad, con caracteres raros o repetido: falla');
+// v58.22 · un paseo «de siempre» (uno de los 72 escritos a mano, vuelto a hacer con este método) conserva su id publicado, que no lleva el nombre de la ciudad
+t(falla(con(p => { p.id = 'w-sena'; }), /id «w-sena»/), 'control · un id sin el nombre de la ciudad falla si el paseo no se declara «de siempre»');
+t(con(p => { p.id = 'w-sena'; p.deSiempre = true; }).fallas.length === 0 && con(p => { p.id = 'w-r-centro'; p.deSiempre = true; }).fallas.length === 0,
+  'control · un paseo «de siempre» (deSiempre: true) conserva su id viejo (w-sena, w-r-centro)', con(p => { p.id = 'w-sena'; p.deSiempre = true; }).fallas);
+t(falla(con(p => { p.id = 'w-Sena!'; p.deSiempre = true; }), /id «/) && falla(con(p => { p.id = 'sena'; p.deSiempre = true; }), /id «/) && falla(con(p => { p.deSiempre = 'sí'; }), /deSiempre/) && falla(con(p => { p.deSiempre = false; }), /deSiempre/),
+  '…pero igual tiene que ser w-<nombre> con minúsculas, números y guiones, y deSiempre solo puede valer true (si no, no va)');
+t(falla(con(p => { p.id = 'w-sena'; p.deSiempre = true; }, c => { c.idsUsados = new Set(['w-sena']); }), /repetido/), '…y tampoco se puede repetir');
 t(falla(con(null, c => { c.ruta = { code: 'NoRoute', distance: 0 }; }), /servicio|trazado/i) && falla(con(null, c => { c.ruta.distance *= 1.06; }), /servicio|trazado/i), 'control · el servicio no contestó «Ok», o la traza mide 6 % distinto de lo que informó: falla');
 t(falla(con(p => { p.wiki = 'Inventada'; }), /wiki/i) && con(p => { p.wiki = 'Toy_Square'; }).fallas.length === 0, 'control · «wiki» tiene que figurar en los datos bajados (con espacios o guiones bajos)');
 t(falla(con(p => { p.km = 2.4; }), /km/i) && falla(con(p => { p.visit = 90; }), /minutos|visit/i), 'control · km o minutos que no salen de la traza y de la fórmula: falla');
@@ -233,6 +240,10 @@ const { wiki: _w, ...DEFsinWiki } = DEF, sw = ap(DEFsinWiki);
 t(sw.paseo && sw.paseo.wiki === null && JSON.stringify(Object.keys(sw.paseo)) === JSON.stringify(Object.keys(ap(DEF).paseo)), 'armarPaseo: sin «wiki» el paseo lleva wiki: null (la misma forma que los demás)', sw.paseo ? Object.keys(sw.paseo) : sw.fallas);
 const TIPDIR = 'Empezá por el puerto: el mirador queda para el final.', cd = ap({ ...DEF, tip: TIPDIR, dir: 'rec' });
 t(cd.paseo && cd.paseo.dir === 'rec' && Object.keys(cd.paseo).join() === 'id,name,wiki,km,visit,desc,tip,desde,hasta,dir,fuentes,path,traza' && !ap({ ...DEF, tip: TIPDIR }).paseo, 'armarPaseo: «dir» va después de las puntas; el mismo consejo sin «dir» se descarta', cd.paseo ? Object.keys(cd.paseo) : cd.fallas);
+const ds = ap({ ...DEF, id: 'w-puerto', deSiempre: true }), dsd = ap({ ...DEF, id: 'w-puerto', deSiempre: true, tip: TIPDIR, dir: 'rec' });
+t(ds.paseo && ds.paseo.id === 'w-puerto' && ds.paseo.deSiempre === true && Object.keys(ds.paseo).join() === 'id,name,wiki,km,visit,desc,tip,desde,hasta,deSiempre,fuentes,path,traza'
+  && dsd.paseo && Object.keys(dsd.paseo).join() === 'id,name,wiki,km,visit,desc,tip,desde,hasta,dir,deSiempre,fuentes,path,traza' && !ap({ ...DEF, id: 'w-puerto' }).paseo && !('deSiempre' in ap(DEF).paseo),
+  'armarPaseo: un paseo «de siempre» conserva su id y lleva deSiempre: true (después de las puntas y del sentido); sin declararlo, ese id se descarta', ds.paseo ? Object.keys(ds.paseo) : ds.fallas);
 const movida = { ...rutaOk, puntos: rutaOk.puntos.map((q, i) => (i === 1 ? [q[0] + 0.0005, q[1]] : q)) };
 t(/trazado viejo/i.test(GEN.armarPaseo(DEF, { ruta: movida, datos, ciudad: { id: 'juguete', walkFactor: 1 } }).fallas.join(' ')), 'armarPaseo: si un ancla cambió de lugar desde que se pidió el recorrido, el trazado es viejo', GEN.armarPaseo(DEF, { ruta: movida, datos, ciudad: { id: 'juguete', walkFactor: 1 } }).fallas);
 t(GEN.fuenteDe('wikivoyage:es:Juguete/Centro', datos) === 'Wikivoyage' && GEN.fuenteDe('wikivoyage:es:Otra', datos) === null && GEN.fuenteDe('wikivoyage:en:Juguete', datos) === null && GEN.fuenteDe('osm:w2', datos) === 'OpenStreetMap' && GEN.fuenteDe('wikidata:Q1', datos) === 'Wikidata' && GEN.fuenteDe('komoot:1', datos) === null,
@@ -313,6 +324,8 @@ if (!D.__falta && hay('overpassPaseos') && hay('rutasPendientes')) {
   t(art && art.idioma === 'en' && art.titulo === 'Oslo' && art.revid === 77 && art.fecha === '2026-11-02T10:00:00Z' && art.url === 'https://en.wikivoyage.org/wiki/Oslo' && /CC BY-SA/.test(art.licencia) && art.texto === 'Texto del artículo', 'articuloWv: guarda el título, la revisión, la fecha, la dirección, la licencia y el texto', art);
   t(D.articuloWv({ query: { pages: [{ title: 'Nada', missing: true }] } }, 'en', 'Nada') === null && D.articuloWv({}, 'en', 'x') === null, '…y null si el artículo no existe');
   t(['oslo', 'hallstatt', 'amsterdam', 'estambul', 'florencia', 'budapest', 'atenas', 'sevilla', 'oporto', 'dubrovnik'].every(c => D.WV_TITULOS[c] && D.WV_TITULOS[c].es.length >= 1 && D.WV_TITULOS[c].en.length >= 1), 'WV_TITULOS: las 10 ciudades tienen su artículo en español y en inglés');
+  t(['paris', 'roma'].every(c => D.WV_TITULOS[c] && D.WV_TITULOS[c].es.length === 1 && D.WV_TITULOS[c].en.length >= 9 && D.WV_TITULOS[c].en.every(x => x === D.WV_TITULOS[c].en[0] || x.startsWith(D.WV_TITULOS[c].en[0] + '/'))),
+    'WV_TITULOS (v58.22): París y Roma piden el artículo de la ciudad y los de los distritos por donde van sus paseos');
 
   const ur = D.urlRuta([[59.9109, 10.7505], [59.91722, 10.7275001]]);
   t(ur === 'https://routing.openstreetmap.de/routed-foot/route/v1/driving/10.7505,59.9109;10.7275,59.91722?overview=full&geometries=geojson', 'urlRuta: el servicio de rutas a pie de OpenStreetMap, con los puntos en orden longitud,latitud (el mismo pedido que hace la app)', ur);
