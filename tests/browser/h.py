@@ -56,6 +56,22 @@ def setup(pg, city='roma', s='2027-01-19', e='2027-01-25', assign=None, hotel=No
 def browser(p):
     return p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
 
+# v58.21: elegir las fechas de un viaje en el calendario abierto. Hasta acá cada prueba tocaba «el día elegible número i» y «el número j» del mes mostrado
+# ('.cd:not(.past):not(.empty)' con nth(i) y nth(j)). Del 19 en adelante el mes ya no tiene 14 días elegibles y la prueba se cortaba esperando un día que
+# no existe (pasó el 19/12/2026 con t14 y t21; las que tocan el número 12 se cortaban desde el 20, y así). Ahora se cuenta igual, pero la cuenta sigue en el
+# mes siguiente, al que se pasa con la flecha, como haría una persona. Mientras el mes alcanza, toca exactamente los mismos días que antes.
+# mismo_mes=True: los dos días tienen que quedar a la vista en el mismo mes (para mirar el rango pintado); si el mes mostrado no alcanza, se eligen en el siguiente.
+CAL_DIAS = '.cd:not(.past):not(.empty)'
+def elegir_fechas(pg, i, j, mismo_mes=False):
+    def siguiente(): pg.click('.calnav button[aria-label="Mes siguiente"]'); pg.wait_for_timeout(150)
+    if mismo_mes and pg.locator(CAL_DIAS).count() <= j: siguiente()
+    antes = 0   # días elegibles de los meses que ya quedaron atrás
+    for k in (i, j):
+        for _ in range(3):
+            n = pg.locator(CAL_DIAS).count()
+            if k - antes < n: break
+            antes += n; siguiente()
+        pg.locator(CAL_DIAS).nth(k - antes).click()
 def pick_city(pg, nombre, pais):
     """v58.16: el selector nuevo empieza por «Todos los países» (y los destacados): se toca el país y después la ciudad
     (si ya está abierta la pantalla de un país, se toca la ciudad). Sirve igual para un viaje nuevo, para sumar una ciudad y para explorar."""

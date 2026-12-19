@@ -233,8 +233,8 @@ with sync_playwright() as p:
             pg.evaluate("App.calPick('2027-03-10'); App.calPick('2027-03-11')"); pg.wait_for_timeout(200)
             chk(txt(pg, '.calsum') == '2 días · 1 noche', f'{tag}: «2 días · 1 noche» (noche en singular)', txt(pg, '.calsum'))
             chk(sin_desborde(pg), f'{tag}: sin desborde horizontal')
-            # calendario del mes de hoy: las fechas elegidas en otro mes no se ven, pero el rango del mes de hoy se pinta
-            pg.evaluate("(() => { const d = [...document.querySelectorAll('.cd:not(.past):not(.empty)')]; d[2].click(); d[5].click(); })()"); pg.wait_for_timeout(250)
+            # calendario del mes de hoy (o del siguiente, si a este le quedan menos de 6 días): las fechas elegidas en otro mes no se ven, pero el rango de este mes se pinta
+            elegir_fechas(pg, 2, 5, mismo_mes=True); pg.wait_for_timeout(250)
             rg = pg.evaluate("({ edge: document.querySelectorAll('.cd.edge').length, in: document.querySelectorAll('.cd.in').length })")
             chk(rg['edge'] == 2 and rg['in'] >= 4, f'{tag}: el rango elegido se ve resaltado en el calendario (2 extremos y el medio)', rg)
             if mobile: pg.screenshot(path='/tmp/h8/v5816_fechas_390.png')

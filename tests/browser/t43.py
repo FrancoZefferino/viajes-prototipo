@@ -232,7 +232,7 @@ with sync_playwright() as p:
         """Elegir Roma (Italia) → fechas → «Empezar el viaje». Con wizard=True se parte desde «Generar itinerario inteligente»."""
         pg.evaluate("App.planTrip(true)" if wizard else "App.planTrip()"); pg.wait_for_timeout(500)
         pick_city(pg, 'Roma', 'Italia'); pg.wait_for_timeout(300)
-        DAYS = pg.locator('.cd:not(.past):not(.empty)'); DAYS.nth(9).click(); pg.locator('.cd:not(.past):not(.empty)').nth(12).click()
+        elegir_fechas(pg, 9, 12)
         pg.click('text=Confirmar fechas'); pg.wait_for_timeout(300)
         pg.click('text=Empezar el viaje'); pg.wait_for_timeout(1100)
 

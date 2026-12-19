@@ -233,7 +233,7 @@ with sync_playwright() as p:
                 pg.mouse.click(c[0], c[1]); pg.wait_for_timeout(500)   # tocar el título (o el fondo del recuadro) hace lo mismo, como desde la v32.1
                 chk(modal_open(pg) and '¿A dónde viajás?' in sheet_text(pg), f'{tag}: …y tocar el título del recuadro también lo abre', sheet_text(pg)[:80])
                 pick_city(pg, 'Roma', 'Italia'); pg.wait_for_timeout(300)
-                DAYS = pg.locator('.cd:not(.past):not(.empty)'); DAYS.nth(9).click(); pg.locator('.cd:not(.past):not(.empty)').nth(12).click()
+                elegir_fechas(pg, 9, 12)
                 pg.click('text=Confirmar fechas'); pg.wait_for_timeout(300)
                 pg.click('text=Empezar el viaje'); pg.wait_for_timeout(1200)
                 chk(pg.evaluate("document.querySelector('.app').classList.contains('scr-home')") and not modal_open(pg), f'{tag}: al terminar de elegir ciudades y fechas la app queda en Inicio (no en el mapa ni en el armado)', pg.evaluate("document.querySelector('.app').className"))
