@@ -7,6 +7,7 @@ Habla Franco, casi siempre desde el celular: respuestas cortas, en español riop
 ## Al empezar un hilo
 Usá la habilidad `belanco-retomar`: deja el entorno listo y resume dónde estamos. El estado, los planes y los informes viven en el
 Proyecto de Claude («APP para viajes», carpeta `claude/`), no en el repositorio y nunca en `docs/` (eso se publica).
+Única excepción: el estado del trabajo de paseos a pie está además en `scripts/paseos/LEEME.md` (sección 14), para poder retomarlo aunque el hilo no llegue al Proyecto.
 
 ## Comandos
 - Entorno de un hilo nuevo: `bash scripts/dev/preparar-entorno.sh`

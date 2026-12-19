@@ -610,8 +610,8 @@ Esta sección alcanza para seguir el trabajo de paseos **sin la conversación an
 - **Lo crudo:** rama `importador-datos`, commit `0ba989f`. Tiene `raw/<ciudad>.wd.json` de las 250 ciudades; `raw/paseos/<ciudad>.osm.json`
   y `.wv.json` de 12 (las 10 con paseos generados, Ámsterdam y Estambul); y `raw/paseos/<ciudad>.rutas.json` de las 10 con paseos generados.
 - **En curso:** nada. No hay ninguna tanda empezada, ninguna definición a medio escribir ni ninguna rama de paseos sin fusionar.
-- **El Proyecto de Claude** («APP para viajes») guarda los informes de cada versión y el diseño original, pero los últimos hilos no
-  pudieron leerlo ni escribirlo, así que puede estar atrasado. Para paseos, lo que vale es este documento y el repositorio. Si un hilo
+- **El Proyecto de Claude** («APP para viajes») guarda los informes de cada versión y el diseño original. Según el cierre de la v58.22
+  y el del hilo que escribió este documento, esos hilos no pudieron leerlo ni escribirlo, así que puede estar atrasado. Para paseos, lo que vale es este documento y el repositorio. Si un hilo
   nuevo tampoco puede leerlo, se le dice a Franco y se sigue.
 
 ### 14.2 Ciudades pendientes
