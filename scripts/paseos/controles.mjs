@@ -85,9 +85,13 @@ export function controlar(paseo, ctx = {}) {
   // franja con máximo: sobre «falla» es una falla; sobre «aviso», un aviso
   const tope = (v, [aviso, falla], texto) => { if (v > falla) fallas.push(texto(falla)); else if (v > aviso) avisos.push(texto(falla)); };
 
-  // id
-  const reId = new RegExp('^w-' + (ciudad.id ? String(ciudad.id).replace(/[^a-z0-9]/g, '') : '[a-z0-9]+') + '-[a-z0-9]+(?:-[a-z0-9]+)*$');
-  if (typeof paseo.id !== 'string' || !reId.test(paseo.id)) fallas.push(`id «${paseo.id}»: tiene que ser w-${ciudad.id || '<ciudad>'}-<nombre corto>, solo con minúsculas, números y guiones`);
+  // id. v58.22: un paseo «de siempre» (uno de los 72 que se escribieron a mano, vuelto a hacer con este método) conserva su id publicado, que no
+  // lleva el nombre de la ciudad (w-sena, w-r-centro): los viajes guardados apuntan a él. Lo declara con deSiempre: true (tests/unit/paseos-datos.test.mjs
+  // comprueba contra los ids guardados de la v58.7 que solo lo lleven esos paseos, y todos ellos).
+  if (paseo.deSiempre !== undefined && paseo.deSiempre !== true) fallas.push(`deSiempre: «${paseo.deSiempre}» no es un valor conocido (solo true, en un paseo de los de siempre; si no, el campo no va)`);
+  const reId = paseo.deSiempre === true ? /^w-[a-z0-9]+(?:-[a-z0-9]+)*$/
+    : new RegExp('^w-' + (ciudad.id ? String(ciudad.id).replace(/[^a-z0-9]/g, '') : '[a-z0-9]+') + '-[a-z0-9]+(?:-[a-z0-9]+)*$');
+  if (typeof paseo.id !== 'string' || !reId.test(paseo.id)) fallas.push(`id «${paseo.id}»: tiene que ser w-${paseo.deSiempre === true ? '<nombre corto> (el id de siempre)' : (ciudad.id || '<ciudad>') + '-<nombre corto>'}, solo con minúsculas, números y guiones`);
   if (ctx.idsUsados) { if (ctx.idsUsados.has(paseo.id)) fallas.push(`id «${paseo.id}»: repetido`); } else salteados.push('id repetido');
 
   // texto y sentido
