@@ -1,0 +1,1155 @@
+{
+ "ciudad": "oporto",
+ "paseos": {
+  "w-oporto-aliados-serra-do-pilar": {
+   "anclas": [
+    {
+     "ref": "osm:w227888382@0.547",
+     "nombre": "Praça do General Humberto Delgado",
+     "lat": 41.149759,
+     "lng": -8.61084,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q11783",
+     "nombre": "Monumento de Pedro IV de Portugal",
+     "lat": 41.1465,
+     "lng": -8.61136,
+     "distM": 1.5
+    },
+    {
+     "ref": "osm:w304684302@0.26",
+     "nombre": "Praça de Almeida Garrett",
+     "lat": 41.145371,
+     "lng": -8.610731,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w349620090@0.5",
+     "nombre": "Avenida Dom Afonso Henriques",
+     "lat": 41.144275,
+     "lng": -8.610653,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w618980960@0.5",
+     "nombre": "Calçada de Vandoma",
+     "lat": 41.143159,
+     "lng": -8.610668,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w216269248@0.5",
+     "nombre": "Terreiro da Sé",
+     "lat": 41.142866,
+     "lng": -8.611762,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w696261222@0.5",
+     "nombre": "Terreiro da Sé",
+     "lat": 41.142353,
+     "lng": -8.611733,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w501874269@0.75",
+     "nombre": "Rua de Dom Hugo",
+     "lat": 41.141828,
+     "lng": -8.611891,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w501874269@0.5",
+     "nombre": "Rua de Dom Hugo",
+     "lat": 41.141841,
+     "lng": -8.611186,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w501874269@0.2",
+     "nombre": "Rua de Dom Hugo",
+     "lat": 41.142455,
+     "lng": -8.610601,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w1302359048@0.5",
+     "nombre": "Rua de Dom Hugo",
+     "lat": 41.143017,
+     "lng": -8.610949,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w98836081@0.5",
+     "nombre": "Avenida de Vímara Peres",
+     "lat": 41.142839,
+     "lng": -8.610242,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w238911291@1",
+     "nombre": "Ponte Luiz I (tabuleiro superior)",
+     "lat": 41.138316,
+     "lng": -8.608973,
+     "distM": 2.9
+    },
+    {
+     "ref": "osm:w98836035@0.9",
+     "nombre": "Avenida da República",
+     "lat": 41.136526,
+     "lng": -8.608455,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w98754125@0.5",
+     "nombre": "Rampa do Infante Santo",
+     "lat": 41.137085,
+     "lng": -8.608195,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:n1670330650",
+     "nombre": "Miradouro do Largo de Aviz",
+     "lat": 41.138312,
+     "lng": -8.608659,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q10262921",
+     "nombre": "Ayuntamiento de Oporto",
+     "lat": 41.14995,
+     "lng": -8.6108,
+     "distM": 21.3
+    },
+    {
+     "ref": "b:wd-Q6541071",
+     "nombre": "Praça da Liberdade",
+     "lat": 41.1465,
+     "lng": -8.6114,
+     "distM": 3.6
+    },
+    {
+     "ref": "b:wd-Q11783",
+     "nombre": "Monumento de Pedro IV de Portugal",
+     "lat": 41.1465,
+     "lng": -8.61136,
+     "distM": 1.5
+    },
+    {
+     "ref": "wd:Q579250",
+     "nombre": "Estación de Porto-São Bento",
+     "lat": 41.14542,
+     "lng": -8.6104,
+     "distM": 28
+    },
+    {
+     "ref": "b:wd-Q1441255",
+     "nombre": "Catedral de Oporto",
+     "lat": 41.14282,
+     "lng": -8.6112,
+     "distM": 24.3
+    },
+    {
+     "ref": "b:wd-Q1107442",
+     "nombre": "Palacio Episcopal de Oporto",
+     "lat": 41.142,
+     "lng": -8.6116,
+     "distM": 28.1
+    },
+    {
+     "ref": "b:wd-Q1322447",
+     "nombre": "Puente Don Luis I",
+     "lat": 41.13972,
+     "lng": -8.60944,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w98836111",
+     "nombre": "Jardim do Morro",
+     "lat": 41.137145,
+     "lng": -8.609234,
+     "distM": 48.3
+    },
+    {
+     "ref": "b:wd-Q10332614",
+     "nombre": "Monasterio de la Sierra del Pilar",
+     "lat": 41.13833,
+     "lng": -8.6075,
+     "distM": 88.3
+    },
+    {
+     "ref": "osm:n1670330650",
+     "nombre": "Miradouro do Largo de Aviz",
+     "lat": 41.138312,
+     "lng": -8.608659,
+     "distM": 0.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La estación de São Bento tiene el vestíbulo decorado con azulejos que narran distintos momentos de la historia de Portugal",
+     "fuente": "wikivoyage:es:Oporto"
+    },
+    {
+     "dato": "La Sé es una catedral románica, en lo alto de una colina, con grandes vistas de la ciudad y del río",
+     "fuente": "wikivoyage:en:Porto"
+    },
+    {
+     "dato": "En la Catedral se puede subir a una de sus torres, desde la que se obtienen vistas de toda la ciudad",
+     "fuente": "wikivoyage:es:Oporto"
+    },
+    {
+     "dato": "El puente Don Luis I tiene dos pasos: el de abajo es para los coches y el de arriba lo utiliza el metro, aunque es transitable y desde allí hay buenas vistas",
+     "fuente": "wikivoyage:es:Oporto"
+    },
+    {
+     "dato": "El Ayuntamiento está en la Avenida dos Aliados",
+     "fuente": "wikivoyage:en:Porto"
+    },
+    {
+     "dato": "El Monumento de Pedro IV es una estatua ecuestre, en la Praça da Liberdade",
+     "fuente": "wikidata:Q11783"
+    },
+    {
+     "dato": "El Monasterio de la Sierra del Pilar está en Vila Nova de Gaia",
+     "fuente": "wikidata:Q10332614"
+    },
+    {
+     "dato": "El piso superior del puente es peatonal (highway=pedestrian)",
+     "fuente": "osm:w238911291"
+    },
+    {
+     "dato": "La Rua de Dom Hugo pasa por detrás del Palacio Episcopal y de la Catedral (highway=living_street)",
+     "fuente": "osm:w501874269"
+    },
+    {
+     "dato": "El Jardim do Morro es un parque (leisure=park)",
+     "fuente": "osm:w98836111"
+    },
+    {
+     "dato": "El Jardín del Morro está en la zona alta de Vila Nova de Gaia",
+     "fuente": "wikivoyage:es:Oporto"
+    },
+    {
+     "dato": "La Rampa do Infante Santo (highway=service) lleva de la Avenida da República al Largo de Aviz",
+     "fuente": "osm:w98754125"
+    },
+    {
+     "dato": "El Miradouro do Largo de Aviz es un mirador (tourism=viewpoint), junto al monasterio",
+     "fuente": "osm:n1670330650"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.435,
+    "puntos": 47,
+    "resumen": 12,
+    "minutos": 80,
+    "retroceso": 0.033,
+    "extremosM": 1279,
+    "anclas": [
+     {
+      "ref": "osm:w227888382@0.547",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q11783",
+      "distM": 1.5,
+      "km": 0.394
+     },
+     {
+      "ref": "osm:w304684302@0.26",
+      "distM": 0.4,
+      "km": 0.566
+     },
+     {
+      "ref": "osm:w349620090@0.5",
+      "distM": 0.1,
+      "km": 0.717
+     },
+     {
+      "ref": "osm:w618980960@0.5",
+      "distM": 0.2,
+      "km": 0.862
+     },
+     {
+      "ref": "osm:w216269248@0.5",
+      "distM": 0.3,
+      "km": 0.963
+     },
+     {
+      "ref": "osm:w696261222@0.5",
+      "distM": 0.2,
+      "km": 1.02
+     },
+     {
+      "ref": "osm:w501874269@0.75",
+      "distM": 0.4,
+      "km": 1.101
+     },
+     {
+      "ref": "osm:w501874269@0.5",
+      "distM": 0.1,
+      "km": 1.173
+     },
+     {
+      "ref": "osm:w501874269@0.2",
+      "distM": 0.8,
+      "km": 1.258
+     },
+     {
+      "ref": "osm:w1302359048@0.5",
+      "distM": 0.3,
+      "km": 1.341
+     },
+     {
+      "ref": "osm:w98836081@0.5",
+      "distM": 1.3,
+      "km": 1.452
+     },
+     {
+      "ref": "osm:w238911291@1",
+      "distM": 2.9,
+      "km": 1.964
+     },
+     {
+      "ref": "osm:w98836035@0.9",
+      "distM": 0.6,
+      "km": 2.167
+     },
+     {
+      "ref": "osm:w98754125@0.5",
+      "distM": 0.6,
+      "km": 2.292
+     },
+     {
+      "ref": "osm:n1670330650",
+      "distM": 0.2,
+      "km": 2.435
+     }
+    ],
+    "sepMaxKm": 0.511,
+    "rodeo": 1.146,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q10262921",
+      "nombre": "Ayuntamiento de Oporto",
+      "distM": 21.3
+     },
+     {
+      "ref": "b:wd-Q6541071",
+      "nombre": "Praça da Liberdade",
+      "distM": 3.6
+     },
+     {
+      "ref": "b:wd-Q11783",
+      "nombre": "Monumento de Pedro IV de Portugal",
+      "distM": 1.5
+     },
+     {
+      "ref": "wd:Q579250",
+      "nombre": "Estación de Porto-São Bento",
+      "distM": 28
+     },
+     {
+      "ref": "b:wd-Q1441255",
+      "nombre": "Catedral de Oporto",
+      "distM": 24.3
+     },
+     {
+      "ref": "b:wd-Q1107442",
+      "nombre": "Palacio Episcopal de Oporto",
+      "distM": 28.1
+     },
+     {
+      "ref": "b:wd-Q1322447",
+      "nombre": "Puente Don Luis I",
+      "distM": 0.7
+     },
+     {
+      "ref": "osm:w98836111",
+      "nombre": "Jardim do Morro",
+      "distM": 48.3
+     },
+     {
+      "ref": "b:wd-Q10332614",
+      "nombre": "Monasterio de la Sierra del Pilar",
+      "distM": 88.3
+     },
+     {
+      "ref": "osm:n1670330650",
+      "nombre": "Miradouro do Largo de Aviz",
+      "distM": 0.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.017
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "e282ca89d0aaeaa817fffc88efbadf212e3dab506cce9a2f01806f5a40ecf2d1",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-8.61084,41.149759;-8.61136,41.1465;-8.610731,41.145371;-8.610653,41.144275;-8.610668,41.143159;-8.611762,41.142866;-8.611733,41.142353;-8.611891,41.141828;-8.611186,41.141841;-8.610601,41.142455;-8.610949,41.143017;-8.610242,41.142839;-8.608973,41.138316;-8.608455,41.136526;-8.608195,41.137085;-8.608659,41.138312?overview=full&geometries=geojson",
+    "cuando": "2026-12-18T18:52:40.969Z",
+    "distanciaM": 2478.5
+   }
+  },
+  "w-oporto-clerigos-ribeira": {
+   "anclas": [
+    {
+     "ref": "osm:w216969809@1",
+     "nombre": "Praça de Gomes Teixeira",
+     "lat": 41.147179,
+     "lng": -8.616214,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w936114470@0.5",
+     "nombre": "Rua das Carmelitas",
+     "lat": 41.146738,
+     "lng": -8.614963,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w198515632@0.5",
+     "nombre": "Rua de São Filipe de Nery",
+     "lat": 41.146083,
+     "lng": -8.614114,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w14326558@0.5",
+     "nombre": "Rua dos Clérigos",
+     "lat": 41.145928,
+     "lng": -8.612891,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w304682487@0.5",
+     "nombre": "Largo dos Lóios",
+     "lat": 41.145679,
+     "lng": -8.612232,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w643548704@0.5",
+     "nombre": "Largo dos Lóios",
+     "lat": 41.145221,
+     "lng": -8.612262,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w216268557@0.5",
+     "nombre": "Rua das Flores",
+     "lat": 41.144454,
+     "lng": -8.612639,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w374346172@0.5",
+     "nombre": "Rua das Flores",
+     "lat": 41.143691,
+     "lng": -8.614078,
+     "distM": 2.2
+    },
+    {
+     "ref": "osm:w459453160@0.5",
+     "nombre": "Largo de São Domingos",
+     "lat": 41.143113,
+     "lng": -8.61473,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w1192211889@0.5",
+     "nombre": "Rua de Ferreira Borges",
+     "lat": 41.142216,
+     "lng": -8.615309,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w12300169@0.5",
+     "nombre": "Rua de Ferreira Borges",
+     "lat": 41.141211,
+     "lng": -8.61531,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w112400059@0.5",
+     "nombre": "Rua da Alfândega",
+     "lat": 41.140692,
+     "lng": -8.614594,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w26207858@0.5",
+     "nombre": "Rua da Fonte Taurina",
+     "lat": 41.140572,
+     "lng": -8.613812,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w211122347@0.5",
+     "nombre": "Praça da Ribeira",
+     "lat": 41.140644,
+     "lng": -8.613103,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w39679967@0.5",
+     "nombre": "Rua do Cais da Ribeira",
+     "lat": 41.140513,
+     "lng": -8.612103,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w1383663819@0.5",
+     "nombre": "Rua do Cais da Ribeira",
+     "lat": 41.140702,
+     "lng": -8.610778,
+     "distM": 2.2
+    },
+    {
+     "ref": "osm:w1383663819@1",
+     "nombre": "Rua do Cais da Ribeira",
+     "lat": 41.140798,
+     "lng": -8.610183,
+     "distM": 1.6
+    },
+    {
+     "ref": "osm:w1079535361@0.5",
+     "nombre": "Avenida de Diogo Leite",
+     "lat": 41.139,
+     "lng": -8.609471,
+     "distM": 3.1
+    },
+    {
+     "ref": "osm:w683904566@0.5",
+     "nombre": "Avenida de Diogo Leite",
+     "lat": 41.138501,
+     "lng": -8.610452,
+     "distM": 1.8
+    },
+    {
+     "ref": "osm:w112516904@0.5",
+     "nombre": "Avenida de Diogo Leite",
+     "lat": 41.138093,
+     "lng": -8.611561,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w857654951@0.5",
+     "nombre": "Avenida de Diogo Leite",
+     "lat": 41.137644,
+     "lng": -8.613509,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w1015841574@0",
+     "nombre": "Avenida de Diogo Leite",
+     "lat": 41.137276,
+     "lng": -8.615083,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w326594065@0.886",
+     "nombre": "Avenida Ramos Pinto",
+     "lat": 41.137046,
+     "lng": -8.616099,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q10300891",
+     "nombre": "Iglesia del Carmen",
+     "lat": 41.14749,
+     "lng": -8.61627,
+     "distM": 32.6
+    },
+    {
+     "ref": "b:wd-Q66814756",
+     "nombre": "Fonte dos Leões",
+     "lat": 41.14714,
+     "lng": -8.61559,
+     "distM": 6.5
+    },
+    {
+     "ref": "wd:Q3408689",
+     "nombre": "Librería Lello",
+     "lat": 41.14681,
+     "lng": -8.61483,
+     "distM": 11.6
+    },
+    {
+     "ref": "b:wd-Q20986654",
+     "nombre": "Torre de los Clérigos",
+     "lat": 41.14569,
+     "lng": -8.61462,
+     "distM": 59.8
+    },
+    {
+     "ref": "b:wd-Q10300284",
+     "nombre": "Iglesia de la Misericordia de Porto",
+     "lat": 41.14359,
+     "lng": -8.61464,
+     "distM": 20.4
+    },
+    {
+     "ref": "b:wd-Q1371109",
+     "nombre": "Palacio de la Bolsa de Oporto",
+     "lat": 41.14137,
+     "lng": -8.61569,
+     "distM": 32.1
+    },
+    {
+     "ref": "b:wd-Q1549939",
+     "nombre": "Iglesia de San Francisco",
+     "lat": 41.141,
+     "lng": -8.616,
+     "distM": 57.9
+    },
+    {
+     "ref": "b:wd-Q7322292",
+     "nombre": "Praça da Ribeira",
+     "lat": 41.1407,
+     "lng": -8.613,
+     "distM": 9
+    },
+    {
+     "ref": "b:wd-Q1322447",
+     "nombre": "Puente Don Luis I",
+     "lat": 41.13972,
+     "lng": -8.60944,
+     "distM": 4.8
+    },
+    {
+     "ref": "osm:w332760531",
+     "nombre": "Teleférico de Gaia (Estação Baixa)",
+     "lat": 41.137333,
+     "lng": -8.61621,
+     "distM": 32.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Librería Lello, en la Rua das Carmelitas, es una librería antigua con un interior asombroso y una escalera de caracol",
+     "fuente": "wikivoyage:en:Porto"
+    },
+    {
+     "dato": "La Torre de los Clérigos es una torre barroca con vistas panorámicas",
+     "fuente": "wikivoyage:en:Porto"
+    },
+    {
+     "dato": "En el Palacio de la Bolsa destaca el salón árabe; la Iglesia de San Francisco es uno de los máximos exponentes de la talla dorada",
+     "fuente": "wikivoyage:es:Oporto"
+    },
+    {
+     "dato": "La Iglesia de San Francisco es gótica, con interior barroco, y está junto al Palacio de la Bolsa",
+     "fuente": "wikivoyage:en:Porto"
+    },
+    {
+     "dato": "La Ribeira es la parte de la ciudad junto al río; del otro lado está la Ribeira de Gaia, donde están las bodegas de vino de Oporto",
+     "fuente": "wikivoyage:en:Porto"
+    },
+    {
+     "dato": "El centro histórico de Oporto tiene empinadas cuestas",
+     "fuente": "wikivoyage:es:Oporto"
+    },
+    {
+     "dato": "El Teleférico de Gaia conecta el Cais de Gaia con el Jardín del Morro, en la zona alta de Vila Nova de Gaia, y evita subir a pie",
+     "fuente": "wikivoyage:es:Oporto"
+    },
+    {
+     "dato": "En Vila Nova de Gaia, justo en la otra orilla del Duero, se sitúan todas las bodegas de vino de Oporto",
+     "fuente": "wikivoyage:es:Oporto"
+    },
+    {
+     "dato": "La Rua das Flores es peatonal (highway=pedestrian)",
+     "fuente": "osm:w216268557"
+    },
+    {
+     "dato": "La Praça da Ribeira es una plaza histórica de Oporto",
+     "fuente": "wikidata:Q7322292"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.507,
+    "puntos": 40,
+    "resumen": 12,
+    "minutos": 80,
+    "retroceso": 0,
+    "extremosM": 1120,
+    "anclas": [
+     {
+      "ref": "osm:w216969809@1",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w936114470@0.5",
+      "distM": 1.7,
+      "km": 0.151
+     },
+     {
+      "ref": "osm:w198515632@0.5",
+      "distM": 0.3,
+      "km": 0.256
+     },
+     {
+      "ref": "osm:w14326558@0.5",
+      "distM": 0.1,
+      "km": 0.368
+     },
+     {
+      "ref": "osm:w304682487@0.5",
+      "distM": 0,
+      "km": 0.458
+     },
+     {
+      "ref": "osm:w643548704@0.5",
+      "distM": 0.2,
+      "km": 0.518
+     },
+     {
+      "ref": "osm:w216268557@0.5",
+      "distM": 1.2,
+      "km": 0.621
+     },
+     {
+      "ref": "osm:w374346172@0.5",
+      "distM": 2.2,
+      "km": 0.769
+     },
+     {
+      "ref": "osm:w459453160@0.5",
+      "distM": 0,
+      "km": 0.856
+     },
+     {
+      "ref": "osm:w1192211889@0.5",
+      "distM": 0.5,
+      "km": 0.997
+     },
+     {
+      "ref": "osm:w12300169@0.5",
+      "distM": 0.1,
+      "km": 1.108
+     },
+     {
+      "ref": "osm:w112400059@0.5",
+      "distM": 0,
+      "km": 1.233
+     },
+     {
+      "ref": "osm:w26207858@0.5",
+      "distM": 1.2,
+      "km": 1.321
+     },
+     {
+      "ref": "osm:w211122347@0.5",
+      "distM": 0.4,
+      "km": 1.381
+     },
+     {
+      "ref": "osm:w39679967@0.5",
+      "distM": 0.9,
+      "km": 1.479
+     },
+     {
+      "ref": "osm:w1383663819@0.5",
+      "distM": 2.2,
+      "km": 1.592
+     },
+     {
+      "ref": "osm:w1383663819@1",
+      "distM": 1.6,
+      "km": 1.643
+     },
+     {
+      "ref": "osm:w1079535361@0.5",
+      "distM": 3.1,
+      "km": 1.906
+     },
+     {
+      "ref": "osm:w683904566@0.5",
+      "distM": 1.8,
+      "km": 2.005
+     },
+     {
+      "ref": "osm:w112516904@0.5",
+      "distM": 1,
+      "km": 2.109
+     },
+     {
+      "ref": "osm:w857654951@0.5",
+      "distM": 0.7,
+      "km": 2.28
+     },
+     {
+      "ref": "osm:w1015841574@0",
+      "distM": 1,
+      "km": 2.418
+     },
+     {
+      "ref": "osm:w326594065@0.886",
+      "distM": 0.5,
+      "km": 2.507
+     }
+    ],
+    "sepMaxKm": 0.208,
+    "rodeo": 1.268,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q10300891",
+      "nombre": "Iglesia del Carmen",
+      "distM": 32.6
+     },
+     {
+      "ref": "b:wd-Q66814756",
+      "nombre": "Fonte dos Leões",
+      "distM": 6.5
+     },
+     {
+      "ref": "wd:Q3408689",
+      "nombre": "Librería Lello",
+      "distM": 11.6
+     },
+     {
+      "ref": "b:wd-Q20986654",
+      "nombre": "Torre de los Clérigos",
+      "distM": 59.8
+     },
+     {
+      "ref": "b:wd-Q10300284",
+      "nombre": "Iglesia de la Misericordia de Porto",
+      "distM": 20.4
+     },
+     {
+      "ref": "b:wd-Q1371109",
+      "nombre": "Palacio de la Bolsa de Oporto",
+      "distM": 32.1
+     },
+     {
+      "ref": "b:wd-Q1549939",
+      "nombre": "Iglesia de San Francisco",
+      "distM": 57.9
+     },
+     {
+      "ref": "b:wd-Q7322292",
+      "nombre": "Praça da Ribeira",
+      "distM": 9
+     },
+     {
+      "ref": "b:wd-Q1322447",
+      "nombre": "Puente Don Luis I",
+      "distM": 4.8
+     },
+     {
+      "ref": "osm:w332760531",
+      "nombre": "Teleférico de Gaia (Estação Baixa)",
+      "distM": 32.6
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-oporto-aliados-serra-do-pilar",
+      "parte": 0.109
+     }
+    ],
+    "rutaDif": 0.017
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "017818ad88ba1c292b3225f379dc5b4572152c669d620f23e567ac19faa55640",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-8.616214,41.147179;-8.614963,41.146738;-8.614114,41.146083;-8.612891,41.145928;-8.612232,41.145679;-8.612262,41.145221;-8.612639,41.144454;-8.614078,41.143691;-8.61473,41.143113;-8.615309,41.142216;-8.61531,41.141211;-8.614594,41.140692;-8.613812,41.140572;-8.613103,41.140644;-8.612103,41.140513;-8.610778,41.140702;-8.610183,41.140798;-8.609471,41.139;-8.610452,41.138501;-8.611561,41.138093;-8.613509,41.137644;-8.615083,41.137276;-8.616099,41.137046?overview=full&geometries=geojson",
+    "cuando": "2026-12-18T18:52:42.231Z",
+    "distanciaM": 2550.9
+   }
+  },
+  "w-oporto-santa-catarina": {
+   "anclas": [
+    {
+     "ref": "osm:w26119759@0.097",
+     "nombre": "Rua de Santa Catarina",
+     "lat": 41.149897,
+     "lng": -8.605742,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w747471006@0.6",
+     "nombre": "Rua de Fernandes Tomás",
+     "lat": 41.14983,
+     "lng": -8.605981,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w112465238@0.5",
+     "nombre": "Rua de Alexandre Braga",
+     "lat": 41.149223,
+     "lng": -8.606722,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w385795770@0.5",
+     "nombre": "Rua Formosa",
+     "lat": 41.148424,
+     "lng": -8.606709,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w228931095@0.5",
+     "nombre": "Rua de Santa Catarina",
+     "lat": 41.147671,
+     "lng": -8.606566,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w142214758@0.5",
+     "nombre": "Rua de Santa Catarina",
+     "lat": 41.146594,
+     "lng": -8.606963,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w210851328@0.5",
+     "nombre": "Praça da Batalha",
+     "lat": 41.145478,
+     "lng": -8.60742,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w1027278834@0.5",
+     "nombre": "Rua de Augusto Rosa",
+     "lat": 41.144459,
+     "lng": -8.607262,
+     "distM": 2.9
+    },
+    {
+     "ref": "osm:w31573135@0.5",
+     "nombre": "Rua de Augusto Rosa",
+     "lat": 41.143475,
+     "lng": -8.607901,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w1563170655@0.438",
+     "nombre": "Rua de Arnaldo Gama",
+     "lat": 41.142799,
+     "lng": -8.608276,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q9695712",
+     "nombre": "Capilla de las Almas",
+     "lat": 41.14986,
+     "lng": -8.60556,
+     "distM": 15.7
+    },
+    {
+     "ref": "b:wd-Q10328805",
+     "nombre": "Mercado de Bolhão",
+     "lat": 41.14917,
+     "lng": -8.60694,
+     "distM": 14.2
+    },
+    {
+     "ref": "b:wd-Q3208239",
+     "nombre": "Café Majestic",
+     "lat": 41.14717,
+     "lng": -8.60655,
+     "distM": 16.4
+    },
+    {
+     "ref": "b:wd-Q2781524",
+     "nombre": "Iglesia de San Ildefonso",
+     "lat": 41.14629,
+     "lng": -8.60648,
+     "distM": 47.7
+    },
+    {
+     "ref": "b:wd-Q4868561",
+     "nombre": "Praça da Batalha",
+     "lat": 41.1453,
+     "lng": -8.6071,
+     "distM": 16.3
+    },
+    {
+     "ref": "b:wd-Q3819477",
+     "nombre": "Igreja de Santa Clara",
+     "lat": 41.1425,
+     "lng": -8.60917,
+     "distM": 81.6
+    },
+    {
+     "ref": "b:wd-Q10333266",
+     "nombre": "Muralla Fernandina",
+     "lat": 41.14283,
+     "lng": -8.60842,
+     "distM": 12.2
+    },
+    {
+     "ref": "osm:w156208913",
+     "nombre": "Funicular dos Guindais",
+     "lat": 41.142721,
+     "lng": -8.608486,
+     "distM": 19.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Capilla de las Almas está en la Rua de Santa Catarina; se puede apreciar su famosa fachada de azulejos",
+     "fuente": "wikivoyage:es:Oporto"
+    },
+    {
+     "dato": "El Mercado do Bolhão es un mercado donde se venden productos frescos y que conserva el sabor de otros tiempos",
+     "fuente": "wikivoyage:es:Oporto"
+    },
+    {
+     "dato": "La calle Santa Catarina es una calle comercial muy recomendable, aunque solo sea para pasear, y está cerca de Bolhão",
+     "fuente": "wikivoyage:es:Oporto"
+    },
+    {
+     "dato": "El Café Majestic es la cafetería por excelencia, situada en Santa Catarina",
+     "fuente": "wikivoyage:es:Oporto"
+    },
+    {
+     "dato": "La Iglesia de San Ildefonso es una iglesia del siglo XVIII",
+     "fuente": "wikidata:Q2781524"
+    },
+    {
+     "dato": "La Muralla Fernandina es una muralla medieval del siglo XIV",
+     "fuente": "wikidata:Q10333266"
+    },
+    {
+     "dato": "El Funicular dos Guindais conecta la zona de la Ribeira, junto al río Duero, con la Plaza Batalha, en la zona alta; tiene vista panorámica sobre el Duero y el Puente Luis I",
+     "fuente": "wikivoyage:es:Oporto"
+    },
+    {
+     "dato": "La Rua de Santa Catarina es peatonal en ese tramo (highway=pedestrian)",
+     "fuente": "osm:w228931095"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.947,
+    "puntos": 12,
+    "resumen": 10,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 813,
+    "anclas": [
+     {
+      "ref": "osm:w26119759@0.097",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w747471006@0.6",
+      "distM": 0.5,
+      "km": 0.024
+     },
+     {
+      "ref": "osm:w112465238@0.5",
+      "distM": 0.7,
+      "km": 0.141
+     },
+     {
+      "ref": "osm:w385795770@0.5",
+      "distM": 0.3,
+      "km": 0.258
+     },
+     {
+      "ref": "osm:w228931095@0.5",
+      "distM": 0.5,
+      "km": 0.361
+     },
+     {
+      "ref": "osm:w142214758@0.5",
+      "distM": 0.2,
+      "km": 0.485
+     },
+     {
+      "ref": "osm:w210851328@0.5",
+      "distM": 0.5,
+      "km": 0.619
+     },
+     {
+      "ref": "osm:w1027278834@0.5",
+      "distM": 2.9,
+      "km": 0.745
+     },
+     {
+      "ref": "osm:w31573135@0.5",
+      "distM": 0.4,
+      "km": 0.866
+     },
+     {
+      "ref": "osm:w1563170655@0.438",
+      "distM": 0.4,
+      "km": 0.947
+     }
+    ],
+    "sepMaxKm": 0.129,
+    "rodeo": 0.894,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q9695712",
+      "nombre": "Capilla de las Almas",
+      "distM": 15.7
+     },
+     {
+      "ref": "b:wd-Q10328805",
+      "nombre": "Mercado de Bolhão",
+      "distM": 14.2
+     },
+     {
+      "ref": "b:wd-Q3208239",
+      "nombre": "Café Majestic",
+      "distM": 16.4
+     },
+     {
+      "ref": "b:wd-Q2781524",
+      "nombre": "Iglesia de San Ildefonso",
+      "distM": 47.7
+     },
+     {
+      "ref": "b:wd-Q4868561",
+      "nombre": "Praça da Batalha",
+      "distM": 16.3
+     },
+     {
+      "ref": "b:wd-Q3819477",
+      "nombre": "Igreja de Santa Clara",
+      "distM": 81.6
+     },
+     {
+      "ref": "b:wd-Q10333266",
+      "nombre": "Muralla Fernandina",
+      "distM": 12.2
+     },
+     {
+      "ref": "osm:w156208913",
+      "nombre": "Funicular dos Guindais",
+      "distM": 19.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.014
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "b646d40e52fad2bf9f969818af0de64a39332c658d54682915402d555940519c",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-8.605742,41.149897;-8.605981,41.14983;-8.606722,41.149223;-8.606709,41.148424;-8.606566,41.147671;-8.606963,41.146594;-8.60742,41.145478;-8.607262,41.144459;-8.607901,41.143475;-8.608276,41.142799?overview=full&geometries=geojson",
+    "cuando": "2026-12-18T18:52:43.490Z",
+    "distanciaM": 960.9
+   }
+  }
+ },
+ "descartados": {}
+}

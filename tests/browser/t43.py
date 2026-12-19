@@ -232,7 +232,7 @@ with sync_playwright() as p:
         """Elegir Roma (Italia) → fechas → «Empezar el viaje». Con wizard=True se parte desde «Generar itinerario inteligente»."""
         pg.evaluate("App.planTrip(true)" if wizard else "App.planTrip()"); pg.wait_for_timeout(500)
         pick_city(pg, 'Roma', 'Italia'); pg.wait_for_timeout(300)
-        DAYS = pg.locator('.cd:not(.past):not(.empty)'); DAYS.nth(9).click(); pg.locator('.cd:not(.past):not(.empty)').nth(12).click()
+        elegir_fechas(pg, 9, 12)
         pg.click('text=Confirmar fechas'); pg.wait_for_timeout(300)
         pg.click('text=Empezar el viaje'); pg.wait_for_timeout(1100)
 
@@ -430,7 +430,8 @@ with sync_playwright() as p:
     @sec('E6 · una ciudad sin paseos cargados y una entrada comprada')
     def _():
         pg, errs = mk(b, 390)
-        setup(pg, 'oporto', '2027-01-19', '2027-01-21')
+        # hasta la v58.20 era Oporto; desde la v58.21 Oporto tiene paseos y se usa Belgrado (fuera de las 53 ciudades del proyecto de paseos)
+        setup(pg, 'belgrado', '2027-01-19', '2027-01-21')
         pg.evaluate("window.__WZ_MS = 2500"); pg.evaluate("App.wizard()"); pg.wait_for_timeout(800)
         t = mtxt(pg)
         chk('Incluir paseos a pie' in t and pg.is_disabled('#w_paseos'), 'E6: sin paseos cargados la opción se muestra apagada y no se puede tildar', pg.is_disabled('#w_paseos') if pg.locator('#w_paseos').count() else 'no está')

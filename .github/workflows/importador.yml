@@ -5,6 +5,7 @@ name: Importador de lugares
 #   node scripts/importador/generar.mjs --raw /ruta/vacia/raw --out src/data/gen --informe informe.md
 # y revisar el informe antes de publicar (ver «Importador» en el README).
 # etapas: una o varias separadas por «;» — wikidata, clases, osm, osmn y vivo (y opcionalmente las ciudades: «osm berlin madrid»).
+# paseosf y paseost (v58.21): las descargas de los paseos a pie (fuentes y trazados), a raw/paseos/. Ver «Paseos a pie» en el README.
 # vivo = verificación contra Wikidata de lo que ya está generado en src/data/gen (se corre después de generar y subir la rama).
 # Lo que no se vuelve a bajar se recupera de la rama importador-datos.
 on:
@@ -42,7 +43,7 @@ jobs:
             read -ra PARTES <<< "$linea"
             [ "${#PARTES[@]}" -eq 0 ] && continue
             case "${PARTES[0]}" in
-              wikidata|clases|osm|osmn|vivo) ;;
+              wikidata|clases|osm|osmn|vivo|paseosf|paseost) ;;
               *) printf 'etapa desconocida: %q\n' "${PARTES[0]}"; continue ;;
             esac
             valida=1

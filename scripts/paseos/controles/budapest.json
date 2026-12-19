@@ -1,0 +1,796 @@
+{
+ "ciudad": "budapest",
+ "paseos": {
+  "w-budapest-colina-del-castillo": {
+   "anclas": [
+    {
+     "ref": "osm:w1191698755@0",
+     "nombre": "Bécsi kapu tér",
+     "lat": 47.50501,
+     "lng": 19.030627,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w503993809@0.317",
+     "nombre": "Táncsics Mihály utca",
+     "lat": 47.504126,
+     "lng": 19.032245,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w381595819@0.067",
+     "nombre": "Hess András tér",
+     "lat": 47.502286,
+     "lng": 19.033452,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w1462554198@0.5",
+     "nombre": "Szentháromság tér",
+     "lat": 47.501917,
+     "lng": 19.034842,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w338592127@0.387",
+     "nombre": "Szentháromság tér",
+     "lat": 47.501622,
+     "lng": 19.034089,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w114076289@0.619",
+     "nombre": "Tárnok utca",
+     "lat": 47.500387,
+     "lng": 19.034443,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w436478035@0.55",
+     "nombre": "Színház utca",
+     "lat": 47.498665,
+     "lng": 19.037284,
+     "distM": 2
+    },
+    {
+     "ref": "osm:w1513945660@0.695",
+     "nombre": "Szent György tér",
+     "lat": 47.497806,
+     "lng": 19.037762,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w420323794@0",
+     "nombre": "Savoyai terasz",
+     "lat": 47.496593,
+     "lng": 19.039749,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w420323794@0.603",
+     "nombre": "Savoyai terasz",
+     "lat": 47.496115,
+     "lng": 19.040356,
+     "distM": 0.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w306002212",
+     "nombre": "Bécsi kapu",
+     "lat": 47.505032,
+     "lng": 19.0306,
+     "distM": 3.3
+    },
+    {
+     "ref": "b:wd-Q493133",
+     "nombre": "Iglesia de Matías",
+     "lat": 47.50194,
+     "lng": 19.03417,
+     "distM": 30.4
+    },
+    {
+     "ref": "b:wd-Q493117",
+     "nombre": "Bastión de los Pescadores",
+     "lat": 47.50222,
+     "lng": 19.03472,
+     "distM": 34.4
+    },
+    {
+     "ref": "b:wd-Q927806",
+     "nombre": "Palacio Sándor",
+     "lat": 47.4978,
+     "lng": 19.0382,
+     "distM": 28.9
+    },
+    {
+     "ref": "b:wd-Q46313",
+     "nombre": "Castillo de Buda",
+     "lat": 47.49611,
+     "lng": 19.03972,
+     "distM": 37.1
+    },
+    {
+     "ref": "b:wd-Q252071",
+     "nombre": "Galería Nacional Húngara",
+     "lat": 47.49623,
+     "lng": 19.03977,
+     "distM": 25.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "En la Colina del Castillo hay mucho empedrado y superficies irregulares; conviene no llevar tacos altos",
+     "fuente": "wikivoyage:en:Budapest"
+    },
+    {
+     "dato": "El Bastión de los Pescadores es un conjunto de terrazas mirador con el panorama de Budapest; la Iglesia de Matías está en Szentháromság tér",
+     "fuente": "wikivoyage:en:Budapest/Budavár"
+    },
+    {
+     "dato": "El Palacio Sándor, en Szent György tér, es la residencia oficial y el lugar de trabajo del presidente de Hungría",
+     "fuente": "wikivoyage:en:Budapest/Budavár"
+    },
+    {
+     "dato": "El Palacio Real aloja la Galería Nacional y el Museo de Historia de Budapest",
+     "fuente": "wikivoyage:en:Budapest"
+    },
+    {
+     "dato": "Bécsi kapu (Puerta de Viena) es una puerta de la ciudad (historic=city_gate)",
+     "fuente": "osm:w306002212"
+    },
+    {
+     "dato": "Táncsics Mihály utca y Tárnok utca tienen pavimento de adoquines (surface=sett)",
+     "fuente": "osm:w503993809"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.525,
+    "puntos": 25,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0.046,
+    "extremosM": 1225,
+    "anclas": [
+     {
+      "ref": "osm:w1191698755@0",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w503993809@0.317",
+      "distM": 0.6,
+      "km": 0.162
+     },
+     {
+      "ref": "osm:w381595819@0.067",
+      "distM": 0.3,
+      "km": 0.384
+     },
+     {
+      "ref": "osm:w1462554198@0.5",
+      "distM": 0.2,
+      "km": 0.572
+     },
+     {
+      "ref": "osm:w338592127@0.387",
+      "distM": 0,
+      "km": 0.642
+     },
+     {
+      "ref": "osm:w114076289@0.619",
+      "distM": 1.1,
+      "km": 0.817
+     },
+     {
+      "ref": "osm:w436478035@0.55",
+      "distM": 2,
+      "km": 1.131
+     },
+     {
+      "ref": "osm:w1513945660@0.695",
+      "distM": 0.4,
+      "km": 1.233
+     },
+     {
+      "ref": "osm:w420323794@0",
+      "distM": 0.4,
+      "km": 1.455
+     },
+     {
+      "ref": "osm:w420323794@0.603",
+      "distM": 0.6,
+      "km": 1.525
+     }
+    ],
+    "sepMaxKm": 0.286,
+    "rodeo": 1.248,
+    "nombrados": [
+     {
+      "ref": "osm:w306002212",
+      "nombre": "Bécsi kapu",
+      "distM": 3.3
+     },
+     {
+      "ref": "b:wd-Q493133",
+      "nombre": "Iglesia de Matías",
+      "distM": 30.4
+     },
+     {
+      "ref": "b:wd-Q493117",
+      "nombre": "Bastión de los Pescadores",
+      "distM": 34.4
+     },
+     {
+      "ref": "b:wd-Q927806",
+      "nombre": "Palacio Sándor",
+      "distM": 28.9
+     },
+     {
+      "ref": "b:wd-Q46313",
+      "nombre": "Castillo de Buda",
+      "distM": 37.1
+     },
+     {
+      "ref": "b:wd-Q252071",
+      "nombre": "Galería Nacional Húngara",
+      "distM": 25.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "6adce27b7b580d2a6eac69b289539f209ea42059fc070cd74c15a5686b081eff",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/19.030627,47.50501;19.032245,47.504126;19.033452,47.502286;19.034842,47.501917;19.034089,47.501622;19.034443,47.500387;19.037284,47.498665;19.037762,47.497806;19.039749,47.496593;19.040356,47.496115?overview=full&geometries=geojson",
+    "cuando": "2026-12-18T18:52:29.536Z",
+    "distanciaM": 1544.5
+   }
+  },
+  "w-budapest-andrassy": {
+   "anclas": [
+    {
+     "ref": "osm:w1582106021@1",
+     "nombre": "Plaza de San Esteban",
+     "lat": 47.500731,
+     "lng": 19.053227,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w24005698@0.748",
+     "nombre": "Plaza de San Esteban",
+     "lat": 47.500331,
+     "lng": 19.054241,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w431400698@1",
+     "nombre": "Andrássy út",
+     "lat": 47.499511,
+     "lng": 19.054845,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w1347550789@0.621",
+     "nombre": "Andrássy út",
+     "lat": 47.505809,
+     "lng": 19.064206,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w226764671@0.148",
+     "nombre": "Andrássy út",
+     "lat": 47.509997,
+     "lng": 19.070457,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w25348370@0.804",
+     "nombre": "Andrássy út",
+     "lat": 47.514178,
+     "lng": 19.076718,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w152833104@0.321",
+     "nombre": "Hősök tere",
+     "lat": 47.514116,
+     "lng": 19.077757,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:r6411893",
+     "nombre": "Plaza de los Héroes",
+     "lat": 47.514877,
+     "lng": 19.077729,
+     "distM": 9
+    },
+    {
+     "ref": "osm:w497433002@0.5",
+     "nombre": "Zielinski híd",
+     "lat": 47.51583,
+     "lng": 19.07936,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w25217272@0.5",
+     "nombre": "Kós Károly sétány",
+     "lat": 47.516465,
+     "lng": 19.0808,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w1344462347@0",
+     "nombre": "Hunyadi-udvar",
+     "lat": 47.51556,
+     "lng": 19.082158,
+     "distM": 7.7
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q338665",
+     "nombre": "Basílica de San Esteban",
+     "lat": 47.50083,
+     "lng": 19.05389,
+     "distM": 37.7
+    },
+    {
+     "ref": "b:wd-Q367395",
+     "nombre": "Avenida Andrássy",
+     "lat": 47.51056,
+     "lng": 19.0713,
+     "distM": 9.1
+    },
+    {
+     "ref": "b:wd-Q36833",
+     "nombre": "Ópera Nacional de Hungría",
+     "lat": 47.50278,
+     "lng": 19.05833,
+     "distM": 57
+    },
+    {
+     "ref": "b:wd-Q1072717",
+     "nombre": "Oktogon",
+     "lat": 47.50528,
+     "lng": 19.06306,
+     "distM": 16.2
+    },
+    {
+     "ref": "b:wd-Q372376",
+     "nombre": "Casa del Terror",
+     "lat": 47.50683,
+     "lng": 19.06514,
+     "distM": 20.8
+    },
+    {
+     "ref": "b:wd-Q299973",
+     "nombre": "Plaza de los Héroes",
+     "lat": 47.51528,
+     "lng": 19.07806,
+     "distM": 27
+    },
+    {
+     "ref": "b:wd-Q1177277",
+     "nombre": "Millenniumi emlékmű",
+     "lat": 47.515,
+     "lng": 19.0779,
+     "distM": 9.8
+    },
+    {
+     "ref": "b:wd-Q1092030",
+     "nombre": "Castillo de Vajdahunyad",
+     "lat": 47.51528,
+     "lng": 19.08194,
+     "distM": 42.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El bulevar Andrássy út va del centro al Parque de la Ciudad y está en la lista de la UNESCO; sobre él están la Ópera, Oktogon y la Casa del Terror, y después de Oktogon hay embajadas en villas de más de cien años",
+     "fuente": "wikivoyage:en:Budapest"
+    },
+    {
+     "dato": "Al final de la avenida está la Plaza de los Héroes con el Monumento del Milenio",
+     "fuente": "wikivoyage:en:Budapest"
+    },
+    {
+     "dato": "El Castillo de Vajdahunyad está en una islita de un lago del Parque de la Ciudad; en invierno el lago es la pista de hielo más grande de la ciudad",
+     "fuente": "wikivoyage:en:Budapest"
+    },
+    {
+     "dato": "La Basílica de San Esteban es la iglesia principal de Budapest",
+     "fuente": "wikivoyage:en:Budapest"
+    },
+    {
+     "dato": "La Plaza de los Héroes es peatonal (highway=pedestrian)",
+     "fuente": "osm:r6411893"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 3.376,
+    "puntos": 42,
+    "resumen": 12,
+    "minutos": 90,
+    "retroceso": 0,
+    "extremosM": 2732,
+    "anclas": [
+     {
+      "ref": "osm:w1582106021@1",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w24005698@0.748",
+      "distM": 1,
+      "km": 0.12
+     },
+     {
+      "ref": "osm:w431400698@1",
+      "distM": 0,
+      "km": 0.262
+     },
+     {
+      "ref": "osm:w1347550789@0.621",
+      "distM": 0.4,
+      "km": 1.301
+     },
+     {
+      "ref": "osm:w226764671@0.148",
+      "distM": 0.4,
+      "km": 1.993
+     },
+     {
+      "ref": "osm:w25348370@0.804",
+      "distM": 0.3,
+      "km": 2.715
+     },
+     {
+      "ref": "osm:w152833104@0.321",
+      "distM": 0.2,
+      "km": 2.814
+     },
+     {
+      "ref": "osm:r6411893",
+      "distM": 9,
+      "km": 2.93
+     },
+     {
+      "ref": "osm:w497433002@0.5",
+      "distM": 0.9,
+      "km": 3.105
+     },
+     {
+      "ref": "osm:w25217272@0.5",
+      "distM": 0.6,
+      "km": 3.233
+     },
+     {
+      "ref": "osm:w1344462347@0",
+      "distM": 7.7,
+      "km": 3.376
+     }
+    ],
+    "sepMaxKm": 0.99,
+    "rodeo": 1.094,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q338665",
+      "nombre": "Basílica de San Esteban",
+      "distM": 37.7
+     },
+     {
+      "ref": "b:wd-Q367395",
+      "nombre": "Avenida Andrássy",
+      "distM": 9.1
+     },
+     {
+      "ref": "b:wd-Q36833",
+      "nombre": "Ópera Nacional de Hungría",
+      "distM": 57
+     },
+     {
+      "ref": "b:wd-Q1072717",
+      "nombre": "Oktogon",
+      "distM": 16.2
+     },
+     {
+      "ref": "b:wd-Q372376",
+      "nombre": "Casa del Terror",
+      "distM": 20.8
+     },
+     {
+      "ref": "b:wd-Q299973",
+      "nombre": "Plaza de los Héroes",
+      "distM": 27
+     },
+     {
+      "ref": "b:wd-Q1177277",
+      "nombre": "Millenniumi emlékmű",
+      "distM": 9.8
+     },
+     {
+      "ref": "b:wd-Q1092030",
+      "nombre": "Castillo de Vajdahunyad",
+      "distM": 42.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.008
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "5ffffafe34d6628d4a812f65da9c81e1560c31b4009f405f73f104d06fd6070e",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/19.053227,47.500731;19.054241,47.500331;19.054845,47.499511;19.064206,47.505809;19.070457,47.509997;19.076718,47.514178;19.077757,47.514116;19.077729,47.514877;19.07936,47.51583;19.0808,47.516465;19.082158,47.51556?overview=full&geometries=geojson",
+    "cuando": "2026-12-18T18:52:30.796Z",
+    "distanciaM": 3402
+   }
+  },
+  "w-budapest-parlamento-mercado": {
+   "anclas": [
+    {
+     "ref": "osm:w503389087@0.497",
+     "nombre": "Plaza Luis Kossuth",
+     "lat": 47.506961,
+     "lng": 19.04686,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q473811",
+     "nombre": "Zapatos en la orilla del Danubio",
+     "lat": 47.5039,
+     "lng": 19.04478,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w1136508952@0",
+     "nombre": "Dunakorzó",
+     "lat": 47.497657,
+     "lng": 19.047304,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w24037145@0.415",
+     "nombre": "Dunakorzó",
+     "lat": 47.495627,
+     "lng": 19.048441,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w24037146@0.153",
+     "nombre": "Vigadó tér",
+     "lat": 47.496096,
+     "lng": 19.048875,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w313938174@0.519",
+     "nombre": "Vörösmarty tér",
+     "lat": 47.496792,
+     "lng": 19.050478,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w23226567@0.608",
+     "nombre": "Váci utca",
+     "lat": 47.49447,
+     "lng": 19.052276,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w1533591996@1",
+     "nombre": "Váci utca",
+     "lat": 47.492355,
+     "lng": 19.053562,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w4059966@0.465",
+     "nombre": "Váci utca",
+     "lat": 47.489235,
+     "lng": 19.056177,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w4059966@0",
+     "nombre": "Váci utca",
+     "lat": 47.487388,
+     "lng": 19.058,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q920826",
+     "nombre": "Plaza Kossuth",
+     "lat": 47.50694,
+     "lng": 19.04722,
+     "distM": 27.2
+    },
+    {
+     "ref": "b:wd-Q11819",
+     "nombre": "Parlamento de Budapest",
+     "lat": 47.50694,
+     "lng": 19.04556,
+     "distM": 93.7
+    },
+    {
+     "ref": "b:wd-Q473811",
+     "nombre": "Zapatos en la orilla del Danubio",
+     "lat": 47.5039,
+     "lng": 19.04478,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:n4784902583",
+     "nombre": "Oroszlán",
+     "lat": 47.499375,
+     "lng": 19.046099,
+     "distM": 48.5
+    },
+    {
+     "ref": "b:wd-Q570848",
+     "nombre": "Vörösmarty tér",
+     "lat": 47.49664,
+     "lng": 19.05062,
+     "distM": 19.6
+    },
+    {
+     "ref": "b:wd-Q950534",
+     "nombre": "Váci Utca",
+     "lat": 47.49417,
+     "lng": 19.0525,
+     "distM": 2.1
+    },
+    {
+     "ref": "b:wd-Q195344",
+     "nombre": "Mercado Central de Budapest",
+     "lat": 47.48669,
+     "lng": 19.0588,
+     "distM": 98
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Parlamento es una joya neogótica, muy bien ubicada sobre el Danubio",
+     "fuente": "wikivoyage:en:Budapest"
+    },
+    {
+     "dato": "Váci utca empieza en Fővám tér, frente al Mercado Central, y termina en Vörösmarty tér; conviene evitar los restaurantes de las zonas más turísticas como Váci utca",
+     "fuente": "wikivoyage:en:Budapest"
+    },
+    {
+     "dato": "El Mercado Central está al final de la principal calle peatonal del lado de Pest",
+     "fuente": "wikivoyage:es:Budapest"
+    },
+    {
+     "dato": "El Puente de la Libertad une los Baños Gellért, en Buda, con el Mercado Central, en Pest",
+     "fuente": "wikivoyage:en:Budapest"
+    },
+    {
+     "dato": "El Dunakorzó es peatonal (highway=pedestrian)",
+     "fuente": "osm:w1136508952"
+    },
+    {
+     "dato": "Uno de los leones del Puente de las Cadenas, en la cabecera de Pest (tourism=artwork)",
+     "fuente": "osm:n4784902583"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.985,
+    "puntos": 42,
+    "resumen": 12,
+    "minutos": 80,
+    "retroceso": 0.003,
+    "extremosM": 2320,
+    "anclas": [
+     {
+      "ref": "osm:w503389087@0.497",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q473811",
+      "distM": 1.4,
+      "km": 0.513
+     },
+     {
+      "ref": "osm:w1136508952@0",
+      "distM": 1.1,
+      "km": 1.292
+     },
+     {
+      "ref": "osm:w24037145@0.415",
+      "distM": 0.3,
+      "km": 1.531
+     },
+     {
+      "ref": "osm:w24037146@0.153",
+      "distM": 0.1,
+      "km": 1.615
+     },
+     {
+      "ref": "osm:w313938174@0.519",
+      "distM": 0.3,
+      "km": 1.758
+     },
+     {
+      "ref": "osm:w23226567@0.608",
+      "distM": 0.7,
+      "km": 2.086
+     },
+     {
+      "ref": "osm:w1533591996@1",
+      "distM": 1,
+      "km": 2.34
+     },
+     {
+      "ref": "osm:w4059966@0.465",
+      "distM": 1.4,
+      "km": 2.739
+     },
+     {
+      "ref": "osm:w4059966@0",
+      "distM": 0.2,
+      "km": 2.985
+     }
+    ],
+    "sepMaxKm": 0.716,
+    "rodeo": 1.375,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q920826",
+      "nombre": "Plaza Kossuth",
+      "distM": 27.2
+     },
+     {
+      "ref": "b:wd-Q11819",
+      "nombre": "Parlamento de Budapest",
+      "distM": 93.7
+     },
+     {
+      "ref": "b:wd-Q473811",
+      "nombre": "Zapatos en la orilla del Danubio",
+      "distM": 1.4
+     },
+     {
+      "ref": "osm:n4784902583",
+      "nombre": "Oroszlán",
+      "distM": 48.5
+     },
+     {
+      "ref": "b:wd-Q570848",
+      "nombre": "Vörösmarty tér",
+      "distM": 19.6
+     },
+     {
+      "ref": "b:wd-Q950534",
+      "nombre": "Váci Utca",
+      "distM": 2.1
+     },
+     {
+      "ref": "b:wd-Q195344",
+      "nombre": "Mercado Central de Budapest",
+      "distM": 98
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [
+    "rodeo: entre «Plaza Luis Kossuth» y «Zapatos en la orilla del Danubio» el recorrido mide 1,37 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "6369c38738da0bac2d4a1b65ba4643240cd0e8cf53e432bca7ce9a348db168ff",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/19.04686,47.506961;19.04478,47.5039;19.047304,47.497657;19.048441,47.495627;19.048875,47.496096;19.050478,47.496792;19.052276,47.49447;19.053562,47.492355;19.056177,47.489235;19.058,47.487388?overview=full&geometries=geojson",
+    "cuando": "2026-12-18T18:52:32.059Z",
+    "distanciaM": 3012.8
+   }
+  }
+ },
+ "descartados": {}
+}

@@ -18,6 +18,32 @@ App web para armar un viaje sobre el mapa real: marcás qué día vas a cada lug
 > Necesita internet: el mapa, las fotos, el trazado por calles y la búsqueda del hotel se cargan en vivo.
 > La v6 sigue usando los datos guardados de la v4 y la v5 (tu viaje de prueba se mantiene). Si querés empezar limpio: menú ☰ → *Borrar mi viaje y empezar de cero*.
 
+## Paseos a pie: cómo se generan (desde la v58.21)
+
+Los paseos a pie nuevos no se escriben a mano con coordenadas: se arman con datos abiertos (OpenStreetMap, Wikidata y Wikivoyage) y cada paso deja rastro. No se usa Komoot, AllTrails ni Wikiloc.
+
+1. **Fuentes.** En GitHub, *Actions → Importador de lugares*, etapa `paseosf <ciudad …>`: baja de OpenStreetMap las calles con nombre que rodean los lugares de la ciudad, sus calles peatonales, senderos, escaleras, puentes, muelles, miradores, plazas, parques, esculturas, monumentos y fuentes con nombre, y los senderos señalizados (rutas a pie) con sus tramos, tengan nombre o no; y de Wikivoyage el artículo en español y en inglés, solo como referencia (no se copia ni se traduce). Queda en la rama `importador-datos`, carpeta `raw/paseos/`.
+2. **Definición.** `scripts/paseos/definiciones/<ciudad>.mjs`: por cada paseo, sus puntos de paso («anclas»: referencias a datos bajados, como `b:<id de un lugar de Belanco>`, `wd:Q…` o `osm:w…@0.5`; ninguna coordenada se escribe a mano), el texto propio, los lugares que nombra y de dónde sale cada hecho. Si hace falta una calle que no vino, se la pide por nombre (`CALLES`) o por número (`EXTRAS`) y se corre de nuevo `paseosf`.
+3. **Trazado.** Etapa `paseost <ciudad …>`: un pedido por paseo al servicio público de rutas a pie de OpenStreetMap (el mismo que usa la app), como mucho uno por segundo; lo que no cambió no se vuelve a pedir. Queda en `raw/paseos/<ciudad>.rutas.json`.
+4. **Generar.**
+
+   ```
+   git fetch origin importador-datos && mkdir -p /ruta/vacia && git archive FETCH_HEAD raw | tar -x -C /ruta/vacia
+   node scripts/paseos/generar.mjs --raw /ruta/vacia/raw --informe informe-paseos.md
+   ```
+
+   Escribe `src/data/paseos/<ciudad>.js` solo con los paseos que pasan todos los controles (`scripts/paseos/controles.mjs`: anclas, rodeos, retrocesos, largo, lugares nombrados, superposición, texto sin precios ni horarios…) y `scripts/paseos/controles/<ciudad>.json` con el rastro de cada uno. Un paseo con una falla no se genera y queda en el informe con su motivo; uno con avisos se genera marcado «dudoso». Una ciudad puede terminar con un paseo o con ninguno: la app lo dice en vez de inventarlo.
+
+**Para elegir las anclas** está `node scripts/paseos/explorar.mjs --raw /ruta/vacia/raw <ciudad>` (no usa internet): sin más, lista las calles con nombre, plazas, miradores, puentes, monumentos y senderos señalizados; con `--lugares`, los lugares de Belanco con su referencia; con `--calle "<nombre>"` o `--ruta "<nombre>"`, los tramos de esa calle o de ese sendero en orden, con su número; con `--cerca <referencia o lat,lng> --radio <metros>`, lo que hay cerca, con la fracción ya escrita (`osm:w123@0.37`); con `--busca <texto>` y `--wv <texto>`, búsqueda por nombre y en los artículos de Wikivoyage.
+
+**Para probar un recorrido antes de fijarlo** (hace falta salida a `routing.openstreetmap.de`): desde una carpeta de trabajo que tenga `raw/` y accesos a `scripts/` y `src/`, `IMPORTADOR_UA='prueba-paseos/1.0' node scripts/importador/descargar.mjs paseost <ciudad>` y después el generador con `--raw`, `--out` y `--controles` apuntando a esa carpeta. El recorrido que se publica es siempre el que pidió GitHub (paso 3).
+
+**Para mirar los paseos sobre el mapa real**: `python3 scripts/paseos/hoja.py --salida <carpeta> [--paseos <dir>] [--controles <dir>] [ciudad …]` arma una imagen por paseo, `hoja.html` y `hoja.pdf` (necesita salida a `tiles.openfreemap.org` y el paquete de MapLibre de las pruebas). Cada paseo se mira antes de publicarlo; la hoja es un documento de trabajo y no va a `docs/`.
+
+Cada paseo generado lleva dos formas del mismo recorrido: `traza` (el recorrido completo, que la app dibuja sin pedir nada a internet) y `path` (hasta 12 puntos de esa traza, que usa el planificador). Los kilómetros son el largo de la traza; los minutos, una estimación por fórmula.
+
+**Estado en la v58.21.** Tienen paseos generados 8 ciudades (23 paseos): Oslo (4), Florencia (4), Budapest (3), Atenas (3), Sevilla (3), Oporto (3), Dubrovnik (2) y Hallstatt (1). Los 72 paseos escritos a mano de las 11 ciudades del principio siguen igual (se revisan con este método más adelante, sin cambiar sus ids). En una ciudad que todavía no tiene paseos recomendados, la pestaña «Paseos a pie» lo dice y explica cómo armar uno propio. `tests/unit/paseos-datos.test.mjs` vuelve a controlar cada paseo publicado contra su registro (y prueba el control con copias rotas a propósito); `tests/unit/fixtures/etapa-5.json` declara los ids nuevos, así los de siempre conservan su huella.
+
 ## Qué hay de nuevo en la v58.8 («Carga por ciudad»: la app baja los datos de cada ciudad solo cuando los necesita)
 
 Etapa 0B del plan de las 250 ciudades; Franco aprobó el plan el 13/12/2026 (`APP_VERSION = '58.8'`). No agrega ciudades y no toca la base de datos, la función de Supabase ni el motor de armado. Lo que se ve en pantalla es lo mismo: cambia cómo llegan los datos, para que la app siga liviana cuando el catálogo pase de 63 a 250 ciudades.

@@ -8,6 +8,7 @@
 // etapa-N.json: { etapa, ciudades: { id: { ids, n, sha256 } }, agregadas: { ciudad: [ids] } }. La huella de una ciudad se calcula SIN los ids agregados después.
 //   corregidas (opcional): { ciudad: { n, sha256, motivo } } datos de una ciudad de una etapa anterior que esa etapa corrigió a propósito (los ids no cambian, solo un dato);
 //   la huella nueva reemplaza a la anterior y el motivo es obligatorio (lo exige tests/unit/ids.test.mjs). Se guardan con --etapa N --motivo ciudad=texto.
+// etapa-5.json (v58.21) no suma ciudades: declara como agregados los paseos a pie generados (src/data/paseos/) de 8 ciudades que ya existían.
 import '../tests/support/cargar-todo.mjs';   // deja cargadas las ciudades listas (se cargan a pedido desde la v58.8)
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';

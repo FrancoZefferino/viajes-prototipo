@@ -20,6 +20,12 @@ t(/Wikipedia y Wikimedia Commons/.test(A), '52: los créditos que ya estaban (Wi
 t(/Wikidata/.test(A) && /CC0/.test(A), '57: «Acerca de» acredita a Wikidata (CC0) como fuente de los lugares', A.slice(A.indexOf('Wikidata') - 80, A.indexOf('Wikidata') + 160));
 t(/horarios y entradas[^.]*OpenStreetMap[^.]*ODbL/.test(A), '57: …y que algunos horarios y entradas vienen de OpenStreetMap, con su licencia (ODbL)');
 t(/href="https:\/\/www\.wikidata\.org\/?"/.test(acerca), '57: …con enlace a Wikidata');
+// v58.21: los paseos a pie recomendados (recorrido trazado sobre OpenStreetMap; Wikivoyage es referencia, no texto copiado) y la cobertura real del catálogo
+t(/Paseos a pie recomendados:[^.]*recorridos trazados sobre datos de OpenStreetMap[^.]*ODbL[^.]*Wikivoyage[^.]*referencia/.test(A), '58.21: «Acerca de» acredita los paseos a pie recomendados: recorridos trazados sobre datos de OpenStreetMap (ODbL), con Wikivoyage como referencia', A.slice(A.indexOf('Paseos a pie recomendados'), A.indexOf('Paseos a pie recomendados') + 260));
+t(/href="https:\/\/www\.wikivoyage\.org\/?"/.test(acerca), '58.21: …con enlace a Wikivoyage');
+const CAT = JSON.parse(read('tests/support/catalogo.json'));
+t(CAT.ciudades >= 250 && CAT.paises >= 40 && A.includes(`Hoy cubre ${CAT.ciudades} ciudades de ${CAT.paises} países.`), `58.21: «Acerca de» dice la cobertura real del catálogo (${CAT.ciudades} ciudades de ${CAT.paises} países)`, A.slice(A.indexOf('Estado'), A.indexOf('Estado') + 200));
+t(!/Hoy cubre París/.test(A) && !/Praga y Viena/.test(A), '58.21: …y ya no dice que cubre solo las 11 ciudades del principio');
 
 // v56: la política dice lo que de verdad pasa con los datos (auditoría, incidencias 46 y 65)
 // ---------- servicios en Privacidad ----------

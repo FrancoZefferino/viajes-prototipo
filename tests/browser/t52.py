@@ -65,7 +65,7 @@ with sync_playwright() as p:
     pg.evaluate("App.open('m-toledo')"); pg.wait_for_timeout(800)
     chk([x for x in botones(pg) if 'como destino' in x] == ['Ver Toledo como destino'], 'C · en computadora la ficha de Toledo (excursión) ofrece «Ver Toledo como destino»')
     pg.evaluate("App.destino('toledo')"); pg.wait_for_timeout(700)
-    DAYS = pg.locator('.cd:not(.past):not(.empty)'); DAYS.nth(9).click(); pg.locator('.cd:not(.past):not(.empty)').nth(11).click()
+    elegir_fechas(pg, 9, 11)
     pg.click('text=Confirmar fechas'); pg.wait_for_timeout(500)
     pg.click('text=Empezar el viaje'); pg.wait_for_timeout(1800)
     st = trip_state(pg)
