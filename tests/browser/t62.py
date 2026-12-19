@@ -219,7 +219,7 @@ with sync_playwright() as p:
             chk(noerr(errs), f'C {donde}: sin errores de página', errs[:2])
             pg.context.close()
 
-    @sec('C · control: en Roma (paseos escritos a mano) el armado sin paseos no saca ninguno de la búsqueda')
+    @sec('C · control: en Roma (paseos de siempre, revisados en la v58.22: traen su recorrido y deSiempre) el armado sin paseos no saca ninguno de la búsqueda')
     def _():
         pg, errs = mk(b, 1280, mobile=False)
         setup(pg, 'roma', '2027-01-19', '2027-01-21')

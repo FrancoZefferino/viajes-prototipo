@@ -116,7 +116,7 @@ export default [
     wiki: 'The Marais',
     anclas: ['osm:w4476805@0.942', 'osm:w569948205@0.554', 'osm:w4574394@0.089', 'osm:w1153389327@0.961', 'osm:w60208514@0.604', 'osm:w23071694@0.432', 'osm:w576429487@0.395', 'osm:w4574429@0.844',
       'osm:w390298282@0.549', 'osm:w1078989768@0.012'],
-    desde: 'Place de l’Hôtel de Ville', hasta: 'Plaza de los Vosgos',
+    desde: 'Place de l’Hôtel-de-Ville', hasta: 'Plaza de los Vosgos',
     desc: 'De la Place de l’Hôtel-de-Ville a la Plaza de los Vosgos por el corazón del Marais: la Rue de la Verrerie, la Rue Vieille du Temple, la Rue des Rosiers —la calle del antiguo barrio judío— y la Rue des Francs Bourgeois, que pasa junto al Museo Carnavalet y desemboca en la plaza.',
     tip: 'La Rue des Rosiers es peatonal en un tramo. La Plaza de los Vosgos es una plaza de la primera mitad del siglo XVII.',
     nombra: ['wd:Q1469337', 'wd:Q3176233', 'b:carnavalet', 'b:vosges'],

@@ -90,7 +90,7 @@ export const PASEOS = [
     visit: 40,
     desc: "De la Place de l’Hôtel-de-Ville a la Plaza de los Vosgos por el corazón del Marais: la Rue de la Verrerie, la Rue Vieille du Temple, la Rue des Rosiers —la calle del antiguo barrio judío— y la Rue des Francs Bourgeois, que pasa junto al Museo Carnavalet y desemboca en la plaza.",
     tip: "La Rue des Rosiers es peatonal en un tramo. La Plaza de los Vosgos es una plaza de la primera mitad del siglo XVII.",
-    desde: "Place de l’Hôtel de Ville",
+    desde: "Place de l’Hôtel-de-Ville",
     hasta: "Plaza de los Vosgos",
     deSiempre: true,
     fuentes: ["Wikivoyage","Wikidata"],

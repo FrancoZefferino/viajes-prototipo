@@ -1357,7 +1357,11 @@
      "fuente": "wikidata:Q568194"
     },
     {
-     "dato": "El Pincio, sobre la Piazza del Popolo y al borde de los Jardines Borghese, es un buen mirador y una de las dos vistas más populares de Roma",
+     "dato": "El Pincio, sobre la Piazza del Popolo y al borde de los Jardines Borghese, es un buen mirador",
+     "fuente": "wikivoyage:en:Rome"
+    },
+    {
+     "dato": "Las dos vistas más populares de Roma son la del Janículo, sobre Trastevere, y la del Pincio, al borde de los Jardines Borghese",
      "fuente": "wikivoyage:en:Rome"
     },
     {
@@ -1643,7 +1647,7 @@
      "fuente": "wikivoyage:es:Roma"
     },
     {
-     "dato": "La colina del Janículo, sobre Trastevere, da una de las dos vistas más populares de Roma",
+     "dato": "Las dos vistas más populares de Roma son la del Janículo, sobre Trastevere, y la del Pincio, al borde de los Jardines Borghese",
      "fuente": "wikivoyage:en:Rome"
     },
     {

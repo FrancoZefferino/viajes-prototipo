@@ -352,7 +352,8 @@ with sync_playwright() as p:
         def _():
             for como in ('cancelar', 'esc', 'afuera', 'aceptar'):
                 nom = f'{tag} · ?revisar ({COMO[como]})'
-                pg, errs, pedidos = con_enlace('?revisar=roma&zz=1')
+                # v58.22: el enlace revisaba Roma, pero sus paseos ya traen el recorrido guardado y la revisión no los pide (v58.21); se usa Londres, que sigue con paseos escritos a mano
+                pg, errs, pedidos = con_enlace('?revisar=londres&zz=1')
                 hay = cartel(pg)
                 chk(hay, f'{nom}: aparece un cuadro que pregunta antes de hacer nada')
                 if hay:
@@ -376,7 +377,7 @@ with sync_playwright() as p:
                     t0 = 0
                     while not pedidos and t0 < 8000: pg.wait_for_timeout(250); t0 += 250
                     chk(len(pedidos) > 0, f'{nom}: …y se empiezan a pedir las rutas', len(pedidos))
-                    chk(pg.evaluate("[...document.querySelectorAll('#auditlist h3')].map(h => h.textContent)") == ['Roma'], f'{nom}: revisa solo la ciudad que dice el enlace', pg.evaluate("[...document.querySelectorAll('#auditlist h3')].map(h => h.textContent)"))
+                    chk(pg.evaluate("[...document.querySelectorAll('#auditlist h3')].map(h => h.textContent)") == ['Londres'], f'{nom}: revisa solo la ciudad que dice el enlace', pg.evaluate("[...document.querySelectorAll('#auditlist h3')].map(h => h.textContent)"))
                     chk('revisar' not in pg.url and 'zz=1' in pg.url, f'{nom}: la dirección queda sin «revisar» y conserva lo demás', pg.url)
                 chk(not errs, f'{nom}: sin errores de página', errs[:2])
                 pg.context.close()

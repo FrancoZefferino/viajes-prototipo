@@ -74,9 +74,17 @@ t(Object.entries(DE_SIEMPRE).every(([c, ids]) => eq((PASEOS[c] || []).map(p => p
 t(Object.entries(DE_SIEMPRE).every(([c, ids]) => eq(V587[c].filter(id => /^w-/.test(id)), ids)), '…que son exactamente los paseos de esas ciudades en la base de la v58.7 (ninguno se perdió ni cambió de lugar)',
   Object.fromEntries(Object.keys(DE_SIEMPRE).map(c => [c, V587[c].filter(id => /^w-/.test(id))])));
 {
-  const deBase = new Set(Object.values(V587).flat()), todos = CON.flatMap(c => PASEOS[c]);
-  const mal = todos.filter(p => (p.deSiempre === true) !== deBase.has(p.id) || ('deSiempre' in p && p.deSiempre !== true)).map(p => p.id);
-  t(mal.length === 0 && todos.filter(p => p.deSiempre === true).length === 21, 'deSiempre: true lo llevan los 21 paseos generados cuyo id ya existía en la v58.7, y ningún otro', mal);
+  // deSiempre es lo único que deja pasar un id sin el nombre de la ciudad (controles.mjs): acá se cierra del todo. Lo lleva un paseo generado
+  // si y solo si su id ya era un paseo DE ESA MISMA CIUDAD en la base de la v58.7 (no alcanza con que el id exista en otra ciudad).
+  const malDeSiempre = porCiudad => Object.entries(porCiudad).flatMap(([c, ps]) => { const deBase = new Set((V587[c] || []).filter(id => /^w-/.test(id)));
+    return ps.filter(p => (p.deSiempre === true) !== deBase.has(p.id) || ('deSiempre' in p && p.deSiempre !== true)).map(p => c + ':' + p.id); });
+  const real = Object.fromEntries(CON.map(c => [c, PASEOS[c]])), mal = malDeSiempre(real);
+  t(mal.length === 0 && CON.flatMap(c => PASEOS[c]).filter(p => p.deSiempre === true).length === 21, 'deSiempre: true lo llevan los 21 paseos generados cuyo id ya era un paseo de su misma ciudad en la v58.7, y ningún otro', mal);
+  // roturas a propósito: un paseo de Oslo con un id viejo de Londres, uno nuevo de París que se declara «de siempre», uno de siempre que no lo declara, y un valor que no es true
+  const rota = f => { const x = JSON.parse(JSON.stringify(real)); f(x); return malDeSiempre(x); };
+  t(eq(rota(x => { x.oslo[0].id = 'w-l-hyde'; x.oslo[0].deSiempre = true; }), ['oslo:w-l-hyde']), '…un paseo de otra ciudad no puede usar un id de siempre ajeno (Oslo con «w-l-hyde», que es de Londres)', rota(x => { x.oslo[0].id = 'w-l-hyde'; x.oslo[0].deSiempre = true; }));
+  t(eq(rota(x => { x.paris.push({ id: 'w-paris-nuevo', deSiempre: true }); }), ['paris:w-paris-nuevo']), '…un paseo nuevo no puede declararse «de siempre»', rota(x => { x.paris.push({ id: 'w-paris-nuevo', deSiempre: true }); }));
+  t(eq(rota(x => { delete x.roma[0].deSiempre; }), ['roma:' + real.roma[0].id]) && eq(rota(x => { x.roma[1].deSiempre = 'si'; }), ['roma:' + real.roma[1].id]), '…y uno de siempre tiene que declararlo, con true', [rota(x => { delete x.roma[0].deSiempre; }), rota(x => { x.roma[1].deSiempre = 'si'; })]);
 }
 
 // --- cuentas propias de esta prueba (no las del generador): largo por la fórmula del círculo máximo y minutos por la fórmula del diseño
