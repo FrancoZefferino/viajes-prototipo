@@ -16,7 +16,7 @@ export default [
     anclas: ['osm:w1465114523@0', 'osm:w335347611@0.405', 'osm:w103339333@0.5', 'osm:w484934943@1', 'osm:w4885642@0.5', 'osm:w1147323572@0.5', 'osm:w4885644@1', 'osm:w109156259@0.5', 'osm:w1465114535@1', 'b:wd-Q636978'],
     desde: 'Hipódromo (Atmeydanı)', hasta: 'Museos Arqueológicos (Gülhane)',
     desc: 'El corazón de la ciudad histórica en una sola caminata: arranca en el antiguo Hipódromo, con sus obeliscos y la Fuente Alemana, pasa junto a la Mezquita Azul y por el Milion, rodea Santa Sofía y sigue por la calle empedrada Soğukçeşme, al pie de los muros del palacio de Topkapı, hasta los Museos Arqueológicos, a la entrada del parque Gülhane.',
-    tip: 'Santa Sofía y la Mezquita Azul son mezquitas en uso: conviene vestirse con respeto y evitar los momentos de oración.',
+    tip: 'Santa Sofía y la Mezquita Azul funcionan como mezquitas: si vas a entrar, llevá ropa discreta y fijate de no coincidir con la oración.',
     nombra: ['b:wd-Q80541', 'wd:Q387548', 'b:wd-Q322920', 'b:wd-Q1187329', 'b:wd-Q12506', 'b:wd-Q3076126', 'b:wd-Q636978'],
     hechos: [
       { dato: 'La plaza de Sultanahmet (At Meydanı) fue un hipódromo y todavía se puede seguir el trazado en forma de U de la antigua pista', fuente: 'wikivoyage:en:Istanbul/Historical Peninsula' },
@@ -34,12 +34,12 @@ export default [
   {
     id: 'w-estambul-divanyolu',
     nombre: 'Divan Yolu: del Milion a Beyazıt y la Süleymaniye',
-    wiki: 'Mese (Constantinople)',
+    wiki: 'Süleymaniye Mosque',
     anclas: ['osm:w228463988@1', 'osm:w228463993@0.5', 'osm:w214800349@0', 'osm:w229361140@0.5', 'osm:w229361140@0', 'osm:w485179711@0.5', 'osm:w183297162@0.5', 'osm:w183297162@0', 'osm:w4741939@0.5', 'osm:w4741938@0.5', 'osm:w1457536058@0.737'],
     desde: 'Milion (Divan Yolu)', hasta: 'Mezquita de Süleymaniye',
-    desc: 'Sigue la antigua Mese, la calle mayor de Constantinopla: sale del Milion por la peatonal Divan Yolu, junto al tranvía, hasta Çemberlitaş y la plaza de Beyazıt, con la puerta del Gran Bazar a un lado. Desde allí sube por el costado de la universidad hasta la Süleymaniye, la gran mezquita de Sinan que domina el Cuerno de Oro.',
+    desc: 'Sigue la antigua Mese, la calle mayor de Constantinopla: sale del Milion por la peatonal Divan Yolu, junto al tranvía, hasta Çemberlitaş y la plaza de Beyazıt, con la puerta del Gran Bazar a un lado. Desde allí sigue por el costado de la universidad hasta la Süleymaniye, la gran mezquita de Sinan que domina el Cuerno de Oro.',
     tip: 'La calle comparte espacio con el tranvía: conviene mirar a ambos lados antes de cruzar las vías.',
-    nombra: ['b:wd-Q1187329', 'b:wd-Q216511', 'b:wd-Q1247287', 'b:wd-Q1231380', 'b:wd-Q853064', 'osm:w261817324@0', 'b:wd-Q178643'],
+    nombra: ['b:wd-Q1187329', 'b:wd-Q1247287', 'b:wd-Q1231380', 'b:wd-Q853064', 'osm:w261817324@0', 'b:wd-Q178643'],
     hechos: [
       { dato: 'La antigua «calle del medio» baja hacia el oeste desde las alturas de Sultanahmet y su primer tramo se llama Divan Yolu, «camino del consejo de Estado»', fuente: 'wikivoyage:en:Istanbul/Historical Peninsula' },
       { dato: 'Desde Sultanahmet la calle está cerrada a los vehículos; en Çemberlitaş, el antiguo Foro de Constantino, pasa a llamarse Yeniçeriler hasta Beyazıt, y el tranvía T1 la recorre a lo largo', fuente: 'wikivoyage:en:Istanbul/Historical Peninsula' },
@@ -75,9 +75,9 @@ export default [
     wiki: 'Galata Tower',
     anclas: ['osm:w319029239@1', 'osm:w132148727@0.5', 'osm:w25569553@0.5', 'osm:w92410041@1', 'osm:w92410041@0.5', 'osm:w24790976@0.5', 'osm:w485070951@0', 'osm:w485070951@0.25', 'osm:w485070951@0.5', 'osm:w485070951@0.75', 'osm:w485070951@1'],
     desde: 'Escalera Camondo (Karaköy)', hasta: 'Taksim (final de İstiklal)',
-    desc: 'De Karaköy a Taksim, siempre en subida suave: arranca en la escalera Camondo, pasa junto a la torre de Gálata y baja luego por la calle Galip Dede hasta la plaza Tünel, y sigue por la peatonal İstiklal, con su tranvía antiguo, hasta el final, cerca de la plaza Taksim.',
+    desc: 'De Karaköy a Taksim: arranca en la escalera Camondo, que sube desde la calle Bankalar hacia la torre de Gálata, pasa junto a la torre y sigue por la calle Galip Dede hasta la plaza Tünel; de ahí continúa por la peatonal İstiklal, con su tranvía antiguo, hasta el final, cerca de la plaza Taksim.',
     tip: 'La avenida es peatonal pero el tranvía antiguo la recorre entera: conviene no detenerse sobre los rieles.',
-    nombra: ['b:wd-Q91274', 'wd:Q6027749', 'b:wd-Q3329724', 'wd:Q810122', 'b:wd-Q1143790'],
+    nombra: ['b:wd-Q91274', 'wd:Q6027749', 'wd:Q810122', 'b:wd-Q1143790'],
     hechos: [
       { dato: 'La escalera Camondo sube desde la calle Bankalar hacia la torre de Gálata, mezcla el neobarroco con el primer art nouveau y la hizo construir en la década de 1870 Abraham Salomón Camondo, de una familia de financieros y filántropos', fuente: 'wikivoyage:en:Istanbul/Galata' },
       { dato: 'La torre de Gálata la levantaron los genoveses en el siglo XIV sobre las murallas de Gálata, en el punto más alto de su territorio', fuente: 'wikivoyage:en:Istanbul/Galata' },
@@ -95,9 +95,9 @@ export default [
     wiki: 'Balat, Fatih',
     anclas: ['osm:w83700038@0', 'osm:w83700038@0.5', 'osm:w95033317@1', 'osm:w95033317@0.5', 'osm:w95033317@0', 'osm:w95039294@0.765'],
     desde: 'Fener (Dr. Sadık Ahmet Cd)', hasta: 'Sinagoga Ahrida (Balat)',
-    desc: 'Un paseo corto por la orilla del Cuerno de Oro, en los barrios que fueron el sector no musulmán de la Estambul otomana: parte de Fener, pasa por la catedral patriarcal de San Jorge, sigue por la calle Vodina, a poca distancia de la Iglesia de Hierro búlgara, y llega a Balat, antiguo barrio judío, hasta la sinagoga Ahrida.',
+    desc: 'Un paseo corto por los barrios de la orilla oeste del Cuerno de Oro, que fueron el sector no musulmán de la Estambul otomana: parte de Fener, pasa por la catedral patriarcal de San Jorge, sigue por la calle Vodina, a poca distancia de la Iglesia de Hierro búlgara, y llega a Balat, antiguo barrio judío, hasta la sinagoga Ahrida.',
     tip: 'Varios templos de la zona solo se visitan con cita o por fuera: conviene confirmar antes de ir si se puede entrar.',
-    nombra: ['b:wd-Q1346546', 'wd:Q2094950', 'wd:Q3393562', 'osm:n14437359628'],
+    nombra: ['b:wd-Q1346546', 'wd:Q2094950', 'wd:Q3393562'],
     hechos: [
       { dato: 'La orilla oeste del Cuerno de Oro fue el sector no musulmán de la Estambul otomana, con los barrios de Fener, Balat y Ayvansaray', fuente: 'wikivoyage:en:Istanbul/Historical Peninsula' },
       { dato: 'La catedral de San Jorge es modesta por fuera, porque los otomanos no permitían que los templos no musulmanes rivalizaran con las mezquitas, y su importancia es ser la principal iglesia ortodoxa oriental: el Patriarcado está aquí desde 1586', fuente: 'wikivoyage:en:Istanbul/Historical Peninsula' },

@@ -362,13 +362,6 @@
      "distM": 13.5
     },
     {
-     "ref": "b:wd-Q216511",
-     "nombre": "Cisterna Basílica",
-     "lat": 41.0084,
-     "lng": 28.97792,
-     "distM": 54
-    },
-    {
      "ref": "b:wd-Q1247287",
      "nombre": "Columna de Constantino",
      "lat": 41.00861,
@@ -506,11 +499,6 @@
       "ref": "b:wd-Q1187329",
       "nombre": "Milion",
       "distM": 13.5
-     },
-     {
-      "ref": "b:wd-Q216511",
-      "nombre": "Cisterna Basílica",
-      "distM": 54
      },
      {
       "ref": "b:wd-Q1247287",
@@ -882,13 +870,6 @@
      "distM": 0.2
     },
     {
-     "ref": "b:wd-Q3329724",
-     "nombre": "Galatasaray Müzesi",
-     "lat": 41.03376,
-     "lng": 28.97749,
-     "distM": 17.1
-    },
-    {
      "ref": "wd:Q810122",
      "nombre": "iglesia de San Antonio de Padua",
      "lat": 41.03232,
@@ -1012,11 +993,6 @@
       "distM": 0.2
      },
      {
-      "ref": "b:wd-Q3329724",
-      "nombre": "Galatasaray Müzesi",
-      "distM": 17.1
-     },
-     {
       "ref": "wd:Q810122",
       "nombre": "iglesia de San Antonio de Padua",
       "distM": 69.8
@@ -1104,13 +1080,6 @@
      "lat": 41.0329,
      "lng": 28.94551,
      "distM": 48.3
-    },
-    {
-     "ref": "osm:n14437359628",
-     "nombre": "Renkli Merdivenler",
-     "lat": 41.030091,
-     "lng": 28.949802,
-     "distM": 36.8
     }
    ],
    "hechos": [
@@ -1188,11 +1157,6 @@
       "ref": "wd:Q3393562",
       "nombre": "Sinagoga Ahrida",
       "distM": 48.3
-     },
-     {
-      "ref": "osm:n14437359628",
-      "nombre": "Renkli Merdivenler",
-      "distM": 36.8
      }
     ],
     "solapes": [],
