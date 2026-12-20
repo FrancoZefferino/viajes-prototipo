@@ -10,6 +10,7 @@
 //   la huella nueva reemplaza a la anterior y el motivo es obligatorio (lo exige tests/unit/ids.test.mjs). Se guardan con --etapa N --motivo ciudad=texto.
 // etapa-5.json (v58.21) no suma ciudades: declara como agregados los paseos a pie generados (src/data/paseos/) de 8 ciudades que ya existían.
 // etapa-6.json (v58.22) tampoco: declara corregidas París y Roma, cuyos paseos a pie de siempre pasaron a ser generados (mismos ids, mismo orden).
+// etapa-7.json (v58.23) tampoco suma ciudades: declara como agregados los paseos a pie generados (src/data/paseos/) de Ámsterdam (4) y Estambul (5), ciudades de la base v58.7.
 import '../tests/support/cargar-todo.mjs';   // deja cargadas las ciudades listas (se cargan a pedido desde la v58.8)
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';

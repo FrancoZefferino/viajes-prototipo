@@ -1,0 +1,63 @@
+// Paseos a pie de Ámsterdam. Archivo generado por scripts/paseos/generar.mjs. No se edita a mano:
+// se cambia la definición (scripts/paseos/definiciones/amsterdam.mjs) y se genera de nuevo.
+// traza: el recorrido, calculado una vez por un servicio de rutas a pie sobre OpenStreetMap (© colaboradores de OpenStreetMap, ODbL), pasando por
+// puntos tomados de OpenStreetMap, Wikidata y los lugares de Belanco. path: hasta 12 puntos de esa traza (lo que usa el planificador).
+// km es el largo de la traza; visit, una estimación por fórmula. El control de cada paseo está en scripts/paseos/controles/amsterdam.json.
+export const PASEOS = [
+  {
+    id: "w-amsterdam-prinsengracht",
+    name: "Prinsengracht: de la Noordermarkt a la Magere Brug",
+    wiki: "Prinsengracht",
+    km: 3.24,
+    visit: 85,
+    desc: "Un canal del siglo XVII de punta a punta, por una de sus orillas: sale de la Noordermarkt, en el borde norte del Jordaan, pasa por la Casa de Ana Frank, el Homomonument y la Westerkerk, bordea el Amstelveld y su iglesia y termina en la Magere Brug, sobre el Amstel.",
+    tip: "El paseo sigue una sola orilla: en cada puente podés cruzar para ver las fachadas de la orilla de enfrente.",
+    desde: "Noordermarkt (Prinsengracht)",
+    hasta: "Magere Brug (Amstel)",
+    fuentes: ["Wikivoyage","Wikidata"],
+    path: [[52.38016,4.88841],[52.37465,4.8834],[52.3667,4.88269],[52.36636,4.88293],[52.36281,4.88824],[52.36178,4.89616],[52.36283,4.90198],[52.36345,4.90168],[52.36358,4.90236]],
+    traza: [[52.38016,4.88841],[52.37465,4.8834],[52.3667,4.88269],[52.36636,4.88293],[52.36584,4.88358],[52.36289,4.88802],[52.36281,4.88824],[52.3618,4.8956],[52.36178,4.89616],[52.36283,4.90198],[52.36345,4.90168],[52.36358,4.90236]],
+  },
+  {
+    id: "w-amsterdam-jordaan",
+    name: "El Jordaan: de la Noorderkerk a la Bloemgracht",
+    wiki: "Jordaan",
+    km: 1.24,
+    visit: 30,
+    desc: "Por las calles de atrás del antiguo barrio obrero: sale de la Noorderkerk, sigue un tramo de la Westerstraat, baja por las calles transversales hasta el Egelantiersgracht y termina a lo largo de la Bloemgracht, dos de los canales interiores del barrio.",
+    tip: "En los puentes pequeños conviene detenerse y mirar hacia los dos lados: desde ahí cada canal se ve a lo largo.",
+    desde: "Noorderkerk (Noordermarkt)",
+    hasta: "Bloemgracht (Marnixstraat)",
+    fuentes: ["Wikivoyage","Wikidata"],
+    path: [[52.37987,4.88637],[52.37981,4.88605],[52.37895,4.88644],[52.37803,4.88134],[52.37611,4.88248],[52.37571,4.88061],[52.37488,4.88111],[52.37397,4.87706]],
+    traza: [[52.37987,4.88637],[52.37981,4.88605],[52.37895,4.88644],[52.37823,4.88277],[52.37798,4.88137],[52.37803,4.88134],[52.37611,4.88248],[52.37571,4.88061],[52.37488,4.88111],[52.37397,4.87706]],
+  },
+  {
+    id: "w-amsterdam-nieuwmarkt-jodenbuurt",
+    name: "De la Zeedijk a la Esnoga por la Nieuwmarkt y la Jodenbuurt",
+    wiki: "Nieuwmarkt",
+    km: 1.48,
+    visit: 40,
+    desc: "Del extremo norte del casco medieval al antiguo barrio judío: sale de la basílica de San Nicolás, baja por la Zeedijk hasta la Nieuwmarkt y su Waag, pasa por la Zuiderkerk y la casa donde vivió Rembrandt, y sigue por la Jodenbreestraat hasta el Museo Histórico Judío y la Sinagoga portuguesa.",
+    tip: "Entre la Zeedijk y la Nieuwmarkt hay muchos restaurantes asiáticos: es un buen tramo para hacer una pausa.",
+    desde: "Basílica de San Nicolás",
+    hasta: "Esnoga (Mr. Visserplein)",
+    fuentes: ["Wikivoyage"],
+    path: [[52.37661,4.90101],[52.37638,4.89996],[52.37532,4.90109],[52.37274,4.89997],[52.37073,4.9006],[52.37004,4.89977],[52.36902,4.90238],[52.36858,4.90188],[52.36808,4.90322],[52.36738,4.90374],[52.36762,4.90428],[52.36733,4.90513]],
+    traza: [[52.37661,4.90101],[52.37666,4.90096],[52.37663,4.90079],[52.37638,4.89996],[52.37547,4.90102],[52.37532,4.90109],[52.37486,4.90091],[52.37409,4.90033],[52.37366,4.90022],[52.37302,4.90026],[52.373,4.90016],[52.37274,4.89997],[52.37217,4.90053],[52.37184,4.90043],[52.37073,4.9006],[52.37058,4.90034],[52.37043,4.90026],[52.37045,4.90015],[52.37027,4.90006],[52.37029,4.90001],[52.37004,4.89977],[52.36982,4.90041],[52.36965,4.90047],[52.36975,4.90088],[52.36952,4.90118],[52.36902,4.90238],[52.36858,4.90188],[52.36804,4.90309],[52.36808,4.90322],[52.36783,4.90333],[52.36747,4.90393],[52.36738,4.90374],[52.36762,4.90428],[52.36733,4.90513]],
+  },
+  {
+    id: "w-amsterdam-museumplein-vondelpark",
+    name: "Museumplein y Vondelpark: del Concertgebouw al Rosarium",
+    wiki: "Vondelpark",
+    km: 2.33,
+    visit: 60,
+    desc: "Del barrio de los museos al Vondelpark: sale del Concertgebouw, cruza la Museumplein junto al Stedelijk y el Museo Van Gogh, pasa por el Rijksmuseum, sigue por la calle comercial Pieter Cornelisz. Hooftstraat y entra en el parque para llegar al Rosarium.",
+    tip: "En el Vondelpark los senderos se cruzan a cada rato: mirá el mapa de la app para no perder el recorrido.",
+    desde: "Concertgebouw (Museumplein)",
+    hasta: "Rosarium (Vondelpark)",
+    fuentes: ["Wikivoyage","Wikidata"],
+    path: [[52.35684,4.87978],[52.35793,4.88084],[52.35917,4.88396],[52.36046,4.88587],[52.36131,4.88451],[52.35882,4.87535],[52.35879,4.8744],[52.35747,4.8703],[52.35748,4.86939],[52.3582,4.86869],[52.35766,4.86543],[52.35794,4.86407]],
+    traza: [[52.35684,4.87978],[52.35775,4.88091],[52.35793,4.88084],[52.35917,4.88356],[52.3591,4.88365],[52.35917,4.88396],[52.35968,4.88469],[52.35964,4.88476],[52.36046,4.88587],[52.36127,4.88444],[52.36131,4.88451],[52.36121,4.88432],[52.35882,4.87535],[52.35871,4.87483],[52.35879,4.8744],[52.35847,4.87395],[52.35829,4.87345],[52.35795,4.87163],[52.35765,4.87099],[52.35747,4.8703],[52.35748,4.86939],[52.3576,4.86923],[52.35811,4.86906],[52.3582,4.86869],[52.35791,4.86775],[52.35796,4.86735],[52.35811,4.86696],[52.35776,4.86602],[52.35766,4.86543],[52.35771,4.86482],[52.35794,4.86407]],
+  },
+];

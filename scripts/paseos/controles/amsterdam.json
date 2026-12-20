@@ -1,0 +1,964 @@
+{
+ "ciudad": "amsterdam",
+ "paseos": {
+  "w-amsterdam-prinsengracht": {
+   "anclas": [
+    {
+     "ref": "osm:w7378493@0.953",
+     "nombre": "Prinsengracht",
+     "lat": 52.380161,
+     "lng": 4.888408,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w7372988@0.973",
+     "nombre": "Prinsengracht",
+     "lat": 52.377958,
+     "lng": 4.886377,
+     "distM": 1.8
+    },
+    {
+     "ref": "osm:w7372636@0.91",
+     "nombre": "Prinsengracht",
+     "lat": 52.37567,
+     "lng": 4.884303,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w610234809@0.939",
+     "nombre": "Prinsengracht",
+     "lat": 52.373824,
+     "lng": 4.883318,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w7372855@0.788",
+     "nombre": "Prinsengracht",
+     "lat": 52.371117,
+     "lng": 4.883055,
+     "distM": 2
+    },
+    {
+     "ref": "osm:w7372855@0.342",
+     "nombre": "Prinsengracht",
+     "lat": 52.368405,
+     "lng": 4.882838,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w334603576@0.811",
+     "nombre": "Prinsengracht",
+     "lat": 52.365196,
+     "lng": 4.884555,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w334603576@0.283",
+     "nombre": "Prinsengracht",
+     "lat": 52.362743,
+     "lng": 4.888747,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w7371942@0.344",
+     "nombre": "Prinsengracht",
+     "lat": 52.361955,
+     "lng": 4.894493,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w7371946@0.316",
+     "nombre": "Prinsengracht",
+     "lat": 52.362493,
+     "lng": 4.900179,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w601096321",
+     "nombre": "Magere Brug",
+     "lat": 52.363581,
+     "lng": 4.902358,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2915920",
+     "nombre": "Noordermarkt",
+     "lat": 52.37953,
+     "lng": 4.88675,
+     "distM": 64.5
+    },
+    {
+     "ref": "b:wd-Q165366",
+     "nombre": "Casa de Ana Frank",
+     "lat": 52.37515,
+     "lng": 4.88404,
+     "distM": 11
+    },
+    {
+     "ref": "b:wd-Q51411",
+     "nombre": "Homomonument",
+     "lat": 52.37444,
+     "lng": 4.88472,
+     "distM": 89.6
+    },
+    {
+     "ref": "b:wd-Q1130722",
+     "nombre": "Westerkerk",
+     "lat": 52.3745,
+     "lng": 4.8839,
+     "distM": 34.8
+    },
+    {
+     "ref": "b:wd-Q478190",
+     "nombre": "Amstelkerk",
+     "lat": 52.36228,
+     "lng": 4.89658,
+     "distM": 45
+    },
+    {
+     "ref": "b:wd-Q1344400",
+     "nombre": "Magere Brug",
+     "lat": 52.36359,
+     "lng": 4.90236,
+     "distM": 1.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Cinco canales concéntricos rodean el casco antiguo de Ámsterdam (Singel, Herengracht, Keizersgracht, Prinsengracht y Singelgracht) y juntos forman el distrito de los canales",
+     "fuente": "wikivoyage:en:Amsterdam"
+    },
+    {
+     "dato": "El distrito de los canales es del siglo XVII y está declarado Patrimonio de la Humanidad por la UNESCO",
+     "fuente": "wikivoyage:en:Amsterdam/Canal District"
+    },
+    {
+     "dato": "El nombre del barrio Jordaan viene probablemente del apodo «Jordan» que se le daba al Prinsengracht",
+     "fuente": "wikivoyage:en:Amsterdam"
+    },
+    {
+     "dato": "La Westerkerk se construyó entre 1620 y 1631 en la Westermarkt, cerca de la Casa de Ana Frank",
+     "fuente": "wikivoyage:en:Amsterdam/Canal District"
+    },
+    {
+     "dato": "El Homomonument recuerda a los gays y lesbianas asesinados en la Segunda Guerra Mundial y está formado por tres triángulos de granito rosa",
+     "fuente": "wikivoyage:en:Amsterdam/Canal District"
+    },
+    {
+     "dato": "La Casa de Ana Frank es un museo dedicado a la diarista judía Ana Frank",
+     "fuente": "wikidata:Q165366"
+    },
+    {
+     "dato": "La Magere Brug cruza el Amstel y su tramo levadizo todavía se maneja a mano",
+     "fuente": "wikivoyage:en:Amsterdam/Canal District"
+    },
+    {
+     "dato": "La orilla del Prinsengracht por la que va el paseo es una calle residencial (highway=residential)",
+     "fuente": "osm:w7372855"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 3.236,
+    "puntos": 12,
+    "resumen": 9,
+    "minutos": 85,
+    "retroceso": 0,
+    "extremosM": 2064,
+    "anclas": [
+     {
+      "ref": "osm:w7378493@0.953",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w7372988@0.973",
+      "distM": 1.8,
+      "km": 0.28
+     },
+     {
+      "ref": "osm:w7372636@0.91",
+      "distM": 1.4,
+      "km": 0.57
+     },
+     {
+      "ref": "osm:w610234809@0.939",
+      "distM": 0.6,
+      "km": 0.789
+     },
+     {
+      "ref": "osm:w7372855@0.788",
+      "distM": 2,
+      "km": 1.089
+     },
+     {
+      "ref": "osm:w7372855@0.342",
+      "distM": 0.3,
+      "km": 1.389
+     },
+     {
+      "ref": "osm:w334603576@0.811",
+      "distM": 0.3,
+      "km": 1.789
+     },
+     {
+      "ref": "osm:w334603576@0.283",
+      "distM": 0.3,
+      "km": 2.189
+     },
+     {
+      "ref": "osm:w7371942@0.344",
+      "distM": 0.3,
+      "km": 2.589
+     },
+     {
+      "ref": "osm:w7371946@0.316",
+      "distM": 1.3,
+      "km": 2.988
+     },
+     {
+      "ref": "osm:w601096321",
+      "distM": 0.1,
+      "km": 3.236
+     }
+    ],
+    "sepMaxKm": 0.4,
+    "rodeo": 1.298,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2915920",
+      "nombre": "Noordermarkt",
+      "distM": 64.5
+     },
+     {
+      "ref": "b:wd-Q165366",
+      "nombre": "Casa de Ana Frank",
+      "distM": 11
+     },
+     {
+      "ref": "b:wd-Q51411",
+      "nombre": "Homomonument",
+      "distM": 89.6
+     },
+     {
+      "ref": "b:wd-Q1130722",
+      "nombre": "Westerkerk",
+      "distM": 34.8
+     },
+     {
+      "ref": "b:wd-Q478190",
+      "nombre": "Amstelkerk",
+      "distM": 45
+     },
+     {
+      "ref": "b:wd-Q1344400",
+      "nombre": "Magere Brug",
+      "distM": 1.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "a8443e8d0c4fba8ca5d7dfa65e0ec292490123202d77f86ff7db7723dff40844",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/4.888408,52.380161;4.886377,52.377958;4.884303,52.37567;4.883318,52.373824;4.883055,52.371117;4.882838,52.368405;4.884555,52.365196;4.888747,52.362743;4.894493,52.361955;4.900179,52.362493;4.902358,52.363581?overview=full&geometries=geojson",
+    "cuando": "2026-12-20T21:10:49.417Z",
+    "distanciaM": 3258.4
+   }
+  },
+  "w-amsterdam-jordaan": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q613854",
+     "nombre": "Noorderkerk",
+     "lat": 52.37968,
+     "lng": 4.88646,
+     "distM": 21.9
+    },
+    {
+     "ref": "osm:w7378517@0.97",
+     "nombre": "Westerstraat",
+     "lat": 52.378817,
+     "lng": 4.885941,
+     "distM": 3.7
+    },
+    {
+     "ref": "osm:w7378436@0.5",
+     "nombre": "Westerstraat",
+     "lat": 52.378034,
+     "lng": 4.88134,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w7373023@0.5",
+     "nombre": "Tweede Egelantiersdwarsstraat",
+     "lat": 52.376461,
+     "lng": 4.882268,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w38300083@0.5",
+     "nombre": "Hilletjes Brug",
+     "lat": 52.376198,
+     "lng": 4.882429,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w7372639@1",
+     "nombre": "Tweede Leliedwarsstraat",
+     "lat": 52.375706,
+     "lng": 4.880613,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w7372657@0.5",
+     "nombre": "Tweede Leliedwarsstraat",
+     "lat": 52.375092,
+     "lng": 4.880983,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w7372658@0.5",
+     "nombre": "Bloemgracht",
+     "lat": 52.374678,
+     "lng": 4.880207,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w7372658@1",
+     "nombre": "Bloemgracht",
+     "lat": 52.373966,
+     "lng": 4.877055,
+     "distM": 0.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q613854",
+     "nombre": "Noorderkerk",
+     "lat": 52.37968,
+     "lng": 4.88646,
+     "distM": 21.9
+    },
+    {
+     "ref": "wd:Q2692522",
+     "nombre": "Egelantiersgracht",
+     "lat": 52.37583,
+     "lng": 4.88083,
+     "distM": 7.6
+    },
+    {
+     "ref": "wd:Q2134520",
+     "nombre": "Bloemgracht",
+     "lat": 52.37457,
+     "lng": 4.88015,
+     "distM": 9.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Jordaan era un barrio de trabajadores y hoy está entre las zonas más exclusivas de los Países Bajos, con galerías de arte y tiendas especializadas",
+     "fuente": "wikivoyage:en:Amsterdam/Jordaan"
+    },
+    {
+     "dato": "Sus tres calles comerciales principales son, de norte a sur, la Westerstraat, el Rozengracht y la Elandsgracht",
+     "fuente": "wikivoyage:en:Amsterdam/Jordaan"
+    },
+    {
+     "dato": "En las transversales Tweede Anjeliersdwarsstraat, Tweede Tuindwarsstraat y Tweede Egelantiersdwarsstraat hay más restaurantes agradables",
+     "fuente": "wikivoyage:en:Amsterdam/Jordaan"
+    },
+    {
+     "dato": "El Egelantiersgracht es un canal de Ámsterdam",
+     "fuente": "wikidata:Q2692522"
+    },
+    {
+     "dato": "La Bloemgracht figura como calle y canal a la vez",
+     "fuente": "wikidata:Q2134520"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.24,
+    "puntos": 10,
+    "resumen": 8,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 909,
+    "anclas": [
+     {
+      "ref": "b:wd-Q613854",
+      "distM": 21.9,
+      "km": 0
+     },
+     {
+      "ref": "osm:w7378517@0.97",
+      "distM": 3.7,
+      "km": 0.158
+     },
+     {
+      "ref": "osm:w7378436@0.5",
+      "distM": 0.4,
+      "km": 0.488
+     },
+     {
+      "ref": "osm:w7373023@0.5",
+      "distM": 0.2,
+      "km": 0.673
+     },
+     {
+      "ref": "osm:w38300083@0.5",
+      "distM": 0.1,
+      "km": 0.704
+     },
+     {
+      "ref": "osm:w7372639@1",
+      "distM": 0,
+      "km": 0.849
+     },
+     {
+      "ref": "osm:w7372657@0.5",
+      "distM": 0,
+      "km": 0.922
+     },
+     {
+      "ref": "osm:w7372658@0.5",
+      "distM": 0.1,
+      "km": 1.012
+     },
+     {
+      "ref": "osm:w7372658@1",
+      "distM": 0.6,
+      "km": 1.24
+     }
+    ],
+    "sepMaxKm": 0.324,
+    "rodeo": 1.053,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q613854",
+      "nombre": "Noorderkerk",
+      "distM": 21.9
+     },
+     {
+      "ref": "wd:Q2692522",
+      "nombre": "Egelantiersgracht",
+      "distM": 7.6
+     },
+     {
+      "ref": "wd:Q2134520",
+      "nombre": "Bloemgracht",
+      "distM": 9.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.005
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "0c810425b4d4d232fa2ac1849117c043f00a4e47beaa683d3ec9025e73381c02",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/4.88646,52.37968;4.885941,52.378817;4.88134,52.378034;4.882268,52.376461;4.882429,52.376198;4.880613,52.375706;4.880983,52.375092;4.880207,52.374678;4.877055,52.373966?overview=full&geometries=geojson",
+    "cuando": "2026-12-20T21:10:50.644Z",
+    "distanciaM": 1246.4
+   }
+  },
+  "w-amsterdam-nieuwmarkt-jodenbuurt": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q1350750",
+     "nombre": "Iglesia de San Nicolás",
+     "lat": 52.37653,
+     "lng": 4.90111,
+     "distM": 11.2
+    },
+    {
+     "ref": "osm:w7371628@1",
+     "nombre": "Zeedijk",
+     "lat": 52.376361,
+     "lng": 4.899982,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w7371206@0.4",
+     "nombre": "Zeedijk",
+     "lat": 52.374965,
+     "lng": 4.900968,
+     "distM": 1.1
+    },
+    {
+     "ref": "b:wd-Q2466999",
+     "nombre": "Waag",
+     "lat": 52.37278,
+     "lng": 4.90028,
+     "distM": 17.4
+    },
+    {
+     "ref": "b:wd-Q228629",
+     "nombre": "Zuiderkerk",
+     "lat": 52.37,
+     "lng": 4.89972,
+     "distM": 5.6
+    },
+    {
+     "ref": "b:wd-Q277316",
+     "nombre": "Museo Casa de Rembrandt",
+     "lat": 52.36944,
+     "lng": 4.90139,
+     "distM": 0.7
+    },
+    {
+     "ref": "b:wd-Q1125814",
+     "nombre": "Iglesia de Moisés y Aarón",
+     "lat": 52.36806,
+     "lng": 4.90306,
+     "distM": 0.6
+    },
+    {
+     "ref": "b:wd-Q702726",
+     "nombre": "Museo Histórico Judío",
+     "lat": 52.3673,
+     "lng": 4.90384,
+     "distM": 11.1
+    },
+    {
+     "ref": "b:wd-Q1853707",
+     "nombre": "Sinagoga portuguesa de Ámsterdam",
+     "lat": 52.3675,
+     "lng": 4.90528,
+     "distM": 21.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1350750",
+     "nombre": "Iglesia de San Nicolás",
+     "lat": 52.37653,
+     "lng": 4.90111,
+     "distM": 11.2
+    },
+    {
+     "ref": "b:wd-Q2466999",
+     "nombre": "Waag",
+     "lat": 52.37278,
+     "lng": 4.90028,
+     "distM": 17.4
+    },
+    {
+     "ref": "b:wd-Q228629",
+     "nombre": "Zuiderkerk",
+     "lat": 52.37,
+     "lng": 4.89972,
+     "distM": 5.6
+    },
+    {
+     "ref": "b:wd-Q277316",
+     "nombre": "Museo Casa de Rembrandt",
+     "lat": 52.36944,
+     "lng": 4.90139,
+     "distM": 0.7
+    },
+    {
+     "ref": "b:wd-Q702726",
+     "nombre": "Museo Histórico Judío",
+     "lat": 52.3673,
+     "lng": 4.90384,
+     "distM": 11.1
+    },
+    {
+     "ref": "b:wd-Q1853707",
+     "nombre": "Sinagoga portuguesa de Ámsterdam",
+     "lat": 52.3675,
+     "lng": 4.90528,
+     "distM": 21.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Nieuwmarkt es una plaza grande con muchos cafés y el centro del barrio chino de la ciudad",
+     "fuente": "wikivoyage:en:Amsterdam/Binnenstad"
+    },
+    {
+     "dato": "La Zeedijk concentra restaurantes y locales de comida rápida asiáticos",
+     "fuente": "wikivoyage:en:Amsterdam/Binnenstad"
+    },
+    {
+     "dato": "La Waag, en la Nieuwmarkt, formaba parte de las defensas de la ciudad",
+     "fuente": "wikivoyage:en:Amsterdam/Binnenstad"
+    },
+    {
+     "dato": "La Zuiderkerk se construyó entre 1603 y 1611 en la Zuiderkerkhof",
+     "fuente": "wikivoyage:en:Amsterdam/Binnenstad"
+    },
+    {
+     "dato": "Rembrandt y su esposa Saskia vivieron en la casa de la Jodenbreestraat entre 1639 y 1658; hoy es un museo",
+     "fuente": "wikivoyage:en:Amsterdam/Binnenstad"
+    },
+    {
+     "dato": "La Jodenbuurt, el barrio judío, está al este de la Nieuwmarkt, fuera de las antiguas murallas medievales",
+     "fuente": "wikivoyage:en:Amsterdam/Binnenstad"
+    },
+    {
+     "dato": "En la Segunda Guerra Mundial los judíos del barrio fueron deportados; el Museo Histórico Judío conserva esa historia",
+     "fuente": "wikivoyage:en:Amsterdam/Binnenstad"
+    },
+    {
+     "dato": "La Sinagoga portuguesa (Esnoga) es de 1675 y tiene un estilo clasicista austero",
+     "fuente": "wikivoyage:en:Amsterdam/Binnenstad"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.481,
+    "puntos": 34,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1064,
+    "anclas": [
+     {
+      "ref": "b:wd-Q1350750",
+      "distM": 11.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w7371628@1",
+      "distM": 0,
+      "km": 0.084
+     },
+     {
+      "ref": "osm:w7371206@0.4",
+      "distM": 1.1,
+      "km": 0.262
+     },
+     {
+      "ref": "b:wd-Q2466999",
+      "distM": 17.4,
+      "km": 0.513
+     },
+     {
+      "ref": "b:wd-Q228629",
+      "distM": 5.6,
+      "km": 0.867
+     },
+     {
+      "ref": "b:wd-Q277316",
+      "distM": 0.7,
+      "km": 1.015
+     },
+     {
+      "ref": "b:wd-Q1125814",
+      "distM": 0.6,
+      "km": 1.255
+     },
+     {
+      "ref": "b:wd-Q702726",
+      "distM": 11.1,
+      "km": 1.37
+     },
+     {
+      "ref": "b:wd-Q1853707",
+      "distM": 21.4,
+      "km": 1.481
+     }
+    ],
+    "sepMaxKm": 0.31,
+    "rodeo": 1.261,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1350750",
+      "nombre": "Iglesia de San Nicolás",
+      "distM": 11.2
+     },
+     {
+      "ref": "b:wd-Q2466999",
+      "nombre": "Waag",
+      "distM": 17.4
+     },
+     {
+      "ref": "b:wd-Q228629",
+      "nombre": "Zuiderkerk",
+      "distM": 5.6
+     },
+     {
+      "ref": "b:wd-Q277316",
+      "nombre": "Museo Casa de Rembrandt",
+      "distM": 0.7
+     },
+     {
+      "ref": "b:wd-Q702726",
+      "nombre": "Museo Histórico Judío",
+      "distM": 11.1
+     },
+     {
+      "ref": "b:wd-Q1853707",
+      "nombre": "Sinagoga portuguesa de Ámsterdam",
+      "distM": 21.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.012
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "5fe94e45a3ad18fc40c771481cf0b581c521f47732bd9839c253557a7b6dfcb8",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/4.90111,52.37653;4.899982,52.376361;4.900968,52.374965;4.90028,52.37278;4.89972,52.37;4.90139,52.36944;4.90306,52.36806;4.90384,52.3673;4.90528,52.3675?overview=full&geometries=geojson",
+    "cuando": "2026-12-20T21:10:51.870Z",
+    "distanciaM": 1498.6
+   }
+  },
+  "w-amsterdam-museumplein-vondelpark": {
+   "anclas": [
+    {
+     "ref": "osm:w30033844@0",
+     "nombre": "Museumplein",
+     "lat": 52.356836,
+     "lng": 4.879784,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-Q224124",
+     "nombre": "Museo van Gogh",
+     "lat": 52.35833,
+     "lng": 4.88111,
+     "distM": 24.6
+    },
+    {
+     "ref": "b:wd-Q190804",
+     "nombre": "Rijksmuseum",
+     "lat": 52.36,
+     "lng": 4.88528,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w1364968285@0.5",
+     "nombre": "Pieter Cornelisz. Hooftstraat",
+     "lat": 52.361308,
+     "lng": 4.884507,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w322759665@0.5",
+     "nombre": "Pieter Cornelisz. Hooftstraat",
+     "lat": 52.360351,
+     "lng": 4.881073,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w322759668@0.5",
+     "nombre": "Pieter Cornelisz. Hooftstraat",
+     "lat": 52.359128,
+     "lng": 4.876494,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w31750191@0.868",
+     "nombre": "Vondelpark",
+     "lat": 52.35865,
+     "lng": 4.874218,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w100083484@0.486",
+     "nombre": "Vondelpark",
+     "lat": 52.357937,
+     "lng": 4.864074,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q849957",
+     "nombre": "Concertgebouw",
+     "lat": 52.35631,
+     "lng": 4.87908,
+     "distM": 75.5
+    },
+    {
+     "ref": "b:wd-Q639321",
+     "nombre": "Plaza de los Museos",
+     "lat": 52.35761,
+     "lng": 4.88162,
+     "distM": 50.7
+    },
+    {
+     "ref": "b:wd-Q224124",
+     "nombre": "Museo van Gogh",
+     "lat": 52.35833,
+     "lng": 4.88111,
+     "distM": 24.6
+    },
+    {
+     "ref": "b:wd-Q924335",
+     "nombre": "Museo Stedelijk",
+     "lat": 52.35778,
+     "lng": 4.87972,
+     "distM": 66.3
+    },
+    {
+     "ref": "b:wd-Q190804",
+     "nombre": "Rijksmuseum",
+     "lat": 52.36,
+     "lng": 4.88528,
+     "distM": 1.7
+    },
+    {
+     "ref": "wd:Q1771112",
+     "nombre": "Pieter Cornelisz. Hooftstraat",
+     "lat": 52.35944,
+     "lng": 4.87806,
+     "distM": 10.4
+    },
+    {
+     "ref": "osm:w73998522",
+     "nombre": "Rosarium",
+     "lat": 52.357525,
+     "lng": 4.863669,
+     "distM": 53.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Museumplein es una plaza rodeada de museos",
+     "fuente": "wikivoyage:en:Amsterdam"
+    },
+    {
+     "dato": "El Rijksmuseum es el museo nacional de los Países Bajos y guarda una gran colección de pintura del Siglo de Oro neerlandés, con La ronda de noche de Rembrandt y La lechera de Vermeer",
+     "fuente": "wikivoyage:en:Amsterdam"
+    },
+    {
+     "dato": "El edificio del Rijksmuseum es de 1885 y lo diseñó Pierre Cuypers, el mismo arquitecto de la estación Central",
+     "fuente": "wikivoyage:en:Amsterdam"
+    },
+    {
+     "dato": "El Museo Van Gogh tiene la mayor colección del mundo de pinturas y dibujos de Vincent van Gogh",
+     "fuente": "wikivoyage:en:Amsterdam"
+    },
+    {
+     "dato": "El Stedelijk es el museo de arte moderno, arte contemporáneo y diseño",
+     "fuente": "wikivoyage:en:Amsterdam"
+    },
+    {
+     "dato": "El Concertgebouw es una sala de conciertos",
+     "fuente": "wikidata:Q849957"
+    },
+    {
+     "dato": "La zona de la Museumplein reúne las calles comerciales de lujo de Ámsterdam, y la P.C. Hooftstraat está entre las que tienen las mejores tiendas de diseñadores",
+     "fuente": "wikivoyage:en:Amsterdam"
+    },
+    {
+     "dato": "El Vondelpark se destaca entre los parques de la ciudad por su tamaño y su ambiente animado",
+     "fuente": "wikivoyage:en:Amsterdam"
+    },
+    {
+     "dato": "El Rosarium es un jardín dentro del Vondelpark",
+     "fuente": "osm:w73998522"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.328,
+    "puntos": 31,
+    "resumen": 12,
+    "minutos": 60,
+    "retroceso": 0,
+    "extremosM": 1075,
+    "anclas": [
+     {
+      "ref": "osm:w30033844@0",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q224124",
+      "distM": 24.6,
+      "km": 0.188
+     },
+     {
+      "ref": "b:wd-Q190804",
+      "distM": 1.7,
+      "km": 0.544
+     },
+     {
+      "ref": "osm:w1364968285@0.5",
+      "distM": 0,
+      "km": 0.748
+     },
+     {
+      "ref": "osm:w322759665@0.5",
+      "distM": 0.6,
+      "km": 1.005
+     },
+     {
+      "ref": "osm:w322759668@0.5",
+      "distM": 0.3,
+      "km": 1.345
+     },
+     {
+      "ref": "osm:w31750191@0.868",
+      "distM": 0.8,
+      "km": 1.517
+     },
+     {
+      "ref": "osm:w100083484@0.486",
+      "distM": 0.2,
+      "km": 2.328
+     }
+    ],
+    "sepMaxKm": 0.694,
+    "rodeo": 1.32,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q849957",
+      "nombre": "Concertgebouw",
+      "distM": 75.5
+     },
+     {
+      "ref": "b:wd-Q639321",
+      "nombre": "Plaza de los Museos",
+      "distM": 50.7
+     },
+     {
+      "ref": "b:wd-Q224124",
+      "nombre": "Museo van Gogh",
+      "distM": 24.6
+     },
+     {
+      "ref": "b:wd-Q924335",
+      "nombre": "Museo Stedelijk",
+      "distM": 66.3
+     },
+     {
+      "ref": "b:wd-Q190804",
+      "nombre": "Rijksmuseum",
+      "distM": 1.7
+     },
+     {
+      "ref": "wd:Q1771112",
+      "nombre": "Pieter Cornelisz. Hooftstraat",
+      "distM": 10.4
+     },
+     {
+      "ref": "osm:w73998522",
+      "nombre": "Rosarium",
+      "distM": 53.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [
+    "rodeo: entre «Rijksmuseum» y «Pieter Cornelisz. Hooftstraat» el recorrido mide 1,32 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "acf45a719c80370e92d8d3f5a981cf3a8bc0c35277926c8de834de0fd10aff0e",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/4.879784,52.356836;4.88111,52.35833;4.88528,52.36;4.884507,52.361308;4.881073,52.360351;4.876494,52.359128;4.874218,52.35865;4.864074,52.357937?overview=full&geometries=geojson",
+    "cuando": "2026-12-20T21:22:24.486Z",
+    "distanciaM": 2344.1
+   }
+  }
+ },
+ "descartados": {}
+}

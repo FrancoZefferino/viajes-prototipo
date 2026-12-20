@@ -43,8 +43,9 @@ t(ids.length === CAT.ciudades && D.loadedIds().length === CAT.ciudades && ids.ev
 t(D.CITY_ID === 'paris' && D.ITEMS.length === HASH.paris.n, 'y la ciudad actual es París, como siempre');
 // Viena tiene 3 más que en la v58.7: el Rathauspark, el Burggarten y la pista Wiener Eistraum (pedido de Franco del 14/12/2026, dentro de la etapa 1). Las demás de la v58.7, los mismos.
 // Desde la v58.21, siete ciudades de la v58.7 tienen además sus paseos a pie generados (src/data/paseos/): Oslo 4, Florencia 4, Budapest 3, Atenas 3, Sevilla 3, Oporto 3 y Dubrovnik 2.
-const MAS = { viena: 3, oslo: 4, florencia: 4, budapest: 3, atenas: 3, sevilla: 3, oporto: 3, dubrovnik: 2 };
-t(ids.filter(id => HASH[id]).every(id => D.cityItems(id).length === HASH[id].n + (MAS[id] || 0)), 'cada ciudad de la v58.7 tiene la cantidad de lugares de la v58.7 (Viena, tres más por el pedido del 14/12; y los paseos a pie de la v58.21 en siete ciudades)', ids.filter(id => HASH[id] && D.cityItems(id).length !== HASH[id].n + (MAS[id] || 0)));
+// Desde la v58.23 se suman Ámsterdam 4 y Estambul 5.
+const MAS = { viena: 3, oslo: 4, florencia: 4, budapest: 3, atenas: 3, sevilla: 3, oporto: 3, dubrovnik: 2, amsterdam: 4, estambul: 5 };
+t(ids.filter(id => HASH[id]).every(id => D.cityItems(id).length === HASH[id].n + (MAS[id] || 0)), 'cada ciudad de la v58.7 tiene la cantidad de lugares de la v58.7 (Viena, tres más por el pedido del 14/12; y los paseos a pie generados de la v58.21 en siete ciudades y de la v58.23 en dos)', ids.filter(id => HASH[id] && D.cityItems(id).length !== HASH[id].n + (MAS[id] || 0)));
 // (cada una con su mínimo declarado en el importador si es menor: los pueblos más chicos de la etapa 2, como Giethoorn, tienen pocos lugares con nombre y datos)
 const { CIUDADES: CONF_CIUDADES } = await import('../../scripts/importador/ciudades.mjs');
 const pisoNueva = id => Math.min(16, (CONF_CIUDADES.find(c => c.id === id) || {}).minimo || 16);

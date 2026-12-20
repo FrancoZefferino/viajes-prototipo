@@ -1,0 +1,1211 @@
+{
+ "ciudad": "estambul",
+ "paseos": {
+  "w-estambul-sultanahmet": {
+   "anclas": [
+    {
+     "ref": "osm:w1465114523@0",
+     "nombre": "Atmeydanı Caddesi",
+     "lat": 41.005052,
+     "lng": 28.974886,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w335347611@0.405",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 41.005868,
+     "lng": 28.976192,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w103339333@0.5",
+     "nombre": "Atmeydanı Caddesi",
+     "lat": 41.006362,
+     "lng": 28.976239,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w484934943@1",
+     "nombre": "Atmeydanı Caddesi",
+     "lat": 41.007988,
+     "lng": 28.978273,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w4885642@0.5",
+     "nombre": "Ayasofya Meydanı",
+     "lat": 41.007796,
+     "lng": 28.97872,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1147323572@0.5",
+     "nombre": "Bab-I Hümayun Caddesi",
+     "lat": 41.007735,
+     "lng": 28.980196,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w4885644@1",
+     "nombre": "Bab-I Hümayun Caddesi",
+     "lat": 41.008475,
+     "lng": 28.981302,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w109156259@0.5",
+     "nombre": "Soğukçeşme Sokağı",
+     "lat": 41.009156,
+     "lng": 28.980535,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w1465114535@1",
+     "nombre": "Soğukçeşme Sokağı",
+     "lat": 41.010462,
+     "lng": 28.978821,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q636978",
+     "nombre": "Museo arqueológico de Estambul",
+     "lat": 41.01167,
+     "lng": 28.98139,
+     "distM": 9.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q80541",
+     "nombre": "Mezquita Azul",
+     "lat": 41.00539,
+     "lng": 28.97682,
+     "distM": 75
+    },
+    {
+     "ref": "wd:Q387548",
+     "nombre": "Hipódromo de Constantinopla",
+     "lat": 41.00639,
+     "lng": 28.97556,
+     "distM": 47.4
+    },
+    {
+     "ref": "b:wd-Q322920",
+     "nombre": "Fuente Alemana",
+     "lat": 41.00711,
+     "lng": 28.97669,
+     "distM": 19.5
+    },
+    {
+     "ref": "b:wd-Q1187329",
+     "nombre": "Milion",
+     "lat": 41.00804,
+     "lng": 28.97807,
+     "distM": 17.7
+    },
+    {
+     "ref": "b:wd-Q12506",
+     "nombre": "Santa Sofía",
+     "lat": 41.00833,
+     "lng": 28.98,
+     "distM": 58.4
+    },
+    {
+     "ref": "b:wd-Q3076126",
+     "nombre": "Fuente de Ahmet III",
+     "lat": 41.00825,
+     "lng": 28.98121,
+     "distM": 14.1
+    },
+    {
+     "ref": "b:wd-Q636978",
+     "nombre": "Museo arqueológico de Estambul",
+     "lat": 41.01167,
+     "lng": 28.98139,
+     "distM": 9.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La plaza de Sultanahmet (At Meydanı) fue un hipódromo y todavía se puede seguir el trazado en forma de U de la antigua pista",
+     "fuente": "wikivoyage:en:Istanbul/Historical Peninsula"
+    },
+    {
+     "dato": "El hipódromo se abandonó después del ataque de los cruzados de 1204 y la plaza conserva varios monumentos, entre ellos obeliscos y el tronco de la Columna de las Serpientes",
+     "fuente": "wikivoyage:en:Istanbul/Historical Peninsula"
+    },
+    {
+     "dato": "La Fuente Alemana, en el extremo norte de la plaza, es de 1901 y fue un regalo del káiser Guillermo al sultán",
+     "fuente": "wikivoyage:en:Istanbul/Historical Peninsula"
+    },
+    {
+     "dato": "La Mezquita Azul se terminó en 1617 para el sultán Ahmed I y se distingue por su gran cúpula y sus seis minaretes",
+     "fuente": "wikivoyage:en:Istanbul/Historical Peninsula"
+    },
+    {
+     "dato": "El Milion es lo que queda del monumento del punto cero desde el que se medían las distancias del Imperio bizantino",
+     "fuente": "wikivoyage:en:Istanbul/Historical Peninsula"
+    },
+    {
+     "dato": "Santa Sofía se terminó en el año 537 y durante más de mil años su cúpula cubrió el mayor espacio cerrado del mundo",
+     "fuente": "wikivoyage:en:Istanbul/Historical Peninsula"
+    },
+    {
+     "dato": "Santa Sofía fue mezquita desde 1453 hasta 1931, después museo, y desde 2020 vuelve a ser mezquita",
+     "fuente": "wikivoyage:en:Istanbul/Historical Peninsula"
+    },
+    {
+     "dato": "La calle Soğukçeşme es peatonal y empedrada, baja junto a Santa Sofía hasta la puerta del parque Gülhane y tiene casas de madera de estilo otomano",
+     "fuente": "wikivoyage:en:Istanbul/Historical Peninsula"
+    },
+    {
+     "dato": "La fuente de Ahmed III es un quiosco rococó de 1728 junto a la entrada del palacio de Topkapı",
+     "fuente": "wikivoyage:en:Istanbul/Historical Peninsula"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.425,
+    "puntos": 25,
+    "resumen": 12,
+    "minutos": 45,
+    "retroceso": 0,
+    "extremosM": 913,
+    "anclas": [
+     {
+      "ref": "osm:w1465114523@0",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w335347611@0.405",
+      "distM": 0.3,
+      "km": 0.165
+     },
+     {
+      "ref": "osm:w103339333@0.5",
+      "distM": 0,
+      "km": 0.244
+     },
+     {
+      "ref": "osm:w484934943@1",
+      "distM": 0.5,
+      "km": 0.495
+     },
+     {
+      "ref": "osm:w4885642@0.5",
+      "distM": 0.1,
+      "km": 0.542
+     },
+     {
+      "ref": "osm:w1147323572@0.5",
+      "distM": 1.7,
+      "km": 0.707
+     },
+     {
+      "ref": "osm:w4885644@1",
+      "distM": 0.4,
+      "km": 0.831
+     },
+     {
+      "ref": "osm:w109156259@0.5",
+      "distM": 1,
+      "km": 0.932
+     },
+     {
+      "ref": "osm:w1465114535@1",
+      "distM": 0.1,
+      "km": 1.14
+     },
+     {
+      "ref": "b:wd-Q636978",
+      "distM": 9.4,
+      "km": 1.425
+     }
+    ],
+    "sepMaxKm": 0.254,
+    "rodeo": 1.123,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q80541",
+      "nombre": "Mezquita Azul",
+      "distM": 75
+     },
+     {
+      "ref": "wd:Q387548",
+      "nombre": "Hipódromo de Constantinopla",
+      "distM": 47.4
+     },
+     {
+      "ref": "b:wd-Q322920",
+      "nombre": "Fuente Alemana",
+      "distM": 19.5
+     },
+     {
+      "ref": "b:wd-Q1187329",
+      "nombre": "Milion",
+      "distM": 17.7
+     },
+     {
+      "ref": "b:wd-Q12506",
+      "nombre": "Santa Sofía",
+      "distM": 58.4
+     },
+     {
+      "ref": "b:wd-Q3076126",
+      "nombre": "Fuente de Ahmet III",
+      "distM": 14.1
+     },
+     {
+      "ref": "b:wd-Q636978",
+      "nombre": "Museo arqueológico de Estambul",
+      "distM": 9.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.005
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "424c60d604f7efe837a07a85c1e4383f4a9d7e2e52ac6d87c1a76b466b5f60dc",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/28.974886,41.005052;28.976192,41.005868;28.976239,41.006362;28.978273,41.007988;28.97872,41.007796;28.980196,41.007735;28.981302,41.008475;28.980535,41.009156;28.978821,41.010462;28.98139,41.01167?overview=full&geometries=geojson",
+    "cuando": "2026-12-20T21:10:54.344Z",
+    "distanciaM": 1433.2
+   }
+  },
+  "w-estambul-divanyolu": {
+   "anclas": [
+    {
+     "ref": "osm:w228463988@1",
+     "nombre": "Divanyolu Caddesi",
+     "lat": 41.007988,
+     "lng": 28.978273,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w228463993@0.5",
+     "nombre": "Divanyolu Caddesi",
+     "lat": 41.008174,
+     "lng": 28.974126,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w214800349@0",
+     "nombre": "Divanyolu Caddesi",
+     "lat": 41.008366,
+     "lng": 28.971585,
+     "distM": 1.9
+    },
+    {
+     "ref": "osm:w229361140@0.5",
+     "nombre": "Yeniçeriler Caddesi",
+     "lat": 41.008529,
+     "lng": 28.969524,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w229361140@0",
+     "nombre": "Yeniçeriler Caddesi",
+     "lat": 41.008783,
+     "lng": 28.967477,
+     "distM": 2.2
+    },
+    {
+     "ref": "osm:w485179711@0.5",
+     "nombre": "Fuatpaşa Caddesi",
+     "lat": 41.012158,
+     "lng": 28.966013,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w183297162@0.5",
+     "nombre": "Fuatpaşa Caddesi",
+     "lat": 41.013793,
+     "lng": 28.96594,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w183297162@0",
+     "nombre": "Fuatpaşa Caddesi",
+     "lat": 41.014965,
+     "lng": 28.965966,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w4741939@0.5",
+     "nombre": "Profesör Doktor Sıddık Sami Onar Caddesi",
+     "lat": 41.014984,
+     "lng": 28.964964,
+     "distM": 2.3
+    },
+    {
+     "ref": "osm:w4741938@0.5",
+     "nombre": "Profesör Doktor Sıddık Sami Onar Caddesi",
+     "lat": 41.015392,
+     "lng": 28.963561,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w1457536058@0.737",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 41.016335,
+     "lng": 28.963622,
+     "distM": 0.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1187329",
+     "nombre": "Milion",
+     "lat": 41.00804,
+     "lng": 28.97807,
+     "distM": 13.5
+    },
+    {
+     "ref": "b:wd-Q216511",
+     "nombre": "Cisterna Basílica",
+     "lat": 41.0084,
+     "lng": 28.97792,
+     "distM": 54
+    },
+    {
+     "ref": "b:wd-Q1247287",
+     "nombre": "Columna de Constantino",
+     "lat": 41.00861,
+     "lng": 28.97111,
+     "distM": 25.3
+    },
+    {
+     "ref": "b:wd-Q1231380",
+     "nombre": "Foro de Constantino",
+     "lat": 41.009,
+     "lng": 28.971,
+     "distM": 67.3
+    },
+    {
+     "ref": "b:wd-Q853064",
+     "nombre": "Mezquita de Beyazid",
+     "lat": 41.01028,
+     "lng": 28.96528,
+     "distM": 85.8
+    },
+    {
+     "ref": "osm:w261817324@0",
+     "nombre": "Kalpakçilarbaşı Caddesi",
+     "lat": 41.009712,
+     "lng": 28.966449,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q178643",
+     "nombre": "Mezquita de Süleymaniye",
+     "lat": 41.01611,
+     "lng": 28.96389,
+     "distM": 33.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La antigua «calle del medio» baja hacia el oeste desde las alturas de Sultanahmet y su primer tramo se llama Divan Yolu, «camino del consejo de Estado»",
+     "fuente": "wikivoyage:en:Istanbul/Historical Peninsula"
+    },
+    {
+     "dato": "Desde Sultanahmet la calle está cerrada a los vehículos; en Çemberlitaş, el antiguo Foro de Constantino, pasa a llamarse Yeniçeriler hasta Beyazıt, y el tranvía T1 la recorre a lo largo",
+     "fuente": "wikivoyage:en:Istanbul/Historical Peninsula"
+    },
+    {
+     "dato": "La Mese fue la calle principal de la antigua Constantinopla",
+     "fuente": "wikidata:Q1247312"
+    },
+    {
+     "dato": "La columna de Constantino se levantó en el año 328 en honor del emperador, y los aros de hierro con que se la reforzó, çemberlitaş, dieron nombre al barrio",
+     "fuente": "wikivoyage:en:Istanbul/Historical Peninsula"
+    },
+    {
+     "dato": "El barrio de Beyazıt gira en torno a la mezquita del sultán Beyazıt II, que en los siglos XV y XVI consolidó el Imperio otomano e invitó a instalarse a los judíos expulsados de España",
+     "fuente": "wikivoyage:en:Istanbul/Historical Peninsula"
+    },
+    {
+     "dato": "La Süleymaniye, obra de Sinan de la década de 1550, está en lo alto de una colina sobre el Cuerno de Oro y era el centro de un gran complejo religioso con madrazas, una cocina pública y un hospital",
+     "fuente": "wikivoyage:en:Istanbul/Historical Peninsula"
+    },
+    {
+     "dato": "En el pequeño cementerio al este de la Süleymaniye están los mausoleos de Solimán el Magnífico y de su esposa Hurrem, conocida como Roxelana",
+     "fuente": "wikivoyage:en:Istanbul/Historical Peninsula"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.065,
+    "puntos": 22,
+    "resumen": 12,
+    "minutos": 65,
+    "retroceso": 0,
+    "extremosM": 1538,
+    "anclas": [
+     {
+      "ref": "osm:w228463988@1",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w228463993@0.5",
+      "distM": 0.7,
+      "km": 0.356
+     },
+     {
+      "ref": "osm:w214800349@0",
+      "distM": 1.9,
+      "km": 0.571
+     },
+     {
+      "ref": "osm:w229361140@0.5",
+      "distM": 0.2,
+      "km": 0.745
+     },
+     {
+      "ref": "osm:w229361140@0",
+      "distM": 2.2,
+      "km": 0.92
+     },
+     {
+      "ref": "osm:w485179711@0.5",
+      "distM": 0,
+      "km": 1.387
+     },
+     {
+      "ref": "osm:w183297162@0.5",
+      "distM": 0.3,
+      "km": 1.568
+     },
+     {
+      "ref": "osm:w183297162@0",
+      "distM": 0.5,
+      "km": 1.697
+     },
+     {
+      "ref": "osm:w4741939@0.5",
+      "distM": 2.3,
+      "km": 1.781
+     },
+     {
+      "ref": "osm:w4741938@0.5",
+      "distM": 0.8,
+      "km": 1.916
+     },
+     {
+      "ref": "osm:w1457536058@0.737",
+      "distM": 0.6,
+      "km": 2.065
+     }
+    ],
+    "sepMaxKm": 0.393,
+    "rodeo": 1.189,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1187329",
+      "nombre": "Milion",
+      "distM": 13.5
+     },
+     {
+      "ref": "b:wd-Q216511",
+      "nombre": "Cisterna Basílica",
+      "distM": 54
+     },
+     {
+      "ref": "b:wd-Q1247287",
+      "nombre": "Columna de Constantino",
+      "distM": 25.3
+     },
+     {
+      "ref": "b:wd-Q1231380",
+      "nombre": "Foro de Constantino",
+      "distM": 67.3
+     },
+     {
+      "ref": "b:wd-Q853064",
+      "nombre": "Mezquita de Beyazid",
+      "distM": 85.8
+     },
+     {
+      "ref": "osm:w261817324@0",
+      "nombre": "Kalpakçilarbaşı Caddesi",
+      "distM": 0.1
+     },
+     {
+      "ref": "b:wd-Q178643",
+      "nombre": "Mezquita de Süleymaniye",
+      "distM": 33.3
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-estambul-sultanahmet",
+      "parte": 0.086
+     }
+    ],
+    "rutaDif": 0.004
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "170229c5bd8e424b55e5185f3900059dcc7daaa4404608e39ed2efc2ea0de70d",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/28.978273,41.007988;28.974126,41.008174;28.971585,41.008366;28.969524,41.008529;28.967477,41.008783;28.966013,41.012158;28.96594,41.013793;28.965966,41.014965;28.964964,41.014984;28.963561,41.015392;28.963622,41.016335?overview=full&geometries=geojson",
+    "cuando": "2026-12-20T21:10:55.571Z",
+    "distanciaM": 2073.4
+   }
+  },
+  "w-estambul-eminonu-bazar": {
+   "anclas": [
+    {
+     "ref": "osm:w23301340@0.509",
+     "nombre": "Yenicami Meydani Sokağı",
+     "lat": 41.016688,
+     "lng": 28.971855,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w290774640@0",
+     "nombre": "Tahmis Sokağı",
+     "lat": 41.016397,
+     "lng": 28.970218,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w61670064@0",
+     "nombre": "Hasırcılar Caddesi",
+     "lat": 41.016558,
+     "lng": 28.97036,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w61670064@0.5",
+     "nombre": "Hasırcılar Caddesi",
+     "lat": 41.017066,
+     "lng": 28.969364,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w61670064@1",
+     "nombre": "Hasırcılar Caddesi",
+     "lat": 41.017583,
+     "lng": 28.968376,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w61669703@1",
+     "nombre": "Tahtakale Caddesi",
+     "lat": 41.017072,
+     "lng": 28.967951,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w61669703@0.5",
+     "nombre": "Tahtakale Caddesi",
+     "lat": 41.01634,
+     "lng": 28.968903,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w61669703@0",
+     "nombre": "Tahtakale Caddesi",
+     "lat": 41.015621,
+     "lng": 28.96988,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w183293393@1",
+     "nombre": "Mahmutpaşa Yokuşu",
+     "lat": 41.014668,
+     "lng": 28.970257,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w183293393@0.5",
+     "nombre": "Mahmutpaşa Yokuşu",
+     "lat": 41.012676,
+     "lng": 28.970538,
+     "distM": 2.6
+    },
+    {
+     "ref": "osm:w183293393@0",
+     "nombre": "Mahmutpaşa Yokuşu",
+     "lat": 41.011104,
+     "lng": 28.969371,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q911720",
+     "nombre": "Mezquita Nueva",
+     "lat": 41.01687,
+     "lng": 28.97214,
+     "distM": 30.8
+    },
+    {
+     "ref": "b:wd-Q668641",
+     "nombre": "Bazar de las Especias",
+     "lat": 41.01639,
+     "lng": 28.97056,
+     "distM": 14.4
+    },
+    {
+     "ref": "b:wd-Q1137511",
+     "nombre": "Mezquita de Rüstem Paşa",
+     "lat": 41.01759,
+     "lng": 28.96875,
+     "distM": 18.4
+    },
+    {
+     "ref": "osm:w303807317",
+     "nombre": "Gran Bazar",
+     "lat": 41.010967,
+     "lng": 28.968253,
+     "distM": 95
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Mezquita Nueva, junto al extremo sur del puente de Gálata, se construyó en la década de 1660: es nueva solo para los criterios de la ciudad",
+     "fuente": "wikivoyage:en:Istanbul/Historical Peninsula"
+    },
+    {
+     "dato": "El Bazar de las Especias (Mısır Çarşısı) es más pequeño que el Gran Bazar y se especializa en hierbas y especias",
+     "fuente": "wikivoyage:en:Istanbul/Historical Peninsula"
+    },
+    {
+     "dato": "La pequeña mezquita de Rüstem Paşa, en la calle Hasırcılar, la construyó Sinan en 1564 para el gran visir de Solimán el Magnífico y tiene el interior cubierto de cerámica de Iznik",
+     "fuente": "wikivoyage:en:Istanbul/Historical Peninsula"
+    },
+    {
+     "dato": "Tahtakale, Mercan y Mahmutpaşa son barrios de tiendas que suben desde la plaza de Eminönü, junto al puente de Gálata, hasta la mezquita de Beyazıt II, y los frecuentan los vecinos de la ciudad",
+     "fuente": "wikivoyage:en:Istanbul/Historical Peninsula"
+    },
+    {
+     "dato": "El Gran Bazar es un enorme mercado histórico cubierto, con más de 4400 tiendas agrupadas por oficio: los plateros en un callejón y las zapaterías en otro",
+     "fuente": "wikivoyage:en:Istanbul/Historical Peninsula"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.315,
+    "puntos": 23,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 653,
+    "anclas": [
+     {
+      "ref": "osm:w23301340@0.509",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w290774640@0",
+      "distM": 0.4,
+      "km": 0.183
+     },
+     {
+      "ref": "osm:w61670064@0",
+      "distM": 0.1,
+      "km": 0.204
+     },
+     {
+      "ref": "osm:w61670064@0.5",
+      "distM": 0.6,
+      "km": 0.305
+     },
+     {
+      "ref": "osm:w61670064@1",
+      "distM": 0.5,
+      "km": 0.405
+     },
+     {
+      "ref": "osm:w61669703@1",
+      "distM": 0,
+      "km": 0.472
+     },
+     {
+      "ref": "osm:w61669703@0.5",
+      "distM": 1.2,
+      "km": 0.586
+     },
+     {
+      "ref": "osm:w61669703@0",
+      "distM": 0.1,
+      "km": 0.701
+     },
+     {
+      "ref": "osm:w183293393@1",
+      "distM": 0.1,
+      "km": 0.854
+     },
+     {
+      "ref": "osm:w183293393@0.5",
+      "distM": 2.6,
+      "km": 1.084
+     },
+     {
+      "ref": "osm:w183293393@0",
+      "distM": 0.4,
+      "km": 1.315
+     }
+    ],
+    "sepMaxKm": 0.222,
+    "rodeo": 1.22,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q911720",
+      "nombre": "Mezquita Nueva",
+      "distM": 30.8
+     },
+     {
+      "ref": "b:wd-Q668641",
+      "nombre": "Bazar de las Especias",
+      "distM": 14.4
+     },
+     {
+      "ref": "b:wd-Q1137511",
+      "nombre": "Mezquita de Rüstem Paşa",
+      "distM": 18.4
+     },
+     {
+      "ref": "osm:w303807317",
+      "nombre": "Gran Bazar",
+      "distM": 95
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "74916250d7360b10ab508cf78e12c935da8ab1143a3c7938c8ffd938d53f40b4",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/28.971855,41.016688;28.970218,41.016397;28.97036,41.016558;28.969364,41.017066;28.968376,41.017583;28.967951,41.017072;28.968903,41.01634;28.96988,41.015621;28.970257,41.014668;28.970538,41.012676;28.969371,41.011104?overview=full&geometries=geojson",
+    "cuando": "2026-12-20T21:10:56.797Z",
+    "distanciaM": 1324.2
+   }
+  },
+  "w-estambul-galata-istiklal": {
+   "anclas": [
+    {
+     "ref": "osm:w319029239@1",
+     "nombre": "Kamondo Merdivenleri",
+     "lat": 41.023888,
+     "lng": 28.97373,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w132148727@0.5",
+     "nombre": "Felek Sokağı",
+     "lat": 41.024088,
+     "lng": 28.974356,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w25569553@0.5",
+     "nombre": "Yüksekkaldırım Caddesi",
+     "lat": 41.024595,
+     "lng": 28.974917,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w92410041@1",
+     "nombre": "Galip Dede Caddesi",
+     "lat": 41.025466,
+     "lng": 28.97492,
+     "distM": 2.2
+    },
+    {
+     "ref": "osm:w92410041@0.5",
+     "nombre": "Galip Dede Caddesi",
+     "lat": 41.026492,
+     "lng": 28.974603,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w24790976@0.5",
+     "nombre": "Galip Dede Caddesi",
+     "lat": 41.028015,
+     "lng": 28.97437,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w485070951@0",
+     "nombre": "İstiklal Caddesi",
+     "lat": 41.028503,
+     "lng": 28.974505,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w485070951@0.25",
+     "nombre": "İstiklal Caddesi",
+     "lat": 41.031212,
+     "lng": 28.975884,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w485070951@0.5",
+     "nombre": "İstiklal Caddesi",
+     "lat": 41.033662,
+     "lng": 28.977645,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w485070951@0.75",
+     "nombre": "İstiklal Caddesi",
+     "lat": 41.035027,
+     "lng": 28.981065,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w485070951@1",
+     "nombre": "İstiklal Caddesi",
+     "lat": 41.036262,
+     "lng": 28.98456,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q91274",
+     "nombre": "Torre de Gálata",
+     "lat": 41.02563,
+     "lng": 28.97415,
+     "distM": 67
+    },
+    {
+     "ref": "wd:Q6027749",
+     "nombre": "Kamondo Merdivenleri",
+     "lat": 41.02397,
+     "lng": 28.97378,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q3329724",
+     "nombre": "Galatasaray Müzesi",
+     "lat": 41.03376,
+     "lng": 28.97749,
+     "distM": 17.1
+    },
+    {
+     "ref": "wd:Q810122",
+     "nombre": "iglesia de San Antonio de Padua",
+     "lat": 41.03232,
+     "lng": 28.97723,
+     "distM": 69.8
+    },
+    {
+     "ref": "b:wd-Q1143790",
+     "nombre": "Monumento a la República",
+     "lat": 41.03694,
+     "lng": 28.985,
+     "distM": 83.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La escalera Camondo sube desde la calle Bankalar hacia la torre de Gálata, mezcla el neobarroco con el primer art nouveau y la hizo construir en la década de 1870 Abraham Salomón Camondo, de una familia de financieros y filántropos",
+     "fuente": "wikivoyage:en:Istanbul/Galata"
+    },
+    {
+     "dato": "La torre de Gálata la levantaron los genoveses en el siglo XIV sobre las murallas de Gálata, en el punto más alto de su territorio",
+     "fuente": "wikivoyage:en:Istanbul/Galata"
+    },
+    {
+     "dato": "En la calle Galip Dede está la logia más antigua de los derviches mevlevíes de Estambul, iniciada en 1491; el edificio actual es de 1855 y desde 2010 es un museo",
+     "fuente": "wikivoyage:en:Istanbul/Galata"
+    },
+    {
+     "dato": "El Tünel, abierto en 1875 entre Karaköy y la plaza Tünel, es el segundo ferrocarril subterráneo urbano más antiguo del mundo, después del de Londres",
+     "fuente": "wikivoyage:en:Istanbul/Galata"
+    },
+    {
+     "dato": "İstiklal es una avenida peatonal que une tres plazas: Taksim al norte, Galatasaray en el medio, que es apenas un ensanche de la calle, y Tünel en el extremo sur",
+     "fuente": "wikivoyage:en:Istanbul/Galata"
+    },
+    {
+     "dato": "Los coches del tranvía antiguo de İstiklal son de la década de 1920, pero las vías son nuevas: se tendieron al peatonalizar la avenida, decisión que la ciudad tomó en 1992",
+     "fuente": "wikivoyage:en:Istanbul/Galata"
+    },
+    {
+     "dato": "La iglesia de San Antonio de Padua, sobre İstiklal pero medio oculta tras su portal, es la iglesia en actividad más grande de Turquía",
+     "fuente": "wikivoyage:en:Istanbul/Galata"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.938,
+    "puntos": 18,
+    "resumen": 12,
+    "minutos": 60,
+    "retroceso": 0,
+    "extremosM": 1643,
+    "anclas": [
+     {
+      "ref": "osm:w319029239@1",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w132148727@0.5",
+      "distM": 0.2,
+      "km": 0.078
+     },
+     {
+      "ref": "osm:w25569553@0.5",
+      "distM": 1.2,
+      "km": 0.198
+     },
+     {
+      "ref": "osm:w92410041@1",
+      "distM": 2.2,
+      "km": 0.295
+     },
+     {
+      "ref": "osm:w92410041@0.5",
+      "distM": 0.4,
+      "km": 0.413
+     },
+     {
+      "ref": "osm:w24790976@0.5",
+      "distM": 0,
+      "km": 0.587
+     },
+     {
+      "ref": "osm:w485070951@0",
+      "distM": 0.4,
+      "km": 0.642
+     },
+     {
+      "ref": "osm:w485070951@0.25",
+      "distM": 0.1,
+      "km": 0.966
+     },
+     {
+      "ref": "osm:w485070951@0.5",
+      "distM": 1.4,
+      "km": 1.289
+     },
+     {
+      "ref": "osm:w485070951@0.75",
+      "distM": 0.5,
+      "km": 1.614
+     },
+     {
+      "ref": "osm:w485070951@1",
+      "distM": 0.2,
+      "km": 1.938
+     }
+    ],
+    "sepMaxKm": 0.324,
+    "rodeo": 1.049,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q91274",
+      "nombre": "Torre de Gálata",
+      "distM": 67
+     },
+     {
+      "ref": "wd:Q6027749",
+      "nombre": "Kamondo Merdivenleri",
+      "distM": 0.2
+     },
+     {
+      "ref": "b:wd-Q3329724",
+      "nombre": "Galatasaray Müzesi",
+      "distM": 17.1
+     },
+     {
+      "ref": "wd:Q810122",
+      "nombre": "iglesia de San Antonio de Padua",
+      "distM": 69.8
+     },
+     {
+      "ref": "b:wd-Q1143790",
+      "nombre": "Monumento a la República",
+      "distM": 83.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.004
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "6a7fdb167eb31e18460acba498d1250402a6babb53a53870cf41e18076196a42",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/28.97373,41.023888;28.974356,41.024088;28.974917,41.024595;28.97492,41.025466;28.974603,41.026492;28.97437,41.028015;28.974505,41.028503;28.975884,41.031212;28.977645,41.033662;28.981065,41.035027;28.98456,41.036262?overview=full&geometries=geojson",
+    "cuando": "2026-12-20T21:10:58.264Z",
+    "distanciaM": 1945.3
+   }
+  },
+  "w-estambul-fener-balat": {
+   "anclas": [
+    {
+     "ref": "osm:w83700038@0",
+     "nombre": "Dr. Sadık Ahmet Caddesi",
+     "lat": 41.028464,
+     "lng": 28.953738,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w83700038@0.5",
+     "nombre": "Dr. Sadık Ahmet Caddesi",
+     "lat": 41.028771,
+     "lng": 28.952388,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w95033317@1",
+     "nombre": "Vodina Caddesi",
+     "lat": 41.029801,
+     "lng": 28.950964,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w95033317@0.5",
+     "nombre": "Vodina Caddesi",
+     "lat": 41.030806,
+     "lng": 28.949513,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w95033317@0",
+     "nombre": "Vodina Caddesi",
+     "lat": 41.031987,
+     "lng": 28.948313,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w95039294@0.765",
+     "nombre": "Çilingir sokağı",
+     "lat": 41.032506,
+     "lng": 28.945248,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1346546",
+     "nombre": "Catedral Patriarcal de San Jorge",
+     "lat": 41.02909,
+     "lng": 28.95182,
+     "distM": 20.2
+    },
+    {
+     "ref": "wd:Q2094950",
+     "nombre": "Sveti Stefan Kilisesi",
+     "lat": 41.03181,
+     "lng": 28.94969,
+     "distM": 82.1
+    },
+    {
+     "ref": "wd:Q3393562",
+     "nombre": "Sinagoga Ahrida",
+     "lat": 41.0329,
+     "lng": 28.94551,
+     "distM": 48.3
+    },
+    {
+     "ref": "osm:n14437359628",
+     "nombre": "Renkli Merdivenler",
+     "lat": 41.030091,
+     "lng": 28.949802,
+     "distM": 36.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La orilla oeste del Cuerno de Oro fue el sector no musulmán de la Estambul otomana, con los barrios de Fener, Balat y Ayvansaray",
+     "fuente": "wikivoyage:en:Istanbul/Historical Peninsula"
+    },
+    {
+     "dato": "La catedral de San Jorge es modesta por fuera, porque los otomanos no permitían que los templos no musulmanes rivalizaran con las mezquitas, y su importancia es ser la principal iglesia ortodoxa oriental: el Patriarcado está aquí desde 1586",
+     "fuente": "wikivoyage:en:Istanbul/Historical Peninsula"
+    },
+    {
+     "dato": "La Iglesia de Hierro búlgara es una iglesia de hierro fundido prefabricada: sus piezas se fundieron en Viena, viajaron hasta aquí y se montaron para inaugurarla en 1898",
+     "fuente": "wikivoyage:en:Istanbul/Historical Peninsula"
+    },
+    {
+     "dato": "La sinagoga Ahrida la levantaron en la década de 1430 judíos romaniotas llegados de Ohrid, y Balat fue un barrio judío al que desde 1492 se sumaron los expulsados de España",
+     "fuente": "wikivoyage:en:Istanbul/Historical Peninsula"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.979,
+    "puntos": 14,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 842,
+    "anclas": [
+     {
+      "ref": "osm:w83700038@0",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w83700038@0.5",
+      "distM": 1,
+      "km": 0.126
+     },
+     {
+      "ref": "osm:w95033317@1",
+      "distM": 0.2,
+      "km": 0.329
+     },
+     {
+      "ref": "osm:w95033317@0.5",
+      "distM": 1.7,
+      "km": 0.494
+     },
+     {
+      "ref": "osm:w95033317@0",
+      "distM": 0.1,
+      "km": 0.66
+     },
+     {
+      "ref": "osm:w95039294@0.765",
+      "distM": 0.5,
+      "km": 0.979
+     }
+    ],
+    "sepMaxKm": 0.264,
+    "rodeo": 1.23,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1346546",
+      "nombre": "Catedral Patriarcal de San Jorge",
+      "distM": 20.2
+     },
+     {
+      "ref": "wd:Q2094950",
+      "nombre": "Sveti Stefan Kilisesi",
+      "distM": 82.1
+     },
+     {
+      "ref": "wd:Q3393562",
+      "nombre": "Sinagoga Ahrida",
+      "distM": 48.3
+     },
+     {
+      "ref": "osm:n14437359628",
+      "nombre": "Renkli Merdivenler",
+      "distM": 36.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.005
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "6e7e2f0c4e8fa37b1473b00277e278993473517f24454c1b85fae21e6436a45a",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/28.953738,41.028464;28.952388,41.028771;28.950964,41.029801;28.949513,41.030806;28.948313,41.031987;28.945248,41.032506?overview=full&geometries=geojson",
+    "cuando": "2026-12-20T21:10:59.486Z",
+    "distanciaM": 984.3
+   }
+  }
+ },
+ "descartados": {}
+}
