@@ -575,9 +575,11 @@ Londres 8, Madrid 6, Barcelona 6, Berlín 6, Venecia 5, Praga 5, Viena 5, Lisboa
 16. **El `desc` no afirma pendientes ni sentidos de marcha** («sube», «baja», «en subida suave»), salvo que la fuente lo diga y valga
     en el sentido en que se camina. El generador solo controla eso en el `tip`; en el `desc` lo controla quien escribe y quien revisa.
     En la v58.23 la revisión independiente encontró uno falso («Gálata e İstiklal» decía que bajaba por la calle Galip Dede, que en
-    realidad sube desde la torre hacia Tünel): se escribe «sigue por…» y se deja la pendiente afuera.
+    realidad sube desde la torre hacia Tünel): se escribe «sigue por…» y se deja la pendiente afuera. Por lo mismo, en «Eminönü y el
+    Gran Bazar» el «sube» pasó a «toma»: el planificador puede dar vuelta el paseo y el texto tiene que valer en los dos sentidos.
 17. **`nombra` solo con lugares que el texto nombra.** Si un lugar se controla pero el `desc` no lo menciona, se saca de `nombra`
-    (en la v58.23 salieron la Cisterna Basílica, Galatasaray Müzesi y Renkli Merdivenler).
+    (en la v58.23 salieron la Cisterna Basílica, Galatasaray Müzesi, Renkli Merdivenler, la Fuente de Ahmet III y la iglesia de San
+    Antonio de Padua).
 18. **La foto sale del `wiki`: si el artículo tiene un mapa como imagen principal, se elige otro.** «Mese (Constantinople)» tenía un
     mapa bizantino: «Divan Yolu» usa «Süleymaniye Mosque». Conviene mirar la imagen principal del artículo antes de fijarlo.
 

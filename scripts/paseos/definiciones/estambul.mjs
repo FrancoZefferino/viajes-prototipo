@@ -17,7 +17,7 @@ export default [
     desde: 'Hipódromo (Atmeydanı)', hasta: 'Museos Arqueológicos (Gülhane)',
     desc: 'El corazón de la ciudad histórica en una sola caminata: arranca en el antiguo Hipódromo, con sus obeliscos y la Fuente Alemana, pasa junto a la Mezquita Azul y por el Milion, rodea Santa Sofía y sigue por la calle empedrada Soğukçeşme, al pie de los muros del palacio de Topkapı, hasta los Museos Arqueológicos, a la entrada del parque Gülhane.',
     tip: 'Santa Sofía y la Mezquita Azul funcionan como mezquitas: si vas a entrar, llevá ropa discreta y fijate de no coincidir con la oración.',
-    nombra: ['b:wd-Q80541', 'wd:Q387548', 'b:wd-Q322920', 'b:wd-Q1187329', 'b:wd-Q12506', 'b:wd-Q3076126', 'b:wd-Q636978'],
+    nombra: ['b:wd-Q80541', 'wd:Q387548', 'b:wd-Q322920', 'b:wd-Q1187329', 'b:wd-Q12506', 'b:wd-Q636978'],
     hechos: [
       { dato: 'La plaza de Sultanahmet (At Meydanı) fue un hipódromo y todavía se puede seguir el trazado en forma de U de la antigua pista', fuente: 'wikivoyage:en:Istanbul/Historical Peninsula' },
       { dato: 'El hipódromo se abandonó después del ataque de los cruzados de 1204 y la plaza conserva varios monumentos, entre ellos obeliscos y el tronco de la Columna de las Serpientes', fuente: 'wikivoyage:en:Istanbul/Historical Peninsula' },
@@ -57,7 +57,7 @@ export default [
     wiki: 'Spice Bazaar',
     anclas: ['osm:w23301340@0.509', 'osm:w290774640@0', 'osm:w61670064@0', 'osm:w61670064@0.5', 'osm:w61670064@1', 'osm:w61669703@1', 'osm:w61669703@0.5', 'osm:w61669703@0', 'osm:w183293393@1', 'osm:w183293393@0.5', 'osm:w183293393@0'],
     desde: 'Mezquita Nueva (Eminönü)', hasta: 'Gran Bazar (Mahmutpaşa Yokuşu)',
-    desc: 'Un paseo entre mercados: sale de la Mezquita Nueva, junto al puente de Gálata, pasa por el Bazar de las Especias, sigue por la calle Hasırcılar hasta la pequeña mezquita de Rüstem Paşa, vuelve por Tahtakale y sube por la peatonal Mahmutpaşa hasta las puertas del Gran Bazar, entre tiendas que frecuentan los vecinos.',
+    desc: 'Un paseo entre mercados: sale de la Mezquita Nueva, junto al puente de Gálata, pasa por el Bazar de las Especias, sigue por la calle Hasırcılar hasta la pequeña mezquita de Rüstem Paşa, vuelve por Tahtakale y toma la peatonal Mahmutpaşa hasta las puertas del Gran Bazar, entre tiendas que frecuentan los vecinos.',
     tip: 'Para entrar a las mezquitas conviene llevar hombros y rodillas cubiertos.',
     nombra: ['b:wd-Q911720', 'b:wd-Q668641', 'b:wd-Q1137511', 'osm:w303807317'],
     hechos: [
@@ -77,7 +77,7 @@ export default [
     desde: 'Escalera Camondo (Karaköy)', hasta: 'Taksim (final de İstiklal)',
     desc: 'De Karaköy a Taksim: arranca en la escalera Camondo, que sube desde la calle Bankalar hacia la torre de Gálata, pasa junto a la torre y sigue por la calle Galip Dede hasta la plaza Tünel; de ahí continúa por la peatonal İstiklal, con su tranvía antiguo, hasta el final, cerca de la plaza Taksim.',
     tip: 'La avenida es peatonal pero el tranvía antiguo la recorre entera: conviene no detenerse sobre los rieles.',
-    nombra: ['b:wd-Q91274', 'wd:Q6027749', 'wd:Q810122', 'b:wd-Q1143790'],
+    nombra: ['b:wd-Q91274', 'wd:Q6027749', 'b:wd-Q1143790'],
     hechos: [
       { dato: 'La escalera Camondo sube desde la calle Bankalar hacia la torre de Gálata, mezcla el neobarroco con el primer art nouveau y la hizo construir en la década de 1870 Abraham Salomón Camondo, de una familia de financieros y filántropos', fuente: 'wikivoyage:en:Istanbul/Galata' },
       { dato: 'La torre de Gálata la levantaron los genoveses en el siglo XIV sobre las murallas de Gálata, en el punto más alto de su territorio', fuente: 'wikivoyage:en:Istanbul/Galata' },

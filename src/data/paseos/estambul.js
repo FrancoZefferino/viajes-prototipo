@@ -38,7 +38,7 @@ export const PASEOS = [
     wiki: "Spice_Bazaar",
     km: 1.31,
     visit: 40,
-    desc: "Un paseo entre mercados: sale de la Mezquita Nueva, junto al puente de Gálata, pasa por el Bazar de las Especias, sigue por la calle Hasırcılar hasta la pequeña mezquita de Rüstem Paşa, vuelve por Tahtakale y sube por la peatonal Mahmutpaşa hasta las puertas del Gran Bazar, entre tiendas que frecuentan los vecinos.",
+    desc: "Un paseo entre mercados: sale de la Mezquita Nueva, junto al puente de Gálata, pasa por el Bazar de las Especias, sigue por la calle Hasırcılar hasta la pequeña mezquita de Rüstem Paşa, vuelve por Tahtakale y toma la peatonal Mahmutpaşa hasta las puertas del Gran Bazar, entre tiendas que frecuentan los vecinos.",
     tip: "Para entrar a las mezquitas conviene llevar hombros y rodillas cubiertos.",
     desde: "Mezquita Nueva (Eminönü)",
     hasta: "Gran Bazar (Mahmutpaşa Yokuşu)",

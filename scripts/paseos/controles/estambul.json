@@ -111,13 +111,6 @@
      "distM": 58.4
     },
     {
-     "ref": "b:wd-Q3076126",
-     "nombre": "Fuente de Ahmet III",
-     "lat": 41.00825,
-     "lng": 28.98121,
-     "distM": 14.1
-    },
-    {
      "ref": "b:wd-Q636978",
      "nombre": "Museo arqueológico de Estambul",
      "lat": 41.01167,
@@ -250,11 +243,6 @@
       "ref": "b:wd-Q12506",
       "nombre": "Santa Sofía",
       "distM": 58.4
-     },
-     {
-      "ref": "b:wd-Q3076126",
-      "nombre": "Fuente de Ahmet III",
-      "distM": 14.1
      },
      {
       "ref": "b:wd-Q636978",
@@ -870,13 +858,6 @@
      "distM": 0.2
     },
     {
-     "ref": "wd:Q810122",
-     "nombre": "iglesia de San Antonio de Padua",
-     "lat": 41.03232,
-     "lng": 28.97723,
-     "distM": 69.8
-    },
-    {
      "ref": "b:wd-Q1143790",
      "nombre": "Monumento a la República",
      "lat": 41.03694,
@@ -991,11 +972,6 @@
       "ref": "wd:Q6027749",
       "nombre": "Kamondo Merdivenleri",
       "distM": 0.2
-     },
-     {
-      "ref": "wd:Q810122",
-      "nombre": "iglesia de San Antonio de Padua",
-      "distM": 69.8
      },
      {
       "ref": "b:wd-Q1143790",
