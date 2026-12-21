@@ -14,7 +14,7 @@ export default [
     tip: 'La estatua del Roland, frente al Rathaus, es el caballero Roland, héroe de un poema medieval.',
     nombra: ['b:wd-Q538341', 'b:wd-Q695038', 'b:wd-Q907750', 'b:wd-Q19479', 'b:wd-Q19665', 'b:wd-Q531367', 'b:wd-Q2237803'],
     hechos: [
-      { dato: 'El Schnoor es el barrio más antiguo de Bremen, con calles estrechas y casas de entramado de madera de entre los siglos XV y XVIII', fuente: 'wikivoyage:en:Bremen' },
+      { dato: 'El Schnoor es el barrio más antiguo de Bremen, con calles estrechas y casas de entramado de madera', fuente: 'wikivoyage:en:Bremen' },
       { dato: 'El Rathaus es uno de los más bellos de Europa y está en la lista de Patrimonio Mundial de la UNESCO; es de principios del siglo XV', fuente: 'wikivoyage:en:Bremen' },
       { dato: 'La Böttcherstraße es una calle Jugendstil, de art nouveau, que va de la plaza del mercado hacia el río, con muchas fachadas notables', fuente: 'wikivoyage:en:Bremen' },
     ],

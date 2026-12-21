@@ -15,7 +15,7 @@ export default [
     tip: 'La Hauptstraße se considera una de las calles comerciales peatonales más largas de Alemania.',
     nombra: ['b:wd-Q866441', 'b:wd-Q1169041', 'b:wd-Q884093', 'b:wd-Q786016', 'b:wd-Q574702'],
     hechos: [
-      { dato: 'La Hauptstraße lleva de la Bismarckplatz a todo lo largo del casco antiguo y se la considera la calle peatonal comercial más larga de Alemania', fuente: 'wikivoyage:en:Heidelberg' },
+      { dato: 'La Hauptstraße lleva de la Bismarckplatz a todo lo largo del casco antiguo y se la considera una de las calles peatonales comerciales más largas de Alemania', fuente: 'wikivoyage:en:Heidelberg' },
       { dato: 'La Heiliggeistkirche, la Iglesia del Espíritu Santo, es una entre muchas iglesias, pero la de historia más interesante', fuente: 'wikivoyage:en:Heidelberg' },
       { dato: 'La Jesuitenkirche se empezó a construir en 1712 en estilo barroco', fuente: 'wikivoyage:en:Heidelberg' },
     ],

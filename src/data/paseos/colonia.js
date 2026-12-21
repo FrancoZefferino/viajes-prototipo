@@ -24,7 +24,7 @@ export const PASEOS = [
     wiki: "St._Gereon's_Basilica,_Cologne",
     km: 2.19,
     visit: 55,
-    desc: "El paseo une varias de las iglesias románicas de Colonia: de la basílica de St. Gereon a St. Georg, llamada la «Rávena del Rin», pasa por Santa Cecilia, que hoy alberga un museo.",
+    desc: "Entre la basílica de St. Gereon y St. Georg, llamada la «Rávena del Rin», el paseo pasa por Santa Cecilia, que hoy alberga un museo; las tres son iglesias románicas de Colonia.",
     tip: "La iglesia de Santa Cecilia alberga desde 1956 el Museo Schnütgen, con una gran colección de arte religioso medieval.",
     desde: "St. Gereon",
     hasta: "St. Georg",

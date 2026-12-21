@@ -15,7 +15,7 @@ export default [
     nombra: ['b:wd-Q321229', 'b:wd-Q657603', 'b:wd-Q896458', 'b:wd-Q538453', 'b:wd-Q695065', 'b:wd-Q3916007'],
     hechos: [
       { dato: 'El Holstentor es el monumento más reconocido de Lübeck y aparecía en el billete alemán de 50 marcos anterior a la reunificación', fuente: 'wikivoyage:en:Lübeck' },
-      { dato: 'La Marienkirche, construida entre 1277 y 1351, es la iglesia más grande de Lübeck y un ejemplo clave del gótico de ladrillo', fuente: 'wikivoyage:en:Lübeck' },
+      { dato: 'La Marienkirche, construida entre 1277 y 1351, es una de las mayores iglesias de Lübeck y un ejemplo clave del gótico de ladrillo', fuente: 'wikivoyage:en:Lübeck' },
       { dato: 'El Dom se fundó en 1173 por Enrique el León y guarda una gran cruz triunfal tardogótica de Bernt Notke', fuente: 'wikivoyage:en:Lübeck' },
     ],
     refs: ['Wikivoyage'],

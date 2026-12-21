@@ -13,7 +13,7 @@ export const PASEOS = [
     desc: "El paseo une la Trinkhalle, en el Kurgarten, con la Lichtentaler Allee, el parque histórico junto al río Oos, y pasa por el Museum Frieder Burda.",
     tip: "El Museum Frieder Burda, en plena Lichtentaler Allee, muestra expresionismo alemán y obras de Gerhard Richter.",
     desde: "Trinkhalle",
-    hasta: "Alameda, cerca de la Gönneranlage",
+    hasta: "Lichtentaler Allee",
     fuentes: ["Wikivoyage"],
     path: [[48.76178,8.23675],[48.76186,8.23732],[48.76115,8.23763],[48.76034,8.2385],[48.76003,8.23861],[48.75477,8.23814],[48.7538,8.23884],[48.75279,8.23992],[48.75195,8.24119]],
     traza: [[48.76178,8.23675],[48.76178,8.23687],[48.76186,8.23685],[48.76189,8.237],[48.76183,8.23714],[48.76186,8.23732],[48.76115,8.23763],[48.76034,8.2385],[48.76003,8.23861],[48.756,8.23815],[48.75477,8.23814],[48.7538,8.23884],[48.75302,8.23976],[48.75279,8.23992],[48.75195,8.24119]],
