@@ -298,6 +298,7 @@ const poner = (ciudad, assign) => { for (const k of Object.keys(SG)) delete SG[k
 // v58.22: también París y Roma, cuyos paseos de siempre ahora traen su recorrido guardado. Un viaje guardado apunta al paseo por su id (w-sena, w-r-centro);
 // los tramos («…#a-b») y el sentido inverso («…~inv») los arma el planificador cada vez, sobre el resumen nuevo: acá se comprueba que cada uno se dibuja
 // con la parte de la traza que le toca (sus puntas quedan donde empieza y termina ese tramo).
+// v58.25: también Venecia (agua e islas): sus 5 paseos de siempre están en el centro histórico, sin `island`, así que el motor los trata como isla principal.
 const { trazaCoords } = await import('../../src/lib/traza.js');
 const lejosM = (lngLat, lat, lng) => hav([lngLat[1], lngLat[0]], [lat, lng]) * 1000;
 for (const ciudad of ['oslo', 'oporto', 'budapest', 'paris', 'roma', 'venecia']) {

@@ -432,7 +432,7 @@ archivo, su registro y su definición. Lo que sí se corre siempre:
 - El título `wiki` de un paseo ya publicado (hace falta `raw/`): se controla solo al generar.
 - El armado con paseos se prueba en 6 ciudades fijas (Oslo, Oporto, Budapest, París, Roma, Venecia), no en todas.
 - Venecia (agua e islas): sus 5 paseos de siempre son generados desde la v58.25 y el armado con paseos pedidos pasa en `paseos-datos.test.mjs`
-  (3 días, paseo entero, inverso y tramo, a tiempo). No se prueba un viaje que mezcle el centro con las islas (Murano, Burano, Lido): ahí el
+  (3 días, con las formas que elija el planificador: entero, inverso o tramo; todas se dibujan bien, a tiempo). No se prueba un viaje que mezcle el centro con las islas (Murano, Burano, Lido): ahí el
   motor cambia a barco, y ningún paseo generado de Venecia trae `island`.
 
 ## 9. Procedimiento para extender el sistema
@@ -555,8 +555,9 @@ Londres 8, Madrid 6, Barcelona 6, Berlín 6, Praga 5, Viena 5, Lisboa 5 y Múnic
    ancla a 26 m (Museo Vigeland), uno por casi circuito (Montmartre) y uno por retroceso (Salzburgo, «Mönchsberg»: 7,6 %, el espolón al
    mirador Richterhöhe). **Italia (v58.25) suma 32 paseos con avisos, de 49:** el casco antiguo de las ciudades italianas es un laberinto de callejones y
    las anclas de sus lugares caen a decenas de metros de la calle. Contados por aviso (un paseo puede tener varios; ninguno llega al límite que
-   hace fallar): 39 de rodeo (entre 1,30 y 1,49 veces la línea recta), 14 de ancla a la traza (de 26 a 38 m), 12 de lugar nombrado entre 100 y
-   150 m, 6 de retroceso (de 5 a 8 %), 4 de largo (0,8 a 0,9 km), 2 de principio y fin cerca (casi circuito) y 1 de superposición. Los que más
+   hace fallar): 36 de rodeo (entre 1,30 y 1,49 veces la línea recta), 13 de ancla a la traza (de 26 a 38 m), 5 de lugar nombrado entre 100 y
+   150 m (de 110 a 128 m), 5 de retroceso (de 6 a 8 %), 4 de largo (de 0,82 a 0,9 km) y 1 de principio y fin cerca (casi circuito); ninguno de
+   superposición. Los que más
    se ven en el mapa: «Verona: Ponte Pietra y Giardino Giusti» (ida a Sant'Anastasia y vuelta al puente, retroceso 6 %), «Rávena: San Vital y
    Dante», «Positano: Fornillo» (zigzag al inicio), «Lucca: Fillungo y el anfiteatro» y «Lecce: Porta Napoli» (ramales de unas decenas de metros).
    Ningún paseo fue descartado en las 47 ciudades; los candidatos que se dejaron afuera quedaron anotados en el encabezado de cada definición.
