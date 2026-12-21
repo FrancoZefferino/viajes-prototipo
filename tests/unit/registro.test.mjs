@@ -47,8 +47,10 @@ t(D.CITY_ID === 'paris' && D.ITEMS.length === HASH.paris.n, 'y la ciudad actual 
 // Desde la v58.24 se suman Salzburgo 3 e Innsbruck 2 (Graz, Linz, Melk y Zell am See no son de la v58.7: sus paseos los declara tests/unit/fixtures/etapa-8.json).
 // Desde la v58.25 se suman Milán 3, Nápoles 3, Bolonia 2, Verona 2, Palermo 2 y Siena 2 (las demás ciudades de Italia no son de la v58.7: sus paseos los declara tests/unit/fixtures/etapa-9.json;
 // Venecia conserva sus 5 paseos de siempre, ahora generados, y no suma ninguno).
-const MAS = { viena: 3, oslo: 4, florencia: 4, budapest: 3, atenas: 3, sevilla: 3, oporto: 3, dubrovnik: 2, amsterdam: 4, estambul: 5, salzburgo: 3, innsbruck: 2, milan: 3, napoles: 3, bolonia: 2, verona: 2, palermo: 2, siena: 2 };
-t(ids.filter(id => HASH[id]).every(id => D.cityItems(id).length === HASH[id].n + (MAS[id] || 0)), 'cada ciudad de la v58.7 tiene la cantidad de lugares de la v58.7 (Viena, tres más por el pedido del 14/12; y los paseos a pie generados de la v58.21 en siete ciudades, de la v58.23 en dos, de la v58.24 en dos y de la v58.25 en seis)', ids.filter(id => HASH[id] && D.cityItems(id).length !== HASH[id].n + (MAS[id] || 0)));
+// Desde la v58.26 se suman Granada 2, Valencia 3, San Sebastián 2 y Málaga 2 (las otras 15 ciudades de España no son de la v58.7: sus paseos los declara tests/unit/fixtures/etapa-10.json;
+// Madrid y Barcelona siguen con sus 6 paseos escritos a mano cada una y no suman ninguno).
+const MAS = { viena: 3, oslo: 4, florencia: 4, budapest: 3, atenas: 3, sevilla: 3, oporto: 3, dubrovnik: 2, amsterdam: 4, estambul: 5, salzburgo: 3, innsbruck: 2, milan: 3, napoles: 3, bolonia: 2, verona: 2, palermo: 2, siena: 2, granada: 2, valencia: 3, sansebastian: 2, malaga: 2 };
+t(ids.filter(id => HASH[id]).every(id => D.cityItems(id).length === HASH[id].n + (MAS[id] || 0)), 'cada ciudad de la v58.7 tiene la cantidad de lugares de la v58.7 (Viena, tres más por el pedido del 14/12; y los paseos a pie generados de la v58.21 en siete ciudades, de la v58.23 en dos, de la v58.24 en dos, de la v58.25 en seis y de la v58.26 en cuatro)', ids.filter(id => HASH[id] && D.cityItems(id).length !== HASH[id].n + (MAS[id] || 0)));
 // (cada una con su mínimo declarado en el importador si es menor: los pueblos más chicos de la etapa 2, como Giethoorn, tienen pocos lugares con nombre y datos)
 const { CIUDADES: CONF_CIUDADES } = await import('../../scripts/importador/ciudades.mjs');
 const pisoNueva = id => Math.min(16, (CONF_CIUDADES.find(c => c.id === id) || {}).minimo || 16);
