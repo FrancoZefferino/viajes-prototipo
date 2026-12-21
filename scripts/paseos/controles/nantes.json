@@ -1,0 +1,122 @@
+{
+ "ciudad": "nantes",
+ "paseos": {
+  "w-nantes-pommeraye-castillo-bellas-artes": {
+   "anclas": [
+    {
+     "ref": "b:wd-osmr4016610",
+     "nombre": "Passage Pommeraye",
+     "lat": 47.21346,
+     "lng": -1.55964,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q1289258",
+     "nombre": "Castillo de los duques de Bretaña",
+     "lat": 47.21614,
+     "lng": -1.54914,
+     "distM": 21.9
+    },
+    {
+     "ref": "b:wd-Q1783956",
+     "nombre": "Museo de artes de Nantes",
+     "lat": 47.21944,
+     "lng": -1.54722,
+     "distM": 12.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-osmr4016610",
+     "nombre": "Passage Pommeraye",
+     "lat": 47.21346,
+     "lng": -1.55964,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q1289258",
+     "nombre": "Castillo de los duques de Bretaña",
+     "lat": 47.21614,
+     "lng": -1.54914,
+     "distM": 21.9
+    },
+    {
+     "ref": "b:wd-Q1783956",
+     "nombre": "Museo de artes de Nantes",
+     "lat": 47.21944,
+     "lng": -1.54722,
+     "distM": 12.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El castillo fue sede ducal y real; los matrimonios de la duquesa Ana llevaron a la unión de Bretaña con Francia, formalizada en 1532",
+     "fuente": "wikivoyage:en:Nantes"
+    },
+    {
+     "dato": "El castillo se convirtió en museo en 1924, cerró por reconstrucción en 1990 y reabrió en 2007; la Revolución le hizo poco daño hasta que, en 1800, explotó un polvorín",
+     "fuente": "wikivoyage:en:Nantes"
+    },
+    {
+     "dato": "El Musée des Beaux-Arts tiene una amplia colección permanente y exposiciones temporales, y absorbió la Chapelle de l'Oratoire, una capilla barroca de 1655 que hoy se usa como sala de exposiciones",
+     "fuente": "wikivoyage:en:Nantes"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.431,
+    "puntos": 21,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 1147,
+    "anclas": [
+     {
+      "ref": "b:wd-osmr4016610",
+      "distM": 0.4,
+      "km": 0.002
+     },
+     {
+      "ref": "b:wd-Q1289258",
+      "distM": 21.9,
+      "km": 0.937
+     },
+     {
+      "ref": "b:wd-Q1783956",
+      "distM": 12.3,
+      "km": 1.431
+     }
+    ],
+    "sepMaxKm": 0.847,
+    "rodeo": 1.257,
+    "nombrados": [
+     {
+      "ref": "b:wd-osmr4016610",
+      "nombre": "Passage Pommeraye",
+      "distM": 0.4
+     },
+     {
+      "ref": "b:wd-Q1289258",
+      "nombre": "Castillo de los duques de Bretaña",
+      "distM": 21.9
+     },
+     {
+      "ref": "b:wd-Q1783956",
+      "nombre": "Museo de artes de Nantes",
+      "distM": 12.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.011
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "c7842a2ac5068e4221806d0c117f67fb22cca2cfc3ba057251b8cfa68dfcadb1",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-1.55964,47.21346;-1.54914,47.21614;-1.54722,47.21944?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:28:30.602Z",
+    "distanciaM": 1447.1
+   }
+  }
+ },
+ "descartados": {}
+}

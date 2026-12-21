@@ -1,0 +1,110 @@
+{
+ "ciudad": "montsaintmichel",
+ "paseos": {
+  "w-montsaintmichel-pasarela-abadia": {
+   "anclas": [
+    {
+     "ref": "osm:w691240312@0.085",
+     "nombre": "Pont-passerelle",
+     "lat": 48.628656,
+     "lng": -1.506239,
+     "distM": 3.6
+    },
+    {
+     "ref": "b:wd-Q20882471",
+     "nombre": "Église Saint-Pierre du Mont-Saint-Michel",
+     "lat": 48.63613,
+     "lng": -1.51013,
+     "distM": 8
+    },
+    {
+     "ref": "b:wd-Q651388",
+     "nombre": "Abadía del Monte Saint-Michel",
+     "lat": 48.63605,
+     "lng": -1.51139,
+     "distM": 21.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q20882471",
+     "nombre": "Église Saint-Pierre du Mont-Saint-Michel",
+     "lat": 48.63613,
+     "lng": -1.51013,
+     "distM": 8
+    },
+    {
+     "ref": "b:wd-Q651388",
+     "nombre": "Abadía del Monte Saint-Michel",
+     "lat": 48.63605,
+     "lng": -1.51139,
+     "distM": 21.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Ya no se puede llegar en auto hasta el Mont: hay un estacionamiento en el continente y la isla se alcanza a pie o en autobuses lanzadera",
+     "fuente": "wikivoyage:en:Mont Saint-Michel"
+    },
+    {
+     "dato": "La Porte de l'Avancée es la puerta principal y da directo a la Grande Rue, llena de tiendas de recuerdos; desde ahí hay otros dos caminos, por las murallas y por la Porte Échauguette, y los tres confluyen en la abadía",
+     "fuente": "wikivoyage:en:Mont Saint-Michel"
+    },
+    {
+     "dato": "Durante la Revolución Francesa la abadía se usó como prisión; se conservan algunas piezas de esa época, como la rueda de hámster humana con la que se subían las provisiones",
+     "fuente": "wikivoyage:en:Mont Saint-Michel"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.223,
+    "puntos": 23,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 881,
+    "anclas": [
+     {
+      "ref": "osm:w691240312@0.085",
+      "distM": 3.6,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q20882471",
+      "distM": 8,
+      "km": 1.04
+     },
+     {
+      "ref": "b:wd-Q651388",
+      "distM": 21.3,
+      "km": 1.219
+     }
+    ],
+    "sepMaxKm": 0.875,
+    "rodeo": 1.189,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q20882471",
+      "nombre": "Église Saint-Pierre du Mont-Saint-Michel",
+      "distM": 8
+     },
+     {
+      "ref": "b:wd-Q651388",
+      "nombre": "Abadía del Monte Saint-Michel",
+      "distM": 21.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.025
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "1fcdddff126f2c452fee194ea5081603ce807a6ce44f5d604f4c82437f418a0f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-1.506239,48.628656;-1.51013,48.63613;-1.51139,48.63605?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:28:26.973Z",
+    "distanciaM": 1253.9
+   }
+  }
+ },
+ "descartados": {}
+}

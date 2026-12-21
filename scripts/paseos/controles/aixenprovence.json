@@ -1,0 +1,291 @@
+{
+ "ciudad": "aixenprovence",
+ "paseos": {
+  "w-aixenprovence-mirabeau-albertas-saint-sauveur": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q3076210",
+     "nombre": "Fontaine de la Rotonde",
+     "lat": 43.5264,
+     "lng": 5.44556,
+     "distM": 4.4
+    },
+    {
+     "ref": "osm:w1378398507@0.5",
+     "nombre": "Cours Mirabeau",
+     "lat": 43.526564,
+     "lng": 5.448779,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q3390189",
+     "nombre": "Place d'Albertas",
+     "lat": 43.5278,
+     "lng": 5.44877,
+     "distM": 14.8
+    },
+    {
+     "ref": "b:wd-Q1539168",
+     "nombre": "Catedral de Saint-Sauveur",
+     "lat": 43.53194,
+     "lng": 5.44722,
+     "distM": 28.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q3076210",
+     "nombre": "Fontaine de la Rotonde",
+     "lat": 43.5264,
+     "lng": 5.44556,
+     "distM": 4.4
+    },
+    {
+     "ref": "osm:w1378398507@0.5",
+     "nombre": "Cours Mirabeau",
+     "lat": 43.526564,
+     "lng": 5.448779,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q3390189",
+     "nombre": "Place d'Albertas",
+     "lat": 43.5278,
+     "lng": 5.44877,
+     "distM": 14.8
+    },
+    {
+     "ref": "b:wd-Q1539168",
+     "nombre": "Catedral de Saint-Sauveur",
+     "lat": 43.53194,
+     "lng": 5.44722,
+     "distM": 28.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Cours Mirabeau es el paseo principal de la ciudad",
+     "fuente": "wikivoyage:en:Aix-en-Provence"
+    },
+    {
+     "dato": "La fuente de la Rotonde es la más grande de Aix",
+     "fuente": "wikivoyage:en:Aix-en-Provence"
+    },
+    {
+     "dato": "La catedral de Saint-Sauveur, monumento nacional de Francia, combina elementos románicos, góticos y neogóticos y conserva columnas romanas y partes del baptisterio de una iglesia cristiana del siglo VI",
+     "fuente": "wikivoyage:en:Aix-en-Provence"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.024,
+    "puntos": 22,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 597,
+    "anclas": [
+     {
+      "ref": "b:wd-Q3076210",
+      "distM": 4.4,
+      "km": 0.001
+     },
+     {
+      "ref": "osm:w1378398507@0.5",
+      "distM": 0.4,
+      "km": 0.276
+     },
+     {
+      "ref": "b:wd-Q3390189",
+      "distM": 14.8,
+      "km": 0.465
+     },
+     {
+      "ref": "b:wd-Q1539168",
+      "distM": 28.3,
+      "km": 1.024
+     }
+    ],
+    "sepMaxKm": 0.475,
+    "rodeo": 1.262,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q3076210",
+      "nombre": "Fontaine de la Rotonde",
+      "distM": 4.4
+     },
+     {
+      "ref": "osm:w1378398507@0.5",
+      "nombre": "Cours Mirabeau",
+      "distM": 0.4
+     },
+     {
+      "ref": "b:wd-Q3390189",
+      "nombre": "Place d'Albertas",
+      "distM": 14.8
+     },
+     {
+      "ref": "b:wd-Q1539168",
+      "nombre": "Catedral de Saint-Sauveur",
+      "distM": 28.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.008
+   },
+   "avisos": [
+    "ancla «Catedral de Saint-Sauveur» (b:wd-Q1539168): queda a 28 m de la traza (máximo 40)"
+   ],
+   "ruta": {
+    "sha256": "2f69918e33df2e60d505996c4f0aea7ee808166922707d5ef666cee5aa377afc",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/5.44556,43.5264;5.448779,43.526564;5.44877,43.5278;5.44722,43.53194?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T08:35:02.910Z",
+    "distanciaM": 1032.3
+   }
+  },
+  "w-aixenprovence-saint-sauveur-cezanne": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q1326970",
+     "nombre": "Edificio del ayuntamiento de Aix-en-Provence",
+     "lat": 43.5298,
+     "lng": 5.4475,
+     "distM": 14.5
+    },
+    {
+     "ref": "b:wd-Q1539168",
+     "nombre": "Catedral de Saint-Sauveur",
+     "lat": 43.53194,
+     "lng": 5.44722,
+     "distM": 28.3
+    },
+    {
+     "ref": "osm:w171797146@0.248",
+     "nombre": "Avenue Paul Cézanne",
+     "lat": 43.539166,
+     "lng": 5.446358,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q754053",
+     "nombre": "Musée-atelier de Paul Cézanne",
+     "lat": 43.53889,
+     "lng": 5.44611,
+     "distM": 13.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1326970",
+     "nombre": "Edificio del ayuntamiento de Aix-en-Provence",
+     "lat": 43.5298,
+     "lng": 5.4475,
+     "distM": 14.5
+    },
+    {
+     "ref": "b:wd-Q1539168",
+     "nombre": "Catedral de Saint-Sauveur",
+     "lat": 43.53194,
+     "lng": 5.44722,
+     "distM": 28.3
+    },
+    {
+     "ref": "osm:w171797146@0.248",
+     "nombre": "Avenue Paul Cézanne",
+     "lat": 43.539166,
+     "lng": 5.446358,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q754053",
+     "nombre": "Musée-atelier de Paul Cézanne",
+     "lat": 43.53889,
+     "lng": 5.44611,
+     "distM": 13.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Atelier Cézanne es el estudio de Cézanne; conserva algunos de los objetos originales que el pintor incluyó en sus naturalezas muertas",
+     "fuente": "wikivoyage:en:Aix-en-Provence"
+    },
+    {
+     "dato": "La catedral de Saint-Sauveur, monumento nacional de Francia, mezcla elementos románicos, góticos y neogóticos, resultado de obras entre los siglos XII y XIX",
+     "fuente": "wikivoyage:en:Aix-en-Provence"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.29,
+    "puntos": 28,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0.016,
+    "extremosM": 1000,
+    "anclas": [
+     {
+      "ref": "b:wd-Q1326970",
+      "distM": 14.5,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q1539168",
+      "distM": 28.3,
+      "km": 0.236
+     },
+     {
+      "ref": "osm:w171797146@0.248",
+      "distM": 0.2,
+      "km": 1.22
+     },
+     {
+      "ref": "b:wd-Q754053",
+      "distM": 13.4,
+      "km": 1.29
+     }
+    ],
+    "sepMaxKm": 0.802,
+    "rodeo": 1.227,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1326970",
+      "nombre": "Edificio del ayuntamiento de Aix-en-Provence",
+      "distM": 14.5
+     },
+     {
+      "ref": "b:wd-Q1539168",
+      "nombre": "Catedral de Saint-Sauveur",
+      "distM": 28.3
+     },
+     {
+      "ref": "osm:w171797146@0.248",
+      "nombre": "Avenue Paul Cézanne",
+      "distM": 0.2
+     },
+     {
+      "ref": "b:wd-Q754053",
+      "nombre": "Musée-atelier de Paul Cézanne",
+      "distM": 13.4
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-aixenprovence-mirabeau-albertas-saint-sauveur",
+      "parte": 0.244
+     }
+    ],
+    "rutaDif": 0.014
+   },
+   "avisos": [
+    "ancla «Catedral de Saint-Sauveur» (b:wd-Q1539168): queda a 28 m de la traza (máximo 40)"
+   ],
+   "ruta": {
+    "sha256": "00846201262d79d8e7b39dc906498b824b6edd6af62d53b8f40ee3c25903ef99",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/5.4475,43.5298;5.44722,43.53194;5.446358,43.539166;5.44611,43.53889?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:28:22.166Z",
+    "distanciaM": 1308.9
+   }
+  }
+ },
+ "descartados": {}
+}

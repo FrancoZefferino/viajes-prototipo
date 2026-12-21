@@ -1,0 +1,283 @@
+{
+ "ciudad": "burdeos",
+ "paseos": {
+  "w-burdeos-quinconces-bourse-san-miguel": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q1431600",
+     "nombre": "Place des Quinconces",
+     "lat": 44.84556,
+     "lng": -0.57361,
+     "distM": 1.6
+    },
+    {
+     "ref": "b:wd-Q3390346",
+     "nombre": "Place de la Bourse",
+     "lat": 44.8414,
+     "lng": -0.5701,
+     "distM": 23.9
+    },
+    {
+     "ref": "b:wd-Q2105012",
+     "nombre": "Porte Cailhau",
+     "lat": 44.83879,
+     "lng": -0.56848,
+     "distM": 2.7
+    },
+    {
+     "ref": "b:wd-Q2887024",
+     "nombre": "Basílica de San Miguel",
+     "lat": 44.8344,
+     "lng": -0.5649,
+     "distM": 17.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1431600",
+     "nombre": "Place des Quinconces",
+     "lat": 44.84556,
+     "lng": -0.57361,
+     "distM": 1.6
+    },
+    {
+     "ref": "b:wd-Q3390346",
+     "nombre": "Place de la Bourse",
+     "lat": 44.8414,
+     "lng": -0.5701,
+     "distM": 23.9
+    },
+    {
+     "ref": "b:wd-Q2105012",
+     "nombre": "Porte Cailhau",
+     "lat": 44.83879,
+     "lng": -0.56848,
+     "distM": 2.7
+    },
+    {
+     "ref": "b:wd-Q2887024",
+     "nombre": "Basílica de San Miguel",
+     "lat": 44.8344,
+     "lng": -0.5649,
+     "distM": 17.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Place des Quinconces es una plaza amplia y arbolada, con el monumento a los Girondinos, que recuerda a los guillotinados allí en 1793; hoy es un nudo de transporte",
+     "fuente": "wikivoyage:en:Bordeaux"
+    },
+    {
+     "dato": "La Place de la Bourse está rodeada de grandes edificios, que se reflejan en el espejo de agua, una capa fina de agua al otro lado del bulevar",
+     "fuente": "wikivoyage:en:Bordeaux"
+    },
+    {
+     "dato": "La Porte Cailhau es una de las antiguas puertas de la ciudad",
+     "fuente": "wikivoyage:en:Bordeaux"
+    },
+    {
+     "dato": "La basílica de San Miguel es una iglesia gótica flamígera de los siglos XIV a XVI, con un campanario separado",
+     "fuente": "wikivoyage:en:Bordeaux"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.691,
+    "puntos": 22,
+    "resumen": 12,
+    "minutos": 45,
+    "retroceso": 0,
+    "extremosM": 1397,
+    "anclas": [
+     {
+      "ref": "b:wd-Q1431600",
+      "distM": 1.6,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q3390346",
+      "distM": 23.9,
+      "km": 0.703
+     },
+     {
+      "ref": "b:wd-Q2105012",
+      "distM": 2.7,
+      "km": 1.046
+     },
+     {
+      "ref": "b:wd-Q2887024",
+      "distM": 17.2,
+      "km": 1.691
+     }
+    ],
+    "sepMaxKm": 0.562,
+    "rodeo": 1.308,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1431600",
+      "nombre": "Place des Quinconces",
+      "distM": 1.6
+     },
+     {
+      "ref": "b:wd-Q3390346",
+      "nombre": "Place de la Bourse",
+      "distM": 23.9
+     },
+     {
+      "ref": "b:wd-Q2105012",
+      "nombre": "Porte Cailhau",
+      "distM": 2.7
+     },
+     {
+      "ref": "b:wd-Q2887024",
+      "nombre": "Basílica de San Miguel",
+      "distM": 17.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [
+    "rodeo: entre «Place des Quinconces» y «Place de la Bourse» el recorrido mide 1,31 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "5c744537d482e3db15e9e26019eeae17d0d2917db716b4c5820d1063fa512fa5",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-0.57361,44.84556;-0.5701,44.8414;-0.56848,44.83879;-0.5649,44.8344?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:28:06.504Z",
+    "distanciaM": 1702.5
+   }
+  },
+  "w-burdeos-victoria-sainte-catherine-catedral": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q3390464",
+     "nombre": "Place de la Victoire",
+     "lat": 44.8306,
+     "lng": -0.5725,
+     "distM": 8
+    },
+    {
+     "ref": "osm:w193492320@0.125",
+     "nombre": "Rue Sainte-Catherine",
+     "lat": 44.836772,
+     "lng": -0.573666,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q656738",
+     "nombre": "Catedral de Burdeos",
+     "lat": 44.83764,
+     "lng": -0.5778,
+     "distM": 27.9
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q3390464",
+     "nombre": "Place de la Victoire",
+     "lat": 44.8306,
+     "lng": -0.5725,
+     "distM": 8
+    },
+    {
+     "ref": "osm:w193492320@0.125",
+     "nombre": "Rue Sainte-Catherine",
+     "lat": 44.836772,
+     "lng": -0.573666,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q656738",
+     "nombre": "Catedral de Burdeos",
+     "lat": 44.83764,
+     "lng": -0.5778,
+     "distM": 27.9
+    },
+    {
+     "ref": "b:wd-Q954262",
+     "nombre": "Tour Pey-Berland",
+     "lat": 44.83762,
+     "lng": -0.57656,
+     "distM": 33
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Place de la Victoire, con un arco, está al pie de la Rue Sainte-Catherine, la principal calle comercial peatonal",
+     "fuente": "wikivoyage:en:Bordeaux"
+    },
+    {
+     "dato": "La Rue Sainte-Catherine es una de las calles peatonales más largas de Europa y la gran calle de las compras de Burdeos",
+     "fuente": "wikivoyage:en:Bordeaux"
+    },
+    {
+     "dato": "La catedral de Saint-André es una gran iglesia de estilo gótico, la Revolución la dañó mucho y se restauró desde 1803",
+     "fuente": "wikivoyage:en:Bordeaux"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.183,
+    "puntos": 13,
+    "resumen": 9,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 865,
+    "anclas": [
+     {
+      "ref": "b:wd-Q3390464",
+      "distM": 8,
+      "km": 0.003
+     },
+     {
+      "ref": "osm:w193492320@0.125",
+      "distM": 0.3,
+      "km": 0.725
+     },
+     {
+      "ref": "b:wd-Q656738",
+      "distM": 27.9,
+      "km": 1.183
+     }
+    ],
+    "sepMaxKm": 0.689,
+    "rodeo": 1.346,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q3390464",
+      "nombre": "Place de la Victoire",
+      "distM": 8
+     },
+     {
+      "ref": "osm:w193492320@0.125",
+      "nombre": "Rue Sainte-Catherine",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-Q656738",
+      "nombre": "Catedral de Burdeos",
+      "distM": 27.9
+     },
+     {
+      "ref": "b:wd-Q954262",
+      "nombre": "Tour Pey-Berland",
+      "distM": 33
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.006
+   },
+   "avisos": [
+    "ancla «Catedral de Burdeos» (b:wd-Q656738): queda a 28 m de la traza (máximo 40)",
+    "rodeo: entre «Rue Sainte-Catherine» y «Catedral de Burdeos» el recorrido mide 1,35 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "12c5126c6271cdf00e6b1042ab8621d979a03420a52c23cc4b44622541245760",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-0.5725,44.8306;-0.573666,44.836772;-0.5778,44.83764?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:28:07.703Z",
+    "distanciaM": 1189.9
+   }
+  }
+ },
+ "descartados": {}
+}
