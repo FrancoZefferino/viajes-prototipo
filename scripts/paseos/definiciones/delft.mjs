@@ -16,8 +16,8 @@ export default [
     nombra: ['b:wd-Q678611', 'b:wd-Q7921517', 'b:wd-Q612065', 'b:wd-Q2933133', 'wd:Q1814625', 'osm:r3404943', 'osm:w452470065'],
     hechos: [
       { dato: 'El Oude Delft es el canal más antiguo de Delft', fuente: 'wikivoyage:en:Delft' },
-      { dato: 'En la Oude Kerk está enterrado Johannes Vermeer, entre otros holandeses famosos', fuente: 'wikivoyage:en:Delft' },
-      { dato: 'La Oude Kerk se inclina sobre el canal Oude Delft; la parte alta de su torre se construyó con una contracurva para compensar la inclinación', fuente: 'wikivoyage:en:Delft' },
+      { dato: 'En la Oude Kerk está enterrado Johannes Vermeer', fuente: 'wikivoyage:en:Delft' },
+      { dato: 'La torre de la Oude Kerk está inclinada sobre el canal Oude Delft; su parte alta se construyó con una contracurva para compensar la inclinación', fuente: 'wikivoyage:en:Delft' },
       { dato: 'El Armamentarium es el antiguo arsenal, situado en una bifurcación de canales', fuente: 'wikivoyage:en:Delft' },
     ],
     refs: ['Wikivoyage'],
