@@ -34,11 +34,25 @@
      "distM": 16.6
     },
     {
+     "ref": "b:wd-Q60853341",
+     "nombre": "Marktplatz",
+     "lat": 49.37725,
+     "lng": 10.17901,
+     "distM": 9.1
+    },
+    {
      "ref": "b:wd-Q41424928",
      "nombre": "Rathaus",
      "lat": 49.37722,
      "lng": 10.1785,
      "distM": 27.6
+    },
+    {
+     "ref": "osm:n5119247921",
+     "nombre": "Plönlein",
+     "lat": 49.374527,
+     "lng": 10.180068,
+     "distM": 0.8
     },
     {
      "ref": "b:wd-Q2396584",
@@ -96,9 +110,19 @@
       "distM": 16.6
      },
      {
+      "ref": "b:wd-Q60853341",
+      "nombre": "Marktplatz",
+      "distM": 9.1
+     },
+     {
       "ref": "b:wd-Q41424928",
       "nombre": "Rathaus",
       "distM": 27.6
+     },
+     {
+      "ref": "osm:n5119247921",
+      "nombre": "Plönlein",
+      "distM": 0.8
      },
      {
       "ref": "b:wd-Q2396584",

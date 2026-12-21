@@ -6,7 +6,7 @@
 export const PASEOS = [
   {
     id: "w-leipzig-thomaskirche-nikolaikirche-mendelssohn",
-    name: "Leipzig: de la Thomaskirche a la Nikolaikirche y a Mendelssohn",
+    name: "Leipzig: de la Thomaskirche a la Nikolaikirche y la Mendelssohn-Haus",
     wiki: "St._Thomas_Church,_Leipzig",
     km: 1.27,
     visit: 35,

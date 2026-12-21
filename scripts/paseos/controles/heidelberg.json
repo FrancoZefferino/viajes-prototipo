@@ -48,6 +48,13 @@
      "distM": 21.1
     },
     {
+     "ref": "b:wd-Q786016",
+     "nombre": "Marktplatz",
+     "lat": 49.4122,
+     "lng": 8.71028,
+     "distM": 44.3
+    },
+    {
      "ref": "b:wd-Q574702",
      "nombre": "Iglesia del Espíritu Santo",
      "lat": 49.41208,
@@ -65,7 +72,7 @@
      "fuente": "wikivoyage:en:Heidelberg"
     },
     {
-     "dato": "La Jesuitenkirche se construyó en 1712 en estilo barroco",
+     "dato": "La Jesuitenkirche se empezó a construir en 1712 en estilo barroco",
      "fuente": "wikivoyage:en:Heidelberg"
     }
    ],
@@ -111,6 +118,11 @@
       "ref": "b:wd-Q884093",
       "nombre": "Jesuitenkirche",
       "distM": 21.1
+     },
+     {
+      "ref": "b:wd-Q786016",
+      "nombre": "Marktplatz",
+      "distM": 44.3
      },
      {
       "ref": "b:wd-Q574702",

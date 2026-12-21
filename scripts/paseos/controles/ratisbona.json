@@ -79,7 +79,11 @@
      "fuente": "wikivoyage:en:Regensburg"
     },
     {
-     "dato": "La construcción de la catedral de San Pedro empezó en 1273 y terminó en 1872, tras más de seiscientos años de obras",
+     "dato": "La construcción de la catedral de San Pedro empezó en 1273 y terminó en 1872, tras casi seiscientos años de obras",
+     "fuente": "wikivoyage:en:Regensburg"
+    },
+    {
+     "dato": "La Historische Wurstkuchl, una taberna junto al Danubio, se considera uno de los puestos de comida rápida más antiguos del mundo y sigue sirviendo platos de salchichas",
      "fuente": "wikivoyage:en:Regensburg"
     }
    ],
@@ -200,6 +204,13 @@
      "lat": 49.01528,
      "lng": 12.09278,
      "distM": 34.3
+    },
+    {
+     "ref": "b:wd-Q872592",
+     "nombre": "Schloss St. Emmeram",
+     "lat": 49.01489,
+     "lng": 12.09283,
+     "distM": 77.6
     }
    ],
    "hechos": [
@@ -258,6 +269,11 @@
       "ref": "b:wd-Q260633",
       "nombre": "Abadía de San Emmeran",
       "distM": 34.3
+     },
+     {
+      "ref": "b:wd-Q872592",
+      "nombre": "Schloss St. Emmeram",
+      "distM": 77.6
      }
     ],
     "solapes": [],

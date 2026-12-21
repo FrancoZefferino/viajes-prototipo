@@ -15,7 +15,14 @@
      "nombre": "Ayuntamiento de Bremen",
      "lat": 53.0759,
      "lng": 8.8076,
-     "distM": 5.4
+     "distM": 6
+    },
+    {
+     "ref": "osm:w165241891@0.5",
+     "nombre": "Böttcherstraße",
+     "lat": 53.07507,
+     "lng": 8.805758,
+     "distM": 2.7
     },
     {
      "ref": "b:wd-Q2237803",
@@ -38,28 +45,35 @@
      "nombre": "Catedral de San Pedro de Bremen",
      "lat": 53.07548,
      "lng": 8.80906,
-     "distM": 53.9
+     "distM": 52.7
+    },
+    {
+     "ref": "b:wd-Q907750",
+     "nombre": "Plaza del mercado de Bremen",
+     "lat": 53.0756,
+     "lng": 8.80694,
+     "distM": 0.4
     },
     {
      "ref": "b:wd-Q19479",
      "nombre": "Ayuntamiento de Bremen",
      "lat": 53.0759,
      "lng": 8.8076,
-     "distM": 5.4
+     "distM": 6
     },
     {
      "ref": "b:wd-Q19665",
      "nombre": "Estatua de Rolando",
      "lat": 53.0759,
      "lng": 8.80731,
-     "distM": 8.7
+     "distM": 16
     },
     {
      "ref": "b:wd-Q531367",
      "nombre": "Böttcherstrasse",
      "lat": 53.075,
      "lng": 8.80556,
-     "distM": 68.9
+     "distM": 8.6
     },
     {
      "ref": "b:wd-Q2237803",
@@ -71,11 +85,11 @@
    ],
    "hechos": [
     {
-     "dato": "El Schnoor es el barrio más antiguo de Bremen, con calles estrechas y casas de entramado de madera de los siglos XV y XVI",
+     "dato": "El Schnoor es el barrio más antiguo de Bremen, con calles estrechas y casas de entramado de madera de entre los siglos XV y XVIII",
      "fuente": "wikivoyage:en:Bremen"
     },
     {
-     "dato": "El Rathaus es uno de los más bellos de Europa y está en la lista de Patrimonio Mundial de la UNESCO; su construcción empezó en 1410",
+     "dato": "El Rathaus es uno de los más bellos de Europa y está en la lista de Patrimonio Mundial de la UNESCO; es de principios del siglo XV",
      "fuente": "wikivoyage:en:Bremen"
     },
     {
@@ -85,8 +99,8 @@
    ],
    "valores": {
     "salteados": [],
-    "km": 0.916,
-    "puntos": 16,
+    "km": 1.009,
+    "puntos": 18,
     "resumen": 12,
     "minutos": 25,
     "retroceso": 0,
@@ -99,17 +113,22 @@
      },
      {
       "ref": "b:wd-Q19479",
-      "distM": 5.4,
+      "distM": 6,
       "km": 0.46
+     },
+     {
+      "ref": "osm:w165241891@0.5",
+      "distM": 2.7,
+      "km": 0.663
      },
      {
       "ref": "b:wd-Q2237803",
       "distM": 0,
-      "km": 0.916
+      "km": 1.009
      }
     ],
     "sepMaxKm": 0.371,
-    "rodeo": 1.264,
+    "rodeo": 1.324,
     "nombrados": [
      {
       "ref": "b:wd-Q538341",
@@ -119,22 +138,27 @@
      {
       "ref": "b:wd-Q695038",
       "nombre": "Catedral de San Pedro de Bremen",
-      "distM": 53.9
+      "distM": 52.7
+     },
+     {
+      "ref": "b:wd-Q907750",
+      "nombre": "Plaza del mercado de Bremen",
+      "distM": 0.4
      },
      {
       "ref": "b:wd-Q19479",
       "nombre": "Ayuntamiento de Bremen",
-      "distM": 5.4
+      "distM": 6
      },
      {
       "ref": "b:wd-Q19665",
       "nombre": "Estatua de Rolando",
-      "distM": 8.7
+      "distM": 16
      },
      {
       "ref": "b:wd-Q531367",
       "nombre": "Böttcherstrasse",
-      "distM": 68.9
+      "distM": 8.6
      },
      {
       "ref": "b:wd-Q2237803",
@@ -145,12 +169,15 @@
     "solapes": [],
     "rutaDif": 0.008
    },
-   "avisos": [],
+   "avisos": [
+    "rodeo: entre «Ayuntamiento de Bremen» y «Böttcherstraße» el recorrido mide 1,32 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Böttcherstraße» y «Schlachte» el recorrido mide 1,32 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
    "ruta": {
-    "sha256": "ee59127f6872c57737b6de86456ec05e1d0baa81bae638816bae878b12650388",
-    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/8.80972,53.0728;8.8076,53.0759;8.80222,53.0761?overview=full&geometries=geojson",
-    "cuando": "2026-12-21T05:46:50.088Z",
-    "distanciaM": 922.9
+    "sha256": "a98432f522ebb997cde0dbb0f940380125c1f9c66b51244fbfe416c09784f7d6",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/8.80972,53.0728;8.8076,53.0759;8.805758,53.07507;8.80222,53.0761?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T09:32:14.053Z",
+    "distanciaM": 1017.2
    }
   }
  },

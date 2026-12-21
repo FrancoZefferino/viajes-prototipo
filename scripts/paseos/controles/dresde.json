@@ -34,6 +34,13 @@
      "distM": 24.4
     },
     {
+     "ref": "b:wd-Q21161975",
+     "nombre": "Altmarkt",
+     "lat": 51.04972,
+     "lng": 13.73806,
+     "distM": 115.8
+    },
+    {
      "ref": "b:wd-Q157229",
      "nombre": "Frauenkirche",
      "lat": 51.05194,
@@ -110,6 +117,11 @@
       "distM": 24.4
      },
      {
+      "ref": "b:wd-Q21161975",
+      "nombre": "Altmarkt",
+      "distM": 115.8
+     },
+     {
       "ref": "b:wd-Q157229",
       "nombre": "Frauenkirche",
       "distM": 26.2
@@ -135,7 +147,8 @@
    },
    "avisos": [
     "ancla «Frauenkirche» (b:wd-Q157229): queda a 26 m de la traza (máximo 40)",
-    "ancla «Ópera Semper» (b:wd-Q127097): queda a 34 m de la traza (máximo 40)"
+    "ancla «Ópera Semper» (b:wd-Q127097): queda a 34 m de la traza (máximo 40)",
+    "lugar nombrado «Altmarkt» (b:wd-Q21161975): queda a 116 m de la traza (máximo 150)"
    ],
    "ruta": {
     "sha256": "34abd7fa030fde47101c1a303f601c1045032b589a4b2b8139fa7b9e56e60dec",

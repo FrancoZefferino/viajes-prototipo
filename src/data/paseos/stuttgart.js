@@ -11,7 +11,7 @@ export const PASEOS = [
     km: 2.48,
     visit: 65,
     desc: "El paseo sale de la Staatsgalerie, el museo estatal de arte, llega al Schlossplatz, la plaza más grande de Stuttgart, frente al Neues Schloss, pasa por la Markthalle, el mercado cubierto, y termina en la Johanneskirche.",
-    tip: "El Schlossplatz es la plaza más grande de Stuttgart y está justo en el centro, frente al Neues Schloss.",
+    tip: "En los meses cálidos el Schlossplatz se llena de vecinos, estudiantes y turistas que disfrutan de su ambiente relajado.",
     desde: "Staatsgalerie",
     hasta: "Johanneskirche",
     fuentes: ["Wikivoyage"],

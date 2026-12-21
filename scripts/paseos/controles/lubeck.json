@@ -48,6 +48,13 @@
      "distM": 63.4
     },
     {
+     "ref": "b:wd-Q538453",
+     "nombre": "Lübecker Rathaus",
+     "lat": 53.867,
+     "lng": 10.6855,
+     "distM": 16.4
+    },
+    {
      "ref": "b:wd-Q695065",
      "nombre": "Iglesia de Santa María en Lübeck",
      "lat": 53.8677,
@@ -118,6 +125,11 @@
       "ref": "b:wd-Q896458",
       "nombre": "Iglesia de San Pedro",
       "distM": 63.4
+     },
+     {
+      "ref": "b:wd-Q538453",
+      "nombre": "Lübecker Rathaus",
+      "distM": 16.4
      },
      {
       "ref": "b:wd-Q695065",
@@ -193,6 +205,13 @@
      "lat": 53.8683,
      "lng": 10.6858,
      "distM": 10.3
+    },
+    {
+     "ref": "b:wd-Q695065",
+     "nombre": "Iglesia de Santa María en Lübeck",
+     "lat": 53.8677,
+     "lng": 10.685,
+     "distM": 75.3
     }
    ],
    "hechos": [
@@ -256,6 +275,11 @@
       "ref": "b:wd-Q315187",
       "nombre": "Casa Buddenbrook",
       "distM": 10.3
+     },
+     {
+      "ref": "b:wd-Q695065",
+      "nombre": "Iglesia de Santa María en Lübeck",
+      "distM": 75.3
      }
     ],
     "solapes": [],

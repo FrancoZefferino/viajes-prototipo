@@ -179,6 +179,13 @@
      "distM": 6.7
     },
     {
+     "ref": "b:wd-Q3976",
+     "nombre": "Reeperbahn",
+     "lat": 53.54944,
+     "lng": 9.96228,
+     "distM": 23
+    },
+    {
      "ref": "b:wd-Q813228",
      "nombre": "Beatles-Platz",
      "lat": 53.54977,
@@ -233,6 +240,11 @@
       "ref": "b:wd-Q1773801",
       "nombre": "Panoptikum Hamburg",
       "distM": 6.7
+     },
+     {
+      "ref": "b:wd-Q3976",
+      "nombre": "Reeperbahn",
+      "distM": 23
      },
      {
       "ref": "b:wd-Q813228",

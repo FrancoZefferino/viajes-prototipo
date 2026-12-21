@@ -11,7 +11,7 @@ export const PASEOS = [
     km: 0.95,
     visit: 25,
     desc: "El paseo sale del Puente de Piedra, sobre el Danubio, junto a la Historische Wurstkuchl, sigue hasta el Altes Rathaus, sede de la antigua Dieta del Imperio, pasa por la catedral de San Pedro y termina en la Alte Kapelle, la basílica de Nuestra Señora.",
-    tip: "La Historische Wurstkuchl, a orillas del Danubio, ya servía salchichas a los obreros que levantaron el puente y la catedral, en el siglo XII.",
+    tip: "La Historische Wurstkuchl, a orillas del Danubio, pasa por ser uno de los puestos de comida rápida más antiguos del mundo.",
     desde: "Puente de Piedra",
     hasta: "Alte Kapelle",
     fuentes: ["Wikivoyage"],

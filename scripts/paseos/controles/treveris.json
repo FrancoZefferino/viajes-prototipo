@@ -34,11 +34,25 @@
      "distM": 1.8
     },
     {
+     "ref": "b:wd-Q897212",
+     "nombre": "Hauptmarkt",
+     "lat": 49.7567,
+     "lng": 6.64111,
+     "distM": 29.5
+    },
+    {
      "ref": "b:wd-Q5920",
      "nombre": "Catedral de Tréveris",
      "lat": 49.75611,
      "lng": 6.64306,
      "distM": 0
+    },
+    {
+     "ref": "b:wd-Q530208",
+     "nombre": "Iglesia de Nuestra Señora de Tréveris",
+     "lat": 49.7558,
+     "lng": 6.64306,
+     "distM": 23.3
     },
     {
      "ref": "b:wd-Q686773",
@@ -50,11 +64,15 @@
    ],
    "hechos": [
     {
-     "dato": "La Porta Nigra se construyó entre los años 186 y 200 y es la puerta romana más grande que sigue en pie al norte de los Alpes",
+     "dato": "La Porta Nigra se construyó a fines del siglo II y es la puerta romana más grande que sigue en pie al norte de los Alpes",
      "fuente": "wikivoyage:en:Trier"
     },
     {
      "dato": "La catedral incorpora parte de una iglesia construida por el emperador Constantino y guarda la reliquia de la Santa Túnica",
+     "fuente": "wikivoyage:en:Trier"
+    },
+    {
+     "dato": "La Liebfrauenkirche es uno de los primeros edificios góticos de Alemania",
      "fuente": "wikivoyage:en:Trier"
     },
     {
@@ -96,9 +114,19 @@
       "distM": 1.8
      },
      {
+      "ref": "b:wd-Q897212",
+      "nombre": "Hauptmarkt",
+      "distM": 29.5
+     },
+     {
       "ref": "b:wd-Q5920",
       "nombre": "Catedral de Tréveris",
       "distM": 0
+     },
+     {
+      "ref": "b:wd-Q530208",
+      "nombre": "Iglesia de Nuestra Señora de Tréveris",
+      "distM": 23.3
      },
      {
       "ref": "b:wd-Q686773",

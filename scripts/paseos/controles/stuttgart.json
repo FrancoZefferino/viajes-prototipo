@@ -71,11 +71,15 @@
    ],
    "hechos": [
     {
-     "dato": "El Neues Schloss, el símbolo más reconocible de Stuttgart, se construyó entre 1746 y 1807, cuando el duque de Württemberg, Carl Eugen, lo mandó levantar",
+     "dato": "El Neues Schloss, uno de los símbolos más reconocibles de Stuttgart, se construyó entre 1746 y 1807, cuando el duque de Württemberg, Carl Eugen, lo mandó levantar",
      "fuente": "wikivoyage:en:Stuttgart"
     },
     {
-     "dato": "La Markthalle, de 1914, es un edificio Jugendstil de Martin Elsässer que funciona como mercado cubierto con puestos de productos regionales",
+     "dato": "La Markthalle, de 1914, es un edificio Jugendstil de Martin Elsässer que funciona como mercado cubierto con puestos de productos regionales e importados",
+     "fuente": "wikivoyage:en:Stuttgart"
+    },
+    {
+     "dato": "El Schlossplatz es un espacio verde público, con césped, canteros, fuentes gemelas y un kiosco de música; en los meses cálidos se llena de vecinos, estudiantes y turistas",
      "fuente": "wikivoyage:en:Stuttgart"
     },
     {

@@ -11,7 +11,7 @@ export const PASEOS = [
     km: 1.17,
     visit: 30,
     desc: "El paseo sale de la Elisenbrunnen, la fuente de aguas termales de la ciudad balneario, pasa por el Katschhof, entre la catedral y el Rathaus, y sigue por el casco antiguo hasta la Ponttor, una de las puertas medievales de la ciudad.",
-    tip: "En el Katschhof, la plaza entre la catedral y el Rathaus, se ven a la vez los dos edificios más antiguos del centro.",
+    tip: "El Katschhof es la plaza entre la catedral y el Rathaus: desde ahí se ven a la vez los dos edificios.",
     desde: "Elisenbrunnen",
     hasta: "Ponttor",
     fuentes: ["Wikivoyage"],

@@ -67,6 +67,13 @@
      "lat": 49.4579,
      "lng": 11.0759,
      "distM": 0
+    },
+    {
+     "ref": "b:wd-Q368576",
+     "nombre": "Iglesia de San Sebaldo",
+     "lat": 49.45531,
+     "lng": 11.07648,
+     "distM": 44.1
     }
    ],
    "hechos": [
@@ -136,6 +143,11 @@
       "ref": "b:wd-Q707396",
       "nombre": "Castillo de Núremberg",
       "distM": 0
+     },
+     {
+      "ref": "b:wd-Q368576",
+      "nombre": "Iglesia de San Sebaldo",
+      "distM": 44.1
      }
     ],
     "solapes": [],

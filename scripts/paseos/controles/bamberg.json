@@ -41,6 +41,20 @@
      "distM": 16.3
     },
     {
+     "ref": "wd:Q435629",
+     "nombre": "Alte Hofhaltung",
+     "lat": 49.8911,
+     "lng": 10.8814,
+     "distM": 2.5
+    },
+    {
+     "ref": "b:wd-Q430550",
+     "nombre": "Nueva Residencia",
+     "lat": 49.89167,
+     "lng": 10.8825,
+     "distM": 72.9
+    },
+    {
      "ref": "b:wd-Q555168",
      "nombre": "Abadía de Michelsberg",
      "lat": 49.89361,
@@ -95,6 +109,16 @@
       "ref": "b:wd-Q5924",
       "nombre": "Catedral de Bamberg",
       "distM": 16.3
+     },
+     {
+      "ref": "wd:Q435629",
+      "nombre": "Alte Hofhaltung",
+      "distM": 2.5
+     },
+     {
+      "ref": "b:wd-Q430550",
+      "nombre": "Nueva Residencia",
+      "distM": 72.9
      },
      {
       "ref": "b:wd-Q555168",

@@ -5,7 +5,7 @@
 // km es el largo de la traza; visit, una estimación por fórmula. El control de cada paseo está en scripts/paseos/controles/colonia.json.
 export const PASEOS = [
   {
-    id: "w-colonia-catedral-rathaus-lyskirchen",
+    id: "w-colonia-catedral-gross-st-martin-lyskirchen",
     name: "Colonia: de la catedral al casco antiguo y a St. Maria Lyskirchen",
     wiki: "Cologne_Cathedral",
     km: 1.36,
@@ -21,7 +21,7 @@ export const PASEOS = [
   {
     id: "w-colonia-gereon-cecilia-georg-iglesias",
     name: "Colonia: iglesias románicas, de St. Gereon a St. Georg",
-    wiki: "Cologne_Cathedral",
+    wiki: "St._Gereon's_Basilica,_Cologne",
     km: 2.19,
     visit: 55,
     desc: "El paseo une varias de las iglesias románicas de Colonia: sale de la basílica de St. Gereon, pasa por Santa Cecilia, que hoy alberga un museo, y termina en St. Georg, llamada la «Rávena del Rin».",

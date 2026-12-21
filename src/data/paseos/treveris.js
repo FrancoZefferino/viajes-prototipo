@@ -24,7 +24,7 @@ export const PASEOS = [
     wiki: "Barbara_Baths",
     km: 1.55,
     visit: 40,
-    desc: "El paseo sale de las ruinas de las Barbarathermen, las termas romanas junto al río, entra en la ciudad hasta la casa donde nació Karl Marx, hoy convertida en museo, y termina en el Rheinisches Landesmuseum, el museo arqueológico.",
+    desc: "El paseo sale de las ruinas de las Barbarathermen, las termas romanas, pasa por la casa donde nació Karl Marx, hoy convertida en museo, y termina en el Rheinisches Landesmuseum, el museo arqueológico.",
     tip: "En la casa de Karl Marx hay un museo sobre Marx y el marxismo, en el lugar donde nació, en 1818.",
     desde: "Barbarathermen",
     hasta: "Landesmuseum",

@@ -5,7 +5,7 @@
 // km es el largo de la traza; visit, una estimación por fórmula. El control de cada paseo está en scripts/paseos/controles/wurzburgo.json.
 export const PASEOS = [
   {
-    id: "w-wurzburgo-mainbruecke-marienkapelle-dom-residenz",
+    id: "w-wurzburgo-mainbruecke-dom-residenz",
     name: "Wurzburgo: del puente viejo del Meno al Dom y a la Residenz",
     wiki: "Würzburg_Residence",
     km: 0.99,

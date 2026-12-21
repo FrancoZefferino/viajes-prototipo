@@ -34,11 +34,25 @@
      "distM": 2.4
     },
     {
+     "ref": "b:wd-Q830944",
+     "nombre": "Katschhof",
+     "lat": 50.77546,
+     "lng": 6.0838,
+     "distM": 17.5
+    },
+    {
      "ref": "b:wd-Q5908",
      "nombre": "Catedral de Aquisgrán",
      "lat": 50.77475,
      "lng": 6.08392,
      "distM": 14.8
+    },
+    {
+     "ref": "b:wd-Q300747",
+     "nombre": "Ayuntamiento de Aquisgrán",
+     "lat": 50.77607,
+     "lng": 6.08378,
+     "distM": 30.3
     },
     {
      "ref": "b:wd-Q153103",
@@ -96,9 +110,19 @@
       "distM": 2.4
      },
      {
+      "ref": "b:wd-Q830944",
+      "nombre": "Katschhof",
+      "distM": 17.5
+     },
+     {
       "ref": "b:wd-Q5908",
       "nombre": "Catedral de Aquisgrán",
       "distM": 14.8
+     },
+     {
+      "ref": "b:wd-Q300747",
+      "nombre": "Ayuntamiento de Aquisgrán",
+      "distM": 30.3
      },
      {
       "ref": "b:wd-Q153103",

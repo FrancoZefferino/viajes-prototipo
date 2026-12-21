@@ -7,7 +7,7 @@ export const PASEOS = [
   {
     id: "w-heidelberg-hauptstrasse-bismarckplatz-heiliggeist",
     name: "Heidelberg: por la Hauptstraße hasta la Heiliggeistkirche",
-    wiki: "Heidelberg_Castle",
+    wiki: "Church_of_the_Holy_Spirit,_Heidelberg",
     km: 1.46,
     visit: 40,
     desc: "El paseo recorre la Hauptstraße, la calle peatonal principal del casco antiguo: sale de la Bismarckplatz, pasa por la Universitätsplatz, el corazón de la universidad, y por la Jesuitenkirche, y termina en la Heiliggeistkirche, junto al Marktplatz.",

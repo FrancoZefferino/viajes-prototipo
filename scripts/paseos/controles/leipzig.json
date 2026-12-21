@@ -34,6 +34,13 @@
      "distM": 15.7
     },
     {
+     "ref": "b:wd-Q531625",
+     "nombre": "Markt",
+     "lat": 51.3404,
+     "lng": 12.3747,
+     "distM": 53.8
+    },
+    {
      "ref": "b:wd-Q439431",
      "nombre": "Ayuntamiento viejo",
      "lat": 51.3403,
@@ -72,7 +79,7 @@
      "fuente": "wikivoyage:en:Leipzig"
     },
     {
-     "dato": "La Nikolaikirche es la iglesia más grande de Leipzig y el punto de partida de la revolución pacífica del 9 de octubre de 1989",
+     "dato": "La Nikolaikirche es la iglesia más grande de Leipzig y el punto de partida de la protesta pacífica del 9 de octubre de 1989",
      "fuente": "wikivoyage:en:Leipzig"
     }
    ],
@@ -108,6 +115,11 @@
       "ref": "b:wd-Q170402",
       "nombre": "Iglesia de Santo Tomás",
       "distM": 15.7
+     },
+     {
+      "ref": "b:wd-Q531625",
+      "nombre": "Markt",
+      "distM": 53.8
      },
      {
       "ref": "b:wd-Q439431",

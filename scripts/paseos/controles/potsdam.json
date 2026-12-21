@@ -53,6 +53,20 @@
      "lat": 52.3958,
      "lng": 13.0611,
      "distM": 14.9
+    },
+    {
+     "ref": "b:wd-Q527260",
+     "nombre": "Palacio de la Ciudad de Potsdam",
+     "lat": 52.39472,
+     "lng": 13.06056,
+     "distM": 136
+    },
+    {
+     "ref": "b:wd-Q573737",
+     "nombre": "Iglesia de San Nicolás",
+     "lat": 52.3963,
+     "lng": 13.0608,
+     "distM": 43.1
     }
    ],
    "hechos": [
@@ -112,12 +126,24 @@
       "ref": "b:wd-Q438091",
       "nombre": "Alter Markt",
       "distM": 14.9
+     },
+     {
+      "ref": "b:wd-Q527260",
+      "nombre": "Palacio de la Ciudad de Potsdam",
+      "distM": 136
+     },
+     {
+      "ref": "b:wd-Q573737",
+      "nombre": "Iglesia de San Nicolás",
+      "distM": 43.1
      }
     ],
     "solapes": [],
     "rutaDif": 0.009
    },
-   "avisos": [],
+   "avisos": [
+    "lugar nombrado «Palacio de la Ciudad de Potsdam» (b:wd-Q527260): queda a 136 m de la traza (máximo 150)"
+   ],
    "ruta": {
     "sha256": "bb9812c19342e18c1346349a6fbcc0244b7f9f7f137cbaa6a68da0e188063dd6",
     "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/13.048,52.3995;13.060138,52.402952;13.0611,52.3958?overview=full&geometries=geojson",
@@ -158,6 +184,13 @@
      "distM": 1.8
     },
     {
+     "ref": "b:wd-Q314807",
+     "nombre": "Neuer Garten Potsdam",
+     "lat": 52.41556,
+     "lng": 13.06944,
+     "distM": 90.4
+    },
+    {
      "ref": "b:wd-Q573662",
      "nombre": "Palacio de mármol",
      "lat": 52.41267,
@@ -174,7 +207,7 @@
    ],
    "hechos": [
     {
-     "dato": "Alexandrowka reúne casas de estilo ruso construidas para inmigrantes rusos; la casa n.º 2 tiene un museo y la n.º 4 un café",
+     "dato": "Alexandrowka reúne casas de estilo ruso construidas para inmigrantes rusos",
      "fuente": "wikivoyage:en:Potsdam"
     },
     {
@@ -218,6 +251,11 @@
       "ref": "b:wd-Q622264",
       "nombre": "Russische Kolonie Alexandrowka",
       "distM": 1.8
+     },
+     {
+      "ref": "b:wd-Q314807",
+      "nombre": "Neuer Garten Potsdam",
+      "distM": 90.4
      },
      {
       "ref": "b:wd-Q573662",
@@ -308,7 +346,7 @@
      "fuente": "wikivoyage:en:Potsdam"
     },
     {
-     "dato": "El palacio de Sanssouci es un palacio rococó con interiores muy decorados; en él se muestra una colección de pinturas",
+     "dato": "El palacio de Sanssouci es un palacio rococó con interiores muy decorados",
      "fuente": "wikivoyage:en:Potsdam"
     },
     {

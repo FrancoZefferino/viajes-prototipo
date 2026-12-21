@@ -1,7 +1,7 @@
 {
  "ciudad": "colonia",
  "paseos": {
-  "w-colonia-catedral-rathaus-lyskirchen": {
+  "w-colonia-catedral-gross-st-martin-lyskirchen": {
    "anclas": [
     {
      "ref": "b:wd-Q4176",
@@ -50,15 +50,15 @@
    ],
    "hechos": [
     {
-     "dato": "La catedral, Patrimonio Mundial de la UNESCO, tardó 632 años en completarse y se consagró en 1880",
+     "dato": "La catedral, Patrimonio Mundial de la UNESCO, tardó 632 años en completarse; se terminó en 1880",
      "fuente": "wikivoyage:en:Cologne"
     },
     {
-     "dato": "Groß St. Martin es una basílica románica de la ciudad vieja, fundada hacia el año 960 como monasterio benedictino",
+     "dato": "Groß St. Martin es una basílica románica de la ciudad vieja, fundada hacia el año 960; el edificio actual es de los siglos XII y XIII",
      "fuente": "wikivoyage:en:Cologne"
     },
     {
-     "dato": "St. Maria in Lyskirchen es la más pequeña de las doce iglesias románicas de Colonia y conserva frescos del techo del siglo XIII, los únicos de su tipo que se salvaron casi intactos",
+     "dato": "St. Maria in Lyskirchen es la más pequeña de las doce iglesias románicas de Colonia y conserva frescos del techo del siglo XIII, los únicos de su tipo que se conservan casi intactos en Colonia",
      "fuente": "wikivoyage:en:Cologne"
     }
    ],
@@ -116,7 +116,7 @@
    "ruta": {
     "sha256": "e02d4a9152f5252eb3bf9ace75505958c675bc415698836a64570c85b15299f1",
     "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/6.95833,50.94139;6.96184,50.93849;6.96273,50.93296?overview=full&geometries=geojson",
-    "cuando": "2026-12-21T05:46:40.332Z",
+    "cuando": "2026-12-21T09:32:15.316Z",
     "distanciaM": 1372.7
    }
   },
