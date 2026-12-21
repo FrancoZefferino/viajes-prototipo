@@ -1,0 +1,507 @@
+{
+ "ciudad": "basilea",
+ "paseos": {
+  "w-basilea-schifflande-munsterplatz-papiermuhle": {
+   "anclas": [
+    {
+     "ref": "osm:w377453189@0",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 47.559715,
+     "lng": 7.588503,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w151410248@0.5",
+     "nombre": "Rheinsprung",
+     "lat": 47.5591,
+     "lng": 7.588987,
+     "distM": 2.6
+    },
+    {
+     "ref": "osm:w151406782@0.5",
+     "nombre": "Münsterplatz",
+     "lat": 47.556479,
+     "lng": 7.591613,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w708218068@0.5",
+     "nombre": "Rittergasse",
+     "lat": 47.555679,
+     "lng": 7.592901,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w194862096@0.5",
+     "nombre": "St. Alban-Vorstadt",
+     "lat": 47.554639,
+     "lng": 7.595989,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w172613898@0.5",
+     "nombre": "Mühlenberg",
+     "lat": 47.554691,
+     "lng": 7.598516,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q594378",
+     "nombre": "Molino de Papel de Basilea",
+     "lat": 47.555,
+     "lng": 7.604,
+     "distM": 4.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w185791087",
+     "nombre": "Schifflände",
+     "lat": 47.559812,
+     "lng": 7.588164,
+     "distM": 27.6
+    },
+    {
+     "ref": "b:wd-Q594378",
+     "nombre": "Molino de Papel de Basilea",
+     "lat": 47.555,
+     "lng": 7.604,
+     "distM": 4.4
+    },
+    {
+     "ref": "b:wd-Q693910",
+     "nombre": "Münsterplatz",
+     "lat": 47.5564,
+     "lng": 7.59164,
+     "distM": 3.8
+    },
+    {
+     "ref": "b:wd-Q666479",
+     "nombre": "Catedral de Basilea",
+     "lat": 47.55639,
+     "lng": 7.5925,
+     "distM": 39.4
+    },
+    {
+     "ref": "b:wd-Q639818",
+     "nombre": "Museo de las Culturas de Basilea",
+     "lat": 47.55722,
+     "lng": 7.59083,
+     "distM": 15.1
+    },
+    {
+     "ref": "b:wd-Q675823",
+     "nombre": "Museo de Historia Natural de Basilea",
+     "lat": 47.5575,
+     "lng": 7.59056,
+     "distM": 16.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Museo de las Culturas, en la Münsterplatz, es un museo etnográfico con piezas de Sudamérica, África, Asia oriental y Oceanía",
+     "fuente": "wikivoyage:en:Basel"
+    },
+    {
+     "dato": "El Fähri es uno de los cuatro pequeños transbordadores de Basilea, que cuelgan de un cable de acero y son movidos en silencio por la corriente entre las dos orillas del Rin; el pie de foto del Münsterfähri dice «ferry below the Cathedral»",
+     "fuente": "wikivoyage:en:Basel"
+    },
+    {
+     "dato": "El Molino de Papel de Basilea es un museo y molino papelero",
+     "fuente": "wikidata:Q594378"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.509,
+    "puntos": 23,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1274,
+    "anclas": [
+     {
+      "ref": "osm:w377453189@0",
+      "distM": 0.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:w151410248@0.5",
+      "distM": 2.6,
+      "km": 0.087
+     },
+     {
+      "ref": "osm:w151406782@0.5",
+      "distM": 0.8,
+      "km": 0.44
+     },
+     {
+      "ref": "osm:w708218068@0.5",
+      "distM": 0,
+      "km": 0.577
+     },
+     {
+      "ref": "osm:w194862096@0.5",
+      "distM": 0.2,
+      "km": 0.857
+     },
+     {
+      "ref": "osm:w172613898@0.5",
+      "distM": 0.1,
+      "km": 1.049
+     },
+     {
+      "ref": "b:wd-Q594378",
+      "distM": 4.4,
+      "km": 1.509
+     }
+    ],
+    "sepMaxKm": 0.413,
+    "rodeo": 1.114,
+    "nombrados": [
+     {
+      "ref": "osm:w185791087",
+      "nombre": "Schifflände",
+      "distM": 27.6
+     },
+     {
+      "ref": "b:wd-Q594378",
+      "nombre": "Molino de Papel de Basilea",
+      "distM": 4.4
+     },
+     {
+      "ref": "b:wd-Q693910",
+      "nombre": "Münsterplatz",
+      "distM": 3.8
+     },
+     {
+      "ref": "b:wd-Q666479",
+      "nombre": "Catedral de Basilea",
+      "distM": 39.4
+     },
+     {
+      "ref": "b:wd-Q639818",
+      "nombre": "Museo de las Culturas de Basilea",
+      "distM": 15.1
+     },
+     {
+      "ref": "b:wd-Q675823",
+      "nombre": "Museo de Historia Natural de Basilea",
+      "distM": 16.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.011
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "ab957ca3ded15b8ee49b8520de89abec8b20b44115a9f6a86a1088c4b421bd3f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/7.588503,47.559715;7.588987,47.5591;7.591613,47.556479;7.592901,47.555679;7.595989,47.554639;7.598516,47.554691;7.604,47.555?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:19:25.996Z",
+    "distanciaM": 1525.4
+   }
+  },
+  "w-basilea-spalentor-ayuntamiento-fasnachtsbrunnen": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q667144",
+     "nombre": "Spalentor",
+     "lat": 47.5581,
+     "lng": 7.58139,
+     "distM": 3.4
+    },
+    {
+     "ref": "osm:w183397010@0.5",
+     "nombre": "Spalenvorstadt",
+     "lat": 47.557581,
+     "lng": 7.582223,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w148054247@0.5",
+     "nombre": "Spalenberg",
+     "lat": 47.556936,
+     "lng": 7.584565,
+     "distM": 0.7
+    },
+    {
+     "ref": "b:wd-Q688984",
+     "nombre": "Ayuntamiento de Basilea",
+     "lat": 47.5583,
+     "lng": 7.58833,
+     "distM": 7.9
+    },
+    {
+     "ref": "osm:w492866979@0.5",
+     "nombre": "Freie Strasse",
+     "lat": 47.557363,
+     "lng": 7.588814,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q683514",
+     "nombre": "Fasnachts-Brunnen",
+     "lat": 47.5537,
+     "lng": 7.5906,
+     "distM": 10.9
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q667144",
+     "nombre": "Spalentor",
+     "lat": 47.5581,
+     "lng": 7.58139,
+     "distM": 3.4
+    },
+    {
+     "ref": "b:wd-Q688984",
+     "nombre": "Ayuntamiento de Basilea",
+     "lat": 47.5583,
+     "lng": 7.58833,
+     "distM": 7.9
+    },
+    {
+     "ref": "b:wd-Q683514",
+     "nombre": "Fasnachts-Brunnen",
+     "lat": 47.5537,
+     "lng": 7.5906,
+     "distM": 10.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Tras un gran terremoto del siglo XIV se levantaron nuevas murallas y todavía quedan varias puertas, entre ellas el Spalentor, al oeste",
+     "fuente": "wikivoyage:en:Basel"
+    },
+    {
+     "dato": "El Ayuntamiento de la Marktplatz es un palacio renacentista muy bien renovado que sigue en uso oficial",
+     "fuente": "wikivoyage:en:Basel"
+    },
+    {
+     "dato": "La Fasnachtsbrunnen es una de las esculturas mecánicas de Jean Tinguely y está en la plaza frente al restaurante Kunsthalle, en la Steinenberg",
+     "fuente": "wikivoyage:en:Basel"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.315,
+    "puntos": 24,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0.03,
+    "extremosM": 837,
+    "anclas": [
+     {
+      "ref": "b:wd-Q667144",
+      "distM": 3.4,
+      "km": 0.001
+     },
+     {
+      "ref": "osm:w183397010@0.5",
+      "distM": 0.2,
+      "km": 0.09
+     },
+     {
+      "ref": "osm:w148054247@0.5",
+      "distM": 0.7,
+      "km": 0.28
+     },
+     {
+      "ref": "b:wd-Q688984",
+      "distM": 7.9,
+      "km": 0.682
+     },
+     {
+      "ref": "osm:w492866979@0.5",
+      "distM": 0.2,
+      "km": 0.812
+     },
+     {
+      "ref": "b:wd-Q683514",
+      "distM": 10.9,
+      "km": 1.315
+     }
+    ],
+    "sepMaxKm": 0.427,
+    "rodeo": 1.255,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q667144",
+      "nombre": "Spalentor",
+      "distM": 3.4
+     },
+     {
+      "ref": "b:wd-Q688984",
+      "nombre": "Ayuntamiento de Basilea",
+      "distM": 7.9
+     },
+     {
+      "ref": "b:wd-Q683514",
+      "nombre": "Fasnachts-Brunnen",
+      "distM": 10.9
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.006
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "75d64dc36b75e27206a3c7cf4eb5e024aba4230f354171b3a1aa7beae52bb45f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/7.58139,47.5581;7.582223,47.557581;7.584565,47.556936;7.58833,47.5583;7.588814,47.557363;7.5906,47.5537?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:19:27.354Z",
+    "distanciaM": 1322.3
+   }
+  },
+  "w-basilea-mittlere-brucke-museo-tinguely": {
+   "anclas": [
+    {
+     "ref": "osm:w377449940@0",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 47.55998,
+     "lng": 7.588031,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w1066250253@0.5",
+     "nombre": "(sin nombre: bridge=yes)",
+     "lat": 47.560198,
+     "lng": 7.589668,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w151406783@0.5",
+     "nombre": "Oberer Rheinweg",
+     "lat": 47.559162,
+     "lng": 7.592859,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w172610488@0.4",
+     "nombre": "Schaffhauserrheinweg",
+     "lat": 47.557092,
+     "lng": 7.602624,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w24063864@0.5",
+     "nombre": "Solitude-Promenade",
+     "lat": 47.557821,
+     "lng": 7.6076,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q180904",
+     "nombre": "Museo Tinguely",
+     "lat": 47.55917,
+     "lng": 7.61222,
+     "distM": 14.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q449659",
+     "nombre": "Mittlere Brücke",
+     "lat": 47.56,
+     "lng": 7.58972,
+     "distM": 20.7
+    },
+    {
+     "ref": "b:wd-Q180904",
+     "nombre": "Museo Tinguely",
+     "lat": 47.55917,
+     "lng": 7.61222,
+     "distM": 14.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Museo Tinguely expone las obras mecánicas animadas de Jean Tinguely y de otros artistas cinéticos",
+     "fuente": "wikivoyage:en:Basel"
+    },
+    {
+     "dato": "El edificio del Museo Tinguely fue diseñado por Mario Botta",
+     "fuente": "wikivoyage:en:Basel"
+    },
+    {
+     "dato": "El museo queda en la orilla norte del Rin, siguiendo el paseo ribereño desde la Mittlere Brücke",
+     "fuente": "wikivoyage:en:Basel"
+    },
+    {
+     "dato": "La orilla de Kleinbasel tiene un paseo ribereño que da acceso al agua",
+     "fuente": "wikivoyage:en:Basel"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.106,
+    "puntos": 31,
+    "resumen": 12,
+    "minutos": 55,
+    "retroceso": 0,
+    "extremosM": 1809,
+    "anclas": [
+     {
+      "ref": "osm:w377449940@0",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1066250253@0.5",
+      "distM": 0.8,
+      "km": 0.151
+     },
+     {
+      "ref": "osm:w151406783@0.5",
+      "distM": 0.7,
+      "km": 0.488
+     },
+     {
+      "ref": "osm:w172610488@0.4",
+      "distM": 0.6,
+      "km": 1.307
+     },
+     {
+      "ref": "osm:w24063864@0.5",
+      "distM": 0.2,
+      "km": 1.705
+     },
+     {
+      "ref": "b:wd-Q180904",
+      "distM": 14.5,
+      "km": 2.106
+     }
+    ],
+    "sepMaxKm": 0.768,
+    "rodeo": 1.266,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q449659",
+      "nombre": "Mittlere Brücke",
+      "distM": 20.7
+     },
+     {
+      "ref": "b:wd-Q180904",
+      "nombre": "Museo Tinguely",
+      "distM": 14.5
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-basilea-schifflande-munsterplatz-papiermuhle",
+      "parte": 0.035
+     }
+    ],
+    "rutaDif": 0.006
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "9a6a133118f9f951d87a0e41aa92517b4e666e30d93e9febf626cb70c6807eb0",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/7.588031,47.55998;7.589668,47.560198;7.592859,47.559162;7.602624,47.557092;7.6076,47.557821;7.61222,47.55917?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:19:28.552Z",
+    "distanciaM": 2118
+   }
+  }
+ },
+ "descartados": {}
+}
