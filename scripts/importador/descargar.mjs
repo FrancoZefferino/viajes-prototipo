@@ -427,6 +427,8 @@ export const WV_TITULOS = {
   zaragoza: { es: ['Zaragoza'], en: ['Zaragoza'] },
   tarragona: { es: ['Tarragona'], en: ['Tarragona'] },
   ibiza: { es: ['Ibiza (ciudad)'], en: ['Ibiza (city)'] },
+  madrid: { es: ['Madrid'], en: ['Madrid', 'Madrid/Centro', 'Madrid/Retiro', 'Madrid/Salamanca', 'Madrid/Chamberí', 'Madrid/Moncloa', 'Madrid/Arganzuela'] },
+  barcelona: { es: ['Barcelona'], en: ['Barcelona', 'Barcelona/Ciutat Vella', 'Barcelona/Eixample', 'Barcelona/Gràcia', 'Barcelona/Barceloneta', 'Barcelona/Sants-Montjuïc', 'Barcelona/Sant Martí'] },
   niza: { es: ['Niza'], en: ['Nice'] },
   estrasburgo: { es: ['Estrasburgo'], en: ['Strasbourg'] },
   lyon: { es: ['Lyon'], en: ['Lyon'] },
