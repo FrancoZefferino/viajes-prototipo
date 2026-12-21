@@ -25,7 +25,7 @@ export const PASEOS = [
     km: 1.58,
     visit: 40,
     desc: "Entre la Praia Dona Ana y el Miradouro da Ponta da Piedade, el paseo recorre la Estrada da Ponta da Piedade y pasa por el Farol de Ponta da Piedade, en la costa de acantilados de Lagos.",
-    tip: "Por la cima de los acantilados hay varios senderos vistosos; como pueden ser peligrosos, conviene andar con cuidado cerca del borde.",
+    tip: "Hay varios senderos bonitos por lo alto de los acantilados; quien los recorra debe saber que tal vez no sean seguros.",
     desde: "Praia Dona Ana",
     hasta: "Miradouro da Ponta da Piedade",
     fuentes: ["Wikivoyage"],

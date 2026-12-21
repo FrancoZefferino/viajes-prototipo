@@ -25,7 +25,7 @@ export const PASEOS = [
     km: 2.43,
     visit: 65,
     desc: "Entre el Largo da Praia da Rainha y el Forte de São Pedro, el paseo pasa por el Palácio dos Duques de Loulé, recorre el Paredão y pasa por el Pontão do Tamariz.",
-    tip: "Entre Cascais y Estoril, la caminata por la costa pasa por muchos bares y restaurantes de playa.",
+    tip: "Quien recorra la explanada frente a la playa entre Cascais y Estoril pasará por muchos locales de playa donde comer y beber.",
     desde: "Largo da Praia da Rainha",
     hasta: "Forte de São Pedro",
     fuentes: ["Wikivoyage"],

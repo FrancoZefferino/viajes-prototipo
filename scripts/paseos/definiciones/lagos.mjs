@@ -34,8 +34,8 @@ export default [
     anclas: ['osm:w29344042@0.901', 'osm:w1265782434@0', 'osm:w1305100575@0.5', 'osm:w1495637283@0.5', 'osm:w815947690@1', 'osm:n790970296'],
     desde: 'Praia Dona Ana', hasta: 'Miradouro da Ponta da Piedade',
     desc: 'Entre la Praia Dona Ana y el Miradouro da Ponta da Piedade, el paseo recorre la Estrada da Ponta da Piedade y pasa por el Farol de Ponta da Piedade, en la costa de acantilados de Lagos.',
-    tip: 'Por la cima de los acantilados hay varios senderos vistosos; como pueden ser peligrosos, conviene andar con cuidado cerca del borde.',
-    nombra: ['osm:n1904336139', 'osm:w94834690', 'osm:n790970296'],
+    tip: 'Hay varios senderos bonitos por lo alto de los acantilados; quien los recorra debe saber que tal vez no sean seguros.',
+    nombra: ['osm:n1904336139', 'osm:w94834690', 'osm:n790970296', 'osm:w815947690'],
     hechos: [
       { dato: 'Lagos está dominada por acantilados de piedra caliza y arenisca (artículo: «dominated by up to 50 metre high limestone and sandstone cliffs»)', fuente: 'wikivoyage:en:Lagos (Portugal)' },
       { dato: 'La Ponta da Piedade es un lugar con un faro (artículo: «Ponta da Piedade is a beautiful spot with a nice lighthouse»)', fuente: 'wikivoyage:en:Lagos (Portugal)' },

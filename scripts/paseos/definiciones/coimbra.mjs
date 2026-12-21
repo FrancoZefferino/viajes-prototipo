@@ -14,7 +14,7 @@ export default [
     anclas: ['osm:w223287108@0.5', 'osm:w1432675965@0.5', 'osm:w15228018@0.5', 'osm:w1165517465@0.5', 'osm:w121298533@0.5', 'osm:w1128379641@0.5', 'osm:w411360582@0.5', 'osm:w44624620@0.5', 'osm:w266491531@0.5', 'osm:n3496226629', 'osm:n2117270107'],
     desde: 'Mosteiro de Santa Cruz', hasta: 'Universidade de Coimbra',
     desc: 'Entre el Mosteiro de Santa Cruz, donde están enterrados los dos primeros reyes de Portugal, y la Universidade de Coimbra, el paseo pasa por el Arco de Almedina, la Rua de Quebra-Costas, la Sé Velha, catedral románica, el Museu Machado de Castro, antiguo palacio del obispo de Coímbra, y la Porta Férrea.',
-    tip: 'En la Biblioteca Joanina, dentro de la universidad, se destacan la decoración de maderas tropicales y la de los techos.',
+    tip: 'La Biblioteca Joanina, dentro de la universidad, luce una ornamentación de maderas tropicales y techos decorados.',
     nombra: ['b:wd-Q2499524', 'osm:w121298535', 'osm:w1128379641', 'b:wd-Q2351947', 'b:wd-Q6974439', 'osm:n3496226629', 'wd:Q368643', 'b:wd-osmw51293313'],
     hechos: [
       { dato: 'En el Mosteiro de Santa Cruz, monumento nacional, están enterrados Afonso Henriques y Sancho I, los dos primeros reyes de Portugal', fuente: 'wikivoyage:en:Coimbra' },

@@ -31,10 +31,10 @@ export default [
     anclas: ['osm:w96516394@0.911', 'osm:w50464096@0.5', 'osm:w169733099@0.5', 'osm:w30798922@0.4', 'osm:w30798922@0.85', 'osm:w1530987354@0.5', 'osm:w170825493@0.618', 'osm:w170825493@0.238', 'osm:w169733105@0.778', 'osm:w169733105@0.192', 'osm:w169733107@0.504', 'osm:w169733107@0.77'],
     desde: 'Palácio Nacional', hasta: 'Castelo dos Mouros',
     desc: 'Entre el Palácio Nacional y el Castelo dos Mouros, el paseo pasa por la Rua da Ferraria, la Calçada dos Clérigos, la Rampa do Castelo y el Caminho de Santa Maria. El Castelo dos Mouros, construido por los moros y hoy en ruinas, vale más por sus vistas que por lo que hay dentro.',
-    tip: 'Conviene llevar un mapa para llegar al castillo, aunque el sendero tiene señales bastante claras; las murallas son angostas en varios tramos y no tienen barandas.',
+    tip: 'Conviene llevar un mapa del sendero del castillo, aunque está bastante bien señalizado; las murallas son angostas en varios tramos y no tienen barandas.',
     nombra: ['b:wd-Q532399', 'osm:w50464096', 'osm:w30798922', 'osm:w1530987354', 'osm:w169733107', 'osm:r10347729'],
     hechos: [
-      { dato: 'El Castelo dos Mouros son las ruinas de un castillo construido por los moros', fuente: 'wikivoyage:es:Sintra' },
+      { dato: 'El Castelo dos Mouros lo crearon los nuevos gobernantes musulmanes de Al-Ándalus al fortificar una de las cimas de la sierra, y hoy quedan sus ruinas ("The new rulers fortified one of the mountain tops, creating what is today called The Castle of the Moors"; "the remains of the Moorish Castle")', fuente: 'wikivoyage:en:Sintra' },
       { dato: 'Dentro del Castelo dos Mouros no hay mucho que ver, pero las vistas son impresionantes', fuente: 'wikivoyage:es:Sintra' },
       { dato: 'El sendero al castillo está razonablemente bien señalizado, pero es mejor obtener un mapa', fuente: 'wikivoyage:es:Sintra' },
       { dato: 'Las murallas del Castelo dos Mouros son muy estrechas en algunos lugares y carecen de barandillas de seguridad', fuente: 'wikivoyage:es:Sintra' },

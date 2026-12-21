@@ -33,7 +33,7 @@ export default [
     anclas: ['osm:w147322697@0.983', 'osm:w545544484@0.129', 'osm:w545544484@0.431', 'osm:w545544484@0.807', 'osm:w1138379604@0.47', 'osm:w495845273@0.5', 'osm:w495845276@0.654', 'osm:w495845276@0.835'],
     desde: 'Largo da Praia da Rainha', hasta: 'Forte de São Pedro',
     desc: 'Entre el Largo da Praia da Rainha y el Forte de São Pedro, el paseo pasa por el Palácio dos Duques de Loulé, recorre el Paredão y pasa por el Pontão do Tamariz.',
-    tip: 'Entre Cascais y Estoril, la caminata por la costa pasa por muchos bares y restaurantes de playa.',
+    tip: 'Quien recorra la explanada frente a la playa entre Cascais y Estoril pasará por muchos locales de playa donde comer y beber.',
     nombra: ['osm:w147322697', 'b:wd-osmw545625565', 'osm:w495845273', 'osm:w1454544680', 'b:wd-osmw183133732'],
     hechos: [
       { dato: 'Entre Cascais y Estoril se puede caminar por la explanada frente a la playa, entre muchos bares y restaurantes de playa', fuente: 'wikivoyage:en:Cascais' },

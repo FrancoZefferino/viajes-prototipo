@@ -307,6 +307,13 @@
      "lat": 37.079786,
      "lng": -8.668753,
      "distM": 0.8
+    },
+    {
+     "ref": "osm:w815947690",
+     "nombre": "Estrada da Ponta da Piedade",
+     "lat": 37.080981,
+     "lng": -8.669538,
+     "distM": 1.1
     }
    ],
    "hechos": [
@@ -380,6 +387,11 @@
       "ref": "osm:n790970296",
       "nombre": "Miradouro da Ponta da Piedade",
       "distM": 0.8
+     },
+     {
+      "ref": "osm:w815947690",
+      "nombre": "Estrada da Ponta da Piedade",
+      "distM": 1.1
      }
     ],
     "solapes": [],

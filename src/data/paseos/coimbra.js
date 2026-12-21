@@ -11,7 +11,7 @@ export const PASEOS = [
     km: 0.94,
     visit: 30,
     desc: "Entre el Mosteiro de Santa Cruz, donde están enterrados los dos primeros reyes de Portugal, y la Universidade de Coimbra, el paseo pasa por el Arco de Almedina, la Rua de Quebra-Costas, la Sé Velha, catedral románica, el Museu Machado de Castro, antiguo palacio del obispo de Coímbra, y la Porta Férrea.",
-    tip: "En la Biblioteca Joanina, dentro de la universidad, se destacan la decoración de maderas tropicales y la de los techos.",
+    tip: "La Biblioteca Joanina, dentro de la universidad, luce una ornamentación de maderas tropicales y techos decorados.",
     desde: "Mosteiro de Santa Cruz",
     hasta: "Universidade de Coimbra",
     fuentes: ["Wikivoyage"],

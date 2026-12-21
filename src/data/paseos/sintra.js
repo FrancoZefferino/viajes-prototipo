@@ -25,7 +25,7 @@ export const PASEOS = [
     km: 1.53,
     visit: 50,
     desc: "Entre el Palácio Nacional y el Castelo dos Mouros, el paseo pasa por la Rua da Ferraria, la Calçada dos Clérigos, la Rampa do Castelo y el Caminho de Santa Maria. El Castelo dos Mouros, construido por los moros y hoy en ruinas, vale más por sus vistas que por lo que hay dentro.",
-    tip: "Conviene llevar un mapa para llegar al castillo, aunque el sendero tiene señales bastante claras; las murallas son angostas en varios tramos y no tienen barandas.",
+    tip: "Conviene llevar un mapa del sendero del castillo, aunque está bastante bien señalizado; las murallas son angostas en varios tramos y no tienen barandas.",
     desde: "Palácio Nacional",
     hasta: "Castelo dos Mouros",
     fuentes: ["Wikivoyage"],

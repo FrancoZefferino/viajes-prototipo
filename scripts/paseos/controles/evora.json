@@ -357,16 +357,20 @@
      "fuente": "wikivoyage:en:Évora"
     },
     {
-     "dato": "El Aqueduto da Água de Prata es un acueducto histórico de Évora",
-     "fuente": "wikidata:Q8187810"
-    },
-    {
-     "dato": "El acueducto fue mencionado en el poema épico Os Lusíadas, de Luís de Camões",
+     "dato": "El acueducto lo diseñó el arquitecto militar Francisco de Arruda, que antes había diseñado la Torre de Belém (\"Designed by military architect Francisco de Arruda (who previously designed the Belém Tower\")",
      "fuente": "wikivoyage:en:Évora"
     },
     {
      "dato": "La Porta da Lagoa es una puerta de la ciudad (historic=city_gate)",
      "fuente": "osm:n5310712504"
+    },
+    {
+     "dato": "Un tramo del recorrido es una ciclovía de hormigón sin nombre (highway=cycleway)",
+     "fuente": "osm:w499205915"
+    },
+    {
+     "dato": "Otro tramo del recorrido es una ciclovía sin nombre (highway=cycleway)",
+     "fuente": "osm:w548907480"
     }
    ],
    "valores": {
