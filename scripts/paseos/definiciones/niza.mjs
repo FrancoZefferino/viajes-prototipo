@@ -27,8 +27,8 @@ export default [
     wiki: 'Musée Matisse (Nice)',
     anclas: ['b:wd-Q1563354', 'osm:w164214569@0.677', 'b:wd-Q3329265'],
     desde: 'Musée Matisse', hasta: 'Museo Marc-Chagall',
-    desc: 'Desde Cimiez, el barrio alto y antiguo de Niza, y el Musée Matisse, junto a las ruinas galorromanas, por el Boulevard de Cimiez cuesta abajo hasta el Museo Marc-Chagall.',
-    tip: 'En Cimiez conviene mirar las ruinas galorromanas, junto al Musée Matisse, antes de bajar.',
+    desc: 'Desde Cimiez, el barrio alto y antiguo de Niza, y el Musée Matisse, junto a las ruinas galorromanas, por el Boulevard de Cimiez hasta el Museo Marc-Chagall.',
+    tip: 'Las ruinas galorromanas de Cimiez están junto al Musée Matisse: conviene mirarlas con tiempo.',
     nombra: ['b:wd-Q1563354', 'osm:w164214569@0.677', 'b:wd-Q3329265'],
     hechos: [
       { dato: 'Los orígenes de Niza están en las ruinas galorromanas de Cimiez, en las colinas sobre el centro', fuente: 'wikivoyage:en:Nice' },
