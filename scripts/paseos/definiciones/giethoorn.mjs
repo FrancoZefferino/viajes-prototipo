@@ -15,9 +15,9 @@ export default [
     tip: 'En Giethoorn es común la bultrugboerderij, una granja que parece tener una joroba porque el granero es más grande que la casa de adelante.',
     nombra: ['b:wd-osmn2832694263', 'osm:w278977768', 'osm:n2833466259', 'b:wd-osmn7108078115'],
     hechos: [
-      { dato: 'Giethoorn es conocida por su red de canales y sus 176 puentes, y en el centro no hay carreteras', fuente: 'wikivoyage:en:Giethoorn' },
+      { dato: 'Giethoorn es conocida por su red de canales y sus 176 puentes', fuente: 'wikivoyage:en:Giethoorn' },
       { dato: 'De Oude Aarde es un museo con una colección de gemas, minerales y fósiles', fuente: 'wikivoyage:en:Giethoorn' },
-      { dato: 'El museo \'t Olde Maat Uus trata de la vida en Giethoorn hacia 1900 y funciona en una antigua granja', fuente: 'wikivoyage:en:Giethoorn' },
+      { dato: 'El museo \'t Olde Maat Uus trata de la vida en Giethoorn hacia 1900', fuente: 'wikivoyage:en:Giethoorn' },
       { dato: 'En Giethoorn es común un tipo de granja, la bultrugboerderij, que parece tener una joroba porque el granero es más grande que la casa de adelante', fuente: 'wikivoyage:en:Giethoorn' },
       { dato: 'Fanfare es una obra de arte (tourism=artwork)', fuente: 'osm:n2833466259' },
     ],
