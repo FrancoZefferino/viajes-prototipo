@@ -24,15 +24,15 @@ export default [
   {
     id: 'w-ruan-pont-jeanne-darc-beaux-arts-torre',
     nombre: 'Ruan: del Pont Jeanne d\'Arc a los museos y a la torre',
-    wiki: 'Rouen Cathedral',
+    wiki: 'Musée des Beaux-Arts de Rouen',
     anclas: ['b:wd-Q3396588', 'b:wd-osmw64181345', 'b:wd-Q3492478'],
     desde: 'Pont Jeanne d\'Arc', hasta: 'Tour Jeanne d\'Arc',
     desc: 'El paseo une el Pont Jeanne d\'Arc, sobre el Sena, con la Tour Jeanne d\'Arc, un resto del antiguo castillo de Ruán, por la calle del mismo nombre, el Musée des Beaux-Arts y el Musée Le Secq des Tournelles.',
-    tip: 'El Musée Le Secq des Tournelles está en una iglesia del siglo XI y reúne piezas de herrería.',
+    tip: 'El Musée Le Secq des Tournelles está en una antigua iglesia y reúne piezas de herrería.',
     nombra: ['b:wd-Q3396588', 'b:wd-Q3086934', 'b:wd-osmw64181345', 'b:wd-Q3492478'],
     hechos: [
       { dato: 'El Musée des Beaux-Arts fue fundado en 1801 por Napoleón y tiene pinturas de Monet, Caravaggio y Robert Antoine Pinchon, entre otros', fuente: 'wikivoyage:en:Rouen' },
-      { dato: 'El Musée Le Secq des Tournelles es un museo sobre herrería, fundado en 1920, en una iglesia del siglo XI', fuente: 'wikivoyage:en:Rouen' },
+      { dato: 'El Musée Le Secq des Tournelles es un museo sobre herrería, fundado en 1920, en una antigua iglesia', fuente: 'wikivoyage:en:Rouen' },
       { dato: 'La Tour Jeanne d\'Arc forma parte del castillo de Ruán', fuente: 'wikidata:Q3492478' },
     ],
     refs: ['Wikivoyage', 'Wikidata'],

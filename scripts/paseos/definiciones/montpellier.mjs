@@ -11,7 +11,7 @@ export default [
     anclas: ['b:wd-Q1065164', 'b:wd-Q1736197', 'b:wd-Q832351'],
     desde: 'Place de la Comédie', hasta: 'Porte du Peyrou',
     desc: 'El paseo sale de la Place de la Comédie, el centro de la ciudad, entra en el casco antiguo, el Écusson, pasa por la catedral y termina en la Porte du Peyrou, el arco de triunfo que da acceso a la gran explanada del Peyrou.',
-    tip: 'El arco de triunfo del Peyrou se puede subir solo en las visitas guiadas, y desde arriba la vista es muy buena.',
+    tip: 'La vista desde lo alto del arco de triunfo del Peyrou es muy buena; para subir hay que averiguar en la oficina de turismo.',
     nombra: ['b:wd-Q1065164', 'b:wd-Q1736197', 'b:wd-Q832351'],
     hechos: [
       { dato: 'La Place de la Comédie es el punto central de la ciudad y tiene la fuente de las Tres Gracias', fuente: 'wikivoyage:en:Montpellier' },
@@ -27,11 +27,11 @@ export default [
     anclas: ['b:wd-Q1065164', 'osm:w405146108@0.481', 'osm:w26704909@0.9'],
     desde: 'Place de la Comédie', hasta: 'Esplanade de l\'Europe',
     desc: 'El paseo une la Place de la Comédie, el centro de Montpellier, con Antigone, un barrio de arquitectura neoclásica, que se recorre por la Place du Millénaire y la Esplanade de l\'Europe.',
-    tip: 'Antigone tiene una arquitectura neoclásica de grandes simetrías, y se aprecia mejor mirando hacia atrás desde el final del barrio.',
+    tip: 'Antigone se disfruta por su arquitectura neoclásica, con grandes simetrías y edificios en semicírculo.',
     nombra: ['b:wd-Q1065164'],
     hechos: [
       { dato: 'La Place de la Comédie es el punto central de la ciudad y tiene la fuente de las Tres Gracias', fuente: 'wikivoyage:en:Montpellier' },
-      { dato: 'Antigone es un barrio de arquitectura neoclásica, levantado donde estaban los antiguos cuarteles Joffre y diseñado por Ricardo Bofill', fuente: 'wikivoyage:en:Montpellier' },
+      { dato: 'Antigone es un barrio de arquitectura neoclásica, con simetrías y edificios en semicírculo, levantado donde estaban los antiguos cuarteles Joffre y diseñado por Ricardo Bofill', fuente: 'wikivoyage:en:Montpellier' },
     ],
     refs: ['Wikivoyage'],
   },

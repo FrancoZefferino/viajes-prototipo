@@ -15,7 +15,6 @@ export default [
     nombra: ['b:wd-Q1431600', 'b:wd-Q3390346', 'b:wd-Q2105012', 'b:wd-Q2887024'],
     hechos: [
       { dato: 'La Place des Quinconces es una plaza amplia y arbolada, con el monumento a los Girondinos, que recuerda a los guillotinados allí en 1793; hoy es un nudo de transporte', fuente: 'wikivoyage:en:Bordeaux' },
-      { dato: 'El Port de la Lune es la media luna elegante de la ribera, centrada en la Place des Quinconces, que le valió a Burdeos su inscripción en la lista de la UNESCO', fuente: 'wikivoyage:en:Bordeaux' },
       { dato: 'La Place de la Bourse está rodeada de grandes edificios, que se reflejan en el espejo de agua, una capa fina de agua al otro lado del bulevar', fuente: 'wikivoyage:en:Bordeaux' },
       { dato: 'La Porte Cailhau es una de las antiguas puertas de la ciudad', fuente: 'wikivoyage:en:Bordeaux' },
       { dato: 'La basílica de San Miguel es una iglesia gótica flamígera de los siglos XIV a XVI, con un campanario separado', fuente: 'wikivoyage:en:Bordeaux' },
@@ -30,7 +29,7 @@ export default [
     desde: 'Place de la Victoire', hasta: 'Catedral de Burdeos',
     desc: 'De la Place de la Victoire, con su arco, por la Rue Sainte-Catherine, la gran calle peatonal de las compras, hasta la catedral de Saint-André y su campanario de Pey-Berland.',
     tip: 'Se puede subir al campanario de Pey-Berland, que está separado de la catedral.',
-    nombra: ['b:wd-Q3390464', 'osm:w193492320@0.125', 'b:wd-Q656738'],
+    nombra: ['b:wd-Q3390464', 'osm:w193492320@0.125', 'b:wd-Q656738', 'b:wd-Q954262'],
     hechos: [
       { dato: 'La Place de la Victoire, con un arco, está al pie de la Rue Sainte-Catherine, la principal calle comercial peatonal', fuente: 'wikivoyage:en:Bordeaux' },
       { dato: 'La Rue Sainte-Catherine es la calle peatonal más larga de Europa y el mejor lugar para las compras', fuente: 'wikivoyage:en:Bordeaux' },

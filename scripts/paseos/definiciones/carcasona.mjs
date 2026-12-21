@@ -10,7 +10,7 @@ export default [
     wiki: 'Cité de Carcassonne',
     anclas: ['osm:w23762409@0.037', 'b:wd-Q22953429', 'b:wd-osmw26769971', 'b:wd-osmw1416120409'],
     desde: 'Place Carnot', hasta: 'Château Comtal',
-    desc: 'El paseo sale de la Place Carnot, en el centro de la ciudad baja, cruza el Pont Vieux y entra en la Cité por la Porte Narbonnaise hasta el Château Comtal.',
+    desc: 'El paseo une la Place Carnot, en el centro de la ciudad baja, con el Château Comtal, por el Pont Vieux y la Porte Narbonnaise, puerta de la Cité.',
     tip: 'Para fotografiar la Cité, la mejor vista es desde el Pont Neuf y no desde el Pont Vieux.',
     nombra: ['osm:w23762409@0.037', 'b:wd-Q22953429', 'b:wd-osmw1416120409', 'b:wd-osmw26769971'],
     hechos: [

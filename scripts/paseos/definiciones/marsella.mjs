@@ -44,7 +44,7 @@ export default [
     desde: 'Quai des Belges', hasta: 'Palais Longchamp',
     desc: 'Del Quai des Belges, en el Vieux-Port, por la Canebière y el Boulevard Longchamp, hasta el Palais Longchamp, con sus museos y el parque que lo rodea.',
     tip: 'Alrededor del Palais Longchamp hay un parque catalogado como uno de los jardines notables de Francia.',
-    nombra: ['b:wd-Q2121984', 'b:wd-Q2554649', 'b:wd-Q1619084'],
+    nombra: ['b:wd-Q2121984', 'b:wd-Q2554649', 'osm:w34962297@0.855', 'b:wd-Q1619084'],
     hechos: [
       { dato: 'La Canebière es la famosa avenida que baja derecho hasta el puerto', fuente: 'wikivoyage:en:Marseille' },
       { dato: 'El Palais Longchamp alberga el Museo de Bellas Artes y el Museo de Historia Natural de la ciudad', fuente: 'wikivoyage:en:Marseille' },
