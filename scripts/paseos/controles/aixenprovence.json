@@ -4,25 +4,18 @@
   "w-aixenprovence-mirabeau-albertas-saint-sauveur": {
    "anclas": [
     {
-     "ref": "b:wd-Q39363",
-     "nombre": "Place des Quatre-Dauphins",
-     "lat": 43.52531,
-     "lng": 5.45019,
-     "distM": 3.3
+     "ref": "b:wd-Q3076210",
+     "nombre": "Fontaine de la Rotonde",
+     "lat": 43.5264,
+     "lng": 5.44556,
+     "distM": 4.4
     },
     {
      "ref": "osm:w1378398507@0.5",
      "nombre": "Cours Mirabeau",
      "lat": 43.526564,
      "lng": 5.448779,
-     "distM": 1.7
-    },
-    {
-     "ref": "b:wd-Q3076210",
-     "nombre": "Fontaine de la Rotonde",
-     "lat": 43.5264,
-     "lng": 5.44556,
-     "distM": 4.4
+     "distM": 0.4
     },
     {
      "ref": "b:wd-Q3390189",
@@ -41,25 +34,18 @@
    ],
    "nombrados": [
     {
-     "ref": "b:wd-Q39363",
-     "nombre": "Place des Quatre-Dauphins",
-     "lat": 43.52531,
-     "lng": 5.45019,
-     "distM": 3.3
+     "ref": "b:wd-Q3076210",
+     "nombre": "Fontaine de la Rotonde",
+     "lat": 43.5264,
+     "lng": 5.44556,
+     "distM": 4.4
     },
     {
      "ref": "osm:w1378398507@0.5",
      "nombre": "Cours Mirabeau",
      "lat": 43.526564,
      "lng": 5.448779,
-     "distM": 1.7
-    },
-    {
-     "ref": "b:wd-Q3076210",
-     "nombre": "Fontaine de la Rotonde",
-     "lat": 43.5264,
-     "lng": 5.44556,
-     "distM": 4.4
+     "distM": 0.4
     },
     {
      "ref": "b:wd-Q3390189",
@@ -92,56 +78,46 @@
    ],
    "valores": {
     "salteados": [],
-    "km": 1.499,
-    "puntos": 26,
+    "km": 1.024,
+    "puntos": 22,
     "resumen": 12,
-    "minutos": 40,
-    "retroceso": 0.02,
-    "extremosM": 757,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 597,
     "anclas": [
-     {
-      "ref": "b:wd-Q39363",
-      "distM": 3.3,
-      "km": 0
-     },
-     {
-      "ref": "osm:w1378398507@0.5",
-      "distM": 1.7,
-      "km": 0.257
-     },
      {
       "ref": "b:wd-Q3076210",
       "distM": 4.4,
-      "km": 0.531
+      "km": 0.001
+     },
+     {
+      "ref": "osm:w1378398507@0.5",
+      "distM": 0.4,
+      "km": 0.276
      },
      {
       "ref": "b:wd-Q3390189",
       "distM": 14.8,
-      "km": 0.94
+      "km": 0.465
      },
      {
       "ref": "b:wd-Q1539168",
       "distM": 28.3,
-      "km": 1.499
+      "km": 1.024
      }
     ],
     "sepMaxKm": 0.475,
-    "rodeo": 1.431,
+    "rodeo": 1.262,
     "nombrados": [
-     {
-      "ref": "b:wd-Q39363",
-      "nombre": "Place des Quatre-Dauphins",
-      "distM": 3.3
-     },
-     {
-      "ref": "osm:w1378398507@0.5",
-      "nombre": "Cours Mirabeau",
-      "distM": 1.7
-     },
      {
       "ref": "b:wd-Q3076210",
       "nombre": "Fontaine de la Rotonde",
       "distM": 4.4
+     },
+     {
+      "ref": "osm:w1378398507@0.5",
+      "nombre": "Cours Mirabeau",
+      "distM": 0.4
      },
      {
       "ref": "b:wd-Q3390189",
@@ -155,18 +131,16 @@
      }
     ],
     "solapes": [],
-    "rutaDif": 0.005
+    "rutaDif": 0.008
    },
    "avisos": [
-    "rodeo: entre «Place des Quatre-Dauphins» y «Cours Mirabeau» el recorrido mide 1,43 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
-    "rodeo: entre «Fontaine de la Rotonde» y «Place d'Albertas» el recorrido mide 1,36 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
     "ancla «Catedral de Saint-Sauveur» (b:wd-Q1539168): queda a 28 m de la traza (máximo 40)"
    ],
    "ruta": {
-    "sha256": "e1e17de44194f320cd857fd95f7d22962fcdd495efb73c7d9e64c87ccad7b4f4",
-    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/5.45019,43.52531;5.448779,43.526564;5.44556,43.5264;5.44877,43.5278;5.44722,43.53194?overview=full&geometries=geojson",
-    "cuando": "2026-12-21T05:28:20.967Z",
-    "distanciaM": 1506.7
+    "sha256": "2f69918e33df2e60d505996c4f0aea7ee808166922707d5ef666cee5aa377afc",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/5.44556,43.5264;5.448779,43.526564;5.44877,43.5278;5.44722,43.53194?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T08:35:02.910Z",
+    "distanciaM": 1032.3
    }
   },
   "w-aixenprovence-saint-sauveur-cezanne": {
@@ -297,7 +271,7 @@
     "solapes": [
      {
       "id": "w-aixenprovence-mirabeau-albertas-saint-sauveur",
-      "parte": 0.192
+      "parte": 0.244
      }
     ],
     "rutaDif": 0.014
