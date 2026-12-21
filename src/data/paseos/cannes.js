@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Promenade_de_la_Croisette",
     km: 1.85,
     visit: 50,
-    desc: "El paseo va de la Croisette, la gran avenida junto al mar, al Palais des Festivals y llega al barrio viejo del Suquet, con la iglesia de Notre-Dame de l'Espérance.",
+    desc: "Entre la Croisette, la gran avenida junto al mar, y el barrio viejo del Suquet, con la iglesia de Notre-Dame de l'Espérance, el paseo pasa por el Palais des Festivals.",
     tip: "Los escalones de entrada al Palais des Festivals son el lugar clásico para sacarse una foto.",
     desde: "Promenade de la Croisette",
     hasta: "Notre-Dame de l'Espérance",

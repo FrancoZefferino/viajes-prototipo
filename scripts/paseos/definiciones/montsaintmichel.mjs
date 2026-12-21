@@ -10,7 +10,7 @@ export default [
     wiki: 'Mont-Saint-Michel Abbey',
     anclas: ['osm:w691240312@0.085', 'b:wd-Q20882471', 'b:wd-Q651388'],
     desde: 'Pasarela de acceso', hasta: 'Abbaye du Mont-Saint-Michel',
-    desc: 'El paseo cruza la pasarela que une el continente con el Mont-Saint-Michel, entra a la isla por la Porte de l\'Avancée, la puerta principal, y sigue por la Grande Rue hasta la iglesia de Saint-Pierre y la abadía, en lo alto.',
+    desc: 'Entre la pasarela que une el continente con el Mont-Saint-Michel y la abadía, en lo alto de la isla, el paseo pasa por la Porte de l\'Avancée, la puerta principal, por la Grande Rue y por la iglesia de Saint-Pierre.',
     tip: 'La Grande Rue está llena de comercios y de visitantes; las murallas, a las que se llega por una escalera, dan vistas a las llanuras de marea y suelen estar menos concurridas.',
     nombra: ['b:wd-Q20882471', 'b:wd-Q651388'],
     hechos: [

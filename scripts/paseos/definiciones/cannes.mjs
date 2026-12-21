@@ -10,7 +10,7 @@ export default [
     wiki: 'Promenade de la Croisette',
     anclas: ['b:wd-Q2455184', 'b:wd-osmw64947425', 'b:wd-Q2386851'],
     desde: 'Promenade de la Croisette', hasta: 'Notre-Dame de l\'Espérance',
-    desc: 'El paseo va de la Croisette, la gran avenida junto al mar, al Palais des Festivals y llega al barrio viejo del Suquet, con la iglesia de Notre-Dame de l\'Espérance.',
+    desc: 'Entre la Croisette, la gran avenida junto al mar, y el barrio viejo del Suquet, con la iglesia de Notre-Dame de l\'Espérance, el paseo pasa por el Palais des Festivals.',
     tip: 'Los escalones de entrada al Palais des Festivals son el lugar clásico para sacarse una foto.',
     nombra: ['b:wd-Q2455184', 'b:wd-osmw64947425', 'b:wd-Q2386851'],
     hechos: [

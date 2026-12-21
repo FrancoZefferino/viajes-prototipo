@@ -616,8 +616,11 @@ Londres 8, Madrid 6, Barcelona 6, Berlín 6, Praga 5, Viena 5, Lisboa 5 y Múnic
     Gran Bazar» el «sube» pasó a «toma»: el planificador puede dar vuelta el paseo y el texto tiene que valer en los dos sentidos.
     En la v58.26 la revisión independiente encontró otros 12 `desc` de España con el mismo problema: cuatro con un rumbo («hacia el oeste»,
     «hacia el norte», «hacia el este») y ocho con un orden de llegada («se parte de…», «luego vienen…», «para terminar en…», «y, al final,…»). Se
-    reescribieron como «Entre X y Y, por…», que vale en los dos sentidos. El generador no lo controla: antes de pedir la revisión se buscan con
-    `grep -n -i -E "hacia el (norte|sur|este|oeste)|se parte|se arranca|se empieza|para terminar|luego|vienen|al final" scripts/paseos/definiciones/<ciudad>.mjs`.
+    reescribieron como «Entre X y Y, por…», que vale en los dos sentidos. En la v58.27 encontró otros 15 de Francia con el mismo orden contado con
+    verbos de movimiento («sale de…», «termina en…», «llega a…», «entra en…», «va de… y sigue hasta…»): el planificador da vuelta el paseo (`<id>~inv`)
+    y deja el mismo `desc`, que entonces miente. Quedaron como «Entre X y Y, el paseo pasa por…». El generador no lo controla: antes de pedir la
+    revisión se buscan con
+    `grep -n -i -E "hacia el (norte|sur|este|oeste)|se parte|se arranca|se empieza|para terminar|luego|vienen|al final|sale d|termina en|entra (en|a)|llega a|\bva d" scripts/paseos/definiciones/<ciudad>.mjs`.
     Tampoco entran en un `hecho` los datos que la fuente trae mal (una fecha o un siglo que se saben erróneos): se saca el dato o se deja sin la fecha.
 17. **`nombra` solo con lugares que el texto nombra.** Si un lugar se controla pero el `desc` no lo menciona, se saca de `nombra`
     (en la v58.23 salieron la Cisterna Basílica, Galatasaray Müzesi, Renkli Merdivenler, la Fuente de Ahmet III y la iglesia de San

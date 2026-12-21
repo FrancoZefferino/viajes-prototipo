@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Château_de_Saint-Malo",
     km: 1.22,
     visit: 30,
-    desc: "El paseo recorre el casco amurallado de Saint-Malo, la ciudad intramuros: sale del castillo, en el extremo norte, pasa por la catedral y por la Demeure de Corsaire, una antigua casa de armador, y termina en el lugar del antiguo Pont roulant, junto al puerto.",
+    desc: "El paseo recorre el casco amurallado de Saint-Malo, la ciudad intramuros, entre el castillo, en el extremo norte, y el lugar del antiguo Pont roulant, junto al puerto, y pasa por la catedral y por la Demeure de Corsaire, una antigua casa de armador.",
     tip: "Desde las murallas, que rodean la ciudad vieja con forma de D, se ven las torres de defensa.",
     desde: "Château de Saint-Malo",
     hasta: "Antiguo Pont roulant",

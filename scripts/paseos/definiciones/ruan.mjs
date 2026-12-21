@@ -10,7 +10,7 @@ export default [
     wiki: 'Rouen Cathedral',
     anclas: ['b:wd-Q743548', 'b:wd-Q3116957', 'wd:Q2876188'],
     desde: 'Place du Vieux-Marché', hasta: 'Aître Saint-Maclou',
-    desc: 'El paseo va de la Place du Vieux-Marché, donde fue quemada Juana de Arco, hasta la catedral de Ruán, pasando por el Gros-Horloge, el reloj medieval, y termina en el Aître Saint-Maclou, un antiguo osario junto a la iglesia de Saint-Maclou.',
+    desc: 'Entre la Place du Vieux-Marché, donde fue quemada Juana de Arco, y el Aître Saint-Maclou, un antiguo osario junto a la iglesia de Saint-Maclou, el paseo pasa por el Gros-Horloge, el reloj medieval, y por la catedral de Ruán.',
     tip: 'La fachada de la catedral es la que pintó Claude Monet una y otra vez, con distintas luces; vale la pena mirarla con calma desde la plaza.',
     nombra: ['b:wd-Q743548', 'b:wd-Q3116957', 'b:wd-Q476516', 'b:wd-Q2640697', 'wd:Q2876188'],
     hechos: [
@@ -32,7 +32,7 @@ export default [
     nombra: ['b:wd-Q3396588', 'b:wd-Q3086934', 'b:wd-osmw64181345', 'b:wd-Q3492478'],
     hechos: [
       { dato: 'El Musée des Beaux-Arts fue fundado en 1801 por Napoleón y tiene pinturas de Monet, Caravaggio y Robert Antoine Pinchon, entre otros', fuente: 'wikivoyage:en:Rouen' },
-      { dato: 'El Musée Le Secq des Tournelles es un museo sobre herrería, fundado en 1920, en una antigua iglesia', fuente: 'wikivoyage:en:Rouen' },
+      { dato: 'El Musée Le Secq des Tournelles es un museo sobre herrería, instalado en una antigua iglesia', fuente: 'wikivoyage:en:Rouen' },
       { dato: 'La Tour Jeanne d\'Arc forma parte del castillo de Ruán', fuente: 'wikidata:Q3492478' },
     ],
     refs: ['Wikivoyage', 'Wikidata'],

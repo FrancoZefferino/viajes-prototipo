@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Musée_Picasso_(Antibes)",
     km: 1.26,
     visit: 35,
-    desc: "El paseo va del Port Vauban, el puerto de Antibes, por el Cours Masséna, en el casco antiguo, hasta el Musée Picasso, junto a la catedral y al mar, y sigue hasta el Musée d'Archéologie.",
+    desc: "Entre el Port Vauban, el puerto de Antibes, y el Musée d'Archéologie, el paseo pasa por el Cours Masséna, en el casco antiguo, y por el Musée Picasso, junto a la catedral y al mar.",
     tip: "El Musée Picasso está donde vivió el pintor, sobre el mar.",
     desde: "Port Vauban",
     hasta: "Musée d'Archéologie",

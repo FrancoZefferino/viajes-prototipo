@@ -10,7 +10,7 @@ export default [
     wiki: 'Montpellier Cathedral',
     anclas: ['b:wd-Q1065164', 'b:wd-Q1736197', 'b:wd-Q832351'],
     desde: 'Place de la Comédie', hasta: 'Porte du Peyrou',
-    desc: 'El paseo sale de la Place de la Comédie, el centro de la ciudad, entra en el casco antiguo, el Écusson, pasa por la catedral y termina en la Porte du Peyrou, el arco de triunfo que da acceso a la gran explanada del Peyrou.',
+    desc: 'Entre la Place de la Comédie, el centro de la ciudad, y la Porte du Peyrou, el arco de triunfo que da acceso a la gran explanada del Peyrou, el paseo atraviesa el casco antiguo, el Écusson, y pasa por la catedral.',
     tip: 'La vista desde lo alto del arco de triunfo del Peyrou es muy buena; para subir hay que averiguar en la oficina de turismo.',
     nombra: ['b:wd-Q1065164', 'b:wd-Q1736197', 'b:wd-Q832351'],
     hechos: [

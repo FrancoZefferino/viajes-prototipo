@@ -194,8 +194,12 @@
      "fuente": "wikidata:Q3140928"
     },
     {
-     "dato": "La casa natal de Charles de Gaulle, líder de la Resistencia francesa y más tarde presidente de Francia, hoy es un museo",
+     "dato": "La casa natal de Charles de Gaulle, líder de la Resistencia francesa y más tarde presidente de Francia",
      "fuente": "wikivoyage:en:Lille"
+    },
+    {
+     "dato": "La casa natal de Charles de Gaulle es hoy un museo",
+     "fuente": "wikidata:Q3280225"
     }
    ],
    "valores": {

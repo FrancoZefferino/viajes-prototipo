@@ -32,8 +32,8 @@ export default [
     nombra: ['b:wd-Q3390464', 'osm:w193492320@0.125', 'b:wd-Q656738', 'b:wd-Q954262'],
     hechos: [
       { dato: 'La Place de la Victoire, con un arco, está al pie de la Rue Sainte-Catherine, la principal calle comercial peatonal', fuente: 'wikivoyage:en:Bordeaux' },
-      { dato: 'La Rue Sainte-Catherine es la calle peatonal más larga de Europa y el mejor lugar para las compras', fuente: 'wikivoyage:en:Bordeaux' },
-      { dato: 'La catedral de Saint-André se empezó a construir en 1170 en estilo gótico, la Revolución la dañó mucho y se restauró desde 1803', fuente: 'wikivoyage:en:Bordeaux' },
+      { dato: 'La Rue Sainte-Catherine es una de las calles peatonales más largas de Europa y la gran calle de las compras de Burdeos', fuente: 'wikivoyage:en:Bordeaux' },
+      { dato: 'La catedral de Saint-André es una gran iglesia de estilo gótico, la Revolución la dañó mucho y se restauró desde 1803', fuente: 'wikivoyage:en:Bordeaux' },
     ],
     refs: ['Wikivoyage'],
   },

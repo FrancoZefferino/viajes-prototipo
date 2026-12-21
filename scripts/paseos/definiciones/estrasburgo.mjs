@@ -27,7 +27,7 @@ export default [
     anclas: ['b:wd-Q3390435', 'osm:w1487974975@0.459', 'b:wd-Q3364190'],
     desde: 'Place de la République', hasta: 'Parc de l\'Orangerie',
     desc: 'De la Place de la République, rodeada de edificios públicos neoclásicos, por la Allée de la Robertsau hasta el Parc de l\'Orangerie, el parque clásico de la ciudad.',
-    tip: 'El Parc de l\'Orangerie es un hermoso parque clásico, ideal para recorrer con calma.',
+    tip: 'El Parc de l\'Orangerie es un hermoso parque de estilo clásico.',
     nombra: ['b:wd-Q3390435', 'osm:w1487974975@0.459', 'b:wd-Q3364190'],
     hechos: [
       { dato: 'La Place de la République es un cruce central rodeado de edificios públicos neoclásicos', fuente: 'wikivoyage:en:Strasbourg' },

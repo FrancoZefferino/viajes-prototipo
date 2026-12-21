@@ -10,7 +10,7 @@ export default [
     wiki: 'Fontaine de la Rotonde',
     anclas: ['b:wd-Q3076210', 'osm:w1378398507@0.5', 'b:wd-Q3390189', 'b:wd-Q1539168'],
     desde: 'Fontaine de la Rotonde', hasta: 'Catedral de Saint-Sauveur',
-    desc: 'El paseo sale de la fuente de la Rotonde, recorre el Cours Mirabeau, la gran avenida de Aix, sigue por la Place d\'Albertas y termina en la catedral de Saint-Sauveur.',
+    desc: 'Entre la fuente de la Rotonde y la catedral de Saint-Sauveur, el paseo recorre el Cours Mirabeau, la gran avenida de Aix, y la Place d\'Albertas.',
     tip: 'La catedral de Saint-Sauveur conserva columnas romanas y partes del baptisterio de una iglesia cristiana del siglo VI.',
     nombra: ['b:wd-Q3076210', 'osm:w1378398507@0.5', 'b:wd-Q3390189', 'b:wd-Q1539168'],
     hechos: [
@@ -26,7 +26,7 @@ export default [
     wiki: 'Cézanne\'s studio',
     anclas: ['b:wd-Q1326970', 'b:wd-Q1539168', 'osm:w171797146@0.248', 'b:wd-Q754053'],
     desde: 'Hôtel de Ville', hasta: 'Atelier Cézanne',
-    desc: 'El paseo va del Hôtel de Ville a la catedral de Saint-Sauveur y sigue por la Avenue Paul Cézanne hasta el Atelier Cézanne, el estudio del pintor.',
+    desc: 'Entre el Hôtel de Ville y el Atelier Cézanne, el estudio del pintor, el paseo pasa por la catedral de Saint-Sauveur y por la Avenue Paul Cézanne.',
     tip: 'En el Atelier Cézanne se pueden ver algunos de los objetos originales que el pintor incluyó en sus naturalezas muertas.',
     nombra: ['b:wd-Q1326970', 'b:wd-Q1539168', 'osm:w171797146@0.248', 'b:wd-Q754053'],
     hechos: [

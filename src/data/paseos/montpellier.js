@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Montpellier_Cathedral",
     km: 1.37,
     visit: 35,
-    desc: "El paseo sale de la Place de la Comédie, el centro de la ciudad, entra en el casco antiguo, el Écusson, pasa por la catedral y termina en la Porte du Peyrou, el arco de triunfo que da acceso a la gran explanada del Peyrou.",
+    desc: "Entre la Place de la Comédie, el centro de la ciudad, y la Porte du Peyrou, el arco de triunfo que da acceso a la gran explanada del Peyrou, el paseo atraviesa el casco antiguo, el Écusson, y pasa por la catedral.",
     tip: "La vista desde lo alto del arco de triunfo del Peyrou es muy buena; para subir hay que averiguar en la oficina de turismo.",
     desde: "Place de la Comédie",
     hasta: "Porte du Peyrou",

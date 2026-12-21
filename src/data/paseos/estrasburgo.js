@@ -25,7 +25,7 @@ export const PASEOS = [
     km: 2.19,
     visit: 55,
     desc: "De la Place de la République, rodeada de edificios públicos neoclásicos, por la Allée de la Robertsau hasta el Parc de l'Orangerie, el parque clásico de la ciudad.",
-    tip: "El Parc de l'Orangerie es un hermoso parque clásico, ideal para recorrer con calma.",
+    tip: "El Parc de l'Orangerie es un hermoso parque de estilo clásico.",
     desde: "Place de la République",
     hasta: "Parc de l'Orangerie",
     fuentes: ["Wikivoyage"],

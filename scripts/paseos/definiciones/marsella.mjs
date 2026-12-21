@@ -11,7 +11,7 @@ export default [
     wiki: 'Vieille Charité',
     anclas: ['wd:Q2422203', 'osm:w32063098@0.568', 'wd:Q1065120', 'osm:w442019509@0.154'],
     desde: 'Hôtel de Ville', hasta: 'Place de la Major',
-    desc: 'El paseo sale del Hôtel de Ville, sobre el Vieux-Port, recorre las calles del Panier, el barrio más antiguo de la ciudad, pasa por la Vieille Charité y termina en la plaza de la catedral de la Major.',
+    desc: 'Entre el Hôtel de Ville, sobre el Vieux-Port, y la plaza de la catedral de la Major, el paseo recorre las calles del Panier, el centro histórico de la ciudad, y pasa por la Vieille Charité.',
     tip: 'Las calles del Panier son angostas y empinadas; conviene ir con calzado cómodo.',
     nombra: ['wd:Q2422203', 'wd:Q1065120', 'b:wd-Q1419757'],
     hechos: [
@@ -27,7 +27,7 @@ export default [
     wiki: 'Palais du Pharo',
     anclas: ['b:wd-Q2121984', 'b:wd-Q1858504', 'b:wd-Q1906882'],
     desde: 'Quai des Belges', hasta: 'Palais du Pharo',
-    desc: 'El paseo sale del Quai des Belges, en el Vieux-Port, pasa por la abadía de Saint-Victor y llega al Palais du Pharo, con su vista sobre el puerto.',
+    desc: 'Entre el Quai des Belges, en el Vieux-Port, y el Palais du Pharo, con su vista sobre el puerto, el paseo pasa por la abadía de Saint-Victor.',
     tip: 'Desde el Palais du Pharo hay una linda vista del puerto.',
     nombra: ['b:wd-Q2121984', 'b:wd-Q1858504', 'b:wd-Q1906882'],
     hechos: [

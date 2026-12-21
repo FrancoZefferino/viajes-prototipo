@@ -11,7 +11,7 @@ export default [
     wiki: 'Musée Picasso (Antibes)',
     anclas: ['wd:Q3398409', 'osm:w5177131@0.5', 'b:wd-Q1368360', 'b:wd-osmw68074824'],
     desde: 'Port Vauban', hasta: 'Musée d\'Archéologie',
-    desc: 'El paseo va del Port Vauban, el puerto de Antibes, por el Cours Masséna, en el casco antiguo, hasta el Musée Picasso, junto a la catedral y al mar, y sigue hasta el Musée d\'Archéologie.',
+    desc: 'Entre el Port Vauban, el puerto de Antibes, y el Musée d\'Archéologie, el paseo pasa por el Cours Masséna, en el casco antiguo, y por el Musée Picasso, junto a la catedral y al mar.',
     tip: 'El Musée Picasso está donde vivió el pintor, sobre el mar.',
     nombra: ['wd:Q3398409', 'osm:w5177131@0.5', 'b:wd-Q2942253', 'b:wd-Q1368360', 'b:wd-osmw68074824'],
     hechos: [

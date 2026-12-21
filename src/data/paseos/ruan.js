@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Rouen_Cathedral",
     km: 1.05,
     visit: 25,
-    desc: "El paseo va de la Place du Vieux-Marché, donde fue quemada Juana de Arco, hasta la catedral de Ruán, pasando por el Gros-Horloge, el reloj medieval, y termina en el Aître Saint-Maclou, un antiguo osario junto a la iglesia de Saint-Maclou.",
+    desc: "Entre la Place du Vieux-Marché, donde fue quemada Juana de Arco, y el Aître Saint-Maclou, un antiguo osario junto a la iglesia de Saint-Maclou, el paseo pasa por el Gros-Horloge, el reloj medieval, y por la catedral de Ruán.",
     tip: "La fachada de la catedral es la que pintó Claude Monet una y otra vez, con distintas luces; vale la pena mirarla con calma desde la plaza.",
     desde: "Place du Vieux-Marché",
     hasta: "Aître Saint-Maclou",
