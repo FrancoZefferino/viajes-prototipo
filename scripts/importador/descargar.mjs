@@ -414,6 +414,26 @@ export const WV_TITULOS = {
     'Paris/6th arrondissement', 'Paris/7th arrondissement', 'Paris/8th arrondissement', 'Paris/9th arrondissement', 'Paris/10th arrondissement', 'Paris/11th arrondissement',
     'Paris/12th arrondissement', 'Paris/16th arrondissement', 'Paris/18th arrondissement'] },
   roma: { es: ['Roma'], en: ['Rome', 'Rome/Old Rome', 'Rome/Modern Centre', 'Rome/Colosseo', 'Rome/Vatican', 'Rome/Trastevere', 'Rome/Aventino-Testaccio', 'Rome/North Centre', 'Rome/Esquilino-San Giovanni'] },
+  // v58.27 · Francia (los títulos que no existen se saltean y quedan anotados en la salida de la etapa)
+  niza: { es: ['Niza'], en: ['Nice'] },
+  estrasburgo: { es: ['Estrasburgo'], en: ['Strasbourg'] },
+  lyon: { es: ['Lyon'], en: ['Lyon'] },
+  burdeos: { es: ['Burdeos'], en: ['Bordeaux'] },
+  marsella: { es: ['Marsella'], en: ['Marseille'] },
+  cannes: { es: ['Cannes'], en: ['Cannes'] },
+  annecy: { es: ['Annecy'], en: ['Annecy'] },
+  colmar: { es: ['Colmar'], en: ['Colmar'] },
+  avinon: { es: ['Aviñón'], en: ['Avignon'] },
+  toulouse: { es: ['Toulouse'], en: ['Toulouse'] },
+  carcasona: { es: ['Carcasona'], en: ['Carcassonne'] },
+  aixenprovence: { es: ['Aix-en-Provence'], en: ['Aix-en-Provence'] },
+  antibes: { es: ['Antibes'], en: ['Antibes'] },
+  saintmalo: { es: ['Saint-Malo'], en: ['Saint-Malo'] },
+  montsaintmichel: { es: ['Mont-Saint-Michel'], en: ['Mont Saint-Michel'] },
+  ruan: { es: ['Ruan'], en: ['Rouen'] },
+  nantes: { es: ['Nantes'], en: ['Nantes'] },
+  lille: { es: ['Lille'], en: ['Lille'] },
+  montpellier: { es: ['Montpellier'], en: ['Montpellier'] },
 };
 export function urlWikivoyage(idioma, titulo) {
   if (idioma !== 'es' && idioma !== 'en') throw new Error('Wikivoyage: solo en español (es) o en inglés (en)');
