@@ -13,7 +13,7 @@ export default [
     desde: 'Kreuzkirche', hasta: 'Semperoper',
     desc: 'El paseo sale de la Kreuzkirche, junto al Altmarkt, llega a la Frauenkirche, reconstruida después de la guerra, sigue por el casco antiguo junto a la Hofkirche y al Residenzschloss, y termina en la Semperoper, la ópera de Dresde.',
     tip: 'La Frauenkirche, reconstruida y terminada en 2005, es el monumento más famoso de Dresde.',
-    nombra: ['b:wd-Q301607', 'b:wd-Q157229', 'b:wd-Q666935', 'b:wd-Q167314', 'b:wd-Q127097'],
+    nombra: ['b:wd-Q301607', 'b:wd-Q21161975', 'b:wd-Q157229', 'b:wd-Q666935', 'b:wd-Q167314', 'b:wd-Q127097'],
     hechos: [
       { dato: 'La Frauenkirche original quedó completamente destruida en la Segunda Guerra Mundial; se reconstruyó y su reconstrucción terminó en 2005', fuente: 'wikivoyage:en:Dresden' },
       { dato: 'La Semperoper se reconstruyó en 1985, y el Zwinger, cerca de ella, en 1964', fuente: 'wikivoyage:en:Dresden' },

@@ -5,7 +5,7 @@ export const EXTRAS = [];
 
 export default [
   {
-    id: 'w-wurzburgo-mainbruecke-marienkapelle-dom-residenz',
+    id: 'w-wurzburgo-mainbruecke-dom-residenz',
     nombre: 'Wurzburgo: del puente viejo del Meno al Dom y a la Residenz',
     wiki: 'Würzburg Residence',
     anclas: ['b:wd-Q211304', 'b:wd-Q252166', 'b:wd-Q156316'],
@@ -16,7 +16,7 @@ export default [
     hechos: [
       { dato: 'El puente viejo del Meno es peatonal y tiene a cada lado seis estatuas de reyes y santos importantes para el catolicismo de Franconia', fuente: 'wikivoyage:en:Würzburg' },
       { dato: 'La catedral de San Kilian es una de las mayores iglesias románicas de Alemania; se construyó entre 1040 y 1075 y se consagró en 1187', fuente: 'wikivoyage:en:Würzburg' },
-      { dato: 'La Residenz, obra de Balthasar Neumann, está en la lista del Patrimonio Mundial de la UNESCO y sobre su gran escalera está el fresco más grande del mundo, pintado por Tiepolo', fuente: 'wikivoyage:en:Würzburg' },
+      { dato: 'La Residenz, obra de Balthasar Neumann, está en la lista del Patrimonio Mundial de la UNESCO y sobre su gran escalera está uno de los mayores frescos de techo del mundo, pintado por Tiepolo', fuente: 'wikivoyage:en:Würzburg' },
     ],
     refs: ['Wikivoyage'],
   },

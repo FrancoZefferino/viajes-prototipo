@@ -5,7 +5,7 @@ export const EXTRAS = [];
 
 export default [
   {
-    id: 'w-colonia-catedral-rathaus-lyskirchen',
+    id: 'w-colonia-catedral-gross-st-martin-lyskirchen',
     nombre: 'Colonia: de la catedral al casco antiguo y a St. Maria Lyskirchen',
     wiki: 'Cologne Cathedral',
     anclas: ['b:wd-Q4176', 'b:wd-Q564520', 'b:wd-Q323845'],
@@ -14,16 +14,16 @@ export default [
     tip: 'Dentro de St. Maria Lyskirchen se conservan frescos del siglo XIII en el techo, algo único en la ciudad.',
     nombra: ['b:wd-Q4176', 'b:wd-Q564520', 'b:wd-Q323845'],
     hechos: [
-      { dato: 'La catedral, Patrimonio Mundial de la UNESCO, tardó 632 años en completarse y se consagró en 1880', fuente: 'wikivoyage:en:Cologne' },
-      { dato: 'Groß St. Martin es una basílica románica de la ciudad vieja, fundada hacia el año 960 como monasterio benedictino', fuente: 'wikivoyage:en:Cologne' },
-      { dato: 'St. Maria in Lyskirchen es la más pequeña de las doce iglesias románicas de Colonia y conserva frescos del techo del siglo XIII, los únicos de su tipo que se salvaron casi intactos', fuente: 'wikivoyage:en:Cologne' },
+      { dato: 'La catedral, Patrimonio Mundial de la UNESCO, tardó 632 años en completarse; se terminó en 1880', fuente: 'wikivoyage:en:Cologne' },
+      { dato: 'Groß St. Martin es una basílica románica de la ciudad vieja, fundada hacia el año 960; el edificio actual es de los siglos XII y XIII', fuente: 'wikivoyage:en:Cologne' },
+      { dato: 'St. Maria in Lyskirchen es la más pequeña de las doce iglesias románicas de Colonia y conserva frescos del techo del siglo XIII, los únicos de su tipo que se conservan casi intactos en Colonia', fuente: 'wikivoyage:en:Cologne' },
     ],
     refs: ['Wikivoyage'],
   },
   {
     id: 'w-colonia-gereon-cecilia-georg-iglesias',
     nombre: 'Colonia: iglesias románicas, de St. Gereon a St. Georg',
-    wiki: 'Cologne Cathedral',
+    wiki: 'St. Gereon\'s Basilica, Cologne',
     anclas: ['b:wd-Q682188', 'b:wd-Q1389', 'b:wd-Q316362'],
     desde: 'St. Gereon', hasta: 'St. Georg',
     desc: 'El paseo une varias de las iglesias románicas de Colonia: sale de la basílica de St. Gereon, pasa por Santa Cecilia, que hoy alberga un museo, y termina en St. Georg, llamada la «Rávena del Rin».',

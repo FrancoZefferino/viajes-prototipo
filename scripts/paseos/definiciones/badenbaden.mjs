@@ -9,8 +9,8 @@ export default [
     nombre: 'Baden-Baden: de la Trinkhalle por la Lichtentaler Allee',
     wiki: 'Lichtentaler Allee',
     anclas: ['b:wd-osmw1391891551', 'osm:w7942741@0.851', 'osm:w7942740@0.229'],
-    desde: 'Trinkhalle', hasta: 'Lichtentaler Allee',
-    desc: 'El paseo sale de la Trinkhalle, en el Kurgarten, entra en la Lichtentaler Allee, el parque histórico junto al río Oos, pasa por el Museum Frieder Burda y sigue por la alameda hasta el otro extremo del parque.',
+    desde: 'Trinkhalle', hasta: 'Alameda, cerca de la Gönneranlage',
+    desc: 'El paseo sale de la Trinkhalle, en el Kurgarten, entra en la Lichtentaler Allee, el parque histórico junto al río Oos, pasa por el Museum Frieder Burda y sigue un tramo más por la alameda.',
     tip: 'El Museum Frieder Burda, en plena Lichtentaler Allee, muestra expresionismo alemán y obras de Gerhard Richter.',
     nombra: ['b:wd-osmw1391891551', 'b:wd-Q1479961'],
     hechos: [

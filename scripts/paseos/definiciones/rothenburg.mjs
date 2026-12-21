@@ -12,7 +12,7 @@ export default [
     desde: 'Iglesia de St. Jakob', hasta: 'Puente sobre el Tauber',
     desc: 'El paseo sale de la iglesia de St. Jakob, atraviesa el Marktplatz, la plaza del mercado, con el Rathaus, llega al Plönlein, la pequeña plaza entre dos torres, y sigue por la ladera hasta el puente sobre el río Tauber.',
     tip: 'En el Plönlein, desde el punto justo, se ven a la vez la Siebersturm y, más abajo, la Kobolzeller Tor.',
-    nombra: ['b:wd-Q880354', 'b:wd-Q41424928', 'b:wd-Q2396584'],
+    nombra: ['b:wd-Q880354', 'b:wd-Q60853341', 'b:wd-Q41424928', 'osm:n5119247921', 'b:wd-Q2396584'],
     hechos: [
       { dato: 'La iglesia de St. Jakob guarda una obra maestra del escultor Tilman Riemenschneider', fuente: 'wikivoyage:en:Rothenburg ob der Tauber' },
       { dato: 'La torre del Rathaus, del siglo XIII, ofrece la mejor vista de la zona y no tiene cimientos propios: se apoya sobre el gablete del edificio gótico', fuente: 'wikivoyage:en:Rothenburg ob der Tauber' },
