@@ -12,7 +12,7 @@ export default [
     wiki: 'Kunsthaus Graz',
     anclas: ['osm:w365664486@0.5', 'osm:w849040666@0.5', 'osm:w626196561@0.539', 'osm:w365344954@0.5', 'osm:w193687980@0.5', 'osm:w466111094@0.5', 'osm:w201040013@0.5', 'osm:w26240563@0.5'],
     desde: 'Kunsthaus Graz', hasta: 'Burg (Hofgasse)',
-    desc: 'Del arte contemporáneo a la Graz imperial: sale de la Kunsthaus, cruza el Mur hasta la Hauptplatz, sigue por la Herrengasse, con el Landeszeughaus, y por la Stempfergasse llega a la Glockenspielplatz, la catedral y el mausoleo de Fernando II, junto a la Burg.',
+    desc: 'Del museo de arte de la burbuja azul a la Graz imperial: sale de la Kunsthaus, cruza el Mur hasta la Hauptplatz, sigue por la Herrengasse, con el Landeszeughaus, y por la Stempfergasse llega a la Glockenspielplatz, la catedral y el mausoleo de Fernando II, junto a la Burg.',
     tip: 'En la Burg, no te pierdas la escalera de caracol doble.',
     nombra: ['b:wd-Q597137', 'b:wd-Q624710', 'osm:w365344954', 'b:wd-Q484911', 'osm:w193687980', 'osm:w466111094', 'b:wd-Q262563', 'b:wd-Q1736098', 'b:wd-Q874547'],
     hechos: [

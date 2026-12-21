@@ -1,5 +1,6 @@
 // Paseos a pie de Salzburgo (v58.24). Lo escribe una persona; el recorrido, los kilómetros y los minutos los calcula scripts/paseos/generar.mjs.
 // Cada ancla y cada lugar nombrado es un dato bajado (Belanco, Wikidata u OpenStreetMap); cada hecho dice de dónde sale.
+// Candidatos descartados: la fortaleza con la Nonnberg (el recorrido pide una ida y vuelta al espolón), la Hellbrunner Allee (hay un hueco de más de un kilómetro sin vías en lo bajado), Leopoldskron (sus caminos no tienen nombre) y la ribera del Salzach.
 export const CALLES = [];
 export const EXTRAS = [];
 
