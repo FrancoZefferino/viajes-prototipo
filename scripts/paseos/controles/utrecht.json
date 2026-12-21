@@ -1,0 +1,478 @@
+{
+ "ciudad": "utrecht",
+ "paseos": {
+  "w-utrecht-oudegracht": {
+   "anclas": [
+    {
+     "ref": "osm:w35383407@0.44",
+     "nombre": "Oudegracht",
+     "lat": 52.094978,
+     "lng": 5.116379,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w35383407@1",
+     "nombre": "Oudegracht",
+     "lat": 52.093454,
+     "lng": 5.116516,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w34882407@0.275",
+     "nombre": "Oudegracht",
+     "lat": 52.092459,
+     "lng": 5.116676,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w34882407@0.597",
+     "nombre": "Oudegracht",
+     "lat": 52.091608,
+     "lng": 5.117187,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w34882407@0.834",
+     "nombre": "Oudegracht",
+     "lat": 52.091525,
+     "lng": 5.1184,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w34882407@1",
+     "nombre": "Oudegracht",
+     "lat": 52.09159,
+     "lng": 5.11925,
+     "distM": 1.5
+    },
+    {
+     "ref": "osm:w7057260@0.5",
+     "nombre": "Choorstraat",
+     "lat": 52.090845,
+     "lng": 5.119914,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w7010423@0.5",
+     "nombre": "Lijnmarkt",
+     "lat": 52.089717,
+     "lng": 5.120455,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w7010666@0.993",
+     "nombre": "Oudegracht",
+     "lat": 52.088372,
+     "lng": 5.12124,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w37411189@0.307",
+     "nombre": "Oudegracht",
+     "lat": 52.086289,
+     "lng": 5.121921,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w37411189@0.488",
+     "nombre": "Oudegracht",
+     "lat": 52.085071,
+     "lng": 5.122369,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w1433617209",
+     "nombre": "Jacobibrug",
+     "lat": 52.094881,
+     "lng": 5.116435,
+     "distM": 3.4
+    },
+    {
+     "ref": "osm:w7010260",
+     "nombre": "Geertebrug",
+     "lat": 52.085062,
+     "lng": 5.122441,
+     "distM": 3.7
+    },
+    {
+     "ref": "osm:w34882407",
+     "nombre": "Oudegracht",
+     "lat": 52.09179,
+     "lng": 5.116786,
+     "distM": 3
+    },
+    {
+     "ref": "b:wd-Q1878995",
+     "nombre": "Jacobikerk",
+     "lat": 52.095,
+     "lng": 5.11528,
+     "distM": 75.3
+    },
+    {
+     "ref": "wd:Q2496077",
+     "nombre": "Winkel van Sinkel",
+     "lat": 52.09194,
+     "lng": 5.11861,
+     "distM": 43.7
+    },
+    {
+     "ref": "b:wd-Q2150534",
+     "nombre": "Buurkerk",
+     "lat": 52.09056,
+     "lng": 5.11917,
+     "distM": 56.8
+    },
+    {
+     "ref": "osm:w293157886",
+     "nombre": "Stadhuisbrug",
+     "lat": 52.091391,
+     "lng": 5.119715,
+     "distM": 5.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Oudegracht es un canal importante que cruza el centro de Utrecht",
+     "fuente": "wikivoyage:en:Utrecht"
+    },
+    {
+     "dato": "Muchos sótanos del Oudegracht están a nivel del agua; antes se usaban para almacenar y comerciar y hoy alojan restaurantes y bares",
+     "fuente": "wikivoyage:en:Utrecht"
+    },
+    {
+     "dato": "La Stadhuisbrug es quizá el puente más famoso del Oudegracht",
+     "fuente": "wikivoyage:en:Utrecht"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.348,
+    "puntos": 22,
+    "resumen": 9,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 1170,
+    "anclas": [
+     {
+      "ref": "osm:w35383407@0.44",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w35383407@1",
+      "distM": 0.9,
+      "km": 0.186
+     },
+     {
+      "ref": "osm:w34882407@0.275",
+      "distM": 0.1,
+      "km": 0.298
+     },
+     {
+      "ref": "osm:w34882407@0.597",
+      "distM": 0.4,
+      "km": 0.41
+     },
+     {
+      "ref": "osm:w34882407@0.834",
+      "distM": 0.8,
+      "km": 0.493
+     },
+     {
+      "ref": "osm:w34882407@1",
+      "distM": 1.5,
+      "km": 0.552
+     },
+     {
+      "ref": "osm:w7057260@0.5",
+      "distM": 0.4,
+      "km": 0.657
+     },
+     {
+      "ref": "osm:w7010423@0.5",
+      "distM": 0.6,
+      "km": 0.787
+     },
+     {
+      "ref": "osm:w7010666@0.993",
+      "distM": 1.1,
+      "km": 0.946
+     },
+     {
+      "ref": "osm:w37411189@0.307",
+      "distM": 0,
+      "km": 1.196
+     },
+     {
+      "ref": "osm:w37411189@0.488",
+      "distM": 0.1,
+      "km": 1.348
+     }
+    ],
+    "sepMaxKm": 0.235,
+    "rodeo": 1.099,
+    "nombrados": [
+     {
+      "ref": "osm:w1433617209",
+      "nombre": "Jacobibrug",
+      "distM": 3.4
+     },
+     {
+      "ref": "osm:w7010260",
+      "nombre": "Geertebrug",
+      "distM": 3.7
+     },
+     {
+      "ref": "osm:w34882407",
+      "nombre": "Oudegracht",
+      "distM": 3
+     },
+     {
+      "ref": "b:wd-Q1878995",
+      "nombre": "Jacobikerk",
+      "distM": 75.3
+     },
+     {
+      "ref": "wd:Q2496077",
+      "nombre": "Winkel van Sinkel",
+      "distM": 43.7
+     },
+     {
+      "ref": "b:wd-Q2150534",
+      "nombre": "Buurkerk",
+      "distM": 56.8
+     },
+     {
+      "ref": "osm:w293157886",
+      "nombre": "Stadhuisbrug",
+      "distM": 5.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.012
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "c042b977c74e18eec8e2c7633c9ab1fa82a7f01cabc73b93dd2eaafd3ee74b9f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/5.116379,52.094978;5.116516,52.093454;5.116676,52.092459;5.117187,52.091608;5.1184,52.091525;5.11925,52.09159;5.119914,52.090845;5.120455,52.089717;5.12124,52.088372;5.121921,52.086289;5.122369,52.085071?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:52:25.597Z",
+    "distanciaM": 1364.5
+   }
+  },
+  "w-utrecht-pieterskerk-domtoren-centraal-museum": {
+   "anclas": [
+    {
+     "ref": "osm:w7010355@1",
+     "nombre": "Pieterskerkhof",
+     "lat": 52.091505,
+     "lng": 5.124395,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w35380434@0",
+     "nombre": "Achter Sint Pieter",
+     "lat": 52.090424,
+     "lng": 5.123949,
+     "distM": 1.8
+    },
+    {
+     "ref": "osm:w33690949@0.5",
+     "nombre": "Achter de Dom",
+     "lat": 52.090586,
+     "lng": 5.123101,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w7010312@0.5",
+     "nombre": "Domplein",
+     "lat": 52.090367,
+     "lng": 5.121738,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w7010430@0.517",
+     "nombre": "Korte Nieuwstraat",
+     "lat": 52.089898,
+     "lng": 5.121989,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w7010419@0.693",
+     "nombre": "Lange Nieuwstraat",
+     "lat": 52.087161,
+     "lng": 5.123648,
+     "distM": 2
+    },
+    {
+     "ref": "osm:w373551063@0",
+     "nombre": "Nicolaaskerkhof",
+     "lat": 52.08341,
+     "lng": 5.125468,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2094317",
+     "nombre": "Pieterskerk",
+     "lat": 52.09139,
+     "lng": 5.12444,
+     "distM": 12.6
+    },
+    {
+     "ref": "osm:n1904356158",
+     "nombre": "Paushuize",
+     "lat": 52.090313,
+     "lng": 5.124194,
+     "distM": 18.4
+    },
+    {
+     "ref": "b:wd-Q936545",
+     "nombre": "Catedral de San Martín",
+     "lat": 52.09092,
+     "lng": 5.12223,
+     "distM": 38.5
+    },
+    {
+     "ref": "b:wd-Q3368242",
+     "nombre": "Domtoren",
+     "lat": 52.09061,
+     "lng": 5.12141,
+     "distM": 34.8
+    },
+    {
+     "ref": "b:wd-Q1954426",
+     "nombre": "Museum Catharijneconvent",
+     "lat": 52.08722,
+     "lng": 5.12417,
+     "distM": 37.5
+    },
+    {
+     "ref": "b:wd-Q260913",
+     "nombre": "Centraal Museum",
+     "lat": 52.08333,
+     "lng": 5.12583,
+     "distM": 19.3
+    },
+    {
+     "ref": "b:wd-Q2724638",
+     "nombre": "Domplein",
+     "lat": 52.09028,
+     "lng": 5.12167,
+     "distM": 7.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Paushuize lo hizo construir Adriano VI, nacido en Utrecht, el único papa neerlandés",
+     "fuente": "wikivoyage:en:Utrecht"
+    },
+    {
+     "dato": "El huracán de 1674 derrumbó la nave de la iglesia Dom, y por eso la Domtoren y la iglesia están separadas por la Domplein",
+     "fuente": "wikivoyage:en:Utrecht"
+    },
+    {
+     "dato": "El museo Catharijneconvent tiene una gran colección de objetos cristianos históricos",
+     "fuente": "wikivoyage:en:Utrecht"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.329,
+    "puntos": 16,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 898,
+    "anclas": [
+     {
+      "ref": "osm:w7010355@1",
+      "distM": 0.7,
+      "km": 0
+     },
+     {
+      "ref": "osm:w35380434@0",
+      "distM": 1.8,
+      "km": 0.189
+     },
+     {
+      "ref": "osm:w33690949@0.5",
+      "distM": 0.7,
+      "km": 0.305
+     },
+     {
+      "ref": "osm:w7010312@0.5",
+      "distM": 0.2,
+      "km": 0.438
+     },
+     {
+      "ref": "osm:w7010430@0.517",
+      "distM": 0.2,
+      "km": 0.494
+     },
+     {
+      "ref": "osm:w7010419@0.693",
+      "distM": 2,
+      "km": 0.817
+     },
+     {
+      "ref": "osm:w373551063@0",
+      "distM": 0.1,
+      "km": 1.329
+     }
+    ],
+    "sepMaxKm": 0.433,
+    "rodeo": 1.261,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2094317",
+      "nombre": "Pieterskerk",
+      "distM": 12.6
+     },
+     {
+      "ref": "osm:n1904356158",
+      "nombre": "Paushuize",
+      "distM": 18.4
+     },
+     {
+      "ref": "b:wd-Q936545",
+      "nombre": "Catedral de San Martín",
+      "distM": 38.5
+     },
+     {
+      "ref": "b:wd-Q3368242",
+      "nombre": "Domtoren",
+      "distM": 34.8
+     },
+     {
+      "ref": "b:wd-Q1954426",
+      "nombre": "Museum Catharijneconvent",
+      "distM": 37.5
+     },
+     {
+      "ref": "b:wd-Q260913",
+      "nombre": "Centraal Museum",
+      "distM": 19.3
+     },
+     {
+      "ref": "b:wd-Q2724638",
+      "nombre": "Domplein",
+      "distM": 7.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.004
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "8985d84d3f18cb8cd1bd08dae8f994b4996e317626eec50a4953b03b62a877b1",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/5.124395,52.091505;5.123949,52.090424;5.123101,52.090586;5.121738,52.090367;5.121989,52.089898;5.123648,52.087161;5.125468,52.08341?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:52:26.860Z",
+    "distanciaM": 1334.1
+   }
+  }
+ },
+ "descartados": {}
+}
