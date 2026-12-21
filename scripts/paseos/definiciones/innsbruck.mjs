@@ -15,7 +15,7 @@ export default [
     tip: 'Mirá las fachadas de la Herzog-Friedrich-Straße: la Helblinghaus, a pocos pasos del Tejado Dorado, tiene un estuco rococó que parece de pastelería.',
     nombra: ['b:wd-Q786507', 'b:wd-Q564625', 'b:wd-Q626388', 'b:wd-Q719616', 'b:wd-Q700208', 'b:wd-Q262306', 'b:wd-Q874662'],
     hechos: [
-      { dato: 'La Triumphpforte se levantó en 1765 para celebrar el casamiento del archiduque Leopoldo con la princesa española María Luisa', fuente: 'wikivoyage:en:Innsbruck' },
+      { dato: 'La Triumphpforte se levantó en 1765 para celebrar el casamiento del archiduque Leopoldo con la princesa española María Ludovica', fuente: 'wikivoyage:en:Innsbruck' },
       { dato: 'La Annasäule es una columna de mármol tirolés levantada en 1706 en memoria de la retirada de las tropas bávaras', fuente: 'wikivoyage:en:Innsbruck' },
       { dato: 'El Tejado Dorado, el edificio más famoso de la ciudad desde 1500, es un balcón gótico cuyo techo tiene 2657 tejas de cobre dorado; se hizo por la boda del emperador Maximiliano I con Bianca Maria Sforza', fuente: 'wikivoyage:en:Innsbruck' },
       { dato: 'La Hofkirche guarda el monumento funerario imperial más importante de Europa, el de Maximiliano I, con grandes figuras de bronce llamadas «Schwarze Mander»', fuente: 'wikivoyage:en:Innsbruck' },

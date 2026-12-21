@@ -1,0 +1,254 @@
+{
+ "ciudad": "zellamsee",
+ "paseos": {
+  "w-zellamsee-altstadt-esplanade": {
+   "anclas": [
+    {
+     "ref": "osm:w29873857@1",
+     "nombre": "Schloßplatz",
+     "lat": 47.323203,
+     "lng": 12.796686,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w51814298@0.5",
+     "nombre": "Schloßplatz",
+     "lat": 47.323005,
+     "lng": 12.797863,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w29873766@0.5",
+     "nombre": "Kirchengasse",
+     "lat": 47.323874,
+     "lng": 12.798426,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w29874595@0.5",
+     "nombre": "Seegasse",
+     "lat": 47.32405,
+     "lng": 12.799062,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w1280177233@0",
+     "nombre": "Esplanade",
+     "lat": 47.324098,
+     "lng": 12.800451,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w29874018@0",
+     "nombre": "Esplanade",
+     "lat": 47.325497,
+     "lng": 12.800079,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w174458247@0",
+     "nombre": "Esplanade",
+     "lat": 47.328159,
+     "lng": 12.796991,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2243219",
+     "nombre": "Schloss Rosenberg",
+     "lat": 47.3233,
+     "lng": 12.7964,
+     "distM": 24.5
+    },
+    {
+     "ref": "osm:w197267872",
+     "nombre": "Rosengarten",
+     "lat": 47.323155,
+     "lng": 12.796371,
+     "distM": 24.6
+    },
+    {
+     "ref": "osm:w51814298",
+     "nombre": "Schloßplatz",
+     "lat": 47.323005,
+     "lng": 12.797863,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w29874575",
+     "nombre": "Stadtplatz",
+     "lat": 47.323341,
+     "lng": 12.798094,
+     "distM": 16.4
+    },
+    {
+     "ref": "b:wd-Q17566011",
+     "nombre": "Stadtpfarrkirche zum Heiligen Hippolyt in Zell am See",
+     "lat": 47.32309,
+     "lng": 12.79847,
+     "distM": 16.8
+    },
+    {
+     "ref": "b:wd-Q15853081",
+     "nombre": "Vogtturm",
+     "lat": 47.32362,
+     "lng": 12.7979,
+     "distM": 36.8
+    },
+    {
+     "ref": "osm:w29874595",
+     "nombre": "Seegasse",
+     "lat": 47.32405,
+     "lng": 12.799062,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w29874018",
+     "nombre": "Esplanade",
+     "lat": 47.324845,
+     "lng": 12.800304,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w29873567",
+     "nombre": "Stadtpark",
+     "lat": 47.325351,
+     "lng": 12.80062,
+     "distM": 35.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Hacia el año 740 unos monjes fundaron en el Pinzgau una aldea llamada «Cella», palabra que alude a la celda de un monje en un monasterio",
+     "fuente": "wikivoyage:en:Zell am See"
+    },
+    {
+     "dato": "Schloss Rosenberg es un castillo histórico del centro de Zell am See",
+     "fuente": "osm:w197151595"
+    },
+    {
+     "dato": "En la torre del Vogtturm funciona un museo",
+     "fuente": "osm:n2580189904"
+    },
+    {
+     "dato": "La Stadtplatz es una plaza peatonal de adoquines",
+     "fuente": "osm:w29874575"
+    },
+    {
+     "dato": "La Stadtpfarrkirche zum Heiligen Hippolyt es la iglesia parroquial del casco antiguo de Zell am See",
+     "fuente": "wikidata:Q17566011"
+    },
+    {
+     "dato": "La Esplanade es un camino peatonal que sigue la orilla del lago",
+     "fuente": "osm:w29874018"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.943,
+    "puntos": 16,
+    "resumen": 9,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 549,
+    "anclas": [
+     {
+      "ref": "osm:w29873857@1",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w51814298@0.5",
+      "distM": 0.1,
+      "km": 0.109
+     },
+     {
+      "ref": "osm:w29873766@0.5",
+      "distM": 0.1,
+      "km": 0.234
+     },
+     {
+      "ref": "osm:w29874595@0.5",
+      "distM": 1.1,
+      "km": 0.301
+     },
+     {
+      "ref": "osm:w1280177233@0",
+      "distM": 0.2,
+      "km": 0.406
+     },
+     {
+      "ref": "osm:w29874018@0",
+      "distM": 1.3,
+      "km": 0.563
+     },
+     {
+      "ref": "osm:w174458247@0",
+      "distM": 0,
+      "km": 0.943
+     }
+    ],
+    "sepMaxKm": 0.375,
+    "rodeo": 1.012,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2243219",
+      "nombre": "Schloss Rosenberg",
+      "distM": 24.5
+     },
+     {
+      "ref": "osm:w197267872",
+      "nombre": "Rosengarten",
+      "distM": 24.6
+     },
+     {
+      "ref": "osm:w51814298",
+      "nombre": "Schloßplatz",
+      "distM": 0.1
+     },
+     {
+      "ref": "osm:w29874575",
+      "nombre": "Stadtplatz",
+      "distM": 16.4
+     },
+     {
+      "ref": "b:wd-Q17566011",
+      "nombre": "Stadtpfarrkirche zum Heiligen Hippolyt in Zell am See",
+      "distM": 16.8
+     },
+     {
+      "ref": "b:wd-Q15853081",
+      "nombre": "Vogtturm",
+      "distM": 36.8
+     },
+     {
+      "ref": "osm:w29874595",
+      "nombre": "Seegasse",
+      "distM": 1.1
+     },
+     {
+      "ref": "osm:w29874018",
+      "nombre": "Esplanade",
+      "distM": 0.9
+     },
+     {
+      "ref": "osm:w29873567",
+      "nombre": "Stadtpark",
+      "distM": 35.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "702f40b04bebd1aedf60d72fc272ddd4c2dcc27053d95b26f84c2de42e9917d6",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/12.796686,47.323203;12.797863,47.323005;12.798426,47.323874;12.799062,47.32405;12.800451,47.324098;12.800079,47.325497;12.796991,47.328159?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T01:11:39.791Z",
+    "distanciaM": 950.3
+   }
+  }
+ },
+ "descartados": {}
+}
