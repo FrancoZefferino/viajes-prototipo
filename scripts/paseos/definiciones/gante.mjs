@@ -3,6 +3,7 @@
 // Candidatos descartados: MSK, SMAK y el Citadelpark (con anclas dentro del parque la traza da vueltas por senderos sin nombre y el rodeo alcanza 1,7-2,1
 // veces la línea recta, por encima del máximo de 1,5; el paseo del Kouter cierra en la abadía, en el borde del parque); Gravensteen, Kraanlei y Sint-Jacobs
 // solos: 0,71 km, menos del mínimo de 0,8 km (se alargó hasta el Groot Begijnhof y se cerró en la Vrijdagmarkt).
+// Límite conocido del paseo 1: recorre el Graslei y vuelve por el Korenlei (orillas opuestas del Leie, unos 200 m por cada una); el control de retroceso no lo detecta (da 0 %). Ver LEEME 10.5.
 export const CALLES = [];
 export const EXTRAS = [];
 
@@ -13,14 +14,14 @@ export default [
     wiki: 'Graslei',
     anclas: ['osm:w936921582@0.5', 'osm:w781142751@0.5', 'osm:w105192347@0.5', 'osm:w169258549@0.5', 'osm:w357753252@0.5', 'osm:w179879865@0.5', 'osm:w143666230@0.85', 'osm:w143666230@0.1', 'osm:w727132727@0.5', 'osm:w47444152@0.5', 'osm:w121290169@0.5', 'osm:w25594262@0.5', 'osm:w234211222@0.5'],
     desde: 'Catedral de San Bavón', hasta: 'Gravensteen',
-    desc: 'Entre la catedral de San Bavón, que guarda el retablo del Cordero Místico, y el Gravensteen, el castillo de los condes, el paseo pasa por el campanario, que fue símbolo de la autonomía de la ciudad, por el ayuntamiento y por el Graslei y el Korenlei, el antiguo puerto medieval, frente al río Leie.',
+    desc: 'Entre la catedral de San Bavón, que guarda el retablo del Cordero Místico, y el Gravensteen, el castillo de los condes, el paseo pasa por el campanario, que fue símbolo de la autonomía de la ciudad, por el ayuntamiento, por el Graslei, el antiguo puerto medieval frente al río Leie, y por el Korenlei.',
     tip: 'El ayuntamiento combina dos estilos: su fachada sobre la Hoogpoort es gótica y la que da a la Botermarkt, renacentista.',
     nombra: ['b:wd-Q938154', 'b:wd-Q815443', 'b:wd-Q2084563', 'b:wd-Q2088410', 'b:wd-Q3481648', 'b:wd-Q1543972'],
     hechos: [
       { dato: 'La catedral de San Bavón guarda el retablo La adoración del Cordero Místico ("The Adoration of the Mystic Lamb")', fuente: 'wikivoyage:en:Ghent' },
       { dato: 'El campanario (Belfry) fue un símbolo de la autonomía de la ciudad ("The Belfry was a symbol of the city\'s autonomy")', fuente: 'wikivoyage:en:Ghent' },
       { dato: 'El ayuntamiento tiene una fachada gótica sobre la calle Hoogpoort y otra renacentista sobre la Botermarkt', fuente: 'wikivoyage:en:Ghent' },
-      { dato: 'El Graslei y el Korenlei son el antiguo puerto medieval, con muchos edificios históricos frente al río Leie ("The medieval harbour is a beautiful setting with many historic buildings", "fronting onto the river Leie"; la ficha dice "address=Graslei or Korenlei")', fuente: 'wikivoyage:en:Ghent' },
+      { dato: 'El Graslei es el antiguo puerto medieval, frente al río Leie ("The medieval harbour is a beautiful setting with many historic buildings", "fronting onto the river Leie"; la ficha se llama «Graslei»)', fuente: 'wikivoyage:en:Ghent' },
       { dato: 'El Gravensteen es también el castillo de los condes ("Het Gravensteen | alt=Castle of the Counts")', fuente: 'wikivoyage:en:Ghent' },
     ],
     refs: ['Wikivoyage'],

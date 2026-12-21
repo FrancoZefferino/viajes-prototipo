@@ -148,23 +148,23 @@
    ],
    "hechos": [
     {
-     "dato": "El campanario se levanta en el borde sur de la Grote Markt (\"on its southern edge is the city belfry\") y es uno de los monumentos más conocidos de la ciudad (\"one of the city's best known landmarks\")",
+     "dato": "El campanario se levanta en el borde sur de la Grote Markt (\"on its southern edge is the city belfry\")",
      "fuente": "wikivoyage:en:Bruges"
     },
     {
-     "dato": "La Basílica de la Santa Sangre, en la Burg, guarda una reliquia que se dice que es sangre de Jesús y tiene una capilla inferior de estilo románico",
+     "dato": "La Basílica de la Santa Sangre, en la Burg, guarda lo que se dice que es sangre de Jesús (\"a vial of blood that is said to be that of Jesus\")",
      "fuente": "wikivoyage:en:Bruges"
     },
     {
-     "dato": "El Museo Groeninge reúne obras de entre los siglos XIV y XX, sobre todo de pintores que vivieron y trabajaron en Brujas",
+     "dato": "El Museo Groeninge reúne obras sobre todo de pintores que vivieron y trabajaron en Brujas (\"focusing mainly on works by painters who lived and worked in Bruges\")",
      "fuente": "wikivoyage:en:Bruges"
     },
     {
-     "dato": "La Onze-Lieve-Vrouwekerk combina arquitectura románica y gótica y tiene las tumbas de Carlos el Temerario y de su hija María de Borgoña",
+     "dato": "La Onze-Lieve-Vrouwekerk (la iglesia de Nuestra Señora) tiene las tumbas de Carlos el Temerario y de su hija María de Borgoña (\"tombs of Charles the Bold and his daughter Mary of Burgundy\")",
      "fuente": "wikivoyage:en:Bruges"
     },
     {
-     "dato": "El Begijnhof, con casitas pintadas de blanco y plátanos, es un lugar tranquilo para caminar, y se desaconsejan los grupos (\"white painted small houses and fine plane trees, is a quiet place to walk; groups are discouraged\")",
+     "dato": "El Begijnhof es un lugar tranquilo para caminar, y se desaconsejan los grupos (\"is a quiet place to walk; groups are discouraged\")",
      "fuente": "wikivoyage:en:Bruges"
     }
    ],
@@ -375,11 +375,32 @@
      "distM": 9.5
     },
     {
+     "ref": "osm:w100771852",
+     "nombre": "Spiegelrei",
+     "lat": 51.21206,
+     "lng": 3.227219,
+     "distM": 2.6
+    },
+    {
+     "ref": "osm:w28262276",
+     "nombre": "Sint-Annarei",
+     "lat": 51.212171,
+     "lng": 3.230255,
+     "distM": 35.3
+    },
+    {
      "ref": "b:wd-Q240807",
      "nombre": "Jeruzalemkerk",
      "lat": 51.21222,
      "lng": 3.23444,
      "distM": 7.1
+    },
+    {
+     "ref": "osm:w146175087",
+     "nombre": "Kruisvest",
+     "lat": 51.213504,
+     "lng": 3.239018,
+     "distM": 1.9
     },
     {
      "ref": "wd:Q2789120",
@@ -402,15 +423,11 @@
      "fuente": "wikidata:Q2519486"
     },
     {
-     "dato": "Sint-Anna es una de las zonas tranquilas de Brujas donde se puede imaginar cómo era la vida a finales de la Edad Media",
-     "fuente": "wikivoyage:en:Bruges"
-    },
-    {
      "dato": "Quien busque tranquilidad puede explorar las callejuelas empedradas alejadas de las plazas principales (\"if you want some peace and quiet you should explore the many small cobbled streets away from the main squares\")",
      "fuente": "wikivoyage:en:Bruges"
     },
     {
-     "dato": "La Jeruzalemkerk es una iglesia singular, con una torre octogonal construida por los hermanos Adornes, comerciantes de origen italiano",
+     "dato": "La Jeruzalemkerk es una iglesia con una torre octogonal (\"a highly unusual church with octagonal tower\")",
      "fuente": "wikivoyage:en:Bruges"
     },
     {
@@ -491,9 +508,24 @@
       "distM": 9.5
      },
      {
+      "ref": "osm:w100771852",
+      "nombre": "Spiegelrei",
+      "distM": 2.6
+     },
+     {
+      "ref": "osm:w28262276",
+      "nombre": "Sint-Annarei",
+      "distM": 35.3
+     },
+     {
       "ref": "b:wd-Q240807",
       "nombre": "Jeruzalemkerk",
       "distM": 7.1
+     },
+     {
+      "ref": "osm:w146175087",
+      "nombre": "Kruisvest",
+      "distM": 1.9
      },
      {
       "ref": "wd:Q2789120",
