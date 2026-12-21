@@ -12,9 +12,9 @@ export default [
     wiki: 'New Cathedral, Linz',
     anclas: ['osm:w814252833@0.9', 'osm:w91882845@0.5', 'osm:w35900993@1', 'osm:w192390597@0.5', 'osm:w19829240@0.5', 'osm:w131567865@0.5', 'osm:w13957118@0.5', 'osm:w1106896323@0.5', 'osm:w19794716@0.5', 'osm:w4364434@0.5', 'osm:w1055826620@0.5', 'osm:w586104545@0.5'],
     desde: 'Martinskirche', hasta: 'Catedral nueva (Mariendom)',
-    desc: 'De la iglesia original más antigua de Austria a la más grande del país: pasa por la Martinskirche, el castillo, la Hofgasse y la Hauptplatz, con su Dreifaltigkeitssäule, sigue por la catedral vieja y la Herrenstraße y llega a la catedral nueva.',
+    desc: 'De la iglesia original más antigua de Austria a la más grande del país: pasa por la Martinskirche, el castillo, la Hofgasse y la Hauptplatz, con su Dreifaltigkeitssäule, sigue por la catedral vieja y la Herrenstraße y termina cerca de la catedral nueva.',
     tip: 'En la catedral nueva fijate en las vidrieras: una de ellas, la Linzer Fenster, cuenta escenas de la historia de la ciudad.',
-    nombra: ['b:wd-Q1905704', 'b:wd-Q686508', 'b:wd-Q1257756', 'b:wd-Q437807', 'b:wd-Q257481'],
+    nombra: ['b:wd-Q1905704', 'b:wd-Q686508', 'b:wd-Q1257756', 'b:wd-Q437807', 'b:wd-Q257481', 'osm:w19829240', 'osm:w13957118', 'osm:w4364434'],
     hechos: [
       { dato: 'La Martinskirche se considera la iglesia original más antigua que se conserva en Austria: se documentó por primera vez en el año 799', fuente: 'wikivoyage:en:Linz' },
       { dato: 'El castillo de Linz se documentó por primera vez en el año 799 y el emperador Federico III lo reconstruyó por completo en 1477', fuente: 'wikivoyage:en:Linz' },

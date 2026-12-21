@@ -13,7 +13,7 @@ export default [
     desde: 'Triumphpforte', hasta: 'Hofgarten (Froschkönig)',
     desc: 'Del arco triunfal al parque imperial, por el eje del casco antiguo: sale de la Triumphpforte, recorre la Maria-Theresien-Straße hasta la Annasäule y la Spitalskirche, sigue por la Herzog-Friedrich-Straße hasta el Tejado Dorado y por la Hofgasse hasta la Hofkirche, y termina en el Hofgarten.',
     tip: 'Mirá las fachadas de la Herzog-Friedrich-Straße: la Helblinghaus, a pocos pasos del Tejado Dorado, tiene un estuco rococó que parece de pastelería.',
-    nombra: ['b:wd-Q786507', 'b:wd-Q564625', 'b:wd-Q626388', 'b:wd-Q719616', 'b:wd-Q700208', 'b:wd-Q262306', 'b:wd-Q874662'],
+    nombra: ['b:wd-Q786507', 'b:wd-Q564625', 'b:wd-Q626388', 'b:wd-Q719616', 'b:wd-Q700208', 'b:wd-Q262306', 'b:wd-Q874662', 'osm:w98325877', 'osm:w48359920', 'osm:w146625287'],
     hechos: [
       { dato: 'La Triumphpforte se levantó en 1765 para celebrar el casamiento del archiduque Leopoldo con la princesa española María Ludovica', fuente: 'wikivoyage:en:Innsbruck' },
       { dato: 'La Annasäule es una columna de mármol tirolés levantada en 1706 en memoria de la retirada de las tropas bávaras', fuente: 'wikivoyage:en:Innsbruck' },
@@ -32,7 +32,7 @@ export default [
     anclas: ['osm:w1428335367@0.2', 'osm:w4854999@0.5', 'osm:w844717523@0.5', 'osm:w46650746@0.5', 'osm:w1417183722@0.6', 'osm:w135860227@0.5', 'b:wd-Q1407602'],
     desde: 'Helblinghaus (Altstadt)', hasta: 'Schloss Weiherburg (Alpenzoo)',
     desc: 'Del casco antiguo al zoológico de los Alpes, por la otra orilla del río: sale cerca de la Helblinghaus, cruza el Inn por el Innbrücke, sigue por la Innstraße y toma la Weiherburggasse hasta el castillo de Weiherburg, junto al Alpenzoo.',
-    tip: 'Al cruzar el Inn por el Innbrücke, pensá que los romanos ya llamaban Oeni Pons, «puente sobre el Inn», a este paso del río.',
+    tip: 'Al cruzar el Inn por el Innbrücke, recordá que los romanos llamaban Oeni Pons, «puente sobre el Inn», al lugar donde hoy está Innsbruck.',
     nombra: ['b:wd-Q719616', 'osm:w4854999', 'osm:w844717523', 'osm:w1417183722', 'b:wd-Q1407602', 'b:wd-Q1319073'],
     hechos: [
       { dato: 'El Alpenzoo, a 727 metros de altitud, es el zoológico más alto de Europa y se especializa en animales alpinos: reúne unos 2000 animales de 150 especies', fuente: 'wikivoyage:en:Innsbruck' },

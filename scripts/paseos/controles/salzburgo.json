@@ -634,6 +634,10 @@
     {
      "dato": "En lo alto del Kapuzinerberg está el fortín Franziskischlössl, hoy un restaurante",
      "fuente": "wikivoyage:en:Salzburg"
+    },
+    {
+     "dato": "El Franziskischlössl figura como mirador (tourism=viewpoint)",
+     "fuente": "osm:n1575992395"
     }
    ],
    "valores": {

@@ -278,7 +278,7 @@ Los controles fijan estas decisiones de diseño. No son parámetros a ajustar po
 
 - **Lineal, de A a B.** No hay circuitos ni idas y vueltas: el motor trata un paseo como un tramo con principio y final, y lo encadena
   con lo que hay cerca de cada punta. Un mirador o un muelle sin salida va como principio o como final, no en el medio.
-- **Entre 0,8 y 5,5 km.** Los 53 publicados van de 0,93 a 4,81 km (mediana 1,6 km). Un recorrido más largo se parte en dos paseos.
+- **Entre 0,8 y 5,5 km.** Los 64 publicados van de 0,91 a 4,81 km (mediana 1,6 km). Un recorrido más largo se parte en dos paseos.
 - **Camina por donde se camina.** Las anclas van sobre calles peatonales, senderos, puentes y plazas (`osm:w…@fracción`), no en el
   centro de un edificio: un lugar de Belanco (`b:`) suele quedar a decenas de metros de la calle y da aviso o falla de distancia. Tampoco en
   el centro de una plaza: el servicio la alcanza por un ramal y vuelve (ida y vuelta de unos 70 m); la plaza se nombra, no se ancla
@@ -634,8 +634,10 @@ Esta sección alcanza para seguir el trabajo de paseos **sin la conversación an
   de ciudades de Italia bajadas para la v58.25, todavía sin definiciones.
 - **En curso:** la v58.25 (Italia), con su rama de trabajo. Franco decidió el 21/12/2026, en el chat, el orden de las próximas versiones:
   Italia, España, Francia y Alemania (todas las ciudades de cada país, incluidas las «de siempre» de esos países), una versión por país;
-  cada una se publica sola si todo da verde (regresión completa, claves, guarda y revisión independiente); si algo no da verde, ese país
-  queda en espera, se sigue con el siguiente y al final se le informa qué hay que hacer en cada uno.
+  y dio su OK en ese hilo para publicar cada una si todo da verde (regresión completa, claves, guarda y revisión independiente); si algo no
+  da verde, ese país queda en espera, se sigue con el siguiente y al final se le informa qué hay que hacer en cada uno. **Ese OK vale para
+  aquel hilo y esas versiones: un hilo nuevo no lo hereda y le pide a Franco, en el chat, el OK explícito antes de publicar cualquier versión
+  (regla 1 de `CLAUDE.md`).**
 - **El Proyecto de Claude** («APP para viajes») guarda los informes de cada versión y el diseño original. Según el cierre de la v58.22
   y el del hilo que escribió este documento, esos hilos no pudieron leerlo ni escribirlo, así que puede estar atrasado. Para paseos, lo que vale es este documento y el repositorio. Si un hilo
   nuevo tampoco puede leerlo, se le dice a Franco y se sigue.

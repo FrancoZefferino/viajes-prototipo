@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "New_Cathedral,_Linz",
     km: 1.59,
     visit: 40,
-    desc: "De la iglesia original más antigua de Austria a la más grande del país: pasa por la Martinskirche, el castillo, la Hofgasse y la Hauptplatz, con su Dreifaltigkeitssäule, sigue por la catedral vieja y la Herrenstraße y llega a la catedral nueva.",
+    desc: "De la iglesia original más antigua de Austria a la más grande del país: pasa por la Martinskirche, el castillo, la Hofgasse y la Hauptplatz, con su Dreifaltigkeitssäule, sigue por la catedral vieja y la Herrenstraße y termina cerca de la catedral nueva.",
     tip: "En la catedral nueva fijate en las vidrieras: una de ellas, la Linzer Fenster, cuenta escenas de la historia de la ciudad.",
     desde: "Martinskirche",
     hasta: "Catedral nueva (Mariendom)",

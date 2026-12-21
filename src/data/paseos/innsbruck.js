@@ -25,7 +25,7 @@ export const PASEOS = [
     km: 1.82,
     visit: 45,
     desc: "Del casco antiguo al zoológico de los Alpes, por la otra orilla del río: sale cerca de la Helblinghaus, cruza el Inn por el Innbrücke, sigue por la Innstraße y toma la Weiherburggasse hasta el castillo de Weiherburg, junto al Alpenzoo.",
-    tip: "Al cruzar el Inn por el Innbrücke, pensá que los romanos ya llamaban Oeni Pons, «puente sobre el Inn», a este paso del río.",
+    tip: "Al cruzar el Inn por el Innbrücke, recordá que los romanos llamaban Oeni Pons, «puente sobre el Inn», al lugar donde hoy está Innsbruck.",
     desde: "Helblinghaus (Altstadt)",
     hasta: "Schloss Weiherburg (Alpenzoo)",
     fuentes: ["Wikivoyage"],

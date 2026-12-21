@@ -123,6 +123,27 @@
      "lat": 48.30023,
      "lng": 14.28604,
      "distM": 85.2
+    },
+    {
+     "ref": "osm:w19829240",
+     "nombre": "Hofgasse",
+     "lat": 48.305878,
+     "lng": 14.283737,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w13957118",
+     "nombre": "Hauptplatz",
+     "lat": 48.305559,
+     "lng": 14.286854,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w4364434",
+     "nombre": "Herrenstraße",
+     "lat": 48.3029,
+     "lng": 14.286069,
+     "distM": 0.5
     }
    ],
    "hechos": [
@@ -252,6 +273,21 @@
       "ref": "b:wd-Q257481",
       "nombre": "Nueva Catedral de Linz",
       "distM": 85.2
+     },
+     {
+      "ref": "osm:w19829240",
+      "nombre": "Hofgasse",
+      "distM": 0.2
+     },
+     {
+      "ref": "osm:w13957118",
+      "nombre": "Hauptplatz",
+      "distM": 0.1
+     },
+     {
+      "ref": "osm:w4364434",
+      "nombre": "Herrenstraße",
+      "distM": 0.5
      }
     ],
     "solapes": [],

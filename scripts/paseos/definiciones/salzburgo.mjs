@@ -33,7 +33,7 @@ export default [
     anclas: ['osm:w114584724@0.5', 'osm:w777253890@0.5', 'osm:w38029084@0.5', 'osm:w37976325@0.5', 'osm:n3809979231', 'b:wd-Q1775271'],
     desde: 'Fortaleza de Hohensalzburg', hasta: 'Museum der Moderne (Mönchsberg)',
     desc: 'Por la cresta del Mönchsberg, el monte rocoso que domina el casco antiguo: sale de la fortaleza de Hohensalzburg, sigue por el Oskar-Kokoschka-Weg, pasa por el mirador de la Richterhöhe y por el Dr.-Ludwig-Prähauser-Weg hasta el Museum der Moderne, sobre el acantilado.',
-    tip: 'A lo largo del camino hay varios miradores: son buenos lugares para parar y mirar los techos del casco antiguo.',
+    tip: 'En la Richterhöhe hay un mirador: vale la pena detenerse y mirar la ciudad desde arriba.',
     nombra: ['b:wd-Q679292', 'osm:w37976325', 'osm:n3809979231', 'osm:w177378542', 'b:wd-Q1775271'],
     hechos: [
       { dato: 'El Mönchsberg es una montaña dentro de la ciudad de Salzburgo', fuente: 'wikidata:Q1329815' },
@@ -50,7 +50,7 @@ export default [
     wiki: 'Mirabell Palace',
     anclas: ['b:wd-Q250852', 'osm:w489519548', 'osm:w24411874@0.5', 'osm:w24661707@1', 'osm:w110562121@0.182', 'osm:w118514418@0.292', 'osm:w118514421@0.771', 'osm:w118514075@0.979', 'osm:w118514075@0.592', 'osm:w118514075@0.399', 'osm:w118514075@0.012', 'osm:n1575992395'],
     desde: 'Mirabellgarten', hasta: 'Franziskischlössl',
-    desc: 'Del barroco de Mirabell al bosque del Kapuzinerberg: sale de los jardines del palacio, cruza la Makartplatz y la Dreifaltigkeitsgasse hasta la Linzer Gasse, la calle peatonal de la orilla derecha, y sigue por el Stefan-Zweig-Weg hasta el mirador del Franziskischlössl.',
+    desc: 'Del palacio de Mirabell al bosque del Kapuzinerberg: sale de sus jardines, cruza la Makartplatz y la Dreifaltigkeitsgasse hasta la Linzer Gasse, la calle peatonal, y sigue por el Stefan-Zweig-Weg hasta el mirador del Franziskischlössl.',
     tip: 'En el Kapuzinerberg hay varios miradores a lo largo del camino: vale la pena parar en cada uno para ver la ciudad y los Alpes.',
     nombra: ['b:wd-Q250852', 'osm:w489519548', 'osm:w24411874', 'osm:w24661707', 'osm:w118514421', 'osm:n1575992395'],
     hechos: [
@@ -60,6 +60,7 @@ export default [
       { dato: 'Al Kapuzinerberg se entra por la Linzer Gasse, en la parte vieja de la ciudad', fuente: 'wikivoyage:en:Salzburg' },
       { dato: 'Hasta la cima hay varios caminos: una calle pavimentada sin tránsito o un sendero de bosque con escalones, con varios miradores en el trayecto', fuente: 'wikivoyage:en:Salzburg' },
       { dato: 'En lo alto del Kapuzinerberg está el fortín Franziskischlössl, hoy un restaurante', fuente: 'wikivoyage:en:Salzburg' },
+      { dato: 'El Franziskischlössl figura como mirador (tourism=viewpoint)', fuente: 'osm:n1575992395' },
     ],
     refs: ['Wikivoyage'],
   },
