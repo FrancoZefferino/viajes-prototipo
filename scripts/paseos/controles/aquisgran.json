@@ -1,0 +1,146 @@
+{
+ "ciudad": "aquisgran",
+ "paseos": {
+  "w-aquisgran-elisenbrunnen-dom-ponttor": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q1330672",
+     "nombre": "Elisenbrunnen",
+     "lat": 50.77417,
+     "lng": 6.08694,
+     "distM": 2.4
+    },
+    {
+     "ref": "b:wd-Q5908",
+     "nombre": "Catedral de Aquisgrán",
+     "lat": 50.77475,
+     "lng": 6.08392,
+     "distM": 14.8
+    },
+    {
+     "ref": "b:wd-Q153103",
+     "nombre": "Ponttor",
+     "lat": 50.78152,
+     "lng": 6.07832,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1330672",
+     "nombre": "Elisenbrunnen",
+     "lat": 50.77417,
+     "lng": 6.08694,
+     "distM": 2.4
+    },
+    {
+     "ref": "b:wd-Q830944",
+     "nombre": "Katschhof",
+     "lat": 50.77546,
+     "lng": 6.0838,
+     "distM": 17.5
+    },
+    {
+     "ref": "b:wd-Q5908",
+     "nombre": "Catedral de Aquisgrán",
+     "lat": 50.77475,
+     "lng": 6.08392,
+     "distM": 14.8
+    },
+    {
+     "ref": "b:wd-Q300747",
+     "nombre": "Ayuntamiento de Aquisgrán",
+     "lat": 50.77607,
+     "lng": 6.08378,
+     "distM": 30.3
+    },
+    {
+     "ref": "b:wd-Q153103",
+     "nombre": "Ponttor",
+     "lat": 50.78152,
+     "lng": 6.07832,
+     "distM": 0
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Elisenbrunnen se construyó en 1827 y da aguas termales, como corresponde a una ciudad balneario",
+     "fuente": "wikivoyage:en:Aachen"
+    },
+    {
+     "dato": "El Rathaus es el ayuntamiento medieval y todavía hoy el alcalde de Aquisgrán tiene allí su oficina",
+     "fuente": "wikivoyage:en:Aachen"
+    },
+    {
+     "dato": "La Ponttor es una de las puertas de la ciudad, del siglo XIV",
+     "fuente": "wikivoyage:en:Aachen"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.169,
+    "puntos": 26,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 1015,
+    "anclas": [
+     {
+      "ref": "b:wd-Q1330672",
+      "distM": 2.4,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q5908",
+      "distM": 14.8,
+      "km": 0.253
+     },
+     {
+      "ref": "b:wd-Q153103",
+      "distM": 0,
+      "km": 1.169
+     }
+    ],
+    "sepMaxKm": 0.846,
+    "rodeo": 1.141,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1330672",
+      "nombre": "Elisenbrunnen",
+      "distM": 2.4
+     },
+     {
+      "ref": "b:wd-Q830944",
+      "nombre": "Katschhof",
+      "distM": 17.5
+     },
+     {
+      "ref": "b:wd-Q5908",
+      "nombre": "Catedral de Aquisgrán",
+      "distM": 14.8
+     },
+     {
+      "ref": "b:wd-Q300747",
+      "nombre": "Ayuntamiento de Aquisgrán",
+      "distM": 30.3
+     },
+     {
+      "ref": "b:wd-Q153103",
+      "nombre": "Ponttor",
+      "distM": 0
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.019
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "26d659151f1a7dc7dabbcad798fc2a5a24d8fc4e2b77d0de1d6b4a3998b97aa9",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/6.08694,50.77417;6.08392,50.77475;6.07832,50.78152?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:47:05.886Z",
+    "distanciaM": 1190.9
+   }
+  }
+ },
+ "descartados": {}
+}

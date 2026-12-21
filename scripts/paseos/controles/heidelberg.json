@@ -1,0 +1,146 @@
+{
+ "ciudad": "heidelberg",
+ "paseos": {
+  "w-heidelberg-hauptstrasse-bismarckplatz-heiliggeist": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q866441",
+     "nombre": "Bismarckplatz",
+     "lat": 49.4094,
+     "lng": 8.69316,
+     "distM": 0.7
+    },
+    {
+     "ref": "b:wd-Q1169041",
+     "nombre": "Universitätsplatz",
+     "lat": 49.4108,
+     "lng": 8.70639,
+     "distM": 21.3
+    },
+    {
+     "ref": "b:wd-Q574702",
+     "nombre": "Iglesia del Espíritu Santo",
+     "lat": 49.41208,
+     "lng": 8.70975,
+     "distM": 8.8
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q866441",
+     "nombre": "Bismarckplatz",
+     "lat": 49.4094,
+     "lng": 8.69316,
+     "distM": 0.7
+    },
+    {
+     "ref": "b:wd-Q1169041",
+     "nombre": "Universitätsplatz",
+     "lat": 49.4108,
+     "lng": 8.70639,
+     "distM": 21.3
+    },
+    {
+     "ref": "b:wd-Q884093",
+     "nombre": "Jesuitenkirche",
+     "lat": 49.4111,
+     "lng": 8.70778,
+     "distM": 21.1
+    },
+    {
+     "ref": "b:wd-Q786016",
+     "nombre": "Marktplatz",
+     "lat": 49.4122,
+     "lng": 8.71028,
+     "distM": 44.3
+    },
+    {
+     "ref": "b:wd-Q574702",
+     "nombre": "Iglesia del Espíritu Santo",
+     "lat": 49.41208,
+     "lng": 8.70975,
+     "distM": 8.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Hauptstraße lleva de la Bismarckplatz a todo lo largo del casco antiguo y se la considera una de las calles peatonales comerciales más largas de Alemania",
+     "fuente": "wikivoyage:en:Heidelberg"
+    },
+    {
+     "dato": "La Heiliggeistkirche, la Iglesia del Espíritu Santo, es una entre muchas iglesias, pero la de historia más interesante",
+     "fuente": "wikivoyage:en:Heidelberg"
+    },
+    {
+     "dato": "La Jesuitenkirche se empezó a construir en 1712 en estilo barroco",
+     "fuente": "wikivoyage:en:Heidelberg"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.455,
+    "puntos": 17,
+    "resumen": 11,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1235,
+    "anclas": [
+     {
+      "ref": "b:wd-Q866441",
+      "distM": 0.7,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q1169041",
+      "distM": 21.3,
+      "km": 1.092
+     },
+     {
+      "ref": "b:wd-Q574702",
+      "distM": 8.8,
+      "km": 1.455
+     }
+    ],
+    "sepMaxKm": 0.971,
+    "rodeo": 1.291,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q866441",
+      "nombre": "Bismarckplatz",
+      "distM": 0.7
+     },
+     {
+      "ref": "b:wd-Q1169041",
+      "nombre": "Universitätsplatz",
+      "distM": 21.3
+     },
+     {
+      "ref": "b:wd-Q884093",
+      "nombre": "Jesuitenkirche",
+      "distM": 21.1
+     },
+     {
+      "ref": "b:wd-Q786016",
+      "nombre": "Marktplatz",
+      "distM": 44.3
+     },
+     {
+      "ref": "b:wd-Q574702",
+      "nombre": "Iglesia del Espíritu Santo",
+      "distM": 8.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.024
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "f9d2f6e1e6e99fdc08ca3f9d394af320b8d9abb73238a573fe2f2ebde92f3b8d",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/8.69316,49.4094;8.70639,49.4108;8.70975,49.41208?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:46:43.973Z",
+    "distanciaM": 1490.9
+   }
+  }
+ },
+ "descartados": {}
+}

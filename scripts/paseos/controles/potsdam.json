@@ -1,0 +1,427 @@
+{
+ "ciudad": "potsdam",
+ "paseos": {
+  "w-potsdam-brandenburger-tor-nauener-tor-alter-markt": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q695045",
+     "nombre": "Puerta de Brandeburgo",
+     "lat": 52.3995,
+     "lng": 13.048,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w4778180@0.158",
+     "nombre": "Mittelstraße",
+     "lat": 52.402952,
+     "lng": 13.060138,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q438091",
+     "nombre": "Alter Markt",
+     "lat": 52.3958,
+     "lng": 13.0611,
+     "distM": 14.9
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q695045",
+     "nombre": "Puerta de Brandeburgo",
+     "lat": 52.3995,
+     "lng": 13.048,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-Q316058",
+     "nombre": "Nauener Tor",
+     "lat": 52.4035,
+     "lng": 13.0578,
+     "distM": 93.2
+    },
+    {
+     "ref": "wd:Q895599",
+     "nombre": "Holländisches Viertel",
+     "lat": 52.4028,
+     "lng": 13.0611,
+     "distM": 38.8
+    },
+    {
+     "ref": "b:wd-Q438091",
+     "nombre": "Alter Markt",
+     "lat": 52.3958,
+     "lng": 13.0611,
+     "distM": 14.9
+    },
+    {
+     "ref": "b:wd-Q527260",
+     "nombre": "Palacio de la Ciudad de Potsdam",
+     "lat": 52.39472,
+     "lng": 13.06056,
+     "distM": 136
+    },
+    {
+     "ref": "b:wd-Q573737",
+     "nombre": "Iglesia de San Nicolás",
+     "lat": 52.3963,
+     "lng": 13.0608,
+     "distM": 43.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Barrio Holandés lo construyó en el siglo XVIII el maestro de obras holandés Johann Boumann para atraer artesanos holandeses, y reúne 134 casas de ladrillo rojo en cuatro bloques",
+     "fuente": "wikivoyage:en:Potsdam"
+    },
+    {
+     "dato": "El Alter Markt es el centro histórico de Potsdam, con el Stadtschloss al lado y la Nikolaikirche en la plaza",
+     "fuente": "wikivoyage:en:Potsdam"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.028,
+    "puntos": 21,
+    "resumen": 12,
+    "minutos": 60,
+    "retroceso": 0,
+    "extremosM": 967,
+    "anclas": [
+     {
+      "ref": "b:wd-Q695045",
+      "distM": 0.5,
+      "km": 0.001
+     },
+     {
+      "ref": "osm:w4778180@0.158",
+      "distM": 0.2,
+      "km": 1.035
+     },
+     {
+      "ref": "b:wd-Q438091",
+      "distM": 14.9,
+      "km": 2.028
+     }
+    ],
+    "sepMaxKm": 0.909,
+    "rodeo": 1.252,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q695045",
+      "nombre": "Puerta de Brandeburgo",
+      "distM": 0.5
+     },
+     {
+      "ref": "b:wd-Q316058",
+      "nombre": "Nauener Tor",
+      "distM": 93.2
+     },
+     {
+      "ref": "wd:Q895599",
+      "nombre": "Holländisches Viertel",
+      "distM": 38.8
+     },
+     {
+      "ref": "b:wd-Q438091",
+      "nombre": "Alter Markt",
+      "distM": 14.9
+     },
+     {
+      "ref": "b:wd-Q527260",
+      "nombre": "Palacio de la Ciudad de Potsdam",
+      "distM": 136
+     },
+     {
+      "ref": "b:wd-Q573737",
+      "nombre": "Iglesia de San Nicolás",
+      "distM": 43.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [
+    "lugar nombrado «Palacio de la Ciudad de Potsdam» (b:wd-Q527260): queda a 136 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "bb9812c19342e18c1346349a6fbcc0244b7f9f7f137cbaa6a68da0e188063dd6",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/13.048,52.3995;13.060138,52.402952;13.0611,52.3958?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:46:56.130Z",
+    "distanciaM": 2047.6
+   }
+  },
+  "w-potsdam-alexandrowka-marmorpalais-cecilienhof": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q622264",
+     "nombre": "Russische Kolonie Alexandrowka",
+     "lat": 52.41056,
+     "lng": 13.05694,
+     "distM": 1.8
+    },
+    {
+     "ref": "b:wd-Q573662",
+     "nombre": "Palacio de mármol",
+     "lat": 52.41267,
+     "lng": 13.06975,
+     "distM": 11.3
+    },
+    {
+     "ref": "b:wd-Q321783",
+     "nombre": "Palacio Cecilienhof",
+     "lat": 52.41917,
+     "lng": 13.07083,
+     "distM": 3.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q622264",
+     "nombre": "Russische Kolonie Alexandrowka",
+     "lat": 52.41056,
+     "lng": 13.05694,
+     "distM": 1.8
+    },
+    {
+     "ref": "b:wd-Q314807",
+     "nombre": "Neuer Garten Potsdam",
+     "lat": 52.41556,
+     "lng": 13.06944,
+     "distM": 90.4
+    },
+    {
+     "ref": "b:wd-Q573662",
+     "nombre": "Palacio de mármol",
+     "lat": 52.41267,
+     "lng": 13.06975,
+     "distM": 11.3
+    },
+    {
+     "ref": "b:wd-Q321783",
+     "nombre": "Palacio Cecilienhof",
+     "lat": 52.41917,
+     "lng": 13.07083,
+     "distM": 3.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Alexandrowka reúne casas de estilo ruso construidas para inmigrantes rusos",
+     "fuente": "wikivoyage:en:Potsdam"
+    },
+    {
+     "dato": "El Neuer Garten se creó en 1787 por Federico Guillermo II, en contraste con el parque barroco de Sanssouci, y alberga el Marmorpalais y el Cecilienhof",
+     "fuente": "wikivoyage:en:Potsdam"
+    },
+    {
+     "dato": "En el Neuer Garten se reunieron Attlee, Stalin y Truman para la Conferencia de Potsdam, al final de la Segunda Guerra Mundial",
+     "fuente": "wikivoyage:en:Potsdam"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.981,
+    "puntos": 32,
+    "resumen": 12,
+    "minutos": 60,
+    "retroceso": 0,
+    "extremosM": 1341,
+    "anclas": [
+     {
+      "ref": "b:wd-Q622264",
+      "distM": 1.8,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q573662",
+      "distM": 11.3,
+      "km": 1.145
+     },
+     {
+      "ref": "b:wd-Q321783",
+      "distM": 3.6,
+      "km": 1.981
+     }
+    ],
+    "sepMaxKm": 0.901,
+    "rodeo": 1.271,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q622264",
+      "nombre": "Russische Kolonie Alexandrowka",
+      "distM": 1.8
+     },
+     {
+      "ref": "b:wd-Q314807",
+      "nombre": "Neuer Garten Potsdam",
+      "distM": 90.4
+     },
+     {
+      "ref": "b:wd-Q573662",
+      "nombre": "Palacio de mármol",
+      "distM": 11.3
+     },
+     {
+      "ref": "b:wd-Q321783",
+      "nombre": "Palacio Cecilienhof",
+      "distM": 3.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.011
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "67a654cb26eac5c248e92d08e48dd4f05e25eae58364419581276a3f99a813cf",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/13.05694,52.41056;13.06975,52.41267;13.07083,52.41917?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:46:57.326Z",
+    "distanciaM": 2003.1
+   }
+  },
+  "w-potsdam-friedenskirche-sanssouci-neues-palais": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q819742",
+     "nombre": "Friedenskirche",
+     "lat": 52.40097,
+     "lng": 13.04341,
+     "distM": 0.7
+    },
+    {
+     "ref": "b:wd-Q151330",
+     "nombre": "Palacio de Sanssouci",
+     "lat": 52.4042,
+     "lng": 13.0385,
+     "distM": 4.1
+    },
+    {
+     "ref": "b:wd-Q677478",
+     "nombre": "Palacio de la Orangerie",
+     "lat": 52.405,
+     "lng": 13.0296,
+     "distM": 1
+    },
+    {
+     "ref": "b:wd-Q677383",
+     "nombre": "Nuevo Palacio de Potsdam",
+     "lat": 52.4013,
+     "lng": 13.01603,
+     "distM": 17.7
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q819742",
+     "nombre": "Friedenskirche",
+     "lat": 52.40097,
+     "lng": 13.04341,
+     "distM": 0.7
+    },
+    {
+     "ref": "b:wd-Q151330",
+     "nombre": "Palacio de Sanssouci",
+     "lat": 52.4042,
+     "lng": 13.0385,
+     "distM": 4.1
+    },
+    {
+     "ref": "b:wd-Q677478",
+     "nombre": "Palacio de la Orangerie",
+     "lat": 52.405,
+     "lng": 13.0296,
+     "distM": 1
+    },
+    {
+     "ref": "b:wd-Q677383",
+     "nombre": "Nuevo Palacio de Potsdam",
+     "lat": 52.4013,
+     "lng": 13.01603,
+     "distM": 17.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El parque de Sanssouci está en la lista del Patrimonio Mundial de la UNESCO, junto con sus edificios, como el palacio de Sanssouci y el Neues Palais",
+     "fuente": "wikivoyage:en:Potsdam"
+    },
+    {
+     "dato": "El palacio de Sanssouci es un palacio rococó con interiores muy decorados",
+     "fuente": "wikivoyage:en:Potsdam"
+    },
+    {
+     "dato": "Una de las salas más notables del Neues Palais es el Konzertsaal, la sala de conciertos, de decoración rococó",
+     "fuente": "wikivoyage:en:Potsdam"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.462,
+    "puntos": 39,
+    "resumen": 12,
+    "minutos": 75,
+    "retroceso": 0,
+    "extremosM": 1842,
+    "anclas": [
+     {
+      "ref": "b:wd-Q819742",
+      "distM": 0.7,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q151330",
+      "distM": 4.1,
+      "km": 0.651
+     },
+     {
+      "ref": "b:wd-Q677478",
+      "distM": 1,
+      "km": 1.33
+     },
+     {
+      "ref": "b:wd-Q677383",
+      "distM": 17.7,
+      "km": 2.462
+     }
+    ],
+    "sepMaxKm": 1.008,
+    "rodeo": 1.332,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q819742",
+      "nombre": "Friedenskirche",
+      "distM": 0.7
+     },
+     {
+      "ref": "b:wd-Q151330",
+      "nombre": "Palacio de Sanssouci",
+      "distM": 4.1
+     },
+     {
+      "ref": "b:wd-Q677478",
+      "nombre": "Palacio de la Orangerie",
+      "distM": 1
+     },
+     {
+      "ref": "b:wd-Q677383",
+      "nombre": "Nuevo Palacio de Potsdam",
+      "distM": 17.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.012
+   },
+   "avisos": [
+    "rodeo: entre «Friedenskirche» y «Palacio de Sanssouci» el recorrido mide 1,33 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "anclas: «Palacio de la Orangerie» y «Nuevo Palacio de Potsdam» se separan 1,01 km en línea recta (máximo 1,2)"
+   ],
+   "ruta": {
+    "sha256": "0485018fa95396be64c40ce29e9d2dc6e3e6590a2717c2f6883599dd043a59f0",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/13.04341,52.40097;13.0385,52.4042;13.0296,52.405;13.01603,52.4013?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:46:58.528Z",
+    "distanciaM": 2492.7
+   }
+  }
+ },
+ "descartados": {}
+}

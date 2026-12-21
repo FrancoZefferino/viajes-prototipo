@@ -484,6 +484,27 @@ export const WV_TITULOS = {
   nantes: { es: ['Nantes'], en: ['Nantes'] },
   lille: { es: ['Lille'], en: ['Lille'] },
   montpellier: { es: ['Montpellier'], en: ['Montpellier'] },
+  // v58.28 · Alemania (los títulos que no existen se saltean y quedan anotados en la salida de la etapa)
+  hamburgo: { es: ['Hamburgo'], en: ['Hamburg'] },
+  colonia: { es: ['Colonia'], en: ['Cologne'] },
+  nuremberg: { es: ['Núremberg'], en: ['Nuremberg'] },
+  heidelberg: { es: ['Heidelberg'], en: ['Heidelberg'] },
+  dresde: { es: ['Dresde'], en: ['Dresden'] },
+  francfort: { es: ['Fráncfort del Meno'], en: ['Frankfurt'] },
+  dusseldorf: { es: ['Düsseldorf'], en: ['Düsseldorf'] },
+  stuttgart: { es: ['Stuttgart'], en: ['Stuttgart'] },
+  bremen: { es: ['Bremen'], en: ['Bremen'] },
+  leipzig: { es: ['Leipzig'], en: ['Leipzig'] },
+  rothenburg: { es: ['Rothenburg ob der Tauber'], en: ['Rothenburg ob der Tauber'] },
+  lubeck: { es: ['Lübeck'], en: ['Lübeck'] },
+  potsdam: { es: ['Potsdam'], en: ['Potsdam'] },
+  friburgo: { es: ['Friburgo de Brisgovia'], en: ['Freiburg'] },
+  bamberg: { es: ['Bamberg'], en: ['Bamberg'] },
+  ratisbona: { es: ['Ratisbona'], en: ['Regensburg'] },
+  wurzburgo: { es: ['Wurzburgo'], en: ['Würzburg'] },
+  aquisgran: { es: ['Aquisgrán'], en: ['Aachen'] },
+  treveris: { es: ['Tréveris'], en: ['Trier'] },
+  badenbaden: { es: ['Baden-Baden'], en: ['Baden-Baden'] },
 };
 export function urlWikivoyage(idioma, titulo) {
   if (idioma !== 'es' && idioma !== 'en') throw new Error('Wikivoyage: solo en español (es) o en inglés (en)');

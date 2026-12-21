@@ -1,0 +1,276 @@
+{
+ "ciudad": "treveris",
+ "paseos": {
+  "w-treveris-porta-nigra-catedral-aula-palatina": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q152339",
+     "nombre": "Porta Nigra",
+     "lat": 49.75972,
+     "lng": 6.64389,
+     "distM": 1.8
+    },
+    {
+     "ref": "b:wd-Q5920",
+     "nombre": "Catedral de Tréveris",
+     "lat": 49.75611,
+     "lng": 6.64306,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q686773",
+     "nombre": "Basílica de Constantino de Tréveris",
+     "lat": 49.75333,
+     "lng": 6.64333,
+     "distM": 15.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q152339",
+     "nombre": "Porta Nigra",
+     "lat": 49.75972,
+     "lng": 6.64389,
+     "distM": 1.8
+    },
+    {
+     "ref": "b:wd-Q897212",
+     "nombre": "Hauptmarkt",
+     "lat": 49.7567,
+     "lng": 6.64111,
+     "distM": 29.5
+    },
+    {
+     "ref": "b:wd-Q5920",
+     "nombre": "Catedral de Tréveris",
+     "lat": 49.75611,
+     "lng": 6.64306,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q530208",
+     "nombre": "Iglesia de Nuestra Señora de Tréveris",
+     "lat": 49.7558,
+     "lng": 6.64306,
+     "distM": 23.3
+    },
+    {
+     "ref": "b:wd-Q686773",
+     "nombre": "Basílica de Constantino de Tréveris",
+     "lat": 49.75333,
+     "lng": 6.64333,
+     "distM": 15.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Porta Nigra se construyó a fines del siglo II y es la puerta romana más grande que sigue en pie al norte de los Alpes",
+     "fuente": "wikivoyage:en:Trier"
+    },
+    {
+     "dato": "La catedral incorpora parte de una iglesia construida por el emperador Constantino y guarda la reliquia de la Santa Túnica",
+     "fuente": "wikivoyage:en:Trier"
+    },
+    {
+     "dato": "La Liebfrauenkirche es uno de los primeros edificios góticos de Alemania",
+     "fuente": "wikivoyage:en:Trier"
+    },
+    {
+     "dato": "La Aula Palatina es la basílica del palacio romano que mandó construir el emperador Constantino a comienzos del siglo IV",
+     "fuente": "wikivoyage:en:Trier"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.947,
+    "puntos": 21,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 718,
+    "anclas": [
+     {
+      "ref": "b:wd-Q152339",
+      "distM": 1.8,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q5920",
+      "distM": 0,
+      "km": 0.527
+     },
+     {
+      "ref": "b:wd-Q686773",
+      "distM": 15.4,
+      "km": 0.947
+     }
+    ],
+    "sepMaxKm": 0.404,
+    "rodeo": 1.363,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q152339",
+      "nombre": "Porta Nigra",
+      "distM": 1.8
+     },
+     {
+      "ref": "b:wd-Q897212",
+      "nombre": "Hauptmarkt",
+      "distM": 29.5
+     },
+     {
+      "ref": "b:wd-Q5920",
+      "nombre": "Catedral de Tréveris",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q530208",
+      "nombre": "Iglesia de Nuestra Señora de Tréveris",
+      "distM": 23.3
+     },
+     {
+      "ref": "b:wd-Q686773",
+      "nombre": "Basílica de Constantino de Tréveris",
+      "distM": 15.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.021
+   },
+   "avisos": [
+    "rodeo: entre «Porta Nigra» y «Catedral de Tréveris» el recorrido mide 1,30 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Catedral de Tréveris» y «Basílica de Constantino de Tréveris» el recorrido mide 1,36 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "a512cda20c3f9cd8c415b112f554e07a0e99c07ea37ba1166aac685d5f7e6eec",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/6.64389,49.75972;6.64306,49.75611;6.64333,49.75333?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:47:07.094Z",
+    "distanciaM": 966.9
+   }
+  },
+  "w-treveris-barbarathermen-karl-marx-haus-landesmuseum": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q807733",
+     "nombre": "Termas de Bárbara",
+     "lat": 49.75,
+     "lng": 6.63028,
+     "distM": 14.8
+    },
+    {
+     "ref": "b:wd-Q463748",
+     "nombre": "Casa de Karl Marx",
+     "lat": 49.75389,
+     "lng": 6.63556,
+     "distM": 13.9
+    },
+    {
+     "ref": "b:wd-Q885326",
+     "nombre": "Museo regional renano Tréveris",
+     "lat": 49.7518,
+     "lng": 6.6445,
+     "distM": 14.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q807733",
+     "nombre": "Termas de Bárbara",
+     "lat": 49.75,
+     "lng": 6.63028,
+     "distM": 14.8
+    },
+    {
+     "ref": "b:wd-Q463748",
+     "nombre": "Casa de Karl Marx",
+     "lat": 49.75389,
+     "lng": 6.63556,
+     "distM": 13.9
+    },
+    {
+     "ref": "b:wd-Q885326",
+     "nombre": "Museo regional renano Tréveris",
+     "lat": 49.7518,
+     "lng": 6.6445,
+     "distM": 14.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Rheinisches Landesmuseum es uno de los museos arqueológicos más importantes de Alemania",
+     "fuente": "wikivoyage:en:Trier"
+    },
+    {
+     "dato": "Las Barbarathermen son las grandes ruinas de unas termas romanas",
+     "fuente": "wikivoyage:en:Trier"
+    },
+    {
+     "dato": "En la Karl-Marx-Haus nació Karl Marx, en 1818, y hoy tiene un museo sobre Marx y el marxismo",
+     "fuente": "wikivoyage:en:Trier"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.553,
+    "puntos": 40,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1054,
+    "anclas": [
+     {
+      "ref": "b:wd-Q807733",
+      "distM": 14.8,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q463748",
+      "distM": 13.9,
+      "km": 0.623
+     },
+     {
+      "ref": "b:wd-Q885326",
+      "distM": 14.5,
+      "km": 1.553
+     }
+    ],
+    "sepMaxKm": 0.683,
+    "rodeo": 1.36,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q807733",
+      "nombre": "Termas de Bárbara",
+      "distM": 14.8
+     },
+     {
+      "ref": "b:wd-Q463748",
+      "nombre": "Casa de Karl Marx",
+      "distM": 13.9
+     },
+     {
+      "ref": "b:wd-Q885326",
+      "nombre": "Museo regional renano Tréveris",
+      "distM": 14.5
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-treveris-porta-nigra-catedral-aula-palatina",
+      "parte": 0.158
+     }
+    ],
+    "rutaDif": 0.014
+   },
+   "avisos": [
+    "rodeo: entre «Casa de Karl Marx» y «Museo regional renano Tréveris» el recorrido mide 1,36 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "8b612b6afcbc634d045d7d469b3c16d8f6097482277328f5b16ab9aa10e2e6b0",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/6.63028,49.75;6.63556,49.75389;6.6445,49.7518?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:47:08.293Z",
+    "distanciaM": 1575.4
+   }
+  }
+ },
+ "descartados": {}
+}

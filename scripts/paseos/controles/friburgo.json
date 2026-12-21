@@ -1,0 +1,152 @@
+{
+ "ciudad": "friburgo",
+ "paseos": {
+  "w-friburgo-schwabentor-munster-colombischloessle": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q2252613",
+     "nombre": "Schwabentor",
+     "lat": 47.99278,
+     "lng": 7.85417,
+     "distM": 3.6
+    },
+    {
+     "ref": "b:wd-Q250212",
+     "nombre": "Catedral de Friburgo de Brisgovia",
+     "lat": 47.99556,
+     "lng": 7.85222,
+     "distM": 8.5
+    },
+    {
+     "ref": "b:wd-Q328965",
+     "nombre": "Martinstor",
+     "lat": 47.99361,
+     "lng": 7.84889,
+     "distM": 1.5
+    },
+    {
+     "ref": "b:wd-Q329255",
+     "nombre": "Museo arqueológico Castillete de Colombi",
+     "lat": 47.99778,
+     "lng": 7.84611,
+     "distM": 8.7
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2252613",
+     "nombre": "Schwabentor",
+     "lat": 47.99278,
+     "lng": 7.85417,
+     "distM": 3.6
+    },
+    {
+     "ref": "b:wd-Q250212",
+     "nombre": "Catedral de Friburgo de Brisgovia",
+     "lat": 47.99556,
+     "lng": 7.85222,
+     "distM": 8.5
+    },
+    {
+     "ref": "b:wd-Q328965",
+     "nombre": "Martinstor",
+     "lat": 47.99361,
+     "lng": 7.84889,
+     "distM": 1.5
+    },
+    {
+     "ref": "b:wd-Q329255",
+     "nombre": "Museo arqueológico Castillete de Colombi",
+     "lat": 47.99778,
+     "lng": 7.84611,
+     "distM": 8.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Schwabentor es una de las dos puertas antiguas que quedan de la ciudad y está decorada con un gran cuadro pintado por Matthias Schwäri en 1572",
+     "fuente": "wikivoyage:en:Freiburg"
+    },
+    {
+     "dato": "El Münster es la mayor atracción de Friburgo y sus gárgolas merecen una mirada atenta",
+     "fuente": "wikivoyage:en:Freiburg"
+    },
+    {
+     "dato": "La Martinstor es la otra puerta antigua que se conserva de la ciudad",
+     "fuente": "wikivoyage:en:Freiburg"
+    },
+    {
+     "dato": "El Colombischlössle se construyó en 1861 y hoy muestra hallazgos arqueológicos de la región",
+     "fuente": "wikivoyage:en:Freiburg"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.498,
+    "puntos": 37,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0.013,
+    "extremosM": 830,
+    "anclas": [
+     {
+      "ref": "b:wd-Q2252613",
+      "distM": 3.6,
+      "km": 0.003
+     },
+     {
+      "ref": "b:wd-Q250212",
+      "distM": 8.5,
+      "km": 0.451
+     },
+     {
+      "ref": "b:wd-Q328965",
+      "distM": 1.5,
+      "km": 0.842
+     },
+     {
+      "ref": "b:wd-Q329255",
+      "distM": 8.7,
+      "km": 1.496
+     }
+    ],
+    "sepMaxKm": 0.505,
+    "rodeo": 1.319,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2252613",
+      "nombre": "Schwabentor",
+      "distM": 3.6
+     },
+     {
+      "ref": "b:wd-Q250212",
+      "nombre": "Catedral de Friburgo de Brisgovia",
+      "distM": 8.5
+     },
+     {
+      "ref": "b:wd-Q328965",
+      "nombre": "Martinstor",
+      "distM": 1.5
+     },
+     {
+      "ref": "b:wd-Q329255",
+      "nombre": "Museo arqueológico Castillete de Colombi",
+      "distM": 8.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.015
+   },
+   "avisos": [
+    "rodeo: entre «Schwabentor» y «Catedral de Friburgo de Brisgovia» el recorrido mide 1,32 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "94e709b6591813922974e8da2da482ff11ffda82b7290a752d18641934c05fd1",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/7.85417,47.99278;7.85222,47.99556;7.84889,47.99361;7.84611,47.99778?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:46:59.742Z",
+    "distanciaM": 1519.9
+   }
+  }
+ },
+ "descartados": {}
+}

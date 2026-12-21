@@ -1,0 +1,133 @@
+{
+ "ciudad": "francfort",
+ "paseos": {
+  "w-francfort-catedral-eiserner-steg-staedel": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q57341",
+     "nombre": "Catedral de Fráncfort del Meno",
+     "lat": 50.11056,
+     "lng": 8.685,
+     "distM": 1.1
+    },
+    {
+     "ref": "b:wd-Q1313525",
+     "nombre": "Eiserner Steg",
+     "lat": 50.1081,
+     "lng": 8.68212,
+     "distM": 0.9
+    },
+    {
+     "ref": "b:wd-Q163804",
+     "nombre": "Museo Städel",
+     "lat": 50.10322,
+     "lng": 8.67388,
+     "distM": 38.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q57341",
+     "nombre": "Catedral de Fráncfort del Meno",
+     "lat": 50.11056,
+     "lng": 8.685,
+     "distM": 1.1
+    },
+    {
+     "ref": "b:wd-Q436054",
+     "nombre": "Alte Nikolaikirche",
+     "lat": 50.11004,
+     "lng": 8.68244,
+     "distM": 13.4
+    },
+    {
+     "ref": "b:wd-Q1313525",
+     "nombre": "Eiserner Steg",
+     "lat": 50.1081,
+     "lng": 8.68212,
+     "distM": 0.9
+    },
+    {
+     "ref": "b:wd-Q163804",
+     "nombre": "Museo Städel",
+     "lat": 50.10322,
+     "lng": 8.67388,
+     "distM": 38.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La mayor parte del casco antiguo fue destruida en la Segunda Guerra Mundial, pero se restauraron con esmero edificios del Römerberg, como el ayuntamiento y la catedral de San Bartolomé, donde se coronó a los emperadores del Sacro Imperio",
+     "fuente": "wikivoyage:en:Frankfurt"
+    },
+    {
+     "dato": "Muchos museos se agrupan en ambas orillas del Meno, en el distrito llamado Museumsufer; Sachsenhausen, la orilla sur histórica, incluye los que están junto al río",
+     "fuente": "wikivoyage:en:Frankfurt"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.37,
+    "puntos": 14,
+    "resumen": 11,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 1135,
+    "anclas": [
+     {
+      "ref": "b:wd-Q57341",
+      "distM": 1.1,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q1313525",
+      "distM": 0.9,
+      "km": 0.486
+     },
+     {
+      "ref": "b:wd-Q163804",
+      "distM": 38.2,
+      "km": 1.368
+     }
+    ],
+    "sepMaxKm": 0.798,
+    "rodeo": 1.425,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q57341",
+      "nombre": "Catedral de Fráncfort del Meno",
+      "distM": 1.1
+     },
+     {
+      "ref": "b:wd-Q436054",
+      "nombre": "Alte Nikolaikirche",
+      "distM": 13.4
+     },
+     {
+      "ref": "b:wd-Q1313525",
+      "nombre": "Eiserner Steg",
+      "distM": 0.9
+     },
+     {
+      "ref": "b:wd-Q163804",
+      "nombre": "Museo Städel",
+      "distM": 38.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [
+    "rodeo: entre «Catedral de Fráncfort del Meno» y «Eiserner Steg» el recorrido mide 1,42 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "ancla «Museo Städel» (b:wd-Q163804): queda a 38 m de la traza (máximo 40)"
+   ],
+   "ruta": {
+    "sha256": "d3dc9f533885844cfb08f994c9d84ec40b0925f944c5984d8eaa02680837e74a",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/8.685,50.11056;8.68212,50.1081;8.67388,50.10322?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:46:46.406Z",
+    "distanciaM": 1382
+   }
+  }
+ },
+ "descartados": {}
+}
