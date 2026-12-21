@@ -1,0 +1,679 @@
+{
+ "ciudad": "ginebra",
+ "paseos": {
+  "w-ginebra-jet-deau-pont-mont-blanc": {
+   "anclas": [
+    {
+     "ref": "osm:w8029866@0.835",
+     "nombre": "Jetée du Jet-d'eau",
+     "lat": 46.207414,
+     "lng": 6.15603,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w239779684@1",
+     "nombre": "Jetée du Jet-d'eau",
+     "lat": 46.2059,
+     "lng": 6.157538,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w1349088583@0.005",
+     "nombre": "Quai du Général-Guisan",
+     "lat": 46.204036,
+     "lng": 6.150788,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w1348712866@0.5",
+     "nombre": "Pont du Mont-Blanc",
+     "lat": 46.205956,
+     "lng": 6.148655,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q1094083",
+     "nombre": "Monument Brunswick",
+     "lat": 46.20847,
+     "lng": 6.14894,
+     "distM": 5.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q684661",
+     "nombre": "Jet d'Eau",
+     "lat": 46.20739,
+     "lng": 6.1559,
+     "distM": 10.3
+    },
+    {
+     "ref": "osm:w80905699@0.721",
+     "nombre": "Promenade du Lac",
+     "lat": 46.204457,
+     "lng": 6.152756,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w1349088583@0.005",
+     "nombre": "Quai du Général-Guisan",
+     "lat": 46.204036,
+     "lng": 6.150788,
+     "distM": 0.6
+    },
+    {
+     "ref": "b:wd-Q926691",
+     "nombre": "Horloge fleurie de Genève",
+     "lat": 46.20419,
+     "lng": 6.15097,
+     "distM": 10.8
+    },
+    {
+     "ref": "b:wd-Q1083364",
+     "nombre": "Jardin Anglais",
+     "lat": 46.204,
+     "lng": 6.152,
+     "distM": 49.4
+    },
+    {
+     "ref": "b:wd-Q3397476",
+     "nombre": "Pont du Mont-Blanc",
+     "lat": 46.2059,
+     "lng": 6.1487,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q1094083",
+     "nombre": "Monument Brunswick",
+     "lat": 46.20847,
+     "lng": 6.14894,
+     "distM": 5.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Jet d'Eau es una fuente monumental que se levanta en el lago y es uno de los grandes símbolos de Ginebra",
+     "fuente": "wikivoyage:en:Geneva"
+    },
+    {
+     "dato": "Quien camina por el espigón que se acerca al Jet d'Eau se moja con el agua del chorro",
+     "fuente": "wikivoyage:en:Geneva"
+    },
+    {
+     "dato": "El Jardin Anglais está junto al lago, justo al otro lado del Pont du Mont-Blanc, en la mitad sur de la ciudad, y tiene un reloj decorado con flores en su borde sudoeste",
+     "fuente": "wikivoyage:en:Geneva"
+    },
+    {
+     "dato": "La Promenade du Lac es un camino peatonal asfaltado (highway=footway, surface=asphalt)",
+     "fuente": "osm:w80905699"
+    },
+    {
+     "dato": "El Quai du Général-Guisan está en la orilla sur del lago: el Hotel Metropole, en el Quai Général Guisan 34, figura en la orilla sur",
+     "fuente": "wikivoyage:en:Geneva"
+    },
+    {
+     "dato": "El Monument Brunswick es un mausoleo levantado para Carlos II, duque de Brunswick",
+     "fuente": "wikidata:Q1094083"
+    },
+    {
+     "dato": "El Pont du Mont-Blanc lleva a la mitad sur de la ciudad, donde está el Jardin Anglais",
+     "fuente": "wikivoyage:en:Geneva"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.561,
+    "puntos": 27,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 565,
+    "anclas": [
+     {
+      "ref": "osm:w8029866@0.835",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w239779684@1",
+      "distM": 0.5,
+      "km": 0.203
+     },
+     {
+      "ref": "osm:w1349088583@0.005",
+      "distM": 0.6,
+      "km": 0.881
+     },
+     {
+      "ref": "osm:w1348712866@0.5",
+      "distM": 0.3,
+      "km": 1.211
+     },
+     {
+      "ref": "b:wd-Q1094083",
+      "distM": 5.4,
+      "km": 1.557
+     }
+    ],
+    "sepMaxKm": 0.559,
+    "rodeo": 1.24,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q684661",
+      "nombre": "Jet d'Eau",
+      "distM": 10.3
+     },
+     {
+      "ref": "osm:w80905699@0.721",
+      "nombre": "Promenade du Lac",
+      "distM": 0.3
+     },
+     {
+      "ref": "osm:w1349088583@0.005",
+      "nombre": "Quai du Général-Guisan",
+      "distM": 0.6
+     },
+     {
+      "ref": "b:wd-Q926691",
+      "nombre": "Horloge fleurie de Genève",
+      "distM": 10.8
+     },
+     {
+      "ref": "b:wd-Q1083364",
+      "nombre": "Jardin Anglais",
+      "distM": 49.4
+     },
+     {
+      "ref": "b:wd-Q3397476",
+      "nombre": "Pont du Mont-Blanc",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-Q1094083",
+      "nombre": "Monument Brunswick",
+      "distM": 5.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "573dbdaf035e14704be573d1d37e0063a44ab6e4fb283c690455e39fbbdeb8e9",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/6.15603,46.207414;6.157538,46.2059;6.150788,46.204036;6.148655,46.205956;6.14894,46.20847?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:19:17.457Z",
+    "distanciaM": 1576.5
+   }
+  },
+  "w-ginebra-ciudad-vieja-catedral": {
+   "anclas": [
+    {
+     "ref": "osm:w1288077462@0.5",
+     "nombre": "Rue de la Croix-Rouge",
+     "lat": 46.201189,
+     "lng": 6.14418,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w807161326@0.589",
+     "nombre": "Rue de la Croix-Rouge",
+     "lat": 46.20049,
+     "lng": 6.145768,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w217374880@0.5",
+     "nombre": "Rue de la Croix-Rouge",
+     "lat": 46.1995,
+     "lng": 6.147369,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w5156315@0.5",
+     "nombre": "Rue Chausse-Coq",
+     "lat": 46.199644,
+     "lng": 6.148815,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w84095127@0.5",
+     "nombre": "Place du Bourg-de-Four",
+     "lat": 46.200479,
+     "lng": 6.149233,
+     "distM": 2.8
+    },
+    {
+     "ref": "osm:w5106515@0.5",
+     "nombre": "Rue Guillaume-Farel",
+     "lat": 46.200816,
+     "lng": 6.148691,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w77626011@0.3",
+     "nombre": "Rue de l'Hôtel-de-Ville",
+     "lat": 46.200653,
+     "lng": 6.147445,
+     "distM": 2.3
+    },
+    {
+     "ref": "osm:w48863286@0.5",
+     "nombre": "Grand-Rue",
+     "lat": 46.201541,
+     "lng": 6.146403,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w48916966@0.5",
+     "nombre": "Rue de la Tour-de-l'Ile",
+     "lat": 46.205093,
+     "lng": 6.143317,
+     "distM": 3.9
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q3390017",
+     "nombre": "Place Neuve",
+     "lat": 46.20122,
+     "lng": 6.1435,
+     "distM": 52.5
+    },
+    {
+     "ref": "b:wd-Q371872",
+     "nombre": "Monumento Internacional de la Reforma",
+     "lat": 46.20028,
+     "lng": 6.14556,
+     "distM": 28.6
+    },
+    {
+     "ref": "b:wd-Q7200245",
+     "nombre": "Place du Bourg-de-Four",
+     "lat": 46.20024,
+     "lng": 6.14922,
+     "distM": 3.5
+    },
+    {
+     "ref": "b:wd-Q666516",
+     "nombre": "Catedral de Ginebra",
+     "lat": 46.20111,
+     "lng": 6.14861,
+     "distM": 28.9
+    },
+    {
+     "ref": "osm:w77626011@0.3",
+     "nombre": "Rue de l'Hôtel-de-Ville",
+     "lat": 46.200653,
+     "lng": 6.147445,
+     "distM": 2.3
+    },
+    {
+     "ref": "osm:w5070229@0.641",
+     "nombre": "Grand-Rue",
+     "lat": 46.202061,
+     "lng": 6.145371,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q18030640",
+     "nombre": "Maison Tavel",
+     "lat": 46.20137,
+     "lng": 6.14713,
+     "distM": 28.5
+    },
+    {
+     "ref": "osm:w699026092",
+     "nombre": "Hôtel-de-Ville",
+     "lat": 46.201116,
+     "lng": 6.14665,
+     "distM": 17
+    },
+    {
+     "ref": "osm:w118832299",
+     "nombre": "Tour de l'Ile",
+     "lat": 46.204979,
+     "lng": 6.143237,
+     "distM": 4.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Parc des Bastions, al que se entra por la Place Neuve, guarda un gran muro, el Mur des Réformateurs, con figuras famosas de la Reforma",
+     "fuente": "wikivoyage:en:Geneva"
+    },
+    {
+     "dato": "La Place du Bourg-de-Four forma parte de la ciudad vieja",
+     "fuente": "wikivoyage:en:Geneva"
+    },
+    {
+     "dato": "La catedral de Saint-Pierre, la Catedral de Ginebra, está en el punto más alto de la ciudad vieja",
+     "fuente": "wikivoyage:en:Geneva"
+    },
+    {
+     "dato": "La Grand-Rue es una calle de prioridad peatonal con adoquines (living_street, sett en OpenStreetMap)",
+     "fuente": "osm:w5070229"
+    },
+    {
+     "dato": "La Maison Tavel está en la ciudad vieja, cerca del ayuntamiento y de la catedral, y presenta la historia de Ginebra",
+     "fuente": "wikivoyage:en:Geneva"
+    },
+    {
+     "dato": "El ayuntamiento tiene enfrente una pequeña plaza con cañones",
+     "fuente": "wikivoyage:en:Geneva"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.458,
+    "puntos": 26,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 436,
+    "anclas": [
+     {
+      "ref": "osm:w1288077462@0.5",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w807161326@0.589",
+      "distM": 0.3,
+      "km": 0.145
+     },
+     {
+      "ref": "osm:w217374880@0.5",
+      "distM": 0.1,
+      "km": 0.315
+     },
+     {
+      "ref": "osm:w5156315@0.5",
+      "distM": 0.1,
+      "km": 0.453
+     },
+     {
+      "ref": "osm:w84095127@0.5",
+      "distM": 2.8,
+      "km": 0.574
+     },
+     {
+      "ref": "osm:w5106515@0.5",
+      "distM": 0.3,
+      "km": 0.696
+     },
+     {
+      "ref": "osm:w77626011@0.3",
+      "distM": 2.3,
+      "km": 0.822
+     },
+     {
+      "ref": "osm:w48863286@0.5",
+      "distM": 1.7,
+      "km": 0.951
+     },
+     {
+      "ref": "osm:w48916966@0.5",
+      "distM": 3.9,
+      "km": 1.458
+     }
+    ],
+    "sepMaxKm": 0.459,
+    "rodeo": 1.105,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q3390017",
+      "nombre": "Place Neuve",
+      "distM": 52.5
+     },
+     {
+      "ref": "b:wd-Q371872",
+      "nombre": "Monumento Internacional de la Reforma",
+      "distM": 28.6
+     },
+     {
+      "ref": "b:wd-Q7200245",
+      "nombre": "Place du Bourg-de-Four",
+      "distM": 3.5
+     },
+     {
+      "ref": "b:wd-Q666516",
+      "nombre": "Catedral de Ginebra",
+      "distM": 28.9
+     },
+     {
+      "ref": "osm:w77626011@0.3",
+      "nombre": "Rue de l'Hôtel-de-Ville",
+      "distM": 2.3
+     },
+     {
+      "ref": "osm:w5070229@0.641",
+      "nombre": "Grand-Rue",
+      "distM": 0.1
+     },
+     {
+      "ref": "b:wd-Q18030640",
+      "nombre": "Maison Tavel",
+      "distM": 28.5
+     },
+     {
+      "ref": "osm:w699026092",
+      "nombre": "Hôtel-de-Ville",
+      "distM": 17
+     },
+     {
+      "ref": "osm:w118832299",
+      "nombre": "Tour de l'Ile",
+      "distM": 4.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "54c4dd3d5c43e77b5d0250b52fb3badf704e0c2725a67cd3fe8ea5201ba6ccf1",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/6.14418,46.201189;6.145768,46.20049;6.147369,46.1995;6.148815,46.199644;6.149233,46.200479;6.148691,46.200816;6.147445,46.200653;6.146403,46.201541;6.143317,46.205093?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:19:18.653Z",
+    "distanciaM": 1477.8
+   }
+  },
+  "w-ginebra-quai-wilson-perle-du-lac": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q1094083",
+     "nombre": "Monument Brunswick",
+     "lat": 46.20847,
+     "lng": 6.14894,
+     "distM": 5.2
+    },
+    {
+     "ref": "osm:w132738076@0.1",
+     "nombre": "Quai Wilson",
+     "lat": 46.212125,
+     "lng": 6.152954,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w132738076@0.67",
+     "nombre": "Quai Wilson",
+     "lat": 46.21496,
+     "lng": 6.152187,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w132738076@1",
+     "nombre": "Quai Wilson",
+     "lat": 46.216602,
+     "lng": 6.15175,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-Q1119058",
+     "nombre": "Parc de la Perle du Lac",
+     "lat": 46.22059,
+     "lng": 6.15241,
+     "distM": 0.8
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1094083",
+     "nombre": "Monument Brunswick",
+     "lat": 46.20847,
+     "lng": 6.14894,
+     "distM": 5.2
+    },
+    {
+     "ref": "osm:w274758833@0.671",
+     "nombre": "Quai du Mont-Blanc",
+     "lat": 46.211363,
+     "lng": 6.152632,
+     "distM": 10.4
+    },
+    {
+     "ref": "osm:w132738076@0.5",
+     "nombre": "Quai Wilson",
+     "lat": 46.214114,
+     "lng": 6.152416,
+     "distM": 0.7
+    },
+    {
+     "ref": "b:wd-Q2333715",
+     "nombre": "Palais Wilson",
+     "lat": 46.2149,
+     "lng": 6.151,
+     "distM": 91.9
+    },
+    {
+     "ref": "b:wd-Q1119058",
+     "nombre": "Parc de la Perle du Lac",
+     "lat": 46.22059,
+     "lng": 6.15241,
+     "distM": 0.8
+    },
+    {
+     "ref": "b:wd-Q19824862",
+     "nombre": "Musée d'histoire des sciences de la Ville de Genève",
+     "lat": 46.2206,
+     "lng": 6.15241,
+     "distM": 1.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Quai du Mont-Blanc es una calle de tránsito principal (highway=primary)",
+     "fuente": "osm:w274758833"
+    },
+    {
+     "dato": "El Quai du Mont-Blanc está en la orilla norte del lago: el Grand Hotel Kempinski, en el Quai du Mont-Blanc 19, figura en la orilla norte",
+     "fuente": "wikivoyage:en:Geneva"
+    },
+    {
+     "dato": "El Quai Wilson es un camino peatonal asfaltado (highway=footway, surface=asphalt)",
+     "fuente": "osm:w132738076"
+    },
+    {
+     "dato": "El Quai Wilson está en la orilla norte del lago: el Hotel President Wilson, en el Quai Wilson 47, figura en la orilla norte",
+     "fuente": "wikivoyage:en:Geneva"
+    },
+    {
+     "dato": "El Palais Wilson es una sede internacional",
+     "fuente": "wikidata:Q2333715"
+    },
+    {
+     "dato": "La Perle du Lac es un parque de la orilla del lago con restaurante y un museo de ciencias, y un buen lugar para un picnic",
+     "fuente": "wikivoyage:en:Geneva"
+    },
+    {
+     "dato": "El museo de historia de las ciencias funciona en la Villa Bartholoni, dentro del parque de la Perle du Lac",
+     "fuente": "wikivoyage:en:Geneva"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.596,
+    "puntos": 21,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1363,
+    "anclas": [
+     {
+      "ref": "b:wd-Q1094083",
+      "distM": 5.2,
+      "km": 0.005
+     },
+     {
+      "ref": "osm:w132738076@0.1",
+      "distM": 0.5,
+      "km": 0.573
+     },
+     {
+      "ref": "osm:w132738076@0.67",
+      "distM": 0.8,
+      "km": 0.892
+     },
+     {
+      "ref": "osm:w132738076@1",
+      "distM": 0.5,
+      "km": 1.077
+     },
+     {
+      "ref": "b:wd-Q1119058",
+      "distM": 0.8,
+      "km": 1.596
+     }
+    ],
+    "sepMaxKm": 0.509,
+    "rodeo": 1.17,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1094083",
+      "nombre": "Monument Brunswick",
+      "distM": 5.2
+     },
+     {
+      "ref": "osm:w274758833@0.671",
+      "nombre": "Quai du Mont-Blanc",
+      "distM": 10.4
+     },
+     {
+      "ref": "osm:w132738076@0.5",
+      "nombre": "Quai Wilson",
+      "distM": 0.7
+     },
+     {
+      "ref": "b:wd-Q2333715",
+      "nombre": "Palais Wilson",
+      "distM": 91.9
+     },
+     {
+      "ref": "b:wd-Q1119058",
+      "nombre": "Parc de la Perle du Lac",
+      "distM": 0.8
+     },
+     {
+      "ref": "b:wd-Q19824862",
+      "nombre": "Musée d'histoire des sciences de la Ville de Genève",
+      "distM": 1.3
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-ginebra-jet-deau-pont-mont-blanc",
+      "parte": 0.047
+     }
+    ],
+    "rutaDif": 0.013
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "d463fb04cee94685562073b3420a803adb121494c51ec7c094b555cf8ada3f00",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/6.14894,46.20847;6.152954,46.212125;6.152187,46.21496;6.15175,46.216602;6.15241,46.22059?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:19:19.854Z",
+    "distanciaM": 1617.2
+   }
+  }
+ },
+ "descartados": {}
+}

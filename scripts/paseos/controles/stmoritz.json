@@ -1,0 +1,395 @@
+{
+ "ciudad": "stmoritz",
+ "paseos": {
+  "w-stmoritz-schiefer-turm-segantini": {
+   "anclas": [
+    {
+     "ref": "b:wd-osmr12602454",
+     "nombre": "Schiefer Turm",
+     "lat": 46.49973,
+     "lng": 9.84132,
+     "distM": 3.5
+    },
+    {
+     "ref": "osm:w152522406@0.5",
+     "nombre": "Via Veglia",
+     "lat": 46.498767,
+     "lng": 9.840962,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w1005048061@0.5",
+     "nombre": "Via Veglia",
+     "lat": 46.498401,
+     "lng": 9.840226,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w41595601@0.5",
+     "nombre": "Via Maistra",
+     "lat": 46.497396,
+     "lng": 9.83846,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w1068735336@0.5",
+     "nombre": "Via Somplaz",
+     "lat": 46.496761,
+     "lng": 9.836784,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w1115020159@0.5",
+     "nombre": "Via Somplaz",
+     "lat": 46.494476,
+     "lng": 9.835006,
+     "distM": 1.3
+    },
+    {
+     "ref": "b:wd-Q2265861",
+     "nombre": "Museo Segantini",
+     "lat": 46.49258,
+     "lng": 9.83333,
+     "distM": 10.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-osmr12602454",
+     "nombre": "Schiefer Turm",
+     "lat": 46.49973,
+     "lng": 9.84132,
+     "distM": 3.5
+    },
+    {
+     "ref": "osm:n7656934745",
+     "nombre": "Mauritiusbrunnen",
+     "lat": 46.497831,
+     "lng": 9.83939,
+     "distM": 5.6
+    },
+    {
+     "ref": "b:wd-osmw441570584",
+     "nombre": "Berry Museum",
+     "lat": 46.49638,
+     "lng": 9.8379,
+     "distM": 94.2
+    },
+    {
+     "ref": "b:wd-osmn5539556683",
+     "nombre": "Museum Engiadinais",
+     "lat": 46.49396,
+     "lng": 9.83524,
+     "distM": 51.3
+    },
+    {
+     "ref": "b:wd-Q2265861",
+     "nombre": "Museo Segantini",
+     "lat": 46.49258,
+     "lng": 9.83333,
+     "distM": 10.5
+    },
+    {
+     "ref": "wd:Q59784202",
+     "nombre": "Hotel Kulm",
+     "lat": 46.49919,
+     "lng": 9.84208,
+     "distM": 46.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Schiefer Turm, la torre inclinada, es el símbolo de St. Moritz y queda frente al Hotel Kulm (Kulm Hotel en Wikivoyage)",
+     "fuente": "wikivoyage:en:St. Moritz"
+    },
+    {
+     "dato": "El Kulm es uno de los cinco hoteles de cinco estrellas conocidos como los «Big 5» de St. Moritz",
+     "fuente": "wikivoyage:en:St. Moritz"
+    },
+    {
+     "dato": "El Museo Segantini muestra obras del pintor Giovanni Segantini",
+     "fuente": "wikivoyage:en:St. Moritz"
+    },
+    {
+     "dato": "El Berry Museum ocupa la Villa Arona y está dedicado al médico termal y pintor Peter Robert Berry",
+     "fuente": "wikivoyage:en:St. Moritz"
+    },
+    {
+     "dato": "La Mauritiusbrunnen es una fuente (amenity=fountain) a pocos metros de la Via Maistra y de la Via Veglia",
+     "fuente": "osm:n7656934745"
+    },
+    {
+     "dato": "El Museum Engiadinais es un museo (tourism=museum)",
+     "fuente": "osm:n5539556683"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.212,
+    "puntos": 26,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1000,
+    "anclas": [
+     {
+      "ref": "b:wd-osmr12602454",
+      "distM": 3.5,
+      "km": 0.001
+     },
+     {
+      "ref": "osm:w152522406@0.5",
+      "distM": 1.4,
+      "km": 0.173
+     },
+     {
+      "ref": "osm:w1005048061@0.5",
+      "distM": 0.5,
+      "km": 0.329
+     },
+     {
+      "ref": "osm:w41595601@0.5",
+      "distM": 1,
+      "km": 0.509
+     },
+     {
+      "ref": "osm:w1068735336@0.5",
+      "distM": 0.4,
+      "km": 0.665
+     },
+     {
+      "ref": "osm:w1115020159@0.5",
+      "distM": 1.3,
+      "km": 0.967
+     },
+     {
+      "ref": "b:wd-Q2265861",
+      "distM": 10.5,
+      "km": 1.212
+     }
+    ],
+    "sepMaxKm": 0.287,
+    "rodeo": 1.142,
+    "nombrados": [
+     {
+      "ref": "b:wd-osmr12602454",
+      "nombre": "Schiefer Turm",
+      "distM": 3.5
+     },
+     {
+      "ref": "osm:n7656934745",
+      "nombre": "Mauritiusbrunnen",
+      "distM": 5.6
+     },
+     {
+      "ref": "b:wd-osmw441570584",
+      "nombre": "Berry Museum",
+      "distM": 94.2
+     },
+     {
+      "ref": "b:wd-osmn5539556683",
+      "nombre": "Museum Engiadinais",
+      "distM": 51.3
+     },
+     {
+      "ref": "b:wd-Q2265861",
+      "nombre": "Museo Segantini",
+      "distM": 10.5
+     },
+     {
+      "ref": "wd:Q59784202",
+      "nombre": "Hotel Kulm",
+      "distM": 46.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.021
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "8e411b18b09a9eb8422977e05f46f8b00afa29e3e717fcb80165e43fc73b8b40",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/9.84132,46.49973;9.840962,46.498767;9.840226,46.498401;9.83846,46.497396;9.836784,46.496761;9.835006,46.494476;9.83333,46.49258?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:19:39.379Z",
+    "distanciaM": 1238.8
+   }
+  },
+  "w-stmoritz-via-maistra-bob-run": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q2137080",
+     "nombre": "Reformierte Kirche St. Moritz",
+     "lat": 46.4983,
+     "lng": 9.83994,
+     "distM": 2.7
+    },
+    {
+     "ref": "osm:w268146940@0.5",
+     "nombre": "Via Maistra",
+     "lat": 46.499417,
+     "lng": 9.841395,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w1161282679@0.5",
+     "nombre": "Via Maistra",
+     "lat": 46.500659,
+     "lng": 9.844169,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w916559232@0.5",
+     "nombre": "Via Maistra",
+     "lat": 46.502776,
+     "lng": 9.846548,
+     "distM": 1
+    },
+    {
+     "ref": "b:wd-Q685571",
+     "nombre": "Olympia Bob Run St. Moritz–Celerina",
+     "lat": 46.5039,
+     "lng": 9.84861,
+     "distM": 0.7
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2137080",
+     "nombre": "Reformierte Kirche St. Moritz",
+     "lat": 46.4983,
+     "lng": 9.83994,
+     "distM": 2.7
+    },
+    {
+     "ref": "b:wd-osmr12602454",
+     "nombre": "Schiefer Turm",
+     "lat": 46.49973,
+     "lng": 9.84132,
+     "distM": 30.2
+    },
+    {
+     "ref": "wd:Q647714",
+     "nombre": "Cresta Run",
+     "lat": 46.5026,
+     "lng": 9.84505,
+     "distM": 81.5
+    },
+    {
+     "ref": "b:wd-Q685571",
+     "nombre": "Olympia Bob Run St. Moritz–Celerina",
+     "lat": 46.5039,
+     "lng": 9.84861,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:n6266311849",
+     "nombre": "Cresta Rider",
+     "lat": 46.499571,
+     "lng": 9.841496,
+     "distM": 8.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Schiefer Turm, la torre inclinada, es el símbolo de St. Moritz",
+     "fuente": "wikivoyage:en:St. Moritz"
+    },
+    {
+     "dato": "La Cresta Run es la única pista natural de skeleton en descenso",
+     "fuente": "wikivoyage:en:St. Moritz"
+    },
+    {
+     "dato": "El Olympia Bob Run de St. Moritz-Celerina figura como una de las pistas de bobsleigh, skeleton y luge más antiguas del mundo",
+     "fuente": "wikidata:Q685571"
+    },
+    {
+     "dato": "Cresta Rider es una estatua (tourism=artwork, artwork_type=statue) junto a la torre inclinada",
+     "fuente": "osm:n6266311849"
+    },
+    {
+     "dato": "La Reformierte Kirche St. Moritz es un edificio de iglesia",
+     "fuente": "wikidata:Q2137080"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.965,
+    "puntos": 14,
+    "resumen": 7,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 909,
+    "anclas": [
+     {
+      "ref": "b:wd-Q2137080",
+      "distM": 2.7,
+      "km": 0
+     },
+     {
+      "ref": "osm:w268146940@0.5",
+      "distM": 0.2,
+      "km": 0.192
+     },
+     {
+      "ref": "osm:w1161282679@0.5",
+      "distM": 0.9,
+      "km": 0.446
+     },
+     {
+      "ref": "osm:w916559232@0.5",
+      "distM": 1,
+      "km": 0.743
+     },
+     {
+      "ref": "b:wd-Q685571",
+      "distM": 0.7,
+      "km": 0.965
+     }
+    ],
+    "sepMaxKm": 0.297,
+    "rodeo": 1.153,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2137080",
+      "nombre": "Reformierte Kirche St. Moritz",
+      "distM": 2.7
+     },
+     {
+      "ref": "b:wd-osmr12602454",
+      "nombre": "Schiefer Turm",
+      "distM": 30.2
+     },
+     {
+      "ref": "wd:Q647714",
+      "nombre": "Cresta Run",
+      "distM": 81.5
+     },
+     {
+      "ref": "b:wd-Q685571",
+      "nombre": "Olympia Bob Run St. Moritz–Celerina",
+      "distM": 0.7
+     },
+     {
+      "ref": "osm:n6266311849",
+      "nombre": "Cresta Rider",
+      "distM": 8.1
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-stmoritz-schiefer-turm-segantini",
+      "parte": 0.286
+     }
+    ],
+    "rutaDif": 0.009
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "40b6fe0560bbcc951489ea9102113516aed68f1c0a9cf775d856221e8f7cc537",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/9.83994,46.4983;9.841395,46.499417;9.844169,46.500659;9.846548,46.502776;9.84861,46.5039?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:19:40.575Z",
+    "distanciaM": 974.4
+   }
+  }
+ },
+ "descartados": {}
+}

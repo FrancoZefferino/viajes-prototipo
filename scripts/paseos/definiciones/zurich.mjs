@@ -1,4 +1,4 @@
-// Paseos a pie de Zúrich (v58.28). Lo escribe una persona; el recorrido, los kilómetros y los minutos los calcula scripts/paseos/generar.mjs.
+// Paseos a pie de Zúrich (v58.29). Lo escribe una persona; el recorrido, los kilómetros y los minutos los calcula scripts/paseos/generar.mjs.
 // Cada ancla y cada lugar nombrado es un dato bajado (Belanco, Wikidata u OpenStreetMap); cada hecho dice de dónde sale.
 // Candidatos descartados: el Lindenhof con el casco antiguo (volvía sobre el paseo del Niederdorf y el principio y el final quedaban cerca: casi un circuito); la Bahnhofstrasse con la
 // Hauptbahnhof como primera ancla (rodeo de 1,43, sobre el aviso de 1,30: se ancla en la estatua de Alfred Escher, en la Bahnhofplatz); el Seebad Utoquai

@@ -1,4 +1,4 @@
-// Paseos a pie de Basilea (v58.28). Lo escribe una persona; el recorrido, los kilómetros y los minutos los calcula scripts/paseos/generar.mjs.
+// Paseos a pie de Basilea (v58.29). Lo escribe una persona; el recorrido, los kilómetros y los minutos los calcula scripts/paseos/generar.mjs.
 // Cada ancla y cada lugar nombrado es un dato bajado (Belanco, Wikidata u OpenStreetMap); cada hecho dice de dónde sale.
 // Candidatos descartados: la Barfüsserplatz como lugar nombrado del paseo del Spalentor (queda a 128 m de la traza: aviso) y el Museo de Historia (Historisches Museum) en el paseo de la catedral (213 m: falla),
 // por eso no se nombran; el paseo hasta el Museo Tinguely con una sola ancla intermedia (1,12 km entre dos anclas, sobre el aviso de 1,0: se agregó un punto en el Schaffhauserrheinweg).

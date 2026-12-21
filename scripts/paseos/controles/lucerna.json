@@ -1,0 +1,370 @@
+{
+ "ciudad": "lucerna",
+ "paseos": {
+  "w-lucerna-kkl-kapellbrucke-spreuerbrucke": {
+   "anclas": [
+    {
+     "ref": "osm:w1077001232@1",
+     "nombre": "Europaplatz",
+     "lat": 47.05091,
+     "lng": 8.312572,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w265741898@0",
+     "nombre": "Puente de la Capilla",
+     "lat": 47.050922,
+     "lng": 8.306653,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w265741898@1",
+     "nombre": "Puente de la Capilla",
+     "lat": 47.052309,
+     "lng": 8.30819,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w388654300@0.5",
+     "nombre": "Rathausquai",
+     "lat": 47.051944,
+     "lng": 8.306939,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w1323182069@0.5",
+     "nombre": "Weinmarkt",
+     "lat": 47.052026,
+     "lng": 8.304678,
+     "distM": 1.5
+    },
+    {
+     "ref": "osm:w135207226@0.5",
+     "nombre": "Mühlenplatz",
+     "lat": 47.051933,
+     "lng": 8.303105,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q680284",
+     "nombre": "Puente Spreuer",
+     "lat": 47.05191,
+     "lng": 8.30174,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q665311",
+     "nombre": "Sala de Conciertos de Lucerna",
+     "lat": 47.0506,
+     "lng": 8.31212,
+     "distM": 29.4
+    },
+    {
+     "ref": "b:wd-Q25225",
+     "nombre": "Kapellbrücke",
+     "lat": 47.05163,
+     "lng": 8.30753,
+     "distM": 1.7
+    },
+    {
+     "ref": "b:wd-Q2551817",
+     "nombre": "Wasserturm",
+     "lat": 47.05111,
+     "lng": 8.30722,
+     "distM": 17.2
+    },
+    {
+     "ref": "b:wd-Q680284",
+     "nombre": "Puente Spreuer",
+     "lat": 47.05191,
+     "lng": 8.30174,
+     "distM": 0
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El KKL es un edificio espectacular diseñado por Jean Nouvel, con varias salas de conciertos y el Museo de Arte de Lucerna",
+     "fuente": "wikivoyage:en:Lucerne"
+    },
+    {
+     "dato": "La Kapellbrücke es un símbolo de Lucerna: sus vigas llevan pinturas de la vida de la ciudad y de la historia suiza, y su torre tuvo varios usos, entre ellos el de calabozo",
+     "fuente": "wikivoyage:en:Lucerne"
+    },
+    {
+     "dato": "La Spreuerbrücke es el otro puente peatonal de madera que se conserva en el centro de Lucerna y tiene pinturas de la Danza de la Muerte",
+     "fuente": "wikivoyage:en:Lucerne"
+    },
+    {
+     "dato": "El casco antiguo de Lucerna es pequeño pero está muy bien conservado, con un laberinto de calles, pasajes y plazas",
+     "fuente": "wikivoyage:en:Lucerne"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.262,
+    "puntos": 24,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 829,
+    "anclas": [
+     {
+      "ref": "osm:w1077001232@1",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w265741898@0",
+      "distM": 0.4,
+      "km": 0.478
+     },
+     {
+      "ref": "osm:w265741898@1",
+      "distM": 0.1,
+      "km": 0.677
+     },
+     {
+      "ref": "osm:w388654300@0.5",
+      "distM": 0.6,
+      "km": 0.788
+     },
+     {
+      "ref": "osm:w1323182069@0.5",
+      "distM": 1.5,
+      "km": 1.006
+     },
+     {
+      "ref": "osm:w135207226@0.5",
+      "distM": 0.2,
+      "km": 1.149
+     },
+     {
+      "ref": "b:wd-Q680284",
+      "distM": 0,
+      "km": 1.262
+     }
+    ],
+    "sepMaxKm": 0.449,
+    "rodeo": 1.271,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q665311",
+      "nombre": "Sala de Conciertos de Lucerna",
+      "distM": 29.4
+     },
+     {
+      "ref": "b:wd-Q25225",
+      "nombre": "Kapellbrücke",
+      "distM": 1.7
+     },
+     {
+      "ref": "b:wd-Q2551817",
+      "nombre": "Wasserturm",
+      "distM": 17.2
+     },
+     {
+      "ref": "b:wd-Q680284",
+      "nombre": "Puente Spreuer",
+      "distM": 0
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.011
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "64bc62a82e3fd8f3a5ae2794158b563a468ed4e07e50db84785bc94b0868871b",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/8.312572,47.05091;8.306653,47.050922;8.30819,47.052309;8.306939,47.051944;8.304678,47.052026;8.303105,47.051933;8.30174,47.05191?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:19:13.842Z",
+    "distanciaM": 1275.6
+   }
+  },
+  "w-lucerna-museggmauer-lowendenkmal": {
+   "anclas": [
+    {
+     "ref": "osm:w134989580@1",
+     "nombre": "Museggstrasse",
+     "lat": 47.052645,
+     "lng": 8.301535,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w134989579@0.5",
+     "nombre": "Museggstrasse",
+     "lat": 47.054566,
+     "lng": 8.306524,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w94851948@0.5",
+     "nombre": "Museggstrasse",
+     "lat": 47.05532,
+     "lng": 8.308847,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w134989581@0.5",
+     "nombre": "Museggstrasse",
+     "lat": 47.055734,
+     "lng": 8.310084,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w1420422962@0.651",
+     "nombre": "Zürichstrasse",
+     "lat": 47.057753,
+     "lng": 8.309874,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w135207200@1",
+     "nombre": "Denkmalstrasse",
+     "lat": 47.058504,
+     "lng": 8.31019,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1571757",
+     "nombre": "Museggmauer",
+     "lat": 47.05429,
+     "lng": 8.3042,
+     "distM": 64.2
+    },
+    {
+     "ref": "b:wd-Q688214",
+     "nombre": "Monumento al león de Lucerna",
+     "lat": 47.05845,
+     "lng": 8.31089,
+     "distM": 53.4
+    },
+    {
+     "ref": "b:wd-Q895178",
+     "nombre": "Bourbaki-Panorama",
+     "lat": 47.05697,
+     "lng": 8.31122,
+     "distM": 69.6
+    },
+    {
+     "ref": "b:wd-Q4735602",
+     "nombre": "Alpineum",
+     "lat": 47.05791,
+     "lng": 8.31039,
+     "distM": 43.9
+    },
+    {
+     "ref": "b:wd-Q1531237",
+     "nombre": "Gletschergarten Luzern",
+     "lat": 47.05889,
+     "lng": 8.31042,
+     "distM": 46.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Löwendenkmal es una escultura de un león herido, diseñada por Bertel Thorvaldsen, que recuerda a los guardias suizos muertos en 1792",
+     "fuente": "wikivoyage:en:Lucerne"
+    },
+    {
+     "dato": "La Museggmauer es parte de una muralla levantada en 1386 que se conserva casi entera y tiene un tramo que se puede recorrer",
+     "fuente": "wikivoyage:en:Lucerne"
+    },
+    {
+     "dato": "El Gletschergarten muestra el tallado de la roca por los glaciares y suma un museo de curiosidades y un laberinto de espejos",
+     "fuente": "wikivoyage:en:Lucerne"
+    },
+    {
+     "dato": "El Alpineum es un museo con un diorama dedicado a los Alpes",
+     "fuente": "wikivoyage:en:Lucerne"
+    },
+    {
+     "dato": "El Bourbaki Panorama es una pintura panorámica circular",
+     "fuente": "wikivoyage:en:Lucerne"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.215,
+    "puntos": 23,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 923,
+    "anclas": [
+     {
+      "ref": "osm:w134989580@1",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w134989579@0.5",
+      "distM": 1.3,
+      "km": 0.457
+     },
+     {
+      "ref": "osm:w94851948@0.5",
+      "distM": 0.5,
+      "km": 0.656
+     },
+     {
+      "ref": "osm:w134989581@0.5",
+      "distM": 0.4,
+      "km": 0.76
+     },
+     {
+      "ref": "osm:w1420422962@0.651",
+      "distM": 1.2,
+      "km": 1.02
+     },
+     {
+      "ref": "osm:w135207200@1",
+      "distM": 0.4,
+      "km": 1.215
+     }
+    ],
+    "sepMaxKm": 0.434,
+    "rodeo": 1.297,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1571757",
+      "nombre": "Museggmauer",
+      "distM": 64.2
+     },
+     {
+      "ref": "b:wd-Q688214",
+      "nombre": "Monumento al león de Lucerna",
+      "distM": 53.4
+     },
+     {
+      "ref": "b:wd-Q895178",
+      "nombre": "Bourbaki-Panorama",
+      "distM": 69.6
+     },
+     {
+      "ref": "b:wd-Q4735602",
+      "nombre": "Alpineum",
+      "distM": 43.9
+     },
+     {
+      "ref": "b:wd-Q1531237",
+      "nombre": "Gletschergarten Luzern",
+      "distM": 46.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.014
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "da4f26c83240dc68c5ed9d7a8fab722ac5d1da4830642ed04e827b73d718c155",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/8.301535,47.052645;8.306524,47.054566;8.308847,47.05532;8.310084,47.055734;8.309874,47.057753;8.31019,47.058504?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:19:15.039Z",
+    "distanciaM": 1231.9
+   }
+  }
+ },
+ "descartados": {}
+}

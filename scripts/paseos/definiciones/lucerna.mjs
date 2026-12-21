@@ -1,4 +1,4 @@
-// Paseos a pie de Lucerna (v58.28). Lo escribe una persona; el recorrido, los kilómetros y los minutos los calcula scripts/paseos/generar.mjs.
+// Paseos a pie de Lucerna (v58.29). Lo escribe una persona; el recorrido, los kilómetros y los minutos los calcula scripts/paseos/generar.mjs.
 // Cada ancla y cada lugar nombrado es un dato bajado (Belanco, Wikidata u OpenStreetMap); cada hecho dice de dónde sale.
 // Candidatos descartados: el recinto del Löwendenkmal como última ancla (el servicio de rutas a pie no entra al recinto: queda a 53 m de la traza y con el recinto como ancla el rodeo supera 1,5); el
 // KKL por su punto central en Belanco (ancla a 30 m y rodeo de 1,50 hacia la Kapellbrücke: se ancla en la Europaplatz); la Jesuitenkirche (a 118 m de la traza del primer paseo, no se nombra).
