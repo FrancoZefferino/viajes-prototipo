@@ -69,7 +69,7 @@ t(corregidas.every(([, c]) => base[c] && base[c].corregida), 'cada corrección d
 
 // (d) lo escrito a mano y lo importado se puede guardar como datos puros (JSON) y volver a leer igual: así se puede bajar como archivo
 // (v58.22: París y Roma ya no tienen caminatas escritas a mano; sus paseos son generados y los controla paseos-datos.test.mjs)
-const MANO = { paris: [P_PARIS, []], roma: [P_ROMA, []], londres: [P_LONDRES, W_LONDRES], madrid: [MADRID.PLACES, MADRID.WALKS], barcelona: [BARCELONA.PLACES, BARCELONA.WALKS], venecia: [VENECIA.PLACES, VENECIA.WALKS], berlin: [BERLIN.PLACES, BERLIN.WALKS], praga: [PRAGA.PLACES, PRAGA.WALKS], viena: [VIENA.PLACES, VIENA.WALKS], lisboa: [LISBOA.PLACES, LISBOA.WALKS], munich: [MUNICH.PLACES, MUNICH.WALKS] };
+const MANO = { paris: [P_PARIS, []], roma: [P_ROMA, []], londres: [P_LONDRES, W_LONDRES], madrid: [MADRID.PLACES, MADRID.WALKS], barcelona: [BARCELONA.PLACES, BARCELONA.WALKS], venecia: [VENECIA.PLACES, []], berlin: [BERLIN.PLACES, BERLIN.WALKS], praga: [PRAGA.PLACES, PRAGA.WALKS], viena: [VIENA.PLACES, VIENA.WALKS], lisboa: [LISBOA.PLACES, LISBOA.WALKS], munich: [MUNICH.PLACES, MUNICH.WALKS] };
 const puro = x => { try { assert.deepStrictEqual(JSON.parse(JSON.stringify(x)), x); return true; } catch (e) { return false; } };
 const noPuro = Object.entries(MANO).filter(([, [p, w]]) => !puro(p) || !puro(w)).map(([c]) => c);
 t(Object.keys(MANO).length === 11 && noPuro.length === 0, 'las 11 ciudades escritas a mano son datos puros: sobreviven a JSON sin cambiar', noPuro);

@@ -1,0 +1,406 @@
+{
+ "ciudad": "verona",
+ "paseos": {
+  "w-verona-arena-scaligere": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q641556",
+     "nombre": "Arena de Verona",
+     "lat": 45.43889,
+     "lng": 10.99444,
+     "distM": 9.5
+    },
+    {
+     "ref": "osm:w24162679@0.13",
+     "nombre": "Via Giuseppe Mazzini",
+     "lat": 45.439946,
+     "lng": 10.994011,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w24162679@0.746",
+     "nombre": "Via Giuseppe Mazzini",
+     "lat": 45.441639,
+     "lng": 10.996677,
+     "distM": 1.6
+    },
+    {
+     "ref": "osm:n7120188585",
+     "nombre": "Casa di Giulietta",
+     "lat": 45.442005,
+     "lng": 10.998619,
+     "distM": 0.9
+    },
+    {
+     "ref": "b:wd-Q2717102",
+     "nombre": "Piazza delle Erbe",
+     "lat": 45.44306,
+     "lng": 10.99722,
+     "distM": 11.5
+    },
+    {
+     "ref": "b:wd-Q1066627",
+     "nombre": "Piazza dei Signori",
+     "lat": 45.4436,
+     "lng": 10.9982,
+     "distM": 11.7
+    },
+    {
+     "ref": "b:wd-Q2253540",
+     "nombre": "Arche scaligere",
+     "lat": 45.44364,
+     "lng": 10.99893,
+     "distM": 7.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q641556",
+     "nombre": "Arena de Verona",
+     "lat": 45.43889,
+     "lng": 10.99444,
+     "distM": 9.5
+    },
+    {
+     "ref": "osm:w24162679",
+     "nombre": "Via Giuseppe Mazzini",
+     "lat": 45.441041,
+     "lng": 10.995509,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:n7120188585",
+     "nombre": "Casa di Giulietta",
+     "lat": 45.442005,
+     "lng": 10.998619,
+     "distM": 0.9
+    },
+    {
+     "ref": "b:wd-Q2717102",
+     "nombre": "Piazza delle Erbe",
+     "lat": 45.44306,
+     "lng": 10.99722,
+     "distM": 11.5
+    },
+    {
+     "ref": "b:wd-Q1819804",
+     "nombre": "Torre de Lamberti",
+     "lat": 45.44295,
+     "lng": 10.99775,
+     "distM": 19.2
+    },
+    {
+     "ref": "b:wd-Q3995415",
+     "nombre": "Torre Gardello",
+     "lat": 45.44366,
+     "lng": 10.99652,
+     "distM": 79.1
+    },
+    {
+     "ref": "b:wd-Q1066627",
+     "nombre": "Piazza dei Signori",
+     "lat": 45.4436,
+     "lng": 10.9982,
+     "distM": 11.7
+    },
+    {
+     "ref": "b:wd-Q2253540",
+     "nombre": "Arche scaligere",
+     "lat": 45.44364,
+     "lng": 10.99893,
+     "distM": 7.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Arena es un anfiteatro romano del siglo I, el tercero más grande de la Antigüedad que se conserva; su muro exterior cayó en el terremoto de 1117, salvo un pequeño tramo llamado «el Ala»",
+     "fuente": "wikivoyage:en:Verona"
+    },
+    {
+     "dato": "La Via Mazzini, la calle de las grandes marcas, une la Piazza Bra con la Piazza delle Erbe",
+     "fuente": "wikivoyage:en:Verona"
+    },
+    {
+     "dato": "La Casa di Giulietta se presenta como el escenario del balcón de «Romeo y Julieta»; el balcón se agregó en 1936",
+     "fuente": "wikivoyage:en:Verona"
+    },
+    {
+     "dato": "La Piazza delle Erbe fue el foro en tiempos romanos; hoy tiene una fuente, la torre Gardello del siglo XIV y un mercado",
+     "fuente": "wikivoyage:en:Verona"
+    },
+    {
+     "dato": "La torre dei Lamberti, terminada en 1463, es la más alta de las torres de Verona",
+     "fuente": "wikivoyage:en:Verona"
+    },
+    {
+     "dato": "Las Arche Scaligere guardan las tumbas de Cangrande I della Scala y de Cansignorio, de la familia Scaliger, que dominó Verona en la Edad Media",
+     "fuente": "wikivoyage:en:Verona"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.118,
+    "puntos": 24,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0.027,
+    "extremosM": 630,
+    "anclas": [
+     {
+      "ref": "b:wd-Q641556",
+      "distM": 9.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w24162679@0.13",
+      "distM": 0,
+      "km": 0.211
+     },
+     {
+      "ref": "osm:w24162679@0.746",
+      "distM": 1.6,
+      "km": 0.493
+     },
+     {
+      "ref": "osm:n7120188585",
+      "distM": 0.9,
+      "km": 0.689
+     },
+     {
+      "ref": "b:wd-Q2717102",
+      "distM": 11.5,
+      "km": 0.905
+     },
+     {
+      "ref": "b:wd-Q1066627",
+      "distM": 11.7,
+      "km": 1.036
+     },
+     {
+      "ref": "b:wd-Q2253540",
+      "distM": 7.2,
+      "km": 1.118
+     }
+    ],
+    "sepMaxKm": 0.28,
+    "rodeo": 1.407,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q641556",
+      "nombre": "Arena de Verona",
+      "distM": 9.5
+     },
+     {
+      "ref": "osm:w24162679",
+      "nombre": "Via Giuseppe Mazzini",
+      "distM": 1.7
+     },
+     {
+      "ref": "osm:n7120188585",
+      "nombre": "Casa di Giulietta",
+      "distM": 0.9
+     },
+     {
+      "ref": "b:wd-Q2717102",
+      "nombre": "Piazza delle Erbe",
+      "distM": 11.5
+     },
+     {
+      "ref": "b:wd-Q1819804",
+      "nombre": "Torre de Lamberti",
+      "distM": 19.2
+     },
+     {
+      "ref": "b:wd-Q3995415",
+      "nombre": "Torre Gardello",
+      "distM": 79.1
+     },
+     {
+      "ref": "b:wd-Q1066627",
+      "nombre": "Piazza dei Signori",
+      "distM": 11.7
+     },
+     {
+      "ref": "b:wd-Q2253540",
+      "nombre": "Arche scaligere",
+      "distM": 7.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.014
+   },
+   "avisos": [
+    "rodeo: entre «Arena de Verona» y «Via Giuseppe Mazzini» el recorrido mide 1,41 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Casa di Giulietta» y «Piazza delle Erbe» el recorrido mide 1,35 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "7ac8069aa77bccd5bcfdfe17cc5ee189794a01e23285b742467651e8f3fef6dd",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/10.99444,45.43889;10.994011,45.439946;10.996677,45.441639;10.998619,45.442005;10.99722,45.44306;10.9982,45.4436;10.99893,45.44364?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:05:29.956Z",
+    "distanciaM": 1134.5
+   }
+  },
+  "w-verona-ponte-pietra-giusti": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q2713844",
+     "nombre": "Catedral de Verona",
+     "lat": 45.44722,
+     "lng": 10.99694,
+     "distM": 16.7
+    },
+    {
+     "ref": "b:wd-Q18649465",
+     "nombre": "Ex chiesa di San Pietro Martire",
+     "lat": 45.44516,
+     "lng": 10.9993,
+     "distM": 6.8
+    },
+    {
+     "ref": "b:wd-Q540546",
+     "nombre": "Puente de Piedra",
+     "lat": 45.44777,
+     "lng": 11,
+     "distM": 1.2
+    },
+    {
+     "ref": "b:wd-Q1477572",
+     "nombre": "Teatro romano de Verona",
+     "lat": 45.44742,
+     "lng": 11.00164,
+     "distM": 1.9
+    },
+    {
+     "ref": "b:wd-Q3891638",
+     "nombre": "Palacio Giusti del Giardino",
+     "lat": 45.44361,
+     "lng": 11.00722,
+     "distM": 4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2713844",
+     "nombre": "Catedral de Verona",
+     "lat": 45.44722,
+     "lng": 10.99694,
+     "distM": 16.7
+    },
+    {
+     "ref": "b:wd-Q540546",
+     "nombre": "Puente de Piedra",
+     "lat": 45.44777,
+     "lng": 11,
+     "distM": 1.2
+    },
+    {
+     "ref": "b:wd-Q1477572",
+     "nombre": "Teatro romano de Verona",
+     "lat": 45.44742,
+     "lng": 11.00164,
+     "distM": 1.9
+    },
+    {
+     "ref": "b:wd-Q3891638",
+     "nombre": "Palacio Giusti del Giardino",
+     "lat": 45.44361,
+     "lng": 11.00722,
+     "distM": 4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La catedral se levantó para reemplazar una iglesia del siglo VIII que destruyó el terremoto de 1117 y se consagró en 1187; su fachada románica de mármol es obra del arquitecto veronés Nicolò",
+     "fuente": "wikivoyage:en:Verona"
+    },
+    {
+     "dato": "Al otro lado del río, pasado el Ponte Pietra, se encuentran el Castel San Pietro, los jardines Giusti y el Teatro Romano",
+     "fuente": "wikivoyage:en:Verona"
+    },
+    {
+     "dato": "El museo arqueológico funciona junto al Teatro Romano, sobre la colina de la otra orilla",
+     "fuente": "wikivoyage:en:Verona"
+    },
+    {
+     "dato": "El Giardino Giusti es uno de los jardines renacentistas y manieristas más importantes de Italia, con grutas y máscaras que escupen fuego talladas en la ladera",
+     "fuente": "wikivoyage:en:Verona"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.88,
+    "puntos": 35,
+    "resumen": 12,
+    "minutos": 50,
+    "retroceso": 0.064,
+    "extremosM": 880,
+    "anclas": [
+     {
+      "ref": "b:wd-Q2713844",
+      "distM": 16.7,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q18649465",
+      "distM": 6.8,
+      "km": 0.379
+     },
+     {
+      "ref": "b:wd-Q540546",
+      "distM": 1.2,
+      "km": 0.79
+     },
+     {
+      "ref": "b:wd-Q1477572",
+      "distM": 1.9,
+      "km": 0.986
+     },
+     {
+      "ref": "b:wd-Q3891638",
+      "distM": 4,
+      "km": 1.878
+     }
+    ],
+    "sepMaxKm": 0.606,
+    "rodeo": 1.471,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2713844",
+      "nombre": "Catedral de Verona",
+      "distM": 16.7
+     },
+     {
+      "ref": "b:wd-Q540546",
+      "nombre": "Puente de Piedra",
+      "distM": 1.2
+     },
+     {
+      "ref": "b:wd-Q1477572",
+      "nombre": "Teatro romano de Verona",
+      "distM": 1.9
+     },
+     {
+      "ref": "b:wd-Q3891638",
+      "nombre": "Palacio Giusti del Giardino",
+      "distM": 4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.014
+   },
+   "avisos": [
+    "retroceso: repite el 6 % del recorrido (máximo 8 %)",
+    "rodeo: entre «Ex chiesa di San Pietro Martire» y «Puente de Piedra» el recorrido mide 1,40 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Puente de Piedra» y «Teatro romano de Verona» el recorrido mide 1,31 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Teatro romano de Verona» y «Palacio Giusti del Giardino» el recorrido mide 1,47 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "098e7ef5db1569a64fef8b35514c12364b6506069ef61c48dd3f302f8d9634bd",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/10.99694,45.44722;10.9993,45.44516;11,45.44777;11.00164,45.44742;11.00722,45.44361?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:05:31.201Z",
+    "distanciaM": 1907.5
+   }
+  }
+ },
+ "descartados": {}
+}

@@ -1,0 +1,246 @@
+{
+ "ciudad": "melk",
+ "paseos": {
+  "w-melk-altstadt-abadia": {
+   "anclas": [
+    {
+     "ref": "osm:w29759629@1",
+     "nombre": "Stadtgraben",
+     "lat": 48.225592,
+     "lng": 15.327414,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w53021097@0.5",
+     "nombre": "Hauptplatz",
+     "lat": 48.227031,
+     "lng": 15.329368,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w29759585@0.5",
+     "nombre": "Sterngasse",
+     "lat": 48.227407,
+     "lng": 15.330333,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w29752656@0.5",
+     "nombre": "Rathausplatz",
+     "lat": 48.227455,
+     "lng": 15.331787,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w29760848@0.5",
+     "nombre": "Stiftsweg",
+     "lat": 48.227635,
+     "lng": 15.333197,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1514830798@0",
+     "nombre": "Stiftsweg",
+     "lat": 48.228103,
+     "lng": 15.33365,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w1110134832@0",
+     "nombre": "(sin nombre: highway=path)",
+     "lat": 48.22844,
+     "lng": 15.333501,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w29763625@0.254",
+     "nombre": "Prälatenhof",
+     "lat": 48.228423,
+     "lng": 15.331327,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-osmw159528127",
+     "nombre": "Brauhausturm",
+     "lat": 48.22573,
+     "lng": 15.32737,
+     "distM": 11.6
+    },
+    {
+     "ref": "b:wd-osmw513337637",
+     "nombre": "Postturm",
+     "lat": 48.22649,
+     "lng": 15.33,
+     "distM": 57.8
+    },
+    {
+     "ref": "osm:w53021097",
+     "nombre": "Hauptplatz",
+     "lat": 48.227031,
+     "lng": 15.329368,
+     "distM": 1.4
+    },
+    {
+     "ref": "b:wd-Q1116136",
+     "nombre": "Mariä-Himmelfahrt-Kirche",
+     "lat": 48.2267,
+     "lng": 15.3305,
+     "distM": 55
+    },
+    {
+     "ref": "osm:w29759585",
+     "nombre": "Sterngasse",
+     "lat": 48.227407,
+     "lng": 15.330333,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w29752656",
+     "nombre": "Rathausplatz",
+     "lat": 48.227438,
+     "lng": 15.332172,
+     "distM": 9.2
+    },
+    {
+     "ref": "osm:w29760848",
+     "nombre": "Stiftsweg",
+     "lat": 48.227635,
+     "lng": 15.333197,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q660082",
+     "nombre": "Abadía de Melk",
+     "lat": 48.22843,
+     "lng": 15.33123,
+     "distM": 7.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El casco antiguo de Melk es pequeño y sus edificios son sobre todo de los siglos XVI y XVII",
+     "fuente": "wikivoyage:en:Melk"
+    },
+    {
+     "dato": "La gran abadía benedictina barroca, del siglo XVIII, se alza sobre un peñasco y es el telón de fondo del casco antiguo; se accede a ella por su lado este",
+     "fuente": "wikivoyage:en:Melk"
+    },
+    {
+     "dato": "La abadía actual, cuya reconstrucción empezó en 1702, es en su mayor parte obra del arquitecto Jakob Prandtauer",
+     "fuente": "wikivoyage:en:Melk"
+    },
+    {
+     "dato": "El Rathaus de Melk se construyó en 1575",
+     "fuente": "wikivoyage:en:Melk"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.997,
+    "puntos": 26,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 427,
+    "anclas": [
+     {
+      "ref": "osm:w29759629@1",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w53021097@0.5",
+      "distM": 1.4,
+      "km": 0.276
+     },
+     {
+      "ref": "osm:w29759585@0.5",
+      "distM": 0.3,
+      "km": 0.398
+     },
+     {
+      "ref": "osm:w29752656@0.5",
+      "distM": 0.5,
+      "km": 0.507
+     },
+     {
+      "ref": "osm:w29760848@0.5",
+      "distM": 0.1,
+      "km": 0.681
+     },
+     {
+      "ref": "osm:w1514830798@0",
+      "distM": 0.2,
+      "km": 0.755
+     },
+     {
+      "ref": "osm:w1110134832@0",
+      "distM": 0,
+      "km": 0.814
+     },
+     {
+      "ref": "osm:w29763625@0.254",
+      "distM": 0.4,
+      "km": 0.997
+     }
+    ],
+    "sepMaxKm": 0.215,
+    "rodeo": 1.282,
+    "nombrados": [
+     {
+      "ref": "b:wd-osmw159528127",
+      "nombre": "Brauhausturm",
+      "distM": 11.6
+     },
+     {
+      "ref": "b:wd-osmw513337637",
+      "nombre": "Postturm",
+      "distM": 57.8
+     },
+     {
+      "ref": "osm:w53021097",
+      "nombre": "Hauptplatz",
+      "distM": 1.4
+     },
+     {
+      "ref": "b:wd-Q1116136",
+      "nombre": "Mariä-Himmelfahrt-Kirche",
+      "distM": 55
+     },
+     {
+      "ref": "osm:w29759585",
+      "nombre": "Sterngasse",
+      "distM": 0.3
+     },
+     {
+      "ref": "osm:w29752656",
+      "nombre": "Rathausplatz",
+      "distM": 9.2
+     },
+     {
+      "ref": "osm:w29760848",
+      "nombre": "Stiftsweg",
+      "distM": 0.1
+     },
+     {
+      "ref": "b:wd-Q660082",
+      "nombre": "Abadía de Melk",
+      "distM": 7.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.019
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "d4dd72edb1a7ecdb355bdeb38931f62bd572a0d4a12dc30239f463ced70409e9",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/15.327414,48.225592;15.329368,48.227031;15.330333,48.227407;15.331787,48.227455;15.333197,48.227635;15.33365,48.228103;15.333501,48.22844;15.331327,48.228423?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T01:11:38.527Z",
+    "distanciaM": 1016.3
+   }
+  }
+ },
+ "descartados": {}
+}

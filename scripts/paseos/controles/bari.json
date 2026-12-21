@@ -1,0 +1,201 @@
+{
+ "ciudad": "bari",
+ "paseos": {
+  "w-bari-san-nicola-castello": {
+   "anclas": [
+    {
+     "ref": "osm:w30008360@0.941",
+     "nombre": "Strada Palazzo di Città",
+     "lat": 41.129779,
+     "lng": 16.870831,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w644434927",
+     "nombre": "Piazza Mercantile",
+     "lat": 41.128347,
+     "lng": 16.872076,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w125040043",
+     "nombre": "Strada dei Gesuiti",
+     "lat": 41.128923,
+     "lng": 16.870897,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w134922824",
+     "nombre": "Piazzetta Bisanzio e Rainaldo",
+     "lat": 41.12878,
+     "lng": 16.869303,
+     "distM": 3.1
+    },
+    {
+     "ref": "b:wd-Q383884",
+     "nombre": "Catedral de San Sabino",
+     "lat": 41.12853,
+     "lng": 16.86894,
+     "distM": 13.8
+    },
+    {
+     "ref": "b:wd-Q790430",
+     "nombre": "Castillo de Bari",
+     "lat": 41.12811,
+     "lng": 16.86637,
+     "distM": 16.9
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q550514",
+     "nombre": "Basílica de San Nicolás",
+     "lat": 41.13026,
+     "lng": 16.87028,
+     "distM": 70.3
+    },
+    {
+     "ref": "osm:w30008360",
+     "nombre": "Strada Palazzo di Città",
+     "lat": 41.129373,
+     "lng": 16.87125,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w644434927",
+     "nombre": "Piazza Mercantile",
+     "lat": 41.128347,
+     "lng": 16.872076,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q25410054",
+     "nombre": "Iglesia de Santa Ana",
+     "lat": 41.12857,
+     "lng": 16.87174,
+     "distM": 9.1
+    },
+    {
+     "ref": "b:wd-Q383884",
+     "nombre": "Catedral de San Sabino",
+     "lat": 41.12853,
+     "lng": 16.86894,
+     "distM": 13.8
+    },
+    {
+     "ref": "b:wd-Q790430",
+     "nombre": "Castillo de Bari",
+     "lat": 41.12811,
+     "lng": 16.86637,
+     "distM": 16.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La basílica de San Nicolás es una iglesia románica con un techo dorado y una cripta; guarda muchas piezas medievales, entre ellas la magnífica cátedra del obispo Elías",
+     "fuente": "wikivoyage:en:Bari"
+    },
+    {
+     "dato": "La iglesia de Sant’Anna se construyó entre 1246 y 1247 como sinagoga, conocida como «Scola Grande»; después la convirtieron en iglesia cristiana y en 2009 pasó a ser un museo",
+     "fuente": "wikivoyage:en:Bari"
+    },
+    {
+     "dato": "La catedral de San Sabino es una iglesia más antigua que la basílica de San Nicolás, refaccionada después en estilo barroco",
+     "fuente": "wikivoyage:en:Bari"
+    },
+    {
+     "dato": "El castillo normando-suabo es la fortaleza símbolo de la ciudad: se levantó en el siglo XII y Federico II lo reconstruyó en el siglo XIII, después de que lo destruyeran",
+     "fuente": "wikivoyage:en:Bari"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.984,
+    "puntos": 30,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 422,
+    "anclas": [
+     {
+      "ref": "osm:w30008360@0.941",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "osm:w644434927",
+      "distM": 0.4,
+      "km": 0.249
+     },
+     {
+      "ref": "osm:w125040043",
+      "distM": 0.1,
+      "km": 0.424
+     },
+     {
+      "ref": "osm:w134922824",
+      "distM": 3.1,
+      "km": 0.624
+     },
+     {
+      "ref": "b:wd-Q383884",
+      "distM": 13.8,
+      "km": 0.703
+     },
+     {
+      "ref": "b:wd-Q790430",
+      "distM": 16.9,
+      "km": 0.984
+     }
+    ],
+    "sepMaxKm": 0.22,
+    "rodeo": 1.33,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q550514",
+      "nombre": "Basílica de San Nicolás",
+      "distM": 70.3
+     },
+     {
+      "ref": "osm:w30008360",
+      "nombre": "Strada Palazzo di Città",
+      "distM": 0.2
+     },
+     {
+      "ref": "osm:w644434927",
+      "nombre": "Piazza Mercantile",
+      "distM": 0.4
+     },
+     {
+      "ref": "b:wd-Q25410054",
+      "nombre": "Iglesia de Santa Ana",
+      "distM": 9.1
+     },
+     {
+      "ref": "b:wd-Q383884",
+      "nombre": "Catedral de San Sabino",
+      "distM": 13.8
+     },
+     {
+      "ref": "b:wd-Q790430",
+      "nombre": "Castillo de Bari",
+      "distM": 16.9
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [
+    "rodeo: entre «Strada Palazzo di Città» y «Piazza Mercantile» el recorrido mide 1,31 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Strada dei Gesuiti» y «Piazzetta Bisanzio e Rainaldo» el recorrido mide 1,33 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "b28d584925e7cf9d8723cf1b11b971a2920c13f3cffb220f5a3ae9a1f07af88a",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/16.870831,41.129779;16.872076,41.128347;16.870897,41.128923;16.869303,41.12878;16.86894,41.12853;16.86637,41.12811?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:04:36.091Z",
+    "distanciaM": 997.1
+   }
+  }
+ },
+ "descartados": {}
+}

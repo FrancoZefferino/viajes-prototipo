@@ -1,0 +1,437 @@
+{
+ "ciudad": "ravena",
+ "paseos": {
+  "w-ravena-san-vital-dante": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q721817",
+     "nombre": "Iglesia de San Vital de Rávena",
+     "lat": 44.42056,
+     "lng": 12.19639,
+     "distM": 11.7
+    },
+    {
+     "ref": "b:wd-Q644288",
+     "nombre": "Mausoleo de Gala Placidia",
+     "lat": 44.42102,
+     "lng": 12.19708,
+     "distM": 2.5
+    },
+    {
+     "ref": "osm:w30201685",
+     "nombre": "Via Barbiani",
+     "lat": 44.419454,
+     "lng": 12.19492,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q1256487",
+     "nombre": "Baptisterio Neoniano",
+     "lat": 44.41559,
+     "lng": 12.19736,
+     "distM": 7.6
+    },
+    {
+     "ref": "b:wd-Q1138006",
+     "nombre": "Tumba de Dante Alighieri",
+     "lat": 44.41615,
+     "lng": 12.20093,
+     "distM": 8.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q721817",
+     "nombre": "Iglesia de San Vital de Rávena",
+     "lat": 44.42056,
+     "lng": 12.19639,
+     "distM": 11.7
+    },
+    {
+     "ref": "b:wd-Q644288",
+     "nombre": "Mausoleo de Gala Placidia",
+     "lat": 44.42102,
+     "lng": 12.19708,
+     "distM": 2.5
+    },
+    {
+     "ref": "b:wd-osmn4031165344",
+     "nombre": "Domus dei tappeti di pietra",
+     "lat": 44.41881,
+     "lng": 12.19491,
+     "distM": 40.7
+    },
+    {
+     "ref": "b:wd-Q1256487",
+     "nombre": "Baptisterio Neoniano",
+     "lat": 44.41559,
+     "lng": 12.19736,
+     "distM": 7.6
+    },
+    {
+     "ref": "b:wd-Q600062",
+     "nombre": "Capilla arzobispal",
+     "lat": 44.41556,
+     "lng": 12.19778,
+     "distM": 24.4
+    },
+    {
+     "ref": "b:wd-Q1138006",
+     "nombre": "Tumba de Dante Alighieri",
+     "lat": 44.41615,
+     "lng": 12.20093,
+     "distM": 8.1
+    },
+    {
+     "ref": "b:wd-Q959119",
+     "nombre": "Basílica de San Francesco",
+     "lat": 44.41588,
+     "lng": 12.20092,
+     "distM": 36.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La basílica de San Vital tiene mosaicos por todas partes; se construyó en el año 547 y se la considera un monumento mayor de la historia del arte occidental",
+     "fuente": "wikivoyage:en:Ravenna"
+    },
+    {
+     "dato": "El Mausoleo de Gala Placidia es una pequeña construcción en forma de cruz con tres sarcófagos; Gala Placidia, que murió en el año 450, fue una de las mujeres más poderosas de la historia",
+     "fuente": "wikivoyage:en:Ravenna"
+    },
+    {
+     "dato": "La Domus dei Tappeti di Pietra es una casa de catorce habitaciones y tres patios que se excavó a comienzos de los años noventa; sus pisos subterráneos están cubiertos de mosaicos de colores, y de ahí el nombre de «alfombras de piedra»",
+     "fuente": "wikivoyage:en:Ravenna"
+    },
+    {
+     "dato": "El Baptisterio Neoniano, construido hacia el año 430, es el edificio más antiguo de Rávena",
+     "fuente": "wikivoyage:en:Ravenna"
+    },
+    {
+     "dato": "La capilla arzobispal es de comienzos del siglo VI y la única capilla arzobispal que conservó su aspecto original; está en el edificio que aloja el museo arzobispal",
+     "fuente": "wikivoyage:en:Ravenna"
+    },
+    {
+     "dato": "Junto a la basílica de San Francesco, levantada entre los siglos X y XI y con una cripta que está siempre inundada de agua, se encuentra la tumba de Dante Alighieri, a la izquierda de la fachada",
+     "fuente": "wikivoyage:en:Ravenna"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.435,
+    "puntos": 25,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 592,
+    "anclas": [
+     {
+      "ref": "b:wd-Q721817",
+      "distM": 11.7,
+      "km": 0.005
+     },
+     {
+      "ref": "b:wd-Q644288",
+      "distM": 2.5,
+      "km": 0.077
+     },
+     {
+      "ref": "osm:w30201685",
+      "distM": 0.3,
+      "km": 0.405
+     },
+     {
+      "ref": "b:wd-Q1256487",
+      "distM": 7.6,
+      "km": 1.047
+     },
+     {
+      "ref": "b:wd-Q1138006",
+      "distM": 8.1,
+      "km": 1.435
+     }
+    ],
+    "sepMaxKm": 0.469,
+    "rodeo": 1.369,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q721817",
+      "nombre": "Iglesia de San Vital de Rávena",
+      "distM": 11.7
+     },
+     {
+      "ref": "b:wd-Q644288",
+      "nombre": "Mausoleo de Gala Placidia",
+      "distM": 2.5
+     },
+     {
+      "ref": "b:wd-osmn4031165344",
+      "nombre": "Domus dei tappeti di pietra",
+      "distM": 40.7
+     },
+     {
+      "ref": "b:wd-Q1256487",
+      "nombre": "Baptisterio Neoniano",
+      "distM": 7.6
+     },
+     {
+      "ref": "b:wd-Q600062",
+      "nombre": "Capilla arzobispal",
+      "distM": 24.4
+     },
+     {
+      "ref": "b:wd-Q1138006",
+      "nombre": "Tumba de Dante Alighieri",
+      "distM": 8.1
+     },
+     {
+      "ref": "b:wd-Q959119",
+      "nombre": "Basílica de San Francesco",
+      "distM": 36.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.019
+   },
+   "avisos": [
+    "rodeo: entre «Mausoleo de Gala Placidia» y «Via Barbiani» el recorrido mide 1,34 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Via Barbiani» y «Baptisterio Neoniano» el recorrido mide 1,37 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Baptisterio Neoniano» y «Tumba de Dante Alighieri» el recorrido mide 1,33 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "4d49f7e47ba8fe3c4b7a02ce070450df928d72fff5b6fc8e416dcdd673f0437a",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/12.19639,44.42056;12.19708,44.42102;12.19492,44.419454;12.19736,44.41559;12.20093,44.41615?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:05:11.187Z",
+    "distanciaM": 1461.8
+   }
+  },
+  "w-ravena-apolinar-teodorico": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q1449217",
+     "nombre": "Baptisterio Arriano",
+     "lat": 44.41872,
+     "lng": 12.20239,
+     "distM": 2.1
+    },
+    {
+     "ref": "b:wd-Q1139330",
+     "nombre": "Chiesa dello Spirito Santo",
+     "lat": 44.41881,
+     "lng": 12.20271,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w956045398@0.46",
+     "nombre": "Via di Roma",
+     "lat": 44.418389,
+     "lng": 12.20357,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q747427",
+     "nombre": "Iglesia de San Juan Evangelista",
+     "lat": 44.41833,
+     "lng": 12.20539,
+     "distM": 4.1
+    },
+    {
+     "ref": "osm:w24559876@0.67",
+     "nombre": "Via Giosuè Carducci",
+     "lat": 44.417804,
+     "lng": 12.205124,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q832278",
+     "nombre": "Basílica de San Apolinar Nuovo",
+     "lat": 44.41674,
+     "lng": 12.2046,
+     "distM": 26
+    },
+    {
+     "ref": "b:wd-Q1521593",
+     "nombre": "Palacio de Teodorico",
+     "lat": 44.41611,
+     "lng": 12.20472,
+     "distM": 11.6
+    },
+    {
+     "ref": "osm:w389249405@0.487",
+     "nombre": "Via di Roma",
+     "lat": 44.414341,
+     "lng": 12.205412,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1449217",
+     "nombre": "Baptisterio Arriano",
+     "lat": 44.41872,
+     "lng": 12.20239,
+     "distM": 2.1
+    },
+    {
+     "ref": "b:wd-Q1139330",
+     "nombre": "Chiesa dello Spirito Santo",
+     "lat": 44.41881,
+     "lng": 12.20271,
+     "distM": 1.1
+    },
+    {
+     "ref": "b:wd-Q747427",
+     "nombre": "Iglesia de San Juan Evangelista",
+     "lat": 44.41833,
+     "lng": 12.20539,
+     "distM": 4.1
+    },
+    {
+     "ref": "b:wd-Q832278",
+     "nombre": "Basílica de San Apolinar Nuovo",
+     "lat": 44.41674,
+     "lng": 12.2046,
+     "distM": 26
+    },
+    {
+     "ref": "b:wd-Q1521593",
+     "nombre": "Palacio de Teodorico",
+     "lat": 44.41611,
+     "lng": 12.20472,
+     "distM": 11.6
+    },
+    {
+     "ref": "b:wd-Q3635774",
+     "nombre": "Basílica de Santa María de Oporto",
+     "lat": 44.41445,
+     "lng": 12.20576,
+     "distM": 30.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Baptisterio Arriano lo hizo construir el rey ostrogodo Teodorico el Grande entre fines del siglo V y comienzos del VI",
+     "fuente": "wikivoyage:en:Ravenna"
+    },
+    {
+     "dato": "La iglesia del Espíritu Santo se levantó en el siglo VI como catedral arriana; la transformaron mucho desde entonces y hoy muestra una fachada barroca",
+     "fuente": "wikivoyage:en:Ravenna"
+    },
+    {
+     "dato": "La iglesia de San Juan Evangelista la construyó en el siglo V la princesa imperial romana Gala Placidia; estuvo decorada con mosaicos, pero casi ninguno se conservó",
+     "fuente": "wikivoyage:en:Ravenna"
+    },
+    {
+     "dato": "La basílica de San Apolinar Nuovo es del siglo VI y tiene unos mosaicos extraordinarios",
+     "fuente": "wikivoyage:en:Ravenna"
+    },
+    {
+     "dato": "Las ruinas conocidas como Palacio de Teodorico fueron una entrada a una antigua iglesia; en 1923 se instalaron allí pisos de mosaico procedentes de las excavaciones del palacio propiamente dicho",
+     "fuente": "wikivoyage:en:Ravenna"
+    },
+    {
+     "dato": "Santa María in Porto es una iglesia barroca con una rica fachada del siglo XVIII",
+     "fuente": "wikivoyage:en:Ravenna"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.955,
+    "puntos": 17,
+    "resumen": 10,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 544,
+    "anclas": [
+     {
+      "ref": "b:wd-Q1449217",
+      "distM": 2.1,
+      "km": 0.003
+     },
+     {
+      "ref": "b:wd-Q1139330",
+      "distM": 1.1,
+      "km": 0.037
+     },
+     {
+      "ref": "osm:w956045398@0.46",
+      "distM": 0,
+      "km": 0.207
+     },
+     {
+      "ref": "b:wd-Q747427",
+      "distM": 4.1,
+      "km": 0.38
+     },
+     {
+      "ref": "osm:w24559876@0.67",
+      "distM": 0.4,
+      "km": 0.461
+     },
+     {
+      "ref": "b:wd-Q832278",
+      "distM": 26,
+      "km": 0.681
+     },
+     {
+      "ref": "b:wd-Q1521593",
+      "distM": 11.6,
+      "km": 0.75
+     },
+     {
+      "ref": "osm:w389249405@0.487",
+      "distM": 0.2,
+      "km": 0.955
+     }
+    ],
+    "sepMaxKm": 0.203,
+    "rodeo": 1.467,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1449217",
+      "nombre": "Baptisterio Arriano",
+      "distM": 2.1
+     },
+     {
+      "ref": "b:wd-Q1139330",
+      "nombre": "Chiesa dello Spirito Santo",
+      "distM": 1.1
+     },
+     {
+      "ref": "b:wd-Q747427",
+      "nombre": "Iglesia de San Juan Evangelista",
+      "distM": 4.1
+     },
+     {
+      "ref": "b:wd-Q832278",
+      "nombre": "Basílica de San Apolinar Nuovo",
+      "distM": 26
+     },
+     {
+      "ref": "b:wd-Q1521593",
+      "nombre": "Palacio de Teodorico",
+      "distM": 11.6
+     },
+     {
+      "ref": "b:wd-Q3635774",
+      "nombre": "Basílica de Santa María de Oporto",
+      "distM": 30.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.024
+   },
+   "avisos": [
+    "ancla «Basílica de San Apolinar Nuovo» (b:wd-Q832278): queda a 26 m de la traza (máximo 40)",
+    "rodeo: entre «Via Giosuè Carducci» y «Basílica de San Apolinar Nuovo» el recorrido mide 1,47 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "d6aeea1b5dfc1e037e8c0e07a68d7f4529e68c94860c9fe573a30803a2adb7c7",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/12.20239,44.41872;12.20271,44.41881;12.20357,44.418389;12.20539,44.41833;12.205124,44.417804;12.2046,44.41674;12.20472,44.41611;12.205412,44.414341?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:05:12.431Z",
+    "distanciaM": 978.4
+   }
+  }
+ },
+ "descartados": {}
+}

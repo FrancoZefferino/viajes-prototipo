@@ -1,0 +1,330 @@
+{
+ "ciudad": "padua",
+ "paseos": {
+  "w-padua-scrovegni-piazze": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q963954",
+     "nombre": "Capilla de los Scrovegni",
+     "lat": 45.41182,
+     "lng": 11.87954,
+     "distM": 11.3
+    },
+    {
+     "ref": "b:wd-Q2739545",
+     "nombre": "Caffè Pedrocchi",
+     "lat": 45.40778,
+     "lng": 11.87722,
+     "distM": 7
+    },
+    {
+     "ref": "b:wd-Q3360829",
+     "nombre": "Palacio Bo",
+     "lat": 45.40684,
+     "lng": 11.87754,
+     "distM": 25
+    },
+    {
+     "ref": "b:wd-Q2517428",
+     "nombre": "Palazzo della Ragione",
+     "lat": 45.40722,
+     "lng": 11.87528,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q3902382",
+     "nombre": "Piazza dei Signori",
+     "lat": 45.4077,
+     "lng": 11.8735,
+     "distM": 11.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q963954",
+     "nombre": "Capilla de los Scrovegni",
+     "lat": 45.41182,
+     "lng": 11.87954,
+     "distM": 11.3
+    },
+    {
+     "ref": "b:wd-Q2739545",
+     "nombre": "Caffè Pedrocchi",
+     "lat": 45.40778,
+     "lng": 11.87722,
+     "distM": 7
+    },
+    {
+     "ref": "b:wd-Q3360829",
+     "nombre": "Palacio Bo",
+     "lat": 45.40684,
+     "lng": 11.87754,
+     "distM": 25
+    },
+    {
+     "ref": "b:wd-Q2517428",
+     "nombre": "Palazzo della Ragione",
+     "lat": 45.40722,
+     "lng": 11.87528,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q3902382",
+     "nombre": "Piazza dei Signori",
+     "lat": 45.4077,
+     "lng": 11.8735,
+     "distM": 11.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Las paredes y los techos de la Capilla de los Scrovegni están cubiertos de frescos de Giotto, terminados entre 1303 y 1305; están muy bien conservados y algunas de sus técnicas se adelantaron a su tiempo",
+     "fuente": "wikivoyage:en:Padua"
+    },
+    {
+     "dato": "El Palazzo della Ragione es el gran edificio entre la Piazza della Frutta y la Piazza delle Erbe; en la planta baja hay pequeños puestos de mercado y arriba un único salón enorme con obras de arte y exposiciones ocasionales",
+     "fuente": "wikivoyage:en:Padua"
+    },
+    {
+     "dato": "En 2021 los ciclos de frescos del siglo XIV de Padua, entre ellos la Capilla de los Scrovegni, el Palazzo della Ragione y el baptisterio de la catedral, entraron en la lista de Patrimonio de la Humanidad de la UNESCO",
+     "fuente": "wikivoyage:en:Padua"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.222,
+    "puntos": 32,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0.016,
+    "extremosM": 648,
+    "anclas": [
+     {
+      "ref": "b:wd-Q963954",
+      "distM": 11.3,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q2739545",
+      "distM": 7,
+      "km": 0.568
+     },
+     {
+      "ref": "b:wd-Q3360829",
+      "distM": 25,
+      "km": 0.702
+     },
+     {
+      "ref": "b:wd-Q2517428",
+      "distM": 0.4,
+      "km": 0.928
+     },
+     {
+      "ref": "b:wd-Q3902382",
+      "distM": 11.3,
+      "km": 1.096
+     }
+    ],
+    "sepMaxKm": 0.482,
+    "rodeo": 1.244,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q963954",
+      "nombre": "Capilla de los Scrovegni",
+      "distM": 11.3
+     },
+     {
+      "ref": "b:wd-Q2739545",
+      "nombre": "Caffè Pedrocchi",
+      "distM": 7
+     },
+     {
+      "ref": "b:wd-Q3360829",
+      "nombre": "Palacio Bo",
+      "distM": 25
+     },
+     {
+      "ref": "b:wd-Q2517428",
+      "nombre": "Palazzo della Ragione",
+      "distM": 0.4
+     },
+     {
+      "ref": "b:wd-Q3902382",
+      "nombre": "Piazza dei Signori",
+      "distM": 11.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.018
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "de9e3f20780f3cb6ebd6d102f18ccf43646f348c7a27aa9a52cac9c93f5b1982",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/11.87954,45.41182;11.87722,45.40778;11.87754,45.40684;11.87528,45.40722;11.8735,45.4077?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:04:59.946Z",
+    "distanciaM": 1244.5
+   }
+  },
+  "w-padua-santo-prato": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q810139",
+     "nombre": "Basílica de San Antonio de Padua",
+     "lat": 45.40137,
+     "lng": 11.88053,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w29985570@0.947",
+     "nombre": "Via Orto Botanico",
+     "lat": 45.400068,
+     "lng": 11.879903,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-Q219502",
+     "nombre": "Abadía de Santa Giustina",
+     "lat": 45.39639,
+     "lng": 11.87972,
+     "distM": 35.7
+    },
+    {
+     "ref": "osm:w563803321",
+     "nombre": "Prato della Valle",
+     "lat": 45.398961,
+     "lng": 11.875058,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q810139",
+     "nombre": "Basílica de San Antonio de Padua",
+     "lat": 45.40137,
+     "lng": 11.88053,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q1410739",
+     "nombre": "Oratorio di San Giorgio",
+     "lat": 45.4011,
+     "lng": 11.8803,
+     "distM": 23.7
+    },
+    {
+     "ref": "b:wd-Q598892",
+     "nombre": "Jardín Botánico de Padua",
+     "lat": 45.39953,
+     "lng": 11.88068,
+     "distM": 68.6
+    },
+    {
+     "ref": "b:wd-Q219502",
+     "nombre": "Abadía de Santa Giustina",
+     "lat": 45.39639,
+     "lng": 11.87972,
+     "distM": 35.7
+    },
+    {
+     "ref": "b:wd-Q2636862",
+     "nombre": "Prato della Valle",
+     "lat": 45.39833,
+     "lng": 11.87584,
+     "distM": 82
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Basílica del Santo es el sitio turístico más conocido de Padua: la construyeron enseguida después de la muerte del santo, en el siglo XIII, y guarda su tumba y reliquias importantes; las estatuas y el crucifijo del altar mayor, y la estatua ecuestre de la plaza, el Gattamelata, son de Donatello",
+     "fuente": "wikivoyage:en:Padua"
+    },
+    {
+     "dato": "El Oratorio de San Giorgio es una sala con frescos de dos discípulos de Giotto, junto a la plaza de la basílica; no son tan magníficos como los de la Capilla de los Scrovegni",
+     "fuente": "wikivoyage:en:Padua"
+    },
+    {
+     "dato": "El Orto Botanico es el jardín botánico más antiguo del mundo que sigue en funcionamiento, de la universidad, y está en la lista de la UNESCO desde 1997; tiene plantas carnívoras y una colina con senderos en doble hélice",
+     "fuente": "wikivoyage:en:Padua"
+    },
+    {
+     "dato": "El Prato della Valle tiene 90.000 metros cuadrados y es la plaza más grande de Italia; fue un teatro romano y después un campo de ferias, y en 1775 la rehicieron como está hoy: un gran césped central rodeado por un canal con estatuas; la basílica de Santa Giustina está en uno de sus lados",
+     "fuente": "wikivoyage:en:Padua"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.373,
+    "puntos": 21,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 504,
+    "anclas": [
+     {
+      "ref": "b:wd-Q810139",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "osm:w29985570@0.947",
+      "distM": 0.5,
+      "km": 0.198
+     },
+     {
+      "ref": "b:wd-Q219502",
+      "distM": 35.7,
+      "km": 0.784
+     },
+     {
+      "ref": "osm:w563803321",
+      "distM": 0.2,
+      "km": 1.373
+     }
+    ],
+    "sepMaxKm": 0.462,
+    "rodeo": 1.44,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q810139",
+      "nombre": "Basílica de San Antonio de Padua",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q1410739",
+      "nombre": "Oratorio di San Giorgio",
+      "distM": 23.7
+     },
+     {
+      "ref": "b:wd-Q598892",
+      "nombre": "Jardín Botánico de Padua",
+      "distM": 68.6
+     },
+     {
+      "ref": "b:wd-Q219502",
+      "nombre": "Abadía de Santa Giustina",
+      "distM": 35.7
+     },
+     {
+      "ref": "b:wd-Q2636862",
+      "nombre": "Prato della Valle",
+      "distM": 82
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [
+    "rodeo: entre «Basílica de San Antonio de Padua» y «Via Orto Botanico» el recorrido mide 1,30 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "ancla «Abadía de Santa Giustina» (b:wd-Q219502): queda a 36 m de la traza (máximo 40)",
+    "rodeo: entre «Via Orto Botanico» y «Abadía de Santa Giustina» el recorrido mide 1,44 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "69bec1e561c29cfa0950c35a658401d220468bf332d616c08d3d81b974acee3c",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/11.88053,45.40137;11.879903,45.400068;11.87972,45.39639;11.875058,45.398961?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:05:01.190Z",
+    "distanciaM": 1385.1
+   }
+  }
+ },
+ "descartados": {}
+}

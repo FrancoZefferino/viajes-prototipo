@@ -1,0 +1,212 @@
+{
+ "ciudad": "matera",
+ "paseos": {
+  "w-matera-vittorio-veneto-caveoso": {
+   "anclas": [
+    {
+     "ref": "osm:w772734122",
+     "nombre": "Piazza Vittorio Veneto",
+     "lat": 40.666568,
+     "lng": 16.606415,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w1212977278@0.927",
+     "nombre": "Via Duomo",
+     "lat": 40.66592,
+     "lng": 16.6099,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w243051764@0.28",
+     "nombre": "Via Duomo",
+     "lat": 40.666509,
+     "lng": 16.610947,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w238030323@0.575",
+     "nombre": "Via Muro",
+     "lat": 40.665492,
+     "lng": 16.611598,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w261115525",
+     "nombre": "Piazza San Pietro Caveoso",
+     "lat": 40.664696,
+     "lng": 16.611936,
+     "distM": 0.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w772734122",
+     "nombre": "Piazza Vittorio Veneto",
+     "lat": 40.666568,
+     "lng": 16.606415,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-osmn14298925645",
+     "nombre": "Palombaro Lungo",
+     "lat": 40.66689,
+     "lng": 16.60644,
+     "distM": 35.5
+    },
+    {
+     "ref": "b:wd-Q3891391",
+     "nombre": "Palazzo dell'Annunziata",
+     "lat": 40.66693,
+     "lng": 16.60566,
+     "distM": 74.8
+    },
+    {
+     "ref": "osm:w1212977278",
+     "nombre": "Via Duomo",
+     "lat": 40.666069,
+     "lng": 16.610301,
+     "distM": 2.9
+    },
+    {
+     "ref": "b:wd-osmw242627556",
+     "nombre": "Chiesa di San Francesco d'Assisi",
+     "lat": 40.66551,
+     "lng": 16.6093,
+     "distM": 44.5
+    },
+    {
+     "ref": "b:wd-Q2942710",
+     "nombre": "Catedral de Matera",
+     "lat": 40.6668,
+     "lng": 16.6113,
+     "distM": 25.4
+    },
+    {
+     "ref": "osm:w238030323",
+     "nombre": "Via Muro",
+     "lat": 40.66546,
+     "lng": 16.611578,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w261115525",
+     "nombre": "Piazza San Pietro Caveoso",
+     "lat": 40.664696,
+     "lng": 16.611936,
+     "distM": 0.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Bajo la plaza principal de la ciudad hay un hipogeo con numerosas salas subterráneas y una antigua cisterna, el Palombaro Lungo",
+     "fuente": "wikivoyage:es:Matera"
+    },
+    {
+     "dato": "El Palazzo dell’Annunziata, de 1735, está en la Piazza Vittorio Veneto; hoy aloja la Biblioteca Provincial y la oficina de turismo de Basilicata",
+     "fuente": "wikivoyage:es:Matera"
+    },
+    {
+     "dato": "La iglesia de San Francesco d’Assisi se reconstruyó casi por completo en 1670 en estilo barroco; conserva la antigua cripta de los santos Pedro y Pablo, con un fresco de la visita del papa Urbano II a Matera en 1093",
+     "fuente": "wikivoyage:es:Matera"
+    },
+    {
+     "dato": "La catedral se construyó en el siglo XIII en estilo románico apulio, sobre el espolón más alto de la Civita, que separa los dos Sassi",
+     "fuente": "wikivoyage:es:Matera"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.823,
+    "puntos": 23,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 511,
+    "anclas": [
+     {
+      "ref": "osm:w772734122",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1212977278@0.927",
+      "distM": 0.3,
+      "km": 0.335
+     },
+     {
+      "ref": "osm:w243051764@0.28",
+      "distM": 0.6,
+      "km": 0.451
+     },
+     {
+      "ref": "osm:w238030323@0.575",
+      "distM": 0.6,
+      "km": 0.644
+     },
+     {
+      "ref": "osm:w261115525",
+      "distM": 0.6,
+      "km": 0.823
+     }
+    ],
+    "sepMaxKm": 0.303,
+    "rodeo": 1.29,
+    "nombrados": [
+     {
+      "ref": "osm:w772734122",
+      "nombre": "Piazza Vittorio Veneto",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-osmn14298925645",
+      "nombre": "Palombaro Lungo",
+      "distM": 35.5
+     },
+     {
+      "ref": "b:wd-Q3891391",
+      "nombre": "Palazzo dell'Annunziata",
+      "distM": 74.8
+     },
+     {
+      "ref": "osm:w1212977278",
+      "nombre": "Via Duomo",
+      "distM": 2.9
+     },
+     {
+      "ref": "b:wd-osmw242627556",
+      "nombre": "Chiesa di San Francesco d'Assisi",
+      "distM": 44.5
+     },
+     {
+      "ref": "b:wd-Q2942710",
+      "nombre": "Catedral de Matera",
+      "distM": 25.4
+     },
+     {
+      "ref": "osm:w238030323",
+      "nombre": "Via Muro",
+      "distM": 0.9
+     },
+     {
+      "ref": "osm:w261115525",
+      "nombre": "Piazza San Pietro Caveoso",
+      "distM": 0.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.015
+   },
+   "avisos": [
+    "largo: 0,82 km, cerca del límite (0,8 a 5,5 km)"
+   ],
+   "ruta": {
+    "sha256": "e8cb2c152f5d4ea008c37d5b7abc7c4ee1f3d9c5402bf8d9eb05698a0164046f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/16.606415,40.666568;16.6099,40.66592;16.610947,40.666509;16.611598,40.665492;16.611936,40.664696?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:04:49.895Z",
+    "distanciaM": 835.9
+   }
+  }
+ },
+ "descartados": {}
+}

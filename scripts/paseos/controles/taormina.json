@@ -1,0 +1,212 @@
+{
+ "ciudad": "taormina",
+ "paseos": {
+  "w-taormina-teatro-corso-umberto": {
+   "anclas": [
+    {
+     "ref": "osm:w475240598@0.97",
+     "nombre": "Via Teatro Greco",
+     "lat": 37.852556,
+     "lng": 15.290882,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-Q3889942",
+     "nombre": "Palazzo Corvaja",
+     "lat": 37.85394,
+     "lng": 15.28848,
+     "distM": 9.8
+    },
+    {
+     "ref": "osm:w917545955@0.775",
+     "nombre": "Corso Umberto Primo",
+     "lat": 37.853399,
+     "lng": 15.287911,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w917522213@0.5",
+     "nombre": "Corso Umberto Primo",
+     "lat": 37.851794,
+     "lng": 15.286072,
+     "distM": 2.4
+    },
+    {
+     "ref": "osm:w44842273@0.132",
+     "nombre": "Corso Umberto Primo",
+     "lat": 37.851138,
+     "lng": 15.283479,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-osmw1395485530",
+     "nombre": "Porta Catania",
+     "lat": 37.85111,
+     "lng": 15.28174,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q747484",
+     "nombre": "Teatro de Taormina",
+     "lat": 37.85245,
+     "lng": 15.29212,
+     "distM": 109.7
+    },
+    {
+     "ref": "osm:w475240598",
+     "nombre": "Via Teatro Greco",
+     "lat": 37.853144,
+     "lng": 15.289721,
+     "distM": 2.1
+    },
+    {
+     "ref": "b:wd-Q3889942",
+     "nombre": "Palazzo Corvaja",
+     "lat": 37.85394,
+     "lng": 15.28848,
+     "distM": 9.8
+    },
+    {
+     "ref": "osm:w917522213",
+     "nombre": "Corso Umberto Primo",
+     "lat": 37.851794,
+     "lng": 15.286072,
+     "distM": 2.4
+    },
+    {
+     "ref": "osm:w42201501",
+     "nombre": "Piazza Nove Aprile",
+     "lat": 37.851601,
+     "lng": 15.2858,
+     "distM": 7.4
+    },
+    {
+     "ref": "b:wd-Q3890050",
+     "nombre": "Palazzo Duchi di Santo Stefano",
+     "lat": 37.8508,
+     "lng": 15.2818,
+     "distM": 34.4
+    },
+    {
+     "ref": "b:wd-osmw1395485530",
+     "nombre": "Porta Catania",
+     "lat": 37.85111,
+     "lng": 15.28174,
+     "distM": 0
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Teatro de Taormina es un teatro griego antiguo",
+     "fuente": "wikidata:Q747484"
+    },
+    {
+     "dato": "El Palazzo Corvaja es un palacio medieval del siglo X que levantaron los árabes cuando gobernaban Taormina; su cuerpo principal es una torre árabe y tiene un patio interior con influencia árabe en la arquitectura",
+     "fuente": "wikivoyage:en:Taormina"
+    },
+    {
+     "dato": "La Piazza IX Aprile es una plaza con un balcón frente al Mediterráneo y al monte Etna",
+     "fuente": "wikivoyage:en:Taormina"
+    },
+    {
+     "dato": "El Palazzo dei Duchi di Santo Stefano está construido en un estilo parecido al de la Badia Vecchia y hoy aloja la Fondazione Mazzullo, con numerosas obras del artista Giuseppe Mazzullo",
+     "fuente": "wikivoyage:en:Taormina"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.981,
+    "puntos": 11,
+    "resumen": 8,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 819,
+    "anclas": [
+     {
+      "ref": "osm:w475240598@0.97",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q3889942",
+      "distM": 9.8,
+      "km": 0.263
+     },
+     {
+      "ref": "osm:w917545955@0.775",
+      "distM": 0.9,
+      "km": 0.345
+     },
+     {
+      "ref": "osm:w917522213@0.5",
+      "distM": 2.4,
+      "km": 0.587
+     },
+     {
+      "ref": "osm:w44842273@0.132",
+      "distM": 0.5,
+      "km": 0.829
+     },
+     {
+      "ref": "b:wd-osmw1395485530",
+      "distM": 0,
+      "km": 0.981
+     }
+    ],
+    "sepMaxKm": 0.261,
+    "rodeo": 1.009,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q747484",
+      "nombre": "Teatro de Taormina",
+      "distM": 109.7
+     },
+     {
+      "ref": "osm:w475240598",
+      "nombre": "Via Teatro Greco",
+      "distM": 2.1
+     },
+     {
+      "ref": "b:wd-Q3889942",
+      "nombre": "Palazzo Corvaja",
+      "distM": 9.8
+     },
+     {
+      "ref": "osm:w917522213",
+      "nombre": "Corso Umberto Primo",
+      "distM": 2.4
+     },
+     {
+      "ref": "osm:w42201501",
+      "nombre": "Piazza Nove Aprile",
+      "distM": 7.4
+     },
+     {
+      "ref": "b:wd-Q3890050",
+      "nombre": "Palazzo Duchi di Santo Stefano",
+      "distM": 34.4
+     },
+     {
+      "ref": "b:wd-osmw1395485530",
+      "nombre": "Porta Catania",
+      "distM": 0
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.003
+   },
+   "avisos": [
+    "lugar nombrado «Teatro de Taormina» (b:wd-Q747484): queda a 110 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "bec3d4825c2c0dc1f6233b03f0eec58649caf666617299a429fb38c55e935843",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/15.290882,37.852556;15.28848,37.85394;15.287911,37.853399;15.286072,37.851794;15.283479,37.851138;15.28174,37.85111?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:05:19.927Z",
+    "distanciaM": 984.8
+   }
+  }
+ },
+ "descartados": {}
+}

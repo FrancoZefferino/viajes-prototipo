@@ -1,0 +1,762 @@
+{
+ "ciudad": "salzburgo",
+ "paseos": {
+  "w-salzburgo-altstadt": {
+   "anclas": [
+    {
+     "ref": "osm:w24411904@0.9",
+     "nombre": "Kapitelplatz",
+     "lat": 47.797405,
+     "lng": 13.046963,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w166441114@0.5",
+     "nombre": "Residenzplatz",
+     "lat": 47.798121,
+     "lng": 13.047311,
+     "distM": 1.6
+    },
+    {
+     "ref": "osm:w166441108@0.5",
+     "nombre": "Residenzplatz",
+     "lat": 47.79871,
+     "lng": 13.047276,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w166441119@0.5",
+     "nombre": "Residenzplatz",
+     "lat": 47.798733,
+     "lng": 13.046611,
+     "distM": 2.6
+    },
+    {
+     "ref": "osm:w166441112@0.5",
+     "nombre": "Residenzplatz",
+     "lat": 47.79887,
+     "lng": 13.045711,
+     "distM": 2.4
+    },
+    {
+     "ref": "osm:w161998871@0.5",
+     "nombre": "Alter Markt",
+     "lat": 47.799544,
+     "lng": 13.045164,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w104908655@0.02",
+     "nombre": "Getreidegasse",
+     "lat": 47.800039,
+     "lng": 13.044335,
+     "distM": 2.8
+    },
+    {
+     "ref": "b:wd-Q3327039",
+     "nombre": "Casa natal de Mozart",
+     "lat": 47.8,
+     "lng": 13.04333,
+     "distM": 6.6
+    },
+    {
+     "ref": "osm:w178268653@0.9",
+     "nombre": "Universitätsplatz",
+     "lat": 47.799613,
+     "lng": 13.041536,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w64132700@0.6",
+     "nombre": "Hofstallgasse",
+     "lat": 47.798762,
+     "lng": 13.04165,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w24411904",
+     "nombre": "Kapitelplatz",
+     "lat": 47.797496,
+     "lng": 13.046546,
+     "distM": 32.7
+    },
+    {
+     "ref": "b:wd-Q258908",
+     "nombre": "Catedral de Salzburgo",
+     "lat": 47.79778,
+     "lng": 13.04694,
+     "distM": 22.5
+    },
+    {
+     "ref": "b:wd-Q1951321",
+     "nombre": "Mozartplatz",
+     "lat": 47.79886,
+     "lng": 13.04746,
+     "distM": 21.4
+    },
+    {
+     "ref": "b:wd-Q875360",
+     "nombre": "Residenzplatz",
+     "lat": 47.7984,
+     "lng": 13.0464,
+     "distM": 40.9
+    },
+    {
+     "ref": "wd:Q438094",
+     "nombre": "Alter Markt",
+     "lat": 47.7996,
+     "lng": 13.045,
+     "distM": 12.2
+    },
+    {
+     "ref": "b:wd-Q688477",
+     "nombre": "Getreidegasse",
+     "lat": 47.8,
+     "lng": 13.04278,
+     "distM": 3.4
+    },
+    {
+     "ref": "b:wd-Q3327039",
+     "nombre": "Casa natal de Mozart",
+     "lat": 47.8,
+     "lng": 13.04333,
+     "distM": 6.6
+    },
+    {
+     "ref": "osm:w64132700",
+     "nombre": "Hofstallgasse",
+     "lat": 47.798819,
+     "lng": 13.041567,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q669768",
+     "nombre": "Großes Festspielhaus",
+     "lat": 47.7986,
+     "lng": 13.0411,
+     "distM": 41.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El casco antiguo de Salzburgo es Patrimonio de la Humanidad y se destaca por su arquitectura barroca bien conservada",
+     "fuente": "wikivoyage:en:Salzburg"
+    },
+    {
+     "dato": "Pasada la catedral, alejándose del río, hay un tablero de ajedrez gigante pintado en el suelo",
+     "fuente": "wikivoyage:en:Salzburg"
+    },
+    {
+     "dato": "El mercado navideño ocupa las tres plazas que rodean la catedral: Domplatz, Kapitelplatz y Residenzplatz",
+     "fuente": "wikivoyage:en:Salzburg"
+    },
+    {
+     "dato": "La Mozartplatz tiene un monumento a Mozart y la Residenzplatz es conocida por su fuente",
+     "fuente": "wikivoyage:en:Salzburg"
+    },
+    {
+     "dato": "En el Alter Markt hay comercios antiguos, entre ellos una farmacia cuyo interior vale la pena mirar",
+     "fuente": "wikivoyage:en:Salzburg"
+    },
+    {
+     "dato": "La Getreidegasse es una calle larga y angosta, paralela al río, llena de tiendas y famosa por los carteles de oficio que cuelgan de cada comercio",
+     "fuente": "wikivoyage:en:Salzburg"
+    },
+    {
+     "dato": "Mozart nació el 27 de enero de 1756 en la casa de la Getreidegasse 9, donde su familia vivió entre 1747 y 1773; hoy es un museo",
+     "fuente": "wikivoyage:en:Salzburg"
+    },
+    {
+     "dato": "El Festival de Salzburgo lo fundaron en 1920 Hugo von Hofmannsthal, Max Reinhardt y Richard Strauss",
+     "fuente": "wikivoyage:en:Salzburg"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.908,
+    "puntos": 14,
+    "resumen": 11,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 425,
+    "anclas": [
+     {
+      "ref": "osm:w24411904@0.9",
+      "distM": 0.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:w166441114@0.5",
+      "distM": 1.6,
+      "km": 0.097
+     },
+     {
+      "ref": "osm:w166441108@0.5",
+      "distM": 0,
+      "km": 0.163
+     },
+     {
+      "ref": "osm:w166441119@0.5",
+      "distM": 2.6,
+      "km": 0.213
+     },
+     {
+      "ref": "osm:w166441112@0.5",
+      "distM": 2.4,
+      "km": 0.282
+     },
+     {
+      "ref": "osm:w161998871@0.5",
+      "distM": 1,
+      "km": 0.388
+     },
+     {
+      "ref": "osm:w104908655@0.02",
+      "distM": 2.8,
+      "km": 0.507
+     },
+     {
+      "ref": "b:wd-Q3327039",
+      "distM": 6.6,
+      "km": 0.583
+     },
+     {
+      "ref": "osm:w178268653@0.9",
+      "distM": 0.2,
+      "km": 0.754
+     },
+     {
+      "ref": "osm:w64132700@0.6",
+      "distM": 0.2,
+      "km": 0.908
+     }
+    ],
+    "sepMaxKm": 0.141,
+    "rodeo": 1.14,
+    "nombrados": [
+     {
+      "ref": "osm:w24411904",
+      "nombre": "Kapitelplatz",
+      "distM": 32.7
+     },
+     {
+      "ref": "b:wd-Q258908",
+      "nombre": "Catedral de Salzburgo",
+      "distM": 22.5
+     },
+     {
+      "ref": "b:wd-Q1951321",
+      "nombre": "Mozartplatz",
+      "distM": 21.4
+     },
+     {
+      "ref": "b:wd-Q875360",
+      "nombre": "Residenzplatz",
+      "distM": 40.9
+     },
+     {
+      "ref": "wd:Q438094",
+      "nombre": "Alter Markt",
+      "distM": 12.2
+     },
+     {
+      "ref": "b:wd-Q688477",
+      "nombre": "Getreidegasse",
+      "distM": 3.4
+     },
+     {
+      "ref": "b:wd-Q3327039",
+      "nombre": "Casa natal de Mozart",
+      "distM": 6.6
+     },
+     {
+      "ref": "osm:w64132700",
+      "nombre": "Hofstallgasse",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-Q669768",
+      "nombre": "Großes Festspielhaus",
+      "distM": 41.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "b97a9dd8e01a1e5acb925a22f5c4ebc7cc18f0f764b87efd0cc261e62b72f8ce",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/13.046963,47.797405;13.047311,47.798121;13.047276,47.79871;13.046611,47.798733;13.045711,47.79887;13.045164,47.799544;13.044335,47.800039;13.04333,47.8;13.041536,47.799613;13.04165,47.798762?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T01:11:27.009Z",
+    "distanciaM": 919.2
+   }
+  },
+  "w-salzburgo-monchsberg": {
+   "anclas": [
+    {
+     "ref": "osm:w114584724@0.5",
+     "nombre": "Festungsweg",
+     "lat": 47.795536,
+     "lng": 13.047953,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w777253890@0.5",
+     "nombre": "Hoher Weg",
+     "lat": 47.795591,
+     "lng": 13.04751,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w38029084@0.5",
+     "nombre": "Oskar-Kokoschka-Weg",
+     "lat": 47.795203,
+     "lng": 13.045287,
+     "distM": 2.3
+    },
+    {
+     "ref": "osm:w37976325@0.5",
+     "nombre": "Oskar-Kokoschka-Weg",
+     "lat": 47.795359,
+     "lng": 13.043839,
+     "distM": 1
+    },
+    {
+     "ref": "osm:n3809979231",
+     "nombre": "Richterhöhe",
+     "lat": 47.793434,
+     "lng": 13.040237,
+     "distM": 2
+    },
+    {
+     "ref": "b:wd-Q1775271",
+     "nombre": "Museum der Moderne Salzburg",
+     "lat": 47.80077,
+     "lng": 13.0383,
+     "distM": 5.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q679292",
+     "nombre": "Fortaleza de Hohensalzburg",
+     "lat": 47.795,
+     "lng": 13.0473,
+     "distM": 65.6
+    },
+    {
+     "ref": "osm:w37976325",
+     "nombre": "Oskar-Kokoschka-Weg",
+     "lat": 47.795359,
+     "lng": 13.043839,
+     "distM": 1
+    },
+    {
+     "ref": "osm:n3809979231",
+     "nombre": "Richterhöhe",
+     "lat": 47.793434,
+     "lng": 13.040237,
+     "distM": 2
+    },
+    {
+     "ref": "osm:w177378542",
+     "nombre": "Dr.-Ludwig-Prähauser-Weg",
+     "lat": 47.796008,
+     "lng": 13.039945,
+     "distM": 1
+    },
+    {
+     "ref": "b:wd-Q1775271",
+     "nombre": "Museum der Moderne Salzburg",
+     "lat": 47.80077,
+     "lng": 13.0383,
+     "distM": 5.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Mönchsberg es una montaña dentro de la ciudad de Salzburgo",
+     "fuente": "wikidata:Q1329815"
+    },
+    {
+     "dato": "Hohensalzburg se construyó en 1077 y se amplió en los siglos siguientes; es uno de los mayores castillos medievales de Europa",
+     "fuente": "wikivoyage:en:Salzburg"
+    },
+    {
+     "dato": "Desde la fortaleza hay vistas de Salzburgo y de los Alpes",
+     "fuente": "wikivoyage:en:Salzburg"
+    },
+    {
+     "dato": "La Richterhöhe figura como mirador (tourism=viewpoint)",
+     "fuente": "osm:n3809979231"
+    },
+    {
+     "dato": "El Museum der Moderne está sobre el acantilado que domina el casco antiguo y muestra arte de los siglos XX y XXI",
+     "fuente": "wikivoyage:en:Salzburg"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.833,
+    "puntos": 45,
+    "resumen": 12,
+    "minutos": 50,
+    "retroceso": 0.076,
+    "extremosM": 918,
+    "anclas": [
+     {
+      "ref": "osm:w114584724@0.5",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w777253890@0.5",
+      "distM": 1.3,
+      "km": 0.033
+     },
+     {
+      "ref": "osm:w38029084@0.5",
+      "distM": 2.3,
+      "km": 0.23
+     },
+     {
+      "ref": "osm:w37976325@0.5",
+      "distM": 1,
+      "km": 0.34
+     },
+     {
+      "ref": "osm:n3809979231",
+      "distM": 2,
+      "km": 0.785
+     },
+     {
+      "ref": "b:wd-Q1775271",
+      "distM": 5.6,
+      "km": 1.83
+     }
+    ],
+    "sepMaxKm": 0.824,
+    "rodeo": 1.295,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q679292",
+      "nombre": "Fortaleza de Hohensalzburg",
+      "distM": 65.6
+     },
+     {
+      "ref": "osm:w37976325",
+      "nombre": "Oskar-Kokoschka-Weg",
+      "distM": 1
+     },
+     {
+      "ref": "osm:n3809979231",
+      "nombre": "Richterhöhe",
+      "distM": 2
+     },
+     {
+      "ref": "osm:w177378542",
+      "nombre": "Dr.-Ludwig-Prähauser-Weg",
+      "distM": 1
+     },
+     {
+      "ref": "b:wd-Q1775271",
+      "nombre": "Museum der Moderne Salzburg",
+      "distM": 5.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.019
+   },
+   "avisos": [
+    "retroceso: repite el 8 % del recorrido (máximo 8 %)"
+   ],
+   "ruta": {
+    "sha256": "505554ef783c2e1ef20c53995bb10071341b560be19db4c9165acaaad8cc0f79",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/13.047953,47.795536;13.04751,47.795591;13.045287,47.795203;13.043839,47.795359;13.040237,47.793434;13.0383,47.80077?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T01:11:28.389Z",
+    "distanciaM": 1869.4
+   }
+  },
+  "w-salzburgo-mirabell-kapuzinerberg": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q250852",
+     "nombre": "Mirabellgarten",
+     "lat": 47.8041,
+     "lng": 13.0426,
+     "distM": 6.5
+    },
+    {
+     "ref": "osm:w489519548",
+     "nombre": "Makartplatz",
+     "lat": 47.802958,
+     "lng": 13.043898,
+     "distM": 2.3
+    },
+    {
+     "ref": "osm:w24411874@0.5",
+     "nombre": "Dreifaltigkeitsgasse",
+     "lat": 47.802853,
+     "lng": 13.044608,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w24661707@1",
+     "nombre": "Linzer Gasse",
+     "lat": 47.801963,
+     "lng": 13.045215,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w110562121@0.182",
+     "nombre": "Stefan-Zweig-Weg",
+     "lat": 47.802876,
+     "lng": 13.04709,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w118514418@0.292",
+     "nombre": "Stefan-Zweig-Weg",
+     "lat": 47.802037,
+     "lng": 13.047342,
+     "distM": 1.5
+    },
+    {
+     "ref": "osm:w118514421@0.771",
+     "nombre": "Stefan-Zweig-Weg",
+     "lat": 47.802578,
+     "lng": 13.048649,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w118514075@0.979",
+     "nombre": "Stefan-Zweig-Weg",
+     "lat": 47.803019,
+     "lng": 13.050156,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w118514075@0.592",
+     "nombre": "Stefan-Zweig-Weg",
+     "lat": 47.802221,
+     "lng": 13.055181,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w118514075@0.399",
+     "nombre": "Stefan-Zweig-Weg",
+     "lat": 47.801929,
+     "lng": 13.057772,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w118514075@0.012",
+     "nombre": "Stefan-Zweig-Weg",
+     "lat": 47.805014,
+     "lng": 13.058351,
+     "distM": 3.4
+    },
+    {
+     "ref": "osm:n1575992395",
+     "nombre": "Franziskischlössl",
+     "lat": 47.805178,
+     "lng": 13.05859,
+     "distM": 8.8
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q250852",
+     "nombre": "Mirabellgarten",
+     "lat": 47.8041,
+     "lng": 13.0426,
+     "distM": 6.5
+    },
+    {
+     "ref": "osm:w489519548",
+     "nombre": "Makartplatz",
+     "lat": 47.802958,
+     "lng": 13.043898,
+     "distM": 2.3
+    },
+    {
+     "ref": "osm:w24411874",
+     "nombre": "Dreifaltigkeitsgasse",
+     "lat": 47.802853,
+     "lng": 13.044608,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w24661707",
+     "nombre": "Linzer Gasse",
+     "lat": 47.803206,
+     "lng": 13.046703,
+     "distM": 44.4
+    },
+    {
+     "ref": "osm:w118514421",
+     "nombre": "Stefan-Zweig-Weg",
+     "lat": 47.803108,
+     "lng": 13.048631,
+     "distM": 1
+    },
+    {
+     "ref": "osm:n1575992395",
+     "nombre": "Franziskischlössl",
+     "lat": 47.805178,
+     "lng": 13.05859,
+     "distM": 8.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El palacio de Mirabell lo hizo construir un arzobispo para su amante; sus jardines tienen un Jardín de los Enanos y un Jardín de las Rosas",
+     "fuente": "wikivoyage:en:Salzburg"
+    },
+    {
+     "dato": "La casa de Mozart de la Makartplatz fue reconstruida tras la Segunda Guerra Mundial y abrió al público en 1996",
+     "fuente": "wikivoyage:en:Salzburg"
+    },
+    {
+     "dato": "La Linzer Gasse es una calle peatonal",
+     "fuente": "osm:w24661707"
+    },
+    {
+     "dato": "Al Kapuzinerberg se entra por la Linzer Gasse, en la parte vieja de la ciudad",
+     "fuente": "wikivoyage:en:Salzburg"
+    },
+    {
+     "dato": "Hasta la cima hay varios caminos: una calle pavimentada sin tránsito o un sendero de bosque con escalones, con varios miradores en el trayecto",
+     "fuente": "wikivoyage:en:Salzburg"
+    },
+    {
+     "dato": "En lo alto del Kapuzinerberg está el fortín Franziskischlössl, hoy un restaurante",
+     "fuente": "wikivoyage:en:Salzburg"
+    },
+    {
+     "dato": "El Franziskischlössl figura como mirador (tourism=viewpoint)",
+     "fuente": "osm:n1575992395"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.071,
+    "puntos": 48,
+    "resumen": 12,
+    "minutos": 55,
+    "retroceso": 0,
+    "extremosM": 1197,
+    "anclas": [
+     {
+      "ref": "b:wd-Q250852",
+      "distM": 6.5,
+      "km": 0.004
+     },
+     {
+      "ref": "osm:w489519548",
+      "distM": 2.3,
+      "km": 0.206
+     },
+     {
+      "ref": "osm:w24411874@0.5",
+      "distM": 0.8,
+      "km": 0.278
+     },
+     {
+      "ref": "osm:w24661707@1",
+      "distM": 0.1,
+      "km": 0.387
+     },
+     {
+      "ref": "osm:w110562121@0.182",
+      "distM": 0.1,
+      "km": 0.589
+     },
+     {
+      "ref": "osm:w118514418@0.292",
+      "distM": 1.5,
+      "km": 0.709
+     },
+     {
+      "ref": "osm:w118514421@0.771",
+      "distM": 0.6,
+      "km": 0.858
+     },
+     {
+      "ref": "osm:w118514075@0.979",
+      "distM": 0.1,
+      "km": 1.057
+     },
+     {
+      "ref": "osm:w118514075@0.592",
+      "distM": 0.5,
+      "km": 1.454
+     },
+     {
+      "ref": "osm:w118514075@0.399",
+      "distM": 0.7,
+      "km": 1.653
+     },
+     {
+      "ref": "osm:w118514075@0.012",
+      "distM": 3.4,
+      "km": 2.05
+     },
+     {
+      "ref": "osm:n1575992395",
+      "distM": 8.8,
+      "km": 2.071
+     }
+    ],
+    "sepMaxKm": 0.386,
+    "rodeo": 1.327,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q250852",
+      "nombre": "Mirabellgarten",
+      "distM": 6.5
+     },
+     {
+      "ref": "osm:w489519548",
+      "nombre": "Makartplatz",
+      "distM": 2.3
+     },
+     {
+      "ref": "osm:w24411874",
+      "nombre": "Dreifaltigkeitsgasse",
+      "distM": 0.8
+     },
+     {
+      "ref": "osm:w24661707",
+      "nombre": "Linzer Gasse",
+      "distM": 44.4
+     },
+     {
+      "ref": "osm:w118514421",
+      "nombre": "Stefan-Zweig-Weg",
+      "distM": 1
+     },
+     {
+      "ref": "osm:n1575992395",
+      "nombre": "Franziskischlössl",
+      "distM": 8.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [
+    "rodeo: entre «Stefan-Zweig-Weg» y «Stefan-Zweig-Weg» el recorrido mide 1,33 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "b4b40b41a64119456afa42af789daa354f29f8692e4b91d7a3006e65f8f7caa4",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/13.0426,47.8041;13.043898,47.802958;13.044608,47.802853;13.045215,47.801963;13.04709,47.802876;13.047342,47.802037;13.048649,47.802578;13.050156,47.803019;13.055181,47.802221;13.057772,47.801929;13.058351,47.805014;13.05859,47.805178?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T01:11:29.648Z",
+    "distanciaM": 2090.5
+   }
+  }
+ },
+ "descartados": {}
+}

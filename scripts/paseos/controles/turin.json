@@ -1,0 +1,347 @@
+{
+ "ciudad": "turin",
+ "paseos": {
+  "w-turin-via-po-gran-madre": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q3902175",
+     "nombre": "Piazza Castello",
+     "lat": 45.0708,
+     "lng": 7.6858,
+     "distM": 30.9
+    },
+    {
+     "ref": "osm:w1171577489@0.115",
+     "nombre": "Via Po",
+     "lat": 45.069573,
+     "lng": 7.688005,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q3902364",
+     "nombre": "Piazza Vittorio Veneto",
+     "lat": 45.06481,
+     "lng": 7.69542,
+     "distM": 1.2
+    },
+    {
+     "ref": "b:wd-Q3908055",
+     "nombre": "Ponte Vittorio Emanuele I",
+     "lat": 45.06341,
+     "lng": 7.69754,
+     "distM": 4.1
+    },
+    {
+     "ref": "b:wd-Q868498",
+     "nombre": "Iglesia de la Gran Madre di Dio",
+     "lat": 45.0622,
+     "lng": 7.6991,
+     "distM": 6.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q3902175",
+     "nombre": "Piazza Castello",
+     "lat": 45.0708,
+     "lng": 7.6858,
+     "distM": 30.9
+    },
+    {
+     "ref": "b:wd-Q19826",
+     "nombre": "Palacio Madama",
+     "lat": 45.07094,
+     "lng": 7.68578,
+     "distM": 44.9
+    },
+    {
+     "ref": "osm:w1171577489@0.115",
+     "nombre": "Via Po",
+     "lat": 45.069573,
+     "lng": 7.688005,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q3902364",
+     "nombre": "Piazza Vittorio Veneto",
+     "lat": 45.06481,
+     "lng": 7.69542,
+     "distM": 1.2
+    },
+    {
+     "ref": "b:wd-Q3908055",
+     "nombre": "Ponte Vittorio Emanuele I",
+     "lat": 45.06341,
+     "lng": 7.69754,
+     "distM": 4.1
+    },
+    {
+     "ref": "b:wd-Q868498",
+     "nombre": "Iglesia de la Gran Madre di Dio",
+     "lat": 45.0622,
+     "lng": 7.6991,
+     "distM": 6.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Piazza Castello es tan grande que un palacio entero ocupa su centro: el Palazzo Madama, que aloja el Museo de Arte Antiguo",
+     "fuente": "wikivoyage:en:Turin"
+    },
+    {
+     "dato": "La Via Po es una de las líneas de arcadas que salen de la Piazza Castello hacia la Piazza Vittorio Veneto y el río Po",
+     "fuente": "wikivoyage:en:Turin"
+    },
+    {
+     "dato": "La Gran Madre di Dio es un pequeño panteón neoclásico al final del puente Vittorio Emanuele I; se levantó para celebrar la derrota de Napoleón y el regreso de la monarquía de Saboya en 1814, y se terminó en 1831",
+     "fuente": "wikivoyage:en:Turin"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.567,
+    "puntos": 34,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1405,
+    "anclas": [
+     {
+      "ref": "b:wd-Q3902175",
+      "distM": 30.9,
+      "km": 0.003
+     },
+     {
+      "ref": "osm:w1171577489@0.115",
+      "distM": 0.3,
+      "km": 0.288
+     },
+     {
+      "ref": "b:wd-Q3902364",
+      "distM": 1.2,
+      "km": 1.106
+     },
+     {
+      "ref": "b:wd-Q3908055",
+      "distM": 4.1,
+      "km": 1.355
+     },
+     {
+      "ref": "b:wd-Q868498",
+      "distM": 6.4,
+      "km": 1.566
+     }
+    ],
+    "sepMaxKm": 0.786,
+    "rodeo": 1.298,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q3902175",
+      "nombre": "Piazza Castello",
+      "distM": 30.9
+     },
+     {
+      "ref": "b:wd-Q19826",
+      "nombre": "Palacio Madama",
+      "distM": 44.9
+     },
+     {
+      "ref": "osm:w1171577489@0.115",
+      "nombre": "Via Po",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-Q3902364",
+      "nombre": "Piazza Vittorio Veneto",
+      "distM": 1.2
+     },
+     {
+      "ref": "b:wd-Q3908055",
+      "nombre": "Ponte Vittorio Emanuele I",
+      "distM": 4.1
+     },
+     {
+      "ref": "b:wd-Q868498",
+      "nombre": "Iglesia de la Gran Madre di Dio",
+      "distM": 6.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.012
+   },
+   "avisos": [
+    "ancla «Piazza Castello» (b:wd-Q3902175): queda a 31 m de la traza (máximo 40)"
+   ],
+   "ruta": {
+    "sha256": "f4a314d1930762f2836b64596d466383cc8f177b7d02aed0690d4377ed67b232",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/7.6858,45.0708;7.688005,45.069573;7.69542,45.06481;7.69754,45.06341;7.6991,45.0622?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:05:21.196Z",
+    "distanciaM": 1586.1
+   }
+  },
+  "w-turin-via-roma": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q3902175",
+     "nombre": "Piazza Castello",
+     "lat": 45.0708,
+     "lng": 7.6858,
+     "distM": 31.1
+    },
+    {
+     "ref": "b:wd-Q3902294",
+     "nombre": "Piazza San Carlo",
+     "lat": 45.0677,
+     "lng": 7.68257,
+     "distM": 12
+    },
+    {
+     "ref": "b:wd-Q3902167",
+     "nombre": "Piazza Carlo Felice",
+     "lat": 45.0636,
+     "lng": 7.6796,
+     "distM": 12.7
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q3902175",
+     "nombre": "Piazza Castello",
+     "lat": 45.0708,
+     "lng": 7.6858,
+     "distM": 31.1
+    },
+    {
+     "ref": "b:wd-Q19826",
+     "nombre": "Palacio Madama",
+     "lat": 45.07094,
+     "lng": 7.68578,
+     "distM": 44.2
+    },
+    {
+     "ref": "osm:w1393015522@0.674",
+     "nombre": "Via Roma",
+     "lat": 45.069468,
+     "lng": 7.68384,
+     "distM": 9.6
+    },
+    {
+     "ref": "b:wd-Q3902294",
+     "nombre": "Piazza San Carlo",
+     "lat": 45.0677,
+     "lng": 7.68257,
+     "distM": 12
+    },
+    {
+     "ref": "osm:w22907794@0.917",
+     "nombre": "Via Roma",
+     "lat": 45.065376,
+     "lng": 7.680879,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-Q3902167",
+     "nombre": "Piazza Carlo Felice",
+     "lat": 45.0636,
+     "lng": 7.6796,
+     "distM": 12.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Piazza Castello es tan grande que un palacio entero ocupa su centro: el Palazzo Madama, que aloja el Museo de Arte Antiguo; de ahí sale hacia el sur la Via Roma, la calle principal de compras",
+     "fuente": "wikivoyage:en:Turin"
+    },
+    {
+     "dato": "La Via Roma es la calle peatonal elegante con arcadas que va de la Piazza Castello a la estación Porta Nuova, con marcas de lujo y cadenas baratas",
+     "fuente": "wikivoyage:en:Turin"
+    },
+    {
+     "dato": "La Piazza San Carlo está a mitad de camino sobre la Via Roma; en su lado oeste está el Palazzo Turinetti di Pertengo, que aloja la Galleria d’Italia, un museo que muestra sobre todo fotografía",
+     "fuente": "wikivoyage:en:Turin"
+    },
+    {
+     "dato": "Porta Nuova es la estación principal de Turín y la más cercana al centro de la ciudad; la oficina de información turística de la Piazza Carlo Felice queda frente a ella",
+     "fuente": "wikivoyage:en:Turin"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.997,
+    "puntos": 11,
+    "resumen": 5,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 907,
+    "anclas": [
+     {
+      "ref": "b:wd-Q3902175",
+      "distM": 31.1,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q3902294",
+      "distM": 12,
+      "km": 0.463
+     },
+     {
+      "ref": "b:wd-Q3902167",
+      "distM": 12.7,
+      "km": 0.997
+     }
+    ],
+    "sepMaxKm": 0.51,
+    "rodeo": 1.086,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q3902175",
+      "nombre": "Piazza Castello",
+      "distM": 31.1
+     },
+     {
+      "ref": "b:wd-Q19826",
+      "nombre": "Palacio Madama",
+      "distM": 44.2
+     },
+     {
+      "ref": "osm:w1393015522@0.674",
+      "nombre": "Via Roma",
+      "distM": 9.6
+     },
+     {
+      "ref": "b:wd-Q3902294",
+      "nombre": "Piazza San Carlo",
+      "distM": 12
+     },
+     {
+      "ref": "osm:w22907794@0.917",
+      "nombre": "Via Roma",
+      "distM": 0.5
+     },
+     {
+      "ref": "b:wd-Q3902167",
+      "nombre": "Piazza Carlo Felice",
+      "distM": 12.7
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-turin-via-po-gran-madre",
+      "parte": 0.05
+     }
+    ],
+    "rutaDif": 0.006
+   },
+   "avisos": [
+    "ancla «Piazza Castello» (b:wd-Q3902175): queda a 31 m de la traza (máximo 40)"
+   ],
+   "ruta": {
+    "sha256": "3113e56de73fc914aecff5a23c8db159b6125f850703a431e433c7d8be3d2eef",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/7.6858,45.0708;7.68257,45.0677;7.6796,45.0636?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:05:22.442Z",
+    "distanciaM": 1003.2
+   }
+  }
+ },
+ "descartados": {}
+}

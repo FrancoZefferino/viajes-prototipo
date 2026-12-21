@@ -1,0 +1,152 @@
+{
+ "ciudad": "alberobello",
+ "paseos": {
+  "w-alberobello-trulli-basilica": {
+   "anclas": [
+    {
+     "ref": "b:wd-osmn2407325812",
+     "nombre": "Trullo Sovrano",
+     "lat": 40.78739,
+     "lng": 17.23529,
+     "distM": 13
+    },
+    {
+     "ref": "b:wd-Q1256444",
+     "nombre": "Basílica de los santos Cosme y Damián",
+     "lat": 40.78663,
+     "lng": 17.23575,
+     "distM": 16.2
+    },
+    {
+     "ref": "b:wd-Q16913064",
+     "nombre": "Trulli di Alberobello",
+     "lat": 40.7825,
+     "lng": 17.23694,
+     "distM": 17.3
+    },
+    {
+     "ref": "b:wd-osmw409658272",
+     "nombre": "Chiesa Sant'Antonio",
+     "lat": 40.78111,
+     "lng": 17.23482,
+     "distM": 10.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-osmn2407325812",
+     "nombre": "Trullo Sovrano",
+     "lat": 40.78739,
+     "lng": 17.23529,
+     "distM": 13
+    },
+    {
+     "ref": "b:wd-Q1256444",
+     "nombre": "Basílica de los santos Cosme y Damián",
+     "lat": 40.78663,
+     "lng": 17.23575,
+     "distM": 16.2
+    },
+    {
+     "ref": "b:wd-Q16913064",
+     "nombre": "Trulli di Alberobello",
+     "lat": 40.7825,
+     "lng": 17.23694,
+     "distM": 17.3
+    },
+    {
+     "ref": "b:wd-osmw409658272",
+     "nombre": "Chiesa Sant'Antonio",
+     "lat": 40.78111,
+     "lng": 17.23482,
+     "distM": 10.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Alberobello es conocida como la capital de los trulli; el trullo es una construcción típica de esta zona de Apulia, un edificio con techo cónico hecho sin mortero",
+     "fuente": "wikivoyage:en:Alberobello"
+    },
+    {
+     "dato": "Alberobello es patrimonio de la humanidad de la UNESCO porque su conjunto de unos 1.500 trulli dentro de un entorno urbano es único",
+     "fuente": "wikivoyage:en:Alberobello"
+    },
+    {
+     "dato": "Algunos trulli se usan hoy como tiendas, restaurantes y alojamientos, pero muchos siguen habitados por los vecinos",
+     "fuente": "wikivoyage:en:Alberobello"
+    },
+    {
+     "dato": "El pueblo es el centro de una peregrinación anual a la basílica dedicada a los santos mártires Cosme y Damián",
+     "fuente": "wikivoyage:en:Alberobello"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.898,
+    "puntos": 23,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 675,
+    "anclas": [
+     {
+      "ref": "b:wd-osmn2407325812",
+      "distM": 13,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q1256444",
+      "distM": 16.2,
+      "km": 0.112
+     },
+     {
+      "ref": "b:wd-Q16913064",
+      "distM": 17.3,
+      "km": 0.642
+     },
+     {
+      "ref": "b:wd-osmw409658272",
+      "distM": 10.3,
+      "km": 0.898
+     }
+    ],
+    "sepMaxKm": 0.468,
+    "rodeo": 1.133,
+    "nombrados": [
+     {
+      "ref": "b:wd-osmn2407325812",
+      "nombre": "Trullo Sovrano",
+      "distM": 13
+     },
+     {
+      "ref": "b:wd-Q1256444",
+      "nombre": "Basílica de los santos Cosme y Damián",
+      "distM": 16.2
+     },
+     {
+      "ref": "b:wd-Q16913064",
+      "nombre": "Trulli di Alberobello",
+      "distM": 17.3
+     },
+     {
+      "ref": "b:wd-osmw409658272",
+      "nombre": "Chiesa Sant'Antonio",
+      "distM": 10.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.012
+   },
+   "avisos": [
+    "largo: 0,90 km, cerca del límite (0,8 a 5,5 km)"
+   ],
+   "ruta": {
+    "sha256": "0776d0413a12532a71741870dbdbd1650265d78f5b45ced32ee0db7f723489c2",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/17.23529,40.78739;17.23575,40.78663;17.23694,40.7825;17.23482,40.78111?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:04:31.015Z",
+    "distanciaM": 908.4
+   }
+  }
+ },
+ "descartados": {}
+}

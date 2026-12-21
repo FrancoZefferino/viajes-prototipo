@@ -1,0 +1,182 @@
+{
+ "ciudad": "amalfi",
+ "paseos": {
+  "w-amalfi-duomo-valle-mulini": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q56258162",
+     "nombre": "Arsenale della Repubblica",
+     "lat": 40.63381,
+     "lng": 14.60205,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q686306",
+     "nombre": "Catedral de San Andrés Apóstol",
+     "lat": 40.63444,
+     "lng": 14.60306,
+     "distM": 3.6
+    },
+    {
+     "ref": "osm:w361218082@0.23",
+     "nombre": "Via delle Cartiere",
+     "lat": 40.638604,
+     "lng": 14.600984,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-Q3868061",
+     "nombre": "Museo della carta",
+     "lat": 40.63971,
+     "lng": 14.60014,
+     "distM": 4.1
+    },
+    {
+     "ref": "osm:w361218301@0.934",
+     "nombre": "Via delle Cartiere",
+     "lat": 40.641491,
+     "lng": 14.596608,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q56258162",
+     "nombre": "Arsenale della Repubblica",
+     "lat": 40.63381,
+     "lng": 14.60205,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q686306",
+     "nombre": "Catedral de San Andrés Apóstol",
+     "lat": 40.63444,
+     "lng": 14.60306,
+     "distM": 3.6
+    },
+    {
+     "ref": "osm:w361218300",
+     "nombre": "Via delle Cartiere",
+     "lat": 40.640189,
+     "lng": 14.599182,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-Q3868061",
+     "nombre": "Museo della carta",
+     "lat": 40.63971,
+     "lng": 14.60014,
+     "distM": 4.1
+    },
+    {
+     "ref": "b:wd-osmn3657245231",
+     "nombre": "Museo La Valle dei Mulini",
+     "lat": 40.64104,
+     "lng": 14.59718,
+     "distM": 8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Arsenal de Amalfi fue un astillero de la república medieval y hoy aloja un museo sobre la historia de esa república",
+     "fuente": "wikivoyage:en:Amalfi"
+    },
+    {
+     "dato": "La catedral se levantó en el siglo XIII y su campanario se ve desde el puerto",
+     "fuente": "wikivoyage:en:Amalfi"
+    },
+    {
+     "dato": "El Claustro del Paraíso, junto a la catedral, también es del siglo XIII; tiene mosaicos y pinturas antiguas y 120 columnas de estilo árabe",
+     "fuente": "wikivoyage:en:Amalfi"
+    },
+    {
+     "dato": "El Museo della Carta, el museo del papel, está en la Via delle Cartiere",
+     "fuente": "wikivoyage:en:Amalfi"
+    },
+    {
+     "dato": "La Via delle Cartiere tiene tramos de calzada empedrada y uno que pasa por un túnel",
+     "fuente": "osm:w361218300"
+    },
+    {
+     "dato": "El sendero que sube por la Valle delle Ferriere arranca en la zona de la Valle dei Mulini",
+     "fuente": "wikivoyage:en:Amalfi"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.211,
+    "puntos": 29,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 966,
+    "anclas": [
+     {
+      "ref": "b:wd-Q56258162",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q686306",
+      "distM": 3.6,
+      "km": 0.142
+     },
+     {
+      "ref": "osm:w361218082@0.23",
+      "distM": 0.5,
+      "km": 0.701
+     },
+     {
+      "ref": "b:wd-Q3868061",
+      "distM": 4.1,
+      "km": 0.844
+     },
+     {
+      "ref": "osm:w361218301@0.934",
+      "distM": 0.2,
+      "km": 1.211
+     }
+    ],
+    "sepMaxKm": 0.493,
+    "rodeo": 1.134,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q56258162",
+      "nombre": "Arsenale della Repubblica",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q686306",
+      "nombre": "Catedral de San Andrés Apóstol",
+      "distM": 3.6
+     },
+     {
+      "ref": "osm:w361218300",
+      "nombre": "Via delle Cartiere",
+      "distM": 0.5
+     },
+     {
+      "ref": "b:wd-Q3868061",
+      "nombre": "Museo della carta",
+      "distM": 4.1
+     },
+     {
+      "ref": "b:wd-osmn3657245231",
+      "nombre": "Museo La Valle dei Mulini",
+      "distM": 8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.014
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "ed0678d6ecbd0448a08ff929c3c49d0e2eab102a72c00b294c85fc54ff89909e",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/14.60205,40.63381;14.60306,40.63444;14.600984,40.638604;14.60014,40.63971;14.596608,40.641491?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:04:32.337Z",
+    "distanciaM": 1228.2
+   }
+  }
+ },
+ "descartados": {}
+}
