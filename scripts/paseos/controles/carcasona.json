@@ -1,0 +1,148 @@
+{
+ "ciudad": "carcasona",
+ "paseos": {
+  "w-carcasona-carnot-pont-vieux-cite": {
+   "anclas": [
+    {
+     "ref": "osm:w23762409@0.037",
+     "nombre": "Place Carnot",
+     "lat": 43.212953,
+     "lng": 2.352238,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q22953429",
+     "nombre": "Pont-Vieux",
+     "lat": 43.21018,
+     "lng": 2.35894,
+     "distM": 11.4
+    },
+    {
+     "ref": "b:wd-osmw26769971",
+     "nombre": "Porte Narbonnaise",
+     "lat": 43.20688,
+     "lng": 2.36549,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-osmw1416120409",
+     "nombre": "Château Comtal",
+     "lat": 43.20719,
+     "lng": 2.3632,
+     "distM": 6.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w23762409@0.037",
+     "nombre": "Place Carnot",
+     "lat": 43.212953,
+     "lng": 2.352238,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q22953429",
+     "nombre": "Pont-Vieux",
+     "lat": 43.21018,
+     "lng": 2.35894,
+     "distM": 11.4
+    },
+    {
+     "ref": "b:wd-osmw1416120409",
+     "nombre": "Château Comtal",
+     "lat": 43.20719,
+     "lng": 2.3632,
+     "distM": 6.6
+    },
+    {
+     "ref": "b:wd-osmw26769971",
+     "nombre": "Porte Narbonnaise",
+     "lat": 43.20688,
+     "lng": 2.36549,
+     "distM": 0
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La ville basse, la ciudad baja, es el centro de la ciudad; data de la Baja Edad Media, la fundaron los habitantes expulsados de la ciudad tras las cruzadas y fue durante siglos su corazón económico",
+     "fuente": "wikivoyage:en:Carcassonne"
+    },
+    {
+     "dato": "La Cité de Carcassonne es un asentamiento fortificado medieval con más de dos mil quinientos años de historia; Viollet-le-Duc reconstruyó sus murallas, con 52 torres, en el siglo XIX, y figura en la lista del Patrimonio Mundial de la UNESCO",
+     "fuente": "wikivoyage:en:Carcassonne"
+    },
+    {
+     "dato": "El Château Comtal es el castillo y las murallas de la Cité; el castillo está casi vacío, pero el paseo sobre las murallas es espectacular",
+     "fuente": "wikivoyage:en:Carcassonne"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.834,
+    "puntos": 31,
+    "resumen": 12,
+    "minutos": 55,
+    "retroceso": 0,
+    "extremosM": 1088,
+    "anclas": [
+     {
+      "ref": "osm:w23762409@0.037",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q22953429",
+      "distM": 11.4,
+      "km": 0.71
+     },
+     {
+      "ref": "b:wd-osmw26769971",
+      "distM": 0,
+      "km": 1.615
+     },
+     {
+      "ref": "b:wd-osmw1416120409",
+      "distM": 6.6,
+      "km": 1.834
+     }
+    ],
+    "sepMaxKm": 0.645,
+    "rodeo": 1.403,
+    "nombrados": [
+     {
+      "ref": "osm:w23762409@0.037",
+      "nombre": "Place Carnot",
+      "distM": 0.4
+     },
+     {
+      "ref": "b:wd-Q22953429",
+      "nombre": "Pont-Vieux",
+      "distM": 11.4
+     },
+     {
+      "ref": "b:wd-osmw1416120409",
+      "nombre": "Château Comtal",
+      "distM": 6.6
+     },
+     {
+      "ref": "b:wd-osmw26769971",
+      "nombre": "Porte Narbonnaise",
+      "distM": 0
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.006
+   },
+   "avisos": [
+    "rodeo: entre «Pont-Vieux» y «Porte Narbonnaise» el recorrido mide 1,40 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "dcb564977de1a66e449ba946e543bf744618546f4486e9450e663738f416e520",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/2.352238,43.212953;2.35894,43.21018;2.36549,43.20688;2.3632,43.20719?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:28:19.761Z",
+    "distanciaM": 1845.4
+   }
+  }
+ },
+ "descartados": {}
+}

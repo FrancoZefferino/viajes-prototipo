@@ -1,0 +1,348 @@
+{
+ "ciudad": "santiago",
+ "paseos": {
+  "w-santiago-obradoiro-catedral-quintana": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q155443",
+     "nombre": "Hospital de los Reyes Católicos",
+     "lat": 42.88139,
+     "lng": -8.54583,
+     "distM": 32
+    },
+    {
+     "ref": "b:wd-Q7638209",
+     "nombre": "Plaza del Obradoiro",
+     "lat": 42.88046,
+     "lng": -8.54574,
+     "distM": 1.5
+    },
+    {
+     "ref": "b:wd-Q31281632",
+     "nombre": "Fuente de los Caballos",
+     "lat": 42.87859,
+     "lng": -8.54429,
+     "distM": 22.7
+    },
+    {
+     "ref": "b:wd-Q12398104",
+     "nombre": "Plaza de la Quintana",
+     "lat": 42.88056,
+     "lng": -8.54361,
+     "distM": 8.5
+    },
+    {
+     "ref": "b:wd-Q18464845",
+     "nombre": "Iglesia de la Compañía",
+     "lat": 42.87847,
+     "lng": -8.54228,
+     "distM": 8.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q155443",
+     "nombre": "Hospital de los Reyes Católicos",
+     "lat": 42.88139,
+     "lng": -8.54583,
+     "distM": 32
+    },
+    {
+     "ref": "b:wd-Q7638209",
+     "nombre": "Plaza del Obradoiro",
+     "lat": 42.88046,
+     "lng": -8.54574,
+     "distM": 1.5
+    },
+    {
+     "ref": "b:wd-Q205136",
+     "nombre": "Catedral Basílica Metropolitana de Santiago de Compostela",
+     "lat": 42.88056,
+     "lng": -8.54444,
+     "distM": 44.4
+    },
+    {
+     "ref": "b:wd-Q31281632",
+     "nombre": "Fuente de los Caballos",
+     "lat": 42.87859,
+     "lng": -8.54429,
+     "distM": 22.7
+    },
+    {
+     "ref": "b:wd-Q12398104",
+     "nombre": "Plaza de la Quintana",
+     "lat": 42.88056,
+     "lng": -8.54361,
+     "distM": 8.5
+    },
+    {
+     "ref": "b:wd-Q18464845",
+     "nombre": "Iglesia de la Compañía",
+     "lat": 42.87847,
+     "lng": -8.54228,
+     "distM": 8.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Hostal dos Reis Católicos, plateresco, en el lado norte de la plaza del Obradoiro, alojaba a los peregrinos y hoy es un parador",
+     "fuente": "wikivoyage:en:Santiago de Compostela"
+    },
+    {
+     "dato": "La plaza del Obradoiro debe su nombre al taller de sus canteros; a un lado del Pórtico de la Gloria está el Palacio de Gelmírez y al otro el museo de la catedral",
+     "fuente": "wikivoyage:en:Santiago de Compostela"
+    },
+    {
+     "dato": "La Catedral se empezó en 1075 y se consagró en 1211; es sobre todo románica, pero la fachada del Obradoiro es barroca del siglo XVIII, con un par de torres; la cripta bajo el altar mayor guarda el supuesto sepulcro de Santiago",
+     "fuente": "wikivoyage:en:Santiago de Compostela"
+    },
+    {
+     "dato": "La parte baja de la plaza de la Quintana fue cementerio hasta 1611 y todavía se la llama Quintana de Mortos; unas escaleras llevan a la Quintana de Vivos, más pequeña",
+     "fuente": "wikivoyage:en:Santiago de Compostela"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.978,
+    "puntos": 27,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 412,
+    "anclas": [
+     {
+      "ref": "b:wd-Q155443",
+      "distM": 32,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q7638209",
+      "distM": 1.5,
+      "km": 0.118
+     },
+     {
+      "ref": "b:wd-Q31281632",
+      "distM": 22.7,
+      "km": 0.376
+     },
+     {
+      "ref": "b:wd-Q12398104",
+      "distM": 8.5,
+      "km": 0.655
+     },
+     {
+      "ref": "b:wd-Q18464845",
+      "distM": 8.2,
+      "km": 0.978
+     }
+    ],
+    "sepMaxKm": 0.255,
+    "rodeo": 1.265,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q155443",
+      "nombre": "Hospital de los Reyes Católicos",
+      "distM": 32
+     },
+     {
+      "ref": "b:wd-Q7638209",
+      "nombre": "Plaza del Obradoiro",
+      "distM": 1.5
+     },
+     {
+      "ref": "b:wd-Q205136",
+      "nombre": "Catedral Basílica Metropolitana de Santiago de Compostela",
+      "distM": 44.4
+     },
+     {
+      "ref": "b:wd-Q31281632",
+      "nombre": "Fuente de los Caballos",
+      "distM": 22.7
+     },
+     {
+      "ref": "b:wd-Q12398104",
+      "nombre": "Plaza de la Quintana",
+      "distM": 8.5
+     },
+     {
+      "ref": "b:wd-Q18464845",
+      "nombre": "Iglesia de la Compañía",
+      "distM": 8.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.018
+   },
+   "avisos": [
+    "ancla «Hospital de los Reyes Católicos» (b:wd-Q155443): queda a 32 m de la traza (máximo 40)"
+   ],
+   "ruta": {
+    "sha256": "e7d7dedcdc6d81982f91d0985591dfbf79ae54e01aa4d7717f5e1303c716da65",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-8.54583,42.88139;-8.54574,42.88046;-8.54429,42.87859;-8.54361,42.88056;-8.54228,42.87847?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:49.364Z",
+    "distanciaM": 996.1
+   }
+  },
+  "w-santiago-san-martino-bonaval-cgac": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q12398104",
+     "nombre": "Plaza de la Quintana",
+     "lat": 42.88056,
+     "lng": -8.54361,
+     "distM": 9
+    },
+    {
+     "ref": "osm:w39253861",
+     "nombre": "Praza de San Martiño Pinario",
+     "lat": 42.882272,
+     "lng": -8.543676,
+     "distM": 1.2
+    },
+    {
+     "ref": "b:wd-Q2889253",
+     "nombre": "Convento de Santo Domingo de Bonaval",
+     "lat": 42.8825,
+     "lng": -8.53889,
+     "distM": 18
+    },
+    {
+     "ref": "b:wd-Q3397844",
+     "nombre": "Centro Galego de Arte Contemporánea",
+     "lat": 42.88253,
+     "lng": -8.53935,
+     "distM": 3.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q12398104",
+     "nombre": "Plaza de la Quintana",
+     "lat": 42.88056,
+     "lng": -8.54361,
+     "distM": 9
+    },
+    {
+     "ref": "b:wd-Q3398340",
+     "nombre": "Monasterio de San Martín Pinario",
+     "lat": 42.88194,
+     "lng": -8.54444,
+     "distM": 50.4
+    },
+    {
+     "ref": "b:wd-Q2889253",
+     "nombre": "Convento de Santo Domingo de Bonaval",
+     "lat": 42.8825,
+     "lng": -8.53889,
+     "distM": 18
+    },
+    {
+     "ref": "b:wd-Q3089563",
+     "nombre": "Museo do Pobo Galego",
+     "lat": 42.88275,
+     "lng": -8.53914,
+     "distM": 24.7
+    },
+    {
+     "ref": "b:wd-Q3397844",
+     "nombre": "Centro Galego de Arte Contemporánea",
+     "lat": 42.88253,
+     "lng": -8.53935,
+     "distM": 3.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "San Martiño Pinario es un monasterio benedictino reconstruido en el siglo XVI y cerrado en el XIX; después fue seminario y museo, y también tiene un hotel sencillo",
+     "fuente": "wikivoyage:en:Santiago de Compostela"
+    },
+    {
+     "dato": "El Museo do Pobo Galego está en el antiguo convento de Santo Domingo de Bonaval, sobre una colina fuera de las antiguas murallas y junto al camino de peregrinación; en el cementerio del convento están enterradas varias figuras gallegas, y es famoso por su escalera triple helicoidal, obra de Domingo de Andrade",
+     "fuente": "wikivoyage:en:Santiago de Compostela"
+    },
+    {
+     "dato": "El Centro Galego de Arte Contemporánea lo diseñó el arquitecto portugués Álvaro Siza y muestra exposiciones temporales de arte contemporáneo gallego e internacional",
+     "fuente": "wikivoyage:en:Santiago de Compostela"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.82,
+    "puntos": 35,
+    "resumen": 12,
+    "minutos": 20,
+    "retroceso": 0,
+    "extremosM": 402,
+    "anclas": [
+     {
+      "ref": "b:wd-Q12398104",
+      "distM": 9,
+      "km": 0
+     },
+     {
+      "ref": "osm:w39253861",
+      "distM": 1.2,
+      "km": 0.28
+     },
+     {
+      "ref": "b:wd-Q2889253",
+      "distM": 18,
+      "km": 0.774
+     },
+     {
+      "ref": "b:wd-Q3397844",
+      "distM": 3.3,
+      "km": 0.82
+     }
+    ],
+    "sepMaxKm": 0.391,
+    "rodeo": 1.475,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q12398104",
+      "nombre": "Plaza de la Quintana",
+      "distM": 9
+     },
+     {
+      "ref": "b:wd-Q3398340",
+      "nombre": "Monasterio de San Martín Pinario",
+      "distM": 50.4
+     },
+     {
+      "ref": "b:wd-Q2889253",
+      "nombre": "Convento de Santo Domingo de Bonaval",
+      "distM": 18
+     },
+     {
+      "ref": "b:wd-Q3089563",
+      "nombre": "Museo do Pobo Galego",
+      "distM": 24.7
+     },
+     {
+      "ref": "b:wd-Q3397844",
+      "nombre": "Centro Galego de Arte Contemporánea",
+      "distM": 3.3
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-santiago-obradoiro-catedral-quintana",
+      "parte": 0.1
+     }
+    ],
+    "rutaDif": 0.02
+   },
+   "avisos": [
+    "largo: 0,82 km, cerca del límite (0,8 a 5,5 km)",
+    "rodeo: entre «Plaza de la Quintana» y «Praza de San Martiño Pinario» el recorrido mide 1,47 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "5bad1c949d1ff787be638a713f0c75686c17fb40017577e4c48526e7df84b4e9",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-8.54361,42.88056;-8.543676,42.882272;-8.53889,42.8825;-8.53935,42.88253?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:50.605Z",
+    "distanciaM": 836.8
+   }
+  }
+ },
+ "descartados": {}
+}

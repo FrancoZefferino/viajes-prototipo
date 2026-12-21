@@ -1,0 +1,281 @@
+{
+ "ciudad": "niza",
+ "paseos": {
+  "w-niza-masena-saleya-lascaris-rauba-capeu": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q3389982",
+     "nombre": "Place Masséna",
+     "lat": 43.6973,
+     "lng": 7.27014,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w244179937@0.5",
+     "nombre": "Cours Saleya",
+     "lat": 43.695685,
+     "lng": 7.273566,
+     "distM": 3.1
+    },
+    {
+     "ref": "b:wd-Q3360882",
+     "nombre": "Palais Lascaris",
+     "lat": 43.6977,
+     "lng": 7.27725,
+     "distM": 6.1
+    },
+    {
+     "ref": "b:wd-Q3323294",
+     "nombre": "Monument aux morts de Rauba-Capeù",
+     "lat": 43.6937,
+     "lng": 7.28103,
+     "distM": 20.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q3389982",
+     "nombre": "Place Masséna",
+     "lat": 43.6973,
+     "lng": 7.27014,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w244179937@0.5",
+     "nombre": "Cours Saleya",
+     "lat": 43.695685,
+     "lng": 7.273566,
+     "distM": 3.1
+    },
+    {
+     "ref": "b:wd-Q1084011",
+     "nombre": "Catedral Basílica de Santa María y Santa Reparata",
+     "lat": 43.69722,
+     "lng": 7.27583,
+     "distM": 90.5
+    },
+    {
+     "ref": "b:wd-Q3360882",
+     "nombre": "Palais Lascaris",
+     "lat": 43.6977,
+     "lng": 7.27725,
+     "distM": 6.1
+    },
+    {
+     "ref": "b:wd-Q3323294",
+     "nombre": "Monument aux morts de Rauba-Capeù",
+     "lat": 43.6937,
+     "lng": 7.28103,
+     "distM": 20.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Vieux Nice es un laberinto de calles y callejones con casas pintorescas, tiendas y el mercado de flores y frutas del Cours Saleya",
+     "fuente": "wikivoyage:en:Nice"
+    },
+    {
+     "dato": "La catedral de Sainte-Réparate, barroca, está en el corazón del Vieux Nice",
+     "fuente": "wikivoyage:en:Nice"
+    },
+    {
+     "dato": "Niza perteneció al Ducado de Saboya y al Reino de Cerdeña hasta que se cedió a Francia en 1860",
+     "fuente": "wikivoyage:en:Nice"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.694,
+    "puntos": 34,
+    "resumen": 12,
+    "minutos": 45,
+    "retroceso": 0.047,
+    "extremosM": 943,
+    "anclas": [
+     {
+      "ref": "b:wd-Q3389982",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "osm:w244179937@0.5",
+      "distM": 3.1,
+      "km": 0.449
+     },
+     {
+      "ref": "b:wd-Q3360882",
+      "distM": 6.1,
+      "km": 0.959
+     },
+     {
+      "ref": "b:wd-Q3323294",
+      "distM": 20.2,
+      "km": 1.694
+     }
+    ],
+    "sepMaxKm": 0.537,
+    "rodeo": 1.375,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q3389982",
+      "nombre": "Place Masséna",
+      "distM": 0
+     },
+     {
+      "ref": "osm:w244179937@0.5",
+      "nombre": "Cours Saleya",
+      "distM": 3.1
+     },
+     {
+      "ref": "b:wd-Q1084011",
+      "nombre": "Catedral Basílica de Santa María y Santa Reparata",
+      "distM": 90.5
+     },
+     {
+      "ref": "b:wd-Q3360882",
+      "nombre": "Palais Lascaris",
+      "distM": 6.1
+     },
+     {
+      "ref": "b:wd-Q3323294",
+      "nombre": "Monument aux morts de Rauba-Capeù",
+      "distM": 20.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.021
+   },
+   "avisos": [
+    "rodeo: entre «Place Masséna» y «Cours Saleya» el recorrido mide 1,37 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Cours Saleya» y «Palais Lascaris» el recorrido mide 1,37 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Palais Lascaris» y «Monument aux morts de Rauba-Capeù» el recorrido mide 1,37 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "c65376493ee58b6a2b81f404be219d465f4629c3e186ada4a289e16ed8660e40",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/7.27014,43.6973;7.273566,43.695685;7.27725,43.6977;7.28103,43.6937?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T09:26:49.224Z",
+    "distanciaM": 1730.8
+   }
+  },
+  "w-niza-chagall-cimiez-matisse": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q1563354",
+     "nombre": "Musée Matisse",
+     "lat": 43.71944,
+     "lng": 7.27611,
+     "distM": 7.1
+    },
+    {
+     "ref": "osm:w164214569@0.677",
+     "nombre": "Boulevard de Cimiez",
+     "lat": 43.710206,
+     "lng": 7.270887,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q3329265",
+     "nombre": "Museo Marc-Chagall",
+     "lat": 43.70917,
+     "lng": 7.26954,
+     "distM": 12.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1563354",
+     "nombre": "Musée Matisse",
+     "lat": 43.71944,
+     "lng": 7.27611,
+     "distM": 7.1
+    },
+    {
+     "ref": "osm:w164214569@0.677",
+     "nombre": "Boulevard de Cimiez",
+     "lat": 43.710206,
+     "lng": 7.270887,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q3329265",
+     "nombre": "Museo Marc-Chagall",
+     "lat": 43.70917,
+     "lng": 7.26954,
+     "distM": 12.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Los orígenes de Niza están en las ruinas galorromanas de Cimiez, en las colinas sobre el centro",
+     "fuente": "wikivoyage:en:Nice"
+    },
+    {
+     "dato": "El Musée Matisse reúne pinturas, dibujos y esculturas en una villa genovesa del siglo XVII",
+     "fuente": "wikivoyage:en:Nice"
+    },
+    {
+     "dato": "El Museo Marc Chagall incluye vitrales del artista",
+     "fuente": "wikivoyage:en:Nice"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.553,
+    "puntos": 23,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1257,
+    "anclas": [
+     {
+      "ref": "b:wd-Q1563354",
+      "distM": 7.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w164214569@0.677",
+      "distM": 0.4,
+      "km": 1.335
+     },
+     {
+      "ref": "b:wd-Q3329265",
+      "distM": 12.4,
+      "km": 1.553
+     }
+    ],
+    "sepMaxKm": 1.104,
+    "rodeo": 1.378,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1563354",
+      "nombre": "Musée Matisse",
+      "distM": 7.1
+     },
+     {
+      "ref": "osm:w164214569@0.677",
+      "nombre": "Boulevard de Cimiez",
+      "distM": 0.4
+     },
+     {
+      "ref": "b:wd-Q3329265",
+      "nombre": "Museo Marc-Chagall",
+      "distM": 12.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.006
+   },
+   "avisos": [
+    "anclas: «Musée Matisse» y «Boulevard de Cimiez» se separan 1,10 km en línea recta (máximo 1,2)",
+    "rodeo: entre «Boulevard de Cimiez» y «Museo Marc-Chagall» el recorrido mide 1,38 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "4c4ea5eae4d5caabec2272998070119e0267919c5a1a285b5e28ac3123f44112",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/7.27611,43.71944;7.270887,43.710206;7.26954,43.70917?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:28:00.447Z",
+    "distanciaM": 1561.8
+   }
+  }
+ },
+ "descartados": {}
+}

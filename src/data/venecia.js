@@ -1,12 +1,11 @@
 // =====================================================================
-// Venecia — lugares, excursiones y caminatas. Horarios, cierres y precios APROXIMADOS (en €): verificar antes de lanzar.
+// Venecia — lugares y excursiones. Horarios, cierres y precios APROXIMADOS (en €): verificar antes de lanzar.
 // En Venecia no hay metro ni ómnibus: el transporte es el vaporetto (ver cities.js). ids con prefijo "v-".
 // island: en qué isla está (sin island = la isla grande, el centro histórico). Entre islas distintas
 // no se puede caminar: el recorrido va siempre en vaporetto.
 // =====================================================================
-import { kinds, walk, ALL } from './make.js';
+import { kinds, ALL } from './make.js';
 const { mon, mus, par, shop, eat, exc } = kinds('v-');
-const w = walk('v-');
 
 export const PLACES = [
   // ---------------- MONUMENTOS ----------------
@@ -149,29 +148,4 @@ export const PLACES = [
   exc('verona', 'Verona', 'Verona', 45.4384, 10.9916, '09:00', '19:00', 360, 10,
     'La ciudad de Romeo y Julieta: la Arena romana, la Piazza delle Erbe y el balcón de Julieta.',
     'En verano hay ópera en la Arena.', { access: { min: 75, label: 'tren' } }),
-];
-
-export const WALKS = [
-  w('rialto', 'De San Marcos a Rialto por las Mercerie', 'Mercerie', 0.9, 35,
-    'La calle comercial más antigua de Venecia, entre tiendas de vidrio y máscaras, hasta el puente de Rialto.',
-    'Temprano, antes de las 10, se camina sin multitudes.',
-    [[45.4341, 12.3383], [45.4348, 12.3385], [45.4358, 12.3375], [45.4365, 12.3368], [45.4372, 12.3362], [45.4380, 12.3359]]),
-  w('dorsoduro', 'Dorsoduro: de la Accademia a las Zattere', 'Dorsoduro', 1.6, 45,
-    'Por la Peggy Guggenheim y la Salute hasta la Punta della Dogana, y la vuelta por las Zattere al sol.',
-    'Terminá con un helado en las Zattere mirando la Giudecca.',
-    // la vuelta va pegada al agua: los puntos quedan apenas sobre el canal de la Giudecca para que la ruta a pie
-    // tome la Fondamenta delle Zattere y no las calles de adentro (si no, repetía el camino de la ida)
-    [[45.4311, 12.3280], [45.4309, 12.3300], [45.4307, 12.3315], [45.4308, 12.3346], [45.4304, 12.3370], [45.4294, 12.3352], [45.4287, 12.3330], [45.4284, 12.3315], [45.4286, 12.3297], [45.4291, 12.3275], [45.4292, 12.3262]]),
-  w('cannaregio', 'Cannaregio y el Gueto', 'Venetian_Ghetto', 2.0, 55,
-    'Desde la estación por el barrio más tranquilo: el Gueto judío, el primero del mundo, y los canales de la Misericordia.',
-    'A la tarde los bacari de las fondamenta se llenan de venecianos.',
-    [[45.4412, 12.3210], [45.4425, 12.3235], [45.4440, 12.3260], [45.4455, 12.3265], [45.4445, 12.3300], [45.4430, 12.3330], [45.4406, 12.3340]]),
-  w('castello', 'Castello: por la Riva degli Schiavoni a los Giardini', 'Castello_(Venice)', 1.9, 50,
-    'El paseo frente a la laguna, el Arsenal y las calles con ropa colgada de Via Garibaldi, hasta los jardines.',
-    'La vista de San Giorgio desde la Riva es de las más lindas.',
-    [[45.4337, 12.3410], [45.4335, 12.3440], [45.4335, 12.3500], [45.4310, 12.3540], [45.4290, 12.3570]]),
-  w('frari', 'De Rialto a los Frari por San Polo', 'San_Polo', 0.9, 30,
-    'Por el mercado y los campos de San Polo hasta la gran basílica gótica.',
-    'Hay muchos carteles amarillos "Per Rialto" y "Per S. Marco" que guían.',
-    [[45.4380, 12.3355], [45.4385, 12.3335], [45.4375, 12.3310], [45.4372, 12.3290], [45.4368, 12.3263]]),
 ];

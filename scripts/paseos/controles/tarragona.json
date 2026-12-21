@@ -1,0 +1,358 @@
+{
+ "ciudad": "tarragona",
+ "paseos": {
+  "w-tarragona-balco-anfiteatro-circo-catedral": {
+   "anclas": [
+    {
+     "ref": "b:wd-osmn1512085710",
+     "nombre": "Balcó del Mediterrani",
+     "lat": 41.11368,
+     "lng": 1.2565,
+     "distM": 6.9
+    },
+    {
+     "ref": "b:wd-Q2746482",
+     "nombre": "Anfiteatro de Tarraco",
+     "lat": 41.11457,
+     "lng": 1.2588,
+     "distM": 38.5
+    },
+    {
+     "ref": "b:wd-Q2629538",
+     "nombre": "Circo romano de Tarraco",
+     "lat": 41.1158,
+     "lng": 1.25681,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w713932217@0.162",
+     "nombre": "Pla de la Seu",
+     "lat": 41.118661,
+     "lng": 1.257825,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-osmn1512085710",
+     "nombre": "Balcó del Mediterrani",
+     "lat": 41.11368,
+     "lng": 1.2565,
+     "distM": 6.9
+    },
+    {
+     "ref": "b:wd-Q2746482",
+     "nombre": "Anfiteatro de Tarraco",
+     "lat": 41.11457,
+     "lng": 1.2588,
+     "distM": 38.5
+    },
+    {
+     "ref": "b:wd-Q2629538",
+     "nombre": "Circo romano de Tarraco",
+     "lat": 41.1158,
+     "lng": 1.25681,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q974716",
+     "nombre": "Catedral Basílica Metropolitana y Primada de Santa Tecla",
+     "lat": 41.1192,
+     "lng": 1.25806,
+     "distM": 61.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Balcó del Mediterrani es una plaza elevada en el extremo sureste de la Rambla, con vistas al mar y al puerto sin la carretera ni las vías del tren de la costa; la estatua es del almirante Roger de Llúria, que sirvió a Aragón y derrotó a los franceses",
+     "fuente": "wikivoyage:en:Tarragona"
+    },
+    {
+     "dato": "El anfiteatro romano se construyó hacia el año 100, mira al mar y dejó de usarse en el siglo IV, cuando se levantaron dentro una iglesia y un cementerio visigodos; fue restaurado en parte",
+     "fuente": "wikivoyage:en:Tarragona"
+    },
+    {
+     "dato": "El circo, una pista de carreras de carros, se construyó a fines del siglo I, en el reinado de Domiciano; queda solo una parte de la estructura, pero se ven algunos pasadizos y bóvedas del subsuelo",
+     "fuente": "wikivoyage:en:Tarragona"
+    },
+    {
+     "dato": "La catedral mezcla diseño románico y gótico, se levantó entre los siglos XII y XIV y tiene unas diecinueve capillas; el claustro tiene un trabajo en piedra románico excelente y alberga el Museo Diocesano",
+     "fuente": "wikivoyage:en:Tarragona"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.047,
+    "puntos": 40,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0.01,
+    "extremosM": 557,
+    "anclas": [
+     {
+      "ref": "b:wd-osmn1512085710",
+      "distM": 6.9,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q2746482",
+      "distM": 38.5,
+      "km": 0.3
+     },
+     {
+      "ref": "b:wd-Q2629538",
+      "distM": 0,
+      "km": 0.575
+     },
+     {
+      "ref": "osm:w713932217@0.162",
+      "distM": 0.4,
+      "km": 1.047
+     }
+    ],
+    "sepMaxKm": 0.328,
+    "rodeo": 1.442,
+    "nombrados": [
+     {
+      "ref": "b:wd-osmn1512085710",
+      "nombre": "Balcó del Mediterrani",
+      "distM": 6.9
+     },
+     {
+      "ref": "b:wd-Q2746482",
+      "nombre": "Anfiteatro de Tarraco",
+      "distM": 38.5
+     },
+     {
+      "ref": "b:wd-Q2629538",
+      "nombre": "Circo romano de Tarraco",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q974716",
+      "nombre": "Catedral Basílica Metropolitana y Primada de Santa Tecla",
+      "distM": 61.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.023
+   },
+   "avisos": [
+    "ancla «Anfiteatro de Tarraco» (b:wd-Q2746482): queda a 39 m de la traza (máximo 40)",
+    "rodeo: entre «Balcó del Mediterrani» y «Anfiteatro de Tarraco» el recorrido mide 1,38 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Circo romano de Tarraco» y «Pla de la Seu» el recorrido mide 1,44 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "142b30f18d006d74183f0da41cdddf890179dd439b66e2a739b915073736d09f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/1.2565,41.11368;1.2588,41.11457;1.25681,41.1158;1.257825,41.118661?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:56.899Z",
+    "distanciaM": 1071.8
+   }
+  },
+  "w-tarragona-roser-castellarnau-sant-antoni": {
+   "anclas": [
+    {
+     "ref": "osm:n9872339930",
+     "nombre": "Portal del Roser",
+     "lat": 41.118475,
+     "lng": 1.254885,
+     "distM": 0.7
+    },
+    {
+     "ref": "b:wd-osmw106474109",
+     "nombre": "Casa Castellarnau",
+     "lat": 41.11778,
+     "lng": 1.2554,
+     "distM": 11.8
+    },
+    {
+     "ref": "b:wd-osmw78239217",
+     "nombre": "Museu d'Art Modern",
+     "lat": 41.11734,
+     "lng": 1.25845,
+     "distM": 10.8
+    },
+    {
+     "ref": "osm:w713932217@0.162",
+     "nombre": "Pla de la Seu",
+     "lat": 41.118661,
+     "lng": 1.257825,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q4895510",
+     "nombre": "Portal de San Antonio",
+     "lat": 41.11833,
+     "lng": 1.26056,
+     "distM": 1.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:n9872339930",
+     "nombre": "Portal del Roser",
+     "lat": 41.118475,
+     "lng": 1.254885,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w1073495452@0",
+     "nombre": "Passeig Arqueològic",
+     "lat": 41.11851,
+     "lng": 1.254835,
+     "distM": 6.4
+    },
+    {
+     "ref": "b:wd-osmw106474109",
+     "nombre": "Casa Castellarnau",
+     "lat": 41.11778,
+     "lng": 1.2554,
+     "distM": 11.8
+    },
+    {
+     "ref": "b:wd-osmw78239217",
+     "nombre": "Museu d'Art Modern",
+     "lat": 41.11734,
+     "lng": 1.25845,
+     "distM": 10.8
+    },
+    {
+     "ref": "b:wd-Q974716",
+     "nombre": "Catedral Basílica Metropolitana y Primada de Santa Tecla",
+     "lat": 41.1192,
+     "lng": 1.25806,
+     "distM": 63
+    },
+    {
+     "ref": "b:wd-osmw106474111",
+     "nombre": "Casa Canals",
+     "lat": 41.11814,
+     "lng": 1.26027,
+     "distM": 26.9
+    },
+    {
+     "ref": "b:wd-Q4895510",
+     "nombre": "Portal de San Antonio",
+     "lat": 41.11833,
+     "lng": 1.26056,
+     "distM": 1.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Portal del Roser es la puerta noroeste de la ciudad vieja y el lugar natural para iniciar una visita a su historia romana",
+     "fuente": "wikivoyage:en:Tarragona"
+    },
+    {
+     "dato": "El Passeig Arqueològic recorre la mejor sección de las murallas de la ciudad, levantadas en el siglo II y modificadas en la Edad Media y en el siglo XVIII",
+     "fuente": "wikivoyage:en:Tarragona"
+    },
+    {
+     "dato": "La Casa Castellarnau es una mansión del siglo XV con una mezcla de estilos",
+     "fuente": "wikivoyage:en:Tarragona"
+    },
+    {
+     "dato": "La Casa Canals es una mansión decorada al estilo recargado del siglo XIX para mostrar la riqueza de la familia Canals y alojar a su huésped, el rey Carlos IV",
+     "fuente": "wikivoyage:en:Tarragona"
+    },
+    {
+     "dato": "El Museo de Arte Moderno muestra pintura y escultura del siglo XX en un conjunto de casas del siglo XVIII unidas entre sí",
+     "fuente": "wikivoyage:en:Tarragona"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.985,
+    "puntos": 18,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0.02,
+    "extremosM": 475,
+    "anclas": [
+     {
+      "ref": "osm:n9872339930",
+      "distM": 0.7,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-osmw106474109",
+      "distM": 11.8,
+      "km": 0.135
+     },
+     {
+      "ref": "b:wd-osmw78239217",
+      "distM": 10.8,
+      "km": 0.501
+     },
+     {
+      "ref": "osm:w713932217@0.162",
+      "distM": 0.3,
+      "km": 0.729
+     },
+     {
+      "ref": "b:wd-Q4895510",
+      "distM": 1.4,
+      "km": 0.985
+     }
+    ],
+    "sepMaxKm": 0.26,
+    "rodeo": 1.47,
+    "nombrados": [
+     {
+      "ref": "osm:n9872339930",
+      "nombre": "Portal del Roser",
+      "distM": 0.7
+     },
+     {
+      "ref": "osm:w1073495452@0",
+      "nombre": "Passeig Arqueològic",
+      "distM": 6.4
+     },
+     {
+      "ref": "b:wd-osmw106474109",
+      "nombre": "Casa Castellarnau",
+      "distM": 11.8
+     },
+     {
+      "ref": "b:wd-osmw78239217",
+      "nombre": "Museu d'Art Modern",
+      "distM": 10.8
+     },
+     {
+      "ref": "b:wd-Q974716",
+      "nombre": "Catedral Basílica Metropolitana y Primada de Santa Tecla",
+      "distM": 63
+     },
+     {
+      "ref": "b:wd-osmw106474111",
+      "nombre": "Casa Canals",
+      "distM": 26.9
+     },
+     {
+      "ref": "b:wd-Q4895510",
+      "nombre": "Portal de San Antonio",
+      "distM": 1.4
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-tarragona-balco-anfiteatro-circo-catedral",
+      "parte": 0.175
+     }
+    ],
+    "rutaDif": 0.013
+   },
+   "avisos": [
+    "rodeo: entre «Casa Castellarnau» y «Museu d'Art Modern» el recorrido mide 1,40 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Museu d'Art Modern» y «Pla de la Seu» el recorrido mide 1,47 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "2d3212aeeb4826d132c0110a6eb1147040787c8db4ca2beb13def461e7d1530b",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/1.254885,41.118475;1.2554,41.11778;1.25845,41.11734;1.257825,41.118661;1.26056,41.11833?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:58.140Z",
+    "distanciaM": 997.5
+   }
+  }
+ },
+ "descartados": {}
+}

@@ -1,0 +1,409 @@
+{
+ "ciudad": "bolonia",
+ "paseos": {
+  "w-bolonia-archiginnasio-santo-stefano": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q1476981",
+     "nombre": "Palazzo dell’Archiginnasio",
+     "lat": 44.49198,
+     "lng": 11.34342,
+     "distM": 2.2
+    },
+    {
+     "ref": "b:wd-Q634917",
+     "nombre": "Piazza Maggiore",
+     "lat": 44.49373,
+     "lng": 11.34306,
+     "distM": 22.8
+    },
+    {
+     "ref": "b:wd-Q994471",
+     "nombre": "Fuente de Neptuno",
+     "lat": 44.49422,
+     "lng": 11.34265,
+     "distM": 10.1
+    },
+    {
+     "ref": "b:wd-Q604770",
+     "nombre": "Palazzo Re Enzo",
+     "lat": 44.49435,
+     "lng": 11.34329,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w619534527@0.408",
+     "nombre": "Via Francesco Rizzoli",
+     "lat": 44.494549,
+     "lng": 11.344527,
+     "distM": 7.6
+    },
+    {
+     "ref": "b:wd-Q5875446",
+     "nombre": "Garisenda",
+     "lat": 44.49431,
+     "lng": 11.34655,
+     "distM": 5.9
+    },
+    {
+     "ref": "b:wd-Q810107",
+     "nombre": "Basilica di Santo Stefano",
+     "lat": 44.4922,
+     "lng": 11.34865,
+     "distM": 2.7
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1476981",
+     "nombre": "Palazzo dell’Archiginnasio",
+     "lat": 44.49198,
+     "lng": 11.34342,
+     "distM": 2.2
+    },
+    {
+     "ref": "b:wd-Q634917",
+     "nombre": "Piazza Maggiore",
+     "lat": 44.49373,
+     "lng": 11.34306,
+     "distM": 22.8
+    },
+    {
+     "ref": "b:wd-Q810103",
+     "nombre": "Basílica de San Petronio",
+     "lat": 44.49338,
+     "lng": 11.34328,
+     "distM": 29.3
+    },
+    {
+     "ref": "b:wd-Q994471",
+     "nombre": "Fuente de Neptuno",
+     "lat": 44.49422,
+     "lng": 11.34265,
+     "distM": 10.1
+    },
+    {
+     "ref": "b:wd-Q604770",
+     "nombre": "Palazzo Re Enzo",
+     "lat": 44.49435,
+     "lng": 11.34329,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w619534527",
+     "nombre": "Via Francesco Rizzoli",
+     "lat": 44.494528,
+     "lng": 11.344662,
+     "distM": 7.5
+    },
+    {
+     "ref": "b:wd-Q16902146",
+     "nombre": "Dos Torres",
+     "lat": 44.4943,
+     "lng": 11.3468,
+     "distM": 24.5
+    },
+    {
+     "ref": "b:wd-Q2091949",
+     "nombre": "Piazza Santo Stefano",
+     "lat": 44.49227,
+     "lng": 11.34814,
+     "distM": 19.3
+    },
+    {
+     "ref": "b:wd-Q810107",
+     "nombre": "Basilica di Santo Stefano",
+     "lat": 44.4922,
+     "lng": 11.34865,
+     "distM": 2.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Archiginnasio fue la sede principal de la Universidad de Bolonia; hoy guarda la biblioteca municipal, con el Teatro Anatómico y la Sala dello Stabat Mater",
+     "fuente": "wikivoyage:en:Bologna"
+    },
+    {
+     "dato": "La Basilica di San Petronio, en la Piazza Maggiore, iba a ser la iglesia más grande del mundo, pero solo se terminó el brazo largo y la fachada quedó sin acabar; es uno de los mejores ejemplos del gótico italiano",
+     "fuente": "wikivoyage:en:Bologna"
+    },
+    {
+     "dato": "La fuente de Neptuno se levantó en 1563 y la embelleció más tarde Giambologna; es uno de los símbolos de la ciudad",
+     "fuente": "wikivoyage:en:Bologna"
+    },
+    {
+     "dato": "El Palazzo Re Enzo se construyó entre 1244 y 1246 como ampliación del Palazzo del Podestà y lleva el nombre de Enzo de Cerdeña, hijo de Federico II, que estuvo preso ahí desde 1249 hasta su muerte",
+     "fuente": "wikivoyage:en:Bologna"
+    },
+    {
+     "dato": "La Via Rizzoli es una de las calles principales y de paseo de Bolonia; desemboca en la Piazza di Porta Ravegnana, donde se levantan las dos torres",
+     "fuente": "wikivoyage:en:Bologna"
+    },
+    {
+     "dato": "La Garisenda es una torre del siglo XII con una inclinación marcada; junto con la Asinelli son los símbolos de la ciudad",
+     "fuente": "wikivoyage:en:Bologna"
+    },
+    {
+     "dato": "El conjunto de Santo Stefano, o de las siete iglesias, reúne cuatro iglesias de los siglos X al XIII que reproducen de manera simbólica los lugares de la Pasión de Cristo",
+     "fuente": "wikivoyage:es:Bolonia"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.071,
+    "puntos": 22,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 418,
+    "anclas": [
+     {
+      "ref": "b:wd-Q1476981",
+      "distM": 2.2,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q634917",
+      "distM": 22.8,
+      "km": 0.259
+     },
+     {
+      "ref": "b:wd-Q994471",
+      "distM": 10.1,
+      "km": 0.315
+     },
+     {
+      "ref": "b:wd-Q604770",
+      "distM": 0.3,
+      "km": 0.375
+     },
+     {
+      "ref": "osm:w619534527@0.408",
+      "distM": 7.6,
+      "km": 0.576
+     },
+     {
+      "ref": "b:wd-Q5875446",
+      "distM": 5.9,
+      "km": 0.735
+     },
+     {
+      "ref": "b:wd-Q810107",
+      "distM": 2.7,
+      "km": 1.071
+     }
+    ],
+    "sepMaxKm": 0.287,
+    "rodeo": 1.341,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1476981",
+      "nombre": "Palazzo dell’Archiginnasio",
+      "distM": 2.2
+     },
+     {
+      "ref": "b:wd-Q634917",
+      "nombre": "Piazza Maggiore",
+      "distM": 22.8
+     },
+     {
+      "ref": "b:wd-Q810103",
+      "nombre": "Basílica de San Petronio",
+      "distM": 29.3
+     },
+     {
+      "ref": "b:wd-Q994471",
+      "nombre": "Fuente de Neptuno",
+      "distM": 10.1
+     },
+     {
+      "ref": "b:wd-Q604770",
+      "nombre": "Palazzo Re Enzo",
+      "distM": 0.3
+     },
+     {
+      "ref": "osm:w619534527",
+      "nombre": "Via Francesco Rizzoli",
+      "distM": 7.5
+     },
+     {
+      "ref": "b:wd-Q16902146",
+      "nombre": "Dos Torres",
+      "distM": 24.5
+     },
+     {
+      "ref": "b:wd-Q2091949",
+      "nombre": "Piazza Santo Stefano",
+      "distM": 19.3
+     },
+     {
+      "ref": "b:wd-Q810107",
+      "nombre": "Basilica di Santo Stefano",
+      "distM": 2.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.019
+   },
+   "avisos": [
+    "rodeo: entre «Palazzo dell’Archiginnasio» y «Piazza Maggiore» el recorrido mide 1,32 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Palazzo Re Enzo» y «Via Francesco Rizzoli» el recorrido mide 1,34 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "82db44dc1006b2e0134a4a2008a274993c61ec2218f8bb9e5667f48ad440df48",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/11.34342,44.49198;11.34306,44.49373;11.34265,44.49422;11.34329,44.49435;11.344527,44.494549;11.34655,44.49431;11.34865,44.4922?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:04:37.368Z",
+    "distanciaM": 1091.2
+   }
+  },
+  "w-bolonia-portico-san-luca": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q3908836",
+     "nombre": "Porta Saragozza",
+     "lat": 44.49052,
+     "lng": 11.32989,
+     "distM": 2.2
+    },
+    {
+     "ref": "osm:w475874629@0.652",
+     "nombre": "Portico di San Luca",
+     "lat": 44.490111,
+     "lng": 11.322947,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w475874629@0.187",
+     "nombre": "Portico di San Luca",
+     "lat": 44.489653,
+     "lng": 11.31497,
+     "distM": 2.1
+    },
+    {
+     "ref": "osm:w304115591@0.621",
+     "nombre": "Portico di San Luca",
+     "lat": 44.488299,
+     "lng": 11.307843,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w456639483@0.854",
+     "nombre": "Portico di San Luca",
+     "lat": 44.484479,
+     "lng": 11.302168,
+     "distM": 1.4
+    },
+    {
+     "ref": "b:wd-Q2004104",
+     "nombre": "Santuario de Nuestra Señora de San Luca",
+     "lat": 44.47915,
+     "lng": 11.29789,
+     "distM": 1.9
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q3908836",
+     "nombre": "Porta Saragozza",
+     "lat": 44.49052,
+     "lng": 11.32989,
+     "distM": 2.2
+    },
+    {
+     "ref": "b:wd-Q16251602",
+     "nombre": "Arco del Meloncello",
+     "lat": 44.49012,
+     "lng": 11.31098,
+     "distM": 1.9
+    },
+    {
+     "ref": "b:wd-Q2004104",
+     "nombre": "Santuario de Nuestra Señora de San Luca",
+     "lat": 44.47915,
+     "lng": 11.29789,
+     "distM": 1.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El pórtico que parte de la Porta Saragozza, al final de la Via Saragozza, tiene 666 arcos y es el más largo del mundo",
+     "fuente": "wikivoyage:en:Bologna"
+    },
+    {
+     "dato": "El santuario de la Madonna di San Luca se construyó a mediados del siglo XVIII, tiene planta redonda y guarda una imagen muy venerada de la Madonna; desde ahí hay una vista panorámica de la ciudad",
+     "fuente": "wikivoyage:en:Bologna"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 3.414,
+    "puntos": 25,
+    "resumen": 12,
+    "minutos": 90,
+    "retroceso": 0,
+    "extremosM": 2837,
+    "anclas": [
+     {
+      "ref": "b:wd-Q3908836",
+      "distM": 2.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w475874629@0.652",
+      "distM": 0,
+      "km": 0.56
+     },
+     {
+      "ref": "osm:w475874629@0.187",
+      "distM": 2.1,
+      "km": 1.245
+     },
+     {
+      "ref": "osm:w304115591@0.621",
+      "distM": 0.4,
+      "km": 1.925
+     },
+     {
+      "ref": "osm:w456639483@0.854",
+      "distM": 1.4,
+      "km": 2.609
+     },
+     {
+      "ref": "b:wd-Q2004104",
+      "distM": 1.9,
+      "km": 3.411
+     }
+    ],
+    "sepMaxKm": 0.68,
+    "rodeo": 1.179,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q3908836",
+      "nombre": "Porta Saragozza",
+      "distM": 2.2
+     },
+     {
+      "ref": "b:wd-Q16251602",
+      "nombre": "Arco del Meloncello",
+      "distM": 1.9
+     },
+     {
+      "ref": "b:wd-Q2004104",
+      "nombre": "Santuario de Nuestra Señora de San Luca",
+      "distM": 1.9
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.006
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "9daa40e25ef6cb9a88a5028c62bcadea27349b09873b097f5016c607f3aff7c7",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/11.32989,44.49052;11.322947,44.490111;11.31497,44.489653;11.307843,44.488299;11.302168,44.484479;11.29789,44.47915?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:04:38.614Z",
+    "distanciaM": 3433.4
+   }
+  }
+ },
+ "descartados": {}
+}

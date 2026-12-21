@@ -1,0 +1,352 @@
+{
+ "ciudad": "catania",
+ "paseos": {
+  "w-catania-duomo-via-etnea": {
+   "anclas": [
+    {
+     "ref": "osm:w904591632",
+     "nombre": "Piazza Duomo",
+     "lat": 37.502236,
+     "lng": 15.087193,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w409581319@0.045",
+     "nombre": "Via Etnea",
+     "lat": 37.507823,
+     "lng": 15.086128,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w176635048@0.41",
+     "nombre": "Via Etnea",
+     "lat": 37.511886,
+     "lng": 15.085127,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w31671219@0.291",
+     "nombre": "Via Etnea",
+     "lat": 37.514236,
+     "lng": 15.084554,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w1588844374",
+     "nombre": "Viale dei Personaggi Illustri",
+     "lat": 37.510357,
+     "lng": 15.082708,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w904591632",
+     "nombre": "Piazza Duomo",
+     "lat": 37.502236,
+     "lng": 15.087193,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-Q1082066",
+     "nombre": "Fontana dell'Elefante",
+     "lat": 37.5025,
+     "lng": 15.08708,
+     "distM": 30.3
+    },
+    {
+     "ref": "b:wd-Q1499188",
+     "nombre": "Catedral de Catania",
+     "lat": 37.50246,
+     "lng": 15.08821,
+     "distM": 66
+    },
+    {
+     "ref": "osm:w176635048",
+     "nombre": "Via Etnea",
+     "lat": 37.512096,
+     "lng": 15.085074,
+     "distM": 7.2
+    },
+    {
+     "ref": "b:wd-Q610983",
+     "nombre": "Quattro Canti",
+     "lat": 37.50499,
+     "lng": 15.08682,
+     "distM": 0.6
+    },
+    {
+     "ref": "b:wd-Q3763848",
+     "nombre": "Giardino Bellini",
+     "lat": 37.51103,
+     "lng": 15.08339,
+     "distM": 74.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Piazza del Duomo es una plaza barroca y animada; en ella está la Fontana dell'Elefante, \"U Liotru\", símbolo de la ciudad, y tres edificios que son Patrimonio de la Humanidad",
+     "fuente": "wikivoyage:en:Catania"
+    },
+    {
+     "dato": "La Via Etnea arranca de la plaza y es la avenida principal de compras; la comparan con Las Ramblas de Barcelona porque los vecinos salen a pasear sin apuro",
+     "fuente": "wikivoyage:en:Catania"
+    },
+    {
+     "dato": "Los Quattro Canti son una plaza en el cruce de la Via Etnea con la Via di Sangiuliano; recuerda a otras plazas octogonales de Italia, como los Quattro Canti de Palermo",
+     "fuente": "wikivoyage:en:Catania"
+    },
+    {
+     "dato": "La Villa Bellini es un parque del siglo XIX; su parte más antigua, el Laberinto Biscari, es del siglo XVIII",
+     "fuente": "wikivoyage:en:Catania"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.015,
+    "puntos": 26,
+    "resumen": 12,
+    "minutos": 50,
+    "retroceso": 0,
+    "extremosM": 981,
+    "anclas": [
+     {
+      "ref": "osm:w904591632",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w409581319@0.045",
+      "distM": 0.3,
+      "km": 0.651
+     },
+     {
+      "ref": "osm:w176635048@0.41",
+      "distM": 0.1,
+      "km": 1.118
+     },
+     {
+      "ref": "osm:w31671219@0.291",
+      "distM": 0.6,
+      "km": 1.412
+     },
+     {
+      "ref": "osm:w1588844374",
+      "distM": 0.4,
+      "km": 2.015
+     }
+    ],
+    "sepMaxKm": 0.625,
+    "rodeo": 1.312,
+    "nombrados": [
+     {
+      "ref": "osm:w904591632",
+      "nombre": "Piazza Duomo",
+      "distM": 0.5
+     },
+     {
+      "ref": "b:wd-Q1082066",
+      "nombre": "Fontana dell'Elefante",
+      "distM": 30.3
+     },
+     {
+      "ref": "b:wd-Q1499188",
+      "nombre": "Catedral de Catania",
+      "distM": 66
+     },
+     {
+      "ref": "osm:w176635048",
+      "nombre": "Via Etnea",
+      "distM": 7.2
+     },
+     {
+      "ref": "b:wd-Q610983",
+      "nombre": "Quattro Canti",
+      "distM": 0.6
+     },
+     {
+      "ref": "b:wd-Q3763848",
+      "nombre": "Giardino Bellini",
+      "distM": 74.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [
+    "rodeo: entre «Via Etnea» y «Viale dei Personaggi Illustri» el recorrido mide 1,31 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "20d1b4bb5a825643e5857bd6d5af890eb1b7735e963f68cd551edf608f043fbe",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/15.087193,37.502236;15.086128,37.507823;15.085127,37.511886;15.084554,37.514236;15.082708,37.510357?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:04:39.870Z",
+    "distanciaM": 2028.5
+   }
+  },
+  "w-catania-crociferi-castello-ursino": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q488863",
+     "nombre": "San Nicolò l'Arena",
+     "lat": 37.50361,
+     "lng": 15.07944,
+     "distM": 32.2
+    },
+    {
+     "ref": "osm:w112785993",
+     "nombre": "Via Crociferi",
+     "lat": 37.504379,
+     "lng": 15.084798,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w23591171",
+     "nombre": "Piazza Francesco d'Assisi",
+     "lat": 37.502801,
+     "lng": 15.0845,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q600690",
+     "nombre": "Teatro romano de Catania",
+     "lat": 37.50278,
+     "lng": 15.08361,
+     "distM": 12.7
+    },
+    {
+     "ref": "b:wd-Q1048850",
+     "nombre": "Castillo Ursino",
+     "lat": 37.49897,
+     "lng": 15.08439,
+     "distM": 26.7
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q488863",
+     "nombre": "San Nicolò l'Arena",
+     "lat": 37.50361,
+     "lng": 15.07944,
+     "distM": 32.2
+    },
+    {
+     "ref": "osm:w112785993",
+     "nombre": "Via Crociferi",
+     "lat": 37.504379,
+     "lng": 15.084798,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q600690",
+     "nombre": "Teatro romano de Catania",
+     "lat": 37.50278,
+     "lng": 15.08361,
+     "distM": 12.7
+    },
+    {
+     "ref": "b:wd-Q1048850",
+     "nombre": "Castillo Ursino",
+     "lat": 37.49897,
+     "lng": 15.08439,
+     "distM": 26.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El monasterio benedictino de San Nicolò l'Arena es el más antiguo de Sicilia y uno de los más grandes de Europa; hoy aloja la Facultad de Letras de la universidad",
+     "fuente": "wikivoyage:en:Catania"
+    },
+    {
+     "dato": "La iglesia de San Nicolò l'Arena quedó sin terminar; la pensaron como la más grande de Sicilia",
+     "fuente": "wikivoyage:en:Catania"
+    },
+    {
+     "dato": "La Via Crociferi es un centro de arquitectura religiosa: en un tramo muy corto hay cuatro iglesias, tres monasterios y un colegio",
+     "fuente": "wikivoyage:en:Catania"
+    },
+    {
+     "dato": "El Teatro Romano es del siglo I, levantado sobre las ruinas del teatro griego, y tenía lugar para unos 7000 espectadores; el Odeón, más chico, se hizo al lado en el siglo II",
+     "fuente": "wikivoyage:en:Catania"
+    },
+    {
+     "dato": "El Castello Ursino se construyó en el siglo XIII como castillo real del Reino de Sicilia y después fue sede del Parlamento siciliano; hoy aloja el Museo Civico",
+     "fuente": "wikivoyage:en:Catania"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.55,
+    "puntos": 31,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0.013,
+    "extremosM": 637,
+    "anclas": [
+     {
+      "ref": "b:wd-Q488863",
+      "distM": 32.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w112785993",
+      "distM": 0,
+      "km": 0.584
+     },
+     {
+      "ref": "osm:w23591171",
+      "distM": 0,
+      "km": 0.779
+     },
+     {
+      "ref": "b:wd-Q600690",
+      "distM": 12.7,
+      "km": 1
+     },
+     {
+      "ref": "b:wd-Q1048850",
+      "distM": 26.7,
+      "km": 1.549
+     }
+    ],
+    "sepMaxKm": 0.481,
+    "rodeo": 1.473,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q488863",
+      "nombre": "San Nicolò l'Arena",
+      "distM": 32.2
+     },
+     {
+      "ref": "osm:w112785993",
+      "nombre": "Via Crociferi",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q600690",
+      "nombre": "Teatro romano de Catania",
+      "distM": 12.7
+     },
+     {
+      "ref": "b:wd-Q1048850",
+      "nombre": "Castillo Ursino",
+      "distM": 26.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.002
+   },
+   "avisos": [
+    "ancla «San Nicolò l'Arena» (b:wd-Q488863): queda a 32 m de la traza (máximo 40)",
+    "rodeo: entre «Piazza Francesco d'Assisi» y «Teatro romano de Catania» el recorrido mide 1,47 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "ancla «Castillo Ursino» (b:wd-Q1048850): queda a 27 m de la traza (máximo 40)"
+   ],
+   "ruta": {
+    "sha256": "35b2541b92d1ac635985abfdd12fd3b270af6c6477082c8ab32a703be792235f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/15.07944,37.50361;15.084798,37.504379;15.0845,37.502801;15.08361,37.50278;15.08439,37.49897?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:04:41.117Z",
+    "distanciaM": 1553.5
+   }
+  }
+ },
+ "descartados": {}
+}

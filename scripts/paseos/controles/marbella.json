@@ -1,0 +1,216 @@
+{
+ "ciudad": "marbella",
+ "paseos": {
+  "w-marbella-avenida-del-mar-naranjos-murallas": {
+   "anclas": [
+    {
+     "ref": "b:wd-osmw178410359",
+     "nombre": "Avenida del Mar",
+     "lat": 36.50725,
+     "lng": -4.88623,
+     "distM": 13.3
+    },
+    {
+     "ref": "osm:w48346761",
+     "nombre": "Parque de la Alameda",
+     "lat": 36.508713,
+     "lng": -4.885669,
+     "distM": 4.4
+    },
+    {
+     "ref": "b:wd-Q7203701",
+     "nombre": "Plaza de los Naranjos",
+     "lat": 36.51022,
+     "lng": -4.88498,
+     "distM": 2
+    },
+    {
+     "ref": "b:wd-Q5992055",
+     "nombre": "Iglesia de Nuestra Señora de la Encarnación",
+     "lat": 36.50975,
+     "lng": -4.88399,
+     "distM": 14.2
+    },
+    {
+     "ref": "b:wd-osmr12926734",
+     "nombre": "Museo del Grabado Español Contemporáneo",
+     "lat": 36.51024,
+     "lng": -4.88288,
+     "distM": 14.1
+    },
+    {
+     "ref": "b:wd-Q5696382",
+     "nombre": "Muralla urbana de Marbella",
+     "lat": 36.51136,
+     "lng": -4.88387,
+     "distM": 10.8
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-osmw178410359",
+     "nombre": "Avenida del Mar",
+     "lat": 36.50725,
+     "lng": -4.88623,
+     "distM": 13.3
+    },
+    {
+     "ref": "osm:n614452754",
+     "nombre": "Esculturas Dali",
+     "lat": 36.508056,
+     "lng": -4.886281,
+     "distM": 18.9
+    },
+    {
+     "ref": "osm:w48346761",
+     "nombre": "Parque de la Alameda",
+     "lat": 36.508713,
+     "lng": -4.885669,
+     "distM": 4.4
+    },
+    {
+     "ref": "b:wd-Q7203701",
+     "nombre": "Plaza de los Naranjos",
+     "lat": 36.51022,
+     "lng": -4.88498,
+     "distM": 2
+    },
+    {
+     "ref": "b:wd-Q5992055",
+     "nombre": "Iglesia de Nuestra Señora de la Encarnación",
+     "lat": 36.50975,
+     "lng": -4.88399,
+     "distM": 14.2
+    },
+    {
+     "ref": "b:wd-osmr12926734",
+     "nombre": "Museo del Grabado Español Contemporáneo",
+     "lat": 36.51024,
+     "lng": -4.88288,
+     "distM": 14.1
+    },
+    {
+     "ref": "b:wd-Q5696382",
+     "nombre": "Muralla urbana de Marbella",
+     "lat": 36.51136,
+     "lng": -4.88387,
+     "distM": 10.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Avenida del Mar es una calle peatonal que baja desde el parque hasta el Mediterráneo; en ella se ven diez esculturas del famoso artista surrealista español Salvador Dalí",
+     "fuente": "wikivoyage:en:Marbella"
+    },
+    {
+     "dato": "El parque de la Alameda es un parque pequeño en medio de la ciudad, con bancos muy lindos y una fuente decorada con azulejos pintados",
+     "fuente": "wikivoyage:en:Marbella"
+    },
+    {
+     "dato": "La Plaza de los Naranjos está rodeada por el ayuntamiento, naranjos, restaurantes y bares; se construyó después de la reconquista cristiana y es un ejemplo de arquitectura renacentista",
+     "fuente": "wikivoyage:en:Marbella"
+    },
+    {
+     "dato": "La iglesia de Nuestra Señora de la Encarnación es barroca, de 1618, y por dentro es muy colorida",
+     "fuente": "wikivoyage:en:Marbella"
+    },
+    {
+     "dato": "De la antigua fortaleza, que se remonta al siglo X, el casco antiguo conserva las murallas y otros restos de la alcazaba de la medina medieval",
+     "fuente": "wikivoyage:en:Marbella"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.899,
+    "puntos": 29,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 511,
+    "anclas": [
+     {
+      "ref": "b:wd-osmw178410359",
+      "distM": 13.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w48346761",
+      "distM": 4.4,
+      "km": 0.193
+     },
+     {
+      "ref": "b:wd-Q7203701",
+      "distM": 2,
+      "km": 0.422
+     },
+     {
+      "ref": "b:wd-Q5992055",
+      "distM": 14.2,
+      "km": 0.572
+     },
+     {
+      "ref": "b:wd-osmr12926734",
+      "distM": 14.1,
+      "km": 0.742
+     },
+     {
+      "ref": "b:wd-Q5696382",
+      "distM": 10.8,
+      "km": 0.899
+     }
+    ],
+    "sepMaxKm": 0.178,
+    "rodeo": 1.29,
+    "nombrados": [
+     {
+      "ref": "b:wd-osmw178410359",
+      "nombre": "Avenida del Mar",
+      "distM": 13.3
+     },
+     {
+      "ref": "osm:n614452754",
+      "nombre": "Esculturas Dali",
+      "distM": 18.9
+     },
+     {
+      "ref": "osm:w48346761",
+      "nombre": "Parque de la Alameda",
+      "distM": 4.4
+     },
+     {
+      "ref": "b:wd-Q7203701",
+      "nombre": "Plaza de los Naranjos",
+      "distM": 2
+     },
+     {
+      "ref": "b:wd-Q5992055",
+      "nombre": "Iglesia de Nuestra Señora de la Encarnación",
+      "distM": 14.2
+     },
+     {
+      "ref": "b:wd-osmr12926734",
+      "nombre": "Museo del Grabado Español Contemporáneo",
+      "distM": 14.1
+     },
+     {
+      "ref": "b:wd-Q5696382",
+      "nombre": "Muralla urbana de Marbella",
+      "distM": 10.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.012
+   },
+   "avisos": [
+    "largo: 0,90 km, cerca del límite (0,8 a 5,5 km)"
+   ],
+   "ruta": {
+    "sha256": "0fba5a2142f092be3b9d97cd04436008c8dd4258baac3507677cfc95d3320bba",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-4.88623,36.50725;-4.885669,36.508713;-4.88498,36.51022;-4.88399,36.50975;-4.88288,36.51024;-4.88387,36.51136?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:53.129Z",
+    "distanciaM": 909.7
+   }
+  }
+ },
+ "descartados": {}
+}

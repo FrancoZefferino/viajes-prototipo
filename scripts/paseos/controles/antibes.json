@@ -1,0 +1,157 @@
+{
+ "ciudad": "antibes",
+ "paseos": {
+  "w-antibes-vauban-massena-picasso-arqueologia": {
+   "anclas": [
+    {
+     "ref": "wd:Q3398409",
+     "nombre": "port Vauban",
+     "lat": 43.58528,
+     "lng": 7.12722,
+     "distM": 7.8
+    },
+    {
+     "ref": "osm:w5177131@0.5",
+     "nombre": "Cours Masséna",
+     "lat": 43.580743,
+     "lng": 7.127617,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-Q1368360",
+     "nombre": "Museo Picasso de Antibes",
+     "lat": 43.58083,
+     "lng": 7.12833,
+     "distM": 7.3
+    },
+    {
+     "ref": "b:wd-osmw68074824",
+     "nombre": "Musée d'Archéologie",
+     "lat": 43.57738,
+     "lng": 7.12609,
+     "distM": 6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "wd:Q3398409",
+     "nombre": "port Vauban",
+     "lat": 43.58528,
+     "lng": 7.12722,
+     "distM": 7.8
+    },
+    {
+     "ref": "osm:w5177131@0.5",
+     "nombre": "Cours Masséna",
+     "lat": 43.580743,
+     "lng": 7.127617,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-Q2942253",
+     "nombre": "Catedral de Nuestra Señora",
+     "lat": 43.58111,
+     "lng": 7.12833,
+     "distM": 17.9
+    },
+    {
+     "ref": "b:wd-Q1368360",
+     "nombre": "Museo Picasso de Antibes",
+     "lat": 43.58083,
+     "lng": 7.12833,
+     "distM": 7.3
+    },
+    {
+     "ref": "b:wd-osmw68074824",
+     "nombre": "Musée d'Archéologie",
+     "lat": 43.57738,
+     "lng": 7.12609,
+     "distM": 6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Hacia el siglo XI Antibes era una villa feudal; en 1384 pasó a manos de la familia Grimaldi, como garantía de un préstamo que el Papa no pudo devolver",
+     "fuente": "wikivoyage:en:Antibes"
+    },
+    {
+     "dato": "El Musée Picasso está en el lugar donde vivió el pintor, sobre el mar; tiene algunas obras escogidas, platos pintados y un jardín de esculturas",
+     "fuente": "wikivoyage:en:Antibes"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.26,
+    "puntos": 33,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0.079,
+    "extremosM": 874,
+    "anclas": [
+     {
+      "ref": "wd:Q3398409",
+      "distM": 7.8,
+      "km": 0
+     },
+     {
+      "ref": "osm:w5177131@0.5",
+      "distM": 0.5,
+      "km": 0.535
+     },
+     {
+      "ref": "b:wd-Q1368360",
+      "distM": 7.3,
+      "km": 0.744
+     },
+     {
+      "ref": "b:wd-osmw68074824",
+      "distM": 6,
+      "km": 1.259
+     }
+    ],
+    "sepMaxKm": 0.503,
+    "rodeo": 1.392,
+    "nombrados": [
+     {
+      "ref": "wd:Q3398409",
+      "nombre": "port Vauban",
+      "distM": 7.8
+     },
+     {
+      "ref": "osm:w5177131@0.5",
+      "nombre": "Cours Masséna",
+      "distM": 0.5
+     },
+     {
+      "ref": "b:wd-Q2942253",
+      "nombre": "Catedral de Nuestra Señora",
+      "distM": 17.9
+     },
+     {
+      "ref": "b:wd-Q1368360",
+      "nombre": "Museo Picasso de Antibes",
+      "distM": 7.3
+     },
+     {
+      "ref": "b:wd-osmw68074824",
+      "nombre": "Musée d'Archéologie",
+      "distM": 6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.016
+   },
+   "avisos": [
+    "retroceso: repite el 8 % del recorrido (máximo 8 %)",
+    "rodeo: entre «Cours Masséna» y «Museo Picasso de Antibes» el recorrido mide 1,39 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "39a7458f725a289cc99df53dce0c6155fc77217ad54728a36077244e8900d29c",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/7.12722,43.58528;7.127617,43.580743;7.12833,43.58083;7.12609,43.57738?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:28:23.368Z",
+    "distanciaM": 1280.4
+   }
+  }
+ },
+ "descartados": {}
+}

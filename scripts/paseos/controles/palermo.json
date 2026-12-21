@@ -1,0 +1,377 @@
+{
+ "ciudad": "palermo",
+ "paseos": {
+  "w-palermo-via-vittorio-emanuele": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q657847",
+     "nombre": "Porta Nuova",
+     "lat": 38.11214,
+     "lng": 13.35278,
+     "distM": 3.8
+    },
+    {
+     "ref": "b:wd-Q1478407",
+     "nombre": "Catedral de Palermo",
+     "lat": 38.11444,
+     "lng": 13.35611,
+     "distM": 22.6
+    },
+    {
+     "ref": "b:wd-Q1665695",
+     "nombre": "Quattro Canti",
+     "lat": 38.11568,
+     "lng": 13.36149,
+     "distM": 1.2
+    },
+    {
+     "ref": "b:wd-Q1574291",
+     "nombre": "Porta Felice",
+     "lat": 38.11967,
+     "lng": 13.37125,
+     "distM": 1.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1473825",
+     "nombre": "Palazzo dei Normanni",
+     "lat": 38.11128,
+     "lng": 13.35341,
+     "distM": 113.5
+    },
+    {
+     "ref": "b:wd-Q657847",
+     "nombre": "Porta Nuova",
+     "lat": 38.11214,
+     "lng": 13.35278,
+     "distM": 3.8
+    },
+    {
+     "ref": "osm:w82605003@0.897",
+     "nombre": "Via Vittorio Emanuele",
+     "lat": 38.115769,
+     "lng": 13.361684,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q1478407",
+     "nombre": "Catedral de Palermo",
+     "lat": 38.11444,
+     "lng": 13.35611,
+     "distM": 22.6
+    },
+    {
+     "ref": "b:wd-Q1665695",
+     "nombre": "Quattro Canti",
+     "lat": 38.11568,
+     "lng": 13.36149,
+     "distM": 1.2
+    },
+    {
+     "ref": "b:wd-Q1574291",
+     "nombre": "Porta Felice",
+     "lat": 38.11967,
+     "lng": 13.37125,
+     "distM": 1.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Palazzo dei Normanni es la residencia real más antigua de Europa: fue casa de los gobernantes del Reino de Sicilia y sede imperial de Federico II, y hoy es la sede del Parlamento siciliano",
+     "fuente": "wikivoyage:en:Palermo"
+    },
+    {
+     "dato": "La catedral, de color miel y con influencia catalana, guarda la tumba de Federico II, muerto en 1250, en un sarcófago de pórfido teñido de púrpura imperial",
+     "fuente": "wikivoyage:en:Palermo"
+    },
+    {
+     "dato": "Los Quattro Canti son el cruce simbólico del centro antiguo, cerca de La Martorana, una iglesia pequeña con mosaicos bizantinos",
+     "fuente": "wikivoyage:en:Palermo"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.055,
+    "puntos": 6,
+    "resumen": 6,
+    "minutos": 55,
+    "retroceso": 0,
+    "extremosM": 1819,
+    "anclas": [
+     {
+      "ref": "b:wd-Q657847",
+      "distM": 3.8,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q1478407",
+      "distM": 22.6,
+      "km": 0.492
+     },
+     {
+      "ref": "b:wd-Q1665695",
+      "distM": 1.2,
+      "km": 1.094
+     },
+     {
+      "ref": "b:wd-Q1574291",
+      "distM": 1.1,
+      "km": 2.055
+     }
+    ],
+    "sepMaxKm": 0.962,
+    "rodeo": 1.272,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1473825",
+      "nombre": "Palazzo dei Normanni",
+      "distM": 113.5
+     },
+     {
+      "ref": "b:wd-Q657847",
+      "nombre": "Porta Nuova",
+      "distM": 3.8
+     },
+     {
+      "ref": "osm:w82605003@0.897",
+      "nombre": "Via Vittorio Emanuele",
+      "distM": 0.2
+     },
+     {
+      "ref": "b:wd-Q1478407",
+      "nombre": "Catedral de Palermo",
+      "distM": 22.6
+     },
+     {
+      "ref": "b:wd-Q1665695",
+      "nombre": "Quattro Canti",
+      "distM": 1.2
+     },
+     {
+      "ref": "b:wd-Q1574291",
+      "nombre": "Porta Felice",
+      "distM": 1.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.003
+   },
+   "avisos": [
+    "lugar nombrado «Palazzo dei Normanni» (b:wd-Q1473825): queda a 114 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "0fd3db0852587ef726b27b7d984fcd8969e177d8c3a8b02713efd117685184bd",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/13.35278,38.11214;13.35611,38.11444;13.36149,38.11568;13.37125,38.11967?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:05:02.447Z",
+    "distanciaM": 2060.4
+   }
+  },
+  "w-palermo-maqueda-martorana": {
+   "anclas": [
+    {
+     "ref": "osm:w86624211@0.044",
+     "nombre": "Piazza Giuseppe Verdi",
+     "lat": 38.120788,
+     "lng": 13.356929,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1112272544@0.948",
+     "nombre": "Via Maqueda",
+     "lat": 38.115636,
+     "lng": 13.361494,
+     "distM": 0.6
+    },
+    {
+     "ref": "b:wd-Q1665695",
+     "nombre": "Quattro Canti",
+     "lat": 38.11568,
+     "lng": 13.36149,
+     "distM": 0.8
+    },
+    {
+     "ref": "b:wd-Q972315",
+     "nombre": "Piazza Pretoria",
+     "lat": 38.11556,
+     "lng": 13.36194,
+     "distM": 15.7
+    },
+    {
+     "ref": "b:wd-Q1705215",
+     "nombre": "Piazza Bellini",
+     "lat": 38.11502,
+     "lng": 13.36252,
+     "distM": 7.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q261439",
+     "nombre": "Teatro Massimo Vittorio Emanuele",
+     "lat": 38.12028,
+     "lng": 13.35722,
+     "distM": 44.7
+    },
+    {
+     "ref": "osm:w1112272544@0.948",
+     "nombre": "Via Maqueda",
+     "lat": 38.115636,
+     "lng": 13.361494,
+     "distM": 0.6
+    },
+    {
+     "ref": "b:wd-Q1665695",
+     "nombre": "Quattro Canti",
+     "lat": 38.11568,
+     "lng": 13.36149,
+     "distM": 0.8
+    },
+    {
+     "ref": "b:wd-Q972315",
+     "nombre": "Piazza Pretoria",
+     "lat": 38.11556,
+     "lng": 13.36194,
+     "distM": 15.7
+    },
+    {
+     "ref": "b:wd-Q1435817",
+     "nombre": "Fontana Pretoria",
+     "lat": 38.11556,
+     "lng": 13.36194,
+     "distM": 15.7
+    },
+    {
+     "ref": "b:wd-Q1705215",
+     "nombre": "Piazza Bellini",
+     "lat": 38.11502,
+     "lng": 13.36252,
+     "distM": 7.1
+    },
+    {
+     "ref": "b:wd-Q1644597",
+     "nombre": "Concatedral de Santa María del Almirante",
+     "lat": 38.11478,
+     "lng": 13.36287,
+     "distM": 29.3
+    },
+    {
+     "ref": "b:wd-Q2066497",
+     "nombre": "Iglesia de San Cataldo",
+     "lat": 38.11472,
+     "lng": 13.3625,
+     "distM": 26.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Los Quattro Canti son el cruce simbólico del centro antiguo, cerca de La Martorana, una iglesia pequeña con mosaicos bizantinos",
+     "fuente": "wikivoyage:en:Palermo"
+    },
+    {
+     "dato": "En 1573 el Senado de Palermo compró la fuente de la Piazza Pretoria, que estaba pensada para un palacio de Florencia; tiene dieciséis estatuas desnudas y en 1860 la tomaron como símbolo de municipios corruptos, así que la plaza recibió el apodo de «plaza de la vergüenza»",
+     "fuente": "wikivoyage:en:Palermo"
+    },
+    {
+     "dato": "El Palazzo Pretorio, o Palazzo delle Aquile, es la sede del alcalde y de la municipalidad; su construcción empezó en 1463",
+     "fuente": "wikivoyage:en:Palermo"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.035,
+    "puntos": 14,
+    "resumen": 11,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 811,
+    "anclas": [
+     {
+      "ref": "osm:w86624211@0.044",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1112272544@0.948",
+      "distM": 0.6,
+      "km": 0.783
+     },
+     {
+      "ref": "b:wd-Q1665695",
+      "distM": 0.8,
+      "km": 0.789
+     },
+     {
+      "ref": "b:wd-Q972315",
+      "distM": 15.7,
+      "km": 0.849
+     },
+     {
+      "ref": "b:wd-Q1705215",
+      "distM": 7.1,
+      "km": 1.035
+     }
+    ],
+    "sepMaxKm": 0.696,
+    "rodeo": 1.24,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q261439",
+      "nombre": "Teatro Massimo Vittorio Emanuele",
+      "distM": 44.7
+     },
+     {
+      "ref": "osm:w1112272544@0.948",
+      "nombre": "Via Maqueda",
+      "distM": 0.6
+     },
+     {
+      "ref": "b:wd-Q1665695",
+      "nombre": "Quattro Canti",
+      "distM": 0.8
+     },
+     {
+      "ref": "b:wd-Q972315",
+      "nombre": "Piazza Pretoria",
+      "distM": 15.7
+     },
+     {
+      "ref": "b:wd-Q1435817",
+      "nombre": "Fontana Pretoria",
+      "distM": 15.7
+     },
+     {
+      "ref": "b:wd-Q1705215",
+      "nombre": "Piazza Bellini",
+      "distM": 7.1
+     },
+     {
+      "ref": "b:wd-Q1644597",
+      "nombre": "Concatedral de Santa María del Almirante",
+      "distM": 29.3
+     },
+     {
+      "ref": "b:wd-Q2066497",
+      "nombre": "Iglesia de San Cataldo",
+      "distM": 26.9
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-palermo-via-vittorio-emanuele",
+      "parte": 0.19
+     }
+    ],
+    "rutaDif": 0.005
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "7b3561059375c5051303c9c364672640a29fcf10cbabc4898f0886e1f7849b0b",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/13.356929,38.120788;13.361494,38.115636;13.36149,38.11568;13.36194,38.11556;13.36252,38.11502?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:05:03.693Z",
+    "distanciaM": 1040.6
+   }
+  }
+ },
+ "descartados": {}
+}

@@ -1,0 +1,401 @@
+{
+ "ciudad": "marsella",
+ "paseos": {
+  "w-marsella-panier-charite-major": {
+   "anclas": [
+    {
+     "ref": "wd:Q2422203",
+     "nombre": "Ayuntamiento de Marsella",
+     "lat": 43.29611,
+     "lng": 5.37,
+     "distM": 3.3
+    },
+    {
+     "ref": "osm:w32063098@0.568",
+     "nombre": "Rue du Panier",
+     "lat": 43.299351,
+     "lng": 5.368057,
+     "distM": 0.3
+    },
+    {
+     "ref": "wd:Q1065120",
+     "nombre": "vieille Charité",
+     "lat": 43.3002,
+     "lng": 5.36777,
+     "distM": 3.4
+    },
+    {
+     "ref": "osm:w442019509@0.154",
+     "nombre": "Place de la Major",
+     "lat": 43.298889,
+     "lng": 5.36539,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "wd:Q2422203",
+     "nombre": "Ayuntamiento de Marsella",
+     "lat": 43.29611,
+     "lng": 5.37,
+     "distM": 3.3
+    },
+    {
+     "ref": "wd:Q1065120",
+     "nombre": "vieille Charité",
+     "lat": 43.3002,
+     "lng": 5.36777,
+     "distM": 3.4
+    },
+    {
+     "ref": "b:wd-Q1419757",
+     "nombre": "Catedral de Marsella",
+     "lat": 43.2998,
+     "lng": 5.36493,
+     "distM": 107.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Le Panier es el centro histórico de la ciudad y un barrio de calles angostas y empinadas",
+     "fuente": "wikivoyage:en:Marseille"
+    },
+    {
+     "dato": "La Vieille Charité es un viejo monumento, antes un alojamiento de caridad para los pobres y hoy sede de museos y exposiciones",
+     "fuente": "wikivoyage:en:Marseille"
+    },
+    {
+     "dato": "La catedral de la Major es una catedral de estilo bizantino-romano, en el lado oeste del barrio de Le Panier",
+     "fuente": "wikivoyage:en:Marseille"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.989,
+    "puntos": 19,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0.02,
+    "extremosM": 486,
+    "anclas": [
+     {
+      "ref": "wd:Q2422203",
+      "distM": 3.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w32063098@0.568",
+      "distM": 0.3,
+      "km": 0.549
+     },
+     {
+      "ref": "wd:Q1065120",
+      "distM": 3.4,
+      "km": 0.668
+     },
+     {
+      "ref": "osm:w442019509@0.154",
+      "distM": 0,
+      "km": 0.989
+     }
+    ],
+    "sepMaxKm": 0.391,
+    "rodeo": 1.403,
+    "nombrados": [
+     {
+      "ref": "wd:Q2422203",
+      "nombre": "Ayuntamiento de Marsella",
+      "distM": 3.3
+     },
+     {
+      "ref": "wd:Q1065120",
+      "nombre": "vieille Charité",
+      "distM": 3.4
+     },
+     {
+      "ref": "b:wd-Q1419757",
+      "nombre": "Catedral de Marsella",
+      "distM": 107.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.024
+   },
+   "avisos": [
+    "rodeo: entre «Ayuntamiento de Marsella» y «Rue du Panier» el recorrido mide 1,40 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «vieille Charité» y «Place de la Major» el recorrido mide 1,33 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "lugar nombrado «Catedral de Marsella» (b:wd-Q1419757): queda a 107 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "b83c0f60ef58430e6d0d35cffd0cdf2d04f364d2ae51ed86b70687cc9d3580d3",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/5.37,43.29611;5.368057,43.299351;5.36777,43.3002;5.36539,43.298889?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:28:08.920Z",
+    "distanciaM": 1014
+   }
+  },
+  "w-marsella-vieux-port-saint-victor-pharo": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q2121984",
+     "nombre": "Quai des Belges",
+     "lat": 43.29498,
+     "lng": 5.37436,
+     "distM": 5
+    },
+    {
+     "ref": "b:wd-Q1858504",
+     "nombre": "Abadía de San Víctor de Marsella",
+     "lat": 43.29028,
+     "lng": 5.36556,
+     "distM": 21.5
+    },
+    {
+     "ref": "b:wd-Q1906882",
+     "nombre": "Palacio del Pharo",
+     "lat": 43.29417,
+     "lng": 5.35806,
+     "distM": 24.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2121984",
+     "nombre": "Quai des Belges",
+     "lat": 43.29498,
+     "lng": 5.37436,
+     "distM": 5
+    },
+    {
+     "ref": "b:wd-Q1858504",
+     "nombre": "Abadía de San Víctor de Marsella",
+     "lat": 43.29028,
+     "lng": 5.36556,
+     "distM": 21.5
+    },
+    {
+     "ref": "b:wd-Q1906882",
+     "nombre": "Palacio del Pharo",
+     "lat": 43.29417,
+     "lng": 5.35806,
+     "distM": 24.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "En el Vieux-Port, ver a los pescadores vender su pesca en subasta es algo que no hay que perderse",
+     "fuente": "wikivoyage:en:Marseille"
+    },
+    {
+     "dato": "Desde el Palais du Pharo hay una linda vista del puerto",
+     "fuente": "wikivoyage:en:Marseille"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.033,
+    "puntos": 27,
+    "resumen": 12,
+    "minutos": 60,
+    "retroceso": 0,
+    "extremosM": 1341,
+    "anclas": [
+     {
+      "ref": "b:wd-Q2121984",
+      "distM": 5,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q1858504",
+      "distM": 21.5,
+      "km": 1.043
+     },
+     {
+      "ref": "b:wd-Q1906882",
+      "distM": 24.5,
+      "km": 2.031
+     }
+    ],
+    "sepMaxKm": 0.882,
+    "rodeo": 1.327,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2121984",
+      "nombre": "Quai des Belges",
+      "distM": 5
+     },
+     {
+      "ref": "b:wd-Q1858504",
+      "nombre": "Abadía de San Víctor de Marsella",
+      "distM": 21.5
+     },
+     {
+      "ref": "b:wd-Q1906882",
+      "nombre": "Palacio del Pharo",
+      "distM": 24.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [
+    "rodeo: entre «Abadía de San Víctor de Marsella» y «Palacio del Pharo» el recorrido mide 1,33 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "bd66c9ea76d52396f45144e96e7b2c5592e20704f5ea55cbc067fecd191716d9",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/5.37436,43.29498;5.36556,43.29028;5.35806,43.29417?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:28:10.119Z",
+    "distanciaM": 2058.7
+   }
+  },
+  "w-marsella-canebiere-longchamp": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q2121984",
+     "nombre": "Quai des Belges",
+     "lat": 43.29498,
+     "lng": 5.37436,
+     "distM": 4.9
+    },
+    {
+     "ref": "b:wd-Q2554649",
+     "nombre": "Canebière",
+     "lat": 43.29667,
+     "lng": 5.37861,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w34962297@0.855",
+     "nombre": "Boulevard Longchamp",
+     "lat": 43.30157,
+     "lng": 5.388681,
+     "distM": 0.7
+    },
+    {
+     "ref": "b:wd-Q1619084",
+     "nombre": "Palacio Longchamp",
+     "lat": 43.3043,
+     "lng": 5.3945,
+     "distM": 2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2121984",
+     "nombre": "Quai des Belges",
+     "lat": 43.29498,
+     "lng": 5.37436,
+     "distM": 4.9
+    },
+    {
+     "ref": "b:wd-Q2554649",
+     "nombre": "Canebière",
+     "lat": 43.29667,
+     "lng": 5.37861,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w34962297@0.855",
+     "nombre": "Boulevard Longchamp",
+     "lat": 43.30157,
+     "lng": 5.388681,
+     "distM": 0.7
+    },
+    {
+     "ref": "b:wd-Q1619084",
+     "nombre": "Palacio Longchamp",
+     "lat": 43.3043,
+     "lng": 5.3945,
+     "distM": 2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Canebière es la famosa avenida que baja derecho hasta el puerto",
+     "fuente": "wikivoyage:en:Marseille"
+    },
+    {
+     "dato": "El Palais Longchamp alberga el Museo de Bellas Artes y el Museo de Historia Natural de la ciudad",
+     "fuente": "wikivoyage:en:Marseille"
+    },
+    {
+     "dato": "El parque que rodea al Palais Longchamp está catalogado por el Ministerio de Cultura francés como uno de los jardines notables de Francia",
+     "fuente": "wikivoyage:en:Marseille"
+    },
+    {
+     "dato": "El Boulevard Longchamp conecta el Palais Longchamp con el centro de la ciudad",
+     "fuente": "wikivoyage:en:Marseille"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.108,
+    "puntos": 29,
+    "resumen": 12,
+    "minutos": 60,
+    "retroceso": 0,
+    "extremosM": 1937,
+    "anclas": [
+     {
+      "ref": "b:wd-Q2121984",
+      "distM": 4.9,
+      "km": 0.001
+     },
+     {
+      "ref": "b:wd-Q2554649",
+      "distM": 0,
+      "km": 0.418
+     },
+     {
+      "ref": "osm:w34962297@0.855",
+      "distM": 0.7,
+      "km": 1.488
+     },
+     {
+      "ref": "b:wd-Q1619084",
+      "distM": 2,
+      "km": 2.108
+     }
+    ],
+    "sepMaxKm": 0.979,
+    "rodeo": 1.107,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2121984",
+      "nombre": "Quai des Belges",
+      "distM": 4.9
+     },
+     {
+      "ref": "b:wd-Q2554649",
+      "nombre": "Canebière",
+      "distM": 0
+     },
+     {
+      "ref": "osm:w34962297@0.855",
+      "nombre": "Boulevard Longchamp",
+      "distM": 0.7
+     },
+     {
+      "ref": "b:wd-Q1619084",
+      "nombre": "Palacio Longchamp",
+      "distM": 2
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-marsella-vieux-port-saint-victor-pharo",
+      "parte": 0.024
+     }
+    ],
+    "rutaDif": 0.016
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "4f1d2c84d4ad80fac547aed192f52fe4d3a25c88f8d2ba32896559001d9f4f7a",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/5.37436,43.29498;5.37861,43.29667;5.388681,43.30157;5.3945,43.3043?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:28:11.318Z",
+    "distanciaM": 2141.4
+   }
+  }
+ },
+ "descartados": {}
+}

@@ -1,0 +1,270 @@
+{
+ "ciudad": "estrasburgo",
+ "paseos": {
+  "w-estrasburgo-catedral-kleber-petite-france": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q3390470",
+     "nombre": "Place de la Cathédrale",
+     "lat": 48.5815,
+     "lng": 7.7502,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q1753950",
+     "nombre": "Plaza Kléber",
+     "lat": 48.58339,
+     "lng": 7.74578,
+     "distM": 4
+    },
+    {
+     "ref": "b:wd-Q3397780",
+     "nombre": "Ponts couverts",
+     "lat": 48.5799,
+     "lng": 7.73953,
+     "distM": 4.3
+    },
+    {
+     "ref": "b:wd-Q2885001",
+     "nombre": "Barrage Vauban",
+     "lat": 48.57944,
+     "lng": 7.73806,
+     "distM": 9.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q3390470",
+     "nombre": "Place de la Cathédrale",
+     "lat": 48.5815,
+     "lng": 7.7502,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q745460",
+     "nombre": "Catedral de Estrasburgo",
+     "lat": 48.58189,
+     "lng": 7.75106,
+     "distM": 76.4
+    },
+    {
+     "ref": "b:wd-Q1753950",
+     "nombre": "Plaza Kléber",
+     "lat": 48.58339,
+     "lng": 7.74578,
+     "distM": 4
+    },
+    {
+     "ref": "b:wd-Q3397780",
+     "nombre": "Ponts couverts",
+     "lat": 48.5799,
+     "lng": 7.73953,
+     "distM": 4.3
+    },
+    {
+     "ref": "b:wd-Q2885001",
+     "nombre": "Barrage Vauban",
+     "lat": 48.57944,
+     "lng": 7.73806,
+     "distM": 9.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La catedral gótica se construyó entre 1176 y 1439",
+     "fuente": "wikivoyage:en:Strasbourg"
+    },
+    {
+     "dato": "Los Ponts Couverts son tres puentes dominados por cuatro torres, restos de las antiguas murallas; deben su nombre a los techos que perdieron en el siglo XVIII",
+     "fuente": "wikivoyage:en:Strasbourg"
+    },
+    {
+     "dato": "El Barrage Vauban es un puente, presa y obra defensiva del siglo XVII; hoy muestra esculturas y tiene una terraza panorámica en el techo",
+     "fuente": "wikivoyage:en:Strasbourg"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.462,
+    "puntos": 28,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 915,
+    "anclas": [
+     {
+      "ref": "b:wd-Q3390470",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q1753950",
+      "distM": 4,
+      "km": 0.498
+     },
+     {
+      "ref": "b:wd-Q3397780",
+      "distM": 4.3,
+      "km": 1.271
+     },
+     {
+      "ref": "b:wd-Q2885001",
+      "distM": 9.4,
+      "km": 1.462
+     }
+    ],
+    "sepMaxKm": 0.601,
+    "rodeo": 1.287,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q3390470",
+      "nombre": "Place de la Cathédrale",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q745460",
+      "nombre": "Catedral de Estrasburgo",
+      "distM": 76.4
+     },
+     {
+      "ref": "b:wd-Q1753950",
+      "nombre": "Plaza Kléber",
+      "distM": 4
+     },
+     {
+      "ref": "b:wd-Q3397780",
+      "nombre": "Ponts couverts",
+      "distM": 4.3
+     },
+     {
+      "ref": "b:wd-Q2885001",
+      "nombre": "Barrage Vauban",
+      "distM": 9.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "2242476e7548395872835e652f0cb968dbac56563130142b20f6fc9d54244fd5",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/7.7502,48.5815;7.74578,48.58339;7.73953,48.5799;7.73806,48.57944?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T09:26:46.667Z",
+    "distanciaM": 1476.3
+   }
+  },
+  "w-estrasburgo-republica-orangerie": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q3390435",
+     "nombre": "Place de la République",
+     "lat": 48.5873,
+     "lng": 7.75397,
+     "distM": 4.6
+    },
+    {
+     "ref": "osm:w1487974975@0.459",
+     "nombre": "Allée de la Robertsau",
+     "lat": 48.587946,
+     "lng": 7.765289,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q3364190",
+     "nombre": "Parc de l'Orangerie",
+     "lat": 48.5919,
+     "lng": 7.776,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q3390435",
+     "nombre": "Place de la République",
+     "lat": 48.5873,
+     "lng": 7.75397,
+     "distM": 4.6
+    },
+    {
+     "ref": "osm:w1487974975@0.459",
+     "nombre": "Allée de la Robertsau",
+     "lat": 48.587946,
+     "lng": 7.765289,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q3364190",
+     "nombre": "Parc de l'Orangerie",
+     "lat": 48.5919,
+     "lng": 7.776,
+     "distM": 0.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Place de la République es un cruce central rodeado de edificios públicos neoclásicos",
+     "fuente": "wikivoyage:en:Strasbourg"
+    },
+    {
+     "dato": "El Parc de l'Orangerie es un hermoso parque de estilo clásico",
+     "fuente": "wikivoyage:en:Strasbourg"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.193,
+    "puntos": 43,
+    "resumen": 12,
+    "minutos": 55,
+    "retroceso": 0,
+    "extremosM": 1698,
+    "anclas": [
+     {
+      "ref": "b:wd-Q3390435",
+      "distM": 4.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1487974975@0.459",
+      "distM": 0.2,
+      "km": 1.057
+     },
+     {
+      "ref": "b:wd-Q3364190",
+      "distM": 0.5,
+      "km": 2.192
+     }
+    ],
+    "sepMaxKm": 0.902,
+    "rodeo": 1.262,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q3390435",
+      "nombre": "Place de la République",
+      "distM": 4.6
+     },
+     {
+      "ref": "osm:w1487974975@0.459",
+      "nombre": "Allée de la Robertsau",
+      "distM": 0.2
+     },
+     {
+      "ref": "b:wd-Q3364190",
+      "nombre": "Parc de l'Orangerie",
+      "distM": 0.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "5d6cc25f61c0c0d2fa0a92458cbaf3ecfff8aeeae54b634302ee0dcd6f046101",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/7.75397,48.5873;7.765289,48.587946;7.776,48.5919?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T09:26:47.940Z",
+    "distanciaM": 2208.3
+   }
+  }
+ },
+ "descartados": {}
+}

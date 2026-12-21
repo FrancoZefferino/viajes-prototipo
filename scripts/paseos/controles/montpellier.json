@@ -1,0 +1,220 @@
+{
+ "ciudad": "montpellier",
+ "paseos": {
+  "w-montpellier-comedia-catedral-peyrou": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q1065164",
+     "nombre": "Plaza de la Comedia",
+     "lat": 43.60866,
+     "lng": 3.8799,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q1736197",
+     "nombre": "Catedral de San Pedro de Montpellier",
+     "lat": 43.61333,
+     "lng": 3.87417,
+     "distM": 10.7
+    },
+    {
+     "ref": "b:wd-Q832351",
+     "nombre": "Puerta de Peyrou",
+     "lat": 43.61113,
+     "lng": 3.87241,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1065164",
+     "nombre": "Plaza de la Comedia",
+     "lat": 43.60866,
+     "lng": 3.8799,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q1736197",
+     "nombre": "Catedral de San Pedro de Montpellier",
+     "lat": 43.61333,
+     "lng": 3.87417,
+     "distM": 10.7
+    },
+    {
+     "ref": "b:wd-Q832351",
+     "nombre": "Puerta de Peyrou",
+     "lat": 43.61113,
+     "lng": 3.87241,
+     "distM": 0
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Place de la Comédie es el punto central de la ciudad y tiene la fuente de las Tres Gracias",
+     "fuente": "wikivoyage:en:Montpellier"
+    },
+    {
+     "dato": "Las calles del Écusson, el casco antiguo, giran y pasan bajo arcos de piedra, y llevan el nombre de los antiguos oficios que tenían allí sus comercios",
+     "fuente": "wikivoyage:en:Montpellier"
+    },
+    {
+     "dato": "El arco de triunfo del Peyrou, la Porte du Peyrou, se inspiró en la Porte Saint-Denis de París",
+     "fuente": "wikivoyage:en:Montpellier"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.37,
+    "puntos": 23,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0.015,
+    "extremosM": 663,
+    "anclas": [
+     {
+      "ref": "b:wd-Q1065164",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q1736197",
+      "distM": 10.7,
+      "km": 0.971
+     },
+     {
+      "ref": "b:wd-Q832351",
+      "distM": 0,
+      "km": 1.37
+     }
+    ],
+    "sepMaxKm": 0.693,
+    "rodeo": 1.417,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1065164",
+      "nombre": "Plaza de la Comedia",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q1736197",
+      "nombre": "Catedral de San Pedro de Montpellier",
+      "distM": 10.7
+     },
+     {
+      "ref": "b:wd-Q832351",
+      "nombre": "Puerta de Peyrou",
+      "distM": 0
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.011
+   },
+   "avisos": [
+    "rodeo: entre «Plaza de la Comedia» y «Catedral de San Pedro de Montpellier» el recorrido mide 1,40 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Catedral de San Pedro de Montpellier» y «Puerta de Peyrou» el recorrido mide 1,42 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "a9f251140c442c27b18f44e9bc799ee87583d400158a0970dbf165717eacf25f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/3.8799,43.60866;3.87417,43.61333;3.87241,43.61113?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:28:34.216Z",
+    "distanciaM": 1385.7
+   }
+  },
+  "w-montpellier-comedia-antigone": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q1065164",
+     "nombre": "Plaza de la Comedia",
+     "lat": 43.60866,
+     "lng": 3.8799,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w405146108@0.481",
+     "nombre": "Place du Millénaire",
+     "lat": 43.608074,
+     "lng": 3.889606,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w26704909@0.9",
+     "nombre": "Esplanade de l'Europe",
+     "lat": 43.608603,
+     "lng": 3.895889,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1065164",
+     "nombre": "Plaza de la Comedia",
+     "lat": 43.60866,
+     "lng": 3.8799,
+     "distM": 0
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Place de la Comédie es el punto central de la ciudad y tiene la fuente de las Tres Gracias",
+     "fuente": "wikivoyage:en:Montpellier"
+    },
+    {
+     "dato": "Antigone es un barrio de arquitectura neoclásica, con simetrías y edificios en semicírculo, levantado donde estaban los antiguos cuarteles Joffre y diseñado por Ricardo Bofill",
+     "fuente": "wikivoyage:en:Montpellier"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.613,
+    "puntos": 31,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1289,
+    "anclas": [
+     {
+      "ref": "b:wd-Q1065164",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "osm:w405146108@0.481",
+      "distM": 0.1,
+      "km": 1.044
+     },
+     {
+      "ref": "osm:w26704909@0.9",
+      "distM": 0.3,
+      "km": 1.613
+     }
+    ],
+    "sepMaxKm": 0.785,
+    "rodeo": 1.33,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1065164",
+      "nombre": "Plaza de la Comedia",
+      "distM": 0
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-montpellier-comedia-catedral-peyrou",
+      "parte": 0.127
+     }
+    ],
+    "rutaDif": 0.005
+   },
+   "avisos": [
+    "rodeo: entre «Plaza de la Comedia» y «Place du Millénaire» el recorrido mide 1,33 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "52de8d2b0077335dba6e4629dbe09b12bb31a13f8b9cee7577d88fe66186c787",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/3.8799,43.60866;3.889606,43.608074;3.895889,43.608603?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:28:35.416Z",
+    "distanciaM": 1620.8
+   }
+  }
+ },
+ "descartados": {}
+}

@@ -1,0 +1,172 @@
+{
+ "ciudad": "colmar",
+ "paseos": {
+  "w-colmar-unterlinden-cabezas-saint-martin-venecia": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q1851283",
+     "nombre": "Museo de Unterlinden",
+     "lat": 48.07984,
+     "lng": 7.35553,
+     "distM": 11.9
+    },
+    {
+     "ref": "b:wd-Q1581390",
+     "nombre": "Collégiale Saint-Martin de Colmar",
+     "lat": 48.07722,
+     "lng": 7.35833,
+     "distM": 14.5
+    },
+    {
+     "ref": "b:wd-osmn4322163862",
+     "nombre": "La petite Venise",
+     "lat": 48.07399,
+     "lng": 7.3573,
+     "distM": 1.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1851283",
+     "nombre": "Museo de Unterlinden",
+     "lat": 48.07984,
+     "lng": 7.35553,
+     "distM": 11.9
+    },
+    {
+     "ref": "b:wd-osmn6880877195",
+     "nombre": "Maison des Têtes",
+     "lat": 48.07856,
+     "lng": 7.35553,
+     "distM": 85
+    },
+    {
+     "ref": "b:wd-Q1581390",
+     "nombre": "Collégiale Saint-Martin de Colmar",
+     "lat": 48.07722,
+     "lng": 7.35833,
+     "distM": 14.5
+    },
+    {
+     "ref": "b:wd-osmw47576071",
+     "nombre": "Maison Pfister",
+     "lat": 48.07674,
+     "lng": 7.35815,
+     "distM": 5.2
+    },
+    {
+     "ref": "b:wd-Q3329085",
+     "nombre": "Musée Bartholdi",
+     "lat": 48.07668,
+     "lng": 7.35773,
+     "distM": 32.7
+    },
+    {
+     "ref": "b:wd-osmn4322163862",
+     "nombre": "La petite Venise",
+     "lat": 48.07399,
+     "lng": 7.3573,
+     "distM": 1.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El museo de Unterlinden muestra objetos muy variados, pero su mayor atractivo es el retablo de Isenheim de Grünewald; la colección incluye también pinturas de Holbein el Viejo, Renoir y Picasso",
+     "fuente": "wikivoyage:en:Colmar"
+    },
+    {
+     "dato": "La Maison des Têtes es un edificio renacentista decorado con rostros",
+     "fuente": "wikivoyage:en:Colmar"
+    },
+    {
+     "dato": "La colegiata de Saint-Martin es una gran iglesia hecha por completo de piedra rosada",
+     "fuente": "wikivoyage:en:Colmar"
+    },
+    {
+     "dato": "La Maison Pfister es una maravillosa casa antigua de madera, una de las más viejas de Colmar",
+     "fuente": "wikivoyage:en:Colmar"
+    },
+    {
+     "dato": "El Musée Bartholdi está dedicado al escultor de la Estatua de la Libertad, que nació en Colmar",
+     "fuente": "wikivoyage:en:Colmar"
+    },
+    {
+     "dato": "La Petite Venise es un rincón de la ciudad con pequeños canales que recuerdan a Venecia",
+     "fuente": "wikivoyage:en:Colmar"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.906,
+    "puntos": 21,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 671,
+    "anclas": [
+     {
+      "ref": "b:wd-Q1851283",
+      "distM": 11.9,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q1581390",
+      "distM": 14.5,
+      "km": 0.465
+     },
+     {
+      "ref": "b:wd-osmn4322163862",
+      "distM": 1.3,
+      "km": 0.906
+     }
+    ],
+    "sepMaxKm": 0.365,
+    "rodeo": 1.304,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1851283",
+      "nombre": "Museo de Unterlinden",
+      "distM": 11.9
+     },
+     {
+      "ref": "b:wd-osmn6880877195",
+      "nombre": "Maison des Têtes",
+      "distM": 85
+     },
+     {
+      "ref": "b:wd-Q1581390",
+      "nombre": "Collégiale Saint-Martin de Colmar",
+      "distM": 14.5
+     },
+     {
+      "ref": "b:wd-osmw47576071",
+      "nombre": "Maison Pfister",
+      "distM": 5.2
+     },
+     {
+      "ref": "b:wd-Q3329085",
+      "nombre": "Musée Bartholdi",
+      "distM": 32.7
+     },
+     {
+      "ref": "b:wd-osmn4322163862",
+      "nombre": "La petite Venise",
+      "distM": 1.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [
+    "rodeo: entre «Museo de Unterlinden» y «Collégiale Saint-Martin de Colmar» el recorrido mide 1,30 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "fa29a430027ea600aed2d9794b50a5b91216bde5643c028365b76619924ac418",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/7.35553,48.07984;7.35833,48.07722;7.3573,48.07399?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:28:14.935Z",
+    "distanciaM": 912.2
+   }
+  }
+ },
+ "descartados": {}
+}
