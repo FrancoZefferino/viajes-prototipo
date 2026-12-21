@@ -505,6 +505,20 @@ export const WV_TITULOS = {
   aquisgran: { es: ['Aquisgrán'], en: ['Aachen'] },
   treveris: { es: ['Tréveris'], en: ['Trier'] },
   badenbaden: { es: ['Baden-Baden'], en: ['Baden-Baden'] },
+  // v58.29 · Suiza (los títulos que no existen se saltean y quedan anotados en la salida de la etapa)
+  zurich: { es: ['Zúrich'], en: ['Zurich'] },
+  lucerna: { es: ['Lucerna'], en: ['Lucerne'] },
+  interlaken: { es: ['Interlaken'], en: ['Interlaken'] },
+  ginebra: { es: ['Ginebra'], en: ['Geneva'] },
+  zermatt: { es: ['Zermatt'], en: ['Zermatt'] },
+  berna: { es: ['Berna'], en: ['Bern'] },
+  basilea: { es: ['Basilea'], en: ['Basel'] },
+  grindelwald: { es: ['Grindelwald'], en: ['Grindelwald'] },
+  lauterbrunnen: { es: ['Lauterbrunnen'], en: ['Lauterbrunnen'] },
+  montreux: { es: ['Montreux'], en: ['Montreux'] },
+  lausana: { es: ['Lausana'], en: ['Lausanne'] },
+  lugano: { es: ['Lugano'], en: ['Lugano'] },
+  stmoritz: { es: ['St. Moritz', 'Sankt Moritz'], en: ['St. Moritz'] },
 };
 export function urlWikivoyage(idioma, titulo) {
   if (idioma !== 'es' && idioma !== 'en') throw new Error('Wikivoyage: solo en español (es) o en inglés (en)');
