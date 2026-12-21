@@ -1,6 +1,6 @@
 # Paseos a pie generados: cómo funciona y cómo se extiende
 
-Estado: v58.22 (19/12/2026). Este documento es la referencia única del sistema de paseos a pie generados. Está escrito para que
+Estado: v58.23 (20/12/2026). Este documento es la referencia única del sistema de paseos a pie generados. Está escrito para que
 otra sesión pueda sumar ciudades **sin cambiar los criterios y sin escribir lógica nueva por ciudad**.
 
 **Si llegás de un hilo nuevo, empezá por la sección 14**: dónde estamos, qué ciudades faltan, qué decisiones esperan a Franco y los
@@ -278,11 +278,13 @@ Los controles fijan estas decisiones de diseño. No son parámetros a ajustar po
 
 - **Lineal, de A a B.** No hay circuitos ni idas y vueltas: el motor trata un paseo como un tramo con principio y final, y lo encadena
   con lo que hay cerca de cada punta. Un mirador o un muelle sin salida va como principio o como final, no en el medio.
-- **Entre 0,8 y 5,5 km.** Los 44 publicados van de 0,93 a 4,81 km (mediana 1,6 km). Un recorrido más largo se parte en dos paseos.
+- **Entre 0,8 y 5,5 km.** Los 53 publicados van de 0,93 a 4,81 km (mediana 1,6 km). Un recorrido más largo se parte en dos paseos.
 - **Camina por donde se camina.** Las anclas van sobre calles peatonales, senderos, puentes y plazas (`osm:w…@fracción`), no en el
-  centro de un edificio: un lugar de Belanco (`b:`) suele quedar a decenas de metros de la calle y da aviso o falla de distancia.
+  centro de un edificio: un lugar de Belanco (`b:`) suele quedar a decenas de metros de la calle y da aviso o falla de distancia. Tampoco en
+  el centro de una plaza: el servicio la alcanza por un ramal y vuelve (ida y vuelta de unos 70 m); la plaza se nombra, no se ancla
+  (v58.23, Museumplein: sin ese ancla quedó a 51 m del camino y el ramal desapareció).
 - **Anclas cada pocas cuadras.** El servicio elige el camino más corto entre dos anclas; para que vaya por la calle que se quiere se
-  pone un ancla sobre ella. Los publicados tienen entre 4 y 23 anclas; ocho de cada diez separaciones entre anclas seguidas están
+  pone un ancla sobre ella. Los 44 de la v58.22 tienen entre 4 y 23 anclas; ocho de cada diez separaciones entre anclas seguidas están
   entre 65 y 300 m (mediana 125 m; la menor, 21 m; la mayor, 990 m). Más anclas no es mejor: cada una es un punto donde el servicio
   puede hacer una vuelta rara.
 - **Lo que el texto nombra tiene que estar a la vista**: a 100 m o menos (hasta 150 con aviso). Un lugar más lejos no se nombra como
@@ -434,7 +436,7 @@ archivo, su registro y su definición. Lo que sí se corre siempre:
 
 ### 9.1 Ciudad nueva (sin paseos hoy)
 
-Trabajar en la rama de la versión. Conviene por tandas chicas: la v58.21 fueron 8 ciudades y 23 paseos; la v58.22, 2 ciudades y 21.
+Trabajar en la rama de la versión. Conviene por tandas chicas: la v58.21 fueron 8 ciudades y 23 paseos; la v58.22, 2 ciudades y 21; la v58.23, 2 ciudades y 9.
 Las ciudades pendientes y su orden de prioridad están en 14.2; qué ciudades entran en cada tanda lo decide Franco.
 
 0. **Antes de empezar.** La ciudad tiene que estar lista en la app (`ready` en `src/data/cities.js`) y figurar en
@@ -543,13 +545,14 @@ Londres 8, Madrid 6, Barcelona 6, Berlín 6, Venecia 5, Praga 5, Viena 5, Lisboa
    nuevas ya no pagan. Fue a propósito (no cambiar cómo arman). Sacarlos es una propuesta aparte, con OK de Franco.
 4. **No hay circuitos.** Una vuelta a un lago, a una muralla o a un parque no entra con este diseño. «Callecitas de Montmartre» pasa con
    aviso (392 m entre puntas).
-5. **Avisos vigentes: 10 de 44 paseos.** Seis por un lugar nombrado entre 100 y 150 m (Torre Eiffel, Coliseo dos veces, Museo de la
-   Acrópolis, Zappeion, Maestranza), uno por rodeo (Budapest, 1,37), uno por superposición (`w-puentes` con `w-sena`, 32 %), uno por
-   ancla a 26 m (Museo Vigeland) y uno por casi circuito (Montmartre). Ningún paseo fue descartado en las 10 ciudades.
+5. **Avisos vigentes: 11 de 53 paseos.** Seis por un lugar nombrado entre 100 y 150 m (Torre Eiffel, Coliseo dos veces, Museo de la
+   Acrópolis, Zappeion, Maestranza), dos por rodeo (Budapest, 1,37; Ámsterdam, «Museumplein y Vondelpark», 1,32 entre el Rijksmuseum y la
+   Pieter Cornelisz. Hooftstraat: el servicio sale por el pasaje del museo y sigue por la Stadhouderskade), uno por superposición (`w-puentes` con `w-sena`, 32 %), uno por
+   ancla a 26 m (Museo Vigeland) y uno por casi circuito (Montmartre). Ningún paseo fue descartado en las 12 ciudades.
 6. **Zigzag de rampas** (subida al Piazzale Michelangelo): resuelto con la regla de las pasadas (3.4). Si aparece un rodeo imposible en
    una subida con rampas, mirar primero si el ancla está sobre la rampa correcta.
-7. **Ciudades grandes en Overpass.** Ámsterdam y Estambul necesitaron la espera de 185 s. Sus fuentes están bajadas, pero **no tienen
-   definiciones todavía**. Si una ciudad no baja, no se reduce la consulta por cuenta propia: se reintenta o se consulta.
+7. **Ciudades grandes en Overpass.** Ámsterdam y Estambul necesitaron la espera de 185 s (bajaron bien; sus paseos son de la v58.23).
+   Si una ciudad no baja, no se reduce la consulta por cuenta propia: se reintenta o se consulta.
 8. **Volver a correr `paseosf` en una ciudad terminada puede mover sus anclas** (cambió la geometría de una vía en OpenStreetMap). El
    generador lo detecta («trazado viejo») y hay que pedir el recorrido de nuevo, que puede salir distinto. No se vuelve a bajar una ciudad
    terminada sin necesidad. Lo mismo si se corrigen las coordenadas de un lugar de Belanco usado como ancla `b:`.
@@ -569,6 +572,16 @@ Londres 8, Madrid 6, Barcelona 6, Berlín 6, Venecia 5, Praga 5, Viena 5, Lisboa
 14. **`hoja.py`** necesita `/usr/bin/google-chrome`, el paquete de MapLibre en `/tmp/mlpkg` y salida a `tiles.openfreemap.org`.
 15. **Venecia.** El motor tiene reglas propias para el agua. Ningún paseo generado pasó todavía por ahí: tratarla como caso especial y
     mirarla con más cuidado.
+16. **El `desc` no afirma pendientes ni sentidos de marcha** («sube», «baja», «en subida suave»), salvo que la fuente lo diga y valga
+    en el sentido en que se camina. El generador solo controla eso en el `tip`; en el `desc` lo controla quien escribe y quien revisa.
+    En la v58.23 la revisión independiente encontró uno falso («Gálata e İstiklal» decía que bajaba por la calle Galip Dede, que en
+    realidad sube desde la torre hacia Tünel): se escribe «sigue por…» y se deja la pendiente afuera. Por lo mismo, en «Eminönü y el
+    Gran Bazar» el «sube» pasó a «toma»: el planificador puede dar vuelta el paseo y el texto tiene que valer en los dos sentidos.
+17. **`nombra` solo con lugares que el texto nombra.** Si un lugar se controla pero el `desc` no lo menciona, se saca de `nombra`
+    (en la v58.23 salieron la Cisterna Basílica, Galatasaray Müzesi, Renkli Merdivenler, la Fuente de Ahmet III y la iglesia de San
+    Antonio de Padua).
+18. **La foto sale del `wiki`: si el artículo tiene un mapa como imagen principal, se elige otro.** «Mese (Constantinople)» tenía un
+    mapa bizantino: «Divan Yolu» usa «Süleymaniye Mosque». Conviene mirar la imagen principal del artículo antes de fijarlo.
 
 ## 11. Qué no se cambia sin el OK de Franco
 
@@ -590,25 +603,26 @@ Ninguna es necesaria para seguir sumando ciudades. Cada una se propone en un inf
 5. Sacar también los paseos `deSiempre` de la búsqueda cuando no se piden (cambia cómo arman París y Roma en tiempo, no en resultado).
 6. Un control automático del hecho contra su fuente cuando la fuente es una etiqueta de OpenStreetMap o un artículo bajado.
 
-## 13. Estado al cierre de la v58.22
+## 13. Estado al cierre de la v58.23
 
-- 250 ciudades listas. Con paseos: 19. Generados: 10 ciudades, 44 paseos, 82,8 km (París 13, Roma 8, Oslo 4, Florencia 4, Budapest 3,
-  Atenas 3, Sevilla 3, Oporto 3, Dubrovnik 2, Hallstatt 1). Escritos a mano, sin revisar: 9 ciudades, 51 paseos. Sin paseos: 231.
-- Fuentes bajadas y sin definiciones: Ámsterdam y Estambul.
-- Comprobado el 19/12/2026: generar las 10 ciudades con lo crudo de `importador-datos` (`0ba989f`) da archivos idénticos, byte por byte,
+- 250 ciudades listas. Con paseos: 21. Generados: 12 ciudades, 53 paseos, 98,8 km (París 13, Roma 8, Oslo 4, Florencia 4, Budapest 3,
+  Atenas 3, Sevilla 3, Oporto 3, Dubrovnik 2, Hallstatt 1, Ámsterdam 4, Estambul 5). Escritos a mano, sin revisar: 9 ciudades, 51 paseos.
+  Sin paseos: 229.
+- Fuentes bajadas y sin definiciones: ninguna.
+- Comprobado el 20/12/2026: generar las 12 ciudades con lo crudo de `importador-datos` (`aac5391`) da archivos idénticos, byte por byte,
   a los publicados en `src/data/paseos/` y `scripts/paseos/controles/`.
 
 ## 14. Para retomar desde un hilo nuevo
 
 Esta sección alcanza para seguir el trabajo de paseos **sin la conversación anterior y sin el Proyecto de Claude**. Es una foto del
-19/12/2026 y se actualiza al cerrar cada tanda (14.6). Si algo de acá no coincide con el repositorio, manda el repositorio.
+20/12/2026 y se actualiza al cerrar cada tanda (14.6). Si algo de acá no coincide con el repositorio, manda el repositorio.
 
 ### 14.1 Dónde estamos
 
-- **Publicado:** la v58.22 (commit `937b230`). Este documento entró a `main` después, sin versión nueva y sin tocar la app.
-- **Paseos:** lo que dice la sección 13. Generados: 10 ciudades y 44 paseos. Escritos a mano: 9 ciudades y 51 paseos. Sin paseos: 231.
-- **Lo crudo:** rama `importador-datos`, commit `0ba989f`. Tiene `raw/<ciudad>.wd.json` de las 250 ciudades; `raw/paseos/<ciudad>.osm.json`
-  y `.wv.json` de 12 (las 10 con paseos generados, Ámsterdam y Estambul); y `raw/paseos/<ciudad>.rutas.json` de las 10 con paseos generados.
+- **Publicado:** hasta la v58.23 (Ámsterdam y Estambul; su commit se ve con `git log -- src/version.js`). La v58.22 es `937b230`.
+- **Paseos:** lo que dice la sección 13. Generados: 12 ciudades y 53 paseos. Escritos a mano: 9 ciudades y 51 paseos. Sin paseos: 229.
+- **Lo crudo:** rama `importador-datos`, commit `aac5391`. Tiene `raw/<ciudad>.wd.json` de las 250 ciudades; `raw/paseos/<ciudad>.osm.json`,
+  `.wv.json` y `.rutas.json` de las 12 con paseos generados.
 - **En curso:** nada. No hay ninguna tanda empezada, ninguna definición a medio escribir ni ninguna rama de paseos sin fusionar.
 - **El Proyecto de Claude** («APP para viajes») guarda los informes de cada versión y el diseño original. Según el cierre de la v58.22
   y el del hilo que escribió este documento, esos hilos no pudieron leerlo ni escribirlo, así que puede estar atrasado. Para paseos, lo que vale es este documento y el repositorio. Si un hilo
@@ -616,11 +630,11 @@ Esta sección alcanza para seguir el trabajo de paseos **sin la conversación an
 
 ### 14.2 Ciudades pendientes
 
-**A · El plan acordado: quedan 45.** El plan de paseos nuevos son las 52 ciudades del catálogo original (la base de la v58.7,
-`tests/unit/fixtures/ids-v587.json`) que no tenían paseos, más Hallstatt: 53. Están hechas 8 (Oslo, Florencia, Budapest, Atenas, Sevilla,
-Oporto, Dubrovnik y Hallstatt). Faltan, en el orden del catálogo:
+**A · El plan acordado: quedan 43.** El plan de paseos nuevos son las 52 ciudades del catálogo original (la base de la v58.7,
+`tests/unit/fixtures/ids-v587.json`) que no tenían paseos, más Hallstatt: 53. Están hechas 10 (Oslo, Florencia, Budapest, Atenas, Sevilla,
+Oporto, Dubrovnik, Hallstatt, Ámsterdam y Estambul). Faltan, en el orden del catálogo:
 
-Milán (`milan`), Niza (`niza`), Salzburgo (`salzburgo`), Ámsterdam (`amsterdam`), Estambul (`estambul`), Edimburgo (`edimburgo`),
+Milán (`milan`), Niza (`niza`), Salzburgo (`salzburgo`), Edimburgo (`edimburgo`),
 Copenhague (`copenhague`), Estocolmo (`estocolmo`), Cracovia (`cracovia`), Dublín (`dublin`), Brujas (`brujas`),
 Nápoles (`napoles`), Granada (`granada`), Bruselas (`bruselas`), Lucerna (`lucerna`), Valencia (`valencia`), Tallin (`tallin`),
 Split (`split`), Estrasburgo (`estrasburgo`), Bolonia (`bolonia`), Verona (`verona`), Bergen (`bergen`), Reikiavik (`reikiavik`),
@@ -629,8 +643,7 @@ Palermo (`palermo`), Gante (`gante`), Liubliana (`liubliana`), Varsovia (`varsov
 Helsinki (`helsinki`), Málaga (`malaga`), Siena (`siena`), Riga (`riga`), Gdansk (`gdansk`), Bucarest (`bucarest`),
 Innsbruck (`innsbruck`), Marsella (`marsella`), Vilna (`vilna`), Sarajevo (`sarajevo`), Colonia (`colonia`), Kotor (`kotor`)
 
-Ámsterdam y Estambul ya tienen las fuentes bajadas (`paseosf`): son el arranque más barato. El orden dentro de las 45 no está decidido:
-lo elige Franco en cada tanda.
+Ninguna de las 43 tiene todavía las fuentes bajadas (`paseosf`). El orden dentro de las 43 no está decidido: lo elige Franco en cada tanda.
 
 **B · Las 9 ciudades «de siempre»: 51 paseos escritos a mano para revisar** con el procedimiento de 9.2 (mismos ids, misma cantidad, mismo
 orden): Londres 8, Madrid 6, Barcelona 6, Berlín 6, Venecia 5, Praga 5, Viena 5, Lisboa 5 y Múnich 5. Dos avisos: Venecia es el caso sin
@@ -716,7 +729,7 @@ console.log('C · el resto (' + c.length + '):', c.join(' '));
    se ve en el repositorio: el consejo de un paseo de Atenas dice «donde termina el paseo», que deja de ser cierto si el planificador lo
    da vuelta (el control de texto no lo detecta: ver 3.5). Al tocar una ciudad ya hecha, releer sus consejos con ese ojo.
 6. **Por cuál de las 9 ciudades de siempre seguir** (14.2 B) y **cuántas ciudades por tanda**. Las dos tandas hechas fueron de unos 20
-   paseos; a ese ritmo, las 45 ciudades del plan son varias versiones. Una tanda mucho más grande es riesgo masivo (nivel 3) y le quita
+   paseos; a ese ritmo, las 43 ciudades del plan son varias versiones. Una tanda mucho más grande es riesgo masivo (nivel 3) y le quita
    tiempo a la revisión de cada paseo sobre el mapa, que es lo que sostiene la calidad.
 
 ### 14.4 Limitaciones conocidas, en corto
@@ -734,7 +747,7 @@ El detalle está en la sección 10 y en 8.4. Las que más pesan al planificar:
 
 1. `bash scripts/dev/preparar-entorno.sh` y resolver lo que marque con ✗.
 2. `git ls-remote origin refs/heads/main refs/heads/importador-datos` y comparar con 14.1. Si `main` avanzó, mirar con `git log` qué
-   entró (la v58.22 es `937b230`; después solo documentación, hasta que se publique otra versión).
+   entró (la v58.22 es `937b230`; la v58.23, la que suma Ámsterdam y Estambul, se ve con `git log -- src/version.js`).
 3. Intentar leer el estado del Proyecto como dice `CLAUDE.md`. Si no se puede, decírselo a Franco en una línea y seguir con esto.
 4. Leer este documento entero. Como mínimo: 0, 4, 9, 10 y 11.
 5. Comprobar que el punto de partida está sano, sin cambiar nada:
@@ -746,7 +759,7 @@ El detalle está en la sección 10 y en 8.4. Las que más pesan al planificar:
    bash scripts/dev/verificar.sh unit --solo=paseos-datos,paseos-gen,traza,paseos,ids,registro,armado
    ```
 
-   Tiene que decir «44 paseo(s) en 10 ciudad(es) · 10 con avisos · 0 descartado(s)», `IDENTICO` y 0 fallas. Si no, se frena y se avisa.
+   Tiene que decir «53 paseo(s) en 12 ciudad(es) · 11 con avisos · 0 descartado(s)», `IDENTICO` y 0 fallas. Si no, se frena y se avisa.
 6. **Preguntarle a Franco qué ciudades entran en la tanda** antes de bajar nada. No se empieza una ciudad por cuenta propia.
 7. Rama de trabajo nueva para la versión y, de ahí en más, la sección 9 (9.1 para una ciudad nueva, 9.2 para una de siempre).
 
