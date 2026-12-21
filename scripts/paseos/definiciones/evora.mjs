@@ -3,7 +3,7 @@
 // Candidatos descartados: la Universidade (Colégio do Espírito Santo) como principio del primer paseo (entre el Largo dos Colegiais y la Sé el recorrido
 // mide 1,59 veces la línea recta, porque las calles dan la vuelta por el Largo de São Miguel y la Rua da Freiria de Cima); el Palácio de Dom Manuel y el
 // Jardim Público como final (el palacio queda a unos 113 m de la Rua da República y los caminos del jardín no tienen nombre en lo bajado); el Percurso da Água
-// de Prata (3,9 km en pleno campo, lejos del casco histórico).
+// de Prata (3,9 km en pleno campo, lejos del casco histórico; el segundo paseo usa solo su primer tramo, junto a la ciudad).
 export const CALLES = [];
 export const EXTRAS = [];
 
@@ -33,7 +33,7 @@ export default [
     wiki: 'Água de Prata Aqueduct',
     anclas: ['osm:w808910963@0.5', 'osm:w365212941@0.5', 'osm:w48296905@1', 'osm:w78337900@1', 'osm:w78337900@0.5', 'osm:w78337900@0.05', 'osm:w499205915@0.5', 'osm:w548907480@0.5'],
     desde: 'Praça do Giraldo', hasta: 'Aqueduto da Água de Prata',
-    desc: 'Entre la Praça do Giraldo, adonde se prolongaba el acueducto, y los arcos del Aqueduto da Água de Prata, el paseo pasa por la Rua João de Deus, la Rua do Cano y la Porta da Lagoa, una de las puertas de la ciudad, y por ciclovías sin nombre junto al acueducto. En la zona de la Rua do Salvador, la Travessa das Nunes y la Rua do Cano hay casas, tiendas y cafés construidos entre los arcos.',
+    desc: 'Entre la Praça do Giraldo, hasta donde llegaba el acueducto, y los arcos del Aqueduto da Água de Prata, el paseo pasa por la Rua João de Deus, la Rua do Cano y la Porta da Lagoa, una de las puertas de la ciudad, y por ciclovías sin nombre, en un sendero de caminata junto al acueducto. En la zona de la Rua do Salvador, la Travessa das Nunes y la Rua do Cano hay casas, tiendas y cafés construidos entre los arcos.',
     tip: 'El acueducto lo proyectó Francisco de Arruda, el arquitecto militar que antes había diseñado la Torre de Belém.',
     nombra: ['osm:w221910079', 'osm:w365212941', 'osm:w48296905', 'osm:w48296915', 'osm:w78337900', 'osm:n5310712504', 'b:wd-Q8187810'],
     hechos: [
@@ -43,6 +43,7 @@ export default [
       { dato: 'La Porta da Lagoa es una puerta de la ciudad (historic=city_gate)', fuente: 'osm:n5310712504' },
       { dato: 'Un tramo del recorrido es una ciclovía de hormigón sin nombre (highway=cycleway)', fuente: 'osm:w499205915' },
       { dato: 'Otro tramo del recorrido es una ciclovía sin nombre (highway=cycleway)', fuente: 'osm:w548907480' },
+      { dato: 'Las dos ciclovías forman parte del sendero de caminata Percurso da Água de Prata, también llamado Trilho do Aqueduto Água de Prata (route=hiking en OpenStreetMap)', fuente: 'osm:r17932646' },
     ],
     refs: ['Wikivoyage'],
   },

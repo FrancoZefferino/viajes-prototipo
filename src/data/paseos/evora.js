@@ -24,7 +24,7 @@ export const PASEOS = [
     wiki: "Água_de_Prata_Aqueduct",
     km: 1.43,
     visit: 35,
-    desc: "Entre la Praça do Giraldo, adonde se prolongaba el acueducto, y los arcos del Aqueduto da Água de Prata, el paseo pasa por la Rua João de Deus, la Rua do Cano y la Porta da Lagoa, una de las puertas de la ciudad, y por ciclovías sin nombre junto al acueducto. En la zona de la Rua do Salvador, la Travessa das Nunes y la Rua do Cano hay casas, tiendas y cafés construidos entre los arcos.",
+    desc: "Entre la Praça do Giraldo, hasta donde llegaba el acueducto, y los arcos del Aqueduto da Água de Prata, el paseo pasa por la Rua João de Deus, la Rua do Cano y la Porta da Lagoa, una de las puertas de la ciudad, y por ciclovías sin nombre, en un sendero de caminata junto al acueducto. En la zona de la Rua do Salvador, la Travessa das Nunes y la Rua do Cano hay casas, tiendas y cafés construidos entre los arcos.",
     tip: "El acueducto lo proyectó Francisco de Arruda, el arquitecto militar que antes había diseñado la Torre de Belém.",
     desde: "Praça do Giraldo",
     hasta: "Aqueduto da Água de Prata",

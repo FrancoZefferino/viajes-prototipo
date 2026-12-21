@@ -371,6 +371,10 @@
     {
      "dato": "Otro tramo del recorrido es una ciclovía sin nombre (highway=cycleway)",
      "fuente": "osm:w548907480"
+    },
+    {
+     "dato": "Las dos ciclovías forman parte del sendero de caminata Percurso da Água de Prata, también llamado Trilho do Aqueduto Água de Prata (route=hiking en OpenStreetMap)",
+     "fuente": "osm:r17932646"
     }
    ],
    "valores": {
