@@ -1,0 +1,522 @@
+{
+ "ciudad": "innsbruck",
+ "paseos": {
+  "w-innsbruck-altstadt": {
+   "anclas": [
+    {
+     "ref": "osm:w145116427@1",
+     "nombre": "Maria-Theresien-Straße",
+     "lat": 47.262676,
+     "lng": 11.39479,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w365058086@0.5",
+     "nombre": "Maria-Theresien-Straße",
+     "lat": 47.263849,
+     "lng": 11.394811,
+     "distM": 2.1
+    },
+    {
+     "ref": "osm:w98325877@0.95",
+     "nombre": "Maria-Theresien-Straße",
+     "lat": 47.265411,
+     "lng": 11.394344,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w98325877@0.5",
+     "nombre": "Maria-Theresien-Straße",
+     "lat": 47.26616,
+     "lng": 11.393947,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w48359920@0.5",
+     "nombre": "Herzog-Friedrich-Straße",
+     "lat": 47.267507,
+     "lng": 11.393505,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w146625288@0.5",
+     "nombre": "Herzog-Friedrich-Straße",
+     "lat": 47.268255,
+     "lng": 11.393293,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q700208",
+     "nombre": "Tejado Dorado",
+     "lat": 47.2686,
+     "lng": 11.3933,
+     "distM": 3.6
+    },
+    {
+     "ref": "osm:w146625287@0.5",
+     "nombre": "Hofgasse",
+     "lat": 47.268561,
+     "lng": 11.394066,
+     "distM": 1.4
+    },
+    {
+     "ref": "b:wd-Q262306",
+     "nombre": "Hofkirche",
+     "lat": 47.2684,
+     "lng": 11.3953,
+     "distM": 15.1
+    },
+    {
+     "ref": "osm:w4888553@0.5",
+     "nombre": "Rennweg",
+     "lat": 47.269185,
+     "lng": 11.39523,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w566210670",
+     "nombre": "Froschkönig",
+     "lat": 47.271194,
+     "lng": 11.397499,
+     "distM": 4.7
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q786507",
+     "nombre": "Triumphpforte",
+     "lat": 47.2625,
+     "lng": 11.3947,
+     "distM": 21
+    },
+    {
+     "ref": "b:wd-Q564625",
+     "nombre": "Columna de Santa Ana",
+     "lat": 47.2656,
+     "lng": 11.3942,
+     "distM": 2.9
+    },
+    {
+     "ref": "b:wd-Q626388",
+     "nombre": "Spitalskirche",
+     "lat": 47.2666,
+     "lng": 11.3935,
+     "distM": 22.4
+    },
+    {
+     "ref": "b:wd-Q719616",
+     "nombre": "Helblinghaus",
+     "lat": 47.26843,
+     "lng": 11.39287,
+     "distM": 36.9
+    },
+    {
+     "ref": "b:wd-Q700208",
+     "nombre": "Tejado Dorado",
+     "lat": 47.2686,
+     "lng": 11.3933,
+     "distM": 3.6
+    },
+    {
+     "ref": "b:wd-Q262306",
+     "nombre": "Hofkirche",
+     "lat": 47.2684,
+     "lng": 11.3953,
+     "distM": 15.1
+    },
+    {
+     "ref": "b:wd-Q874662",
+     "nombre": "Hofgarten",
+     "lat": 47.27153,
+     "lng": 11.39719,
+     "distM": 48.2
+    },
+    {
+     "ref": "osm:w98325877",
+     "nombre": "Maria-Theresien-Straße",
+     "lat": 47.26616,
+     "lng": 11.393947,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w48359920",
+     "nombre": "Herzog-Friedrich-Straße",
+     "lat": 47.267507,
+     "lng": 11.393505,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w146625287",
+     "nombre": "Hofgasse",
+     "lat": 47.268561,
+     "lng": 11.394066,
+     "distM": 1.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Triumphpforte se levantó en 1765 para celebrar el casamiento del archiduque Leopoldo con la princesa española María Ludovica",
+     "fuente": "wikivoyage:en:Innsbruck"
+    },
+    {
+     "dato": "La Annasäule es una columna de mármol tirolés levantada en 1706 en memoria de la retirada de las tropas bávaras",
+     "fuente": "wikivoyage:en:Innsbruck"
+    },
+    {
+     "dato": "El Tejado Dorado, el edificio más famoso de la ciudad desde 1500, es un balcón gótico cuyo techo tiene 2657 tejas de cobre dorado; se hizo por la boda del emperador Maximiliano I con Bianca Maria Sforza",
+     "fuente": "wikivoyage:en:Innsbruck"
+    },
+    {
+     "dato": "La Hofkirche guarda el monumento funerario imperial más importante de Europa, el de Maximiliano I, con grandes figuras de bronce llamadas «Schwarze Mander»",
+     "fuente": "wikivoyage:en:Innsbruck"
+    },
+    {
+     "dato": "El Hofgarten es un gran parque al borde del casco antiguo, entre el Palacio de Congresos, la Hofburg y el Teatro Estatal del Tirol; desde 1858 es un jardín paisajista inglés",
+     "fuente": "wikivoyage:en:Innsbruck"
+    },
+    {
+     "dato": "La Helblinghaus es una casa del siglo XV con fachada de estilos gótico y barroco; el estuco rococó que la decora se agregó a principios del siglo XVIII",
+     "fuente": "wikivoyage:en:Innsbruck"
+    },
+    {
+     "dato": "La Maria-Theresien-Straße termina al sur en la Triumphpforte",
+     "fuente": "wikivoyage:en:Innsbruck"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.248,
+    "puntos": 23,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 962,
+    "anclas": [
+     {
+      "ref": "osm:w145116427@1",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w365058086@0.5",
+      "distM": 2.1,
+      "km": 0.129
+     },
+     {
+      "ref": "osm:w98325877@0.95",
+      "distM": 0.3,
+      "km": 0.308
+     },
+     {
+      "ref": "osm:w98325877@0.5",
+      "distM": 0.3,
+      "km": 0.396
+     },
+     {
+      "ref": "osm:w48359920@0.5",
+      "distM": 1.3,
+      "km": 0.548
+     },
+     {
+      "ref": "osm:w146625288@0.5",
+      "distM": 0.1,
+      "km": 0.633
+     },
+     {
+      "ref": "b:wd-Q700208",
+      "distM": 3.6,
+      "km": 0.681
+     },
+     {
+      "ref": "osm:w146625287@0.5",
+      "distM": 1.4,
+      "km": 0.737
+     },
+     {
+      "ref": "b:wd-Q262306",
+      "distM": 15.1,
+      "km": 0.828
+     },
+     {
+      "ref": "osm:w4888553@0.5",
+      "distM": 0.5,
+      "km": 0.926
+     },
+     {
+      "ref": "osm:w566210670",
+      "distM": 4.7,
+      "km": 1.248
+     }
+    ],
+    "sepMaxKm": 0.281,
+    "rodeo": 1.148,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q786507",
+      "nombre": "Triumphpforte",
+      "distM": 21
+     },
+     {
+      "ref": "b:wd-Q564625",
+      "nombre": "Columna de Santa Ana",
+      "distM": 2.9
+     },
+     {
+      "ref": "b:wd-Q626388",
+      "nombre": "Spitalskirche",
+      "distM": 22.4
+     },
+     {
+      "ref": "b:wd-Q719616",
+      "nombre": "Helblinghaus",
+      "distM": 36.9
+     },
+     {
+      "ref": "b:wd-Q700208",
+      "nombre": "Tejado Dorado",
+      "distM": 3.6
+     },
+     {
+      "ref": "b:wd-Q262306",
+      "nombre": "Hofkirche",
+      "distM": 15.1
+     },
+     {
+      "ref": "b:wd-Q874662",
+      "nombre": "Hofgarten",
+      "distM": 48.2
+     },
+     {
+      "ref": "osm:w98325877",
+      "nombre": "Maria-Theresien-Straße",
+      "distM": 0.3
+     },
+     {
+      "ref": "osm:w48359920",
+      "nombre": "Herzog-Friedrich-Straße",
+      "distM": 1.3
+     },
+     {
+      "ref": "osm:w146625287",
+      "nombre": "Hofgasse",
+      "distM": 1.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "3656a6de707aca5aa7a7adb5f96d6d3b6f050bcf683dfd5a9b230c54aae247ad",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/11.39479,47.262676;11.394811,47.263849;11.394344,47.265411;11.393947,47.26616;11.393505,47.267507;11.393293,47.268255;11.3933,47.2686;11.394066,47.268561;11.3953,47.2684;11.39523,47.269185;11.397499,47.271194?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T01:11:30.925Z",
+    "distanciaM": 1264.6
+   }
+  },
+  "w-innsbruck-inn-alpenzoo": {
+   "anclas": [
+    {
+     "ref": "osm:w1428335367@0.2",
+     "nombre": "Herzog-Friedrich-Straße",
+     "lat": 47.268398,
+     "lng": 11.39189,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w4854999@0.5",
+     "nombre": "Innbrücke",
+     "lat": 47.268767,
+     "lng": 11.390748,
+     "distM": 6.5
+    },
+    {
+     "ref": "osm:w844717523@0.5",
+     "nombre": "Innstraße",
+     "lat": 47.269847,
+     "lng": 11.39107,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w46650746@0.5",
+     "nombre": "Innstraße",
+     "lat": 47.272738,
+     "lng": 11.393186,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1417183722@0.6",
+     "nombre": "Weiherburggasse",
+     "lat": 47.277504,
+     "lng": 11.395471,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w135860227@0.5",
+     "nombre": "Weiherburggasse",
+     "lat": 47.280528,
+     "lng": 11.398343,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q1407602",
+     "nombre": "Schloss Weiherburg",
+     "lat": 47.2809,
+     "lng": 11.3983,
+     "distM": 4.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q719616",
+     "nombre": "Helblinghaus",
+     "lat": 47.26843,
+     "lng": 11.39287,
+     "distM": 74.1
+    },
+    {
+     "ref": "osm:w4854999",
+     "nombre": "Innbrücke",
+     "lat": 47.268767,
+     "lng": 11.390748,
+     "distM": 6.5
+    },
+    {
+     "ref": "osm:w844717523",
+     "nombre": "Innstraße",
+     "lat": 47.269847,
+     "lng": 11.39107,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w1417183722",
+     "nombre": "Weiherburggasse",
+     "lat": 47.277738,
+     "lng": 11.395902,
+     "distM": 3.1
+    },
+    {
+     "ref": "b:wd-Q1407602",
+     "nombre": "Schloss Weiherburg",
+     "lat": 47.2809,
+     "lng": 11.3983,
+     "distM": 4.4
+    },
+    {
+     "ref": "b:wd-Q1319073",
+     "nombre": "Alpenzoo Innsbruck",
+     "lat": 47.2806,
+     "lng": 11.3981,
+     "distM": 12.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Alpenzoo, a 727 metros de altitud, es el zoológico más alto de Europa y se especializa en animales alpinos: reúne unos 2000 animales de 150 especies",
+     "fuente": "wikivoyage:en:Innsbruck"
+    },
+    {
+     "dato": "Sus acuarios guardan la mayor colección del mundo de especies de peces alpinos",
+     "fuente": "wikivoyage:en:Innsbruck"
+    },
+    {
+     "dato": "Los romanos llamaron Oeni Pons, «puente sobre el Inn» en latín, al paso del río donde hoy está Innsbruck",
+     "fuente": "wikivoyage:en:Innsbruck"
+    },
+    {
+     "dato": "La Helblinghaus es una casa del siglo XV con un estuco rococó de principios del siglo XVIII que parece de pastelería",
+     "fuente": "wikivoyage:en:Innsbruck"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.817,
+    "puntos": 33,
+    "resumen": 12,
+    "minutos": 45,
+    "retroceso": 0,
+    "extremosM": 1468,
+    "anclas": [
+     {
+      "ref": "osm:w1428335367@0.2",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w4854999@0.5",
+      "distM": 6.5,
+      "km": 0.103
+     },
+     {
+      "ref": "osm:w844717523@0.5",
+      "distM": 0.3,
+      "km": 0.242
+     },
+     {
+      "ref": "osm:w46650746@0.5",
+      "distM": 0.1,
+      "km": 0.62
+     },
+     {
+      "ref": "osm:w1417183722@0.6",
+      "distM": 0.5,
+      "km": 1.277
+     },
+     {
+      "ref": "osm:w135860227@0.5",
+      "distM": 0.4,
+      "km": 1.706
+     },
+     {
+      "ref": "b:wd-Q1407602",
+      "distM": 4.4,
+      "km": 1.817
+     }
+    ],
+    "sepMaxKm": 0.555,
+    "rodeo": 1.185,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q719616",
+      "nombre": "Helblinghaus",
+      "distM": 74.1
+     },
+     {
+      "ref": "osm:w4854999",
+      "nombre": "Innbrücke",
+      "distM": 6.5
+     },
+     {
+      "ref": "osm:w844717523",
+      "nombre": "Innstraße",
+      "distM": 0.3
+     },
+     {
+      "ref": "osm:w1417183722",
+      "nombre": "Weiherburggasse",
+      "distM": 3.1
+     },
+     {
+      "ref": "b:wd-Q1407602",
+      "nombre": "Schloss Weiherburg",
+      "distM": 4.4
+     },
+     {
+      "ref": "b:wd-Q1319073",
+      "nombre": "Alpenzoo Innsbruck",
+      "distM": 12.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "8e920a41f0d87c981989244eefba04851369edf3081c94e0270c9a0543280594",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/11.39189,47.268398;11.390748,47.268767;11.39107,47.269847;11.393186,47.272738;11.395471,47.277504;11.398343,47.280528;11.3983,47.2809?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T01:11:32.188Z",
+    "distanciaM": 1834.2
+   }
+  }
+ },
+ "descartados": {}
+}

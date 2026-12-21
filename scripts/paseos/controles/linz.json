@@ -1,0 +1,478 @@
+{
+ "ciudad": "linz",
+ "paseos": {
+  "w-linz-altstadt": {
+   "anclas": [
+    {
+     "ref": "osm:w814252833@0.9",
+     "nombre": "Römerstraße",
+     "lat": 48.304358,
+     "lng": 14.279789,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w91882845@0.5",
+     "nombre": "Schlossberg",
+     "lat": 48.304567,
+     "lng": 14.280991,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w35900993@1",
+     "nombre": "Schlossberg",
+     "lat": 48.304998,
+     "lng": 14.281543,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w192390597@0.5",
+     "nombre": "Hofgasse",
+     "lat": 48.306025,
+     "lng": 14.283089,
+     "distM": 2.5
+    },
+    {
+     "ref": "osm:w19829240@0.5",
+     "nombre": "Hofgasse",
+     "lat": 48.305878,
+     "lng": 14.283737,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w131567865@0.5",
+     "nombre": "Hofgasse",
+     "lat": 48.305824,
+     "lng": 14.28439,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w13957118@0.5",
+     "nombre": "Hauptplatz",
+     "lat": 48.305559,
+     "lng": 14.286854,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1106896323@0.5",
+     "nombre": "Domgasse",
+     "lat": 48.305465,
+     "lng": 14.288633,
+     "distM": 2.1
+    },
+    {
+     "ref": "osm:w19794716@0.5",
+     "nombre": "Domgasse",
+     "lat": 48.304733,
+     "lng": 14.287989,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w4364434@0.5",
+     "nombre": "Herrenstraße",
+     "lat": 48.3029,
+     "lng": 14.286069,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w1055826620@0.5",
+     "nombre": "Herrenstraße",
+     "lat": 48.301743,
+     "lng": 14.286937,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w586104545@0.5",
+     "nombre": "Baumbachstraße",
+     "lat": 48.300997,
+     "lng": 14.28609,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1905704",
+     "nombre": "Martinskirche",
+     "lat": 48.30455,
+     "lng": 14.27967,
+     "distM": 22.8
+    },
+    {
+     "ref": "b:wd-Q686508",
+     "nombre": "Linzer Schloss",
+     "lat": 48.305,
+     "lng": 14.2825,
+     "distM": 47
+    },
+    {
+     "ref": "b:wd-Q1257756",
+     "nombre": "Dreifaltigkeitssäule",
+     "lat": 48.3058,
+     "lng": 14.2864,
+     "distM": 20.5
+    },
+    {
+     "ref": "b:wd-Q437807",
+     "nombre": "Catedral de San Ignacio",
+     "lat": 48.305,
+     "lng": 14.2879,
+     "distM": 9
+    },
+    {
+     "ref": "b:wd-Q257481",
+     "nombre": "Nueva Catedral de Linz",
+     "lat": 48.30023,
+     "lng": 14.28604,
+     "distM": 85.2
+    },
+    {
+     "ref": "osm:w19829240",
+     "nombre": "Hofgasse",
+     "lat": 48.305878,
+     "lng": 14.283737,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w13957118",
+     "nombre": "Hauptplatz",
+     "lat": 48.305559,
+     "lng": 14.286854,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w4364434",
+     "nombre": "Herrenstraße",
+     "lat": 48.3029,
+     "lng": 14.286069,
+     "distM": 0.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Martinskirche se considera la iglesia original más antigua que se conserva en Austria: se documentó por primera vez en el año 799",
+     "fuente": "wikivoyage:en:Linz"
+    },
+    {
+     "dato": "El castillo de Linz se documentó por primera vez en el año 799 y el emperador Federico III lo reconstruyó por completo en 1477",
+     "fuente": "wikivoyage:en:Linz"
+    },
+    {
+     "dato": "La Dreifaltigkeitssäule de la Hauptplatz, de mármol blanco, se terminó en 1723 en agradecimiento por haberse librado de la guerra, el incendio y la peste",
+     "fuente": "wikivoyage:en:Linz"
+    },
+    {
+     "dato": "La catedral vieja, barroca, se construyó entre 1669 y 1678, y Anton Bruckner fue su organista entre 1856 y 1868",
+     "fuente": "wikivoyage:en:Linz"
+    },
+    {
+     "dato": "La catedral nueva, neogótica, es la iglesia más grande de Austria: su torre mide 134 m y caben 20.000 personas",
+     "fuente": "wikivoyage:en:Linz"
+    },
+    {
+     "dato": "La torre de la catedral nueva se limitó a 134 m porque no estaba permitido superar la de la catedral de San Esteban de Viena",
+     "fuente": "wikivoyage:en:Linz"
+    },
+    {
+     "dato": "Entre las vidrieras de la catedral nueva se destaca la Linzer Fenster, con escenas de la historia de Linz",
+     "fuente": "wikivoyage:en:Linz"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.595,
+    "puntos": 30,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 596,
+    "anclas": [
+     {
+      "ref": "osm:w814252833@0.9",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w91882845@0.5",
+      "distM": 0.5,
+      "km": 0.095
+     },
+     {
+      "ref": "osm:w35900993@1",
+      "distM": 0.2,
+      "km": 0.18
+     },
+     {
+      "ref": "osm:w192390597@0.5",
+      "distM": 2.5,
+      "km": 0.359
+     },
+     {
+      "ref": "osm:w19829240@0.5",
+      "distM": 0.2,
+      "km": 0.409
+     },
+     {
+      "ref": "osm:w131567865@0.5",
+      "distM": 1.1,
+      "km": 0.458
+     },
+     {
+      "ref": "osm:w13957118@0.5",
+      "distM": 0.1,
+      "km": 0.686
+     },
+     {
+      "ref": "osm:w1106896323@0.5",
+      "distM": 2.1,
+      "km": 0.873
+     },
+     {
+      "ref": "osm:w19794716@0.5",
+      "distM": 0.3,
+      "km": 1.003
+     },
+     {
+      "ref": "osm:w4364434@0.5",
+      "distM": 0.5,
+      "km": 1.318
+     },
+     {
+      "ref": "osm:w1055826620@0.5",
+      "distM": 0.1,
+      "km": 1.461
+     },
+     {
+      "ref": "osm:w586104545@0.5",
+      "distM": 0.3,
+      "km": 1.595
+     }
+    ],
+    "sepMaxKm": 0.248,
+    "rodeo": 1.27,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1905704",
+      "nombre": "Martinskirche",
+      "distM": 22.8
+     },
+     {
+      "ref": "b:wd-Q686508",
+      "nombre": "Linzer Schloss",
+      "distM": 47
+     },
+     {
+      "ref": "b:wd-Q1257756",
+      "nombre": "Dreifaltigkeitssäule",
+      "distM": 20.5
+     },
+     {
+      "ref": "b:wd-Q437807",
+      "nombre": "Catedral de San Ignacio",
+      "distM": 9
+     },
+     {
+      "ref": "b:wd-Q257481",
+      "nombre": "Nueva Catedral de Linz",
+      "distM": 85.2
+     },
+     {
+      "ref": "osm:w19829240",
+      "nombre": "Hofgasse",
+      "distM": 0.2
+     },
+     {
+      "ref": "osm:w13957118",
+      "nombre": "Hauptplatz",
+      "distM": 0.1
+     },
+     {
+      "ref": "osm:w4364434",
+      "nombre": "Herrenstraße",
+      "distM": 0.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.014
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "5967a499a188ce983954f1ec3baf2e0e66754d00ec5dddcc6cbe44d716f6ca7b",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/14.279789,48.304358;14.280991,48.304567;14.281543,48.304998;14.283089,48.306025;14.283737,48.305878;14.28439,48.305824;14.286854,48.305559;14.288633,48.305465;14.287989,48.304733;14.286069,48.3029;14.286937,48.301743;14.28609,48.300997?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T01:11:36.005Z",
+    "distanciaM": 1617.2
+   }
+  },
+  "w-linz-danubio-cultura": {
+   "anclas": [
+    {
+     "ref": "osm:w117357064@0.952",
+     "nombre": "(sin nombre: bridge=yes)",
+     "lat": 48.309217,
+     "lng": 14.284316,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w117357054@0.5",
+     "nombre": "Nibelungenbrücke",
+     "lat": 48.307063,
+     "lng": 14.285601,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w71308749@0.5",
+     "nombre": "Ernst-Koref-Promenade",
+     "lat": 48.308518,
+     "lng": 14.289113,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w71308763@0.1",
+     "nombre": "Ernst-Koref-Promenade",
+     "lat": 48.309722,
+     "lng": 14.291059,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w71308763@0.2",
+     "nombre": "Ernst-Koref-Promenade",
+     "lat": 48.310362,
+     "lng": 14.291816,
+     "distM": 1.9
+    },
+    {
+     "ref": "osm:w71308763@0.35",
+     "nombre": "Ernst-Koref-Promenade",
+     "lat": 48.311369,
+     "lng": 14.292855,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q703964",
+     "nombre": "Ars Electronica Center",
+     "lat": 48.30917,
+     "lng": 14.28417,
+     "distM": 11.8
+    },
+    {
+     "ref": "osm:w117357054",
+     "nombre": "Nibelungenbrücke",
+     "lat": 48.307063,
+     "lng": 14.285601,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q686531",
+     "nombre": "Lentos Kunstmuseum Linz",
+     "lat": 48.3086,
+     "lng": 14.2894,
+     "distM": 6.9
+    },
+    {
+     "ref": "wd:Q875317",
+     "nombre": "Brucknerhaus",
+     "lat": 48.31058,
+     "lng": 14.29278,
+     "distM": 46.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Linz tiene una «milla de la cultura» junto al Danubio que reúne el Brucknerhaus, el museo Lentos y el Ars Electronica Center, este último en la orilla norte",
+     "fuente": "wikivoyage:en:Linz"
+    },
+    {
+     "dato": "El Lentos es un símbolo de Linz y tiene una llamativa fachada de vidrio que se ilumina de noche con colores que cambian",
+     "fuente": "wikivoyage:en:Linz"
+    },
+    {
+     "dato": "El Lentos reúne una gran colección de arte moderno, con obras representativas de Gustav Klimt, Egon Schiele y Oskar Kokoschka",
+     "fuente": "wikivoyage:en:Linz"
+    },
+    {
+     "dato": "El Ars Electronica Center es un museo de vanguardia que explora el potencial creativo de la tecnología, con exposiciones interactivas aptas para chicos",
+     "fuente": "wikivoyage:en:Linz"
+    },
+    {
+     "dato": "El Brucknerhaus, obra de los arquitectos Heikki y Kaija Siren, es la sede del festival Brucknerfest y del Ars Electronica Festival",
+     "fuente": "wikivoyage:en:Linz"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.167,
+    "puntos": 16,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0.043,
+    "extremosM": 675,
+    "anclas": [
+     {
+      "ref": "osm:w117357064@0.952",
+      "distM": 0.1,
+      "km": 0.045
+     },
+     {
+      "ref": "osm:w117357054@0.5",
+      "distM": 0.3,
+      "km": 0.37
+     },
+     {
+      "ref": "osm:w71308749@0.5",
+      "distM": 0.5,
+      "km": 0.745
+     },
+     {
+      "ref": "osm:w71308763@0.1",
+      "distM": 1.2,
+      "km": 0.941
+     },
+     {
+      "ref": "osm:w71308763@0.2",
+      "distM": 1.9,
+      "km": 1.031
+     },
+     {
+      "ref": "osm:w71308763@0.35",
+      "distM": 0.4,
+      "km": 1.167
+     }
+    ],
+    "sepMaxKm": 0.306,
+    "rodeo": 1.268,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q703964",
+      "nombre": "Ars Electronica Center",
+      "distM": 11.8
+     },
+     {
+      "ref": "osm:w117357054",
+      "nombre": "Nibelungenbrücke",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-Q686531",
+      "nombre": "Lentos Kunstmuseum Linz",
+      "distM": 6.9
+     },
+     {
+      "ref": "wd:Q875317",
+      "nombre": "Brucknerhaus",
+      "distM": 46.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.012
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "17819fd2f8fd780fd2a1dc398c374e667454e58c57b4d8dafe80102331c87096",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/14.284316,48.309217;14.285601,48.307063;14.289113,48.308518;14.291059,48.309722;14.291816,48.310362;14.292855,48.311369?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T01:11:37.263Z",
+    "distanciaM": 1181.3
+   }
+  }
+ },
+ "descartados": {}
+}

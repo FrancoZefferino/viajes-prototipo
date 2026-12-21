@@ -1,0 +1,599 @@
+{
+ "ciudad": "graz",
+ "paseos": {
+  "w-graz-altstadt": {
+   "anclas": [
+    {
+     "ref": "osm:w365664486@0.5",
+     "nombre": "Südtiroler Platz",
+     "lat": 47.070889,
+     "lng": 15.434171,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w849040666@0.5",
+     "nombre": "Erzherzog-Johann-Brücke",
+     "lat": 47.071007,
+     "lng": 15.435045,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w626196561@0.539",
+     "nombre": "Hauptplatz",
+     "lat": 47.070863,
+     "lng": 15.438241,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w365344954@0.5",
+     "nombre": "Herrengasse",
+     "lat": 47.069866,
+     "lng": 15.44007,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w193687980@0.5",
+     "nombre": "Stempfergasse",
+     "lat": 47.070531,
+     "lng": 15.440616,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w466111094@0.5",
+     "nombre": "Glockenspielplatz",
+     "lat": 47.071187,
+     "lng": 15.441019,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w201040013@0.5",
+     "nombre": "Bürgergasse",
+     "lat": 47.072188,
+     "lng": 15.441818,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w26240563@0.5",
+     "nombre": "Hofgasse",
+     "lat": 47.07224,
+     "lng": 15.442315,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q597137",
+     "nombre": "Kunsthaus Graz",
+     "lat": 47.0714,
+     "lng": 15.434,
+     "distM": 57.8
+    },
+    {
+     "ref": "b:wd-Q624710",
+     "nombre": "Hauptplatz",
+     "lat": 47.0709,
+     "lng": 15.4383,
+     "distM": 5.7
+    },
+    {
+     "ref": "osm:w365344954",
+     "nombre": "Herrengasse",
+     "lat": 47.069866,
+     "lng": 15.44007,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q484911",
+     "nombre": "Landeszeughaus",
+     "lat": 47.0696,
+     "lng": 15.4397,
+     "distM": 41
+    },
+    {
+     "ref": "osm:w193687980",
+     "nombre": "Stempfergasse",
+     "lat": 47.070531,
+     "lng": 15.440616,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w466111094",
+     "nombre": "Glockenspielplatz",
+     "lat": 47.071187,
+     "lng": 15.441019,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q262563",
+     "nombre": "Catedral de San Gil",
+     "lat": 47.07194,
+     "lng": 15.44222,
+     "distM": 27.3
+    },
+    {
+     "ref": "b:wd-Q1736098",
+     "nombre": "Katharinenkirche und Mausoleum",
+     "lat": 47.0715,
+     "lng": 15.4427,
+     "distM": 53.1
+    },
+    {
+     "ref": "b:wd-Q874547",
+     "nombre": "Grazer Burg",
+     "lat": 47.0724,
+     "lng": 15.4425,
+     "distM": 22.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El casco antiguo de Graz es Patrimonio de la Humanidad de la UNESCO",
+     "fuente": "wikivoyage:en:Graz"
+    },
+    {
+     "dato": "El Kunsthaus está justo al otro lado del río desde la Hauptplatz, en la Südtirolerplatz, y su burbuja azul no pasa inadvertida",
+     "fuente": "wikivoyage:en:Graz"
+    },
+    {
+     "dato": "El Glockenspiel de la Glockenspielplatz cobra vida cada día con música y con figuras que giran y bailan",
+     "fuente": "wikivoyage:en:Graz"
+    },
+    {
+     "dato": "El Landeszeughaus fue el arsenal de la ciudad y sus armas se hicieron para usarse, no para exhibirse",
+     "fuente": "wikivoyage:en:Graz"
+    },
+    {
+     "dato": "El mausoleo del emperador Fernando II tiene la cúpula elíptica más antigua fuera de Italia",
+     "fuente": "wikivoyage:en:Graz"
+    },
+    {
+     "dato": "Junto al mausoleo, la catedral conserva en su fachada el Gottesplagenbild, la pintura más antigua que se conserva de Graz",
+     "fuente": "wikivoyage:en:Graz"
+    },
+    {
+     "dato": "La Burg se construyó entre 1438 y 1453 por orden del emperador Federico III y hoy la ocupa el gobierno de Estiria",
+     "fuente": "wikivoyage:en:Graz"
+    },
+    {
+     "dato": "En la Burg hay una escalera de caracol doble que no hay que perderse",
+     "fuente": "wikivoyage:en:Graz"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.066,
+    "puntos": 26,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0.009,
+    "extremosM": 636,
+    "anclas": [
+     {
+      "ref": "osm:w365664486@0.5",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w849040666@0.5",
+      "distM": 0,
+      "km": 0.074
+     },
+     {
+      "ref": "osm:w626196561@0.539",
+      "distM": 0.4,
+      "km": 0.371
+     },
+     {
+      "ref": "osm:w365344954@0.5",
+      "distM": 0.4,
+      "km": 0.577
+     },
+     {
+      "ref": "osm:w193687980@0.5",
+      "distM": 0.3,
+      "km": 0.695
+     },
+     {
+      "ref": "osm:w466111094@0.5",
+      "distM": 0.3,
+      "km": 0.836
+     },
+     {
+      "ref": "osm:w201040013@0.5",
+      "distM": 1,
+      "km": 1.018
+     },
+     {
+      "ref": "osm:w26240563@0.5",
+      "distM": 0,
+      "km": 1.066
+     }
+    ],
+    "sepMaxKm": 0.243,
+    "rodeo": 1.222,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q597137",
+      "nombre": "Kunsthaus Graz",
+      "distM": 57.8
+     },
+     {
+      "ref": "b:wd-Q624710",
+      "nombre": "Hauptplatz",
+      "distM": 5.7
+     },
+     {
+      "ref": "osm:w365344954",
+      "nombre": "Herrengasse",
+      "distM": 0.4
+     },
+     {
+      "ref": "b:wd-Q484911",
+      "nombre": "Landeszeughaus",
+      "distM": 41
+     },
+     {
+      "ref": "osm:w193687980",
+      "nombre": "Stempfergasse",
+      "distM": 0.3
+     },
+     {
+      "ref": "osm:w466111094",
+      "nombre": "Glockenspielplatz",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-Q262563",
+      "nombre": "Catedral de San Gil",
+      "distM": 27.3
+     },
+     {
+      "ref": "b:wd-Q1736098",
+      "nombre": "Katharinenkirche und Mausoleum",
+      "distM": 53.1
+     },
+     {
+      "ref": "b:wd-Q874547",
+      "nombre": "Grazer Burg",
+      "distM": 22.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.021
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "c31d3ab73c6d49e58acb7a0f783270055d314dba3a1d728b18773945ea64cdf6",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/15.434171,47.070889;15.435045,47.071007;15.438241,47.070863;15.44007,47.069866;15.440616,47.070531;15.441019,47.071187;15.441818,47.072188;15.442315,47.07224?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T01:11:33.466Z",
+    "distanciaM": 1089.5
+   }
+  },
+  "w-graz-schlossberg": {
+   "anclas": [
+    {
+     "ref": "osm:w26240563@0.5",
+     "nombre": "Hofgasse",
+     "lat": 47.07224,
+     "lng": 15.442315,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w201040013@0.5",
+     "nombre": "Bürgergasse",
+     "lat": 47.072188,
+     "lng": 15.441818,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w27431778@0.5",
+     "nombre": "Hartiggasse",
+     "lat": 47.073526,
+     "lng": 15.441381,
+     "distM": 1.9
+    },
+    {
+     "ref": "osm:w77126156@0.5",
+     "nombre": "Karmeliterplatz",
+     "lat": 47.073884,
+     "lng": 15.440692,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w439398585@0.5",
+     "nombre": "Am Fuße des Schloßberges",
+     "lat": 47.074427,
+     "lng": 15.438884,
+     "distM": 1.8
+    },
+    {
+     "ref": "osm:w439398586@0.988",
+     "nombre": "Am Fuße des Schloßberges",
+     "lat": 47.075126,
+     "lng": 15.438509,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w439398594@0.5",
+     "nombre": "Schloßberg",
+     "lat": 47.074341,
+     "lng": 15.438054,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w280210346@1",
+     "nombre": "Kriegssteig",
+     "lat": 47.073566,
+     "lng": 15.437562,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w316050912@0.5",
+     "nombre": "Kriegssteig",
+     "lat": 47.073279,
+     "lng": 15.436863,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w27347285@0.5",
+     "nombre": "Schloßbergplatz",
+     "lat": 47.073056,
+     "lng": 15.436548,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w755246601@0.5",
+     "nombre": "Schloßbergplatz",
+     "lat": 47.072614,
+     "lng": 15.435459,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w23786583@0.5",
+     "nombre": "Murinsel",
+     "lat": 47.072856,
+     "lng": 15.434823,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w23786582@0.5",
+     "nombre": "Murinsel",
+     "lat": 47.073171,
+     "lng": 15.434476,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w466121323@1",
+     "nombre": "Mariahilferplatz",
+     "lat": 47.072911,
+     "lng": 15.433978,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w466121326@0.5",
+     "nombre": "Mariahilferplatz",
+     "lat": 47.07268,
+     "lng": 15.433613,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q874547",
+     "nombre": "Grazer Burg",
+     "lat": 47.0724,
+     "lng": 15.4425,
+     "distM": 22.3
+    },
+    {
+     "ref": "osm:w77126156",
+     "nombre": "Karmeliterplatz",
+     "lat": 47.073884,
+     "lng": 15.440692,
+     "distM": 1.1
+    },
+    {
+     "ref": "b:wd-Q353239",
+     "nombre": "Torre del reloj",
+     "lat": 47.07356,
+     "lng": 15.43771,
+     "distM": 6.3
+    },
+    {
+     "ref": "osm:w316050912",
+     "nombre": "Kriegssteig",
+     "lat": 47.073279,
+     "lng": 15.436863,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w27347285",
+     "nombre": "Schloßbergplatz",
+     "lat": 47.073056,
+     "lng": 15.436548,
+     "distM": 0.8
+    },
+    {
+     "ref": "b:wd-Q872931",
+     "nombre": "Murinsel",
+     "lat": 47.07306,
+     "lng": 15.43444,
+     "distM": 6.2
+    },
+    {
+     "ref": "b:wd-Q1896575",
+     "nombre": "Mariahilferkirche",
+     "lat": 47.0728,
+     "lng": 15.4332,
+     "distM": 15.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Schlossberg es la colina alrededor de la cual creció Graz, y su fortaleza nunca cayó ante los turcos",
+     "fuente": "wikivoyage:en:Graz"
+    },
+    {
+     "dato": "La Torre del Reloj, en lo alto del Schlossberg, es el símbolo de Graz",
+     "fuente": "wikivoyage:en:Graz"
+    },
+    {
+     "dato": "Se puede llegar a la Torre del Reloj por una escalinata de 260 escalones desde la Schloßbergplatz, o evitar el esfuerzo con el funicular o el ascensor",
+     "fuente": "wikivoyage:en:Graz"
+    },
+    {
+     "dato": "La Murinsel es una isla artificial en el río, con un escenario y un café, diseñada por el artista neoyorquino Vito Acconci",
+     "fuente": "wikivoyage:en:Graz"
+    },
+    {
+     "dato": "La Murinsel se hizo como obra temporal para 2003, cuando Graz fue Capital Europea de la Cultura, y gustó tanto que se quedó",
+     "fuente": "wikivoyage:en:Graz"
+    },
+    {
+     "dato": "Mariahilf es una de las bellas iglesias barrocas de la otra orilla del Mur",
+     "fuente": "wikivoyage:en:Graz"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.473,
+    "puntos": 41,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0.02,
+    "extremosM": 662,
+    "anclas": [
+     {
+      "ref": "osm:w26240563@0.5",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "osm:w201040013@0.5",
+      "distM": 0.3,
+      "km": 0.048
+     },
+     {
+      "ref": "osm:w27431778@0.5",
+      "distM": 1.9,
+      "km": 0.239
+     },
+     {
+      "ref": "osm:w77126156@0.5",
+      "distM": 1.1,
+      "km": 0.327
+     },
+     {
+      "ref": "osm:w439398585@0.5",
+      "distM": 1.8,
+      "km": 0.501
+     },
+     {
+      "ref": "osm:w439398586@0.988",
+      "distM": 0.3,
+      "km": 0.584
+     },
+     {
+      "ref": "osm:w439398594@0.5",
+      "distM": 0.5,
+      "km": 0.687
+     },
+     {
+      "ref": "osm:w280210346@1",
+      "distM": 0.5,
+      "km": 0.797
+     },
+     {
+      "ref": "osm:w316050912@0.5",
+      "distM": 0.1,
+      "km": 0.981
+     },
+     {
+      "ref": "osm:w27347285@0.5",
+      "distM": 0.8,
+      "km": 1.019
+     },
+     {
+      "ref": "osm:w755246601@0.5",
+      "distM": 1.7,
+      "km": 1.116
+     },
+     {
+      "ref": "osm:w23786583@0.5",
+      "distM": 1.1,
+      "km": 1.189
+     },
+     {
+      "ref": "osm:w23786582@0.5",
+      "distM": 1.7,
+      "km": 1.235
+     },
+     {
+      "ref": "osm:w466121323@1",
+      "distM": 0.1,
+      "km": 1.407
+     },
+     {
+      "ref": "osm:w466121326@0.5",
+      "distM": 0.2,
+      "km": 1.473
+     }
+    ],
+    "sepMaxKm": 0.152,
+    "rodeo": 1.258,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q874547",
+      "nombre": "Grazer Burg",
+      "distM": 22.3
+     },
+     {
+      "ref": "osm:w77126156",
+      "nombre": "Karmeliterplatz",
+      "distM": 1.1
+     },
+     {
+      "ref": "b:wd-Q353239",
+      "nombre": "Torre del reloj",
+      "distM": 6.3
+     },
+     {
+      "ref": "osm:w316050912",
+      "nombre": "Kriegssteig",
+      "distM": 0.1
+     },
+     {
+      "ref": "osm:w27347285",
+      "nombre": "Schloßbergplatz",
+      "distM": 0.8
+     },
+     {
+      "ref": "b:wd-Q872931",
+      "nombre": "Murinsel",
+      "distM": 6.2
+     },
+     {
+      "ref": "b:wd-Q1896575",
+      "nombre": "Mariahilferkirche",
+      "distM": 15.2
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-graz-altstadt",
+      "parte": 0.07
+     }
+    ],
+    "rutaDif": 0.028
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "557b3ae6586ace4c57e6a525c28ccb0cadf307d4abe027c0ccb2a07d18980091",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/15.442315,47.07224;15.441818,47.072188;15.441381,47.073526;15.440692,47.073884;15.438884,47.074427;15.438509,47.075126;15.438054,47.074341;15.437562,47.073566;15.436863,47.073279;15.436548,47.073056;15.435459,47.072614;15.434823,47.072856;15.434476,47.073171;15.433978,47.072911;15.433613,47.07268?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T01:11:34.726Z",
+    "distanciaM": 1515.2
+   }
+  }
+ },
+ "descartados": {}
+}
