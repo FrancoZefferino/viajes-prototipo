@@ -1,0 +1,724 @@
+{
+ "ciudad": "napoles",
+ "paseos": {
+  "w-napoles-spaccanapoli": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q1611116",
+     "nombre": "Piazza del Gesù Nuovo",
+     "lat": 40.84707,
+     "lng": 14.25181,
+     "distM": 13.1
+    },
+    {
+     "ref": "b:wd-Q384957",
+     "nombre": "Piazza San Domenico Maggiore",
+     "lat": 40.84856,
+     "lng": 14.25486,
+     "distM": 14.2
+    },
+    {
+     "ref": "osm:w267313157",
+     "nombre": "Largo Corpo di Napoli",
+     "lat": 40.848707,
+     "lng": 14.256215,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w270656262@0.93",
+     "nombre": "Via San Gregorio Armeno",
+     "lat": 40.849433,
+     "lng": 14.258189,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w270656264@0.929",
+     "nombre": "Via San Gregorio Armeno",
+     "lat": 40.850188,
+     "lng": 14.257747,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w270104574@0.914",
+     "nombre": "Via dei Tribunali",
+     "lat": 40.851267,
+     "lng": 14.25814,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1611116",
+     "nombre": "Piazza del Gesù Nuovo",
+     "lat": 40.84707,
+     "lng": 14.25181,
+     "distM": 13.1
+    },
+    {
+     "ref": "b:wd-Q810104",
+     "nombre": "Basílica de Santa Clara",
+     "lat": 40.84688,
+     "lng": 14.25287,
+     "distM": 70.7
+    },
+    {
+     "ref": "b:wd-Q384957",
+     "nombre": "Piazza San Domenico Maggiore",
+     "lat": 40.84856,
+     "lng": 14.25486,
+     "distM": 14.2
+    },
+    {
+     "ref": "b:wd-Q897603",
+     "nombre": "Basílica de Santo Domingo Mayor",
+     "lat": 40.84873,
+     "lng": 14.25441,
+     "distM": 48.8
+    },
+    {
+     "ref": "b:wd-Q897839",
+     "nombre": "Capilla Sansevero",
+     "lat": 40.84919,
+     "lng": 14.25488,
+     "distM": 60.3
+    },
+    {
+     "ref": "osm:w27179695",
+     "nombre": "Via Benedetto Croce",
+     "lat": 40.848021,
+     "lng": 14.254181,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w269652163",
+     "nombre": "Via San Biagio dei Librai",
+     "lat": 40.84912,
+     "lng": 14.257435,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w270656264",
+     "nombre": "Via San Gregorio Armeno",
+     "lat": 40.850211,
+     "lng": 14.257733,
+     "distM": 0.9
+    },
+    {
+     "ref": "b:wd-Q1255785",
+     "nombre": "San Gregorio Armeno",
+     "lat": 40.85018,
+     "lng": 14.25764,
+     "distM": 9.5
+    },
+    {
+     "ref": "b:wd-Q1084608",
+     "nombre": "Basílica de San Lorenzo Maggiore",
+     "lat": 40.85093,
+     "lng": 14.25812,
+     "distM": 33.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Spaccanapoli, en el centro histórico, está llena de vendedores ambulantes y de tiendas curiosas",
+     "fuente": "wikivoyage:en:Naples"
+    },
+    {
+     "dato": "Santa Chiara es un conjunto religioso con iglesia, monasterio, tumbas y un museo arqueológico; lo hicieron levantar entre 1313 y 1340 la reina Sancha de Mallorca y su marido, el rey Roberto de Nápoles",
+     "fuente": "wikivoyage:en:Naples"
+    },
+    {
+     "dato": "Santo Domingo Mayor es una iglesia gótica de 1283; su convento fue la primera sede de la Universidad de Nápoles, donde volvió a enseñar teología Tomás de Aquino y vivió el filósofo Giordano Bruno",
+     "fuente": "wikivoyage:en:Naples"
+    },
+    {
+     "dato": "La Cappella Sansevero guarda el Cristo velado de Giuseppe Sanmartino y es tan pequeña que la cola puede ser más larga que en otras atracciones de la ciudad",
+     "fuente": "wikivoyage:en:Naples"
+    },
+    {
+     "dato": "San Gregorio Armeno se terminó en 1640, es uno de los conjuntos barrocos más importantes de Nápoles y tiene 52 frescos de Luca Giordano",
+     "fuente": "wikivoyage:en:Naples"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.964,
+    "puntos": 9,
+    "resumen": 8,
+    "minutos": 30,
+    "retroceso": 0.021,
+    "extremosM": 709,
+    "anclas": [
+     {
+      "ref": "b:wd-Q1611116",
+      "distM": 13.1,
+      "km": 0.003
+     },
+     {
+      "ref": "b:wd-Q384957",
+      "distM": 14.2,
+      "km": 0.386
+     },
+     {
+      "ref": "osm:w267313157",
+      "distM": 0.2,
+      "km": 0.508
+     },
+     {
+      "ref": "osm:w270656262@0.93",
+      "distM": 0.1,
+      "km": 0.699
+     },
+     {
+      "ref": "osm:w270656264@0.929",
+      "distM": 0.9,
+      "km": 0.791
+     },
+     {
+      "ref": "osm:w270104574@0.914",
+      "distM": 0.3,
+      "km": 0.964
+     }
+    ],
+    "sepMaxKm": 0.305,
+    "rodeo": 1.255,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1611116",
+      "nombre": "Piazza del Gesù Nuovo",
+      "distM": 13.1
+     },
+     {
+      "ref": "b:wd-Q810104",
+      "nombre": "Basílica de Santa Clara",
+      "distM": 70.7
+     },
+     {
+      "ref": "b:wd-Q384957",
+      "nombre": "Piazza San Domenico Maggiore",
+      "distM": 14.2
+     },
+     {
+      "ref": "b:wd-Q897603",
+      "nombre": "Basílica de Santo Domingo Mayor",
+      "distM": 48.8
+     },
+     {
+      "ref": "b:wd-Q897839",
+      "nombre": "Capilla Sansevero",
+      "distM": 60.3
+     },
+     {
+      "ref": "osm:w27179695",
+      "nombre": "Via Benedetto Croce",
+      "distM": 0.1
+     },
+     {
+      "ref": "osm:w269652163",
+      "nombre": "Via San Biagio dei Librai",
+      "distM": 0.4
+     },
+     {
+      "ref": "osm:w270656264",
+      "nombre": "Via San Gregorio Armeno",
+      "distM": 0.9
+     },
+     {
+      "ref": "b:wd-Q1255785",
+      "nombre": "San Gregorio Armeno",
+      "distM": 9.5
+     },
+     {
+      "ref": "b:wd-Q1084608",
+      "nombre": "Basílica de San Lorenzo Maggiore",
+      "distM": 33.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.004
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "c6007db00478a75c2be73258e224cb89ff8374c89e2a11bdf034dd5f12e36ccd",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/14.25181,40.84707;14.25486,40.84856;14.256215,40.848707;14.258189,40.849433;14.257747,40.850188;14.25814,40.851267?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:04:56.201Z",
+    "distanciaM": 968.7
+   }
+  },
+  "w-napoles-tribunali-duomo": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q926401",
+     "nombre": "Piazza Dante",
+     "lat": 40.84902,
+     "lng": 14.25007,
+     "distM": 9.3
+    },
+    {
+     "ref": "osm:w269921139@0.887",
+     "nombre": "Via Port'Alba",
+     "lat": 40.849409,
+     "lng": 14.250981,
+     "distM": 1.1
+    },
+    {
+     "ref": "b:wd-Q1235318",
+     "nombre": "Piazza Bellini",
+     "lat": 40.8496,
+     "lng": 14.2521,
+     "distM": 5
+    },
+    {
+     "ref": "osm:w270104574@0.588",
+     "nombre": "Via dei Tribunali",
+     "lat": 40.85082,
+     "lng": 14.256789,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w270146349@0.011",
+     "nombre": "Via dei Tribunali",
+     "lat": 40.851391,
+     "lng": 14.258498,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w280025427@0.398",
+     "nombre": "Via Duomo",
+     "lat": 40.85242,
+     "lng": 14.258943,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q926401",
+     "nombre": "Piazza Dante",
+     "lat": 40.84902,
+     "lng": 14.25007,
+     "distM": 9.3
+    },
+    {
+     "ref": "b:wd-Q1239540",
+     "nombre": "Port'Alba",
+     "lat": 40.8494,
+     "lng": 14.2518,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w269921139",
+     "nombre": "Via Port'Alba",
+     "lat": 40.849394,
+     "lng": 14.251304,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q1235318",
+     "nombre": "Piazza Bellini",
+     "lat": 40.8496,
+     "lng": 14.2521,
+     "distM": 5
+    },
+    {
+     "ref": "osm:w270146349",
+     "nombre": "Via dei Tribunali",
+     "lat": 40.851458,
+     "lng": 14.258695,
+     "distM": 0.7
+    },
+    {
+     "ref": "b:wd-Q693174",
+     "nombre": "Basílica de San Paolo Maggiore",
+     "lat": 40.85144,
+     "lng": 14.25683,
+     "distM": 61.4
+    },
+    {
+     "ref": "b:wd-Q289414",
+     "nombre": "Iglesia y convento de Girolamini",
+     "lat": 40.85193,
+     "lng": 14.25848,
+     "distM": 54.4
+    },
+    {
+     "ref": "osm:w280025427",
+     "nombre": "Via Duomo",
+     "lat": 40.852994,
+     "lng": 14.25862,
+     "distM": 69
+    },
+    {
+     "ref": "b:wd-Q256486",
+     "nombre": "Catedral de Nápoles",
+     "lat": 40.85261,
+     "lng": 14.25953,
+     "distM": 53.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Via Port’Alba, cerca de la Piazza Dante, es una calle chica con muchas librerías",
+     "fuente": "wikivoyage:en:Naples"
+    },
+    {
+     "dato": "Los bares y cafés de la Piazza Bellini forman una de las zonas de salida nocturna más modernas de la ciudad",
+     "fuente": "wikivoyage:en:Naples"
+    },
+    {
+     "dato": "El conjunto de los Girolamini reúne una galería de pinturas, un claustro, una biblioteca con miles de manuscritos antiguos y una iglesia barroca",
+     "fuente": "wikivoyage:en:Naples"
+    },
+    {
+     "dato": "La catedral está levantada sobre los cimientos de dos basílicas paleocristianas, cuyas huellas se ven todavía, y es famosa por el Milagro de la Sangre de San Genaro, que se repite dos veces por año",
+     "fuente": "wikivoyage:en:Naples"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.035,
+    "puntos": 15,
+    "resumen": 9,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 844,
+    "anclas": [
+     {
+      "ref": "b:wd-Q926401",
+      "distM": 9.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w269921139@0.887",
+      "distM": 1.1,
+      "km": 0.133
+     },
+     {
+      "ref": "b:wd-Q1235318",
+      "distM": 5,
+      "km": 0.241
+     },
+     {
+      "ref": "osm:w270104574@0.588",
+      "distM": 0.2,
+      "km": 0.71
+     },
+     {
+      "ref": "osm:w270146349@0.011",
+      "distM": 0.7,
+      "km": 0.867
+     },
+     {
+      "ref": "osm:w280025427@0.398",
+      "distM": 0.2,
+      "km": 1.035
+     }
+    ],
+    "sepMaxKm": 0.417,
+    "rodeo": 1.123,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q926401",
+      "nombre": "Piazza Dante",
+      "distM": 9.3
+     },
+     {
+      "ref": "b:wd-Q1239540",
+      "nombre": "Port'Alba",
+      "distM": 0.6
+     },
+     {
+      "ref": "osm:w269921139",
+      "nombre": "Via Port'Alba",
+      "distM": 0.1
+     },
+     {
+      "ref": "b:wd-Q1235318",
+      "nombre": "Piazza Bellini",
+      "distM": 5
+     },
+     {
+      "ref": "osm:w270146349",
+      "nombre": "Via dei Tribunali",
+      "distM": 0.7
+     },
+     {
+      "ref": "b:wd-Q693174",
+      "nombre": "Basílica de San Paolo Maggiore",
+      "distM": 61.4
+     },
+     {
+      "ref": "b:wd-Q289414",
+      "nombre": "Iglesia y convento de Girolamini",
+      "distM": 54.4
+     },
+     {
+      "ref": "osm:w280025427",
+      "nombre": "Via Duomo",
+      "distM": 69
+     },
+     {
+      "ref": "b:wd-Q256486",
+      "nombre": "Catedral de Nápoles",
+      "distM": 53.9
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-napoles-spaccanapoli",
+      "parte": 0.119
+     }
+    ],
+    "rutaDif": 0.005
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "3905ddbaac823b4dc1b4faf7c97937862803da43fcad11f3bec731dc3b302645",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/14.25007,40.84902;14.250981,40.849409;14.2521,40.8496;14.256789,40.85082;14.258498,40.851391;14.258943,40.85242?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:04:57.446Z",
+    "distanciaM": 1040.2
+   }
+  },
+  "w-napoles-toledo-castel-ovo": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q926401",
+     "nombre": "Piazza Dante",
+     "lat": 40.84902,
+     "lng": 14.25007,
+     "distM": 9.3
+    },
+    {
+     "ref": "osm:w554073056@0.739",
+     "nombre": "Via Toledo",
+     "lat": 40.8431,
+     "lng": 14.248941,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q1007726",
+     "nombre": "Galleria Umberto I",
+     "lat": 40.83844,
+     "lng": 14.24948,
+     "distM": 0.8
+    },
+    {
+     "ref": "b:wd-Q628491",
+     "nombre": "Teatro de San Carlos",
+     "lat": 40.83739,
+     "lng": 14.24969,
+     "distM": 21
+    },
+    {
+     "ref": "b:wd-Q426339",
+     "nombre": "Palacio Real de Nápoles",
+     "lat": 40.83614,
+     "lng": 14.24928,
+     "distM": 2.6
+    },
+    {
+     "ref": "osm:w108228223@0.373",
+     "nombre": "Via Cesario Console",
+     "lat": 40.834635,
+     "lng": 14.250464,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w338157981@0.75",
+     "nombre": "Via Eldorado",
+     "lat": 40.828345,
+     "lng": 14.248057,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q926401",
+     "nombre": "Piazza Dante",
+     "lat": 40.84902,
+     "lng": 14.25007,
+     "distM": 9.3
+    },
+    {
+     "ref": "osm:w183292041",
+     "nombre": "Via Toledo",
+     "lat": 40.846098,
+     "lng": 14.249297,
+     "distM": 1.5
+    },
+    {
+     "ref": "b:wd-Q1007726",
+     "nombre": "Galleria Umberto I",
+     "lat": 40.83844,
+     "lng": 14.24948,
+     "distM": 0.8
+    },
+    {
+     "ref": "b:wd-Q628491",
+     "nombre": "Teatro de San Carlos",
+     "lat": 40.83739,
+     "lng": 14.24969,
+     "distM": 21
+    },
+    {
+     "ref": "b:wd-Q1047594",
+     "nombre": "Plaza del Plebiscito",
+     "lat": 40.8359,
+     "lng": 14.2488,
+     "distM": 40.6
+    },
+    {
+     "ref": "b:wd-Q426339",
+     "nombre": "Palacio Real de Nápoles",
+     "lat": 40.83614,
+     "lng": 14.24928,
+     "distM": 2.6
+    },
+    {
+     "ref": "osm:w108228223",
+     "nombre": "Via Cesario Console",
+     "lat": 40.834801,
+     "lng": 14.25031,
+     "distM": 1.3
+    },
+    {
+     "ref": "b:wd-Q645041",
+     "nombre": "Castel dell'Ovo",
+     "lat": 40.82832,
+     "lng": 14.24766,
+     "distM": 32.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Via Toledo y la Via Chiaia son las dos grandes calles de compras cerca del centro de Nápoles",
+     "fuente": "wikivoyage:en:Naples"
+    },
+    {
+     "dato": "La Galleria Umberto I es una galería comercial pública frente a la ópera de San Carlo; la diseñó Emanuele Rocco con elementos modernos que recuerdan a la Galleria Vittorio Emanuele II de Milán",
+     "fuente": "wikivoyage:en:Naples"
+    },
+    {
+     "dato": "El Teatro San Carlo, fundado en 1737, es el teatro de ópera en actividad más antiguo de Europa",
+     "fuente": "wikivoyage:en:Naples"
+    },
+    {
+     "dato": "El Palacio Real fue una de las cuatro residencias de los reyes borbones de Nápoles durante el Reino de las Dos Sicilias",
+     "fuente": "wikivoyage:es:Nápoles"
+    },
+    {
+     "dato": "Entre la Piazza del Plebiscito y el Castel dell’Ovo, la Via Cesario Console es un balcón con vista al Palacio Real, los cruceros, el Vesubio y la península de Sorrento",
+     "fuente": "wikivoyage:en:Naples"
+    },
+    {
+     "dato": "El Castel dell’Ovo es el castillo más antiguo de la ciudad, en la antigua isla de Megaride; su nombre viene de la leyenda de que Virgilio puso un huevo mágico en los cimientos",
+     "fuente": "wikivoyage:en:Naples"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.698,
+    "puntos": 35,
+    "resumen": 12,
+    "minutos": 75,
+    "retroceso": 0,
+    "extremosM": 2293,
+    "anclas": [
+     {
+      "ref": "b:wd-Q926401",
+      "distM": 9.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w554073056@0.739",
+      "distM": 0.1,
+      "km": 0.672
+     },
+     {
+      "ref": "b:wd-Q1007726",
+      "distM": 0.8,
+      "km": 1.279
+     },
+     {
+      "ref": "b:wd-Q628491",
+      "distM": 21,
+      "km": 1.447
+     },
+     {
+      "ref": "b:wd-Q426339",
+      "distM": 2.6,
+      "km": 1.628
+     },
+     {
+      "ref": "osm:w108228223@0.373",
+      "distM": 0.9,
+      "km": 1.827
+     },
+     {
+      "ref": "osm:w338157981@0.75",
+      "distM": 0,
+      "km": 2.697
+     }
+    ],
+    "sepMaxKm": 0.724,
+    "rodeo": 1.209,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q926401",
+      "nombre": "Piazza Dante",
+      "distM": 9.3
+     },
+     {
+      "ref": "osm:w183292041",
+      "nombre": "Via Toledo",
+      "distM": 1.5
+     },
+     {
+      "ref": "b:wd-Q1007726",
+      "nombre": "Galleria Umberto I",
+      "distM": 0.8
+     },
+     {
+      "ref": "b:wd-Q628491",
+      "nombre": "Teatro de San Carlos",
+      "distM": 21
+     },
+     {
+      "ref": "b:wd-Q1047594",
+      "nombre": "Plaza del Plebiscito",
+      "distM": 40.6
+     },
+     {
+      "ref": "b:wd-Q426339",
+      "nombre": "Palacio Real de Nápoles",
+      "distM": 2.6
+     },
+     {
+      "ref": "osm:w108228223",
+      "nombre": "Via Cesario Console",
+      "distM": 1.3
+     },
+     {
+      "ref": "b:wd-Q645041",
+      "nombre": "Castel dell'Ovo",
+      "distM": 32.3
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-napoles-tribunali-duomo",
+      "parte": 0.048
+     }
+    ],
+    "rutaDif": 0.009
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "f793a23e45416ba831652ce37b241fd8a6d94b24207e3dda9f855ce55aed0f7c",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/14.25007,40.84902;14.248941,40.8431;14.24948,40.83844;14.24969,40.83739;14.24928,40.83614;14.250464,40.834635;14.248057,40.828345?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:04:58.691Z",
+    "distanciaM": 2722.9
+   }
+  }
+ },
+ "descartados": {}
+}

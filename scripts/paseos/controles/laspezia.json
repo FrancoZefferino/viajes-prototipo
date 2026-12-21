@@ -1,0 +1,150 @@
+{
+ "ciudad": "laspezia",
+ "paseos": {
+  "w-laspezia-castillo-prione-naval": {
+   "anclas": [
+    {
+     "ref": "b:wd-osmw1092365286",
+     "nombre": "Castello San Giorgio",
+     "lat": 44.10655,
+     "lng": 9.82158,
+     "distM": 29.8
+    },
+    {
+     "ref": "osm:w104071891@0.146",
+     "nombre": "Via del Prione",
+     "lat": 44.105343,
+     "lng": 9.820318,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q1954321",
+     "nombre": "Museo tecnico navale",
+     "lat": 44.1016,
+     "lng": 9.82031,
+     "distM": 2.7
+    },
+    {
+     "ref": "b:wd-osmn1233344146",
+     "nombre": "Giuseppe Garibaldi",
+     "lat": 44.1023,
+     "lng": 9.8228,
+     "distM": 14.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-osmw1092365286",
+     "nombre": "Castello San Giorgio",
+     "lat": 44.10655,
+     "lng": 9.82158,
+     "distM": 29.8
+    },
+    {
+     "ref": "b:wd-osmw205836841",
+     "nombre": "Chiesa del Sacro Cuore di Gesù",
+     "lat": 44.10639,
+     "lng": 9.82061,
+     "distM": 44.6
+    },
+    {
+     "ref": "b:wd-Q1954321",
+     "nombre": "Museo tecnico navale",
+     "lat": 44.1016,
+     "lng": 9.82031,
+     "distM": 2.7
+    },
+    {
+     "ref": "b:wd-osmn1233344146",
+     "nombre": "Giuseppe Garibaldi",
+     "lat": 44.1023,
+     "lng": 9.8228,
+     "distM": 14.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Castello di San Giorgio es el edificio militar más antiguo de la ciudad: su primera etapa de construcción es anterior al siglo XIII, y lo que se conserva y se ve hoy es obra de los genoveses, que levantaron otras fortificaciones en el golfo para defenderse de las incursiones musulmanas",
+     "fuente": "wikivoyage:en:La Spezia"
+    },
+    {
+     "dato": "La iglesia del Sacro Cuore se acurruca justo debajo del castillo",
+     "fuente": "wikivoyage:en:La Spezia"
+    },
+    {
+     "dato": "La ciudad es linda: sus calles están llenas de bergamotos y, junto a la playa, hay unos jardines muy bien cuidados con plantas raras",
+     "fuente": "wikivoyage:en:La Spezia"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.047,
+    "puntos": 23,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0.048,
+    "extremosM": 483,
+    "anclas": [
+     {
+      "ref": "b:wd-osmw1092365286",
+      "distM": 29.8,
+      "km": 0
+     },
+     {
+      "ref": "osm:w104071891@0.146",
+      "distM": 0.3,
+      "km": 0.225
+     },
+     {
+      "ref": "b:wd-Q1954321",
+      "distM": 2.7,
+      "km": 0.763
+     },
+     {
+      "ref": "b:wd-osmn1233344146",
+      "distM": 14.2,
+      "km": 1.041
+     }
+    ],
+    "sepMaxKm": 0.414,
+    "rodeo": 1.346,
+    "nombrados": [
+     {
+      "ref": "b:wd-osmw1092365286",
+      "nombre": "Castello San Giorgio",
+      "distM": 29.8
+     },
+     {
+      "ref": "b:wd-osmw205836841",
+      "nombre": "Chiesa del Sacro Cuore di Gesù",
+      "distM": 44.6
+     },
+     {
+      "ref": "b:wd-Q1954321",
+      "nombre": "Museo tecnico navale",
+      "distM": 2.7
+     },
+     {
+      "ref": "b:wd-osmn1233344146",
+      "nombre": "Giuseppe Garibaldi",
+      "distM": 14.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.014
+   },
+   "avisos": [
+    "ancla «Castello San Giorgio» (b:wd-osmw1092365286): queda a 30 m de la traza (máximo 40)",
+    "rodeo: entre «Castello San Giorgio» y «Via del Prione» el recorrido mide 1,35 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Museo tecnico navale» y «Giuseppe Garibaldi» el recorrido mide 1,30 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "34713995197e2ad674413939ac6b7caeba6da466b00993d68335e01b963db1b5",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/9.82158,44.10655;9.820318,44.105343;9.82031,44.1016;9.8228,44.1023?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:04:44.893Z",
+    "distanciaM": 1061.8
+   }
+  }
+ },
+ "descartados": {}
+}

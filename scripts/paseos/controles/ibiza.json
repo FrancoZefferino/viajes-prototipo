@@ -1,0 +1,148 @@
+{
+ "ciudad": "ibiza",
+ "paseos": {
+  "w-ibiza-puig-des-molins-vara-de-rey-corsarios": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q3346918",
+     "nombre": "Necrópolis cartaginesas en Ibiza",
+     "lat": 38.9072,
+     "lng": 1.42951,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w16007665@0.5",
+     "nombre": "Passeig de Vara de Rey",
+     "lat": 38.909385,
+     "lng": 1.433691,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-osmw803664356",
+     "nombre": "Monumento a los Corsarios",
+     "lat": 38.91029,
+     "lng": 1.43744,
+     "distM": 5.9
+    },
+    {
+     "ref": "b:wd-osmn3774731211",
+     "nombre": "Museu Casa Broner",
+     "lat": 38.90872,
+     "lng": 1.4396,
+     "distM": 8.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q3346918",
+     "nombre": "Necrópolis cartaginesas en Ibiza",
+     "lat": 38.9072,
+     "lng": 1.42951,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w16007665@0.5",
+     "nombre": "Passeig de Vara de Rey",
+     "lat": 38.909385,
+     "lng": 1.433691,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-osmw803664356",
+     "nombre": "Monumento a los Corsarios",
+     "lat": 38.91029,
+     "lng": 1.43744,
+     "distM": 5.9
+    },
+    {
+     "ref": "b:wd-osmn3774731211",
+     "nombre": "Museu Casa Broner",
+     "lat": 38.90872,
+     "lng": 1.4396,
+     "distM": 8.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Puig des Molins es una necrópolis púnica",
+     "fuente": "wikidata:Q3346918"
+    },
+    {
+     "dato": "La ciudad se divide en Dalt Vila, la ciudad vieja, que está sobre una pequeña montaña junto al mar, y el Eixample, la parte moderna",
+     "fuente": "wikivoyage:en:Ibiza (city)"
+    },
+    {
+     "dato": "La Casa Broner es un edificio modernista y fue la casa del arquitecto Erwin Broner",
+     "fuente": "wikivoyage:en:Ibiza (city)"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.292,
+    "puntos": 24,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 883,
+    "anclas": [
+     {
+      "ref": "b:wd-Q3346918",
+      "distM": 1.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w16007665@0.5",
+      "distM": 0.2,
+      "km": 0.545
+     },
+     {
+      "ref": "b:wd-osmw803664356",
+      "distM": 5.9,
+      "km": 0.939
+     },
+     {
+      "ref": "b:wd-osmn3774731211",
+      "distM": 8.5,
+      "km": 1.292
+     }
+    ],
+    "sepMaxKm": 0.435,
+    "rodeo": 1.386,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q3346918",
+      "nombre": "Necrópolis cartaginesas en Ibiza",
+      "distM": 1.1
+     },
+     {
+      "ref": "osm:w16007665@0.5",
+      "nombre": "Passeig de Vara de Rey",
+      "distM": 0.2
+     },
+     {
+      "ref": "b:wd-osmw803664356",
+      "nombre": "Monumento a los Corsarios",
+      "distM": 5.9
+     },
+     {
+      "ref": "b:wd-osmn3774731211",
+      "nombre": "Museu Casa Broner",
+      "distM": 8.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [
+    "rodeo: entre «Monumento a los Corsarios» y «Museu Casa Broner» el recorrido mide 1,39 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "54b78d376f480a5d7a97ef464e6a8944307b438cec824b2df84e0d6e9a03677e",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/1.42951,38.9072;1.433691,38.909385;1.43744,38.91029;1.4396,38.90872?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:59.388Z",
+    "distanciaM": 1304.5
+   }
+  }
+ },
+ "descartados": {}
+}

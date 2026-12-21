@@ -1,0 +1,301 @@
+{
+ "ciudad": "malaga",
+ "paseos": {
+  "w-malaga-thyssen-catedral-teatro-romano": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q5043601",
+     "nombre": "Museo Carmen Thyssen",
+     "lat": 36.72134,
+     "lng": -4.42307,
+     "distM": 1.1
+    },
+    {
+     "ref": "b:wd-Q9060974",
+     "nombre": "Plaza de la Constitución",
+     "lat": 36.7213,
+     "lng": -4.42221,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q1368396",
+     "nombre": "Museo Picasso Málaga",
+     "lat": 36.72165,
+     "lng": -4.41858,
+     "distM": 1.3
+    },
+    {
+     "ref": "b:wd-Q3849447",
+     "nombre": "Teatro romano",
+     "lat": 36.72119,
+     "lng": -4.41687,
+     "distM": 24.8
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q5043601",
+     "nombre": "Museo Carmen Thyssen",
+     "lat": 36.72134,
+     "lng": -4.42307,
+     "distM": 1.1
+    },
+    {
+     "ref": "b:wd-Q9060974",
+     "nombre": "Plaza de la Constitución",
+     "lat": 36.7213,
+     "lng": -4.42221,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q1582758",
+     "nombre": "Iglesia Catedral de la Encarnación",
+     "lat": 36.72004,
+     "lng": -4.42012,
+     "distM": 71.9
+    },
+    {
+     "ref": "b:wd-Q1368396",
+     "nombre": "Museo Picasso Málaga",
+     "lat": 36.72165,
+     "lng": -4.41858,
+     "distM": 1.3
+    },
+    {
+     "ref": "b:wd-Q3849447",
+     "nombre": "Teatro romano",
+     "lat": 36.72119,
+     "lng": -4.41687,
+     "distM": 24.8
+    },
+    {
+     "ref": "b:wd-Q3127243",
+     "nombre": "Alcazaba de Málaga",
+     "lat": 36.72118,
+     "lng": -4.41575,
+     "distM": 100.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Museo Carmen Thyssen se abrió en 2011 y tiene una excelente colección de pintura española de los siglos XIX y XX",
+     "fuente": "wikivoyage:en:Málaga"
+    },
+    {
+     "dato": "La Catedral de Málaga está en el corazón del centro de la ciudad y vale la pena visitarla",
+     "fuente": "wikivoyage:en:Málaga"
+    },
+    {
+     "dato": "El Museo Picasso reúne pinturas y otras obras del artista nacido en Málaga, y además presenta exposiciones temporales de otros artistas",
+     "fuente": "wikivoyage:en:Málaga"
+    },
+    {
+     "dato": "Los restos del Teatro Romano se ven desde el mirador de la plaza; dentro se camina junto al antiguo escenario y se puede uno sentar en las gradas de piedra",
+     "fuente": "wikivoyage:en:Málaga"
+    },
+    {
+     "dato": "La Alcazaba es un castillo morisco del siglo XI en una colina en medio de la ciudad, el fuerte de su tipo mejor conservado de España; tiene murallas con vistas, jardines y un pequeño palacio morisco en lo alto",
+     "fuente": "wikivoyage:en:Málaga"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.858,
+    "puntos": 21,
+    "resumen": 12,
+    "minutos": 20,
+    "retroceso": 0,
+    "extremosM": 546,
+    "anclas": [
+     {
+      "ref": "b:wd-Q5043601",
+      "distM": 1.1,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q9060974",
+      "distM": 0.2,
+      "km": 0.077
+     },
+     {
+      "ref": "b:wd-Q1368396",
+      "distM": 1.3,
+      "km": 0.476
+     },
+     {
+      "ref": "b:wd-Q3849447",
+      "distM": 24.8,
+      "km": 0.695
+     }
+    ],
+    "sepMaxKm": 0.326,
+    "rodeo": 1.366,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q5043601",
+      "nombre": "Museo Carmen Thyssen",
+      "distM": 1.1
+     },
+     {
+      "ref": "b:wd-Q9060974",
+      "nombre": "Plaza de la Constitución",
+      "distM": 0.2
+     },
+     {
+      "ref": "b:wd-Q1582758",
+      "nombre": "Iglesia Catedral de la Encarnación",
+      "distM": 71.9
+     },
+     {
+      "ref": "b:wd-Q1368396",
+      "nombre": "Museo Picasso Málaga",
+      "distM": 1.3
+     },
+     {
+      "ref": "b:wd-Q3849447",
+      "nombre": "Teatro romano",
+      "distM": 24.8
+     },
+     {
+      "ref": "b:wd-Q3127243",
+      "nombre": "Alcazaba de Málaga",
+      "distM": 100.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.012
+   },
+   "avisos": [
+    "largo: 0,86 km, cerca del límite (0,8 a 5,5 km)",
+    "rodeo: entre «Museo Picasso Málaga» y «Teatro romano» el recorrido mide 1,37 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "lugar nombrado «Alcazaba de Málaga» (b:wd-Q3127243): queda a 101 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "e303e79eddffb58af258d367d995db36c2a2b87c5d293ebd5b4d506d60ec38c0",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-4.42307,36.72134;-4.42221,36.7213;-4.41858,36.72165;-4.41687,36.72119?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:24.221Z",
+    "distanciaM": 868.7
+   }
+  },
+  "w-malaga-aduana-pompidou-malagueta": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q4155876",
+     "nombre": "Palacio de la Aduana",
+     "lat": 36.7199,
+     "lng": -4.41713,
+     "distM": 27.1
+    },
+    {
+     "ref": "wd:Q16545730",
+     "nombre": "Centro Pompidou Málaga",
+     "lat": 36.71898,
+     "lng": -4.41254,
+     "distM": 15.7
+    },
+    {
+     "ref": "b:wd-Q6078811",
+     "nombre": "Playa de La Malagueta",
+     "lat": 36.7172,
+     "lng": -4.40981,
+     "distM": 16.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q4155876",
+     "nombre": "Palacio de la Aduana",
+     "lat": 36.7199,
+     "lng": -4.41713,
+     "distM": 27.1
+    },
+    {
+     "ref": "wd:Q16545730",
+     "nombre": "Centro Pompidou Málaga",
+     "lat": 36.71898,
+     "lng": -4.41254,
+     "distM": 15.7
+    },
+    {
+     "ref": "b:wd-Q6078811",
+     "nombre": "Playa de La Malagueta",
+     "lat": 36.7172,
+     "lng": -4.40981,
+     "distM": 16.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Centre Pompidou Málaga muestra obras de la colección del Centre Pompidou de París; está justo al norte de Muelle Uno, en la zona del puerto",
+     "fuente": "wikivoyage:en:Málaga"
+    },
+    {
+     "dato": "El puerto renovado, o Muelle Uno, tiene bares y restaurantes frente a la bahía y suele haber conciertos y puestos de mercado los fines de semana",
+     "fuente": "wikivoyage:en:Málaga"
+    },
+    {
+     "dato": "La playa de La Malagueta es la más cercana al centro; sirve para un día de sol, aunque hay playas más tranquilas y bonitas más al este o al oeste",
+     "fuente": "wikivoyage:en:Málaga"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.998,
+    "puntos": 23,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 686,
+    "anclas": [
+     {
+      "ref": "b:wd-Q4155876",
+      "distM": 27.1,
+      "km": 0
+     },
+     {
+      "ref": "wd:Q16545730",
+      "distM": 15.7,
+      "km": 0.618
+     },
+     {
+      "ref": "b:wd-Q6078811",
+      "distM": 16.6,
+      "km": 0.998
+     }
+    ],
+    "sepMaxKm": 0.422,
+    "rodeo": 1.465,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q4155876",
+      "nombre": "Palacio de la Aduana",
+      "distM": 27.1
+     },
+     {
+      "ref": "wd:Q16545730",
+      "nombre": "Centro Pompidou Málaga",
+      "distM": 15.7
+     },
+     {
+      "ref": "b:wd-Q6078811",
+      "nombre": "Playa de La Malagueta",
+      "distM": 16.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [
+    "ancla «Palacio de la Aduana» (b:wd-Q4155876): queda a 27 m de la traza (máximo 40)",
+    "rodeo: entre «Palacio de la Aduana» y «Centro Pompidou Málaga» el recorrido mide 1,46 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "c83961c813384154a91833e3e6f419595968418a8f608bedee879e4c6c9e8937",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-4.41713,36.7199;-4.41254,36.71898;-4.40981,36.7172?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:25.462Z",
+    "distanciaM": 1011.3
+   }
+  }
+ },
+ "descartados": {}
+}

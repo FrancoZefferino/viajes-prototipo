@@ -1,0 +1,392 @@
+{
+ "ciudad": "toledo",
+ "paseos": {
+  "w-toledo-catedral-juderia": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q1123180",
+     "nombre": "Catedral de Toledo",
+     "lat": 39.85708,
+     "lng": -4.02389,
+     "distM": 36.5
+    },
+    {
+     "ref": "b:wd-Q5116861",
+     "nombre": "Iglesia de El Salvador",
+     "lat": 39.85664,
+     "lng": -4.02677,
+     "distM": 12.3
+    },
+    {
+     "ref": "b:wd-Q3139146",
+     "nombre": "Iglesia de Santo Tomé",
+     "lat": 39.85682,
+     "lng": -4.02813,
+     "distM": 15
+    },
+    {
+     "ref": "b:wd-Q1811506",
+     "nombre": "Sinagoga del Tránsito",
+     "lat": 39.85572,
+     "lng": -4.02944,
+     "distM": 1.4
+    },
+    {
+     "ref": "b:wd-Q1568115",
+     "nombre": "Sinagoga de Santa María la Blanca",
+     "lat": 39.85694,
+     "lng": -4.03044,
+     "distM": 17.5
+    },
+    {
+     "ref": "b:wd-Q1289106",
+     "nombre": "Monasterio de San Juan de los Reyes",
+     "lat": 39.85769,
+     "lng": -4.03158,
+     "distM": 31.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1123180",
+     "nombre": "Catedral de Toledo",
+     "lat": 39.85708,
+     "lng": -4.02389,
+     "distM": 36.5
+    },
+    {
+     "ref": "b:wd-Q5116861",
+     "nombre": "Iglesia de El Salvador",
+     "lat": 39.85664,
+     "lng": -4.02677,
+     "distM": 12.3
+    },
+    {
+     "ref": "b:wd-Q3139146",
+     "nombre": "Iglesia de Santo Tomé",
+     "lat": 39.85682,
+     "lng": -4.02813,
+     "distM": 15
+    },
+    {
+     "ref": "b:wd-Q1811506",
+     "nombre": "Sinagoga del Tránsito",
+     "lat": 39.85572,
+     "lng": -4.02944,
+     "distM": 1.4
+    },
+    {
+     "ref": "b:wd-Q1568115",
+     "nombre": "Sinagoga de Santa María la Blanca",
+     "lat": 39.85694,
+     "lng": -4.03044,
+     "distM": 17.5
+    },
+    {
+     "ref": "b:wd-Q1289106",
+     "nombre": "Monasterio de San Juan de los Reyes",
+     "lat": 39.85769,
+     "lng": -4.03158,
+     "distM": 31.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Catedral está en lo alto de la colina y es engañosamente grande; detrás del altar mayor tiene el Transparente, barroco, y una galería con obras de Rafael, Rubens, Goya, Tiziano y El Greco",
+     "fuente": "wikivoyage:en:Toledo"
+    },
+    {
+     "dato": "La iglesia del Salvador, como el Cristo de la Luz, es una mezquita convertida en iglesia, pero su arquitectura es más variada: mezcla elementos mudéjares, visigodos y romanos",
+     "fuente": "wikivoyage:en:Toledo"
+    },
+    {
+     "dato": "Santo Tomé guarda El entierro del conde de Orgaz, una de las obras más famosas y reconocidas de El Greco",
+     "fuente": "wikivoyage:en:Toledo"
+    },
+    {
+     "dato": "Santa María la Blanca es una de las tres sinagogas que quedan en España de antes de la expulsión de los judíos; dos de ellas están en Toledo y la tercera en Córdoba",
+     "fuente": "wikivoyage:en:Toledo"
+    },
+    {
+     "dato": "San Juan de los Reyes es una iglesia del siglo XVI en el barrio judío que mandaron construir Fernando e Isabel para guardar sus tumbas; tras la conquista de Granada decidieron que los enterraran en esa ciudad",
+     "fuente": "wikivoyage:en:Toledo"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.955,
+    "puntos": 22,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 638,
+    "anclas": [
+     {
+      "ref": "b:wd-Q1123180",
+      "distM": 36.5,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q5116861",
+      "distM": 12.3,
+      "km": 0.281
+     },
+     {
+      "ref": "b:wd-Q3139146",
+      "distM": 15,
+      "km": 0.43
+     },
+     {
+      "ref": "b:wd-Q1811506",
+      "distM": 1.4,
+      "km": 0.619
+     },
+     {
+      "ref": "b:wd-Q1568115",
+      "distM": 17.5,
+      "km": 0.834
+     },
+     {
+      "ref": "b:wd-Q1289106",
+      "distM": 31.2,
+      "km": 0.954
+     }
+    ],
+    "sepMaxKm": 0.251,
+    "rodeo": 1.347,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1123180",
+      "nombre": "Catedral de Toledo",
+      "distM": 36.5
+     },
+     {
+      "ref": "b:wd-Q5116861",
+      "nombre": "Iglesia de El Salvador",
+      "distM": 12.3
+     },
+     {
+      "ref": "b:wd-Q3139146",
+      "nombre": "Iglesia de Santo Tomé",
+      "distM": 15
+     },
+     {
+      "ref": "b:wd-Q1811506",
+      "nombre": "Sinagoga del Tránsito",
+      "distM": 1.4
+     },
+     {
+      "ref": "b:wd-Q1568115",
+      "nombre": "Sinagoga de Santa María la Blanca",
+      "distM": 17.5
+     },
+     {
+      "ref": "b:wd-Q1289106",
+      "nombre": "Monasterio de San Juan de los Reyes",
+      "distM": 31.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.008
+   },
+   "avisos": [
+    "ancla «Catedral de Toledo» (b:wd-Q1123180): queda a 37 m de la traza (máximo 40)",
+    "rodeo: entre «Sinagoga del Tránsito» y «Sinagoga de Santa María la Blanca» el recorrido mide 1,35 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "ancla «Monasterio de San Juan de los Reyes» (b:wd-Q1289106): queda a 31 m de la traza (máximo 40)"
+   ],
+   "ruta": {
+    "sha256": "57051eaa5f5b6f6112a7f3c6c82c3f4a7aec5f39a108977d442d62c0150f1431",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-4.02389,39.85708;-4.02677,39.85664;-4.02813,39.85682;-4.02944,39.85572;-4.03044,39.85694;-4.03158,39.85769?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:37.982Z",
+    "distanciaM": 962.7
+   }
+  },
+  "w-toledo-bisagra-cristo-de-la-luz-alcazar": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q7258531",
+     "nombre": "Puerta Antigua de Bisagra",
+     "lat": 39.8622,
+     "lng": -4.0262,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q1112621",
+     "nombre": "Puerta Nueva de Bisagra",
+     "lat": 39.8625,
+     "lng": -4.0252,
+     "distM": 5.2
+    },
+    {
+     "ref": "b:wd-Q1112601",
+     "nombre": "Puerta del Sol",
+     "lat": 39.8611,
+     "lng": -4.024,
+     "distM": 5.5
+    },
+    {
+     "ref": "b:wd-Q1324080",
+     "nombre": "Cristo de la Luz",
+     "lat": 39.86056,
+     "lng": -4.02425,
+     "distM": 2.6
+    },
+    {
+     "ref": "b:wd-Q2884002",
+     "nombre": "Plaza de Zocodover",
+     "lat": 39.85946,
+     "lng": -4.02137,
+     "distM": 18.1
+    },
+    {
+     "ref": "osm:w264243877@0.037",
+     "nombre": "Cuesta de Carlos V",
+     "lat": 39.858645,
+     "lng": -4.021096,
+     "distM": 0.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q7258531",
+     "nombre": "Puerta Antigua de Bisagra",
+     "lat": 39.8622,
+     "lng": -4.0262,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q1112621",
+     "nombre": "Puerta Nueva de Bisagra",
+     "lat": 39.8625,
+     "lng": -4.0252,
+     "distM": 5.2
+    },
+    {
+     "ref": "b:wd-Q1112601",
+     "nombre": "Puerta del Sol",
+     "lat": 39.8611,
+     "lng": -4.024,
+     "distM": 5.5
+    },
+    {
+     "ref": "b:wd-Q1324080",
+     "nombre": "Cristo de la Luz",
+     "lat": 39.86056,
+     "lng": -4.02425,
+     "distM": 2.6
+    },
+    {
+     "ref": "b:wd-Q2884002",
+     "nombre": "Plaza de Zocodover",
+     "lat": 39.85946,
+     "lng": -4.02137,
+     "distM": 18.1
+    },
+    {
+     "ref": "b:wd-Q1326589",
+     "nombre": "Alcázar de Toledo",
+     "lat": 39.85806,
+     "lng": -4.02056,
+     "distM": 79.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Cristo de la Luz se construyó hace unos mil años como una pequeña mezquita y unos doscientos años después se convirtió en iglesia; su arquitectura es sobre todo mudéjar y conserva pinturas cristianas tempranas en los muros",
+     "fuente": "wikivoyage:en:Toledo"
+    },
+    {
+     "dato": "El Alcázar es un gran edificio cuadrado; su origen se remonta a un campamento romano del siglo III, y los musulmanes levantaron allí una fortaleza que Alfonso VI y Alfonso X transformaron en el primer Alcázar",
+     "fuente": "wikivoyage:en:Toledo"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.996,
+    "puntos": 32,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0.03,
+    "extremosM": 587,
+    "anclas": [
+     {
+      "ref": "b:wd-Q7258531",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q1112621",
+      "distM": 5.2,
+      "km": 0.146
+     },
+     {
+      "ref": "b:wd-Q1112601",
+      "distM": 5.5,
+      "km": 0.396
+     },
+     {
+      "ref": "b:wd-Q1324080",
+      "distM": 2.6,
+      "km": 0.501
+     },
+     {
+      "ref": "b:wd-Q2884002",
+      "distM": 18.1,
+      "km": 0.801
+     },
+     {
+      "ref": "osm:w264243877@0.037",
+      "distM": 0.6,
+      "km": 0.996
+     }
+    ],
+    "sepMaxKm": 0.275,
+    "rodeo": 1.347,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q7258531",
+      "nombre": "Puerta Antigua de Bisagra",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q1112621",
+      "nombre": "Puerta Nueva de Bisagra",
+      "distM": 5.2
+     },
+     {
+      "ref": "b:wd-Q1112601",
+      "nombre": "Puerta del Sol",
+      "distM": 5.5
+     },
+     {
+      "ref": "b:wd-Q1324080",
+      "nombre": "Cristo de la Luz",
+      "distM": 2.6
+     },
+     {
+      "ref": "b:wd-Q2884002",
+      "nombre": "Plaza de Zocodover",
+      "distM": 18.1
+     },
+     {
+      "ref": "b:wd-Q1326589",
+      "nombre": "Alcázar de Toledo",
+      "distM": 79.9
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.015
+   },
+   "avisos": [
+    "rodeo: entre «Puerta Nueva de Bisagra» y «Puerta del Sol» el recorrido mide 1,35 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "ec4d9992fc340ea65dda6e45fb0b522c3300583d11019530dc3cfecebe0d0f9d",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-4.0262,39.8622;-4.0252,39.8625;-4.024,39.8611;-4.02425,39.86056;-4.02137,39.85946;-4.021096,39.858645?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:39.222Z",
+    "distanciaM": 1010.3
+   }
+  }
+ },
+ "descartados": {}
+}

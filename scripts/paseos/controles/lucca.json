@@ -1,0 +1,167 @@
+{
+ "ciudad": "lucca",
+ "paseos": {
+  "w-lucca-fillungo-anfiteatro": {
+   "anclas": [
+    {
+     "ref": "osm:w807553743",
+     "nombre": "Piazza San Michele",
+     "lat": 43.842989,
+     "lng": 10.503187,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w295624595@0.222",
+     "nombre": "Via Fillungo",
+     "lat": 43.845207,
+     "lng": 10.504791,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q2265902",
+     "nombre": "Torre Guinigi",
+     "lat": 43.84371,
+     "lng": 10.50701,
+     "distM": 4.5
+    },
+    {
+     "ref": "osm:w518904775",
+     "nombre": "Via dell'Anfiteatro",
+     "lat": 43.844971,
+     "lng": 10.506049,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w807553743",
+     "nombre": "Piazza San Michele",
+     "lat": 43.842989,
+     "lng": 10.503187,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w295624595",
+     "nombre": "Via Fillungo",
+     "lat": 43.84481,
+     "lng": 10.504307,
+     "distM": 1.3
+    },
+    {
+     "ref": "b:wd-Q3995476",
+     "nombre": "Torre delle ore",
+     "lat": 43.8434,
+     "lng": 10.5042,
+     "distM": 50.2
+    },
+    {
+     "ref": "b:wd-Q2265902",
+     "nombre": "Torre Guinigi",
+     "lat": 43.84371,
+     "lng": 10.50701,
+     "distM": 4.5
+    },
+    {
+     "ref": "b:wd-Q1067038",
+     "nombre": "Plaza del Anfiteatro",
+     "lat": 43.84535,
+     "lng": 10.50615,
+     "distM": 42.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Via Fillungo es la calle principal de Lucca, llena de tiendas y bares",
+     "fuente": "wikivoyage:en:Lucca"
+    },
+    {
+     "dato": "La Torre delle Ore mide unos 50 metros y es la más alta de las torres que conserva Lucca; la ciudad se guiaba por ella para saber la hora, y en 1390 el Consejo General ordenó poner un reloj y alquiló la torre por estar en una esquina de la Via Fillungo",
+     "fuente": "wikivoyage:en:Lucca"
+    },
+    {
+     "dato": "La Torre Guinigi tiene árboles en lo alto, algo muy llamativo, y buenas vistas de la ciudad; no tiene ascensor y hay muchas escaleras",
+     "fuente": "wikivoyage:en:Lucca"
+    },
+    {
+     "dato": "La Piazza dell'Anfiteatro fue un anfiteatro romano; ya no quedan restos, y las casas medievales que la rodean se construyeron donde estaban las gradas",
+     "fuente": "wikivoyage:en:Lucca"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.913,
+    "puntos": 15,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0.066,
+    "extremosM": 317,
+    "anclas": [
+     {
+      "ref": "osm:w807553743",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w295624595@0.222",
+      "distM": 0.3,
+      "km": 0.331
+     },
+     {
+      "ref": "b:wd-Q2265902",
+      "distM": 4.5,
+      "km": 0.692
+     },
+     {
+      "ref": "osm:w518904775",
+      "distM": 0.1,
+      "km": 0.913
+     }
+    ],
+    "sepMaxKm": 0.277,
+    "rodeo": 1.485,
+    "nombrados": [
+     {
+      "ref": "osm:w807553743",
+      "nombre": "Piazza San Michele",
+      "distM": 0.3
+     },
+     {
+      "ref": "osm:w295624595",
+      "nombre": "Via Fillungo",
+      "distM": 1.3
+     },
+     {
+      "ref": "b:wd-Q3995476",
+      "nombre": "Torre delle ore",
+      "distM": 50.2
+     },
+     {
+      "ref": "b:wd-Q2265902",
+      "nombre": "Torre Guinigi",
+      "distM": 4.5
+     },
+     {
+      "ref": "b:wd-Q1067038",
+      "nombre": "Plaza del Anfiteatro",
+      "distM": 42.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.005
+   },
+   "avisos": [
+    "retroceso: repite el 7 % del recorrido (máximo 8 %)",
+    "principio y fin: quedan a 317 m en línea recta (mínimo 300): es casi un circuito",
+    "rodeo: entre «Via Fillungo» y «Torre Guinigi» el recorrido mide 1,49 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Torre Guinigi» y «Via dell'Anfiteatro» el recorrido mide 1,39 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "a23b26d8260d6719e1a767709694cdd2bcc3bcf686d3f8fe4564bc233822c712",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/10.503187,43.842989;10.504791,43.845207;10.50701,43.84371;10.506049,43.844971?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:04:48.641Z",
+    "distanciaM": 917.6
+   }
+  }
+ },
+ "descartados": {}
+}

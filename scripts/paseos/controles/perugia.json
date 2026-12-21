@@ -1,0 +1,178 @@
+{
+ "ciudad": "perugia",
+ "paseos": {
+  "w-perugia-rocca-priori": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q3437424",
+     "nombre": "Rocca Paolina",
+     "lat": 43.10833,
+     "lng": 12.38806,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q16590029",
+     "nombre": "Piazza IV Novembre",
+     "lat": 43.11219,
+     "lng": 12.38883,
+     "distM": 4.6
+    },
+    {
+     "ref": "osm:w618620695",
+     "nombre": "Via dei Priori",
+     "lat": 43.112055,
+     "lng": 12.386633,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q16616971",
+     "nombre": "Torre degli Sciri",
+     "lat": 43.1127,
+     "lng": 12.38468,
+     "distM": 1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q3437424",
+     "nombre": "Rocca Paolina",
+     "lat": 43.10833,
+     "lng": 12.38806,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q3398702",
+     "nombre": "Porta Marzia",
+     "lat": 43.10825,
+     "lng": 12.38883,
+     "distM": 63.2
+    },
+    {
+     "ref": "b:wd-Q16590029",
+     "nombre": "Piazza IV Novembre",
+     "lat": 43.11219,
+     "lng": 12.38883,
+     "distM": 4.6
+    },
+    {
+     "ref": "b:wd-Q2004573",
+     "nombre": "Palazzo dei Priori",
+     "lat": 43.11151,
+     "lng": 12.3888,
+     "distM": 6.2
+    },
+    {
+     "ref": "b:wd-Q1132503",
+     "nombre": "Catedral de Perugia",
+     "lat": 43.11269,
+     "lng": 12.38921,
+     "distM": 55.1
+    },
+    {
+     "ref": "b:wd-Q16616971",
+     "nombre": "Torre degli Sciri",
+     "lat": 43.1127,
+     "lng": 12.38468,
+     "distM": 1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Rocca Paolina es una fortaleza renacentista construida entre 1540 y 1543 para el papa Pablo III, según los planos de Antonio da Sangallo el Joven; se levantó sobre calles medievales que le sirvieron de cimientos, y hoy las escaleras mecánicas desde la ciudad baja suben atravesando sus restos",
+     "fuente": "wikivoyage:en:Perugia"
+    },
+    {
+     "dato": "La Porta Marzia es una puerta etrusca del siglo III a. C. que mucho después se incorporó a las murallas de la ciudad; está cerca de los restos de la fortaleza Paolina",
+     "fuente": "wikivoyage:en:Perugia"
+    },
+    {
+     "dato": "El Palazzo dei Priori es un gran edificio de estilo gótico italiano de comienzos del siglo XIV; del lado de la plaza tiene un grifo, el emblema de Perugia, y un león de bronce del siglo XIV; por dentro está la Sala dei Notari y funciona la Galería Nacional de Umbría",
+     "fuente": "wikivoyage:en:Perugia"
+    },
+    {
+     "dato": "La Fontana Maggiore, entre la catedral y el Palazzo dei Priori, se hizo entre 1277 y 1278 y es obra de Nicola y Giovanni Pisano; en los veinticinco lados de su pileta hay esculturas de profetas y santos, de los trabajos de cada estación, de los signos del zodíaco, de escenas bíblicas y de hechos de la historia romana",
+     "fuente": "wikivoyage:en:Perugia"
+    },
+    {
+     "dato": "La catedral tiene un trazado poco común en Italia: hacia la plaza principal mira su costado y no su entrada, y su fachada quedó sin terminar; de ese lado está la Loggia di Braccio, una obra de comienzos del Renacimiento",
+     "fuente": "wikivoyage:en:Perugia"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.909,
+    "puntos": 15,
+    "resumen": 9,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 557,
+    "anclas": [
+     {
+      "ref": "b:wd-Q3437424",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q16590029",
+      "distM": 4.6,
+      "km": 0.518
+     },
+     {
+      "ref": "osm:w618620695",
+      "distM": 0.1,
+      "km": 0.734
+     },
+     {
+      "ref": "b:wd-Q16616971",
+      "distM": 1,
+      "km": 0.908
+     }
+    ],
+    "sepMaxKm": 0.431,
+    "rodeo": 1.208,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q3437424",
+      "nombre": "Rocca Paolina",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q3398702",
+      "nombre": "Porta Marzia",
+      "distM": 63.2
+     },
+     {
+      "ref": "b:wd-Q16590029",
+      "nombre": "Piazza IV Novembre",
+      "distM": 4.6
+     },
+     {
+      "ref": "b:wd-Q2004573",
+      "nombre": "Palazzo dei Priori",
+      "distM": 6.2
+     },
+     {
+      "ref": "b:wd-Q1132503",
+      "nombre": "Catedral de Perugia",
+      "distM": 55.1
+     },
+     {
+      "ref": "b:wd-Q16616971",
+      "nombre": "Torre degli Sciri",
+      "distM": 1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.006
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "22a05d220d78eba21fe1fef601423e450a016a5a2aac0711742c1fd19403237e",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/12.38806,43.10833;12.38883,43.11219;12.386633,43.112055;12.38468,43.1127?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:05:04.944Z",
+    "distanciaM": 914.2
+   }
+  }
+ },
+ "descartados": {}
+}

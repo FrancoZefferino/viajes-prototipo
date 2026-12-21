@@ -1,0 +1,485 @@
+{
+ "ciudad": "milan",
+ "paseos": {
+  "w-milan-duomo-scala-brera": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q18068",
+     "nombre": "Catedral de Milán",
+     "lat": 45.46397,
+     "lng": 9.19058,
+     "distM": 24.3
+    },
+    {
+     "ref": "b:wd-Q51112",
+     "nombre": "Galería Víctor Manuel II",
+     "lat": 45.46564,
+     "lng": 9.19,
+     "distM": 1.3
+    },
+    {
+     "ref": "b:wd-Q5471",
+     "nombre": "La Scala",
+     "lat": 45.46734,
+     "lng": 9.1888,
+     "distM": 2.7
+    },
+    {
+     "ref": "b:wd-Q1190657",
+     "nombre": "Museo Poldi Pezzoli",
+     "lat": 45.46866,
+     "lng": 9.19158,
+     "distM": 4.1
+    },
+    {
+     "ref": "b:wd-Q150066",
+     "nombre": "Pinacoteca de Brera",
+     "lat": 45.47196,
+     "lng": 9.18782,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q18068",
+     "nombre": "Catedral de Milán",
+     "lat": 45.46397,
+     "lng": 9.19058,
+     "distM": 24.3
+    },
+    {
+     "ref": "b:wd-Q51112",
+     "nombre": "Galería Víctor Manuel II",
+     "lat": 45.46564,
+     "lng": 9.19,
+     "distM": 1.3
+    },
+    {
+     "ref": "b:wd-Q5471",
+     "nombre": "La Scala",
+     "lat": 45.46734,
+     "lng": 9.1888,
+     "distM": 2.7
+    },
+    {
+     "ref": "b:wd-Q1190657",
+     "nombre": "Museo Poldi Pezzoli",
+     "lat": 45.46866,
+     "lng": 9.19158,
+     "distM": 4.1
+    },
+    {
+     "ref": "b:wd-Q150066",
+     "nombre": "Pinacoteca de Brera",
+     "lat": 45.47196,
+     "lng": 9.18782,
+     "distM": 0
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Piazza del Duomo es la plaza más grandiosa de Milán y su corazón cultural y social: ahí están la catedral, la galería y el Palacio Real del siglo XVIII",
+     "fuente": "wikivoyage:en:Milan/Centro Storico"
+    },
+    {
+     "dato": "La Galleria Vittorio Emanuele II es una galería comercial con arcadas del siglo XIX, pegada a la Piazza della Scala",
+     "fuente": "wikivoyage:en:Milan"
+    },
+    {
+     "dato": "La Piazza della Scala es una plaza chica pero imponente, rodeada de palacios, entre ellos el del ayuntamiento y el de un banco; ahí están la estatua de Leonardo da Vinci y el teatro de La Scala",
+     "fuente": "wikivoyage:en:Milan/Centro Storico"
+    },
+    {
+     "dato": "La Via Manzoni es una calle elegante, con edificios de departamentos aristocráticos e iglesias ostentosas; hoy es también una de las calles de compras de Milán y ahí queda el Museo Poldi Pezzoli",
+     "fuente": "wikivoyage:en:Milan/Centro Storico"
+    },
+    {
+     "dato": "El Museo Poldi Pezzoli reúne arte de los siglos XIV al XIX, con armaduras, relojes, porcelanas y tapices; es museo desde 1881 y la casa fue bombardeada en 1943",
+     "fuente": "wikivoyage:en:Milan/Centro Storico"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.512,
+    "puntos": 26,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0.06,
+    "extremosM": 933,
+    "anclas": [
+     {
+      "ref": "b:wd-Q18068",
+      "distM": 24.3,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q51112",
+      "distM": 1.3,
+      "km": 0.256
+     },
+     {
+      "ref": "b:wd-Q5471",
+      "distM": 2.7,
+      "km": 0.492
+     },
+     {
+      "ref": "b:wd-Q1190657",
+      "distM": 4.1,
+      "km": 0.82
+     },
+     {
+      "ref": "b:wd-Q150066",
+      "distM": 0,
+      "km": 1.512
+     }
+    ],
+    "sepMaxKm": 0.468,
+    "rodeo": 1.477,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q18068",
+      "nombre": "Catedral de Milán",
+      "distM": 24.3
+     },
+     {
+      "ref": "b:wd-Q51112",
+      "nombre": "Galería Víctor Manuel II",
+      "distM": 1.3
+     },
+     {
+      "ref": "b:wd-Q5471",
+      "nombre": "La Scala",
+      "distM": 2.7
+     },
+     {
+      "ref": "b:wd-Q1190657",
+      "nombre": "Museo Poldi Pezzoli",
+      "distM": 4.1
+     },
+     {
+      "ref": "b:wd-Q150066",
+      "nombre": "Pinacoteca de Brera",
+      "distM": 0
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.014
+   },
+   "avisos": [
+    "retroceso: repite el 6 % del recorrido (máximo 8 %)",
+    "rodeo: entre «Catedral de Milán» y «Galería Víctor Manuel II» el recorrido mide 1,35 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Museo Poldi Pezzoli» y «Pinacoteca de Brera» el recorrido mide 1,48 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "46724d583e17d5a2e6611d30c6ef6de1382fc93b591e1de90ee0a06f61ac9582",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/9.19058,45.46397;9.19,45.46564;9.1888,45.46734;9.19158,45.46866;9.18782,45.47196?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:04:51.181Z",
+    "distanciaM": 1533.4
+   }
+  },
+  "w-milan-via-dante-castillo-arco": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q929968",
+     "nombre": "Piazza Mercanti",
+     "lat": 45.46463,
+     "lng": 9.18768,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q2071624",
+     "nombre": "Piazza Cordusio",
+     "lat": 45.46559,
+     "lng": 9.18594,
+     "distM": 3.2
+    },
+    {
+     "ref": "osm:w338328046@0.418",
+     "nombre": "Via Dante",
+     "lat": 45.466637,
+     "lng": 9.18438,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w89873771@0.333",
+     "nombre": "Passeggiata Umberto Eco",
+     "lat": 45.469454,
+     "lng": 9.181652,
+     "distM": 1.3
+    },
+    {
+     "ref": "b:wd-Q776576",
+     "nombre": "Arco della Pace",
+     "lat": 45.4757,
+     "lng": 9.17241,
+     "distM": 15.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q929968",
+     "nombre": "Piazza Mercanti",
+     "lat": 45.46463,
+     "lng": 9.18768,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q2071624",
+     "nombre": "Piazza Cordusio",
+     "lat": 45.46559,
+     "lng": 9.18594,
+     "distM": 3.2
+    },
+    {
+     "ref": "b:wd-Q23354",
+     "nombre": "Castillo Sforzesco",
+     "lat": 45.471,
+     "lng": 9.17969,
+     "distM": 98.9
+    },
+    {
+     "ref": "b:wd-Q776576",
+     "nombre": "Arco della Pace",
+     "lat": 45.4757,
+     "lng": 9.17241,
+     "distM": 15.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Piazza dei Mercanti es una plaza medieval diminuta, escondida entre grandes palacios en pleno centro de Milán",
+     "fuente": "wikivoyage:en:Milan/Centro Storico"
+    },
+    {
+     "dato": "La Piazza Cordusio, a pasos del Duomo, fue y en parte sigue siendo un centro económico, con sedes de empresas, bancos y correos",
+     "fuente": "wikivoyage:en:Milan/Centro Storico"
+    },
+    {
+     "dato": "La Via Dante es una avenida peatonal que va de la Piazza Cordusio al Largo Cairoli, justo frente al castillo, con vendedores ambulantes y mesas de restaurantes y cafés",
+     "fuente": "wikivoyage:en:Milan/Centro Storico"
+    },
+    {
+     "dato": "El Castillo Sforzesco encierra un gran patio con césped y varios museos: de artes aplicadas, de arte antiguo, de instrumentos musicales históricos, de prehistoria, de arte egipcio y de bellas artes",
+     "fuente": "wikivoyage:en:Milan/Centro Storico"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.956,
+    "puntos": 34,
+    "resumen": 12,
+    "minutos": 50,
+    "retroceso": 0,
+    "extremosM": 1724,
+    "anclas": [
+     {
+      "ref": "b:wd-Q929968",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q2071624",
+      "distM": 3.2,
+      "km": 0.198
+     },
+     {
+      "ref": "osm:w338328046@0.418",
+      "distM": 0.5,
+      "km": 0.368
+     },
+     {
+      "ref": "osm:w89873771@0.333",
+      "distM": 1.3,
+      "km": 0.81
+     },
+     {
+      "ref": "b:wd-Q776576",
+      "distM": 15.1,
+      "km": 1.952
+     }
+    ],
+    "sepMaxKm": 0.999,
+    "rodeo": 1.171,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q929968",
+      "nombre": "Piazza Mercanti",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q2071624",
+      "nombre": "Piazza Cordusio",
+      "distM": 3.2
+     },
+     {
+      "ref": "b:wd-Q23354",
+      "nombre": "Castillo Sforzesco",
+      "distM": 98.9
+     },
+     {
+      "ref": "b:wd-Q776576",
+      "nombre": "Arco della Pace",
+      "distM": 15.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.012
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "5c92a3cbe22078992e055d6604126ff36d934a4cb7d3d98556a0f70ed7d30085",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/9.18768,45.46463;9.18594,45.46559;9.18438,45.466637;9.181652,45.469454;9.17241,45.4757?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:04:52.431Z",
+    "distanciaM": 1980.3
+   }
+  },
+  "w-milan-san-maurizio-san-lorenzo": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q1255890",
+     "nombre": "Iglesia de San Maurizio al Monastero Maggiore",
+     "lat": 45.46566,
+     "lng": 9.17892,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w175263035@0.355",
+     "nombre": "Via Lanzone",
+     "lat": 45.460948,
+     "lng": 9.175914,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w286590825@0.193",
+     "nombre": "Corso di Porta Ticinese",
+     "lat": 45.454056,
+     "lng": 9.180448,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1255890",
+     "nombre": "Iglesia de San Maurizio al Monastero Maggiore",
+     "lat": 45.46566,
+     "lng": 9.17892,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q1071570",
+     "nombre": "Basílica de san Ambrosio",
+     "lat": 45.4625,
+     "lng": 9.17583,
+     "distM": 87.3
+    },
+    {
+     "ref": "b:wd-Q810080",
+     "nombre": "Basílica de San Lorenzo",
+     "lat": 45.45806,
+     "lng": 9.18212,
+     "distM": 118.1
+    },
+    {
+     "ref": "b:wd-Q1053483",
+     "nombre": "Columnas de San Lorenzo",
+     "lat": 45.45824,
+     "lng": 9.18103,
+     "distM": 67.7
+    },
+    {
+     "ref": "b:wd-Q604908",
+     "nombre": "Museo Arqueológico de Milán",
+     "lat": 45.46562,
+     "lng": 9.17872,
+     "distM": 5.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "San Maurizio al Monastero Maggiore es una iglesia renacentista totalmente cubierta de frescos, la mayoría obra de Bernardino Luini",
+     "fuente": "wikivoyage:en:Milan/Centro Storico"
+    },
+    {
+     "dato": "El Museo Arqueológico Cívico guarda antigüedades romanas de Milán y de sus alrededores",
+     "fuente": "wikivoyage:en:Milan/Centro Storico"
+    },
+    {
+     "dato": "La basílica de San Lorenzo es del siglo IV y quizá una de las más antiguas de Europa occidental; es famosa por su patio, con columnas de época romana y una estatua del emperador Constantino",
+     "fuente": "wikivoyage:en:Milan/Centro Storico"
+    },
+    {
+     "dato": "Las Colonne di San Lorenzo son un resto de la Mediolanum romana, del siglo III",
+     "fuente": "wikivoyage:en:Milan/Centro Storico"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.798,
+    "puntos": 36,
+    "resumen": 12,
+    "minutos": 45,
+    "retroceso": 0,
+    "extremosM": 1288,
+    "anclas": [
+     {
+      "ref": "b:wd-Q1255890",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "osm:w175263035@0.355",
+      "distM": 0.7,
+      "km": 0.777
+     },
+     {
+      "ref": "osm:w286590825@0.193",
+      "distM": 0.5,
+      "km": 1.798
+     }
+    ],
+    "sepMaxKm": 0.84,
+    "rodeo": 1.359,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1255890",
+      "nombre": "Iglesia de San Maurizio al Monastero Maggiore",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q1071570",
+      "nombre": "Basílica de san Ambrosio",
+      "distM": 87.3
+     },
+     {
+      "ref": "b:wd-Q810080",
+      "nombre": "Basílica de San Lorenzo",
+      "distM": 118.1
+     },
+     {
+      "ref": "b:wd-Q1053483",
+      "nombre": "Columnas de San Lorenzo",
+      "distM": 67.7
+     },
+     {
+      "ref": "b:wd-Q604908",
+      "nombre": "Museo Arqueológico de Milán",
+      "distM": 5.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [
+    "rodeo: entre «Iglesia de San Maurizio al Monastero Maggiore» y «Via Lanzone» el recorrido mide 1,36 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "lugar nombrado «Basílica de San Lorenzo» (b:wd-Q810080): queda a 118 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "c8668c35bae9c89e93489f0b89c8d5ba845af0cb0d44497d90976222dfd9d6b2",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/9.17892,45.46566;9.175914,45.460948;9.180448,45.454056?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:04:53.677Z",
+    "distanciaM": 1821.6
+   }
+  }
+ },
+ "descartados": {}
+}

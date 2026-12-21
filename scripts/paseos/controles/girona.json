@@ -1,0 +1,351 @@
+{
+ "ciudad": "girona",
+ "paseos": {
+  "w-girona-barri-vell-catedral-galligants": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q19368166",
+     "nombre": "Plaza del Vino",
+     "lat": 41.9831,
+     "lng": 2.82464,
+     "distM": 3.5
+    },
+    {
+     "ref": "b:wd-Q81217311",
+     "nombre": "Plaça dels Raïms",
+     "lat": 41.98462,
+     "lng": 2.8248,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q11910916",
+     "nombre": "Judería de Gerona",
+     "lat": 41.98611,
+     "lng": 2.82556,
+     "distM": 15.5
+    },
+    {
+     "ref": "osm:w61946027",
+     "nombre": "Plaça de la Catedral",
+     "lat": 41.987197,
+     "lng": 2.82571,
+     "distM": 0.6
+    },
+    {
+     "ref": "b:wd-Q8245078",
+     "nombre": "Baños árabes",
+     "lat": 41.9882,
+     "lng": 2.82575,
+     "distM": 15.1
+    },
+    {
+     "ref": "b:wd-Q932383",
+     "nombre": "Monasterio de Sant Pere de Galligants",
+     "lat": 41.98889,
+     "lng": 2.82639,
+     "distM": 2.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q19368166",
+     "nombre": "Plaza del Vino",
+     "lat": 41.9831,
+     "lng": 2.82464,
+     "distM": 3.5
+    },
+    {
+     "ref": "b:wd-Q81217311",
+     "nombre": "Plaça dels Raïms",
+     "lat": 41.98462,
+     "lng": 2.8248,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q11910916",
+     "nombre": "Judería de Gerona",
+     "lat": 41.98611,
+     "lng": 2.82556,
+     "distM": 15.5
+    },
+    {
+     "ref": "b:wd-Q2261322",
+     "nombre": "Catedral de Santa María de Gerona",
+     "lat": 41.9875,
+     "lng": 2.82639,
+     "distM": 63.1
+    },
+    {
+     "ref": "b:wd-Q8245078",
+     "nombre": "Baños árabes",
+     "lat": 41.9882,
+     "lng": 2.82575,
+     "distM": 15.1
+    },
+    {
+     "ref": "b:wd-Q932383",
+     "nombre": "Monasterio de Sant Pere de Galligants",
+     "lat": 41.98889,
+     "lng": 2.82639,
+     "distM": 2.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Hubo una gran comunidad judía en Girona durante siglos, hasta su persecución y expulsión en 1492",
+     "fuente": "wikivoyage:en:Girona"
+    },
+    {
+     "dato": "La Catedral empezó a construirse en el siglo XI en estilo románico, pero casi todo el interior es gótico del siglo XIII, con una nave muy ancha; la fachada oeste y la escalinata son barrocas, del siglo XVII",
+     "fuente": "wikivoyage:en:Girona"
+    },
+    {
+     "dato": "En el Tesoro y Museo de la Catedral se conserva el Tapiz de la Creación, de hacia el año 1100",
+     "fuente": "wikivoyage:en:Girona"
+    },
+    {
+     "dato": "Los Baños Árabes se construyeron en estilo románico en 1194; el nombre «árabes» solo se impuso en el siglo XIX",
+     "fuente": "wikivoyage:en:Girona"
+    },
+    {
+     "dato": "Sant Pere de Galligants es un monasterio románico de los siglos XI y XII con un claustro tranquilo; en él está el Museo de Arqueología",
+     "fuente": "wikivoyage:en:Girona"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.83,
+    "puntos": 23,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 658,
+    "anclas": [
+     {
+      "ref": "b:wd-Q19368166",
+      "distM": 3.5,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q81217311",
+      "distM": 0,
+      "km": 0.2
+     },
+     {
+      "ref": "b:wd-Q11910916",
+      "distM": 15.5,
+      "km": 0.424
+     },
+     {
+      "ref": "osm:w61946027",
+      "distM": 0.6,
+      "km": 0.557
+     },
+     {
+      "ref": "b:wd-Q8245078",
+      "distM": 15.1,
+      "km": 0.734
+     },
+     {
+      "ref": "b:wd-Q932383",
+      "distM": 2.3,
+      "km": 0.83
+     }
+    ],
+    "sepMaxKm": 0.176,
+    "rodeo": 1.271,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q19368166",
+      "nombre": "Plaza del Vino",
+      "distM": 3.5
+     },
+     {
+      "ref": "b:wd-Q81217311",
+      "nombre": "Plaça dels Raïms",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q11910916",
+      "nombre": "Judería de Gerona",
+      "distM": 15.5
+     },
+     {
+      "ref": "b:wd-Q2261322",
+      "nombre": "Catedral de Santa María de Gerona",
+      "distM": 63.1
+     },
+     {
+      "ref": "b:wd-Q8245078",
+      "nombre": "Baños árabes",
+      "distM": 15.1
+     },
+     {
+      "ref": "b:wd-Q932383",
+      "nombre": "Monasterio de Sant Pere de Galligants",
+      "distM": 2.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.015
+   },
+   "avisos": [
+    "largo: 0,83 km, cerca del límite (0,8 a 5,5 km)"
+   ],
+   "ruta": {
+    "sha256": "7bc2269632ab84c14f05353481f8bd331265451c5ea102f36f616f301999b36e",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/2.82464,41.9831;2.8248,41.98462;2.82556,41.98611;2.82571,41.987197;2.82575,41.9882;2.82639,41.98889?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:46.866Z",
+    "distanciaM": 843.2
+   }
+  },
+  "w-girona-onyar-cine-puentes-sant-feliu": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q5120741",
+     "nombre": "Museo del Cine - Colección Tomàs Mallol",
+     "lat": 41.98367,
+     "lng": 2.82236,
+     "distM": 6.8
+    },
+    {
+     "ref": "osm:w61946755",
+     "nombre": "Pont de les Peixateries Velles",
+     "lat": 41.984551,
+     "lng": 2.823903,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q18354833",
+     "nombre": "Pont de Sant Feliu",
+     "lat": 41.9881,
+     "lng": 2.8235,
+     "distM": 3.5
+    },
+    {
+     "ref": "b:wd-Q9007068",
+     "nombre": "Basílica de San Félix",
+     "lat": 41.98788,
+     "lng": 2.82491,
+     "distM": 16.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q5120741",
+     "nombre": "Museo del Cine - Colección Tomàs Mallol",
+     "lat": 41.98367,
+     "lng": 2.82236,
+     "distM": 6.8
+    },
+    {
+     "ref": "osm:w61946755",
+     "nombre": "Pont de les Peixateries Velles",
+     "lat": 41.984551,
+     "lng": 2.823903,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q18354833",
+     "nombre": "Pont de Sant Feliu",
+     "lat": 41.9881,
+     "lng": 2.8235,
+     "distM": 3.5
+    },
+    {
+     "ref": "b:wd-Q9007068",
+     "nombre": "Basílica de San Félix",
+     "lat": 41.98788,
+     "lng": 2.82491,
+     "distM": 16.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Museo del Cine recorre la historia del cine hasta hoy",
+     "fuente": "wikivoyage:en:Girona"
+    },
+    {
+     "dato": "El puente de las Peixateries Velles es una pasarela peatonal de celosía metálica diseñada por Gustave Eiffel; da una buena vista de las casas apiñadas junto al río",
+     "fuente": "wikivoyage:en:Girona"
+    },
+    {
+     "dato": "La Basílica de San Félix fue la iglesia principal de la ciudad antes de la actual catedral; se construyó desde el siglo XII hasta el XVII, con una mezcla de románico, gótico y barroco",
+     "fuente": "wikivoyage:en:Girona"
+    },
+    {
+     "dato": "En San Félix hay ocho sarcófagos romanos y paleocristianos de los siglos III y IV, y la tumba gótica de Narciso de Girona, un obispo de los primeros tiempos",
+     "fuente": "wikivoyage:en:Girona"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.898,
+    "puntos": 20,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0.022,
+    "extremosM": 521,
+    "anclas": [
+     {
+      "ref": "b:wd-Q5120741",
+      "distM": 6.8,
+      "km": 0
+     },
+     {
+      "ref": "osm:w61946755",
+      "distM": 0.3,
+      "km": 0.201
+     },
+     {
+      "ref": "b:wd-Q18354833",
+      "distM": 3.5,
+      "km": 0.703
+     },
+     {
+      "ref": "b:wd-Q9007068",
+      "distM": 16.6,
+      "km": 0.898
+     }
+    ],
+    "sepMaxKm": 0.394,
+    "rodeo": 1.302,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q5120741",
+      "nombre": "Museo del Cine - Colección Tomàs Mallol",
+      "distM": 6.8
+     },
+     {
+      "ref": "osm:w61946755",
+      "nombre": "Pont de les Peixateries Velles",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-Q18354833",
+      "nombre": "Pont de Sant Feliu",
+      "distM": 3.5
+     },
+     {
+      "ref": "b:wd-Q9007068",
+      "nombre": "Basílica de San Félix",
+      "distM": 16.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [
+    "largo: 0,90 km, cerca del límite (0,8 a 5,5 km)",
+    "rodeo: entre «Pont de Sant Feliu» y «Basílica de San Félix» el recorrido mide 1,30 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "865e0d8a72552f9ba3d4f765a0f2c9943f03e3485fdcd8d78b630136f643f276",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/2.82236,41.98367;2.823903,41.984551;2.8235,41.9881;2.82491,41.98788?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:48.106Z",
+    "distanciaM": 904.6
+   }
+  }
+ },
+ "descartados": {}
+}

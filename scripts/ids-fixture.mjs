@@ -12,6 +12,8 @@
 // etapa-6.json (v58.22) tampoco: declara corregidas París y Roma, cuyos paseos a pie de siempre pasaron a ser generados (mismos ids, mismo orden).
 // etapa-7.json (v58.23) tampoco suma ciudades: declara como agregados los paseos a pie generados (src/data/paseos/) de Ámsterdam (4) y Estambul (5), ciudades de la base v58.7.
 // etapa-8.json (v58.24) tampoco: declara como agregados los 11 paseos a pie generados de las seis ciudades de Austria (Salzburgo 3, Innsbruck 2, Graz 2, Linz 2, Melk 1 y Zell am See 1).
+// etapa-9.json (v58.25) tampoco: declara como agregados los paseos a pie generados de las ciudades de Italia (44 en 28 ciudades) y como corregida a Venecia, cuyos 5 paseos de siempre pasaron a ser generados (mismos ids, mismo orden).
+// etapa-10.json (v58.26) tampoco: declara como agregados los 34 paseos a pie generados de las 19 ciudades de España (Granada 2, Valencia 3, San Sebastián 2, Málaga 2, Bilbao 2, Palma 1, Ronda 2, Cádiz 2, Toledo 2, Córdoba 2, Segovia 2, Salamanca 1, Gerona 2, Santiago 2, Alicante 1, Marbella 1, Zaragoza 2, Tarragona 2 e Ibiza 1).
 import '../tests/support/cargar-todo.mjs';   // deja cargadas las ciudades listas (se cargan a pedido desde la v58.8)
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
