@@ -258,6 +258,13 @@
      "distM": 53.6
     },
     {
+     "ref": "osm:w307580175",
+     "nombre": "Rue de la Régence - Regentschapsstraat",
+     "lat": 50.840302,
+     "lng": 4.356781,
+     "distM": 0.2
+    },
+    {
      "ref": "b:wd-Q2002492",
      "nombre": "Iglesia de Nuestra Señora",
      "lat": 50.84034,
@@ -295,11 +302,11 @@
    ],
    "hechos": [
     {
-     "dato": "En el barrio del Sablon hay tiendas de antigüedades, artesanía y numerosos cafés",
+     "dato": "En el barrio del Sablon hay tiendas de antigüedades y numerosos cafés",
      "fuente": "wikivoyage:es:Bruselas"
     },
     {
-     "dato": "En la Place du Jeu de Balle se celebra el mercadillo por el que son conocidas las Marolles",
+     "dato": "En la Place du Jeu de Balle se hace el mercado de pulgas por el que son conocidas las Marolles (\"The area is best known for the flea market held daily on the Place du Jeu de Balle\")",
      "fuente": "wikivoyage:en:Brussels"
     }
    ],
@@ -355,6 +362,11 @@
       "ref": "b:wd-Q1049313",
       "nombre": "Place Royale",
       "distM": 53.6
+     },
+     {
+      "ref": "osm:w307580175",
+      "nombre": "Rue de la Régence - Regentschapsstraat",
+      "distM": 0.2
      },
      {
       "ref": "b:wd-Q2002492",

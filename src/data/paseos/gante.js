@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Graslei",
     km: 1.31,
     visit: 35,
-    desc: "Entre la catedral de San Bavón, que guarda el retablo del Cordero Místico, y el Gravensteen, el castillo de los condes, el paseo pasa por el campanario, que fue símbolo de la autonomía de la ciudad, por el ayuntamiento y por el Graslei y el Korenlei, el antiguo puerto medieval, frente al río Leie.",
+    desc: "Entre la catedral de San Bavón, que guarda el retablo del Cordero Místico, y el Gravensteen, el castillo de los condes, el paseo pasa por el campanario, que fue símbolo de la autonomía de la ciudad, por el ayuntamiento, por el Graslei, el antiguo puerto medieval frente al río Leie, y por el Korenlei.",
     tip: "El ayuntamiento combina dos estilos: su fachada sobre la Hoogpoort es gótica y la que da a la Botermarkt, renacentista.",
     desde: "Catedral de San Bavón",
     hasta: "Gravensteen",
