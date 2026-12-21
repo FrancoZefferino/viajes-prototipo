@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "St._James's_Church,_Rothenburg_ob_der_Tauber",
     km: 0.93,
     visit: 25,
-    desc: "El paseo sale de la iglesia de St. Jakob, atraviesa el Marktplatz, la plaza del mercado, con el Rathaus, baja hasta el Plönlein, la pequeña plaza entre dos torres, y sigue por la ladera hasta el puente sobre el río Tauber.",
+    desc: "El paseo sale de la iglesia de St. Jakob, atraviesa el Marktplatz, la plaza del mercado, con el Rathaus, llega al Plönlein, la pequeña plaza entre dos torres, y sigue por la ladera hasta el puente sobre el río Tauber.",
     tip: "En el Plönlein, desde el punto justo, se ven a la vez la Siebersturm y, más abajo, la Kobolzeller Tor.",
     desde: "Iglesia de St. Jakob",
     hasta: "Puente sobre el Tauber",

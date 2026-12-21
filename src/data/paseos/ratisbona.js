@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Stone_Bridge_(Regensburg)",
     km: 0.95,
     visit: 25,
-    desc: "El paseo sale del Puente de Piedra, sobre el Danubio, junto a la Historische Wurstkuchl, sube hasta el Altes Rathaus, sede de la antigua Dieta del Imperio, pasa por la catedral de San Pedro y termina en la Alte Kapelle, la basílica de Nuestra Señora.",
+    desc: "El paseo sale del Puente de Piedra, sobre el Danubio, junto a la Historische Wurstkuchl, sigue hasta el Altes Rathaus, sede de la antigua Dieta del Imperio, pasa por la catedral de San Pedro y termina en la Alte Kapelle, la basílica de Nuestra Señora.",
     tip: "La Historische Wurstkuchl, a orillas del Danubio, ya servía salchichas a los obreros que levantaron el puente y la catedral, en el siglo XII.",
     desde: "Puente de Piedra",
     hasta: "Alte Kapelle",

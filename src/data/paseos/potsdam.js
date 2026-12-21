@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Brandenburg_Gate_(Potsdam)",
     km: 2.03,
     visit: 60,
-    desc: "El paseo sale de la Puerta de Brandeburgo de Potsdam, sigue hasta la Nauener Tor, a la entrada del Holländisches Viertel, el Barrio Holandés de casas de ladrillo rojo, y baja hasta el Alter Markt, la plaza del casco histórico, junto al Stadtschloss y la Nikolaikirche.",
+    desc: "El paseo sale de la Puerta de Brandeburgo de Potsdam, sigue hasta la Nauener Tor, a la entrada del Holländisches Viertel, el Barrio Holandés de casas de ladrillo rojo, y sigue hasta el Alter Markt, la plaza del casco histórico, junto al Stadtschloss y la Nikolaikirche.",
     tip: "En el Alter Markt se puede entrar a la Nikolaikirche, que está en la misma plaza.",
     desde: "Puerta de Brandeburgo",
     hasta: "Alter Markt",

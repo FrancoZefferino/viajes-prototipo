@@ -25,7 +25,7 @@ export default [
     wiki: 'Reeperbahn',
     anclas: ['b:wd-Q479965', 'b:wd-Q1773801', 'b:wd-Q813228'],
     desde: 'Rickmer Rickmers', hasta: 'Beatles-Platz',
-    desc: 'El paseo sale del Rickmer Rickmers, un velero museo amarrado en los Landungsbrücken, sube hacia St. Pauli, pasa por el Panoptikum, sobre la Reeperbahn, y termina en la Beatles-Platz, un homenaje a los Beatles.',
+    desc: 'El paseo sale del Rickmer Rickmers, un velero museo amarrado en los Landungsbrücken, sigue hacia St. Pauli, pasa por el Panoptikum, sobre la Reeperbahn, y termina en la Beatles-Platz, un homenaje a los Beatles.',
     tip: 'La Reeperbahn es el centro de la vida nocturna de Hamburgo; conviene cuidar los objetos de valor porque hay carteristas.',
     nombra: ['b:wd-Q479965', 'b:wd-Q1773801', 'b:wd-Q813228'],
     hechos: [
