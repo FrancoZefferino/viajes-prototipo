@@ -11,7 +11,7 @@ export default [
     wiki: 'Lyon Cathedral',
     anclas: ['b:wd-Q9528', 'b:wd-Q8654', 'b:wd-Q1521', 'b:wd-Q10181'],
     desde: 'Église Saint-Paul', hasta: 'Église Saint-Georges',
-    desc: 'Por el Vieux Lyon de norte a sur: la iglesia de Saint-Paul, la Place du Change con el Temple du Change, la catedral de Saint-Jean y la iglesia de Saint-Georges, entre calles empedradas y traboules.',
+    desc: 'Por el Vieux Lyon: la iglesia de Saint-Paul, la Place du Change con el Temple du Change, la catedral de Saint-Jean y la iglesia de Saint-Georges, entre calles empedradas y traboules.',
     tip: 'Las traboules son pasajes que unen dos calles a través de un edificio y un patio, y algunas están abiertas al público.',
     nombra: ['b:wd-Q9528', 'b:wd-Q8654', 'b:wd-Q1521', 'b:wd-Q10181'],
     hechos: [

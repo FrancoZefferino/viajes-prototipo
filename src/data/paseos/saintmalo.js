@@ -24,7 +24,7 @@ export const PASEOS = [
     wiki: "Solidor_Tower",
     km: 1.72,
     visit: 45,
-    desc: "El paseo sale del Pont roulant, el antiguo puente que cruzaba el puerto, y sigue por los muelles hacia el sur, hasta la Tour Solidor, en el barrio de Saint-Servan, que Saint-Malo incorporó en 1967.",
+    desc: "El paseo une el Pont roulant, el antiguo puente que cruzaba el puerto, con la Tour Solidor, en el barrio de Saint-Servan, que Saint-Malo incorporó en 1967, por los muelles.",
     tip: "La Tour Solidor queda sobre el agua, al pie de Saint-Servan, y es el cierre del recorrido.",
     desde: "Pont roulant",
     hasta: "Tour Solidor",

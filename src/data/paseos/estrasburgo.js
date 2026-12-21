@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Strasbourg_Cathedral",
     km: 1.46,
     visit: 40,
-    desc: "Se arranca en la plaza de la catedral, junto al Palais Rohan, se cruza el centro por la Place Kléber y se sigue hasta los Ponts Couverts y el Barrage Vauban, sobre los canales de la Petite France.",
+    desc: "Entre la plaza de la catedral, junto al Palais Rohan, y los Ponts Couverts y el Barrage Vauban, sobre los canales de la Petite France, por el centro y la Place Kléber.",
     tip: "El Barrage Vauban tiene una terraza en el techo con vistas a los Ponts Couverts y al barrio de la Petite France.",
     desde: "Place de la Cathédrale",
     hasta: "Barrage Vauban",

@@ -10,7 +10,7 @@ export default [
     wiki: 'Place de la Bourse, Bordeaux',
     anclas: ['b:wd-Q1431600', 'b:wd-Q3390346', 'b:wd-Q2105012', 'b:wd-Q2887024'],
     desde: 'Place des Quinconces', hasta: 'Basílica de San Miguel',
-    desc: 'Se arranca en la gran Place des Quinconces, se sigue por la ribera del Garona hasta la Place de la Bourse y la Porte Cailhau y se termina en la basílica de San Miguel, con su campanario separado.',
+    desc: 'Entre la gran Place des Quinconces y la basílica de San Miguel, con su campanario separado, por la ribera del Garona: la Place de la Bourse y la Porte Cailhau.',
     tip: 'Se puede entrar en la Porte Cailhau, aunque adentro hay poco para ver y la vista es limitada.',
     nombra: ['b:wd-Q1431600', 'b:wd-Q3390346', 'b:wd-Q2105012', 'b:wd-Q2887024'],
     hechos: [

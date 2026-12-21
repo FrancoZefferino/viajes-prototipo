@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Basilica_of_Saint-Sernin,_Toulouse",
     km: 1.36,
     visit: 35,
-    desc: "El paseo une la basílica de Saint-Sernin con la Place du Capitole por la Rue du Taur y sigue por la Rue Saint-Rome hasta Notre-Dame de la Daurade.",
+    desc: "El paseo une la basílica de Saint-Sernin y el Musée Saint-Raymond con la Place du Capitole por la Rue du Taur y sigue por la Rue Saint-Rome hasta Notre-Dame de la Daurade.",
     tip: "El Capitole alberga el ayuntamiento y el teatro principal de la ciudad.",
     desde: "Basílica de Saint-Sernin",
     hasta: "Notre-Dame de la Daurade",

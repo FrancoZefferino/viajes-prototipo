@@ -27,7 +27,7 @@ export default [
     wiki: 'Palais du Pharo',
     anclas: ['b:wd-Q2121984', 'b:wd-Q1858504', 'b:wd-Q1906882'],
     desde: 'Quai des Belges', hasta: 'Palais du Pharo',
-    desc: 'El paseo sale de los muelles del Vieux-Port, pasa por la abadía de Saint-Victor y llega al Palais du Pharo, con su vista sobre el puerto.',
+    desc: 'El paseo sale del Quai des Belges, en el Vieux-Port, pasa por la abadía de Saint-Victor y llega al Palais du Pharo, con su vista sobre el puerto.',
     tip: 'Desde el Palais du Pharo hay una linda vista del puerto.',
     nombra: ['b:wd-Q2121984', 'b:wd-Q1858504', 'b:wd-Q1906882'],
     hechos: [
@@ -42,7 +42,7 @@ export default [
     wiki: 'Palais Longchamp',
     anclas: ['b:wd-Q2121984', 'b:wd-Q2554649', 'osm:w34962297@0.855', 'b:wd-Q1619084'],
     desde: 'Quai des Belges', hasta: 'Palais Longchamp',
-    desc: 'De los muelles del Vieux-Port, por la Canebière y el Boulevard Longchamp, hasta el Palais Longchamp, con sus museos y el parque que lo rodea.',
+    desc: 'Del Quai des Belges, en el Vieux-Port, por la Canebière y el Boulevard Longchamp, hasta el Palais Longchamp, con sus museos y el parque que lo rodea.',
     tip: 'Alrededor del Palais Longchamp hay un parque catalogado como uno de los jardines notables de Francia.',
     nombra: ['b:wd-Q2121984', 'b:wd-Q2554649', 'b:wd-Q1619084'],
     hechos: [

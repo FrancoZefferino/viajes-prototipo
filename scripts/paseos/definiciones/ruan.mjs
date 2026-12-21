@@ -27,7 +27,7 @@ export default [
     wiki: 'Rouen Cathedral',
     anclas: ['b:wd-Q3396588', 'b:wd-osmw64181345', 'b:wd-Q3492478'],
     desde: 'Pont Jeanne d\'Arc', hasta: 'Tour Jeanne d\'Arc',
-    desc: 'El paseo sale del Pont Jeanne d\'Arc, sobre el Sena, y sigue hacia el norte por la calle del mismo nombre hasta el Musée des Beaux-Arts y el Musée Le Secq des Tournelles, y termina en la Tour Jeanne d\'Arc, un resto del antiguo castillo de Ruán.',
+    desc: 'El paseo une el Pont Jeanne d\'Arc, sobre el Sena, con la Tour Jeanne d\'Arc, un resto del antiguo castillo de Ruán, por la calle del mismo nombre, el Musée des Beaux-Arts y el Musée Le Secq des Tournelles.',
     tip: 'El Musée Le Secq des Tournelles está en una iglesia del siglo XI y reúne piezas de herrería.',
     nombra: ['b:wd-Q3396588', 'b:wd-Q3086934', 'b:wd-osmw64181345', 'b:wd-Q3492478'],
     hechos: [

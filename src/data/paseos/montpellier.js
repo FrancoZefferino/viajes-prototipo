@@ -24,7 +24,7 @@ export const PASEOS = [
     wiki: "Antigone,_Montpellier",
     km: 1.61,
     visit: 40,
-    desc: "El paseo sale de la Place de la Comédie, el centro de Montpellier, y va hacia el este hasta Antigone, un barrio de arquitectura neoclásica, que se recorre por la Place du Millénaire y la Esplanade de l'Europe.",
+    desc: "El paseo une la Place de la Comédie, el centro de Montpellier, con Antigone, un barrio de arquitectura neoclásica, que se recorre por la Place du Millénaire y la Esplanade de l'Europe.",
     tip: "Antigone tiene una arquitectura neoclásica de grandes simetrías, y se aprecia mejor mirando hacia atrás desde el final del barrio.",
     desde: "Place de la Comédie",
     hasta: "Esplanade de l'Europe",

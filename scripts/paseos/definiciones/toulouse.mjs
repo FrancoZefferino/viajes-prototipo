@@ -10,7 +10,7 @@ export default [
     wiki: 'Basilica of Saint-Sernin, Toulouse',
     anclas: ['b:wd-Q1010268', 'osm:w8590239@0.692', 'b:wd-Q3390578', 'osm:w5150673@0.5', 'b:wd-Q2887166'],
     desde: 'Basílica de Saint-Sernin', hasta: 'Notre-Dame de la Daurade',
-    desc: 'El paseo une la basílica de Saint-Sernin con la Place du Capitole por la Rue du Taur y sigue por la Rue Saint-Rome hasta Notre-Dame de la Daurade.',
+    desc: 'El paseo une la basílica de Saint-Sernin y el Musée Saint-Raymond con la Place du Capitole por la Rue du Taur y sigue por la Rue Saint-Rome hasta Notre-Dame de la Daurade.',
     tip: 'El Capitole alberga el ayuntamiento y el teatro principal de la ciudad.',
     nombra: ['b:wd-Q1010268', 'b:wd-Q1376', 'b:wd-Q3390578', 'wd:Q2351013', 'b:wd-Q2887166'],
     hechos: [

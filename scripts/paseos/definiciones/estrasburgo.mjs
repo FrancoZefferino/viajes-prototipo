@@ -10,7 +10,7 @@ export default [
     wiki: 'Strasbourg Cathedral',
     anclas: ['b:wd-Q3390470', 'b:wd-Q1753950', 'b:wd-Q3397780', 'b:wd-Q2885001'],
     desde: 'Place de la Cathédrale', hasta: 'Barrage Vauban',
-    desc: 'Se arranca en la plaza de la catedral, junto al Palais Rohan, se cruza el centro por la Place Kléber y se sigue hasta los Ponts Couverts y el Barrage Vauban, sobre los canales de la Petite France.',
+    desc: 'Entre la plaza de la catedral, junto al Palais Rohan, y los Ponts Couverts y el Barrage Vauban, sobre los canales de la Petite France, por el centro y la Place Kléber.',
     tip: 'El Barrage Vauban tiene una terraza en el techo con vistas a los Ponts Couverts y al barrio de la Petite France.',
     nombra: ['b:wd-Q1561438', 'b:wd-Q745460', 'b:wd-Q1753950', 'b:wd-Q3397780', 'b:wd-Q2885001'],
     hechos: [
