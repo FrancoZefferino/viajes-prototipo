@@ -25,7 +25,7 @@ export const PASEOS = [
     km: 1.94,
     visit: 50,
     desc: "Se parte del palacio de la Aljafería, de origen musulmán, y se cruza la ciudad hacia el este por la iglesia mudéjar de San Pablo y la plaza de San Felipe hasta llegar a la plaza del Pilar, junto a la basílica y al Ebro.",
-    tip: "La Aljafería queda algo apartada del centro: conviene verla con calma antes de seguir, porque el resto del paseo pasa por calles del casco antiguo.",
+    tip: "La Aljafería queda algo apartada del centro: conviene dejarle tiempo, porque el resto del paseo pasa por calles del casco antiguo.",
     desde: "Palacio de la Aljafería",
     hasta: "Plaza del Pilar",
     fuentes: ["Wikivoyage"],

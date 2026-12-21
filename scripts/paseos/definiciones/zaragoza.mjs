@@ -29,7 +29,7 @@ export default [
     anclas: ['osm:w470019882', 'b:wd-Q2470882', 'b:wd-Q3392160', 'b:wd-Q9061008'],
     desde: 'Palacio de la Aljafería', hasta: 'Plaza del Pilar',
     desc: 'Se parte del palacio de la Aljafería, de origen musulmán, y se cruza la ciudad hacia el este por la iglesia mudéjar de San Pablo y la plaza de San Felipe hasta llegar a la plaza del Pilar, junto a la basílica y al Ebro.',
-    tip: 'La Aljafería queda algo apartada del centro: conviene verla con calma antes de seguir, porque el resto del paseo pasa por calles del casco antiguo.',
+    tip: 'La Aljafería queda algo apartada del centro: conviene dejarle tiempo, porque el resto del paseo pasa por calles del casco antiguo.',
     nombra: ['b:wd-Q1354033', 'b:wd-Q2470882', 'b:wd-Q3392160', 'b:wd-Q9061008'],
     hechos: [
       { dato: 'La Aljafería fue primero un castillo musulmán con decoraciones muy elaboradas, luego palacio de los reyes cristianos de Aragón y cuartel militar, y hoy alberga el parlamento regional; la parte musulmana, aunque pequeña, es uno de los grandes restos de esa época', fuente: 'wikivoyage:en:Zaragoza' },

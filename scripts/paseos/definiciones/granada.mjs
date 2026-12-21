@@ -30,7 +30,7 @@ export default [
     wiki: 'Albaicín',
     anclas: ['osm:w105281231', 'osm:w513654185@0.129', 'osm:w184423912@0.735', 'b:wd-Q6012246', 'wd:Q2216874', 'osm:w840887705@0.585'],
     desde: 'Paseo de los Tristes', hasta: 'Plaza de San Cristóbal',
-    desc: 'Desde el Paseo de los Tristes, sobre el río Darro, la Cuesta del Chapiz sube por el Albaicín hasta la Mezquita Mayor de Granada, con su jardín y su vista de la Alhambra, y la iglesia de San Nicolás, junto al mirador más popular del barrio. De ahí, hacia la plaza de San Cristóbal, el centro del Albaicín para sus vecinos.',
+    desc: 'Desde el Paseo de los Tristes, sobre el río Darro, la Cuesta del Chapiz sigue por el Albaicín hasta la Mezquita Mayor de Granada, con su jardín y su vista de la Alhambra, y la iglesia de San Nicolás, junto al mirador más popular del barrio. De ahí, hacia la plaza de San Cristóbal, el centro del Albaicín para sus vecinos.',
     tip: 'Desde el mirador de San Nicolás se ven la Alhambra, las montañas detrás y el cañón del río Darro.',
     nombra: ['osm:w105281231', 'b:wd-Q6012246', 'wd:Q2216874', 'wd:Q2673220'],
     hechos: [
