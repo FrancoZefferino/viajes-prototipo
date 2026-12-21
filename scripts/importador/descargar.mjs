@@ -407,6 +407,26 @@ export const WV_TITULOS = {
     'Paris/6th arrondissement', 'Paris/7th arrondissement', 'Paris/8th arrondissement', 'Paris/9th arrondissement', 'Paris/10th arrondissement', 'Paris/11th arrondissement',
     'Paris/12th arrondissement', 'Paris/16th arrondissement', 'Paris/18th arrondissement'] },
   roma: { es: ['Roma'], en: ['Rome', 'Rome/Old Rome', 'Rome/Modern Centre', 'Rome/Colosseo', 'Rome/Vatican', 'Rome/Trastevere', 'Rome/Aventino-Testaccio', 'Rome/North Centre', 'Rome/Esquilino-San Giovanni'] },
+  // v58.26 · España (los títulos que no existen se saltean y quedan anotados en la salida de la etapa)
+  granada: { es: ['Granada'], en: ['Granada'] },
+  valencia: { es: ['Valencia'], en: ['Valencia'] },
+  sansebastian: { es: ['San Sebastián'], en: ['San Sebastián'] },
+  malaga: { es: ['Málaga'], en: ['Málaga'] },
+  palma: { es: ['Palma de Mallorca'], en: ['Palma de Mallorca'] },
+  toledo: { es: ['Toledo'], en: ['Toledo'] },
+  cordoba: { es: ['Córdoba (España)'], en: ['Córdoba (city, Spain)'] },
+  bilbao: { es: ['Bilbao'], en: ['Bilbao'] },
+  segovia: { es: ['Segovia'], en: ['Segovia'] },
+  salamanca: { es: ['Salamanca'], en: ['Salamanca'] },
+  girona: { es: ['Gerona'], en: ['Girona'] },
+  santiago: { es: ['Santiago de Compostela'], en: ['Santiago de Compostela'] },
+  ronda: { es: ['Ronda'], en: ['Ronda'] },
+  cadiz: { es: ['Cádiz'], en: ['Cádiz'] },
+  alicante: { es: ['Alicante'], en: ['Alicante'] },
+  marbella: { es: ['Marbella'], en: ['Marbella'] },
+  zaragoza: { es: ['Zaragoza'], en: ['Zaragoza'] },
+  tarragona: { es: ['Tarragona'], en: ['Tarragona'] },
+  ibiza: { es: ['Ibiza (ciudad)'], en: ['Ibiza (city)'] },
 };
 export function urlWikivoyage(idioma, titulo) {
   if (idioma !== 'es' && idioma !== 'en') throw new Error('Wikivoyage: solo en español (es) o en inglés (en)');
