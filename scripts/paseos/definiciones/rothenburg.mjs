@@ -10,7 +10,7 @@ export default [
     wiki: 'St. James\'s Church, Rothenburg ob der Tauber',
     anclas: ['b:wd-Q880354', 'osm:w166194024', 'b:wd-Q2396584'],
     desde: 'Iglesia de St. Jakob', hasta: 'Puente sobre el Tauber',
-    desc: 'El paseo sale de la iglesia de St. Jakob, atraviesa el Marktplatz, la plaza del mercado, con el Rathaus, llega al Plönlein, la pequeña plaza entre dos torres, y sigue por la ladera hasta el puente sobre el río Tauber.',
+    desc: 'Entre la iglesia de St. Jakob y el puente sobre el río Tauber, el paseo pasa por el Marktplatz, la plaza del mercado, con el Rathaus, por el Plönlein, la pequeña plaza entre dos torres, y por la ladera sobre el valle.',
     tip: 'En el Plönlein, desde el punto justo, se ven a la vez la Siebersturm y, más abajo, la Kobolzeller Tor.',
     nombra: ['b:wd-Q880354', 'b:wd-Q60853341', 'b:wd-Q41424928', 'osm:n5119247921', 'b:wd-Q2396584'],
     hechos: [

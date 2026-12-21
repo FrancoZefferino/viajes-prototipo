@@ -10,7 +10,7 @@ export default [
     wiki: 'Brandenburg Gate (Potsdam)',
     anclas: ['b:wd-Q695045', 'osm:w4778180@0.158', 'b:wd-Q438091'],
     desde: 'Puerta de Brandeburgo', hasta: 'Alter Markt',
-    desc: 'El paseo sale de la Puerta de Brandeburgo de Potsdam, pasa cerca de la Nauener Tor, a la entrada del Holländisches Viertel, el Barrio Holandés de casas de ladrillo rojo, y termina en el Alter Markt, la plaza del casco histórico, junto al Stadtschloss y la Nikolaikirche.',
+    desc: 'Entre la Puerta de Brandeburgo de Potsdam y el Alter Markt, la plaza del casco histórico, junto al Stadtschloss y la Nikolaikirche, el paseo pasa cerca de la Nauener Tor, a la entrada del Holländisches Viertel, el Barrio Holandés de casas de ladrillo rojo.',
     tip: 'En el Alter Markt se puede entrar a la Nikolaikirche, que está en la misma plaza.',
     nombra: ['b:wd-Q695045', 'b:wd-Q316058', 'wd:Q895599', 'b:wd-Q438091', 'b:wd-Q527260', 'b:wd-Q573737'],
     hechos: [
@@ -25,8 +25,8 @@ export default [
     wiki: 'Cecilienhof',
     anclas: ['b:wd-Q622264', 'b:wd-Q573662', 'b:wd-Q321783'],
     desde: 'Alexandrowka', hasta: 'Cecilienhof',
-    desc: 'El paseo sale de Alexandrowka, la colonia rusa de casas de madera, entra al Neuer Garten por el Marmorpalais, a orillas del lago, y termina en el Schloss Cecilienhof, donde se reunieron los líderes aliados en 1945.',
-    tip: 'El Neuer Garten se creó en 1787 como contraste con el parque barroco de Sanssouci y merece recorrerse con calma.',
+    desc: 'Entre Alexandrowka, la colonia de casas de estilo ruso, y el Schloss Cecilienhof, donde se reunieron los líderes aliados en 1945, el paseo pasa por el Neuer Garten y por el Marmorpalais, a orillas del lago.',
+    tip: 'El Neuer Garten se creó en 1787 como contraste con el parque barroco de Sanssouci.',
     nombra: ['b:wd-Q622264', 'b:wd-Q314807', 'b:wd-Q573662', 'b:wd-Q321783'],
     hechos: [
       { dato: 'Alexandrowka reúne casas de estilo ruso construidas para inmigrantes rusos', fuente: 'wikivoyage:en:Potsdam' },
@@ -41,7 +41,7 @@ export default [
     wiki: 'Sanssouci',
     anclas: ['b:wd-Q819742', 'b:wd-Q151330', 'b:wd-Q677478', 'b:wd-Q677383'],
     desde: 'Friedenskirche', hasta: 'Neues Palais',
-    desc: 'El paseo sale de la Friedenskirche, entra al parque de Sanssouci, pasa por el palacio de Sanssouci, de estilo rococó, sigue por el palacio de la Orangerie y termina en el Neues Palais, en el extremo oeste del parque.',
+    desc: 'Entre la Friedenskirche y el Neues Palais, en el extremo oeste del parque, el paseo pasa por el parque de Sanssouci, el palacio de Sanssouci, de estilo rococó, y el palacio de la Orangerie.',
     tip: 'El Neues Palais tiene una sala de conciertos, el Konzertsaal, de decoración rococó.',
     nombra: ['b:wd-Q819742', 'b:wd-Q151330', 'b:wd-Q677478', 'b:wd-Q677383'],
     hechos: [

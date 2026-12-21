@@ -10,7 +10,7 @@ export default [
     wiki: 'Holsten Gate',
     anclas: ['b:wd-Q321229', 'b:wd-Q695065', 'b:wd-Q3916007'],
     desde: 'Holstentor', hasta: 'Dom de Lübeck',
-    desc: 'El paseo sale del Holstentor, la puerta que es símbolo de la ciudad, junto a los antiguos almacenes de sal, pasa por la Petrikirche y llega a la plaza del Rathaus y a la Marienkirche, y de ahí sigue hasta el Dom, en el extremo sur de la isla del casco antiguo.',
+    desc: 'Entre el Holstentor, la puerta que es símbolo de la ciudad, junto a los antiguos almacenes de sal, y el Dom, en el extremo sur de la isla del casco antiguo, el paseo pasa por la Petrikirche, la plaza del Rathaus y la Marienkirche.',
     tip: 'La torre de la Petrikirche tiene ascensor y ofrece una buena vista de la ciudad.',
     nombra: ['b:wd-Q321229', 'b:wd-Q657603', 'b:wd-Q896458', 'b:wd-Q538453', 'b:wd-Q695065', 'b:wd-Q3916007'],
     hechos: [
@@ -26,7 +26,7 @@ export default [
     wiki: 'St. Catherine\'s Church, Lübeck',
     anclas: ['b:wd-Q538276', 'b:wd-Q317388', 'b:wd-Q315187'],
     desde: 'Burgtor', hasta: 'Buddenbrookhaus',
-    desc: 'El paseo sale del Burgtor, la puerta norte del casco antiguo, sigue por la Königstraße con la Jakobikirche, la iglesia de los marinos, a un paso, pasa por la Katharinenkirche, la antigua iglesia del convento franciscano, y termina en la Buddenbrookhaus, junto a la Marienkirche.',
+    desc: 'Entre el Burgtor, la puerta norte del casco antiguo, y la Buddenbrookhaus, junto a la Marienkirche, el paseo pasa por la Königstraße, con la Jakobikirche, la iglesia de los marinos, y por la Katharinenkirche, la antigua iglesia del convento franciscano.',
     tip: 'Fuera de la Katharinenkirche hay esculturas de Ernst Barlach y Gerhard Marcks.',
     nombra: ['b:wd-Q538276', 'b:wd-Q375042', 'b:wd-Q317388', 'b:wd-Q315187', 'b:wd-Q695065'],
     hechos: [

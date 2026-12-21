@@ -11,8 +11,8 @@ export default [
     wiki: 'Church of the Holy Spirit, Heidelberg',
     anclas: ['b:wd-Q866441', 'b:wd-Q1169041', 'b:wd-Q574702'],
     desde: 'Bismarckplatz', hasta: 'Heiliggeistkirche',
-    desc: 'El paseo recorre la Hauptstraße, la calle peatonal principal del casco antiguo: sale de la Bismarckplatz, pasa por la Universitätsplatz, el corazón de la universidad, y por la Jesuitenkirche, y termina en la Heiliggeistkirche, junto al Marktplatz.',
-    tip: 'La Hauptstraße es la calle comercial peatonal más larga de Alemania, según se dice.',
+    desc: 'El paseo recorre la Hauptstraße, la calle peatonal principal del casco antiguo, entre la Bismarckplatz y la Heiliggeistkirche, junto al Marktplatz, y pasa por la Universitätsplatz, el corazón de la universidad, y por la Jesuitenkirche.',
+    tip: 'La Hauptstraße se considera una de las calles comerciales peatonales más largas de Alemania.',
     nombra: ['b:wd-Q866441', 'b:wd-Q1169041', 'b:wd-Q884093', 'b:wd-Q786016', 'b:wd-Q574702'],
     hechos: [
       { dato: 'La Hauptstraße lleva de la Bismarckplatz a todo lo largo del casco antiguo y se la considera la calle peatonal comercial más larga de Alemania', fuente: 'wikivoyage:en:Heidelberg' },

@@ -10,7 +10,7 @@ export default [
     wiki: 'Bamberg Cathedral',
     anclas: ['b:wd-Q439335', 'b:wd-Q5924', 'osm:w67027055@0.067'],
     desde: 'Altes Rathaus', hasta: 'Abadía de Michelsberg',
-    desc: 'El paseo sale del Altes Rathaus, el antiguo ayuntamiento levantado en medio del río Regnitz, sigue hacia la colina de la catedral, con el Dom, la Alte Hofhaltung y la Neue Residenz, y termina en la abadía de Michelsberg.',
+    desc: 'Entre el Altes Rathaus, el antiguo ayuntamiento levantado en medio del río Regnitz, y la abadía de Michelsberg, el paseo pasa por la colina de la catedral, con el Dom, la Alte Hofhaltung y la Neue Residenz.',
     tip: 'El Altes Rathaus está sobre el río, así que conviene mirarlo también desde los puentes vecinos.',
     nombra: ['b:wd-Q439335', 'b:wd-Q5924', 'wd:Q435629', 'b:wd-Q430550', 'b:wd-Q555168'],
     hechos: [

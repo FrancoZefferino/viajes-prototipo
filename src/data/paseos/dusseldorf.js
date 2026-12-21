@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Königsallee_(Düsseldorf)",
     km: 0.95,
     visit: 25,
-    desc: "El paseo sale de la Königsallee, el bulevar comercial de Düsseldorf, entra en la Altstadt por la Bolkerstraße, una calle peatonal llena de restaurantes y bares, cruza el Marktplatz, con el Rathaus y la estatua de Jan Wellem, y termina en el Burgplatz, junto al Rin, donde estuvo el castillo de los condes de Berg.",
+    desc: "Entre la Königsallee, el bulevar comercial de Düsseldorf, y el Burgplatz, junto al Rin, donde estuvo el castillo de los condes de Berg, el paseo pasa por la Altstadt: la Bolkerstraße, una calle peatonal llena de restaurantes y bares, y el Marktplatz, con el Rathaus y la estatua de Jan Wellem.",
     tip: "En la Altstadt conviene pedir una «Alt», la cerveza oscura típica de Düsseldorf, y no una «Kölsch», que es de Colonia.",
     desde: "Königsallee",
     hasta: "Burgplatz",

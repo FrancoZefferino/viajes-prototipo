@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "St._Thomas_Church,_Leipzig",
     km: 1.27,
     visit: 35,
-    desc: "El paseo sale de la Thomaskirche, la iglesia de Bach, cruza el centro de Leipzig por el Markt, con el Altes Rathaus, sigue hasta la Nikolaikirche, la iglesia más grande de la ciudad, y termina en la casa de Mendelssohn, pasando por la Augustusplatz.",
+    desc: "Entre la Thomaskirche, la iglesia de Bach, y la casa de Mendelssohn, el paseo pasa por el Markt, con el Altes Rathaus, por la Nikolaikirche, la iglesia más grande de la ciudad, y por la Augustusplatz.",
     tip: "Dentro de la Thomaskirche está la tumba de Johann Sebastian Bach, que fue su cantor.",
     desde: "Thomaskirche",
     hasta: "Casa de Mendelssohn",

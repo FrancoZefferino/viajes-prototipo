@@ -10,7 +10,7 @@ export default [
     wiki: 'Aachen Cathedral',
     anclas: ['b:wd-Q1330672', 'b:wd-Q5908', 'b:wd-Q153103'],
     desde: 'Elisenbrunnen', hasta: 'Ponttor',
-    desc: 'El paseo sale de la Elisenbrunnen, la fuente de aguas termales de la ciudad balneario, pasa por el Katschhof, entre la catedral y el Rathaus, y sigue por el casco antiguo hasta la Ponttor, una de las puertas medievales de la ciudad.',
+    desc: 'Entre la Elisenbrunnen, la fuente de aguas termales de la ciudad balneario, y la Ponttor, una de las puertas medievales de la ciudad, el paseo pasa por el Katschhof, entre la catedral y el Rathaus, y por el casco antiguo.',
     tip: 'El Katschhof es la plaza entre la catedral y el Rathaus: desde ahí se ven a la vez los dos edificios.',
     nombra: ['b:wd-Q1330672', 'b:wd-Q830944', 'b:wd-Q5908', 'b:wd-Q300747', 'b:wd-Q153103'],
     hechos: [

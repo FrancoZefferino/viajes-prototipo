@@ -10,7 +10,7 @@ export default [
     wiki: 'Cologne Cathedral',
     anclas: ['b:wd-Q4176', 'b:wd-Q564520', 'b:wd-Q323845'],
     desde: 'Catedral de Colonia', hasta: 'St. Maria Lyskirchen',
-    desc: 'El paseo sale de la catedral de Colonia, atraviesa el casco antiguo, pasa por Groß St. Martin, una basílica románica, y termina en St. Maria Lyskirchen, cerca del Rin.',
+    desc: 'Entre la catedral de Colonia y St. Maria Lyskirchen, cerca del Rin, el paseo pasa por el casco antiguo y por Groß St. Martin, una basílica románica.',
     tip: 'Dentro de St. Maria Lyskirchen se conservan frescos del siglo XIII en el techo, algo único en la ciudad.',
     nombra: ['b:wd-Q4176', 'b:wd-Q564520', 'b:wd-Q323845'],
     hechos: [
@@ -26,7 +26,7 @@ export default [
     wiki: 'St. Gereon\'s Basilica, Cologne',
     anclas: ['b:wd-Q682188', 'b:wd-Q1389', 'b:wd-Q316362'],
     desde: 'St. Gereon', hasta: 'St. Georg',
-    desc: 'El paseo une varias de las iglesias románicas de Colonia: sale de la basílica de St. Gereon, pasa por Santa Cecilia, que hoy alberga un museo, y termina en St. Georg, llamada la «Rávena del Rin».',
+    desc: 'El paseo une varias de las iglesias románicas de Colonia: de la basílica de St. Gereon a St. Georg, llamada la «Rávena del Rin», pasa por Santa Cecilia, que hoy alberga un museo.',
     tip: 'La iglesia de Santa Cecilia alberga desde 1956 el Museo Schnütgen, con una gran colección de arte religioso medieval.',
     nombra: ['b:wd-Q682188', 'b:wd-Q1389', 'b:wd-Q316362'],
     hechos: [

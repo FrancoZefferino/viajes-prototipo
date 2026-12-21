@@ -10,7 +10,7 @@ export default [
     wiki: 'Schlossplatz (Stuttgart)',
     anclas: ['b:wd-Q14917275', 'b:wd-Q242067', 'b:wd-osmw9725108', 'b:wd-Q6217188'],
     desde: 'Staatsgalerie', hasta: 'Johanneskirche',
-    desc: 'El paseo sale de la Staatsgalerie, el museo estatal de arte, llega al Schlossplatz, la plaza más grande de Stuttgart, frente al Neues Schloss, pasa por la Markthalle, el mercado cubierto, y termina en la Johanneskirche.',
+    desc: 'Entre la Staatsgalerie, el museo estatal de arte, y la Johanneskirche, el paseo pasa por el Schlossplatz, frente al Neues Schloss, y por la Markthalle, el mercado cubierto.',
     tip: 'En los meses cálidos el Schlossplatz se llena de vecinos, estudiantes y turistas que disfrutan de su ambiente relajado.',
     nombra: ['b:wd-Q14917275', 'b:wd-Q242067', 'b:wd-Q695076', 'b:wd-osmw9725108', 'b:wd-Q6217188'],
     hechos: [

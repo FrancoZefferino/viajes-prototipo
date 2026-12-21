@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Lichtentaler_Allee",
     km: 1.25,
     visit: 35,
-    desc: "El paseo sale de la Trinkhalle, en el Kurgarten, entra en la Lichtentaler Allee, el parque histórico junto al río Oos, pasa por el Museum Frieder Burda y sigue un tramo más por la alameda.",
+    desc: "El paseo une la Trinkhalle, en el Kurgarten, con la Lichtentaler Allee, el parque histórico junto al río Oos, y pasa por el Museum Frieder Burda.",
     tip: "El Museum Frieder Burda, en plena Lichtentaler Allee, muestra expresionismo alemán y obras de Gerhard Richter.",
     desde: "Trinkhalle",
     hasta: "Alameda, cerca de la Gönneranlage",

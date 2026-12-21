@@ -10,7 +10,7 @@ export default [
     wiki: 'Speicherstadt',
     anclas: ['b:wd-Q3987', 'b:wd-Q542783', 'b:wd-Q661881', 'b:wd-Q673223'],
     desde: 'Rathaus de Hamburgo', hasta: 'Elbphilharmonie',
-    desc: 'El paseo sale del Rathaus, el ayuntamiento, pasa por el Chilehaus, un edificio de oficinas de ladrillo, atraviesa la Speicherstadt, el barrio de antiguos depósitos junto a los canales, y termina en la Elbphilharmonie, sobre el puerto.',
+    desc: 'Entre el Rathaus, el ayuntamiento, y la Elbphilharmonie, sobre el puerto, el paseo pasa por el Chilehaus, un edificio de oficinas de ladrillo, y por la Speicherstadt, el barrio de antiguos depósitos junto a los canales.',
     tip: 'La Elbphilharmonie tiene una plaza desde la que se mira el puerto de Hamburgo.',
     nombra: ['b:wd-Q3987', 'b:wd-Q542783', 'b:wd-Q661881', 'b:wd-Q673223'],
     hechos: [
@@ -25,7 +25,7 @@ export default [
     wiki: 'Reeperbahn',
     anclas: ['b:wd-Q479965', 'b:wd-Q1773801', 'b:wd-Q813228'],
     desde: 'Rickmer Rickmers', hasta: 'Beatles-Platz',
-    desc: 'El paseo sale del Rickmer Rickmers, un velero museo amarrado en los Landungsbrücken, pasa por el Panoptikum, en la Reeperbahn de St. Pauli, y termina en la Beatles-Platz, un homenaje a los Beatles.',
+    desc: 'Entre el Rickmer Rickmers, un velero museo amarrado en los Landungsbrücken, y la Beatles-Platz, un homenaje a los Beatles, el paseo pasa por el Panoptikum, en la Reeperbahn de St. Pauli.',
     tip: 'La Reeperbahn es el centro de la vida nocturna de Hamburgo; conviene cuidar los objetos de valor porque hay carteristas.',
     nombra: ['b:wd-Q479965', 'b:wd-Q1773801', 'b:wd-Q3976', 'b:wd-Q813228'],
     hechos: [

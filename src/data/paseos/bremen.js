@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Bremen_City_Hall",
     km: 1.01,
     visit: 25,
-    desc: "El paseo sale del Schnoor, el barrio más antiguo de Bremen, pasa por la catedral de San Pedro y la plaza del mercado, con el Rathaus y el Roland, sigue por la Böttcherstraße y termina en la Schlachte, el paseo junto al río Weser.",
+    desc: "Entre el Schnoor, el barrio histórico de callejuelas y casas de entramado, y la Schlachte, la ribera del río Weser, el paseo pasa por la catedral de San Pedro, la plaza del mercado, con el Rathaus y el Roland, y la Böttcherstraße.",
     tip: "La estatua del Roland, frente al Rathaus, es el caballero Roland, héroe de un poema medieval.",
     desde: "Schnoor",
     hasta: "Schlachte",

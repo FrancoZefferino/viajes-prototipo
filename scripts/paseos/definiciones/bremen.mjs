@@ -10,7 +10,7 @@ export default [
     wiki: 'Bremen City Hall',
     anclas: ['b:wd-Q538341', 'b:wd-Q19479', 'osm:w165241891@0.5', 'b:wd-Q2237803'],
     desde: 'Schnoor', hasta: 'Schlachte',
-    desc: 'El paseo sale del Schnoor, el barrio más antiguo de Bremen, pasa por la catedral de San Pedro y la plaza del mercado, con el Rathaus y el Roland, sigue por la Böttcherstraße y termina en la Schlachte, el paseo junto al río Weser.',
+    desc: 'Entre el Schnoor, el barrio histórico de callejuelas y casas de entramado, y la Schlachte, la ribera del río Weser, el paseo pasa por la catedral de San Pedro, la plaza del mercado, con el Rathaus y el Roland, y la Böttcherstraße.',
     tip: 'La estatua del Roland, frente al Rathaus, es el caballero Roland, héroe de un poema medieval.',
     nombra: ['b:wd-Q538341', 'b:wd-Q695038', 'b:wd-Q907750', 'b:wd-Q19479', 'b:wd-Q19665', 'b:wd-Q531367', 'b:wd-Q2237803'],
     hechos: [

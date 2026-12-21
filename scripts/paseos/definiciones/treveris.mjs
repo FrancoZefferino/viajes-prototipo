@@ -10,7 +10,7 @@ export default [
     wiki: 'Porta Nigra',
     anclas: ['b:wd-Q152339', 'b:wd-Q5920', 'b:wd-Q686773'],
     desde: 'Porta Nigra', hasta: 'Aula Palatina',
-    desc: 'El paseo sale de la Porta Nigra, la gran puerta romana de la ciudad, pasa por el Hauptmarkt, la plaza del mercado, llega a la catedral y a la Liebfrauenkirche, y termina en la Aula Palatina, la basílica de Constantino.',
+    desc: 'Entre la Porta Nigra, la gran puerta romana de la ciudad, y la Aula Palatina, la basílica de Constantino, el paseo pasa por el Hauptmarkt, la plaza del mercado, por la catedral y por la Liebfrauenkirche.',
     tip: 'La Liebfrauenkirche está pegada a la catedral y es una de las primeras construcciones góticas de Alemania.',
     nombra: ['b:wd-Q152339', 'b:wd-Q897212', 'b:wd-Q5920', 'b:wd-Q530208', 'b:wd-Q686773'],
     hechos: [
@@ -27,7 +27,7 @@ export default [
     wiki: 'Barbara Baths',
     anclas: ['b:wd-Q807733', 'b:wd-Q463748', 'b:wd-Q885326'],
     desde: 'Barbarathermen', hasta: 'Landesmuseum',
-    desc: 'El paseo sale de las ruinas de las Barbarathermen, las termas romanas, pasa por la casa donde nació Karl Marx, hoy convertida en museo, y termina en el Rheinisches Landesmuseum, el museo arqueológico.',
+    desc: 'Entre las ruinas de las Barbarathermen, las termas romanas, y el Rheinisches Landesmuseum, el museo arqueológico, el paseo pasa por la casa donde nació Karl Marx, hoy convertida en museo.',
     tip: 'En la casa de Karl Marx hay un museo sobre Marx y el marxismo, en el lugar donde nació, en 1818.',
     nombra: ['b:wd-Q807733', 'b:wd-Q463748', 'b:wd-Q885326'],
     hechos: [

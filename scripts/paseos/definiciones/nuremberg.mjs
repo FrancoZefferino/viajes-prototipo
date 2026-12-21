@@ -11,7 +11,7 @@ export default [
     wiki: 'Nuremberg Castle',
     anclas: ['b:wd-Q2557138', 'b:wd-Q707357', 'b:wd-Q1589543', 'b:wd-Q707396'],
     desde: 'Weißer Turm', hasta: 'Kaiserburg',
-    desc: 'El paseo sale de la Weißer Turm, una de las torres de la antigua muralla, pasa por la Lorenzkirche, en el sur del casco antiguo, sigue hasta el Hauptmarkt, la plaza del mercado, con la Frauenkirche, y termina en la Kaiserburg, el castillo imperial.',
+    desc: 'Entre la Weißer Turm, una de las torres de la antigua muralla, y la Kaiserburg, el castillo imperial, el paseo pasa por la Lorenzkirche, en el sur del casco antiguo, y por el Hauptmarkt, la plaza del mercado, con la Frauenkirche.',
     tip: 'La Lorenzkirche es el centro del sur del casco antiguo; la Sebalduskirche, en cambio, es el centro del norte.',
     nombra: ['b:wd-Q2557138', 'b:wd-Q707357', 'b:wd-Q1589543', 'b:wd-Q695069', 'b:wd-Q707396', 'b:wd-Q368576'],
     hechos: [

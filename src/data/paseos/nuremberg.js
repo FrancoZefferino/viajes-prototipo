@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Nuremberg_Castle",
     km: 1.58,
     visit: 40,
-    desc: "El paseo sale de la Weißer Turm, una de las torres de la antigua muralla, pasa por la Lorenzkirche, en el sur del casco antiguo, sigue hasta el Hauptmarkt, la plaza del mercado, con la Frauenkirche, y termina en la Kaiserburg, el castillo imperial.",
+    desc: "Entre la Weißer Turm, una de las torres de la antigua muralla, y la Kaiserburg, el castillo imperial, el paseo pasa por la Lorenzkirche, en el sur del casco antiguo, y por el Hauptmarkt, la plaza del mercado, con la Frauenkirche.",
     tip: "La Lorenzkirche es el centro del sur del casco antiguo; la Sebalduskirche, en cambio, es el centro del norte.",
     desde: "Weißer Turm",
     hasta: "Kaiserburg",

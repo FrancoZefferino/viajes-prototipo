@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Würzburg_Residence",
     km: 0.99,
     visit: 25,
-    desc: "El paseo sale del puente viejo sobre el Meno, con la fortaleza de Marienberg a la vista, cruza el centro hasta la catedral de San Kilian, el Dom, y termina en la Residenz, el palacio barroco de los príncipes-obispos.",
+    desc: "Entre el puente viejo sobre el Meno, con la fortaleza de Marienberg a la vista, y la Residenz, el palacio barroco de los príncipes-obispos, el paseo pasa por el centro y por la catedral de San Kilian, el Dom.",
     tip: "Desde el puente viejo se ven muy bien el río y la fortaleza, en lo alto de la colina.",
     desde: "Puente viejo del Meno",
     hasta: "Residenz",

@@ -11,8 +11,8 @@ export default [
     wiki: 'Frauenkirche, Dresden',
     anclas: ['b:wd-Q301607', 'b:wd-Q157229', 'b:wd-Q127097'],
     desde: 'Kreuzkirche', hasta: 'Semperoper',
-    desc: 'El paseo sale de la Kreuzkirche, junto al Altmarkt, llega a la Frauenkirche, reconstruida después de la guerra, sigue por el casco antiguo junto a la Hofkirche y al Residenzschloss, y termina en la Semperoper, la ópera de Dresde.',
-    tip: 'La Frauenkirche, reconstruida y terminada en 2005, es el monumento más famoso de Dresde.',
+    desc: 'Entre la Kreuzkirche, junto al Altmarkt, y la Semperoper, la ópera de Dresde, el paseo pasa por la Frauenkirche, reconstruida tras la guerra, y por el casco antiguo, junto a la Hofkirche y al Residenzschloss.',
+    tip: 'La Frauenkirche, destruida en la guerra, terminó de reconstruirse en 2005.',
     nombra: ['b:wd-Q301607', 'b:wd-Q21161975', 'b:wd-Q157229', 'b:wd-Q666935', 'b:wd-Q167314', 'b:wd-Q127097'],
     hechos: [
       { dato: 'La Frauenkirche original quedó completamente destruida en la Segunda Guerra Mundial; se reconstruyó y su reconstrucción terminó en 2005', fuente: 'wikivoyage:en:Dresden' },

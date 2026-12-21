@@ -10,7 +10,7 @@ export default [
     wiki: 'Freiburg Minster',
     anclas: ['b:wd-Q2252613', 'b:wd-Q250212', 'b:wd-Q328965', 'b:wd-Q329255'],
     desde: 'Schwabentor', hasta: 'Colombischlössle',
-    desc: 'El paseo sale de la Schwabentor, una de las dos puertas que quedan de la antigua muralla, atraviesa el casco antiguo hasta el Münster y su plaza, sigue hasta la Martinstor, la otra puerta de la ciudad, y termina en el Colombischlössle, el palacete que hoy es museo arqueológico.',
+    desc: 'Entre la Schwabentor, una de las dos puertas que quedan de la antigua muralla, y el Colombischlössle, el palacete que hoy es museo arqueológico, el paseo pasa por el casco antiguo, el Münster y su plaza, y la Martinstor, la otra puerta de la ciudad.',
     tip: 'Por las calles del centro corren los Bächle, pequeños canales; la tradición dice que quien pisa uno por accidente se casará con alguien de Friburgo.',
     nombra: ['b:wd-Q2252613', 'b:wd-Q250212', 'b:wd-Q328965', 'b:wd-Q329255'],
     hechos: [

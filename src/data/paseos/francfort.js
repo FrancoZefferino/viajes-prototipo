@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Frankfurt_Cathedral",
     km: 1.37,
     visit: 35,
-    desc: "El paseo sale de la catedral de Fráncfort, en el corazón del casco antiguo, pasa junto a la Alte Nikolaikirche, cruza el Meno por el Eiserner Steg y sigue por la orilla sur, la de los museos, hasta el Museo Städel.",
+    desc: "Entre la catedral de Fráncfort, en el corazón del casco antiguo, y el Museo Städel, el paseo pasa junto a la Alte Nikolaikirche, por el puente Eiserner Steg, sobre el Meno, y por la orilla sur, con museos junto al río.",
     tip: "En la orilla sur del Meno está buena parte del Museumsufer, la hilera de museos junto al río.",
     desde: "Catedral de Fráncfort",
     hasta: "Museo Städel",
