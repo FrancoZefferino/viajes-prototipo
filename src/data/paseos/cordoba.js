@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Mosque–Cathedral_of_Córdoba",
     km: 1.15,
     visit: 30,
-    desc: "Del río a la Mezquita-Catedral y de ahí hacia el oeste por la judería: la Torre de la Calahorra, el Puente Romano, la Puerta del Puente, la Mezquita, la capilla de San Bartolomé, la sinagoga y la Puerta de Almodóvar.",
+    desc: "Entre el río y la judería: la Torre de la Calahorra, el Puente Romano, la Puerta del Puente, la Mezquita-Catedral, la capilla de San Bartolomé, la sinagoga y la Puerta de Almodóvar.",
     tip: "El Patio de los Naranjos de la Mezquita se puede recorrer como un parque público, sin pasar por la entrada al interior.",
     desde: "Torre de la Calahorra",
     hasta: "Puerta de Almodóvar",

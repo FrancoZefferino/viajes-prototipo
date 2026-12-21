@@ -10,7 +10,7 @@ export default [
     wiki: 'Girona Cathedral',
     anclas: ['b:wd-Q19368166', 'b:wd-Q81217311', 'b:wd-Q11910916', 'osm:w61946027', 'b:wd-Q8245078', 'b:wd-Q932383'],
     desde: 'Plaza del Vino', hasta: 'Monasterio de Sant Pere de Galligants',
-    desc: 'Del casco antiguo hacia el norte: la plaza del Vino, la plaza dels Raïms y la judería, hasta la Catedral, los Baños Árabes y el monasterio de Sant Pere de Galligants.',
+    desc: 'Entre la plaza del Vino y el monasterio de Sant Pere de Galligants, por el casco antiguo: la plaza dels Raïms, la judería, la Catedral y los Baños Árabes.',
     tip: 'La entrada principal de la Catedral es por una larga y ancha escalinata; quien quiera evitarla puede acercarse por las calles laterales.',
     nombra: ['b:wd-Q19368166', 'b:wd-Q81217311', 'b:wd-Q11910916', 'b:wd-Q2261322', 'b:wd-Q8245078', 'b:wd-Q932383'],
     hechos: [
@@ -28,7 +28,7 @@ export default [
     wiki: 'Cinema Museum (Girona)',
     anclas: ['b:wd-Q5120741', 'osm:w61946755', 'b:wd-Q18354833', 'b:wd-Q9007068'],
     desde: 'Museo del Cine', hasta: 'Basílica de San Félix',
-    desc: 'Una caminata junto al río Onyar: del Museo del Cine al puente de las Peixateries Velles, el de Eiffel, y a la pasarela de Sant Feliu, para terminar en la Basílica de San Félix.',
+    desc: 'Una caminata junto al río Onyar, entre el Museo del Cine y la Basílica de San Félix, con el puente de las Peixateries Velles, el de Eiffel, y la pasarela de Sant Feliu en el camino.',
     tip: 'El puente de las Peixateries Velles da una buena vista de las casas apiñadas sobre el río.',
     nombra: ['b:wd-Q5120741', 'osm:w61946755', 'b:wd-Q18354833', 'b:wd-Q9007068'],
     hechos: [

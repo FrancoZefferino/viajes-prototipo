@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Puig_des_Molins",
     km: 1.29,
     visit: 40,
-    desc: "Se parte de la necrópolis del Puig des Molins, en el oeste de la ciudad, y se sigue por el Passeig de Vara de Rey hasta el Monumento a los Corsarios, para terminar en el Museu Casa Broner, un edificio modernista.",
+    desc: "Entre la necrópolis del Puig des Molins, en el oeste de la ciudad, y el Museu Casa Broner, un edificio modernista, por el Passeig de Vara de Rey y el Monumento a los Corsarios.",
     tip: "La Casa Broner es un edificio modernista, antigua casa del arquitecto Erwin Broner.",
     desde: "Necrópolis del Puig des Molins",
     hasta: "Museu Casa Broner",

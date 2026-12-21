@@ -602,6 +602,11 @@ Londres 8, Madrid 6, Barcelona 6, Berlín 6, Praga 5, Viena 5, Lisboa 5 y Múnic
     En la v58.23 la revisión independiente encontró uno falso («Gálata e İstiklal» decía que bajaba por la calle Galip Dede, que en
     realidad sube desde la torre hacia Tünel): se escribe «sigue por…» y se deja la pendiente afuera. Por lo mismo, en «Eminönü y el
     Gran Bazar» el «sube» pasó a «toma»: el planificador puede dar vuelta el paseo y el texto tiene que valer en los dos sentidos.
+    En la v58.26 la revisión independiente encontró otros 12 `desc` de España con el mismo problema: cuatro con un rumbo («hacia el oeste»,
+    «hacia el norte», «hacia el este») y ocho con un orden de llegada («se parte de…», «luego vienen…», «para terminar en…», «y, al final,…»). Se
+    reescribieron como «Entre X y Y, por…», que vale en los dos sentidos. El generador no lo controla: antes de pedir la revisión se buscan con
+    `grep -n -i -E "hacia el (norte|sur|este|oeste)|se parte|se arranca|se empieza|para terminar|luego|vienen|al final" scripts/paseos/definiciones/<ciudad>.mjs`.
+    Tampoco entran en un `hecho` los datos que la fuente trae mal (una fecha o un siglo que se sabe errónea): se saca el dato o se deja sin la fecha.
 17. **`nombra` solo con lugares que el texto nombra.** Si un lugar se controla pero el `desc` no lo menciona, se saca de `nombra`
     (en la v58.23 salieron la Cisterna Basílica, Galatasaray Müzesi, Renkli Merdivenler, la Fuente de Ahmet III y la iglesia de San
     Antonio de Padua).
@@ -631,6 +636,8 @@ Ninguna es necesaria para seguir sumando ciudades. Cada una se propone en un inf
 4. Que el planificador respete `dir: 'rec'` (toca el motor: nivel 2).
 5. Sacar también los paseos `deSiempre` de la búsqueda cuando no se piden (cambia cómo arman París y Roma en tiempo, no en resultado).
 6. Un control automático del hecho contra su fuente cuando la fuente es una etiqueta de OpenStreetMap o un artículo bajado.
+7. Un control automático en el `desc` de los rumbos («hacia el oeste») y de los órdenes de llegada («se parte de…», «luego vienen…», «para
+   terminar en…», «al final»), como el que ya hay en el `tip` (3.5 y 10.16). Cambia las reglas de texto: necesita el OK de Franco.
 
 ## 13. Estado al cierre de la v58.26
 

@@ -11,7 +11,7 @@ export default [
     wiki: 'Santiago de Compostela Cathedral',
     anclas: ['b:wd-Q155443', 'b:wd-Q7638209', 'b:wd-Q31281632', 'b:wd-Q12398104', 'b:wd-Q18464845'],
     desde: 'Hostal dos Reis Católicos', hasta: 'Iglesia de la Compañía',
-    desc: 'Del Hostal dos Reis Católicos a la plaza del Obradoiro y la Catedral, por Praterías hasta la plaza de la Quintana, y de ahí a la iglesia de la Compañía.',
+    desc: 'Del Hostal dos Reis Católicos a la plaza del Obradoiro y la Catedral, por Praterías y su fuente de los Caballos hasta la plaza de la Quintana, y de ahí a la iglesia de la Compañía.',
     tip: 'Praterías ofrece una buena vista de la Catedral; las bocas de su fuente son caballos.',
     nombra: ['b:wd-Q155443', 'b:wd-Q7638209', 'b:wd-Q205136', 'b:wd-Q31281632', 'b:wd-Q12398104', 'b:wd-Q18464845'],
     hechos: [

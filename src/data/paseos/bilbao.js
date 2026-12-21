@@ -24,7 +24,7 @@ export const PASEOS = [
     wiki: "Guggenheim_Museum_Bilbao",
     km: 2.61,
     visit: 70,
-    desc: "Por la orilla de la ría: del Museo Marítimo Ría de Bilbao y el Palacio Euskalduna al Museo Guggenheim, con el perro Puppy de Jeff Koons, y por el Zubizuri, el puente blanco de Calatrava, hasta el Ayuntamiento.",
+    desc: "Por la orilla de la ría: del Museo Marítimo Ría de Bilbao y el Palacio Euskalduna al Museo Guggenheim, con el perro Puppy de Jeff Koons, y por el Zubizuri, el puente blanco de Calatrava, hasta el Ayuntamiento y el puente que lleva su nombre.",
     tip: "El Zubizuri resbala cuando está mojado: conviene cruzarlo con cuidado.",
     desde: "Museo Marítimo",
     hasta: "Puente del Ayuntamiento",

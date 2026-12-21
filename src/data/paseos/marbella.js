@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Plaza_de_los_Naranjos",
     km: 0.9,
     visit: 25,
-    desc: "Desde la Avenida del Mar, la calle peatonal con las esculturas de Dalí, se sigue por el parque de la Alameda hasta la Plaza de los Naranjos, en el corazón del casco antiguo. Después vienen la iglesia de la Encarnación, el Museo del Grabado y los restos de las murallas.",
+    desc: "Entre la Avenida del Mar, la calle peatonal con las esculturas de Dalí, y los restos de las murallas del casco antiguo: el parque de la Alameda, la Plaza de los Naranjos, la iglesia de la Encarnación y el Museo del Grabado.",
     tip: "Las esculturas de Dalí están a lo largo de la Avenida del Mar; la Plaza de los Naranjos es el lugar más animado para parar a comer o tomar algo.",
     desde: "Avenida del Mar",
     hasta: "Murallas de Marbella",

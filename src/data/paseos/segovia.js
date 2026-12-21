@@ -11,7 +11,7 @@ export const PASEOS = [
     km: 1.55,
     visit: 45,
     desc: "Del Acueducto romano y la plaza del Azoguejo hacia el casco antiguo, con la iglesia de San Martín y la Catedral, hasta el Alcázar, en el extremo oeste del peñasco.",
-    tip: "No se puede caminar sobre el Acueducto: se lo ve desde abajo, desde la plaza del Azoguejo.",
+    tip: "No se puede caminar sobre el Acueducto: el mejor mirador está en lo alto de la escalera de entrada al casco antiguo, en el Postigo del Consuelo.",
     desde: "Acueducto de Segovia",
     hasta: "Real Alcázar de Segovia",
     fuentes: ["Wikivoyage"],

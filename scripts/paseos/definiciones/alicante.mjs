@@ -11,7 +11,7 @@ export default [
     wiki: 'Basilica of Santa Maria, Alicante',
     anclas: ['osm:w22737059@0', 'osm:w1360123597@0.886', 'b:wd-Q2942405', 'osm:w418977265', 'b:wd-Q3395771'],
     desde: 'Explanada de España', hasta: 'Basílica de Santa María',
-    desc: 'Un tramo de la Explanada de España, el paseo junto al puerto, y después el casco antiguo: la Concatedral de San Nicolás, la plaza del Ayuntamiento y, al final, la Basílica de Santa María, con el museo de arte contemporáneo al lado y el palacio Gravina muy cerca.',
+    desc: 'Entre un tramo de la Explanada de España, el paseo junto al puerto, y la Basílica de Santa María, por el casco antiguo: la Concatedral de San Nicolás y la plaza del Ayuntamiento, con el museo de arte contemporáneo al lado de la Basílica y el palacio Gravina muy cerca.',
     tip: 'La Basílica, el museo de arte contemporáneo y el palacio Gravina quedan muy juntos, en el corazón del casco antiguo: conviene dejar tiempo para entrar a alguno.',
     nombra: ['osm:w1360123597@0.886', 'b:wd-Q2942405', 'osm:w418977265', 'b:wd-Q3395771', 'b:wd-Q4725678', 'b:wd-Q3821731'],
     hechos: [

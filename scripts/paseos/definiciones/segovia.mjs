@@ -11,7 +11,7 @@ export default [
     anclas: ['b:wd-Q244947', 'b:wd-Q16620289', 'b:wd-Q5910761', 'b:wd-Q1499912', 'b:wd-Q557337'],
     desde: 'Acueducto de Segovia', hasta: 'Real Alcázar de Segovia',
     desc: 'Del Acueducto romano y la plaza del Azoguejo hacia el casco antiguo, con la iglesia de San Martín y la Catedral, hasta el Alcázar, en el extremo oeste del peñasco.',
-    tip: 'No se puede caminar sobre el Acueducto: se lo ve desde abajo, desde la plaza del Azoguejo.',
+    tip: 'No se puede caminar sobre el Acueducto: el mejor mirador está en lo alto de la escalera de entrada al casco antiguo, en el Postigo del Consuelo.',
     nombra: ['b:wd-Q244947', 'b:wd-Q16620289', 'b:wd-Q5910761', 'b:wd-Q1499912', 'b:wd-Q557337'],
     hechos: [
       { dato: 'El Acueducto se construyó hacia el año 100 d. C. para abastecer el fuerte y asentamiento romano; trae el agua del río Frío, desde las montañas del sur, y salta el valle por encima de la plaza del Azoguejo', fuente: 'wikivoyage:en:Segovia' },

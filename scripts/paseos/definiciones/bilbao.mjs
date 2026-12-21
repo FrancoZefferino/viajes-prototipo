@@ -14,7 +14,7 @@ export default [
     tip: 'El Casco Viejo es peatonal y se recorre mejor sin apuro: entre calle y calle hay bares de pintxos para parar.',
     nombra: ['b:wd-Q9007238', 'b:wd-Q7203631', 'b:wd-Q3303976', 'b:wd-Q2350964', 'b:wd-Q8228909', 'b:wd-Q3750901', 'b:wd-Q3751925'],
     hechos: [
-      { dato: 'La iglesia de San Nicolás, terminada en el siglo XIX, está dedicada al santo patrono de los marineros y es uno de los mejores ejemplos de arquitectura barroca de Vizcaya', fuente: 'wikivoyage:en:Bilbao' },
+      { dato: 'La iglesia de San Nicolás está dedicada al santo patrono de los marineros y es uno de los mejores ejemplos de arquitectura barroca de Vizcaya', fuente: 'wikivoyage:en:Bilbao' },
       { dato: 'La Plaza Nueva se empezó el 31 de diciembre de 1829 y se terminó exactamente veinte años después; fue sede de la Diputación de Vizcaya hasta 1900', fuente: 'wikivoyage:en:Bilbao' },
       { dato: 'La catedral de Santiago es gótica, del siglo XIV; su torre y su fachada neogóticas son del siglo XIX, y en la plaza de Santiago hay una fuente de la época de Carlos III', fuente: 'wikivoyage:en:Bilbao' },
       { dato: 'El Mercado de la Ribera es uno de los mercados cubiertos más grandes de Europa; se construyó en 1929 donde estaba el antiguo mercado de la calle Ribera', fuente: 'wikivoyage:en:Bilbao' },
@@ -28,7 +28,7 @@ export default [
     wiki: 'Guggenheim Museum Bilbao',
     anclas: ['b:wd-Q3042272', 'b:wd-Q179199', 'b:wd-Q227583', 'b:wd-Q3397318'],
     desde: 'Museo Marítimo', hasta: 'Puente del Ayuntamiento',
-    desc: 'Por la orilla de la ría: del Museo Marítimo Ría de Bilbao y el Palacio Euskalduna al Museo Guggenheim, con el perro Puppy de Jeff Koons, y por el Zubizuri, el puente blanco de Calatrava, hasta el Ayuntamiento.',
+    desc: 'Por la orilla de la ría: del Museo Marítimo Ría de Bilbao y el Palacio Euskalduna al Museo Guggenheim, con el perro Puppy de Jeff Koons, y por el Zubizuri, el puente blanco de Calatrava, hasta el Ayuntamiento y el puente que lleva su nombre.',
     tip: 'El Zubizuri resbala cuando está mojado: conviene cruzarlo con cuidado.',
     nombra: ['b:wd-Q3042272', 'b:wd-Q1783240', 'b:wd-Q179199', 'b:wd-Q227583', 'b:wd-Q3397318'],
     hechos: [

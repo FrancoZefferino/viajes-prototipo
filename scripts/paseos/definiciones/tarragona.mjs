@@ -11,7 +11,7 @@ export default [
     wiki: 'Tarragona Amphitheatre',
     anclas: ['b:wd-osmn1512085710', 'b:wd-Q2746482', 'b:wd-Q2629538', 'osm:w713932217@0.162'],
     desde: 'Balcó del Mediterrani', hasta: 'Catedral de Tarragona',
-    desc: 'Se parte del Balcó del Mediterrani, el mirador al final de la Rambla, y se sigue hasta el anfiteatro romano, que mira al mar; después viene el circo romano y, por las calles de la ciudad vieja, la catedral.',
+    desc: 'Entre el Balcó del Mediterrani, el mirador al final de la Rambla, y la catedral, por las calles de la ciudad vieja: el anfiteatro romano, que mira al mar, y el circo romano.',
     tip: 'El anfiteatro queda junto al mar, muy cerca del Balcó; en el circo se pueden recorrer algunos pasadizos y bóvedas del subsuelo.',
     nombra: ['b:wd-osmn1512085710', 'b:wd-Q2746482', 'b:wd-Q2629538', 'b:wd-Q974716'],
     hechos: [
@@ -28,7 +28,7 @@ export default [
     wiki: 'Tarragona Cathedral',
     anclas: ['osm:n9872339930', 'b:wd-osmw106474109', 'b:wd-osmw78239217', 'osm:w713932217@0.162', 'b:wd-Q4895510'],
     desde: 'Portal del Roser', hasta: 'Portal de Sant Antoni',
-    desc: 'Se arranca en el Portal del Roser, la puerta noroeste de la ciudad vieja, y se cruza el casco antiguo por la Casa Castellarnau y la plaza de la catedral hasta el Portal de Sant Antoni, donde queda la Casa Canals. Fuera del Portal del Roser empieza el Passeig Arqueològic, el sendero sobre las murallas, que este recorrido no incluye.',
+    desc: 'Entre el Portal del Roser, la puerta noroeste de la ciudad vieja, y el Portal de Sant Antoni, por el casco antiguo: la Casa Castellarnau, el Museu d\'Art Modern, la plaza de la catedral y, junto al portal, la Casa Canals. Fuera del Portal del Roser empieza el Passeig Arqueològic, el sendero sobre las murallas, que este recorrido no incluye.',
     tip: 'La Casa Canals, junto al Portal de Sant Antoni, es una mansión decorada al estilo recargado del siglo XIX.',
     nombra: ['osm:n9872339930', 'osm:w1073495452@0', 'b:wd-osmw106474109', 'b:wd-osmw78239217', 'b:wd-Q974716', 'b:wd-osmw106474111', 'b:wd-Q4895510'],
     hechos: [

@@ -10,7 +10,7 @@ export default [
     wiki: 'Mosque–Cathedral of Córdoba',
     anclas: ['b:wd-Q97625199', 'b:wd-Q2643179', 'b:wd-Q9064500'],
     desde: 'Torre de la Calahorra', hasta: 'Puerta de Almodóvar',
-    desc: 'Del río a la Mezquita-Catedral y de ahí hacia el oeste por la judería: la Torre de la Calahorra, el Puente Romano, la Puerta del Puente, la Mezquita, la capilla de San Bartolomé, la sinagoga y la Puerta de Almodóvar.',
+    desc: 'Entre el río y la judería: la Torre de la Calahorra, el Puente Romano, la Puerta del Puente, la Mezquita-Catedral, la capilla de San Bartolomé, la sinagoga y la Puerta de Almodóvar.',
     tip: 'El Patio de los Naranjos de la Mezquita se puede recorrer como un parque público, sin pasar por la entrada al interior.',
     nombra: ['b:wd-Q97625199', 'b:wd-Q97625652', 'b:wd-Q1105932', 'b:wd-Q33200', 'b:wd-Q97623655', 'b:wd-Q2643179', 'b:wd-Q9064500'],
     hechos: [

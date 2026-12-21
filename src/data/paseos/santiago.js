@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Santiago_de_Compostela_Cathedral",
     km: 0.98,
     visit: 25,
-    desc: "Del Hostal dos Reis Católicos a la plaza del Obradoiro y la Catedral, por Praterías hasta la plaza de la Quintana, y de ahí a la iglesia de la Compañía.",
+    desc: "Del Hostal dos Reis Católicos a la plaza del Obradoiro y la Catedral, por Praterías y su fuente de los Caballos hasta la plaza de la Quintana, y de ahí a la iglesia de la Compañía.",
     tip: "Praterías ofrece una buena vista de la Catedral; las bocas de su fuente son caballos.",
     desde: "Hostal dos Reis Católicos",
     hasta: "Iglesia de la Compañía",

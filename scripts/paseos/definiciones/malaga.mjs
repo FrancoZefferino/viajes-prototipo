@@ -11,7 +11,7 @@ export default [
     wiki: 'Málaga Cathedral',
     anclas: ['b:wd-Q5043601', 'b:wd-Q9060974', 'b:wd-Q1368396', 'b:wd-Q3849447'],
     desde: 'Museo Carmen Thyssen', hasta: 'Teatro Romano',
-    desc: 'Del Museo Carmen Thyssen a la Plaza de la Constitución y la Catedral, en pleno centro. Sigue el Museo Picasso Málaga y, para terminar, el Teatro Romano, al pie de la Alcazaba, la fortaleza morisca de la colina.',
+    desc: 'Entre el Museo Carmen Thyssen y el Teatro Romano, al pie de la Alcazaba, la fortaleza morisca de la colina: la Plaza de la Constitución y la Catedral, en pleno centro, y el Museo Picasso Málaga.',
     tip: 'Es un paseo para ir de museo en museo; el Teatro Romano se ve desde el mirador de la plaza, sin entrar.',
     nombra: ['b:wd-Q5043601', 'b:wd-Q9060974', 'b:wd-Q1582758', 'b:wd-Q1368396', 'b:wd-Q3849447', 'b:wd-Q3127243'],
     hechos: [
@@ -30,7 +30,7 @@ export default [
     anclas: ['b:wd-Q4155876', 'wd:Q16545730', 'b:wd-Q6078811'],
     desde: 'Palacio de la Aduana', hasta: 'Playa de La Malagueta',
     desc: 'Del Palacio de la Aduana, donde está el Museo de Málaga, por el Paseo del Parque hasta el puerto, con el Centre Pompidou de Muelle Uno, y de ahí a la playa de La Malagueta, la más cercana al centro.',
-    tip: 'El Muelle Uno tiene bares y restaurantes frente al puerto; los fines de semana suele haber conciertos y puestos de mercado.',
+    tip: 'El Muelle Uno tiene bares y restaurantes frente al puerto; a veces hay conciertos y puestos de mercado.',
     nombra: ['b:wd-Q4155876', 'wd:Q16545730', 'b:wd-Q6078811'],
     hechos: [
       { dato: 'El Centre Pompidou Málaga muestra obras de la colección del Centre Pompidou de París; está justo al norte de Muelle Uno, en la zona del puerto', fuente: 'wikivoyage:en:Málaga' },
