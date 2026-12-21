@@ -328,7 +328,8 @@ if (!D.__falta && hay('overpassPaseos') && hay('rutasPendientes')) {
     'granada', 'valencia', 'sansebastian', 'malaga', 'palma', 'toledo', 'cordoba', 'bilbao', 'segovia', 'salamanca', 'girona', 'santiago', 'ronda', 'cadiz', 'alicante', 'marbella', 'zaragoza', 'tarragona', 'ibiza',
     'niza', 'estrasburgo', 'lyon', 'burdeos', 'marsella', 'cannes', 'annecy', 'colmar', 'avinon', 'toulouse', 'carcasona', 'aixenprovence', 'antibes', 'saintmalo', 'montsaintmichel', 'ruan', 'nantes', 'lille', 'montpellier',
     'hamburgo', 'colonia', 'nuremberg', 'heidelberg', 'dresde', 'francfort', 'dusseldorf', 'stuttgart', 'bremen', 'leipzig', 'rothenburg', 'lubeck', 'potsdam', 'friburgo', 'bamberg', 'ratisbona', 'wurzburgo', 'aquisgran', 'treveris', 'badenbaden',
-    'zurich', 'lucerna', 'interlaken', 'ginebra', 'zermatt', 'berna', 'basilea', 'grindelwald', 'lauterbrunnen', 'montreux', 'lausana', 'lugano', 'stmoritz'].every(c => D.WV_TITULOS[c] && D.WV_TITULOS[c].es.length >= 1 && D.WV_TITULOS[c].en.length >= 1), 'WV_TITULOS: las 116 ciudades tienen su artículo en español y en inglés');
+    'zurich', 'lucerna', 'interlaken', 'ginebra', 'zermatt', 'berna', 'basilea', 'grindelwald', 'lauterbrunnen', 'montreux', 'lausana', 'lugano', 'stmoritz',
+    'roterdam', 'lahaya', 'utrecht', 'delft', 'giethoorn'].every(c => D.WV_TITULOS[c] && D.WV_TITULOS[c].es.length >= 1 && D.WV_TITULOS[c].en.length >= 1), 'WV_TITULOS: las 121 ciudades tienen su artículo en español y en inglés');
   t(['paris', 'roma'].every(c => D.WV_TITULOS[c] && D.WV_TITULOS[c].es.length === 1 && D.WV_TITULOS[c].en.length >= 9 && D.WV_TITULOS[c].en.every(x => x === D.WV_TITULOS[c].en[0] || x.startsWith(D.WV_TITULOS[c].en[0] + '/'))),
     'WV_TITULOS (v58.22): París y Roma piden el artículo de la ciudad y los de los distritos por donde van sus paseos');
 

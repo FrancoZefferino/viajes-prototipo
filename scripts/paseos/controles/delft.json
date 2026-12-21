@@ -1,0 +1,483 @@
+{
+ "ciudad": "delft",
+ "paseos": {
+  "w-delft-nieuwe-kerk-oude-kerk-armamentarium": {
+   "anclas": [
+    {
+     "ref": "osm:w125227116@0.5",
+     "nombre": "Markt",
+     "lat": 52.01223,
+     "lng": 4.360034,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w125227153@0.5",
+     "nombre": "Voldersgracht",
+     "lat": 52.012011,
+     "lng": 4.358634,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w7538804@0.5",
+     "nombre": "Papenstraat",
+     "lat": 52.012369,
+     "lng": 4.357872,
+     "distM": 1.5
+    },
+    {
+     "ref": "osm:w4310412@0.81",
+     "nombre": "Heilige Geestkerkhof",
+     "lat": 52.012402,
+     "lng": 4.356206,
+     "distM": 2
+    },
+    {
+     "ref": "osm:w452470065@0.284",
+     "nombre": "Oude Delft",
+     "lat": 52.011854,
+     "lng": 4.355615,
+     "distM": 1.6
+    },
+    {
+     "ref": "osm:w143470403@0.515",
+     "nombre": "Oude Delft",
+     "lat": 52.010599,
+     "lng": 4.356647,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w459826100@0.5",
+     "nombre": "Oude Delft",
+     "lat": 52.008799,
+     "lng": 4.358102,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w668071191@0.377",
+     "nombre": "Oude Delft",
+     "lat": 52.00691,
+     "lng": 4.359513,
+     "distM": 2.1
+    },
+    {
+     "ref": "osm:w668071191@0.665",
+     "nombre": "Oude Delft",
+     "lat": 52.006431,
+     "lng": 4.359976,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q678611",
+     "nombre": "Nieuwe Kerk",
+     "lat": 52.01214,
+     "lng": 4.36019,
+     "distM": 14.8
+    },
+    {
+     "ref": "b:wd-Q7921517",
+     "nombre": "Vermeer Centrum Delft",
+     "lat": 52.01222,
+     "lng": 4.35944,
+     "distM": 3.5
+    },
+    {
+     "ref": "b:wd-Q612065",
+     "nombre": "Oude Kerk",
+     "lat": 52.0125,
+     "lng": 4.35528,
+     "distM": 38.4
+    },
+    {
+     "ref": "b:wd-Q2933133",
+     "nombre": "Capilla de San Hipólito",
+     "lat": 52.01111,
+     "lng": 4.35639,
+     "distM": 11.3
+    },
+    {
+     "ref": "wd:Q1814625",
+     "nombre": "Gemeenlandshuis Delfland",
+     "lat": 52.01194,
+     "lng": 4.35528,
+     "distM": 14.5
+    },
+    {
+     "ref": "osm:r3404943",
+     "nombre": "Armamentarium",
+     "lat": 52.00687,
+     "lng": 4.360042,
+     "distM": 27.4
+    },
+    {
+     "ref": "osm:w452470065",
+     "nombre": "Oude Delft",
+     "lat": 52.01164,
+     "lng": 4.355799,
+     "distM": 2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Oude Delft es el canal más antiguo de Delft",
+     "fuente": "wikivoyage:en:Delft"
+    },
+    {
+     "dato": "En la Oude Kerk está enterrado Johannes Vermeer",
+     "fuente": "wikivoyage:en:Delft"
+    },
+    {
+     "dato": "La torre de la Oude Kerk está inclinada sobre el canal Oude Delft; su parte alta se construyó con una contracurva para compensar la inclinación",
+     "fuente": "wikivoyage:en:Delft"
+    },
+    {
+     "dato": "El Armamentarium es el antiguo arsenal, situado en una bifurcación de canales",
+     "fuente": "wikivoyage:en:Delft"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.139,
+    "puntos": 9,
+    "resumen": 7,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 641,
+    "anclas": [
+     {
+      "ref": "osm:w125227116@0.5",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w125227153@0.5",
+      "distM": 0,
+      "km": 0.127
+     },
+     {
+      "ref": "osm:w7538804@0.5",
+      "distM": 1.5,
+      "km": 0.214
+     },
+     {
+      "ref": "osm:w4310412@0.81",
+      "distM": 2,
+      "km": 0.368
+     },
+     {
+      "ref": "osm:w452470065@0.284",
+      "distM": 1.6,
+      "km": 0.468
+     },
+     {
+      "ref": "osm:w143470403@0.515",
+      "distM": 1.2,
+      "km": 0.624
+     },
+     {
+      "ref": "osm:w459826100@0.5",
+      "distM": 0.4,
+      "km": 0.847
+     },
+     {
+      "ref": "osm:w668071191@0.377",
+      "distM": 2.1,
+      "km": 1.077
+     },
+     {
+      "ref": "osm:w668071191@0.665",
+      "distM": 0.2,
+      "km": 1.139
+     }
+    ],
+    "sepMaxKm": 0.23,
+    "rodeo": 1.029,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q678611",
+      "nombre": "Nieuwe Kerk",
+      "distM": 14.8
+     },
+     {
+      "ref": "b:wd-Q7921517",
+      "nombre": "Vermeer Centrum Delft",
+      "distM": 3.5
+     },
+     {
+      "ref": "b:wd-Q612065",
+      "nombre": "Oude Kerk",
+      "distM": 38.4
+     },
+     {
+      "ref": "b:wd-Q2933133",
+      "nombre": "Capilla de San Hipólito",
+      "distM": 11.3
+     },
+     {
+      "ref": "wd:Q1814625",
+      "nombre": "Gemeenlandshuis Delfland",
+      "distM": 14.5
+     },
+     {
+      "ref": "osm:r3404943",
+      "nombre": "Armamentarium",
+      "distM": 27.4
+     },
+     {
+      "ref": "osm:w452470065",
+      "nombre": "Oude Delft",
+      "distM": 2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.005
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "6f3abb8ab806ba41e6437b67d75b2c51ecbc17426b5f72b717c5d38e64f5b3df",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/4.360034,52.01223;4.358634,52.012011;4.357872,52.012369;4.356206,52.012402;4.355615,52.011854;4.356647,52.010599;4.358102,52.008799;4.359513,52.00691;4.359976,52.006431?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:52:28.137Z",
+    "distanciaM": 1144.5
+   }
+  },
+  "w-delft-nieuwe-kerk-beestenmarkt-oostpoort": {
+   "anclas": [
+    {
+     "ref": "osm:w7538806@0.95",
+     "nombre": "Kerkstraat",
+     "lat": 52.012296,
+     "lng": 4.360203,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w1482108406@0.5",
+     "nombre": "Vrouwenregt",
+     "lat": 52.012688,
+     "lng": 4.361497,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w364538198@0.5",
+     "nombre": "Oude Langendijk",
+     "lat": 52.012351,
+     "lng": 4.361731,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w455100702@0.5",
+     "nombre": "Burgwal",
+     "lat": 52.01191,
+     "lng": 4.361838,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w7538774@0.5",
+     "nombre": "Beestenmarkt",
+     "lat": 52.011697,
+     "lng": 4.362782,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w7538854@0.5",
+     "nombre": "Molslaan",
+     "lat": 52.011511,
+     "lng": 4.364022,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w7538364@0.5",
+     "nombre": "Oosteinde",
+     "lat": 52.011394,
+     "lng": 4.365749,
+     "distM": 2.9
+    },
+    {
+     "ref": "osm:w143448586@0.5",
+     "nombre": "Oostpoort",
+     "lat": 52.010863,
+     "lng": 4.368315,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w364539778@0.2",
+     "nombre": "Oostpoort",
+     "lat": 52.010325,
+     "lng": 4.368839,
+     "distM": 0.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q678611",
+     "nombre": "Nieuwe Kerk",
+     "lat": 52.01214,
+     "lng": 4.36019,
+     "distM": 17.7
+    },
+    {
+     "ref": "osm:w1482108406",
+     "nombre": "Vrouwenregt",
+     "lat": 52.012688,
+     "lng": 4.361497,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w455100702",
+     "nombre": "Burgwal",
+     "lat": 52.01191,
+     "lng": 4.361838,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w227924235",
+     "nombre": "Maria van Jessekerk",
+     "lat": 52.0115295,
+     "lng": 4.3608529,
+     "distM": 67
+    },
+    {
+     "ref": "osm:w177029702",
+     "nombre": "Beestenmarkt",
+     "lat": 52.011466,
+     "lng": 4.362544,
+     "distM": 21.4
+    },
+    {
+     "ref": "b:wd-Q1675862",
+     "nombre": "Oostpoort",
+     "lat": 52.01117,
+     "lng": 4.36809,
+     "distM": 30
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Oostpoort es la única que se conserva de las cuatro puertas originales de la ciudad (\"of the four original gates the only surviving one\")",
+     "fuente": "wikivoyage:en:Delft"
+    },
+    {
+     "dato": "El Vrouwenregt es una calle pequeña detrás de la Nieuwe Kerk",
+     "fuente": "wikivoyage:en:Delft"
+    },
+    {
+     "dato": "La Maria van Jessekerk está en la Burgwal",
+     "fuente": "wikivoyage:en:Delft"
+    },
+    {
+     "dato": "El Beestenmarkt es una plaza arbolada con restaurantes, cafés y bares con terraza",
+     "fuente": "wikivoyage:en:Delft"
+    },
+    {
+     "dato": "La Oostpoort no aparece en el famoso cuadro de Vermeer, que muestra la Puerta Sur, aunque muchos turistas piensan que sí",
+     "fuente": "wikivoyage:en:Delft"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.91,
+    "puntos": 16,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 631,
+    "anclas": [
+     {
+      "ref": "osm:w7538806@0.95",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1482108406@0.5",
+      "distM": 0.3,
+      "km": 0.106
+     },
+     {
+      "ref": "osm:w364538198@0.5",
+      "distM": 0.1,
+      "km": 0.19
+     },
+     {
+      "ref": "osm:w455100702@0.5",
+      "distM": 0.1,
+      "km": 0.256
+     },
+     {
+      "ref": "osm:w7538774@0.5",
+      "distM": 0,
+      "km": 0.382
+     },
+     {
+      "ref": "osm:w7538854@0.5",
+      "distM": 0.2,
+      "km": 0.503
+     },
+     {
+      "ref": "osm:w7538364@0.5",
+      "distM": 2.9,
+      "km": 0.644
+     },
+     {
+      "ref": "osm:w143448586@0.5",
+      "distM": 0.6,
+      "km": 0.831
+     },
+     {
+      "ref": "osm:w364539778@0.2",
+      "distM": 0.6,
+      "km": 0.91
+     }
+    ],
+    "sepMaxKm": 0.185,
+    "rodeo": 1.006,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q678611",
+      "nombre": "Nieuwe Kerk",
+      "distM": 17.7
+     },
+     {
+      "ref": "osm:w1482108406",
+      "nombre": "Vrouwenregt",
+      "distM": 0.3
+     },
+     {
+      "ref": "osm:w455100702",
+      "nombre": "Burgwal",
+      "distM": 0.1
+     },
+     {
+      "ref": "osm:w227924235",
+      "nombre": "Maria van Jessekerk",
+      "distM": 67
+     },
+     {
+      "ref": "osm:w177029702",
+      "nombre": "Beestenmarkt",
+      "distM": 21.4
+     },
+     {
+      "ref": "b:wd-Q1675862",
+      "nombre": "Oostpoort",
+      "distM": 30
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-delft-nieuwe-kerk-oude-kerk-armamentarium",
+      "parte": 0.027
+     }
+    ],
+    "rutaDif": 0.006
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "4de1fa7e328d8c191cb922036f9ba6ef5e4fa9a6fa7ab5d9cbabae9219bbe7a0",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/4.360203,52.012296;4.361497,52.012688;4.361731,52.012351;4.361838,52.01191;4.362782,52.011697;4.364022,52.011511;4.365749,52.011394;4.368315,52.010863;4.368839,52.010325?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:52:29.403Z",
+    "distanciaM": 915.5
+   }
+  }
+ },
+ "descartados": {}
+}

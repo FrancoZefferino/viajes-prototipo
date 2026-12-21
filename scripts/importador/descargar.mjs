@@ -519,6 +519,12 @@ export const WV_TITULOS = {
   lausana: { es: ['Lausana'], en: ['Lausanne'] },
   lugano: { es: ['Lugano'], en: ['Lugano'] },
   stmoritz: { es: ['St. Moritz', 'Sankt Moritz'], en: ['St. Moritz'] },
+  // v58.30 · Países Bajos (Ámsterdam ya se hizo en la v58.23; los títulos que no existen se saltean y quedan anotados en la salida de la etapa)
+  roterdam: { es: ['Róterdam'], en: ['Rotterdam'] },
+  lahaya: { es: ['La Haya'], en: ['The Hague'] },
+  utrecht: { es: ['Utrecht'], en: ['Utrecht'] },
+  delft: { es: ['Delft'], en: ['Delft'] },
+  giethoorn: { es: ['Giethoorn'], en: ['Giethoorn'] },
 };
 export function urlWikivoyage(idioma, titulo) {
   if (idioma !== 'es' && idioma !== 'en') throw new Error('Wikivoyage: solo en español (es) o en inglés (en)');
