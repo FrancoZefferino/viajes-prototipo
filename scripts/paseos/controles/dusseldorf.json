@@ -1,0 +1,121 @@
+{
+ "ciudad": "dusseldorf",
+ "paseos": {
+  "w-dusseldorf-koenigsallee-altstadt-burgplatz": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q694675",
+     "nombre": "Königsallee",
+     "lat": 51.22306,
+     "lng": 6.77917,
+     "distM": 3.3
+    },
+    {
+     "ref": "osm:w147842146@0.5",
+     "nombre": "Bolkerstraße",
+     "lat": 51.226222,
+     "lng": 6.774392,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w1395686741@0.207",
+     "nombre": "Burgplatz",
+     "lat": 51.226848,
+     "lng": 6.77165,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q694675",
+     "nombre": "Königsallee",
+     "lat": 51.22306,
+     "lng": 6.77917,
+     "distM": 3.3
+    },
+    {
+     "ref": "b:wd-osmw331961681",
+     "nombre": "Altes Rathaus",
+     "lat": 51.22616,
+     "lng": 6.77184,
+     "distM": 29.2
+    },
+    {
+     "ref": "b:wd-Q1272393",
+     "nombre": "Düsseldorfer Schloss",
+     "lat": 51.2275,
+     "lng": 6.77111,
+     "distM": 81.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Burgplatz está en el límite de la ciudad vieja, junto al Rin; aquí estuvo el castillo de los condes de Berg y luego de los duques de Jülich-Kleve-Berg",
+     "fuente": "wikivoyage:en:Düsseldorf"
+    },
+    {
+     "dato": "Delante del ayuntamiento está el monumento al elector Juan Guillermo II a caballo, al que los vecinos llaman Jan Wellem",
+     "fuente": "wikivoyage:en:Düsseldorf"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.953,
+    "puntos": 14,
+    "resumen": 10,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 673,
+    "anclas": [
+     {
+      "ref": "b:wd-Q694675",
+      "distM": 3.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w147842146@0.5",
+      "distM": 0.2,
+      "km": 0.683
+     },
+     {
+      "ref": "osm:w1395686741@0.207",
+      "distM": 0.2,
+      "km": 0.953
+     }
+    ],
+    "sepMaxKm": 0.483,
+    "rodeo": 1.413,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q694675",
+      "nombre": "Königsallee",
+      "distM": 3.3
+     },
+     {
+      "ref": "b:wd-osmw331961681",
+      "nombre": "Altes Rathaus",
+      "distM": 29.2
+     },
+     {
+      "ref": "b:wd-Q1272393",
+      "nombre": "Düsseldorfer Schloss",
+      "distM": 81.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.006
+   },
+   "avisos": [
+    "rodeo: entre «Königsallee» y «Bolkerstraße» el recorrido mide 1,41 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Bolkerstraße» y «Burgplatz» el recorrido mide 1,33 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "d1999c4be73e20a0f27dd06a526cf3b6c86ca48a9ca944ee0d8fab27f836a91f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/6.77917,51.22306;6.774392,51.226222;6.77165,51.226848?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:46:47.638Z",
+    "distanciaM": 958.2
+   }
+  }
+ },
+ "descartados": {}
+}

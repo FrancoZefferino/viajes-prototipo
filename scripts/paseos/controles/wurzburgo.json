@@ -1,0 +1,122 @@
+{
+ "ciudad": "wurzburgo",
+ "paseos": {
+  "w-wurzburgo-mainbruecke-marienkapelle-dom-residenz": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q211304",
+     "nombre": "Antiguo Puente del Meno",
+     "lat": 49.79303,
+     "lng": 9.92619,
+     "distM": 1.1
+    },
+    {
+     "ref": "b:wd-Q252166",
+     "nombre": "Catedral de San Kilian",
+     "lat": 49.79338,
+     "lng": 9.9324,
+     "distM": 19.1
+    },
+    {
+     "ref": "b:wd-Q156316",
+     "nombre": "Residencia de Wurzburgo",
+     "lat": 49.7928,
+     "lng": 9.93889,
+     "distM": 3.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q211304",
+     "nombre": "Antiguo Puente del Meno",
+     "lat": 49.79303,
+     "lng": 9.92619,
+     "distM": 1.1
+    },
+    {
+     "ref": "b:wd-Q252166",
+     "nombre": "Catedral de San Kilian",
+     "lat": 49.79338,
+     "lng": 9.9324,
+     "distM": 19.1
+    },
+    {
+     "ref": "b:wd-Q156316",
+     "nombre": "Residencia de Wurzburgo",
+     "lat": 49.7928,
+     "lng": 9.93889,
+     "distM": 3.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El puente viejo del Meno es peatonal y tiene a cada lado seis estatuas de reyes y santos importantes para el catolicismo de Franconia",
+     "fuente": "wikivoyage:en:Würzburg"
+    },
+    {
+     "dato": "La catedral de San Kilian es una de las mayores iglesias románicas de Alemania; se construyó entre 1040 y 1075 y se consagró en 1187",
+     "fuente": "wikivoyage:en:Würzburg"
+    },
+    {
+     "dato": "La Residenz, obra de Balthasar Neumann, está en la lista del Patrimonio Mundial de la UNESCO y sobre su gran escalera está el fresco más grande del mundo, pintado por Tiepolo",
+     "fuente": "wikivoyage:en:Würzburg"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.993,
+    "puntos": 16,
+    "resumen": 9,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 912,
+    "anclas": [
+     {
+      "ref": "b:wd-Q211304",
+      "distM": 1.1,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q252166",
+      "distM": 19.1,
+      "km": 0.46
+     },
+     {
+      "ref": "b:wd-Q156316",
+      "distM": 3.6,
+      "km": 0.993
+     }
+    ],
+    "sepMaxKm": 0.471,
+    "rodeo": 1.132,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q211304",
+      "nombre": "Antiguo Puente del Meno",
+      "distM": 1.1
+     },
+     {
+      "ref": "b:wd-Q252166",
+      "nombre": "Catedral de San Kilian",
+      "distM": 19.1
+     },
+     {
+      "ref": "b:wd-Q156316",
+      "nombre": "Residencia de Wurzburgo",
+      "distM": 3.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.017
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "eef84cb32f4ef4e348af07e7b2859888d7923b5b483a9be1866552e786f81331",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/9.92619,49.79303;9.9324,49.79338;9.93889,49.7928?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:47:04.674Z",
+    "distanciaM": 1010.3
+   }
+  }
+ },
+ "descartados": {}
+}

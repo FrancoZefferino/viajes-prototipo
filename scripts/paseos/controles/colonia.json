@@ -1,0 +1,241 @@
+{
+ "ciudad": "colonia",
+ "paseos": {
+  "w-colonia-catedral-rathaus-lyskirchen": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q4176",
+     "nombre": "Catedral de Colonia",
+     "lat": 50.94139,
+     "lng": 6.95833,
+     "distM": 29.9
+    },
+    {
+     "ref": "b:wd-Q564520",
+     "nombre": "Groß St. Martin",
+     "lat": 50.93849,
+     "lng": 6.96184,
+     "distM": 22.6
+    },
+    {
+     "ref": "b:wd-Q323845",
+     "nombre": "St. Maria in Lyskirchen",
+     "lat": 50.93296,
+     "lng": 6.96273,
+     "distM": 7.8
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q4176",
+     "nombre": "Catedral de Colonia",
+     "lat": 50.94139,
+     "lng": 6.95833,
+     "distM": 29.9
+    },
+    {
+     "ref": "b:wd-Q564520",
+     "nombre": "Groß St. Martin",
+     "lat": 50.93849,
+     "lng": 6.96184,
+     "distM": 22.6
+    },
+    {
+     "ref": "b:wd-Q323845",
+     "nombre": "St. Maria in Lyskirchen",
+     "lat": 50.93296,
+     "lng": 6.96273,
+     "distM": 7.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La catedral, Patrimonio Mundial de la UNESCO, tardó 632 años en completarse y se consagró en 1880",
+     "fuente": "wikivoyage:en:Cologne"
+    },
+    {
+     "dato": "Groß St. Martin es una basílica románica de la ciudad vieja, fundada hacia el año 960 como monasterio benedictino",
+     "fuente": "wikivoyage:en:Cologne"
+    },
+    {
+     "dato": "St. Maria in Lyskirchen es la más pequeña de las doce iglesias románicas de Colonia y conserva frescos del techo del siglo XIII, los únicos de su tipo que se salvaron casi intactos",
+     "fuente": "wikivoyage:en:Cologne"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.357,
+    "puntos": 25,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 1017,
+    "anclas": [
+     {
+      "ref": "b:wd-Q4176",
+      "distM": 29.9,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q564520",
+      "distM": 22.6,
+      "km": 0.591
+     },
+     {
+      "ref": "b:wd-Q323845",
+      "distM": 7.8,
+      "km": 1.357
+     }
+    ],
+    "sepMaxKm": 0.615,
+    "rodeo": 1.462,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q4176",
+      "nombre": "Catedral de Colonia",
+      "distM": 29.9
+     },
+     {
+      "ref": "b:wd-Q564520",
+      "nombre": "Groß St. Martin",
+      "distM": 22.6
+     },
+     {
+      "ref": "b:wd-Q323845",
+      "nombre": "St. Maria in Lyskirchen",
+      "distM": 7.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.012
+   },
+   "avisos": [
+    "ancla «Catedral de Colonia» (b:wd-Q4176): queda a 30 m de la traza (máximo 40)",
+    "rodeo: entre «Catedral de Colonia» y «Groß St. Martin» el recorrido mide 1,46 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "e02d4a9152f5252eb3bf9ace75505958c675bc415698836a64570c85b15299f1",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/6.95833,50.94139;6.96184,50.93849;6.96273,50.93296?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:46:40.332Z",
+    "distanciaM": 1372.7
+   }
+  },
+  "w-colonia-gereon-cecilia-georg-iglesias": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q682188",
+     "nombre": "Basílica de San Gereón",
+     "lat": 50.94322,
+     "lng": 6.94597,
+     "distM": 23.2
+    },
+    {
+     "ref": "b:wd-Q1389",
+     "nombre": "Iglesia de Santa Cecilia",
+     "lat": 50.93464,
+     "lng": 6.95174,
+     "distM": 13.3
+    },
+    {
+     "ref": "b:wd-Q316362",
+     "nombre": "Iglesia de San Jorge",
+     "lat": 50.93184,
+     "lng": 6.95687,
+     "distM": 28.9
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q682188",
+     "nombre": "Basílica de San Gereón",
+     "lat": 50.94322,
+     "lng": 6.94597,
+     "distM": 23.2
+    },
+    {
+     "ref": "b:wd-Q1389",
+     "nombre": "Iglesia de Santa Cecilia",
+     "lat": 50.93464,
+     "lng": 6.95174,
+     "distM": 13.3
+    },
+    {
+     "ref": "b:wd-Q316362",
+     "nombre": "Iglesia de San Jorge",
+     "lat": 50.93184,
+     "lng": 6.95687,
+     "distM": 28.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "St. Gereon es una de las iglesias más antiguas de Alemania, levantada sobre los cimientos de una estructura ovalada de la Antigüedad tardía, y es famosa por su cúpula decagonal",
+     "fuente": "wikivoyage:en:Cologne"
+    },
+    {
+     "dato": "St. Georg, fundada en 1059, tiene columnas de época romana y bóvedas que le valieron el apodo de «Rávena del Rin»",
+     "fuente": "wikivoyage:en:Cologne"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.19,
+    "puntos": 34,
+    "resumen": 12,
+    "minutos": 55,
+    "retroceso": 0,
+    "extremosM": 1516,
+    "anclas": [
+     {
+      "ref": "b:wd-Q682188",
+      "distM": 23.2,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q1389",
+      "distM": 13.3,
+      "km": 1.378
+     },
+     {
+      "ref": "b:wd-Q316362",
+      "distM": 28.9,
+      "km": 1.994
+     }
+    ],
+    "sepMaxKm": 1.031,
+    "rodeo": 1.336,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q682188",
+      "nombre": "Basílica de San Gereón",
+      "distM": 23.2
+     },
+     {
+      "ref": "b:wd-Q1389",
+      "nombre": "Iglesia de Santa Cecilia",
+      "distM": 13.3
+     },
+     {
+      "ref": "b:wd-Q316362",
+      "nombre": "Iglesia de San Jorge",
+      "distM": 28.9
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [
+    "anclas: «Basílica de San Gereón» y «Iglesia de Santa Cecilia» se separan 1,03 km en línea recta (máximo 1,2)",
+    "rodeo: entre «Basílica de San Gereón» y «Iglesia de Santa Cecilia» el recorrido mide 1,34 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "ancla «Iglesia de San Jorge» (b:wd-Q316362): queda a 29 m de la traza (máximo 40)"
+   ],
+   "ruta": {
+    "sha256": "d7b8d77ceb8ea48ddfee470614340c3bbe5335c85bf33d566cc1a1a51743591b",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/6.94597,50.94322;6.95174,50.93464;6.95687,50.93184?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:46:41.533Z",
+    "distanciaM": 2210.1
+   }
+  }
+ },
+ "descartados": {}
+}

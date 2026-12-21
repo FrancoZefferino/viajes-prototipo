@@ -1,0 +1,154 @@
+{
+ "ciudad": "nuremberg",
+ "paseos": {
+  "w-nuremberg-weisser-turm-lorenz-hauptmarkt-kaiserburg": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q2557138",
+     "nombre": "Weißer Turm",
+     "lat": 49.4504,
+     "lng": 11.0707,
+     "distM": 2.6
+    },
+    {
+     "ref": "b:wd-Q707357",
+     "nombre": "St. Lorenz",
+     "lat": 49.451,
+     "lng": 11.0787,
+     "distM": 24.4
+    },
+    {
+     "ref": "b:wd-Q1589543",
+     "nombre": "Hauptmarkt",
+     "lat": 49.4539,
+     "lng": 11.0769,
+     "distM": 9
+    },
+    {
+     "ref": "b:wd-Q707396",
+     "nombre": "Castillo de Núremberg",
+     "lat": 49.4579,
+     "lng": 11.0759,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2557138",
+     "nombre": "Weißer Turm",
+     "lat": 49.4504,
+     "lng": 11.0707,
+     "distM": 2.6
+    },
+    {
+     "ref": "b:wd-Q707357",
+     "nombre": "St. Lorenz",
+     "lat": 49.451,
+     "lng": 11.0787,
+     "distM": 24.4
+    },
+    {
+     "ref": "b:wd-Q1589543",
+     "nombre": "Hauptmarkt",
+     "lat": 49.4539,
+     "lng": 11.0769,
+     "distM": 9
+    },
+    {
+     "ref": "b:wd-Q695069",
+     "nombre": "Iglesia de Nuestra Señora",
+     "lat": 49.45403,
+     "lng": 11.07819,
+     "distM": 99.6
+    },
+    {
+     "ref": "b:wd-Q707396",
+     "nombre": "Castillo de Núremberg",
+     "lat": 49.4579,
+     "lng": 11.0759,
+     "distM": 0
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Lorenzkirche se construyó en su mayor parte en el siglo XV y es el centro del sur del casco antiguo",
+     "fuente": "wikivoyage:en:Nuremberg"
+    },
+    {
+     "dato": "La parte occidental del castillo, la Kaiserburg, fue residencia temporal de los emperadores del Sacro Imperio Romano Germánico",
+     "fuente": "wikivoyage:en:Nuremberg"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.581,
+    "puntos": 23,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0.025,
+    "extremosM": 909,
+    "anclas": [
+     {
+      "ref": "b:wd-Q2557138",
+      "distM": 2.6,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q707357",
+      "distM": 24.4,
+      "km": 0.623
+     },
+     {
+      "ref": "b:wd-Q1589543",
+      "distM": 9,
+      "km": 1.032
+     },
+     {
+      "ref": "b:wd-Q707396",
+      "distM": 0,
+      "km": 1.581
+     }
+    ],
+    "sepMaxKm": 0.583,
+    "rodeo": 1.226,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2557138",
+      "nombre": "Weißer Turm",
+      "distM": 2.6
+     },
+     {
+      "ref": "b:wd-Q707357",
+      "nombre": "St. Lorenz",
+      "distM": 24.4
+     },
+     {
+      "ref": "b:wd-Q1589543",
+      "nombre": "Hauptmarkt",
+      "distM": 9
+     },
+     {
+      "ref": "b:wd-Q695069",
+      "nombre": "Iglesia de Nuestra Señora",
+      "distM": 99.6
+     },
+     {
+      "ref": "b:wd-Q707396",
+      "nombre": "Castillo de Núremberg",
+      "distM": 0
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "4428c02d536fdb3ae8313849494d09f0a1c387508bd0803dfab079292d2e6e1c",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/11.0707,49.4504;11.0787,49.451;11.0769,49.4539;11.0759,49.4579?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:46:42.756Z",
+    "distanciaM": 1595.9
+   }
+  }
+ },
+ "descartados": {}
+}

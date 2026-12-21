@@ -1,0 +1,256 @@
+{
+ "ciudad": "hamburgo",
+ "paseos": {
+  "w-hamburgo-rathaus-chilehaus-elbphilharmonie": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q3987",
+     "nombre": "Ayuntamiento de Hamburgo",
+     "lat": 53.55022,
+     "lng": 9.99277,
+     "distM": 26.4
+    },
+    {
+     "ref": "b:wd-Q542783",
+     "nombre": "Chilehaus",
+     "lat": 53.5482,
+     "lng": 10.0016,
+     "distM": 9.9
+    },
+    {
+     "ref": "b:wd-Q661881",
+     "nombre": "Speicherstadt",
+     "lat": 53.54333,
+     "lng": 9.99194,
+     "distM": 9
+    },
+    {
+     "ref": "b:wd-Q673223",
+     "nombre": "Filarmónica del Elba",
+     "lat": 53.54142,
+     "lng": 9.98419,
+     "distM": 4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q3987",
+     "nombre": "Ayuntamiento de Hamburgo",
+     "lat": 53.55022,
+     "lng": 9.99277,
+     "distM": 26.4
+    },
+    {
+     "ref": "b:wd-Q542783",
+     "nombre": "Chilehaus",
+     "lat": 53.5482,
+     "lng": 10.0016,
+     "distM": 9.9
+    },
+    {
+     "ref": "b:wd-Q661881",
+     "nombre": "Speicherstadt",
+     "lat": 53.54333,
+     "lng": 9.99194,
+     "distM": 9
+    },
+    {
+     "ref": "b:wd-Q673223",
+     "nombre": "Filarmónica del Elba",
+     "lat": 53.54142,
+     "lng": 9.98419,
+     "distM": 4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "En el centro de la ciudad está la mayor parte de los canales y puentes de Hamburgo, y la Speicherstadt es una de sus imágenes más conocidas",
+     "fuente": "wikivoyage:en:Hamburg"
+    },
+    {
+     "dato": "Desde la plaza de la Elbphilharmonie se ve el puerto de Hamburgo, y la línea de ferry 72 la une con los Landungsbrücken",
+     "fuente": "wikivoyage:en:Hamburg"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.646,
+    "puntos": 50,
+    "resumen": 12,
+    "minutos": 70,
+    "retroceso": 0,
+    "extremosM": 1145,
+    "anclas": [
+     {
+      "ref": "b:wd-Q3987",
+      "distM": 26.4,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q542783",
+      "distM": 9.9,
+      "km": 0.778
+     },
+     {
+      "ref": "b:wd-Q661881",
+      "distM": 9,
+      "km": 1.842
+     },
+     {
+      "ref": "b:wd-Q673223",
+      "distM": 4,
+      "km": 2.514
+     }
+    ],
+    "sepMaxKm": 0.836,
+    "rodeo": 1.273,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q3987",
+      "nombre": "Ayuntamiento de Hamburgo",
+      "distM": 26.4
+     },
+     {
+      "ref": "b:wd-Q542783",
+      "nombre": "Chilehaus",
+      "distM": 9.9
+     },
+     {
+      "ref": "b:wd-Q661881",
+      "nombre": "Speicherstadt",
+      "distM": 9
+     },
+     {
+      "ref": "b:wd-Q673223",
+      "nombre": "Filarmónica del Elba",
+      "distM": 4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [
+    "ancla «Ayuntamiento de Hamburgo» (b:wd-Q3987): queda a 26 m de la traza (máximo 40)"
+   ],
+   "ruta": {
+    "sha256": "9d1126ab73123ebe201dfb6f0c3b672a02f99e66f444cdd88a9f300ea07db38f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/9.99277,53.55022;10.0016,53.5482;9.99194,53.54333;9.98419,53.54142?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:46:37.693Z",
+    "distanciaM": 2673.9
+   }
+  },
+  "w-hamburgo-landungsbruecken-reeperbahn-beatles": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q479965",
+     "nombre": "Rickmer Rickmers",
+     "lat": 53.54458,
+     "lng": 9.97289,
+     "distM": 3.6
+    },
+    {
+     "ref": "b:wd-Q1773801",
+     "nombre": "Panoptikum Hamburg",
+     "lat": 53.54944,
+     "lng": 9.9675,
+     "distM": 6.7
+    },
+    {
+     "ref": "b:wd-Q813228",
+     "nombre": "Beatles-Platz",
+     "lat": 53.54977,
+     "lng": 9.95726,
+     "distM": 3.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q479965",
+     "nombre": "Rickmer Rickmers",
+     "lat": 53.54458,
+     "lng": 9.97289,
+     "distM": 3.6
+    },
+    {
+     "ref": "b:wd-Q1773801",
+     "nombre": "Panoptikum Hamburg",
+     "lat": 53.54944,
+     "lng": 9.9675,
+     "distM": 6.7
+    },
+    {
+     "ref": "b:wd-Q813228",
+     "nombre": "Beatles-Platz",
+     "lat": 53.54977,
+     "lng": 9.95726,
+     "distM": 3.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "St. Pauli, con la Reeperbahn como calle principal, es el centro de la vida nocturna de Hamburgo y alberga uno de los barrios rojos más conocidos del mundo",
+     "fuente": "wikivoyage:en:Hamburg"
+    },
+    {
+     "dato": "El nombre Reeperbahn viene del lugar donde se fabricaban cuerdas, una cordelería, en el espacio abierto de St. Pauli",
+     "fuente": "wikivoyage:en:Hamburg"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.523,
+    "puntos": 23,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1182,
+    "anclas": [
+     {
+      "ref": "b:wd-Q479965",
+      "distM": 3.6,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q1773801",
+      "distM": 6.7,
+      "km": 0.803
+     },
+     {
+      "ref": "b:wd-Q813228",
+      "distM": 3.4,
+      "km": 1.523
+     }
+    ],
+    "sepMaxKm": 0.678,
+    "rodeo": 1.244,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q479965",
+      "nombre": "Rickmer Rickmers",
+      "distM": 3.6
+     },
+     {
+      "ref": "b:wd-Q1773801",
+      "nombre": "Panoptikum Hamburg",
+      "distM": 6.7
+     },
+     {
+      "ref": "b:wd-Q813228",
+      "nombre": "Beatles-Platz",
+      "distM": 3.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "7b5cba309020cf63bd3e6e206abd886bd2bed0a22b586ae475d4e9081894f2fc",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/9.97289,53.54458;9.9675,53.54944;9.95726,53.54977?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:46:39.099Z",
+    "distanciaM": 1537.5
+   }
+  }
+ },
+ "descartados": {}
+}

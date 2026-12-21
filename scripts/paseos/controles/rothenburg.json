@@ -1,0 +1,122 @@
+{
+ "ciudad": "rothenburg",
+ "paseos": {
+  "w-rothenburg-jakob-markt-plonlein-tauber": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q880354",
+     "nombre": "St. Jakob",
+     "lat": 49.37791,
+     "lng": 10.17768,
+     "distM": 16.6
+    },
+    {
+     "ref": "osm:w166194024",
+     "nombre": "Siebersturm",
+     "lat": 49.373953,
+     "lng": 10.18026,
+     "distM": 0.9
+    },
+    {
+     "ref": "b:wd-Q2396584",
+     "nombre": "Tauberbrücke Rothenburg ob der Tauber",
+     "lat": 49.3727,
+     "lng": 10.1764,
+     "distM": 4.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q880354",
+     "nombre": "St. Jakob",
+     "lat": 49.37791,
+     "lng": 10.17768,
+     "distM": 16.6
+    },
+    {
+     "ref": "b:wd-Q41424928",
+     "nombre": "Rathaus",
+     "lat": 49.37722,
+     "lng": 10.1785,
+     "distM": 27.6
+    },
+    {
+     "ref": "b:wd-Q2396584",
+     "nombre": "Tauberbrücke Rothenburg ob der Tauber",
+     "lat": 49.3727,
+     "lng": 10.1764,
+     "distM": 4.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La iglesia de St. Jakob guarda una obra maestra del escultor Tilman Riemenschneider",
+     "fuente": "wikivoyage:en:Rothenburg ob der Tauber"
+    },
+    {
+     "dato": "La torre del Rathaus, del siglo XIII, ofrece la mejor vista de la zona y no tiene cimientos propios: se apoya sobre el gablete del edificio gótico",
+     "fuente": "wikivoyage:en:Rothenburg ob der Tauber"
+    },
+    {
+     "dato": "Desde el Plönlein se ven dos torres: la Siebersturm, de 1385, y más abajo la Kobolzeller Tor, de 1360",
+     "fuente": "wikivoyage:en:Rothenburg ob der Tauber"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.928,
+    "puntos": 20,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 569,
+    "anclas": [
+     {
+      "ref": "b:wd-Q880354",
+      "distM": 16.6,
+      "km": 0.005
+     },
+     {
+      "ref": "osm:w166194024",
+      "distM": 0.9,
+      "km": 0.528
+     },
+     {
+      "ref": "b:wd-Q2396584",
+      "distM": 4.2,
+      "km": 0.928
+     }
+    ],
+    "sepMaxKm": 0.476,
+    "rodeo": 1.282,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q880354",
+      "nombre": "St. Jakob",
+      "distM": 16.6
+     },
+     {
+      "ref": "b:wd-Q41424928",
+      "nombre": "Rathaus",
+      "distM": 27.6
+     },
+     {
+      "ref": "b:wd-Q2396584",
+      "nombre": "Tauberbrücke Rothenburg ob der Tauber",
+      "distM": 4.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "58028ef1ef4681e98a9587a6d78edb820a3c8beb9a7fffd95e35c44151595ec1",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/10.17768,49.37791;10.18026,49.373953;10.1764,49.3727?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:46:52.512Z",
+    "distanciaM": 940.2
+   }
+  }
+ },
+ "descartados": {}
+}

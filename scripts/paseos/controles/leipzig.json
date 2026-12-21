@@ -1,0 +1,148 @@
+{
+ "ciudad": "leipzig",
+ "paseos": {
+  "w-leipzig-thomaskirche-nikolaikirche-mendelssohn": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q170402",
+     "nombre": "Iglesia de Santo Tomás",
+     "lat": 51.33929,
+     "lng": 12.37259,
+     "distM": 15.7
+    },
+    {
+     "ref": "b:wd-Q694286",
+     "nombre": "Iglesia de San Nicolás",
+     "lat": 51.34026,
+     "lng": 12.37856,
+     "distM": 15.5
+    },
+    {
+     "ref": "b:wd-Q661291",
+     "nombre": "Mendelssohn-Haus",
+     "lat": 51.3361,
+     "lng": 12.3833,
+     "distM": 24.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q170402",
+     "nombre": "Iglesia de Santo Tomás",
+     "lat": 51.33929,
+     "lng": 12.37259,
+     "distM": 15.7
+    },
+    {
+     "ref": "b:wd-Q439431",
+     "nombre": "Ayuntamiento viejo",
+     "lat": 51.3403,
+     "lng": 12.3754,
+     "distM": 45.3
+    },
+    {
+     "ref": "b:wd-Q694286",
+     "nombre": "Iglesia de San Nicolás",
+     "lat": 51.34026,
+     "lng": 12.37856,
+     "distM": 15.5
+    },
+    {
+     "ref": "b:wd-Q880646",
+     "nombre": "Augustusplatz",
+     "lat": 51.3392,
+     "lng": 12.3808,
+     "distM": 29.5
+    },
+    {
+     "ref": "b:wd-Q661291",
+     "nombre": "Mendelssohn-Haus",
+     "lat": 51.3361,
+     "lng": 12.3833,
+     "distM": 24.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Thomaskirche es la iglesia donde Johann Sebastian Bach trabajó como cantor desde 1723 hasta su muerte en 1750",
+     "fuente": "wikivoyage:en:Leipzig"
+    },
+    {
+     "dato": "El Altes Rathaus se construyó en 1556 en estilo renacentista y es uno de los más grandes de Alemania",
+     "fuente": "wikivoyage:en:Leipzig"
+    },
+    {
+     "dato": "La Nikolaikirche es la iglesia más grande de Leipzig y el punto de partida de la revolución pacífica del 9 de octubre de 1989",
+     "fuente": "wikivoyage:en:Leipzig"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.266,
+    "puntos": 26,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 823,
+    "anclas": [
+     {
+      "ref": "b:wd-Q170402",
+      "distM": 15.7,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q694286",
+      "distM": 15.5,
+      "km": 0.569
+     },
+     {
+      "ref": "b:wd-Q661291",
+      "distM": 24.2,
+      "km": 1.266
+     }
+    ],
+    "sepMaxKm": 0.566,
+    "rodeo": 1.328,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q170402",
+      "nombre": "Iglesia de Santo Tomás",
+      "distM": 15.7
+     },
+     {
+      "ref": "b:wd-Q439431",
+      "nombre": "Ayuntamiento viejo",
+      "distM": 45.3
+     },
+     {
+      "ref": "b:wd-Q694286",
+      "nombre": "Iglesia de San Nicolás",
+      "distM": 15.5
+     },
+     {
+      "ref": "b:wd-Q880646",
+      "nombre": "Augustusplatz",
+      "distM": 29.5
+     },
+     {
+      "ref": "b:wd-Q661291",
+      "nombre": "Mendelssohn-Haus",
+      "distM": 24.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.014
+   },
+   "avisos": [
+    "rodeo: entre «Iglesia de Santo Tomás» y «Iglesia de San Nicolás» el recorrido mide 1,33 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "8b9ed99fd241f3f66c28c4857183ce2dc6d52a029bd17a0df9d95ba639c41736",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/12.37259,51.33929;12.37856,51.34026;12.3833,51.3361?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:46:51.303Z",
+    "distanciaM": 1284.3
+   }
+  }
+ },
+ "descartados": {}
+}

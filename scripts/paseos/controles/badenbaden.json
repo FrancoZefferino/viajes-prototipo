@@ -1,0 +1,106 @@
+{
+ "ciudad": "badenbaden",
+ "paseos": {
+  "w-badenbaden-trinkhalle-lichtentaler-allee": {
+   "anclas": [
+    {
+     "ref": "b:wd-osmw1391891551",
+     "nombre": "Trinkhalle (Wandelhalle)",
+     "lat": 48.76178,
+     "lng": 8.23673,
+     "distM": 1.5
+    },
+    {
+     "ref": "osm:w7942741@0.851",
+     "nombre": "Lichtentaler Allee",
+     "lat": 48.755508,
+     "lng": 8.238123,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w7942740@0.229",
+     "nombre": "Lichtentaler Allee",
+     "lat": 48.751994,
+     "lng": 8.24125,
+     "distM": 6.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-osmw1391891551",
+     "nombre": "Trinkhalle (Wandelhalle)",
+     "lat": 48.76178,
+     "lng": 8.23673,
+     "distM": 1.5
+    },
+    {
+     "ref": "b:wd-Q1479961",
+     "nombre": "Museum Frieder Burda",
+     "lat": 48.7579,
+     "lng": 8.23803,
+     "distM": 24.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Lichtentaler Allee es un parque histórico de Baden-Baden",
+     "fuente": "wikivoyage:en:Baden-Baden"
+    },
+    {
+     "dato": "El Museum Frieder Burda reúne una colección de expresionismo alemán y obras maestras de Gerhard Richter",
+     "fuente": "wikivoyage:en:Baden-Baden"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.253,
+    "puntos": 15,
+    "resumen": 9,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 1135,
+    "anclas": [
+     {
+      "ref": "b:wd-osmw1391891551",
+      "distM": 1.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w7942741@0.851",
+      "distM": 1.7,
+      "km": 0.783
+     },
+     {
+      "ref": "osm:w7942740@0.229",
+      "distM": 6.6,
+      "km": 1.253
+     }
+    ],
+    "sepMaxKm": 0.701,
+    "rodeo": 1.117,
+    "nombrados": [
+     {
+      "ref": "b:wd-osmw1391891551",
+      "nombre": "Trinkhalle (Wandelhalle)",
+      "distM": 1.5
+     },
+     {
+      "ref": "b:wd-Q1479961",
+      "nombre": "Museum Frieder Burda",
+      "distM": 24.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "53bebb16e13cd2a7f25f416427892318f290a72fa77925ea9db8282ae16fe755",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/8.23673,48.76178;8.238123,48.755508;8.24125,48.751994?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:47:09.501Z",
+    "distanciaM": 1264
+   }
+  }
+ },
+ "descartados": {}
+}

@@ -1,0 +1,161 @@
+{
+ "ciudad": "stuttgart",
+ "paseos": {
+  "w-stuttgart-staatsgalerie-schlossplatz-johanneskirche": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q14917275",
+     "nombre": "Galería Estatal de Stuttgart",
+     "lat": 48.78023,
+     "lng": 9.18688,
+     "distM": 10.5
+    },
+    {
+     "ref": "b:wd-Q242067",
+     "nombre": "Schlossplatz",
+     "lat": 48.7785,
+     "lng": 9.17991,
+     "distM": 3.2
+    },
+    {
+     "ref": "b:wd-osmw9725108",
+     "nombre": "Markthalle",
+     "lat": 48.77615,
+     "lng": 9.17934,
+     "distM": 21.8
+    },
+    {
+     "ref": "b:wd-Q6217188",
+     "nombre": "Iglesia de San Juan",
+     "lat": 48.77331,
+     "lng": 9.16459,
+     "distM": 17.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q14917275",
+     "nombre": "Galería Estatal de Stuttgart",
+     "lat": 48.78023,
+     "lng": 9.18688,
+     "distM": 10.5
+    },
+    {
+     "ref": "b:wd-Q242067",
+     "nombre": "Schlossplatz",
+     "lat": 48.7785,
+     "lng": 9.17991,
+     "distM": 3.2
+    },
+    {
+     "ref": "b:wd-Q695076",
+     "nombre": "Castillo Nuevo de Stuttgart",
+     "lat": 48.7781,
+     "lng": 9.18194,
+     "distM": 73.1
+    },
+    {
+     "ref": "b:wd-osmw9725108",
+     "nombre": "Markthalle",
+     "lat": 48.77615,
+     "lng": 9.17934,
+     "distM": 21.8
+    },
+    {
+     "ref": "b:wd-Q6217188",
+     "nombre": "Iglesia de San Juan",
+     "lat": 48.77331,
+     "lng": 9.16459,
+     "distM": 17.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Neues Schloss, el símbolo más reconocible de Stuttgart, se construyó entre 1746 y 1807, cuando el duque de Württemberg, Carl Eugen, lo mandó levantar",
+     "fuente": "wikivoyage:en:Stuttgart"
+    },
+    {
+     "dato": "La Markthalle, de 1914, es un edificio Jugendstil de Martin Elsässer que funciona como mercado cubierto con puestos de productos regionales",
+     "fuente": "wikivoyage:en:Stuttgart"
+    },
+    {
+     "dato": "La Johanneskirche es la iglesia más bella de la ciudad, según la guía, aunque Stuttgart no tenga una catedral como la de Colonia",
+     "fuente": "wikivoyage:en:Stuttgart"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.478,
+    "puntos": 54,
+    "resumen": 12,
+    "minutos": 65,
+    "retroceso": 0.02,
+    "extremosM": 1781,
+    "anclas": [
+     {
+      "ref": "b:wd-Q14917275",
+      "distM": 10.5,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q242067",
+      "distM": 3.2,
+      "km": 0.741
+     },
+     {
+      "ref": "b:wd-osmw9725108",
+      "distM": 21.8,
+      "km": 1.057
+     },
+     {
+      "ref": "b:wd-Q6217188",
+      "distM": 17.2,
+      "km": 2.478
+     }
+    ],
+    "sepMaxKm": 1.127,
+    "rodeo": 1.358,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q14917275",
+      "nombre": "Galería Estatal de Stuttgart",
+      "distM": 10.5
+     },
+     {
+      "ref": "b:wd-Q242067",
+      "nombre": "Schlossplatz",
+      "distM": 3.2
+     },
+     {
+      "ref": "b:wd-Q695076",
+      "nombre": "Castillo Nuevo de Stuttgart",
+      "distM": 73.1
+     },
+     {
+      "ref": "b:wd-osmw9725108",
+      "nombre": "Markthalle",
+      "distM": 21.8
+     },
+     {
+      "ref": "b:wd-Q6217188",
+      "nombre": "Iglesia de San Juan",
+      "distM": 17.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.016
+   },
+   "avisos": [
+    "rodeo: entre «Galería Estatal de Stuttgart» y «Schlossplatz» el recorrido mide 1,36 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "anclas: «Markthalle» y «Iglesia de San Juan» se separan 1,13 km en línea recta (máximo 1,2)"
+   ],
+   "ruta": {
+    "sha256": "2d4e6c9ac14f687bdb251d8ec1bc616300171a25c9a2fd48b54c52f99f0a565b",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/9.18688,48.78023;9.17991,48.7785;9.17934,48.77615;9.16459,48.77331?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:46:48.869Z",
+    "distanciaM": 2517.5
+   }
+  }
+ },
+ "descartados": {}
+}

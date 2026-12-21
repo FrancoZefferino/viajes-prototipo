@@ -1,0 +1,149 @@
+{
+ "ciudad": "dresde",
+ "paseos": {
+  "w-dresde-kreuzkirche-frauenkirche-semperoper": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q301607",
+     "nombre": "Kreuzkirche",
+     "lat": 51.04872,
+     "lng": 13.73919,
+     "distM": 24.4
+    },
+    {
+     "ref": "b:wd-Q157229",
+     "nombre": "Frauenkirche",
+     "lat": 51.05194,
+     "lng": 13.74167,
+     "distM": 26.2
+    },
+    {
+     "ref": "b:wd-Q127097",
+     "nombre": "Ópera Semper",
+     "lat": 51.05444,
+     "lng": 13.73528,
+     "distM": 34.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q301607",
+     "nombre": "Kreuzkirche",
+     "lat": 51.04872,
+     "lng": 13.73919,
+     "distM": 24.4
+    },
+    {
+     "ref": "b:wd-Q157229",
+     "nombre": "Frauenkirche",
+     "lat": 51.05194,
+     "lng": 13.74167,
+     "distM": 26.2
+    },
+    {
+     "ref": "b:wd-Q666935",
+     "nombre": "Hofkirche",
+     "lat": 51.05349,
+     "lng": 13.73735,
+     "distM": 30.1
+    },
+    {
+     "ref": "b:wd-Q167314",
+     "nombre": "Palacio de Dresde",
+     "lat": 51.05278,
+     "lng": 13.73694,
+     "distM": 41.9
+    },
+    {
+     "ref": "b:wd-Q127097",
+     "nombre": "Ópera Semper",
+     "lat": 51.05444,
+     "lng": 13.73528,
+     "distM": 34.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Frauenkirche original quedó completamente destruida en la Segunda Guerra Mundial; se reconstruyó y su reconstrucción terminó en 2005",
+     "fuente": "wikivoyage:en:Dresden"
+    },
+    {
+     "dato": "La Semperoper se reconstruyó en 1985, y el Zwinger, cerca de ella, en 1964",
+     "fuente": "wikivoyage:en:Dresden"
+    },
+    {
+     "dato": "En el bombardeo de febrero de 1945 el interior del Residenzschloss, el palacio real, quedó casi destruido por el fuego",
+     "fuente": "wikivoyage:en:Dresden"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.114,
+    "puntos": 28,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 639,
+    "anclas": [
+     {
+      "ref": "b:wd-Q301607",
+      "distM": 24.4,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q157229",
+      "distM": 26.2,
+      "km": 0.509
+     },
+     {
+      "ref": "b:wd-Q127097",
+      "distM": 34.3,
+      "km": 1.113
+     }
+    ],
+    "sepMaxKm": 0.526,
+    "rodeo": 1.285,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q301607",
+      "nombre": "Kreuzkirche",
+      "distM": 24.4
+     },
+     {
+      "ref": "b:wd-Q157229",
+      "nombre": "Frauenkirche",
+      "distM": 26.2
+     },
+     {
+      "ref": "b:wd-Q666935",
+      "nombre": "Hofkirche",
+      "distM": 30.1
+     },
+     {
+      "ref": "b:wd-Q167314",
+      "nombre": "Palacio de Dresde",
+      "distM": 41.9
+     },
+     {
+      "ref": "b:wd-Q127097",
+      "nombre": "Ópera Semper",
+      "distM": 34.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [
+    "ancla «Frauenkirche» (b:wd-Q157229): queda a 26 m de la traza (máximo 40)",
+    "ancla «Ópera Semper» (b:wd-Q127097): queda a 34 m de la traza (máximo 40)"
+   ],
+   "ruta": {
+    "sha256": "34abd7fa030fde47101c1a303f601c1045032b589a4b2b8139fa7b9e56e60dec",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/13.73919,51.04872;13.74167,51.05194;13.73528,51.05444?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:46:45.189Z",
+    "distanciaM": 1128.9
+   }
+  }
+ },
+ "descartados": {}
+}

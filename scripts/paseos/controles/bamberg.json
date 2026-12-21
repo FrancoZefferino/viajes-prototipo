@@ -1,0 +1,120 @@
+{
+ "ciudad": "bamberg",
+ "paseos": {
+  "w-bamberg-altes-rathaus-dom-michelsberg": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q439335",
+     "nombre": "Altes Rathaus",
+     "lat": 49.89157,
+     "lng": 10.8869,
+     "distM": 9.8
+    },
+    {
+     "ref": "b:wd-Q5924",
+     "nombre": "Catedral de Bamberg",
+     "lat": 49.8907,
+     "lng": 10.88253,
+     "distM": 16.3
+    },
+    {
+     "ref": "osm:w67027055@0.067",
+     "nombre": "Michelsberg",
+     "lat": 49.892557,
+     "lng": 10.876502,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q439335",
+     "nombre": "Altes Rathaus",
+     "lat": 49.89157,
+     "lng": 10.8869,
+     "distM": 9.8
+    },
+    {
+     "ref": "b:wd-Q5924",
+     "nombre": "Catedral de Bamberg",
+     "lat": 49.8907,
+     "lng": 10.88253,
+     "distM": 16.3
+    },
+    {
+     "ref": "b:wd-Q555168",
+     "nombre": "Abadía de Michelsberg",
+     "lat": 49.89361,
+     "lng": 10.87722,
+     "distM": 121.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Altes Rathaus está construido en medio de un puente sobre el río Regnitz",
+     "fuente": "wikivoyage:en:Bamberg"
+    },
+    {
+     "dato": "La catedral guarda la escultura del Jinete de Bamberg, y nadie sabe con certeza quién es el joven jinete real",
+     "fuente": "wikivoyage:en:Bamberg"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.959,
+    "puntos": 21,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 759,
+    "anclas": [
+     {
+      "ref": "b:wd-Q439335",
+      "distM": 9.8,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q5924",
+      "distM": 16.3,
+      "km": 0.379
+     },
+     {
+      "ref": "osm:w67027055@0.067",
+      "distM": 0.4,
+      "km": 0.959
+     }
+    ],
+    "sepMaxKm": 0.479,
+    "rodeo": 1.213,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q439335",
+      "nombre": "Altes Rathaus",
+      "distM": 9.8
+     },
+     {
+      "ref": "b:wd-Q5924",
+      "nombre": "Catedral de Bamberg",
+      "distM": 16.3
+     },
+     {
+      "ref": "b:wd-Q555168",
+      "nombre": "Abadía de Michelsberg",
+      "distM": 121.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.027
+   },
+   "avisos": [
+    "lugar nombrado «Abadía de Michelsberg» (b:wd-Q555168): queda a 121 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "2043f9bccb7708c56e0558713b13e74abc655be8938013cee169b9c7cf66c50b",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/10.8869,49.89157;10.88253,49.8907;10.876502,49.892557?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:47:01.059Z",
+    "distanciaM": 985.9
+   }
+  }
+ },
+ "descartados": {}
+}
