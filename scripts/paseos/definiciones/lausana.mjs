@@ -28,7 +28,7 @@ export default [
     wiki: 'Château d\'Ouchy',
     anclas: ['osm:w338773145@0.626', 'osm:w72442950@0', 'osm:w72442950@0.3', 'osm:w72442950@0.6', 'osm:w72442950@0.944'],
     desde: 'Château d\'Ouchy', hasta: 'Tour Haldimand',
-    desc: 'Entre el Château d\'Ouchy, un castillo convertido en hotel, y las ruinas de la Tour Haldimand, el paseo recorre el Quai de Belgique, la ribera peatonal del lago Lemán en Ouchy, antiguo pueblo de pescadores y hoy puerto de Lausana.',
+    desc: 'Entre el Château d\'Ouchy, un castillo convertido en hotel, y las ruinas de la Tour Haldimand, el paseo recorre el Quai de Belgique, la ribera peatonal del lago Lemán en Ouchy, antiguo pueblo de pescadores que se sumó a Lausana como puerto.',
     tip: 'Desde la ribera de Ouchy hay vistas del lago y de los Alpes.',
     nombra: ['b:wd-Q668559', 'osm:w56338479'],
     hechos: [

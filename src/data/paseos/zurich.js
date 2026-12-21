@@ -25,7 +25,7 @@ export const PASEOS = [
     km: 1.31,
     visit: 35,
     desc: "Entre Central, donde está la base de la Polybahn, y el Fraumünster, la iglesia gótica con ventanales de Marc Chagall, el paseo pasa por el Niederdorf, el barrio antiguo de callejones, por el Grossmünster, símbolo de la Zúrich reformada, y por la Münsterbrücke.",
-    tip: "Desde la torre del Grossmünster hay una buena vista de la ciudad, aunque la escalera es angosta y empinada.",
+    tip: "Desde la torre del Grossmünster hay una buena vista de la ciudad, aunque la escalera puede resultar angosta y empinada.",
     desde: "Central (Polybahn)",
     hasta: "Fraumünster",
     fuentes: ["Wikivoyage"],

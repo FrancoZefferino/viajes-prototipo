@@ -11,7 +11,7 @@ export const PASEOS = [
     km: 1.51,
     visit: 40,
     desc: "Entre la Schifflände y el Molino de Papel de Basilea, el paseo pasa por el Museo de Historia Natural y por el Münsterplatz, con la catedral y el Museo de las Culturas.",
-    tip: "Al pie de la catedral hay un pequeño transbordador que cruza el Rin sin motor, empujado por la corriente.",
+    tip: "Al pie de la catedral hay un pequeño transbordador que cruza el Rin colgado de un cable de acero, movido en silencio por la corriente.",
     desde: "Schifflände",
     hasta: "Molino de Papel",
     fuentes: ["Wikivoyage","Wikidata"],

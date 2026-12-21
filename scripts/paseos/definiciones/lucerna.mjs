@@ -36,8 +36,6 @@ export default [
       { dato: 'El Löwendenkmal es una escultura de un león herido, diseñada por Bertel Thorvaldsen, que recuerda a los guardias suizos muertos en 1792', fuente: 'wikivoyage:en:Lucerne' },
       { dato: 'La Museggmauer es parte de una muralla levantada en 1386 que se conserva casi entera y tiene un tramo que se puede recorrer', fuente: 'wikivoyage:en:Lucerne' },
       { dato: 'El Gletschergarten muestra el tallado de la roca por los glaciares y suma un museo de curiosidades y un laberinto de espejos', fuente: 'wikivoyage:en:Lucerne' },
-      { dato: 'El Alpineum es un museo con un diorama dedicado a los Alpes', fuente: 'wikivoyage:en:Lucerne' },
-      { dato: 'El Bourbaki Panorama es una pintura panorámica circular', fuente: 'wikivoyage:en:Lucerne' },
     ],
     refs: ['Wikivoyage'],
   },

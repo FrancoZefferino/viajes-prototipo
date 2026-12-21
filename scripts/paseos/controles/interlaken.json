@@ -69,6 +69,13 @@
      "distM": 26.6
     },
     {
+     "ref": "osm:r1173420",
+     "nombre": "Höhematte",
+     "lat": 46.686107,
+     "lng": 7.859957,
+     "distM": 127
+    },
+    {
      "ref": "wd:Q672006",
      "nombre": "Estación de Interlaken-Ost",
      "lat": 46.6905,
@@ -86,7 +93,7 @@
      "fuente": "wikivoyage:en:Interlaken"
     },
     {
-     "dato": "Desde la Höhematte, el prado que acompaña al Höheweg, se ve la Jungfrau con nieve",
+     "dato": "Sobre el Höheweg, Wikivoyage recomienda no perderse la vista de la célebre Jungfrau cubierta de nieve desde la Höhematte (\"don't miss the beautiful view of the famous snow-covered Jungfrau mountain from Höhematte\")",
      "fuente": "wikivoyage:en:Interlaken"
     }
    ],
@@ -149,6 +156,11 @@
       "distM": 26.6
      },
      {
+      "ref": "osm:r1173420",
+      "nombre": "Höhematte",
+      "distM": 127
+     },
+     {
       "ref": "wd:Q672006",
       "nombre": "Estación de Interlaken-Ost",
       "distM": 5.5
@@ -157,7 +169,9 @@
     "solapes": [],
     "rutaDif": 0.015
    },
-   "avisos": [],
+   "avisos": [
+    "lugar nombrado «Höhematte» (osm:r1173420): queda a 127 m de la traza (máximo 150)"
+   ],
    "ruta": {
     "sha256": "35f34333e7a8673b865bd0db9c7d4761ffddd7678fa48a65797ca837ed7a0184",
     "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/7.85145,46.68263;7.858246,46.686642;7.860861,46.687732;7.863734,46.688869;7.869,46.6905?overview=full&geometries=geojson",

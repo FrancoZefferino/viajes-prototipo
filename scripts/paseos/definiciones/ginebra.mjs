@@ -26,7 +26,7 @@ export default [
       { dato: 'Quien camina por el espigón que se acerca al Jet d\'Eau se moja con el agua del chorro', fuente: 'wikivoyage:en:Geneva' },
       { dato: 'El Jardin Anglais está junto al lago, justo al otro lado del Pont du Mont-Blanc, en la mitad sur de la ciudad, y tiene un reloj decorado con flores en su borde sudoeste', fuente: 'wikivoyage:en:Geneva' },
       { dato: 'La Promenade du Lac es un camino peatonal asfaltado (highway=footway, surface=asphalt)', fuente: 'osm:w80905699' },
-      { dato: 'El Quai du Général-Guisan está en la orilla sur del lago: el Hotel Metropole, en el Quai Général Guisan 34, figura en la orilla sur', fuente: 'wikivoyage:en:Geneva' },
+      { dato: 'El Quai du Général-Guisan es una calle asfaltada (highway=unclassified, surface=asphalt)', fuente: 'osm:w203946489' },
       { dato: 'El Monument Brunswick es un mausoleo levantado para Carlos II, duque de Brunswick', fuente: 'wikidata:Q1094083' },
       { dato: 'El Pont du Mont-Blanc lleva a la mitad sur de la ciudad, donde está el Jardin Anglais', fuente: 'wikivoyage:en:Geneva' },
     ],
@@ -62,9 +62,7 @@ export default [
     nombra: ['b:wd-Q1094083', 'osm:w274758833@0.671', 'osm:w132738076@0.5', 'b:wd-Q2333715', 'b:wd-Q1119058', 'b:wd-Q19824862'],
     hechos: [
       { dato: 'El Quai du Mont-Blanc es una calle de tránsito principal (highway=primary)', fuente: 'osm:w274758833' },
-      { dato: 'El Quai du Mont-Blanc está en la orilla norte del lago: el Grand Hotel Kempinski, en el Quai du Mont-Blanc 19, figura en la orilla norte', fuente: 'wikivoyage:en:Geneva' },
       { dato: 'El Quai Wilson es un camino peatonal asfaltado (highway=footway, surface=asphalt)', fuente: 'osm:w132738076' },
-      { dato: 'El Quai Wilson está en la orilla norte del lago: el Hotel President Wilson, en el Quai Wilson 47, figura en la orilla norte', fuente: 'wikivoyage:en:Geneva' },
       { dato: 'El Palais Wilson es una sede internacional', fuente: 'wikidata:Q2333715' },
       { dato: 'La Perle du Lac es un parque de la orilla del lago con restaurante y un museo de ciencias, y un buen lugar para un picnic', fuente: 'wikivoyage:en:Geneva' },
       { dato: 'El museo de historia de las ciencias funciona en la Villa Bartholoni, dentro del parque de la Perle du Lac', fuente: 'wikivoyage:en:Geneva' },

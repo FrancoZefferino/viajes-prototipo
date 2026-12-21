@@ -11,7 +11,7 @@ export const PASEOS = [
     km: 1.76,
     visit: 45,
     desc: "Entre las estaciones de Interlaken-West e Interlaken-Ost, el paseo recorre el Höheweg, la calle principal de la ciudad, con el Hotel Victoria-Jungfrau y el Japanischer Garten junto al camino.",
-    tip: "Con el cielo despejado, desde el prado que acompaña a la calle se ve la Jungfrau cubierta de nieve.",
+    tip: "Desde la Höhematte, sobre el Höheweg, no hay que perderse la vista de la célebre Jungfrau cubierta de nieve.",
     desde: "Estación Interlaken-West",
     hasta: "Estación Interlaken-Ost",
     fuentes: ["Wikivoyage"],

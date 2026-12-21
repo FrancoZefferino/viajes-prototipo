@@ -11,7 +11,7 @@ export const PASEOS = [
     km: 3.01,
     visit: 100,
     desc: "El paseo une First, la montaña de Grindelwald donde está el First Cliff Walk, una pasarela mirador, con el Bachalpsee, un lago de montaña entre prados alpinos, en una caminata popular de la zona.",
-    tip: "La góndola de First tiene su estación en la Dorfstrasse, la calle principal de Grindelwald.",
+    tip: "La góndola que sube a First tiene su estación sobre la Dorfstrasse, en Grindelwald.",
     desde: "First",
     hasta: "Bachalpsee",
     fuentes: ["Wikivoyage","Wikidata"],

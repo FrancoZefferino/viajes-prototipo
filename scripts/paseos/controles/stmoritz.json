@@ -115,7 +115,7 @@
      "fuente": "wikivoyage:en:St. Moritz"
     },
     {
-     "dato": "La Mauritiusbrunnen es una fuente (amenity=fountain) a pocos metros de la Via Maistra y de la Via Veglia",
+     "dato": "La Mauritiusbrunnen es una fuente (amenity=fountain)",
      "fuente": "osm:n7656934745"
     },
     {
@@ -298,11 +298,11 @@
      "fuente": "wikivoyage:en:St. Moritz"
     },
     {
-     "dato": "El Olympia Bob Run de St. Moritz-Celerina figura como una de las pistas de bobsleigh, skeleton y luge más antiguas del mundo",
+     "dato": "Wikidata describe el Olympia Bob Run St. Moritz-Celerina como la pista de bobsleigh, skeleton y luge más antigua del mundo",
      "fuente": "wikidata:Q685571"
     },
     {
-     "dato": "Cresta Rider es una estatua (tourism=artwork, artwork_type=statue) junto a la torre inclinada",
+     "dato": "Cresta Rider es una estatua (tourism=artwork, artwork_type=statue)",
      "fuente": "osm:n6266311849"
     },
     {

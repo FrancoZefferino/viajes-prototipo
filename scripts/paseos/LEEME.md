@@ -548,7 +548,7 @@ Londres 8, Madrid 6, Barcelona 6, Berlín 6, Praga 5, Viena 5, Lisboa 5 y Múnic
    nuevas ya no pagan. Fue a propósito (no cambiar cómo arman). Sacarlos es una propuesta aparte, con OK de Franco.
 4. **No hay circuitos.** Una vuelta a un lago, a una muralla o a un parque no entra con este diseño. «Callecitas de Montmartre» pasa con
    aviso (392 m entre puntas).
-5. **Avisos vigentes: 115 de 231 paseos.** Los 13 de las 18 ciudades anteriores: seis por un lugar nombrado entre 100 y 150 m (Torre Eiffel, Coliseo dos veces, Museo de la
+5. **Avisos vigentes: 116 de 231 paseos.** Los 13 de las 18 ciudades anteriores: seis por un lugar nombrado entre 100 y 150 m (Torre Eiffel, Coliseo dos veces, Museo de la
    Acrópolis, Zappeion, Maestranza), tres por rodeo (Budapest, 1,37; Ámsterdam, «Museumplein y Vondelpark», 1,32 entre el Rijksmuseum y la
    Pieter Cornelisz. Hooftstraat: el servicio sale por el pasaje del museo y sigue por la Stadhouderskade; Salzburgo, «Mirabell y
    Kapuzinerberg», 1,33 entre dos anclas del Stefan-Zweig-Weg, un camino en herradura), uno por superposición (`w-puentes` con `w-sena`, 32 %), uno por
@@ -588,8 +588,8 @@ Londres 8, Madrid 6, Barcelona 6, Berlín 6, Praga 5, Viena 5, Lisboa 5 y Múnic
    de St. Gereon a St. Georg» (3 avisos, 2,19 km) y «Dresde: de la Kreuzkirche a la Frauenkirche y la Semperoper» (3 avisos, 1,11 km). Los que más se ven en el mapa son
    «Núremberg: de la Weißer Turm al Hauptmarkt y al castillo imperial» (un ramal a San Lorenzo, retroceso 2,5 %) y «Ratisbona: del Puente de Piedra al Altes Rathaus y a la
    Alte Kapelle» (un ramal al ayuntamiento, retroceso 4,2 %).
-   **Suiza (v58.29) suma 1 paseo con avisos, de 26:** «Lauterbrunnen: del mirador de Staubbach a las Trümmelbachfälle», por rodeo (1,34 veces la línea recta entre la
-   Alte Stechelbergstrasse y las cataratas: el camino cruza el río por una pasarela para llegar a la entrada). Los otros 25 no tienen avisos. Lo más cerca del límite:
+   **Suiza (v58.29) suma 2 paseos con avisos, de 26:** «Lauterbrunnen: del mirador de Staubbach a las Trümmelbachfälle», por rodeo (1,34 veces la línea recta entre la
+   Alte Stechelbergstrasse y las cataratas: el camino cruza el río por una pasarela para llegar a la entrada) e «Interlaken: de Interlaken-West a Interlaken-Ost por el Höheweg», por un lugar nombrado a 127 m (la Höhematte, un prado grande que se mide por su centro; el consejo del paseo, ver la Jungfrau desde ahí, es de Wikivoyage). Los otros 24 no tienen avisos. Lo más cerca del límite:
    el ancla del MASI, en el paseo de la catedral al MASI de Lugano, a 24,7 m de la traza (el aviso es de más de 25 m) y cinco lugares nombrados entre 78 y 94 m (el aviso es de más de 100 m): la Bruderklausenkirche y el Bachalpsee
    en Grindelwald, el Cresta Run y el Berry Museum en St. Moritz y el Palais Wilson en Ginebra. El solape más grande es el del paseo de la iglesia reformada al Olympia Bob Run con el del Schiefer Turm al Museo Segantini, en St. Moritz (28,6 %; el aviso es desde 30 %).
    Ningún paseo fue descartado en las 118 ciudades; los candidatos que se dejaron afuera quedaron anotados en el encabezado de cada definición
@@ -833,7 +833,7 @@ El detalle está en la sección 10 y en 8.4. Las que más pesan al planificar:
    bash scripts/dev/verificar.sh unit --solo=paseos-datos,paseos-gen,traza,paseos,ids,registro,armado
    ```
 
-   Tiene que decir «231 paseo(s) en 118 ciudad(es) · 115 con avisos · 0 descartado(s)», `IDENTICO` y 0 fallas. Si no, se frena y se avisa.
+   Tiene que decir «231 paseo(s) en 118 ciudad(es) · 116 con avisos · 0 descartado(s)», `IDENTICO` y 0 fallas. Si no, se frena y se avisa.
 6. **Preguntarle a Franco qué ciudades entran en la tanda** antes de bajar nada (salvo las de España, Francia, Alemania, Suiza, Países Bajos, Bélgica y Portugal, ya pedidas: 14.1).
    No se empieza una ciudad por cuenta propia.
 7. Rama de trabajo nueva para la versión y, de ahí en más, la sección 9 (9.1 para una ciudad nueva, 9.2 para una de siempre).

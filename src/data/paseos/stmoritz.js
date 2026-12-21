@@ -25,7 +25,7 @@ export const PASEOS = [
     km: 0.97,
     visit: 30,
     desc: "Entre la Reformierte Kirche de St. Moritz y el Olympia Bob Run, una de las pistas de bobsleigh más antiguas del mundo, el paseo pasa por la Via Maistra, junto al Schiefer Turm, la torre inclinada, y cerca de la Cresta Run, una pista natural de skeleton.",
-    tip: "Junto a la torre inclinada hay una estatua llamada Cresta Rider.",
+    tip: "Cerca del recorrido hay una estatua llamada Cresta Rider.",
     desde: "Reformierte Kirche",
     hasta: "Olympia Bob Run",
     fuentes: ["Wikivoyage","Wikidata"],

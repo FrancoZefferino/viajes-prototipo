@@ -108,8 +108,8 @@
      "fuente": "osm:w80905699"
     },
     {
-     "dato": "El Quai du Général-Guisan está en la orilla sur del lago: el Hotel Metropole, en el Quai Général Guisan 34, figura en la orilla sur",
-     "fuente": "wikivoyage:en:Geneva"
+     "dato": "El Quai du Général-Guisan es una calle asfaltada (highway=unclassified, surface=asphalt)",
+     "fuente": "osm:w203946489"
     },
     {
      "dato": "El Monument Brunswick es un mausoleo levantado para Carlos II, duque de Brunswick",
@@ -565,16 +565,8 @@
      "fuente": "osm:w274758833"
     },
     {
-     "dato": "El Quai du Mont-Blanc está en la orilla norte del lago: el Grand Hotel Kempinski, en el Quai du Mont-Blanc 19, figura en la orilla norte",
-     "fuente": "wikivoyage:en:Geneva"
-    },
-    {
      "dato": "El Quai Wilson es un camino peatonal asfaltado (highway=footway, surface=asphalt)",
      "fuente": "osm:w132738076"
-    },
-    {
-     "dato": "El Quai Wilson está en la orilla norte del lago: el Hotel President Wilson, en el Quai Wilson 47, figura en la orilla norte",
-     "fuente": "wikivoyage:en:Geneva"
     },
     {
      "dato": "El Palais Wilson es una sede internacional",
