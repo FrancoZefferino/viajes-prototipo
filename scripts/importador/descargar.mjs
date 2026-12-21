@@ -394,6 +394,13 @@ export function reducirOsmPaseos(json) {
 export const WV_TITULOS = {
   oslo: { es: ['Oslo'], en: ['Oslo', 'Oslo/Sentrum'] },
   hallstatt: { es: ['Hallstatt'], en: ['Hallstatt'] },
+  // v58.24 · Austria: en Wikivoyage en inglés Salzburgo se llama «Salzburg»; las demás coinciden con su nombre (se listan igual para que se vea qué se pide)
+  salzburgo: { es: ['Salzburgo'], en: ['Salzburg'] },
+  innsbruck: { es: ['Innsbruck'], en: ['Innsbruck'] },
+  graz: { es: ['Graz'], en: ['Graz'] },
+  linz: { es: ['Linz'], en: ['Linz'] },
+  melk: { es: ['Melk'], en: ['Melk'] },
+  zellamsee: { es: ['Zell am See'], en: ['Zell am See'] },
   amsterdam: { es: ['Ámsterdam'], en: ['Amsterdam', 'Amsterdam/Binnenstad', 'Amsterdam/Canal District', 'Amsterdam/Jordaan'] },
   estambul: { es: ['Estambul'], en: ['Istanbul', 'Istanbul/Sultanahmet-Old City', 'Istanbul/Galata'] },
   florencia: { es: ['Florencia'], en: ['Florence'] },
