@@ -36,8 +36,7 @@ export default [
     hechos: [
       { dato: 'El pórtico que parte de la Porta Saragozza, al final de la Via Saragozza, tiene 666 arcos y es el más largo del mundo', fuente: 'wikivoyage:en:Bologna' },
       { dato: 'El santuario de la Madonna di San Luca se construyó a mediados del siglo XVIII, tiene planta redonda y guarda una imagen muy venerada de la Madonna; desde ahí hay una vista panorámica de la ciudad', fuente: 'wikivoyage:en:Bologna' },
-      { dato: 'El Arco del Meloncello es un arco de Bolonia', fuente: 'wikidata:Q16251602' },
     ],
-    refs: ['Wikivoyage', 'Wikidata'],
+    refs: ['Wikivoyage'],
   },
 ];

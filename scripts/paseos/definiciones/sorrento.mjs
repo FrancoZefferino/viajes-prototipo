@@ -18,7 +18,7 @@ export default [
       { dato: 'La Piazza Torquato Tasso es la plaza principal de Sorrento y está unida a la Piazza Lauro por el Corso Italia; unos pasos por el Viale Enrico Caruso dan una vista desde la baranda hacia la Marina Piccola', fuente: 'wikivoyage:en:Sorrento' },
       { dato: 'La Via San Cesareo es una de las calles más antiguas de la ciudad', fuente: 'wikivoyage:en:Sorrento' },
       { dato: 'El Sedil Dominova fue el lugar de encuentro de la alta sociedad de Sorrento y hoy es la sede de la Società di Mutuo Soccorso', fuente: 'wikivoyage:en:Sorrento' },
-      { dato: 'La Villa Comunale ofrece una vista hermosa de la costa de Sorrento, con el Vesubio a lo lejos, y la Piazza della Vittoria es otro mirador sobre el mar', fuente: 'wikivoyage:en:Sorrento' },
+      { dato: 'La Villa Comunale ofrece una vista hermosa de la costa de Sorrento, con el Vesubio a lo lejos, y la Piazza della Vittoria es otro mirador con muy buena vista', fuente: 'wikivoyage:en:Sorrento' },
     ],
     refs: ['Wikivoyage'],
   },
