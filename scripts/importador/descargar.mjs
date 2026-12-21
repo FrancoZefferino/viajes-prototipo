@@ -531,6 +531,13 @@ export const WV_TITULOS = {
   gante: { es: ['Gante'], en: ['Ghent'] },
   amberes: { es: ['Amberes'], en: ['Antwerp'] },
   lovaina: { es: ['Lovaina'], en: ['Leuven'] },
+  // v58.32 · Portugal (Oporto ya tiene paseos generados y Lisboa es «de siempre»; los títulos que no existen se saltean y quedan anotados en la salida de la etapa)
+  sintra: { es: ['Sintra'], en: ['Sintra'] },
+  coimbra: { es: ['Coímbra'], en: ['Coimbra'] },
+  lagos: { es: ['Lagos (Portugal)'], en: ['Lagos (Portugal)'] },
+  faro: { es: ['Faro'], en: ['Faro'] },
+  evora: { es: ['Évora'], en: ['Évora'] },
+  cascais: { es: ['Cascais'], en: ['Cascais'] },
 };
 export function urlWikivoyage(idioma, titulo) {
   if (idioma !== 'es' && idioma !== 'en') throw new Error('Wikivoyage: solo en español (es) o en inglés (en)');
