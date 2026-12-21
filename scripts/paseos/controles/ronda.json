@@ -1,0 +1,365 @@
+{
+ "ciudad": "ronda",
+ "paseos": {
+  "w-ronda-alameda-puente-nuevo-mondragon": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q98502495",
+     "nombre": "Jardines de la Alameda del Tajo",
+     "lat": 36.74349,
+     "lng": -5.16785,
+     "distM": 9.4
+    },
+    {
+     "ref": "b:wd-Q2004707",
+     "nombre": "Puente Nuevo",
+     "lat": 36.74063,
+     "lng": -5.16585,
+     "distM": 2.8
+    },
+    {
+     "ref": "b:wd-Q5911960",
+     "nombre": "Iglesia de Santa María La Mayor",
+     "lat": 36.73763,
+     "lng": -5.16543,
+     "distM": 13.2
+    },
+    {
+     "ref": "b:wd-Q6058120",
+     "nombre": "Palacio de Mondragón",
+     "lat": 36.73776,
+     "lng": -5.16676,
+     "distM": 5.7
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q98502495",
+     "nombre": "Jardines de la Alameda del Tajo",
+     "lat": 36.74349,
+     "lng": -5.16785,
+     "distM": 9.4
+    },
+    {
+     "ref": "b:wd-Q97633149",
+     "nombre": "Real Maestranza de Ronda",
+     "lat": 36.74237,
+     "lng": -5.16707,
+     "distM": 40.9
+    },
+    {
+     "ref": "b:wd-Q2004707",
+     "nombre": "Puente Nuevo",
+     "lat": 36.74063,
+     "lng": -5.16585,
+     "distM": 2.8
+    },
+    {
+     "ref": "b:wd-Q5911960",
+     "nombre": "Iglesia de Santa María La Mayor",
+     "lat": 36.73763,
+     "lng": -5.16543,
+     "distM": 13.2
+    },
+    {
+     "ref": "b:wd-Q6058120",
+     "nombre": "Palacio de Mondragón",
+     "lat": 36.73776,
+     "lng": -5.16676,
+     "distM": 5.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Alameda del Tajo es un parque de árboles con sombra y mucho espacio para caminar, con miradores que ofrecen grandes panoramas",
+     "fuente": "wikivoyage:en:Ronda"
+    },
+    {
+     "dato": "La plaza de toros se construyó en 1785 en estilo neoclásico y se considera la cuna del toreo moderno: allí Pedro Romero (1754-1839) desarrolló la forma de torear a pie, en lugar de a caballo como se hacía antes",
+     "fuente": "wikivoyage:en:Ronda"
+    },
+    {
+     "dato": "El Puente Nuevo se terminó en 1793, es la principal atracción de Ronda y une el barrio de La Ciudad con el Mercadillo; se levantó después del derrumbe de un puente anterior, de 1735, y por dentro tiene un pequeño museo",
+     "fuente": "wikivoyage:en:Ronda"
+    },
+    {
+     "dato": "Santa María la Mayor se construyó tras la reconquista sobre la mezquita principal, entre 1485 y fines del siglo XVII; del templo musulmán quedan el arco del mihrab y un tramo de muro, ocultos tras el retablo del altar mayor, y el antiguo alminar es hoy el campanario",
+     "fuente": "wikivoyage:en:Ronda"
+    },
+    {
+     "dato": "El Palacio de Mondragón es un antiguo palacio moro con patios, una terraza y una vista notable; hoy tiene un pequeño museo sobre la historia de la ciudad",
+     "fuente": "wikivoyage:en:Ronda"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.952,
+    "puntos": 24,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 628,
+    "anclas": [
+     {
+      "ref": "b:wd-Q98502495",
+      "distM": 9.4,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q2004707",
+      "distM": 2.8,
+      "km": 0.427
+     },
+     {
+      "ref": "b:wd-Q5911960",
+      "distM": 13.2,
+      "km": 0.81
+     },
+     {
+      "ref": "b:wd-Q6058120",
+      "distM": 5.7,
+      "km": 0.952
+     }
+    ],
+    "sepMaxKm": 0.363,
+    "rodeo": 1.176,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q98502495",
+      "nombre": "Jardines de la Alameda del Tajo",
+      "distM": 9.4
+     },
+     {
+      "ref": "b:wd-Q97633149",
+      "nombre": "Real Maestranza de Ronda",
+      "distM": 40.9
+     },
+     {
+      "ref": "b:wd-Q2004707",
+      "nombre": "Puente Nuevo",
+      "distM": 2.8
+     },
+     {
+      "ref": "b:wd-Q5911960",
+      "nombre": "Iglesia de Santa María La Mayor",
+      "distM": 13.2
+     },
+     {
+      "ref": "b:wd-Q6058120",
+      "nombre": "Palacio de Mondragón",
+      "distM": 5.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.018
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "397faba3ea8eb5aca0b13700ba71d10edba3b04941a63b3fc05b36d7b96ba4c5",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-5.16785,36.74349;-5.16585,36.74063;-5.16543,36.73763;-5.16676,36.73776?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:32.996Z",
+    "distanciaM": 969.8
+   }
+  },
+  "w-ronda-puente-romano-banos-arabes-almocabar": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q57598436",
+     "nombre": "Puente Romano",
+     "lat": 36.73942,
+     "lng": -5.16301,
+     "distM": 1.4
+    },
+    {
+     "ref": "b:wd-osmr21277853",
+     "nombre": "Baños Árabes",
+     "lat": 36.73899,
+     "lng": -5.16273,
+     "distM": 22.3
+    },
+    {
+     "ref": "b:wd-Q2002728",
+     "nombre": "Puente Viejo",
+     "lat": 36.73972,
+     "lng": -5.1633,
+     "distM": 1.9
+    },
+    {
+     "ref": "b:wd-Q5912781",
+     "nombre": "Iglesia del Espíritu Santo",
+     "lat": 36.73502,
+     "lng": -5.16387,
+     "distM": 24.7
+    },
+    {
+     "ref": "b:wd-Q6091748",
+     "nombre": "Puerta de Almocábar",
+     "lat": 36.73458,
+     "lng": -5.16462,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q57598436",
+     "nombre": "Puente Romano",
+     "lat": 36.73942,
+     "lng": -5.16301,
+     "distM": 1.4
+    },
+    {
+     "ref": "b:wd-osmr21277853",
+     "nombre": "Baños Árabes",
+     "lat": 36.73899,
+     "lng": -5.16273,
+     "distM": 22.3
+    },
+    {
+     "ref": "b:wd-Q2002728",
+     "nombre": "Puente Viejo",
+     "lat": 36.73972,
+     "lng": -5.1633,
+     "distM": 1.9
+    },
+    {
+     "ref": "b:wd-Q6058179",
+     "nombre": "Palacio del Marqués de Salvatierra",
+     "lat": 36.73936,
+     "lng": -5.16371,
+     "distM": 31
+    },
+    {
+     "ref": "b:wd-Q6091786",
+     "nombre": "Puerta de Felipe V",
+     "lat": 36.73943,
+     "lng": -5.16342,
+     "distM": 6
+    },
+    {
+     "ref": "b:wd-Q5912781",
+     "nombre": "Iglesia del Espíritu Santo",
+     "lat": 36.73502,
+     "lng": -5.16387,
+     "distM": 24.7
+    },
+    {
+     "ref": "b:wd-Q6091748",
+     "nombre": "Puerta de Almocábar",
+     "lat": 36.73458,
+     "lng": -5.16462,
+     "distM": 0
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Puente Viejo es un puente pequeño que servía para cruzar el Tajo antes de que se terminara el más grande",
+     "fuente": "wikivoyage:en:Ronda"
+    },
+    {
+     "dato": "El palacio del Marqués de Salvatierra es una mansión renacentista con una fachada inusual de cuatro indios peruanos; sigue siendo una residencia privada, así que se mira solo por fuera",
+     "fuente": "wikivoyage:en:Ronda"
+    },
+    {
+     "dato": "Los Baños Árabes son un baño público morisco del siglo XIII, considerado uno de los mejor conservados de España, con unas bóvedas muy notables",
+     "fuente": "wikivoyage:en:Ronda"
+    },
+    {
+     "dato": "La iglesia del Espíritu Santo se empezó en 1485; tiene una nave con tres bóvedas y por fuera parece una fortificación",
+     "fuente": "wikivoyage:en:Ronda"
+    },
+    {
+     "dato": "La puerta de Almocábar fue la principal puerta morisca y separa La Ciudad del barrio de San Francisco",
+     "fuente": "wikivoyage:en:Ronda"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.894,
+    "puntos": 23,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0.056,
+    "extremosM": 553,
+    "anclas": [
+     {
+      "ref": "b:wd-Q57598436",
+      "distM": 1.4,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-osmr21277853",
+      "distM": 22.3,
+      "km": 0.071
+     },
+     {
+      "ref": "b:wd-Q2002728",
+      "distM": 1.9,
+      "km": 0.183
+     },
+     {
+      "ref": "b:wd-Q5912781",
+      "distM": 24.7,
+      "km": 0.726
+     },
+     {
+      "ref": "b:wd-Q6091748",
+      "distM": 0,
+      "km": 0.894
+     }
+    ],
+    "sepMaxKm": 0.522,
+    "rodeo": 1.124,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q57598436",
+      "nombre": "Puente Romano",
+      "distM": 1.4
+     },
+     {
+      "ref": "b:wd-osmr21277853",
+      "nombre": "Baños Árabes",
+      "distM": 22.3
+     },
+     {
+      "ref": "b:wd-Q2002728",
+      "nombre": "Puente Viejo",
+      "distM": 1.9
+     },
+     {
+      "ref": "b:wd-Q6058179",
+      "nombre": "Palacio del Marqués de Salvatierra",
+      "distM": 31
+     },
+     {
+      "ref": "b:wd-Q6091786",
+      "nombre": "Puerta de Felipe V",
+      "distM": 6
+     },
+     {
+      "ref": "b:wd-Q5912781",
+      "nombre": "Iglesia del Espíritu Santo",
+      "distM": 24.7
+     },
+     {
+      "ref": "b:wd-Q6091748",
+      "nombre": "Puerta de Almocábar",
+      "distM": 0
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.021
+   },
+   "avisos": [
+    "largo: 0,89 km, cerca del límite (0,8 a 5,5 km)",
+    "retroceso: repite el 6 % del recorrido (máximo 8 %)"
+   ],
+   "ruta": {
+    "sha256": "5062467544b9a33a09ba425a7471f6aabe1c01fcddd31f37e08f3e112e146621",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-5.16301,36.73942;-5.16273,36.73899;-5.1633,36.73972;-5.16387,36.73502;-5.16462,36.73458?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:34.241Z",
+    "distanciaM": 913.5
+   }
+  }
+ },
+ "descartados": {}
+}

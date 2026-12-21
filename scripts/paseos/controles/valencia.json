@@ -1,0 +1,578 @@
+{
+ "ciudad": "valencia",
+ "paseos": {
+  "w-valencia-toros-ayuntamiento-virgen": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q526528",
+     "nombre": "Plaza de toros de Valencia",
+     "lat": 39.46667,
+     "lng": -0.37625,
+     "distM": 39.4
+    },
+    {
+     "ref": "osm:w440053128@0.803",
+     "nombre": "Avenida de María Cristina",
+     "lat": 39.473144,
+     "lng": -0.377634,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q588009",
+     "nombre": "Lonja de la Seda",
+     "lat": 39.47444,
+     "lng": -0.37833,
+     "distM": 14.9
+    },
+    {
+     "ref": "osm:w754404947",
+     "nombre": "Plaza de Santa Catalina",
+     "lat": 39.473838,
+     "lng": -0.375814,
+     "distM": 0.7
+    },
+    {
+     "ref": "b:wd-Q5801391",
+     "nombre": "Plaza de la Reina",
+     "lat": 39.47444,
+     "lng": -0.37548,
+     "distM": 19.9
+    },
+    {
+     "ref": "b:wd-Q2975344",
+     "nombre": "Torre del Miguelete",
+     "lat": 39.47497,
+     "lng": -0.3755,
+     "distM": 11.2
+    },
+    {
+     "ref": "b:wd-Q1779244",
+     "nombre": "Plaza de la Virgen",
+     "lat": 39.47636,
+     "lng": -0.37529,
+     "distM": 21.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q526528",
+     "nombre": "Plaza de toros de Valencia",
+     "lat": 39.46667,
+     "lng": -0.37625,
+     "distM": 39.4
+    },
+    {
+     "ref": "b:wd-Q1031982",
+     "nombre": "Plaza del Ayuntamiento",
+     "lat": 39.47038,
+     "lng": -0.37635,
+     "distM": 52.3
+    },
+    {
+     "ref": "b:wd-Q2197068",
+     "nombre": "Mercado Central de Valencia",
+     "lat": 39.4735,
+     "lng": -0.37894,
+     "distM": 68.6
+    },
+    {
+     "ref": "b:wd-Q588009",
+     "nombre": "Lonja de la Seda",
+     "lat": 39.47444,
+     "lng": -0.37833,
+     "distM": 14.9
+    },
+    {
+     "ref": "b:wd-Q5801391",
+     "nombre": "Plaza de la Reina",
+     "lat": 39.47444,
+     "lng": -0.37548,
+     "distM": 19.9
+    },
+    {
+     "ref": "b:wd-Q2975344",
+     "nombre": "Torre del Miguelete",
+     "lat": 39.47497,
+     "lng": -0.3755,
+     "distM": 11.2
+    },
+    {
+     "ref": "b:wd-Q1466926",
+     "nombre": "Catedral de Santa María de Valencia",
+     "lat": 39.47561,
+     "lng": -0.37514,
+     "distM": 29.2
+    },
+    {
+     "ref": "b:wd-Q1779244",
+     "nombre": "Plaza de la Virgen",
+     "lat": 39.47636,
+     "lng": -0.37529,
+     "distM": 21.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Estación del Norte está en el centro de la ciudad, junto a la Plaza de Toros y cerca del Ayuntamiento",
+     "fuente": "wikivoyage:en:Valencia"
+    },
+    {
+     "dato": "La Lonja de la Seda es un monumento de la UNESCO, considerado uno de los edificios góticos civiles más importantes de Europa; se construyó entre 1482 y 1533 donde antes había una lonja del aceite",
+     "fuente": "wikivoyage:en:Valencia"
+    },
+    {
+     "dato": "La Catedral fue el sitio de un templo romano, luego de una catedral visigoda y después de la gran mezquita; la estructura gótica actual se empezó en 1262 y se remodeló muchas veces",
+     "fuente": "wikivoyage:en:Valencia"
+    },
+    {
+     "dato": "El Micalet es el campanario octogonal de la catedral, construido en los siglos XIV y XV; da una vista agradable de la ciudad",
+     "fuente": "wikivoyage:en:Valencia"
+    },
+    {
+     "dato": "En la Plaza de la Virgen se hace en las Fallas la ofrenda de flores a la gran imagen de la Virgen de los Desamparados, la patrona de Valencia",
+     "fuente": "wikivoyage:en:Valencia"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.757,
+    "puntos": 33,
+    "resumen": 12,
+    "minutos": 45,
+    "retroceso": 0,
+    "extremosM": 1066,
+    "anclas": [
+     {
+      "ref": "b:wd-Q526528",
+      "distM": 39.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w440053128@0.803",
+      "distM": 0,
+      "km": 0.785
+     },
+     {
+      "ref": "b:wd-Q588009",
+      "distM": 14.9,
+      "km": 0.985
+     },
+     {
+      "ref": "osm:w754404947",
+      "distM": 0.7,
+      "km": 1.252
+     },
+     {
+      "ref": "b:wd-Q5801391",
+      "distM": 19.9,
+      "km": 1.361
+     },
+     {
+      "ref": "b:wd-Q2975344",
+      "distM": 11.2,
+      "km": 1.567
+     },
+     {
+      "ref": "b:wd-Q1779244",
+      "distM": 21.5,
+      "km": 1.757
+     }
+    ],
+    "sepMaxKm": 0.726,
+    "rodeo": 1.373,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q526528",
+      "nombre": "Plaza de toros de Valencia",
+      "distM": 39.4
+     },
+     {
+      "ref": "b:wd-Q1031982",
+      "nombre": "Plaza del Ayuntamiento",
+      "distM": 52.3
+     },
+     {
+      "ref": "b:wd-Q2197068",
+      "nombre": "Mercado Central de Valencia",
+      "distM": 68.6
+     },
+     {
+      "ref": "b:wd-Q588009",
+      "nombre": "Lonja de la Seda",
+      "distM": 14.9
+     },
+     {
+      "ref": "b:wd-Q5801391",
+      "nombre": "Plaza de la Reina",
+      "distM": 19.9
+     },
+     {
+      "ref": "b:wd-Q2975344",
+      "nombre": "Torre del Miguelete",
+      "distM": 11.2
+     },
+     {
+      "ref": "b:wd-Q1466926",
+      "nombre": "Catedral de Santa María de Valencia",
+      "distM": 29.2
+     },
+     {
+      "ref": "b:wd-Q1779244",
+      "nombre": "Plaza de la Virgen",
+      "distM": 21.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.011
+   },
+   "avisos": [
+    "ancla «Plaza de toros de Valencia» (b:wd-Q526528): queda a 39 m de la traza (máximo 40)",
+    "rodeo: entre «Plaza de la Reina» y «Torre del Miguelete» el recorrido mide 1,37 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "2904ecc5947ca33a8cbb5169c518246a1a90ea793f62465b1069a62d5ad1178f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-0.37625,39.46667;-0.377634,39.473144;-0.37833,39.47444;-0.375814,39.473838;-0.37548,39.47444;-0.3755,39.47497;-0.37529,39.47636?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:20.459Z",
+    "distanciaM": 1777.6
+   }
+  },
+  "w-valencia-ciudad-de-las-artes-turia": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q9054601",
+     "nombre": "Palacio de la Música de Valencia",
+     "lat": 39.46611,
+     "lng": -0.36028,
+     "distM": 15.6
+    },
+    {
+     "ref": "b:wd-Q2345508",
+     "nombre": "Parque Gulliver",
+     "lat": 39.4625,
+     "lng": -0.35967,
+     "distM": 32.6
+    },
+    {
+     "ref": "b:wd-Q747342",
+     "nombre": "Palacio de las Artes Reina Sofía",
+     "lat": 39.45778,
+     "lng": -0.35556,
+     "distM": 23.3
+    },
+    {
+     "ref": "b:wd-Q2437999",
+     "nombre": "L'Umbracle",
+     "lat": 39.45547,
+     "lng": -0.35401,
+     "distM": 3.4
+    },
+    {
+     "ref": "b:wd-Q2458493",
+     "nombre": "Puente de l'Assut de l'Or",
+     "lat": 39.45481,
+     "lng": -0.34964,
+     "distM": 0.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q9054601",
+     "nombre": "Palacio de la Música de Valencia",
+     "lat": 39.46611,
+     "lng": -0.36028,
+     "distM": 15.6
+    },
+    {
+     "ref": "b:wd-Q2345508",
+     "nombre": "Parque Gulliver",
+     "lat": 39.4625,
+     "lng": -0.35967,
+     "distM": 32.6
+    },
+    {
+     "ref": "b:wd-Q747342",
+     "nombre": "Palacio de las Artes Reina Sofía",
+     "lat": 39.45778,
+     "lng": -0.35556,
+     "distM": 23.3
+    },
+    {
+     "ref": "b:wd-Q2437999",
+     "nombre": "L'Umbracle",
+     "lat": 39.45547,
+     "lng": -0.35401,
+     "distM": 3.4
+    },
+    {
+     "ref": "b:wd-Q939288",
+     "nombre": "Museo de las Ciencias Príncipe Felipe",
+     "lat": 39.4558,
+     "lng": -0.35155,
+     "distM": 124.2
+    },
+    {
+     "ref": "b:wd-Q2458493",
+     "nombre": "Puente de l'Assut de l'Or",
+     "lat": 39.45481,
+     "lng": -0.34964,
+     "distM": 0.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El cauce del Turia se desvió al sur de la ciudad después de las inundaciones catastróficas de 1957 y se convirtió en un parque alargado que termina en la Ciudad de las Artes y las Ciencias",
+     "fuente": "wikivoyage:en:Valencia"
+    },
+    {
+     "dato": "El centro del Parque Gulliver es la escultura de un Gulliver atado al suelo, por la que se puede trepar y deslizarse; la diseñó el artista valenciano Sento Llobell",
+     "fuente": "wikivoyage:en:Valencia"
+    },
+    {
+     "dato": "El Palau de les Arts Reina Sofía es una ópera y sala de conciertos con cuatro salas",
+     "fuente": "wikivoyage:en:Valencia"
+    },
+    {
+     "dato": "L’Umbracle es un jardín botánico con plantas autóctonas de Valencia; incluye el Jardín de la Astronomía y el Paseo del Arte, con escultura contemporánea",
+     "fuente": "wikivoyage:en:Valencia"
+    },
+    {
+     "dato": "El Museo de las Ciencias Príncipe Felipe está diseñado para parecerse al esqueleto de una ballena y tiene exposiciones interactivas",
+     "fuente": "wikivoyage:en:Valencia"
+    },
+    {
+     "dato": "El puente de l’Assut de l’Or es un puente atirantado diseñado por Santiago Calatrava, terminado en 2008; cruza el cauce seco del Turia y su torre es el punto más alto de Valencia",
+     "fuente": "wikivoyage:en:Valencia"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.329,
+    "puntos": 49,
+    "resumen": 12,
+    "minutos": 60,
+    "retroceso": 0.03,
+    "extremosM": 1534,
+    "anclas": [
+     {
+      "ref": "b:wd-Q9054601",
+      "distM": 15.6,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q2345508",
+      "distM": 32.6,
+      "km": 0.499
+     },
+     {
+      "ref": "b:wd-Q747342",
+      "distM": 23.3,
+      "km": 1.372
+     },
+     {
+      "ref": "b:wd-Q2437999",
+      "distM": 3.4,
+      "km": 1.788
+     },
+     {
+      "ref": "b:wd-Q2458493",
+      "distM": 0.6,
+      "km": 2.328
+     }
+    ],
+    "sepMaxKm": 0.63,
+    "rodeo": 1.445,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q9054601",
+      "nombre": "Palacio de la Música de Valencia",
+      "distM": 15.6
+     },
+     {
+      "ref": "b:wd-Q2345508",
+      "nombre": "Parque Gulliver",
+      "distM": 32.6
+     },
+     {
+      "ref": "b:wd-Q747342",
+      "nombre": "Palacio de las Artes Reina Sofía",
+      "distM": 23.3
+     },
+     {
+      "ref": "b:wd-Q2437999",
+      "nombre": "L'Umbracle",
+      "distM": 3.4
+     },
+     {
+      "ref": "b:wd-Q939288",
+      "nombre": "Museo de las Ciencias Príncipe Felipe",
+      "distM": 124.2
+     },
+     {
+      "ref": "b:wd-Q2458493",
+      "nombre": "Puente de l'Assut de l'Or",
+      "distM": 0.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.008
+   },
+   "avisos": [
+    "ancla «Parque Gulliver» (b:wd-Q2345508): queda a 33 m de la traza (máximo 40)",
+    "rodeo: entre «Parque Gulliver» y «Palacio de las Artes Reina Sofía» el recorrido mide 1,39 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Palacio de las Artes Reina Sofía» y «L'Umbracle» el recorrido mide 1,44 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «L'Umbracle» y «Puente de l'Assut de l'Or» el recorrido mide 1,41 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "lugar nombrado «Museo de las Ciencias Príncipe Felipe» (b:wd-Q939288): queda a 124 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "3461f93254990215c7bbe55d782b33b8d808a238286ea286fd43b9933ffd843e",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-0.36028,39.46611;-0.35967,39.4625;-0.35556,39.45778;-0.35401,39.45547;-0.34964,39.45481?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:21.710Z",
+    "distanciaM": 2348.9
+   }
+  },
+  "w-valencia-quart-carmen-serranos": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q2343754",
+     "nombre": "Torres de Quart",
+     "lat": 39.47569,
+     "lng": -0.38398,
+     "distM": 6.6
+    },
+    {
+     "ref": "osm:w11570331@0.5",
+     "nombre": "Plaza del Carmen",
+     "lat": 39.479133,
+     "lng": -0.378501,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q2455550",
+     "nombre": "Torres de Serranos",
+     "lat": 39.4793,
+     "lng": -0.37593,
+     "distM": 7
+    },
+    {
+     "ref": "b:wd-Q1748404",
+     "nombre": "Museo de Bellas Artes de Valencia",
+     "lat": 39.47917,
+     "lng": -0.37083,
+     "distM": 35.9
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2343754",
+     "nombre": "Torres de Quart",
+     "lat": 39.47569,
+     "lng": -0.38398,
+     "distM": 6.6
+    },
+    {
+     "ref": "wd:Q5398029",
+     "nombre": "El Carmen",
+     "lat": 39.47781,
+     "lng": -0.38034,
+     "distM": 0.9
+    },
+    {
+     "ref": "b:wd-Q2455550",
+     "nombre": "Torres de Serranos",
+     "lat": 39.4793,
+     "lng": -0.37593,
+     "distM": 7
+    },
+    {
+     "ref": "b:wd-Q1748404",
+     "nombre": "Museo de Bellas Artes de Valencia",
+     "lat": 39.47917,
+     "lng": -0.37083,
+     "distM": 35.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Las Torres de Quart son una torre medieval de la muralla que rodeaba la ciudad vieja; las marcas de la piedra son de los tiroteos de la Guerra de la Independencia contra los franceses; desde arriba hay vistas",
+     "fuente": "wikivoyage:en:Valencia"
+    },
+    {
+     "dato": "El Carmen está en el casco antiguo; es un buen lugar para pasear, con muchos cafés al aire libre y tiendas de moda, y es donde hay más arte callejero de la ciudad",
+     "fuente": "wikivoyage:en:Valencia"
+    },
+    {
+     "dato": "Las Torres de Serranos se construyeron en 1392 como puerta de la muralla; durante un tiempo también sirvieron de prisión; desde arriba hay muy buenas vistas",
+     "fuente": "wikivoyage:en:Valencia"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.604,
+    "puntos": 41,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1165,
+    "anclas": [
+     {
+      "ref": "b:wd-Q2343754",
+      "distM": 6.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:w11570331@0.5",
+      "distM": 0.3,
+      "km": 0.735
+     },
+     {
+      "ref": "b:wd-Q2455550",
+      "distM": 7,
+      "km": 0.996
+     },
+     {
+      "ref": "b:wd-Q1748404",
+      "distM": 35.9,
+      "km": 1.595
+     }
+    ],
+    "sepMaxKm": 0.605,
+    "rodeo": 1.368,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2343754",
+      "nombre": "Torres de Quart",
+      "distM": 6.6
+     },
+     {
+      "ref": "wd:Q5398029",
+      "nombre": "El Carmen",
+      "distM": 0.9
+     },
+     {
+      "ref": "b:wd-Q2455550",
+      "nombre": "Torres de Serranos",
+      "distM": 7
+     },
+     {
+      "ref": "b:wd-Q1748404",
+      "nombre": "Museo de Bellas Artes de Valencia",
+      "distM": 35.9
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.015
+   },
+   "avisos": [
+    "ancla «Museo de Bellas Artes de Valencia» (b:wd-Q1748404): queda a 36 m de la traza (máximo 40)",
+    "rodeo: entre «Torres de Serranos» y «Museo de Bellas Artes de Valencia» el recorrido mide 1,37 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "d05b2a0024155bea013724048878ee2362dbbe6dc58d077376766791b125f86c",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-0.38398,39.47569;-0.378501,39.479133;-0.37593,39.4793;-0.37083,39.47917?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:22.954Z",
+    "distanciaM": 1628.6
+   }
+  }
+ },
+ "descartados": {}
+}

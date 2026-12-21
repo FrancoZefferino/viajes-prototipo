@@ -1,0 +1,411 @@
+{
+ "ciudad": "cadiz",
+ "paseos": {
+  "w-cadiz-san-juan-de-dios-catedral-tavira": {
+   "anclas": [
+    {
+     "ref": "osm:w39724020",
+     "nombre": "Plaza de San Juan de Dios",
+     "lat": 36.529669,
+     "lng": -6.292926,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q97688631",
+     "nombre": "Arco del Pópulo",
+     "lat": 36.52955,
+     "lng": -6.29361,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w756247890",
+     "nombre": "Plaza de la Catedral",
+     "lat": 36.529152,
+     "lng": -6.294731,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q9088848",
+     "nombre": "Torre Tavira",
+     "lat": 36.53202,
+     "lng": -6.29838,
+     "distM": 6.4
+    },
+    {
+     "ref": "osm:w23950205",
+     "nombre": "Plaza de San Antonio",
+     "lat": 36.534808,
+     "lng": -6.298986,
+     "distM": 10.5
+    },
+    {
+     "ref": "b:wd-Q11694568",
+     "nombre": "Museo de Cádiz",
+     "lat": 36.53504,
+     "lng": -6.29625,
+     "distM": 27.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w39724020",
+     "nombre": "Plaza de San Juan de Dios",
+     "lat": 36.529669,
+     "lng": -6.292926,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q97688631",
+     "nombre": "Arco del Pópulo",
+     "lat": 36.52955,
+     "lng": -6.29361,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q650007",
+     "nombre": "Catedral de Santa Cruz de Cádiz",
+     "lat": 36.529,
+     "lng": -6.2952,
+     "distM": 41.2
+    },
+    {
+     "ref": "osm:w756247890",
+     "nombre": "Plaza de la Catedral",
+     "lat": 36.529152,
+     "lng": -6.294731,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q9088848",
+     "nombre": "Torre Tavira",
+     "lat": 36.53202,
+     "lng": -6.29838,
+     "distM": 6.4
+    },
+    {
+     "ref": "b:wd-Q3896772",
+     "nombre": "Oratorio de San Felipe Neri",
+     "lat": 36.53295,
+     "lng": -6.29965,
+     "distM": 113
+    },
+    {
+     "ref": "osm:w23950205",
+     "nombre": "Plaza de San Antonio",
+     "lat": 36.534808,
+     "lng": -6.298986,
+     "distM": 10.5
+    },
+    {
+     "ref": "b:wd-Q11694568",
+     "nombre": "Museo de Cádiz",
+     "lat": 36.53504,
+     "lng": -6.29625,
+     "distM": 27.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La plaza de San Juan de Dios se construyó a partir del siglo XV sobre terreno ganado al mar y se amplió en 1906, cuando se derribaron las murallas; en su extremo sur está el Ayuntamiento",
+     "fuente": "wikivoyage:en:Cádiz"
+    },
+    {
+     "dato": "El barrio del Pópulo es el núcleo antiguo de la ciudad: lo rodeaban murallas interiores, de las que se ven algunos tramos",
+     "fuente": "wikivoyage:en:Cádiz"
+    },
+    {
+     "dato": "La Catedral, de cúpula amarilla, se empezó en 1722 con un diseño barroco y rococó, pero las obras duraron 116 años y se terminó en 1838 en estilo neoclásico",
+     "fuente": "wikivoyage:en:Cádiz"
+    },
+    {
+     "dato": "La Torre Tavira es una torre de vigía terminada en 1778 para observar los barcos que se acercaban al puerto; lo más destacado es la cámara oscura, que proyecta un panorama de la ciudad sobre un disco",
+     "fuente": "wikivoyage:en:Cádiz"
+    },
+    {
+     "dato": "El Oratorio de San Felipe Neri es una iglesia ornamentada levantada entre 1685 y 1719; sirvió de parlamento durante la ocupación napoleónica y en ella se firmó la Constitución de 1812",
+     "fuente": "wikivoyage:en:Cádiz"
+    },
+    {
+     "dato": "La plaza de San Antonio tomó su forma actual en el siglo XVIII y era entonces la plaza principal de la ciudad: en ella se proclamó la Constitución de 1812",
+     "fuente": "wikivoyage:en:Cádiz"
+    },
+    {
+     "dato": "El Museo de Cádiz ocupa el antiguo convento de San Francisco y tiene una colección de arte con dos sarcófagos fenicios, una estatua del emperador romano Trajano y obras de Zurbarán, Murillo y Rubens",
+     "fuente": "wikivoyage:en:Cádiz"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.463,
+    "puntos": 35,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 690,
+    "anclas": [
+     {
+      "ref": "osm:w39724020",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q97688631",
+      "distM": 0.1,
+      "km": 0.073
+     },
+     {
+      "ref": "osm:w756247890",
+      "distM": 0.1,
+      "km": 0.228
+     },
+     {
+      "ref": "b:wd-Q9088848",
+      "distM": 6.4,
+      "km": 0.755
+     },
+     {
+      "ref": "osm:w23950205",
+      "distM": 10.5,
+      "km": 1.161
+     },
+     {
+      "ref": "b:wd-Q11694568",
+      "distM": 27.2,
+      "km": 1.463
+     }
+    ],
+    "sepMaxKm": 0.455,
+    "rodeo": 1.299,
+    "nombrados": [
+     {
+      "ref": "osm:w39724020",
+      "nombre": "Plaza de San Juan de Dios",
+      "distM": 0.4
+     },
+     {
+      "ref": "b:wd-Q97688631",
+      "nombre": "Arco del Pópulo",
+      "distM": 0.1
+     },
+     {
+      "ref": "b:wd-Q650007",
+      "nombre": "Catedral de Santa Cruz de Cádiz",
+      "distM": 41.2
+     },
+     {
+      "ref": "osm:w756247890",
+      "nombre": "Plaza de la Catedral",
+      "distM": 0.1
+     },
+     {
+      "ref": "b:wd-Q9088848",
+      "nombre": "Torre Tavira",
+      "distM": 6.4
+     },
+     {
+      "ref": "b:wd-Q3896772",
+      "nombre": "Oratorio de San Felipe Neri",
+      "distM": 113
+     },
+     {
+      "ref": "osm:w23950205",
+      "nombre": "Plaza de San Antonio",
+      "distM": 10.5
+     },
+     {
+      "ref": "b:wd-Q11694568",
+      "nombre": "Museo de Cádiz",
+      "distM": 27.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.016
+   },
+   "avisos": [
+    "ancla «Museo de Cádiz» (b:wd-Q11694568): queda a 27 m de la traza (máximo 40)",
+    "lugar nombrado «Oratorio de San Felipe Neri» (b:wd-Q3896772): queda a 113 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "e0bbf2abf26fe131e296dba236599516231cb12ebde5f47b2ce7eb66b3843c81",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-6.292926,36.529669;-6.29361,36.52955;-6.294731,36.529152;-6.29838,36.53202;-6.298986,36.534808;-6.29625,36.53504?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:35.489Z",
+    "distanciaM": 1487.8
+   }
+  },
+  "w-cadiz-san-sebastian-caleta-candelaria": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q5050414",
+     "nombre": "Castillo de San Sebastián",
+     "lat": 36.52825,
+     "lng": -6.31598,
+     "distM": 28.6
+    },
+    {
+     "ref": "osm:w963789535@0.748",
+     "nombre": "Paseo Fernando Quiñones",
+     "lat": 36.528751,
+     "lng": -6.305653,
+     "distM": 0.8
+    },
+    {
+     "ref": "b:wd-Q8342552",
+     "nombre": "Castillo de Santa Catalina",
+     "lat": 36.53285,
+     "lng": -6.30799,
+     "distM": 1.4
+    },
+    {
+     "ref": "b:wd-Q18015670",
+     "nombre": "Parque Genovés",
+     "lat": 36.536,
+     "lng": -6.30402,
+     "distM": 5.7
+    },
+    {
+     "ref": "b:wd-osmr18680645",
+     "nombre": "Baluarte de la Candelaria",
+     "lat": 36.53792,
+     "lng": -6.29951,
+     "distM": 20.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q5050414",
+     "nombre": "Castillo de San Sebastián",
+     "lat": 36.52825,
+     "lng": -6.31598,
+     "distM": 28.6
+    },
+    {
+     "ref": "b:wd-Q24022072",
+     "nombre": "Playa de La Caleta",
+     "lat": 36.53128,
+     "lng": -6.30585,
+     "distM": 32.2
+    },
+    {
+     "ref": "b:wd-Q8342552",
+     "nombre": "Castillo de Santa Catalina",
+     "lat": 36.53285,
+     "lng": -6.30799,
+     "distM": 1.4
+    },
+    {
+     "ref": "b:wd-Q18015670",
+     "nombre": "Parque Genovés",
+     "lat": 36.536,
+     "lng": -6.30402,
+     "distM": 5.7
+    },
+    {
+     "ref": "b:wd-osmr18680645",
+     "nombre": "Baluarte de la Candelaria",
+     "lat": 36.53792,
+     "lng": -6.29951,
+     "distM": 20.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El castillo de San Sebastián está en un islote al que se llega por una calzada, en el extremo sur de la playa de La Caleta; en la Edad Media tuvo una ermita y en 1706 la reemplazó una fortaleza",
+     "fuente": "wikivoyage:en:Cádiz"
+    },
+    {
+     "dato": "La playa de La Caleta está en el borde oeste del casco antiguo, entre los baluartes de San Sebastián y de Santa Catalina",
+     "fuente": "wikivoyage:en:Cádiz"
+    },
+    {
+     "dato": "El castillo de Santa Catalina se construyó en 1598 en el extremo norte de la playa de La Caleta; tiene un pequeño museo y una capilla, pero se usa sobre todo para exposiciones y conciertos",
+     "fuente": "wikivoyage:en:Cádiz"
+    },
+    {
+     "dato": "El Parque Genovés se extiende a lo largo de las murallas marinas, entre las defensas de la Candelaria y de Santa Catalina; lo trazó en el siglo XIX un vecino ilustre de la ciudad apellidado Genovés, no los genoveses",
+     "fuente": "wikivoyage:en:Cádiz"
+    },
+    {
+     "dato": "El baluarte de la Candelaria se construyó en 1672 como punto de artillería para dominar los accesos al puerto",
+     "fuente": "wikivoyage:en:Cádiz"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.751,
+    "puntos": 48,
+    "resumen": 12,
+    "minutos": 70,
+    "retroceso": 0.011,
+    "extremosM": 1783,
+    "anclas": [
+     {
+      "ref": "b:wd-Q5050414",
+      "distM": 28.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:w963789535@0.748",
+      "distM": 0.8,
+      "km": 0.959
+     },
+     {
+      "ref": "b:wd-Q8342552",
+      "distM": 1.4,
+      "km": 1.589
+     },
+     {
+      "ref": "b:wd-Q18015670",
+      "distM": 5.7,
+      "km": 2.228
+     },
+     {
+      "ref": "b:wd-osmr18680645",
+      "distM": 20.6,
+      "km": 2.751
+     }
+    ],
+    "sepMaxKm": 0.925,
+    "rodeo": 1.285,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q5050414",
+      "nombre": "Castillo de San Sebastián",
+      "distM": 28.6
+     },
+     {
+      "ref": "b:wd-Q24022072",
+      "nombre": "Playa de La Caleta",
+      "distM": 32.2
+     },
+     {
+      "ref": "b:wd-Q8342552",
+      "nombre": "Castillo de Santa Catalina",
+      "distM": 1.4
+     },
+     {
+      "ref": "b:wd-Q18015670",
+      "nombre": "Parque Genovés",
+      "distM": 5.7
+     },
+     {
+      "ref": "b:wd-osmr18680645",
+      "nombre": "Baluarte de la Candelaria",
+      "distM": 20.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [
+    "ancla «Castillo de San Sebastián» (b:wd-Q5050414): queda a 29 m de la traza (máximo 40)"
+   ],
+   "ruta": {
+    "sha256": "749a603b6edbfc8424870b11b48a836dca8b7098ceae7b0856810d9da36086f7",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-6.31598,36.52825;-6.305653,36.528751;-6.30799,36.53285;-6.30402,36.536;-6.29951,36.53792?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:36.732Z",
+    "distanciaM": 2777.9
+   }
+  }
+ },
+ "descartados": {}
+}

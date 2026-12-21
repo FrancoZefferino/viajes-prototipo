@@ -1,0 +1,310 @@
+{
+ "ciudad": "zaragoza",
+ "paseos": {
+  "w-zaragoza-pilar-seo-foro-magdalena": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q810684",
+     "nombre": "Catedral-Basílica de Nuestra Señora del Pilar de Zaragoza",
+     "lat": 41.65688,
+     "lng": -0.87833,
+     "distM": 19.3
+    },
+    {
+     "ref": "b:wd-Q2196869",
+     "nombre": "Catedral del Salvador en su Epifanía de Zaragoza",
+     "lat": 41.65456,
+     "lng": -0.87585,
+     "distM": 32.4
+    },
+    {
+     "ref": "b:wd-osmn1089829041",
+     "nombre": "Museo del Teatro de Caesaraugusta",
+     "lat": 41.65254,
+     "lng": -0.87739,
+     "distM": 9.2
+    },
+    {
+     "ref": "b:wd-Q5656751",
+     "nombre": "Iglesia de Santa María Magdalena",
+     "lat": 41.6525,
+     "lng": -0.87389,
+     "distM": 14
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q810684",
+     "nombre": "Catedral-Basílica de Nuestra Señora del Pilar de Zaragoza",
+     "lat": 41.65688,
+     "lng": -0.87833,
+     "distM": 19.3
+    },
+    {
+     "ref": "b:wd-Q2196869",
+     "nombre": "Catedral del Salvador en su Epifanía de Zaragoza",
+     "lat": 41.65456,
+     "lng": -0.87585,
+     "distM": 32.4
+    },
+    {
+     "ref": "b:wd-Q3330437",
+     "nombre": "Museo del Foro de Caesaraugusta",
+     "lat": 41.65519,
+     "lng": -0.87631,
+     "distM": 10.7
+    },
+    {
+     "ref": "b:wd-osmn1089829041",
+     "nombre": "Museo del Teatro de Caesaraugusta",
+     "lat": 41.65254,
+     "lng": -0.87739,
+     "distM": 9.2
+    },
+    {
+     "ref": "b:wd-Q5656751",
+     "nombre": "Iglesia de Santa María Magdalena",
+     "lat": 41.6525,
+     "lng": -0.87389,
+     "distM": 14
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La basílica del Pilar venera a la Virgen María, que según la tradición se le apareció al apóstol Santiago a orillas del Ebro sobre un pilar; el edificio actual se construyó por orden de Carlos II entre 1681 y 1872 y sus cúpulas fueron pintadas por Francisco Goya",
+     "fuente": "wikivoyage:en:Zaragoza"
+    },
+    {
+     "dato": "La Seo se levantó donde hubo una de las primeras mezquitas del dominio musulmán de Aragón, quizá del siglo VIII; la iglesia románica del siglo XII se reformó después en estilos gótico y mudéjar, y en el siglo XVII el papa declaró catedrales compartidas a la Seo y al Pilar",
+     "fuente": "wikivoyage:en:Zaragoza"
+    },
+    {
+     "dato": "El museo del Foro conserva restos de la época del emperador Tiberio: el foro original se demolió por completo tras una crecida del río y sus materiales se usaron de relleno para subir el nivel de la calle; hay maquetas de las dos versiones y se puede caminar por una cloaca romana",
+     "fuente": "wikivoyage:en:Zaragoza"
+    },
+    {
+     "dato": "El teatro romano se descubrió al hacer obras urbanas en los años setenta y deja ver buena parte del edificio; el museo explica también su ocupación por los musulmanes y el barrio judío que hubo allí hasta fines del siglo XV, además de cómo funcionaba el teatro",
+     "fuente": "wikivoyage:en:Zaragoza"
+    },
+    {
+     "dato": "La iglesia de la Magdalena, con su torre cuadrada y su ábside poligonal, es uno de los pocos ejemplos relativamente intactos de arquitectura mudéjar del siglo XIV en el casco antiguo; el interior se renovó en la época barroca",
+     "fuente": "wikivoyage:en:Zaragoza"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.158,
+    "puntos": 28,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0.026,
+    "extremosM": 616,
+    "anclas": [
+     {
+      "ref": "b:wd-Q810684",
+      "distM": 19.3,
+      "km": 0.001
+     },
+     {
+      "ref": "b:wd-Q2196869",
+      "distM": 32.4,
+      "km": 0.471
+     },
+     {
+      "ref": "b:wd-osmn1089829041",
+      "distM": 9.2,
+      "km": 0.77
+     },
+     {
+      "ref": "b:wd-Q5656751",
+      "distM": 14,
+      "km": 1.158
+     }
+    ],
+    "sepMaxKm": 0.329,
+    "rodeo": 1.43,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q810684",
+      "nombre": "Catedral-Basílica de Nuestra Señora del Pilar de Zaragoza",
+      "distM": 19.3
+     },
+     {
+      "ref": "b:wd-Q2196869",
+      "nombre": "Catedral del Salvador en su Epifanía de Zaragoza",
+      "distM": 32.4
+     },
+     {
+      "ref": "b:wd-Q3330437",
+      "nombre": "Museo del Foro de Caesaraugusta",
+      "distM": 10.7
+     },
+     {
+      "ref": "b:wd-osmn1089829041",
+      "nombre": "Museo del Teatro de Caesaraugusta",
+      "distM": 9.2
+     },
+     {
+      "ref": "b:wd-Q5656751",
+      "nombre": "Iglesia de Santa María Magdalena",
+      "distM": 14
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.012
+   },
+   "avisos": [
+    "ancla «Catedral del Salvador en su Epifanía de Zaragoza» (b:wd-Q2196869): queda a 32 m de la traza (máximo 40)",
+    "rodeo: entre «Catedral-Basílica de Nuestra Señora del Pilar de Zaragoza» y «Catedral del Salvador en su Epifanía de Zaragoza» el recorrido mide 1,43 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Museo del Teatro de Caesaraugusta» y «Iglesia de Santa María Magdalena» el recorrido mide 1,33 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "6aae2b00698adf244fafc1485879c266ae8dcf408c477875dbd10141948cacfc",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-0.87833,41.65688;-0.87585,41.65456;-0.87739,41.65254;-0.87389,41.6525?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:54.408Z",
+    "distanciaM": 1172.4
+   }
+  },
+  "w-zaragoza-aljaferia-san-pablo-pilar": {
+   "anclas": [
+    {
+     "ref": "osm:w470019882",
+     "nombre": "Parque de la Aljafería",
+     "lat": 41.657374,
+     "lng": -0.897215,
+     "distM": 8.2
+    },
+    {
+     "ref": "b:wd-Q2470882",
+     "nombre": "Iglesia de San Pablo",
+     "lat": 41.65608,
+     "lng": -0.88611,
+     "distM": 24.9
+    },
+    {
+     "ref": "b:wd-Q3392160",
+     "nombre": "Plaza de San Felipe",
+     "lat": 41.6547,
+     "lng": -0.88201,
+     "distM": 10.8
+    },
+    {
+     "ref": "b:wd-Q9061008",
+     "nombre": "Plaza de Nuestra Señora del Pilar",
+     "lat": 41.65639,
+     "lng": -0.87861,
+     "distM": 5.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1354033",
+     "nombre": "Palacio de la Aljafería",
+     "lat": 41.65649,
+     "lng": -0.89708,
+     "distM": 90.1
+    },
+    {
+     "ref": "b:wd-Q2470882",
+     "nombre": "Iglesia de San Pablo",
+     "lat": 41.65608,
+     "lng": -0.88611,
+     "distM": 24.9
+    },
+    {
+     "ref": "b:wd-Q3392160",
+     "nombre": "Plaza de San Felipe",
+     "lat": 41.6547,
+     "lng": -0.88201,
+     "distM": 10.8
+    },
+    {
+     "ref": "b:wd-Q9061008",
+     "nombre": "Plaza de Nuestra Señora del Pilar",
+     "lat": 41.65639,
+     "lng": -0.87861,
+     "distM": 5.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Aljafería fue primero un castillo musulmán con decoraciones muy elaboradas, luego palacio de los reyes cristianos de Aragón y cuartel militar, y hoy alberga el parlamento regional; la parte musulmana, aunque pequeña, es uno de los grandes restos de esa época",
+     "fuente": "wikivoyage:en:Zaragoza"
+    },
+    {
+     "dato": "La iglesia de San Pablo, mudéjar, tiene un portal gótico, un retablo de Damián Forment y una torre octogonal de remate piramidal",
+     "fuente": "wikivoyage:en:Zaragoza"
+    },
+    {
+     "dato": "El mudéjar es un estilo que mezcla tradición cristiana y musulmana; entre los buenos ejemplos de la ciudad están parte de La Seo y las iglesias de la Magdalena, San Miguel y San Pablo",
+     "fuente": "wikivoyage:en:Zaragoza"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.936,
+    "puntos": 23,
+    "resumen": 12,
+    "minutos": 50,
+    "retroceso": 0,
+    "extremosM": 1548,
+    "anclas": [
+     {
+      "ref": "osm:w470019882",
+      "distM": 8.2,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q2470882",
+      "distM": 24.9,
+      "km": 1.122
+     },
+     {
+      "ref": "b:wd-Q3392160",
+      "distM": 10.8,
+      "km": 1.522
+     },
+     {
+      "ref": "b:wd-Q9061008",
+      "distM": 5.1,
+      "km": 1.936
+     }
+    ],
+    "sepMaxKm": 0.935,
+    "rodeo": 1.221,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1354033",
+      "nombre": "Palacio de la Aljafería",
+      "distM": 90.1
+     },
+     {
+      "ref": "b:wd-Q2470882",
+      "nombre": "Iglesia de San Pablo",
+      "distM": 24.9
+     },
+     {
+      "ref": "b:wd-Q3392160",
+      "nombre": "Plaza de San Felipe",
+      "distM": 10.8
+     },
+     {
+      "ref": "b:wd-Q9061008",
+      "nombre": "Plaza de Nuestra Señora del Pilar",
+      "distM": 5.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.005
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "3dea7f8893664d3f8919dadf2613bd82951eba7404d17162d23366b8d3beed45",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-0.897215,41.657374;-0.88611,41.65608;-0.88201,41.6547;-0.87861,41.65639?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:55.651Z",
+    "distanciaM": 1945.7
+   }
+  }
+ },
+ "descartados": {}
+}
