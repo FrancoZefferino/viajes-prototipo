@@ -1,0 +1,474 @@
+{
+ "ciudad": "evora",
+ "paseos": {
+  "w-evora-templo-se-giraldo-sao-francisco": {
+   "anclas": [
+    {
+     "ref": "osm:w194705396@0.654",
+     "nombre": "Rua Augusto Filipe Simões",
+     "lat": 38.573335,
+     "lng": -7.907704,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w162269430@0.649",
+     "nombre": "Largo do Conde de Vila Flor",
+     "lat": 38.572571,
+     "lng": -7.907482,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w162562570@0.5",
+     "nombre": "Largo do Marquês de Marialva",
+     "lat": 38.571662,
+     "lng": -7.906981,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w301153761@0.5",
+     "nombre": "Rua 5 de Outubro",
+     "lat": 38.571271,
+     "lng": -7.908178,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w298149958@0.5",
+     "nombre": "Rua 5 de Outubro",
+     "lat": 38.570874,
+     "lng": -7.909112,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w154409863@0.5",
+     "nombre": "Rua da República",
+     "lat": 38.569107,
+     "lng": -7.908236,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w27775494@0.1",
+     "nombre": "Rua da República",
+     "lat": 38.567054,
+     "lng": -7.907795,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q7126267",
+     "nombre": "Paço dos Duques de Cadaval",
+     "lat": 38.57346,
+     "lng": -7.90744,
+     "distM": 26.2
+    },
+    {
+     "ref": "b:wd-Q737441",
+     "nombre": "Templo romano de Évora",
+     "lat": 38.57265,
+     "lng": -7.90729,
+     "distM": 18.4
+    },
+    {
+     "ref": "b:wd-Q650037",
+     "nombre": "Catedral de Évora",
+     "lat": 38.57167,
+     "lng": -7.90667,
+     "distM": 27
+    },
+    {
+     "ref": "osm:w298149958",
+     "nombre": "Rua 5 de Outubro",
+     "lat": 38.570874,
+     "lng": -7.909112,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w221910079",
+     "nombre": "Praça de Giraldo",
+     "lat": 38.570819,
+     "lng": -7.909426,
+     "distM": 28.3
+    },
+    {
+     "ref": "b:wd-Q1085296",
+     "nombre": "Iglesia de San Francisco",
+     "lat": 38.56896,
+     "lng": -7.90862,
+     "distM": 35.4
+    },
+    {
+     "ref": "b:wd-Q2561983",
+     "nombre": "Capilla de los huesos",
+     "lat": 38.56889,
+     "lng": -7.90833,
+     "distM": 11.8
+    },
+    {
+     "ref": "osm:w154409863",
+     "nombre": "Rua da República",
+     "lat": 38.569107,
+     "lng": -7.908236,
+     "distM": 0.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El palacio de los Duques de Cadaval incluye elementos arquitectónicos manuelinos y moriscos",
+     "fuente": "wikivoyage:en:Évora"
+    },
+    {
+     "dato": "El Templo romano es el monumento más famoso de Évora",
+     "fuente": "wikivoyage:en:Évora"
+    },
+    {
+     "dato": "El Templo romano sobrevivió a la destrucción porque quedó incorporado a una construcción medieval",
+     "fuente": "wikivoyage:en:Évora"
+    },
+    {
+     "dato": "La Sé es uno de los monumentos góticos más importantes de Portugal",
+     "fuente": "wikivoyage:en:Évora"
+    },
+    {
+     "dato": "La Rua 5 de Outubro va de la Praça do Giraldo a la Sé y es una calle peatonal con varias tiendas pequeñas",
+     "fuente": "wikivoyage:en:Évora"
+    },
+    {
+     "dato": "La Igreja de São Francisco tiene muchas capillas barrocas, entre ellas la Capela dos Ossos, totalmente cubierta de huesos humanos",
+     "fuente": "wikivoyage:en:Évora"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.946,
+    "puntos": 22,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 696,
+    "anclas": [
+     {
+      "ref": "osm:w194705396@0.654",
+      "distM": 0.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:w162269430@0.649",
+      "distM": 0.4,
+      "km": 0.108
+     },
+     {
+      "ref": "osm:w162562570@0.5",
+      "distM": 0.1,
+      "km": 0.243
+     },
+     {
+      "ref": "osm:w301153761@0.5",
+      "distM": 0.1,
+      "km": 0.383
+     },
+     {
+      "ref": "osm:w298149958@0.5",
+      "distM": 0.5,
+      "km": 0.476
+     },
+     {
+      "ref": "osm:w154409863@0.5",
+      "distM": 0.3,
+      "km": 0.715
+     },
+     {
+      "ref": "osm:w27775494@0.1",
+      "distM": 0.5,
+      "km": 0.946
+     }
+    ],
+    "sepMaxKm": 0.23,
+    "rodeo": 1.14,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q7126267",
+      "nombre": "Paço dos Duques de Cadaval",
+      "distM": 26.2
+     },
+     {
+      "ref": "b:wd-Q737441",
+      "nombre": "Templo romano de Évora",
+      "distM": 18.4
+     },
+     {
+      "ref": "b:wd-Q650037",
+      "nombre": "Catedral de Évora",
+      "distM": 27
+     },
+     {
+      "ref": "osm:w298149958",
+      "nombre": "Rua 5 de Outubro",
+      "distM": 0.5
+     },
+     {
+      "ref": "osm:w221910079",
+      "nombre": "Praça de Giraldo",
+      "distM": 28.3
+     },
+     {
+      "ref": "b:wd-Q1085296",
+      "nombre": "Iglesia de San Francisco",
+      "distM": 35.4
+     },
+     {
+      "ref": "b:wd-Q2561983",
+      "nombre": "Capilla de los huesos",
+      "distM": 11.8
+     },
+     {
+      "ref": "osm:w154409863",
+      "nombre": "Rua da República",
+      "distM": 0.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.018
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "af6915044c91b2664ef6ed9fdd8d2dacf4793c102322a46450d82307bd369618",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-7.907704,38.573335;-7.907482,38.572571;-7.906981,38.571662;-7.908178,38.571271;-7.909112,38.570874;-7.908236,38.569107;-7.907795,38.567054?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T16:26:48.632Z",
+    "distanciaM": 963.9
+   }
+  },
+  "w-evora-giraldo-aqueduto-agua-de-prata": {
+   "anclas": [
+    {
+     "ref": "osm:w808910963@0.5",
+     "nombre": "Rua João de Deus",
+     "lat": 38.571322,
+     "lng": -7.909807,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w365212941@0.5",
+     "nombre": "Rua João de Deus",
+     "lat": 38.57243,
+     "lng": -7.910677,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w48296905@1",
+     "nombre": "Rua do Salvador",
+     "lat": 38.57297,
+     "lng": -7.910468,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w78337900@1",
+     "nombre": "Rua do Cano",
+     "lat": 38.573269,
+     "lng": -7.910197,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w78337900@0.5",
+     "nombre": "Rua do Cano",
+     "lat": 38.57476,
+     "lng": -7.911299,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w78337900@0.05",
+     "nombre": "Rua do Cano",
+     "lat": 38.575832,
+     "lng": -7.912743,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w499205915@0.5",
+     "nombre": "(sin nombre: highway=cycleway)",
+     "lat": 38.576925,
+     "lng": -7.916791,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w548907480@0.5",
+     "nombre": "(sin nombre: highway=cycleway)",
+     "lat": 38.578762,
+     "lng": -7.919937,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w221910079",
+     "nombre": "Praça de Giraldo",
+     "lat": 38.570819,
+     "lng": -7.909426,
+     "distM": 64.7
+    },
+    {
+     "ref": "osm:w365212941",
+     "nombre": "Rua João de Deus",
+     "lat": 38.57243,
+     "lng": -7.910677,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w48296905",
+     "nombre": "Rua do Salvador",
+     "lat": 38.572705,
+     "lng": -7.910204,
+     "distM": 37.3
+    },
+    {
+     "ref": "osm:w48296915",
+     "nombre": "Travessa das Nunes",
+     "lat": 38.573093,
+     "lng": -7.91056,
+     "distM": 14.3
+    },
+    {
+     "ref": "osm:w78337900",
+     "nombre": "Rua do Cano",
+     "lat": 38.57476,
+     "lng": -7.911299,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:n5310712504",
+     "nombre": "Porta da Lagoa",
+     "lat": 38.575529,
+     "lng": -7.914253,
+     "distM": 7.9
+    },
+    {
+     "ref": "b:wd-Q8187810",
+     "nombre": "Acueducto de Prata",
+     "lat": 38.57915,
+     "lng": -7.91937,
+     "distM": 65
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El acueducto se prolongaba hasta la Praça do Giraldo y atravesaba la ciudad",
+     "fuente": "wikivoyage:en:Évora"
+    },
+    {
+     "dato": "Entre los arcos del acueducto se construyeron casas, tiendas y cafés, por ejemplo en la zona de la Rua do Cano, la Travessa das Nunes y la Rua do Salvador",
+     "fuente": "wikivoyage:en:Évora"
+    },
+    {
+     "dato": "El Aqueduto da Água de Prata es un acueducto histórico de Évora",
+     "fuente": "wikidata:Q8187810"
+    },
+    {
+     "dato": "El acueducto fue mencionado en el poema épico Os Lusíadas, de Luís de Camões",
+     "fuente": "wikivoyage:en:Évora"
+    },
+    {
+     "dato": "La Porta da Lagoa es una puerta de la ciudad (historic=city_gate)",
+     "fuente": "osm:n5310712504"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.433,
+    "puntos": 24,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 1206,
+    "anclas": [
+     {
+      "ref": "osm:w808910963@0.5",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w365212941@0.5",
+      "distM": 1.3,
+      "km": 0.146
+     },
+     {
+      "ref": "osm:w48296905@1",
+      "distM": 0.1,
+      "km": 0.223
+     },
+     {
+      "ref": "osm:w78337900@1",
+      "distM": 0.3,
+      "km": 0.264
+     },
+     {
+      "ref": "osm:w78337900@0.5",
+      "distM": 0.9,
+      "km": 0.456
+     },
+     {
+      "ref": "osm:w78337900@0.05",
+      "distM": 0.1,
+      "km": 0.63
+     },
+     {
+      "ref": "osm:w499205915@0.5",
+      "distM": 0.3,
+      "km": 1.091
+     },
+     {
+      "ref": "osm:w548907480@0.5",
+      "distM": 0.3,
+      "km": 1.433
+     }
+    ],
+    "sepMaxKm": 0.372,
+    "rodeo": 1.239,
+    "nombrados": [
+     {
+      "ref": "osm:w221910079",
+      "nombre": "Praça de Giraldo",
+      "distM": 64.7
+     },
+     {
+      "ref": "osm:w365212941",
+      "nombre": "Rua João de Deus",
+      "distM": 1.3
+     },
+     {
+      "ref": "osm:w48296905",
+      "nombre": "Rua do Salvador",
+      "distM": 37.3
+     },
+     {
+      "ref": "osm:w48296915",
+      "nombre": "Travessa das Nunes",
+      "distM": 14.3
+     },
+     {
+      "ref": "osm:w78337900",
+      "nombre": "Rua do Cano",
+      "distM": 0.9
+     },
+     {
+      "ref": "osm:n5310712504",
+      "nombre": "Porta da Lagoa",
+      "distM": 7.9
+     },
+     {
+      "ref": "b:wd-Q8187810",
+      "nombre": "Acueducto de Prata",
+      "distM": 65
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.014
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "7d3424b40ef85bd8cd8168f1dea38827e6803198e3d6da69a91189618d594957",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-7.909807,38.571322;-7.910677,38.57243;-7.910468,38.57297;-7.910197,38.573269;-7.911299,38.57476;-7.912743,38.575832;-7.916791,38.576925;-7.919937,38.578762?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T16:26:49.892Z",
+    "distanciaM": 1453
+   }
+  }
+ },
+ "descartados": {}
+}

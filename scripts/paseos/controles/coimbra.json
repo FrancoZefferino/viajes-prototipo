@@ -1,0 +1,479 @@
+{
+ "ciudad": "coimbra",
+ "paseos": {
+  "w-coimbra-santa-cruz-se-velha-universidade": {
+   "anclas": [
+    {
+     "ref": "osm:w223287108@0.5",
+     "nombre": "Praça 8 de Maio",
+     "lat": 40.211269,
+     "lng": -8.429156,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w1432675965@0.5",
+     "nombre": "Rua Visconde da Luz",
+     "lat": 40.2107,
+     "lng": -8.429111,
+     "distM": 2.1
+    },
+    {
+     "ref": "osm:w15228018@0.5",
+     "nombre": "Rua Visconde da Luz",
+     "lat": 40.210028,
+     "lng": -8.429077,
+     "distM": 2.6
+    },
+    {
+     "ref": "osm:w1165517465@0.5",
+     "nombre": "Arco de Almedina",
+     "lat": 40.208911,
+     "lng": -8.428987,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w121298533@0.5",
+     "nombre": "Arco de Almedina",
+     "lat": 40.208757,
+     "lng": -8.428608,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w1128379641@0.5",
+     "nombre": "Rua de Quebra-Costas",
+     "lat": 40.208867,
+     "lng": -8.428101,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w411360582@0.5",
+     "nombre": "Largo da Sé Velha",
+     "lat": 40.208924,
+     "lng": -8.427061,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w44624620@0.5",
+     "nombre": "Rua do Norte",
+     "lat": 40.208463,
+     "lng": -8.426465,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w266491531@0.5",
+     "nombre": "Rua de São João",
+     "lat": 40.208346,
+     "lng": -8.424879,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:n3496226629",
+     "nombre": "Porta Férrea da Universidade de Coimbra",
+     "lat": 40.207785,
+     "lng": -8.425668,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:n2117270107",
+     "nombre": "Universidade de Coimbra",
+     "lat": 40.207399,
+     "lng": -8.425999,
+     "distM": 4.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2499524",
+     "nombre": "Monasterio de Santa Cruz",
+     "lat": 40.21095,
+     "lng": -8.42876,
+     "distM": 32.8
+    },
+    {
+     "ref": "osm:w121298535",
+     "nombre": "Arco de Almedina",
+     "lat": 40.208858,
+     "lng": -8.428715,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w1128379641",
+     "nombre": "Rua de Quebra-Costas",
+     "lat": 40.208867,
+     "lng": -8.428101,
+     "distM": 0.8
+    },
+    {
+     "ref": "b:wd-Q2351947",
+     "nombre": "Catedral Vieja de Coímbra",
+     "lat": 40.20856,
+     "lng": -8.42692,
+     "distM": 30.2
+    },
+    {
+     "ref": "b:wd-Q6974439",
+     "nombre": "Museo Nacional de Machado de Castro",
+     "lat": 40.20879,
+     "lng": -8.42549,
+     "distM": 14.5
+    },
+    {
+     "ref": "osm:n3496226629",
+     "nombre": "Porta Férrea da Universidade de Coimbra",
+     "lat": 40.207785,
+     "lng": -8.425668,
+     "distM": 0.7
+    },
+    {
+     "ref": "wd:Q368643",
+     "nombre": "Universidad de Coímbra",
+     "lat": 40.2074,
+     "lng": -8.4265,
+     "distM": 43.6
+    },
+    {
+     "ref": "b:wd-osmw51293313",
+     "nombre": "Biblioteca Joanina",
+     "lat": 40.20713,
+     "lng": -8.42652,
+     "distM": 51.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "En el Mosteiro de Santa Cruz, monumento nacional, están enterrados Afonso Henriques y Sancho I, los dos primeros reyes de Portugal",
+     "fuente": "wikivoyage:en:Coimbra"
+    },
+    {
+     "dato": "La Sé Velha es una catedral románica",
+     "fuente": "wikivoyage:en:Coimbra"
+    },
+    {
+     "dato": "El edificio del Museu Machado de Castro fue el palacio del obispo de Coímbra",
+     "fuente": "wikivoyage:en:Coimbra"
+    },
+    {
+     "dato": "La Biblioteca Joanina es uno de los edificios del campus de la Universidade de Coimbra",
+     "fuente": "wikivoyage:en:Coimbra"
+    },
+    {
+     "dato": "La decoración de la Biblioteca Joanina está hecha con maderas tropicales y también se destaca la de sus techos",
+     "fuente": "wikivoyage:es:Coímbra"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.936,
+    "puntos": 16,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 509,
+    "anclas": [
+     {
+      "ref": "osm:w223287108@0.5",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1432675965@0.5",
+      "distM": 2.1,
+      "km": 0.063
+     },
+     {
+      "ref": "osm:w15228018@0.5",
+      "distM": 2.6,
+      "km": 0.137
+     },
+     {
+      "ref": "osm:w1165517465@0.5",
+      "distM": 0.1,
+      "km": 0.267
+     },
+     {
+      "ref": "osm:w121298533@0.5",
+      "distM": 0.7,
+      "km": 0.308
+     },
+     {
+      "ref": "osm:w1128379641@0.5",
+      "distM": 0.8,
+      "km": 0.354
+     },
+     {
+      "ref": "osm:w411360582@0.5",
+      "distM": 0.9,
+      "km": 0.45
+     },
+     {
+      "ref": "osm:w44624620@0.5",
+      "distM": 0,
+      "km": 0.542
+     },
+     {
+      "ref": "osm:w266491531@0.5",
+      "distM": 0.3,
+      "km": 0.733
+     },
+     {
+      "ref": "osm:n3496226629",
+      "distM": 0.7,
+      "km": 0.86
+     },
+     {
+      "ref": "osm:n2117270107",
+      "distM": 4.4,
+      "km": 0.936
+     }
+    ],
+    "sepMaxKm": 0.135,
+    "rodeo": 1.271,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2499524",
+      "nombre": "Monasterio de Santa Cruz",
+      "distM": 32.8
+     },
+     {
+      "ref": "osm:w121298535",
+      "nombre": "Arco de Almedina",
+      "distM": 0.7
+     },
+     {
+      "ref": "osm:w1128379641",
+      "nombre": "Rua de Quebra-Costas",
+      "distM": 0.8
+     },
+     {
+      "ref": "b:wd-Q2351947",
+      "nombre": "Catedral Vieja de Coímbra",
+      "distM": 30.2
+     },
+     {
+      "ref": "b:wd-Q6974439",
+      "nombre": "Museo Nacional de Machado de Castro",
+      "distM": 14.5
+     },
+     {
+      "ref": "osm:n3496226629",
+      "nombre": "Porta Férrea da Universidade de Coimbra",
+      "distM": 0.7
+     },
+     {
+      "ref": "wd:Q368643",
+      "nombre": "Universidad de Coímbra",
+      "distM": 43.6
+     },
+     {
+      "ref": "b:wd-osmw51293313",
+      "nombre": "Biblioteca Joanina",
+      "distM": 51.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.004
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "2e6e848683f491c57f0a203fb8f9296669d7b0a43933b61735927dfce06327ab",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-8.429156,40.211269;-8.429111,40.2107;-8.429077,40.210028;-8.428987,40.208911;-8.428608,40.208757;-8.428101,40.208867;-8.427061,40.208924;-8.426465,40.208463;-8.424879,40.208346;-8.425668,40.207785;-8.425999,40.207399?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T16:26:46.100Z",
+    "distanciaM": 939.9
+   }
+  },
+  "w-coimbra-ponte-santa-clara-pequenitos": {
+   "anclas": [
+    {
+     "ref": "osm:w122702013@0.8",
+     "nombre": "Rua Ferreira Borges",
+     "lat": 40.209089,
+     "lng": -8.429055,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w122702013@0.3",
+     "nombre": "Rua Ferreira Borges",
+     "lat": 40.208221,
+     "lng": -8.429155,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w781938394@0.5",
+     "nombre": "Largo da Portagem",
+     "lat": 40.207402,
+     "lng": -8.429266,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w20001256@0.5",
+     "nombre": "Ponte de Santa Clara",
+     "lat": 40.205962,
+     "lng": -8.430563,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w114451936@0.7",
+     "nombre": "Rua de Baixo",
+     "lat": 40.203008,
+     "lng": -8.433977,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w17737018@0.226",
+     "nombre": "Rua António Augusto Gonçalves",
+     "lat": 40.202573,
+     "lng": -8.434114,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w122702013",
+     "nombre": "Rua Ferreira Borges",
+     "lat": 40.208567,
+     "lng": -8.4291,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w781938394",
+     "nombre": "Largo da Portagem",
+     "lat": 40.207402,
+     "lng": -8.429266,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w20001256",
+     "nombre": "Ponte de Santa Clara",
+     "lat": 40.205962,
+     "lng": -8.430563,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w691448619",
+     "nombre": "Praça das Cortes de Coimbra",
+     "lat": 40.20502,
+     "lng": -8.431901,
+     "distM": 13.7
+    },
+    {
+     "ref": "b:wd-Q66942037",
+     "nombre": "Monasterio de Santa Clara-a-Velha",
+     "lat": 40.20276,
+     "lng": -8.43349,
+     "distM": 37.4
+    },
+    {
+     "ref": "b:wd-Q2669590",
+     "nombre": "Portugal dos Pequenitos",
+     "lat": 40.2023,
+     "lng": -8.4344,
+     "distM": 38.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Santa Clara está al otro lado del río Mondego",
+     "fuente": "wikivoyage:en:Coimbra"
+    },
+    {
+     "dato": "El Mosteiro de Santa Clara-a-Velha es un monasterio gótico a orillas del río Mondego",
+     "fuente": "wikivoyage:en:Coimbra"
+    },
+    {
+     "dato": "Portugal dos Pequenitos es un parque temático con reproducciones de tamaño infantil de monumentos y pueblos portugueses, entre ellas piezas de la propia Coímbra",
+     "fuente": "wikivoyage:en:Coimbra"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.937,
+    "puntos": 17,
+    "resumen": 10,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 840,
+    "anclas": [
+     {
+      "ref": "osm:w122702013@0.8",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w122702013@0.3",
+      "distM": 0.4,
+      "km": 0.096
+     },
+     {
+      "ref": "osm:w781938394@0.5",
+      "distM": 0.3,
+      "km": 0.188
+     },
+     {
+      "ref": "osm:w20001256@0.5",
+      "distM": 0,
+      "km": 0.39
+     },
+     {
+      "ref": "osm:w114451936@0.7",
+      "distM": 0.1,
+      "km": 0.877
+     },
+     {
+      "ref": "osm:w17737018@0.226",
+      "distM": 0.5,
+      "km": 0.937
+     }
+    ],
+    "sepMaxKm": 0.437,
+    "rodeo": 1.114,
+    "nombrados": [
+     {
+      "ref": "osm:w122702013",
+      "nombre": "Rua Ferreira Borges",
+      "distM": 1.3
+     },
+     {
+      "ref": "osm:w781938394",
+      "nombre": "Largo da Portagem",
+      "distM": 0.3
+     },
+     {
+      "ref": "osm:w20001256",
+      "nombre": "Ponte de Santa Clara",
+      "distM": 0
+     },
+     {
+      "ref": "osm:w691448619",
+      "nombre": "Praça das Cortes de Coimbra",
+      "distM": 13.7
+     },
+     {
+      "ref": "b:wd-Q66942037",
+      "nombre": "Monasterio de Santa Clara-a-Velha",
+      "distM": 37.4
+     },
+     {
+      "ref": "b:wd-Q2669590",
+      "nombre": "Portugal dos Pequenitos",
+      "distM": 38.7
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-coimbra-santa-cruz-se-velha-universidade",
+      "parte": 0.079
+     }
+    ],
+    "rutaDif": 0.01
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "e5feff093862a49cb577292de1e2f0ce010ef56e123ad86f50d2248a69a5ce1a",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-8.429055,40.209089;-8.429155,40.208221;-8.429266,40.207402;-8.430563,40.205962;-8.433977,40.203008;-8.434114,40.202573?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T16:26:47.361Z",
+    "distanciaM": 947
+   }
+  }
+ },
+ "descartados": {}
+}
