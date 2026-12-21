@@ -1,0 +1,132 @@
+{
+ "ciudad": "portofino",
+ "paseos": {
+  "w-portofino-san-martino-castillo-faro": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q3671065",
+     "nombre": "Chiesa di San Martino",
+     "lat": 44.30384,
+     "lng": 9.20942,
+     "distM": 3.4
+    },
+    {
+     "ref": "b:wd-Q3670322",
+     "nombre": "Chiesa di San Giorgio",
+     "lat": 44.30146,
+     "lng": 9.21156,
+     "distM": 8.9
+    },
+    {
+     "ref": "b:wd-Q28376103",
+     "nombre": "Faro di Portofino",
+     "lat": 44.29867,
+     "lng": 9.21853,
+     "distM": 1.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q3671065",
+     "nombre": "Chiesa di San Martino",
+     "lat": 44.30384,
+     "lng": 9.20942,
+     "distM": 3.4
+    },
+    {
+     "ref": "b:wd-Q3670322",
+     "nombre": "Chiesa di San Giorgio",
+     "lat": 44.30146,
+     "lng": 9.21156,
+     "distM": 8.9
+    },
+    {
+     "ref": "b:wd-Q3662311",
+     "nombre": "Castello Brown",
+     "lat": 44.302,
+     "lng": 9.21403,
+     "distM": 41.3
+    },
+    {
+     "ref": "b:wd-Q28376103",
+     "nombre": "Faro di Portofino",
+     "lat": 44.29867,
+     "lng": 9.21853,
+     "distM": 1.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La iglesia de San Martino, una pequeña y elegante iglesia del siglo XI, está a la vuelta del puerto y vale una vuelta tranquila alrededor",
+     "fuente": "wikivoyage:en:Portofino"
+    },
+    {
+     "dato": "El Castello Brown es una fortaleza del siglo XVI que se usó para defender la zona y hoy es sobre todo un museo con una vista excelente del puerto y del Mediterráneo",
+     "fuente": "wikivoyage:en:Portofino"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.187,
+    "puntos": 34,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 919,
+    "anclas": [
+     {
+      "ref": "b:wd-Q3671065",
+      "distM": 3.4,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q3670322",
+      "distM": 8.9,
+      "km": 0.415
+     },
+     {
+      "ref": "b:wd-Q28376103",
+      "distM": 1.4,
+      "km": 1.187
+     }
+    ],
+    "sepMaxKm": 0.635,
+    "rodeo": 1.323,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q3671065",
+      "nombre": "Chiesa di San Martino",
+      "distM": 3.4
+     },
+     {
+      "ref": "b:wd-Q3670322",
+      "nombre": "Chiesa di San Giorgio",
+      "distM": 8.9
+     },
+     {
+      "ref": "b:wd-Q3662311",
+      "nombre": "Castello Brown",
+      "distM": 41.3
+     },
+     {
+      "ref": "b:wd-Q28376103",
+      "nombre": "Faro di Portofino",
+      "distM": 1.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.018
+   },
+   "avisos": [
+    "rodeo: entre «Chiesa di San Martino» y «Chiesa di San Giorgio» el recorrido mide 1,32 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "2d78cccf29c47b0a5734a515e6d4cc1f4cb592fba797d026b008dc3d03d1b3b4",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/9.20942,44.30384;9.21156,44.30146;9.21853,44.29867?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:05:08.690Z",
+    "distanciaM": 1208.9
+   }
+  }
+ },
+ "descartados": {}
+}

@@ -1,0 +1,447 @@
+{
+ "ciudad": "pisa",
+ "paseos": {
+  "w-pisa-miracoli-spina": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q1031614",
+     "nombre": "Camposanto monumental de Pisa",
+     "lat": 43.724,
+     "lng": 10.39495,
+     "distM": 24.4
+    },
+    {
+     "ref": "osm:w542718366@0.946",
+     "nombre": "Via Santa Maria",
+     "lat": 43.722284,
+     "lng": 10.396592,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w323469908@0.09",
+     "nombre": "Via Santa Maria",
+     "lat": 43.719259,
+     "lng": 10.397462,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w308722473@0.491",
+     "nombre": "Via Santa Maria",
+     "lat": 43.716334,
+     "lng": 10.396523,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w363180002@0.128",
+     "nombre": "Lungarno Antonio Pacinotti",
+     "lat": 43.715856,
+     "lng": 10.395642,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w672948652",
+     "nombre": "Ponte Solferino",
+     "lat": 43.715171,
+     "lng": 10.395333,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q1426967",
+     "nombre": "Iglesia de Santa Maria della Spina",
+     "lat": 43.71524,
+     "lng": 10.39673,
+     "distM": 5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1031614",
+     "nombre": "Camposanto monumental de Pisa",
+     "lat": 43.724,
+     "lng": 10.39495,
+     "distM": 24.4
+    },
+    {
+     "ref": "b:wd-Q1754247",
+     "nombre": "Catedral de Pisa",
+     "lat": 43.72329,
+     "lng": 10.3955,
+     "distM": 47.8
+    },
+    {
+     "ref": "b:wd-Q1278477",
+     "nombre": "Baptisterio de Pisa",
+     "lat": 43.72327,
+     "lng": 10.3942,
+     "distM": 80.8
+    },
+    {
+     "ref": "b:wd-Q39054",
+     "nombre": "Torre de Pisa",
+     "lat": 43.72301,
+     "lng": 10.39662,
+     "distM": 15.7
+    },
+    {
+     "ref": "osm:w323469908",
+     "nombre": "Via Santa Maria",
+     "lat": 43.718061,
+     "lng": 10.396887,
+     "distM": 2.9
+    },
+    {
+     "ref": "b:wd-Q1426967",
+     "nombre": "Iglesia de Santa Maria della Spina",
+     "lat": 43.71524,
+     "lng": 10.39673,
+     "distM": 5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Torre se pensó como campanario de la catedral: empezó a construirse en 1173 y se inclinó poco después porque el suelo cedió bajo su base",
+     "fuente": "wikivoyage:en:Pisa"
+    },
+    {
+     "dato": "El Duomo es románico, con dos naves a cada lado, un gran mosaico en el ábside en parte de Cimabue y un púlpito de Giovanni Pisano",
+     "fuente": "wikivoyage:en:Pisa"
+    },
+    {
+     "dato": "El baptisterio es una gran cúpula románica redonda; tiene un púlpito de Nicola Pisano, el padre de Giovanni, y una pila octogonal",
+     "fuente": "wikivoyage:en:Pisa"
+    },
+    {
+     "dato": "El Camposanto Monumentale guarda sarcófagos romanos antiguos, frescos medievales del Maestro del Triunfo de la Muerte y una estatua del siglo XIX de Leonardo Fibonacci, nacido en la ciudad",
+     "fuente": "wikivoyage:en:Pisa"
+    },
+    {
+     "dato": "Santa Maria della Spina es una iglesia gótica muy pequeña, de 1230, hecha para guardar una espina de la corona de Jesús; en 1800 la trasladaron piedra por piedra desde la orilla del Arno a un lugar más alto para protegerla de las inundaciones",
+     "fuente": "wikivoyage:en:Pisa"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.362,
+    "puntos": 19,
+    "resumen": 11,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 960,
+    "anclas": [
+     {
+      "ref": "b:wd-Q1031614",
+      "distM": 24.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w542718366@0.946",
+      "distM": 0.3,
+      "km": 0.292
+     },
+     {
+      "ref": "osm:w323469908@0.09",
+      "distM": 0.8,
+      "km": 0.642
+     },
+     {
+      "ref": "osm:w308722473@0.491",
+      "distM": 0.3,
+      "km": 0.984
+     },
+     {
+      "ref": "osm:w363180002@0.128",
+      "distM": 0.3,
+      "km": 1.09
+     },
+     {
+      "ref": "osm:w672948652",
+      "distM": 0.4,
+      "km": 1.205
+     },
+     {
+      "ref": "b:wd-Q1426967",
+      "distM": 5,
+      "km": 1.362
+     }
+    ],
+    "sepMaxKm": 0.342,
+    "rodeo": 1.265,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1031614",
+      "nombre": "Camposanto monumental de Pisa",
+      "distM": 24.4
+     },
+     {
+      "ref": "b:wd-Q1754247",
+      "nombre": "Catedral de Pisa",
+      "distM": 47.8
+     },
+     {
+      "ref": "b:wd-Q1278477",
+      "nombre": "Baptisterio de Pisa",
+      "distM": 80.8
+     },
+     {
+      "ref": "b:wd-Q39054",
+      "nombre": "Torre de Pisa",
+      "distM": 15.7
+     },
+     {
+      "ref": "osm:w323469908",
+      "nombre": "Via Santa Maria",
+      "distM": 2.9
+     },
+     {
+      "ref": "b:wd-Q1426967",
+      "nombre": "Iglesia de Santa Maria della Spina",
+      "distM": 5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "a9143d1aab5895027a5c48e16df712c6ec42450182b0fbebd3f5b3141c5c6211",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/10.39495,43.724;10.396592,43.722284;10.397462,43.719259;10.396523,43.716334;10.395642,43.715856;10.395333,43.715171;10.39673,43.71524?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:05:06.195Z",
+    "distanciaM": 1372.3
+   }
+  },
+  "w-pisa-lungarno-cavalieri": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q1426967",
+     "nombre": "Iglesia de Santa Maria della Spina",
+     "lat": 43.71524,
+     "lng": 10.39673,
+     "distM": 5
+    },
+    {
+     "ref": "osm:w152406770",
+     "nombre": "Lungarno Gambacorti",
+     "lat": 43.715485,
+     "lng": 10.397637,
+     "distM": 1.6
+    },
+    {
+     "ref": "osm:w777657434",
+     "nombre": "Ponte di Mezzo",
+     "lat": 43.715906,
+     "lng": 10.401911,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w23294290",
+     "nombre": "Borgo Stretto",
+     "lat": 43.717428,
+     "lng": 10.402248,
+     "distM": 2
+    },
+    {
+     "ref": "b:wd-Q1784719",
+     "nombre": "Plaza de los Caballeros",
+     "lat": 43.71944,
+     "lng": 10.4,
+     "distM": 6.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1426967",
+     "nombre": "Iglesia de Santa Maria della Spina",
+     "lat": 43.71524,
+     "lng": 10.39673,
+     "distM": 5
+    },
+    {
+     "ref": "osm:w152406770",
+     "nombre": "Lungarno Gambacorti",
+     "lat": 43.715485,
+     "lng": 10.397637,
+     "distM": 1.6
+    },
+    {
+     "ref": "b:wd-Q3890175",
+     "nombre": "Palazzo Gambacorti",
+     "lat": 43.71556,
+     "lng": 10.40118,
+     "distM": 16.1
+    },
+    {
+     "ref": "osm:w777657434",
+     "nombre": "Ponte di Mezzo",
+     "lat": 43.715906,
+     "lng": 10.401911,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w23294290",
+     "nombre": "Borgo Stretto",
+     "lat": 43.717428,
+     "lng": 10.402248,
+     "distM": 2
+    },
+    {
+     "ref": "b:wd-Q1784719",
+     "nombre": "Plaza de los Caballeros",
+     "lat": 43.71944,
+     "lng": 10.4,
+     "distM": 6.5
+    },
+    {
+     "ref": "b:wd-Q2265910",
+     "nombre": "Palacio de la Caravana",
+     "lat": 43.71964,
+     "lng": 10.40044,
+     "distM": 33.2
+    },
+    {
+     "ref": "b:wd-Q3674338",
+     "nombre": "Chiesa di Santo Stefano dei Cavalieri",
+     "lat": 43.71932,
+     "lng": 10.40095,
+     "distM": 32.2
+    },
+    {
+     "ref": "b:wd-Q753046",
+     "nombre": "Palacio del Reloj",
+     "lat": 43.71978,
+     "lng": 10.39977,
+     "distM": 40.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Ponte di Mezzo une la Piazza Garibaldi y la Piazza XX Settembre, que se consideran el centro de la ciudad",
+     "fuente": "wikivoyage:en:Pisa"
+    },
+    {
+     "dato": "Borgo Stretto es una calle antigua llena de comercios que, junto con el Corso Italia, forma la zona peatonal que se considera el centro de Pisa; solo la interrumpe el puente",
+     "fuente": "wikivoyage:en:Pisa"
+    },
+    {
+     "dato": "En la Piazza XX Settembre están las Logge dei Banchi, hechas en 1600 para el mercado textil, y el ayuntamiento",
+     "fuente": "wikivoyage:en:Pisa"
+    },
+    {
+     "dato": "La Piazza dei Cavalieri tiene edificios que albergaron el poder político de la ciudad en la Edad Media y el Renacimiento; hoy casi todos son de la Universidad de Pisa o de la Scuola Normale Superiore",
+     "fuente": "wikivoyage:en:Pisa"
+    },
+    {
+     "dato": "El Palazzo della Carovana es el edificio principal de la Scuola Normale Superiore y tiene una fachada muy trabajada de Giorgio Vasari",
+     "fuente": "wikivoyage:en:Pisa"
+    },
+    {
+     "dato": "Santo Stefano la diseñó Vasari en el siglo XVI para la Orden de los Caballeros de Santo Stefano, fundada en 1561 para combatir la piratería",
+     "fuente": "wikivoyage:en:Pisa"
+    },
+    {
+     "dato": "El Palazzo dell'Orologio, del siglo XIV, reemplazó a la Torre della Fame, donde dejaron morir de hambre al conde Ugolino y a sus hijos, como cuenta Dante en la Divina Comedia",
+     "fuente": "wikivoyage:en:Pisa"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.98,
+    "puntos": 20,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 543,
+    "anclas": [
+     {
+      "ref": "b:wd-Q1426967",
+      "distM": 5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w152406770",
+      "distM": 1.6,
+      "km": 0.089
+     },
+     {
+      "ref": "osm:w777657434",
+      "distM": 0.3,
+      "km": 0.48
+     },
+     {
+      "ref": "osm:w23294290",
+      "distM": 2,
+      "km": 0.669
+     },
+     {
+      "ref": "b:wd-Q1784719",
+      "distM": 6.5,
+      "km": 0.98
+     }
+    ],
+    "sepMaxKm": 0.347,
+    "rodeo": 1.127,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1426967",
+      "nombre": "Iglesia de Santa Maria della Spina",
+      "distM": 5
+     },
+     {
+      "ref": "osm:w152406770",
+      "nombre": "Lungarno Gambacorti",
+      "distM": 1.6
+     },
+     {
+      "ref": "b:wd-Q3890175",
+      "nombre": "Palazzo Gambacorti",
+      "distM": 16.1
+     },
+     {
+      "ref": "osm:w777657434",
+      "nombre": "Ponte di Mezzo",
+      "distM": 0.3
+     },
+     {
+      "ref": "osm:w23294290",
+      "nombre": "Borgo Stretto",
+      "distM": 2
+     },
+     {
+      "ref": "b:wd-Q1784719",
+      "nombre": "Plaza de los Caballeros",
+      "distM": 6.5
+     },
+     {
+      "ref": "b:wd-Q2265910",
+      "nombre": "Palacio de la Caravana",
+      "distM": 33.2
+     },
+     {
+      "ref": "b:wd-Q3674338",
+      "nombre": "Chiesa di Santo Stefano dei Cavalieri",
+      "distM": 32.2
+     },
+     {
+      "ref": "b:wd-Q753046",
+      "nombre": "Palacio del Reloj",
+      "distM": 40.6
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-pisa-miracoli-spina",
+      "parte": 0.05
+     }
+    ],
+    "rutaDif": 0.012
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "96fdda02120989bf6b9c3ef3d2dc0e9a49c17203171af1d05f93da90a99c2ee0",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/10.39673,43.71524;10.397637,43.715485;10.401911,43.715906;10.402248,43.717428;10.4,43.71944?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:05:07.442Z",
+    "distanciaM": 992.1
+   }
+  }
+ },
+ "descartados": {}
+}
