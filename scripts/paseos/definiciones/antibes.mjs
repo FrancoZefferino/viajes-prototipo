@@ -1,5 +1,6 @@
 // Paseos a pie de Antibes (v58.27). Lo escribe una persona; el recorrido, los kilómetros y los minutos los calcula scripts/paseos/generar.mjs.
 // Cada ancla y cada lugar nombrado es un dato bajado (Belanco, Wikidata u OpenStreetMap); cada hecho dice de dónde sale.
+// Candidatos descartados: el Fort Carré (no se llega por vías con nombre que el servicio de rutas a pie vea: el ancla queda lejos de la traza o el rodeo supera el máximo; hacerlo pediría un límite más flojo y no se hizo).
 export const CALLES = [];
 export const EXTRAS = [];
 

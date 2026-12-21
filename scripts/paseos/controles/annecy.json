@@ -1,0 +1,161 @@
+{
+ "ciudad": "annecy",
+ "paseos": {
+  "w-annecy-catedral-palais-isle-amours-paquier": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q1083336",
+     "nombre": "Catedral de San Pedro",
+     "lat": 45.89935,
+     "lng": 6.12547,
+     "distM": 15.5
+    },
+    {
+     "ref": "b:wd-Q1406850",
+     "nombre": "Palais de l'Isle",
+     "lat": 45.89858,
+     "lng": 6.12683,
+     "distM": 1.4
+    },
+    {
+     "ref": "b:wd-Q3397356",
+     "nombre": "Puente de los Amores",
+     "lat": 45.9002,
+     "lng": 6.13143,
+     "distM": 5.6
+    },
+    {
+     "ref": "b:wd-osmw24522215",
+     "nombre": "Le Pâquier",
+     "lat": 45.90183,
+     "lng": 6.13184,
+     "distM": 6.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1083336",
+     "nombre": "Catedral de San Pedro",
+     "lat": 45.89935,
+     "lng": 6.12547,
+     "distM": 15.5
+    },
+    {
+     "ref": "b:wd-Q1406850",
+     "nombre": "Palais de l'Isle",
+     "lat": 45.89858,
+     "lng": 6.12683,
+     "distM": 1.4
+    },
+    {
+     "ref": "b:wd-Q3583082",
+     "nombre": "Église Saint-Maurice d'Annecy",
+     "lat": 45.89933,
+     "lng": 6.12789,
+     "distM": 17.8
+    },
+    {
+     "ref": "b:wd-Q3397356",
+     "nombre": "Puente de los Amores",
+     "lat": 45.9002,
+     "lng": 6.13143,
+     "distM": 5.6
+    },
+    {
+     "ref": "b:wd-osmw24522215",
+     "nombre": "Le Pâquier",
+     "lat": 45.90183,
+     "lng": 6.13184,
+     "distM": 6.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La catedral de Saint-Pierre se levantó a comienzos del siglo XVI, obra de Jacques Rossel, como capilla de un priorato franciscano; tiene muchos ejemplos de arte barroco y un espléndido órgano del siglo XIX",
+     "fuente": "wikivoyage:en:Annecy"
+    },
+    {
+     "dato": "El Palais de l'Isle es un antiguo palacio convertido en prisión; como dice su nombre, está sobre una isla entre canales",
+     "fuente": "wikivoyage:en:Annecy"
+    },
+    {
+     "dato": "La iglesia de Saint-Maurice es de estilo gótico flamígero y se construyó en el siglo XV; sus pinturas son de los siglos XV y XVI",
+     "fuente": "wikivoyage:en:Annecy"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.958,
+    "puntos": 20,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0.031,
+    "extremosM": 558,
+    "anclas": [
+     {
+      "ref": "b:wd-Q1083336",
+      "distM": 15.5,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q1406850",
+      "distM": 1.4,
+      "km": 0.17
+     },
+     {
+      "ref": "b:wd-Q3397356",
+      "distM": 5.6,
+      "km": 0.709
+     },
+     {
+      "ref": "b:wd-osmw24522215",
+      "distM": 6.6,
+      "km": 0.956
+     }
+    ],
+    "sepMaxKm": 0.399,
+    "rodeo": 1.354,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1083336",
+      "nombre": "Catedral de San Pedro",
+      "distM": 15.5
+     },
+     {
+      "ref": "b:wd-Q1406850",
+      "nombre": "Palais de l'Isle",
+      "distM": 1.4
+     },
+     {
+      "ref": "b:wd-Q3583082",
+      "nombre": "Église Saint-Maurice d'Annecy",
+      "distM": 17.8
+     },
+     {
+      "ref": "b:wd-Q3397356",
+      "nombre": "Puente de los Amores",
+      "distM": 5.6
+     },
+     {
+      "ref": "b:wd-osmw24522215",
+      "nombre": "Le Pâquier",
+      "distM": 6.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.014
+   },
+   "avisos": [
+    "rodeo: entre «Palais de l'Isle» y «Puente de los Amores» el recorrido mide 1,35 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Puente de los Amores» y «Le Pâquier» el recorrido mide 1,35 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "dd846b95f67d58b275cbde983438b3d430afea75b6852d7cff5ccbbc343dec15",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/6.12547,45.89935;6.12683,45.89858;6.13143,45.9002;6.13184,45.90183?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:28:13.732Z",
+    "distanciaM": 971
+   }
+  }
+ },
+ "descartados": {}
+}

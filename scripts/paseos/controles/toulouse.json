@@ -1,0 +1,322 @@
+{
+ "ciudad": "toulouse",
+ "paseos": {
+  "w-toulouse-sernin-taur-capitole-daurade": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q1010268",
+     "nombre": "Basílica de San Sernín",
+     "lat": 43.60849,
+     "lng": 1.44213,
+     "distM": 23.5
+    },
+    {
+     "ref": "osm:w8590239@0.692",
+     "nombre": "Rue du Taur",
+     "lat": 43.606341,
+     "lng": 1.442491,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q3390578",
+     "nombre": "Place du Capitole",
+     "lat": 43.6043,
+     "lng": 1.44334,
+     "distM": 13.3
+    },
+    {
+     "ref": "osm:w5150673@0.5",
+     "nombre": "Rue Saint-Rome",
+     "lat": 43.602703,
+     "lng": 1.443525,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q2887166",
+     "nombre": "Basílica de la Dorada de Toulouse",
+     "lat": 43.601,
+     "lng": 1.43992,
+     "distM": 17.8
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1010268",
+     "nombre": "Basílica de San Sernín",
+     "lat": 43.60849,
+     "lng": 1.44213,
+     "distM": 23.5
+    },
+    {
+     "ref": "b:wd-Q1376",
+     "nombre": "Museo Saint-Raymond",
+     "lat": 43.60787,
+     "lng": 1.44112,
+     "distM": 24.2
+    },
+    {
+     "ref": "b:wd-Q3390578",
+     "nombre": "Place du Capitole",
+     "lat": 43.6043,
+     "lng": 1.44334,
+     "distM": 13.3
+    },
+    {
+     "ref": "wd:Q2351013",
+     "nombre": "Capitolio de Toulouse",
+     "lat": 43.60444,
+     "lng": 1.444,
+     "distM": 65.3
+    },
+    {
+     "ref": "b:wd-Q2887166",
+     "nombre": "Basílica de la Dorada de Toulouse",
+     "lat": 43.601,
+     "lng": 1.43992,
+     "distM": 17.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La basílica de Saint-Sernin, de ladrillo rojo y de los siglos XI y XII, puede ser la mayor construcción románica del mundo, en parte porque era una parada importante del camino de peregrinación a Santiago",
+     "fuente": "wikivoyage:en:Toulouse"
+    },
+    {
+     "dato": "El Musée Saint-Raymond es un museo arqueológico con piezas romanas de los alrededores de Toulouse y la mayor colección de bustos romanos hallados en Francia",
+     "fuente": "wikivoyage:en:Toulouse"
+    },
+    {
+     "dato": "El Capitole es un edificio neoclásico de ladrillo rojo que domina la plaza peatonal principal y alberga el ayuntamiento y el teatro principal de la ciudad",
+     "fuente": "wikivoyage:en:Toulouse"
+    },
+    {
+     "dato": "Notre-Dame de la Daurade se fundó en el año 410 como templo pagano de Apolo y se demolió en 1761; el edificio neoclásico actual se terminó en 1883",
+     "fuente": "wikivoyage:en:Toulouse"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.356,
+    "puntos": 27,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0.052,
+    "extremosM": 847,
+    "anclas": [
+     {
+      "ref": "b:wd-Q1010268",
+      "distM": 23.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w8590239@0.692",
+      "distM": 0.1,
+      "km": 0.332
+     },
+     {
+      "ref": "b:wd-Q3390578",
+      "distM": 13.3,
+      "km": 0.667
+     },
+     {
+      "ref": "osm:w5150673@0.5",
+      "distM": 0.1,
+      "km": 0.9
+     },
+     {
+      "ref": "b:wd-Q2887166",
+      "distM": 17.8,
+      "km": 1.356
+     }
+    ],
+    "sepMaxKm": 0.346,
+    "rodeo": 1.422,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1010268",
+      "nombre": "Basílica de San Sernín",
+      "distM": 23.5
+     },
+     {
+      "ref": "b:wd-Q1376",
+      "nombre": "Museo Saint-Raymond",
+      "distM": 24.2
+     },
+     {
+      "ref": "b:wd-Q3390578",
+      "nombre": "Place du Capitole",
+      "distM": 13.3
+     },
+     {
+      "ref": "wd:Q2351013",
+      "nombre": "Capitolio de Toulouse",
+      "distM": 65.3
+     },
+     {
+      "ref": "b:wd-Q2887166",
+      "nombre": "Basílica de la Dorada de Toulouse",
+      "distM": 17.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [
+    "retroceso: repite el 5 % del recorrido (máximo 8 %)",
+    "rodeo: entre «Basílica de San Sernín» y «Rue du Taur» el recorrido mide 1,39 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Rue du Taur» y «Place du Capitole» el recorrido mide 1,42 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Place du Capitole» y «Rue Saint-Rome» el recorrido mide 1,31 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Rue Saint-Rome» y «Basílica de la Dorada de Toulouse» el recorrido mide 1,32 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "d448cd7734167c92b7a0a53752664f2131557932c539b748c1c1e92748753142",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/1.44213,43.60849;1.442491,43.606341;1.44334,43.6043;1.443525,43.602703;1.43992,43.601?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:28:17.360Z",
+    "distanciaM": 1372.8
+   }
+  },
+  "w-toulouse-pont-neuf-assezat-augustins-rue-de-metz": {
+   "anclas": [
+    {
+     "ref": "wd:Q1460090",
+     "nombre": "Puente Nuevo",
+     "lat": 43.59935,
+     "lng": 1.43904,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-osmr216048",
+     "nombre": "Hôtel d'Assézat",
+     "lat": 43.60038,
+     "lng": 1.44202,
+     "distM": 1.1
+    },
+    {
+     "ref": "b:wd-Q2711480",
+     "nombre": "Museo de los Agustinos",
+     "lat": 43.601,
+     "lng": 1.446,
+     "distM": 25.8
+    },
+    {
+     "ref": "osm:w1394137361@0.9",
+     "nombre": "Rue de Metz",
+     "lat": 43.600521,
+     "lng": 1.451209,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "wd:Q1460090",
+     "nombre": "Puente Nuevo",
+     "lat": 43.59935,
+     "lng": 1.43904,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-osmr216048",
+     "nombre": "Hôtel d'Assézat",
+     "lat": 43.60038,
+     "lng": 1.44202,
+     "distM": 1.1
+    },
+    {
+     "ref": "b:wd-Q2711480",
+     "nombre": "Museo de los Agustinos",
+     "lat": 43.601,
+     "lng": 1.446,
+     "distM": 25.8
+    },
+    {
+     "ref": "b:wd-Q2737833",
+     "nombre": "Catedral de Toulouse",
+     "lat": 43.5999,
+     "lng": 1.4504,
+     "distM": 78.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Hôtel d'Assézat es una gran mansión renacentista del siglo XVI, construida para un rico comerciante; hoy alberga la colección de arte personal de Georges Bemberg",
+     "fuente": "wikivoyage:en:Toulouse"
+    },
+    {
+     "dato": "El Musée des Augustins es un museo de bellas artes en un antiguo monasterio agustino, que rodea dos claustros",
+     "fuente": "wikivoyage:en:Toulouse"
+    },
+    {
+     "dato": "La catedral de Saint-Étienne es en parte gótica y en parte una mezcla desordenada: los constructores medievales empezaron una iglesia, la abandonaron y empezaron otra, y se fueron sumando secciones sin partir de un terreno limpio",
+     "fuente": "wikivoyage:en:Toulouse"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.216,
+    "puntos": 20,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0.041,
+    "extremosM": 990,
+    "anclas": [
+     {
+      "ref": "wd:Q1460090",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-osmr216048",
+      "distM": 1.1,
+      "km": 0.313
+     },
+     {
+      "ref": "b:wd-Q2711480",
+      "distM": 25.8,
+      "km": 0.717
+     },
+     {
+      "ref": "osm:w1394137361@0.9",
+      "distM": 0.1,
+      "km": 1.216
+     }
+    ],
+    "sepMaxKm": 0.423,
+    "rodeo": 1.233,
+    "nombrados": [
+     {
+      "ref": "wd:Q1460090",
+      "nombre": "Puente Nuevo",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-osmr216048",
+      "nombre": "Hôtel d'Assézat",
+      "distM": 1.1
+     },
+     {
+      "ref": "b:wd-Q2711480",
+      "nombre": "Museo de los Agustinos",
+      "distM": 25.8
+     },
+     {
+      "ref": "b:wd-Q2737833",
+      "nombre": "Catedral de Toulouse",
+      "distM": 78.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.011
+   },
+   "avisos": [
+    "ancla «Museo de los Agustinos» (b:wd-Q2711480): queda a 26 m de la traza (máximo 40)"
+   ],
+   "ruta": {
+    "sha256": "fdcc1b4ba915a15e0e55a35554bc322cc81714748c2d214b4d51d12dff63f29f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/1.43904,43.59935;1.44202,43.60038;1.446,43.601;1.451209,43.600521?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:28:18.558Z",
+    "distanciaM": 1230.4
+   }
+  }
+ },
+ "descartados": {}
+}

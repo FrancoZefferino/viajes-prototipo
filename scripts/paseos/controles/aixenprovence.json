@@ -1,0 +1,317 @@
+{
+ "ciudad": "aixenprovence",
+ "paseos": {
+  "w-aixenprovence-mirabeau-albertas-saint-sauveur": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q39363",
+     "nombre": "Place des Quatre-Dauphins",
+     "lat": 43.52531,
+     "lng": 5.45019,
+     "distM": 3.3
+    },
+    {
+     "ref": "osm:w1378398507@0.5",
+     "nombre": "Cours Mirabeau",
+     "lat": 43.526564,
+     "lng": 5.448779,
+     "distM": 1.7
+    },
+    {
+     "ref": "b:wd-Q3076210",
+     "nombre": "Fontaine de la Rotonde",
+     "lat": 43.5264,
+     "lng": 5.44556,
+     "distM": 4.4
+    },
+    {
+     "ref": "b:wd-Q3390189",
+     "nombre": "Place d'Albertas",
+     "lat": 43.5278,
+     "lng": 5.44877,
+     "distM": 14.8
+    },
+    {
+     "ref": "b:wd-Q1539168",
+     "nombre": "Catedral de Saint-Sauveur",
+     "lat": 43.53194,
+     "lng": 5.44722,
+     "distM": 28.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q39363",
+     "nombre": "Place des Quatre-Dauphins",
+     "lat": 43.52531,
+     "lng": 5.45019,
+     "distM": 3.3
+    },
+    {
+     "ref": "osm:w1378398507@0.5",
+     "nombre": "Cours Mirabeau",
+     "lat": 43.526564,
+     "lng": 5.448779,
+     "distM": 1.7
+    },
+    {
+     "ref": "b:wd-Q3076210",
+     "nombre": "Fontaine de la Rotonde",
+     "lat": 43.5264,
+     "lng": 5.44556,
+     "distM": 4.4
+    },
+    {
+     "ref": "b:wd-Q3390189",
+     "nombre": "Place d'Albertas",
+     "lat": 43.5278,
+     "lng": 5.44877,
+     "distM": 14.8
+    },
+    {
+     "ref": "b:wd-Q1539168",
+     "nombre": "Catedral de Saint-Sauveur",
+     "lat": 43.53194,
+     "lng": 5.44722,
+     "distM": 28.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Cours Mirabeau es el paseo principal de la ciudad",
+     "fuente": "wikivoyage:en:Aix-en-Provence"
+    },
+    {
+     "dato": "La fuente de la Rotonde es la más grande de Aix",
+     "fuente": "wikivoyage:en:Aix-en-Provence"
+    },
+    {
+     "dato": "La catedral de Saint-Sauveur se construyó y se reconstruyó entre el siglo XII y el XIX, con elementos románicos, góticos y neogóticos, columnas romanas y partes del baptisterio de una iglesia cristiana del siglo VI; es monumento nacional de Francia",
+     "fuente": "wikivoyage:en:Aix-en-Provence"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.499,
+    "puntos": 26,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0.02,
+    "extremosM": 757,
+    "anclas": [
+     {
+      "ref": "b:wd-Q39363",
+      "distM": 3.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1378398507@0.5",
+      "distM": 1.7,
+      "km": 0.257
+     },
+     {
+      "ref": "b:wd-Q3076210",
+      "distM": 4.4,
+      "km": 0.531
+     },
+     {
+      "ref": "b:wd-Q3390189",
+      "distM": 14.8,
+      "km": 0.94
+     },
+     {
+      "ref": "b:wd-Q1539168",
+      "distM": 28.3,
+      "km": 1.499
+     }
+    ],
+    "sepMaxKm": 0.475,
+    "rodeo": 1.431,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q39363",
+      "nombre": "Place des Quatre-Dauphins",
+      "distM": 3.3
+     },
+     {
+      "ref": "osm:w1378398507@0.5",
+      "nombre": "Cours Mirabeau",
+      "distM": 1.7
+     },
+     {
+      "ref": "b:wd-Q3076210",
+      "nombre": "Fontaine de la Rotonde",
+      "distM": 4.4
+     },
+     {
+      "ref": "b:wd-Q3390189",
+      "nombre": "Place d'Albertas",
+      "distM": 14.8
+     },
+     {
+      "ref": "b:wd-Q1539168",
+      "nombre": "Catedral de Saint-Sauveur",
+      "distM": 28.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.005
+   },
+   "avisos": [
+    "rodeo: entre «Place des Quatre-Dauphins» y «Cours Mirabeau» el recorrido mide 1,43 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Fontaine de la Rotonde» y «Place d'Albertas» el recorrido mide 1,36 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "ancla «Catedral de Saint-Sauveur» (b:wd-Q1539168): queda a 28 m de la traza (máximo 40)"
+   ],
+   "ruta": {
+    "sha256": "e1e17de44194f320cd857fd95f7d22962fcdd495efb73c7d9e64c87ccad7b4f4",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/5.45019,43.52531;5.448779,43.526564;5.44556,43.5264;5.44877,43.5278;5.44722,43.53194?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:28:20.967Z",
+    "distanciaM": 1506.7
+   }
+  },
+  "w-aixenprovence-saint-sauveur-cezanne": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q1326970",
+     "nombre": "Edificio del ayuntamiento de Aix-en-Provence",
+     "lat": 43.5298,
+     "lng": 5.4475,
+     "distM": 14.5
+    },
+    {
+     "ref": "b:wd-Q1539168",
+     "nombre": "Catedral de Saint-Sauveur",
+     "lat": 43.53194,
+     "lng": 5.44722,
+     "distM": 28.3
+    },
+    {
+     "ref": "osm:w171797146@0.248",
+     "nombre": "Avenue Paul Cézanne",
+     "lat": 43.539166,
+     "lng": 5.446358,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q754053",
+     "nombre": "Musée-atelier de Paul Cézanne",
+     "lat": 43.53889,
+     "lng": 5.44611,
+     "distM": 13.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1326970",
+     "nombre": "Edificio del ayuntamiento de Aix-en-Provence",
+     "lat": 43.5298,
+     "lng": 5.4475,
+     "distM": 14.5
+    },
+    {
+     "ref": "b:wd-Q1539168",
+     "nombre": "Catedral de Saint-Sauveur",
+     "lat": 43.53194,
+     "lng": 5.44722,
+     "distM": 28.3
+    },
+    {
+     "ref": "osm:w171797146@0.248",
+     "nombre": "Avenue Paul Cézanne",
+     "lat": 43.539166,
+     "lng": 5.446358,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q754053",
+     "nombre": "Musée-atelier de Paul Cézanne",
+     "lat": 43.53889,
+     "lng": 5.44611,
+     "distM": 13.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Atelier Cézanne es el estudio de Cézanne; ofrece visitas guiadas y audioguía en inglés",
+     "fuente": "wikivoyage:en:Aix-en-Provence"
+    },
+    {
+     "dato": "La catedral de Saint-Sauveur se construyó y se reconstruyó entre el siglo XII y el XIX, con elementos románicos, góticos y neogóticos, columnas romanas y partes del baptisterio de una iglesia cristiana del siglo VI; es monumento nacional de Francia",
+     "fuente": "wikivoyage:en:Aix-en-Provence"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.29,
+    "puntos": 28,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0.016,
+    "extremosM": 1000,
+    "anclas": [
+     {
+      "ref": "b:wd-Q1326970",
+      "distM": 14.5,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q1539168",
+      "distM": 28.3,
+      "km": 0.236
+     },
+     {
+      "ref": "osm:w171797146@0.248",
+      "distM": 0.2,
+      "km": 1.22
+     },
+     {
+      "ref": "b:wd-Q754053",
+      "distM": 13.4,
+      "km": 1.29
+     }
+    ],
+    "sepMaxKm": 0.802,
+    "rodeo": 1.227,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1326970",
+      "nombre": "Edificio del ayuntamiento de Aix-en-Provence",
+      "distM": 14.5
+     },
+     {
+      "ref": "b:wd-Q1539168",
+      "nombre": "Catedral de Saint-Sauveur",
+      "distM": 28.3
+     },
+     {
+      "ref": "osm:w171797146@0.248",
+      "nombre": "Avenue Paul Cézanne",
+      "distM": 0.2
+     },
+     {
+      "ref": "b:wd-Q754053",
+      "nombre": "Musée-atelier de Paul Cézanne",
+      "distM": 13.4
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-aixenprovence-mirabeau-albertas-saint-sauveur",
+      "parte": 0.192
+     }
+    ],
+    "rutaDif": 0.014
+   },
+   "avisos": [
+    "ancla «Catedral de Saint-Sauveur» (b:wd-Q1539168): queda a 28 m de la traza (máximo 40)"
+   ],
+   "ruta": {
+    "sha256": "00846201262d79d8e7b39dc906498b824b6edd6af62d53b8f40ee3c25903ef99",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/5.4475,43.5298;5.44722,43.53194;5.446358,43.539166;5.44611,43.53889?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:28:22.166Z",
+    "distanciaM": 1308.9
+   }
+  }
+ },
+ "descartados": {}
+}

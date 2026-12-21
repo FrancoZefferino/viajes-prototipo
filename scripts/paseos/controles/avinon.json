@@ -1,0 +1,166 @@
+{
+ "ciudad": "avinon",
+ "paseos": {
+  "w-avinon-lambert-calvet-papas-puente": {
+   "anclas": [
+    {
+     "ref": "b:wd-osmw83774997",
+     "nombre": "Collection Lambert",
+     "lat": 43.9448,
+     "lng": 4.80433,
+     "distM": 20.7
+    },
+    {
+     "ref": "b:wd-Q1142988",
+     "nombre": "Museo Calvet",
+     "lat": 43.94694,
+     "lng": 4.80333,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:r8516861",
+     "nombre": "Place de l'Horloge",
+     "lat": 43.949314,
+     "lng": 4.806031,
+     "distM": 14.2
+    },
+    {
+     "ref": "b:wd-Q143463",
+     "nombre": "Palacio Papal de Aviñón",
+     "lat": 43.9508,
+     "lng": 4.8075,
+     "distM": 27.9
+    },
+    {
+     "ref": "b:wd-Q284444",
+     "nombre": "Puente de Aviñón",
+     "lat": 43.95327,
+     "lng": 4.80542,
+     "distM": 2.7
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-osmw83774997",
+     "nombre": "Collection Lambert",
+     "lat": 43.9448,
+     "lng": 4.80433,
+     "distM": 20.7
+    },
+    {
+     "ref": "b:wd-Q1142988",
+     "nombre": "Museo Calvet",
+     "lat": 43.94694,
+     "lng": 4.80333,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-Q143463",
+     "nombre": "Palacio Papal de Aviñón",
+     "lat": 43.9508,
+     "lng": 4.8075,
+     "distM": 27.9
+    },
+    {
+     "ref": "b:wd-Q284444",
+     "nombre": "Puente de Aviñón",
+     "lat": 43.95327,
+     "lng": 4.80542,
+     "distM": 2.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Collection Lambert es un museo de arte contemporáneo que nació de la colección de Yvon Lambert",
+     "fuente": "wikivoyage:en:Avignon"
+    },
+    {
+     "dato": "El Musée Calvet es un museo de bellas artes con obras de los siglos XV a XX, instalado en una mansión del siglo XVIII",
+     "fuente": "wikivoyage:en:Avignon"
+    },
+    {
+     "dato": "El Palais des Papes es el palacio donde gobernaron los papas de Aviñón; casi todo el arte de su interior, estatuas y frescos, se destruyó durante la Revolución Francesa",
+     "fuente": "wikivoyage:en:Avignon"
+    },
+    {
+     "dato": "El puente Saint-Bénezet es un puente en ruinas de la Edad Media; según la leyenda lo construyó un pastor, Benezet, inspirado por ángeles, y su capilla sigue en la parte que se conserva; de sus 22 arcos originales quedan 4",
+     "fuente": "wikivoyage:en:Avignon"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.426,
+    "puntos": 33,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 918,
+    "anclas": [
+     {
+      "ref": "b:wd-osmw83774997",
+      "distM": 20.7,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q1142988",
+      "distM": 0.5,
+      "km": 0.274
+     },
+     {
+      "ref": "osm:r8516861",
+      "distM": 14.2,
+      "km": 0.765
+     },
+     {
+      "ref": "b:wd-Q143463",
+      "distM": 27.9,
+      "km": 1.006
+     },
+     {
+      "ref": "b:wd-Q284444",
+      "distM": 2.7,
+      "km": 1.426
+     }
+    ],
+    "sepMaxKm": 0.34,
+    "rodeo": 1.442,
+    "nombrados": [
+     {
+      "ref": "b:wd-osmw83774997",
+      "nombre": "Collection Lambert",
+      "distM": 20.7
+     },
+     {
+      "ref": "b:wd-Q1142988",
+      "nombre": "Museo Calvet",
+      "distM": 0.5
+     },
+     {
+      "ref": "b:wd-Q143463",
+      "nombre": "Palacio Papal de Aviñón",
+      "distM": 27.9
+     },
+     {
+      "ref": "b:wd-Q284444",
+      "nombre": "Puente de Aviñón",
+      "distM": 2.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.017
+   },
+   "avisos": [
+    "rodeo: entre «Museo Calvet» y «Place de l'Horloge» el recorrido mide 1,44 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "ancla «Palacio Papal de Aviñón» (b:wd-Q143463): queda a 28 m de la traza (máximo 40)",
+    "rodeo: entre «Palacio Papal de Aviñón» y «Puente de Aviñón» el recorrido mide 1,31 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "ffeb896d2d2d57fc46815b674bbbac4bcf6b8050abca159a5e4061ef201ad2f0",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/4.80433,43.9448;4.80333,43.94694;4.806031,43.949314;4.8075,43.9508;4.80542,43.95327?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:28:16.142Z",
+    "distanciaM": 1450.2
+   }
+  }
+ },
+ "descartados": {}
+}

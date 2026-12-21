@@ -1,0 +1,267 @@
+{
+ "ciudad": "lyon",
+ "paseos": {
+  "w-lyon-vieux-lyon-saint-paul-saint-georges": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q9528",
+     "nombre": "Église Saint-Paul",
+     "lat": 45.76665,
+     "lng": 4.82708,
+     "distM": 28
+    },
+    {
+     "ref": "b:wd-Q8654",
+     "nombre": "Temple du Change",
+     "lat": 45.7645,
+     "lng": 4.828,
+     "distM": 6.5
+    },
+    {
+     "ref": "b:wd-Q1521",
+     "nombre": "Catedral de Lyon",
+     "lat": 45.76083,
+     "lng": 4.82722,
+     "distM": 23.4
+    },
+    {
+     "ref": "b:wd-Q10181",
+     "nombre": "Iglesia de Saint-Georges",
+     "lat": 45.75768,
+     "lng": 4.82536,
+     "distM": 21.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q9528",
+     "nombre": "Église Saint-Paul",
+     "lat": 45.76665,
+     "lng": 4.82708,
+     "distM": 28
+    },
+    {
+     "ref": "b:wd-Q8654",
+     "nombre": "Temple du Change",
+     "lat": 45.7645,
+     "lng": 4.828,
+     "distM": 6.5
+    },
+    {
+     "ref": "b:wd-Q1521",
+     "nombre": "Catedral de Lyon",
+     "lat": 45.76083,
+     "lng": 4.82722,
+     "distM": 23.4
+    },
+    {
+     "ref": "b:wd-Q10181",
+     "nombre": "Iglesia de Saint-Georges",
+     "lat": 45.75768,
+     "lng": 4.82536,
+     "distM": 21.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La iglesia de Saint-Paul mezcla los estilos románico y gótico, y sus partes más antiguas son del siglo X",
+     "fuente": "wikivoyage:en:Lyon"
+    },
+    {
+     "dato": "En la Place du Change, la Loge du Change, hoy Temple du Change, la construyó en parte el arquitecto Soufflot; enfrente está la Maison Thomassin, con una fachada gótica del siglo XIV",
+     "fuente": "wikivoyage:en:Lyon"
+    },
+    {
+     "dato": "La catedral de Saint-Jean se construyó entre 1180 y 1480, es sobre todo gótica con elementos románicos y tiene un reloj astronómico del siglo XIV",
+     "fuente": "wikivoyage:en:Lyon"
+    },
+    {
+     "dato": "Las traboules son pasajes típicos de Lyon que unen dos calles a través de un edificio y un patio, con mucha influencia italiana, sobre todo de Florencia",
+     "fuente": "wikivoyage:en:Lyon"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.25,
+    "puntos": 28,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 1023,
+    "anclas": [
+     {
+      "ref": "b:wd-Q9528",
+      "distM": 28,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q8654",
+      "distM": 6.5,
+      "km": 0.356
+     },
+     {
+      "ref": "b:wd-Q1521",
+      "distM": 23.4,
+      "km": 0.783
+     },
+     {
+      "ref": "b:wd-Q10181",
+      "distM": 21.6,
+      "km": 1.25
+     }
+    ],
+    "sepMaxKm": 0.41,
+    "rodeo": 1.435,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q9528",
+      "nombre": "Église Saint-Paul",
+      "distM": 28
+     },
+     {
+      "ref": "b:wd-Q8654",
+      "nombre": "Temple du Change",
+      "distM": 6.5
+     },
+     {
+      "ref": "b:wd-Q1521",
+      "nombre": "Catedral de Lyon",
+      "distM": 23.4
+     },
+     {
+      "ref": "b:wd-Q10181",
+      "nombre": "Iglesia de Saint-Georges",
+      "distM": 21.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.016
+   },
+   "avisos": [
+    "ancla «Église Saint-Paul» (b:wd-Q9528): queda a 28 m de la traza (máximo 40)",
+    "rodeo: entre «Église Saint-Paul» y «Temple du Change» el recorrido mide 1,44 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "5d333a8e872030bcbf1df5e88ed84b2489ed790d86c0bdcf0f0cc2902f31948c",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/4.82708,45.76665;4.828,45.7645;4.82722,45.76083;4.82536,45.75768?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:28:04.091Z",
+    "distanciaM": 1270.6
+   }
+  },
+  "w-lyon-terreaux-republica-bellecour": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q1506",
+     "nombre": "Place des Terreaux",
+     "lat": 45.76748,
+     "lng": 4.83349,
+     "distM": 6.7
+    },
+    {
+     "ref": "osm:w138536251@0.309",
+     "nombre": "Rue de la République",
+     "lat": 45.764369,
+     "lng": 4.835871,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q614",
+     "nombre": "Plaza de Bellecour",
+     "lat": 45.7575,
+     "lng": 4.83222,
+     "distM": 5.9
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1506",
+     "nombre": "Place des Terreaux",
+     "lat": 45.76748,
+     "lng": 4.83349,
+     "distM": 6.7
+    },
+    {
+     "ref": "osm:w138536251@0.309",
+     "nombre": "Rue de la République",
+     "lat": 45.764369,
+     "lng": 4.835871,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q614",
+     "nombre": "Plaza de Bellecour",
+     "lat": 45.7575,
+     "lng": 4.83222,
+     "distM": 5.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Fourvière, el Vieux Lyon, la Croix-Rousse y buena parte de la Presqu'île son Patrimonio de la Humanidad de la UNESCO",
+     "fuente": "wikivoyage:en:Lyon"
+    },
+    {
+     "dato": "El segundo distrito abarca la mayor parte de la Presqu'île y es donde está la acción de la ciudad",
+     "fuente": "wikivoyage:en:Lyon"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.528,
+    "puntos": 21,
+    "resumen": 12,
+    "minutos": 45,
+    "retroceso": 0,
+    "extremosM": 1113,
+    "anclas": [
+     {
+      "ref": "b:wd-Q1506",
+      "distM": 6.7,
+      "km": 0
+     },
+     {
+      "ref": "osm:w138536251@0.309",
+      "distM": 0.3,
+      "km": 0.58
+     },
+     {
+      "ref": "b:wd-Q614",
+      "distM": 5.9,
+      "km": 1.528
+     }
+    ],
+    "sepMaxKm": 0.811,
+    "rodeo": 1.486,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1506",
+      "nombre": "Place des Terreaux",
+      "distM": 6.7
+     },
+     {
+      "ref": "osm:w138536251@0.309",
+      "nombre": "Rue de la République",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-Q614",
+      "nombre": "Plaza de Bellecour",
+      "distM": 5.9
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.015
+   },
+   "avisos": [
+    "rodeo: entre «Place des Terreaux» y «Rue de la République» el recorrido mide 1,49 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "95af81a308be9bb5cc7a6a32325980bb81f6653fff67cb470fcd3a7dc2bdaeae",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/4.83349,45.76748;4.835871,45.764369;4.83222,45.7575?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:28:05.293Z",
+    "distanciaM": 1551.8
+   }
+  }
+ },
+ "descartados": {}
+}
