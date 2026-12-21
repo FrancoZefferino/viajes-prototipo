@@ -408,7 +408,7 @@ export const WV_TITULOS = {
     'Paris/12th arrondissement', 'Paris/16th arrondissement', 'Paris/18th arrondissement'] },
   roma: { es: ['Roma'], en: ['Rome', 'Rome/Old Rome', 'Rome/Modern Centre', 'Rome/Colosseo', 'Rome/Vatican', 'Rome/Trastevere', 'Rome/Aventino-Testaccio', 'Rome/North Centre', 'Rome/Esquilino-San Giovanni'] },
   // v58.25 · Italia: en Wikivoyage en inglés casi todas llevan su nombre en inglés (los que no existen se saltean y quedan anotados en la salida de la etapa)
-  milan: { es: ['Milán'], en: ['Milan'] },
+  milan: { es: ['Milán'], en: ['Milan', 'Milan/Centro Storico', 'Milan/South', 'Milan/West', 'Milan/North'] },
   napoles: { es: ['Nápoles'], en: ['Naples'] },
   bolonia: { es: ['Bolonia'], en: ['Bologna'] },
   verona: { es: ['Verona'], en: ['Verona'] },
