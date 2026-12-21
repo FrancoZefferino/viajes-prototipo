@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Heidelberg_Castle",
     km: 1.46,
     visit: 40,
-    desc: "El paseo recorre la Hauptstraße, la calle peatonal principal del casco antiguo: sale de la Bismarckplatz, pasa por la Universitätsplatz, el corazón de la universidad, y termina en la Heiliggeistkirche, junto al Marktplatz.",
+    desc: "El paseo recorre la Hauptstraße, la calle peatonal principal del casco antiguo: sale de la Bismarckplatz, pasa por la Universitätsplatz, el corazón de la universidad, y por la Jesuitenkirche, y termina en la Heiliggeistkirche, junto al Marktplatz.",
     tip: "La Hauptstraße es la calle comercial peatonal más larga de Alemania, según se dice.",
     desde: "Bismarckplatz",
     hasta: "Heiliggeistkirche",
