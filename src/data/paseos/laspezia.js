@@ -11,7 +11,7 @@ export const PASEOS = [
     km: 1.05,
     visit: 25,
     desc: "Del Castello di San Giorgio, el edificio militar más antiguo de la ciudad, a la Via del Prione, en el centro de La Spezia, y de ahí hacia el mar, hasta el Museo Técnico Naval y el monumento a Garibaldi.",
-    tip: "La iglesia del Sacro Cuore queda justo debajo del castillo: conviene verla antes de bajar hacia el centro.",
+    tip: "La iglesia del Sacro Cuore queda justo debajo del castillo.",
     desde: "Castello San Giorgio",
     hasta: "Monumento a Garibaldi",
     fuentes: ["Wikivoyage"],

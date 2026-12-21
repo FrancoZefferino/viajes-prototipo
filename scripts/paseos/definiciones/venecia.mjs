@@ -62,7 +62,7 @@ export default [
     desde: 'Puente de los Suspiros', hasta: 'Giardini della Biennale',
     desc: 'Del Puente de los Suspiros, junto al Palacio Ducal, por la Riva degli Schiavoni y el Arsenal hasta los Giardini, donde se hace la Bienal.',
     tip: 'Los Giardini son la mayor zona verde del centro histórico de Venecia: un buen lugar para sentarse un rato.',
-    nombra: ['b:v-suspiros', 'b:wd-Q794876', 'b:wd-Q1784082', 'b:wd-Q1954326', 'b:v-giardini'],
+    nombra: ['b:v-suspiros', 'b:v-giardini'],
     hechos: [
       { dato: 'El Puente de los Suspiros une el Palacio Ducal con la cárcel; se cruza durante la visita al Palacio Ducal o se mira desde afuera, desde el Ponte della Paglia', fuente: 'wikivoyage:en:Venice/Castello' },
       { dato: 'El Arsenal es el mayor centro de producción preindustrial del mundo y data del siglo XIII', fuente: 'wikivoyage:en:Venice/Castello' },

@@ -11,7 +11,7 @@ export const PASEOS = [
     km: 0.9,
     visit: 25,
     desc: "Un paseo corto por la capital de los trulli: del Trullo Sovrano a la basílica de los santos Cosme y Damián, y de ahí al conjunto de trulli, patrimonio de la humanidad, hasta la iglesia de Sant'Antonio.",
-    tip: "Muchos trulli siguen habitados y sus vecinos suelen ser muy amables con los visitantes: conviene caminar con respeto.",
+    tip: "Muchos trulli siguen habitados y conviene caminar con respeto por sus calles.",
     desde: "Trullo Sovrano",
     hasta: "Iglesia de Sant'Antonio",
     fuentes: ["Wikivoyage"],

@@ -10,7 +10,7 @@ export default [
     wiki: 'Bari Cathedral',
     anclas: ['osm:w30008360@0.941', 'osm:w644434927', 'osm:w125040043', 'osm:w134922824', 'b:wd-Q383884', 'b:wd-Q790430'],
     desde: 'Basílica de San Nicolás', hasta: 'Castello',
-    desc: 'Por el casco antiguo de Bari: sale de la basílica de San Nicolás, baja por los callejones de la ciudad vieja hasta la Piazza Mercantile, pasa por la catedral de San Sabino y termina en el castillo normando-suabo.',
+    desc: 'Por el casco antiguo de Bari: sale de la basílica de San Nicolás, sigue por los callejones de la ciudad vieja hasta la Piazza Mercantile, pasa por la catedral de San Sabino y termina en el castillo normando-suabo.',
     tip: 'Fijate en la iglesia de Sant’Anna, a pocos pasos de la Piazza Mercantile: se levantó en 1246 como sinagoga y hoy es un museo.',
     nombra: ['b:wd-Q550514', 'osm:w30008360', 'osm:w644434927', 'b:wd-Q25410054', 'b:wd-Q383884', 'b:wd-Q790430'],
     hechos: [

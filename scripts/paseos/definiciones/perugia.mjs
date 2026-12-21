@@ -13,7 +13,7 @@ export default [
     anclas: ['b:wd-Q3437424', 'b:wd-Q16590029', 'osm:w618620695', 'b:wd-Q16616971'],
     desde: 'Rocca Paolina', hasta: 'Torre degli Sciri',
     desc: 'De la fortaleza renacentista de la Rocca Paolina, junto a la etrusca Porta Marzia, por el Corso Vannucci hasta la Piazza IV Novembre, donde se juntan la catedral, la Fontana Maggiore y el Palazzo dei Priori, y de ahí por la Via dei Priori, con sus escaleras, hasta la Torre degli Sciri.',
-    tip: 'La Piazza IV Novembre concentra la catedral, la fuente y el Palazzo dei Priori: conviene mirarlos con calma antes de seguir por la Via dei Priori.',
+    tip: 'La Piazza IV Novembre concentra la catedral, la fuente y el Palazzo dei Priori: conviene mirarlos con calma.',
     nombra: ['b:wd-Q3437424', 'b:wd-Q3398702', 'b:wd-Q16590029', 'b:wd-Q2004573', 'b:wd-Q1132503', 'b:wd-Q16616971'],
     hechos: [
       { dato: 'La Rocca Paolina es una fortaleza renacentista construida entre 1540 y 1543 para el papa Pablo III, según los planos de Antonio da Sangallo el Joven; se levantó sobre calles medievales que le sirvieron de cimientos, y hoy las escaleras mecánicas desde la ciudad baja suben atravesando sus restos', fuente: 'wikivoyage:en:Perugia' },

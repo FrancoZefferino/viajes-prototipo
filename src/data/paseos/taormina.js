@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Ancient_theatre_of_Taormina",
     km: 0.98,
     visit: 30,
-    desc: "Del teatro griego a la puerta oeste de la ciudad: baja por la Via Teatro Greco hasta el Palazzo Corvaja y recorre el Corso Umberto, la calle peatonal de Taormina, con la Piazza IX Aprile a mitad de camino, hasta la Porta Catania.",
+    desc: "Del teatro griego a la puerta oeste de la ciudad: sigue por la Via Teatro Greco hasta el Palazzo Corvaja y recorre el Corso Umberto, la calle peatonal de Taormina, con la Piazza IX Aprile a mitad de camino, hasta la Porta Catania.",
     tip: "La Piazza IX Aprile tiene un balcón frente al Mediterráneo y al Etna: es un buen lugar para detenerse a mirar.",
     desde: "Teatro Antiguo",
     hasta: "Porta Catania",

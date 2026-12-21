@@ -11,7 +11,7 @@ export const PASEOS = [
     km: 1.02,
     visit: 35,
     desc: "Un paseo corto por Monterosso, el pueblo más playero de Cinque Terre: de la estatua del Gigante, al final de la playa de Fegina, a la estación de tren y a la iglesia de San Giovanni Battista.",
-    tip: "Wikivoyage recomienda no perderse la gran estatua que sostiene una terraza, al final de la playa: es la del Gigante.",
+    tip: "En el extremo de la playa está el Gigante, una gran estatua que sostiene una terraza.",
     desde: "Estatua del Gigante",
     hasta: "Iglesia de San Juan Bautista",
     fuentes: ["Wikivoyage"],

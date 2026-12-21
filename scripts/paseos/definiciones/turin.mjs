@@ -11,7 +11,7 @@ export default [
     wiki: 'Gran Madre di Dio, Turin',
     anclas: ['b:wd-Q3902175', 'osm:w1171577489@0.115', 'b:wd-Q3902364', 'b:wd-Q3908055', 'b:wd-Q868498'],
     desde: 'Piazza Castello', hasta: 'Gran Madre di Dio',
-    desc: 'Del corazón monárquico de la ciudad al río: sale de la Piazza Castello, junto al Palazzo Madama, baja por la Via Po bajo sus arcadas hasta la Piazza Vittorio Veneto y cruza el puente Vittorio Emanuele I hasta la iglesia de la Gran Madre di Dio.',
+    desc: 'Del corazón monárquico de la ciudad al río: sale de la Piazza Castello, junto al Palazzo Madama, sigue por la Via Po bajo sus arcadas hasta la Piazza Vittorio Veneto y cruza el puente Vittorio Emanuele I hasta la iglesia de la Gran Madre di Dio.',
     tip: 'La Gran Madre di Dio queda al fondo de la Via Po: conviene mirarla de frente desde el puente.',
     nombra: ['b:wd-Q3902175', 'b:wd-Q19826', 'osm:w1171577489@0.115', 'b:wd-Q3902364', 'b:wd-Q3908055', 'b:wd-Q868498'],
     hechos: [
@@ -27,7 +27,7 @@ export default [
     wiki: 'Piazza San Carlo',
     anclas: ['b:wd-Q3902175', 'b:wd-Q3902294', 'b:wd-Q3902167'],
     desde: 'Piazza Castello', hasta: 'Piazza Carlo Felice',
-    desc: 'Por la calle peatonal más elegante de Turín: sale de la Piazza Castello, baja por la Via Roma bajo sus arcadas, pasa por la Piazza San Carlo y termina en la Piazza Carlo Felice, frente a la estación Porta Nuova.',
+    desc: 'Por la calle peatonal más elegante de Turín: sale de la Piazza Castello, sigue por la Via Roma bajo sus arcadas, pasa por la Piazza San Carlo y termina en la Piazza Carlo Felice, frente a la estación Porta Nuova.',
     tip: 'En la Piazza San Carlo, a un costado, el Palazzo Turinetti di Pertengo aloja la Galleria d’Italia, un museo que muestra sobre todo fotografía.',
     nombra: ['b:wd-Q3902175', 'b:wd-Q19826', 'osm:w1393015522@0.674', 'b:wd-Q3902294', 'osm:w22907794@0.917', 'b:wd-Q3902167'],
     hechos: [

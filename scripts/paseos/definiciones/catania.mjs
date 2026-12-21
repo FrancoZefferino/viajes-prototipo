@@ -10,7 +10,7 @@ export default [
     wiki: 'Piazza del Duomo, Catania',
     anclas: ['osm:w904591632', 'osm:w409581319@0.045', 'osm:w176635048@0.41', 'osm:w31671219@0.291', 'osm:w1588844374'],
     desde: 'Piazza del Duomo', hasta: 'Villa Bellini',
-    desc: 'La avenida principal de Catania: sale de la Piazza del Duomo, con la Fontana dell\'Elefante, y sube por la Via Etnea, la calle de los comercios, pasando por los Quattro Canti hasta el parque Villa Bellini.',
+    desc: 'La avenida principal de Catania: sale de la Piazza del Duomo, con la Fontana dell\'Elefante, y sigue por la Via Etnea, la calle de los comercios, pasando por los Quattro Canti hasta el parque Villa Bellini.',
     tip: 'La Via Etnea es la avenida de los paseos: los vecinos salen a caminar despacio, como en Las Ramblas de Barcelona.',
     nombra: ['osm:w904591632', 'b:wd-Q1082066', 'b:wd-Q1499188', 'osm:w176635048', 'b:wd-Q610983', 'b:wd-Q3763848'],
     hechos: [

@@ -10,7 +10,7 @@ export default [
     wiki: 'Gesù Nuovo',
     anclas: ['b:wd-Q1611116', 'b:wd-Q384957', 'osm:w267313157', 'osm:w270656262@0.93', 'osm:w270656264@0.929', 'osm:w270104574@0.914'],
     desde: 'Piazza del Gesù Nuovo', hasta: 'San Lorenzo Maggiore',
-    desc: 'Por Spaccanapoli, la calle del casco antiguo llena de vendedores y tiendas curiosas: sale de la plaza del Gesù Nuovo, sigue por la Via Benedetto Croce cerca de Santa Chiara y de la plaza de Santo Domingo Mayor, continúa por la Via San Biagio dei Librai y sube por la Via San Gregorio Armeno hasta San Lorenzo Maggiore.',
+    desc: 'Por Spaccanapoli, la calle del casco antiguo llena de vendedores y tiendas curiosas: sale de la plaza del Gesù Nuovo, sigue por la Via Benedetto Croce cerca de Santa Chiara y de la plaza de Santo Domingo Mayor, continúa por la Via San Biagio dei Librai y sigue por la Via San Gregorio Armeno hasta San Lorenzo Maggiore.',
     tip: 'La Cappella Sansevero, junto a la plaza de Santo Domingo Mayor, es chica y suele haber cola: conviene tenerla en cuenta al pasar.',
     nombra: ['b:wd-Q1611116', 'b:wd-Q810104', 'b:wd-Q384957', 'b:wd-Q897603', 'b:wd-Q897839', 'osm:w27179695', 'osm:w269652163', 'osm:w270656264', 'b:wd-Q1255785', 'b:wd-Q1084608'],
     hechos: [
@@ -29,7 +29,7 @@ export default [
     anclas: ['b:wd-Q926401', 'osm:w269921139@0.887', 'b:wd-Q1235318', 'osm:w270104574@0.588', 'osm:w270146349@0.011', 'osm:w280025427@0.398'],
     desde: 'Piazza Dante', hasta: 'Catedral de Nápoles',
     desc: 'Por el trazado más antiguo del centro histórico: sale de la Piazza Dante, cruza la Port’Alba y la Piazza Bellini y sigue por la Via dei Tribunali, junto a San Paolo Maggiore y los Girolamini, hasta la Via Duomo y la catedral.',
-    tip: 'La Via Port’Alba, a la salida de la Piazza Dante, es la calle de las librerías: buen lugar para mirar vidrieras antes de meterse en la Via dei Tribunali.',
+    tip: 'La Via Port’Alba, a la salida de la Piazza Dante, es la calle de las librerías: buen lugar para mirar vidrieras.',
     nombra: ['b:wd-Q926401', 'b:wd-Q1239540', 'osm:w269921139', 'b:wd-Q1235318', 'osm:w270146349', 'b:wd-Q693174', 'b:wd-Q289414', 'osm:w280025427', 'b:wd-Q256486'],
     hechos: [
       { dato: 'La Via Port’Alba, cerca de la Piazza Dante, es una calle chica con muchas librerías', fuente: 'wikivoyage:en:Naples' },
@@ -45,8 +45,8 @@ export default [
     wiki: 'Castel dell\'Ovo',
     anclas: ['b:wd-Q926401', 'osm:w554073056@0.739', 'b:wd-Q1007726', 'b:wd-Q628491', 'b:wd-Q426339', 'osm:w108228223@0.373', 'osm:w338157981@0.75'],
     desde: 'Piazza Dante', hasta: 'Castel dell’Ovo',
-    desc: 'De la ciudad antigua al mar por la gran calle comercial: sale de la Piazza Dante, baja por la Via Toledo hasta la Galleria Umberto I, pasa por el Teatro San Carlo y la Piazza del Plebiscito y baja por la Via Cesario Console hasta el Castel dell’Ovo, sobre el mar.',
-    tip: 'La Via Cesario Console es un balcón sobre el puerto y el golfo: desde ahí se ven el Palacio Real, el Vesubio y la península de Sorrento.',
+    desc: 'De la ciudad antigua al mar por la gran calle comercial: sale de la Piazza Dante, sigue por la Via Toledo hasta la Galleria Umberto I, pasa por el Teatro San Carlo y la Piazza del Plebiscito y continúa por la Via Cesario Console hasta el Castel dell’Ovo, sobre el mar.',
+    tip: 'Desde la Via Cesario Console se ven el puerto, el Palacio Real, el Vesubio y la península de Sorrento.',
     nombra: ['b:wd-Q926401', 'osm:w183292041', 'b:wd-Q1007726', 'b:wd-Q628491', 'b:wd-Q1047594', 'b:wd-Q426339', 'osm:w108228223', 'b:wd-Q645041'],
     hechos: [
       { dato: 'La Via Toledo y la Via Chiaia son las dos grandes calles de compras cerca del centro de Nápoles', fuente: 'wikivoyage:en:Naples' },

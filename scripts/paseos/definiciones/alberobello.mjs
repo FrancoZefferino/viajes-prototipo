@@ -11,7 +11,7 @@ export default [
     anclas: ['b:wd-osmn2407325812', 'b:wd-Q1256444', 'b:wd-Q16913064', 'b:wd-osmw409658272'],
     desde: 'Trullo Sovrano', hasta: "Iglesia de Sant'Antonio",
     desc: "Un paseo corto por la capital de los trulli: del Trullo Sovrano a la basílica de los santos Cosme y Damián, y de ahí al conjunto de trulli, patrimonio de la humanidad, hasta la iglesia de Sant'Antonio.",
-    tip: 'Muchos trulli siguen habitados y sus vecinos suelen ser muy amables con los visitantes: conviene caminar con respeto.',
+    tip: 'Muchos trulli siguen habitados y conviene caminar con respeto por sus calles.',
     nombra: ['b:wd-osmn2407325812', 'b:wd-Q1256444', 'b:wd-Q16913064', 'b:wd-osmw409658272'],
     hechos: [
       { dato: 'Alberobello es conocida como la capital de los trulli; el trullo es una construcción típica de esta zona de Apulia, un edificio con techo cónico hecho sin mortero', fuente: 'wikivoyage:en:Alberobello' },

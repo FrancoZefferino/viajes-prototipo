@@ -11,7 +11,7 @@ export const PASEOS = [
     km: 1.19,
     visit: 35,
     desc: "Un paseo de Portofino hacia la punta del promontorio: de la iglesia de San Martino, a un paso del puerto, a la iglesia de San Giorgio y al Castello Brown, y de ahí hasta el faro.",
-    tip: "El Castello Brown es hoy sobre todo un museo con una vista muy buena del puerto y del Mediterráneo: conviene dejar un rato para asomarse.",
+    tip: "El Castello Brown funciona hoy como museo y tiene vistas del puerto y del Mediterráneo.",
     desde: "Iglesia de San Martino",
     hasta: "Faro de Portofino",
     fuentes: ["Wikivoyage"],

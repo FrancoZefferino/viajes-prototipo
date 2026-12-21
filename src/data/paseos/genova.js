@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Genoa_Cathedral",
     km: 0.86,
     visit: 25,
-    desc: "Del borde del puerto viejo al corazón de la ciudad: sube por la Via San Lorenzo hasta la catedral, sigue al Palazzo Ducale y a la Piazza De Ferrari, y baja a la Porta Soprana y a la casa donde vivió Colón de chico.",
+    desc: "Del borde del puerto viejo al corazón de la ciudad: sigue por la Via San Lorenzo hasta la catedral, pasa por el Palazzo Ducale y la Piazza De Ferrari, y llega a la Porta Soprana y a la casa donde vivió Colón de chico.",
     tip: "La Piazza De Ferrari es el punto de encuentro de la ciudad: queda junto al Palazzo Ducale y en la plaza suele haber taxis esperando.",
     desde: "Palazzo San Giorgio",
     hasta: "Casa de Colón",

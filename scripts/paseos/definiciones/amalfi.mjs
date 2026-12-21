@@ -11,8 +11,8 @@ export default [
     wiki: 'Amalfi Cathedral',
     anclas: ['b:wd-Q56258162', 'b:wd-Q686306', 'osm:w361218082@0.23', 'b:wd-Q3868061', 'osm:w361218301@0.934'],
     desde: 'Arsenal de Amalfi', hasta: 'Valle dei Mulini',
-    desc: 'De la antigua república marinera al valle de los molinos: sale del Arsenal, pasa por la catedral y sube por la Via delle Cartiere, una calle empedrada con un tramo en túnel, junto al Museo della Carta, hasta el museo del valle.',
-    tip: 'Pegado a la catedral hay un claustro del siglo XIII con mosaicos, pinturas antiguas y columnas de aire árabe: vale la pena asomarse antes de subir.',
+    desc: 'De la antigua república marinera al valle de los molinos: sale del Arsenal, pasa por la catedral y sigue por la Via delle Cartiere, una calle empedrada con un tramo en túnel, junto al Museo della Carta, hasta el museo del valle.',
+    tip: 'Pegado a la catedral hay un claustro del siglo XIII con mosaicos, pinturas antiguas y columnas de aire árabe: vale la pena asomarse.',
     nombra: ['b:wd-Q56258162', 'b:wd-Q686306', 'osm:w361218300', 'b:wd-Q3868061', 'b:wd-osmn3657245231'],
     hechos: [
       { dato: 'El Arsenal de Amalfi fue un astillero de la república medieval y hoy aloja un museo sobre la historia de esa república', fuente: 'wikivoyage:en:Amalfi' },

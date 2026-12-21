@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Bari_Cathedral",
     km: 0.98,
     visit: 25,
-    desc: "Por el casco antiguo de Bari: sale de la basílica de San Nicolás, baja por los callejones de la ciudad vieja hasta la Piazza Mercantile, pasa por la catedral de San Sabino y termina en el castillo normando-suabo.",
+    desc: "Por el casco antiguo de Bari: sale de la basílica de San Nicolás, sigue por los callejones de la ciudad vieja hasta la Piazza Mercantile, pasa por la catedral de San Sabino y termina en el castillo normando-suabo.",
     tip: "Fijate en la iglesia de Sant’Anna, a pocos pasos de la Piazza Mercantile: se levantó en 1246 como sinagoga y hoy es un museo.",
     desde: "Basílica de San Nicolás",
     hasta: "Castello",

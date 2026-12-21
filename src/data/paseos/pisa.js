@@ -24,7 +24,7 @@ export const PASEOS = [
     wiki: "Piazza_dei_Cavalieri,_Pisa",
     km: 0.98,
     visit: 25,
-    desc: "Del Lungarno Gambacorti al corazón de la ciudad: cruza el Ponte di Mezzo, sube por la calle peatonal de Borgo Stretto y termina en la Piazza dei Cavalieri, la plaza donde estuvo el poder medieval de Pisa.",
+    desc: "Del Lungarno Gambacorti al corazón de la ciudad: cruza el Ponte di Mezzo, sigue por la calle peatonal de Borgo Stretto y termina en la Piazza dei Cavalieri, la plaza donde estuvo el poder medieval de Pisa.",
     tip: "En la Piazza dei Cavalieri, la iglesia de Santo Stefano la diseñó Vasari en el siglo XVI para la orden de caballería fundada en 1561 para combatir la piratería.",
     desde: "Santa Maria della Spina",
     hasta: "Piazza dei Cavalieri",

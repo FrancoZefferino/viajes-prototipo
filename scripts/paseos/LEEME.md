@@ -430,8 +430,10 @@ archivo, su registro y su definición. Lo que sí se corre siempre:
 - Que el recorrido sea agradable o seguro: el servicio puede elegir una avenida, una escalera o un cruce feo. Se ve en la hoja.
 - Que un hecho diga lo que dice su fuente: se comprueba que la fuente **existe** en lo bajado, no que el dato esté ahí.
 - El título `wiki` de un paseo ya publicado (hace falta `raw/`): se controla solo al generar.
-- El armado con paseos se prueba en 5 ciudades fijas (Oslo, Oporto, Budapest, París, Roma), no en todas.
-- Venecia (agua e islas) no tiene todavía ningún paseo generado: el camino `water` del motor con un paseo con traza no está probado.
+- El armado con paseos se prueba en 6 ciudades fijas (Oslo, Oporto, Budapest, París, Roma, Venecia), no en todas.
+- Venecia (agua e islas): sus 5 paseos de siempre son generados desde la v58.25 y el armado con paseos pedidos pasa en `paseos-datos.test.mjs`
+  (3 días, paseo entero, inverso y tramo, a tiempo). No se prueba un viaje que mezcle el centro con las islas (Murano, Burano, Lido): ahí el
+  motor cambia a barco, y ningún paseo generado de Venecia trae `island`.
 
 ## 9. Procedimiento para extender el sistema
 
@@ -565,8 +567,8 @@ Londres 8, Madrid 6, Barcelona 6, Berlín 6, Praga 5, Viena 5, Lisboa 5 y Múnic
 8. **Volver a correr `paseosf` en una ciudad terminada puede mover sus anclas** (cambió la geometría de una vía en OpenStreetMap). El
    generador lo detecta («trazado viejo») y hay que pedir el recorrido de nuevo, que puede salir distinto. No se vuelve a bajar una ciudad
    terminada sin necesidad. Lo mismo si se corrigen las coordenadas de un lugar de Belanco usado como ancla `b:`.
-9. **Traza contra el servicio: el margen es fino.** El límite es 3 % y los publicados dan entre 0,3 % y 2,8 % («Le Marais» 2,8 %, «Islas»
-   2,4 %): la simplificación a 4 m y el plano local acortan un poco. Un paseo muy sinuoso puede fallar por esto sin estar mal.
+9. **Traza contra el servicio: el margen es fino.** El límite es 3 % y los publicados dan entre 0,2 % y 2,9 % («San Gimignano» 2,9 %, «Le Marais»
+   y «Schlossberg» 2,8 %, «Islas» 2,4 %): la simplificación a 4 m y el plano local acortan un poco. Un paseo muy sinuoso puede fallar por esto sin estar mal.
    No se «arregla» sacando anclas a ciegas: se anota y se consulta si corresponde recalibrar.
 10. **km contra la esfera: también fino en paseos cortos.** La prueba de datos tolera 1 % y hoy el máximo es 0,63 %. En un paseo de menos
     de 1 km orientado norte–sur se suman el plano local (hasta 0,6 %) y el redondeo a 2 decimales (hasta 0,6 %): podría fallar sin que
@@ -579,8 +581,12 @@ Londres 8, Madrid 6, Barcelona 6, Berlín 6, Praga 5, Viena 5, Lisboa 5 y Múnic
 13. **Ciudad a medias.** Si una ciudad mezcla paseos escritos a mano y generados, la lista muestra primero los viejos y la superposición
     entre unos y otros no se controla. Evitarlo.
 14. **`hoja.py`** necesita `/usr/bin/google-chrome`, el paquete de MapLibre en `/tmp/mlpkg` y salida a `tiles.openfreemap.org`.
-15. **Venecia.** El motor tiene reglas propias para el agua. Ningún paseo generado pasó todavía por ahí: tratarla como caso especial y
-    mirarla con más cuidado.
+15. **Venecia.** El motor tiene reglas propias para el agua (entre islas no se camina: cambia a barco). Sus 5 paseos de siempre son generados
+    desde la v58.25, todos en el centro histórico, y el armado con paseos pedidos se prueba también ahí. Al migrarlos cambiaron los recorridos
+    respecto de los escritos a mano, con los mismos ids y el mismo orden: Rialto de 0,9 a 0,92 km (35 a 25 min), Dorsoduro de 1,6 a 0,83 km
+    (45 a 20 min: va de las Zattere a la Salute y ya no hace la vuelta, porque un circuito no pasa el control de principio y fin; queda con
+    aviso de largo), Cannaregio de 2,0 a 2,10 km (55 min), Castello de 1,9 a 1,75 km (50 a 45 min) y Frari de 0,9 a 1,02 km (30 a 25 min). Es
+    una decisión de recorrido que se le informa a Franco (9.2). Sigue siendo caso especial: mirarla con más cuidado.
 16. **El `desc` no afirma pendientes ni sentidos de marcha** («sube», «baja», «en subida suave»), salvo que la fuente lo diga y valga
     en el sentido en que se camina. El generador solo controla eso en el `tip`; en el `desc` lo controla quien escribe y quien revisa.
     En la v58.23 la revisión independiente encontró uno falso («Gálata e İstiklal» decía que bajaba por la calle Galip Dede, que en

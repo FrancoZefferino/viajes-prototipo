@@ -10,7 +10,7 @@ export default [
     wiki: 'Matera Cathedral',
     anclas: ['osm:w772734122', 'osm:w1212977278@0.927', 'osm:w243051764@0.28', 'osm:w238030323@0.575', 'osm:w261115525'],
     desde: 'Piazza Vittorio Veneto', hasta: 'Piazza San Pietro Caveoso',
-    desc: 'De la plaza principal de Matera a la catedral y a los Sassi: pasa junto al Palazzo dell’Annunziata, sube por la Via Duomo hasta la catedral del siglo XIII y baja por la Via Muro hasta la plaza de San Pietro Caveoso.',
+    desc: 'De la plaza principal de Matera a la catedral y a los Sassi: pasa junto al Palazzo dell’Annunziata, sigue por la Via Duomo hasta la catedral del siglo XIII y continúa por la Via Muro hasta la plaza de San Pietro Caveoso.',
     tip: 'Debajo de la Piazza Vittorio Veneto hay un hipogeo con numerosas salas subterráneas y una antigua cisterna, el Palombaro Lungo, que volvió a la luz hace unos años.',
     nombra: ['osm:w772734122', 'b:wd-osmn14298925645', 'b:wd-Q3891391', 'osm:w1212977278', 'b:wd-osmw242627556', 'b:wd-Q2942710', 'osm:w238030323', 'osm:w261115525'],
     hechos: [

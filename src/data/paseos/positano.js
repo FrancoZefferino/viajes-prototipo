@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Positano",
     km: 0.95,
     visit: 30,
-    desc: "El camino que une las dos playas de Positano: baja por las escaleras de la Via Fornillo hasta la playa más tranquila, sigue por la Via Positanesi d’America hasta la Spiaggia Grande y llega a la iglesia de Santa Maria Assunta, con su villa romana debajo.",
+    desc: "El camino que une las dos playas de Positano: sigue por las escaleras de la Via Fornillo hasta la playa más tranquila, sigue por la Via Positanesi d’America hasta la Spiaggia Grande y llega a la iglesia de Santa Maria Assunta, con su villa romana debajo.",
     tip: "Debajo de la iglesia hay una villa romana del siglo I que sepultó la erupción del Vesubio del año 79: se descubrió en 2003 y abrió al público en 2018.",
     desde: "Escaleras de Fornillo",
     hasta: "Collegiata de Santa Maria Assunta",

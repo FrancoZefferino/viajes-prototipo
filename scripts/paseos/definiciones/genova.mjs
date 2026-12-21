@@ -10,7 +10,7 @@ export default [
     wiki: 'Genoa Cathedral',
     anclas: ['b:wd-Q533269', 'osm:w7963181@0.936', 'b:wd-Q2047566', 'b:wd-Q835461', 'b:wd-Q3661281'],
     desde: 'Palazzo San Giorgio', hasta: 'Casa de Colón',
-    desc: 'Del borde del puerto viejo al corazón de la ciudad: sube por la Via San Lorenzo hasta la catedral, sigue al Palazzo Ducale y a la Piazza De Ferrari, y baja a la Porta Soprana y a la casa donde vivió Colón de chico.',
+    desc: 'Del borde del puerto viejo al corazón de la ciudad: sigue por la Via San Lorenzo hasta la catedral, pasa por el Palazzo Ducale y la Piazza De Ferrari, y llega a la Porta Soprana y a la casa donde vivió Colón de chico.',
     tip: 'La Piazza De Ferrari es el punto de encuentro de la ciudad: queda junto al Palazzo Ducale y en la plaza suele haber taxis esperando.',
     nombra: ['b:wd-Q533269', 'osm:w7963181', 'b:wd-Q1306549', 'b:wd-Q2047566', 'b:wd-Q1411612', 'b:wd-Q835461', 'b:wd-Q3661281'],
     hechos: [

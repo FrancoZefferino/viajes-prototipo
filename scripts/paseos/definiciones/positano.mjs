@@ -10,7 +10,7 @@ export default [
     wiki: 'Positano',
     anclas: ['osm:w407484849@0.97', 'b:wd-osmr19540855', 'osm:w997969755', 'b:wd-Q112731257'],
     desde: 'Escaleras de Fornillo', hasta: 'Collegiata de Santa Maria Assunta',
-    desc: 'El camino que une las dos playas de Positano: baja por las escaleras de la Via Fornillo hasta la playa más tranquila, sigue por la Via Positanesi d’America hasta la Spiaggia Grande y llega a la iglesia de Santa Maria Assunta, con su villa romana debajo.',
+    desc: 'El camino que une las dos playas de Positano: sigue por las escaleras de la Via Fornillo hasta la playa más tranquila, sigue por la Via Positanesi d’America hasta la Spiaggia Grande y llega a la iglesia de Santa Maria Assunta, con su villa romana debajo.',
     tip: 'Debajo de la iglesia hay una villa romana del siglo I que sepultó la erupción del Vesubio del año 79: se descubrió en 2003 y abrió al público en 2018.',
     nombra: ['osm:w407484849', 'b:wd-osmr19540855', 'osm:w997969755', 'b:wd-osmw147039603', 'b:wd-Q112731257', 'b:wd-osmn11919602573'],
     hechos: [

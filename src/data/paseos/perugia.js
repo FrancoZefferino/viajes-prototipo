@@ -11,7 +11,7 @@ export const PASEOS = [
     km: 0.91,
     visit: 30,
     desc: "De la fortaleza renacentista de la Rocca Paolina, junto a la etrusca Porta Marzia, por el Corso Vannucci hasta la Piazza IV Novembre, donde se juntan la catedral, la Fontana Maggiore y el Palazzo dei Priori, y de ahí por la Via dei Priori, con sus escaleras, hasta la Torre degli Sciri.",
-    tip: "La Piazza IV Novembre concentra la catedral, la fuente y el Palazzo dei Priori: conviene mirarlos con calma antes de seguir por la Via dei Priori.",
+    tip: "La Piazza IV Novembre concentra la catedral, la fuente y el Palazzo dei Priori: conviene mirarlos con calma.",
     desde: "Rocca Paolina",
     hasta: "Torre degli Sciri",
     fuentes: ["Wikivoyage"],

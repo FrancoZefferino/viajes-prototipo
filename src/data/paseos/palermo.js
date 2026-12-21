@@ -24,7 +24,7 @@ export const PASEOS = [
     wiki: "Quattro_Canti",
     km: 1.04,
     visit: 25,
-    desc: "Por el eje peatonal del centro histórico: sale del Teatro Massimo, baja por la Via Maqueda hasta los Quattro Canti, pasa por la Piazza Pretoria y su fuente y termina en la Piazza Bellini, junto a La Martorana y San Cataldo.",
+    desc: "Por el eje peatonal del centro histórico: sale del Teatro Massimo, sigue por la Via Maqueda hasta los Quattro Canti, pasa por la Piazza Pretoria y su fuente y termina en la Piazza Bellini, junto a La Martorana y San Cataldo.",
     tip: "La Fontana Pretoria tiene dieciséis estatuas desnudas que escandalizaron tanto en su momento que la plaza se ganó un apodo.",
     desde: "Teatro Massimo",
     hasta: "Piazza Bellini",

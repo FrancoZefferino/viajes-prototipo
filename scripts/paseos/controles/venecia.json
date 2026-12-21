@@ -545,27 +545,6 @@
      "distM": 26.1
     },
     {
-     "ref": "b:wd-Q794876",
-     "nombre": "Iglesia de San Zacarías",
-     "lat": 45.43472,
-     "lng": 12.34333,
-     "distM": 3.4
-    },
-    {
-     "ref": "b:wd-Q1784082",
-     "nombre": "Chiesa di San Giorgio dei Greci",
-     "lat": 45.4354,
-     "lng": 12.3448,
-     "distM": 131.5
-    },
-    {
-     "ref": "b:wd-Q1954326",
-     "nombre": "Museo storico navale",
-     "lat": 45.43256,
-     "lng": 12.35005,
-     "distM": 1.5
-    },
-    {
      "ref": "b:v-giardini",
      "nombre": "Giardini della Biennale",
      "lat": 45.429,
@@ -626,21 +605,6 @@
       "distM": 26.1
      },
      {
-      "ref": "b:wd-Q794876",
-      "nombre": "Iglesia de San Zacarías",
-      "distM": 3.4
-     },
-     {
-      "ref": "b:wd-Q1784082",
-      "nombre": "Chiesa di San Giorgio dei Greci",
-      "distM": 131.5
-     },
-     {
-      "ref": "b:wd-Q1954326",
-      "nombre": "Museo storico navale",
-      "distM": 1.5
-     },
-     {
       "ref": "b:v-giardini",
       "nombre": "Giardini della Biennale",
       "distM": 10
@@ -651,8 +615,7 @@
    },
    "avisos": [
     "ancla «Puente de los Suspiros» (b:v-suspiros): queda a 26 m de la traza (máximo 40)",
-    "rodeo: entre «Puente de los Suspiros» y «Iglesia de San Zacarías» el recorrido mide 1,36 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
-    "lugar nombrado «Chiesa di San Giorgio dei Greci» (b:wd-Q1784082): queda a 132 m de la traza (máximo 150)"
+    "rodeo: entre «Puente de los Suspiros» y «Iglesia de San Zacarías» el recorrido mide 1,36 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
    ],
    "ruta": {
     "sha256": "8a315175a8b3f71d320c973804a7da3da002353098b224fd6bb7bc0204c8f08f",

@@ -10,7 +10,7 @@ export default [
     wiki: 'Ancient theatre of Taormina',
     anclas: ['osm:w475240598@0.97', 'b:wd-Q3889942', 'osm:w917545955@0.775', 'osm:w917522213@0.5', 'osm:w44842273@0.132', 'b:wd-osmw1395485530'],
     desde: 'Teatro Antiguo', hasta: 'Porta Catania',
-    desc: 'Del teatro griego a la puerta oeste de la ciudad: baja por la Via Teatro Greco hasta el Palazzo Corvaja y recorre el Corso Umberto, la calle peatonal de Taormina, con la Piazza IX Aprile a mitad de camino, hasta la Porta Catania.',
+    desc: 'Del teatro griego a la puerta oeste de la ciudad: sigue por la Via Teatro Greco hasta el Palazzo Corvaja y recorre el Corso Umberto, la calle peatonal de Taormina, con la Piazza IX Aprile a mitad de camino, hasta la Porta Catania.',
     tip: 'La Piazza IX Aprile tiene un balcón frente al Mediterráneo y al Etna: es un buen lugar para detenerse a mirar.',
     nombra: ['b:wd-Q747484', 'osm:w475240598', 'b:wd-Q3889942', 'osm:w917522213', 'osm:w42201501', 'b:wd-Q3890050', 'b:wd-osmw1395485530'],
     hechos: [

@@ -300,7 +300,7 @@ const poner = (ciudad, assign) => { for (const k of Object.keys(SG)) delete SG[k
 // con la parte de la traza que le toca (sus puntas quedan donde empieza y termina ese tramo).
 const { trazaCoords } = await import('../../src/lib/traza.js');
 const lejosM = (lngLat, lat, lng) => hav([lngLat[1], lngLat[0]], [lat, lng]) * 1000;
-for (const ciudad of ['oslo', 'oporto', 'budapest', 'paris', 'roma']) {
+for (const ciudad of ['oslo', 'oporto', 'budapest', 'paris', 'roma', 'venecia']) {
   const sin = armar(ciudad, 0), con = armar(ciudad, 1);
   const usados = con.r.assign.map(a => a.id), nuevos = usados.filter(id => GENERADOS.has(id));
   t(!sin.r.assign.some(a => GENERADOS.has(a.id)) && sin.r.assign.length >= 6, `${ciudad}: (control) sin pedir paseos el armado no pone ninguno y arma lo de siempre`, sin.r.assign.length);
