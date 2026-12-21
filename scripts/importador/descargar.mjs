@@ -426,7 +426,7 @@ export const WV_TITULOS = {
   marbella: { es: ['Marbella'], en: ['Marbella'] },
   zaragoza: { es: ['Zaragoza'], en: ['Zaragoza'] },
   tarragona: { es: ['Tarragona'], en: ['Tarragona'] },
-  ibiza: { es: ['Ibiza'], en: ['Ibiza'] },
+  ibiza: { es: ['Ibiza (ciudad)'], en: ['Ibiza (city)'] },
   niza: { es: ['Niza'], en: ['Nice'] },
   estrasburgo: { es: ['Estrasburgo'], en: ['Strasbourg'] },
   lyon: { es: ['Lyon'], en: ['Lyon'] },
