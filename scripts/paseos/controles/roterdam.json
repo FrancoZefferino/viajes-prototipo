@@ -1,0 +1,782 @@
+{
+ "ciudad": "roterdam",
+ "paseos": {
+  "w-roterdam-markthal-erasmusbrug": {
+   "anclas": [
+    {
+     "ref": "wd:Q3327230",
+     "nombre": "Markthal",
+     "lat": 51.92011,
+     "lng": 4.48695,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:n34051054",
+     "nombre": "Kubuswoningen",
+     "lat": 51.920394,
+     "lng": 4.490127,
+     "distM": 3.1
+    },
+    {
+     "ref": "osm:w292763627@0.896",
+     "nombre": "Slepersvest",
+     "lat": 51.920231,
+     "lng": 4.491283,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w292763623@0.002",
+     "nombre": "Oudehavenkade",
+     "lat": 51.91939,
+     "lng": 4.490867,
+     "distM": 0.2
+    },
+    {
+     "ref": "wd:Q2510082",
+     "nombre": "Witte Huis",
+     "lat": 51.91861,
+     "lng": 4.49167,
+     "distM": 1.8
+    },
+    {
+     "ref": "osm:w7523191@0.5",
+     "nombre": "Wijnhaven",
+     "lat": 51.917781,
+     "lng": 4.487168,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w663028847@0.5",
+     "nombre": "Kraneschipbrug",
+     "lat": 51.916799,
+     "lng": 4.483342,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q1219934",
+     "nombre": "La ciudad destruida",
+     "lat": 51.91765,
+     "lng": 4.48306,
+     "distM": 11.5
+    },
+    {
+     "ref": "osm:w45662545@0.104",
+     "nombre": "Erasmusbrug",
+     "lat": 51.91094,
+     "lng": 4.482438,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w45662545@0.5",
+     "nombre": "Erasmusbrug",
+     "lat": 51.909362,
+     "lng": 4.485695,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w45662545@0.95",
+     "nombre": "Erasmusbrug",
+     "lat": 51.907751,
+     "lng": 4.489695,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w495611405@0.998",
+     "nombre": "Holland Amerikakade",
+     "lat": 51.907681,
+     "lng": 4.489601,
+     "distM": 2
+    },
+    {
+     "ref": "osm:w754611722@0.5",
+     "nombre": "Holland Amerikakade",
+     "lat": 51.906611,
+     "lng": 4.487303,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w495611394@0.5",
+     "nombre": "Holland Amerikakade",
+     "lat": 51.905082,
+     "lng": 4.484351,
+     "distM": 0.6
+    },
+    {
+     "ref": "wd:Q1630988",
+     "nombre": "Hotel New York",
+     "lat": 51.90408,
+     "lng": 4.48428,
+     "distM": 13.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "wd:Q3327230",
+     "nombre": "Markthal",
+     "lat": 51.92011,
+     "lng": 4.48695,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:n34051054",
+     "nombre": "Kubuswoningen",
+     "lat": 51.920394,
+     "lng": 4.490127,
+     "distM": 3.1
+    },
+    {
+     "ref": "wd:Q2510082",
+     "nombre": "Witte Huis",
+     "lat": 51.91861,
+     "lng": 4.49167,
+     "distM": 1.8
+    },
+    {
+     "ref": "b:wd-Q1219934",
+     "nombre": "La ciudad destruida",
+     "lat": 51.91765,
+     "lng": 4.48306,
+     "distM": 11.5
+    },
+    {
+     "ref": "b:wd-Q2755458",
+     "nombre": "Maritiem Museum Rotterdam",
+     "lat": 51.9175,
+     "lng": 4.48189,
+     "distM": 44.6
+    },
+    {
+     "ref": "b:wd-Q1348188",
+     "nombre": "Erasmusbrug",
+     "lat": 51.90864,
+     "lng": 4.48654,
+     "distM": 37.4
+    },
+    {
+     "ref": "wd:Q1630988",
+     "nombre": "Hotel New York",
+     "lat": 51.90408,
+     "lng": 4.48428,
+     "distM": 13.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Markthal es un edificio de viviendas con una sala de mercado debajo",
+     "fuente": "wikidata:Q3327230"
+    },
+    {
+     "dato": "Las Kubuswoningen son cubos inclinados 45 grados; una de ellas se destinó a museo y deja ver cómo es vivir en una de esas casas",
+     "fuente": "wikivoyage:en:Rotterdam"
+    },
+    {
+     "dato": "De Verwoeste Stad es una estatua",
+     "fuente": "wikivoyage:en:Rotterdam"
+    },
+    {
+     "dato": "El Erasmusbrug cruza el Nieuwe Maas",
+     "fuente": "wikivoyage:en:Rotterdam"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 3.567,
+    "puntos": 58,
+    "resumen": 12,
+    "minutos": 95,
+    "retroceso": 0.014,
+    "extremosM": 1792,
+    "anclas": [
+     {
+      "ref": "wd:Q3327230",
+      "distM": 0.7,
+      "km": 0
+     },
+     {
+      "ref": "osm:n34051054",
+      "distM": 3.1,
+      "km": 0.25
+     },
+     {
+      "ref": "osm:w292763627@0.896",
+      "distM": 0.2,
+      "km": 0.346
+     },
+     {
+      "ref": "osm:w292763623@0.002",
+      "distM": 0.2,
+      "km": 0.456
+     },
+     {
+      "ref": "wd:Q2510082",
+      "distM": 1.8,
+      "km": 0.613
+     },
+     {
+      "ref": "osm:w7523191@0.5",
+      "distM": 0.4,
+      "km": 0.948
+     },
+     {
+      "ref": "osm:w663028847@0.5",
+      "distM": 0.2,
+      "km": 1.245
+     },
+     {
+      "ref": "b:wd-Q1219934",
+      "distM": 11.5,
+      "km": 1.413
+     },
+     {
+      "ref": "osm:w45662545@0.104",
+      "distM": 0.3,
+      "km": 2.235
+     },
+     {
+      "ref": "osm:w45662545@0.5",
+      "distM": 1.4,
+      "km": 2.523
+     },
+     {
+      "ref": "osm:w45662545@0.95",
+      "distM": 0.6,
+      "km": 2.85
+     },
+     {
+      "ref": "osm:w495611405@0.998",
+      "distM": 2,
+      "km": 2.934
+     },
+     {
+      "ref": "osm:w754611722@0.5",
+      "distM": 0.4,
+      "km": 3.133
+     },
+     {
+      "ref": "osm:w495611394@0.5",
+      "distM": 0.6,
+      "km": 3.397
+     },
+     {
+      "ref": "wd:Q1630988",
+      "distM": 13.6,
+      "km": 3.567
+     }
+    ],
+    "sepMaxKm": 0.743,
+    "rodeo": 1.136,
+    "nombrados": [
+     {
+      "ref": "wd:Q3327230",
+      "nombre": "Markthal",
+      "distM": 0.7
+     },
+     {
+      "ref": "osm:n34051054",
+      "nombre": "Kubuswoningen",
+      "distM": 3.1
+     },
+     {
+      "ref": "wd:Q2510082",
+      "nombre": "Witte Huis",
+      "distM": 1.8
+     },
+     {
+      "ref": "b:wd-Q1219934",
+      "nombre": "La ciudad destruida",
+      "distM": 11.5
+     },
+     {
+      "ref": "b:wd-Q2755458",
+      "nombre": "Maritiem Museum Rotterdam",
+      "distM": 44.6
+     },
+     {
+      "ref": "b:wd-Q1348188",
+      "nombre": "Erasmusbrug",
+      "distM": 37.4
+     },
+     {
+      "ref": "wd:Q1630988",
+      "nombre": "Hotel New York",
+      "distM": 13.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "748aaeadc117f019f5e3567623bf41a53155a05ec710e82b99163311d86931ec",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/4.48695,51.92011;4.490127,51.920394;4.491283,51.920231;4.490867,51.91939;4.49167,51.91861;4.487168,51.917781;4.483342,51.916799;4.48306,51.91765;4.482438,51.91094;4.485695,51.909362;4.489695,51.907751;4.489601,51.907681;4.487303,51.906611;4.484351,51.905082;4.48428,51.90408?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:52:19.164Z",
+    "distanciaM": 3603.1
+   }
+  },
+  "w-roterdam-laurenskerk-museumpark": {
+   "anclas": [
+    {
+     "ref": "osm:w7523100@0.5",
+     "nombre": "Grotekerkplein",
+     "lat": 51.921419,
+     "lng": 4.484573,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w130303139@0.082",
+     "nombre": "Coolsingel",
+     "lat": 51.921453,
+     "lng": 4.479477,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w7525702@0.8",
+     "nombre": "Stadhuisplein",
+     "lat": 51.92247,
+     "lng": 4.478142,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w7525853@0.5",
+     "nombre": "Korte Lijnbaan",
+     "lat": 51.921864,
+     "lng": 4.475169,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w1273355348@0.282",
+     "nombre": "Westersingel",
+     "lat": 51.920942,
+     "lng": 4.471611,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w7525932@0.5",
+     "nombre": "Westersingel",
+     "lat": 51.918923,
+     "lng": 4.471717,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q1668856",
+     "nombre": "Museo de Arte Kunsthal",
+     "lat": 51.91078,
+     "lng": 4.47344,
+     "distM": 9.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q922407",
+     "nombre": "Grote of Sint-Laurenskerk",
+     "lat": 51.92139,
+     "lng": 4.485,
+     "distM": 29.7
+    },
+    {
+     "ref": "osm:n3456200469",
+     "nombre": "Desiderius Erasmus",
+     "lat": 51.921512,
+     "lng": 4.484327,
+     "distM": 13.6
+    },
+    {
+     "ref": "b:wd-Q1481214",
+     "nombre": "Stadhuis van Rotterdam",
+     "lat": 51.92278,
+     "lng": 4.47972,
+     "distM": 91.8
+    },
+    {
+     "ref": "osm:w7525853",
+     "nombre": "Korte Lijnbaan",
+     "lat": 51.921864,
+     "lng": 4.475169,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:n3932977375",
+     "nombre": "Het Afscheid",
+     "lat": 51.917818,
+     "lng": 4.472231,
+     "distM": 12.3
+    },
+    {
+     "ref": "osm:n3932977378",
+     "nombre": "Moeder en Kind",
+     "lat": 51.918079,
+     "lng": 4.472126,
+     "distM": 13.3
+    },
+    {
+     "ref": "osm:w7525932",
+     "nombre": "Westersingel",
+     "lat": 51.918923,
+     "lng": 4.471717,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q62088324",
+     "nombre": "Chabot Museum",
+     "lat": 51.91444,
+     "lng": 4.47222,
+     "distM": 13.7
+    },
+    {
+     "ref": "osm:w20216009",
+     "nombre": "Museumpark",
+     "lat": 51.911605,
+     "lng": 4.472943,
+     "distM": 2.7
+    },
+    {
+     "ref": "b:wd-Q1668856",
+     "nombre": "Museo de Arte Kunsthal",
+     "lat": 51.91078,
+     "lng": 4.47344,
+     "distM": 9.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Grote of Sint-Laurenskerk sobrevivió al bombardeo de 1940",
+     "fuente": "wikivoyage:en:Rotterdam"
+    },
+    {
+     "dato": "Desiderius Erasmus es una estatua (tourism=artwork, artwork_type=statue)",
+     "fuente": "osm:n3456200469"
+    },
+    {
+     "dato": "Het Afscheid es una escultura (tourism=artwork, artwork_type=sculpture)",
+     "fuente": "osm:n3932977375"
+    },
+    {
+     "dato": "Moeder en Kind (Mother and Child) es una escultura (tourism=artwork, artwork_type=sculpture)",
+     "fuente": "osm:n3932977378"
+    },
+    {
+     "dato": "El Museumpark reúne muchos de los museos de la ciudad",
+     "fuente": "wikivoyage:en:Rotterdam"
+    },
+    {
+     "dato": "El Chabot Museum ocupa una villa modernista de los años treinta y guarda obras del pintor expresionista Hendrik Chabot",
+     "fuente": "wikivoyage:en:Rotterdam"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.456,
+    "puntos": 43,
+    "resumen": 12,
+    "minutos": 65,
+    "retroceso": 0,
+    "extremosM": 1411,
+    "anclas": [
+     {
+      "ref": "osm:w7523100@0.5",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w130303139@0.082",
+      "distM": 0.3,
+      "km": 0.453
+     },
+     {
+      "ref": "osm:w7525702@0.8",
+      "distM": 0.8,
+      "km": 0.637
+     },
+     {
+      "ref": "osm:w7525853@0.5",
+      "distM": 0.7,
+      "km": 0.852
+     },
+     {
+      "ref": "osm:w1273355348@0.282",
+      "distM": 0.1,
+      "km": 1.15
+     },
+     {
+      "ref": "osm:w7525932@0.5",
+      "distM": 0.2,
+      "km": 1.383
+     },
+     {
+      "ref": "b:wd-Q1668856",
+      "distM": 9.3,
+      "km": 2.456
+     }
+    ],
+    "sepMaxKm": 0.908,
+    "rodeo": 1.295,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q922407",
+      "nombre": "Grote of Sint-Laurenskerk",
+      "distM": 29.7
+     },
+     {
+      "ref": "osm:n3456200469",
+      "nombre": "Desiderius Erasmus",
+      "distM": 13.6
+     },
+     {
+      "ref": "b:wd-Q1481214",
+      "nombre": "Stadhuis van Rotterdam",
+      "distM": 91.8
+     },
+     {
+      "ref": "osm:w7525853",
+      "nombre": "Korte Lijnbaan",
+      "distM": 0.7
+     },
+     {
+      "ref": "osm:n3932977375",
+      "nombre": "Het Afscheid",
+      "distM": 12.3
+     },
+     {
+      "ref": "osm:n3932977378",
+      "nombre": "Moeder en Kind",
+      "distM": 13.3
+     },
+     {
+      "ref": "osm:w7525932",
+      "nombre": "Westersingel",
+      "distM": 0.2
+     },
+     {
+      "ref": "b:wd-Q62088324",
+      "nombre": "Chabot Museum",
+      "distM": 13.7
+     },
+     {
+      "ref": "osm:w20216009",
+      "nombre": "Museumpark",
+      "distM": 2.7
+     },
+     {
+      "ref": "b:wd-Q1668856",
+      "nombre": "Museo de Arte Kunsthal",
+      "distM": 9.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.014
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "9330b7b0f06920066e52d9ab2fbd0d90c596ba862b05878d65be07de22444ba4",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/4.484573,51.921419;4.479477,51.921453;4.478142,51.92247;4.475169,51.921864;4.471611,51.920942;4.471717,51.918923;4.47344,51.91078?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:52:20.448Z",
+    "distanciaM": 2490
+   }
+  },
+  "w-roterdam-delfshaven-euromast": {
+   "anclas": [
+    {
+     "ref": "wd:Q1907964",
+     "nombre": "De Distilleerketel",
+     "lat": 51.905,
+     "lng": 4.44861,
+     "distM": 24.3
+    },
+    {
+     "ref": "osm:w7517892@0.5",
+     "nombre": "Voorhaven",
+     "lat": 51.906807,
+     "lng": 4.448702,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w7517760@0.5",
+     "nombre": "Aelbrechtskolk",
+     "lat": 51.908357,
+     "lng": 4.448812,
+     "distM": 2.7
+    },
+    {
+     "ref": "osm:w691292786@0.014",
+     "nombre": "Lage Erfbrug",
+     "lat": 51.909617,
+     "lng": 4.449613,
+     "distM": 2.2
+    },
+    {
+     "ref": "osm:w1498434278@0.5",
+     "nombre": "Coolhaven",
+     "lat": 51.908782,
+     "lng": 4.453966,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w1275283236@0.45",
+     "nombre": "Coolhaven",
+     "lat": 51.90957,
+     "lng": 4.46002,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w888841054@0.5",
+     "nombre": "Parkhaven",
+     "lat": 51.906019,
+     "lng": 4.465904,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q969215",
+     "nombre": "Euromast",
+     "lat": 51.90539,
+     "lng": 4.46658,
+     "distM": 12.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "wd:Q1907964",
+     "nombre": "De Distilleerketel",
+     "lat": 51.905,
+     "lng": 4.44861,
+     "distM": 24.3
+    },
+    {
+     "ref": "wd:Q1184149",
+     "nombre": "Delfshaven",
+     "lat": 51.90722,
+     "lng": 4.44833,
+     "distM": 26.4
+    },
+    {
+     "ref": "b:wd-Q2008389",
+     "nombre": "Oude of Pelgrimvaderskerk",
+     "lat": 51.90861,
+     "lng": 4.44917,
+     "distM": 26.3
+    },
+    {
+     "ref": "osm:w1498434278",
+     "nombre": "Coolhaven",
+     "lat": 51.908782,
+     "lng": 4.453966,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-Q969215",
+     "nombre": "Euromast",
+     "lat": 51.90539,
+     "lng": 4.46658,
+     "distM": 12.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Distilleerketel es un molino de viento de Delfshaven",
+     "fuente": "wikidata:Q1907964"
+    },
+    {
+     "dato": "La Pelgrimvaderskerk, la Oude Kerk de Delfshaven, es la iglesia desde la que zarparon los Padres Peregrinos hacia el nuevo mundo",
+     "fuente": "wikivoyage:es:Róterdam"
+    },
+    {
+     "dato": "El Euromast es una torre mirador",
+     "fuente": "wikidata:Q969215"
+    },
+    {
+     "dato": "Delfshaven es uno de los pocos lugares de la ciudad que sobrevivieron a los bombardeos de la Segunda Guerra Mundial: un área del siglo XVII alrededor de dos canales",
+     "fuente": "wikivoyage:en:Rotterdam"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.059,
+    "puntos": 24,
+    "resumen": 12,
+    "minutos": 55,
+    "retroceso": 0,
+    "extremosM": 1231,
+    "anclas": [
+     {
+      "ref": "wd:Q1907964",
+      "distM": 24.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w7517892@0.5",
+      "distM": 0.6,
+      "km": 0.176
+     },
+     {
+      "ref": "osm:w7517760@0.5",
+      "distM": 2.7,
+      "km": 0.347
+     },
+     {
+      "ref": "osm:w691292786@0.014",
+      "distM": 2.2,
+      "km": 0.515
+     },
+     {
+      "ref": "osm:w1498434278@0.5",
+      "distM": 0.5,
+      "km": 0.841
+     },
+     {
+      "ref": "osm:w1275283236@0.45",
+      "distM": 0.6,
+      "km": 1.283
+     },
+     {
+      "ref": "osm:w888841054@0.5",
+      "distM": 0.1,
+      "km": 1.957
+     },
+     {
+      "ref": "b:wd-Q969215",
+      "distM": 12.6,
+      "km": 2.059
+     }
+    ],
+    "sepMaxKm": 0.563,
+    "rodeo": 1.196,
+    "nombrados": [
+     {
+      "ref": "wd:Q1907964",
+      "nombre": "De Distilleerketel",
+      "distM": 24.3
+     },
+     {
+      "ref": "wd:Q1184149",
+      "nombre": "Delfshaven",
+      "distM": 26.4
+     },
+     {
+      "ref": "b:wd-Q2008389",
+      "nombre": "Oude of Pelgrimvaderskerk",
+      "distM": 26.3
+     },
+     {
+      "ref": "osm:w1498434278",
+      "nombre": "Coolhaven",
+      "distM": 0.5
+     },
+     {
+      "ref": "b:wd-Q969215",
+      "nombre": "Euromast",
+      "distM": 12.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.008
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "00c26f117d24db91e8ac217ac90a691c0ea3ea71b9dfd5241eb93b4654c786c4",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/4.44861,51.905;4.448702,51.906807;4.448812,51.908357;4.449613,51.909617;4.453966,51.908782;4.46002,51.90957;4.465904,51.906019;4.46658,51.90539?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:52:21.714Z",
+    "distanciaM": 2075.6
+   }
+  }
+ },
+ "descartados": {}
+}

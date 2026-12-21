@@ -1,0 +1,282 @@
+{
+ "ciudad": "montreux",
+ "paseos": {
+  "w-montreux-freddie-mercury-chillon": {
+   "anclas": [
+    {
+     "ref": "osm:w79390166@0.306",
+     "nombre": "Quai de la Rouvenaz",
+     "lat": 46.432113,
+     "lng": 6.909208,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w293796928@0.406",
+     "nombre": "Quai Ernest Ansermet",
+     "lat": 46.429136,
+     "lng": 6.911409,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w996453051@0.889",
+     "nombre": "Quai des Fleurs",
+     "lat": 46.429168,
+     "lng": 6.914389,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w996453051@0.678",
+     "nombre": "Quai des Fleurs",
+     "lat": 46.429931,
+     "lng": 6.916286,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w996453051@0.472",
+     "nombre": "Quai des Fleurs",
+     "lat": 46.429541,
+     "lng": 6.918437,
+     "distM": 2.8
+    },
+    {
+     "ref": "osm:w996453051@0.247",
+     "nombre": "Quai des Fleurs",
+     "lat": 46.428404,
+     "lng": 6.920156,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w996453051@0",
+     "nombre": "Quai des Fleurs",
+     "lat": 46.426799,
+     "lng": 6.921484,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w51391897@0.998",
+     "nombre": "Quai Ami-Chessex",
+     "lat": 46.426019,
+     "lng": 6.92258,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w51391897@0.472",
+     "nombre": "Quai Ami-Chessex",
+     "lat": 46.424776,
+     "lng": 6.923067,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w615637205@1",
+     "nombre": "Quai Ami-Chessex",
+     "lat": 46.423682,
+     "lng": 6.92378,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w615637205@0.5",
+     "nombre": "Quai Ami-Chessex",
+     "lat": 46.42238,
+     "lng": 6.923547,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w44527816@0.999",
+     "nombre": "Quai Alfred Chatelanat",
+     "lat": 46.42099,
+     "lng": 6.923495,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w44527816@0.503",
+     "nombre": "Quai Alfred Chatelanat",
+     "lat": 46.419798,
+     "lng": 6.924986,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w44527816@0",
+     "nombre": "Quai Alfred Chatelanat",
+     "lat": 46.418853,
+     "lng": 6.9268,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w1102280657@0.5",
+     "nombre": "Quai Alfred Chatelanat",
+     "lat": 46.416954,
+     "lng": 6.927653,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w79381370@0",
+     "nombre": "Quai Alfred Chatelanat",
+     "lat": 46.414675,
+     "lng": 6.927845,
+     "distM": 0.7
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q63145175",
+     "nombre": "Estatua de Freddie Mercury",
+     "lat": 46.43212,
+     "lng": 6.90917,
+     "distM": 3.3
+    },
+    {
+     "ref": "b:wd-Q6906416",
+     "nombre": "Casino de Montreux",
+     "lat": 46.4295,
+     "lng": 6.9117,
+     "distM": 44.8
+    },
+    {
+     "ref": "b:wd-Q372647",
+     "nombre": "Castillo de Chillon",
+     "lat": 46.41417,
+     "lng": 6.9275,
+     "distM": 62.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La estatua de Freddie Mercury, frente al lago, es probablemente la más conocida de Montreux",
+     "fuente": "wikivoyage:en:Montreux"
+    },
+    {
+     "dato": "La Riviera Promenade es una costanera para pasear mirando los árboles y las flores",
+     "fuente": "wikivoyage:en:Montreux"
+    },
+    {
+     "dato": "El casino se reconstruyó en los años 1970 tras el incendio de 1971, que Deep Purple inmortalizó en «Smoke on the Water»",
+     "fuente": "wikivoyage:en:Montreux"
+    },
+    {
+     "dato": "El Château de Chillon está sobre un islote del lago Lemán, muy cerca de la orilla",
+     "fuente": "wikivoyage:en:Montreux"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.965,
+    "puntos": 41,
+    "resumen": 12,
+    "minutos": 85,
+    "retroceso": 0,
+    "extremosM": 2399,
+    "anclas": [
+     {
+      "ref": "osm:w79390166@0.306",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w293796928@0.406",
+      "distM": 1.2,
+      "km": 0.417
+     },
+     {
+      "ref": "osm:w996453051@0.889",
+      "distM": 0.7,
+      "km": 0.661
+     },
+     {
+      "ref": "osm:w996453051@0.678",
+      "distM": 0.7,
+      "km": 0.835
+     },
+     {
+      "ref": "osm:w996453051@0.472",
+      "distM": 2.8,
+      "km": 1.006
+     },
+     {
+      "ref": "osm:w996453051@0.247",
+      "distM": 1.3,
+      "km": 1.192
+     },
+     {
+      "ref": "osm:w996453051@0",
+      "distM": 0.1,
+      "km": 1.397
+     },
+     {
+      "ref": "osm:w51391897@0.998",
+      "distM": 0,
+      "km": 1.535
+     },
+     {
+      "ref": "osm:w51391897@0.472",
+      "distM": 0.2,
+      "km": 1.688
+     },
+     {
+      "ref": "osm:w615637205@1",
+      "distM": 1.4,
+      "km": 1.827
+     },
+     {
+      "ref": "osm:w615637205@0.5",
+      "distM": 0.1,
+      "km": 1.972
+     },
+     {
+      "ref": "osm:w44527816@0.999",
+      "distM": 0.2,
+      "km": 2.127
+     },
+     {
+      "ref": "osm:w44527816@0.503",
+      "distM": 0.2,
+      "km": 2.303
+     },
+     {
+      "ref": "osm:w44527816@0",
+      "distM": 0.3,
+      "km": 2.482
+     },
+     {
+      "ref": "osm:w1102280657@0.5",
+      "distM": 0.2,
+      "km": 2.708
+     },
+     {
+      "ref": "osm:w79381370@0",
+      "distM": 0.7,
+      "km": 2.965
+     }
+    ],
+    "sepMaxKm": 0.37,
+    "rodeo": 1.126,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q63145175",
+      "nombre": "Estatua de Freddie Mercury",
+      "distM": 3.3
+     },
+     {
+      "ref": "b:wd-Q6906416",
+      "nombre": "Casino de Montreux",
+      "distM": 44.8
+     },
+     {
+      "ref": "b:wd-Q372647",
+      "nombre": "Castillo de Chillon",
+      "distM": 62.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "eedee03f05761dffd6d2fabdc09adce19b73812a0e40451fe703f9fee3f4ad5f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/6.909208,46.432113;6.911409,46.429136;6.914389,46.429168;6.916286,46.429931;6.918437,46.429541;6.920156,46.428404;6.921484,46.426799;6.92258,46.426019;6.923067,46.424776;6.92378,46.423682;6.923547,46.42238;6.923495,46.42099;6.924986,46.419798;6.9268,46.418853;6.927653,46.416954;6.927845,46.414675?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:19:33.357Z",
+    "distanciaM": 2986.1
+   }
+  }
+ },
+ "descartados": {}
+}

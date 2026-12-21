@@ -1,0 +1,654 @@
+{
+ "ciudad": "amberes",
+ "paseos": {
+  "w-amberes-steen-catedral-meir-rubenshuis": {
+   "anclas": [
+    {
+     "ref": "osm:w1149389915@0.5",
+     "nombre": "Steenplein",
+     "lat": 51.222565,
+     "lng": 4.397135,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w18954370@0.5",
+     "nombre": "Suikerrui",
+     "lat": 51.220994,
+     "lng": 4.398093,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w19078058@0.5",
+     "nombre": "Oude Koornmarkt",
+     "lat": 51.220516,
+     "lng": 4.399403,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w535539374@0.5",
+     "nombre": "Handschoenmarkt",
+     "lat": 51.220436,
+     "lng": 4.399971,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w76441130@0.5",
+     "nombre": "Schoenmarkt",
+     "lat": 51.218431,
+     "lng": 4.402314,
+     "distM": 3.1
+    },
+    {
+     "ref": "osm:w4354150@0.5",
+     "nombre": "Meir",
+     "lat": 51.218172,
+     "lng": 4.407026,
+     "distM": 2.2
+    },
+    {
+     "ref": "osm:w4354150@1",
+     "nombre": "Meir",
+     "lat": 51.218096,
+     "lng": 4.40878,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w59547302@0.7",
+     "nombre": "Wapper",
+     "lat": 51.217011,
+     "lng": 4.409159,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1014126",
+     "nombre": "Steen",
+     "lat": 51.22278,
+     "lng": 4.3975,
+     "distM": 34.7
+    },
+    {
+     "ref": "b:wd-Q947295",
+     "nombre": "Grote Markt",
+     "lat": 51.22111,
+     "lng": 4.39972,
+     "distM": 56.4
+    },
+    {
+     "ref": "b:wd-Q2005868",
+     "nombre": "Ayuntamiento de Amberes",
+     "lat": 51.22139,
+     "lng": 4.39944,
+     "distM": 75.6
+    },
+    {
+     "ref": "b:wd-Q3911365",
+     "nombre": "Fuente del Brabo",
+     "lat": 51.22139,
+     "lng": 4.39917,
+     "distM": 68.7
+    },
+    {
+     "ref": "b:wd-Q5901",
+     "nombre": "Catedral de Amberes",
+     "lat": 51.22027,
+     "lng": 4.40025,
+     "distM": 0.3
+    },
+    {
+     "ref": "wd:Q2667782",
+     "nombre": "Descendimiento de Cristian",
+     "lat": 51.22056,
+     "lng": 4.40056,
+     "distM": 38.4
+    },
+    {
+     "ref": "wd:Q12852",
+     "nombre": "Meir",
+     "lat": 51.21806,
+     "lng": 4.40861,
+     "distM": 6
+    },
+    {
+     "ref": "b:wd-Q775644",
+     "nombre": "Rubenshuis",
+     "lat": 51.21722,
+     "lng": 4.40944,
+     "distM": 20.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Steen es un castillo medieval pequeño a orillas del río Schelde",
+     "fuente": "wikivoyage:en:Antwerp"
+    },
+    {
+     "dato": "La Rubenshuis es la casa del pintor Peter Paul Rubens",
+     "fuente": "wikivoyage:en:Antwerp"
+    },
+    {
+     "dato": "La catedral de Nuestra Señora (Cathedral of Our Lady) es una de las catedrales góticas más grandes del norte de Europa (\"largest Gothic cathedrals in Northern Europe\")",
+     "fuente": "wikivoyage:en:Antwerp"
+    },
+    {
+     "dato": "La Meir es la principal zona comercial de Amberes (\"The main shopping area is the Meir\")",
+     "fuente": "wikivoyage:en:Antwerp"
+    },
+    {
+     "dato": "El descendimiento de la cruz es un tríptico de Peter Paul Rubens que está en la catedral de Nuestra Señora de Amberes",
+     "fuente": "wikidata:Q2667782"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.332,
+    "puntos": 25,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 1040,
+    "anclas": [
+     {
+      "ref": "osm:w1149389915@0.5",
+      "distM": 0.2,
+      "km": 0.001
+     },
+     {
+      "ref": "osm:w18954370@0.5",
+      "distM": 0.4,
+      "km": 0.229
+     },
+     {
+      "ref": "osm:w19078058@0.5",
+      "distM": 0.5,
+      "km": 0.337
+     },
+     {
+      "ref": "osm:w535539374@0.5",
+      "distM": 0.3,
+      "km": 0.398
+     },
+     {
+      "ref": "osm:w76441130@0.5",
+      "distM": 3.1,
+      "km": 0.726
+     },
+     {
+      "ref": "osm:w4354150@0.5",
+      "distM": 2.2,
+      "km": 1.067
+     },
+     {
+      "ref": "osm:w4354150@1",
+      "distM": 1.1,
+      "km": 1.19
+     },
+     {
+      "ref": "osm:w59547302@0.7",
+      "distM": 0.1,
+      "km": 1.332
+     }
+    ],
+    "sepMaxKm": 0.33,
+    "rodeo": 1.229,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1014126",
+      "nombre": "Steen",
+      "distM": 34.7
+     },
+     {
+      "ref": "b:wd-Q947295",
+      "nombre": "Grote Markt",
+      "distM": 56.4
+     },
+     {
+      "ref": "b:wd-Q2005868",
+      "nombre": "Ayuntamiento de Amberes",
+      "distM": 75.6
+     },
+     {
+      "ref": "b:wd-Q3911365",
+      "nombre": "Fuente del Brabo",
+      "distM": 68.7
+     },
+     {
+      "ref": "b:wd-Q5901",
+      "nombre": "Catedral de Amberes",
+      "distM": 0.3
+     },
+     {
+      "ref": "wd:Q2667782",
+      "nombre": "Descendimiento de Cristian",
+      "distM": 38.4
+     },
+     {
+      "ref": "wd:Q12852",
+      "nombre": "Meir",
+      "distM": 6
+     },
+     {
+      "ref": "b:wd-Q775644",
+      "nombre": "Rubenshuis",
+      "distM": 20.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "6379c6f9678b4c2f0701633124f021111f1029ca6b655b2212d43dac5f533d34",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/4.397135,51.222565;4.398093,51.220994;4.399403,51.220516;4.399971,51.220436;4.402314,51.218431;4.407026,51.218172;4.40878,51.218096;4.409159,51.217011?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:44:06.584Z",
+    "distanciaM": 1344.5
+   }
+  },
+  "w-amberes-san-pablo-mas-red-star-line": {
+   "anclas": [
+    {
+     "ref": "osm:w20566960@0.5",
+     "nombre": "Veemarkt",
+     "lat": 51.223896,
+     "lng": 4.400125,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w217848956@0.1",
+     "nombre": "Sint-Paulusstraat",
+     "lat": 51.2252,
+     "lng": 4.401511,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w20564849@0.5",
+     "nombre": "Oudemansstraat",
+     "lat": 51.225721,
+     "lng": 4.402225,
+     "distM": 1.9
+    },
+    {
+     "ref": "osm:w20564787@0.5",
+     "nombre": "Vingerlingstraat",
+     "lat": 51.22627,
+     "lng": 4.403158,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w810813164@0.5",
+     "nombre": "Schippersstraat",
+     "lat": 51.226544,
+     "lng": 4.404262,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w23076055@0.5",
+     "nombre": "Falconplein",
+     "lat": 51.225865,
+     "lng": 4.405027,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w20563343@0.5",
+     "nombre": "Van Schoonbekeplein",
+     "lat": 51.2275,
+     "lng": 4.405214,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w32568208@0.5",
+     "nombre": "Hanzestedenplaats",
+     "lat": 51.228129,
+     "lng": 4.405396,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w266418892@0.5",
+     "nombre": "Nassaustraat",
+     "lat": 51.230456,
+     "lng": 4.405523,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w596948909@0.5",
+     "nombre": "Amsterdamstraat",
+     "lat": 51.231286,
+     "lng": 4.404004,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w25787935@0.9",
+     "nombre": "Braziliëstraat",
+     "lat": 51.232795,
+     "lng": 4.40395,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w25787927@0.85",
+     "nombre": "Montevideostraat",
+     "lat": 51.232966,
+     "lng": 4.403122,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2272511",
+     "nombre": "Iglesia de San Pablo",
+     "lat": 51.22389,
+     "lng": 4.40139,
+     "distM": 52
+    },
+    {
+     "ref": "osm:w20593024",
+     "nombre": "Falconplein",
+     "lat": 51.225837,
+     "lng": 4.404947,
+     "distM": 6.3
+    },
+    {
+     "ref": "b:wd-Q1646305",
+     "nombre": "Museum aan de Stroom",
+     "lat": 51.22892,
+     "lng": 4.40467,
+     "distM": 58.8
+    },
+    {
+     "ref": "osm:w1023691224",
+     "nombre": "Nassaubrug",
+     "lat": 51.229398,
+     "lng": 4.405486,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-osmw1093070549",
+     "nombre": "Red Star Line Museum",
+     "lat": 51.23332,
+     "lng": 4.4034,
+     "distM": 39.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La iglesia de San Pablo (Saint Paul's Church) formó parte de un convento de monjas (\"formerly part of a nunnery\")",
+     "fuente": "wikivoyage:en:Antwerp"
+    },
+    {
+     "dato": "El MAS es un gran museo sobre Amberes y el mundo (\"Large museum that tells about Antwerp in the world\")",
+     "fuente": "wikivoyage:en:Antwerp"
+    },
+    {
+     "dato": "El Red Star Line Museum muestra la historia de la Red Star Line, una naviera belga que conectaba Amberes con Nueva York",
+     "fuente": "wikivoyage:en:Antwerp"
+    },
+    {
+     "dato": "La Nassaubrug es un puente",
+     "fuente": "osm:w1023691224"
+    },
+    {
+     "dato": "La azotea del MAS tiene una plataforma panorámica con una vista muy amplia de Amberes (\"a very wide view across Antwerp on the rooftop\")",
+     "fuente": "wikivoyage:en:Antwerp"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.592,
+    "puntos": 24,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0.038,
+    "extremosM": 1024,
+    "anclas": [
+     {
+      "ref": "osm:w20566960@0.5",
+      "distM": 0.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:w217848956@0.1",
+      "distM": 0.8,
+      "km": 0.206
+     },
+     {
+      "ref": "osm:w20564849@0.5",
+      "distM": 1.9,
+      "km": 0.292
+     },
+     {
+      "ref": "osm:w20564787@0.5",
+      "distM": 1.1,
+      "km": 0.381
+     },
+     {
+      "ref": "osm:w810813164@0.5",
+      "distM": 0.1,
+      "km": 0.475
+     },
+     {
+      "ref": "osm:w23076055@0.5",
+      "distM": 0.3,
+      "km": 0.614
+     },
+     {
+      "ref": "osm:w20563343@0.5",
+      "distM": 1.1,
+      "km": 0.798
+     },
+     {
+      "ref": "osm:w32568208@0.5",
+      "distM": 0.5,
+      "km": 0.878
+     },
+     {
+      "ref": "osm:w266418892@0.5",
+      "distM": 0.5,
+      "km": 1.156
+     },
+     {
+      "ref": "osm:w596948909@0.5",
+      "distM": 0.4,
+      "km": 1.347
+     },
+     {
+      "ref": "osm:w25787935@0.9",
+      "distM": 0.1,
+      "km": 1.516
+     },
+     {
+      "ref": "osm:w25787927@0.85",
+      "distM": 0.4,
+      "km": 1.592
+     }
+    ],
+    "sepMaxKm": 0.257,
+    "rodeo": 1.277,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2272511",
+      "nombre": "Iglesia de San Pablo",
+      "distM": 52
+     },
+     {
+      "ref": "osm:w20593024",
+      "nombre": "Falconplein",
+      "distM": 6.3
+     },
+     {
+      "ref": "b:wd-Q1646305",
+      "nombre": "Museum aan de Stroom",
+      "distM": 58.8
+     },
+     {
+      "ref": "osm:w1023691224",
+      "nombre": "Nassaubrug",
+      "distM": 0.5
+     },
+     {
+      "ref": "b:wd-osmw1093070549",
+      "nombre": "Red Star Line Museum",
+      "distM": 39.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "3d83353653800df086b47a5103a8c45189aaa544f9416596ebf11d74c7ad0030",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/4.400125,51.223896;4.401511,51.2252;4.402225,51.225721;4.403158,51.22627;4.404262,51.226544;4.405027,51.225865;4.405214,51.2275;4.405396,51.228129;4.405523,51.230456;4.404004,51.231286;4.40395,51.232795;4.403122,51.232966?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:44:07.785Z",
+    "distanciaM": 1607.6
+   }
+  },
+  "w-amberes-mhka-fotomuseum-bellas-artes": {
+   "anclas": [
+    {
+     "ref": "osm:w23040460@0.1",
+     "nombre": "Leuvenstraat",
+     "lat": 51.212042,
+     "lng": 4.39004,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w23220971@0.95",
+     "nombre": "Waalsekaai",
+     "lat": 51.208897,
+     "lng": 4.38788,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w23040468@1",
+     "nombre": "Verschansingstraat",
+     "lat": 51.208427,
+     "lng": 4.392552,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w23221435@0.95",
+     "nombre": "Leopold de Waelplaats",
+     "lat": 51.20952,
+     "lng": 4.394256,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1573755",
+     "nombre": "M HKA - Museum van Hedendaagse Kunst Antwerpen",
+     "lat": 51.21111,
+     "lng": 4.38972,
+     "distM": 27.4
+    },
+    {
+     "ref": "b:wd-Q2635059",
+     "nombre": "Fotomuseo de Amberes",
+     "lat": 51.20904,
+     "lng": 4.38755,
+     "distM": 28.3
+    },
+    {
+     "ref": "b:wd-Q2521470",
+     "nombre": "Waterpoort",
+     "lat": 51.20806,
+     "lng": 4.38889,
+     "distM": 19
+    },
+    {
+     "ref": "b:wd-Q1471477",
+     "nombre": "Museo Real de Bellas Artes de Amberes",
+     "lat": 51.20882,
+     "lng": 4.39435,
+     "distM": 57.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El M HKA es un museo de arte contemporáneo (\"Museum of contemporary art\")",
+     "fuente": "wikivoyage:en:Antwerp"
+    },
+    {
+     "dato": "El Museo Real de Bellas Artes tiene la mayor colección de James Ensor del mundo",
+     "fuente": "wikivoyage:en:Antwerp"
+    },
+    {
+     "dato": "El Fotomuseum de Amberes es un museo de fotografía",
+     "fuente": "wikidata:Q2635059"
+    },
+    {
+     "dato": "La Waterpoort es una puerta de Amberes",
+     "fuente": "wikidata:Q2521470"
+    },
+    {
+     "dato": "El Museo Real de Bellas Artes tiene una colección de pintura del siglo XV al XX, con maestros como Rubens, Brueghel, Van Eyck, Van Dyck y Jordaens",
+     "fuente": "wikivoyage:en:Antwerp"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.987,
+    "puntos": 15,
+    "resumen": 8,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 405,
+    "anclas": [
+     {
+      "ref": "osm:w23040460@0.1",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w23220971@0.95",
+      "distM": 0.4,
+      "km": 0.401
+     },
+     {
+      "ref": "osm:w23040468@1",
+      "distM": 0.4,
+      "km": 0.802
+     },
+     {
+      "ref": "osm:w23221435@0.95",
+      "distM": 0.1,
+      "km": 0.987
+     }
+    ],
+    "sepMaxKm": 0.379,
+    "rodeo": 1.216,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1573755",
+      "nombre": "M HKA - Museum van Hedendaagse Kunst Antwerpen",
+      "distM": 27.4
+     },
+     {
+      "ref": "b:wd-Q2635059",
+      "nombre": "Fotomuseo de Amberes",
+      "distM": 28.3
+     },
+     {
+      "ref": "b:wd-Q2521470",
+      "nombre": "Waterpoort",
+      "distM": 19
+     },
+     {
+      "ref": "b:wd-Q1471477",
+      "nombre": "Museo Real de Bellas Artes de Amberes",
+      "distM": 57.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.012
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "7a57d8b2f4a332ddcdd8fe41f6b23db49cf7dd40ba177a26b648b514ea662469",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/4.39004,51.212042;4.38788,51.208897;4.392552,51.208427;4.394256,51.20952?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:44:08.986Z",
+    "distanciaM": 999.4
+   }
+  }
+ },
+ "descartados": {}
+}
