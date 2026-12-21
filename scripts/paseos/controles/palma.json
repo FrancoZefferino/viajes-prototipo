@@ -1,0 +1,204 @@
+{
+ "ciudad": "palma",
+ "paseos": {
+  "w-palma-baluard-catedral-san-francisco": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q357917",
+     "nombre": "Es Baluard",
+     "lat": 39.57,
+     "lng": 2.64139,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q8462260",
+     "nombre": "Consulado del Mar (Mallorca)",
+     "lat": 39.5687,
+     "lng": 2.64368,
+     "distM": 24.8
+    },
+    {
+     "ref": "osm:w28915808@0.5",
+     "nombre": "Carrer del Mirador",
+     "lat": 39.567111,
+     "lng": 2.648213,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w173188623@0.914",
+     "nombre": "Carrer de Sant Pere Nolasc",
+     "lat": 39.56762,
+     "lng": 2.649848,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q557702",
+     "nombre": "Baños árabes de Palma de Mallorca",
+     "lat": 39.56694,
+     "lng": 2.65111,
+     "distM": 4.1
+    },
+    {
+     "ref": "b:wd-Q355575",
+     "nombre": "Basílica de San Francisco",
+     "lat": 39.56889,
+     "lng": 2.65306,
+     "distM": 22.8
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q357917",
+     "nombre": "Es Baluard",
+     "lat": 39.57,
+     "lng": 2.64139,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q8462260",
+     "nombre": "Consulado del Mar (Mallorca)",
+     "lat": 39.5687,
+     "lng": 2.64368,
+     "distM": 24.8
+    },
+    {
+     "ref": "b:wd-Q1298819",
+     "nombre": "Catedral de Santa María de Palma de Mallorca",
+     "lat": 39.5675,
+     "lng": 2.64806,
+     "distM": 33.9
+    },
+    {
+     "ref": "b:wd-Q3176377",
+     "nombre": "Palacio Real de la Almudaina",
+     "lat": 39.5675,
+     "lng": 2.64722,
+     "distM": 23.8
+    },
+    {
+     "ref": "b:wd-Q557702",
+     "nombre": "Baños árabes de Palma de Mallorca",
+     "lat": 39.56694,
+     "lng": 2.65111,
+     "distM": 4.1
+    },
+    {
+     "ref": "b:wd-Q355575",
+     "nombre": "Basílica de San Francisco",
+     "lat": 39.56889,
+     "lng": 2.65306,
+     "distM": 22.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Es Baluard reúne en tres plantas obras de los siglos XIX y XX de artistas de las islas Baleares",
+     "fuente": "wikivoyage:en:Palma de Mallorca"
+    },
+    {
+     "dato": "La Catedral se empezó en 1229 y no se terminó hasta 1601, en estilo mayormente gótico; Gaudí intentó mejorarla, pero dejó el proyecto; la Capilla Real guarda a los reyes Jaime II y Jaime III",
+     "fuente": "wikivoyage:en:Palma de Mallorca"
+    },
+    {
+     "dato": "El Palacio de la Almudaina viene de una fortaleza que se remonta a la época romana, pero lo que se ve es una reconstrucción de 1309; fue sede de los reyes de Mallorca y todavía lo usa como residencia la familia real española",
+     "fuente": "wikivoyage:en:Palma de Mallorca"
+    },
+    {
+     "dato": "Los Baños Árabes son unos baños de sauna del siglo X, con calefacción bajo el suelo; es el único edificio de Palma de la época de los árabes, y tiene un patio-jardín agradable",
+     "fuente": "wikivoyage:en:Palma de Mallorca"
+    },
+    {
+     "dato": "La Basílica de San Francisco es una iglesia con claustro fundada en 1281, de estilo parecido al de la catedral, pero sin tanta multitud de turistas",
+     "fuente": "wikivoyage:en:Palma de Mallorca"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.524,
+    "puntos": 35,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0.026,
+    "extremosM": 993,
+    "anclas": [
+     {
+      "ref": "b:wd-Q357917",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q8462260",
+      "distM": 24.8,
+      "km": 0.288
+     },
+     {
+      "ref": "osm:w28915808@0.5",
+      "distM": 0.2,
+      "km": 0.828
+     },
+     {
+      "ref": "osm:w173188623@0.914",
+      "distM": 0.1,
+      "km": 1.017
+     },
+     {
+      "ref": "b:wd-Q557702",
+      "distM": 4.1,
+      "km": 1.214
+     },
+     {
+      "ref": "b:wd-Q355575",
+      "distM": 22.8,
+      "km": 1.519
+     }
+    ],
+    "sepMaxKm": 0.427,
+    "rodeo": 1.313,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q357917",
+      "nombre": "Es Baluard",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q8462260",
+      "nombre": "Consulado del Mar (Mallorca)",
+      "distM": 24.8
+     },
+     {
+      "ref": "b:wd-Q1298819",
+      "nombre": "Catedral de Santa María de Palma de Mallorca",
+      "distM": 33.9
+     },
+     {
+      "ref": "b:wd-Q3176377",
+      "nombre": "Palacio Real de la Almudaina",
+      "distM": 23.8
+     },
+     {
+      "ref": "b:wd-Q557702",
+      "nombre": "Baños árabes de Palma de Mallorca",
+      "distM": 4.1
+     },
+     {
+      "ref": "b:wd-Q355575",
+      "nombre": "Basílica de San Francisco",
+      "distM": 22.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.012
+   },
+   "avisos": [
+    "rodeo: entre «Carrer de Sant Pere Nolasc» y «Baños árabes de Palma de Mallorca» el recorrido mide 1,31 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "3754e120b41a07d918badcaa11ac8740b408445692ac7c1dd122b1b902bee779",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/2.64139,39.57;2.64368,39.5687;2.648213,39.567111;2.649848,39.56762;2.65111,39.56694;2.65306,39.56889?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:31.748Z",
+    "distanciaM": 1542.3
+   }
+  }
+ },
+ "descartados": {}
+}

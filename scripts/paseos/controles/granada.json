@@ -1,0 +1,418 @@
+{
+ "ciudad": "granada",
+ "paseos": {
+  "w-granada-bibrambla-plaza-nueva-darro": {
+   "anclas": [
+    {
+     "ref": "wd:Q17126413",
+     "nombre": "Puerta Real",
+     "lat": 37.17349,
+     "lng": -3.59966,
+     "distM": 2.1
+    },
+    {
+     "ref": "wd:Q6079430",
+     "nombre": "plaza Bib-Rambla",
+     "lat": 37.17528,
+     "lng": -3.59972,
+     "distM": 14.1
+    },
+    {
+     "ref": "osm:w6065736",
+     "nombre": "Calle Oficios",
+     "lat": 37.176009,
+     "lng": -3.598606,
+     "distM": 0.3
+    },
+    {
+     "ref": "wd:Q954839",
+     "nombre": "Corral del Carbón",
+     "lat": 37.17493,
+     "lng": -3.59798,
+     "distM": 11.7
+    },
+    {
+     "ref": "wd:Q6079728",
+     "nombre": "Plaza Nueva",
+     "lat": 37.17684,
+     "lng": -3.59606,
+     "distM": 3.4
+    },
+    {
+     "ref": "osm:w674191014@0.245",
+     "nombre": "Calle Carrera del Darro",
+     "lat": 37.178347,
+     "lng": -3.592804,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w105281231",
+     "nombre": "Paseo de los Tristes",
+     "lat": 37.17894,
+     "lng": -3.589368,
+     "distM": 1.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "wd:Q17126413",
+     "nombre": "Puerta Real",
+     "lat": 37.17349,
+     "lng": -3.59966,
+     "distM": 2.1
+    },
+    {
+     "ref": "wd:Q6079430",
+     "nombre": "plaza Bib-Rambla",
+     "lat": 37.17528,
+     "lng": -3.59972,
+     "distM": 14.1
+    },
+    {
+     "ref": "b:wd-Q429192",
+     "nombre": "Capilla Real de Granada",
+     "lat": 37.17599,
+     "lng": -3.59904,
+     "distM": 30.9
+    },
+    {
+     "ref": "b:wd-Q5663883",
+     "nombre": "Alcaicería de Granada",
+     "lat": 37.17589,
+     "lng": -3.59839,
+     "distM": 1.8
+    },
+    {
+     "ref": "wd:Q954839",
+     "nombre": "Corral del Carbón",
+     "lat": 37.17493,
+     "lng": -3.59798,
+     "distM": 11.7
+    },
+    {
+     "ref": "wd:Q6079728",
+     "nombre": "Plaza Nueva",
+     "lat": 37.17684,
+     "lng": -3.59606,
+     "distM": 3.4
+    },
+    {
+     "ref": "wd:Q97603021",
+     "nombre": "Baños árabes del Bañuelo",
+     "lat": 37.17845,
+     "lng": -3.59308,
+     "distM": 22.7
+    },
+    {
+     "ref": "osm:w105281231",
+     "nombre": "Paseo de los Tristes",
+     "lat": 37.17894,
+     "lng": -3.589368,
+     "distM": 1.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La plaza de Bib-Rambla fue el centro de la Granada musulmana, un foco de mercados y fiestas; hoy es un lugar tranquilo para tomar un café, con una fuente y flores",
+     "fuente": "wikivoyage:en:Granada"
+    },
+    {
+     "dato": "La Capilla Real guarda las tumbas de Fernando II e Isabel I, los Reyes Católicos que conquistaron la ciudad y quisieron ser enterrados donde vencieron; la capilla es gótica y los sepulcros de mármol son renacentistas",
+     "fuente": "wikivoyage:en:Granada"
+    },
+    {
+     "dato": "La Alcaicería, al sur de la catedral, fue un mercado de seda musulmán; el actual se reconstruyó a fines del siglo XIX, con arcos de estilo morisco",
+     "fuente": "wikivoyage:en:Granada"
+    },
+    {
+     "dato": "El Corral del Carbón es una de las pocas muestras de arquitectura morisca que quedan en el centro y quizás el monumento más antiguo de Granada; fue un caravasar, una posada donde los mercaderes descansaban y guardaban sus mercancías",
+     "fuente": "wikivoyage:en:Granada"
+    },
+    {
+     "dato": "La Plaza Nueva es la plaza más antigua de la ciudad, al pie de la Alhambra y del Albaicín; la rodean bares y restaurantes de tapas, y en su lado este está la iglesia de Santa Ana, del siglo XVI y de estilo mudéjar",
+     "fuente": "wikivoyage:en:Granada"
+    },
+    {
+     "dato": "El Bañuelo conserva los restos de unos baños árabes, quizás los mejor conservados de España; se salvaron porque se construyó una casa encima",
+     "fuente": "wikivoyage:en:Granada"
+    },
+    {
+     "dato": "El Paseo de los Tristes domina el río Darro, al final de la Carrera del Darro; tiene restaurantes en su lado norte y vistas de la Alhambra",
+     "fuente": "wikivoyage:en:Granada"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.582,
+    "puntos": 36,
+    "resumen": 12,
+    "minutos": 50,
+    "retroceso": 0,
+    "extremosM": 1093,
+    "anclas": [
+     {
+      "ref": "wd:Q17126413",
+      "distM": 2.1,
+      "km": 0
+     },
+     {
+      "ref": "wd:Q6079430",
+      "distM": 14.1,
+      "km": 0.237
+     },
+     {
+      "ref": "osm:w6065736",
+      "distM": 0.3,
+      "km": 0.39
+     },
+     {
+      "ref": "wd:Q954839",
+      "distM": 11.7,
+      "km": 0.579
+     },
+     {
+      "ref": "wd:Q6079728",
+      "distM": 3.4,
+      "km": 0.905
+     },
+     {
+      "ref": "osm:w674191014@0.245",
+      "distM": 0.9,
+      "km": 1.261
+     },
+     {
+      "ref": "osm:w105281231",
+      "distM": 1.1,
+      "km": 1.582
+     }
+    ],
+    "sepMaxKm": 0.333,
+    "rodeo": 1.257,
+    "nombrados": [
+     {
+      "ref": "wd:Q17126413",
+      "nombre": "Puerta Real",
+      "distM": 2.1
+     },
+     {
+      "ref": "wd:Q6079430",
+      "nombre": "plaza Bib-Rambla",
+      "distM": 14.1
+     },
+     {
+      "ref": "b:wd-Q429192",
+      "nombre": "Capilla Real de Granada",
+      "distM": 30.9
+     },
+     {
+      "ref": "b:wd-Q5663883",
+      "nombre": "Alcaicería de Granada",
+      "distM": 1.8
+     },
+     {
+      "ref": "wd:Q954839",
+      "nombre": "Corral del Carbón",
+      "distM": 11.7
+     },
+     {
+      "ref": "wd:Q6079728",
+      "nombre": "Plaza Nueva",
+      "distM": 3.4
+     },
+     {
+      "ref": "wd:Q97603021",
+      "nombre": "Baños árabes del Bañuelo",
+      "distM": 22.7
+     },
+     {
+      "ref": "osm:w105281231",
+      "nombre": "Paseo de los Tristes",
+      "distM": 1.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.017
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "6f475aa8e38bc59f774076cd4b759dc1d8dd19d45c9ee47038e01f3d34273f96",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-3.59966,37.17349;-3.59972,37.17528;-3.598606,37.176009;-3.59798,37.17493;-3.59606,37.17684;-3.592804,37.178347;-3.589368,37.17894?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:17.930Z",
+    "distanciaM": 1610.2
+   }
+  },
+  "w-granada-albaicin-san-nicolas-san-cristobal": {
+   "anclas": [
+    {
+     "ref": "osm:w105281231",
+     "nombre": "Paseo de los Tristes",
+     "lat": 37.17894,
+     "lng": -3.589368,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w513654185@0.129",
+     "nombre": "Cuesta del Chapiz",
+     "lat": 37.181261,
+     "lng": -3.588712,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w184423912@0.735",
+     "nombre": "Cuesta del Chapiz",
+     "lat": 37.182321,
+     "lng": -3.590103,
+     "distM": 0.7
+    },
+    {
+     "ref": "b:wd-Q6012246",
+     "nombre": "Mezquita Mayor de Granada",
+     "lat": 37.18142,
+     "lng": -3.592,
+     "distM": 11.7
+    },
+    {
+     "ref": "wd:Q2216874",
+     "nombre": "Iglesia de San Nicolás",
+     "lat": 37.18133,
+     "lng": -3.59253,
+     "distM": 7.1
+    },
+    {
+     "ref": "osm:w840887705@0.585",
+     "nombre": "Plaza de San Cristóbal",
+     "lat": 37.183583,
+     "lng": -3.596747,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w105281231",
+     "nombre": "Paseo de los Tristes",
+     "lat": 37.17894,
+     "lng": -3.589368,
+     "distM": 1.1
+    },
+    {
+     "ref": "b:wd-Q6012246",
+     "nombre": "Mezquita Mayor de Granada",
+     "lat": 37.18142,
+     "lng": -3.592,
+     "distM": 11.7
+    },
+    {
+     "ref": "wd:Q2216874",
+     "nombre": "Iglesia de San Nicolás",
+     "lat": 37.18133,
+     "lng": -3.59253,
+     "distM": 7.1
+    },
+    {
+     "ref": "wd:Q2673220",
+     "nombre": "iglesia de San Cristóbal",
+     "lat": 37.18336,
+     "lng": -3.59642,
+     "distM": 38
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El mirador de San Nicolás es la atracción más popular del Albaicín; ofrece una vista de la Alhambra y de las montañas detrás, y de la ciudad y el cañón del río Darro",
+     "fuente": "wikivoyage:en:Granada"
+    },
+    {
+     "dato": "La Mezquita Mayor de Granada se construyó en 2003 y es un lazo con la Granada musulmana de antes; se puede entrar a su jardín, que tiene una vista magnífica de la Alhambra",
+     "fuente": "wikivoyage:en:Granada"
+    },
+    {
+     "dato": "El mirador de San Cristóbal es una plaza pequeña y sombreada, el centro del Albaicín para sus vecinos, lejos de la multitud del mirador de San Nicolás; en su lado oeste está la Puerta Nueva, un pasaje junto a un tramo que se conserva de la muralla que protegía el barrio",
+     "fuente": "wikivoyage:en:Granada"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.457,
+    "puntos": 38,
+    "resumen": 12,
+    "minutos": 45,
+    "retroceso": 0,
+    "extremosM": 831,
+    "anclas": [
+     {
+      "ref": "osm:w105281231",
+      "distM": 1.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w513654185@0.129",
+      "distM": 0.2,
+      "km": 0.348
+     },
+     {
+      "ref": "osm:w184423912@0.735",
+      "distM": 0.7,
+      "km": 0.548
+     },
+     {
+      "ref": "b:wd-Q6012246",
+      "distM": 11.7,
+      "km": 0.803
+     },
+     {
+      "ref": "wd:Q2216874",
+      "distM": 7.1,
+      "km": 0.873
+     },
+     {
+      "ref": "osm:w840887705@0.585",
+      "distM": 0,
+      "km": 1.457
+     }
+    ],
+    "sepMaxKm": 0.449,
+    "rodeo": 1.323,
+    "nombrados": [
+     {
+      "ref": "osm:w105281231",
+      "nombre": "Paseo de los Tristes",
+      "distM": 1.1
+     },
+     {
+      "ref": "b:wd-Q6012246",
+      "nombre": "Mezquita Mayor de Granada",
+      "distM": 11.7
+     },
+     {
+      "ref": "wd:Q2216874",
+      "nombre": "Iglesia de San Nicolás",
+      "distM": 7.1
+     },
+     {
+      "ref": "wd:Q2673220",
+      "nombre": "iglesia de San Cristóbal",
+      "distM": 38
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-granada-bibrambla-plaza-nueva-darro",
+      "parte": 0.034
+     }
+    ],
+    "rutaDif": 0.022
+   },
+   "avisos": [
+    "rodeo: entre «Paseo de los Tristes» y «Cuesta del Chapiz» el recorrido mide 1,32 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Cuesta del Chapiz» y «Mezquita Mayor de Granada» el recorrido mide 1,31 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "294538c1d62b2870c48d88c839b552d3647ed5c9c50f22cedda7267bab972983",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-3.589368,37.17894;-3.588712,37.181261;-3.590103,37.182321;-3.592,37.18142;-3.59253,37.18133;-3.596747,37.183583?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:19.180Z",
+    "distanciaM": 1489.1
+   }
+  }
+ },
+ "descartados": {}
+}

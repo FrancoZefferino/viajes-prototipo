@@ -1,0 +1,351 @@
+{
+ "ciudad": "segovia",
+ "paseos": {
+  "w-segovia-acueducto-catedral-alcazar": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q244947",
+     "nombre": "Acueducto de Segovia",
+     "lat": 40.94789,
+     "lng": -4.11781,
+     "distM": 6.5
+    },
+    {
+     "ref": "b:wd-Q16620289",
+     "nombre": "Plaza del Azoguejo",
+     "lat": 40.94785,
+     "lng": -4.11813,
+     "distM": 0.9
+    },
+    {
+     "ref": "b:wd-Q5910761",
+     "nombre": "Iglesia de San Martín",
+     "lat": 40.94896,
+     "lng": -4.12192,
+     "distM": 17.3
+    },
+    {
+     "ref": "b:wd-Q1499912",
+     "nombre": "Catedral de Santa María de Segovia",
+     "lat": 40.95018,
+     "lng": -4.12562,
+     "distM": 38.3
+    },
+    {
+     "ref": "b:wd-Q557337",
+     "nombre": "Real Alcázar de Segovia",
+     "lat": 40.9525,
+     "lng": -4.1325,
+     "distM": 22.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q244947",
+     "nombre": "Acueducto de Segovia",
+     "lat": 40.94789,
+     "lng": -4.11781,
+     "distM": 6.5
+    },
+    {
+     "ref": "b:wd-Q16620289",
+     "nombre": "Plaza del Azoguejo",
+     "lat": 40.94785,
+     "lng": -4.11813,
+     "distM": 0.9
+    },
+    {
+     "ref": "b:wd-Q5910761",
+     "nombre": "Iglesia de San Martín",
+     "lat": 40.94896,
+     "lng": -4.12192,
+     "distM": 17.3
+    },
+    {
+     "ref": "b:wd-Q1499912",
+     "nombre": "Catedral de Santa María de Segovia",
+     "lat": 40.95018,
+     "lng": -4.12562,
+     "distM": 38.3
+    },
+    {
+     "ref": "b:wd-Q557337",
+     "nombre": "Real Alcázar de Segovia",
+     "lat": 40.9525,
+     "lng": -4.1325,
+     "distM": 22.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Acueducto se construyó hacia el año 100 d. C. para abastecer el fuerte y asentamiento romano; trae el agua del río Frío, desde las montañas del sur, y salta el valle por encima de la plaza del Azoguejo",
+     "fuente": "wikivoyage:en:Segovia"
+    },
+    {
+     "dato": "La iglesia de San Martín se fundó en 1177",
+     "fuente": "wikivoyage:en:Segovia"
+    },
+    {
+     "dato": "La Catedral es de estilo gótico y se construyó entre 1525 y 1577, cuando ese estilo ya había pasado de moda en otros lugares; su predecesora estaba en el Alcázar y quedó destruida en un asedio",
+     "fuente": "wikivoyage:en:Segovia"
+    },
+    {
+     "dato": "El Alcázar está en el borde oeste del peñasco del casco antiguo y se levantó hacia el siglo XI; la fachada actual la agregó Felipe II, y sus torres de techo puntiagudo recuerdan al castillo de Disney",
+     "fuente": "wikivoyage:en:Segovia"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.55,
+    "puntos": 34,
+    "resumen": 12,
+    "minutos": 45,
+    "retroceso": 0.013,
+    "extremosM": 1329,
+    "anclas": [
+     {
+      "ref": "b:wd-Q244947",
+      "distM": 6.5,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q16620289",
+      "distM": 0.9,
+      "km": 0.027
+     },
+     {
+      "ref": "b:wd-Q5910761",
+      "distM": 17.3,
+      "km": 0.405
+     },
+     {
+      "ref": "b:wd-Q1499912",
+      "distM": 38.3,
+      "km": 0.835
+     },
+     {
+      "ref": "b:wd-Q557337",
+      "distM": 22.3,
+      "km": 1.55
+     }
+    ],
+    "sepMaxKm": 0.633,
+    "rodeo": 1.267,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q244947",
+      "nombre": "Acueducto de Segovia",
+      "distM": 6.5
+     },
+     {
+      "ref": "b:wd-Q16620289",
+      "nombre": "Plaza del Azoguejo",
+      "distM": 0.9
+     },
+     {
+      "ref": "b:wd-Q5910761",
+      "nombre": "Iglesia de San Martín",
+      "distM": 17.3
+     },
+     {
+      "ref": "b:wd-Q1499912",
+      "nombre": "Catedral de Santa María de Segovia",
+      "distM": 38.3
+     },
+     {
+      "ref": "b:wd-Q557337",
+      "nombre": "Real Alcázar de Segovia",
+      "distM": 22.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.015
+   },
+   "avisos": [
+    "ancla «Catedral de Santa María de Segovia» (b:wd-Q1499912): queda a 38 m de la traza (máximo 40)"
+   ],
+   "ruta": {
+    "sha256": "bc9d4f92434ff0c49dbbc9476fe63fd0b93ec29723d2a0f5d16bcc208a536773",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-4.11781,40.94789;-4.11813,40.94785;-4.12192,40.94896;-4.12562,40.95018;-4.1325,40.9525?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:43.117Z",
+    "distanciaM": 1573.7
+   }
+  },
+  "w-segovia-zuloaga-san-esteban-san-andres": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q28664145",
+     "nombre": "Museo Zuloaga",
+     "lat": 40.951,
+     "lng": -4.11731,
+     "distM": 6.1
+    },
+    {
+     "ref": "b:wd-Q19950092",
+     "nombre": "Iglesia de San Esteban",
+     "lat": 40.95198,
+     "lng": -4.12488,
+     "distM": 13.5
+    },
+    {
+     "ref": "b:wd-Q16867463",
+     "nombre": "Casa-Museo de Machado",
+     "lat": 40.95166,
+     "lng": -4.1258,
+     "distM": 18.9
+    },
+    {
+     "ref": "b:wd-Q48330514",
+     "nombre": "Iglesia de San Andrés",
+     "lat": 40.95143,
+     "lng": -4.12793,
+     "distM": 16.7
+    },
+    {
+     "ref": "b:wd-Q18194102",
+     "nombre": "Puerta de San Andrés",
+     "lat": 40.94978,
+     "lng": -4.12714,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q28664145",
+     "nombre": "Museo Zuloaga",
+     "lat": 40.951,
+     "lng": -4.11731,
+     "distM": 6.1
+    },
+    {
+     "ref": "b:wd-Q19950092",
+     "nombre": "Iglesia de San Esteban",
+     "lat": 40.95198,
+     "lng": -4.12488,
+     "distM": 13.5
+    },
+    {
+     "ref": "b:wd-Q16867463",
+     "nombre": "Casa-Museo de Machado",
+     "lat": 40.95166,
+     "lng": -4.1258,
+     "distM": 18.9
+    },
+    {
+     "ref": "b:wd-Q48330514",
+     "nombre": "Iglesia de San Andrés",
+     "lat": 40.95143,
+     "lng": -4.12793,
+     "distM": 16.7
+    },
+    {
+     "ref": "b:wd-Q18194102",
+     "nombre": "Puerta de San Andrés",
+     "lat": 40.94978,
+     "lng": -4.12714,
+     "distM": 0.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Museo Zuloaga muestra pinturas y cerámicas de Daniel Zuloaga (1852-1921) en una antigua iglesia",
+     "fuente": "wikivoyage:en:Segovia"
+    },
+    {
+     "dato": "La iglesia de San Esteban se construyó en el siglo XIII en estilo románico; sufrió un incendio en el siglo XIX y se arregló en neogótico, sin mucho éxito",
+     "fuente": "wikivoyage:en:Segovia"
+    },
+    {
+     "dato": "El poeta Antonio Machado se mudó a la casa de la que hoy es casa-museo en 1919 y fue profesor de francés; huyó a Francia al estallar la Guerra Civil y murió pocas semanas después",
+     "fuente": "wikivoyage:en:Segovia"
+    },
+    {
+     "dato": "La muralla que rodea el casco antiguo se levantó en los siglos XI y XII y se reforzó después; al sur la atraviesa la puerta de San Andrés",
+     "fuente": "wikivoyage:en:Segovia"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.37,
+    "puntos": 32,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 836,
+    "anclas": [
+     {
+      "ref": "b:wd-Q28664145",
+      "distM": 6.1,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q19950092",
+      "distM": 13.5,
+      "km": 0.81
+     },
+     {
+      "ref": "b:wd-Q16867463",
+      "distM": 18.9,
+      "km": 0.889
+     },
+     {
+      "ref": "b:wd-Q48330514",
+      "distM": 16.7,
+      "km": 1.115
+     },
+     {
+      "ref": "b:wd-Q18194102",
+      "distM": 0.4,
+      "km": 1.369
+     }
+    ],
+    "sepMaxKm": 0.646,
+    "rodeo": 1.307,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q28664145",
+      "nombre": "Museo Zuloaga",
+      "distM": 6.1
+     },
+     {
+      "ref": "b:wd-Q19950092",
+      "nombre": "Iglesia de San Esteban",
+      "distM": 13.5
+     },
+     {
+      "ref": "b:wd-Q16867463",
+      "nombre": "Casa-Museo de Machado",
+      "distM": 18.9
+     },
+     {
+      "ref": "b:wd-Q48330514",
+      "nombre": "Iglesia de San Andrés",
+      "distM": 16.7
+     },
+     {
+      "ref": "b:wd-Q18194102",
+      "nombre": "Puerta de San Andrés",
+      "distM": 0.4
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-segovia-acueducto-catedral-alcazar",
+      "parte": 0.164
+     }
+    ],
+    "rutaDif": 0.007
+   },
+   "avisos": [
+    "rodeo: entre «Iglesia de San Andrés» y «Puerta de San Andrés» el recorrido mide 1,31 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "1a24106916143131ffa559a792a79206ea1dfa7aa58ace13f7da800053e866c4",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-4.11731,40.951;-4.12488,40.95198;-4.1258,40.95166;-4.12793,40.95143;-4.12714,40.94978?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:44.358Z",
+    "distanciaM": 1379.6
+   }
+  }
+ },
+ "descartados": {}
+}

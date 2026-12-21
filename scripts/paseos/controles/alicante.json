@@ -1,0 +1,188 @@
+{
+ "ciudad": "alicante",
+ "paseos": {
+  "w-alicante-explanada-concatedral-santa-maria": {
+   "anclas": [
+    {
+     "ref": "osm:w22737059@0",
+     "nombre": "Paseo de la Explanada de España",
+     "lat": 38.342137,
+     "lng": -0.486316,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w1360123597@0.886",
+     "nombre": "Paseo de la Explanada de España",
+     "lat": 38.343293,
+     "lng": -0.483384,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q2942405",
+     "nombre": "Concatedral de San Nicolás de Bari",
+     "lat": 38.34542,
+     "lng": -0.4825,
+     "distM": 12.9
+    },
+    {
+     "ref": "osm:w418977265",
+     "nombre": "Plaza del Ayuntamiento",
+     "lat": 38.344956,
+     "lng": -0.481093,
+     "distM": 13
+    },
+    {
+     "ref": "b:wd-Q3395771",
+     "nombre": "Basílica de Santa María",
+     "lat": 38.34617,
+     "lng": -0.47931,
+     "distM": 13.9
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w1360123597@0.886",
+     "nombre": "Paseo de la Explanada de España",
+     "lat": 38.343293,
+     "lng": -0.483384,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q2942405",
+     "nombre": "Concatedral de San Nicolás de Bari",
+     "lat": 38.34542,
+     "lng": -0.4825,
+     "distM": 12.9
+    },
+    {
+     "ref": "osm:w418977265",
+     "nombre": "Plaza del Ayuntamiento",
+     "lat": 38.344956,
+     "lng": -0.481093,
+     "distM": 13
+    },
+    {
+     "ref": "b:wd-Q3395771",
+     "nombre": "Basílica de Santa María",
+     "lat": 38.34617,
+     "lng": -0.47931,
+     "distM": 13.9
+    },
+    {
+     "ref": "b:wd-Q4725678",
+     "nombre": "Museo de Arte Contemporáneo de Alicante",
+     "lat": 38.34625,
+     "lng": -0.47969,
+     "distM": 26.1
+    },
+    {
+     "ref": "b:wd-Q3821731",
+     "nombre": "Museo de Bellas Artes Gravina",
+     "lat": 38.34556,
+     "lng": -0.47967,
+     "distM": 28.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El casco antiguo es más o menos el triángulo que forman la Rambla de Méndez Núñez, la Explanada de España y el monte Benacantil; sus calles estrechas se disfrutan siempre que uno no se pierda, y ahí están el ayuntamiento, la catedral, un antiguo convento y varios museos de arte",
+     "fuente": "wikivoyage:en:Alicante"
+    },
+    {
+     "dato": "La Basílica de Santa María se empezó en el siglo XIV sobre los restos de una antigua mezquita y se terminó en el XVI; combina elementos góticos y barrocos, y por dentro tiene un coro gótico, un altar rococó y un órgano barroco de 1653",
+     "fuente": "wikivoyage:en:Alicante"
+    },
+    {
+     "dato": "El museo de arte contemporáneo expone obras de artistas del siglo XX como Picasso, Braque, Julio González, Juan Gris y Miró, además de las colecciones de dos artistas locales, Eusebio Sempere y Juana Francés",
+     "fuente": "wikivoyage:en:Alicante"
+    },
+    {
+     "dato": "El museo de Bellas Artes Gravina ocupa un palacio del siglo XVIII y muestra, repartidas en tres plantas, obras de artistas españoles",
+     "fuente": "wikivoyage:en:Alicante"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.981,
+    "puntos": 14,
+    "resumen": 11,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 743,
+    "anclas": [
+     {
+      "ref": "osm:w22737059@0",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1360123597@0.886",
+      "distM": 0.4,
+      "km": 0.286
+     },
+     {
+      "ref": "b:wd-Q2942405",
+      "distM": 12.9,
+      "km": 0.611
+     },
+     {
+      "ref": "osm:w418977265",
+      "distM": 13,
+      "km": 0.766
+     },
+     {
+      "ref": "b:wd-Q3395771",
+      "distM": 13.9,
+      "km": 0.98
+     }
+    ],
+    "sepMaxKm": 0.286,
+    "rodeo": 1.313,
+    "nombrados": [
+     {
+      "ref": "osm:w1360123597@0.886",
+      "nombre": "Paseo de la Explanada de España",
+      "distM": 0.4
+     },
+     {
+      "ref": "b:wd-Q2942405",
+      "nombre": "Concatedral de San Nicolás de Bari",
+      "distM": 12.9
+     },
+     {
+      "ref": "osm:w418977265",
+      "nombre": "Plaza del Ayuntamiento",
+      "distM": 13
+     },
+     {
+      "ref": "b:wd-Q3395771",
+      "nombre": "Basílica de Santa María",
+      "distM": 13.9
+     },
+     {
+      "ref": "b:wd-Q4725678",
+      "nombre": "Museo de Arte Contemporáneo de Alicante",
+      "distM": 26.1
+     },
+     {
+      "ref": "b:wd-Q3821731",
+      "nombre": "Museo de Bellas Artes Gravina",
+      "distM": 28.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.018
+   },
+   "avisos": [
+    "rodeo: entre «Paseo de la Explanada de España» y «Concatedral de San Nicolás de Bari» el recorrido mide 1,31 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "d377bc23c44769886015e32d180422152258d139b73ecadbbc5e67bd945e0935",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-0.486316,38.342137;-0.483384,38.343293;-0.4825,38.34542;-0.481093,38.344956;-0.47931,38.34617?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:51.880Z",
+    "distanciaM": 998.3
+   }
+  }
+ },
+ "descartados": {}
+}

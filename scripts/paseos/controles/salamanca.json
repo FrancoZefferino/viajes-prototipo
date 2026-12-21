@@ -1,0 +1,208 @@
+{
+ "ciudad": "salamanca",
+ "paseos": {
+  "w-salamanca-plaza-mayor-catedrales-puente-romano": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q1561555",
+     "nombre": "Plaza Mayor de Salamanca",
+     "lat": 40.965,
+     "lng": -5.6641,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q1046564",
+     "nombre": "Casa de las Conchas",
+     "lat": 40.96293,
+     "lng": -5.66581,
+     "distM": 20.8
+    },
+    {
+     "ref": "osm:w48657776",
+     "nombre": "Plaza de Anaya",
+     "lat": 40.961383,
+     "lng": -5.666118,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q5839387",
+     "nombre": "Escuelas Mayores de Salamanca",
+     "lat": 40.96144,
+     "lng": -5.66726,
+     "distM": 6.3
+    },
+    {
+     "ref": "b:wd-Q6091642",
+     "nombre": "Puente romano de Salamanca",
+     "lat": 40.95778,
+     "lng": -5.6702,
+     "distM": 2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1561555",
+     "nombre": "Plaza Mayor de Salamanca",
+     "lat": 40.965,
+     "lng": -5.6641,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q1046564",
+     "nombre": "Casa de las Conchas",
+     "lat": 40.96293,
+     "lng": -5.66581,
+     "distM": 20.8
+    },
+    {
+     "ref": "b:wd-Q5912788",
+     "nombre": "La Clerecía",
+     "lat": 40.9628,
+     "lng": -5.66618,
+     "distM": 13.3
+    },
+    {
+     "ref": "b:wd-Q2462558",
+     "nombre": "Catedral Nueva de Salamanca",
+     "lat": 40.96069,
+     "lng": -5.666,
+     "distM": 60.8
+    },
+    {
+     "ref": "b:wd-Q3047420",
+     "nombre": "Catedral Vieja de Salamanca",
+     "lat": 40.96045,
+     "lng": -5.66646,
+     "distM": 58
+    },
+    {
+     "ref": "b:wd-Q5839387",
+     "nombre": "Escuelas Mayores de Salamanca",
+     "lat": 40.96144,
+     "lng": -5.66726,
+     "distM": 6.3
+    },
+    {
+     "ref": "b:wd-Q6091642",
+     "nombre": "Puente romano de Salamanca",
+     "lat": 40.95778,
+     "lng": -5.6702,
+     "distM": 2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Plaza Mayor se trazó entre 1730 y 1755 y tiene placas de monarcas y nobles",
+     "fuente": "wikivoyage:en:Salamanca"
+    },
+    {
+     "dato": "La Casa de las Conchas se construyó entre 1493 y 1517 para Rodrigo Arias de Maldonado, caballero de la Orden de Santiago, cuyo símbolo es la concha; su fachada está tallada con 350 conchas de piedra",
+     "fuente": "wikivoyage:en:Salamanca"
+    },
+    {
+     "dato": "La Clerecía está frente a la Casa de las Conchas; fue un colegio jesuita y hoy forma parte de la Universidad Pontificia, fundada en 1940",
+     "fuente": "wikivoyage:en:Salamanca"
+    },
+    {
+     "dato": "Las dos Catedrales están unidas: la Nueva se levantó entre los siglos XVI y XVIII y su interior es barroco y churrigueresco; la Vieja es del siglo XII, sobre todo románica, con muchos frescos",
+     "fuente": "wikivoyage:en:Salamanca"
+    },
+    {
+     "dato": "La universidad se constituyó en 1254; de sus salas se destacan la biblioteca, la escalera grande y el aula de Fray Luis de León",
+     "fuente": "wikivoyage:en:Salamanca"
+    },
+    {
+     "dato": "El Puente Romano cruza el Tormes y se construyó probablemente en el siglo I a. C.; el tramo norte, cercano a la ciudad, parece el más antiguo, mientras que el tramo sur, dañado por las crecidas, es medieval",
+     "fuente": "wikivoyage:en:Salamanca"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.303,
+    "puntos": 26,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0.015,
+    "extremosM": 949,
+    "anclas": [
+     {
+      "ref": "b:wd-Q1561555",
+      "distM": 0.4,
+      "km": 0.001
+     },
+     {
+      "ref": "b:wd-Q1046564",
+      "distM": 20.8,
+      "km": 0.315
+     },
+     {
+      "ref": "osm:w48657776",
+      "distM": 0.4,
+      "km": 0.511
+     },
+     {
+      "ref": "b:wd-Q5839387",
+      "distM": 6.3,
+      "km": 0.719
+     },
+     {
+      "ref": "b:wd-Q6091642",
+      "distM": 2,
+      "km": 1.303
+     }
+    ],
+    "sepMaxKm": 0.474,
+    "rodeo": 1.386,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1561555",
+      "nombre": "Plaza Mayor de Salamanca",
+      "distM": 0.4
+     },
+     {
+      "ref": "b:wd-Q1046564",
+      "nombre": "Casa de las Conchas",
+      "distM": 20.8
+     },
+     {
+      "ref": "b:wd-Q5912788",
+      "nombre": "La Clerecía",
+      "distM": 13.3
+     },
+     {
+      "ref": "b:wd-Q2462558",
+      "nombre": "Catedral Nueva de Salamanca",
+      "distM": 60.8
+     },
+     {
+      "ref": "b:wd-Q3047420",
+      "nombre": "Catedral Vieja de Salamanca",
+      "distM": 58
+     },
+     {
+      "ref": "b:wd-Q5839387",
+      "nombre": "Escuelas Mayores de Salamanca",
+      "distM": 6.3
+     },
+     {
+      "ref": "b:wd-Q6091642",
+      "nombre": "Puente romano de Salamanca",
+      "distM": 2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.015
+   },
+   "avisos": [
+    "rodeo: entre «Plaza de Anaya» y «Escuelas Mayores de Salamanca» el recorrido mide 1,39 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "2b645695f7548b0f77d329c12924b76b27b62834feb9197a6e6bd22b3d302958",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-5.6641,40.965;-5.66581,40.96293;-5.666118,40.961383;-5.66726,40.96144;-5.6702,40.95778?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:45.614Z",
+    "distanciaM": 1323
+   }
+  }
+ },
+ "descartados": {}
+}

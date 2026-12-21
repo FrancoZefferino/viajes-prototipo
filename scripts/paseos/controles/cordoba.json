@@ -1,0 +1,359 @@
+{
+ "ciudad": "cordoba",
+ "paseos": {
+  "w-cordoba-calahorra-mezquita-juderia": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q97625199",
+     "nombre": "Torre de la Calahorra",
+     "lat": 37.87565,
+     "lng": -4.77659,
+     "distM": 11.6
+    },
+    {
+     "ref": "b:wd-Q2643179",
+     "nombre": "Sinagoga de Córdoba",
+     "lat": 37.87979,
+     "lng": -4.78344,
+     "distM": 9.3
+    },
+    {
+     "ref": "b:wd-Q9064500",
+     "nombre": "Puerta de Almodóvar",
+     "lat": 37.88065,
+     "lng": -4.78407,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q97625199",
+     "nombre": "Torre de la Calahorra",
+     "lat": 37.87565,
+     "lng": -4.77659,
+     "distM": 11.6
+    },
+    {
+     "ref": "b:wd-Q97625652",
+     "nombre": "Puente romano de Córdoba",
+     "lat": 37.87663,
+     "lng": -4.77788,
+     "distM": 1.2
+    },
+    {
+     "ref": "b:wd-Q1105932",
+     "nombre": "Puerta del Puente",
+     "lat": 37.87759,
+     "lng": -4.77901,
+     "distM": 3.5
+    },
+    {
+     "ref": "b:wd-Q33200",
+     "nombre": "Mezquita-catedral de Córdoba",
+     "lat": 37.87919,
+     "lng": -4.77972,
+     "distM": 120.3
+    },
+    {
+     "ref": "b:wd-Q97623655",
+     "nombre": "Capilla de San Bartolomé",
+     "lat": 37.87962,
+     "lng": -4.78241,
+     "distM": 43.3
+    },
+    {
+     "ref": "b:wd-Q2643179",
+     "nombre": "Sinagoga de Córdoba",
+     "lat": 37.87979,
+     "lng": -4.78344,
+     "distM": 9.3
+    },
+    {
+     "ref": "b:wd-Q9064500",
+     "nombre": "Puerta de Almodóvar",
+     "lat": 37.88065,
+     "lng": -4.78407,
+     "distM": 0
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Torre de la Calahorra fue la antigua puerta fortificada de la ciudad y hoy alberga el Museo Vivo de Al-Andalus",
+     "fuente": "wikivoyage:en:Córdoba (city, Spain)"
+    },
+    {
+     "dato": "El Puente Romano es un puente de estilo romano sobre el Guadalquivir que fue durante mucho tiempo el paso principal del río; su entrada está marcada por un arco triunfal y un monumento de una sola columna",
+     "fuente": "wikivoyage:en:Córdoba (city, Spain)"
+    },
+    {
+     "dato": "La Mezquita se construyó en el año 786 y se amplió varias veces bajo el dominio musulmán; tras la Reconquista de 1236 se la convirtió en iglesia y, cuatro siglos después, se levantó la catedral en el centro, pero casi toda la estructura de la mezquita original sigue muy bien conservada",
+     "fuente": "wikivoyage:en:Córdoba (city, Spain)"
+    },
+    {
+     "dato": "El Patio de los Naranjos de la Mezquita tiene naranjos plantados en hileras simétricas que repiten el bosque de columnas del interior",
+     "fuente": "wikivoyage:en:Córdoba (city, Spain)"
+    },
+    {
+     "dato": "La capilla de San Bartolomé es una capilla gótico-mudéjar del siglo XV, con azulejos y bóvedas, que mantiene la Universidad de Córdoba",
+     "fuente": "wikivoyage:en:Córdoba (city, Spain)"
+    },
+    {
+     "dato": "La sinagoga es una de las tres que quedan en España; se construyó en 1315 y es una sala pequeña y cuadrada, de techos altos, con yeserías mudéjares en las paredes",
+     "fuente": "wikivoyage:en:Córdoba (city, Spain)"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.153,
+    "puntos": 21,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 855,
+    "anclas": [
+     {
+      "ref": "b:wd-Q97625199",
+      "distM": 11.6,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q2643179",
+      "distM": 9.3,
+      "km": 1.029
+     },
+     {
+      "ref": "b:wd-Q9064500",
+      "distM": 0,
+      "km": 1.153
+     }
+    ],
+    "sepMaxKm": 0.756,
+    "rodeo": 1.36,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q97625199",
+      "nombre": "Torre de la Calahorra",
+      "distM": 11.6
+     },
+     {
+      "ref": "b:wd-Q97625652",
+      "nombre": "Puente romano de Córdoba",
+      "distM": 1.2
+     },
+     {
+      "ref": "b:wd-Q1105932",
+      "nombre": "Puerta del Puente",
+      "distM": 3.5
+     },
+     {
+      "ref": "b:wd-Q33200",
+      "nombre": "Mezquita-catedral de Córdoba",
+      "distM": 120.3
+     },
+     {
+      "ref": "b:wd-Q97623655",
+      "nombre": "Capilla de San Bartolomé",
+      "distM": 43.3
+     },
+     {
+      "ref": "b:wd-Q2643179",
+      "nombre": "Sinagoga de Córdoba",
+      "distM": 9.3
+     },
+     {
+      "ref": "b:wd-Q9064500",
+      "nombre": "Puerta de Almodóvar",
+      "distM": 0
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [
+    "rodeo: entre «Torre de la Calahorra» y «Sinagoga de Córdoba» el recorrido mide 1,36 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "lugar nombrado «Mezquita-catedral de Córdoba» (b:wd-Q33200): queda a 120 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "4f4be29c7463d8d3d542cd1781a3ee23a2ad6fbd848152b0ef54d3402dc1ffa0",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-4.77659,37.87565;-4.78344,37.87979;-4.78407,37.88065?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:40.473Z",
+    "distanciaM": 1161.1
+   }
+  },
+  "w-cordoba-tendillas-templo-romano-corredera": {
+   "anclas": [
+    {
+     "ref": "wd:Q950331",
+     "nombre": "calleja de las Flores",
+     "lat": 37.88038,
+     "lng": -4.77959,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w22938369",
+     "nombre": "Plaza de las Tendillas",
+     "lat": 37.884738,
+     "lng": -4.779536,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q97625649",
+     "nombre": "Templo romano de la calle Claudio Marcelo",
+     "lat": 37.88476,
+     "lng": -4.77639,
+     "distM": 19.3
+    },
+    {
+     "ref": "osm:w90528566@0.603",
+     "nombre": "Calle Pedro Muñoz",
+     "lat": 37.883241,
+     "lng": -4.775404,
+     "distM": 2.1
+    },
+    {
+     "ref": "b:wd-Q97624914",
+     "nombre": "Plaza del Potro",
+     "lat": 37.88105,
+     "lng": -4.77484,
+     "distM": 3.7
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "wd:Q950331",
+     "nombre": "calleja de las Flores",
+     "lat": 37.88038,
+     "lng": -4.77959,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w22938369",
+     "nombre": "Plaza de las Tendillas",
+     "lat": 37.884738,
+     "lng": -4.779536,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q97625649",
+     "nombre": "Templo romano de la calle Claudio Marcelo",
+     "lat": 37.88476,
+     "lng": -4.77639,
+     "distM": 19.3
+    },
+    {
+     "ref": "b:wd-Q3906566",
+     "nombre": "Plaza de la Corredera",
+     "lat": 37.88354,
+     "lng": -4.77443,
+     "distM": 60.1
+    },
+    {
+     "ref": "b:wd-Q97624914",
+     "nombre": "Plaza del Potro",
+     "lat": 37.88105,
+     "lng": -4.77484,
+     "distM": 3.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Calleja de las Flores es una calle estrecha llena de flores, con una plazuela pequeña al final y vistas de la torre de la Mezquita enmarcada por los edificios",
+     "fuente": "wikivoyage:en:Córdoba (city, Spain)"
+    },
+    {
+     "dato": "El Templo Romano son las ruinas de un templo del siglo I, de la época del emperador Domiciano; están muy deterioradas y sus columnas fueron reconstruidas",
+     "fuente": "wikivoyage:en:Córdoba (city, Spain)"
+    },
+    {
+     "dato": "El Templo Romano, el Puente Romano y unos fragmentos del Museo Arqueológico son lo único que queda del pasado romano de Córdoba",
+     "fuente": "wikivoyage:en:Córdoba (city, Spain)"
+    },
+    {
+     "dato": "La Plaza de la Corredera es la única plaza mayor cerrada de Andalucía",
+     "fuente": "wikivoyage:en:Córdoba (city, Spain)"
+    },
+    {
+     "dato": "La Plaza del Potro es una pequeña plaza antigua donde se alojó Don Quijote en una de sus aventuras; tiene una fuente con un pequeño caballo y un Triunfo de San Rafael",
+     "fuente": "wikivoyage:en:Córdoba (city, Spain)"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.48,
+    "puntos": 27,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 428,
+    "anclas": [
+     {
+      "ref": "wd:Q950331",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "osm:w22938369",
+      "distM": 0.3,
+      "km": 0.588
+     },
+     {
+      "ref": "b:wd-Q97625649",
+      "distM": 19.3,
+      "km": 0.886
+     },
+     {
+      "ref": "osm:w90528566@0.603",
+      "distM": 2.1,
+      "km": 1.13
+     },
+     {
+      "ref": "b:wd-Q97624914",
+      "distM": 3.7,
+      "km": 1.48
+     }
+    ],
+    "sepMaxKm": 0.482,
+    "rodeo": 1.415,
+    "nombrados": [
+     {
+      "ref": "wd:Q950331",
+      "nombre": "calleja de las Flores",
+      "distM": 0
+     },
+     {
+      "ref": "osm:w22938369",
+      "nombre": "Plaza de las Tendillas",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-Q97625649",
+      "nombre": "Templo romano de la calle Claudio Marcelo",
+      "distM": 19.3
+     },
+     {
+      "ref": "b:wd-Q3906566",
+      "nombre": "Plaza de la Corredera",
+      "distM": 60.1
+     },
+     {
+      "ref": "b:wd-Q97624914",
+      "nombre": "Plaza del Potro",
+      "distM": 3.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.005
+   },
+   "avisos": [
+    "rodeo: entre «Calle Pedro Muñoz» y «Plaza del Potro» el recorrido mide 1,41 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "ee93a43d4a9f0685e38134042b0a69ef377b83b4b63325da81be0431eccadad6",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-4.77959,37.88038;-4.779536,37.884738;-4.77639,37.88476;-4.775404,37.883241;-4.77484,37.88105?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:41.860Z",
+    "distanciaM": 1486.9
+   }
+  }
+ },
+ "descartados": {}
+}

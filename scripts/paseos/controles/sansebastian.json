@@ -1,0 +1,310 @@
+{
+ "ciudad": "sansebastian",
+ "paseos": {
+  "w-sansebastian-kursaal-parte-vieja-san-telmo": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q12269507",
+     "nombre": "Puente Del Kursaal",
+     "lat": 43.32351,
+     "lng": -1.98001,
+     "distM": 1.4
+    },
+    {
+     "ref": "wd:Q12255459",
+     "nombre": "alameda del Boulevard",
+     "lat": 43.32239,
+     "lng": -1.98391,
+     "distM": 11.8
+    },
+    {
+     "ref": "b:wd-Q12261586",
+     "nombre": "Plaza de la Constitución (Plaza Nueva de San Sebastián)",
+     "lat": 43.32361,
+     "lng": -1.98489,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q12266844",
+     "nombre": "Iglesia de San Vicente",
+     "lat": 43.32454,
+     "lng": -1.98411,
+     "distM": 20.6
+    },
+    {
+     "ref": "b:wd-Q3329346",
+     "nombre": "Museo San Telmo",
+     "lat": 43.32477,
+     "lng": -1.9853,
+     "distM": 20.8
+    },
+    {
+     "ref": "b:wd-Q2842138",
+     "nombre": "Basílica de Santa María del Coro",
+     "lat": 43.32399,
+     "lng": -1.98669,
+     "distM": 22
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q12269507",
+     "nombre": "Puente Del Kursaal",
+     "lat": 43.32351,
+     "lng": -1.98001,
+     "distM": 1.4
+    },
+    {
+     "ref": "wd:Q12255459",
+     "nombre": "alameda del Boulevard",
+     "lat": 43.32239,
+     "lng": -1.98391,
+     "distM": 11.8
+    },
+    {
+     "ref": "b:wd-Q12261586",
+     "nombre": "Plaza de la Constitución (Plaza Nueva de San Sebastián)",
+     "lat": 43.32361,
+     "lng": -1.98489,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q12266844",
+     "nombre": "Iglesia de San Vicente",
+     "lat": 43.32454,
+     "lng": -1.98411,
+     "distM": 20.6
+    },
+    {
+     "ref": "b:wd-Q3329346",
+     "nombre": "Museo San Telmo",
+     "lat": 43.32477,
+     "lng": -1.9853,
+     "distM": 20.8
+    },
+    {
+     "ref": "b:wd-Q2842138",
+     "nombre": "Basílica de Santa María del Coro",
+     "lat": 43.32399,
+     "lng": -1.98669,
+     "distM": 22
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Los lugares céntricos como la Parte Vieja y la zona comercial de alrededor tienen uso exclusivamente peatonal",
+     "fuente": "wikivoyage:es:San Sebastián"
+    },
+    {
+     "dato": "La Tamborrada, la fiesta más importante de la ciudad, empieza en la Plaza de la Constitución, en la Parte Vieja",
+     "fuente": "wikivoyage:es:San Sebastián"
+    },
+    {
+     "dato": "El Museo San Telmo está en un antiguo convento dominico de mediados del siglo XVI, cuyo claustro y torreón fueron declarados Monumento Nacional en 1913; tiene una colección variada de esculturas, cuadros, grabados, armas, cerámica, instrumentos musicales y fotografías",
+     "fuente": "wikivoyage:es:San Sebastián"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.958,
+    "puntos": 21,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 539,
+    "anclas": [
+     {
+      "ref": "b:wd-Q12269507",
+      "distM": 1.4,
+      "km": 0
+     },
+     {
+      "ref": "wd:Q12255459",
+      "distM": 11.8,
+      "km": 0.347
+     },
+     {
+      "ref": "b:wd-Q12261586",
+      "distM": 0.4,
+      "km": 0.539
+     },
+     {
+      "ref": "b:wd-Q12266844",
+      "distM": 20.6,
+      "km": 0.714
+     },
+     {
+      "ref": "b:wd-Q3329346",
+      "distM": 20.8,
+      "km": 0.813
+     },
+     {
+      "ref": "b:wd-Q2842138",
+      "distM": 22,
+      "km": 0.958
+     }
+    ],
+    "sepMaxKm": 0.339,
+    "rodeo": 1.225,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q12269507",
+      "nombre": "Puente Del Kursaal",
+      "distM": 1.4
+     },
+     {
+      "ref": "wd:Q12255459",
+      "nombre": "alameda del Boulevard",
+      "distM": 11.8
+     },
+     {
+      "ref": "b:wd-Q12261586",
+      "nombre": "Plaza de la Constitución (Plaza Nueva de San Sebastián)",
+      "distM": 0.4
+     },
+     {
+      "ref": "b:wd-Q12266844",
+      "nombre": "Iglesia de San Vicente",
+      "distM": 20.6
+     },
+     {
+      "ref": "b:wd-Q3329346",
+      "nombre": "Museo San Telmo",
+      "distM": 20.8
+     },
+     {
+      "ref": "b:wd-Q2842138",
+      "nombre": "Basílica de Santa María del Coro",
+      "distM": 22
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "e2bc3acc7ba7bafa8059f4ba14fc4d6f8c8fb53553a3a7001325a25b0277b84c",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-1.98001,43.32351;-1.98391,43.32239;-1.98489,43.32361;-1.98411,43.32454;-1.9853,43.32477;-1.98669,43.32399?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:26.711Z",
+    "distanciaM": 964.3
+   }
+  },
+  "w-sansebastian-concha-ondarreta-miramar": {
+   "anclas": [
+    {
+     "ref": "wd:Q12253128",
+     "nombre": "Parque Alberdi-Eder",
+     "lat": 43.32056,
+     "lng": -1.98472,
+     "distM": 24.5
+    },
+    {
+     "ref": "osm:w177708253@0.934",
+     "nombre": "Paseo de la Concha",
+     "lat": 43.315321,
+     "lng": -1.988994,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q2701401",
+     "nombre": "Palacio de Miramar",
+     "lat": 43.31481,
+     "lng": -1.99852,
+     "distM": 19.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "wd:Q12253128",
+     "nombre": "Parque Alberdi-Eder",
+     "lat": 43.32056,
+     "lng": -1.98472,
+     "distM": 24.5
+    },
+    {
+     "ref": "b:wd-Q2720154",
+     "nombre": "Playa de La Concha",
+     "lat": 43.3152,
+     "lng": -1.9915,
+     "distM": 53.2
+    },
+    {
+     "ref": "b:wd-Q2701401",
+     "nombre": "Palacio de Miramar",
+     "lat": 43.31481,
+     "lng": -1.99852,
+     "distM": 19.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La playa de La Concha se considera la playa urbana más importante del país: destaca por el color de sus aguas, su poca profundidad y la tranquilidad de sus olas, que frena una isla en medio de la bahía",
+     "fuente": "wikivoyage:es:San Sebastián"
+    },
+    {
+     "dato": "Al lado de La Concha está la playa de Ondarreta, más pequeña pero igual de calma",
+     "fuente": "wikivoyage:es:San Sebastián"
+    },
+    {
+     "dato": "La zona de las playas tiene un paseo peatonal costero que va desde el río Urumea, pasa por el Monte Urgull y llega hasta el Monte Igueldo, donde termina en el Paseo del Peine del Viento",
+     "fuente": "wikivoyage:es:San Sebastián"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.585,
+    "puntos": 17,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1294,
+    "anclas": [
+     {
+      "ref": "wd:Q12253128",
+      "distM": 24.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w177708253@0.934",
+      "distM": 0.3,
+      "km": 0.766
+     },
+     {
+      "ref": "b:wd-Q2701401",
+      "distM": 19.2,
+      "km": 1.585
+     }
+    ],
+    "sepMaxKm": 0.774,
+    "rodeo": 1.135,
+    "nombrados": [
+     {
+      "ref": "wd:Q12253128",
+      "nombre": "Parque Alberdi-Eder",
+      "distM": 24.5
+     },
+     {
+      "ref": "b:wd-Q2720154",
+      "nombre": "Playa de La Concha",
+      "distM": 53.2
+     },
+     {
+      "ref": "b:wd-Q2701401",
+      "nombre": "Palacio de Miramar",
+      "distM": 19.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.005
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "f5a7debe09e4efe120017596c9c055e7505cd18df3eb84bb2e03578234bc8c9b",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-1.98472,43.32056;-1.988994,43.315321;-1.99852,43.31481?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:27.953Z",
+    "distanciaM": 1593
+   }
+  }
+ },
+ "descartados": {}
+}

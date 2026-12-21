@@ -1,0 +1,384 @@
+{
+ "ciudad": "bilbao",
+ "paseos": {
+  "w-bilbao-casco-viejo-san-nicolas-san-anton": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q9007238",
+     "nombre": "Iglesia de San Nicolás",
+     "lat": 43.26023,
+     "lng": -2.9228,
+     "distM": 4.2
+    },
+    {
+     "ref": "b:wd-Q7203631",
+     "nombre": "Plaza Nueva",
+     "lat": 43.2591,
+     "lng": -2.9227,
+     "distM": 22.6
+    },
+    {
+     "ref": "b:wd-Q3303976",
+     "nombre": "Museo Vasco. Museo Etnográfico e Histórico Vasco",
+     "lat": 43.25818,
+     "lng": -2.92168,
+     "distM": 7.1
+    },
+    {
+     "ref": "b:wd-Q2350964",
+     "nombre": "Catedral de Santiago Apóstol",
+     "lat": 43.25694,
+     "lng": -2.92389,
+     "distM": 1.4
+    },
+    {
+     "ref": "b:wd-Q8228909",
+     "nombre": "Mercado de la Ribera",
+     "lat": 43.25552,
+     "lng": -2.92424,
+     "distM": 13.2
+    },
+    {
+     "ref": "b:wd-Q3750901",
+     "nombre": "Iglesia de San Antón",
+     "lat": 43.255,
+     "lng": -2.92333,
+     "distM": 3.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q9007238",
+     "nombre": "Iglesia de San Nicolás",
+     "lat": 43.26023,
+     "lng": -2.9228,
+     "distM": 4.2
+    },
+    {
+     "ref": "b:wd-Q7203631",
+     "nombre": "Plaza Nueva",
+     "lat": 43.2591,
+     "lng": -2.9227,
+     "distM": 22.6
+    },
+    {
+     "ref": "b:wd-Q3303976",
+     "nombre": "Museo Vasco. Museo Etnográfico e Histórico Vasco",
+     "lat": 43.25818,
+     "lng": -2.92168,
+     "distM": 7.1
+    },
+    {
+     "ref": "b:wd-Q2350964",
+     "nombre": "Catedral de Santiago Apóstol",
+     "lat": 43.25694,
+     "lng": -2.92389,
+     "distM": 1.4
+    },
+    {
+     "ref": "b:wd-Q8228909",
+     "nombre": "Mercado de la Ribera",
+     "lat": 43.25552,
+     "lng": -2.92424,
+     "distM": 13.2
+    },
+    {
+     "ref": "b:wd-Q3750901",
+     "nombre": "Iglesia de San Antón",
+     "lat": 43.255,
+     "lng": -2.92333,
+     "distM": 3.3
+    },
+    {
+     "ref": "b:wd-Q3751925",
+     "nombre": "Puente San Antón",
+     "lat": 43.25472,
+     "lng": -2.92306,
+     "distM": 35.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La iglesia de San Nicolás, terminada en el siglo XIX, está dedicada al santo patrono de los marineros y es uno de los mejores ejemplos de arquitectura barroca de Vizcaya",
+     "fuente": "wikivoyage:en:Bilbao"
+    },
+    {
+     "dato": "La Plaza Nueva se empezó el 31 de diciembre de 1829 y se terminó exactamente veinte años después; fue sede de la Diputación de Vizcaya hasta 1900",
+     "fuente": "wikivoyage:en:Bilbao"
+    },
+    {
+     "dato": "La catedral de Santiago es gótica, del siglo XIV; su torre y su fachada neogóticas son del siglo XIX, y en la plaza de Santiago hay una fuente de la época de Carlos III",
+     "fuente": "wikivoyage:en:Bilbao"
+    },
+    {
+     "dato": "El Mercado de la Ribera es uno de los mercados cubiertos más grandes de Europa; se construyó en 1929 donde estaba el antiguo mercado de la calle Ribera",
+     "fuente": "wikivoyage:en:Bilbao"
+    },
+    {
+     "dato": "La iglesia de San Antón es gótica, de la primera mitad del siglo XV, y mezcla estilos, con un pórtico renacentista y una torre barroca; se levantó sobre las ruinas de un antiguo alcázar y figura en el escudo de Bilbao",
+     "fuente": "wikivoyage:en:Bilbao"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.898,
+    "puntos": 19,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0.011,
+    "extremosM": 582,
+    "anclas": [
+     {
+      "ref": "b:wd-Q9007238",
+      "distM": 4.2,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q7203631",
+      "distM": 22.6,
+      "km": 0.143
+     },
+     {
+      "ref": "b:wd-Q3303976",
+      "distM": 7.1,
+      "km": 0.332
+     },
+     {
+      "ref": "b:wd-Q2350964",
+      "distM": 1.4,
+      "km": 0.611
+     },
+     {
+      "ref": "b:wd-Q8228909",
+      "distM": 13.2,
+      "km": 0.784
+     },
+     {
+      "ref": "b:wd-Q3750901",
+      "distM": 3.3,
+      "km": 0.897
+     }
+    ],
+    "sepMaxKm": 0.226,
+    "rodeo": 1.262,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q9007238",
+      "nombre": "Iglesia de San Nicolás",
+      "distM": 4.2
+     },
+     {
+      "ref": "b:wd-Q7203631",
+      "nombre": "Plaza Nueva",
+      "distM": 22.6
+     },
+     {
+      "ref": "b:wd-Q3303976",
+      "nombre": "Museo Vasco. Museo Etnográfico e Histórico Vasco",
+      "distM": 7.1
+     },
+     {
+      "ref": "b:wd-Q2350964",
+      "nombre": "Catedral de Santiago Apóstol",
+      "distM": 1.4
+     },
+     {
+      "ref": "b:wd-Q8228909",
+      "nombre": "Mercado de la Ribera",
+      "distM": 13.2
+     },
+     {
+      "ref": "b:wd-Q3750901",
+      "nombre": "Iglesia de San Antón",
+      "distM": 3.3
+     },
+     {
+      "ref": "b:wd-Q3751925",
+      "nombre": "Puente San Antón",
+      "distM": 35.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.02
+   },
+   "avisos": [
+    "largo: 0,90 km, cerca del límite (0,8 a 5,5 km)"
+   ],
+   "ruta": {
+    "sha256": "c740cbadd98ca91a9faf2a95072deae7b801e5e6127b16cfb94c6bd1b750e1bb",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-2.9228,43.26023;-2.9227,43.2591;-2.92168,43.25818;-2.92389,43.25694;-2.92424,43.25552;-2.92333,43.255?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:29.213Z",
+    "distanciaM": 916.4
+   }
+  },
+  "w-bilbao-abandoibarra-guggenheim-ayuntamiento": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q3042272",
+     "nombre": "Museo Marítimo Itsasmuseum Bilbao",
+     "lat": 43.26615,
+     "lng": -2.94634,
+     "distM": 1.6
+    },
+    {
+     "ref": "b:wd-Q179199",
+     "nombre": "Museo Guggenheim Bilbao",
+     "lat": 43.26883,
+     "lng": -2.9341,
+     "distM": 26.5
+    },
+    {
+     "ref": "b:wd-Q227583",
+     "nombre": "Zubizuri",
+     "lat": 43.26639,
+     "lng": -2.92806,
+     "distM": 18.2
+    },
+    {
+     "ref": "b:wd-Q3397318",
+     "nombre": "Puente del Ayuntamiento",
+     "lat": 43.2633,
+     "lng": -2.92383,
+     "distM": 1.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q3042272",
+     "nombre": "Museo Marítimo Itsasmuseum Bilbao",
+     "lat": 43.26615,
+     "lng": -2.94634,
+     "distM": 1.6
+    },
+    {
+     "ref": "b:wd-Q1783240",
+     "nombre": "Palacio Euskalduna",
+     "lat": 43.26694,
+     "lng": -2.94472,
+     "distM": 69.7
+    },
+    {
+     "ref": "b:wd-Q179199",
+     "nombre": "Museo Guggenheim Bilbao",
+     "lat": 43.26883,
+     "lng": -2.9341,
+     "distM": 26.5
+    },
+    {
+     "ref": "b:wd-Q227583",
+     "nombre": "Zubizuri",
+     "lat": 43.26639,
+     "lng": -2.92806,
+     "distM": 18.2
+    },
+    {
+     "ref": "b:wd-Q3397318",
+     "nombre": "Puente del Ayuntamiento",
+     "lat": 43.2633,
+     "lng": -2.92383,
+     "distM": 1.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Palacio Euskalduna es un centro de congresos y sala de conciertos moderno, al final del paseo de Uribitarte; allí tienen su casa la Orquesta Sinfónica de Bilbao y la Ópera de Bilbao",
+     "fuente": "wikivoyage:en:Bilbao"
+    },
+    {
+     "dato": "El museo marítimo está en lo que fue el astillero Euskalduna, junto al palacio del mismo nombre; abarca los tres diques, la pasarela que los rodea y la ría",
+     "fuente": "wikivoyage:en:Bilbao"
+    },
+    {
+     "dato": "El Guggenheim de Frank Gehry está revestido de placas de titanio que parecen escamas de pez; sus curvas recuerdan a los barcos que llenaban los muelles de Bilbao",
+     "fuente": "wikivoyage:en:Bilbao"
+    },
+    {
+     "dato": "Puppy, de Jeff Koons, está frente al Guggenheim: es un terrier blanco de las tierras altas cubierto de flores que se cambian en cada estación",
+     "fuente": "wikivoyage:en:Bilbao"
+    },
+    {
+     "dato": "El Zubizuri es un puente peatonal blanco diseñado por Santiago Calatrava; su nombre significa «puente blanco» en vasco y une los paseos de Campo Volantín y Mazarredo",
+     "fuente": "wikivoyage:en:Bilbao"
+    },
+    {
+     "dato": "El Ayuntamiento se abrió en 1892 y es de estilo neobarroco; su recibidor principal se llama Salón Árabe",
+     "fuente": "wikivoyage:en:Bilbao"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.613,
+    "puntos": 50,
+    "resumen": 12,
+    "minutos": 70,
+    "retroceso": 0.027,
+    "extremosM": 1849,
+    "anclas": [
+     {
+      "ref": "b:wd-Q3042272",
+      "distM": 1.6,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q179199",
+      "distM": 26.5,
+      "km": 1.205
+     },
+     {
+      "ref": "b:wd-Q227583",
+      "distM": 18.2,
+      "km": 2.014
+     },
+     {
+      "ref": "b:wd-Q3397318",
+      "distM": 1.4,
+      "km": 2.613
+     }
+    ],
+    "sepMaxKm": 1.035,
+    "rodeo": 1.448,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q3042272",
+      "nombre": "Museo Marítimo Itsasmuseum Bilbao",
+      "distM": 1.6
+     },
+     {
+      "ref": "b:wd-Q1783240",
+      "nombre": "Palacio Euskalduna",
+      "distM": 69.7
+     },
+     {
+      "ref": "b:wd-Q179199",
+      "nombre": "Museo Guggenheim Bilbao",
+      "distM": 26.5
+     },
+     {
+      "ref": "b:wd-Q227583",
+      "nombre": "Zubizuri",
+      "distM": 18.2
+     },
+     {
+      "ref": "b:wd-Q3397318",
+      "nombre": "Puente del Ayuntamiento",
+      "distM": 1.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [
+    "ancla «Museo Guggenheim Bilbao» (b:wd-Q179199): queda a 27 m de la traza (máximo 40)",
+    "anclas: «Museo Marítimo Itsasmuseum Bilbao» y «Museo Guggenheim Bilbao» se separan 1,04 km en línea recta (máximo 1,2)",
+    "rodeo: entre «Museo Guggenheim Bilbao» y «Zubizuri» el recorrido mide 1,45 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "ac00042345d76ee8a3a3301c9bd68ad9d458f27bff9a4f82c736c3d642102203",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-2.94634,43.26615;-2.9341,43.26883;-2.92806,43.26639;-2.92383,43.2633?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T05:14:30.457Z",
+    "distanciaM": 2637.3
+   }
+  }
+ },
+ "descartados": {}
+}
