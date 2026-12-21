@@ -6,11 +6,11 @@
 export const PASEOS = [
   {
     id: "w-annecy-catedral-palais-isle-amours-paquier",
-    name: "Annecy: de la catedral al Pont des Amours por el Palais de l'Isle",
+    name: "Annecy: de la catedral a Le Pâquier por el Pont des Amours",
     wiki: "Annecy_Cathedral",
     km: 0.96,
     visit: 25,
-    desc: "El paseo recorre la ciudad vieja de Annecy: de la catedral de Saint-Pierre al Palais de l'Isle, sobre su isla entre canales, y de ahí al Pont des Amours y a Le Pâquier, junto al lago.",
+    desc: "El paseo recorre la ciudad vieja de Annecy y une la catedral de Saint-Pierre, el Palais de l'Isle, sobre su isla entre canales, la iglesia de Saint-Maurice, el Pont des Amours y Le Pâquier, junto al lago.",
     tip: "La catedral de Saint-Pierre tiene un espléndido órgano del siglo XIX.",
     desde: "Catedral de Saint-Pierre",
     hasta: "Le Pâquier",

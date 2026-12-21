@@ -5,12 +5,12 @@
 // km es el largo de la traza; visit, una estimación por fórmula. El control de cada paseo está en scripts/paseos/controles/estrasburgo.json.
 export const PASEOS = [
   {
-    id: "w-estrasburgo-rohan-catedral-petite-france",
-    name: "Estrasburgo: del Palais Rohan a la Petite France por la catedral",
+    id: "w-estrasburgo-catedral-kleber-petite-france",
+    name: "Estrasburgo: de la catedral a la Petite France por la Place Kléber",
     wiki: "Strasbourg_Cathedral",
     km: 1.46,
     visit: 40,
-    desc: "Entre la plaza de la catedral, junto al Palais Rohan, y los Ponts Couverts y el Barrage Vauban, sobre los canales de la Petite France, por el centro y la Place Kléber.",
+    desc: "Entre la plaza de la catedral y los Ponts Couverts y el Barrage Vauban, sobre los canales de la Petite France, por el centro y la Place Kléber.",
     tip: "El Barrage Vauban tiene una terraza en el techo con vistas a los Ponts Couverts y al barrio de la Petite France.",
     desde: "Place de la Cathédrale",
     hasta: "Barrage Vauban",
@@ -19,13 +19,13 @@ export const PASEOS = [
     traza: [[48.5815,7.7502],[48.58157,7.75014],[48.58129,7.74946],[48.58163,7.7491],[48.58154,7.74893],[48.58165,7.74881],[48.58154,7.74863],[48.58161,7.74855],[48.5816,7.74841],[48.58212,7.74773],[48.58274,7.7471],[48.58347,7.74674],[48.58327,7.7451],[48.5831,7.74516],[48.58295,7.74403],[48.58175,7.74307],[48.58131,7.7426],[48.58132,7.74222],[48.58157,7.74154],[48.58111,7.74151],[48.5805,7.74189],[48.58015,7.74053],[48.57995,7.74004],[48.57982,7.73952],[48.57988,7.73948],[48.57954,7.73973],[48.5791,7.73876],[48.5795,7.73815]],
   },
   {
-    id: "w-estrasburgo-republica-orangerie-europa",
+    id: "w-estrasburgo-republica-orangerie",
     name: "Estrasburgo: de la Place de la République al Parc de l'Orangerie",
     wiki: "Place_de_la_République,_Strasbourg",
     km: 2.19,
     visit: 55,
     desc: "De la Place de la République, rodeada de edificios públicos neoclásicos, por la Allée de la Robertsau hasta el Parc de l'Orangerie, el parque clásico de la ciudad.",
-    tip: "El Parc de l'Orangerie tiene un pequeño zoológico y un buen patio de juegos, útil si se camina con chicos.",
+    tip: "El Parc de l'Orangerie es un hermoso parque clásico, ideal para recorrer con calma.",
     desde: "Place de la République",
     hasta: "Parc de l'Orangerie",
     fuentes: ["Wikivoyage"],

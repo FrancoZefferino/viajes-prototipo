@@ -55,6 +55,13 @@
      "distM": 0.5
     },
     {
+     "ref": "osm:r8516861",
+     "nombre": "Place de l'Horloge",
+     "lat": 43.949314,
+     "lng": 4.806031,
+     "distM": 14.2
+    },
+    {
      "ref": "b:wd-Q143463",
      "nombre": "Palacio Papal de Aviñón",
      "lat": 43.9508,
@@ -83,7 +90,11 @@
      "fuente": "wikivoyage:en:Avignon"
     },
     {
-     "dato": "El puente Saint-Bénezet es un puente en ruinas de la Edad Media; según la leyenda lo construyó un pastor, Benezet, inspirado por ángeles, y su capilla sigue en la parte que se conserva; de sus 22 arcos originales quedan 4",
+     "dato": "El puente Saint-Bénézet es un puente medieval en ruinas; según la leyenda lo construyó un pastor, Benezet, inspirado por ángeles, y su capilla sigue en la parte que se conserva; de sus 22 arcos originales quedan 4",
+     "fuente": "wikivoyage:en:Avignon"
+    },
+    {
+     "dato": "La canción «Sur le pont d'Avignon» alude a este puente, que es demasiado angosto para bailar",
      "fuente": "wikivoyage:en:Avignon"
     }
    ],
@@ -134,6 +145,11 @@
       "ref": "b:wd-Q1142988",
       "nombre": "Museo Calvet",
       "distM": 0.5
+     },
+     {
+      "ref": "osm:r8516861",
+      "nombre": "Place de l'Horloge",
+      "distM": 14.2
      },
      {
       "ref": "b:wd-Q143463",

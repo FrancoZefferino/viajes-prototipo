@@ -21,11 +21,11 @@ export const PASEOS = [
   {
     id: "w-ruan-pont-jeanne-darc-beaux-arts-torre",
     name: "Ruan: del Pont Jeanne d'Arc a los museos y a la torre",
-    wiki: "Rouen_Cathedral",
+    wiki: "Musée_des_Beaux-Arts_de_Rouen",
     km: 1.36,
     visit: 35,
     desc: "El paseo une el Pont Jeanne d'Arc, sobre el Sena, con la Tour Jeanne d'Arc, un resto del antiguo castillo de Ruán, por la calle del mismo nombre, el Musée des Beaux-Arts y el Musée Le Secq des Tournelles.",
-    tip: "El Musée Le Secq des Tournelles está en una iglesia del siglo XI y reúne piezas de herrería.",
+    tip: "El Musée Le Secq des Tournelles está en una antigua iglesia y reúne piezas de herrería.",
     desde: "Pont Jeanne d'Arc",
     hasta: "Tour Jeanne d'Arc",
     fuentes: ["Wikivoyage","Wikidata"],

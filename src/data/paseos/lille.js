@@ -5,12 +5,12 @@
 // km es el largo de la traza; visit, una estimación por fórmula. El control de cada paseo está en scripts/paseos/controles/lille.json.
 export const PASEOS = [
   {
-    id: "w-lille-beaux-arts-grand-place-catedral",
+    id: "w-lille-campanario-grand-place-hospice-comtesse",
     name: "Lille: del campanario a la Grand Place y al Hospice Comtesse",
     wiki: "Place_du_Général-de-Gaulle_(Lille)",
     km: 1.58,
     visit: 40,
-    desc: "El paseo sale del campanario del ayuntamiento de Lille, llega a la Place du Général-de-Gaulle, la plaza principal, junto a la Vieille Bourse y a la Ópera, y termina en el Hospice Comtesse, a pasos de la catedral de Notre-Dame de la Treille.",
+    desc: "El paseo sale del campanario del ayuntamiento de Lille, llega a la Grand Place, o Place du Général-de-Gaulle, la plaza principal, junto a la Vieille Bourse, y termina en el Hospice Comtesse, a pasos de la catedral de Notre-Dame de la Treille.",
     tip: "La Grand Place está rodeada de restaurantes, bares y centros comerciales.",
     desde: "Campanario de Lille",
     hasta: "Hospice Comtesse",
@@ -20,7 +20,7 @@ export const PASEOS = [
   },
   {
     id: "w-lille-hospice-comtesse-monnaie-de-gaulle",
-    name: "Lille: por el Vieux-Lille, del Hospice Comtesse a la casa de De Gaulle",
+    name: "Lille: del Hospice Comtesse a Saint-André, por la casa de De Gaulle",
     wiki: "Birthplace_of_Charles_de_Gaulle",
     km: 1.18,
     visit: 30,

@@ -1,7 +1,7 @@
 {
  "ciudad": "estrasburgo",
  "paseos": {
-  "w-estrasburgo-rohan-catedral-petite-france": {
+  "w-estrasburgo-catedral-kleber-petite-france": {
    "anclas": [
     {
      "ref": "b:wd-Q3390470",
@@ -34,11 +34,11 @@
    ],
    "nombrados": [
     {
-     "ref": "b:wd-Q1561438",
-     "nombre": "Palacio Rohan",
-     "lat": 48.581,
-     "lng": 7.752,
-     "distM": 143.6
+     "ref": "b:wd-Q3390470",
+     "nombre": "Place de la Cathédrale",
+     "lat": 48.5815,
+     "lng": 7.7502,
+     "distM": 0
     },
     {
      "ref": "b:wd-Q745460",
@@ -71,15 +71,11 @@
    ],
    "hechos": [
     {
-     "dato": "La catedral gótica se construyó entre 1176 y 1439 y tiene la torre más alta de las catedrales de Francia",
+     "dato": "La catedral gótica se construyó entre 1176 y 1439",
      "fuente": "wikivoyage:en:Strasbourg"
     },
     {
-     "dato": "El Palais Rohan es un palacio de estilo francés levantado después de que la ciudad pasara a Francia, en 1681, y reúne el Museo de Bellas Artes, el Museo Arqueológico y el Museo de Artes Decorativas",
-     "fuente": "wikivoyage:en:Strasbourg"
-    },
-    {
-     "dato": "Los Ponts Couverts son tres puentes dominados por cuatro torres de los siglos XII y XIV, restos de las antiguas murallas; deben su nombre a los techos que perdieron en el siglo XVIII",
+     "dato": "Los Ponts Couverts son tres puentes dominados por cuatro torres, restos de las antiguas murallas; deben su nombre a los techos que perdieron en el siglo XVIII",
      "fuente": "wikivoyage:en:Strasbourg"
     },
     {
@@ -121,9 +117,9 @@
     "rodeo": 1.287,
     "nombrados": [
      {
-      "ref": "b:wd-Q1561438",
-      "nombre": "Palacio Rohan",
-      "distM": 143.6
+      "ref": "b:wd-Q3390470",
+      "nombre": "Place de la Cathédrale",
+      "distM": 0
      },
      {
       "ref": "b:wd-Q745460",
@@ -149,17 +145,15 @@
     "solapes": [],
     "rutaDif": 0.01
    },
-   "avisos": [
-    "lugar nombrado «Palacio Rohan» (b:wd-Q1561438): queda a 144 m de la traza (máximo 150)"
-   ],
+   "avisos": [],
    "ruta": {
     "sha256": "2242476e7548395872835e652f0cb968dbac56563130142b20f6fc9d54244fd5",
     "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/7.7502,48.5815;7.74578,48.58339;7.73953,48.5799;7.73806,48.57944?overview=full&geometries=geojson",
-    "cuando": "2026-12-21T05:28:01.663Z",
+    "cuando": "2026-12-21T09:26:46.667Z",
     "distanciaM": 1476.3
    }
   },
-  "w-estrasburgo-republica-orangerie-europa": {
+  "w-estrasburgo-republica-orangerie": {
    "anclas": [
     {
      "ref": "b:wd-Q3390435",
@@ -208,11 +202,11 @@
    ],
    "hechos": [
     {
-     "dato": "La Place de la República es un cruce central rodeado de edificios públicos neoclásicos",
+     "dato": "La Place de la République es un cruce central rodeado de edificios públicos neoclásicos",
      "fuente": "wikivoyage:en:Strasbourg"
     },
     {
-     "dato": "El Parc de l'Orangerie es un parque clásico con un pequeño zoológico de aves y otros pocos animales",
+     "dato": "El Parc de l'Orangerie es un hermoso parque de estilo clásico",
      "fuente": "wikivoyage:en:Strasbourg"
     }
    ],
@@ -267,7 +261,7 @@
    "ruta": {
     "sha256": "5d6cc25f61c0c0d2fa0a92458cbaf3ecfff8aeeae54b634302ee0dcd6f046101",
     "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/7.75397,48.5873;7.765289,48.587946;7.776,48.5919?overview=full&geometries=geojson",
-    "cuando": "2026-12-21T05:28:02.863Z",
+    "cuando": "2026-12-21T09:26:47.940Z",
     "distanciaM": 2208.3
    }
   }

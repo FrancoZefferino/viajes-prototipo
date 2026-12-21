@@ -7,7 +7,7 @@ export const PASEOS = [
   {
     id: "w-antibes-vauban-massena-picasso-arqueologia",
     name: "Antibes: del Port Vauban al Musée Picasso y al de Arqueología",
-    wiki: "Fort_Carré",
+    wiki: "Musée_Picasso_(Antibes)",
     km: 1.26,
     visit: 35,
     desc: "El paseo va del Port Vauban, el puerto de Antibes, por el Cours Masséna, en el casco antiguo, hasta el Musée Picasso, junto a la catedral y al mar, y sigue hasta el Musée d'Archéologie.",

@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Château_des_ducs_de_Bretagne",
     km: 1.43,
     visit: 35,
-    desc: "El paseo sale del Passage Pommeraye, una galería comercial del centro de Nantes, llega al Château des ducs de Bretagne, el castillo de los duques de Bretaña, y sigue hasta el Musée des Beaux-Arts, un edificio de 1801.",
+    desc: "El paseo sale del Passage Pommeraye, una galería comercial del centro de Nantes, llega al Château des ducs de Bretagne, el castillo de los duques de Bretaña, y sigue hasta el Musée des Beaux-Arts, el museo de bellas artes de la ciudad.",
     tip: "El Château des ducs de Bretagne es un castillo macizo rodeado de foso y se puede mirar desde afuera con calma.",
     desde: "Passage Pommeraye",
     hasta: "Musée des Beaux-Arts",

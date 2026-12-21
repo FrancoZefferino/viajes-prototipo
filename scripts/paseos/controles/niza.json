@@ -1,7 +1,7 @@
 {
  "ciudad": "niza",
  "paseos": {
-  "w-niza-masena-saleya-lascaris-colina": {
+  "w-niza-masena-saleya-lascaris-rauba-capeu": {
    "anclas": [
     {
      "ref": "b:wd-Q3389982",
@@ -71,7 +71,7 @@
    ],
    "hechos": [
     {
-     "dato": "El Vieux Nice es un laberinto de calles y callejones con casas pintorescas, tiendas y el mercado diario de flores y frutas del Cours Saleya",
+     "dato": "El Vieux Nice es un laberinto de calles y callejones con casas pintorescas, tiendas y el mercado de flores y frutas del Cours Saleya",
      "fuente": "wikivoyage:en:Nice"
     },
     {
@@ -153,7 +153,7 @@
    "ruta": {
     "sha256": "c65376493ee58b6a2b81f404be219d465f4629c3e186ada4a289e16ed8660e40",
     "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/7.27014,43.6973;7.273566,43.695685;7.27725,43.6977;7.28103,43.6937?overview=full&geometries=geojson",
-    "cuando": "2026-12-21T05:27:59.237Z",
+    "cuando": "2026-12-21T09:26:49.224Z",
     "distanciaM": 1730.8
    }
   },

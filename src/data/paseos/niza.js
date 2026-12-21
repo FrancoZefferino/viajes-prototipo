@@ -5,12 +5,12 @@
 // km es el largo de la traza; visit, una estimación por fórmula. El control de cada paseo está en scripts/paseos/controles/niza.json.
 export const PASEOS = [
   {
-    id: "w-niza-masena-saleya-lascaris-colina",
-    name: "Niza: de la Place Masséna al Vieux Nice y el Quai Rauba-Capeù",
+    id: "w-niza-masena-saleya-lascaris-rauba-capeu",
+    name: "Niza: de la Place Masséna al Vieux Nice y al monumento de Rauba-Capeù",
     wiki: "Place_Masséna",
     km: 1.69,
     visit: 45,
-    desc: "De la Place Masséna se entra en el Vieux Nice por el Cours Saleya, con su mercado diario de flores y frutas, y se pasa por la catedral y el Palais Lascaris hasta el monumento de Rauba-Capeù, al este del casco antiguo.",
+    desc: "Entre la Place Masséna y el monumento de Rauba-Capeù, el paseo atraviesa el Vieux Nice por el Cours Saleya, con su mercado de flores y frutas, y pasa por la catedral y el Palais Lascaris.",
     tip: "Si las puertas de la catedral están abiertas, vale la pena entrar a mirar el interior y las pinturas.",
     desde: "Place Masséna",
     hasta: "Monumento de Rauba-Capeù",
@@ -20,14 +20,14 @@ export const PASEOS = [
   },
   {
     id: "w-niza-chagall-cimiez-matisse",
-    name: "Niza: de Cimiez al Museo Matisse y al Museo Chagall",
+    name: "Niza: del Musée Matisse al Musée Marc-Chagall, por Cimiez",
     wiki: "Musée_Matisse_(Nice)",
     km: 1.55,
     visit: 40,
-    desc: "Desde Cimiez, el barrio alto y antiguo de Niza, y el Musée Matisse, junto a las ruinas galorromanas, por el Boulevard de Cimiez hasta el Museo Marc-Chagall.",
+    desc: "El paseo une el Musée Matisse, en Cimiez, el barrio alto y antiguo de Niza, junto a las ruinas galorromanas, con el Musée Marc-Chagall, por el Boulevard de Cimiez.",
     tip: "Las ruinas galorromanas de Cimiez están junto al Musée Matisse: conviene mirarlas con tiempo.",
     desde: "Musée Matisse",
-    hasta: "Museo Marc-Chagall",
+    hasta: "Musée Marc-Chagall",
     fuentes: ["Wikivoyage"],
     path: [[43.7195,7.27614],[43.71977,7.27577],[43.71924,7.27507],[43.71764,7.27505],[43.71576,7.27448],[43.71581,7.27355],[43.7151,7.27188],[43.71088,7.27121],[43.70944,7.27053],[43.70951,7.27022],[43.70919,7.27008],[43.70924,7.26942]],
     traza: [[43.7195,7.27614],[43.71954,7.27599],[43.71974,7.27611],[43.71977,7.27577],[43.71961,7.2753],[43.71948,7.27533],[43.71945,7.2752],[43.71924,7.27507],[43.71907,7.27504],[43.71872,7.27514],[43.71822,7.27497],[43.71764,7.27505],[43.71576,7.27448],[43.71581,7.27355],[43.71566,7.27318],[43.71508,7.27221],[43.7151,7.27188],[43.71088,7.27121],[43.70944,7.27053],[43.70951,7.27022],[43.70919,7.27008],[43.70936,7.26951],[43.70924,7.26942]],

@@ -41,6 +41,13 @@
      "distM": 7.8
     },
     {
+     "ref": "osm:w5177131@0.5",
+     "nombre": "Cours Masséna",
+     "lat": 43.580743,
+     "lng": 7.127617,
+     "distM": 0.5
+    },
+    {
      "ref": "b:wd-Q2942253",
      "nombre": "Catedral de Nuestra Señora",
      "lat": 43.58111,
@@ -64,7 +71,7 @@
    ],
    "hechos": [
     {
-     "dato": "Hacia el siglo XI Antibes era una villa feudal cuyo señor era el Papa; en 1384 pasó a manos de la familia Grimaldi",
+     "dato": "Hacia el siglo XI Antibes era una villa feudal; en 1384 pasó a manos de la familia Grimaldi, como garantía de un préstamo que el Papa no pudo devolver",
      "fuente": "wikivoyage:en:Antibes"
     },
     {
@@ -109,6 +116,11 @@
       "ref": "wd:Q3398409",
       "nombre": "port Vauban",
       "distM": 7.8
+     },
+     {
+      "ref": "osm:w5177131@0.5",
+      "nombre": "Cours Masséna",
+      "distM": 0.5
      },
      {
       "ref": "b:wd-Q2942253",

@@ -68,10 +68,6 @@
      "fuente": "wikivoyage:en:Bordeaux"
     },
     {
-     "dato": "El Port de la Lune es la media luna elegante de la ribera, centrada en la Place des Quinconces, que le valió a Burdeos su inscripción en la lista de la UNESCO",
-     "fuente": "wikivoyage:en:Bordeaux"
-    },
-    {
      "dato": "La Place de la Bourse está rodeada de grandes edificios, que se reflejan en el espejo de agua, una capa fina de agua al otro lado del bulevar",
      "fuente": "wikivoyage:en:Bordeaux"
     },
@@ -196,6 +192,13 @@
      "lat": 44.83764,
      "lng": -0.5778,
      "distM": 27.9
+    },
+    {
+     "ref": "b:wd-Q954262",
+     "nombre": "Tour Pey-Berland",
+     "lat": 44.83762,
+     "lng": -0.57656,
+     "distM": 33
     }
    ],
    "hechos": [
@@ -254,6 +257,11 @@
       "ref": "b:wd-Q656738",
       "nombre": "Catedral de Burdeos",
       "distM": 27.9
+     },
+     {
+      "ref": "b:wd-Q954262",
+      "nombre": "Tour Pey-Berland",
+      "distM": 33
      }
     ],
     "solapes": [],

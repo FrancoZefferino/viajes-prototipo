@@ -294,6 +294,13 @@
      "distM": 0
     },
     {
+     "ref": "osm:w34962297@0.855",
+     "nombre": "Boulevard Longchamp",
+     "lat": 43.30157,
+     "lng": 5.388681,
+     "distM": 0.7
+    },
+    {
      "ref": "b:wd-Q1619084",
      "nombre": "Palacio Longchamp",
      "lat": 43.3043,
@@ -361,6 +368,11 @@
       "ref": "b:wd-Q2554649",
       "nombre": "Canebière",
       "distM": 0
+     },
+     {
+      "ref": "osm:w34962297@0.855",
+      "nombre": "Boulevard Longchamp",
+      "distM": 0.7
      },
      {
       "ref": "b:wd-Q1619084",
