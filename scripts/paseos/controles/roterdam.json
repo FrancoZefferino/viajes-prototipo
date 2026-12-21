@@ -166,15 +166,15 @@
      "fuente": "wikidata:Q3327230"
     },
     {
-     "dato": "Las Kubuswoningen del barrio de Blaak son cubos inclinados 45 grados; una de ellas se destinó a museo y deja ver cómo es vivir en una de esas casas",
+     "dato": "Las Kubuswoningen son cubos inclinados 45 grados; una de ellas se destinó a museo y deja ver cómo es vivir en una de esas casas",
      "fuente": "wikivoyage:en:Rotterdam"
     },
     {
-     "dato": "De Verwoeste Stad es una estatua cubista de un hombre que acaba de perder el corazón, símbolo del centro bombardeado",
+     "dato": "De Verwoeste Stad es una estatua",
      "fuente": "wikivoyage:en:Rotterdam"
     },
     {
-     "dato": "El Erasmusbrug cruza el Nieuwe Maas entre el centro y Feijenoord",
+     "dato": "El Erasmusbrug cruza el Nieuwe Maas",
      "fuente": "wikivoyage:en:Rotterdam"
     }
    ],
@@ -439,12 +439,12 @@
    ],
    "hechos": [
     {
-     "dato": "La Grote of Sint-Laurenskerk y el ayuntamiento sobrevivieron al bombardeo de 1940",
+     "dato": "La Grote of Sint-Laurenskerk sobrevivió al bombardeo de 1940",
      "fuente": "wikivoyage:en:Rotterdam"
     },
     {
-     "dato": "La estatua de Erasmo se encuentra frente a la Grote of Sint-Laurenskerk",
-     "fuente": "wikivoyage:es:Róterdam"
+     "dato": "Desiderius Erasmus es una estatua (tourism=artwork, artwork_type=statue)",
+     "fuente": "osm:n3456200469"
     },
     {
      "dato": "Het Afscheid es una escultura (tourism=artwork, artwork_type=sculpture)",

@@ -17,9 +17,9 @@ export default [
     nombra: ['wd:Q3327230', 'osm:n34051054', 'wd:Q2510082', 'b:wd-Q1219934', 'b:wd-Q2755458', 'b:wd-Q1348188', 'wd:Q1630988'],
     hechos: [
       { dato: 'La Markthal es un edificio de viviendas con una sala de mercado debajo', fuente: 'wikidata:Q3327230' },
-      { dato: 'Las Kubuswoningen del barrio de Blaak son cubos inclinados 45 grados; una de ellas se destinó a museo y deja ver cómo es vivir en una de esas casas', fuente: 'wikivoyage:en:Rotterdam' },
-      { dato: 'De Verwoeste Stad es una estatua cubista de un hombre que acaba de perder el corazón, símbolo del centro bombardeado', fuente: 'wikivoyage:en:Rotterdam' },
-      { dato: 'El Erasmusbrug cruza el Nieuwe Maas entre el centro y Feijenoord', fuente: 'wikivoyage:en:Rotterdam' },
+      { dato: 'Las Kubuswoningen son cubos inclinados 45 grados; una de ellas se destinó a museo y deja ver cómo es vivir en una de esas casas', fuente: 'wikivoyage:en:Rotterdam' },
+      { dato: 'De Verwoeste Stad es una estatua', fuente: 'wikivoyage:en:Rotterdam' },
+      { dato: 'El Erasmusbrug cruza el Nieuwe Maas', fuente: 'wikivoyage:en:Rotterdam' },
     ],
     refs: ['Wikivoyage', 'Wikidata'],
   },
@@ -33,8 +33,8 @@ export default [
     tip: 'El Museumpark reúne varios museos de la ciudad; el Chabot Museum ocupa una villa modernista de los años treinta, con obras del pintor expresionista Hendrik Chabot.',
     nombra: ['b:wd-Q922407', 'osm:n3456200469', 'b:wd-Q1481214', 'osm:w7525853', 'osm:n3932977375', 'osm:n3932977378', 'osm:w7525932', 'b:wd-Q62088324', 'osm:w20216009', 'b:wd-Q1668856'],
     hechos: [
-      { dato: 'La Grote of Sint-Laurenskerk y el ayuntamiento sobrevivieron al bombardeo de 1940', fuente: 'wikivoyage:en:Rotterdam' },
-      { dato: 'La estatua de Erasmo se encuentra frente a la Grote of Sint-Laurenskerk', fuente: 'wikivoyage:es:Róterdam' },
+      { dato: 'La Grote of Sint-Laurenskerk sobrevivió al bombardeo de 1940', fuente: 'wikivoyage:en:Rotterdam' },
+      { dato: 'Desiderius Erasmus es una estatua (tourism=artwork, artwork_type=statue)', fuente: 'osm:n3456200469' },
       { dato: 'Het Afscheid es una escultura (tourism=artwork, artwork_type=sculpture)', fuente: 'osm:n3932977375' },
       { dato: 'Moeder en Kind (Mother and Child) es una escultura (tourism=artwork, artwork_type=sculpture)', fuente: 'osm:n3932977378' },
       { dato: 'El Museumpark reúne muchos de los museos de la ciudad', fuente: 'wikivoyage:en:Rotterdam' },
