@@ -1,0 +1,192 @@
+{
+ "ciudad": "lauterbrunnen",
+ "paseos": {
+  "w-lauterbrunnen-mirador-trummelbach": {
+   "anclas": [
+    {
+     "ref": "osm:n9817940017",
+     "nombre": "Staubbachfall Viewpoint",
+     "lat": 46.594885,
+     "lng": 7.908366,
+     "distM": 2.8
+    },
+    {
+     "ref": "osm:w25076326@0.5",
+     "nombre": "Alte Stechelbergstrasse",
+     "lat": 46.592667,
+     "lng": 7.907435,
+     "distM": 1.9
+    },
+    {
+     "ref": "osm:w117905369@0.5",
+     "nombre": "Alte Stechelbergstrasse",
+     "lat": 46.590648,
+     "lng": 7.90759,
+     "distM": 2.3
+    },
+    {
+     "ref": "osm:w56676549@0.5",
+     "nombre": "Alte Stechelbergstrasse",
+     "lat": 46.587648,
+     "lng": 7.909101,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w498753160@0.5",
+     "nombre": "Alte Stechelbergstrasse",
+     "lat": 46.584137,
+     "lng": 7.910529,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w899483961@0.5",
+     "nombre": "Alte Stechelbergstrasse",
+     "lat": 46.580264,
+     "lng": 7.909706,
+     "distM": 1.5
+    },
+    {
+     "ref": "osm:w1313065254@0.5",
+     "nombre": "Alte Stechelbergstrasse",
+     "lat": 46.57793,
+     "lng": 7.908917,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w316669298@0.0",
+     "nombre": "Alte Stechelbergstrasse",
+     "lat": 46.576683,
+     "lng": 7.908523,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:n260938019",
+     "nombre": "Trümmelbachfälle",
+     "lat": 46.570006,
+     "lng": 7.913207,
+     "distM": 13.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:n9817940017",
+     "nombre": "Staubbachfall Viewpoint",
+     "lat": 46.594885,
+     "lng": 7.908366,
+     "distM": 2.8
+    },
+    {
+     "ref": "osm:n260938019",
+     "nombre": "Trümmelbachfälle",
+     "lat": 46.570006,
+     "lng": 7.913207,
+     "distM": 13.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Las Staubbachfälle (Staubbach Falls) entran en el campo de visión al sur de la estación de Lauterbrunnen",
+     "fuente": "wikivoyage:en:Lauterbrunnen"
+    },
+    {
+     "dato": "El Staubbachfall Viewpoint es un mirador (tourism=viewpoint) y su nombre en el mapa lo vincula con la cascada de Staubbach",
+     "fuente": "osm:n9817940017"
+    },
+    {
+     "dato": "Las Trümmelbachfälle son diez cascadas subterráneas",
+     "fuente": "wikivoyage:en:Lauterbrunnen"
+    },
+    {
+     "dato": "Wikivoyage describe la caminata a las Trümmelbachfälle por un camino lateral más tranquilo desde las Staubbachfälle, con un puente peatonal hacia la carretera principal y la entrada de las cascadas",
+     "fuente": "wikivoyage:en:Lauterbrunnen"
+    },
+    {
+     "dato": "La Alte Stechelbergstrasse es una calle local del valle (highway=unclassified)",
+     "fuente": "osm:w117905369"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 3.253,
+    "puntos": 42,
+    "resumen": 12,
+    "minutos": 110,
+    "retroceso": 0,
+    "extremosM": 2765,
+    "anclas": [
+     {
+      "ref": "osm:n9817940017",
+      "distM": 2.8,
+      "km": 0
+     },
+     {
+      "ref": "osm:w25076326@0.5",
+      "distM": 1.9,
+      "km": 0.309
+     },
+     {
+      "ref": "osm:w117905369@0.5",
+      "distM": 2.3,
+      "km": 0.538
+     },
+     {
+      "ref": "osm:w56676549@0.5",
+      "distM": 0.1,
+      "km": 0.901
+     },
+     {
+      "ref": "osm:w498753160@0.5",
+      "distM": 1.1,
+      "km": 1.305
+     },
+     {
+      "ref": "osm:w899483961@0.5",
+      "distM": 1.5,
+      "km": 1.745
+     },
+     {
+      "ref": "osm:w1313065254@0.5",
+      "distM": 0.3,
+      "km": 2.011
+     },
+     {
+      "ref": "osm:w316669298@0.0",
+      "distM": 0.2,
+      "km": 2.152
+     },
+     {
+      "ref": "osm:n260938019",
+      "distM": 13.3,
+      "km": 3.253
+     }
+    ],
+    "sepMaxKm": 0.821,
+    "rodeo": 1.341,
+    "nombrados": [
+     {
+      "ref": "osm:n9817940017",
+      "nombre": "Staubbachfall Viewpoint",
+      "distM": 2.8
+     },
+     {
+      "ref": "osm:n260938019",
+      "nombre": "Trümmelbachfälle",
+      "distM": 13.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [
+    "rodeo: entre «Alte Stechelbergstrasse» y «Trümmelbachfälle» el recorrido mide 1,34 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "b8917640af0fd6f38caaab0c15ed58d0498ff84078851393106ef251bd9c815a",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/7.908366,46.594885;7.907435,46.592667;7.90759,46.590648;7.909101,46.587648;7.910529,46.584137;7.909706,46.580264;7.908917,46.57793;7.908523,46.576683;7.913207,46.570006?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:19:32.152Z",
+    "distanciaM": 3281.7
+   }
+  }
+ },
+ "descartados": {}
+}

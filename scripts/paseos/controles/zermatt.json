@@ -1,0 +1,222 @@
+{
+ "ciudad": "zermatt",
+ "paseos": {
+  "w-zermatt-bahnhofstrasse-matterhorn-museum": {
+   "anclas": [
+    {
+     "ref": "wd:Q8069422",
+     "nombre": "Bahnhof Zermatt",
+     "lat": 46.0242,
+     "lng": 7.7475,
+     "distM": 4.5
+    },
+    {
+     "ref": "osm:w22327700@0.5",
+     "nombre": "Bahnhofstrasse",
+     "lat": 46.021461,
+     "lng": 7.746925,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w631955743@0.5",
+     "nombre": "Bahnhofstrasse",
+     "lat": 46.019574,
+     "lng": 7.746131,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w1442258659@0.5",
+     "nombre": "Oberdorfstrasse",
+     "lat": 46.019199,
+     "lng": 7.745708,
+     "distM": 2.3
+    },
+    {
+     "ref": "osm:w153168131@0.5",
+     "nombre": "Oberdorfstrasse",
+     "lat": 46.017427,
+     "lng": 7.744468,
+     "distM": 3
+    },
+    {
+     "ref": "osm:w153168131@1",
+     "nombre": "Oberdorfstrasse",
+     "lat": 46.016138,
+     "lng": 7.742836,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "wd:Q8069422",
+     "nombre": "Bahnhof Zermatt",
+     "lat": 46.0242,
+     "lng": 7.7475,
+     "distM": 4.5
+    },
+    {
+     "ref": "osm:w22327700@0.5",
+     "nombre": "Bahnhofstrasse",
+     "lat": 46.021461,
+     "lng": 7.746925,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q15251785",
+     "nombre": "Matterhorn Museum",
+     "lat": 46.01972,
+     "lng": 7.74611,
+     "distM": 3.4
+    },
+    {
+     "ref": "osm:w30952471",
+     "nombre": "Kirche St. Mauritius",
+     "lat": 46.0194842,
+     "lng": 7.7465354,
+     "distM": 33.7
+    },
+    {
+     "ref": "osm:n5727976699",
+     "nombre": "Murmeli-Brunnen",
+     "lat": 46.019746,
+     "lng": 7.746263,
+     "distM": 7.6
+    },
+    {
+     "ref": "osm:n5477800604",
+     "nombre": "Bronze Alphorn",
+     "lat": 46.019422,
+     "lng": 7.74612,
+     "distM": 3.7
+    },
+    {
+     "ref": "osm:w153168131@0.5",
+     "nombre": "Oberdorfstrasse",
+     "lat": 46.017427,
+     "lng": 7.744468,
+     "distM": 3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Bahnhofstrasse es la calle principal del pueblo y va de la estación a la iglesia",
+     "fuente": "wikivoyage:en:Zermatt"
+    },
+    {
+     "dato": "La Bahnhofstrasse es una calle peatonal adoquinada (highway=pedestrian, surface=sett)",
+     "fuente": "osm:w22327700"
+    },
+    {
+     "dato": "El Matterhorn Museum es un museo de Zermatt",
+     "fuente": "wikidata:Q15251785"
+    },
+    {
+     "dato": "La Kirche St. Mauritius es una iglesia (amenity=place_of_worship, building=church)",
+     "fuente": "osm:w30952471"
+    },
+    {
+     "dato": "El Murmeli-Brunnen es una fuente (amenity=fountain)",
+     "fuente": "osm:n5727976699"
+    },
+    {
+     "dato": "Bronze Alphorn es una obra de arte (tourism=artwork)",
+     "fuente": "osm:n5477800604"
+    },
+    {
+     "dato": "Casi todos los vehículos de Zermatt van con batería y son casi silenciosos; los taxistas suelen dar por hecho que el peatón los ve venir",
+     "fuente": "wikivoyage:en:Zermatt"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.056,
+    "puntos": 14,
+    "resumen": 7,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 961,
+    "anclas": [
+     {
+      "ref": "wd:Q8069422",
+      "distM": 4.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w22327700@0.5",
+      "distM": 0.4,
+      "km": 0.359
+     },
+     {
+      "ref": "osm:w631955743@0.5",
+      "distM": 1.1,
+      "km": 0.579
+     },
+     {
+      "ref": "osm:w1442258659@0.5",
+      "distM": 2.3,
+      "km": 0.635
+     },
+     {
+      "ref": "osm:w153168131@0.5",
+      "distM": 3,
+      "km": 0.867
+     },
+     {
+      "ref": "osm:w153168131@1",
+      "distM": 0.4,
+      "km": 1.056
+     }
+    ],
+    "sepMaxKm": 0.306,
+    "rodeo": 1.172,
+    "nombrados": [
+     {
+      "ref": "wd:Q8069422",
+      "nombre": "Bahnhof Zermatt",
+      "distM": 4.5
+     },
+     {
+      "ref": "osm:w22327700@0.5",
+      "nombre": "Bahnhofstrasse",
+      "distM": 0.4
+     },
+     {
+      "ref": "b:wd-Q15251785",
+      "nombre": "Matterhorn Museum",
+      "distM": 3.4
+     },
+     {
+      "ref": "osm:w30952471",
+      "nombre": "Kirche St. Mauritius",
+      "distM": 33.7
+     },
+     {
+      "ref": "osm:n5727976699",
+      "nombre": "Murmeli-Brunnen",
+      "distM": 7.6
+     },
+     {
+      "ref": "osm:n5477800604",
+      "nombre": "Bronze Alphorn",
+      "distM": 3.7
+     },
+     {
+      "ref": "osm:w153168131@0.5",
+      "nombre": "Oberdorfstrasse",
+      "distM": 3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.012
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "fd9753e25a0a856db7ae1f02614698fc4b45d7cf693cef26e466877d9a8cc89b",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/7.7475,46.0242;7.746925,46.021461;7.746131,46.019574;7.745708,46.019199;7.744468,46.017427;7.742836,46.016138?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:19:21.058Z",
+    "distanciaM": 1068.9
+   }
+  }
+ },
+ "descartados": {}
+}

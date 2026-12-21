@@ -1,0 +1,487 @@
+{
+ "ciudad": "lugano",
+ "paseos": {
+  "w-lugano-catedral-via-nassa-masi": {
+   "anclas": [
+    {
+     "ref": "osm:w156471740@1",
+     "nombre": "Via Cattedrale",
+     "lat": 46.004898,
+     "lng": 8.948851,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w156471740@0.605",
+     "nombre": "Via Cattedrale",
+     "lat": 46.005096,
+     "lng": 8.949029,
+     "distM": 1.6
+    },
+    {
+     "ref": "osm:w156471740@0",
+     "nombre": "Via Cattedrale",
+     "lat": 46.004522,
+     "lng": 8.949688,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w27868512@0",
+     "nombre": "Via Pessina",
+     "lat": 46.004238,
+     "lng": 8.950385,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w27868512@1",
+     "nombre": "Via Pessina",
+     "lat": 46.003714,
+     "lng": 8.950395,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w27872951@1",
+     "nombre": "Via dei Pesci",
+     "lat": 46.003822,
+     "lng": 8.950696,
+     "distM": 3.7
+    },
+    {
+     "ref": "osm:w576220383@0.18",
+     "nombre": "(sin nombre: highway=path)",
+     "lat": 46.003844,
+     "lng": 8.950989,
+     "distM": 3.1
+    },
+    {
+     "ref": "osm:w383279587@1",
+     "nombre": "Via Nassa",
+     "lat": 46.003664,
+     "lng": 8.950903,
+     "distM": 2.3
+    },
+    {
+     "ref": "osm:w383279587@0",
+     "nombre": "Via Nassa",
+     "lat": 46.003543,
+     "lng": 8.950484,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w304791942@0.789",
+     "nombre": "Via Nassa",
+     "lat": 46.002858,
+     "lng": 8.949948,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w304791942@0.563",
+     "nombre": "Via Nassa",
+     "lat": 46.002036,
+     "lng": 8.949609,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w304791942@0.366",
+     "nombre": "Via Nassa",
+     "lat": 46.001296,
+     "lng": 8.949492,
+     "distM": 4
+    },
+    {
+     "ref": "osm:w304791942@0.063",
+     "nombre": "Via Nassa",
+     "lat": 46.000163,
+     "lng": 8.949257,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q56875825",
+     "nombre": "Museo d'arte della Svizzera italiana",
+     "lat": 45.99934,
+     "lng": 8.94807,
+     "distM": 24.7
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q672526",
+     "nombre": "Catedral de San Lorenzo",
+     "lat": 46.00461,
+     "lng": 8.94856,
+     "distM": 39.1
+    },
+    {
+     "ref": "b:wd-Q29527321",
+     "nombre": "Palazzo Civico di Lugano",
+     "lat": 46.00352,
+     "lng": 8.95124,
+     "distM": 24.7
+    },
+    {
+     "ref": "b:wd-Q3673656",
+     "nombre": "Chiesa di Santa Maria degli Angeli",
+     "lat": 46.00001,
+     "lng": 8.94904,
+     "distM": 20.6
+    },
+    {
+     "ref": "b:wd-Q56875825",
+     "nombre": "Museo d'arte della Svizzera italiana",
+     "lat": 45.99934,
+     "lng": 8.94807,
+     "distM": 24.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Via Nassa es la calle del centro de Lugano donde se concentran las tiendas de marcas",
+     "fuente": "wikivoyage:en:Lugano"
+    },
+    {
+     "dato": "La Via Nassa es una calle peatonal",
+     "fuente": "osm:w304791942"
+    },
+    {
+     "dato": "El Palazzo Civico, en la Piazza Riforma, es el ayuntamiento de Lugano",
+     "fuente": "wikivoyage:en:Lugano"
+    },
+    {
+     "dato": "Santa Maria degli Angioli tiene un fresco del siglo XVI de Bernardino Luini que ocupa toda una pared",
+     "fuente": "wikivoyage:en:Lugano"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.912,
+    "puntos": 18,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 616,
+    "anclas": [
+     {
+      "ref": "osm:w156471740@1",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w156471740@0.605",
+      "distM": 1.6,
+      "km": 0.053
+     },
+     {
+      "ref": "osm:w156471740@0",
+      "distM": 0.1,
+      "km": 0.134
+     },
+     {
+      "ref": "osm:w27868512@0",
+      "distM": 0.3,
+      "km": 0.197
+     },
+     {
+      "ref": "osm:w27868512@1",
+      "distM": 0.3,
+      "km": 0.258
+     },
+     {
+      "ref": "osm:w27872951@1",
+      "distM": 3.7,
+      "km": 0.284
+     },
+     {
+      "ref": "osm:w576220383@0.18",
+      "distM": 3.1,
+      "km": 0.305
+     },
+     {
+      "ref": "osm:w383279587@1",
+      "distM": 2.3,
+      "km": 0.333
+     },
+     {
+      "ref": "osm:w383279587@0",
+      "distM": 1.4,
+      "km": 0.369
+     },
+     {
+      "ref": "osm:w304791942@0.789",
+      "distM": 1.3,
+      "km": 0.457
+     },
+     {
+      "ref": "osm:w304791942@0.563",
+      "distM": 0,
+      "km": 0.552
+     },
+     {
+      "ref": "osm:w304791942@0.366",
+      "distM": 4,
+      "km": 0.634
+     },
+     {
+      "ref": "osm:w304791942@0.063",
+      "distM": 0.3,
+      "km": 0.761
+     },
+     {
+      "ref": "b:wd-Q56875825",
+      "distM": 24.7,
+      "km": 0.912
+     }
+    ],
+    "sepMaxKm": 0.129,
+    "rodeo": 1.01,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q672526",
+      "nombre": "Catedral de San Lorenzo",
+      "distM": 39.1
+     },
+     {
+      "ref": "b:wd-Q29527321",
+      "nombre": "Palazzo Civico di Lugano",
+      "distM": 24.7
+     },
+     {
+      "ref": "b:wd-Q3673656",
+      "nombre": "Chiesa di Santa Maria degli Angeli",
+      "distM": 20.6
+     },
+     {
+      "ref": "b:wd-Q56875825",
+      "nombre": "Museo d'arte della Svizzera italiana",
+      "distM": 24.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.011
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "43fd6977c816f15caa89b57f98f03022e26949637f9cdfddd94f23729d2079d3",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/8.948851,46.004898;8.949029,46.005096;8.949688,46.004522;8.950385,46.004238;8.950395,46.003714;8.950696,46.003822;8.950989,46.003844;8.950903,46.003664;8.950484,46.003543;8.949948,46.002858;8.949609,46.002036;8.949492,46.001296;8.949257,46.000163;8.94807,45.99934?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:19:36.978Z",
+    "distanciaM": 922.7
+   }
+  },
+  "w-lugano-costanera-parque-ciani-musec": {
+   "anclas": [
+    {
+     "ref": "osm:w28285131",
+     "nombre": "Parco Civico Villa Ciani",
+     "lat": 46.003948,
+     "lng": 8.958512,
+     "distM": 9.5
+    },
+    {
+     "ref": "osm:w383279562@0",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 46.003759,
+     "lng": 8.955731,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w383279562@0.626",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 46.003512,
+     "lng": 8.953352,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w383279562@0.856",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 46.003394,
+     "lng": 8.952488,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w383279562@1",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 46.003207,
+     "lng": 8.952004,
+     "distM": 2.4
+    },
+    {
+     "ref": "osm:w122843503@0",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 46.003066,
+     "lng": 8.951672,
+     "distM": 2.2
+    },
+    {
+     "ref": "osm:w122843503@0.434",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 46.001087,
+     "lng": 8.949851,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w122843503@0.785",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 45.999115,
+     "lng": 8.949919,
+     "distM": 1.6
+    },
+    {
+     "ref": "osm:w122843503@1",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 45.998321,
+     "lng": 8.948711,
+     "distM": 1.7
+    },
+    {
+     "ref": "b:wd-Q665206",
+     "nombre": "Museo delle culture (MUSEC)",
+     "lat": 45.99644,
+     "lng": 8.94683,
+     "distM": 7.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w28285131",
+     "nombre": "Parco Civico Villa Ciani",
+     "lat": 46.003948,
+     "lng": 8.958512,
+     "distM": 9.5
+    },
+    {
+     "ref": "osm:w32750415",
+     "nombre": "Piazza Alessandro Manzoni",
+     "lat": 46.00363,
+     "lng": 8.952426,
+     "distM": 25.9
+    },
+    {
+     "ref": "b:wd-Q29527321",
+     "nombre": "Palazzo Civico di Lugano",
+     "lat": 46.00352,
+     "lng": 8.95124,
+     "distM": 62.4
+    },
+    {
+     "ref": "b:wd-Q665206",
+     "nombre": "Museo delle culture (MUSEC)",
+     "lat": 45.99644,
+     "lng": 8.94683,
+     "distM": 7.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Parco Civico es un parque tranquilo con una gran variedad de flores y árboles, donde está la Villa Ciani",
+     "fuente": "wikivoyage:en:Lugano"
+    },
+    {
+     "dato": "El Palazzo Civico, en la Piazza Riforma, es el ayuntamiento de Lugano",
+     "fuente": "wikivoyage:en:Lugano"
+    },
+    {
+     "dato": "En verano conviene pasear por la costanera junto al lago, con bares y cafés al aire libre; un bar de la Piazza Manzoni está directamente a orillas del agua",
+     "fuente": "wikivoyage:en:Lugano"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.473,
+    "puntos": 20,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1232,
+    "anclas": [
+     {
+      "ref": "osm:w28285131",
+      "distM": 9.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w383279562@0",
+      "distM": 0.2,
+      "km": 0.242
+     },
+     {
+      "ref": "osm:w383279562@0.626",
+      "distM": 0.4,
+      "km": 0.428
+     },
+     {
+      "ref": "osm:w383279562@0.856",
+      "distM": 1,
+      "km": 0.496
+     },
+     {
+      "ref": "osm:w383279562@1",
+      "distM": 2.4,
+      "km": 0.539
+     },
+     {
+      "ref": "osm:w122843503@0",
+      "distM": 2.2,
+      "km": 0.569
+     },
+     {
+      "ref": "osm:w122843503@0.434",
+      "distM": 0.1,
+      "km": 0.841
+     },
+     {
+      "ref": "osm:w122843503@0.785",
+      "distM": 1.6,
+      "km": 1.063
+     },
+     {
+      "ref": "osm:w122843503@1",
+      "distM": 1.7,
+      "km": 1.197
+     },
+     {
+      "ref": "b:wd-Q665206",
+      "distM": 7.3,
+      "km": 1.473
+     }
+    ],
+    "sepMaxKm": 0.26,
+    "rodeo": 1.119,
+    "nombrados": [
+     {
+      "ref": "osm:w28285131",
+      "nombre": "Parco Civico Villa Ciani",
+      "distM": 9.5
+     },
+     {
+      "ref": "osm:w32750415",
+      "nombre": "Piazza Alessandro Manzoni",
+      "distM": 25.9
+     },
+     {
+      "ref": "b:wd-Q29527321",
+      "nombre": "Palazzo Civico di Lugano",
+      "distM": 62.4
+     },
+     {
+      "ref": "b:wd-Q665206",
+      "nombre": "Museo delle culture (MUSEC)",
+      "distM": 7.3
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-lugano-catedral-via-nassa-masi",
+      "parte": 0.054
+     }
+    ],
+    "rutaDif": 0.006
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "c5aa41cebc0351b1430dfd81146092e67b8b66e88c417acfb7c0093a2b7d85b2",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/8.958512,46.003948;8.955731,46.003759;8.953352,46.003512;8.952488,46.003394;8.952004,46.003207;8.951672,46.003066;8.949851,46.001087;8.949919,45.999115;8.948711,45.998321;8.94683,45.99644?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:19:38.175Z",
+    "distanciaM": 1481.7
+   }
+  }
+ },
+ "descartados": {}
+}

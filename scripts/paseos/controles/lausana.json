@@ -1,0 +1,414 @@
+{
+ "ciudad": "lausana",
+ "paseos": {
+  "w-lausana-casco-antiguo-catedral": {
+   "anclas": [
+    {
+     "ref": "osm:w1551304479@0.5",
+     "nombre": "Place de la Gare",
+     "lat": 46.517239,
+     "lng": 6.629309,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1282103977@1",
+     "nombre": "Rue du Petit-Chêne",
+     "lat": 46.51765,
+     "lng": 6.629146,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w1330192748@1",
+     "nombre": "Rue du Petit-Chêne",
+     "lat": 46.518912,
+     "lng": 6.631632,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w86932035@0",
+     "nombre": "Place Saint-François",
+     "lat": 46.519867,
+     "lng": 6.632789,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w5119067@1",
+     "nombre": "Rue Saint-François",
+     "lat": 46.520085,
+     "lng": 6.633909,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w5119065@0",
+     "nombre": "Rue du Pont",
+     "lat": 46.520983,
+     "lng": 6.633529,
+     "distM": 1.8
+    },
+    {
+     "ref": "osm:w5119065@1",
+     "nombre": "Rue du Pont",
+     "lat": 46.521626,
+     "lng": 6.633268,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w44176028@0",
+     "nombre": "Place de la Palud",
+     "lat": 46.521868,
+     "lng": 6.633619,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w302056840@0",
+     "nombre": "Escaliers du Marché",
+     "lat": 46.522433,
+     "lng": 6.634235,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w126620677@1",
+     "nombre": "Place de la Cathédrale",
+     "lat": 46.522628,
+     "lng": 6.634651,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w5119071@0.33",
+     "nombre": "Rue Cité-Devant",
+     "lat": 46.523324,
+     "lng": 6.635204,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w5119071@1",
+     "nombre": "Rue Cité-Devant",
+     "lat": 46.524237,
+     "lng": 6.635688,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "wd:Q669678",
+     "nombre": "Estación de Lausana",
+     "lat": 46.51678,
+     "lng": 6.6291,
+     "distM": 53.3
+    },
+    {
+     "ref": "osm:w86932035",
+     "nombre": "Place Saint-François",
+     "lat": 46.519927,
+     "lng": 6.633313,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:r4058624",
+     "nombre": "Place de la Palud",
+     "lat": 46.52192,
+     "lng": 6.632922,
+     "distM": 19.4
+    },
+    {
+     "ref": "b:wd-Q3146152",
+     "nombre": "Hôtel de ville",
+     "lat": 46.52173,
+     "lng": 6.63288,
+     "distM": 20.4
+    },
+    {
+     "ref": "osm:w23395578",
+     "nombre": "Escaliers du Marché",
+     "lat": 46.522144,
+     "lng": 6.63381,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q669544",
+     "nombre": "Catedral de Lausana",
+     "lat": 46.5225,
+     "lng": 6.63556,
+     "distM": 53.9
+    },
+    {
+     "ref": "b:wd-Q688912",
+     "nombre": "Château Saint-Maire",
+     "lat": 46.52486,
+     "lng": 6.63571,
+     "distM": 68.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Los Escaliers du Marché son una escalera de madera con techo",
+     "fuente": "osm:w23395578"
+    },
+    {
+     "dato": "La catedral está en lo alto del casco antiguo, en la colina de la Cité, la parte más antigua de la ciudad vieja, donde también está el castillo",
+     "fuente": "wikivoyage:en:Lausanne"
+    },
+    {
+     "dato": "La pequeña plaza exterior de la catedral ofrece una vista de la ciudad, y desde la torre la vista es más amplia",
+     "fuente": "wikivoyage:en:Lausanne"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.122,
+    "puntos": 26,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 915,
+    "anclas": [
+     {
+      "ref": "osm:w1551304479@0.5",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1282103977@1",
+      "distM": 1.7,
+      "km": 0.059
+     },
+     {
+      "ref": "osm:w1330192748@1",
+      "distM": 0,
+      "km": 0.304
+     },
+     {
+      "ref": "osm:w86932035@0",
+      "distM": 0.3,
+      "km": 0.454
+     },
+     {
+      "ref": "osm:w5119067@1",
+      "distM": 0.5,
+      "km": 0.547
+     },
+     {
+      "ref": "osm:w5119065@0",
+      "distM": 1.8,
+      "km": 0.652
+     },
+     {
+      "ref": "osm:w5119065@1",
+      "distM": 0.2,
+      "km": 0.727
+     },
+     {
+      "ref": "osm:w44176028@0",
+      "distM": 0.2,
+      "km": 0.789
+     },
+     {
+      "ref": "osm:w302056840@0",
+      "distM": 0.4,
+      "km": 0.869
+     },
+     {
+      "ref": "osm:w126620677@1",
+      "distM": 0.2,
+      "km": 0.909
+     },
+     {
+      "ref": "osm:w5119071@0.33",
+      "distM": 1.1,
+      "km": 1.014
+     },
+     {
+      "ref": "osm:w5119071@1",
+      "distM": 0,
+      "km": 1.122
+     }
+    ],
+    "sepMaxKm": 0.236,
+    "rodeo": 1.036,
+    "nombrados": [
+     {
+      "ref": "wd:Q669678",
+      "nombre": "Estación de Lausana",
+      "distM": 53.3
+     },
+     {
+      "ref": "osm:w86932035",
+      "nombre": "Place Saint-François",
+      "distM": 0.4
+     },
+     {
+      "ref": "osm:r4058624",
+      "nombre": "Place de la Palud",
+      "distM": 19.4
+     },
+     {
+      "ref": "b:wd-Q3146152",
+      "nombre": "Hôtel de ville",
+      "distM": 20.4
+     },
+     {
+      "ref": "osm:w23395578",
+      "nombre": "Escaliers du Marché",
+      "distM": 0.1
+     },
+     {
+      "ref": "b:wd-Q669544",
+      "nombre": "Catedral de Lausana",
+      "distM": 53.9
+     },
+     {
+      "ref": "b:wd-Q688912",
+      "nombre": "Château Saint-Maire",
+      "distM": 68.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.017
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "cb44c060e64b3b27877aa8b1b64bac6734190bc8a7847b8c0d754dc3af623882",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/6.629309,46.517239;6.629146,46.51765;6.631632,46.518912;6.632789,46.519867;6.633909,46.520085;6.633529,46.520983;6.633268,46.521626;6.633619,46.521868;6.634235,46.522433;6.634651,46.522628;6.635204,46.523324;6.635688,46.524237?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:19:34.574Z",
+    "distanciaM": 1141.7
+   }
+  },
+  "w-lausana-ouchy-quai-de-belgique": {
+   "anclas": [
+    {
+     "ref": "osm:w338773145@0.626",
+     "nombre": "Vieux-Port",
+     "lat": 46.506615,
+     "lng": 6.627953,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w72442950@0",
+     "nombre": "Quai de Belgique",
+     "lat": 46.506876,
+     "lng": 6.629266,
+     "distM": 3.5
+    },
+    {
+     "ref": "osm:w72442950@0.3",
+     "nombre": "Quai de Belgique",
+     "lat": 46.507153,
+     "lng": 6.633053,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w72442950@0.6",
+     "nombre": "Quai de Belgique",
+     "lat": 46.50618,
+     "lng": 6.636856,
+     "distM": 2.7
+    },
+    {
+     "ref": "osm:w72442950@0.944",
+     "nombre": "Quai de Belgique",
+     "lat": 46.505024,
+     "lng": 6.641192,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q668559",
+     "nombre": "Château d'Ouchy",
+     "lat": 46.50672,
+     "lng": 6.62761,
+     "distM": 28.3
+    },
+    {
+     "ref": "osm:w56338479",
+     "nombre": "Tour Haldimand",
+     "lat": 46.505114,
+     "lng": 6.641524,
+     "distM": 27.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Ouchy fue un pueblo de pescadores y se sumó a Lausana en el siglo XIX para servir de puerto sobre el lago Lemán",
+     "fuente": "wikivoyage:en:Lausanne"
+    },
+    {
+     "dato": "El Château d'Ouchy es un castillo que funciona hoy como hotel",
+     "fuente": "osm:w44772362"
+    },
+    {
+     "dato": "La Tour Haldimand figura como ruina histórica",
+     "fuente": "osm:w56338479"
+    },
+    {
+     "dato": "El Quai de Belgique es una calle peatonal",
+     "fuente": "osm:w72442950"
+    },
+    {
+     "dato": "Ouchy tiene vistas del lago y de los Alpes",
+     "fuente": "wikivoyage:en:Lausanne"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.106,
+    "puntos": 8,
+    "resumen": 6,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 1030,
+    "anclas": [
+     {
+      "ref": "osm:w338773145@0.626",
+      "distM": 0.1,
+      "km": 0.001
+     },
+     {
+      "ref": "osm:w72442950@0",
+      "distM": 3.5,
+      "km": 0.136
+     },
+     {
+      "ref": "osm:w72442950@0.3",
+      "distM": 0.5,
+      "km": 0.439
+     },
+     {
+      "ref": "osm:w72442950@0.6",
+      "distM": 2.7,
+      "km": 0.75
+     },
+     {
+      "ref": "osm:w72442950@0.944",
+      "distM": 0.5,
+      "km": 1.106
+     }
+    ],
+    "sepMaxKm": 0.356,
+    "rodeo": 1.038,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q668559",
+      "nombre": "Château d'Ouchy",
+      "distM": 28.3
+     },
+     {
+      "ref": "osm:w56338479",
+      "nombre": "Tour Haldimand",
+      "distM": 27.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "8e0c189e30e5495aa6db1daa90acb5be16c868e81c2c8f45d040cac456014c08",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/6.627953,46.506615;6.629266,46.506876;6.633053,46.507153;6.636856,46.50618;6.641192,46.505024?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:19:35.770Z",
+    "distanciaM": 1113.5
+   }
+  }
+ },
+ "descartados": {}
+}

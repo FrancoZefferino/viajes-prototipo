@@ -1,0 +1,202 @@
+{
+ "ciudad": "giethoorn",
+ "paseos": {
+  "w-giethoorn-binnenpad": {
+   "anclas": [
+    {
+     "ref": "osm:w278989304@0.5",
+     "nombre": "Binnenpad",
+     "lat": 52.725246,
+     "lng": 6.090159,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w278989311@0.5",
+     "nombre": "Binnenpad",
+     "lat": 52.723134,
+     "lng": 6.090169,
+     "distM": 2.3
+    },
+    {
+     "ref": "osm:w278977768@0.5",
+     "nombre": "Binnenpad",
+     "lat": 52.722047,
+     "lng": 6.090106,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w278977773@0.5",
+     "nombre": "Binnenpad",
+     "lat": 52.721445,
+     "lng": 6.090214,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w278977765@0.5",
+     "nombre": "Binnenpad",
+     "lat": 52.71998,
+     "lng": 6.090311,
+     "distM": 2.9
+    },
+    {
+     "ref": "osm:w278973867@0.5",
+     "nombre": "Binnenpad",
+     "lat": 52.718661,
+     "lng": 6.090552,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w278955188@0.5",
+     "nombre": "Binnenpad",
+     "lat": 52.716977,
+     "lng": 6.090217,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w1319747483@1",
+     "nombre": "Binnenpad",
+     "lat": 52.716056,
+     "lng": 6.089685,
+     "distM": 0.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-osmn2832694263",
+     "nombre": "De Oude Aarde",
+     "lat": 52.72515,
+     "lng": 6.09089,
+     "distM": 49
+    },
+    {
+     "ref": "osm:w278977768",
+     "nombre": "Binnenpad",
+     "lat": 52.722047,
+     "lng": 6.090106,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:n2833466259",
+     "nombre": "Fanfare",
+     "lat": 52.722377,
+     "lng": 6.08992,
+     "distM": 7.1
+    },
+    {
+     "ref": "b:wd-osmn7108078115",
+     "nombre": "Museum Giethoorn 't Olde Maat Uus",
+     "lat": 52.72222,
+     "lng": 6.08983,
+     "distM": 15.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Giethoorn es conocida por su red de canales y sus 176 puentes, y en el centro no hay carreteras",
+     "fuente": "wikivoyage:en:Giethoorn"
+    },
+    {
+     "dato": "De Oude Aarde es un museo con una colección de gemas, minerales y fósiles",
+     "fuente": "wikivoyage:en:Giethoorn"
+    },
+    {
+     "dato": "El museo 't Olde Maat Uus trata de la vida en Giethoorn hacia 1900 y funciona en una antigua granja",
+     "fuente": "wikivoyage:en:Giethoorn"
+    },
+    {
+     "dato": "En Giethoorn es común un tipo de granja, la bultrugboerderij, que parece tener una joroba porque el granero es más grande que la casa de adelante",
+     "fuente": "wikivoyage:en:Giethoorn"
+    },
+    {
+     "dato": "Fanfare es una obra de arte (tourism=artwork)",
+     "fuente": "osm:n2833466259"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.043,
+    "puntos": 14,
+    "resumen": 5,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 1017,
+    "anclas": [
+     {
+      "ref": "osm:w278989304@0.5",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w278989311@0.5",
+      "distM": 2.3,
+      "km": 0.234
+     },
+     {
+      "ref": "osm:w278977768@0.5",
+      "distM": 1.1,
+      "km": 0.364
+     },
+     {
+      "ref": "osm:w278977773@0.5",
+      "distM": 0.6,
+      "km": 0.431
+     },
+     {
+      "ref": "osm:w278977765@0.5",
+      "distM": 2.9,
+      "km": 0.593
+     },
+     {
+      "ref": "osm:w278973867@0.5",
+      "distM": 1.4,
+      "km": 0.74
+     },
+     {
+      "ref": "osm:w278955188@0.5",
+      "distM": 0.3,
+      "km": 0.934
+     },
+     {
+      "ref": "osm:w1319747483@1",
+      "distM": 0.6,
+      "km": 1.043
+     }
+    ],
+    "sepMaxKm": 0.234,
+    "rodeo": 1.036,
+    "nombrados": [
+     {
+      "ref": "b:wd-osmn2832694263",
+      "nombre": "De Oude Aarde",
+      "distM": 49
+     },
+     {
+      "ref": "osm:w278977768",
+      "nombre": "Binnenpad",
+      "distM": 1.1
+     },
+     {
+      "ref": "osm:n2833466259",
+      "nombre": "Fanfare",
+      "distM": 7.1
+     },
+     {
+      "ref": "b:wd-osmn7108078115",
+      "nombre": "Museum Giethoorn 't Olde Maat Uus",
+      "distM": 15.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.008
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "5013fbbd80a179c0b7159d915745479e0a3173128d20b2fd946389b26d8b98fe",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/6.090159,52.725246;6.090169,52.723134;6.090106,52.722047;6.090214,52.721445;6.090311,52.71998;6.090552,52.718661;6.090217,52.716977;6.089685,52.716056?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:52:30.673Z",
+    "distanciaM": 1051.4
+   }
+  }
+ },
+ "descartados": {}
+}

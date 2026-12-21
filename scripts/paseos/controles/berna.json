@@ -1,0 +1,690 @@
+{
+ "ciudad": "berna",
+ "paseos": {
+  "w-berna-zytglogge-munster-nydegg": {
+   "anclas": [
+    {
+     "ref": "osm:w148218646@0.3",
+     "nombre": "Spitalgasse",
+     "lat": 46.94786,
+     "lng": 7.441433,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q1588585",
+     "nombre": "Kafigturm",
+     "lat": 46.94816,
+     "lng": 7.44394,
+     "distM": 2.5
+    },
+    {
+     "ref": "b:wd-Q246105",
+     "nombre": "Zytgloggeturm",
+     "lat": 46.94806,
+     "lng": 7.44778,
+     "distM": 3
+    },
+    {
+     "ref": "osm:w4682098@0.44",
+     "nombre": "Kramgasse",
+     "lat": 46.947969,
+     "lng": 7.449965,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w225818272@0.5",
+     "nombre": "Münstergässchen",
+     "lat": 46.947706,
+     "lng": 7.450704,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w306997716@0.122",
+     "nombre": "Münstergasse",
+     "lat": 46.947468,
+     "lng": 7.450577,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w4707429@0.9",
+     "nombre": "Münstergasse",
+     "lat": 46.947503,
+     "lng": 7.452242,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w89436339@0.4",
+     "nombre": "Junkerngasse",
+     "lat": 46.947733,
+     "lng": 7.453983,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w89436339@0.95",
+     "nombre": "Junkerngasse",
+     "lat": 46.948519,
+     "lng": 7.455875,
+     "distM": 2.5
+    },
+    {
+     "ref": "osm:w4684618@0.5",
+     "nombre": "Nydeggbrücke",
+     "lat": 46.948473,
+     "lng": 7.45842,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w4684618@1",
+     "nombre": "Nydeggbrücke",
+     "lat": 46.94841,
+     "lng": 7.459291,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1595348",
+     "nombre": "Reformierte Heiliggeistkirche",
+     "lat": 46.94793,
+     "lng": 7.44078,
+     "distM": 50
+    },
+    {
+     "ref": "b:wd-Q1588585",
+     "nombre": "Kafigturm",
+     "lat": 46.94816,
+     "lng": 7.44394,
+     "distM": 2.5
+    },
+    {
+     "ref": "b:wd-Q246105",
+     "nombre": "Zytgloggeturm",
+     "lat": 46.94806,
+     "lng": 7.44778,
+     "distM": 3
+    },
+    {
+     "ref": "b:wd-Q688315",
+     "nombre": "Catedral de Berna",
+     "lat": 46.94722,
+     "lng": 7.45139,
+     "distM": 26
+    },
+    {
+     "ref": "b:wd-Q390003",
+     "nombre": "Einsteinhaus",
+     "lat": 46.94767,
+     "lng": 7.44997,
+     "distM": 32.7
+    },
+    {
+     "ref": "b:wd-Q458115",
+     "nombre": "Nydeggbrücke",
+     "lat": 46.94833,
+     "lng": 7.45889,
+     "distM": 12
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El casco antiguo de Berna figura en la lista del Patrimonio Mundial de la UNESCO",
+     "fuente": "wikivoyage:en:Bern"
+    },
+    {
+     "dato": "Las calles del casco antiguo tienen soportales y están adornadas con fuentes y torres con reloj",
+     "fuente": "wikivoyage:en:Bern"
+    },
+    {
+     "dato": "Albert Einstein alquiló el departamento de la Kramgasse 49 mientras trabajaba en la oficina suiza de patentes; hoy es la Einsteinhaus",
+     "fuente": "wikivoyage:en:Bern"
+    },
+    {
+     "dato": "El reloj astronómico del Zytglogge indica, además de la hora, el mes, el día, el signo del zodíaco y la fase de la luna",
+     "fuente": "wikivoyage:en:Bern"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.521,
+    "puntos": 22,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1359,
+    "anclas": [
+     {
+      "ref": "osm:w148218646@0.3",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q1588585",
+      "distM": 2.5,
+      "km": 0.223
+     },
+     {
+      "ref": "b:wd-Q246105",
+      "distM": 3,
+      "km": 0.529
+     },
+     {
+      "ref": "osm:w4682098@0.44",
+      "distM": 0.3,
+      "km": 0.695
+     },
+     {
+      "ref": "osm:w225818272@0.5",
+      "distM": 0.7,
+      "km": 0.778
+     },
+     {
+      "ref": "osm:w306997716@0.122",
+      "distM": 0.3,
+      "km": 0.818
+     },
+     {
+      "ref": "osm:w4707429@0.9",
+      "distM": 0.9,
+      "km": 0.944
+     },
+     {
+      "ref": "osm:w89436339@0.4",
+      "distM": 1,
+      "km": 1.079
+     },
+     {
+      "ref": "osm:w89436339@0.95",
+      "distM": 2.5,
+      "km": 1.251
+     },
+     {
+      "ref": "osm:w4684618@0.5",
+      "distM": 0,
+      "km": 1.455
+     },
+     {
+      "ref": "osm:w4684618@1",
+      "distM": 0.1,
+      "km": 1.521
+     }
+    ],
+    "sepMaxKm": 0.292,
+    "rodeo": 1.15,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1595348",
+      "nombre": "Reformierte Heiliggeistkirche",
+      "distM": 50
+     },
+     {
+      "ref": "b:wd-Q1588585",
+      "nombre": "Kafigturm",
+      "distM": 2.5
+     },
+     {
+      "ref": "b:wd-Q246105",
+      "nombre": "Zytgloggeturm",
+      "distM": 3
+     },
+     {
+      "ref": "b:wd-Q688315",
+      "nombre": "Catedral de Berna",
+      "distM": 26
+     },
+     {
+      "ref": "b:wd-Q390003",
+      "nombre": "Einsteinhaus",
+      "distM": 32.7
+     },
+     {
+      "ref": "b:wd-Q458115",
+      "nombre": "Nydeggbrücke",
+      "distM": 12
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.008
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "8bce27fe8cf74087058eacfd73f201edc4de6156b1d8729e869c3e6a6a82e927",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/7.441433,46.94786;7.44394,46.94816;7.44778,46.94806;7.449965,46.947969;7.450704,46.947706;7.450577,46.947468;7.452242,46.947503;7.453983,46.947733;7.455875,46.948519;7.45842,46.948473;7.459291,46.94841?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:19:22.386Z",
+    "distanciaM": 1533.2
+   }
+  },
+  "w-berna-botanischer-garten-barenpark-rosengarten": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q894639",
+     "nombre": "Botanischer Garten Bern",
+     "lat": 46.9527,
+     "lng": 7.44491,
+     "distM": 2.3
+    },
+    {
+     "ref": "osm:w23455684@0.6",
+     "nombre": "Altenbergrain",
+     "lat": 46.952078,
+     "lng": 7.446023,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w25695248@0.02",
+     "nombre": "Altenbergstrasse",
+     "lat": 46.950912,
+     "lng": 7.447732,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w25695248@0.55",
+     "nombre": "Altenbergstrasse",
+     "lat": 46.950591,
+     "lng": 7.451567,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w45820819@0.5",
+     "nombre": "Altenbergstrasse",
+     "lat": 46.950501,
+     "lng": 7.455971,
+     "distM": 3.6
+    },
+    {
+     "ref": "osm:w25695249@0.9",
+     "nombre": "Altenbergstrasse",
+     "lat": 46.949809,
+     "lng": 7.458712,
+     "distM": 1.8
+    },
+    {
+     "ref": "osm:w990143363@0.5",
+     "nombre": "Klösterlistutz",
+     "lat": 46.948902,
+     "lng": 7.459449,
+     "distM": 2
+    },
+    {
+     "ref": "osm:w268434719@0.5",
+     "nombre": "Alter Aargauerstalden",
+     "lat": 46.948528,
+     "lng": 7.460518,
+     "distM": 1.5
+    },
+    {
+     "ref": "osm:w667535642@0.5",
+     "nombre": "Alter Aargauerstalden",
+     "lat": 46.949862,
+     "lng": 7.461071,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:n32606783",
+     "nombre": "Mirador de Rosengarten",
+     "lat": 46.951531,
+     "lng": 7.459837,
+     "distM": 0.7
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q894639",
+     "nombre": "Botanischer Garten Bern",
+     "lat": 46.9527,
+     "lng": 7.44491,
+     "distM": 2.3
+    },
+    {
+     "ref": "b:wd-Q665373",
+     "nombre": "Untertorbrücke",
+     "lat": 46.94936,
+     "lng": 7.45845,
+     "distM": 39.3
+    },
+    {
+     "ref": "osm:w523340227",
+     "nombre": "Bärengraben",
+     "lat": 46.947992,
+     "lng": 7.459645,
+     "distM": 53.1
+    },
+    {
+     "ref": "b:wd-Q2167108",
+     "nombre": "Rosengarten Bern",
+     "lat": 46.9519,
+     "lng": 7.46028,
+     "distM": 52
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Rosengarten es un parque con una gran vista sobre el casco antiguo",
+     "fuente": "wikivoyage:en:Bern"
+    },
+    {
+     "dato": "El BärenPark es un recinto arbolado a lo largo de la ladera del río Aare, donde los osos pueden recorrer el lugar y nadar",
+     "fuente": "wikivoyage:en:Bern"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.875,
+    "puntos": 32,
+    "resumen": 12,
+    "minutos": 50,
+    "retroceso": 0,
+    "extremosM": 1142,
+    "anclas": [
+     {
+      "ref": "b:wd-Q894639",
+      "distM": 2.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w23455684@0.6",
+      "distM": 0.2,
+      "km": 0.153
+     },
+     {
+      "ref": "osm:w25695248@0.02",
+      "distM": 0.9,
+      "km": 0.343
+     },
+     {
+      "ref": "osm:w25695248@0.55",
+      "distM": 0.6,
+      "km": 0.64
+     },
+     {
+      "ref": "osm:w45820819@0.5",
+      "distM": 3.6,
+      "km": 0.976
+     },
+     {
+      "ref": "osm:w25695249@0.9",
+      "distM": 1.8,
+      "km": 1.221
+     },
+     {
+      "ref": "osm:w990143363@0.5",
+      "distM": 2,
+      "km": 1.351
+     },
+     {
+      "ref": "osm:w268434719@0.5",
+      "distM": 1.5,
+      "km": 1.483
+     },
+     {
+      "ref": "osm:w667535642@0.5",
+      "distM": 0.3,
+      "km": 1.655
+     },
+     {
+      "ref": "osm:n32606783",
+      "distM": 0.7,
+      "km": 1.874
+     }
+    ],
+    "sepMaxKm": 0.335,
+    "rodeo": 1.125,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q894639",
+      "nombre": "Botanischer Garten Bern",
+      "distM": 2.3
+     },
+     {
+      "ref": "b:wd-Q665373",
+      "nombre": "Untertorbrücke",
+      "distM": 39.3
+     },
+     {
+      "ref": "osm:w523340227",
+      "nombre": "Bärengraben",
+      "distM": 53.1
+     },
+     {
+      "ref": "b:wd-Q2167108",
+      "nombre": "Rosengarten Bern",
+      "distM": 52
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.019
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "475f858535e2456b6e6881c30376403f57027fb58a7ab26d20c36083694cff01",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/7.44491,46.9527;7.446023,46.952078;7.447732,46.950912;7.451567,46.950591;7.455971,46.950501;7.458712,46.949809;7.459449,46.948902;7.460518,46.948528;7.461071,46.949862;7.459837,46.951531?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:19:23.588Z",
+    "distanciaM": 1910.4
+   }
+  },
+  "w-berna-bundesterrasse-kirchenfeld-museos": {
+   "anclas": [
+    {
+     "ref": "osm:w219338353@0.3",
+     "nombre": "Bundesterrasse",
+     "lat": 46.945941,
+     "lng": 7.441539,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w27132775@0.5",
+     "nombre": "Bundesterrasse",
+     "lat": 46.946158,
+     "lng": 7.444162,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w27132775@0.97",
+     "nombre": "Bundesterrasse",
+     "lat": 46.946337,
+     "lng": 7.446195,
+     "distM": 1.5
+    },
+    {
+     "ref": "osm:w306671301@0.5",
+     "nombre": "Bundesterrasse",
+     "lat": 46.946422,
+     "lng": 7.447911,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w312023466@0.5",
+     "nombre": "Casinoplatz",
+     "lat": 46.946633,
+     "lng": 7.448219,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w312022667@0.5",
+     "nombre": "Kirchenfeldbrücke",
+     "lat": 46.945436,
+     "lng": 7.448657,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w250133220@0.5",
+     "nombre": "Helvetiaplatz",
+     "lat": 46.943951,
+     "lng": 7.449103,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w536897929@0.5",
+     "nombre": "Bernastrasse",
+     "lat": 46.94287,
+     "lng": 7.448432,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w536853481@0.95",
+     "nombre": "Bernastrasse",
+     "lat": 46.942088,
+     "lng": 7.448635,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q30911",
+     "nombre": "Palacio federal de Suiza",
+     "lat": 46.94667,
+     "lng": 7.44417,
+     "distM": 48
+    },
+    {
+     "ref": "wd:Q1743111",
+     "nombre": "Kirchenfeldbrücke",
+     "lat": 46.94567,
+     "lng": 7.44862,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w266767212",
+     "nombre": "Helvetiaplatz",
+     "lat": 46.943915,
+     "lng": 7.449077,
+     "distM": 4.2
+    },
+    {
+     "ref": "b:wd-Q670058",
+     "nombre": "Bernisches Historisches Museum",
+     "lat": 46.94299,
+     "lng": 7.44933,
+     "distM": 68.9
+    },
+    {
+     "ref": "b:wd-Q452375",
+     "nombre": "ALPS",
+     "lat": 46.94417,
+     "lng": 7.44806,
+     "distM": 62.7
+    },
+    {
+     "ref": "b:wd-Q1286799",
+     "nombre": "Naturhistorisches Museum Bern",
+     "lat": 46.94214,
+     "lng": 7.44891,
+     "distM": 21.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Palacio Federal es la sede del gobierno suizo (Consejo Federal) y del parlamento (Consejo Nacional y Consejo de los Estados)",
+     "fuente": "wikivoyage:es:Berna"
+    },
+    {
+     "dato": "El Bernisches Historisches Museum (Bern Historical Museum) está en la Helvetiaplatz 5",
+     "fuente": "wikivoyage:en:Bern"
+    },
+    {
+     "dato": "El ALPS (Swiss Alpine Museum, Museo Alpino Suizo) está en la Helvetiaplatz 4 y trata de las montañas suizas: geología, glaciares, clima, fauna y alpinismo",
+     "fuente": "wikivoyage:en:Bern"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.144,
+    "puntos": 20,
+    "resumen": 11,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 687,
+    "anclas": [
+     {
+      "ref": "osm:w219338353@0.3",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w27132775@0.5",
+      "distM": 0.2,
+      "km": 0.214
+     },
+     {
+      "ref": "osm:w27132775@0.97",
+      "distM": 1.5,
+      "km": 0.38
+     },
+     {
+      "ref": "osm:w306671301@0.5",
+      "distM": 0.5,
+      "km": 0.513
+     },
+     {
+      "ref": "osm:w312023466@0.5",
+      "distM": 0.3,
+      "km": 0.57
+     },
+     {
+      "ref": "osm:w312022667@0.5",
+      "distM": 1.7,
+      "km": 0.707
+     },
+     {
+      "ref": "osm:w250133220@0.5",
+      "distM": 0.2,
+      "km": 0.875
+     },
+     {
+      "ref": "osm:w536897929@0.5",
+      "distM": 0.6,
+      "km": 1.056
+     },
+     {
+      "ref": "osm:w536853481@0.95",
+      "distM": 0.4,
+      "km": 1.144
+     }
+    ],
+    "sepMaxKm": 0.201,
+    "rodeo": 1.21,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q30911",
+      "nombre": "Palacio federal de Suiza",
+      "distM": 48
+     },
+     {
+      "ref": "wd:Q1743111",
+      "nombre": "Kirchenfeldbrücke",
+      "distM": 0.5
+     },
+     {
+      "ref": "osm:w266767212",
+      "nombre": "Helvetiaplatz",
+      "distM": 4.2
+     },
+     {
+      "ref": "b:wd-Q670058",
+      "nombre": "Bernisches Historisches Museum",
+      "distM": 68.9
+     },
+     {
+      "ref": "b:wd-Q452375",
+      "nombre": "ALPS",
+      "distM": 62.7
+     },
+     {
+      "ref": "b:wd-Q1286799",
+      "nombre": "Naturhistorisches Museum Bern",
+      "distM": 21.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "82a283766ff7d6f17ea96a8143f6743432c80fad6a2a6ffa985d43249746b597",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/7.441539,46.945941;7.444162,46.946158;7.446195,46.946337;7.447911,46.946422;7.448219,46.946633;7.448657,46.945436;7.449103,46.943951;7.448432,46.94287;7.448635,46.942088?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:19:24.787Z",
+    "distanciaM": 1155.4
+   }
+  }
+ },
+ "descartados": {}
+}

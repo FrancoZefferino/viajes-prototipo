@@ -1,0 +1,470 @@
+{
+ "ciudad": "zurich",
+ "paseos": {
+  "w-zurich-bahnhofstrasse-paradeplatz-burkliplatz": {
+   "anclas": [
+    {
+     "ref": "osm:n356298160",
+     "nombre": "Alfred Escher-Statue",
+     "lat": 47.377129,
+     "lng": 8.539955,
+     "distM": 7.2
+    },
+    {
+     "ref": "wd:Q675026",
+     "nombre": "Bahnhofstrasse",
+     "lat": 47.37368,
+     "lng": 8.53852,
+     "distM": 6.5
+    },
+    {
+     "ref": "b:wd-Q537986",
+     "nombre": "Paradeplatz",
+     "lat": 47.3697,
+     "lng": 8.53889,
+     "distM": 4.7
+    },
+    {
+     "ref": "osm:n305674981",
+     "nombre": "Bürkliplatz",
+     "lat": 47.366152,
+     "lng": 8.541525,
+     "distM": 4.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w888212901",
+     "nombre": "Bahnhofplatz",
+     "lat": 47.377244,
+     "lng": 8.539676,
+     "distM": 16.3
+    },
+    {
+     "ref": "wd:Q675026",
+     "nombre": "Bahnhofstrasse",
+     "lat": 47.37368,
+     "lng": 8.53852,
+     "distM": 6.5
+    },
+    {
+     "ref": "b:wd-Q537986",
+     "nombre": "Paradeplatz",
+     "lat": 47.3697,
+     "lng": 8.53889,
+     "distM": 4.7
+    },
+    {
+     "ref": "b:wd-Q1021608",
+     "nombre": "Bürkliplatz",
+     "lat": 47.36694,
+     "lng": 8.54083,
+     "distM": 42.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Bahnhofstrasse es una de las calles comerciales más concurridas y conocidas del mundo y une la estación central con el lago",
+     "fuente": "wikivoyage:en:Zurich"
+    },
+    {
+     "dato": "Los barcos del lago, entre ellos dos vapores históricos restaurados, zarpan de la Bürkliplatz, en el extremo de la Bahnhofstrasse junto al lago",
+     "fuente": "wikivoyage:en:Zurich"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.444,
+    "puntos": 24,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1225,
+    "anclas": [
+     {
+      "ref": "osm:n356298160",
+      "distM": 7.2,
+      "km": 0.001
+     },
+     {
+      "ref": "wd:Q675026",
+      "distM": 6.5,
+      "km": 0.433
+     },
+     {
+      "ref": "b:wd-Q537986",
+      "distM": 4.7,
+      "km": 0.905
+     },
+     {
+      "ref": "osm:n305674981",
+      "distM": 4.2,
+      "km": 1.443
+     }
+    ],
+    "sepMaxKm": 0.441,
+    "rodeo": 1.224,
+    "nombrados": [
+     {
+      "ref": "osm:w888212901",
+      "nombre": "Bahnhofplatz",
+      "distM": 16.3
+     },
+     {
+      "ref": "wd:Q675026",
+      "nombre": "Bahnhofstrasse",
+      "distM": 6.5
+     },
+     {
+      "ref": "b:wd-Q537986",
+      "nombre": "Paradeplatz",
+      "distM": 4.7
+     },
+     {
+      "ref": "b:wd-Q1021608",
+      "nombre": "Bürkliplatz",
+      "distM": 42.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.014
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "96ae863f7d45c616fec546377e9c7d4bdb448f83c510b6f3ccacefecfa7c0be2",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/8.539955,47.377129;8.53852,47.37368;8.53889,47.3697;8.541525,47.366152?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:19:10.158Z",
+    "distanciaM": 1464
+   }
+  },
+  "w-zurich-niederdorf-grossmunster-fraumunster": {
+   "anclas": [
+    {
+     "ref": "wd:Q100012",
+     "nombre": "Polybahn",
+     "lat": 47.37647,
+     "lng": 8.54397,
+     "distM": 2.8
+    },
+    {
+     "ref": "wd:Q455735",
+     "nombre": "Niederdorf",
+     "lat": 47.3733,
+     "lng": 8.545,
+     "distM": 13.9
+    },
+    {
+     "ref": "osm:w134667382@0.5",
+     "nombre": "Münstergasse",
+     "lat": 47.370346,
+     "lng": 8.544517,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w29216840@0.805",
+     "nombre": "Grossmünsterplatz",
+     "lat": 47.369937,
+     "lng": 8.544209,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q477189",
+     "nombre": "Wasserkirche",
+     "lat": 47.36961,
+     "lng": 8.54333,
+     "distM": 9
+    },
+    {
+     "ref": "b:wd-Q18716357",
+     "nombre": "Münsterbrücke",
+     "lat": 47.36995,
+     "lng": 8.54253,
+     "distM": 1.1
+    },
+    {
+     "ref": "b:wd-Q690944",
+     "nombre": "Fraumünster",
+     "lat": 47.36972,
+     "lng": 8.54111,
+     "distM": 15.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "wd:Q100012",
+     "nombre": "Polybahn",
+     "lat": 47.37647,
+     "lng": 8.54397,
+     "distM": 2.8
+    },
+    {
+     "ref": "wd:Q455735",
+     "nombre": "Niederdorf",
+     "lat": 47.3733,
+     "lng": 8.545,
+     "distM": 13.9
+    },
+    {
+     "ref": "b:wd-Q684948",
+     "nombre": "Grossmünster",
+     "lat": 47.37,
+     "lng": 8.54417,
+     "distM": 7.3
+    },
+    {
+     "ref": "b:wd-Q18716357",
+     "nombre": "Münsterbrücke",
+     "lat": 47.36995,
+     "lng": 8.54253,
+     "distM": 1.1
+    },
+    {
+     "ref": "b:wd-Q690944",
+     "nombre": "Fraumünster",
+     "lat": 47.36972,
+     "lng": 8.54111,
+     "distM": 15.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Polybahn es un funicular del siglo XIX con base en la parada de tranvía Central",
+     "fuente": "wikivoyage:en:Zurich"
+    },
+    {
+     "dato": "El Niederdorf es la parte antigua de Zúrich, con callejones, restaurantes y tiendas, entre Bellevue y Central",
+     "fuente": "wikivoyage:en:Zurich"
+    },
+    {
+     "dato": "El Grossmünster es una antigua iglesia románica, símbolo de la Zúrich reformada, donde Huldrych Zwingli fue nombrado sacerdote del pueblo",
+     "fuente": "wikivoyage:en:Zurich"
+    },
+    {
+     "dato": "Desde la torre del Grossmünster hay una gran vista de Zúrich, aunque la escalera puede ser bastante angosta y empinada",
+     "fuente": "wikivoyage:en:Zurich"
+    },
+    {
+     "dato": "El Fraumünster es una antigua iglesia gótica, antes convento, con ventanas pintadas por Marc Chagall",
+     "fuente": "wikivoyage:en:Zurich"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.313,
+    "puntos": 35,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0.015,
+    "extremosM": 763,
+    "anclas": [
+     {
+      "ref": "wd:Q100012",
+      "distM": 2.8,
+      "km": 0.001
+     },
+     {
+      "ref": "wd:Q455735",
+      "distM": 13.9,
+      "km": 0.395
+     },
+     {
+      "ref": "osm:w134667382@0.5",
+      "distM": 0.1,
+      "km": 0.809
+     },
+     {
+      "ref": "osm:w29216840@0.805",
+      "distM": 0.3,
+      "km": 0.908
+     },
+     {
+      "ref": "b:wd-Q477189",
+      "distM": 9,
+      "km": 1.099
+     },
+     {
+      "ref": "b:wd-Q18716357",
+      "distM": 1.1,
+      "km": 1.203
+     },
+     {
+      "ref": "b:wd-Q690944",
+      "distM": 15.5,
+      "km": 1.312
+     }
+    ],
+    "sepMaxKm": 0.359,
+    "rodeo": 1.271,
+    "nombrados": [
+     {
+      "ref": "wd:Q100012",
+      "nombre": "Polybahn",
+      "distM": 2.8
+     },
+     {
+      "ref": "wd:Q455735",
+      "nombre": "Niederdorf",
+      "distM": 13.9
+     },
+     {
+      "ref": "b:wd-Q684948",
+      "nombre": "Grossmünster",
+      "distM": 7.3
+     },
+     {
+      "ref": "b:wd-Q18716357",
+      "nombre": "Münsterbrücke",
+      "distM": 1.1
+     },
+     {
+      "ref": "b:wd-Q690944",
+      "nombre": "Fraumünster",
+      "distM": 15.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "db76f97ebec52b231d2c9c8dd28c6d93a528f152df707b2f534edbee4d1b9b95",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/8.54397,47.37647;8.545,47.3733;8.544517,47.370346;8.544209,47.369937;8.54333,47.36961;8.54253,47.36995;8.54111,47.36972?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:19:11.419Z",
+    "distanciaM": 1330.8
+   }
+  },
+  "w-zurich-bellevue-lago-chinagarten": {
+   "anclas": [
+    {
+     "ref": "osm:w830222691@0",
+     "nombre": "(sin nombre: highway=path)",
+     "lat": 47.366821,
+     "lng": 8.544335,
+     "distM": 0.4
+    },
+    {
+     "ref": "wd:Q25041263",
+     "nombre": "Seebad Utoquai",
+     "lat": 47.36186,
+     "lng": 8.5473,
+     "distM": 3.2
+    },
+    {
+     "ref": "b:wd-Q638236",
+     "nombre": "Centre Le Corbusier",
+     "lat": 47.35635,
+     "lng": 8.55112,
+     "distM": 7.9
+    },
+    {
+     "ref": "b:wd-Q688113",
+     "nombre": "Chinagarten Zürich",
+     "lat": 47.3544,
+     "lng": 8.55194,
+     "distM": 5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q815950",
+     "nombre": "Bellevue",
+     "lat": 47.3669,
+     "lng": 8.545,
+     "distM": 48.5
+    },
+    {
+     "ref": "b:wd-Q638236",
+     "nombre": "Centre Le Corbusier",
+     "lat": 47.35635,
+     "lng": 8.55112,
+     "distM": 7.9
+    },
+    {
+     "ref": "b:wd-Q688113",
+     "nombre": "Chinagarten Zürich",
+     "lat": 47.3544,
+     "lng": 8.55194,
+     "distM": 5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El paseo costero del lago de Zúrich (Utoquai, Seefeldquai) empieza en Bellevue y se extiende hacia Tiefenbrunnen",
+     "fuente": "wikivoyage:en:Zurich"
+    },
+    {
+     "dato": "El Chinagarten es un regalo de la ciudad china de Kunming a Zúrich, en agradecimiento por la ayuda técnica que recibió de la ciudad suiza",
+     "fuente": "wikivoyage:en:Zurich"
+    },
+    {
+     "dato": "El Pavillon Le Corbusier (Centre Le Corbusier) es el último edificio proyectado por el arquitecto; se levantó después de su muerte como museo dedicado a su obra",
+     "fuente": "wikivoyage:en:Zurich"
+    },
+    {
+     "dato": "En el Pavillon Le Corbusier el mayor atractivo es el propio edificio, y además hay exposiciones de arquitectura que cambian cada año",
+     "fuente": "wikivoyage:en:Zurich"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.59,
+    "puntos": 18,
+    "resumen": 8,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1488,
+    "anclas": [
+     {
+      "ref": "osm:w830222691@0",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "wd:Q25041263",
+      "distM": 3.2,
+      "km": 0.616
+     },
+     {
+      "ref": "b:wd-Q638236",
+      "distM": 7.9,
+      "km": 1.355
+     },
+     {
+      "ref": "b:wd-Q688113",
+      "distM": 5,
+      "km": 1.59
+     }
+    ],
+    "sepMaxKm": 0.674,
+    "rodeo": 1.095,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q815950",
+      "nombre": "Bellevue",
+      "distM": 48.5
+     },
+     {
+      "ref": "b:wd-Q638236",
+      "nombre": "Centre Le Corbusier",
+      "distM": 7.9
+     },
+     {
+      "ref": "b:wd-Q688113",
+      "nombre": "Chinagarten Zürich",
+      "distM": 5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "cd8ceb9d1d3d88c82da3c01940cb0eb55dbc105e87cc8eab131fddc24b7627ba",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/8.544335,47.366821;8.5473,47.36186;8.55112,47.35635;8.55194,47.3544?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:19:12.619Z",
+    "distanciaM": 1610.8
+   }
+  }
+ },
+ "descartados": {}
+}

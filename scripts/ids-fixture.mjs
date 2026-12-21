@@ -16,6 +16,8 @@
 // etapa-10.json (v58.26) tampoco: declara como agregados los 34 paseos a pie generados de las 19 ciudades de España (Granada 2, Valencia 3, San Sebastián 2, Málaga 2, Bilbao 2, Palma 1, Ronda 2, Cádiz 2, Toledo 2, Córdoba 2, Segovia 2, Salamanca 1, Gerona 2, Santiago 2, Alicante 1, Marbella 1, Zaragoza 2, Tarragona 2 e Ibiza 1).
 // etapa-11.json (v58.27) tampoco: declara como agregados los 31 paseos a pie generados de las 19 ciudades de Francia (Marsella 3, Niza 2, Estrasburgo 2, Lyon 2, Burdeos 2, Aix-en-Provence 2, Lille 2, Montpellier 2, Ruan 2, Saint-Malo 2, Toulouse 2, Annecy 1, Antibes 1, Aviñón 1, Cannes 1, Carcasona 1, Colmar 1, Mont-Saint-Michel 1 y Nantes 1).
 // etapa-12.json (v58.28) tampoco: declara como agregados los 27 paseos a pie generados de las 20 ciudades de Alemania (Potsdam 3, Hamburgo 2, Colonia 2, Lübeck 2, Ratisbona 2, Tréveris 2, Núremberg 1, Heidelberg 1, Dresde 1, Fráncfort 1, Düsseldorf 1, Stuttgart 1, Bremen 1, Leipzig 1, Rothenburg 1, Friburgo 1, Bamberg 1, Wurzburgo 1, Aquisgrán 1 y Baden-Baden 1).
+// etapa-13.json (v58.29) tampoco: declara como agregados los 26 paseos a pie generados de las 13 ciudades de Suiza (Zúrich 3, Ginebra 3, Berna 3, Basilea 3, Lucerna 2, Grindelwald 2, Lausana 2, Lugano 2, St. Moritz 2, Interlaken 1, Zermatt 1, Lauterbrunnen 1 y Montreux 1).
+// etapa-14.json (v58.30) tampoco: declara como agregados los 10 paseos a pie generados de las 5 ciudades de Países Bajos (Róterdam 3, La Haya 2, Utrecht 2, Delft 2 y Giethoorn 1).
 import '../tests/support/cargar-todo.mjs';   // deja cargadas las ciudades listas (se cargan a pedido desde la v58.8)
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
