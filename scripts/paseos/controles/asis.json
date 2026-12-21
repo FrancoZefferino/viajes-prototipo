@@ -1,0 +1,256 @@
+{
+ "ciudad": "asis",
+ "paseos": {
+  "w-asis-san-rufino-san-francisco": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q1433207",
+     "nombre": "Catedral de San Rufino",
+     "lat": 43.07043,
+     "lng": 12.61777,
+     "distM": 21.6
+    },
+    {
+     "ref": "b:wd-Q11836",
+     "nombre": "Templo de Minerva",
+     "lat": 43.07139,
+     "lng": 12.61472,
+     "distM": 19.5
+    },
+    {
+     "ref": "b:wd-Q207486",
+     "nombre": "Basílica de San Francisco de Asís",
+     "lat": 43.07484,
+     "lng": 12.60581,
+     "distM": 31.9
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1433207",
+     "nombre": "Catedral de San Rufino",
+     "lat": 43.07043,
+     "lng": 12.61777,
+     "distM": 21.6
+    },
+    {
+     "ref": "b:wd-Q11836",
+     "nombre": "Templo de Minerva",
+     "lat": 43.07139,
+     "lng": 12.61472,
+     "distM": 19.5
+    },
+    {
+     "ref": "b:wd-Q17413896",
+     "nombre": "Piazza del Comune",
+     "lat": 43.07106,
+     "lng": 12.61502,
+     "distM": 1.8
+    },
+    {
+     "ref": "b:wd-Q207486",
+     "nombre": "Basílica de San Francisco de Asís",
+     "lat": 43.07484,
+     "lng": 12.60581,
+     "distM": 31.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La catedral de San Rufino tiene probablemente la fachada más hermosa de todas las iglesias del pueblo",
+     "fuente": "wikivoyage:en:Assisi"
+    },
+    {
+     "dato": "La Piazza del Comune es el centro del pueblo; tiene una pequeña fuente conocida como la fuente de los leones, el palacio del Capitano del Popolo con su torre del reloj y la iglesia de Santa Maria sopra Minerva, con imponentes columnas romanas",
+     "fuente": "wikivoyage:en:Assisi"
+    },
+    {
+     "dato": "Asís fue una ciudad romana y tuvo su propio templo dedicado a Minerva, la diosa de la sabiduría; con la llegada del cristianismo lo transformaron en la iglesia de Santa Maria sopra Minerva",
+     "fuente": "wikivoyage:en:Assisi"
+    },
+    {
+     "dato": "La basílica de San Francisco se terminó en 1253; las paredes y los techos de la iglesia superior tienen frescos de la escuela de Giotto, y el santuario inferior guarda la tumba de san Francisco",
+     "fuente": "wikivoyage:en:Assisi"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.146,
+    "puntos": 22,
+    "resumen": 10,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 1073,
+    "anclas": [
+     {
+      "ref": "b:wd-Q1433207",
+      "distM": 21.6,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q11836",
+      "distM": 19.5,
+      "km": 0.307
+     },
+     {
+      "ref": "b:wd-Q207486",
+      "distM": 31.9,
+      "km": 1.146
+     }
+    ],
+    "sepMaxKm": 0.819,
+    "rodeo": 1.137,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1433207",
+      "nombre": "Catedral de San Rufino",
+      "distM": 21.6
+     },
+     {
+      "ref": "b:wd-Q11836",
+      "nombre": "Templo de Minerva",
+      "distM": 19.5
+     },
+     {
+      "ref": "b:wd-Q17413896",
+      "nombre": "Piazza del Comune",
+      "distM": 1.8
+     },
+     {
+      "ref": "b:wd-Q207486",
+      "nombre": "Basílica de San Francisco de Asís",
+      "distM": 31.9
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.016
+   },
+   "avisos": [
+    "ancla «Basílica de San Francisco de Asís» (b:wd-Q207486): queda a 32 m de la traza (máximo 40)"
+   ],
+   "ruta": {
+    "sha256": "6399aa6ccf86836d8fae08ccccc3b0b80a772de8f99e7ae9fced0a9c670f2bf6",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/12.61777,43.07043;12.61472,43.07139;12.60581,43.07484?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:04:33.591Z",
+    "distanciaM": 1165.1
+   }
+  },
+  "w-asis-santa-clara-san-damian": {
+   "anclas": [
+    {
+     "ref": "b:wd-osmn539477550",
+     "nombre": "Oratorio di San Francesco piccolino",
+     "lat": 43.07026,
+     "lng": 12.61583,
+     "distM": 4.2
+    },
+    {
+     "ref": "b:wd-Q810106",
+     "nombre": "Basílica de Santa Clara",
+     "lat": 43.06889,
+     "lng": 12.61694,
+     "distM": 20.2
+    },
+    {
+     "ref": "b:wd-Q793909",
+     "nombre": "Iglesia de San Damián",
+     "lat": 43.06167,
+     "lng": 12.61806,
+     "distM": 10.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-osmn539477550",
+     "nombre": "Oratorio di San Francesco piccolino",
+     "lat": 43.07026,
+     "lng": 12.61583,
+     "distM": 4.2
+    },
+    {
+     "ref": "b:wd-Q810106",
+     "nombre": "Basílica de Santa Clara",
+     "lat": 43.06889,
+     "lng": 12.61694,
+     "distM": 20.2
+    },
+    {
+     "ref": "b:wd-Q793909",
+     "nombre": "Iglesia de San Damián",
+     "lat": 43.06167,
+     "lng": 12.61806,
+     "distM": 10.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Desde la calle de las tiendas que sale de la plaza del Comune, unos pocos escalones llevan a una capillita diminuta donde, según la leyenda, nació san Francisco",
+     "fuente": "wikivoyage:en:Assisi"
+    },
+    {
+     "dato": "En la basílica de Santa Clara está el crucifijo original que, según se cuenta, le habló a san Francisco; la plaza de enfrente tiene unas vistas muy lindas del valle",
+     "fuente": "wikivoyage:en:Assisi"
+    },
+    {
+     "dato": "San Damián es una iglesita que queda fuera de las murallas, a mitad de la colina, y se llega por la puerta de la muralla que está cerca de la basílica de Santa Clara; según los biógrafos del santo, aquí Francisco recibió el mensaje de «reconstruir la iglesia»",
+     "fuente": "wikivoyage:en:Assisi"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.207,
+    "puntos": 19,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0.033,
+    "extremosM": 977,
+    "anclas": [
+     {
+      "ref": "b:wd-osmn539477550",
+      "distM": 4.2,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q810106",
+      "distM": 20.2,
+      "km": 0.205
+     },
+     {
+      "ref": "b:wd-Q793909",
+      "distM": 10.1,
+      "km": 1.207
+     }
+    ],
+    "sepMaxKm": 0.803,
+    "rodeo": 1.247,
+    "nombrados": [
+     {
+      "ref": "b:wd-osmn539477550",
+      "nombre": "Oratorio di San Francesco piccolino",
+      "distM": 4.2
+     },
+     {
+      "ref": "b:wd-Q810106",
+      "nombre": "Basílica de Santa Clara",
+      "distM": 20.2
+     },
+     {
+      "ref": "b:wd-Q793909",
+      "nombre": "Iglesia de San Damián",
+      "distM": 10.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "2316e4e8f10f83fc80bfc0bb71fc6e576aab2e8557757de961de474a851bd05c",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/12.61583,43.07026;12.61694,43.06889;12.61806,43.06167?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:04:34.838Z",
+    "distanciaM": 1218.5
+   }
+  }
+ },
+ "descartados": {}
+}

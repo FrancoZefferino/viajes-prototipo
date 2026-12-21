@@ -7,6 +7,7 @@ export default [
   {
     id: 'w-alberobello-trulli-basilica',
     nombre: 'Entre los trulli: del Trullo Sovrano al barrio de los Monti',
+    wiki: 'Trullo',
     anclas: ['b:wd-osmn2407325812', 'b:wd-Q1256444', 'b:wd-Q16913064', 'b:wd-osmw409658272'],
     desde: 'Trullo Sovrano', hasta: "Iglesia de Sant'Antonio",
     desc: "Un paseo corto por la capital de los trulli: del Trullo Sovrano a la basílica de los santos Cosme y Damián, y de ahí al conjunto de trulli, patrimonio de la humanidad, hasta la iglesia de Sant'Antonio.",

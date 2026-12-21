@@ -1,0 +1,226 @@
+{
+ "ciudad": "sorrento",
+ "paseos": {
+  "w-sorrento-centro-miradores": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q2743852",
+     "nombre": "Museo Correale di Terranova",
+     "lat": 40.62861,
+     "lng": 14.38111,
+     "distM": 12.8
+    },
+    {
+     "ref": "b:wd-Q2332531",
+     "nombre": "Piazza Torquato Tasso",
+     "lat": 40.62627,
+     "lng": 14.37585,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w53792232@0.763",
+     "nombre": "Via San Cesareo",
+     "lat": 40.626038,
+     "lng": 14.373758,
+     "distM": 1.6
+    },
+    {
+     "ref": "b:wd-osmw1080003444",
+     "nombre": "Sedil Dominova",
+     "lat": 40.62591,
+     "lng": 14.37337,
+     "distM": 7.1
+    },
+    {
+     "ref": "osm:w1101912390@0.363",
+     "nombre": "Via Vittorio Veneto",
+     "lat": 40.627395,
+     "lng": 14.372488,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-osmw56472778",
+     "nombre": "Piazza della Vittoria",
+     "lat": 40.62726,
+     "lng": 14.37105,
+     "distM": 0.7
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2743852",
+     "nombre": "Museo Correale di Terranova",
+     "lat": 40.62861,
+     "lng": 14.38111,
+     "distM": 12.8
+    },
+    {
+     "ref": "osm:w220483715@0.971",
+     "nombre": "Viale Enrico Caruso",
+     "lat": 40.625413,
+     "lng": 14.376277,
+     "distM": 96.3
+    },
+    {
+     "ref": "b:wd-Q2332531",
+     "nombre": "Piazza Torquato Tasso",
+     "lat": 40.62627,
+     "lng": 14.37585,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w53792232@0.763",
+     "nombre": "Via San Cesareo",
+     "lat": 40.626038,
+     "lng": 14.373758,
+     "distM": 1.6
+    },
+    {
+     "ref": "b:wd-osmw1080003444",
+     "nombre": "Sedil Dominova",
+     "lat": 40.62591,
+     "lng": 14.37337,
+     "distM": 7.1
+    },
+    {
+     "ref": "b:wd-Q2068666",
+     "nombre": "Cattedrale dei Santi Filippo e Giacomo",
+     "lat": 40.62519,
+     "lng": 14.3727,
+     "distM": 92.1
+    },
+    {
+     "ref": "b:wd-osmw1083984958",
+     "nombre": "Villa Comunale \"Salve D'Esposito\"",
+     "lat": 40.62808,
+     "lng": 14.37316,
+     "distM": 74.7
+    },
+    {
+     "ref": "b:wd-osmw56472778",
+     "nombre": "Piazza della Vittoria",
+     "lat": 40.62726,
+     "lng": 14.37105,
+     "distM": 0.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Museo Correale di Terranova es la pinacoteca de Sorrento",
+     "fuente": "wikivoyage:en:Sorrento"
+    },
+    {
+     "dato": "La Piazza Torquato Tasso es la plaza principal de Sorrento y está unida a la Piazza Lauro por el Corso Italia; unos pasos por el Viale Enrico Caruso dan una vista desde la baranda hacia la Marina Piccola",
+     "fuente": "wikivoyage:en:Sorrento"
+    },
+    {
+     "dato": "La Via San Cesareo es una de las calles más antiguas de la ciudad",
+     "fuente": "wikivoyage:en:Sorrento"
+    },
+    {
+     "dato": "El Sedil Dominova fue el lugar de encuentro de la alta sociedad de Sorrento y hoy es la sede de la Società di Mutuo Soccorso",
+     "fuente": "wikivoyage:en:Sorrento"
+    },
+    {
+     "dato": "La Villa Comunale ofrece una vista hermosa de la costa de Sorrento, con el Vesubio a lo lejos, y la Piazza della Vittoria es otro mirador con muy buena vista",
+     "fuente": "wikivoyage:en:Sorrento"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.188,
+    "puntos": 27,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 854,
+    "anclas": [
+     {
+      "ref": "b:wd-Q2743852",
+      "distM": 12.8,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q2332531",
+      "distM": 1.7,
+      "km": 0.605
+     },
+     {
+      "ref": "osm:w53792232@0.763",
+      "distM": 1.6,
+      "km": 0.791
+     },
+     {
+      "ref": "b:wd-osmw1080003444",
+      "distM": 7.1,
+      "km": 0.84
+     },
+     {
+      "ref": "osm:w1101912390@0.363",
+      "distM": 0.3,
+      "km": 1.047
+     },
+     {
+      "ref": "b:wd-osmw56472778",
+      "distM": 0.7,
+      "km": 1.186
+     }
+    ],
+    "sepMaxKm": 0.514,
+    "rodeo": 1.176,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2743852",
+      "nombre": "Museo Correale di Terranova",
+      "distM": 12.8
+     },
+     {
+      "ref": "osm:w220483715@0.971",
+      "nombre": "Viale Enrico Caruso",
+      "distM": 96.3
+     },
+     {
+      "ref": "b:wd-Q2332531",
+      "nombre": "Piazza Torquato Tasso",
+      "distM": 1.7
+     },
+     {
+      "ref": "osm:w53792232@0.763",
+      "nombre": "Via San Cesareo",
+      "distM": 1.6
+     },
+     {
+      "ref": "b:wd-osmw1080003444",
+      "nombre": "Sedil Dominova",
+      "distM": 7.1
+     },
+     {
+      "ref": "b:wd-Q2068666",
+      "nombre": "Cattedrale dei Santi Filippo e Giacomo",
+      "distM": 92.1
+     },
+     {
+      "ref": "b:wd-osmw1083984958",
+      "nombre": "Villa Comunale \"Salve D'Esposito\"",
+      "distM": 74.7
+     },
+     {
+      "ref": "b:wd-osmw56472778",
+      "nombre": "Piazza della Vittoria",
+      "distM": 0.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "21bac0186a604e2770427cd91639d068c0d591bed22df4adc5d44a6e133d1f72",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/14.38111,40.62861;14.37585,40.62627;14.373758,40.626038;14.37337,40.62591;14.372488,40.627395;14.37105,40.62726?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:05:18.677Z",
+    "distanciaM": 1200.7
+   }
+  }
+ },
+ "descartados": {}
+}

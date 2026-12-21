@@ -1,0 +1,212 @@
+{
+ "ciudad": "sangimignano",
+ "paseos": {
+  "w-sangimignano-torres-eje": {
+   "anclas": [
+    {
+     "ref": "osm:w949363396",
+     "nombre": "Porta San Giovanni",
+     "lat": 43.464741,
+     "lng": 11.042599,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q1014472",
+     "nombre": "Piazza della Cisterna",
+     "lat": 43.46742,
+     "lng": 11.04365,
+     "distM": 11.3
+    },
+    {
+     "ref": "b:wd-Q737663",
+     "nombre": "Piazza del Duomo",
+     "lat": 43.46778,
+     "lng": 11.04306,
+     "distM": 1.9
+    },
+    {
+     "ref": "osm:n1929146628",
+     "nombre": "Rocca di Montestaffoli",
+     "lat": 43.467958,
+     "lng": 11.041107,
+     "distM": 9.3
+    },
+    {
+     "ref": "b:wd-Q1132860",
+     "nombre": "Chiesa di Sant'Agostino",
+     "lat": 43.4707,
+     "lng": 11.04171,
+     "distM": 2.7
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w949363396",
+     "nombre": "Porta San Giovanni",
+     "lat": 43.464741,
+     "lng": 11.042599,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q1014472",
+     "nombre": "Piazza della Cisterna",
+     "lat": 43.46742,
+     "lng": 11.04365,
+     "distM": 11.3
+    },
+    {
+     "ref": "b:wd-Q737663",
+     "nombre": "Piazza del Duomo",
+     "lat": 43.46778,
+     "lng": 11.04306,
+     "distM": 1.9
+    },
+    {
+     "ref": "b:wd-Q3995190",
+     "nombre": "Torre Grossa",
+     "lat": 43.46763,
+     "lng": 11.0429,
+     "distM": 21
+    },
+    {
+     "ref": "b:wd-Q1097330",
+     "nombre": "Basilica di Santa Maria Assunta",
+     "lat": 43.46782,
+     "lng": 11.04277,
+     "distM": 16.6
+    },
+    {
+     "ref": "osm:n1929146628",
+     "nombre": "Rocca di Montestaffoli",
+     "lat": 43.467958,
+     "lng": 11.041107,
+     "distM": 9.3
+    },
+    {
+     "ref": "b:wd-Q1132860",
+     "nombre": "Chiesa di Sant'Agostino",
+     "lat": 43.4707,
+     "lng": 11.04171,
+     "distM": 2.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Porta San Giovanni es una puerta en el extremo sur de las murallas del siglo XIII del pueblo",
+     "fuente": "wikivoyage:en:San Gimignano"
+    },
+    {
+     "dato": "La Piazza della Cisterna es una plaza hermosa con un antiguo pozo de piedra, que ya no se usa, en el medio",
+     "fuente": "wikivoyage:en:San Gimignano"
+    },
+    {
+     "dato": "De las setenta y dos torres que tuvo San Gimignano quedan catorce: las construían los ricos para ponerse a salvo cuando saqueaban la ciudad, y casi todas se derribaron después de que Florencia tomó el control",
+     "fuente": "wikivoyage:en:San Gimignano"
+    },
+    {
+     "dato": "La Collegiata es lo más parecido a una catedral en esta ciudad chica; es muy bonita y tiene una espléndida serie de frescos con temas del Antiguo y del Nuevo Testamento",
+     "fuente": "wikivoyage:en:San Gimignano"
+    },
+    {
+     "dato": "La Torre Grossa es la torre más alta de la ciudad y se puede subir para tener una buena vista; forma parte del Museo Civico, en el Palazzo Pubblico",
+     "fuente": "wikivoyage:en:San Gimignano"
+    },
+    {
+     "dato": "La Rocca di Montestaffoli es una fortaleza en ruinas, literalmente una gran roca, desde la que se ve un panorama del campo toscano",
+     "fuente": "wikivoyage:en:San Gimignano"
+    },
+    {
+     "dato": "La iglesia de Sant'Agostino, en el noreste de la ciudad, guarda unos grandes frescos sobre la vida de san Agustín, de Benozzo Gozzoli",
+     "fuente": "wikivoyage:en:San Gimignano"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.023,
+    "puntos": 32,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 661,
+    "anclas": [
+     {
+      "ref": "osm:w949363396",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q1014472",
+      "distM": 11.3,
+      "km": 0.349
+     },
+     {
+      "ref": "b:wd-Q737663",
+      "distM": 1.9,
+      "km": 0.424
+     },
+     {
+      "ref": "osm:n1929146628",
+      "distM": 9.3,
+      "km": 0.631
+     },
+     {
+      "ref": "b:wd-Q1132860",
+      "distM": 2.7,
+      "km": 1.023
+     }
+    ],
+    "sepMaxKm": 0.308,
+    "rodeo": 1.305,
+    "nombrados": [
+     {
+      "ref": "osm:w949363396",
+      "nombre": "Porta San Giovanni",
+      "distM": 0.1
+     },
+     {
+      "ref": "b:wd-Q1014472",
+      "nombre": "Piazza della Cisterna",
+      "distM": 11.3
+     },
+     {
+      "ref": "b:wd-Q737663",
+      "nombre": "Piazza del Duomo",
+      "distM": 1.9
+     },
+     {
+      "ref": "b:wd-Q3995190",
+      "nombre": "Torre Grossa",
+      "distM": 21
+     },
+     {
+      "ref": "b:wd-Q1097330",
+      "nombre": "Basilica di Santa Maria Assunta",
+      "distM": 16.6
+     },
+     {
+      "ref": "osm:n1929146628",
+      "nombre": "Rocca di Montestaffoli",
+      "distM": 9.3
+     },
+     {
+      "ref": "b:wd-Q1132860",
+      "nombre": "Chiesa di Sant'Agostino",
+      "distM": 2.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.029
+   },
+   "avisos": [
+    "rodeo: entre «Piazza del Duomo» y «Rocca di Montestaffoli» el recorrido mide 1,30 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "5ce49a79148f5a515fc29f6c2555504dffbebce96619f07fee9e48d7f5aa6b0a",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/11.042599,43.464741;11.04365,43.46742;11.04306,43.46778;11.041107,43.467958;11.04171,43.4707?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:05:13.678Z",
+    "distanciaM": 1053.5
+   }
+  }
+ },
+ "descartados": {}
+}

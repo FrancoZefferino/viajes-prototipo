@@ -1,0 +1,180 @@
+{
+ "ciudad": "siracusa",
+ "paseos": {
+  "w-siracusa-ortigia-maniace": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q619477",
+     "nombre": "Templo de Apolo",
+     "lat": 37.06389,
+     "lng": 15.29306,
+     "distM": 19.1
+    },
+    {
+     "ref": "b:wd-Q1736222",
+     "nombre": "Catedral de Siracusa",
+     "lat": 37.05963,
+     "lng": 15.29322,
+     "distM": 6.7
+    },
+    {
+     "ref": "b:wd-Q3673134",
+     "nombre": "Iglesia de Santa Lucía alla Badia",
+     "lat": 37.05849,
+     "lng": 15.29328,
+     "distM": 8
+    },
+    {
+     "ref": "b:wd-Q3747483",
+     "nombre": "Fuente Aretusa",
+     "lat": 37.0573,
+     "lng": 15.2929,
+     "distM": 12.8
+    },
+    {
+     "ref": "osm:n9134445617",
+     "nombre": "(sin nombre: tourism=viewpoint)",
+     "lat": 37.054496,
+     "lng": 15.295198,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q619477",
+     "nombre": "Templo de Apolo",
+     "lat": 37.06389,
+     "lng": 15.29306,
+     "distM": 19.1
+    },
+    {
+     "ref": "b:wd-Q1736222",
+     "nombre": "Catedral de Siracusa",
+     "lat": 37.05963,
+     "lng": 15.29322,
+     "distM": 6.7
+    },
+    {
+     "ref": "b:wd-Q3673134",
+     "nombre": "Iglesia de Santa Lucía alla Badia",
+     "lat": 37.05849,
+     "lng": 15.29328,
+     "distM": 8
+    },
+    {
+     "ref": "b:wd-Q3747483",
+     "nombre": "Fuente Aretusa",
+     "lat": 37.0573,
+     "lng": 15.2929,
+     "distM": 12.8
+    },
+    {
+     "ref": "b:wd-Q587949",
+     "nombre": "Castello Maniace",
+     "lat": 37.05335,
+     "lng": 15.29539,
+     "distM": 128.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Del templo de Apolo quedan dos columnas y parte del muro; no se puede entrar, solo mirar por encima de las rejas",
+     "fuente": "wikivoyage:en:Syracuse (Italy)"
+    },
+    {
+     "dato": "La catedral se construyó como templo griego de Atenea en el siglo V a. C., sobre cimientos más antiguos; en el siglo VII la convirtieron en iglesia, aprovechando casi toda su construcción, incluidas las columnas dóricas; en el siglo IX fue mezquita y en el XI los normandos la volvieron iglesia, con un techo nuevo y mosaicos en los ábsides; después del terremoto de 1693 la reconstruyeron en estilo barroco",
+     "fuente": "wikivoyage:en:Syracuse (Italy)"
+    },
+    {
+     "dato": "En el ábside de Santa Lucia alla Badia había un gran cuadro de Caravaggio, el «Entierro de santa Lucía», que se devolvió a otra iglesia de la ciudad",
+     "fuente": "wikivoyage:en:Syracuse (Italy)"
+    },
+    {
+     "dato": "La Fuente Aretusa es un estanque con una fuente de agua dulce rodeado de papiros, que inspiró a muchos poetas y escritores; según la leyenda, Alfeo se enamoró de la ninfa Aretusa y Artemisa la convirtió en fuente para salvarla",
+     "fuente": "wikivoyage:en:Syracuse (Italy)"
+    },
+    {
+     "dato": "El Castello Maniace es la fortaleza más chica y más tardía de las dos que custodiaban Ortigia, y sigue en pie en el extremo sur; tiene bastiones de estilo Vauban y un foso seco entre el fuerte y la ciudad",
+     "fuente": "wikivoyage:en:Syracuse (Italy)"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.232,
+    "puntos": 27,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 1036,
+    "anclas": [
+     {
+      "ref": "b:wd-Q619477",
+      "distM": 19.1,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q1736222",
+      "distM": 6.7,
+      "km": 0.507
+     },
+     {
+      "ref": "b:wd-Q3673134",
+      "distM": 8,
+      "km": 0.633
+     },
+     {
+      "ref": "b:wd-Q3747483",
+      "distM": 12.8,
+      "km": 0.823
+     },
+     {
+      "ref": "osm:n9134445617",
+      "distM": 0.5,
+      "km": 1.232
+     }
+    ],
+    "sepMaxKm": 0.471,
+    "rodeo": 1.261,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q619477",
+      "nombre": "Templo de Apolo",
+      "distM": 19.1
+     },
+     {
+      "ref": "b:wd-Q1736222",
+      "nombre": "Catedral de Siracusa",
+      "distM": 6.7
+     },
+     {
+      "ref": "b:wd-Q3673134",
+      "nombre": "Iglesia de Santa Lucía alla Badia",
+      "distM": 8
+     },
+     {
+      "ref": "b:wd-Q3747483",
+      "nombre": "Fuente Aretusa",
+      "distM": 12.8
+     },
+     {
+      "ref": "b:wd-Q587949",
+      "nombre": "Castello Maniace",
+      "distM": 128.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [
+    "lugar nombrado «Castello Maniace» (b:wd-Q587949): queda a 128 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "9ef2b85c355b68cd12590794c13ff770caee3c70724d38be85017e61121995a3",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/15.29306,37.06389;15.29322,37.05963;15.29328,37.05849;15.2929,37.0573;15.295198,37.054496?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:05:17.426Z",
+    "distanciaM": 1243.2
+   }
+  }
+ },
+ "descartados": {}
+}

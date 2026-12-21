@@ -1,0 +1,180 @@
+{
+ "ciudad": "positano",
+ "paseos": {
+  "w-positano-fornillo-collegiata": {
+   "anclas": [
+    {
+     "ref": "osm:w407484849@0.97",
+     "nombre": "Via Fornillo",
+     "lat": 40.627438,
+     "lng": 14.481168,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-osmr19540855",
+     "nombre": "Spiaggia Fornillo",
+     "lat": 40.62605,
+     "lng": 14.48143,
+     "distM": 38.2
+    },
+    {
+     "ref": "osm:w997969755",
+     "nombre": "Via Positanesi d'America",
+     "lat": 40.626928,
+     "lng": 14.483121,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q112731257",
+     "nombre": "Collegiata di Santa Maria Assunta",
+     "lat": 40.6284,
+     "lng": 14.48678,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w407484849",
+     "nombre": "Via Fornillo",
+     "lat": 40.627021,
+     "lng": 14.481834,
+     "distM": 0.7
+    },
+    {
+     "ref": "b:wd-osmr19540855",
+     "nombre": "Spiaggia Fornillo",
+     "lat": 40.62605,
+     "lng": 14.48143,
+     "distM": 38.2
+    },
+    {
+     "ref": "osm:w997969755",
+     "nombre": "Via Positanesi d'America",
+     "lat": 40.626928,
+     "lng": 14.483121,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-osmw147039603",
+     "nombre": "Spiaggia Grande",
+     "lat": 40.62763,
+     "lng": 14.48793,
+     "distM": 124.9
+    },
+    {
+     "ref": "b:wd-Q112731257",
+     "nombre": "Collegiata di Santa Maria Assunta",
+     "lat": 40.6284,
+     "lng": 14.48678,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-osmn11919602573",
+     "nombre": "Museo archeologico romano",
+     "lat": 40.6285,
+     "lng": 14.48689,
+     "distM": 14.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Fornillo es la más chica de las dos playas de Positano: más retirada y tranquila, con cuatro bares sobre la orilla y sin tráfico de ferris; se llega por escaleras desde la gruta de arriba o por un sendero desde la Spiaggia Grande",
+     "fuente": "wikivoyage:en:Positano"
+    },
+    {
+     "dato": "La Spiaggia Grande es la playa principal y el puerto de los ferris: el centro de la actividad de Positano",
+     "fuente": "wikivoyage:en:Positano"
+    },
+    {
+     "dato": "La Collegiata di Santa Maria Assunta es una de las atracciones más famosas de Positano y guarda la Madonna di Positano, un famoso icono bizantino del siglo XIII",
+     "fuente": "wikivoyage:en:Positano"
+    },
+    {
+     "dato": "Debajo de la iglesia está el museo de una villa romana lujosa del siglo I d. C., que quedó enterrada por la erupción del Vesubio del año 79; la descubrieron en 2003 durante unas obras tras una inundación y abrió al público en 2018",
+     "fuente": "wikivoyage:en:Positano"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.948,
+    "puntos": 35,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 486,
+    "anclas": [
+     {
+      "ref": "osm:w407484849@0.97",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-osmr19540855",
+      "distM": 38.2,
+      "km": 0.224
+     },
+     {
+      "ref": "osm:w997969755",
+      "distM": 0.3,
+      "km": 0.473
+     },
+     {
+      "ref": "b:wd-Q112731257",
+      "distM": 0,
+      "km": 0.948
+     }
+    ],
+    "sepMaxKm": 0.349,
+    "rodeo": 1.447,
+    "nombrados": [
+     {
+      "ref": "osm:w407484849",
+      "nombre": "Via Fornillo",
+      "distM": 0.7
+     },
+     {
+      "ref": "b:wd-osmr19540855",
+      "nombre": "Spiaggia Fornillo",
+      "distM": 38.2
+     },
+     {
+      "ref": "osm:w997969755",
+      "nombre": "Via Positanesi d'America",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-osmw147039603",
+      "nombre": "Spiaggia Grande",
+      "distM": 124.9
+     },
+     {
+      "ref": "b:wd-Q112731257",
+      "nombre": "Collegiata di Santa Maria Assunta",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-osmn11919602573",
+      "nombre": "Museo archeologico romano",
+      "distM": 14.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.025
+   },
+   "avisos": [
+    "ancla «Spiaggia Fornillo» (b:wd-osmr19540855): queda a 38 m de la traza (máximo 40)",
+    "rodeo: entre «Via Fornillo» y «Spiaggia Fornillo» el recorrido mide 1,45 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Spiaggia Fornillo» y «Via Positanesi d'America» el recorrido mide 1,44 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Via Positanesi d'America» y «Collegiata di Santa Maria Assunta» el recorrido mide 1,36 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "lugar nombrado «Spiaggia Grande» (b:wd-osmw147039603): queda a 125 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "980f85f094fd74eb83e39ae9af6d230afa223f13479d039a037197cf188a30ee",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/14.481168,40.627438;14.48143,40.62605;14.483121,40.626928;14.48678,40.6284?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T04:05:09.938Z",
+    "distanciaM": 971.6
+   }
+  }
+ },
+ "descartados": {}
+}
