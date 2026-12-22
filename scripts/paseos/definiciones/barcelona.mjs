@@ -1,0 +1,106 @@
+// Paseos a pie de Barcelona (v58.37): los 6 de siempre, revisados con el método de la v58.21. Conservan su id (deSiempre) y su orden.
+// Lo escribe una persona; el recorrido, los kilómetros y los minutos los calcula scripts/paseos/generar.mjs.
+// Cada ancla y cada lugar nombrado es un dato bajado (Belanco, Wikidata u OpenStreetMap); cada hecho dice de dónde sale.
+export const CALLES = [];
+export const EXTRAS = [];
+
+export default [
+  {
+    id: 'w-b-gotico', deSiempre: true,
+    nombre: 'Barrio Gótico: de Plaça de Catalunya a la Plaça Reial',
+    wiki: 'Gothic Quarter, Barcelona',
+    anclas: ['osm:w126307087@0.661', 'osm:w245839653@0.338', 'osm:w336830670@0.564', 'osm:w1360091549@0.399', 'osm:w4743458@0.009', 'b:b-reial'],
+    desde: 'Plaça de Catalunya', hasta: 'Plaça Reial',
+    desc: 'Por el Barrio Gótico, entre la Plaça de Catalunya y la Plaça Reial: el Portal de l\'Àngel, la catedral, el Pont del Bisbe y la plaza de Sant Jaume, centro político de la ciudad.',
+    tip: 'En la Plaça Reial, buscá las dos farolas que diseñó Gaudí, adornadas con símbolos como el de Mercurio, el dios del comercio.',
+    nombra: ['osm:w126307087@0.661', 'osm:w201797772@0.771', 'b:b-catedral', 'osm:w643140494', 'osm:w1360091549@0.399', 'b:b-reial'],
+    hechos: [
+      { dato: 'El Portal de l\'Àngel es una amplia calle peatonal con muchas tiendas', fuente: 'wikivoyage:en:Ciutat Vella' },
+      { dato: 'La catedral de Santa Eulalia es la principal iglesia gótica de Barcelona', fuente: 'wikivoyage:en:Ciutat Vella' },
+      { dato: 'La plaza de Sant Jaume es el centro político de la ciudad desde época romana', fuente: 'wikivoyage:en:Ciutat Vella' },
+      { dato: 'La Plaça Reial tiene dos farolas diseñadas por Gaudí en 1879, decoradas con símbolos como el de Mercurio', fuente: 'wikivoyage:es:Barcelona' },
+    ],
+    refs: ['Wikivoyage'],
+  },
+  {
+    id: 'w-b-rambla', deSiempre: true,
+    nombre: 'La Rambla hasta el mar',
+    wiki: 'La Rambla, Barcelona',
+    anclas: ['osm:w126307087@0.661', 'osm:w920602948@0.867', 'osm:w126334640@0.62', 'osm:w886807543@0.635', 'osm:w239117583@0.075', 'osm:w1117840327@1'],
+    desde: 'Plaça de Catalunya', hasta: 'Monumento a Colón',
+    desc: 'La Rambla entre la Plaça de Catalunya y el monumento a Colón, junto al puerto: puestos de flores, artistas callejeros, el mercado de la Boqueria y el teatro del Liceo.',
+    tip: 'Cerca de la Boqueria, mirá el suelo: la Rambla tiene ahí un pavimento de mosaico de Joan Miró.',
+    nombra: ['osm:w126307087@0.661', 'b:b-boqueria', 'b:wd-Q1130050', 'b:wd-Q2288815'],
+    hechos: [
+      { dato: 'La Rambla es el paseo más famoso de la ciudad y va del puerto a la Plaça de Catalunya, con puestos de flores y artistas callejeros', fuente: 'wikivoyage:en:Ciutat Vella' },
+      { dato: 'La Boqueria es un gran mercado cubierto sobre la Rambla', fuente: 'wikivoyage:en:Barcelona' },
+      { dato: 'En el tramo de la Boqueria, la Rambla tiene un pavimento de mosaico de Joan Miró', fuente: 'wikivoyage:es:Barcelona' },
+    ],
+    refs: ['Wikivoyage'],
+  },
+  {
+    id: 'w-b-born', deSiempre: true,
+    nombre: 'El Born y la Ciutadella',
+    wiki: 'El Born',
+    anclas: ['osm:w4745032@0.338', 'osm:w22430203@0.019', 'osm:w1117834048@0.248', 'osm:n5198092522', 'osm:w886348372@0.734'],
+    desde: 'Museu Picasso', hasta: 'Arco de Triunfo',
+    desc: 'Por El Born, entre el Museu Picasso y el Arco de Triunfo: la calle Montcada, Santa Maria del Mar, el Passeig del Born, el antiguo mercado y el Parc de la Ciutadella, con su cascada.',
+    tip: 'El Passeig del Born, hoy con muchos bares y restaurantes, fue en la Edad Media escenario de torneos de caballeros: buen lugar para una parada.',
+    nombra: ['b:b-picasso', 'b:b-marmar', 'osm:w22430203@0.019', 'wd:Q921152', 'osm:n5198092522', 'wd:Q631075'],
+    hechos: [
+      { dato: 'La calle Montcada reúne la mayor colección de casas góticas de Barcelona, entre ellas la del Museu Picasso', fuente: 'wikivoyage:en:Ciutat Vella' },
+      { dato: 'El Passeig del Born fue escenario de torneos de caballeros en la Edad Media y la zona tiene muchos bares y restaurantes', fuente: 'wikivoyage:en:Ciutat Vella' },
+      { dato: 'El mercado del Born fue el mercado central hasta 1973; en sus obras aparecieron calles y casas demolidas, y hoy es un centro cultural', fuente: 'wikivoyage:en:Ciutat Vella' },
+      { dato: 'El Parc de la Ciutadella se hizo a fines del siglo XIX donde estaba la fortaleza levantada tras 1714, y fue sede de la exposición de 1888', fuente: 'wikivoyage:en:Ciutat Vella' },
+    ],
+    refs: ['Wikivoyage'],
+  },
+  {
+    id: 'w-b-modernista', deSiempre: true,
+    nombre: 'Paseo modernista por el Passeig de Gràcia',
+    wiki: 'Passeig de Gràcia',
+    anclas: ['osm:w126307087@0.661', 'osm:w295263587@0.556', 'osm:w887356882@0.693', 'osm:w884372170@0.179'],
+    desde: 'Plaça de Catalunya', hasta: 'La Pedrera',
+    desc: 'El Passeig de Gràcia entre la Plaça de Catalunya y La Pedrera: la Manzana de la Discordia, con la Casa Lleó Morera, la Casa Amatller y la Casa Batlló, y la Pedrera de Gaudí.',
+    tip: 'En la Casa Amatller hay una tienda de chocolate fino: la familia Amatller hizo su fortuna con el cacao.',
+    nombra: ['osm:w126307087@0.661', 'wd:Q2330791', 'b:wd-Q506814', 'b:b-batllo', 'b:b-pedrera'],
+    hechos: [
+      { dato: 'La Casa Lleó Morera, la Casa Amatller y la Casa Batlló forman en el Passeig de Gràcia la llamada Manzana de la Discordia', fuente: 'wikivoyage:es:Barcelona' },
+      { dato: 'La Pedrera, de Gaudí, no tiene un solo borde recto en su exterior', fuente: 'wikivoyage:en:Eixample' },
+      { dato: 'La Casa Amatller tiene una tienda de chocolate: la familia Amatller hizo su fortuna con el cacao', fuente: 'wikivoyage:en:Eixample' },
+    ],
+    refs: ['Wikivoyage'],
+  },
+  {
+    id: 'w-b-mar', deSiempre: true,
+    nombre: 'Port Vell y la playa de la Barceloneta',
+    wiki: 'Port Vell',
+    anclas: ['osm:w1117840327@1', 'osm:w74074065@0.144', 'osm:w126715485@0.5', 'osm:w815243181@0.829', 'osm:w83711428@0.65'],
+    desde: 'Monumento a Colón', hasta: 'Playa de la Barceloneta',
+    desc: 'Entre el monumento a Colón y la playa de la Barceloneta, por el Port Vell: los muelles del Moll de la Fusta, el Passeig de Joan de Borbó y las calles de la Barceloneta hasta el mar.',
+    tip: 'En los días de calor la playa se llena: si buscás lugar, conviene alejarse un poco del barrio por la costa.',
+    nombra: ['b:wd-Q2288815', 'osm:w74074065@0.144', 'osm:w815243181@0.829', 'b:b-barceloneta'],
+    hechos: [
+      { dato: 'El Port Vell se renovó antes de los Juegos Olímpicos de 1992; el Moll de la Fusta son sus muelles junto a la ciudad', fuente: 'wikivoyage:en:Ciutat Vella' },
+      { dato: 'La playa de la Barceloneta se llena en los días de calor y puede convenir buscar lugar más lejos', fuente: 'wikivoyage:en:Ciutat Vella' },
+    ],
+    refs: ['Wikivoyage'],
+  },
+  {
+    id: 'w-b-montjuic', deSiempre: true,
+    nombre: 'Montjuïc: de Plaça d\'Espanya al castillo',
+    wiki: 'Montjuïc',
+    anclas: ['osm:w532279566@0.5', 'osm:w61885570@0.049', 'osm:w61885610@0', 'osm:w43995750@0.602', 'osm:w1214503571@0.897', 'osm:w746410805@0.542', 'osm:w9412960@1'],
+    desde: 'Plaça d\'Espanya', hasta: 'Castillo de Montjuïc',
+    desc: 'Entre la Plaça d\'Espanya y el castillo de Montjuïc: las torres venecianas, la Fuente Mágica, el Palau Nacional con el MNAC, la Fundació Joan Miró y los caminos arbolados de la montaña.',
+    tip: 'El castillo tiene una vista amplia sobre la ciudad: vale la pena reservar un rato para recorrerlo.',
+    nombra: ['osm:w532279566@0.5', 'wd:Q7919738', 'b:b-fuente', 'b:b-mnac', 'b:b-miro', 'b:b-montjuic'],
+    hechos: [
+      { dato: 'La Plaça d\'Espanya se creó para la Exposición Universal de 1929', fuente: 'wikivoyage:en:Sants-Montjuïc' },
+      { dato: 'El MNAC está en el Palacio Nacional, que fue el pabellón principal de la exposición de 1929, y destaca por su arte románico', fuente: 'wikivoyage:es:Barcelona' },
+      { dato: 'La Fundació Joan Miró es un museo dedicado a Joan Miró', fuente: 'wikivoyage:en:Sants-Montjuïc' },
+      { dato: 'El castillo de Montjuïc ofrece una vista panorámica sobre la ciudad', fuente: 'wikivoyage:en:Sants-Montjuïc' },
+    ],
+    refs: ['Wikivoyage'],
+  },
+];

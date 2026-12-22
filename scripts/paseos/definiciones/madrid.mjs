@@ -1,0 +1,105 @@
+// Paseos a pie de Madrid (v58.37): los 6 de siempre, revisados con el método de la v58.21. Conservan su id (deSiempre) y su orden.
+// Lo escribe una persona; el recorrido, los kilómetros y los minutos los calcula scripts/paseos/generar.mjs.
+// Cada ancla y cada lugar nombrado es un dato bajado (Belanco, Wikidata u OpenStreetMap); cada hecho dice de dónde sale.
+export const CALLES = [];
+export const EXTRAS = [];
+
+export default [
+  {
+    id: 'w-m-austrias', deSiempre: true,
+    nombre: 'Madrid de los Austrias: de Sol al Palacio Real',
+    wiki: 'Plaza Mayor, Madrid',
+    anclas: ['osm:w1328336087@0.521', 'osm:w1468719768@0.565', 'osm:w1332271198@0.308', 'osm:w107467884@0.807', 'osm:w107467883@0.766', 'osm:w702055266@0.133', 'osm:w7648762@0', 'osm:w27452818@0.441', 'osm:w1443015597@1'],
+    desde: 'Puerta del Sol', hasta: 'Plaza de Oriente',
+    desc: 'Entre la Puerta del Sol y la Plaza de Oriente, por el Madrid de los Austrias: la Plaza Mayor, el Mercado de San Miguel, la Plaza de la Villa, la catedral de la Almudena y el Palacio Real.',
+    tip: 'La Plaza de la Villa fue la plaza principal de la ciudad en la Edad Media: vale la pena frenar a mirar la antigua casa consistorial.',
+    nombra: ['b:m-sol', 'b:m-plazamayor', 'b:m-sanmiguel', 'b:wd-Q2711992', 'b:m-almudena', 'b:m-palacio', 'b:wd-Q2193218'],
+    hechos: [
+      { dato: 'La Puerta del Sol es el corazón de Madrid y uno de sus lugares más concurridos', fuente: 'wikivoyage:en:Madrid/Sol-Letras-Lavapiés' },
+      { dato: 'La Plaza Mayor se construyó fuera de las murallas y fue escenario de corridas de toros, mercados, torneos y ejecuciones', fuente: 'wikivoyage:en:Madrid/La Latina-Austrias' },
+      { dato: 'La Plaza de la Villa fue la plaza principal en la Edad Media y en ella está la antigua casa consistorial', fuente: 'wikivoyage:en:Madrid/La Latina-Austrias' },
+      { dato: 'La catedral de la Almudena, neogótica, mira al Palacio Real y se terminó cerca del final del siglo XX', fuente: 'wikivoyage:en:Madrid/La Latina-Austrias' },
+    ],
+    refs: ['Wikivoyage'],
+  },
+  {
+    id: 'w-m-granvia', deSiempre: true,
+    nombre: 'Gran Vía: de Plaza de España a Cibeles',
+    wiki: 'Gran Vía, Madrid',
+    anclas: ['osm:w542325012@0.626', 'osm:w490391709@0.444', 'osm:w43410312@0.739', 'osm:w1388187400@0.734', 'osm:w909137345@1'],
+    desde: 'Plaza de España', hasta: 'Plaza de Cibeles',
+    desc: 'La Gran Vía entre la Plaza de España y la Plaza de Cibeles: la zona de los cines y las tiendas, con la Plaza del Callao, los grandes carteles y los edificios altos de la avenida.',
+    tip: 'Levantá la vista: el edificio de la Fundación Telefónica, con su aire neoyorquino, fue en su momento el más alto de Europa.',
+    nombra: ['osm:w542325012@0.626', 'b:wd-Q2099125', 'b:m-granvia', 'b:m-cibeles'],
+    hechos: [
+      { dato: 'La Gran Vía va de la Plaza de España a la Plaza de Cibeles, es la zona de los cines y está llena de tiendas y carteles', fuente: 'wikivoyage:en:Madrid/Sol-Letras-Lavapiés' },
+      { dato: 'El edificio de la Fundación Telefónica, rascacielos de inspiración neoyorquina, fue en su momento el más alto de Europa', fuente: 'wikivoyage:es:Madrid' },
+    ],
+    refs: ['Wikivoyage'],
+  },
+  {
+    id: 'w-m-arte', deSiempre: true,
+    nombre: 'Paseo del Arte: de Cibeles a Atocha',
+    wiki: 'Paseo del Prado',
+    anclas: ['osm:w909137345@1', 'osm:w7972161@0.5', 'osm:n14401580620', 'osm:w4350215@0.77'],
+    desde: 'Plaza de Cibeles', hasta: 'Museo Reina Sofía',
+    desc: 'El Paseo del Arte: entre la Plaza de Cibeles y el Museo Reina Sofía, en Atocha, por el Paseo del Prado, con la fuente de Neptuno, el Museo Thyssen, el Museo del Prado y el Jardín Botánico.',
+    tip: 'En la Cuesta de Claudio Moyano hay casetas de libros nuevos y de segunda mano: conviene dejarse un momento para revolver.',
+    nombra: ['b:m-cibeles', 'b:wd-Q1472798', 'b:m-thyssen', 'b:m-prado', 'osm:w1002170738', 'b:m-reina', 'osm:w23076527@1'],
+    hechos: [
+      { dato: 'La fuente de Cibeles se hizo por encargo de Carlos III para embellecer el paseo del Prado', fuente: 'wikivoyage:es:Madrid' },
+      { dato: 'El Museo del Prado tiene una de las mejores colecciones de pintura del mundo, con El Greco, Velázquez y Goya', fuente: 'wikivoyage:en:Madrid/Retiro-Paseo del Arte' },
+      { dato: 'El Reina Sofía ocupa un antiguo hospital público y guarda la mayor colección de España de arte del siglo XX, con el Guernica de Picasso', fuente: 'wikivoyage:en:Madrid/Retiro-Paseo del Arte' },
+      { dato: 'En la Cuesta de Claudio Moyano hay una feria de libros en casetas, con ejemplares nuevos y de segunda mano', fuente: 'wikivoyage:es:Madrid' },
+    ],
+    refs: ['Wikivoyage'],
+  },
+  {
+    id: 'w-m-retiro', deSiempre: true,
+    nombre: 'El Retiro: de la Puerta de Alcalá al Palacio de Cristal',
+    wiki: 'Buen Retiro Park',
+    anclas: ['osm:w29419688@0.18', 'osm:w29470678@0.15', 'osm:w29470678@0.9', 'osm:w23595006@0.212', 'osm:w1125195109@0.444'],
+    desde: 'Puerta de Alcalá', hasta: 'Palacio de Cristal',
+    desc: 'Por el Parque del Retiro, entre la Puerta de Alcalá y el Palacio de Cristal: el estanque grande, donde se alquilan botes, y el Palacio de Velázquez, por los paseos arbolados del parque.',
+    tip: 'El Palacio de Cristal es una construcción enteramente de vidrio: rodealo para verlo desde el pequeño estanque que tiene enfrente.',
+    nombra: ['b:m-alcala', 'osm:w29470678@0.5', 'b:wd-Q3891623', 'b:m-cristal'],
+    hechos: [
+      { dato: 'El Retiro es el parque principal de Madrid y tiene un gran estanque donde se alquilan botes de remo', fuente: 'wikivoyage:en:Madrid/Retiro-Paseo del Arte' },
+      { dato: 'La Puerta de Alcalá es una puerta neoclásica del siglo XVIII en una esquina del parque', fuente: 'wikivoyage:es:Madrid' },
+      { dato: 'El Palacio de Cristal es una gran construcción hecha enteramente de vidrio dentro del parque', fuente: 'wikivoyage:en:Madrid/Retiro-Paseo del Arte' },
+    ],
+    refs: ['Wikivoyage'],
+  },
+  {
+    id: 'w-m-latina', deSiempre: true,
+    nombre: 'La Latina: de la Plaza Mayor a San Francisco el Grande',
+    wiki: 'La Latina',
+    anclas: ['osm:w1332271198@0.602', 'osm:w49016408@0.458', 'osm:w4519457@0.457', 'osm:w4519457@0.988', 'osm:w4347788@0.709', 'osm:w5856624@0.743', 'osm:w4347927@0'],
+    desde: 'Plaza Mayor', hasta: 'San Francisco el Grande',
+    desc: 'Entre la Plaza Mayor y la basílica de San Francisco el Grande, por La Latina: la calle de Cuchilleros, los bares de tapas de la Cava Baja y la Plaza de la Paja.',
+    tip: 'La Cava Baja y Cuchilleros son de las calles con más bares de tapas: ideal para hacer una parada a comer.',
+    nombra: ['b:m-plazamayor', 'b:m-latina', 'b:wd-Q2473884'],
+    hechos: [
+      { dato: 'La Latina es el barrio de las tapas, con muchos bares en la Cava Baja y en Cuchilleros', fuente: 'wikivoyage:en:Madrid' },
+      { dato: 'La cúpula de San Francisco el Grande está entre las mayores de la cristiandad entre las de planta circular, y la basílica tiene cuadros de Zurbarán y Goya', fuente: 'wikivoyage:es:Madrid' },
+    ],
+    refs: ['Wikivoyage'],
+  },
+  {
+    id: 'w-m-debod', deSiempre: true,
+    nombre: 'Del Palacio Real al Templo de Debod',
+    wiki: 'Temple of Debod',
+    anclas: ['osm:w1443015598@0', 'osm:w7732102@0.947', 'osm:w548797040', 'b:m-debod'],
+    desde: 'Plaza de Oriente', hasta: 'Templo de Debod',
+    desc: 'Entre la Plaza de Oriente, junto al Palacio Real, y el Templo de Debod: la calle de Bailén, los Jardines de Sabatini y la Plaza de España, con el monumento a Cervantes.',
+    tip: 'Junto al templo hay un mirador con vista al Palacio Real y al parque: al atardecer es muy visitado.',
+    dir: 'rec',
+    nombra: ['b:wd-Q2193218', 'b:m-palacio', 'b:m-sabatini', 'b:m-espana', 'b:m-debod'],
+    hechos: [
+      { dato: 'El Templo de Debod fue un regalo de Egipto a España por la ayuda para salvar los templos de Abu Simbel de las aguas de la presa de Asuán', fuente: 'wikivoyage:en:Madrid/Moncloa' },
+      { dato: 'Desde el mirador junto al templo se ve el Palacio Real, y sus atardeceres son conocidos', fuente: 'wikivoyage:es:Madrid' },
+      { dato: 'En la Plaza de España hay un monumento a Cervantes con Don Quijote y Sancho Panza', fuente: 'wikivoyage:en:Madrid/Moncloa' },
+    ],
+    refs: ['Wikivoyage'],
+  },
+];
