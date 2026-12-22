@@ -1,0 +1,1251 @@
+{
+ "ciudad": "londres",
+ "paseos": {
+  "w-l-westminster": {
+   "anclas": [
+    {
+     "ref": "osm:w406370787@0.563",
+     "nombre": "Bridge Street",
+     "lat": 51.500958,
+     "lng": -0.124386,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w1323650762@0.569",
+     "nombre": "Broad Sanctuary",
+     "lat": 51.500005,
+     "lng": -0.128008,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w71804377@0.818",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 51.502171,
+     "lng": -0.134157,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w48049629@0.873",
+     "nombre": "Queens Gardens",
+     "lat": 51.502139,
+     "lng": -0.140232,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:l-bigben",
+     "nombre": "Big Ben y Palacio de Westminster",
+     "lat": 51.5007,
+     "lng": -0.1246,
+     "distM": 32.2
+    },
+    {
+     "ref": "b:l-abadia",
+     "nombre": "Abadía de Westminster",
+     "lat": 51.4993,
+     "lng": -0.1273,
+     "distM": 90.3
+    },
+    {
+     "ref": "b:l-stjames",
+     "nombre": "St James's Park",
+     "lat": 51.5025,
+     "lng": -0.1348,
+     "distM": 33.5
+    },
+    {
+     "ref": "b:l-buckingham",
+     "nombre": "Palacio de Buckingham",
+     "lat": 51.5014,
+     "lng": -0.1419,
+     "distM": 141.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Palacio de Westminster es la sede del Parlamento y Patrimonio Mundial de la UNESCO",
+     "fuente": "wikivoyage:en:London/Westminster"
+    },
+    {
+     "dato": "La gran campana conocida como Big Ben está en la Elizabeth Tower",
+     "fuente": "wikivoyage:en:London/Westminster"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.609,
+    "puntos": 33,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0.019,
+    "extremosM": 1105,
+    "anclas": [
+     {
+      "ref": "osm:w406370787@0.563",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1323650762@0.569",
+      "distM": 0.6,
+      "km": 0.389
+     },
+     {
+      "ref": "osm:w71804377@0.818",
+      "distM": 0.3,
+      "km": 1.073
+     },
+     {
+      "ref": "osm:w48049629@0.873",
+      "distM": 0.2,
+      "km": 1.609
+     }
+    ],
+    "sepMaxKm": 0.489,
+    "rodeo": 1.428,
+    "nombrados": [
+     {
+      "ref": "b:l-bigben",
+      "nombre": "Big Ben y Palacio de Westminster",
+      "distM": 32.2
+     },
+     {
+      "ref": "b:l-abadia",
+      "nombre": "Abadía de Westminster",
+      "distM": 90.3
+     },
+     {
+      "ref": "b:l-stjames",
+      "nombre": "St James's Park",
+      "distM": 33.5
+     },
+     {
+      "ref": "b:l-buckingham",
+      "nombre": "Palacio de Buckingham",
+      "distM": 141.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [
+    "rodeo: entre «Bridge Street» y «Broad Sanctuary» el recorrido mide 1,43 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Broad Sanctuary» y «(sin nombre: highway=footway)» el recorrido mide 1,40 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "lugar nombrado «Palacio de Buckingham» (b:l-buckingham): queda a 142 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "032e9d502adc05d827ecd9129aac839c8e6eb480da31f6334ee4afe59863bbd9",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-0.124386,51.500958;-0.128008,51.500005;-0.134157,51.502171;-0.140232,51.502139?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:23:11.740Z",
+    "distanciaM": 1623.5
+   }
+  },
+  "w-l-southbank": {
+   "anclas": [
+    {
+     "ref": "osm:w50149963@0.916",
+     "nombre": "The Queen's Walk",
+     "lat": 51.503383,
+     "lng": -0.119351,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w4338129@0.245",
+     "nombre": "The Queen's Walk",
+     "lat": 51.506925,
+     "lng": -0.116661,
+     "distM": 2.2
+    },
+    {
+     "ref": "osm:w5030957@0.033",
+     "nombre": "The Queen's Walk",
+     "lat": 51.508378,
+     "lng": -0.109085,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w951501016@0",
+     "nombre": "Bankside",
+     "lat": 51.508457,
+     "lng": -0.099001,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w161851550@0.673",
+     "nombre": "Bankside",
+     "lat": 51.508317,
+     "lng": -0.097405,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w1380691588@0",
+     "nombre": "Southwark Street",
+     "lat": 51.504856,
+     "lng": -0.090693,
+     "distM": 2.4
+    },
+    {
+     "ref": "osm:w965146206@0",
+     "nombre": "The Queen's Walk",
+     "lat": 51.505919,
+     "lng": -0.081357,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w444829914@0.475",
+     "nombre": "Tower Bridge",
+     "lat": 51.505519,
+     "lng": -0.075478,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:l-londoneye",
+     "nombre": "London Eye",
+     "lat": 51.5033,
+     "lng": -0.1196,
+     "distM": 19.5
+    },
+    {
+     "ref": "wd:Q2339207",
+     "nombre": "Southbank Centre",
+     "lat": 51.50606,
+     "lng": -0.11631,
+     "distM": 84.4
+    },
+    {
+     "ref": "b:l-tatemodern",
+     "nombre": "Tate Modern",
+     "lat": 51.5076,
+     "lng": -0.0994,
+     "distM": 97.7
+    },
+    {
+     "ref": "b:l-globe",
+     "nombre": "Shakespeare's Globe",
+     "lat": 51.5081,
+     "lng": -0.0972,
+     "distM": 25.9
+    },
+    {
+     "ref": "b:l-borough",
+     "nombre": "Borough Market",
+     "lat": 51.5055,
+     "lng": -0.091,
+     "distM": 13.6
+    },
+    {
+     "ref": "b:l-belfast",
+     "nombre": "HMS Belfast",
+     "lat": 51.5066,
+     "lng": -0.0813,
+     "distM": 73.5
+    },
+    {
+     "ref": "b:l-towerbridge",
+     "nombre": "Tower Bridge",
+     "lat": 51.5055,
+     "lng": -0.0754,
+     "distM": 6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Tate Modern se instaló en la antigua central eléctrica de Bankside; su sala de turbinas es lo más llamativo",
+     "fuente": "wikivoyage:en:London/South Bank"
+    },
+    {
+     "dato": "El Globe es una reconstrucción del teatro de Shakespeare hecha con técnicas tradicionales",
+     "fuente": "wikivoyage:en:London/South Bank"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 3.976,
+    "puntos": 68,
+    "resumen": 12,
+    "minutos": 105,
+    "retroceso": 0,
+    "extremosM": 3049,
+    "anclas": [
+     {
+      "ref": "osm:w50149963@0.916",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w4338129@0.245",
+      "distM": 2.2,
+      "km": 0.443
+     },
+     {
+      "ref": "osm:w5030957@0.033",
+      "distM": 1.4,
+      "km": 1.017
+     },
+     {
+      "ref": "osm:w951501016@0",
+      "distM": 1.4,
+      "km": 1.739
+     },
+     {
+      "ref": "osm:w161851550@0.673",
+      "distM": 0.4,
+      "km": 1.888
+     },
+     {
+      "ref": "osm:w1380691588@0",
+      "distM": 2.4,
+      "km": 2.63
+     },
+     {
+      "ref": "osm:w965146206@0",
+      "distM": 0,
+      "km": 3.424
+     },
+     {
+      "ref": "osm:w444829914@0.475",
+      "distM": 0.2,
+      "km": 3.976
+     }
+    ],
+    "sepMaxKm": 0.699,
+    "rodeo": 1.347,
+    "nombrados": [
+     {
+      "ref": "b:l-londoneye",
+      "nombre": "London Eye",
+      "distM": 19.5
+     },
+     {
+      "ref": "wd:Q2339207",
+      "nombre": "Southbank Centre",
+      "distM": 84.4
+     },
+     {
+      "ref": "b:l-tatemodern",
+      "nombre": "Tate Modern",
+      "distM": 97.7
+     },
+     {
+      "ref": "b:l-globe",
+      "nombre": "Shakespeare's Globe",
+      "distM": 25.9
+     },
+     {
+      "ref": "b:l-borough",
+      "nombre": "Borough Market",
+      "distM": 13.6
+     },
+     {
+      "ref": "b:l-belfast",
+      "nombre": "HMS Belfast",
+      "distM": 73.5
+     },
+     {
+      "ref": "b:l-towerbridge",
+      "nombre": "Tower Bridge",
+      "distM": 6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [
+    "rodeo: entre «The Queen's Walk» y «Tower Bridge» el recorrido mide 1,35 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "fb0e3ec5487d6757a7f4f6708f68d824b0f0318c915a0a692955f761b7d5bcf8",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-0.119351,51.503383;-0.116661,51.506925;-0.109085,51.508378;-0.099001,51.508457;-0.097405,51.508317;-0.090693,51.504856;-0.081357,51.505919;-0.075478,51.505519?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:23:12.998Z",
+    "distanciaM": 4029.8
+   }
+  },
+  "w-l-soho": {
+   "anclas": [
+    {
+     "ref": "osm:w949003222@0.277",
+     "nombre": "Trafalgar Square",
+     "lat": 51.507995,
+     "lng": -0.128031,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w210447794@0.113",
+     "nombre": "Piccadilly Circus",
+     "lat": 51.510043,
+     "lng": -0.134552,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w4253858@0.597",
+     "nombre": "Carnaby Street",
+     "lat": 51.513167,
+     "lng": -0.138835,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w4480716@0.957",
+     "nombre": "Wardour Street",
+     "lat": 51.511777,
+     "lng": -0.132401,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w4358416@0.686",
+     "nombre": "Leicester Square",
+     "lat": 51.510421,
+     "lng": -0.130682,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w437142000@0.88",
+     "nombre": "Covent Garden",
+     "lat": 51.511582,
+     "lng": -0.122572,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:l-trafalgar",
+     "nombre": "Trafalgar Square",
+     "lat": 51.508,
+     "lng": -0.1281,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:l-piccadilly",
+     "nombre": "Piccadilly Circus",
+     "lat": 51.51,
+     "lng": -0.1347,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w4253858@0.597",
+     "nombre": "Carnaby Street",
+     "lat": 51.513167,
+     "lng": -0.138835,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:n4189248446",
+     "nombre": "Chinatown Gate",
+     "lat": 51.510993,
+     "lng": -0.131818,
+     "distM": 5.6
+    },
+    {
+     "ref": "osm:w4358416@0.686",
+     "nombre": "Leicester Square",
+     "lat": 51.510421,
+     "lng": -0.130682,
+     "distM": 0
+    },
+    {
+     "ref": "b:l-coventgarden",
+     "nombre": "Covent Garden Market",
+     "lat": 51.5117,
+     "lng": -0.1226,
+     "distM": 13.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Carnaby Street fue el corazón del «Swinging London»",
+     "fuente": "wikivoyage:en:London/Soho"
+    },
+    {
+     "dato": "El mercado de Covent Garden es hoy un centro cubierto con tiendas, puestos de artesanías y restaurantes",
+     "fuente": "wikivoyage:en:London/Covent Garden"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.716,
+    "puntos": 46,
+    "resumen": 12,
+    "minutos": 70,
+    "retroceso": 0.044,
+    "extremosM": 548,
+    "anclas": [
+     {
+      "ref": "osm:w949003222@0.277",
+      "distM": 0.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:w210447794@0.113",
+      "distM": 0.2,
+      "km": 0.654
+     },
+     {
+      "ref": "osm:w4253858@0.597",
+      "distM": 0.5,
+      "km": 1.158
+     },
+     {
+      "ref": "osm:w4480716@0.957",
+      "distM": 0.8,
+      "km": 1.806
+     },
+     {
+      "ref": "osm:w4358416@0.686",
+      "distM": 0,
+      "km": 2.034
+     },
+     {
+      "ref": "osm:w437142000@0.88",
+      "distM": 0.3,
+      "km": 2.716
+     }
+    ],
+    "sepMaxKm": 0.576,
+    "rodeo": 1.375,
+    "nombrados": [
+     {
+      "ref": "b:l-trafalgar",
+      "nombre": "Trafalgar Square",
+      "distM": 0.1
+     },
+     {
+      "ref": "b:l-piccadilly",
+      "nombre": "Piccadilly Circus",
+      "distM": 0.1
+     },
+     {
+      "ref": "osm:w4253858@0.597",
+      "nombre": "Carnaby Street",
+      "distM": 0.5
+     },
+     {
+      "ref": "osm:n4189248446",
+      "nombre": "Chinatown Gate",
+      "distM": 5.6
+     },
+     {
+      "ref": "osm:w4358416@0.686",
+      "nombre": "Leicester Square",
+      "distM": 0
+     },
+     {
+      "ref": "b:l-coventgarden",
+      "nombre": "Covent Garden Market",
+      "distM": 13.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [
+    "rodeo: entre «Carnaby Street» y «Wardour Street» el recorrido mide 1,37 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "6d3058632dd2b76a510e060fa701c2faa81870026c2e12c233ce9781851ea6db",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-0.128031,51.507995;-0.134552,51.510043;-0.138835,51.513167;-0.132401,51.511777;-0.130682,51.510421;-0.122572,51.511582?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:23:14.252Z",
+    "distanciaM": 2753.3
+   }
+  },
+  "w-l-city": {
+   "anclas": [
+    {
+     "ref": "osm:w39276177@0.978",
+     "nombre": "St Paul's Churchyard",
+     "lat": 51.513345,
+     "lng": -0.098437,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w1194037904@0.051",
+     "nombre": "Threadneedle Street",
+     "lat": 51.513597,
+     "lng": -0.088627,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w4719918@0.304",
+     "nombre": "Leadenhall Market",
+     "lat": 51.512786,
+     "lng": -0.083407,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w4260250@0.075",
+     "nombre": "Monument Street",
+     "lat": 51.510063,
+     "lng": -0.086009,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w998422605@0.217",
+     "nombre": "Tower Wharf",
+     "lat": 51.507329,
+     "lng": -0.076703,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:l-stpauls",
+     "nombre": "Catedral de San Pablo",
+     "lat": 51.5138,
+     "lng": -0.0984,
+     "distM": 49.8
+    },
+    {
+     "ref": "wd:Q1893754",
+     "nombre": "Museo del Banco de Inglaterra",
+     "lat": 51.5141,
+     "lng": -0.08806,
+     "distM": 67.9
+    },
+    {
+     "ref": "wd:Q961148",
+     "nombre": "Leadenhall Market",
+     "lat": 51.5127,
+     "lng": -0.0835,
+     "distM": 10.9
+    },
+    {
+     "ref": "wd:Q607700",
+     "nombre": "Monumento al Gran Incendio de Londres",
+     "lat": 51.51014,
+     "lng": -0.08594,
+     "distM": 10.4
+    },
+    {
+     "ref": "b:l-torre",
+     "nombre": "Torre de Londres y Joyas de la Corona",
+     "lat": 51.5081,
+     "lng": -0.0759,
+     "distM": 101.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Monumento, de Christopher Wren, marca el supuesto punto donde se desató el Gran Incendio de 1666 y se puede subir",
+     "fuente": "wikivoyage:en:London/City of London"
+    },
+    {
+     "dato": "La City conserva su trazado de calles medieval pese al Gran Incendio y a la guerra",
+     "fuente": "wikivoyage:en:London/City of London"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.441,
+    "puntos": 51,
+    "resumen": 12,
+    "minutos": 65,
+    "retroceso": 0.012,
+    "extremosM": 1647,
+    "anclas": [
+     {
+      "ref": "osm:w39276177@0.978",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1194037904@0.051",
+      "distM": 0.4,
+      "km": 0.735
+     },
+     {
+      "ref": "osm:w4719918@0.304",
+      "distM": 0.5,
+      "km": 1.177
+     },
+     {
+      "ref": "osm:w4260250@0.075",
+      "distM": 1.7,
+      "km": 1.625
+     },
+     {
+      "ref": "osm:w998422605@0.217",
+      "distM": 0.2,
+      "km": 2.441
+     }
+    ],
+    "sepMaxKm": 0.712,
+    "rodeo": 1.277,
+    "nombrados": [
+     {
+      "ref": "b:l-stpauls",
+      "nombre": "Catedral de San Pablo",
+      "distM": 49.8
+     },
+     {
+      "ref": "wd:Q1893754",
+      "nombre": "Museo del Banco de Inglaterra",
+      "distM": 67.9
+     },
+     {
+      "ref": "wd:Q961148",
+      "nombre": "Leadenhall Market",
+      "distM": 10.9
+     },
+     {
+      "ref": "wd:Q607700",
+      "nombre": "Monumento al Gran Incendio de Londres",
+      "distM": 10.4
+     },
+     {
+      "ref": "b:l-torre",
+      "nombre": "Torre de Londres y Joyas de la Corona",
+      "distM": 101.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.017
+   },
+   "avisos": [
+    "lugar nombrado «Torre de Londres y Joyas de la Corona» (b:l-torre): queda a 102 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "0d48a039ef2c54ae49e074006d2af4d17a08e0285b06a51343e1f097ea66a4cd",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-0.098437,51.513345;-0.088627,51.513597;-0.083407,51.512786;-0.086009,51.510063;-0.076703,51.507329?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:23:15.504Z",
+    "distanciaM": 2484.2
+   }
+  },
+  "w-l-hyde": {
+   "anclas": [
+    {
+     "ref": "osm:w667524799@0.519",
+     "nombre": "(sin nombre: highway=cycleway)",
+     "lat": 51.502908,
+     "lng": -0.152231,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w71799573@0.356",
+     "nombre": "Serpentine Road",
+     "lat": 51.505035,
+     "lng": -0.15888,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w749543405@0.152",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 51.505113,
+     "lng": -0.171136,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w372971400@0.21",
+     "nombre": "Kensington Gore",
+     "lat": 51.50165,
+     "lng": -0.177415,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "wd:Q1471930",
+     "nombre": "Lago Serpentine",
+     "lat": 51.50528,
+     "lng": -0.16944,
+     "distM": 60.4
+    },
+    {
+     "ref": "b:wd-Q281465",
+     "nombre": "Albert Memorial",
+     "lat": 51.50241,
+     "lng": -0.17774,
+     "distM": 87.1
+    },
+    {
+     "ref": "b:wd-Q193639",
+     "nombre": "Royal Albert Hall",
+     "lat": 51.50105,
+     "lng": -0.17748,
+     "distM": 66.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Serpentine es un lago artificial largo y angosto con aves y peces",
+     "fuente": "wikivoyage:en:London/South Kensington-Chelsea"
+    },
+    {
+     "dato": "En el Serpentine se alquilan botes de remo y a pedal",
+     "fuente": "wikivoyage:en:London/South Kensington-Chelsea"
+    },
+    {
+     "dato": "El Albert Memorial, frente al Royal Albert Hall, recuerda al marido de la reina Victoria; el Hall abrió en 1871",
+     "fuente": "wikivoyage:en:London/South Kensington-Chelsea"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.317,
+    "puntos": 32,
+    "resumen": 12,
+    "minutos": 60,
+    "retroceso": 0,
+    "extremosM": 1750,
+    "anclas": [
+     {
+      "ref": "osm:w667524799@0.519",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w71799573@0.356",
+      "distM": 0.8,
+      "km": 0.585
+     },
+     {
+      "ref": "osm:w749543405@0.152",
+      "distM": 0.1,
+      "km": 1.565
+     },
+     {
+      "ref": "osm:w372971400@0.21",
+      "distM": 0.3,
+      "km": 2.317
+     }
+    ],
+    "sepMaxKm": 0.849,
+    "rodeo": 1.298,
+    "nombrados": [
+     {
+      "ref": "wd:Q1471930",
+      "nombre": "Lago Serpentine",
+      "distM": 60.4
+     },
+     {
+      "ref": "b:wd-Q281465",
+      "nombre": "Albert Memorial",
+      "distM": 87.1
+     },
+     {
+      "ref": "b:wd-Q193639",
+      "nombre": "Royal Albert Hall",
+      "distM": 66.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.008
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "8776be5036cc1d0f1f350593fe8d72fc18686c7dc75cfb5bf7b2b33b24a7b5ac",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-0.152231,51.502908;-0.15888,51.505035;-0.171136,51.505113;-0.177415,51.50165?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:23:16.752Z",
+    "distanciaM": 2334.5
+   }
+  },
+  "w-l-canal": {
+   "anclas": [
+    {
+     "ref": "osm:w6968377@0.336",
+     "nombre": "Regent's Canal towpath",
+     "lat": 51.541198,
+     "lng": -0.146405,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w9195627@0.476",
+     "nombre": "Regent's Canal Towpath",
+     "lat": 51.538692,
+     "lng": -0.151471,
+     "distM": 2.4
+    },
+    {
+     "ref": "osm:w804398962@0.551",
+     "nombre": "Regent's Canal Towpath",
+     "lat": 51.536608,
+     "lng": -0.156333,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w491833293@0.565",
+     "nombre": "Regent's Canal Towpath",
+     "lat": 51.532577,
+     "lng": -0.165517,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w31015813@0.739",
+     "nombre": "Regent's Canal Towpath",
+     "lat": 51.526522,
+     "lng": -0.171656,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w835121509@0.867",
+     "nombre": "Grand Union Canal Towpath",
+     "lat": 51.521157,
+     "lng": -0.183769,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w104240016",
+     "nombre": "Camden Lock Market",
+     "lat": 51.541263,
+     "lng": -0.146086,
+     "distM": 23.4
+    },
+    {
+     "ref": "wd:Q270263",
+     "nombre": "Zoológico de Londres",
+     "lat": 51.53556,
+     "lng": -0.15583,
+     "distM": 120.4
+    },
+    {
+     "ref": "wd:Q2916164",
+     "nombre": "Little Venice",
+     "lat": 51.52124,
+     "lng": -0.18239,
+     "distM": 38.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Desde Camden Lock se puede caminar junto al canal hasta Regent's Park y el zoológico de Londres",
+     "fuente": "wikivoyage:en:London/Camden"
+    },
+    {
+     "dato": "El Regent's Canal fue una vía clave para el comercio y la industria, con barcazas angostas hacia el norte de Londres",
+     "fuente": "wikivoyage:en:London/Camden"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 3.889,
+    "puntos": 52,
+    "resumen": 12,
+    "minutos": 100,
+    "retroceso": 0.005,
+    "extremosM": 3406,
+    "anclas": [
+     {
+      "ref": "osm:w6968377@0.336",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w9195627@0.476",
+      "distM": 2.4,
+      "km": 0.485
+     },
+     {
+      "ref": "osm:w804398962@0.551",
+      "distM": 0.2,
+      "km": 0.951
+     },
+     {
+      "ref": "osm:w491833293@0.565",
+      "distM": 0.9,
+      "km": 1.773
+     },
+     {
+      "ref": "osm:w31015813@0.739",
+      "distM": 0.3,
+      "km": 2.642
+     },
+     {
+      "ref": "osm:w835121509@0.867",
+      "distM": 0,
+      "km": 3.888
+     }
+    ],
+    "sepMaxKm": 1.027,
+    "rodeo": 1.214,
+    "nombrados": [
+     {
+      "ref": "osm:w104240016",
+      "nombre": "Camden Lock Market",
+      "distM": 23.4
+     },
+     {
+      "ref": "wd:Q270263",
+      "nombre": "Zoológico de Londres",
+      "distM": 120.4
+     },
+     {
+      "ref": "wd:Q2916164",
+      "nombre": "Little Venice",
+      "distM": 38.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [
+    "anclas: «Regent's Canal Towpath» y «Grand Union Canal Towpath» se separan 1,03 km en línea recta (máximo 1,2)",
+    "lugar nombrado «Zoológico de Londres» (wd:Q270263): queda a 120 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "9f56a6fe50da487c0e10f9924118e32b747b1eb2f0527d7472c2fb7977d6ee7f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-0.146405,51.541198;-0.151471,51.538692;-0.156333,51.536608;-0.165517,51.532577;-0.171656,51.526522;-0.183769,51.521157?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:23:18.004Z",
+    "distanciaM": 3927.3
+   }
+  },
+  "w-l-greenwich": {
+   "anclas": [
+    {
+     "ref": "osm:w1354773999@0",
+     "nombre": "Greenwich Church Street",
+     "lat": 51.482327,
+     "lng": -0.009921,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w4485853@0.583",
+     "nombre": "Romney Road",
+     "lat": 51.4814,
+     "lng": -0.007413,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:r15327162",
+     "nombre": "Queen's House",
+     "lat": 51.481188,
+     "lng": -0.003748,
+     "distM": 3.6
+    },
+    {
+     "ref": "b:l-greenwich",
+     "nombre": "Observatorio Real de Greenwich",
+     "lat": 51.4769,
+     "lng": -0.0005,
+     "distM": 15.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q171255",
+     "nombre": "Cutty Sark",
+     "lat": 51.48278,
+     "lng": -0.00972,
+     "distM": 38.9
+    },
+    {
+     "ref": "osm:w35535194",
+     "nombre": "Old Royal Naval College",
+     "lat": 51.482951,
+     "lng": -0.006343,
+     "distM": 129.1
+    },
+    {
+     "ref": "wd:Q564981",
+     "nombre": "Casa de la Reina (Greenwich)",
+     "lat": 51.4812,
+     "lng": -0.00378,
+     "distM": 5.9
+    },
+    {
+     "ref": "b:l-greenwich",
+     "nombre": "Observatorio Real de Greenwich",
+     "lat": 51.4769,
+     "lng": -0.0005,
+     "distM": 15.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Cutty Sark es un velero de 1869 que transportó té y lana",
+     "fuente": "wikivoyage:en:London/Greenwich"
+    },
+    {
+     "dato": "El parque de Greenwich sube una colina con vistas sobre el Támesis hasta la City; allí está el Observatorio Real",
+     "fuente": "wikivoyage:en:London/Greenwich"
+    },
+    {
+     "dato": "El Observatorio marca el meridiano de Greenwich, punto de partida oficial de cada día",
+     "fuente": "wikivoyage:en:London/Greenwich"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.291,
+    "puntos": 24,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0.031,
+    "extremosM": 892,
+    "anclas": [
+     {
+      "ref": "osm:w1354773999@0",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w4485853@0.583",
+      "distM": 0.2,
+      "km": 0.28
+     },
+     {
+      "ref": "osm:r15327162",
+      "distM": 3.6,
+      "km": 0.639
+     },
+     {
+      "ref": "b:l-greenwich",
+      "distM": 15.3,
+      "km": 1.291
+     }
+    ],
+    "sepMaxKm": 0.525,
+    "rodeo": 1.406,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q171255",
+      "nombre": "Cutty Sark",
+      "distM": 38.9
+     },
+     {
+      "ref": "osm:w35535194",
+      "nombre": "Old Royal Naval College",
+      "distM": 129.1
+     },
+     {
+      "ref": "wd:Q564981",
+      "nombre": "Casa de la Reina (Greenwich)",
+      "distM": 5.9
+     },
+     {
+      "ref": "b:l-greenwich",
+      "nombre": "Observatorio Real de Greenwich",
+      "distM": 15.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.006
+   },
+   "avisos": [
+    "rodeo: entre «Greenwich Church Street» y «Romney Road» el recorrido mide 1,39 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Romney Road» y «Queen's House» el recorrido mide 1,41 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "lugar nombrado «Old Royal Naval College» (osm:w35535194): queda a 129 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "34f669d5691a03620ca3d56851d1e5894e0ebbd8bd6b85f4dde72b9efcb1510e",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-0.009921,51.482327;-0.007413,51.4814;-0.003748,51.481188;-0.0005,51.4769?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:23:19.253Z",
+    "distanciaM": 1298.8
+   }
+  },
+  "w-l-nottinghill": {
+   "anclas": [
+    {
+     "ref": "osm:w58903819@0.67",
+     "nombre": "Pembridge Road",
+     "lat": 51.509341,
+     "lng": -0.19721,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w810082501@0.296",
+     "nombre": "Portobello Road",
+     "lat": 51.513956,
+     "lng": -0.203585,
+     "distM": 1.6
+    },
+    {
+     "ref": "osm:w772696887@0.89",
+     "nombre": "Portobello Road",
+     "lat": 51.517441,
+     "lng": -0.206207,
+     "distM": 2.1
+    },
+    {
+     "ref": "osm:w772696888@1",
+     "nombre": "Portobello Road",
+     "lat": 51.518325,
+     "lng": -0.206975,
+     "distM": 0.7
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w58903819@0.67",
+     "nombre": "Pembridge Road",
+     "lat": 51.509341,
+     "lng": -0.19721,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w810082501@0.296",
+     "nombre": "Portobello Road",
+     "lat": 51.513956,
+     "lng": -0.203585,
+     "distM": 1.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "En los años sesenta Portobello Road fue centro de la cultura hippie inglesa; hoy tiene un mercado semanal muy variado y tiendas originales",
+     "fuente": "wikivoyage:en:London/Notting Hill-North Kensington"
+    },
+    {
+     "dato": "El mercado de Portobello Road vende fruta y verdura en la semana y ropa, antigüedades y joyas hacia el fin de semana",
+     "fuente": "wikivoyage:en:London/Notting Hill-North Kensington"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.276,
+    "puntos": 16,
+    "resumen": 10,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 1201,
+    "anclas": [
+     {
+      "ref": "osm:w58903819@0.67",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "osm:w810082501@0.296",
+      "distM": 1.6,
+      "km": 0.736
+     },
+     {
+      "ref": "osm:w772696887@0.89",
+      "distM": 2.1,
+      "km": 1.165
+     },
+     {
+      "ref": "osm:w772696888@1",
+      "distM": 0.7,
+      "km": 1.276
+     }
+    ],
+    "sepMaxKm": 0.675,
+    "rodeo": 1.09,
+    "nombrados": [
+     {
+      "ref": "osm:w58903819@0.67",
+      "nombre": "Pembridge Road",
+      "distM": 0
+     },
+     {
+      "ref": "osm:w810082501@0.296",
+      "nombre": "Portobello Road",
+      "distM": 1.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "1a8e24cb7afd2cab6e391796ec95cd9fbe0e843e6ce1607e52f3c3c211e90378",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-0.19721,51.509341;-0.203585,51.513956;-0.206207,51.517441;-0.206975,51.518325?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:23:20.504Z",
+    "distanciaM": 1284
+   }
+  }
+ },
+ "descartados": {}
+}

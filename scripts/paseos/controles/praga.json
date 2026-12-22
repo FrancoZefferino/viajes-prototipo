@@ -1,0 +1,885 @@
+{
+ "ciudad": "praga",
+ "paseos": {
+  "w-p-real": {
+   "anclas": [
+    {
+     "ref": "osm:w225234148@0.285",
+     "nombre": "Celetná",
+     "lat": 50.08725,
+     "lng": 14.427715,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w126333841@0.88",
+     "nombre": "Staroměstské náměstí",
+     "lat": 50.086978,
+     "lng": 14.42092,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w128851986@0.057",
+     "nombre": "Karlova",
+     "lat": 50.086056,
+     "lng": 14.416761,
+     "distM": 4.1
+    },
+    {
+     "ref": "osm:w27589421@0.336",
+     "nombre": "Křižovnické náměstí",
+     "lat": 50.08632,
+     "lng": 14.414228,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w4053134@0.505",
+     "nombre": "Puente Carlos",
+     "lat": 50.086483,
+     "lng": 14.411395,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w4086150@0.511",
+     "nombre": "Malostranské náměstí",
+     "lat": 50.087681,
+     "lng": 14.404181,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w7649443@0.927",
+     "nombre": "Nerudova",
+     "lat": 50.088526,
+     "lng": 14.397021,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w1568419063@0.662",
+     "nombre": "1. nádvoří",
+     "lat": 50.089849,
+     "lng": 14.398795,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w27124370",
+     "nombre": "Prašná brána",
+     "lat": 50.087244,
+     "lng": 14.427757,
+     "distM": 3.4
+    },
+    {
+     "ref": "wd:Q729370",
+     "nombre": "Reloj astronómico de Praga",
+     "lat": 50.08699,
+     "lng": 14.4207,
+     "distM": 9.4
+    },
+    {
+     "ref": "osm:w4053134@0.505",
+     "nombre": "Puente Carlos",
+     "lat": 50.086483,
+     "lng": 14.411395,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w4086150@0.511",
+     "nombre": "Malostranské náměstí",
+     "lat": 50.087681,
+     "lng": 14.404181,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w7649443@0.5",
+     "nombre": "Nerudova",
+     "lat": 50.088473,
+     "lng": 14.39821,
+     "distM": 0.3
+    },
+    {
+     "ref": "wd:Q193369",
+     "nombre": "Castillo de Praga",
+     "lat": 50.09,
+     "lng": 14.4,
+     "distM": 88
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Torre de la Pólvora es una de las puertas originales de la ciudad vieja",
+     "fuente": "wikivoyage:en:Prague/Old Town and Josefov"
+    },
+    {
+     "dato": "El Puente de Carlos fue encargado por Carlos IV, se construyó entre 1357 y 1402 y tiene estatuas barrocas",
+     "fuente": "wikivoyage:en:Prague/Castle and Lesser Town"
+    },
+    {
+     "dato": "El Camino Real (Royal Way) es un paseo clásico de Praga",
+     "fuente": "wikivoyage:en:Prague"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.716,
+    "puntos": 51,
+    "resumen": 12,
+    "minutos": 70,
+    "retroceso": 0,
+    "extremosM": 2086,
+    "anclas": [
+     {
+      "ref": "osm:w225234148@0.285",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w126333841@0.88",
+      "distM": 0.1,
+      "km": 0.502
+     },
+     {
+      "ref": "osm:w128851986@0.057",
+      "distM": 4.1,
+      "km": 0.854
+     },
+     {
+      "ref": "osm:w27589421@0.336",
+      "distM": 0.1,
+      "km": 1.073
+     },
+     {
+      "ref": "osm:w4053134@0.505",
+      "distM": 1.4,
+      "km": 1.295
+     },
+     {
+      "ref": "osm:w4086150@0.511",
+      "distM": 0.3,
+      "km": 1.839
+     },
+     {
+      "ref": "osm:w7649443@0.927",
+      "distM": 0.8,
+      "km": 2.443
+     },
+     {
+      "ref": "osm:w1568419063@0.662",
+      "distM": 0.4,
+      "km": 2.716
+     }
+    ],
+    "sepMaxKm": 0.532,
+    "rodeo": 1.41,
+    "nombrados": [
+     {
+      "ref": "osm:w27124370",
+      "nombre": "Prašná brána",
+      "distM": 3.4
+     },
+     {
+      "ref": "wd:Q729370",
+      "nombre": "Reloj astronómico de Praga",
+      "distM": 9.4
+     },
+     {
+      "ref": "osm:w4053134@0.505",
+      "nombre": "Puente Carlos",
+      "distM": 1.4
+     },
+     {
+      "ref": "osm:w4086150@0.511",
+      "nombre": "Malostranské náměstí",
+      "distM": 0.3
+     },
+     {
+      "ref": "osm:w7649443@0.5",
+      "nombre": "Nerudova",
+      "distM": 0.3
+     },
+     {
+      "ref": "wd:Q193369",
+      "nombre": "Castillo de Praga",
+      "distM": 88
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [
+    "rodeo: entre «Nerudova» y «1. nádvoří» el recorrido mide 1,41 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "b78c27ec5a212dc97ba53779e5e225b4f5b13bd658364380a1706a342dd5b803",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/14.427715,50.08725;14.42092,50.086978;14.416761,50.086056;14.414228,50.08632;14.411395,50.086483;14.404181,50.087681;14.397021,50.088526;14.398795,50.089849?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:23:21.785Z",
+    "distanciaM": 2743.5
+   }
+  },
+  "w-p-josefov": {
+   "anclas": [
+    {
+     "ref": "osm:w126333841@0.88",
+     "nombre": "Staroměstské náměstí",
+     "lat": 50.086978,
+     "lng": 14.42092,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w30066081@0",
+     "nombre": "Červená",
+     "lat": 50.08997,
+     "lng": 14.418357,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w306390483@0.531",
+     "nombre": "Maiselova",
+     "lat": 50.088806,
+     "lng": 14.418458,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w566826590@0.149",
+     "nombre": "Široká",
+     "lat": 50.089078,
+     "lng": 14.417011,
+     "distM": 2.5
+    },
+    {
+     "ref": "osm:w28239137@0.542",
+     "nombre": "náměstí Jana Palacha",
+     "lat": 50.089337,
+     "lng": 14.41529,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w4353653@0.5",
+     "nombre": "Pařížská",
+     "lat": 50.089089,
+     "lng": 14.419598,
+     "distM": 8.2
+    },
+    {
+     "ref": "osm:w27376006",
+     "nombre": "Staronová synagoga",
+     "lat": 50.090068,
+     "lng": 14.418599,
+     "distM": 10.3
+    },
+    {
+     "ref": "osm:w306390483@0.531",
+     "nombre": "Maiselova",
+     "lat": 50.088806,
+     "lng": 14.418458,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-Q438026",
+     "nombre": "Antiguo Cementerio Judío",
+     "lat": 50.08972,
+     "lng": 14.41722,
+     "distM": 69.8
+    },
+    {
+     "ref": "b:wd-Q599211",
+     "nombre": "Pinkasova synagoga",
+     "lat": 50.08926,
+     "lng": 14.41695,
+     "distM": 15.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Las paredes de la sinagoga Pinkas llevan escritos los nombres de 77.297 judíos muertos en la guerra",
+     "fuente": "wikivoyage:en:Prague/Old Town and Josefov"
+    },
+    {
+     "dato": "La sinagoga Vieja-Nueva es un edificio del siglo XIII",
+     "fuente": "wikivoyage:en:Prague/Old Town and Josefov"
+    },
+    {
+     "dato": "La calle Pařížská, arbolada, va de la Plaza de la Ciudad Vieja hacia el río",
+     "fuente": "wikivoyage:en:Prague/Old Town and Josefov"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.832,
+    "puntos": 16,
+    "resumen": 10,
+    "minutos": 20,
+    "retroceso": 0.012,
+    "extremosM": 479,
+    "anclas": [
+     {
+      "ref": "osm:w126333841@0.88",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w30066081@0",
+      "distM": 0.2,
+      "km": 0.424
+     },
+     {
+      "ref": "osm:w306390483@0.531",
+      "distM": 0.5,
+      "km": 0.555
+     },
+     {
+      "ref": "osm:w566826590@0.149",
+      "distM": 2.5,
+      "km": 0.698
+     },
+     {
+      "ref": "osm:w28239137@0.542",
+      "distM": 0.3,
+      "km": 0.832
+     }
+    ],
+    "sepMaxKm": 0.378,
+    "rodeo": 1.12,
+    "nombrados": [
+     {
+      "ref": "osm:w4353653@0.5",
+      "nombre": "Pařížská",
+      "distM": 8.2
+     },
+     {
+      "ref": "osm:w27376006",
+      "nombre": "Staronová synagoga",
+      "distM": 10.3
+     },
+     {
+      "ref": "osm:w306390483@0.531",
+      "nombre": "Maiselova",
+      "distM": 0.5
+     },
+     {
+      "ref": "b:wd-Q438026",
+      "nombre": "Antiguo Cementerio Judío",
+      "distM": 69.8
+     },
+     {
+      "ref": "b:wd-Q599211",
+      "nombre": "Pinkasova synagoga",
+      "distM": 15.5
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-p-real",
+      "parte": 0.059
+     }
+    ],
+    "rutaDif": 0.015
+   },
+   "avisos": [
+    "largo: 0,83 km, cerca del límite (0,8 a 5,5 km)"
+   ],
+   "ruta": {
+    "sha256": "c1a3468da4a66d6baf0ff81527943c79de263e7828f277d6365f8b9405619763",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/14.42092,50.086978;14.418357,50.08997;14.418458,50.088806;14.417011,50.089078;14.41529,50.089337?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:23:23.034Z",
+    "distanciaM": 844.6
+   }
+  },
+  "w-p-petrin": {
+   "anclas": [
+    {
+     "ref": "osm:w4704638@1",
+     "nombre": "Na Kampě",
+     "lat": 50.085556,
+     "lng": 14.408408,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w200063787@0.977",
+     "nombre": "Újezd",
+     "lat": 50.081153,
+     "lng": 14.40452,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w164469250@0.316",
+     "nombre": "U Lanové dráhy",
+     "lat": 50.082741,
+     "lng": 14.40367,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w64781693@0.626",
+     "nombre": "křížová cesta",
+     "lat": 50.083286,
+     "lng": 14.395376,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w108855008@0.659",
+     "nombre": "Strahovské nádvoří",
+     "lat": 50.086738,
+     "lng": 14.389095,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:p-kampa",
+     "nombre": "Isla Kampa",
+     "lat": 50.085,
+     "lng": 14.408,
+     "distM": 35.3
+    },
+    {
+     "ref": "osm:n332431322",
+     "nombre": "Memorial a las victimas del comunismo",
+     "lat": 50.081157,
+     "lng": 14.403975,
+     "distM": 34.1
+    },
+    {
+     "ref": "b:p-petrin",
+     "nombre": "Colina de Petřín",
+     "lat": 50.083,
+     "lng": 14.396,
+     "distM": 28.8
+    },
+    {
+     "ref": "b:wd-Q12256",
+     "nombre": "Petřínská rozhledna",
+     "lat": 50.08354,
+     "lng": 14.39505,
+     "distM": 26.4
+    },
+    {
+     "ref": "osm:w108855008@0.659",
+     "nombre": "Strahovské nádvoří",
+     "lat": 50.086738,
+     "lng": 14.389095,
+     "distM": 0.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La torre mirador de Petřín es una versión más chica de la torre Eiffel y en sus alrededores hay un jardín de rosas",
+     "fuente": "wikivoyage:en:Prague/Castle and Lesser Town"
+    },
+    {
+     "dato": "El monasterio de Strahov vale la visita por su galería de pintura y por su biblioteca",
+     "fuente": "wikivoyage:en:Prague/Castle and Lesser Town"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.592,
+    "puntos": 57,
+    "resumen": 12,
+    "minutos": 70,
+    "retroceso": 0,
+    "extremosM": 1386,
+    "anclas": [
+     {
+      "ref": "osm:w4704638@1",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w200063787@0.977",
+      "distM": 0,
+      "km": 0.698
+     },
+     {
+      "ref": "osm:w164469250@0.316",
+      "distM": 0.3,
+      "km": 0.937
+     },
+     {
+      "ref": "osm:w64781693@0.626",
+      "distM": 0.2,
+      "km": 1.748
+     },
+     {
+      "ref": "osm:w108855008@0.659",
+      "distM": 0.3,
+      "km": 2.592
+     }
+    ],
+    "sepMaxKm": 0.596,
+    "rodeo": 1.433,
+    "nombrados": [
+     {
+      "ref": "b:p-kampa",
+      "nombre": "Isla Kampa",
+      "distM": 35.3
+     },
+     {
+      "ref": "osm:n332431322",
+      "nombre": "Memorial a las victimas del comunismo",
+      "distM": 34.1
+     },
+     {
+      "ref": "b:p-petrin",
+      "nombre": "Colina de Petřín",
+      "distM": 28.8
+     },
+     {
+      "ref": "b:wd-Q12256",
+      "nombre": "Petřínská rozhledna",
+      "distM": 26.4
+     },
+     {
+      "ref": "osm:w108855008@0.659",
+      "nombre": "Strahovské nádvoří",
+      "distM": 0.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [
+    "rodeo: entre «U Lanové dráhy» y «křížová cesta» el recorrido mide 1,36 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «křížová cesta» y «Strahovské nádvoří» el recorrido mide 1,43 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "759492ecc9d51ee8e76340f5c0016e59183faded76092dee60c71b3a83433025",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/14.408408,50.085556;14.40452,50.081153;14.40367,50.082741;14.395376,50.083286;14.389095,50.086738?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:23:24.284Z",
+    "distanciaM": 2625.5
+   }
+  },
+  "w-p-nove": {
+   "anclas": [
+    {
+     "ref": "osm:w1424070555@0.791",
+     "nombre": "Václavské náměstí",
+     "lat": 50.079729,
+     "lng": 14.430004,
+     "distM": 8.7
+    },
+    {
+     "ref": "osm:w245162684@0.308",
+     "nombre": "pasáž Lucerna",
+     "lat": 50.081222,
+     "lng": 14.425533,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w128352022@0.172",
+     "nombre": "Plaza de Wenceslao",
+     "lat": 50.083673,
+     "lng": 14.424154,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w299273175@0.762",
+     "nombre": "Národní",
+     "lat": 50.08215,
+     "lng": 14.418331,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w345621883@0.235",
+     "nombre": "Karlovo náměstí",
+     "lat": 50.076968,
+     "lng": 14.419302,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w109248220@0.717",
+     "nombre": "Resslova",
+     "lat": 50.075726,
+     "lng": 14.416497,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w172911471@0.695",
+     "nombre": "Rašínovo nábřeží",
+     "lat": 50.075481,
+     "lng": 14.413991,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:p-nacional",
+     "nombre": "Museo Nacional",
+     "lat": 50.079,
+     "lng": 14.431,
+     "distM": 116
+    },
+    {
+     "ref": "wd:Q3272106",
+     "nombre": "Palác Lucerna",
+     "lat": 50.08113,
+     "lng": 14.42582,
+     "distM": 3
+    },
+    {
+     "ref": "osm:w299273175@0.762",
+     "nombre": "Národní",
+     "lat": 50.08215,
+     "lng": 14.418331,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q956163",
+     "nombre": "Catedral de los Santos Cirilo y Metodio",
+     "lat": 50.0759,
+     "lng": 14.417,
+     "distM": 3.7
+    },
+    {
+     "ref": "b:p-danzante",
+     "nombre": "Casa Danzante",
+     "lat": 50.0755,
+     "lng": 14.4141,
+     "distM": 3.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Museo Nacional, neorrenacentista, está en la parte alta de la plaza de Wenceslao",
+     "fuente": "wikivoyage:en:Prague/New Town and Vysehrad"
+    },
+    {
+     "dato": "La Casa Danzante es obra de Frank Gehry y parece un hombre y una mujer bailando",
+     "fuente": "wikivoyage:en:Prague/New Town and Vysehrad"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.485,
+    "puntos": 46,
+    "resumen": 12,
+    "minutos": 65,
+    "retroceso": 0.02,
+    "extremosM": 1236,
+    "anclas": [
+     {
+      "ref": "osm:w1424070555@0.791",
+      "distM": 8.7,
+      "km": 0
+     },
+     {
+      "ref": "osm:w245162684@0.308",
+      "distM": 0,
+      "km": 0.449
+     },
+     {
+      "ref": "osm:w128352022@0.172",
+      "distM": 0.1,
+      "km": 0.806
+     },
+     {
+      "ref": "osm:w299273175@0.762",
+      "distM": 0,
+      "km": 1.297
+     },
+     {
+      "ref": "osm:w345621883@0.235",
+      "distM": 0.1,
+      "km": 1.977
+     },
+     {
+      "ref": "osm:w109248220@0.717",
+      "distM": 0.5,
+      "km": 2.287
+     },
+     {
+      "ref": "osm:w172911471@0.695",
+      "distM": 0,
+      "km": 2.485
+     }
+    ],
+    "sepMaxKm": 0.577,
+    "rodeo": 1.276,
+    "nombrados": [
+     {
+      "ref": "b:p-nacional",
+      "nombre": "Museo Nacional",
+      "distM": 116
+     },
+     {
+      "ref": "wd:Q3272106",
+      "nombre": "Palác Lucerna",
+      "distM": 3
+     },
+     {
+      "ref": "osm:w299273175@0.762",
+      "nombre": "Národní",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q956163",
+      "nombre": "Catedral de los Santos Cirilo y Metodio",
+      "distM": 3.7
+     },
+     {
+      "ref": "b:p-danzante",
+      "nombre": "Casa Danzante",
+      "distM": 3.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.011
+   },
+   "avisos": [
+    "lugar nombrado «Museo Nacional» (b:p-nacional): queda a 116 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "6a53f5eee6994bfe73ae94f96c3cf57b4236ec35c232cad1dffcf505810e2115",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/14.430004,50.079729;14.425533,50.081222;14.424154,50.083673;14.418331,50.08215;14.419302,50.076968;14.416497,50.075726;14.413991,50.075481?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:23:25.536Z",
+    "distanciaM": 2511.6
+   }
+  },
+  "w-p-rio": {
+   "anclas": [
+    {
+     "ref": "osm:w172911471@0.695",
+     "nombre": "Rašínovo nábřeží",
+     "lat": 50.075481,
+     "lng": 14.413991,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w425860932@0.86",
+     "nombre": "Národní",
+     "lat": 50.081403,
+     "lng": 14.413293,
+     "distM": 3.1
+    },
+    {
+     "ref": "osm:w151364030@0.277",
+     "nombre": "Smetanovo nábřeží",
+     "lat": 50.084184,
+     "lng": 14.41339,
+     "distM": 2.1
+    },
+    {
+     "ref": "osm:w27589421@0.336",
+     "nombre": "Křižovnické náměstí",
+     "lat": 50.08632,
+     "lng": 14.414228,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:p-danzante",
+     "nombre": "Casa Danzante",
+     "lat": 50.0755,
+     "lng": 14.4141,
+     "distM": 7.3
+    },
+    {
+     "ref": "osm:w425860932@0.86",
+     "nombre": "Národní",
+     "lat": 50.081403,
+     "lng": 14.413293,
+     "distM": 3.1
+    },
+    {
+     "ref": "wd:Q521045",
+     "nombre": "Kavárna Slavia",
+     "lat": 50.08182,
+     "lng": 14.41326,
+     "distM": 6.9
+    },
+    {
+     "ref": "osm:w839278890",
+     "nombre": "Staroměstská mostecká věž",
+     "lat": 50.086164,
+     "lng": 14.413607,
+     "distM": 45.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El interior del Teatro Nacional está muy decorado y es una atracción en sí misma",
+     "fuente": "wikivoyage:en:Prague/New Town and Vysehrad"
+    },
+    {
+     "dato": "El Café Slavia es un café junto al Teatro Nacional",
+     "fuente": "wikidata:Q521045"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.307,
+    "puntos": 24,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 1199,
+    "anclas": [
+     {
+      "ref": "osm:w172911471@0.695",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "osm:w425860932@0.86",
+      "distM": 3.1,
+      "km": 0.711
+     },
+     {
+      "ref": "osm:w151364030@0.277",
+      "distM": 2.1,
+      "km": 1.041
+     },
+     {
+      "ref": "osm:w27589421@0.336",
+      "distM": 0.1,
+      "km": 1.307
+     }
+    ],
+    "sepMaxKm": 0.657,
+    "rodeo": 1.091,
+    "nombrados": [
+     {
+      "ref": "b:p-danzante",
+      "nombre": "Casa Danzante",
+      "distM": 7.3
+     },
+     {
+      "ref": "osm:w425860932@0.86",
+      "nombre": "Národní",
+      "distM": 3.1
+     },
+     {
+      "ref": "wd:Q521045",
+      "nombre": "Kavárna Slavia",
+      "distM": 6.9
+     },
+     {
+      "ref": "osm:w839278890",
+      "nombre": "Staroměstská mostecká věž",
+      "distM": 45.1
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-p-real",
+      "parte": 0.057
+     },
+     {
+      "id": "w-p-nove",
+      "parte": 0.057
+     }
+    ],
+    "rutaDif": 0.015
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "2504ccb63aaa91035fce60eeb40729c0b46dd0b64965b981c69e04a2ae4f45a5",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/14.413991,50.075481;14.413293,50.081403;14.41339,50.084184;14.414228,50.08632?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:23:26.784Z",
+    "distanciaM": 1326.7
+   }
+  }
+ },
+ "descartados": {}
+}

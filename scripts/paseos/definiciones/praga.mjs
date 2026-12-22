@@ -28,7 +28,7 @@ export default [
     anclas: ['osm:w126333841@0.88', 'osm:w30066081@0', 'osm:w306390483@0.531', 'osm:w566826590@0.149', 'osm:w28239137@0.542'],
     desde: 'Plaza de la Ciudad Vieja', hasta: 'Plaza Jan Palach',
     desc: 'Entre la Plaza de la Ciudad Vieja y la plaza Jan Palach, junto al río: la calle Pařížská, la sinagoga Vieja-Nueva, del siglo XIII, la sinagoga Maisel y la sinagoga Pinkas, al lado del antiguo cementerio judío.',
-    tip: 'En las paredes de la sinagoga Pinkas están escritos a mano los nombres de 77.297 víctimas judías de la guerra: entrá a leerlos con calma.',
+    tip: 'En las paredes de la sinagoga Pinkas están escritos, en letras diminutas, los nombres de 77.297 judíos muertos en la guerra: vale la pena detenerse a verlos.',
     nombra: ['osm:w4353653@0.5', 'osm:w27376006', 'osm:w306390483@0.531', 'b:wd-Q438026', 'b:wd-Q599211'],
     hechos: [
       { dato: 'Las paredes de la sinagoga Pinkas llevan escritos los nombres de 77.297 judíos muertos en la guerra', fuente: 'wikivoyage:en:Prague/Old Town and Josefov' },
@@ -59,7 +59,7 @@ export default [
     anclas: ['osm:w1424070555@0.791', 'osm:w245162684@0.308', 'osm:w128352022@0.172', 'osm:w299273175@0.762', 'osm:w345621883@0.235', 'osm:w109248220@0.717', 'osm:w172911471@0.695'],
     desde: 'Museo Nacional', hasta: 'Casa Danzante',
     desc: 'Entre el Museo Nacional y la Casa Danzante, por la plaza de Wenceslao, el pasaje Lucerna, la calle Národní y la iglesia de los Santos Cirilo y Metodio, en la calle Resslova.',
-    tip: 'El Museo Nacional, de estilo neorrenacentista, corona la plaza de Wenceslao; la Casa Danzante, de Frank Gehry, parece una pareja bailando.',
+    tip: 'El Museo Nacional, de estilo neorrenacentista, corona la plaza de Wenceslao; la Casa Danzante, en cuyo diseño participó Frank Gehry, parece una pareja bailando.',
     nombra: ['b:p-nacional', 'wd:Q3272106', 'osm:w299273175@0.762', 'b:wd-Q956163', 'b:p-danzante'],
     hechos: [
       { dato: 'El Museo Nacional, neorrenacentista, está en la parte alta de la plaza de Wenceslao', fuente: 'wikivoyage:en:Prague/New Town and Vysehrad' },

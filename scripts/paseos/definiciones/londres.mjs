@@ -57,7 +57,7 @@ export default [
     anclas: ['osm:w39276177@0.978', 'osm:w1194037904@0.051', 'osm:w4719918@0.304', 'osm:w4260250@0.075', 'osm:w998422605@0.217'],
     desde: 'Catedral de San Pablo', hasta: 'Torre de Londres',
     desc: 'Entre la Catedral de San Pablo y la Torre de Londres, por el corazón financiero: el Banco de Inglaterra, el mercado de Leadenhall y el Monumento al Gran Incendio.',
-    tip: 'El Monumento, una alta columna de Christopher Wren, marca dónde se habría desatado el Gran Incendio de 1666 y se puede subir a mirar.',
+    tip: 'El Monumento, una alta columna diseñada por Christopher Wren, recuerda el Gran Incendio de 1666, que empezó muy cerca, y se puede subir a mirar.',
     nombra: ['b:l-stpauls', 'wd:Q1893754', 'wd:Q961148', 'wd:Q607700', 'b:l-torre'],
     hechos: [
       { dato: 'El Monumento, de Christopher Wren, marca el supuesto punto donde se desató el Gran Incendio de 1666 y se puede subir', fuente: 'wikivoyage:en:London/City of London' },
@@ -88,7 +88,7 @@ export default [
     anclas: ['osm:w6968377@0.336', 'osm:w9195627@0.476', 'osm:w804398962@0.551', 'osm:w491833293@0.565', 'osm:w31015813@0.739', 'osm:w835121509@0.867'],
     desde: 'Camden Lock', hasta: 'Little Venice',
     desc: "Entre Camden Lock y Little Venice, por el camino de sirga del Regent's Canal, que bordea Regent's Park y pasa junto al zoológico de Londres.",
-    tip: 'El canal fue vital para el comercio de Londres: barcazas angostas llevaban la mercadería hasta el norte de la ciudad.',
+    tip: 'El canal fue vital para el comercio de Londres: barcazas angostas llevaban y traían mercadería del norte de la ciudad.',
     nombra: ['osm:w104240016', 'wd:Q270263', 'wd:Q2916164'],
     hechos: [
       { dato: "Desde Camden Lock se puede caminar junto al canal hasta Regent's Park y el zoológico de Londres", fuente: 'wikivoyage:en:London/Camden' },
@@ -118,7 +118,7 @@ export default [
     wiki: 'Notting Hill',
     anclas: ['osm:w58903819@0.67', 'osm:w810082501@0.296', 'osm:w772696887@0.89', 'osm:w772696888@1'],
     desde: 'Notting Hill Gate', hasta: 'Portobello Road',
-    desc: 'Entre Notting Hill Gate y el extremo norte de Portobello Road, por el barrio que fue centro de la cultura hippie inglesa, con su mercado y sus tiendas originales.',
+    desc: 'Entre Notting Hill Gate y el extremo norte de Portobello Road, la calle que en los años sesenta fue centro de la cultura hippie inglesa, con su mercado y sus tiendas originales.',
     tip: 'En Portobello Road conviven puestos de fruta y verdura, ropa, antigüedades y joyas: el mercado se agranda hacia el fin de semana.',
     nombra: ['osm:w58903819@0.67', 'osm:w810082501@0.296'],
     hechos: [
