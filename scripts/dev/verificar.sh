@@ -36,7 +36,7 @@ unit() {
 pantalla() {
   local H f n k SRV=0 e
   mkdir -p /tmp/h8 && cp -ru tests/browser/. /tmp/h8/ && cp -u tests/browser/h.py /tmp/h8/h.py
-  [ -f /tmp/mlpkg/package/dist/maplibre-gl.js ] || { echo "falta /tmp/mlpkg (npm pack maplibre-gl@5.6.0 y descomprimir en /tmp/mlpkg)"; FALLAN="$FALLAN mlpkg"; return; }
+  [ -f /tmp/mlpkg/package/dist/maplibre-gl.js ] || { echo "falta /tmp/mlpkg (npm pack maplibre-gl@5.24.2 y descomprimir en /tmp/mlpkg)"; FALLAN="$FALLAN mlpkg"; return; }
   if ! (exec 3<>/dev/tcp/127.0.0.1/5240) 2>/dev/null; then (cd docs && nohup python3 -m http.server 5240 --bind 127.0.0.1 > /dev/null 2>&1 & echo $! > "$LOG/srv.pid"); SRV=1; sleep 1; fi
   H=$(hash_de docs tests/browser/h.py tests/browser/assets)
   for f in tests/browser/t[0-9]*.py; do

@@ -26,7 +26,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 # que hacen de mapa (5244), fotos (5245) y datos (5246): se los permite acá, solo en la copia que sirve. El resto de la política queda igual.
                 data=data.replace(b"connect-src 'self'", b"connect-src 'self' http://localhost:5244 http://localhost:5246").replace(b"img-src 'self'", b"img-src 'self' http://localhost:5245")
             if path=='/sw.js':
-                data=data.replace(b'https://unpkg.com/maplibre-gl@5.6.0/dist/', b'http://localhost:5242/ml/')
+                data=data.replace(b'https://unpkg.com/maplibre-gl@5.24.2/dist/', b'http://localhost:5242/ml/')
                 # v58.20: cada lista de sitios del service worker se reemplaza entera por el servidor local que hace de ese sitio. Antes se buscaba el texto exacto de la
                 # lista y, cuando la de fotos pasó a tener dos sitios (upload y thumb.wikimedia.org), el reemplazo dejó de hacerse sin avisar: el service worker no
                 # reconocía las fotos de esta prueba y fallaba más adelante sin decir por qué. Ahora, si una lista no aparece, se contesta 500 y la prueba falla de entrada.

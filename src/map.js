@@ -40,7 +40,7 @@ class LocateControl {
   onRemove() { if (this.c) this.c.remove(); }
 }
 // v58.17 (A1): el crédito del mapa es de la app, no del estilo. El control de atribución de MapLibre arma su HTML con lo que dice el estilo (viene de afuera) y el MapLibre
-// vendido (5.6.0) tiene una falla en el limpiador de ese HTML (GHSA-jrc7-96c5-q579); además, en el celular queda plegado detrás de una «i». Esto es texto fijo, siempre visible,
+// 5.6.0 tenía una falla en el limpiador de ese HTML (GHSA-jrc7-96c5-q579, corregida en la 5.24.1; desde la v58.33 va la 5.24.2). Se mantiene igual: además, en el celular queda plegado detrás de una «i». Esto es texto fijo, siempre visible,
 // con los tres créditos que pide OpenFreeMap (OpenFreeMap, © OpenMapTiles y datos de OpenStreetMap). Se arma solo con textContent y atributos: nunca con HTML.
 const CREDITOS = [['OpenFreeMap', 'https://openfreemap.org'], ['© OpenMapTiles', 'https://www.openmaptiles.org/'], ['Datos de OpenStreetMap', 'https://www.openstreetmap.org/copyright']];
 class CreditControl {
@@ -81,7 +81,7 @@ export function initMap(el, h) {
     showNote('lib', NOTE.lib);
     window.addEventListener('online', () => {
       if (mapWhy !== 'lib' || document.getElementById('maplibre-retry')) return;
-      const sc = document.createElement('script'); sc.id = 'maplibre-retry'; sc.src = 'vendor/maplibre-gl.js?v=5.6.0';
+      const sc = document.createElement('script'); sc.id = 'maplibre-retry'; sc.src = 'vendor/maplibre-gl.js?v=5.24.2';
       sc.onload = () => { if (window.maplibregl && window.maplibregl.Map) { hideNote(); startMap(el, h, window.maplibregl); if (last) renderMap(last); } };
       sc.onerror = () => sc.remove();
       document.head.appendChild(sc);

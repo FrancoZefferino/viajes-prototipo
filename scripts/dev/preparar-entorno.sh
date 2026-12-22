@@ -1,7 +1,7 @@
 #!/bin/bash
 # Equipo de agentes · Fase 1 · Deja un hilo nuevo (máquina vacía) listo para trabajar en Belanco con un solo comando. Repetirlo no rompe nada.
 #   bash scripts/dev/preparar-entorno.sh [--sin-pantalla]
-# Hace: dependencias (npm install si faltan) · maplibre-gl 5.6.0 en /tmp/mlpkg (lo usan las pruebas de pantalla) · comprueba que abre Chromium con Playwright ·
+# Hace: dependencias (npm install si faltan) · maplibre-gl 5.24.2 en /tmp/mlpkg (lo usan las pruebas de pantalla) · comprueba que abre Chromium con Playwright ·
 # identidad de git · muestra rama, versión y si main de GitHub coincide con el local. MLPKG=<carpeta> cambia dónde deja maplibre-gl.
 # No toca el código, no publica y no usa claves. Sale con 1 si algo no quedó listo (y dice qué).
 RAIZ=$(cd "$(dirname "$0")/../.." && pwd); cd "$RAIZ" || exit 2
@@ -19,10 +19,10 @@ elif [ ! -f package-lock.json ] && npm install --no-audit --no-fund --no-package
 else mal "la instalación de dependencias falló (ver /tmp/npm-install.log)"; fi
 
 if [ "$PANTALLA" = 1 ]; then
-  # 2 · maplibre-gl 5.6.0 para las pruebas de pantalla
-  if [ -f "$MLPKG/package/dist/maplibre-gl.js" ]; then bien "maplibre-gl 5.6.0 en $MLPKG"
-  elif mkdir -p "$MLPKG" && (cd "$MLPKG" && npm pack maplibre-gl@5.6.0 --silent >/dev/null 2>&1 && tar xzf maplibre-gl-5.6.0.tgz) && [ -f "$MLPKG/package/dist/maplibre-gl.js" ]; then bien "maplibre-gl 5.6.0 preparado en $MLPKG"
-  else mal "no pude preparar maplibre-gl@5.6.0 en $MLPKG (npm pack)"; fi
+  # 2 · maplibre-gl 5.24.2 para las pruebas de pantalla
+  if grep -qs "blob/v5.24.2/LICENSE" "$MLPKG/package/dist/maplibre-gl.js"; then bien "maplibre-gl 5.24.2 en $MLPKG"
+  elif mkdir -p "$MLPKG" && (cd "$MLPKG" && npm pack maplibre-gl@5.24.2 --silent >/dev/null 2>&1 && tar xzf maplibre-gl-5.24.2.tgz) && [ -f "$MLPKG/package/dist/maplibre-gl.js" ]; then bien "maplibre-gl 5.24.2 preparado en $MLPKG"
+  else mal "no pude preparar maplibre-gl@5.24.2 en $MLPKG (npm pack)"; fi
   # 3 · Chromium con Playwright
   if timeout 90 python3 -I -c 'from playwright.sync_api import sync_playwright
 with sync_playwright() as p:

@@ -68,7 +68,7 @@ with sync_playwright() as p:
     ajustes_sub(pg, 'app')      # v58.15: «Sin conexión» está en Ajustes → Aplicación
     chk(waitfor(pg, "document.querySelector('#offchip') && document.querySelector('#offchip').textContent === 'Lista'", 10), '21: Ajustes dice «Lista» solo cuando está todo', pg.evaluate("document.querySelector('#offchip') && document.querySelector('#offchip').textContent"))
     # falta un archivo esencial → NO dice lista
-    pg.evaluate(f"caches.open('et:/:shell-{N}').then(c => c.delete(new Request('/vendor/maplibre-gl.js?v=5.6.0')))")
+    pg.evaluate(f"caches.open('et:/:shell-{N}').then(c => c.delete(new Request('/vendor/maplibre-gl.js?v=5.24.2')))")
     pg.evaluate("App.tab('home')"); pg.evaluate("App.tab('settings')"); pg.wait_for_timeout(1200)
     ajustes_sub(pg, 'app')
     chip = pg.evaluate("document.querySelector('#offchip').textContent")
