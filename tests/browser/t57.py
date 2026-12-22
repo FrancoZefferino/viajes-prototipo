@@ -33,8 +33,8 @@ def cambiar(txt, id_, campo, valor):
 CAMBIADO = cambiar(cambiar(cambiar(ORIGINAL, 'r-coliseo', 'name', NOMBRE), 'r-coliseo', 'desc', DESC), 'r-coliseo', 'tip', TIP)
 CAMBIADO = cambiar(CAMBIADO, 'r-pompeya', 'label', ACCESO)
 
-# Un estilo de mapa «sucio»: la atribución de su fuente trae HTML con DOS atributos peligrosos seguidos (onload y onerror): el MapLibre 5.6.0 limpiaba el primero y se
-# salta el segundo (GHSA-jrc7-96c5-q579, la falla CL-02 de la auditoría), así que el onerror se ejecutaría. Una capa usa esa fuente, de modo que MapLibre la da por «en uso» y su
+# Un estilo de mapa «sucio»: la atribución de su fuente trae HTML con DOS atributos peligrosos seguidos (onload y onerror): el MapLibre 5.6.0 (hasta la v58.32) limpiaba el primero y se
+# saltaba el segundo (GHSA-jrc7-96c5-q579, la falla CL-02 de la auditoría), así que el onerror se ejecutaría. Una capa usa esa fuente, de modo que MapLibre la da por «en uso» y su
 # control de atribución la dibuja. El mapa de la app no debe dibujarla nunca (con un solo atributo peligroso, MapLibre sí lo limpia: ese caso no prueba nada).
 ESTILO_SUCIO = json.dumps({'version': 8, 'name': 'sucio',
     'sources': {'g': {'type': 'geojson', 'data': {'type': 'FeatureCollection', 'features': [{'type': 'Feature', 'properties': {}, 'geometry': {'type': 'Point', 'coordinates': [12.49, 41.89]}}]},

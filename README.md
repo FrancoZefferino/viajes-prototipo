@@ -46,7 +46,7 @@ Cada paseo generado lleva dos formas del mismo recorrido: `traza` (el recorrido 
 
 ## Qué hay de nuevo en la v58.33 (MapLibre 5.24.2)
 
-La librería del mapa pasa de la 5.6.0 a la 5.24.2, que corrige una falla de seguridad en su limpiador de HTML (GHSA-jrc7-96c5-q579). La app ya no dibujaba los créditos que arma la librería, así que no se conocía forma de aprovecharla. No cambia nada de lo que se ve; cada persona baja el archivo del mapa de nuevo una vez. No cambia el motor, los datos ni `supabase/`.
+La librería del mapa pasa de la 5.6.0 a la 5.24.2, que corrige una falla de seguridad en su limpiador de HTML (GHSA-jrc7-96c5-q579). La app ya no dibujaba los créditos que arma la librería, así que no se conocía forma de aprovecharla. No cambia nada de lo que se ve; cada persona baja el archivo del mapa de nuevo una vez. La librería nueva descarta el estilo si el teléfono le quita la memoria gráfica: `src/map.js` ahora aguanta ese caso y redibuja al volver (`tests/browser/t63.py`). En navegadores muy viejos (iOS anterior a 13.4, Chrome anterior a 80, aproximadamente) el mapa no carga; el resto de la app sí. No cambia el motor, los datos ni `supabase/`.
 
 ## Qué hay de nuevo en la v58.8 («Carga por ciudad»: la app baja los datos de cada ciudad solo cuando los necesita)
 
