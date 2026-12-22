@@ -276,6 +276,13 @@
      "distM": 0.5
     },
     {
+     "ref": "wd:Q517766",
+     "nombre": "Sinagoga Maisel",
+     "lat": 50.08878,
+     "lng": 14.41866,
+     "distM": 14.7
+    },
+    {
      "ref": "b:wd-Q438026",
      "nombre": "Antiguo Cementerio Judío",
      "lat": 50.08972,
@@ -356,6 +363,11 @@
       "ref": "osm:w306390483@0.531",
       "nombre": "Maiselova",
       "distM": 0.5
+     },
+     {
+      "ref": "wd:Q517766",
+      "nombre": "Sinagoga Maisel",
+      "distM": 14.7
      },
      {
       "ref": "b:wd-Q438026",
@@ -782,6 +794,13 @@
      "distM": 3.1
     },
     {
+     "ref": "wd:Q732697",
+     "nombre": "Teatro Nacional de Praga",
+     "lat": 50.08111,
+     "lng": 14.41361,
+     "distM": 26.4
+    },
+    {
      "ref": "wd:Q521045",
      "nombre": "Kavárna Slavia",
      "lat": 50.08182,
@@ -848,6 +867,11 @@
       "ref": "osm:w425860932@0.86",
       "nombre": "Národní",
       "distM": 3.1
+     },
+     {
+      "ref": "wd:Q732697",
+      "nombre": "Teatro Nacional de Praga",
+      "distM": 26.4
      },
      {
       "ref": "wd:Q521045",

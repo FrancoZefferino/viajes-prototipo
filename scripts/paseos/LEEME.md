@@ -615,9 +615,9 @@ Las nueve ya están hechas (Venecia, con 5 paseos, en la v58.25; Madrid 6, Barce
    **Berlín y Múnich (v58.38) suman 9 paseos con avisos, de 11** (eran «de siempre», escritos a mano): 14 de rodeo (entre 1,30 y 1,44 veces la línea
    recta), 2 de lugar nombrado entre 100 y 150 m (la Residenz, a 102 m, y la Alte Pinakothek, a 105 m) y 1 de anclas separadas (en Tiergarten, 1,01 km por
    la avenida del 17 de Junio, que es recta); ninguno de retroceso ni de superposición. Los recorridos se comprobaron en la hoja.
-   **Londres, Praga y Viena (v58.39) suman 12 paseos con avisos, de 18** (eran «de siempre», escritos a mano): 11 de rodeo (entre 1,34 y 1,48 veces la
-   línea recta), 5 de lugar nombrado entre 100 y 150 m (el Palacio de Buckingham, a 142 m; la Torre de Londres, a 102 m; el zoológico, a 120 m; el antiguo
-   Colegio Naval de Greenwich, a 129 m, y el Museo Nacional de Praga, a 116 m), 1 de anclas separadas (Regent's Canal, 1,03 km), 2 de largo (Josefov, 0,83 km,
+   **Londres, Praga y Viena (v58.39) suman 13 paseos con avisos, de 18** (eran «de siempre», escritos a mano): 11 de rodeo (entre 1,34 y 1,48 veces la
+   línea recta), 6 de lugar nombrado entre 100 y 150 m (el Palacio de Buckingham, a 142 m; la Torre de Londres, a 102 m; el zoológico, a 120 m; el antiguo
+   Colegio Naval de Greenwich, a 129 m; el Museo Nacional de Praga, a 116 m, y el Ayuntamiento de Viena, a 106 m), 1 de anclas separadas (Regent's Canal, 1,03 km), 2 de largo (Josefov, 0,83 km,
    y el centro de Viena, 0,87 km) y 2 de anclas cerca del máximo de distancia a la traza (Schönbrunn: 32 y 26 m, de 40); ninguno de retroceso ni de
    superposición. Los recorridos se comprobaron en la hoja.
    Ningún paseo fue descartado en las 142 ciudades; los candidatos que se dejaron afuera quedaron anotados en el encabezado de cada definición
@@ -696,7 +696,7 @@ Ninguna es necesaria para seguir sumando ciudades. Cada una se propone en un inf
 
 ## 13. Estado al cierre de la v58.39
 
-- 250 ciudades listas. Con paseos: 142. Generados: 142 ciudades, 310 paseos, 473,0 km (París 13, Roma 8, Oslo 4, Florencia 4, Budapest 3,
+- 250 ciudades listas. Con paseos: 142. Generados: 142 ciudades, 310 paseos, 473,1 km (París 13, Roma 8, Oslo 4, Florencia 4, Budapest 3,
   Atenas 3, Sevilla 3, Oporto 3, Dubrovnik 2, Hallstatt 1, Ámsterdam 4, Estambul 5, Salzburgo 3, Innsbruck 2, Graz 2, Linz 2, Melk 1,
   Zell am See 1, de Italia 29 ciudades con 49 paseos: Venecia 5, Milán 3, Nápoles 3, Bolonia 2, Verona 2, Palermo 2, Siena 2, Pisa 2, Turín 2,
   Catania 2, Génova 2, Padua 2, Rávena 2, Asís 2, Lecce 2 y una cada una Sorrento, Amalfi, Taormina, Bari, Positano, Matera, Lucca, Perugia,

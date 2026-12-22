@@ -25,11 +25,11 @@
      "distM": 0.2
     },
     {
-     "ref": "osm:w149641244@0.124",
-     "nombre": "Universitätsring",
-     "lat": 48.21044,
-     "lng": 16.360302,
-     "distM": 0.1
+     "ref": "osm:w625248194@0",
+     "nombre": "Rathausplatz",
+     "lat": 48.210664,
+     "lng": 16.358706,
+     "distM": 0.5
     }
    ],
    "nombrados": [
@@ -66,7 +66,14 @@
      "nombre": "Rathauspark",
      "lat": 48.21053,
      "lng": 16.35962,
-     "distM": 51.4
+     "distM": 0.7
+    },
+    {
+     "ref": "b:vi-rathaus",
+     "nombre": "Ayuntamiento de Viena",
+     "lat": 48.2108,
+     "lng": 16.3573,
+     "distM": 105.8
     }
    ],
    "hechos": [
@@ -85,12 +92,12 @@
    ],
    "valores": {
     "salteados": [],
-    "km": 1.382,
-    "puntos": 26,
-    "resumen": 11,
-    "minutos": 35,
+    "km": 1.484,
+    "puntos": 30,
+    "resumen": 12,
+    "minutos": 40,
     "retroceso": 0,
-    "extremosM": 1096,
+    "extremosM": 1189,
     "anclas": [
      {
       "ref": "osm:w127061651@0.436",
@@ -108,13 +115,13 @@
       "km": 1.079
      },
      {
-      "ref": "osm:w149641244@0.124",
-      "distM": 0.1,
-      "km": 1.382
+      "ref": "osm:w625248194@0",
+      "distM": 0.5,
+      "km": 1.484
      }
     ],
     "sepMaxKm": 0.588,
-    "rodeo": 1.143,
+    "rodeo": 1.275,
     "nombrados": [
      {
       "ref": "b:vi-opera",
@@ -139,18 +146,25 @@
      {
       "ref": "b:vi-rathauspark",
       "nombre": "Rathauspark",
-      "distM": 51.4
+      "distM": 0.7
+     },
+     {
+      "ref": "b:vi-rathaus",
+      "nombre": "Ayuntamiento de Viena",
+      "distM": 105.8
      }
     ],
     "solapes": [],
-    "rutaDif": 0.017
+    "rutaDif": 0.019
    },
-   "avisos": [],
+   "avisos": [
+    "lugar nombrado «Ayuntamiento de Viena» (b:vi-rathaus): queda a 106 m de la traza (máximo 150)"
+   ],
    "ruta": {
-    "sha256": "f0960875d161151c79f30c59245ce7ba4e61080d3fd0d51fa61734d076ffd97e",
-    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/16.369288,48.202576;16.362133,48.204859;16.359902,48.207907;16.360302,48.21044?overview=full&geometries=geojson",
-    "cuando": "2026-12-22T23:23:28.067Z",
-    "distanciaM": 1405.4
+    "sha256": "63f9268ef57b8da6dca0eb48dd8f9ffa58b510b99258db2da30a03359f1c2dbd",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/16.369288,48.202576;16.362133,48.204859;16.359902,48.207907;16.358706,48.210664?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:46:30.809Z",
+    "distanciaM": 1512.2
    }
   },
   "w-vi-centro": {
@@ -448,7 +462,7 @@
     "solapes": [
      {
       "id": "w-vi-ring",
-      "parte": 0.036
+      "parte": 0.034
      }
     ],
     "rutaDif": 0.018
