@@ -1,0 +1,848 @@
+{
+ "ciudad": "berlin",
+ "paseos": {
+  "w-be-linden": {
+   "anclas": [
+    {
+     "ref": "osm:w24240315@0.03",
+     "nombre": "Pariser Platz",
+     "lat": 52.516322,
+     "lng": 13.378315,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w1077923225@0.481",
+     "nombre": "Bulevar Bajo los Tilos",
+     "lat": 52.5173,
+     "lng": 13.391183,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w205728152@0.126",
+     "nombre": "Bebelplatz",
+     "lat": 52.516521,
+     "lng": 13.394334,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w4611699@0.919",
+     "nombre": "Bulevar Bajo los Tilos",
+     "lat": 52.517542,
+     "lng": 13.396428,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w1462815777@0.056",
+     "nombre": "Am Lustgarten",
+     "lat": 52.518965,
+     "lng": 13.40032,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:be-brandeburgo",
+     "nombre": "Puerta de Brandeburgo",
+     "lat": 52.5163,
+     "lng": 13.3777,
+     "distM": 42.1
+    },
+    {
+     "ref": "b:wd-Q699504",
+     "nombre": "Bebelplatz",
+     "lat": 52.5164,
+     "lng": 13.3939,
+     "distM": 32
+    },
+    {
+     "ref": "b:wd-Q312576",
+     "nombre": "Staatsoper Unter den Linden",
+     "lat": 52.51667,
+     "lng": 13.39472,
+     "distM": 27.5
+    },
+    {
+     "ref": "b:be-dhm",
+     "nombre": "Museo de Historia Alemana",
+     "lat": 52.5178,
+     "lng": 13.3969,
+     "distM": 17.7
+    },
+    {
+     "ref": "b:be-catedral",
+     "nombre": "Catedral de Berlín",
+     "lat": 52.5191,
+     "lng": 13.401,
+     "distM": 46.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Puerta de Brandeburgo es la única puerta de la ciudad que queda en pie y ahí la avenida 17 de Junio pasa a ser Unter den Linden",
+     "fuente": "wikivoyage:en:Berlin/Mitte"
+    },
+    {
+     "dato": "En la Bebelplatz, el 10 de mayo de 1933, se quemaron miles de libros; bajo el suelo, visible por una placa transparente, hay una sala de estanterías vacías",
+     "fuente": "wikivoyage:es:Mitte"
+    },
+    {
+     "dato": "El edificio del Museo de Historia Alemana fue el arsenal (Zeughaus) hasta 1876",
+     "fuente": "wikivoyage:en:Berlin/Mitte"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.906,
+    "puntos": 27,
+    "resumen": 12,
+    "minutos": 50,
+    "retroceso": 0.021,
+    "extremosM": 1519,
+    "anclas": [
+     {
+      "ref": "osm:w24240315@0.03",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1077923225@0.481",
+      "distM": 0.3,
+      "km": 0.919
+     },
+     {
+      "ref": "osm:w205728152@0.126",
+      "distM": 0.3,
+      "km": 1.231
+     },
+     {
+      "ref": "osm:w4611699@0.919",
+      "distM": 0.2,
+      "km": 1.481
+     },
+     {
+      "ref": "osm:w1462815777@0.056",
+      "distM": 0.3,
+      "km": 1.906
+     }
+    ],
+    "sepMaxKm": 0.878,
+    "rodeo": 1.383,
+    "nombrados": [
+     {
+      "ref": "b:be-brandeburgo",
+      "nombre": "Puerta de Brandeburgo",
+      "distM": 42.1
+     },
+     {
+      "ref": "b:wd-Q699504",
+      "nombre": "Bebelplatz",
+      "distM": 32
+     },
+     {
+      "ref": "b:wd-Q312576",
+      "nombre": "Staatsoper Unter den Linden",
+      "distM": 27.5
+     },
+     {
+      "ref": "b:be-dhm",
+      "nombre": "Museo de Historia Alemana",
+      "distM": 17.7
+     },
+     {
+      "ref": "b:be-catedral",
+      "nombre": "Catedral de Berlín",
+      "distM": 46.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.005
+   },
+   "avisos": [
+    "rodeo: entre «Bulevar Bajo los Tilos» y «Bebelplatz» el recorrido mide 1,36 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Bebelplatz» y «Bulevar Bajo los Tilos» el recorrido mide 1,38 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Bulevar Bajo los Tilos» y «Am Lustgarten» el recorrido mide 1,38 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "5ddec9f7fe93e7afb69b90e95d3a90d6e9ac17800abbb5919ade4e47924242d2",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/13.378315,52.516322;13.391183,52.5173;13.394334,52.516521;13.396428,52.517542;13.40032,52.518965?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T22:33:52.484Z",
+    "distanciaM": 1915.2
+   }
+  },
+  "w-be-muro": {
+   "anclas": [
+    {
+     "ref": "osm:w327979624@0.501",
+     "nombre": "Friedrichstraße",
+     "lat": 52.507503,
+     "lng": 13.390429,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w4396528@0.615",
+     "nombre": "Niederkirchnerstraße",
+     "lat": 52.507311,
+     "lng": 13.383627,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w67718316@0.512",
+     "nombre": "Potsdamer Platz",
+     "lat": 52.509567,
+     "lng": 13.376107,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:be-checkpoint",
+     "nombre": "Checkpoint Charlie",
+     "lat": 52.5075,
+     "lng": 13.3904,
+     "distM": 2
+    },
+    {
+     "ref": "b:be-topografia",
+     "nombre": "Topografía del Terror",
+     "lat": 52.5066,
+     "lng": 13.3837,
+     "distM": 78.4
+    },
+    {
+     "ref": "b:wd-Q152252",
+     "nombre": "Potsdamer Platz",
+     "lat": 52.50894,
+     "lng": 13.37633,
+     "distM": 38.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Checkpoint Charlie fue el único paso entre Berlín Este y Oeste para extranjeros",
+     "fuente": "wikivoyage:en:Berlin/East Central"
+    },
+    {
+     "dato": "La Topografía del Terror está donde estaban las sedes de la Gestapo y las SS durante el nazismo",
+     "fuente": "wikivoyage:en:Berlin/East Central"
+    },
+    {
+     "dato": "Junto a la Topografía del Terror, sobre la Niederkirchnerstraße, queda un tramo del Muro",
+     "fuente": "wikivoyage:en:Berlin"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.168,
+    "puntos": 12,
+    "resumen": 8,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 997,
+    "anclas": [
+     {
+      "ref": "osm:w327979624@0.501",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "osm:w4396528@0.615",
+      "distM": 0.3,
+      "km": 0.479
+     },
+     {
+      "ref": "osm:w67718316@0.512",
+      "distM": 0.4,
+      "km": 1.168
+     }
+    ],
+    "sepMaxKm": 0.567,
+    "rodeo": 1.214,
+    "nombrados": [
+     {
+      "ref": "b:be-checkpoint",
+      "nombre": "Checkpoint Charlie",
+      "distM": 2
+     },
+     {
+      "ref": "b:be-topografia",
+      "nombre": "Topografía del Terror",
+      "distM": 78.4
+     },
+     {
+      "ref": "b:wd-Q152252",
+      "nombre": "Potsdamer Platz",
+      "distM": 38.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "69d0e77d229fe4ca8ce7077e4ff3cf75ef870a91f147cd11ababd84aad14aec4",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/13.390429,52.507503;13.383627,52.507311;13.376107,52.509567?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T22:33:53.751Z",
+    "distanciaM": 1179.3
+   }
+  },
+  "w-be-eastside": {
+   "anclas": [
+    {
+     "ref": "osm:w819029011@1",
+     "nombre": "Mühlenstraße",
+     "lat": 52.507303,
+     "lng": 13.436493,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w431356093@0.851",
+     "nombre": "Mühlenstraße",
+     "lat": 52.505241,
+     "lng": 13.439744,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w4686103@0.42",
+     "nombre": "Oberbaumbrücke",
+     "lat": 52.501856,
+     "lng": 13.445691,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w819029011@1",
+     "nombre": "Mühlenstraße",
+     "lat": 52.507303,
+     "lng": 13.436493,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:be-eastside",
+     "nombre": "East Side Gallery",
+     "lat": 52.505,
+     "lng": 13.4397,
+     "distM": 24.1
+    },
+    {
+     "ref": "b:wd-Q695082",
+     "nombre": "Puente de Oberbaum",
+     "lat": 52.50194,
+     "lng": 13.44556,
+     "distM": 12.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La East Side Gallery es el tramo más largo del Muro que sigue en pie; la pintaron artistas en 1991 y se restauró en 2009, sobre la Mühlenstraße, junto al Spree",
+     "fuente": "wikivoyage:en:Berlin/East Central"
+    },
+    {
+     "dato": "El puente Oberbaum une Friedrichshain y Kreuzberg y es un símbolo de la reunificación",
+     "fuente": "wikivoyage:en:Berlin/East Central"
+    },
+    {
+     "dato": "Alrededor del puente Oberbaum hay varios bares",
+     "fuente": "wikivoyage:es:Berlín"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.017,
+    "puntos": 15,
+    "resumen": 6,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 866,
+    "anclas": [
+     {
+      "ref": "osm:w819029011@1",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w431356093@0.851",
+      "distM": 0.1,
+      "km": 0.337
+     },
+     {
+      "ref": "osm:w4686103@0.42",
+      "distM": 0.4,
+      "km": 1.017
+     }
+    ],
+    "sepMaxKm": 0.55,
+    "rodeo": 1.237,
+    "nombrados": [
+     {
+      "ref": "osm:w819029011@1",
+      "nombre": "Mühlenstraße",
+      "distM": 0.4
+     },
+     {
+      "ref": "b:be-eastside",
+      "nombre": "East Side Gallery",
+      "distM": 24.1
+     },
+     {
+      "ref": "b:wd-Q695082",
+      "nombre": "Puente de Oberbaum",
+      "distM": 12.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.008
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "ad36a54d8b24a341696f969e452d89d85b9e0e96b77e194d310ddc4ac7c0a34c",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/13.436493,52.507303;13.439744,52.505241;13.445691,52.501856?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T22:33:54.949Z",
+    "distanciaM": 1025.4
+   }
+  },
+  "w-be-mitte": {
+   "anclas": [
+    {
+     "ref": "osm:w346206374@0",
+     "nombre": "Alexanderplatz",
+     "lat": 52.521666,
+     "lng": 13.413191,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q650657",
+     "nombre": "Fuente de Neptuno",
+     "lat": 52.51961,
+     "lng": 13.40686,
+     "distM": 19.3
+    },
+    {
+     "ref": "b:be-hackesche",
+     "nombre": "Hackesche Höfe",
+     "lat": 52.5243,
+     "lng": 13.4022,
+     "distM": 3.6
+    },
+    {
+     "ref": "osm:w23852053@0.763",
+     "nombre": "Monbijouplatz",
+     "lat": 52.522794,
+     "lng": 13.39965,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w339201177@0.463",
+     "nombre": "Bodestraße",
+     "lat": 52.519693,
+     "lng": 13.398327,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q152783",
+     "nombre": "Alexanderplatz",
+     "lat": 52.52167,
+     "lng": 13.41361,
+     "distM": 28.4
+    },
+    {
+     "ref": "b:be-tv",
+     "nombre": "Torre de TV (Fernsehturm)",
+     "lat": 52.5208,
+     "lng": 13.4094,
+     "distM": 40.4
+    },
+    {
+     "ref": "b:wd-Q679101",
+     "nombre": "Iglesia de Santa María",
+     "lat": 52.52056,
+     "lng": 13.40667,
+     "distM": 20.9
+    },
+    {
+     "ref": "b:be-hackesche",
+     "nombre": "Hackesche Höfe",
+     "lat": 52.5243,
+     "lng": 13.4022,
+     "distM": 3.6
+    },
+    {
+     "ref": "b:be-neues",
+     "nombre": "Neues Museum (Nefertiti)",
+     "lat": 52.52,
+     "lng": 13.3978,
+     "distM": 49.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La iglesia de Santa María es gótica y la segunda más antigua del centro histórico de Berlín",
+     "fuente": "wikivoyage:en:Berlin/Mitte"
+    },
+    {
+     "dato": "Los Hackesche Höfe son un conjunto de ocho patios conectados con tiendas de diseño",
+     "fuente": "wikivoyage:en:Berlin/Mitte"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.107,
+    "puntos": 45,
+    "resumen": 12,
+    "minutos": 55,
+    "retroceso": 0.028,
+    "extremosM": 1030,
+    "anclas": [
+     {
+      "ref": "osm:w346206374@0",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q650657",
+      "distM": 19.3,
+      "km": 0.572
+     },
+     {
+      "ref": "b:be-hackesche",
+      "distM": 3.6,
+      "km": 1.31
+     },
+     {
+      "ref": "osm:w23852053@0.763",
+      "distM": 0.4,
+      "km": 1.646
+     },
+     {
+      "ref": "osm:w339201177@0.463",
+      "distM": 0.4,
+      "km": 2.107
+     }
+    ],
+    "sepMaxKm": 0.607,
+    "rodeo": 1.4,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q152783",
+      "nombre": "Alexanderplatz",
+      "distM": 28.4
+     },
+     {
+      "ref": "b:be-tv",
+      "nombre": "Torre de TV (Fernsehturm)",
+      "distM": 40.4
+     },
+     {
+      "ref": "b:wd-Q679101",
+      "nombre": "Iglesia de Santa María",
+      "distM": 20.9
+     },
+     {
+      "ref": "b:be-hackesche",
+      "nombre": "Hackesche Höfe",
+      "distM": 3.6
+     },
+     {
+      "ref": "b:be-neues",
+      "nombre": "Neues Museum (Nefertiti)",
+      "distM": 49.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.008
+   },
+   "avisos": [
+    "rodeo: entre «Hackesche Höfe» y «Monbijouplatz» el recorrido mide 1,40 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Monbijouplatz» y «Bodestraße» el recorrido mide 1,30 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "6fc3d22555e386c6e0d865638f9828ee894275527487519e2897c263ead914e4",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/13.413191,52.521666;13.40686,52.51961;13.4022,52.5243;13.39965,52.522794;13.398327,52.519693?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T22:33:56.152Z",
+    "distanciaM": 2124.9
+   }
+  },
+  "w-be-tiergarten": {
+   "anclas": [
+    {
+     "ref": "osm:w24240315@0.03",
+     "nombre": "Pariser Platz",
+     "lat": 52.516322,
+     "lng": 13.378315,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w78298215@0.132",
+     "nombre": "Straße des 17. Juni",
+     "lat": 52.51585,
+     "lng": 13.371955,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1465102567@0.792",
+     "nombre": "Straße des 17. Juni",
+     "lat": 52.515399,
+     "lng": 13.36493,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q154987",
+     "nombre": "Columna de la victoria",
+     "lat": 52.51451,
+     "lng": 13.35011,
+     "distM": 12.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:be-brandeburgo",
+     "nombre": "Puerta de Brandeburgo",
+     "lat": 52.5163,
+     "lng": 13.3777,
+     "distM": 2.7
+    },
+    {
+     "ref": "b:wd-Q32660126",
+     "nombre": "Monumento de Guerra Soviético (Tiergarten)",
+     "lat": 52.5166,
+     "lng": 13.37193,
+     "distM": 82.1
+    },
+    {
+     "ref": "b:wd-Q154987",
+     "nombre": "Columna de la victoria",
+     "lat": 52.51451,
+     "lng": 13.35011,
+     "distM": 12.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Columna de la Victoria conmemora las guerras contra Dinamarca, Austria y Francia, y su mirador no tiene ascensor",
+     "fuente": "wikivoyage:en:Berlin/Mitte"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.061,
+    "puntos": 22,
+    "resumen": 12,
+    "minutos": 55,
+    "retroceso": 0,
+    "extremosM": 1921,
+    "anclas": [
+     {
+      "ref": "osm:w24240315@0.03",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w78298215@0.132",
+      "distM": 0.1,
+      "km": 0.46
+     },
+     {
+      "ref": "osm:w1465102567@0.792",
+      "distM": 0.1,
+      "km": 0.973
+     },
+     {
+      "ref": "b:wd-Q154987",
+      "distM": 12.2,
+      "km": 2.061
+     }
+    ],
+    "sepMaxKm": 1.009,
+    "rodeo": 1.079,
+    "nombrados": [
+     {
+      "ref": "b:be-brandeburgo",
+      "nombre": "Puerta de Brandeburgo",
+      "distM": 2.7
+     },
+     {
+      "ref": "b:wd-Q32660126",
+      "nombre": "Monumento de Guerra Soviético (Tiergarten)",
+      "distM": 82.1
+     },
+     {
+      "ref": "b:wd-Q154987",
+      "nombre": "Columna de la victoria",
+      "distM": 12.2
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-be-linden",
+      "parte": 0.026
+     }
+    ],
+    "rutaDif": 0.003
+   },
+   "avisos": [
+    "anclas: «Straße des 17. Juni» y «Columna de la victoria» se separan 1,01 km en línea recta (máximo 1,2)"
+   ],
+   "ruta": {
+    "sha256": "5efdbada29a79827f06a3e1edee0e8c10396391f7d2576e2c8d9b3fd57d58229",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/13.378315,52.516322;13.371955,52.51585;13.36493,52.515399;13.35011,52.51451?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T22:33:57.354Z",
+    "distanciaM": 2066.9
+   }
+  },
+  "w-be-gendarmen": {
+   "anclas": [
+    {
+     "ref": "osm:w1304568760@0.548",
+     "nombre": "Platz der Republik",
+     "lat": 52.518496,
+     "lng": 13.37517,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w24240315@0.03",
+     "nombre": "Pariser Platz",
+     "lat": 52.516322,
+     "lng": 13.378315,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:be-holocausto",
+     "nombre": "Memorial del Holocausto",
+     "lat": 52.5139,
+     "lng": 13.3787,
+     "distM": 7.5
+    },
+    {
+     "ref": "b:be-gendarmen",
+     "nombre": "Gendarmenmarkt",
+     "lat": 52.5137,
+     "lng": 13.3926,
+     "distM": 6.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:be-reichstag",
+     "nombre": "Reichstag (cúpula de vidrio)",
+     "lat": 52.5186,
+     "lng": 13.3762,
+     "distM": 70.6
+    },
+    {
+     "ref": "b:be-brandeburgo",
+     "nombre": "Puerta de Brandeburgo",
+     "lat": 52.5163,
+     "lng": 13.3777,
+     "distM": 2.7
+    },
+    {
+     "ref": "b:be-holocausto",
+     "nombre": "Memorial del Holocausto",
+     "lat": 52.5139,
+     "lng": 13.3787,
+     "distM": 7.5
+    },
+    {
+     "ref": "b:be-gendarmen",
+     "nombre": "Gendarmenmarkt",
+     "lat": 52.5137,
+     "lng": 13.3926,
+     "distM": 6.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Reichstag se terminó en 1894 y es la sede del Parlamento alemán",
+     "fuente": "wikivoyage:en:Berlin/Mitte"
+    },
+    {
+     "dato": "El Memorial del Holocausto, de Peter Eisenman, tiene bloques que crecen hacia el centro, donde el suelo baja",
+     "fuente": "wikivoyage:en:Berlin/Mitte"
+    },
+    {
+     "dato": "En el Gendarmenmarkt están el Konzerthaus y las catedrales Alemana y Francesa",
+     "fuente": "wikivoyage:en:Berlin/Mitte"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.937,
+    "puntos": 27,
+    "resumen": 12,
+    "minutos": 50,
+    "retroceso": 0,
+    "extremosM": 1289,
+    "anclas": [
+     {
+      "ref": "osm:w1304568760@0.548",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "osm:w24240315@0.03",
+      "distM": 0.2,
+      "km": 0.44
+     },
+     {
+      "ref": "b:be-holocausto",
+      "distM": 7.5,
+      "km": 0.828
+     },
+     {
+      "ref": "b:be-gendarmen",
+      "distM": 6.2,
+      "km": 1.936
+     }
+    ],
+    "sepMaxKm": 0.942,
+    "rodeo": 1.442,
+    "nombrados": [
+     {
+      "ref": "b:be-reichstag",
+      "nombre": "Reichstag (cúpula de vidrio)",
+      "distM": 70.6
+     },
+     {
+      "ref": "b:be-brandeburgo",
+      "nombre": "Puerta de Brandeburgo",
+      "distM": 2.7
+     },
+     {
+      "ref": "b:be-holocausto",
+      "nombre": "Memorial del Holocausto",
+      "distM": 7.5
+     },
+     {
+      "ref": "b:be-gendarmen",
+      "nombre": "Gendarmenmarkt",
+      "distM": 6.2
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-be-linden",
+      "parte": 0.038
+     },
+     {
+      "id": "w-be-tiergarten",
+      "parte": 0.077
+     }
+    ],
+    "rutaDif": 0.006
+   },
+   "avisos": [
+    "rodeo: entre «Platz der Republik» y «Pariser Platz» el recorrido mide 1,37 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Pariser Platz» y «Memorial del Holocausto» el recorrido mide 1,44 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "823a6dbbc39f0a7c10733b6c066473e9abdf2533cc6a52a59a2d79a29f825d03",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/13.37517,52.518496;13.378315,52.516322;13.3787,52.5139;13.3926,52.5137?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T22:33:58.553Z",
+    "distanciaM": 1947.5
+   }
+  }
+ },
+ "descartados": {}
+}
