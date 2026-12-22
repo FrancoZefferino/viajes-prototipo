@@ -141,8 +141,12 @@ with sync_playwright() as p:
     # v58.17 (A6): ?nosw ya no borra solo: pregunta primero, y recién al aceptar restablece
     pg.goto('http://localhost:5241/?nosw'); pg.wait_for_selector('#dlgYes'); pg.wait_for_timeout(1500)
     chk(count(pg,'et:/:map-v1') >= 1, '?nosw: mientras no aceptás, lo guardado sigue ahí', count(pg,'et:/:map-v1'))
-    pg.click('#dlgYes'); pg.wait_for_timeout(3500)
-    chk('nosw' not in pg.url, '?nosw: la dirección queda limpia', pg.url)
+    pg.click('#dlgYes')
+    # v58.31: Chrome tarda entre 2,5 y 4,2 s en confirmar la navegación que sigue al restablecimiento (en diez mediciones, cinco con la v58.30 ya publicada y cinco con esta;
+    # el restablecimiento en sí termina en 0,1 s dentro de la página). Antes se esperaban 3,5 s fijos y la comprobación fallaba cerca de la mitad de las veces; ahora se espera
+    # hasta 15 s a que la dirección quede limpia.
+    limpia = waitfor(pg, "!location.search.includes('nosw')", 15)
+    chk(limpia and 'nosw' not in pg.url, '?nosw: la dirección queda limpia', pg.url)
     chk(count(pg,'et:/:map-v1') == 0 and count(pg,'et:/:img-v2') == 0, '?nosw: borra lo guardado (mapa y fotos)', (count(pg,'et:/:map-v1'), count(pg,'et:/:img-v2')))
     chk(waitfor(pg, "caches.keys().then(k=>k.some(x=>x.startsWith('et:/:shell-')))", 15), '?nosw: la app se instala de nuevo desde cero')
     chk(pg.evaluate("!!document.querySelector('#pbody')"), '?nosw: la app carga igual')
