@@ -182,7 +182,8 @@ function build(n, { city = 'madrid', real = false, must = [], exclude = [], tick
 }
 const days0 = n => new Set([...Array(n).keys()]);
 const ropts = (b, extra = {}) => ({ days: days0(b.n), made: b.ents, must: new Set(b.must), spare: b.r && b.r.spare, capOf: Object.fromEntries([...days0(b.n)].map(k => [k, b.perDay])), slack: true, pace: 'normal', afterOf: () => undefined, maxEval: 3000, maxMs: 1e9, ...extra });
-const probs = n => fit.evalAll().filter(p => p.d < n).flatMap(p => fit.problemsOf(p.sim).map(x => ({ d: p.d, id: x.rootId, kind: x.kind })));
+// v58.34: en lo pendiente (y en el aviso) también van las llegadas tarde a una hora fija, así que se cuentan junto con lo que no entra
+const probs = n => fit.evalAll().filter(p => p.d < n).flatMap(p => [...fit.problemsOf(p.sim), ...fit.tardesOf(p)].map(x => ({ d: p.d, id: x.rootId, kind: x.kind })));
 const dayOfId = id => { const a = S.assign.find(x => x.id === id); return a ? a.day : null; };
 const J = o => JSON.stringify(o).slice(0, 320);
 

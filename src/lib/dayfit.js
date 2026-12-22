@@ -28,7 +28,7 @@ const idsOf = d => [...new Set(S.assign.filter(a => a.day === d && BY_ID[a.id]).
 // Un día: el orden que se muestra y su simulación. Un día de cambio de ciudad empieza cuando termina el de la ciudad anterior (prev).
 export function evalDay(d, prev = null) {
   const c = makeCtx(S, d, prev && prev.order.length ? { startMin: prev.sim.end } : {}), order = planDay(idsOf(d), c);
-  return { d, order, sim: simulate(order, c) };
+  return { d, order, sim: simulate(order, c), sm: c.startMin || 0 };   // sm: lo más temprano que puede empezar la jornada
 }
 // Todos los días del viaje (es lo que usa la pantalla para dibujarlos)
 export function evalAll() {
@@ -52,7 +52,10 @@ export function problemsOf(sim) {
 }
 // v58.34: llegar después de una entrada o de un horario fijado también es un día mal armado. No va en problemsOf (esos son lugares que no entran):
 // la hora fija no se mueve; lo que se corrige es lo que el armado puso antes. min = minutos de atraso.
-export const tardesOf = sim => sim.steps.filter(s => s.late).map(s => ({ id: s.id, rootId: s.it.parent || s.id, kind: 'tarde', fixed: true, step: s, min: s.arrive - s.fixed }));
+// La primera visita del día no cuenta si saliendo más temprano del hotel se llega (la misma regla que lib/entradas.js).
+export const tardesOf = ev => ev.sim.steps
+  .filter((s, i) => s.late && !(i === 0 && ev.sm + (s.arrive - ev.sim.dayStart) <= s.fixed))
+  .map(s => ({ id: s.id, rootId: s.it.parent || s.id, kind: 'tarde', fixed: true, step: s, min: s.arrive - s.fixed }));
 const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 // [4,5,6,7,8,9,10] → «de abril a octubre»; meses sueltos → «en enero y julio»
 export function monthsText(months) {
@@ -105,7 +108,7 @@ const healthOf = list => ({
   n: list.reduce((x, ev) => x + problemsOf(ev.sim).length, 0),
   over: list.reduce((x, ev) => x + (ev.sim.overTransfer || 0) + (ev.sim.overLimit || 0), 0),
   late: list.reduce((x, ev) => x + (ev.order.length ? Math.max(0, ev.sim.end - LATE_END) : 0), 0),
-  tarde: list.reduce((x, ev) => x + tardesOf(ev.sim).reduce((y, p) => y + p.min, 0), 0),   // minutos de atraso a horas fijas
+  tarde: list.reduce((x, ev) => x + tardesOf(ev).reduce((y, p) => y + p.min, 0), 0),   // minutos de atraso a horas fijas
 });
 function look(d) {
   const J = journeys(), ev = evalUpTo(d), list = [ev];
@@ -121,8 +124,8 @@ function moveEntry(e, k, afterOf) {
   if (af) e.after = af; else delete e.after;
   return () => { e.day = old.day; if (old.has) e.after = old.after; else delete e.after; };
 }
-const fails = (id, sim) => problemsOf(sim).some(p => p.rootId === id) || tardesOf(sim).some(p => p.rootId === id);
-const accepts = (e, hb, ev, ha) => !fails(e.id, ev.sim) && ha.n <= hb.n && ha.over <= hb.over && ha.late <= hb.late && ha.tarde <= hb.tarde;
+const fails = (id, ev) => problemsOf(ev.sim).some(p => p.rootId === id) || tardesOf(ev).some(p => p.rootId === id);
+const accepts = (e, hb, ev, ha) => !fails(e.id, ev) && ha.n <= hb.n && ha.over <= hb.over && ha.late <= hb.late && ha.tarde <= hb.tarde;
 
 // ¿Entra la visita (hoy en el día d) en el día k sin que ese día quede con algo que no entra en su horario ni termine después de las 22 h?
 // No cambia nada: prueba el cambio y lo deshace.
@@ -200,8 +203,8 @@ export function repairDays(o = {}) {
     }
     return false;
   }
-  // 2) cambiarla por otro lugar parecido (mismo tipo) que sí entra; para llegar a una hora, solo si con ese cambio se llega (si no, se cambiaría una tras otra por unos minutos)
-  function swap(e, d, para) {
+  // 2) cambiarla por otro lugar parecido (mismo tipo) que sí entra. better(antes, después): qué tiene que mejorar
+  function swap(e, d, para, better = (b, r) => r.h.n < b.h.n) {
     if (must.has(e.id) || !o.spare) return false;
     const it = BY_ID[e.id], list = o.spare[it.cat];
     if (!list || !list.length) return false;
@@ -211,7 +214,7 @@ export function repairDays(o = {}) {
       if (!spend()) return false;
       e.id = s.id; if (s.outside) e.outside = true; else delete e.outside;
       const r = look(d);
-      if (!fails(s.id, r.ev.sim) && (r.h.n < b.h.n || (b.h.tarde > 0 && !r.h.tarde)) && r.h.n <= b.h.n && r.h.tarde <= b.h.tarde && r.h.over <= b.h.over && r.h.late <= b.h.late) {
+      if (!fails(s.id, r.ev) && better(b, r) && r.h.n <= b.h.n && r.h.tarde <= b.h.tarde && r.h.over <= b.h.over && r.h.late <= b.h.late) {
         changed(); log.swapped.push({ out: old.id, outName: it.name, in: s.id, inName: BY_ID[s.id].name, day: d, para }); return true;
       }
       e.id = old.id; if (old.had) e.outside = old.outside; else delete e.outside;
@@ -228,45 +231,69 @@ export function repairDays(o = {}) {
 
   // Qué visitas del día habría que mover para que entre todo: las que, al sacarlas, dejan menos visitas fuera de horario.
   // Primero lo opcional y lo menos importante; entre iguales, lo que va más tarde en el recorrido.
-  function culprits(d, ev, h0) {
+  // Se mira con look(d): en un día de cambio de ciudad incluye la segunda (si no, sacar cualquier cosa de la primera parecería arreglar lo de la otra).
+  function culprits(d, ev, n0) {
     const pos = Object.fromEntries(ev.order.map((id, i) => [id, i]));
     const cands = entriesOf(d).filter(e => repairable(e, d)), out = [];
     for (const e of cands) {
       if (!spend()) break;
       const i = S.assign.indexOf(e); S.assign.splice(i, 1);
-      let h; try { h = healthOf([evalUpTo(d)]); } finally { S.assign.splice(i, 0, e); }
-      if (h.n < h0.n || h.tarde < h0.tarde) out.push({ e, gain: h0.n - h.n, onTime: h0.tarde > 0 && !h.tarde ? 1 : 0, mins: h0.tarde - h.tarde });
+      let n; try { n = look(d).h.n; } finally { S.assign.splice(i, 0, e); }
+      if (n < n0) out.push({ e, gain: n0 - n });
     }
-    return out.sort((a, b) => (must.has(a.e.id) - must.has(b.e.id)) || (b.gain - a.gain) || (b.onTime - a.onTime) || (rank(b.e.id) - rank(a.e.id)) || (b.mins - a.mins) || ((pos[b.e.id] ?? -1) - (pos[a.e.id] ?? -1)));
-  }
-  // ¿Se puede llegar a tiempo tocando solo lo que agregó el armado? Si ni sacándolo todo se llega, no se saca nada para ganar unos minutos: se avisa.
-  function reachable(d) {
-    const out = entriesOf(d).filter(e => repairable(e, d)), all = S.assign.slice();
-    if (!out.length || !spend()) return false;
-    S.assign = S.assign.filter(a => !out.includes(a));
-    try { return !healthOf([evalUpTo(d)]).tarde; } finally { S.assign = all; }
+    return out.sort((a, b) => (must.has(a.e.id) - must.has(b.e.id)) || (b.gain - a.gain) || (rank(b.e.id) - rank(a.e.id)) || ((pos[b.e.id] ?? -1) - (pos[a.e.id] ?? -1)));
   }
   function fixDay(d) {
     const tried = new Set();
     for (let step = 0; step < 14; step++) {
       const cur = lookOf(d); if (!cur) return;
-      const h0 = cur.h.tarde && !reachable(d) ? { ...cur.h, tarde: 0 } : cur.h;
-      if (!h0.n && !h0.tarde) return;
-      const list = culprits(d, cur.ev, h0).filter(c => !tried.has(c.e));
+      if (!cur.h.n) return;
+      const list = culprits(d, cur.ev, cur.h.n).filter(c => !tried.has(c.e));
       if (!list.length) return;
       // primero lo que no pierde nada (pasar de día), después cambiar por otro parecido, y recién al final sacar lo opcional
-      // si la visita que se toca entraba bien, se va para que otra llegue a su hora: el aviso lo dice
-      const esperada = tardesOf(cur.ev.sim)[0], para = c => (esperada && !fails(c.e.id, cur.ev.sim) ? BY_ID[esperada.rootId].name : null);
-      const ok = list.some(c => relocate(c.e, d, para(c))) || list.some(c => swap(c.e, d, para(c))) || list.some(c => drop(c.e, d, para(c)));
+      const ok = list.some(c => relocate(c.e, d)) || list.some(c => swap(c.e, d)) || list.some(c => drop(c.e, d));
       if (!ok) { list.forEach(c => tried.add(c.e)); if (log.stopped) return; }
     }
   }
+
+  // 4) llegar a tiempo (v58.34). Cada entrada u horario fijado por separado, y todo o nada: si al final no se llega, se deshace lo que se probó
+  // (sacar visitas para llegar tarde igual no sirve). Se toca lo agregado de ese día y, si es un cambio de ciudad, de la jornada anterior.
+  const lateMin = (d, id) => tardesOf(evalUpTo(d)).find(p => p.rootId === id)?.min || 0;
+  function onTime(d, target) {
+    if (!lateMin(d, target)) return;
+    const from = [d - 1, d].filter(k => inDays.has(k) && J[k].date === J[d].date);
+    const before = { entries: S.assign.map(e => [e, { ...e }]), moved: log.moved.length, swapped: log.swapped.length, removed: log.removed.length };
+    const h0 = look(d).h, para = BY_ID[target].name, tried = new Set();
+    for (let step = 0; step < 8 && lateMin(d, target); step++) {
+      const now = lateMin(d, target), list = [];
+      for (const e of from.flatMap(k => entriesOf(k).filter(x => repairable(x, k)))) {
+        if (e.id === target || tried.has(e)) continue;
+        if (!spend()) break;
+        const i = S.assign.indexOf(e); S.assign.splice(i, 1);
+        let min; try { min = lateMin(d, target); } finally { S.assign.splice(i, 0, e); }
+        if (min < now) list.push({ e, min });
+      }
+      list.sort((a, b) => (must.has(a.e.id) - must.has(b.e.id)) || ((a.min > 0) - (b.min > 0)) || (rank(b.e.id) - rank(a.e.id)) || (a.min - b.min));
+      if (!list.length) break;
+      const arrives = () => !lateMin(d, target);
+      const ok = list.some(c => relocate(c.e, c.e.day, para)) || list.some(c => swap(c.e, c.e.day, para, arrives)) || list.some(c => drop(c.e, c.e.day, para));
+      if (!ok) { list.forEach(c => tried.add(c.e)); if (log.stopped) break; }
+    }
+    changed();
+    const h = look(d).h;
+    if (!lateMin(d, target) && h.n <= h0.n) return;
+    S.assign = before.entries.map(([e, copy]) => { for (const k of Object.keys(e)) if (!(k in copy)) delete e[k]; return Object.assign(e, copy); });
+    log.moved.length = before.moved; log.swapped.length = before.swapped; log.removed.length = before.removed;
+    changed();
+  }
   for (const d of days) { fixDay(d); if (log.stopped) break; }
+  // primero todo lo anterior y recién después las horas: así, si se acaba el tope de cálculos, no queda sin hacer nada de lo que ya se arreglaba
+  for (const d of days) { if (log.stopped) break; for (const p of tardesOf(evalUpTo(d))) onTime(d, p.rootId); }
 
   // lo que sigue sin entrar en su horario (se calcula de nuevo, sin tope: es lo que se avisa)
   for (const d of days) {
-    const sim = evalUpTo(d).sim;
-    for (const p of [...problemsOf(sim), ...tardesOf(sim)]) log.left.push({ id: p.rootId, name: (BY_ID[p.rootId] || p.step.it).name, day: d, kind: p.kind, fixed: p.fixed, text: problemText(p, d) });
+    const ev = evalUpTo(d);
+    for (const p of [...problemsOf(ev.sim), ...tardesOf(ev)]) log.left.push({ id: p.rootId, name: (BY_ID[p.rootId] || p.step.it).name, day: d, kind: p.kind, fixed: p.fixed, text: problemText(p, d) });
   }
   const dl = k => 'Día ' + jNum(k);
   const q = n => `«${n}»`;

@@ -94,5 +94,41 @@ r = repairDays({ days: [0], made: S.assign.filter(a => a.id === 'sy-extra') });
 t(dayOf('sy-extra') === 0 && !r.removed.length, 'si no hay forma de llegar, no se saca nada para ganar unos minutos', r.removed);
 t(r.notes.some(n => n.includes('sy-reserva') && /llegarías/.test(n)), 'y se avisa', r.notes);
 
+// 9) día de cambio de ciudad: la demora en la SEGUNDA ciudad no puede vaciar el día de la primera (revisión C1)
+reset('2027-03-02');
+S.trip.legs = [{ id: 'LP', city: 'madrid', start: '2027-03-01', end: '2027-03-02', hotel: null }, { id: 'LR', city: 'roma', start: '2027-03-02', end: '2027-03-03', hotel: null }];
+trip.syncTrip(); D.setCityData('roma');
+mk('sy-m1', 40.4170, -3.7040, '09:00', '20:00', 60); mk('sy-m2', 40.4173, -3.7043, '09:00', '20:00', 60);
+const roma = (id, open, close, visit) => mk(id, 41.9000, 12.4800, open, close, visit, { city: 'roma' });
+roma('sy-r-reserva', '09:00', '20:00', 60); roma('sy-r-antes', '09:00', '12:50', 45);
+S.tickets = [{ placeId: 'sy-r-reserva', date: '2027-03-02', time: '12:30', qty: 1, price: 0 }];
+S.assign = [entry('sy-m1', 1), entry('sy-m2', 1), entry('sy-r-antes', 2), entry('sy-r-reserva', 2)];
+t(lates().length === 1 && lates()[0][0] === 'sy-r-reserva', 'control: se llega tarde a la reserva de la segunda ciudad', lates());
+r = repairDays({ days: [1, 2], made: S.assign.filter(a => a.id !== 'sy-r-reserva') });
+t(dayOf('sy-m1') === 1 && dayOf('sy-m2') === 1, 'la primera ciudad queda como estaba', [dayOf('sy-m1'), dayOf('sy-m2'), r.removed]);
+t(lates().length === 0 && r.removed.length + r.moved.length + r.swapped.length === 1, 'se toca solo la visita que causaba la demora', [lates(), r.removed, r.moved]);
+
+// 10) la primera visita con el hotel lejos: el motor la marca «tarde» aunque alcance con salir antes. No es un atraso y no apaga lo demás (revisión I1)
+reset('2027-03-01');
+S.trip.legs[0].hotel = { lat: 40.55, lng: -3.70, label: 'lejos' };
+mk('sy-temprano', 40.4170, -3.7040, '08:00', '20:00', 30); RESERVA(); mk('sy-antes-t', 40.4171, -3.7041, '09:00', '16:05', 90);
+S.tickets = [{ placeId: 'sy-temprano', date: '2027-03-01', time: '09:00', qty: 1, price: 0 }, { placeId: 'sy-reserva', date: '2027-03-01', time: '15:00', qty: 1, price: 0 }];
+mk('sy-largo', 40.4172, -3.7044, '09:00', '14:40', 300);
+S.assign = [entry('sy-temprano', 0), entry('sy-largo', 0), entry('sy-reserva', 0)];
+t(stepOf('sy-temprano').late && stepOf('sy-reserva').late, 'control: el motor marca las dos como tarde', lates());
+r = repairDays({ days: [0], made: S.assign.filter(a => a.id === 'sy-largo') });
+t(!stepOf('sy-reserva').late, 'el atraso real de la tarde se corrige igual', [lates(), r.removed]);
+t(!r.notes.some(n => n.includes('sy-temprano') && /llegarías/.test(n)), 'no dice «no llegás» a la primera: saliendo antes del hotel llegás', r.notes);
+
+// 11) un imprescindible causa el atraso y no hay otro día: no se sacan opcionales para nada (revisión I2)
+reset('2027-03-01'); RESERVA();
+mk('sy-must', 40.4170, -3.7040, '09:00', '10:00', 20); mk('sy-opc', 40.4171, -3.7041, '09:00', '10:30', 5);
+S.tickets = [{ placeId: 'sy-reserva', date: '2027-03-01', time: '09:45', qty: 1, price: 0 }];
+S.assign = [entry('sy-must', 0), entry('sy-opc', 0), entry('sy-reserva', 0)];
+t(lates().length === 1, 'control: se llega tarde', lates());
+r = repairDays({ days: [0], made: S.assign.filter(a => a.id !== 'sy-reserva'), must: ['sy-must'] });
+t(!r.removed.length || !lates().length, 'no queda «saqué X para llegar» junto con «no llegás»', [r.removed, lates()]);
+t(!(r.notes.some(n => /para llegar a tiempo/.test(n)) && r.notes.some(n => /llegarías/.test(n))), 'los avisos no se contradicen', r.notes);
+
 clean();
 done();
