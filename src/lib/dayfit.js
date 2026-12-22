@@ -276,7 +276,9 @@ export function repairDays(o = {}) {
       list.sort((a, b) => (must.has(a.e.id) - must.has(b.e.id)) || ((a.min > 0) - (b.min > 0)) || (rank(b.e.id) - rank(a.e.id)) || (a.min - b.min));
       if (!list.length) break;
       const arrives = () => !lateMin(d, target);
-      const ok = list.some(c => relocate(c.e, c.e.day, para)) || list.some(c => swap(c.e, c.e.day, para, arrives)) || list.some(c => drop(c.e, c.e.day, para));
+      // primero las que solas alcanzan; recién si ninguna se puede tocar, las que solo recortan minutos
+      const act = l => l.some(c => relocate(c.e, c.e.day, para)) || l.some(c => swap(c.e, c.e.day, para, arrives)) || l.some(c => drop(c.e, c.e.day, para));
+      const ok = act(list.filter(c => !c.min)) || act(list.filter(c => c.min));
       if (!ok) { list.forEach(c => tried.add(c.e)); if (log.stopped) break; }
     }
     changed();

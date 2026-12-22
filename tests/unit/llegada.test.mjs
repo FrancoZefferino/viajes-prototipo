@@ -130,5 +130,14 @@ r = repairDays({ days: [0], made: S.assign.filter(a => a.id !== 'sy-reserva'), m
 t(!r.removed.length || !lates().length, 'no queda «saqué X para llegar» junto con «no llegás»', [r.removed, lates()]);
 t(!(r.notes.some(n => /para llegar a tiempo/.test(n)) && r.notes.some(n => /llegarías/.test(n))), 'los avisos no se contradicen', r.notes);
 
+// 12) primero lo que resuelve: si una visita basta (aunque haya que sacarla) no se toca antes otra que solo recorta minutos (caso real: Annecy)
+reset('2027-03-02'); RESERVA();
+mk('sy-basta', 40.4170, -3.7040, '09:00', '10:00', 20, { closed: [2] }); mk('sy-poco', 40.4171, -3.7041, '09:00', '10:30', 5);   // sy-basta no abre el martes (día 2)
+S.tickets = [{ placeId: 'sy-reserva', date: '2027-03-01', time: '09:45', qty: 1, price: 0 }];
+S.assign = [entry('sy-basta', 0), entry('sy-poco', 0), entry('sy-reserva', 0)];
+t(lates().length === 1, 'control: se llega tarde', lates());
+r = repairDays({ days: [0, 1], made: S.assign.filter(a => a.id !== 'sy-reserva') });
+t(!lates().length && dayOf('sy-poco') === 0 && r.moved.length + r.removed.length + r.swapped.length === 1, 'se toca solo la que resuelve', [lates(), r.moved, r.removed]);
+
 clean();
 done();
