@@ -1,0 +1,554 @@
+{
+ "ciudad": "brujas",
+ "paseos": {
+  "w-brujas-markt-burg-rozenhoedkaai-begijnhof": {
+   "anclas": [
+    {
+     "ref": "osm:w1188619733@0.5",
+     "nombre": "Markt",
+     "lat": 51.208499,
+     "lng": 3.22493,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w3515276@0.5",
+     "nombre": "Breidelstraat",
+     "lat": 51.208518,
+     "lng": 3.225574,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w125770458@0.5",
+     "nombre": "Burg",
+     "lat": 51.20841,
+     "lng": 3.226761,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w100771328@0.5",
+     "nombre": "Blinde-Ezelstraat",
+     "lat": 51.208233,
+     "lng": 3.227448,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w100771332@0.5",
+     "nombre": "Huidenvettersplein",
+     "lat": 51.207689,
+     "lng": 3.227745,
+     "distM": 3.8
+    },
+    {
+     "ref": "osm:w247349826@0.5",
+     "nombre": "Rozenhoedkaai",
+     "lat": 51.207135,
+     "lng": 3.227497,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w226203096@0.5",
+     "nombre": "Dijver",
+     "lat": 51.206279,
+     "lng": 3.226193,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w831369581@0.5",
+     "nombre": "Groeninge",
+     "lat": 51.205434,
+     "lng": 3.22571,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w4329219@0.5",
+     "nombre": "Mariastraat",
+     "lat": 51.204074,
+     "lng": 3.224363,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w4329637@0.5",
+     "nombre": "Walplein",
+     "lat": 51.202143,
+     "lng": 3.224827,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w116029941@0.5",
+     "nombre": "Wijngaardstraat",
+     "lat": 51.201624,
+     "lng": 3.224694,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w243594038@0.1",
+     "nombre": "Begijnhof",
+     "lat": 51.201711,
+     "lng": 3.223312,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1108938",
+     "nombre": "Grote Markt",
+     "lat": 51.2085,
+     "lng": 3.22444,
+     "distM": 34.2
+    },
+    {
+     "ref": "b:wd-Q2441211",
+     "nombre": "Campanario de Brujas",
+     "lat": 51.20798,
+     "lng": 3.2253,
+     "distM": 55.9
+    },
+    {
+     "ref": "b:wd-Q1108945",
+     "nombre": "Plaza Burg",
+     "lat": 51.2086,
+     "lng": 3.22682,
+     "distM": 17.7
+    },
+    {
+     "ref": "b:wd-Q522604",
+     "nombre": "Basílica de la Santa Sangre de Brujas",
+     "lat": 51.20833,
+     "lng": 3.22694,
+     "distM": 13.2
+    },
+    {
+     "ref": "wd:Q2670532",
+     "nombre": "Rozenhoedkaai",
+     "lat": 51.20716,
+     "lng": 3.22756,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-Q1948674",
+     "nombre": "Museo Groeninge",
+     "lat": 51.20528,
+     "lng": 3.22667,
+     "distM": 52.3
+    },
+    {
+     "ref": "b:wd-Q917183",
+     "nombre": "Iglesia de Nuestra Señora",
+     "lat": 51.20465,
+     "lng": 3.22447,
+     "distM": 38.4
+    },
+    {
+     "ref": "osm:w243594039",
+     "nombre": "Begijnhof",
+     "lat": 51.201338,
+     "lng": 3.222907,
+     "distM": 49.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El campanario de la ciudad está en la Grote Markt (\"on its southern edge is the city belfry\")",
+     "fuente": "wikivoyage:en:Bruges"
+    },
+    {
+     "dato": "La Basílica de la Santa Sangre, en la Burg, guarda una reliquia: un frasco con lo que se dice que es sangre de Jesús (\"a vial of blood that is said to be that of Jesus\")",
+     "fuente": "wikivoyage:en:Bruges"
+    },
+    {
+     "dato": "El Museo Groeninge se centra sobre todo en obras de pintores que vivieron y trabajaron en Brujas (\"focusing mainly on works by painters who lived and worked in Bruges\")",
+     "fuente": "wikivoyage:en:Bruges"
+    },
+    {
+     "dato": "La Onze-Lieve-Vrouwekerk (la iglesia de Nuestra Señora) tiene las tumbas de Carlos el Temerario y de su hija María de Borgoña (\"tombs of Charles the Bold and his daughter Mary of Burgundy\")",
+     "fuente": "wikivoyage:en:Bruges"
+    },
+    {
+     "dato": "El Begijnhof es un lugar tranquilo para caminar, y se desaconsejan los grupos (\"is a quiet place to walk; groups are discouraged\")",
+     "fuente": "wikivoyage:en:Bruges"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.266,
+    "puntos": 28,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 759,
+    "anclas": [
+     {
+      "ref": "osm:w1188619733@0.5",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w3515276@0.5",
+      "distM": 1.1,
+      "km": 0.047
+     },
+     {
+      "ref": "osm:w125770458@0.5",
+      "distM": 0.6,
+      "km": 0.145
+     },
+     {
+      "ref": "osm:w100771328@0.5",
+      "distM": 0.8,
+      "km": 0.209
+     },
+     {
+      "ref": "osm:w100771332@0.5",
+      "distM": 3.8,
+      "km": 0.287
+     },
+     {
+      "ref": "osm:w247349826@0.5",
+      "distM": 0.1,
+      "km": 0.366
+     },
+     {
+      "ref": "osm:w226203096@0.5",
+      "distM": 0.9,
+      "km": 0.498
+     },
+     {
+      "ref": "osm:w831369581@0.5",
+      "distM": 0.1,
+      "km": 0.627
+     },
+     {
+      "ref": "osm:w4329219@0.5",
+      "distM": 0,
+      "km": 0.835
+     },
+     {
+      "ref": "osm:w4329637@0.5",
+      "distM": 0.6,
+      "km": 1.096
+     },
+     {
+      "ref": "osm:w116029941@0.5",
+      "distM": 0.3,
+      "km": 1.166
+     },
+     {
+      "ref": "osm:w243594038@0.1",
+      "distM": 0.1,
+      "km": 1.266
+     }
+    ],
+    "sepMaxKm": 0.216,
+    "rodeo": 1.208,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1108938",
+      "nombre": "Grote Markt",
+      "distM": 34.2
+     },
+     {
+      "ref": "b:wd-Q2441211",
+      "nombre": "Campanario de Brujas",
+      "distM": 55.9
+     },
+     {
+      "ref": "b:wd-Q1108945",
+      "nombre": "Plaza Burg",
+      "distM": 17.7
+     },
+     {
+      "ref": "b:wd-Q522604",
+      "nombre": "Basílica de la Santa Sangre de Brujas",
+      "distM": 13.2
+     },
+     {
+      "ref": "wd:Q2670532",
+      "nombre": "Rozenhoedkaai",
+      "distM": 0.5
+     },
+     {
+      "ref": "b:wd-Q1948674",
+      "nombre": "Museo Groeninge",
+      "distM": 52.3
+     },
+     {
+      "ref": "b:wd-Q917183",
+      "nombre": "Iglesia de Nuestra Señora",
+      "distM": 38.4
+     },
+     {
+      "ref": "osm:w243594039",
+      "nombre": "Begijnhof",
+      "distM": 49.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "bde936e758b2eb32b3f6084de0d297cdfe78d5e9681b605b73db0f4110c16be7",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/3.22493,51.208499;3.225574,51.208518;3.226761,51.20841;3.227448,51.208233;3.227745,51.207689;3.227497,51.207135;3.226193,51.206279;3.22571,51.205434;3.224363,51.204074;3.224827,51.202143;3.224694,51.201624;3.223312,51.201711?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:43:58.017Z",
+    "distanciaM": 1277.6
+   }
+  },
+  "w-brujas-jan-van-eyckplein-jeruzalemkerk-molinos": {
+   "anclas": [
+    {
+     "ref": "osm:w100771857@0.5",
+     "nombre": "Jan van Eyckplein",
+     "lat": 51.211491,
+     "lng": 3.225966,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w100771852@0.5",
+     "nombre": "Spiegelrei",
+     "lat": 51.21206,
+     "lng": 3.227219,
+     "distM": 2.6
+    },
+    {
+     "ref": "osm:w100669867@0.5",
+     "nombre": "Spinolarei",
+     "lat": 51.212334,
+     "lng": 3.2287,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w28262276@0.3",
+     "nombre": "Sint-Annarei",
+     "lat": 51.212445,
+     "lng": 3.230008,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w4329778@0.5",
+     "nombre": "Jeruzalemstraat",
+     "lat": 51.212966,
+     "lng": 3.231498,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w4329779@0.5",
+     "nombre": "Peperstraat",
+     "lat": 51.212272,
+     "lng": 3.235407,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w829840289@0.5",
+     "nombre": "Peperstraat",
+     "lat": 51.212486,
+     "lng": 3.237928,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w146175087@0.5",
+     "nombre": "Kruisvest",
+     "lat": 51.213504,
+     "lng": 3.239018,
+     "distM": 1.9
+    },
+    {
+     "ref": "osm:w829834871@0.5",
+     "nombre": "Kruisvest",
+     "lat": 51.21483,
+     "lng": 3.2381,
+     "distM": 1.6
+    },
+    {
+     "ref": "osm:w218084313",
+     "nombre": "Sint Janshuismolen",
+     "lat": 51.215483,
+     "lng": 3.238111,
+     "distM": 5.8
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2519486",
+     "nombre": "Jan van Eyckplein",
+     "lat": 51.21156,
+     "lng": 3.22589,
+     "distM": 9.5
+    },
+    {
+     "ref": "osm:w100771852",
+     "nombre": "Spiegelrei",
+     "lat": 51.21206,
+     "lng": 3.227219,
+     "distM": 2.6
+    },
+    {
+     "ref": "osm:w28262276",
+     "nombre": "Sint-Annarei",
+     "lat": 51.212171,
+     "lng": 3.230255,
+     "distM": 35.3
+    },
+    {
+     "ref": "b:wd-Q240807",
+     "nombre": "Jeruzalemkerk",
+     "lat": 51.21222,
+     "lng": 3.23444,
+     "distM": 7.1
+    },
+    {
+     "ref": "osm:w146175087",
+     "nombre": "Kruisvest",
+     "lat": 51.213504,
+     "lng": 3.239018,
+     "distM": 1.9
+    },
+    {
+     "ref": "wd:Q2789120",
+     "nombre": "Sint-Janshuismolen",
+     "lat": 51.21545,
+     "lng": 3.23806,
+     "distM": 9.8
+    },
+    {
+     "ref": "wd:Q5842793",
+     "nombre": "Bonne-Chièremolen",
+     "lat": 51.21377,
+     "lng": 3.23902,
+     "distM": 14
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Jan van Eyckplein es una plaza de Brujas",
+     "fuente": "wikidata:Q2519486"
+    },
+    {
+     "dato": "Quien busque tranquilidad puede explorar las callejuelas empedradas alejadas de las plazas principales (\"if you want some peace and quiet you should explore the many small cobbled streets away from the main squares\")",
+     "fuente": "wikivoyage:en:Bruges"
+    },
+    {
+     "dato": "La Jeruzalemkerk es una iglesia con una torre octogonal (\"a highly unusual church with octagonal tower\")",
+     "fuente": "wikivoyage:en:Bruges"
+    },
+    {
+     "dato": "El Sint-Janshuismolen es un molino de viento de Brujas",
+     "fuente": "wikidata:Q2789120"
+    },
+    {
+     "dato": "El Bonne-Chièremolen es un molino de viento de Brujas",
+     "fuente": "wikidata:Q5842793"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.449,
+    "puntos": 26,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 961,
+    "anclas": [
+     {
+      "ref": "osm:w100771857@0.5",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w100771852@0.5",
+      "distM": 2.6,
+      "km": 0.123
+     },
+     {
+      "ref": "osm:w100669867@0.5",
+      "distM": 1.7,
+      "km": 0.259
+     },
+     {
+      "ref": "osm:w28262276@0.3",
+      "distM": 0.6,
+      "km": 0.389
+     },
+     {
+      "ref": "osm:w4329778@0.5",
+      "distM": 0.1,
+      "km": 0.537
+     },
+     {
+      "ref": "osm:w4329779@0.5",
+      "distM": 0.2,
+      "km": 0.835
+     },
+     {
+      "ref": "osm:w829840289@0.5",
+      "distM": 0,
+      "km": 1.014
+     },
+     {
+      "ref": "osm:w146175087@0.5",
+      "distM": 1.9,
+      "km": 1.204
+     },
+     {
+      "ref": "osm:w829834871@0.5",
+      "distM": 1.6,
+      "km": 1.364
+     },
+     {
+      "ref": "osm:w218084313",
+      "distM": 5.8,
+      "km": 1.447
+     }
+    ],
+    "sepMaxKm": 0.283,
+    "rodeo": 1.266,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2519486",
+      "nombre": "Jan van Eyckplein",
+      "distM": 9.5
+     },
+     {
+      "ref": "osm:w100771852",
+      "nombre": "Spiegelrei",
+      "distM": 2.6
+     },
+     {
+      "ref": "osm:w28262276",
+      "nombre": "Sint-Annarei",
+      "distM": 35.3
+     },
+     {
+      "ref": "b:wd-Q240807",
+      "nombre": "Jeruzalemkerk",
+      "distM": 7.1
+     },
+     {
+      "ref": "osm:w146175087",
+      "nombre": "Kruisvest",
+      "distM": 1.9
+     },
+     {
+      "ref": "wd:Q2789120",
+      "nombre": "Sint-Janshuismolen",
+      "distM": 9.8
+     },
+     {
+      "ref": "wd:Q5842793",
+      "nombre": "Bonne-Chièremolen",
+      "distM": 14
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "1e7b0ecae26581a08ef94360d4ba059d404ffc8de112a49cda853efe404ae1c2",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/3.225966,51.211491;3.227219,51.21206;3.2287,51.212334;3.230008,51.212445;3.231498,51.212966;3.235407,51.212272;3.237928,51.212486;3.239018,51.213504;3.2381,51.21483;3.238111,51.215483?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:43:59.307Z",
+    "distanciaM": 1462.3
+   }
+  }
+ },
+ "descartados": {}
+}

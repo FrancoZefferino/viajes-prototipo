@@ -525,6 +525,12 @@ export const WV_TITULOS = {
   utrecht: { es: ['Utrecht'], en: ['Utrecht'] },
   delft: { es: ['Delft'], en: ['Delft'] },
   giethoorn: { es: ['Giethoorn'], en: ['Giethoorn'] },
+  // v58.31 · Bélgica (los títulos que no existen se saltean y quedan anotados en la salida de la etapa)
+  brujas: { es: ['Brujas'], en: ['Bruges'] },
+  bruselas: { es: ['Bruselas'], en: ['Brussels'] },
+  gante: { es: ['Gante'], en: ['Ghent'] },
+  amberes: { es: ['Amberes'], en: ['Antwerp'] },
+  lovaina: { es: ['Lovaina'], en: ['Leuven'] },
 };
 export function urlWikivoyage(idioma, titulo) {
   if (idioma !== 'es' && idioma !== 'en') throw new Error('Wikivoyage: solo en español (es) o en inglés (en)');

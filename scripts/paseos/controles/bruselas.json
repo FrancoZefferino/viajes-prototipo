@@ -1,0 +1,412 @@
+{
+ "ciudad": "bruselas",
+ "paseos": {
+  "w-bruselas-manneken-pis-grand-place-mont-des-arts": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q152072",
+     "nombre": "Manneken Pis",
+     "lat": 50.84498,
+     "lng": 4.34999,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w14391823@0.5",
+     "nombre": "Rue Charles Buls - Karel Bulsstraat",
+     "lat": 50.846244,
+     "lng": 4.352011,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w87502295@0.5",
+     "nombre": "Rue des Harengs - Haringstraat",
+     "lat": 50.847006,
+     "lng": 4.353187,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w13844261@0.5",
+     "nombre": "Rue du Marché aux Herbes - Grasmarkt",
+     "lat": 50.84651,
+     "lng": 4.354501,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w448100709@0.5",
+     "nombre": "Galerie de la Reine - Koninginnegalerij",
+     "lat": 50.847303,
+     "lng": 4.354616,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w434851388@0.5",
+     "nombre": "Galerie du Roi - Koningsgalerij",
+     "lat": 50.848159,
+     "lng": 4.355348,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w8511786@0.7",
+     "nombre": "Rue d'Arenberg - Arenbergstraat",
+     "lat": 50.848004,
+     "lng": 4.35678,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w1530475429@0.5",
+     "nombre": "Mont des Arts - Kunstberg",
+     "lat": 50.844188,
+     "lng": 4.357649,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q152072",
+     "nombre": "Manneken Pis",
+     "lat": 50.84498,
+     "lng": 4.34999,
+     "distM": 1.2
+    },
+    {
+     "ref": "b:wd-Q215429",
+     "nombre": "Grand-Place",
+     "lat": 50.84671,
+     "lng": 4.35254,
+     "distM": 6.6
+    },
+    {
+     "ref": "b:wd-Q1491935",
+     "nombre": "Galerias Reales de San Huberto",
+     "lat": 50.84778,
+     "lng": 4.355,
+     "distM": 1.8
+    },
+    {
+     "ref": "b:wd-Q1865794",
+     "nombre": "Mont des Arts",
+     "lat": 50.84421,
+     "lng": 4.35761,
+     "distM": 0.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Manneken Pis es una pequeña estatua de bronce",
+     "fuente": "wikivoyage:es:Bruselas"
+    },
+    {
+     "dato": "La Grand-Place es la plaza principal de Bruselas",
+     "fuente": "wikidata:Q215429"
+    },
+    {
+     "dato": "Las Galeries Royales Saint-Hubert son unos pasajes cubiertos",
+     "fuente": "wikidata:Q1491935"
+    },
+    {
+     "dato": "El Mont des Arts es una plaza de Bruselas",
+     "fuente": "wikidata:Q1865794"
+    },
+    {
+     "dato": "En la parte más antigua de la ciudad puede haber caminos de adoquines irregulares (\"can have uneven cobblestone roads\"), y se recomienda llevar calzado resistente (\"wear sturdy shoes suitable for uneven cobblestone paths\")",
+     "fuente": "wikivoyage:en:Brussels"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.334,
+    "puntos": 31,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0.015,
+    "extremosM": 548,
+    "anclas": [
+     {
+      "ref": "b:wd-Q152072",
+      "distM": 1.2,
+      "km": 0.003
+     },
+     {
+      "ref": "osm:w14391823@0.5",
+      "distM": 1,
+      "km": 0.21
+     },
+     {
+      "ref": "osm:w87502295@0.5",
+      "distM": 1.2,
+      "km": 0.342
+     },
+     {
+      "ref": "osm:w13844261@0.5",
+      "distM": 0.1,
+      "km": 0.483
+     },
+     {
+      "ref": "osm:w448100709@0.5",
+      "distM": 0.4,
+      "km": 0.587
+     },
+     {
+      "ref": "osm:w434851388@0.5",
+      "distM": 0.1,
+      "km": 0.695
+     },
+     {
+      "ref": "osm:w8511786@0.7",
+      "distM": 0.2,
+      "km": 0.846
+     },
+     {
+      "ref": "osm:w1530475429@0.5",
+      "distM": 0.2,
+      "km": 1.334
+     }
+    ],
+    "sepMaxKm": 0.426,
+    "rodeo": 1.144,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q152072",
+      "nombre": "Manneken Pis",
+      "distM": 1.2
+     },
+     {
+      "ref": "b:wd-Q215429",
+      "nombre": "Grand-Place",
+      "distM": 6.6
+     },
+     {
+      "ref": "b:wd-Q1491935",
+      "nombre": "Galerias Reales de San Huberto",
+      "distM": 1.8
+     },
+     {
+      "ref": "b:wd-Q1865794",
+      "nombre": "Mont des Arts",
+      "distM": 0.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.02
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "c19cdd3e8ee2c7c0d1762142b3207944b9bb1b2f08f9ca7e1b1be7688bfb6483",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/4.34999,50.84498;4.352011,50.846244;4.353187,50.847006;4.354501,50.84651;4.354616,50.847303;4.355348,50.848159;4.35678,50.848004;4.357649,50.844188?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:44:00.554Z",
+    "distanciaM": 1360.4
+   }
+  },
+  "w-bruselas-place-royale-palais-de-justice-marolles": {
+   "anclas": [
+    {
+     "ref": "osm:w1459603986@0.1",
+     "nombre": "Rue de la Régence - Regentschapsstraat",
+     "lat": 50.841844,
+     "lng": 4.358859,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w307580175@0.5",
+     "nombre": "Rue de la Régence - Regentschapsstraat",
+     "lat": 50.840302,
+     "lng": 4.356781,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w307580172@0.5",
+     "nombre": "Rue de la Régence - Regentschapsstraat",
+     "lat": 50.838778,
+     "lng": 4.354485,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w4690688@0.5",
+     "nombre": "Place Poelaert - Poelaertplein",
+     "lat": 50.837281,
+     "lng": 4.35298,
+     "distM": 1.9
+    },
+    {
+     "ref": "osm:w13644415@0.5",
+     "nombre": "Rue de l'Épée - Zwaardstraat",
+     "lat": 50.838329,
+     "lng": 4.350673,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w13278741@0.5",
+     "nombre": "Rue des Renards - Vossenstraat",
+     "lat": 50.837065,
+     "lng": 4.347589,
+     "distM": 2.7
+    },
+    {
+     "ref": "osm:w10684391@0.5",
+     "nombre": "Place du Jeu de Balle - Vossenplein",
+     "lat": 50.837399,
+     "lng": 4.345723,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1049313",
+     "nombre": "Place Royale",
+     "lat": 50.84229,
+     "lng": 4.35949,
+     "distM": 53.6
+    },
+    {
+     "ref": "osm:w307580175",
+     "nombre": "Rue de la Régence - Regentschapsstraat",
+     "lat": 50.840302,
+     "lng": 4.356781,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q2002492",
+     "nombre": "Iglesia de Nuestra Señora",
+     "lat": 50.84034,
+     "lng": 4.35621,
+     "distM": 37.8
+    },
+    {
+     "ref": "wd:Q949445",
+     "nombre": "Sablon (Bruselas)",
+     "lat": 50.84,
+     "lng": 4.35611,
+     "distM": 17.8
+    },
+    {
+     "ref": "wd:Q850537",
+     "nombre": "Palacio de Justicia de Bruselas",
+     "lat": 50.83667,
+     "lng": 4.35167,
+     "distM": 97.2
+    },
+    {
+     "ref": "wd:Q2217006",
+     "nombre": "Plaza del Juego de Pelota",
+     "lat": 50.83702,
+     "lng": 4.34581,
+     "distM": 42.5
+    },
+    {
+     "ref": "wd:Q1986430",
+     "nombre": "Les Marolles (barrio de Bruselas)",
+     "lat": 50.837,
+     "lng": 4.346,
+     "distM": 48.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "En el barrio del Sablon hay tiendas de antigüedades y numerosos cafés",
+     "fuente": "wikivoyage:es:Bruselas"
+    },
+    {
+     "dato": "En la Place du Jeu de Balle se hace el mercado de pulgas por el que son conocidas las Marolles (\"The area is best known for the flea market held daily on the Place du Jeu de Balle\")",
+     "fuente": "wikivoyage:en:Brussels"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.465,
+    "puntos": 31,
+    "resumen": 10,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1046,
+    "anclas": [
+     {
+      "ref": "osm:w1459603986@0.1",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w307580175@0.5",
+      "distM": 0.2,
+      "km": 0.26
+     },
+     {
+      "ref": "osm:w307580172@0.5",
+      "distM": 0.1,
+      "km": 0.518
+     },
+     {
+      "ref": "osm:w4690688@0.5",
+      "distM": 1.9,
+      "km": 0.738
+     },
+     {
+      "ref": "osm:w13644415@0.5",
+      "distM": 0,
+      "km": 0.956
+     },
+     {
+      "ref": "osm:w13278741@0.5",
+      "distM": 2.7,
+      "km": 1.302
+     },
+     {
+      "ref": "osm:w10684391@0.5",
+      "distM": 0.2,
+      "km": 1.465
+     }
+    ],
+    "sepMaxKm": 0.258,
+    "rodeo": 1.343,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1049313",
+      "nombre": "Place Royale",
+      "distM": 53.6
+     },
+     {
+      "ref": "osm:w307580175",
+      "nombre": "Rue de la Régence - Regentschapsstraat",
+      "distM": 0.2
+     },
+     {
+      "ref": "b:wd-Q2002492",
+      "nombre": "Iglesia de Nuestra Señora",
+      "distM": 37.8
+     },
+     {
+      "ref": "wd:Q949445",
+      "nombre": "Sablon (Bruselas)",
+      "distM": 17.8
+     },
+     {
+      "ref": "wd:Q850537",
+      "nombre": "Palacio de Justicia de Bruselas",
+      "distM": 97.2
+     },
+     {
+      "ref": "wd:Q2217006",
+      "nombre": "Plaza del Juego de Pelota",
+      "distM": 42.5
+     },
+     {
+      "ref": "wd:Q1986430",
+      "nombre": "Les Marolles (barrio de Bruselas)",
+      "distM": 48.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.025
+   },
+   "avisos": [
+    "rodeo: entre «Rue de l'Épée - Zwaardstraat» y «Rue des Renards - Vossenstraat» el recorrido mide 1,34 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "636cd34cea97de816630c0b399eba272ce33cd4e71c44806ec5b9fd9adcc299e",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/4.358859,50.841844;4.356781,50.840302;4.354485,50.838778;4.35298,50.837281;4.350673,50.838329;4.347589,50.837065;4.345723,50.837399?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:44:01.756Z",
+    "distanciaM": 1502.9
+   }
+  }
+ },
+ "descartados": {}
+}

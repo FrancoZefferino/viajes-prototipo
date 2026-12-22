@@ -1,0 +1,751 @@
+{
+ "ciudad": "gante",
+ "paseos": {
+  "w-gante-san-bavon-graslei-gravensteen": {
+   "anclas": [
+    {
+     "ref": "osm:w936921582@0.5",
+     "nombre": "Sint-Baafsplein",
+     "lat": 51.053143,
+     "lng": 3.726255,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w781142751@0.5",
+     "nombre": "Sint-Baafsplein",
+     "lat": 51.053483,
+     "lng": 3.72583,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w105192347@0.5",
+     "nombre": "Botermarkt",
+     "lat": 51.054318,
+     "lng": 3.725437,
+     "distM": 2.6
+    },
+    {
+     "ref": "osm:w169258549@0.5",
+     "nombre": "Hoogpoort",
+     "lat": 51.054821,
+     "lng": 3.725014,
+     "distM": 1.6
+    },
+    {
+     "ref": "osm:w357753252@0.5",
+     "nombre": "Hoogpoort",
+     "lat": 51.055389,
+     "lng": 3.723413,
+     "distM": 2.9
+    },
+    {
+     "ref": "osm:w179879865@0.5",
+     "nombre": "Groentenmarkt",
+     "lat": 51.055684,
+     "lng": 3.722303,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w143666230@0.85",
+     "nombre": "Graslei",
+     "lat": 51.055251,
+     "lng": 3.72107,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w143666230@0.1",
+     "nombre": "Graslei",
+     "lat": 51.054197,
+     "lng": 3.720763,
+     "distM": 1.8
+    },
+    {
+     "ref": "osm:w727132727@0.5",
+     "nombre": "Sint-Michielshelling",
+     "lat": 51.053865,
+     "lng": 3.720555,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w47444152@0.5",
+     "nombre": "Korenlei",
+     "lat": 51.054328,
+     "lng": 3.720222,
+     "distM": 2.2
+    },
+    {
+     "ref": "osm:w121290169@0.5",
+     "nombre": "Korenlei",
+     "lat": 51.055182,
+     "lng": 3.720268,
+     "distM": 2.7
+    },
+    {
+     "ref": "osm:w25594262@0.5",
+     "nombre": "Hoofdbrug",
+     "lat": 51.056683,
+     "lng": 3.720092,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w234211222@0.5",
+     "nombre": "Sint-Veerleplein",
+     "lat": 51.056797,
+     "lng": 3.721113,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q938154",
+     "nombre": "Catedral de San Bavón",
+     "lat": 51.05297,
+     "lng": 3.72706,
+     "distM": 58.9
+    },
+    {
+     "ref": "b:wd-Q815443",
+     "nombre": "Campanario de Gante",
+     "lat": 51.05361,
+     "lng": 3.725,
+     "distM": 32.9
+    },
+    {
+     "ref": "b:wd-Q2084563",
+     "nombre": "Stadhuis van Gent",
+     "lat": 51.05453,
+     "lng": 3.72527,
+     "distM": 19.9
+    },
+    {
+     "ref": "b:wd-Q2088410",
+     "nombre": "Graslei",
+     "lat": 51.055,
+     "lng": 3.72083,
+     "distM": 5.5
+    },
+    {
+     "ref": "b:wd-Q3481648",
+     "nombre": "Korenlei",
+     "lat": 51.05468,
+     "lng": 3.72012,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q1543972",
+     "nombre": "Castillo de los Condes de Gante",
+     "lat": 51.05722,
+     "lng": 3.72056,
+     "distM": 52.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La catedral de San Bavón guarda el retablo La adoración del Cordero Místico (\"The Adoration of the Mystic Lamb\")",
+     "fuente": "wikivoyage:en:Ghent"
+    },
+    {
+     "dato": "El campanario (Belfry) fue un símbolo de la autonomía de la ciudad (\"The Belfry was a symbol of the city's autonomy\")",
+     "fuente": "wikivoyage:en:Ghent"
+    },
+    {
+     "dato": "El ayuntamiento tiene una fachada gótica sobre la calle Hoogpoort y otra renacentista sobre la Botermarkt",
+     "fuente": "wikivoyage:en:Ghent"
+    },
+    {
+     "dato": "El Graslei es el antiguo puerto medieval, frente al río Leie (\"The medieval harbour is a beautiful setting with many historic buildings\", \"fronting onto the river Leie\"; la ficha se llama «Graslei»)",
+     "fuente": "wikivoyage:en:Ghent"
+    },
+    {
+     "dato": "El Gravensteen es también el castillo de los condes (\"Het Gravensteen | alt=Castle of the Counts\")",
+     "fuente": "wikivoyage:en:Ghent"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.312,
+    "puntos": 28,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 542,
+    "anclas": [
+     {
+      "ref": "osm:w936921582@0.5",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w781142751@0.5",
+      "distM": 1.7,
+      "km": 0.061
+     },
+     {
+      "ref": "osm:w105192347@0.5",
+      "distM": 2.6,
+      "km": 0.184
+     },
+     {
+      "ref": "osm:w169258549@0.5",
+      "distM": 1.6,
+      "km": 0.28
+     },
+     {
+      "ref": "osm:w357753252@0.5",
+      "distM": 2.9,
+      "km": 0.409
+     },
+     {
+      "ref": "osm:w179879865@0.5",
+      "distM": 1.7,
+      "km": 0.513
+     },
+     {
+      "ref": "osm:w143666230@0.85",
+      "distM": 0.3,
+      "km": 0.634
+     },
+     {
+      "ref": "osm:w143666230@0.1",
+      "distM": 1.8,
+      "km": 0.754
+     },
+     {
+      "ref": "osm:w727132727@0.5",
+      "distM": 0,
+      "km": 0.852
+     },
+     {
+      "ref": "osm:w47444152@0.5",
+      "distM": 2.2,
+      "km": 0.95
+     },
+     {
+      "ref": "osm:w121290169@0.5",
+      "distM": 2.7,
+      "km": 1.047
+     },
+     {
+      "ref": "osm:w25594262@0.5",
+      "distM": 1.1,
+      "km": 1.24
+     },
+     {
+      "ref": "osm:w234211222@0.5",
+      "distM": 0.4,
+      "km": 1.312
+     }
+    ],
+    "sepMaxKm": 0.166,
+    "rodeo": 1.156,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q938154",
+      "nombre": "Catedral de San Bavón",
+      "distM": 58.9
+     },
+     {
+      "ref": "b:wd-Q815443",
+      "nombre": "Campanario de Gante",
+      "distM": 32.9
+     },
+     {
+      "ref": "b:wd-Q2084563",
+      "nombre": "Stadhuis van Gent",
+      "distM": 19.9
+     },
+     {
+      "ref": "b:wd-Q2088410",
+      "nombre": "Graslei",
+      "distM": 5.5
+     },
+     {
+      "ref": "b:wd-Q3481648",
+      "nombre": "Korenlei",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q1543972",
+      "nombre": "Castillo de los Condes de Gante",
+      "distM": 52.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "a022105d108ce757f1ed0d2318b9ab3c9f960a016deeaee33c4288062197b39e",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/3.726255,51.053143;3.72583,51.053483;3.725437,51.054318;3.725014,51.054821;3.723413,51.055389;3.722303,51.055684;3.72107,51.055251;3.720763,51.054197;3.720555,51.053865;3.720222,51.054328;3.720268,51.055182;3.720092,51.056683;3.721113,51.056797?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:44:02.968Z",
+    "distanciaM": 1325.2
+   }
+  },
+  "w-gante-veldstraat-kouter-san-pedro": {
+   "anclas": [
+    {
+     "ref": "osm:w134425392@0.5",
+     "nombre": "Veldstraat",
+     "lat": 51.053721,
+     "lng": 3.722426,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w10757588@0.5",
+     "nombre": "Veldstraat",
+     "lat": 51.051739,
+     "lng": 3.721526,
+     "distM": 3
+    },
+    {
+     "ref": "osm:w10757588@1",
+     "nombre": "Veldstraat",
+     "lat": 51.050459,
+     "lng": 3.721209,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w22930316@0.5",
+     "nombre": "Kouter",
+     "lat": 51.050361,
+     "lng": 3.72378,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w26433936@0.5",
+     "nombre": "Vogelmarkt",
+     "lat": 51.050466,
+     "lng": 3.725636,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w25594267@0.5",
+     "nombre": "Kortedagsteeg",
+     "lat": 51.050064,
+     "lng": 3.726442,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w106609275@0.5",
+     "nombre": "Walpoortstraat",
+     "lat": 51.049026,
+     "lng": 3.726947,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w106609276@0.5",
+     "nombre": "Sint-Pietersnieuwstraat",
+     "lat": 51.048462,
+     "lng": 3.727143,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w106609272@0.5",
+     "nombre": "Sint-Pietersnieuwstraat",
+     "lat": 51.047398,
+     "lng": 3.72721,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w106609273@0.5",
+     "nombre": "Sint-Pietersnieuwstraat",
+     "lat": 51.045665,
+     "lng": 3.726762,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w1165393382@0.5",
+     "nombre": "Sint-Pietersnieuwstraat",
+     "lat": 51.044738,
+     "lng": 3.726532,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w374675996@0.25",
+     "nombre": "Sint-Pietersplein",
+     "lat": 51.042225,
+     "lng": 3.72649,
+     "distM": 0.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1841314",
+     "nombre": "Iglesia de San Nicolás",
+     "lat": 51.05389,
+     "lng": 3.72278,
+     "distM": 30.9
+    },
+    {
+     "ref": "wd:Q2155746",
+     "nombre": "Kouter",
+     "lat": 51.05014,
+     "lng": 3.72361,
+     "distM": 23
+    },
+    {
+     "ref": "wd:Q907677",
+     "nombre": "Vooruit",
+     "lat": 51.04778,
+     "lng": 3.72778,
+     "distM": 37.1
+    },
+    {
+     "ref": "b:wd-Q1170767",
+     "nombre": "Sint-Pietersabdij",
+     "lat": 51.04222,
+     "lng": 3.72694,
+     "distM": 31.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La torre de la iglesia de San Nicolás (Sint-Niklaaskerk) es una de las tres torres de Gante (\"three towers of Ghent\")",
+     "fuente": "wikivoyage:en:Ghent"
+    },
+    {
+     "dato": "El Vooruit, en la Sint-Pietersnieuwstraat, funciona hoy como centro de arte y sala de conciertos",
+     "fuente": "wikivoyage:en:Ghent"
+    },
+    {
+     "dato": "El Vooruit es una sala de conciertos art nouveau del arquitecto Ferdinand Dierkens",
+     "fuente": "wikidata:Q907677"
+    },
+    {
+     "dato": "El Kouter es una plaza de Gante",
+     "fuente": "wikidata:Q2155746"
+    },
+    {
+     "dato": "La Sint-Pietersabdij es un antiguo monasterio de Gante",
+     "fuente": "wikidata:Q1170767"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.705,
+    "puntos": 18,
+    "resumen": 11,
+    "minutos": 45,
+    "retroceso": 0,
+    "extremosM": 1302,
+    "anclas": [
+     {
+      "ref": "osm:w134425392@0.5",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w10757588@0.5",
+      "distM": 3,
+      "km": 0.231
+     },
+     {
+      "ref": "osm:w10757588@1",
+      "distM": 0.1,
+      "km": 0.375
+     },
+     {
+      "ref": "osm:w22930316@0.5",
+      "distM": 0.9,
+      "km": 0.555
+     },
+     {
+      "ref": "osm:w26433936@0.5",
+      "distM": 1.1,
+      "km": 0.686
+     },
+     {
+      "ref": "osm:w25594267@0.5",
+      "distM": 0.9,
+      "km": 0.791
+     },
+     {
+      "ref": "osm:w106609275@0.5",
+      "distM": 0.3,
+      "km": 0.911
+     },
+     {
+      "ref": "osm:w106609276@0.5",
+      "distM": 0.2,
+      "km": 0.975
+     },
+     {
+      "ref": "osm:w106609272@0.5",
+      "distM": 0.1,
+      "km": 1.094
+     },
+     {
+      "ref": "osm:w106609273@0.5",
+      "distM": 0.9,
+      "km": 1.288
+     },
+     {
+      "ref": "osm:w1165393382@0.5",
+      "distM": 0.6,
+      "km": 1.392
+     },
+     {
+      "ref": "osm:w374675996@0.25",
+      "distM": 0.6,
+      "km": 1.705
+     }
+    ],
+    "sepMaxKm": 0.278,
+    "rodeo": 1.128,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1841314",
+      "nombre": "Iglesia de San Nicolás",
+      "distM": 30.9
+     },
+     {
+      "ref": "wd:Q2155746",
+      "nombre": "Kouter",
+      "distM": 23
+     },
+     {
+      "ref": "wd:Q907677",
+      "nombre": "Vooruit",
+      "distM": 37.1
+     },
+     {
+      "ref": "b:wd-Q1170767",
+      "nombre": "Sint-Pietersabdij",
+      "distM": 31.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "19ce336f7c7a3c9c5c672a3e1517e1c3a7a9096809e8a9e98faba993bb796a6f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/3.722426,51.053721;3.721526,51.051739;3.721209,51.050459;3.72378,51.050361;3.725636,51.050466;3.726442,51.050064;3.726947,51.049026;3.727143,51.048462;3.72721,51.047398;3.726762,51.045665;3.726532,51.044738;3.72649,51.042225?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:44:04.168Z",
+    "distanciaM": 1716.7
+   }
+  },
+  "w-gante-begijnhof-gravensteen-vrijdagmarkt": {
+   "anclas": [
+    {
+     "ref": "osm:w1359001535@0.088",
+     "nombre": "Begijnhofdries",
+     "lat": 51.057393,
+     "lng": 3.711979,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w25594263@0.5",
+     "nombre": "Burgstraat",
+     "lat": 51.05662,
+     "lng": 3.719411,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w25594262@0.5",
+     "nombre": "Hoofdbrug",
+     "lat": 51.056683,
+     "lng": 3.720092,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w234211222@0.5",
+     "nombre": "Sint-Veerleplein",
+     "lat": 51.056797,
+     "lng": 3.721113,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w148589579@0.15",
+     "nombre": "Kraanlei",
+     "lat": 51.056739,
+     "lng": 3.72203,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w148589579@0.6",
+     "nombre": "Kraanlei",
+     "lat": 51.057179,
+     "lng": 3.723119,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w148589579@1",
+     "nombre": "Kraanlei",
+     "lat": 51.057762,
+     "lng": 3.723804,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w141026991@0.5",
+     "nombre": "Vrijdagmarkt",
+     "lat": 51.057107,
+     "lng": 3.725017,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w141875689@0.5",
+     "nombre": "Vrijdagmarkt",
+     "lat": 51.056724,
+     "lng": 3.725319,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "wd:Q2016251",
+     "nombre": "Groot Begijnhof Sint-Elisabeth",
+     "lat": 51.05722,
+     "lng": 3.71194,
+     "distM": 19
+    },
+    {
+     "ref": "b:wd-Q2762897",
+     "nombre": "Vrijdagmarkt",
+     "lat": 51.05708,
+     "lng": 3.72569,
+     "distM": 40.6
+    },
+    {
+     "ref": "b:wd-Q1543972",
+     "nombre": "Castillo de los Condes de Gante",
+     "lat": 51.05722,
+     "lng": 3.72056,
+     "distM": 54.9
+    },
+    {
+     "ref": "b:wd-Q2358158",
+     "nombre": "Casa de Alijn",
+     "lat": 51.05752,
+     "lng": 3.72335,
+     "distM": 13.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Groot Begijnhof Sint-Elisabeth es un beguinaje (begijnhof)",
+     "fuente": "wikidata:Q2016251"
+    },
+    {
+     "dato": "La Vrijdagmarkt es el escenario de mercados callejeros y está en la ciudad desde el siglo XIII (\"Vrijdagmarkt has been a fixture since the 13th century. It is the scene of a lively street markets on Friday\")",
+     "fuente": "wikivoyage:en:Ghent"
+    },
+    {
+     "dato": "El Gravensteen es también el castillo de los condes (\"Het Gravensteen | alt=Castle of the Counts\")",
+     "fuente": "wikivoyage:en:Ghent"
+    },
+    {
+     "dato": "La Huis van Alijn (The House of Alijn) muestra objetos culturales del pasado flamenco (\"displays cultural artifacts of Flemish recent and not so recent past\")",
+     "fuente": "wikivoyage:en:Ghent"
+    },
+    {
+     "dato": "La Huis van Alijn es un museo de Gante",
+     "fuente": "wikidata:Q2358158"
+    },
+    {
+     "dato": "La Huis van Alijn tiene su dirección en la Kraanlei (\"address=Kraanlei 65\")",
+     "fuente": "wikivoyage:en:Ghent"
+    },
+    {
+     "dato": "Desde las murallas del torreón del Gravensteen (\"ramparts of the high central building, the donjon\") hay vistas de los tejados y las torres de Gante (\"great views of Ghent's rooftops and towers\")",
+     "fuente": "wikivoyage:en:Ghent"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.14,
+    "puntos": 17,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 936,
+    "anclas": [
+     {
+      "ref": "osm:w1359001535@0.088",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w25594263@0.5",
+      "distM": 0.1,
+      "km": 0.592
+     },
+     {
+      "ref": "osm:w25594262@0.5",
+      "distM": 1.2,
+      "km": 0.64
+     },
+     {
+      "ref": "osm:w234211222@0.5",
+      "distM": 0,
+      "km": 0.713
+     },
+     {
+      "ref": "osm:w148589579@0.15",
+      "distM": 0.3,
+      "km": 0.78
+     },
+     {
+      "ref": "osm:w148589579@0.6",
+      "distM": 1.1,
+      "km": 0.872
+     },
+     {
+      "ref": "osm:w148589579@1",
+      "distM": 0.3,
+      "km": 0.953
+     },
+     {
+      "ref": "osm:w141026991@0.5",
+      "distM": 0.1,
+      "km": 1.081
+     },
+     {
+      "ref": "osm:w141875689@0.5",
+      "distM": 0.3,
+      "km": 1.139
+     }
+    ],
+    "sepMaxKm": 0.527,
+    "rodeo": 1.123,
+    "nombrados": [
+     {
+      "ref": "wd:Q2016251",
+      "nombre": "Groot Begijnhof Sint-Elisabeth",
+      "distM": 19
+     },
+     {
+      "ref": "b:wd-Q2762897",
+      "nombre": "Vrijdagmarkt",
+      "distM": 40.6
+     },
+     {
+      "ref": "b:wd-Q1543972",
+      "nombre": "Castillo de los Condes de Gante",
+      "distM": 54.9
+     },
+     {
+      "ref": "b:wd-Q2358158",
+      "nombre": "Casa de Alijn",
+      "distM": 13.2
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-gante-san-bavon-graslei-gravensteen",
+      "parte": 0.13
+     }
+    ],
+    "rutaDif": 0.007
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "13add632257bffdd55a9c7ed97a0d4222890ac5e07242b6cdb645f68070cc8ec",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/3.711979,51.057393;3.719411,51.05662;3.720092,51.056683;3.721113,51.056797;3.72203,51.056739;3.723119,51.057179;3.723804,51.057762;3.725017,51.057107;3.725319,51.056724?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T14:44:05.370Z",
+    "distanciaM": 1147.9
+   }
+  }
+ },
+ "descartados": {}
+}
