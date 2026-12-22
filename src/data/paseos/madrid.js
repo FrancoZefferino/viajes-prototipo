@@ -56,7 +56,7 @@ export const PASEOS = [
     km: 1.07,
     visit: 30,
     desc: "Por el Parque del Retiro, entre la Puerta de Alcalá y el Palacio de Cristal: el estanque grande, donde se alquilan botes, y el Palacio de Velázquez, por los paseos arbolados del parque.",
-    tip: "El Palacio de Cristal es una construcción enteramente de vidrio: rodealo para verlo desde el pequeño estanque que tiene enfrente.",
+    tip: "El Palacio de Cristal es una gran construcción hecha enteramente de vidrio y forma parte de las salas de exposiciones del parque.",
     desde: "Puerta de Alcalá",
     hasta: "Palacio de Cristal",
     deSiempre: true,

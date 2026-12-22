@@ -407,7 +407,7 @@
      "fuente": "wikivoyage:en:Lisbon/Belém"
     },
     {
-     "dato": "El Monumento a los Descubrimientos tiene un ascensor a la cima con vista de Belém",
+     "dato": "El Monumento a los Descubrimientos está en la ribera del Tajo y tiene un ascensor a la cima con vista de Belém",
      "fuente": "wikivoyage:en:Lisbon/Belém"
     },
     {
@@ -685,6 +685,14 @@
     {
      "dato": "La Plaza del Comercio mira al río y se conoce como Terreiro do Paço porque antes del terremoto de 1755 allí estaba el palacio",
      "fuente": "wikivoyage:en:Lisbon/Baixa"
+    },
+    {
+     "dato": "El Cais das Colunas es un muelle peatonal junto al agua, frente a la Plaza del Comercio",
+     "fuente": "osm:w189781497"
+    },
+    {
+     "dato": "La Casa dos Bicos es un edificio histórico de Lisboa junto al Campo das Cebolas",
+     "fuente": "wikidata:Q2700618"
     }
    ],
    "valores": {

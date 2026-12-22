@@ -27,7 +27,7 @@ export default [
     wiki: 'Lisbon Baixa',
     anclas: ['b:wd-Q18476235', 'osm:w689384704@0.797', 'osm:w1313428454@0.01', 'osm:w27175698@0', 'osm:w19744960@0.437'],
     desde: 'Plaza del Comercio', hasta: 'Rua Garrett',
-    desc: 'La Baixa y el Chiado, entre la Plaza del Comercio y la Rua Garrett: el arco de la Rua Augusta, el Rossio, las ruinas del convento do Carmo y el elevador de Santa Justa.',
+    desc: 'La Baixa y el Chiado, entre la Plaza del Comercio y la Rua Garrett: el arco de la Rua Augusta, el Rossio, el elevador de Santa Justa y las ruinas del convento do Carmo.',
     tip: 'En la puerta de A Brasileira, en la Rua Garrett, está la estatua de Fernando Pessoa: era uno de sus cafés preferidos.',
     nombra: ['b:li-comercio', 'b:li-augusta', 'b:li-justa', 'osm:w1313428454@0.01', 'wd:Q1146790', 'osm:w19744960@0.437'],
     hechos: [
@@ -44,12 +44,12 @@ export default [
     wiki: 'Belém Tower',
     anclas: ['osm:w675669998@0.381', 'osm:w160541103@0.075', 'osm:w50824719@0.618', 'b:wd-Q1133712', 'osm:w181368967@0.394'],
     desde: 'Monasterio de los Jerónimos', hasta: 'Torre de Belém',
-    desc: 'Por Belém, entre el Monasterio de los Jerónimos y la Torre de Belém: los jardines frente al monasterio, el Monumento a los Descubrimientos y la orilla del Tajo.',
+    desc: 'Por Belém, entre el Monasterio de los Jerónimos y la Torre de Belém, pasando por los jardines frente al monasterio y el Monumento a los Descubrimientos, a orillas del Tajo.',
     tip: 'El Monumento a los Descubrimientos tiene un ascensor hasta la cima, con una gran vista de Belém.',
     nombra: ['b:li-jeronimos', 'b:wd-Q1133712', 'b:li-belem'],
     hechos: [
       { dato: 'El monasterio de los Jerónimos, del siglo XVI, es un gran ejemplo del gótico manuelino', fuente: 'wikivoyage:en:Lisbon/Belém' },
-      { dato: 'El Monumento a los Descubrimientos tiene un ascensor a la cima con vista de Belém', fuente: 'wikivoyage:en:Lisbon/Belém' },
+      { dato: 'El Monumento a los Descubrimientos está en la ribera del Tajo y tiene un ascensor a la cima con vista de Belém', fuente: 'wikivoyage:en:Lisbon/Belém' },
       { dato: 'La Torre de Belém es una torre fortificada de comienzos del siglo XVI, lo último que veían los navegantes al partir', fuente: 'wikivoyage:en:Lisbon/Belém' },
     ],
     refs: ['Wikivoyage'],
@@ -80,7 +80,9 @@ export default [
     nombra: ['osm:w1270762940@0.489', 'b:li-comercio', 'osm:w189781497@0.022', 'osm:w96628628'],
     hechos: [
       { dato: 'La Plaza del Comercio mira al río y se conoce como Terreiro do Paço porque antes del terremoto de 1755 allí estaba el palacio', fuente: 'wikivoyage:en:Lisbon/Baixa' },
+      { dato: 'El Cais das Colunas es un muelle peatonal junto al agua, frente a la Plaza del Comercio', fuente: 'osm:w189781497' },
+      { dato: 'La Casa dos Bicos es un edificio histórico de Lisboa junto al Campo das Cebolas', fuente: 'wikidata:Q2700618' },
     ],
-    refs: ['Wikivoyage'],
+    refs: ['Wikivoyage', 'Wikidata'],
   },
 ];

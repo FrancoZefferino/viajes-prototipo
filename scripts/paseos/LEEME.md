@@ -415,7 +415,7 @@ archivo, su registro y su definición. Lo que sí se corre siempre:
 
 | Dónde | Qué | Cuándo |
 |---|---|---|
-| `paseos-datos.test.mjs` | `GENERADOS.size >= 44` (es un piso: no hace falta tocarlo al sumar) | — |
+| `paseos-datos.test.mjs` | `GENERADOS.size >= 61` (es un piso: no hace falta tocarlo al sumar) | — |
 | `paseos-datos.test.mjs` | `viejos.length === 29`, la lista de 5 ciudades, `DE_SIEMPRE`, `SIN_MANO`, el conteo `=== 43`, `MANUALES.londres.walks.length === 8` | Al revisar una ciudad de siempre |
 | `ids.test.mjs` | `MANO` (paseos escritos a mano por ciudad) | Al revisar una ciudad de siempre |
 | `registro.test.mjs` | `MAS` (lugares de más en ciudades de la v58.7) | Al sumar paseos a una ciudad de la base v58.7 |
@@ -705,11 +705,11 @@ Ninguna es necesaria para seguir sumando ciudades. Cada una se propone en un inf
 ## 14. Para retomar desde un hilo nuevo
 
 Esta sección alcanza para seguir el trabajo de paseos **sin la conversación anterior y sin el Proyecto de Claude**. Es una foto del
-21/12/2026 y se actualiza al cerrar cada tanda (14.6). Si algo de acá no coincide con el repositorio, manda el repositorio.
+22/12/2026 y se actualiza al cerrar cada tanda (14.6). Si algo de acá no coincide con el repositorio, manda el repositorio.
 
 ### 14.0 Cómo continuar (plan del 22/12/2026)
 
-**Publicado hasta la v58.36** (MapLibre 5.24.2, las reservas mandan, los paseos no pierden el final ni se estiran).
+**Publicado hasta la v58.37** (Madrid, Barcelona y Lisboa al generador).
 
 **Plan acordado con Franco el 22/12/2026** (cada versión, con regresión completa, claves, guarda y revisión independiente):
 
@@ -725,8 +725,6 @@ Esta sección alcanza para seguir el trabajo de paseos **sin la conversación an
 | v58.45 | Balcanes del Adriático |
 | v58.46 | Grecia, Rumania, Bulgaria y el resto de los Balcanes |
 | v58.47 | Auditoría nueva de todos los paseos con ChatGPT (la pide Franco) y correcciones juntas |
-
-Después: cuentas (v59) y afiliados y cobros (v60). Antes de las cuentas, revisar con Franco la verificación del correo del dueño del dominio en Hostinger.
 
 **Las correcciones de la auditoría anterior de ChatGPT se saltean** (decisión de Franco del 22/12/2026): no se corrigen una por una; van en la v58.47.
 
@@ -764,16 +762,15 @@ Liubliana (`liubliana`), Varsovia (`varsovia`),
 Helsinki (`helsinki`), Riga (`riga`), Gdansk (`gdansk`), Bucarest (`bucarest`),
 Vilna (`vilna`), Sarajevo (`sarajevo`), Kotor (`kotor`)
 
-Ninguna de las 19 tiene todavía definiciones publicadas ni fuentes bajadas. Franco decidió el 21/12/2026 seguir
-por países (Italia, España, Francia, Alemania, Suiza, Países Bajos, Bélgica y Portugal; ver 14.1); el resto de las 19 se reparte en otras tandas cuando él lo pida.
+Ninguna de las 19 tiene todavía definiciones publicadas. Franco aprobó el 22/12/2026 repartirlas entre la v58.40 y la
+v58.46 (tabla de 14.0); las fuentes se van bajando a `importador-datos`.
 
 **B · Las 5 ciudades «de siempre» que faltan: 29 paseos escritos a mano para revisar** con el procedimiento de 9.2 (mismos ids, misma cantidad, mismo
 orden): Londres 8, Berlín 6, Praga 5, Viena 5 y Múnich 5. Venecia (el caso del agua) se hizo en la v58.25 y Madrid, Barcelona y Lisboa en la v58.37. Según
 14.0, Berlín y Múnich van en la v58.38 y Praga, Viena y Londres en la v58.39. Londres es la ciudad de control de varias pruebas (8.3): al migrarla hay
 que cambiar esas pruebas a otra ciudad o a la forma nueva.
 
-**C · Las otras 89 ciudades sin paseos** (las que se sumaron al catálogo después de la v58.7). **No están en ningún plan acordado** (las de España, Francia, Alemania, Suiza, Países Bajos, Bélgica y Portugal, pedidas por Franco el 21/12/2026, se hicieron en las v58.26, v58.27, v58.28, v58.29, v58.30, v58.31 y v58.32: ver 14.1; de Alemania solo quedan las dos descartadas): no se empiezan sin que Franco lo
-pida. Por país:
+**C · Las otras 89 ciudades sin paseos** (las que se sumaron al catálogo después de la v58.7). **Desde el 22/12/2026 entran en el plan de 14.0**, salvo las dos de Alemania, que están descartadas (las de España, Francia, Alemania, Suiza, Países Bajos, Bélgica y Portugal, pedidas por Franco el 21/12/2026, se hicieron en las v58.26, v58.27, v58.28, v58.29, v58.30, v58.31 y v58.32: ver 14.1). Por país:
 
 - **Alemania (2):** fussen, garmisch (descartadas en la v58.28: 10, punto 5)
 - **Reino Unido (16):** oxford, glasgow, bath, manchester, liverpool, cambridge, belfast, york, brighton, canterbury, windsor,
@@ -869,8 +866,8 @@ El detalle está en la sección 10 y en 8.4. Las que más pesan al planificar:
    ```
 
    Tiene que decir «281 paseo(s) en 137 ciudad(es) · 132 con avisos · 0 descartado(s)», `IDENTICO` y 0 fallas. Si no, se frena y se avisa.
-6. **Preguntarle a Franco qué ciudades entran en la tanda** antes de bajar nada (salvo las de España, Francia, Alemania, Suiza, Países Bajos, Bélgica y Portugal, ya pedidas: 14.1).
-   No se empieza una ciudad por cuenta propia.
+6. **Confirmar con Franco antes de empezar una tanda.** Las ciudades de cada versión están en la tabla de 14.0; el OK para publicar no se hereda.
+   Lo que no está en esa tabla no se empieza por cuenta propia.
 7. Rama de trabajo nueva para la versión y, de ahí en más, la sección 9 (9.1 para una ciudad nueva, 9.2 para una de siempre).
 
 ### 14.6 Qué actualizar acá al cerrar cada tanda
