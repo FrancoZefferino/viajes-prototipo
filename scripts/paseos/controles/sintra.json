@@ -1,0 +1,547 @@
+{
+ "ciudad": "sintra",
+ "paseos": {
+  "w-sintra-estacion-palacio-nacional-regaleira": {
+   "anclas": [
+    {
+     "ref": "wd:Q801446",
+     "nombre": "Estación de Sintra",
+     "lat": 38.79922,
+     "lng": -9.38538,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w49867009@0.604",
+     "nombre": "Rua João de Deus",
+     "lat": 38.798521,
+     "lng": -9.386224,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w50464110@0.231",
+     "nombre": "Avenida Doutor Miguel Bombarda",
+     "lat": 38.798732,
+     "lng": -9.387449,
+     "distM": 3
+    },
+    {
+     "ref": "osm:w173080995@0.699",
+     "nombre": "Rua Guilherme Gomes Fernandes",
+     "lat": 38.798446,
+     "lng": -9.388746,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w37831395@0.548",
+     "nombre": "Calçada do Rio do Porto",
+     "lat": 38.797492,
+     "lng": -9.389475,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w60099543@0.942",
+     "nombre": "Escadinhas do Hospital",
+     "lat": 38.796903,
+     "lng": -9.389964,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w96516394@0.322",
+     "nombre": "Terreiro da Rainha Dona Amélia",
+     "lat": 38.797277,
+     "lng": -9.390266,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w169733101@0.5",
+     "nombre": "Rua das Padarias",
+     "lat": 38.796579,
+     "lng": -9.390506,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w96516358@0.534",
+     "nombre": "Rua Gil Vicente",
+     "lat": 38.796286,
+     "lng": -9.391887,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w169148286@0.435",
+     "nombre": "Rua Consiglieiri Pedroso",
+     "lat": 38.795994,
+     "lng": -9.392383,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w169148286@0.072",
+     "nombre": "Rua Consiglieiri Pedroso",
+     "lat": 38.795229,
+     "lng": -9.392903,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w169736522@0.2",
+     "nombre": "Rua Barbosa du Bocage",
+     "lat": 38.794581,
+     "lng": -9.393386,
+     "distM": 2.7
+    },
+    {
+     "ref": "osm:w169736522@0.497",
+     "nombre": "Rua Barbosa du Bocage",
+     "lat": 38.7951,
+     "lng": -9.394298,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w169736522@0.769",
+     "nombre": "Rua Barbosa du Bocage",
+     "lat": 38.795508,
+     "lng": -9.395182,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w60099540@0.5",
+     "nombre": "Largo da Quinta do Relógio",
+     "lat": 38.796135,
+     "lng": -9.395696,
+     "distM": 0.7
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "wd:Q801446",
+     "nombre": "Estación de Sintra",
+     "lat": 38.79922,
+     "lng": -9.38538,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q532399",
+     "nombre": "Palacio Nacional de Sintra",
+     "lat": 38.79778,
+     "lng": -9.39083,
+     "distM": 73.6
+    },
+    {
+     "ref": "osm:w169733101",
+     "nombre": "Rua das Padarias",
+     "lat": 38.796579,
+     "lng": -9.390506,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q2630165",
+     "nombre": "Palácio da Regaleira",
+     "lat": 38.79635,
+     "lng": -9.39603,
+     "distM": 37.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Lo más llamativo del exterior del Palácio Nacional son las dos altas chimeneas de cocina",
+     "fuente": "wikivoyage:es:Sintra"
+    },
+    {
+     "dato": "La mayoría del Palácio Nacional está cubierta de azulejos, tanto por dentro como en la fachada",
+     "fuente": "wikivoyage:es:Sintra"
+    },
+    {
+     "dato": "La Quinta da Regaleira tiene muchos símbolos masónicos y un Poço Iniciático que parece una torre al revés",
+     "fuente": "wikivoyage:es:Sintra"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.592,
+    "puntos": 39,
+    "resumen": 12,
+    "minutos": 50,
+    "retroceso": 0.019,
+    "extremosM": 958,
+    "anclas": [
+     {
+      "ref": "wd:Q801446",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "osm:w49867009@0.604",
+      "distM": 0,
+      "km": 0.146
+     },
+     {
+      "ref": "osm:w50464110@0.231",
+      "distM": 3,
+      "km": 0.255
+     },
+     {
+      "ref": "osm:w173080995@0.699",
+      "distM": 0.9,
+      "km": 0.418
+     },
+     {
+      "ref": "osm:w37831395@0.548",
+      "distM": 0.5,
+      "km": 0.592
+     },
+     {
+      "ref": "osm:w60099543@0.942",
+      "distM": 1.2,
+      "km": 0.683
+     },
+     {
+      "ref": "osm:w96516394@0.322",
+      "distM": 0.5,
+      "km": 0.8
+     },
+     {
+      "ref": "osm:w169733101@0.5",
+      "distM": 0.4,
+      "km": 0.911
+     },
+     {
+      "ref": "osm:w96516358@0.534",
+      "distM": 0.1,
+      "km": 1.05
+     },
+     {
+      "ref": "osm:w169148286@0.435",
+      "distM": 1.7,
+      "km": 1.135
+     },
+     {
+      "ref": "osm:w169148286@0.072",
+      "distM": 0,
+      "km": 1.236
+     },
+     {
+      "ref": "osm:w169736522@0.2",
+      "distM": 2.7,
+      "km": 1.321
+     },
+     {
+      "ref": "osm:w169736522@0.497",
+      "distM": 0.2,
+      "km": 1.419
+     },
+     {
+      "ref": "osm:w169736522@0.769",
+      "distM": 1.1,
+      "km": 1.509
+     },
+     {
+      "ref": "osm:w60099540@0.5",
+      "distM": 0.7,
+      "km": 1.592
+     }
+    ],
+    "sepMaxKm": 0.124,
+    "rodeo": 1.16,
+    "nombrados": [
+     {
+      "ref": "wd:Q801446",
+      "nombre": "Estación de Sintra",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q532399",
+      "nombre": "Palacio Nacional de Sintra",
+      "distM": 73.6
+     },
+     {
+      "ref": "osm:w169733101",
+      "nombre": "Rua das Padarias",
+      "distM": 0.4
+     },
+     {
+      "ref": "b:wd-Q2630165",
+      "nombre": "Palácio da Regaleira",
+      "distM": 37.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.02
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "619cf4927937055bcb1effd7cdacf327bf5a8063b49472798df0a92e9348602d",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-9.38538,38.79922;-9.386224,38.798521;-9.387449,38.798732;-9.388746,38.798446;-9.389475,38.797492;-9.389964,38.796903;-9.390266,38.797277;-9.390506,38.796579;-9.391887,38.796286;-9.392383,38.795994;-9.392903,38.795229;-9.393386,38.794581;-9.394298,38.7951;-9.395182,38.795508;-9.395696,38.796135?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T16:26:41.037Z",
+    "distanciaM": 1625
+   }
+  },
+  "w-sintra-palacio-nacional-castelo-dos-mouros": {
+   "anclas": [
+    {
+     "ref": "osm:w96516394@0.911",
+     "nombre": "Terreiro da Rainha Dona Amélia",
+     "lat": 38.797385,
+     "lng": -9.390757,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w50464096@0.5",
+     "nombre": "Rua da Ferraria",
+     "lat": 38.796086,
+     "lng": -9.389889,
+     "distM": 1.9
+    },
+    {
+     "ref": "osm:w169733099@0.5",
+     "nombre": "Rua Marechal Saldanha",
+     "lat": 38.795691,
+     "lng": -9.388341,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w30798922@0.4",
+     "nombre": "Calçada dos Clérigos",
+     "lat": 38.794816,
+     "lng": -9.386271,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w30798922@0.85",
+     "nombre": "Calçada dos Clérigos",
+     "lat": 38.794078,
+     "lng": -9.385336,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w1530987354@0.5",
+     "nombre": "Rampa do Castelo",
+     "lat": 38.793472,
+     "lng": -9.385621,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w170825493@0.618",
+     "nombre": "Caminho de Santa Maria",
+     "lat": 38.793672,
+     "lng": -9.386754,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w170825493@0.238",
+     "nombre": "Caminho de Santa Maria",
+     "lat": 38.794085,
+     "lng": -9.387344,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w169733105@0.778",
+     "nombre": "Caminho de Santa Maria",
+     "lat": 38.793446,
+     "lng": -9.387153,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w169733105@0.192",
+     "nombre": "Caminho de Santa Maria",
+     "lat": 38.792755,
+     "lng": -9.387008,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w169733107@0.504",
+     "nombre": "Caminho de Santa Maria",
+     "lat": 38.791261,
+     "lng": -9.388747,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w169733107@0.77",
+     "nombre": "Caminho de Santa Maria",
+     "lat": 38.791881,
+     "lng": -9.388495,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q532399",
+     "nombre": "Palacio Nacional de Sintra",
+     "lat": 38.79778,
+     "lng": -9.39083,
+     "distM": 43.5
+    },
+    {
+     "ref": "osm:w50464096",
+     "nombre": "Rua da Ferraria",
+     "lat": 38.796086,
+     "lng": -9.389889,
+     "distM": 1.9
+    },
+    {
+     "ref": "osm:w30798922",
+     "nombre": "Calçada dos Clérigos",
+     "lat": 38.79464,
+     "lng": -9.38608,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w1530987354",
+     "nombre": "Rampa do Castelo",
+     "lat": 38.793472,
+     "lng": -9.385621,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w169733107",
+     "nombre": "Caminho de Santa Maria",
+     "lat": 38.791252,
+     "lng": -9.388754,
+     "distM": 1
+    },
+    {
+     "ref": "osm:r10347729",
+     "nombre": "Castillo de los Moros",
+     "lat": 38.792435,
+     "lng": -9.38927,
+     "distM": 86.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Castelo dos Mouros lo crearon los nuevos gobernantes musulmanes de Al-Ándalus al fortificar una de las cimas de la sierra, y hoy quedan sus ruinas (\"The new rulers fortified one of the mountain tops, creating what is today called The Castle of the Moors\"; \"the remains of the Moorish Castle\")",
+     "fuente": "wikivoyage:en:Sintra"
+    },
+    {
+     "dato": "Dentro del Castelo dos Mouros no hay mucho que ver, pero las vistas son impresionantes",
+     "fuente": "wikivoyage:es:Sintra"
+    },
+    {
+     "dato": "El sendero al castillo está razonablemente bien señalizado, pero es mejor obtener un mapa",
+     "fuente": "wikivoyage:es:Sintra"
+    },
+    {
+     "dato": "Las murallas del Castelo dos Mouros son muy estrechas en algunos lugares y carecen de barandillas de seguridad",
+     "fuente": "wikivoyage:es:Sintra"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.529,
+    "puntos": 38,
+    "resumen": 12,
+    "minutos": 50,
+    "retroceso": 0,
+    "extremosM": 640,
+    "anclas": [
+     {
+      "ref": "osm:w96516394@0.911",
+      "distM": 0.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:w50464096@0.5",
+      "distM": 1.9,
+      "km": 0.21
+     },
+     {
+      "ref": "osm:w169733099@0.5",
+      "distM": 0.7,
+      "km": 0.352
+     },
+     {
+      "ref": "osm:w30798922@0.4",
+      "distM": 0.4,
+      "km": 0.566
+     },
+     {
+      "ref": "osm:w30798922@0.85",
+      "distM": 0,
+      "km": 0.682
+     },
+     {
+      "ref": "osm:w1530987354@0.5",
+      "distM": 0.3,
+      "km": 0.828
+     },
+     {
+      "ref": "osm:w170825493@0.618",
+      "distM": 0.1,
+      "km": 0.984
+     },
+     {
+      "ref": "osm:w170825493@0.238",
+      "distM": 1.1,
+      "km": 1.055
+     },
+     {
+      "ref": "osm:w169733105@0.778",
+      "distM": 0.3,
+      "km": 1.129
+     },
+     {
+      "ref": "osm:w169733105@0.192",
+      "distM": 0.7,
+      "km": 1.206
+     },
+     {
+      "ref": "osm:w169733107@0.504",
+      "distM": 0.2,
+      "km": 1.449
+     },
+     {
+      "ref": "osm:w169733107@0.77",
+      "distM": 0.3,
+      "km": 1.529
+     }
+    ],
+    "sepMaxKm": 0.224,
+    "rodeo": 1.292,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q532399",
+      "nombre": "Palacio Nacional de Sintra",
+      "distM": 43.5
+     },
+     {
+      "ref": "osm:w50464096",
+      "nombre": "Rua da Ferraria",
+      "distM": 1.9
+     },
+     {
+      "ref": "osm:w30798922",
+      "nombre": "Calçada dos Clérigos",
+      "distM": 0
+     },
+     {
+      "ref": "osm:w1530987354",
+      "nombre": "Rampa do Castelo",
+      "distM": 0.3
+     },
+     {
+      "ref": "osm:w169733107",
+      "nombre": "Caminho de Santa Maria",
+      "distM": 1
+     },
+     {
+      "ref": "osm:r10347729",
+      "nombre": "Castillo de los Moros",
+      "distM": 86.1
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-sintra-estacion-palacio-nacional-regaleira",
+      "parte": 0.141
+     }
+    ],
+    "rutaDif": 0.013
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "13a601b1f330ae63890c4316dab9c0fe5c1c56aff03fb7fe7cc64b39b1a93a91",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-9.390757,38.797385;-9.389889,38.796086;-9.388341,38.795691;-9.386271,38.794816;-9.385336,38.794078;-9.385621,38.793472;-9.386754,38.793672;-9.387344,38.794085;-9.387153,38.793446;-9.387008,38.792755;-9.388747,38.791261;-9.388495,38.791881?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T16:26:42.300Z",
+    "distanciaM": 1550.2
+   }
+  }
+ },
+ "descartados": {}
+}

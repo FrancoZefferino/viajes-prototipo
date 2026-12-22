@@ -1,0 +1,438 @@
+{
+ "ciudad": "cascais",
+ "paseos": {
+  "w-cascais-praca-5-de-outubro-boca-do-inferno": {
+   "anclas": [
+    {
+     "ref": "osm:w1297793011@0.374",
+     "nombre": "Praça 5 de Outubro",
+     "lat": 38.697096,
+     "lng": -9.420475,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w22874456@0.807",
+     "nombre": "Passeio Rainha Dona Maria Pia",
+     "lat": 38.695526,
+     "lng": -9.419381,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w24005210@0.789",
+     "nombre": "Avenida Dom Carlos I",
+     "lat": 38.694854,
+     "lng": -9.420022,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w147322661@0.5",
+     "nombre": "Avenida Rei Humberto II de Itália",
+     "lat": 38.693892,
+     "lng": -9.420638,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w147322659@0.5",
+     "nombre": "Avenida Rei Humberto II de Itália",
+     "lat": 38.692871,
+     "lng": -9.420806,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w23824625@0.5",
+     "nombre": "Avenida Rei Humberto II de Itália",
+     "lat": 38.691706,
+     "lng": -9.421468,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w1073244167@0.5",
+     "nombre": "Avenida Rei Humberto II de Itália",
+     "lat": 38.69032,
+     "lng": -9.424017,
+     "distM": 1.5
+    },
+    {
+     "ref": "osm:w23824628@0.8",
+     "nombre": "Avenida Rei Humberto II de Itália",
+     "lat": 38.690889,
+     "lng": -9.428878,
+     "distM": 2.7
+    },
+    {
+     "ref": "osm:w23824628@0.722",
+     "nombre": "Avenida Rei Humberto II de Itália",
+     "lat": 38.691262,
+     "lng": -9.429723,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:n2513790846",
+     "nombre": "(sin nombre: tourism=viewpoint)",
+     "lat": 38.690754,
+     "lng": -9.430965,
+     "distM": 0.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w147322664",
+     "nombre": "Praça 5 de Outubro",
+     "lat": 38.697039,
+     "lng": -9.420566,
+     "distM": 3.8
+    },
+    {
+     "ref": "b:wd-Q17390148",
+     "nombre": "Ciudadela de Cascais",
+     "lat": 38.69392,
+     "lng": -9.41948,
+     "distM": 97.2
+    },
+    {
+     "ref": "osm:w23824625",
+     "nombre": "Avenida Rei Humberto II de Itália",
+     "lat": 38.691706,
+     "lng": -9.421468,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q10344066",
+     "nombre": "Palacio de los Condes de Castro Guimarães",
+     "lat": 38.6921,
+     "lng": -9.42168,
+     "distM": 43.9
+    },
+    {
+     "ref": "b:wd-osmw556173472",
+     "nombre": "Casa de Santa Maria",
+     "lat": 38.6911,
+     "lng": -9.42136,
+     "distM": 48.5
+    },
+    {
+     "ref": "b:wd-osmw1452983198",
+     "nombre": "Boca do Inferno",
+     "lat": 38.69112,
+     "lng": -9.43085,
+     "distM": 31.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Cascais está dominada por la bahía y por el imponente fuerte de la Cidadela",
+     "fuente": "wikivoyage:en:Cascais"
+    },
+    {
+     "dato": "La Casa de Santa Maria es una casa de estilo mediterráneo proyectada por el arquitecto portugués Raul Lino",
+     "fuente": "wikivoyage:en:Cascais"
+    },
+    {
+     "dato": "En la Boca do Inferno, cuando el mar está agitado, golpea la roca con un estruendo y levanta una espectacular nube de gotas",
+     "fuente": "wikivoyage:en:Cascais"
+    },
+    {
+     "dato": "El Palácio dos Condes de Castro Guimarães está abierto al público y exhibe su propia gran colección privada, con más de veinticinco mil libros",
+     "fuente": "wikivoyage:en:Cascais"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.764,
+    "puntos": 44,
+    "resumen": 12,
+    "minutos": 45,
+    "retroceso": 0,
+    "extremosM": 1151,
+    "anclas": [
+     {
+      "ref": "osm:w1297793011@0.374",
+      "distM": 0.1,
+      "km": 0.001
+     },
+     {
+      "ref": "osm:w22874456@0.807",
+      "distM": 0.2,
+      "km": 0.21
+     },
+     {
+      "ref": "osm:w24005210@0.789",
+      "distM": 0.7,
+      "km": 0.319
+     },
+     {
+      "ref": "osm:w147322661@0.5",
+      "distM": 0.8,
+      "km": 0.49
+     },
+     {
+      "ref": "osm:w147322659@0.5",
+      "distM": 1.1,
+      "km": 0.607
+     },
+     {
+      "ref": "osm:w23824625@0.5",
+      "distM": 0,
+      "km": 0.752
+     },
+     {
+      "ref": "osm:w1073244167@0.5",
+      "distM": 1.5,
+      "km": 1.062
+     },
+     {
+      "ref": "osm:w23824628@0.8",
+      "distM": 2.7,
+      "km": 1.52
+     },
+     {
+      "ref": "osm:w23824628@0.722",
+      "distM": 0.3,
+      "km": 1.603
+     },
+     {
+      "ref": "osm:n2513790846",
+      "distM": 0.6,
+      "km": 1.764
+     }
+    ],
+    "sepMaxKm": 0.427,
+    "rodeo": 1.151,
+    "nombrados": [
+     {
+      "ref": "osm:w147322664",
+      "nombre": "Praça 5 de Outubro",
+      "distM": 3.8
+     },
+     {
+      "ref": "b:wd-Q17390148",
+      "nombre": "Ciudadela de Cascais",
+      "distM": 97.2
+     },
+     {
+      "ref": "osm:w23824625",
+      "nombre": "Avenida Rei Humberto II de Itália",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q10344066",
+      "nombre": "Palacio de los Condes de Castro Guimarães",
+      "distM": 43.9
+     },
+     {
+      "ref": "b:wd-osmw556173472",
+      "nombre": "Casa de Santa Maria",
+      "distM": 48.5
+     },
+     {
+      "ref": "b:wd-osmw1452983198",
+      "nombre": "Boca do Inferno",
+      "distM": 31.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.019
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "91c0cacc9e3e59abd2a47ec1accce183092ac734a61735df604866bb2da7cdb5",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-9.420475,38.697096;-9.419381,38.695526;-9.420022,38.694854;-9.420638,38.693892;-9.420806,38.692871;-9.421468,38.691706;-9.424017,38.69032;-9.428878,38.690889;-9.429723,38.691262;-9.430965,38.690754?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T16:26:43.567Z",
+    "distanciaM": 1797.6
+   }
+  },
+  "w-cascais-praia-da-rainha-paredao-sao-pedro": {
+   "anclas": [
+    {
+     "ref": "osm:w147322697@0.983",
+     "nombre": "Largo da Praia da Rainha",
+     "lat": 38.699469,
+     "lng": -9.417527,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w545544484@0.129",
+     "nombre": "Paredão",
+     "lat": 38.700703,
+     "lng": -9.416396,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w545544484@0.431",
+     "nombre": "Paredão",
+     "lat": 38.701065,
+     "lng": -9.413932,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w545544484@0.807",
+     "nombre": "Paredão",
+     "lat": 38.701733,
+     "lng": -9.411323,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w1138379604@0.47",
+     "nombre": "Paredão",
+     "lat": 38.703733,
+     "lng": -9.405074,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w495845273@0.5",
+     "nombre": "Paredão",
+     "lat": 38.703017,
+     "lng": -9.39961,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w495845276@0.654",
+     "nombre": "Paredão",
+     "lat": 38.702159,
+     "lng": -9.394565,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w495845276@0.835",
+     "nombre": "Paredão",
+     "lat": 38.701998,
+     "lng": -9.393435,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w147322697",
+     "nombre": "Largo da Praia da Rainha",
+     "lat": 38.699462,
+     "lng": -9.417912,
+     "distM": 33.2
+    },
+    {
+     "ref": "b:wd-osmw545625565",
+     "nombre": "Palácio dos Duques de Loulé",
+     "lat": 38.69977,
+     "lng": -9.41709,
+     "distM": 38.3
+    },
+    {
+     "ref": "osm:w495845273",
+     "nombre": "Paredão",
+     "lat": 38.703017,
+     "lng": -9.39961,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w1454544680",
+     "nombre": "Pontão do Tamariz",
+     "lat": 38.70221,
+     "lng": -9.397883,
+     "distM": 24.4
+    },
+    {
+     "ref": "b:wd-osmw183133732",
+     "nombre": "Forte de São Pedro",
+     "lat": 38.70224,
+     "lng": -9.39325,
+     "distM": 31.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Entre Cascais y Estoril se puede caminar por la explanada frente a la playa, entre muchos bares y restaurantes de playa",
+     "fuente": "wikivoyage:en:Cascais"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.429,
+    "puntos": 43,
+    "resumen": 12,
+    "minutos": 65,
+    "retroceso": 0,
+    "extremosM": 2112,
+    "anclas": [
+     {
+      "ref": "osm:w147322697@0.983",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w545544484@0.129",
+      "distM": 0.3,
+      "km": 0.209
+     },
+     {
+      "ref": "osm:w545544484@0.431",
+      "distM": 0.6,
+      "km": 0.447
+     },
+     {
+      "ref": "osm:w545544484@0.807",
+      "distM": 0.4,
+      "km": 0.745
+     },
+     {
+      "ref": "osm:w1138379604@0.47",
+      "distM": 1.2,
+      "km": 1.356
+     },
+     {
+      "ref": "osm:w495845273@0.5",
+      "distM": 0.4,
+      "km": 1.85
+     },
+     {
+      "ref": "osm:w495845276@0.654",
+      "distM": 0.1,
+      "km": 2.329
+     },
+     {
+      "ref": "osm:w495845276@0.835",
+      "distM": 0.5,
+      "km": 2.429
+     }
+    ],
+    "sepMaxKm": 0.586,
+    "rodeo": 1.253,
+    "nombrados": [
+     {
+      "ref": "osm:w147322697",
+      "nombre": "Largo da Praia da Rainha",
+      "distM": 33.2
+     },
+     {
+      "ref": "b:wd-osmw545625565",
+      "nombre": "Palácio dos Duques de Loulé",
+      "distM": 38.3
+     },
+     {
+      "ref": "osm:w495845273",
+      "nombre": "Paredão",
+      "distM": 0.4
+     },
+     {
+      "ref": "osm:w1454544680",
+      "nombre": "Pontão do Tamariz",
+      "distM": 24.4
+     },
+     {
+      "ref": "b:wd-osmw183133732",
+      "nombre": "Forte de São Pedro",
+      "distM": 31.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.008
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "21167901b553a2872a5296e4ee4bed2db5080bebbf65a68314271ab0b39b887b",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-9.417527,38.699469;-9.416396,38.700703;-9.413932,38.701065;-9.411323,38.701733;-9.405074,38.703733;-9.39961,38.703017;-9.394565,38.702159;-9.393435,38.701998?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T16:26:44.831Z",
+    "distanciaM": 2448.1
+   }
+  }
+ },
+ "descartados": {}
+}

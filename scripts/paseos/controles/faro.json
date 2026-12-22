@@ -1,0 +1,210 @@
+{
+ "ciudad": "faro",
+ "paseos": {
+  "w-faro-porta-nova-igreja-carmo": {
+   "anclas": [
+    {
+     "ref": "osm:w122996122@1",
+     "nombre": "Rua da Porta Nova",
+     "lat": 37.012614,
+     "lng": -7.935605,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w182976319@0.894",
+     "nombre": "Largo da Sé",
+     "lat": 37.013609,
+     "lng": -7.93478,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w93610222@0.453",
+     "nombre": "Arco da Vila",
+     "lat": 37.014661,
+     "lng": -7.934846,
+     "distM": 2.8
+    },
+    {
+     "ref": "osm:w927364788@0.307",
+     "nombre": "Jardim Manuel Bívar",
+     "lat": 37.015451,
+     "lng": -7.935083,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w122996123@0.5",
+     "nombre": "Rua Ivens",
+     "lat": 37.016621,
+     "lng": -7.934084,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w93542629@0.368",
+     "nombre": "Largo de São Pedro",
+     "lat": 37.018546,
+     "lng": -7.934782,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w182993687@0.603",
+     "nombre": "Largo do Carmo",
+     "lat": 37.02036,
+     "lng": -7.93503,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:n446488261",
+     "nombre": "Porta Nova",
+     "lat": 37.012602,
+     "lng": -7.935628,
+     "distM": 2.6
+    },
+    {
+     "ref": "b:wd-Q648397",
+     "nombre": "Catedral de Faro",
+     "lat": 37.01333,
+     "lng": -7.93472,
+     "distM": 31
+    },
+    {
+     "ref": "b:wd-Q11906389",
+     "nombre": "Arco da Vila",
+     "lat": 37.01466,
+     "lng": -7.93485,
+     "distM": 3.2
+    },
+    {
+     "ref": "osm:w182775845",
+     "nombre": "Jardim Manuel Bívar",
+     "lat": 37.015419,
+     "lng": -7.935091,
+     "distM": 2.1
+    },
+    {
+     "ref": "osm:w182995375",
+     "nombre": "Igreja Matriz de São Pedro",
+     "lat": 37.018692,
+     "lng": -7.934596,
+     "distM": 21.3
+    },
+    {
+     "ref": "osm:w295463814",
+     "nombre": "Igreja do Carmo",
+     "lat": 37.0202315,
+     "lng": -7.9347077,
+     "distM": 26.5
+    },
+    {
+     "ref": "b:wd-Q38857497",
+     "nombre": "Capela dos Ossos",
+     "lat": 37.02037,
+     "lng": -7.93481,
+     "distM": 19.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Capela dos Ossos está dentro de la Igreja do Carmo y está hecha casi por completo con huesos tomados de un antiguo cementerio de monjes (artículo, Bone Chapel: «Capela dos Ossos (inside Igreja do Carmo)»; «almost completely made of bones taken from a former monk graveyard»)",
+     "fuente": "wikivoyage:en:Faro"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.076,
+    "puntos": 26,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 858,
+    "anclas": [
+     {
+      "ref": "osm:w122996122@1",
+      "distM": 0.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:w182976319@0.894",
+      "distM": 0.3,
+      "km": 0.154
+     },
+     {
+      "ref": "osm:w93610222@0.453",
+      "distM": 2.8,
+      "km": 0.277
+     },
+     {
+      "ref": "osm:w927364788@0.307",
+      "distM": 0.6,
+      "km": 0.378
+     },
+     {
+      "ref": "osm:w122996123@0.5",
+      "distM": 1.2,
+      "km": 0.559
+     },
+     {
+      "ref": "osm:w93542629@0.368",
+      "distM": 0.4,
+      "km": 0.827
+     },
+     {
+      "ref": "osm:w182993687@0.603",
+      "distM": 0,
+      "km": 1.076
+     }
+    ],
+    "sepMaxKm": 0.222,
+    "rodeo": 1.236,
+    "nombrados": [
+     {
+      "ref": "osm:n446488261",
+      "nombre": "Porta Nova",
+      "distM": 2.6
+     },
+     {
+      "ref": "b:wd-Q648397",
+      "nombre": "Catedral de Faro",
+      "distM": 31
+     },
+     {
+      "ref": "b:wd-Q11906389",
+      "nombre": "Arco da Vila",
+      "distM": 3.2
+     },
+     {
+      "ref": "osm:w182775845",
+      "nombre": "Jardim Manuel Bívar",
+      "distM": 2.1
+     },
+     {
+      "ref": "osm:w182995375",
+      "nombre": "Igreja Matriz de São Pedro",
+      "distM": 21.3
+     },
+     {
+      "ref": "osm:w295463814",
+      "nombre": "Igreja do Carmo",
+      "distM": 26.5
+     },
+     {
+      "ref": "b:wd-Q38857497",
+      "nombre": "Capela dos Ossos",
+      "distM": 19.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.02
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "484cade53467031fdd21bc8327962b23b5eb37e6f10f8e92e108bb029a5d868c",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-7.935605,37.012614;-7.93478,37.013609;-7.934846,37.014661;-7.935083,37.015451;-7.934084,37.016621;-7.934782,37.018546;-7.93503,37.02036?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T16:26:39.765Z",
+    "distanciaM": 1098
+   }
+  }
+ },
+ "descartados": {}
+}

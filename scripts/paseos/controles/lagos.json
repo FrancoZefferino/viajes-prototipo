@@ -1,0 +1,410 @@
+{
+ "ciudad": "lagos",
+ "paseos": {
+  "w-lagos-capela-ossos-forte-bandeira": {
+   "anclas": [
+    {
+     "ref": "osm:w64182659@0.38",
+     "nombre": "Rua Doutor Faria e Silva",
+     "lat": 37.103797,
+     "lng": -8.673489,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w61952227@0",
+     "nombre": "Rua Afonso d'Almeida",
+     "lat": 37.102698,
+     "lng": -8.672722,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w466391797@0.5",
+     "nombre": "Rua da Barroca",
+     "lat": 37.101989,
+     "lng": -8.671793,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w466341522@0.171",
+     "nombre": "Rua da Senhora da Graça",
+     "lat": 37.100649,
+     "lng": -8.671138,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w93264430@0",
+     "nombre": "Rua Henrique Correira da Silva",
+     "lat": 37.099641,
+     "lng": -8.671487,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1517324537@1",
+     "nombre": "Rua General Alberto da Silveira",
+     "lat": 37.098497,
+     "lng": -8.670486,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:n851554517",
+     "nombre": "Arco/Porta de São Gonçalo",
+     "lat": 37.099214,
+     "lng": -8.669402,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w93107066@0.349",
+     "nombre": "Cais da Solaria",
+     "lat": 37.099007,
+     "lng": -8.668624,
+     "distM": 0.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w1564511525",
+     "nombre": "Capela dos Ossos de Lagos",
+     "lat": 37.10392,
+     "lng": -8.673547,
+     "distM": 14.2
+    },
+    {
+     "ref": "osm:n3087567321",
+     "nombre": "Mercado Municipal",
+     "lat": 37.104052,
+     "lng": -8.673031,
+     "distM": 26
+    },
+    {
+     "ref": "osm:w1512595018",
+     "nombre": "Praça Gil Eannes",
+     "lat": 37.102834,
+     "lng": -8.672849,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w96585011",
+     "nombre": "Antigo Mercado dos Escravos",
+     "lat": 37.10062,
+     "lng": -8.671213,
+     "distM": 7.4
+    },
+    {
+     "ref": "b:wd-Q5994200",
+     "nombre": "Igreja de Santo António",
+     "lat": 37.09961,
+     "lng": -8.67139,
+     "distM": 5.8
+    },
+    {
+     "ref": "b:wd-osmn4230513320",
+     "nombre": "Museu de Lagos Doutor José Formosinho",
+     "lat": 37.09949,
+     "lng": -8.67131,
+     "distM": 4.8
+    },
+    {
+     "ref": "osm:n851554517",
+     "nombre": "Arco/Porta de São Gonçalo",
+     "lat": 37.099214,
+     "lng": -8.669402,
+     "distM": 1.1
+    },
+    {
+     "ref": "b:wd-Q10283735",
+     "nombre": "Forte da Ponta da Bandeira",
+     "lat": 37.09902,
+     "lng": -8.6683,
+     "distM": 29.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Forte da Ponta da Bandeira es una antigua fortificación costera que controlaba la entrada del puerto de Lagos (artículo: «Coastal fortification to control the entrance to the port»; «The old fortress at the port entrance»)",
+     "fuente": "wikivoyage:en:Lagos (Portugal)"
+    },
+    {
+     "dato": "La Capela dos Ossos de Lagos es una pequeña capilla de huesos, una de varias del Algarve (otras en Faro y Alcantarilha) (artículo, Bone Chapel (Capela dos Ossos): «There is a small bone chapel on the side of this church, and one of several in the Algarve region (others at Faro and Alcantarilha)»)",
+     "fuente": "wikivoyage:en:Lagos (Portugal)"
+    },
+    {
+     "dato": "El Antigo Mercado dos Escravos, en la Rua da Senhora da Graça, tiene un pequeño museo sobre la esclavitud (artículo, Mercado de Escravos, R. da Sra. da Graça 26: «A tiny museum of slavery inside a historical building»)",
+     "fuente": "wikivoyage:en:Lagos (Portugal)"
+    },
+    {
+     "dato": "La puerta de São Gonçalo es una puerta de la ciudad",
+     "fuente": "osm:n851554517"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.047,
+    "puntos": 21,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 683,
+    "anclas": [
+     {
+      "ref": "osm:w64182659@0.38",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w61952227@0",
+      "distM": 0.3,
+      "km": 0.184
+     },
+     {
+      "ref": "osm:w466391797@0.5",
+      "distM": 0.8,
+      "km": 0.317
+     },
+     {
+      "ref": "osm:w466341522@0.171",
+      "distM": 0,
+      "km": 0.494
+     },
+     {
+      "ref": "osm:w93264430@0",
+      "distM": 0.1,
+      "km": 0.651
+     },
+     {
+      "ref": "osm:w1517324537@1",
+      "distM": 0.5,
+      "km": 0.806
+     },
+     {
+      "ref": "osm:n851554517",
+      "distM": 1.1,
+      "km": 0.931
+     },
+     {
+      "ref": "osm:w93107066@0.349",
+      "distM": 0.6,
+      "km": 1.047
+     }
+    ],
+    "sepMaxKm": 0.159,
+    "rodeo": 1.229,
+    "nombrados": [
+     {
+      "ref": "osm:w1564511525",
+      "nombre": "Capela dos Ossos de Lagos",
+      "distM": 14.2
+     },
+     {
+      "ref": "osm:n3087567321",
+      "nombre": "Mercado Municipal",
+      "distM": 26
+     },
+     {
+      "ref": "osm:w1512595018",
+      "nombre": "Praça Gil Eannes",
+      "distM": 0
+     },
+     {
+      "ref": "osm:w96585011",
+      "nombre": "Antigo Mercado dos Escravos",
+      "distM": 7.4
+     },
+     {
+      "ref": "b:wd-Q5994200",
+      "nombre": "Igreja de Santo António",
+      "distM": 5.8
+     },
+     {
+      "ref": "b:wd-osmn4230513320",
+      "nombre": "Museu de Lagos Doutor José Formosinho",
+      "distM": 4.8
+     },
+     {
+      "ref": "osm:n851554517",
+      "nombre": "Arco/Porta de São Gonçalo",
+      "distM": 1.1
+     },
+     {
+      "ref": "b:wd-Q10283735",
+      "nombre": "Forte da Ponta da Bandeira",
+      "distM": 29.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "4e3e852aec3a19a064deb68f30f4cb7fe33b176d7b6dc9749abc77a08e5fd326",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-8.673489,37.103797;-8.672722,37.102698;-8.671793,37.101989;-8.671138,37.100649;-8.671487,37.099641;-8.670486,37.098497;-8.669402,37.099214;-8.668624,37.099007?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T16:26:37.218Z",
+    "distanciaM": 1057.2
+   }
+  },
+  "w-lagos-praia-dona-ana-ponta-piedade": {
+   "anclas": [
+    {
+     "ref": "osm:w29344042@0.901",
+     "nombre": "Alameda Doutor Juíz Armando Soares Ribeiro",
+     "lat": 37.091294,
+     "lng": -8.669748,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w1265782434@0",
+     "nombre": "Alameda Doutor Juíz Armando Soares Ribeiro",
+     "lat": 37.090686,
+     "lng": -8.672323,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1305100575@0.5",
+     "nombre": "Estrada da Ponta da Piedade",
+     "lat": 37.088646,
+     "lng": -8.671426,
+     "distM": 3.1
+    },
+    {
+     "ref": "osm:w1495637283@0.5",
+     "nombre": "Estrada da Ponta da Piedade",
+     "lat": 37.085582,
+     "lng": -8.670819,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w815947690@1",
+     "nombre": "Estrada da Ponta da Piedade",
+     "lat": 37.080891,
+     "lng": -8.669523,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:n790970296",
+     "nombre": "Miradouro da Ponta da Piedade",
+     "lat": 37.079786,
+     "lng": -8.668753,
+     "distM": 0.8
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:n1904336139",
+     "nombre": "Praia Dona Ana",
+     "lat": 37.091328,
+     "lng": -8.669499,
+     "distM": 22.7
+    },
+    {
+     "ref": "osm:w94834690",
+     "nombre": "Farol de Ponta da Piedade",
+     "lat": 37.0806186,
+     "lng": -8.6694211,
+     "distM": 27.8
+    },
+    {
+     "ref": "osm:n790970296",
+     "nombre": "Miradouro da Ponta da Piedade",
+     "lat": 37.079786,
+     "lng": -8.668753,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w815947690",
+     "nombre": "Estrada da Ponta da Piedade",
+     "lat": 37.080981,
+     "lng": -8.669538,
+     "distM": 1.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Lagos está dominada por acantilados de piedra caliza y arenisca (artículo: «dominated by up to 50 metre high limestone and sandstone cliffs»)",
+     "fuente": "wikivoyage:en:Lagos (Portugal)"
+    },
+    {
+     "dato": "La Ponta da Piedade es un lugar con un faro (artículo: «Ponta da Piedade is a beautiful spot with a nice lighthouse»)",
+     "fuente": "wikivoyage:en:Lagos (Portugal)"
+    },
+    {
+     "dato": "Hay varios paseos bonitos, aunque quizá peligrosos, por lo alto de los acantilados (artículo: «a number of beautiful, although perhaps dangerous, walks along the top of the cliffs»)",
+     "fuente": "wikivoyage:en:Lagos (Portugal)"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.58,
+    "puntos": 23,
+    "resumen": 11,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1275,
+    "anclas": [
+     {
+      "ref": "osm:w29344042@0.901",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1265782434@0",
+      "distM": 0.1,
+      "km": 0.258
+     },
+     {
+      "ref": "osm:w1305100575@0.5",
+      "distM": 3.1,
+      "km": 0.506
+     },
+     {
+      "ref": "osm:w1495637283@0.5",
+      "distM": 0.6,
+      "km": 0.858
+     },
+     {
+      "ref": "osm:w815947690@1",
+      "distM": 0.2,
+      "km": 1.39
+     },
+     {
+      "ref": "osm:n790970296",
+      "distM": 0.8,
+      "km": 1.58
+     }
+    ],
+    "sepMaxKm": 0.531,
+    "rodeo": 1.26,
+    "nombrados": [
+     {
+      "ref": "osm:n1904336139",
+      "nombre": "Praia Dona Ana",
+      "distM": 22.7
+     },
+     {
+      "ref": "osm:w94834690",
+      "nombre": "Farol de Ponta da Piedade",
+      "distM": 27.8
+     },
+     {
+      "ref": "osm:n790970296",
+      "nombre": "Miradouro da Ponta da Piedade",
+      "distM": 0.8
+     },
+     {
+      "ref": "osm:w815947690",
+      "nombre": "Estrada da Ponta da Piedade",
+      "distM": 1.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.008
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "097b985b7dd624e4c0658a97697c0f3be35a620aa78de17d71b3294f0652d62d",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-8.669748,37.091294;-8.672323,37.090686;-8.671426,37.088646;-8.670819,37.085582;-8.669523,37.080891;-8.668753,37.079786?overview=full&geometries=geojson",
+    "cuando": "2026-12-21T16:26:38.490Z",
+    "distanciaM": 1592.6
+   }
+  }
+ },
+ "descartados": {}
+}
