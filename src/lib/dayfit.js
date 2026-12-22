@@ -263,27 +263,30 @@ export function repairDays(o = {}) {
     if (!lateMin(d, target)) return;
     const from = [d - 1, d].filter(k => inDays.has(k) && J[k].date === J[d].date);
     const before = { entries: S.assign.map(e => [e, { ...e }]), moved: log.moved.length, swapped: log.swapped.length, removed: log.removed.length };
-    const h0 = look(d).h, para = BY_ID[target].name, tried = new Set();
+    // se mira desde la primera jornada que se puede tocar: nada de lo que se haga puede dejar otra visita fuera de horario ni atrasar otra reserva
+    const measure = () => { const h = look(from[0]).h, min = lateMin(d, target); return { min, n: h.n, others: h.tarde - min }; };
+    const m0 = measure(), safe = m => m.n <= m0.n && m.others <= m0.others, para = BY_ID[target].name, tried = new Set();
     for (let step = 0; step < 8 && lateMin(d, target); step++) {
       const now = lateMin(d, target), list = [];
       for (const e of from.flatMap(k => entriesOf(k).filter(x => repairable(x, k)))) {
         if (e.id === target || tried.has(e)) continue;
         if (!spend()) break;
         const i = S.assign.indexOf(e); S.assign.splice(i, 1);
-        let min, n; try { min = lateMin(d, target); n = look(d).h.n; } finally { S.assign.splice(i, 0, e); }
-        if (min < now && n <= h0.n) list.push({ e, min });   // sacarla no puede dejar otra visita fuera de su horario
+        let m; try { m = measure(); } finally { S.assign.splice(i, 0, e); }
+        if (m.min < now && safe(m)) list.push({ e, min: m.min });
       }
       list.sort((a, b) => (must.has(a.e.id) - must.has(b.e.id)) || ((a.min > 0) - (b.min > 0)) || (rank(b.e.id) - rank(a.e.id)) || (a.min - b.min));
       if (!list.length) break;
       const arrives = () => !lateMin(d, target);
       // primero las que solas alcanzan; recién si ninguna se puede tocar, las que solo recortan minutos
-      const act = l => l.some(c => relocate(c.e, c.e.day, para)) || l.some(c => swap(c.e, c.e.day, para, arrives)) || l.some(c => drop(c.e, c.e.day, para));
+      // si se acabaron los cálculos no se saca nada: no se llegó a probar otro día
+      const act = l => l.some(c => relocate(c.e, c.e.day, para)) || l.some(c => swap(c.e, c.e.day, para, arrives)) || (!log.stopped && l.some(c => drop(c.e, c.e.day, para)));
       const ok = act(list.filter(c => !c.min)) || act(list.filter(c => c.min));
       if (!ok) { list.forEach(c => tried.add(c.e)); if (log.stopped) break; }
     }
     changed();
-    const h = look(d).h;
-    if (!lateMin(d, target) && h.n <= h0.n) return;
+    const m = measure();
+    if (!m.min && safe(m)) return;
     S.assign = before.entries.map(([e, copy]) => { for (const k of Object.keys(e)) if (!(k in copy)) delete e[k]; return Object.assign(e, copy); });
     log.moved.length = before.moved; log.swapped.length = before.swapped; log.removed.length = before.removed;
     changed();

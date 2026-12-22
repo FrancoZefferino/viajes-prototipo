@@ -126,7 +126,9 @@ mk('sy-must', 40.4170, -3.7040, '09:00', '10:00', 20); mk('sy-opc', 40.4171, -3.
 S.tickets = [{ placeId: 'sy-reserva', date: '2027-03-01', time: '09:45', qty: 1, price: 0 }];
 S.assign = [entry('sy-must', 0), entry('sy-opc', 0), entry('sy-reserva', 0)];
 t(lates().length === 1, 'control: se llega tarde', lates());
+const igual = JSON.stringify(S.assign);
 r = repairDays({ days: [0], made: S.assign.filter(a => a.id !== 'sy-reserva'), must: ['sy-must'] });
+t(JSON.stringify(S.assign) === igual, 'lo que se probó y no alcanzó se deshace: el itinerario queda idéntico', S.assign);
 t(!r.removed.length || !lates().length, 'no queda «saqué X para llegar» junto con «no llegás»', [r.removed, lates()]);
 t(!(r.notes.some(n => /para llegar a tiempo/.test(n)) && r.notes.some(n => /llegarías/.test(n))), 'los avisos no se contradicen', r.notes);
 
@@ -154,6 +156,15 @@ trip.syncTrip(); D.setCityData('annecy');
   const antes = steps().filter(x => x.lateClose).length;
   r = repairDays({ days: [0], made: S.assign.filter(a => a.id !== museo.id) });
   t(!lates().length && steps().filter(x => x.lateClose).length <= antes, 'se llega a tiempo sin dejar otra visita fuera de su horario', [lates(), r.removed.map(x => x.name)]);
+}
+
+// 14) si se acaba el tope de cálculos, no se saca nada sin haber probado otro día (revisión, ronda 2)
+for (let tope = 1; tope <= 6; tope++) {
+  mias = caso('2027-03-02'); const igual = JSON.stringify(S.assign);
+  r = repairDays({ days: [0, 1], made: mias, maxEval: tope });
+  if (r.removed.length) { t(false, 'con el tope en ' + tope + ' no se saca una visita que entraba otro día', r.removed); break; }
+  if (lates().length && JSON.stringify(S.assign) !== igual) { t(false, 'con el tope en ' + tope + ' lo que quedó a medias se deshace', S.assign); break; }
+  if (tope === 6) t(true, 'con topes de 1 a 6 cálculos nunca se saca una visita que entraba otro día');
 }
 
 clean();
