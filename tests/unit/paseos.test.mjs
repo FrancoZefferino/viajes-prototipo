@@ -50,7 +50,8 @@ for (const c of CITIES.filter(c => c.ready)) {
 }
 t(grupos >= 80, `58.1: (control) se revisaron ${grupos} grupos de lugares pegados al arranque o al final de un paseo (≥ 80)`, grupos);
 t(malos.length === 0, `58.1: en todos esos grupos el orden es el recorrido más corto (${malos.length} fuera de orden)`, malos.slice(0, 6));
-t(mejoraMax > 0.9, `58.1: el caso más enredado antes (${mejorEn}) ahorra más de 900 m frente al orden «de más lejos a más cerca»`, mejoraMax.toFixed(3));
+// v58.36: con el tope de desvío hay menos visitas dentro de cada paseo y el caso más enredado ahorra 874 m (antes, más de 900)
+t(mejoraMax > 0.8, `58.1: el caso más enredado antes (${mejorEn}) ahorra más de 800 m frente al orden «de más lejos a más cerca»`, mejoraMax.toFixed(3));
 
 // ---- casos puntuales de París
 // Hasta la v58.21 el caso era «Le Marais» con su recorrido dibujado a mano: 7 lugares pegados al arranque, 1,87 km en vez de 2,90 km.
@@ -84,8 +85,9 @@ const medio = ch.slice(iT).filter(id => !isTour(id));
 t(Array.isArray(ch) && ch.every(id => BY_ID[id]), '58.1: todos los elementos de la cadena existen', ch);
 t(new Set(ch).size === ch.length, '58.1: ningún lugar aparece dos veces en la cadena', ch);
 const todos = new Set([marais.id, ...cerca.map(p => p.id)]);
-const enCadena = ch.map(id => (isTour(id) ? (BY_ID[id].parent || id) : id));
-t([...todos].every(id => enCadena.includes(id)), '58.1: no se pierde ningún lugar al reordenar', [...todos].filter(id => !enCadena.includes(id)));
+// v58.36: la visita que pasaría el tope de desvío queda en un bloque aparte, así que se buscan en todos los bloques
+const enBloques = opt.makeBlocks([...todos], {}).flat().map(id => (isTour(id) ? (BY_ID[id].parent || id) : id));
+t([...todos].every(id => enBloques.includes(id)), '58.1: no se pierde ningún lugar al reordenar', [...todos].filter(id => !enBloques.includes(id)));
 t(medio.length >= 0, '58.1: (control) lo que queda en el camino del paseo mantiene su orden por recorrido', medio.length);
 
 done();

@@ -334,7 +334,8 @@ Qué hacer ante cada falla (siempre en la definición, nunca en `LIMITES`):
 - «Comparten camino» (`autoplan.js`): un lugar a 600 m o menos del `path` de un paseo (250 m en Venecia) conviene el mismo día; dos
   paseos cuyo `path` se pega en 40 % o más (puntos a 250 m), también.
 - `makeBlocks` (`optimizer.js`): los lugares a 600 m del `path` (250 m en Venecia) se visitan durante el paseo, **solo** si son
-  monumento, museo, parque, tienda o restaurante (`ONWAY_CATS`) y no tienen hora fija. El paseo se parte en **tramos**
+  monumento, museo, parque, tienda o restaurante (`ONWAY_CATS`) y no tienen hora fija, y desde la v58.36 solo mientras lo caminado de más entre el
+  primer tramo y el último no pase de 600 m o la mitad del largo del paseo (`DETOUR_KM`, `DETOUR_SHARE`; primero las más pegadas al trazado). El paseo se parte en **tramos**
   (`<id>#<km desde>-<km hasta>`, con 2 decimales, medidos sobre el resumen, mínimo 150 m; desde la v58.35, un final más corto que eso se suma al último tramo para que el paseo se recorra entero) con las paradas en el medio; cada tramo
   lleva su parte proporcional de km y minutos. Cada bloque tiene su alternativa **en sentido inverso** (`<id>~inv`; sus tramos son
   `<id>~inv#<desde>-<hasta>`, con los km medidos sobre el resumen invertido) y el motor elige la que conviene.
@@ -700,6 +701,29 @@ Ninguna es necesaria para seguir sumando ciudades. Cada una se propone en un inf
 
 Esta sección alcanza para seguir el trabajo de paseos **sin la conversación anterior y sin el Proyecto de Claude**. Es una foto del
 21/12/2026 y se actualiza al cerrar cada tanda (14.6). Si algo de acá no coincide con el repositorio, manda el repositorio.
+
+### 14.0 Cómo continuar (al 22/12/2026, v58.36)
+
+Publicado en este orden: v58.33 (MapLibre 5.24.2), v58.34 (las reservas mandan), v58.35 (los paseos ya no pierden el final) y
+v58.36 (las visitas en el camino no estiran un paseo más de 600 m o la mitad de su largo). Ninguna cambió paseos ni datos.
+
+Pendiente, en este orden (pedido de Franco):
+
+1. **Correcciones de la auditoría de ChatGPT sobre los paseos** (el PDF no está en el repositorio: pedírselo si hace falta):
+   - textos: consejo de Montjuïc («en sentido inverso… el teleférico baja al puerto»), la afirmación del mercado de pulgas del
+     Tiergarten (Berlín), «los domingos varios museos cuestan 1 €» en el Kunstareal (Múnich), el título del paseo de la Residenz de
+     Múnich (Odeonsplatz o Marienplatz) y el consejo de Atenas «donde termina el paseo», que falla si se invierte;
+   - Bachalpsee (`w-grindelwald-first-bachalpsee`): sigue en la lista, pero fuera del armado automático;
+   - Oporto: el museo duplicado (Cadeia da Relação, Q9672205, y Centro Portugués de Fotografía, Q18484034): dejar de ofrecer una
+     entrada sin borrar el id;
+   - pasar los 46 paseos escritos a mano al generador (9.2): mismos ids, cantidad y orden; sin paseos nuevos, sin circuitos y sin
+     horarios ni precios en los textos.
+   Si alguna de estas pide tocar el motor, se pregunta antes: «es motor, ¿corregimos igual?».
+2. **Paseos a pie de todo Gran Bretaña** (con Edimburgo y Belfast): oxford, glasgow, bath, manchester, liverpool, cambridge,
+   belfast, york, brighton, canterbury, windsor, stratford, cardiff, inverness, standrews, stirling y edimburgo. Londres entra en los 46.
+3. Para afinar más adelante (no pedido): el tope de desvío elige por cercanía al trazado, no por importancia del lugar.
+
+El OK para publicar se pide de nuevo en cada hilo (regla 1 de `CLAUDE.md`). Lo de abajo es la foto anterior, del 21/12/2026.
 
 ### 14.1 Dónde estamos
 

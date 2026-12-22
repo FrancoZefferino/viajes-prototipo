@@ -13,7 +13,7 @@
 //   zigzag: dos recorridos que tardan parecido pero uno va y vuelve, o usa
 //   metro de más, no empatan.
 // - Una caminata recomendada se puede hacer en los dos sentidos, y los lugares que
-//   quedan a menos de 600 m de su trazado se visitan DURANTE la caminata (la caminata
+//   quedan a menos de 600 m de su trazado se visitan DURANTE la caminata, con un tope de desvío (la caminata
 //   se parte en tramos): así no se camina de ida y vuelta por la misma calle.
 // - Una hora indicada fija ese lugar a esa hora y el día se acomoda alrededor.
 // - "No antes de las…" (lo pone el armado automático cuando completa un día desde una hora):
@@ -244,6 +244,9 @@ const ONWAY_WATER_KM = 0.25; // en Venecia, menos: 600 m en línea recta suele s
 const onwayKm = W => (getCity(W.city || 'paris').transit || {}).water ? ONWAY_WATER_KM : ONWAY_KM;
 const MIN_SEG_KM = 0.15;     // no se crean tramos más cortos que esto
 const ONWAY_CATS = ['monumento', 'museo', 'parque', 'tienda', 'restaurante'];
+// Las visitas en el camino no estiran el paseo sin límite (v58.36): entre el primer tramo y el último pueden sumar como mucho
+// 600 m, o la mitad del largo del paseo si eso es más (en línea recta). Las que no entran se hacen antes o después, como cualquier lugar.
+const DETOUR_KM = 0.6, DETOUR_SHARE = 0.5;
 
 // La misma caminata en sentido inverso (un "ítem virtual" que se registra una sola vez)
 const lenCache = new Map();
@@ -290,6 +293,42 @@ function tidyGroup(ids, P, before) {
   walk([], ids, 0);
   tidyCache.set(key, best);
   return best;
+}
+// Cuánto se camina de más entre el primer tramo y el último con estas paradas (ordenadas a lo largo del paseo): parte igual que chainFor
+function detourKm(W, stops) {
+  const L = lenOf(W), runs = [];
+  let cursor = 0;
+  for (const s of stops) {
+    if (s.t - cursor >= MIN_SEG_KM) { cursor = s.t; runs.push({ at: cursor, ids: [] }); }
+    else if (!runs.length) runs.push({ at: 0, ids: [] });
+    runs[runs.length - 1].ids.push(s.id);
+  }
+  const end = L - cursor >= MIN_SEG_KM ? L : cursor;   // si después del último corte no queda tramo, lo de ese corte va al final del paseo
+  let km = 0;
+  for (const r of runs) {
+    if (r.at <= 0 || r.at >= end) continue;            // lo pegado a una punta se visita antes o después: no estira el paseo
+    const [lat, lng] = subPath(W.path, r.at, r.at + 1e-4)[0];
+    let prev = { lat, lng, island: W.island };
+    for (const id of r.ids) { km += hopKm(prev, BY_ID[id]); prev = BY_ID[id]; }
+    km += hopKm(prev, { lat, lng, island: W.island });
+  }
+  return km;
+}
+// De los lugares cercanos a un paseo, cuáles se visitan en el camino sin pasar el tope, en los dos sentidos: primero los más pegados al trazado
+const onwayCache = new Map();
+function withinDetour(W, near) {
+  // la ubicación va en la clave: un lugar propio que se mueve conserva su id
+  const key = `${W.id}|${near.map(s => `${s.id}@${BY_ID[s.id].lat},${BY_ID[s.id].lng}`).join(';')}`, hit = onwayCache.get(key);
+  if (hit) return hit;
+  const L = lenOf(W), max = Math.max(DETOUR_KM, L * DETOUR_SHARE), rev = revWalk(W);
+  let kept = [];
+  for (const s of near.slice().sort((a, b) => a.dist - b.dist || a.t - b.t)) {
+    const cand = [...kept, s].sort((a, b) => a.t - b.t);
+    if (detourKm(W, cand) <= max && detourKm(rev, cand.map(x => ({ id: x.id, t: L - x.t })).reverse()) <= max) kept = cand;
+  }
+  if (onwayCache.size > 2000) onwayCache.clear();
+  onwayCache.set(key, kept);
+  return kept;
 }
 // Cadena de una caminata con sus paradas: [tramo, parada, tramo, parada, tramo]
 function chainFor(W, stops) {
@@ -349,10 +388,10 @@ export function makeBlocks(ids, ctx = {}) {
         if (islandOf(it) !== islandOf(BY_ID[w])) continue;     // Venecia: lo que está en otra isla no queda "en el camino" (hay agua en el medio)
         if (pr.dist <= onwayKm(BY_ID[w]) && (!best || pr.dist < best.pr.dist)) best = { w, pr };
       }
-      if (best) near.get(best.w).push({ id, t: best.pr.t });
+      if (best) near.get(best.w).push({ id, t: best.pr.t, dist: best.pr.dist });
     }
     for (const w of walks) {
-      const W = BY_ID[w], L = lenOf(W), stops = near.get(w).sort((a, b) => a.t - b.t);
+      const W = BY_ID[w], L = lenOf(W), stops = withinDetour(W, near.get(w).sort((a, b) => a.t - b.t));
       const fwd = chainFor(W, stops);
       fwd.alt = chainFor(revWalk(W), stops.map(s => ({ id: s.id, t: L - s.t })).reverse());
       blocks.push(fwd); used.add(w); stops.forEach(s => used.add(s.id));
