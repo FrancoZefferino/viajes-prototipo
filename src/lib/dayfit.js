@@ -270,8 +270,8 @@ export function repairDays(o = {}) {
         if (e.id === target || tried.has(e)) continue;
         if (!spend()) break;
         const i = S.assign.indexOf(e); S.assign.splice(i, 1);
-        let min; try { min = lateMin(d, target); } finally { S.assign.splice(i, 0, e); }
-        if (min < now) list.push({ e, min });
+        let min, n; try { min = lateMin(d, target); n = look(d).h.n; } finally { S.assign.splice(i, 0, e); }
+        if (min < now && n <= h0.n) list.push({ e, min });   // sacarla no puede dejar otra visita fuera de su horario
       }
       list.sort((a, b) => (must.has(a.e.id) - must.has(b.e.id)) || ((a.min > 0) - (b.min > 0)) || (rank(b.e.id) - rank(a.e.id)) || (a.min - b.min));
       if (!list.length) break;

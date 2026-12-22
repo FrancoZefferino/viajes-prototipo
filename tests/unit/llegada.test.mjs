@@ -139,5 +139,22 @@ t(lates().length === 1, 'control: se llega tarde', lates());
 r = repairDays({ days: [0, 1], made: S.assign.filter(a => a.id !== 'sy-reserva') });
 t(!lates().length && dayOf('sy-poco') === 0 && r.moved.length + r.removed.length + r.swapped.length === 1, 'se toca solo la que resuelve', [lates(), r.moved, r.removed]);
 
+// 13) si sacar una deja otra visita fuera de su horario, se prueba con la otra (caso real de Annecy, con los lugares del catálogo)
+reset('2027-03-01');
+S.trip = { city: 'annecy', days: 0, start: '2027-03-01', legs: [{ id: 'LA', city: 'annecy', start: '2027-03-01', end: '2027-03-01', hotel: null }] };
+trip.syncTrip(); D.setCityData('annecy');
+{
+  const { getCity } = await import('../../src/data/cities.js'), c = getCity('annecy').center;
+  S.trip.legs[0].hotel = { lat: c[1] + 0.02, lng: c[0] + 0.02, label: 'h' };
+  const museo = D.cityItems('annecy').find(i => i.name.startsWith('Musée d\'art contemporain'));
+  const ids = ['wd-Q2887157', 'wd-Q1083336', 'wd-osmn4891589832', 'wd-osmn12157595234', 'w-annecy-catedral-palais-isle-amours-paquier'];
+  S.tickets = [{ placeId: museo.id, date: '2027-03-01', time: '15:00', qty: 1, price: 0 }];
+  S.assign = [...ids, museo.id].map(id => entry(id, 0));
+  t(lates().length === 1, 'control: Annecy, se llega tarde al museo', lates());
+  const antes = steps().filter(x => x.lateClose).length;
+  r = repairDays({ days: [0], made: S.assign.filter(a => a.id !== museo.id) });
+  t(!lates().length && steps().filter(x => x.lateClose).length <= antes, 'se llega a tiempo sin dejar otra visita fuera de su horario', [lates(), r.removed.map(x => x.name)]);
+}
+
 clean();
 done();
