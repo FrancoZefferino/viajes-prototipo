@@ -2,9 +2,8 @@
 // Berlín — lugares, excursiones y caminatas. Horarios, cierres y precios APROXIMADOS (en €): verificar antes de lanzar.
 // ids con prefijo "be-".
 // =====================================================================
-import { kinds, walk, ALL } from './make.js';
+import { kinds, ALL } from './make.js';
 const { mon, mus, par, shop, eat, exc } = kinds('be-');
-const w = walk('be-');
 
 export const PLACES = [
   // ---------------- MONUMENTOS ----------------
@@ -113,29 +112,4 @@ export const PLACES = [
     'El viaje en tren es de unas dos horas: salí temprano.', { access: { min: 120, label: 'tren' } }),
 ];
 
-export const WALKS = [
-  w('linden', 'Unter den Linden: de Brandeburgo a la Isla de los Museos', 'Unter_den_Linden', 1.6, 40,
-    'El gran bulevar de Berlín: la Puerta de Brandeburgo, la Bebelplatz, la Ópera y el museo de historia, hasta la catedral.',
-    'En la Bebelplatz mirá por el vidrio del piso: es el memorial de la quema de libros.',
-    [[52.5163, 13.3777], [52.5167, 13.3810], [52.5172, 13.3860], [52.5175, 13.3900], [52.5178, 13.3940], [52.5180, 13.3969], [52.5191, 13.4010]]),
-  w('muro', 'El Muro: de Checkpoint Charlie a Potsdamer Platz', 'Berlin_Wall', 1.2, 35,
-    'Siguiendo la línea de adoquines que marca dónde estaba el Muro, pasando por la Topografía del Terror.',
-    'Buscá la doble fila de adoquines en el piso: marca el recorrido del Muro por toda la ciudad.',
-    [[52.5075, 13.3904], [52.5070, 13.3870], [52.5066, 13.3837], [52.5075, 13.3800], [52.5096, 13.3760]]),
-  w('eastside', 'East Side Gallery y el puente Oberbaum', 'East_Side_Gallery', 1.5, 40,
-    'A lo largo del Muro pintado junto al río Spree, hasta el puente de ladrillo rojo que une Friedrichshain y Kreuzberg.',
-    'Cruzá el puente y seguí a Kreuzberg para comer.',
-    [[52.5080, 13.4340], [52.5065, 13.4370], [52.5050, 13.4397], [52.5035, 13.4430], [52.5020, 13.4458]]),
-  w('mitte', 'Mitte: de Alexanderplatz a la Isla de los Museos', 'Mitte', 1.5, 40,
-    'La torre de TV, la iglesia de Santa María, los patios Hackesche Höfe y la orilla del río.',
-    'Los patios de Hackesche Höfe son ideales para un café.',
-    [[52.5219, 13.4132], [52.5208, 13.4094], [52.5215, 13.4060], [52.5243, 13.4022], [52.5225, 13.3995], [52.5200, 13.3978]]),
-  w('tiergarten', 'Tiergarten: de Brandeburgo a la Columna de la Victoria', 'Berlin_Victory_Column', 1.9, 45,
-    'Por la avenida 17 de Junio, a través del gran parque, hasta la columna dorada.',
-    'Los domingos hay mercado de pulgas al final, junto a la estación Tiergarten.',
-    [[52.5163, 13.3777], [52.5155, 13.3720], [52.5150, 13.3650], [52.5145, 13.3580], [52.5145, 13.3501]]),
-  w('gendarmen', 'Del Reichstag al Gendarmenmarkt', 'Gendarmenmarkt', 1.4, 35,
-    'Del parlamento a la Puerta de Brandeburgo, el Memorial del Holocausto y la plaza más linda de Berlín.',
-    'Hacela a la tarde y terminá con un café en la plaza.',
-    [[52.5186, 13.3762], [52.5163, 13.3777], [52.5139, 13.3787], [52.5135, 13.3850], [52.5137, 13.3926]]),
-];
+// Los 6 paseos a pie (w-be-linden … w-be-gendarmen) son generados desde la v58.38: src/data/paseos/berlin.js

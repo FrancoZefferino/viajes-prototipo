@@ -76,5 +76,5 @@ t(/Podés cambiarlo cuando quieras desde Ajustes → Cuenta → Preferencias de 
 t(!/cuando quieras desde tu perfil, en la «F»/.test(main), '58.15: …y ya no dice «desde tu perfil, en la «F»» (sin cuenta la «F» abre el ingreso)');
 
 // ---------- la versión ----------
-t(/APP_VERSION = '58\.37'/.test(read('src/version.js')), '58.37: la versión del código es 58.37');   // se actualiza con cada versión (como en la 58.14 a la 58.35)
+t(/APP_VERSION = '58\.38'/.test(read('src/version.js')), '58.38: la versión del código es 58.38');   // se actualiza con cada versión (como en la 58.14 a la 58.35)
 done();
