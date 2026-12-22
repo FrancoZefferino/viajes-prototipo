@@ -200,7 +200,7 @@ export function repairDays(o = {}) {
     }
     return false;
   }
-  // 2) cambiarla por otro lugar parecido (mismo tipo) que sí entra
+  // 2) cambiarla por otro lugar parecido (mismo tipo) que sí entra; para llegar a una hora, solo si con ese cambio se llega (si no, se cambiaría una tras otra por unos minutos)
   function swap(e, d, para) {
     if (must.has(e.id) || !o.spare) return false;
     const it = BY_ID[e.id], list = o.spare[it.cat];
@@ -211,7 +211,7 @@ export function repairDays(o = {}) {
       if (!spend()) return false;
       e.id = s.id; if (s.outside) e.outside = true; else delete e.outside;
       const r = look(d);
-      if (!fails(s.id, r.ev.sim) && (r.h.n < b.h.n || r.h.tarde < b.h.tarde) && r.h.n <= b.h.n && r.h.tarde <= b.h.tarde && r.h.over <= b.h.over && r.h.late <= b.h.late) {
+      if (!fails(s.id, r.ev.sim) && (r.h.n < b.h.n || (b.h.tarde > 0 && !r.h.tarde)) && r.h.n <= b.h.n && r.h.tarde <= b.h.tarde && r.h.over <= b.h.over && r.h.late <= b.h.late) {
         changed(); log.swapped.push({ out: old.id, outName: it.name, in: s.id, inName: BY_ID[s.id].name, day: d, para }); return true;
       }
       e.id = old.id; if (old.had) e.outside = old.outside; else delete e.outside;
