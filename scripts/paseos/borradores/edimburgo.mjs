@@ -41,11 +41,11 @@ export default [
     anclas: ['osm:w308626441@0', 'osm:w5057838@0.747', 'osm:w45212493@0.495', 'osm:n6784156165'],
     desde: 'Dean Village', hasta: 'Real Jardín Botánico',
     desc: 'Entre Dean Village y el Real Jardín Botánico, por el sendero del Water of Leith: el antiguo caserío en el fondo del valle, el puente Dean de Telford y el barrio de Stockbridge.',
-    tip: 'El Dean Bridge fue la última gran obra del ingeniero Thomas Telford y se aprecia mejor desde abajo, en el sendero, que desde la calle.',
+    tip: 'El Dean Bridge es una de las últimas grandes obras del ingeniero Thomas Telford y se aprecia mejor desde abajo, en el sendero, que desde la calle.',
     nombra: ['osm:w308626441@0', 'osm:w5057838@0.747', 'wd:Q5246025', 'osm:w45212493@0.495', 'wd:Q1807521'],
     hechos: [
       { dato: 'Dean Village es un caserío en el valle del Water of Leith y el punto de acceso principal a ese tramo del sendero', fuente: 'wikivoyage:en:Edinburgh/New Town' },
-      { dato: 'El Dean Bridge fue el último gran proyecto de Telford y se ve mejor desde abajo, desde Dean Village', fuente: 'wikivoyage:en:Edinburgh/New Town' },
+      { dato: 'El Dean Bridge fue uno de los últimos grandes proyectos de Telford y se ve mejor desde abajo, desde Dean Village', fuente: 'wikivoyage:en:Edinburgh/New Town' },
     ],
     refs: ['Wikivoyage'],
   },

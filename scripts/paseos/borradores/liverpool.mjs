@@ -41,11 +41,10 @@ export default [
     anclas: ['osm:w5098632@0.826', 'osm:w218386504@1', 'osm:w1530498110@0'],
     desde: 'Walker Art Gallery', hasta: 'Ayuntamiento de Liverpool',
     desc: 'Entre la Walker Art Gallery y el ayuntamiento, por los edificios neoclásicos del barrio de St George: el World Museum, St George\'s Hall y las calles del centro financiero.',
-    tip: 'St George\'s Hall, de estilo grecorromano, lo levantaron comerciantes adinerados para la gente de la ciudad; la Walker Art Gallery abrió en 1871.',
+    tip: "St George's Hall, de estilo grecorromano, está considerado uno de los mejores edificios neoclásicos de Europa occidental.",
     nombra: ['b:wd-Q1536471', 'b:wd-Q980795', 'wd:Q1073341', 'b:wd-Q1855296'],
     hechos: [
-      { dato: 'St George\'s Hall es un enorme edificio de estilo grecorromano construido por comerciantes adinerados para la gente de la ciudad', fuente: 'wikivoyage:en:Liverpool' },
-      { dato: 'La Walker Art Gallery es un edificio neoclásico abierto en 1871', fuente: 'wikivoyage:en:Liverpool' },
+      { dato: 'St George\'s Hall es un enorme edificio de estilo grecorromano considerado uno de los mejores edificios neoclásicos de Europa occidental', fuente: 'wikivoyage:en:Liverpool' },
     ],
     refs: ['Wikivoyage'],
   },

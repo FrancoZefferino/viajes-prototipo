@@ -44,10 +44,10 @@ export default [
     anclas: ['osm:w1095863635@0', 'osm:w12085049@0.022', 'osm:w222709052@1'],
     desde: 'Museo Riverside', hasta: 'Centro de Ciencias',
     desc: 'Entre el Museo Riverside y el Centro de Ciencias de Glasgow, por la orilla del río Clyde: el velero Glenlee, los edificios del recinto de eventos y un puente peatonal sobre el río.',
-    tip: 'El Glenlee, junto al museo Riverside, es un velero de carga de tres mástiles de 1896; en 1990 iban a desguazarlo en Ferrol y lo remolcaron a Glasgow.',
+    tip: 'El Glenlee, junto al museo Riverside, es un velero de carga de 1896 que fue buque escuela en España; cuando iban a desguazarlo, lo remolcaron a Glasgow.',
     nombra: ['b:wd-Q7338547', 'osm:w170350466', 'b:wd-Q1807508'],
     hechos: [
-      { dato: 'El Glenlee es un velero de carga de tres mástiles construido en 1896; estaba amarrado en Ferrol y en 1990, a punto de desguazarse, lo remolcaron a Glasgow', fuente: 'wikivoyage:en:Glasgow' },
+      { dato: 'El Glenlee es un velero de carga de tres mástiles construido en 1896; fue buque escuela en España y, a punto de desguazarse, lo remolcaron a Glasgow', fuente: 'wikivoyage:en:Glasgow' },
     ],
     refs: ['Wikivoyage'],
   },
