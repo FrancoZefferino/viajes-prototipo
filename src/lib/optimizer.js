@@ -301,6 +301,7 @@ function chainFor(W, stops) {
     raw.push({ id: s.id });
   }
   if (L - cursor >= MIN_SEG_KM) raw.push({ seg: [cursor, L] });
+  else { const last = [...raw].reverse().find(r => r.seg); if (last) last.seg[1] = L; }   // un final de menos de 150 m no se pierde: va con el último tramo
   // lo que está pegado al principio de la caminata va justo antes de ella, y lo pegado al final, justo después
   // (los otros lugares cercanos a esa punta se hacen antes o después, por el recorrido más corto: ver tidyGroup)
   const P0 = W.path[0], P1 = W.path[W.path.length - 1];
