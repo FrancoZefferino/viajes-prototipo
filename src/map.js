@@ -232,7 +232,7 @@ function addLayers() {
   map.addSource('lines', { type: 'geojson', data: EMPTY });
   map.on('styleimagemissing', e => {
     if (!e.id.startsWith('chev-') || map.hasImage(e.id)) return;
-    if (!map.hasImage(e.id)) map.addImage(e.id, chevron(e.id === 'chev-w' ? null : '#' + e.id.slice(5)), { pixelRatio: 4 });
+    map.addImage(e.id, chevron(e.id === 'chev-w' ? null : '#' + e.id.slice(5)), { pixelRatio: 4 });
   });
   const round = { 'line-join': 'round', 'line-cap': 'round' };
   const color = ['get', 'color'];

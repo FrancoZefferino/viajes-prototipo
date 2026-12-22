@@ -107,7 +107,7 @@ with sync_playwright() as p:
     try:
         pg, errs = abrir(b)
         pg.evaluate("App.tab('map')"); pg.wait_for_function("() => App._drawnLines() && App._drawnLines().length > 0")
-        pg.evaluate("async () => { const c = document.querySelector('.maplibregl-canvas'); const x = (c.getContext('webgl2') || c.getContext('webgl')).getExtension('WEBGL_lose_context'); const una = e => new Promise(r => c.addEventListener(e, r, { once: true })); for (let i = 0; i < 2; i++) { const p = una('webglcontextlost'); x.loseContext(); await p; const v = una('webglcontextrestored'); x.restoreContext(); await v; } }")
+        pg.evaluate("async () => { const c = document.querySelector('.maplibregl-canvas'); const x = (c.getContext('webgl2') || c.getContext('webgl')).getExtension('WEBGL_lose_context'); const una = e => new Promise((r, no) => { c.addEventListener(e, r, { once: true }); setTimeout(() => no(new Error('no llegó ' + e + ' en la vuelta ' + window.__v)), 8000); }); for (let i = 0; i < 2; i++) { window.__v = i; const p = una('webglcontextlost'); x.loseContext(); await p; await new Promise(r => setTimeout(r, 50)); const v = una('webglcontextrestored'); x.restoreContext(); await v; } }")
         pg.wait_for_timeout(2500)
         ids = pg.evaluate(LINEAS)
         chk(ids and 'w-r-centro' in ids, 'E · dos pérdidas seguidas: el mapa se rearma', ids)
