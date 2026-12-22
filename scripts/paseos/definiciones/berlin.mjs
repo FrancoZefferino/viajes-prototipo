@@ -47,7 +47,7 @@ export default [
     tip: 'El puente Oberbaum une Friedrichshain con Kreuzberg, y en los alrededores hay varios bares.',
     nombra: ['osm:w819029011@1', 'b:be-eastside', 'b:wd-Q695082'],
     hechos: [
-      { dato: 'La East Side Gallery es el tramo más largo del Muro que sigue en pie; la pintaron artistas en 1991 y se restauró en 2009, sobre la Mühlenstraße, junto al Spree', fuente: 'wikivoyage:en:Berlin/East Central' },
+      { dato: 'La East Side Gallery es el tramo más largo del Muro que sigue en pie; la pintaron artistas y se restauró en 2009, sobre la Mühlenstraße, junto al Spree', fuente: 'wikivoyage:en:Berlin/East Central' },
       { dato: 'El puente Oberbaum une Friedrichshain y Kreuzberg y es un símbolo de la reunificación', fuente: 'wikivoyage:en:Berlin/East Central' },
       { dato: 'Alrededor del puente Oberbaum hay varios bares', fuente: 'wikivoyage:es:Berlín' },
     ],
