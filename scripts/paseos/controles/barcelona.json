@@ -1,0 +1,1079 @@
+{
+ "ciudad": "barcelona",
+ "paseos": {
+  "w-b-gotico": {
+   "anclas": [
+    {
+     "ref": "osm:w126307087@0.661",
+     "nombre": "Plaça de Catalunya",
+     "lat": 41.38609,
+     "lng": 2.170621,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w245839653@0.338",
+     "nombre": "Pla de la Seu",
+     "lat": 41.384162,
+     "lng": 2.176026,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w336830670@0.564",
+     "nombre": "Carrer del Bisbe",
+     "lat": 41.38328,
+     "lng": 2.17644,
+     "distM": 1.9
+    },
+    {
+     "ref": "osm:w1360091549@0.399",
+     "nombre": "Plaça de Sant Jaume",
+     "lat": 41.38263,
+     "lng": 2.177058,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w4743458@0.009",
+     "nombre": "Carrer de Ferran",
+     "lat": 41.381649,
+     "lng": 2.175831,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:b-reial",
+     "nombre": "Plaça Reial",
+     "lat": 41.3802,
+     "lng": 2.1753,
+     "distM": 4.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w126307087@0.661",
+     "nombre": "Plaça de Catalunya",
+     "lat": 41.38609,
+     "lng": 2.170621,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w201797772@0.771",
+     "nombre": "Avinguda del Portal de l'Àngel",
+     "lat": 41.385585,
+     "lng": 2.172939,
+     "distM": 9.8
+    },
+    {
+     "ref": "b:b-catedral",
+     "nombre": "Catedral de Barcelona",
+     "lat": 41.3839,
+     "lng": 2.1763,
+     "distM": 36.2
+    },
+    {
+     "ref": "osm:w643140494",
+     "nombre": "Puento del Obispo",
+     "lat": 41.383276,
+     "lng": 2.176443,
+     "distM": 2.1
+    },
+    {
+     "ref": "osm:w1360091549@0.399",
+     "nombre": "Plaça de Sant Jaume",
+     "lat": 41.38263,
+     "lng": 2.177058,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:b-reial",
+     "nombre": "Plaça Reial",
+     "lat": 41.3802,
+     "lng": 2.1753,
+     "distM": 4.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Portal de l'Àngel es una amplia calle peatonal con muchas tiendas",
+     "fuente": "wikivoyage:en:Ciutat Vella"
+    },
+    {
+     "dato": "La catedral de Santa Eulalia es la principal iglesia gótica de Barcelona",
+     "fuente": "wikivoyage:en:Ciutat Vella"
+    },
+    {
+     "dato": "La plaza de Sant Jaume es el centro político de la ciudad desde época romana",
+     "fuente": "wikivoyage:en:Ciutat Vella"
+    },
+    {
+     "dato": "La Plaça Reial tiene dos farolas diseñadas por Gaudí en 1879, decoradas con símbolos como el de Mercurio",
+     "fuente": "wikivoyage:es:Barcelona"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.286,
+    "puntos": 17,
+    "resumen": 11,
+    "minutos": 35,
+    "retroceso": 0.008,
+    "extremosM": 761,
+    "anclas": [
+     {
+      "ref": "osm:w126307087@0.661",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w245839653@0.338",
+      "distM": 0,
+      "km": 0.656
+     },
+     {
+      "ref": "osm:w336830670@0.564",
+      "distM": 1.9,
+      "km": 0.797
+     },
+     {
+      "ref": "osm:w1360091549@0.399",
+      "distM": 0.2,
+      "km": 0.905
+     },
+     {
+      "ref": "osm:w4743458@0.009",
+      "distM": 0.1,
+      "km": 1.054
+     },
+     {
+      "ref": "b:b-reial",
+      "distM": 4.1,
+      "km": 1.286
+     }
+    ],
+    "sepMaxKm": 0.499,
+    "rodeo": 1.391,
+    "nombrados": [
+     {
+      "ref": "osm:w126307087@0.661",
+      "nombre": "Plaça de Catalunya",
+      "distM": 0.1
+     },
+     {
+      "ref": "osm:w201797772@0.771",
+      "nombre": "Avinguda del Portal de l'Àngel",
+      "distM": 9.8
+     },
+     {
+      "ref": "b:b-catedral",
+      "nombre": "Catedral de Barcelona",
+      "distM": 36.2
+     },
+     {
+      "ref": "osm:w643140494",
+      "nombre": "Puento del Obispo",
+      "distM": 2.1
+     },
+     {
+      "ref": "osm:w1360091549@0.399",
+      "nombre": "Plaça de Sant Jaume",
+      "distM": 0.2
+     },
+     {
+      "ref": "b:b-reial",
+      "nombre": "Plaça Reial",
+      "distM": 4.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.005
+   },
+   "avisos": [
+    "rodeo: entre «Plaça de Catalunya» y «Pla de la Seu» el recorrido mide 1,31 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Carrer de Ferran» y «Plaça Reial» el recorrido mide 1,39 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "35f3b9d43e73f365be5ba10a1a79768f25af2b0218ac3568ded3e3f718d01d5f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/2.170621,41.38609;2.176026,41.384162;2.17644,41.38328;2.177058,41.38263;2.175831,41.381649;2.1753,41.3802?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T20:11:33.544Z",
+    "distanciaM": 1293
+   }
+  },
+  "w-b-rambla": {
+   "anclas": [
+    {
+     "ref": "osm:w126307087@0.661",
+     "nombre": "Plaça de Catalunya",
+     "lat": 41.38609,
+     "lng": 2.170621,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w920602948@0.867",
+     "nombre": "la Rambla",
+     "lat": 41.385608,
+     "lng": 2.170224,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w126334640@0.62",
+     "nombre": "la Rambla",
+     "lat": 41.381798,
+     "lng": 2.172495,
+     "distM": 1.8
+    },
+    {
+     "ref": "osm:w886807543@0.635",
+     "nombre": "la Rambla",
+     "lat": 41.380411,
+     "lng": 2.173722,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w239117583@0.075",
+     "nombre": "la Rambla",
+     "lat": 41.37781,
+     "lng": 2.176228,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w1117840327@1",
+     "nombre": "Rambla de Santa Mònica",
+     "lat": 41.376001,
+     "lng": 2.177421,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w126307087@0.661",
+     "nombre": "Plaça de Catalunya",
+     "lat": 41.38609,
+     "lng": 2.170621,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:b-boqueria",
+     "nombre": "Mercado de la Boqueria",
+     "lat": 41.3817,
+     "lng": 2.1717,
+     "distM": 63.3
+    },
+    {
+     "ref": "b:wd-Q1130050",
+     "nombre": "Gran Teatro del Liceo",
+     "lat": 41.38028,
+     "lng": 2.17361,
+     "distM": 16
+    },
+    {
+     "ref": "b:wd-Q2288815",
+     "nombre": "Monumento a Colón",
+     "lat": 41.3758,
+     "lng": 2.17776,
+     "distM": 36
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Rambla es el paseo más famoso de la ciudad y va del puerto a la Plaça de Catalunya, con puestos de flores y artistas callejeros",
+     "fuente": "wikivoyage:en:Ciutat Vella"
+    },
+    {
+     "dato": "La Boqueria es un gran mercado cubierto sobre la Rambla",
+     "fuente": "wikivoyage:en:Barcelona"
+    },
+    {
+     "dato": "En el tramo de la Boqueria, la Rambla tiene un pavimento de mosaico de Joan Miró",
+     "fuente": "wikivoyage:es:Barcelona"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.368,
+    "puntos": 18,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 1252,
+    "anclas": [
+     {
+      "ref": "osm:w126307087@0.661",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w920602948@0.867",
+      "distM": 0.1,
+      "km": 0.074
+     },
+     {
+      "ref": "osm:w126334640@0.62",
+      "distM": 1.8,
+      "km": 0.566
+     },
+     {
+      "ref": "osm:w886807543@0.635",
+      "distM": 0.2,
+      "km": 0.751
+     },
+     {
+      "ref": "osm:w239117583@0.075",
+      "distM": 1.3,
+      "km": 1.131
+     },
+     {
+      "ref": "osm:w1117840327@1",
+      "distM": 0.1,
+      "km": 1.368
+     }
+    ],
+    "sepMaxKm": 0.462,
+    "rodeo": 1.068,
+    "nombrados": [
+     {
+      "ref": "osm:w126307087@0.661",
+      "nombre": "Plaça de Catalunya",
+      "distM": 0.1
+     },
+     {
+      "ref": "b:b-boqueria",
+      "nombre": "Mercado de la Boqueria",
+      "distM": 63.3
+     },
+     {
+      "ref": "b:wd-Q1130050",
+      "nombre": "Gran Teatro del Liceo",
+      "distM": 16
+     },
+     {
+      "ref": "b:wd-Q2288815",
+      "nombre": "Monumento a Colón",
+      "distM": 36
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-b-gotico",
+      "parte": 0.038
+     }
+    ],
+    "rutaDif": 0.01
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "3ca511b3d06b0228843f402b2112f8bd44b4ecda0051ea0ba33d95c4538c9b89",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/2.170621,41.38609;2.170224,41.385608;2.172495,41.381798;2.173722,41.380411;2.176228,41.37781;2.177421,41.376001?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T20:11:34.769Z",
+    "distanciaM": 1381.1
+   }
+  },
+  "w-b-born": {
+   "anclas": [
+    {
+     "ref": "osm:w4745032@0.338",
+     "nombre": "Carrer de Montcada",
+     "lat": 41.385046,
+     "lng": 2.18094,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w22430203@0.019",
+     "nombre": "Passeig del Born",
+     "lat": 41.384002,
+     "lng": 2.182391,
+     "distM": 3.1
+    },
+    {
+     "ref": "osm:w1117834048@0.248",
+     "nombre": "Plaça Comercial",
+     "lat": 41.385384,
+     "lng": 2.183627,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:n5198092522",
+     "nombre": "Fuente de la Cascada",
+     "lat": 41.389855,
+     "lng": 2.186535,
+     "distM": 17.8
+    },
+    {
+     "ref": "osm:w886348372@0.734",
+     "nombre": "Passeig de Lluís Companys",
+     "lat": 41.390926,
+     "lng": 2.180799,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:b-picasso",
+     "nombre": "Museu Picasso",
+     "lat": 41.3852,
+     "lng": 2.181,
+     "distM": 17.3
+    },
+    {
+     "ref": "b:b-marmar",
+     "nombre": "Santa Maria del Mar",
+     "lat": 41.3837,
+     "lng": 2.182,
+     "distM": 49.3
+    },
+    {
+     "ref": "osm:w22430203@0.019",
+     "nombre": "Passeig del Born",
+     "lat": 41.384002,
+     "lng": 2.182391,
+     "distM": 3.1
+    },
+    {
+     "ref": "wd:Q921152",
+     "nombre": "Mercado del Born",
+     "lat": 41.3854,
+     "lng": 2.1841,
+     "distM": 39.3
+    },
+    {
+     "ref": "osm:n5198092522",
+     "nombre": "Fuente de la Cascada",
+     "lat": 41.389855,
+     "lng": 2.186535,
+     "distM": 17.8
+    },
+    {
+     "ref": "wd:Q631075",
+     "nombre": "Arco de Triunfo de Barcelona",
+     "lat": 41.39111,
+     "lng": 2.18056,
+     "distM": 28.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La calle Montcada reúne la mayor colección de casas góticas de Barcelona, entre ellas la del Museu Picasso",
+     "fuente": "wikivoyage:en:Ciutat Vella"
+    },
+    {
+     "dato": "El Passeig del Born fue escenario de torneos de caballeros en la Edad Media y la zona tiene muchos bares y restaurantes",
+     "fuente": "wikivoyage:en:Ciutat Vella"
+    },
+    {
+     "dato": "El mercado del Born fue el mercado central hasta 1973; en sus obras aparecieron calles y casas demolidas, y hoy es un centro cultural",
+     "fuente": "wikivoyage:en:Ciutat Vella"
+    },
+    {
+     "dato": "El Parc de la Ciutadella se hizo a fines del siglo XIX donde estaba la fortaleza levantada tras 1714, y fue sede de la exposición de 1888",
+     "fuente": "wikivoyage:en:Ciutat Vella"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.862,
+    "puntos": 48,
+    "resumen": 12,
+    "minutos": 50,
+    "retroceso": 0.032,
+    "extremosM": 650,
+    "anclas": [
+     {
+      "ref": "osm:w4745032@0.338",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w22430203@0.019",
+      "distM": 3.1,
+      "km": 0.177
+     },
+     {
+      "ref": "osm:w1117834048@0.248",
+      "distM": 0.1,
+      "km": 0.395
+     },
+     {
+      "ref": "osm:n5198092522",
+      "distM": 17.8,
+      "km": 1.168
+     },
+     {
+      "ref": "osm:w886348372@0.734",
+      "distM": 0.4,
+      "km": 1.862
+     }
+    ],
+    "sepMaxKm": 0.551,
+    "rodeo": 1.405,
+    "nombrados": [
+     {
+      "ref": "b:b-picasso",
+      "nombre": "Museu Picasso",
+      "distM": 17.3
+     },
+     {
+      "ref": "b:b-marmar",
+      "nombre": "Santa Maria del Mar",
+      "distM": 49.3
+     },
+     {
+      "ref": "osm:w22430203@0.019",
+      "nombre": "Passeig del Born",
+      "distM": 3.1
+     },
+     {
+      "ref": "wd:Q921152",
+      "nombre": "Mercado del Born",
+      "distM": 39.3
+     },
+     {
+      "ref": "osm:n5198092522",
+      "nombre": "Fuente de la Cascada",
+      "distM": 17.8
+     },
+     {
+      "ref": "wd:Q631075",
+      "nombre": "Arco de Triunfo de Barcelona",
+      "distM": 28.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [
+    "rodeo: entre «Plaça Comercial» y «Fuente de la Cascada» el recorrido mide 1,40 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Fuente de la Cascada» y «Passeig de Lluís Companys» el recorrido mide 1,40 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "87569a22122ce4469f44b18ba54e3c6148344d63aa0e80a4c636ffb33e09ec6f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/2.18094,41.385046;2.182391,41.384002;2.183627,41.385384;2.186535,41.389855;2.180799,41.390926?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T20:11:36.092Z",
+    "distanciaM": 1874.8
+   }
+  },
+  "w-b-modernista": {
+   "anclas": [
+    {
+     "ref": "osm:w126307087@0.661",
+     "nombre": "Plaça de Catalunya",
+     "lat": 41.38609,
+     "lng": 2.170621,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w295263587@0.556",
+     "nombre": "Passeig de Gràcia",
+     "lat": 41.388028,
+     "lng": 2.17004,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w887356882@0.693",
+     "nombre": "Passeig de Gràcia",
+     "lat": 41.391637,
+     "lng": 2.165152,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w884372170@0.179",
+     "nombre": "Passeig de Gràcia",
+     "lat": 41.395191,
+     "lng": 2.161606,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w126307087@0.661",
+     "nombre": "Plaça de Catalunya",
+     "lat": 41.38609,
+     "lng": 2.170621,
+     "distM": 0.1
+    },
+    {
+     "ref": "wd:Q2330791",
+     "nombre": "Casa Lleó Morera",
+     "lat": 41.39124,
+     "lng": 2.16553,
+     "distM": 6.5
+    },
+    {
+     "ref": "b:wd-Q506814",
+     "nombre": "Casa Amatller",
+     "lat": 41.39145,
+     "lng": 2.16501,
+     "distM": 22.3
+    },
+    {
+     "ref": "b:b-batllo",
+     "nombre": "Casa Batlló",
+     "lat": 41.3917,
+     "lng": 2.165,
+     "distM": 3.9
+    },
+    {
+     "ref": "b:b-pedrera",
+     "nombre": "Casa Milà (La Pedrera)",
+     "lat": 41.3954,
+     "lng": 2.1619,
+     "distM": 33.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Casa Lleó Morera, la Casa Amatller y la Casa Batlló forman en el Passeig de Gràcia la llamada Manzana de la Discordia",
+     "fuente": "wikivoyage:es:Barcelona"
+    },
+    {
+     "dato": "La Pedrera, de Gaudí, no tiene un solo borde recto en su exterior",
+     "fuente": "wikivoyage:en:Eixample"
+    },
+    {
+     "dato": "La Casa Amatller tiene una tienda de chocolate: la familia Amatller hizo su fortuna con el cacao",
+     "fuente": "wikivoyage:en:Eixample"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.417,
+    "puntos": 16,
+    "resumen": 10,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 1256,
+    "anclas": [
+     {
+      "ref": "osm:w126307087@0.661",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w295263587@0.556",
+      "distM": 0.7,
+      "km": 0.278
+     },
+     {
+      "ref": "osm:w887356882@0.693",
+      "distM": 0.5,
+      "km": 0.878
+     },
+     {
+      "ref": "osm:w884372170@0.179",
+      "distM": 0.4,
+      "km": 1.417
+     }
+    ],
+    "sepMaxKm": 0.571,
+    "rodeo": 1.267,
+    "nombrados": [
+     {
+      "ref": "osm:w126307087@0.661",
+      "nombre": "Plaça de Catalunya",
+      "distM": 0.1
+     },
+     {
+      "ref": "wd:Q2330791",
+      "nombre": "Casa Lleó Morera",
+      "distM": 6.5
+     },
+     {
+      "ref": "b:wd-Q506814",
+      "nombre": "Casa Amatller",
+      "distM": 22.3
+     },
+     {
+      "ref": "b:b-batllo",
+      "nombre": "Casa Batlló",
+      "distM": 3.9
+     },
+     {
+      "ref": "b:b-pedrera",
+      "nombre": "Casa Milà (La Pedrera)",
+      "distM": 33.6
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-b-gotico",
+      "parte": 0.115
+     },
+     {
+      "id": "w-b-rambla",
+      "parte": 0.036
+     }
+    ],
+    "rutaDif": 0.009
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "d0c0e48e86d33ee55a8c2f048f5d48de40221ee1fdb492c625eddf798c1588b8",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/2.170621,41.38609;2.17004,41.388028;2.165152,41.391637;2.161606,41.395191?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T20:11:37.322Z",
+    "distanciaM": 1429.8
+   }
+  },
+  "w-b-mar": {
+   "anclas": [
+    {
+     "ref": "osm:w1117840327@1",
+     "nombre": "Rambla de Santa Mònica",
+     "lat": 41.376001,
+     "lng": 2.177421,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w74074065@0.144",
+     "nombre": "Moll de la Fusta",
+     "lat": 41.378268,
+     "lng": 2.181279,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w126715485@0.5",
+     "nombre": "Moll del Dipòsit",
+     "lat": 41.380792,
+     "lng": 2.184917,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w815243181@0.829",
+     "nombre": "Passeig de Joan de Borbó",
+     "lat": 41.378242,
+     "lng": 2.188266,
+     "distM": 2.4
+    },
+    {
+     "ref": "osm:w83711428@0.65",
+     "nombre": "Passeig Marítim de la Barceloneta - Oriol Bohigas i Guardiola",
+     "lat": 41.377791,
+     "lng": 2.191512,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2288815",
+     "nombre": "Monumento a Colón",
+     "lat": 41.3758,
+     "lng": 2.17776,
+     "distM": 10
+    },
+    {
+     "ref": "osm:w74074065@0.144",
+     "nombre": "Moll de la Fusta",
+     "lat": 41.378268,
+     "lng": 2.181279,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w815243181@0.829",
+     "nombre": "Passeig de Joan de Borbó",
+     "lat": 41.378242,
+     "lng": 2.188266,
+     "distM": 2.4
+    },
+    {
+     "ref": "b:b-barceloneta",
+     "nombre": "Playa de la Barceloneta",
+     "lat": 41.3784,
+     "lng": 2.1925,
+     "distM": 106.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Port Vell se renovó antes de los Juegos Olímpicos de 1992; el Moll de la Fusta son sus muelles junto a la ciudad",
+     "fuente": "wikivoyage:en:Ciutat Vella"
+    },
+    {
+     "dato": "La playa de la Barceloneta se llena en los días de calor y puede convenir buscar lugar más lejos",
+     "fuente": "wikivoyage:en:Ciutat Vella"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.946,
+    "puntos": 25,
+    "resumen": 12,
+    "minutos": 50,
+    "retroceso": 0,
+    "extremosM": 1194,
+    "anclas": [
+     {
+      "ref": "osm:w1117840327@1",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w74074065@0.144",
+      "distM": 0.7,
+      "km": 0.546
+     },
+     {
+      "ref": "osm:w126715485@0.5",
+      "distM": 0.3,
+      "km": 1.004
+     },
+     {
+      "ref": "osm:w815243181@0.829",
+      "distM": 2.4,
+      "km": 1.54
+     },
+     {
+      "ref": "osm:w83711428@0.65",
+      "distM": 0.2,
+      "km": 1.946
+     }
+    ],
+    "sepMaxKm": 0.413,
+    "rodeo": 1.474,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2288815",
+      "nombre": "Monumento a Colón",
+      "distM": 10
+     },
+     {
+      "ref": "osm:w74074065@0.144",
+      "nombre": "Moll de la Fusta",
+      "distM": 0.7
+     },
+     {
+      "ref": "osm:w815243181@0.829",
+      "nombre": "Passeig de Joan de Borbó",
+      "distM": 2.4
+     },
+     {
+      "ref": "b:b-barceloneta",
+      "nombre": "Playa de la Barceloneta",
+      "distM": 106.7
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-b-rambla",
+      "parte": 0.026
+     }
+    ],
+    "rutaDif": 0.006
+   },
+   "avisos": [
+    "rodeo: entre «Rambla de Santa Mònica» y «Moll de la Fusta» el recorrido mide 1,34 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Moll del Dipòsit» y «Passeig de Joan de Borbó» el recorrido mide 1,35 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Passeig de Joan de Borbó» y «Passeig Marítim de la Barceloneta - Oriol Bohigas i Guardiola» el recorrido mide 1,47 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "lugar nombrado «Playa de la Barceloneta» (b:b-barceloneta): queda a 107 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "d83ce3ecd0015d26d6729fcded615cedd86d6408c647a3e8ec33e2212be4f62b",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/2.177421,41.376001;2.181279,41.378268;2.184917,41.380792;2.188266,41.378242;2.191512,41.377791?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T20:11:38.553Z",
+    "distanciaM": 1957.5
+   }
+  },
+  "w-b-montjuic": {
+   "anclas": [
+    {
+     "ref": "osm:w532279566@0.5",
+     "nombre": "Plaça d'Espanya",
+     "lat": 41.374789,
+     "lng": 2.150533,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w61885570@0.049",
+     "nombre": "Avinguda de la Reina Maria Cristina",
+     "lat": 41.373455,
+     "lng": 2.149784,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w61885610@0",
+     "nombre": "Avinguda de la Reina Maria Cristina",
+     "lat": 41.371836,
+     "lng": 2.151636,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w43995750@0.602",
+     "nombre": "Carrer Mirador del Palau Nacional",
+     "lat": 41.369113,
+     "lng": 2.15339,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w1214503571@0.897",
+     "nombre": "Avinguda de Miramar",
+     "lat": 41.368317,
+     "lng": 2.160306,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w746410805@0.542",
+     "nombre": "Carretera de Montjuïc",
+     "lat": 41.367148,
+     "lng": 2.168298,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w9412960@1",
+     "nombre": "Avinguda del Castell",
+     "lat": 41.363847,
+     "lng": 2.167149,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w532279566@0.5",
+     "nombre": "Plaça d'Espanya",
+     "lat": 41.374789,
+     "lng": 2.150533,
+     "distM": 0.3
+    },
+    {
+     "ref": "wd:Q7919738",
+     "nombre": "Torres venecianas",
+     "lat": 41.37423,
+     "lng": 2.14997,
+     "distM": 9.3
+    },
+    {
+     "ref": "b:b-fuente",
+     "nombre": "Fuente Mágica de Montjuïc",
+     "lat": 41.3712,
+     "lng": 2.1517,
+     "distM": 32.8
+    },
+    {
+     "ref": "b:b-mnac",
+     "nombre": "Museo Nacional de Arte de Cataluña (MNAC)",
+     "lat": 41.3685,
+     "lng": 2.1533,
+     "distM": 66.4
+    },
+    {
+     "ref": "b:b-miro",
+     "nombre": "Fundació Joan Miró",
+     "lat": 41.3686,
+     "lng": 2.16,
+     "distM": 40.9
+    },
+    {
+     "ref": "b:b-montjuic",
+     "nombre": "Castillo de Montjuïc",
+     "lat": 41.3637,
+     "lng": 2.1664,
+     "distM": 64.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Plaça d'Espanya se creó para la Exposición Universal de 1929",
+     "fuente": "wikivoyage:en:Sants-Montjuïc"
+    },
+    {
+     "dato": "El MNAC está en el Palacio Nacional, que fue el pabellón principal de la exposición de 1929, y destaca por su arte románico",
+     "fuente": "wikivoyage:es:Barcelona"
+    },
+    {
+     "dato": "La Fundació Joan Miró es un museo dedicado a Joan Miró",
+     "fuente": "wikivoyage:en:Sants-Montjuïc"
+    },
+    {
+     "dato": "El castillo de Montjuïc ofrece una vista panorámica sobre la ciudad",
+     "fuente": "wikivoyage:en:Sants-Montjuïc"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.921,
+    "puntos": 67,
+    "resumen": 12,
+    "minutos": 75,
+    "retroceso": 0,
+    "extremosM": 1841,
+    "anclas": [
+     {
+      "ref": "osm:w532279566@0.5",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w61885570@0.049",
+      "distM": 0.8,
+      "km": 0.199
+     },
+     {
+      "ref": "osm:w61885610@0",
+      "distM": 0.2,
+      "km": 0.48
+     },
+     {
+      "ref": "osm:w43995750@0.602",
+      "distM": 0.6,
+      "km": 0.87
+     },
+     {
+      "ref": "osm:w1214503571@0.897",
+      "distM": 0.5,
+      "km": 1.646
+     },
+     {
+      "ref": "osm:w746410805@0.542",
+      "distM": 0,
+      "km": 2.533
+     },
+     {
+      "ref": "osm:w9412960@1",
+      "distM": 0.3,
+      "km": 2.921
+     }
+    ],
+    "sepMaxKm": 0.68,
+    "rodeo": 1.328,
+    "nombrados": [
+     {
+      "ref": "osm:w532279566@0.5",
+      "nombre": "Plaça d'Espanya",
+      "distM": 0.3
+     },
+     {
+      "ref": "wd:Q7919738",
+      "nombre": "Torres venecianas",
+      "distM": 9.3
+     },
+     {
+      "ref": "b:b-fuente",
+      "nombre": "Fuente Mágica de Montjuïc",
+      "distM": 32.8
+     },
+     {
+      "ref": "b:b-mnac",
+      "nombre": "Museo Nacional de Arte de Cataluña (MNAC)",
+      "distM": 66.4
+     },
+     {
+      "ref": "b:b-miro",
+      "nombre": "Fundació Joan Miró",
+      "distM": 40.9
+     },
+     {
+      "ref": "b:b-montjuic",
+      "nombre": "Castillo de Montjuïc",
+      "distM": 64.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [
+    "rodeo: entre «Carrer Mirador del Palau Nacional» y «Avinguda de Miramar» el recorrido mide 1,33 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Avinguda de Miramar» y «Carretera de Montjuïc» el recorrido mide 1,30 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "097f6c788712c97a9694e9da17854c0244197a42f58a0166d8d7ac4f054571b8",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/2.150533,41.374789;2.149784,41.373455;2.151636,41.371836;2.15339,41.369113;2.160306,41.368317;2.168298,41.367148;2.167149,41.363847?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T20:11:39.785Z",
+    "distanciaM": 2941.8
+   }
+  }
+ },
+ "descartados": {}
+}

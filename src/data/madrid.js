@@ -2,9 +2,8 @@
 // Madrid — lugares, excursiones y caminatas. Horarios, cierres y precios APROXIMADOS (en €): verificar antes de lanzar.
 // ids con prefijo "m-".
 // =====================================================================
-import { kinds, walk, ALL } from './make.js';
+import { kinds, ALL } from './make.js';
 const { mon, mus, par, shop, eat, exc } = kinds('m-');
-const w = walk('m-');
 
 export const PLACES = [
   // ---------------- MONUMENTOS ----------------
@@ -125,29 +124,4 @@ export const PLACES = [
     { closed: [1], access: { min: 60, label: 'tren de cercanías' } }),
 ];
 
-export const WALKS = [
-  w('austrias', 'Madrid de los Austrias: de Sol al Palacio Real', 'Madrid_de_los_Austrias', 1.8, 50,
-    'El Madrid más antiguo: la Puerta del Sol, la Plaza Mayor, el Mercado de San Miguel, la Plaza de la Villa y la catedral, hasta la Plaza de Oriente.',
-    'Hacela a la mañana y terminá con la visita al Palacio Real.',
-    [[40.4169, -3.7035], [40.4160, -3.7060], [40.4154, -3.7090], [40.4153, -3.7101], [40.4155, -3.7125], [40.4157, -3.7146], [40.4183, -3.7125]]),
-  w('granvia', 'Gran Vía: de Plaza de España a Cibeles', 'Gran_Vía_(Madrid)', 1.9, 45,
-    'La avenida más famosa de Madrid, con sus edificios de principios del siglo XX, teatros, cines y tiendas.',
-    'De noche, con los carteles iluminados, tiene otro encanto.',
-    [[40.4233, -3.7123], [40.4218, -3.7090], [40.4203, -3.7062], [40.4198, -3.7030], [40.4195, -3.7000], [40.4190, -3.6975], [40.4192, -3.6931]]),
-  w('arte', 'Paseo del Arte: de Cibeles a Atocha', 'Paseo_del_Prado', 1.4, 35,
-    'El paseo arbolado que une los tres grandes museos: el Thyssen, el Prado y el Reina Sofía, con la fuente de Neptuno en el medio.',
-    'Combinala con la visita a alguno de los museos.',
-    [[40.4192, -3.6931], [40.4140, -3.6934], [40.4075, -3.6915]]),
-  w('retiro', 'El Retiro: de la Puerta de Alcalá al Palacio de Cristal', 'Buen_Retiro_Park', 2.0, 50,
-    'Por los paseos del parque hasta el estanque grande y el Palacio de Cristal.',
-    'Los fines de semana hay músicos y mucha vida en el estanque.',
-    [[40.4200, -3.6887], [40.4195, -3.6865], [40.4185, -3.6850], [40.4180, -3.6835], [40.4160, -3.6826], [40.4136, -3.6818], [40.4110, -3.6830]]),
-  w('latina', 'La Latina: de la Plaza Mayor a San Francisco el Grande', 'La_Latina', 1.2, 35,
-    'Calles empedradas con bares de tapas: la Cava Baja, la Plaza de la Paja y la gran basílica de San Francisco.',
-    'Ideal antes de almorzar o cenar en la Cava Baja.',
-    [[40.4155, -3.7074], [40.4135, -3.7087], [40.4120, -3.7098], [40.4118, -3.7115], [40.4110, -3.7130], [40.4106, -3.7145]]),
-  w('debod', 'Del Palacio Real al Templo de Debod', 'Temple_of_Debod', 1.3, 35,
-    'Desde la Plaza de Oriente por los Jardines de Sabatini y la Plaza de España hasta el templo egipcio.',
-    'Calculala para llegar al templo a la hora del atardecer.',
-    [[40.4183, -3.7125], [40.4206, -3.7140], [40.4225, -3.7140], [40.4233, -3.7123], [40.4240, -3.7155], [40.4240, -3.7177]]),
-];
+// Los 6 paseos a pie (w-m-austrias … w-m-debod) son generados desde la v58.37: src/data/paseos/madrid.js

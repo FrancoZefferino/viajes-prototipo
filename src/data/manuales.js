@@ -13,19 +13,19 @@ import * as VIENA from './viena.js';
 import * as LISBOA from './lisboa.js';
 import * as MUNICH from './munich.js';
 
-// v58.22 y v58.25: los paseos a pie de París (13), de Roma (8) y de Venecia (5) ya no se escriben a mano: son generados (src/data/paseos/paris.js, roma.js y venecia.js, que suma
-// scripts/ciudades-fuente.mjs), con el mismo id y en el mismo orden en que se ofrecían (en París, cortos y largos intercalados: es el orden de su definición).
-// En las demás ciudades las caminatas siguen escritas a mano y se respeta el orden en que están.
+// v58.22, v58.25 y v58.37: los paseos a pie de París (13), Roma (8), Venecia (5), Madrid (6), Barcelona (6) y Lisboa (5) ya no se escriben a mano: son generados
+// (src/data/paseos/<ciudad>.js, que suma scripts/ciudades-fuente.mjs), con el mismo id y en el mismo orden en que se ofrecían (en París, cortos y largos
+// intercalados: es el orden de su definición). En las demás ciudades las caminatas siguen escritas a mano y se respeta el orden en que están.
 export const MANUALES = {
   paris: { mano: P_PARIS, walks: [] },
   roma: { mano: P_ROMA, walks: [] },
   londres: { mano: P_LONDRES, walks: W_LONDRES },
-  madrid: { mano: MADRID.PLACES, walks: MADRID.WALKS },
-  barcelona: { mano: BARCELONA.PLACES, walks: BARCELONA.WALKS },
+  madrid: { mano: MADRID.PLACES, walks: [] },
+  barcelona: { mano: BARCELONA.PLACES, walks: [] },
   venecia: { mano: VENECIA.PLACES, walks: [] },
   berlin: { mano: BERLIN.PLACES, walks: BERLIN.WALKS },
   praga: { mano: PRAGA.PLACES, walks: PRAGA.WALKS },
   viena: { mano: VIENA.PLACES, walks: VIENA.WALKS },
-  lisboa: { mano: LISBOA.PLACES, walks: LISBOA.WALKS },
+  lisboa: { mano: LISBOA.PLACES, walks: [] },
   munich: { mano: MUNICH.PLACES, walks: MUNICH.WALKS },
 };
