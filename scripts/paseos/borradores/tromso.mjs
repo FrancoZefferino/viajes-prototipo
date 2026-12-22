@@ -26,10 +26,10 @@ export default [
     anclas: ['osm:w22812854@0.441', 'osm:w38705387@0.401', 'osm:w38705104@0.255'],
     desde: 'Storgata', hasta: 'Catedral del Ártico',
     desc: 'Entre el centro de Tromsø y la Catedral del Ártico, en tierra firme, cruzando el puente sobre el estrecho con la ciudad y las montañas alrededor.',
-    tip: 'La Catedral del Ártico, de 1965, es el edificio más fotografiado de la ciudad y tiene uno de los vitrales más grandes del norte de Europa.',
+    tip: 'La Catedral del Ártico, de 1965, es un ícono de la ciudad y tiene uno de los vitrales más grandes del norte de Europa.',
     nombra: ['osm:w22812854@0.441', 'b:wd-Q945944', 'b:wd-Q1319441'],
     hechos: [
-      { dato: 'La Ishavskatedralen, de 1965, es el edificio más fotografiado de Tromsø y tiene uno de los vitrales más grandes del norte de Europa', fuente: 'wikivoyage:en:Tromsø' },
+      { dato: 'La Ishavskatedralen, de 1965, es el ícono de Tromsø y tiene uno de los vitrales más grandes del norte de Europa', fuente: 'wikivoyage:en:Tromsø' },
     ],
     refs: ['Wikivoyage'],
   },

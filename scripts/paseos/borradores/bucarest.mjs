@@ -25,10 +25,10 @@ export default [
     anclas: ['osm:w1520124749@0.635', 'osm:w665340809@0.458', 'osm:w906676182@0.5'],
     desde: 'Plaza Unirii', hasta: 'Plaza de la Constitución',
     desc: 'Entre la plaza Unirii y la plaza de la Constitución, pasando por la colina de la catedral patriarcal, con el enorme Palacio del Parlamento como final a la vista.',
-    tip: 'El Palacio del Parlamento, empezado en 1983 por orden de Ceaușescu, es uno de los edificios más grandes del mundo.',
+    tip: 'El Palacio del Parlamento, empezado en los años 80 por orden de Ceaușescu, es uno de los edificios más grandes del mundo.',
     nombra: ['b:wd-Q1514860', 'osm:w219710325'],
     hechos: [
-      { dato: 'El Palacio del Parlamento empezó a construirse en 1983 por orden de Nicolae Ceaușescu y es el segundo edificio más grande del mundo', fuente: 'wikivoyage:en:Bucharest' },
+      { dato: 'El Palacio del Parlamento empezó a construirse en los años 80 por orden de Nicolae Ceaușescu y es el segundo edificio más grande del mundo', fuente: 'wikivoyage:en:Bucharest' },
       { dato: 'La catedral patriarcal es de 1658 y al lado está el palacio de la Metrópoli, residencia del patriarca', fuente: 'wikivoyage:en:Bucharest' },
     ],
     refs: ['Wikivoyage'],
