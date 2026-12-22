@@ -77,11 +77,11 @@ export default [
     anclas: ['osm:w306093992@0.855', 'osm:w145628204@0', 'osm:w113611093@1'],
     desde: 'Maximilianeum', hasta: 'Deutsches Museum',
     desc: 'Entre el Maximilianeum, sede del parlamento de Baviera, y la isla del Deutsches Museum, por la orilla del Isar, el río que cruza la ciudad.',
-    tip: 'El Deutsches Museum de ciencia y tecnología es enorme y ocupa una isla entera del río: conviene elegir antes qué salas ver.',
+    tip: 'El Deutsches Museum, de ciencia y tecnología, está en una isla del río y es enorme: conviene elegir antes qué salas ver.',
     nombra: ['wd:Q266759', 'b:mu-deutsches'],
     hechos: [
       { dato: 'El Maximilianeum es la sede del parlamento de Baviera', fuente: 'wikivoyage:en:Munich/Haidhausen' },
-      { dato: 'El Deutsches Museum, de ciencia y tecnología, ocupa una isla del Isar y es enorme', fuente: 'wikivoyage:en:Munich/Ludwigsvorstadt-Isarvorstadt' },
+      { dato: 'El Deutsches Museum, de ciencia y tecnología, está en una isla del Isar y es enorme', fuente: 'wikivoyage:en:Munich/Ludwigsvorstadt-Isarvorstadt' },
     ],
     refs: ['Wikivoyage'],
   },

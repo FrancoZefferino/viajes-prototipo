@@ -71,7 +71,7 @@ export const PASEOS = [
     km: 1.32,
     visit: 35,
     desc: "Entre el Maximilianeum, sede del parlamento de Baviera, y la isla del Deutsches Museum, por la orilla del Isar, el río que cruza la ciudad.",
-    tip: "El Deutsches Museum de ciencia y tecnología es enorme y ocupa una isla entera del río: conviene elegir antes qué salas ver.",
+    tip: "El Deutsches Museum, de ciencia y tecnología, está en una isla del río y es enorme: conviene elegir antes qué salas ver.",
     desde: "Maximilianeum",
     hasta: "Deutsches Museum",
     deSiempre: true,
