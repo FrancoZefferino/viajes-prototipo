@@ -335,7 +335,7 @@ Qué hacer ante cada falla (siempre en la definición, nunca en `LIMITES`):
   paseos cuyo `path` se pega en 40 % o más (puntos a 250 m), también.
 - `makeBlocks` (`optimizer.js`): los lugares a 600 m del `path` (250 m en Venecia) se visitan durante el paseo, **solo** si son
   monumento, museo, parque, tienda o restaurante (`ONWAY_CATS`) y no tienen hora fija. El paseo se parte en **tramos**
-  (`<id>#<km desde>-<km hasta>`, con 2 decimales, medidos sobre el resumen, mínimo 150 m) con las paradas en el medio; cada tramo
+  (`<id>#<km desde>-<km hasta>`, con 2 decimales, medidos sobre el resumen, mínimo 150 m; desde la v58.35, un final más corto que eso se suma al último tramo para que el paseo se recorra entero) con las paradas en el medio; cada tramo
   lleva su parte proporcional de km y minutos. Cada bloque tiene su alternativa **en sentido inverso** (`<id>~inv`; sus tramos son
   `<id>~inv#<desde>-<hasta>`, con los km medidos sobre el resumen invertido) y el motor elige la que conviene.
 - Los lugares pegados a una punta se ordenan por el recorrido más corto hasta `MAX_TIDY = 7`.
