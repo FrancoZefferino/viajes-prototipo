@@ -29,7 +29,7 @@ import { diagText } from './lib/diag.js';
 import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, esc, escBr, distKm, clampQty, MAX_QTY } from './lib/utils.js';
 import { searchPlaces, flagOf, countryEntries, countLabel, featuredCountries, alphaCountries, pickTitle, searchCitiesIn } from './lib/countries.js';
 import { loadPhotos, setPhotoCity, loadThumbs, thumbOf, cityPhotoOf, loadCityPhoto, loadCityThumbs, cityThumbOf } from './lib/photos.js';
-import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity, setMe, flyMe, mapProblem, walkLine } from './map.js';
+import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity, setMe, flyMe, mapProblem, walkLine, drawnLines } from './map.js';
 import { putFile, getFile, urlOf, delFiles, allKeys, forgetUrls, fileAgeMs, kindOfFile, sizeTxt, MAX_MB } from './lib/attach.js';
 import { buildIcs, saveIcs } from './lib/ics.js';
 import { B_CATS, B_STATUS, B_CURS, DISPLAY, SYM as CUR_SYM, NOTICE, catOf, isoOfSym, getDisplayCur, setDisplayCur, getRates, refreshRates, convert, lines as budgetLines, summarize, fmtMoney, fmtExact, fxNow, refOfK, expenseDay, upgradeBudget, unknownPrices, placesNeedingTicket, ticketCur } from './lib/budget.js';
@@ -4062,6 +4062,7 @@ window.App = {
   offReset() { openDialog({ icon: ic('refresh-cw', 26), danger: true, title: '¿Restablecer lo guardado?', text: 'Se borra todo lo guardado para usar sin conexión y se vuelve a preparar la próxima vez que abras la app con internet. Tus viajes no se tocan.', yes: 'Restablecer', no: 'Cancelar', onYes: async () => { await resetOffline(); const ok = await clearRoutes(); toast(ok ? 'Listo. Se vuelve a preparar al abrir la app con conexión.' : 'Restablecí lo demás, pero no pude borrar los trazados guardados. Probá de nuevo.', 4200); drawOffline(); appCardLoad(); } }); },
   get _plans() { return PLANS; },
   get _wz() { return WZ_LAST; },   // para revisar los recorridos calculados (pruebas)
+  _drawnLines() { return drawnLines(); },
   _walkLine(id) { return walkLine(id); },   // v58.21: la línea que dibuja el mapa para un paseo o un tramo (pruebas y hoja de paseos)
   // preferencias, ajustes y ciudad
   fitInput,

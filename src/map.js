@@ -40,7 +40,7 @@ class LocateControl {
   onRemove() { if (this.c) this.c.remove(); }
 }
 // v58.17 (A1): el crédito del mapa es de la app, no del estilo. El control de atribución de MapLibre arma su HTML con lo que dice el estilo (viene de afuera) y el MapLibre
-// vendido (5.6.0) tiene una falla en el limpiador de ese HTML (GHSA-jrc7-96c5-q579); además, en el celular queda plegado detrás de una «i». Esto es texto fijo, siempre visible,
+// 5.6.0 tenía una falla en el limpiador de ese HTML (GHSA-jrc7-96c5-q579, corregida en la 5.24.1; desde la v58.33 va la 5.24.2). Se mantiene igual: además, en el celular queda plegado detrás de una «i». Esto es texto fijo, siempre visible,
 // con los tres créditos que pide OpenFreeMap (OpenFreeMap, © OpenMapTiles y datos de OpenStreetMap). Se arma solo con textContent y atributos: nunca con HTML.
 const CREDITOS = [['OpenFreeMap', 'https://openfreemap.org'], ['© OpenMapTiles', 'https://www.openmaptiles.org/'], ['Datos de OpenStreetMap', 'https://www.openstreetmap.org/copyright']];
 class CreditControl {
@@ -81,7 +81,7 @@ export function initMap(el, h) {
     showNote('lib', NOTE.lib);
     window.addEventListener('online', () => {
       if (mapWhy !== 'lib' || document.getElementById('maplibre-retry')) return;
-      const sc = document.createElement('script'); sc.id = 'maplibre-retry'; sc.src = 'vendor/maplibre-gl.js?v=5.6.0';
+      const sc = document.createElement('script'); sc.id = 'maplibre-retry'; sc.src = 'vendor/maplibre-gl.js?v=5.24.2';
       sc.onload = () => { if (window.maplibregl && window.maplibregl.Map) { hideNote(); startMap(el, h, window.maplibregl); if (last) renderMap(last); } };
       sc.onerror = () => sc.remove();
       document.head.appendChild(sc);
@@ -100,6 +100,16 @@ function startMap(el, h, lib) {
     map.addControl(new LocateControl(), 'bottom-right');
   } catch (e) { map = null; showNote('lib', NOTE.lib); return; }
   map.on('load', bootLayers);
+  // v58.33: el teléfono puede quitarle la memoria gráfica al mapa (segundo plano, poca memoria) y MapLibre descarta el estilo hasta que vuelve.
+  // Al volver restaura lo que había (con las líneas de ANTES, que se dibujan de nuevo). Si no tenía nada que restaurar (se perdió antes de que
+  // llegara el estilo, o dos veces seguidas) se pide otra vez; pedirlo cuando sí restaura borraría las capas de la app.
+  const alVolver = () => { if (!ready) { bootLayers(); return; } cursorPaseos(true); drawLines(); };
+  map.on('webglcontextlost', () => { if (ready) cursorPaseos(false); });
+  map.on('webglcontextrestored', () => {
+    map.off('style.load', alVolver);
+    if (!map.style) { ready = false; try { map.setStyle(STYLE); } catch (e) { /* lo reintenta la vuelta de internet */ } }
+    map.once('style.load', alVolver);
+  });
   map.on('move', acomodarGlobos); map.on('resize', acomodarGlobos);   // en el mismo cuadro que el mapa (si no, los globos van un cuadro atrás al moverlo)
   // si el estilo no llega (sin conexión y nunca guardado), se avisa; cuando vuelve internet se reintenta solo
   map.on('error', ev => { if (!ready && ev && ev.error && !map.isStyleLoaded()) showNote('style', NOTE.style); });
@@ -110,7 +120,7 @@ function startMap(el, h, lib) {
   map.on('click', e => {
     const t = e.originalEvent && e.originalEvent.target;
     if (t && t.closest && t.closest('.mk, .hotel-mk, .tr-mk, .wk-mk')) return;
-    if (ready) {
+    if (ready && map.style) {
       const f = map.queryRenderedFeatures(e.point, { layers: ['walk-hit'] });
       if (f.length) { handlers.openItem(f[0].properties.id); return; }
     }
@@ -131,7 +141,7 @@ export function setMe(pos) {
   if (!map) return;
   if (!pos) { if (meMarker) { meMarker.remove(); meMarker = null; } return; }
   if (!meMarker) {
-    const el = document.createElement('div'); el.className = 'me-mk'; el.setAttribute('aria-label', 'Tu ubicación'); el.innerHTML = '<i></i>';
+    const el = document.createElement('div'); el.className = 'me-mk'; el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Tu ubicación'); el.innerHTML = '<i></i>';
     meMarker = new ML.Marker({ element: el }).setLngLat([pos.lng, pos.lat]).addTo(map);
   } else meMarker.setLngLat([pos.lng, pos.lat]);
 }
@@ -168,7 +178,7 @@ export function highlight() {
   const changed = [applied.hover, applied.sel, UI.hover, UI.sel].filter(Boolean);
   const selChanged = applied.sel !== UI.sel;
   applied = { hover: UI.hover, sel: UI.sel };
-  if (last && ready && (selChanged || changed.some(id => BY_ID[id] && BY_ID[id].path))) map.getSource('lines').setData(buildLines(last.plans));
+  if (selChanged || changed.some(id => BY_ID[id] && BY_ID[id].path)) drawLines();
 }
 // Con una caminata marcada (clic), lo demás queda casi transparente para ver bien su recorrido
 const walkSelected = () => !!(UI.sel && BY_ID[UI.sel] && BY_ID[UI.sel].path);
@@ -206,6 +216,18 @@ function chevron(color) {
 const Z = (a, b) => ['interpolate', ['linear'], ['zoom'], 12, a, 15, b];
 const ARROW_ZOOM = 13;   // con el mapa más alejado no se dibujan flechas
 
+// Única puerta para dibujar las líneas: sin estilo (memoria gráfica perdida o todavía armándose) no hace nada
+function drawLines() {
+  const src = ready && last && map.style && map.getSource('lines');
+  if (src) src.setData(buildLines(last.plans));
+}
+// El cursor de «se puede tocar» sobre un paseo. Sus escuchas miran el estilo en cada movimiento: se sacan mientras no hay estilo
+const manito = () => { map.getCanvas().style.cursor = 'pointer'; }, flecha = () => { map.getCanvas().style.cursor = ''; };
+function cursorPaseos(on) {
+  map.off('mouseenter', 'walk-hit', manito); map.off('mouseleave', 'walk-hit', flecha);   // nunca dos veces la misma escucha
+  if (on) { map.on('mouseenter', 'walk-hit', manito); map.on('mouseleave', 'walk-hit', flecha); }
+  else flecha();
+}
 function addLayers() {
   map.addSource('lines', { type: 'geojson', data: EMPTY });
   map.on('styleimagemissing', e => {
@@ -255,8 +277,7 @@ function addLayers() {
   // zona invisible más ancha para poder hacer clic en los paseos
   map.addLayer({ id: 'walk-hit', type: 'line', source: 'lines', filter: ['in', ['get', 'kind'], ['literal', ['idle', 'idlesel', 'path']]], layout: round,
     paint: { 'line-color': '#000', 'line-width': 18, 'line-opacity': 0 } });
-  map.on('mouseenter', 'walk-hit', () => { map.getCanvas().style.cursor = 'pointer'; });
-  map.on('mouseleave', 'walk-hit', () => { map.getCanvas().style.cursor = ''; });
+  cursorPaseos(true);
 }
 
 function pinSvg(colors, key, size) {
@@ -341,8 +362,14 @@ export function renderMap(args) {
   drawMarkers();
   drawBadges(args.plans);
   applied = { hover: UI.hover, sel: UI.sel };
-  if (ready) map.getSource('lines').setData(buildLines(args.plans));
+  drawLines();
   if (args.fit) fitView(args.plans);
+}
+
+// Para las pruebas: qué líneas tiene AHORA el mapa (leídas de la fuente, no de lo que se quiso dibujar); null si el mapa no está
+export function drawnLines() {
+  const src = map && map.style && map.getSource('lines');
+  return src ? (src.serialize().data.features || []).map(f => f.properties.id) : null;
 }
 
 function daysByItem() {
@@ -430,7 +457,7 @@ function drawEnd() {
   if (!p || p.sim.steps.length < 2) return;
   const s = p.sim.steps[p.sim.steps.length - 1], at = s.it.end || s.it;
   const el = document.createElement('div');
-  el.className = 'end-mk';
+  el.className = 'end-mk'; el.setAttribute('role', 'img');
   el.title = 'Fin del recorrido del día';
   el.style.setProperty('--c', dayColor(p.d));
   el.innerHTML = `<svg viewBox="0 0 20 24" width="20" height="24"><path d="M4 23V2" stroke="#fff" stroke-width="4.4" stroke-linecap="round"/><path d="M4 23V2" stroke="#2b2b2b" stroke-width="2" stroke-linecap="round"/><path d="M5 2.5h11.5l-3 4 3 4H5z" fill="var(--c)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>`;

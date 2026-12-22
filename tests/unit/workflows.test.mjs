@@ -118,6 +118,9 @@ t(/verificar-vendor\.mjs/.test(leer('.github/workflows/pruebas.yml')), 'pruebas.
   t(lock.lockfileVersion >= 2, 'package-lock.json: formato moderno (lockfileVersion 2 o más)', lock.lockfileVersion);
   t(/^\d+\.\d+\.\d+$/.test(pkg.dependencies['maplibre-gl']), 'package.json: maplibre-gl con versión exacta (sin ^ ni ~), igual a la del archivo vendido', pkg.dependencies['maplibre-gl']);
   t((lock.packages['node_modules/maplibre-gl'] || {}).version === pkg.dependencies['maplibre-gl'], 'package-lock.json: maplibre-gl en la misma versión que package.json', (lock.packages['node_modules/maplibre-gl'] || {}).version);
+  // v58.33 · GHSA-jrc7-96c5-q579: toda versión de MapLibre anterior a la 5.24.1 deja pasar HTML peligroso en su limpiador; no se vuelve atrás de ahí
+  const [ma, me, pa] = String(pkg.dependencies['maplibre-gl']).split('.').map(Number);
+  t(ma > 5 || (ma === 5 && (me > 24 || (me === 24 && pa >= 1))), 'package.json: maplibre-gl 5.24.1 o más nueva (GHSA-jrc7-96c5-q579)', pkg.dependencies['maplibre-gl']);
   const raiz = lock.packages[''] || {};
   const pedidas = { ...pkg.dependencies, ...pkg.devDependencies }, enLock = { ...raiz.dependencies, ...raiz.devDependencies };
   t(Object.keys(pedidas).length > 0 && Object.entries(pedidas).every(([k, v]) => enLock[k] === v), 'package-lock.json: tiene las mismas dependencias directas que package.json', { pedidas, enLock });
