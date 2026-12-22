@@ -2,7 +2,7 @@
 # la app no puede tirar errores ni dejar de actualizarse, y cuando vuelve tiene que dibujar lo que hay AHORA (no las líneas de antes de la pérdida).
 #   A · con el mapa listo: se pierde, se cambian filtros, día y marcado, y vuelve.
 #   B · se pierde antes de que llegue el estilo: al volver, el mapa se arma igual.
-import sys; sys.path.insert(0, '/tmp/h8')
+import sys, json; sys.path.insert(0, '/tmp/h8')
 from h import *
 from playwright.sync_api import sync_playwright
 OK = lambda m: print('OK  ', m)
@@ -76,5 +76,43 @@ with sync_playwright() as p:
         chk(not pageerr(errs) and 'w-r-centro' in (pg.evaluate(LINEAS) or []), 'C · al volver sigue andando', pageerr(errs)[:3])
         pg.context.close()
     except Exception as e: FAIL('C · la sección se interrumpió: ' + str(e).splitlines()[0][:200])
+    try:
+        pg, errs = mk(b, 390)
+        lento = json.dumps({'version': 8, 'sources': {'r': {'type': 'raster', 'tiles': ['https://tiles.openfreemap.org/x/{z}/{x}/{y}.png'], 'tileSize': 256}},
+                            'layers': [{'id': 'bg', 'type': 'background', 'paint': {'background-color': '#e8eef1'}}, {'id': 'r', 'type': 'raster', 'source': 'r'}]})
+        teselas, estilos, frenar = [], [], {'estilo': False}
+        def servir(r):
+            if '/x/' in r.request.url: teselas.append(r)                       # las teselas quedan esperando: el mapa no llega a «load»
+            elif frenar['estilo']: estilos.append(r)
+            else: r.fulfill(status=200, content_type='application/json', body=lento)
+        pg.route('**/tiles.openfreemap.org/**', servir)
+        setup(pg, 'roma', assign=[{'uid': 'u1', 'id': 'w-r-centro', 'day': 0}])
+        pg.evaluate("App.tab('map')"); pg.wait_for_selector('.maplibregl-canvas'); pg.wait_for_timeout(1200)
+        chk(teselas and pg.evaluate(LINEAS) is None, 'D · (control) el estilo llegó pero el mapa todavía no terminó de cargar', len(teselas))
+        frenar['estilo'] = True
+        pg.evaluate(PERDER); pg.wait_for_timeout(300); pg.evaluate(VOLVER); pg.wait_for_timeout(600)
+        frenar['estilo'] = False
+        for r in estilos: r.fulfill(status=200, content_type='application/json', body=lento)
+        pg.wait_for_timeout(600)
+        for r in teselas:
+            try: r.fulfill(status=200, content_type='image/png', body=b'')
+            except Exception: pass
+        pg.wait_for_timeout(1500)
+        ids = pg.evaluate(LINEAS)
+        chk(ids and 'w-r-centro' in ids, 'D · perdida a mitad de la carga: el paseo queda dibujado', ids)
+        chk(not pageerr(errs), 'D · sin errores de página', pageerr(errs)[:3])
+        pg.context.close()
+    except Exception as e: FAIL('D · la sección se interrumpió: ' + str(e).splitlines()[0][:200])
+
+    try:
+        pg, errs = abrir(b)
+        pg.evaluate("App.tab('map')"); pg.wait_for_function("() => App._drawnLines() && App._drawnLines().length > 0")
+        pg.evaluate("async () => { const c = document.querySelector('.maplibregl-canvas'); const x = (c.getContext('webgl2') || c.getContext('webgl')).getExtension('WEBGL_lose_context'); const una = e => new Promise(r => c.addEventListener(e, r, { once: true })); for (let i = 0; i < 2; i++) { const p = una('webglcontextlost'); x.loseContext(); await p; const v = una('webglcontextrestored'); x.restoreContext(); await v; } }")
+        pg.wait_for_timeout(2500)
+        ids = pg.evaluate(LINEAS)
+        chk(ids and 'w-r-centro' in ids, 'E · dos pérdidas seguidas: el mapa se rearma', ids)
+        chk(not pageerr(errs), 'E · sin errores de página', pageerr(errs)[:3])
+        pg.context.close()
+    except Exception as e: FAIL('E · la sección se interrumpió: ' + str(e).splitlines()[0][:200])
     b.close()
 print('PAGEERR total: 0')

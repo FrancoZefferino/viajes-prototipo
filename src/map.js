@@ -101,11 +101,14 @@ function startMap(el, h, lib) {
   } catch (e) { map = null; showNote('lib', NOTE.lib); return; }
   map.on('load', bootLayers);
   // v58.33: el teléfono puede quitarle la memoria gráfica al mapa (segundo plano, poca memoria) y MapLibre descarta el estilo hasta que vuelve.
-  // Al volver restaura las líneas de ANTES, así que se dibujan de nuevo; si se perdió antes de que llegara el estilo, no restaura nada: se pide otra vez.
+  // Al volver restaura lo que había (con las líneas de ANTES, que se dibujan de nuevo). Si no tenía nada que restaurar (se perdió antes de que
+  // llegara el estilo, o dos veces seguidas) se pide otra vez; pedirlo cuando sí restaura borraría las capas de la app.
+  const alVolver = () => { if (!ready) { bootLayers(); return; } cursorPaseos(true); drawLines(); };
   map.on('webglcontextlost', () => { if (ready) cursorPaseos(false); });
   map.on('webglcontextrestored', () => {
-    if (ready) { map.once('style.load', () => { cursorPaseos(true); drawLines(); }); return; }
-    try { map.setStyle(STYLE); map.once('style.load', bootLayers); } catch (e) { /* lo reintenta la vuelta de internet */ }
+    map.off('style.load', alVolver);
+    if (!map.style) { ready = false; try { map.setStyle(STYLE); } catch (e) { /* lo reintenta la vuelta de internet */ } }
+    map.once('style.load', alVolver);
   });
   map.on('move', acomodarGlobos); map.on('resize', acomodarGlobos);   // en el mismo cuadro que el mapa (si no, los globos van un cuadro atrás al moverlo)
   // si el estilo no llega (sin conexión y nunca guardado), se avisa; cuando vuelve internet se reintenta solo
@@ -221,14 +224,15 @@ function drawLines() {
 // El cursor de «se puede tocar» sobre un paseo. Sus escuchas miran el estilo en cada movimiento: se sacan mientras no hay estilo
 const manito = () => { map.getCanvas().style.cursor = 'pointer'; }, flecha = () => { map.getCanvas().style.cursor = ''; };
 function cursorPaseos(on) {
-  const f = on ? 'on' : 'off';
-  map[f]('mouseenter', 'walk-hit', manito); map[f]('mouseleave', 'walk-hit', flecha);
+  map.off('mouseenter', 'walk-hit', manito); map.off('mouseleave', 'walk-hit', flecha);   // nunca dos veces la misma escucha
+  if (on) { map.on('mouseenter', 'walk-hit', manito); map.on('mouseleave', 'walk-hit', flecha); }
+  else flecha();
 }
 function addLayers() {
   map.addSource('lines', { type: 'geojson', data: EMPTY });
   map.on('styleimagemissing', e => {
     if (!e.id.startsWith('chev-') || map.hasImage(e.id)) return;
-    map.addImage(e.id, chevron(e.id === 'chev-w' ? null : '#' + e.id.slice(5)), { pixelRatio: 4 });
+    if (!map.hasImage(e.id)) map.addImage(e.id, chevron(e.id === 'chev-w' ? null : '#' + e.id.slice(5)), { pixelRatio: 4 });
   });
   const round = { 'line-join': 'round', 'line-cap': 'round' };
   const color = ['get', 'color'];
