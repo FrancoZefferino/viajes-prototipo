@@ -317,7 +317,8 @@ function detourKm(W, stops) {
 // De los lugares cercanos a un paseo, cuáles se visitan en el camino sin pasar el tope, en los dos sentidos: primero los más pegados al trazado
 const onwayCache = new Map();
 function withinDetour(W, near) {
-  const key = `${W.id}|${near.map(s => s.id).join(',')}`, hit = onwayCache.get(key);
+  // la ubicación va en la clave: un lugar propio que se mueve conserva su id
+  const key = `${W.id}|${near.map(s => `${s.id}@${BY_ID[s.id].lat},${BY_ID[s.id].lng}`).join(';')}`, hit = onwayCache.get(key);
   if (hit) return hit;
   const L = lenOf(W), max = Math.max(DETOUR_KM, L * DETOUR_SHARE), rev = revWalk(W);
   let kept = [];

@@ -44,4 +44,26 @@ for (const c of CITIES.filter(c => c.ready)) {
 t(casos >= 310 && conTramos > 250, 'se probaron paseos con todas sus visitas cercanas juntas', `${casos} paseos, ${conTramos} con tramos`);
 t(!largos.length, 'las visitas en el camino no estiran el paseo más que el tope, en los dos sentidos', `${largos.length} · ${largos.slice(0, 4).join(' | ')}`);
 t(!perdidos.length, 'ninguna visita se pierde: la que no entra queda antes o después', perdidos.slice(0, 4).join(' | '));
+// ---- casos chicos, con un paseo recto de este a oeste inventado: fijan el tope, quién tiene prioridad y que mover un lugar se note
+const LAT = 40, LON = -3.7, dLat = km => km / 110.574, dLon = km => km / (111.32 * Math.cos(LAT * Math.PI / 180));
+const paseo = (id, largo) => (BY_ID[id] = { id, cat: 'paseo', name: id, city: 'madrid', lat: LAT, lng: LON, path: [[LAT, LON], [LAT, LON + dLon(largo)]], end: { lat: LAT, lng: LON + dLon(largo) }, km: largo, visit: 30, closed: [] });
+const lugar = (id, a, fuera) => (BY_ID[id] = { id, cat: 'monumento', name: id, city: 'madrid', lat: LAT + dLat(fuera), lng: LON + dLon(a), visit: 30, closed: [] });
+const enCamino = ids => makeBlocks(ids, {}).find(b => b.includes(ids[0]) || b.some(x => BY_ID[x].parent === ids[0]));
+paseo('zz-corto', 0.8);                                                    // tope: 600 m
+lugar('zz-entra', 0.4, 0.28); lugar('zz-no-entra', 0.4, 0.32);
+t(enCamino(['zz-corto', 'zz-entra']).includes('zz-entra'), 'un desvío de 560 m entra en un paseo corto (tope 600 m)');
+t(!enCamino(['zz-corto', 'zz-no-entra']).includes('zz-no-entra'), 'un desvío de 640 m no entra en un paseo corto');
+paseo('zz-largo', 2);                                                      // tope: la mitad, 1 km
+lugar('zz-mitad', 1, 0.48); lugar('zz-de-mas', 1, 0.52);
+t(enCamino(['zz-largo', 'zz-mitad']).includes('zz-mitad'), 'un desvío de 960 m entra en un paseo de 2 km (tope: la mitad)');
+t(!enCamino(['zz-largo', 'zz-de-mas']).includes('zz-de-mas'), 'un desvío de 1.040 m no entra en un paseo de 2 km');
+lugar('zz-antes-lejos', 0.5, 0.35); lugar('zz-despues-cerca', 1.5, 0.25);  // cada uno entra solo; los dos juntos son 1,2 km
+const dos = enCamino(['zz-largo', 'zz-antes-lejos', 'zz-despues-cerca']);
+t(dos.includes('zz-despues-cerca') && !dos.includes('zz-antes-lejos'), 'si no entran los dos, se queda el más pegado al trazado', dos.join(' · '));
+lugar('zz-propio', 0.3, 0.05);
+const corte = () => enCamino(['zz-largo', 'zz-propio']).filter(x => x.includes('#'))[0].split('-').pop();
+const antes = corte();
+Object.assign(BY_ID['zz-propio'], { lng: LON + dLon(1.4) });               // el usuario edita su lugar y lo mueve
+const despues = corte();
+t(Math.abs(+antes - 0.3) < 0.03 && Math.abs(+despues - 1.4) < 0.03, 'al mover un lugar, el paseo se parte donde está ahora', `antes ${antes} · después ${despues}`);
 done();
