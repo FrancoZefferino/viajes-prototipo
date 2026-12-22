@@ -1,0 +1,759 @@
+{
+ "ciudad": "lisboa",
+ "paseos": {
+  "w-li-alfama": {
+   "anclas": [
+    {
+     "ref": "osm:w41552557@0",
+     "nombre": "Largo da Sé",
+     "lat": 38.710028,
+     "lng": -9.133214,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w444428190@0.877",
+     "nombre": "Calçada do Correio Velho",
+     "lat": 38.710558,
+     "lng": -9.134153,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w98323044@0.206",
+     "nombre": "Largo das Portas do Sol",
+     "lat": 38.712375,
+     "lng": -9.130274,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w238560035@0.791",
+     "nombre": "Rua do Chão da Feira",
+     "lat": 38.712186,
+     "lng": -9.132821,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w362618856@0.318",
+     "nombre": "Rua de Santa Cruz do Castelo",
+     "lat": 38.712796,
+     "lng": -9.13287,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:li-se",
+     "nombre": "Catedral de Lisboa (Sé)",
+     "lat": 38.7099,
+     "lng": -9.1325,
+     "distM": 61.1
+    },
+    {
+     "ref": "b:li-luzia",
+     "nombre": "Mirador de Santa Luzia",
+     "lat": 38.7117,
+     "lng": -9.1302,
+     "distM": 25.6
+    },
+    {
+     "ref": "osm:w98323044@0.206",
+     "nombre": "Largo das Portas do Sol",
+     "lat": 38.712375,
+     "lng": -9.130274,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:li-castillo",
+     "nombre": "Castillo de San Jorge",
+     "lat": 38.7139,
+     "lng": -9.1335,
+     "distM": 133.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Alfama es el barrio más antiguo de Lisboa, de origen árabe, y en él están el castillo y la catedral",
+     "fuente": "wikivoyage:es:Lisboa"
+    },
+    {
+     "dato": "El mirador de Santa Luzia tiene vistas sobre los tejados y el río",
+     "fuente": "wikivoyage:en:Lisbon/Alfama"
+    },
+    {
+     "dato": "La catedral se levantó en 1147 y sobrevivió a varios terremotos",
+     "fuente": "wikivoyage:en:Lisbon/Alfama"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.051,
+    "puntos": 26,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 308,
+    "anclas": [
+     {
+      "ref": "osm:w41552557@0",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w444428190@0.877",
+      "distM": 0.3,
+      "km": 0.107
+     },
+     {
+      "ref": "osm:w98323044@0.206",
+      "distM": 0.1,
+      "km": 0.652
+     },
+     {
+      "ref": "osm:w238560035@0.791",
+      "distM": 0.2,
+      "km": 0.966
+     },
+     {
+      "ref": "osm:w362618856@0.318",
+      "distM": 0.2,
+      "km": 1.05
+     }
+    ],
+    "sepMaxKm": 0.392,
+    "rodeo": 1.41,
+    "nombrados": [
+     {
+      "ref": "b:li-se",
+      "nombre": "Catedral de Lisboa (Sé)",
+      "distM": 61.1
+     },
+     {
+      "ref": "b:li-luzia",
+      "nombre": "Mirador de Santa Luzia",
+      "distM": 25.6
+     },
+     {
+      "ref": "osm:w98323044@0.206",
+      "nombre": "Largo das Portas do Sol",
+      "distM": 0.1
+     },
+     {
+      "ref": "b:li-castillo",
+      "nombre": "Castillo de San Jorge",
+      "distM": 133.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.026
+   },
+   "avisos": [
+    "principio y fin: quedan a 308 m en línea recta (mínimo 300): es casi un circuito",
+    "rodeo: entre «Calçada do Correio Velho» y «Largo das Portas do Sol» el recorrido mide 1,39 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Largo das Portas do Sol» y «Rua do Chão da Feira» el recorrido mide 1,41 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "lugar nombrado «Castillo de San Jorge» (b:li-castillo): queda a 133 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "4f8e49589558f1f20a17f8153fa594a814160da4125779cce8c7afb0dc8a2864",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-9.133214,38.710028;-9.134153,38.710558;-9.130274,38.712375;-9.132821,38.712186;-9.13287,38.712796?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T20:11:41.047Z",
+    "distanciaM": 1079.1
+   }
+  },
+  "w-li-baixa": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q18476235",
+     "nombre": "Estátua equestre de Dom José I",
+     "lat": 38.70754,
+     "lng": -9.13648,
+     "distM": 6.5
+    },
+    {
+     "ref": "osm:w689384704@0.797",
+     "nombre": "Rua Augusta",
+     "lat": 38.710292,
+     "lng": -9.137535,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1313428454@0.01",
+     "nombre": "Praça Dom Pedro IV",
+     "lat": 38.713523,
+     "lng": -9.138909,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w27175698@0",
+     "nombre": "Largo do Carmo",
+     "lat": 38.711742,
+     "lng": -9.140529,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w19744960@0.437",
+     "nombre": "Rua Garrett",
+     "lat": 38.710604,
+     "lng": -9.141914,
+     "distM": 0.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:li-comercio",
+     "nombre": "Plaza del Comercio",
+     "lat": 38.7076,
+     "lng": -9.1365,
+     "distM": 2.1
+    },
+    {
+     "ref": "b:li-augusta",
+     "nombre": "Arco de la Rua Augusta",
+     "lat": 38.7087,
+     "lng": -9.1366,
+     "distM": 26.4
+    },
+    {
+     "ref": "b:li-justa",
+     "nombre": "Elevador de Santa Justa",
+     "lat": 38.7121,
+     "lng": -9.1394,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w1313428454@0.01",
+     "nombre": "Praça Dom Pedro IV",
+     "lat": 38.713523,
+     "lng": -9.138909,
+     "distM": 0.3
+    },
+    {
+     "ref": "wd:Q1146790",
+     "nombre": "Museu Arqueológico do Carmo",
+     "lat": 38.71222,
+     "lng": -9.14,
+     "distM": 21.9
+    },
+    {
+     "ref": "osm:w19744960@0.437",
+     "nombre": "Rua Garrett",
+     "lat": 38.710604,
+     "lng": -9.141914,
+     "distM": 0.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Plaza del Comercio mira al río y es el comienzo del centro, con la estatua ecuestre del rey José I en el medio",
+     "fuente": "wikivoyage:en:Lisbon/Baixa"
+    },
+    {
+     "dato": "El elevador de Santa Justa da una vista vertical de las calles de la Baixa, junto al Carmo",
+     "fuente": "wikivoyage:en:Lisbon/Baixa"
+    },
+    {
+     "dato": "La iglesia del convento do Carmo es un monumento del terremoto de 1755, que derribó su techo y dejó los arcos góticos",
+     "fuente": "wikivoyage:en:Lisbon/Bairro Alto"
+    },
+    {
+     "dato": "A Brasileira es un café clásico que era el lugar preferido de Fernando Pessoa, cuya estatua está en la puerta",
+     "fuente": "wikivoyage:en:Lisbon/Bairro Alto"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.247,
+    "puntos": 23,
+    "resumen": 9,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 574,
+    "anclas": [
+     {
+      "ref": "b:wd-Q18476235",
+      "distM": 6.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w689384704@0.797",
+      "distM": 0.1,
+      "km": 0.316
+     },
+     {
+      "ref": "osm:w1313428454@0.01",
+      "distM": 0.3,
+      "km": 0.696
+     },
+     {
+      "ref": "osm:w27175698@0",
+      "distM": 0.2,
+      "km": 1.04
+     },
+     {
+      "ref": "osm:w19744960@0.437",
+      "distM": 0.6,
+      "km": 1.247
+     }
+    ],
+    "sepMaxKm": 0.377,
+    "rodeo": 1.418,
+    "nombrados": [
+     {
+      "ref": "b:li-comercio",
+      "nombre": "Plaza del Comercio",
+      "distM": 2.1
+     },
+     {
+      "ref": "b:li-augusta",
+      "nombre": "Arco de la Rua Augusta",
+      "distM": 26.4
+     },
+     {
+      "ref": "b:li-justa",
+      "nombre": "Elevador de Santa Justa",
+      "distM": 0.5
+     },
+     {
+      "ref": "osm:w1313428454@0.01",
+      "nombre": "Praça Dom Pedro IV",
+      "distM": 0.3
+     },
+     {
+      "ref": "wd:Q1146790",
+      "nombre": "Museu Arqueológico do Carmo",
+      "distM": 21.9
+     },
+     {
+      "ref": "osm:w19744960@0.437",
+      "nombre": "Rua Garrett",
+      "distM": 0.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.015
+   },
+   "avisos": [
+    "rodeo: entre «Praça Dom Pedro IV» y «Largo do Carmo» el recorrido mide 1,42 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "82173af09f4f78262a446ced121d60796a4d357c678e489e9c8893f99944413a",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-9.13648,38.70754;-9.137535,38.710292;-9.138909,38.713523;-9.140529,38.711742;-9.141914,38.710604?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T20:11:42.277Z",
+    "distanciaM": 1265
+   }
+  },
+  "w-li-belem": {
+   "anclas": [
+    {
+     "ref": "osm:w675669998@0.381",
+     "nombre": "Praça do Império",
+     "lat": 38.697133,
+     "lng": -9.206491,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w160541103@0.075",
+     "nombre": "Praça do Império",
+     "lat": 38.695272,
+     "lng": -9.206809,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w50824719@0.618",
+     "nombre": "(sin nombre: highway=cycleway)",
+     "lat": 38.694556,
+     "lng": -9.206051,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-Q1133712",
+     "nombre": "Monumento a los Descubrimientos",
+     "lat": 38.69368,
+     "lng": -9.20569,
+     "distM": 2.8
+    },
+    {
+     "ref": "osm:w181368967@0.394",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 38.692293,
+     "lng": -9.216322,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:li-jeronimos",
+     "nombre": "Monasterio de los Jerónimos",
+     "lat": 38.6979,
+     "lng": -9.2068,
+     "distM": 89.3
+    },
+    {
+     "ref": "b:wd-Q1133712",
+     "nombre": "Monumento a los Descubrimientos",
+     "lat": 38.69368,
+     "lng": -9.20569,
+     "distM": 2.8
+    },
+    {
+     "ref": "b:li-belem",
+     "nombre": "Torre de Belém",
+     "lat": 38.6916,
+     "lng": -9.216,
+     "distM": 80.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El monasterio de los Jerónimos, del siglo XVI, es un gran ejemplo del gótico manuelino",
+     "fuente": "wikivoyage:en:Lisbon/Belém"
+    },
+    {
+     "dato": "El Monumento a los Descubrimientos tiene un ascensor a la cima con vista de Belém",
+     "fuente": "wikivoyage:en:Lisbon/Belém"
+    },
+    {
+     "dato": "La Torre de Belém es una torre fortificada de comienzos del siglo XVI, lo último que veían los navegantes al partir",
+     "fuente": "wikivoyage:en:Lisbon/Belém"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.782,
+    "puntos": 37,
+    "resumen": 12,
+    "minutos": 60,
+    "retroceso": 0.034,
+    "extremosM": 1008,
+    "anclas": [
+     {
+      "ref": "osm:w675669998@0.381",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w160541103@0.075",
+      "distM": 0.3,
+      "km": 0.305
+     },
+     {
+      "ref": "osm:w50824719@0.618",
+      "distM": 0.5,
+      "km": 0.489
+     },
+     {
+      "ref": "b:wd-Q1133712",
+      "distM": 2.8,
+      "km": 0.64
+     },
+     {
+      "ref": "osm:w181368967@0.394",
+      "distM": 0.4,
+      "km": 1.782
+     }
+    ],
+    "sepMaxKm": 0.936,
+    "rodeo": 1.467,
+    "nombrados": [
+     {
+      "ref": "b:li-jeronimos",
+      "nombre": "Monasterio de los Jerónimos",
+      "distM": 89.3
+     },
+     {
+      "ref": "b:wd-Q1133712",
+      "nombre": "Monumento a los Descubrimientos",
+      "distM": 2.8
+     },
+     {
+      "ref": "b:li-belem",
+      "nombre": "Torre de Belém",
+      "distM": 80.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [
+    "rodeo: entre «Praça do Império» y «Praça do Império» el recorrido mide 1,47 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "937a333bd96120ae5f3c62057d66f0652e616b2aba8527369f01a2bac562dee3",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-9.206491,38.697133;-9.206809,38.695272;-9.206051,38.694556;-9.20569,38.69368;-9.216322,38.692293?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T20:11:43.505Z",
+    "distanciaM": 1800.6
+   }
+  },
+  "w-li-bairro": {
+   "anclas": [
+    {
+     "ref": "osm:w97306162@0.5",
+     "nombre": "Largo do Chiado",
+     "lat": 38.710548,
+     "lng": -9.142854,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w97306179@0.862",
+     "nombre": "Praça Luís de Camões",
+     "lat": 38.71057,
+     "lng": -9.143067,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w149309274@0.794",
+     "nombre": "Rua do Loreto",
+     "lat": 38.710684,
+     "lng": -9.144162,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w242888804@0.476",
+     "nombre": "Rua da Atalaia",
+     "lat": 38.71282,
+     "lng": -9.145039,
+     "distM": 0.9
+    },
+    {
+     "ref": "b:li-alcantara",
+     "nombre": "Mirador de São Pedro de Alcântara",
+     "lat": 38.7154,
+     "lng": -9.1442,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q10064",
+     "nombre": "Largo do Chiado",
+     "lat": 38.71054,
+     "lng": -9.1425,
+     "distM": 30.4
+    },
+    {
+     "ref": "b:wd-Q1370629",
+     "nombre": "Plaza Luís de Camões",
+     "lat": 38.7106,
+     "lng": -9.14322,
+     "distM": 12.3
+    },
+    {
+     "ref": "b:li-alcantara",
+     "nombre": "Mirador de São Pedro de Alcântara",
+     "lat": 38.7154,
+     "lng": -9.1442,
+     "distM": 0
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Bairro Alto es uno de los barrios que mejor conserva su arquitectura, con muchos restaurantes y casas de fado",
+     "fuente": "wikivoyage:es:Lisboa"
+    },
+    {
+     "dato": "El jardín de São Pedro de Alcântara es un mirador en terraza sobre el Elevador da Glória",
+     "fuente": "wikivoyage:en:Lisbon/Bairro Alto"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.819,
+    "puntos": 13,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 549,
+    "anclas": [
+     {
+      "ref": "osm:w97306162@0.5",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w97306179@0.862",
+      "distM": 1.4,
+      "km": 0.038
+     },
+     {
+      "ref": "osm:w149309274@0.794",
+      "distM": 0.1,
+      "km": 0.148
+     },
+     {
+      "ref": "osm:w242888804@0.476",
+      "distM": 0.9,
+      "km": 0.459
+     },
+     {
+      "ref": "b:li-alcantara",
+      "distM": 0,
+      "km": 0.819
+     }
+    ],
+    "sepMaxKm": 0.294,
+    "rodeo": 1.257,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q10064",
+      "nombre": "Largo do Chiado",
+      "distM": 30.4
+     },
+     {
+      "ref": "b:wd-Q1370629",
+      "nombre": "Plaza Luís de Camões",
+      "distM": 12.3
+     },
+     {
+      "ref": "b:li-alcantara",
+      "nombre": "Mirador de São Pedro de Alcântara",
+      "distM": 0
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.017
+   },
+   "avisos": [
+    "largo: 0,82 km, cerca del límite (0,8 a 5,5 km)"
+   ],
+   "ruta": {
+    "sha256": "13d38bde862245b2da94f799d82a6f339cf3cb2f5d117ff534954f8bb237796a",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-9.142854,38.710548;-9.143067,38.71057;-9.144162,38.710684;-9.145039,38.71282;-9.1442,38.7154?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T20:11:44.733Z",
+    "distanciaM": 833.5
+   }
+  },
+  "w-li-tejo": {
+   "anclas": [
+    {
+     "ref": "osm:w483190530@0.822",
+     "nombre": "Cais do Sodré",
+     "lat": 38.706064,
+     "lng": -9.143879,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w599419209@0",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 38.705774,
+     "lng": -9.140537,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w189781497@0.022",
+     "nombre": "Cais das Colunas",
+     "lat": 38.706677,
+     "lng": -9.136403,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w23658447@0.502",
+     "nombre": "Rua dos Bacalhoeiros",
+     "lat": 38.708983,
+     "lng": -9.132712,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w1270762940@0.489",
+     "nombre": "Avenida da Ribeira das Naus",
+     "lat": 38.706269,
+     "lng": -9.141524,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:li-comercio",
+     "nombre": "Plaza del Comercio",
+     "lat": 38.7076,
+     "lng": -9.1365,
+     "distM": 90.6
+    },
+    {
+     "ref": "osm:w189781497@0.022",
+     "nombre": "Cais das Colunas",
+     "lat": 38.706677,
+     "lng": -9.136403,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w96628628",
+     "nombre": "Casa dos Bicos",
+     "lat": 38.709125,
+     "lng": -9.132651,
+     "distM": 16.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Plaza del Comercio mira al río y se conoce como Terreiro do Paço porque antes del terremoto de 1755 allí estaba el palacio",
+     "fuente": "wikivoyage:en:Lisbon/Baixa"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.347,
+    "puntos": 20,
+    "resumen": 11,
+    "minutos": 45,
+    "retroceso": 0,
+    "extremosM": 1023,
+    "anclas": [
+     {
+      "ref": "osm:w483190530@0.822",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "osm:w599419209@0",
+      "distM": 0.7,
+      "km": 0.365
+     },
+     {
+      "ref": "osm:w189781497@0.022",
+      "distM": 0.4,
+      "km": 0.791
+     },
+     {
+      "ref": "osm:w23658447@0.502",
+      "distM": 0.3,
+      "km": 1.347
+     }
+    ],
+    "sepMaxKm": 0.41,
+    "rodeo": 1.357,
+    "nombrados": [
+     {
+      "ref": "osm:w1270762940@0.489",
+      "nombre": "Avenida da Ribeira das Naus",
+      "distM": 0.2
+     },
+     {
+      "ref": "b:li-comercio",
+      "nombre": "Plaza del Comercio",
+      "distM": 90.6
+     },
+     {
+      "ref": "osm:w189781497@0.022",
+      "nombre": "Cais das Colunas",
+      "distM": 0.4
+     },
+     {
+      "ref": "osm:w96628628",
+      "nombre": "Casa dos Bicos",
+      "distM": 16.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.006
+   },
+   "avisos": [
+    "rodeo: entre «Cais das Colunas» y «Rua dos Bacalhoeiros» el recorrido mide 1,36 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "4b2a7b2193f70ef477aaa165827f059c0028ec81406a3a0590ee2e6e075931e4",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-9.143879,38.706064;-9.140537,38.705774;-9.136403,38.706677;-9.132712,38.708983?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T20:11:45.962Z",
+    "distanciaM": 1356
+   }
+  }
+ },
+ "descartados": {}
+}

@@ -1,0 +1,1055 @@
+{
+ "ciudad": "madrid",
+ "paseos": {
+  "w-m-austrias": {
+   "anclas": [
+    {
+     "ref": "osm:w1328336087@0.521",
+     "nombre": "Plaza de la Puerta del Sol",
+     "lat": 40.416766,
+     "lng": -3.703628,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w1468719768@0.565",
+     "nombre": "Calle de San Cristóbal",
+     "lat": 40.416236,
+     "lng": -3.705736,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1332271198@0.308",
+     "nombre": "Plaza Mayor",
+     "lat": 40.415819,
+     "lng": -3.707181,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w107467884@0.807",
+     "nombre": "Calle Ciudad Rodrigo",
+     "lat": 40.4157,
+     "lng": -3.708306,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w107467883@0.766",
+     "nombre": "Plaza de San Miguel",
+     "lat": 40.415524,
+     "lng": -3.708972,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w702055266@0.133",
+     "nombre": "Plaza de la Villa",
+     "lat": 40.415339,
+     "lng": -3.71059,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w7648762@0",
+     "nombre": "Calle Mayor",
+     "lat": 40.415061,
+     "lng": -3.71355,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w27452818@0.441",
+     "nombre": "Calle de Bailén",
+     "lat": 40.415959,
+     "lng": -3.713506,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w1443015597@1",
+     "nombre": "Plaza de Oriente",
+     "lat": 40.417838,
+     "lng": -3.712897,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:m-sol",
+     "nombre": "Puerta del Sol",
+     "lat": 40.4169,
+     "lng": -3.7035,
+     "distM": 18.1
+    },
+    {
+     "ref": "b:m-plazamayor",
+     "nombre": "Plaza Mayor",
+     "lat": 40.4155,
+     "lng": -3.7074,
+     "distM": 34.4
+    },
+    {
+     "ref": "b:m-sanmiguel",
+     "nombre": "Mercado de San Miguel",
+     "lat": 40.4154,
+     "lng": -3.709,
+     "distM": 12.2
+    },
+    {
+     "ref": "b:wd-Q2711992",
+     "nombre": "Plaza de la Villa",
+     "lat": 40.41528,
+     "lng": -3.71056,
+     "distM": 7.1
+    },
+    {
+     "ref": "b:m-almudena",
+     "nombre": "Catedral de la Almudena",
+     "lat": 40.4157,
+     "lng": -3.7146,
+     "distM": 89.9
+    },
+    {
+     "ref": "b:m-palacio",
+     "nombre": "Palacio Real",
+     "lat": 40.418,
+     "lng": -3.7143,
+     "distM": 89.5
+    },
+    {
+     "ref": "b:wd-Q2193218",
+     "nombre": "Plaza de Oriente",
+     "lat": 40.41806,
+     "lng": -3.71222,
+     "distM": 62.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Puerta del Sol es el corazón de Madrid y uno de sus lugares más concurridos",
+     "fuente": "wikivoyage:en:Madrid/Sol-Letras-Lavapiés"
+    },
+    {
+     "dato": "La Plaza Mayor se construyó fuera de las murallas y fue escenario de corridas de toros, mercados, torneos y ejecuciones",
+     "fuente": "wikivoyage:en:Madrid/La Latina-Austrias"
+    },
+    {
+     "dato": "La Plaza de la Villa fue la plaza principal en la Edad Media y en ella está la antigua casa consistorial",
+     "fuente": "wikivoyage:en:Madrid/La Latina-Austrias"
+    },
+    {
+     "dato": "La catedral de la Almudena, neogótica, mira al Palacio Real y se terminó cerca del final del siglo XX",
+     "fuente": "wikivoyage:en:Madrid/La Latina-Austrias"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.417,
+    "puntos": 29,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 795,
+    "anclas": [
+     {
+      "ref": "osm:w1328336087@0.521",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1468719768@0.565",
+      "distM": 0.1,
+      "km": 0.209
+     },
+     {
+      "ref": "osm:w1332271198@0.308",
+      "distM": 0.1,
+      "km": 0.381
+     },
+     {
+      "ref": "osm:w107467884@0.807",
+      "distM": 0.4,
+      "km": 0.492
+     },
+     {
+      "ref": "osm:w107467883@0.766",
+      "distM": 0.3,
+      "km": 0.585
+     },
+     {
+      "ref": "osm:w702055266@0.133",
+      "distM": 0.1,
+      "km": 0.781
+     },
+     {
+      "ref": "osm:w7648762@0",
+      "distM": 0,
+      "km": 1.071
+     },
+     {
+      "ref": "osm:w27452818@0.441",
+      "distM": 1.7,
+      "km": 1.17
+     },
+     {
+      "ref": "osm:w1443015597@1",
+      "distM": 0.3,
+      "km": 1.417
+     }
+    ],
+    "sepMaxKm": 0.253,
+    "rodeo": 1.306,
+    "nombrados": [
+     {
+      "ref": "b:m-sol",
+      "nombre": "Puerta del Sol",
+      "distM": 18.1
+     },
+     {
+      "ref": "b:m-plazamayor",
+      "nombre": "Plaza Mayor",
+      "distM": 34.4
+     },
+     {
+      "ref": "b:m-sanmiguel",
+      "nombre": "Mercado de San Miguel",
+      "distM": 12.2
+     },
+     {
+      "ref": "b:wd-Q2711992",
+      "nombre": "Plaza de la Villa",
+      "distM": 7.1
+     },
+     {
+      "ref": "b:m-almudena",
+      "nombre": "Catedral de la Almudena",
+      "distM": 89.9
+     },
+     {
+      "ref": "b:m-palacio",
+      "nombre": "Palacio Real",
+      "distM": 89.5
+     },
+     {
+      "ref": "b:wd-Q2193218",
+      "nombre": "Plaza de Oriente",
+      "distM": 62.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.002
+   },
+   "avisos": [
+    "rodeo: entre «Plaza de San Miguel» y «Plaza de la Villa» el recorrido mide 1,31 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "f2b3ef3c0f7d0d18101d07ab27bcd0d0b18624186ba00aaf3d946530f5d66447",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-3.703628,40.416766;-3.705736,40.416236;-3.707181,40.415819;-3.708306,40.4157;-3.708972,40.415524;-3.71059,40.415339;-3.71355,40.415061;-3.713506,40.415959;-3.712897,40.417838?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T20:11:25.884Z",
+    "distanciaM": 1420
+   }
+  },
+  "w-m-granvia": {
+   "anclas": [
+    {
+     "ref": "osm:w542325012@0.626",
+     "nombre": "Plaza de España",
+     "lat": 40.423303,
+     "lng": -3.71098,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w490391709@0.444",
+     "nombre": "Gran Vía",
+     "lat": 40.420243,
+     "lng": -3.705862,
+     "distM": 1.6
+    },
+    {
+     "ref": "osm:w43410312@0.739",
+     "nombre": "Gran Vía",
+     "lat": 40.420015,
+     "lng": -3.701504,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w1388187400@0.734",
+     "nombre": "Gran Vía",
+     "lat": 40.419164,
+     "lng": -3.697641,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w909137345@1",
+     "nombre": "Paseo del Prado",
+     "lat": 40.419272,
+     "lng": -3.692613,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w542325012@0.626",
+     "nombre": "Plaza de España",
+     "lat": 40.423303,
+     "lng": -3.71098,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q2099125",
+     "nombre": "Plaza del Callao",
+     "lat": 40.41995,
+     "lng": -3.7058,
+     "distM": 33.8
+    },
+    {
+     "ref": "b:m-granvia",
+     "nombre": "Gran Vía y edificio Metrópolis",
+     "lat": 40.419,
+     "lng": -3.6975,
+     "distM": 13
+    },
+    {
+     "ref": "b:m-cibeles",
+     "nombre": "Plaza de Cibeles",
+     "lat": 40.4192,
+     "lng": -3.6931,
+     "distM": 39.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Gran Vía va de la Plaza de España a la Plaza de Cibeles, es la zona de los cines y está llena de tiendas y carteles",
+     "fuente": "wikivoyage:en:Madrid/Sol-Letras-Lavapiés"
+    },
+    {
+     "dato": "El edificio de la Fundación Telefónica, rascacielos de inspiración neoyorquina, fue en su momento el más alto de Europa",
+     "fuente": "wikivoyage:es:Madrid"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.86,
+    "puntos": 33,
+    "resumen": 12,
+    "minutos": 50,
+    "retroceso": 0,
+    "extremosM": 1619,
+    "anclas": [
+     {
+      "ref": "osm:w542325012@0.626",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w490391709@0.444",
+      "distM": 1.6,
+      "km": 0.577
+     },
+     {
+      "ref": "osm:w43410312@0.739",
+      "distM": 0.3,
+      "km": 0.971
+     },
+     {
+      "ref": "osm:w1388187400@0.734",
+      "distM": 0.2,
+      "km": 1.324
+     },
+     {
+      "ref": "osm:w909137345@1",
+      "distM": 0.3,
+      "km": 1.86
+     }
+    ],
+    "sepMaxKm": 0.55,
+    "rodeo": 1.259,
+    "nombrados": [
+     {
+      "ref": "osm:w542325012@0.626",
+      "nombre": "Plaza de España",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-Q2099125",
+      "nombre": "Plaza del Callao",
+      "distM": 33.8
+     },
+     {
+      "ref": "b:m-granvia",
+      "nombre": "Gran Vía y edificio Metrópolis",
+      "distM": 13
+     },
+     {
+      "ref": "b:m-cibeles",
+      "nombre": "Plaza de Cibeles",
+      "distM": 39.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "e3de24bc80c9bb38ba7b6d74f64629702c1119061a2093dd8d455299659c3386",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-3.71098,40.423303;-3.705862,40.420243;-3.701504,40.420015;-3.697641,40.419164;-3.692613,40.419272?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T20:11:27.121Z",
+    "distanciaM": 1873.8
+   }
+  },
+  "w-m-arte": {
+   "anclas": [
+    {
+     "ref": "osm:w909137345@1",
+     "nombre": "Paseo del Prado",
+     "lat": 40.419272,
+     "lng": -3.692613,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w7972161@0.5",
+     "nombre": "Plaza de Cánovas del Castillo",
+     "lat": 40.415066,
+     "lng": -3.693714,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:n14401580620",
+     "nombre": "Monumento a Velázquez",
+     "lat": 40.413727,
+     "lng": -3.692692,
+     "distM": 5.9
+    },
+    {
+     "ref": "osm:w4350215@0.77",
+     "nombre": "Calle de Santa Isabel",
+     "lat": 40.408687,
+     "lng": -3.693936,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:m-cibeles",
+     "nombre": "Plaza de Cibeles",
+     "lat": 40.4192,
+     "lng": -3.6931,
+     "distM": 39.8
+    },
+    {
+     "ref": "b:wd-Q1472798",
+     "nombre": "Neptuno",
+     "lat": 40.41525,
+     "lng": -3.69416,
+     "distM": 43.5
+    },
+    {
+     "ref": "b:m-thyssen",
+     "nombre": "Museo Thyssen-Bornemisza",
+     "lat": 40.4161,
+     "lng": -3.6948,
+     "distM": 108.5
+    },
+    {
+     "ref": "b:m-prado",
+     "nombre": "Museo del Prado",
+     "lat": 40.4138,
+     "lng": -3.6921,
+     "distM": 50.9
+    },
+    {
+     "ref": "osm:w1002170738",
+     "nombre": "Puerta del Rey Carlos III",
+     "lat": 40.410942,
+     "lng": -3.692257,
+     "distM": 3.4
+    },
+    {
+     "ref": "b:m-reina",
+     "nombre": "Museo Reina Sofía",
+     "lat": 40.4086,
+     "lng": -3.6944,
+     "distM": 40.2
+    },
+    {
+     "ref": "osm:w23076527@1",
+     "nombre": "Cuesta de Moyano",
+     "lat": 40.409474,
+     "lng": -3.69209,
+     "distM": 37
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La fuente de Cibeles se hizo por encargo de Carlos III para embellecer el paseo del Prado",
+     "fuente": "wikivoyage:es:Madrid"
+    },
+    {
+     "dato": "El Museo del Prado tiene una de las mejores colecciones de pintura del mundo, con El Greco, Velázquez y Goya",
+     "fuente": "wikivoyage:en:Madrid/Retiro-Paseo del Arte"
+    },
+    {
+     "dato": "El Reina Sofía ocupa un antiguo hospital público y guarda la mayor colección de España de arte del siglo XX, con el Guernica de Picasso",
+     "fuente": "wikivoyage:en:Madrid/Retiro-Paseo del Arte"
+    },
+    {
+     "dato": "En la Cuesta de Claudio Moyano hay una feria de libros en casetas, con ejemplares nuevos y de segunda mano",
+     "fuente": "wikivoyage:es:Madrid"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.472,
+    "puntos": 27,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1175,
+    "anclas": [
+     {
+      "ref": "osm:w909137345@1",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w7972161@0.5",
+      "distM": 0.7,
+      "km": 0.512
+     },
+     {
+      "ref": "osm:n14401580620",
+      "distM": 5.9,
+      "km": 0.727
+     },
+     {
+      "ref": "osm:w4350215@0.77",
+      "distM": 0.1,
+      "km": 1.471
+     }
+    ],
+    "sepMaxKm": 0.567,
+    "rodeo": 1.312,
+    "nombrados": [
+     {
+      "ref": "b:m-cibeles",
+      "nombre": "Plaza de Cibeles",
+      "distM": 39.8
+     },
+     {
+      "ref": "b:wd-Q1472798",
+      "nombre": "Neptuno",
+      "distM": 43.5
+     },
+     {
+      "ref": "b:m-thyssen",
+      "nombre": "Museo Thyssen-Bornemisza",
+      "distM": 108.5
+     },
+     {
+      "ref": "b:m-prado",
+      "nombre": "Museo del Prado",
+      "distM": 50.9
+     },
+     {
+      "ref": "osm:w1002170738",
+      "nombre": "Puerta del Rey Carlos III",
+      "distM": 3.4
+     },
+     {
+      "ref": "b:m-reina",
+      "nombre": "Museo Reina Sofía",
+      "distM": 40.2
+     },
+     {
+      "ref": "osm:w23076527@1",
+      "nombre": "Cuesta de Moyano",
+      "distM": 37
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-m-granvia",
+      "parte": 0.085
+     }
+    ],
+    "rutaDif": 0.007
+   },
+   "avisos": [
+    "rodeo: entre «Monumento a Velázquez» y «Calle de Santa Isabel» el recorrido mide 1,31 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "lugar nombrado «Museo Thyssen-Bornemisza» (b:m-thyssen): queda a 108 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "d7bcd0a9614aa9e0f19aed1e4775c6a2067b1c7ec437997dc45c6ffc7d0dfaf5",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-3.692613,40.419272;-3.693714,40.415066;-3.692692,40.413727;-3.693936,40.408687?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T20:11:28.362Z",
+    "distanciaM": 1481.6
+   }
+  },
+  "w-m-retiro": {
+   "anclas": [
+    {
+     "ref": "osm:w29419688@0.18",
+     "nombre": "Calle de Alcalá",
+     "lat": 40.419942,
+     "lng": -3.688206,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w29470678@0.15",
+     "nombre": "Salón del Estanque",
+     "lat": 40.418079,
+     "lng": -3.685202,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w29470678@0.9",
+     "nombre": "Salón del Estanque",
+     "lat": 40.415855,
+     "lng": -3.684352,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w23595006@0.212",
+     "nombre": "Paseo Julio Romero de Torres",
+     "lat": 40.415542,
+     "lng": -3.682337,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1125195109@0.444",
+     "nombre": "Paseo Julio Romero de Torres",
+     "lat": 40.413991,
+     "lng": -3.682069,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:m-alcala",
+     "nombre": "Puerta de Alcalá",
+     "lat": 40.42,
+     "lng": -3.6887,
+     "distM": 42.1
+    },
+    {
+     "ref": "osm:w29470678@0.5",
+     "nombre": "Salón del Estanque",
+     "lat": 40.417041,
+     "lng": -3.684805,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q3891623",
+     "nombre": "Palacio de Velázquez",
+     "lat": 40.41519,
+     "lng": -3.68199,
+     "distM": 41.1
+    },
+    {
+     "ref": "b:m-cristal",
+     "nombre": "Palacio de Cristal (Retiro)",
+     "lat": 40.4136,
+     "lng": -3.6818,
+     "distM": 48.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Retiro es el parque principal de Madrid y tiene un gran estanque donde se alquilan botes de remo",
+     "fuente": "wikivoyage:en:Madrid/Retiro-Paseo del Arte"
+    },
+    {
+     "dato": "La Puerta de Alcalá es una puerta neoclásica del siglo XVIII en una esquina del parque",
+     "fuente": "wikivoyage:es:Madrid"
+    },
+    {
+     "dato": "El Palacio de Cristal es una gran construcción hecha enteramente de vidrio dentro del parque",
+     "fuente": "wikivoyage:en:Madrid/Retiro-Paseo del Arte"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.072,
+    "puntos": 15,
+    "resumen": 9,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 839,
+    "anclas": [
+     {
+      "ref": "osm:w29419688@0.18",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "osm:w29470678@0.15",
+      "distM": 0,
+      "km": 0.382
+     },
+     {
+      "ref": "osm:w29470678@0.9",
+      "distM": 0.1,
+      "km": 0.638
+     },
+     {
+      "ref": "osm:w23595006@0.212",
+      "distM": 0.1,
+      "km": 0.89
+     },
+     {
+      "ref": "osm:w1125195109@0.444",
+      "distM": 0.1,
+      "km": 1.072
+     }
+    ],
+    "sepMaxKm": 0.327,
+    "rodeo": 1.445,
+    "nombrados": [
+     {
+      "ref": "b:m-alcala",
+      "nombre": "Puerta de Alcalá",
+      "distM": 42.1
+     },
+     {
+      "ref": "osm:w29470678@0.5",
+      "nombre": "Salón del Estanque",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q3891623",
+      "nombre": "Palacio de Velázquez",
+      "distM": 41.1
+     },
+     {
+      "ref": "b:m-cristal",
+      "nombre": "Palacio de Cristal (Retiro)",
+      "distM": 48.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [
+    "rodeo: entre «Salón del Estanque» y «Paseo Julio Romero de Torres» el recorrido mide 1,45 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "8089ffa2afa653a68165c4e2c53f8b171f2ed8d88656bebaf32507104a545fd0",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-3.688206,40.419942;-3.685202,40.418079;-3.684352,40.415855;-3.682337,40.415542;-3.682069,40.413991?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T20:11:29.592Z",
+    "distanciaM": 1079.6
+   }
+  },
+  "w-m-latina": {
+   "anclas": [
+    {
+     "ref": "osm:w1332271198@0.602",
+     "nombre": "Plaza Mayor",
+     "lat": 40.415375,
+     "lng": -3.708119,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w49016408@0.458",
+     "nombre": "Calle de Cuchilleros",
+     "lat": 40.414158,
+     "lng": -3.708113,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w4519457@0.457",
+     "nombre": "Calle de la Cava Baja",
+     "lat": 40.41249,
+     "lng": -3.709057,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w4519457@0.988",
+     "nombre": "Calle de la Cava Baja",
+     "lat": 40.411521,
+     "lng": -3.710609,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w4347788@0.709",
+     "nombre": "Plaza de la Paja",
+     "lat": 40.412451,
+     "lng": -3.71174,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w5856624@0.743",
+     "nombre": "Calle de la Redondilla",
+     "lat": 40.411938,
+     "lng": -3.71345,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w4347927@0",
+     "nombre": "Plaza de San Francisco",
+     "lat": 40.410529,
+     "lng": -3.713955,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:m-plazamayor",
+     "nombre": "Plaza Mayor",
+     "lat": 40.4155,
+     "lng": -3.7074,
+     "distM": 62.7
+    },
+    {
+     "ref": "b:m-latina",
+     "nombre": "Tapas en La Latina (Cava Baja)",
+     "lat": 40.412,
+     "lng": -3.7098,
+     "distM": 8.8
+    },
+    {
+     "ref": "b:wd-Q2473884",
+     "nombre": "Basílica de San Francisco el Grande",
+     "lat": 40.41048,
+     "lng": -3.71439,
+     "distM": 37.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Latina es el barrio de las tapas, con muchos bares en la Cava Baja y en Cuchilleros",
+     "fuente": "wikivoyage:en:Madrid"
+    },
+    {
+     "dato": "La cúpula de San Francisco el Grande está entre las mayores de la cristiandad entre las de planta circular, y la basílica tiene cuadros de Zurbarán y Goya",
+     "fuente": "wikivoyage:es:Madrid"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.143,
+    "puntos": 24,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 728,
+    "anclas": [
+     {
+      "ref": "osm:w1332271198@0.602",
+      "distM": 0.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:w49016408@0.458",
+      "distM": 0.8,
+      "km": 0.142
+     },
+     {
+      "ref": "osm:w4519457@0.457",
+      "distM": 1.7,
+      "km": 0.356
+     },
+     {
+      "ref": "osm:w4519457@0.988",
+      "distM": 0.1,
+      "km": 0.535
+     },
+     {
+      "ref": "osm:w4347788@0.709",
+      "distM": 0.8,
+      "km": 0.721
+     },
+     {
+      "ref": "osm:w5856624@0.743",
+      "distM": 0.2,
+      "km": 0.944
+     },
+     {
+      "ref": "osm:w4347927@0",
+      "distM": 0.4,
+      "km": 1.143
+     }
+    ],
+    "sepMaxKm": 0.201,
+    "rodeo": 1.431,
+    "nombrados": [
+     {
+      "ref": "b:m-plazamayor",
+      "nombre": "Plaza Mayor",
+      "distM": 62.7
+     },
+     {
+      "ref": "b:m-latina",
+      "nombre": "Tapas en La Latina (Cava Baja)",
+      "distM": 8.8
+     },
+     {
+      "ref": "b:wd-Q2473884",
+      "nombre": "Basílica de San Francisco el Grande",
+      "distM": 37.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.017
+   },
+   "avisos": [
+    "rodeo: entre «Plaza de la Paja» y «Calle de la Redondilla» el recorrido mide 1,43 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "a3504cc7797e3a8d9a910d40cb6830e3ffb11989965dd02839ac91349d386ba7",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-3.708119,40.415375;-3.708113,40.414158;-3.709057,40.41249;-3.710609,40.411521;-3.71174,40.412451;-3.71345,40.411938;-3.713955,40.410529?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T20:11:30.818Z",
+    "distanciaM": 1162.8
+   }
+  },
+  "w-m-debod": {
+   "anclas": [
+    {
+     "ref": "osm:w1443015598@0",
+     "nombre": "Plaza de Oriente",
+     "lat": 40.418919,
+     "lng": -3.712772,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w7732102@0.947",
+     "nombre": "Calle de Bailén",
+     "lat": 40.420429,
+     "lng": -3.713057,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w548797040",
+     "nombre": "Monumento a Cervantes",
+     "lat": 40.423177,
+     "lng": -3.712607,
+     "distM": 7.3
+    },
+    {
+     "ref": "b:m-debod",
+     "nombre": "Templo de Debod",
+     "lat": 40.424,
+     "lng": -3.7177,
+     "distM": 7.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2193218",
+     "nombre": "Plaza de Oriente",
+     "lat": 40.41806,
+     "lng": -3.71222,
+     "distM": 105.9
+    },
+    {
+     "ref": "b:m-palacio",
+     "nombre": "Palacio Real",
+     "lat": 40.418,
+     "lng": -3.7143,
+     "distM": 140.8
+    },
+    {
+     "ref": "b:m-sabatini",
+     "nombre": "Jardines de Sabatini",
+     "lat": 40.4206,
+     "lng": -3.714,
+     "distM": 81.7
+    },
+    {
+     "ref": "b:m-espana",
+     "nombre": "Plaza de España",
+     "lat": 40.4233,
+     "lng": -3.7123,
+     "distM": 35.7
+    },
+    {
+     "ref": "b:m-debod",
+     "nombre": "Templo de Debod",
+     "lat": 40.424,
+     "lng": -3.7177,
+     "distM": 7.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Templo de Debod fue un regalo de Egipto a España por la ayuda para salvar los templos de Abu Simbel de las aguas de la presa de Asuán",
+     "fuente": "wikivoyage:en:Madrid/Moncloa"
+    },
+    {
+     "dato": "Desde el mirador junto al templo se ve el Palacio Real, y sus atardeceres son conocidos",
+     "fuente": "wikivoyage:es:Madrid"
+    },
+    {
+     "dato": "En la Plaza de España hay un monumento a Cervantes con Don Quijote y Sancho Panza",
+     "fuente": "wikivoyage:en:Madrid/Moncloa"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.076,
+    "puntos": 22,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0.028,
+    "extremosM": 704,
+    "anclas": [
+     {
+      "ref": "osm:w1443015598@0",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w7732102@0.947",
+      "distM": 0.3,
+      "km": 0.2
+     },
+     {
+      "ref": "osm:w548797040",
+      "distM": 7.3,
+      "km": 0.541
+     },
+     {
+      "ref": "b:m-debod",
+      "distM": 7.1,
+      "km": 1.076
+     }
+    ],
+    "sepMaxKm": 0.441,
+    "rodeo": 1.213,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2193218",
+      "nombre": "Plaza de Oriente",
+      "distM": 105.9
+     },
+     {
+      "ref": "b:m-palacio",
+      "nombre": "Palacio Real",
+      "distM": 140.8
+     },
+     {
+      "ref": "b:m-sabatini",
+      "nombre": "Jardines de Sabatini",
+      "distM": 81.7
+     },
+     {
+      "ref": "b:m-espana",
+      "nombre": "Plaza de España",
+      "distM": 35.7
+     },
+     {
+      "ref": "b:m-debod",
+      "nombre": "Templo de Debod",
+      "distM": 7.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [
+    "lugar nombrado «Plaza de Oriente» (b:wd-Q2193218): queda a 106 m de la traza (máximo 150)",
+    "lugar nombrado «Palacio Real» (b:m-palacio): queda a 141 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "fdd424bd51aedafed9305faf094bc95b8ee08efcae619a4df67f25a06da6b9d2",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-3.712772,40.418919;-3.713057,40.420429;-3.712607,40.423177;-3.7177,40.424?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T20:11:32.048Z",
+    "distanciaM": 1090.4
+   }
+  }
+ },
+ "descartados": {}
+}

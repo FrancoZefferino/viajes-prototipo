@@ -2,9 +2,8 @@
 // Barcelona — lugares, excursiones y caminatas. Horarios, cierres y precios APROXIMADOS (en €): verificar antes de lanzar.
 // ids con prefijo "b-".
 // =====================================================================
-import { kinds, walk, ALL } from './make.js';
+import { kinds, ALL } from './make.js';
 const { mon, mus, par, shop, eat, exc } = kinds('b-');
-const w = walk('b-');
 
 export const PLACES = [
   // ---------------- MONUMENTOS ----------------
@@ -117,29 +116,4 @@ export const PLACES = [
     'Ideal para un día de playa más tranquilo que la Barceloneta.', { access: { min: 40, label: 'tren R2 Sud' } }),
 ];
 
-export const WALKS = [
-  w('gotico', 'Barrio Gótico: de Plaça de Catalunya a la Plaça Reial', 'Gothic_Quarter,_Barcelona', 1.3, 45,
-    'Por el Portal de l\'Àngel hasta la catedral, el Pont del Bisbe, la Plaça Sant Jaume y la Plaça Reial.',
-    'Perdete por los callejones: aparecen plazas escondidas y restos de la muralla romana.',
-    [[41.3870, 2.1700], [41.3860, 2.1735], [41.3848, 2.1752], [41.3839, 2.1763], [41.3830, 2.1772], [41.3826, 2.1770], [41.3815, 2.1760], [41.3802, 2.1753]]),
-  w('rambla', 'La Rambla hasta el mar', 'La_Rambla,_Barcelona', 1.4, 35,
-    'De la Plaça de Catalunya al monumento a Colón, pasando por la Boqueria y el Liceu.',
-    'Seguí hasta el Port Vell por la pasarela de madera.',
-    [[41.3870, 2.1700], [41.3845, 2.1718], [41.3817, 2.1725], [41.3800, 2.1740], [41.3780, 2.1760], [41.3760, 2.1777], [41.3752, 2.1778]]),
-  w('born', 'El Born y la Ciutadella', 'El_Born', 1.6, 45,
-    'Desde el Museu Picasso a Santa Maria del Mar, el Born Centre Cultural, el parque y el Arco de Triunfo.',
-    'A la tarde el Born se llena de terrazas.',
-    [[41.3852, 2.1810], [41.3837, 2.1820], [41.3850, 2.1835], [41.3870, 2.1855], [41.3881, 2.1873], [41.3895, 2.1840], [41.3910, 2.1806]]),
-  w('modernista', 'Paseo modernista por el Passeig de Gràcia', 'Passeig_de_Gràcia', 1.3, 40,
-    'La "manzana de la discordia" con Casa Batlló y Casa Amatller, y más arriba La Pedrera.',
-    'Mirá los faroles con bancos de mosaico: son de 1906.',
-    [[41.3870, 2.1700], [41.3895, 2.1675], [41.3917, 2.1650], [41.3935, 2.1635], [41.3954, 2.1619], [41.3975, 2.1595]]),
-  w('mar', 'Port Vell y la playa de la Barceloneta', 'Port_Vell', 2.2, 55,
-    'Del monumento a Colón por el puerto viejo y el barrio de pescadores hasta la playa.',
-    'Terminá con un vermut o una paella frente al mar.',
-    [[41.3752, 2.1778], [41.3760, 2.1800], [41.3790, 2.1850], [41.3800, 2.1885], [41.3784, 2.1925], [41.3760, 2.1900], [41.3740, 2.1890]]),
-  w('montjuic', 'Montjuïc: de Plaça d\'Espanya al castillo', 'Montjuïc', 2.4, 70,
-    'Escalinatas y escaleras mecánicas hasta el MNAC, la Fundació Miró y los jardines, hasta el castillo.',
-    'Hacela de subida en sentido inverso si preferís: el teleférico baja al puerto.',
-    [[41.3750, 2.1491], [41.3725, 2.1505], [41.3712, 2.1517], [41.3685, 2.1533], [41.3686, 2.1600], [41.3637, 2.1664]]),
-];
+// Los 6 paseos a pie (w-b-gotico … w-b-montjuic) son generados desde la v58.37: src/data/paseos/barcelona.js

@@ -20,6 +20,7 @@
 // etapa-14.json (v58.30) tampoco: declara como agregados los 10 paseos a pie generados de las 5 ciudades de Países Bajos (Róterdam 3, La Haya 2, Utrecht 2, Delft 2 y Giethoorn 1).
 // etapa-15.json (v58.31) tampoco: declara como agregados los 12 paseos a pie generados de las 5 ciudades de Bélgica (Gante 3, Amberes 3, Bruselas 2, Brujas 2 y Lovaina 2).
 // etapa-16.json (v58.32) tampoco: declara como agregados los 11 paseos a pie generados de las 6 ciudades de Portugal (Lagos 2, Faro 1, Sintra 2, Cascais 2, Coímbra 2 y Évora 2).
+// etapa-17.json (v58.37) tampoco: declara corregidas Madrid, Barcelona y Lisboa, cuyos 17 paseos a pie de siempre pasaron a ser generados (mismos ids, mismo orden).
 import '../tests/support/cargar-todo.mjs';   // deja cargadas las ciudades listas (se cargan a pedido desde la v58.8)
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';

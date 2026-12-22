@@ -2,9 +2,8 @@
 // Lisboa — lugares, excursiones y caminatas. Horarios, cierres y precios APROXIMADOS (en €): verificar antes de lanzar.
 // Lisboa tiene muchas subidas: la caminata se calcula más lenta (ver cities.js). ids con prefijo "li-".
 // =====================================================================
-import { kinds, walk, ALL } from './make.js';
+import { kinds, ALL } from './make.js';
 const { mon, mus, par, shop, eat, exc } = kinds('li-');
-const w = walk('li-');
 
 export const PLACES = [
   // ---------------- MONUMENTOS ----------------
@@ -117,25 +116,4 @@ export const PLACES = [
     'En tren es una hora y media.', { access: { min: 90, label: 'tren' } }),
 ];
 
-export const WALKS = [
-  w('alfama', 'Alfama: de la Sé al Castillo', 'Alfama', 1.0, 40,
-    'Callejones y escaleras del barrio más antiguo, con miradores, ropa colgada y olor a sardinas.',
-    'Es de subida: tomala con calma y parate en los miradores.',
-    [[38.7099, -9.1325], [38.7105, -9.1315], [38.7117, -9.1302], [38.7125, -9.1310], [38.7133, -9.1325], [38.7139, -9.1335]]),
-  w('baixa', 'Baixa y Chiado: del Comercio al Carmo', 'Baixa', 1.5, 45,
-    'De la gran plaza por la Rua Augusta y el Rossio, el elevador de Santa Justa y el Convento do Carmo hasta el Chiado.',
-    'Terminá con un café en A Brasileira.',
-    [[38.7076, -9.1365], [38.7087, -9.1366], [38.7100, -9.1375], [38.7138, -9.1390], [38.7121, -9.1394], [38.7120, -9.1405], [38.7108, -9.1420]]),
-  w('belem', 'Belém: de los Jerónimos a la Torre', 'Belém_(Lisbon)', 1.6, 45,
-    'Del monasterio por los jardines y el Padrão dos Descobrimentos, junto al río, hasta la Torre de Belém.',
-    'Empezá con un pastel de nata en Pastéis de Belém.',
-    [[38.6979, -9.2068], [38.6960, -9.2070], [38.6936, -9.2057], [38.6930, -9.2100], [38.6925, -9.2140], [38.6916, -9.2160]]),
-  w('bairro', 'Bairro Alto y sus miradores', 'Bairro_Alto', 1.0, 35,
-    'Del Chiado por las calles del Bairro Alto hasta el mirador de São Pedro de Alcântara.',
-    'De noche es el barrio de los bares; de día, tranquilo y con ropa al sol.',
-    [[38.7108, -9.1420], [38.7120, -9.1440], [38.7135, -9.1445], [38.7154, -9.1442], [38.7165, -9.1430]]),
-  w('tejo', 'Junto al Tajo: de Cais do Sodré al Campo das Cebolas', 'Tagus', 1.4, 35,
-    'Paseo plano junto al río, por la Ribeira das Naus y la Plaza del Comercio.',
-    'Al atardecer el sol cae detrás del puente 25 de Abril.',
-    [[38.7060, -9.1450], [38.7065, -9.1420], [38.7070, -9.1395], [38.7076, -9.1365], [38.7085, -9.1320]]),
-];
+// Los 5 paseos a pie (w-li-alfama … w-li-tejo) son generados desde la v58.37: src/data/paseos/lisboa.js
