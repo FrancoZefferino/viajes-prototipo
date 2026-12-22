@@ -1,5 +1,5 @@
 // =====================================================================
-// Londres — lugares, excursiones y caminatas recomendadas.
+// Londres — lugares y excursiones. Sus 8 paseos a pie (w-l-…) son generados desde la v58.39 (src/data/paseos/londres.js).
 // Mismo formato que places.js, con constructores cortos.
 // Horarios, días de cierre y precios son APROXIMADOS (en £): verificar antes de lanzar.
 // Muchos museos de Londres son gratis (price 0). Las coordenadas son aproximadas.
@@ -181,58 +181,4 @@ export const PLACES = [
     'Los estudios donde se filmó Harry Potter: sets originales, el Gran Comedor, el Callejón Diagon y el expreso de Hogwarts.',
     'Hay que reservar con meses de anticipación y con horario fijo. Se llega con un tren y un autobús especial desde Euston.',
     { access: { min: 60, label: 'tren desde Euston + autobús del estudio' } }),
-];
-
-// =====================================================================
-// Caminatas recomendadas. Cada una son puntos de paso [lat, lng]; la app traza el camino por las calles.
-// =====================================================================
-export const WALKS = [
-  {
-    id: 'w-l-westminster', name: 'Westminster clásico: del Big Ben al Palacio de Buckingham', wiki: 'Westminster', km: 1.7, visit: 45,
-    desc: 'Desde el puente de Westminster pasando por el Parlamento, la Abadía y el parque St James hasta el Palacio de Buckingham por la avenida The Mall.',
-    tip: 'Mejor por la mañana, con menos gente. Coordiná con el cambio de guardia si querés verlo.',
-    path: [[51.5008, -0.1219], [51.5007, -0.1246], [51.4999, -0.1275], [51.5003, -0.1292], [51.5013, -0.1325], [51.5016, -0.1358], [51.5019, -0.1385], [51.5014, -0.1419]],
-  },
-  {
-    id: 'w-l-southbank', name: 'South Bank: del London Eye al Tower Bridge', wiki: 'South_Bank', km: 4.5, visit: 90,
-    desc: 'El paseo más lindo junto al Támesis: el Southbank Centre, la Oxo Tower, Tate Modern, el Globe, Borough Market y el HMS Belfast.',
-    tip: 'Hacelo al atardecer, caminando hacia el Tower Bridge. Hay bares y puestos de comida en todo el recorrido.',
-    path: [[51.5033, -0.1196], [51.5052, -0.1179], [51.5073, -0.1100], [51.5078, -0.1050], [51.5076, -0.0994], [51.5081, -0.0972], [51.5063, -0.0930], [51.5055, -0.0910], [51.5062, -0.0860], [51.5055, -0.0795], [51.5055, -0.0754]],
-  },
-  {
-    id: 'w-l-soho', name: 'De Trafalgar Square a Soho y Covent Garden', wiki: 'Soho', km: 2.5, visit: 60,
-    desc: 'Piccadilly Circus, Carnaby Street, el Barrio Chino, Leicester Square y Covent Garden, entre teatros, tiendas y restaurantes.',
-    tip: 'De noche hay más ambiente, con los teatros del West End y las luces de las calles.',
-    path: [[51.5080, -0.1281], [51.5090, -0.1320], [51.5100, -0.1347], [51.5118, -0.1373], [51.5130, -0.1389], [51.5130, -0.1360], [51.5117, -0.1320], [51.5108, -0.1290], [51.5112, -0.1255], [51.5118, -0.1226]],
-  },
-  {
-    id: 'w-l-city', name: 'La City: de San Pablo a la Torre de Londres', wiki: 'City_of_London', km: 2.4, visit: 55,
-    desc: 'Del casco histórico financiero: la catedral de San Pablo, el Banco de Inglaterra, el Monument, Leadenhall Market y la Torre de Londres.',
-    tip: 'Mejor un día de semana: los fines de semana la City está casi vacía y muchos locales cierran.',
-    path: [[51.5138, -0.0984], [51.5136, -0.0940], [51.5134, -0.0890], [51.5120, -0.0868], [51.5101, -0.0860], [51.5105, -0.0830], [51.5100, -0.0790], [51.5088, -0.0765], [51.5081, -0.0759]],
-  },
-  {
-    id: 'w-l-hyde', name: 'Hyde Park y Kensington Gardens hasta el Albert Memorial', wiki: 'Hyde_Park,_London', km: 2.5, visit: 55,
-    desc: 'Se cruza el parque desde Hyde Park Corner, junto al lago Serpentine, hasta el Albert Memorial y los museos de South Kensington.',
-    tip: 'Si cae la tarde, es un paseo tranquilo. En verano el Serpentine tiene botes y zona para sentarse.',
-    path: [[51.5027, -0.1527], [51.5043, -0.1580], [51.5052, -0.1640], [51.5050, -0.1700], [51.5035, -0.1745], [51.5024, -0.1775]],
-  },
-  {
-    id: 'w-l-canal', name: "Regent's Canal: de Camden a Little Venice", wiki: "Regent's_Canal", km: 4.0, visit: 80,
-    desc: 'Por el camino de sirga junto al canal, pasando por Camden Lock, el zoológico y Regent\'s Park, hasta el barrio de Little Venice.',
-    tip: 'Es un paseo largo y llano, ideal con buen tiempo. Hay barcos que hacen el mismo recorrido por el canal.',
-    path: [[51.5413, -0.1463], [51.5385, -0.1515], [51.5372, -0.1560], [51.5320, -0.1690], [51.5290, -0.1745], [51.5260, -0.1780], [51.5231, -0.1830]],
-  },
-  {
-    id: 'w-l-greenwich', name: 'Greenwich: del Cutty Sark al Observatorio', wiki: 'Greenwich', km: 1.0, visit: 30,
-    desc: 'Del velero Cutty Sark pasando por el Antiguo Colegio Naval hasta la colina del Observatorio Real, con la mejor vista del río.',
-    tip: 'Se llega en barco por el Támesis, lo que hace el viaje parte del paseo.',
-    path: [[51.4827, -0.0096], [51.4829, -0.0072], [51.4812, -0.0050], [51.4795, -0.0030], [51.4780, -0.0012], [51.4769, -0.0005]],
-  },
-  {
-    id: 'w-l-nottinghill', name: 'Notting Hill y Portobello Road', wiki: 'Notting_Hill', km: 1.5, visit: 40,
-    desc: 'Casas de colores pastel, el mercado de anticuarios de Portobello Road y calles tranquilas de un barrio muy fotografiado.',
-    tip: 'El sábado se llena de puestos y de gente; un día de semana está más tranquilo.',
-    path: [[51.5094, -0.1967], [51.5115, -0.1980], [51.5127, -0.2010], [51.5140, -0.2035], [51.5155, -0.2050], [51.5175, -0.2060], [51.5200, -0.2065]],
-  },
 ];

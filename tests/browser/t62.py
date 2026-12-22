@@ -142,17 +142,24 @@ with sync_playwright() as p:
         chk(noerr(errs), 'B: sin errores de página', errs[:2])
         pg.context.close()
 
-    @sec('B · control: un paseo de los de antes sí pide su ruta')
+    @sec('B · control: un paseo sin recorrido guardado sí pide su ruta')
     def _():
         pg, errs = mk(b, 1280, mobile=False)
         pedidos = con_rutas_caidas(pg, parche=False)
-        # v58.22: el control era «Orillas del Sena» en París, que desde esta versión trae su recorrido guardado; pasa a un paseo que sigue escrito a mano.
+        # v58.22: el control era «Orillas del Sena» en París. Desde la v58.39 no queda ningún paseo escrito a mano: a «South Bank» (Londres) se le saca el recorrido del archivo que se sirve.
+        arch = glob.glob(REPO + '/docs/ciudades/londres.*.js'); txt = open(arch[0], encoding='utf-8').read() if len(arch) == 1 else ''
+        ini = txt.index('=', txt.index(']=') + 1) + 1
+        datos = json.loads(txt[ini:].rstrip().rstrip(';'))
+        viejo = [w for w in datos['walks'] if w['id'] == 'w-l-southbank']
+        quitada = [w.pop('traza', None) for w in viejo]
+        servido = txt[:ini] + json.dumps(datos, ensure_ascii=False) + ';\n'
+        pg.route('**/ciudades/londres.*.js', lambda r: r.fulfill(status=200, content_type='text/javascript', body=servido))
         setup(pg, 'londres', '2027-01-19', '2027-01-21', assign=[{'uid': 'a1', 'id': 'w-l-southbank', 'day': 0}])
         pg.wait_for_function("window.App && App._plans && App._plans.length > 0", timeout=15000); pg.wait_for_timeout(2500)
         arch = glob.glob(REPO + '/docs/ciudades/londres.*.js'); txt = open(arch[0], encoding='utf-8').read() if len(arch) == 1 else ''
         viejo = [w for w in (json.loads(txt[txt.index('=', txt.index(']=') + 1) + 1:].rstrip().rstrip(';'))['walks'] if txt else []) if w['id'] == 'w-l-southbank']
-        chk(len(viejo) == 1 and not viejo[0].get('traza'), 'B control: (control) en el archivo de Londres que se publica, «South Bank» sigue sin recorrido guardado', viejo and list(viejo[0].keys()))
-        chk([n for n in pedidos if n >= 3], 'B control: en Londres, «South Bank» (sin traza guardada) pide su ruta como siempre', pedidos)
+        chk(len(viejo) == 1 and quitada[0] and len(viejo[0].get('path') or []) >= 3, 'B control: (control) «South Bank» trae su recorrido en el archivo que se publica y acá se sirve sin él', viejo and list(viejo[0].keys()))
+        chk([n for n in pedidos if n >= 3], 'B control: sin recorrido guardado, «South Bank» pide su ruta como siempre', pedidos)
         linea = pg.evaluate("App._walkLine ? App._walkLine('w-l-southbank') : null")
         chk(isinstance(linea, list) and len(linea) >= 2, 'B control: y mientras la ruta no llega se dibuja uniendo sus puntos', linea and len(linea))
         chk(noerr(errs), 'B control: sin errores de página', errs[:2])

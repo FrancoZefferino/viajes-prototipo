@@ -2,9 +2,8 @@
 // Praga — lugares, excursiones y caminatas. Horarios, cierres y precios APROXIMADOS (en coronas checas, Kč): verificar antes de lanzar.
 // ids con prefijo "p-".
 // =====================================================================
-import { kinds, walk, ALL } from './make.js';
+import { kinds, ALL } from './make.js';
 const { mon, mus, par, shop, eat, exc } = kinds('p-');
-const w = walk('p-');
 
 export const PLACES = [
   // ---------------- MONUMENTOS ----------------
@@ -114,27 +113,4 @@ export const PLACES = [
   exc('krumlov', 'Český Krumlov', 'Český_Krumlov', 48.8127, 14.3175, '09:00', '18:00', 420, 0,
     'Un pueblo medieval de cuento en un meandro del río, con un enorme castillo y su torre pintada.',
     'El viaje es largo: en ómnibus directo son casi tres horas.', { access: { min: 180, label: 'ómnibus' } }),
-];
-
-export const WALKS = [
-  w('real', 'Camino Real: de la Torre de la Pólvora al Castillo', 'Royal_Route', 2.4, 70,
-    'El recorrido de las coronaciones: la Ciudad Vieja, el reloj, el Puente de Carlos, Malá Strana y la subida al castillo.',
-    'Empezá muy temprano para cruzar el puente sin multitudes.',
-    [[50.0873, 14.4277], [50.0870, 14.4250], [50.0875, 14.4213], [50.0868, 14.4170], [50.0862, 14.4140], [50.0865, 14.4114], [50.0870, 14.4060], [50.0880, 14.4035], [50.0893, 14.4010], [50.0909, 14.4005]]),
-  w('josefov', 'El Barrio Judío (Josefov)', 'Josefov', 0.9, 30,
-    'De la Plaza de la Ciudad Vieja por la calle Pařížská entre sinagogas y el antiguo cementerio.',
-    'Recordá que el sábado las sinagogas están cerradas.',
-    [[50.0875, 14.4213], [50.0890, 14.4190], [50.0900, 14.4180], [50.0905, 14.4160], [50.0910, 14.4170]]),
-  w('petrin', 'Malá Strana y la colina de Petřín', 'Malá_Strana', 2.0, 60,
-    'Desde la isla Kampa por los jardines hasta el mirador de Petřín y el monasterio de Strahov.',
-    'Subí en funicular y hacé la caminata de bajada, que es más linda.',
-    [[50.0850, 14.4080], [50.0845, 14.4040], [50.0835, 14.4000], [50.0830, 14.3960], [50.0835, 14.3930], [50.0860, 14.3890]]),
-  w('nove', 'Ciudad Nueva: de Wenceslao a la Casa Danzante', 'New_Town,_Prague', 2.0, 50,
-    'Del Museo Nacional por la Plaza de Wenceslao, pasajes art nouveau y la Národní, hasta el río.',
-    'Entrá al pasaje Lucerna y a la Casa Municipal.',
-    [[50.0790, 14.4310], [50.0810, 14.4280], [50.0835, 14.4240], [50.0820, 14.4190], [50.0790, 14.4170], [50.0755, 14.4141]]),
-  w('rio', 'La orilla del Moldava: de la Casa Danzante al Puente de Carlos', 'Vltava', 1.4, 35,
-    'Junto al río, con vistas al castillo, pasando por el Teatro Nacional y el Café Slavia.',
-    'Al atardecer el castillo se ve dorado desde esta orilla.',
-    [[50.0755, 14.4141], [50.0785, 14.4135], [50.0810, 14.4130], [50.0835, 14.4135], [50.0855, 14.4135], [50.0865, 14.4114]]),
 ];
