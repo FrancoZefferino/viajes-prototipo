@@ -702,6 +702,29 @@ Ninguna es necesaria para seguir sumando ciudades. Cada una se propone en un inf
 Esta sección alcanza para seguir el trabajo de paseos **sin la conversación anterior y sin el Proyecto de Claude**. Es una foto del
 21/12/2026 y se actualiza al cerrar cada tanda (14.6). Si algo de acá no coincide con el repositorio, manda el repositorio.
 
+### 14.0 Cómo continuar (al 22/12/2026, v58.36)
+
+Publicado en este orden: v58.33 (MapLibre 5.24.2), v58.34 (las reservas mandan), v58.35 (los paseos ya no pierden el final) y
+v58.36 (las visitas en el camino no estiran un paseo más de 600 m o la mitad de su largo). Ninguna cambió paseos ni datos.
+
+Pendiente, en este orden (pedido de Franco):
+
+1. **Correcciones de la auditoría de ChatGPT sobre los paseos** (el PDF no está en el repositorio: pedírselo si hace falta):
+   - textos: consejo de Montjuïc («en sentido inverso… el teleférico baja al puerto»), la afirmación del mercado de pulgas del
+     Tiergarten (Berlín), «los domingos varios museos cuestan 1 €» en el Kunstareal (Múnich), el título del paseo de la Residenz de
+     Múnich (Odeonsplatz o Marienplatz) y el consejo de Atenas «donde termina el paseo», que falla si se invierte;
+   - Bachalpsee (`w-grindelwald-first-bachalpsee`): sigue en la lista, pero fuera del armado automático;
+   - Oporto: el museo duplicado (Cadeia da Relação, Q9672205, y Centro Portugués de Fotografía, Q18484034): dejar de ofrecer una
+     entrada sin borrar el id;
+   - pasar los 46 paseos escritos a mano al generador (9.2): mismos ids, cantidad y orden; sin paseos nuevos, sin circuitos y sin
+     horarios ni precios en los textos.
+   Si alguna de estas pide tocar el motor, se pregunta antes: «es motor, ¿corregimos igual?».
+2. **Paseos a pie de todo Gran Bretaña** (con Edimburgo y Belfast): oxford, glasgow, bath, manchester, liverpool, cambridge,
+   belfast, york, brighton, canterbury, windsor, stratford, cardiff, inverness, standrews, stirling y edimburgo. Londres entra en los 46.
+3. Para afinar más adelante (no pedido): el tope de desvío elige por cercanía al trazado, no por importancia del lugar.
+
+El OK para publicar se pide de nuevo en cada hilo (regla 1 de `CLAUDE.md`). Lo de abajo es la foto anterior, del 21/12/2026.
+
 ### 14.1 Dónde estamos
 
 - **Publicado:** hasta la v58.32 (las 6 ciudades de Portugal; su commit se ve con `git log -- src/version.js`). La v58.22 es `937b230`.
