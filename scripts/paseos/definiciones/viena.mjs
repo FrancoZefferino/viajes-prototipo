@@ -9,11 +9,11 @@ export default [
     id: 'w-vi-ring', deSiempre: true,
     nombre: 'Ringstrasse: de la Ópera al Ayuntamiento',
     wiki: 'Ringstrasse',
-    anclas: ['osm:w127061651@0.436', 'osm:w133999725@0.189', 'osm:w537176980@0.554', 'osm:w149641244@0.124'],
+    anclas: ['osm:w127061651@0.436', 'osm:w133999725@0.189', 'osm:w537176980@0.554', 'osm:w625248194@0'],
     desde: 'Ópera Estatal', hasta: 'Ayuntamiento',
     desc: 'Entre la Ópera Estatal y el Ayuntamiento, por la Ringstrasse, el bulevar que rodea el centro: los museos de arte y de historia natural, el Parlamento y el parque del Rathaus.',
     tip: 'Por la Ringstrasse pasan varios tranvías: si te cansás, podés hacer algún tramo arriba de uno.',
-    nombra: ['b:vi-opera', 'b:vi-khm', 'b:vi-nhm', 'b:vi-parlamento', 'b:vi-rathauspark'],
+    nombra: ['b:vi-opera', 'b:vi-khm', 'b:vi-nhm', 'b:vi-parlamento', 'b:vi-rathauspark', 'b:vi-rathaus'],
     hechos: [
       { dato: 'La Ringstrasse rodea el centro y se construyó donde estaban las antiguas murallas', fuente: 'wikivoyage:en:Vienna/Innere Stadt' },
       { dato: 'El Museo de Historia Natural es el gemelo del Museo de Historia del Arte', fuente: 'wikivoyage:en:Vienna/Innere Stadt' },
@@ -58,7 +58,7 @@ export default [
     wiki: 'Schönbrunn Palace',
     anclas: ['osm:w8756754', 'osm:w1053208551', 'osm:w663053885@0.857', 'osm:w22893165'],
     desde: 'Palacio de Schönbrunn', hasta: 'Glorieta',
-    desc: 'Entre el Palacio de Schönbrunn y la Glorieta, por los jardines barrocos: el gran parterre, la Fuente de Neptuno y la colina con la mejor vista sobre el palacio.',
+    desc: 'Entre el Palacio de Schönbrunn y la Glorieta, por los jardines barrocos: el gran parterre, la Fuente de Neptuno y la colina con una gran vista del palacio.',
     tip: 'Desde la Glorieta hay una gran vista de los jardines y del palacio: vale la pena llegar hasta arriba.',
     nombra: ['b:vi-schonbrunn', 'osm:w1053208551', 'b:vi-glorieta'],
     hechos: [

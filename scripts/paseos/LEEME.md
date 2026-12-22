@@ -80,7 +80,7 @@ Si algo de acá contradice al código, manda el código: avisarle a Franco y cor
 | `scripts/importador/descargar.mjs` | Etapas `paseosf` y `paseost`; `WV_TITULOS` (artículos de Wikivoyage por ciudad) | `WV_TITULOS` sí (ver 8) |
 | `.github/workflows/importador.yml` | Corre las etapas (lista cerrada) y sube `raw/` a la rama `importador-datos` | No |
 | `scripts/ciudades-fuente.mjs` | `paseosGenerados(id)`, `rawOf(id)`: suma los generados después de los escritos a mano | No |
-| `src/data/manuales.js` | Paseos escritos a mano que quedan (3 ciudades). París, Roma, Venecia, Madrid, Barcelona, Lisboa, Berlín y Múnich: `walks: []` | Sí (lo viejo) |
+| `src/data/manuales.js` | Lugares escritos a mano de 11 ciudades. Desde la v58.39 no queda ningún paseo a mano: todas con `walks: []` | Sí (lo viejo) |
 | `src/lib/traza.js` | `trazaCoords(it, byId)`, `paseosFueraDelArmado(perDay, lugares)` | No |
 | `src/map.js` | `walkCoords` usa la traza si existe; `walkLine(id)` para pruebas y hoja | No |
 | `src/main.js` | `pedirRutaPaseo`, pestaña sin paseos, `fuentesPaseo`, `?revisar`, `exclude` del asistente | No |
@@ -677,7 +677,7 @@ Las nueve ya están hechas (Venecia, con 5 paseos, en la v58.25; Madrid 6, Barce
 - `LIMITES`, la fórmula de minutos, las reglas de texto y las fuentes permitidas: son los criterios de calidad. Un cambio, además,
   hace fallar `paseos-datos.test.mjs` en los paseos ya publicados (avisos y valores guardados), y eso es intencional.
 - El motor (`autoplan.js`, `optimizer.js`, `routing.js`) y `supabase/`.
-- Cualquier id publicado, incluidos los 18 paseos de siempre que faltan revisar.
+- Cualquier id publicado.
 - Publicar.
 
 ## 12. Mejoras propuestas (no hechas)
@@ -704,7 +704,7 @@ Ninguna es necesaria para seguir sumando ciudades. Cada una se propone en un inf
   Málaga 2, Bilbao 2, Ronda 2, Cádiz 2, Toledo 2, Córdoba 2, Segovia 2, Gerona 2, Santiago 2, Zaragoza 2, Tarragona 2 y una cada una Palma,
   Salamanca, Alicante, Marbella e Ibiza, y de Francia 19 ciudades con 31 paseos: Marsella 3, Niza 2, Estrasburgo 2, Lyon 2, Burdeos 2, Aix-en-Provence 2, Lille 2, Montpellier 2, Ruan 2, Saint-Malo 2,
   Toulouse 2 y una cada una Annecy, Antibes, Aviñón, Cannes, Carcasona, Colmar, Mont-Saint-Michel y Nantes, y de Alemania 20 ciudades con 27 paseos: Potsdam 3, Hamburgo 2, Colonia 2, Lübeck 2,
-  Ratisbona 2, Tréveris 2 y una cada una Núremberg, Heidelberg, Dresde, Fráncfort, Düsseldorf, Stuttgart, Bremen, Leipzig, Rothenburg, Friburgo, Bamberg, Wurzburgo, Aquisgrán y Baden-Baden, y de Suiza 13 ciudades con 26 paseos: Zúrich 3, Ginebra 3, Berna 3, Basilea 3, Lucerna 2, Grindelwald 2, Lausana 2, Lugano 2, St. Moritz 2 y una cada una Interlaken, Zermatt, Lauterbrunnen y Montreux, y de Países Bajos 5 ciudades con 10 paseos: Róterdam 3, La Haya 2, Utrecht 2, Delft 2 y Giethoorn 1, y de Bélgica 5 ciudades con 12 paseos: Gante 3, Amberes 3, Bruselas 2, Brujas 2 y Lovaina 2, y de Portugal 6 ciudades con 11 paseos: Lagos 2, Faro 1, Sintra 2, Cascais 2, Coímbra 2 y Évora 2, y los «de siempre» revisados en la v58.37 (Madrid 6, Barcelona 6 y Lisboa 5) en la v58.38 (Berlín 6 y Múnich 5) y en la v58.39 (Londres 8, Praga 5 y Viena 5)). Escritos a mano: ninguno. Sin paseos: 108.
+  Ratisbona 2, Tréveris 2 y una cada una Núremberg, Heidelberg, Dresde, Fráncfort, Düsseldorf, Stuttgart, Bremen, Leipzig, Rothenburg, Friburgo, Bamberg, Wurzburgo, Aquisgrán y Baden-Baden, y de Suiza 13 ciudades con 26 paseos: Zúrich 3, Ginebra 3, Berna 3, Basilea 3, Lucerna 2, Grindelwald 2, Lausana 2, Lugano 2, St. Moritz 2 y una cada una Interlaken, Zermatt, Lauterbrunnen y Montreux, y de Países Bajos 5 ciudades con 10 paseos: Róterdam 3, La Haya 2, Utrecht 2, Delft 2 y Giethoorn 1, y de Bélgica 5 ciudades con 12 paseos: Gante 3, Amberes 3, Bruselas 2, Brujas 2 y Lovaina 2, y de Portugal 6 ciudades con 11 paseos: Lagos 2, Faro 1, Sintra 2, Cascais 2, Coímbra 2 y Évora 2, y los «de siempre» revisados en la v58.37 (Madrid 6, Barcelona 6 y Lisboa 5), en la v58.38 (Berlín 6 y Múnich 5) y en la v58.39 (Londres 8, Praga 5 y Viena 5)). Escritos a mano: ninguno. Sin paseos: 108.
 - Fuentes bajadas y sin definiciones publicadas: las de Füssen y Garmisch-Partenkirchen (se exploraron y se descartaron: 10, punto 5).
 - Comprobado el 22/12/2026: al generar las 142 ciudades con lo crudo de `importador-datos`, las 139 anteriores salen idénticas,
   byte por byte, a las publicadas en `src/data/paseos/` y `scripts/paseos/controles/` (la rama se reescribe en cada corrida, pero lo de

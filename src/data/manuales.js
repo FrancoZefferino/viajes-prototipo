@@ -1,4 +1,4 @@
-// Las 11 ciudades que tienen lugares y caminatas escritos a mano (el resto solo tiene lo que bajó el importador, en gen/<id>.js).
+// Las 11 ciudades que tienen lugares escritos a mano (el resto solo tiene lo que bajó el importador, en gen/<id>.js).
 // v58.8: este archivo NO viaja dentro de la app. Lo usan scripts/ciudades-fuente.mjs y las pruebas para armar los archivos de cada ciudad
 // (docs/ciudades/<id>.<huella>.js) que la app baja cuando un viaje usa esa ciudad.
 import { PLACES as P_PARIS } from './places.js';

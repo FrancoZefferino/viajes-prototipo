@@ -29,7 +29,7 @@ export default [
     desde: 'Plaza de la Ciudad Vieja', hasta: 'Plaza Jan Palach',
     desc: 'Entre la Plaza de la Ciudad Vieja y la plaza Jan Palach, junto al río: la calle Pařížská, la sinagoga Vieja-Nueva, del siglo XIII, la sinagoga Maisel y la sinagoga Pinkas, al lado del antiguo cementerio judío.',
     tip: 'En las paredes de la sinagoga Pinkas están escritos, en letras diminutas, los nombres de 77.297 judíos muertos en la guerra: vale la pena detenerse a verlos.',
-    nombra: ['osm:w4353653@0.5', 'osm:w27376006', 'osm:w306390483@0.531', 'b:wd-Q438026', 'b:wd-Q599211'],
+    nombra: ['osm:w4353653@0.5', 'osm:w27376006', 'osm:w306390483@0.531', 'wd:Q517766', 'b:wd-Q438026', 'b:wd-Q599211'],
     hechos: [
       { dato: 'Las paredes de la sinagoga Pinkas llevan escritos los nombres de 77.297 judíos muertos en la guerra', fuente: 'wikivoyage:en:Prague/Old Town and Josefov' },
       { dato: 'La sinagoga Vieja-Nueva es un edificio del siglo XIII', fuente: 'wikivoyage:en:Prague/Old Town and Josefov' },
@@ -75,7 +75,7 @@ export default [
     desde: 'Casa Danzante', hasta: 'Puente de Carlos',
     desc: 'Entre la Casa Danzante y el Puente de Carlos, por las avenidas que bordean el río Moldava, pasando por el Teatro Nacional y el Café Slavia, dos clásicos de la orilla.',
     tip: 'El Teatro Nacional está muy decorado por dentro: si podés ir a una función, vale la pena. Al lado, el Café Slavia sirve para hacer una pausa.',
-    nombra: ['b:p-danzante', 'osm:w425860932@0.86', 'wd:Q521045', 'osm:w839278890'],
+    nombra: ['b:p-danzante', 'osm:w425860932@0.86', 'wd:Q732697', 'wd:Q521045', 'osm:w839278890'],
     hechos: [
       { dato: 'El interior del Teatro Nacional está muy decorado y es una atracción en sí misma', fuente: 'wikivoyage:en:Prague/New Town and Vysehrad' },
       { dato: 'El Café Slavia es un café junto al Teatro Nacional', fuente: 'wikidata:Q521045' },

@@ -780,8 +780,8 @@ src/data/cities.js       ciudades (París, Roma y Londres listas; las demás "pr
 src/data/index.js        categorías, filtros y carga de los datos de la ciudad activa (setCityData)
 src/data/places.js       París: 78 lugares (15 por categoría + 3 excursiones)   ← editar acá
 src/data/roma.js         Roma: 42 lugares, con constructores cortos
-src/data/paseos/         paseos a pie generados (139 ciudades): no se editan a mano, ver «Paseos a pie»
-src/data/londres.js      Londres: 47 lugares + 8 caminatas, con constructores cortos
+src/data/paseos/         paseos a pie generados (142 ciudades): no se editan a mano, ver «Paseos a pie»
+src/data/londres.js      Londres: 47 lugares, con constructores cortos (sus paseos son generados)
 src/data/icons.js        íconos de los puntos (lugares emblemáticos y categorías)
 src/data/providers.js    plataformas de entradas y precios de ejemplo
 src/lib/prefs.js         preferencias, estado físico 1-10 y límites de caminata
