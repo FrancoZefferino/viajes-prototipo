@@ -6,7 +6,7 @@ export const EXTRAS = [];
 export default [
   {
     id: 'w-odense-casa-andersen-catedral-infancia',
-    nombre: 'Tras los pasos de Andersen: de su casa a la de su infancia',
+    nombre: 'Tras los pasos de Andersen: de la casa natal a la de su infancia',
     wiki: 'Hans Christian Andersen Museum',
     anclas: ['osm:w31909724@0.12', 'osm:w553052625@0.375', 'osm:w1190380503@0.967', 'osm:w1122104065@0.73'],
     desde: 'Casa de Andersen', hasta: 'Casa de la infancia',
