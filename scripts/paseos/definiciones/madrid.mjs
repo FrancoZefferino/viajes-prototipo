@@ -61,12 +61,11 @@ export default [
     anclas: ['osm:w29419688@0.18', 'osm:w29470678@0.15', 'osm:w29470678@0.9', 'osm:w23595006@0.212', 'osm:w1125195109@0.444'],
     desde: 'Puerta de Alcalá', hasta: 'Palacio de Cristal',
     desc: 'Por el Parque del Retiro, entre la Puerta de Alcalá y el Palacio de Cristal: el estanque grande, donde se alquilan botes, y el Palacio de Velázquez, por los paseos arbolados del parque.',
-    tip: 'El Palacio de Cristal es una gran construcción hecha enteramente de vidrio y forma parte de las salas de exposiciones del parque.',
+    tip: 'El Palacio de Cristal es una de las salas de exposiciones del parque. Puede estar cerrado por obras: fijate antes si se puede entrar.',
     nombra: ['b:m-alcala', 'osm:w29470678@0.5', 'b:wd-Q3891623', 'b:m-cristal'],
     hechos: [
       { dato: 'El Retiro es el parque principal de Madrid y tiene un gran estanque donde se alquilan botes de remo', fuente: 'wikivoyage:en:Madrid/Retiro-Paseo del Arte' },
       { dato: 'La Puerta de Alcalá es una puerta neoclásica del siglo XVIII en una esquina del parque', fuente: 'wikivoyage:es:Madrid' },
-      { dato: 'El Palacio de Cristal es una gran construcción hecha enteramente de vidrio dentro del parque', fuente: 'wikivoyage:en:Madrid/Retiro-Paseo del Arte' },
       { dato: 'El Palacio de Cristal es una de las salas de exposiciones del parque', fuente: 'wikivoyage:es:Madrid' },
     ],
     refs: ['Wikivoyage'],
