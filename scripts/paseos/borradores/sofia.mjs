@@ -1,0 +1,37 @@
+// Paseos a pie de Sofía (v58.46). Lo escribe una persona; el recorrido, los kilómetros y los minutos los calcula scripts/paseos/generar.mjs.
+// Cada ancla y cada lugar nombrado es un dato bajado (Belanco, Wikidata u OpenStreetMap); cada hecho dice de dónde sale.
+export const CALLES = [];
+export const EXTRAS = [];
+
+export default [
+  {
+    id: 'w-sofia-banya-bashi-rotonda-alexander-nevsky',
+    nombre: 'Sofía de capa en capa: de la mezquita Banya Bashi a Alexander Nevsky',
+    wiki: 'Saint Alexander Nevsky Cathedral, Sofia',
+    anclas: ['b:wd-Q790052', 'b:wd-Q2598073', 'b:wd-Q6057793', 'b:wd-Q602853', 'osm:w1223496143@0.5', 'b:wd-Q43282'],
+    desde: 'Mezquita Banya Bashi', hasta: 'Catedral Alexander Nevsky',
+    desc: 'Siglos de historia en pocas cuadras: la mezquita Banya Bashi, la rotonda de San Jorge, el antiguo palacio real, la iglesia de Santa Sofía que le da nombre a la ciudad y la catedral Alexander Nevsky.',
+    tip: 'En el barrio administrativo las calles tienen adoquines amarillos, colocados a principios del siglo XX: fijate en el piso.',
+    nombra: ['b:wd-Q790052', 'b:wd-Q2598073', 'b:wd-Q6057793', 'b:wd-Q602853', 'b:wd-Q43282'],
+    hechos: [
+      { dato: 'En el centro administrativo las calles están pavimentadas con adoquines amarillos colocados a principios del siglo XX', fuente: 'wikivoyage:en:Sofia' },
+      { dato: 'La rotonda de San Jorge queda detrás del hotel Sheraton, entre las ruinas antiguas del centro', fuente: 'wikivoyage:en:Sofia' },
+    ],
+    refs: ['Wikivoyage'],
+  },
+  {
+    id: 'w-sofia-bulevar-vitosha',
+    nombre: 'El bulevar Vitosha, de Sveta Nedelya hacia la montaña',
+    wiki: 'Saint Nedelya Cathedral, Sofia',
+    anclas: ['osm:w1239220394@0', 'osm:w247666169@0.5', 'osm:w755589517@1', 'osm:w255117119@0'],
+    desde: 'Plaza Sveta Nedelya', hasta: 'Cerca del Palacio de Cultura',
+    desc: 'Desde la plaza Sveta Nedelya por el bulevar Vitosha, la principal calle comercial del centro, con un tramo peatonal y el monte Vitosha al fondo, hasta cerca del Palacio Nacional de Cultura.',
+    tip: 'Desde el bulevar se ve, hacia el sur, el monte Vitosha: es el que le da nombre a la calle.',
+    nombra: ['b:wd-Q520753'],
+    hechos: [
+      { dato: 'Desde el centro se ve el monte Vitosha, muy cerca de la ciudad', fuente: 'wikivoyage:en:Sofia' },
+      { dato: 'El bulevar Vitosha es la principal calle comercial del centro y su parte peatonal es un lugar muy elegido para caminar', fuente: 'wikivoyage:en:Sofia' },
+    ],
+    refs: ['Wikivoyage'],
+  },
+];
