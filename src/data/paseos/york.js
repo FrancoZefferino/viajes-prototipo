@@ -25,7 +25,7 @@ export const PASEOS = [
     km: 0.89,
     visit: 25,
     desc: "Entre los Jardines del Museo de York y la puerta Monk Bar, por Bootham Bar y un tramo de las murallas medievales que rodean el centro, con buenas vistas desde arriba.",
-    tip: "Las murallas son medievales y se levantaron sobre cimientos romanos: desde arriba se puede imaginar a la guardia de la ciudad vigilando.",
+    tip: "Las murallas son medievales y se levantaron sobre cimientos romanos: fijate cómo rodean el centro antiguo.",
     desde: "Jardines del Museo",
     hasta: "Monk Bar",
     fuentes: ["Wikivoyage"],

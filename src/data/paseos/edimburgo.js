@@ -24,7 +24,7 @@ export const PASEOS = [
     wiki: "Calton_Hill",
     km: 1.92,
     visit: 60,
-    desc: "Entre Charlotte Square y Calton Hill, por la Ciudad Nueva: George Street, St Andrew Square y, arriba, los monumentos de la colina con vistas amplias sobre Edimburgo.",
+    desc: "Entre Charlotte Square y Calton Hill, por la Ciudad Nueva: George Street, St Andrew Square y los monumentos de la colina con vistas amplias sobre Edimburgo.",
     tip: "El Monumento Nacional de Calton Hill, en homenaje a los escoceses caídos en las guerras napoleónicas, quiso imitar al Partenón pero se quedó sin fondos.",
     desde: "Charlotte Square",
     hasta: "Calton Hill",

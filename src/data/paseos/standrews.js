@@ -24,7 +24,7 @@ export const PASEOS = [
     wiki: "St_Andrews_Cathedral",
     km: 1.02,
     visit: 25,
-    desc: "Entre la capilla de St Salvator, en la universidad, y el puerto de St Andrews: North Street, la calle The Pends y el costado de las ruinas de la catedral, hasta llegar al puerto.",
+    desc: "Entre la capilla de St Salvator, en la universidad, y el puerto de St Andrews, por North Street, la calle The Pends y el costado de las ruinas de la catedral.",
     tip: "El patio de St Salvator's, de origen medieval, se reconstruyó en el siglo XIX en estilo jacobino; hoy lo ocupan varios departamentos de la universidad.",
     desde: "Capilla de St Salvator",
     hasta: "Puerto de St Andrews",

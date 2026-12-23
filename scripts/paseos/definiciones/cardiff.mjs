@@ -6,11 +6,11 @@ export const EXTRAS = [];
 export default [
   {
     id: 'w-cardiff-mercado-castillo-cathays-park',
-    nombre: 'Del mercado de Cardiff al Museo Nacional de Gales',
+    nombre: 'Del mercado al Museo Nacional de Cardiff',
     wiki: 'Cardiff Castle',
     anclas: ['osm:w29550283@0.62', 'osm:w778981940@0.218', 'osm:w262090102@0.992'],
     desde: 'Mercado de Cardiff', hasta: 'Museo Nacional de Cardiff',
-    desc: 'Entre el mercado y el Museo Nacional de Cardiff: la iglesia de San Juan, la calle del castillo, el ayuntamiento con su cúpula y los jardines de Cathays Park.',
+    desc: 'Entre el mercado y el Museo Nacional de Cardiff: la calle del castillo, el ayuntamiento con su cúpula y los jardines de Cathays Park, con la iglesia de San Juan a un paso del mercado.',
     tip: 'La cúpula del City Hall, coronada por un dragón, es uno de los símbolos del centro; el edificio es de piedra blanca de Portland.',
     nombra: ['b:wd-Q5038445', 'b:wd-Q7593750', 'b:wd-Q1035742', 'b:wd-Q2974562', 'b:wd-Q1321874'],
     hechos: [
@@ -20,7 +20,7 @@ export default [
   },
   {
     id: 'w-cardiff-bahia-techniquest-norwegian-church',
-    nombre: 'La bahía de Cardiff: del Millennium Centre a la iglesia noruega',
+    nombre: 'La bahía de Cardiff: de Techniquest a la iglesia noruega',
     wiki: 'Wales Millennium Centre',
     anclas: ['osm:w43357611@0.423', 'osm:w26435353@0', 'osm:w302778244@0.598', 'osm:w792339093@0.158'],
     desde: 'Techniquest', hasta: 'Iglesia Noruega',

@@ -25,7 +25,7 @@ export default [
     wiki: 'Calton Hill',
     anclas: ['osm:w301944110@0.253', 'osm:w3992691@0.413', 'osm:w23516220@0.926', 'osm:w4019080@0.219', 'osm:w7974110@0.982'],
     desde: 'Charlotte Square', hasta: 'Calton Hill',
-    desc: 'Entre Charlotte Square y Calton Hill, por la Ciudad Nueva: George Street, St Andrew Square y, arriba, los monumentos de la colina con vistas amplias sobre Edimburgo.',
+    desc: 'Entre Charlotte Square y Calton Hill, por la Ciudad Nueva: George Street, St Andrew Square y los monumentos de la colina con vistas amplias sobre Edimburgo.',
     tip: 'El Monumento Nacional de Calton Hill, en homenaje a los escoceses caídos en las guerras napoleónicas, quiso imitar al Partenón pero se quedó sin fondos.',
     nombra: ['b:wd-Q5086152', 'osm:w3992691@0.413', 'osm:w23516220@0.926', 'b:wd-Q1199959'],
     hechos: [

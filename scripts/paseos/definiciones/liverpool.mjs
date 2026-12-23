@@ -12,7 +12,7 @@ export default [
     desde: 'Iglesia de St Nicholas', hasta: 'The Beatles Story',
     desc: 'Entre la iglesia de Our Lady y St Nicholas y The Beatles Story, por la orilla del Mersey: el Royal Liver Building, el Museo de Liverpool y los antiguos almacenes del Albert Dock.',
     tip: 'El Royal Liver Building, de 1911, es el ícono de la costanera; arriba se posan los Liver Birds, las aves mitológicas que son símbolo de la ciudad.',
-    nombra: ['b:wd-Q5116963', 'osm:w24794725@0.17', 'b:wd-Q6940928', 'b:wd-Q2831123', 'b:wd-Q4306068'],
+    nombra: ['wd:Q1469988', 'b:wd-Q5116963', 'osm:w24794725@0.17', 'b:wd-Q6940928', 'b:wd-Q2831123', 'b:wd-Q4306068'],
     hechos: [
       { dato: 'El Royal Liver Building es un rascacielos de 1911 que domina la costanera y es la casa de los legendarios Liver Birds', fuente: 'wikivoyage:en:Liverpool' },
       { dato: 'Los antiguos almacenes del Albert Dock hoy tienen tiendas, restaurantes, hoteles y galerías', fuente: 'wikivoyage:en:Liverpool' },
@@ -27,7 +27,7 @@ export default [
     desde: 'Catedral Metropolitana', hasta: 'Arco de Chinatown',
     desc: 'Entre la Catedral Metropolitana y Chinatown, por Hope Street: la sala de conciertos de la Filarmónica, la enorme Catedral de Liverpool y el arco chino del barrio.',
     tip: 'A la Catedral Metropolitana le dicen Paddy\'s Wigwam; el Chinatown de Liverpool se presenta como el más antiguo de Europa.',
-    nombra: ['b:wd-Q1470975', 'osm:w4086265@0.556', 'b:wd-Q1866506', 'osm:w906629001'],
+    nombra: ['wd:Q7183048', 'b:wd-Q1470975', 'osm:w4086265@0.556', 'b:wd-Q1866506', 'osm:w906629001'],
     hechos: [
       { dato: 'A la Catedral Metropolitana (católica) la apodan Paddy\'s Wigwam', fuente: 'wikivoyage:en:Liverpool' },
       { dato: 'Liverpool tiene el Chinatown más antiguo de Europa', fuente: 'wikivoyage:en:Liverpool' },

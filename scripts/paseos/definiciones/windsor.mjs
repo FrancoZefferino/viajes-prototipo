@@ -23,8 +23,8 @@ export default [
     nombre: 'La Long Walk: del Guildhall hacia el Copper Horse',
     wiki: 'Windsor Guildhall',
     anclas: ['osm:w44308815@0.714', 'osm:w260278803@0.521', 'osm:w23324541@0.12', 'osm:w23324541@0.9', 'osm:w23194641@0.702', 'osm:w23194641@0.424', 'osm:w23194641@0.2', 'osm:w23194641@0'],
-    desde: 'Guildhall de Windsor', hasta: 'Final de la Long Walk',
-    desc: 'Entre el Guildhall y el final de la Long Walk, por Park Street y la gran avenida que atraviesa el Windsor Great Park desde el castillo hacia la estatua del Copper Horse.',
+    desde: 'Guildhall de Windsor', hasta: 'Tramo sur de la Long Walk',
+    desc: 'Entre el Guildhall y el tramo sur de la Long Walk, por Park Street y la gran avenida que atraviesa el Windsor Great Park desde el castillo hacia la estatua del Copper Horse.',
     tip: 'Del Guildhall se cuenta que los concejales exigieron columnas y que Christopher Wren las dejó sin tocar el techo, para mostrar que no sostenían nada.',
     nombra: ['b:wd-Q8024616', 'osm:w260278803@0.521', 'osm:w23324541@0.12'],
     hechos: [

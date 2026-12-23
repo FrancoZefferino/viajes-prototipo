@@ -24,7 +24,7 @@ export const PASEOS = [
     wiki: "Inverness_Cathedral",
     km: 1.33,
     visit: 35,
-    desc: "Entre la catedral de Inverness y Bught Park, río arriba por la orilla del Ness: el teatro Eden Court y, más adelante, el parque desde donde se llega a las arboladas islas del Ness.",
+    desc: "Entre la catedral de Inverness y Bught Park, por la orilla del río Ness: el teatro Eden Court y el parque, desde donde se llega a las arboladas islas del Ness.",
     tip: "Siguiendo cualquiera de las dos orillas del río desde el centro se llega a las islas del Ness, cubiertas de árboles.",
     desde: "Catedral de Inverness",
     hasta: "Bught Park",

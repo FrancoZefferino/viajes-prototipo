@@ -6,11 +6,11 @@
 export const PASEOS = [
   {
     id: "w-cardiff-mercado-castillo-cathays-park",
-    name: "Del mercado de Cardiff al Museo Nacional de Gales",
+    name: "Del mercado al Museo Nacional de Cardiff",
     wiki: "Cardiff_Castle",
     km: 0.83,
     visit: 20,
-    desc: "Entre el mercado y el Museo Nacional de Cardiff: la iglesia de San Juan, la calle del castillo, el ayuntamiento con su cúpula y los jardines de Cathays Park.",
+    desc: "Entre el mercado y el Museo Nacional de Cardiff: la calle del castillo, el ayuntamiento con su cúpula y los jardines de Cathays Park, con la iglesia de San Juan a un paso del mercado.",
     tip: "La cúpula del City Hall, coronada por un dragón, es uno de los símbolos del centro; el edificio es de piedra blanca de Portland.",
     desde: "Mercado de Cardiff",
     hasta: "Museo Nacional de Cardiff",
@@ -20,7 +20,7 @@ export const PASEOS = [
   },
   {
     id: "w-cardiff-bahia-techniquest-norwegian-church",
-    name: "La bahía de Cardiff: del Millennium Centre a la iglesia noruega",
+    name: "La bahía de Cardiff: de Techniquest a la iglesia noruega",
     wiki: "Wales_Millennium_Centre",
     km: 1.02,
     visit: 25,

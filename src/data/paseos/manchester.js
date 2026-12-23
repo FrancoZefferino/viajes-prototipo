@@ -24,7 +24,7 @@ export const PASEOS = [
     wiki: "Science_and_Industry_Museum",
     km: 1.75,
     visit: 45,
-    desc: "Entre el Museo de Ciencia e Industria y el Museo de Historia del Pueblo, por Castlefield: los canales, Deansgate y la biblioteca John Rylands, hasta la orilla del río Irwell.",
+    desc: "Entre el Museo de Ciencia e Industria y el Museo de Historia del Pueblo, por Castlefield: los canales, Deansgate, la biblioteca John Rylands y la orilla del río Irwell.",
     tip: "El Museo de Ciencia e Industria guarda la estación de tren de pasajeros más antigua del mundo que sigue en pie; en Castlefield se ve reconstruida parte del fuerte romano.",
     desde: "Museo de Ciencia e Industria",
     hasta: "Museo de Historia del Pueblo",

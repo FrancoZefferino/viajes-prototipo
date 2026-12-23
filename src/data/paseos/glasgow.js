@@ -38,7 +38,7 @@ export const PASEOS = [
     wiki: "Riverside_Museum",
     km: 1.49,
     visit: 40,
-    desc: "Entre el Museo Riverside y el Centro de Ciencias de Glasgow, por la orilla del río Clyde: el velero Glenlee, los edificios del recinto de eventos y un puente peatonal sobre el río.",
+    desc: "Entre el Museo Riverside y el Centro de Ciencias de Glasgow, por la orilla del río Clyde: el velero Glenlee y un puente peatonal para cruzar el río.",
     tip: "El Glenlee, junto al museo Riverside, es un velero de carga de 1896 que fue buque escuela en España; cuando iban a desguazarlo, lo remolcaron a Glasgow.",
     desde: "Museo Riverside",
     hasta: "Centro de Ciencias",

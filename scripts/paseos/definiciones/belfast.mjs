@@ -11,7 +11,7 @@ export default [
     anclas: ['osm:w552191699@0.012', 'osm:w148210368@0.506', 'osm:w143930427@0.283', 'osm:w133261847@0.313'],
     desde: 'Ayuntamiento de Belfast', hasta: 'Catedral de Santa Ana',
     desc: 'Entre el ayuntamiento y la catedral de Santa Ana, por el centro: Donegall Square, la calle Donegall Place, el reloj Albert Memorial y las calles del barrio de la catedral.',
-    tip: 'El ayuntamiento, de 1906, es de piedra caliza blanca de Portland en estilo barroco; el de Durban, en Sudáfrica, tiene el mismo diseño.',
+    tip: 'El ayuntamiento, de 1906, es de piedra caliza blanca de Portland en estilo barroco; el de Durban, en Sudáfrica, es muy parecido.',
     nombra: ['b:wd-Q3351920', 'b:wd-Q5295642', 'osm:w148210368@0.506', 'b:wd-Q2638495', 'b:wd-Q2942467'],
     hechos: [
       { dato: 'El ayuntamiento se construyó en 1906 en piedra caliza blanca de Portland, en estilo barroco, y el de Durban tiene el mismo diseño', fuente: 'wikivoyage:en:Belfast' },
@@ -25,8 +25,8 @@ export default [
     wiki: 'Titanic Belfast',
     anclas: ['osm:w143930427@0.283', 'osm:w1056525172@0.889', 'osm:w375501372@0.604', 'osm:w553082243@0.652', 'osm:w711859200@1'],
     desde: 'Reloj Albert Memorial', hasta: 'Titanic Belfast',
-    desc: 'Entre el reloj Albert Memorial y el museo Titanic Belfast, cruzando el río Lagan hacia el barrio del Titanic, con el SS Nomadic, barco auxiliar del Titanic, en el camino.',
-    tip: 'El SS Nomadic se construyó en 1911 para llevar pasajeros hasta el Titanic y su gemelo en Cherburgo, porque eran demasiado grandes para atracar allí.',
+    desc: 'Entre el reloj Albert Memorial y el museo Titanic Belfast, cruzando el río Lagan: el barrio del Titanic y el SS Nomadic, que fue barco auxiliar del Titanic.',
+    tip: 'El SS Nomadic se construyó en 1911 para llevar pasajeros en Cherburgo hasta el Olympic y el Titanic, que eran demasiado grandes para atracar allí.',
     nombra: ['b:wd-Q2638495', 'b:wd-Q2287825', 'b:wd-Q924254'],
     hechos: [
       { dato: 'El SS Nomadic se construyó en 1911 para trasladar pasajeros, equipaje y correo al Titanic y al Olympic en Cherburgo, demasiado grandes para atracar', fuente: 'wikivoyage:en:Belfast' },

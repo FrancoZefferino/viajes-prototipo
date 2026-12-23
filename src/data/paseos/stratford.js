@@ -25,7 +25,7 @@ export const PASEOS = [
     km: 0.89,
     visit: 25,
     desc: "Entre la iglesia de la Santísima Trinidad y el puente peatonal Tramway, junto al puente Clopton, por la orilla del Avon, pasando por los teatros Royal Shakespeare y Swan.",
-    tip: "Si podés, andá a ver una obra de Shakespeare en el Royal Shakespeare Theatre, aunque en la escuela te hayan aburrido.",
+    tip: "Si te gusta el teatro, vale la pena ver una obra de Shakespeare en el Royal Shakespeare Theatre.",
     desde: "Iglesia de la Santísima Trinidad",
     hasta: "Puente Tramway",
     fuentes: ["Wikivoyage"],

@@ -26,7 +26,7 @@ export default [
     anclas: ['osm:w192121166@0.892', 'osm:w4015241@0.319', 'osm:w259489181@0.554', 'osm:w173550445@0.525'],
     desde: 'Jardines del Museo', hasta: 'Monk Bar',
     desc: 'Entre los Jardines del Museo de York y la puerta Monk Bar, por Bootham Bar y un tramo de las murallas medievales que rodean el centro, con buenas vistas desde arriba.',
-    tip: 'Las murallas son medievales y se levantaron sobre cimientos romanos: desde arriba se puede imaginar a la guardia de la ciudad vigilando.',
+    tip: 'Las murallas son medievales y se levantaron sobre cimientos romanos: fijate cómo rodean el centro antiguo.',
     nombra: ['b:wd-Q2883914', 'osm:w28759622', 'b:wd-osmw25950009'],
     hechos: [
       { dato: 'Las murallas de York son medievales, construidas sobre cimientos romanos, y desde arriba hay grandes vistas', fuente: 'wikivoyage:en:York' },

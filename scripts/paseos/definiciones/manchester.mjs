@@ -12,7 +12,7 @@ export default [
     desde: 'Catedral de Mánchester', hasta: 'Biblioteca Central',
     desc: 'Entre la Catedral de Mánchester y la Biblioteca Central, por el centro: Exchange Square, St Ann y el Royal Exchange, Albert Square con el ayuntamiento y St Peter\'s Square.',
     tip: 'El Royal Exchange fue el corazón del comercio mundial del algodón; el ayuntamiento, obra de Alfred Waterhouse, es una joya del neogótico.',
-    nombra: ['b:wd-Q971811', 'b:wd-Q3061830', 'osm:w30088882@0', 'b:wd-Q4711262', 'b:wd-Q2578415', 'b:wd-Q7595337'],
+    nombra: ['wd:Q3445926', 'wd:Q7592459', 'b:wd-Q971811', 'b:wd-Q3061830', 'osm:w30088882@0', 'b:wd-Q4711262', 'b:wd-Q2578415', 'b:wd-Q7595337'],
     hechos: [
       { dato: 'El Royal Exchange fue el corazón comercial de Mánchester y del comercio mundial del algodón', fuente: 'wikivoyage:en:Manchester/Victoria-Shopping District' },
       { dato: 'El ayuntamiento es una obra neogótica de Alfred Waterhouse', fuente: 'wikivoyage:en:Manchester/Spinningfields-Albert Square' },
@@ -25,9 +25,9 @@ export default [
     wiki: 'Science and Industry Museum',
     anclas: ['osm:w732478288@0.903', 'osm:w941074033@1', 'osm:w1220701556@0.173', 'osm:w119868797@0.196', 'osm:w29419157@0.486'],
     desde: 'Museo de Ciencia e Industria', hasta: 'Museo de Historia del Pueblo',
-    desc: 'Entre el Museo de Ciencia e Industria y el Museo de Historia del Pueblo, por Castlefield: los canales, Deansgate y la biblioteca John Rylands, hasta la orilla del río Irwell.',
+    desc: 'Entre el Museo de Ciencia e Industria y el Museo de Historia del Pueblo, por Castlefield: los canales, Deansgate, la biblioteca John Rylands y la orilla del río Irwell.',
     tip: 'El Museo de Ciencia e Industria guarda la estación de tren de pasajeros más antigua del mundo que sigue en pie; en Castlefield se ve reconstruida parte del fuerte romano.',
-    nombra: ['b:wd-Q2638616', 'osm:w941074033@1', 'osm:w1220701556@0.173', 'b:wd-Q3374980'],
+    nombra: ['wd:Q1236267', 'b:wd-Q2638616', 'osm:w941074033@1', 'osm:w1220701556@0.173', 'b:wd-Q3374980'],
     hechos: [
       { dato: 'Manchester tiene la estación de tren de pasajeros más antigua del mundo que sigue en pie (Liverpool Road, en el museo de ciencia e industria)', fuente: 'wikivoyage:en:Manchester' },
       { dato: 'En Castlefield se reconstruyeron la puerta norte, parte del muro y otros edificios del fuerte romano, abiertos al público', fuente: 'wikivoyage:en:Manchester/Castlefield-Petersfield' },

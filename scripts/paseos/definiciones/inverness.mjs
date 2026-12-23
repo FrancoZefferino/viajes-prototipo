@@ -25,7 +25,7 @@ export default [
     wiki: 'Inverness Cathedral',
     anclas: ['osm:w4399448@0.874', 'osm:w4399457@0.472', 'osm:w4399458@0.598'],
     desde: 'Catedral de Inverness', hasta: 'Bught Park',
-    desc: 'Entre la catedral de Inverness y Bught Park, río arriba por la orilla del Ness: el teatro Eden Court y, más adelante, el parque desde donde se llega a las arboladas islas del Ness.',
+    desc: 'Entre la catedral de Inverness y Bught Park, por la orilla del río Ness: el teatro Eden Court y el parque, desde donde se llega a las arboladas islas del Ness.',
     tip: 'Siguiendo cualquiera de las dos orillas del río desde el centro se llega a las islas del Ness, cubiertas de árboles.',
     nombra: ['b:wd-Q2399661', 'b:wd-Q5336838', 'b:wd-osmw31301413'],
     hechos: [

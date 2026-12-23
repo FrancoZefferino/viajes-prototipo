@@ -41,6 +41,13 @@
    ],
    "nombrados": [
     {
+     "ref": "wd:Q1469988",
+     "nombre": "Royal Liver Building",
+     "lat": 53.4058,
+     "lng": -2.9958,
+     "distM": 57.5
+    },
+    {
      "ref": "b:wd-Q5116963",
      "nombre": "Church of Our Lady and Saint Nicholas, Liverpool",
      "lat": 53.407,
@@ -125,6 +132,11 @@
     "rodeo": 1.481,
     "nombrados": [
      {
+      "ref": "wd:Q1469988",
+      "nombre": "Royal Liver Building",
+      "distM": 57.5
+     },
+     {
       "ref": "b:wd-Q5116963",
       "nombre": "Church of Our Lady and Saint Nicholas, Liverpool",
       "distM": 15.9
@@ -205,6 +217,13 @@
    ],
    "nombrados": [
     {
+     "ref": "wd:Q7183048",
+     "nombre": "Philharmonic Hall",
+     "lat": 53.4012,
+     "lng": -2.9701,
+     "distM": 31.6
+    },
+    {
      "ref": "b:wd-Q1470975",
      "nombre": "Catedral Metropolitana de Liverpool",
      "lat": 53.40472,
@@ -281,6 +300,11 @@
     "sepMaxKm": 0.425,
     "rodeo": 1.319,
     "nombrados": [
+     {
+      "ref": "wd:Q7183048",
+      "nombre": "Philharmonic Hall",
+      "distM": 31.6
+     },
      {
       "ref": "b:wd-Q1470975",
       "nombre": "Catedral Metropolitana de Liverpool",

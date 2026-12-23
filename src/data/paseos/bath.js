@@ -11,7 +11,7 @@ export const PASEOS = [
     km: 0.83,
     visit: 25,
     desc: "Entre las Termas Romanas y el Museo Holburne, por la abadía, el puente Pulteney, con tiendas a los dos lados, y la elegante calle georgiana Great Pulteney Street.",
-    tip: "El puente Pulteney, de Robert Adam, se terminó en 1773 y es uno de los cuatro del mundo con tiendas a todo lo largo de los dos lados.",
+    tip: "El puente Pulteney, obra de Robert Adam del siglo XVIII, es uno de los cuatro del mundo con tiendas a todo lo largo de los dos lados.",
     desde: "Termas Romanas",
     hasta: "Museo Holburne",
     fuentes: ["Wikivoyage"],

@@ -25,7 +25,7 @@ export default [
     wiki: 'Stirling Old Bridge',
     anclas: ['osm:w62967395@0.567', 'osm:w326154752@0', 'osm:w281527135@0.518'],
     desde: 'Castillo de Stirling', hasta: 'Puente viejo',
-    desc: 'Entre el castillo y el puente viejo de Stirling, bajando del peñón hacia el río Forth: las calles de la parte alta y, al final, el puente de piedra, hoy peatonal.',
+    desc: 'Entre el castillo de Stirling, en lo alto del peñón, y el puente viejo sobre el río Forth, por las calles de la parte alta de la ciudad.',
     tip: 'El puente viejo es hoy solo para caminar; aguas arriba estaba el puente de madera de la batalla de Stirling Bridge, en 1297.',
     nombra: ['b:wd-Q756268', 'b:wd-Q2455138'],
     hechos: [
