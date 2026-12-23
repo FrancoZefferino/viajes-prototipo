@@ -1,0 +1,259 @@
+{
+ "ciudad": "tromso",
+ "paseos": {
+  "w-tromso-polaria-storgata-museo-polar": {
+   "anclas": [
+    {
+     "ref": "osm:w330212518@0.398",
+     "nombre": "Hjalmar Johansens gate",
+     "lat": 69.644026,
+     "lng": 18.948776,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w10529695@0.293",
+     "nombre": "Storgata",
+     "lat": 69.648985,
+     "lng": 18.95524,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w213236734@0.159",
+     "nombre": "Storgata",
+     "lat": 69.652409,
+     "lng": 18.958965,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w22968003@0.672",
+     "nombre": "Søndre Tollbodgate",
+     "lat": 69.65221,
+     "lng": 18.963031,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q28888",
+     "nombre": "Polaria",
+     "lat": 69.64369,
+     "lng": 18.94987,
+     "distM": 56.5
+    },
+    {
+     "ref": "b:wd-Q2296475",
+     "nombre": "Catedral de Tromsø",
+     "lat": 69.64877,
+     "lng": 18.95682,
+     "distM": 65.9
+    },
+    {
+     "ref": "b:wd-Q11995381",
+     "nombre": "Perspektivet Museum",
+     "lat": 69.65231,
+     "lng": 18.95966,
+     "distM": 10.3
+    },
+    {
+     "ref": "b:wd-Q1727268",
+     "nombre": "Polarmuseet",
+     "lat": 69.65221,
+     "lng": 18.96343,
+     "distM": 15.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La catedral luterana, construida en 1861, es la catedral protestante más al norte del mundo y una de las principales iglesias de madera de Noruega",
+     "fuente": "wikivoyage:en:Tromsø"
+    },
+    {
+     "dato": "El Museo Polar está en un almacén de 1830 y muestra la caza ártica y las expediciones al Ártico",
+     "fuente": "wikivoyage:en:Tromsø"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.304,
+    "puntos": 17,
+    "resumen": 11,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1059,
+    "anclas": [
+     {
+      "ref": "osm:w330212518@0.398",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w10529695@0.293",
+      "distM": 0.3,
+      "km": 0.662
+     },
+     {
+      "ref": "osm:w213236734@0.159",
+      "distM": 0.3,
+      "km": 1.068
+     },
+     {
+      "ref": "osm:w22968003@0.672",
+      "distM": 0,
+      "km": 1.304
+     }
+    ],
+    "sepMaxKm": 0.603,
+    "rodeo": 1.489,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q28888",
+      "nombre": "Polaria",
+      "distM": 56.5
+     },
+     {
+      "ref": "b:wd-Q2296475",
+      "nombre": "Catedral de Tromsø",
+      "distM": 65.9
+     },
+     {
+      "ref": "b:wd-Q11995381",
+      "nombre": "Perspektivet Museum",
+      "distM": 10.3
+     },
+     {
+      "ref": "b:wd-Q1727268",
+      "nombre": "Polarmuseet",
+      "distM": 15.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.018
+   },
+   "avisos": [
+    "rodeo: entre «Storgata» y «Søndre Tollbodgate» el recorrido mide 1,49 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "99cc4ba05bbfa7690e7f405a22888b87c75920d7559bca4812f6c15a1543e1d6",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/18.948776,69.644026;18.95524,69.648985;18.958965,69.652409;18.963031,69.65221?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:00.488Z",
+    "distanciaM": 1328.5
+   }
+  },
+  "w-tromso-centro-puente-catedral-artico": {
+   "anclas": [
+    {
+     "ref": "osm:w22812854@0.441",
+     "nombre": "Storgata",
+     "lat": 69.650081,
+     "lng": 18.956401,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w38705387@0.401",
+     "nombre": "Tromsøbrua",
+     "lat": 69.651266,
+     "lng": 18.978083,
+     "distM": 1.5
+    },
+    {
+     "ref": "osm:w38705104@0.255",
+     "nombre": "Alfred Hansens veg",
+     "lat": 69.648169,
+     "lng": 18.987966,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w22812854@0.441",
+     "nombre": "Storgata",
+     "lat": 69.650081,
+     "lng": 18.956401,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q945944",
+     "nombre": "Puente de Tromsø",
+     "lat": 69.6513,
+     "lng": 18.97813,
+     "distM": 5.7
+    },
+    {
+     "ref": "b:wd-Q1319441",
+     "nombre": "Catedral del Ártico",
+     "lat": 69.64807,
+     "lng": 18.9874,
+     "distM": 24.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Ishavskatedralen, de 1965, es el ícono de Tromsø y tiene uno de los vitrales más grandes del norte de Europa",
+     "fuente": "wikivoyage:en:Tromsø"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.786,
+    "puntos": 18,
+    "resumen": 9,
+    "minutos": 55,
+    "retroceso": 0,
+    "extremosM": 1240,
+    "anclas": [
+     {
+      "ref": "osm:w22812854@0.441",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "osm:w38705387@0.401",
+      "distM": 1.5,
+      "km": 1.241
+     },
+     {
+      "ref": "osm:w38705104@0.255",
+      "distM": 0.2,
+      "km": 1.786
+     }
+    ],
+    "sepMaxKm": 0.85,
+    "rodeo": 1.46,
+    "nombrados": [
+     {
+      "ref": "osm:w22812854@0.441",
+      "nombre": "Storgata",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q945944",
+      "nombre": "Puente de Tromsø",
+      "distM": 5.7
+     },
+     {
+      "ref": "b:wd-Q1319441",
+      "nombre": "Catedral del Ártico",
+      "distM": 24.7
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-tromso-polaria-storgata-museo-polar",
+      "parte": 0.264
+     }
+    ],
+    "rutaDif": 0.01
+   },
+   "avisos": [
+    "rodeo: entre «Storgata» y «Tromsøbrua» el recorrido mide 1,46 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "9c0e22be6afff64d009ac0c07621358f08ff7a10d187175efb6ae66c15aeb56a",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/18.956401,69.650081;18.978083,69.651266;18.987966,69.648169?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:01.744Z",
+    "distanciaM": 1804
+   }
+  }
+ },
+ "descartados": {}
+}

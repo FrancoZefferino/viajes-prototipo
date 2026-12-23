@@ -1,0 +1,274 @@
+{
+ "ciudad": "turku",
+ "paseos": {
+  "w-turku-catedral-sibelius-aboa-luostarinmaki": {
+   "anclas": [
+    {
+     "ref": "osm:w519305162@0.484",
+     "nombre": "Tuomiokirkonkatu",
+     "lat": 60.452896,
+     "lng": 22.278906,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w4068505@0.243",
+     "nombre": "Piispankatu",
+     "lat": 60.453458,
+     "lng": 22.278136,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w978475953@0.516",
+     "nombre": "Itäinen Rantakatu",
+     "lat": 60.44982,
+     "lng": 22.273211,
+     "distM": 3.2
+    },
+    {
+     "ref": "osm:w24003420@0.023",
+     "nombre": "Tähtitorninkatu",
+     "lat": 60.44705,
+     "lng": 22.278463,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1187606",
+     "nombre": "Catedral de Turku",
+     "lat": 60.45246,
+     "lng": 22.27853,
+     "distM": 52.9
+    },
+    {
+     "ref": "b:wd-Q4306382",
+     "nombre": "Museo Sibelius",
+     "lat": 60.4536,
+     "lng": 22.2775,
+     "distM": 35.8
+    },
+    {
+     "ref": "b:wd-Q3022430",
+     "nombre": "Aboa Vetus Ars Nova",
+     "lat": 60.44972,
+     "lng": 22.27361,
+     "distM": 27.8
+    },
+    {
+     "ref": "b:wd-Q1979979",
+     "nombre": "Luostarinmäki",
+     "lat": 60.44694,
+     "lng": 22.2775,
+     "distM": 54.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "En 1827 un incendio destruyó casi toda Turku; Luostarinmäki fue la única parte grande de la ciudad que se salvó",
+     "fuente": "wikivoyage:en:Turku"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.15,
+    "puntos": 24,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 647,
+    "anclas": [
+     {
+      "ref": "osm:w519305162@0.484",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w4068505@0.243",
+      "distM": 0.1,
+      "km": 0.1
+     },
+     {
+      "ref": "osm:w978475953@0.516",
+      "distM": 3.2,
+      "km": 0.611
+     },
+     {
+      "ref": "osm:w24003420@0.023",
+      "distM": 0.1,
+      "km": 1.15
+     }
+    ],
+    "sepMaxKm": 0.485,
+    "rodeo": 1.281,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1187606",
+      "nombre": "Catedral de Turku",
+      "distM": 52.9
+     },
+     {
+      "ref": "b:wd-Q4306382",
+      "nombre": "Museo Sibelius",
+      "distM": 35.8
+     },
+     {
+      "ref": "b:wd-Q3022430",
+      "nombre": "Aboa Vetus Ars Nova",
+      "distM": 27.8
+     },
+     {
+      "ref": "b:wd-Q1979979",
+      "nombre": "Luostarinmäki",
+      "distM": 54.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.021
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "08971f8899688e9cb1157c2354c3b3eceefb838a17bc0bb7cad7641cf610e335",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/22.278906,60.452896;22.278136,60.453458;22.273211,60.44982;22.278463,60.44705?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:29.561Z",
+    "distanciaM": 1174.6
+   }
+  },
+  "w-turku-rio-aura-forum-marinum-castillo": {
+   "anclas": [
+    {
+     "ref": "osm:w4690693@0.829",
+     "nombre": "Läntinen Rantakatu",
+     "lat": 60.448363,
+     "lng": 22.267719,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w584251200@0.018",
+     "nombre": "Läntinen Rantakatu",
+     "lat": 60.444744,
+     "lng": 22.254703,
+     "distM": 3
+    },
+    {
+     "ref": "osm:w1152001231@1",
+     "nombre": "Läntinen Rantakatu",
+     "lat": 60.441397,
+     "lng": 22.247082,
+     "distM": 3.6
+    },
+    {
+     "ref": "osm:w1106876071@0.507",
+     "nombre": "Linnankatu",
+     "lat": 60.4374,
+     "lng": 22.235459,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w648836648@0.66",
+     "nombre": "Linnankatu",
+     "lat": 60.435731,
+     "lng": 22.227615,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w4690693@0.829",
+     "nombre": "Läntinen Rantakatu",
+     "lat": 60.448363,
+     "lng": 22.267719,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q3917218",
+     "nombre": "Forum Marinum",
+     "lat": 60.4367,
+     "lng": 22.2342,
+     "distM": 39.3
+    },
+    {
+     "ref": "b:wd-Q136893",
+     "nombre": "Castillo de Turku",
+     "lat": 60.43528,
+     "lng": 22.22764,
+     "distM": 49.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El castillo de Turku es el más grande de Finlandia y data de fines del siglo XIII",
+     "fuente": "wikivoyage:en:Turku"
+    },
+    {
+     "dato": "El Forum Marinum reúne el museo marítimo especializado nacional y el museo de la marina de guerra",
+     "fuente": "wikivoyage:en:Turku"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.735,
+    "puntos": 25,
+    "resumen": 12,
+    "minutos": 70,
+    "retroceso": 0,
+    "extremosM": 2607,
+    "anclas": [
+     {
+      "ref": "osm:w4690693@0.829",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w584251200@0.018",
+      "distM": 3,
+      "km": 0.836
+     },
+     {
+      "ref": "osm:w1152001231@1",
+      "distM": 3.6,
+      "km": 1.401
+     },
+     {
+      "ref": "osm:w1106876071@0.507",
+      "distM": 0,
+      "km": 2.236
+     },
+     {
+      "ref": "osm:w648836648@0.66",
+      "distM": 0.3,
+      "km": 2.735
+     }
+    ],
+    "sepMaxKm": 0.819,
+    "rodeo": 1.075,
+    "nombrados": [
+     {
+      "ref": "osm:w4690693@0.829",
+      "nombre": "Läntinen Rantakatu",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-Q3917218",
+      "nombre": "Forum Marinum",
+      "distM": 39.3
+     },
+     {
+      "ref": "b:wd-Q136893",
+      "nombre": "Castillo de Turku",
+      "distM": 49.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.008
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "1f1b3c1c3fabb40b4e43554a3f186738b576c888928c1ea53b59bcf8607aa18f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/22.267719,60.448363;22.254703,60.444744;22.247082,60.441397;22.235459,60.4374;22.227615,60.435731?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:30.819Z",
+    "distanciaM": 2758.4
+   }
+  }
+ },
+ "descartados": {}
+}

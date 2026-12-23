@@ -1,0 +1,271 @@
+{
+ "ciudad": "malmo",
+ "paseos": {
+  "w-malmo-stortorget-kungsparken-castillo": {
+   "anclas": [
+    {
+     "ref": "osm:w52074963@0",
+     "nombre": "Stortorget",
+     "lat": 55.606632,
+     "lng": 13.000296,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w1037913216@0.557",
+     "nombre": "Lilla Torg",
+     "lat": 55.605092,
+     "lng": 12.998775,
+     "distM": 2.9
+    },
+    {
+     "ref": "osm:w4640810@0.496",
+     "nombre": "Kommendantstigen",
+     "lat": 55.603285,
+     "lng": 12.991588,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w28289467@0.349",
+     "nombre": "Malmöhusvägen",
+     "lat": 55.605622,
+     "lng": 12.98712,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q8711309",
+     "nombre": "Stortorget",
+     "lat": 55.60617,
+     "lng": 13.00024,
+     "distM": 18.8
+    },
+    {
+     "ref": "b:wd-Q10561806",
+     "nombre": "Lilla torg",
+     "lat": 55.60511,
+     "lng": 12.9988,
+     "distM": 3.5
+    },
+    {
+     "ref": "b:wd-Q1810918",
+     "nombre": "Castillo de Malmö",
+     "lat": 55.605,
+     "lng": 12.9875,
+     "distM": 72.6
+    },
+    {
+     "ref": "b:wd-Q59032",
+     "nombre": "Kungsparken",
+     "lat": 55.60306,
+     "lng": 12.99167,
+     "distM": 24.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "En el centro de Stortorget hay una estatua del rey Carlos X Gustavo, que sacó la ciudad del dominio danés, y el ayuntamiento, de 1546, está al este de la plaza",
+     "fuente": "wikivoyage:en:Malmö"
+    },
+    {
+     "dato": "Lilla Torg está rodeada de restaurantes con mesas al aire libre, y Kungsparken, junto al castillo, se trazó hacia 1870 inspirado en el jardín inglés",
+     "fuente": "wikivoyage:en:Malmö"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.32,
+    "puntos": 27,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0.015,
+    "extremosM": 836,
+    "anclas": [
+     {
+      "ref": "osm:w52074963@0",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1037913216@0.557",
+      "distM": 2.9,
+      "km": 0.243
+     },
+     {
+      "ref": "osm:w4640810@0.496",
+      "distM": 0.6,
+      "km": 0.774
+     },
+     {
+      "ref": "osm:w28289467@0.349",
+      "distM": 0.2,
+      "km": 1.32
+     }
+    ],
+    "sepMaxKm": 0.494,
+    "rodeo": 1.429,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q8711309",
+      "nombre": "Stortorget",
+      "distM": 18.8
+     },
+     {
+      "ref": "b:wd-Q10561806",
+      "nombre": "Lilla torg",
+      "distM": 3.5
+     },
+     {
+      "ref": "b:wd-Q1810918",
+      "nombre": "Castillo de Malmö",
+      "distM": 72.6
+     },
+     {
+      "ref": "b:wd-Q59032",
+      "nombre": "Kungsparken",
+      "distM": 24.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.014
+   },
+   "avisos": [
+    "rodeo: entre «Kommendantstigen» y «Malmöhusvägen» el recorrido mide 1,43 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "a4f1e8e045f5b56f1fbd627c0ba1852389f7b2969f148095dc62481232649ded",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/13.000296,55.606632;12.998775,55.605092;12.991588,55.603285;12.98712,55.605622?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:11.859Z",
+    "distanciaM": 1338.9
+   }
+  },
+  "w-malmo-gustav-adolfs-san-pedro-moderna": {
+   "anclas": [
+    {
+     "ref": "osm:w149768768@0.828",
+     "nombre": "Stora Nygatan",
+     "lat": 55.60293,
+     "lng": 12.998096,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w52074963@0",
+     "nombre": "Stortorget",
+     "lat": 55.606632,
+     "lng": 13.000296,
+     "distM": 2.2
+    },
+    {
+     "ref": "osm:w4642579@1",
+     "nombre": "Sankt Petrigatan",
+     "lat": 55.607151,
+     "lng": 13.003142,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w680765644@0.288",
+     "nombre": "Gasverksgatan",
+     "lat": 55.604538,
+     "lng": 13.009104,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q8711309",
+     "nombre": "Stortorget",
+     "lat": 55.60617,
+     "lng": 13.00024,
+     "distM": 22.9
+    },
+    {
+     "ref": "b:wd-Q2756744",
+     "nombre": "Iglesia de San Pedro",
+     "lat": 55.60694,
+     "lng": 13.00344,
+     "distM": 20.6
+    },
+    {
+     "ref": "b:wd-Q1718267",
+     "nombre": "Moderna Museet Malmö",
+     "lat": 55.6046,
+     "lng": 13.0096,
+     "distM": 32.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Gustav Adolfs torg está rodeada en tres de sus lados por edificios con tiendas, y en el lado sur hay un cementerio",
+     "fuente": "wikivoyage:en:Malmö"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.393,
+    "puntos": 24,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 714,
+    "anclas": [
+     {
+      "ref": "osm:w149768768@0.828",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w52074963@0",
+      "distM": 2.2,
+      "km": 0.614
+     },
+     {
+      "ref": "osm:w4642579@1",
+      "distM": 0.2,
+      "km": 0.847
+     },
+     {
+      "ref": "osm:w680765644@0.288",
+      "distM": 0.3,
+      "km": 1.393
+     }
+    ],
+    "sepMaxKm": 0.473,
+    "rodeo": 1.421,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q8711309",
+      "nombre": "Stortorget",
+      "distM": 22.9
+     },
+     {
+      "ref": "b:wd-Q2756744",
+      "nombre": "Iglesia de San Pedro",
+      "distM": 20.6
+     },
+     {
+      "ref": "b:wd-Q1718267",
+      "nombre": "Moderna Museet Malmö",
+      "distM": 32.1
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-malmo-stortorget-kungsparken-castillo",
+      "parte": 0.089
+     }
+    ],
+    "rutaDif": 0.016
+   },
+   "avisos": [
+    "rodeo: entre «Stora Nygatan» y «Stortorget» el recorrido mide 1,42 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "de15119e73a70932575509857e7e902422c6ca8810e3454a708d4c295bf25c02",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/12.998096,55.60293;13.000296,55.606632;13.003142,55.607151;13.009104,55.604538?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:13.117Z",
+    "distanciaM": 1416.1
+   }
+  }
+ },
+ "descartados": {}
+}

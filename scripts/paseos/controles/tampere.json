@@ -1,0 +1,295 @@
+{
+ "ciudad": "tampere",
+ "paseos": {
+  "w-tampere-laukontori-mercado-catedral": {
+   "anclas": [
+    {
+     "ref": "osm:w1582325067@0.232",
+     "nombre": "Laukontori",
+     "lat": 61.494986,
+     "lng": 23.759819,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w197862926@0.678",
+     "nombre": "Hämeenkatu",
+     "lat": 61.49757,
+     "lng": 23.758564,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w196795998@0",
+     "nombre": "Keskustori",
+     "lat": 61.497259,
+     "lng": 23.761052,
+     "distM": 3.2
+    },
+    {
+     "ref": "osm:w22964328@0.379",
+     "nombre": "Hämeenkatu",
+     "lat": 61.497935,
+     "lng": 23.763605,
+     "distM": 3.8
+    },
+    {
+     "ref": "osm:w23360074@0.401",
+     "nombre": "Tuomiokirkonkatu",
+     "lat": 61.502441,
+     "lng": 23.768793,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q17487517",
+     "nombre": "Laukontori",
+     "lat": 61.495,
+     "lng": 23.76,
+     "distM": 9.6
+    },
+    {
+     "ref": "b:wd-Q15055323",
+     "nombre": "Kauppahalli",
+     "lat": 61.49704,
+     "lng": 23.75873,
+     "distM": 53.1
+    },
+    {
+     "ref": "b:wd-Q11896302",
+     "nombre": "Keskustori",
+     "lat": 61.49804,
+     "lng": 23.76042,
+     "distM": 50.2
+    },
+    {
+     "ref": "b:wd-Q222028",
+     "nombre": "Tammerkoski",
+     "lat": 61.49806,
+     "lng": 23.76389,
+     "distM": 7.7
+    },
+    {
+     "ref": "b:wd-Q1236638",
+     "nombre": "Catedral de Tampere",
+     "lat": 61.5025,
+     "lng": 23.76972,
+     "distM": 49.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El mercado cubierto de Tampere se construyó en 1901 y sigue siendo un punto de encuentro de la ciudad",
+     "fuente": "wikivoyage:en:Tampere"
+    },
+    {
+     "dato": "La catedral, de estilo romántico nacional, diseñada por Lars Sonck y terminada en 1907, tiene frescos de Hugo Simberg",
+     "fuente": "wikivoyage:en:Tampere"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.527,
+    "puntos": 42,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0.039,
+    "extremosM": 952,
+    "anclas": [
+     {
+      "ref": "osm:w1582325067@0.232",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w197862926@0.678",
+      "distM": 0.9,
+      "km": 0.411
+     },
+     {
+      "ref": "osm:w196795998@0",
+      "distM": 3.2,
+      "km": 0.583
+     },
+     {
+      "ref": "osm:w22964328@0.379",
+      "distM": 3.8,
+      "km": 0.781
+     },
+     {
+      "ref": "osm:w23360074@0.401",
+      "distM": 0.2,
+      "km": 1.527
+     }
+    ],
+    "sepMaxKm": 0.569,
+    "rodeo": 1.402,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q17487517",
+      "nombre": "Laukontori",
+      "distM": 9.6
+     },
+     {
+      "ref": "b:wd-Q15055323",
+      "nombre": "Kauppahalli",
+      "distM": 53.1
+     },
+     {
+      "ref": "b:wd-Q11896302",
+      "nombre": "Keskustori",
+      "distM": 50.2
+     },
+     {
+      "ref": "b:wd-Q222028",
+      "nombre": "Tammerkoski",
+      "distM": 7.7
+     },
+     {
+      "ref": "b:wd-Q1236638",
+      "nombre": "Catedral de Tampere",
+      "distM": 49.9
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.019
+   },
+   "avisos": [
+    "rodeo: entre «Laukontori» y «Hämeenkatu» el recorrido mide 1,40 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Hämeenkatu» y «Tuomiokirkonkatu» el recorrido mide 1,31 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "6fa832d7063600051de3487b2f1f4045513766167719af6a70dc55e7db06f1c1",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/23.759819,61.494986;23.758564,61.49757;23.761052,61.497259;23.763605,61.497935;23.768793,61.502441?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:33.354Z",
+    "distanciaM": 1557.1
+   }
+  },
+  "w-tampere-finlayson-parque-nasi": {
+   "anclas": [
+    {
+     "ref": "osm:w87221898@0.715",
+     "nombre": "Finlaysoninkuja",
+     "lat": 61.501495,
+     "lng": 23.760314,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w8876627@0.609",
+     "nombre": "Kuninkaankatu",
+     "lat": 61.502278,
+     "lng": 23.755629,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w37836823@0.878",
+     "nombre": "Milavidanrinne",
+     "lat": 61.504027,
+     "lng": 23.751743,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w89586155@0.718",
+     "nombre": "Särkänniemenraitti",
+     "lat": 61.505152,
+     "lng": 23.742916,
+     "distM": 12.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q15846380",
+     "nombre": "Finlaysonin tehdasalue",
+     "lat": 61.50168,
+     "lng": 23.75977,
+     "distM": 6.1
+    },
+    {
+     "ref": "b:wd-Q5450560",
+     "nombre": "Finlaysonin kirkko",
+     "lat": 61.50223,
+     "lng": 23.75498,
+     "distM": 34.2
+    },
+    {
+     "ref": "b:wd-Q1190334",
+     "nombre": "Näsinneula",
+     "lat": 61.50479,
+     "lng": 23.74266,
+     "distM": 42.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El complejo fabril de Finlayson creció a partir de una hilandería que el escocés James Finlayson fundó en 1820",
+     "fuente": "wikivoyage:en:Tampere"
+    },
+    {
+     "dato": "La iglesia de Finlayson, de estilo neogótico y ladrillo rojo, se construyó en 1879 para los obreros de la fábrica",
+     "fuente": "wikivoyage:en:Tampere"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.342,
+    "puntos": 36,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 997,
+    "anclas": [
+     {
+      "ref": "osm:w87221898@0.715",
+      "distM": 0.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:w8876627@0.609",
+      "distM": 0.7,
+      "km": 0.386
+     },
+     {
+      "ref": "osm:w37836823@0.878",
+      "distM": 0.1,
+      "km": 0.714
+     },
+     {
+      "ref": "osm:w89586155@0.718",
+      "distM": 12.4,
+      "km": 1.341
+     }
+    ],
+    "sepMaxKm": 0.485,
+    "rodeo": 1.465,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q15846380",
+      "nombre": "Finlaysonin tehdasalue",
+      "distM": 6.1
+     },
+     {
+      "ref": "b:wd-Q5450560",
+      "nombre": "Finlaysonin kirkko",
+      "distM": 34.2
+     },
+     {
+      "ref": "b:wd-Q1190334",
+      "nombre": "Näsinneula",
+      "distM": 42.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.016
+   },
+   "avisos": [
+    "rodeo: entre «Finlaysoninkuja» y «Kuninkaankatu» el recorrido mide 1,46 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "732fe7ee430858ba90ad8df80bd770905a2bb99b163e2f40d9641dfa06758910",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/23.760314,61.501495;23.755629,61.502278;23.751743,61.504027;23.742916,61.505152?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:34.610Z",
+    "distanciaM": 1364.4
+   }
+  }
+ },
+ "descartados": {}
+}

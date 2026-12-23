@@ -1,0 +1,310 @@
+{
+ "ciudad": "visby",
+ "paseos": {
+  "w-visby-almedalen-catedral-klinten": {
+   "anclas": [
+    {
+     "ref": "osm:w967939005@0.169",
+     "nombre": "Donnersgatan",
+     "lat": 57.640014,
+     "lng": 18.28991,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w424829240@0.352",
+     "nombre": "Strandgatan",
+     "lat": 57.639697,
+     "lng": 18.292333,
+     "distM": 1.9
+    },
+    {
+     "ref": "osm:w171810338@0.975",
+     "nombre": "Ryska Gränd",
+     "lat": 57.641448,
+     "lng": 18.297557,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w7726705@0.913",
+     "nombre": "Norderklint",
+     "lat": 57.641968,
+     "lng": 18.299385,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q691692",
+     "nombre": "Almedalen",
+     "lat": 57.64056,
+     "lng": 18.29083,
+     "distM": 81.9
+    },
+    {
+     "ref": "b:wd-Q3182302",
+     "nombre": "Gotlands museum",
+     "lat": 57.63966,
+     "lng": 18.29245,
+     "distM": 9.9
+    },
+    {
+     "ref": "b:wd-Q664018",
+     "nombre": "Catedral de Visby",
+     "lat": 57.64167,
+     "lng": 18.29778,
+     "distM": 27.9
+    },
+    {
+     "ref": "osm:w7726705@0.913",
+     "nombre": "Norderklint",
+     "lat": 57.641968,
+     "lng": 18.299385,
+     "distM": 0.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Klinten fue el barrio de los trabajadores y hoy es un laberinto de casas pequeñas cubiertas de rosas con vista sobre la ciudad baja",
+     "fuente": "wikivoyage:en:Visby"
+    },
+    {
+     "dato": "La catedral de Visby se construyó a principios del siglo XIII",
+     "fuente": "wikivoyage:en:Visby"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.924,
+    "puntos": 17,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 605,
+    "anclas": [
+     {
+      "ref": "osm:w967939005@0.169",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w424829240@0.352",
+      "distM": 1.9,
+      "km": 0.224
+     },
+     {
+      "ref": "osm:w171810338@0.975",
+      "distM": 0,
+      "km": 0.706
+     },
+     {
+      "ref": "osm:w7726705@0.913",
+      "distM": 0.4,
+      "km": 0.924
+     }
+    ],
+    "sepMaxKm": 0.367,
+    "rodeo": 1.496,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q691692",
+      "nombre": "Almedalen",
+      "distM": 81.9
+     },
+     {
+      "ref": "b:wd-Q3182302",
+      "nombre": "Gotlands museum",
+      "distM": 9.9
+     },
+     {
+      "ref": "b:wd-Q664018",
+      "nombre": "Catedral de Visby",
+      "distM": 27.9
+     },
+     {
+      "ref": "osm:w7726705@0.913",
+      "nombre": "Norderklint",
+      "distM": 0.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [
+    "rodeo: entre «Donnersgatan» y «Strandgatan» el recorrido mide 1,50 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Strandgatan» y «Ryska Gränd» el recorrido mide 1,31 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Ryska Gränd» y «Norderklint» el recorrido mide 1,45 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "fd44ba887df62c00cc50249c782462481999d69e901da48ce48ab2f03a0f696f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/18.28991,57.640014;18.292333,57.639697;18.297557,57.641448;18.299385,57.641968?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:15.647Z",
+    "distanciaM": 932.6
+   }
+  },
+  "w-visby-catedral-ruinas-muralla-norte": {
+   "anclas": [
+    {
+     "ref": "osm:w171810338@0.975",
+     "nombre": "Ryska Gränd",
+     "lat": 57.641448,
+     "lng": 18.297557,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w126799897@0.182",
+     "nombre": "Hospitalsgatan",
+     "lat": 57.643178,
+     "lng": 18.298325,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w708602215@0.53",
+     "nombre": "Sankt Nikolaigränd",
+     "lat": 57.644461,
+     "lng": 18.298325,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w8025253@0.994",
+     "nombre": "Norderväg",
+     "lat": 57.644687,
+     "lng": 18.301065,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w8029749@0.678",
+     "nombre": "Silverhättan",
+     "lat": 57.646266,
+     "lng": 18.29568,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q664018",
+     "nombre": "Catedral de Visby",
+     "lat": 57.64167,
+     "lng": 18.29778,
+     "distM": 15.5
+    },
+    {
+     "ref": "b:wd-osmw434370801",
+     "nombre": "Helige Andes kyrkoruin",
+     "lat": 57.64307,
+     "lng": 18.29838,
+     "distM": 12.7
+    },
+    {
+     "ref": "b:wd-osmw126807117",
+     "nombre": "Sankt Nicolai kyrkoruin",
+     "lat": 57.64415,
+     "lng": 18.29807,
+     "distM": 37.4
+    },
+    {
+     "ref": "b:wd-osmn6634294872",
+     "nombre": "Norderport",
+     "lat": 57.64469,
+     "lng": 18.30106,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-osmw1111524902",
+     "nombre": "Jungfrutornet",
+     "lat": 57.64631,
+     "lng": 18.29556,
+     "distM": 8.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La muralla de Visby se construyó en los siglos XIII y XIV, mide casi 3,5 km y conserva 36 torres y tres puertas principales",
+     "fuente": "wikivoyage:en:Visby"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.11,
+    "puntos": 22,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0.063,
+    "extremosM": 545,
+    "anclas": [
+     {
+      "ref": "osm:w171810338@0.975",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w126799897@0.182",
+      "distM": 0.3,
+      "km": 0.25
+     },
+     {
+      "ref": "osm:w708602215@0.53",
+      "distM": 0.2,
+      "km": 0.43
+     },
+     {
+      "ref": "osm:w8025253@0.994",
+      "distM": 0.1,
+      "km": 0.659
+     },
+     {
+      "ref": "osm:w8029749@0.678",
+      "distM": 0.4,
+      "km": 1.11
+     }
+    ],
+    "sepMaxKm": 0.365,
+    "rodeo": 1.387,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q664018",
+      "nombre": "Catedral de Visby",
+      "distM": 15.5
+     },
+     {
+      "ref": "b:wd-osmw434370801",
+      "nombre": "Helige Andes kyrkoruin",
+      "distM": 12.7
+     },
+     {
+      "ref": "b:wd-osmw126807117",
+      "nombre": "Sankt Nicolai kyrkoruin",
+      "distM": 37.4
+     },
+     {
+      "ref": "b:wd-osmn6634294872",
+      "nombre": "Norderport",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-osmw1111524902",
+      "nombre": "Jungfrutornet",
+      "distM": 8.4
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-visby-almedalen-catedral-klinten",
+      "parte": 0.081
+     }
+    ],
+    "rutaDif": 0.009
+   },
+   "avisos": [
+    "retroceso: repite el 6 % del recorrido (máximo 8 %)",
+    "rodeo: entre «Sankt Nikolaigränd» y «Norderväg» el recorrido mide 1,39 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "ef763674d738c0042492c1eab8184b9752dfc923d48c9acba63df169e4c33d19",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/18.297557,57.641448;18.298325,57.643178;18.298325,57.644461;18.301065,57.644687;18.29568,57.646266?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:16.905Z",
+    "distanciaM": 1120.1
+   }
+  }
+ },
+ "descartados": {}
+}

@@ -1,0 +1,276 @@
+{
+ "ciudad": "kaunas",
+ "paseos": {
+  "w-kaunas-castillo-rotuse-vytautas": {
+   "anclas": [
+    {
+     "ref": "osm:w32316402@1",
+     "nombre": "Pilies g.",
+     "lat": 54.898815,
+     "lng": 23.886243,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w898482851@0.584",
+     "nombre": "Vilniaus g.",
+     "lat": 54.896898,
+     "lng": 23.88893,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w16498901@0.562",
+     "nombre": "Rotušės a.",
+     "lat": 54.896982,
+     "lng": 23.8855,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q3444101",
+     "nombre": "Kauno Švč. Mergelės Marijos Ėmimo į dangų (Vytauto Didžiojo) bažnyčia",
+     "lat": 54.89502,
+     "lng": 23.88661,
+     "distM": 10.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2468497",
+     "nombre": "Castillo de Kaunas",
+     "lat": 54.89889,
+     "lng": 23.885,
+     "distM": 79.9
+    },
+    {
+     "ref": "b:wd-Q1686988",
+     "nombre": "Catedral Basílica de San Pedro y San Pablo",
+     "lat": 54.897,
+     "lng": 23.889,
+     "distM": 11.9
+    },
+    {
+     "ref": "b:wd-Q1851654",
+     "nombre": "Kauno rotušė",
+     "lat": 54.89681,
+     "lng": 23.88619,
+     "distM": 47.7
+    },
+    {
+     "ref": "b:wd-osmw134996152",
+     "nombre": "Perkūno namas",
+     "lat": 54.89561,
+     "lng": 23.88641,
+     "distM": 16.2
+    },
+    {
+     "ref": "b:wd-Q3444101",
+     "nombre": "Kauno Švč. Mergelės Marijos Ėmimo į dangų (Vytauto Didžiojo) bažnyčia",
+     "lat": 54.89502,
+     "lng": 23.88661,
+     "distM": 10.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El castillo de Kaunas es el edificio más antiguo de la ciudad y en su torre redonda funciona una galería de arte",
+     "fuente": "wikivoyage:en:Kaunas"
+    },
+    {
+     "dato": "El ayuntamiento, de estilo renacentista y de mediados del siglo XVI, hoy se conoce como el «Cisne Blanco»",
+     "fuente": "wikivoyage:en:Kaunas"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.901,
+    "puntos": 16,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0.044,
+    "extremosM": 410,
+    "anclas": [
+     {
+      "ref": "osm:w32316402@1",
+      "distM": 0.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:w898482851@0.584",
+      "distM": 0.2,
+      "km": 0.335
+     },
+     {
+      "ref": "osm:w16498901@0.562",
+      "distM": 0.4,
+      "km": 0.592
+     },
+     {
+      "ref": "b:wd-Q3444101",
+      "distM": 10.5,
+      "km": 0.901
+     }
+    ],
+    "sepMaxKm": 0.273,
+    "rodeo": 1.353,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2468497",
+      "nombre": "Castillo de Kaunas",
+      "distM": 79.9
+     },
+     {
+      "ref": "b:wd-Q1686988",
+      "nombre": "Catedral Basílica de San Pedro y San Pablo",
+      "distM": 11.9
+     },
+     {
+      "ref": "b:wd-Q1851654",
+      "nombre": "Kauno rotušė",
+      "distM": 47.7
+     },
+     {
+      "ref": "b:wd-osmw134996152",
+      "nombre": "Perkūno namas",
+      "distM": 16.2
+     },
+     {
+      "ref": "b:wd-Q3444101",
+      "nombre": "Kauno Švč. Mergelės Marijos Ėmimo į dangų (Vytauto Didžiojo) bažnyčia",
+      "distM": 10.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.008
+   },
+   "avisos": [
+    "rodeo: entre «Rotušės a.» y «Kauno Švč. Mergelės Marijos Ėmimo į dangų (Vytauto Didžiojo) bažnyčia» el recorrido mide 1,35 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "304c9de68e5020f46b686e40d0a3a2de0aebac9d514e2604bbde20b86fbc20b6",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/23.886243,54.898815;23.88893,54.896898;23.8855,54.896982;23.88661,54.89502?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:49.765Z",
+    "distanciaM": 908.1
+   }
+  },
+  "w-kaunas-laisves-aleja-san-miguel": {
+   "anclas": [
+    {
+     "ref": "osm:w898482851@0.711",
+     "nombre": "Vilniaus g.",
+     "lat": 54.896554,
+     "lng": 23.891003,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w898482853@1",
+     "nombre": "Laisvės al.",
+     "lat": 54.897506,
+     "lng": 23.906419,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w1023067139@0.865",
+     "nombre": "Laisvės al.",
+     "lat": 54.897132,
+     "lng": 23.917041,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w954503419@0.579",
+     "nombre": "Nepriklausomybės a.",
+     "lat": 54.896715,
+     "lng": 23.921143,
+     "distM": 0.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w898482851@0.711",
+     "nombre": "Vilniaus g.",
+     "lat": 54.896554,
+     "lng": 23.891003,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w898482853@1",
+     "nombre": "Laisvės al.",
+     "lat": 54.897506,
+     "lng": 23.906419,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q3325",
+     "nombre": "Iglesia de San Miguel Arcángel",
+     "lat": 54.89667,
+     "lng": 23.92111,
+     "distM": 5.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La iglesia de San Miguel Arcángel, con cúpula y de estilo neobizantino, se inauguró en 1895 y remata la perspectiva de la Laisvės alėja",
+     "fuente": "wikivoyage:en:Kaunas"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.994,
+    "puntos": 12,
+    "resumen": 7,
+    "minutos": 50,
+    "retroceso": 0,
+    "extremosM": 1930,
+    "anclas": [
+     {
+      "ref": "osm:w898482851@0.711",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w898482853@1",
+      "distM": 0.4,
+      "km": 1.028
+     },
+     {
+      "ref": "osm:w1023067139@0.865",
+      "distM": 0.1,
+      "km": 1.715
+     },
+     {
+      "ref": "osm:w954503419@0.579",
+      "distM": 0.6,
+      "km": 1.994
+     }
+    ],
+    "sepMaxKm": 0.992,
+    "rodeo": 1.043,
+    "nombrados": [
+     {
+      "ref": "osm:w898482851@0.711",
+      "nombre": "Vilniaus g.",
+      "distM": 0.5
+     },
+     {
+      "ref": "osm:w898482853@1",
+      "nombre": "Laisvės al.",
+      "distM": 0.4
+     },
+     {
+      "ref": "b:wd-Q3325",
+      "nombre": "Iglesia de San Miguel Arcángel",
+      "distM": 5.9
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.006
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "6adbed23628b19a4e948f57e4fbecf1b4bd046ce35fbe1a49769ca43d16c299c",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/23.891003,54.896554;23.906419,54.897506;23.917041,54.897132;23.921143,54.896715?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:51.021Z",
+    "distanciaM": 2006
+   }
+  }
+ },
+ "descartados": {}
+}

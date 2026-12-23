@@ -1,0 +1,287 @@
+{
+ "ciudad": "aarhus",
+ "paseos": {
+  "w-aarhus-catedral-canal-ayuntamiento-aros": {
+   "anclas": [
+    {
+     "ref": "osm:w496203690@0",
+     "nombre": "Store Torv",
+     "lat": 56.156838,
+     "lng": 10.20977,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w89369720@0.584",
+     "nombre": "Åboulevarden",
+     "lat": 56.155956,
+     "lng": 10.208921,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w279054981@0.219",
+     "nombre": "Park Allé",
+     "lat": 56.152403,
+     "lng": 10.203657,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w220139689@0.257",
+     "nombre": "Your rainbow panorama",
+     "lat": 56.154104,
+     "lng": 10.199654,
+     "distM": 8.9
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q491260",
+     "nombre": "Catedral de San Clemente de Aarhus",
+     "lat": 56.15686,
+     "lng": 10.21058,
+     "distM": 50.3
+    },
+    {
+     "ref": "osm:w89369720@0.584",
+     "nombre": "Åboulevarden",
+     "lat": 56.155956,
+     "lng": 10.208921,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q1323311",
+     "nombre": "Ayuntamiento de Aarhus",
+     "lat": 56.15248,
+     "lng": 10.20316,
+     "distM": 32.2
+    },
+    {
+     "ref": "b:wd-Q296962",
+     "nombre": "ARoS Aarhus Kunstmuseum",
+     "lat": 56.15389,
+     "lng": 10.19961,
+     "distM": 5.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El ayuntamiento de Aarhus, de Arne Jacobsen y Erik Møller, es una de las obras destacadas de la arquitectura danesa",
+     "fuente": "wikivoyage:en:Aarhus"
+    },
+    {
+     "dato": "«Your Rainbow Panorama», en ARoS, es un recorrido circular en la azotea con vista de la ciudad",
+     "fuente": "wikivoyage:en:Aarhus"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.165,
+    "puntos": 22,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0.009,
+    "extremosM": 705,
+    "anclas": [
+     {
+      "ref": "osm:w496203690@0",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w89369720@0.584",
+      "distM": 0.4,
+      "km": 0.142
+     },
+     {
+      "ref": "osm:w279054981@0.219",
+      "distM": 0.3,
+      "km": 0.726
+     },
+     {
+      "ref": "osm:w220139689@0.257",
+      "distM": 8.9,
+      "km": 1.165
+     }
+    ],
+    "sepMaxKm": 0.511,
+    "rodeo": 1.41,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q491260",
+      "nombre": "Catedral de San Clemente de Aarhus",
+      "distM": 50.3
+     },
+     {
+      "ref": "osm:w89369720@0.584",
+      "nombre": "Åboulevarden",
+      "distM": 0.4
+     },
+     {
+      "ref": "b:wd-Q1323311",
+      "nombre": "Ayuntamiento de Aarhus",
+      "distM": 32.2
+     },
+     {
+      "ref": "b:wd-Q296962",
+      "nombre": "ARoS Aarhus Kunstmuseum",
+      "distM": 5.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.011
+   },
+   "avisos": [
+    "rodeo: entre «Park Allé» y «Your rainbow panorama» el recorrido mide 1,41 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "5f2c8b23b51fdcc8c40502ccd4de38e0e024de6f89f925a0ce7739fd6fba15fb",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/10.20977,56.156838;10.208921,56.155956;10.203657,56.152403;10.199654,56.154104?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:18.180Z",
+    "distanciaM": 1177.5
+   }
+  },
+  "w-aarhus-catedral-vor-frue-den-gamle-by": {
+   "anclas": [
+    {
+     "ref": "osm:w496203690@0",
+     "nombre": "Store Torv",
+     "lat": 56.156838,
+     "lng": 10.20977,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w1283250929@0",
+     "nombre": "Lille Torv",
+     "lat": 56.157471,
+     "lng": 10.207314,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w34028284@0.843",
+     "nombre": "Eugen Warmings Vej",
+     "lat": 56.158886,
+     "lng": 10.191674,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q491260",
+     "nombre": "Catedral de San Clemente de Aarhus",
+     "lat": 56.15686,
+     "lng": 10.21058,
+     "distM": 50.3
+    },
+    {
+     "ref": "osm:w496203690@0",
+     "nombre": "Store Torv",
+     "lat": 56.156838,
+     "lng": 10.20977,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w1283250929@0",
+     "nombre": "Lille Torv",
+     "lat": 56.157471,
+     "lng": 10.207314,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1009083733",
+     "nombre": "Vor Frue Kirke",
+     "lat": 56.1580594,
+     "lng": 10.2049918,
+     "distM": 44.2
+    },
+    {
+     "ref": "b:wd-Q1186756",
+     "nombre": "Den Gamle By",
+     "lat": 56.15889,
+     "lng": 10.19167,
+     "distM": 0
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La cripta de la iglesia Vor Frue, construida hacia 1060, es una de las iglesias de piedra más antiguas de Escandinavia",
+     "fuente": "wikivoyage:en:Aarhus"
+    },
+    {
+     "dato": "Den Gamle By es un museo al aire libre con 75 edificios daneses originales de 1597 a 1909, con tiendas y casas de comida históricas",
+     "fuente": "wikivoyage:en:Aarhus"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.594,
+    "puntos": 34,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1145,
+    "anclas": [
+     {
+      "ref": "osm:w496203690@0",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1283250929@0",
+      "distM": 0.1,
+      "km": 0.186
+     },
+     {
+      "ref": "osm:w34028284@0.843",
+      "distM": 0.5,
+      "km": 1.594
+     }
+    ],
+    "sepMaxKm": 0.982,
+    "rodeo": 1.433,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q491260",
+      "nombre": "Catedral de San Clemente de Aarhus",
+      "distM": 50.3
+     },
+     {
+      "ref": "osm:w496203690@0",
+      "nombre": "Store Torv",
+      "distM": 0.2
+     },
+     {
+      "ref": "osm:w1283250929@0",
+      "nombre": "Lille Torv",
+      "distM": 0.1
+     },
+     {
+      "ref": "osm:w1009083733",
+      "nombre": "Vor Frue Kirke",
+      "distM": 44.2
+     },
+     {
+      "ref": "b:wd-Q1186756",
+      "nombre": "Den Gamle By",
+      "distM": 0
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-aarhus-catedral-canal-ayuntamiento-aros",
+      "parte": 0.043
+     }
+    ],
+    "rutaDif": 0.014
+   },
+   "avisos": [
+    "rodeo: entre «Lille Torv» y «Eugen Warmings Vej» el recorrido mide 1,43 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "205fcf8dc1db7ff6c9df34747d235388248a23e55b29d5b272a677ef88a8962b",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/10.20977,56.156838;10.207314,56.157471;10.191674,56.158886?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:19.436Z",
+    "distanciaM": 1616.3
+   }
+  }
+ },
+ "descartados": {}
+}

@@ -1,0 +1,431 @@
+{
+ "ciudad": "estocolmo",
+ "paseos": {
+  "w-estocolmo-fjallgatan-gamla-stan-palacio": {
+   "anclas": [
+    {
+     "ref": "osm:w387682052@1",
+     "nombre": "Fjällgatan",
+     "lat": 59.317679,
+     "lng": 18.082596,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w864163981@0.273",
+     "nombre": "Slussbrogatan",
+     "lat": 59.320175,
+     "lng": 18.071705,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w1167934252@0.171",
+     "nombre": "Västerlånggatan",
+     "lat": 59.323778,
+     "lng": 18.07115,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w332635708@0.166",
+     "nombre": "Stortorget",
+     "lat": 59.325151,
+     "lng": 18.070772,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w170363230@0.327",
+     "nombre": "Slottsbacken",
+     "lat": 59.325787,
+     "lng": 18.072012,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w387682052@1",
+     "nombre": "Fjällgatan",
+     "lat": 59.317679,
+     "lng": 18.082596,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q579854",
+     "nombre": "Gamla Stan",
+     "lat": 59.325,
+     "lng": 18.07083,
+     "distM": 16.9
+    },
+    {
+     "ref": "osm:w1167934252@0.171",
+     "nombre": "Västerlånggatan",
+     "lat": 59.323778,
+     "lng": 18.07115,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w332635708@0.166",
+     "nombre": "Stortorget",
+     "lat": 59.325151,
+     "lng": 18.070772,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q750444",
+     "nombre": "Palacio Real de Estocolmo",
+     "lat": 59.32667,
+     "lng": 18.07167,
+     "distM": 99.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Stortorget es la plaza más antigua de Estocolmo (siglo XIII); en 1520 fue el escenario del Baño de Sangre de Estocolmo, que provocó el levantamiento contra los daneses",
+     "fuente": "wikivoyage:en:Stockholm/Gamla stan"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.637,
+    "puntos": 29,
+    "resumen": 12,
+    "minutos": 45,
+    "retroceso": 0,
+    "extremosM": 1080,
+    "anclas": [
+     {
+      "ref": "osm:w387682052@1",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w864163981@0.273",
+      "distM": 0.6,
+      "km": 0.746
+     },
+     {
+      "ref": "osm:w1167934252@0.171",
+      "distM": 0.8,
+      "km": 1.306
+     },
+     {
+      "ref": "osm:w332635708@0.166",
+      "distM": 0.1,
+      "km": 1.508
+     },
+     {
+      "ref": "osm:w170363230@0.327",
+      "distM": 0.4,
+      "km": 1.637
+     }
+    ],
+    "sepMaxKm": 0.677,
+    "rodeo": 1.401,
+    "nombrados": [
+     {
+      "ref": "osm:w387682052@1",
+      "nombre": "Fjällgatan",
+      "distM": 0.2
+     },
+     {
+      "ref": "b:wd-Q579854",
+      "nombre": "Gamla Stan",
+      "distM": 16.9
+     },
+     {
+      "ref": "osm:w1167934252@0.171",
+      "nombre": "Västerlånggatan",
+      "distM": 0.8
+     },
+     {
+      "ref": "osm:w332635708@0.166",
+      "nombre": "Stortorget",
+      "distM": 0.1
+     },
+     {
+      "ref": "b:wd-Q750444",
+      "nombre": "Palacio Real de Estocolmo",
+      "distM": 99.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [
+    "rodeo: entre «Slussbrogatan» y «Västerlånggatan» el recorrido mide 1,40 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Västerlånggatan» y «Stortorget» el recorrido mide 1,32 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "2115a77c00549c6f198038e7163bfac6fb571bc17c1a3df59b0fb850317061f7",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/18.082596,59.317679;18.071705,59.320175;18.07115,59.323778;18.070772,59.325151;18.072012,59.325787?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:22:51.655Z",
+    "distanciaM": 1647.8
+   }
+  },
+  "w-estocolmo-ayuntamiento-riddarholmen-stortorget": {
+   "anclas": [
+    {
+     "ref": "osm:w680061606@0.951",
+     "nombre": "Hantverkargatan",
+     "lat": 59.328093,
+     "lng": 18.05577,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w8048909@0.898",
+     "nombre": "Birger Jarls Torg",
+     "lat": 59.324833,
+     "lng": 18.065103,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w332635708@0.166",
+     "nombre": "Stortorget",
+     "lat": 59.325151,
+     "lng": 18.070772,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q648483",
+     "nombre": "Ayuntamiento de Estocolmo",
+     "lat": 59.3275,
+     "lng": 18.05472,
+     "distM": 88.4
+    },
+    {
+     "ref": "b:wd-Q657118",
+     "nombre": "Iglesia de Riddarholmen",
+     "lat": 59.32472,
+     "lng": 18.06472,
+     "distM": 24.8
+    },
+    {
+     "ref": "osm:w332635708@0.166",
+     "nombre": "Stortorget",
+     "lat": 59.325151,
+     "lng": 18.070772,
+     "distM": 0.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La iglesia de Riddarholmen es una iglesia medieval muy bien conservada, con las tumbas de muchos reyes suecos; hoy es un museo",
+     "fuente": "wikivoyage:en:Stockholm/Gamla stan"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.369,
+    "puntos": 21,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0.044,
+    "extremosM": 912,
+    "anclas": [
+     {
+      "ref": "osm:w680061606@0.951",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w8048909@0.898",
+      "distM": 0.3,
+      "km": 0.916
+     },
+     {
+      "ref": "osm:w332635708@0.166",
+      "distM": 0.2,
+      "km": 1.369
+     }
+    ],
+    "sepMaxKm": 0.641,
+    "rodeo": 1.43,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q648483",
+      "nombre": "Ayuntamiento de Estocolmo",
+      "distM": 88.4
+     },
+     {
+      "ref": "b:wd-Q657118",
+      "nombre": "Iglesia de Riddarholmen",
+      "distM": 24.8
+     },
+     {
+      "ref": "osm:w332635708@0.166",
+      "nombre": "Stortorget",
+      "distM": 0.2
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-estocolmo-fjallgatan-gamla-stan-palacio",
+      "parte": 0.045
+     }
+    ],
+    "rutaDif": 0.016
+   },
+   "avisos": [
+    "rodeo: entre «Hantverkargatan» y «Birger Jarls Torg» el recorrido mide 1,43 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Birger Jarls Torg» y «Stortorget» el recorrido mide 1,40 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "8d68351865309d284192a76f8ecf8b609708604919e784425c71eab90add94ea",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/18.05577,59.328093;18.065103,59.324833;18.070772,59.325151?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:22:52.915Z",
+    "distanciaM": 1392.2
+   }
+  },
+  "w-estocolmo-strandvagen-vasa-skansen": {
+   "anclas": [
+    {
+     "ref": "osm:w177560550@0",
+     "nombre": "Strandvägen",
+     "lat": 59.33254,
+     "lng": 18.077184,
+     "distM": 3.6
+    },
+    {
+     "ref": "osm:w1088248978@0.439",
+     "nombre": "Djurgårdsbron",
+     "lat": 59.331096,
+     "lng": 18.093872,
+     "distM": 5.5
+    },
+    {
+     "ref": "osm:w1184834889@0",
+     "nombre": "(sin nombre: bridge=yes)",
+     "lat": 59.327553,
+     "lng": 18.091105,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w41573291@0.063",
+     "nombre": "Djurgårdsvägen",
+     "lat": 59.324005,
+     "lng": 18.100689,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w177560550@0",
+     "nombre": "Strandvägen",
+     "lat": 59.33254,
+     "lng": 18.077184,
+     "distM": 3.6
+    },
+    {
+     "ref": "b:wd-Q1232277",
+     "nombre": "Djurgårdsbron",
+     "lat": 59.33111,
+     "lng": 18.09389,
+     "distM": 4.1
+    },
+    {
+     "ref": "b:wd-Q1142142",
+     "nombre": "Nordiska Museet",
+     "lat": 59.32917,
+     "lng": 18.09333,
+     "distM": 37.5
+    },
+    {
+     "ref": "b:wd-Q901371",
+     "nombre": "Museo Vasa",
+     "lat": 59.32807,
+     "lng": 18.09139,
+     "distM": 39.7
+    },
+    {
+     "ref": "b:wd-Q725108",
+     "nombre": "Skansen",
+     "lat": 59.32445,
+     "lng": 18.101,
+     "distM": 50.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El museo Vasa exhibe el buque de guerra que se hundió en el puerto de Estocolmo en su viaje inaugural de 1628 y fue rescatado en 1961 casi entero",
+     "fuente": "wikivoyage:en:Stockholm/Djurgården"
+    },
+    {
+     "dato": "Skansen, fundado en 1891, es un museo al aire libre con más de 150 edificios históricos traídos de toda Suecia",
+     "fuente": "wikivoyage:en:Stockholm/Djurgården"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.384,
+    "puntos": 40,
+    "resumen": 12,
+    "minutos": 60,
+    "retroceso": 0.013,
+    "extremosM": 1634,
+    "anclas": [
+     {
+      "ref": "osm:w177560550@0",
+      "distM": 3.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1088248978@0.439",
+      "distM": 5.5,
+      "km": 1.04
+     },
+     {
+      "ref": "osm:w1184834889@0",
+      "distM": 0.4,
+      "km": 1.607
+     },
+     {
+      "ref": "osm:w41573291@0.063",
+      "distM": 0.5,
+      "km": 2.384
+     }
+    ],
+    "sepMaxKm": 0.961,
+    "rodeo": 1.345,
+    "nombrados": [
+     {
+      "ref": "osm:w177560550@0",
+      "nombre": "Strandvägen",
+      "distM": 3.6
+     },
+     {
+      "ref": "b:wd-Q1232277",
+      "nombre": "Djurgårdsbron",
+      "distM": 4.1
+     },
+     {
+      "ref": "b:wd-Q1142142",
+      "nombre": "Nordiska Museet",
+      "distM": 37.5
+     },
+     {
+      "ref": "b:wd-Q901371",
+      "nombre": "Museo Vasa",
+      "distM": 39.7
+     },
+     {
+      "ref": "b:wd-Q725108",
+      "nombre": "Skansen",
+      "distM": 50.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.008
+   },
+   "avisos": [
+    "rodeo: entre «Djurgårdsbron» y «(sin nombre: bridge=yes)» el recorrido mide 1,35 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "a92d2a530a9d06e15926af1f1759d253ef37611841cd3c3f257cb35d3a10ddb2",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/18.077184,59.33254;18.093872,59.331096;18.091105,59.327553;18.100689,59.324005?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:22:54.173Z",
+    "distanciaM": 2402.6
+   }
+  }
+ },
+ "descartados": {}
+}

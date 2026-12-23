@@ -1,0 +1,132 @@
+{
+ "ciudad": "jurmala",
+ "paseos": {
+  "w-jurmala-jomas-dzintari-playa": {
+   "anclas": [
+    {
+     "ref": "osm:w38163280@1",
+     "nombre": "Jomas iela",
+     "lat": 56.972247,
+     "lng": 23.796687,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w38163280@0.682",
+     "nombre": "Jomas iela",
+     "lat": 56.973137,
+     "lng": 23.801934,
+     "distM": 3.2
+    },
+    {
+     "ref": "osm:w38163280@0.177",
+     "nombre": "Jomas iela",
+     "lat": 56.974602,
+     "lng": 23.810238,
+     "distM": 1.8
+    },
+    {
+     "ref": "osm:w879329724@0.992",
+     "nombre": "(sin nombre: highway=path)",
+     "lat": 56.979127,
+     "lng": 23.811734,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q4205923",
+     "nombre": "Jomas iela",
+     "lat": 56.97314,
+     "lng": 23.80194,
+     "distM": 3
+    },
+    {
+     "ref": "b:wd-Q555767",
+     "nombre": "Sala de conciertos de Dzintari",
+     "lat": 56.97806,
+     "lng": 23.81278,
+     "distM": 85.8
+    },
+    {
+     "ref": "b:wd-osmr12795420",
+     "nombre": "Majoru pludmale",
+     "lat": 56.97926,
+     "lng": 23.81138,
+     "distM": 25.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Las casas de madera de Jūrmala, detrás de las dunas, tienen ventanas divididas, galerías y tejados característicos",
+     "fuente": "wikivoyage:en:Jūrmala"
+    },
+    {
+     "dato": "Jomas iela, la peatonal, tiene tiendas y boutiques orientadas al turismo",
+     "fuente": "wikivoyage:en:Jūrmala"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.54,
+    "puntos": 8,
+    "resumen": 5,
+    "minutos": 50,
+    "retroceso": 0,
+    "extremosM": 1188,
+    "anclas": [
+     {
+      "ref": "osm:w38163280@1",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w38163280@0.682",
+      "distM": 3.2,
+      "km": 0.333
+     },
+     {
+      "ref": "osm:w38163280@0.177",
+      "distM": 1.8,
+      "km": 0.862
+     },
+     {
+      "ref": "osm:w879329724@0.992",
+      "distM": 0.4,
+      "km": 1.54
+     }
+    ],
+    "sepMaxKm": 0.529,
+    "rodeo": 1.333,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q4205923",
+      "nombre": "Jomas iela",
+      "distM": 3
+     },
+     {
+      "ref": "b:wd-Q555767",
+      "nombre": "Sala de conciertos de Dzintari",
+      "distM": 85.8
+     },
+     {
+      "ref": "b:wd-osmr12795420",
+      "nombre": "Majoru pludmale",
+      "distM": 25.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.006
+   },
+   "avisos": [
+    "rodeo: entre «Jomas iela» y «(sin nombre: highway=path)» el recorrido mide 1,33 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "46ad9fed1a9e202b4c463e537c40a23c6c428fb6e21d8c63f466bc9eeb0c335c",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/23.796687,56.972247;23.801934,56.973137;23.810238,56.974602;23.811734,56.979127?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:45.978Z",
+    "distanciaM": 1549.2
+   }
+  }
+ },
+ "descartados": {}
+}

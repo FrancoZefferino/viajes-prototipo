@@ -1,0 +1,311 @@
+{
+ "ciudad": "odense",
+ "paseos": {
+  "w-odense-casa-andersen-catedral-infancia": {
+   "anclas": [
+    {
+     "ref": "osm:w31909724@0.12",
+     "nombre": "Hans Jensens Stræde",
+     "lat": 55.398785,
+     "lng": 10.390711,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w553052625@0.375",
+     "nombre": "Overgade",
+     "lat": 55.397843,
+     "lng": 10.394022,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w1190380503@0.967",
+     "nombre": "Flakhaven",
+     "lat": 55.39567,
+     "lng": 10.388788,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w1122104065@0.73",
+     "nombre": "Munkemøllestræde",
+     "lat": 55.394518,
+     "lng": 10.38739,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q490485",
+     "nombre": "H.C. Andersens Hus",
+     "lat": 55.3987,
+     "lng": 10.39077,
+     "distM": 8.8
+    },
+    {
+     "ref": "b:wd-Q12304739",
+     "nombre": "Bymuseet Møntergården",
+     "lat": 55.3979,
+     "lng": 10.394,
+     "distM": 6.8
+    },
+    {
+     "ref": "b:wd-Q492584",
+     "nombre": "Catedral de San Canuto de Odense",
+     "lat": 55.3954,
+     "lng": 10.38899,
+     "distM": 32.2
+    },
+    {
+     "ref": "b:wd-osmr8779501",
+     "nombre": "Eventyrhaven",
+     "lat": 55.39487,
+     "lng": 10.39021,
+     "distM": 120.4
+    },
+    {
+     "ref": "b:wd-Q1522203",
+     "nombre": "H.C. Andersens Barndomshjem",
+     "lat": 55.39452,
+     "lng": 10.38727,
+     "distM": 7.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "En la cripta de la catedral gótica de San Canuto están las tumbas de Canuto el Santo, que murió como mártir en 1086, y de su hermano",
+     "fuente": "wikivoyage:en:Odense"
+    },
+    {
+     "dato": "La casita amarilla donde se supone que nació Andersen es un símbolo de Odense y quizá la casa más fotografiada de la ciudad",
+     "fuente": "wikivoyage:en:Odense"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.997,
+    "puntos": 18,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0.02,
+    "extremosM": 516,
+    "anclas": [
+     {
+      "ref": "osm:w31909724@0.12",
+      "distM": 0.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:w553052625@0.375",
+      "distM": 0.4,
+      "km": 0.31
+     },
+     {
+      "ref": "osm:w1190380503@0.967",
+      "distM": 0.2,
+      "km": 0.795
+     },
+     {
+      "ref": "osm:w1122104065@0.73",
+      "distM": 0.2,
+      "km": 0.997
+     }
+    ],
+    "sepMaxKm": 0.409,
+    "rodeo": 1.325,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q490485",
+      "nombre": "H.C. Andersens Hus",
+      "distM": 8.8
+     },
+     {
+      "ref": "b:wd-Q12304739",
+      "nombre": "Bymuseet Møntergården",
+      "distM": 6.8
+     },
+     {
+      "ref": "b:wd-Q492584",
+      "nombre": "Catedral de San Canuto de Odense",
+      "distM": 32.2
+     },
+     {
+      "ref": "b:wd-osmr8779501",
+      "nombre": "Eventyrhaven",
+      "distM": 120.4
+     },
+     {
+      "ref": "b:wd-Q1522203",
+      "nombre": "H.C. Andersens Barndomshjem",
+      "distM": 7.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.011
+   },
+   "avisos": [
+    "rodeo: entre «Hans Jensens Stræde» y «Overgade» el recorrido mide 1,33 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Flakhaven» y «Munkemøllestræde» el recorrido mide 1,30 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "lugar nombrado «Eventyrhaven» (b:wd-osmr8779501): queda a 120 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "d3dbd8a292862e184f41ce8ce8826f2ff44545c2cd3cae56205ad834f28b891a",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/10.390711,55.398785;10.394022,55.397843;10.388788,55.39567;10.38739,55.394518?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:20.700Z",
+    "distanciaM": 1007.6
+   }
+  },
+  "w-odense-kongens-have-teatro-brandts": {
+   "anclas": [
+    {
+     "ref": "osm:w144913939@0.652",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 55.399708,
+     "lng": 10.384525,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w54475954@0.452",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 55.398938,
+     "lng": 10.387116,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w1283761785@0.572",
+     "nombre": "Vestergade",
+     "lat": 55.396337,
+     "lng": 10.388461,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w289290601@0.471",
+     "nombre": "Brandts Torv",
+     "lat": 55.396176,
+     "lng": 10.380595,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q10547585",
+     "nombre": "Kongens Have",
+     "lat": 55.39999,
+     "lng": 10.38541,
+     "distM": 63.7
+    },
+    {
+     "ref": "b:wd-osmr2068313",
+     "nombre": "Odense Slot",
+     "lat": 55.39902,
+     "lng": 10.38656,
+     "distM": 31.3
+    },
+    {
+     "ref": "b:wd-Q4568447",
+     "nombre": "Odense Teater",
+     "lat": 55.3985,
+     "lng": 10.3852,
+     "distM": 86.3
+    },
+    {
+     "ref": "b:wd-Q11885103",
+     "nombre": "Odense Rådhus",
+     "lat": 55.39609,
+     "lng": 10.38869,
+     "distM": 31.1
+    },
+    {
+     "ref": "b:wd-Q12323135",
+     "nombre": "Kunstmuseum Brandts",
+     "lat": 55.396,
+     "lng": 10.3808,
+     "distM": 23.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Brandts Klædefabrik es el centro de arte y cultura de Odense",
+     "fuente": "wikivoyage:en:Odense"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.319,
+    "puntos": 25,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 463,
+    "anclas": [
+     {
+      "ref": "osm:w144913939@0.652",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w54475954@0.452",
+      "distM": 1.7,
+      "km": 0.269
+     },
+     {
+      "ref": "osm:w1283761785@0.572",
+      "distM": 0.1,
+      "km": 0.659
+     },
+     {
+      "ref": "osm:w289290601@0.471",
+      "distM": 0.5,
+      "km": 1.319
+     }
+    ],
+    "sepMaxKm": 0.498,
+    "rodeo": 1.455,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q10547585",
+      "nombre": "Kongens Have",
+      "distM": 63.7
+     },
+     {
+      "ref": "b:wd-osmr2068313",
+      "nombre": "Odense Slot",
+      "distM": 31.3
+     },
+     {
+      "ref": "b:wd-Q4568447",
+      "nombre": "Odense Teater",
+      "distM": 86.3
+     },
+     {
+      "ref": "b:wd-Q11885103",
+      "nombre": "Odense Rådhus",
+      "distM": 31.1
+     },
+     {
+      "ref": "b:wd-Q12323135",
+      "nombre": "Kunstmuseum Brandts",
+      "distM": 23.9
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-odense-casa-andersen-catedral-infancia",
+      "parte": 0.15
+     }
+    ],
+    "rutaDif": 0.011
+   },
+   "avisos": [
+    "rodeo: entre «(sin nombre: highway=footway)» y «(sin nombre: highway=footway)» el recorrido mide 1,45 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «(sin nombre: highway=footway)» y «Vestergade» el recorrido mide 1,30 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Vestergade» y «Brandts Torv» el recorrido mide 1,33 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "49d0da2a1957ed0dc66e2b96b5fc8ba6cbaff164e71dfdaff926a10995649453",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/10.384525,55.399708;10.387116,55.398938;10.388461,55.396337;10.380595,55.396176?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:21.957Z",
+    "distanciaM": 1333.6
+   }
+  }
+ },
+ "descartados": {}
+}

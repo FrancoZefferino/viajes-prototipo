@@ -1,0 +1,193 @@
+{
+ "ciudad": "tartu",
+ "paseos": {
+  "w-tartu-puente-ayuntamiento-universidad-toome": {
+   "anclas": [
+    {
+     "ref": "osm:w29420433@0",
+     "nombre": "Raatuse",
+     "lat": 58.380893,
+     "lng": 26.726344,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w117181639@0.747",
+     "nombre": "Raekoja plats",
+     "lat": 58.380361,
+     "lng": 26.723025,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w29981398@0.91",
+     "nombre": "Jaani",
+     "lat": 58.382581,
+     "lng": 26.71946,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w299438852@0.449",
+     "nombre": "Ülikooli",
+     "lat": 58.381141,
+     "lng": 26.720405,
+     "distM": 1.5
+    },
+    {
+     "ref": "osm:w134567982@0.579",
+     "nombre": "Lossi",
+     "lat": 58.379598,
+     "lng": 26.717625,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w29981348@0",
+     "nombre": "Lai",
+     "lat": 58.381007,
+     "lng": 26.715701,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q12365937",
+     "nombre": "Kaarsild",
+     "lat": 58.38077,
+     "lng": 26.7258,
+     "distM": 1.5
+    },
+    {
+     "ref": "b:wd-Q2394712",
+     "nombre": "Tartu Town Hall",
+     "lat": 58.38,
+     "lng": 26.72178,
+     "distM": 49.2
+    },
+    {
+     "ref": "b:wd-Q1698949",
+     "nombre": "Iglesia de San Juan",
+     "lat": 58.38278,
+     "lng": 26.72028,
+     "distM": 30.3
+    },
+    {
+     "ref": "b:wd-Q11896548",
+     "nombre": "Tartu Ülikooli peahoone",
+     "lat": 58.38111,
+     "lng": 26.72,
+     "distM": 25.4
+    },
+    {
+     "ref": "b:wd-Q12364556",
+     "nombre": "Inglisild",
+     "lat": 58.37959,
+     "lng": 26.71763,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q166667",
+     "nombre": "Catedral de Tartu",
+     "lat": 58.38019,
+     "lng": 26.715,
+     "distM": 61.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Delante del ayuntamiento de Tartu está la fuente de los estudiantes que se besan, un símbolo de la ciudad",
+     "fuente": "wikivoyage:en:Tartu"
+    },
+    {
+     "dato": "La iglesia de San Juan, de ladrillo rojo y del siglo XIV, es famosa por sus miles de figuras de terracota medievales",
+     "fuente": "wikivoyage:en:Tartu"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.34,
+    "puntos": 18,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 621,
+    "anclas": [
+     {
+      "ref": "osm:w29420433@0",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w117181639@0.747",
+      "distM": 0.3,
+      "km": 0.214
+     },
+     {
+      "ref": "osm:w29981398@0.91",
+      "distM": 0.1,
+      "km": 0.633
+     },
+     {
+      "ref": "osm:w299438852@0.449",
+      "distM": 1.5,
+      "km": 0.803
+     },
+     {
+      "ref": "osm:w134567982@0.579",
+      "distM": 0.7,
+      "km": 1.113
+     },
+     {
+      "ref": "osm:w29981348@0",
+      "distM": 0,
+      "km": 1.34
+     }
+    ],
+    "sepMaxKm": 0.322,
+    "rodeo": 1.315,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q12365937",
+      "nombre": "Kaarsild",
+      "distM": 1.5
+     },
+     {
+      "ref": "b:wd-Q2394712",
+      "nombre": "Tartu Town Hall",
+      "distM": 49.2
+     },
+     {
+      "ref": "b:wd-Q1698949",
+      "nombre": "Iglesia de San Juan",
+      "distM": 30.3
+     },
+     {
+      "ref": "b:wd-Q11896548",
+      "nombre": "Tartu Ülikooli peahoone",
+      "distM": 25.4
+     },
+     {
+      "ref": "b:wd-Q12364556",
+      "nombre": "Inglisild",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-Q166667",
+      "nombre": "Catedral de Tartu",
+      "distM": 61.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.014
+   },
+   "avisos": [
+    "rodeo: entre «Raekoja plats» y «Jaani» el recorrido mide 1,30 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Ülikooli» y «Lossi» el recorrido mide 1,32 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "6bcaa249888b7272d7019828512b720f2dd204ddd3c05f4fcc75410358a7522f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/26.726344,58.380893;26.723025,58.380361;26.71946,58.382581;26.720405,58.381141;26.717625,58.379598;26.715701,58.381007?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:42.192Z",
+    "distanciaM": 1359
+   }
+  }
+ },
+ "descartados": {}
+}

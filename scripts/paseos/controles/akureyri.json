@@ -1,0 +1,138 @@
+{
+ "ciudad": "akureyri",
+ "paseos": {
+  "w-akureyri-iglesia-jardin-botanico-casa-nonni": {
+   "anclas": [
+    {
+     "ref": "osm:w161796737@0.558",
+     "nombre": "Kaupvangsstræti",
+     "lat": 65.680299,
+     "lng": -18.091728,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1302244806@0.821",
+     "nombre": "Eyrarlandsvegur",
+     "lat": 65.679611,
+     "lng": -18.091576,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w23687727@0.872",
+     "nombre": "Eyrarlandsvegur",
+     "lat": 65.674905,
+     "lng": -18.091554,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w424067639@0.645",
+     "nombre": "Aðalstræti",
+     "lat": 65.666901,
+     "lng": -18.085757,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1629739",
+     "nombre": "Listasafnið á Akureyri",
+     "lat": 65.6804,
+     "lng": -18.0919,
+     "distM": 13.5
+    },
+    {
+     "ref": "b:wd-Q2301279",
+     "nombre": "Iglesia de Akureyri",
+     "lat": 65.67984,
+     "lng": -18.09097,
+     "distM": 38.5
+    },
+    {
+     "ref": "b:wd-Q894637",
+     "nombre": "Lystigardur Akureyrar",
+     "lat": 65.6751,
+     "lng": -18.0934,
+     "distM": 85.9
+    },
+    {
+     "ref": "b:wd-osmw420580954",
+     "nombre": "Nonnahús",
+     "lat": 65.66704,
+     "lng": -18.08578,
+     "distM": 15.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Nonnahús fue la casa de la infancia del escritor Jón «Nonni» Sveinsson",
+     "fuente": "wikivoyage:en:Akureyri"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.794,
+    "puntos": 25,
+    "resumen": 12,
+    "minutos": 45,
+    "retroceso": 0,
+    "extremosM": 1507,
+    "anclas": [
+     {
+      "ref": "osm:w161796737@0.558",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1302244806@0.821",
+      "distM": 0.9,
+      "km": 0.178
+     },
+     {
+      "ref": "osm:w23687727@0.872",
+      "distM": 0.2,
+      "km": 0.729
+     },
+     {
+      "ref": "osm:w424067639@0.645",
+      "distM": 0.1,
+      "km": 1.794
+     }
+    ],
+    "sepMaxKm": 0.924,
+    "rodeo": 1.189,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1629739",
+      "nombre": "Listasafnið á Akureyri",
+      "distM": 13.5
+     },
+     {
+      "ref": "b:wd-Q2301279",
+      "nombre": "Iglesia de Akureyri",
+      "distM": 38.5
+     },
+     {
+      "ref": "b:wd-Q894637",
+      "nombre": "Lystigardur Akureyrar",
+      "distM": 85.9
+     },
+     {
+      "ref": "b:wd-osmw420580954",
+      "nombre": "Nonnahús",
+      "distM": 15.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.008
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "7c95ecc107e1f33816baceffafd378a2cea1855af21562516e300615ea333eaf",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-18.091728,65.680299;-18.091576,65.679611;-18.091554,65.674905;-18.085757,65.666901?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:38.400Z",
+    "distanciaM": 1809.1
+   }
+  }
+ },
+ "descartados": {}
+}

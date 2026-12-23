@@ -1,0 +1,310 @@
+{
+ "ciudad": "vilna",
+ "paseos": {
+  "w-vilna-puerta-aurora-ayuntamiento-pilies-catedral": {
+   "anclas": [
+    {
+     "ref": "osm:w4870300@0",
+     "nombre": "Aušros Vartų g.",
+     "lat": 54.674044,
+     "lng": 25.289575,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q1539380",
+     "nombre": "Iglesia de San Casimiro",
+     "lat": 54.67765,
+     "lng": 25.28854,
+     "distM": 19.3
+    },
+    {
+     "ref": "osm:w132505209@0.258",
+     "nombre": "Didžioji g.",
+     "lat": 54.678494,
+     "lng": 25.287545,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w61148608@0.233",
+     "nombre": "Pilies g.",
+     "lat": 54.68472,
+     "lng": 25.289455,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q1281237",
+     "nombre": "Catedral de Vilna",
+     "lat": 54.68589,
+     "lng": 25.28788,
+     "distM": 31.7
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w4870300@0",
+     "nombre": "Aušros Vartų g.",
+     "lat": 54.674044,
+     "lng": 25.289575,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q1539380",
+     "nombre": "Iglesia de San Casimiro",
+     "lat": 54.67765,
+     "lng": 25.28854,
+     "distM": 19.3
+    },
+    {
+     "ref": "osm:w132505209@0.258",
+     "nombre": "Didžioji g.",
+     "lat": 54.678494,
+     "lng": 25.287545,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q1988894",
+     "nombre": "Calle Pilies",
+     "lat": 54.68472,
+     "lng": 25.28944,
+     "distM": 0.8
+    },
+    {
+     "ref": "b:wd-Q1281237",
+     "nombre": "Catedral de Vilna",
+     "lat": 54.68589,
+     "lng": 25.28788,
+     "distM": 31.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Puerta de la Aurora es la última que sobrevive de las nueve puertas de la ciudad amurallada y tiene una capilla con un gran ícono de la Virgen pintado en la década de 1620",
+     "fuente": "wikivoyage:en:Vilnius"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.568,
+    "puntos": 25,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0.019,
+    "extremosM": 1347,
+    "anclas": [
+     {
+      "ref": "osm:w4870300@0",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q1539380",
+      "distM": 19.3,
+      "km": 0.494
+     },
+     {
+      "ref": "osm:w132505209@0.258",
+      "distM": 0.1,
+      "km": 0.635
+     },
+     {
+      "ref": "osm:w61148608@0.233",
+      "distM": 0.2,
+      "km": 1.342
+     },
+     {
+      "ref": "b:wd-Q1281237",
+      "distM": 31.7,
+      "km": 1.563
+     }
+    ],
+    "sepMaxKm": 0.699,
+    "rodeo": 1.35,
+    "nombrados": [
+     {
+      "ref": "osm:w4870300@0",
+      "nombre": "Aušros Vartų g.",
+      "distM": 0.4
+     },
+     {
+      "ref": "b:wd-Q1539380",
+      "nombre": "Iglesia de San Casimiro",
+      "distM": 19.3
+     },
+     {
+      "ref": "osm:w132505209@0.258",
+      "nombre": "Didžioji g.",
+      "distM": 0.1
+     },
+     {
+      "ref": "b:wd-Q1988894",
+      "nombre": "Calle Pilies",
+      "distM": 0.8
+     },
+     {
+      "ref": "b:wd-Q1281237",
+      "nombre": "Catedral de Vilna",
+      "distM": 31.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.016
+   },
+   "avisos": [
+    "ancla «Catedral de Vilna» (b:wd-Q1281237): queda a 32 m de la traza (máximo 40)",
+    "rodeo: entre «Pilies g.» y «Catedral de Vilna» el recorrido mide 1,35 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "eef1a70a8e526092231436a268ed6653fe8c3cf2795b0c84fb01571fb002e7ae",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/25.289575,54.674044;25.28854,54.67765;25.287545,54.678494;25.289455,54.68472;25.28788,54.68589?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:47.245Z",
+    "distanciaM": 1593.2
+   }
+  },
+  "w-vilna-catedral-santa-ana-uzupis": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q1281237",
+     "nombre": "Catedral de Vilna",
+     "lat": 54.68589,
+     "lng": 25.28788,
+     "distM": 31.7
+    },
+    {
+     "ref": "osm:w61148608@0.233",
+     "nombre": "Pilies g.",
+     "lat": 54.68472,
+     "lng": 25.289455,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w5044365@0.736",
+     "nombre": "Maironio g.",
+     "lat": 54.683104,
+     "lng": 25.292838,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w33011162@0",
+     "nombre": "Užupio g.",
+     "lat": 54.680464,
+     "lng": 25.295161,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1281237",
+     "nombre": "Catedral de Vilna",
+     "lat": 54.68589,
+     "lng": 25.28788,
+     "distM": 31.7
+    },
+    {
+     "ref": "b:wd-Q1988894",
+     "nombre": "Calle Pilies",
+     "lat": 54.68472,
+     "lng": 25.28944,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w5044365@0.736",
+     "nombre": "Maironio g.",
+     "lat": 54.683104,
+     "lng": 25.292838,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w33011162@0",
+     "nombre": "Užupio g.",
+     "lat": 54.680464,
+     "lng": 25.295161,
+     "distM": 0.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La iglesia de Santa Ana es una pequeña iglesia gótica flamígera, terminada hacia 1500 y poco modificada desde entonces",
+     "fuente": "wikivoyage:en:Vilnius"
+    },
+    {
+     "dato": "«Užupis» significa «al otro lado del río»; el barrio está en un meandro del río Vilnia",
+     "fuente": "wikivoyage:en:Vilnius"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.922,
+    "puntos": 21,
+    "resumen": 11,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 787,
+    "anclas": [
+     {
+      "ref": "b:wd-Q1281237",
+      "distM": 31.7,
+      "km": 0.005
+     },
+     {
+      "ref": "osm:w61148608@0.233",
+      "distM": 0.2,
+      "km": 0.227
+     },
+     {
+      "ref": "osm:w5044365@0.736",
+      "distM": 0.1,
+      "km": 0.547
+     },
+     {
+      "ref": "osm:w33011162@0",
+      "distM": 0.3,
+      "km": 0.922
+     }
+    ],
+    "sepMaxKm": 0.328,
+    "rodeo": 1.349,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1281237",
+      "nombre": "Catedral de Vilna",
+      "distM": 31.7
+     },
+     {
+      "ref": "b:wd-Q1988894",
+      "nombre": "Calle Pilies",
+      "distM": 0.8
+     },
+     {
+      "ref": "osm:w5044365@0.736",
+      "nombre": "Maironio g.",
+      "distM": 0.1
+     },
+     {
+      "ref": "osm:w33011162@0",
+      "nombre": "Užupio g.",
+      "distM": 0.3
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-vilna-puerta-aurora-ayuntamiento-pilies-catedral",
+      "parte": 0.351
+     }
+    ],
+    "rutaDif": 0.013
+   },
+   "avisos": [
+    "ancla «Catedral de Vilna» (b:wd-Q1281237): queda a 32 m de la traza (máximo 40)",
+    "rodeo: entre «Catedral de Vilna» y «Pilies g.» el recorrido mide 1,35 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "superposición: el 35 % va por donde va w-vilna-puerta-aurora-ayuntamiento-pilies-catedral (máximo 40 %)"
+   ],
+   "ruta": {
+    "sha256": "17d60ee76445dfdb474363dd11490c8875d9793bb178a17820a00d6222381a97",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/25.28788,54.68589;25.289455,54.68472;25.292838,54.683104;25.295161,54.680464?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:48.499Z",
+    "distanciaM": 934.8
+   }
+  }
+ },
+ "descartados": {}
+}

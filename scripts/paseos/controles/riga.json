@@ -1,0 +1,292 @@
+{
+ "ciudad": "riga",
+ "paseos": {
+  "w-riga-cabezas-negras-catedral-tres-hermanos": {
+   "anclas": [
+    {
+     "ref": "osm:w334508032@0.672",
+     "nombre": "Svaru iela",
+     "lat": 56.946977,
+     "lng": 24.107014,
+     "distM": 14.5
+    },
+    {
+     "ref": "osm:w4717139@0.2",
+     "nombre": "Skārņu iela",
+     "lat": 56.947443,
+     "lng": 24.110623,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w26281772@1",
+     "nombre": "Doma laukums",
+     "lat": 56.949369,
+     "lng": 24.104149,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w26561291@0.93",
+     "nombre": "Mazā Pils iela",
+     "lat": 56.950452,
+     "lng": 24.104277,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w44954751@0.408",
+     "nombre": "Pils laukums",
+     "lat": 56.95115,
+     "lng": 24.10137,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q74736",
+     "nombre": "Casa de los Cabezas Negras",
+     "lat": 56.94714,
+     "lng": 24.10692,
+     "distM": 27.2
+    },
+    {
+     "ref": "b:wd-Q727809",
+     "nombre": "Iglesia de San Pedro",
+     "lat": 56.9475,
+     "lng": 24.10944,
+     "distM": 23.1
+    },
+    {
+     "ref": "b:wd-Q1133059",
+     "nombre": "Catedral de Riga",
+     "lat": 56.94917,
+     "lng": 24.10444,
+     "distM": 28.3
+    },
+    {
+     "ref": "b:wd-Q282196",
+     "nombre": "Trīs brāļi",
+     "lat": 56.95033,
+     "lng": 24.10428,
+     "distM": 13.3
+    },
+    {
+     "ref": "b:wd-Q322183",
+     "nombre": "Castillo de Riga",
+     "lat": 56.95095,
+     "lng": 24.10064,
+     "distM": 49.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Casa de los Cabezas Negras, la más destacada de las partes dañadas del casco antiguo, se restauró (se reconstruyó) a fines de los años 90",
+     "fuente": "wikivoyage:en:Riga"
+    },
+    {
+     "dato": "Todo Vecrīga, el casco antiguo, está declarado Patrimonio de la Humanidad",
+     "fuente": "wikivoyage:en:Riga"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.208,
+    "puntos": 23,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0.025,
+    "extremosM": 575,
+    "anclas": [
+     {
+      "ref": "osm:w334508032@0.672",
+      "distM": 14.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w4717139@0.2",
+      "distM": 0.4,
+      "km": 0.279
+     },
+     {
+      "ref": "osm:w26281772@1",
+      "distM": 0.1,
+      "km": 0.796
+     },
+     {
+      "ref": "osm:w26561291@0.93",
+      "distM": 0.2,
+      "km": 0.992
+     },
+     {
+      "ref": "osm:w44954751@0.408",
+      "distM": 0,
+      "km": 1.208
+     }
+    ],
+    "sepMaxKm": 0.447,
+    "rodeo": 1.307,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q74736",
+      "nombre": "Casa de los Cabezas Negras",
+      "distM": 27.2
+     },
+     {
+      "ref": "b:wd-Q727809",
+      "nombre": "Iglesia de San Pedro",
+      "distM": 23.1
+     },
+     {
+      "ref": "b:wd-Q1133059",
+      "nombre": "Catedral de Riga",
+      "distM": 28.3
+     },
+     {
+      "ref": "b:wd-Q282196",
+      "nombre": "Trīs brāļi",
+      "distM": 13.3
+     },
+     {
+      "ref": "b:wd-Q322183",
+      "nombre": "Castillo de Riga",
+      "distM": 49.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.012
+   },
+   "avisos": [
+    "rodeo: entre «Doma laukums» y «Mazā Pils iela» el recorrido mide 1,31 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "d4a24f14f001c1de72487fbd9239986028b3f732eaea841314c026dfb96ee90b",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/24.107014,56.946977;24.110623,56.947443;24.104149,56.949369;24.104277,56.950452;24.10137,56.95115?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:43.462Z",
+    "distanciaM": 1222
+   }
+  },
+  "w-riga-monumento-libertad-alberta-art-nouveau": {
+   "anclas": [
+    {
+     "ref": "osm:w38252601@0.389",
+     "nombre": "Brīvības laukums",
+     "lat": 56.951606,
+     "lng": 24.113114,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w43967211@0",
+     "nombre": "Brīvības bulvāris",
+     "lat": 56.952689,
+     "lng": 24.114878,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w4515276@0.467",
+     "nombre": "Alberta iela",
+     "lat": 56.959042,
+     "lng": 24.109713,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q337179",
+     "nombre": "Monumento a la Libertad",
+     "lat": 56.95156,
+     "lng": 24.11322,
+     "distM": 8.7
+    },
+    {
+     "ref": "b:wd-Q1550015",
+     "nombre": "Catedral de la Natividad de Riga",
+     "lat": 56.95391,
+     "lng": 24.11555,
+     "distM": 75.8
+    },
+    {
+     "ref": "b:wd-Q1368285",
+     "nombre": "Esplanāde",
+     "lat": 56.95389,
+     "lng": 24.11389,
+     "distM": 9.9
+    },
+    {
+     "ref": "b:wd-Q2687278",
+     "nombre": "Alberta iela",
+     "lat": 56.95904,
+     "lng": 24.10971,
+     "distM": 0
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Alberta iela y las calles cercanas son conocidas por las hileras de casas art nouveau muy bien conservadas",
+     "fuente": "wikivoyage:en:Riga"
+    },
+    {
+     "dato": "El distrito del centro (Centrs) es famoso por su arquitectura art nouveau, sus parques y sus bulevares",
+     "fuente": "wikivoyage:en:Riga"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.176,
+    "puntos": 23,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 847,
+    "anclas": [
+     {
+      "ref": "osm:w38252601@0.389",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w43967211@0",
+      "distM": 0,
+      "km": 0.177
+     },
+     {
+      "ref": "osm:w4515276@0.467",
+      "distM": 0.3,
+      "km": 1.176
+     }
+    ],
+    "sepMaxKm": 0.769,
+    "rodeo": 1.299,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q337179",
+      "nombre": "Monumento a la Libertad",
+      "distM": 8.7
+     },
+     {
+      "ref": "b:wd-Q1550015",
+      "nombre": "Catedral de la Natividad de Riga",
+      "distM": 75.8
+     },
+     {
+      "ref": "b:wd-Q1368285",
+      "nombre": "Esplanāde",
+      "distM": 9.9
+     },
+     {
+      "ref": "b:wd-Q2687278",
+      "nombre": "Alberta iela",
+      "distM": 0
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.008
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "be126df1d67805818b5d089dd0b128fec7ad739d7d93da7092e80db29c542934",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/24.113114,56.951606;24.114878,56.952689;24.109713,56.959042?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:44.718Z",
+    "distanciaM": 1185.7
+   }
+  }
+ },
+ "descartados": {}
+}
