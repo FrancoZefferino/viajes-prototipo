@@ -96,7 +96,7 @@ with sync_playwright() as p:
             chk(filas == PREFS, f'{tag}: Mi estilo de viaje: Intereses, Ritmo, Preferencia de caminata y Preferencia de movilidad, en ese orden', filas)
             tx = texto(pg)
             chk('Capacidad para caminar' not in tx and 'Preferencias de movilidad' not in tx, f'{tag}: …y los nombres viejos ya no aparecen')
-            chk(pg.evaluate("document.querySelector('#pbody .pplan b').innerText.trim()") == 'Generar itinerario inteligente' and 'Planificación inteligente' not in tx, f'{tag}: la tarjeta lila de Perfil se llama «Generar itinerario inteligente»', pg.evaluate("document.querySelector('#pbody .pplan b').innerText"))
+            chk(pg.evaluate("document.querySelector('#pbody .pplan b').innerText.trim()") == 'Generar itinerario inteligente' and 'Planificación inteligente' not in tx, f'{tag}: la tarjeta de Perfil (verde desde la v58.48; antes lila) se llama «Generar itinerario inteligente»', pg.evaluate("document.querySelector('#pbody .pplan b').innerText"))
             # la ventana que se abre al tocar cada fila lleva el nombre nuevo
             pg.click('#pbody .prow[onclick*="editPref(\'fit\')"]'); wait_ui(pg, 350)
             chk(modal_open(pg) and 'Preferencia de caminata' in sheet_text(pg) and 'Capacidad para caminar' not in sheet_text(pg), f'{tag}: la ventana de la caminata se llama «Preferencia de caminata»', sheet_text(pg)[:100])
@@ -218,7 +218,8 @@ with sync_playwright() as p:
             chk(pg.evaluate("document.querySelector('#hero .choice').getBoundingClientRect().height") >= 44, f'{tag}: …y el botón se toca bien con el dedo (≥ 44 px)')
             pasos = pg.evaluate("[...document.querySelectorAll('#quesigue li')].map(e => e.innerText.replace(/\\s+/g, ' ').trim())")
             chk(pg.evaluate("(document.querySelector('#quesigue h3') || {innerText: ''}).innerText.trim()") == '¿Qué sigue?' and pasos == ['1 Definir viaje', '2 Elegir cómo planificar', '3 Empezar itinerario'], f'{tag}: la tarjeta «¿Qué sigue?» tiene los 3 pasos en orden', pasos)
-            chk(fondo(pg, '#quesigue') == 'rgb(241, 238, 253)' and pg.evaluate("document.querySelectorAll('#quesigue button, #quesigue a').length") == 0, f'{tag}: …es lila y solo informa (no tiene botones)', fondo(pg, '#quesigue'))
+            # v58.48: la tarjeta era lila (rgb(241, 238, 253)); pasó a verde suave porque el violeta quedó solo para «Generar itinerario» y la estrellita del planificador
+            chk(fondo(pg, '#quesigue') == 'rgb(230, 244, 242)' and pg.evaluate("document.querySelectorAll('#quesigue button, #quesigue a').length") == 0, f'{tag}: …es verde suave (lila hasta la v58.47) y solo informa (no tiene botones)', fondo(pg, '#quesigue'))
             atajos = pg.evaluate("[...document.querySelectorAll('.qgrid .qcard b')].map(e => e.innerText.trim())")
             chk(atajos == ['Mapa', 'Entradas', 'Mi viaje', 'Preferencias'], f'{tag}: se mantienen los 4 atajos (Mapa, Entradas, Mi viaje, Preferencias)', atajos)
             chk(pg.evaluate("document.querySelector('.qcard.wide') === null && document.querySelector('.nextstrip') === null") and 'Ciudades, fechas y alojamiento' not in tx and 'Siguiente paso' not in tx, f'{tag}: …y se sacaron «Ciudades, fechas y alojamiento» y «Siguiente paso»')
@@ -237,11 +238,15 @@ with sync_playwright() as p:
                 pg.click('text=Confirmar fechas'); pg.wait_for_timeout(300)
                 pg.click('text=Empezar el viaje'); pg.wait_for_timeout(1200)
                 chk(pg.evaluate("document.querySelector('.app').classList.contains('scr-home')") and not modal_open(pg), f'{tag}: al terminar de elegir ciudades y fechas la app queda en Inicio (no en el mapa ni en el armado)', pg.evaluate("document.querySelector('.app').className"))
-                chk(pg.evaluate("document.querySelector('#hero h2').innerText").startswith('Tu viaje a Roma') and pg.evaluate("document.querySelector('#howplan') !== null"), f'{tag}: …con «Tu viaje a Roma» y la pregunta «¿Cómo querés planificar tu itinerario?»')
+                chk(pg.evaluate("document.querySelector('#hero h2').innerText").startswith('Tu viaje a Roma') and pg.evaluate("(document.querySelector('#howplan h3') || {innerText: ''}).innerText.trim()") == '¿Cómo querés armar tu viaje?', f'{tag}: …con «Tu viaje a Roma» y la pregunta «¿Cómo querés armar tu viaje?» (v58.48; antes «¿Cómo querés planificar tu itinerario?»)')
             chk(not [e for e in errs if 'PAGEERR' in e], f'{tag}: sin errores de página', errs[:2])
             pg.context.close()
 
-    # ---------- D. Inicio con viaje (con o sin lugares): la pregunta «¿Cómo querés planificar tu itinerario?» ----------
+    # ---------- D. Inicio con viaje (con o sin lugares): la pregunta «¿Cómo querés armar tu viaje?» ----------
+    # v58.48 (dibujo de Franco del 23/12/2026): estas comprobaciones nacieron en la v58.15 con el título «¿Cómo querés planificar tu itinerario?» dentro de una tarjeta,
+    # el inteligente lila y el manual verde, el resumen con dos líneas por dato («7 días» + «Duración») y «Siguiente paso» siempre. Ahora: título «¿Cómo querés armar tu viaje?»
+    # sin recuadro, el inteligente en verde lleno y el manual en blanco con borde verde, una línea por dato y «Siguiente paso» solo con lugares. Con lugares, primero va
+    # «Ver mi itinerario» (verde) y las dos opciones quedan más chicas, sin subtítulo y sin relleno. Se comprueba lo mismo que antes, con lo que vale ahora; el detalle fino está en t65.py.
     @sec('D · Inicio con viaje')
     def _():
         asig = [{'uid': 'a1', 'id': 'r-coliseo', 'day': 0}, {'uid': 'a2', 'id': 'r-panteon', 'day': 1}]
@@ -253,16 +258,23 @@ with sync_playwright() as p:
                 tx = texto(pg)
                 chk(pg.evaluate("document.querySelector('#hero h2').innerText").startswith('Tu viaje a Roma'), f'{tag}: arriba, la tarjeta del viaje («Tu viaje a Roma»)')
                 chk(pg.evaluate("document.querySelectorAll('#hero button').length") == 0 and pg.evaluate("document.querySelector('.hero [data-go]') === null"), f'{tag}: …ya sin los botones viejos adentro (ni «Generar…» ni «Organizar mi viaje»)')
-                chk(pg.evaluate("(document.querySelector('#howplan h3') || {innerText: ''}).innerText.trim()") == '¿Cómo querés planificar tu itinerario?' and pg.evaluate("(document.querySelector('#howplan > p') || {innerText: ''}).innerText.trim()") == 'Elegí la opción que mejor se adapte a tu viaje.', f'{tag}: debajo, la tarjeta «¿Cómo querés planificar tu itinerario?» con su aclaración')
-                op = pg.evaluate("[...document.querySelectorAll('#howplan .choice')].map(b => [b.dataset.go, b.querySelector('b').innerText.trim(), b.querySelector('small').innerText.trim()])")
-                chk(op == [['smart', 'Generar itinerario inteligente', 'Obtené un itinerario personalizado en segundos, según tus preferencias.'], ['manual', 'Crear itinerario manualmente', 'Diseñá tu viaje paso a paso, con control total.']], f'{tag}: …con dos botones, en ese orden y con esos textos', op)
-                chk(fondo(pg, '#howplan .choice.smart') == 'rgb(241, 238, 253)' and fondo(pg, '#howplan .choice.go') == 'rgb(15, 118, 110)', f'{tag}: …el inteligente lila y el manual verde', (fondo(pg, '#howplan .choice.smart'), fondo(pg, '#howplan .choice.go')))
-                chk(pg.evaluate("[...document.querySelectorAll('#howplan .choice')].every(b => b.getBoundingClientRect().height >= 56 && b.querySelector('svg'))"), f'{tag}: …cada uno con su ícono y de buen tamaño para el dedo')
+                VERDE, BLANCO = 'rgb(15, 118, 110)', 'rgb(255, 255, 255)'
+                sub = pg.evaluate("(document.querySelector('#howplan > p') || {innerText: ''}).innerText.trim()")
+                chk(pg.evaluate("(document.querySelector('#howplan h3') || {innerText: ''}).innerText.trim()") == '¿Cómo querés armar tu viaje?' and sub == ('' if con_lugares else 'Elegí cómo querés organizarlo.'), f'{tag}: debajo, la pregunta «¿Cómo querés armar tu viaje?» (con su aclaración mientras el viaje está vacío)', sub)
+                op = pg.evaluate("[...document.querySelectorAll('#howplan .choice')].map(b => [b.dataset.go, b.querySelector('b').innerText.trim(), (b.querySelector('small') || {innerText: ''}).innerText.trim()])")
+                textos = ['', ''] if con_lugares else ['Belanco lo arma según tus preferencias.', 'Elegí qué hacer cada día.']
+                chk(op == [['smart', 'Generar itinerario inteligente', textos[0]], ['manual', 'Crear itinerario manualmente', textos[1]]], f'{tag}: …con dos botones, en ese orden y con esos textos', op)
+                fondos = (fondo(pg, '#howplan [data-go=smart]'), fondo(pg, '#howplan [data-go=manual]'), fondo(pg, '#seeplan') if con_lugares else None)
+                chk(fondos == ((BLANCO, BLANCO, VERDE) if con_lugares else (VERDE, BLANCO, None)), f'{tag}: …' + ('«Ver mi itinerario» en verde lleno y las dos opciones en blanco' if con_lugares else 'el inteligente en verde lleno y el manual en blanco'), fondos)
+                chk(pg.evaluate("n => [...document.querySelectorAll('#howplan .choice')].every(b => b.getBoundingClientRect().height >= n && b.querySelector('svg'))", 44 if con_lugares else 56)
+                    and (not con_lugares or pg.evaluate("document.querySelector('#seeplan').getBoundingClientRect().height") >= 56), f'{tag}: …cada uno con su ícono y de buen tamaño para el dedo')
                 chk('Organizar mi viaje' not in tx and 'Planificación inteligente' not in tx, f'{tag}: …y no queda ningún nombre viejo')
                 chk(pg.evaluate("document.querySelector('.qgrid') === null && document.querySelector('.qcard') === null") and 'Ciudades, fechas y alojamiento' not in tx, f'{tag}: se sacaron los 4 atajos y la tarjeta «Ciudades, fechas y alojamiento»')
-                chk(all(k in tx for k in ('Resumen del viaje', 'Duración', 'En tu viaje', 'Alojamiento', 'Presupuesto', 'Siguiente paso')), f'{tag}: …y siguen el Resumen del viaje, el Presupuesto y «Siguiente paso»')
-                y = ys(pg, ['#hero', '#howplan', '.sumcard', '.nextstrip'])
-                chk(None not in y and y[0] < y[1] < y[2] < y[3], f'{tag}: orden: tarjeta del viaje, «¿Cómo querés planificar…?», Resumen y «Siguiente paso»', y)
+                chk(all(k in tx for k in ('Resumen del viaje', '7 días', '2 lugares' if con_lugares else '0 lugares', 'Falta hotel', 'Presupuesto')) and ('Siguiente paso' in tx) == con_lugares and not any(k in tx for k in ('Duración', 'En tu viaje')),
+                    f'{tag}: …y siguen el Resumen del viaje (una línea por dato) y el Presupuesto; «Siguiente paso», solo con lugares cargados')
+                y = ys(pg, ['#hero', '#seeplan', '#howplan', '.sumcard', '.nextstrip'] if con_lugares else ['#hero', '#howplan', '.sumcard'])
+                chk(None not in y and y == sorted(y) and len(set(y)) == len(y) and (con_lugares or pg.evaluate("document.querySelector('.nextstrip') === null && document.querySelector('#seeplan') === null")),
+                    f'{tag}: orden: tarjeta del viaje, ' + ('«Ver mi itinerario», ' if con_lugares else '') + '«¿Cómo querés armar tu viaje?»' + (', Resumen y «Siguiente paso»' if con_lugares else ' y Resumen'), y)
                 chk(sin_desborde(pg), f'{tag}: no se desborda a los costados')
                 if W == 390 and con_lugares:
                     pg.click('#howplan [data-go=smart]'); pg.wait_for_timeout(700)

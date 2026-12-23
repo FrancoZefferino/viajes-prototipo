@@ -114,11 +114,11 @@ const prof = () => profileFor(S);                       // preferencias que vale
 const noTrip = () => !S.onboarded;
 // Los viajes de verdad (el de ejemplo con el que arranca la app no cuenta)
 const realTrips = () => tripEntries().filter(e => isRealTrip(tripState(e.id)));
-const noTripCard = (icon, title, text) => `<div class="emptycard"><span class="emptyic">${ic(icon, 28)}</span><h3>${title}</h3><p>${text}</p><button class="btn magic" onclick="App.planTrip()">${ic('map-pin', 16)} Planificar mi viaje</button></div>`;
+const noTripCard = (icon, title, text) => `<div class="emptycard"><span class="emptyic">${ic(icon, 28)}</span><h3>${title}</h3><p>${text}</p><button class="btn" onclick="App.planTrip()">${ic('map-pin', 16)} Planificar mi viaje</button></div>`;
 // Para lo que necesita un viaje (reservar, marcar días, paseos a pie): avisa y ofrece armarlo
 function askTrip(what) {
   openModal(`<h2>Primero armá tu viaje</h2><p class="small">${what}</p>
-    <div class="stack" style="margin-top:12px"><button class="btn block magic" onclick="App.planTrip()">${ic('map-pin', 16)} Planificar mi viaje</button><button class="btn block line" onclick="App.close()">Ahora no</button></div>`, 'pop');
+    <div class="stack" style="margin-top:12px"><button class="btn block" onclick="App.planTrip()">${ic('map-pin', 16)} Planificar mi viaje</button><button class="btn block line" onclick="App.close()">Ahora no</button></div>`, 'pop');
 }
 // Empezar un viaje desde cero (primera pantalla: bienvenida y ciudad).
 // modo: true = «Generar itinerario inteligente» sin viaje todavía (al terminar de elegir ciudad y fechas pide las preferencias y arma el itinerario);
@@ -289,7 +289,7 @@ $('#app').innerHTML = `
     <div class="ov ov-tc" id="banner"></div>
     <div class="mapacts" id="mapacts">
       <button onclick="App.sheet(true)">${ic('compass', 20)}<span>Explorar</span></button>
-      <button class="magic" onclick="App.wizard()">${ic('sparkles', 20)}<span>Planificar</span></button></div>
+      <button class="go" onclick="App.wizard()">${ic('sparkles', 20)}<span>Planificar</span></button></div>
   </main>
   <nav class="bnav" id="bnav" aria-label="Secciones">${SECTIONS.map(x => secBtn('', x, true)).join('')}</nav>
 </div>
@@ -713,8 +713,8 @@ function tripFacts() {
   const needTk = placesNeedingTicket().length;
   return { legs, names, title: joinNames(names), range: fmtRange({ start: legs[0].start, end: legs[legs.length - 1].end }), days: t.days, places: placed.size, noHotel, needTk };
 }
+// «Siguiente paso» de Inicio. Solo se muestra con lugares cargados (v58.48): con el viaje vacío repetía los botones de arriba
 function nextStep(f) {
-  if (!f.places) return { icon: 'sparkles', title: 'Armá tu itinerario', text: 'Elegí qué te gusta y generá un itinerario inteligente que organice tus días.', btn: 'Crear mi itinerario', act: 'App.wizard()', magic: true };
   if (f.noHotel) return { icon: 'bed-double', title: 'Cargá tu alojamiento', text: f.noHotel > 1 ? `Faltan ${f.noHotel} alojamientos. Con ellos, cada día sale y vuelve de donde dormís.` : 'Con tu hotel, la app calcula de dónde salís cada mañana y adónde volvés.', btn: 'Agregar alojamiento', act: 'App.hotelNext()' };
   if (f.needTk) return { icon: 'ticket', title: 'Comprá tus entradas', text: `${f.needTk} lugar${f.needTk === 1 ? '' : 'es'} de tu itinerario ${f.needTk === 1 ? 'necesita' : 'necesitan'} entrada. Reservá el horario y evitá las colas.`, btn: 'Ver entradas', act: "App.tab('tickets')" };
   return { icon: 'circle-check', title: 'Tu viaje está listo', text: 'Revisá el recorrido de tu primer día: horarios, traslados y paradas.', btn: 'Ver el Día 1', act: 'App.openDay(0)' };
@@ -745,32 +745,37 @@ function renderHomeEmpty() {
 }
 function renderHome() {
   if (noTrip()) { renderHomeEmpty(); return; }
-  const f = tripFacts(), c = S.trip.city, u = cityPhotoOf(c), ns = nextStep(f);
-  const stat = (cls, icon, big, small, act, warn) => `<button class="sumcol" onclick="${act}"><span class="sumic ${cls}">${ic(icon, 18)}</span><span class="sumtx"><b class="${warn ? 'warn' : ''}">${big}</b><small>${small}</small></span>${ic('chevron-right', 13, 'sumch')}</button>`;
-  const hotel = f.noHotel ? (f.noHotel === f.legs.length ? 'Hotel pendiente' : `Faltan ${f.noHotel}`) : 'Hotel cargado';
+  // v58.48 (dibujo de Franco del 23/12/2026): foto más baja; «¿Cómo querés armar tu viaje?» sin recuadro, con el inteligente en verde lleno y el manual en blanco con borde verde;
+  // «Resumen del viaje» en tres columnas con UNA línea por dato. Con lugares cargados: primero «Ver mi itinerario», las dos opciones más chicas y vuelve «Siguiente paso».
+  const f = tripFacts(), c = S.trip.city, u = cityPhotoOf(c), has = f.places > 0, ns = has ? nextStep(f) : null;
+  const stat = (key, cls, icon, txt, act, warn) => `<button class="sumcol" data-sum="${key}" onclick="${act}"><span class="sumic ${cls}">${ic(icon, 20)}</span><b${warn ? ' class="warn"' : ''}>${txt}</b></button>`;
+  const varias = f.legs.length > 1;
+  const hotel = !f.noHotel ? (varias ? 'Hoteles cargados' : 'Hotel cargado') : !varias ? 'Falta hotel' : f.noHotel === 1 ? 'Falta 1 hotel' : `Faltan ${f.noHotel} hoteles`;
+  const choice = (cls, go, act, icon, title, sub) => `<button class="choice ${cls}" data-go="${go}" onclick="${act}"><span class="chic">${ic(icon, has ? 22 : 30)}</span><span class="chtx"><b>${title}</b>${has ? '' : `<small>${sub}</small>`}</span>${ic('chevron-right', 18, 'chch')}</button>`;
   $('#pbody').innerHTML = `
   <section class="hero" id="hero">${u ? heroImg(u) : ''}<div class="herofade"></div>
     <div class="herotxt"><h2>Tu viaje a ${esc(f.title)}</h2>
-      <p>${f.range} · ${f.days} día${f.days === 1 ? '' : 's'}${f.places ? ` · ${f.places} lugar${f.places === 1 ? '' : 'es'}` : ''}</p>
+      <p>${f.range} · ${f.days} día${f.days === 1 ? '' : 's'}${has ? ` · ${f.places} lugar${f.places === 1 ? '' : 'es'}` : ''}</p>
     </div>
     ${u ? '<span class="herocredit">Foto: Wikimedia Commons</span>' : ''}</section>
   <div id="livebar">${liveBarHtml()}</div>
-  <section class="card howplan" id="howplan"><h3>¿Cómo querés planificar tu itinerario?</h3>
-    <p class="small">Elegí la opción que mejor se adapte a tu viaje.</p>
+  ${has ? `<button class="choice go seeplan" id="seeplan" data-go="see" onclick="App.tab('trip')"><span class="chic">${ic('briefcase', 30)}</span><span class="chtx"><b>Ver mi itinerario</b><small>Día por día, con horarios y recorridos.</small></span>${ic('chevron-right', 18, 'chch')}</button>` : ''}
+  <section class="howplan${has ? ' mini' : ''}" id="howplan"><h3>¿Cómo querés armar tu viaje?</h3>
+    ${has ? '' : '<p>Elegí cómo querés organizarlo.</p>'}
     <div class="herochoices">
-      <button class="choice smart" data-go="smart" onclick="App.wizard()"><span class="chic">${ic('sparkles', 26)}</span><span class="chtx"><b>Generar itinerario inteligente</b><small>Obtené un itinerario personalizado en segundos, según tus preferencias.</small></span>${ic('chevron-right', 18, 'chch')}</button>
-      <button class="choice go" data-go="manual" onclick="App.organize()"><span class="chic">${ic('calendar-days', 26)}</span><span class="chtx"><b>Crear itinerario manualmente</b><small>Diseñá tu viaje paso a paso, con control total.</small></span>${ic('chevron-right', 18, 'chch')}</button>
+      ${choice('smart', 'smart', 'App.wizard()', 'sparkles', 'Generar itinerario inteligente', 'Belanco lo arma según tus preferencias.')}
+      ${choice('manual', 'manual', 'App.organize()', 'calendar-days', 'Crear itinerario manualmente', 'Elegí qué hacer cada día.')}
     </div></section>
   <div class="card sumcard"><h3>${ic('chart-no-axes-column-increasing', 18)} Resumen del viaje</h3>
     <div class="sumcols">
-      ${stat('g', 'calendar-days', `${f.days} día${f.days === 1 ? '' : 's'}`, 'Duración', "App.tab('dest')")}
-      ${stat('v', 'map-pin', `${f.places} lugar${f.places === 1 ? '' : 'es'}`, 'En tu viaje', "App.tab('trip')")}
-      ${stat('o', 'bed-double', hotel, 'Alojamiento', f.noHotel ? 'App.hotelNext()' : "App.tab('dest')", !!f.noHotel)}
+      ${stat('days', 'g', 'calendar-days', `${f.days} día${f.days === 1 ? '' : 's'}`, "App.tab('dest')")}
+      ${stat('places', 'n', 'map-pin', `${f.places} lugar${f.places === 1 ? '' : 'es'}`, "App.tab('trip')")}
+      ${stat('hotel', 'o', 'bed-double', hotel, f.noHotel ? 'App.hotelNext()' : "App.tab('dest')", !!f.noHotel)}
     </div>
   </div>
   ${budgetMini()}
   <div id="nextbook">${nextBookHtml()}</div>
-  <button class="nextstrip ${ns.magic ? 'magic' : ''}" onclick="${ns.act}" aria-label="${esc(ns.btn)}"><span class="nxic">${ic(ns.icon, 22)}</span><span class="nxbody"><b>Siguiente paso</b><small>${ns.title}</small></span><span class="nxgo">${ic('arrow-right', 20)}</span></button>`;
+  ${ns ? `<button class="nextstrip" onclick="${ns.act}" aria-label="${esc(ns.btn)}"><span class="nxic">${ic(ns.icon, 22)}</span><span class="nxbody"><b>Siguiente paso</b><small>${ns.title}</small></span><span class="nxgo">${ic('arrow-right', 20)}</span></button>` : ''}`;
   budgetRates();
   if (!u) loadCityPhoto(c).then(url => { const h = $('#hero'); if (url && h && UI.tab === 'home' && S.trip.city === c && !h.querySelector('.heroimg')) { h.insertAdjacentHTML('afterbegin', heroImg(url)); h.insertAdjacentHTML('beforeend', '<span class="herocredit">Foto: Wikimedia Commons</span>'); } });
 }
@@ -1561,7 +1566,7 @@ function renderTimeline() {
   flushThumbs();
 }
 function allDaysSummary() {
-  if (!S.assign.length) return `<div class="card empty">Todavía no marcaste lugares. Tocá un punto gris en el <b>Mapa</b> y elegí el día, o dejá que <b>Generar itinerario inteligente</b> arme tu itinerario.<br><button class="btn sm magic" style="margin-top:12px" onclick="App.wizard()">${ic('sparkles', 16)} Crear mi itinerario</button></div>`;
+  if (!S.assign.length) return `<div class="card empty">Todavía no marcaste lugares. Tocá un punto gris en el <b>Mapa</b> y elegí el día, o dejá que <b>Generar itinerario inteligente</b> arme tu itinerario.<br><button class="btn sm plan" style="margin-top:12px" onclick="App.wizard()">${ic('sparkles', 16)} Crear mi itinerario</button></div>`;
   let lastLeg = null;
   return listPlans().map(p => { const j = jour(p.d), head = isMulti() && j.legId !== lastLeg ? `<button class="sumcity" onclick="App.cityFilter('${j.city}')" title="Ver solo ${esc(cityName(j.city))}">${ic('map-pin')} ${esc(cityName(j.city))} <small>${fmtRange(legOf(p.d))}</small></button>` : ''; lastLeg = j.legId;
     const has = p.order.length, rep = has ? dayRep(p) : null;
@@ -2108,7 +2113,7 @@ function dayOpt(it, d) {
 }
 function renderPopDays(id, pending) {
   const el = $('#popDays'); if (!el) return;
-  if (noTrip()) { el.innerHTML = `<div class="ask">¿Querés sumarlo a tu viaje?</div><div class="popnote small">Primero elegí tus destinos y fechas.</div><button class="btn sm magic" onclick="App.planTrip()">${ic('map-pin', 16)} Planificar mi viaje</button>`; return; }
+  if (noTrip()) { el.innerHTML = `<div class="ask">¿Querés sumarlo a tu viaje?</div><div class="popnote small">Primero elegí tus destinos y fechas.</div><button class="btn sm plan" onclick="App.planTrip()">${ic('map-pin', 16)} Planificar mi viaje</button>`; return; }
   const it = BY_ID[id], days = daysOf(id);
   const tks = S.tickets.filter(t => t.placeId === id);
   let html = '';
@@ -2370,7 +2375,7 @@ function openCityPicker(first, ctx = 'new', keepCountry = false, explore = false
     <div id="pktop"></div>
     ${pkSearchBox()}
     <div id="pklist"></div><div id="pkcredit"></div>
-    ${explore ? `<div class="stack pkend"><button class="btn block magic" onclick="App.planTrip()">${ic('map-pin', 16)} Planificar mi viaje</button></div>` : ''}
+    ${explore ? `<div class="stack pkend"><button class="btn block" onclick="App.planTrip()">${ic('map-pin', 16)} Planificar mi viaje</button></div>` : ''}
     ${adding && ctx === 'new' ? `<p class="pkend"><button class="link" onclick="App.newTripLegs()">← Volver a tu viaje</button></p>` : ''}`,
     'wide pickmodal');
   pkRender(); pkCountryThumbs(); pkFocus();
@@ -2515,7 +2520,7 @@ function finishNewTrip(legs, p) {
   if (!save()) return; closeModal(true); goToCity(); refresh();
   if (wz) { openWizard(); return; }
   const names = sorted.map(l => cityName(l.city));
-  toast(`Nuevo viaje: ${names.join(', ')}.`, 3200);   // y queda en Inicio, con «¿Cómo querés planificar tu itinerario?» a la vista
+  toast(`Nuevo viaje: ${names.join(', ')}.`, 3200);   // y queda en Inicio, con «¿Cómo querés armar tu viaje?» a la vista
 }
 // Botón de la ciudad (arriba): ver otra ciudad del viaje, editar fechas o empezar otro viaje
 function openCityMenu() {
@@ -3577,10 +3582,13 @@ function openMV(k) {
   openModal('', 'pop mvmodal'); renderMV(); $('#modal').scrollTop = 0;
 }
 // La pantalla de hoy: tarjeta en Inicio y en Mi viaje
+// v58.48: en Inicio se va cuando el día de hoy está libre (ninguna visita cargada); en Mi viaje sigue estando, porque es la entrada al Modo Viaje de ese día,
+// y en simulación también (lleva «Terminar simulación»).
 function liveBarHtml() {
   if (noTrip()) return '';
   const js = todayJourneys(), L = live();
   if (!js.length) return '';
+  if (UI.tab === 'home' && !L.sim && js.every(j => !stopsOf(j.k).length)) return '';
   const k = activeK(), stops = stopsOf(k), nd = stops.filter(s => markOf(k, s.root)).length;
   return `<div class="livebar ${L.sim ? 'sim' : ''}"><span class="lbic">${ic('navigation', 20)}</span>
     <div class="grow"><b>${L.sim ? 'Simulación · ' : ''}Hoy · ${esc(dlabC(k))}</b><small>${dayEnded(k) ? 'Día terminado' : stops.length ? `${nd} de ${stops.length} visitas hechas` : 'Día libre'}${L.sim ? ' · son las ' + fmt(nowInfo().min) : ''}</small></div>

@@ -640,11 +640,11 @@ Las nueve ya están hechas (Venecia, con 5 paseos, en la v58.25; Madrid 6, Barce
    recorrido válido (junto a la playa no hay calles en lo bajado y el servicio de rutas rodea el tramo a Mogren, a unos 480 m).
    El punto de la galería Crawford en la ficha de Cork (el de Wikidata) está a unos 125 m del de OpenStreetMap; con este último la
    galería queda a 37 m del recorrido. Es un dato de la ciudad, no del paseo, y no se tocó.
-   Para la v58.47: en Gjirokastra el consejo dice que el museo etnográfico «está donde estuvo la casa» de Enver Hoxha (el museo es de 1966
+   Para la auditoría de paseos (la próxima versión de paseos, todavía sin número): en Gjirokastra el consejo dice que el museo etnográfico «está donde estuvo la casa» de Enver Hoxha (el museo es de 1966
    según la Wikipedia en inglés), pero la fuente permitida que cita el hecho, Wikivoyage, dice que fue la casa.
    Avisos «puede estar cerrado por obras» puestos según Wikivoyage: Cork (galería Crawford, hasta 2028; los dos paseos que la nombran),
    Bucarest (museo de Curtea Veche) y Turku (catedral, hasta 2028). El barrido de avisos de cierre se hizo solo en las ciudades de la v58.43
-   y la v58.46: para la v58.47 hay que repetirlo en las publicadas antes y revisar el Museo Nacional de Cetinje (cerrado por remontaje en 2025),
+   y la v58.46: para la auditoría de paseos hay que repetirlo en las publicadas antes y revisar el Museo Nacional de Cetinje (cerrado por remontaje en 2025),
    el minarete de Eger (figura cerrado por reconstrucción en un dato de 2018; no se puso aviso) y el consejo del Palacio de Cristal de Madrid
    (avisa que puede estar cerrado y ningún hecho lo respalda).
    Ningún paseo fue descartado en las 245 ciudades; los candidatos que se dejaron afuera en las tandas por países (v58.25 a v58.32) quedaron anotados en el encabezado de cada definición
@@ -761,12 +761,12 @@ Esta sección alcanza para seguir el trabajo de paseos **sin la conversación an
 | v58.41 | Gran Bretaña (17 ciudades), publicada junta con la v58.40 |
 | v58.43 | Dinamarca, Suecia, Noruega, Finlandia, Islandia y países bálticos, publicada junta con la v58.42 |
 | v58.46 | Irlanda, Europa central, microestados, los Balcanes, Grecia, Rumania y Bulgaria (60 ciudades), publicada junta con las v58.44 y v58.45 |
-| v58.47 | Auditoría nueva de todos los paseos con ChatGPT (la pide Franco) y correcciones juntas |
+| sin número | Auditoría nueva de todos los paseos con ChatGPT (la pide Franco) y correcciones juntas. Iba a ser la v58.47, pero ese número y los dos siguientes se usaron para otra cosa: la v58.47 fue el Mapa con «Solo mi viaje», la v58.48 es el Inicio con viaje cargado y los colores, y la v58.49 será «Planificación inteligente» en 3 pasos. La auditoría toma el número que esté libre cuando se haga |
 
 El 23/12/2026 Franco aprobó juntar las versiones que faltaban en cuatro publicaciones, cada una con su regresión completa y su revisión:
 v58.39 (con la v58.38), v58.41 (con la v58.40), v58.43 (con la v58.42) y v58.46 (con las v58.44 y v58.45).
 
-**Las correcciones de la auditoría anterior de ChatGPT se saltean** (decisión de Franco del 22/12/2026): no se corrigen una por una; van en la v58.47.
+**Las correcciones de la auditoría anterior de ChatGPT se saltean** (decisión de Franco del 22/12/2026): no se corrigen una por una; van en la auditoría nueva (la próxima versión de paseos, todavía sin número).
 
 **OK para publicar (solo para el hilo del 22/12/2026):** Franco escribió en el chat «Ok hasta la versión 58.46, y publica si todo sale ok. Si no sale
 todo ok pregúntame, yo voy a copiar y pegar tu pregunta y responderte. No te tranques. Seguí trabajando con el siguiente». «Todo ok» es: regresión
@@ -780,7 +780,7 @@ pasa, se le deja la pregunta escrita y se sigue con la siguiente. **Un hilo nuev
 - **Lo crudo:** rama `importador-datos`, commit `9db5149` al cerrar la v58.46 (cambia en cada corrida). Tiene `raw/<ciudad>.wd.json` de las 250 ciudades;
   `raw/paseos/<ciudad>.osm.json`, `.wv.json` y `.rutas.json` de las ciudades con paseos generados y de las del plan de 14.0. Tiene además fuentes (`.osm.json` y `.wv.json`)
   de las 5 sin paseos (Budva, Flåm, Füssen, Garmisch-Partenkirchen y Vík), bajadas para explorarlas (10, punto 5).
-- **En curso:** nada: el plan de 14.0 (v58.37 a v58.46) está hecho y sigue la v58.47, la auditoría nueva (la pide Franco). Antes, el 21/12/2026, Franco pidió la tanda por países (v58.25 a v58.32:
+- **En curso:** nada: el plan de 14.0 (v58.37 a v58.46) está hecho y sigue la auditoría nueva (la pide Franco), todavía sin número: las v58.47 a v58.49 no son de paseos (ver la tabla de 14.0). Antes, el 21/12/2026, Franco pidió la tanda por países (v58.25 a v58.32:
   Italia, España, Francia, Alemania, Suiza, Países Bajos, Bélgica y Portugal, una versión por país), ya hecha. **Un OK para publicar vale solo para el hilo y las
   versiones para las que se dio (regla 1 de `CLAUDE.md`).**
 - **El Proyecto de Claude** («APP para viajes») guarda los informes de cada versión y el diseño original. Según el cierre de la v58.22
