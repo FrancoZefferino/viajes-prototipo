@@ -101,6 +101,10 @@ with sync_playwright() as p:
         chk(grises(pg) > 0 and boton(pg) == 'Solo mi viaje', 'Explorar: tocar «Gratis» también trae los lugares al mapa', (grises(pg), boton(pg)))
         tocar(pg); pg.evaluate("App.xf('free')"); pg.wait_for_timeout(400)
         chk(grises(pg) == 0, 'Explorar: sacar «Gratis» no cambia la vista', grises(pg))
+        pg.evaluate("App.xf('free'); App.xf('fav'); 0"); pg.wait_for_timeout(300); tocar(pg); pg.evaluate("App.xf('free')"); pg.wait_for_timeout(300)
+        chk(boton(pg) == 'Ver otros lugares', 'Explorar: con dos fichas puestas, sacar una no apaga «Solo mi viaje»', boton(pg))
+        pg.evaluate("App.fav('r-trevi')"); pg.wait_for_timeout(400)
+        chk(boton(pg) == 'Ver otros lugares', 'Explorar: …ni tampoco marcar un favorito', boton(pg))
         chk(not errs, 'Explorar: sin errores', errs)
         pg.context.close()
     @sec('varias ciudades')
@@ -122,6 +126,19 @@ with sync_playwright() as p:
             pg.reload(); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(1300); mapa(pg)
             g = pg.evaluate("['.onlybtn', '#daybar .dpick'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; })")
             chk(g[0][2] <= g[1][0] or g[0][1] >= g[1][3], f'{W}: con un nombre de ciudad largo, el botón no pisa el selector de días', g)
+            pg.context.close()
+    @sec('carteles')
+    def _():
+        CH = "(() => { const o = document.querySelector('.onlybtn'), c = document.querySelector('#banner .banner'); if (!c) return 'sin cartel'; if (!o) return false; const a = o.getBoundingClientRect(), d = c.getBoundingClientRect(); return a.left < d.right && d.left < a.right && a.top < d.bottom && d.top < a.bottom; })()"
+        for W, mobile in ((390, True), (1024, False)):
+            pg, errs = mk(b, W, 800, mobile)
+            setup(pg, 'roma', '2027-01-19', '2027-01-21', ASG, extra={'onlyTrip': True}); mapa(pg)
+            for que, abre in (('tu alojamiento', "App.pickHotel()"), ('un lugar propio', "App.placeNew(); App.plPick()")):
+                pg.evaluate(abre); pg.wait_for_timeout(500); r = pg.evaluate(CH)
+                chk(r is False, f'{W}: el botón no tapa el cartel para marcar {que}', r)
+                pg.evaluate("App.cancelModes(); App.close()"); pg.wait_for_timeout(500); mapa(pg)
+                chk(boton(pg) == 'Ver otros lugares' and grises(pg) == 0, f'{W}: …y al cancelar el botón vuelve ({que})', (boton(pg), grises(pg)))
+            chk(not errs, f'{W}: carteles sin errores', errs)
             pg.context.close()
     @sec('sin lugares')
     def _():

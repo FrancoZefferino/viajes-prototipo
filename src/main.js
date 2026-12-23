@@ -359,7 +359,7 @@ function renderFilters() {
     <button class="fbtn ${UI.filtersOpen ? 'open' : ''}" onclick="App.filterMenu()" aria-expanded="${UI.filtersOpen}">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
       Filtros <small>${on}/${FILTERS.length}</small><i>${UI.filtersOpen ? ic('chevron-up', 14) : ic('chevron-down', 14)}</i></button>
-    ${!noTrip() && !UI.walkFrom && cityHasStops() ? `<button class="fbtn onlybtn" onclick="App.onlyTrip()">${ic(S.onlyTrip ? 'eye' : 'eye-off', 18)}<span>${S.onlyTrip ? 'Ver otros lugares' : 'Solo mi viaje'}</span></button>` : ''}
+    ${!noTrip() && !picking() && cityHasStops() ? `<button class="fbtn onlybtn" onclick="App.onlyTrip()">${ic(S.onlyTrip ? 'eye' : 'eye-off', 18)}<span>${S.onlyTrip ? 'Ver otros lugares' : 'Solo mi viaje'}</span></button>` : ''}
     ${UI.filtersOpen ? `<div class="fmenu">
       <div class="fall"><button class="link" onclick="App.filterAll(true)">Marcar todos</button><button class="link" onclick="App.filterAll(false)">Desmarcar todos</button></div>
       ${FILTERS.map(f => `<label class="frow"><input type="checkbox" ${S.filters[f.key] ? 'checked' : ''} onchange="App.filter('${f.key}')">
@@ -404,9 +404,12 @@ function renderLegend() {
      <span><b>${dlab(p.d)}</b> · ${fmtDay(tripDate(p.d))}<br><small>${nStops(p.order)} paradas · ${ic('footprints')} ${km(p.sim.walkKm)} · fin previsto ${fmt(p.sim.end)}</small></span></button>`).join('');
   $('#legend').innerHTML = rows ? `<div class="legend">${rows}</div>` : '';
 }
-let pickingWalk = false;
+// ¿hay que tocar algo en el mapa? (el alojamiento, un lugar propio o el destino de un paseo): va el cartel, sin el botón «Solo mi viaje», que en ventanas medianas lo taparía
+const picking = () => !!(UI.pickHotel || UI.pickPlace || UI.walkFrom);
+let wasPicking = false, pickingWalk = false;
 function renderBanner() {
-  if (pickingWalk !== !!UI.walkFrom) { pickingWalk = !!UI.walkFrom; renderFilters(); if (S.onlyTrip) renderMap({ plans: mapPlans() }); }   // «Solo mi viaje» se suspende mientras se elige el destino de un paseo propio
+  if (wasPicking !== picking()) { wasPicking = picking(); renderFilters(); }
+  if (pickingWalk !== !!UI.walkFrom) { pickingWalk = !!UI.walkFrom; if (S.onlyTrip) renderMap({ plans: mapPlans() }); }   // «Solo mi viaje» se suspende mientras se elige el destino de un paseo propio
   let h = '';
   if (UI.pickHotel) h = `<div class="banner">${ic('bed-double')} <b>${isMobile() ? 'Tocá en el mapa' : 'Hacé clic en el mapa'}</b> donde está tu alojamiento <button class="btn sm line" onclick="App.cancelModes()">Cancelar</button></div>`;
   else if (UI.pickPlace) h = `<div class="banner">${ic('map-pin')} <b>${isMobile() ? 'Tocá en el mapa' : 'Hacé clic en el mapa'}</b> donde está el lugar <button class="btn sm line" onclick="App.cancelModes()">Cancelar</button></div>`;
@@ -3319,7 +3322,6 @@ function syncRows() {
 }
 // Cambió un filtro de la lista (favoritos, gratis, duración…): la lista y el mapa lo siguen
 function afterXChange() {
-  if (S.onlyTrip && anyX(UI.xf)) { S.onlyTrip = false; save(); renderFilters(); requestRoutesForView(); }   // elegir Favoritos, Gratis… es pedir ver esos lugares
   const sel = UI.sel && BY_ID[UI.sel];
   if (sel && !sel.path && !daysOf(sel.id).length && !passX(sel, UI.xf, favSet())) UI.sel = null;
   if (UI.tab === 'map' && UI.exTab !== 'walks') { if (UI.near) renderNear(); else renderExploreList(); }
@@ -4191,6 +4193,7 @@ window.App = {
     else if ((k === 'must' || k === 'acc') && !x[k] && !cityHas(items, k)) { toast(`Todavía no cargamos ${k === 'must' ? 'los imprescindibles' : 'la accesibilidad'} de ${cityName(S.trip.city)}. Se suman ciudad por ciudad.`, 4200); return; }
     else if (k === 'd1' || k === 'd2' || k === 'd3') x.dur = x.dur === k ? null : k;
     else x[k] = !x[k];
+    if (S.onlyTrip && k !== 'clear' && (x[k] || x.dur === k)) { S.onlyTrip = false; save(); renderFilters(); requestRoutesForView(); }   // prender Favoritos, Gratis… es pedir ver esos lugares
     renderX(); afterXChange();
   },
   noteSave(id, v) {
