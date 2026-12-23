@@ -1,0 +1,314 @@
+{
+ "ciudad": "windsor",
+ "paseos": {
+  "w-windsor-eton-puente-castillo": {
+   "anclas": [
+    {
+     "ref": "osm:w130451080@0",
+     "nombre": "High Street",
+     "lat": 51.49029,
+     "lng": -0.609471,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w30629296@0.643",
+     "nombre": "Windsor Bridge",
+     "lat": 51.485853,
+     "lng": -0.608271,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w25670263@1",
+     "nombre": "Thames Street",
+     "lat": 51.485023,
+     "lng": -0.607426,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w5063316@0.42",
+     "nombre": "Castle Hill",
+     "lat": 51.482715,
+     "lng": -0.606903,
+     "distM": 0.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w130451080@0",
+     "nombre": "High Street",
+     "lat": 51.49029,
+     "lng": -0.609471,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q8024573",
+     "nombre": "Windsor Bridge",
+     "lat": 51.48583,
+     "lng": -0.60833,
+     "distM": 3.5
+    },
+    {
+     "ref": "osm:w25670263@1",
+     "nombre": "Thames Street",
+     "lat": 51.485023,
+     "lng": -0.607426,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q2449634",
+     "nombre": "Capilla de San Jorge",
+     "lat": 51.48361,
+     "lng": -0.60694,
+     "distM": 84.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Castillo de Windsor es el castillo habitado más grande y antiguo del mundo y sigue siendo residencia oficial de la realeza",
+     "fuente": "wikivoyage:en:Windsor and Eton"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.992,
+    "puntos": 8,
+    "resumen": 6,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 857,
+    "anclas": [
+     {
+      "ref": "osm:w130451080@0",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w30629296@0.643",
+      "distM": 1.3,
+      "km": 0.504
+     },
+     {
+      "ref": "osm:w25670263@1",
+      "distM": 0.2,
+      "km": 0.613
+     },
+     {
+      "ref": "osm:w5063316@0.42",
+      "distM": 0.6,
+      "km": 0.992
+     }
+    ],
+    "sepMaxKm": 0.498,
+    "rodeo": 1.47,
+    "nombrados": [
+     {
+      "ref": "osm:w130451080@0",
+      "nombre": "High Street",
+      "distM": 0.1
+     },
+     {
+      "ref": "b:wd-Q8024573",
+      "nombre": "Windsor Bridge",
+      "distM": 3.5
+     },
+     {
+      "ref": "osm:w25670263@1",
+      "nombre": "Thames Street",
+      "distM": 0.2
+     },
+     {
+      "ref": "b:wd-Q2449634",
+      "nombre": "Capilla de San Jorge",
+      "distM": 84.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.011
+   },
+   "avisos": [
+    "rodeo: entre «Thames Street» y «Castle Hill» el recorrido mide 1,47 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "64aa499587e6a30a7567532ed2d4994189bdd21afb2e18b89d65bc63e526e3a4",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-0.609471,51.49029;-0.608271,51.485853;-0.607426,51.485023;-0.606903,51.482715?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:42:11.917Z",
+    "distanciaM": 1002.3
+   }
+  },
+  "w-windsor-guildhall-long-walk": {
+   "anclas": [
+    {
+     "ref": "osm:w44308815@0.714",
+     "nombre": "High Street",
+     "lat": 51.482199,
+     "lng": -0.607268,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w260278803@0.521",
+     "nombre": "Park Street",
+     "lat": 51.480616,
+     "lng": -0.604701,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w23324541@0.12",
+     "nombre": "The Long Walk",
+     "lat": 51.479017,
+     "lng": -0.603827,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w23324541@0.9",
+     "nombre": "The Long Walk",
+     "lat": 51.471034,
+     "lng": -0.605098,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w23194641@0.702",
+     "nombre": "The Long Walk",
+     "lat": 51.463062,
+     "lng": -0.606366,
+     "distM": 2.8
+    },
+    {
+     "ref": "osm:w23194641@0.424",
+     "nombre": "The Long Walk",
+     "lat": 51.456581,
+     "lng": -0.607416,
+     "distM": 2.3
+    },
+    {
+     "ref": "osm:w23194641@0.2",
+     "nombre": "The Long Walk",
+     "lat": 51.451359,
+     "lng": -0.608265,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w23194641@0",
+     "nombre": "The Long Walk",
+     "lat": 51.446698,
+     "lng": -0.609039,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q8024616",
+     "nombre": "Windsor Guildhall",
+     "lat": 51.4822,
+     "lng": -0.607,
+     "distM": 6.9
+    },
+    {
+     "ref": "osm:w260278803@0.521",
+     "nombre": "Park Street",
+     "lat": 51.480616,
+     "lng": -0.604701,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w23324541@0.12",
+     "nombre": "The Long Walk",
+     "lat": 51.479017,
+     "lng": -0.603827,
+     "distM": 0.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Long Walk va desde el Castillo de Windsor hasta la estatua del Copper Horse, dentro del Windsor Great Park",
+     "fuente": "wikivoyage:en:Windsor and Eton"
+    },
+    {
+     "dato": "El Guildhall, construido por Christopher Wren, es famoso por las columnas que exigieron los concejales aunque Wren sostenía que eran innecesarias, y que dejan un hueco con el techo",
+     "fuente": "wikivoyage:en:Windsor and Eton"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 4.146,
+    "puntos": 10,
+    "resumen": 7,
+    "minutos": 110,
+    "retroceso": 0,
+    "extremosM": 3927,
+    "anclas": [
+     {
+      "ref": "osm:w44308815@0.714",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w260278803@0.521",
+      "distM": 0,
+      "km": 0.333
+     },
+     {
+      "ref": "osm:w23324541@0.12",
+      "distM": 0.8,
+      "km": 0.554
+     },
+     {
+      "ref": "osm:w23324541@0.9",
+      "distM": 1.7,
+      "km": 1.442
+     },
+     {
+      "ref": "osm:w23194641@0.702",
+      "distM": 2.8,
+      "km": 2.327
+     },
+     {
+      "ref": "osm:w23194641@0.424",
+      "distM": 2.3,
+      "km": 3.048
+     },
+     {
+      "ref": "osm:w23194641@0.2",
+      "distM": 1.7,
+      "km": 3.628
+     },
+     {
+      "ref": "osm:w23194641@0",
+      "distM": 0.2,
+      "km": 4.146
+     }
+    ],
+    "sepMaxKm": 0.887,
+    "rodeo": 1.334,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q8024616",
+      "nombre": "Windsor Guildhall",
+      "distM": 6.9
+     },
+     {
+      "ref": "osm:w260278803@0.521",
+      "nombre": "Park Street",
+      "distM": 0
+     },
+     {
+      "ref": "osm:w23324541@0.12",
+      "nombre": "The Long Walk",
+      "distM": 0.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.006
+   },
+   "avisos": [
+    "rodeo: entre «High Street» y «Park Street» el recorrido mide 1,33 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "831ce1b311f83335a51f53edf495ac8949696359300948d4a196dfbbb37e00d0",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-0.607268,51.482199;-0.604701,51.480616;-0.603827,51.479017;-0.605098,51.471034;-0.606366,51.463062;-0.607416,51.456581;-0.608265,51.451359;-0.609039,51.446698?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:42:13.144Z",
+    "distanciaM": 4171.3
+   }
+  }
+ },
+ "descartados": {}
+}

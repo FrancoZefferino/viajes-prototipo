@@ -1,0 +1,469 @@
+{
+ "ciudad": "liverpool",
+ "paseos": {
+  "w-liverpool-pier-head-albert-dock": {
+   "anclas": [
+    {
+     "ref": "osm:w4186633@0.302",
+     "nombre": "Chapel Street",
+     "lat": 53.407342,
+     "lng": -2.994619,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w24794725@0.17",
+     "nombre": "Brunswick Street",
+     "lat": 53.404944,
+     "lng": -2.994876,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w25691560@0.461",
+     "nombre": "(sin nombre: highway=unclassified)",
+     "lat": 53.403665,
+     "lng": -2.995246,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w85401205@0.207",
+     "nombre": "Britannia Pavilion",
+     "lat": 53.400419,
+     "lng": -2.993984,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w85401205@0.754",
+     "nombre": "Britannia Pavilion",
+     "lat": 53.399325,
+     "lng": -2.992323,
+     "distM": 0.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "wd:Q1469988",
+     "nombre": "Royal Liver Building",
+     "lat": 53.4058,
+     "lng": -2.9958,
+     "distM": 57.5
+    },
+    {
+     "ref": "b:wd-Q5116963",
+     "nombre": "Church of Our Lady and Saint Nicholas, Liverpool",
+     "lat": 53.407,
+     "lng": -2.9948,
+     "distM": 15.9
+    },
+    {
+     "ref": "osm:w24794725@0.17",
+     "nombre": "Brunswick Street",
+     "lat": 53.404944,
+     "lng": -2.994876,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q6940928",
+     "nombre": "Museo de Liverpool",
+     "lat": 53.4031,
+     "lng": -2.9956,
+     "distM": 23
+    },
+    {
+     "ref": "b:wd-Q2831123",
+     "nombre": "Royal Albert Dock",
+     "lat": 53.4003,
+     "lng": -2.9927,
+     "distM": 73.3
+    },
+    {
+     "ref": "b:wd-Q4306068",
+     "nombre": "The Beatles Story",
+     "lat": 53.399,
+     "lng": -2.992,
+     "distM": 41.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Royal Liver Building es un rascacielos de 1911 que domina la costanera y es la casa de los legendarios Liver Birds",
+     "fuente": "wikivoyage:en:Liverpool"
+    },
+    {
+     "dato": "Los antiguos almacenes del Albert Dock hoy tienen tiendas, restaurantes, hoteles y galerías",
+     "fuente": "wikivoyage:en:Liverpool"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.203,
+    "puntos": 32,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 900,
+    "anclas": [
+     {
+      "ref": "osm:w4186633@0.302",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w24794725@0.17",
+      "distM": 0.2,
+      "km": 0.346
+     },
+     {
+      "ref": "osm:w25691560@0.461",
+      "distM": 0.3,
+      "km": 0.568
+     },
+     {
+      "ref": "osm:w85401205@0.207",
+      "distM": 0.9,
+      "km": 0.989
+     },
+     {
+      "ref": "osm:w85401205@0.754",
+      "distM": 0.6,
+      "km": 1.203
+     }
+    ],
+    "sepMaxKm": 0.369,
+    "rodeo": 1.481,
+    "nombrados": [
+     {
+      "ref": "wd:Q1469988",
+      "nombre": "Royal Liver Building",
+      "distM": 57.5
+     },
+     {
+      "ref": "b:wd-Q5116963",
+      "nombre": "Church of Our Lady and Saint Nicholas, Liverpool",
+      "distM": 15.9
+     },
+     {
+      "ref": "osm:w24794725@0.17",
+      "nombre": "Brunswick Street",
+      "distM": 0.2
+     },
+     {
+      "ref": "b:wd-Q6940928",
+      "nombre": "Museo de Liverpool",
+      "distM": 23
+     },
+     {
+      "ref": "b:wd-Q2831123",
+      "nombre": "Royal Albert Dock",
+      "distM": 73.3
+     },
+     {
+      "ref": "b:wd-Q4306068",
+      "nombre": "The Beatles Story",
+      "distM": 41.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.016
+   },
+   "avisos": [
+    "rodeo: entre «Chapel Street» y «Brunswick Street» el recorrido mide 1,30 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Brunswick Street» y «(sin nombre: highway=unclassified)» el recorrido mide 1,48 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Britannia Pavilion» y «Britannia Pavilion» el recorrido mide 1,31 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "b4d14f3a1b9593839e7c81669516c7e81d0a361ed7cdb57bab10db08fa6cd0f8",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-2.994619,53.407342;-2.994876,53.404944;-2.995246,53.403665;-2.993984,53.400419;-2.992323,53.399325?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:41:53.455Z",
+    "distanciaM": 1222.9
+   }
+  },
+  "w-liverpool-hope-street-chinatown": {
+   "anclas": [
+    {
+     "ref": "osm:w11933676@1",
+     "nombre": "Cathedral Walk",
+     "lat": 53.404099,
+     "lng": -2.970358,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w32671688@0.919",
+     "nombre": "Mount Pleasant",
+     "lat": 53.403584,
+     "lng": -2.970016,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w4086265@0.556",
+     "nombre": "Hope Street",
+     "lat": 53.400863,
+     "lng": -2.970792,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w190708544@0.652",
+     "nombre": "Hope Street",
+     "lat": 53.397618,
+     "lng": -2.971321,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w906629001",
+     "nombre": "Chinese Arch",
+     "lat": 53.399533,
+     "lng": -2.976879,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "wd:Q7183048",
+     "nombre": "Philharmonic Hall",
+     "lat": 53.4012,
+     "lng": -2.9701,
+     "distM": 31.6
+    },
+    {
+     "ref": "b:wd-Q1470975",
+     "nombre": "Catedral Metropolitana de Liverpool",
+     "lat": 53.40472,
+     "lng": -2.96889,
+     "distM": 119.2
+    },
+    {
+     "ref": "osm:w4086265@0.556",
+     "nombre": "Hope Street",
+     "lat": 53.400863,
+     "lng": -2.970792,
+     "distM": 0.7
+    },
+    {
+     "ref": "b:wd-Q1866506",
+     "nombre": "Catedral de Liverpool",
+     "lat": 53.39751,
+     "lng": -2.97305,
+     "distM": 115.5
+    },
+    {
+     "ref": "osm:w906629001",
+     "nombre": "Chinese Arch",
+     "lat": 53.399533,
+     "lng": -2.976879,
+     "distM": 0.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "A la Catedral Metropolitana (católica) la apodan Paddy's Wigwam",
+     "fuente": "wikivoyage:en:Liverpool"
+    },
+    {
+     "dato": "Liverpool tiene el Chinatown más antiguo de Europa",
+     "fuente": "wikivoyage:en:Liverpool"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.334,
+    "puntos": 18,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0.075,
+    "extremosM": 665,
+    "anclas": [
+     {
+      "ref": "osm:w11933676@1",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w32671688@0.919",
+      "distM": 0.2,
+      "km": 0.073
+     },
+     {
+      "ref": "osm:w4086265@0.556",
+      "distM": 0.7,
+      "km": 0.41
+     },
+     {
+      "ref": "osm:w190708544@0.652",
+      "distM": 0.2,
+      "km": 0.773
+     },
+     {
+      "ref": "osm:w906629001",
+      "distM": 0.3,
+      "km": 1.334
+     }
+    ],
+    "sepMaxKm": 0.425,
+    "rodeo": 1.319,
+    "nombrados": [
+     {
+      "ref": "wd:Q7183048",
+      "nombre": "Philharmonic Hall",
+      "distM": 31.6
+     },
+     {
+      "ref": "b:wd-Q1470975",
+      "nombre": "Catedral Metropolitana de Liverpool",
+      "distM": 119.2
+     },
+     {
+      "ref": "osm:w4086265@0.556",
+      "nombre": "Hope Street",
+      "distM": 0.7
+     },
+     {
+      "ref": "b:wd-Q1866506",
+      "nombre": "Catedral de Liverpool",
+      "distM": 115.5
+     },
+     {
+      "ref": "osm:w906629001",
+      "nombre": "Chinese Arch",
+      "distM": 0.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [
+    "retroceso: repite el 7 % del recorrido (máximo 8 %)",
+    "rodeo: entre «Hope Street» y «Chinese Arch» el recorrido mide 1,32 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "lugar nombrado «Catedral Metropolitana de Liverpool» (b:wd-Q1470975): queda a 119 m de la traza (máximo 150)",
+    "lugar nombrado «Catedral de Liverpool» (b:wd-Q1866506): queda a 115 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "752bdf367a7946ca84aa59ce2be4964d77ee1a9cec0a90a11e272bb2aa2858e4",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-2.970358,53.404099;-2.970016,53.403584;-2.970792,53.400863;-2.971321,53.397618;-2.976879,53.399533?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:41:54.682Z",
+    "distanciaM": 1347.4
+   }
+  },
+  "w-liverpool-walker-ayuntamiento": {
+   "anclas": [
+    {
+     "ref": "osm:w5098632@0.826",
+     "nombre": "William Brown Street",
+     "lat": 53.409413,
+     "lng": -2.980612,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w218386504@1",
+     "nombre": "Dale Street",
+     "lat": 53.409048,
+     "lng": -2.985911,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w1530498110@0",
+     "nombre": "Castle Street",
+     "lat": 53.406934,
+     "lng": -2.991336,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1536471",
+     "nombre": "Walker Art Gallery",
+     "lat": 53.41007,
+     "lng": -2.97967,
+     "distM": 91.9
+    },
+    {
+     "ref": "b:wd-Q980795",
+     "nombre": "World Museum",
+     "lat": 53.41,
+     "lng": -2.98167,
+     "distM": 45.6
+    },
+    {
+     "ref": "wd:Q1073341",
+     "nombre": "St George's Hall",
+     "lat": 53.4086,
+     "lng": -2.9801,
+     "distM": 95.7
+    },
+    {
+     "ref": "b:wd-Q1855296",
+     "nombre": "Ayuntamiento de Liverpool",
+     "lat": 53.4071,
+     "lng": -2.9916,
+     "distM": 25.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "St George's Hall es un enorme edificio de estilo grecorromano considerado uno de los mejores edificios neoclásicos de Europa occidental",
+     "fuente": "wikivoyage:en:Liverpool"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.892,
+    "puntos": 19,
+    "resumen": 6,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 763,
+    "anclas": [
+     {
+      "ref": "osm:w5098632@0.826",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w218386504@1",
+      "distM": 0.2,
+      "km": 0.435
+     },
+     {
+      "ref": "osm:w1530498110@0",
+      "distM": 0.5,
+      "km": 0.892
+     }
+    ],
+    "sepMaxKm": 0.429,
+    "rodeo": 1.228,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1536471",
+      "nombre": "Walker Art Gallery",
+      "distM": 91.9
+     },
+     {
+      "ref": "b:wd-Q980795",
+      "nombre": "World Museum",
+      "distM": 45.6
+     },
+     {
+      "ref": "wd:Q1073341",
+      "nombre": "St George's Hall",
+      "distM": 95.7
+     },
+     {
+      "ref": "b:wd-Q1855296",
+      "nombre": "Ayuntamiento de Liverpool",
+      "distM": 25.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.017
+   },
+   "avisos": [
+    "largo: 0,89 km, cerca del límite (0,8 a 5,5 km)"
+   ],
+   "ruta": {
+    "sha256": "08549f51ce17fe6f43361003039944f2c448dcd2e5e83924265fe4be94394363",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-2.980612,53.409413;-2.985911,53.409048;-2.991336,53.406934?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:41:55.910Z",
+    "distanciaM": 907.3
+   }
+  }
+ },
+ "descartados": {}
+}

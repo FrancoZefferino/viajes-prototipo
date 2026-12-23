@@ -23,6 +23,7 @@
 // etapa-17.json (v58.37) tampoco: declara corregidas Madrid, Barcelona y Lisboa, cuyos 17 paseos a pie de siempre pasaron a ser generados (mismos ids, mismo orden).
 // etapa-18.json (v58.38) tampoco: declara corregidas Berlín y Múnich, cuyos 11 paseos a pie de siempre pasaron a ser generados (mismos ids, mismo orden), y Madrid, por el consejo del paseo del Retiro.
 // etapa-19.json (v58.39) tampoco: declara corregidas Londres, Praga y Viena, cuyos 18 paseos a pie de siempre pasaron a ser generados (mismos ids, mismo orden).
+// etapa-20.json (v58.41) tampoco: declara como agregados los 40 paseos a pie generados de 17 ciudades del Reino Unido (Oxford 2, Glasgow 3, Bath 2, Mánchester 2, Liverpool 3, Cambridge 2, Belfast 3, York 3, Brighton 2, Canterbury 2, Windsor 2, Stratford 2, Cardiff 3, Inverness 2, St Andrews 2, Stirling 2 y Edimburgo 3).
 import '../tests/support/cargar-todo.mjs';   // deja cargadas las ciudades listas (se cargan a pedido desde la v58.8)
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';

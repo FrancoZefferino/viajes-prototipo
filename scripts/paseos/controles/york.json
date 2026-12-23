@@ -1,0 +1,457 @@
+{
+ "ciudad": "york",
+ "paseos": {
+  "w-york-catedral-shambles-clifford": {
+   "anclas": [
+    {
+     "ref": "osm:w352872160@1",
+     "nombre": "Deangate",
+     "lat": 53.961677,
+     "lng": -1.081458,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w4474150@0.403",
+     "nombre": "Little Stonegate",
+     "lat": 53.960514,
+     "lng": -1.083189,
+     "distM": 2.3
+    },
+    {
+     "ref": "osm:w23693559@0.584",
+     "nombre": "Shambles",
+     "lat": 53.959389,
+     "lng": -1.080077,
+     "distM": 2.2
+    },
+    {
+     "ref": "osm:w28750035@0.18",
+     "nombre": "Coppergate Walk",
+     "lat": 53.957805,
+     "lng": -1.080589,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w4469125@0.659",
+     "nombre": "Tower Street",
+     "lat": 53.956282,
+     "lng": -1.080453,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q252575",
+     "nombre": "Catedral de York",
+     "lat": 53.96194,
+     "lng": -1.08194,
+     "distM": 22.1
+    },
+    {
+     "ref": "osm:w4474150@0.403",
+     "nombre": "Little Stonegate",
+     "lat": 53.960514,
+     "lng": -1.083189,
+     "distM": 2.3
+    },
+    {
+     "ref": "b:wd-Q7763628",
+     "nombre": "The Shambles",
+     "lat": 53.9594,
+     "lng": -1.08011,
+     "distM": 3.9
+    },
+    {
+     "ref": "b:wd-Q1704043",
+     "nombre": "Jorvik (museo)",
+     "lat": 53.9578,
+     "lng": -1.08056,
+     "distM": 2.7
+    },
+    {
+     "ref": "b:wd-osmr2755833",
+     "nombre": "Clifford's Tower",
+     "lat": 53.95583,
+     "lng": -1.08001,
+     "distM": 57.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La York Minster es una de las catedrales góticas más grandes del mundo",
+     "fuente": "wikivoyage:en:York"
+    },
+    {
+     "dato": "Las snickelways son los callejones y calles angostas medievales del centro, todos peatonales",
+     "fuente": "wikivoyage:en:York"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.946,
+    "puntos": 17,
+    "resumen": 11,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 601,
+    "anclas": [
+     {
+      "ref": "osm:w352872160@1",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w4474150@0.403",
+      "distM": 2.3,
+      "km": 0.229
+     },
+     {
+      "ref": "osm:w23693559@0.584",
+      "distM": 2.2,
+      "km": 0.525
+     },
+     {
+      "ref": "osm:w28750035@0.18",
+      "distM": 1.4,
+      "km": 0.728
+     },
+     {
+      "ref": "osm:w4469125@0.659",
+      "distM": 0.3,
+      "km": 0.946
+     }
+    ],
+    "sepMaxKm": 0.239,
+    "rodeo": 1.334,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q252575",
+      "nombre": "Catedral de York",
+      "distM": 22.1
+     },
+     {
+      "ref": "osm:w4474150@0.403",
+      "nombre": "Little Stonegate",
+      "distM": 2.3
+     },
+     {
+      "ref": "b:wd-Q7763628",
+      "nombre": "The Shambles",
+      "distM": 3.9
+     },
+     {
+      "ref": "b:wd-Q1704043",
+      "nombre": "Jorvik (museo)",
+      "distM": 2.7
+     },
+     {
+      "ref": "b:wd-osmr2755833",
+      "nombre": "Clifford's Tower",
+      "distM": 57.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.014
+   },
+   "avisos": [
+    "rodeo: entre «Deangate» y «Little Stonegate» el recorrido mide 1,33 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "dd4ef747adc5acfd99897bd69066d65fb6316f9c9b0036d891a9163e43aa4d43",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-1.081458,53.961677;-1.083189,53.960514;-1.080077,53.959389;-1.080589,53.957805;-1.080453,53.956282?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:42:03.309Z",
+    "distanciaM": 959.5
+   }
+  },
+  "w-york-jardines-museo-murallas-monk-bar": {
+   "anclas": [
+    {
+     "ref": "osm:w192121166@0.892",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 53.96146,
+     "lng": -1.087578,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w4015241@0.319",
+     "nombre": "St Leonard's Place",
+     "lat": 53.962901,
+     "lng": -1.085396,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w259489181@0.554",
+     "nombre": "City Walls",
+     "lat": 53.963882,
+     "lng": -1.083269,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w173550445@0.525",
+     "nombre": "City Walls",
+     "lat": 53.962758,
+     "lng": -1.078532,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2883914",
+     "nombre": "Jardines del Museo de York",
+     "lat": 53.9614,
+     "lng": -1.08806,
+     "distM": 32.1
+    },
+    {
+     "ref": "osm:w28759622",
+     "nombre": "Bootham Bar",
+     "lat": 53.962719,
+     "lng": -1.08505,
+     "distM": 1.7
+    },
+    {
+     "ref": "b:wd-osmw25950009",
+     "nombre": "Monk Bar",
+     "lat": 53.96274,
+     "lng": -1.07855,
+     "distM": 2.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Las murallas de York son medievales, construidas sobre cimientos romanos, y desde arriba hay grandes vistas",
+     "fuente": "wikivoyage:en:York"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.889,
+    "puntos": 13,
+    "resumen": 8,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 610,
+    "anclas": [
+     {
+      "ref": "osm:w192121166@0.892",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w4015241@0.319",
+      "distM": 0.3,
+      "km": 0.245
+     },
+     {
+      "ref": "osm:w259489181@0.554",
+      "distM": 0.7,
+      "km": 0.468
+     },
+     {
+      "ref": "osm:w173550445@0.525",
+      "distM": 0.3,
+      "km": 0.889
+     }
+    ],
+    "sepMaxKm": 0.334,
+    "rodeo": 1.265,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2883914",
+      "nombre": "Jardines del Museo de York",
+      "distM": 32.1
+     },
+     {
+      "ref": "osm:w28759622",
+      "nombre": "Bootham Bar",
+      "distM": 1.7
+     },
+     {
+      "ref": "b:wd-osmw25950009",
+      "nombre": "Monk Bar",
+      "distM": 2.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.014
+   },
+   "avisos": [
+    "largo: 0,89 km, cerca del límite (0,8 a 5,5 km)"
+   ],
+   "ruta": {
+    "sha256": "a695345c46ed7876d9be4459554a68a071fededb3ebd6df5e54185df8b6092b9",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-1.087578,53.96146;-1.085396,53.962901;-1.083269,53.963882;-1.078532,53.962758?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:42:04.536Z",
+    "distanciaM": 901.2
+   }
+  },
+  "w-york-micklegate-museo-del-castillo": {
+   "anclas": [
+    {
+     "ref": "osm:w173550440@0.138",
+     "nombre": "Micklegate",
+     "lat": 53.956071,
+     "lng": -1.090642,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w4434556@0.5",
+     "nombre": "Ouse Bridge",
+     "lat": 53.957447,
+     "lng": -1.083844,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w28750035@0.18",
+     "nombre": "Coppergate Walk",
+     "lat": 53.957805,
+     "lng": -1.080589,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w4469125@0.659",
+     "nombre": "Tower Street",
+     "lat": 53.956282,
+     "lng": -1.080453,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q2024016",
+     "nombre": "Museo del Castillo de York",
+     "lat": 53.9556,
+     "lng": -1.07827,
+     "distM": 27.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w28759787",
+     "nombre": "Micklegate Bar",
+     "lat": 53.955861,
+     "lng": -1.090883,
+     "distM": 28.1
+    },
+    {
+     "ref": "b:wd-Q17530596",
+     "nombre": "Holy Trinity Church, Micklegate, York",
+     "lat": 53.9566,
+     "lng": -1.08881,
+     "distM": 40.3
+    },
+    {
+     "ref": "b:wd-Q1704043",
+     "nombre": "Jorvik (museo)",
+     "lat": 53.9578,
+     "lng": -1.08056,
+     "distM": 1.7
+    },
+    {
+     "ref": "b:wd-osmr2755833",
+     "nombre": "Clifford's Tower",
+     "lat": 53.95583,
+     "lng": -1.08001,
+     "distM": 38.2
+    },
+    {
+     "ref": "b:wd-Q2024016",
+     "nombre": "Museo del Castillo de York",
+     "lat": 53.9556,
+     "lng": -1.07827,
+     "distM": 27.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Micklegate Bar fue durante siglos la entrada oficial de la realeza a la ciudad de York",
+     "fuente": "wikivoyage:en:York"
+    },
+    {
+     "dato": "Holy Trinity, en Micklegate, se fundó antes de 1066 y es el único edificio monástico anterior a la Reforma en uso",
+     "fuente": "wikivoyage:en:York"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.151,
+    "puntos": 26,
+    "resumen": 11,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 789,
+    "anclas": [
+     {
+      "ref": "osm:w173550440@0.138",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w4434556@0.5",
+      "distM": 0.1,
+      "km": 0.511
+     },
+     {
+      "ref": "osm:w28750035@0.18",
+      "distM": 0.5,
+      "km": 0.773
+     },
+     {
+      "ref": "osm:w4469125@0.659",
+      "distM": 0.3,
+      "km": 0.991
+     },
+     {
+      "ref": "b:wd-Q2024016",
+      "distM": 27.6,
+      "km": 1.151
+     }
+    ],
+    "sepMaxKm": 0.471,
+    "rodeo": 1.295,
+    "nombrados": [
+     {
+      "ref": "osm:w28759787",
+      "nombre": "Micklegate Bar",
+      "distM": 28.1
+     },
+     {
+      "ref": "b:wd-Q17530596",
+      "nombre": "Holy Trinity Church, Micklegate, York",
+      "distM": 40.3
+     },
+     {
+      "ref": "b:wd-Q1704043",
+      "nombre": "Jorvik (museo)",
+      "distM": 1.7
+     },
+     {
+      "ref": "b:wd-osmr2755833",
+      "nombre": "Clifford's Tower",
+      "distM": 38.2
+     },
+     {
+      "ref": "b:wd-Q2024016",
+      "nombre": "Museo del Castillo de York",
+      "distM": 27.6
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-york-catedral-shambles-clifford",
+      "parte": 0.263
+     }
+    ],
+    "rutaDif": 0.018
+   },
+   "avisos": [
+    "ancla «Museo del Castillo de York» (b:wd-Q2024016): queda a 28 m de la traza (máximo 40)"
+   ],
+   "ruta": {
+    "sha256": "5ee6aa51b0f918173cabad95d876774e2a1ac54f924ad436a2601863d241b419",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-1.090642,53.956071;-1.083844,53.957447;-1.080589,53.957805;-1.080453,53.956282;-1.07827,53.9556?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:42:05.767Z",
+    "distanciaM": 1171.4
+   }
+  }
+ },
+ "descartados": {}
+}

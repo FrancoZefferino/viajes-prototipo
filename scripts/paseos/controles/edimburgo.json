@@ -1,0 +1,468 @@
+{
+ "ciudad": "edimburgo",
+ "paseos": {
+  "w-edimburgo-milla-real-castillo-holyrood": {
+   "anclas": [
+    {
+     "ref": "osm:w4301286@0.5",
+     "nombre": "Explanada",
+     "lat": 55.948583,
+     "lng": -3.196411,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w4000970@1",
+     "nombre": "Castlehill",
+     "lat": 55.948825,
+     "lng": -3.196444,
+     "distM": 1.5
+    },
+    {
+     "ref": "osm:w2956321@0.673",
+     "nombre": "High Street",
+     "lat": 55.949762,
+     "lng": -3.190754,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w328144777@0.491",
+     "nombre": "Canongate",
+     "lat": 55.951529,
+     "lng": -3.179217,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w4006444@0.941",
+     "nombre": "Horse Wynd",
+     "lat": 55.952621,
+     "lng": -3.174271,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w41299992",
+     "nombre": "Portería",
+     "lat": 55.948524,
+     "lng": -3.198673,
+     "distM": 141.2
+    },
+    {
+     "ref": "b:wd-Q1547466",
+     "nombre": "Catedral de Saint Giles",
+     "lat": 55.94944,
+     "lng": -3.19083,
+     "distM": 32.9
+    },
+    {
+     "ref": "osm:w328144777@0.491",
+     "nombre": "Canongate",
+     "lat": 55.951529,
+     "lng": -3.179217,
+     "distM": 0.7
+    },
+    {
+     "ref": "b:wd-Q2746031",
+     "nombre": "Edificio del Parlamento de Escocia",
+     "lat": 55.95222,
+     "lng": -3.17472,
+     "distM": 44.3
+    },
+    {
+     "ref": "osm:w4006444@0.941",
+     "nombre": "Horse Wynd",
+     "lat": 55.952621,
+     "lng": -3.174271,
+     "distM": 0.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Aunque se la llama catedral, la Iglesia de Escocia prefiere llamar High Kirk a Saint Giles",
+     "fuente": "wikivoyage:en:Edinburgh/Old Town"
+    },
+    {
+     "dato": "El Parlamento de Escocia fue diseñado por el arquitecto catalán Enric Miralles y se terminó en 2004",
+     "fuente": "wikivoyage:en:Edinburgh/Old Town"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.495,
+    "puntos": 18,
+    "resumen": 9,
+    "minutos": 45,
+    "retroceso": 0,
+    "extremosM": 1451,
+    "anclas": [
+     {
+      "ref": "osm:w4301286@0.5",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w4000970@1",
+      "distM": 1.5,
+      "km": 0.027
+     },
+     {
+      "ref": "osm:w2956321@0.673",
+      "distM": 0.7,
+      "km": 0.398
+     },
+     {
+      "ref": "osm:w328144777@0.491",
+      "distM": 0.7,
+      "km": 1.144
+     },
+     {
+      "ref": "osm:w4006444@0.941",
+      "distM": 0.1,
+      "km": 1.495
+     }
+    ],
+    "sepMaxKm": 0.745,
+    "rodeo": 1.058,
+    "nombrados": [
+     {
+      "ref": "osm:w41299992",
+      "nombre": "Portería",
+      "distM": 141.2
+     },
+     {
+      "ref": "b:wd-Q1547466",
+      "nombre": "Catedral de Saint Giles",
+      "distM": 32.9
+     },
+     {
+      "ref": "osm:w328144777@0.491",
+      "nombre": "Canongate",
+      "distM": 0.7
+     },
+     {
+      "ref": "b:wd-Q2746031",
+      "nombre": "Edificio del Parlamento de Escocia",
+      "distM": 44.3
+     },
+     {
+      "ref": "osm:w4006444@0.941",
+      "nombre": "Horse Wynd",
+      "distM": 0.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [
+    "lugar nombrado «Portería» (osm:w41299992): queda a 141 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "82c03cee8ae386436c29bc6b4017b0dc7b232b740dd0a9491907c923ea2a9ad4",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-3.196411,55.948583;-3.196444,55.948825;-3.190754,55.949762;-3.179217,55.951529;-3.174271,55.952621?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:42:27.903Z",
+    "distanciaM": 1505.2
+   }
+  },
+  "w-edimburgo-ciudad-nueva-calton-hill": {
+   "anclas": [
+    {
+     "ref": "osm:w301944110@0.253",
+     "nombre": "Charlotte Square",
+     "lat": 55.951898,
+     "lng": -3.206636,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w3992691@0.413",
+     "nombre": "George Street",
+     "lat": 55.953262,
+     "lng": -3.199122,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w23516220@0.926",
+     "nombre": "St Andrew Square",
+     "lat": 55.954833,
+     "lng": -3.193222,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w4019080@0.219",
+     "nombre": "Waterloo Place",
+     "lat": 55.953788,
+     "lng": -3.186552,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w7974110@0.982",
+     "nombre": "Calton Hill Drive",
+     "lat": 55.955057,
+     "lng": -3.182613,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q5086152",
+     "nombre": "Charlotte Square",
+     "lat": 55.95177,
+     "lng": -3.20769,
+     "distM": 67
+    },
+    {
+     "ref": "osm:w3992691@0.413",
+     "nombre": "George Street",
+     "lat": 55.953262,
+     "lng": -3.199122,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w23516220@0.926",
+     "nombre": "St Andrew Square",
+     "lat": 55.954833,
+     "lng": -3.193222,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q1199959",
+     "nombre": "Calton Hill",
+     "lat": 55.95528,
+     "lng": -3.18222,
+     "distM": 34.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Desde Calton Hill, justo al este de Princes Street, hay grandes vistas de la ciudad",
+     "fuente": "wikivoyage:en:Edinburgh/New Town"
+    },
+    {
+     "dato": "El Monumento Nacional, en memoria de los escoceses caídos en las guerras napoleónicas, quiso emular al Partenón y quedó sin terminar por falta de dinero",
+     "fuente": "wikivoyage:en:Edinburgh/New Town"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.918,
+    "puntos": 44,
+    "resumen": 12,
+    "minutos": 60,
+    "retroceso": 0,
+    "extremosM": 1538,
+    "anclas": [
+     {
+      "ref": "osm:w301944110@0.253",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w3992691@0.413",
+      "distM": 0.3,
+      "km": 0.529
+     },
+     {
+      "ref": "osm:w23516220@0.926",
+      "distM": 0.3,
+      "km": 0.991
+     },
+     {
+      "ref": "osm:w4019080@0.219",
+      "distM": 0.5,
+      "km": 1.589
+     },
+     {
+      "ref": "osm:w7974110@0.982",
+      "distM": 0.3,
+      "km": 1.918
+     }
+    ],
+    "sepMaxKm": 0.492,
+    "rodeo": 1.386,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q5086152",
+      "nombre": "Charlotte Square",
+      "distM": 67
+     },
+     {
+      "ref": "osm:w3992691@0.413",
+      "nombre": "George Street",
+      "distM": 0.3
+     },
+     {
+      "ref": "osm:w23516220@0.926",
+      "nombre": "St Andrew Square",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-Q1199959",
+      "nombre": "Calton Hill",
+      "distM": 34.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.015
+   },
+   "avisos": [
+    "rodeo: entre «St Andrew Square» y «Waterloo Place» el recorrido mide 1,39 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "3e9ffb6a9bc7af170a9c093c4ef93681627ce4c4a1a0fb809fa8cbf5fd42d270",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-3.206636,55.951898;-3.199122,55.953262;-3.193222,55.954833;-3.186552,55.953788;-3.182613,55.955057?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:42:29.130Z",
+    "distanciaM": 1947.7
+   }
+  },
+  "w-edimburgo-dean-village-jardin-botanico": {
+   "anclas": [
+    {
+     "ref": "osm:w308626441@0",
+     "nombre": "Damside",
+     "lat": 55.951945,
+     "lng": -3.217988,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w5057838@0.747",
+     "nombre": "Water of Leith Walkway",
+     "lat": 55.955221,
+     "lng": -3.211385,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w45212493@0.495",
+     "nombre": "Deanhaugh Path",
+     "lat": 55.958376,
+     "lng": -3.208629,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:n6784156165",
+     "nombre": "The Permanence of Fragility",
+     "lat": 55.965713,
+     "lng": -3.209367,
+     "distM": 5.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w308626441@0",
+     "nombre": "Damside",
+     "lat": 55.951945,
+     "lng": -3.217988,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w5057838@0.747",
+     "nombre": "Water of Leith Walkway",
+     "lat": 55.955221,
+     "lng": -3.211385,
+     "distM": 0.4
+    },
+    {
+     "ref": "wd:Q5246025",
+     "nombre": "Dean Bridge",
+     "lat": 55.95308,
+     "lng": -3.21434,
+     "distM": 35.9
+    },
+    {
+     "ref": "osm:w45212493@0.495",
+     "nombre": "Deanhaugh Path",
+     "lat": 55.958376,
+     "lng": -3.208629,
+     "distM": 0.8
+    },
+    {
+     "ref": "wd:Q1807521",
+     "nombre": "Real Jardín Botánico de Edimburgo",
+     "lat": 55.96507,
+     "lng": -3.20853,
+     "distM": 85.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Dean Village es un caserío en el valle del Water of Leith y el punto de acceso principal a ese tramo del sendero",
+     "fuente": "wikivoyage:en:Edinburgh/New Town"
+    },
+    {
+     "dato": "El Dean Bridge fue uno de los últimos grandes proyectos de Telford y se ve mejor desde abajo, desde Dean Village",
+     "fuente": "wikivoyage:en:Edinburgh/New Town"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.339,
+    "puntos": 51,
+    "resumen": 12,
+    "minutos": 70,
+    "retroceso": 0,
+    "extremosM": 1609,
+    "anclas": [
+     {
+      "ref": "osm:w308626441@0",
+      "distM": 0.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:w5057838@0.747",
+      "distM": 0.4,
+      "km": 0.7
+     },
+     {
+      "ref": "osm:w45212493@0.495",
+      "distM": 0.8,
+      "km": 1.134
+     },
+     {
+      "ref": "osm:n6784156165",
+      "distM": 5.2,
+      "km": 2.339
+     }
+    ],
+    "sepMaxKm": 0.813,
+    "rodeo": 1.483,
+    "nombrados": [
+     {
+      "ref": "osm:w308626441@0",
+      "nombre": "Damside",
+      "distM": 0.6
+     },
+     {
+      "ref": "osm:w5057838@0.747",
+      "nombre": "Water of Leith Walkway",
+      "distM": 0.4
+     },
+     {
+      "ref": "wd:Q5246025",
+      "nombre": "Dean Bridge",
+      "distM": 35.9
+     },
+     {
+      "ref": "osm:w45212493@0.495",
+      "nombre": "Deanhaugh Path",
+      "distM": 0.8
+     },
+     {
+      "ref": "wd:Q1807521",
+      "nombre": "Real Jardín Botánico de Edimburgo",
+      "distM": 85.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.011
+   },
+   "avisos": [
+    "rodeo: entre «Deanhaugh Path» y «The Permanence of Fragility» el recorrido mide 1,48 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "411fabfd7263d42bc7496ce19d9d751428d7bd683f2570469e938175f2ac458a",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-3.217988,55.951945;-3.211385,55.955221;-3.208629,55.958376;-3.209367,55.965713?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:42:30.359Z",
+    "distanciaM": 2364.6
+   }
+  }
+ },
+ "descartados": {}
+}

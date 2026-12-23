@@ -1,0 +1,379 @@
+{
+ "ciudad": "manchester",
+ "paseos": {
+  "w-manchester-catedral-st-peter-square": {
+   "anclas": [
+    {
+     "ref": "osm:w353469834@0.299",
+     "nombre": "Victoria Street",
+     "lat": 53.484895,
+     "lng": -2.245297,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w354200307@0.952",
+     "nombre": "Exchange Square",
+     "lat": 53.484055,
+     "lng": -2.242979,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w30088882@0",
+     "nombre": "St Ann's Alley",
+     "lat": 53.481476,
+     "lng": -2.245476,
+     "distM": 2.5
+    },
+    {
+     "ref": "osm:w4857553@0.036",
+     "nombre": "South King Street",
+     "lat": 53.48081,
+     "lng": -2.245031,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w155729950@0.75",
+     "nombre": "Albert Square",
+     "lat": 53.479047,
+     "lng": -2.245649,
+     "distM": 3
+    },
+    {
+     "ref": "osm:w28107468@0.869",
+     "nombre": "Library Walk",
+     "lat": 53.478067,
+     "lng": -2.243833,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "wd:Q3445926",
+     "nombre": "Royal Exchange",
+     "lat": 53.4825,
+     "lng": -2.2444,
+     "distM": 16
+    },
+    {
+     "ref": "wd:Q7592459",
+     "nombre": "St Ann's Church, Manchester",
+     "lat": 53.48167,
+     "lng": -2.24583,
+     "distM": 28.2
+    },
+    {
+     "ref": "b:wd-Q971811",
+     "nombre": "Catedral de Mánchester",
+     "lat": 53.48528,
+     "lng": -2.24472,
+     "distM": 56.9
+    },
+    {
+     "ref": "b:wd-Q3061830",
+     "nombre": "Exchange Square",
+     "lat": 53.48444,
+     "lng": -2.24306,
+     "distM": 37.7
+    },
+    {
+     "ref": "osm:w30088882@0",
+     "nombre": "St Ann's Alley",
+     "lat": 53.481476,
+     "lng": -2.245476,
+     "distM": 2.5
+    },
+    {
+     "ref": "b:wd-Q4711262",
+     "nombre": "Albert Square",
+     "lat": 53.47944,
+     "lng": -2.245,
+     "distM": 42.7
+    },
+    {
+     "ref": "b:wd-Q2578415",
+     "nombre": "Ayuntamiento de Mánchester",
+     "lat": 53.47917,
+     "lng": -2.24417,
+     "distM": 70
+    },
+    {
+     "ref": "b:wd-Q7595337",
+     "nombre": "St Peter's Square",
+     "lat": 53.4778,
+     "lng": -2.24361,
+     "distM": 30.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Royal Exchange fue el corazón comercial de Mánchester y del comercio mundial del algodón",
+     "fuente": "wikivoyage:en:Manchester/Victoria-Shopping District"
+    },
+    {
+     "dato": "El ayuntamiento es una obra neogótica de Alfred Waterhouse",
+     "fuente": "wikivoyage:en:Manchester/Spinningfields-Albert Square"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.113,
+    "puntos": 24,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 761,
+    "anclas": [
+     {
+      "ref": "osm:w353469834@0.299",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w354200307@0.952",
+      "distM": 0.5,
+      "km": 0.211
+     },
+     {
+      "ref": "osm:w30088882@0",
+      "distM": 2.5,
+      "km": 0.586
+     },
+     {
+      "ref": "osm:w4857553@0.036",
+      "distM": 0.6,
+      "km": 0.691
+     },
+     {
+      "ref": "osm:w155729950@0.75",
+      "distM": 3,
+      "km": 0.902
+     },
+     {
+      "ref": "osm:w28107468@0.869",
+      "distM": 0.1,
+      "km": 1.113
+     }
+    ],
+    "sepMaxKm": 0.33,
+    "rodeo": 1.3,
+    "nombrados": [
+     {
+      "ref": "wd:Q3445926",
+      "nombre": "Royal Exchange",
+      "distM": 16
+     },
+     {
+      "ref": "wd:Q7592459",
+      "nombre": "St Ann's Church, Manchester",
+      "distM": 28.2
+     },
+     {
+      "ref": "b:wd-Q971811",
+      "nombre": "Catedral de Mánchester",
+      "distM": 56.9
+     },
+     {
+      "ref": "b:wd-Q3061830",
+      "nombre": "Exchange Square",
+      "distM": 37.7
+     },
+     {
+      "ref": "osm:w30088882@0",
+      "nombre": "St Ann's Alley",
+      "distM": 2.5
+     },
+     {
+      "ref": "b:wd-Q4711262",
+      "nombre": "Albert Square",
+      "distM": 42.7
+     },
+     {
+      "ref": "b:wd-Q2578415",
+      "nombre": "Ayuntamiento de Mánchester",
+      "distM": 70
+     },
+     {
+      "ref": "b:wd-Q7595337",
+      "nombre": "St Peter's Square",
+      "distM": 30.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.022
+   },
+   "avisos": [
+    "rodeo: entre «Albert Square» y «Library Walk» el recorrido mide 1,30 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "7ab201fc9577a290fb8e4cc2623b32eaa4a8733b5cf95797baa00d82aa2657e6",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-2.245297,53.484895;-2.242979,53.484055;-2.245476,53.481476;-2.245031,53.48081;-2.245649,53.479047;-2.243833,53.478067?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:41:50.990Z",
+    "distanciaM": 1138.4
+   }
+  },
+  "w-manchester-castlefield-museo-del-pueblo": {
+   "anclas": [
+    {
+     "ref": "osm:w732478288@0.903",
+     "nombre": "Liverpool Road",
+     "lat": 53.476525,
+     "lng": -2.254729,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w941074033@1",
+     "nombre": "Castle Street",
+     "lat": 53.474612,
+     "lng": -2.25593,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1220701556@0.173",
+     "nombre": "Deansgate",
+     "lat": 53.478582,
+     "lng": -2.249404,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w119868797@0.196",
+     "nombre": "Deansgate",
+     "lat": 53.480293,
+     "lng": -2.248372,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w29419157@0.486",
+     "nombre": "Leftbank",
+     "lat": 53.481224,
+     "lng": -2.252903,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "wd:Q1236267",
+     "nombre": "Biblioteca John Rylands",
+     "lat": 53.4803,
+     "lng": -2.2487,
+     "distM": 20.1
+    },
+    {
+     "ref": "b:wd-Q2638616",
+     "nombre": "Museum of Science and Industry",
+     "lat": 53.4769,
+     "lng": -2.25556,
+     "distM": 68.5
+    },
+    {
+     "ref": "osm:w941074033@1",
+     "nombre": "Castle Street",
+     "lat": 53.474612,
+     "lng": -2.25593,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1220701556@0.173",
+     "nombre": "Deansgate",
+     "lat": 53.478582,
+     "lng": -2.249404,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q3374980",
+     "nombre": "People's History Museum",
+     "lat": 53.48129,
+     "lng": -2.25334,
+     "distM": 30.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Manchester tiene la estación de tren de pasajeros más antigua del mundo que sigue en pie (Liverpool Road, en el museo de ciencia e industria)",
+     "fuente": "wikivoyage:en:Manchester"
+    },
+    {
+     "dato": "En Castlefield se reconstruyeron la puerta norte, parte del muro y otros edificios del fuerte romano, abiertos al público",
+     "fuente": "wikivoyage:en:Manchester/Castlefield-Petersfield"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.747,
+    "puntos": 36,
+    "resumen": 12,
+    "minutos": 45,
+    "retroceso": 0,
+    "extremosM": 533,
+    "anclas": [
+     {
+      "ref": "osm:w732478288@0.903",
+      "distM": 0,
+      "km": 0.001
+     },
+     {
+      "ref": "osm:w941074033@1",
+      "distM": 0.1,
+      "km": 0.301
+     },
+     {
+      "ref": "osm:w1220701556@0.173",
+      "distM": 0.1,
+      "km": 1.128
+     },
+     {
+      "ref": "osm:w119868797@0.196",
+      "distM": 0.1,
+      "km": 1.348
+     },
+     {
+      "ref": "osm:w29419157@0.486",
+      "distM": 0.5,
+      "km": 1.747
+     }
+    ],
+    "sepMaxKm": 0.616,
+    "rodeo": 1.342,
+    "nombrados": [
+     {
+      "ref": "wd:Q1236267",
+      "nombre": "Biblioteca John Rylands",
+      "distM": 20.1
+     },
+     {
+      "ref": "b:wd-Q2638616",
+      "nombre": "Museum of Science and Industry",
+      "distM": 68.5
+     },
+     {
+      "ref": "osm:w941074033@1",
+      "nombre": "Castle Street",
+      "distM": 0.1
+     },
+     {
+      "ref": "osm:w1220701556@0.173",
+      "nombre": "Deansgate",
+      "distM": 0.1
+     },
+     {
+      "ref": "b:wd-Q3374980",
+      "nombre": "People's History Museum",
+      "distM": 30.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.021
+   },
+   "avisos": [
+    "rodeo: entre «Liverpool Road» y «Castle Street» el recorrido mide 1,33 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Castle Street» y «Deansgate» el recorrido mide 1,34 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "57b267a7da980215526990190a5db0a980161072c5402f926549066b5ba74dd1",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-2.254729,53.476525;-2.25593,53.474612;-2.249404,53.478582;-2.248372,53.480293;-2.252903,53.481224?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:41:52.222Z",
+    "distanciaM": 1783.8
+   }
+  }
+ },
+ "descartados": {}
+}

@@ -1,0 +1,432 @@
+{
+ "ciudad": "belfast",
+ "paseos": {
+  "w-belfast-ayuntamiento-reloj-catedral": {
+   "anclas": [
+    {
+     "ref": "osm:w552191699@0.012",
+     "nombre": "Donegall Square North",
+     "lat": 54.597292,
+     "lng": -5.930013,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w148210368@0.506",
+     "nombre": "Donegall Place",
+     "lat": 54.598582,
+     "lng": -5.930352,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w143930427@0.283",
+     "nombre": "Victoria Street",
+     "lat": 54.600811,
+     "lng": -5.924624,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w133261847@0.313",
+     "nombre": "Donegall Street",
+     "lat": 54.602221,
+     "lng": -5.929032,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q3351920",
+     "nombre": "Ayuntamiento de Belfast",
+     "lat": 54.5965,
+     "lng": -5.93005,
+     "distM": 87.4
+    },
+    {
+     "ref": "b:wd-Q5295642",
+     "nombre": "Donegall Square",
+     "lat": 54.59694,
+     "lng": -5.93,
+     "distM": 38.7
+    },
+    {
+     "ref": "osm:w148210368@0.506",
+     "nombre": "Donegall Place",
+     "lat": 54.598582,
+     "lng": -5.930352,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q2638495",
+     "nombre": "Albert Memorial Clock",
+     "lat": 54.6008,
+     "lng": -5.92444,
+     "distM": 11.1
+    },
+    {
+     "ref": "b:wd-Q2942467",
+     "nombre": "Catedral de Santa Ana",
+     "lat": 54.6027,
+     "lng": -5.92884,
+     "distM": 54.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El ayuntamiento se construyó en 1906 en piedra caliza blanca de Portland, en estilo barroco, y el de Durban tiene el mismo diseño",
+     "fuente": "wikivoyage:en:Belfast"
+    },
+    {
+     "dato": "La catedral de Santa Ana es de estilo románico, se abrió en 1904 y se fue ampliando desde entonces",
+     "fuente": "wikivoyage:en:Belfast"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.116,
+    "puntos": 20,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 549,
+    "anclas": [
+     {
+      "ref": "osm:w552191699@0.012",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "osm:w148210368@0.506",
+      "distM": 0.3,
+      "km": 0.149
+     },
+     {
+      "ref": "osm:w143930427@0.283",
+      "distM": 0.3,
+      "km": 0.644
+     },
+     {
+      "ref": "osm:w133261847@0.313",
+      "distM": 0.2,
+      "km": 1.116
+     }
+    ],
+    "sepMaxKm": 0.444,
+    "rodeo": 1.457,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q3351920",
+      "nombre": "Ayuntamiento de Belfast",
+      "distM": 87.4
+     },
+     {
+      "ref": "b:wd-Q5295642",
+      "nombre": "Donegall Square",
+      "distM": 38.7
+     },
+     {
+      "ref": "osm:w148210368@0.506",
+      "nombre": "Donegall Place",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-Q2638495",
+      "nombre": "Albert Memorial Clock",
+      "distM": 11.1
+     },
+     {
+      "ref": "b:wd-Q2942467",
+      "nombre": "Catedral de Santa Ana",
+      "distM": 54.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.02
+   },
+   "avisos": [
+    "rodeo: entre «Victoria Street» y «Donegall Street» el recorrido mide 1,46 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "c0e3fe944155adb995473e40ce5a8acafe9c38abe1523f6e934a6c4c9c2126d7",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-5.930013,54.597292;-5.930352,54.598582;-5.924624,54.600811;-5.929032,54.602221?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:41:59.612Z",
+    "distanciaM": 1138.5
+   }
+  },
+  "w-belfast-reloj-albert-titanic": {
+   "anclas": [
+    {
+     "ref": "osm:w143930427@0.283",
+     "nombre": "Victoria Street",
+     "lat": 54.600811,
+     "lng": -5.924624,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w1056525172@0.889",
+     "nombre": "(sin nombre: highway=cycleway)",
+     "lat": 54.601309,
+     "lng": -5.921807,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w375501372@0.604",
+     "nombre": "(sin nombre: highway=pedestrian)",
+     "lat": 54.603286,
+     "lng": -5.918068,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w553082243@0.652",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 54.606226,
+     "lng": -5.910958,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w711859200@1",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 54.60771,
+     "lng": -5.910183,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2638495",
+     "nombre": "Albert Memorial Clock",
+     "lat": 54.6008,
+     "lng": -5.92444,
+     "distM": 2
+    },
+    {
+     "ref": "b:wd-Q2287825",
+     "nombre": "SS Nomadic",
+     "lat": 54.60637,
+     "lng": -5.91115,
+     "distM": 19.8
+    },
+    {
+     "ref": "b:wd-Q924254",
+     "nombre": "Titanic Belfast",
+     "lat": 54.6083,
+     "lng": -5.90975,
+     "distM": 70.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El SS Nomadic se construyó en 1911 para trasladar pasajeros, equipaje y correo al Titanic y al Olympic en Cherburgo, demasiado grandes para atracar",
+     "fuente": "wikivoyage:en:Belfast"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.649,
+    "puntos": 35,
+    "resumen": 12,
+    "minutos": 45,
+    "retroceso": 0,
+    "extremosM": 1204,
+    "anclas": [
+     {
+      "ref": "osm:w143930427@0.283",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1056525172@0.889",
+      "distM": 0.2,
+      "km": 0.219
+     },
+     {
+      "ref": "osm:w375501372@0.604",
+      "distM": 0.3,
+      "km": 0.69
+     },
+     {
+      "ref": "osm:w553082243@0.652",
+      "distM": 0,
+      "km": 1.446
+     },
+     {
+      "ref": "osm:w711859200@1",
+      "distM": 0.2,
+      "km": 1.649
+     }
+    ],
+    "sepMaxKm": 0.562,
+    "rodeo": 1.447,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2638495",
+      "nombre": "Albert Memorial Clock",
+      "distM": 2
+     },
+     {
+      "ref": "b:wd-Q2287825",
+      "nombre": "SS Nomadic",
+      "distM": 19.8
+     },
+     {
+      "ref": "b:wd-Q924254",
+      "nombre": "Titanic Belfast",
+      "distM": 70.9
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-belfast-ayuntamiento-reloj-catedral",
+      "parte": 0.111
+     }
+    ],
+    "rutaDif": 0.015
+   },
+   "avisos": [
+    "rodeo: entre «(sin nombre: highway=cycleway)» y «(sin nombre: highway=pedestrian)» el recorrido mide 1,45 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «(sin nombre: highway=pedestrian)» y «(sin nombre: highway=footway)» el recorrido mide 1,35 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "4d8c99365e08c3e8f0fd170b84381989e255e8f95026e4d55c69224637471d27",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-5.924624,54.600811;-5.921807,54.601309;-5.918068,54.603286;-5.910958,54.606226;-5.910183,54.60771?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:42:00.842Z",
+    "distanciaM": 1674.9
+   }
+  },
+  "w-belfast-golden-mile-queens": {
+   "anclas": [
+    {
+     "ref": "osm:w595963329@0.34",
+     "nombre": "Great Victoria Street",
+     "lat": 54.594828,
+     "lng": -5.934498,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w668505165@1",
+     "nombre": "University Road",
+     "lat": 54.587952,
+     "lng": -5.935479,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w1525326745@0.311",
+     "nombre": "University Road",
+     "lat": 54.58462,
+     "lng": -5.936414,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w669009606@0.51",
+     "nombre": "Stranmillis Road",
+     "lat": 54.582437,
+     "lng": -5.93633,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q5189405",
+     "nombre": "Crown Liquor Saloon",
+     "lat": 54.5947,
+     "lng": -5.93423,
+     "distM": 12.9
+    },
+    {
+     "ref": "wd:Q565078",
+     "nombre": "Gran ópera de Belfast",
+     "lat": 54.5954,
+     "lng": -5.93506,
+     "distM": 72.6
+    },
+    {
+     "ref": "osm:w1525326745@0.311",
+     "nombre": "University Road",
+     "lat": 54.58462,
+     "lng": -5.936414,
+     "distM": 1.2
+    },
+    {
+     "ref": "b:wd-Q3547979",
+     "nombre": "Ulster Museum",
+     "lat": 54.582,
+     "lng": -5.935,
+     "distM": 98.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Golden Mile es el nombre irónico del tramo que va desde la estación, por Shaftesbury Square, hasta Queen's University",
+     "fuente": "wikivoyage:en:Belfast"
+    },
+    {
+     "dato": "Queen's University es un edificio victoriano de ladrillo rojo en estilo Tudor, inspirado en el Magdalen College de Oxford",
+     "fuente": "wikivoyage:en:Belfast"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.486,
+    "puntos": 26,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1375,
+    "anclas": [
+     {
+      "ref": "osm:w595963329@0.34",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w668505165@1",
+      "distM": 0.2,
+      "km": 0.815
+     },
+     {
+      "ref": "osm:w1525326745@0.311",
+      "distM": 1.2,
+      "km": 1.218
+     },
+     {
+      "ref": "osm:w669009606@0.51",
+      "distM": 0.3,
+      "km": 1.486
+     }
+    ],
+    "sepMaxKm": 0.763,
+    "rodeo": 1.111,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q5189405",
+      "nombre": "Crown Liquor Saloon",
+      "distM": 12.9
+     },
+     {
+      "ref": "wd:Q565078",
+      "nombre": "Gran ópera de Belfast",
+      "distM": 72.6
+     },
+     {
+      "ref": "osm:w1525326745@0.311",
+      "nombre": "University Road",
+      "distM": 1.2
+     },
+     {
+      "ref": "b:wd-Q3547979",
+      "nombre": "Ulster Museum",
+      "distM": 98.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.012
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "6c6db1cbeb45bc12a5c7c7b1158602b0f1dbee3d4bb625ce20d75aaad8142b3e",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-5.934498,54.594828;-5.935479,54.587952;-5.936414,54.58462;-5.93633,54.582437?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:42:02.070Z",
+    "distanciaM": 1504.2
+   }
+  }
+ },
+ "descartados": {}
+}

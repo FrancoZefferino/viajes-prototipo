@@ -1,0 +1,275 @@
+{
+ "ciudad": "brighton",
+ "paseos": {
+  "w-brighton-costanera-i360-brighton-pier": {
+   "anclas": [
+    {
+     "ref": "osm:w102269344@0.443",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 50.821117,
+     "lng": -0.150944,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w102269342@0.876",
+     "nombre": "King's Road",
+     "lat": 50.819999,
+     "lng": -0.142002,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w955272241@0.18",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 50.819319,
+     "lng": -0.137001,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q5968218",
+     "nombre": "Brighton i360",
+     "lat": 50.82135,
+     "lng": -0.1509,
+     "distM": 25.6
+    },
+    {
+     "ref": "b:wd-osmn90615739",
+     "nombre": "Brighton Fishing Museum",
+     "lat": 50.81995,
+     "lng": -0.14204,
+     "distM": 6
+    },
+    {
+     "ref": "b:wd-Q2745160",
+     "nombre": "Brighton Pier",
+     "lat": 50.8183,
+     "lng": -0.13662,
+     "distM": 115.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Desde la cápsula cerrada del Brighton i360 hay una vista de 360 grados de Brighton, los South Downs y el canal de la Mancha",
+     "fuente": "wikivoyage:en:Brighton"
+    },
+    {
+     "dato": "La playa de Brighton es de guijarros y el muelle Brighton Pier tiene vistas al mar y juegos",
+     "fuente": "wikivoyage:en:Brighton"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.03,
+    "puntos": 14,
+    "resumen": 9,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 1000,
+    "anclas": [
+     {
+      "ref": "osm:w102269344@0.443",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w102269342@0.876",
+      "distM": 0.1,
+      "km": 0.661
+     },
+     {
+      "ref": "osm:w955272241@0.18",
+      "distM": 0.1,
+      "km": 1.03
+     }
+    ],
+    "sepMaxKm": 0.641,
+    "rodeo": 1.032,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q5968218",
+      "nombre": "Brighton i360",
+      "distM": 25.6
+     },
+     {
+      "ref": "b:wd-osmn90615739",
+      "nombre": "Brighton Fishing Museum",
+      "distM": 6
+     },
+     {
+      "ref": "b:wd-Q2745160",
+      "nombre": "Brighton Pier",
+      "distM": 115.9
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.008
+   },
+   "avisos": [
+    "lugar nombrado «Brighton Pier» (b:wd-Q2745160): queda a 116 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "539b59649562915837a32f15bd72e8c9cb987cbd6564ef6fef316f0435c1a5fa",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-0.150944,50.821117;-0.142002,50.819999;-0.137001,50.819319?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:42:06.997Z",
+    "distanciaM": 1038.6
+   }
+  },
+  "w-brighton-old-steine-lanes-north-laine": {
+   "anclas": [
+    {
+     "ref": "osm:w1443588287@0.819",
+     "nombre": "Old Steine",
+     "lat": 50.820334,
+     "lng": -0.137627,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w96343931@0.102",
+     "nombre": "Meeting House Lane",
+     "lat": 50.821687,
+     "lng": -0.140945,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w3989859@0",
+     "nombre": "Pavilion Buildings",
+     "lat": 50.822218,
+     "lng": -0.138264,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w3995404@0",
+     "nombre": "Kensington Gardens",
+     "lat": 50.826891,
+     "lng": -0.138428,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w96343931@0.102",
+     "nombre": "Meeting House Lane",
+     "lat": 50.821687,
+     "lng": -0.140945,
+     "distM": 1.4
+    },
+    {
+     "ref": "b:wd-Q62364",
+     "nombre": "Royal Pavilion",
+     "lat": 50.82236,
+     "lng": -0.13772,
+     "distM": 30.2
+    },
+    {
+     "ref": "b:wd-Q2790574",
+     "nombre": "Museo y galería de arte de Brighton",
+     "lat": 50.8237,
+     "lng": -0.13804,
+     "distM": 79.9
+    },
+    {
+     "ref": "osm:w3991841@0.272",
+     "nombre": "Jubilee Square",
+     "lat": 50.82485,
+     "lng": -0.138165,
+     "distM": 36.5
+    },
+    {
+     "ref": "osm:w3995404@0",
+     "nombre": "Kensington Gardens",
+     "lat": 50.826891,
+     "lng": -0.138428,
+     "distM": 0.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Royal Pavilion fue transformado entre 1815 y 1823 por John Nash para el príncipe regente, luego Jorge IV, en un palacio de placer",
+     "fuente": "wikivoyage:en:Brighton"
+    },
+    {
+     "dato": "El trazado enredado de The Lanes refleja el de la aldea de pescadores original de Brighton",
+     "fuente": "wikivoyage:en:Brighton"
+    },
+    {
+     "dato": "North Laine es un barrio de compras alternativas al norte de North Street",
+     "fuente": "wikivoyage:en:Brighton"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.25,
+    "puntos": 29,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 728,
+    "anclas": [
+     {
+      "ref": "osm:w1443588287@0.819",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w96343931@0.102",
+      "distM": 1.4,
+      "km": 0.362
+     },
+     {
+      "ref": "osm:w3989859@0",
+      "distM": 0.9,
+      "km": 0.634
+     },
+     {
+      "ref": "osm:w3995404@0",
+      "distM": 0.2,
+      "km": 1.25
+     }
+    ],
+    "sepMaxKm": 0.517,
+    "rodeo": 1.38,
+    "nombrados": [
+     {
+      "ref": "osm:w96343931@0.102",
+      "nombre": "Meeting House Lane",
+      "distM": 1.4
+     },
+     {
+      "ref": "b:wd-Q62364",
+      "nombre": "Royal Pavilion",
+      "distM": 30.2
+     },
+     {
+      "ref": "b:wd-Q2790574",
+      "nombre": "Museo y galería de arte de Brighton",
+      "distM": 79.9
+     },
+     {
+      "ref": "osm:w3991841@0.272",
+      "nombre": "Jubilee Square",
+      "distM": 36.5
+     },
+     {
+      "ref": "osm:w3995404@0",
+      "nombre": "Kensington Gardens",
+      "distM": 0.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [
+    "rodeo: entre «Old Steine» y «Meeting House Lane» el recorrido mide 1,31 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Meeting House Lane» y «Pavilion Buildings» el recorrido mide 1,38 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "d613fbab567dc4e522fa840808b7595b123506b85d6475a268d77fa836a1b141",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-0.137627,50.820334;-0.140945,50.821687;-0.138264,50.822218;-0.138428,50.826891?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:42:08.225Z",
+    "distanciaM": 1266.6
+   }
+  }
+ },
+ "descartados": {}
+}

@@ -1,0 +1,466 @@
+{
+ "ciudad": "glasgow",
+ "paseos": {
+  "w-glasgow-buchanan-george-square-necropolis": {
+   "anclas": [
+    {
+     "ref": "osm:w381202305@0.717",
+     "nombre": "Buchanan Street",
+     "lat": 55.85902,
+     "lng": -4.254677,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w381207142@0.458",
+     "nombre": "Royal Exchange Square",
+     "lat": 55.860322,
+     "lng": -4.253194,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w4397805@0.137",
+     "nombre": "George Square",
+     "lat": 55.861543,
+     "lng": -4.249868,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w4991183@0",
+     "nombre": "Cathedral Square",
+     "lat": 55.862075,
+     "lng": -4.235207,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w387047944@0.45",
+     "nombre": "Bridge of Sighs",
+     "lat": 55.862197,
+     "lng": -4.233287,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w381202305@0.717",
+     "nombre": "Buchanan Street",
+     "lat": 55.85902,
+     "lng": -4.254677,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q3094799",
+     "nombre": "Galería de Arte Moderno de Glasgow",
+     "lat": 55.86013,
+     "lng": -4.25238,
+     "distM": 41.4
+    },
+    {
+     "ref": "b:wd-Q5544754",
+     "nombre": "George Square",
+     "lat": 55.86111,
+     "lng": -4.25028,
+     "distM": 52.6
+    },
+    {
+     "ref": "b:wd-Q5566778",
+     "nombre": "Municipio de Glasgow",
+     "lat": 55.86099,
+     "lng": -4.24867,
+     "distM": 44.5
+    },
+    {
+     "ref": "b:wd-Q1473348",
+     "nombre": "Catedral de Glasgow",
+     "lat": 55.8631,
+     "lng": -4.2346,
+     "distM": 84.6
+    },
+    {
+     "ref": "b:wd-Q1529512",
+     "nombre": "Necrópolis de Glasgow",
+     "lat": 55.86252,
+     "lng": -4.23111,
+     "distM": 140.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La catedral de Glasgow es gótica medieval, está dedicada a San Mungo, patrono de la ciudad, enterrado en la cripta",
+     "fuente": "wikivoyage:en:Glasgow"
+    },
+    {
+     "dato": "El ayuntamiento (City Chambers) se construyó en 1888 en estilo renacentista italiano",
+     "fuente": "wikivoyage:en:Glasgow"
+    },
+    {
+     "dato": "La Necrópolis está en la colina al este de la catedral y se llega más fácil por un puente peatonal",
+     "fuente": "wikivoyage:en:Glasgow"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.77,
+    "puntos": 27,
+    "resumen": 12,
+    "minutos": 45,
+    "retroceso": 0,
+    "extremosM": 1382,
+    "anclas": [
+     {
+      "ref": "osm:w381202305@0.717",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w381207142@0.458",
+      "distM": 0.3,
+      "km": 0.224
+     },
+     {
+      "ref": "osm:w4397805@0.137",
+      "distM": 0.4,
+      "km": 0.568
+     },
+     {
+      "ref": "osm:w4991183@0",
+      "distM": 0.6,
+      "km": 1.619
+     },
+     {
+      "ref": "osm:w387047944@0.45",
+      "distM": 0.4,
+      "km": 1.77
+     }
+    ],
+    "sepMaxKm": 0.918,
+    "rodeo": 1.39,
+    "nombrados": [
+     {
+      "ref": "osm:w381202305@0.717",
+      "nombre": "Buchanan Street",
+      "distM": 0.2
+     },
+     {
+      "ref": "b:wd-Q3094799",
+      "nombre": "Galería de Arte Moderno de Glasgow",
+      "distM": 41.4
+     },
+     {
+      "ref": "b:wd-Q5544754",
+      "nombre": "George Square",
+      "distM": 52.6
+     },
+     {
+      "ref": "b:wd-Q5566778",
+      "nombre": "Municipio de Glasgow",
+      "distM": 44.5
+     },
+     {
+      "ref": "b:wd-Q1473348",
+      "nombre": "Catedral de Glasgow",
+      "distM": 84.6
+     },
+     {
+      "ref": "b:wd-Q1529512",
+      "nombre": "Necrópolis de Glasgow",
+      "distM": 140.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.011
+   },
+   "avisos": [
+    "rodeo: entre «Buchanan Street» y «Royal Exchange Square» el recorrido mide 1,31 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Royal Exchange Square» y «George Square» el recorrido mide 1,39 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "lugar nombrado «Necrópolis de Glasgow» (b:wd-Q1529512): queda a 141 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "ff3e1a74de61131ae243d9b1b5511cf89c439d7ab01fcab10a139b926e1e2262",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-4.254677,55.85902;-4.253194,55.860322;-4.249868,55.861543;-4.235207,55.862075;-4.233287,55.862197?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:41:44.827Z",
+    "distanciaM": 1789.2
+   }
+  },
+  "w-glasgow-kelvingrove-universidad-jardin-botanico": {
+   "anclas": [
+    {
+     "ref": "osm:w4340835@0.925",
+     "nombre": "Argyle Street",
+     "lat": 55.867778,
+     "lng": -4.291382,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w4295443@0.564",
+     "nombre": "Kelvin Way",
+     "lat": 55.869262,
+     "lng": -4.286825,
+     "distM": 2.3
+    },
+    {
+     "ref": "osm:w1257563765@0.813",
+     "nombre": "University Avenue",
+     "lat": 55.872371,
+     "lng": -4.288424,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w177461757@0.252",
+     "nombre": "Byres Road",
+     "lat": 55.875094,
+     "lng": -4.293863,
+     "distM": 2.1
+    },
+    {
+     "ref": "osm:w24233075@0.442",
+     "nombre": "Main Drive",
+     "lat": 55.87929,
+     "lng": -4.29065,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1061094",
+     "nombre": "Museo Kelvingrove",
+     "lat": 55.86861,
+     "lng": -4.29064,
+     "distM": 78.4
+    },
+    {
+     "ref": "b:wd-Q493929",
+     "nombre": "Kelvingrove Park",
+     "lat": 55.86924,
+     "lng": -4.28586,
+     "distM": 59.4
+    },
+    {
+     "ref": "osm:w1257563765@0.813",
+     "nombre": "University Avenue",
+     "lat": 55.872371,
+     "lng": -4.288424,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w177461757@0.252",
+     "nombre": "Byres Road",
+     "lat": 55.875094,
+     "lng": -4.293863,
+     "distM": 2.1
+    },
+    {
+     "ref": "b:wd-Q894634",
+     "nombre": "Jardín Botánico de Glasgow",
+     "lat": 55.88014,
+     "lng": -4.29064,
+     "distM": 94
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El museo Kelvingrove, de arenisca roja, abrió en 1901",
+     "fuente": "wikivoyage:en:Glasgow"
+    },
+    {
+     "dato": "La Universidad de Glasgow se fundó en 1451 y es la cuarta más antigua del Reino Unido",
+     "fuente": "wikivoyage:en:Glasgow"
+    },
+    {
+     "dato": "El río Kelvin atraviesa el parque Kelvingrove",
+     "fuente": "wikivoyage:en:Glasgow"
+    },
+    {
+     "dato": "El Jardín Botánico tiene invernaderos, entre ellos el Kibble Palace del siglo XIX",
+     "fuente": "wikivoyage:en:Glasgow"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.235,
+    "puntos": 37,
+    "resumen": 12,
+    "minutos": 60,
+    "retroceso": 0,
+    "extremosM": 1273,
+    "anclas": [
+     {
+      "ref": "osm:w4340835@0.925",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w4295443@0.564",
+      "distM": 2.3,
+      "km": 0.476
+     },
+     {
+      "ref": "osm:w1257563765@0.813",
+      "distM": 0.3,
+      "km": 1.012
+     },
+     {
+      "ref": "osm:w177461757@0.252",
+      "distM": 2.1,
+      "km": 1.572
+     },
+     {
+      "ref": "osm:w24233075@0.442",
+      "distM": 0,
+      "km": 2.235
+     }
+    ],
+    "sepMaxKm": 0.505,
+    "rodeo": 1.499,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1061094",
+      "nombre": "Museo Kelvingrove",
+      "distM": 78.4
+     },
+     {
+      "ref": "b:wd-Q493929",
+      "nombre": "Kelvingrove Park",
+      "distM": 59.4
+     },
+     {
+      "ref": "osm:w1257563765@0.813",
+      "nombre": "University Avenue",
+      "distM": 0.3
+     },
+     {
+      "ref": "osm:w177461757@0.252",
+      "nombre": "Byres Road",
+      "distM": 2.1
+     },
+     {
+      "ref": "b:wd-Q894634",
+      "nombre": "Jardín Botánico de Glasgow",
+      "distM": 94
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [
+    "rodeo: entre «Argyle Street» y «Kelvin Way» el recorrido mide 1,45 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Kelvin Way» y «University Avenue» el recorrido mide 1,50 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Byres Road» y «Main Drive» el recorrido mide 1,31 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "4ba3381b07d83aa9ff3d77ee8b9fd3d240aeb3d504de4d3cf932aa476fec5832",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-4.291382,55.867778;-4.286825,55.869262;-4.288424,55.872371;-4.293863,55.875094;-4.29065,55.87929?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:41:46.055Z",
+    "distanciaM": 2265.4
+   }
+  },
+  "w-glasgow-riverside-science-centre": {
+   "anclas": [
+    {
+     "ref": "osm:w1095863635@0",
+     "nombre": "Govan-Partick Bridge",
+     "lat": 55.865435,
+     "lng": -4.307159,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w12085049@0.022",
+     "nombre": "(sin nombre: highway=cycleway)",
+     "lat": 55.862712,
+     "lng": -4.296996,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w222709052@1",
+     "nombre": "Millennium Bridge",
+     "lat": 55.858784,
+     "lng": -4.292693,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q7338547",
+     "nombre": "Riverside Museum",
+     "lat": 55.86511,
+     "lng": -4.30639,
+     "distM": 58.2
+    },
+    {
+     "ref": "osm:w170350466",
+     "nombre": "Glenlee",
+     "lat": 55.864594,
+     "lng": -4.307531,
+     "distM": 95.3
+    },
+    {
+     "ref": "b:wd-Q1807508",
+     "nombre": "Glasgow Science Centre",
+     "lat": 55.8585,
+     "lng": -4.29403,
+     "distM": 89.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Glenlee es un velero de carga de tres mástiles construido en 1896; fue buque escuela en España y, a punto de desguazarse, lo remolcaron a Glasgow",
+     "fuente": "wikivoyage:en:Glasgow"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.493,
+    "puntos": 23,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1165,
+    "anclas": [
+     {
+      "ref": "osm:w1095863635@0",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w12085049@0.022",
+      "distM": 0.3,
+      "km": 0.849
+     },
+     {
+      "ref": "osm:w222709052@1",
+      "distM": 0.3,
+      "km": 1.493
+     }
+    ],
+    "sepMaxKm": 0.703,
+    "rodeo": 1.261,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q7338547",
+      "nombre": "Riverside Museum",
+      "distM": 58.2
+     },
+     {
+      "ref": "osm:w170350466",
+      "nombre": "Glenlee",
+      "distM": 95.3
+     },
+     {
+      "ref": "b:wd-Q1807508",
+      "nombre": "Glasgow Science Centre",
+      "distM": 89.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.011
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "d4090a5d4c4f747a36eedfca67820820b77b576d72853dae0b26e94f88e6d300",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-4.307159,55.865435;-4.296996,55.862712;-4.292693,55.858784?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:41:47.283Z",
+    "distanciaM": 1510.3
+   }
+  }
+ },
+ "descartados": {}
+}

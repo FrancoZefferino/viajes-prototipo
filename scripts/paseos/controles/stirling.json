@@ -1,0 +1,284 @@
+{
+ "ciudad": "stirling",
+ "paseos": {
+  "w-stirling-casco-antiguo-castillo": {
+   "anclas": [
+    {
+     "ref": "osm:w4828183@0.486",
+     "nombre": "Port Street",
+     "lat": 56.11699,
+     "lng": -3.936749,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w432584902@1",
+     "nombre": "King Street",
+     "lat": 56.11835,
+     "lng": -3.938789,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w326154763@0.189",
+     "nombre": "St John Street",
+     "lat": 56.12041,
+     "lng": -3.943218,
+     "distM": 2.3
+    },
+    {
+     "ref": "osm:w5772356@0",
+     "nombre": "Broad Street",
+     "lat": 56.12114,
+     "lng": -3.943938,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w62967395@0.567",
+     "nombre": "Castle Wynd",
+     "lat": 56.123055,
+     "lng": -3.946111,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w4828183@0.486",
+     "nombre": "Port Street",
+     "lat": 56.11699,
+     "lng": -3.936749,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w432584902@1",
+     "nombre": "King Street",
+     "lat": 56.11835,
+     "lng": -3.938789,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-osmw136841145",
+     "nombre": "Stirling Old Town Jail",
+     "lat": 56.11995,
+     "lng": -3.94403,
+     "distM": 73.4
+    },
+    {
+     "ref": "b:wd-Q1783051",
+     "nombre": "Church of the Holy Rude, Stirling",
+     "lat": 56.12079,
+     "lng": -3.94454,
+     "distM": 40.3
+    },
+    {
+     "ref": "b:wd-osmw136841160",
+     "nombre": "Mar's Wark",
+     "lat": 56.12112,
+     "lng": -3.94422,
+     "distM": 16.2
+    },
+    {
+     "ref": "b:wd-Q756268",
+     "nombre": "Castillo de Stirling",
+     "lat": 56.12389,
+     "lng": -3.94778,
+     "distM": 138.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "En la iglesia Holy Rude, del siglo XV y con vitrales, fue coronado Jacobo VI de Escocia, y al lado hay un cementerio",
+     "fuente": "wikivoyage:en:Stirling"
+    },
+    {
+     "dato": "El castillo de Stirling está sobre un peñón con acantilados en tres de sus lados",
+     "fuente": "wikivoyage:en:Stirling"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.943,
+    "puntos": 14,
+    "resumen": 5,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 888,
+    "anclas": [
+     {
+      "ref": "osm:w4828183@0.486",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w432584902@1",
+      "distM": 0,
+      "km": 0.216
+     },
+     {
+      "ref": "osm:w326154763@0.189",
+      "distM": 2.3,
+      "km": 0.575
+     },
+     {
+      "ref": "osm:w5772356@0",
+      "distM": 0.1,
+      "km": 0.674
+     },
+     {
+      "ref": "osm:w62967395@0.567",
+      "distM": 0.5,
+      "km": 0.942
+     }
+    ],
+    "sepMaxKm": 0.357,
+    "rodeo": 1.101,
+    "nombrados": [
+     {
+      "ref": "osm:w4828183@0.486",
+      "nombre": "Port Street",
+      "distM": 0.1
+     },
+     {
+      "ref": "osm:w432584902@1",
+      "nombre": "King Street",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-osmw136841145",
+      "nombre": "Stirling Old Town Jail",
+      "distM": 73.4
+     },
+     {
+      "ref": "b:wd-Q1783051",
+      "nombre": "Church of the Holy Rude, Stirling",
+      "distM": 40.3
+     },
+     {
+      "ref": "b:wd-osmw136841160",
+      "nombre": "Mar's Wark",
+      "distM": 16.2
+     },
+     {
+      "ref": "b:wd-Q756268",
+      "nombre": "Castillo de Stirling",
+      "distM": 138.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [
+    "lugar nombrado «Castillo de Stirling» (b:wd-Q756268): queda a 138 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "f02c056e85d5a0770c05c6530c74a13f71f2d166efc278b3b8c1027ee6e6241b",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-3.936749,56.11699;-3.938789,56.11835;-3.943218,56.12041;-3.943938,56.12114;-3.946111,56.123055?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:42:25.431Z",
+    "distanciaM": 949.7
+   }
+  },
+  "w-stirling-castillo-puente-viejo": {
+   "anclas": [
+    {
+     "ref": "osm:w62967395@0.567",
+     "nombre": "Castle Wynd",
+     "lat": 56.123055,
+     "lng": -3.946111,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w326154752@0",
+     "nombre": "Upper Bridge Street",
+     "lat": 56.122432,
+     "lng": -3.942076,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w281527135@0.518",
+     "nombre": "Stirling Bridge",
+     "lat": 56.128621,
+     "lng": -3.936804,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q756268",
+     "nombre": "Castillo de Stirling",
+     "lat": 56.12389,
+     "lng": -3.94778,
+     "distM": 138.4
+    },
+    {
+     "ref": "b:wd-Q2455138",
+     "nombre": "Old Bridge",
+     "lat": 56.1286,
+     "lng": -3.93679,
+     "distM": 2.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El puente viejo de Stirling es peatonal y reemplazó a un puente de madera, aguas arriba, donde se libró la batalla de Stirling Bridge en 1297",
+     "fuente": "wikivoyage:en:Stirling"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.27,
+    "puntos": 19,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 844,
+    "anclas": [
+     {
+      "ref": "osm:w62967395@0.567",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w326154752@0",
+      "distM": 0.7,
+      "km": 0.385
+     },
+     {
+      "ref": "osm:w281527135@0.518",
+      "distM": 0.2,
+      "km": 1.27
+     }
+    ],
+    "sepMaxKm": 0.758,
+    "rodeo": 1.48,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q756268",
+      "nombre": "Castillo de Stirling",
+      "distM": 138.4
+     },
+     {
+      "ref": "b:wd-Q2455138",
+      "nombre": "Old Bridge",
+      "distM": 2.3
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-stirling-casco-antiguo-castillo",
+      "parte": 0.137
+     }
+    ],
+    "rutaDif": 0.011
+   },
+   "avisos": [
+    "rodeo: entre «Castle Wynd» y «Upper Bridge Street» el recorrido mide 1,48 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "lugar nombrado «Castillo de Stirling» (b:wd-Q756268): queda a 138 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "ecbfcc381bc5628d57bfb77969bef27a59cd3717e8b882de4b396b64ed2a6a9c",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-3.946111,56.123055;-3.942076,56.122432;-3.936804,56.128621?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:42:26.662Z",
+    "distanciaM": 1283.2
+   }
+  }
+ },
+ "descartados": {}
+}
