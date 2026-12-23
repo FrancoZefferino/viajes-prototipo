@@ -11,10 +11,10 @@ export default [
     anclas: ['osm:w204662515@0.588', 'osm:w227960710@0.952', 'osm:w4306332@0.378', 'osm:w4306332@0.95'],
     desde: 'Catedral de Pécs', hasta: 'Király utca',
     desc: 'Entre la catedral y el extremo de Király utca: la plaza Széchenyi, con la mezquita de Gazi Kasim, y la peatonal que pasa frente al Teatro Nacional.',
-    tip: 'La mezquita de la plaza Széchenyi se levantó con las piedras de la iglesia gótica de San Bertoldo y hoy es una iglesia católica.',
+    tip: 'La mezquita de la plaza Széchenyi se levantó con las piedras de una iglesia gótica que había en el lugar y hoy es una iglesia católica.',
     nombra: ['b:wd-Q723968', 'b:wd-Q837446', 'osm:w4306332@0.378', 'b:wd-Q896500'],
     hechos: [
-      { dato: 'La mezquita del bajá Qasim se construyó con las piedras de la iglesia gótica de San Bertoldo y hoy funciona como iglesia católica', fuente: 'wikivoyage:en:Pécs' },
+      { dato: 'La mezquita del bajá Qasim se construyó con las piedras de una iglesia gótica que había en el lugar y hoy funciona como iglesia católica', fuente: 'wikivoyage:en:Pécs' },
     ],
     refs: ['Wikivoyage'],
   },

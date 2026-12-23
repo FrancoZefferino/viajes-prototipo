@@ -11,7 +11,7 @@ export default [
     anclas: ['osm:w918564711@0.145', 'osm:w520965989@0', 'osm:w602205389@0.304', 'osm:w289976084@1'],
     desde: 'Castillo Imperial', hasta: 'Iglesia Fara',
     desc: 'Entre el Castillo Imperial y la iglesia Fara: la calle Święty Marcin, la plaza del Mercado Viejo con su ayuntamiento renacentista y la iglesia de San Estanislao.',
-    tip: 'En lo alto del ayuntamiento hay unas cabritas mecánicas que salen a chocar las cabezas, doce veces seguidas.',
+    tip: 'En lo alto del ayuntamiento hay unas cabritas mecánicas que salen una vez por día a chocar las cabezas, doce veces seguidas.',
     nombra: ['b:wd-Q322605', 'osm:w520965989@0', 'b:wd-Q179523', 'b:wd-Q53211', 'b:wd-Q11032351'],
     hechos: [
       { dato: 'Las cabritas mecánicas salen del techo del ayuntamiento y chocan las cabezas una docena de veces', fuente: 'wikivoyage:en:Poznań' },
