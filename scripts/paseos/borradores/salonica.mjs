@@ -11,10 +11,10 @@ export default [
     anclas: ['osm:w978886254@0.618', 'osm:w699528453@0.296', 'osm:w1232262930@0.455'],
     desde: 'Torre Blanca', hasta: 'Plaza de Aristóteles',
     desc: 'Entre la Torre Blanca y la plaza de Aristóteles, por la costanera de la avenida Niki: el mar de un lado y, al final, la plaza central de la ciudad.',
-    tip: 'La Torre Blanca, fortificación del siglo XVI que formó parte de las murallas, es el principal símbolo de la ciudad.',
+    tip: 'La Torre Blanca, una fortificación que formó parte de las murallas, es el principal símbolo de la ciudad.',
     nombra: ['b:wd-Q550576', 'b:wd-Q667472'],
     hechos: [
-      { dato: 'La Torre Blanca es una torre fortificada del siglo XVI, principal símbolo de la ciudad y antigua parte de sus murallas bizantinas', fuente: 'wikivoyage:en:Thessaloniki' },
+      { dato: 'La Torre Blanca es una torre fortificada, principal símbolo de la ciudad y antigua parte de sus murallas bizantinas', fuente: 'wikivoyage:en:Thessaloniki' },
       { dato: 'La plaza de Aristóteles es el punto central de la ciudad y sede de festivales y celebraciones', fuente: 'wikivoyage:en:Thessaloniki' },
     ],
     refs: ['Wikivoyage'],

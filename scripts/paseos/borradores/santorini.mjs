@@ -26,7 +26,7 @@ export default [
     anclas: ['osm:w48884851@0.6', 'osm:w226856545@0.704', 'osm:w1052240953@0.654'],
     desde: 'Entrada de Oia', hasta: 'Castillo de Oia',
     desc: 'Entre la entrada de Oia y su castillo: las callecitas blancas del pueblo, la iglesia de la Anástasis y, al final, el castillo sobre el borde de la caldera.',
-    tip: 'Las paredes blancas de Oia se hunden en la roca volcánica, y sus cúpulas azules se levantan por encima de la bahía de Ammoudi.',
+    tip: 'Las casas blancas de Oia están encajadas en la roca volcánica, y sus cúpulas azules asoman sobre la bahía de Ammoudi.',
     nombra: ['b:wd-Q115222098', 'b:wd-osmn9979217870'],
     hechos: [
       { dato: 'Oia tiene paredes encaladas hundidas en la roca volcánica y cúpulas azules sobre la bahía de Ammoudi', fuente: 'wikivoyage:en:Santorini' },
