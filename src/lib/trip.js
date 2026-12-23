@@ -127,3 +127,8 @@ export function setCut(k, v) {
   if (v) S.cuts[key] = { s: Math.round(v.s), a: Math.round(v.a), b: Math.round(v.b), e: Math.round(v.e) }; else delete S.cuts[key];
 }
 export const cutFromTexts = (s, a, b, e) => ({ s: hm(s), a: hm(a), b: hm(b), e: hm(e) });
+
+// v58.47 · Mapa, «Solo mi viaje»: ¿la ciudad que se ve tiene algo en el viaje? (si no, no se ofrece: el mapa quedaría vacío)
+export const cityHasStops = () => S.assign.some(a => a.day < S.trip.days && jCity(a.day) === S.trip.city);
+// ¿se esconden los lugares sin día? Mientras se elige el destino de un paseo propio se ven todos: hay que poder tocarlos
+export const onlyTripOn = () => S.onlyTrip && !UI.walkFrom && cityHasStops();
