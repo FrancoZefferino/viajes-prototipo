@@ -166,7 +166,7 @@ with sync_playwright() as p:
         chk(pg.evaluate("document.querySelectorAll('#howplan [data-go]').length") == 2, 'D: …los dos botones de «¿Cómo querés armar tu viaje?»')
         chk(not s.get('prefsDone'), 'D: sin preguntar preferencias')
         pg.context.close()
-        # «Generar itinerario inteligente» sin viaje (desde la tarjeta lila de Perfil): pide destino y fechas y después las preferencias
+        # «Generar itinerario inteligente» sin viaje (desde la tarjeta de Perfil, verde desde la v58.48): pide destino y fechas y después las preferencias
         pg, errs = mk(b, 390)
         pg.goto('http://localhost:5240/'); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(900)
         pg.evaluate("App.tab('profile')"); pg.wait_for_timeout(400)

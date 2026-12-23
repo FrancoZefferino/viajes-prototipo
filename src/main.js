@@ -2520,7 +2520,7 @@ function finishNewTrip(legs, p) {
   if (!save()) return; closeModal(true); goToCity(); refresh();
   if (wz) { openWizard(); return; }
   const names = sorted.map(l => cityName(l.city));
-  toast(`Nuevo viaje: ${names.join(', ')}.`, 3200);   // y queda en Inicio, con «¿Cómo querés planificar tu itinerario?» a la vista
+  toast(`Nuevo viaje: ${names.join(', ')}.`, 3200);   // y queda en Inicio, con «¿Cómo querés armar tu viaje?» a la vista
 }
 // Botón de la ciudad (arriba): ver otra ciudad del viaje, editar fechas o empezar otro viaje
 function openCityMenu() {

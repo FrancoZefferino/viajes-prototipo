@@ -40,7 +40,7 @@ def en_columnas(res): return len(res) == 3 and all(abs(r['t'] - res[0]['t']) <= 
 def una_linea(res): return len(res) == 3 and all(r['lineas'] == 1 and r['entero'] for r in res)
 # Todo lo que se ve en violeta (la paleta «magic» y los lilas escritos a mano), salvo lo único que puede serlo: el botón «Generar itinerario» (#wgo) y la estrellita del título del planificador (.ic.ai)
 VIOLETAS = """(() => {
-  const PAL = ['rgb(115, 87, 232)', 'rgb(91, 66, 201)', 'rgb(241, 238, 253)', 'rgb(221, 213, 248)', 'rgb(252, 251, 255)', 'rgb(244, 241, 255)', 'rgb(238, 240, 254)', 'rgb(236, 235, 251)', 'rgb(238, 234, 253)'];
+  const PAL = ['rgb(115, 87, 232)', 'rgb(91, 66, 201)', 'rgb(241, 238, 253)', 'rgb(221, 213, 248)', 'rgb(252, 251, 255)', 'rgb(244, 241, 255)', 'rgb(238, 240, 254)', 'rgb(236, 235, 251)', 'rgb(238, 234, 253)', 'rgb(241, 232, 250)', 'rgb(107, 63, 160)'];
   const out = new Set();
   for (const e of document.querySelectorAll('body *')) {
     if (e.closest('#wgo') || e.closest('.ic.ai') || !e.getClientRects().length) continue;
@@ -57,6 +57,13 @@ VIOLETAS = """(() => {
   return [...out].slice(0, 12);
 })()"""
 def violetas(pg): return pg.evaluate(VIOLETAS)
+def es_violeta(css):
+    import re, colorsys
+    m = re.match(r'rgba?\((\d+), (\d+), (\d+)', css or '')
+    if not m: return False
+    r, g, b = (int(x) for x in m.groups())
+    return max(r, g, b) - min(r, g, b) >= 6 and 235 <= colorsys.rgb_to_hls(r / 255, g / 255, b / 255)[0] * 360 <= 330
+ETIQUETA = "s => { const e = [...document.querySelectorAll(s + ' .bdg.mine')].find(x => x.getClientRects().length); if (!e) return null; const c = getComputedStyle(e); return {txt: e.innerText.trim(), fondo: c.backgroundColor, texto: c.color}; }"
 def sin_viaje(pg): pg.goto('http://localhost:5240/'); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(900)
 
 with sync_playwright() as p:
@@ -94,10 +101,11 @@ with sync_playwright() as p:
             chk(len(res) == 3 and res[2]['aviso'] and not res[0]['aviso'], f'{t}: …y lo que falta (el hotel) va marcado como aviso')
             tx = texto(pg)
             chk(not any(k in tx for k in ('Duración', 'En tu viaje', 'Hotel pendiente')) and 'Alojamiento' not in pg.evaluate("document.querySelector('.sumcard').innerText"), f'{t}: …sin los rótulos de antes («Duración», «En tu viaje», «Alojamiento», «Hotel pendiente»)')
-            chk('Presupuesto' in tx and pg.evaluate("!!document.querySelector('#nextbook')"), f'{t}: debajo del resumen siguen el presupuesto y el lugar de la próxima reserva')
+            sigue = pg.evaluate("(() => { const q = s => document.querySelector(s), despues = (a, b) => !!a && !!b && !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); return [despues(q('.sumcard'), q('#budcard')), despues(q('#budcard'), q('#nextbook'))]; })()")
+            chk('Presupuesto' in tx and sigue == [True, True], f'{t}: debajo del resumen siguen el presupuesto y, después, el lugar de la próxima reserva', sigue)
             chk(pg.evaluate("document.querySelector('.nextstrip') === null") and 'Siguiente paso' not in tx, f'{t}: «Siguiente paso» no aparece con el viaje vacío')
-            y = [c['t'] if c else None for c in (hero, caja(pg, '#howplan'), caja(pg, '.sumcard'), caja(pg, '#budcard, .budmini, [onclick*=budget]'))]
-            chk(None not in y[:3] and y[0] < y[1] < y[2], f'{t}: orden: foto, «¿Cómo querés armar tu viaje?» y resumen', y)
+            y = [c['t'] if c else None for c in (hero, caja(pg, '#howplan'), caja(pg, '.sumcard'), caja(pg, '#budcard'))]
+            chk(None not in y and y[0] < y[1] < y[2] < y[3], f'{t}: orden: foto, «¿Cómo querés armar tu viaje?», resumen y presupuesto', y)
             chk(sin_desborde(pg), f'{t}: no se desborda a los costados')
             chk(violetas(pg) == [], f'{t}: en Inicio no queda nada violeta', violetas(pg))
             if W == 390:
@@ -134,8 +142,8 @@ with sync_playwright() as p:
             chk([r['txt'] for r in res] == ['5 días', '5 lugares', 'Falta hotel'] and una_linea(res) and en_columnas(res), f'{t}: el resumen dice «5 días», «5 lugares» y «Falta hotel», una línea por dato y en columnas', res)
             tira = pg.evaluate("(document.querySelector('.nextstrip') || {innerText: ''}).innerText")
             chk('Siguiente paso' in tira and 'Cargá tu alojamiento' in tira, f'{t}: con lugares vuelve «Siguiente paso» (acá: cargar el alojamiento)', tira)
-            y = [c['t'] if c else None for c in (hero, ver, how, caja(pg, '.sumcard'), caja(pg, '.nextstrip'))]
-            chk(None not in y and y == sorted(y), f'{t}: orden: foto, «Ver mi itinerario», opciones, resumen y «Siguiente paso»', y)
+            y = [c['t'] if c else None for c in (hero, ver, how, caja(pg, '.sumcard'), caja(pg, '#budcard'), caja(pg, '.nextstrip'))]
+            chk(None not in y and y == sorted(y) and len(set(y)) == len(y), f'{t}: orden: foto, «Ver mi itinerario», opciones, resumen, presupuesto y «Siguiente paso»', y)
             chk(sin_desborde(pg), f'{t}: no se desborda a los costados')
             chk(violetas(pg) == [], f'{t}: nada violeta en Inicio con itinerario', violetas(pg))
             if W == 390:
@@ -218,6 +226,22 @@ with sync_playwright() as p:
         pg, errs = mk(b, 390); setup(pg, 'roma', '2027-01-19', '2027-01-23'); pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(500)
         bt = pg.evaluate("(() => { const e = [...document.querySelectorAll('#pbody .btn')].find(x => x.innerText.includes('Crear mi itinerario')); return e ? getComputedStyle(e).backgroundColor : null; })()")
         chk(bt == VERDE and violetas(pg) == [], 'D: en Mi viaje vacío, «Crear mi itinerario» es verde', (bt, violetas(pg)))
+        pg.context.close()
+
+    @sec('D · la etiqueta «Mi lugar»')
+    def _():
+        # Hallazgo de la revisión independiente (23/12/2026): la etiqueta «Mi lugar» de un lugar propio estaba en violeta, escrita a mano (fuera de la paleta «magic»),
+        # y ninguna pantalla de esta prueba mostraba un lugar propio. Se ve en la lista de Explorar y en la ficha del lugar.
+        propio = {'id': 'u65', 'city': 'roma', 'name': 'Bar de la esquina', 'cat': 'monumento', 'lat': 41.8986, 'lng': 12.4769, 'visit': 45, 'price': None, 'note': ''}
+        pg, errs = mk(b, 390); setup(pg, 'roma', '2027-01-19', '2027-01-23', ASG, extra={'prefsDone': True, 'myPlaces': [propio]})
+        pg.evaluate("App.sheet(true)"); pg.wait_for_timeout(700)
+        et = pg.evaluate(ETIQUETA, '#elist')
+        chk(et is not None and et['txt'] == 'Mi lugar', 'D: en Explorar, un lugar propio lleva la etiqueta «Mi lugar»', et)
+        chk(et is not None and not es_violeta(et['fondo']) and not es_violeta(et['texto']) and violetas(pg) == [], 'D: …y la etiqueta no es violeta', (et, violetas(pg)))
+        pg.evaluate("App.sheet(false); App.open('u65')"); pg.wait_for_timeout(700)
+        et = pg.evaluate(ETIQUETA, '#modal')
+        chk(et is not None and et['txt'] == 'Mi lugar' and not es_violeta(et['fondo']) and not es_violeta(et['texto']) and violetas(pg) == [], 'D: tampoco en la ficha del lugar', (et, violetas(pg)))
+        chk(not [e for e in errs if 'PAGEERR' in e], 'D: sin errores de página (lugar propio)', errs[:2])
         pg.context.close()
 
     @sec('D · sin viaje')

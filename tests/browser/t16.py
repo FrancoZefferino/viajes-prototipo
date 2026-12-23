@@ -17,7 +17,7 @@ def tab(pg, t, mobile):
     if saw: pg.click('text=Seguir sin cuenta'); pg.wait_for_timeout(350)
     return saw
 def smart_sin_viaje(pg, mobile):
-    # v58.15: sin viaje, Inicio solo trae «Definir viaje»; «Generar itinerario inteligente» sigue en la tarjeta lila de Perfil (sin viaje pide primero destino y fechas)
+    # v58.15: sin viaje, Inicio solo trae «Definir viaje»; «Generar itinerario inteligente» sigue en la tarjeta de Perfil (lila hasta la v58.47; verde desde la v58.48) (sin viaje pide primero destino y fechas)
     tab(pg, 'profile', mobile); pg.click('#pbody .pplan'); pg.wait_for_timeout(450)
 def hero_click(pg):
     b = pg.evaluate("(()=>{const r=document.querySelector('.hero h2').getBoundingClientRect();return [r.x+r.width/2, r.y+r.height/2]})()")
