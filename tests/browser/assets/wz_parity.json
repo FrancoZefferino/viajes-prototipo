@@ -1,0 +1,1506 @@
+{
+ "actividades": {
+  "after": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null
+  },
+  "args": [
+   {
+    "center": {
+     "lat": 40.4168,
+     "lng": -3.7038
+    },
+    "city": "madrid",
+    "dates": [
+     "2027-01-19",
+     "2027-01-20",
+     "2027-01-21",
+     "2027-01-22",
+     "2027-01-23"
+    ],
+    "dayBudget": null,
+    "days": 5,
+    "exclude": [],
+    "excursions": [],
+    "exterior": false,
+    "favs": [],
+    "freeBias": false,
+    "freeOnly": false,
+    "hotel": null,
+    "must": [],
+    "noFree": [],
+    "pace": "normal",
+    "perDay": {
+     "monumento": 7,
+     "museo": 5,
+     "parque": 5,
+     "paseo": 2,
+     "tienda": 1
+    },
+    "slack": true,
+    "slots": [
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     }
+    ],
+    "start": "2027-01-19",
+    "tickets": []
+   }
+  ],
+  "guardado": {
+   "autoPrefs": {
+    "dayCap": null,
+    "exclude": [],
+    "excursions": [],
+    "freeFirst": false,
+    "must": [],
+    "outsideFree": false,
+    "strict": false
+   },
+   "limits": {},
+   "starts": {}
+  },
+  "limits": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null
+  },
+  "starts": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null
+  }
+ },
+ "base": {
+  "after": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null
+  },
+  "args": [
+   {
+    "center": {
+     "lat": 40.4168,
+     "lng": -3.7038
+    },
+    "city": "madrid",
+    "dates": [
+     "2027-01-19",
+     "2027-01-20",
+     "2027-01-21",
+     "2027-01-22",
+     "2027-01-23"
+    ],
+    "dayBudget": null,
+    "days": 5,
+    "exclude": [],
+    "excursions": [],
+    "exterior": false,
+    "favs": [],
+    "freeBias": false,
+    "freeOnly": false,
+    "hotel": null,
+    "must": [],
+    "noFree": [],
+    "pace": "normal",
+    "perDay": {
+     "monumento": 7,
+     "museo": 5,
+     "parque": 5,
+     "paseo": 0,
+     "tienda": 0
+    },
+    "slack": true,
+    "slots": [
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     }
+    ],
+    "start": "2027-01-19",
+    "tickets": []
+   }
+  ],
+  "guardado": {
+   "autoPrefs": {
+    "dayCap": null,
+    "exclude": [],
+    "excursions": [],
+    "freeFirst": false,
+    "must": [],
+    "outsideFree": false,
+    "strict": false
+   },
+   "limits": {},
+   "starts": {}
+  },
+  "limits": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null
+  },
+  "starts": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null
+  }
+ },
+ "completar": {
+  "after": {
+   "0": "14:00",
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null
+  },
+  "args": [
+   {
+    "center": {
+     "lat": 40.4168,
+     "lng": -3.7038
+    },
+    "city": "madrid",
+    "dates": [
+     "2027-01-19",
+     "2027-01-20",
+     "2027-01-21",
+     "2027-01-22",
+     "2027-01-23"
+    ],
+    "dayBudget": null,
+    "days": 5,
+    "exclude": [
+     "m-prado",
+     "m-retiro"
+    ],
+    "excursions": [],
+    "exterior": false,
+    "favs": [],
+    "freeBias": false,
+    "freeOnly": false,
+    "hotel": null,
+    "must": [],
+    "noFree": [],
+    "pace": "normal",
+    "perDay": {
+     "monumento": 7,
+     "museo": 5,
+     "parque": 5,
+     "paseo": 0,
+     "tienda": 0
+    },
+    "slack": true,
+    "slots": [
+     {
+      "from": 840,
+      "keep": [
+       "m-prado",
+       "m-retiro"
+      ]
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     }
+    ],
+    "start": "2027-01-19",
+    "tickets": []
+   }
+  ],
+  "guardado": {
+   "autoPrefs": {
+    "dayCap": null,
+    "exclude": [],
+    "excursions": [],
+    "freeFirst": false,
+    "must": [],
+    "outsideFree": false,
+    "strict": false
+   },
+   "limits": {},
+   "starts": {}
+  },
+  "limits": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null
+  },
+  "starts": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null
+  }
+ },
+ "dos_ciudades": {
+  "after": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null,
+   "5": null,
+   "6": null
+  },
+  "args": [
+   {
+    "center": {
+     "lat": 40.4168,
+     "lng": -3.7038
+    },
+    "city": "madrid",
+    "dates": [
+     "2027-01-19",
+     "2027-01-20",
+     "2027-01-21",
+     "2027-01-22"
+    ],
+    "dayBudget": null,
+    "days": 4,
+    "exclude": [],
+    "excursions": [],
+    "exterior": false,
+    "favs": [],
+    "freeBias": false,
+    "freeOnly": false,
+    "hotel": {
+     "label": "Hotel Gran Vía",
+     "lat": 40.4203,
+     "lng": -3.7058
+    },
+    "must": [],
+    "noFree": [
+     3
+    ],
+    "pace": "normal",
+    "perDay": {
+     "monumento": 7,
+     "museo": 5,
+     "parque": 5,
+     "paseo": 1,
+     "tienda": 0
+    },
+    "slack": true,
+    "slots": [
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": [],
+      "until": 660
+     }
+    ],
+    "start": "2027-01-19",
+    "tickets": []
+   },
+   {
+    "center": {
+     "lat": 41.9028,
+     "lng": 12.4964
+    },
+    "city": "roma",
+    "dates": [
+     "2027-01-22",
+     "2027-01-23",
+     "2027-01-24"
+    ],
+    "dayBudget": null,
+    "days": 3,
+    "exclude": [],
+    "excursions": [],
+    "exterior": false,
+    "favs": [],
+    "freeBias": false,
+    "freeOnly": false,
+    "hotel": null,
+    "must": [],
+    "noFree": [
+     0
+    ],
+    "pace": "normal",
+    "perDay": {
+     "monumento": 10,
+     "museo": 1,
+     "parque": 3,
+     "paseo": 0,
+     "tienda": 0
+    },
+    "slack": true,
+    "slots": [
+     {
+      "from": 1110,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": [],
+      "until": 1080
+     },
+     {
+      "from": 570,
+      "keep": []
+     }
+    ],
+    "start": "2027-01-22",
+    "tickets": []
+   }
+  ],
+  "guardado": {
+   "autoPrefs": {
+    "dayCap": null,
+    "exclude": [],
+    "excursions": [],
+    "freeFirst": false,
+    "must": [],
+    "outsideFree": false,
+    "strict": false
+   },
+   "limits": {
+    "L2:1": 1080
+   },
+   "starts": {}
+  },
+  "limits": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null,
+   "5": 1080,
+   "6": null
+  },
+  "starts": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null,
+   "5": null,
+   "6": null
+  }
+ },
+ "elecciones": {
+  "after": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null
+  },
+  "args": [
+   {
+    "center": {
+     "lat": 40.4168,
+     "lng": -3.7038
+    },
+    "city": "madrid",
+    "dates": [
+     "2027-01-19",
+     "2027-01-20",
+     "2027-01-21",
+     "2027-01-22",
+     "2027-01-23"
+    ],
+    "dayBudget": null,
+    "days": 5,
+    "exclude": [
+     "m-bernabeu",
+     "m-retiro"
+    ],
+    "excursions": [
+     "m-toledo"
+    ],
+    "exterior": false,
+    "favs": [],
+    "freeBias": false,
+    "freeOnly": false,
+    "hotel": null,
+    "must": [
+     "m-prado",
+     "m-palacio"
+    ],
+    "noFree": [],
+    "pace": "intenso",
+    "perDay": {
+     "monumento": 7,
+     "museo": 5,
+     "parque": 5,
+     "paseo": 0,
+     "tienda": 0
+    },
+    "slack": true,
+    "slots": [
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     }
+    ],
+    "start": "2027-01-19",
+    "tickets": []
+   }
+  ],
+  "guardado": {
+   "autoPrefs": {
+    "dayCap": null,
+    "exclude": [
+     "m-bernabeu",
+     "m-retiro"
+    ],
+    "excursions": [
+     "m-toledo"
+    ],
+    "freeFirst": false,
+    "must": [
+     "m-prado",
+     "m-palacio"
+    ],
+    "outsideFree": false,
+    "strict": false
+   },
+   "limits": {},
+   "starts": {}
+  },
+  "limits": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null
+  },
+  "starts": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null
+  }
+ },
+ "entradas": {
+  "after": {
+   "0": null,
+   "1": null,
+   "3": null,
+   "4": null
+  },
+  "args": [
+   {
+    "center": {
+     "lat": 40.4168,
+     "lng": -3.7038
+    },
+    "city": "madrid",
+    "dates": [
+     "2027-01-19",
+     "2027-01-20",
+     "2027-01-22",
+     "2027-01-23"
+    ],
+    "dayBudget": null,
+    "days": 4,
+    "exclude": [
+     "m-prado"
+    ],
+    "excursions": [],
+    "exterior": false,
+    "favs": [],
+    "freeBias": false,
+    "freeOnly": false,
+    "hotel": null,
+    "must": [],
+    "noFree": [],
+    "pace": "normal",
+    "perDay": {
+     "monumento": 7,
+     "museo": 5,
+     "parque": 5,
+     "paseo": 0,
+     "tienda": 0
+    },
+    "slack": true,
+    "slots": [
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     }
+    ],
+    "start": "2027-01-19",
+    "tickets": [
+     {
+      "code": "ABC1",
+      "cur": "€",
+      "date": "2027-01-21",
+      "holder": "Franco",
+      "id": "1",
+      "placeId": "m-prado",
+      "pp": 15,
+      "price": 30,
+      "provider": "Tiqets",
+      "pv": 2,
+      "qty": 2,
+      "time": "10:00"
+     },
+     {
+      "code": "ABC2",
+      "cur": "€",
+      "date": "2027-01-20",
+      "holder": "Franco",
+      "id": "2",
+      "placeId": "m-palacio",
+      "pp": 15,
+      "price": 30,
+      "provider": "Tiqets",
+      "pv": 2,
+      "qty": 2,
+      "time": "11:00"
+     }
+    ]
+   }
+  ],
+  "guardado": {
+   "autoPrefs": {
+    "dayCap": null,
+    "exclude": [],
+    "excursions": [],
+    "freeFirst": false,
+    "must": [],
+    "outsideFree": false,
+    "strict": false
+   },
+   "limits": {},
+   "starts": {}
+  },
+  "limits": {
+   "0": null,
+   "1": null,
+   "3": null,
+   "4": null
+  },
+  "starts": {
+   "0": null,
+   "1": null,
+   "3": null,
+   "4": null
+  }
+ },
+ "general": {
+  "after": {
+   "0": "10:00",
+   "1": "10:00",
+   "2": "10:00",
+   "3": "10:00",
+   "4": "10:00"
+  },
+  "args": [
+   {
+    "center": {
+     "lat": 40.4168,
+     "lng": -3.7038
+    },
+    "city": "madrid",
+    "dates": [
+     "2027-01-19",
+     "2027-01-20",
+     "2027-01-21",
+     "2027-01-22",
+     "2027-01-23"
+    ],
+    "dayBudget": null,
+    "days": 5,
+    "exclude": [],
+    "excursions": [],
+    "exterior": false,
+    "favs": [],
+    "freeBias": false,
+    "freeOnly": false,
+    "hotel": null,
+    "must": [],
+    "noFree": [],
+    "pace": "normal",
+    "perDay": {
+     "monumento": 7,
+     "museo": 5,
+     "parque": 5,
+     "paseo": 0,
+     "tienda": 0
+    },
+    "slack": true,
+    "slots": [
+     {
+      "from": 600,
+      "keep": [],
+      "until": 1020
+     },
+     {
+      "from": 600,
+      "keep": [],
+      "until": 1020
+     },
+     {
+      "from": 600,
+      "keep": [],
+      "until": 1020
+     },
+     {
+      "from": 600,
+      "keep": [],
+      "until": 1020
+     },
+     {
+      "from": 600,
+      "keep": [],
+      "until": 1020
+     }
+    ],
+    "start": "2027-01-19",
+    "tickets": []
+   }
+  ],
+  "guardado": {
+   "autoPrefs": {
+    "dayCap": null,
+    "exclude": [],
+    "excursions": [],
+    "freeFirst": false,
+    "must": [],
+    "outsideFree": false,
+    "strict": false
+   },
+   "limits": {
+    "L:0": 1020,
+    "L:1": 1020,
+    "L:2": 1020,
+    "L:3": 1020,
+    "L:4": 1020
+   },
+   "starts": {}
+  },
+  "limits": {
+   "0": 1020,
+   "1": 1020,
+   "2": 1020,
+   "3": 1020,
+   "4": 1020
+  },
+  "starts": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null
+  }
+ },
+ "gratis": {
+  "after": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null
+  },
+  "args": [
+   {
+    "center": {
+     "lat": 40.4168,
+     "lng": -3.7038
+    },
+    "city": "madrid",
+    "dates": [
+     "2027-01-19",
+     "2027-01-20",
+     "2027-01-21",
+     "2027-01-22",
+     "2027-01-23"
+    ],
+    "dayBudget": null,
+    "days": 5,
+    "exclude": [],
+    "excursions": [],
+    "exterior": false,
+    "favs": [],
+    "freeBias": true,
+    "freeOnly": true,
+    "hotel": null,
+    "must": [],
+    "noFree": [],
+    "pace": "normal",
+    "perDay": {
+     "monumento": 7,
+     "museo": 5,
+     "parque": 5,
+     "paseo": 0,
+     "tienda": 0
+    },
+    "slack": true,
+    "slots": [
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     }
+    ],
+    "start": "2027-01-19",
+    "tickets": []
+   }
+  ],
+  "guardado": {
+   "autoPrefs": {
+    "dayCap": null,
+    "exclude": [],
+    "excursions": [],
+    "freeFirst": true,
+    "must": [],
+    "outsideFree": false,
+    "strict": false
+   },
+   "limits": {},
+   "starts": {}
+  },
+  "limits": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null
+  },
+  "starts": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null
+  }
+ },
+ "gratis_exteriores": {
+  "after": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null
+  },
+  "args": [
+   {
+    "center": {
+     "lat": 40.4168,
+     "lng": -3.7038
+    },
+    "city": "madrid",
+    "dates": [
+     "2027-01-19",
+     "2027-01-20",
+     "2027-01-21",
+     "2027-01-22",
+     "2027-01-23"
+    ],
+    "dayBudget": null,
+    "days": 5,
+    "exclude": [],
+    "excursions": [],
+    "exterior": true,
+    "favs": [],
+    "freeBias": true,
+    "freeOnly": true,
+    "hotel": null,
+    "must": [],
+    "noFree": [],
+    "pace": "normal",
+    "perDay": {
+     "monumento": 7,
+     "museo": 5,
+     "parque": 5,
+     "paseo": 0,
+     "tienda": 0
+    },
+    "slack": true,
+    "slots": [
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     }
+    ],
+    "start": "2027-01-19",
+    "tickets": []
+   }
+  ],
+  "guardado": {
+   "autoPrefs": {
+    "dayCap": null,
+    "exclude": [],
+    "excursions": [],
+    "freeFirst": true,
+    "must": [],
+    "outsideFree": true,
+    "strict": false
+   },
+   "limits": {},
+   "starts": {}
+  },
+  "limits": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null
+  },
+  "starts": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null
+  }
+ },
+ "guardados": {
+  "after": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null
+  },
+  "args": [
+   {
+    "center": {
+     "lat": 40.4168,
+     "lng": -3.7038
+    },
+    "city": "madrid",
+    "dates": [
+     "2027-01-19",
+     "2027-01-20",
+     "2027-01-21",
+     "2027-01-22",
+     "2027-01-23"
+    ],
+    "dayBudget": null,
+    "days": 5,
+    "exclude": [],
+    "excursions": [],
+    "exterior": false,
+    "favs": [],
+    "freeBias": false,
+    "freeOnly": false,
+    "hotel": null,
+    "must": [],
+    "noFree": [],
+    "pace": "normal",
+    "perDay": {
+     "monumento": 7,
+     "museo": 5,
+     "parque": 5,
+     "paseo": 0,
+     "tienda": 0
+    },
+    "slack": true,
+    "slots": [
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 480,
+      "keep": [],
+      "until": 900
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 450,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     }
+    ],
+    "start": "2027-01-19",
+    "tickets": []
+   }
+  ],
+  "guardado": {
+   "autoPrefs": {
+    "dayCap": null,
+    "exclude": [],
+    "excursions": [],
+    "freeFirst": false,
+    "must": [],
+    "outsideFree": false,
+    "strict": false
+   },
+   "limits": {
+    "L:1": 900
+   },
+   "starts": {
+    "L:1": 480,
+    "L:3": 450
+   }
+  },
+  "limits": {
+   "0": null,
+   "1": 900,
+   "2": null,
+   "3": null,
+   "4": null
+  },
+  "starts": {
+   "0": null,
+   "1": 480,
+   "2": null,
+   "3": 450,
+   "4": null
+  }
+ },
+ "horarios": {
+  "after": {
+   "0": null,
+   "1": "11:00",
+   "2": null,
+   "4": null
+  },
+  "args": [
+   {
+    "center": {
+     "lat": 40.4168,
+     "lng": -3.7038
+    },
+    "city": "madrid",
+    "dates": [
+     "2027-01-19",
+     "2027-01-20",
+     "2027-01-21",
+     "2027-01-23"
+    ],
+    "dayBudget": null,
+    "days": 4,
+    "exclude": [],
+    "excursions": [],
+    "exterior": false,
+    "favs": [],
+    "freeBias": false,
+    "freeOnly": false,
+    "hotel": null,
+    "must": [],
+    "noFree": [],
+    "pace": "normal",
+    "perDay": {
+     "monumento": 7,
+     "museo": 5,
+     "parque": 5,
+     "paseo": 0,
+     "tienda": 0
+    },
+    "slack": true,
+    "slots": [
+     {
+      "from": 480,
+      "keep": []
+     },
+     {
+      "from": 660,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": [],
+      "until": 900
+     },
+     {
+      "from": 570,
+      "keep": []
+     }
+    ],
+    "start": "2027-01-19",
+    "tickets": []
+   }
+  ],
+  "guardado": {
+   "autoPrefs": {
+    "dayCap": null,
+    "exclude": [],
+    "excursions": [],
+    "freeFirst": false,
+    "must": [],
+    "outsideFree": false,
+    "strict": false
+   },
+   "limits": {
+    "L:2": 900
+   },
+   "starts": {
+    "L:0": 480
+   }
+  },
+  "limits": {
+   "0": null,
+   "1": null,
+   "2": 900,
+   "4": null
+  },
+  "starts": {
+   "0": 480,
+   "1": null,
+   "2": null,
+   "4": null
+  }
+ },
+ "limites": {
+  "after": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null
+  },
+  "args": [
+   {
+    "center": {
+     "lat": 40.4168,
+     "lng": -3.7038
+    },
+    "city": "madrid",
+    "dates": [
+     "2027-01-19",
+     "2027-01-20",
+     "2027-01-21",
+     "2027-01-22",
+     "2027-01-23"
+    ],
+    "dayBudget": null,
+    "days": 5,
+    "exclude": [],
+    "excursions": [],
+    "exterior": false,
+    "favs": [],
+    "freeBias": false,
+    "freeOnly": false,
+    "hotel": null,
+    "must": [],
+    "noFree": [],
+    "pace": "normal",
+    "perDay": {
+     "monumento": 3,
+     "museo": 1,
+     "parque": 0,
+     "paseo": 0,
+     "tienda": 0
+    },
+    "slack": false,
+    "slots": [
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     }
+    ],
+    "start": "2027-01-19",
+    "tickets": []
+   }
+  ],
+  "guardado": {
+   "autoPrefs": {
+    "dayCap": null,
+    "exclude": [],
+    "excursions": [],
+    "freeFirst": false,
+    "must": [],
+    "outsideFree": false,
+    "strict": true
+   },
+   "limits": {},
+   "starts": {}
+  },
+  "limits": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null
+  },
+  "starts": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null
+  }
+ },
+ "tope": {
+  "after": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null
+  },
+  "args": [
+   {
+    "center": {
+     "lat": 40.4168,
+     "lng": -3.7038
+    },
+    "city": "madrid",
+    "dates": [
+     "2027-01-19",
+     "2027-01-20",
+     "2027-01-21",
+     "2027-01-22",
+     "2027-01-23"
+    ],
+    "dayBudget": 30,
+    "days": 5,
+    "exclude": [],
+    "excursions": [],
+    "exterior": false,
+    "favs": [],
+    "freeBias": false,
+    "freeOnly": false,
+    "hotel": null,
+    "must": [],
+    "noFree": [],
+    "pace": "normal",
+    "perDay": {
+     "monumento": 7,
+     "museo": 5,
+     "parque": 5,
+     "paseo": 0,
+     "tienda": 0
+    },
+    "slack": true,
+    "slots": [
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     }
+    ],
+    "start": "2027-01-19",
+    "tickets": []
+   }
+  ],
+  "guardado": {
+   "autoPrefs": {
+    "dayCap": {
+     "amount": 60,
+     "cur": "EUR"
+    },
+    "exclude": [],
+    "excursions": [],
+    "freeFirst": false,
+    "must": [],
+    "outsideFree": false,
+    "strict": false
+   },
+   "limits": {},
+   "starts": {}
+  },
+  "limits": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null
+  },
+  "starts": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null
+  }
+ },
+ "traslado_omitido": {
+  "after": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "5": null,
+   "6": null
+  },
+  "args": [
+   {
+    "center": {
+     "lat": 40.4168,
+     "lng": -3.7038
+    },
+    "city": "madrid",
+    "dates": [
+     "2027-01-19",
+     "2027-01-20",
+     "2027-01-21"
+    ],
+    "dayBudget": null,
+    "days": 3,
+    "exclude": [],
+    "excursions": [],
+    "exterior": false,
+    "favs": [],
+    "freeBias": false,
+    "freeOnly": false,
+    "hotel": {
+     "label": "Hotel Gran Vía",
+     "lat": 40.4203,
+     "lng": -3.7058
+    },
+    "must": [],
+    "noFree": [],
+    "pace": "normal",
+    "perDay": {
+     "monumento": 7,
+     "museo": 5,
+     "parque": 5,
+     "paseo": 0,
+     "tienda": 0
+    },
+    "slack": true,
+    "slots": [
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     }
+    ],
+    "start": "2027-01-19",
+    "tickets": []
+   },
+   {
+    "center": {
+     "lat": 41.9028,
+     "lng": 12.4964
+    },
+    "city": "roma",
+    "dates": [
+     "2027-01-23",
+     "2027-01-24"
+    ],
+    "dayBudget": null,
+    "days": 2,
+    "exclude": [],
+    "excursions": [],
+    "exterior": false,
+    "favs": [],
+    "freeBias": false,
+    "freeOnly": false,
+    "hotel": null,
+    "must": [],
+    "noFree": [],
+    "pace": "normal",
+    "perDay": {
+     "monumento": 7,
+     "museo": 5,
+     "parque": 5,
+     "paseo": 0,
+     "tienda": 0
+    },
+    "slack": true,
+    "slots": [
+     {
+      "from": 570,
+      "keep": []
+     },
+     {
+      "from": 570,
+      "keep": []
+     }
+    ],
+    "start": "2027-01-23",
+    "tickets": []
+   }
+  ],
+  "guardado": {
+   "autoPrefs": {
+    "dayCap": null,
+    "exclude": [],
+    "excursions": [],
+    "freeFirst": false,
+    "must": [],
+    "outsideFree": false,
+    "strict": false
+   },
+   "limits": {},
+   "starts": {}
+  },
+  "limits": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "5": null,
+   "6": null
+  },
+  "starts": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "5": null,
+   "6": null
+  }
+ }
+}

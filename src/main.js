@@ -2864,7 +2864,7 @@ async function buildWizard(chosen) {
   const totalDays = Math.max(1, chosen.size), budgetMs = thinkMs(totalDays);
   let doneMs = 0;
   const planAll = async slack => {
-    const assign = [], notes = [], freeK = [], spare = {}, fuera = []; let score = 0, dist = 0;
+    const assign = [], notes = [], freeK = [], spare = {}, fuera = [], args = []; let score = 0, dist = 0;
     for (const l of S.trip.legs) {
       applyCity(l.city);
       const ks = J.filter(j => j.legId === l.id && chosen.has(j.k)).map(j => j.k), c = getCity(l.city);
@@ -2879,11 +2879,13 @@ async function buildWizard(chosen) {
       // pero los compararía con cada lugar en cada reparto y tardaría más en llegar al mismo itinerario: ver paseosFueraDelArmado en lib/traza.js)
       const sinPedir = paseosFueraDelArmado(pd, cityItems(l.city));
       fuera.push(...sinPedir);
-      const gen = autoPlanSteps({ start: J[ks[0]].date, dates: ks.map(k => J[k].date), exclude: sinPedir.length ? [...new Set([...exclude, ...sinPedir])] : exclude, slots, days: ks.length, perDay: pd, pace, hotel: l.hotel || null,
+      const opts = { start: J[ks[0]].date, dates: ks.map(k => J[k].date), exclude: sinPedir.length ? [...new Set([...exclude, ...sinPedir])] : exclude, slots, days: ks.length, perDay: pd, pace, hotel: l.hotel || null,
         excursions: excursions.filter(id => inCity(id, l.city)), must: must.filter(id => inCity(id, l.city)), favs: S.favs.filter(id => inCity(id, l.city)),
         dayBudget: perPersonCap(l.city), freeBias: freeOn, freeOnly: freeOn, exterior: outsideOn,
         tickets: S.tickets.filter(t => inCity(t.placeId, l.city)).map(t => ({ ...t, pp: t.price > 0 ? convert(t.price, ticketCur(t, BY_ID[t.placeId]), isoOfSym(c.cur)) / (t.qty || 1) : t.price === 0 && t.pv === 2 ? 0 : null })), center: { lat: c.center[1], lng: c.center[0] }, slack,
-        noFree: ks.map((k, i) => J[k].shared ? i : -1).filter(i => i >= 0), shouldStop: () => !!(THINK && THINK.stop), maxMs: legMs });
+        noFree: ks.map((k, i) => J[k].shared ? i : -1).filter(i => i >= 0), shouldStop: () => !!(THINK && THINK.stop), maxMs: legMs };
+      args.push(JSON.parse(JSON.stringify({ city: l.city, ...opts })));   // v58.49: lo que recibe el armado en esta ciudad, para revisar en pruebas (las funciones no viajan)
+      const gen = autoPlanSteps(opts);
       let res;
       for (;;) {   // se piensa "por pasos" para que la pantalla siga viva y muestre el avance
         const r = gen.next();
@@ -2914,7 +2916,7 @@ async function buildWizard(chosen) {
         for (const a of drop) assign.splice(assign.indexOf(a), 1);
       }
     }
-    return { assign, notes, score, km: dist, free: freeK.sort((a, b) => a - b), spare, fuera };
+    return { assign, notes, score, km: dist, free: freeK.sort((a, b) => a - b), spare, fuera, args };
   };
   const plan = await planAll(!strictOn);
   thinkProgress(1);
@@ -2931,7 +2933,8 @@ async function buildWizard(chosen) {
       for (const [c, n] of Object.entries(cnt)) if (capOf[k] && capOf[k][c] != null && n > capOf[k][c]) ctx.over.push({ k, c, n, max: capOf[k][c] });
     }
   }
-  WZ_LAST = { km: plan.km, score: plan.score, over: ctx.over, strict: strictOn, free: ctx.free, fuera: plan.fuera };   // fuera: paseos no pedidos que no entraron a la búsqueda (v58.21)
+  WZ_LAST = { km: plan.km, score: plan.score, over: ctx.over, strict: strictOn, free: ctx.free, fuera: plan.fuera, args: plan.args,
+    after: Object.fromEntries([...chosen].map(k => [k, afterOf(k)])), limits: ctx.limits, starts: ctx.starts };   // fuera: paseos no pedidos que no entraron a la búsqueda (v58.21) · args, after, limits y starts: lo que recibió el armado y los horarios que quedan (v58.49)
   applyWizard(plan, ctx);
 }
 function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pace, must = new Set(), spare = {}, capOf = {}, slack = true, over = [], free = [], limits = {}, starts = {} }) {
