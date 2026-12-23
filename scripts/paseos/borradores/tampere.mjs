@@ -21,7 +21,7 @@ export default [
   },
   {
     id: 'w-tampere-finlayson-parque-nasi',
-    nombre: 'De la fábrica Finlayson al parque junto al lago',
+    nombre: 'De la fábrica Finlayson a la torre Näsinneula',
     wiki: 'Finlayson industrial area',
     anclas: ['osm:w87221898@0.715', 'osm:w8876627@0.609', 'osm:w37836823@0.878', 'osm:w89586155@0.718'],
     desde: 'Finlayson', hasta: 'Torre Näsinneula',

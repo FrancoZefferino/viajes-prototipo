@@ -20,7 +20,7 @@ export default [
   },
   {
     id: 'w-turku-rio-aura-forum-marinum-castillo',
-    nombre: 'Río Aura abajo hasta el castillo de Turku',
+    nombre: 'Del centro al castillo de Turku por el río Aura',
     wiki: 'Turku Castle',
     anclas: ['osm:w4690693@0.829', 'osm:w584251200@0.018', 'osm:w1152001231@1', 'osm:w1106876071@0.507', 'osm:w648836648@0.66'],
     desde: 'Río Aura, en el centro', hasta: 'Castillo de Turku',

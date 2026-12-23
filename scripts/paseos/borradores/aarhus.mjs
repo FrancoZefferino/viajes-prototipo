@@ -6,7 +6,7 @@ export const EXTRAS = [];
 export default [
   {
     id: 'w-aarhus-catedral-canal-ayuntamiento-aros',
-    nombre: 'Del canal al ayuntamiento y el museo ARoS',
+    nombre: 'De la catedral al museo ARoS por el canal y el ayuntamiento',
     wiki: 'ARoS Aarhus Kunstmuseum',
     anclas: ['osm:w496203690@0', 'osm:w89369720@0.584', 'osm:w279054981@0.219', 'osm:w220139689@0.257'],
     desde: 'Catedral de Aarhus', hasta: 'ARoS',

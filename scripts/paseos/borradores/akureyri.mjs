@@ -6,7 +6,7 @@ export const EXTRAS = [];
 export default [
   {
     id: 'w-akureyri-iglesia-jardin-botanico-casa-nonni',
-    nombre: 'De la iglesia de Akureyri a la casa de Nonni',
+    nombre: 'Del Museo de Arte de Akureyri a la casa de Nonni',
     wiki: 'Akureyri Botanical Garden',
     anclas: ['osm:w161796737@0.558', 'osm:w1302244806@0.821', 'osm:w23687727@0.872', 'osm:w424067639@0.645'],
     desde: 'Museo de Arte de Akureyri', hasta: 'Casa de Nonni',
