@@ -40,7 +40,7 @@ export default [
     wiki: 'Christiansborg Palace',
     anclas: ['osm:w25992656@0.663', 'osm:w1111604187@0.982', 'osm:w108849012@0.016', 'osm:w8123039@0.441', 'osm:w88456634@0.067'],
     desde: 'Palacio de Christiansborg', hasta: 'Christiania',
-    desc: 'Entre el palacio de Christiansborg y la ciudad libre de Christiania, cruzando el puerto hasta el barrio de Christianshavn, con sus canales y la iglesia de Nuestro Salvador.',
+    desc: 'Entre el palacio de Christiansborg y la ciudad libre de Christiania, cruzando el puerto: el barrio de Christianshavn, con sus canales y la iglesia de Nuestro Salvador.',
     tip: 'Christiansborg reúne en un mismo edificio los tres poderes de Dinamarca: el ejecutivo, el legislativo y el judicial.',
     nombra: ['osm:w25992656@0.663', 'osm:w8123039@0.441', 'b:wd-Q202206'],
     hechos: [

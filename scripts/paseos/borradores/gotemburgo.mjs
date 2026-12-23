@@ -10,7 +10,7 @@ export default [
     wiki: 'Haga Church',
     anclas: ['osm:w166511769@0.196', 'osm:w194541151@0.907', 'osm:w4770756@0.905', 'osm:w231094774@0.196'],
     desde: 'Järntorget', hasta: 'Götaplatsen',
-    desc: 'Entre Järntorget y Götaplatsen: la calle Haga Nygata y las casas de madera de Haga, la iglesia del barrio y el bulevar hasta la plaza de los museos.',
+    desc: 'Entre Järntorget y Götaplatsen: la calle Haga Nygata y las casas de madera de Haga, la iglesia del barrio, el bulevar y la plaza de los museos.',
     tip: 'Haga tiene casas de madera pintorescas del siglo XIX; cerca, las calles Långgatan tienen un aire más bohemio.',
     nombra: ['osm:w166511769@0.196', 'osm:w194541151@0.907', 'b:wd-Q5638502', 'b:wd-Q1559698'],
     hechos: [
@@ -24,7 +24,7 @@ export default [
     wiki: 'Götaplatsen',
     anclas: ['osm:w231094774@0.196', 'osm:w28456028@0.089', 'osm:w28618081@0.365', 'osm:w300184722@0.387'],
     desde: 'Götaplatsen', hasta: 'Trädgårdsföreningen',
-    desc: 'Entre Götaplatsen y el parque Trädgårdsföreningen, por la Avenyn, la gran avenida de la ciudad, pasando por Kungsportsplatsen hasta los jardines con su rosaleda.',
+    desc: 'Entre Götaplatsen y el parque Trädgårdsföreningen: la Avenyn, la gran avenida de la ciudad, Kungsportsplatsen y los jardines con su rosaleda.',
     tip: 'Trädgårdsföreningen es un jardín pintoresco en pleno centro, con una colección de rosas muy linda.',
     nombra: ['b:wd-Q1559698', 'b:wd-Q2905032', 'osm:w28618081@0.365', 'b:wd-Q3141469'],
     hechos: [

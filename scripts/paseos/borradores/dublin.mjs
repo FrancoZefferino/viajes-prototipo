@@ -25,7 +25,7 @@ export default [
     wiki: 'Ha\'penny Bridge',
     anclas: ['osm:w1297446342@0.997', 'osm:w524135471@0', 'osm:w808122953@0.562', 'osm:w43984173@0.079'],
     desde: 'Spire de Dublín', hasta: 'Temple Bar',
-    desc: 'Entre la Aguja de Dublín y Temple Bar: la calle O\'Connell, con el correo del levantamiento de 1916, el río Liffey y el puente Ha\'penny, hasta la orilla sur.',
+    desc: 'Entre la Aguja de Dublín y Temple Bar: la calle O\'Connell, con el correo del levantamiento de 1916, el río Liffey, el puente Ha\'penny y la orilla sur.',
     tip: 'El puente Ha\'penny, un arco de hierro fundido, es el que aparece en las postales y las películas de Dublín.',
     nombra: ['b:wd-Q1134365', 'osm:w1297446342@0.997', 'b:wd-Q1034624', 'osm:w43984173@0.079'],
     hechos: [

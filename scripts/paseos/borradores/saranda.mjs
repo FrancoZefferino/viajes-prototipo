@@ -10,7 +10,7 @@ export default [
     wiki: 'Saranda Mosque',
     anclas: ['b:wd-Q140428140', 'b:wd-Q29217777', 'b:wd-osmn6870927701', 'osm:w187356904@0', 'osm:w187356904@0.95'],
     desde: 'Mezquita de Saranda', hasta: 'Final de la peatonal Naim Frashëri',
-    desc: 'Desde la mezquita, por los restos de la sinagoga del siglo V y el museo arqueológico, con su mosaico romano, hasta la peatonal Naim Frashëri, que sigue la costa junto a la playa.',
+    desc: 'Entre la mezquita y la peatonal Naim Frashëri, que sigue la costa junto a la playa: los restos de la sinagoga del siglo V y el museo arqueológico, con su mosaico romano.',
     tip: 'Saranda mira de frente a la isla griega de Corfú: desde la costanera se la ve del otro lado del mar Jónico.',
     nombra: ['b:wd-Q140428140', 'b:wd-Q29217777', 'b:wd-osmn6870927701'],
     hechos: [

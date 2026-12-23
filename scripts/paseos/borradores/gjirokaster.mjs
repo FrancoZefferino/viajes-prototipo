@@ -10,7 +10,7 @@ export default [
     wiki: 'Ethnographic Museum of Gjirokastër',
     anclas: ['b:wd-osmw236110436', 'b:wd-Q15221722', 'b:wd-Q809777', 'b:wd-Q13043649', 'b:wd-Q8077670'],
     desde: 'Casa Skënduli', hasta: 'Plaza Çerçiz Topulli',
-    desc: 'Desde la casa tradicional de Skënduli y el museo etnográfico, por las calles empinadas de la ciudad vieja hasta el bazar, el obelisco de la enseñanza y la plaza Çerçiz Topulli.',
+    desc: 'Entre la casa tradicional de Skënduli y la plaza Çerçiz Topulli, por las calles empinadas de la ciudad vieja: el museo etnográfico, el bazar y el obelisco de la enseñanza.',
     tip: 'El museo etnográfico está donde estuvo la casa de Enver Hoxha y muestra ropa, utensilios de cocina y herramientas tradicionales.',
     nombra: ['b:wd-osmw236110436', 'b:wd-Q15221722', 'b:wd-Q809777', 'b:wd-Q13043649', 'b:wd-Q8077670'],
     hechos: [

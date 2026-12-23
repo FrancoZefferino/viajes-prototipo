@@ -10,7 +10,7 @@ export default [
     wiki: 'Dëshmorët e Kombit Boulevard',
     anclas: ['b:wd-Q609528', 'b:wd-Q177335', 'b:wd-Q3372379'],
     desde: 'Plaza Skanderbeg', hasta: 'Plaza Madre Teresa',
-    desc: 'El gran eje de Tirana: de la plaza Skanderbeg hacia el sur por el bulevar de los Mártires de la Nación, trazado por los italianos en los años 30, pasando el parque Rinia y la Pirámide hasta la plaza Madre Teresa.',
+    desc: 'El gran eje de Tirana: entre la plaza Skanderbeg y la plaza Madre Teresa, por el bulevar de los Mártires de la Nación, trazado por los italianos en los años 30, con el parque Rinia y la Pirámide.',
     tip: 'A lo largo del bulevar se mezclan edificios de la época fascista, de la comunista y modernos: mirá para arriba mientras caminás.',
     nombra: ['b:wd-Q609528', 'b:wd-Q195228', 'b:wd-Q177335', 'b:wd-Q3372379'],
     hechos: [
@@ -25,7 +25,7 @@ export default [
     wiki: 'Tanners\' Bridge',
     anclas: ['b:wd-Q13047909', 'osm:w172206427@0.5', 'b:wd-Q1630016', 'b:wd-Q1106373', 'b:wd-Q798610'],
     desde: 'Mezquita Kokonozi', hasta: 'Mezquita Et\'hem Bey',
-    desc: 'Desde la mezquita Kokonozi, junto al Nuevo Bazar, al puente otomano de los Curtidores, los restos del castillo por la peatonal Murat Toptani y la mezquita Et\'hem Bey en la plaza Skanderbeg.',
+    desc: 'Entre la mezquita Kokonozi, junto al Nuevo Bazar, y la mezquita Et\'hem Bey, en la plaza Skanderbeg: el puente otomano de los Curtidores y los restos del castillo, por la peatonal Murat Toptani.',
     tip: 'La mezquita Et\'hem Bey, terminada en 1821 después de casi 28 años de obra, es de las más lindas del país por sus pinturas.',
     nombra: ['b:wd-Q13047909', 'b:wd-Q1630016', 'b:wd-Q1106373', 'b:wd-Q798610'],
     hechos: [

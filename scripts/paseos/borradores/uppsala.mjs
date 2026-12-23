@@ -10,7 +10,7 @@ export default [
     wiki: 'Uppsala Cathedral',
     anclas: ['osm:w1095739673@0.393', 'osm:w45835525@0.216', 'osm:w91787867@1'],
     desde: 'Jardín de Linneo', hasta: 'Castillo de Uppsala',
-    desc: 'Entre el jardín de Linneo y el castillo de Uppsala: el río Fyris, el museo regional en el viejo molino, la catedral gótica, el Gustavianum y la subida al castillo.',
+    desc: 'Entre el jardín de Linneo y el castillo de Uppsala: el río Fyris, el museo regional en el viejo molino, la catedral gótica, el Gustavianum y la colina del castillo.',
     tip: 'La catedral gótica tardó siglo y medio en construirse, de 1272 a 1435; su torre norte guarda una colección con objetos de coronaciones.',
     nombra: ['b:wd-Q1515798', 'b:wd-Q7899155', 'b:wd-Q850042', 'b:wd-Q1506922', 'b:wd-Q1475894'],
     hechos: [

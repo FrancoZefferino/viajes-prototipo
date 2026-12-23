@@ -24,7 +24,7 @@ export default [
     wiki: 'Church of St. Anne, Vilnius',
     anclas: ['b:wd-Q1281237', 'osm:w61148608@0.233', 'osm:w5044365@0.736', 'osm:w33011162@0'],
     desde: 'Catedral de Vilna', hasta: 'Užupis',
-    desc: 'Entre la catedral y el barrio de Užupis, al otro lado del río: la calle Pilies y la pequeña iglesia gótica de Santa Ana, antes de cruzar a la república bohemia.',
+    desc: 'Entre la catedral y el barrio de Užupis, al otro lado del río: la calle Pilies, la pequeña iglesia gótica de Santa Ana y la república bohemia.',
     tip: 'Santa Ana, en estilo gótico flamígero, se terminó hacia 1500 y casi no cambió desde entonces; «Užupis» quiere decir «al otro lado del río».',
     nombra: ['b:wd-Q1281237', 'b:wd-Q1988894', 'osm:w5044365@0.736', 'osm:w33011162@0'],
     hechos: [

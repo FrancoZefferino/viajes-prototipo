@@ -10,7 +10,7 @@ export default [
     wiki: 'Our Lady of Ljeviš',
     anclas: ['b:wd-Q890652', 'osm:w472720148@0.5', 'b:wd-Q6085799', 'b:wd-osmw432380499'],
     desde: 'Nuestra Señora de Ljeviš', hasta: 'Complejo de la Liga de Prizren',
-    desc: 'Por el centro viejo, de la iglesia de Ljeviš a la plaza Shadërvan, cruzando el viejo puente de piedra hasta pasar el hamam de Gazi Mehmet Pasha y llegar al complejo de la Liga de Prizren.',
+    desc: 'Entre la iglesia de Ljeviš y el complejo de la Liga de Prizren, por el centro viejo: la plaza Shadërvan, el viejo puente de piedra y el hamam de Gazi Mehmet Pasha.',
     tip: 'La plaza Shadërvan es el corazón de la ciudad: la fuente del centro da agua potable y es punto de encuentro en las tardes de verano.',
     nombra: ['b:wd-Q890652', 'b:wd-Q6085799', 'b:wd-osmw173084601', 'b:wd-osmw432380499'],
     hechos: [
@@ -25,7 +25,7 @@ export default [
     wiki: 'Prizren Fortress',
     anclas: ['osm:w472720148@0.5', 'b:wd-Q940447', 'b:wd-Q3132366', 'osm:w677250466@0.5', 'osm:w1189092477@0.5', 'osm:w1300291298@0.5', 'b:wd-Q3078443'],
     desde: 'Plaza Shadërvan', hasta: 'Fortaleza de Prizren',
-    desc: 'Desde la plaza Shadërvan cuesta arriba, pasando por la catedral de San Jorge y la iglesia del Divino Salvador, hasta la fortaleza que domina la ciudad.',
+    desc: 'Entre la plaza Shadërvan y la fortaleza que domina la ciudad: la catedral de San Jorge y la iglesia del Divino Salvador.',
     tip: 'La iglesia de San Nicolás, ortodoxa serbia y fundada en 1331, está cerca de la plaza: vale una parada.',
     nombra: ['b:wd-Q940447', 'b:wd-Q3132366', 'b:wd-Q3065266', 'b:wd-Q3078443'],
     hechos: [

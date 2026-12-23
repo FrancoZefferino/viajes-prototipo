@@ -25,7 +25,7 @@ export default [
     wiki: 'St. Peter\'s Church, Malmö',
     anclas: ['osm:w149768768@0.828', 'osm:w52074963@0', 'osm:w4642579@1', 'osm:w680765644@0.288'],
     desde: 'Gustav Adolfs torg', hasta: 'Moderna Museet',
-    desc: 'Entre Gustav Adolfs torg y el Moderna Museet, en Ola Billgrens plats: la plaza Stortorget, la iglesia de San Pedro y las calles del casco viejo hacia el este.',
+    desc: 'Entre Gustav Adolfs torg y el Moderna Museet, en Ola Billgrens plats: la plaza Stortorget, la iglesia de San Pedro y las calles del casco viejo.',
     tip: 'Gustav Adolfs torg es una plaza rodeada en tres lados por edificios con comercios; en su lado sur hay un cementerio.',
     nombra: ['b:wd-Q8711309', 'b:wd-Q2756744', 'b:wd-Q1718267'],
     hechos: [

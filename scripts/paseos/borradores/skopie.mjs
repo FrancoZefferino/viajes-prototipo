@@ -10,7 +10,7 @@ export default [
     wiki: 'Stone Bridge (Skopje)',
     anclas: ['b:wd-Q3078453', 'b:wd-Q1780883', 'b:wd-Q7533907', 'b:wd-Q1283985', 'osm:w174767505@0.5', 'osm:w30086750@0.5', 'osm:w664363931@0.5', 'b:wd-Q1267418'],
     desde: 'Porta Macedonia', hasta: 'Mezquita de Mustafa Pasha',
-    desc: 'De la Porta Macedonia y la plaza central, cruzando el Vardar por el Puente de Piedra hasta la plaza Skanderbeg, el hamam de Daut Pasha y la mezquita de Mustafa Pasha, al pie de la fortaleza.',
+    desc: 'Entre la Porta Macedonia y la mezquita de Mustafa Pasha, al pie de la fortaleza: la plaza central, el Puente de Piedra sobre el Vardar, la plaza Skanderbeg y el hamam de Daut Pasha.',
     tip: 'El Puente de Piedra, uno de los símbolos de la ciudad, une el barrio viejo con el centro moderno sobre el río Vardar.',
     nombra: ['b:wd-Q3078453', 'b:wd-Q3070972', 'b:wd-Q1780883', 'b:wd-Q7533907', 'b:wd-Q1283985', 'b:wd-Q1267418', 'b:wd-Q1262367'],
     hechos: [

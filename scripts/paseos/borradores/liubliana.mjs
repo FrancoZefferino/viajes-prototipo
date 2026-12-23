@@ -25,7 +25,7 @@ export default [
     wiki: 'Tivoli City Park',
     anclas: ['osm:w5033058@0.916', 'osm:w914191012@0.89', 'osm:w24764259@0.35'],
     desde: 'Plaza Prešeren', hasta: 'Parque Tivoli',
-    desc: 'Entre la plaza Prešeren, con su monumento, y el parque Tivoli: el centro de Liubliana hasta el principal parque de la ciudad.',
+    desc: 'Entre la plaza Prešeren, con su monumento, y el parque Tivoli, el principal de la ciudad, por el centro de Liubliana.',
     tip: 'En la plaza Prešeren está la estatua del poeta nacional esloveno, junto al Triple Puente.',
     nombra: ['b:wd-Q1889515', 'b:wd-Q7242492', 'b:wd-Q676315', 'b:wd-Q2428528'],
     hechos: [

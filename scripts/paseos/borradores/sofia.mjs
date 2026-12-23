@@ -21,11 +21,11 @@ export default [
   },
   {
     id: 'w-sofia-bulevar-vitosha',
-    nombre: 'El bulevar Vitosha, de Sveta Nedelya hacia la montaña',
+    nombre: 'El bulevar Vitosha, de Sveta Nedelya al Palacio de Cultura',
     wiki: 'Saint Nedelya Cathedral, Sofia',
     anclas: ['osm:w1239220394@0', 'osm:w247666169@0.5', 'osm:w755589517@1', 'osm:w255117119@0'],
     desde: 'Plaza Sveta Nedelya', hasta: 'Cerca del Palacio de Cultura',
-    desc: 'Desde la plaza Sveta Nedelya por el bulevar Vitosha, la principal calle comercial del centro, con un tramo peatonal y el monte Vitosha al fondo, hasta cerca del Palacio Nacional de Cultura.',
+    desc: 'Entre la plaza Sveta Nedelya y las cercanías del Palacio Nacional de Cultura, por el bulevar Vitosha, la principal calle comercial del centro, con un tramo peatonal y vistas al monte Vitosha.',
     tip: 'Desde el bulevar se ve, hacia el sur, el monte Vitosha: es el que le da nombre a la calle.',
     nombra: ['b:wd-Q520753'],
     hechos: [

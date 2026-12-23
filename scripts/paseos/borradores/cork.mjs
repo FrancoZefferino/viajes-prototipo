@@ -20,11 +20,11 @@ export default [
   },
   {
     id: 'w-cork-paul-shandon-santa-maria',
-    nombre: 'A Shandon, el barrio de las campanas',
+    nombre: 'Shandon, el barrio de las campanas',
     wiki: 'Church of St Anne, Shandon',
     anclas: ['osm:w31312144@0.206', 'osm:w5364457@0.5', 'osm:w127658897@0.5', 'osm:w129111146@0.474', 'osm:w9447595@0', 'osm:w108948450@0.654'],
     desde: 'Paul Street', hasta: 'Catedral de Santa María y Santa Ana',
-    desc: 'Entre Paul Street y la catedral de Santa María y Santa Ana: la galería Crawford, el cruce del río Lee y la subida a Shandon, con la iglesia de Santa Ana.',
+    desc: 'Entre Paul Street y la catedral de Santa María y Santa Ana: la galería Crawford, el cruce del río Lee y el barrio de Shandon, con la iglesia de Santa Ana.',
     tip: 'La torre del reloj de Santa Ana guarda las campanas de Shandon.',
     nombra: ['osm:w31312144@0.206', 'b:wd-Q5182821', 'b:wd-Q3314766', 'b:wd-Q2942485'],
     hechos: [

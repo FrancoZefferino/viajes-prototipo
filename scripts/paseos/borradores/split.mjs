@@ -10,7 +10,7 @@ export default [
     wiki: 'Diocletian\'s Palace',
     anclas: ['osm:w119932025@0.524', 'osm:w29704912@0.86', 'osm:w620147478@0.494', 'osm:w142921077@0.555', 'osm:w120705307@1'],
     desde: 'Puerta de Oro', hasta: 'Subida a Marjan',
-    desc: 'Entre la Puerta de Oro y las escaleras que suben a Marjan: el Peristilo, la catedral de San Duje, la costanera y la plaza de la República, camino al barrio alto.',
+    desc: 'Entre la Puerta de Oro y las escaleras que suben a Marjan: el Peristilo, la catedral de San Duje, la costanera y la plaza de la República.',
     tip: 'La catedral se levantó como mausoleo del emperador Diocleciano, hacia el año 305: es una mezcla muy bella de templo romano e iglesia.',
     nombra: ['osm:n327191536', 'osm:w29704912@0.86', 'b:wd-Q1268475', 'osm:w620147478@0.494', 'osm:w142921077@0.555', 'b:wd-Q322287'],
     hechos: [
@@ -21,7 +21,7 @@ export default [
   },
   {
     id: 'w-split-veli-varos-galeria-mestrovic',
-    nombre: 'Hasta la galería Meštrović junto al mar',
+    nombre: 'De la iglesia de San Francisco a la galería Meštrović, junto al mar',
     wiki: 'Ivan Meštrović Gallery',
     anclas: ['osm:w1307077661@0.851', 'osm:w29883245@0', 'osm:w1182054199@0.888', 'osm:w1182054199@0.566'],
     desde: 'Iglesia de San Francisco', hasta: 'Galería Meštrović',

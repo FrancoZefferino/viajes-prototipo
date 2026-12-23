@@ -25,7 +25,7 @@ export default [
     wiki: 'Ledaal',
     anclas: ['osm:w1221212046@0.144', 'osm:w879055829@0.052', 'osm:w40824580@0.779'],
     desde: 'Catedral de Stavanger', hasta: 'Ledaal',
-    desc: 'Entre la catedral y la casona de Ledaal, bordeando el lago Breiavatnet, pasando por el teatro y hacia Eiganes, el barrio de casas señoriales y jardines.',
+    desc: 'Entre la catedral y la casona de Ledaal, bordeando el lago Breiavatnet: el teatro y Eiganes, el barrio de casas señoriales y jardines.',
     tip: 'La catedral, románica de hacia 1125 con agregados góticos, es la catedral medieval mejor conservada de Noruega.',
     nombra: ['b:wd-Q124504', 'b:wd-Q4582474'],
     hechos: [

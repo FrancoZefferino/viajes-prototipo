@@ -24,7 +24,7 @@ export default [
     wiki: 'Hlavné námestie (Bratislava)',
     anclas: ['osm:w1225226111@0.25', 'osm:w4061687@0.206', 'osm:w77029453@0.872', 'osm:w4418680@0.224'],
     desde: 'Plaza mayor', hasta: 'Iglesia Azul',
-    desc: 'Entre la plaza mayor y la Iglesia Azul: el Palacio del Primado, sede del alcalde, y la calle Laurinská, hasta llegar a la iglesia modernista de Santa Isabel.',
+    desc: 'Entre la plaza mayor y la Iglesia Azul: el Palacio del Primado, sede del alcalde, la calle Laurinská y la iglesia modernista de Santa Isabel.',
     tip: 'La Iglesia Azul, de Santa Isabel, es una bella iglesia de estilo modernista terminada en 1913.',
     nombra: ['b:wd-Q949192', 'osm:w4061687@0.206', 'osm:w77029453@0.872', 'b:wd-Q579043'],
     hechos: [

@@ -25,7 +25,7 @@ export default [
     wiki: 'Church of St. Michael the Archangel, Kaunas',
     anclas: ['osm:w898482851@0.711', 'osm:w898482853@1', 'osm:w1023067139@0.865', 'osm:w954503419@0.579'],
     desde: 'Calle Vilniaus', hasta: 'San Miguel Arcángel',
-    desc: 'Entre la calle Vilniaus y la iglesia de San Miguel Arcángel: toda la Laisvės alėja, la gran peatonal de Kaunas, con la cúpula de la iglesia al final de la vista.',
+    desc: 'Entre la calle Vilniaus y la iglesia de San Miguel Arcángel: toda la Laisvės alėja, la gran peatonal de Kaunas, con la cúpula de la iglesia en uno de sus extremos.',
     tip: 'La iglesia de San Miguel, de estilo neobizantino, se inauguró en 1895 y remata la perspectiva de la Laisvės alėja.',
     nombra: ['osm:w898482851@0.711', 'osm:w898482853@1', 'b:wd-Q3325'],
     hechos: [

@@ -24,7 +24,7 @@ export default [
     wiki: 'Stockholm City Hall',
     anclas: ['osm:w680061606@0.951', 'osm:w8048909@0.898', 'osm:w332635708@0.166'],
     desde: 'Ayuntamiento de Estocolmo', hasta: 'Plaza Stortorget',
-    desc: 'Entre el Ayuntamiento y la plaza Stortorget: los puentes hasta la isla de Riddarholmen, su iglesia medieval y las calles de Gamla Stan.',
+    desc: 'Entre el Ayuntamiento y la plaza Stortorget: los puentes, la isla de Riddarholmen con su iglesia medieval y las calles de Gamla Stan.',
     tip: 'La iglesia de Riddarholmen, medieval y muy bien conservada, guarda las tumbas de muchos reyes suecos; hoy funciona como museo.',
     nombra: ['b:wd-Q648483', 'b:wd-Q657118', 'osm:w332635708@0.166'],
     hechos: [

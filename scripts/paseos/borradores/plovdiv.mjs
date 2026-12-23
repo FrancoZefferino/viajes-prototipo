@@ -10,7 +10,7 @@ export default [
     wiki: 'Stadium of Philippopolis',
     anclas: ['osm:w157613729@0.474', 'osm:w426847986@0.706', 'osm:w426847986@0.357', 'osm:w1009092108@0.582'],
     desde: 'Jardín del Zar Simeón', hasta: 'Mezquita Dzhumaya',
-    desc: 'Por la calle peatonal Knyaz Aleksandar I, la principal de la ciudad, desde el jardín del Zar Simeón hasta la mezquita Dzhumaya: el odeón romano cerca del arranque y, al final, el estadio romano bajo la calle.',
+    desc: 'Por la calle peatonal Knyaz Aleksandar I, la principal de la ciudad, entre el jardín del Zar Simeón y la mezquita Dzhumaya: el odeón romano y el estadio romano bajo la calle.',
     tip: 'El estadio romano está literalmente debajo de las calles del centro: asomate junto a la mezquita para ver una parte de las gradas.',
     nombra: ['b:wd-Q26046109', 'b:wd-Q7205170', 'b:wd-Q3409197'],
     hechos: [
@@ -25,8 +25,8 @@ export default [
     wiki: 'Roman theatre of Philippopolis',
     anclas: ['osm:w426847986@0.357', 'osm:w1009092108@0.582', 'osm:w405025432@0.096', 'osm:w74868474@0.5', 'osm:w205490967@0.892', 'osm:w204968695@0.392', 'osm:w35952001@1'],
     desde: 'Calle Knyaz Aleksandar I', hasta: 'Nebet Tepe',
-    desc: 'De la peatonal Knyaz Aleksandar I y la mezquita Dzhumaya, cuesta arriba por el casco antiguo, entre calles empedradas y casas del Renacimiento búlgaro: el teatro romano, Constantino y Elena y el Museo Etnográfico, hasta Nebet Tepe.',
-    tip: 'El teatro romano, parcialmente restaurado y con vista a la ciudad, todavía se usa para conciertos: asomate antes de seguir hacia Nebet Tepe.',
+    desc: 'Entre la peatonal Knyaz Aleksandar I, junto a la mezquita Dzhumaya, y Nebet Tepe, por el casco antiguo, de calles empedradas y casas del Renacimiento búlgaro: el teatro romano, Constantino y Elena y el Museo Etnográfico.',
+    tip: 'El teatro romano, parcialmente restaurado y con vista a la ciudad, todavía se usa para conciertos: vale la pena asomarse.',
     nombra: ['b:wd-Q3409197', 'b:wd-Q1363208', 'b:wd-Q5117391', 'b:wd-Q876619', 'b:wd-Q12288006'],
     hechos: [
       { dato: 'El teatro romano, con vista a la ciudad, está parcialmente restaurado y todavía se usa para conciertos', fuente: 'wikivoyage:en:Plovdiv' },

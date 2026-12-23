@@ -25,7 +25,7 @@ export default [
     wiki: 'Den Gamle By',
     anclas: ['osm:w496203690@0', 'osm:w1283250929@0', 'osm:w34028284@0.843'],
     desde: 'Catedral de Aarhus', hasta: 'Den Gamle By',
-    desc: 'Entre la catedral y Den Gamle By: la plaza Store Torv, Lille Torv, la iglesia Vor Frue con su cripta de piedra y, al final, el pueblo museo de casas antiguas.',
+    desc: 'Entre la catedral y Den Gamle By: la plaza Store Torv, Lille Torv, la iglesia Vor Frue con su cripta de piedra y el pueblo museo de casas antiguas.',
     tip: 'Debajo de la iglesia Vor Frue hay una cripta de hacia 1060, una de las iglesias de piedra más antiguas de Escandinavia.',
     nombra: ['b:wd-Q491260', 'osm:w496203690@0', 'osm:w1283250929@0', 'osm:w1009083733', 'b:wd-Q1186756'],
     hechos: [

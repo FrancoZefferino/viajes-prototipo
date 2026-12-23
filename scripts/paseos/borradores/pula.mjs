@@ -10,7 +10,7 @@ export default [
     wiki: 'Pula Arena',
     anclas: ['osm:w983710974@0.644', 'osm:w1522579656@0.896', 'osm:w251904201@0', 'osm:w119102937@0.427'],
     desde: 'Anfiteatro de Pula', hasta: 'Foro',
-    desc: 'Entre el anfiteatro y el Foro: la Puerta Gémina, el Arco de los Sergios y la calle Sergijevaca hasta la antigua plaza romana, hoy centro del casco antiguo.',
+    desc: 'Entre el anfiteatro y el Foro: la Puerta Gémina, el Arco de los Sergios, la calle Sergijevaca y la antigua plaza romana, hoy centro del casco antiguo.',
     tip: 'En el Foro, sobre el antiguo foro romano, siguen en pie el Templo de Augusto, del siglo I, y el ayuntamiento.',
     nombra: ['b:wd-Q474998', 'b:wd-Q12630293', 'b:wd-Q952381', 'osm:w251904201@0', 'osm:w119102937@0.427'],
     hechos: [

@@ -10,7 +10,7 @@ export default [
     wiki: 'Viking Ship Museum (Roskilde)',
     anclas: ['osm:w375515576@0.202', 'osm:w318933735@0.092', 'osm:w1487360161@0.296'],
     desde: 'Catedral de Roskilde', hasta: 'Museo de barcos vikingos',
-    desc: 'Entre la catedral de Roskilde y el museo de barcos vikingos, junto al fiordo: se cruza Byparken, el parque de la ciudad, hasta el puerto con las réplicas vikingas.',
+    desc: 'Entre la catedral de Roskilde y el museo de barcos vikingos, junto al fiordo: Byparken, el parque de la ciudad, y el puerto con las réplicas vikingas.',
     tip: 'La catedral, Patrimonio de la Humanidad, es donde se entierra a los reyes y reinas de Dinamarca; muchos descansan en sus capillas reales.',
     nombra: ['b:wd-Q209705', 'b:wd-Q1458032'],
     hechos: [

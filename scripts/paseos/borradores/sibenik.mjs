@@ -10,7 +10,7 @@ export default [
     wiki: 'Šibenik Cathedral',
     anclas: ['osm:w167304345@0.5', 'osm:w421395741@0.5', 'osm:w448513877@0.931', 'b:wd-Q48743664'],
     desde: 'Poljana', hasta: 'Playa de Banj',
-    desc: 'Entre la plaza Poljana y la playa de Banj: la calle Zagrebačka, el casco antiguo, la catedral de Santiago y la ribera del mar camino a la playa.',
+    desc: 'Entre la plaza Poljana y la playa de Banj: la calle Zagrebačka, el casco antiguo, la catedral de Santiago y la ribera del mar.',
     tip: 'La catedral de Santiago, en la lista de la UNESCO, empezó a construirse en 1431 y no se terminó hasta 1536.',
     nombra: ['osm:w167304345@0.5', 'osm:w421395741@0.5', 'b:wd-Q391973', 'b:wd-Q48743664'],
     hechos: [

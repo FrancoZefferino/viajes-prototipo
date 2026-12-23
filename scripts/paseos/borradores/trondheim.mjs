@@ -10,7 +10,7 @@ export default [
     wiki: 'Nidaros Cathedral',
     anclas: ['osm:w249388667@0.701', 'osm:w5079679@0', 'osm:w4973787@0', 'osm:w5105781@0.775', 'osm:w302507420@0.256'],
     desde: 'Stiftsgården', hasta: 'Bakklandet',
-    desc: 'Entre Stiftsgården y Bakklandet: la plaza Torvet, Munkegata hasta la catedral gótica de Nidaros, el puente viejo Gamle Bybro y las casas de madera del barrio.',
+    desc: 'Entre Stiftsgården y Bakklandet: la plaza Torvet, Munkegata, la catedral gótica de Nidaros, el puente viejo Gamle Bybro y las casas de madera del barrio.',
     tip: 'Según la leyenda, la catedral de Nidaros se levantó sobre la tumba de san Olaf; es la única gran catedral gótica de Noruega.',
     nombra: ['b:wd-Q1536981', 'osm:w5079679@0', 'b:wd-Q215023', 'b:wd-Q2018531', 'b:wd-Q4849480'],
     hechos: [
@@ -25,7 +25,7 @@ export default [
     wiki: 'Rockheim',
     anclas: ['osm:w5079679@0', 'osm:w249388667@0.701', 'osm:w965614944@0.688'],
     desde: 'Plaza Torvet', hasta: 'Rockheim',
-    desc: 'Entre la plaza Torvet y el museo Rockheim, en los muelles de Brattøra: Stiftsgården, las calles del centro y el paso sobre las vías hacia la orilla del fiordo.',
+    desc: 'Entre la plaza Torvet y el museo Rockheim, en los muelles de Brattøra: Stiftsgården, las calles del centro, el paso sobre las vías y la orilla del fiordo.',
     tip: 'Rockheim recorre la historia de la música moderna de Noruega con muchas instalaciones interactivas y tiene un café panorámico.',
     nombra: ['osm:w5079679@0', 'b:wd-Q1536981', 'b:wd-Q15689742'],
     hechos: [

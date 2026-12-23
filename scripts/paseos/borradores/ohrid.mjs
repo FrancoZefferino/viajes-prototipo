@@ -10,7 +10,7 @@ export default [
     wiki: 'Church of St. John at Kaneo',
     anclas: ['osm:w298145777@0', 'b:wd-Q164743', 'b:wd-Q164664'],
     desde: 'Calle Car Samoil', hasta: 'San Juan Kaneo',
-    desc: 'Por la calle Car Samoil, entre las casas tradicionales, hasta la catedral de Santa Sofía y de ahí junto al lago hasta la iglesia de San Juan Kaneo, sobre el agua.',
+    desc: 'Entre la calle Car Samoil, con sus casas tradicionales, y la iglesia de San Juan Kaneo, sobre el agua: la catedral de Santa Sofía y la orilla del lago.',
     tip: 'La calle Car Samoil e Ilindenska son las mejores para mirar la arquitectura tradicional, como las casas Robevci y Uranija.',
     nombra: ['b:wd-Q3406442', 'b:wd-Q164743', 'b:wd-Q164664'],
     hechos: [
@@ -25,7 +25,7 @@ export default [
     wiki: 'Samuel\'s Fortress, Ohrid',
     anclas: ['b:wd-Q164743', 'b:wd-Q1260648', 'b:wd-Q1283801'],
     desde: 'Santa Sofía', hasta: 'Fortaleza de Samuel',
-    desc: 'Desde la catedral de Santa Sofía cuesta arriba por la iglesia de la Virgen Perivlepta y junto al teatro antiguo hasta la fortaleza del zar Samuel, que corona la ciudad y mira el lago y las montañas.',
+    desc: 'Entre la catedral de Santa Sofía y la fortaleza del zar Samuel, que corona la ciudad y mira el lago y las montañas: la iglesia de la Virgen Perivlepta y el teatro antiguo.',
     tip: 'El teatro antiguo, hecho hacia el 200 antes de Cristo, es el único helenístico que queda en el país y se usa en el festival de verano.',
     nombra: ['b:wd-Q164743', 'b:wd-Q1260648', 'b:wd-Q3180446', 'b:wd-Q1283801'],
     hechos: [

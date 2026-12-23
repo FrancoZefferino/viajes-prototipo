@@ -10,7 +10,7 @@ export default [
     wiki: 'Eger Castle',
     anclas: ['osm:w19846881@0.112', 'osm:w322817262@0.783', 'osm:w157865861@0.179', 'osm:w322817259@0.934', 'osm:w973340357@0'],
     desde: 'Basílica de Eger', hasta: 'Castillo de Eger',
-    desc: 'Entre la basílica y el castillo de Eger: el Liceo barroco frente a la catedral, la plaza Dobó con la iglesia minorita y el minarete otomano, camino de la fortaleza.',
+    desc: 'Entre la basílica y el castillo de Eger: el Liceo barroco frente a la catedral, la plaza Dobó con la iglesia minorita, el minarete otomano y la fortaleza.',
     tip: 'El minarete de Eger, herencia de los turcos, es el más septentrional que dejaron en Europa.',
     nombra: ['b:wd-Q735805', 'osm:w157865861@0.179', 'b:wd-Q162291', 'b:wd-Q987958', 'b:wd-Q721728'],
     hechos: [

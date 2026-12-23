@@ -24,7 +24,7 @@ export default [
     wiki: 'Turku Castle',
     anclas: ['osm:w4690693@0.829', 'osm:w584251200@0.018', 'osm:w1152001231@1', 'osm:w1106876071@0.507', 'osm:w648836648@0.66'],
     desde: 'Río Aura, en el centro', hasta: 'Castillo de Turku',
-    desc: 'Entre el centro y el castillo de Turku, por la orilla del río Aura: la ribera, el Forum Marinum, con sus museos marítimos, y el gran castillo al final.',
+    desc: 'Entre el centro y el castillo de Turku, por la orilla del río Aura: la ribera, el Forum Marinum, con sus museos marítimos, y el gran castillo.',
     tip: 'El castillo de Turku es el más grande de Finlandia y empezó a construirse a fines del siglo XIII.',
     nombra: ['osm:w4690693@0.829', 'b:wd-Q3917218', 'b:wd-Q136893'],
     hechos: [

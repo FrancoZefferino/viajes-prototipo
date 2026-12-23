@@ -10,7 +10,7 @@ export default [
     wiki: 'Romanian Athenaeum',
     anclas: ['osm:w23486373@0.668', 'osm:w23489644@0.093', 'osm:w50584793@0.682', 'osm:w1561134312@0.625'],
     desde: 'Curtea Veche', hasta: 'Ateneo Rumano',
-    desc: 'Entre Curtea Veche y el Ateneo Rumano: las calles de Lipscani, la iglesia Stavropoleos y la Calea Victoriei, hasta la sala de conciertos del Ateneo.',
+    desc: 'Entre Curtea Veche y el Ateneo Rumano: las calles de Lipscani, la iglesia Stavropoleos, la Calea Victoriei y la sala de conciertos del Ateneo.',
     tip: 'El barrio viejo es parte del corazón histórico que Ceaușescu no llegó a demoler.',
     nombra: ['b:wd-Q1855757', 'osm:w23489644@0.093', 'b:wd-Q755457'],
     hechos: [
@@ -24,7 +24,7 @@ export default [
     wiki: 'Romanian Patriarchal Cathedral',
     anclas: ['osm:w1520124749@0.635', 'osm:w665340809@0.458', 'osm:w906676182@0.5'],
     desde: 'Plaza Unirii', hasta: 'Plaza de la Constitución',
-    desc: 'Entre la plaza Unirii y la plaza de la Constitución, pasando por la colina de la catedral patriarcal, con el enorme Palacio del Parlamento como final a la vista.',
+    desc: 'Entre la plaza Unirii y la plaza de la Constitución: la colina de la catedral patriarcal y el enorme Palacio del Parlamento, a la vista.',
     tip: 'El Palacio del Parlamento, empezado en los años 80 por orden de Ceaușescu, es uno de los edificios más grandes del mundo.',
     nombra: ['b:wd-Q1514860', 'osm:w219710325'],
     hechos: [

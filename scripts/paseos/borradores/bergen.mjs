@@ -25,7 +25,7 @@ export default [
     wiki: 'St John\'s Church, Bergen',
     anclas: ['osm:w482668893@1', 'osm:w4192210@1', 'osm:w391264726@0.51', 'osm:w165510867@0.904'],
     desde: 'Ole Bulls plass', hasta: 'Parque de Nygård',
-    desc: 'Entre Ole Bulls plass y el parque de Nygård, subiendo a la colina de la universidad: los museos KODE, la iglesia de San Juan, con su vista, y el parque de estilo inglés.',
+    desc: 'Entre Ole Bulls plass y el parque de Nygård, por la colina de la universidad: los museos KODE, la iglesia de San Juan, con su vista, y el parque de estilo inglés.',
     tip: 'La iglesia de San Juan domina Nygårdshøyden, la colina de la universidad, y ofrece una linda vista del centro; KODE tiene obras de Munch.',
     nombra: ['osm:w482668893@1', 'b:wd-Q12715958', 'b:wd-Q1778619', 'osm:w165510867@0.904'],
     hechos: [

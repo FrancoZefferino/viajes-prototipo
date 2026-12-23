@@ -10,7 +10,7 @@ export default [
     wiki: 'Tsarevets (fortress)',
     anclas: ['osm:w157764321@0.1', 'osm:w157764321@0.9', 'osm:w1530610049@0.2', 'osm:w186968386@0.5', 'osm:w288796901@0.5', 'osm:w255330762@0.5'],
     desde: 'Samovodska Charshiya', hasta: 'Plaza Tsar Asen I',
-    desc: 'Desde la Samovodska Charshiya, la calle empedrada de los artesanos, por el casco antiguo que se arma sobre las curvas del río Yantra, hasta la plaza Tsar Asen I, camino a la fortaleza de Tsarevets.',
+    desc: 'Entre la Samovodska Charshiya, la calle empedrada de los artesanos, y la plaza Tsar Asen I, por el casco antiguo que se arma sobre las curvas del río Yantra.',
     tip: 'La Samovodska Charshiya, restaurada en los años 80, tiene talleres de cerámica, talla en madera y otros oficios: dejate un rato para mirar.',
     nombra: ['osm:n2608854515'],
     hechos: [

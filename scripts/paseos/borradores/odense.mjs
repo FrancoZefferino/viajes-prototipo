@@ -25,7 +25,7 @@ export default [
     wiki: 'King\'s Garden (Odense)',
     anclas: ['osm:w144913939@0.652', 'osm:w54475954@0.452', 'osm:w1283761785@0.572', 'osm:w289290601@0.471'],
     desde: 'Kongens Have', hasta: 'Brandts',
-    desc: 'Entre Kongens Have y Brandts, por el centro de Odense: el palacio, el teatro, el ayuntamiento y la peatonal Vestergade hasta el centro cultural y artístico.',
+    desc: 'Entre Kongens Have y Brandts, por el centro de Odense: el palacio, el teatro, el ayuntamiento, la peatonal Vestergade y el centro cultural y artístico.',
     tip: 'Brandts, en una antigua fábrica textil, es el centro de arte y cultura de Odense.',
     nombra: ['b:wd-Q10547585', 'b:wd-osmr2068313', 'b:wd-Q4568447', 'b:wd-Q11885103', 'b:wd-Q12323135'],
     hechos: [

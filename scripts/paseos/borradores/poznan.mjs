@@ -24,7 +24,7 @@ export default [
     wiki: 'Ostrów Tumski, Poznań',
     anclas: ['osm:w602205389@0.304', 'osm:w380843636@0.673', 'osm:w28672444@0.551', 'osm:w847785633@0.581'],
     desde: 'Plaza del Mercado Viejo', hasta: 'Catedral de Poznań',
-    desc: 'Entre la plaza del Mercado Viejo y la catedral, del otro lado del río Warta: por Wielka y Chwaliszewo hasta la isla de Ostrów Tumski, donde nació la ciudad.',
+    desc: 'Entre la plaza del Mercado Viejo y la catedral, del otro lado del río Warta: Wielka, Chwaliszewo y la isla de Ostrów Tumski, donde nació la ciudad.',
     tip: 'Poznań nació como un poblado fortificado en la isla de Ostrów Tumski, donde se levantó la primera catedral de Polonia.',
     nombra: ['b:wd-Q179523', 'osm:w380843636@0.673', 'osm:w28672444@0.551', 'b:wd-Q7107952', 'b:wd-Q2064095'],
     hechos: [
