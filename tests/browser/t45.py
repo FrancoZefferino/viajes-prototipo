@@ -104,7 +104,9 @@ with sync_playwright() as p:
             if W == 390: pg.screenshot(path='/tmp/h8/v5815_inicio_sin_viaje_390.png')
             pg.context.close()
 
-    # ---------- C. Inicio con viaje: la tarjeta «¿Cómo querés planificar tu itinerario?» con dos botones (v58.15; en la v58.2 estaban dentro del recuadro del viaje) ----------
+    # ---------- C. Inicio con viaje: «¿Cómo querés armar tu viaje?» con dos botones (v58.15; en la v58.2 estaban dentro del recuadro del viaje) ----------
+    # v58.48 (dibujo de Franco del 23/12/2026): el bloque se llamaba «¿Cómo querés planificar tu itinerario?», iba dentro de una tarjeta y pintaba el inteligente de lila y el manual de verde.
+    # Ahora no tiene recuadro, el inteligente va en verde lleno y el manual en blanco con borde verde (el violeta quedó solo para «Generar itinerario»). El detalle está en t65.py.
     @sec('C · inicio con viaje')
     def _():
         for W in (390, 360, 1280):
@@ -114,7 +116,7 @@ with sync_playwright() as p:
             chk('Tu viaje a Madrid' in t and '11' in t and '17 ene' in t.lower() and '7 días' in t, f'{W} · C: «Tu viaje a Madrid», fechas y 7 días', t)
             chk(pg.evaluate("document.querySelector('.hero [data-go]') === null && document.querySelector('.hero .herocap') === null"), f'{W} · C: el recuadro del viaje ya no lleva botones ni leyendas adentro')
             sm = pg.query_selector('#howplan [data-go=smart]'); ma = pg.query_selector('#howplan [data-go=manual]')
-            chk(sm is not None and ma is not None, f'{W} · C: la tarjeta «¿Cómo querés planificar tu itinerario?» tiene los dos botones')
+            chk(sm is not None and ma is not None, f'{W} · C: «¿Cómo querés armar tu viaje?» tiene los dos botones')
             if not (sm and ma): pg.context.close(); continue
             chk(sm.query_selector('b').inner_text().strip() == 'Generar itinerario inteligente' and ma.query_selector('b').inner_text().strip() == 'Crear itinerario manualmente', f'{W} · C: textos de los botones', (sm.inner_text(), ma.inner_text()))
             order = pg.evaluate("""(() => [...document.querySelectorAll('#howplan [data-go]')].map(e => e.dataset.go))()""")
@@ -122,10 +124,10 @@ with sync_playwright() as p:
             rs, rm = sm.bounding_box(), ma.bounding_box()
             chk(abs(rs['x'] - rm['x']) < 2 and abs(rs['width'] - rm['width']) < 2 and rs['y'] < rm['y'], f'{W} · C: mismo ancho, uno debajo del otro', (rs, rm))
             cs = sm.evaluate('e => getComputedStyle(e).backgroundColor'); cm = ma.evaluate('e => getComputedStyle(e).backgroundColor')
-            chk(cs == 'rgb(241, 238, 253)' and cm == 'rgb(15, 118, 110)', f'{W} · C: lila para la inteligente y verde para la manual', (cs, cm))
+            chk(cs == 'rgb(15, 118, 110)' and cm == 'rgb(255, 255, 255)', f'{W} · C: verde lleno para la inteligente y blanco (con borde verde) para la manual', (cs, cm))
             chk(pg.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1"), f'{W} · C: sin desborde horizontal')
             rc = pg.query_selector('#howplan').bounding_box()
-            chk(rm['y'] + rm['height'] <= rc['y'] + rc['height'] + 1 and rs['x'] >= rc['x'] and rs['x'] + rs['width'] <= rc['x'] + rc['width'] + 1, f'{W} · C: los botones quedan dentro de la tarjeta')
+            chk(rm['y'] + rm['height'] <= rc['y'] + rc['height'] + 1 and rs['x'] >= rc['x'] and rs['x'] + rs['width'] <= rc['x'] + rc['width'] + 1, f'{W} · C: los botones quedan dentro de su bloque (ya sin recuadro)')
             chk(not errs, f'{W} · C: sin errores en la consola', errs[:2])
             if W == 390: pg.screenshot(path='/tmp/h8/v5815_inicio_con_viaje_390.png')
             pg.context.close()
@@ -161,7 +163,7 @@ with sync_playwright() as p:
         chk(not pg.evaluate("document.querySelector('#modal').classList.contains('open')"), 'D: y no se abre ninguna ventana (ni preferencias ni «Crear mi itinerario»)')
         act = pg.evaluate("document.querySelector('.bnav button.active').dataset.tab")
         chk(act == 'home', 'D: y queda en Inicio, con los dos caminos para planificar (v58.15: ya no salta al mapa)', act)
-        chk(pg.evaluate("document.querySelectorAll('#howplan [data-go]').length") == 2, 'D: …los dos botones de «¿Cómo querés planificar tu itinerario?»')
+        chk(pg.evaluate("document.querySelectorAll('#howplan [data-go]').length") == 2, 'D: …los dos botones de «¿Cómo querés armar tu viaje?»')
         chk(not s.get('prefsDone'), 'D: sin preguntar preferencias')
         pg.context.close()
         # «Generar itinerario inteligente» sin viaje (desde la tarjeta lila de Perfil): pide destino y fechas y después las preferencias
