@@ -32,6 +32,13 @@ def cambiar(txt, id_, campo, valor):
     return nuevo
 CAMBIADO = cambiar(cambiar(cambiar(ORIGINAL, 'r-coliseo', 'name', NOMBRE), 'r-coliseo', 'desc', DESC), 'r-coliseo', 'tip', TIP)
 CAMBIADO = cambiar(CAMBIADO, 'r-pompeya', 'label', ACCESO)
+# v58.39: ya no queda ningún paseo escrito a mano. Para que la revisión de caminatas tenga alguna ruta que pedir, se sirve Londres con su primer paseo sin el recorrido guardado.
+def sin_traza(txt):
+    ini = txt.index('=', txt.index(']=') + 1) + 1
+    d = json.loads(txt[ini:].rstrip().rstrip(';'))
+    assert d['walks'][0].pop('traza'), 'el primer paseo de Londres tiene que traer su recorrido guardado'
+    return txt[:ini] + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';\n'
+LONDRES_SIN_TRAZA = sin_traza(open(glob.glob(REPO + '/docs/ciudades/londres.*.js')[0], encoding='utf-8').read())
 
 # Un estilo de mapa «sucio»: la atribución de su fuente trae HTML con DOS atributos peligrosos seguidos (onload y onerror): el MapLibre 5.6.0 (hasta la v58.32) limpiaba el primero y se
 # saltaba el segundo (GHSA-jrc7-96c5-q579, la falla CL-02 de la auditoría), así que el onerror se ejecutaría. Una capa usa esa fuente, de modo que MapLibre la da por «en uso» y su
@@ -296,6 +303,7 @@ with sync_playwright() as p:
             pedidos = []
             def contar(r): pedidos.append(r.request.url); r.abort()
             pg.route('**/routing.openstreetmap.de/**', contar); pg.route('**/*.supabase.co/**', contar)   # (las que registra mk() las pisan estas, que además cuentan)
+            pg.route('**/ciudades/londres.*.js', lambda r: r.fulfill(status=200, content_type='text/javascript', body=LONDRES_SIN_TRAZA))
             setup(pg, 'roma')
             pg.evaluate("caches.open('et:/:map-v1').then(c => c.put('/falso.pbf', new Response('x')))")   # algo «guardado para usar sin conexión» que ?nosw borraría
             pedidos.clear()
@@ -352,7 +360,7 @@ with sync_playwright() as p:
         def _():
             for como in ('cancelar', 'esc', 'afuera', 'aceptar'):
                 nom = f'{tag} · ?revisar ({COMO[como]})'
-                # v58.22: el enlace revisaba Roma, pero sus paseos ya traen el recorrido guardado y la revisión no los pide (v58.21); se usa Londres, que sigue con paseos escritos a mano
+                # v58.22: el enlace revisaba Roma, pero sus paseos ya traen el recorrido guardado y la revisión no los pide (v58.21); se usa Londres, que se sirve con un paseo sin recorrido (v58.39)
                 pg, errs, pedidos = con_enlace('?revisar=londres&zz=1')
                 hay = cartel(pg)
                 chk(hay, f'{nom}: aparece un cuadro que pregunta antes de hacer nada')

@@ -2,9 +2,8 @@
 // Múnich — lugares, excursiones y caminatas. Horarios, cierres y precios APROXIMADOS (en €): verificar antes de lanzar.
 // ids con prefijo "mu-".
 // =====================================================================
-import { kinds, walk, ALL } from './make.js';
+import { kinds, ALL } from './make.js';
 const { mon, mus, par, shop, eat, exc } = kinds('mu-');
-const w = walk('mu-');
 
 export const PLACES = [
   // ---------------- MONUMENTOS ----------------
@@ -112,25 +111,4 @@ export const PLACES = [
     { access: { min: 90, label: 'tren' } }),
 ];
 
-export const WALKS = [
-  w('altstadt', 'Casco antiguo: del Karlstor al Hofbräuhaus', 'Altstadt_(Munich)', 1.6, 45,
-    'Por la calle peatonal hasta la Frauenkirche, la Marienplatz, el Viktualienmarkt y el Hofbräuhaus.',
-    'Calculala para estar en la Marienplatz a las 11 o las 12, con el Glockenspiel.',
-    [[48.1390, 11.5655], [48.1385, 11.5690], [48.1386, 11.5733], [48.1374, 11.5755], [48.1351, 11.5762], [48.1365, 11.5785], [48.1376, 11.5797]]),
-  w('residenz', 'Odeonsplatz, la Residenz y el Hofgarten', 'Munich_Residenz', 1.2, 35,
-    'De la Marienplatz por la Theatinerstraße hasta la Odeonsplatz, el jardín y las fachadas de la Residenz.',
-    'Asomate a la iglesia de los Teatinos, amarilla por fuera y blanquísima por dentro.',
-    [[48.1374, 11.5755], [48.1395, 11.5760], [48.1425, 11.5774], [48.1430, 11.5800], [48.1405, 11.5810]]),
-  w('englischer', 'Jardín Inglés: de la ola del Eisbach a la Torre China', 'Englischer_Garten', 1.4, 40,
-    'Desde los surfistas del Eisbach por el parque y el Monopteros hasta el biergarten de la Torre China.',
-    'Subí a la colina del Monopteros para ver las torres de la ciudad.',
-    [[48.1435, 11.5875], [48.1450, 11.5880], [48.1470, 11.5885], [48.1500, 11.5905], [48.1525, 11.5925]]),
-  w('kunstareal', 'Barrio de los museos: Königsplatz y las Pinacotecas', 'Kunstareal', 1.1, 30,
-    'Del Lenbachhaus a la Königsplatz con sus templos griegos y, de ahí, a las Pinacotecas.',
-    'Los domingos varios museos cuestan 1 €.',
-    [[48.1468, 11.5637], [48.1455, 11.5655], [48.1460, 11.5680], [48.1472, 11.5700], [48.1471, 11.5721]]),
-  w('isar', 'Junto al Isar hasta el Deutsches Museum', 'Isar', 1.3, 35,
-    'Desde el Maximilianeum por las orillas del río hasta la isla del Deutsches Museum.',
-    'En verano la gente se baña en el río más al sur.',
-    [[48.1365, 11.5850], [48.1340, 11.5860], [48.1320, 11.5850], [48.1280, 11.5800]]),
-];
+// Los 5 paseos a pie (w-mu-altstadt … w-mu-isar) son generados desde la v58.38: src/data/paseos/munich.js

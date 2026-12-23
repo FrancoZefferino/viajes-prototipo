@@ -2,9 +2,8 @@
 // Viena — lugares, excursiones y caminatas. Horarios, cierres y precios APROXIMADOS (en €): verificar antes de lanzar.
 // ids con prefijo "vi-".
 // =====================================================================
-import { kinds, walk, ALL } from './make.js';
+import { kinds, ALL } from './make.js';
 const { mon, mus, par, shop, eat, exc } = kinds('vi-');
-const w = walk('vi-');
 
 export const PLACES = [
   // ---------------- MONUMENTOS ----------------
@@ -122,27 +121,4 @@ export const PLACES = [
   exc('kahlenberg', 'Bosque de Viena (Kahlenberg)', 'Kahlenberg', 48.2770, 16.3330, '09:00', '19:00', 240, 0,
     'Una colina con vista a Viena y al Danubio; la bajada por los viñedos termina en las tabernas de Nussdorf.',
     'Con el ómnibus 38A desde Heiligenstadt.', { access: { min: 45, label: 'metro U4 + ómnibus 38A' } }),
-];
-
-export const WALKS = [
-  w('ring', 'Ringstrasse: de la Ópera al Ayuntamiento', 'Ringstraße', 1.8, 45,
-    'El gran bulevar que rodea el centro: la Ópera, el Hofburg, los museos, el Parlamento y el Ayuntamiento.',
-    'Si te cansás, el tranvía 1 y el 2 recorren la Ringstrasse.',
-    [[48.2028, 16.3687], [48.2035, 16.3650], [48.2045, 16.3620], [48.2065, 16.3600], [48.2081, 16.3586], [48.2108, 16.3573]]),
-  w('centro', 'Centro: de San Esteban al Hofburg', 'Graben,_Vienna', 0.9, 30,
-    'Por el Graben y el Kohlmarkt, entre confiterías imperiales y tiendas, hasta la entrada del Hofburg.',
-    'Parate en Demel a mirar la vidriera.',
-    [[48.2085, 16.3731], [48.2088, 16.3700], [48.2086, 16.3680], [48.2082, 16.3665], [48.2070, 16.3660], [48.2066, 16.3656]]),
-  w('naschmarkt', 'Karlsplatz y el Naschmarkt', 'Naschmarkt', 1.5, 40,
-    'De la Ópera a la Iglesia de San Carlos, los pabellones art nouveau de Otto Wagner y el mercado.',
-    'Mirá los edificios de Otto Wagner en la Linke Wienzeile, frente al mercado.',
-    [[48.2028, 16.3687], [48.2010, 16.3700], [48.1982, 16.3720], [48.1990, 16.3660], [48.1985, 16.3628], [48.1965, 16.3590]]),
-  w('schonbrunn', 'Jardines de Schönbrunn hasta la Glorieta', 'Schönbrunn_Palace', 1.2, 35,
-    'Del palacio por el gran parterre y la Fuente de Neptuno, subiendo hasta la Glorieta.',
-    'Arriba, el café de la Glorieta tiene una de las mejores vistas.',
-    [[48.1845, 16.3122], [48.1830, 16.3120], [48.1810, 16.3110], [48.1795, 16.3100], [48.1786, 16.3089]]),
-  w('belvedere', 'De San Carlos al Belvedere', 'Belvedere,_Vienna', 1.0, 30,
-    'De la iglesia barroca por los jardines del Belvedere hasta el palacio superior.',
-    'Entrá a los jardines por el Belvedere Inferior y subí hasta El beso.',
-    [[48.1982, 16.3720], [48.1965, 16.3755], [48.1950, 16.3780], [48.1916, 16.3809]]),
 ];

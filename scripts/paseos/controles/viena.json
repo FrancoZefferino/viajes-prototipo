@@ -1,0 +1,725 @@
+{
+ "ciudad": "viena",
+ "paseos": {
+  "w-vi-ring": {
+   "anclas": [
+    {
+     "ref": "osm:w127061651@0.436",
+     "nombre": "Opernring",
+     "lat": 48.202576,
+     "lng": 16.369288,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w133999725@0.189",
+     "nombre": "Burgring",
+     "lat": 48.204859,
+     "lng": 16.362133,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w537176980@0.554",
+     "nombre": "Dr.-Karl-Renner-Ring",
+     "lat": 48.207907,
+     "lng": 16.359902,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w625248194@0",
+     "nombre": "Rathausplatz",
+     "lat": 48.210664,
+     "lng": 16.358706,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:vi-opera",
+     "nombre": "Ópera Estatal de Viena",
+     "lat": 48.2028,
+     "lng": 16.3687,
+     "distM": 8.3
+    },
+    {
+     "ref": "b:vi-khm",
+     "nombre": "Museo de Historia del Arte",
+     "lat": 48.2038,
+     "lng": 16.3617,
+     "distM": 95.5
+    },
+    {
+     "ref": "b:vi-nhm",
+     "nombre": "Museo de Historia Natural",
+     "lat": 48.2052,
+     "lng": 16.36,
+     "distM": 84.6
+    },
+    {
+     "ref": "b:vi-parlamento",
+     "nombre": "Parlamento de Austria",
+     "lat": 48.2081,
+     "lng": 16.3586,
+     "distM": 95.3
+    },
+    {
+     "ref": "b:vi-rathauspark",
+     "nombre": "Rathauspark",
+     "lat": 48.21053,
+     "lng": 16.35962,
+     "distM": 0.7
+    },
+    {
+     "ref": "b:vi-rathaus",
+     "nombre": "Ayuntamiento de Viena",
+     "lat": 48.2108,
+     "lng": 16.3573,
+     "distM": 105.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Ringstrasse rodea el centro y se construyó donde estaban las antiguas murallas",
+     "fuente": "wikivoyage:en:Vienna/Innere Stadt"
+    },
+    {
+     "dato": "El Museo de Historia Natural es el gemelo del Museo de Historia del Arte",
+     "fuente": "wikivoyage:en:Vienna/Innere Stadt"
+    },
+    {
+     "dato": "Las líneas de tranvía 1 y 2 recorren partes de la Ringstrasse",
+     "fuente": "wikivoyage:en:Vienna"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.484,
+    "puntos": 30,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1189,
+    "anclas": [
+     {
+      "ref": "osm:w127061651@0.436",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w133999725@0.189",
+      "distM": 0.4,
+      "km": 0.65
+     },
+     {
+      "ref": "osm:w537176980@0.554",
+      "distM": 0.2,
+      "km": 1.079
+     },
+     {
+      "ref": "osm:w625248194@0",
+      "distM": 0.5,
+      "km": 1.484
+     }
+    ],
+    "sepMaxKm": 0.588,
+    "rodeo": 1.275,
+    "nombrados": [
+     {
+      "ref": "b:vi-opera",
+      "nombre": "Ópera Estatal de Viena",
+      "distM": 8.3
+     },
+     {
+      "ref": "b:vi-khm",
+      "nombre": "Museo de Historia del Arte",
+      "distM": 95.5
+     },
+     {
+      "ref": "b:vi-nhm",
+      "nombre": "Museo de Historia Natural",
+      "distM": 84.6
+     },
+     {
+      "ref": "b:vi-parlamento",
+      "nombre": "Parlamento de Austria",
+      "distM": 95.3
+     },
+     {
+      "ref": "b:vi-rathauspark",
+      "nombre": "Rathauspark",
+      "distM": 0.7
+     },
+     {
+      "ref": "b:vi-rathaus",
+      "nombre": "Ayuntamiento de Viena",
+      "distM": 105.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.019
+   },
+   "avisos": [
+    "lugar nombrado «Ayuntamiento de Viena» (b:vi-rathaus): queda a 106 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "63f9268ef57b8da6dca0eb48dd8f9ffa58b510b99258db2da30a03359f1c2dbd",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/16.369288,48.202576;16.362133,48.204859;16.359902,48.207907;16.358706,48.210664?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:46:30.809Z",
+    "distanciaM": 1512.2
+   }
+  },
+  "w-vi-centro": {
+   "anclas": [
+    {
+     "ref": "osm:w311792000@0.233",
+     "nombre": "Stephansplatz",
+     "lat": 48.208234,
+     "lng": 16.372524,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w30322134@0.057",
+     "nombre": "Graben",
+     "lat": 48.208915,
+     "lng": 16.369284,
+     "distM": 1.5
+    },
+    {
+     "ref": "osm:w4583750@0.41",
+     "nombre": "Kohlmarkt",
+     "lat": 48.208624,
+     "lng": 16.367401,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w73313456@0.94",
+     "nombre": "Michaelerplatz",
+     "lat": 48.207838,
+     "lng": 16.366289,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w260383373@0.691",
+     "nombre": "Heldenplatz",
+     "lat": 48.20641,
+     "lng": 16.363986,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:vi-esteban",
+     "nombre": "Catedral de San Esteban",
+     "lat": 48.2085,
+     "lng": 16.3731,
+     "distM": 52.4
+    },
+    {
+     "ref": "b:wd-Q688614",
+     "nombre": "Pestsäule",
+     "lat": 48.20872,
+     "lng": 16.36981,
+     "distM": 9.1
+    },
+    {
+     "ref": "b:vi-demel",
+     "nombre": "Demel",
+     "lat": 48.2086,
+     "lng": 16.3672,
+     "distM": 9.3
+    },
+    {
+     "ref": "b:vi-hofburg",
+     "nombre": "Hofburg (Apartamentos imperiales y Museo Sisi)",
+     "lat": 48.2066,
+     "lng": 16.3656,
+     "distM": 64.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Graben es una concurrida calle comercial peatonal, con la columna de la peste",
+     "fuente": "wikivoyage:en:Vienna/Innere Stadt"
+    },
+    {
+     "dato": "Demel es uno de los cafés históricos de la época imperial, en el Kohlmarkt",
+     "fuente": "wikivoyage:en:Vienna/Innere Stadt"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.875,
+    "puntos": 12,
+    "resumen": 9,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 664,
+    "anclas": [
+     {
+      "ref": "osm:w311792000@0.233",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w30322134@0.057",
+      "distM": 1.5,
+      "km": 0.297
+     },
+     {
+      "ref": "osm:w4583750@0.41",
+      "distM": 0.1,
+      "km": 0.498
+     },
+     {
+      "ref": "osm:w73313456@0.94",
+      "distM": 0.6,
+      "km": 0.64
+     },
+     {
+      "ref": "osm:w260383373@0.691",
+      "distM": 0.3,
+      "km": 0.875
+     }
+    ],
+    "sepMaxKm": 0.252,
+    "rodeo": 1.337,
+    "nombrados": [
+     {
+      "ref": "b:vi-esteban",
+      "nombre": "Catedral de San Esteban",
+      "distM": 52.4
+     },
+     {
+      "ref": "b:wd-Q688614",
+      "nombre": "Pestsäule",
+      "distM": 9.1
+     },
+     {
+      "ref": "b:vi-demel",
+      "nombre": "Demel",
+      "distM": 9.3
+     },
+     {
+      "ref": "b:vi-hofburg",
+      "nombre": "Hofburg (Apartamentos imperiales y Museo Sisi)",
+      "distM": 64.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.006
+   },
+   "avisos": [
+    "largo: 0,87 km, cerca del límite (0,8 a 5,5 km)",
+    "rodeo: entre «Graben» y «Kohlmarkt» el recorrido mide 1,34 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "66ce69b32433f70966eaba24fa88e94e90783d0373e528bb1d16e5937d78fcc6",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/16.372524,48.208234;16.369284,48.208915;16.367401,48.208624;16.366289,48.207838;16.363986,48.20641?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:23:29.315Z",
+    "distanciaM": 880.4
+   }
+  },
+  "w-vi-naschmarkt": {
+   "anclas": [
+    {
+     "ref": "osm:w127061651@0.436",
+     "nombre": "Opernring",
+     "lat": 48.202576,
+     "lng": 16.369288,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w28150699@0",
+     "nombre": "Karlsplatz",
+     "lat": 48.198555,
+     "lng": 16.370955,
+     "distM": 0.6
+    },
+    {
+     "ref": "b:wd-Q265129",
+     "nombre": "Pabellón de la Secesión",
+     "lat": 48.2004,
+     "lng": 16.36593,
+     "distM": 2.3
+    },
+    {
+     "ref": "b:vi-naschmarkt",
+     "nombre": "Naschmarkt",
+     "lat": 48.1985,
+     "lng": 16.3628,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:vi-opera",
+     "nombre": "Ópera Estatal de Viena",
+     "lat": 48.2028,
+     "lng": 16.3687,
+     "distM": 50.1
+    },
+    {
+     "ref": "wd:Q15233845",
+     "nombre": "Stadtbahnstation Karlsplatz",
+     "lat": 48.20022,
+     "lng": 16.37054,
+     "distM": 80.8
+    },
+    {
+     "ref": "b:vi-karlskirche",
+     "nombre": "Iglesia de San Carlos",
+     "lat": 48.1982,
+     "lng": 16.372,
+     "distM": 87
+    },
+    {
+     "ref": "b:wd-Q265129",
+     "nombre": "Pabellón de la Secesión",
+     "lat": 48.2004,
+     "lng": 16.36593,
+     "distM": 2.3
+    },
+    {
+     "ref": "b:vi-naschmarkt",
+     "nombre": "Naschmarkt",
+     "lat": 48.1985,
+     "lng": 16.3628,
+     "distM": 0
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La iglesia de San Carlos, barroca, es obra de Fischer von Erlach y tiene frescos de Michael Rottmayr",
+     "fuente": "wikivoyage:en:Vienna/Wieden"
+    },
+    {
+     "dato": "Los pabellones de la estación de Karlsplatz los diseñó Otto Wagner",
+     "fuente": "wikivoyage:en:Vienna/Wieden"
+    },
+    {
+     "dato": "La Secesión es un edificio Jugendstil de 1897-98 coronado por una bola dorada",
+     "fuente": "wikivoyage:en:Vienna/Innere Stadt"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.426,
+    "puntos": 31,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0.035,
+    "extremosM": 660,
+    "anclas": [
+     {
+      "ref": "osm:w127061651@0.436",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w28150699@0",
+      "distM": 0.6,
+      "km": 0.574
+     },
+     {
+      "ref": "b:wd-Q265129",
+      "distM": 2.3,
+      "km": 1.101
+     },
+     {
+      "ref": "b:vi-naschmarkt",
+      "distM": 0,
+      "km": 1.426
+     }
+    ],
+    "sepMaxKm": 0.461,
+    "rodeo": 1.244,
+    "nombrados": [
+     {
+      "ref": "b:vi-opera",
+      "nombre": "Ópera Estatal de Viena",
+      "distM": 50.1
+     },
+     {
+      "ref": "wd:Q15233845",
+      "nombre": "Stadtbahnstation Karlsplatz",
+      "distM": 80.8
+     },
+     {
+      "ref": "b:vi-karlskirche",
+      "nombre": "Iglesia de San Carlos",
+      "distM": 87
+     },
+     {
+      "ref": "b:wd-Q265129",
+      "nombre": "Pabellón de la Secesión",
+      "distM": 2.3
+     },
+     {
+      "ref": "b:vi-naschmarkt",
+      "nombre": "Naschmarkt",
+      "distM": 0
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-vi-ring",
+      "parte": 0.034
+     }
+    ],
+    "rutaDif": 0.018
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "10d0b684764fa0f9527ac5cdc56842bff0d9260e43a3f588b62f12ad9e9f3ba1",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/16.369288,48.202576;16.370955,48.198555;16.36593,48.2004;16.3628,48.1985?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:23:30.563Z",
+    "distanciaM": 1452.2
+   }
+  },
+  "w-vi-schonbrunn": {
+   "anclas": [
+    {
+     "ref": "osm:w8756754",
+     "nombre": "Palacio de Schönbrunn",
+     "lat": 48.184992,
+     "lng": 16.312334,
+     "distM": 32.2
+    },
+    {
+     "ref": "osm:w1053208551",
+     "nombre": "Neptunbrunnen",
+     "lat": 48.181436,
+     "lng": 16.310414,
+     "distM": 26.5
+    },
+    {
+     "ref": "osm:w663053885@0.857",
+     "nombre": "Gloriettestraße",
+     "lat": 48.178619,
+     "lng": 16.307295,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w22893165",
+     "nombre": "Gloriette",
+     "lat": 48.17827,
+     "lng": 16.308717,
+     "distM": 16.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:vi-schonbrunn",
+     "nombre": "Palacio de Schönbrunn",
+     "lat": 48.1845,
+     "lng": 16.3122,
+     "distM": 10.1
+    },
+    {
+     "ref": "osm:w1053208551",
+     "nombre": "Neptunbrunnen",
+     "lat": 48.181436,
+     "lng": 16.310414,
+     "distM": 26.5
+    },
+    {
+     "ref": "b:vi-glorieta",
+     "nombre": "Jardines de Schönbrunn y la Glorieta",
+     "lat": 48.1786,
+     "lng": 16.3089,
+     "distM": 55.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El palacio de Schönbrunn, residencia de verano de los Habsburgo, es Patrimonio Mundial de la UNESCO",
+     "fuente": "wikivoyage:en:Vienna/Hietzing"
+    },
+    {
+     "dato": "Los jardines barrocos abrieron al público en 1779 y la Glorieta ofrece grandes vistas",
+     "fuente": "wikivoyage:en:Vienna/Hietzing"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.099,
+    "puntos": 23,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0.009,
+    "extremosM": 774,
+    "anclas": [
+     {
+      "ref": "osm:w8756754",
+      "distM": 32.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1053208551",
+      "distM": 26.5,
+      "km": 0.403
+     },
+     {
+      "ref": "osm:w663053885@0.857",
+      "distM": 0,
+      "km": 0.976
+     },
+     {
+      "ref": "osm:w22893165",
+      "distM": 16.2,
+      "km": 1.098
+     }
+    ],
+    "sepMaxKm": 0.418,
+    "rodeo": 1.478,
+    "nombrados": [
+     {
+      "ref": "b:vi-schonbrunn",
+      "nombre": "Palacio de Schönbrunn",
+      "distM": 10.1
+     },
+     {
+      "ref": "osm:w1053208551",
+      "nombre": "Neptunbrunnen",
+      "distM": 26.5
+     },
+     {
+      "ref": "b:vi-glorieta",
+      "nombre": "Jardines de Schönbrunn y la Glorieta",
+      "distM": 55.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [
+    "ancla «Palacio de Schönbrunn» (osm:w8756754): queda a 32 m de la traza (máximo 40)",
+    "ancla «Neptunbrunnen» (osm:w1053208551): queda a 26 m de la traza (máximo 40)",
+    "rodeo: entre «Neptunbrunnen» y «Gloriettestraße» el recorrido mide 1,48 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "b21257e31b705a2e81ba049a40760b873e217f7c07607e256b723bde775a237f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/16.312334,48.184992;16.310414,48.181436;16.307295,48.178619;16.308717,48.17827?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:23:31.809Z",
+    "distanciaM": 1109
+   }
+  },
+  "w-vi-belvedere": {
+   "anclas": [
+    {
+     "ref": "osm:w28150699@0",
+     "nombre": "Karlsplatz",
+     "lat": 48.198555,
+     "lng": 16.370955,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w31313338",
+     "nombre": "Bajo Belvedere",
+     "lat": 48.196743,
+     "lng": 16.379847,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w5887599",
+     "nombre": "Alto Belvedere",
+     "lat": 48.191539,
+     "lng": 16.380903,
+     "distM": 16.8
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:vi-karlskirche",
+     "nombre": "Iglesia de San Carlos",
+     "lat": 48.1982,
+     "lng": 16.372,
+     "distM": 56.1
+    },
+    {
+     "ref": "osm:w31313338",
+     "nombre": "Bajo Belvedere",
+     "lat": 48.196743,
+     "lng": 16.379847,
+     "distM": 1
+    },
+    {
+     "ref": "b:vi-belvedere",
+     "nombre": "Belvedere (El beso de Klimt)",
+     "lat": 48.1916,
+     "lng": 16.3809,
+     "distM": 10.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Belvedere fue la residencia de verano del príncipe Eugenio de Saboya, con un palacio superior y uno inferior",
+     "fuente": "wikivoyage:en:Vienna/Landstraße"
+    },
+    {
+     "dato": "La colección del Belvedere incluye obras de Klimt, Kokoschka y Schiele, de la Viena de 1900",
+     "fuente": "wikivoyage:en:Vienna/Landstraße"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.557,
+    "puntos": 25,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1057,
+    "anclas": [
+     {
+      "ref": "osm:w28150699@0",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w31313338",
+      "distM": 1,
+      "km": 0.818
+     },
+     {
+      "ref": "osm:w5887599",
+      "distM": 16.8,
+      "km": 1.557
+     }
+    ],
+    "sepMaxKm": 0.69,
+    "rodeo": 1.274,
+    "nombrados": [
+     {
+      "ref": "b:vi-karlskirche",
+      "nombre": "Iglesia de San Carlos",
+      "distM": 56.1
+     },
+     {
+      "ref": "osm:w31313338",
+      "nombre": "Bajo Belvedere",
+      "distM": 1
+     },
+     {
+      "ref": "b:vi-belvedere",
+      "nombre": "Belvedere (El beso de Klimt)",
+      "distM": 10.1
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-vi-naschmarkt",
+      "parte": 0.052
+     }
+    ],
+    "rutaDif": 0.009
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "d066c75dd8f509b0757fd5b02184fd9763e5b06f88b25dbea0f54ff0be752b6f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/16.370955,48.198555;16.379847,48.196743;16.380903,48.191539?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:23:33.058Z",
+    "distanciaM": 1570.6
+   }
+  }
+ },
+ "descartados": {}
+}

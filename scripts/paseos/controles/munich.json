@@ -1,0 +1,725 @@
+{
+ "ciudad": "munich",
+ "paseos": {
+  "w-mu-altstadt": {
+   "anclas": [
+    {
+     "ref": "osm:w337563866@0.344",
+     "nombre": "Karlsplatz (Stachus)",
+     "lat": 48.139126,
+     "lng": 11.566378,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w425937031@0.361",
+     "nombre": "Neuhauser Straße",
+     "lat": 48.138403,
+     "lng": 11.570376,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w4016224@0.03",
+     "nombre": "Frauenplatz",
+     "lat": 48.138793,
+     "lng": 11.573394,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w35829390@0.389",
+     "nombre": "Marienplatz",
+     "lat": 48.137417,
+     "lng": 11.575557,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1168914701@0.446",
+     "nombre": "Viktualienmarkt",
+     "lat": 48.135303,
+     "lng": 11.576193,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w511751310@0.749",
+     "nombre": "Platzl",
+     "lat": 48.137619,
+     "lng": 11.579668,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q567400",
+     "nombre": "Karlstor",
+     "lat": 48.139,
+     "lng": 11.5668,
+     "distM": 2.6
+    },
+    {
+     "ref": "b:mu-frauenkirche",
+     "nombre": "Catedral de Nuestra Señora (Frauenkirche)",
+     "lat": 48.1386,
+     "lng": 11.5733,
+     "distM": 21.4
+    },
+    {
+     "ref": "b:mu-marienplatz",
+     "nombre": "Marienplatz y el Glockenspiel",
+     "lat": 48.1374,
+     "lng": 11.5755,
+     "distM": 3.4
+    },
+    {
+     "ref": "b:mu-viktualien",
+     "nombre": "Viktualienmarkt",
+     "lat": 48.1351,
+     "lng": 11.5762,
+     "distM": 22.1
+    },
+    {
+     "ref": "b:mu-hofbrauhaus",
+     "nombre": "Hofbräuhaus",
+     "lat": 48.1376,
+     "lng": 11.5797,
+     "distM": 3.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Karlstor es una de las tres puertas góticas de la muralla medieval que siguen en pie",
+     "fuente": "wikivoyage:en:Munich/Ludwigsvorstadt-Isarvorstadt"
+    },
+    {
+     "dato": "La Frauenkirche, catedral de Múnich, tiene dos torres con cúpulas en forma de cebolla",
+     "fuente": "wikivoyage:en:Munich/Altstadt"
+    },
+    {
+     "dato": "Según la leyenda, la huella negra sobre una baldosa amarilla en la entrada de la Frauenkirche es del diablo",
+     "fuente": "wikivoyage:en:Munich/Altstadt"
+    },
+    {
+     "dato": "El Viktualienmarkt es un mercado al aire libre que se extiende desde la Marienplatz",
+     "fuente": "wikivoyage:en:Munich/Altstadt"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.699,
+    "puntos": 39,
+    "resumen": 12,
+    "minutos": 45,
+    "retroceso": 0.012,
+    "extremosM": 1001,
+    "anclas": [
+     {
+      "ref": "osm:w337563866@0.344",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w425937031@0.361",
+      "distM": 0.4,
+      "km": 0.319
+     },
+     {
+      "ref": "osm:w4016224@0.03",
+      "distM": 0.3,
+      "km": 0.616
+     },
+     {
+      "ref": "osm:w35829390@0.389",
+      "distM": 0.1,
+      "km": 0.921
+     },
+     {
+      "ref": "osm:w1168914701@0.446",
+      "distM": 0,
+      "km": 1.262
+     },
+     {
+      "ref": "osm:w511751310@0.749",
+      "distM": 0.1,
+      "km": 1.699
+     }
+    ],
+    "sepMaxKm": 0.364,
+    "rodeo": 1.43,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q567400",
+      "nombre": "Karlstor",
+      "distM": 2.6
+     },
+     {
+      "ref": "b:mu-frauenkirche",
+      "nombre": "Catedral de Nuestra Señora (Frauenkirche)",
+      "distM": 21.4
+     },
+     {
+      "ref": "b:mu-marienplatz",
+      "nombre": "Marienplatz y el Glockenspiel",
+      "distM": 3.4
+     },
+     {
+      "ref": "b:mu-viktualien",
+      "nombre": "Viktualienmarkt",
+      "distM": 22.1
+     },
+     {
+      "ref": "b:mu-hofbrauhaus",
+      "nombre": "Hofbräuhaus",
+      "distM": 3.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.006
+   },
+   "avisos": [
+    "rodeo: entre «Neuhauser Straße» y «Frauenplatz» el recorrido mide 1,30 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Frauenplatz» y «Marienplatz» el recorrido mide 1,38 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Marienplatz» y «Viktualienmarkt» el recorrido mide 1,43 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "29c5a59f8d59932e0db285423619460bd51160c1c51171e52ddd939f8147453a",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/11.566378,48.139126;11.570376,48.138403;11.573394,48.138793;11.575557,48.137417;11.576193,48.135303;11.579668,48.137619?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T22:33:59.830Z",
+    "distanciaM": 1708.7
+   }
+  },
+  "w-mu-residenz": {
+   "anclas": [
+    {
+     "ref": "osm:w35829390@0.389",
+     "nombre": "Marienplatz",
+     "lat": 48.137417,
+     "lng": 11.575557,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w364875155@0.101",
+     "nombre": "Residenzstraße",
+     "lat": 48.141149,
+     "lng": 11.577638,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w26797154@0.832",
+     "nombre": "Odeonsplatz",
+     "lat": 48.142577,
+     "lng": 11.577435,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w25505400@0.472",
+     "nombre": "Hofgartenstraße",
+     "lat": 48.142152,
+     "lng": 11.579593,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:mu-marienplatz",
+     "nombre": "Marienplatz y el Glockenspiel",
+     "lat": 48.1374,
+     "lng": 11.5755,
+     "distM": 5
+    },
+    {
+     "ref": "b:mu-residenz",
+     "nombre": "Residenz",
+     "lat": 48.141,
+     "lng": 11.579,
+     "distM": 102.2
+    },
+    {
+     "ref": "b:mu-feldherrnhalle",
+     "nombre": "Odeonsplatz y Feldherrnhalle",
+     "lat": 48.1425,
+     "lng": 11.5774,
+     "distM": 9.1
+    },
+    {
+     "ref": "b:wd-Q259799",
+     "nombre": "Theatinerkirche",
+     "lat": 48.14194,
+     "lng": 11.57639,
+     "distM": 97.6
+    },
+    {
+     "ref": "b:mu-hofgarten",
+     "nombre": "Hofgarten",
+     "lat": 48.143,
+     "lng": 11.58,
+     "distM": 98.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Residenz fue el palacio real y sede del gobierno de los Wittelsbach; se reconstruyó tras la guerra",
+     "fuente": "wikivoyage:en:Munich/Altstadt"
+    },
+    {
+     "dato": "La iglesia de los Teatinos, barroca italiana, se construyó desde 1662 en agradecimiento por el nacimiento del heredero",
+     "fuente": "wikivoyage:en:Munich/Altstadt"
+    },
+    {
+     "dato": "En la Odeonsplatz están la Feldherrnhalle, la iglesia de los Teatinos y la Residenz",
+     "fuente": "wikivoyage:en:Munich"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.94,
+    "puntos": 16,
+    "resumen": 9,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 603,
+    "anclas": [
+     {
+      "ref": "osm:w35829390@0.389",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w364875155@0.101",
+      "distM": 0.4,
+      "km": 0.513
+     },
+     {
+      "ref": "osm:w26797154@0.832",
+      "distM": 0.2,
+      "km": 0.707
+     },
+     {
+      "ref": "osm:w25505400@0.472",
+      "distM": 0.3,
+      "km": 0.94
+     }
+    ],
+    "sepMaxKm": 0.441,
+    "rodeo": 1.395,
+    "nombrados": [
+     {
+      "ref": "b:mu-marienplatz",
+      "nombre": "Marienplatz y el Glockenspiel",
+      "distM": 5
+     },
+     {
+      "ref": "b:mu-residenz",
+      "nombre": "Residenz",
+      "distM": 102.2
+     },
+     {
+      "ref": "b:mu-feldherrnhalle",
+      "nombre": "Odeonsplatz y Feldherrnhalle",
+      "distM": 9.1
+     },
+     {
+      "ref": "b:wd-Q259799",
+      "nombre": "Theatinerkirche",
+      "distM": 97.6
+     },
+     {
+      "ref": "b:mu-hofgarten",
+      "nombre": "Hofgarten",
+      "distM": 98.8
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-mu-altstadt",
+      "parte": 0.053
+     }
+    ],
+    "rutaDif": 0.01
+   },
+   "avisos": [
+    "rodeo: entre «Odeonsplatz» y «Hofgartenstraße» el recorrido mide 1,40 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "lugar nombrado «Residenz» (b:mu-residenz): queda a 102 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "25024f8191926a4f1da9bde4338d48b6b0c120fe5866abe0936044c725a32cf8",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/11.575557,48.137417;11.577638,48.141149;11.577435,48.142577;11.579593,48.142152?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T22:34:01.035Z",
+    "distanciaM": 948.7
+   }
+  },
+  "w-mu-englischer": {
+   "anclas": [
+    {
+     "ref": "osm:w512886959@0.986",
+     "nombre": "Prinzregentenstraße",
+     "lat": 48.143336,
+     "lng": 11.587818,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w257323684",
+     "nombre": "Monopteros",
+     "lat": 48.149881,
+     "lng": 11.590934,
+     "distM": 7
+    },
+    {
+     "ref": "b:wd-Q3995164",
+     "nombre": "Chinesischer Turm",
+     "lat": 48.15256,
+     "lng": 11.59209,
+     "distM": 11.9
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w512886959@0.986",
+     "nombre": "Prinzregentenstraße",
+     "lat": 48.143336,
+     "lng": 11.587818,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w257323684",
+     "nombre": "Monopteros",
+     "lat": 48.149881,
+     "lng": 11.590934,
+     "distM": 7
+    },
+    {
+     "ref": "b:wd-Q3995164",
+     "nombre": "Chinesischer Turm",
+     "lat": 48.15256,
+     "lng": 11.59209,
+     "distM": 11.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Eisbach forma una ola estacionaria junto al puente de la Prinzregentenstraße, donde surfean",
+     "fuente": "wikivoyage:en:Munich/North"
+    },
+    {
+     "dato": "El Monopteros es un templete neogriego de 1836 sobre una colina artificial, con vista",
+     "fuente": "wikivoyage:en:Munich/North"
+    },
+    {
+     "dato": "La Torre China, de 1790 y reconstruida en 1952, tiene un biergarten",
+     "fuente": "wikivoyage:en:Munich/North"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.323,
+    "puntos": 37,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 1070,
+    "anclas": [
+     {
+      "ref": "osm:w512886959@0.986",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w257323684",
+      "distM": 7,
+      "km": 0.91
+     },
+     {
+      "ref": "b:wd-Q3995164",
+      "distM": 11.9,
+      "km": 1.323
+     }
+    ],
+    "sepMaxKm": 0.76,
+    "rodeo": 1.339,
+    "nombrados": [
+     {
+      "ref": "osm:w512886959@0.986",
+      "nombre": "Prinzregentenstraße",
+      "distM": 0.5
+     },
+     {
+      "ref": "osm:w257323684",
+      "nombre": "Monopteros",
+      "distM": 7
+     },
+     {
+      "ref": "b:wd-Q3995164",
+      "nombre": "Chinesischer Turm",
+      "distM": 11.9
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.015
+   },
+   "avisos": [
+    "rodeo: entre «Monopteros» y «Chinesischer Turm» el recorrido mide 1,34 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "cdb9f486502dc563bc169fd80fa9bfd34109bfeaffd864cccbcfe4e9c56d1cf8",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/11.587818,48.143336;11.590934,48.149881;11.59209,48.15256?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T22:34:02.234Z",
+    "distanciaM": 1342.6
+   }
+  },
+  "w-mu-kunstareal": {
+   "anclas": [
+    {
+     "ref": "osm:w27222779@0.112",
+     "nombre": "Luisenstraße",
+     "lat": 48.146679,
+     "lng": 11.564371,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w4592385@0.309",
+     "nombre": "Königsplatz",
+     "lat": 48.145765,
+     "lng": 11.56534,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w373507766",
+     "nombre": "Pinakothek der Moderne",
+     "lat": 48.146735,
+     "lng": 11.570835,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w373507771",
+     "nombre": "Pinakotheken",
+     "lat": 48.149142,
+     "lng": 11.571445,
+     "distM": 2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:mu-lenbachhaus",
+     "nombre": "Lenbachhaus",
+     "lat": 48.1468,
+     "lng": 11.5637,
+     "distM": 51.4
+    },
+    {
+     "ref": "b:wd-Q561084",
+     "nombre": "Königsplatz",
+     "lat": 48.14556,
+     "lng": 11.56528,
+     "distM": 23.1
+    },
+    {
+     "ref": "b:wd-Q162077",
+     "nombre": "Gliptoteca de Múnich",
+     "lat": 48.14656,
+     "lng": 11.56582,
+     "distM": 92
+    },
+    {
+     "ref": "b:mu-altepin",
+     "nombre": "Alte Pinakothek",
+     "lat": 48.1482,
+     "lng": 11.57,
+     "distM": 105.5
+    },
+    {
+     "ref": "b:mu-moderne",
+     "nombre": "Pinakothek der Moderne",
+     "lat": 48.1471,
+     "lng": 11.5721,
+     "distM": 85.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Lenbachhaus es una villa de estilo italiano terminada en 1891 con arte moderno y contemporáneo",
+     "fuente": "wikivoyage:en:Munich/Maxvorstadt"
+    },
+    {
+     "dato": "En la Königsplatz están los propileos, la Gliptoteca y el museo de antigüedades, en estilo clásico",
+     "fuente": "wikivoyage:en:Munich"
+    },
+    {
+     "dato": "La Alte Pinakothek tiene una colección de Rubens enorme, de las mayores del mundo",
+     "fuente": "wikivoyage:en:Munich/Maxvorstadt"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.04,
+    "puntos": 20,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 593,
+    "anclas": [
+     {
+      "ref": "osm:w27222779@0.112",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w4592385@0.309",
+      "distM": 0.5,
+      "km": 0.153
+     },
+     {
+      "ref": "osm:w373507766",
+      "distM": 1.7,
+      "km": 0.711
+     },
+     {
+      "ref": "osm:w373507771",
+      "distM": 2,
+      "km": 1.04
+     }
+    ],
+    "sepMaxKm": 0.422,
+    "rodeo": 1.323,
+    "nombrados": [
+     {
+      "ref": "b:mu-lenbachhaus",
+      "nombre": "Lenbachhaus",
+      "distM": 51.4
+     },
+     {
+      "ref": "b:wd-Q561084",
+      "nombre": "Königsplatz",
+      "distM": 23.1
+     },
+     {
+      "ref": "b:wd-Q162077",
+      "nombre": "Gliptoteca de Múnich",
+      "distM": 92
+     },
+     {
+      "ref": "b:mu-altepin",
+      "nombre": "Alte Pinakothek",
+      "distM": 105.5
+     },
+     {
+      "ref": "b:mu-moderne",
+      "nombre": "Pinakothek der Moderne",
+      "distM": 85.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.015
+   },
+   "avisos": [
+    "rodeo: entre «Königsplatz» y «Pinakothek der Moderne» el recorrido mide 1,32 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "lugar nombrado «Alte Pinakothek» (b:mu-altepin): queda a 105 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "47edbb8d355be99b5716c9cc423d40560537ab62865e78f5215d473edf105333",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/11.564371,48.146679;11.56534,48.145765;11.570835,48.146735;11.571445,48.149142?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T22:34:03.434Z",
+    "distanciaM": 1056.4
+   }
+  },
+  "w-mu-isar": {
+   "anclas": [
+    {
+     "ref": "osm:w306093992@0.855",
+     "nombre": "Max-Planck-Straße",
+     "lat": 48.13683,
+     "lng": 11.593484,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w145628204@0",
+     "nombre": "Steinsdorfstraße",
+     "lat": 48.132287,
+     "lng": 11.58485,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w113611093@1",
+     "nombre": "Museumsinsel",
+     "lat": 48.130385,
+     "lng": 11.583042,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "wd:Q266759",
+     "nombre": "Maximilianeum",
+     "lat": 48.1364,
+     "lng": 11.5942,
+     "distM": 71.6
+    },
+    {
+     "ref": "b:mu-deutsches",
+     "nombre": "Deutsches Museum",
+     "lat": 48.1299,
+     "lng": 11.5834,
+     "distM": 59.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Maximilianeum es la sede del parlamento de Baviera",
+     "fuente": "wikivoyage:en:Munich/Haidhausen"
+    },
+    {
+     "dato": "El Deutsches Museum, de ciencia y tecnología, está en una isla del Isar y es enorme",
+     "fuente": "wikivoyage:en:Munich/Ludwigsvorstadt-Isarvorstadt"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.322,
+    "puntos": 18,
+    "resumen": 11,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 1054,
+    "anclas": [
+     {
+      "ref": "osm:w306093992@0.855",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w145628204@0",
+      "distM": 0,
+      "km": 0.989
+     },
+     {
+      "ref": "osm:w113611093@1",
+      "distM": 0.5,
+      "km": 1.321
+     }
+    ],
+    "sepMaxKm": 0.815,
+    "rodeo": 1.332,
+    "nombrados": [
+     {
+      "ref": "wd:Q266759",
+      "nombre": "Maximilianeum",
+      "distM": 71.6
+     },
+     {
+      "ref": "b:mu-deutsches",
+      "nombre": "Deutsches Museum",
+      "distM": 59.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [
+    "rodeo: entre «Steinsdorfstraße» y «Museumsinsel» el recorrido mide 1,33 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "12cd69ca5b21664e39e38f5b551f571e124f10949549ee9377b274650dfb8950",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/11.593484,48.13683;11.58485,48.132287;11.583042,48.130385?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T22:34:04.634Z",
+    "distanciaM": 1331.5
+   }
+  }
+ },
+ "descartados": {}
+}
