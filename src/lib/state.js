@@ -1,6 +1,7 @@
 // Estado de la app. Se guarda en el navegador (localStorage).
 import { iso } from './utils.js';
 import { defaultPrefs, cleanPrefs } from './prefs.js';
+import { cleanHours } from './wizmodel.js';
 import { CODIGOS } from '../data/monedas.js';
 
 const KEY = 'viajes-v4';
@@ -70,6 +71,9 @@ function cleanAuto(a, base) {
   o.outsideFree = o.freeFirst && o.outsideFree === true;   // visitas exteriores: solo con «Priorizar lo gratuito»
   o.exclude = Array.isArray(o.exclude) ? [...new Set(o.exclude.filter(x => typeof x === 'string' && x.length > 0 && x.length <= 80))].slice(0, 500) : [];   // solo ids (textos), sin repetir y con tope
   o.dayCap = c && typeof c === 'object' && typeof c.amount === 'number' && isFinite(c.amount) && c.amount > 0 && (c.cur === 'USD' || c.cur === 'EUR') ? { amount: Math.round(c.amount * 100) / 100, cur: c.cur } : null;
+  // v58.49: los horarios que recuerda «Planificación inteligente» (general y propios de cada día). Un viaje de antes no los tiene: no se inventa el campo
+  const h = cleanHours(o.hours);
+  if (h) o.hours = h; else delete o.hours;
   return o;
 }
 // El presupuesto guardado, saneado (importes finitos y positivos, estados y categorías conocidos)

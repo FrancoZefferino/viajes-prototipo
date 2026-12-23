@@ -1,0 +1,89 @@
+# tiempo-maximo: 900
+# v58.49 · Red de seguridad de «Planificación inteligente»: el asistente cambió de forma (3 pasos, subpantallas) pero el armado tiene que
+# recibir EXACTAMENTE lo mismo que con el asistente de la v58.48. Antes de reescribirlo se grabó, para los 14 casos de wz_casos.py, qué le llegaba
+# al planificador en cada ciudad (límites por día, ritmo, horarios, excluidos, imprescindibles, excursiones, entradas, tope por persona…),
+# el «no antes de las…» de cada día y lo que quedaba guardado con el viaje (assets/wz_parity.json). Acá se manejan los mismos casos
+# por la pantalla nueva y se compara dato por dato. El tiempo de cálculo no se compara (depende de la máquina): se mira lo que entra, no el itinerario.
+import sys, json; sys.path.insert(0, '/tmp/h8')
+from h import *
+from wz_casos import CASOS, resumen
+from playwright.sync_api import sync_playwright
+OK = lambda m: print('OK  ', m)
+def FAIL(m): print('FALLA', m)
+def chk(c, m, x=None): (OK if c else FAIL)(m + ('' if c or x is None else '  >>> ' + str(x)[:420]))
+def S(pg): return json.loads(pg.evaluate("localStorage.getItem('viajes-v4')"))
+GRABADO = json.load(open('/tmp/h8/assets/wz_parity.json'))
+
+
+def dif(a, b, ruta=''):
+    """Dónde difieren dos resultados (hasta 4 lugares), para que la falla diga qué dato cambió."""
+    if type(a) != type(b): return [f'{ruta}: {a!r} ≠ {b!r}']
+    if isinstance(a, dict):
+        out = []
+        for k in sorted(set(a) | set(b), key=str):
+            if k not in a or k not in b: out.append(f'{ruta}.{k}: {a.get(k, "(falta)")!r} ≠ {b.get(k, "(falta)")!r}')
+            else: out += dif(a[k], b[k], f'{ruta}.{k}')
+        return out[:4]
+    if isinstance(a, list):
+        if len(a) != len(b): return [f'{ruta}: {len(a)} elementos ≠ {len(b)}: {a!r} ≠ {b!r}']
+        out = []
+        for i, (x, y) in enumerate(zip(a, b)): out += dif(x, y, f'{ruta}[{i}]')
+        return out[:4]
+    return [] if a == b else [f'{ruta}: {a!r} ≠ {b!r}']
+
+
+def manejar(pg, ops):
+    """Lo que elige la persona en cada caso, por la pantalla nueva: paso 1 (ritmo), paso 2 (horarios y días) y paso 3 (visitas)."""
+    if ops.get('pace'): pg.evaluate("v => document.querySelector('.wz input[name=pf_pace][value=' + v + ']').click()", ops['pace'])
+    wz_seguir(pg)
+    if 'gen' in ops: wz_general(pg, desde=ops['gen'].get('from'), maxima=ops['gen'].get('hard'))
+    for k, d in (ops.get('days') or {}).items():
+        completa = d.get('mode') == 'fill'   # en un día que se completa, la hora es «Sumar visitas desde las»
+        wz_dia(pg, k, on=d.get('on'), modo=d.get('mode'), sumar=d.get('from') if completa else None, desde=None if completa else d.get('from'), maxima=d.get('hard'))
+    wz_seguir(pg)
+    if 'per' in ops or 'strict' in ops: wz_limites(pg, ops.get('per'), ops.get('strict'))
+    if ops.get('shops'): pg.check('#w_shops')
+    if ops.get('walks'):
+        assert not pg.is_disabled('#w_paseos'), 'esta ciudad no tiene paseos'
+        pg.check('#w_paseos'); pg.wait_for_timeout(100); wz_contador(pg, 'paseo', ops['walks'])
+    if ops.get('free'): wz_gratis(pg, bool(ops.get('outside')))
+    if 'cap' in ops: wz_tope(pg, ops['cap'])   # por persona: el asistente guarda el total del grupo, como antes
+    if ops.get('exc'): wz_excursiones(pg, ops['exc'])
+    if ops.get('must'): wz_elegir(pg, 'must', ops['must'])
+    if ops.get('excl'): wz_elegir(pg, 'excl', ops['excl'])
+
+
+def parte(r, claves): return [{k: a.get(k) for k in claves} for a in r['args']]
+
+
+with sync_playwright() as p:
+    b = browser(p)
+    for c in CASOS:
+        n = c['n']; antes = GRABADO[n]
+        pg, errs = mk(b, 390)
+        try:
+            pg.route('**/api.frankfurter.*/**', lambda r: r.abort())   # sin cotizaciones nuevas: el tope no depende del día en que se corre
+            if c.get('ajustes'):
+                pg.goto('http://localhost:5240/'); pg.evaluate("s => localStorage.setItem('viajes-settings-v1', JSON.stringify(s))", c['ajustes'])
+            setup(pg, **c['setup'])
+            wz_abrir(pg, 1, ms=1)
+            manejar(pg, c['ops'])
+            pg.click('#wgo'); pg.wait_for_function("!document.getElementById('thinking') && App._wz", timeout=120000); pg.wait_for_timeout(700)
+            ahora = resumen(pg.evaluate("App._wz"), S(pg))
+        except Exception as e:
+            FAIL(f'{n}: no se pudo armar con el asistente nuevo: ' + str(e).strip().splitlines()[0][:220]); pg.context.close(); continue
+        for que, claves in (('qué ciudades y qué días se arman', ('city', 'days', 'dates', 'start', 'center', 'hotel', 'noFree')),
+                            ('máximos por día, ritmo y si los límites son flexibles', ('perDay', 'pace', 'slack')),
+                            ('desde y hasta cuándo se arma cada día, y qué visitas se conservan', ('slots',)),
+                            ('excluidos, imprescindibles, excursiones y favoritos', ('exclude', 'must', 'excursions', 'favs')),
+                            ('solo gratuitas, visitas exteriores y tope por persona', ('freeBias', 'freeOnly', 'exterior', 'dayBudget')),
+                            ('entradas compradas', ('tickets',))):
+            x, y = parte(ahora, claves), parte(antes, claves)
+            chk(x == y, f'{n}: el armado recibe lo mismo que antes · {que}', dif(x, y))
+        for que, k in (('el «no antes de las…» de cada día', 'after'), ('la hora máxima de cada día', 'limits'), ('los días que arrancan antes de las 09:30', 'starts')):
+            chk(ahora[k] == antes[k], f'{n}: igual que antes · {que}', dif(ahora[k], antes[k]))
+        chk(ahora['guardado'] == antes['guardado'], f'{n}: queda guardado lo mismo que antes (horarios por día, imprescindibles, excluidos, excursiones, tope)', dif(ahora['guardado'], antes['guardado']))
+        chk(ahora == antes, f'{n}: nada más cambió en lo que recibe el armado', dif(ahora, antes))
+        chk(not errs, f'{n}: sin errores en la consola', errs[:2])
+        pg.context.close()
+    b.close()
