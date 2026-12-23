@@ -5,3 +5,7 @@ informe-datos.md
 
 # Ajustes locales de Claude Code (nunca se suben)
 .claude/settings.local.json
+
+# Carpetas de trabajo de las herramientas (nunca se suben)
+.superpowers/
+__pycache__/

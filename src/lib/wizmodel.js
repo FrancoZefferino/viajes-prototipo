@@ -71,7 +71,8 @@ export function slotError({ from, hard, until, floor = 0 }) {
 export const slotLabel = ({ from, hard, until }) => (hard && until != null ? `${from} – ${fmt(until)}` : `Desde las ${from}`);
 
 const mismo = (a, b) => a.from === b.from && a.hard === b.hard && (!a.hard || a.until === b.until);
-const slotDe = d => ({ from: d.from, hard: !!d.hard, until: d.until });
+// Lo que se guarda de un horario. Sin «Hora máxima», la hora que haya quedado escrita no vale nada: se guarda la de siempre (19:30), que es la que se ofrece al pedir una
+const slotDe = d => ({ from: d.from, hard: !!d.hard, until: d.hard ? d.until : UNTIL_DEFAULT });
 
 // Lo que se guarda al generar: el general y los días que tienen horario propio
 export function hoursToSave(gen, days) {
@@ -89,7 +90,7 @@ function forget(h, ref, cambiar) {
   if (mismo(d, c.gen)) delete c.own[ref]; else c.own[ref] = d;
   return c;
 }
-export const forgetLimit = (h, ref) => forget(h, ref, d => ({ ...d, hard: false }));
+export const forgetLimit = (h, ref) => forget(h, ref, d => slotDe({ ...d, hard: false }));
 export const forgetStart = (h, ref) => forget(h, ref, d => ({ ...d, from: d.from < START_DEFAULT ? START_DEFAULT : d.from }));
 
 // ---------- tope diario por persona ----------

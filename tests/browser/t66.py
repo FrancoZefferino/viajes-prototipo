@@ -75,8 +75,10 @@ with sync_playwright() as p:
         chk(txt(pg, '#pf_fitl') == 'Hasta 2 km por tramo · Aprox. 11,1 km al día', 'A7: «Hasta 2 km por tramo · Aprox. 11,1 km al día»', txt(pg, '#pf_fitl'))
         pg.evaluate("(() => { const r = document.querySelector('#pf_fit'); r.value = 8; r.dispatchEvent(new Event('input', {bubbles: true})); })()")
         chk(txt(pg, '#pf_fitt') == 'Alta' and txt(pg, '.wzwalk .fitnum') == '8/10' and 'por tramo' in txt(pg, '#pf_fitl') and txt(pg, '#pf_fitl') != 'Hasta 2 km por tramo · Aprox. 11,1 km al día', 'A7: al mover el deslizador cambian la palabra, el número y los kilómetros', [txt(pg, '#pf_fitt'), txt(pg, '#pf_fitl')])
-        chk(txt(pg, '.wzmov summary') == 'Movilidad Balanceado' and not hay(pg, '.wzmov input[name=pf_prio]'), 'A8: «Movilidad» plegada, con «Balanceado» a la vista', txt(pg, '.wzmov summary'))
+        # «plegada» es el estado del desplegable (details.open): mirar si los botones de adentro tienen caja no sirve, porque el navegador los mide igual aunque no los dibuje
+        chk(txt(pg, '.wzmov summary') == 'Movilidad Balanceado' and pg.evaluate("document.querySelector('.wzmov').open") is False, 'A8: «Movilidad» plegada, con «Balanceado» a la vista', txt(pg, '.wzmov summary'))
         pg.click('.wzmov summary'); pg.wait_for_timeout(150)
+        chk(pg.evaluate("document.querySelector('.wzmov').open") is True, 'A8: al tocarla se despliega')
         mov = pg.evaluate("[...document.querySelectorAll('.wzmov .wzopt')].map(l => [l.innerText.replace(/\\s+/g, ' ').trim(), l.querySelector('input').checked])")
         chk(mov == [['Priorizar el ahorro Caminás más', False], ['Balanceado Un punto medio', True], ['Priorizar la comodidad Caminás menos', False]], 'A8: desplegada: ahorro / balanceado / comodidad, con su aclaración', mov)
         antes = txt(pg, '#pf_fitl')
@@ -195,7 +197,8 @@ with sync_playwright() as p:
         pg.evaluate("App.calBack()"); pg.wait_for_timeout(400)
         chk(wz_paso(pg) == [2, ''] and len(dias(pg)) == 5, 'B13: «Cancelar» vuelve al paso 2 sin cambios', wz_paso(pg))
         pg.click('#wzdates'); pg.wait_for_selector('#modal.calmodal', timeout=8000)
-        pg.click('.cd[data-d="2027-01-20"]'); pg.click('.cd[data-d="2027-01-22"]'); pg.wait_for_timeout(150); pg.click('#modal .btn.block:has-text("Confirmar fechas")'); pg.wait_for_timeout(700)
+        # los días del calendario se reconocen por la fecha de su onclick (App.calPick('AAAA-MM-DD'))
+        pg.click('.cd[onclick*="2027-01-20"]'); pg.wait_for_timeout(120); pg.click('.cd[onclick*="2027-01-22"]'); pg.wait_for_timeout(150); pg.click('#modal .btn.block:has-text("Confirmar fechas")'); pg.wait_for_timeout(700)
         d = dias(pg); leg = S(pg)['trip']['legs'][0]
         chk(wz_paso(pg) == [2, ''] and (leg['start'], leg['end']) == ('2027-01-20', '2027-01-22') and [x['dia'] for x in d] == ['Mié 20', 'Jue 21', 'Vie 22'] and 'Madrid · 20–22 ene' in txt(pg, '.wztrip'),
             'B13: al confirmar se vuelve al paso 2 con las fechas nuevas y sus días', [wz_paso(pg), leg['start'], leg['end'], [x['dia'] for x in d]])
@@ -256,13 +259,14 @@ with sync_playwright() as p:
         wz_sub(pg, '#mustbtn', 'pick')
         chk(txt(pg, '.wzh1') == 'Imprescindibles' and txt(pg, '.wzsub') == 'Elegí los lugares que no querés perderte.' and pg.get_attribute('#wzq', 'placeholder') == 'Buscar en Madrid' and not hay(pg, '.wzprog'), 'C6: «Imprescindibles» · «Elegí los lugares que no querés perderte.» · buscador «Buscar en Madrid» · sin barra de pasos', [txt(pg, '.wzh1'), txt(pg, '.wzsub')])
         cats = pg.evaluate("[...document.querySelectorAll('.wz .mcats:not(.mcities) .mcat')].map(x => x.innerText.replace(/\\s+/g, ' ').trim())")
-        chk(cats == ['Todos', 'Monumentos', 'Museos', 'Parques', 'Compras'], 'C6: categorías para buscar: Todos, Monumentos, Museos, Parques y Compras', cats)
+        # la categoría se llama «Tiendas» en toda la app (Explorar, fichas): acá va con el mismo nombre; «Compras» es la actividad del paso 3
+        chk(cats == ['Todos', 'Monumentos', 'Museos', 'Parques', 'Tiendas'], 'C6: categorías para buscar: Todos, Monumentos, Museos, Parques y Tiendas', cats)
         filas = pg.evaluate("[...document.querySelectorAll('#mustbox .mrow')].map(r => [r.querySelector('.mname').innerText.trim(), !!r.querySelector('.th'), r.querySelector('input').type])")
         chk(len(filas) >= 20 and all(f[1] and f[2] == 'checkbox' for f in filas) and ['Museo del Prado', True, 'checkbox'] in filas, 'C6: cada lugar con su foto (o su ícono) y su casilla', filas[:3])
         chk(txt(pg, '.wzcount') == 'Ninguno seleccionado', 'C6: «Ninguno seleccionado»', txt(pg, '.wzcount'))
         pg.check('.mrow input[value="m-prado"]'); pg.wait_for_timeout(100)
         chk(txt(pg, '.wzcount').startswith('1 seleccionado') and estilo(pg, '.wzcount', 'color') == VERDE and pg.evaluate("document.querySelector('.mrow.on .mname').innerText.trim()") == 'Museo del Prado', 'C6: «1 seleccionado» en verde y la fila marcada', txt(pg, '.wzcount'))
-        pg.evaluate("document.querySelector('#wzq').__marca = 1"); pg.fill('#wzq', 'pala'); pg.wait_for_timeout(200)
+        pg.evaluate("document.querySelector('#wzq').__marca = 1"); pg.fill('#wzq', 'palacio real'); pg.wait_for_timeout(200)   # Madrid tiene una docena de palacios: «palacio real» deja uno solo
         nombres = pg.evaluate("[...document.querySelectorAll('#mustbox .mrow .mname')].map(x => x.innerText.trim())")
         chk(nombres == ['Palacio Real'] and pg.evaluate("document.querySelector('#wzq').__marca === 1 && document.activeElement.id === 'wzq'"), 'C6: el buscador filtra mientras se escribe, sin perder el foco', nombres)
         pg.fill('#wzq', ''); pg.wait_for_timeout(150); pg.click('.wz .mcat[data-c=museo]'); pg.wait_for_timeout(150)
@@ -271,7 +275,14 @@ with sync_playwright() as p:
         chk(txt(pg, '#wzsave') == 'Guardar selección', 'C6: botón «Guardar selección»', txt(pg, '#wzsave'))
         wz_guardar(pg)
         chk(txt(pg, '#mustbtn') == 'Imprescindibles Museo del Prado', 'C6: la fila muestra lo elegido', txt(pg, '#mustbtn'))
-        wz_sub(pg, '#mustbtn', 'pick'); pg.check('.mrow input[value="m-palacio"]'); pg.click('.wzback'); pg.wait_for_timeout(200)
+        wz_sub(pg, '#mustbtn', 'pick')
+        # dibujo de Franco: al volver a entrar, lo ya elegido va primero (el Prado está entre los museos, después de 60 monumentos: sin esto no se ve)
+        orden = pg.evaluate("[...document.querySelectorAll('#mustbox .mrow')].slice(0, 2).map(r => [r.querySelector('.mname').innerText.trim(), r.querySelector('input').checked])")
+        chk(orden[0] == ['Museo del Prado', True] and orden[1][1] is False, 'C6: al volver a entrar, lo ya elegido aparece primero en la lista', orden)
+        pg.check('.mrow input[value="m-palacio"]'); pg.wait_for_timeout(120)
+        orden2 = pg.evaluate("[...document.querySelectorAll('#mustbox .mrow')].slice(0, 2).map(r => r.querySelector('.mname').innerText.trim())")
+        chk(orden2 == [orden[0][0], orden[1][0]], 'C6: y las filas no cambian de lugar mientras se marca (no saltan bajo el dedo)', [orden2, orden])
+        pg.click('.wzback'); pg.wait_for_timeout(200)
         chk(txt(pg, '#mustbtn') == 'Imprescindibles Museo del Prado', 'C6: la flecha sale sin guardar la selección', txt(pg, '#mustbtn'))
         # lugares a excluir
         wz_sub(pg, '#exclbtn', 'pick')
@@ -358,6 +369,10 @@ with sync_playwright() as p:
         pg.reload(); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(1300)
         wz_abrir(pg, 2)
         d = dias(pg)
+        chk([x['on'] for x in d] == [False, False, False, True, False] and d[0]['hora'] == 'Queda como está', 'D3: al volver a abrir, los días ya armados quedan sin marcar («Queda como está») y el que faltaba, marcado', d)
+        # para leer el horario de un día ya armado hay que marcarlo (sin marcar, la fila dice «Queda como está»)
+        pg.check('.w_day[value="0"]'); pg.check('.w_day[value="1"]'); pg.wait_for_timeout(120)
+        d = dias(pg)
         chk(pg.input_value('#wg_from') == '10:00' and pg.input_value('#wg_until') == '18:00' and pg.evaluate("document.querySelector('.wzgen .wend .on').dataset.m") == 'hard', 'D3: al volver a abrir, el horario general sigue en 10:00 con hora máxima 18:00', pg.input_value('#wg_from'))
         chk(d[1]['hora'] == 'Desde las 14:00' and d[1]['propio'] and d[0]['hora'] == '10:00 – 18:00' and not d[0]['propio'], 'D3: y el Día 2 conserva su horario propio (antes un «Desde las» de 09:30 o más tarde se perdía)', d[:2])
         wz_seguir(pg)
@@ -377,6 +392,7 @@ with sync_playwright() as p:
         # quitar el límite de un día desde Mi viaje: el asistente no lo vuelve a poner
         pg.evaluate("App.clearLimit(0)"); pg.wait_for_timeout(300)
         wz_abrir(pg, 2)
+        pg.check('.w_day[value="0"]'); pg.check('.w_day[value="2"]'); pg.wait_for_timeout(120)   # días ya armados: se marcan para leer su horario
         d = dias(pg)
         chk(d[0]['hora'] == 'Desde las 10:00' and d[0]['propio'] and d[2]['hora'] == '10:00 – 18:00', 'D6: si se quita el «Hasta las…» del Día 1 desde Mi viaje, el asistente lo recuerda sin hora máxima', d[:3])
         chk(not errs, 'D: sin errores en la consola', errs[:2])
@@ -435,6 +451,7 @@ with sync_playwright() as p:
         pg, errs = mk(b, 390)
         setup(pg, *MAD, extra={**PD, 'trip': DOS})
         wz_abrir(pg, 2)
+        pg.wait_for_timeout(420)   # el botón de abajo no responde en los primeros 0,4 s de cada pantalla (doble toque)
         pg.click('#wznext'); pg.wait_for_selector('#dlgback.open', timeout=8000); pg.wait_for_timeout(200)
         chk('Traslado Madrid → Roma' in txt(pg, '#dlg') and wz_paso(pg) == [2, ''], 'E7: si falta un traslado, se pide al continuar el paso 2', txt(pg, '#dlg')[:60])
         pg.click('#dlgNo'); pg.wait_for_timeout(500)
@@ -466,6 +483,44 @@ with sync_playwright() as p:
                 chk(c['w'] <= 720 and abs((c['l'] + c['r']) / 2 - 640) <= 2 and abs(m['h'] - 800) <= 1, 'F · 1280: en una pantalla grande, el asistente es una columna centrada de alto completo', [c, m])
             chk(not errs, f'F · {W}: sin errores en la consola', errs[:2])
             pg.context.close()
+
+    # ---------- H. Doble toque: el botón de abajo queda en el mismo lugar al cambiar de pantalla ----------
+    @sec('H · doble toque')
+    def _():
+        pg, errs = mk(b, 390)
+        setup(pg, *MAD, extra=PD)
+        wz_abrir(pg, 1); pg.wait_for_timeout(450)
+        pg.dblclick('#wznext'); pg.wait_for_timeout(500)
+        chk(wz_paso(pg) == [2, ''], 'H1: un doble toque en «Continuar» avanza un solo paso (no saltea «Días y horarios»)', wz_paso(pg))
+        pg.wait_for_timeout(450); pg.dblclick('#wznext'); pg.wait_for_timeout(700)
+        chk(wz_paso(pg) == [3, ''] and pg.evaluate("!document.getElementById('thinking')") and S(pg)['assign'] == [], 'H2: en el paso 2, un doble toque llega al paso 3 y no genera el itinerario', [wz_paso(pg), len(S(pg)['assign'])])
+        if wz_paso(pg) == [3, '']:
+            wz_sub(pg, '#limbtn', 'lim'); pg.dblclick('#wzsave'); pg.wait_for_timeout(700)
+            chk(wz_paso(pg) == [3, ''] and pg.evaluate("!document.getElementById('thinking')") and S(pg)['assign'] == [], 'H3: un doble toque en «Guardar límites» vuelve al paso 3 y no genera', [wz_paso(pg), len(S(pg)['assign'])])
+            pg.wait_for_timeout(450); pg.click('#wgo'); pg.wait_for_selector('#thinking', timeout=8000)
+            chk(True, 'H4: pasado ese instante, «Generar itinerario» responde')
+            pg.wait_for_function("!document.getElementById('thinking')", timeout=120000)
+        chk(not errs, 'H: sin errores en la consola', errs[:2])
+        pg.context.close()
+
+    # ---------- I. Cada paso entra (casi) en una pantalla, como en los dibujos de Franco ----------
+    @sec('I · una pantalla por paso')
+    def _():
+        pg, errs = mk(b, 390)
+        setup(pg, *MAD, extra=PD)
+        def sobra(): return pg.evaluate("(() => { const b = document.querySelector('.wzbody'); return b.scrollHeight - b.clientHeight; })()")
+        wz_abrir(pg, 1); s1 = sobra()
+        alto = pg.evaluate("[...document.querySelectorAll('.wzint')].map(c => Math.round(c.getBoundingClientRect().height))")
+        wz_seguir(pg); s2 = sobra()
+        renglones = pg.evaluate("document.querySelectorAll('.wdmain small').length")
+        filas = pg.evaluate("[...document.querySelectorAll('.wday')].map(c => Math.round(c.getBoundingClientRect().height))")
+        wz_seguir(pg); s3 = sobra()
+        chk(s1 <= 80, 'I1: el paso 1 entra casi entero en un teléfono de 390 × 844 (se desliza 80 px como mucho)', s1)
+        chk(len(alto) == 4 and max(alto) <= 84, 'I1: las tarjetas de intereses son compactas (84 px de alto como mucho)', alto)
+        chk(s2 <= 0 and s3 <= 0, 'I2: los pasos 2 y 3 entran enteros, sin deslizar', [s2, s3])
+        chk(renglones == 0 and len(filas) == 5 and max(filas) <= 52, 'I3: en un viaje de una ciudad y sin visitas, cada día es un solo renglón («Mar 19»), como en el dibujo', [renglones, filas])
+        chk(not errs, 'I: sin errores en la consola', errs[:2])
+        pg.context.close()
 
     # ---------- G. Colores en los pasos 1 y 2 y en las subpantallas ----------
     @sec('G · colores')

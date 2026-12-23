@@ -112,8 +112,12 @@ def ajustes_sub(pg, k, ms=350):
 # Las pruebas lo manejan como una persona: «Continuar» entre pasos, cada subpantalla se abre tocando su fila y se cierra con su botón de guardar.
 WZ_PASO = "(() => { const w = document.querySelector('#modal.open.wzfull .wz'); return w ? [+w.dataset.step, w.dataset.sub || ''] : null; })()"
 def wz_paso(pg): return pg.evaluate(WZ_PASO)
+def wz_fuera(pg):
+    """Saca el puntero de encima del botón de abajo (si queda ahí, el botón se ve con el color de «pasar por encima»)."""
+    pg.mouse.move(1, 1)
 def wz_seguir(pg):
-    n = wz_paso(pg)[0]; pg.click('#wznext'); pg.wait_for_selector(f'.wz[data-step="{n + 1}"]:not([data-sub])', timeout=8000); pg.wait_for_timeout(120)
+    # el asistente ignora el botón de abajo durante 0,4 s después de cambiar de pantalla (un doble toque no puede avanzar dos pasos): se espera ese tiempo
+    n = wz_paso(pg)[0]; pg.wait_for_timeout(420); pg.click('#wznext'); pg.wait_for_selector(f'.wz[data-step="{n + 1}"]:not([data-sub])', timeout=8000); wz_fuera(pg); pg.wait_for_timeout(120)
 def wz_abrir(pg, paso=1, ms=None):
     """Abre el asistente y avanza hasta el paso pedido (1 a 3). ms: cuánto piensa el armado (window.__WZ_MS)."""
     if ms is not None: pg.evaluate("ms => { window.__WZ_MS = ms; }", ms)
@@ -127,7 +131,7 @@ def wz_ir(pg, paso):
 def wz_sub(pg, sel, nombre):
     pg.click(sel); pg.wait_for_selector(f'.wz[data-sub="{nombre}"]', timeout=8000); pg.wait_for_timeout(120)
 def wz_guardar(pg):
-    pg.click('#wzsave'); pg.wait_for_selector('.wz:not([data-sub])', timeout=8000); pg.wait_for_timeout(120)
+    pg.click('#wzsave'); pg.wait_for_selector('.wz:not([data-sub])', timeout=8000); wz_fuera(pg); pg.wait_for_timeout(120)
 def wz_hora(pg, sel, v):
     pg.fill(sel, v); pg.dispatch_event(sel, 'change'); pg.wait_for_timeout(60)
 def wz_final(pg, modo, hora=None, pre='wg'):
@@ -185,4 +189,5 @@ def wz_gratis(pg, exteriores):
     pg.check('#w_free'); pg.wait_for_selector('#dlgback.open'); pg.wait_for_timeout(150)
     pg.click('#dlgYes' if exteriores else '#dlgNo'); pg.wait_for_timeout(200)
 def wz_generar(pg, espera=120000, pausa=800):
+    pg.wait_for_timeout(420)   # misma espera que en wz_seguir: «Generar itinerario» no responde al segundo toque de un doble toque
     pg.click('#wgo'); pg.wait_for_function("!document.getElementById('thinking')", timeout=espera); pg.wait_for_timeout(pausa)

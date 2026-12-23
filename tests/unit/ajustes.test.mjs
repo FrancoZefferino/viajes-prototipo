@@ -72,9 +72,11 @@ t(!/Ajustes → Mis viajes|Ajustes → Sin conexión|Ajustes → Copia de seguri
 
 // ---------- (revisión de la v58.15) «Personalizá tu experiencia»: dónde se cambia ----------
 // Sin cuenta, la «F» abre el ingreso y no el perfil: el texto tiene que mandar a un camino que funcione con y sin cuenta (Ajustes → Cuenta → Preferencias de viaje).
-t(/Podés cambiarlo cuando quieras desde Ajustes → Cuenta → Preferencias de viaje\./.test(main), '58.15: «Personalizá tu experiencia» manda a Ajustes → Cuenta → Preferencias de viaje');
+// v58.49: esa ventana ya no existe (la primera vez se entra directo al paso 1 de «Planificación inteligente», que edita las mismas preferencias que Perfil).
+// La comprobación de su texto («…desde Ajustes → Cuenta → Preferencias de viaje.») pasa a cuidar que no quede la ventana ni un texto que mande a cambiarlo a otro lado.
+t(!/<h2>[^<`]*Personalizá tu experiencia/.test(main) && !/Podés cambiarlo cuando quieras desde/.test(main), '58.49: ya no existe la ventana «Personalizá tu experiencia» ni su «Podés cambiarlo cuando quieras desde…»');
 t(!/cuando quieras desde tu perfil, en la «F»/.test(main), '58.15: …y ya no dice «desde tu perfil, en la «F»» (sin cuenta la «F» abre el ingreso)');
 
 // ---------- la versión ----------
-t(/APP_VERSION = '58\.48'/.test(read('src/version.js')), '58.48: la versión del código es 58.48');   // se actualiza con cada versión (como en la 58.14 a la 58.35)
+t(/APP_VERSION = '58\.49'/.test(read('src/version.js')), '58.49: la versión del código es 58.49');   // se actualiza con cada versión (como en la 58.14 a la 58.35)
 done();

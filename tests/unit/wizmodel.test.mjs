@@ -79,6 +79,9 @@ t(M.slotLabel({ from: '09:30', hard: true, until: null }) === 'Desde las 09:30',
     { ref: 'L:0', own: false, from: 600, hard: true, until: 1020 }, { ref: 'L:1', own: true, from: 840, hard: false, until: 1170 }, { ref: null, own: true, from: 500, hard: false, until: 1170 }]);
   t(JSON.stringify(h) === JSON.stringify({ gen: { from: 600, hard: true, until: 1020 }, own: { 'L:1': { from: 840, hard: false, until: 1170 } } }), 'se guarda el general y solo los días con horario propio', h);
   t(JSON.stringify(M.cleanHours(h)) === JSON.stringify(h), 'lo guardado pasa la limpieza tal cual');
+  // sin «Hora máxima», la hora que quedó escrita en el formulario no vale nada: no se guarda (al volver a pedir una hora máxima se ofrece 19:30, no una vieja)
+  const v = M.hoursToSave({ from: 600, hard: false, until: 1080 }, [{ ref: 'L:1', own: true, from: 840, hard: false, until: 1080 }, { ref: 'L:2', own: true, from: 570, hard: true, until: 900 }]);
+  t(v.gen.until === 1170 && v.own['L:1'].until === 1170 && v.own['L:2'].until === 900, 'con «Según mi ritmo» no se guarda la hora máxima que había quedado escrita; con «Hora máxima», sí', v);
 }
 
 // ---------- al quitar el límite o el inicio de un día desde Mi viaje, el asistente no lo vuelve a poner ----------
@@ -86,6 +89,7 @@ t(M.slotLabel({ from: '09:30', hard: true, until: null }) === 'Desde las 09:30',
   const h = { gen: { from: 570, hard: false, until: 1170 }, own: { 'L:1': { from: 480, hard: true, until: 900 } } };
   const a = M.forgetLimit(h, 'L:1');
   t(a.own['L:1'].hard === false && a.own['L:1'].from === 480, 'quitar el límite del día: su horario propio queda sin hora máxima', a);
+  t(a.own['L:1'].until === 1170, 'y sin la hora que tenía (si se vuelve a pedir una hora máxima, se ofrece 19:30)', a);
   const b = M.forgetStart(a, 'L:1');
   t(!('L:1' in b.own), 'quitar también el inicio: el día vuelve al horario general (ya no tiene nada propio)', b);
   const g = { gen: { from: 480, hard: true, until: 1020 }, own: {} };

@@ -68,6 +68,7 @@ with sync_playwright() as p:
             setup(pg, **c['setup'])
             wz_abrir(pg, 1, ms=1)
             manejar(pg, c['ops'])
+            pg.wait_for_timeout(420)   # «Generar itinerario» no responde en los primeros 0,4 s de la pantalla (doble toque)
             pg.click('#wgo'); pg.wait_for_function("!document.getElementById('thinking') && App._wz", timeout=120000); pg.wait_for_timeout(700)
             ahora = resumen(pg.evaluate("App._wz"), S(pg))
         except Exception as e:
