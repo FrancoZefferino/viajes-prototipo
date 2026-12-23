@@ -1,0 +1,309 @@
+{
+ "ciudad": "lavaleta",
+ "paseos": {
+  "w-lavaleta-puerta-republica-san-elmo": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q7844323",
+     "nombre": "Fuente del Tritón",
+     "lat": 35.89566,
+     "lng": 14.5083,
+     "distM": 23.5
+    },
+    {
+     "ref": "b:wd-Q613619",
+     "nombre": "Concatedral de San Juan",
+     "lat": 35.89778,
+     "lng": 14.51278,
+     "distM": 21.7
+    },
+    {
+     "ref": "b:wd-Q2044132",
+     "nombre": "Casa Rocca Piccola",
+     "lat": 35.89986,
+     "lng": 14.51542,
+     "distM": 7
+    },
+    {
+     "ref": "osm:w551034666@1",
+     "nombre": "Triq ir-Repubblika",
+     "lat": 35.901622,
+     "lng": 14.517632,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q7844323",
+     "nombre": "Fuente del Tritón",
+     "lat": 35.89566,
+     "lng": 14.5083,
+     "distM": 23.5
+    },
+    {
+     "ref": "b:wd-Q19882533",
+     "nombre": "Casa del Parlamento",
+     "lat": 35.89611,
+     "lng": 14.50972,
+     "distM": 36.3
+    },
+    {
+     "ref": "b:wd-Q613619",
+     "nombre": "Concatedral de San Juan",
+     "lat": 35.89778,
+     "lng": 14.51278,
+     "distM": 21.7
+    },
+    {
+     "ref": "b:wd-Q2044132",
+     "nombre": "Casa Rocca Piccola",
+     "lat": 35.89986,
+     "lng": 14.51542,
+     "distM": 7
+    },
+    {
+     "ref": "b:wd-Q1438745",
+     "nombre": "Fuerte San Elmo",
+     "lat": 35.90194,
+     "lng": 14.51861,
+     "distM": 95.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Concatedral de San Juan es sobria por fuera y muy ornamentada por dentro",
+     "fuente": "wikivoyage:en:Valletta"
+    },
+    {
+     "dato": "La Casa Rocca Piccola es una casa de una familia noble maltesa sobre la calle República",
+     "fuente": "wikivoyage:en:Valletta"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.244,
+    "puntos": 11,
+    "resumen": 11,
+    "minutos": 35,
+    "retroceso": 0.024,
+    "extremosM": 1087,
+    "anclas": [
+     {
+      "ref": "b:wd-Q7844323",
+      "distM": 23.5,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q613619",
+      "distM": 21.7,
+      "km": 0.582
+     },
+     {
+      "ref": "b:wd-Q2044132",
+      "distM": 7,
+      "km": 0.959
+     },
+     {
+      "ref": "osm:w551034666@1",
+      "distM": 0.3,
+      "km": 1.244
+     }
+    ],
+    "sepMaxKm": 0.467,
+    "rodeo": 1.246,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q7844323",
+      "nombre": "Fuente del Tritón",
+      "distM": 23.5
+     },
+     {
+      "ref": "b:wd-Q19882533",
+      "nombre": "Casa del Parlamento",
+      "distM": 36.3
+     },
+     {
+      "ref": "b:wd-Q613619",
+      "nombre": "Concatedral de San Juan",
+      "distM": 21.7
+     },
+     {
+      "ref": "b:wd-Q2044132",
+      "nombre": "Casa Rocca Piccola",
+      "distM": 7
+     },
+     {
+      "ref": "b:wd-Q1438745",
+      "nombre": "Fuerte San Elmo",
+      "distM": 95.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.005
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "39511511b6ecfeb9bf91d9683567fae521768f533442bfeafe2b59dbbde6b424",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/14.5083,35.89566;14.51278,35.89778;14.51542,35.89986;14.517632,35.901622?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:40:37.921Z",
+    "distanciaM": 1250.7
+   }
+  },
+  "w-lavaleta-castilla-barrakka": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q7844323",
+     "nombre": "Fuente del Tritón",
+     "lat": 35.89566,
+     "lng": 14.5083,
+     "distM": 23.5
+    },
+    {
+     "ref": "osm:w1338841998@0.99",
+     "nombre": "Calle República",
+     "lat": 35.896065,
+     "lng": 14.509213,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q2499012",
+     "nombre": "Albergue de Castilla",
+     "lat": 35.89583,
+     "lng": 14.51139,
+     "distM": 23.5
+    },
+    {
+     "ref": "b:wd-Q7898477",
+     "nombre": "Jardines superiores de Barrakka",
+     "lat": 35.89498,
+     "lng": 14.51202,
+     "distM": 3.2
+    },
+    {
+     "ref": "b:wd-Q1297377",
+     "nombre": "Barrakka t'Isfel",
+     "lat": 35.8975,
+     "lng": 14.51778,
+     "distM": 1.8
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q7844323",
+     "nombre": "Fuente del Tritón",
+     "lat": 35.89566,
+     "lng": 14.5083,
+     "distM": 23.5
+    },
+    {
+     "ref": "b:wd-Q2499012",
+     "nombre": "Albergue de Castilla",
+     "lat": 35.89583,
+     "lng": 14.51139,
+     "distM": 23.5
+    },
+    {
+     "ref": "b:wd-Q7898477",
+     "nombre": "Jardines superiores de Barrakka",
+     "lat": 35.89498,
+     "lng": 14.51202,
+     "distM": 3.2
+    },
+    {
+     "ref": "b:wd-Q1297377",
+     "nombre": "Barrakka t'Isfel",
+     "lat": 35.8975,
+     "lng": 14.51778,
+     "distM": 1.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Los jardines superiores de Barrakka dan una vista impresionante del Gran Puerto",
+     "fuente": "wikivoyage:en:Valletta"
+    },
+    {
+     "dato": "El albergue de Castilla es hoy la oficina del primer ministro",
+     "fuente": "wikivoyage:en:Valletta"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.215,
+    "puntos": 28,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0.033,
+    "extremosM": 904,
+    "anclas": [
+     {
+      "ref": "b:wd-Q7844323",
+      "distM": 23.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1338841998@0.99",
+      "distM": 0.2,
+      "km": 0.15
+     },
+     {
+      "ref": "b:wd-Q2499012",
+      "distM": 23.5,
+      "km": 0.422
+     },
+     {
+      "ref": "b:wd-Q7898477",
+      "distM": 3.2,
+      "km": 0.526
+     },
+     {
+      "ref": "b:wd-Q1297377",
+      "distM": 1.8,
+      "km": 1.213
+     }
+    ],
+    "sepMaxKm": 0.589,
+    "rodeo": 1.371,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q7844323",
+      "nombre": "Fuente del Tritón",
+      "distM": 23.5
+     },
+     {
+      "ref": "b:wd-Q2499012",
+      "nombre": "Albergue de Castilla",
+      "distM": 23.5
+     },
+     {
+      "ref": "b:wd-Q7898477",
+      "nombre": "Jardines superiores de Barrakka",
+      "distM": 3.2
+     },
+     {
+      "ref": "b:wd-Q1297377",
+      "nombre": "Barrakka t'Isfel",
+      "distM": 1.8
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-lavaleta-puerta-republica-san-elmo",
+      "parte": 0.163
+     }
+    ],
+    "rutaDif": 0.02
+   },
+   "avisos": [
+    "rodeo: entre «Calle República» y «Albergue de Castilla» el recorrido mide 1,37 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "8bed1a2d3bc5c73dea486709b8a2b0561ce8ec910052ad0dcc8e22f19100b6bf",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/14.5083,35.89566;14.509213,35.896065;14.51139,35.89583;14.51202,35.89498;14.51778,35.8975?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:40:39.197Z",
+    "distanciaM": 1239.7
+   }
+  }
+ },
+ "descartados": {}
+}

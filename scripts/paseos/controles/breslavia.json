@@ -1,0 +1,198 @@
+{
+ "ciudad": "breslavia",
+ "paseos": {
+  "w-breslavia-rynek-ostrow-tumski": {
+   "anclas": [
+    {
+     "ref": "osm:w285931382@0.627",
+     "nombre": "Rynek Ratusz",
+     "lat": 51.109649,
+     "lng": 17.031641,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w24319947@0",
+     "nombre": "Plac Nowy Targ",
+     "lat": 51.110774,
+     "lng": 17.038332,
+     "distM": 3.9
+    },
+    {
+     "ref": "osm:w16313057@0.229",
+     "nombre": "Piaskowa",
+     "lat": 51.112479,
+     "lng": 17.039352,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w51943721@0.762",
+     "nombre": "Świętej Jadwigi",
+     "lat": 51.114726,
+     "lng": 17.040606,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w28354585@0.556",
+     "nombre": "Most Tumski",
+     "lat": 51.114707,
+     "lng": 17.042302,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w23340193@0.352",
+     "nombre": "Katedralna",
+     "lat": 51.114253,
+     "lng": 17.044988,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w23340193@0",
+     "nombre": "Katedralna",
+     "lat": 51.11421,
+     "lng": 17.045829,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q910225",
+     "nombre": "Ayuntamiento de Breslavia",
+     "lat": 51.10961,
+     "lng": 17.03182,
+     "distM": 13.3
+    },
+    {
+     "ref": "b:wd-Q11819126",
+     "nombre": "Plac Nowy Targ we Wrocławiu",
+     "lat": 51.11123,
+     "lng": 17.0382,
+     "distM": 50.6
+    },
+    {
+     "ref": "b:wd-Q1093429",
+     "nombre": "Hala Targowa we Wrocławiu",
+     "lat": 51.11246,
+     "lng": 17.04028,
+     "distM": 64.8
+    },
+    {
+     "ref": "b:wd-Q2320729",
+     "nombre": "Kościół Najświętszej Maryi Panny na Piasku we Wrocławiu",
+     "lat": 51.1146,
+     "lng": 17.04112,
+     "distM": 27.6
+    },
+    {
+     "ref": "b:wd-Q7852706",
+     "nombre": "Most Tumski",
+     "lat": 51.1147,
+     "lng": 17.0423,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q910211",
+     "nombre": "Catedral de Breslavia",
+     "lat": 51.11417,
+     "lng": 17.04658,
+     "distM": 52.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "En Ostrów Tumski hay faroles que se encienden a mano cada noche",
+     "fuente": "wikivoyage:en:Wrocław"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.542,
+    "puntos": 33,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1113,
+    "anclas": [
+     {
+      "ref": "osm:w285931382@0.627",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w24319947@0",
+      "distM": 3.9,
+      "km": 0.613
+     },
+     {
+      "ref": "osm:w16313057@0.229",
+      "distM": 0.1,
+      "km": 0.855
+     },
+     {
+      "ref": "osm:w51943721@0.762",
+      "distM": 0.5,
+      "km": 1.143
+     },
+     {
+      "ref": "osm:w28354585@0.556",
+      "distM": 0.9,
+      "km": 1.283
+     },
+     {
+      "ref": "osm:w23340193@0.352",
+      "distM": 0.3,
+      "km": 1.482
+     },
+     {
+      "ref": "osm:w23340193@0",
+      "distM": 0,
+      "km": 1.542
+     }
+    ],
+    "sepMaxKm": 0.484,
+    "rodeo": 1.266,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q910225",
+      "nombre": "Ayuntamiento de Breslavia",
+      "distM": 13.3
+     },
+     {
+      "ref": "b:wd-Q11819126",
+      "nombre": "Plac Nowy Targ we Wrocławiu",
+      "distM": 50.6
+     },
+     {
+      "ref": "b:wd-Q1093429",
+      "nombre": "Hala Targowa we Wrocławiu",
+      "distM": 64.8
+     },
+     {
+      "ref": "b:wd-Q2320729",
+      "nombre": "Kościół Najświętszej Maryi Panny na Piasku we Wrocławiu",
+      "distM": 27.6
+     },
+     {
+      "ref": "b:wd-Q7852706",
+      "nombre": "Most Tumski",
+      "distM": 0.2
+     },
+     {
+      "ref": "b:wd-Q910211",
+      "nombre": "Catedral de Breslavia",
+      "distM": 52.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.019
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "99425bac261841ba555637ccfccf01b491f47a751d688f201dc9654e67ca6d4d",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/17.031641,51.109649;17.038332,51.110774;17.039352,51.112479;17.040606,51.114726;17.042302,51.114707;17.044988,51.114253;17.045829,51.11421?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:08.400Z",
+    "distanciaM": 1572.2
+   }
+  }
+ },
+ "descartados": {}
+}

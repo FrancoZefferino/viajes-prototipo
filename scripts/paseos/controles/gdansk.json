@@ -1,0 +1,210 @@
+{
+ "ciudad": "gdansk",
+ "paseos": {
+  "w-gdansk-puerta-dorada-santa-maria-grua": {
+   "anclas": [
+    {
+     "ref": "osm:w27477257@0.5",
+     "nombre": "Długa",
+     "lat": 54.349674,
+     "lng": 18.648023,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w256029388@0.783",
+     "nombre": "Długa",
+     "lat": 54.34919,
+     "lng": 18.650996,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w206657610@0.344",
+     "nombre": "Długi Targ",
+     "lat": 54.348383,
+     "lng": 18.653597,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w240110161@0",
+     "nombre": "Długi Targ",
+     "lat": 54.347932,
+     "lng": 18.655633,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w484239679@0.356",
+     "nombre": "Mariacka",
+     "lat": 54.349564,
+     "lng": 18.655679,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q933903",
+     "nombre": "Basílica de Santa María",
+     "lat": 54.34984,
+     "lng": 18.6535,
+     "distM": 19.5
+    },
+    {
+     "ref": "b:wd-Q253930",
+     "nombre": "Grúa medieval de Gdansk",
+     "lat": 54.35056,
+     "lng": 18.6575,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1426552",
+     "nombre": "Puerta dorada",
+     "lat": 54.34967,
+     "lng": 18.64802,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w256029388@0.783",
+     "nombre": "Długa",
+     "lat": 54.34919,
+     "lng": 18.650996,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-Q679506",
+     "nombre": "Długi Targ",
+     "lat": 54.3485,
+     "lng": 18.65367,
+     "distM": 14.1
+    },
+    {
+     "ref": "b:wd-Q783294",
+     "nombre": "Fuente de Neptuno",
+     "lat": 54.34856,
+     "lng": 18.65338,
+     "distM": 13.7
+    },
+    {
+     "ref": "b:wd-Q1450669",
+     "nombre": "Brama Zielona",
+     "lat": 54.34792,
+     "lng": 18.65563,
+     "distM": 1.1
+    },
+    {
+     "ref": "b:wd-Q253930",
+     "nombre": "Grúa medieval de Gdansk",
+     "lat": 54.35056,
+     "lng": 18.6575,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q933903",
+     "nombre": "Basílica de Santa María",
+     "lat": 54.34984,
+     "lng": 18.6535,
+     "distM": 19.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La estatua de Neptuno, patrono de la ciudad, estuvo oculta durante la Segunda Guerra Mundial y en 1954 volvió a su lugar en el Długi Targ",
+     "fuente": "wikivoyage:en:Gdańsk"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.248,
+    "puntos": 19,
+    "resumen": 10,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 623,
+    "anclas": [
+     {
+      "ref": "osm:w27477257@0.5",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w256029388@0.783",
+      "distM": 0.5,
+      "km": 0.203
+     },
+     {
+      "ref": "osm:w206657610@0.344",
+      "distM": 0.3,
+      "km": 0.403
+     },
+     {
+      "ref": "osm:w240110161@0",
+      "distM": 0.1,
+      "km": 0.544
+     },
+     {
+      "ref": "osm:w484239679@0.356",
+      "distM": 0.4,
+      "km": 0.776
+     },
+     {
+      "ref": "b:wd-Q933903",
+      "distM": 19.5,
+      "km": 0.902
+     },
+     {
+      "ref": "b:wd-Q253930",
+      "distM": 0,
+      "km": 1.248
+     }
+    ],
+    "sepMaxKm": 0.271,
+    "rodeo": 1.286,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1426552",
+      "nombre": "Puerta dorada",
+      "distM": 0
+     },
+     {
+      "ref": "osm:w256029388@0.783",
+      "nombre": "Długa",
+      "distM": 0.5
+     },
+     {
+      "ref": "b:wd-Q679506",
+      "nombre": "Długi Targ",
+      "distM": 14.1
+     },
+     {
+      "ref": "b:wd-Q783294",
+      "nombre": "Fuente de Neptuno",
+      "distM": 13.7
+     },
+     {
+      "ref": "b:wd-Q1450669",
+      "nombre": "Brama Zielona",
+      "distM": 1.1
+     },
+     {
+      "ref": "b:wd-Q253930",
+      "nombre": "Grúa medieval de Gdansk",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q933903",
+      "nombre": "Basílica de Santa María",
+      "distM": 19.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "0fc446aa846ae926c2e24b648dcea941e77b9268345d4f0d613dfbc737e0a2c8",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/18.648023,54.349674;18.650996,54.34919;18.653597,54.348383;18.655633,54.347932;18.655679,54.349564;18.6535,54.34984;18.6575,54.35056?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:07.110Z",
+    "distanciaM": 1264.7
+   }
+  }
+ },
+ "descartados": {}
+}

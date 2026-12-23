@@ -1,0 +1,188 @@
+{
+ "ciudad": "mostar",
+ "paseos": {
+  "w-mostar-kriva-cuprija-puente-viejo-sinagoga": {
+   "anclas": [
+    {
+     "ref": "osm:w64388551@0.962",
+     "nombre": "Kriva Ćuprija",
+     "lat": 43.336823,
+     "lng": 17.813094,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w33924615@0.586",
+     "nombre": "Stari most",
+     "lat": 43.337267,
+     "lng": 17.81503,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w35418298@0.487",
+     "nombre": "Kujundžiluk",
+     "lat": 43.337826,
+     "lng": 17.815459,
+     "distM": 2.4
+    },
+    {
+     "ref": "osm:w33924614@0.372",
+     "nombre": "Mala Tepa",
+     "lat": 43.33875,
+     "lng": 17.815055,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w33924606@0.314",
+     "nombre": "Karađozbegova",
+     "lat": 43.341392,
+     "lng": 17.813907,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w35418284@0.696",
+     "nombre": "Braće Ćišića",
+     "lat": 43.340859,
+     "lng": 17.816669,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1670506",
+     "nombre": "Kriva ćuprija",
+     "lat": 43.33683,
+     "lng": 17.81312,
+     "distM": 2.5
+    },
+    {
+     "ref": "b:wd-Q188528",
+     "nombre": "Puente de Mostar",
+     "lat": 43.33728,
+     "lng": 17.81503,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w35418298@0.487",
+     "nombre": "Kujundžiluk",
+     "lat": 43.337826,
+     "lng": 17.815459,
+     "distM": 2.4
+    },
+    {
+     "ref": "b:wd-Q19951166",
+     "nombre": "Koski Mehmed-pašina džamija",
+     "lat": 43.33867,
+     "lng": 17.81475,
+     "distM": 25.9
+    },
+    {
+     "ref": "b:wd-Q1729060",
+     "nombre": "Karađoz-begova džamija",
+     "lat": 43.34138,
+     "lng": 17.81391,
+     "distM": 1.2
+    },
+    {
+     "ref": "b:wd-Q97703819",
+     "nombre": "Sinagoga u Mostaru",
+     "lat": 43.34087,
+     "lng": 17.81721,
+     "distM": 43.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El puente Viejo original lo construyeron los turcos en 1566, fue destruido en 1993 y reconstruido en 2004",
+     "fuente": "wikivoyage:en:Mostar"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.033,
+    "puntos": 19,
+    "resumen": 10,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 533,
+    "anclas": [
+     {
+      "ref": "osm:w64388551@0.962",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w33924615@0.586",
+      "distM": 1.7,
+      "km": 0.184
+     },
+     {
+      "ref": "osm:w35418298@0.487",
+      "distM": 2.4,
+      "km": 0.272
+     },
+     {
+      "ref": "osm:w33924614@0.372",
+      "distM": 0.3,
+      "km": 0.381
+     },
+     {
+      "ref": "osm:w33924606@0.314",
+      "distM": 0.2,
+      "km": 0.729
+     },
+     {
+      "ref": "osm:w35418284@0.696",
+      "distM": 0.1,
+      "km": 1.033
+     }
+    ],
+    "sepMaxKm": 0.307,
+    "rodeo": 1.315,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1670506",
+      "nombre": "Kriva ćuprija",
+      "distM": 2.5
+     },
+     {
+      "ref": "b:wd-Q188528",
+      "nombre": "Puente de Mostar",
+      "distM": 0.3
+     },
+     {
+      "ref": "osm:w35418298@0.487",
+      "nombre": "Kujundžiluk",
+      "distM": 2.4
+     },
+     {
+      "ref": "b:wd-Q19951166",
+      "nombre": "Koski Mehmed-pašina džamija",
+      "distM": 25.9
+     },
+     {
+      "ref": "b:wd-Q1729060",
+      "nombre": "Karađoz-begova džamija",
+      "distM": 1.2
+     },
+     {
+      "ref": "b:wd-Q97703819",
+      "nombre": "Sinagoga u Mostaru",
+      "distM": 43.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [
+    "rodeo: entre «Karađozbegova» y «Braće Ćišića» el recorrido mide 1,32 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "a544a4ef93017dfa963b4e7946403db85cf2138fa87e3fad45516172e60b341f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/17.813094,43.336823;17.81503,43.337267;17.815459,43.337826;17.815055,43.33875;17.813907,43.341392;17.816669,43.340859?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:50.626Z",
+    "distanciaM": 1039.9
+   }
+  }
+ },
+ "descartados": {}
+}

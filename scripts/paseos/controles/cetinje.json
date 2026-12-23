@@ -1,0 +1,182 @@
+{
+ "ciudad": "cetinje",
+ "paseos": {
+  "w-cetinje-iglesia-vlach-monasterio-palacio-azul": {
+   "anclas": [
+    {
+     "ref": "osm:w36457142@0.347",
+     "nombre": "Ulica 12 Novembra",
+     "lat": 42.390553,
+     "lng": 18.924716,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w36557080@0.574",
+     "nombre": "Ul 15",
+     "lat": 42.389219,
+     "lng": 18.922407,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w36557080@1",
+     "nombre": "Ul 15",
+     "lat": 42.388519,
+     "lng": 18.922596,
+     "distM": 3.1
+    },
+    {
+     "ref": "osm:w28433550@0.5",
+     "nombre": "Ulica Njegoševa",
+     "lat": 42.388861,
+     "lng": 18.924575,
+     "distM": 1.5
+    },
+    {
+     "ref": "osm:w257352341@0.407",
+     "nombre": "Ulica Njegoševa",
+     "lat": 42.386087,
+     "lng": 18.92687,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q12013586",
+     "nombre": "Vlaška crkva",
+     "lat": 42.39086,
+     "lng": 18.92442,
+     "distM": 42.2
+    },
+    {
+     "ref": "b:wd-Q2265459",
+     "nombre": "Museo nacional de Montenegro",
+     "lat": 42.38928,
+     "lng": 18.92286,
+     "distM": 38.2
+    },
+    {
+     "ref": "b:wd-Q770580",
+     "nombre": "Monasterio de Cetinje",
+     "lat": 42.38778,
+     "lng": 18.92167,
+     "distM": 114.7
+    },
+    {
+     "ref": "b:wd-osmw167047295",
+     "nombre": "Muzej Kralja Nikole",
+     "lat": 42.38748,
+     "lng": 18.92444,
+     "distM": 99.6
+    },
+    {
+     "ref": "osm:w28433550@0.5",
+     "nombre": "Ulica Njegoševa",
+     "lat": 42.388861,
+     "lng": 18.924575,
+     "distM": 1.5
+    },
+    {
+     "ref": "b:wd-osmw93195628",
+     "nombre": "Plavi Dvorac (Predsjednik Crne Gore)",
+     "lat": 42.38596,
+     "lng": 18.92645,
+     "distM": 37.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El monasterio de Cetinje guarda, entre otras reliquias, la mano derecha de san Juan Bautista y los restos de san Pedro de Cetinje",
+     "fuente": "wikivoyage:en:Cetinje"
+    },
+    {
+     "dato": "La iglesia de Vlach se construyó en 1450",
+     "fuente": "wikivoyage:en:Cetinje"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.019,
+    "puntos": 17,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 524,
+    "anclas": [
+     {
+      "ref": "osm:w36457142@0.347",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w36557080@0.574",
+      "distM": 0.4,
+      "km": 0.345
+     },
+     {
+      "ref": "osm:w36557080@1",
+      "distM": 3.1,
+      "km": 0.424
+     },
+     {
+      "ref": "osm:w28433550@0.5",
+      "distM": 1.5,
+      "km": 0.657
+     },
+     {
+      "ref": "osm:w257352341@0.407",
+      "distM": 0.3,
+      "km": 1.019
+     }
+    ],
+    "sepMaxKm": 0.36,
+    "rodeo": 1.435,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q12013586",
+      "nombre": "Vlaška crkva",
+      "distM": 42.2
+     },
+     {
+      "ref": "b:wd-Q2265459",
+      "nombre": "Museo nacional de Montenegro",
+      "distM": 38.2
+     },
+     {
+      "ref": "b:wd-Q770580",
+      "nombre": "Monasterio de Cetinje",
+      "distM": 114.7
+     },
+     {
+      "ref": "b:wd-osmw167047295",
+      "nombre": "Muzej Kralja Nikole",
+      "distM": 99.6
+     },
+     {
+      "ref": "osm:w28433550@0.5",
+      "nombre": "Ulica Njegoševa",
+      "distM": 1.5
+     },
+     {
+      "ref": "b:wd-osmw93195628",
+      "nombre": "Plavi Dvorac (Predsjednik Crne Gore)",
+      "distM": 37.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [
+    "rodeo: entre «Ulica 12 Novembra» y «Ul 15» el recorrido mide 1,44 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Ul 15» y «Ulica Njegoševa» el recorrido mide 1,40 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "lugar nombrado «Monasterio de Cetinje» (b:wd-Q770580): queda a 115 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "e0e520f40181946888f87056f13e562c2e492f95a02c3f4d0b28ea77ecbd0105",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/18.924716,42.390553;18.922407,42.389219;18.922596,42.388519;18.924575,42.388861;18.92687,42.386087?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:53.178Z",
+    "distanciaM": 1029.7
+   }
+  }
+ },
+ "descartados": {}
+}

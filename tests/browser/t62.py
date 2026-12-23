@@ -1,5 +1,5 @@
 # v58.21 · Paseos a pie con el recorrido guardado, y la pestaña «Paseos a pie» en una ciudad que todavía no tiene.
-#   A · ciudad sin paseos (Belgrado): la pestaña lo dice y explica cómo armar uno propio; «Ir al mapa» solo en el celular.
+#   A · ciudad sin paseos (Belgrado con sus paseos quitados al vuelo, porque desde la v58.46 tiene): la pestaña lo dice y explica cómo armar uno propio; «Ir al mapa» solo en el celular.
 #   B · un paseo con traza (de prueba, metido al vuelo en el archivo de Belgrado): se dibuja con su traza, entero y partido en tramos por el motor,
 #       y NUNCA pide su ruta (las rutas están caídas en toda la prueba: se cuentan los pedidos). Control: un paseo de los de antes sí la pide.
 #   C · datos reales: Oslo tiene paseos en las dos listas, se abren, se dibujan con su traza, no piden ruta, y el asistente deja incluirlos y arma el viaje con ellos.
@@ -48,8 +48,11 @@ ID = 'w-belgrado-prueba'
 PASEO = {'id': ID, 'name': 'Paseo de prueba entre la mezquita y el museo', 'km': round(largo_km(TRAZA), 2), 'visit': 35,
          'desc': 'Un paseo armado para la prueba: pasa junto a la mezquita Bajrakli y junto al Museo Nacional.', 'tip': 'Consejo de prueba.',
          'desde': 'Dorćol', 'hasta': 'Plaza de la República', 'fuentes': ['Wikivoyage'], 'path': RESUMEN, 'traza': TRAZA}
-assert ORIGINAL.count('"walks":[]}') == 1, 'Belgrado ya no es una ciudad sin paseos: esta prueba necesita otra'
-CAMBIADO = ORIGINAL.replace('"walks":[]}', '"walks":[' + json.dumps(PASEO, ensure_ascii=False) + ']}')
+PREFIJO = ORIGINAL[:ORIGINAL.index('=', ORIGINAL.index(']=') + 1) + 1]
+def con_paseos(lista):                      # el archivo real de Belgrado con esta lista de paseos en lugar de la suya
+    return PREFIJO + json.dumps(dict(CRUDO, walks=lista), ensure_ascii=False, separators=(',', ':')) + ';\n'
+SIN_PASEOS, CAMBIADO = con_paseos([]), con_paseos([PASEO])
+def sin_paseos(pg): pg.route('**/ciudades/belgrado.*.js', lambda r: r.fulfill(status=200, content_type='text/javascript', body=SIN_PASEOS))
 LARGO = largo_km(TRAZA)
 def largo_dibujado(coords): return largo_km([[c[1], c[0]] for c in coords])
 
@@ -76,6 +79,7 @@ with sync_playwright() as p:
         @sec(f'A · ciudad sin paseos ({donde})')
         def _():
             pg, errs = mk(b, W, mobile=movil)
+            sin_paseos(pg)
             setup(pg, 'belgrado', '2027-01-19', '2027-01-21')
             paseos(pg); t = cuerpo(pg)
             chk('Todavía no hay paseos recomendados para Belgrado.' in t, f'A {donde}: la pestaña dice que la ciudad todavía no tiene paseos recomendados, con su nombre', t[:200])
@@ -97,6 +101,7 @@ with sync_playwright() as p:
     @sec('A · ciudad sin paseos, con un paseo propio')
     def _():
         pg, errs = mk(b, 390)
+        sin_paseos(pg)
         setup(pg, 'belgrado', '2027-01-19', '2027-01-21', assign=[{'uid': 'a1', 'id': 'cw-prueba', 'day': 0}],
               extra={'customWalks': [{'id': 'cw-prueba', 'from': 'wd-' + QM, 'to': 'wd-' + QN}]})
         paseos(pg); t = cuerpo(pg)

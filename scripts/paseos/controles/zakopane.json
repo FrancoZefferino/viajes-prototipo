@@ -1,0 +1,152 @@
+{
+ "ciudad": "zakopane",
+ "paseos": {
+  "w-zakopane-krupowki-koscieliska-cementerio": {
+   "anclas": [
+    {
+     "ref": "osm:w217430861@0.701",
+     "nombre": "Krupówki",
+     "lat": 49.292545,
+     "lng": 19.957353,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w217430732@0.298",
+     "nombre": "Krupówki",
+     "lat": 49.294444,
+     "lng": 19.952656,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w557261715@0.641",
+     "nombre": "Kościeliska",
+     "lat": 49.295862,
+     "lng": 19.946474,
+     "distM": 2.2
+    },
+    {
+     "ref": "osm:w557261715@0.029",
+     "nombre": "Kościeliska",
+     "lat": 49.296311,
+     "lng": 19.947615,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w217430861@0.701",
+     "nombre": "Krupówki",
+     "lat": 49.292545,
+     "lng": 19.957353,
+     "distM": 0.6
+    },
+    {
+     "ref": "b:wd-Q6619380",
+     "nombre": "Muzeum Tatrzańskie im. dra Tytusa Chałubińskiego",
+     "lat": 49.2948,
+     "lng": 19.9499,
+     "distM": 88.8
+    },
+    {
+     "ref": "osm:w557261715@0.641",
+     "nombre": "Kościeliska",
+     "lat": 49.295862,
+     "lng": 19.946474,
+     "distM": 2.2
+    },
+    {
+     "ref": "b:wd-Q11745183",
+     "nombre": "Kościół Matki Bożej Częstochowskiej w Zakopanem",
+     "lat": 49.296,
+     "lng": 19.9463,
+     "distM": 19.7
+    },
+    {
+     "ref": "b:wd-osmw174899239",
+     "nombre": "Cmentarz Zasłużonych na Pęksowym Brzyzku",
+     "lat": 49.29684,
+     "lng": 19.94706,
+     "distM": 70.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El cementerio de los Distinguidos de Pęksowy Brzyzek, de la década de 1850, es el más antiguo; muchas de sus lápidas son obras de arte de madera y piedra",
+     "fuente": "wikivoyage:en:Zakopane"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.095,
+    "puntos": 18,
+    "resumen": 7,
+    "minutos": 30,
+    "retroceso": 0.064,
+    "extremosM": 821,
+    "anclas": [
+     {
+      "ref": "osm:w217430861@0.701",
+      "distM": 0.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:w217430732@0.298",
+      "distM": 1,
+      "km": 0.401
+     },
+     {
+      "ref": "osm:w557261715@0.641",
+      "distM": 2.2,
+      "km": 0.986
+     },
+     {
+      "ref": "osm:w557261715@0.029",
+      "distM": 0.4,
+      "km": 1.095
+     }
+    ],
+    "sepMaxKm": 0.475,
+    "rodeo": 1.229,
+    "nombrados": [
+     {
+      "ref": "osm:w217430861@0.701",
+      "nombre": "Krupówki",
+      "distM": 0.6
+     },
+     {
+      "ref": "b:wd-Q6619380",
+      "nombre": "Muzeum Tatrzańskie im. dra Tytusa Chałubińskiego",
+      "distM": 88.8
+     },
+     {
+      "ref": "osm:w557261715@0.641",
+      "nombre": "Kościeliska",
+      "distM": 2.2
+     },
+     {
+      "ref": "b:wd-Q11745183",
+      "nombre": "Kościół Matki Bożej Częstochowskiej w Zakopanem",
+      "distM": 19.7
+     },
+     {
+      "ref": "b:wd-osmw174899239",
+      "nombre": "Cmentarz Zasłużonych na Pęksowym Brzyzku",
+      "distM": 70.9
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.015
+   },
+   "avisos": [
+    "retroceso: repite el 6 % del recorrido (máximo 8 %)"
+   ],
+   "ruta": {
+    "sha256": "05e59da499885727bd36f152daf1653ebdbd16f4cf5c8c3740330a87c34906a5",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/19.957353,49.292545;19.952656,49.294444;19.946474,49.295862;19.947615,49.296311?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:12.241Z",
+    "distanciaM": 1112.1
+   }
+  }
+ },
+ "descartados": {}
+}

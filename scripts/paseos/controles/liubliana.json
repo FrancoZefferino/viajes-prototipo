@@ -1,0 +1,356 @@
+{
+ "ciudad": "liubliana",
+ "paseos": {
+  "w-liubliana-dragones-triple-puente-congreso": {
+   "anclas": [
+    {
+     "ref": "osm:w1223484005@0.81",
+     "nombre": "Petkovškovo nabrežje",
+     "lat": 46.052152,
+     "lng": 14.510217,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w197347807@0.126",
+     "nombre": "Adamič-Lundrovo nabrežje",
+     "lat": 46.051417,
+     "lng": 14.508575,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w453076140@0.373",
+     "nombre": "Tromostovje",
+     "lat": 46.051092,
+     "lng": 14.506237,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w5033210@0.178",
+     "nombre": "Mestni trg",
+     "lat": 46.049884,
+     "lng": 14.506697,
+     "distM": 3.2
+    },
+    {
+     "ref": "osm:w883439866@0.027",
+     "nombre": "Čevljarski most",
+     "lat": 46.048367,
+     "lng": 14.505576,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w1223800342@0",
+     "nombre": "Plaza del Congreso",
+     "lat": 46.049914,
+     "lng": 14.503662,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q660029",
+     "nombre": "Puente de los Dragones",
+     "lat": 46.05194,
+     "lng": 14.51028,
+     "distM": 2.6
+    },
+    {
+     "ref": "b:wd-Q12034073",
+     "nombre": "Mercado central de Liubliana",
+     "lat": 46.05143,
+     "lng": 14.50857,
+     "distM": 2.1
+    },
+    {
+     "ref": "b:wd-Q676315",
+     "nombre": "Puente Triple",
+     "lat": 46.05108,
+     "lng": 14.5062,
+     "distM": 3.3
+    },
+    {
+     "ref": "b:wd-Q3444329",
+     "nombre": "Ayuntamiento de Liubliana",
+     "lat": 46.04972,
+     "lng": 14.50712,
+     "distM": 34.2
+    },
+    {
+     "ref": "b:wd-Q5138810",
+     "nombre": "Čevljarski most",
+     "lat": 46.04839,
+     "lng": 14.50557,
+     "distM": 2.4
+    },
+    {
+     "ref": "b:wd-Q5160826",
+     "nombre": "Plaza del Congreso en Liubliana",
+     "lat": 46.05007,
+     "lng": 14.50369,
+     "distM": 17.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "En 1988 se hizo en la plaza del Congreso la primera manifestación libre, comienzo de la primavera eslovena que llevó a la independencia en 1991",
+     "fuente": "wikivoyage:en:Ljubljana"
+    },
+    {
+     "dato": "El puente de los Dragones se terminó en 1901 y lo custodian cuatro dragones del escudo de la ciudad",
+     "fuente": "wikivoyage:en:Ljubljana"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.047,
+    "puntos": 18,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 564,
+    "anclas": [
+     {
+      "ref": "osm:w1223484005@0.81",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w197347807@0.126",
+      "distM": 0.6,
+      "km": 0.195
+     },
+     {
+      "ref": "osm:w453076140@0.373",
+      "distM": 0.3,
+      "km": 0.393
+     },
+     {
+      "ref": "osm:w5033210@0.178",
+      "distM": 3.2,
+      "km": 0.546
+     },
+     {
+      "ref": "osm:w883439866@0.027",
+      "distM": 0,
+      "km": 0.764
+     },
+     {
+      "ref": "osm:w1223800342@0",
+      "distM": 0.5,
+      "km": 1.047
+     }
+    ],
+    "sepMaxKm": 0.226,
+    "rodeo": 1.292,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q660029",
+      "nombre": "Puente de los Dragones",
+      "distM": 2.6
+     },
+     {
+      "ref": "b:wd-Q12034073",
+      "nombre": "Mercado central de Liubliana",
+      "distM": 2.1
+     },
+     {
+      "ref": "b:wd-Q676315",
+      "nombre": "Puente Triple",
+      "distM": 3.3
+     },
+     {
+      "ref": "b:wd-Q3444329",
+      "nombre": "Ayuntamiento de Liubliana",
+      "distM": 34.2
+     },
+     {
+      "ref": "b:wd-Q5138810",
+      "nombre": "Čevljarski most",
+      "distM": 2.4
+     },
+     {
+      "ref": "b:wd-Q5160826",
+      "nombre": "Plaza del Congreso en Liubliana",
+      "distM": 17.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.014
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "6c9a01eb45da62d24aad9c0b12e52ae7e28ef47d3c6da39eef1b1f64ada4bc96",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/14.510217,46.052152;14.508575,46.051417;14.506237,46.051092;14.506697,46.049884;14.505576,46.048367;14.503662,46.049914?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:42.952Z",
+    "distanciaM": 1061.5
+   }
+  },
+  "w-liubliana-preseren-parque-tivoli": {
+   "anclas": [
+    {
+     "ref": "osm:w5033058@0.916",
+     "nombre": "Wolfova ulica",
+     "lat": 46.051395,
+     "lng": 14.505925,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w914191012@0.89",
+     "nombre": "Prešernova cesta",
+     "lat": 46.052471,
+     "lng": 14.49921,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w24764259@0.35",
+     "nombre": "Jakopičevo sprehajališče",
+     "lat": 46.053938,
+     "lng": 14.496322,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1889515",
+     "nombre": "Plaza Preseren",
+     "lat": 46.05137,
+     "lng": 14.50595,
+     "distM": 3.2
+    },
+    {
+     "ref": "b:wd-Q7242492",
+     "nombre": "Monumento a Prešeren",
+     "lat": 46.05136,
+     "lng": 14.50628,
+     "distM": 28
+    },
+    {
+     "ref": "b:wd-Q676315",
+     "nombre": "Puente Triple",
+     "lat": 46.05108,
+     "lng": 14.5062,
+     "distM": 40
+    },
+    {
+     "ref": "b:wd-Q7541826",
+     "nombre": "Ópera de Liubliana",
+     "lat": 46.05259,
+     "lng": 14.50065,
+     "distM": 36.4
+    },
+    {
+     "ref": "b:wd-Q2033282",
+     "nombre": "Museo nacional de Eslovenia",
+     "lat": 46.05222,
+     "lng": 14.49944,
+     "distM": 30.5
+    },
+    {
+     "ref": "b:wd-Q11234584",
+     "nombre": "Museo de Arte Moderno de Liubliana",
+     "lat": 46.05296,
+     "lng": 14.49881,
+     "distM": 22.5
+    },
+    {
+     "ref": "b:wd-Q2428528",
+     "nombre": "Parque Tivoli",
+     "lat": 46.0539,
+     "lng": 14.4967,
+     "distM": 4.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El parque Tivoli es el principal parque de la ciudad",
+     "fuente": "wikivoyage:es:Liubliana"
+    },
+    {
+     "dato": "La estatua de la plaza Prešeren es del poeta nacional France Prešeren (1800-1849)",
+     "fuente": "wikivoyage:es:Liubliana"
+    },
+    {
+     "dato": "La plaza Prešeren, al norte del Triple Puente, tiene la estatua del poeta nacional esloveno",
+     "fuente": "wikivoyage:en:Ljubljana"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.975,
+    "puntos": 14,
+    "resumen": 9,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 793,
+    "anclas": [
+     {
+      "ref": "osm:w5033058@0.916",
+      "distM": 0.7,
+      "km": 0
+     },
+     {
+      "ref": "osm:w914191012@0.89",
+      "distM": 0,
+      "km": 0.57
+     },
+     {
+      "ref": "osm:w24764259@0.35",
+      "distM": 0.2,
+      "km": 0.975
+     }
+    ],
+    "sepMaxKm": 0.532,
+    "rodeo": 1.47,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1889515",
+      "nombre": "Plaza Preseren",
+      "distM": 3.2
+     },
+     {
+      "ref": "b:wd-Q7242492",
+      "nombre": "Monumento a Prešeren",
+      "distM": 28
+     },
+     {
+      "ref": "b:wd-Q676315",
+      "nombre": "Puente Triple",
+      "distM": 40
+     },
+     {
+      "ref": "b:wd-Q7541826",
+      "nombre": "Ópera de Liubliana",
+      "distM": 36.4
+     },
+     {
+      "ref": "b:wd-Q2033282",
+      "nombre": "Museo nacional de Eslovenia",
+      "distM": 30.5
+     },
+     {
+      "ref": "b:wd-Q11234584",
+      "nombre": "Museo de Arte Moderno de Liubliana",
+      "distM": 22.5
+     },
+     {
+      "ref": "b:wd-Q2428528",
+      "nombre": "Parque Tivoli",
+      "distM": 4.9
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.017
+   },
+   "avisos": [
+    "rodeo: entre «Prešernova cesta» y «Jakopičevo sprehajališče» el recorrido mide 1,47 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "0bc0269d0ff1f1b6d3ff2a373c83c7d19edf0271a4d69bba7704a5b6eb9d9d75",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/14.505925,46.051395;14.49921,46.052471;14.496322,46.053938?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:44.227Z",
+    "distanciaM": 992.2
+   }
+  }
+ },
+ "descartados": {}
+}

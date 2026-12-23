@@ -1,0 +1,169 @@
+{
+ "ciudad": "belgrado",
+ "paseos": {
+  "w-belgrado-republica-knez-mihailova-kalemegdan": {
+   "anclas": [
+    {
+     "ref": "osm:w720375806@0.6",
+     "nombre": "Трг републике",
+     "lat": 44.816268,
+     "lng": 20.460192,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w720375801@0.5",
+     "nombre": "Кнеза Михаила",
+     "lat": 44.818684,
+     "lng": 20.455458,
+     "distM": 1.6
+    },
+    {
+     "ref": "osm:w1532071642@0.5",
+     "nombre": "Кнеза Михаила",
+     "lat": 44.81966,
+     "lng": 20.45384,
+     "distM": 2.5
+    },
+    {
+     "ref": "osm:w1453077457@0.469",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 44.82196,
+     "lng": 20.452452,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q1287997",
+     "nombre": "Pobednik",
+     "lat": 44.82303,
+     "lng": 20.44769,
+     "distM": 3.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2633804",
+     "nombre": "Plaza de la República",
+     "lat": 44.81644,
+     "lng": 20.46011,
+     "distM": 19.8
+    },
+    {
+     "ref": "b:wd-Q1420986",
+     "nombre": "Calle Knez Mihailova",
+     "lat": 44.81778,
+     "lng": 20.45694,
+     "distM": 11.9
+    },
+    {
+     "ref": "b:wd-Q599868",
+     "nombre": "Kalemegdan",
+     "lat": 44.82442,
+     "lng": 20.45046,
+     "distM": 116.6
+    },
+    {
+     "ref": "b:wd-Q1409017",
+     "nombre": "Belgrade Fortress",
+     "lat": 44.8236,
+     "lng": 20.4503,
+     "distM": 25
+    },
+    {
+     "ref": "b:wd-Q1287997",
+     "nombre": "Pobednik",
+     "lat": 44.82303,
+     "lng": 20.44769,
+     "distM": 3.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El núcleo de Belgrado está sobre una altura que domina la confluencia del Sava y el Danubio",
+     "fuente": "wikivoyage:en:Belgrade"
+    },
+    {
+     "dato": "La Knez Mihailova es la principal calle peatonal de Belgrado, con elegantes edificios del siglo XIX, y va desde Kalemegdan hasta la plaza de la República",
+     "fuente": "wikivoyage:en:Belgrade"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.505,
+    "puntos": 26,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1237,
+    "anclas": [
+     {
+      "ref": "osm:w720375806@0.6",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w720375801@0.5",
+      "distM": 1.6,
+      "km": 0.489
+     },
+     {
+      "ref": "osm:w1532071642@0.5",
+      "distM": 2.5,
+      "km": 0.656
+     },
+     {
+      "ref": "osm:w1453077457@0.469",
+      "distM": 0.1,
+      "km": 0.983
+     },
+     {
+      "ref": "b:wd-Q1287997",
+      "distM": 3.4,
+      "km": 1.505
+     }
+    ],
+    "sepMaxKm": 0.459,
+    "rodeo": 1.324,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2633804",
+      "nombre": "Plaza de la República",
+      "distM": 19.8
+     },
+     {
+      "ref": "b:wd-Q1420986",
+      "nombre": "Calle Knez Mihailova",
+      "distM": 11.9
+     },
+     {
+      "ref": "b:wd-Q599868",
+      "nombre": "Kalemegdan",
+      "distM": 116.6
+     },
+     {
+      "ref": "b:wd-Q1409017",
+      "nombre": "Belgrade Fortress",
+      "distM": 25
+     },
+     {
+      "ref": "b:wd-Q1287997",
+      "nombre": "Pobednik",
+      "distM": 3.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [
+    "rodeo: entre «(sin nombre: highway=footway)» y «Pobednik» el recorrido mide 1,32 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "lugar nombrado «Kalemegdan» (b:wd-Q599868): queda a 117 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "1ee739d52972b7732f0754173e997d06485ee8fe899b4c6b3238422401ded202",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/20.460192,44.816268;20.455458,44.818684;20.45384,44.81966;20.452452,44.82196;20.44769,44.82303?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:54.470Z",
+    "distanciaM": 1520.9
+   }
+  }
+ },
+ "descartados": {}
+}

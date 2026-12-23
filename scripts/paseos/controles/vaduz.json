@@ -1,0 +1,188 @@
+{
+ "ciudad": "vaduz",
+ "paseos": {
+  "w-vaduz-catedral-staedtle-castillo": {
+   "anclas": [
+    {
+     "ref": "osm:w1211620147@0.343",
+     "nombre": "Sankt Florinsgasse",
+     "lat": 47.136379,
+     "lng": 9.522779,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w297699632@0.557",
+     "nombre": "Städtle",
+     "lat": 47.139501,
+     "lng": 9.522595,
+     "distM": 2.3
+    },
+    {
+     "ref": "osm:w571067342@1",
+     "nombre": "Städtle",
+     "lat": 47.141077,
+     "lng": 9.521079,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w28712186@0",
+     "nombre": "Schlossweg",
+     "lat": 47.142079,
+     "lng": 9.523325,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w80183981@0.5",
+     "nombre": "Schlossweg",
+     "lat": 47.142367,
+     "lng": 9.524143,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w6062311@0.5",
+     "nombre": "Schlossweg",
+     "lat": 47.141726,
+     "lng": 9.524311,
+     "distM": 2.6
+    },
+    {
+     "ref": "osm:w1348462812@0",
+     "nombre": "Schlossweg",
+     "lat": 47.140536,
+     "lng": 9.524227,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q156427",
+     "nombre": "Catedral de San Florián de Vaduz",
+     "lat": 47.1362,
+     "lng": 9.5227,
+     "distM": 20.8
+    },
+    {
+     "ref": "b:wd-osmn935278222",
+     "nombre": "Landtag des Fürstentums Liechtenstein",
+     "lat": 47.13773,
+     "lng": 9.52269,
+     "distM": 18
+    },
+    {
+     "ref": "b:wd-Q1557760",
+     "nombre": "Museo nacional de Liechtenstein",
+     "lat": 47.13825,
+     "lng": 9.52268,
+     "distM": 13.4
+    },
+    {
+     "ref": "b:wd-Q1792561",
+     "nombre": "Kunstmuseum Liechtenstein",
+     "lat": 47.13931,
+     "lng": 9.52253,
+     "distM": 5.8
+    },
+    {
+     "ref": "b:wd-Q694782",
+     "nombre": "Castillo de Vaduz",
+     "lat": 47.13944,
+     "lng": 9.52444,
+     "distM": 122.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El castillo de Vaduz es la residencia oficial del príncipe de Liechtenstein, y desde la corta subida hasta él se ven los alrededores",
+     "fuente": "wikivoyage:en:Vaduz"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.333,
+    "puntos": 27,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0.015,
+    "extremosM": 473,
+    "anclas": [
+     {
+      "ref": "osm:w1211620147@0.343",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w297699632@0.557",
+      "distM": 2.3,
+      "km": 0.355
+     },
+     {
+      "ref": "osm:w571067342@1",
+      "distM": 0.3,
+      "km": 0.601
+     },
+     {
+      "ref": "osm:w28712186@0",
+      "distM": 0.4,
+      "km": 0.835
+     },
+     {
+      "ref": "osm:w80183981@0.5",
+      "distM": 0.7,
+      "km": 1.022
+     },
+     {
+      "ref": "osm:w6062311@0.5",
+      "distM": 2.6,
+      "km": 1.167
+     },
+     {
+      "ref": "osm:w1348462812@0",
+      "distM": 0.5,
+      "km": 1.333
+     }
+    ],
+    "sepMaxKm": 0.345,
+    "rodeo": 1.249,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q156427",
+      "nombre": "Catedral de San Florián de Vaduz",
+      "distM": 20.8
+     },
+     {
+      "ref": "b:wd-osmn935278222",
+      "nombre": "Landtag des Fürstentums Liechtenstein",
+      "distM": 18
+     },
+     {
+      "ref": "b:wd-Q1557760",
+      "nombre": "Museo nacional de Liechtenstein",
+      "distM": 13.4
+     },
+     {
+      "ref": "b:wd-Q1792561",
+      "nombre": "Kunstmuseum Liechtenstein",
+      "distM": 5.8
+     },
+     {
+      "ref": "b:wd-Q694782",
+      "nombre": "Castillo de Vaduz",
+      "distM": 122.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.019
+   },
+   "avisos": [
+    "lugar nombrado «Castillo de Vaduz» (b:wd-Q694782): queda a 123 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "63bd6727569164e6e40b27bc2a8778994be3bd2f5d4fd4a9b87ffed902288302",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/9.522779,47.136379;9.522595,47.139501;9.521079,47.141077;9.523325,47.142079;9.524143,47.142367;9.524311,47.141726;9.524227,47.140536?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:23.757Z",
+    "distanciaM": 1358.6
+   }
+  }
+ },
+ "descartados": {}
+}

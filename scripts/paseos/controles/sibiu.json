@@ -1,0 +1,164 @@
+{
+ "ciudad": "sibiu",
+ "paseos": {
+  "w-sibiu-plaza-unirii-plaza-huet": {
+   "anclas": [
+    {
+     "ref": "osm:w46779527@0.835",
+     "nombre": "Strada Ioan Lupaș",
+     "lat": 45.793119,
+     "lng": 24.148421,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w24536789@0.366",
+     "nombre": "Calle Nicolae Balcescu",
+     "lat": 45.793317,
+     "lng": 24.149248,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w254008852@0.335",
+     "nombre": "Piața Mare",
+     "lat": 45.796498,
+     "lng": 24.150897,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w1510380238@0.622",
+     "nombre": "Piața Mare",
+     "lat": 45.796584,
+     "lng": 24.151858,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w617820723@0.155",
+     "nombre": "Piața Albert Huet",
+     "lat": 45.79736,
+     "lng": 24.149943,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w617820723@0.575",
+     "nombre": "Piața Albert Huet",
+     "lat": 45.797799,
+     "lng": 24.149581,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w24536789@0.366",
+     "nombre": "Calle Nicolae Balcescu",
+     "lat": 45.793317,
+     "lng": 24.149248,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q850207",
+     "nombre": "Muzeul Brukenthal",
+     "lat": 45.7965,
+     "lng": 24.15061,
+     "distM": 22.5
+    },
+    {
+     "ref": "osm:w617820723@0.155",
+     "nombre": "Piața Albert Huet",
+     "lat": 45.79736,
+     "lng": 24.149943,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q1760429",
+     "nombre": "Catedral Luterana de Sibiu",
+     "lat": 45.7978,
+     "lng": 24.1498,
+     "distM": 17.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El museo Brukenthal lleva el nombre de Samuel Brukenthal, gobernador de Transilvania en el siglo XVIII, y exhibe su colección de pinturas",
+     "fuente": "wikivoyage:es:Sibiu"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.953,
+    "puntos": 25,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0.031,
+    "extremosM": 525,
+    "anclas": [
+     {
+      "ref": "osm:w46779527@0.835",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "osm:w24536789@0.366",
+      "distM": 0.1,
+      "km": 0.091
+     },
+     {
+      "ref": "osm:w254008852@0.335",
+      "distM": 0.3,
+      "km": 0.516
+     },
+     {
+      "ref": "osm:w1510380238@0.622",
+      "distM": 0.1,
+      "km": 0.653
+     },
+     {
+      "ref": "osm:w617820723@0.155",
+      "distM": 0,
+      "km": 0.883
+     },
+     {
+      "ref": "osm:w617820723@0.575",
+      "distM": 0.1,
+      "km": 0.953
+     }
+    ],
+    "sepMaxKm": 0.374,
+    "rodeo": 1.342,
+    "nombrados": [
+     {
+      "ref": "osm:w24536789@0.366",
+      "nombre": "Calle Nicolae Balcescu",
+      "distM": 0.1
+     },
+     {
+      "ref": "b:wd-Q850207",
+      "nombre": "Muzeul Brukenthal",
+      "distM": 22.5
+     },
+     {
+      "ref": "osm:w617820723@0.155",
+      "nombre": "Piața Albert Huet",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q1760429",
+      "nombre": "Catedral Luterana de Sibiu",
+      "distM": 17.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.008
+   },
+   "avisos": [
+    "rodeo: entre «Piața Mare» y «Piața Albert Huet» el recorrido mide 1,34 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "503f642dbedad9930ad4236b88dc5eb9807e2767b8f7c6cd51a319a87190fac1",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/24.148421,45.793119;24.149248,45.793317;24.150897,45.796498;24.151858,45.796584;24.149943,45.79736;24.149581,45.797799?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:40:12.369Z",
+    "distanciaM": 960.2
+   }
+  }
+ },
+ "descartados": {}
+}

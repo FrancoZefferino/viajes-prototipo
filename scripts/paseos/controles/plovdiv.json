@@ -1,0 +1,325 @@
+{
+ "ciudad": "plovdiv",
+ "paseos": {
+  "w-plovdiv-jardin-zar-simeon-estadio-romano": {
+   "anclas": [
+    {
+     "ref": "osm:w157613729@0.474",
+     "nombre": "Велико Търново",
+     "lat": 42.140843,
+     "lng": 24.747397,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w426847986@0.706",
+     "nombre": "Княз Александър I Батенберг",
+     "lat": 42.143554,
+     "lng": 24.749592,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w426847986@0.357",
+     "nombre": "Княз Александър I Батенберг",
+     "lat": 42.145507,
+     "lng": 24.749103,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w1009092108@0.582",
+     "nombre": "Княз Александър I Батенберг",
+     "lat": 42.147782,
+     "lng": 24.748193,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q26046109",
+     "nombre": "Odeón romano de Filipópolis",
+     "lat": 42.14361,
+     "lng": 24.7504,
+     "distM": 66.9
+    },
+    {
+     "ref": "b:wd-Q7205170",
+     "nombre": "Estadio romano",
+     "lat": 42.14757,
+     "lng": 24.74802,
+     "distM": 17.7
+    },
+    {
+     "ref": "b:wd-Q3409197",
+     "nombre": "Mezquita Dzhumaya",
+     "lat": 42.14786,
+     "lng": 24.74834,
+     "distM": 15.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "En la peatonal, antes de subir al casco antiguo, se ve el estadio romano",
+     "fuente": "wikivoyage:en:Plovdiv"
+    },
+    {
+     "dato": "La calle principal está cerrada al tránsito y al otro extremo de la peatonal están el odeón y el foro romanos",
+     "fuente": "wikivoyage:en:Plovdiv"
+    },
+    {
+     "dato": "El estadio romano está bajo las calles de la ciudad",
+     "fuente": "wikivoyage:en:Plovdiv"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.907,
+    "puntos": 15,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 770,
+    "anclas": [
+     {
+      "ref": "osm:w157613729@0.474",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w426847986@0.706",
+      "distM": 0.1,
+      "km": 0.411
+     },
+     {
+      "ref": "osm:w426847986@0.357",
+      "distM": 0.2,
+      "km": 0.632
+     },
+     {
+      "ref": "osm:w1009092108@0.582",
+      "distM": 0.3,
+      "km": 0.907
+     }
+    ],
+    "sepMaxKm": 0.35,
+    "rodeo": 1.173,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q26046109",
+      "nombre": "Odeón romano de Filipópolis",
+      "distM": 66.9
+     },
+     {
+      "ref": "b:wd-Q7205170",
+      "nombre": "Estadio romano",
+      "distM": 17.7
+     },
+     {
+      "ref": "b:wd-Q3409197",
+      "nombre": "Mezquita Dzhumaya",
+      "distM": 15.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "dbc0212af64d60a676b79f40913f269df86e69f50bb1b2b8aa962a75a89a4b5b",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/24.747397,42.140843;24.749592,42.143554;24.749103,42.145507;24.748193,42.147782?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:40:20.047Z",
+    "distanciaM": 913
+   }
+  },
+  "w-plovdiv-dzhumaya-teatro-romano-nebet-tepe": {
+   "anclas": [
+    {
+     "ref": "osm:w426847986@0.357",
+     "nombre": "Княз Александър I Батенберг",
+     "lat": 42.145507,
+     "lng": 24.749103,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w1009092108@0.582",
+     "nombre": "Княз Александър I Батенберг",
+     "lat": 42.147782,
+     "lng": 24.748193,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w405025432@0.096",
+     "nombre": "Съборна",
+     "lat": 42.148034,
+     "lng": 24.749458,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w74868474@0.5",
+     "nombre": "Тодор Самодумов",
+     "lat": 42.147644,
+     "lng": 24.751504,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w205490967@0.892",
+     "nombre": "Съборна",
+     "lat": 42.149769,
+     "lng": 24.75266,
+     "distM": 3.1
+    },
+    {
+     "ref": "osm:w204968695@0.392",
+     "nombre": "Стръмна",
+     "lat": 42.149867,
+     "lng": 24.753302,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w35952001@1",
+     "nombre": "Д-р Стоян Чомаков",
+     "lat": 42.150945,
+     "lng": 24.75276,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q3409197",
+     "nombre": "Mezquita Dzhumaya",
+     "lat": 42.14786,
+     "lng": 24.74834,
+     "distM": 15.2
+    },
+    {
+     "ref": "b:wd-Q1363208",
+     "nombre": "Teatro romano de Plovdiv",
+     "lat": 42.14684,
+     "lng": 24.75101,
+     "distM": 96
+    },
+    {
+     "ref": "b:wd-Q5117391",
+     "nombre": "Church of St Constantine and Helena",
+     "lat": 42.1497,
+     "lng": 24.75288,
+     "distM": 17.5
+    },
+    {
+     "ref": "b:wd-Q876619",
+     "nombre": "Museo Etnográfico Regional de Plovdiv",
+     "lat": 42.15,
+     "lng": 24.75306,
+     "distM": 18.7
+    },
+    {
+     "ref": "b:wd-Q12288006",
+     "nombre": "Nebet Tepe",
+     "lat": 42.15124,
+     "lng": 24.75218,
+     "distM": 57.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El teatro romano, con vista a la ciudad, está parcialmente restaurado y todavía se usa para conciertos",
+     "fuente": "wikivoyage:en:Plovdiv"
+    },
+    {
+     "dato": "En el casco antiguo hay calles empedradas y una buena colección de edificios del Renacimiento búlgaro",
+     "fuente": "wikivoyage:en:Plovdiv"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.103,
+    "puntos": 23,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0.036,
+    "extremosM": 673,
+    "anclas": [
+     {
+      "ref": "osm:w426847986@0.357",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1009092108@0.582",
+      "distM": 0.3,
+      "km": 0.275
+     },
+     {
+      "ref": "osm:w405025432@0.096",
+      "distM": 0.1,
+      "km": 0.396
+     },
+     {
+      "ref": "osm:w74868474@0.5",
+      "distM": 0.5,
+      "km": 0.584
+     },
+     {
+      "ref": "osm:w205490967@0.892",
+      "distM": 3.1,
+      "km": 0.849
+     },
+     {
+      "ref": "osm:w204968695@0.392",
+      "distM": 0.3,
+      "km": 0.93
+     },
+     {
+      "ref": "osm:w35952001@1",
+      "distM": 0.1,
+      "km": 1.102
+     }
+    ],
+    "sepMaxKm": 0.263,
+    "rodeo": 1.149,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q3409197",
+      "nombre": "Mezquita Dzhumaya",
+      "distM": 15.2
+     },
+     {
+      "ref": "b:wd-Q1363208",
+      "nombre": "Teatro romano de Plovdiv",
+      "distM": 96
+     },
+     {
+      "ref": "b:wd-Q5117391",
+      "nombre": "Church of St Constantine and Helena",
+      "distM": 17.5
+     },
+     {
+      "ref": "b:wd-Q876619",
+      "nombre": "Museo Etnográfico Regional de Plovdiv",
+      "distM": 18.7
+     },
+     {
+      "ref": "b:wd-Q12288006",
+      "nombre": "Nebet Tepe",
+      "distM": 57.6
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-plovdiv-jardin-zar-simeon-estadio-romano",
+      "parte": 0.324
+     }
+    ],
+    "rutaDif": 0.007
+   },
+   "avisos": [
+    "superposición: el 32 % va por donde va w-plovdiv-jardin-zar-simeon-estadio-romano (máximo 40 %)"
+   ],
+   "ruta": {
+    "sha256": "29dbb467f8c3b62dbfd4a014cafda010e9e0f7d0c5dbc59e71f589cce26cd1ca",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/24.749103,42.145507;24.748193,42.147782;24.749458,42.148034;24.751504,42.147644;24.75266,42.149769;24.753302,42.149867;24.75276,42.150945?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:40:21.324Z",
+    "distanciaM": 1111
+   }
+  }
+ },
+ "descartados": {}
+}

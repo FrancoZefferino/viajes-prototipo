@@ -1,0 +1,355 @@
+{
+ "ciudad": "zagreb",
+ "paseos": {
+  "w-zagreb-jelacic-dolac-ciudad-alta": {
+   "anclas": [
+    {
+     "ref": "osm:w35031166@0.283",
+     "nombre": "Plaza Ban Jelačić",
+     "lat": 45.812916,
+     "lng": 15.977105,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w142843178@0",
+     "nombre": "Kaptol",
+     "lat": 45.81435,
+     "lng": 15.977917,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w29565341@0.735",
+     "nombre": "Calle Tkalčićeva",
+     "lat": 45.817317,
+     "lng": 15.976295,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w239295213@0.927",
+     "nombre": "Kamenita ulica",
+     "lat": 45.815798,
+     "lng": 15.97531,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w239295212@0.266",
+     "nombre": "Plaza de San Marcos",
+     "lat": 45.816108,
+     "lng": 15.973917,
+     "distM": 21.1
+    },
+    {
+     "ref": "osm:w45325942@0.563",
+     "nombre": "Strossmayerovo šetalište",
+     "lat": 45.814475,
+     "lng": 15.972465,
+     "distM": 0.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w35031166@0.283",
+     "nombre": "Plaza Ban Jelačić",
+     "lat": 45.812916,
+     "lng": 15.977105,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q3509156",
+     "nombre": "Mercado Dolac",
+     "lat": 45.81417,
+     "lng": 15.9775,
+     "distM": 0.8
+    },
+    {
+     "ref": "b:wd-Q7810662",
+     "nombre": "Calle Tkalčićeva",
+     "lat": 45.81732,
+     "lng": 15.97631,
+     "distM": 0.8
+    },
+    {
+     "ref": "b:wd-Q603560",
+     "nombre": "Kamenita vrata",
+     "lat": 45.8158,
+     "lng": 15.9753,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q1637186",
+     "nombre": "Iglesia de San Marcos",
+     "lat": 45.81611,
+     "lng": 15.97389,
+     "distM": 20.9
+    },
+    {
+     "ref": "b:wd-Q2986837",
+     "nombre": "Torre Lotrščak",
+     "lat": 45.81463,
+     "lng": 15.97325,
+     "distM": 5.4
+    },
+    {
+     "ref": "osm:w45325942@0.563",
+     "nombre": "Strossmayerovo šetalište",
+     "lat": 45.814475,
+     "lng": 15.972465,
+     "distM": 0.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Puerta de Piedra (Kamenita vrata) es un santuario de la Virgen donde se encienden velas, y se pide guardar silencio al pasar",
+     "fuente": "wikivoyage:en:Zagreb"
+    },
+    {
+     "dato": "La iglesia de San Marcos es conocida por el tejado de tejas de colores con los escudos de Croacia y de Zagreb",
+     "fuente": "wikivoyage:en:Zagreb"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.268,
+    "puntos": 27,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0.039,
+    "extremosM": 399,
+    "anclas": [
+     {
+      "ref": "osm:w35031166@0.283",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w142843178@0",
+      "distM": 0.1,
+      "km": 0.23
+     },
+     {
+      "ref": "osm:w29565341@0.735",
+      "distM": 0.4,
+      "km": 0.656
+     },
+     {
+      "ref": "osm:w239295213@0.927",
+      "distM": 0.7,
+      "km": 0.897
+     },
+     {
+      "ref": "osm:w239295212@0.266",
+      "distM": 21.1,
+      "km": 1.014
+     },
+     {
+      "ref": "osm:w45325942@0.563",
+      "distM": 0.6,
+      "km": 1.268
+     }
+    ],
+    "sepMaxKm": 0.351,
+    "rodeo": 1.347,
+    "nombrados": [
+     {
+      "ref": "osm:w35031166@0.283",
+      "nombre": "Plaza Ban Jelačić",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-Q3509156",
+      "nombre": "Mercado Dolac",
+      "distM": 0.8
+     },
+     {
+      "ref": "b:wd-Q7810662",
+      "nombre": "Calle Tkalčićeva",
+      "distM": 0.8
+     },
+     {
+      "ref": "b:wd-Q603560",
+      "nombre": "Kamenita vrata",
+      "distM": 0.1
+     },
+     {
+      "ref": "b:wd-Q1637186",
+      "nombre": "Iglesia de San Marcos",
+      "distM": 20.9
+     },
+     {
+      "ref": "b:wd-Q2986837",
+      "nombre": "Torre Lotrščak",
+      "distM": 5.4
+     },
+     {
+      "ref": "osm:w45325942@0.563",
+      "nombre": "Strossmayerovo šetalište",
+      "distM": 0.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.021
+   },
+   "avisos": [
+    "principio y fin: quedan a 399 m en línea recta (mínimo 300): es casi un circuito",
+    "rodeo: entre «Plaza Ban Jelačić» y «Kaptol» el recorrido mide 1,35 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Calle Tkalčićeva» y «Kamenita ulica» el recorrido mide 1,31 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "78f80f394916c0e55d8f52f3804316d08d2879c44d03ea830a64e468a3d292e9",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/15.977105,45.812916;15.977917,45.81435;15.976295,45.817317;15.97531,45.815798;15.973917,45.816108;15.972465,45.814475?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:33.990Z",
+    "distanciaM": 1295.4
+   }
+  },
+  "w-zagreb-catedral-zrinjevac-tomislav": {
+   "anclas": [
+    {
+     "ref": "osm:w785343130@0",
+     "nombre": "Kaptol",
+     "lat": 45.814384,
+     "lng": 15.978559,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w35031166@0.283",
+     "nombre": "Plaza Ban Jelačić",
+     "lat": 45.812916,
+     "lng": 15.977105,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w27271536@0.196",
+     "nombre": "Trg Josipa Jurja Strossmayera",
+     "lat": 45.808985,
+     "lng": 15.977798,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1262257661@0.342",
+     "nombre": "Trg kralja Tomislava",
+     "lat": 45.805235,
+     "lng": 15.978722,
+     "distM": 0.8
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q312220",
+     "nombre": "Catedral de Zagreb",
+     "lat": 45.81444,
+     "lng": 15.97972,
+     "distM": 90.2
+    },
+    {
+     "ref": "osm:w35031166@0.283",
+     "nombre": "Plaza Ban Jelačić",
+     "lat": 45.812916,
+     "lng": 15.977105,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q612619",
+     "nombre": "Zrinjevac",
+     "lat": 45.81028,
+     "lng": 15.97806,
+     "distM": 42.9
+    },
+    {
+     "ref": "osm:w27271536@0.196",
+     "nombre": "Trg Josipa Jurja Strossmayera",
+     "lat": 45.808985,
+     "lng": 15.977798,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1262257661@0.342",
+     "nombre": "Trg kralja Tomislava",
+     "lat": 45.805235,
+     "lng": 15.978722,
+     "distM": 0.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La catedral de Zagreb es el monumento más conocido de la ciudad y fue dañada por el terremoto de marzo de 2020",
+     "fuente": "wikivoyage:en:Zagreb"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.189,
+    "puntos": 21,
+    "resumen": 11,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 1011,
+    "anclas": [
+     {
+      "ref": "osm:w785343130@0",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w35031166@0.283",
+      "distM": 0.3,
+      "km": 0.256
+     },
+     {
+      "ref": "osm:w27271536@0.196",
+      "distM": 0.1,
+      "km": 0.72
+     },
+     {
+      "ref": "osm:w1262257661@0.342",
+      "distM": 0.8,
+      "km": 1.189
+     }
+    ],
+    "sepMaxKm": 0.438,
+    "rodeo": 1.292,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q312220",
+      "nombre": "Catedral de Zagreb",
+      "distM": 90.2
+     },
+     {
+      "ref": "osm:w35031166@0.283",
+      "nombre": "Plaza Ban Jelačić",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-Q612619",
+      "nombre": "Zrinjevac",
+      "distM": 42.9
+     },
+     {
+      "ref": "osm:w27271536@0.196",
+      "nombre": "Trg Josipa Jurja Strossmayera",
+      "distM": 0.1
+     },
+     {
+      "ref": "osm:w1262257661@0.342",
+      "nombre": "Trg kralja Tomislava",
+      "distM": 0.8
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-zagreb-jelacic-dolac-ciudad-alta",
+      "parte": 0.167
+     }
+    ],
+    "rutaDif": 0.009
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "8ae3041ffffd6770962e36424802874dfb3e692368075bf605e26d86aaf99ea7",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/15.978559,45.814384;15.977105,45.812916;15.977798,45.808985;15.978722,45.805235?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:35.263Z",
+    "distanciaM": 1200
+   }
+  }
+ },
+ "descartados": {}
+}

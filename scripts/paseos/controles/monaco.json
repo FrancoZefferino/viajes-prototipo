@@ -1,0 +1,338 @@
+{
+ "ciudad": "monaco",
+ "paseos": {
+  "w-monaco-rampe-roca-oceanografico": {
+   "anclas": [
+    {
+     "ref": "osm:w168897628@0.05",
+     "nombre": "Rampe Major",
+     "lat": 43.732183,
+     "lng": 7.419841,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w168897628@0.6",
+     "nombre": "Rampe Major",
+     "lat": 43.731954,
+     "lng": 7.420648,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w1089844297@0.5",
+     "nombre": "Rampe Major",
+     "lat": 43.731654,
+     "lng": 7.420962,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w4227155@0.432",
+     "nombre": "Place du Palais",
+     "lat": 43.731152,
+     "lng": 7.42066,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w167625726@0",
+     "nombre": "Place de la Mairie",
+     "lat": 43.731086,
+     "lng": 7.423505,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w850261577@1",
+     "nombre": "Rue de l'Abbaye",
+     "lat": 43.730097,
+     "lng": 7.422867,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w168890944@0.893",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 43.729664,
+     "lng": 7.424013,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w158007917@0.555",
+     "nombre": "Avenue Saint-Martin",
+     "lat": 43.730812,
+     "lng": 7.425298,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w4227203",
+     "nombre": "Place d'Armes",
+     "lat": 43.732599,
+     "lng": 7.419482,
+     "distM": 54.5
+    },
+    {
+     "ref": "osm:w168897628@0.6",
+     "nombre": "Rampe Major",
+     "lat": 43.731954,
+     "lng": 7.420648,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q1164788",
+     "nombre": "Palacio del príncipe de Mónaco",
+     "lat": 43.73142,
+     "lng": 7.42028,
+     "distM": 42.7
+    },
+    {
+     "ref": "b:wd-Q667450",
+     "nombre": "Catedral de San Nicolás",
+     "lat": 43.73021,
+     "lng": 7.42266,
+     "distM": 20.8
+    },
+    {
+     "ref": "b:wd-Q16900477",
+     "nombre": "Jardines San Martín",
+     "lat": 43.7298,
+     "lng": 7.42397,
+     "distM": 15.5
+    },
+    {
+     "ref": "b:wd-Q851527",
+     "nombre": "Museo Oceanográfico de Mónaco",
+     "lat": 43.73083,
+     "lng": 7.42528,
+     "distM": 2.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El palacio del príncipe, en el viejo Monaco-Ville, ofrece una vista panorámica del puerto y de Montecarlo",
+     "fuente": "wikivoyage:en:Monaco"
+    },
+    {
+     "dato": "Monaco-Ville, «la Roca», conserva el trazado de pueblo medieval, casi todo peatonal",
+     "fuente": "wikivoyage:en:Monaco"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.102,
+    "puntos": 35,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0.009,
+    "extremosM": 465,
+    "anclas": [
+     {
+      "ref": "osm:w168897628@0.05",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w168897628@0.6",
+      "distM": 0.4,
+      "km": 0.07
+     },
+     {
+      "ref": "osm:w1089844297@0.5",
+      "distM": 0,
+      "km": 0.197
+     },
+     {
+      "ref": "osm:w4227155@0.432",
+      "distM": 0.2,
+      "km": 0.304
+     },
+     {
+      "ref": "osm:w167625726@0",
+      "distM": 0.3,
+      "km": 0.556
+     },
+     {
+      "ref": "osm:w850261577@1",
+      "distM": 0,
+      "km": 0.724
+     },
+     {
+      "ref": "osm:w168890944@0.893",
+      "distM": 0.3,
+      "km": 0.934
+     },
+     {
+      "ref": "osm:w158007917@0.555",
+      "distM": 0.3,
+      "km": 1.102
+     }
+    ],
+    "sepMaxKm": 0.229,
+    "rodeo": 1.401,
+    "nombrados": [
+     {
+      "ref": "osm:w4227203",
+      "nombre": "Place d'Armes",
+      "distM": 54.5
+     },
+     {
+      "ref": "osm:w168897628@0.6",
+      "nombre": "Rampe Major",
+      "distM": 0.4
+     },
+     {
+      "ref": "b:wd-Q1164788",
+      "nombre": "Palacio del príncipe de Mónaco",
+      "distM": 42.7
+     },
+     {
+      "ref": "b:wd-Q667450",
+      "nombre": "Catedral de San Nicolás",
+      "distM": 20.8
+     },
+     {
+      "ref": "b:wd-Q16900477",
+      "nombre": "Jardines San Martín",
+      "distM": 15.5
+     },
+     {
+      "ref": "b:wd-Q851527",
+      "nombre": "Museo Oceanográfico de Mónaco",
+      "distM": 2.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.019
+   },
+   "avisos": [
+    "rodeo: entre «Rue de l'Abbaye» y «(sin nombre: highway=footway)» el recorrido mide 1,40 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "5777b252a4a788c52457fb90e2474cb065e7abb37a57d7d26eb08891f75897b9",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/7.419841,43.732183;7.420648,43.731954;7.420962,43.731654;7.42066,43.731152;7.423505,43.731086;7.422867,43.730097;7.424013,43.729664;7.425298,43.730812?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:27.598Z",
+    "distanciaM": 1122.3
+   }
+  },
+  "w-monaco-santa-devota-casino-jardin-japones": {
+   "anclas": [
+    {
+     "ref": "osm:w334361297@0.779",
+     "nombre": "Escalier Sainte-Dévote",
+     "lat": 43.737329,
+     "lng": 7.420808,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w808387086@0.878",
+     "nombre": "Place du Casino",
+     "lat": 43.739331,
+     "lng": 7.427991,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w1202451511@0.885",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 43.742353,
+     "lng": 7.430972,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q584191",
+     "nombre": "Iglesia de Santa Devota",
+     "lat": 43.73751,
+     "lng": 7.42098,
+     "distM": 24.1
+    },
+    {
+     "ref": "b:wd-osmn4416197079",
+     "nombre": "Casino de Monte Carlo",
+     "lat": 43.73916,
+     "lng": 7.42802,
+     "distM": 15.2
+    },
+    {
+     "ref": "b:wd-Q1577048",
+     "nombre": "Ópera de Montecarlo",
+     "lat": 43.73889,
+     "lng": 7.42833,
+     "distM": 35.9
+    },
+    {
+     "ref": "b:wd-Q15229360",
+     "nombre": "Jardín japonés de Mónaco",
+     "lat": 43.74233,
+     "lng": 7.43098,
+     "distM": 1.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El complejo del Casino de Montecarlo incluye el casino, la Ópera de Mónaco y las oficinas de los Ballets de Montecarlo",
+     "fuente": "wikivoyage:en:Monaco"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.315,
+    "puntos": 35,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 988,
+    "anclas": [
+     {
+      "ref": "osm:w334361297@0.779",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w808387086@0.878",
+      "distM": 0.2,
+      "km": 0.757
+     },
+     {
+      "ref": "osm:w1202451511@0.885",
+      "distM": 0.4,
+      "km": 1.314
+     }
+    ],
+    "sepMaxKm": 0.619,
+    "rodeo": 1.356,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q584191",
+      "nombre": "Iglesia de Santa Devota",
+      "distM": 24.1
+     },
+     {
+      "ref": "b:wd-osmn4416197079",
+      "nombre": "Casino de Monte Carlo",
+      "distM": 15.2
+     },
+     {
+      "ref": "b:wd-Q1577048",
+      "nombre": "Ópera de Montecarlo",
+      "distM": 35.9
+     },
+     {
+      "ref": "b:wd-Q15229360",
+      "nombre": "Jardín japonés de Mónaco",
+      "distM": 1.9
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [
+    "rodeo: entre «Place du Casino» y «(sin nombre: highway=footway)» el recorrido mide 1,36 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "e3681b0d8354ce1120f8cc21e0c005d4ce5417028baa693f1afb27d5acf5458f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/7.420808,43.737329;7.427991,43.739331;7.430972,43.742353?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:28.871Z",
+    "distanciaM": 1332.5
+   }
+  }
+ },
+ "descartados": {}
+}

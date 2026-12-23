@@ -1,0 +1,229 @@
+{
+ "ciudad": "skopie",
+ "paseos": {
+  "w-skopie-plaza-macedonia-puente-piedra-bazar": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q3078453",
+     "nombre": "Porta Macedonia",
+     "lat": 41.99444,
+     "lng": 21.43222,
+     "distM": 12.9
+    },
+    {
+     "ref": "b:wd-Q1780883",
+     "nombre": "Puente de Piedra",
+     "lat": 41.99699,
+     "lng": 21.43307,
+     "distM": 0.8
+    },
+    {
+     "ref": "b:wd-Q7533907",
+     "nombre": "Skanderbeg Square",
+     "lat": 41.99917,
+     "lng": 21.43694,
+     "distM": 2.7
+    },
+    {
+     "ref": "b:wd-Q1283985",
+     "nombre": "Daout Pacha Hammam",
+     "lat": 41.99861,
+     "lng": 21.43583,
+     "distM": 18.8
+    },
+    {
+     "ref": "osm:w174767505@0.5",
+     "nombre": "Архиепископ Ангелариј",
+     "lat": 41.999469,
+     "lng": 21.435654,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w30086750@0.5",
+     "nombre": "Архиепископ Ангелариј",
+     "lat": 41.999876,
+     "lng": 21.435747,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w664363931@0.5",
+     "nombre": "Самоилова",
+     "lat": 42.00127,
+     "lng": 21.434798,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q1267418",
+     "nombre": "Mustafa Paşa Mosque",
+     "lat": 42.00194,
+     "lng": 21.43542,
+     "distM": 24.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q3078453",
+     "nombre": "Porta Macedonia",
+     "lat": 41.99444,
+     "lng": 21.43222,
+     "distM": 12.9
+    },
+    {
+     "ref": "b:wd-Q3070972",
+     "nombre": "Plaza Macedonia",
+     "lat": 41.99612,
+     "lng": 21.4317,
+     "distM": 32.2
+    },
+    {
+     "ref": "b:wd-Q1780883",
+     "nombre": "Puente de Piedra",
+     "lat": 41.99699,
+     "lng": 21.43307,
+     "distM": 0.8
+    },
+    {
+     "ref": "b:wd-Q7533907",
+     "nombre": "Skanderbeg Square",
+     "lat": 41.99917,
+     "lng": 21.43694,
+     "distM": 2.7
+    },
+    {
+     "ref": "b:wd-Q1283985",
+     "nombre": "Daout Pacha Hammam",
+     "lat": 41.99861,
+     "lng": 21.43583,
+     "distM": 18.8
+    },
+    {
+     "ref": "b:wd-Q1267418",
+     "nombre": "Mustafa Paşa Mosque",
+     "lat": 42.00194,
+     "lng": 21.43542,
+     "distM": 24.4
+    },
+    {
+     "ref": "b:wd-Q1262367",
+     "nombre": "Fortaleza de Skopie",
+     "lat": 42,
+     "lng": 21.43444,
+     "distM": 91.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Puente de Piedra es uno de los símbolos de Skopie y une la ciudad vieja con Centar, sobre el Vardar",
+     "fuente": "wikivoyage:en:Skopje"
+    },
+    {
+     "dato": "La mezquita de Mustafa Pasha es del siglo XV y los dos baños turcos en buen estado hoy son museos",
+     "fuente": "wikivoyage:en:Skopje"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.646,
+    "puntos": 33,
+    "resumen": 12,
+    "minutos": 45,
+    "retroceso": 0.049,
+    "extremosM": 902,
+    "anclas": [
+     {
+      "ref": "b:wd-Q3078453",
+      "distM": 12.9,
+      "km": 0.008
+     },
+     {
+      "ref": "b:wd-Q1780883",
+      "distM": 0.8,
+      "km": 0.41
+     },
+     {
+      "ref": "b:wd-Q7533907",
+      "distM": 2.7,
+      "km": 0.864
+     },
+     {
+      "ref": "b:wd-Q1283985",
+      "distM": 18.8,
+      "km": 1.071
+     },
+     {
+      "ref": "osm:w174767505@0.5",
+      "distM": 1.4,
+      "km": 1.251
+     },
+     {
+      "ref": "osm:w30086750@0.5",
+      "distM": 0.6,
+      "km": 1.297
+     },
+     {
+      "ref": "osm:w664363931@0.5",
+      "distM": 0.2,
+      "km": 1.506
+     },
+     {
+      "ref": "b:wd-Q1267418",
+      "distM": 24.4,
+      "km": 1.646
+     }
+    ],
+    "sepMaxKm": 0.401,
+    "rodeo": 1.384,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q3078453",
+      "nombre": "Porta Macedonia",
+      "distM": 12.9
+     },
+     {
+      "ref": "b:wd-Q3070972",
+      "nombre": "Plaza Macedonia",
+      "distM": 32.2
+     },
+     {
+      "ref": "b:wd-Q1780883",
+      "nombre": "Puente de Piedra",
+      "distM": 0.8
+     },
+     {
+      "ref": "b:wd-Q7533907",
+      "nombre": "Skanderbeg Square",
+      "distM": 2.7
+     },
+     {
+      "ref": "b:wd-Q1283985",
+      "nombre": "Daout Pacha Hammam",
+      "distM": 18.8
+     },
+     {
+      "ref": "b:wd-Q1267418",
+      "nombre": "Mustafa Paşa Mosque",
+      "distM": 24.4
+     },
+     {
+      "ref": "b:wd-Q1262367",
+      "nombre": "Fortaleza de Skopie",
+      "distM": 91.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [
+    "rodeo: entre «Porta Macedonia» y «Puente de Piedra» el recorrido mide 1,38 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Skanderbeg Square» y «Daout Pacha Hammam» el recorrido mide 1,38 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "6a4adae91fe81372dce554c0ea58bed3fb9ff19991159cb7d352691d2164ab4f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/21.43222,41.99444;21.43307,41.99699;21.43694,41.99917;21.43583,41.99861;21.435654,41.999469;21.435747,41.999876;21.434798,42.00127;21.43542,42.00194?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:40:26.433Z",
+    "distanciaM": 1660.7
+   }
+  }
+ },
+ "descartados": {}
+}

@@ -1,0 +1,185 @@
+{
+ "ciudad": "kutnahora",
+ "paseos": {
+  "w-kutnahora-santa-barbara-patio-italiano": {
+   "anclas": [
+    {
+     "ref": "osm:w62195464@1",
+     "nombre": "Barborská",
+     "lat": 49.945428,
+     "lng": 15.263897,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w62195464@0.561",
+     "nombre": "Barborská",
+     "lat": 49.946237,
+     "lng": 15.264252,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w119086958@0.781",
+     "nombre": "Rejskovo náměstí",
+     "lat": 49.948796,
+     "lng": 15.263989,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w191509788@0.271",
+     "nombre": "Jakubská",
+     "lat": 49.948175,
+     "lng": 15.267633,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w546083243@0.461",
+     "nombre": "Havlíčkovo náměstí",
+     "lat": 49.948495,
+     "lng": 15.267501,
+     "distM": 0.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q913185",
+     "nombre": "Iglesia de Santa Bárbara",
+     "lat": 49.94493,
+     "lng": 15.26363,
+     "distM": 58.6
+    },
+    {
+     "ref": "osm:w62195464@0.561",
+     "nombre": "Barborská",
+     "lat": 49.946237,
+     "lng": 15.264252,
+     "distM": 1
+    },
+    {
+     "ref": "b:wd-osmn1786225132",
+     "nombre": "GASK",
+     "lat": 49.94626,
+     "lng": 15.26412,
+     "distM": 10.8
+    },
+    {
+     "ref": "b:wd-Q11084250",
+     "nombre": "České muzeum stříbra",
+     "lat": 49.9476,
+     "lng": 15.2653,
+     "distM": 60.4
+    },
+    {
+     "ref": "b:wd-Q12027820",
+     "nombre": "Kamenná kašna v Kutné Hoře",
+     "lat": 49.9488,
+     "lng": 15.2639,
+     "distM": 4.3
+    },
+    {
+     "ref": "b:wd-Q1087662",
+     "nombre": "Vlašský dvůr",
+     "lat": 49.94833,
+     "lng": 15.26861,
+     "distM": 72.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El museo checo de la plata, en Hrádek, es el punto de partida de las visitas a las minas, que se inundaron en la Edad Media",
+     "fuente": "wikivoyage:en:Kutná Hora"
+    },
+    {
+     "dato": "Las obras de Santa Bárbara empezaron hacia 1380 con el taller de Peter Parler, autor de la catedral de San Vito de Praga",
+     "fuente": "wikivoyage:en:Kutná Hora"
+    },
+    {
+     "dato": "El Patio Italiano fue casa de la moneda y residencia real",
+     "fuente": "wikivoyage:en:Kutná Hora"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.898,
+    "puntos": 25,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 426,
+    "anclas": [
+     {
+      "ref": "osm:w62195464@1",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w62195464@0.561",
+      "distM": 1,
+      "km": 0.093
+     },
+     {
+      "ref": "osm:w119086958@0.781",
+      "distM": 0,
+      "km": 0.48
+     },
+     {
+      "ref": "osm:w191509788@0.271",
+      "distM": 0.6,
+      "km": 0.81
+     },
+     {
+      "ref": "osm:w546083243@0.461",
+      "distM": 0.6,
+      "km": 0.898
+     }
+    ],
+    "sepMaxKm": 0.284,
+    "rodeo": 1.366,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q913185",
+      "nombre": "Iglesia de Santa Bárbara",
+      "distM": 58.6
+     },
+     {
+      "ref": "osm:w62195464@0.561",
+      "nombre": "Barborská",
+      "distM": 1
+     },
+     {
+      "ref": "b:wd-osmn1786225132",
+      "nombre": "GASK",
+      "distM": 10.8
+     },
+     {
+      "ref": "b:wd-Q11084250",
+      "nombre": "České muzeum stříbra",
+      "distM": 60.4
+     },
+     {
+      "ref": "b:wd-Q12027820",
+      "nombre": "Kamenná kašna v Kutné Hoře",
+      "distM": 4.3
+     },
+     {
+      "ref": "b:wd-Q1087662",
+      "nombre": "Vlašský dvůr",
+      "distM": 72.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [
+    "largo: 0,90 km, cerca del límite (0,8 a 5,5 km)",
+    "rodeo: entre «Barborská» y «Rejskovo náměstí» el recorrido mide 1,37 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "206c9d1b01f8015bb8d8e06a35337cf5338a2f2abf59c6275eeda2e15791a496",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/15.263897,49.945428;15.264252,49.946237;15.263989,49.948796;15.267633,49.948175;15.267501,49.948495?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:16.082Z",
+    "distanciaM": 906.4
+   }
+  }
+ },
+ "descartados": {}
+}

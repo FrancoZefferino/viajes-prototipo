@@ -50,9 +50,9 @@ t(Object.values(perDay).every(l => l.reduce((x, id) => x + tOf(D.BY_ID[id]), 0) 
 t(cuatro.assign.length > base.assign.length, 'y con tantos máximos se arma más que con los de siempre', [cuatro.assign.length, base.assign.length]);
 
 // ---- ciudades sin paseos cargados: no pasa nada raro
-// (hasta la v58.20 la ciudad de esta prueba era Oporto; desde la v58.21 Oporto tiene paseos y se usa Belgrado, que no está entre las 53 ciudades del proyecto de paseos)
-const sinP = run('belgrado', { perDay: { paseo: 1 } });
-t(walksOf('belgrado').length === 0 && !ids(sinP).some(isWalk) && sinP.assign.length >= 6, 'una ciudad sin paseos cargados arma lo de siempre y no falla', sinP.assign.length);
+// (hasta la v58.20 la ciudad de esta prueba era Oporto; desde la v58.21 Oporto tiene paseos; hasta la v58.43 se usó Belgrado, que desde la v58.46 tiene paseos; ahora Budva, que quedó sin paseos)
+const sinP = run('budva', { perDay: { paseo: 1 } });
+t(walksOf('budva').length === 0 && !ids(sinP).some(isWalk) && sinP.assign.length >= 6, 'una ciudad sin paseos cargados arma lo de siempre y no falla', sinP.assign.length);
 
 // ---- excluir
 const todos = walksOf('roma').map(w => w.id);

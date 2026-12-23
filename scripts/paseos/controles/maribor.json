@@ -1,0 +1,170 @@
+{
+ "ciudad": "maribor",
+ "paseos": {
+  "w-maribor-castillo-catedral-plaza-lent": {
+   "anclas": [
+    {
+     "ref": "osm:w226269991@0.782",
+     "nombre": "Grajska ulica",
+     "lat": 46.560791,
+     "lng": 15.648466,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w688004396@0.499",
+     "nombre": "Slomškov trg",
+     "lat": 46.559465,
+     "lng": 15.644612,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w1442542626@0.888",
+     "nombre": "Glavni trg",
+     "lat": 46.55748,
+     "lng": 15.645477,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w74141142@1",
+     "nombre": "Vojašniška ulica",
+     "lat": 46.556577,
+     "lng": 15.643698,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q9386678",
+     "nombre": "Mariborski grad",
+     "lat": 46.56077,
+     "lng": 15.64865,
+     "distM": 14
+    },
+    {
+     "ref": "osm:w688004396@0.499",
+     "nombre": "Slomškov trg",
+     "lat": 46.559465,
+     "lng": 15.644612,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-Q2617274",
+     "nombre": "Catedral de San Juan Bautista",
+     "lat": 46.55908,
+     "lng": 15.64493,
+     "distM": 31.9
+    },
+    {
+     "ref": "b:wd-Q12789938",
+     "nombre": "Glavni trg, Maribor",
+     "lat": 46.55749,
+     "lng": 15.64536,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q7200561",
+     "nombre": "Kužno znamenje, Maribor",
+     "lat": 46.55757,
+     "lng": 15.64523,
+     "distM": 8.1
+    },
+    {
+     "ref": "b:wd-osmw539479841",
+     "nombre": "Muzej najstarejše trte na svetu",
+     "lat": 46.55701,
+     "lng": 15.64336,
+     "distM": 54.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La vid de la casa de Lent, de unos 450 años, está certificada por Guinness como la vid más antigua del mundo; Lent es la parte más vieja de la ciudad, a orillas del Drava",
+     "fuente": "wikivoyage:en:Maribor"
+    },
+    {
+     "dato": "El castillo lo mandó construir el emperador Federico III en el siglo XV para fortificar la muralla",
+     "fuente": "wikivoyage:en:Maribor"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.972,
+    "puntos": 21,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 592,
+    "anclas": [
+     {
+      "ref": "osm:w226269991@0.782",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w688004396@0.499",
+      "distM": 0.5,
+      "km": 0.43
+     },
+     {
+      "ref": "osm:w1442542626@0.888",
+      "distM": 0,
+      "km": 0.744
+     },
+     {
+      "ref": "osm:w74141142@1",
+      "distM": 0.4,
+      "km": 0.972
+     }
+    ],
+    "sepMaxKm": 0.329,
+    "rodeo": 1.368,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q9386678",
+      "nombre": "Mariborski grad",
+      "distM": 14
+     },
+     {
+      "ref": "osm:w688004396@0.499",
+      "nombre": "Slomškov trg",
+      "distM": 0.5
+     },
+     {
+      "ref": "b:wd-Q2617274",
+      "nombre": "Catedral de San Juan Bautista",
+      "distM": 31.9
+     },
+     {
+      "ref": "b:wd-Q12789938",
+      "nombre": "Glavni trg, Maribor",
+      "distM": 0.2
+     },
+     {
+      "ref": "b:wd-Q7200561",
+      "nombre": "Kužno znamenje, Maribor",
+      "distM": 8.1
+     },
+     {
+      "ref": "b:wd-osmw539479841",
+      "nombre": "Muzej najstarejše trte na svetu",
+      "distM": 54.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [
+    "rodeo: entre «Grajska ulica» y «Slomškov trg» el recorrido mide 1,30 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Slomškov trg» y «Glavni trg» el recorrido mide 1,37 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Glavni trg» y «Vojašniška ulica» el recorrido mide 1,35 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "9e382ba0931c738d39416f85adbcb981b1916a2370d6a9fe19c0d88c27d3a759",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/15.648466,46.560791;15.644612,46.559465;15.645477,46.55748;15.643698,46.556577?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:48.069Z",
+    "distanciaM": 984.2
+   }
+  }
+ },
+ "descartados": {}
+}

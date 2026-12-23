@@ -1,0 +1,228 @@
+{
+ "ciudad": "santorini",
+ "paseos": {
+  "w-santorini-fira-imerovigli": {
+   "anclas": [
+    {
+     "ref": "osm:w50823315@0.411",
+     "nombre": "Υπαπαντής",
+     "lat": 36.416938,
+     "lng": 25.431635,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w24409066@0.516",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 36.423355,
+     "lng": 25.428209,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w183761296@0.535",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 36.427708,
+     "lng": 25.427964,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w42276551@0.302",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 36.431846,
+     "lng": 25.423193,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q27964450",
+     "nombre": "Cathedral of Candlemas of the Lord",
+     "lat": 36.41694,
+     "lng": 25.43167,
+     "distM": 3.6
+    },
+    {
+     "ref": "b:wd-Q55635801",
+     "nombre": "Three Bells of Fira",
+     "lat": 36.42334,
+     "lng": 25.42838,
+     "distM": 15
+    },
+    {
+     "ref": "osm:w42276551@0.302",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 36.431846,
+     "lng": 25.423193,
+     "distM": 0.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El sendero de Fira a Oia sigue la cresta del cráter y ofrece vistas espectaculares de la caldera",
+     "fuente": "wikivoyage:en:Santorini"
+    },
+    {
+     "dato": "Quienes hacen el sendero costero de Fira a Oia pasan por las Tres Campanas",
+     "fuente": "wikivoyage:en:Fira"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.091,
+    "puntos": 38,
+    "resumen": 12,
+    "minutos": 65,
+    "retroceso": 0,
+    "extremosM": 1814,
+    "anclas": [
+     {
+      "ref": "osm:w50823315@0.411",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w24409066@0.516",
+      "distM": 0.2,
+      "km": 0.883
+     },
+     {
+      "ref": "osm:w183761296@0.535",
+      "distM": 0,
+      "km": 1.405
+     },
+     {
+      "ref": "osm:w42276551@0.302",
+      "distM": 0.5,
+      "km": 2.091
+     }
+    ],
+    "sepMaxKm": 0.773,
+    "rodeo": 1.142,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q27964450",
+      "nombre": "Cathedral of Candlemas of the Lord",
+      "distM": 3.6
+     },
+     {
+      "ref": "b:wd-Q55635801",
+      "nombre": "Three Bells of Fira",
+      "distM": 15
+     },
+     {
+      "ref": "osm:w42276551@0.302",
+      "nombre": "(sin nombre: highway=footway)",
+      "distM": 0.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "db74ff9496248a6392f1f94b2eb131ae96e64f5f802c0e949d7c47395ca90773",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/25.431635,36.416938;25.428209,36.423355;25.427964,36.427708;25.423193,36.431846?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:55.750Z",
+    "distanciaM": 2118.2
+   }
+  },
+  "w-santorini-oia-castillo": {
+   "anclas": [
+    {
+     "ref": "osm:w48884851@0.6",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 36.461197,
+     "lng": 25.379852,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w226856545@0.704",
+     "nombre": "Νικολάου Νομικού",
+     "lat": 36.461583,
+     "lng": 25.375277,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1052240953@0.654",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 36.460278,
+     "lng": 25.373104,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q115222098",
+     "nombre": "Anastasi Church (Oia)",
+     "lat": 36.46139,
+     "lng": 25.37528,
+     "distM": 21.4
+    },
+    {
+     "ref": "b:wd-osmn9979217870",
+     "nombre": "Citadel of Oia",
+     "lat": 36.46019,
+     "lng": 25.37324,
+     "distM": 16
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Oia tiene paredes encaladas hundidas en la roca volcánica y cúpulas azules sobre la bahía de Ammoudi",
+     "fuente": "wikivoyage:en:Santorini"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.803,
+    "puntos": 26,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 613,
+    "anclas": [
+     {
+      "ref": "osm:w48884851@0.6",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w226856545@0.704",
+      "distM": 0.1,
+      "km": 0.532
+     },
+     {
+      "ref": "osm:w1052240953@0.654",
+      "distM": 0.4,
+      "km": 0.803
+     }
+    ],
+    "sepMaxKm": 0.412,
+    "rodeo": 1.291,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q115222098",
+      "nombre": "Anastasi Church (Oia)",
+      "distM": 21.4
+     },
+     {
+      "ref": "b:wd-osmn9979217870",
+      "nombre": "Citadel of Oia",
+      "distM": 16
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.015
+   },
+   "avisos": [
+    "largo: 0,80 km, cerca del límite (0,8 a 5,5 km)"
+   ],
+   "ruta": {
+    "sha256": "877f7e693ddd3dac20c1a5df1c1714fd219a44093c74e3e4bb20667244c5fead",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/25.379852,36.461197;25.375277,36.461583;25.373104,36.460278?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:57.023Z",
+    "distanciaM": 815.7
+   }
+  }
+ },
+ "descartados": {}
+}

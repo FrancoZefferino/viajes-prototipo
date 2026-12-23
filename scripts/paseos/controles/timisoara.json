@@ -1,0 +1,128 @@
+{
+ "ciudad": "timisoara",
+ "paseos": {
+  "w-timisoara-catedral-ortodoxa-plaza-union": {
+   "anclas": [
+    {
+     "ref": "osm:w376297501@0.418",
+     "nombre": "Bulevardul Regele Ferdinand I",
+     "lat": 45.751194,
+     "lng": 21.224526,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w444125773@0.337",
+     "nombre": "Piața Victoriei",
+     "lat": 45.753714,
+     "lng": 21.225432,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w429604537@0.421",
+     "nombre": "Piața Libertății",
+     "lat": 45.755961,
+     "lng": 21.22722,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w668574744@0.071",
+     "nombre": "Piața Unirii",
+     "lat": 45.757925,
+     "lng": 21.2296,
+     "distM": 0.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1261597",
+     "nombre": "Catedral Metropolitana de Timișoara",
+     "lat": 45.75063,
+     "lng": 21.22423,
+     "distM": 66.2
+    },
+    {
+     "ref": "b:wd-Q2073128",
+     "nombre": "Columna de la Peste",
+     "lat": 45.75795,
+     "lng": 21.22901,
+     "distM": 20.5
+    },
+    {
+     "ref": "b:wd-Q1062101",
+     "nombre": "Catedral de San Jorge",
+     "lat": 45.75812,
+     "lng": 21.23031,
+     "distM": 59
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "En 1884 Timișoara fue una de las primeras ciudades de Europa con alumbrado público eléctrico",
+     "fuente": "wikivoyage:en:Timișoara"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.053,
+    "puntos": 17,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 843,
+    "anclas": [
+     {
+      "ref": "osm:w376297501@0.418",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w444125773@0.337",
+      "distM": 1.2,
+      "km": 0.336
+     },
+     {
+      "ref": "osm:w429604537@0.421",
+      "distM": 1.2,
+      "km": 0.68
+     },
+     {
+      "ref": "osm:w668574744@0.071",
+      "distM": 0.6,
+      "km": 1.053
+     }
+    ],
+    "sepMaxKm": 0.287,
+    "rodeo": 1.309,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1261597",
+      "nombre": "Catedral Metropolitana de Timișoara",
+      "distM": 66.2
+     },
+     {
+      "ref": "b:wd-Q2073128",
+      "nombre": "Columna de la Peste",
+      "distM": 20.5
+     },
+     {
+      "ref": "b:wd-Q1062101",
+      "nombre": "Catedral de San Jorge",
+      "distM": 59
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.006
+   },
+   "avisos": [
+    "rodeo: entre «Piața Libertății» y «Piața Unirii» el recorrido mide 1,31 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "7dd9a41d9d33dcdfb8d58b10531c042ed41b9fe50d77e54846c2be5220077f3b",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/21.224526,45.751194;21.225432,45.753714;21.22722,45.755961;21.2296,45.757925?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:40:16.210Z",
+    "distanciaM": 1059.6
+   }
+  }
+ },
+ "descartados": {}
+}

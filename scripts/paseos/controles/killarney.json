@@ -1,0 +1,222 @@
+{
+ "ciudad": "killarney",
+ "paseos": {
+  "w-killarney-abadia-muckross-casa-muckross": {
+   "anclas": [
+    {
+     "ref": "osm:w1383878866@0.882",
+     "nombre": "Ambulatory",
+     "lat": 52.026157,
+     "lng": -9.494945,
+     "distM": 11.3
+    },
+    {
+     "ref": "osm:w26526880@1",
+     "nombre": "(sin nombre: highway=track)",
+     "lat": 52.020767,
+     "lng": -9.50638,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w39677502@1",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 52.01874,
+     "lng": -9.502087,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1758442",
+     "nombre": "Abadía de Muckross",
+     "lat": 52.02611,
+     "lng": -9.49556,
+     "distM": 31
+    },
+    {
+     "ref": "b:wd-Q1685141",
+     "nombre": "Muckross House",
+     "lat": 52.01778,
+     "lng": -9.50167,
+     "distM": 110
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La finca de Muckross se donó a la nación en 1932 para que fuera el primer parque nacional de Irlanda",
+     "fuente": "wikivoyage:en:Killarney"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.604,
+    "puntos": 27,
+    "resumen": 12,
+    "minutos": 50,
+    "retroceso": 0,
+    "extremosM": 951,
+    "anclas": [
+     {
+      "ref": "osm:w1383878866@0.882",
+      "distM": 11.3,
+      "km": 0.002
+     },
+     {
+      "ref": "osm:w26526880@1",
+      "distM": 0.2,
+      "km": 1.13
+     },
+     {
+      "ref": "osm:w39677502@1",
+      "distM": 0.2,
+      "km": 1.604
+     }
+    ],
+    "sepMaxKm": 0.984,
+    "rodeo": 1.282,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1758442",
+      "nombre": "Abadía de Muckross",
+      "distM": 31
+     },
+     {
+      "ref": "b:wd-Q1685141",
+      "nombre": "Muckross House",
+      "distM": 110
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.006
+   },
+   "avisos": [
+    "lugar nombrado «Muckross House» (b:wd-Q1685141): queda a 110 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "c255f3a2f5438dacfab3bc22b0370b5c61635de30a2ab86bc7da911751004ae9",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-9.494945,52.026157;-9.50638,52.020767;-9.502087,52.01874?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:38:54.224Z",
+    "distanciaM": 1613.8
+   }
+  },
+  "w-killarney-catedral-castillo-ross": {
+   "anclas": [
+    {
+     "ref": "osm:w113311735@0.747",
+     "nombre": "Bishop's Path",
+     "lat": 52.059519,
+     "lng": -9.517359,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w432172576@1",
+     "nombre": "(sin nombre: highway=track)",
+     "lat": 52.054865,
+     "lng": -9.527135,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w1082594417@0.67",
+     "nombre": "Pony Trekking Route",
+     "lat": 52.049031,
+     "lng": -9.524081,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1299303507@0.265",
+     "nombre": "Ross Road",
+     "lat": 52.041506,
+     "lng": -9.529849,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1897809",
+     "nombre": "Catedral de Santa María",
+     "lat": 52.05953,
+     "lng": -9.518,
+     "distM": 17.7
+    },
+    {
+     "ref": "b:wd-Q1855987",
+     "nombre": "Castillo de Ross",
+     "lat": 52.041,
+     "lng": -9.531,
+     "distM": 96.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La catedral católica de Santa María es neogótica y se terminó en 1855",
+     "fuente": "wikivoyage:en:Killarney"
+    },
+    {
+     "dato": "El parque nacional de Killarney bordea el Lough Leane y tiene entradas junto a la catedral",
+     "fuente": "wikivoyage:en:Killarney"
+    },
+    {
+     "dato": "Lough Leane es el mayor de los lagos de Killarney",
+     "fuente": "wikivoyage:en:Killarney"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 3.093,
+    "puntos": 43,
+    "resumen": 12,
+    "minutos": 95,
+    "retroceso": 0,
+    "extremosM": 2167,
+    "anclas": [
+     {
+      "ref": "osm:w113311735@0.747",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w432172576@1",
+      "distM": 1.2,
+      "km": 0.981
+     },
+     {
+      "ref": "osm:w1082594417@0.67",
+      "distM": 0.1,
+      "km": 1.925
+     },
+     {
+      "ref": "osm:w1299303507@0.265",
+      "distM": 0.4,
+      "km": 3.093
+     }
+    ],
+    "sepMaxKm": 0.921,
+    "rodeo": 1.393,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1897809",
+      "nombre": "Catedral de Santa María",
+      "distM": 17.7
+     },
+     {
+      "ref": "b:wd-Q1855987",
+      "nombre": "Castillo de Ross",
+      "distM": 96.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.006
+   },
+   "avisos": [
+    "rodeo: entre «(sin nombre: highway=track)» y «Pony Trekking Route» el recorrido mide 1,39 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "1a86499e2a811989c8d024f4cc407ae9c268413365ff408992826cece5917637",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-9.517359,52.059519;-9.527135,52.054865;-9.524081,52.049031;-9.529849,52.041506?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:38:55.498Z",
+    "distanciaM": 3111.8
+   }
+  }
+ },
+ "descartados": {}
+}

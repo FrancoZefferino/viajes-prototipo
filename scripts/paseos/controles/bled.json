@@ -1,0 +1,117 @@
+{
+ "ciudad": "bled",
+ "paseos": {
+  "w-bled-orilla-castillo-mlino": {
+   "anclas": [
+    {
+     "ref": "osm:w1308596010@1",
+     "nombre": "Veslaška promenada",
+     "lat": 46.369366,
+     "lng": 14.102068,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w1126109323@0.5",
+     "nombre": "Pot okoli jezera",
+     "lat": 46.368986,
+     "lng": 14.107446,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w1288644231@0.5",
+     "nombre": "Pot okoli jezera",
+     "lat": 46.367123,
+     "lng": 14.108005,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w1314410015@0.5",
+     "nombre": "Pot okoli jezera",
+     "lat": 46.36511,
+     "lng": 14.106708,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1288644228@1",
+     "nombre": "Cesta svobode",
+     "lat": 46.360019,
+     "lng": 14.099494,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2049047",
+     "nombre": "Castillo de Bled",
+     "lat": 46.37009,
+     "lng": 14.10093,
+     "distM": 118.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El lago Bled se formó al retirarse el glaciar de Bohinj al final de la última glaciación",
+     "fuente": "wikivoyage:en:Bled"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.898,
+    "puntos": 32,
+    "resumen": 12,
+    "minutos": 55,
+    "retroceso": 0,
+    "extremosM": 1053,
+    "anclas": [
+     {
+      "ref": "osm:w1308596010@1",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1126109323@0.5",
+      "distM": 1.7,
+      "km": 0.441
+     },
+     {
+      "ref": "osm:w1288644231@0.5",
+      "distM": 0.2,
+      "km": 0.715
+     },
+     {
+      "ref": "osm:w1314410015@0.5",
+      "distM": 0.1,
+      "km": 0.965
+     },
+     {
+      "ref": "osm:w1288644228@1",
+      "distM": 0.3,
+      "km": 1.898
+     }
+    ],
+    "sepMaxKm": 0.79,
+    "rodeo": 1.304,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2049047",
+      "nombre": "Castillo de Bled",
+      "distM": 118.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [
+    "rodeo: entre «Pot okoli jezera» y «Pot okoli jezera» el recorrido mide 1,30 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "lugar nombrado «Castillo de Bled» (b:wd-Q2049047): queda a 118 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "5343b7466deda522c74aee4b40126f5baba162df9afc4843e20d0972278d8cc4",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/14.102068,46.369366;14.107446,46.368986;14.108005,46.367123;14.106708,46.36511;14.099494,46.360019?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:45.505Z",
+    "distanciaM": 1917
+   }
+  }
+ },
+ "descartados": {}
+}

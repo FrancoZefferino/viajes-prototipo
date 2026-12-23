@@ -1,0 +1,193 @@
+{
+ "ciudad": "lacanea",
+ "paseos": {
+  "w-lacanea-splantzia-puerto-firkas": {
+   "anclas": [
+    {
+     "ref": "osm:w125938418@0.299",
+     "nombre": "1η Πάροδος Επισκόπου Καλλίστου",
+     "lat": 35.516286,
+     "lng": 24.022196,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w25635988@0.535",
+     "nombre": "Πλατεία Μαρκόπουλου",
+     "lat": 35.514581,
+     "lng": 24.020825,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w158554226@0.547",
+     "nombre": "Καλλινίκου Σαρπάκη",
+     "lat": 35.515387,
+     "lng": 24.01833,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w8162909@0.173",
+     "nombre": "Ακτή Τομπάζη",
+     "lat": 35.516894,
+     "lng": 24.017764,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w193401732@0.044",
+     "nombre": "Ακτή Κουντουριώτη",
+     "lat": 35.517203,
+     "lng": 24.016208,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w95852037@0.764",
+     "nombre": "Αγγέλου",
+     "lat": 35.517993,
+     "lng": 24.01586,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w1069616183",
+     "nombre": "Φρούριο Φιρκά",
+     "lat": 35.518676,
+     "lng": 24.01548,
+     "distM": 14.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q10300170",
+     "nombre": "Agios Nikolaos in Chania",
+     "lat": 35.5164,
+     "lng": 24.02219,
+     "distM": 12.2
+    },
+    {
+     "ref": "b:wd-Q21476554",
+     "nombre": "Dimotiki Agora Chanion",
+     "lat": 35.51448,
+     "lng": 24.02028,
+     "distM": 50.2
+    },
+    {
+     "ref": "b:wd-Q4426043",
+     "nombre": "Catedral de La Canea",
+     "lat": 35.51528,
+     "lng": 24.01835,
+     "distM": 12.2
+    },
+    {
+     "ref": "b:wd-Q4292348",
+     "nombre": "Mezquita Hasan Pasha",
+     "lat": 35.51736,
+     "lng": 24.0178,
+     "distM": 52.1
+    },
+    {
+     "ref": "osm:w1069616183",
+     "nombre": "Φρούριο Φιρκά",
+     "lat": 35.518676,
+     "lng": 24.01548,
+     "distM": 14.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La mezquita de Küçük Hasan Pasha, junto al puerto, se conoce como la mezquita de los Jenízaros",
+     "fuente": "wikivoyage:en:Chania"
+    },
+    {
+     "dato": "La ciudad conserva un ambiente que refleja su pasado veneciano y turco",
+     "fuente": "wikivoyage:en:Chania"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.232,
+    "puntos": 31,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0.016,
+    "extremosM": 653,
+    "anclas": [
+     {
+      "ref": "osm:w125938418@0.299",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w25635988@0.535",
+      "distM": 0.5,
+      "km": 0.316
+     },
+     {
+      "ref": "osm:w158554226@0.547",
+      "distM": 0.2,
+      "km": 0.622
+     },
+     {
+      "ref": "osm:w8162909@0.173",
+      "distM": 0.6,
+      "km": 0.835
+     },
+     {
+      "ref": "osm:w193401732@0.044",
+      "distM": 0.8,
+      "km": 1.039
+     },
+     {
+      "ref": "osm:w95852037@0.764",
+      "distM": 0.3,
+      "km": 1.142
+     },
+     {
+      "ref": "osm:w1069616183",
+      "distM": 14.1,
+      "km": 1.232
+     }
+    ],
+    "sepMaxKm": 0.243,
+    "rodeo": 1.397,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q10300170",
+      "nombre": "Agios Nikolaos in Chania",
+      "distM": 12.2
+     },
+     {
+      "ref": "b:wd-Q21476554",
+      "nombre": "Dimotiki Agora Chanion",
+      "distM": 50.2
+     },
+     {
+      "ref": "b:wd-Q4426043",
+      "nombre": "Catedral de La Canea",
+      "distM": 12.2
+     },
+     {
+      "ref": "b:wd-Q4292348",
+      "nombre": "Mezquita Hasan Pasha",
+      "distM": 52.1
+     },
+     {
+      "ref": "osm:w1069616183",
+      "nombre": "Φρούριο Φιρκά",
+      "distM": 14.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [
+    "rodeo: entre «1η Πάροδος Επισκόπου Καλλίστου» y «Πλατεία Μαρκόπουλου» el recorrido mide 1,40 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Ακτή Τομπάζη» y «Ακτή Κουντουριώτη» el recorrido mide 1,36 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "66dac55c72d0a74a3f017a76160c4c6699fab2a66f6a36f9cf85014576eaedad",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/24.022196,35.516286;24.020825,35.514581;24.01833,35.515387;24.017764,35.516894;24.016208,35.517203;24.01586,35.517993;24.01548,35.518676?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:40:00.863Z",
+    "distanciaM": 1240.7
+   }
+  }
+ },
+ "descartados": {}
+}

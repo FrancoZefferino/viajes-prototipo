@@ -1,0 +1,283 @@
+{
+ "ciudad": "tirana",
+ "paseos": {
+  "w-tirana-skanderbeg-bulevar-madre-teresa": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q609528",
+     "nombre": "Plaza Skanderbeg",
+     "lat": 41.32791,
+     "lng": 19.81846,
+     "distM": 14.4
+    },
+    {
+     "ref": "b:wd-Q177335",
+     "nombre": "Pirámide de Tirana",
+     "lat": 41.32302,
+     "lng": 19.82157,
+     "distM": 0.9
+    },
+    {
+     "ref": "b:wd-Q3372379",
+     "nombre": "Sheshi Nënë Tereza",
+     "lat": 41.31788,
+     "lng": 19.82126,
+     "distM": 30.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q609528",
+     "nombre": "Plaza Skanderbeg",
+     "lat": 41.32791,
+     "lng": 19.81846,
+     "distM": 14.4
+    },
+    {
+     "ref": "b:wd-Q195228",
+     "nombre": "Parku Rinia",
+     "lat": 41.32489,
+     "lng": 19.81833,
+     "distM": 97
+    },
+    {
+     "ref": "b:wd-Q177335",
+     "nombre": "Pirámide de Tirana",
+     "lat": 41.32302,
+     "lng": 19.82157,
+     "distM": 0.9
+    },
+    {
+     "ref": "b:wd-Q3372379",
+     "nombre": "Sheshi Nënë Tereza",
+     "lat": 41.31788,
+     "lng": 19.82126,
+     "distM": 30.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El bulevar Dëshmorët e Kombit fue construido por los italianos en los años 30 y sale de la plaza Skanderbeg hacia el sur, con edificios fascistas, comunistas y modernos",
+     "fuente": "wikivoyage:en:Tirana"
+    },
+    {
+     "dato": "La calle pasa por el parque Rinia, la Pirámide y la oficina presidencial",
+     "fuente": "wikivoyage:en:Tirana"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.403,
+    "puntos": 25,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 1122,
+    "anclas": [
+     {
+      "ref": "b:wd-Q609528",
+      "distM": 14.4,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q177335",
+      "distM": 0.9,
+      "km": 0.72
+     },
+     {
+      "ref": "b:wd-Q3372379",
+      "distM": 30.5,
+      "km": 1.4
+     }
+    ],
+    "sepMaxKm": 0.6,
+    "rodeo": 1.2,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q609528",
+      "nombre": "Plaza Skanderbeg",
+      "distM": 14.4
+     },
+     {
+      "ref": "b:wd-Q195228",
+      "nombre": "Parku Rinia",
+      "distM": 97
+     },
+     {
+      "ref": "b:wd-Q177335",
+      "nombre": "Pirámide de Tirana",
+      "distM": 0.9
+     },
+     {
+      "ref": "b:wd-Q3372379",
+      "nombre": "Sheshi Nënë Tereza",
+      "distM": 30.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.02
+   },
+   "avisos": [
+    "ancla «Sheshi Nënë Tereza» (b:wd-Q3372379): queda a 30 m de la traza (máximo 40)"
+   ],
+   "ruta": {
+    "sha256": "6091521f81dd8cbc5dc1ec82fd02422ce738b47a8e739595ca1146869f97025d",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/19.81846,41.32791;19.82157,41.32302;19.82126,41.31788?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:40:30.263Z",
+    "distanciaM": 1431.5
+   }
+  },
+  "w-tirana-pazari-i-ri-puente-tabak-skanderbeg": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q13047909",
+     "nombre": "Xhamia e Kokonozit",
+     "lat": 41.3301,
+     "lng": 19.825,
+     "distM": 10.8
+    },
+    {
+     "ref": "osm:w172206427@0.5",
+     "nombre": "Rruga Norbert Jokl",
+     "lat": 41.328334,
+     "lng": 19.827555,
+     "distM": 0.6
+    },
+    {
+     "ref": "b:wd-Q1630016",
+     "nombre": "Puente de Tabak",
+     "lat": 41.32642,
+     "lng": 19.82605,
+     "distM": 1.6
+    },
+    {
+     "ref": "b:wd-Q1106373",
+     "nombre": "Kalaja e Tiranës",
+     "lat": 41.326,
+     "lng": 19.82125,
+     "distM": 3.4
+    },
+    {
+     "ref": "b:wd-Q798610",
+     "nombre": "Mezquita de Et'hem Bey",
+     "lat": 41.32781,
+     "lng": 19.81936,
+     "distM": 10.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q13047909",
+     "nombre": "Xhamia e Kokonozit",
+     "lat": 41.3301,
+     "lng": 19.825,
+     "distM": 10.8
+    },
+    {
+     "ref": "b:wd-Q1630016",
+     "nombre": "Puente de Tabak",
+     "lat": 41.32642,
+     "lng": 19.82605,
+     "distM": 1.6
+    },
+    {
+     "ref": "b:wd-Q1106373",
+     "nombre": "Kalaja e Tiranës",
+     "lat": 41.326,
+     "lng": 19.82125,
+     "distM": 3.4
+    },
+    {
+     "ref": "b:wd-Q798610",
+     "nombre": "Mezquita de Et'hem Bey",
+     "lat": 41.32781,
+     "lng": 19.81936,
+     "distM": 10.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La mezquita Et'hem Bey se terminó en 1821 tras unos 28 años de obra y es famosa por sus decoraciones",
+     "fuente": "wikivoyage:en:Tirana"
+    },
+    {
+     "dato": "La calle Murat Toptani es peatonal, junto a las murallas del castillo de Tirana",
+     "fuente": "wikivoyage:en:Tirana"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.497,
+    "puntos": 26,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0.013,
+    "extremosM": 526,
+    "anclas": [
+     {
+      "ref": "b:wd-Q13047909",
+      "distM": 10.8,
+      "km": 0
+     },
+     {
+      "ref": "osm:w172206427@0.5",
+      "distM": 0.6,
+      "km": 0.385
+     },
+     {
+      "ref": "b:wd-Q1630016",
+      "distM": 1.6,
+      "km": 0.661
+     },
+     {
+      "ref": "b:wd-Q1106373",
+      "distM": 3.4,
+      "km": 1.157
+     },
+     {
+      "ref": "b:wd-Q798610",
+      "distM": 10.3,
+      "km": 1.496
+     }
+    ],
+    "sepMaxKm": 0.404,
+    "rodeo": 1.332,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q13047909",
+      "nombre": "Xhamia e Kokonozit",
+      "distM": 10.8
+     },
+     {
+      "ref": "b:wd-Q1630016",
+      "nombre": "Puente de Tabak",
+      "distM": 1.6
+     },
+     {
+      "ref": "b:wd-Q1106373",
+      "nombre": "Kalaja e Tiranës",
+      "distM": 3.4
+     },
+     {
+      "ref": "b:wd-Q798610",
+      "nombre": "Mezquita de Et'hem Bey",
+      "distM": 10.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [
+    "rodeo: entre «Xhamia e Kokonozit» y «Rruga Norbert Jokl» el recorrido mide 1,33 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Kalaja e Tiranës» y «Mezquita de Et'hem Bey» el recorrido mide 1,33 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "b34a04fa6430bfe4fbcd15e86396a30f0f418842c9ab35c126eb0aa000e34b6b",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/19.825,41.3301;19.827555,41.328334;19.82605,41.32642;19.82125,41.326;19.81936,41.32781?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:40:31.538Z",
+    "distanciaM": 1510.6
+   }
+  }
+ },
+ "descartados": {}
+}

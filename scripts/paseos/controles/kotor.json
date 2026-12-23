@@ -1,0 +1,152 @@
+{
+ "ciudad": "kotor",
+ "paseos": {
+  "w-kotor-plaza-de-armas-dobrota": {
+   "anclas": [
+    {
+     "ref": "osm:w36129405@0.165",
+     "nombre": "Plaza de Armas",
+     "lat": 42.424893,
+     "lng": 18.769773,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w36130927@0.632",
+     "nombre": "Pjaca Svetog Tripuna",
+     "lat": 42.42431,
+     "lng": 18.771427,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w549653537@0.38",
+     "nombre": "Pjaca od mlijeka",
+     "lat": 42.425531,
+     "lng": 18.771434,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w349727939@0.744",
+     "nombre": "Put I Bokeljske Brigade",
+     "lat": 42.429953,
+     "lng": 18.767885,
+     "distM": 2.4
+    },
+    {
+     "ref": "osm:w1157705294@0.997",
+     "nombre": "Put I Bokeljske Brigade",
+     "lat": 42.436257,
+     "lng": 18.764643,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q7839643",
+     "nombre": "Trg od Oružja",
+     "lat": 42.4249,
+     "lng": 18.7698,
+     "distM": 2.7
+    },
+    {
+     "ref": "b:wd-Q966429",
+     "nombre": "Catedral de San Trifón",
+     "lat": 42.42431,
+     "lng": 18.77142,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q16535581",
+     "nombre": "Church of Saint Luke in Kotor",
+     "lat": 42.42548,
+     "lng": 18.77121,
+     "distM": 8.8
+    },
+    {
+     "ref": "b:wd-Q126391371",
+     "nombre": "Aquarium Boka",
+     "lat": 42.43617,
+     "lng": 18.76406,
+     "distM": 48.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La catedral de San Trifón, románico-gótica, se reconstruyó tras terremotos y guarda las reliquias del patrono de Kotor",
+     "fuente": "wikivoyage:en:Kotor"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.908,
+    "puntos": 35,
+    "resumen": 12,
+    "minutos": 55,
+    "retroceso": 0,
+    "extremosM": 1326,
+    "anclas": [
+     {
+      "ref": "osm:w36129405@0.165",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w36130927@0.632",
+      "distM": 0.1,
+      "km": 0.168
+     },
+     {
+      "ref": "osm:w549653537@0.38",
+      "distM": 0.8,
+      "km": 0.32
+     },
+     {
+      "ref": "osm:w349727939@0.744",
+      "distM": 2.4,
+      "km": 1.117
+     },
+     {
+      "ref": "osm:w1157705294@0.997",
+      "distM": 0,
+      "km": 1.907
+     }
+    ],
+    "sepMaxKm": 0.746,
+    "rodeo": 1.4,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q7839643",
+      "nombre": "Trg od Oružja",
+      "distM": 2.7
+     },
+     {
+      "ref": "b:wd-Q966429",
+      "nombre": "Catedral de San Trifón",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-Q16535581",
+      "nombre": "Church of Saint Luke in Kotor",
+      "distM": 8.8
+     },
+     {
+      "ref": "b:wd-Q126391371",
+      "nombre": "Aquarium Boka",
+      "distM": 48.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.025
+   },
+   "avisos": [
+    "rodeo: entre «Pjaca od mlijeka» y «Put I Bokeljske Brigade» el recorrido mide 1,40 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "defdf9ca74ae7f5a7e8ac2fa57beb4309de5f10f1ebce4cad0aeba8f8de6109d",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/18.769773,42.424893;18.771427,42.42431;18.771434,42.425531;18.767885,42.429953;18.764643,42.436257?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:51.905Z",
+    "distanciaM": 1956
+   }
+  }
+ },
+ "descartados": {}
+}

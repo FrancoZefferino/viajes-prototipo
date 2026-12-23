@@ -430,8 +430,8 @@ with sync_playwright() as p:
     @sec('E6 · una ciudad sin paseos cargados y una entrada comprada')
     def _():
         pg, errs = mk(b, 390)
-        # hasta la v58.20 era Oporto; desde la v58.21 Oporto tiene paseos y se usa Belgrado (fuera de las 53 ciudades del proyecto de paseos)
-        setup(pg, 'belgrado', '2027-01-19', '2027-01-21')
+        # hasta la v58.20 era Oporto y hasta la v58.43 Belgrado, que ya tienen paseos; Budva quedó sin paseos
+        setup(pg, 'budva', '2027-01-19', '2027-01-21')
         pg.evaluate("window.__WZ_MS = 2500"); pg.evaluate("App.wizard()"); pg.wait_for_timeout(800)
         t = mtxt(pg)
         chk('Incluir paseos a pie' in t and pg.is_disabled('#w_paseos'), 'E6: sin paseos cargados la opción se muestra apagada y no se puede tildar', pg.is_disabled('#w_paseos') if pg.locator('#w_paseos').count() else 'no está')

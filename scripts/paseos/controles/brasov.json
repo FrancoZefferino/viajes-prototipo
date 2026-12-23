@@ -1,0 +1,232 @@
+{
+ "ciudad": "brasov",
+ "paseos": {
+  "w-brasov-plaza-del-consejo-schei": {
+   "anclas": [
+    {
+     "ref": "osm:w1393267066@0",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 45.64186,
+     "lng": 25.588943,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w263804214@0.64",
+     "nombre": "Piața Johannes Honterus",
+     "lat": 45.641158,
+     "lng": 25.587973,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w271473113@0.958",
+     "nombre": "Strada Poarta Schei",
+     "lat": 45.639173,
+     "lng": 25.586407,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w218742640@0.464",
+     "nombre": "Strada Bisericii Sfântul Nicolae",
+     "lat": 45.635391,
+     "lng": 25.582097,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q4684917",
+     "nombre": "Piața Sfatului din Brașov",
+     "lat": 45.642,
+     "lng": 25.589,
+     "distM": 16.2
+    },
+    {
+     "ref": "b:wd-Q910124",
+     "nombre": "Iglesia Negra",
+     "lat": 45.64101,
+     "lng": 25.58803,
+     "distM": 16.9
+    },
+    {
+     "ref": "b:wd-Q1086906",
+     "nombre": "Iglesia de San Nicolás",
+     "lat": 45.6356,
+     "lng": 25.5814,
+     "distM": 59
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La vieja puerta de Santa Catalina, por la que apenas pasaba un caballo con carro, fue reemplazada en 1828 por la puerta Schei, más ancha",
+     "fuente": "wikivoyage:en:Brașov"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.113,
+    "puntos": 18,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 892,
+    "anclas": [
+     {
+      "ref": "osm:w1393267066@0",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w263804214@0.64",
+      "distM": 0,
+      "km": 0.123
+     },
+     {
+      "ref": "osm:w271473113@0.958",
+      "distM": 0.2,
+      "km": 0.458
+     },
+     {
+      "ref": "osm:w218742640@0.464",
+      "distM": 0.3,
+      "km": 1.113
+     }
+    ],
+    "sepMaxKm": 0.536,
+    "rodeo": 1.336,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q4684917",
+      "nombre": "Piața Sfatului din Brașov",
+      "distM": 16.2
+     },
+     {
+      "ref": "b:wd-Q910124",
+      "nombre": "Iglesia Negra",
+      "distM": 16.9
+     },
+     {
+      "ref": "b:wd-Q1086906",
+      "nombre": "Iglesia de San Nicolás",
+      "distM": 59
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [
+    "rodeo: entre «Piața Johannes Honterus» y «Strada Poarta Schei» el recorrido mide 1,34 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "e58f8a8ddc118fe7986a8e899fecf7f4a3f041d6eb46fa69d52e37c6dab83f2d",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/25.588943,45.64186;25.587973,45.641158;25.586407,45.639173;25.582097,45.635391?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:40:09.815Z",
+    "distanciaM": 1121.8
+   }
+  },
+  "w-brasov-murallas-bastiones": {
+   "anclas": [
+    {
+     "ref": "osm:w560351349@0.733",
+     "nombre": "Strada După Ziduri",
+     "lat": 45.64256,
+     "lng": 25.587325,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w271473113@0.958",
+     "nombre": "Strada Poarta Schei",
+     "lat": 45.639173,
+     "lng": 25.586407,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w37576369@1",
+     "nombre": "Strada George Coșbuc",
+     "lat": 45.637277,
+     "lng": 25.588798,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-osmw270789372",
+     "nombre": "Bastionul Graft",
+     "lat": 45.64253,
+     "lng": 25.58739,
+     "distM": 6.4
+    },
+    {
+     "ref": "b:wd-osmw37576374",
+     "nombre": "Bastionul Țesătorilor",
+     "lat": 45.63693,
+     "lng": 25.58899,
+     "distM": 41.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El bastión de los Tejedores es el mejor conservado de la ciudad amurallada y tiene un museo con una maqueta de la Brașov del siglo XVII",
+     "fuente": "wikivoyage:en:Brașov"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.826,
+    "puntos": 13,
+    "resumen": 9,
+    "minutos": 20,
+    "retroceso": 0,
+    "extremosM": 595,
+    "anclas": [
+     {
+      "ref": "osm:w560351349@0.733",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w271473113@0.958",
+      "distM": 0.1,
+      "km": 0.502
+     },
+     {
+      "ref": "osm:w37576369@1",
+      "distM": 0.4,
+      "km": 0.826
+     }
+    ],
+    "sepMaxKm": 0.381,
+    "rodeo": 1.316,
+    "nombrados": [
+     {
+      "ref": "b:wd-osmw270789372",
+      "nombre": "Bastionul Graft",
+      "distM": 6.4
+     },
+     {
+      "ref": "b:wd-osmw37576374",
+      "nombre": "Bastionul Țesătorilor",
+      "distM": 41.4
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-brasov-plaza-del-consejo-schei",
+      "parte": 0.176
+     }
+    ],
+    "rutaDif": 0.006
+   },
+   "avisos": [
+    "largo: 0,83 km, cerca del límite (0,8 a 5,5 km)",
+    "rodeo: entre «Strada După Ziduri» y «Strada Poarta Schei» el recorrido mide 1,32 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "52f6cb7127f87f487779ae6d936efb07108390546896573788efbdcfbcd07c65",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/25.587325,45.64256;25.586407,45.639173;25.588798,45.637277?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:40:11.090Z",
+    "distanciaM": 831.4
+   }
+  }
+ },
+ "descartados": {}
+}

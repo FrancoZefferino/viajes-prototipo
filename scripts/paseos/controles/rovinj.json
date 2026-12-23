@@ -1,0 +1,180 @@
+{
+ "ciudad": "rovinj",
+ "paseos": {
+  "w-rovinj-acuario-arco-balbi-santa-eufemia": {
+   "anclas": [
+    {
+     "ref": "osm:w26836670@0.64",
+     "nombre": "Obala Giordana Paliaga",
+     "lat": 45.085695,
+     "lng": 13.639384,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w149544589@0.699",
+     "nombre": "Trg maršala Tita",
+     "lat": 45.08198,
+     "lng": 13.634947,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w149544589@0.129",
+     "nombre": "Trg maršala Tita",
+     "lat": 45.082141,
+     "lng": 13.634217,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w149544574@0",
+     "nombre": "Grisia",
+     "lat": 45.082582,
+     "lng": 13.632772,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w262231439@0.163",
+     "nombre": "Petra Stankovića",
+     "lat": 45.083162,
+     "lng": 13.631366,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-osmn294257906",
+     "nombre": "Aquarium Ruđer Bošković",
+     "lat": 45.08554,
+     "lng": 13.63949,
+     "distM": 19.7
+    },
+    {
+     "ref": "osm:w149544589@0.699",
+     "nombre": "Trg maršala Tita",
+     "lat": 45.08198,
+     "lng": 13.634947,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-osmw203701111",
+     "nombre": "Balbijev luk",
+     "lat": 45.08214,
+     "lng": 13.63421,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w149544574@0",
+     "nombre": "Grisia",
+     "lat": 45.082582,
+     "lng": 13.632772,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q2485753",
+     "nombre": "Crkva sv. Eufemije u Rovinju",
+     "lat": 45.08319,
+     "lng": 13.63111,
+     "distM": 20.6
+    },
+    {
+     "ref": "b:wd-osmn2960063733",
+     "nombre": "Zavičajni muzej Grada Rovinja",
+     "lat": 45.08252,
+     "lng": 13.63414,
+     "distM": 42.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Grisia es la calle de los artistas de Rovinj",
+     "fuente": "wikivoyage:en:Rovinj"
+    },
+    {
+     "dato": "El museo de patrimonio de Rovinj está en un palacio barroco que en los siglos XVII y XVIII perteneció a los condes Califfi; se fundó en 1954",
+     "fuente": "wikivoyage:en:Rovinj"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.134,
+    "puntos": 37,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 689,
+    "anclas": [
+     {
+      "ref": "osm:w26836670@0.64",
+      "distM": 0.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:w149544589@0.699",
+      "distM": 0.2,
+      "km": 0.701
+     },
+     {
+      "ref": "osm:w149544589@0.129",
+      "distM": 0.7,
+      "km": 0.842
+     },
+     {
+      "ref": "osm:w149544574@0",
+      "distM": 0.2,
+      "km": 0.987
+     },
+     {
+      "ref": "osm:w262231439@0.163",
+      "distM": 0.4,
+      "km": 1.134
+     }
+    ],
+    "sepMaxKm": 0.539,
+    "rodeo": 1.3,
+    "nombrados": [
+     {
+      "ref": "b:wd-osmn294257906",
+      "nombre": "Aquarium Ruđer Bošković",
+      "distM": 19.7
+     },
+     {
+      "ref": "osm:w149544589@0.699",
+      "nombre": "Trg maršala Tita",
+      "distM": 0.2
+     },
+     {
+      "ref": "b:wd-osmw203701111",
+      "nombre": "Balbijev luk",
+      "distM": 0.3
+     },
+     {
+      "ref": "osm:w149544574@0",
+      "nombre": "Grisia",
+      "distM": 0.2
+     },
+     {
+      "ref": "b:wd-Q2485753",
+      "nombre": "Crkva sv. Eufemije u Rovinju",
+      "distM": 20.6
+     },
+     {
+      "ref": "b:wd-osmn2960063733",
+      "nombre": "Zavičajni muzej Grada Rovinja",
+      "distM": 42.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.014
+   },
+   "avisos": [
+    "rodeo: entre «Obala Giordana Paliaga» y «Trg maršala Tita» el recorrido mide 1,30 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "51a9c5b19c9e08785bd665ab3cbe43ef530a43ce550c173bdea90a605c768f1a",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/13.639384,45.085695;13.634947,45.08198;13.634217,45.082141;13.632772,45.082582;13.631366,45.083162?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:37.820Z",
+    "distanciaM": 1150.1
+   }
+  }
+ },
+ "descartados": {}
+}

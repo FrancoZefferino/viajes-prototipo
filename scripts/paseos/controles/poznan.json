@@ -1,0 +1,309 @@
+{
+ "ciudad": "poznan",
+ "paseos": {
+  "w-poznan-castillo-imperial-mercado-fara": {
+   "anclas": [
+    {
+     "ref": "osm:w918564711@0.145",
+     "nombre": "Święty Marcin",
+     "lat": 52.407404,
+     "lng": 16.918471,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w520965989@0",
+     "nombre": "Święty Marcin",
+     "lat": 52.4065,
+     "lng": 16.925122,
+     "distM": 2.6
+    },
+    {
+     "ref": "osm:w602205389@0.304",
+     "nombre": "Stary Rynek",
+     "lat": 52.408332,
+     "lng": 16.932826,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w289976084@1",
+     "nombre": "Świętosławska",
+     "lat": 52.406524,
+     "lng": 16.934096,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q322605",
+     "nombre": "Castillo Imperial de Poznań",
+     "lat": 52.40778,
+     "lng": 16.91861,
+     "distM": 42.9
+    },
+    {
+     "ref": "osm:w520965989@0",
+     "nombre": "Święty Marcin",
+     "lat": 52.4065,
+     "lng": 16.925122,
+     "distM": 2.6
+    },
+    {
+     "ref": "b:wd-Q179523",
+     "nombre": "Plaza Mayor de Poznań",
+     "lat": 52.40826,
+     "lng": 16.93354,
+     "distM": 48.8
+    },
+    {
+     "ref": "b:wd-Q53211",
+     "nombre": "Ayuntamiento de Poznań",
+     "lat": 52.40833,
+     "lng": 16.93417,
+     "distM": 66.5
+    },
+    {
+     "ref": "b:wd-Q11032351",
+     "nombre": "Iglesia colegial de Poznan",
+     "lat": 52.40608,
+     "lng": 16.934,
+     "distM": 49.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La iglesia Fara es la iglesia de San Estanislao y Nuestra Señora",
+     "fuente": "wikivoyage:en:Poznań"
+    },
+    {
+     "dato": "El ayuntamiento de la plaza del Mercado Viejo es renacentista",
+     "fuente": "wikivoyage:en:Poznań"
+    },
+    {
+     "dato": "Las cabritas mecánicas salen cada día, al mediodía, del techo del ayuntamiento y chocan las cabezas una docena de veces",
+     "fuente": "wikivoyage:en:Poznań"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.484,
+    "puntos": 23,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0.02,
+    "extremosM": 1066,
+    "anclas": [
+     {
+      "ref": "osm:w918564711@0.145",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w520965989@0",
+      "distM": 2.6,
+      "km": 0.477
+     },
+     {
+      "ref": "osm:w602205389@0.304",
+      "distM": 0.4,
+      "km": 1.186
+     },
+     {
+      "ref": "osm:w289976084@1",
+      "distM": 0.4,
+      "km": 1.484
+     }
+    ],
+    "sepMaxKm": 0.561,
+    "rodeo": 1.366,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q322605",
+      "nombre": "Castillo Imperial de Poznań",
+      "distM": 42.9
+     },
+     {
+      "ref": "osm:w520965989@0",
+      "nombre": "Święty Marcin",
+      "distM": 2.6
+     },
+     {
+      "ref": "b:wd-Q179523",
+      "nombre": "Plaza Mayor de Poznań",
+      "distM": 48.8
+     },
+     {
+      "ref": "b:wd-Q53211",
+      "nombre": "Ayuntamiento de Poznań",
+      "distM": 66.5
+     },
+     {
+      "ref": "b:wd-Q11032351",
+      "nombre": "Iglesia colegial de Poznan",
+      "distM": 49.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [
+    "rodeo: entre «Stary Rynek» y «Świętosławska» el recorrido mide 1,37 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "ca97bd39bffc663fd9e5111c7fadf8b61f62060710abc567b0ae4abd7189c0fc",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/16.918471,52.407404;16.925122,52.4065;16.932826,52.408332;16.934096,52.406524?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:09.686Z",
+    "distanciaM": 1503.6
+   }
+  },
+  "w-poznan-mercado-viejo-ostrow-tumski": {
+   "anclas": [
+    {
+     "ref": "osm:w602205389@0.304",
+     "nombre": "Stary Rynek",
+     "lat": 52.408332,
+     "lng": 16.932826,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w380843636@0.673",
+     "nombre": "Wielka",
+     "lat": 52.408505,
+     "lng": 16.93897,
+     "distM": 2.1
+    },
+    {
+     "ref": "osm:w28672444@0.551",
+     "nombre": "Chwaliszewo",
+     "lat": 52.409119,
+     "lng": 16.942796,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w847785633@0.581",
+     "nombre": "Ostrów Tumski",
+     "lat": 52.41159,
+     "lng": 16.947669,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q179523",
+     "nombre": "Plaza Mayor de Poznań",
+     "lat": 52.40826,
+     "lng": 16.93354,
+     "distM": 22.2
+    },
+    {
+     "ref": "osm:w380843636@0.673",
+     "nombre": "Wielka",
+     "lat": 52.408505,
+     "lng": 16.93897,
+     "distM": 2.1
+    },
+    {
+     "ref": "osm:w28672444@0.551",
+     "nombre": "Chwaliszewo",
+     "lat": 52.409119,
+     "lng": 16.942796,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q7107952",
+     "nombre": "Ostrów Tumski",
+     "lat": 52.41141,
+     "lng": 16.94786,
+     "distM": 23.7
+    },
+    {
+     "ref": "b:wd-Q2064095",
+     "nombre": "Catedral de Poznań",
+     "lat": 52.41139,
+     "lng": 16.94778,
+     "distM": 23.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Poznań fue uno de los primeros centros de poder de Polonia: se levantó como poblado fortificado en Ostrów Tumski, con la primera catedral del país",
+     "fuente": "wikivoyage:en:Poznań"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.306,
+    "puntos": 32,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 1070,
+    "anclas": [
+     {
+      "ref": "osm:w602205389@0.304",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w380843636@0.673",
+      "distM": 2.1,
+      "km": 0.479
+     },
+     {
+      "ref": "osm:w28672444@0.551",
+      "distM": 0.3,
+      "km": 0.772
+     },
+     {
+      "ref": "osm:w847785633@0.581",
+      "distM": 0,
+      "km": 1.306
+     }
+    ],
+    "sepMaxKm": 0.429,
+    "rodeo": 1.246,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q179523",
+      "nombre": "Plaza Mayor de Poznań",
+      "distM": 22.2
+     },
+     {
+      "ref": "osm:w380843636@0.673",
+      "nombre": "Wielka",
+      "distM": 2.1
+     },
+     {
+      "ref": "osm:w28672444@0.551",
+      "nombre": "Chwaliszewo",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-Q7107952",
+      "nombre": "Ostrów Tumski",
+      "distM": 23.7
+     },
+     {
+      "ref": "b:wd-Q2064095",
+      "nombre": "Catedral de Poznań",
+      "distM": 23.3
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-poznan-castillo-imperial-mercado-fara",
+      "parte": 0.038
+     }
+    ],
+    "rutaDif": 0.02
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "d68b3704e78446777d44bebd5b625925baee74fda6d1574cce16cbceead074d9",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/16.932826,52.408332;16.93897,52.408505;16.942796,52.409119;16.947669,52.41159?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:10.962Z",
+    "distanciaM": 1332.5
+   }
+  }
+ },
+ "descartados": {}
+}

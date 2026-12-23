@@ -1,0 +1,302 @@
+{
+ "ciudad": "split",
+ "paseos": {
+  "w-split-puerta-de-oro-peristilo-marjan": {
+   "anclas": [
+    {
+     "ref": "osm:w119932025@0.524",
+     "nombre": "Dominisova ulica",
+     "lat": 43.508833,
+     "lng": 16.440118,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w29704912@0.86",
+     "nombre": "Peristil",
+     "lat": 43.508212,
+     "lng": 16.440062,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w620147478@0.494",
+     "nombre": "Obala hrvatskog narodnog preporoda",
+     "lat": 43.507863,
+     "lng": 16.438036,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w142921077@0.555",
+     "nombre": "Trg Republike",
+     "lat": 43.508629,
+     "lng": 16.436217,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w120705307@1",
+     "nombre": "Palmina ulica",
+     "lat": 43.508542,
+     "lng": 16.430457,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:n327191536",
+     "nombre": "Zlatna vrata",
+     "lat": 43.50918,
+     "lng": 16.440651,
+     "distM": 50.2
+    },
+    {
+     "ref": "osm:w29704912@0.86",
+     "nombre": "Peristil",
+     "lat": 43.508212,
+     "lng": 16.440062,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q1268475",
+     "nombre": "Catedral de Split",
+     "lat": 43.50806,
+     "lng": 16.44028,
+     "distM": 23
+    },
+    {
+     "ref": "osm:w620147478@0.494",
+     "nombre": "Obala hrvatskog narodnog preporoda",
+     "lat": 43.507863,
+     "lng": 16.438036,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w142921077@0.555",
+     "nombre": "Trg Republike",
+     "lat": 43.508629,
+     "lng": 16.436217,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q322287",
+     "nombre": "Palacio de Diocleciano",
+     "lat": 43.50806,
+     "lng": 16.43833,
+     "distM": 27.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La catedral de San Duje se construyó hacia el año 305 como mausoleo del emperador Diocleciano y mezcla un templo romano con una iglesia católica",
+     "fuente": "wikivoyage:en:Split"
+    },
+    {
+     "dato": "El Peristilo es la plaza principal del palacio de Diocleciano, con la arquitectura romana bien conservada",
+     "fuente": "wikivoyage:en:Split"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.074,
+    "puntos": 28,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 781,
+    "anclas": [
+     {
+      "ref": "osm:w119932025@0.524",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w29704912@0.86",
+      "distM": 0,
+      "km": 0.102
+     },
+     {
+      "ref": "osm:w620147478@0.494",
+      "distM": 0.3,
+      "km": 0.333
+     },
+     {
+      "ref": "osm:w142921077@0.555",
+      "distM": 0.3,
+      "km": 0.518
+     },
+     {
+      "ref": "osm:w120705307@1",
+      "distM": 0.3,
+      "km": 1.074
+     }
+    ],
+    "sepMaxKm": 0.465,
+    "rodeo": 1.372,
+    "nombrados": [
+     {
+      "ref": "osm:n327191536",
+      "nombre": "Zlatna vrata",
+      "distM": 50.2
+     },
+     {
+      "ref": "osm:w29704912@0.86",
+      "nombre": "Peristil",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q1268475",
+      "nombre": "Catedral de Split",
+      "distM": 23
+     },
+     {
+      "ref": "osm:w620147478@0.494",
+      "nombre": "Obala hrvatskog narodnog preporoda",
+      "distM": 0.3
+     },
+     {
+      "ref": "osm:w142921077@0.555",
+      "nombre": "Trg Republike",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-Q322287",
+      "nombre": "Palacio de Diocleciano",
+      "distM": 27.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.022
+   },
+   "avisos": [
+    "rodeo: entre «Peristil» y «Obala hrvatskog narodnog preporoda» el recorrido mide 1,37 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "15dadac10a6a69fa081cc7379fb50c0e3a3eba5bb16c995cad70649583cb7bbc",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/16.440118,43.508833;16.440062,43.508212;16.438036,43.507863;16.436217,43.508629;16.430457,43.508542?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:31.429Z",
+    "distanciaM": 1097.8
+   }
+  },
+  "w-split-veli-varos-galeria-mestrovic": {
+   "anclas": [
+    {
+     "ref": "osm:w1307077661@0.851",
+     "nombre": "Trumbićeva obala",
+     "lat": 43.508012,
+     "lng": 16.43534,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w29883245@0",
+     "nombre": "Šetalište Ivana Meštrovića",
+     "lat": 43.503691,
+     "lng": 16.423997,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w1182054199@0.888",
+     "nombre": "Šetalište Ivana Meštrovića",
+     "lat": 43.504025,
+     "lng": 16.421994,
+     "distM": 2.4
+    },
+    {
+     "ref": "osm:w1182054199@0.566",
+     "nombre": "Šetalište Ivana Meštrovića",
+     "lat": 43.504198,
+     "lng": 16.417928,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q26256586",
+     "nombre": "Crkva i samostan sv. Frane u Splitu",
+     "lat": 43.50821,
+     "lng": 16.43528,
+     "distM": 22.6
+    },
+    {
+     "ref": "b:wd-Q854533",
+     "nombre": "Muzej hrvatskih arheoloških spomenika",
+     "lat": 43.50442,
+     "lng": 16.42212,
+     "distM": 47.2
+    },
+    {
+     "ref": "b:wd-Q6096967",
+     "nombre": "Galerija Meštrović u Splitu",
+     "lat": 43.50431,
+     "lng": 16.41792,
+     "distM": 12.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La galería Meštrović contiene obras de Ivan Meštrović, famoso escultor croata",
+     "fuente": "wikivoyage:en:Split"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.726,
+    "puntos": 23,
+    "resumen": 12,
+    "minutos": 45,
+    "retroceso": 0,
+    "extremosM": 1467,
+    "anclas": [
+     {
+      "ref": "osm:w1307077661@0.851",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w29883245@0",
+      "distM": 0.3,
+      "km": 1.229
+     },
+     {
+      "ref": "osm:w1182054199@0.888",
+      "distM": 2.4,
+      "km": 1.395
+     },
+     {
+      "ref": "osm:w1182054199@0.566",
+      "distM": 0.3,
+      "km": 1.726
+     }
+    ],
+    "sepMaxKm": 1.033,
+    "rodeo": 1.19,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q26256586",
+      "nombre": "Crkva i samostan sv. Frane u Splitu",
+      "distM": 22.6
+     },
+     {
+      "ref": "b:wd-Q854533",
+      "nombre": "Muzej hrvatskih arheoloških spomenika",
+      "distM": 47.2
+     },
+     {
+      "ref": "b:wd-Q6096967",
+      "nombre": "Galerija Meštrović u Splitu",
+      "distM": 12.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.005
+   },
+   "avisos": [
+    "anclas: «Trumbićeva obala» y «Šetalište Ivana Meštrovića» se separan 1,03 km en línea recta (máximo 1,2)"
+   ],
+   "ruta": {
+    "sha256": "b7b46ba543990eae8062290ec8ef0a1f190abef7ef6add9f1f6558ad004584f0",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/16.43534,43.508012;16.423997,43.503691;16.421994,43.504025;16.417928,43.504198?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:32.704Z",
+    "distanciaM": 1734.3
+   }
+  }
+ },
+ "descartados": {}
+}

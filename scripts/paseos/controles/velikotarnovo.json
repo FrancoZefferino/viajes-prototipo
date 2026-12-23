@@ -1,0 +1,132 @@
+{
+ "ciudad": "velikotarnovo",
+ "paseos": {
+  "w-velikotarnovo-samovodska-charshiya-plaza-tsar-asen": {
+   "anclas": [
+    {
+     "ref": "osm:w157764321@0.1",
+     "nombre": "Георги Сава Раковски",
+     "lat": 43.084692,
+     "lng": 25.637962,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w157764321@0.9",
+     "nombre": "Георги Сава Раковски",
+     "lat": 43.084062,
+     "lng": 25.639603,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w1530610049@0.2",
+     "nombre": "бул. Стефан Стамболов",
+     "lat": 43.083303,
+     "lng": 25.640094,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w186968386@0.5",
+     "nombre": "Иван Вазов",
+     "lat": 43.081712,
+     "lng": 25.642025,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w288796901@0.5",
+     "nombre": "Никола Пиколо",
+     "lat": 43.081839,
+     "lng": 25.643094,
+     "distM": 2.5
+    },
+    {
+     "ref": "osm:w255330762@0.5",
+     "nombre": "пл. Цар Асен I",
+     "lat": 43.081703,
+     "lng": 25.646725,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:n2608854515",
+     "nombre": "Емилиян Станев",
+     "lat": 43.084294,
+     "lng": 25.639763,
+     "distM": 28.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Samovodska Charshiya es una calle empedrada de la década de 1860, restaurada en los años 80, con talleres de cerámica, talla y oficios",
+     "fuente": "wikivoyage:en:Veliko Tarnovo"
+    },
+    {
+     "dato": "El casco antiguo está sobre colinas alrededor de las curvas del río Yantra y Tsarevets fue la fortaleza principal del Segundo Imperio búlgaro",
+     "fuente": "wikivoyage:en:Veliko Tarnovo"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.116,
+    "puntos": 23,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 785,
+    "anclas": [
+     {
+      "ref": "osm:w157764321@0.1",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w157764321@0.9",
+      "distM": 1.4,
+      "km": 0.15
+     },
+     {
+      "ref": "osm:w1530610049@0.2",
+      "distM": 0.5,
+      "km": 0.324
+     },
+     {
+      "ref": "osm:w186968386@0.5",
+      "distM": 0,
+      "km": 0.564
+     },
+     {
+      "ref": "osm:w288796901@0.5",
+      "distM": 2.5,
+      "km": 0.763
+     },
+     {
+      "ref": "osm:w255330762@0.5",
+      "distM": 0,
+      "km": 1.116
+     }
+    ],
+    "sepMaxKm": 0.296,
+    "rodeo": 1.324,
+    "nombrados": [
+     {
+      "ref": "osm:n2608854515",
+      "nombre": "Емилиян Станев",
+      "distM": 28.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [
+    "rodeo: entre «Иван Вазов» y «Никола Пиколо» el recorrido mide 1,32 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "540fc72fa59ec83c9a3ca22af1ef3241f9ead68b2bac650b09e591fbaf602ac5",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/25.637962,43.084692;25.639603,43.084062;25.640094,43.083303;25.642025,43.081712;25.643094,43.081839;25.646725,43.081703?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T06:04:52.942Z",
+    "distanciaM": 1126.6
+   }
+  }
+ },
+ "descartados": {}
+}

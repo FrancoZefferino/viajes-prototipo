@@ -1,0 +1,120 @@
+{
+ "ciudad": "mikonos",
+ "paseos": {
+  "w-mikonos-museo-arqueologico-molinos": {
+   "anclas": [
+    {
+     "ref": "osm:w1021196866@0",
+     "nombre": "Νικολάου Πολυκανδριώτη",
+     "lat": 37.449832,
+     "lng": 25.329882,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w101049311@0.409",
+     "nombre": "Παραπορτιανής",
+     "lat": 37.447054,
+     "lng": 25.325643,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w100552341@0",
+     "nombre": "Μέλπως Αξιώτη",
+     "lat": 37.44475,
+     "lng": 25.326173,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q4785417",
+     "nombre": "Museo Arqueológico de Miconos",
+     "lat": 37.45,
+     "lng": 25.32972,
+     "distM": 23.4
+    },
+    {
+     "ref": "b:wd-Q3669454",
+     "nombre": "Paraportiani",
+     "lat": 37.4471,
+     "lng": 25.3257,
+     "distM": 7.6
+    },
+    {
+     "ref": "b:wd-osmw299878763",
+     "nombre": "Windmills",
+     "lat": 37.4446,
+     "lng": 25.32561,
+     "distM": 52.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La iglesia de Panagia Paraportiani tiene un edificio de 1425, completado recién en el siglo XVII, y es la más fotografiada de Miconos",
+     "fuente": "wikivoyage:es:Mykonos"
+    },
+    {
+     "dato": "La Pequeña Venecia es un barrio sobre el mar con casas medievales de dos y tres pisos",
+     "fuente": "wikivoyage:es:Mykonos"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.982,
+    "puntos": 28,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 650,
+    "anclas": [
+     {
+      "ref": "osm:w1021196866@0",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w101049311@0.409",
+      "distM": 0.5,
+      "km": 0.689
+     },
+     {
+      "ref": "osm:w100552341@0",
+      "distM": 0.3,
+      "km": 0.982
+     }
+    ],
+    "sepMaxKm": 0.484,
+    "rodeo": 1.422,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q4785417",
+      "nombre": "Museo Arqueológico de Miconos",
+      "distM": 23.4
+     },
+     {
+      "ref": "b:wd-Q3669454",
+      "nombre": "Paraportiani",
+      "distM": 7.6
+     },
+     {
+      "ref": "b:wd-osmw299878763",
+      "nombre": "Windmills",
+      "distM": 52.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [
+    "rodeo: entre «Νικολάου Πολυκανδριώτη» y «Παραπορτιανής» el recorrido mide 1,42 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "bb531578dc89ba2b935d33ff689ee2db98b84dbf0bc6004959b0773292c324dd",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/25.329882,37.449832;25.325643,37.447054;25.326173,37.44475?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:40:04.701Z",
+    "distanciaM": 994.9
+   }
+  }
+ },
+ "descartados": {}
+}
