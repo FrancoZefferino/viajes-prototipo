@@ -6,7 +6,7 @@ export const EXTRAS = [];
 export default [
   {
     id: 'w-cetinje-iglesia-vlach-monasterio-palacio-azul',
-    nombre: 'La vieja capital: del monasterio al Palacio Azul',
+    nombre: 'La vieja capital: de la iglesia de Vlach al Palacio Azul',
     wiki: 'Cetinje Monastery',
     anclas: ['osm:w36457142@0.347', 'osm:w36557080@0.574', 'osm:w36557080@1', 'osm:w28433550@0.5', 'osm:w257352341@0.407'],
     desde: 'Iglesia de Vlach', hasta: 'Palacio Azul',

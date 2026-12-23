@@ -6,7 +6,7 @@ export const EXTRAS = [];
 export default [
   {
     id: 'w-hvar-franciscanos-plaza-stella-maris',
-    nombre: 'Del convento franciscano al puerto y la plaza',
+    nombre: 'Del convento franciscano a Stella Maris por el puerto y la plaza',
     wiki: 'Hvar Cathedral',
     anclas: ['osm:w129017277@0.53', 'osm:w167304941@0.205', 'osm:w146357646@0.053', 'osm:w146357646@0.742', 'b:wd-Q56871937'],
     desde: 'Convento franciscano', hasta: 'Stella Maris',

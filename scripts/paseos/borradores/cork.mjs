@@ -6,7 +6,7 @@ export const EXTRAS = [];
 export default [
   {
     id: 'w-cork-crawford-mercado-ingles-finbar',
-    nombre: 'Del Mercado Inglés a la catedral de San Finbar',
+    nombre: 'De la galería Crawford a la catedral de San Finbar',
     wiki: 'Saint Fin Barre\'s Cathedral',
     anclas: ['osm:w965387277@1', 'osm:w32787094@0.3', 'osm:w73552050@0.029', 'osm:w20645302@0.551', 'osm:w958532605@0.662', 'osm:w81157532@0.051', 'osm:w22634594@0.758'],
     desde: 'Galería Crawford', hasta: 'Catedral de San Finbar',
