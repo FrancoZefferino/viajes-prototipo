@@ -1,0 +1,352 @@
+{
+ "ciudad": "tallin",
+ "paseos": {
+  "w-tallin-puerta-viru-ayuntamiento-pikk-margarita": {
+   "anclas": [
+    {
+     "ref": "osm:w1536203397@0.268",
+     "nombre": "Viru",
+     "lat": 59.436581,
+     "lng": 24.750271,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w279249711@0.434",
+     "nombre": "Raekoja plats",
+     "lat": 59.43711,
+     "lng": 24.745253,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w4852572@0.889",
+     "nombre": "Pikk",
+     "lat": 59.438862,
+     "lng": 24.746429,
+     "distM": 2
+    },
+    {
+     "ref": "osm:w60100469@0.353",
+     "nombre": "Pikk",
+     "lat": 59.441179,
+     "lng": 24.74856,
+     "distM": 1.6
+    },
+    {
+     "ref": "osm:w50587252@0.149",
+     "nombre": "Pikk",
+     "lat": 59.442603,
+     "lng": 24.749286,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q12378759",
+     "nombre": "Viru värava eesvärav",
+     "lat": 59.43657,
+     "lng": 24.75027,
+     "distM": 1.1
+    },
+    {
+     "ref": "b:wd-Q904057",
+     "nombre": "Ayuntamiento de Tallin",
+     "lat": 59.437,
+     "lng": 24.74531,
+     "distM": 11.8
+    },
+    {
+     "ref": "osm:w4852572@0.889",
+     "nombre": "Pikk",
+     "lat": 59.438862,
+     "lng": 24.746429,
+     "distM": 2
+    },
+    {
+     "ref": "b:wd-Q834511",
+     "nombre": "Iglesia de San Olaf",
+     "lat": 59.44139,
+     "lng": 24.74778,
+     "distM": 48.2
+    },
+    {
+     "ref": "b:wd-Q282994",
+     "nombre": "Paks Margareeta",
+     "lat": 59.44258,
+     "lng": 24.74954,
+     "distM": 14.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El museo marítimo de Estonia está dentro de la torre más grande de las murallas de Tallin, la «Margarita la Gorda»",
+     "fuente": "wikivoyage:en:Tallinn"
+    },
+    {
+     "dato": "El ayuntamiento de Tallin, de fines del siglo XIV y principios del XV, es el más antiguo de los países nórdicos y bálticos",
+     "fuente": "wikivoyage:en:Tallinn"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1,
+    "puntos": 13,
+    "resumen": 10,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 668,
+    "anclas": [
+     {
+      "ref": "osm:w1536203397@0.268",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w279249711@0.434",
+      "distM": 1.7,
+      "km": 0.308
+     },
+     {
+      "ref": "osm:w4852572@0.889",
+      "distM": 2,
+      "km": 0.551
+     },
+     {
+      "ref": "osm:w60100469@0.353",
+      "distM": 1.6,
+      "km": 0.837
+     },
+     {
+      "ref": "osm:w50587252@0.149",
+      "distM": 0.4,
+      "km": 1
+     }
+    ],
+    "sepMaxKm": 0.29,
+    "rodeo": 1.188,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q12378759",
+      "nombre": "Viru värava eesvärav",
+      "distM": 1.1
+     },
+     {
+      "ref": "b:wd-Q904057",
+      "nombre": "Ayuntamiento de Tallin",
+      "distM": 11.8
+     },
+     {
+      "ref": "osm:w4852572@0.889",
+      "nombre": "Pikk",
+      "distM": 2
+     },
+     {
+      "ref": "b:wd-Q834511",
+      "nombre": "Iglesia de San Olaf",
+      "distM": 48.2
+     },
+     {
+      "ref": "b:wd-Q282994",
+      "nombre": "Paks Margareeta",
+      "distM": 14.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.008
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "3fa863df6ef74cbe8fc9961be7cb4b26db36c4f6114aa57f3b8dbe6c591bd4b5",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/24.750271,59.436581;24.745253,59.43711;24.746429,59.438862;24.74856,59.441179;24.749286,59.442603?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:39.674Z",
+    "distanciaM": 1008
+   }
+  },
+  "w-tallin-toompea-catedrales-mirador-patkuli": {
+   "anclas": [
+    {
+     "ref": "osm:w8100430@0.5",
+     "nombre": "Komandandi tee",
+     "lat": 59.434557,
+     "lng": 24.741076,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w28265060@0.318",
+     "nombre": "Lossi plats",
+     "lat": 59.435733,
+     "lng": 24.738733,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w8100429@0.72",
+     "nombre": "Lossi plats",
+     "lat": 59.435998,
+     "lng": 24.739445,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w43874749@0.145",
+     "nombre": "Toom-Kooli",
+     "lat": 59.437064,
+     "lng": 24.738625,
+     "distM": 3.4
+    },
+    {
+     "ref": "osm:n557300914",
+     "nombre": "Kohtuotsa vaateplatvorm",
+     "lat": 59.437731,
+     "lng": 24.742206,
+     "distM": 0
+    },
+    {
+     "ref": "osm:n60687756",
+     "nombre": "Patkuli vaateplatvorm",
+     "lat": 59.438581,
+     "lng": 24.741016,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q914562",
+     "nombre": "Kiek in de Kök",
+     "lat": 59.43475,
+     "lng": 24.74125,
+     "distM": 23.1
+    },
+    {
+     "ref": "b:wd-Q859010",
+     "nombre": "Castillo de Toompea",
+     "lat": 59.43556,
+     "lng": 24.73722,
+     "distM": 88.5
+    },
+    {
+     "ref": "b:wd-Q568214",
+     "nombre": "Catedral de Alejandro Nevski de Tallin",
+     "lat": 59.43583,
+     "lng": 24.73944,
+     "distM": 17.5
+    },
+    {
+     "ref": "b:wd-Q937320",
+     "nombre": "Catedral de Santa María de Tallin",
+     "lat": 59.43702,
+     "lng": 24.73887,
+     "distM": 17.5
+    },
+    {
+     "ref": "osm:n557300914",
+     "nombre": "Kohtuotsa vaateplatvorm",
+     "lat": 59.437731,
+     "lng": 24.742206,
+     "distM": 0
+    },
+    {
+     "ref": "osm:n60687756",
+     "nombre": "Patkuli vaateplatvorm",
+     "lat": 59.438581,
+     "lng": 24.741016,
+     "distM": 0.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El castillo de Toompea es la sede del Riigikogu, el parlamento de Estonia",
+     "fuente": "wikivoyage:en:Tallinn"
+    },
+    {
+     "dato": "La catedral de Alejandro Nevski, con cúpulas en forma de cebolla, se construyó entre 1894 y 1900, durante la rusificación",
+     "fuente": "wikivoyage:en:Tallinn"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.916,
+    "puntos": 21,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0.066,
+    "extremosM": 445,
+    "anclas": [
+     {
+      "ref": "osm:w8100430@0.5",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w28265060@0.318",
+      "distM": 1.2,
+      "km": 0.218
+     },
+     {
+      "ref": "osm:w8100429@0.72",
+      "distM": 0.4,
+      "km": 0.277
+     },
+     {
+      "ref": "osm:w43874749@0.145",
+      "distM": 3.4,
+      "km": 0.458
+     },
+     {
+      "ref": "osm:n557300914",
+      "distM": 0,
+      "km": 0.727
+     },
+     {
+      "ref": "osm:n60687756",
+      "distM": 0.3,
+      "km": 0.916
+     }
+    ],
+    "sepMaxKm": 0.216,
+    "rodeo": 1.256,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q914562",
+      "nombre": "Kiek in de Kök",
+      "distM": 23.1
+     },
+     {
+      "ref": "b:wd-Q859010",
+      "nombre": "Castillo de Toompea",
+      "distM": 88.5
+     },
+     {
+      "ref": "b:wd-Q568214",
+      "nombre": "Catedral de Alejandro Nevski de Tallin",
+      "distM": 17.5
+     },
+     {
+      "ref": "b:wd-Q937320",
+      "nombre": "Catedral de Santa María de Tallin",
+      "distM": 17.5
+     },
+     {
+      "ref": "osm:n557300914",
+      "nombre": "Kohtuotsa vaateplatvorm",
+      "distM": 0
+     },
+     {
+      "ref": "osm:n60687756",
+      "nombre": "Patkuli vaateplatvorm",
+      "distM": 0.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.02
+   },
+   "avisos": [
+    "retroceso: repite el 7 % del recorrido (máximo 8 %)"
+   ],
+   "ruta": {
+    "sha256": "8db6f20d5954f8ff3dec7dc67ed54697e1465f78804cd0f39fd9d5a56164858a",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/24.741076,59.434557;24.738733,59.435733;24.739445,59.435998;24.738625,59.437064;24.742206,59.437731;24.741016,59.438581?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:40.930Z",
+    "distanciaM": 934.3
+   }
+  }
+ },
+ "descartados": {}
+}

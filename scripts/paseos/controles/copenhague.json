@@ -1,0 +1,481 @@
+{
+ "ciudad": "copenhague",
+ "paseos": {
+  "w-copenhague-nyhavn-amalienborg-sirenita": {
+   "anclas": [
+    {
+     "ref": "osm:w1702965@0.556",
+     "nombre": "Nyhavn",
+     "lat": 55.679982,
+     "lng": 12.589152,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w27359110@0.917",
+     "nombre": "Frederiksgade",
+     "lat": 55.684778,
+     "lng": 12.589099,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w179625022@0.406",
+     "nombre": "Amalienborg Slotsplads",
+     "lat": 55.684046,
+     "lng": 12.59283,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w3993156@0.692",
+     "nombre": "Churchillparken",
+     "lat": 55.688961,
+     "lng": 12.597619,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w3993159@0.413",
+     "nombre": "Langelinie",
+     "lat": 55.692933,
+     "lng": 12.598744,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w1702965@0.556",
+     "nombre": "Nyhavn",
+     "lat": 55.679982,
+     "lng": 12.589152,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w27359110@0.917",
+     "nombre": "Frederiksgade",
+     "lat": 55.684778,
+     "lng": 12.589099,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w179625022@0.406",
+     "nombre": "Amalienborg Slotsplads",
+     "lat": 55.684046,
+     "lng": 12.59283,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q952817",
+     "nombre": "Fuente de Gefion",
+     "lat": 55.68931,
+     "lng": 12.59763,
+     "distM": 9.7
+    },
+    {
+     "ref": "osm:w3993159@0.413",
+     "nombre": "Langelinie",
+     "lat": 55.692933,
+     "lng": 12.598744,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q1321231",
+     "nombre": "Iglesia de Mármol",
+     "lat": 55.685,
+     "lng": 12.58944,
+     "distM": 30.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Sirenita fue diseñada por Edvard Eriksen y se colocó en 1913; es de las estatuas más fotografiadas del mundo",
+     "fuente": "wikivoyage:en:Copenhagen/Østerbro"
+    },
+    {
+     "dato": "Amalienborg son cuatro mansiones clásicas iguales, cada una hacia un patio octogonal, y es la residencia real",
+     "fuente": "wikivoyage:en:Copenhagen/Indre By"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.194,
+    "puntos": 29,
+    "resumen": 12,
+    "minutos": 55,
+    "retroceso": 0.041,
+    "extremosM": 1553,
+    "anclas": [
+     {
+      "ref": "osm:w1702965@0.556",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w27359110@0.917",
+      "distM": 0.2,
+      "km": 0.769
+     },
+     {
+      "ref": "osm:w179625022@0.406",
+      "distM": 0.4,
+      "km": 1.048
+     },
+     {
+      "ref": "osm:w3993156@0.692",
+      "distM": 0.4,
+      "km": 1.696
+     },
+     {
+      "ref": "osm:w3993159@0.413",
+      "distM": 0.4,
+      "km": 2.194
+     }
+    ],
+    "sepMaxKm": 0.621,
+    "rodeo": 1.449,
+    "nombrados": [
+     {
+      "ref": "osm:w1702965@0.556",
+      "nombre": "Nyhavn",
+      "distM": 0.3
+     },
+     {
+      "ref": "osm:w27359110@0.917",
+      "nombre": "Frederiksgade",
+      "distM": 0.2
+     },
+     {
+      "ref": "osm:w179625022@0.406",
+      "nombre": "Amalienborg Slotsplads",
+      "distM": 0.4
+     },
+     {
+      "ref": "b:wd-Q952817",
+      "nombre": "Fuente de Gefion",
+      "distM": 9.7
+     },
+     {
+      "ref": "osm:w3993159@0.413",
+      "nombre": "Langelinie",
+      "distM": 0.4
+     },
+     {
+      "ref": "b:wd-Q1321231",
+      "nombre": "Iglesia de Mármol",
+      "distM": 30.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [
+    "rodeo: entre «Nyhavn» y «Frederiksgade» el recorrido mide 1,45 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "1e1947223bc424b4d2221365c92a0b91dee918966b78600d7684ec841c678f17",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/12.589152,55.679982;12.589099,55.684778;12.59283,55.684046;12.597619,55.688961;12.598744,55.692933?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:22:47.434Z",
+    "distanciaM": 2214.2
+   }
+  },
+  "w-copenhague-ayuntamiento-stroget-rosenborg": {
+   "anclas": [
+    {
+     "ref": "osm:w921232748@1",
+     "nombre": "Rådhuspladsen",
+     "lat": 55.675789,
+     "lng": 12.569258,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w1794681@0.845",
+     "nombre": "Amagertorv",
+     "lat": 55.678894,
+     "lng": 12.579154,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w1069403461@0.151",
+     "nombre": "Købmagergade",
+     "lat": 55.681304,
+     "lng": 12.575702,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w1069419448@0.215",
+     "nombre": "Husalléen",
+     "lat": 55.686348,
+     "lng": 12.578368,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2010247",
+     "nombre": "Ayuntamiento de Copenhague",
+     "lat": 55.67528,
+     "lng": 12.57028,
+     "distM": 85.3
+    },
+    {
+     "ref": "b:wd-Q4572749",
+     "nombre": "Amagertorv",
+     "lat": 55.6788,
+     "lng": 12.57916,
+     "distM": 10.3
+    },
+    {
+     "ref": "osm:w1069403461@0.151",
+     "nombre": "Købmagergade",
+     "lat": 55.681304,
+     "lng": 12.575702,
+     "distM": 1.4
+    },
+    {
+     "ref": "b:wd-Q206101",
+     "nombre": "Castillo de Rosenborg",
+     "lat": 55.68566,
+     "lng": 12.57748,
+     "distM": 92.2
+    },
+    {
+     "ref": "b:wd-Q1140534",
+     "nombre": "Rundetårn",
+     "lat": 55.68137,
+     "lng": 12.57579,
+     "distM": 7.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Kongens Have, junto a Rosenborg, es el parque más concurrido de la ciudad y un lugar para pasear o hacer picnic",
+     "fuente": "wikivoyage:en:Copenhagen/Indre By"
+    },
+    {
+     "dato": "Rosenborg es una antigua residencia real, un castillo renacentista con foso que hoy es museo",
+     "fuente": "wikivoyage:en:Copenhagen/Indre By"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.07,
+    "puntos": 27,
+    "resumen": 12,
+    "minutos": 55,
+    "retroceso": 0,
+    "extremosM": 1300,
+    "anclas": [
+     {
+      "ref": "osm:w921232748@1",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1794681@0.845",
+      "distM": 0.2,
+      "km": 0.8
+     },
+     {
+      "ref": "osm:w1069403461@0.151",
+      "distM": 1.4,
+      "km": 1.214
+     },
+     {
+      "ref": "osm:w1069419448@0.215",
+      "distM": 0.3,
+      "km": 2.07
+     }
+    ],
+    "sepMaxKm": 0.71,
+    "rodeo": 1.469,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2010247",
+      "nombre": "Ayuntamiento de Copenhague",
+      "distM": 85.3
+     },
+     {
+      "ref": "b:wd-Q4572749",
+      "nombre": "Amagertorv",
+      "distM": 10.3
+     },
+     {
+      "ref": "osm:w1069403461@0.151",
+      "nombre": "Købmagergade",
+      "distM": 1.4
+     },
+     {
+      "ref": "b:wd-Q206101",
+      "nombre": "Castillo de Rosenborg",
+      "distM": 92.2
+     },
+     {
+      "ref": "b:wd-Q1140534",
+      "nombre": "Rundetårn",
+      "distM": 7.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.008
+   },
+   "avisos": [
+    "rodeo: entre «Købmagergade» y «Husalléen» el recorrido mide 1,47 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "7d6bf6aac8ff9516b6f657d17afd3dad91fae1da908cd017438e74b64e3fddbb",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/12.569258,55.675789;12.579154,55.678894;12.575702,55.681304;12.578368,55.686348?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:22:48.700Z",
+    "distanciaM": 2086.6
+   }
+  },
+  "w-copenhague-christiansborg-christianshavn-christiania": {
+   "anclas": [
+    {
+     "ref": "osm:w25992656@0.663",
+     "nombre": "Christiansborg Slotsplads",
+     "lat": 55.677037,
+     "lng": 12.58053,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w1111604187@0.982",
+     "nombre": "Børsgade",
+     "lat": 55.675783,
+     "lng": 12.583988,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w108849012@0.016",
+     "nombre": "Torvegade",
+     "lat": 55.672707,
+     "lng": 12.590858,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w8123039@0.441",
+     "nombre": "Sankt Annæ Gade",
+     "lat": 55.672647,
+     "lng": 12.593758,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w88456634@0.067",
+     "nombre": "Pusher Street",
+     "lat": 55.673576,
+     "lng": 12.599667,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w25992656@0.663",
+     "nombre": "Christiansborg Slotsplads",
+     "lat": 55.677037,
+     "lng": 12.58053,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w8123039@0.441",
+     "nombre": "Sankt Annæ Gade",
+     "lat": 55.672647,
+     "lng": 12.593758,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q202206",
+     "nombre": "Ciudad Libre de Christiania",
+     "lat": 55.67359,
+     "lng": 12.59971,
+     "distM": 2.7
+    },
+    {
+     "ref": "wd:Q29157",
+     "nombre": "iglesia de San Salvador",
+     "lat": 55.67278,
+     "lng": 12.59389,
+     "distM": 16.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Christiansborg, terminado en 1928, alberga en un solo edificio los poderes ejecutivo, legislativo y judicial de Dinamarca",
+     "fuente": "wikivoyage:en:Copenhagen/Indre By"
+    },
+    {
+     "dato": "Christiania comenzó como una colonia hippie en los años 70 y tiene sus propias reglas dentro de Copenhague",
+     "fuente": "wikivoyage:es:Copenhague"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.683,
+    "puntos": 26,
+    "resumen": 12,
+    "minutos": 45,
+    "retroceso": 0.018,
+    "extremosM": 1261,
+    "anclas": [
+     {
+      "ref": "osm:w25992656@0.663",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1111604187@0.982",
+      "distM": 0.4,
+      "km": 0.372
+     },
+     {
+      "ref": "osm:w108849012@0.016",
+      "distM": 0.3,
+      "km": 0.946
+     },
+     {
+      "ref": "osm:w8123039@0.441",
+      "distM": 0.1,
+      "km": 1.202
+     },
+     {
+      "ref": "osm:w88456634@0.067",
+      "distM": 0.5,
+      "km": 1.683
+     }
+    ],
+    "sepMaxKm": 0.549,
+    "rodeo": 1.443,
+    "nombrados": [
+     {
+      "ref": "osm:w25992656@0.663",
+      "nombre": "Christiansborg Slotsplads",
+      "distM": 0.3
+     },
+     {
+      "ref": "osm:w8123039@0.441",
+      "nombre": "Sankt Annæ Gade",
+      "distM": 0.1
+     },
+     {
+      "ref": "b:wd-Q202206",
+      "nombre": "Ciudad Libre de Christiania",
+      "distM": 2.7
+     },
+     {
+      "ref": "wd:Q29157",
+      "nombre": "iglesia de San Salvador",
+      "distM": 16.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.006
+   },
+   "avisos": [
+    "rodeo: entre «Christiansborg Slotsplads» y «Børsgade» el recorrido mide 1,44 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Torvegade» y «Sankt Annæ Gade» el recorrido mide 1,40 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "54470f3d8bc7e92a54cc83ad09ae19a74d72b2031a66dcbeddc77661752c37f7",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/12.58053,55.677037;12.583988,55.675783;12.590858,55.672707;12.593758,55.672647;12.599667,55.673576?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:22:50.309Z",
+    "distanciaM": 1693.8
+   }
+  }
+ },
+ "descartados": {}
+}

@@ -1,0 +1,279 @@
+{
+ "ciudad": "trondheim",
+ "paseos": {
+  "w-trondheim-stiftsgarden-nidaros-bakklandet": {
+   "anclas": [
+    {
+     "ref": "osm:w249388667@0.701",
+     "nombre": "Munkegata",
+     "lat": 63.431642,
+     "lng": 10.394459,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w5079679@0",
+     "nombre": "Munkegata",
+     "lat": 63.430597,
+     "lng": 10.394992,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w4973787@0",
+     "nombre": "Munkegata",
+     "lat": 63.427709,
+     "lng": 10.396573,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w5105781@0.775",
+     "nombre": "Gamle Bybro",
+     "lat": 63.428183,
+     "lng": 10.40185,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w302507420@0.256",
+     "nombre": "Nedre Bakklandet",
+     "lat": 63.429631,
+     "lng": 10.404569,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1536981",
+     "nombre": "Stiftsgården",
+     "lat": 63.43169,
+     "lng": 10.39489,
+     "distM": 22.1
+    },
+    {
+     "ref": "osm:w5079679@0",
+     "nombre": "Munkegata",
+     "lat": 63.430597,
+     "lng": 10.394992,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q215023",
+     "nombre": "Catedral de Nidaros",
+     "lat": 63.42687,
+     "lng": 10.3971,
+     "distM": 96.3
+    },
+    {
+     "ref": "b:wd-Q2018531",
+     "nombre": "Gamle Bybro",
+     "lat": 63.42813,
+     "lng": 10.40182,
+     "distM": 6.8
+    },
+    {
+     "ref": "b:wd-Q4849480",
+     "nombre": "Bakklandet",
+     "lat": 63.42972,
+     "lng": 10.40444,
+     "distM": 11.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La catedral de Nidaros es la única catedral gótica de Noruega y, según la leyenda, se construyó sobre la tumba de san Olaf",
+     "fuente": "wikivoyage:en:Trondheim"
+    },
+    {
+     "dato": "Torvet es la plaza central de la ciudad, rodeada de tiendas y cafés",
+     "fuente": "wikivoyage:en:Trondheim"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.039,
+    "puntos": 19,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 550,
+    "anclas": [
+     {
+      "ref": "osm:w249388667@0.701",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w5079679@0",
+      "distM": 0.2,
+      "km": 0.118
+     },
+     {
+      "ref": "osm:w4973787@0",
+      "distM": 0.1,
+      "km": 0.478
+     },
+     {
+      "ref": "osm:w5105781@0.775",
+      "distM": 0.8,
+      "km": 0.78
+     },
+     {
+      "ref": "osm:w302507420@0.256",
+      "distM": 0.1,
+      "km": 1.039
+     }
+    ],
+    "sepMaxKm": 0.329,
+    "rodeo": 1.232,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1536981",
+      "nombre": "Stiftsgården",
+      "distM": 22.1
+     },
+     {
+      "ref": "osm:w5079679@0",
+      "nombre": "Munkegata",
+      "distM": 0.2
+     },
+     {
+      "ref": "b:wd-Q215023",
+      "nombre": "Catedral de Nidaros",
+      "distM": 96.3
+     },
+     {
+      "ref": "b:wd-Q2018531",
+      "nombre": "Gamle Bybro",
+      "distM": 6.8
+     },
+     {
+      "ref": "b:wd-Q4849480",
+      "nombre": "Bakklandet",
+      "distM": 11.9
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.016
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "da4fd1616640577b6e8e044cb3a84f07e936f63638d5dd175551eeddd5b287cc",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/10.394459,63.431642;10.394992,63.430597;10.396573,63.427709;10.40185,63.428183;10.404569,63.429631?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:05.538Z",
+    "distanciaM": 1055.6
+   }
+  },
+  "w-trondheim-torvet-rockheim": {
+   "anclas": [
+    {
+     "ref": "osm:w5079679@0",
+     "nombre": "Munkegata",
+     "lat": 63.430597,
+     "lng": 10.394992,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w249388667@0.701",
+     "nombre": "Munkegata",
+     "lat": 63.431642,
+     "lng": 10.394459,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w965614944@0.688",
+     "nombre": "Brattørkaia",
+     "lat": 63.438767,
+     "lng": 10.400464,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w5079679@0",
+     "nombre": "Munkegata",
+     "lat": 63.430597,
+     "lng": 10.394992,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q1536981",
+     "nombre": "Stiftsgården",
+     "lat": 63.43169,
+     "lng": 10.39489,
+     "distM": 22.6
+    },
+    {
+     "ref": "b:wd-Q15689742",
+     "nombre": "Rockheim",
+     "lat": 63.4386,
+     "lng": 10.4008,
+     "distM": 25
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Rockheim cuenta la historia de la música moderna noruega con instalaciones interactivas y tiene un café panorámico",
+     "fuente": "wikivoyage:en:Trondheim"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.202,
+    "puntos": 23,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 944,
+    "anclas": [
+     {
+      "ref": "osm:w5079679@0",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w249388667@0.701",
+      "distM": 0.5,
+      "km": 0.118
+     },
+     {
+      "ref": "osm:w965614944@0.688",
+      "distM": 0,
+      "km": 1.202
+     }
+    ],
+    "sepMaxKm": 0.843,
+    "rodeo": 1.286,
+    "nombrados": [
+     {
+      "ref": "osm:w5079679@0",
+      "nombre": "Munkegata",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-Q1536981",
+      "nombre": "Stiftsgården",
+      "distM": 22.6
+     },
+     {
+      "ref": "b:wd-Q15689742",
+      "nombre": "Rockheim",
+      "distM": 25
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-trondheim-stiftsgarden-nidaros-bakklandet",
+      "parte": 0.167
+     }
+    ],
+    "rutaDif": 0.017
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "bbe7d18a273621593f0baa8f6507cdc9d0a6e0f7101235018fe849b96652ccbf",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/10.394992,63.430597;10.394459,63.431642;10.400464,63.438767?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:06.797Z",
+    "distanciaM": 1222.8
+   }
+  }
+ },
+ "descartados": {}
+}

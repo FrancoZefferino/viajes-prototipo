@@ -1,0 +1,433 @@
+{
+ "ciudad": "gotemburgo",
+ "paseos": {
+  "w-gotemburgo-jarntorget-haga-gotaplatsen": {
+   "anclas": [
+    {
+     "ref": "osm:w166511769@0.196",
+     "nombre": "Järntorget",
+     "lat": 57.699682,
+     "lng": 11.952242,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w194541151@0.907",
+     "nombre": "Haga Nygata",
+     "lat": 57.698455,
+     "lng": 11.956934,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w4770756@0.905",
+     "nombre": "(sin nombre: highway=path)",
+     "lat": 57.698905,
+     "lng": 11.962436,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w231094774@0.196",
+     "nombre": "Götaplatsen",
+     "lat": 57.697084,
+     "lng": 11.979367,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w166511769@0.196",
+     "nombre": "Järntorget",
+     "lat": 57.699682,
+     "lng": 11.952242,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w194541151@0.907",
+     "nombre": "Haga Nygata",
+     "lat": 57.698455,
+     "lng": 11.956934,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q5638502",
+     "nombre": "Hagakyrkan",
+     "lat": 57.69903,
+     "lng": 11.96228,
+     "distM": 16.7
+    },
+    {
+     "ref": "b:wd-Q1559698",
+     "nombre": "Götaplatsen",
+     "lat": 57.69717,
+     "lng": 11.97958,
+     "distM": 16
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Haga es un barrio de casas de madera pintorescas del siglo XIX, y las calles Långgatan, cercanas, son más bohemias",
+     "fuente": "wikivoyage:en:Gothenburg"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2,
+    "puntos": 49,
+    "resumen": 12,
+    "minutos": 50,
+    "retroceso": 0,
+    "extremosM": 1639,
+    "anclas": [
+     {
+      "ref": "osm:w166511769@0.196",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w194541151@0.907",
+      "distM": 0.1,
+      "km": 0.365
+     },
+     {
+      "ref": "osm:w4770756@0.905",
+      "distM": 0,
+      "km": 0.734
+     },
+     {
+      "ref": "osm:w231094774@0.196",
+      "distM": 0.1,
+      "km": 1.999
+     }
+    ],
+    "sepMaxKm": 1.027,
+    "rodeo": 1.231,
+    "nombrados": [
+     {
+      "ref": "osm:w166511769@0.196",
+      "nombre": "Järntorget",
+      "distM": 0.3
+     },
+     {
+      "ref": "osm:w194541151@0.907",
+      "nombre": "Haga Nygata",
+      "distM": 0.1
+     },
+     {
+      "ref": "b:wd-Q5638502",
+      "nombre": "Hagakyrkan",
+      "distM": 16.7
+     },
+     {
+      "ref": "b:wd-Q1559698",
+      "nombre": "Götaplatsen",
+      "distM": 16
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [
+    "anclas: «(sin nombre: highway=path)» y «Götaplatsen» se separan 1,03 km en línea recta (máximo 1,2)"
+   ],
+   "ruta": {
+    "sha256": "0c791751e1a85a9b23f9ce19af8928810f09a317a091d20c854670c56ad1b718",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/11.952242,57.699682;11.956934,57.698455;11.962436,57.698905;11.979367,57.697084?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:08.076Z",
+    "distanciaM": 2026.5
+   }
+  },
+  "w-gotemburgo-gotaplatsen-avenyn-tradgard": {
+   "anclas": [
+    {
+     "ref": "osm:w231094774@0.196",
+     "nombre": "Götaplatsen",
+     "lat": 57.697084,
+     "lng": 11.979367,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w28456028@0.089",
+     "nombre": "Kungsportsavenyen",
+     "lat": 57.700776,
+     "lng": 11.974543,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w28618081@0.365",
+     "nombre": "Kungsportsplatsen",
+     "lat": 57.703994,
+     "lng": 11.969986,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w300184722@0.387",
+     "nombre": "Nya Allén",
+     "lat": 57.704212,
+     "lng": 11.976193,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1559698",
+     "nombre": "Götaplatsen",
+     "lat": 57.69717,
+     "lng": 11.97958,
+     "distM": 16
+    },
+    {
+     "ref": "b:wd-Q2905032",
+     "nombre": "Kungsportsavenyen",
+     "lat": 57.6993,
+     "lng": 11.97649,
+     "distM": 11.8
+    },
+    {
+     "ref": "osm:w28618081@0.365",
+     "nombre": "Kungsportsplatsen",
+     "lat": 57.703994,
+     "lng": 11.969986,
+     "distM": 1
+    },
+    {
+     "ref": "b:wd-Q3141469",
+     "nombre": "Trädgårdsföreningen",
+     "lat": 57.705,
+     "lng": 11.975,
+     "distM": 112.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Trädgårdsföreningen es un jardín pintoresco en el centro de Gotemburgo, con una muy buena colección de rosas",
+     "fuente": "wikivoyage:en:Gothenburg"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.475,
+    "puntos": 25,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0.041,
+    "extremosM": 811,
+    "anclas": [
+     {
+      "ref": "osm:w231094774@0.196",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w28456028@0.089",
+      "distM": 0.3,
+      "km": 0.53
+     },
+     {
+      "ref": "osm:w28618081@0.365",
+      "distM": 1,
+      "km": 0.996
+     },
+     {
+      "ref": "osm:w300184722@0.387",
+      "distM": 0.3,
+      "km": 1.475
+     }
+    ],
+    "sepMaxKm": 0.499,
+    "rodeo": 1.297,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1559698",
+      "nombre": "Götaplatsen",
+      "distM": 16
+     },
+     {
+      "ref": "b:wd-Q2905032",
+      "nombre": "Kungsportsavenyen",
+      "distM": 11.8
+     },
+     {
+      "ref": "osm:w28618081@0.365",
+      "nombre": "Kungsportsplatsen",
+      "distM": 1
+     },
+     {
+      "ref": "b:wd-Q3141469",
+      "nombre": "Trädgårdsföreningen",
+      "distM": 112.4
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-gotemburgo-jarntorget-haga-gotaplatsen",
+      "parte": 0.083
+     }
+    ],
+    "rutaDif": 0.013
+   },
+   "avisos": [
+    "lugar nombrado «Trädgårdsföreningen» (b:wd-Q3141469): queda a 112 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "cc881f7217d3ae97c9ccd30b026deff37fddb59c047ee4e55b32e254caecd03a",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/11.979367,57.697084;11.974543,57.700776;11.969986,57.703994;11.976193,57.704212?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:09.334Z",
+    "distanciaM": 1495.3
+   }
+  },
+  "w-gotemburgo-kungsportsplatsen-catedral-kronhuset": {
+   "anclas": [
+    {
+     "ref": "osm:w28618081@0.365",
+     "nombre": "Kungsportsplatsen",
+     "lat": 57.703994,
+     "lng": 11.969986,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w304998012@0.274",
+     "nombre": "Kungsgatan",
+     "lat": 57.704273,
+     "lng": 11.965367,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w166331028@1",
+     "nombre": "E2",
+     "lat": 57.70685,
+     "lng": 11.96696,
+     "distM": 5.8
+    },
+    {
+     "ref": "osm:w151339453@0.612",
+     "nombre": "Kronhusgården",
+     "lat": 57.707681,
+     "lng": 11.963665,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w28618081@0.365",
+     "nombre": "Kungsportsplatsen",
+     "lat": 57.703994,
+     "lng": 11.969986,
+     "distM": 1
+    },
+    {
+     "ref": "b:wd-Q1236650",
+     "nombre": "Göteborgs domkyrka",
+     "lat": 57.70444,
+     "lng": 11.96528,
+     "distM": 19.5
+    },
+    {
+     "ref": "b:wd-Q5620963",
+     "nombre": "Gustaf Adolfs torg",
+     "lat": 57.70711,
+     "lng": 11.96681,
+     "distM": 35.8
+    },
+    {
+     "ref": "b:wd-Q3107846",
+     "nombre": "Göteborgs stadsmuseum",
+     "lat": 57.70639,
+     "lng": 11.96333,
+     "distM": 118.5
+    },
+    {
+     "ref": "b:wd-Q4572534",
+     "nombre": "Kronhuset",
+     "lat": 57.7078,
+     "lng": 11.9636,
+     "distM": 13.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Kronhuset se construyó entre 1643 y 1655",
+     "fuente": "wikivoyage:en:Gothenburg"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.085,
+    "puntos": 14,
+    "resumen": 11,
+    "minutos": 30,
+    "retroceso": 0.065,
+    "extremosM": 554,
+    "anclas": [
+     {
+      "ref": "osm:w28618081@0.365",
+      "distM": 1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w304998012@0.274",
+      "distM": 0.4,
+      "km": 0.358
+     },
+     {
+      "ref": "osm:w166331028@1",
+      "distM": 5.8,
+      "km": 0.774
+     },
+     {
+      "ref": "osm:w151339453@0.612",
+      "distM": 0.3,
+      "km": 1.085
+     }
+    ],
+    "sepMaxKm": 0.3,
+    "rodeo": 1.437,
+    "nombrados": [
+     {
+      "ref": "osm:w28618081@0.365",
+      "nombre": "Kungsportsplatsen",
+      "distM": 1
+     },
+     {
+      "ref": "b:wd-Q1236650",
+      "nombre": "Göteborgs domkyrka",
+      "distM": 19.5
+     },
+     {
+      "ref": "b:wd-Q5620963",
+      "nombre": "Gustaf Adolfs torg",
+      "distM": 35.8
+     },
+     {
+      "ref": "b:wd-Q3107846",
+      "nombre": "Göteborgs stadsmuseum",
+      "distM": 118.5
+     },
+     {
+      "ref": "b:wd-Q4572534",
+      "nombre": "Kronhuset",
+      "distM": 13.9
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-gotemburgo-gotaplatsen-avenyn-tradgard",
+      "parte": 0.05
+     }
+    ],
+    "rutaDif": 0.015
+   },
+   "avisos": [
+    "retroceso: repite el 6 % del recorrido (máximo 8 %)",
+    "rodeo: entre «Kungsgatan» y «E2» el recorrido mide 1,38 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «E2» y «Kronhusgården» el recorrido mide 1,44 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "lugar nombrado «Göteborgs stadsmuseum» (b:wd-Q3107846): queda a 118 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "4aaeee2294652743926535dd4f53e1f1d6f9190b480d509a819f60db272885e3",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/11.969986,57.703994;11.965367,57.704273;11.96696,57.70685;11.963665,57.707681?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:10.591Z",
+    "distanciaM": 1100.7
+   }
+  }
+ },
+ "descartados": {}
+}

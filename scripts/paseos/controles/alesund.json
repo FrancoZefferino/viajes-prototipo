@@ -1,0 +1,154 @@
+{
+ "ciudad": "alesund",
+ "paseos": {
+  "w-alesund-iglesia-brosundet-byparken": {
+   "anclas": [
+    {
+     "ref": "osm:w168922658@0.889",
+     "nombre": "Kirkegata",
+     "lat": 62.470816,
+     "lng": 6.145797,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w789283311@0.914",
+     "nombre": "Apotekergata",
+     "lat": 62.471016,
+     "lng": 6.151144,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w25504969@0",
+     "nombre": "Kongens gate",
+     "lat": 62.472838,
+     "lng": 6.156687,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w25282172@0.055",
+     "nombre": "Parkvegen",
+     "lat": 62.473068,
+     "lng": 6.161581,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q14253859",
+     "nombre": "Ålesund kirke",
+     "lat": 62.4712,
+     "lng": 6.1459,
+     "distM": 42.3
+    },
+    {
+     "ref": "osm:w789283311@0.914",
+     "nombre": "Apotekergata",
+     "lat": 62.471016,
+     "lng": 6.151144,
+     "distM": 0.8
+    },
+    {
+     "ref": "b:wd-Q4584312",
+     "nombre": "Jugendstilsenteret",
+     "lat": 62.47101,
+     "lng": 6.15109,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w25504969@0",
+     "nombre": "Kongens gate",
+     "lat": 62.472838,
+     "lng": 6.156687,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-osmw230541066",
+     "nombre": "Byparken",
+     "lat": 62.47337,
+     "lng": 6.16127,
+     "distM": 36.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El centro de Ålesund tiene un conjunto de fachadas art nouveau",
+     "fuente": "wikivoyage:en:Ålesund"
+    },
+    {
+     "dato": "Desde el parque de la ciudad se suben las escaleras talladas en el acantilado hasta Fjellstua, en Aksla, con una vista impresionante",
+     "fuente": "wikivoyage:en:Ålesund"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.986,
+    "puntos": 21,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 849,
+    "anclas": [
+     {
+      "ref": "osm:w168922658@0.889",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w789283311@0.914",
+      "distM": 0.8,
+      "km": 0.312
+     },
+     {
+      "ref": "osm:w25504969@0",
+      "distM": 0.4,
+      "km": 0.715
+     },
+     {
+      "ref": "osm:w25282172@0.055",
+      "distM": 0.2,
+      "km": 0.986
+     }
+    ],
+    "sepMaxKm": 0.349,
+    "rodeo": 1.154,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q14253859",
+      "nombre": "Ålesund kirke",
+      "distM": 42.3
+     },
+     {
+      "ref": "osm:w789283311@0.914",
+      "nombre": "Apotekergata",
+      "distM": 0.8
+     },
+     {
+      "ref": "b:wd-Q4584312",
+      "nombre": "Jugendstilsenteret",
+      "distM": 0.6
+     },
+     {
+      "ref": "osm:w25504969@0",
+      "nombre": "Kongens gate",
+      "distM": 0.4
+     },
+     {
+      "ref": "b:wd-osmw230541066",
+      "nombre": "Byparken",
+      "distM": 36.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.024
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "e6197b456772f7a22b8b6c5c1cc7272ec5d0d4e9245dd146b049ba8d5fca18d4",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/6.145797,62.470816;6.151144,62.471016;6.156687,62.472838;6.161581,62.473068?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:22:59.225Z",
+    "distanciaM": 1010.4
+   }
+  }
+ },
+ "descartados": {}
+}

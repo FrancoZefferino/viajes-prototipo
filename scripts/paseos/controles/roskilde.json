@@ -1,0 +1,253 @@
+{
+ "ciudad": "roskilde",
+ "paseos": {
+  "w-roskilde-catedral-parque-barcos-vikingos": {
+   "anclas": [
+    {
+     "ref": "osm:w375515576@0.202",
+     "nombre": "Domkirkepladsen",
+     "lat": 55.642994,
+     "lng": 12.080601,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w318933735@0.092",
+     "nombre": "Skolegade",
+     "lat": 55.644061,
+     "lng": 12.079598,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w1487360161@0.296",
+     "nombre": "Vindeboder",
+     "lat": 55.650141,
+     "lng": 12.078959,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q209705",
+     "nombre": "Catedral de Roskilde",
+     "lat": 55.64267,
+     "lng": 12.08031,
+     "distM": 39.8
+    },
+    {
+     "ref": "b:wd-Q1458032",
+     "nombre": "Museo de barcos vikingos de Roskilde",
+     "lat": 55.65014,
+     "lng": 12.07894,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w4333459",
+     "nombre": "Byparken",
+     "lat": 55.646911,
+     "lng": 12.081246,
+     "distM": 94.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La catedral de Roskilde, en la lista del Patrimonio Mundial de la UNESCO, es donde se entierra a los reyes y reinas de Dinamarca, muchos en sus cuatro capillas",
+     "fuente": "wikivoyage:en:Roskilde"
+    },
+    {
+     "dato": "El museo de barcos vikingos tiene barcos vikingos originales, un puerto con réplicas y un astillero que construye barcos nuevos",
+     "fuente": "wikivoyage:en:Roskilde"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.918,
+    "puntos": 21,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 797,
+    "anclas": [
+     {
+      "ref": "osm:w375515576@0.202",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w318933735@0.092",
+      "distM": 0.3,
+      "km": 0.165
+     },
+     {
+      "ref": "osm:w1487360161@0.296",
+      "distM": 0.1,
+      "km": 0.918
+     }
+    ],
+    "sepMaxKm": 0.673,
+    "rodeo": 1.118,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q209705",
+      "nombre": "Catedral de Roskilde",
+      "distM": 39.8
+     },
+     {
+      "ref": "b:wd-Q1458032",
+      "nombre": "Museo de barcos vikingos de Roskilde",
+      "distM": 1.3
+     },
+     {
+      "ref": "osm:w4333459",
+      "nombre": "Byparken",
+      "distM": 94.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.012
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "7ef9d0e2150037e2b84a6363150044492d1c77fc15bce2c672fc7d1d6fc3ed84",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/12.080601,55.642994;12.079598,55.644061;12.078959,55.650141?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:23.217Z",
+    "distanciaM": 929.4
+   }
+  },
+  "w-roskilde-plaza-museo-claustro-frue": {
+   "anclas": [
+    {
+     "ref": "osm:w375515427@0.443",
+     "nombre": "Stændertorvet",
+     "lat": 55.641693,
+     "lng": 12.081551,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w1880777@0.387",
+     "nombre": "Sankt Ols Gade",
+     "lat": 55.64236,
+     "lng": 12.083139,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w87338533@0.519",
+     "nombre": "Klosterstien",
+     "lat": 55.641491,
+     "lng": 12.086407,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w4333065@0.296",
+     "nombre": "Fruegade",
+     "lat": 55.638398,
+     "lng": 12.083145,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w375515427@0.443",
+     "nombre": "Stændertorvet",
+     "lat": 55.641693,
+     "lng": 12.081551,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q11787197",
+     "nombre": "Roskilde Museum",
+     "lat": 55.6423,
+     "lng": 12.0836,
+     "distM": 1.8
+    },
+    {
+     "ref": "b:wd-osmw266416861",
+     "nombre": "Roskilde Kloster",
+     "lat": 55.64179,
+     "lng": 12.08655,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q10502576",
+     "nombre": "Gammel Vor Frue Kirke",
+     "lat": 55.6385,
+     "lng": 12.0823,
+     "distM": 54.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El museo de Roskilde es de historia local y tiene una buena colección de hallazgos arqueológicos vikingos, algunos relacionados con las sagas sobre el legendario Beowulf",
+     "fuente": "wikivoyage:en:Roskilde"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.976,
+    "puntos": 14,
+    "resumen": 10,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 377,
+    "anclas": [
+     {
+      "ref": "osm:w375515427@0.443",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1880777@0.387",
+      "distM": 0.1,
+      "km": 0.156
+     },
+     {
+      "ref": "osm:w87338533@0.519",
+      "distM": 0.2,
+      "km": 0.424
+     },
+     {
+      "ref": "osm:w4333065@0.296",
+      "distM": 0.4,
+      "km": 0.976
+     }
+    ],
+    "sepMaxKm": 0.399,
+    "rodeo": 1.384,
+    "nombrados": [
+     {
+      "ref": "osm:w375515427@0.443",
+      "nombre": "Stændertorvet",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-Q11787197",
+      "nombre": "Roskilde Museum",
+      "distM": 1.8
+     },
+     {
+      "ref": "b:wd-osmw266416861",
+      "nombre": "Roskilde Kloster",
+      "distM": 0.2
+     },
+     {
+      "ref": "b:wd-Q10502576",
+      "nombre": "Gammel Vor Frue Kirke",
+      "distM": 54.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [
+    "principio y fin: quedan a 377 m en línea recta (mínimo 300): es casi un circuito",
+    "rodeo: entre «Klosterstien» y «Fruegade» el recorrido mide 1,38 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "2e0fd5a1751ff0d906c5f5fd0273852b27bc2be1328f19575a964af366296494",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/12.081551,55.641693;12.083139,55.64236;12.086407,55.641491;12.083145,55.638398?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:24.474Z",
+    "distanciaM": 986.1
+   }
+  }
+ },
+ "descartados": {}
+}

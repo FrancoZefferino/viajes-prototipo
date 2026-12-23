@@ -1,0 +1,415 @@
+{
+ "ciudad": "helsinki",
+ "paseos": {
+  "w-helsinki-catedral-uspenski-mercado-esplanadi": {
+   "anclas": [
+    {
+     "ref": "osm:w75384662@0.134",
+     "nombre": "Unioninkatu",
+     "lat": 60.169977,
+     "lng": 24.950869,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w181011173@0.525",
+     "nombre": "Kanavakatu",
+     "lat": 60.167872,
+     "lng": 24.959395,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w457948795@0.756",
+     "nombre": "Kauppatori",
+     "lat": 60.167424,
+     "lng": 24.953006,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w28322148@0.302",
+     "nombre": "Unioninkatu",
+     "lat": 60.16757,
+     "lng": 24.951093,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w123949248@0",
+     "nombre": "Kluuvikatu",
+     "lat": 60.167693,
+     "lng": 24.947574,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w37264258@0.579",
+     "nombre": "Mannerheimintie",
+     "lat": 60.166643,
+     "lng": 24.94333,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q738015",
+     "nombre": "Catedral de Helsinki",
+     "lat": 60.17039,
+     "lng": 24.95212,
+     "distM": 58.8
+    },
+    {
+     "ref": "b:wd-Q1355001",
+     "nombre": "Catedral Ortodoxa Uspenski",
+     "lat": 60.16833,
+     "lng": 24.96,
+     "distM": 60.8
+    },
+    {
+     "ref": "osm:w457948795@0.756",
+     "nombre": "Kauppatori",
+     "lat": 60.167424,
+     "lng": 24.953006,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q523268",
+     "nombre": "Havis Amanda",
+     "lat": 60.16758,
+     "lng": 24.9515,
+     "distM": 22.6
+    },
+    {
+     "ref": "b:wd-Q1368319",
+     "nombre": "Esplanadi",
+     "lat": 60.1675,
+     "lng": 24.94778,
+     "distM": 24
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La catedral de Uspenski, cerca de la Plaza del Mercado, es la iglesia de la pequeña minoría ortodoxa de Finlandia",
+     "fuente": "wikivoyage:es:Helsinki"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.875,
+    "puntos": 44,
+    "resumen": 12,
+    "minutos": 50,
+    "retroceso": 0.027,
+    "extremosM": 557,
+    "anclas": [
+     {
+      "ref": "osm:w75384662@0.134",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w181011173@0.525",
+      "distM": 0,
+      "km": 0.658
+     },
+     {
+      "ref": "osm:w457948795@0.756",
+      "distM": 0.3,
+      "km": 1.145
+     },
+     {
+      "ref": "osm:w28322148@0.302",
+      "distM": 0,
+      "km": 1.305
+     },
+     {
+      "ref": "osm:w123949248@0",
+      "distM": 0.2,
+      "km": 1.557
+     },
+     {
+      "ref": "osm:w37264258@0.579",
+      "distM": 0.3,
+      "km": 1.875
+     }
+    ],
+    "sepMaxKm": 0.526,
+    "rodeo": 1.363,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q738015",
+      "nombre": "Catedral de Helsinki",
+      "distM": 58.8
+     },
+     {
+      "ref": "b:wd-Q1355001",
+      "nombre": "Catedral Ortodoxa Uspenski",
+      "distM": 60.8
+     },
+     {
+      "ref": "osm:w457948795@0.756",
+      "nombre": "Kauppatori",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-Q523268",
+      "nombre": "Havis Amanda",
+      "distM": 22.6
+     },
+     {
+      "ref": "b:wd-Q1368319",
+      "nombre": "Esplanadi",
+      "distM": 24
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.02
+   },
+   "avisos": [
+    "rodeo: entre «Kanavakatu» y «Kauppatori» el recorrido mide 1,36 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "c387fa7217cbb35deeae9a63f3d7302b03d7af84eb52ae07989c93aebe741f99",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/24.950869,60.169977;24.959395,60.167872;24.953006,60.167424;24.951093,60.16757;24.947574,60.167693;24.94333,60.166643?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:25.775Z",
+    "distanciaM": 1912.3
+   }
+  },
+  "w-helsinki-ateneum-kamppi-mannerheim-oodi": {
+   "anclas": [
+    {
+     "ref": "osm:w1266718911@0.812",
+     "nombre": "Ateneuminkuja",
+     "lat": 60.169795,
+     "lng": 24.943902,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w14601899@0.653",
+     "nombre": "Aleksanterinkatu",
+     "lat": 60.168618,
+     "lng": 24.94119,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w4369051@0.916",
+     "nombre": "Narinkkatori",
+     "lat": 60.169386,
+     "lng": 24.93593,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w1268444342@0.333",
+     "nombre": "Helle Kannilan aukio",
+     "lat": 60.173873,
+     "lng": 24.937825,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q754507",
+     "nombre": "Ateneum",
+     "lat": 60.17008,
+     "lng": 24.94398,
+     "distM": 31.3
+    },
+    {
+     "ref": "b:wd-Q7797830",
+     "nombre": "Estatua de los Tres Forjadores",
+     "lat": 60.16868,
+     "lng": 24.9411,
+     "distM": 8.3
+    },
+    {
+     "ref": "b:wd-Q322921",
+     "nombre": "Capilla de Kamppi",
+     "lat": 60.16944,
+     "lng": 24.93593,
+     "distM": 4.6
+    },
+    {
+     "ref": "b:wd-Q2511913",
+     "nombre": "Estatua ecuestre del Mariscal Mannerheim",
+     "lat": 60.17155,
+     "lng": 24.9364,
+     "distM": 55.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Ateneum es el museo de arte más significativo del país y tiene la mayor colección de pinturas y esculturas de Finlandia",
+     "fuente": "wikivoyage:es:Helsinki"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.364,
+    "puntos": 36,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0.037,
+    "extremosM": 562,
+    "anclas": [
+     {
+      "ref": "osm:w1266718911@0.812",
+      "distM": 0.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:w14601899@0.653",
+      "distM": 0.2,
+      "km": 0.264
+     },
+     {
+      "ref": "osm:w4369051@0.916",
+      "distM": 1.2,
+      "km": 0.673
+     },
+     {
+      "ref": "osm:w1268444342@0.333",
+      "distM": 0.4,
+      "km": 1.364
+     }
+    ],
+    "sepMaxKm": 0.507,
+    "rodeo": 1.362,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q754507",
+      "nombre": "Ateneum",
+      "distM": 31.3
+     },
+     {
+      "ref": "b:wd-Q7797830",
+      "nombre": "Estatua de los Tres Forjadores",
+      "distM": 8.3
+     },
+     {
+      "ref": "b:wd-Q322921",
+      "nombre": "Capilla de Kamppi",
+      "distM": 4.6
+     },
+     {
+      "ref": "b:wd-Q2511913",
+      "nombre": "Estatua ecuestre del Mariscal Mannerheim",
+      "distM": 55.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.027
+   },
+   "avisos": [
+    "rodeo: entre «Ateneuminkuja» y «Aleksanterinkatu» el recorrido mide 1,33 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Aleksanterinkatu» y «Narinkkatori» el recorrido mide 1,35 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Narinkkatori» y «Helle Kannilan aukio» el recorrido mide 1,36 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "e873f5aae4080846c72a43e153c72e0589611767295a24bdb9b202b7c9a1b2d4",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/24.943902,60.169795;24.94119,60.168618;24.93593,60.169386;24.937825,60.173873?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:27.035Z",
+    "distanciaM": 1401.4
+   }
+  },
+  "w-helsinki-temppeliaukio-parque-sibelius": {
+   "anclas": [
+    {
+     "ref": "osm:w211448173@0.725",
+     "nombre": "Lutherinkatu",
+     "lat": 60.172584,
+     "lng": 24.925762,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w38831152@0.63",
+     "nombre": "Pohjoinen Hesperiankatu",
+     "lat": 60.176955,
+     "lng": 24.919613,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w73068808@0.366",
+     "nombre": "Merikannontie",
+     "lat": 60.181677,
+     "lng": 24.912233,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1132809",
+     "nombre": "Iglesia de Temppeliaukio",
+     "lat": 60.17298,
+     "lng": 24.92524,
+     "distM": 49.2
+    },
+    {
+     "ref": "b:wd-Q2584017",
+     "nombre": "Monumento a Sibelius",
+     "lat": 60.18206,
+     "lng": 24.91334,
+     "distM": 74.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La iglesia de Temppeliaukio, llamada iglesia de la Roca, está excavada directamente en la roca",
+     "fuente": "wikivoyage:en:Helsinki"
+    },
+    {
+     "dato": "El monumento a Sibelius se inauguró en 1967, lo diseñó la escultora Eila Hiltunen y está formado por 600 tubos soldados, parecidos a tubos de órgano",
+     "fuente": "wikivoyage:es:Helsinki"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.709,
+    "puntos": 28,
+    "resumen": 12,
+    "minutos": 45,
+    "retroceso": 0,
+    "extremosM": 1254,
+    "anclas": [
+     {
+      "ref": "osm:w211448173@0.725",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w38831152@0.63",
+      "distM": 0.1,
+      "km": 0.784
+     },
+     {
+      "ref": "osm:w73068808@0.366",
+      "distM": 0,
+      "km": 1.709
+     }
+    ],
+    "sepMaxKm": 0.663,
+    "rodeo": 1.395,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1132809",
+      "nombre": "Iglesia de Temppeliaukio",
+      "distM": 49.2
+     },
+     {
+      "ref": "b:wd-Q2584017",
+      "nombre": "Monumento a Sibelius",
+      "distM": 74.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.014
+   },
+   "avisos": [
+    "rodeo: entre «Lutherinkatu» y «Pohjoinen Hesperiankatu» el recorrido mide 1,33 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Pohjoinen Hesperiankatu» y «Merikannontie» el recorrido mide 1,39 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "55b534f7fbeb2054de1765483796b0ca8e16bd2b1d4a660c25c8062b35da354a",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/24.925762,60.172584;24.919613,60.176955;24.912233,60.181677?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:28.293Z",
+    "distanciaM": 1733.1
+   }
+  }
+ },
+ "descartados": {}
+}

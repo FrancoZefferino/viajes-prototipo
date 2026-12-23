@@ -332,7 +332,8 @@ if (!D.__falta && hay('overpassPaseos') && hay('rutasPendientes')) {
     'roterdam', 'lahaya', 'utrecht', 'delft', 'giethoorn',
     'brujas', 'bruselas', 'gante', 'amberes', 'lovaina',
     'lagos', 'faro', 'sintra', 'cascais', 'coimbra', 'evora',
-    'oxford', 'glasgow', 'bath', 'manchester', 'liverpool', 'cambridge', 'belfast', 'york', 'brighton', 'canterbury', 'windsor', 'stratford', 'cardiff', 'inverness', 'standrews', 'stirling', 'edimburgo'].every(c => D.WV_TITULOS[c] && D.WV_TITULOS[c].es.length >= 1 && D.WV_TITULOS[c].en.length >= 1), 'WV_TITULOS: las 149 ciudades tienen su artículo en español y en inglés');
+    'oxford', 'glasgow', 'bath', 'manchester', 'liverpool', 'cambridge', 'belfast', 'york', 'brighton', 'canterbury', 'windsor', 'stratford', 'cardiff', 'inverness', 'standrews', 'stirling', 'edimburgo',
+    'copenhague', 'estocolmo', 'bergen', 'alesund', 'tromso', 'stavanger', 'trondheim', 'gotemburgo', 'malmo', 'uppsala', 'visby', 'aarhus', 'odense', 'roskilde', 'helsinki', 'turku', 'rovaniemi', 'tampere', 'reikiavik', 'akureyri', 'tallin', 'tartu', 'riga', 'jurmala', 'vilna', 'kaunas'].every(c => D.WV_TITULOS[c] && D.WV_TITULOS[c].es.length >= 1 && D.WV_TITULOS[c].en.length >= 1), 'WV_TITULOS: las 175 ciudades tienen su artículo en español y en inglés');
   t(['paris', 'roma'].every(c => D.WV_TITULOS[c] && D.WV_TITULOS[c].es.length === 1 && D.WV_TITULOS[c].en.length >= 9 && D.WV_TITULOS[c].en.every(x => x === D.WV_TITULOS[c].en[0] || x.startsWith(D.WV_TITULOS[c].en[0] + '/'))),
     'WV_TITULOS (v58.22): París y Roma piden el artículo de la ciudad y los de los distritos por donde van sus paseos');
 

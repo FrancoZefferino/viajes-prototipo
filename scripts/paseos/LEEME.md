@@ -1,6 +1,6 @@
 # Paseos a pie generados: cómo funciona y cómo se extiende
 
-Estado: v58.41 (23/12/2026). Este documento es la referencia única del sistema de paseos a pie generados. Está escrito para que
+Estado: v58.43 (23/12/2026). Este documento es la referencia única del sistema de paseos a pie generados. Está escrito para que
 otra sesión pueda sumar ciudades **sin cambiar los criterios y sin escribir lógica nueva por ciudad**.
 
 **Si llegás de un hilo nuevo, empezá por la sección 14**: dónde estamos, qué ciudades faltan, qué decisiones esperan a Franco y los
@@ -278,7 +278,7 @@ Los controles fijan estas decisiones de diseño. No son parámetros a ajustar po
 
 - **Lineal, de A a B.** No hay circuitos ni idas y vueltas: el motor trata un paseo como un tramo con principio y final, y lo encadena
   con lo que hay cerca de cada punta. Un mirador o un muelle sin salida va como principio o como final, no en el medio.
-- **Entre 0,8 y 5,5 km.** Los 350 publicados van de 0,82 a 4,81 km (mediana 1,35 km). Un recorrido más largo se parte en dos paseos.
+- **Entre 0,8 y 5,5 km.** Los 401 publicados van de 0,82 a 4,81 km (mediana 1,34 km). Un recorrido más largo se parte en dos paseos.
 - **Camina por donde se camina.** Las anclas van sobre calles peatonales, senderos, puentes y plazas (`osm:w…@fracción`), no en el
   centro de un edificio: un lugar de Belanco (`b:`) suele quedar a decenas de metros de la calle y da aviso o falla de distancia. Tampoco en
   el centro de una plaza: el servicio la alcanza por un ramal y vuelve (ida y vuelta de unos 70 m); la plaza se nombra, no se ancla
@@ -549,7 +549,7 @@ Las nueve ya están hechas (Venecia, con 5 paseos, en la v58.25; Madrid 6, Barce
    nuevas ya no pagan. Fue a propósito (no cambiar cómo arman). Sacarlos es una propuesta aparte, con OK de Franco.
 4. **No hay circuitos.** Una vuelta a un lago, a una muralla o a un parque no entra con este diseño. «Callecitas de Montmartre» pasa con
    aviso (392 m entre puntas).
-5. **Avisos vigentes: 187 de 350 paseos.** Los 13 de las 18 ciudades anteriores: seis por un lugar nombrado entre 100 y 150 m (Torre Eiffel, Coliseo dos veces, Museo de la
+5. **Avisos vigentes: 226 de 401 paseos.** Los 13 de las 18 ciudades anteriores: seis por un lugar nombrado entre 100 y 150 m (Torre Eiffel, Coliseo dos veces, Museo de la
    Acrópolis, Zappeion, Maestranza), tres por rodeo (Budapest, 1,37; Ámsterdam, «Museumplein y Vondelpark», 1,32 entre el Rijksmuseum y la
    Pieter Cornelisz. Hooftstraat: el servicio sale por el pasaje del museo y sigue por la Stadhouderskade; Salzburgo, «Mirabell y
    Kapuzinerberg», 1,33 entre dos anclas del Stefan-Zweig-Weg, un camino en herradura), uno por superposición (`w-puentes` con `w-sena`, 32 %), uno por
@@ -625,7 +625,13 @@ Las nueve ya están hechas (Venecia, con 5 paseos, en la v58.25; Madrid 6, Barce
    la catedral de Canterbury, el castillo de Cardiff y el de Stirling, entre otros), 5 de largo (entre 0,83 y 0,89 km), 2 de principio y fin (quedan
    a 316 y 399 m en línea recta: casi un circuito), 1 de retroceso (Hope Street, en Liverpool: repite el 7 %, máximo 8 %) y 1 de ancla (Museo del
    Castillo de York, a 28 m de la traza, máximo 40). Los 40 recorridos se miraron en el mapa real.
-   Ningún paseo fue descartado en las 159 ciudades; los candidatos que se dejaron afuera quedaron anotados en el encabezado de cada definición
+   **Países nórdicos y bálticos (v58.43) suman 39 paseos con avisos, de 51:** 36 paseos con rodeo (entre 1,30 y 1,50 veces la línea recta, máximo
+   1,5: puertos, canales y lagos), 4 de lugar nombrado entre 109 y 120 m (Trädgårdsföreningen y el museo de la ciudad en Gotemburgo, el
+   Upplandsmuseet de Uppsala y Eventyrhaven en Odense), 3 de retroceso (Gotemburgo, Visby y Tallin: 6 a 7 %, máximo 8 %), 2 de ancla (la catedral
+   de Vilna, a 32 m de la traza, en sus dos paseos), 1 de anclas separadas (Haga, en Gotemburgo, 1,03 km), 1 de principio y fin (Roskilde: 377 m en
+   línea recta) y 1 de superposición (los dos paseos de Vilna comparten el 35 %, máximo 40 %). Los 51 recorridos se miraron en el mapa real.
+   Flåm y Vík no tienen paseo (en Flåm ningún recorrido cumple los límites; en Vík no se armó ninguno).
+   Ningún paseo fue descartado en las 185 ciudades; los candidatos que se dejaron afuera quedaron anotados en el encabezado de cada definición
    (en España: la subida al castillo de Alicante, Dalt Vila en Ibiza, el Passeig Arqueològic de Tarragona, Santa Clara en Santiago y Gibralfaro en Málaga; en Francia: la Colline du Château en Niza, Fourvière en Lyon, el Vallon des Auffes en Marsella, el Rocher des Doms en Aviñón, el Fort Carré en Antibes y Les Machines de l'Île en Nantes; en Alemania: un segundo paseo en Núremberg (el Kettensteg y la Sebalduskirche), el castillo y el Philosophenweg en Heidelberg, la Neustadt en Dresde y un segundo paseo en Fráncfort, de la Alte Oper a la casa de Goethe; en Suiza: el Lindenhof de Zúrich, la Ginebra internacional (el Palacio de las Naciones queda a 411 m de la traza), el Sentiero di Gandria de Lugano, las Gorges du Chauderon de Montreux, Sauvabelin en Lausana, el paseo de Ouchy al Museo Olímpico (rodeo de 1,6), de la estación a la Via Serlas en St. Moritz (rodeo de 1,87), Unterseen en Interlaken, el Zentrum Paul Klee y el Gurten en Berna y un segundo paseo en Zermatt, a la Kapelle der Heiligen Familie y la Gornerschlucht; en Países Bajos: Delfshaven por sí solo (el tramo del puerto histórico no alcanza el largo mínimo: es el comienzo del paseo al Euromast), la Lange Voorhout y la Nieuwe Kerk en La Haya (un ramal de ida y vuelta), el tramo del Panorama Mesdag y el Vredespaleis al Kunstmuseum (rodeo y senderos sin nombre) y, sin ensayar, Van Nelle, el Kralingse Plas y De Hef en Róterdam, un tercer paseo en Utrecht (Maliebaan, Wilhelminapark y la Rietveld Schröderhuis) y otro en Delft (hofjes, molino De Roos y Bagijnetoren); en Bélgica: el Barrio Europeo y el Parque del Cincuentenario en Bruselas (en lo bajado de OpenStreetMap no hay sendas con nombre dentro del parque), el Parque de Bruselas con el Palacio Real y la Columna del Congreso (rodeos de 2,13 y 1,38), el MSK, el SMAK y el Citadelpark en Gante (rodeo de 1,7 a 2,1 por senderos sin nombre), el Gravensteen con la Kraanlei y la Sint-Jacobs solos (0,71 km, menos del mínimo), el Museo Plantin-Moretus con Sint-Andries en Amberes (0,77 km), el Zuiderpershuis (sin datos bajados para anclarlo) y, sin ensayar, Santa Catalina, la Torre Negra, el Béguinage y la Bolsa en Bruselas, el Minnewater y las puertas de la muralla en Brujas y, en Lovaina, la Abdij van 't Park, el castillo de Arenberg, el Hortus Botanicus y el Sint-Donatuspark; en Portugal: en Lagos la marina y la ribera del Bensafrim (sin calle ni camino con nombre en lo bajado), las playas, Meia Praia y Monte Molião (a más de 1 km entre anclas y sin hechos que contar), el sendero del borde del acantilado junto a la Ponta da Piedade y una variante hasta el faro (rodeo de 1,6 y un lugar nombrado a 125 m); en Faro un segundo paseo por el puerto, la Rua de Santo António y los museos (recorrería casi el mismo suelo y no hay hechos que contar); en Sintra el recorrido hasta el Miradouro de Seteais (rodeos de 1,56 y 1,57), del Castelo dos Mouros al Palácio da Pena (senderos sin nombre; rodeos de 2,2 a 3,15) y de la Quinta da Regaleira al Palácio de Monserrate (rodeo de 1,47, casi en la falla); en Cascais la prolongación hasta el Forte de São Teodósio da Cadaveira (últimos 150 m por pasos sin nombre, rodeo de 1,34), anclar adentro de la Cidadela (una vuelta de unos 800 m), el punto de la roca de la Boca do Inferno (a 33 m del camino) y el Farol de Santa Marta (a 104 m); en Coímbra la Baixa sola (0,60 km), la subida a Santa Clara-a-Nova por la Calçada de Santa Isabel (rodeo de 1,93), el paseo por la orilla del Mondego, el Jardim Botânico y el Aqueduto de São Sebastião; en Évora la Universidade como principio (rodeo de 1,59), el Palácio de Dom Manuel y el Jardim Público como final y el Percurso da Água de Prata (3,9 km en pleno campo)). **Füssen y Garmisch-Partenkirchen quedaron sin definición:** en Füssen los recorridos retroceden entre el 11 y el 15 % y dan rodeos de 1,68 a 3,06 veces la línea recta; en Garmisch-Partenkirchen no hay hechos del casco que se puedan leer en una fuente y los atractivos son de montaña, fuera de lo que el servicio de rutas a pie ve. Pedirían un límite más flojo y no se cambió.
 6. **Zigzag de rampas** (subida al Piazzale Michelangelo): resuelto con la regla de las pasadas (3.4). Si aparece un rodeo imposible en
    una subida con rampas, mirar primero si el ancla está sobre la rampa correcta.
@@ -703,9 +709,9 @@ Ninguna es necesaria para seguir sumando ciudades. Cada una se propone en un inf
 7. Un control automático en el `desc` de los rumbos («hacia el oeste») y de los órdenes de llegada («se parte de…», «luego vienen…», «para
    terminar en…», «al final»), como el que ya hay en el `tip` (3.5 y 10.16). Cambia las reglas de texto: necesita el OK de Franco.
 
-## 13. Estado al cierre de la v58.41
+## 13. Estado al cierre de la v58.43
 
-- 250 ciudades listas. Con paseos: 159. Generados: 159 ciudades, 350 paseos, 529,2 km (París 13, Roma 8, Oslo 4, Florencia 4, Budapest 3,
+- 250 ciudades listas. Con paseos: 185. Generados: 185 ciudades, 401 paseos, 601,7 km (París 13, Roma 8, Oslo 4, Florencia 4, Budapest 3,
   Atenas 3, Sevilla 3, Oporto 3, Dubrovnik 2, Hallstatt 1, Ámsterdam 4, Estambul 5, Salzburgo 3, Innsbruck 2, Graz 2, Linz 2, Melk 1,
   Zell am See 1, de Italia 29 ciudades con 49 paseos: Venecia 5, Milán 3, Nápoles 3, Bolonia 2, Verona 2, Palermo 2, Siena 2, Pisa 2, Turín 2,
   Catania 2, Génova 2, Padua 2, Rávena 2, Asís 2, Lecce 2 y una cada una Sorrento, Amalfi, Taormina, Bari, Positano, Matera, Lucca, Perugia,
@@ -713,9 +719,9 @@ Ninguna es necesaria para seguir sumando ciudades. Cada una se propone en un inf
   Málaga 2, Bilbao 2, Ronda 2, Cádiz 2, Toledo 2, Córdoba 2, Segovia 2, Gerona 2, Santiago 2, Zaragoza 2, Tarragona 2 y una cada una Palma,
   Salamanca, Alicante, Marbella e Ibiza, y de Francia 19 ciudades con 31 paseos: Marsella 3, Niza 2, Estrasburgo 2, Lyon 2, Burdeos 2, Aix-en-Provence 2, Lille 2, Montpellier 2, Ruan 2, Saint-Malo 2,
   Toulouse 2 y una cada una Annecy, Antibes, Aviñón, Cannes, Carcasona, Colmar, Mont-Saint-Michel y Nantes, y de Alemania 20 ciudades con 27 paseos: Potsdam 3, Hamburgo 2, Colonia 2, Lübeck 2,
-  Ratisbona 2, Tréveris 2 y una cada una Núremberg, Heidelberg, Dresde, Fráncfort, Düsseldorf, Stuttgart, Bremen, Leipzig, Rothenburg, Friburgo, Bamberg, Wurzburgo, Aquisgrán y Baden-Baden, y de Suiza 13 ciudades con 26 paseos: Zúrich 3, Ginebra 3, Berna 3, Basilea 3, Lucerna 2, Grindelwald 2, Lausana 2, Lugano 2, St. Moritz 2 y una cada una Interlaken, Zermatt, Lauterbrunnen y Montreux, y de Países Bajos 5 ciudades con 10 paseos: Róterdam 3, La Haya 2, Utrecht 2, Delft 2 y Giethoorn 1, y de Bélgica 5 ciudades con 12 paseos: Gante 3, Amberes 3, Bruselas 2, Brujas 2 y Lovaina 2, y de Portugal 6 ciudades con 11 paseos: Lagos 2, Faro 1, Sintra 2, Cascais 2, Coímbra 2 y Évora 2, y los «de siempre» revisados en la v58.37 (Madrid 6, Barcelona 6 y Lisboa 5), en la v58.38 (Berlín 6 y Múnich 5) y en la v58.39 (Londres 8, Praga 5 y Viena 5), y del Reino Unido (v58.41) 17 ciudades con 40 paseos: Glasgow 3, Liverpool 3, Belfast 3, York 3, Cardiff 3, Edimburgo 3 y dos cada una Oxford, Bath, Mánchester, Cambridge, Brighton, Canterbury, Windsor, Stratford, Inverness, St Andrews y Stirling). Escritos a mano: ninguno. Sin paseos: 91.
+  Ratisbona 2, Tréveris 2 y una cada una Núremberg, Heidelberg, Dresde, Fráncfort, Düsseldorf, Stuttgart, Bremen, Leipzig, Rothenburg, Friburgo, Bamberg, Wurzburgo, Aquisgrán y Baden-Baden, y de Suiza 13 ciudades con 26 paseos: Zúrich 3, Ginebra 3, Berna 3, Basilea 3, Lucerna 2, Grindelwald 2, Lausana 2, Lugano 2, St. Moritz 2 y una cada una Interlaken, Zermatt, Lauterbrunnen y Montreux, y de Países Bajos 5 ciudades con 10 paseos: Róterdam 3, La Haya 2, Utrecht 2, Delft 2 y Giethoorn 1, y de Bélgica 5 ciudades con 12 paseos: Gante 3, Amberes 3, Bruselas 2, Brujas 2 y Lovaina 2, y de Portugal 6 ciudades con 11 paseos: Lagos 2, Faro 1, Sintra 2, Cascais 2, Coímbra 2 y Évora 2, y los «de siempre» revisados en la v58.37 (Madrid 6, Barcelona 6 y Lisboa 5), en la v58.38 (Berlín 6 y Múnich 5) y en la v58.39 (Londres 8, Praga 5 y Viena 5), y del Reino Unido (v58.41) 17 ciudades con 40 paseos: Glasgow 3, Liverpool 3, Belfast 3, York 3, Cardiff 3, Edimburgo 3 y dos cada una Oxford, Bath, Mánchester, Cambridge, Brighton, Canterbury, Windsor, Stratford, Inverness, St Andrews y Stirling, y de los países nórdicos y bálticos (v58.43) 26 ciudades con 51 paseos: Copenhague 3, Estocolmo 3, Bergen 3, Gotemburgo 3, Helsinki 3, dos cada una Tromsø, Stavanger, Trondheim, Malmö, Visby, Aarhus, Odense, Roskilde, Turku, Tampere, Reikiavik, Tallin, Riga, Vilna y Kaunas, y una cada una Ålesund, Uppsala, Rovaniemi, Akureyri, Tartu y Jūrmala). Escritos a mano: ninguno. Sin paseos: 65.
 - Fuentes bajadas y sin definiciones publicadas: las de Füssen y Garmisch-Partenkirchen (se exploraron y se descartaron: 10, punto 5).
-- Comprobado el 23/12/2026: al generar las 159 ciudades con lo crudo de `importador-datos` (`6d3fd7c`), las 142 anteriores salen idénticas,
+- Comprobado el 23/12/2026: al generar las 185 ciudades con lo crudo de `importador-datos` (`bedf54c`), las 159 anteriores salen idénticas,
   byte por byte, a las publicadas en `src/data/paseos/` y `scripts/paseos/controles/` (la rama se reescribe en cada corrida, pero lo de
   esas ciudades no cambia: las corridas siguientes solo suman fuentes de otras ciudades).
 
@@ -726,7 +732,7 @@ Esta sección alcanza para seguir el trabajo de paseos **sin la conversación an
 
 ### 14.0 Cómo continuar (plan del 22/12/2026)
 
-**Publicado hasta la v58.41** (las nueve ciudades «de siempre» ya son generadas y el Reino Unido ya tiene paseos).
+**Publicado hasta la v58.43** (las nueve ciudades «de siempre» ya son generadas; el Reino Unido, los países nórdicos y los bálticos ya tienen paseos).
 
 **Plan acordado con Franco el 22/12/2026** (cada versión, con regresión completa, claves, guarda y revisión independiente):
 
@@ -736,8 +742,7 @@ Esta sección alcanza para seguir el trabajo de paseos **sin la conversación an
 | v58.38 | Berlín y Múnich, igual |
 | v58.39 | Praga, Viena y Londres, igual: queda un solo sistema |
 | v58.41 | Gran Bretaña (17 ciudades), publicada junta con la v58.40 |
-| v58.42 | Dinamarca, Suecia y Noruega |
-| v58.43 | Finlandia, Islandia y países bálticos |
+| v58.43 | Dinamarca, Suecia, Noruega, Finlandia, Islandia y países bálticos, publicada junta con la v58.42 |
 | v58.44 | Irlanda, Europa central y microestados |
 | v58.45 | Balcanes del Adriático |
 | v58.46 | Grecia, Rumania, Bulgaria y el resto de los Balcanes |
@@ -755,9 +760,9 @@ pasa, se le deja la pregunta escrita y se sigue con la siguiente. **Un hilo nuev
 
 ### 14.1 Dónde estamos
 
-- **Publicado:** hasta la v58.41 (Reino Unido; la v58.39 pasó Londres, Praga y Viena al generador; los commits se ven con `git log -- src/version.js`). La v58.22 es `937b230`.
-- **Paseos:** lo que dice la sección 13. Generados: 159 ciudades y 350 paseos. Escritos a mano: ninguno. Sin paseos: 91.
-- **Lo crudo:** rama `importador-datos`, commit `6d3fd7c` al cerrar la v58.41 (cambia en cada corrida). Tiene `raw/<ciudad>.wd.json` de las 250 ciudades;
+- **Publicado:** hasta la v58.43 (países nórdicos y bálticos; la v58.41, Reino Unido; la v58.39 pasó Londres, Praga y Viena al generador; los commits se ven con `git log -- src/version.js`). La v58.22 es `937b230`.
+- **Paseos:** lo que dice la sección 13. Generados: 185 ciudades y 401 paseos. Escritos a mano: ninguno. Sin paseos: 65.
+- **Lo crudo:** rama `importador-datos`, commit `bedf54c` al cerrar la v58.43 (cambia en cada corrida). Tiene `raw/<ciudad>.wd.json` de las 250 ciudades;
   `raw/paseos/<ciudad>.osm.json`, `.wv.json` y `.rutas.json` de las ciudades con paseos generados y de las del plan de 14.0. Tiene además fuentes (`.osm.json` y `.wv.json`)
   de Füssen y Garmisch-Partenkirchen, bajadas para explorarlas y descartadas (10, punto 5).
 - **En curso:** el plan de 14.0 (v58.37 a v58.46; la v58.47 es la auditoría nueva). Antes, el 21/12/2026, Franco pidió la tanda por países (v58.25 a v58.32:
@@ -769,52 +774,45 @@ pasa, se le deja la pregunta escrita y se sigue con la siguiente. **Un hilo nuev
 
 ### 14.2 Ciudades pendientes
 
-**A · El plan acordado: quedan 18.** El plan de paseos nuevos son las 52 ciudades del catálogo original (la base de la v58.7,
-`tests/unit/fixtures/ids-v587.json`) que no tenían paseos, más Hallstatt: 53. Están hechas 35 (Oslo, Florencia, Budapest, Atenas, Sevilla,
-Oporto, Dubrovnik, Hallstatt, Ámsterdam, Estambul, Salzburgo, Innsbruck, Milán, Nápoles, Bolonia, Verona, Palermo, Siena, Granada, Valencia, San Sebastián, Málaga, Niza, Estrasburgo, Lyon, Burdeos, Marsella, Hamburgo, Colonia, Zúrich, Lucerna, Brujas, Bruselas, Gante y Edimburgo). Faltan, en el orden del catálogo:
+**A · El plan acordado: quedan 10.** El plan de paseos nuevos son las 52 ciudades del catálogo original (la base de la v58.7,
+`tests/unit/fixtures/ids-v587.json`) que no tenían paseos, más Hallstatt: 53. Están hechas 43 (Oslo, Florencia, Budapest, Atenas, Sevilla,
+Oporto, Dubrovnik, Hallstatt, Ámsterdam, Estambul, Salzburgo, Innsbruck, Milán, Nápoles, Bolonia, Verona, Palermo, Siena, Granada, Valencia, San Sebastián, Málaga, Niza, Estrasburgo, Lyon, Burdeos, Marsella, Hamburgo, Colonia, Zúrich, Lucerna, Brujas, Bruselas, Gante, Edimburgo, Copenhague, Estocolmo, Tallin, Bergen, Reikiavik, Helsinki, Riga y Vilna). Faltan, en el orden del catálogo:
 
-Copenhague (`copenhague`), Estocolmo (`estocolmo`), Cracovia (`cracovia`), Dublín (`dublin`),
-Tallin (`tallin`),
-Split (`split`), Bergen (`bergen`), Reikiavik (`reikiavik`),
+Cracovia (`cracovia`), Dublín (`dublin`),
+Split (`split`),
 La Valeta (`lavaleta`),
 Liubliana (`liubliana`), Varsovia (`varsovia`),
-Helsinki (`helsinki`), Riga (`riga`), Gdansk (`gdansk`), Bucarest (`bucarest`),
-Vilna (`vilna`), Sarajevo (`sarajevo`), Kotor (`kotor`)
+Gdansk (`gdansk`), Bucarest (`bucarest`),
+Sarajevo (`sarajevo`), Kotor (`kotor`)
 
-Ninguna de las 18 tiene todavía definiciones publicadas. Franco aprobó el 22/12/2026 repartirlas entre la v58.42 y la
+Ninguna de las 10 tiene todavía definiciones publicadas. Franco aprobó el 22/12/2026 repartirlas entre la v58.44 y la
 v58.46 (tabla de 14.0). Las fuentes ya están en `importador-datos` y los borradores de esas versiones, escritos y probados, en
 `scripts/paseos/borradores/` de la rama `claude/trusting-ptolemy-mzi3ln` (no va a `main`).
 
 **B · Las ciudades «de siempre»: terminadas** (v58.25 Venecia, v58.37 Madrid, Barcelona y Lisboa, v58.38 Berlín y Múnich, v58.39 Londres, Praga y
 Viena). No queda ningún paseo escrito a mano; las pruebas que usaban Londres como control arman ahora su propio paseo de muestra (8.3).
 
-**C · Las otras 73 ciudades sin paseos** (las que se sumaron al catálogo después de la v58.7). **Desde el 22/12/2026 entran en el plan de 14.0**, salvo las dos de Alemania, que están descartadas (las de España, Francia, Alemania, Suiza, Países Bajos, Bélgica y Portugal, pedidas por Franco el 21/12/2026, se hicieron en las v58.26, v58.27, v58.28, v58.29, v58.30, v58.31 y v58.32: ver 14.1). Por país:
+**C · Las otras 55 ciudades sin paseos** (las que se sumaron al catálogo después de la v58.7). **Desde el 22/12/2026 entran en el plan de 14.0**, salvo las dos de Alemania, que están descartadas (las de España, Francia, Alemania, Suiza, Países Bajos, Bélgica y Portugal, pedidas por Franco el 21/12/2026, se hicieron en las v58.26, v58.27, v58.28, v58.29, v58.30, v58.31 y v58.32: ver 14.1). Por país:
 
 - **Alemania (2):** fussen, garmisch (descartadas en la v58.28: 10, punto 5)
 - **Croacia (6):** zagreb, zadar, rovinj, pula, hvar, sibenik
 - **Grecia (6):** santorini, rodas, lacanea, salonica, mikonos, heraclion
-- **Noruega (5):** alesund, tromso, stavanger, trondheim, flam
+- **Noruega (1):** flam (sin paseo: 10, punto 5)
 - **Rumania (5):** brasov, sibiu, sighisoara, clujnapoca, timisoara
 - **Albania (4):** tirana, berat, gjirokaster, saranda
 - **Irlanda (4):** killarney, galway, cork, kilkenny
-- **Suecia (4):** gotemburgo, malmo, uppsala, visby
 - **Bulgaria (3):** sofia, plovdiv, velikotarnovo
 - **Chequia (3):** ceskykrumlov, karlovyvary, kutnahora
-- **Dinamarca (3):** aarhus, odense, roskilde
 - **Eslovenia (3):** bled, piran, maribor
-- **Finlandia (3):** turku, rovaniemi, tampere
 - **Polonia (3):** breslavia, poznan, zakopane
 - **Hungría (2):** eger, pecs
-- **Islandia (2):** akureyri, vik
+- **Islandia (1):** vik (sin paseo: 10, punto 5)
 - **Macedonia del Norte (2):** ohrid, skopie
 - **Montenegro (2):** budva, cetinje
 - **Bosnia y Herzegovina (1):** mostar
 - **Eslovaquia (1):** bratislava
-- **Estonia (1):** tartu
 - **Kosovo (1):** prizren
-- **Letonia (1):** jurmala
 - **Liechtenstein (1):** vaduz
-- **Lituania (1):** kaunas
 - **Luxemburgo (1):** luxemburgo
 - **Mónaco (1):** monaco
 - **San Marino (1):** sanmarino
@@ -869,7 +867,7 @@ El detalle está en la sección 10 y en 8.4. Las que más pesan al planificar:
 
 1. `bash scripts/dev/preparar-entorno.sh` y resolver lo que marque con ✗.
 2. `git ls-remote origin refs/heads/main refs/heads/importador-datos` y comparar con 14.1. Si `main` avanzó, mirar con `git log` qué
-   entró (la v58.22 es `937b230`; la v58.23 suma Ámsterdam y Estambul, la v58.24 las seis de Austria, la v58.25 las 29 de Italia, la v58.26 las 19 de España, la v58.27 las 19 de Francia, la v58.28 las 20 de Alemania, la v58.29 las 13 de Suiza, la v58.30 las 5 de Países Bajos, la v58.31 las 5 de Bélgica, la v58.32 las 6 de Portugal, la v58.37 Madrid, Barcelona y Lisboa, la v58.38 Berlín y Múnich y la v58.39 Londres, Praga y Viena: se ven con `git log -- src/version.js`).
+   entró (la v58.22 es `937b230`; la v58.23 suma Ámsterdam y Estambul, la v58.24 las seis de Austria, la v58.25 las 29 de Italia, la v58.26 las 19 de España, la v58.27 las 19 de Francia, la v58.28 las 20 de Alemania, la v58.29 las 13 de Suiza, la v58.30 las 5 de Países Bajos, la v58.31 las 5 de Bélgica, la v58.32 las 6 de Portugal, la v58.37 Madrid, Barcelona y Lisboa, la v58.38 Berlín y Múnich, la v58.39 Londres, Praga y Viena, la v58.41 las 17 del Reino Unido y la v58.43 las 26 nórdicas y bálticas: se ven con `git log -- src/version.js`).
 3. Intentar leer el estado del Proyecto como dice `CLAUDE.md`. Si no se puede, decírselo a Franco en una línea y seguir con esto.
 4. Leer este documento entero. Como mínimo: 0, 4, 9, 10 y 11.
 5. Comprobar que el punto de partida está sano, sin cambiar nada:
@@ -881,7 +879,7 @@ El detalle está en la sección 10 y en 8.4. Las que más pesan al planificar:
    bash scripts/dev/verificar.sh unit --solo=paseos-datos,paseos-gen,traza,paseos,ids,registro,armado
    ```
 
-   Tiene que decir «350 paseo(s) en 159 ciudad(es) · 187 con avisos · 0 descartado(s)», `IDENTICO` y 0 fallas. Si no, se frena y se avisa.
+   Tiene que decir «401 paseo(s) en 185 ciudad(es) · 226 con avisos · 0 descartado(s)», `IDENTICO` y 0 fallas. Si no, se frena y se avisa.
 6. **Confirmar con Franco antes de empezar una tanda.** Las ciudades de cada versión están en la tabla de 14.0; el OK para publicar no se hereda.
    Lo que no está en esa tabla no se empieza por cuenta propia.
 7. Rama de trabajo nueva para la versión y, de ahí en más, la sección 9 (9.1 para una ciudad nueva, 9.2 para una de siempre).

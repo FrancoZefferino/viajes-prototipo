@@ -1,0 +1,250 @@
+{
+ "ciudad": "stavanger",
+ "paseos": {
+  "w-stavanger-fargegaten-gamle-conservas": {
+   "anclas": [
+    {
+     "ref": "osm:w31721787@0.191",
+     "nombre": "Øvre Holmegate",
+     "lat": 58.972698,
+     "lng": 5.732078,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w87354190@0.9",
+     "nombre": "Ankertorget",
+     "lat": 58.969853,
+     "lng": 5.730138,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w32139319@0.215",
+     "nombre": "Strandkaien",
+     "lat": 58.97126,
+     "lng": 5.728202,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w1227674671@0.408",
+     "nombre": "Øvre Strandgate",
+     "lat": 58.972736,
+     "lng": 5.725096,
+     "distM": 3.8
+    },
+    {
+     "ref": "osm:w34764944@0.662",
+     "nombre": "Rosenbergbakken",
+     "lat": 58.973936,
+     "lng": 5.724267,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w31721787@0.191",
+     "nombre": "Øvre Holmegate",
+     "lat": 58.972698,
+     "lng": 5.732078,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w32139319@0.215",
+     "nombre": "Strandkaien",
+     "lat": 58.97126,
+     "lng": 5.728202,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q4566860",
+     "nombre": "Gamle Stavanger",
+     "lat": 58.97278,
+     "lng": 5.72528,
+     "distM": 7.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Fargegaten es una calle de casas de colores con algunos de los mejores cafés y tiendas de la ciudad",
+     "fuente": "wikivoyage:en:Stavanger"
+    },
+    {
+     "dato": "El Museo de la Conserva está en una fábrica de conservas que funcionó entre 1916 y 1958 y es un muy buen museo",
+     "fuente": "wikivoyage:en:Stavanger"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.152,
+    "puntos": 31,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0.026,
+    "extremosM": 469,
+    "anclas": [
+     {
+      "ref": "osm:w31721787@0.191",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w87354190@0.9",
+      "distM": 0.3,
+      "km": 0.492
+     },
+     {
+      "ref": "osm:w32139319@0.215",
+      "distM": 0.2,
+      "km": 0.72
+     },
+     {
+      "ref": "osm:w1227674671@0.408",
+      "distM": 3.8,
+      "km": 0.997
+     },
+     {
+      "ref": "osm:w34764944@0.662",
+      "distM": 0.3,
+      "km": 1.152
+     }
+    ],
+    "sepMaxKm": 0.334,
+    "rodeo": 1.474,
+    "nombrados": [
+     {
+      "ref": "osm:w31721787@0.191",
+      "nombre": "Øvre Holmegate",
+      "distM": 0.2
+     },
+     {
+      "ref": "osm:w32139319@0.215",
+      "nombre": "Strandkaien",
+      "distM": 0.2
+     },
+     {
+      "ref": "b:wd-Q4566860",
+      "nombre": "Gamle Stavanger",
+      "distM": 7.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [
+    "rodeo: entre «Øvre Holmegate» y «Ankertorget» el recorrido mide 1,47 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "2e3556adff51e35ec9229483337169f91fca379fffaf3fdfe7769b87f4d7ffb0",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/5.732078,58.972698;5.730138,58.969853;5.728202,58.97126;5.725096,58.972736;5.724267,58.973936?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:03.008Z",
+    "distanciaM": 1167.3
+   }
+  },
+  "w-stavanger-catedral-lago-ledaal": {
+   "anclas": [
+    {
+     "ref": "osm:w1221212046@0.144",
+     "nombre": "Haakon VIIs gate",
+     "lat": 58.969977,
+     "lng": 5.733166,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w879055829@0.052",
+     "nombre": "Olav Vs gate",
+     "lat": 58.967965,
+     "lng": 5.731183,
+     "distM": 1.8
+    },
+    {
+     "ref": "osm:w40824580@0.779",
+     "nombre": "Erling Skjalgssons allé",
+     "lat": 58.966812,
+     "lng": 5.719587,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q124504",
+     "nombre": "Catedral de San Swithun de Stavanger",
+     "lat": 58.96979,
+     "lng": 5.73316,
+     "distM": 20.9
+    },
+    {
+     "ref": "b:wd-Q4582474",
+     "nombre": "Ledaal",
+     "lat": 58.96696,
+     "lng": 5.72017,
+     "distM": 37.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La catedral de Stavanger, románica de hacia 1125 con agregados góticos, es la catedral medieval mejor conservada de Noruega",
+     "fuente": "wikivoyage:en:Stavanger"
+    },
+    {
+     "dato": "Eiganes es el barrio donde vivían los dueños de fábricas y barcos, con casas señoriales y jardines grandes",
+     "fuente": "wikivoyage:en:Stavanger"
+    },
+    {
+     "dato": "Ledaal, en el barrio de Eiganes, es la residencia real de Stavanger",
+     "fuente": "wikivoyage:en:Stavanger"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.222,
+    "puntos": 26,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 854,
+    "anclas": [
+     {
+      "ref": "osm:w1221212046@0.144",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w879055829@0.052",
+      "distM": 1.8,
+      "km": 0.296
+     },
+     {
+      "ref": "osm:w40824580@0.779",
+      "distM": 0.3,
+      "km": 1.222
+     }
+    ],
+    "sepMaxKm": 0.678,
+    "rodeo": 1.367,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q124504",
+      "nombre": "Catedral de San Swithun de Stavanger",
+      "distM": 20.9
+     },
+     {
+      "ref": "b:wd-Q4582474",
+      "nombre": "Ledaal",
+      "distM": 37.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.006
+   },
+   "avisos": [
+    "rodeo: entre «Olav Vs gate» y «Erling Skjalgssons allé» el recorrido mide 1,37 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "15af9c16944fe384abc1591c3b7cce6f18fa0bedae37269a57c2ce0b08559eb8",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/5.733166,58.969977;5.731183,58.967965;5.719587,58.966812?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:04.265Z",
+    "distanciaM": 1229.3
+   }
+  }
+ },
+ "descartados": {}
+}

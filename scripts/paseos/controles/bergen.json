@@ -1,0 +1,416 @@
+{
+ "ciudad": "bergen",
+ "paseos": {
+  "w-bergen-torget-bryggen-bergenhus": {
+   "anclas": [
+    {
+     "ref": "osm:w1079331872@0.477",
+     "nombre": "Torget",
+     "lat": 60.394727,
+     "lng": 5.325141,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w9649862@0.615",
+     "nombre": "Bryggen",
+     "lat": 60.39701,
+     "lng": 5.322906,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w719637467@1",
+     "nombre": "Øvregaten",
+     "lat": 60.399126,
+     "lng": 5.323856,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w916559355@0.953",
+     "nombre": "Slottsgården",
+     "lat": 60.399364,
+     "lng": 5.318199,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w1079331872@0.477",
+     "nombre": "Torget",
+     "lat": 60.394727,
+     "lng": 5.325141,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q153430",
+     "nombre": "Bryggen",
+     "lat": 60.3975,
+     "lng": 5.32333,
+     "distM": 56.1
+    },
+    {
+     "ref": "b:wd-Q571683",
+     "nombre": "Iglesia de Santa María",
+     "lat": 60.39889,
+     "lng": 5.32361,
+     "distM": 29.8
+    },
+    {
+     "ref": "b:wd-Q583428",
+     "nombre": "Fortaleza de Bergenhus",
+     "lat": 60.39972,
+     "lng": 5.3175,
+     "distM": 55.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Entre 1350 y 1750 Bryggen fue un muelle hanseático; las casas de madera actuales se construyeron tras el incendio de 1702",
+     "fuente": "wikivoyage:en:Bergen"
+    },
+    {
+     "dato": "Bergenhus, sede del rey en otro tiempo, es una de las fortalezas más antiguas y mejor conservadas de Noruega",
+     "fuente": "wikivoyage:en:Bergen"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.145,
+    "puntos": 35,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0.017,
+    "extremosM": 639,
+    "anclas": [
+     {
+      "ref": "osm:w1079331872@0.477",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w9649862@0.615",
+      "distM": 0.1,
+      "km": 0.342
+     },
+     {
+      "ref": "osm:w719637467@1",
+      "distM": 0.5,
+      "km": 0.698
+     },
+     {
+      "ref": "osm:w916559355@0.953",
+      "distM": 0.4,
+      "km": 1.145
+     }
+    ],
+    "sepMaxKm": 0.312,
+    "rodeo": 1.487,
+    "nombrados": [
+     {
+      "ref": "osm:w1079331872@0.477",
+      "nombre": "Torget",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-Q153430",
+      "nombre": "Bryggen",
+      "distM": 56.1
+     },
+     {
+      "ref": "b:wd-Q571683",
+      "nombre": "Iglesia de Santa María",
+      "distM": 29.8
+     },
+     {
+      "ref": "b:wd-Q583428",
+      "nombre": "Fortaleza de Bergenhus",
+      "distM": 55.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.017
+   },
+   "avisos": [
+    "rodeo: entre «Bryggen» y «Øvregaten» el recorrido mide 1,49 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Øvregaten» y «Slottsgården» el recorrido mide 1,43 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "273c02c7d2279ae8db069091508ac1008bf4c016171a911f2d6f727cafc66311",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/5.325141,60.394727;5.322906,60.39701;5.323856,60.399126;5.318199,60.399364?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:22:55.449Z",
+    "distanciaM": 1165.3
+   }
+  },
+  "w-bergen-ole-bull-johanneskirken-nygardsparken": {
+   "anclas": [
+    {
+     "ref": "osm:w482668893@1",
+     "nombre": "Nedre Ole Bulls plass",
+     "lat": 60.391665,
+     "lng": 5.324499,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w4192210@1",
+     "nombre": "Nordahl Bruns gate",
+     "lat": 60.390642,
+     "lng": 5.324815,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w391264726@0.51",
+     "nombre": "Sydnesplassen",
+     "lat": 60.388465,
+     "lng": 5.319636,
+     "distM": 1.8
+    },
+    {
+     "ref": "osm:w165510867@0.904",
+     "nombre": "Olaf Ryes vei",
+     "lat": 60.385446,
+     "lng": 5.323397,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w482668893@1",
+     "nombre": "Nedre Ole Bulls plass",
+     "lat": 60.391665,
+     "lng": 5.324499,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-Q12715958",
+     "nombre": "KODE Kunstmuseer og komponisthjem",
+     "lat": 60.3908,
+     "lng": 5.32453,
+     "distM": 2.6
+    },
+    {
+     "ref": "b:wd-Q1778619",
+     "nombre": "Johanneskirken",
+     "lat": 60.3885,
+     "lng": 5.3193,
+     "distM": 16
+    },
+    {
+     "ref": "osm:w165510867@0.904",
+     "nombre": "Olaf Ryes vei",
+     "lat": 60.385446,
+     "lng": 5.323397,
+     "distM": 0.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La iglesia de San Juan domina Nygårdshøyden, la colina donde está la universidad, con una linda vista del centro",
+     "fuente": "wikivoyage:en:Bergen"
+    },
+    {
+     "dato": "Los museos KODE reúnen arte del Renacimiento y contemporáneo, incluidas varias obras de Edvard Munch",
+     "fuente": "wikivoyage:en:Bergen"
+    },
+    {
+     "dato": "El parque de Nygård se trazó a fines del siglo XIX al estilo inglés",
+     "fuente": "wikivoyage:en:Bergen"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.139,
+    "puntos": 27,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 690,
+    "anclas": [
+     {
+      "ref": "osm:w482668893@1",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w4192210@1",
+      "distM": 0,
+      "km": 0.171
+     },
+     {
+      "ref": "osm:w391264726@0.51",
+      "distM": 1.8,
+      "km": 0.677
+     },
+     {
+      "ref": "osm:w165510867@0.904",
+      "distM": 0.5,
+      "km": 1.139
+     }
+    ],
+    "sepMaxKm": 0.393,
+    "rodeo": 1.359,
+    "nombrados": [
+     {
+      "ref": "osm:w482668893@1",
+      "nombre": "Nedre Ole Bulls plass",
+      "distM": 0.5
+     },
+     {
+      "ref": "b:wd-Q12715958",
+      "nombre": "KODE Kunstmuseer og komponisthjem",
+      "distM": 2.6
+     },
+     {
+      "ref": "b:wd-Q1778619",
+      "nombre": "Johanneskirken",
+      "distM": 16
+     },
+     {
+      "ref": "osm:w165510867@0.904",
+      "nombre": "Olaf Ryes vei",
+      "distM": 0.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.012
+   },
+   "avisos": [
+    "rodeo: entre «Nordahl Bruns gate» y «Sydnesplassen» el recorrido mide 1,36 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "38be8e41d0ebe034148465ffe47cc2917f1641de93542ea4b50161c42345d269",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/5.324499,60.391665;5.324815,60.390642;5.319636,60.388465;5.323397,60.385446?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:22:56.706Z",
+    "distanciaM": 1153.2
+   }
+  },
+  "w-bergen-torget-nordnes-acuario": {
+   "anclas": [
+    {
+     "ref": "osm:w1079331872@0.477",
+     "nombre": "Torget",
+     "lat": 60.394727,
+     "lng": 5.325141,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w477137679@0.17",
+     "nombre": "Strandkaien",
+     "lat": 60.395119,
+     "lng": 5.321569,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w4709241@0.413",
+     "nombre": "Fredriksbergsgaten",
+     "lat": 60.397011,
+     "lng": 5.310038,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w391237392@1",
+     "nombre": "Nordnesbakken",
+     "lat": 60.399504,
+     "lng": 5.304546,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w1079331872@0.477",
+     "nombre": "Torget",
+     "lat": 60.394727,
+     "lng": 5.325141,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w477137679@0.17",
+     "nombre": "Strandkaien",
+     "lat": 60.395119,
+     "lng": 5.321569,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q29329",
+     "nombre": "Acuario de Bergen",
+     "lat": 60.3997,
+     "lng": 5.3038,
+     "distM": 46.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Nordnes es la península al oeste de Vågen, con muchas casitas residenciales de madera",
+     "fuente": "wikivoyage:en:Bergen"
+    },
+    {
+     "dato": "El parque de Nordnes, más allá del acuario, es un parque agradable en la punta de la península",
+     "fuente": "wikivoyage:en:Bergen"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.466,
+    "puntos": 31,
+    "resumen": 12,
+    "minutos": 45,
+    "retroceso": 0,
+    "extremosM": 1249,
+    "anclas": [
+     {
+      "ref": "osm:w1079331872@0.477",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w477137679@0.17",
+      "distM": 0.2,
+      "km": 0.257
+     },
+     {
+      "ref": "osm:w4709241@0.413",
+      "distM": 1.3,
+      "km": 1.028
+     },
+     {
+      "ref": "osm:w391237392@1",
+      "distM": 0.5,
+      "km": 1.466
+     }
+    ],
+    "sepMaxKm": 0.668,
+    "rodeo": 1.275,
+    "nombrados": [
+     {
+      "ref": "osm:w1079331872@0.477",
+      "nombre": "Torget",
+      "distM": 0.2
+     },
+     {
+      "ref": "osm:w477137679@0.17",
+      "nombre": "Strandkaien",
+      "distM": 0.2
+     },
+     {
+      "ref": "b:wd-Q29329",
+      "nombre": "Acuario de Bergen",
+      "distM": 46.8
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-bergen-torget-bryggen-bergenhus",
+      "parte": 0.043
+     }
+    ],
+    "rutaDif": 0.019
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "0577541596feede5a254d59eb440301c252314f648707ef1fd9068ba1c665773",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/5.325141,60.394727;5.321569,60.395119;5.310038,60.397011;5.304546,60.399504?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:22:57.965Z",
+    "distanciaM": 1494.5
+   }
+  }
+ },
+ "descartados": {}
+}

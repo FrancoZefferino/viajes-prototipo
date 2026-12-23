@@ -1,0 +1,144 @@
+{
+ "ciudad": "rovaniemi",
+ "paseos": {
+  "w-rovaniemi-iglesia-lordi-arktikum": {
+   "anclas": [
+    {
+     "ref": "osm:w475519150@0.013",
+     "nombre": "Yliopistonkatu",
+     "lat": 66.49462,
+     "lng": 25.729961,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w499367896@0.765",
+     "nombre": "Hallituskatu",
+     "lat": 66.497007,
+     "lng": 25.725181,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w25895733@0.036",
+     "nombre": "Koskikatu",
+     "lat": 66.502565,
+     "lng": 25.731037,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w4597545@0",
+     "nombre": "Tukkipojantie",
+     "lat": 66.507483,
+     "lng": 25.724236,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q16658217",
+     "nombre": "Rovaniemen kirkko",
+     "lat": 66.49467,
+     "lng": 25.72882,
+     "distM": 50.8
+    },
+    {
+     "ref": "b:wd-Q19407034",
+     "nombre": "Rovaniemen kaupungintalo",
+     "lat": 66.4965,
+     "lng": 25.72501,
+     "distM": 50.6
+    },
+    {
+     "ref": "b:wd-Q906837",
+     "nombre": "Lordi Square",
+     "lat": 66.50257,
+     "lng": 25.73104,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q673871",
+     "nombre": "Arktikum",
+     "lat": 66.5076,
+     "lng": 25.72541,
+     "distM": 51.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La iglesia luterana, construida en 1950, es conocida por su gran fresco del profesor Lennart Segerstråle, que usa elementos de Laponia",
+     "fuente": "wikivoyage:en:Rovaniemi"
+    },
+    {
+     "dato": "Arktikum trata sobre la vida en las regiones árticas, la cultura sami y la historia de la Laponia finlandesa y de Rovaniemi",
+     "fuente": "wikivoyage:en:Rovaniemi"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.979,
+    "puntos": 33,
+    "resumen": 12,
+    "minutos": 65,
+    "retroceso": 0,
+    "extremosM": 1444,
+    "anclas": [
+     {
+      "ref": "osm:w475519150@0.013",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "osm:w499367896@0.765",
+      "distM": 0.2,
+      "km": 0.478
+     },
+     {
+      "ref": "osm:w25895733@0.036",
+      "distM": 0.1,
+      "km": 1.21
+     },
+     {
+      "ref": "osm:w4597545@0",
+      "distM": 0.4,
+      "km": 1.979
+     }
+    ],
+    "sepMaxKm": 0.667,
+    "rodeo": 1.411,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q16658217",
+      "nombre": "Rovaniemen kirkko",
+      "distM": 50.8
+     },
+     {
+      "ref": "b:wd-Q19407034",
+      "nombre": "Rovaniemen kaupungintalo",
+      "distM": 50.6
+     },
+     {
+      "ref": "b:wd-Q906837",
+      "nombre": "Lordi Square",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q673871",
+      "nombre": "Arktikum",
+      "distM": 51.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.019
+   },
+   "avisos": [
+    "rodeo: entre «Yliopistonkatu» y «Hallituskatu» el recorrido mide 1,41 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "fd2a162095ad5dd195f250320c76e5e7f9243f3aeedb25890c360eb8a023edf4",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/25.729961,66.49462;25.725181,66.497007;25.731037,66.502565;25.724236,66.507483?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:32.084Z",
+    "distanciaM": 2016.7
+   }
+  }
+ },
+ "descartados": {}
+}

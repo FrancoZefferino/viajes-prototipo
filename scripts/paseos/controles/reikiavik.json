@@ -1,0 +1,300 @@
+{
+ "ciudad": "reikiavik",
+ "paseos": {
+  "w-reikiavik-tjornin-alpingi-hallgrimskirkja": {
+   "anclas": [
+    {
+     "ref": "osm:w151389098@0.584",
+     "nombre": "Vonarstræti",
+     "lat": 64.146325,
+     "lng": -21.94163,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w5079440@0.033",
+     "nombre": "Kirkjustræti",
+     "lat": 64.146872,
+     "lng": -21.939774,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w5079481@0.337",
+     "nombre": "Skólavörðustígur",
+     "lat": 64.144609,
+     "lng": -21.930592,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w5079481@1",
+     "nombre": "Skólavörðustígur",
+     "lat": 64.142571,
+     "lng": -21.927775,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q196471",
+     "nombre": "Ráðhús Reykjavíkur",
+     "lat": 64.14583,
+     "lng": -21.94222,
+     "distM": 62
+    },
+    {
+     "ref": "b:wd-Q783980",
+     "nombre": "Austurvöllur",
+     "lat": 64.14718,
+     "lng": -21.93983,
+     "distM": 31.4
+    },
+    {
+     "ref": "b:wd-Q451045",
+     "nombre": "Alþingishúsið",
+     "lat": 64.14667,
+     "lng": -21.94028,
+     "distM": 29
+    },
+    {
+     "ref": "b:wd-Q1270853",
+     "nombre": "Catedral de Reikiavik",
+     "lat": 64.14666,
+     "lng": -21.93936,
+     "distM": 15.5
+    },
+    {
+     "ref": "osm:w5079481@0.337",
+     "nombre": "Skólavörðustígur",
+     "lat": 64.144609,
+     "lng": -21.930592,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q271466",
+     "nombre": "Hallgrímskirkja",
+     "lat": 64.14194,
+     "lng": -21.92694,
+     "distM": 80.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Delante de Hallgrímskirkja, en lo alto de una colina, hay una estatua de Leif Ericsson, el explorador nórdico que navegó a Norteamérica",
+     "fuente": "wikivoyage:en:Reykjavík"
+    },
+    {
+     "dato": "El ayuntamiento, construido sobre el lago Tjörnin, es un buen ejemplo de la arquitectura de fines del siglo XX en Islandia",
+     "fuente": "wikivoyage:en:Reykjavík"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.041,
+    "puntos": 12,
+    "resumen": 8,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 790,
+    "anclas": [
+     {
+      "ref": "osm:w151389098@0.584",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w5079440@0.033",
+      "distM": 0.1,
+      "km": 0.15
+     },
+     {
+      "ref": "osm:w5079481@0.337",
+      "distM": 0.3,
+      "km": 0.777
+     },
+     {
+      "ref": "osm:w5079481@1",
+      "distM": 0.3,
+      "km": 1.041
+     }
+    ],
+    "sepMaxKm": 0.511,
+    "rodeo": 1.227,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q196471",
+      "nombre": "Ráðhús Reykjavíkur",
+      "distM": 62
+     },
+     {
+      "ref": "b:wd-Q783980",
+      "nombre": "Austurvöllur",
+      "distM": 31.4
+     },
+     {
+      "ref": "b:wd-Q451045",
+      "nombre": "Alþingishúsið",
+      "distM": 29
+     },
+     {
+      "ref": "b:wd-Q1270853",
+      "nombre": "Catedral de Reikiavik",
+      "distM": 15.5
+     },
+     {
+      "ref": "osm:w5079481@0.337",
+      "nombre": "Skólavörðustígur",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-Q271466",
+      "nombre": "Hallgrímskirkja",
+      "distM": 80.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.023
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "0b1f3d922953d7d51730f3a56f05dd13a8382538a641f3fe03c8f9b116877e84",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-21.94163,64.146325;-21.939774,64.146872;-21.930592,64.144609;-21.927775,64.142571?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:35.883Z",
+    "distanciaM": 1064.7
+   }
+  },
+  "w-reikiavik-puerto-viejo-harpa-viajero-del-sol": {
+   "anclas": [
+    {
+     "ref": "osm:w106200674@0.293",
+     "nombre": "Grandagarður",
+     "lat": 64.153256,
+     "lng": -21.949485,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w749245325@0.1",
+     "nombre": "Tryggvagata",
+     "lat": 64.149282,
+     "lng": -21.941646,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w232223769@0.486",
+     "nombre": "Hörputorg",
+     "lat": 64.150172,
+     "lng": -21.932682,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w577776428@0.522",
+     "nombre": "Mánaleið",
+     "lat": 64.147453,
+     "lng": -21.922451,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q7929434",
+     "nombre": "Sjóminjasafnið í Reykjavík",
+     "lat": 64.1531,
+     "lng": -21.9493,
+     "distM": 19.6
+    },
+    {
+     "ref": "b:wd-Q3358410",
+     "nombre": "Museo de Arte de Reikiavik",
+     "lat": 64.149,
+     "lng": -21.9406,
+     "distM": 39.6
+    },
+    {
+     "ref": "b:wd-Q1783706",
+     "nombre": "Harpa",
+     "lat": 64.15028,
+     "lng": -21.9325,
+     "distM": 15
+    },
+    {
+     "ref": "osm:n295480918",
+     "nombre": "Sólfar",
+     "lat": 64.147607,
+     "lng": -21.922262,
+     "distM": 19.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Harpa es sala de conciertos y centro de congresos, y la sede de la Orquesta Sinfónica de Islandia",
+     "fuente": "wikivoyage:en:Reykjavík"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.03,
+    "puntos": 40,
+    "resumen": 12,
+    "minutos": 55,
+    "retroceso": 0,
+    "extremosM": 1461,
+    "anclas": [
+     {
+      "ref": "osm:w106200674@0.293",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w749245325@0.1",
+      "distM": 0.2,
+      "km": 0.756
+     },
+     {
+      "ref": "osm:w232223769@0.486",
+      "distM": 0.2,
+      "km": 1.363
+     },
+     {
+      "ref": "osm:w577776428@0.522",
+      "distM": 0.2,
+      "km": 2.03
+     }
+    ],
+    "sepMaxKm": 0.581,
+    "rodeo": 1.36,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q7929434",
+      "nombre": "Sjóminjasafnið í Reykjavík",
+      "distM": 19.6
+     },
+     {
+      "ref": "b:wd-Q3358410",
+      "nombre": "Museo de Arte de Reikiavik",
+      "distM": 39.6
+     },
+     {
+      "ref": "b:wd-Q1783706",
+      "nombre": "Harpa",
+      "distM": 15
+     },
+     {
+      "ref": "osm:n295480918",
+      "nombre": "Sólfar",
+      "distM": 19.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.014
+   },
+   "avisos": [
+    "rodeo: entre «Tryggvagata» y «Hörputorg» el recorrido mide 1,36 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "31d93b421bf568d6430d95993ce6c6e14d1566f427c37d32196f37233e810eea",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-21.949485,64.153256;-21.941646,64.149282;-21.932682,64.150172;-21.922451,64.147453?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:23:37.141Z",
+    "distanciaM": 2059.8
+   }
+  }
+ },
+ "descartados": {}
+}
