@@ -11,7 +11,7 @@ export const PASEOS = [
     km: 1.15,
     visit: 30,
     desc: "Entre la catedral y Luostarinmäki: el museo Sibelius, el museo Aboa Vetus Ars Nova junto al río Aura y el barrio que se salvó del gran incendio, hoy museo de oficios.",
-    tip: "En 1827 un incendio arrasó casi toda Turku; Luostarinmäki fue la única zona grande que se salvó.",
+    tip: "La catedral puede estar cerrada por obras. En 1827 un incendio arrasó casi toda Turku; Luostarinmäki fue la única zona grande que se salvó.",
     desde: "Catedral de Turku",
     hasta: "Luostarinmäki",
     fuentes: ["Wikivoyage"],

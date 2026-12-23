@@ -11,9 +11,10 @@ export default [
     anclas: ['osm:w519305162@0.484', 'osm:w4068505@0.243', 'osm:w978475953@0.516', 'osm:w24003420@0.023'],
     desde: 'Catedral de Turku', hasta: 'Luostarinmäki',
     desc: 'Entre la catedral y Luostarinmäki: el museo Sibelius, el museo Aboa Vetus Ars Nova junto al río Aura y el barrio que se salvó del gran incendio, hoy museo de oficios.',
-    tip: 'En 1827 un incendio arrasó casi toda Turku; Luostarinmäki fue la única zona grande que se salvó.',
+    tip: 'La catedral puede estar cerrada por obras. En 1827 un incendio arrasó casi toda Turku; Luostarinmäki fue la única zona grande que se salvó.',
     nombra: ['b:wd-Q1187606', 'b:wd-Q4306382', 'b:wd-Q3022430', 'b:wd-Q1979979'],
     hechos: [
+      { dato: 'La catedral de Turku está cerrada por restauración desde febrero de 2026 hasta el Adviento de 2028', fuente: 'wikivoyage:en:Turku' },
       { dato: 'En 1827 un incendio destruyó casi toda Turku; Luostarinmäki fue la única parte grande de la ciudad que se salvó', fuente: 'wikivoyage:en:Turku' },
     ],
     refs: ['Wikivoyage'],

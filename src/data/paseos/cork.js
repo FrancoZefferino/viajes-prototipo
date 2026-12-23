@@ -25,7 +25,7 @@ export const PASEOS = [
     km: 1.13,
     visit: 30,
     desc: "Entre Paul Street y la catedral de Santa María y Santa Ana: la galería Crawford, el cruce del río Lee y el barrio de Shandon, con la iglesia de las campanas.",
-    tip: "La torre del reloj de Santa Ana guarda las campanas de Shandon.",
+    tip: "La galería Crawford puede estar cerrada por obras. La torre del reloj de Santa Ana guarda las campanas de Shandon.",
     desde: "Paul Street",
     hasta: "Catedral de Santa María y Santa Ana",
     fuentes: ["Wikivoyage"],
