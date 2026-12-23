@@ -11,7 +11,7 @@ export const PASEOS = [
     km: 1.8,
     visit: 45,
     desc: "Entre Curtea Veche y el Ateneo Rumano, la gran sala de conciertos: las calles de Lipscani, la iglesia Stavropoleos y la Calea Victoriei.",
-    tip: "El barrio viejo es parte del corazón histórico que Ceaușescu no llegó a demoler.",
+    tip: "El museo de Curtea Veche puede estar cerrado por obras. El barrio viejo es parte del corazón histórico que Ceaușescu no llegó a demoler.",
     desde: "Curtea Veche",
     hasta: "Ateneo Rumano",
     fuentes: ["Wikivoyage"],

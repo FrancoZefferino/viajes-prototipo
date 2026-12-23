@@ -11,9 +11,10 @@ export default [
     anclas: ['osm:w23486373@0.668', 'osm:w23489644@0.093', 'osm:w50584793@0.682', 'osm:w1561134312@0.625'],
     desde: 'Curtea Veche', hasta: 'Ateneo Rumano',
     desc: 'Entre Curtea Veche y el Ateneo Rumano, la gran sala de conciertos: las calles de Lipscani, la iglesia Stavropoleos y la Calea Victoriei.',
-    tip: 'El barrio viejo es parte del corazón histórico que Ceaușescu no llegó a demoler.',
+    tip: 'El museo de Curtea Veche puede estar cerrado por obras. El barrio viejo es parte del corazón histórico que Ceaușescu no llegó a demoler.',
     nombra: ['b:wd-Q1855757', 'osm:w23489644@0.093', 'b:wd-Q755457'],
     hechos: [
+      { dato: 'El museo de Curtea Veche figura cerrado por renovación desde septiembre de 2018', fuente: 'wikivoyage:en:Bucharest' },
       { dato: 'El casco antiguo de Bucarest es una parte del centro histórico que Nicolae Ceaușescu no demolió', fuente: 'wikivoyage:en:Bucharest' },
     ],
     refs: ['Wikivoyage'],
