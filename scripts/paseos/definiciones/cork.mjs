@@ -11,9 +11,10 @@ export default [
     anclas: ['osm:w965387277@1', 'osm:w32787094@0.3', 'osm:w73552050@0.029', 'osm:w20645302@0.551', 'osm:w958532605@0.662', 'osm:w81157532@0.051', 'osm:w22634594@0.758'],
     desde: 'Galería Crawford', hasta: 'Catedral de San Finbar',
     desc: 'Entre la galería de arte Crawford y la catedral de San Finbar: el Mercado Inglés, la Grand Parade, el parque Bishop Lucey y el fuerte de Isabel, al sur del río.',
-    tip: 'La Grand Parade se asienta sobre antiguos brazos del río Lee que se fueron rellenando.',
+    tip: 'La galería Crawford puede estar cerrada por obras. La Grand Parade se asienta sobre antiguos brazos del río Lee que se fueron rellenando.',
     nombra: ['b:wd-Q5182821', 'b:wd-Q3054294', 'osm:w73552050@0.029', 'b:wd-osmw22329196', 'b:wd-osmw54598301', 'b:wd-Q2339141'],
     hechos: [
+      { dato: 'La galería Crawford está cerrada por obras de reconstrucción hasta mediados de 2028', fuente: 'wikivoyage:en:Cork' },
       { dato: 'La Cork medieval estaba amurallada y muy poblada: varios canales del río se rellenaron y son la base de St Patrick\'s Street, South Mall y la Grand Parade', fuente: 'wikivoyage:en:Cork' },
     ],
     refs: ['Wikivoyage'],

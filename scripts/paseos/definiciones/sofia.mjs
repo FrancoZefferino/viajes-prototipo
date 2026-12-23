@@ -27,10 +27,10 @@ export default [
     anclas: ['osm:w1239220394@0', 'osm:w247666169@0.5', 'osm:w755589517@1', 'osm:w255117119@0'],
     desde: 'Plaza Sveta Nedelya', hasta: 'Cerca del Palacio de Cultura',
     desc: 'Entre la plaza Sveta Nedelya y las cercanías del Palacio Nacional de Cultura, por el bulevar Vitosha, la principal calle comercial del centro, con un tramo peatonal muy elegido para caminar.',
-    tip: 'Mirando hacia el sur se ve el monte Vitosha, que le da nombre al bulevar.',
+    tip: 'El monte Vitosha, que comparte nombre con el bulevar, se levanta justo al sur de la ciudad.',
     nombra: ['b:wd-Q520753'],
     hechos: [
-      { dato: 'Desde el centro se ve el monte Vitosha, muy cerca de la ciudad', fuente: 'wikivoyage:en:Sofia' },
+      { dato: 'El monte Vitosha, muy popular entre los habitantes, se levanta justo al sur de la capital', fuente: 'wikivoyage:en:Sofia' },
       { dato: 'El bulevar Vitosha es la principal calle comercial del centro y su parte peatonal es un lugar muy elegido para caminar', fuente: 'wikivoyage:en:Sofia' },
     ],
     refs: ['Wikivoyage'],

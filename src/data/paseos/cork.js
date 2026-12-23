@@ -11,7 +11,7 @@ export const PASEOS = [
     km: 1.42,
     visit: 35,
     desc: "Entre la galería de arte Crawford y la catedral de San Finbar: el Mercado Inglés, la Grand Parade, el parque Bishop Lucey y el fuerte de Isabel, al sur del río.",
-    tip: "La Grand Parade se asienta sobre antiguos brazos del río Lee que se fueron rellenando.",
+    tip: "La galería Crawford puede estar cerrada por obras. La Grand Parade se asienta sobre antiguos brazos del río Lee que se fueron rellenando.",
     desde: "Galería Crawford",
     hasta: "Catedral de San Finbar",
     fuentes: ["Wikivoyage"],

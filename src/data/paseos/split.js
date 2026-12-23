@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Diocletian's_Palace",
     km: 1.07,
     visit: 30,
-    desc: "Entre la Puerta de Oro y las escaleras que suben a Marjan: el Peristilo, la catedral de San Duje, la costanera y la plaza de la República.",
+    desc: "Entre la Puerta de Oro y las escaleras de Marjan: el Peristilo, la catedral de San Duje, la costanera y la plaza de la República.",
     tip: "La catedral se levantó como mausoleo del emperador Diocleciano, hacia el año 305: es una mezcla muy bella de templo romano e iglesia.",
     desde: "Puerta de Oro",
     hasta: "Subida a Marjan",

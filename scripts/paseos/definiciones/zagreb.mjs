@@ -15,7 +15,7 @@ export default [
     nombra: ['osm:w35031166@0.283', 'b:wd-Q3509156', 'b:wd-Q7810662', 'b:wd-Q603560', 'b:wd-Q1637186', 'b:wd-Q2986837', 'osm:w45325942@0.563'],
     hechos: [
       { dato: 'La Puerta de Piedra (Kamenita vrata) es un santuario de la Virgen donde se encienden velas, y se pide guardar silencio al pasar', fuente: 'wikivoyage:en:Zagreb' },
-      { dato: 'La iglesia de San Marcos, construida en 1499, es conocida por el tejado de tejas de colores con los escudos de Croacia y de Zagreb', fuente: 'wikivoyage:en:Zagreb' },
+      { dato: 'La iglesia de San Marcos es conocida por el tejado de tejas de colores con los escudos de Croacia y de Zagreb', fuente: 'wikivoyage:en:Zagreb' },
     ],
     refs: ['Wikivoyage'],
   },

@@ -7,7 +7,7 @@ export const PASEOS = [
   {
     id: "w-velikotarnovo-samovodska-charshiya-plaza-tsar-asen",
     name: "Veliko Tarnovo: de la Samovodska Charshiya a la plaza Tsar Asen",
-    wiki: "Tsarevets_(fortress)",
+    wiki: "Veliko_Tarnovo",
     km: 1.12,
     visit: 40,
     desc: "Entre la Samovodska Charshiya, la calle empedrada de los artesanos, y la plaza Tsar Asen I, por el casco antiguo que se arma sobre las curvas del río Yantra.",

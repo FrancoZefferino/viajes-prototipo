@@ -7,7 +7,7 @@ export default [
   {
     id: 'w-velikotarnovo-samovodska-charshiya-plaza-tsar-asen',
     nombre: 'Veliko Tarnovo: de la Samovodska Charshiya a la plaza Tsar Asen',
-    wiki: 'Tsarevets (fortress)',
+    wiki: 'Veliko Tarnovo',
     anclas: ['osm:w157764321@0.1', 'osm:w157764321@0.9', 'osm:w1530610049@0.2', 'osm:w186968386@0.5', 'osm:w288796901@0.5', 'osm:w255330762@0.5'],
     desde: 'Samovodska Charshiya', hasta: 'Plaza Tsar Asen I',
     desc: 'Entre la Samovodska Charshiya, la calle empedrada de los artesanos, y la plaza Tsar Asen I, por el casco antiguo que se arma sobre las curvas del río Yantra.',

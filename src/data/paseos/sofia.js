@@ -25,7 +25,7 @@ export const PASEOS = [
     km: 1.23,
     visit: 30,
     desc: "Entre la plaza Sveta Nedelya y las cercanías del Palacio Nacional de Cultura, por el bulevar Vitosha, la principal calle comercial del centro, con un tramo peatonal muy elegido para caminar.",
-    tip: "Mirando hacia el sur se ve el monte Vitosha, que le da nombre al bulevar.",
+    tip: "El monte Vitosha, que comparte nombre con el bulevar, se levanta justo al sur de la ciudad.",
     desde: "Plaza Sveta Nedelya",
     hasta: "Cerca del Palacio de Cultura",
     fuentes: ["Wikivoyage"],

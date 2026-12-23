@@ -11,7 +11,7 @@ export const PASEOS = [
     km: 1.74,
     visit: 50,
     desc: "Entre la columnata del parque Dvořákovy sady y los baños imperiales: las columnatas del Molino, del Mercado y del Vřídlo, la iglesia de Santa María Magdalena y el Grandhotel Pupp.",
-    tip: "La columnata del Molino, un punto de reunión de toda la vida, resguarda varias de las fuentes termales de la ciudad.",
+    tip: "La columnata del Molino, un punto de reunión muy popular, resguarda varias de las fuentes termales de la ciudad.",
     desde: "Columnata del parque",
     hasta: "Baños Imperiales",
     fuentes: ["Wikivoyage"],
