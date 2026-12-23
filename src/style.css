@@ -684,7 +684,7 @@ input.err, select.err { border-color: var(--danger) !important; box-shadow: 0 0 
 /* =====================================================================
    v24 — sistema visual nuevo
    Verde azulado = acciones (avanzar, también hacia el armado inteligente) · colores de los días = mapa
-   Violeta (v58.48): SOLO el botón «Generar itinerario» (.btn.magic) y la estrellita del título del planificador (h2 .ic.ai). Lo cuida tests/browser/t65.py.
+   Violeta (v58.48): SOLO el botón «Generar itinerario» (.btn.magic) y la estrellita del título del planificador (h2 .ic.ai). Lo cuida tests/browser/t65.py, que compara contra una lista de violetas conocidos: un violeta nuevo escrito a mano (fuera de --magic) hay que sumarlo a esa lista.
    Tipografía: Plus Jakarta Sans. Íconos: Lucide. Tarjetas con bordes casi invisibles y sombras suaves.
    ===================================================================== */
 b, strong { font-weight: 600; }
