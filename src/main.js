@@ -303,6 +303,7 @@ $('#app').innerHTML = `
 
 /* ---------------- render ---------------- */
 function refresh({ fit = false } = {}) {
+  if (S.onlyTrip && !cityHasStops()) { S.onlyTrip = false; save(); }   // una ciudad todavía vacía se ve entera, y sigue así al sumar el primer lugar
   computePlans();
   renderBadges(); renderPanel(); renderOverlay();
   renderMap({ plans: mapPlans(), fit });
@@ -358,7 +359,7 @@ function renderFilters() {
     <button class="fbtn ${UI.filtersOpen ? 'open' : ''}" onclick="App.filterMenu()" aria-expanded="${UI.filtersOpen}">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
       Filtros <small>${on}/${FILTERS.length}</small><i>${UI.filtersOpen ? ic('chevron-up', 14) : ic('chevron-down', 14)}</i></button>
-    ${!noTrip() && cityHasStops() ? `<button class="fbtn onlybtn" onclick="App.onlyTrip()">${ic(S.onlyTrip ? 'eye' : 'eye-off', 18)}<span>${S.onlyTrip ? 'Ver otros lugares' : 'Solo mi viaje'}</span></button>` : ''}
+    ${!noTrip() && !UI.walkFrom && cityHasStops() ? `<button class="fbtn onlybtn" onclick="App.onlyTrip()">${ic(S.onlyTrip ? 'eye' : 'eye-off', 18)}<span>${S.onlyTrip ? 'Ver otros lugares' : 'Solo mi viaje'}</span></button>` : ''}
     ${UI.filtersOpen ? `<div class="fmenu">
       <div class="fall"><button class="link" onclick="App.filterAll(true)">Marcar todos</button><button class="link" onclick="App.filterAll(false)">Desmarcar todos</button></div>
       ${FILTERS.map(f => `<label class="frow"><input type="checkbox" ${S.filters[f.key] ? 'checked' : ''} onchange="App.filter('${f.key}')">
@@ -405,7 +406,7 @@ function renderLegend() {
 }
 let pickingWalk = false;
 function renderBanner() {
-  if (pickingWalk !== !!UI.walkFrom) { pickingWalk = !!UI.walkFrom; if (S.onlyTrip) renderMap({ plans: mapPlans() }); }   // «Solo mi viaje» se suspende mientras se elige el destino de un paseo propio
+  if (pickingWalk !== !!UI.walkFrom) { pickingWalk = !!UI.walkFrom; renderFilters(); if (S.onlyTrip) renderMap({ plans: mapPlans() }); }   // «Solo mi viaje» se suspende mientras se elige el destino de un paseo propio
   let h = '';
   if (UI.pickHotel) h = `<div class="banner">${ic('bed-double')} <b>${isMobile() ? 'Tocá en el mapa' : 'Hacé clic en el mapa'}</b> donde está tu alojamiento <button class="btn sm line" onclick="App.cancelModes()">Cancelar</button></div>`;
   else if (UI.pickPlace) h = `<div class="banner">${ic('map-pin')} <b>${isMobile() ? 'Tocá en el mapa' : 'Hacé clic en el mapa'}</b> donde está el lugar <button class="btn sm line" onclick="App.cancelModes()">Cancelar</button></div>`;
@@ -472,7 +473,7 @@ function renderExploreList() {
     const off = !S.filters[cat] && cat !== 'restaurante';   // los restaurantes siempre en la lista, con su interruptor del mapa; los lugares propios, siempre
     const list = ITEMS.filter(it => it.cat === cat && (!off || it.mine) && (!q || norm(it.name).includes(q)) && passX(it, UI.xf, FS));
     if (!list.length) continue;
-    const sw = cat === 'restaurante' ? `<label class="switch" title="Mostrar en el mapa"><input type="checkbox" ${S.filters.restaurante ? 'checked' : ''} onchange="App.filter('restaurante')"><span></span><em>Ver en el mapa</em></label>` : '';
+    const sw = cat === 'restaurante' ? `<label class="switch" title="Mostrar en el mapa"><input type="checkbox" ${S.filters.restaurante && !S.onlyTrip ? 'checked' : ''} onchange="App.filterShow('restaurante')"><span></span><em>Ver en el mapa</em></label>` : '';
     html += `<div class="group"><div class="ghead"><span class="dot" style="background:${c.color}"></span>${c.icon} ${c.plural} <small>${list.length}</small>${sw}</div>
       ${list.map(it => placeRow(it, it.cat === 'excursion' ? `Día completo · ${esc(it.access.label)}` : `${fmtDur(it.visit)}${it.ticket ? ' · con entrada' : ''}`)).join('')}</div>`;
   }
@@ -500,7 +501,7 @@ function renderWalks() {
     <p>Activá «Ver en el mapa» para explorar los paseos a pie disponibles. Elegí tu favorito y asignale un día para sumarlo a tu itinerario.</p></div>`;
   for (const [key, title, hint, list] of groups) {
     html += `<div class="group"><div class="ghead"><span class="dot" style="background:${CATS.paseo.color}"></span>${ic('footprints')} ${title} <small>${hint} · ${list.length}</small>
-      <label class="switch" title="Mostrar en el mapa"><input type="checkbox" ${S.filters[key] ? 'checked' : ''} onchange="App.filter('${key}')"><span></span><em>Ver en el mapa</em></label></div>
+      <label class="switch" title="Mostrar en el mapa"><input type="checkbox" ${S.filters[key] && !S.onlyTrip ? 'checked' : ''} onchange="App.filterShow('${key}')"><span></span><em>Ver en el mapa</em></label></div>
       ${list.map(it => placeRow(it, `${km(it.km)} · ${fmtDur(it.visit)} caminando`)).join('')}</div>`;
   }
   html += mias;
@@ -3318,6 +3319,7 @@ function syncRows() {
 }
 // Cambió un filtro de la lista (favoritos, gratis, duración…): la lista y el mapa lo siguen
 function afterXChange() {
+  if (S.onlyTrip && anyX(UI.xf)) { S.onlyTrip = false; save(); renderFilters(); requestRoutesForView(); }   // elegir Favoritos, Gratis… es pedir ver esos lugares
   const sel = UI.sel && BY_ID[UI.sel];
   if (sel && !sel.path && !daysOf(sel.id).length && !passX(sel, UI.xf, favSet())) UI.sel = null;
   if (UI.tab === 'map' && UI.exTab !== 'walks') { if (UI.near) renderNear(); else renderExploreList(); }
@@ -3649,6 +3651,7 @@ window.App = {
     S.filters[k] = !S.filters[k]; if (S.filters[k]) S.onlyTrip = false;   // prender un filtro es pedir ver esos lugares
     afterFilterChange();
   },
+  filterShow(k) { if (S.onlyTrip) S.filters[k] = false; App.filter(k); },   // «Ver en el mapa» (Explorar): con «Solo mi viaje» figura apagado y tocarlo lo prende
   filterAll(on) { for (const f of FILTERS) S.filters[f.key] = on; if (on) S.onlyTrip = false; afterFilterChange(); },
   onlyTrip() {   // Mapa: «Solo mi viaje» ↔ «Ver otros lugares»
     S.onlyTrip = !S.onlyTrip;

@@ -793,7 +793,7 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
 .fbtn i { display: inline-flex; }
 .onlybtn { white-space: nowrap; }
 .onlybtn .ic { flex: none; color: var(--accent); }
-@media (min-width: 901px) { .ov-tl { max-width: calc(100% - 340px); } }   /* a la derecha va el selector de días: si no entran los dos botones, el segundo baja */
+@media (min-width: 901px) { .ov-tl { max-width: calc(52% - 32px); } }   /* a la derecha va el selector de días: si no entran los dos botones, el segundo baja */
 .fmenu { border-radius: var(--r-lg); box-shadow: var(--sh-modal); padding: 8px; }
 .frow { border-radius: 12px; }
 .frow .fl { display: flex; align-items: center; gap: 6px; }

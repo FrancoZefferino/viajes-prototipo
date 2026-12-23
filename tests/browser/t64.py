@@ -1,3 +1,4 @@
+# tiempo-maximo: 900
 # v58.47 · Mapa: «Solo mi viaje» / «Ver otros lugares» (pedido de Franco, 23/12/2026, con captura) y sin «Tus entradas» entre los botones de abajo del mapa.
 import sys; sys.path.insert(0, '/tmp/h8')
 from h import *
@@ -71,6 +72,57 @@ with sync_playwright() as p:
         chk(not errs, 'casos: sin errores', errs)
         pg.context.close()
 
+    @sec('paseo propio')
+    def _():
+        pg, errs = mk(b, 390)
+        setup(pg, 'roma', '2027-01-19', '2027-01-21', ASG, extra={'onlyTrip': True}); mapa(pg)
+        pg.evaluate("App.walkFrom('r-coliseo')"); pg.wait_for_timeout(500)
+        chk(boton(pg) is None, 'paseo propio: mientras se elige el destino no hay botón', boton(pg))
+        pg.evaluate("[...document.querySelectorAll('#map .mk.idle')].find(e => e.title.includes('Trevi')).click()"); pg.wait_for_timeout(500)
+        chk(pg.evaluate("document.querySelector('#modal').classList.contains('open')"), 'paseo propio: tocar un lugar que no está en el viaje abre el paseo nuevo')
+        pg.evaluate("App.close()"); pg.wait_for_timeout(500); mapa(pg)
+        chk(grises(pg) == 0 and boton(pg) == 'Ver otros lugares', 'paseo propio: al terminar vuelve a quedar solo el viaje', (grises(pg), boton(pg)))
+        chk(not errs, 'paseo propio: sin errores', errs)
+        pg.context.close()
+    @sec('Explorar')
+    def _():
+        pg, errs = mk(b, 1280, 800, False)
+        setup(pg, 'roma', '2027-01-19', '2027-01-21', ASG); mapa(pg)
+        pg.evaluate("[...document.querySelectorAll('#map .mk.idle')].find(e => e.title.includes('Trevi')).click()"); pg.wait_for_timeout(500); pg.evaluate("App.close()"); pg.wait_for_timeout(400)
+        chk(pg.locator('#map .mk.idle.sel').count() == 1, 'Explorar: (control) quedó marcado un lugar que no está en el viaje')
+        tocar(pg)
+        chk(grises(pg) == 0, 'Explorar: «Solo mi viaje» también esconde el que estaba marcado', grises(pg))
+        tocar(pg); pg.evaluate("App.filter('restaurante')"); tocar(pg)
+        SW = '#pbody .switch input[onchange*=restaurante]'
+        chk(not pg.is_checked(SW), 'Explorar: con «Solo mi viaje», «Ver en el mapa» de restaurantes figura apagado (en el mapa no se ven)')
+        pg.click('#pbody .switch:has(input[onchange*=restaurante])'); pg.wait_for_timeout(400)
+        chk(pg.is_checked(SW) and grises(pg) > 5 and boton(pg) == 'Solo mi viaje', 'Explorar: …y con un solo toque se prende y aparecen', (grises(pg), boton(pg)))
+        tocar(pg); pg.evaluate("App.xf('free')"); pg.wait_for_timeout(400)
+        chk(grises(pg) > 0 and boton(pg) == 'Solo mi viaje', 'Explorar: tocar «Gratis» también trae los lugares al mapa', (grises(pg), boton(pg)))
+        tocar(pg); pg.evaluate("App.xf('free')"); pg.wait_for_timeout(400)
+        chk(grises(pg) == 0, 'Explorar: sacar «Gratis» no cambia la vista', grises(pg))
+        chk(not errs, 'Explorar: sin errores', errs)
+        pg.context.close()
+    @sec('varias ciudades')
+    def _():
+        pg, errs = mk(b, 390)
+        legs = [{'id': 'L', 'city': 'roma', 'start': '2027-01-19', 'end': '2027-01-20', 'hotel': None}, {'id': 'M', 'city': 'santiago', 'start': '2027-01-21', 'end': '2027-01-22', 'hotel': None}]
+        setup(pg, 'roma', assign=ASG, extra={'onlyTrip': True, 'trip': {'city': 'roma', 'legs': legs}}); mapa(pg)
+        chk(grises(pg) == 0, 'varias ciudades: en Roma, solo el viaje')
+        pg.evaluate("App.showCity('santiago')"); pg.wait_for_timeout(1500)
+        chk(grises(pg) > 5 and boton(pg) is None, 'varias ciudades: Santiago todavía vacía se ve entera y sin botón', (grises(pg), boton(pg)))
+        chk(guardado(pg) is not True, 'varias ciudades: …y queda en «ver todo»: al sumar el primer lugar no se esconden los demás de golpe', guardado(pg))
+        chk(not errs, 'varias ciudades: sin errores', errs)
+        pg.context.close()
+        for W in (910, 1000, 1130, 1145, 1200, 1280):
+            pg, errs = mk(b, W, 800, False)
+            setup(pg, 'santiago', extra={'trip': {'city': 'santiago', 'legs': [dict(legs[1], start='2027-01-19', end='2027-01-20'), dict(legs[0], start='2027-01-21', end='2027-01-22')]}}); mapa(pg)
+            ID = pg.evaluate("document.querySelector('.li[data-id]').dataset.id")
+            pg.evaluate("i => { const s = JSON.parse(localStorage.getItem('viajes-v4')); s.assign = [{uid: 'z', id: i, day: 0}]; s.onlyTrip = true; localStorage.setItem('viajes-v4', JSON.stringify(s)); }", ID)
+            pg.reload(); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(1300); mapa(pg)
+            g = pg.evaluate("['.onlybtn', '#daybar .dpick'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; })")
+            chk(g[0][2] <= g[1][0] or g[0][1] >= g[1][3], f'{W}: con un nombre de ciudad largo, el botón no pisa el selector de días', g)
+            pg.context.close()
     @sec('sin lugares')
     def _():
         pg, errs = mk(b, 390)
