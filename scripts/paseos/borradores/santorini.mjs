@@ -11,7 +11,7 @@ export default [
     anclas: ['osm:w50823315@0.411', 'osm:w24409066@0.516', 'osm:w183761296@0.535', 'osm:w42276551@0.302'],
     desde: 'Catedral de la Candelaria', hasta: 'Imerovigli',
     desc: 'Entre la catedral de Fira e Imerovigli, por el sendero que sigue la cresta de la caldera: las Tres Campanas, Firostefani y las vistas sobre el volcán.',
-    tip: 'El sendero de Fira a Oia sigue la cresta del cráter, con vistas de la caldera a lo largo del camino; este tramo llega hasta Imerovigli.',
+    tip: 'El sendero de Fira a Oia sigue la cresta del cráter, con vistas de la caldera a lo largo del camino; este paseo cubre la parte entre Fira e Imerovigli.',
     nombra: ['b:wd-Q27964450', 'b:wd-Q55635801', 'osm:w42276551@0.302'],
     hechos: [
       { dato: 'El sendero de Fira a Oia sigue la cresta del cráter y ofrece vistas espectaculares de la caldera', fuente: 'wikivoyage:en:Santorini' },
