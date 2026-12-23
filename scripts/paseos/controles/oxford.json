@@ -1,0 +1,388 @@
+{
+ "ciudad": "oxford",
+ "paseos": {
+  "w-oxford-ashmolean-radcliffe-high-street": {
+   "anclas": [
+    {
+     "ref": "osm:w132734580@0.772",
+     "nombre": "Beaumont Street",
+     "lat": 51.755196,
+     "lng": -1.259555,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w22763502@0.267",
+     "nombre": "Broad Street",
+     "lat": 51.754599,
+     "lng": -1.255199,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w895264517@0.01",
+     "nombre": "Catte Street",
+     "lat": 51.754464,
+     "lng": -1.254051,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w1675893@0.488",
+     "nombre": "Radcliffe Square",
+     "lat": 51.753354,
+     "lng": -1.254318,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w1160879673@0.346",
+     "nombre": "High Street",
+     "lat": 51.752651,
+     "lng": -1.253052,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w2987960@0.325",
+     "nombre": "High Street",
+     "lat": 51.752256,
+     "lng": -1.248333,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w39380970@0.177",
+     "nombre": "High Street",
+     "lat": 51.75115,
+     "lng": -1.246131,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q636400",
+     "nombre": "Museo Ashmolean",
+     "lat": 51.75556,
+     "lng": -1.26056,
+     "distM": 80.2
+    },
+    {
+     "ref": "b:wd-Q11125244",
+     "nombre": "Martyrs' Memorial",
+     "lat": 51.7551,
+     "lng": -1.25901,
+     "distM": 4.1
+    },
+    {
+     "ref": "b:wd-Q83874",
+     "nombre": "Teatro Sheldonian",
+     "lat": 51.7543,
+     "lng": -1.25502,
+     "distM": 34.4
+    },
+    {
+     "ref": "b:wd-Q3407626",
+     "nombre": "Bridge of Sighs",
+     "lat": 51.75448,
+     "lng": -1.25374,
+     "distM": 21.4
+    },
+    {
+     "ref": "wd:Q1602700",
+     "nombre": "Cámara Radcliffe",
+     "lat": 51.7534,
+     "lng": -1.2539,
+     "distM": 29.2
+    },
+    {
+     "ref": "b:wd-Q581986",
+     "nombre": "Iglesia de Santa María la Virgen",
+     "lat": 51.7528,
+     "lng": -1.25374,
+     "distM": 25
+    },
+    {
+     "ref": "b:wd-Q5573206",
+     "nombre": "Magdalen Bridge",
+     "lat": 51.751,
+     "lng": -1.246,
+     "distM": 18.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La torre de la iglesia de Santa María la Virgen ofrece algunas de las mejores vistas de Oxford",
+     "fuente": "wikivoyage:en:Oxford"
+    },
+    {
+     "dato": "El Teatro Sheldonian fue el primer gran encargo de arquitectura de Christopher Wren",
+     "fuente": "wikivoyage:en:Oxford"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.381,
+    "puntos": 35,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 1027,
+    "anclas": [
+     {
+      "ref": "osm:w132734580@0.772",
+      "distM": 0.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:w22763502@0.267",
+      "distM": 0.3,
+      "km": 0.398
+     },
+     {
+      "ref": "osm:w895264517@0.01",
+      "distM": 0.6,
+      "km": 0.512
+     },
+     {
+      "ref": "osm:w1675893@0.488",
+      "distM": 0,
+      "km": 0.67
+     },
+     {
+      "ref": "osm:w1160879673@0.346",
+      "distM": 0.3,
+      "km": 0.827
+     },
+     {
+      "ref": "osm:w2987960@0.325",
+      "distM": 0.5,
+      "km": 1.17
+     },
+     {
+      "ref": "osm:w39380970@0.177",
+      "distM": 0,
+      "km": 1.381
+     }
+    ],
+    "sepMaxKm": 0.328,
+    "rodeo": 1.294,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q636400",
+      "nombre": "Museo Ashmolean",
+      "distM": 80.2
+     },
+     {
+      "ref": "b:wd-Q11125244",
+      "nombre": "Martyrs' Memorial",
+      "distM": 4.1
+     },
+     {
+      "ref": "b:wd-Q83874",
+      "nombre": "Teatro Sheldonian",
+      "distM": 34.4
+     },
+     {
+      "ref": "b:wd-Q3407626",
+      "nombre": "Bridge of Sighs",
+      "distM": 21.4
+     },
+     {
+      "ref": "wd:Q1602700",
+      "nombre": "Cámara Radcliffe",
+      "distM": 29.2
+     },
+     {
+      "ref": "b:wd-Q581986",
+      "nombre": "Iglesia de Santa María la Virgen",
+      "distM": 25
+     },
+     {
+      "ref": "b:wd-Q5573206",
+      "nombre": "Magdalen Bridge",
+      "distM": 18.9
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "e5d0b830c806106b1c4b48ce706bb87f546f10ddf0f14a34d494ac5c88a12e90",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-1.259555,51.755196;-1.255199,51.754599;-1.254051,51.754464;-1.254318,51.753354;-1.253052,51.752651;-1.248333,51.752256;-1.246131,51.75115?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:41:42.353Z",
+    "distanciaM": 1393.2
+   }
+  },
+  "w-oxford-castillo-christ-church-botanico": {
+   "anclas": [
+    {
+     "ref": "osm:w3083139@0.173",
+     "nombre": "New Road",
+     "lat": 51.752092,
+     "lng": -1.261705,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w141323831@0.01",
+     "nombre": "Cornmarket Street",
+     "lat": 51.752012,
+     "lng": -1.257758,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w246717612@0.188",
+     "nombre": "St Aldate's",
+     "lat": 51.750003,
+     "lng": -1.256813,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w958210082@0",
+     "nombre": "Broad Walk",
+     "lat": 51.749112,
+     "lng": -1.255266,
+     "distM": 1.8
+    },
+    {
+     "ref": "osm:w24449151@0.849",
+     "nombre": "Broad Walk",
+     "lat": 51.749229,
+     "lng": -1.250018,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w2987976@1",
+     "nombre": "Rose Lane",
+     "lat": 51.750857,
+     "lng": -1.248937,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2600886",
+     "nombre": "Castillo de Oxford",
+     "lat": 51.7518,
+     "lng": -1.26248,
+     "distM": 62
+    },
+    {
+     "ref": "osm:w141323831@0.01",
+     "nombre": "Cornmarket Street",
+     "lat": 51.752012,
+     "lng": -1.257758,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q7817860",
+     "nombre": "Tom Tower",
+     "lat": 51.75,
+     "lng": -1.25667,
+     "distM": 9.8
+    },
+    {
+     "ref": "osm:w958210082@0.5",
+     "nombre": "Broad Walk",
+     "lat": 51.749112,
+     "lng": -1.255234,
+     "distM": 1.7
+    },
+    {
+     "ref": "b:wd-Q2115661",
+     "nombre": "Jardín Botánico de la Universidad de Oxford",
+     "lat": 51.75056,
+     "lng": -1.24833,
+     "distM": 44
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Christ Church está asociado con Lewis Carroll y allí se filmó la primera película de Harry Potter",
+     "fuente": "wikivoyage:en:Oxford"
+    },
+    {
+     "dato": "El Jardín Botánico de la Universidad de Oxford es el más antiguo de Gran Bretaña",
+     "fuente": "wikivoyage:en:Oxford"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.363,
+    "puntos": 18,
+    "resumen": 9,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 890,
+    "anclas": [
+     {
+      "ref": "osm:w3083139@0.173",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w141323831@0.01",
+      "distM": 0.4,
+      "km": 0.302
+     },
+     {
+      "ref": "osm:w246717612@0.188",
+      "distM": 0,
+      "km": 0.541
+     },
+     {
+      "ref": "osm:w958210082@0",
+      "distM": 1.8,
+      "km": 0.75
+     },
+     {
+      "ref": "osm:w24449151@0.849",
+      "distM": 0.2,
+      "km": 1.112
+     },
+     {
+      "ref": "osm:w2987976@1",
+      "distM": 0.3,
+      "km": 1.362
+     }
+    ],
+    "sepMaxKm": 0.362,
+    "rodeo": 1.397,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2600886",
+      "nombre": "Castillo de Oxford",
+      "distM": 62
+     },
+     {
+      "ref": "osm:w141323831@0.01",
+      "nombre": "Cornmarket Street",
+      "distM": 0.4
+     },
+     {
+      "ref": "b:wd-Q7817860",
+      "nombre": "Tom Tower",
+      "distM": 9.8
+     },
+     {
+      "ref": "osm:w958210082@0.5",
+      "nombre": "Broad Walk",
+      "distM": 1.7
+     },
+     {
+      "ref": "b:wd-Q2115661",
+      "nombre": "Jardín Botánico de la Universidad de Oxford",
+      "distM": 44
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.008
+   },
+   "avisos": [
+    "rodeo: entre «St Aldate's» y «Broad Walk» el recorrido mide 1,40 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "15653f27d862120b19d2d7ca9b4ccb760b5782d4c01a045c757ace52f52e7405",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-1.261705,51.752092;-1.257758,51.752012;-1.256813,51.750003;-1.255266,51.749112;-1.250018,51.749229;-1.248937,51.750857?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:41:43.586Z",
+    "distanciaM": 1372.9
+   }
+  }
+ },
+ "descartados": {}
+}

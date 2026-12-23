@@ -1,0 +1,285 @@
+{
+ "ciudad": "inverness",
+ "paseos": {
+  "w-inverness-castillo-old-high-catedral": {
+   "anclas": [
+    {
+     "ref": "osm:w34835726@0.357",
+     "nombre": "Castle Street",
+     "lat": 57.476165,
+     "lng": -4.22463,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w25858746@0.492",
+     "nombre": "Castle Wynd",
+     "lat": 57.477262,
+     "lng": -4.2252,
+     "distM": 1.5
+    },
+    {
+     "ref": "osm:w25842687@0.43",
+     "nombre": "Drummond Street",
+     "lat": 57.478525,
+     "lng": -4.22512,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w4418165@0.203",
+     "nombre": "Church Street",
+     "lat": 57.480247,
+     "lng": -4.228383,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w4399448@0.874",
+     "nombre": "Ardross Street",
+     "lat": 57.474881,
+     "lng": -4.229338,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q6060213",
+     "nombre": "Inverness Castle",
+     "lat": 57.47631,
+     "lng": -4.2255,
+     "distM": 54.3
+    },
+    {
+     "ref": "b:wd-Q64995925",
+     "nombre": "Inverness Town House",
+     "lat": 57.4773,
+     "lng": -4.225,
+     "distM": 14.2
+    },
+    {
+     "ref": "osm:w25842687@0.43",
+     "nombre": "Drummond Street",
+     "lat": 57.478525,
+     "lng": -4.22512,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-Q7084210",
+     "nombre": "Old High St Stephen's",
+     "lat": 57.48014,
+     "lng": -4.2288,
+     "distM": 27.9
+    },
+    {
+     "ref": "b:wd-Q2399661",
+     "nombre": "Inverness Cathedral",
+     "lat": 57.47444,
+     "lng": -4.22917,
+     "distM": 49.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La iglesia Old High es la más antigua de Inverness y es mayormente del siglo XVIII",
+     "fuente": "wikivoyage:en:Inverness"
+    },
+    {
+     "dato": "La catedral de Inverness se construyó en 1869 con arenisca roja y granito y le faltan las dos agujas gigantes porque se acabó el dinero",
+     "fuente": "wikivoyage:en:Inverness"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.473,
+    "puntos": 26,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0.014,
+    "extremosM": 316,
+    "anclas": [
+     {
+      "ref": "osm:w34835726@0.357",
+      "distM": 0.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:w25858746@0.492",
+      "distM": 1.5,
+      "km": 0.162
+     },
+     {
+      "ref": "osm:w25842687@0.43",
+      "distM": 0.5,
+      "km": 0.343
+     },
+     {
+      "ref": "osm:w4418165@0.203",
+      "distM": 0.3,
+      "km": 0.672
+     },
+     {
+      "ref": "osm:w4399448@0.874",
+      "distM": 0.1,
+      "km": 1.473
+     }
+    ],
+    "sepMaxKm": 0.596,
+    "rodeo": 1.343,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q6060213",
+      "nombre": "Inverness Castle",
+      "distM": 54.3
+     },
+     {
+      "ref": "b:wd-Q64995925",
+      "nombre": "Inverness Town House",
+      "distM": 14.2
+     },
+     {
+      "ref": "osm:w25842687@0.43",
+      "nombre": "Drummond Street",
+      "distM": 0.5
+     },
+     {
+      "ref": "b:wd-Q7084210",
+      "nombre": "Old High St Stephen's",
+      "distM": 27.9
+     },
+     {
+      "ref": "b:wd-Q2399661",
+      "nombre": "Inverness Cathedral",
+      "distM": 49.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.011
+   },
+   "avisos": [
+    "principio y fin: quedan a 316 m en línea recta (mínimo 300): es casi un circuito",
+    "rodeo: entre «Church Street» y «Ardross Street» el recorrido mide 1,34 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "9e2368041458e1d33fefff40946c633a11cf171a75d95a56162ffc6b0ababf55",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-4.22463,57.476165;-4.2252,57.477262;-4.22512,57.478525;-4.228383,57.480247;-4.229338,57.474881?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:42:20.521Z",
+    "distanciaM": 1489.7
+   }
+  },
+  "w-inverness-catedral-ness-bught": {
+   "anclas": [
+    {
+     "ref": "osm:w4399448@0.874",
+     "nombre": "Ardross Street",
+     "lat": 57.474881,
+     "lng": -4.229338,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w4399457@0.472",
+     "nombre": "Bishops Road",
+     "lat": 57.472635,
+     "lng": -4.230615,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w4399458@0.598",
+     "nombre": "Bught Road",
+     "lat": 57.464984,
+     "lng": -4.231491,
+     "distM": 1.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2399661",
+     "nombre": "Inverness Cathedral",
+     "lat": 57.47444,
+     "lng": -4.22917,
+     "distM": 16.1
+    },
+    {
+     "ref": "b:wd-Q5336838",
+     "nombre": "Eden Court Theatre",
+     "lat": 57.47308,
+     "lng": -4.23082,
+     "distM": 39.7
+    },
+    {
+     "ref": "b:wd-osmw31301413",
+     "nombre": "Bught Park",
+     "lat": 57.46561,
+     "lng": -4.23349,
+     "distM": 136.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Río arriba desde el centro se puede seguir cualquiera de las dos orillas del Ness hasta las arboladas islas del Ness",
+     "fuente": "wikivoyage:en:Inverness"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.333,
+    "puntos": 25,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 1101,
+    "anclas": [
+     {
+      "ref": "osm:w4399448@0.874",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w4399457@0.472",
+      "distM": 0.5,
+      "km": 0.344
+     },
+     {
+      "ref": "osm:w4399458@0.598",
+      "distM": 1.3,
+      "km": 1.333
+     }
+    ],
+    "sepMaxKm": 0.848,
+    "rodeo": 1.323,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2399661",
+      "nombre": "Inverness Cathedral",
+      "distM": 16.1
+     },
+     {
+      "ref": "b:wd-Q5336838",
+      "nombre": "Eden Court Theatre",
+      "distM": 39.7
+     },
+     {
+      "ref": "b:wd-osmw31301413",
+      "nombre": "Bught Park",
+      "distM": 136.8
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-inverness-castillo-old-high-catedral",
+      "parte": 0.056
+     }
+    ],
+    "rutaDif": 0.011
+   },
+   "avisos": [
+    "rodeo: entre «Ardross Street» y «Bishops Road» el recorrido mide 1,32 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "lugar nombrado «Bught Park» (b:wd-osmw31301413): queda a 137 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "6b41153bd1fda027cd37e5c9f84b30913ee88affd5197cc7d038047a65d83772",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-4.229338,57.474881;-4.230615,57.472635;-4.231491,57.464984?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:42:21.746Z",
+    "distanciaM": 1347.6
+   }
+  }
+ },
+ "descartados": {}
+}

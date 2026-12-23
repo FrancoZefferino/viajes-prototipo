@@ -1,0 +1,395 @@
+{
+ "ciudad": "cardiff",
+ "paseos": {
+  "w-cardiff-mercado-castillo-cathays-park": {
+   "anclas": [
+    {
+     "ref": "osm:w29550283@0.62",
+     "nombre": "Saint Mary Street",
+     "lat": 51.479827,
+     "lng": -3.179309,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w778981940@0.218",
+     "nombre": "Castle Street",
+     "lat": 51.481221,
+     "lng": -3.180835,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w262090102@0.992",
+     "nombre": "Museum Avenue",
+     "lat": 51.485149,
+     "lng": -3.177607,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q5038445",
+     "nombre": "Mercado de Cardiff",
+     "lat": 51.4801,
+     "lng": -3.1787,
+     "distM": 51.7
+    },
+    {
+     "ref": "b:wd-Q7593750",
+     "nombre": "St. John the Baptist Church",
+     "lat": 51.4807,
+     "lng": -3.17837,
+     "distM": 100.8
+    },
+    {
+     "ref": "b:wd-Q1035742",
+     "nombre": "Castillo de Cardiff",
+     "lat": 51.48231,
+     "lng": -3.18111,
+     "distM": 121.1
+    },
+    {
+     "ref": "b:wd-Q2974562",
+     "nombre": "City Hall",
+     "lat": 51.485,
+     "lng": -3.17857,
+     "distM": 43.9
+    },
+    {
+     "ref": "b:wd-Q1321874",
+     "nombre": "Museo y Galería Nacional de Cardiff",
+     "lat": 51.48558,
+     "lng": -3.17713,
+     "distM": 58
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La cúpula del City Hall, coronada por un dragón, es uno de los hitos del centro de Cardiff y el edificio es de piedra blanca de Portland",
+     "fuente": "wikivoyage:en:Cardiff"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.829,
+    "puntos": 27,
+    "resumen": 11,
+    "minutos": 20,
+    "retroceso": 0.012,
+    "extremosM": 600,
+    "anclas": [
+     {
+      "ref": "osm:w29550283@0.62",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w778981940@0.218",
+      "distM": 0,
+      "km": 0.204
+     },
+     {
+      "ref": "osm:w262090102@0.992",
+      "distM": 0.1,
+      "km": 0.829
+     }
+    ],
+    "sepMaxKm": 0.489,
+    "rodeo": 1.279,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q5038445",
+      "nombre": "Mercado de Cardiff",
+      "distM": 51.7
+     },
+     {
+      "ref": "b:wd-Q7593750",
+      "nombre": "St. John the Baptist Church",
+      "distM": 100.8
+     },
+     {
+      "ref": "b:wd-Q1035742",
+      "nombre": "Castillo de Cardiff",
+      "distM": 121.1
+     },
+     {
+      "ref": "b:wd-Q2974562",
+      "nombre": "City Hall",
+      "distM": 43.9
+     },
+     {
+      "ref": "b:wd-Q1321874",
+      "nombre": "Museo y Galería Nacional de Cardiff",
+      "distM": 58
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.017
+   },
+   "avisos": [
+    "largo: 0,83 km, cerca del límite (0,8 a 5,5 km)",
+    "lugar nombrado «St. John the Baptist Church» (b:wd-Q7593750): queda a 101 m de la traza (máximo 150)",
+    "lugar nombrado «Castillo de Cardiff» (b:wd-Q1035742): queda a 121 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "34418407e94ea6c36a9088de6796b97ea191f65132ffb6ab963f76ddd79e1a7c",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-3.179309,51.479827;-3.180835,51.481221;-3.177607,51.485149?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:42:16.836Z",
+    "distanciaM": 843.1
+   }
+  },
+  "w-cardiff-bahia-techniquest-norwegian-church": {
+   "anclas": [
+    {
+     "ref": "osm:w43357611@0.423",
+     "nombre": "Stuart Street",
+     "lat": 51.462962,
+     "lng": -3.167716,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w26435353@0",
+     "nombre": "Bute Place",
+     "lat": 51.465064,
+     "lng": -3.164346,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w302778244@0.598",
+     "nombre": "(sin nombre: highway=pedestrian)",
+     "lat": 51.463299,
+     "lng": -3.163404,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w792339093@0.158",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 51.461144,
+     "lng": -3.1619,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q7692405",
+     "nombre": "Techniquest",
+     "lat": 51.4629,
+     "lng": -3.1677,
+     "distM": 6.8
+    },
+    {
+     "ref": "b:wd-Q2631977",
+     "nombre": "Centro del Milenio de Gales",
+     "lat": 51.46504,
+     "lng": -3.16353,
+     "distM": 56.9
+    },
+    {
+     "ref": "b:wd-Q3309562",
+     "nombre": "Senedd",
+     "lat": 51.46361,
+     "lng": -3.1625,
+     "distM": 41.1
+    },
+    {
+     "ref": "b:wd-Q2092795",
+     "nombre": "Pierhead Building",
+     "lat": 51.4635,
+     "lng": -3.16341,
+     "distM": 17.6
+    },
+    {
+     "ref": "b:wd-Q1800343",
+     "nombre": "Norwegian Church",
+     "lat": 51.461,
+     "lng": -3.162,
+     "distM": 17
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Senedd es la sede del parlamento de Gales y se inauguró el 1 de marzo de 2006",
+     "fuente": "wikivoyage:en:Cardiff"
+    },
+    {
+     "dato": "La iglesia noruega se creó para los marineros noruegos del puerto y en su ubicación original fue bautizado Roald Dahl",
+     "fuente": "wikivoyage:en:Cardiff"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.016,
+    "puntos": 31,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0.01,
+    "extremosM": 451,
+    "anclas": [
+     {
+      "ref": "osm:w43357611@0.423",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w26435353@0",
+      "distM": 0.5,
+      "km": 0.424
+     },
+     {
+      "ref": "osm:w302778244@0.598",
+      "distM": 0.1,
+      "km": 0.699
+     },
+     {
+      "ref": "osm:w792339093@0.158",
+      "distM": 0.3,
+      "km": 1.016
+     }
+    ],
+    "sepMaxKm": 0.33,
+    "rodeo": 1.335,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q7692405",
+      "nombre": "Techniquest",
+      "distM": 6.8
+     },
+     {
+      "ref": "b:wd-Q2631977",
+      "nombre": "Centro del Milenio de Gales",
+      "distM": 56.9
+     },
+     {
+      "ref": "b:wd-Q3309562",
+      "nombre": "Senedd",
+      "distM": 41.1
+     },
+     {
+      "ref": "b:wd-Q2092795",
+      "nombre": "Pierhead Building",
+      "distM": 17.6
+     },
+     {
+      "ref": "b:wd-Q1800343",
+      "nombre": "Norwegian Church",
+      "distM": 17
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.018
+   },
+   "avisos": [
+    "rodeo: entre «Bute Place» y «(sin nombre: highway=pedestrian)» el recorrido mide 1,33 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "2711b1a298ea303cca8aeb1a6b4918cd7edc14718b56d3d1d1ae1d2eed002066",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-3.167716,51.462962;-3.164346,51.465064;-3.163404,51.463299;-3.1619,51.461144?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:42:18.064Z",
+    "distanciaM": 1034.3
+   }
+  },
+  "w-cardiff-castillo-bute-park": {
+   "anclas": [
+    {
+     "ref": "osm:w778981940@0.218",
+     "nombre": "Castle Street",
+     "lat": 51.481221,
+     "lng": -3.180835,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w108367438@1",
+     "nombre": "Lady Bute's Bridge",
+     "lat": 51.483242,
+     "lng": -3.183241,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w216870743@0.886",
+     "nombre": "(sin nombre: highway=path)",
+     "lat": 51.488395,
+     "lng": -3.189962,
+     "distM": 0.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1035742",
+     "nombre": "Castillo de Cardiff",
+     "lat": 51.48231,
+     "lng": -3.18111,
+     "distM": 3.7
+    },
+    {
+     "ref": "b:wd-Q3399164",
+     "nombre": "Bute Park",
+     "lat": 51.489,
+     "lng": -3.189,
+     "distM": 94.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Bute Park es un arboreto y antiguo terreno privado de la familia Bute que se extiende desde la parte de atrás del castillo hasta el borde de la ciudad",
+     "fuente": "wikivoyage:en:Cardiff"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.311,
+    "puntos": 20,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 1014,
+    "anclas": [
+     {
+      "ref": "osm:w778981940@0.218",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "osm:w108367438@1",
+      "distM": 1.2,
+      "km": 0.404
+     },
+     {
+      "ref": "osm:w216870743@0.886",
+      "distM": 0.6,
+      "km": 1.311
+     }
+    ],
+    "sepMaxKm": 0.736,
+    "rodeo": 1.447,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1035742",
+      "nombre": "Castillo de Cardiff",
+      "distM": 3.7
+     },
+     {
+      "ref": "b:wd-Q3399164",
+      "nombre": "Bute Park",
+      "distM": 94.8
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-cardiff-mercado-castillo-cathays-park",
+      "parte": 0.118
+     }
+    ],
+    "rutaDif": 0.01
+   },
+   "avisos": [
+    "rodeo: entre «Castle Street» y «Lady Bute's Bridge» el recorrido mide 1,45 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "4591e3a68bd5e57857247a40cc4ab32a1f519e639a4ffcb9d0297009f55b2bc8",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-3.180835,51.481221;-3.183241,51.483242;-3.189962,51.488395?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:42:19.292Z",
+    "distanciaM": 1325
+   }
+  }
+ },
+ "descartados": {}
+}

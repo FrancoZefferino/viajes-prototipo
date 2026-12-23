@@ -1,0 +1,368 @@
+{
+ "ciudad": "cambridge",
+ "paseos": {
+  "w-cambridge-colleges-kings-backs": {
+   "anclas": [
+    {
+     "ref": "osm:w9042753@0.935",
+     "nombre": "Bridge Street",
+     "lat": 52.208375,
+     "lng": 0.118587,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w169496345@0.719",
+     "nombre": "St John's Street",
+     "lat": 52.207612,
+     "lng": 0.117966,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w5094873@0.839",
+     "nombre": "Trinity Street",
+     "lat": 52.206597,
+     "lng": 0.118258,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w3993048@0.681",
+     "nombre": "King's Parade",
+     "lat": 52.204682,
+     "lng": 0.117691,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w143469263@0.864",
+     "nombre": "Silver Street",
+     "lat": 52.201786,
+     "lng": 0.115139,
+     "distM": 1.5
+    },
+    {
+     "ref": "osm:w53601936@0.053",
+     "nombre": "Queen's Road",
+     "lat": 52.202889,
+     "lng": 0.11209,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w1243707570@0.366",
+     "nombre": "Garret Hostel Lane",
+     "lat": 52.20596,
+     "lng": 0.114242,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q12060465",
+     "nombre": "Holy Sepulchre, Cambridge",
+     "lat": 52.2084,
+     "lng": 0.1189,
+     "distM": 21.4
+    },
+    {
+     "ref": "wd:Q691283",
+     "nombre": "Saint John's College",
+     "lat": 52.20806,
+     "lng": 0.11667,
+     "distM": 96.8
+    },
+    {
+     "ref": "osm:w5094873@0.839",
+     "nombre": "Trinity Street",
+     "lat": 52.206597,
+     "lng": 0.118258,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q1263246",
+     "nombre": "Capilla del King's College",
+     "lat": 52.20472,
+     "lng": 0.11639,
+     "distM": 88.4
+    },
+    {
+     "ref": "b:wd-Q2980588",
+     "nombre": "Puente matemático",
+     "lat": 52.2022,
+     "lng": 0.11504,
+     "distM": 39.3
+    },
+    {
+     "ref": "osm:r1999158",
+     "nombre": "The Backs",
+     "lat": 52.20426,
+     "lng": 0.112857,
+     "distM": 72.7
+    },
+    {
+     "ref": "osm:w1243707570@0.366",
+     "nombre": "Garret Hostel Lane",
+     "lat": 52.20596,
+     "lng": 0.114242,
+     "distM": 0.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Del Puente Matemático de Queens' se dice que lo diseñó Isaac Newton sin clavos, pero es un mito",
+     "fuente": "wikivoyage:en:Cambridge"
+    },
+    {
+     "dato": "The Backs son los jardines junto al río detrás de varios colleges",
+     "fuente": "wikivoyage:en:Cambridge"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.752,
+    "puntos": 23,
+    "resumen": 12,
+    "minutos": 45,
+    "retroceso": 0,
+    "extremosM": 399,
+    "anclas": [
+     {
+      "ref": "osm:w9042753@0.935",
+      "distM": 0.3,
+      "km": 0.001
+     },
+     {
+      "ref": "osm:w169496345@0.719",
+      "distM": 1.7,
+      "km": 0.104
+     },
+     {
+      "ref": "osm:w5094873@0.839",
+      "distM": 0.1,
+      "km": 0.218
+     },
+     {
+      "ref": "osm:w3993048@0.681",
+      "distM": 0.3,
+      "km": 0.434
+     },
+     {
+      "ref": "osm:w143469263@0.864",
+      "distM": 1.5,
+      "km": 0.887
+     },
+     {
+      "ref": "osm:w53601936@0.053",
+      "distM": 0.5,
+      "km": 1.222
+     },
+     {
+      "ref": "osm:w1243707570@0.366",
+      "distM": 0.1,
+      "km": 1.752
+     }
+    ],
+    "sepMaxKm": 0.37,
+    "rodeo": 1.433,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q12060465",
+      "nombre": "Holy Sepulchre, Cambridge",
+      "distM": 21.4
+     },
+     {
+      "ref": "wd:Q691283",
+      "nombre": "Saint John's College",
+      "distM": 96.8
+     },
+     {
+      "ref": "osm:w5094873@0.839",
+      "nombre": "Trinity Street",
+      "distM": 0.1
+     },
+     {
+      "ref": "b:wd-Q1263246",
+      "nombre": "Capilla del King's College",
+      "distM": 88.4
+     },
+     {
+      "ref": "b:wd-Q2980588",
+      "nombre": "Puente matemático",
+      "distM": 39.3
+     },
+     {
+      "ref": "osm:r1999158",
+      "nombre": "The Backs",
+      "distM": 72.7
+     },
+     {
+      "ref": "osm:w1243707570@0.366",
+      "nombre": "Garret Hostel Lane",
+      "distM": 0.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.008
+   },
+   "avisos": [
+    "principio y fin: quedan a 399 m en línea recta (mínimo 300): es casi un circuito",
+    "rodeo: entre «Silver Street» y «Queen's Road» el recorrido mide 1,39 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Queen's Road» y «Garret Hostel Lane» el recorrido mide 1,43 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "58889ea8eea3c88203d8ca733be1d75aba27b6061d9130061caccc7916645ad8",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/0.118587,52.208375;0.117966,52.207612;0.118258,52.206597;0.117691,52.204682;0.115139,52.201786;0.11209,52.202889;0.114242,52.20596?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:41:57.151Z",
+    "distanciaM": 1765.8
+   }
+  },
+  "w-cambridge-cam-jesus-green-midsummer": {
+   "anclas": [
+    {
+     "ref": "osm:w3992970@0",
+     "nombre": "Magdalene Street",
+     "lat": 52.209894,
+     "lng": 0.116465,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:n612997462",
+     "nombre": "Jesus Lock",
+     "lat": 52.212788,
+     "lng": 0.120843,
+     "distM": 5.9
+    },
+    {
+     "ref": "osm:w30163294@0.905",
+     "nombre": "Fort St George Bridge",
+     "lat": 52.212773,
+     "lng": 0.128698,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w24493041@0.298",
+     "nombre": "Riverside",
+     "lat": 52.212787,
+     "lng": 0.142734,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w3992970@0",
+     "nombre": "Magdalene Street",
+     "lat": 52.209894,
+     "lng": 0.116465,
+     "distM": 0.6
+    },
+    {
+     "ref": "b:wd-Q6188164",
+     "nombre": "Jesus Green",
+     "lat": 52.21194,
+     "lng": 0.12234,
+     "distM": 21.9
+    },
+    {
+     "ref": "osm:n612997462",
+     "nombre": "Jesus Lock",
+     "lat": 52.212788,
+     "lng": 0.120843,
+     "distM": 5.9
+    },
+    {
+     "ref": "osm:w30163294@0.905",
+     "nombre": "Fort St George Bridge",
+     "lat": 52.212773,
+     "lng": 0.128698,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q5025483",
+     "nombre": "Cambridge Museum of Technology",
+     "lat": 52.2128,
+     "lng": 0.14316,
+     "distM": 28.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Jesus Green es un parque junto a Midsummer Common, cerca del centro",
+     "fuente": "wikivoyage:en:Cambridge"
+    },
+    {
+     "dato": "El Museo de Tecnología está en la antigua estación de bombeo de aguas residuales y tiene bombas de vapor y gas en funcionamiento",
+     "fuente": "wikivoyage:en:Cambridge"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 2.428,
+    "puntos": 44,
+    "resumen": 12,
+    "minutos": 65,
+    "retroceso": 0,
+    "extremosM": 1820,
+    "anclas": [
+     {
+      "ref": "osm:w3992970@0",
+      "distM": 0.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:n612997462",
+      "distM": 5.9,
+      "km": 0.496
+     },
+     {
+      "ref": "osm:w30163294@0.905",
+      "distM": 0.4,
+      "km": 1.147
+     },
+     {
+      "ref": "osm:w24493041@0.298",
+      "distM": 0.2,
+      "km": 2.428
+     }
+    ],
+    "sepMaxKm": 0.957,
+    "rodeo": 1.338,
+    "nombrados": [
+     {
+      "ref": "osm:w3992970@0",
+      "nombre": "Magdalene Street",
+      "distM": 0.6
+     },
+     {
+      "ref": "b:wd-Q6188164",
+      "nombre": "Jesus Green",
+      "distM": 21.9
+     },
+     {
+      "ref": "osm:n612997462",
+      "nombre": "Jesus Lock",
+      "distM": 5.9
+     },
+     {
+      "ref": "osm:w30163294@0.905",
+      "nombre": "Fort St George Bridge",
+      "distM": 0.4
+     },
+     {
+      "ref": "b:wd-Q5025483",
+      "nombre": "Cambridge Museum of Technology",
+      "distM": 28.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [
+    "rodeo: entre «Fort St George Bridge» y «Riverside» el recorrido mide 1,34 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "f7be239f8d732c664f5906d9eb5075158ff690a70201aec3247a97c6618f1505",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/0.116465,52.209894;0.120843,52.212788;0.128698,52.212773;0.142734,52.212787?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:41:58.379Z",
+    "distanciaM": 2460.8
+   }
+  }
+ },
+ "descartados": {}
+}

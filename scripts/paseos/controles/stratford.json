@@ -1,0 +1,331 @@
+{
+ "ciudad": "stratford",
+ "paseos": {
+  "w-stratford-casa-natal-santisima-trinidad": {
+   "anclas": [
+    {
+     "ref": "osm:w588617257@0.489",
+     "nombre": "Henley Street",
+     "lat": 52.193809,
+     "lng": -1.708146,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w28498190@0.693",
+     "nombre": "High Street",
+     "lat": 52.191901,
+     "lng": -1.706825,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w41377008@0.841",
+     "nombre": "Chapel Street",
+     "lat": 52.19082,
+     "lng": -1.707728,
+     "distM": 1.8
+    },
+    {
+     "ref": "osm:w41377007@0.375",
+     "nombre": "Old Town",
+     "lat": 52.188557,
+     "lng": -1.70886,
+     "distM": 1.5
+    },
+    {
+     "ref": "osm:w41368475@0.869",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 52.186346,
+     "lng": -1.707516,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1770409",
+     "nombre": "Lugar de nacimiento de William Shakespeare",
+     "lat": 52.1939,
+     "lng": -1.708,
+     "distM": 14.3
+    },
+    {
+     "ref": "b:wd-osmn747442559",
+     "nombre": "Harvard House",
+     "lat": 52.19195,
+     "lng": -1.70701,
+     "distM": 13.5
+    },
+    {
+     "ref": "b:wd-osmw158005204",
+     "nombre": "New Place",
+     "lat": 52.1907,
+     "lng": -1.70755,
+     "distM": 15.8
+    },
+    {
+     "ref": "b:wd-osmw158005219",
+     "nombre": "The Guild Chapel",
+     "lat": 52.19054,
+     "lng": -1.70773,
+     "distM": 11.5
+    },
+    {
+     "ref": "b:wd-osmw158005197",
+     "nombre": "Hall's Croft",
+     "lat": 52.1886,
+     "lng": -1.70865,
+     "distM": 12.7
+    },
+    {
+     "ref": "b:wd-Q472082",
+     "nombre": "Iglesia de la Santísima Trinidad de Stratford-upon-Avon",
+     "lat": 52.1864,
+     "lng": -1.7074,
+     "distM": 9.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Hall's Croft fue la casa de Susanna, hija de Shakespeare, y de su marido, el doctor John Hall",
+     "fuente": "wikivoyage:en:Stratford-upon-Avon"
+    },
+    {
+     "dato": "En el presbiterio de Holy Trinity están las tumbas de Shakespeare y su familia cercana",
+     "fuente": "wikivoyage:en:Stratford-upon-Avon"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.036,
+    "puntos": 20,
+    "resumen": 10,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 826,
+    "anclas": [
+     {
+      "ref": "osm:w588617257@0.489",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w28498190@0.693",
+      "distM": 0.2,
+      "km": 0.281
+     },
+     {
+      "ref": "osm:w41377008@0.841",
+      "distM": 1.8,
+      "km": 0.419
+     },
+     {
+      "ref": "osm:w41377007@0.375",
+      "distM": 1.5,
+      "km": 0.741
+     },
+     {
+      "ref": "osm:w41368475@0.869",
+      "distM": 0.5,
+      "km": 1.036
+     }
+    ],
+    "sepMaxKm": 0.262,
+    "rodeo": 1.228,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1770409",
+      "nombre": "Lugar de nacimiento de William Shakespeare",
+      "distM": 14.3
+     },
+     {
+      "ref": "b:wd-osmn747442559",
+      "nombre": "Harvard House",
+      "distM": 13.5
+     },
+     {
+      "ref": "b:wd-osmw158005204",
+      "nombre": "New Place",
+      "distM": 15.8
+     },
+     {
+      "ref": "b:wd-osmw158005219",
+      "nombre": "The Guild Chapel",
+      "distM": 11.5
+     },
+     {
+      "ref": "b:wd-osmw158005197",
+      "nombre": "Hall's Croft",
+      "distM": 12.7
+     },
+     {
+      "ref": "b:wd-Q472082",
+      "nombre": "Iglesia de la Santísima Trinidad de Stratford-upon-Avon",
+      "distM": 9.9
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.018
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "1f1b0f38a85d172cc2edd6223c7e143f20c72655fc21ca891a3d624f43fe2f32",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-1.708146,52.193809;-1.706825,52.191901;-1.707728,52.19082;-1.70886,52.188557;-1.707516,52.186346?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:42:14.375Z",
+    "distanciaM": 1055.8
+   }
+  },
+  "w-stratford-trinidad-avon-puente-clopton": {
+   "anclas": [
+    {
+     "ref": "osm:w41368475@0.869",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 52.186346,
+     "lng": -1.707516,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w123315514@0.864",
+     "nombre": "Waterside",
+     "lat": 52.190538,
+     "lng": -1.704609,
+     "distM": 2.7
+    },
+    {
+     "ref": "osm:w41333695@0",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 52.19084,
+     "lng": -1.703322,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w12979153@1",
+     "nombre": "Tramway Bridge",
+     "lat": 52.191502,
+     "lng": -1.701754,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q472082",
+     "nombre": "Iglesia de la Santísima Trinidad de Stratford-upon-Avon",
+     "lat": 52.1864,
+     "lng": -1.7074,
+     "distM": 7.3
+    },
+    {
+     "ref": "b:wd-Q1375404",
+     "nombre": "Royal Shakespeare Theatre",
+     "lat": 52.1904,
+     "lng": -1.70392,
+     "distM": 46.7
+    },
+    {
+     "ref": "b:wd-Q653334",
+     "nombre": "Swan Theatre",
+     "lat": 52.1904,
+     "lng": -1.7044,
+     "distM": 15.6
+    },
+    {
+     "ref": "osm:w12979153@1",
+     "nombre": "Tramway Bridge",
+     "lat": 52.191502,
+     "lng": -1.701754,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q5135123",
+     "nombre": "Clopton Bridge",
+     "lat": 52.1915,
+     "lng": -1.70027,
+     "distM": 101
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La guía recomienda ver una obra de Shakespeare en el Royal Shakespeare Theatre incluso a quienes tuvieron experiencias aburridas en la escuela",
+     "fuente": "wikivoyage:en:Stratford-upon-Avon"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.892,
+    "puntos": 26,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 692,
+    "anclas": [
+     {
+      "ref": "osm:w41368475@0.869",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w123315514@0.864",
+      "distM": 2.7,
+      "km": 0.563
+     },
+     {
+      "ref": "osm:w41333695@0",
+      "distM": 1.1,
+      "km": 0.693
+     },
+     {
+      "ref": "osm:w12979153@1",
+      "distM": 0.1,
+      "km": 0.891
+     }
+    ],
+    "sepMaxKm": 0.504,
+    "rodeo": 1.324,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q472082",
+      "nombre": "Iglesia de la Santísima Trinidad de Stratford-upon-Avon",
+      "distM": 7.3
+     },
+     {
+      "ref": "b:wd-Q1375404",
+      "nombre": "Royal Shakespeare Theatre",
+      "distM": 46.7
+     },
+     {
+      "ref": "b:wd-Q653334",
+      "nombre": "Swan Theatre",
+      "distM": 15.6
+     },
+     {
+      "ref": "osm:w12979153@1",
+      "nombre": "Tramway Bridge",
+      "distM": 0.1
+     },
+     {
+      "ref": "b:wd-Q5135123",
+      "nombre": "Clopton Bridge",
+      "distM": 101
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-stratford-casa-natal-santisima-trinidad",
+      "parte": 0.056
+     }
+    ],
+    "rutaDif": 0.028
+   },
+   "avisos": [
+    "largo: 0,89 km, cerca del límite (0,8 a 5,5 km)",
+    "rodeo: entre «(sin nombre: highway=footway)» y «Tramway Bridge» el recorrido mide 1,32 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "lugar nombrado «Clopton Bridge» (b:wd-Q5135123): queda a 101 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "ebe283e78025bbc7e257dce4883da1b37bec1edfff81663e058c053f1fe4c2ec",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-1.707516,52.186346;-1.704609,52.190538;-1.703322,52.19084;-1.701754,52.191502?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:42:15.605Z",
+    "distanciaM": 917.7
+   }
+  }
+ },
+ "descartados": {}
+}

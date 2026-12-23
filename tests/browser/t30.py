@@ -42,7 +42,10 @@ s = open(OLD + '/sw.js').read().replace(f'const VERSION = "{N}"', f'const VERSIO
 h = open(OLD + '/index.html').read().replace(f'?v={N}', f'?v={P}'); open(OLD + '/index.html', 'w').write(h)
 
 def shell(pg, root='/'): return f'et:{root}:shell-'
-LAUNCH = dict(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
+# El servidor de mapas de afuera queda bloqueado a propósito (en esta prueba no se puede interceptar: los pedidos los hace el service worker). Si llega a
+# responder, los mapas que baja se guardan en la caché y las comprobaciones que cuentan lo guardado dan falso según la red de la máquina.
+LAUNCH = dict(executable_path='/usr/bin/google-chrome', args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist',
+                                                              '--no-proxy-server', '--host-resolver-rules=MAP tiles.openfreemap.org ~NOTFOUND'])
 def newctx(b, allow=True):
     ctx = b.new_context(viewport={'width':390,'height':844}, is_mobile=True, has_touch=True, device_scale_factor=2, service_workers='allow' if allow else 'block')
     return ctx

@@ -1,0 +1,340 @@
+{
+ "ciudad": "bath",
+ "paseos": {
+  "w-bath-termas-puente-pulteney-holburne": {
+   "anclas": [
+    {
+     "ref": "osm:w39675782@0.892",
+     "nombre": "Abbey Churchyard",
+     "lat": 51.381285,
+     "lng": -2.359591,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w1205716898@0.264",
+     "nombre": "High Street",
+     "lat": 51.382396,
+     "lng": -2.359175,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w4279571@0.387",
+     "nombre": "Pulteney Bridge",
+     "lat": 51.383051,
+     "lng": -2.357855,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w115353253@1",
+     "nombre": "Laura Place",
+     "lat": 51.383724,
+     "lng": -2.356262,
+     "distM": 2.8
+    },
+    {
+     "ref": "osm:w373843895@1",
+     "nombre": "Great Pulteney Street",
+     "lat": 51.385594,
+     "lng": -2.351746,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2540426",
+     "nombre": "Termas romanas de Bath",
+     "lat": 51.381,
+     "lng": -2.35949,
+     "distM": 25.4
+    },
+    {
+     "ref": "b:wd-Q334399",
+     "nombre": "Abadía de Bath",
+     "lat": 51.38139,
+     "lng": -2.35889,
+     "distM": 26.6
+    },
+    {
+     "ref": "b:wd-Q2450190",
+     "nombre": "Puente Pulteney",
+     "lat": 51.38306,
+     "lng": -2.35778,
+     "distM": 2.4
+    },
+    {
+     "ref": "osm:w115353253@1",
+     "nombre": "Laura Place",
+     "lat": 51.383724,
+     "lng": -2.356262,
+     "distM": 2.8
+    },
+    {
+     "ref": "b:wd-Q5878811",
+     "nombre": "Holburne Museum",
+     "lat": 51.3858,
+     "lng": -2.35092,
+     "distM": 62.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El puente Pulteney fue diseñado por Robert Adam, se terminó en 1773 y es uno de los cuatro puentes del mundo con tiendas en todo su largo a ambos lados",
+     "fuente": "wikivoyage:en:Bath"
+    },
+    {
+     "dato": "Great Pulteney Street es una calle georgiana que llega hasta el Museo Holburne",
+     "fuente": "wikivoyage:en:Bath"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.828,
+    "puntos": 17,
+    "resumen": 8,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 724,
+    "anclas": [
+     {
+      "ref": "osm:w39675782@0.892",
+      "distM": 0.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:w1205716898@0.264",
+      "distM": 0.1,
+      "km": 0.178
+     },
+     {
+      "ref": "osm:w4279571@0.387",
+      "distM": 1.1,
+      "km": 0.315
+     },
+     {
+      "ref": "osm:w115353253@1",
+      "distM": 2.8,
+      "km": 0.45
+     },
+     {
+      "ref": "osm:w373843895@1",
+      "distM": 0.5,
+      "km": 0.828
+     }
+    ],
+    "sepMaxKm": 0.376,
+    "rodeo": 1.187,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2540426",
+      "nombre": "Termas romanas de Bath",
+      "distM": 25.4
+     },
+     {
+      "ref": "b:wd-Q334399",
+      "nombre": "Abadía de Bath",
+      "distM": 26.6
+     },
+     {
+      "ref": "b:wd-Q2450190",
+      "nombre": "Puente Pulteney",
+      "distM": 2.4
+     },
+     {
+      "ref": "osm:w115353253@1",
+      "nombre": "Laura Place",
+      "distM": 2.8
+     },
+     {
+      "ref": "b:wd-Q5878811",
+      "nombre": "Holburne Museum",
+      "distM": 62.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.023
+   },
+   "avisos": [
+    "largo: 0,83 km, cerca del límite (0,8 a 5,5 km)"
+   ],
+   "ruta": {
+    "sha256": "c15b56c282e44f607fa39efc3ee91b48f1d25d027a8d9a4fcc4a08594b4ddc20",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-2.359591,51.381285;-2.359175,51.382396;-2.357855,51.383051;-2.356262,51.383724;-2.351746,51.385594?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:41:48.517Z",
+    "distanciaM": 847.5
+   }
+  },
+  "w-bath-theatre-royal-circus-royal-crescent": {
+   "anclas": [
+    {
+     "ref": "osm:w167357@0.804",
+     "nombre": "Saw Close",
+     "lat": 51.382022,
+     "lng": -2.362442,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w30992002@0.906",
+     "nombre": "Queen Square",
+     "lat": 51.3833,
+     "lng": -2.363002,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w210@0.162",
+     "nombre": "Gay Street",
+     "lat": 51.38449,
+     "lng": -2.363458,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w49549786@0.569",
+     "nombre": "The Circus",
+     "lat": 51.386097,
+     "lng": -2.36361,
+     "distM": 1.6
+    },
+    {
+     "ref": "osm:w3098993@0.435",
+     "nombre": "Brock Street",
+     "lat": 51.386216,
+     "lng": -2.36552,
+     "distM": 0.8
+    },
+    {
+     "ref": "osm:w3098992@0.163",
+     "nombre": "Royal Crescent",
+     "lat": 51.386959,
+     "lng": -2.369331,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q12407055",
+     "nombre": "Teatro Royal",
+     "lat": 51.3821,
+     "lng": -2.3629,
+     "distM": 32
+    },
+    {
+     "ref": "b:wd-Q7270509",
+     "nombre": "Queen Square",
+     "lat": 51.3836,
+     "lng": -2.36361,
+     "distM": 33
+    },
+    {
+     "ref": "b:wd-Q6151132",
+     "nombre": "Jane Austen Centre",
+     "lat": 51.384,
+     "lng": -2.36316,
+     "distM": 8.1
+    },
+    {
+     "ref": "wd:Q893229",
+     "nombre": "Circus de Bath",
+     "lat": 51.386,
+     "lng": -2.364,
+     "distM": 27.3
+    },
+    {
+     "ref": "osm:w3098992@0.163",
+     "nombre": "Royal Crescent",
+     "lat": 51.386959,
+     "lng": -2.369331,
+     "distM": 0.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Royal Crescent, diseñado por John Wood y terminado en 1774, fue la primera de las ocho medialunas de Bath",
+     "fuente": "wikivoyage:en:Bath"
+    },
+    {
+     "dato": "The Circus, un conjunto circular de casas georgianas, fue diseñado por John Wood padre y terminado por su hijo en 1768",
+     "fuente": "wikivoyage:en:Bath"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.978,
+    "puntos": 20,
+    "resumen": 11,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 726,
+    "anclas": [
+     {
+      "ref": "osm:w167357@0.804",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w30992002@0.906",
+      "distM": 0.1,
+      "km": 0.155
+     },
+     {
+      "ref": "osm:w210@0.162",
+      "distM": 1.2,
+      "km": 0.291
+     },
+     {
+      "ref": "osm:w49549786@0.569",
+      "distM": 1.6,
+      "km": 0.485
+     },
+     {
+      "ref": "osm:w3098993@0.435",
+      "distM": 0.8,
+      "km": 0.638
+     },
+     {
+      "ref": "osm:w3098992@0.163",
+      "distM": 0.1,
+      "km": 0.978
+     }
+    ],
+    "sepMaxKm": 0.277,
+    "rodeo": 1.225,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q12407055",
+      "nombre": "Teatro Royal",
+      "distM": 32
+     },
+     {
+      "ref": "b:wd-Q7270509",
+      "nombre": "Queen Square",
+      "distM": 33
+     },
+     {
+      "ref": "b:wd-Q6151132",
+      "nombre": "Jane Austen Centre",
+      "distM": 8.1
+     },
+     {
+      "ref": "wd:Q893229",
+      "nombre": "Circus de Bath",
+      "distM": 27.3
+     },
+     {
+      "ref": "osm:w3098992@0.163",
+      "nombre": "Royal Crescent",
+      "distM": 0.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "eaa20eb99b98990512ed830c019e0fd287d7173f3cb8c75316d27ab9f1f5a12c",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-2.362442,51.382022;-2.363002,51.3833;-2.363458,51.38449;-2.36361,51.386097;-2.36552,51.386216;-2.369331,51.386959?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:41:49.744Z",
+    "distanciaM": 990.7
+   }
+  }
+ },
+ "descartados": {}
+}

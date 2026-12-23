@@ -1,0 +1,258 @@
+{
+ "ciudad": "standrews",
+ "paseos": {
+  "w-standrews-museo-golf-castillo-catedral": {
+   "anclas": [
+    {
+     "ref": "osm:w380097074@0.91",
+     "nombre": "Golf Place",
+     "lat": 56.343561,
+     "lng": -2.802031,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w26809978@0.489",
+     "nombre": "(sin nombre: highway=path)",
+     "lat": 56.343318,
+     "lng": -2.800404,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w4329655@0.091",
+     "nombre": "The Scores",
+     "lat": 56.341817,
+     "lng": -2.790925,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w36777379@0.434",
+     "nombre": "(sin nombre: highway=primary)",
+     "lat": 56.340012,
+     "lng": -2.789071,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2925727",
+     "nombre": "The R&A World Golf Museum",
+     "lat": 56.34357,
+     "lng": -2.80238,
+     "distM": 21.6
+    },
+    {
+     "ref": "b:wd-osmn2696410145",
+     "nombre": "Martyrs' Monument",
+     "lat": 56.34333,
+     "lng": -2.80074,
+     "distM": 3.6
+    },
+    {
+     "ref": "b:wd-Q2287936",
+     "nombre": "St Andrews Castle",
+     "lat": 56.34218,
+     "lng": -2.79006,
+     "distM": 58.7
+    },
+    {
+     "ref": "b:wd-Q2361738",
+     "nombre": "Catedral de St. Andrews",
+     "lat": 56.34003,
+     "lng": -2.78775,
+     "distM": 79.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La catedral de St Andrews se construyó entre 1158 y 1318, fue la principal iglesia católica de Escocia antes de la Reforma y quedó en ruinas tras ser saqueada",
+     "fuente": "wikivoyage:en:St Andrews"
+    },
+    {
+     "dato": "El museo del golf está junto a la cancha donde se codificó el deporte",
+     "fuente": "wikivoyage:en:St Andrews"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.011,
+    "puntos": 14,
+    "resumen": 9,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 891,
+    "anclas": [
+     {
+      "ref": "osm:w380097074@0.91",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w26809978@0.489",
+      "distM": 0.5,
+      "km": 0.106
+     },
+     {
+      "ref": "osm:w4329655@0.091",
+      "distM": 0.1,
+      "km": 0.723
+     },
+     {
+      "ref": "osm:w36777379@0.434",
+      "distM": 0.1,
+      "km": 1.011
+     }
+    ],
+    "sepMaxKm": 0.608,
+    "rodeo": 1.249,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2925727",
+      "nombre": "The R&A World Golf Museum",
+      "distM": 21.6
+     },
+     {
+      "ref": "b:wd-osmn2696410145",
+      "nombre": "Martyrs' Monument",
+      "distM": 3.6
+     },
+     {
+      "ref": "b:wd-Q2287936",
+      "nombre": "St Andrews Castle",
+      "distM": 58.7
+     },
+     {
+      "ref": "b:wd-Q2361738",
+      "nombre": "Catedral de St. Andrews",
+      "distM": 79.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.012
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "66f5be8cd35163a8eaeb52c3764815164acc1a2aa13af4f4a339fe10b5d6c478",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-2.802031,56.343561;-2.800404,56.343318;-2.790925,56.341817;-2.789071,56.340012?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:42:22.976Z",
+    "distanciaM": 1022.8
+   }
+  },
+  "w-standrews-capilla-san-salvator-puerto": {
+   "anclas": [
+    {
+     "ref": "osm:w219043731@0.291",
+     "nombre": "North Street",
+     "lat": 56.341183,
+     "lng": -2.794436,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w25903254@0.113",
+     "nombre": "The Pends",
+     "lat": 56.33962,
+     "lng": -2.789152,
+     "distM": 11.3
+    },
+    {
+     "ref": "osm:w131302564@0.877",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 56.338681,
+     "lng": -2.783316,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-osmw232554691",
+     "nombre": "St Salvator's Chapel",
+     "lat": 56.34138,
+     "lng": -2.79436,
+     "distM": 22.6
+    },
+    {
+     "ref": "b:wd-osmw264501062",
+     "nombre": "The Pends",
+     "lat": 56.33962,
+     "lng": -2.78916,
+     "distM": 11.2
+    },
+    {
+     "ref": "b:wd-Q2361738",
+     "nombre": "Catedral de St. Andrews",
+     "lat": 56.34003,
+     "lng": -2.78775,
+     "distM": 54.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El St Salvator's Quad, de origen medieval, se reconstruyó en estilo jacobino en el siglo XIX y allí funcionan varios departamentos académicos",
+     "fuente": "wikivoyage:en:St Andrews"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.025,
+    "puntos": 18,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 740,
+    "anclas": [
+     {
+      "ref": "osm:w219043731@0.291",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w25903254@0.113",
+      "distM": 11.3,
+      "km": 0.492
+     },
+     {
+      "ref": "osm:w131302564@0.877",
+      "distM": 0.3,
+      "km": 1.025
+     }
+    ],
+    "sepMaxKm": 0.375,
+    "rodeo": 1.421,
+    "nombrados": [
+     {
+      "ref": "b:wd-osmw232554691",
+      "nombre": "St Salvator's Chapel",
+      "distM": 22.6
+     },
+     {
+      "ref": "b:wd-osmw264501062",
+      "nombre": "The Pends",
+      "distM": 11.2
+     },
+     {
+      "ref": "b:wd-Q2361738",
+      "nombre": "Catedral de St. Andrews",
+      "distM": 54.4
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-standrews-museo-golf-castillo-catedral",
+      "parte": 0.122
+     }
+    ],
+    "rutaDif": 0.01
+   },
+   "avisos": [
+    "rodeo: entre «North Street» y «The Pends» el recorrido mide 1,33 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «The Pends» y «(sin nombre: highway=footway)» el recorrido mide 1,42 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "72887e7038cfbb85a002d3d4a82d4c0d85891627101711cb7d9ac39152848529",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-2.794436,56.341183;-2.789152,56.33962;-2.783316,56.338681?overview=full&geometries=geojson",
+    "cuando": "2026-12-22T23:42:24.202Z",
+    "distanciaM": 1035.7
+   }
+  }
+ },
+ "descartados": {}
+}
