@@ -15,7 +15,7 @@ import { ICONS, iconKey } from './data/icons.js';
 import { getRoute } from './lib/routing.js';
 import { trazaCoords } from './lib/traza.js';
 import { S, UI } from './lib/state.js';
-import { curHotel, hotelOf } from './lib/trip.js';
+import { curHotel, hotelOf, onlyTripOn } from './lib/trip.js';
 import { fmt, km, distKm } from './lib/utils.js';
 import { passX } from './lib/explore.js';
 
@@ -403,12 +403,12 @@ function drawMarkers() {
   markerEls.clear();
   const single = typeof UI.view === 'number';
   const dm = daysByItem();
-  const nums = stopNumbers(last && last.plans), FS = new Set(S.favs);
+  const nums = stopNumbers(last && last.plans), FS = new Set(S.favs), only = onlyTripOn();
   for (const it of ITEMS) {
     const days = dm[it.id] ? [...dm[it.id]].sort((a, b) => a - b) : [];
     // los lugares sin día solo se ven si su filtro está activo (las caminatas arrancan apagadas);
     // los que no se ven igual se crean, para mostrarlos mientras el cursor está sobre su fila o están marcados
-    const base = days.length > 0 || (filterOn(it, S.filters) && passX(it, UI.xf, FS));
+    const base = days.length > 0 || (!only && filterOn(it, S.filters) && passX(it, UI.xf, FS));
     let colors, cls = '', size = it.path ? 26 : 34, z = 2;
     if (!days.length) { colors = [GREY]; cls = 'idle'; size = it.path ? 22 : 28; z = 1; }
     else if (single && days.includes(UI.view)) { colors = [dayColor(UI.view)]; z = 4; size = it.path ? 28 : 38; }
@@ -566,8 +566,9 @@ function buildLines(plans) {
   const single = typeof UI.view === 'number', none = UI.view === 'none';
   const isHl = id => { const r = rootId(id); return UI.sel === r || UI.hover === r; };
   const assigned = new Set(S.assign.filter(a => a.day < S.trip.days).map(a => a.id));
+  const only = onlyTripOn();
   // caminatas sin día: solo si activaste el filtro (cortas / largas) o están marcadas / con el cursor encima en la lista
-  for (const it of ITEMS) if (it.path && !assigned.has(it.id) && (filterOn(it, S.filters) || isHl(it.id))) F.push(feat(walkCoords(it), { kind: UI.sel === it.id ? 'idlesel' : 'idle', id: it.id, hl: isHl(it.id) }));
+  for (const it of ITEMS) if (it.path && !assigned.has(it.id) && ((!only && filterOn(it, S.filters)) || isHl(it.id))) F.push(feat(walkCoords(it), { kind: UI.sel === it.id ? 'idlesel' : 'idle', id: it.id, hl: isHl(it.id) }));
   // Con un lugar marcado del recorrido, sus tramos (cómo llegás y adónde seguís) se resaltan y el resto se atenúa
   const sel = UI.sel, focus = new Set();   // claves "día:paso" de los tramos que llegan a un paso; "día:back" = vuelta
   if (sel && !none) for (const p of plans) {

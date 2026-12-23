@@ -29,6 +29,7 @@ export function freshState() {
     // Los restaurantes y las caminatas (walkShort / walkLong) arrancan apagados: solo aparecen en el mapa si las activás o las marcás en un día
     filters: { monumento: true, museo: true, parque: true, tienda: true, restaurante: false, walkShort: false, walkLong: false, excursion: true },
     trip: freshTrip('paris'),   // legs[].hotel: { lat, lng, label }
+    onlyTrip: false,     // Mapa: «Solo mi viaje» (true) esconde los lugares que no están en ningún día
     assign: [],          // [{ uid, id, day, time?, outside? }] — un lugar puede estar en más de un día
     customWalks: [],     // [{ id, from, to }] — caminatas creadas por el usuario
     limits: {},          // «Hasta las…» por jornada: { 'legId:off': minutos } (clave estable aunque se muevan fechas o tramos)
@@ -120,7 +121,7 @@ function normalize(o) {
   for (const [k, v] of Object.entries(o.cityPrefs || {})) cityPrefs[k] = cleanPrefs(v);
   // lo guardado antes de la v58 no tenía este dato: quien ya tenía un viaje había contestado las preguntas iniciales
   return { ...base, ...o, prefs: cleanPrefs(o.prefs), cityPrefs, prefsDone: typeof o.prefsDone === 'boolean' ? o.prefsDone : !!o.onboarded,
-    trip: migrateTrip(o.trip, base.trip), filters: { ...base.filters, ...(o.filters || {}) },
+    trip: migrateTrip(o.trip, base.trip), filters: { ...base.filters, ...(o.filters || {}) }, onlyTrip: o.onlyTrip === true,
     autoPrefs: cleanAuto(o.autoPrefs, base.autoPrefs), budget: cleanBudget(o.budget),
     tickets: upgradeTickets(o.tickets), limits: cleanLimits(o.limits), starts: cleanStarts(o.starts), live: migrateLive(o.live) || base.live,
     favs: Array.isArray(o.favs) ? o.favs.filter(x => typeof x === 'string') : [], myPlaces: Array.isArray(o.myPlaces) ? o.myPlaces : [], notes: o.notes && typeof o.notes === 'object' && !Array.isArray(o.notes) ? o.notes : {},

@@ -16,7 +16,7 @@ import { S, UI, save, tx, begin, commit, storedTrips, isUnsaved, onSaveState, re
 import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, SCALE, level, defaultPrefs, PRIO_TXT, PRIO_HINT, PACE_TXT, PACE_ICON, profileFor, perDayFrom, perDayOther, walkLimits, fitnessText } from './lib/prefs.js';
 import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN, WALK_SPEED } from './lib/optimizer.js';
 import { evalAll, problemsOf, problemText, moveTargets, fitsOn, repairDays, dupIds, dedupeDay } from './lib/dayfit.js';
-import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, cutFromTexts, calendarRef, canGoBack } from './lib/trip.js';
+import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, cutFromTexts, calendarRef, canGoBack, cityHasStops, onlyTripOn } from './lib/trip.js';
 import { autoPlanSteps } from './lib/autoplan.js';
 import { paseosFueraDelArmado } from './lib/traza.js';
 import { untilOffer, untilLimit, copyFrom, ceil15, fromTooEarly, START_MIN, START_DEFAULT, UNTIL_DEFAULT } from './lib/wizhours.js';
@@ -245,8 +245,8 @@ function cityFilterHtml() {
     : `<button class="cfchip" onclick="App.cityFilter('${c}')">${esc(cityName(c))}</button>`).join('')}</div>`;
 }
 function requestRoutesForView() {
-  const assigned = new Set(S.assign.map(a => a.id));
-  for (const it of WALKS) if (!assigned.has(it.id) && (filterOn(it, S.filters) || UI.sel === it.id || UI.hover === it.id)) pedirRutaPaseo(it);
+  const assigned = new Set(S.assign.map(a => a.id)), only = onlyTripOn();
+  for (const it of WALKS) if (!assigned.has(it.id) && ((!only && filterOn(it, S.filters)) || UI.sel === it.id || UI.hover === it.id)) pedirRutaPaseo(it);
   for (const p of PLANS) {
     for (const s of p.sim.steps) {
       pedirRutaPaseo(s.it);
@@ -289,7 +289,6 @@ $('#app').innerHTML = `
     <div class="ov ov-tc" id="banner"></div>
     <div class="mapacts" id="mapacts">
       <button onclick="App.sheet(true)">${ic('compass', 20)}<span>Explorar</span></button>
-      <button onclick="App.tab('tickets')">${ic('ticket', 20)}<span>Tus entradas</span></button>
       <button class="magic" onclick="App.wizard()">${ic('sparkles', 20)}<span>Planificar</span></button></div>
   </main>
   <nav class="bnav" id="bnav" aria-label="Secciones">${SECTIONS.map(x => secBtn('', x, true)).join('')}</nav>
@@ -359,6 +358,7 @@ function renderFilters() {
     <button class="fbtn ${UI.filtersOpen ? 'open' : ''}" onclick="App.filterMenu()" aria-expanded="${UI.filtersOpen}">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
       Filtros <small>${on}/${FILTERS.length}</small><i>${UI.filtersOpen ? ic('chevron-up', 14) : ic('chevron-down', 14)}</i></button>
+    ${!noTrip() && cityHasStops() ? `<button class="fbtn onlybtn" onclick="App.onlyTrip()">${ic(S.onlyTrip ? 'eye' : 'eye-off', 18)}<span>${S.onlyTrip ? 'Ver otros lugares' : 'Solo mi viaje'}</span></button>` : ''}
     ${UI.filtersOpen ? `<div class="fmenu">
       <div class="fall"><button class="link" onclick="App.filterAll(true)">Marcar todos</button><button class="link" onclick="App.filterAll(false)">Desmarcar todos</button></div>
       ${FILTERS.map(f => `<label class="frow"><input type="checkbox" ${S.filters[f.key] ? 'checked' : ''} onchange="App.filter('${f.key}')">
@@ -403,7 +403,9 @@ function renderLegend() {
      <span><b>${dlab(p.d)}</b> · ${fmtDay(tripDate(p.d))}<br><small>${nStops(p.order)} paradas · ${ic('footprints')} ${km(p.sim.walkKm)} · fin previsto ${fmt(p.sim.end)}</small></span></button>`).join('');
   $('#legend').innerHTML = rows ? `<div class="legend">${rows}</div>` : '';
 }
+let pickingWalk = false;
 function renderBanner() {
+  if (pickingWalk !== !!UI.walkFrom) { pickingWalk = !!UI.walkFrom; if (S.onlyTrip) renderMap({ plans: mapPlans() }); }   // «Solo mi viaje» se suspende mientras se elige el destino de un paseo propio
   let h = '';
   if (UI.pickHotel) h = `<div class="banner">${ic('bed-double')} <b>${isMobile() ? 'Tocá en el mapa' : 'Hacé clic en el mapa'}</b> donde está tu alojamiento <button class="btn sm line" onclick="App.cancelModes()">Cancelar</button></div>`;
   else if (UI.pickPlace) h = `<div class="banner">${ic('map-pin')} <b>${isMobile() ? 'Tocá en el mapa' : 'Hacé clic en el mapa'}</b> donde está el lugar <button class="btn sm line" onclick="App.cancelModes()">Cancelar</button></div>`;
@@ -3644,10 +3646,15 @@ window.App = {
   savePref,
   search(v) { UI.q = v; if (UI.near) renderNear(); else renderExploreList(); },
   filter(k) {
-    S.filters[k] = !S.filters[k];
+    S.filters[k] = !S.filters[k]; if (S.filters[k]) S.onlyTrip = false;   // prender un filtro es pedir ver esos lugares
     afterFilterChange();
   },
-  filterAll(on) { for (const f of FILTERS) S.filters[f.key] = on; afterFilterChange(); },
+  filterAll(on) { for (const f of FILTERS) S.filters[f.key] = on; if (on) S.onlyTrip = false; afterFilterChange(); },
+  onlyTrip() {   // Mapa: «Solo mi viaje» ↔ «Ver otros lugares»
+    S.onlyTrip = !S.onlyTrip;
+    if (S.onlyTrip && UI.sel && !daysOf(UI.sel).length) UI.sel = null;   // el lugar marcado no está en el viaje: se esconde como los demás
+    afterFilterChange();
+  },
   filterMenu() { UI.filtersOpen = !UI.filtersOpen; renderFilters(); },
   togglePanel() { setCollapsed(!UI.collapsed); },
   // lista ↔ mapa
