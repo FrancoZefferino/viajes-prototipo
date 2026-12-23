@@ -1,0 +1,177 @@
+{
+ "ciudad": "ceskykrumlov",
+ "paseos": {
+  "w-ceskykrumlov-puerta-latran-plaza-schiele": {
+   "anclas": [
+    {
+     "ref": "osm:w32076094@0.706",
+     "nombre": "Latrán",
+     "lat": 48.814784,
+     "lng": 14.317125,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w749736398@0.782",
+     "nombre": "Latrán",
+     "lat": 48.813389,
+     "lng": 14.317085,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w157471007@0.487",
+     "nombre": "Svornosti",
+     "lat": 48.810759,
+     "lng": 14.315083,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w1383769349@0.335",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 48.810266,
+     "lng": 14.315827,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w26826734@0.418",
+     "nombre": "Široká",
+     "lat": 48.810735,
+     "lng": 14.313576,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q36861512",
+     "nombre": "Budějovická brána",
+     "lat": 48.81478,
+     "lng": 14.3171,
+     "distM": 2.2
+    },
+    {
+     "ref": "osm:w749736398@0.782",
+     "nombre": "Latrán",
+     "lat": 48.813389,
+     "lng": 14.317085,
+     "distM": 0.6
+    },
+    {
+     "ref": "b:wd-Q2164919",
+     "nombre": "Castillo de Český Krumlov",
+     "lat": 48.8125,
+     "lng": 14.31528,
+     "distM": 74.3
+    },
+    {
+     "ref": "osm:w157471007@0.487",
+     "nombre": "Svornosti",
+     "lat": 48.810759,
+     "lng": 14.315083,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q6837188",
+     "nombre": "Kostel svatého Víta v Českém Krumlově",
+     "lat": 48.81,
+     "lng": 14.31611,
+     "distM": 34.9
+    },
+    {
+     "ref": "b:wd-Q1298884",
+     "nombre": "Egon Schiele Art Centrum",
+     "lat": 48.81068,
+     "lng": 14.3132,
+     "distM": 28.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Egon Schiele, contemporáneo de Gustav Klimt, instaló por un tiempo su caballete en Český Krumlov y pintó sus paisajes",
+     "fuente": "wikivoyage:en:Český Krumlov"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.9,
+    "puntos": 28,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 517,
+    "anclas": [
+     {
+      "ref": "osm:w32076094@0.706",
+      "distM": 0.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:w749736398@0.782",
+      "distM": 0.6,
+      "km": 0.167
+     },
+     {
+      "ref": "osm:w157471007@0.487",
+      "distM": 0.1,
+      "km": 0.569
+     },
+     {
+      "ref": "osm:w1383769349@0.335",
+      "distM": 0.7,
+      "km": 0.667
+     },
+     {
+      "ref": "osm:w26826734@0.418",
+      "distM": 0.4,
+      "km": 0.899
+     }
+    ],
+    "sepMaxKm": 0.326,
+    "rodeo": 1.343,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q36861512",
+      "nombre": "Budějovická brána",
+      "distM": 2.2
+     },
+     {
+      "ref": "osm:w749736398@0.782",
+      "nombre": "Latrán",
+      "distM": 0.6
+     },
+     {
+      "ref": "b:wd-Q2164919",
+      "nombre": "Castillo de Český Krumlov",
+      "distM": 74.3
+     },
+     {
+      "ref": "osm:w157471007@0.487",
+      "nombre": "Svornosti",
+      "distM": 0.1
+     },
+     {
+      "ref": "b:wd-Q6837188",
+      "nombre": "Kostel svatého Víta v Českém Krumlově",
+      "distM": 34.9
+     },
+     {
+      "ref": "b:wd-Q1298884",
+      "nombre": "Egon Schiele Art Centrum",
+      "distM": 28.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.019
+   },
+   "avisos": [
+    "largo: 0,90 km, cerca del límite (0,8 a 5,5 km)",
+    "rodeo: entre «(sin nombre: highway=footway)» y «Široká» el recorrido mide 1,34 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "30ad5042ba8f3e7dabf05ecac25b5185f71a8cd7f06a6f19040a4d0103264cb1",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/14.317125,48.814784;14.317085,48.813389;14.315083,48.810759;14.315827,48.810266;14.313576,48.810735?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:13.522Z",
+    "distanciaM": 917.6
+   }
+  }
+ },
+ "descartados": {}
+}

@@ -1,0 +1,140 @@
+{
+ "ciudad": "heraclion",
+ "paseos": {
+  "w-heraclion-25-de-agosto-agios-minas": {
+   "anclas": [
+    {
+     "ref": "osm:w541862116@0.726",
+     "nombre": "25ης Αυγούστου",
+     "lat": 35.341802,
+     "lng": 25.134387,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w625976563@0.237",
+     "nombre": "25ης Αυγούστου",
+     "lat": 35.341024,
+     "lng": 25.134231,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w621951459@0.416",
+     "nombre": "Παπαγιαννάκη",
+     "lat": 35.340189,
+     "lng": 25.134804,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w621718944@0.722",
+     "nombre": "Πλατεία Ελευθερίου Βενιζέλου",
+     "lat": 35.339102,
+     "lng": 25.133083,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w50729020@0.551",
+     "nombre": "Αγίου Μηνά",
+     "lat": 35.337199,
+     "lng": 25.130616,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q4426010",
+     "nombre": "Iglesia de San Tito",
+     "lat": 35.34012,
+     "lng": 25.13474,
+     "distM": 8.2
+    },
+    {
+     "ref": "b:wd-Q15616490",
+     "nombre": "Morosini Fountain",
+     "lat": 35.33917,
+     "lng": 25.13314,
+     "distM": 9.2
+    },
+    {
+     "ref": "b:wd-Q2942217",
+     "nombre": "Catedral de Agios Minas",
+     "lat": 35.3375,
+     "lng": 25.13083,
+     "distM": 38.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La iglesia de San Tito es conocida por albergar el cráneo del santo",
+     "fuente": "wikivoyage:es:Heraclión"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.845,
+    "puntos": 14,
+    "resumen": 12,
+    "minutos": 20,
+    "retroceso": 0,
+    "extremosM": 613,
+    "anclas": [
+     {
+      "ref": "osm:w541862116@0.726",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w625976563@0.237",
+      "distM": 0.2,
+      "km": 0.087
+     },
+     {
+      "ref": "osm:w621951459@0.416",
+      "distM": 1.4,
+      "km": 0.24
+     },
+     {
+      "ref": "osm:w621718944@0.722",
+      "distM": 0.1,
+      "km": 0.492
+     },
+     {
+      "ref": "osm:w50729020@0.551",
+      "distM": 0.4,
+      "km": 0.845
+     }
+    ],
+    "sepMaxKm": 0.307,
+    "rodeo": 1.279,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q4426010",
+      "nombre": "Iglesia de San Tito",
+      "distM": 8.2
+     },
+     {
+      "ref": "b:wd-Q15616490",
+      "nombre": "Morosini Fountain",
+      "distM": 9.2
+     },
+     {
+      "ref": "b:wd-Q2942217",
+      "nombre": "Catedral de Agios Minas",
+      "distM": 38.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [
+    "largo: 0,84 km, cerca del límite (0,8 a 5,5 km)"
+   ],
+   "ruta": {
+    "sha256": "9788d736c783dc055c81254010c270621b4f8454fc9345ce542f91e8d06ba0d9",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/25.134387,35.341802;25.134231,35.341024;25.134804,35.340189;25.133083,35.339102;25.130616,35.337199?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:40:05.979Z",
+    "distanciaM": 851
+   }
+  }
+ },
+ "descartados": {}
+}

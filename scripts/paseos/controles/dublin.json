@@ -1,0 +1,316 @@
+{
+ "ciudad": "dublin",
+ "paseos": {
+  "w-dublin-trinity-castillo-san-patricio": {
+   "anclas": [
+    {
+     "ref": "osm:w1314753870@0.073",
+     "nombre": "New Square",
+     "lat": 53.343947,
+     "lng": -6.254683,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w43979761@0.247",
+     "nombre": "College Green",
+     "lat": 53.344443,
+     "lng": -6.259966,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w4396059@0",
+     "nombre": "Dame Street",
+     "lat": 53.344113,
+     "lng": -6.267234,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w128570043@0.544",
+     "nombre": "Christchurch Place",
+     "lat": 53.343,
+     "lng": -6.271371,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w20848455@0.299",
+     "nombre": "Patrick Street",
+     "lat": 53.339616,
+     "lng": -6.272479,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q856559",
+     "nombre": "Biblioteca del Trinity College",
+     "lat": 53.34381,
+     "lng": -6.25464,
+     "distM": 15.7
+    },
+    {
+     "ref": "b:wd-Q2748428",
+     "nombre": "College Green",
+     "lat": 53.34444,
+     "lng": -6.26,
+     "distM": 2.2
+    },
+    {
+     "ref": "osm:w4396059@0",
+     "nombre": "Dame Street",
+     "lat": 53.344113,
+     "lng": -6.267234,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q742767",
+     "nombre": "Castillo de Dublín",
+     "lat": 53.34311,
+     "lng": -6.26739,
+     "distM": 97.4
+    },
+    {
+     "ref": "b:wd-Q1067803",
+     "nombre": "Catedral de la Santísima Trinidad de Dublín",
+     "lat": 53.34306,
+     "lng": -6.27139,
+     "distM": 7.1
+    },
+    {
+     "ref": "b:wd-Q846365",
+     "nombre": "Catedral de San Patricio de Dublín",
+     "lat": 53.33944,
+     "lng": -6.27139,
+     "distM": 75.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Christ Church: una iglesia de madera de los vikingos hacia 1030 y la de piedra de la década de 1180; es uno de los edificios más antiguos de Dublín",
+     "fuente": "wikivoyage:en:Dublin"
+    },
+    {
+     "dato": "El castillo de Dublín fue la sede del poder británico en Irlanda",
+     "fuente": "wikivoyage:en:Dublin"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.659,
+    "puntos": 31,
+    "resumen": 12,
+    "minutos": 45,
+    "retroceso": 0,
+    "extremosM": 1276,
+    "anclas": [
+     {
+      "ref": "osm:w1314753870@0.073",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w43979761@0.247",
+      "distM": 0.1,
+      "km": 0.404
+     },
+     {
+      "ref": "osm:w4396059@0",
+      "distM": 0.2,
+      "km": 0.914
+     },
+     {
+      "ref": "osm:w128570043@0.544",
+      "distM": 0.3,
+      "km": 1.25
+     },
+     {
+      "ref": "osm:w20848455@0.299",
+      "distM": 0.4,
+      "km": 1.659
+     }
+    ],
+    "sepMaxKm": 0.484,
+    "rodeo": 1.137,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q856559",
+      "nombre": "Biblioteca del Trinity College",
+      "distM": 15.7
+     },
+     {
+      "ref": "b:wd-Q2748428",
+      "nombre": "College Green",
+      "distM": 2.2
+     },
+     {
+      "ref": "osm:w4396059@0",
+      "nombre": "Dame Street",
+      "distM": 0.2
+     },
+     {
+      "ref": "b:wd-Q742767",
+      "nombre": "Castillo de Dublín",
+      "distM": 97.4
+     },
+     {
+      "ref": "b:wd-Q1067803",
+      "nombre": "Catedral de la Santísima Trinidad de Dublín",
+      "distM": 7.1
+     },
+     {
+      "ref": "b:wd-Q846365",
+      "nombre": "Catedral de San Patricio de Dublín",
+      "distM": 75.1
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "64e4f4f3c1c264db738b20b3b0467b44aa9b439b1fa5d351441fceef321da314",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-6.254683,53.343947;-6.259966,53.344443;-6.267234,53.344113;-6.271371,53.343;-6.272479,53.339616?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:38:51.556Z",
+    "distanciaM": 1675.5
+   }
+  },
+  "w-dublin-aguja-puente-hapenny-temple-bar": {
+   "anclas": [
+    {
+     "ref": "osm:w1297446342@0.997",
+     "nombre": "O'Connell Street Lower",
+     "lat": 53.349784,
+     "lng": -6.260397,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w524135471@0",
+     "nombre": "O'Connell Bridge",
+     "lat": 53.347063,
+     "lng": -6.258992,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w808122953@0.562",
+     "nombre": "Ha'penny Bridge",
+     "lat": 53.346301,
+     "lng": -6.263096,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w43984173@0.079",
+     "nombre": "Temple Bar",
+     "lat": 53.345535,
+     "lng": -6.264206,
+     "distM": 0.5
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1134365",
+     "nombre": "Spire de Dublín",
+     "lat": 53.34972,
+     "lng": -6.26028,
+     "distM": 3.4
+    },
+    {
+     "ref": "osm:w1297446342@0.997",
+     "nombre": "O'Connell Street Lower",
+     "lat": 53.349784,
+     "lng": -6.260397,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-Q1034624",
+     "nombre": "Ha'penny Bridge",
+     "lat": 53.3461,
+     "lng": -6.263,
+     "distM": 1.6
+    },
+    {
+     "ref": "osm:w43984173@0.079",
+     "nombre": "Temple Bar",
+     "lat": 53.345535,
+     "lng": -6.264206,
+     "distM": 0.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Ha'penny Bridge es un arco de hierro fundido sobre el Liffey, el que aparece en las postales y en locaciones de películas",
+     "fuente": "wikivoyage:en:Dublin"
+    },
+    {
+     "dato": "En el levantamiento de Pascua de 1916 los rebeldes tomaron el correo central de la calle O'Connell",
+     "fuente": "wikivoyage:en:Dublin"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.854,
+    "puntos": 9,
+    "resumen": 7,
+    "minutos": 20,
+    "retroceso": 0,
+    "extremosM": 534,
+    "anclas": [
+     {
+      "ref": "osm:w1297446342@0.997",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w524135471@0",
+      "distM": 0,
+      "km": 0.321
+     },
+     {
+      "ref": "osm:w808122953@0.562",
+      "distM": 0.2,
+      "km": 0.684
+     },
+     {
+      "ref": "osm:w43984173@0.079",
+      "distM": 0.5,
+      "km": 0.854
+     }
+    ],
+    "sepMaxKm": 0.315,
+    "rodeo": 1.273,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1134365",
+      "nombre": "Spire de Dublín",
+      "distM": 3.4
+     },
+     {
+      "ref": "osm:w1297446342@0.997",
+      "nombre": "O'Connell Street Lower",
+      "distM": 0.5
+     },
+     {
+      "ref": "b:wd-Q1034624",
+      "nombre": "Ha'penny Bridge",
+      "distM": 1.6
+     },
+     {
+      "ref": "osm:w43984173@0.079",
+      "nombre": "Temple Bar",
+      "distM": 0.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.015
+   },
+   "avisos": [
+    "largo: 0,85 km, cerca del límite (0,8 a 5,5 km)"
+   ],
+   "ruta": {
+    "sha256": "9fc98919255a7a79493bc27217399334713d11589f844bef64b5a376f180ca74",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-6.260397,53.349784;-6.258992,53.347063;-6.263096,53.346301;-6.264206,53.345535?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:38:52.946Z",
+    "distanciaM": 867
+   }
+  }
+ },
+ "descartados": {}
+}

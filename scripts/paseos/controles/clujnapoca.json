@@ -1,0 +1,140 @@
+{
+ "ciudad": "clujnapoca",
+ "paseos": {
+  "w-clujnapoca-museo-bastion-de-los-sastres": {
+   "anclas": [
+    {
+     "ref": "osm:w556084241@0.75",
+     "nombre": "Piața Muzeului",
+     "lat": 46.771589,
+     "lng": 23.587175,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w79816479@0.843",
+     "nombre": "Piața Unirii",
+     "lat": 46.770148,
+     "lng": 23.590262,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w44356591@0.372",
+     "nombre": "Piața Avram Iancu",
+     "lat": 46.771909,
+     "lng": 23.595834,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w302113474@0.628",
+     "nombre": "Piața Ștefan cel Mare",
+     "lat": 46.769987,
+     "lng": 23.596948,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w1561132500@0.715",
+     "nombre": "Strada Baba Novac",
+     "lat": 46.768244,
+     "lng": 23.597202,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q923595",
+     "nombre": "Iglesia de San Miguel",
+     "lat": 46.77,
+     "lng": 23.58972,
+     "distM": 44.4
+    },
+    {
+     "ref": "b:wd-Q669890",
+     "nombre": "Catedral de Nuestra Señora de la Asunción de Cluj-Napoca",
+     "lat": 46.77197,
+     "lng": 23.59604,
+     "distM": 17.3
+    },
+    {
+     "ref": "b:wd-osmr16837461",
+     "nombre": "Bastión de los Sastres",
+     "lat": 46.76828,
+     "lng": 23.59744,
+     "distM": 18.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "En la plaza del Museo está el monasterio franciscano, de arquitectura gótica y barroca que se remonta al siglo XIV",
+     "fuente": "wikivoyage:en:Cluj-Napoca"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.506,
+    "puntos": 20,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0.033,
+    "extremosM": 850,
+    "anclas": [
+     {
+      "ref": "osm:w556084241@0.75",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w79816479@0.843",
+      "distM": 0.3,
+      "km": 0.426
+     },
+     {
+      "ref": "osm:w44356591@0.372",
+      "distM": 0.2,
+      "km": 1.03
+     },
+     {
+      "ref": "osm:w302113474@0.628",
+      "distM": 0.6,
+      "km": 1.274
+     },
+     {
+      "ref": "osm:w1561132500@0.715",
+      "distM": 0.3,
+      "km": 1.505
+     }
+    ],
+    "sepMaxKm": 0.467,
+    "rodeo": 1.498,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q923595",
+      "nombre": "Iglesia de San Miguel",
+      "distM": 44.4
+     },
+     {
+      "ref": "b:wd-Q669890",
+      "nombre": "Catedral de Nuestra Señora de la Asunción de Cluj-Napoca",
+      "distM": 17.3
+     },
+     {
+      "ref": "b:wd-osmr16837461",
+      "nombre": "Bastión de los Sastres",
+      "distM": 18.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.011
+   },
+   "avisos": [
+    "rodeo: entre «Piața Muzeului» y «Piața Unirii» el recorrido mide 1,50 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "b9312dc9be0dc1a1033df12aa7066fe9d4aaae1184c0dd85b26bd82523143035",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/23.587175,46.771589;23.590262,46.770148;23.595834,46.771909;23.596948,46.769987;23.597202,46.768244?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:40:14.929Z",
+    "distanciaM": 1522.3
+   }
+  }
+ },
+ "descartados": {}
+}

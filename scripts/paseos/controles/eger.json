@@ -1,0 +1,169 @@
+{
+ "ciudad": "eger",
+ "paseos": {
+  "w-eger-basilica-plaza-dobo-castillo": {
+   "anclas": [
+    {
+     "ref": "osm:w19846881@0.112",
+     "nombre": "Eszterházy tér",
+     "lat": 47.898999,
+     "lng": 20.373334,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w322817262@0.783",
+     "nombre": "Kossuth Lajos utca",
+     "lat": 47.900725,
+     "lng": 20.378445,
+     "distM": 2.2
+    },
+    {
+     "ref": "osm:w157865861@0.179",
+     "nombre": "Dobó István tér",
+     "lat": 47.902834,
+     "lng": 20.376963,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w322817259@0.934",
+     "nombre": "Knézich Károly utca",
+     "lat": 47.904723,
+     "lng": 20.376407,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w973340357@0",
+     "nombre": "Dobó István utca",
+     "lat": 47.903381,
+     "lng": 20.37809,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q735805",
+     "nombre": "Catedral Basílica de San Juan Apóstol",
+     "lat": 47.8994,
+     "lng": 20.37326,
+     "distM": 39.7
+    },
+    {
+     "ref": "osm:w157865861@0.179",
+     "nombre": "Dobó István tér",
+     "lat": 47.902834,
+     "lng": 20.376963,
+     "distM": 1.1
+    },
+    {
+     "ref": "b:wd-Q162291",
+     "nombre": "Páduai Szent Antal-templom",
+     "lat": 47.90241,
+     "lng": 20.37709,
+     "distM": 46.6
+    },
+    {
+     "ref": "b:wd-Q987958",
+     "nombre": "Egri minaret",
+     "lat": 47.90467,
+     "lng": 20.37636,
+     "distM": 6.7
+    },
+    {
+     "ref": "b:wd-Q721728",
+     "nombre": "Castillo de Eger",
+     "lat": 47.9039,
+     "lng": 20.3794,
+     "distM": 113.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El minarete de Eger es el minarete turco más septentrional de Europa",
+     "fuente": "wikivoyage:en:Eger"
+    },
+    {
+     "dato": "El Liceo es un edificio barroco frente a la basílica que funciona como colegio y guarda la biblioteca del arzobispo",
+     "fuente": "wikivoyage:en:Eger"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.3,
+    "puntos": 27,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 601,
+    "anclas": [
+     {
+      "ref": "osm:w19846881@0.112",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w322817262@0.783",
+      "distM": 2.2,
+      "km": 0.451
+     },
+     {
+      "ref": "osm:w157865861@0.179",
+      "distM": 1.1,
+      "km": 0.814
+     },
+     {
+      "ref": "osm:w322817259@0.934",
+      "distM": 0.4,
+      "km": 1.09
+     },
+     {
+      "ref": "osm:w973340357@0",
+      "distM": 0.1,
+      "km": 1.3
+     }
+    ],
+    "sepMaxKm": 0.427,
+    "rodeo": 1.404,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q735805",
+      "nombre": "Catedral Basílica de San Juan Apóstol",
+      "distM": 39.7
+     },
+     {
+      "ref": "osm:w157865861@0.179",
+      "nombre": "Dobó István tér",
+      "distM": 1.1
+     },
+     {
+      "ref": "b:wd-Q162291",
+      "nombre": "Páduai Szent Antal-templom",
+      "distM": 46.6
+     },
+     {
+      "ref": "b:wd-Q987958",
+      "nombre": "Egri minaret",
+      "distM": 6.7
+     },
+     {
+      "ref": "b:wd-Q721728",
+      "nombre": "Castillo de Eger",
+      "distM": 113.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.011
+   },
+   "avisos": [
+    "rodeo: entre «Kossuth Lajos utca» y «Dobó István tér» el recorrido mide 1,40 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "lugar nombrado «Castillo de Eger» (b:wd-Q721728): queda a 113 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "90d7c84a2e84f57d05ccdc106bba2373b8a4daed6b634887bfdc1d6680cb21c8",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/20.373334,47.898999;20.378445,47.900725;20.376963,47.902834;20.376407,47.904723;20.37809,47.903381?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:17.359Z",
+    "distanciaM": 1314.8
+   }
+  }
+ },
+ "descartados": {}
+}

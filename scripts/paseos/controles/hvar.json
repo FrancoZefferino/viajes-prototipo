@@ -1,0 +1,170 @@
+{
+ "ciudad": "hvar",
+ "paseos": {
+  "w-hvar-franciscanos-plaza-stella-maris": {
+   "anclas": [
+    {
+     "ref": "osm:w129017277@0.53",
+     "nombre": "Šetalište put Križa",
+     "lat": 43.168519,
+     "lng": 16.443051,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w167304941@0.205",
+     "nombre": "Riva",
+     "lat": 43.17133,
+     "lng": 16.441559,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w146357646@0.053",
+     "nombre": "Trg svetog Stjepana",
+     "lat": 43.172175,
+     "lng": 16.443192,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w146357646@0.742",
+     "nombre": "Trg svetog Stjepana",
+     "lat": 43.172423,
+     "lng": 16.442209,
+     "distM": 0.6
+    },
+    {
+     "ref": "b:wd-Q56871937",
+     "nombre": "Iglesia Stella Maris (ciudad de Hvar)",
+     "lat": 43.17113,
+     "lng": 16.43853,
+     "distM": 9.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q56884455",
+     "nombre": "Franjevački samostan i crkva sv. Marije od Milosti u Hvaru",
+     "lat": 43.16833,
+     "lng": 16.44309,
+     "distM": 21.3
+    },
+    {
+     "ref": "osm:w167304941@0.205",
+     "nombre": "Riva",
+     "lat": 43.17133,
+     "lng": 16.441559,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q2671064",
+     "nombre": "Catedral de San Esteban",
+     "lat": 43.17218,
+     "lng": 16.44316,
+     "distM": 2.3
+    },
+    {
+     "ref": "osm:w146357646@0.742",
+     "nombre": "Trg svetog Stjepana",
+     "lat": 43.172423,
+     "lng": 16.442209,
+     "distM": 0.6
+    },
+    {
+     "ref": "b:wd-Q56871937",
+     "nombre": "Iglesia Stella Maris (ciudad de Hvar)",
+     "lat": 43.17113,
+     "lng": 16.43853,
+     "distM": 9.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La catedral de San Esteban, de los siglos XVI y XVII, preside un extremo de la plaza principal, una de las más grandes de Dalmacia",
+     "fuente": "wikivoyage:en:Hvar"
+    },
+    {
+     "dato": "El campanario de la catedral tiene cuatro pisos",
+     "fuente": "wikivoyage:en:Hvar"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.292,
+    "puntos": 34,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0.015,
+    "extremosM": 458,
+    "anclas": [
+     {
+      "ref": "osm:w129017277@0.53",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w167304941@0.205",
+      "distM": 0.1,
+      "km": 0.445
+     },
+     {
+      "ref": "osm:w146357646@0.053",
+      "distM": 0.3,
+      "km": 0.676
+     },
+     {
+      "ref": "osm:w146357646@0.742",
+      "distM": 0.6,
+      "km": 0.889
+     },
+     {
+      "ref": "b:wd-Q56871937",
+      "distM": 9.2,
+      "km": 1.292
+     }
+    ],
+    "sepMaxKm": 0.334,
+    "rodeo": 1.426,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q56884455",
+      "nombre": "Franjevački samostan i crkva sv. Marije od Milosti u Hvaru",
+      "distM": 21.3
+     },
+     {
+      "ref": "osm:w167304941@0.205",
+      "nombre": "Riva",
+      "distM": 0.1
+     },
+     {
+      "ref": "b:wd-Q2671064",
+      "nombre": "Catedral de San Esteban",
+      "distM": 2.3
+     },
+     {
+      "ref": "osm:w146357646@0.742",
+      "nombre": "Trg svetog Stjepana",
+      "distM": 0.6
+     },
+     {
+      "ref": "b:wd-Q56871937",
+      "nombre": "Iglesia Stella Maris (ciudad de Hvar)",
+      "distM": 9.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [
+    "rodeo: entre «Šetalište put Križa» y «Riva» el recorrido mide 1,33 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Riva» y «Trg svetog Stjepana» el recorrido mide 1,43 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Trg svetog Stjepana» y «Trg svetog Stjepana» el recorrido mide 1,42 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "1af1580d21e1a738d3c793749afb7d31a348ee7fa3057e0b2cdbeb7ebbff4b28",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/16.443051,43.168519;16.441559,43.17133;16.443192,43.172175;16.442209,43.172423;16.43853,43.17113?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:40.374Z",
+    "distanciaM": 1304
+   }
+  }
+ },
+ "descartados": {}
+}

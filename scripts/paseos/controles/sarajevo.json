@@ -1,0 +1,190 @@
+{
+ "ciudad": "sarajevo",
+ "paseos": {
+  "w-sarajevo-vijecnica-bascarsija-llama-eterna": {
+   "anclas": [
+    {
+     "ref": "osm:w182065656@0.438",
+     "nombre": "Brodac",
+     "lat": 43.859151,
+     "lng": 18.432986,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w548827011@0.984",
+     "nombre": "Baščaršija",
+     "lat": 43.859698,
+     "lng": 18.431297,
+     "distM": 1.2
+    },
+    {
+     "ref": "osm:w10485144@0.704",
+     "nombre": "Sarači",
+     "lat": 43.859438,
+     "lng": 18.428993,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w23487204@0.407",
+     "nombre": "Ferhadija",
+     "lat": 43.859241,
+     "lng": 18.427074,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w23487204@0.998",
+     "nombre": "Ferhadija",
+     "lat": 43.859003,
+     "lng": 18.425526,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q3490665",
+     "nombre": "Vječna vatra memorijal",
+     "lat": 43.85881,
+     "lng": 18.42187,
+     "distM": 0.8
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q16831150",
+     "nombre": "Vijećnica",
+     "lat": 43.85912,
+     "lng": 18.43323,
+     "distM": 19.5
+    },
+    {
+     "ref": "b:wd-Q1062192",
+     "nombre": "Sebilj",
+     "lat": 43.85972,
+     "lng": 18.43126,
+     "distM": 2.5
+    },
+    {
+     "ref": "b:wd-Q1255835",
+     "nombre": "Gazi Husrev-begova džamija",
+     "lat": 43.85917,
+     "lng": 18.42903,
+     "distM": 29.4
+    },
+    {
+     "ref": "b:wd-Q1261159",
+     "nombre": "Ferhadija džamija",
+     "lat": 43.8589,
+     "lng": 18.42713,
+     "distM": 38.7
+    },
+    {
+     "ref": "b:wd-Q1267112",
+     "nombre": "Catedral del Corazón de Jesús",
+     "lat": 43.85929,
+     "lng": 18.42539,
+     "distM": 33.5
+    },
+    {
+     "ref": "b:wd-Q3490665",
+     "nombre": "Vječna vatra memorijal",
+     "lat": 43.85881,
+     "lng": 18.42187,
+     "distM": 0.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La fuente Sebilj, de madera y estilo pseudo-otomano, es la fuente más emblemática de Sarajevo, en el barrio de Baščaršija",
+     "fuente": "wikivoyage:en:Sarajevo"
+    },
+    {
+     "dato": "La Vijećnica, el antiguo ayuntamiento de estilo pseudomorisco, se construyó entre 1892 y 1894",
+     "fuente": "wikivoyage:en:Sarajevo"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.007,
+    "puntos": 16,
+    "resumen": 10,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 894,
+    "anclas": [
+     {
+      "ref": "osm:w182065656@0.438",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w548827011@0.984",
+      "distM": 1.2,
+      "km": 0.195
+     },
+     {
+      "ref": "osm:w10485144@0.704",
+      "distM": 0.3,
+      "km": 0.416
+     },
+     {
+      "ref": "osm:w23487204@0.407",
+      "distM": 0.7,
+      "km": 0.572
+     },
+     {
+      "ref": "osm:w23487204@0.998",
+      "distM": 0.1,
+      "km": 0.699
+     },
+     {
+      "ref": "b:wd-Q3490665",
+      "distM": 0.8,
+      "km": 1.007
+     }
+    ],
+    "sepMaxKm": 0.294,
+    "rodeo": 1.299,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q16831150",
+      "nombre": "Vijećnica",
+      "distM": 19.5
+     },
+     {
+      "ref": "b:wd-Q1062192",
+      "nombre": "Sebilj",
+      "distM": 2.5
+     },
+     {
+      "ref": "b:wd-Q1255835",
+      "nombre": "Gazi Husrev-begova džamija",
+      "distM": 29.4
+     },
+     {
+      "ref": "b:wd-Q1261159",
+      "nombre": "Ferhadija džamija",
+      "distM": 38.7
+     },
+     {
+      "ref": "b:wd-Q1267112",
+      "nombre": "Catedral del Corazón de Jesús",
+      "distM": 33.5
+     },
+     {
+      "ref": "b:wd-Q3490665",
+      "nombre": "Vječna vatra memorijal",
+      "distM": 0.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.003
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "875d30ee289fcfb8fe28d72b1fc63b86d6a18ed62e9604e500e84d6eea2054d4",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/18.432986,43.859151;18.431297,43.859698;18.428993,43.859438;18.427074,43.859241;18.425526,43.859003;18.42187,43.85881?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:49.349Z",
+    "distanciaM": 1009.9
+   }
+  }
+ },
+ "descartados": {}
+}

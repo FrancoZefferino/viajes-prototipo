@@ -1,0 +1,277 @@
+{
+ "ciudad": "pecs",
+ "paseos": {
+  "w-pecs-catedral-szechenyi-kiraly": {
+   "anclas": [
+    {
+     "ref": "osm:w204662515@0.588",
+     "nombre": "Dóm tér",
+     "lat": 46.078409,
+     "lng": 18.223626,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w227960710@0.952",
+     "nombre": "Széchenyi tér",
+     "lat": 46.076099,
+     "lng": 18.228301,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w4306332@0.378",
+     "nombre": "Király utca",
+     "lat": 46.076527,
+     "lng": 18.230513,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w4306332@0.95",
+     "nombre": "Király utca",
+     "lat": 46.077,
+     "lng": 18.233477,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q723968",
+     "nombre": "Catedral Basílica de San Pedro y San Pablo",
+     "lat": 46.07858,
+     "lng": 18.22361,
+     "distM": 18.9
+    },
+    {
+     "ref": "b:wd-Q837446",
+     "nombre": "Széchenyi tér",
+     "lat": 46.0761,
+     "lng": 18.2283,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w4306332@0.378",
+     "nombre": "Király utca",
+     "lat": 46.076527,
+     "lng": 18.230513,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-Q896500",
+     "nombre": "Teatro nacional de Pécs",
+     "lat": 46.07611,
+     "lng": 18.23069,
+     "distM": 47.6
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La mezquita del bajá Qasim se construyó con las piedras de una iglesia gótica que había en el lugar y hoy funciona como iglesia católica",
+     "fuente": "wikivoyage:en:Pécs"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.949,
+    "puntos": 15,
+    "resumen": 10,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 776,
+    "anclas": [
+     {
+      "ref": "osm:w204662515@0.588",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w227960710@0.952",
+      "distM": 0.1,
+      "km": 0.522
+     },
+     {
+      "ref": "osm:w4306332@0.378",
+      "distM": 0.5,
+      "km": 0.714
+     },
+     {
+      "ref": "osm:w4306332@0.95",
+      "distM": 0.1,
+      "km": 0.949
+     }
+    ],
+    "sepMaxKm": 0.442,
+    "rodeo": 1.181,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q723968",
+      "nombre": "Catedral Basílica de San Pedro y San Pablo",
+      "distM": 18.9
+     },
+     {
+      "ref": "b:wd-Q837446",
+      "nombre": "Széchenyi tér",
+      "distM": 0
+     },
+     {
+      "ref": "osm:w4306332@0.378",
+      "nombre": "Király utca",
+      "distM": 0.5
+     },
+     {
+      "ref": "b:wd-Q896500",
+      "nombre": "Teatro nacional de Pécs",
+      "distM": 47.6
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "f8a805c94eaa0d122ccfc8445f43b1bba527dd234089b1ce2114599cdd3117a6",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/18.223626,46.078409;18.228301,46.076099;18.230513,46.076527;18.233477,46.077?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:18.638Z",
+    "distanciaM": 958.7
+   }
+  },
+  "w-pecs-jakovali-ferencesek-szechenyi": {
+   "anclas": [
+    {
+     "ref": "osm:w3212111@0.029",
+     "nombre": "Rákóczi út",
+     "lat": 46.074207,
+     "lng": 18.221465,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w336696792@0.454",
+     "nombre": "Ferencesek utcája",
+     "lat": 46.075473,
+     "lng": 18.225007,
+     "distM": 1.9
+    },
+    {
+     "ref": "osm:w227960710@0.952",
+     "nombre": "Széchenyi tér",
+     "lat": 46.076099,
+     "lng": 18.228301,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w4306332@0.378",
+     "nombre": "Király utca",
+     "lat": 46.076527,
+     "lng": 18.230513,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q339765",
+     "nombre": "Jakováli Hasszán dzsámija",
+     "lat": 46.07413,
+     "lng": 18.22106,
+     "distM": 32.1
+    },
+    {
+     "ref": "osm:w336696792@0.454",
+     "nombre": "Ferencesek utcája",
+     "lat": 46.075473,
+     "lng": 18.225007,
+     "distM": 1.9
+    },
+    {
+     "ref": "b:wd-Q837446",
+     "nombre": "Széchenyi tér",
+     "lat": 46.0761,
+     "lng": 18.2283,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q896500",
+     "nombre": "Teatro nacional de Pécs",
+     "lat": 46.07611,
+     "lng": 18.23069,
+     "distM": 48.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La mezquita construida por Yakovali Hassan está en la plaza Kórház, en el extremo oeste de la peatonal principal, y todavía la usa la comunidad musulmana",
+     "fuente": "wikivoyage:en:Pécs"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.856,
+    "puntos": 11,
+    "resumen": 5,
+    "minutos": 20,
+    "retroceso": 0,
+    "extremosM": 744,
+    "anclas": [
+     {
+      "ref": "osm:w3212111@0.029",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w336696792@0.454",
+      "distM": 1.9,
+      "km": 0.393
+     },
+     {
+      "ref": "osm:w227960710@0.952",
+      "distM": 0.1,
+      "km": 0.665
+     },
+     {
+      "ref": "osm:w4306332@0.378",
+      "distM": 0.4,
+      "km": 0.856
+     }
+    ],
+    "sepMaxKm": 0.307,
+    "rodeo": 1.278,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q339765",
+      "nombre": "Jakováli Hasszán dzsámija",
+      "distM": 32.1
+     },
+     {
+      "ref": "osm:w336696792@0.454",
+      "nombre": "Ferencesek utcája",
+      "distM": 1.9
+     },
+     {
+      "ref": "b:wd-Q837446",
+      "nombre": "Széchenyi tér",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q896500",
+      "nombre": "Teatro nacional de Pécs",
+      "distM": 48.5
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-pecs-catedral-szechenyi-kiraly",
+      "parte": 0.286
+     }
+    ],
+    "rutaDif": 0.021
+   },
+   "avisos": [
+    "largo: 0,86 km, cerca del límite (0,8 a 5,5 km)"
+   ],
+   "ruta": {
+    "sha256": "5858040a9d344c4ebc007d1cd884b125cd54461bee56cadd6a6d5f5ed01f4b74",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/18.221465,46.074207;18.225007,46.075473;18.228301,46.076099;18.230513,46.076527?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:19.912Z",
+    "distanciaM": 874.4
+   }
+  }
+ },
+ "descartados": {}
+}

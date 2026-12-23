@@ -1,0 +1,301 @@
+{
+ "ciudad": "luxemburgo",
+ "paseos": {
+  "w-luxemburgo-gelle-fra-palacio-bock": {
+   "anclas": [
+    {
+     "ref": "osm:w175974134@0.721",
+     "nombre": "Place de la Constitution",
+     "lat": 49.609451,
+     "lng": 6.128889,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w161784439@0.644",
+     "nombre": "Rue Notre-Dame",
+     "lat": 49.610051,
+     "lng": 6.131534,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w456814181@0.966",
+     "nombre": "Place d'Armes",
+     "lat": 49.611088,
+     "lng": 6.129634,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w457353964@0.811",
+     "nombre": "Rue du Marché-aux-Herbes",
+     "lat": 49.61054,
+     "lng": 6.132744,
+     "distM": 3
+    },
+    {
+     "ref": "osm:w50773519@0.365",
+     "nombre": "Îlot gastronomique",
+     "lat": 49.610981,
+     "lng": 6.133995,
+     "distM": 1.9
+    },
+    {
+     "ref": "osm:w10929865@0.812",
+     "nombre": "Montée de Clausen",
+     "lat": 49.611807,
+     "lng": 6.136984,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1102519",
+     "nombre": "Monumento del Recuerdo",
+     "lat": 49.60944,
+     "lng": 6.12889,
+     "distM": 1.1
+    },
+    {
+     "ref": "osm:w456814181@0.966",
+     "nombre": "Place d'Armes",
+     "lat": 49.611088,
+     "lng": 6.129634,
+     "distM": 0.3
+    },
+    {
+     "ref": "b:wd-Q1205254",
+     "nombre": "Palacio Gran Ducal de Luxemburgo",
+     "lat": 49.61089,
+     "lng": 6.13283,
+     "distM": 22.1
+    },
+    {
+     "ref": "b:wd-Q1420366",
+     "nombre": "Marché-aux-Poissons",
+     "lat": 49.611,
+     "lng": 6.134,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q2714250",
+     "nombre": "Bock",
+     "lat": 49.61184,
+     "lng": 6.13697,
+     "distM": 3.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Gëlle Fra (dama dorada) es una figura dorada de una mujer que sostiene una corona, símbolo de victoria; los nazis la retiraron durante la ocupación",
+     "fuente": "wikivoyage:en:Luxembourg (city)"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.177,
+    "puntos": 26,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0.025,
+    "extremosM": 639,
+    "anclas": [
+     {
+      "ref": "osm:w175974134@0.721",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w161784439@0.644",
+      "distM": 0.3,
+      "km": 0.248
+     },
+     {
+      "ref": "osm:w456814181@0.966",
+      "distM": 0.3,
+      "km": 0.5
+     },
+     {
+      "ref": "osm:w457353964@0.811",
+      "distM": 3,
+      "km": 0.781
+     },
+     {
+      "ref": "osm:w50773519@0.365",
+      "distM": 1.9,
+      "km": 0.918
+     },
+     {
+      "ref": "osm:w10929865@0.812",
+      "distM": 0.4,
+      "km": 1.177
+     }
+    ],
+    "sepMaxKm": 0.234,
+    "rodeo": 1.408,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1102519",
+      "nombre": "Monumento del Recuerdo",
+      "distM": 1.1
+     },
+     {
+      "ref": "osm:w456814181@0.966",
+      "nombre": "Place d'Armes",
+      "distM": 0.3
+     },
+     {
+      "ref": "b:wd-Q1205254",
+      "nombre": "Palacio Gran Ducal de Luxemburgo",
+      "distM": 22.1
+     },
+     {
+      "ref": "b:wd-Q1420366",
+      "nombre": "Marché-aux-Poissons",
+      "distM": 0.2
+     },
+     {
+      "ref": "b:wd-Q2714250",
+      "nombre": "Bock",
+      "distM": 3.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.026
+   },
+   "avisos": [
+    "rodeo: entre «Rue Notre-Dame» y «Place d'Armes» el recorrido mide 1,41 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "93b045512c48e271c06568b78cafe4bbd21e7c1e702865cc34b96d23a74ecf77",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/6.128889,49.609451;6.131534,49.610051;6.129634,49.611088;6.132744,49.61054;6.133995,49.610981;6.136984,49.611807?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:25.040Z",
+    "distanciaM": 1208.3
+   }
+  },
+  "w-luxemburgo-pescado-corniche-gelle-fra": {
+   "anclas": [
+    {
+     "ref": "osm:w50773519@0.365",
+     "nombre": "Îlot gastronomique",
+     "lat": 49.610981,
+     "lng": 6.133995,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w147557545@0.1",
+     "nombre": "Chemin de la Corniche",
+     "lat": 49.611155,
+     "lng": 6.135305,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w82537050@0.5",
+     "nombre": "Chemin de la Corniche",
+     "lat": 49.608414,
+     "lng": 6.134095,
+     "distM": 3.7
+    },
+    {
+     "ref": "osm:w175974134@0.721",
+     "nombre": "Place de la Constitution",
+     "lat": 49.609451,
+     "lng": 6.128889,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1420366",
+     "nombre": "Marché-aux-Poissons",
+     "lat": 49.611,
+     "lng": 6.134,
+     "distM": 2.1
+    },
+    {
+     "ref": "osm:w147557545@0.838",
+     "nombre": "Chemin de la Corniche",
+     "lat": 49.610158,
+     "lng": 6.13438,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q1102519",
+     "nombre": "Monumento del Recuerdo",
+     "lat": 49.60944,
+     "lng": 6.12889,
+     "distM": 1.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Chemin de la Corniche es un paseo peatonal al borde de la garganta del Alzette, descrito como el balcón más lindo de Europa",
+     "fuente": "wikivoyage:en:Luxembourg (city)"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.016,
+    "puntos": 29,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 405,
+    "anclas": [
+     {
+      "ref": "osm:w50773519@0.365",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w147557545@0.1",
+      "distM": 0.1,
+      "km": 0.195
+     },
+     {
+      "ref": "osm:w82537050@0.5",
+      "distM": 3.7,
+      "km": 0.548
+     },
+     {
+      "ref": "osm:w175974134@0.721",
+      "distM": 0.1,
+      "km": 1.016
+     }
+    ],
+    "sepMaxKm": 0.393,
+    "rodeo": 1.299,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1420366",
+      "nombre": "Marché-aux-Poissons",
+      "distM": 2.1
+     },
+     {
+      "ref": "osm:w147557545@0.838",
+      "nombre": "Chemin de la Corniche",
+      "distM": 0.4
+     },
+     {
+      "ref": "b:wd-Q1102519",
+      "nombre": "Monumento del Recuerdo",
+      "distM": 1.1
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-luxemburgo-gelle-fra-palacio-bock",
+      "parte": 0.293
+     }
+    ],
+    "rutaDif": 0.021
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "b19bdf752e35bdb070e0e934307b534c2d8717009ede4fc74bd4401cb6cbd8ab",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/6.133995,49.610981;6.135305,49.611155;6.134095,49.608414;6.128889,49.609451?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:26.316Z",
+    "distanciaM": 1038.2
+   }
+  }
+ },
+ "descartados": {}
+}

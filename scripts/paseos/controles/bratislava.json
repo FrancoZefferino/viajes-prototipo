@@ -1,0 +1,295 @@
+{
+ "ciudad": "bratislava",
+ "paseos": {
+  "w-bratislava-puerta-segismundo-san-miguel": {
+   "anclas": [
+    {
+     "ref": "osm:w1128340193@0",
+     "nombre": "Zámocké schody",
+     "lat": 48.141317,
+     "lng": 17.10267,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w802949778@0.727",
+     "nombre": "Panská",
+     "lat": 48.142288,
+     "lng": 17.107177,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w1225226111@0.25",
+     "nombre": "Plaza Central",
+     "lat": 48.143292,
+     "lng": 17.108314,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w17058059@0.785",
+     "nombre": "Michalská",
+     "lat": 48.14479,
+     "lng": 17.106737,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w37409838",
+     "nombre": "Žigmundova brána",
+     "lat": 48.141202,
+     "lng": 17.102015,
+     "distM": 50.4
+    },
+    {
+     "ref": "b:wd-Q239560",
+     "nombre": "Catedral de San Martín",
+     "lat": 48.14194,
+     "lng": 17.10472,
+     "distM": 49.4
+    },
+    {
+     "ref": "osm:w802949778@0.727",
+     "nombre": "Panská",
+     "lat": 48.142288,
+     "lng": 17.107177,
+     "distM": 1
+    },
+    {
+     "ref": "b:wd-Q949192",
+     "nombre": "Hlavné námestie",
+     "lat": 48.14323,
+     "lng": 17.10843,
+     "distM": 11.1
+    },
+    {
+     "ref": "osm:n537665124",
+     "nombre": "Puerta de San Miguel",
+     "lat": 48.145165,
+     "lng": 17.106738,
+     "distM": 41.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La torre de la puerta de San Miguel, con techo de cobre verde, se construyó en el siglo XIV y es de los edificios más antiguos y conocidos de Bratislava",
+     "fuente": "wikivoyage:en:Bratislava"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.902,
+    "puntos": 19,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 488,
+    "anclas": [
+     {
+      "ref": "osm:w1128340193@0",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w802949778@0.727",
+      "distM": 1,
+      "km": 0.422
+     },
+     {
+      "ref": "osm:w1225226111@0.25",
+      "distM": 0.4,
+      "km": 0.646
+     },
+     {
+      "ref": "osm:w17058059@0.785",
+      "distM": 0.2,
+      "km": 0.902
+     }
+    ],
+    "sepMaxKm": 0.352,
+    "rodeo": 1.489,
+    "nombrados": [
+     {
+      "ref": "osm:w37409838",
+      "nombre": "Žigmundova brána",
+      "distM": 50.4
+     },
+     {
+      "ref": "b:wd-Q239560",
+      "nombre": "Catedral de San Martín",
+      "distM": 49.4
+     },
+     {
+      "ref": "osm:w802949778@0.727",
+      "nombre": "Panská",
+      "distM": 1
+     },
+     {
+      "ref": "b:wd-Q949192",
+      "nombre": "Hlavné námestie",
+      "distM": 11.1
+     },
+     {
+      "ref": "osm:n537665124",
+      "nombre": "Puerta de San Miguel",
+      "distM": 41.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.019
+   },
+   "avisos": [
+    "rodeo: entre «Panská» y «Plaza Central» el recorrido mide 1,49 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "a5f040867119274bac5037f6d8457f79daa3c06e0bebc26cb34c57ecf9a0f4ef",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/17.10267,48.141317;17.107177,48.142288;17.108314,48.143292;17.106737,48.14479?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:21.203Z",
+    "distanciaM": 919.3
+   }
+  },
+  "w-bratislava-plaza-mayor-primado-iglesia-azul": {
+   "anclas": [
+    {
+     "ref": "osm:w1225226111@0.25",
+     "nombre": "Plaza Central",
+     "lat": 48.143292,
+     "lng": 17.108314,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w4061687@0.206",
+     "nombre": "Primaciálne námestie",
+     "lat": 48.14399,
+     "lng": 17.109805,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w77029453@0.872",
+     "nombre": "Laurinská",
+     "lat": 48.143678,
+     "lng": 17.110955,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w4418680@0.224",
+     "nombre": "Bezručova",
+     "lat": 48.143395,
+     "lng": 17.117122,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q949192",
+     "nombre": "Hlavné námestie",
+     "lat": 48.14323,
+     "lng": 17.10843,
+     "distM": 11.1
+    },
+    {
+     "ref": "osm:w4061687@0.206",
+     "nombre": "Primaciálne námestie",
+     "lat": 48.14399,
+     "lng": 17.109805,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w77029453@0.872",
+     "nombre": "Laurinská",
+     "lat": 48.143678,
+     "lng": 17.110955,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q579043",
+     "nombre": "La iglesia de St. Isabel",
+     "lat": 48.14339,
+     "lng": 17.11683,
+     "distM": 21.1
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Iglesia Azul (Santa Isabel) es una iglesia de estilo Jugendstil terminada en 1913",
+     "fuente": "wikivoyage:en:Bratislava"
+    },
+    {
+     "dato": "El Palacio del Primado es hoy la sede del alcalde de Bratislava",
+     "fuente": "wikivoyage:en:Bratislava"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.903,
+    "puntos": 23,
+    "resumen": 11,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 655,
+    "anclas": [
+     {
+      "ref": "osm:w1225226111@0.25",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w4061687@0.206",
+      "distM": 1.4,
+      "km": 0.16
+     },
+     {
+      "ref": "osm:w77029453@0.872",
+      "distM": 0.1,
+      "km": 0.282
+     },
+     {
+      "ref": "osm:w4418680@0.224",
+      "distM": 0.3,
+      "km": 0.902
+     }
+    ],
+    "sepMaxKm": 0.459,
+    "rodeo": 1.35,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q949192",
+      "nombre": "Hlavné námestie",
+      "distM": 11.1
+     },
+     {
+      "ref": "osm:w4061687@0.206",
+      "nombre": "Primaciálne námestie",
+      "distM": 1.4
+     },
+     {
+      "ref": "osm:w77029453@0.872",
+      "nombre": "Laurinská",
+      "distM": 0.1
+     },
+     {
+      "ref": "b:wd-Q579043",
+      "nombre": "La iglesia de St. Isabel",
+      "distM": 21.1
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-bratislava-puerta-segismundo-san-miguel",
+      "parte": 0.081
+     }
+    ],
+    "rutaDif": 0.02
+   },
+   "avisos": [
+    "rodeo: entre «Laurinská» y «Bezručova» el recorrido mide 1,35 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "f9a4b6e94ca5d5e6b40e130afba80a97e91d410cd24f1ef57b9b010d3db9ad35",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/17.108314,48.143292;17.109805,48.14399;17.110955,48.143678;17.117122,48.143395?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T06:04:51.712Z",
+    "distanciaM": 921
+   }
+  }
+ },
+ "descartados": {}
+}

@@ -1,0 +1,365 @@
+{
+ "ciudad": "cork",
+ "paseos": {
+  "w-cork-crawford-mercado-ingles-finbar": {
+   "anclas": [
+    {
+     "ref": "osm:w965387277@1",
+     "nombre": "Emmett Place",
+     "lat": 51.90035,
+     "lng": -8.472333,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w32787094@0.3",
+     "nombre": "Princes Street",
+     "lat": 51.897677,
+     "lng": -8.473411,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w73552050@0.029",
+     "nombre": "Grand Parade",
+     "lat": 51.897284,
+     "lng": -8.475001,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w20645302@0.551",
+     "nombre": "Christ Church Lane",
+     "lat": 51.897319,
+     "lng": -8.476153,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w958532605@0.662",
+     "nombre": "South Main Street",
+     "lat": 51.896609,
+     "lng": -8.476708,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w81157532@0.051",
+     "nombre": "Keyser's Hill",
+     "lat": 51.89449,
+     "lng": -8.477489,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w22634594@0.758",
+     "nombre": "Bishop Street",
+     "lat": 51.894624,
+     "lng": -8.480646,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q5182821",
+     "nombre": "Crawford Art Gallery",
+     "lat": 51.90097,
+     "lng": -8.47342,
+     "distM": 101.5
+    },
+    {
+     "ref": "b:wd-Q3054294",
+     "nombre": "Mercado Inglés",
+     "lat": 51.898,
+     "lng": -8.474,
+     "distM": 28.5
+    },
+    {
+     "ref": "osm:w73552050@0.029",
+     "nombre": "Grand Parade",
+     "lat": 51.897284,
+     "lng": -8.475001,
+     "distM": 0.6
+    },
+    {
+     "ref": "b:wd-osmw22329196",
+     "nombre": "Bishop Lucey Park",
+     "lat": 51.89715,
+     "lng": -8.47606,
+     "distM": 19.8
+    },
+    {
+     "ref": "b:wd-osmw54598301",
+     "nombre": "Elizabeth Fort",
+     "lat": 51.89454,
+     "lng": -8.47802,
+     "distM": 36.8
+    },
+    {
+     "ref": "b:wd-Q2339141",
+     "nombre": "Catedral de San Finbar",
+     "lat": 51.8944,
+     "lng": -8.48064,
+     "distM": 24.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Cork medieval estaba amurallada y muy poblada: varios canales del río se rellenaron y son la base de St Patrick's Street, South Mall y la Grand Parade",
+     "fuente": "wikivoyage:en:Cork"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.424,
+    "puntos": 29,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0.035,
+    "extremosM": 853,
+    "anclas": [
+     {
+      "ref": "osm:w965387277@1",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w32787094@0.3",
+      "distM": 0.3,
+      "km": 0.393
+     },
+     {
+      "ref": "osm:w73552050@0.029",
+      "distM": 0.6,
+      "km": 0.553
+     },
+     {
+      "ref": "osm:w20645302@0.551",
+      "distM": 0,
+      "km": 0.655
+     },
+     {
+      "ref": "osm:w958532605@0.662",
+      "distM": 0.2,
+      "km": 0.773
+     },
+     {
+      "ref": "osm:w81157532@0.051",
+      "distM": 0.1,
+      "km": 1.108
+     },
+     {
+      "ref": "osm:w22634594@0.758",
+      "distM": 0.4,
+      "km": 1.423
+     }
+    ],
+    "sepMaxKm": 0.305,
+    "rodeo": 1.453,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q5182821",
+      "nombre": "Crawford Art Gallery",
+      "distM": 101.5
+     },
+     {
+      "ref": "b:wd-Q3054294",
+      "nombre": "Mercado Inglés",
+      "distM": 28.5
+     },
+     {
+      "ref": "osm:w73552050@0.029",
+      "nombre": "Grand Parade",
+      "distM": 0.6
+     },
+     {
+      "ref": "b:wd-osmw22329196",
+      "nombre": "Bishop Lucey Park",
+      "distM": 19.8
+     },
+     {
+      "ref": "b:wd-osmw54598301",
+      "nombre": "Elizabeth Fort",
+      "distM": 36.8
+     },
+     {
+      "ref": "b:wd-Q2339141",
+      "nombre": "Catedral de San Finbar",
+      "distM": 24.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.023
+   },
+   "avisos": [
+    "rodeo: entre «South Main Street» y «Keyser's Hill» el recorrido mide 1,39 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Keyser's Hill» y «Bishop Street» el recorrido mide 1,45 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "lugar nombrado «Crawford Art Gallery» (b:wd-Q5182821): queda a 102 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "b44b9bda17d21a9c7f82471c9c598c29cf4b563d5a8ba839193cd2c2d034ae2e",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-8.472333,51.90035;-8.473411,51.897677;-8.475001,51.897284;-8.476153,51.897319;-8.476708,51.896609;-8.477489,51.89449;-8.480646,51.894624?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:38:58.106Z",
+    "distanciaM": 1457
+   }
+  },
+  "w-cork-paul-shandon-santa-maria": {
+   "anclas": [
+    {
+     "ref": "osm:w31312144@0.206",
+     "nombre": "Paul Street",
+     "lat": 51.899271,
+     "lng": -8.474645,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w5364457@0.5",
+     "nombre": "Emmett Place",
+     "lat": 51.899568,
+     "lng": -8.472874,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w127658897@0.5",
+     "nombre": "Christy Ring Bridge",
+     "lat": 51.900769,
+     "lng": -8.472543,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w129111146@0.474",
+     "nombre": "Pope's Quay",
+     "lat": 51.901257,
+     "lng": -8.475985,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w9447595@0",
+     "nombre": "Church Street",
+     "lat": 51.903237,
+     "lng": -8.476397,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w108948450@0.654",
+     "nombre": "Cathedral Walk",
+     "lat": 51.90518,
+     "lng": -8.476384,
+     "distM": 0
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w31312144@0.206",
+     "nombre": "Paul Street",
+     "lat": 51.899271,
+     "lng": -8.474645,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q5182821",
+     "nombre": "Crawford Art Gallery",
+     "lat": 51.90097,
+     "lng": -8.47342,
+     "distM": 6.8
+    },
+    {
+     "ref": "b:wd-Q3314766",
+     "nombre": "Church of St Anne",
+     "lat": 51.90333,
+     "lng": -8.47611,
+     "distM": 16.2
+    },
+    {
+     "ref": "b:wd-Q2942485",
+     "nombre": "Catedral de Santa María y Santa Ana",
+     "lat": 51.90471,
+     "lng": -8.47627,
+     "distM": 26.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La torre del reloj de la iglesia de Santa Ana guarda las campanas de Shandon",
+     "fuente": "wikivoyage:en:Cork"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.13,
+    "puntos": 21,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 664,
+    "anclas": [
+     {
+      "ref": "osm:w31312144@0.206",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "osm:w5364457@0.5",
+      "distM": 0.4,
+      "km": 0.142
+     },
+     {
+      "ref": "osm:w127658897@0.5",
+      "distM": 0.7,
+      "km": 0.297
+     },
+     {
+      "ref": "osm:w129111146@0.474",
+      "distM": 0.1,
+      "km": 0.564
+     },
+     {
+      "ref": "osm:w9447595@0",
+      "distM": 0.2,
+      "km": 0.826
+     },
+     {
+      "ref": "osm:w108948450@0.654",
+      "distM": 0,
+      "km": 1.129
+     }
+    ],
+    "sepMaxKm": 0.243,
+    "rodeo": 1.413,
+    "nombrados": [
+     {
+      "ref": "osm:w31312144@0.206",
+      "nombre": "Paul Street",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q5182821",
+      "nombre": "Crawford Art Gallery",
+      "distM": 6.8
+     },
+     {
+      "ref": "b:wd-Q3314766",
+      "nombre": "Church of St Anne",
+      "distM": 16.2
+     },
+     {
+      "ref": "b:wd-Q2942485",
+      "nombre": "Catedral de Santa María y Santa Ana",
+      "distM": 26.3
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-cork-crawford-mercado-ingles-finbar",
+      "parte": 0.174
+     }
+    ],
+    "rutaDif": 0.016
+   },
+   "avisos": [
+    "rodeo: entre «Church Street» y «Cathedral Walk» el recorrido mide 1,41 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "8daaff2e6db68dc983d42ac5561142b162c81fe342c96e49df841896c831ec57",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-8.474645,51.899271;-8.472874,51.899568;-8.472543,51.900769;-8.475985,51.901257;-8.476397,51.903237;-8.476384,51.90518?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:38:59.381Z",
+    "distanciaM": 1148.5
+   }
+  }
+ },
+ "descartados": {}
+}

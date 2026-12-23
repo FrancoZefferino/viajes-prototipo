@@ -1,0 +1,164 @@
+{
+ "ciudad": "sighisoara",
+ "paseos": {
+  "w-sighisoara-ciudadela-iglesia-de-la-colina": {
+   "anclas": [
+    {
+     "ref": "osm:w341457127@0.041",
+     "nombre": "Strada Andrei Șaguna",
+     "lat": 46.222261,
+     "lng": 24.795726,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w19546136@0.697",
+     "nombre": "Strada Turnului",
+     "lat": 46.219292,
+     "lng": 24.793324,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w19543359@0.16",
+     "nombre": "Strada Cositorarilor",
+     "lat": 46.219415,
+     "lng": 24.792847,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w19545147@0.143",
+     "nombre": "Scara Acoperită",
+     "lat": 46.218821,
+     "lng": 24.791537,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w972667273@0.674",
+     "nombre": "Strada Scării",
+     "lat": 46.217499,
+     "lng": 24.790693,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q4382309",
+     "nombre": "Biserica Sfânta Treime din Sighișoara",
+     "lat": 46.22202,
+     "lng": 24.79571,
+     "distM": 12.8
+    },
+    {
+     "ref": "b:wd-Q1557132",
+     "nombre": "Torre del Reloj",
+     "lat": 46.21929,
+     "lng": 24.79332,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q25067684",
+     "nombre": "Casa Vlad Dracul din Sighișoara",
+     "lat": 46.21948,
+     "lng": 24.79274,
+     "distM": 11.1
+    },
+    {
+     "ref": "b:wd-Q25111031",
+     "nombre": "Scara de lemn din Sighișoara",
+     "lat": 46.21883,
+     "lng": 24.79151,
+     "distM": 2.6
+    },
+    {
+     "ref": "b:wd-Q2258547",
+     "nombre": "Biserica din Deal din Sighișoara",
+     "lat": 46.21764,
+     "lng": 24.7906,
+     "distM": 16.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La escalera de los Escolares es una vieja escalera de piedra con techo de madera, de 175 escalones, que sube a la iglesia de la colina",
+     "fuente": "wikivoyage:en:Sighișoara"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.843,
+    "puntos": 25,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 654,
+    "anclas": [
+     {
+      "ref": "osm:w341457127@0.041",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w19546136@0.697",
+      "distM": 0.4,
+      "km": 0.469
+     },
+     {
+      "ref": "osm:w19543359@0.16",
+      "distM": 0.2,
+      "km": 0.523
+     },
+     {
+      "ref": "osm:w19545147@0.143",
+      "distM": 0.3,
+      "km": 0.671
+     },
+     {
+      "ref": "osm:w972667273@0.674",
+      "distM": 0.2,
+      "km": 0.843
+     }
+    ],
+    "sepMaxKm": 0.377,
+    "rodeo": 1.245,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q4382309",
+      "nombre": "Biserica Sfânta Treime din Sighișoara",
+      "distM": 12.8
+     },
+     {
+      "ref": "b:wd-Q1557132",
+      "nombre": "Torre del Reloj",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q25067684",
+      "nombre": "Casa Vlad Dracul din Sighișoara",
+      "distM": 11.1
+     },
+     {
+      "ref": "b:wd-Q25111031",
+      "nombre": "Scara de lemn din Sighișoara",
+      "distM": 2.6
+     },
+     {
+      "ref": "b:wd-Q2258547",
+      "nombre": "Biserica din Deal din Sighișoara",
+      "distM": 16.9
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.017
+   },
+   "avisos": [
+    "largo: 0,84 km, cerca del límite (0,8 a 5,5 km)"
+   ],
+   "ruta": {
+    "sha256": "d29e9989d5e50926008aaf9003c17cde40cc4e2a54b53a237c4dc77d68570606",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/24.795726,46.222261;24.793324,46.219292;24.792847,46.219415;24.791537,46.218821;24.790693,46.217499?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:40:13.645Z",
+    "distanciaM": 857.6
+   }
+  }
+ },
+ "descartados": {}
+}

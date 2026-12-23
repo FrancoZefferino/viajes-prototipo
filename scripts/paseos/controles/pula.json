@@ -1,0 +1,154 @@
+{
+ "ciudad": "pula",
+ "paseos": {
+  "w-pula-arena-arco-sergios-foro": {
+   "anclas": [
+    {
+     "ref": "osm:w983710974@0.644",
+     "nombre": "Flavijevska ulica",
+     "lat": 44.873085,
+     "lng": 13.849244,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w1522579656@0.896",
+     "nombre": "Carrarina ulica",
+     "lat": 44.870914,
+     "lng": 13.847773,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w251904201@0",
+     "nombre": "Sergijevaca",
+     "lat": 44.868274,
+     "lng": 13.846796,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w119102937@0.427",
+     "nombre": "Forum",
+     "lat": 44.870147,
+     "lng": 13.84217,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q474998",
+     "nombre": "Anfiteatro de Pula",
+     "lat": 44.873,
+     "lng": 13.85,
+     "distM": 60.7
+    },
+    {
+     "ref": "b:wd-Q12630293",
+     "nombre": "Dvojna vrata",
+     "lat": 44.8709,
+     "lng": 13.84771,
+     "distM": 4.9
+    },
+    {
+     "ref": "b:wd-Q952381",
+     "nombre": "Arco de los Sergios",
+     "lat": 44.86828,
+     "lng": 13.84694,
+     "distM": 6.5
+    },
+    {
+     "ref": "osm:w251904201@0",
+     "nombre": "Sergijevaca",
+     "lat": 44.868274,
+     "lng": 13.846796,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w119102937@0.427",
+     "nombre": "Forum",
+     "lat": 44.870147,
+     "lng": 13.84217,
+     "distM": 0.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Arena de Pula es el sexto anfiteatro romano más grande que se conserva, y el Arco de los Sergios es un arco de triunfo del año 29 a. C.",
+     "fuente": "wikivoyage:en:Pula"
+    },
+    {
+     "dato": "El Foro es la plaza principal, levantada sobre el antiguo foro romano, con el ayuntamiento y el Templo de Augusto del siglo I",
+     "fuente": "wikivoyage:en:Pula"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.164,
+    "puntos": 24,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 646,
+    "anclas": [
+     {
+      "ref": "osm:w983710974@0.644",
+      "distM": 0.4,
+      "km": 0.001
+     },
+     {
+      "ref": "osm:w1522579656@0.896",
+      "distM": 0.5,
+      "km": 0.345
+     },
+     {
+      "ref": "osm:w251904201@0",
+      "distM": 0.4,
+      "km": 0.699
+     },
+     {
+      "ref": "osm:w119102937@0.427",
+      "distM": 0.3,
+      "km": 1.164
+     }
+    ],
+    "sepMaxKm": 0.42,
+    "rodeo": 1.29,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q474998",
+      "nombre": "Anfiteatro de Pula",
+      "distM": 60.7
+     },
+     {
+      "ref": "b:wd-Q12630293",
+      "nombre": "Dvojna vrata",
+      "distM": 4.9
+     },
+     {
+      "ref": "b:wd-Q952381",
+      "nombre": "Arco de los Sergios",
+      "distM": 6.5
+     },
+     {
+      "ref": "osm:w251904201@0",
+      "nombre": "Sergijevaca",
+      "distM": 0.4
+     },
+     {
+      "ref": "osm:w119102937@0.427",
+      "nombre": "Forum",
+      "distM": 0.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.018
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "2525448e5bd47f9acb3b30dc345abdad6738936fd16958c9e0ab90c1ec9d2429",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/13.849244,44.873085;13.847773,44.870914;13.846796,44.868274;13.84217,44.870147?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:39.099Z",
+    "distanciaM": 1185
+   }
+  }
+ },
+ "descartados": {}
+}

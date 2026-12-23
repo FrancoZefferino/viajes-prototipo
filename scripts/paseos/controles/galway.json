@@ -1,0 +1,200 @@
+{
+ "ciudad": "galway",
+ "paseos": {
+  "w-galway-eyre-arco-espanol-claddagh": {
+   "anclas": [
+    {
+     "ref": "osm:w25192079@0.611",
+     "nombre": "Eyre Square",
+     "lat": 53.274684,
+     "lng": -9.048661,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w25039789@0.101",
+     "nombre": "William Street",
+     "lat": 53.273886,
+     "lng": -9.051293,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w25039799@0.13",
+     "nombre": "Shop Street",
+     "lat": 53.273071,
+     "lng": -9.052174,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w34514638@0.521",
+     "nombre": "Church Lane",
+     "lat": 53.272923,
+     "lng": -9.053305,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w25039797@0.049",
+     "nombre": "Quay Street",
+     "lat": 53.271415,
+     "lng": -9.053853,
+     "distM": 1.6
+    },
+    {
+     "ref": "osm:w36813331@0.92",
+     "nombre": "Spanish Parade",
+     "lat": 53.270082,
+     "lng": -9.053552,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w34571988@0.62",
+     "nombre": "Wolfe Tone Bridge",
+     "lat": 53.270086,
+     "lng": -9.055624,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w23456155@0.362",
+     "nombre": "Claddagh Quay",
+     "lat": 53.268841,
+     "lng": -9.055735,
+     "distM": 0.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q32398",
+     "nombre": "Plaza Eyre",
+     "lat": 53.2745,
+     "lng": -9.049,
+     "distM": 30.1
+    },
+    {
+     "ref": "b:wd-osmw1361673399",
+     "nombre": "Lynch's Castle",
+     "lat": 53.27313,
+     "lng": -9.0523,
+     "distM": 9.2
+    },
+    {
+     "ref": "b:wd-Q1291423",
+     "nombre": "St. Nicholas' Collegiate Church",
+     "lat": 53.27277,
+     "lng": -9.05366,
+     "distM": 29.1
+    },
+    {
+     "ref": "b:wd-osmw36783334",
+     "nombre": "Arco Español de Galway",
+     "lat": 53.2698,
+     "lng": -9.05396,
+     "distM": 41.2
+    },
+    {
+     "ref": "osm:w23456155@0.362",
+     "nombre": "Claddagh Quay",
+     "lat": 53.268841,
+     "lng": -9.055735,
+     "distM": 0.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La Galway medieval tenía murallas, que en 1584 se ampliaron para proteger los muelles; el Arco Español es un resto de esa extensión",
+     "fuente": "wikivoyage:es:Galway"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.24,
+    "puntos": 28,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0.048,
+    "extremosM": 799,
+    "anclas": [
+     {
+      "ref": "osm:w25192079@0.611",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w25039789@0.101",
+      "distM": 0.9,
+      "km": 0.293
+     },
+     {
+      "ref": "osm:w25039799@0.13",
+      "distM": 1.4,
+      "km": 0.402
+     },
+     {
+      "ref": "osm:w34514638@0.521",
+      "distM": 0.5,
+      "km": 0.516
+     },
+     {
+      "ref": "osm:w25039797@0.049",
+      "distM": 1.6,
+      "km": 0.706
+     },
+     {
+      "ref": "osm:w36813331@0.92",
+      "distM": 0.1,
+      "km": 0.9
+     },
+     {
+      "ref": "osm:w34571988@0.62",
+      "distM": 1.4,
+      "km": 1.06
+     },
+     {
+      "ref": "osm:w23456155@0.362",
+      "distM": 0.4,
+      "km": 1.24
+     }
+    ],
+    "sepMaxKm": 0.196,
+    "rodeo": 1.493,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q32398",
+      "nombre": "Plaza Eyre",
+      "distM": 30.1
+     },
+     {
+      "ref": "b:wd-osmw1361673399",
+      "nombre": "Lynch's Castle",
+      "distM": 9.2
+     },
+     {
+      "ref": "b:wd-Q1291423",
+      "nombre": "St. Nicholas' Collegiate Church",
+      "distM": 29.1
+     },
+     {
+      "ref": "b:wd-osmw36783334",
+      "nombre": "Arco Español de Galway",
+      "distM": 41.2
+     },
+     {
+      "ref": "osm:w23456155@0.362",
+      "nombre": "Claddagh Quay",
+      "distM": 0.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.018
+   },
+   "avisos": [
+    "rodeo: entre «Eyre Square» y «William Street» el recorrido mide 1,49 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "5879e6be528726b87dfb98ad0424ac33097bca82b1b0435b1a2d4aaa9f1754be",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-9.048661,53.274684;-9.051293,53.273886;-9.052174,53.273071;-9.053305,53.272923;-9.053853,53.271415;-9.053552,53.270082;-9.055624,53.270086;-9.055735,53.268841?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:38:56.826Z",
+    "distanciaM": 1262
+   }
+  }
+ },
+ "descartados": {}
+}

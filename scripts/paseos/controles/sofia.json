@@ -1,0 +1,285 @@
+{
+ "ciudad": "sofia",
+ "paseos": {
+  "w-sofia-banya-bashi-rotonda-alexander-nevsky": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q790052",
+     "nombre": "Mezquita Banya Bashi",
+     "lat": 42.69951,
+     "lng": 23.32258,
+     "distM": 19.3
+    },
+    {
+     "ref": "b:wd-Q2598073",
+     "nombre": "Iglesia de Sveti Georgi",
+     "lat": 42.69686,
+     "lng": 23.32286,
+     "distM": 12.6
+    },
+    {
+     "ref": "b:wd-Q6057793",
+     "nombre": "Palacio Real de Sofía",
+     "lat": 42.69648,
+     "lng": 23.32679,
+     "distM": 19.3
+    },
+    {
+     "ref": "b:wd-Q602853",
+     "nombre": "Iglesia de Hagia Sofía",
+     "lat": 42.69651,
+     "lng": 23.33152,
+     "distM": 12.4
+    },
+    {
+     "ref": "osm:w1223496143@0.5",
+     "nombre": "Оборище",
+     "lat": 42.695961,
+     "lng": 23.331767,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q43282",
+     "nombre": "Catedral de Alejandro Nevski de Sofía",
+     "lat": 42.69584,
+     "lng": 23.33297,
+     "distM": 19.8
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q790052",
+     "nombre": "Mezquita Banya Bashi",
+     "lat": 42.69951,
+     "lng": 23.32258,
+     "distM": 19.3
+    },
+    {
+     "ref": "b:wd-Q2598073",
+     "nombre": "Iglesia de Sveti Georgi",
+     "lat": 42.69686,
+     "lng": 23.32286,
+     "distM": 12.6
+    },
+    {
+     "ref": "b:wd-Q6057793",
+     "nombre": "Palacio Real de Sofía",
+     "lat": 42.69648,
+     "lng": 23.32679,
+     "distM": 19.3
+    },
+    {
+     "ref": "b:wd-Q602853",
+     "nombre": "Iglesia de Hagia Sofía",
+     "lat": 42.69651,
+     "lng": 23.33152,
+     "distM": 12.4
+    },
+    {
+     "ref": "b:wd-Q43282",
+     "nombre": "Catedral de Alejandro Nevski de Sofía",
+     "lat": 42.69584,
+     "lng": 23.33297,
+     "distM": 19.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La iglesia de Santa Sofía le dio su nombre a la ciudad en 1329",
+     "fuente": "wikivoyage:en:Sofia"
+    },
+    {
+     "dato": "En el centro administrativo las calles están pavimentadas con adoquines amarillos colocados a principios del siglo XX",
+     "fuente": "wikivoyage:en:Sofia"
+    },
+    {
+     "dato": "La rotonda de San Jorge queda detrás del hotel Sheraton, entre las ruinas antiguas del centro",
+     "fuente": "wikivoyage:en:Sofia"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.524,
+    "puntos": 48,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0.013,
+    "extremosM": 978,
+    "anclas": [
+     {
+      "ref": "b:wd-Q790052",
+      "distM": 19.3,
+      "km": 0.001
+     },
+     {
+      "ref": "b:wd-Q2598073",
+      "distM": 12.6,
+      "km": 0.396
+     },
+     {
+      "ref": "b:wd-Q6057793",
+      "distM": 19.3,
+      "km": 0.767
+     },
+     {
+      "ref": "b:wd-Q602853",
+      "distM": 12.4,
+      "km": 1.278
+     },
+     {
+      "ref": "osm:w1223496143@0.5",
+      "distM": 0,
+      "km": 1.367
+     },
+     {
+      "ref": "b:wd-Q43282",
+      "distM": 19.8,
+      "km": 1.524
+     }
+    ],
+    "sepMaxKm": 0.387,
+    "rodeo": 1.343,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q790052",
+      "nombre": "Mezquita Banya Bashi",
+      "distM": 19.3
+     },
+     {
+      "ref": "b:wd-Q2598073",
+      "nombre": "Iglesia de Sveti Georgi",
+      "distM": 12.6
+     },
+     {
+      "ref": "b:wd-Q6057793",
+      "nombre": "Palacio Real de Sofía",
+      "distM": 19.3
+     },
+     {
+      "ref": "b:wd-Q602853",
+      "nombre": "Iglesia de Hagia Sofía",
+      "distM": 12.4
+     },
+     {
+      "ref": "b:wd-Q43282",
+      "nombre": "Catedral de Alejandro Nevski de Sofía",
+      "distM": 19.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.019
+   },
+   "avisos": [
+    "rodeo: entre «Mezquita Banya Bashi» y «Iglesia de Sveti Georgi» el recorrido mide 1,34 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Palacio Real de Sofía» y «Iglesia de Hagia Sofía» el recorrido mide 1,32 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "2967466505390ea945a114abb83aa06575c0fdcd67c7a657a03eeac4db21960e",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/23.32258,42.69951;23.32286,42.69686;23.32679,42.69648;23.33152,42.69651;23.331767,42.695961;23.33297,42.69584?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:40:17.498Z",
+    "distanciaM": 1552.5
+   }
+  },
+  "w-sofia-bulevar-vitosha": {
+   "anclas": [
+    {
+     "ref": "osm:w1239220394@0",
+     "nombre": "бул. Витоша",
+     "lat": 42.696857,
+     "lng": 23.320844,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w247666169@0.5",
+     "nombre": "бул. Витоша",
+     "lat": 42.692854,
+     "lng": 23.320202,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w755589517@1",
+     "nombre": "бул. Витоша",
+     "lat": 42.689226,
+     "lng": 23.319083,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w255117119@0",
+     "nombre": "бул. Витоша",
+     "lat": 42.686436,
+     "lng": 23.318095,
+     "distM": 0.6
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q520753",
+     "nombre": "Catedral de Sveta-Nedelya",
+     "lat": 42.69678,
+     "lng": 23.32155,
+     "distM": 57.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Desde el centro se ve el monte Vitosha, muy cerca de la ciudad",
+     "fuente": "wikivoyage:en:Sofia"
+    },
+    {
+     "dato": "El bulevar Vitosha es la principal calle comercial del centro y su parte peatonal es un lugar muy elegido para caminar",
+     "fuente": "wikivoyage:en:Sofia"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.225,
+    "puntos": 13,
+    "resumen": 6,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 1174,
+    "anclas": [
+     {
+      "ref": "osm:w1239220394@0",
+      "distM": 0.3,
+      "km": 0
+     },
+     {
+      "ref": "osm:w247666169@0.5",
+      "distM": 0.3,
+      "km": 0.475
+     },
+     {
+      "ref": "osm:w755589517@1",
+      "distM": 0.1,
+      "km": 0.886
+     },
+     {
+      "ref": "osm:w255117119@0",
+      "distM": 0.6,
+      "km": 1.225
+     }
+    ],
+    "sepMaxKm": 0.446,
+    "rodeo": 1.064,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q520753",
+      "nombre": "Catedral de Sveta-Nedelya",
+      "distM": 57.9
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.008
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "bea8751060cd4d641c079ef2b83cf8ab984d47863a87fc1b642c875482844cdb",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/23.320844,42.696857;23.320202,42.692854;23.319083,42.689226;23.318095,42.686436?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:40:18.771Z",
+    "distanciaM": 1234.7
+   }
+  }
+ },
+ "descartados": {}
+}

@@ -1,0 +1,320 @@
+{
+ "ciudad": "prizren",
+ "paseos": {
+  "w-prizren-ljevis-shadervan-liga": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q890652",
+     "nombre": "Iglesia de Nuestra Señora de Ljeviš",
+     "lat": 42.21139,
+     "lng": 20.73583,
+     "distM": 1.4
+    },
+    {
+     "ref": "osm:w472720148@0.5",
+     "nombre": "Sheshi Shadërvan",
+     "lat": 42.209077,
+     "lng": 20.740786,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-Q6085799",
+     "nombre": "Ura e gurit",
+     "lat": 42.20967,
+     "lng": 20.74067,
+     "distM": 3.4
+    },
+    {
+     "ref": "b:wd-osmw432380499",
+     "nombre": "Kompleksi i Lidhjes së Prizrenit",
+     "lat": 42.21148,
+     "lng": 20.74376,
+     "distM": 10.4
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q890652",
+     "nombre": "Iglesia de Nuestra Señora de Ljeviš",
+     "lat": 42.21139,
+     "lng": 20.73583,
+     "distM": 1.4
+    },
+    {
+     "ref": "b:wd-Q6085799",
+     "nombre": "Ura e gurit",
+     "lat": 42.20967,
+     "lng": 20.74067,
+     "distM": 3.4
+    },
+    {
+     "ref": "b:wd-osmw173084601",
+     "nombre": "Gazi Mehmed Pasa Hamami",
+     "lat": 42.21094,
+     "lng": 20.74148,
+     "distM": 129.5
+    },
+    {
+     "ref": "b:wd-osmw432380499",
+     "nombre": "Kompleksi i Lidhjes së Prizrenit",
+     "lat": 42.21148,
+     "lng": 20.74376,
+     "distM": 10.4
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Shadërvan es la plaza principal, con cafés alrededor y una fuente de agua potable en el centro, punto de encuentro en verano",
+     "fuente": "wikivoyage:en:Prizren"
+    },
+    {
+     "dato": "El hamam de Gazi Mehmet Pasha es un monumento de la época otomana temprana",
+     "fuente": "wikivoyage:en:Prizren"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.06,
+    "puntos": 24,
+    "resumen": 11,
+    "minutos": 30,
+    "retroceso": 0.019,
+    "extremosM": 665,
+    "anclas": [
+     {
+      "ref": "b:wd-Q890652",
+      "distM": 1.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w472720148@0.5",
+      "distM": 0.5,
+      "km": 0.603
+     },
+     {
+      "ref": "b:wd-Q6085799",
+      "distM": 3.4,
+      "km": 0.682
+     },
+     {
+      "ref": "b:wd-osmw432380499",
+      "distM": 10.4,
+      "km": 1.059
+     }
+    ],
+    "sepMaxKm": 0.482,
+    "rodeo": 1.252,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q890652",
+      "nombre": "Iglesia de Nuestra Señora de Ljeviš",
+      "distM": 1.4
+     },
+     {
+      "ref": "b:wd-Q6085799",
+      "nombre": "Ura e gurit",
+      "distM": 3.4
+     },
+     {
+      "ref": "b:wd-osmw173084601",
+      "nombre": "Gazi Mehmed Pasa Hamami",
+      "distM": 129.5
+     },
+     {
+      "ref": "b:wd-osmw432380499",
+      "nombre": "Kompleksi i Lidhjes së Prizrenit",
+      "distM": 10.4
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.013
+   },
+   "avisos": [
+    "lugar nombrado «Gazi Mehmed Pasa Hamami» (b:wd-osmw173084601): queda a 130 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "efb40967a328ad46812fb8f285670032b8a5c3c5525e8f7e03266df37f224a9b",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/20.73583,42.21139;20.740786,42.209077;20.74067,42.20967;20.74376,42.21148?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:40:27.709Z",
+    "distanciaM": 1074.5
+   }
+  },
+  "w-prizren-shadervan-fortaleza": {
+   "anclas": [
+    {
+     "ref": "osm:w472720148@0.5",
+     "nombre": "Sheshi Shadërvan",
+     "lat": 42.209077,
+     "lng": 20.740786,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q940447",
+     "nombre": "Kisha e Shën Gjergjit",
+     "lat": 42.20842,
+     "lng": 20.74011,
+     "distM": 8.4
+    },
+    {
+     "ref": "b:wd-Q3132366",
+     "nombre": "Iglesia del Divino Salvador",
+     "lat": 42.20812,
+     "lng": 20.74333,
+     "distM": 17.9
+    },
+    {
+     "ref": "osm:w677250466@0.5",
+     "nombre": "Rrugëtimi i Gurit",
+     "lat": 42.208105,
+     "lng": 20.743969,
+     "distM": 2.2
+    },
+    {
+     "ref": "osm:w1189092477@0.5",
+     "nombre": "Rrugëtimi i Gurit",
+     "lat": 42.20853,
+     "lng": 20.744447,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w1300291298@0.5",
+     "nombre": "Rrugëtimi i Gurit",
+     "lat": 42.209753,
+     "lng": 20.744898,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q3078443",
+     "nombre": "Fortaleza de Prizren",
+     "lat": 42.20942,
+     "lng": 20.74558,
+     "distM": 2.7
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q940447",
+     "nombre": "Kisha e Shën Gjergjit",
+     "lat": 42.20842,
+     "lng": 20.74011,
+     "distM": 8.4
+    },
+    {
+     "ref": "b:wd-Q3132366",
+     "nombre": "Iglesia del Divino Salvador",
+     "lat": 42.20812,
+     "lng": 20.74333,
+     "distM": 17.9
+    },
+    {
+     "ref": "b:wd-Q3065266",
+     "nombre": "Iglesia de San Nicolás",
+     "lat": 42.208297,
+     "lng": 20.7393707,
+     "distM": 61.5
+    },
+    {
+     "ref": "b:wd-Q3078443",
+     "nombre": "Fortaleza de Prizren",
+     "lat": 42.20942,
+     "lng": 20.74558,
+     "distM": 2.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La iglesia de San Nicolás, ortodoxa serbia, se fundó en 1331-1332",
+     "fuente": "wikivoyage:en:Prizren"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.835,
+    "puntos": 28,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 394,
+    "anclas": [
+     {
+      "ref": "osm:w472720148@0.5",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q940447",
+      "distM": 8.4,
+      "km": 0.11
+     },
+     {
+      "ref": "b:wd-Q3132366",
+      "distM": 17.9,
+      "km": 0.447
+     },
+     {
+      "ref": "osm:w677250466@0.5",
+      "distM": 2.2,
+      "km": 0.502
+     },
+     {
+      "ref": "osm:w1189092477@0.5",
+      "distM": 0.2,
+      "km": 0.571
+     },
+     {
+      "ref": "osm:w1300291298@0.5",
+      "distM": 0.2,
+      "km": 0.747
+     },
+     {
+      "ref": "b:wd-Q3078443",
+      "distM": 2.7,
+      "km": 0.834
+     }
+    ],
+    "sepMaxKm": 0.268,
+    "rodeo": 1.259,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q940447",
+      "nombre": "Kisha e Shën Gjergjit",
+      "distM": 8.4
+     },
+     {
+      "ref": "b:wd-Q3132366",
+      "nombre": "Iglesia del Divino Salvador",
+      "distM": 17.9
+     },
+     {
+      "ref": "b:wd-Q3065266",
+      "nombre": "Iglesia de San Nicolás",
+      "distM": 61.5
+     },
+     {
+      "ref": "b:wd-Q3078443",
+      "nombre": "Fortaleza de Prizren",
+      "distM": 2.7
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-prizren-ljevis-shadervan-liga",
+      "parte": 0.07
+     }
+    ],
+    "rutaDif": 0.017
+   },
+   "avisos": [
+    "largo: 0,83 km, cerca del límite (0,8 a 5,5 km)",
+    "principio y fin: quedan a 394 m en línea recta (mínimo 300): es casi un circuito"
+   ],
+   "ruta": {
+    "sha256": "9ca510514adf67ae80ed8c803f750f237e0acafbd79eeb0d776a1ff9b636a2fe",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/20.740786,42.209077;20.74011,42.20842;20.74333,42.20812;20.743969,42.208105;20.744447,42.20853;20.744898,42.209753;20.74558,42.20942?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:40:28.983Z",
+    "distanciaM": 849
+   }
+  }
+ },
+ "descartados": {}
+}

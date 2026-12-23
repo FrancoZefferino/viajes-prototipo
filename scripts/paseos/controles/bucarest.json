@@ -1,0 +1,232 @@
+{
+ "ciudad": "bucarest",
+ "paseos": {
+  "w-bucarest-curtea-veche-ateneo": {
+   "anclas": [
+    {
+     "ref": "osm:w23486373@0.668",
+     "nombre": "Strada Franceză",
+     "lat": 44.429855,
+     "lng": 26.100911,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w23489644@0.093",
+     "nombre": "Strada Poștei",
+     "lat": 44.431767,
+     "lng": 26.098608,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w50584793@0.682",
+     "nombre": "Strada Ion Câmpineanu",
+     "lat": 44.437125,
+     "lng": 26.096966,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w1561134312@0.625",
+     "nombre": "Strada Benjamin Franklin",
+     "lat": 44.441081,
+     "lng": 26.097515,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1855757",
+     "nombre": "Curtea Veche",
+     "lat": 44.43014,
+     "lng": 26.10094,
+     "distM": 31
+    },
+    {
+     "ref": "osm:w23489644@0.093",
+     "nombre": "Strada Poștei",
+     "lat": 44.431767,
+     "lng": 26.098608,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-Q755457",
+     "nombre": "Ateneo Rumano",
+     "lat": 44.4413,
+     "lng": 26.0973,
+     "distM": 30
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El casco antiguo de Bucarest es una parte del centro histórico que Nicolae Ceaușescu no demolió",
+     "fuente": "wikivoyage:en:Bucharest"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.804,
+    "puntos": 31,
+    "resumen": 12,
+    "minutos": 45,
+    "retroceso": 0.017,
+    "extremosM": 1270,
+    "anclas": [
+     {
+      "ref": "osm:w23486373@0.668",
+      "distM": 0.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:w23489644@0.093",
+      "distM": 0.5,
+      "km": 0.347
+     },
+     {
+      "ref": "osm:w50584793@0.682",
+      "distM": 0.6,
+      "km": 1.223
+     },
+     {
+      "ref": "osm:w1561134312@0.625",
+      "distM": 0.3,
+      "km": 1.804
+     }
+    ],
+    "sepMaxKm": 0.607,
+    "rodeo": 1.445,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1855757",
+      "nombre": "Curtea Veche",
+      "distM": 31
+     },
+     {
+      "ref": "osm:w23489644@0.093",
+      "nombre": "Strada Poștei",
+      "distM": 0.5
+     },
+     {
+      "ref": "b:wd-Q755457",
+      "nombre": "Ateneo Rumano",
+      "distM": 30
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [
+    "rodeo: entre «Strada Poștei» y «Strada Ion Câmpineanu» el recorrido mide 1,44 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Strada Ion Câmpineanu» y «Strada Benjamin Franklin» el recorrido mide 1,32 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "0dc4a1ab7e16f67b0dde211832452668456be5167ca565d44051da63dabfd0ac",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/26.100911,44.429855;26.098608,44.431767;26.096966,44.437125;26.097515,44.441081?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:40:07.265Z",
+    "distanciaM": 1821.8
+   }
+  },
+  "w-bucarest-catedral-patriarcal-parlamento": {
+   "anclas": [
+    {
+     "ref": "osm:w1520124749@0.635",
+     "nombre": "Pasajul Pietonal Metrou Unirii",
+     "lat": 44.426899,
+     "lng": 26.103116,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w665340809@0.458",
+     "nombre": "Bulevardul Regina Maria",
+     "lat": 44.425071,
+     "lng": 26.097307,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w906676182@0.5",
+     "nombre": "Piața Constituției",
+     "lat": 44.427657,
+     "lng": 26.092308,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1514860",
+     "nombre": "Catedral Patriarcal de Bucarest",
+     "lat": 44.42457,
+     "lng": 26.09782,
+     "distM": 68.6
+    },
+    {
+     "ref": "osm:w219710325",
+     "nombre": "Piața Constituției",
+     "lat": 44.427299,
+     "lng": 26.091696,
+     "distM": 57.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El Palacio del Parlamento empezó a construirse en los años 80 por orden de Nicolae Ceaușescu y es el segundo edificio más grande del mundo",
+     "fuente": "wikivoyage:en:Bucharest"
+    },
+    {
+     "dato": "La catedral patriarcal es de 1658 y al lado está el palacio de la Metrópoli, residencia del patriarca",
+     "fuente": "wikivoyage:en:Bucharest"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.34,
+    "puntos": 22,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 863,
+    "anclas": [
+     {
+      "ref": "osm:w1520124749@0.635",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w665340809@0.458",
+      "distM": 0.3,
+      "km": 0.696
+     },
+     {
+      "ref": "osm:w906676182@0.5",
+      "distM": 0.2,
+      "km": 1.339
+     }
+    ],
+    "sepMaxKm": 0.504,
+    "rodeo": 1.379,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1514860",
+      "nombre": "Catedral Patriarcal de Bucarest",
+      "distM": 68.6
+     },
+     {
+      "ref": "osm:w219710325",
+      "nombre": "Piața Constituției",
+      "distM": 57.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [
+    "rodeo: entre «Pasajul Pietonal Metrou Unirii» y «Bulevardul Regina Maria» el recorrido mide 1,38 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Bulevardul Regina Maria» y «Piața Constituției» el recorrido mide 1,31 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "e44b4d0a8da836f46478fffa00175866abfbca12d0b25e4a1f16d90497b31ecb",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/26.103116,44.426899;26.097307,44.425071;26.092308,44.427657?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:40:08.538Z",
+    "distanciaM": 1348.7
+   }
+  }
+ },
+ "descartados": {}
+}

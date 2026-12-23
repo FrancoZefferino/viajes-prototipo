@@ -1,0 +1,298 @@
+{
+ "ciudad": "berat",
+ "paseos": {
+  "w-berat-puente-gorica-mangalem-mezquita-plomo": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q1319245",
+     "nombre": "Ura e Beratit",
+     "lat": 40.70328,
+     "lng": 19.94461,
+     "distM": 0.8
+    },
+    {
+     "ref": "b:wd-Q1713447",
+     "nombre": "Xhamia e Beqarëve",
+     "lat": 40.70472,
+     "lng": 19.95,
+     "distM": 6.6
+    },
+    {
+     "ref": "b:wd-Q883658",
+     "nombre": "Xhamia e Plumbit",
+     "lat": 40.70444,
+     "lng": 19.95528,
+     "distM": 0.8
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1319245",
+     "nombre": "Ura e Beratit",
+     "lat": 40.70328,
+     "lng": 19.94461,
+     "distM": 0.8
+    },
+    {
+     "ref": "b:wd-Q1713447",
+     "nombre": "Xhamia e Beqarëve",
+     "lat": 40.70472,
+     "lng": 19.95,
+     "distM": 6.6
+    },
+    {
+     "ref": "b:wd-Q1796429",
+     "nombre": "Xhamia e mbretit",
+     "lat": 40.70556,
+     "lng": 19.95194,
+     "distM": 114.6
+    },
+    {
+     "ref": "b:wd-Q883658",
+     "nombre": "Xhamia e Plumbit",
+     "lat": 40.70444,
+     "lng": 19.95528,
+     "distM": 0.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Mangalem es el barrio tradicionalmente musulmán y Gorica el tradicionalmente cristiano",
+     "fuente": "wikivoyage:en:Berat"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.258,
+    "puntos": 22,
+    "resumen": 12,
+    "minutos": 45,
+    "retroceso": 0.016,
+    "extremosM": 910,
+    "anclas": [
+     {
+      "ref": "b:wd-Q1319245",
+      "distM": 0.8,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q1713447",
+      "distM": 6.6,
+      "km": 0.702
+     },
+     {
+      "ref": "b:wd-Q883658",
+      "distM": 0.8,
+      "km": 1.258
+     }
+    ],
+    "sepMaxKm": 0.482,
+    "rodeo": 1.456,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1319245",
+      "nombre": "Ura e Beratit",
+      "distM": 0.8
+     },
+     {
+      "ref": "b:wd-Q1713447",
+      "nombre": "Xhamia e Beqarëve",
+      "distM": 6.6
+     },
+     {
+      "ref": "b:wd-Q1796429",
+      "nombre": "Xhamia e mbretit",
+      "distM": 114.6
+     },
+     {
+      "ref": "b:wd-Q883658",
+      "nombre": "Xhamia e Plumbit",
+      "distM": 0.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.008
+   },
+   "avisos": [
+    "rodeo: entre «Ura e Beratit» y «Xhamia e Beqarëve» el recorrido mide 1,46 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "lugar nombrado «Xhamia e mbretit» (b:wd-Q1796429): queda a 115 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "2a6803b2987a97011044b9a057edd9b8f283a148689f9131a0e0740237e72690",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/19.94461,40.70328;19.95,40.70472;19.95528,40.70444?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:40:32.812Z",
+    "distanciaM": 1268.2
+   }
+  },
+  "w-berat-museo-etnografico-fortaleza-onufri": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q1713447",
+     "nombre": "Xhamia e Beqarëve",
+     "lat": 40.70472,
+     "lng": 19.95,
+     "distM": 6.6
+    },
+    {
+     "ref": "b:wd-Q3304897",
+     "nombre": "Museo etnográfico nacional de Berat",
+     "lat": 40.7076,
+     "lng": 19.9504,
+     "distM": 27.1
+    },
+    {
+     "ref": "osm:w421632944@0.5",
+     "nombre": "Rruga Mihal Komena",
+     "lat": 40.709072,
+     "lng": 19.948288,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w229018068@0.5",
+     "nombre": "Rruga Shkembi",
+     "lat": 40.710892,
+     "lng": 19.946281,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q16349422",
+     "nombre": "Museo iconográfico Onufri",
+     "lat": 40.709,
+     "lng": 19.945,
+     "distM": 9.2
+    },
+    {
+     "ref": "b:wd-Q7591833",
+     "nombre": "Kisha e Shën Todrit",
+     "lat": 40.70992,
+     "lng": 19.94631,
+     "distM": 9.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q1713447",
+     "nombre": "Xhamia e Beqarëve",
+     "lat": 40.70472,
+     "lng": 19.95,
+     "distM": 6.6
+    },
+    {
+     "ref": "b:wd-Q3304897",
+     "nombre": "Museo etnográfico nacional de Berat",
+     "lat": 40.7076,
+     "lng": 19.9504,
+     "distM": 27.1
+    },
+    {
+     "ref": "b:wd-Q16349422",
+     "nombre": "Museo iconográfico Onufri",
+     "lat": 40.709,
+     "lng": 19.945,
+     "distM": 9.2
+    },
+    {
+     "ref": "b:wd-Q7591833",
+     "nombre": "Kisha e Shën Todrit",
+     "lat": 40.70992,
+     "lng": 19.94631,
+     "distM": 9.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El museo etnográfico está en una casa otomana del siglo XVIII, de camino a la fortaleza",
+     "fuente": "wikivoyage:en:Berat"
+    },
+    {
+     "dato": "El museo Onufri está en la catedral de la Dormición, de 1797, con pinturas del siglo XVI y un iconostasio dorado del XIX",
+     "fuente": "wikivoyage:en:Berat"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.428,
+    "puntos": 35,
+    "resumen": 12,
+    "minutos": 50,
+    "retroceso": 0.063,
+    "extremosM": 655,
+    "anclas": [
+     {
+      "ref": "b:wd-Q1713447",
+      "distM": 6.6,
+      "km": 0.004
+     },
+     {
+      "ref": "b:wd-Q3304897",
+      "distM": 27.1,
+      "km": 0.402
+     },
+     {
+      "ref": "osm:w421632944@0.5",
+      "distM": 0.2,
+      "km": 0.68
+     },
+     {
+      "ref": "osm:w229018068@0.5",
+      "distM": 0.2,
+      "km": 0.952
+     },
+     {
+      "ref": "b:wd-Q16349422",
+      "distM": 9.2,
+      "km": 1.228
+     },
+     {
+      "ref": "b:wd-Q7591833",
+      "distM": 9.3,
+      "km": 1.426
+     }
+    ],
+    "sepMaxKm": 0.32,
+    "rodeo": 1.317,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q1713447",
+      "nombre": "Xhamia e Beqarëve",
+      "distM": 6.6
+     },
+     {
+      "ref": "b:wd-Q3304897",
+      "nombre": "Museo etnográfico nacional de Berat",
+      "distM": 27.1
+     },
+     {
+      "ref": "b:wd-Q16349422",
+      "nombre": "Museo iconográfico Onufri",
+      "distM": 9.2
+     },
+     {
+      "ref": "b:wd-Q7591833",
+      "nombre": "Kisha e Shën Todrit",
+      "distM": 9.3
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-berat-puente-gorica-mangalem-mezquita-plomo",
+      "parte": 0.098
+     }
+    ],
+    "rutaDif": 0.013
+   },
+   "avisos": [
+    "retroceso: repite el 6 % del recorrido (máximo 8 %)",
+    "ancla «Museo etnográfico nacional de Berat» (b:wd-Q3304897): queda a 27 m de la traza (máximo 40)",
+    "rodeo: entre «Museo iconográfico Onufri» y «Kisha e Shën Todrit» el recorrido mide 1,32 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "af6bbd2c38040c6598746a02bedbb3d969c06f46b7665f6edc079c1090fbd29f",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/19.95,40.70472;19.9504,40.7076;19.948288,40.709072;19.946281,40.710892;19.945,40.709;19.94631,40.70992?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:40:34.085Z",
+    "distanciaM": 1447
+   }
+  }
+ },
+ "descartados": {}
+}

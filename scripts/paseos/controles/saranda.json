@@ -1,0 +1,146 @@
+{
+ "ciudad": "saranda",
+ "paseos": {
+  "w-saranda-mezquita-sinagoga-paseo-maritimo": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q140428140",
+     "nombre": "Xhamia e Sarandës",
+     "lat": 39.87456,
+     "lng": 20.00576,
+     "distM": 31.1
+    },
+    {
+     "ref": "b:wd-Q29217777",
+     "nombre": "Sarandë synagogue",
+     "lat": 39.87471,
+     "lng": 20.00657,
+     "distM": 29
+    },
+    {
+     "ref": "b:wd-osmn6870927701",
+     "nombre": "Muzeu Arkeologjik",
+     "lat": 39.87423,
+     "lng": 20.00908,
+     "distM": 10.8
+    },
+    {
+     "ref": "osm:w187356904@0",
+     "nombre": "Bulevardi Naim Frashëri",
+     "lat": 39.873931,
+     "lng": 20.009029,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w187356904@0.95",
+     "nombre": "Bulevardi Naim Frashëri",
+     "lat": 39.872088,
+     "lng": 20.013552,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q140428140",
+     "nombre": "Xhamia e Sarandës",
+     "lat": 39.87456,
+     "lng": 20.00576,
+     "distM": 31.1
+    },
+    {
+     "ref": "b:wd-Q29217777",
+     "nombre": "Sarandë synagogue",
+     "lat": 39.87471,
+     "lng": 20.00657,
+     "distM": 29
+    },
+    {
+     "ref": "b:wd-osmn6870927701",
+     "nombre": "Muzeu Arkeologjik",
+     "lat": 39.87423,
+     "lng": 20.00908,
+     "distM": 10.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Hay ruinas de una sinagoga del siglo V y un museo arqueológico con un mosaico romano conservado en su lugar",
+     "fuente": "wikivoyage:en:Sarandë"
+    },
+    {
+     "dato": "Saranda está frente a la isla griega de Corfú, sobre el mar Jónico",
+     "fuente": "wikivoyage:en:Sarandë"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.879,
+    "puntos": 14,
+    "resumen": 10,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 742,
+    "anclas": [
+     {
+      "ref": "b:wd-Q140428140",
+      "distM": 31.1,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q29217777",
+      "distM": 29,
+      "km": 0.136
+     },
+     {
+      "ref": "b:wd-osmn6870927701",
+      "distM": 10.8,
+      "km": 0.345
+     },
+     {
+      "ref": "osm:w187356904@0",
+      "distM": 0.1,
+      "km": 0.413
+     },
+     {
+      "ref": "osm:w187356904@0.95",
+      "distM": 0.3,
+      "km": 0.879
+     }
+    ],
+    "sepMaxKm": 0.437,
+    "rodeo": 1.069,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q140428140",
+      "nombre": "Xhamia e Sarandës",
+      "distM": 31.1
+     },
+     {
+      "ref": "b:wd-Q29217777",
+      "nombre": "Sarandë synagogue",
+      "distM": 29
+     },
+     {
+      "ref": "b:wd-osmn6870927701",
+      "nombre": "Muzeu Arkeologjik",
+      "distM": 10.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.004
+   },
+   "avisos": [
+    "largo: 0,88 km, cerca del límite (0,8 a 5,5 km)",
+    "ancla «Xhamia e Sarandës» (b:wd-Q140428140): queda a 31 m de la traza (máximo 40)",
+    "ancla «Sarandë synagogue» (b:wd-Q29217777): queda a 29 m de la traza (máximo 40)"
+   ],
+   "ruta": {
+    "sha256": "30e64039193be7455aa29c2844c95a267edf9620ba127009becbbd9c0bd35da8",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/20.00576,39.87456;20.00657,39.87471;20.00908,39.87423;20.009029,39.873931;20.013552,39.872088?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:40:36.639Z",
+    "distanciaM": 883.1
+   }
+  }
+ },
+ "descartados": {}
+}

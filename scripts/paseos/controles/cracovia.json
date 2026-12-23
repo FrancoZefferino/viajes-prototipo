@@ -1,0 +1,377 @@
+{
+ "ciudad": "cracovia",
+ "paseos": {
+  "w-cracovia-barbacana-plaza-wawel": {
+   "anclas": [
+    {
+     "ref": "osm:w187972989@0.072",
+     "nombre": "Basztowa",
+     "lat": 50.065691,
+     "lng": 19.941792,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w3989492@0.021",
+     "nombre": "Floriańska",
+     "lat": 50.064755,
+     "lng": 19.941288,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w3989492@0.663",
+     "nombre": "Floriańska",
+     "lat": 50.062965,
+     "lng": 19.939907,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w234875262@0.457",
+     "nombre": "Rynek Główny",
+     "lat": 50.061744,
+     "lng": 19.938658,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w37836679@0.66",
+     "nombre": "Grodzka",
+     "lat": 50.058474,
+     "lng": 19.937951,
+     "distM": 0.9
+    },
+    {
+     "ref": "osm:w244620139@0.724",
+     "nombre": "Grodzka",
+     "lat": 50.056024,
+     "lng": 19.938236,
+     "distM": 1
+    },
+    {
+     "ref": "osm:w247800797@0.626",
+     "nombre": "Podzamcze",
+     "lat": 50.055462,
+     "lng": 19.935568,
+     "distM": 0.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q807309",
+     "nombre": "Barbacana de Cracovia",
+     "lat": 50.06553,
+     "lng": 19.94166,
+     "distM": 19.6
+    },
+    {
+     "ref": "b:wd-Q1363724",
+     "nombre": "Puerta de San Florián",
+     "lat": 50.06472,
+     "lng": 19.94139,
+     "distM": 7.9
+    },
+    {
+     "ref": "b:wd-Q1143171",
+     "nombre": "Basílica de Santa María",
+     "lat": 50.06167,
+     "lng": 19.93917,
+     "distM": 35.7
+    },
+    {
+     "ref": "b:wd-Q1072350",
+     "nombre": "Sukiennice",
+     "lat": 50.06168,
+     "lng": 19.93738,
+     "distM": 78.5
+    },
+    {
+     "ref": "b:wd-Q18820",
+     "nombre": "Castillo de Wawel",
+     "lat": 50.0544,
+     "lng": 19.9366,
+     "distM": 119.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El hejnał se toca cada hora en la basílica de Santa María y se corta: según la leyenda, en homenaje a un trompetista abatido cuando daba la alarma",
+     "fuente": "wikivoyage:en:Kraków/Old Town"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.462,
+    "puntos": 18,
+    "resumen": 9,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1215,
+    "anclas": [
+     {
+      "ref": "osm:w187972989@0.072",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w3989492@0.021",
+      "distM": 0.3,
+      "km": 0.139
+     },
+     {
+      "ref": "osm:w3989492@0.663",
+      "distM": 0.9,
+      "km": 0.361
+     },
+     {
+      "ref": "osm:w234875262@0.457",
+      "distM": 0.6,
+      "km": 0.533
+     },
+     {
+      "ref": "osm:w37836679@0.66",
+      "distM": 0.9,
+      "km": 0.912
+     },
+     {
+      "ref": "osm:w244620139@0.724",
+      "distM": 1,
+      "km": 1.184
+     },
+     {
+      "ref": "osm:w247800797@0.626",
+      "distM": 0.3,
+      "km": 1.462
+     }
+    ],
+    "sepMaxKm": 0.365,
+    "rodeo": 1.388,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q807309",
+      "nombre": "Barbacana de Cracovia",
+      "distM": 19.6
+     },
+     {
+      "ref": "b:wd-Q1363724",
+      "nombre": "Puerta de San Florián",
+      "distM": 7.9
+     },
+     {
+      "ref": "b:wd-Q1143171",
+      "nombre": "Basílica de Santa María",
+      "distM": 35.7
+     },
+     {
+      "ref": "b:wd-Q1072350",
+      "nombre": "Sukiennice",
+      "distM": 78.5
+     },
+     {
+      "ref": "b:wd-Q18820",
+      "nombre": "Castillo de Wawel",
+      "distM": 119.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.01
+   },
+   "avisos": [
+    "rodeo: entre «Grodzka» y «Podzamcze» el recorrido mide 1,39 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "lugar nombrado «Castillo de Wawel» (b:wd-Q18820): queda a 120 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "7199233c0bb606638fcd92e8e4631eac3fe337be04e2e469fa88c6cc60762066",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/19.941792,50.065691;19.941288,50.064755;19.939907,50.062965;19.938658,50.061744;19.937951,50.058474;19.938236,50.056024;19.935568,50.055462?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:01.956Z",
+    "distanciaM": 1477.3
+   }
+  },
+  "w-cracovia-kazimierz-wolnica-szeroka": {
+   "anclas": [
+    {
+     "ref": "osm:w181645729@1",
+     "nombre": "Plac Wolnica",
+     "lat": 50.049176,
+     "lng": 19.944493,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w545010621@0.798",
+     "nombre": "Józefa",
+     "lat": 50.050875,
+     "lng": 19.945675,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w693682672@0.669",
+     "nombre": "Plac Nowy",
+     "lat": 50.051416,
+     "lng": 19.944936,
+     "distM": 1.8
+    },
+    {
+     "ref": "osm:w25526904@0",
+     "nombre": "Beera Meiselsa",
+     "lat": 50.051503,
+     "lng": 19.944573,
+     "distM": 1.6
+    },
+    {
+     "ref": "osm:w515436552@0.048",
+     "nombre": "Podbrzezie",
+     "lat": 50.053011,
+     "lng": 19.944224,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w25527055@0.581",
+     "nombre": "Szeroka",
+     "lat": 50.052879,
+     "lng": 19.947759,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w119082018@1",
+     "nombre": "Szeroka",
+     "lat": 50.051795,
+     "lng": 19.948169,
+     "distM": 0.1
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w181645729@1",
+     "nombre": "Plac Wolnica",
+     "lat": 50.049176,
+     "lng": 19.944493,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w693682672@0.669",
+     "nombre": "Plac Nowy",
+     "lat": 50.051416,
+     "lng": 19.944936,
+     "distM": 1.8
+    },
+    {
+     "ref": "b:wd-Q3354482",
+     "nombre": "Sinagoga del Templo",
+     "lat": 50.05292,
+     "lng": 19.94444,
+     "distM": 14.3
+    },
+    {
+     "ref": "b:wd-Q3618",
+     "nombre": "Sinagoga Remuh",
+     "lat": 50.05267,
+     "lng": 19.94726,
+     "distM": 38
+    },
+    {
+     "ref": "b:wd-Q3502453",
+     "nombre": "Synagoga Stara w Krakowie",
+     "lat": 50.05139,
+     "lng": 19.94857,
+     "distM": 52.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Kazimierz fue un barrio judío antes de la Segunda Guerra Mundial",
+     "fuente": "wikivoyage:en:Kraków/Kazimierz"
+    },
+    {
+     "dato": "Lo mejor del antiguo barrio judío está alrededor de Szeroka, con la sinagoga Remuh y el viejo cementerio",
+     "fuente": "wikivoyage:en:Kraków"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.128,
+    "puntos": 24,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0.035,
+    "extremosM": 390,
+    "anclas": [
+     {
+      "ref": "osm:w181645729@1",
+      "distM": 0.5,
+      "km": 0
+     },
+     {
+      "ref": "osm:w545010621@0.798",
+      "distM": 0.1,
+      "km": 0.271
+     },
+     {
+      "ref": "osm:w693682672@0.669",
+      "distM": 1.8,
+      "km": 0.386
+     },
+     {
+      "ref": "osm:w25526904@0",
+      "distM": 1.6,
+      "km": 0.424
+     },
+     {
+      "ref": "osm:w515436552@0.048",
+      "distM": 0.3,
+      "km": 0.672
+     },
+     {
+      "ref": "osm:w25527055@0.581",
+      "distM": 0.5,
+      "km": 0.994
+     },
+     {
+      "ref": "osm:w119082018@1",
+      "distM": 0.1,
+      "km": 1.127
+     }
+    ],
+    "sepMaxKm": 0.253,
+    "rodeo": 1.467,
+    "nombrados": [
+     {
+      "ref": "osm:w181645729@1",
+      "nombre": "Plac Wolnica",
+      "distM": 0.5
+     },
+     {
+      "ref": "osm:w693682672@0.669",
+      "nombre": "Plac Nowy",
+      "distM": 1.8
+     },
+     {
+      "ref": "b:wd-Q3354482",
+      "nombre": "Sinagoga del Templo",
+      "distM": 14.3
+     },
+     {
+      "ref": "b:wd-Q3618",
+      "nombre": "Sinagoga Remuh",
+      "distM": 38
+     },
+     {
+      "ref": "b:wd-Q3502453",
+      "nombre": "Synagoga Stara w Krakowie",
+      "distM": 52.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.02
+   },
+   "avisos": [
+    "principio y fin: quedan a 390 m en línea recta (mínimo 300): es casi un circuito",
+    "rodeo: entre «Plac Wolnica» y «Józefa» el recorrido mide 1,32 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Beera Meiselsa» y «Podbrzezie» el recorrido mide 1,47 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "6bacad240ec1a90a96b17fb144ea35f1704f8c5ef9ac7ab28c05f18e0a30924e",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/19.944493,50.049176;19.945675,50.050875;19.944936,50.051416;19.944573,50.051503;19.944224,50.053011;19.947759,50.052879;19.948169,50.051795?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:03.235Z",
+    "distanciaM": 1150.5
+   }
+  }
+ },
+ "descartados": {}
+}

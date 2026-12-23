@@ -1,0 +1,140 @@
+{
+ "ciudad": "sibenik",
+ "paseos": {
+  "w-sibenik-poljana-catedral-playa-banj": {
+   "anclas": [
+    {
+     "ref": "osm:w167304345@0.5",
+     "nombre": "Poljana",
+     "lat": 43.734445,
+     "lng": 15.893323,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w421395741@0.5",
+     "nombre": "Zagrebačka",
+     "lat": 43.734957,
+     "lng": 15.892115,
+     "distM": 1.7
+    },
+    {
+     "ref": "osm:w448513877@0.931",
+     "nombre": "Gradska vrata",
+     "lat": 43.735484,
+     "lng": 15.889251,
+     "distM": 0.2
+    },
+    {
+     "ref": "b:wd-Q48743664",
+     "nombre": "Beach Banj, Šibenik",
+     "lat": 43.74112,
+     "lng": 15.88436,
+     "distM": 18.8
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w167304345@0.5",
+     "nombre": "Poljana",
+     "lat": 43.734445,
+     "lng": 15.893323,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w421395741@0.5",
+     "nombre": "Zagrebačka",
+     "lat": 43.734957,
+     "lng": 15.892115,
+     "distM": 1.7
+    },
+    {
+     "ref": "b:wd-Q391973",
+     "nombre": "Catedral de Santiago",
+     "lat": 43.73556,
+     "lng": 15.88917,
+     "distM": 10
+    },
+    {
+     "ref": "b:wd-Q48743664",
+     "nombre": "Beach Banj, Šibenik",
+     "lat": 43.74112,
+     "lng": 15.88436,
+     "distM": 18.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La catedral de Santiago está en la lista del Patrimonio de la Humanidad; la obra empezó en 1431 y se terminó en 1536 por las guerras con los turcos",
+     "fuente": "wikivoyage:en:Šibenik"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.427,
+    "puntos": 42,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1039,
+    "anclas": [
+     {
+      "ref": "osm:w167304345@0.5",
+      "distM": 0.6,
+      "km": 0
+     },
+     {
+      "ref": "osm:w421395741@0.5",
+      "distM": 1.7,
+      "km": 0.122
+     },
+     {
+      "ref": "osm:w448513877@0.931",
+      "distM": 0.2,
+      "km": 0.391
+     },
+     {
+      "ref": "b:wd-Q48743664",
+      "distM": 18.8,
+      "km": 1.427
+     }
+    ],
+    "sepMaxKm": 0.737,
+    "rodeo": 1.406,
+    "nombrados": [
+     {
+      "ref": "osm:w167304345@0.5",
+      "nombre": "Poljana",
+      "distM": 0.6
+     },
+     {
+      "ref": "osm:w421395741@0.5",
+      "nombre": "Zagrebačka",
+      "distM": 1.7
+     },
+     {
+      "ref": "b:wd-Q391973",
+      "nombre": "Catedral de Santiago",
+      "distM": 10
+     },
+     {
+      "ref": "b:wd-Q48743664",
+      "nombre": "Beach Banj, Šibenik",
+      "distM": 18.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.016
+   },
+   "avisos": [
+    "rodeo: entre «Gradska vrata» y «Beach Banj, Šibenik» el recorrido mide 1,41 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "c990457ce39102cfe51df722700711c2a7aaa88185f73d276ad94058fd5821bf",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/15.893323,43.734445;15.892115,43.734957;15.889251,43.735484;15.88436,43.74112?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:41.654Z",
+    "distanciaM": 1450.8
+   }
+  }
+ },
+ "descartados": {}
+}

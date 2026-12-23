@@ -1,0 +1,156 @@
+{
+ "ciudad": "kilkenny",
+ "paseos": {
+  "w-kilkenny-castillo-milla-medieval-canicio": {
+   "anclas": [
+    {
+     "ref": "osm:w28052126@0.664",
+     "nombre": "The Parade",
+     "lat": 52.650415,
+     "lng": -7.250843,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w1278912935@0.451",
+     "nombre": "High Street",
+     "lat": 52.651883,
+     "lng": -7.253111,
+     "distM": 1.3
+    },
+    {
+     "ref": "osm:w26649535@0.496",
+     "nombre": "Parliament Street",
+     "lat": 52.654748,
+     "lng": -7.25481,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w259897123@1",
+     "nombre": "Irishtown",
+     "lat": 52.655981,
+     "lng": -7.256224,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w28211823@0.51",
+     "nombre": "Church Lane",
+     "lat": 52.656835,
+     "lng": -7.256816,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q2453267",
+     "nombre": "Castillo de Kilkenny",
+     "lat": 52.65028,
+     "lng": -7.24917,
+     "distM": 113.8
+    },
+    {
+     "ref": "b:wd-osmw856603007",
+     "nombre": "Tholsel",
+     "lat": 52.65192,
+     "lng": -7.25293,
+     "distM": 11.6
+    },
+    {
+     "ref": "b:wd-Q3752845",
+     "nombre": "Rothe House",
+     "lat": 52.65471,
+     "lng": -7.25495,
+     "distM": 10.6
+    },
+    {
+     "ref": "b:wd-Q748903",
+     "nombre": "Saint Canice's Cathedral",
+     "lat": 52.65678,
+     "lng": -7.25714,
+     "distM": 22.5
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La ciudad de Kilkenny empezó a crecer en el siglo VI alrededor de lo que hoy es la catedral de San Canicio",
+     "fuente": "wikivoyage:en:Kilkenny"
+    },
+    {
+     "dato": "La «Milla Medieval» va del castillo por High Street (Tholsel) y Parliament Street (Rothe House) hasta Irishtown y la catedral",
+     "fuente": "wikivoyage:en:Kilkenny"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.917,
+    "puntos": 22,
+    "resumen": 9,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 817,
+    "anclas": [
+     {
+      "ref": "osm:w28052126@0.664",
+      "distM": 0.3,
+      "km": 0.001
+     },
+     {
+      "ref": "osm:w1278912935@0.451",
+      "distM": 1.3,
+      "km": 0.254
+     },
+     {
+      "ref": "osm:w26649535@0.496",
+      "distM": 0.2,
+      "km": 0.624
+     },
+     {
+      "ref": "osm:w259897123@1",
+      "distM": 0.1,
+      "km": 0.804
+     },
+     {
+      "ref": "osm:w28211823@0.51",
+      "distM": 0.2,
+      "km": 0.916
+     }
+    ],
+    "sepMaxKm": 0.337,
+    "rodeo": 1.137,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q2453267",
+      "nombre": "Castillo de Kilkenny",
+      "distM": 113.8
+     },
+     {
+      "ref": "b:wd-osmw856603007",
+      "nombre": "Tholsel",
+      "distM": 11.6
+     },
+     {
+      "ref": "b:wd-Q3752845",
+      "nombre": "Rothe House",
+      "distM": 10.6
+     },
+     {
+      "ref": "b:wd-Q748903",
+      "nombre": "Saint Canice's Cathedral",
+      "distM": 22.5
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.021
+   },
+   "avisos": [
+    "lugar nombrado «Castillo de Kilkenny» (b:wd-Q2453267): queda a 114 m de la traza (máximo 150)"
+   ],
+   "ruta": {
+    "sha256": "78cf3b98df4899a1fe3d73a423e2dc7a67bec3809bb28f855cf49f0706fc3010",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/-7.250843,52.650415;-7.253111,52.651883;-7.25481,52.654748;-7.256224,52.655981;-7.256816,52.656835?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:00.660Z",
+    "distanciaM": 936.5
+   }
+  }
+ },
+ "descartados": {}
+}

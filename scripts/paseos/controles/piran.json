@@ -1,0 +1,181 @@
+{
+ "ciudad": "piran",
+ "paseos": {
+  "w-piran-punta-tartini-murallas": {
+   "anclas": [
+    {
+     "ref": "osm:w121913535@0.874",
+     "nombre": "Punta",
+     "lat": 45.530262,
+     "lng": 13.563245,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w121913539@0.839",
+     "nombre": "Prešernovo nabrežje",
+     "lat": 45.530098,
+     "lng": 13.56338,
+     "distM": 3.7
+    },
+    {
+     "ref": "osm:w1181020594@0.76",
+     "nombre": "Prvomajski trg",
+     "lat": 45.529299,
+     "lng": 13.566103,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w150716691@0.027",
+     "nombre": "Tartinijev Trg - Piazza Giuseppe Tartini",
+     "lat": 45.528543,
+     "lng": 13.56797,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w25946387@0.8",
+     "nombre": "Adamičeva ulica",
+     "lat": 45.529798,
+     "lng": 13.567522,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w25946384@0.044",
+     "nombre": "Ulica IX. korpusa",
+     "lat": 45.527445,
+     "lng": 13.571472,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "osm:w121913535@0.874",
+     "nombre": "Punta",
+     "lat": 45.530262,
+     "lng": 13.563245,
+     "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q15985313",
+     "nombre": "Prvomajski trg, Piran",
+     "lat": 45.5293,
+     "lng": 13.56605,
+     "distM": 3.9
+    },
+    {
+     "ref": "osm:w150716691@0.027",
+     "nombre": "Tartinijev Trg - Piazza Giuseppe Tartini",
+     "lat": 45.528543,
+     "lng": 13.56797,
+     "distM": 0.1
+    },
+    {
+     "ref": "b:wd-Q2913498",
+     "nombre": "Iglesia de San Jorge",
+     "lat": 45.52958,
+     "lng": 13.56846,
+     "distM": 32.3
+    },
+    {
+     "ref": "b:wd-Q7963237",
+     "nombre": "Piransko obzidje",
+     "lat": 45.52751,
+     "lng": 13.57158,
+     "distM": 10.8
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La plaza Tartini, ovalada y con la estatua del violinista Giuseppe Tartini, fue la marina; cuando se llenó de sedimentos la pavimentaron con piedra blanca",
+     "fuente": "wikivoyage:en:Piran"
+    },
+    {
+     "dato": "La iglesia de San Jorge, renacentista veneciana de principios del siglo XVI, está en lo alto de una colina",
+     "fuente": "wikivoyage:en:Piran"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.255,
+    "puntos": 43,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0.08,
+    "extremosM": 712,
+    "anclas": [
+     {
+      "ref": "osm:w121913535@0.874",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w121913539@0.839",
+      "distM": 3.7,
+      "km": 0.034
+     },
+     {
+      "ref": "osm:w1181020594@0.76",
+      "distM": 0.2,
+      "km": 0.294
+     },
+     {
+      "ref": "osm:w150716691@0.027",
+      "distM": 0.1,
+      "km": 0.506
+     },
+     {
+      "ref": "osm:w25946387@0.8",
+      "distM": 0.1,
+      "km": 0.7
+     },
+     {
+      "ref": "osm:w25946384@0.044",
+      "distM": 0.2,
+      "km": 1.254
+     }
+    ],
+    "sepMaxKm": 0.403,
+    "rodeo": 1.374,
+    "nombrados": [
+     {
+      "ref": "osm:w121913535@0.874",
+      "nombre": "Punta",
+      "distM": 0.4
+     },
+     {
+      "ref": "b:wd-Q15985313",
+      "nombre": "Prvomajski trg, Piran",
+      "distM": 3.9
+     },
+     {
+      "ref": "osm:w150716691@0.027",
+      "nombre": "Tartinijev Trg - Piazza Giuseppe Tartini",
+      "distM": 0.1
+     },
+     {
+      "ref": "b:wd-Q2913498",
+      "nombre": "Iglesia de San Jorge",
+      "distM": 32.3
+     },
+     {
+      "ref": "b:wd-Q7963237",
+      "nombre": "Piransko obzidje",
+      "distM": 10.8
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.019
+   },
+   "avisos": [
+    "retroceso: repite el 8 % del recorrido (máximo 8 %)",
+    "rodeo: entre «Adamičeva ulica» y «Ulica IX. korpusa» el recorrido mide 1,37 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "2be3a1c1797c73e2ba43f6e2f8cd9c62ebdade21dfe2644f65b73ae6afba1916",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/13.563245,45.530262;13.56338,45.530098;13.566103,45.529299;13.56797,45.528543;13.567522,45.529798;13.571472,45.527445?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:46.788Z",
+    "distanciaM": 1279.8
+   }
+  }
+ },
+ "descartados": {}
+}

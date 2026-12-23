@@ -1,0 +1,178 @@
+{
+ "ciudad": "sanmarino",
+ "paseos": {
+  "w-sanmarino-plaza-basilica-tres-torres": {
+   "anclas": [
+    {
+     "ref": "osm:w38761365@0.919",
+     "nombre": "Contrada del Collegio",
+     "lat": 43.936642,
+     "lng": 12.446779,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w59305125@0",
+     "nombre": "Piazzale Domus Plebis",
+     "lat": 43.936974,
+     "lng": 12.446924,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w771157345@0.605",
+     "nombre": "Passo delle Streghe",
+     "lat": 43.935081,
+     "lng": 12.449104,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w122030216@0.978",
+     "nombre": "Salita Alla Cesta",
+     "lat": 43.932603,
+     "lng": 12.451192,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w785247271@0.814",
+     "nombre": "Salita al Montale",
+     "lat": 43.928351,
+     "lng": 12.452558,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q25053403",
+     "nombre": "Piazza della Libertà",
+     "lat": 43.9365,
+     "lng": 12.4467,
+     "distM": 16.8
+    },
+    {
+     "ref": "b:wd-Q1705125",
+     "nombre": "Palazzo Pubblico",
+     "lat": 43.93679,
+     "lng": 12.44644,
+     "distM": 31.9
+    },
+    {
+     "ref": "b:wd-Q810102",
+     "nombre": "Basílica de San Marino",
+     "lat": 43.93722,
+     "lng": 12.44694,
+     "distM": 27.7
+    },
+    {
+     "ref": "b:wd-osmw59305144",
+     "nombre": "Castello della Guaita",
+     "lat": 43.93522,
+     "lng": 12.44929,
+     "distM": 21.7
+    },
+    {
+     "ref": "b:wd-Q2592701",
+     "nombre": "De La Fratta",
+     "lat": 43.9328,
+     "lng": 12.4515,
+     "distM": 32.7
+    },
+    {
+     "ref": "osm:w59329675",
+     "nombre": "Torre del Montale",
+     "lat": 43.92999,
+     "lng": 12.452474,
+     "distM": 11.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La plaza de la Libertad ofrece vistas amplias y está flanqueada por dos edificios de gobierno, uno de ellos el Palazzo Pubblico",
+     "fuente": "wikivoyage:en:San Marino"
+    },
+    {
+     "dato": "La basílica, neoclásica, está dedicada a San Marino, fundador y patrono, y es la iglesia principal del país",
+     "fuente": "wikivoyage:en:San Marino"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.191,
+    "puntos": 29,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1027,
+    "anclas": [
+     {
+      "ref": "osm:w38761365@0.919",
+      "distM": 0.2,
+      "km": 0
+     },
+     {
+      "ref": "osm:w59305125@0",
+      "distM": 0.5,
+      "km": 0.044
+     },
+     {
+      "ref": "osm:w771157345@0.605",
+      "distM": 0.3,
+      "km": 0.34
+     },
+     {
+      "ref": "osm:w122030216@0.978",
+      "distM": 0.3,
+      "km": 0.678
+     },
+     {
+      "ref": "osm:w785247271@0.814",
+      "distM": 0.2,
+      "km": 1.191
+     }
+    ],
+    "sepMaxKm": 0.483,
+    "rodeo": 1.086,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q25053403",
+      "nombre": "Piazza della Libertà",
+      "distM": 16.8
+     },
+     {
+      "ref": "b:wd-Q1705125",
+      "nombre": "Palazzo Pubblico",
+      "distM": 31.9
+     },
+     {
+      "ref": "b:wd-Q810102",
+      "nombre": "Basílica de San Marino",
+      "distM": 27.7
+     },
+     {
+      "ref": "b:wd-osmw59305144",
+      "nombre": "Castello della Guaita",
+      "distM": 21.7
+     },
+     {
+      "ref": "b:wd-Q2592701",
+      "nombre": "De La Fratta",
+      "distM": 32.7
+     },
+     {
+      "ref": "osm:w59329675",
+      "nombre": "Torre del Montale",
+      "distM": 11.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.027
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "3877cc01837982a69663c78089826ab5c5f6974bfea3e786bedfacee6602804d",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/12.446779,43.936642;12.446924,43.936974;12.449104,43.935081;12.451192,43.932603;12.452558,43.928351?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:30.147Z",
+    "distanciaM": 1224
+   }
+  }
+ },
+ "descartados": {}
+}

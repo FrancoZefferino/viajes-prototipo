@@ -1,0 +1,250 @@
+{
+ "ciudad": "ohrid",
+ "paseos": {
+  "w-ohrid-car-samoil-santa-sofia-kaneo": {
+   "anclas": [
+    {
+     "ref": "osm:w298145777@0",
+     "nombre": "Цар Самоил",
+     "lat": 41.112519,
+     "lng": 20.798017,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q164743",
+     "nombre": "Iglesia de Santa Sofía",
+     "lat": 41.11194,
+     "lng": 20.79389,
+     "distM": 2.5
+    },
+    {
+     "ref": "b:wd-Q164664",
+     "nombre": "Iglesia de San Juan Kaneo",
+     "lat": 41.11109,
+     "lng": 20.78866,
+     "distM": 1.7
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q3406442",
+     "nombre": "Robevi family house",
+     "lat": 41.11231,
+     "lng": 20.79625,
+     "distM": 2.7
+    },
+    {
+     "ref": "b:wd-Q164743",
+     "nombre": "Iglesia de Santa Sofía",
+     "lat": 41.11194,
+     "lng": 20.79389,
+     "distM": 2.5
+    },
+    {
+     "ref": "b:wd-Q164664",
+     "nombre": "Iglesia de San Juan Kaneo",
+     "lat": 41.11109,
+     "lng": 20.78866,
+     "distM": 1.7
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Las mejores casas tradicionales están sobre las calles Car Samoil e Ilindenska, entre ellas las de Robevci y Uranija",
+     "fuente": "wikivoyage:en:Ohrid"
+    },
+    {
+     "dato": "Santa Sofía es del siglo XI en su forma actual y su plaza se usa para funciones culturales",
+     "fuente": "wikivoyage:en:Ohrid"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.968,
+    "puntos": 26,
+    "resumen": 12,
+    "minutos": 30,
+    "retroceso": 0,
+    "extremosM": 799,
+    "anclas": [
+     {
+      "ref": "osm:w298145777@0",
+      "distM": 0,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q164743",
+      "distM": 2.5,
+      "km": 0.385
+     },
+     {
+      "ref": "b:wd-Q164664",
+      "distM": 1.7,
+      "km": 0.968
+     }
+    ],
+    "sepMaxKm": 0.449,
+    "rodeo": 1.299,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q3406442",
+      "nombre": "Robevi family house",
+      "distM": 2.7
+     },
+     {
+      "ref": "b:wd-Q164743",
+      "nombre": "Iglesia de Santa Sofía",
+      "distM": 2.5
+     },
+     {
+      "ref": "b:wd-Q164664",
+      "nombre": "Iglesia de San Juan Kaneo",
+      "distM": 1.7
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.016
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "266cea87e3f1ebd20eb081e563b3d341388cbe39c78b5d802af04370afb7b435",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/20.798017,41.112519;20.79389,41.11194;20.78866,41.11109?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:40:23.879Z",
+    "distanciaM": 983.8
+   }
+  },
+  "w-ohrid-santa-sofia-fortaleza-samuel": {
+   "anclas": [
+    {
+     "ref": "b:wd-Q164743",
+     "nombre": "Iglesia de Santa Sofía",
+     "lat": 41.11194,
+     "lng": 20.79389,
+     "distM": 2.5
+    },
+    {
+     "ref": "b:wd-Q1260648",
+     "nombre": "Santísima Virgen de Perivlepta",
+     "lat": 41.11417,
+     "lng": 20.79528,
+     "distM": 9.5
+    },
+    {
+     "ref": "b:wd-Q1283801",
+     "nombre": "Fortaleza de Samuel",
+     "lat": 41.115,
+     "lng": 20.791,
+     "distM": 4.3
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q164743",
+     "nombre": "Iglesia de Santa Sofía",
+     "lat": 41.11194,
+     "lng": 20.79389,
+     "distM": 2.5
+    },
+    {
+     "ref": "b:wd-Q1260648",
+     "nombre": "Santísima Virgen de Perivlepta",
+     "lat": 41.11417,
+     "lng": 20.79528,
+     "distM": 9.5
+    },
+    {
+     "ref": "b:wd-Q3180446",
+     "nombre": "Teatro griego de Ohrid",
+     "lat": 41.11459,
+     "lng": 20.79381,
+     "distM": 84.8
+    },
+    {
+     "ref": "b:wd-Q1283801",
+     "nombre": "Fortaleza de Samuel",
+     "lat": 41.115,
+     "lng": 20.791,
+     "distM": 4.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "La fortaleza del zar Samuel corona la ciudad y da vistas amplias de la ciudad, el lago y las montañas",
+     "fuente": "wikivoyage:en:Ohrid"
+    },
+    {
+     "dato": "El teatro antiguo, construido hacia el 200 a. C., es el único helenístico que queda en Macedonia del Norte y se usa en el festival de verano",
+     "fuente": "wikivoyage:en:Ohrid"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 0.862,
+    "puntos": 23,
+    "resumen": 12,
+    "minutos": 25,
+    "retroceso": 0.023,
+    "extremosM": 416,
+    "anclas": [
+     {
+      "ref": "b:wd-Q164743",
+      "distM": 2.5,
+      "km": 0
+     },
+     {
+      "ref": "b:wd-Q1260648",
+      "distM": 9.5,
+      "km": 0.313
+     },
+     {
+      "ref": "b:wd-Q1283801",
+      "distM": 4.3,
+      "km": 0.862
+     }
+    ],
+    "sepMaxKm": 0.371,
+    "rodeo": 1.481,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q164743",
+      "nombre": "Iglesia de Santa Sofía",
+      "distM": 2.5
+     },
+     {
+      "ref": "b:wd-Q1260648",
+      "nombre": "Santísima Virgen de Perivlepta",
+      "distM": 9.5
+     },
+     {
+      "ref": "b:wd-Q3180446",
+      "nombre": "Teatro griego de Ohrid",
+      "distM": 84.8
+     },
+     {
+      "ref": "b:wd-Q1283801",
+      "nombre": "Fortaleza de Samuel",
+      "distM": 4.3
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-ohrid-car-samoil-santa-sofia-kaneo",
+      "parte": 0.077
+     }
+    ],
+    "rutaDif": 0.006
+   },
+   "avisos": [
+    "largo: 0,86 km, cerca del límite (0,8 a 5,5 km)",
+    "rodeo: entre «Santísima Virgen de Perivlepta» y «Fortaleza de Samuel» el recorrido mide 1,48 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "b4ca5b78b7f510a15c112250150509dadda2f1e0738af8109543bcc97afa3e96",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/20.79389,41.11194;20.79528,41.11417;20.791,41.115?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:40:25.151Z",
+    "distanciaM": 867.7
+   }
+  }
+ },
+ "descartados": {}
+}

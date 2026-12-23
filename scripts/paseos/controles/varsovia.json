@@ -1,0 +1,357 @@
+{
+ "ciudad": "varsovia",
+ "paseos": {
+  "w-varsovia-castillo-camino-real-ostrogski": {
+   "anclas": [
+    {
+     "ref": "osm:w1288490428@0.288",
+     "nombre": "Plac Zamkowy",
+     "lat": 52.247227,
+     "lng": 21.013596,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w306458016@0.257",
+     "nombre": "Suburbio de Cracovia",
+     "lat": 52.242895,
+     "lng": 21.014824,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w137020852@0.132",
+     "nombre": "Suburbio de Cracovia",
+     "lat": 52.240462,
+     "lng": 21.016438,
+     "distM": 0.5
+    },
+    {
+     "ref": "osm:w137020852@0.786",
+     "nombre": "Suburbio de Cracovia",
+     "lat": 52.238782,
+     "lng": 21.017484,
+     "distM": 2.2
+    },
+    {
+     "ref": "osm:w965431797@1",
+     "nombre": "(sin nombre: highway=footway)",
+     "lat": 52.238285,
+     "lng": 21.018142,
+     "distM": 2.2
+    },
+    {
+     "ref": "osm:w241755474@0.645",
+     "nombre": "Tamka",
+     "lat": 52.236641,
+     "lng": 21.022745,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q958585",
+     "nombre": "Columna de Segismundo",
+     "lat": 52.24725,
+     "lng": 21.01339,
+     "distM": 14.2
+    },
+    {
+     "ref": "osm:w306458016@0.257",
+     "nombre": "Suburbio de Cracovia",
+     "lat": 52.242895,
+     "lng": 21.014824,
+     "distM": 0.5
+    },
+    {
+     "ref": "b:wd-Q1440735",
+     "nombre": "Iglesia de la Santa Cruz",
+     "lat": 52.23861,
+     "lng": 21.01667,
+     "distM": 56.4
+    },
+    {
+     "ref": "b:wd-Q3671990",
+     "nombre": "Monumento a Nicolás Copérnico",
+     "lat": 52.23817,
+     "lng": 21.01799,
+     "distM": 13
+    },
+    {
+     "ref": "b:wd-Q1478810",
+     "nombre": "Castillo de Ostrogski en Varsovia",
+     "lat": 52.23642,
+     "lng": 21.02285,
+     "distM": 25.3
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El museo de Frédéric Chopin está en el castillo Ostrogski",
+     "fuente": "wikivoyage:en:Warsaw"
+    },
+    {
+     "dato": "En 1596 el rey Segismundo III Vasa decidió mudarse al castillo real de Varsovia, que pasó a ser de hecho la capital",
+     "fuente": "wikivoyage:en:Warsaw"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.55,
+    "puntos": 29,
+    "resumen": 12,
+    "minutos": 40,
+    "retroceso": 0,
+    "extremosM": 1327,
+    "anclas": [
+     {
+      "ref": "osm:w1288490428@0.288",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w306458016@0.257",
+      "distM": 0.5,
+      "km": 0.505
+     },
+     {
+      "ref": "osm:w137020852@0.132",
+      "distM": 0.5,
+      "km": 0.822
+     },
+     {
+      "ref": "osm:w137020852@0.786",
+      "distM": 2.2,
+      "km": 1.021
+     },
+     {
+      "ref": "osm:w965431797@1",
+      "distM": 2.2,
+      "km": 1.106
+     },
+     {
+      "ref": "osm:w241755474@0.645",
+      "distM": 0.2,
+      "km": 1.549
+     }
+    ],
+    "sepMaxKm": 0.486,
+    "rodeo": 1.222,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q958585",
+      "nombre": "Columna de Segismundo",
+      "distM": 14.2
+     },
+     {
+      "ref": "osm:w306458016@0.257",
+      "nombre": "Suburbio de Cracovia",
+      "distM": 0.5
+     },
+     {
+      "ref": "b:wd-Q1440735",
+      "nombre": "Iglesia de la Santa Cruz",
+      "distM": 56.4
+     },
+     {
+      "ref": "b:wd-Q3671990",
+      "nombre": "Monumento a Nicolás Copérnico",
+      "distM": 13
+     },
+     {
+      "ref": "b:wd-Q1478810",
+      "nombre": "Castillo de Ostrogski en Varsovia",
+      "distM": 25.3
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.009
+   },
+   "avisos": [],
+   "ruta": {
+    "sha256": "56d567d79beefde937218b02b1760996ba9b9a1d0f19c33703cc4b3fb04b0482",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/21.013596,52.247227;21.014824,52.242895;21.016438,52.240462;21.017484,52.238782;21.018142,52.238285;21.022745,52.236641?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:04.545Z",
+    "distanciaM": 1563.6
+   }
+  },
+  "w-varsovia-castillo-barbacana-ciudad-nueva": {
+   "anclas": [
+    {
+     "ref": "osm:w1288490428@0.288",
+     "nombre": "Plac Zamkowy",
+     "lat": 52.247227,
+     "lng": 21.013596,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w435853839@0.967",
+     "nombre": "Świętojańska",
+     "lat": 52.248626,
+     "lng": 21.013116,
+     "distM": 0.7
+    },
+    {
+     "ref": "osm:w445490207@0.398",
+     "nombre": "Nowomiejska",
+     "lat": 52.2506,
+     "lng": 21.01,
+     "distM": 0.6
+    },
+    {
+     "ref": "osm:w38789052@0.315",
+     "nombre": "Freta",
+     "lat": 52.251415,
+     "lng": 21.008409,
+     "distM": 2.1
+    },
+    {
+     "ref": "osm:w1071082891@0.744",
+     "nombre": "Rynek Nowego Miasta",
+     "lat": 52.252951,
+     "lng": 21.008455,
+     "distM": 0
+    },
+    {
+     "ref": "osm:w13035642@0.241",
+     "nombre": "Kościelna",
+     "lat": 52.254041,
+     "lng": 21.009232,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q648754",
+     "nombre": "Catedral de San Juan de Varsovia",
+     "lat": 52.24889,
+     "lng": 21.01361,
+     "distM": 45.3
+    },
+    {
+     "ref": "b:wd-Q1108269",
+     "nombre": "Barbacana de Varsovia",
+     "lat": 52.2506,
+     "lng": 21.01,
+     "distM": 0.6
+    },
+    {
+     "ref": "b:wd-Q3559646",
+     "nombre": "Museo Maria Skłodowska-Curie",
+     "lat": 52.25153,
+     "lng": 21.00855,
+     "distM": 13.3
+    },
+    {
+     "ref": "osm:w1071082891@0.744",
+     "nombre": "Rynek Nowego Miasta",
+     "lat": 52.252951,
+     "lng": 21.008455,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q1801296",
+     "nombre": "Iglesia de la Visitación de la Santísima Virgen María en Varsovia",
+     "lat": 52.25417,
+     "lng": 21.00917,
+     "distM": 14.9
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "Varsovia se reconstruyó desde un campo de escombros después de la guerra, con su núcleo histórico recreado",
+     "fuente": "wikivoyage:en:Warsaw"
+    },
+    {
+     "dato": "El casco antiguo de Varsovia está en la lista del Patrimonio Mundial de la UNESCO",
+     "fuente": "wikivoyage:en:Warsaw"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.022,
+    "puntos": 24,
+    "resumen": 11,
+    "minutos": 25,
+    "retroceso": 0,
+    "extremosM": 810,
+    "anclas": [
+     {
+      "ref": "osm:w1288490428@0.288",
+      "distM": 0.4,
+      "km": 0
+     },
+     {
+      "ref": "osm:w435853839@0.967",
+      "distM": 0.7,
+      "km": 0.176
+     },
+     {
+      "ref": "osm:w445490207@0.398",
+      "distM": 0.6,
+      "km": 0.49
+     },
+     {
+      "ref": "osm:w38789052@0.315",
+      "distM": 2.1,
+      "km": 0.636
+     },
+     {
+      "ref": "osm:w1071082891@0.744",
+      "distM": 0,
+      "km": 0.857
+     },
+     {
+      "ref": "osm:w13035642@0.241",
+      "distM": 0.2,
+      "km": 1.022
+     }
+    ],
+    "sepMaxKm": 0.305,
+    "rodeo": 1.301,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q648754",
+      "nombre": "Catedral de San Juan de Varsovia",
+      "distM": 45.3
+     },
+     {
+      "ref": "b:wd-Q1108269",
+      "nombre": "Barbacana de Varsovia",
+      "distM": 0.6
+     },
+     {
+      "ref": "b:wd-Q3559646",
+      "nombre": "Museo Maria Skłodowska-Curie",
+      "distM": 13.3
+     },
+     {
+      "ref": "osm:w1071082891@0.744",
+      "nombre": "Rynek Nowego Miasta",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q1801296",
+      "nombre": "Iglesia de la Visitación de la Santísima Virgen María en Varsovia",
+      "distM": 14.9
+     }
+    ],
+    "solapes": [
+     {
+      "id": "w-varsovia-castillo-camino-real-ostrogski",
+      "parte": 0.049
+     }
+    ],
+    "rutaDif": 0.012
+   },
+   "avisos": [
+    "rodeo: entre «Freta» y «Rynek Nowego Miasta» el recorrido mide 1,30 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "f1dda417330638729854b4f76e08812446bc6f309ae1e1aec950968d6e84c1cc",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/21.013596,52.247227;21.013116,52.248626;21.01,52.2506;21.008409,52.251415;21.008455,52.252951;21.009232,52.254041?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:05.819Z",
+    "distanciaM": 1034.1
+   }
+  }
+ },
+ "descartados": {}
+}

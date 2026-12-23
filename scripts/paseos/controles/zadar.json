@@ -1,0 +1,202 @@
+{
+ "ciudad": "zadar",
+ "paseos": {
+  "w-zadar-puerta-tierra-foro-organo-de-mar": {
+   "anclas": [
+    {
+     "ref": "osm:w440018254@0.086",
+     "nombre": "Ulica Ante Kuzmanića",
+     "lat": 44.112101,
+     "lng": 15.228501,
+     "distM": 0.1
+    },
+    {
+     "ref": "osm:w27893332@0.557",
+     "nombre": "Narodni trg",
+     "lat": 44.11416,
+     "lng": 15.227743,
+     "distM": 0.3
+    },
+    {
+     "ref": "osm:w363152890@0.486",
+     "nombre": "Poljana pape Aleksandra III",
+     "lat": 44.116198,
+     "lng": 15.226274,
+     "distM": 0.4
+    },
+    {
+     "ref": "osm:w363155208@0.738",
+     "nombre": "Trg sv. Stošije",
+     "lat": 44.116314,
+     "lng": 15.224189,
+     "distM": 0.2
+    },
+    {
+     "ref": "osm:w524639695@0.943",
+     "nombre": "Obala kralja Petra Krešimira IV",
+     "lat": 44.117549,
+     "lng": 15.220038,
+     "distM": 0.2
+    }
+   ],
+   "nombrados": [
+    {
+     "ref": "b:wd-Q3908930",
+     "nombre": "Puerta de Terraferma",
+     "lat": 44.1121,
+     "lng": 15.2285,
+     "distM": 0
+    },
+    {
+     "ref": "b:wd-Q12638120",
+     "nombre": "Narodni trg u Zadru",
+     "lat": 44.11425,
+     "lng": 15.22763,
+     "distM": 13.7
+    },
+    {
+     "ref": "b:wd-Q5117211",
+     "nombre": "Iglesia de San Crisógono",
+     "lat": 44.1161,
+     "lng": 15.2264,
+     "distM": 13.1
+    },
+    {
+     "ref": "b:wd-Q23889314",
+     "nombre": "Rimski forum u Zadru",
+     "lat": 44.11554,
+     "lng": 15.22401,
+     "distM": 75.1
+    },
+    {
+     "ref": "b:wd-Q426935",
+     "nombre": "Iglesia de San Donato",
+     "lat": 44.11582,
+     "lng": 15.22447,
+     "distM": 40.2
+    },
+    {
+     "ref": "b:wd-Q659810",
+     "nombre": "Catedral de Zadar",
+     "lat": 44.11611,
+     "lng": 15.22444,
+     "distM": 20.1
+    },
+    {
+     "ref": "b:wd-Q2268940",
+     "nombre": "Órgano de mar",
+     "lat": 44.11722,
+     "lng": 15.22,
+     "distM": 34.3
+    },
+    {
+     "ref": "b:wd-Q12640281",
+     "nombre": "Pozdrav Suncu",
+     "lat": 44.11756,
+     "lng": 15.2198,
+     "distM": 19.2
+    }
+   ],
+   "hechos": [
+    {
+     "dato": "El foro romano de Zadar es un lugar habitual de paseo y de descanso entre las ruinas en verano",
+     "fuente": "wikivoyage:en:Zadar"
+    }
+   ],
+   "valores": {
+    "salteados": [],
+    "km": 1.335,
+    "puntos": 34,
+    "resumen": 12,
+    "minutos": 35,
+    "retroceso": 0,
+    "extremosM": 906,
+    "anclas": [
+     {
+      "ref": "osm:w440018254@0.086",
+      "distM": 0.1,
+      "km": 0
+     },
+     {
+      "ref": "osm:w27893332@0.557",
+      "distM": 0.3,
+      "km": 0.312
+     },
+     {
+      "ref": "osm:w363152890@0.486",
+      "distM": 0.4,
+      "km": 0.626
+     },
+     {
+      "ref": "osm:w363155208@0.738",
+      "distM": 0.2,
+      "km": 0.86
+     },
+     {
+      "ref": "osm:w524639695@0.943",
+      "distM": 0.2,
+      "km": 1.335
+     }
+    ],
+    "sepMaxKm": 0.359,
+    "rodeo": 1.401,
+    "nombrados": [
+     {
+      "ref": "b:wd-Q3908930",
+      "nombre": "Puerta de Terraferma",
+      "distM": 0
+     },
+     {
+      "ref": "b:wd-Q12638120",
+      "nombre": "Narodni trg u Zadru",
+      "distM": 13.7
+     },
+     {
+      "ref": "b:wd-Q5117211",
+      "nombre": "Iglesia de San Crisógono",
+      "distM": 13.1
+     },
+     {
+      "ref": "b:wd-Q23889314",
+      "nombre": "Rimski forum u Zadru",
+      "distM": 75.1
+     },
+     {
+      "ref": "b:wd-Q426935",
+      "nombre": "Iglesia de San Donato",
+      "distM": 40.2
+     },
+     {
+      "ref": "b:wd-Q659810",
+      "nombre": "Catedral de Zadar",
+      "distM": 20.1
+     },
+     {
+      "ref": "b:wd-Q2268940",
+      "nombre": "Órgano de mar",
+      "distM": 34.3
+     },
+     {
+      "ref": "b:wd-Q12640281",
+      "nombre": "Pozdrav Suncu",
+      "distM": 19.2
+     }
+    ],
+    "solapes": [],
+    "rutaDif": 0.007
+   },
+   "avisos": [
+    "rodeo: entre «Ulica Ante Kuzmanića» y «Narodni trg» el recorrido mide 1,33 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Poljana pape Aleksandra III» y «Trg sv. Stošije» el recorrido mide 1,40 veces la línea recta (máximo 1,5): el servicio dio una vuelta",
+    "rodeo: entre «Trg sv. Stošije» y «Obala kralja Petra Krešimira IV» el recorrido mide 1,32 veces la línea recta (máximo 1,5): el servicio dio una vuelta"
+   ],
+   "ruta": {
+    "sha256": "edd62905f8734100d86acb5942f5ed8b80b4994f5dd5d1fc9daea2fba6b2f479",
+    "pedido": "https://routing.openstreetmap.de/routed-foot/route/v1/driving/15.228501,44.112101;15.227743,44.11416;15.226274,44.116198;15.224189,44.116314;15.220038,44.117549?overview=full&geometries=geojson",
+    "cuando": "2026-12-23T03:39:36.543Z",
+    "distanciaM": 1345
+   }
+  }
+ },
+ "descartados": {}
+}
