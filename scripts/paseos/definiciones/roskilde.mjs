@@ -1,4 +1,4 @@
-// Paseos a pie de Roskilde (v58.42). Lo escribe una persona; el recorrido, los kilómetros y los minutos los calcula scripts/paseos/generar.mjs.
+// Paseos a pie de Roskilde (v58.43). Lo escribe una persona; el recorrido, los kilómetros y los minutos los calcula scripts/paseos/generar.mjs.
 // Cada ancla y cada lugar nombrado es un dato bajado (Belanco, Wikidata u OpenStreetMap); cada hecho dice de dónde sale.
 export const CALLES = [];
 export const EXTRAS = [];
@@ -12,7 +12,7 @@ export default [
     desde: 'Catedral de Roskilde', hasta: 'Museo de barcos vikingos',
     desc: 'Entre la catedral de Roskilde y el museo de barcos vikingos, junto al fiordo: Byparken, el parque de la ciudad, y el puerto con las réplicas vikingas.',
     tip: 'La catedral, Patrimonio de la Humanidad, es donde se entierra a los reyes y reinas de Dinamarca; muchos descansan en sus capillas reales.',
-    nombra: ['b:wd-Q209705', 'b:wd-Q1458032'],
+    nombra: ['b:wd-Q209705', 'b:wd-Q1458032', 'osm:w4333459'],
     hechos: [
       { dato: 'La catedral de Roskilde, en la lista del Patrimonio Mundial de la UNESCO, es donde se entierra a los reyes y reinas de Dinamarca, muchos en sus cuatro capillas', fuente: 'wikivoyage:en:Roskilde' },
       { dato: 'El museo de barcos vikingos tiene barcos vikingos originales, un puerto con réplicas y un astillero que construye barcos nuevos', fuente: 'wikivoyage:en:Roskilde' },

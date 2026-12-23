@@ -1,4 +1,4 @@
-// Paseos a pie de Estocolmo (v58.42). Lo escribe una persona; el recorrido, los kilómetros y los minutos los calcula scripts/paseos/generar.mjs.
+// Paseos a pie de Estocolmo (v58.43). Lo escribe una persona; el recorrido, los kilómetros y los minutos los calcula scripts/paseos/generar.mjs.
 // Cada ancla y cada lugar nombrado es un dato bajado (Belanco, Wikidata u OpenStreetMap); cada hecho dice de dónde sale.
 export const CALLES = [];
 export const EXTRAS = [];

@@ -10,7 +10,7 @@ export default [
     wiki: 'Arktikum',
     anclas: ['osm:w475519150@0.013', 'osm:w499367896@0.765', 'osm:w25895733@0.036', 'osm:w4597545@0'],
     desde: 'Iglesia de Rovaniemi', hasta: 'Arktikum',
-    desc: 'Entre la iglesia luterana de Rovaniemi y el Arktikum: el ayuntamiento, la plaza Lordi, dedicada a la banda de rock, y el museo del Ártico junto al río.',
+    desc: 'Entre la iglesia luterana de Rovaniemi y el Arktikum: el ayuntamiento, la plaza Lordi y el museo del Ártico junto al río.',
     tip: 'La iglesia, de 1950, es conocida por el gran fresco «La fuente de la vida» de Lennart Segerstråle, con paisajes de Laponia.',
     nombra: ['b:wd-Q16658217', 'b:wd-Q19407034', 'b:wd-Q906837', 'b:wd-Q673871'],
     hechos: [

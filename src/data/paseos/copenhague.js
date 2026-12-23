@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Nyhavn",
     km: 2.19,
     visit: 55,
-    desc: "Entre Nyhavn y la estatua de la Sirenita: las casas de colores del canal, la Iglesia de Mármol, las cuatro mansiones de Amalienborg, la fuente de Gefion y Kastellet.",
+    desc: "Entre Nyhavn y la estatua de la Sirenita: las casas de colores del canal, la Iglesia de Mármol, las cuatro mansiones de Amalienborg y la fuente de Gefion.",
     tip: "La Sirenita, obra de Edvard Eriksen colocada en 1913, está inspirada en el cuento de Andersen; es una de las estatuas más fotografiadas.",
     desde: "Nyhavn",
     hasta: "La Sirenita",

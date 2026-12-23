@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Arktikum",
     km: 1.98,
     visit: 65,
-    desc: "Entre la iglesia luterana de Rovaniemi y el Arktikum: el ayuntamiento, la plaza Lordi, dedicada a la banda de rock, y el museo del Ártico junto al río.",
+    desc: "Entre la iglesia luterana de Rovaniemi y el Arktikum: el ayuntamiento, la plaza Lordi y el museo del Ártico junto al río.",
     tip: "La iglesia, de 1950, es conocida por el gran fresco «La fuente de la vida» de Lennart Segerstråle, con paisajes de Laponia.",
     desde: "Iglesia de Rovaniemi",
     hasta: "Arktikum",

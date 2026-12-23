@@ -6,11 +6,11 @@
 export const PASEOS = [
   {
     id: "w-odense-casa-andersen-catedral-infancia",
-    name: "Tras los pasos de Andersen: de la casa natal a la de su infancia",
+    name: "Tras los pasos de Andersen: del museo a la casa de su infancia",
     wiki: "Hans_Christian_Andersen_Museum",
     km: 1,
     visit: 25,
-    desc: "Entre la casa natal de Andersen y la casa de su infancia: las callecitas antiguas de Overgade, el museo Møntergården y la catedral, no lejos del jardín de los cuentos.",
+    desc: "Entre la Casa de Andersen, donde se supone que nació el escritor, y la casa de su infancia: las callecitas antiguas de Overgade, el museo Møntergården y la catedral, no lejos del jardín de los cuentos.",
     tip: "En la cripta de la catedral gótica de San Canuto descansan el rey Canuto el Santo, muerto como mártir en 1086, y su hermano.",
     desde: "Casa de Andersen",
     hasta: "Casa de la infancia",
@@ -25,7 +25,7 @@ export const PASEOS = [
     km: 1.32,
     visit: 35,
     desc: "Entre Kongens Have y Brandts, por el centro de Odense: el palacio, el teatro, el ayuntamiento, la peatonal Vestergade y el centro cultural y artístico.",
-    tip: "Brandts, en una antigua fábrica textil, es el centro de arte y cultura de Odense.",
+    tip: "Brandts es el centro de arte y cultura de Odense.",
     desde: "Kongens Have",
     hasta: "Brandts",
     fuentes: ["Wikivoyage"],

@@ -867,7 +867,7 @@ El detalle está en la sección 10 y en 8.4. Las que más pesan al planificar:
 
 1. `bash scripts/dev/preparar-entorno.sh` y resolver lo que marque con ✗.
 2. `git ls-remote origin refs/heads/main refs/heads/importador-datos` y comparar con 14.1. Si `main` avanzó, mirar con `git log` qué
-   entró (la v58.22 es `937b230`; la v58.23 suma Ámsterdam y Estambul, la v58.24 las seis de Austria, la v58.25 las 29 de Italia, la v58.26 las 19 de España, la v58.27 las 19 de Francia, la v58.28 las 20 de Alemania, la v58.29 las 13 de Suiza, la v58.30 las 5 de Países Bajos, la v58.31 las 5 de Bélgica, la v58.32 las 6 de Portugal, la v58.37 Madrid, Barcelona y Lisboa, la v58.38 Berlín y Múnich y la v58.39 Londres, Praga y Viena: se ven con `git log -- src/version.js`).
+   entró (la v58.22 es `937b230`; la v58.23 suma Ámsterdam y Estambul, la v58.24 las seis de Austria, la v58.25 las 29 de Italia, la v58.26 las 19 de España, la v58.27 las 19 de Francia, la v58.28 las 20 de Alemania, la v58.29 las 13 de Suiza, la v58.30 las 5 de Países Bajos, la v58.31 las 5 de Bélgica, la v58.32 las 6 de Portugal, la v58.37 Madrid, Barcelona y Lisboa, la v58.38 Berlín y Múnich, la v58.39 Londres, Praga y Viena, la v58.41 las 17 del Reino Unido y la v58.43 las 26 nórdicas y bálticas: se ven con `git log -- src/version.js`).
 3. Intentar leer el estado del Proyecto como dice `CLAUDE.md`. Si no se puede, decírselo a Franco en una línea y seguir con esto.
 4. Leer este documento entero. Como mínimo: 0, 4, 9, 10 y 11.
 5. Comprobar que el punto de partida está sano, sin cambiar nada:

@@ -10,7 +10,7 @@ export const PASEOS = [
     wiki: "Akureyri_Botanical_Garden",
     km: 1.79,
     visit: 45,
-    desc: "Entre el Museo de Arte y la casa de Nonni, en el casco viejo: la iglesia de Akureyri, el tranquilo jardín botánico municipal y las casas de Aðalstræti.",
+    desc: "Entre el Museo de Arte y la casa de Nonni: la iglesia de Akureyri, el tranquilo jardín botánico municipal y las casas de Aðalstræti.",
     tip: "La casa de Nonni fue el hogar de la infancia del escritor Jón Sveinsson, a quien todos conocen como Nonni.",
     desde: "Museo de Arte de Akureyri",
     hasta: "Casa de Nonni",

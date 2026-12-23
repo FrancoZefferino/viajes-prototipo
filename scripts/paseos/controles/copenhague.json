@@ -74,6 +74,13 @@
      "lat": 55.692933,
      "lng": 12.598744,
      "distM": 0.4
+    },
+    {
+     "ref": "b:wd-Q1321231",
+     "nombre": "Iglesia de Mármol",
+     "lat": 55.685,
+     "lng": 12.58944,
+     "distM": 30.6
     }
    ],
    "hechos": [
@@ -148,6 +155,11 @@
       "ref": "osm:w3993159@0.413",
       "nombre": "Langelinie",
       "distM": 0.4
+     },
+     {
+      "ref": "b:wd-Q1321231",
+      "nombre": "Iglesia de Mármol",
+      "distM": 30.6
      }
     ],
     "solapes": [],
@@ -222,6 +234,13 @@
      "lat": 55.68566,
      "lng": 12.57748,
      "distM": 92.2
+    },
+    {
+     "ref": "b:wd-Q1140534",
+     "nombre": "Rundetårn",
+     "lat": 55.68137,
+     "lng": 12.57579,
+     "distM": 7.3
     }
    ],
    "hechos": [
@@ -286,6 +305,11 @@
       "ref": "b:wd-Q206101",
       "nombre": "Castillo de Rosenborg",
       "distM": 92.2
+     },
+     {
+      "ref": "b:wd-Q1140534",
+      "nombre": "Rundetårn",
+      "distM": 7.3
      }
     ],
     "solapes": [],
@@ -360,6 +384,13 @@
      "lat": 55.67359,
      "lng": 12.59971,
      "distM": 2.7
+    },
+    {
+     "ref": "wd:Q29157",
+     "nombre": "iglesia de San Salvador",
+     "lat": 55.67278,
+     "lng": 12.59389,
+     "distM": 16.3
     }
    ],
    "hechos": [
@@ -424,6 +455,11 @@
       "ref": "b:wd-Q202206",
       "nombre": "Ciudad Libre de Christiania",
       "distM": 2.7
+     },
+     {
+      "ref": "wd:Q29157",
+      "nombre": "iglesia de San Salvador",
+      "distM": 16.3
      }
     ],
     "solapes": [],

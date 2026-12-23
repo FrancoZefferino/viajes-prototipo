@@ -10,7 +10,7 @@ export default [
     wiki: 'Akureyri Botanical Garden',
     anclas: ['osm:w161796737@0.558', 'osm:w1302244806@0.821', 'osm:w23687727@0.872', 'osm:w424067639@0.645'],
     desde: 'Museo de Arte de Akureyri', hasta: 'Casa de Nonni',
-    desc: 'Entre el Museo de Arte y la casa de Nonni, en el casco viejo: la iglesia de Akureyri, el tranquilo jardín botánico municipal y las casas de Aðalstræti.',
+    desc: 'Entre el Museo de Arte y la casa de Nonni: la iglesia de Akureyri, el tranquilo jardín botánico municipal y las casas de Aðalstræti.',
     tip: 'La casa de Nonni fue el hogar de la infancia del escritor Jón Sveinsson, a quien todos conocen como Nonni.',
     nombra: ['b:wd-Q1629739', 'b:wd-Q2301279', 'b:wd-Q894637', 'b:wd-osmw420580954'],
     hechos: [
