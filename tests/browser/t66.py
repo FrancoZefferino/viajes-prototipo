@@ -289,7 +289,8 @@ with sync_playwright() as p:
         cats = pg.evaluate("[...document.querySelectorAll('.wz .mcats:not(.mcities) .mcat')].map(x => x.innerText.replace(/\\s+/g, ' ').trim())")
         chk(txt(pg, '.wzh1') == 'Lugares a excluir' and txt(pg, '.wzsub') == 'Elegí qué lugares dejar afuera del plan.' and cats[-1] == 'Paseos a pie', 'C7: «Lugares a excluir» · «Elegí qué lugares dejar afuera del plan.», también con paseos a pie', [txt(pg, '.wzh1'), cats])
         pg.check('.mrow input[value="m-bernabeu"]'); pg.check('.mrow input[value="m-prado"]'); wz_guardar(pg)
-        chk(txt(pg, '#exclbtn') == 'Lugares a excluir Museo del Prado y Estadio Santiago Bernabéu' or txt(pg, '#exclbtn').startswith('Lugares a excluir ') and 'Museo del Prado' in txt(pg, '#exclbtn'), 'C7: la fila muestra los excluidos', txt(pg, '#exclbtn'))
+        # (ronda 2 de la revisión: la alternativa anterior dejaba pasar que faltara el segundo excluido; ahora tienen que estar los dos)
+        chk(txt(pg, '#exclbtn').startswith('Lugares a excluir ') and 'Museo del Prado' in txt(pg, '#exclbtn') and 'Bernabéu' in txt(pg, '#exclbtn'), 'C7: la fila muestra los excluidos', txt(pg, '#exclbtn'))
         chk(txt(pg, '#mustbtn') == 'Imprescindibles Ninguno', 'C7: un lugar no puede estar en las dos listas: al excluirlo deja de ser imprescindible', txt(pg, '#mustbtn'))
         wz_elegir(pg, 'must', ['m-prado'])
         chk(txt(pg, '#mustbtn') == 'Imprescindibles Museo del Prado' and 'Prado' not in txt(pg, '#exclbtn'), 'C7: y al revés', [txt(pg, '#mustbtn'), txt(pg, '#exclbtn')])
@@ -344,7 +345,8 @@ with sync_playwright() as p:
         w = pg.evaluate("App._wz"); s = S(pg); a0 = w['args'][0]
         chk(a0['perDay'] == {'monumento': 6, 'museo': 5, 'parque': 0, 'tienda': 0, 'paseo': 1} and a0['slack'] is False, 'C12: el armado recibe los límites elegidos (6, 5, 0), paseos 1 y límites estrictos', [a0['perDay'], a0['slack']])
         chk(a0['must'] == ['m-prado'] and a0['excursions'] == ['m-toledo'] and 'm-bernabeu' in a0['exclude'], 'C12: y el imprescindible, la excursión y el excluido', [a0['must'], a0['excursions']])
-        chk(s['autoPrefs']['dayCap'] == {'amount': 80, 'cur': 'USD'} and abs(a0['dayBudget'] * 2 - pg.evaluate("App._wz.args[0].dayBudget") * 2) < 1e-9 and a0['dayBudget'] > 0, 'C12: el tope se guarda como total del grupo (40 × 2 = 80), igual que antes', s['autoPrefs']['dayCap'])
+        # (ronda 2 de la revisión: acá había una cuenta que comparaba el valor consigo mismo; se saca. Que el armado reciba el mismo tope que antes lo compara t67, caso por caso)
+        chk(s['autoPrefs']['dayCap'] == {'amount': 80, 'cur': 'USD'} and a0['dayBudget'] > 0, 'C12: el tope se guarda como total del grupo (40 × 2 = 80), igual que antes', [s['autoPrefs']['dayCap'], a0['dayBudget']])
         chk(not pg.evaluate("document.querySelector('#modal').classList.contains('open')") and pg.evaluate("document.querySelector('.bnav button.active, .tabs button.active').dataset.tab") == 'trip' and len(s['assign']) > 0, 'C12: al terminar se cierra el asistente y se ve «Mi viaje» con el itinerario', len(s['assign']))
         chk(not errs, 'C: sin errores en la consola', errs[:2])
         pg.context.close()
@@ -577,14 +579,18 @@ with sync_playwright() as p:
     def _():
         pg, errs = mk(b, 390)
         pg.route('**/api.maptiler.com/**', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps(HN)))
-        setup(pg, *MAD, assign=[{'uid': 'a', 'id': 'm-bernabeu', 'day': 0}, {'uid': 'b', 'id': 'm-rio', 'day': 0}], extra=PD)
-        def sumar():   # la hora de «Sumar visitas desde las» que el asistente ofrece para el día 1
-            wz_sub(pg, '.wday[data-k="0"] .wdrow', 'day'); v = pg.input_value('#wd_fill'); pg.click('.wzback'); pg.wait_for_timeout(200); return v
+        setup(pg, *MAD, assign=[{'uid': 'a', 'id': 'm-bernabeu', 'day': 0}, {'uid': 'b', 'id': 'm-rio', 'day': 0}, {'uid': 'c', 'id': 'm-palacio', 'day': 1}], extra=PD)
+        def sumar(k=0):   # la hora de «Sumar visitas desde las» que el asistente ofrece para un día (por defecto, el día 1)
+            wz_sub(pg, f'.wday[data-k="{k}"] .wdrow', 'day'); v = pg.input_value('#wd_fill'); pg.click('.wzback'); pg.wait_for_timeout(200); return v
         wz_abrir(pg, 2); pg.check('.w_day[value="0"]'); pg.wait_for_timeout(150)
         v0 = sumar()
+        # lo que la persona ya eligió en otros días tiene que seguir igual después del recálculo: una hora cambiada a mano y un horario propio
+        pg.check('.w_day[value="1"]'); pg.wait_for_timeout(150); wz_dia(pg, 1, sumar='16:00'); wz_dia(pg, 2, desde='08:30', maxima='15:00')
         wz_sub(pg, '#wzhotel', 'hotel'); pg.fill('#hq', 'Hotel Norte'); pg.click('.hsearch .btn'); pg.wait_for_selector('#hres .hopt', timeout=8000); pg.click('#hres .hopt >> nth=0'); pg.wait_for_timeout(300)
         wz_guardar(pg); pg.wait_for_timeout(300)
         v1 = sumar(); nota = txt(pg, '#wdaynote')
+        d = dias(pg)
+        chk([x['on'] for x in d] == [True, True, True, True, True] and sumar(1) == '16:00' and d[2]['hora'] == '08:30 – 15:00' and d[2]['propio'], 'K1: el recálculo conserva lo elegido: los días marcados, la hora de «Sumar visitas» cambiada a mano (16:00) y el horario propio (08:30 – 15:00)', [d, sumar(1)])
         wz_cerrar(pg); wz_abrir(pg, 2); pg.check('.w_day[value="0"]'); pg.wait_for_timeout(150)
         v2 = sumar()   # recién abierto: la hora que corresponde con el alojamiento ya guardado
         chk(v0 != v2 and S(pg)['trip']['legs'][0]['hotel'], 'K1 (preparación): con el alojamiento lejos, tus visitas del día 1 terminan más tarde', [v0, v2])
@@ -615,6 +621,12 @@ with sync_playwright() as p:
         chk(not hay(pg, '#wzall') and hay(pg, '#wzclear') and txt(pg, '#wzclear') == 'Quitar todos', 'K3: con todos marcados queda solo «Quitar todos»', txt(pg, '#wzcount'))
         pg.click('#wzclear'); pg.wait_for_timeout(200)
         chk(not any(filas()) and cuenta() == '1 seleccionado', 'K3: «Quitar todos» saca los museos y deja el lugar elegido en otro tipo', [filas(), txt(pg, '#wzcount')])
+        foco = lambda: pg.evaluate("document.activeElement ? document.activeElement.id || document.activeElement.tagName : ''")
+        pg.focus('#wzall'); pg.keyboard.press('Enter'); pg.wait_for_timeout(200)
+        chk(all(filas()) and foco() == 'wzclear', 'K3: con el teclado, después de «Marcar todos» el foco pasa a «Quitar todos» (el botón usado ya no está)', foco())
+        pg.keyboard.press('Enter'); pg.wait_for_timeout(200)
+        chk(not any(filas()) and foco() == 'wzall' and cuenta() == '1 seleccionado', 'K3: y después de «Quitar todos», a «Marcar todos»', foco())
+        chk(pg.evaluate("(() => { const c = document.querySelector('#wzcount'), n = c.querySelector('span'); return !c.hasAttribute('aria-live') && n.getAttribute('aria-live') === 'polite' && !n.querySelector('button'); })()"), 'K3: un lector de pantalla anuncia solo la cuenta («1 seleccionado»), sin leer los botones en cada cambio')
         pg.click('#wzcats .mcat[data-c="all"]'); pg.wait_for_timeout(150); pg.fill('#wzq', 'plaza'); pg.wait_for_timeout(250)
         m = len(filas())
         chk(m >= 2 and hay(pg, '#wzall'), 'K3: con una búsqueda también se ofrece «Marcar todos»', [m, txt(pg, '#wzcount')])
@@ -659,6 +671,8 @@ with sync_playwright() as p:
             chk(r and r[0]['txt'] == 'Día 1 · Madrid · 3 visitas seleccionadas' and r[1]['txt'] == 'Día 2 · Madrid · 1 visita seleccionada', f'K6 · {W} (preparación): el renglón dice el día, la ciudad y las visitas', [x['txt'] for x in r])
             chk(not any(x['corta'] or x['nombre'] for x in r), f'K6 · {W}: ningún renglón de los días se corta con «…»', [[x['txt'], x['corta'], x['nombre']] for x in r if x['corta'] or x['nombre']])
             chk(all(x['linea'] and x['alto'] >= 48 for x in r), f'K6 · {W}: la hora queda en la línea del día y la fila mide al menos 48 px', [[x['linea'], x['alto']] for x in r])
+            tam = pg.evaluate("[...document.querySelectorAll('.wdtime b')].map(b => [getComputedStyle(b.closest('.wdtime')).fontSize, getComputedStyle(b).fontSize])")
+            chk(len(tam) >= 4 and all(a == c for a, c in tam), f'K6 · {W}: la hora de cada día tiene el mismo tamaño de letra que «Desde las» (no el del nombre del día)', tam[:3])
             chk(sin_desborde(pg), f'K6 · {W}: el paso 2 no se sale de la pantalla')
             if W == 390:
                 wz_seguir(pg)
@@ -686,6 +700,14 @@ with sync_playwright() as p:
         pg, errs = mk(b, 1280, 800, False)
         setup(pg, *MAD, extra=PD)
         wz_abrir(pg, 2); wz_sub(pg, '#wzhotel', 'hotel'); pg.click('#wzhmap'); pg.wait_for_timeout(500)
+        # el calendario abierto desde otro lado (en una pantalla grande «Destinos» queda a la vista): ni «Cancelar» ni «Confirmar» reabren el asistente
+        pg.evaluate("App.legDates('trip', 'L')"); pg.wait_for_selector('#modal.calmodal', timeout=8000); pg.wait_for_timeout(200)
+        pg.evaluate("App.calBack()"); pg.wait_for_timeout(400)
+        chk(wz_paso(pg) is None and hay(pg, '.banner') and 'alojamiento' in txt(pg, '.banner'), 'K7: «Cancelar» de un calendario abierto desde otro lado no reabre el asistente ni corta «Señalar en el mapa»', [wz_paso(pg), txt(pg, '.banner')])
+        pg.evaluate("App.legDates('trip', 'L')"); pg.wait_for_selector('#modal.calmodal', timeout=8000); pg.wait_for_timeout(200)
+        pg.evaluate("App.calOk()"); pg.wait_for_timeout(500)
+        chk('Fechas de Madrid actualizadas' in aviso(pg), 'K7 (preparación): «Confirmar» de ese calendario guardó las fechas', aviso(pg))
+        chk(wz_paso(pg) is None and hay(pg, '.banner') and 'alojamiento' in txt(pg, '.banner'), 'K7: «Confirmar» tampoco reabre el asistente ni corta «Señalar en el mapa»', [wz_paso(pg), txt(pg, '.banner')])
         pg.evaluate('App.wizard()'); pg.wait_for_selector('.wz[data-step="1"]', timeout=8000); pg.wait_for_timeout(300)
         chk(not hay(pg, '.banner'), 'K7: abrir de nuevo el asistente termina «Señalar en el mapa» (no queda el aviso detrás)', txt(pg, '.banner'))
         wz_cerrar(pg)

@@ -2446,7 +2446,7 @@ async function calOk() {
   afterLegsChange();
   closeModal(true);
   if (adding) { switchCity(cityId); UI.view = 'all'; goToCity(); }
-  const alAsistente = !!UI.resumeWz && !adding;   // «Cambiar fechas» desde «Planificación inteligente»: se vuelve al paso 2, sin cambiar de sección
+  const alAsistente = UI.resumeWz === 'cal' && !adding;   // «Cambiar fechas» desde «Planificación inteligente»: se vuelve al paso 2, sin cambiar de sección
   if (UI.tab !== 'dest' && !alAsistente) UI.tab = 'trip';
   refresh({ fit: adding });
   if (alAsistente) resumeWizard();
@@ -2942,10 +2942,13 @@ function wzPickPaint() {
 // La cuenta es de toda la selección; «Marcar todos» y «Quitar todos» actúan sobre lo que está a la vista (lo de otra ciudad o de otro tipo de lugar no se toca).
 // «Marcar todos» se ofrece dentro de un tipo de lugar o de una búsqueda: nunca marca la ciudad entera de un toque.
 function wzPickMark() {
-  const s = WZ.sub, c = $('#wzcount'); if (!c) return;
+  const s = WZ.sub, c = $('#wzcount'), cn = $('#wzcountn'), cb = $('#wzcountb'); if (!c || !cn || !cb) return;
   const vis = wzPickVis(s), n = vis.filter(it => s.set.has(it.id)).length, all = (s.cat !== 'all' || !!s.q.trim()) && n < vis.length;
-  c.innerHTML = `<span>${wzPickCount(s.set.size)}</span><span class="wzcountb">${all ? '<button type="button" class="link sm" id="wzall" onclick="App.wzPickMany(true)">Marcar todos</button>' : ''}${n ? '<button type="button" class="link sm" id="wzclear" onclick="App.wzPickMany(false)">Quitar todos</button>' : ''}</span>`;
+  const enBotones = cb.contains(document.activeElement);   // con el teclado: el botón que se acaba de usar puede irse; el foco pasa al que queda (o al tipo de lugar elegido)
+  cn.textContent = wzPickCount(s.set.size);
+  cb.innerHTML = `${all ? '<button type="button" class="link sm" id="wzall" onclick="App.wzPickMany(true)">Marcar todos</button>' : ''}${n ? '<button type="button" class="link sm" id="wzclear" onclick="App.wzPickMany(false)">Quitar todos</button>' : ''}`;
   c.classList.toggle('has', s.set.size > 0);
+  if (enBotones) { const f = cb.querySelector('button') || document.querySelector('#wzcats .mcat.active'); if (f) f.focus({ preventScroll: true }); }
 }
 function wzSubPick(s) {
   const P = PICKS_UI[s.kind], cs = tripCities();
@@ -2953,7 +2956,7 @@ function wzSubPick(s) {
     ${cs.length > 1 ? `<div class="mcats mcities" id="wzcities">${wzPickCities(s)}</div>` : ''}
     <label class="wzsearch">${ic('search', 18)}<input id="wzq" type="search" placeholder="Buscar en ${esc(cityName(s.city))}" value="${esc(s.q)}" autocomplete="off" enterkeyhint="search" oninput="App.wzPickQ(this.value)" aria-label="Buscar en ${esc(cityName(s.city))}"></label>
     <div class="mcats" id="wzcats"></div>
-    <p class="wzcount" id="wzcount" aria-live="polite"></p>
+    <p class="wzcount" id="wzcount"><span id="wzcountn" aria-live="polite"></span><span class="wzcountb" id="wzcountb"></span></p>
     <div id="${s.kind}box"></div>`, foot: wzSaveBtn('Guardar selección'), after: wzPickPaint };
 }
 // Excursiones de día completo: con casillas (se pueden elegir varias) y «Ninguna»
@@ -4065,7 +4068,7 @@ window.App = {
   calBack() {
     const c = CAL; CAL = null;
     if (c.ctx === 'new') { if (NT.legs.length) openNewTripLegs(); else openCityPicker(NT.first, 'new', true); }
-    else { closeModal(); resumeWizard(); }
+    else { closeModal(); resumeWizard('ventana'); }
   },
   newTripLegs() { openNewTripLegs(); },
   async startTrip() {
