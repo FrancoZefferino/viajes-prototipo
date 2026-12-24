@@ -3,7 +3,7 @@
 import { t, done } from './fakeenv.mjs';
 import '../support/cargar-todo.mjs';
 const C = await import('../../src/lib/caminata.js');
-const { VISITA_KM, CATS_VISITA, desgloseDia, visto, fmtRenglon, totalDia, fmtTotal } = C;
+const { VISITA_KM, CATS_VISITA, desgloseDia, visto, fmtRenglon, totalDia, fmtTotal, resumenViaje } = C;
 
 const cerca = (a, b, tol = 1e-9) => Math.abs(a - b) < tol;
 const P = (cat, leg, extra = {}) => ({ it: { cat, ...extra }, leg });           // un paso del día, como los de simulate()
@@ -130,5 +130,39 @@ t(totalDia({ traslados: 0.1, paseos: 0.2, visitas: 0.2 }) === 0.5, 'total: 100 m
 t(fmtTotal(9.1) === '≈ 9,1 km', "fmtTotal(9,1) = '≈ 9,1 km'", fmtTotal(9.1));
 t(fmtTotal(0) === '≈ 0,0 km', "fmtTotal(0) = '≈ 0,0 km'", fmtTotal(0));
 t(fmtTotal(12) === '≈ 12,0 km', "fmtTotal(12) = '≈ 12,0 km'", fmtTotal(12));
+
+// ---------- resumen del viaje: total, promedio de los días con visitas y día más caminado ----------
+const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const J = (d, fecha, total, paradas) => ({ d, fecha, total, paradas });
+{
+  const r = resumenViaje([]);
+  t(igual(r, { total: 0, dias: 0, promedio: 0, max: null }), 'resumen de un viaje sin días: todo en cero y sin día más caminado', r);
+  const libre = resumenViaje([J(0, 'a', 0, 0), J(1, 'b', 0, 0)]);
+  t(igual(libre, { total: 0, dias: 0, promedio: 0, max: null }), 'resumen de un viaje con todos los días libres: no divide por cero', libre);
+}
+{
+  const r = resumenViaje([J(0, 'a', 9.1, 5), J(1, 'b', 0, 0), J(2, 'c', 4.5, 3)]);
+  t(r.total === 13.6, 'resumen: el total es la suma de los días', r.total);
+  t(r.dias === 2, 'resumen: un día sin paradas no cuenta como día con visitas', r.dias);
+  t(r.promedio === 6.8, 'resumen: el promedio se hace solo con los días que tienen visitas (13,6 / 2)', r.promedio);
+  t(igual(r.max, { d: 0, total: 9.1 }), 'resumen: el día más caminado es el de mayor total', r.max);
+}
+{
+  // día de cambio de ciudad: dos jornadas con la misma fecha son un solo día para el viajero
+  const r = resumenViaje([J(0, 'a', 6.5, 4), J(1, 'b', 3, 2), J(2, 'b', 4, 3)]);
+  t(r.total === 13.5 && r.dias === 2, 'cambio de ciudad: dos jornadas con la misma fecha cuentan como un día', r);
+  t(r.promedio === 6.8, 'cambio de ciudad: promedio 13,5 / 2 = 6,75 → 6,8', r.promedio);
+  t(igual(r.max, { d: 1, total: 7 }), 'cambio de ciudad: el día más caminado suma sus dos jornadas y abre en la primera', r.max);
+  const m = resumenViaje([J(0, 'a', 0, 0), J(1, 'a', 2.5, 2)]);
+  t(m.dias === 1 && igual(m.max, { d: 0, total: 2.5 }), 'cambio de ciudad: alcanza con que una de las dos jornadas tenga paradas', m);
+}
+{
+  const r = resumenViaje([J(0, 'a', 5, 3), J(1, 'b', 7.2, 4), J(2, 'c', 7.2, 4)]);
+  t(igual(r.max, { d: 1, total: 7.2 }), 'resumen: ante un empate, el día más caminado es el primero', r.max);
+  const f = resumenViaje([J(0, 'a', 0.1, 1), J(1, 'b', 0.2, 1)]);
+  t(f.total === 0.3 && f.promedio === 0.2, 'resumen: 0,1 + 0,2 = 0,3 exacto; promedio 0,15 → 0,2', f);
+  const cero = resumenViaje([J(0, 'a', 0, 2)]);
+  t(cero.dias === 1 && cero.promedio === 0 && igual(cero.max, { d: 0, total: 0 }), 'resumen: un día con paradas y 0 km cuenta como día con visitas', cero);
+}
 
 done();

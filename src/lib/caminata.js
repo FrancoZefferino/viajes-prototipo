@@ -30,3 +30,19 @@ export function fmtRenglon(km) { const u = de10m(km); return u < 100 ? u * 10 + 
 // El total del día es la suma de los tres renglones tal como se ven, a un decimal (el medio va para arriba).
 export const totalDia = d => Math.round((de10m(d.traslados) + de10m(d.paseos) + de10m(d.visitas)) / 10) / 10;
 export const fmtTotal = km => '≈ ' + (km || 0).toFixed(1).replace('.', ',') + ' km';   // «≈»: incluye una estimación
+
+// Resumen del viaje. dias: una entrada por jornada → { d, fecha, total, paradas } (total = totalDia de esa jornada).
+// Dos jornadas con la misma fecha (el día que se cambia de ciudad) son un solo día para quien viaja.
+// El promedio se hace con los días que tienen al menos una parada; el día más caminado abre en su primera jornada.
+export function resumenViaje(dias) {
+  const porFecha = new Map();
+  for (const j of dias || []) {
+    const g = porFecha.get(j.fecha) || { d: j.d, u: 0, paradas: 0 };   // u: décimas de km, en enteros
+    g.u += Math.round((j.total || 0) * 10); g.paradas += j.paradas || 0;
+    porFecha.set(j.fecha, g);
+  }
+  const todos = [...porFecha.values()], con = todos.filter(g => g.paradas > 0);
+  const u = todos.reduce((s, g) => s + g.u, 0);
+  const top = con.reduce((m, g) => (m && m.u >= g.u ? m : g), null);   // ante un empate queda el primero
+  return { total: u / 10, dias: con.length, promedio: con.length ? Math.round(u / con.length) / 10 : 0, max: top ? { d: top.d, total: top.u / 10 } : null };
+}
