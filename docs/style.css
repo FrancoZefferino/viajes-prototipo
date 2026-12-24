@@ -907,6 +907,7 @@ h2 .ic.ai { color: var(--magic); }
 .sumday .route { color: var(--text-2); font-size: 14px; line-height: 1.35; margin: 6px 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .sumwalk { display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--text-2); }
 .sumwalk .endpill { margin-left: auto; }
+.sumwalk { gap: 5px; } .sumwalk .endpill { padding-left: 8px; padding-right: 8px; }   /* v58.50: el total lleva «≈» y es más ancho; se ajusta el aire para que entre en los mismos renglones que antes */
 .sumday .chev { color: #94A3B8; display: flex; }
 
 /* ===== v27: Tu estilo de viaje, estadísticas del día, tarjetas explicativas, Entradas vacío ===== */
@@ -944,6 +945,23 @@ h2 .ic.ai { color: var(--magic); }
 .scgrid .ic { color: var(--accent); margin-bottom: 4px; }
 .scgrid b { font-size: 16px; font-weight: 700; line-height: 1.15; }
 .scgrid small { font-size: 12px; color: var(--muted); }
+/* v58.50 · Caminatas 1: «A pie» se toca y abre el desglose del día (traslados, paseos y 200 m por lugar visitado) */
+.scgrid > .scwalk { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; background: var(--bg); border: 0; border-radius: 14px; padding: 10px 11px; min-width: 0; min-height: 44px; font: inherit; color: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.scgrid > .scwalk:focus-visible { outline: 3px solid #9ED4CE; outline-offset: 2px; }
+.scgrid > .scwalk b { white-space: nowrap; }
+.scgrid > .scwalk small { display: inline-flex; align-items: center; gap: 3px; }
+.scgrid > .scwalk small .ic { margin: 0; color: var(--muted); transition: transform .15s; }
+.scgrid > .scwalk[aria-expanded="true"] small .ic { transform: rotate(180deg); }
+.walkbd { margin-top: 8px; background: var(--bg); border-radius: 14px; padding: 8px 12px 11px; }
+.walkbd[hidden] { display: none; }
+.wbrow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: 14px; }
+.wbrow + .wbrow { border-top: 1px solid var(--line); }
+.wbrow .wbl { min-width: 0; color: var(--text-2); }
+.wbrow .wbl i { font-style: normal; color: var(--muted); }
+.wbrow .wbnw { white-space: nowrap; }   /* «(mínimo estimado)» no se parte en dos renglones */
+.wbrow b { flex: none; white-space: nowrap; font-weight: 700; }
+.wbnote { margin: 7px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+@media (max-width: 340px) { .scgrid { gap: 6px; } .scgrid > div, .scgrid > .scwalk { padding-left: 8px; padding-right: 8px; } .scgrid b { font-size: 15px; } }   /* en 320 px el total «≈ 12,3 km» tiene que entrar en su casilla */
 
 /* tarjetas explicativas */
 .infocard { display: flex; gap: 12px; align-items: flex-start; background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: var(--r-lg); padding: 14px; margin: 14px 0 0; }
@@ -1513,6 +1531,22 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 .tlshare { flex: 0 0 auto; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: var(--accent-soft, #E6F4F1); color: var(--accent, #0F766E); border: 1px solid var(--accent-line, #BFE3DC); }
 .tlshare:active { transform: scale(.94); }
 .tlhead .tlchip { margin-left: auto; }
+/* v58.50 · Caminatas 1: la etiqueta de km del viaje va al lado de «N lugares» y abre el resumen. Si no entra en el renglón (un celular), baja sola a un segundo renglón, a la izquierda;
+   el botón de compartir queda al costado. La etiqueta se toca: lleva borde, como compartir, y una zona de toque más alta que lo que se ve. */
+.tlhead { align-items: flex-start; }
+.tlinfo { flex: 1 1 auto; min-width: 0; min-height: 38px; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; }   /* 38 px: el alto del botón de compartir, para que un solo renglón quede centrado con él */
+.tlinfo h3 { flex: 1 1 auto; }
+.tlhead .tlwalk { margin-left: 0; position: relative; padding: 4px 10px; border: 1px solid var(--accent-line); font-family: inherit; line-height: inherit; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tlhead .tlwalk::after { content: ''; position: absolute; inset: -8px -6px; }
+.tlhead .tlwalk:active { transform: scale(.97); }
+.tlhead .tlwalk:focus-visible { outline: 3px solid #9ED4CE; outline-offset: 2px; }
+.wsum { margin: 4px 0 2px; }
+.wsrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; }
+.wsrow + .wsrow { border-top: 1px solid var(--line); }
+.wsrow .wsl { min-width: 0; font-size: 15px; }
+.wsrow .wsl small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 1px; }
+.wsrow b { flex: none; white-space: nowrap; font-size: 16px; font-weight: 700; }
+.wsnote { margin: 8px 0 14px; color: var(--muted); }
 .shurl { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 12px; border: 1px solid #D5DEE4; background: #F6F9FA; font: 12.5px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: #334155; resize: none; word-break: break-all; }
 .shhead { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; margin: 4px 0 10px; border-radius: 14px; background: #F0F8F6; border: 1px solid #CFE8E3; }
 .shhead b { font-size: 17px; }
