@@ -36,7 +36,7 @@ import { buildIcs, saveIcs } from './lib/ics.js';
 import { B_CATS, B_STATUS, B_CURS, DISPLAY, SYM as CUR_SYM, NOTICE, catOf, isoOfSym, getDisplayCur, setDisplayCur, getRates, refreshRates, convert, lines as budgetLines, summarize, fmtMoney, fmtExact, fxNow, refOfK, expenseDay, upgradeBudget, unknownPrices, placesNeedingTicket, ticketCur } from './lib/budget.js';
 import { fmtLocal, tokenOf, TOKENS } from './data/monedas.js';
 import { buildPdf } from './lib/pdf.js';
-import { desgloseDia, totalDia, fmtTotal, fmtRenglon } from './lib/caminata.js';
+import { desgloseDia, totalDia, fmtTotal, fmtRenglon, resumenViaje } from './lib/caminata.js';
 import { HASH, cleanTripCore, publicCore, MAX_BACKUP, decodeLink, modelToText, modelToBlocks, fileSafe, parseBackup, missingParts, makeLink } from './lib/share.js';
 import { MAX_ZIP } from './lib/zip.js';
 import { initOffline, offlineSupported, offlineInfo, refreshOffline, resetOffline, clearViewed, onNetChange, mb } from './lib/offline.js';
@@ -187,7 +187,9 @@ const nStops = order => order.filter(id => !isCont(BY_ID[id])).length;
 // lo que devuelve simulate()). Una caminata propia todavía sin ruta real mide la línea recta por 1,3: es una estimación y el desglose lo dice.
 const walkRouted = it => { const w = rootOf(it), A = BY_ID[w.from], B = BY_ID[w.to]; return !!(A && B && routeInfo([A, B]).km != null); };
 const walkOf = sim => desgloseDia(sim, { rutaReal: walkRouted });
-const walkTxt = sim => fmtTotal(totalDia(walkOf(sim)));
+const walkTxt = sim => fmtTotal(totalDia(walkOf(sim))).replace(' ', '\u00a0');   // «≈» no se separa de su número cuando el renglón se parte (resumen de días, lista del mapa)
+// la caminata de todo el viaje (todas las ciudades): total, promedio de los días con visitas y día más caminado
+const tripWalk = () => resumenViaje(PLANS.map(p => ({ d: p.d, fecha: (jour(p.d) || {}).date || p.d, total: p.order.length ? totalDia(walkOf(p.sim)) : 0, paradas: nStops(p.order) })));
 
 // Miniaturas de las listas: foto de Wikimedia si hay; si no, el ícono de la categoría; las caminatas llevan una silueta quieta
 const WALKER_STILL = `<svg class="walkerstill" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="27" cy="8" r="3.8" fill="currentColor" stroke="none"/><path d="M26 14 L23 27"/><path d="M26 16 L19 23 L17 29"/><path d="M26 16 L32 22 L37 20"/><path d="M23 27 L30 35 L30 43"/><path d="M23 27 L18 36 L11 40"/></svg>`;
@@ -1568,7 +1570,8 @@ function renderTimeline() {
   if (UI.walkOpen != null && UI.walkOpen !== UI.view) UI.walkOpen = null;   // el desglose de «A pie» se cierra al salir de su día
   const d = typeof UI.view === 'number' ? UI.view : 0;
   const nPlaces = new Set(S.assign.filter(a => a.day < S.trip.days).map(a => a.id)).size;
-  el.innerHTML = `${nPlaces ? `<div class="tlhead"><h3>Tu itinerario</h3><span class="tlchip">${ic('map-pin', 14)} ${nPlaces} lugar${nPlaces === 1 ? '' : 'es'}</span><button class="tlshare" onclick="App.share()" aria-label="Compartir itinerario" title="Compartir itinerario">${ic('share-2', 18)}</button></div>` : ''}${cityFilterHtml()}
+  const tw = nPlaces ? tripWalk() : null;   // v58.50: los km del viaje, al lado de «N lugares»; al tocarlos se abre el resumen
+  el.innerHTML = `${nPlaces ? `<div class="tlhead"><div class="tlinfo"><h3>Tu itinerario</h3><span class="tlchip">${ic('map-pin', 14)} ${nPlaces} lugar${nPlaces === 1 ? '' : 'es'}</span>${tw.dias ? `<button type="button" class="tlchip tlwalk" onclick="App.walkSummary()" aria-label="Caminata del viaje: ${fmtTotal(tw.total)}. Ver el resumen">${ic('footprints', 14)} ${fmtTotal(tw.total)}</button>` : ''}</div><button class="tlshare" onclick="App.share()" aria-label="Compartir itinerario" title="Compartir itinerario">${ic('share-2', 18)}</button></div>` : ''}${cityFilterHtml()}
     ${dayPickerHtml('trip')}
     ${UI.view === 'all' || UI.view === 'none' ? allDaysSummary() : dayTimeline(d)}`;
   flushThumbs();
@@ -4049,6 +4052,15 @@ window.App = {
   view(v) {
     if (typeof v === 'number' && jCity(v) !== S.trip.city) { switchCity(jCity(v)); if (UI.cityFilter) UI.cityFilter = jCity(v); }   // un día de otra ciudad: el mapa va a esa ciudad
     UI.view = v; UI.walkOpen = null; if (typeof v === 'number') UI.ticketDay = v; refresh({ fit: true });
+  },
+  // v58.50: el resumen de la caminata del viaje (se abre desde la etiqueta de km de «Tu itinerario»)
+  walkSummary() {
+    const t = tripWalk(); if (!t.dias) return;
+    const mx = t.max, row = (k, lab, val, sub) => `<div class="wsrow" data-k="${k}"><span class="wsl">${lab}${sub ? `<small>${sub}</small>` : ''}</span><b>${val}</b></div>`;
+    openModal(`<h2>${ic('footprints', 20)} Caminata del viaje</h2>
+      <div class="wsum">${row('total', 'Total del viaje', fmtTotal(t.total))}${row('promedio', 'Promedio por día', fmtTotal(t.promedio), `${t.dias} ${t.dias === 1 ? 'día' : 'días'} con visitas`)}${mx ? row('max', 'Día más caminado', fmtTotal(mx.total), `${esc(dlabC(mx.d))} · ${fmtDay(tripDate(mx.d))}`) : ''}</div>
+      <p class="small wsnote">Incluye traslados a pie, paseos y un mínimo estimado de 200 m por lugar visitado. En museos grandes, parques y excursiones se camina más.</p>
+      ${mx ? `<button class="btn block wsgo" onclick="App.close();App.view(${mx.d})">Ver el ${dlab(mx.d)}</button>` : ''}`, 'pop');
   },
   // v58.50: abre o cierra el desglose de «A pie» del día, sin volver a dibujar el itinerario
   walkToggle(d) {

@@ -6,6 +6,9 @@
 # C. Sin alojamiento cargado, el desglose avisa que no cuenta la ida y la vuelta.
 # D. Lo estimado se dice: un traslado o una caminata propia sin ruta real llevan «(aprox.)».
 # E. En un celular angosto, con el desglose abierto, nada se desborda.
+# F. Arriba del itinerario, al lado de «N lugares», va una etiqueta con los km del viaje («≈ N,N km»). En un celular baja a un segundo renglón.
+# G. Al tocarla se abre el resumen: total del viaje, promedio de los días con visitas y día más caminado (con un botón para ir a ese día).
+# H. Un viaje sin lugares no muestra la etiqueta. Un día de cambio de ciudad (dos jornadas, una fecha) cuenta como un solo día.
 import sys, re; sys.path.insert(0, '/tmp/h8')
 from h import *
 from playwright.sync_api import sync_playwright
@@ -29,8 +32,8 @@ TOTAL = re.compile(r'≈ \d+,\d km')
 def itinerario(pg, v='all'): pg.evaluate("App.tab('trip')"); pg.evaluate("v => App.view(v)", v); pg.wait_for_timeout(350)
 def hay(pg, sel): return pg.evaluate("s => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }", sel)
 def sin_desborde(pg): return pg.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0
-def un_total(txt):
-    m = TOTAL.search(txt or ''); return m.group(0) if m else None
+def un_total(txt):   # donde el renglón se puede partir, «≈» va pegado a su número con un espacio que no corta: acá se lee como un espacio común
+    m = TOTAL.search((txt or '').replace('\u00a0', ' ')); return m.group(0) if m else None
 def decimas(txt):   # '≈ 9,1 km' → 91
     return int(round(float(txt.replace('≈', '').replace('km', '').strip().replace(',', '.')) * 10))
 def metros(txt):    # '460 m' → 460 · '1,2 km' → 1200
@@ -152,5 +155,92 @@ with sync_playwright() as p:
             chk(alto >= 44, f'{t}: «A pie» tiene buen tamaño para el dedo', alto)
             chk(not [e for e in errs if 'PAGEERR' in e], f'{t}: sin errores de página', errs[:2])
             pg.context.close()
+
+    # ---------- F. La etiqueta de km del viaje ----------
+    CAB = """(() => { const r = s => { const e = document.querySelector(s); if (!e) return null; const q = e.getBoundingClientRect(); return {l: q.left, r: q.right, t: q.top, b: q.bottom, w: q.width, h: q.height}; };
+      const w = document.querySelector('#timeline .tlhead .tlwalk');
+      return {cab: r('#timeline .tlhead'), h3: r('#timeline .tlhead h3'), lugares: r('#timeline .tlhead .tlchip:not(.tlwalk)'), km: r('#timeline .tlhead .tlwalk'), compartir: r('#timeline .tlhead .tlshare'),
+        txt: w ? w.textContent.replace(/\\s+/g, ' ').trim() : null, boton: !!w && w.tagName === 'BUTTON', lineas: w ? new Set([...w.querySelectorAll('*')].concat([w]).map(e => Math.round(e.getBoundingClientRect().top))).size : 0}; })()"""
+    def dias_resumen(pg): return [un_total(x) for x in pg.evaluate("[...document.querySelectorAll('.sumday .sumwalk')].map(e => e.textContent)")]
+    for W, H, mobile in ((390, 844, True), (360, 740, True), (320, 640, True), (768, 1024, False), (1280, 800, False)):
+        @sec(f'F · {W}')
+        def _():
+            pg, errs = mk(b, W, H, mobile); t = f'F · {W}'
+            setup(pg, 'roma', '2027-01-19', '2027-01-23', ASG, HOTEL, extra=PROPIA)
+            itinerario(pg); c = pg.evaluate(CAB)
+            chk(c['km'] is not None and c['boton'] and TOTAL.fullmatch(c['txt'] or ''), f'{t}: arriba del itinerario hay un botón con los km del viaje, «≈ N,N km»', c['txt'])
+            if c['km'] is None: pg.context.close(); return
+            dias = dias_resumen(pg)
+            chk(len(dias) == 3 and sum(decimas(x) for x in dias) == decimas(c['txt']), f'{t}: es la suma de los totales de los días', (dias, c['txt']))
+            chk(sin_desborde(pg) and c['km']['l'] >= c['cab']['l'] - 1 and c['km']['r'] <= c['cab']['r'] + 1, f'{t}: se ve entera y no desborda', c)
+            chk(c['compartir']['t'] < c['h3']['b'] and c['compartir']['b'] > c['h3']['t'], f'{t}: el botón de compartir sigue en el renglón del título', c)
+            chk(c['lugares']['t'] < c['h3']['b'] and c['lugares']['b'] > c['h3']['t'], f'{t}: «N lugares» sigue en el renglón del título', c)
+            if W <= 390:
+                chk(c['km']['t'] >= c['h3']['b'] - 1 and c['km']['l'] - c['cab']['l'] <= 2, f'{t}: en un celular la etiqueta baja a un segundo renglón, a la izquierda', c)
+                chk(c['cab']['h'] <= 80, f'{t}: …y la cabecera no crece más que ese renglón ({round(c["cab"]["h"])} px)', c['cab'])
+            else:
+                chk(c['km']['t'] < c['h3']['b'] and c['km']['b'] > c['h3']['t'] and c['lugares']['r'] <= c['km']['l'] and c['km']['r'] <= c['compartir']['l'], f'{t}: con lugar, va en el renglón del título, entre «N lugares» y compartir', c)
+            alto = pg.evaluate("(() => { const e = document.querySelector('#timeline .tlwalk'), q = e.getBoundingClientRect(), x = q.left + q.width / 2; let a = 0; for (let y = q.top - 14; y <= q.bottom + 14; y++) if (document.elementFromPoint(x, y) && document.elementFromPoint(x, y).closest('.tlwalk')) a++; return a; })()")
+            chk(alto >= 40, f'{t}: se puede tocar cómodo (zona de toque de {alto} px de alto)', alto)
+            itinerario(pg, 0)
+            chk(pg.evaluate(CAB)['txt'] == c['txt'], f'{t}: la etiqueta sigue igual al mirar un día', pg.evaluate(CAB)['txt'])
+            chk(not [e for e in errs if 'PAGEERR' in e], f'{t}: sin errores de página', errs[:2])
+            pg.context.close()
+
+    # ---------- G. El resumen del viaje ----------
+    RES = """(() => { const m = document.querySelector('#modal'); if (!m || !m.classList.contains('open')) return null;
+      const fila = k => { const e = m.querySelector('.wsrow[data-k=' + k + ']'); return e ? {rotulo: e.querySelector('.wsl').firstChild.textContent.trim(), sub: (e.querySelector('.wsl small') || {textContent: ''}).textContent.replace(/\\s+/g, ' ').trim(), valor: e.querySelector('b').textContent.trim()} : null; };
+      return {titulo: (m.querySelector('h2') || {textContent: ''}).textContent.trim(), filas: [...m.querySelectorAll('.wsrow')].map(e => e.dataset.k), total: fila('total'), promedio: fila('promedio'), max: fila('max'),
+        nota: (m.querySelector('.wsnote') || {textContent: ''}).textContent.replace(/\\s+/g, ' ').trim(), boton: (m.querySelector('.wsgo') || {textContent: ''}).textContent.replace(/\\s+/g, ' ').trim()}; })()"""
+    def modal_abierto(pg): return pg.evaluate("document.querySelector('#modal').classList.contains('open')")
+    for W, H, mobile in ((390, 844, True), (1280, 800, False)):
+        @sec(f'G · {W}')
+        def _():
+            pg, errs = mk(b, W, H, mobile); t = f'G · {W}'
+            setup(pg, 'roma', '2027-01-19', '2027-01-23', ASG, HOTEL, extra=PROPIA)
+            itinerario(pg); etiqueta = pg.evaluate(CAB)['txt']; dias = dias_resumen(pg)
+            pg.click('#timeline .tlwalk'); pg.wait_for_timeout(350); r = pg.evaluate(RES)
+            chk(r is not None and r['titulo'] == 'Caminata del viaje', f'{t}: tocar la etiqueta abre «Caminata del viaje»', r)
+            if r is None: pg.context.close(); return
+            chk(r['filas'] == ['total', 'promedio', 'max'], f'{t}: tres datos: total, promedio y día más caminado', r['filas'])
+            chk(r['total'] == {'rotulo': 'Total del viaje', 'sub': '', 'valor': etiqueta}, f'{t}: el total del viaje es el de la etiqueta', r['total'])
+            tot = decimas(etiqueta); prom = (2 * tot + 3) // 6   # tres días con visitas; el medio va para arriba
+            chk(r['promedio']['rotulo'] == 'Promedio por día' and r['promedio']['sub'] == '3 días con visitas' and decimas(r['promedio']['valor']) == prom, f'{t}: el promedio se hace con los 3 días que tienen visitas (los 2 libres no cuentan)', (r['promedio'], tot))
+            mayor = max(range(3), key=lambda i: decimas(dias[i]))
+            chk(r['max']['rotulo'] == 'Día más caminado' and r['max']['valor'] == dias[mayor] and r['max']['sub'].startswith(f'Día {mayor + 1}'), f'{t}: el día más caminado es el de mayor total (Día {mayor + 1})', (r['max'], dias))
+            chk(r['nota'] == 'Incluye traslados a pie, paseos y un mínimo estimado de 200 m por lugar visitado. En museos grandes, parques y excursiones se camina más.', f'{t}: con la nota de qué incluye', r['nota'])
+            chk(r['boton'] == f'Ver el Día {mayor + 1}', f'{t}: y un botón «Ver el Día {mayor + 1}»', r['boton'])
+            chk(sin_desborde(pg), f'{t}: el resumen no se desborda')
+            pg.click('#modal .wsgo'); pg.wait_for_timeout(450)
+            chk(not modal_abierto(pg) and total_tarjeta(pg) == dias[mayor], f'{t}: el botón cierra el resumen y abre ese día', (modal_abierto(pg), total_tarjeta(pg)))
+            pg.click('#timeline .tlwalk'); pg.wait_for_timeout(300); pg.click('#modal .mclose'); pg.wait_for_timeout(300)
+            chk(not modal_abierto(pg), f'{t}: el resumen se cierra con su ✕')
+            chk(not [e for e in errs if 'PAGEERR' in e], f'{t}: sin errores de página', errs[:2])
+            pg.context.close()
+
+    # ---------- H. Sin lugares, y con un día de cambio de ciudad ----------
+    @sec('H')
+    def _():
+        pg, errs = mk(b, 390, 844, True); t = 'H'
+        setup(pg, 'roma', '2027-01-19', '2027-01-23', [], HOTEL)
+        itinerario(pg)
+        chk(not hay(pg, '.tlwalk'), f'{t}: un viaje sin lugares no muestra la etiqueta de km')
+        pg.context.close()
+        # Roma del 19 al 21 y Venecia del 21 al 23: el 21 son dos jornadas (una en cada ciudad) y un solo día para quien viaja
+        HV = {'lat': 45.4408, 'lng': 12.3155, 'label': 'Hotel Venecia'}
+        viaje = {'trip': {'city': 'roma', 'legs': [{'id': 'L1', 'city': 'roma', 'start': '2027-01-19', 'end': '2027-01-21', 'hotel': HOTEL}, {'id': 'L2', 'city': 'venecia', 'start': '2027-01-21', 'end': '2027-01-23', 'hotel': HV}]}}
+        asg = [{'uid': f'c{i}', 'id': pid, 'day': d} for i, (pid, d) in enumerate([('r-trevi', 0), ('r-coliseo', 2), ('r-foro', 2), ('r-panteon', 2), ('v-marcos', 3), ('v-ducal', 3)])]   # el 21 (dos jornadas) se camina más que el 19
+        pg, errs = mk(b, 390, 844, True)
+        setup(pg, extra={**viaje, 'assign': asg})
+        itinerario(pg); etiqueta = pg.evaluate(CAB)['txt']; dias = dias_resumen(pg)
+        chk(len(dias) == 3 and all(dias) and TOTAL.fullmatch(etiqueta or '') is not None and sum(decimas(x) for x in dias) == decimas(etiqueta), f'{t}: con dos ciudades, la etiqueta suma las jornadas de todo el viaje', (dias, etiqueta))
+        pg.click('#timeline .tlwalk'); pg.wait_for_timeout(350); r = pg.evaluate(RES)
+        chk(r is not None and r['promedio']['sub'] == '2 días con visitas', f'{t}: el día de cambio de ciudad cuenta una sola vez: 2 días con visitas (no 3)', r and r['promedio'])
+        if r is not None:
+            tot = decimas(etiqueta); junto = decimas(dias[1]) + decimas(dias[2])
+            chk(decimas(r['promedio']['valor']) == (2 * tot + 2) // 4, f'{t}: …y el promedio se hace sobre esos 2 días', (r['promedio'], tot))
+            chk(junto > decimas(dias[0]) and decimas(r['max']['valor']) == junto and r['max']['sub'].startswith('Día 3'), f'{t}: el día más caminado suma las dos jornadas del 21 y se llama Día 3', (r['max'], dias))
+        chk(not [e for e in errs if 'PAGEERR' in e], f'{t}: sin errores de página', errs[:2])
+        pg.context.close()
 
     b.close()
