@@ -91,15 +91,26 @@ export function perDayOther(pf, { walks = false, shops = false } = {}) {
   return { monumento: pf.monumento, museo: pf.museo, parque: pf.parque, tienda: shops ? pf.tienda : 0, paseo: walks ? pf.paseo || 0 : 0 };
 }
 
-// Cuánto caminás: tramo máximo y kilómetros por día, según estado físico (1-10) y prioridad.
-// v58.1: por más ganas de caminar que haya, un tramo a pie no pasa de 2 km (≈ 27 min) ni el día, de 16 km: más allá lo razonable es el transporte público.
-export const MAX_LEG_KM = 2, MAX_DAY_KM = 16;
-const PRIO = { ahorrar: 1.5, equilibrado: 1, comodidad: 0.6 };
+// Cuánto caminás: tramo máximo y kilómetros por día, según el nivel de la barra «Preferencia de caminata» (1 a 10).
+// v58.51 · Caminatas 2: una tabla fija reemplaza a la fórmula de la v58.1. La barra dice «Hasta X km al día» y el armado respeta ese número
+// (src/lib/optimizer.js, pasos 2 y 3 de simulate()). La movilidad ya no multiplica estos números: solo inclina la elección de cada tramo.
+// El tramo entre dos lugares nunca pasa de 2 km (≈ 27 min a pie); un paseo a pie sí puede ser más largo.
+export const WALK_TABLE = {
+  1: { day: 2, leg: 0.3 }, 2: { day: 4, leg: 0.5 }, 3: { day: 6, leg: 0.8 }, 4: { day: 8, leg: 1.2 }, 5: { day: 10, leg: 1.5 },
+  6: { day: 12, leg: 2 }, 7: { day: 14, leg: 2 }, 8: { day: 16, leg: 2 }, 9: { day: 18, leg: 2 }, 10: { day: 20, leg: 2 },
+};
+export const MAX_LEG_KM = 2, MAX_DAY_KM = 20;
+export const WALK_TOL = 0.1;   // franja de tolerancia: el armado actúa recién cuando el día supera el máximo más 10 %
+// El nivel guardado puede venir vacío, como texto o fuera de rango (estados viejos, enlaces): siempre se lee como un entero de 1 a 10 (inicial: 6)
+export const walkLevel = profile => Math.max(1, Math.min(10, Math.round(+(profile || {}).fitness || 6)));
 export function walkLimits(profile) {
-  const f = Math.max(1, Math.min(10, +profile.fitness || 6));
-  const t = (f - 1) / 9;
-  const f2 = PRIO[profile.priority] || 1;
-  return { leg: Math.max(0.6, Math.min(MAX_LEG_KM, (0.8 + t * 2.7) * f2)), day: Math.min(MAX_DAY_KM, (5 + t * 11) * f2) };
+  const r = WALK_TABLE[walkLevel(profile)];
+  return { leg: r.leg, day: r.day };
+}
+// El texto que va debajo de la barra. `corto`: la línea de «Planificación inteligente», sin la segunda oración.
+export function walkHint(f, corto = false) {
+  const hasta = `Hasta ${walkLimits({ fitness: f }).day} km al día, aprox.`;
+  return corto ? hasta : hasta + ' Los traslados largos van en transporte.';
 }
 
 export function fitnessText(f) {
