@@ -2550,9 +2550,11 @@ function openCityMenu() {
 // Imprescindibles: lo que se marca entra sí o sí en el viaje. Lugares a excluir: no se agregan solos (lo que ya armaste a mano o tiene entrada no se toca).
 // Un lugar no puede estar en las dos listas.
 let WZ = { step: 0, sub: null, must: new Set(), excl: new Set(), exc: new Set(), days: {}, gen: defaultHours(), saved: null, city: null };
-const MUST_CATS = ['monumento', 'museo', 'parque', 'tienda'];   // sin restaurantes ni caminatas: no se arman solos
+// v58.50: las tiendas salieron de «Planificación inteligente» (decisión de Franco del 23/12/2026): no se ofrecen como imprescindibles ni como «Compras»
+// y el armado nunca las agrega. Siguen en el mapa y en «Añadir actividades», para sumarlas a mano.
+const MUST_CATS = ['monumento', 'museo', 'parque'];             // sin restaurantes, tiendas ni caminatas: no se arman solos
 const EXCL_CATS = [...MUST_CATS, 'paseo'];                      // los paseos a pie sí se pueden excluir (se arman solos si se piden)
-const AUTO_CATS = ['monumento', 'museo', 'parque', 'tienda'];   // lo que arma el automático (los paseos y las compras, solo si se piden; los restaurantes no)
+const AUTO_CATS = ['monumento', 'museo', 'parque'];             // lo que arma el automático (los paseos, solo si se piden; los restaurantes y las tiendas, nunca)
 const LIM_CATS = ['monumento', 'museo', 'parque'];              // los máximos por día que se ajustan en «Límites de visitas por día»
 const tripCities = () => [...new Set(S.trip.legs.map(l => l.city))];
 const PICKS_UI = {
@@ -2584,13 +2586,13 @@ function capShown() {
 // El modelo con el que abre el asistente: lo que quedó guardado con el viaje (imprescindibles, excluidos, excursiones, tope, horarios) y lo de siempre para el resto
 function wzInit() {
   const cs = tripCities(), ap = S.autoPrefs || {}, enViaje = id => BY_ID[id] && cs.includes(BY_ID[id].city);
-  const must0 = new Set((ap.must || []).filter(id => enViaje(id) && BY_ID[id].cat !== 'restaurante' && BY_ID[id].cat !== 'paseo'));
+  const must0 = new Set((ap.must || []).filter(id => enViaje(id) && !['restaurante', 'paseo', 'tienda'].includes(BY_ID[id].cat)));   // v58.50: una tienda guardada como imprescindible con una versión anterior ya no cuenta
   const excl0 = new Set((ap.exclude || []).filter(id => enViaje(id) && EXCL_CATS.includes(BY_ID[id].cat) && !must0.has(id)));
   const saved = cleanHours(ap.hours), cap = capShown();
   WZ = { step: 1, sub: null, city: S.trip.city, must: must0, excl: excl0,
     exc: new Set((ap.excursions || []).filter(id => enViaje(id) && BY_ID[id].cat === 'excursion')),
     free: !!ap.freeFirst, outside: !!(ap.freeFirst && ap.outsideFree), strict: !!ap.strict,
-    shops: false, walks: false, walkN: 1, shopN: 1, per: null, perBase: '',
+    walks: false, walkN: 1, per: null, perBase: '',
     capTotal: cap === '' ? null : cap,   // el total del grupo, como se guarda; en pantalla se ve y se carga por persona
     saved, gen: saved ? { ...saved.gen } : defaultHours(), days: {}, movOpen: false, top: 0, backTab: null };
   wzDays();
@@ -2601,7 +2603,7 @@ function wzPerDefaults() {
   if (WZ.per && WZ.perBase === sig) return;
   WZ.perBase = sig;
   WZ.per = Object.fromEntries(LIM_CATS.map(c => [c, base[c]]));
-  WZ.walkN = Math.max(1, base.paseo || 0); WZ.shopN = Math.max(1, base.tienda || 0);
+  WZ.walkN = Math.max(1, base.paseo || 0);
 }
 // Los días del asistente, armados desde el viaje como está ahora. Lo que la persona ya tocó en un día (si se planifica, su horario, completar o replanificar)
 // se conserva por la clave del día (tramo:día): sigue en su lugar después de cambiar las fechas o de cargar un traslado.
@@ -2841,7 +2843,6 @@ function wzStep3() {
     <h4 class="wzh3">Actividades</h4>
     <div class="wzgroup"><label class="wzline${hasWalks ? '' : ' off'}"><i class="wzic">${CATS.paseo.icon}</i><span class="wzrowt"><b>Paseos a pie</b>${hasWalks ? '' : '<small>Todavía no hay paseos a pie cargados para esta ciudad.</small>'}</span>${wzSwitch('w_paseos', WZ.walks && hasWalks, "App.wzToggle('walks',this.checked)", !hasWalks)}</label>
       <div id="wzwalkn">${hasWalks ? wzWalkBox() : ''}</div>
-      <label class="wzline"><i class="wzic">${CATS.tienda.icon}</i><span class="wzrowt"><b>Compras</b></span>${wzSwitch('w_shops', WZ.shops, "App.wzToggle('shops',this.checked)")}</label>
       ${exc.length ? wzRow('excbtn', 'map-pin', 'Excursiones de día completo', wzNames(WZ.exc) || 'Ninguna', "App.wzSub('exc')", true) : ''}</div>
     <p class="wzhint">${ic('utensils', 14)} Los restaurantes no se agregan solos: sumalos vos a cada día desde Explorar.</p>
     <h4 class="wzh3">Entradas y límites</h4>
@@ -3133,10 +3134,8 @@ async function buildWizard(chosen) {
   const noQuiero = [...WZ.excl].filter(id => BY_ID[id] && !S.tickets.some(t => t.placeId === id));   // «Excluir del itinerario» (un lugar con entrada comprada no se toca)
   const exclude = [...new Set([...kept.map(a => rootOf(BY_ID[a.id] || { id: a.id }).id),
     ...S.tickets.filter(t => !chosen.has(dIdx(t.date, t.placeId))).map(t => t.placeId), ...noQuiero])];
-  // compras y tiendas: solo si se pidieron
-  const shops = !!WZ.shops;
   const walks = !!WZ.walks && wzHasWalks();   // paseos a pie: solo si se pidieron
-  const perDay = { ...Object.fromEntries(AUTO_CATS.map(k => [k, k === 'tienda' ? (shops ? WZ.shopN : 0) : WZ.per[k]])), paseo: walks ? WZ.walkN : 0 };   // compras: sin número en pantalla, 1 por día
+  const perDay = { ...Object.fromEntries(AUTO_CATS.map(k => [k, WZ.per[k]])), tienda: 0, paseo: walks ? WZ.walkN : 0 };   // v58.50: tiendas siempre en 0 (el mismo dato que antes recibía el armado con «Compras» apagado)
   const excursions = wzExcByCity().flatMap(x => x[1]).filter(e => WZ.exc.has(e.id)).map(e => e.id);
   const pace = prof().pace || 'normal';   // v58.49: el ritmo se elige una sola vez, en el paso 1 (es el de las preferencias de la ciudad que se está mirando)
   const must = [...WZ.must].filter(id => BY_ID[id]);
@@ -3163,7 +3162,7 @@ async function buildWizard(chosen) {
       if (!ks.length) continue;
       // la ciudad que se está mirando usa lo elegido en el formulario; las demás, sus propias preferencias
       const pf = perDayFrom(profileFor(S, l.city).interests);
-      const pd = l.city === cur ? perDay : perDayOther(pf, { walks, shops });   // un 0 en paseos se respeta en cada ciudad
+      const pd = l.city === cur ? perDay : perDayOther(pf, { walks });   // un 0 en paseos se respeta en cada ciudad; tiendas, siempre 0
       ks.forEach(k => { capOf[k] = pd; });
       const slots = ks.map(k => { const w = windowOf(k), uu = untilUser(k), tu = isFinite(w.until) ? w.until : undefined; return { from: fromOf[k], until: uu == null ? tu : tu == null ? uu : Math.min(tu, uu), keep: fillDays.has(k) ? kept.filter(a => a.day === k).map(a => a.id) : [] }; });
       const legMs = Math.max(1500, Math.round((window.__WZ_MS || budgetMs) * ks.length / totalDays));
@@ -4389,7 +4388,6 @@ window.App = {
   // paso 3: interruptores y contadores
   wzToggle(f, on) {
     if (f === 'walks') { WZ.walks = !!on; const b = $('#wzwalkn'); if (b) b.innerHTML = wzWalkBox(); }
-    else if (f === 'shops') WZ.shops = !!on;
   },
   wzStepN(f, d) {
     const box = document.querySelector(`.wzstepper[data-f="${f}"]`); if (!box) return;

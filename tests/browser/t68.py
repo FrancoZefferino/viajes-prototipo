@@ -9,7 +9,11 @@
 # F. Arriba del itinerario, al lado de «N lugares», va una etiqueta con los km del viaje («≈ N,N km»). En un celular baja a un segundo renglón.
 # G. Al tocarla se abre el resumen: total del viaje, promedio de los días con visitas y día más caminado (con un botón para ir a ese día).
 # H. Un viaje sin lugares no muestra la etiqueta. Un día de cambio de ciudad (dos jornadas, una fecha) cuenta como un solo día.
-import sys, re; sys.path.insert(0, '/tmp/h8')
+# Las tiendas salen de «Planificación inteligente» (decisión de Franco del 23/12/2026); siguen en el mapa para marcarlas a mano:
+# I. El asistente ya no ofrece «Compras», y las tiendas no se pueden elegir como imprescindibles ni figuran entre los lugares a excluir.
+# J. Un itinerario nuevo no trae tiendas, tampoco si había quedado una guardada entre los imprescindibles de una versión anterior.
+# K. Desde el mapa una tienda se marca a mano como siempre y aparece en el itinerario; no suma los 200 m de «Dentro de las visitas».
+import sys, re, json, subprocess; sys.path.insert(0, '/tmp/h8')
 from h import *
 from playwright.sync_api import sync_playwright
 OK = lambda m: print('OK  ', m)
@@ -28,6 +32,17 @@ PROPIA = {'customWalks': [{'id': 'cw-1', 'from': 'r-trevi', 'to': 'r-navona'}]}
 AVISO = 'Se cuentan 200 m por lugar. En museos grandes, parques y excursiones se camina más.'
 SIN_HOTEL = 'Sin alojamiento cargado: no cuenta la ida y la vuelta.'
 TOTAL = re.compile(r'≈ \d+,\d km')
+
+REPO = '/home/claude/viajes-prototipo'
+def S(pg): return json.loads(pg.evaluate("localStorage.getItem('viajes-v4')"))
+def tiendas(city):   # las tiendas de una ciudad, leídas del catálogo (id → nombre)
+    js = f"await import('{REPO}/tests/support/cargar-todo.mjs'); const m = await import('{REPO}/src/data/index.js'); console.log(JSON.stringify(Object.fromEntries(Object.values(m.BY_ID).filter(x => x.city === '{city}' && x.cat === 'tienda').map(x => [x.id, x.name]))))"
+    return json.loads(subprocess.run(['node', '--input-type=module', '-e', js], capture_output=True, text=True).stdout.strip().splitlines()[-1])
+def cuerpo(pg): return pg.evaluate("document.querySelector('.wz .wzbody').innerText.replace(/\\s+/g, ' ').trim()")
+def pestanas(pg): return pg.evaluate("[...document.querySelectorAll('.wz .mcats:not(.mcities) .mcat')].map(x => x.innerText.replace(/\\s+/g, ' ').trim())")
+def nombres(pg, caja): return pg.evaluate("c => [...document.querySelectorAll('#' + c + ' .mrow .mname')].map(e => e.innerText.trim())", caja)
+PARIS = dict(city='paris', s='2027-01-19', e='2027-01-22')   # 4 días
+HP = {'lat': 48.8656, 'lng': 2.3212, 'label': 'Hotel París'}
 
 def itinerario(pg, v='all'): pg.evaluate("App.tab('trip')"); pg.evaluate("v => App.view(v)", v); pg.wait_for_timeout(350)
 def hay(pg, sel): return pg.evaluate("s => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }", sel)
@@ -240,6 +255,90 @@ with sync_playwright() as p:
             tot = decimas(etiqueta); junto = decimas(dias[1]) + decimas(dias[2])
             chk(decimas(r['promedio']['valor']) == (2 * tot + 2) // 4, f'{t}: …y el promedio se hace sobre esos 2 días', (r['promedio'], tot))
             chk(junto > decimas(dias[0]) and decimas(r['max']['valor']) == junto and r['max']['sub'].startswith('Día 3'), f'{t}: el día más caminado suma las dos jornadas del 21 y se llama Día 3', (r['max'], dias))
+        chk(not [e for e in errs if 'PAGEERR' in e], f'{t}: sin errores de página', errs[:2])
+        pg.context.close()
+
+    # ---------- I. El asistente no ofrece «Compras» ni deja elegir tiendas ----------
+    @sec('I')
+    def _():
+        t = 'I'; TI = tiendas('paris')
+        chk('lafayette' in TI and TI['lafayette'] == 'Galeries Lafayette Haussmann' and len(TI) >= 5, f'{t}: (de partida) el catálogo de París sigue teniendo sus tiendas', len(TI))
+        pg, errs = mk(b, 390, 844, True)
+        setup(pg, **PARIS, hotel=HP, extra={'prefsDone': True})
+        wz_abrir(pg, 3); c = cuerpo(pg)
+        chk(pg.locator('#w_shops').count() == 0 and 'Compras' not in c, f'{t}: el paso 3 no tiene «Compras»', c[:200])
+        chk(pg.locator('#w_paseos').count() == 1 and 'Paseos a pie' in c and pg.locator('#excbtn').count() == 1 and 'Los restaurantes no se agregan solos' in c, f'{t}: siguen «Paseos a pie», las excursiones y la nota de los restaurantes', c[:200])
+        wz_sub(pg, '#mustbtn', 'pick'); cats = pestanas(pg); filas = nombres(pg, 'mustbox')
+        chk(cats == ['Todos', 'Monumentos', 'Museos', 'Parques'], f'{t}: imprescindibles se busca por Todos, Monumentos, Museos y Parques (sin «Tiendas»)', cats)
+        chk('Museo del Louvre' in filas and len(filas) >= 20, f'{t}: entre los imprescindibles está el Museo del Louvre', filas[:4])
+        chk(not [n for n in filas if n in TI.values()], f'{t}: …y ninguna tienda (ni «Galeries Lafayette Haussmann»)', [n for n in filas if n in TI.values()][:4])
+        pg.fill('#wzq', 'Lafayette'); pg.wait_for_timeout(350); busc = nombres(pg, 'mustbox')
+        chk('Galeries Lafayette Haussmann' not in busc, f'{t}: tampoco aparece al buscarla por su nombre', busc[:4])
+        pg.click('.wzback'); pg.wait_for_timeout(200)
+        wz_sub(pg, '#exclbtn', 'pick'); cats = pestanas(pg); filas = nombres(pg, 'exclbox')
+        chk('Tiendas' not in cats and 'Paseos a pie' in cats and 'Monumentos' in cats, f'{t}: en «Lugares a excluir» no hay tiendas (no se arman solas): siguen monumentos, museos, parques y paseos a pie', cats)
+        chk(not [n for n in filas if n in TI.values()] and 'Museo del Louvre' in filas, f'{t}: …ni una tienda en su lista', [n for n in filas if n in TI.values()][:4])
+        chk(not [e for e in errs if 'PAGEERR' in e], f'{t}: sin errores de página', errs[:2])
+        pg.context.close()
+
+    # ---------- J. Un itinerario nuevo no trae tiendas ----------
+    @sec('J')
+    def _():
+        TI = tiendas('paris')
+        def armar(t, extra):
+            pg, errs = mk(b, 390, 844, True)
+            setup(pg, **PARIS, hotel=HP, extra={'prefsDone': True, **extra})
+            wz_abrir(pg, 3, ms=1500)
+            fila = pg.evaluate("document.querySelector('#mustbtn').innerText.replace(/\\s+/g, ' ').trim()")
+            wz_generar(pg)
+            wz = pg.evaluate("App._wz"); st = S(pg); ids = [a['id'] for a in st['assign']]
+            if pg.locator('#dlgback.open').count(): pg.click('#dlgYes'); pg.wait_for_timeout(250)
+            return pg, errs, fila, wz, st, ids
+        t = 'J · armado nuevo'
+        pg, errs, fila, wz, st, ids = armar(t, {})
+        chk(len(ids) >= 8, f'{t}: se arma el itinerario de París de 4 días', len(ids))
+        chk(all(a['perDay'].get('tienda', 0) == 0 for a in wz['args']), f'{t}: al planificador se le piden 0 tiendas por día', [a['perDay'] for a in wz['args']])
+        chk(not [i for i in ids if i in TI], f'{t}: el itinerario no trae ninguna tienda', [TI[i] for i in ids if i in TI])
+        chk(not [e for e in errs if 'PAGEERR' in e], f'{t}: sin errores de página', errs[:2])
+        pg.context.close()
+        # una tienda que quedó guardada como imprescindible con una versión anterior: no se muestra ni se le pasa al armado
+        t = 'J · tienda guardada como imprescindible'
+        pg, errs, fila, wz, st, ids = armar(t, {'autoPrefs': {'must': ['lafayette', 'louvre']}})
+        chk('Museo del Louvre' in fila and 'Lafayette' not in fila, f'{t}: la fila «Imprescindibles» muestra el Louvre y no la tienda', fila)
+        chk([a['must'] for a in wz['args']] == [['louvre']], f'{t}: al planificador le llega solo el Louvre como imprescindible', [a['must'] for a in wz['args']])
+        chk('louvre' in ids and not [i for i in ids if i in TI], f'{t}: el itinerario trae el Louvre y ninguna tienda', [TI[i] for i in ids if i in TI])
+        chk((st.get('autoPrefs') or {}).get('must') == ['louvre'], f'{t}: y con el viaje queda guardado solo el Louvre', (st.get('autoPrefs') or {}).get('must'))
+        chk(not [e for e in errs if 'PAGEERR' in e], f'{t}: sin errores de página', errs[:2])
+        pg.context.close()
+
+    # ---------- K. A mano, desde el mapa, una tienda se marca como siempre ----------
+    @sec('K')
+    def _():
+        t = 'K'
+        pg, errs = mk(b, 390, 844, True)
+        setup(pg, **PARIS, assign=[{'uid': 'k1', 'id': 'louvre', 'day': 0}, {'uid': 'k2', 'id': 'orsay', 'day': 0}], hotel=HP)
+        def visitas():
+            itinerario(pg, 0); tocar(pg)
+            return next((x['valor'] for x in renglones(pg) if x['k'] == 'visitas'), None), total_tarjeta(pg)
+        antes, tot0 = visitas()
+        chk(antes == '400 m', f'{t}: (de partida) dos museos: «Dentro de las visitas» dice 400 m', antes)
+        pg.evaluate("App.tab('map')"); pg.wait_for_timeout(400)
+        pg.evaluate("App.filterMenu()"); pg.wait_for_timeout(250)
+        filtros = pg.evaluate("[...document.querySelectorAll('#filters .frow')].map(e => [e.querySelector('.fl').innerText.replace(/\\s+/g, ' ').trim(), e.querySelector('input').checked])")
+        chk(any('Tiendas' in f[0] and f[1] for f in filtros), f'{t}: el mapa sigue teniendo su filtro «Tiendas», marcado', filtros)
+        pg.evaluate("App.filterMenu()")
+        pg.evaluate("App.open('lafayette')"); pg.wait_for_selector('#popDays .dbtn', timeout=8000); pg.wait_for_timeout(400)
+        chk('Galeries Lafayette Haussmann' in pg.inner_text('#modal'), f'{t}: la ficha de la tienda se abre desde el mapa')
+        pg.locator('#popDays .dbtn').first.click(); pg.wait_for_timeout(700)
+        st = S(pg)
+        chk(any(a['id'] == 'lafayette' and a['day'] == 0 for a in st['assign']), f'{t}: al tocar el Día 1 la tienda queda marcada para ese día', st['assign'])
+        if pg.evaluate("!!document.querySelector('#modal.open')"): pg.evaluate("App.close()"); pg.wait_for_timeout(250)
+        despues, tot1 = visitas()
+        paradas = pg.evaluate("[...document.querySelectorAll('#timeline .stop')].map(e => e.dataset.root)")
+        chk('lafayette' in paradas and 'louvre' in paradas and 'orsay' in paradas, f'{t}: y aparece entre las paradas del día', paradas)
+        chk(despues == '400 m', f'{t}: la tienda no suma a «Dentro de las visitas»: sigue en 400 m', despues)
+        ok, det = cierra(pg)
+        chk(ok, f'{t}: el total sigue siendo la suma de sus tres renglones', det)
         chk(not [e for e in errs if 'PAGEERR' in e], f'{t}: sin errores de página', errs[:2])
         pg.context.close()
 
