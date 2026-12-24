@@ -71,10 +71,12 @@ with sync_playwright() as p:
         chk(estilo(pg, '.wzint .seg6 input:checked + span', 'backgroundColor') == VERDE, 'A5: el número elegido va en verde lleno', estilo(pg, '.wzint .seg6 input:checked + span', 'backgroundColor'))
         ritmo = pg.evaluate("[...document.querySelectorAll('.wz input[name=pf_pace]')].map(i => [i.parentNode.innerText.trim(), i.checked])")
         chk(ritmo == [['Relajado', False], ['Equilibrado', True], ['Intenso', False]], 'A6: ritmo: Relajado / Equilibrado / Intenso, con el guardado marcado', ritmo)
-        chk('¿Cuánto querés caminar?' in t and txt(pg, '#pf_fitt') == 'Moderada' and txt(pg, '.wzwalk .fitnum') == '6/10', 'A7: «¿Cuánto querés caminar?»: Moderada, 6/10', [txt(pg, '#pf_fitt'), txt(pg, '.wzwalk .fitnum')])
-        chk(txt(pg, '#pf_fitl') == 'Hasta 2 km por tramo · Aprox. 11,1 km al día', 'A7: «Hasta 2 km por tramo · Aprox. 11,1 km al día»', txt(pg, '#pf_fitl'))
+        # v58.51 · Caminatas 2: la tarjeta pregunta «¿Cuánto preferís caminar por día?» (antes, «¿Cuánto querés caminar?»), el valor se lee «6/10 · Moderada»
+        # y la línea dice «Hasta 12 km al día, aprox.» (antes, «Hasta 2 km por tramo · Aprox. 11,1 km al día»): la tabla es fija y ya no se muestra el tramo
+        chk('¿Cuánto preferís caminar por día?' in t and txt(pg, '#pf_fitt') == 'Moderada' and txt(pg, '.wzwalk .fitnum') == '6/10' and txt(pg, '.wzwalk .fitval') == '6/10 · Moderada', 'A7: «¿Cuánto preferís caminar por día?»: 6/10 · Moderada', [txt(pg, '#pf_fitt'), txt(pg, '.wzwalk .fitnum'), txt(pg, '.wzwalk .fitval')])
+        chk(txt(pg, '#pf_fitl') == 'Hasta 12 km al día, aprox.', 'A7: «Hasta 12 km al día, aprox.»', txt(pg, '#pf_fitl'))
         pg.evaluate("(() => { const r = document.querySelector('#pf_fit'); r.value = 8; r.dispatchEvent(new Event('input', {bubbles: true})); })()")
-        chk(txt(pg, '#pf_fitt') == 'Alta' and txt(pg, '.wzwalk .fitnum') == '8/10' and 'por tramo' in txt(pg, '#pf_fitl') and txt(pg, '#pf_fitl') != 'Hasta 2 km por tramo · Aprox. 11,1 km al día', 'A7: al mover el deslizador cambian la palabra, el número y los kilómetros', [txt(pg, '#pf_fitt'), txt(pg, '#pf_fitl')])
+        chk(txt(pg, '#pf_fitt') == 'Alta' and txt(pg, '.wzwalk .fitnum') == '8/10' and txt(pg, '#pf_fitl') == 'Hasta 16 km al día, aprox.', 'A7: al mover el deslizador cambian la palabra, el número y los kilómetros', [txt(pg, '#pf_fitt'), txt(pg, '#pf_fitl')])
         # «plegada» es el estado del desplegable (details.open): mirar si los botones de adentro tienen caja no sirve, porque el navegador los mide igual aunque no los dibuje
         chk(txt(pg, '.wzmov summary') == 'Movilidad Balanceado' and pg.evaluate("document.querySelector('.wzmov').open") is False, 'A8: «Movilidad» plegada, con «Balanceado» a la vista', txt(pg, '.wzmov summary'))
         pg.click('.wzmov summary'); pg.wait_for_timeout(150)
@@ -83,7 +85,8 @@ with sync_playwright() as p:
         chk(mov == [['Priorizar el ahorro Caminás más', False], ['Balanceado Un punto medio', True], ['Priorizar la comodidad Caminás menos', False]], 'A8: desplegada: ahorro / balanceado / comodidad, con su aclaración', mov)
         antes = txt(pg, '#pf_fitl')
         pg.check('.wzmov input[name=pf_prio][value=comodidad]'); pg.wait_for_timeout(150)
-        chk(txt(pg, '.wzmov summary') == 'Movilidad Comodidad' and txt(pg, '#pf_fitl') != antes, 'A8: al elegir «Priorizar la comodidad» cambia el resumen y lo que se camina', [txt(pg, '.wzmov summary'), txt(pg, '#pf_fitl')])
+        # v58.51 · Caminatas 2: la movilidad ya no cambia los kilómetros del día (antes los multiplicaba): cambia el resumen de «Movilidad» y la línea queda igual
+        chk(txt(pg, '.wzmov summary') == 'Movilidad Comodidad' and txt(pg, '#pf_fitl') == antes, 'A8: al elegir «Priorizar la comodidad» cambia el resumen; los kilómetros del día no (v58.51)', [txt(pg, '.wzmov summary'), txt(pg, '#pf_fitl')])
         chk(txt(pg, '#wznext').startswith('Continuar') and estilo(pg, '#wznext', 'backgroundColor') == VERDE, 'A9: botón «Continuar» en verde', [txt(pg, '#wznext'), estilo(pg, '#wznext', 'backgroundColor')])
         pg.evaluate("document.querySelector('.wzbody').scrollTop = 99999"); pg.wait_for_timeout(100)
         chk(pie_visible(pg, '#wznext') and caja(pg, '#wznext')['w'] >= 390 - 40, 'A9: el botón queda fijo abajo, de ancho completo, aunque se baje en la pantalla', caja(pg, '#wznext'))

@@ -920,8 +920,9 @@ h2 .ic.ai { color: var(--magic); }
 .seg3 span { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 36px; padding: 4px 4px; border-radius: 9px; font-size: 13px; font-weight: 600; color: #475569; cursor: pointer; line-height: 1.15; }
 .seg3 input:checked + span { background: var(--accent); color: #fff; box-shadow: 0 1px 3px rgba(15, 118, 110, .35); }
 .seg3 input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
-/* capacidad para caminar: nivel a la izquierda, 6/10 en verde azulado a la derecha */
-.fitval { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+/* preferencia de caminata: «6/10 · Moderada», con el 6/10 en verde azulado (v58.51; antes, la palabra a la izquierda y el número a la derecha) */
+.fitval { display: flex; align-items: baseline; justify-content: flex-start; gap: 6px; }
+.fitval .fitsep { font-style: normal; color: var(--muted); }
 .fitval em { font-size: 17px; margin: 0; font-weight: 700; color: var(--ink); }
 .fitval .fitnum { font-size: 22px; color: var(--accent); letter-spacing: 0; }
 .fitscale { margin: 0 0 8px; }

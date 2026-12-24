@@ -108,7 +108,9 @@ with sync_playwright() as p:
             # «Tu estilo de viaje» (preferencias por ciudad): mismo orden y nombres
             pg.evaluate("App.editTripPrefs()"); wait_ui(pg, 400)
             hs = pg.evaluate("[...document.querySelectorAll('#pfform .ph3')].map(e => e.innerText.trim())")
-            chk(hs == PREFS, f'{tag}: el formulario de preferencias sigue el mismo orden y los mismos nombres', hs)
+            # v58.51 · Caminatas 2: en el formulario, el bloque de la barra pasa a preguntar «¿Cuánto preferís caminar por día?» (la fila de Perfil,
+            # el título de su ventana y el nombre con que se anuncia la barra siguen siendo «Preferencia de caminata»)
+            chk(hs == [PREFS[0], PREFS[1], '¿Cuánto preferís caminar por día?', PREFS[3]], f'{tag}: el formulario de preferencias sigue el mismo orden; el bloque de la caminata pregunta «¿Cuánto preferís caminar por día?» (v58.51)', hs)
             chk(pg.evaluate("!!document.querySelector('#pfform [aria-label=\"Preferencia de caminata\"]')"), f'{tag}: …y la barra de caminata se anuncia como «Preferencia de caminata»')
             pg.evaluate("App.close()"); wait_ui(pg, 250)
 
@@ -119,8 +121,9 @@ with sync_playwright() as p:
             t = sheet_text(pg)
             chk(wz_paso(pg) == [1, ''] and 'Planificación inteligente' in t and 'Tu estilo de viaje' in t, f'{tag}: «Generar itinerario inteligente» abre «Planificación inteligente» en el paso 1, «Tu estilo de viaje»', t[:120])
             hs = pg.evaluate("[...document.querySelectorAll('#pfform > .wzh3, #pfform .wzwalk .wzcardh span, #pfform .wzmov summary b')].map(e => e.innerText.trim())")
-            chk(hs == ['¿Qué te interesa?', 'Ritmo de viaje', '¿Cuánto querés caminar?', 'Movilidad'], f'{tag}: …con el mismo orden que en Perfil: intereses, ritmo, caminata y movilidad', hs)
-            chk('menú' not in t and 'en la «F»' not in t and pg.evaluate("!!document.querySelector('#pfform #pf_fit[aria-label=\"Cuánto querés caminar\"]')"), f'{tag}: …no manda al «menú ≡» y la barra de caminata se anuncia como «Cuánto querés caminar»', t[:260])
+            # v58.51 · Caminatas 2: la tarjeta de la caminata hace la misma pregunta que el formulario (antes, «¿Cuánto querés caminar?»)
+            chk(hs == ['¿Qué te interesa?', 'Ritmo de viaje', '¿Cuánto preferís caminar por día?', 'Movilidad'], f'{tag}: …con el mismo orden que en Perfil: intereses, ritmo, caminata y movilidad', hs)
+            chk('menú' not in t and 'en la «F»' not in t and pg.evaluate("!!document.querySelector('#pfform #pf_fit[aria-label=\"Cuánto preferís caminar por día\"]')"), f'{tag}: …no manda al «menú ≡» y la barra de caminata se anuncia como «Cuánto preferís caminar por día»', t[:260])
             vistos = [t]
             wz_seguir(pg); vistos.append(sheet_text(pg)); wz_seguir(pg); vistos.append(sheet_text(pg))
             chk(wz_paso(pg) == [3, ''] and not any('Capacidad para caminar' in x for x in vistos), f'{tag}: …y en ninguno de los tres pasos queda el nombre viejo «Capacidad para caminar»', wz_paso(pg))
