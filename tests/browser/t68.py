@@ -382,16 +382,20 @@ with sync_playwright() as p:
         # Las tiendas ya no tienen máximo en el asistente: una que la persona marcó a mano no puede dar el aviso «Por cercanía… tiene 1 tiendas (tu máximo es 0)».
         t = 'L · completar con tienda'
         pg, errs = mk(b, 390, 844, True)
-        setup(pg, **PARIS, hotel=HP, assign=[{'uid': 'm1', 'id': 'lafayette', 'day': 0}, {'uid': 'm2', 'id': 'louvre', 'day': 0}], extra={'prefsDone': True})
+        # El día tiene además dos museos puestos a mano y el máximo de museos se baja a 1 (flexible): ese aviso sí corresponde y tiene que seguir saliendo.
+        setup(pg, **PARIS, hotel=HP, assign=[{'uid': 'm1', 'id': 'lafayette', 'day': 0}, {'uid': 'm2', 'id': 'louvre', 'day': 0}, {'uid': 'm3', 'id': 'orsay', 'day': 0}], extra={'prefsDone': True})
         wz_abrir(pg, 2, ms=1500)
         wz_dia(pg, 0, on=True, modo='fill', sumar='14:00')
-        wz_seguir(pg); wz_generar(pg)
+        wz_seguir(pg); wz_limites(pg, {'museo': 1}, False); wz_generar(pg)
         texto = pg.evaluate("[...document.querySelectorAll('#dlgback.open, #modal.open, .toast')].map(e => e.innerText).join(' | ').replace(/\\s+/g, ' ')")
         wz = pg.evaluate("App._wz"); st = S(pg)
         chk(any(a['id'] == 'lafayette' and a['day'] == 0 for a in st['assign']), f'{t}: (de partida) la tienda marcada a mano sigue en su día', [a['id'] for a in st['assign'] if a['day'] == 0])
         chk(len([a for a in st['assign'] if a['day'] == 0]) >= 2 and 'Itinerario listo' in texto, f'{t}: (de partida) el día se completó y se avisa «Itinerario listo»', texto[:200])
         chk(not [o for o in wz['over'] if o['c'] == 'tienda'], f'{t}: la tienda no cuenta como un máximo pasado', wz['over'])
         chk('tiendas' not in texto.lower() and 'tu máximo es 0' not in texto, f'{t}: el aviso final no habla de tiendas ni de un máximo de 0', texto[:300])
+        mus = [o for o in wz['over'] if o['c'] == 'museo' and o['k'] == 0]
+        chk(len(mus) == 1 and mus[0]['n'] >= 2 and mus[0]['max'] == 1, f'{t}: el máximo de museos pasado (2 o más, con máximo 1) sí se registra', wz['over'])
+        chk(mus and f"Día 1 tiene {mus[0]['n']} museos (tu máximo es 1)" in texto, f'{t}: …y se avisa: los avisos de las demás categorías siguen saliendo', texto[:400])
         chk(not [e for e in errs if 'PAGEERR' in e], f'{t}: sin errores de página', errs[:2])
         pg.context.close()
 

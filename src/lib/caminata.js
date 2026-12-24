@@ -33,7 +33,7 @@ export const fmtTotal = km => '≈ ' + (km || 0).toFixed(1).replace('.', ',') + 
 
 // Resumen del viaje. dias: una entrada por jornada → { d, fecha, total, paradas } (total = totalDia de esa jornada).
 // Dos jornadas con la misma fecha (el día que se cambia de ciudad) son un solo día para quien viaja.
-// El promedio se hace con los días que tienen al menos una parada; el día más caminado abre en su primera jornada.
+// El promedio se hace con los días que tienen al menos una parada; el día más caminado abre en su primera jornada con paradas (nunca en una libre).
 export function resumenViaje(dias) {
   const porFecha = new Map();
   for (const j of dias || []) {
