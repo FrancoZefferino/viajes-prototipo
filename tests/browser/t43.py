@@ -336,8 +336,9 @@ with sync_playwright() as p:
             wz_contador(pg, k, 10); arriba = (pg.inner_text(f'#w_{k}').strip(), tope(1))
             chk(abajo == ('0', True) and arriba == ('10', True), f'E1: «{k}» ofrece de 0 a 10', (abajo, arriba))
         pg.click('.wzback'); pg.wait_for_timeout(200)   # se sale sin guardar
-        # «Compras» ya no lleva número: Franco definió para la v58.49 que sea solo un interruptor (1 por día, como venía por defecto). Antes ofrecía de 0 a 10.
-        chk(pg.locator('#w_shops').count() == 1 and pg.locator('.wzstepper[data-f="tienda"]').count() == 0 and pg.locator('#w_tienda').count() == 0, 'E1: «Compras» es un interruptor, sin número (una por día)', fila(pg, 'label.wzline:has(#w_shops)'))
+        # v58.50: las tiendas salen del planificador inteligente (decisión de Franco del 23/12/2026): el paso 3 ya no tiene «Compras».
+        # (En la v58.49 era un interruptor sin número, 1 por día; antes ofrecía de 0 a 10. Acá se comprobaba ese interruptor: ahora se comprueba que no está.)
+        chk(pg.locator('#w_shops').count() == 0 and pg.locator('.wzstepper[data-f="tienda"]').count() == 0 and pg.locator('#w_tienda').count() == 0 and 'Compras' not in fila(pg, '.wzbody'), 'E1: el paso 3 ya no ofrece «Compras» (ni interruptor ni número)', fila(pg, '.wzbody')[:220])
         chk(v == ['7', '5', '5'], 'E1: lo que viene elegido sale de tu escala de gustos 0–5 (monumentos 4 → 7 · museos 3 → 5 · parques 3 → 5)', v)
         wz_limites(pg, {'monumento': 10}); wz_sub(pg, '#limbtn', 'lim')
         chk(pg.inner_text('#w_monumento').strip() == '10' and pg.inner_text('#w_museo').strip() == '5', 'E1: se puede elegir 10 (y queda al volver a entrar; lo que se dejó sin guardar no quedó)', [pg.inner_text('#w_monumento'), pg.inner_text('#w_museo')])
@@ -428,7 +429,8 @@ with sync_playwright() as p:
         chk('Ninguno' in fila(pg, '#exclbtn') and 'Ninguno' in fila(pg, '#mustbtn'), 'E5: las dos arrancan en «Ninguno»', (fila(pg, '#exclbtn'), fila(pg, '#mustbtn')))
         wz_sub(pg, '#exclbtn', 'pick'); pg.wait_for_timeout(200)
         tabs = pg.evaluate("[...document.querySelectorAll('#wzcats .mcat')].map(e => e.innerText.replace(/\\s+/g, ' ').trim())")
-        chk(any('Monumentos' in x for x in tabs) and any('Museos' in x for x in tabs) and any('Parques' in x for x in tabs) and any('Tiendas' in x for x in tabs) and any('Paseos a pie' in x for x in tabs), 'E5: se puede excluir monumentos, museos, parques, compras y paseos a pie', tabs)
+        # v58.50: las tiendas salen del planificador inteligente (decisión de Franco del 23/12/2026): como el armado ya no las agrega, tampoco figuran entre lo que se puede excluir (antes la lista incluía «Tiendas»)
+        chk(any('Monumentos' in x for x in tabs) and any('Museos' in x for x in tabs) and any('Parques' in x for x in tabs) and any('Paseos a pie' in x for x in tabs) and not any('Tiendas' in x for x in tabs), 'E5: se puede excluir monumentos, museos, parques y paseos a pie (las tiendas ya no: no se arman solas)', tabs)
         pg.click('#wzcats .mcat:has-text("Monumentos")'); pg.wait_for_timeout(200)
         pg.locator('#exclbox .mrow:has-text("Coliseo") input').first.check(); pg.wait_for_timeout(250)
         cuenta = pg.inner_text('#wzcount span').strip(); wz_guardar(pg)   # al lado de la cuenta está el enlace «Quitar todos»
@@ -457,7 +459,7 @@ with sync_playwright() as p:
         wz_seguir(pg)
         chk('Coliseo' in fila(pg, '#exclbtn'), 'E5: al volver a abrir, el Coliseo sigue excluido', fila(pg, '#exclbtn'))
         chk(f[0] == '09:30 – 17:00' and f[1] == 'Desde las 09:30' and h1 == '19:30', 'E5: el día con límite muestra 17:00; los demás no tienen, y si se les pide una hora máxima se ofrece 19:30', (f, h1))
-        chk(pg.is_checked('#w_paseos') is False, 'E5: «Paseos a pie» arranca apagado cada vez (como «Compras»)')
+        chk(pg.is_checked('#w_paseos') is False, 'E5: «Paseos a pie» arranca apagado cada vez')
         wz_sub(pg, '#exclbtn', 'pick'); pg.wait_for_timeout(200); pg.click('#wzcats .mcat:has-text("Monumentos")'); pg.wait_for_timeout(200)
         chk(pg.evaluate("document.querySelector('#exclbox .mrow:has(input:checked) .mname')?.innerText") == 'Coliseo', 'E5: y el Coliseo sigue marcado en la lista')
         chk(not [e for e in errs if 'PAGEERR' in e], 'E5: sin errores de página', errs[:2])

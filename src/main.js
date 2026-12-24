@@ -36,6 +36,7 @@ import { buildIcs, saveIcs } from './lib/ics.js';
 import { B_CATS, B_STATUS, B_CURS, DISPLAY, SYM as CUR_SYM, NOTICE, catOf, isoOfSym, getDisplayCur, setDisplayCur, getRates, refreshRates, convert, lines as budgetLines, summarize, fmtMoney, fmtExact, fxNow, refOfK, expenseDay, upgradeBudget, unknownPrices, placesNeedingTicket, ticketCur } from './lib/budget.js';
 import { fmtLocal, tokenOf, TOKENS } from './data/monedas.js';
 import { buildPdf } from './lib/pdf.js';
+import { desgloseDia, totalDia, fmtTotal, fmtRenglon, resumenViaje } from './lib/caminata.js';
 import { HASH, cleanTripCore, publicCore, MAX_BACKUP, decodeLink, modelToText, modelToBlocks, fileSafe, parseBackup, missingParts, makeLink } from './lib/share.js';
 import { MAX_ZIP } from './lib/zip.js';
 import { initOffline, offlineSupported, offlineInfo, refreshOffline, resetOffline, clearViewed, onNetChange, mb } from './lib/offline.js';
@@ -182,6 +183,13 @@ const walkTag = it => `Paseo a pie ${isShortWalk(it) ? 'corto' : 'largo'}`;
 const rootOf = it => BY_ID[it.parent] || it;
 const isCont = it => !!(it.virtual && !it.first);                      // tramo que continúa una caminata (no cuenta como parada nueva)
 const nStops = order => order.filter(id => !isCont(BY_ID[id])).length;
+// v58.50 · Caminatas 1: el «A pie» de un día es traslados a pie + paseos a pie + 200 m por lugar visitado (la cuenta está en src/lib/caminata.js y solo lee
+// lo que devuelve simulate()). Una caminata propia todavía sin ruta real mide la línea recta por 1,3: es una estimación y el desglose lo dice.
+const walkRouted = it => { const w = rootOf(it), A = BY_ID[w.from], B = BY_ID[w.to]; return !!(A && B && routeInfo([A, B]).km != null); };
+const walkOf = sim => desgloseDia(sim, { rutaReal: walkRouted });
+const walkTxt = sim => fmtTotal(totalDia(walkOf(sim))).replace(' ', '\u00a0');   // «≈» no se separa de su número cuando el renglón se parte (resumen de días, lista del mapa)
+// la caminata de todo el viaje (todas las ciudades): total, promedio de los días con visitas y día más caminado
+const tripWalk = () => resumenViaje(PLANS.map(p => ({ d: p.d, fecha: (jour(p.d) || {}).date || p.d, total: p.order.length ? totalDia(walkOf(p.sim)) : 0, paradas: nStops(p.order) })));
 
 // Miniaturas de las listas: foto de Wikimedia si hay; si no, el ícono de la categoría; las caminatas llevan una silueta quieta
 const WALKER_STILL = `<svg class="walkerstill" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="27" cy="8" r="3.8" fill="currentColor" stroke="none"/><path d="M26 14 L23 27"/><path d="M26 16 L19 23 L17 29"/><path d="M26 16 L32 22 L37 20"/><path d="M23 27 L30 35 L30 43"/><path d="M23 27 L18 36 L11 40"/></svg>`;
@@ -401,7 +409,7 @@ function renderLegend() {
   if (UI.view !== 'all' || !S.assign.length) { $('#legend').innerHTML = ''; return; }   // (en "solo mapa" tampoco)
   const rows = mapPlans().filter(p => p.order.length).map(p =>
     `<button class="lrow" onclick="App.view(${p.d})"><span class="swatch" style="background:${dayColor(p.d)}"></span>
-     <span><b>${dlab(p.d)}</b> · ${fmtDay(tripDate(p.d))}<br><small>${nStops(p.order)} paradas · ${ic('footprints')} ${km(p.sim.walkKm)} · fin previsto ${fmt(p.sim.end)}</small></span></button>`).join('');
+     <span><b>${dlab(p.d)}</b> · ${fmtDay(tripDate(p.d))}<br><small>${nStops(p.order)} paradas · ${ic('footprints')} ${walkTxt(p.sim)} · fin previsto ${fmt(p.sim.end)}</small></span></button>`).join('');
   $('#legend').innerHTML = rows ? `<div class="legend">${rows}</div>` : '';
 }
 // ¿hay que tocar algo en el mapa? (el alojamiento, un lugar propio o el destino de un paseo): va el cartel, sin el botón «Solo mi viaje», que en ventanas medianas lo taparía
@@ -1559,9 +1567,11 @@ function stripKeep(root, sel, activeSel, key) {
 }
 function renderTimeline() {
   const el = $('#timeline'); if (!el) return;
+  if (UI.walkOpen != null && UI.walkOpen !== UI.view) UI.walkOpen = null;   // el desglose de «A pie» se cierra al salir de su día
   const d = typeof UI.view === 'number' ? UI.view : 0;
   const nPlaces = new Set(S.assign.filter(a => a.day < S.trip.days).map(a => a.id)).size;
-  el.innerHTML = `${nPlaces ? `<div class="tlhead"><h3>Tu itinerario</h3><span class="tlchip">${ic('map-pin', 14)} ${nPlaces} lugar${nPlaces === 1 ? '' : 'es'}</span><button class="tlshare" onclick="App.share()" aria-label="Compartir itinerario" title="Compartir itinerario">${ic('share-2', 18)}</button></div>` : ''}${cityFilterHtml()}
+  const tw = nPlaces ? tripWalk() : null;   // v58.50: los km del viaje, al lado de «N lugares»; al tocarlos se abre el resumen
+  el.innerHTML = `${nPlaces ? `<div class="tlhead"><div class="tlinfo"><h3>Tu itinerario</h3><span class="tlchip">${ic('map-pin', 14)} ${nPlaces} lugar${nPlaces === 1 ? '' : 'es'}</span>${tw.total > 0 ? `<button type="button" class="tlchip tlwalk" onclick="App.walkSummary()" aria-label="Caminata del viaje: ${fmtTotal(tw.total)}. Ver el resumen">${ic('footprints', 14)} ${fmtTotal(tw.total)}</button>` : ''}</div><button class="tlshare" onclick="App.share()" aria-label="Compartir itinerario" title="Compartir itinerario">${ic('share-2', 18)}</button></div>` : ''}${cityFilterHtml()}
     ${dayPickerHtml('trip')}
     ${UI.view === 'all' || UI.view === 'none' ? allDaysSummary() : dayTimeline(d)}`;
   flushThumbs();
@@ -1576,7 +1586,7 @@ function allDaysSummary() {
     <div class="grow">
       <div class="sumtop"><b class="sumttl"><span class="swatch" style="background:${dayColor(p.d)}"></span>${dlab(p.d)}</b><span class="sdate">· ${fmtDay(tripDate(p.d))}</span></div>
       <div class="route">${has ? p.order.filter(id => !isCont(BY_ID[id])).map(id => esc((BY_ID[id].virtual ? rootOf(BY_ID[id]) : BY_ID[id]).name)).join(' → ') : 'Día libre'}</div>
-      ${has ? `<div class="sumwalk">${ic('footprints')} ${km(p.sim.walkKm)}<span class="endpill">${ic('clock', 13)} Fin previsto ${fmt(p.sim.end)}</span></div>` : ''}
+      ${has ? `<div class="sumwalk">${ic('footprints')} ${walkTxt(p.sim)}<span class="endpill">${ic('clock', 13)} Fin previsto ${fmt(p.sim.end)}</span></div>` : ''}
       ${has && problemsOf(p.sim).length ? `<div class="sumwarn">${ic('triangle-alert', 13)} ${problemsOf(p.sim).length === 1 ? 'Una visita no entra' : problemsOf(p.sim).length + ' visitas no entran'} en su horario</div>` : ''}</div>
     <span class="chev">${ic('chevron-right', 18)}</span></div>`; }).join('');
 }
@@ -1642,6 +1652,13 @@ function dayCheck(d, p) {
   const head = pr.length ? `${pr.length === 1 ? 'Una visita no entra' : pr.length + ' visitas no entran'} en su horario` : 'Hay un lugar repetido en este día';
   return `<div class="daycheck" role="group" aria-label="${esc(head)}"><div class="dchead">${ic('triangle-alert')} <b>${head}</b></div>${rows}</div>`;
 }
+// v58.50 · Caminatas 1: de qué está hecho el «A pie» del día. Tres renglones que suman el total tal como se ven; los 200 m por lugar son un mínimo estimado
+// (un piso: en un museo grande se camina más) y lo que no sale de una ruta real lleva «(aprox.)».
+function walkBreakdown(w, open, noHotel) {
+  const row = (k, txt, v, aprox) => `<div class="wbrow" data-k="${k}"><span class="wbl">${txt}${aprox ? ' <i>(aprox.)</i>' : ''}</span><b>${fmtRenglon(v)}</b></div>`;
+  return `<div id="walkbd" class="walkbd"${open ? '' : ' hidden'}>${row('traslados', 'Traslados a pie', w.traslados, w.trasladosAprox)}${row('paseos', 'Paseos a pie', w.paseos, w.paseosAprox)}${row('visitas', 'Dentro de las visitas <span class="wbnw">(mínimo estimado)</span>', w.visitas)}
+    <p class="wbnote">Se cuentan 200 m por lugar. En museos grandes, parques y excursiones se camina más.</p>${noHotel ? '<p class="wbnote wbhotel">Sin alojamiento cargado: no cuenta la ida y la vuelta.</p>' : ''}</div>`;
+}
 function dayTimeline(d) {
   const p = PLANS[d], color = dayColor(d);
   if (!p || !p.order.length) return `${trFlags(d)}<div class="card empty">${dlabC(d)} libre. Tocá lugares en el mapa y elegí <b>${dlab(d)}</b>.</div>`;
@@ -1654,7 +1671,8 @@ function dayTimeline(d) {
   h += trFlags(d);
   if (r.overTransfer > 0) h += `<div class="flag warn">${ic('triangle-alert')} Con este recorrido terminás a las ${fmt(r.end)}, después de las ${fmt(Math.max(0, r.endMax))} (3 h antes de tu traslado). Pasá alguna visita a otro día.</div>`;
   h += dayCheck(d, p);
-  h += `<div class="statcard"><div class="sctitle">${esc(dayTitle(d))}</div><div class="scgrid"><div>${ic('footprints', 20)}<b>${km(r.walkKm)}</b><small>A pie</small></div><div>${ic('tram-front', 20)}<b>${r.transitLegs} ${r.transitLegs === 1 ? 'tramo' : 'tramos'}</b><small>Transporte</small></div><div>${ic('clock', 20)}<b>${fmt(r.end)}</b><small>Fin previsto</small></div></div><button class="btn line block seemapbtn" onclick="App.dayMap(${d})">${ic('map', 18)} Ver en el mapa</button></div>`;
+  const w = walkOf(r), wOpen = UI.walkOpen === d;
+  h += `<div class="statcard"><div class="sctitle">${esc(dayTitle(d))}</div><div class="scgrid"><button type="button" class="scwalk" aria-expanded="${wOpen}" aria-controls="walkbd" onclick="App.walkToggle(${d})">${ic('footprints', 20)}<b>${fmtTotal(totalDia(w))}</b><small>A pie ${ic('chevron-down', 13)}</small></button><div>${ic('tram-front', 20)}<b>${r.transitLegs} ${r.transitLegs === 1 ? 'tramo' : 'tramos'}</b><small>Transporte</small></div><div>${ic('clock', 20)}<b>${fmt(r.end)}</b><small>Fin previsto</small></div></div>${walkBreakdown(w, wOpen, !hotel)}<button class="btn line block seemapbtn" onclick="App.dayMap(${d})">${ic('map', 18)} Ver en el mapa</button></div>`;
   if (earlyDays([d], prof().pace).length && earlyCands(d).some(c => !c.over.length && c.it.cat !== 'restaurante' && c.it.cat !== 'tienda')) h += `<div class="flag free early">${ic('clock')} Terminás temprano (a las ${fmt(r.end)}). <button class="link sm" onclick="App.early(${d})">Añadir actividades</button></div>`;
   if (r.dayFrom != null) h += `<div class="flag free">${ic('clock')} Elegiste empezar a las ${fmt(r.dayFrom)}. <button class="link sm" onclick="App.clearStart(${d})">Quitar</button></div>`;
   if (r.limitMax != null) {
@@ -2532,9 +2550,11 @@ function openCityMenu() {
 // Imprescindibles: lo que se marca entra sí o sí en el viaje. Lugares a excluir: no se agregan solos (lo que ya armaste a mano o tiene entrada no se toca).
 // Un lugar no puede estar en las dos listas.
 let WZ = { step: 0, sub: null, must: new Set(), excl: new Set(), exc: new Set(), days: {}, gen: defaultHours(), saved: null, city: null };
-const MUST_CATS = ['monumento', 'museo', 'parque', 'tienda'];   // sin restaurantes ni caminatas: no se arman solos
+// v58.50: las tiendas salieron de «Planificación inteligente» (decisión de Franco del 23/12/2026): no se ofrecen como imprescindibles ni como «Compras»
+// y el armado nunca las agrega. Siguen en el mapa y en «Añadir actividades», para sumarlas a mano.
+const MUST_CATS = ['monumento', 'museo', 'parque'];             // sin restaurantes, tiendas ni caminatas: no se arman solos
 const EXCL_CATS = [...MUST_CATS, 'paseo'];                      // los paseos a pie sí se pueden excluir (se arman solos si se piden)
-const AUTO_CATS = ['monumento', 'museo', 'parque', 'tienda'];   // lo que arma el automático (los paseos y las compras, solo si se piden; los restaurantes no)
+const AUTO_CATS = ['monumento', 'museo', 'parque'];             // lo que arma el automático (los paseos, solo si se piden; los restaurantes y las tiendas, nunca)
 const LIM_CATS = ['monumento', 'museo', 'parque'];              // los máximos por día que se ajustan en «Límites de visitas por día»
 const tripCities = () => [...new Set(S.trip.legs.map(l => l.city))];
 const PICKS_UI = {
@@ -2566,13 +2586,13 @@ function capShown() {
 // El modelo con el que abre el asistente: lo que quedó guardado con el viaje (imprescindibles, excluidos, excursiones, tope, horarios) y lo de siempre para el resto
 function wzInit() {
   const cs = tripCities(), ap = S.autoPrefs || {}, enViaje = id => BY_ID[id] && cs.includes(BY_ID[id].city);
-  const must0 = new Set((ap.must || []).filter(id => enViaje(id) && BY_ID[id].cat !== 'restaurante' && BY_ID[id].cat !== 'paseo'));
+  const must0 = new Set((ap.must || []).filter(id => enViaje(id) && !['restaurante', 'paseo', 'tienda'].includes(BY_ID[id].cat)));   // v58.50: una tienda guardada como imprescindible con una versión anterior ya no cuenta
   const excl0 = new Set((ap.exclude || []).filter(id => enViaje(id) && EXCL_CATS.includes(BY_ID[id].cat) && !must0.has(id)));
   const saved = cleanHours(ap.hours), cap = capShown();
   WZ = { step: 1, sub: null, city: S.trip.city, must: must0, excl: excl0,
     exc: new Set((ap.excursions || []).filter(id => enViaje(id) && BY_ID[id].cat === 'excursion')),
     free: !!ap.freeFirst, outside: !!(ap.freeFirst && ap.outsideFree), strict: !!ap.strict,
-    shops: false, walks: false, walkN: 1, shopN: 1, per: null, perBase: '',
+    walks: false, walkN: 1, per: null, perBase: '',
     capTotal: cap === '' ? null : cap,   // el total del grupo, como se guarda; en pantalla se ve y se carga por persona
     saved, gen: saved ? { ...saved.gen } : defaultHours(), days: {}, movOpen: false, top: 0, backTab: null };
   wzDays();
@@ -2583,7 +2603,7 @@ function wzPerDefaults() {
   if (WZ.per && WZ.perBase === sig) return;
   WZ.perBase = sig;
   WZ.per = Object.fromEntries(LIM_CATS.map(c => [c, base[c]]));
-  WZ.walkN = Math.max(1, base.paseo || 0); WZ.shopN = Math.max(1, base.tienda || 0);
+  WZ.walkN = Math.max(1, base.paseo || 0);
 }
 // Los días del asistente, armados desde el viaje como está ahora. Lo que la persona ya tocó en un día (si se planifica, su horario, completar o replanificar)
 // se conserva por la clave del día (tramo:día): sigue en su lugar después de cambiar las fechas o de cargar un traslado.
@@ -2823,7 +2843,6 @@ function wzStep3() {
     <h4 class="wzh3">Actividades</h4>
     <div class="wzgroup"><label class="wzline${hasWalks ? '' : ' off'}"><i class="wzic">${CATS.paseo.icon}</i><span class="wzrowt"><b>Paseos a pie</b>${hasWalks ? '' : '<small>Todavía no hay paseos a pie cargados para esta ciudad.</small>'}</span>${wzSwitch('w_paseos', WZ.walks && hasWalks, "App.wzToggle('walks',this.checked)", !hasWalks)}</label>
       <div id="wzwalkn">${hasWalks ? wzWalkBox() : ''}</div>
-      <label class="wzline"><i class="wzic">${CATS.tienda.icon}</i><span class="wzrowt"><b>Compras</b></span>${wzSwitch('w_shops', WZ.shops, "App.wzToggle('shops',this.checked)")}</label>
       ${exc.length ? wzRow('excbtn', 'map-pin', 'Excursiones de día completo', wzNames(WZ.exc) || 'Ninguna', "App.wzSub('exc')", true) : ''}</div>
     <p class="wzhint">${ic('utensils', 14)} Los restaurantes no se agregan solos: sumalos vos a cada día desde Explorar.</p>
     <h4 class="wzh3">Entradas y límites</h4>
@@ -3115,10 +3134,8 @@ async function buildWizard(chosen) {
   const noQuiero = [...WZ.excl].filter(id => BY_ID[id] && !S.tickets.some(t => t.placeId === id));   // «Excluir del itinerario» (un lugar con entrada comprada no se toca)
   const exclude = [...new Set([...kept.map(a => rootOf(BY_ID[a.id] || { id: a.id }).id),
     ...S.tickets.filter(t => !chosen.has(dIdx(t.date, t.placeId))).map(t => t.placeId), ...noQuiero])];
-  // compras y tiendas: solo si se pidieron
-  const shops = !!WZ.shops;
   const walks = !!WZ.walks && wzHasWalks();   // paseos a pie: solo si se pidieron
-  const perDay = { ...Object.fromEntries(AUTO_CATS.map(k => [k, k === 'tienda' ? (shops ? WZ.shopN : 0) : WZ.per[k]])), paseo: walks ? WZ.walkN : 0 };   // compras: sin número en pantalla, 1 por día
+  const perDay = { ...Object.fromEntries(AUTO_CATS.map(k => [k, WZ.per[k]])), tienda: 0, paseo: walks ? WZ.walkN : 0 };   // v58.50: tiendas siempre en 0 (el mismo dato que antes recibía el armado con «Compras» apagado)
   const excursions = wzExcByCity().flatMap(x => x[1]).filter(e => WZ.exc.has(e.id)).map(e => e.id);
   const pace = prof().pace || 'normal';   // v58.49: el ritmo se elige una sola vez, en el paso 1 (es el de las preferencias de la ciudad que se está mirando)
   const must = [...WZ.must].filter(id => BY_ID[id]);
@@ -3145,7 +3162,7 @@ async function buildWizard(chosen) {
       if (!ks.length) continue;
       // la ciudad que se está mirando usa lo elegido en el formulario; las demás, sus propias preferencias
       const pf = perDayFrom(profileFor(S, l.city).interests);
-      const pd = l.city === cur ? perDay : perDayOther(pf, { walks, shops });   // un 0 en paseos se respeta en cada ciudad
+      const pd = l.city === cur ? perDay : perDayOther(pf, { walks });   // un 0 en paseos se respeta en cada ciudad; tiendas, siempre 0
       ks.forEach(k => { capOf[k] = pd; });
       const slots = ks.map(k => { const w = windowOf(k), uu = untilUser(k), tu = isFinite(w.until) ? w.until : undefined; return { from: fromOf[k], until: uu == null ? tu : tu == null ? uu : Math.min(tu, uu), keep: fillDays.has(k) ? kept.filter(a => a.day === k).map(a => a.id) : [] }; });
       const legMs = Math.max(1500, Math.round((window.__WZ_MS || budgetMs) * ks.length / totalDays));
@@ -3202,7 +3219,7 @@ async function buildWizard(chosen) {
     for (const k of [...chosen].sort((a, b) => a - b)) {
       const cnt = {};
       for (const a of [...plan.assign.filter(a => a.day === k), ...kept.filter(a => a.day === k && fillDays.has(k))]) {
-        const c = BY_ID[a.id] && BY_ID[a.id].cat; if (c) cnt[c] = (cnt[c] || 0) + 1;
+        const c = BY_ID[a.id] && BY_ID[a.id].cat; if (c && c !== 'tienda') cnt[c] = (cnt[c] || 0) + 1;   // v58.50: las tiendas ya no tienen máximo (solo se suman a mano): no dan aviso
       }
       for (const [c, n] of Object.entries(cnt)) if (capOf[k] && capOf[k][c] != null && n > capOf[k][c]) ctx.over.push({ k, c, n, max: capOf[k][c] });
     }
@@ -4033,7 +4050,25 @@ window.App = {
   dayGo(v) { closeModal(true); App.view(v); },   // (no se llama pickDay: ese nombre ya lo usa Entradas para elegir el día de una reserva)
   view(v) {
     if (typeof v === 'number' && jCity(v) !== S.trip.city) { switchCity(jCity(v)); if (UI.cityFilter) UI.cityFilter = jCity(v); }   // un día de otra ciudad: el mapa va a esa ciudad
-    UI.view = v; if (typeof v === 'number') UI.ticketDay = v; refresh({ fit: true });
+    UI.view = v; UI.walkOpen = null; if (typeof v === 'number') UI.ticketDay = v; refresh({ fit: true });
+  },
+  // v58.50: el resumen de la caminata del viaje (se abre desde la etiqueta de km de «Tu itinerario»)
+  walkSummary() {
+    const t = tripWalk(); if (!t.dias) return;
+    // el día más caminado puede ser un día de cambio de ciudad (dos jornadas, una fecha): se nombran las ciudades de las jornadas con visitas, porque el total es de todas
+    const mx = t.max, donde = mx ? dlab(mx.d) + (isMulti() ? ' · ' + listTxt([...new Set(mx.ds.map(d => cityName(jCity(d))))]) : '') : '';
+    const row = (k, lab, val, sub) => `<div class="wsrow" data-k="${k}"><span class="wsl">${lab}${sub ? `<small>${sub}</small>` : ''}</span><b>${val}</b></div>`;
+    openModal(`<h2>${ic('footprints', 20)} Caminata del viaje</h2>
+      <div class="wsum">${row('total', 'Total del viaje', fmtTotal(t.total))}${row('promedio', 'Promedio por día', fmtTotal(t.promedio), `${t.dias} ${t.dias === 1 ? 'día' : 'días'} con visitas`)}${mx ? row('max', 'Día más caminado', fmtTotal(mx.total), `${esc(donde)} · ${fmtDay(tripDate(mx.d))}`) : ''}</div>
+      <p class="small wsnote">Incluye traslados a pie, paseos y un mínimo estimado de 200 m por lugar visitado. En museos grandes, parques y excursiones se camina más.</p>
+      ${mx ? `<button class="btn block wsgo" onclick="App.close();App.view(${mx.d})">Ver el ${dlab(mx.d)}</button>` : ''}`, 'pop');
+  },
+  // v58.50: abre o cierra el desglose de «A pie» del día, sin volver a dibujar el itinerario
+  walkToggle(d) {
+    UI.walkOpen = UI.walkOpen === d ? null : d;
+    const bd = $('#walkbd'), bt = $('.statcard .scwalk'), on = UI.walkOpen === d;
+    if (bd) bd.hidden = !on;
+    if (bt) bt.setAttribute('aria-expanded', String(on));
   },
   cityMenu: openCityMenu,
   cityFilter(c) {
@@ -4355,7 +4390,6 @@ window.App = {
   // paso 3: interruptores y contadores
   wzToggle(f, on) {
     if (f === 'walks') { WZ.walks = !!on; const b = $('#wzwalkn'); if (b) b.innerHTML = wzWalkBox(); }
-    else if (f === 'shops') WZ.shops = !!on;
   },
   wzStepN(f, d) {
     const box = document.querySelector(`.wzstepper[data-f="${f}"]`); if (!box) return;

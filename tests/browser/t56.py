@@ -371,7 +371,11 @@ with sync_playwright() as p:
             m = pg.evaluate("""() => { const r = s => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : null; }, cs = s => getComputedStyle(document.querySelector(s));
               const a = r('#timeline .tlhead'), d = r('#timeline .dpick'); return { total: Math.round((d.bottom + parseFloat(cs('#timeline .dpick').marginBottom) - (a.top - parseFloat(cs('#timeline .tlhead').marginTop))) * 10) / 10,
               dpb: Math.round(r('#timeline .dpb').height), dpc: Math.round(r('#timeline .dpc').height), chip: Math.round(r('#timeline .cfchip').height), share: Math.round(r('#timeline .tlshare').height) }; }""")
-            chk(135 <= m['total'] <= 162, f'{tag}: el bloque de título, fichas y días mide {m["total"]} px (antes 180): entre 135 y 162', m)
+            # v58.50 (Caminatas 1): en el celular la cabecera suma un renglón, el de la etiqueta con los km del viaje, que no entra al lado de «N lugares»
+            # (decisión de Franco del 23/12/2026: «si no entra en un celular angosto, baja a un segundo renglón»). El bloque pasa de 157 a 185 px en el celular;
+            # en pantalla ancha la etiqueta entra en el renglón del título y el bloque sigue midiendo lo mismo. El tope del celular sube de 162 a 190 por ese renglón.
+            tope = 190 if mobile else 162
+            chk(135 <= m['total'] <= tope, f'{tag}: el bloque de título, fichas y días mide {m["total"]} px: entre 135 y {tope}' + (' (con el renglón de los km del viaje)' if mobile else ' (antes 180)'), m)
             chk(m['dpb'] >= 44 and m['dpc'] >= 44, f'{tag}: ‹ › y el botón del día siguen en 44 px', m)
             chk(m['chip'] >= 30, f'{tag}: las fichas de ciudad siguen siendo tocables (30 px o más)', m)
             chk(pg.evaluate("document.querySelectorAll('#timeline .cfchip').length") == 2, f'{tag}: (control) las dos fichas de ciudad, Madrid y Barcelona')

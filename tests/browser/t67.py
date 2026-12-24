@@ -13,6 +13,13 @@ def FAIL(m): print('FALLA', m)
 def chk(c, m, x=None): (OK if c else FAIL)(m + ('' if c or x is None else '  >>> ' + str(x)[:420]))
 def S(pg): return json.loads(pg.evaluate("localStorage.getItem('viajes-v4')"))
 GRABADO = json.load(open('/tmp/h8/assets/wz_parity.json'))
+# v58.50: las tiendas salen del planificador inteligente (decisión de Franco del 23/12/2026). El caso «actividades» se grabó con «Compras» prendido
+# (1 tienda por día); el asistente ya no tiene ese interruptor, así que lo esperado para ese caso pasa a ser 0 tiendas por día. Es lo único que se ajusta
+# de lo grabado: lo demás del caso (paseos 2, límites, horarios…) se sigue comparando dato por dato, y en los otros 13 casos las tiendas ya iban en 0.
+for _a in GRABADO['actividades']['args']:
+    assert _a['perDay']['tienda'] == 1, 'lo grabado para «actividades» tenía 1 tienda por día'
+    _a['perDay']['tienda'] = 0
+assert all(a['perDay']['tienda'] == 0 for c in GRABADO.values() for a in c['args']), 'ningún caso espera tiendas en el armado'
 
 
 def dif(a, b, ruta=''):
@@ -42,7 +49,6 @@ def manejar(pg, ops):
         wz_dia(pg, k, on=d.get('on'), modo=d.get('mode'), sumar=d.get('from') if completa else None, desde=None if completa else d.get('from'), maxima=d.get('hard'))
     wz_seguir(pg)
     if 'per' in ops or 'strict' in ops: wz_limites(pg, ops.get('per'), ops.get('strict'))
-    if ops.get('shops'): pg.check('#w_shops')
     if ops.get('walks'):
         assert not pg.is_disabled('#w_paseos'), 'esta ciudad no tiene paseos'
         pg.check('#w_paseos'); pg.wait_for_timeout(100); wz_contador(pg, 'paseo', ops['walks'])

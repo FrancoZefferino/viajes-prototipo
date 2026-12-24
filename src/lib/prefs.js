@@ -10,7 +10,7 @@ import { ic } from './icons.js';
 // =====================================================================
 
 // v58.2: se piden 4 intereses, cada uno en una escala de 0 a 5 (0 = nada, 5 = me encantaría). Gastronomía y Compras se sacaron de acá:
-// los restaurantes no se arman solos y las compras se piden más abajo, en «Crear mi itinerario».
+// los restaurantes no se arman solos y las compras se pedían más abajo, en «Crear mi itinerario» (hasta la v58.49; desde la v58.50 las tiendas solo se suman a mano).
 export const INTEREST_CATS = ['monumento', 'museo', 'paseo', 'parque'];
 export const INTEREST_LABEL = {
   monumento: 'Monumentos históricos', museo: 'Museos', paseo: 'Paseos a pie', parque: 'Parques y jardines',
@@ -85,7 +85,8 @@ export function perDayFrom(interests) {
 }
 
 // Máximos por día de una ciudad que no se está mirando en el formulario (viajes de varias ciudades): salen de sus propios gustos.
-// Un 0 en paseos se respeta; los paseos y las compras solo entran si se pidieron en «Crear mi itinerario».
+// Un 0 en paseos se respeta; los paseos solo entran si se pidieron en «Planificación inteligente». Desde la v58.50 las tiendas no se piden
+// (solo se suman a mano): `shops` queda sin uso y siempre vale false.
 export function perDayOther(pf, { walks = false, shops = false } = {}) {
   return { monumento: pf.monumento, museo: pf.museo, parque: pf.parque, tienda: shops ? pf.tienda : 0, paseo: walks ? pf.paseo || 0 : 0 };
 }

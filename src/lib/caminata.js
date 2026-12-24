@@ -1,0 +1,49 @@
+// v58.50 · Caminatas 1: cuánto se camina en un día y de qué está hecho ese número.
+// Lee el resultado de simulate() (src/lib/optimizer.js) y no cambia nada del armado: es solo cómo se muestra.
+//   traslados → los tramos a pie entre lugares, con la ida desde el alojamiento y la vuelta
+//   paseos    → los km de los paseos a pie del día (enteros, invertidos o partidos en tramos: cada tramo trae su parte)
+//   visitas   → 200 m por lugar visitado. Es un mínimo estimado (decisión de Franco del 23/12/2026): un piso, no una medición
+export const VISITA_KM = 0.2;
+export const CATS_VISITA = ['monumento', 'museo', 'parque', 'excursion'];   // las tiendas, los restaurantes y los paseos a pie no suman
+
+// rutaReal(it): ¿los km de esta caminata propia salen de una ruta real? (los de un paseo del catálogo siempre salen de su recorrido)
+export function desgloseDia(sim, { rutaReal = () => true } = {}) {
+  const pasos = (sim && sim.steps) || [];
+  const aPie = [...pasos.map(s => s.leg), sim && sim.back].filter(l => l && l.mode === 'walk');
+  const paseos = pasos.filter(s => s.it && s.it.cat === 'paseo');
+  const nVisitas = pasos.filter(s => s.it && CATS_VISITA.includes(s.it.cat)).length;   // «solo por fuera» también cuenta
+  return {
+    traslados: aPie.reduce((s, l) => s + (l.km || 0), 0),
+    paseos: paseos.reduce((s, p) => s + (p.it.km || 0), 0),
+    visitas: nVisitas * VISITA_KM,
+    nVisitas,
+    trasladosAprox: aPie.some(l => !l.real),                              // un tramo sin ruta real es la línea recta por 1,3
+    paseosAprox: paseos.some(p => !!p.it.custom && !rutaReal(p.it)),
+  };
+}
+
+// Un renglón se ve de a 10 m bajo 1 km y de a 100 m desde 1 km. Se cuenta en enteros de 10 m para que la suma cierre sin errores de coma flotante.
+const de10m = km => { const k = (km || 0) + 1e-9, u = Math.round(k * 100); return u < 100 ? u : Math.round(k * 10) * 10; };
+export const visto = km => de10m(km) / 100;
+export function fmtRenglon(km) { const u = de10m(km); return u < 100 ? u * 10 + ' m' : (u / 100).toFixed(1).replace('.', ',') + ' km'; }
+
+// El total del día es la suma de los tres renglones tal como se ven, a un decimal (el medio va para arriba).
+export const totalDia = d => Math.round((de10m(d.traslados) + de10m(d.paseos) + de10m(d.visitas)) / 10) / 10;
+export const fmtTotal = km => '≈ ' + (km || 0).toFixed(1).replace('.', ',') + ' km';   // «≈»: incluye una estimación
+
+// Resumen del viaje. dias: una entrada por jornada → { d, fecha, total, paradas } (total = totalDia de esa jornada).
+// Dos jornadas con la misma fecha (el día que se cambia de ciudad) son un solo día para quien viaja.
+// El promedio se hace con los días que tienen al menos una parada; el día más caminado abre en su primera jornada con paradas (nunca en una libre).
+export function resumenViaje(dias) {
+  const porFecha = new Map();
+  for (const j of dias || []) {
+    const g = porFecha.get(j.fecha) || { ds: [], u: 0, paradas: 0 };   // u: décimas de km, en enteros · ds: las jornadas de esa fecha que tienen paradas
+    g.u += Math.round((j.total || 0) * 10); g.paradas += j.paradas || 0;
+    if (j.paradas > 0) g.ds.push(j.d);
+    porFecha.set(j.fecha, g);
+  }
+  const todos = [...porFecha.values()], con = todos.filter(g => g.paradas > 0);
+  const u = todos.reduce((s, g) => s + g.u, 0);
+  const top = con.reduce((m, g) => (m && m.u >= g.u ? m : g), null);   // ante un empate queda el primero
+  return { total: u / 10, dias: con.length, promedio: con.length ? Math.round(u / con.length) / 10 : 0, max: top ? { d: top.ds[0], total: top.u / 10, ds: top.ds } : null };   // d: la primera jornada con paradas de ese día (nunca una libre)
+}

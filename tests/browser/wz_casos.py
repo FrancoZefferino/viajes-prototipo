@@ -4,7 +4,7 @@
 #
 # ops:
 #   per      máximos por día {monumento, museo, parque}      strict   límites estrictos (True) o flexibles (False)
-#   shops    incluir compras                                 walks    incluir paseos a pie, con ese máximo por día
+#   walks    incluir paseos a pie, con ese máximo por día    (hasta la v58.49 había también «shops», incluir compras: ver el caso «actividades»)
 #   free     solo visitas gratuitas                          outside  respuesta al cartel de visitas exteriores
 #   cap      tope diario POR PERSONA (en la moneda que se muestra)
 #   gen      horario general {from, hard}: «Empezar a las» y, si hay «Hora máxima», su hora
@@ -29,7 +29,9 @@ ROMA_PROPIAS = {'fitness': 6, 'priority': 'equilibrado', 'pace': 'normal', 'inte
 CASOS = [
     dict(n='base', setup=dict(**MADRID, extra=PD), ops={}),
     dict(n='limites', setup=dict(**MADRID, extra=PD), ops=dict(per={'monumento': 3, 'museo': 1, 'parque': 0}, strict=True)),
-    dict(n='actividades', setup=dict(**MADRID, extra=PD), ops=dict(shops=True, walks=2)),
+    # v58.50: las tiendas salen del planificador inteligente (decisión de Franco del 23/12/2026): este caso se grabó con «Compras» prendido;
+    # el interruptor ya no existe, así que ahora solo prende los paseos (t67 espera 0 tiendas por día en lugar de la 1 que se había grabado).
+    dict(n='actividades', setup=dict(**MADRID, extra=PD), ops=dict(walks=2)),
     dict(n='gratis', setup=dict(**MADRID, extra=PD), ops=dict(free=True, outside=False)),
     dict(n='gratis_exteriores', setup=dict(**MADRID, extra=PD), ops=dict(free=True, outside=True)),
     dict(n='tope', setup=dict(**MADRID, extra={**PD, 'budget': {'amount': None, 'cur': 'USD', 'people': 2, 'items': []}}), ajustes=EUR, ops=dict(cap=30)),
