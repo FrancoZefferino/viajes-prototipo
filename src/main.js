@@ -2553,6 +2553,8 @@ const listTxt = l => (l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l[l.len
 function openWizard() {
   if (noTrip()) { planTrip(true); return; }   // primero destino y fechas; al terminar sigue «Planificación inteligente»
   if (!stateCities(S).every(isLoaded)) { reloadCities().then(ok => { if (ok) openWizard(); }); return; }   // v58.8: sin los lugares de la ciudad no se puede planificar (se vaciaría el itinerario)
+  UI.resumeWz = null;   // se abre de nuevo: ya no hay un asistente anterior al que volver
+  if (UI.pickHotel) { UI.pickHotel = false; renderBanner(); backFromMap(); }   // ni un «Señalar en el mapa» pendiente de ese asistente
   wzInit();
   wzStep(1);
 }
@@ -2634,7 +2636,8 @@ const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
 function wzRender(keep) {
   const m = $('#modal'), b0 = keep ? m.querySelector('.wzbody') : null, top = b0 ? b0.scrollTop : 0, s = WZ.sub;
   const a = keep ? document.activeElement : null;   // al redibujar la misma pantalla se conserva dónde estaba el foco (teclado y lectores de pantalla)
-  const foco = !a || !m.contains(a) ? '' : a.id ? '#' + a.id : a.dataset.m ? `.${a.parentNode.classList.contains('wmode') ? 'wmode' : 'wend'} [data-m="${a.dataset.m}"]` : '';
+  const foco = !a || !m.contains(a) ? '' : a.id ? '#' + a.id : a.dataset.m ? `.${a.parentNode.classList.contains('wmode') ? 'wmode' : 'wend'} [data-m="${a.dataset.m}"]`
+    : a.classList.contains('pftab') ? '.pftab.on' : a.type === 'radio' && a.name ? `input[name="${a.name}"][value="${a.value}"]` : '';
   const v = s ? WZ_SUBS[s.name](s) : WZ_STEPS[WZ.step]();
   openModal(`<div class="wz" data-step="${WZ.step}"${s ? ` data-sub="${s.name}"` : ''}>
     <header class="wzhead"><button type="button" class="wzback" onclick="App.wzBack()" aria-label="Volver">${ic('arrow-left', 22)}</button>
@@ -2697,7 +2700,7 @@ function wzSavePrefs() {
   const ahora = prof().interests;
   for (const c of ['monumento', 'museo', 'parque']) if ((antes[c] > 0) !== (ahora[c] > 0)) S.filters[c] = ahora[c] > 0;
   if (!save()) return false;
-  refresh();
+  wzRefresh();
   return true;
 }
 
@@ -2731,7 +2734,7 @@ function wzDaysHtml() {
     const sub = multi || d.n ? [dlab(d.k), multi ? esc(cityName(d.city)) : '', !d.n ? '' : !d.mine ? `${v} sugerida${d.n > 1 ? 's' : ''}` : d.mine === d.n ? `${v} seleccionada${d.n > 1 ? 's' : ''}` : v].filter(Boolean).join(' · ') : '';
     return `<div class="wday${d.on ? ' on' : ''}${d.n ? ' has' : ''}" data-k="${d.k}"><div class="wdline">
       <label class="wdchk"><input type="checkbox" class="w_day" value="${d.k}" ${d.on ? 'checked' : ''} ${d.skipped ? 'disabled' : ''} onchange="App.wzDayOn(${d.k},this.checked)" aria-label="Planificar el ${dlab(d.k)}"></label>
-      <button type="button" class="wdrow" onclick="App.wzSub('day',${d.k})"><span class="wdmain"><b>${wzDayName(d.k)}</b>${sub ? `<small>${sub}</small>` : ''}</span>${wzTimeHtml(d)}${ic('chevron-right', 18)}</button></div>${wdTrf(d)}</div>`;
+      <button type="button" class="wdrow" onclick="App.wzSub('day',${d.k})"><span class="wdtop"><b>${wzDayName(d.k)}</b>${wzTimeHtml(d)}${ic('chevron-right', 18)}</span>${sub ? `<small>${sub}</small>` : ''}</button></div>${wdTrf(d)}</div>`;
   }).join('');
 }
 // Aviso debajo de los días: qué se arma, qué queda como está y qué se reemplaza. De paso, deja al día los botones de abajo.
@@ -2898,8 +2901,10 @@ function wzSubHotel(s) {
 // Imprescindibles y lugares a excluir: buscador, categorías y una lista con foto y casilla
 const wzPickAll = s => cityItems(s.city).filter(it => PICKS_UI[s.kind].cats.includes(it.cat));
 const wzPickCount = n => (n ? `${n} seleccionado${n > 1 ? 's' : ''}` : 'Ninguno seleccionado');
+// lo que está a la vista: la ciudad elegida, el tipo de lugar elegido (o todos) y lo que coincide con la búsqueda
+const wzPickVis = s => wzPickAll(s).filter(it => (s.cat === 'all' || it.cat === s.cat) && (!s.q.trim() || coincide(s.q, it.name)));
 function wzPickRows(s) {
-  const all = wzPickAll(s), vis = all.filter(it => (s.cat === 'all' || it.cat === s.cat) && (!s.q.trim() || coincide(s.q, it.name)));
+  const vis = wzPickVis(s);
   // lo que ya estaba elegido al abrir va primero (se ve sin buscarlo); el orden no cambia mientras se marca, para que las filas no salten bajo el dedo
   const list = [...vis.filter(it => s.first.has(it.id)), ...vis.filter(it => !s.first.has(it.id))];
   return list.length ? `<div class="mlist">${list.map(it => `<label class="mrow${s.set.has(it.id) ? ' on' : ''}">${thumbTile(it)}<span class="mname">${esc(it.name)}</span><input type="checkbox" value="${it.id}" ${s.set.has(it.id) ? 'checked' : ''} onchange="App.wzPick('${it.id}',this.checked)"></label>`).join('')}</div>`
@@ -2912,26 +2917,40 @@ function wzPickCats(s) {
   const tab = (c, txt) => `<button type="button" class="mcat${s.cat === c ? ' active' : ''}" data-c="${c}" onclick="App.wzPickCat('${c}')">${txt}${n(c) ? ` <b>${n(c)}</b>` : ''}</button>`;
   return tab('all', 'Todos') + cats.map(c => tab(c, `${CATS[c].icon} ${CATS[c].plural}`)).join('');
 }
+// Varias ciudades: cada pestaña dice cuántos lugares tiene elegidos (lo de otra ciudad no está a la vista, pero se sabe que está)
+function wzPickCities(s) {
+  const n = c => [...s.set].filter(id => BY_ID[id] && BY_ID[id].city === c).length;
+  return tripCities().map(c => `<button type="button" class="mcat${s.city === c ? ' active' : ''}" onclick="App.wzPickCity('${c}')">${esc(cityName(c))}${n(c) ? ` <b>${n(c)}</b>` : ''}</button>`).join('');
+}
+// Deja al día las pestañas (tipos de lugar y ciudades) y la cuenta
+function wzPickTabs() {
+  const s = WZ.sub, cats = $('#wzcats'), cs = $('#wzcities');
+  if (cats) cats.innerHTML = wzPickCats(s);
+  if (cs) cs.innerHTML = wzPickCities(s);
+  wzPickMark();
+}
 // Las fotos que faltan se piden después de dibujar; cuando llegan, se repinta la lista (si la subpantalla sigue abierta)
 function wzPickPaint() {
   const s = WZ.sub, box = $('#' + s.kind + 'box'); if (!box) return;
   const l0 = box.querySelector('.mlist'), top = l0 ? l0.scrollTop : 0;
   box.innerHTML = wzPickRows(s);
   const l = box.querySelector('.mlist'); if (l) l.scrollTop = top;
-  const cats = $('#wzcats'); if (cats) cats.innerHTML = wzPickCats(s);
-  wzPickMark();
+  wzPickTabs();
   const need = THNEED; THNEED = [];
   if (need.length) loadThumbs(need).then(changed => { if (changed && wzSubIs('pick') && WZ.sub === s) wzPickPaint(); });
 }
+// La cuenta es de toda la selección; «Marcar todos» y «Quitar todos» actúan sobre lo que está a la vista (lo de otra ciudad o de otro tipo de lugar no se toca).
+// «Marcar todos» se ofrece dentro de un tipo de lugar o de una búsqueda: nunca marca la ciudad entera de un toque.
 function wzPickMark() {
   const s = WZ.sub, c = $('#wzcount'); if (!c) return;
-  c.innerHTML = `<span>${wzPickCount(s.set.size)}</span>${s.set.size ? '<button type="button" class="link sm" id="wzclear" onclick="App.wzPickClear()">Quitar todos</button>' : ''}`;
+  const vis = wzPickVis(s), n = vis.filter(it => s.set.has(it.id)).length, all = (s.cat !== 'all' || !!s.q.trim()) && n < vis.length;
+  c.innerHTML = `<span>${wzPickCount(s.set.size)}</span><span class="wzcountb">${all ? '<button type="button" class="link sm" id="wzall" onclick="App.wzPickMany(true)">Marcar todos</button>' : ''}${n ? '<button type="button" class="link sm" id="wzclear" onclick="App.wzPickMany(false)">Quitar todos</button>' : ''}</span>`;
   c.classList.toggle('has', s.set.size > 0);
 }
 function wzSubPick(s) {
   const P = PICKS_UI[s.kind], cs = tripCities();
   return { body: `${wzHead(P.title, P.sub, P.icon)}
-    ${cs.length > 1 ? `<div class="mcats mcities">${cs.map(c => `<button type="button" class="mcat${s.city === c ? ' active' : ''}" onclick="App.wzPickCity('${c}')">${esc(cityName(c))}</button>`).join('')}</div>` : ''}
+    ${cs.length > 1 ? `<div class="mcats mcities" id="wzcities">${wzPickCities(s)}</div>` : ''}
     <label class="wzsearch">${ic('search', 18)}<input id="wzq" type="search" placeholder="Buscar en ${esc(cityName(s.city))}" value="${esc(s.q)}" autocomplete="off" enterkeyhint="search" oninput="App.wzPickQ(this.value)" aria-label="Buscar en ${esc(cityName(s.city))}"></label>
     <div class="mcats" id="wzcats"></div>
     <p class="wzcount" id="wzcount" aria-live="polite"></p>
@@ -2998,15 +3017,20 @@ function wzSubSave() {
     const l = S.trip.legs.find(x => x.id === s.leg); if (!l || !s.sel) return;
     const antes = l.hotel; l.hotel = s.sel; cancelHotelSearch();
     if (!save()) { l.hotel = antes; return; }
-    WZ.sub = null; refresh({ fit: l.city === S.trip.city }); wzRender(); okToast('Alojamiento guardado');
+    WZ.sub = null; wzRefresh({ fit: l.city === S.trip.city }); wzRender(); okToast('Alojamiento guardado');
     return;
   } else return;
   WZ.sub = null; wzRender();
 }
 // Se dejó el asistente para ir al calendario o al mapa: al terminar (o cancelar) se vuelve al mismo paso, con todo como estaba
-function wzLeave() { WZ.sub = null; WZ.backTab = UI.tab; UI.resumeWz = true; }
-function resumeWizard() {
-  if (!UI.resumeWz) return false;
+// El asistente cambió el viaje sin cerrarse (preferencias, alojamiento): además del mapa y los paneles, se calculan de nuevo sus días
+// (cuándo terminan tus visitas, cuándo termina la otra ciudad). Lo que ya se eligió en cada día se conserva (wzDays lo guarda por la clave del día).
+function wzRefresh(o) { refresh(o); wzDays(); }
+// Se sale del asistente para volver después. por: 'cal' (se abre el calendario: se vuelve al cerrarlo) o 'map' (se señala el alojamiento en el mapa: se vuelve al marcar o cancelar)
+function wzLeave(por) { WZ.sub = null; WZ.backTab = UI.tab; UI.resumeWz = por; }
+// por: 'ventana' = se cerró una ventana cualquiera. Mientras se señala el alojamiento en el mapa eso no vuelve al asistente ni corta el modo: se sigue hasta marcar o cancelar.
+function resumeWizard(por) {
+  if (!UI.resumeWz || (por === 'ventana' && UI.resumeWz === 'map')) return false;
   UI.resumeWz = null;
   if (noTrip() || !WZ.step) return false;
   cancelHotelSearch(); UI.hotelEditing = false; UI.pickHotel = false; UI.walkFrom = null;
@@ -4054,7 +4078,7 @@ window.App = {
     finishNewTrip(NT.legs, null);
   },
   open(id, fly) { handleItemClick(id, fly); },
-  close() { closeModal(); resumeWizard(); },   // si la ventana se había abierto desde «Planificación inteligente» (el calendario), se vuelve al mismo paso
+  close() { closeModal(); resumeWizard('ventana'); },   // si la ventana se había abierto desde «Planificación inteligente» (el calendario), se vuelve al mismo paso
   renderPop(id) { renderPopDays(id); },
   pickDay(id, d) {
     if (noTrip()) { askTrip('Elegí tus destinos y fechas para marcar este lugar en un día.'); return; }
@@ -4314,7 +4338,7 @@ window.App = {
     wzRender(true);
   },
   wzDates() { if (S.trip.legs.length === 1) App.wzCal(S.trip.legs[0].id); else wzSubOpen('dates'); },
-  wzCal(id) { if (!S.trip.legs.some(l => l.id === id)) return; wzLeave(); App.legDates('trip', id); },   // el calendario de siempre; al confirmar o cancelar se vuelve al paso 2
+  wzCal(id) { if (!S.trip.legs.some(l => l.id === id)) return; wzLeave('cal'); App.legDates('trip', id); },   // el calendario de siempre; al confirmar o cancelar se vuelve al paso 2
   // alojamiento
   wzLeg(id) { if (wzSubIs('hotel') && S.trip.legs.some(l => l.id === id)) { WZ.sub.leg = id; WZ.sub.sel = null; WZ.sub.edit = false; WZ.sub.q = ''; wzRender(); } },
   wzHotelEdit() { if (wzSubIs('hotel')) { WZ.sub.edit = true; wzRender(true); const q = $('#hq'); if (q) q.focus({ preventScroll: true }); } },
@@ -4322,9 +4346,9 @@ window.App = {
     const s = wzSubIs('hotel') ? WZ.sub : null, l = s && S.trip.legs.find(x => x.id === s.leg); if (!l || !l.hotel) return;
     const antes = l.hotel; l.hotel = null;
     if (!save()) { l.hotel = antes; return; }
-    refresh(); wzRender(true); okToast('Alojamiento quitado');
+    wzRefresh(); wzRender(true); okToast('Alojamiento quitado');
   },
-  wzHotelMap() { const s = wzSubIs('hotel') ? WZ.sub : null; if (!s || !s.leg) return; const id = s.leg; wzLeave(); closeModal(true); App.pickHotel(id); },
+  wzHotelMap() { const s = wzSubIs('hotel') ? WZ.sub : null; if (!s || !s.leg) return; const id = s.leg; wzLeave('map'); closeModal(true); App.pickHotel(id); },
   // paso 3: interruptores y contadores
   wzToggle(f, on) {
     if (f === 'walks') { WZ.walks = !!on; const b = $('#wzwalkn'); if (b) b.innerHTML = wzWalkBox(); }
@@ -4348,10 +4372,10 @@ window.App = {
     if (!wzSubIs('pick') || !BY_ID[id]) return;
     const s = WZ.sub; if (on) s.set.add(id); else s.set.delete(id);
     const row = document.querySelector(`#${s.kind}box .mrow input[value="${id}"]`); if (row) row.closest('.mrow').classList.toggle('on', !!on);
-    const cats = $('#wzcats'); if (cats) cats.innerHTML = wzPickCats(s);
-    wzPickMark();
+    wzPickTabs();
   },
-  wzPickClear() { if (!wzSubIs('pick')) return; WZ.sub.set.clear(); wzPickPaint(); },
+  // «Marcar todos» / «Quitar todos»: sobre lo que está a la vista
+  wzPickMany(on) { if (!wzSubIs('pick')) return; const s = WZ.sub; for (const it of wzPickVis(s)) { if (on) s.set.add(it.id); else s.set.delete(it.id); } wzPickPaint(); },
   // excursiones
   wzExc(id, on) { if (!wzSubIs('exc') || !BY_ID[id]) return; if (on) WZ.sub.set.add(id); else WZ.sub.set.delete(id); wzExcMark(); },
   wzExcNone() { if (!wzSubIs('exc')) return; WZ.sub.set.clear(); wzExcMark(); },
@@ -4659,7 +4683,7 @@ document.addEventListener('keydown', e => {
   if (UI.sheet && !$('#modal').classList.contains('open') && !dialogOpen()) { App.sheet(false); return; }
   if ($('#qrfull').classList.contains('open')) { App.qrClose(); return; }
   if (dialogOpen()) { closeDialog(null); return; }
-  if ($('#modal').classList.contains('open')) { if (wzOpen() && WZ.sub) wzBack(); else { closeModal(); resumeWizard(); } }   // en una subpantalla del asistente, Esc vuelve al paso
+  if ($('#modal').classList.contains('open')) { if (wzOpen() && WZ.sub) wzBack(); else { closeModal(); resumeWizard('ventana'); } }   // en una subpantalla del asistente, Esc vuelve al paso
   else if (UI.filtersOpen) { UI.filtersOpen = false; renderFilters(); }
   else App.clearSel();
   App.cancelModes();

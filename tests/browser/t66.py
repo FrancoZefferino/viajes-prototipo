@@ -512,7 +512,7 @@ with sync_playwright() as p:
         wz_abrir(pg, 1); s1 = sobra()
         alto = pg.evaluate("[...document.querySelectorAll('.wzint')].map(c => Math.round(c.getBoundingClientRect().height))")
         wz_seguir(pg); s2 = sobra()
-        renglones = pg.evaluate("document.querySelectorAll('.wdmain small').length")
+        renglones = pg.evaluate("document.querySelectorAll('.wdrow small').length")
         filas = pg.evaluate("[...document.querySelectorAll('.wday')].map(c => Math.round(c.getBoundingClientRect().height))")
         wz_seguir(pg); s3 = sobra()
         chk(s1 <= 80, 'I1: el paso 1 entra casi entero en un teléfono de 390 × 844 (se desliza 80 px como mucho)', s1)
@@ -566,6 +566,144 @@ with sync_playwright() as p:
         wz_abrir(pg, 2)
         chk(pg.evaluate(FIL) == [True, True, True], 'J6: pasar por el paso 1 sin cambiar nada tampoco apaga un filtro prendido a mano', pg.evaluate(FIL))
         chk(not errs, 'J: sin errores en la consola', errs[:2])
+        pg.context.close()
+
+    # ---------- K. Lo que marcó la revisión independiente (24/12/2026) ----------
+    HN = {'type': 'FeatureCollection', 'features': [
+      {'id': 'poi.9', 'text': 'Hotel Norte', 'place_name': 'Hotel Norte, Paseo de la Castellana 200, 28046 Madrid, España', 'geometry': {'type': 'Point', 'coordinates': [-3.6890, 40.4660]}}]}
+    # K1/K2. El asistente cambia el viaje sin cerrarse (guardar o quitar el alojamiento): los días se calculan de nuevo. Antes «Sumar visitas desde las»
+    # seguía con la hora de antes hasta cerrar y volver a abrir (con el alojamiento lejos, tus visitas terminan más tarde: 13:00 → 13:30).
+    @sec('K · el asistente recalcula los días')
+    def _():
+        pg, errs = mk(b, 390)
+        pg.route('**/api.maptiler.com/**', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps(HN)))
+        setup(pg, *MAD, assign=[{'uid': 'a', 'id': 'm-bernabeu', 'day': 0}, {'uid': 'b', 'id': 'm-rio', 'day': 0}], extra=PD)
+        def sumar():   # la hora de «Sumar visitas desde las» que el asistente ofrece para el día 1
+            wz_sub(pg, '.wday[data-k="0"] .wdrow', 'day'); v = pg.input_value('#wd_fill'); pg.click('.wzback'); pg.wait_for_timeout(200); return v
+        wz_abrir(pg, 2); pg.check('.w_day[value="0"]'); pg.wait_for_timeout(150)
+        v0 = sumar()
+        wz_sub(pg, '#wzhotel', 'hotel'); pg.fill('#hq', 'Hotel Norte'); pg.click('.hsearch .btn'); pg.wait_for_selector('#hres .hopt', timeout=8000); pg.click('#hres .hopt >> nth=0'); pg.wait_for_timeout(300)
+        wz_guardar(pg); pg.wait_for_timeout(300)
+        v1 = sumar(); nota = txt(pg, '#wdaynote')
+        wz_cerrar(pg); wz_abrir(pg, 2); pg.check('.w_day[value="0"]'); pg.wait_for_timeout(150)
+        v2 = sumar()   # recién abierto: la hora que corresponde con el alojamiento ya guardado
+        chk(v0 != v2 and S(pg)['trip']['legs'][0]['hotel'], 'K1 (preparación): con el alojamiento lejos, tus visitas del día 1 terminan más tarde', [v0, v2])
+        chk(v1 == v2, 'K1: al guardar el alojamiento dentro del asistente, «Sumar visitas desde las» ya trae la hora nueva (sin cerrar y volver a abrir)', [v0, v1, v2])
+        chk(('desde las ' + v2) in nota, 'K1: y el aviso de los días usa esa misma hora', nota)
+        wz_sub(pg, '#wzhotel', 'hotel'); pg.click('#wzhclear'); pg.wait_for_timeout(400); pg.click('.wzback'); pg.wait_for_timeout(250)
+        v3 = sumar()
+        chk(v3 == v0 and not S(pg)['trip']['legs'][0]['hotel'], 'K2: al quitar el alojamiento, «Sumar visitas desde las» vuelve a la hora de antes', [v0, v3])
+        chk(not errs, 'K1: sin errores en la consola', errs[:2])
+        pg.context.close()
+
+    # K3/K4. «Marcar todos» y «Quitar todos» actúan sobre lo que está a la vista. El asistente anterior tenía «Marcar todos / Quitar todos» por tipo de lugar;
+    # el nuevo los había perdido, y su «Quitar todos» vaciaba la selección entera (también lo de otra ciudad, que no se ve).
+    @sec('K · marcar todos')
+    def _():
+        pg, errs = mk(b, 390)
+        setup(pg, *MAD, extra=PD)
+        wz_abrir(pg, 3); wz_sub(pg, '#exclbtn', 'pick')
+        filas = lambda: pg.evaluate("[...document.querySelectorAll('#exclbox .mrow input')].map(i => i.checked)")
+        cuenta = lambda: txt(pg, '#wzcount span')
+        chk(not hay(pg, '#wzall') and not hay(pg, '#wzclear'), 'K3: en «Todos», sin nada elegido, no hay «Marcar todos» ni «Quitar todos» (nunca se marca la ciudad entera de un toque)', txt(pg, '#wzcount'))
+        pg.click('#exclbox .mrow:has(input[value="m-palacio"])'); pg.wait_for_timeout(150)   # uno suelto, de otro tipo
+        pg.click('#wzcats .mcat[data-c="museo"]'); pg.wait_for_timeout(200)
+        n = len(filas())
+        chk(n >= 3 and not any(filas()) and hay(pg, '#wzall') and txt(pg, '#wzall') == 'Marcar todos' and not hay(pg, '#wzclear'), 'K3: dentro de un tipo de lugar se ofrece «Marcar todos»', [n, txt(pg, '#wzcount')])
+        pg.click('#wzall'); pg.wait_for_timeout(200)
+        chk(len(filas()) == n and all(filas()) and cuenta() == f'{n + 1} seleccionados', 'K3: «Marcar todos» marca todos los museos (y se suman al que ya estaba)', [filas(), txt(pg, '#wzcount')])
+        chk(not hay(pg, '#wzall') and hay(pg, '#wzclear') and txt(pg, '#wzclear') == 'Quitar todos', 'K3: con todos marcados queda solo «Quitar todos»', txt(pg, '#wzcount'))
+        pg.click('#wzclear'); pg.wait_for_timeout(200)
+        chk(not any(filas()) and cuenta() == '1 seleccionado', 'K3: «Quitar todos» saca los museos y deja el lugar elegido en otro tipo', [filas(), txt(pg, '#wzcount')])
+        pg.click('#wzcats .mcat[data-c="all"]'); pg.wait_for_timeout(150); pg.fill('#wzq', 'plaza'); pg.wait_for_timeout(250)
+        m = len(filas())
+        chk(m >= 2 and hay(pg, '#wzall'), 'K3: con una búsqueda también se ofrece «Marcar todos»', [m, txt(pg, '#wzcount')])
+        pg.click('#wzall'); pg.wait_for_timeout(200)
+        chk(all(filas()) and cuenta() == f'{m + 1} seleccionados', 'K3: y marca solo lo que coincide con la búsqueda', [filas(), txt(pg, '#wzcount')])
+        pg.fill('#wzq', ''); pg.wait_for_timeout(250)
+        chk(not hay(pg, '#wzall') and hay(pg, '#wzclear') and sum(filas()) == m + 1, 'K3: sin búsqueda ni tipo vuelve a quedar solo «Quitar todos»', [sum(filas()), txt(pg, '#wzcount')])
+        wz_guardar(pg); wz_sub(pg, '#exclbtn', 'pick')
+        chk(cuenta() == f'{m + 1} seleccionados' and sum(filas()) == m + 1, 'K3: «Guardar selección» guarda lo marcado de a varios', [cuenta(), sum(filas())])
+        pg.click('#wzclear'); pg.wait_for_timeout(200)
+        chk(cuenta() == 'Ninguno seleccionado' and not any(filas()), 'K3: en «Todos», «Quitar todos» saca todo lo de la ciudad', [cuenta(), sum(filas())])
+        chk(sin_desborde(pg), 'K3: la fila de la cuenta no se sale de la pantalla')
+        chk(not errs, 'K3: sin errores en la consola', errs[:2])
+        pg.context.close()
+        # dos ciudades: «Quitar todos» no toca lo elegido en la otra ciudad, y cada ciudad muestra cuántos lugares tiene elegidos
+        pg, errs = mk(b, 320, 568)
+        setup(pg, *MAD, extra={**PD, 'trip': DOS, 'transfers': TRF})
+        wz_abrir(pg, 3); wz_sub(pg, '#mustbtn', 'pick')
+        ciudades = lambda: pg.evaluate("[...document.querySelectorAll('.wz .mcities .mcat')].map(x => x.innerText.replace(/\\s+/g, ' ').trim())")
+        chk(ciudades() == ['Madrid', 'Roma'], 'K4 (preparación): pestañas de ciudad, sin cuenta mientras no hay nada elegido', ciudades())
+        pg.click('#mustbox .mrow >> nth=0'); pg.wait_for_timeout(150); pg.click('#mustbox .mrow >> nth=1'); pg.wait_for_timeout(150)
+        pg.click('.wz .mcities .mcat >> nth=1'); pg.wait_for_timeout(250); pg.click('#mustbox .mrow >> nth=0'); pg.wait_for_timeout(150)
+        chk(ciudades() == ['Madrid 2', 'Roma 1'] and txt(pg, '#wzcount span') == '3 seleccionados', 'K4: cada ciudad muestra cuántos lugares tiene elegidos', [ciudades(), txt(pg, '#wzcount')])
+        pg.click('#wzclear'); pg.wait_for_timeout(200)
+        chk(ciudades() == ['Madrid 2', 'Roma'] and txt(pg, '#wzcount span') == '2 seleccionados' and not hay(pg, '#wzclear'), 'K4: «Quitar todos» saca lo de la ciudad que se está viendo y no toca lo de la otra', [ciudades(), txt(pg, '#wzcount')])
+        pg.click('.wz .mcities .mcat >> nth=0'); pg.wait_for_timeout(250)
+        chk(pg.evaluate("document.querySelectorAll('#mustbox .mrow input:checked').length") == 2 and hay(pg, '#wzclear'), 'K4: en Madrid siguen marcados sus dos lugares', txt(pg, '#wzcount'))
+        pg.click('#wzcats .mcat >> nth=1'); pg.wait_for_timeout(200); pg.click('#mustbox .mrow >> nth=0') if not pg.evaluate("document.querySelector('#mustbox .mrow input').checked") else None; pg.wait_for_timeout(150)
+        chk(sin_desborde(pg) and pg.evaluate("(() => { const c = document.querySelector('#wzcount'); return c.scrollWidth <= c.clientWidth + 1; })()"), 'K4 · 320: con «Marcar todos» y «Quitar todos» a la vez, la fila de la cuenta entra en la pantalla', txt(pg, '#wzcount'))
+        chk(not errs, 'K4: sin errores en la consola', errs[:2])
+        pg.context.close()
+
+    # K5. Paso 3: la tarjeta de «Lugares a excluir» sin aire de más (una regla vieja de estilo le dejaba 8 px en blanco arriba de la fila)
+    # K6. Paso 2: el renglón de abajo de cada día («Día 1 · Madrid · 3 visitas seleccionadas») se lee entero: antes se cortaba con «…» al lado de la hora.
+    @sec('K · estilos')
+    def _():
+        for W, H in ((320, 568), (360, 740), (390, 844)):
+            pg, errs = mk(b, W, H)
+            setup(pg, *MAD, assign=[{'uid': 'a', 'id': 'm-prado', 'day': 0}, {'uid': 'b', 'id': 'm-retiro', 'day': 0}, {'uid': 'c', 'id': 'm-reina', 'day': 0}, {'uid': 'd', 'id': 'm-palacio', 'day': 1}], extra={**PD, 'trip': DOS, 'transfers': TRF})
+            wz_abrir(pg, 2)
+            r = pg.evaluate("[...document.querySelectorAll('.wday')].map(w => { const s = w.querySelector('small'), n = w.querySelector('.wdrow b'), t = w.querySelector('.wdtime'), rn = n.getBoundingClientRect(), rt = t.getBoundingClientRect(); return { txt: s ? s.innerText.trim() : '', corta: s ? s.scrollWidth > s.clientWidth + 1 : false, nombre: n.scrollWidth > n.clientWidth + 1, linea: Math.abs((rn.top + rn.bottom) / 2 - (rt.top + rt.bottom) / 2) < 6, alto: w.querySelector('.wdrow').getBoundingClientRect().height }; })")
+            chk(r and r[0]['txt'] == 'Día 1 · Madrid · 3 visitas seleccionadas' and r[1]['txt'] == 'Día 2 · Madrid · 1 visita seleccionada', f'K6 · {W} (preparación): el renglón dice el día, la ciudad y las visitas', [x['txt'] for x in r])
+            chk(not any(x['corta'] or x['nombre'] for x in r), f'K6 · {W}: ningún renglón de los días se corta con «…»', [[x['txt'], x['corta'], x['nombre']] for x in r if x['corta'] or x['nombre']])
+            chk(all(x['linea'] and x['alto'] >= 48 for x in r), f'K6 · {W}: la hora queda en la línea del día y la fila mide al menos 48 px', [[x['linea'], x['alto']] for x in r])
+            chk(sin_desborde(pg), f'K6 · {W}: el paso 2 no se sale de la pantalla')
+            if W == 390:
+                wz_seguir(pg)
+                # cada fila va en su tarjeta: la de «Lugares a excluir» tiene que medir lo mismo que la de «Imprescindibles», con la fila pegada a su borde de arriba
+                gm, ge, e = caja(pg, '.wzgroup:has(#mustbtn)'), caja(pg, '.wzgroup:has(#exclbtn)'), caja(pg, '#exclbtn')
+                chk(estilo(pg, '#exclbtn', 'marginTop') == '0px' and abs(e['t'] - ge['t']) <= 1.5 and abs(ge['h'] - gm['h']) <= 0.6, 'K5: la tarjeta de «Lugares a excluir» no tiene aire de más arriba de la fila (mide lo mismo que la de «Imprescindibles»)', [estilo(pg, '#exclbtn', 'marginTop'), gm, ge, e])
+            chk(not errs, f'K6 · {W}: sin errores en la consola', errs[:2])
+            pg.context.close()
+
+    # K7. «Señalar en el mapa»: cerrar otra ventana no corta el modo ni reabre el asistente; y si el asistente se abre de nuevo, su ✕ lo cierra.
+    @sec('K · señalar en el mapa')
+    def _():
+        pg, errs = mk(b, 390)
+        setup(pg, *MAD, extra=PD)
+        wz_abrir(pg, 2); wz_sub(pg, '#wzhotel', 'hotel'); pg.click('#wzhmap'); pg.wait_for_timeout(500)
+        chk(wz_paso(pg) is None and hay(pg, '.banner') and 'alojamiento' in txt(pg, '.banner'), 'K7 (preparación): «Señalar en el mapa» deja el mapa con su aviso', txt(pg, '.banner'))
+        pg.evaluate("App.cityMenu()"); pg.wait_for_timeout(300)
+        chk(pg.evaluate("document.querySelector('#modal').classList.contains('open')") and 'Tu viaje' in txt(pg, '#modal'), 'K7 (preparación): se abre otra ventana (el menú de ciudades)', txt(pg, '#modal')[:40])
+        pg.click('#modal .mclose'); pg.wait_for_timeout(400)
+        chk(wz_paso(pg) is None and hay(pg, '.banner') and 'alojamiento' in txt(pg, '.banner'), 'K7: cerrar esa ventana no reabre el asistente ni corta «Señalar en el mapa»', [wz_paso(pg), txt(pg, '.banner')])
+        pg.evaluate("App.cancelModes()"); pg.wait_for_timeout(500)
+        chk(wz_paso(pg) == [2, ''], 'K7: «Cancelar» sigue volviendo al paso 2', wz_paso(pg))
+        chk(not errs, 'K7: sin errores en la consola', errs[:2])
+        pg.context.close()
+        pg, errs = mk(b, 1280, 800, False)
+        setup(pg, *MAD, extra=PD)
+        wz_abrir(pg, 2); wz_sub(pg, '#wzhotel', 'hotel'); pg.click('#wzhmap'); pg.wait_for_timeout(500)
+        pg.evaluate('App.wizard()'); pg.wait_for_selector('.wz[data-step="1"]', timeout=8000); pg.wait_for_timeout(300)
+        chk(not hay(pg, '.banner'), 'K7: abrir de nuevo el asistente termina «Señalar en el mapa» (no queda el aviso detrás)', txt(pg, '.banner'))
+        wz_cerrar(pg)
+        chk(wz_paso(pg) is None, 'K7: y la ✕ lo cierra de una (no se vuelve a abrir solo)', wz_paso(pg))
+        chk(not errs, 'K7 · 1280: sin errores en la consola', errs[:2])
+        pg.context.close()
+
+    # K8. Al redibujar la misma pantalla, el foco queda donde estaba (teclado y lectores de pantalla): opciones del tope y pestañas de preferencias
+    @sec('K · foco')
+    def _():
+        pg, errs = mk(b, 390)
+        setup(pg, *MAD, extra={**PD, 'trip': DOS, 'transfers': TRF})
+        wz_abrir(pg, 1); pg.click('.wz .pftab >> nth=1'); pg.wait_for_timeout(250)
+        chk(pg.evaluate("(() => { const a = document.activeElement; return !!a && a.classList.contains('pftab') && a.classList.contains('on') && a.innerText.trim().startsWith('Madrid'); })()"), 'K8: al cambiar de pestaña en el paso 1, el foco queda en la pestaña elegida', pg.evaluate("document.activeElement && (document.activeElement.tagName + '.' + document.activeElement.className)"))
+        wz_ir(pg, 3); wz_sub(pg, '#capbtn', 'cap')
+        pg.check('input[name=w_capmode][value=max]'); pg.wait_for_timeout(150); pg.check('input[name=w_capmode][value=none]'); pg.wait_for_timeout(200)
+        chk(pg.evaluate("(() => { const a = document.activeElement; return !!a && a.name === 'w_capmode' && a.value === 'none' && a.checked; })()"), 'K8: al elegir «Sin tope», el foco queda en esa opción', pg.evaluate("document.activeElement && (document.activeElement.tagName + '.' + (document.activeElement.name || document.activeElement.className))"))
+        chk(not errs, 'K8: sin errores en la consola', errs[:2])
         pg.context.close()
 
     b.close()
