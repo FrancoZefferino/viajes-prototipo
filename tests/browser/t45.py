@@ -149,7 +149,8 @@ with sync_playwright() as p:
         pg, errs = mk(b, 390)
         setup(pg, 'madrid', '2027-01-11', '2027-01-17', extra={'prefsDone': False})
         pg.click('#howplan [data-go=smart]'); pg.wait_for_timeout(700)
-        chk('Personalizá tu experiencia' in pg.inner_text('#modal'), 'D: «Generar itinerario inteligente» sí pide las preferencias (primera vez)')
+        # v58.49: las preferencias son el paso 1 («Tu estilo de viaje») de «Planificación inteligente»; la ventana «Personalizá tu experiencia» ya no existe
+        chk(wz_paso(pg) == [1, ''] and 'Paso 1 de 3' in pg.inner_text('#modal') and 'Tu estilo de viaje' in pg.inner_text('#modal'), 'D: «Generar itinerario inteligente» sí pide las preferencias (el paso 1 del asistente)', pg.inner_text('#modal')[:80])
         pg.context.close()
         # sin viaje, de punta a punta: «Definir viaje» → ciudad y fechas → vuelve a Inicio (sin ventanas ni preferencias), con los dos caminos para elegir
         pg, errs = mk(b, 390)
@@ -160,7 +161,7 @@ with sync_playwright() as p:
         pg.click('text=Empezar el viaje'); pg.wait_for_timeout(1200)
         s = S(pg)
         chk(s['onboarded'] and s['trip']['legs'][0]['city'] == 'roma', 'D: sin viaje, «Definir viaje»: se crea el viaje a Roma')
-        chk(not pg.evaluate("document.querySelector('#modal').classList.contains('open')"), 'D: y no se abre ninguna ventana (ni preferencias ni «Crear mi itinerario»)')
+        chk(not pg.evaluate("document.querySelector('#modal').classList.contains('open')"), 'D: y no se abre ninguna ventana (ni preferencias ni el asistente)')
         act = pg.evaluate("document.querySelector('.bnav button.active').dataset.tab")
         chk(act == 'home', 'D: y queda en Inicio, con los dos caminos para planificar (v58.15: ya no salta al mapa)', act)
         chk(pg.evaluate("document.querySelectorAll('#howplan [data-go]').length") == 2, 'D: …los dos botones de «¿Cómo querés armar tu viaje?»')
@@ -174,7 +175,7 @@ with sync_playwright() as p:
         pick_city(pg, 'Roma', 'Italia'); pg.wait_for_timeout(400)
         elegir_fechas(pg, 9, 12); pg.click('text=Confirmar fechas'); pg.wait_for_timeout(400)
         pg.click('text=Empezar el viaje'); pg.wait_for_timeout(1200)
-        chk('Personalizá tu experiencia' in pg.inner_text('#modal'), 'D: sin viaje, inteligente (desde Perfil): después de crear el viaje pide las preferencias')
+        chk(wz_paso(pg) == [1, ''] and 'Tu estilo de viaje' in pg.inner_text('#modal'), 'D: sin viaje, inteligente (desde Perfil): después de crear el viaje pide las preferencias (el paso 1 del asistente)', wz_paso(pg))
         pg.context.close()
 
 
@@ -201,7 +202,10 @@ with sync_playwright() as p:
         pg.context.close()
 
 
-    # ---------- F. «Personalizá tu experiencia»: escala de 0 a 5, sin Gastronomía ni Compras ----------
+    # ---------- F. Las preferencias al armar: escala de 0 a 5, sin Gastronomía ni Compras ----------
+    # v58.49: lo que era la ventana «Personalizá tu experiencia» es el paso 1 («Tu estilo de viaje») de «Planificación inteligente»: una tarjeta por interés
+    # (.wzint, antes .irow) con la misma escala 0–5; la frase de la escala es «0 = Nada · 5 = Muchísimo». «Continuar» lleva al paso 2 y los máximos por día
+    # se ven en «Límites de visitas por día», en el paso 3 (antes, en la misma ventana de «Crear mi itinerario»).
     @sec('F · escala 0 a 5')
     def _():
         for W in (390, 360, 1280):
@@ -209,29 +213,31 @@ with sync_playwright() as p:
             setup(pg, 'madrid', '2027-01-11', '2027-01-17', extra={'prefsDone': False})
             pg.click('#howplan [data-go=smart]'); pg.wait_for_timeout(700)
             m = pg.inner_text('#modal')
-            chk('Personalizá tu experiencia' in m, f'{W} · F: se abre «Personalizá tu experiencia»')
-            labs = pg.eval_on_selector_all('#pfform .irow .il', 'els => els.map(e => e.innerText.trim())')
+            chk('Paso 1 de 3' in m and 'Tu estilo de viaje' in m, f'{W} · F: se abre el paso 1, «Tu estilo de viaje»', m[:80])
+            labs = pg.eval_on_selector_all('#pfform .wzint .wzintl', 'els => els.map(e => e.innerText.trim())')
             chk(labs == ['Monumentos históricos', 'Museos', 'Paseos a pie', 'Parques y jardines'], f'{W} · F: 4 intereses: monumentos, museos, paseos a pie y parques', labs)
             chk(all(w not in m for w in ('Gastronomía', 'Compras', 'No me interesa', 'Medio', 'Alto')), f'{W} · F: sin Gastronomía, Compras ni las palabras «No me interesa / Medio / Alto»')
-            vals = pg.evaluate("Object.fromEntries([...document.querySelectorAll('#pfform .irow')].map(r => [r.querySelector('input').name, [...r.querySelectorAll('input')].map(i => i.value)]))")
+            vals = pg.evaluate("Object.fromEntries([...document.querySelectorAll('#pfform .wzint')].map(r => [r.querySelector('input').name, [...r.querySelectorAll('input')].map(i => i.value)]))")
             chk(list(vals.keys()) == ['int_monumento', 'int_museo', 'int_paseo', 'int_parque'] and all(v == ['0', '1', '2', '3', '4', '5'] for v in vals.values()), f'{W} · F: cada interés se elige del 0 al 5', vals)
-            txt = pg.eval_on_selector_all('#pfform .irow:first-child .seg3 span', 'els => els.map(e => e.innerText.trim())')
+            txt = pg.eval_on_selector_all('#pfform .wzint[data-c=monumento] .seg3 span', 'els => els.map(e => e.innerText.trim())')
             chk(txt == ['0', '1', '2', '3', '4', '5'], f'{W} · F: se ven los números 0 a 5', txt)
-            sel = pg.evaluate("Object.fromEntries([...document.querySelectorAll('#pfform .irow')].map(r => [r.querySelector('input').name, (r.querySelector('input:checked') || {}).value]))")
+            sel = pg.evaluate("Object.fromEntries([...document.querySelectorAll('#pfform .wzint')].map(r => [r.querySelector('input').name, (r.querySelector('input:checked') || {}).value]))")
             chk(sel == {'int_monumento': '4', 'int_museo': '3', 'int_paseo': '3', 'int_parque': '3'}, f'{W} · F: ya viene marcado un valor medio en cada uno', sel)
-            chk('0' in pg.inner_text('#pfform .ihint') and '5' in pg.inner_text('#pfform .ihint') and 'encantar' in pg.inner_text('#pfform .ihint'), f'{W} · F: una frase explica la escala (0 = nada, 5 = me encantaría)', pg.inner_text('#pfform .ihint'))
-            boxes = pg.eval_on_selector_all('#pfform .irow:first-child .seg3 span', 'els => els.map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })')
+            pista = pg.eval_on_selector_all('#pfform .wzhint', 'els => els.map(e => e.innerText.trim())')
+            chk('0 = Nada · 5 = Muchísimo' in pista, f'{W} · F: una frase explica la escala (0 = nada, 5 = muchísimo)', pista)
+            boxes = pg.eval_on_selector_all('#pfform .wzint[data-c=monumento] .seg3 span', 'els => els.map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })')
             chk(all(w >= 34 and h >= 34 for w, h in boxes), f'{W} · F: cada número se puede tocar con el dedo (≥ 34 px)', boxes)
-            ov = pg.evaluate("[...document.querySelectorAll('#pfform .irow')].some(r => r.scrollWidth > r.clientWidth + 1) || document.documentElement.scrollWidth > window.innerWidth + 1")
+            ov = pg.evaluate("document.querySelectorAll('#pfform .wzint').length !== 4 || [...document.querySelectorAll('#pfform .wzint')].some(r => r.scrollWidth > r.clientWidth + 1) || document.documentElement.scrollWidth > window.innerWidth + 1")
             chk(not ov, f'{W} · F: nada se sale de su fila')
             if W == 390: pg.screenshot(path='/tmp/h8/v582_escala_390.png', full_page=False)
             # elijo: museos 5, monumentos 1, parques 0
             pg.click('#pfform input[name=int_museo][value="5"] + span'); pg.click('#pfform input[name=int_monumento][value="1"] + span'); pg.click('#pfform input[name=int_parque][value="0"] + span')
-            pg.click('#modal .btn.block:has-text("Continuar")'); pg.wait_for_timeout(900)
-            chk('Crear mi itinerario' in pg.inner_text('#modal'), f'{W} · F: «Continuar» sigue con «Crear mi itinerario»')
+            wz_seguir(pg); pg.wait_for_timeout(300)
+            chk(wz_paso(pg) == [2, ''] and 'Días y horarios' in pg.inner_text('#modal'), f'{W} · F: «Continuar» sigue con el paso 2, «Días y horarios»', wz_paso(pg))
             iv = S(pg)['prefs']['interests']
             chk(iv == {'monumento': 1, 'museo': 5, 'paseo': 3, 'parque': 0}, f'{W} · F: se guardaron números de la escala', iv)
-            mx = pg.evaluate("({ mon: document.querySelector('#w_monumento').value, mus: document.querySelector('#w_museo').value, par: document.querySelector('#w_parque').value })")
+            wz_seguir(pg); wz_sub(pg, '#limbtn', 'lim')
+            mx = pg.evaluate("({ mon: document.querySelector('#w_monumento').textContent.trim(), mus: document.querySelector('#w_museo').textContent.trim(), par: document.querySelector('#w_parque').textContent.trim() })")
             chk(mx == {'mon': '1', 'mus': '10', 'par': '0'}, f'{W} · F: y los máximos por día salen solos de la escala: monumentos 1→1, museos 5→10, parques 0→0', mx)
             chk(not errs, f'{W} · F: sin errores en la consola', errs[:2])
             pg.context.close()
@@ -240,8 +246,8 @@ with sync_playwright() as p:
         esperado = {0: '0', 1: '1', 2: '3', 3: '5', 4: '7', 5: '10'}
         for n, mx in esperado.items():
             setup(pg, 'madrid', '2027-01-11', '2027-01-17', extra={'prefsDone': True, 'prefs': {'fitness': 6, 'priority': 'equilibrado', 'pace': 'normal', 'interests': {'monumento': n, 'museo': n, 'paseo': 3, 'parque': n}}})
-            pg.evaluate('App.wizard()'); pg.wait_for_timeout(700)
-            got = pg.evaluate("[...document.querySelectorAll('.wgrid select')].map(s => s.value)")
+            wz_abrir(pg, 3); wz_sub(pg, '#limbtn', 'lim')
+            got = pg.evaluate("['monumento', 'museo', 'parque'].map(c => document.querySelector('#w_' + c).textContent.trim())")
             chk(got == [mx, mx, mx], f'F: nivel {n} → máximo por día {mx} en monumentos, museos y parques', got)
         pg.context.close()
 
@@ -273,101 +279,119 @@ with sync_playwright() as p:
         chk(not errs, 'G: sin errores en la consola', errs[:2])
         pg.context.close()
 
-    # ---------- H. «Agregá tu alojamiento» dentro de «Personalizá tu experiencia» ----------
+    # ---------- H. El alojamiento, dentro del asistente ----------
+    # v58.49: en «Personalizá tu experiencia» había un botón «Agregá tu alojamiento» que cerraba la ventana, llevaba a «Ciudades, fechas y alojamiento» y dejaba
+    # una barra para volver. En «Planificación inteligente» el alojamiento se agrega sin salir: la fila «Agregar alojamiento» del paso 2 abre una pantalla con el
+    # buscador, el resultado elegido y «Guardar alojamiento»; la flecha vuelve al paso 2. Se comprueba lo mismo que antes pedía el botón: se llega desde el asistente,
+    # se guarda, se vuelve a donde uno estaba con lo que ya había marcado, y cancelar o irse a otra sección no rompe nada.
     @sec('H · alojamiento')
     def _():
+        PREFS = "({ park: (document.querySelector('#pfform input[name=int_parque]:checked') || {}).value, pace: (document.querySelector('#pfform input[name=pf_pace]:checked') || {}).value })"
+        abierto = lambda pg: pg.evaluate("document.querySelector('#modal').classList.contains('open')")
         for W in (390, 1280):
             pg, errs = mk(b, W, 844 if W < 600 else 800, W < 600)
             pg.route('**/api.maptiler.com/**', mt_ok)
             setup(pg, 'madrid', '2027-01-11', '2027-01-17', extra={'prefsDone': False})
             pg.click('#howplan [data-go=smart]'); pg.wait_for_timeout(700)
-            btn = pg.query_selector('#modal [data-act=hotel]')
-            chk(btn is not None and 'Agregá tu alojamiento' in btn.inner_text(), f'{W} · H: hay un botón «Agregá tu alojamiento»', btn and btn.inner_text())
-            if not btn: pg.context.close(); continue
-            yt = pg.evaluate("(() => { const t = [...document.querySelectorAll('#pfform .tiles')].pop().getBoundingClientRect(); return [t.bottom]; })()")[0]
-            yb = btn.bounding_box(); yc = pg.query_selector('#modal .btn.block:has-text("Continuar")').bounding_box()
-            chk(yt <= yb['y'] + 1 and yb['y'] + yb['height'] <= yc['y'] + 1, f'{W} · H: está entre «Ritmo de viaje» y «Continuar»', (round(yt), yb, yc))
-            if W == 390: pg.screenshot(path='/tmp/h8/v582_prefs_alojamiento_390.png')
-            # cambio algo antes de irme (parques 0, ritmo intenso)
+            # cambio algo en el paso 1 antes de seguir (parques 0, ritmo intenso)
             pg.click('#pfform input[name=int_parque][value="0"] + span'); pg.click('#pfform input[name=pf_pace][value="intenso"] + span')
-            btn.click(); pg.wait_for_timeout(700)
-            chk(not pg.evaluate("document.querySelector('#modal').classList.contains('open')"), f'{W} · H: al tocarlo se cierra la ventana de preferencias')
-            chk('Ciudades, fechas y alojamiento' in pg.inner_text('.pagehead'), f'{W} · H: y se abre «Ciudades, fechas y alojamiento»', pg.inner_text('.pagehead'))
-            chk(pg.evaluate("!!document.querySelector('#hq') && document.activeElement && document.activeElement.id === 'hq'"), f'{W} · H: con el buscador del alojamiento listo para escribir')
-            chk(pg.query_selector('.resumebar') is not None and 'preferencias' in pg.inner_text('.resumebar').lower(), f'{W} · H: y un aviso con el camino de vuelta a tus preferencias', pg.query_selector('.resumebar') and pg.inner_text('.resumebar'))
+            wz_seguir(pg)
+            btn = pg.query_selector('#wzhotel')
+            chk(btn is not None and 'Agregar alojamiento' in btn.inner_text() and 'Opcional' in btn.inner_text(), f'{W} · H: en el paso 2 hay una fila «Agregar alojamiento» (opcional)', btn and btn.inner_text())
+            if not btn: pg.context.close(); continue
+            btn.scroll_into_view_if_needed(); pg.wait_for_timeout(150)
+            yd = pg.evaluate("document.querySelector('#wzdays').getBoundingClientRect().bottom")
+            yb = btn.bounding_box(); yc = pg.query_selector('#wznext').bounding_box()
+            chk(yd <= yb['y'] + 1 and yb['y'] + yb['height'] <= yc['y'] + 1, f'{W} · H: está entre los días a planificar y «Continuar»', (round(yd), yb, yc))
+            if W == 390: pg.screenshot(path='/tmp/h8/v582_prefs_alojamiento_390.png')
+            wz_sub(pg, '#wzhotel', 'hotel')
+            chk(abierto(pg) and wz_paso(pg) == [2, 'hotel'], f'{W} · H: al tocarla se abre la pantalla del alojamiento, sin salir del asistente', wz_paso(pg))
+            cab = pg.inner_text('.wzbody')
+            chk('Agregar alojamiento' in cab and 'Madrid' in cab and '11' in cab and '17' in cab, f'{W} · H: con su título y la ciudad con sus fechas', cab[:120])
+            chk(pg.evaluate("(() => { const q = document.querySelector('#hq'); return !!q && q.getClientRects().length > 0 && q.placeholder === 'Hotel o dirección'; })()"), f'{W} · H: con el buscador del alojamiento a la vista («Hotel o dirección»)')
+            chk(pg.locator('.wzback').count() == 1 and pg.locator('.wzprog').count() == 0 and pg.is_disabled('#wzsave'), f'{W} · H: con la flecha para volver al paso 2, y «Guardar alojamiento» apagado hasta elegir uno')
             pg.fill('#hq', 'Hotel Palacio'); pg.evaluate('App.searchHotel()'); pg.wait_for_selector('#hres .hopt', timeout=8000)
-            pg.click('#hres .hopt >> nth=0'); pg.wait_for_timeout(900)
+            pg.click('#hres .hopt >> nth=0'); pg.wait_for_timeout(500)
+            sin_guardar = S(pg)['trip']['legs'][0]['hotel']
+            wz_guardar(pg); pg.wait_for_timeout(400)
             h = S(pg)['trip']['legs'][0]['hotel']
-            chk(h and 'Palacio' in h['label'], f'{W} · H: se guardó el alojamiento', h)
-            chk('Personalizá tu experiencia' in pg.inner_text('#modal') and pg.evaluate("document.querySelector('#modal').classList.contains('open')"), f'{W} · H: y se vuelve a «Personalizá tu experiencia»')
-            back = pg.evaluate("({ park: (document.querySelector('#pfform input[name=int_parque]:checked') || {}).value, pace: (document.querySelector('#pfform input[name=pf_pace]:checked') || {}).value })")
-            chk(back == {'park': '0', 'pace': 'intenso'}, f'{W} · H: con lo que ya habías marcado (parques 0, ritmo intenso)', back)
-            b2 = pg.query_selector('#modal [data-act=hotel]')
-            chk(b2 is not None and 'Alojamiento cargado' in b2.inner_text(), f'{W} · H: el botón ahora dice «Alojamiento cargado»', b2 and b2.inner_text())
+            chk(sin_guardar is None and h and 'Palacio' in h['label'], f'{W} · H: se guardó el alojamiento (al tocar «Guardar alojamiento», no antes)', (sin_guardar, h))
+            chk(wz_paso(pg) == [2, ''] and abierto(pg), f'{W} · H: y se vuelve al paso 2', wz_paso(pg))
+            b2 = pg.query_selector('#wzhotel')
+            chk(b2 is not None and 'Hotel Palacio' in b2.inner_text() and 'Agregar alojamiento' not in b2.inner_text(), f'{W} · H: la fila ahora dice «Alojamiento» y su nombre', b2 and b2.inner_text())
+            wz_ir(pg, 1)
+            back = pg.evaluate(PREFS)
+            chk(back == {'park': '0', 'pace': 'intenso'}, f'{W} · H: con lo que ya habías marcado en el paso 1 (parques 0, ritmo intenso)', back)
             act = pg.evaluate("document.querySelector('.bnav button.active, .tabs button.active').dataset.tab")
             chk(act == 'home', f'{W} · H: por detrás queda Inicio', act)
-            pg.click('#modal .btn.block:has-text("Continuar")'); pg.wait_for_timeout(900)
-            chk('Crear mi itinerario' in pg.inner_text('#modal'), f'{W} · H: «Continuar» sigue con «Crear mi itinerario»')
+            wz_seguir(pg)
+            chk(wz_paso(pg) == [2, ''] and 'Días y horarios' in pg.inner_text('#modal'), f'{W} · H: «Continuar» sigue con el paso 2, «Días y horarios»')
             st = S(pg)
             chk(st['prefs']['pace'] == 'intenso' and st['prefs']['interests']['parque'] == 0 and st['prefsDone'] is True, f'{W} · H: y las preferencias quedaron guardadas', st['prefs'])
             chk(not errs, f'{W} · H: sin errores en la consola', errs[:2])
             pg.context.close()
-        # cancelar el alojamiento también vuelve a las preferencias
-        pg, errs = mk(b, 390)
-        setup(pg, 'madrid', '2027-01-11', '2027-01-17', extra={'prefsDone': False})
-        pg.click('#howplan [data-go=smart]'); pg.wait_for_timeout(700)
-        pg.click('#pfform input[name=pf_pace][value="tranquilo"] + span')
-        pg.click('#modal [data-act=hotel]'); pg.wait_for_timeout(600)
-        pg.click('.hlinks button:has-text("Cancelar")'); pg.wait_for_timeout(600)
-        chk('Personalizá tu experiencia' in pg.inner_text('#modal') and pg.evaluate("document.querySelector('#modal').classList.contains('open')"), 'H: «Cancelar» el alojamiento vuelve a «Personalizá tu experiencia»')
-        chk(pg.evaluate("(document.querySelector('#pfform input[name=pf_pace]:checked') || {}).value") == 'tranquilo', 'H: con el ritmo que habías marcado')
-        chk(S(pg)['trip']['legs'][0]['hotel'] is None, 'H: sin alojamiento guardado')
-        pg.context.close()
-        # el aviso lleva de vuelta a las preferencias sin cargar nada
-        pg, errs = mk(b, 390)
-        setup(pg, 'madrid', '2027-01-11', '2027-01-17', extra={'prefsDone': False})
-        pg.click('#howplan [data-go=smart]'); pg.wait_for_timeout(700)
-        pg.click('#modal [data-act=hotel]'); pg.wait_for_timeout(600)
-        pg.click('.resumebar button'); pg.wait_for_timeout(600)
-        chk('Personalizá tu experiencia' in pg.inner_text('#modal') and pg.evaluate("document.querySelector('#modal').classList.contains('open')"), 'H: «Volver a mis preferencias» regresa sin cargar nada')
-        pg.context.close()
-        # si me voy a otra sección, no me vuelve a abrir las preferencias después
+        # salir de la pantalla del alojamiento con la flecha (aun con un resultado elegido) vuelve al paso 2 sin guardar nada
         pg, errs = mk(b, 390)
         pg.route('**/api.maptiler.com/**', mt_ok)
         setup(pg, 'madrid', '2027-01-11', '2027-01-17', extra={'prefsDone': False})
         pg.click('#howplan [data-go=smart]'); pg.wait_for_timeout(700)
-        pg.click('#modal [data-act=hotel]'); pg.wait_for_timeout(600)
+        pg.click('#pfform input[name=pf_pace][value="tranquilo"] + span')
+        wz_seguir(pg); wz_sub(pg, '#wzhotel', 'hotel')
+        pg.fill('#hq', 'Hotel Palacio'); pg.evaluate('App.searchHotel()'); pg.wait_for_selector('#hres .hopt', timeout=8000); pg.click('#hres .hopt >> nth=0'); pg.wait_for_timeout(400)
+        pg.click('.wzback'); pg.wait_for_timeout(400)
+        chk(wz_paso(pg) == [2, ''] and abierto(pg), 'H: la flecha de la pantalla del alojamiento vuelve al paso 2', wz_paso(pg))
+        wz_ir(pg, 1)
+        chk(pg.evaluate("(document.querySelector('#pfform input[name=pf_pace]:checked') || {}).value") == 'tranquilo', 'H: con el ritmo que habías marcado')
+        chk(S(pg)['trip']['legs'][0]['hotel'] is None, 'H: sin alojamiento guardado')
+        pg.context.close()
+        # «Señalar en el mapa» sale al mapa con un aviso; su «Cancelar» lleva de vuelta al asistente sin cargar nada
+        pg, errs = mk(b, 390)
+        setup(pg, 'madrid', '2027-01-11', '2027-01-17', extra={'prefsDone': False})
+        pg.click('#howplan [data-go=smart]'); pg.wait_for_timeout(700)
+        wz_seguir(pg); wz_sub(pg, '#wzhotel', 'hotel'); pg.click('#wzhmap'); pg.wait_for_timeout(700)
+        en_mapa = (not abierto(pg)) and pg.locator('.banner').count() == 1 and 'alojamiento' in pg.inner_text('.banner')
+        pg.click('.banner button:has-text("Cancelar")'); pg.wait_for_timeout(700)
+        chk(en_mapa and wz_paso(pg) is not None and wz_paso(pg)[0] == 2 and S(pg)['trip']['legs'][0]['hotel'] is None, 'H: el aviso del mapa, con «Cancelar», regresa al asistente sin cargar nada', (en_mapa, wz_paso(pg)))
+        pg.context.close()
+        # si me voy a otra sección, no me vuelve a abrir el asistente después
+        pg, errs = mk(b, 390)
+        pg.route('**/api.maptiler.com/**', mt_ok)
+        setup(pg, 'madrid', '2027-01-11', '2027-01-17', extra={'prefsDone': False})
+        pg.click('#howplan [data-go=smart]'); pg.wait_for_timeout(700)
+        wz_seguir(pg); wz_sub(pg, '#wzhotel', 'hotel'); pg.click('#wzhmap'); pg.wait_for_timeout(600)
         pg.click('.bnav [data-tab=trip]'); pg.wait_for_timeout(500)
         pg.evaluate("App.hotelNext()"); pg.wait_for_selector('#hq'); pg.fill('#hq', 'Hotel Palacio'); pg.evaluate('App.searchHotel()'); pg.wait_for_selector('#hres .hopt', timeout=8000)
         pg.click('#hres .hopt >> nth=0'); pg.wait_for_timeout(700)
-        chk(not pg.evaluate("document.querySelector('#modal').classList.contains('open')"), 'H: si te fuiste a otra sección, guardar un alojamiento después no reabre las preferencias')
+        chk(not abierto(pg) and S(pg)['trip']['legs'][0]['hotel'] is not None, 'H: si te fuiste a otra sección, guardar un alojamiento después no reabre el asistente', S(pg)['trip']['legs'][0]['hotel'])
         pg.context.close()
-        # ya con alojamiento: el botón dice «Alojamiento cargado» y lleva a revisarlo
+        # ya con alojamiento: la fila del paso 2 dice «Alojamiento» y su nombre
         pg, errs = mk(b, 390)
         setup(pg, 'madrid', '2027-01-11', '2027-01-17', hotel={'lat': 40.4179, 'lng': -3.7142, 'label': 'Hotel Palacio'}, extra={'prefsDone': False})
         pg.click('#howplan [data-go=smart]'); pg.wait_for_timeout(700)
-        b3 = pg.query_selector('#modal [data-act=hotel]')
-        chk(b3 is not None and 'Alojamiento cargado' in b3.inner_text() and 'Agregá tu alojamiento' not in b3.inner_text(), 'H: con alojamiento ya cargado dice «Alojamiento cargado»', b3 and b3.inner_text())
+        wz_seguir(pg)
+        b3 = pg.query_selector('#wzhotel')
+        chk(b3 is not None and 'Hotel Palacio' in b3.inner_text() and 'Agregar alojamiento' not in b3.inner_text(), 'H: con alojamiento ya cargado la fila dice «Alojamiento» y su nombre', b3 and b3.inner_text())
         pg.context.close()
-        # solo en la primera vez (no en Ajustes ni en «Tu estilo de viaje»)
+        # el alojamiento está solo en el asistente (no en «Tu estilo de viaje» de Perfil)
         pg, errs = mk(b, 390)
         setup(pg, 'madrid', '2027-01-11', '2027-01-17', extra={'prefsDone': True})
         pg.evaluate("App.tab('profile')"); pg.wait_for_timeout(400)
         pg.evaluate("App.editTripPrefs()"); pg.wait_for_timeout(500)
-        chk('Tu estilo de viaje' in pg.inner_text('#modal') and pg.query_selector('#modal [data-act=hotel]') is None, 'H: en «Tu estilo de viaje» no está el botón del alojamiento')
+        chk('Tu estilo de viaje' in pg.inner_text('#modal') and pg.query_selector('#modal [data-act=hotel]') is None and pg.query_selector('#modal #wzhotel') is None, 'H: en «Tu estilo de viaje» (Perfil) no está el alojamiento')
         pg.context.close()
 
 
-    # ---------- I. «Priorizar lo gratuito»: cartel «¿Incluir visitas exteriores?» ----------
+    # ---------- I. «Solo visitas gratuitas»: cartel «¿Incluir visitas exteriores?» ----------
+    # v58.49: la opción se llama «Solo visitas gratuitas» (hasta la v58.48, «Priorizar lo gratuito») y es un interruptor del paso 3 del asistente.
     def settle(pg):
         for _ in range(3):
             pg.evaluate("if (document.querySelector('#dlgback.open')) App.dlg(false)"); pg.wait_for_timeout(300)
             pg.evaluate("if (document.querySelector('#modal.open')) App.close()"); pg.wait_for_timeout(200)
     def generar(pg):
-        pg.click('#wgo'); pg.wait_for_function("!document.getElementById('thinking')", timeout=90000); pg.wait_for_timeout(800); settle(pg)
+        wz_generar(pg, 90000, 800); settle(pg)
     def abrir_wiz(pg, extra=None, tickets=None):
         setup(pg, 'roma', '2027-01-19', '2027-01-23', tickets=tickets, extra=extra)   # 5 días
-        pg.evaluate("window.__WZ_MS = 2500"); pg.evaluate("App.wizard()"); pg.wait_for_timeout(800)
+        wz_abrir(pg, 3, ms=2500)
     def dlg_open(pg): return pg.evaluate("document.querySelector('#dlgback').classList.contains('open')")
     TEXTO = 'Incorporá lugares de interés turístico que requieren entrada paga, pero que también pueden disfrutarse desde el exterior, sin costo.'
     AP = lambda **k: {'excursions': [], 'must': [], 'exclude': [], 'strict': False, 'freeFirst': False, 'dayCap': None, **k}
@@ -377,9 +401,9 @@ with sync_playwright() as p:
         for W in (390, 360, 1280):
             pg, errs = mk(b, W, 844 if W < 600 else 800, W < 600)
             abrir_wiz(pg)
-            chk(not dlg_open(pg), f'{W} · I: al abrir «Crear mi itinerario» no hay ningún cartel')
-            pg.click('#w_free'); pg.wait_for_timeout(500)
-            chk(dlg_open(pg), f'{W} · I: al marcar «Priorizar lo gratuito» aparece el cartel')
+            chk(not dlg_open(pg) and 'Solo visitas gratuitas' in pg.inner_text('label.wzline:has(#w_free)'), f'{W} · I: al llegar al paso 3 no hay ningún cartel')
+            pg.check('#w_free'); pg.wait_for_timeout(500)
+            chk(dlg_open(pg), f'{W} · I: al prender «Solo visitas gratuitas» aparece el cartel')
             tit = pg.inner_text('#dlg h3').strip(); txt = pg.inner_text('#dlg .dlgtext').strip()
             chk(tit == '¿Incluir visitas exteriores?', f'{W} · I: título «¿Incluir visitas exteriores?»', tit)
             chk(txt == TEXTO, f'{W} · I: con el texto del pedido', txt)
@@ -397,12 +421,12 @@ with sync_playwright() as p:
             chk(r[0] >= 0 and r[1] <= r[4] and r[2] >= 0 and r[3] <= r[5], f'{W} · I: el cartel entra en la pantalla', r)
             if W == 390: pg.screenshot(path='/tmp/h8/v582_cartel_exterior_390.png')
             pg.click('#dlgYes'); pg.wait_for_timeout(400)
-            chk(not dlg_open(pg) and pg.evaluate("document.querySelector('#w_free').checked"), f'{W} · I: «Sí» cierra el cartel y deja marcado «Priorizar lo gratuito»')
+            chk(not dlg_open(pg) and pg.evaluate("document.querySelector('#w_free').checked"), f'{W} · I: «Sí» cierra el cartel y deja prendido «Solo visitas gratuitas»')
             note = pg.inner_text('#w_freenote').strip()
             chk('visitas exteriores' in note.lower() and 'incluy' in note.lower(), f'{W} · I: debajo se lee que incluye visitas exteriores', note)
             generar(pg)
             st = S(pg)
-            chk(st['autoPrefs']['freeFirst'] is True and st['autoPrefs']['outsideFree'] is True, f'{W} · I: se guardó: priorizar lo gratuito + visitas exteriores', st['autoPrefs'])
+            chk(st['autoPrefs']['freeFirst'] is True and st['autoPrefs']['outsideFree'] is True, f'{W} · I: se guardó: solo gratuitas + visitas exteriores', st['autoPrefs'])
             fuera = [a for a in st['assign'] if a.get('outside')]
             chk(len(fuera) >= 3, f'{W} · I: el itinerario trae varias visitas exteriores', len(fuera))
             pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(500)
@@ -417,40 +441,40 @@ with sync_playwright() as p:
         # «Solo actividades gratuitas»: no hay visitas exteriores
         pg, errs = mk(b, 390)
         abrir_wiz(pg)
-        pg.click('#w_free'); pg.wait_for_timeout(400); pg.click('#dlgNo'); pg.wait_for_timeout(400)
-        chk(not dlg_open(pg) and pg.evaluate("document.querySelector('#w_free').checked"), 'I: «Solo actividades gratuitas» cierra el cartel y deja «Priorizar lo gratuito» marcado')
+        pg.check('#w_free'); pg.wait_for_timeout(400); pg.click('#dlgNo'); pg.wait_for_timeout(400)
+        chk(not dlg_open(pg) and pg.evaluate("document.querySelector('#w_free').checked"), 'I: «Solo actividades gratuitas» cierra el cartel y deja «Solo visitas gratuitas» prendido')
         generar(pg); st = S(pg)
         chk(st['autoPrefs']['freeFirst'] is True and st['autoPrefs']['outsideFree'] is False and not any(a.get('outside') for a in st['assign']), 'I: con «Solo actividades gratuitas» no se arma ninguna visita exterior', (st['autoPrefs'], len(st['assign'])))
         pg.context.close()
         # cerrar el cartel sin elegir (tocar afuera / Esc) equivale a «Solo actividades gratuitas»
         pg, errs = mk(b, 390)
         abrir_wiz(pg)
-        pg.click('#w_free'); pg.wait_for_timeout(400); pg.keyboard.press('Escape'); pg.wait_for_timeout(400)
-        chk(not dlg_open(pg) and pg.evaluate("document.querySelector('#w_free').checked"), 'I: cerrar el cartel con Esc lo cierra y deja «Priorizar lo gratuito» marcado')
+        pg.check('#w_free'); pg.wait_for_timeout(400); pg.keyboard.press('Escape'); pg.wait_for_timeout(400)
+        chk(not dlg_open(pg) and pg.evaluate("document.querySelector('#w_free').checked") and wz_paso(pg) == [3, ''], 'I: cerrar el cartel con Esc lo cierra (sin cerrar el asistente) y deja «Solo visitas gratuitas» prendido', wz_paso(pg))
         generar(pg); st = S(pg)
         chk(st['autoPrefs']['outsideFree'] is False and not any(a.get('outside') for a in st['assign']), 'I: y sin elegir no hay visitas exteriores', st['autoPrefs'])
         pg.context.close()
         # sin «Priorizar lo gratuito», nada de esto aparece
         pg, errs = mk(b, 390)
         abrir_wiz(pg)
-        chk(pg.inner_text('#w_freenote').strip() == '', 'I: sin marcar «Priorizar lo gratuito» no hay nota de visitas exteriores')
+        chk(pg.inner_text('#w_freenote').strip() == '', 'I: sin prender «Solo visitas gratuitas» no hay nota de visitas exteriores')
         generar(pg); st = S(pg)
-        chk(st['autoPrefs']['freeFirst'] is False and st['autoPrefs']['outsideFree'] is False and not any(a.get('outside') for a in st['assign']), 'I: sin «Priorizar lo gratuito» no se arman visitas exteriores', st['autoPrefs'])
+        chk(st['autoPrefs']['freeFirst'] is False and st['autoPrefs']['outsideFree'] is False and not any(a.get('outside') for a in st['assign']), 'I: sin «Solo visitas gratuitas» no se arman visitas exteriores', st['autoPrefs'])
         pg.context.close()
         # desmarcar quita las exteriores y no vuelve a preguntar; marcar otra vez pregunta de nuevo
         pg, errs = mk(b, 390)
         abrir_wiz(pg)
-        pg.click('#w_free'); pg.wait_for_timeout(400); pg.click('#dlgYes'); pg.wait_for_timeout(400)
-        pg.click('#w_free'); pg.wait_for_timeout(400)
-        chk(not dlg_open(pg) and not pg.evaluate("document.querySelector('#w_free').checked") and pg.inner_text('#w_freenote').strip() == '', 'I: al desmarcar no pregunta nada y se va la nota')
-        pg.click('#w_free'); pg.wait_for_timeout(400)
-        chk(dlg_open(pg), 'I: al volver a marcar, el cartel pregunta de nuevo')
+        pg.check('#w_free'); pg.wait_for_timeout(400); pg.click('#dlgYes'); pg.wait_for_timeout(400)
+        pg.uncheck('#w_free'); pg.wait_for_timeout(400)
+        chk(not dlg_open(pg) and not pg.evaluate("document.querySelector('#w_free').checked") and pg.inner_text('#w_freenote').strip() == '', 'I: al apagarlo no pregunta nada y se va la nota')
+        pg.check('#w_free'); pg.wait_for_timeout(400)
+        chk(dlg_open(pg), 'I: al volver a prenderlo, el cartel pregunta de nuevo')
         pg.click('#dlgNo'); pg.wait_for_timeout(300)
         pg.context.close()
         # lo que se eligió queda guardado: al volver a abrir no pregunta y se puede cambiar
         pg, errs = mk(b, 390)
         abrir_wiz(pg, extra={'autoPrefs': AP(freeFirst=True, outsideFree=True)})
-        chk(pg.evaluate("document.querySelector('#w_free').checked") and not dlg_open(pg), 'I: con lo guardado, «Priorizar lo gratuito» ya viene marcado y no vuelve a preguntar')
+        chk(pg.evaluate("document.querySelector('#w_free').checked") and not dlg_open(pg), 'I: con lo guardado, «Solo visitas gratuitas» ya viene prendido y no vuelve a preguntar')
         note = pg.inner_text('#w_freenote').strip()
         chk('visitas exteriores' in note.lower() and 'cambiar' in note.lower(), 'I: la nota dice que incluye visitas exteriores y ofrece «Cambiar»', note)
         pg.click('#w_freenote button'); pg.wait_for_timeout(400)

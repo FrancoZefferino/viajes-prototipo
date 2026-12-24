@@ -161,8 +161,8 @@ with sync_playwright() as p:
     def _():
         pg, errs = mk(b, 390)
         setup(pg, 'roma', '2027-01-19', '2027-01-19', [], None, [], {'autoPrefs': AP(must=CARGADO)})
-        pg.evaluate("window.__WZ_MS = 2500"); pg.evaluate("App.wizard()"); pg.wait_for_timeout(900)
-        pg.click('#wgo'); pg.wait_for_function("!document.getElementById('thinking')", timeout=90000); pg.wait_for_timeout(900)
+        wz_abrir(pg, 3, ms=2500)   # v58.49: «Generar itinerario» está en el paso 3
+        wz_generar(pg, 90000, 900)
         t = aviso(pg); settle(pg)
         st = S(pg)
         chk(sorted(a['id'] for a in st['assign']) == sorted(CARGADO), 'F1: los seis imprescindibles siguen en el itinerario (con un solo día no se saca ninguno)', [a['id'] for a in st['assign']])

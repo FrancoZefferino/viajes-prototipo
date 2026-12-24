@@ -21,19 +21,19 @@ def day0(pg):   # el día 1 tal como lo armó la app (App._plans, el mismo ganch
 hm = lambda m: f'{m // 60}:{m % 60:02d}'
 PR={}
 def gen(pg, free=False, cap=None, until=None, days=None):
-    pg.evaluate("App.wizard()"); pg.wait_for_timeout(500)
-    # todos los días
-    pg.evaluate("document.querySelectorAll('.w_day').forEach(x => { if (!x.checked) { x.checked = true; } }); App.wdayNote()")
+    # v58.49: el asistente tiene 3 pasos. Los días y la hora máxima de cada uno están en el paso 2 (cada día, en su pantalla);
+    # lo gratuito y el tope, en el paso 3. cap: el tope POR PERSONA ('' = «Sin tope»); antes se escribía el total del grupo.
+    wz_abrir(pg, 2)
+    wz_todos(pg)   # todos los días
+    for k, v in (until or {}).items(): wz_dia(pg, k, maxima=v)
+    wz_seguir(pg)
     if free:
-        pg.check('#w_free')
         # desde la v58.2, al marcarlo sale «¿Incluir visitas exteriores?»; «Solo actividades gratuitas» deja todo como antes
-        pg.wait_for_selector('#dlgback.open #dlgNo', timeout=3000)
-        pg.click('#dlgNo'); pg.wait_for_timeout(300)
-    if cap is not None: pg.fill('#w_cap', str(cap))
-    if until:
-        for k,v in until.items(): pg.fill(f'#wu_{k}', v)
-    pg.click('#wgo'); pg.wait_for_function("!document.getElementById('thinking')", timeout=60000); pg.wait_for_timeout(800)
+        wz_gratis(pg, False)
+    if cap is not None: wz_tope(pg, cap or None)
+    wz_generar(pg, 60000, 800)
     settle(pg)
+txt = lambda pg, sel='#modal': pg.evaluate("s => document.querySelector(s).innerText.replace(/\\u00a0/g, ' ').replace(/\\s+/g, ' ')", sel)
 def settle(pg):
     for _ in range(3):
         pg.evaluate("if (document.querySelector('#dlgback.open')) App.dlg(false)"); pg.wait_for_timeout(300)
@@ -46,38 +46,45 @@ with sync_playwright() as p:
         pg, errs = mk(b, W, H, mob); mockrates(pg)
         setup(pg,'paris','2027-01-19','2027-01-22',[],None,[],{'budget':{'amount':None,'cur':'USD','people':2,'items':[]}})
         pg.evaluate("window.__WZ_MS = 2500")
-        pg.evaluate("App.wizard()"); pg.wait_for_timeout(600)
-        t = pg.evaluate("document.querySelector('#modal').innerText.replace(/\\s+/g,' ')")
-        chk('Hasta las' in t and 'Priorizar lo gratuito' in t and 'Gasto máximo por día en entradas' in t and 'Para 2 personas' in t, 'el asistente muestra hora de fin, gratis y tope de gasto')
-        n = noover(pg); chk(n[0] and n[1], f'asistente sin desborde {n}')
-        pg.evaluate("document.querySelector('#modal').scrollTop = 99999"); pg.wait_for_timeout(200)
-        pg.screenshot(path=OUT+f'v38_wiz_costos_{W}.png')
-        pg.evaluate("document.querySelector('#modal').scrollTop = 0"); pg.wait_for_timeout(100)
+        # v58.49: «Planificación inteligente» en 3 pasos. La hora de fin está en el paso 2 («Terminar»: «Según mi ritmo» u «Hora máxima»,
+        # antes «Hasta las»); lo gratuito («Solo visitas gratuitas», antes «Priorizar lo gratuito») y el tope («Tope diario por persona», antes
+        # «Gasto máximo por día en entradas») están en el paso 3. El tope se escribe por persona y su pantalla dice cuánto es para el grupo.
+        wz_abrir(pg, 2)
+        t2 = txt(pg); n2 = noover(pg)
         pg.screenshot(path=OUT+f'v38_wiz_dias_{W}.png')
-        # validar «hasta»: demasiado temprano
-        pg.evaluate("document.querySelectorAll('.w_day').forEach(x => x.checked = true); App.wdayNote()")
-        pg.fill('#wu_0','10:00'); pg.click('#wgo'); pg.wait_for_timeout(500)
+        wz_seguir(pg)
+        t3 = txt(pg); n3 = noover(pg)
+        pg.screenshot(path=OUT+f'v38_wiz_costos_{W}.png')
+        wz_sub(pg, '#capbtn', 'cap'); pg.check('input[name=w_capmode][value=max]'); pg.wait_for_timeout(80); pg.fill('#w_cap', '40'); pg.wait_for_timeout(150)
+        grupo = txt(pg, '#wzcapgrp')
+        pg.click('.wzback'); pg.wait_for_timeout(200)   # se vuelve sin guardar: sigue sin tope
+        chk('Terminar' in t2 and 'Hora máxima' in t2 and 'Solo visitas gratuitas' in t3 and 'Tope diario por persona' in t3 and 'Para 2 personas: US$ 80 por día' in grupo, 'el asistente muestra hora de fin, gratis y tope de gasto', [grupo, t2[-160:], t3[-260:]])
+        chk(n2[0] and n2[1] and n3[0] and n3[1], f'asistente sin desborde {n2} {n3}')
+        chk('Sin tope' in txt(pg, '#capbtn'), 'v58.49: salir de la pantalla del tope con la flecha no lo guarda (sigue «Sin tope»)', txt(pg, '#capbtn'))
+        # validar la hora máxima: demasiado temprano. v58.49: se cambia en la pantalla del día (paso 2 → tocar el día) y el aviso sale al tocar «Guardar día»
+        wz_ir(pg, 2); wz_todos(pg)
+        wz_dia(pg, 0, maxima='10:00', guardar=False); pg.click('#wzsave'); pg.wait_for_timeout(500)
         tt = pg.evaluate("document.querySelector('#toast').textContent")
-        chk('al menos 1 h 30 min' in tt and not pg.query_selector('#thinking'), 'hasta las 10:00 (desde 9:30): avisa y no arma', tt)
-        pg.fill('#wu_0','')
-        pg.close() if False else None
+        chk('al menos 1 h 30 min' in tt and not pg.query_selector('#thinking') and wz_paso(pg) == [2, 'day'], 'hasta las 10:00 (desde 9:30): avisa y no arma', [tt, wz_paso(pg)])
+        pg.click('.wzback'); pg.wait_for_timeout(200)   # se sale sin guardar: el día sigue con el horario general
         # armado base vs con tope
-        pg.click('#wgo'); pg.wait_for_function("!document.getElementById('thinking')", timeout=60000); pg.wait_for_timeout(800)
+        wz_seguir(pg); wz_generar(pg, 60000, 800)
         settle(pg)
         base = prices(pg); chk(len(base) >= 8, f'armado base con {len(base)} lugares')
         b0 = day0(pg)
         a0 = S(pg)['autoPrefs']; chk(a0['freeFirst'] is False and a0['dayCap'] is None, 'sin elegir nada: no queda ni gratis ni tope')
-        # con tope bajo (por 2 personas → 12 US$/día = 5 € por persona)
-        gen(pg, cap=80)
+        # con tope bajo. v58.49: se escribe por persona: US$ 40 por persona × 2 personas = US$ 80 por día para el grupo, que es lo que se guarda (como antes)
+        gen(pg, cap=40)
         a1 = S(pg)['autoPrefs']; chk(a1['dayCap'] == {'amount':80,'cur':'USD'}, f'tope guardado {a1["dayCap"]}')
         capped = prices(pg)
         cost = pg.evaluate("""() => { const s = JSON.parse(localStorage.getItem('viajes-v4')); const r = {}; return null }""")
         pg.evaluate("window.__x = 1")
         chk(len(capped) >= 6, f'con tope: igual arma {len(capped)} lugares')
-        # reabrir: el asistente recuerda el tope
-        pg.evaluate("App.wizard()"); pg.wait_for_timeout(500)
-        chk(pg.input_value('#w_cap') == '80', 'el asistente recuerda el tope')
-        pg.evaluate("App.close()"); pg.wait_for_timeout(200)
+        # reabrir: el asistente recuerda el tope (v58.49: lo muestra por persona, en la fila del paso 3 y en su pantalla, con el total del grupo abajo)
+        wz_abrir(pg, 3)
+        fila = txt(pg, '#capbtn'); wz_sub(pg, '#capbtn', 'cap')
+        chk(pg.input_value('#w_cap') == '40' and 'US$ 40' in fila and 'Para 2 personas: US$ 80 por día' in txt(pg, '#wzcapgrp'), 'el asistente recuerda el tope', [fila, pg.input_value('#w_cap'), txt(pg, '#wzcapgrp')])
+        wz_cerrar(pg)
         # presupuesto: el costo estimado por persona de lo armado respeta el tope (12 US$ / 2 personas / 1,2 = 5 € por persona)
         pg.evaluate("App.budget()"); pg.wait_for_timeout(600)
         days = pg.evaluate("[...document.querySelectorAll('.bday')].map(e => (e.querySelector('summary')||e).innerText.replace(/\\u00a0/g,' ').replace(/\\s+/g,' ').trim())")
@@ -105,8 +112,9 @@ with sync_playwright() as p:
     # datos dañados del armado
     pg, errs = mk(b, 390, 844, True); mockrates(pg)
     setup(pg,'paris','2027-01-19','2027-01-22',[],None,[],{'autoPrefs':{'excursions':[],'must':[],'strict':False,'freeFirst':'sí','dayCap':{'amount':-3,'cur':'XXX'}}})
-    pg.evaluate("App.wizard()"); pg.wait_for_timeout(500)
-    chk(not pg.is_checked('#w_free') and pg.input_value('#w_cap')=='', 'autoPrefs dañado: se limpia')
+    wz_abrir(pg, 3)   # v58.49: lo gratuito y el tope están en el paso 3; el tope, en su pantalla («Sin tope» elegido y sin número)
+    libre = pg.is_checked('#w_free'); fila = txt(pg, '#capbtn'); wz_sub(pg, '#capbtn', 'cap')
+    chk(not libre and 'Sin tope' in fila and pg.is_checked('input[name=w_capmode][value=none]') and pg.locator('#w_cap').count() == 0, 'autoPrefs dañado: se limpia', [libre, fila])
     chk(not [e for e in errs if 'PAGEERR' in e], 'sin errores de página'); pg.context.close()
     b.close()
 print('TOTAL errores de página:', sum(len([e for e in x if 'PAGEERR' in e]) for x in ALL))

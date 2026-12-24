@@ -1,5 +1,5 @@
 # v58.15 · Ajustes de pantallas (diseño en claude/diseno-v58-15.md del Proyecto).
-# A. Encabezado (sin las 3 rayitas, sin «Modo demostración», botón de ciudad solo en el mapa), Perfil (orden y nombres) y «Personalizá tu experiencia».
+# A. Encabezado (sin las 3 rayitas, sin «Modo demostración», botón de ciudad solo en el mapa), Perfil (orden y nombres) y el paso 1 del asistente (antes, «Personalizá tu experiencia»).
 # tiempo-maximo: 600
 import sys, json, re
 sys.path.insert(0, '/tmp/h8')
@@ -78,7 +78,7 @@ with sync_playwright() as p:
             go(pg, mobile, 'map')
             chk(vis(pg, '.maphead .citybtn' if mobile else '.phead .citybtn'), f'{tag}: sin viaje, en el Mapa sí está el botón de ciudad')
             # con viaje: igual (solo en el mapa), la «F» siempre
-            setup(pg, 'roma', '2027-01-19', '2027-01-25', extra={'prefsDone': False})   # prefsDone: false = todavía no pasó por «Personalizá tu experiencia»
+            setup(pg, 'roma', '2027-01-19', '2027-01-25', extra={'prefsDone': False})   # prefsDone: false = todavía no pasó por las preferencias del asistente
             for tab in ('home', 'trip', 'tickets', 'settings'):
                 go(pg, mobile, tab)
                 chk(not vis(pg, '.phead .citybtn') and not vis(pg, '.maphead .citybtn') and vis(pg, '.phead .profbtn'), f'{tag}: con viaje, en «{tab}» no hay botón de ciudad y sí la «F»')
@@ -112,17 +112,18 @@ with sync_playwright() as p:
             chk(pg.evaluate("!!document.querySelector('#pfform [aria-label=\"Preferencia de caminata\"]')"), f'{tag}: …y la barra de caminata se anuncia como «Preferencia de caminata»')
             pg.evaluate("App.close()"); wait_ui(pg, 250)
 
-            # «Personalizá tu experiencia» (la primera vez): mismo orden, sin el menú ≡
-            pg.evaluate("App.wizard()"); wait_ui(pg, 500)
+            # v58.49: «Personalizá tu experiencia» pasó a ser el paso 1 («Tu estilo de viaje») de «Planificación inteligente». Los cuatro bloques siguen el
+            # mismo orden (intereses, ritmo, caminata, movilidad) con los títulos del diseño nuevo, y el paso se recorre en cada armado: por eso ya no hace
+            # falta el texto que decía dónde cambiar las preferencias después, ni la nota «Preferencia de caminata: …» que traía «Crear mi itinerario».
+            wz_abrir(pg, 1); wait_ui(pg, 300)
             t = sheet_text(pg)
-            chk('Personalizá tu experiencia' in t, f'{tag}: «Generar itinerario inteligente» por primera vez abre «Personalizá tu experiencia»', t[:120])
-            hs = pg.evaluate("[...document.querySelectorAll('#pfform .ph3')].map(e => e.innerText.trim())")
-            chk(hs == PREFS, f'{tag}: …con el mismo orden y los mismos nombres', hs)
-            # v58.15: el texto dice dónde se cambia ahora (Ajustes → Cuenta → Preferencias de viaje), no «desde tu perfil, en la «F»»
-            chk('menú' not in t and 'Ajustes → Cuenta → Preferencias de viaje' in t, f'{tag}: …y ya no manda al «menú ≡»: dice que se cambia desde Ajustes → Cuenta → Preferencias de viaje', t[:260])
-            pg.click('#modal button:has-text("Continuar")'); wait_ui(pg, 500)
-            t = sheet_text(pg)
-            chk('Preferencia de caminata:' in t and 'Capacidad para caminar' not in t, f'{tag}: …y la nota del asistente dice «Preferencia de caminata»', t[:300])
+            chk(wz_paso(pg) == [1, ''] and 'Planificación inteligente' in t and 'Tu estilo de viaje' in t, f'{tag}: «Generar itinerario inteligente» abre «Planificación inteligente» en el paso 1, «Tu estilo de viaje»', t[:120])
+            hs = pg.evaluate("[...document.querySelectorAll('#pfform > .wzh3, #pfform .wzwalk .wzcardh span, #pfform .wzmov summary b')].map(e => e.innerText.trim())")
+            chk(hs == ['¿Qué te interesa?', 'Ritmo de viaje', '¿Cuánto querés caminar?', 'Movilidad'], f'{tag}: …con el mismo orden que en Perfil: intereses, ritmo, caminata y movilidad', hs)
+            chk('menú' not in t and 'en la «F»' not in t and pg.evaluate("!!document.querySelector('#pfform #pf_fit[aria-label=\"Cuánto querés caminar\"]')"), f'{tag}: …no manda al «menú ≡» y la barra de caminata se anuncia como «Cuánto querés caminar»', t[:260])
+            vistos = [t]
+            wz_seguir(pg); vistos.append(sheet_text(pg)); wz_seguir(pg); vistos.append(sheet_text(pg))
+            chk(wz_paso(pg) == [3, ''] and not any('Capacidad para caminar' in x for x in vistos), f'{tag}: …y en ninguno de los tres pasos queda el nombre viejo «Capacidad para caminar»', wz_paso(pg))
             pg.evaluate("App.close()"); wait_ui(pg, 250)
 
             # Mi viaje vacío: el texto también usa el nombre nuevo
@@ -133,12 +134,12 @@ with sync_playwright() as p:
 
     # ---------- B. El cartel del itinerario: con avisos pasa a ser una ventana con ✕ y «Entendido» ----------
     def generar(pg):
-        pg.click('#wgo'); pg.wait_for_function("!document.getElementById('thinking')", timeout=90000); pg.wait_for_timeout(900)
+        wz_generar(pg, 90000, 900)
     def abrir_wiz(pg, city, s, e, gratis=False):
         setup(pg, city, s, e)
-        pg.evaluate("window.__WZ_MS = 2500"); pg.evaluate("App.wizard()"); pg.wait_for_timeout(800)
-        if gratis:   # «Priorizar lo gratuito» → «Solo actividades gratuitas»: el armado avisa cuántos lugares con entrada quedaron afuera
-            pg.click('#w_free'); pg.wait_for_timeout(400); pg.click('#dlgNo'); pg.wait_for_timeout(400)
+        wz_abrir(pg, 3, ms=2500)   # v58.49: «Generar itinerario» está en el paso 3
+        if gratis:   # «Solo visitas gratuitas» → «Solo actividades gratuitas»: el armado avisa cuántos lugares con entrada quedaron afuera
+            wz_gratis(pg, False)
     def dlg_abierto(pg): return pg.evaluate("document.querySelector('#dlgback').classList.contains('open')")
     def dlg_titulo(pg): return pg.evaluate("(document.querySelector('#dlg h3') || {innerText: ''}).innerText.trim()")
     def toast_txt(pg): return pg.evaluate("document.querySelector('#toast').textContent")
@@ -278,7 +279,7 @@ with sync_playwright() as p:
                 chk(sin_desborde(pg), f'{tag}: no se desborda a los costados')
                 if W == 390 and con_lugares:
                     pg.click('#howplan [data-go=smart]'); pg.wait_for_timeout(700)
-                    chk(modal_open(pg) and ('Crear mi itinerario' in sheet_text(pg) or 'Personalizá tu experiencia' in sheet_text(pg)), f'{tag}: «Generar itinerario inteligente» abre el armado, como siempre', sheet_text(pg)[:80])
+                    chk(modal_open(pg) and wz_paso(pg) == [1, ''] and 'Planificación inteligente' in sheet_text(pg), f'{tag}: «Generar itinerario inteligente» abre el armado, como siempre (v58.49: «Planificación inteligente», paso 1)', sheet_text(pg)[:80])
                     pg.evaluate("App.close()"); wait_ui(pg, 300)
                     pg.click('#howplan [data-go=manual]'); pg.wait_for_timeout(700)
                     chk(pg.evaluate("document.querySelector('.app').classList.contains('scr-map')") and 'Tocá un lugar del mapa' in toast_txt(pg), f'{tag}: «Crear itinerario manualmente» va directo al mapa, con el aviso de cómo elegir lugares', toast_txt(pg))

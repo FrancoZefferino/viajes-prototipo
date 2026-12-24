@@ -13,11 +13,15 @@ def settle(pg):
         pg.evaluate("if (document.querySelector('#dlgback.open')) App.dlg(false)"); pg.wait_for_timeout(300)
         pg.evaluate("if (document.querySelector('#modal.open')) App.close()"); pg.wait_for_timeout(200)
 def gen(pg, until=None):
-    pg.evaluate("App.wizard()"); pg.wait_for_timeout(500)
-    pg.evaluate("document.querySelectorAll('.w_day').forEach(x => { if (!x.checked) { x.checked = true; } }); App.wdayNote()")
-    for k,v in (until or {}).items(): pg.fill(f'#wu_{k}', v)
-    pg.click('#wgo'); pg.wait_for_function("!document.getElementById('thinking')", timeout=60000); pg.wait_for_timeout(800)
+    # v58.49: el asistente tiene 3 pasos. La hora máxima de cada día se elige en su pantalla (paso 2 → tocar el día);
+    # '' = sin hora máxima («Según mi ritmo»), que es lo que antes era dejar vacío «Hasta las».
+    wz_abrir(pg, 2)
+    wz_todos(pg)
+    for k, v in (until or {}).items(): wz_dia(pg, k, maxima=v or False)
+    wz_seguir(pg)
+    wz_generar(pg, 60000, 800)
     settle(pg)
+hora = lambda pg, k: pg.inner_text(f'.wday[data-k="{k}"] .wdtime').replace('\xa0', ' ').strip()
 LEG = lambda pg: S(pg)['trip']['legs'][0]['id']
 with sync_playwright() as p:
     b = browser(p)
@@ -30,9 +34,14 @@ with sync_playwright() as p:
     chk(lim.get(lid + ':0') == 900 and len(lim) == 1, '20: tras generar con «Hasta las 15:00» queda guardado en el viaje', lim)
     pg.reload(); pg.wait_for_timeout(1500)
     chk(S(pg).get('limits', {}).get(lid + ':0') == 900, '20: sigue después de recargar la app')
-    pg.evaluate("App.wizard()"); pg.wait_for_timeout(500)
-    chk(pg.input_value('#wu_0') == '15:00', '20: el asistente vuelve a mostrar 15:00', pg.input_value('#wu_0'))
-    chk(pg.input_value('#wu_1') == '19:30' and list(S(pg).get('limits', {})) == [lid + ':0'], '20: los otros días siguen con el 19:30 de siempre, que no es un límite guardado', (pg.input_value('#wu_1'), S(pg).get('limits')))
+    # v58.49: los días están en el paso 2. Cada fila dice su horario («09:30 – 15:00» si tiene hora máxima, «Desde las 09:30» si no) y la hora
+    # se ve y se cambia en la pantalla del día. Los días ya armados arrancan sin marcar («Queda como está»): se marcan para leer su horario.
+    wz_abrir(pg, 2); wz_todos(pg)
+    f0 = hora(pg, 0); wz_sub(pg, '.wday[data-k="0"] .wdrow', 'day'); h0 = pg.input_value('#wd_until'); pg.click('.wzback'); pg.wait_for_timeout(200)
+    chk(h0 == '15:00' and f0 == '09:30 – 15:00', '20: el asistente vuelve a mostrar 15:00', (h0, f0))
+    # el día 2 no tiene hora máxima; si se le pide una, se ofrece el 19:30 de siempre (se sale sin guardar)
+    f1 = hora(pg, 1); wz_dia(pg, 1, propio=True, guardar=False); wz_final(pg, 'hard', None, 'wd'); h1 = pg.input_value('#wd_until'); pg.click('.wzback'); pg.wait_for_timeout(200)
+    chk(h1 == '19:30' and f1 == 'Desde las 09:30' and list(S(pg).get('limits', {})) == [lid + ':0'], '20: los otros días siguen con el 19:30 de siempre, que no es un límite guardado', (h1, f1, S(pg).get('limits')))
     settle(pg)
     # editar el día (agregar una visita) no pierde el límite
     pg.evaluate("App.openDay && App.openDay(0)")

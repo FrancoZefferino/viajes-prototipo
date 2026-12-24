@@ -107,3 +107,97 @@ def ajustes_sub(pg, k, ms=350):
     cuenta (Mi cuenta, Mis viajes, Preferencias), app (Idioma, Sin conexión, Copia de seguridad, Notificaciones),
     moneda (la tarjeta de Moneda) o ayuda (Diagnóstico técnico, Acerca de, Términos, Privacidad y la versión)."""
     pg.click(f'#pbody [data-sub={k}]'); pg.wait_for_timeout(ms)
+
+# ---------- v58.49 · «Planificación inteligente»: el asistente de armado en 3 pasos ----------
+# Las pruebas lo manejan como una persona: «Continuar» entre pasos, cada subpantalla se abre tocando su fila y se cierra con su botón de guardar.
+WZ_PASO = "(() => { const w = document.querySelector('#modal.open.wzfull .wz'); return w ? [+w.dataset.step, w.dataset.sub || ''] : null; })()"
+def wz_paso(pg): return pg.evaluate(WZ_PASO)
+def wz_fuera(pg):
+    """Saca el puntero de encima del botón de abajo (si queda ahí, el botón se ve con el color de «pasar por encima»)."""
+    pg.mouse.move(1, 1)
+def wz_seguir(pg):
+    # el asistente ignora el botón de abajo durante 0,4 s después de cambiar de pantalla (un doble toque no puede avanzar dos pasos): se espera ese tiempo
+    n = wz_paso(pg)[0]; pg.wait_for_timeout(420); pg.click('#wznext'); pg.wait_for_selector(f'.wz[data-step="{n + 1}"]:not([data-sub])', timeout=8000); wz_fuera(pg); pg.wait_for_timeout(120)
+def wz_abrir(pg, paso=1, ms=None):
+    """Abre el asistente y avanza hasta el paso pedido (1 a 3). ms: cuánto piensa el armado (window.__WZ_MS)."""
+    if ms is not None: pg.evaluate("ms => { window.__WZ_MS = ms; }", ms)
+    pg.evaluate('App.wizard()'); pg.wait_for_selector('.wz[data-step="1"]', timeout=8000); pg.wait_for_timeout(150)
+    for _ in range(1, paso): wz_seguir(pg)
+def wz_ir(pg, paso):
+    """Con el asistente abierto, va al paso pedido con la flecha de volver o con «Continuar»."""
+    while wz_paso(pg)[1]: pg.click('.wzback'); pg.wait_for_timeout(120)
+    while wz_paso(pg)[0] > paso: pg.click('.wzback'); pg.wait_for_timeout(120)
+    while wz_paso(pg)[0] < paso: wz_seguir(pg)
+def wz_sub(pg, sel, nombre):
+    pg.click(sel); pg.wait_for_selector(f'.wz[data-sub="{nombre}"]', timeout=8000); pg.wait_for_timeout(120)
+def wz_guardar(pg):
+    pg.click('#wzsave'); pg.wait_for_selector('.wz:not([data-sub])', timeout=8000); wz_fuera(pg); pg.wait_for_timeout(120)
+def wz_hora(pg, sel, v):
+    pg.fill(sel, v); pg.dispatch_event(sel, 'change'); pg.wait_for_timeout(60)
+def wz_final(pg, modo, hora=None, pre='wg'):
+    """«Terminar»: 'pace' (Según mi ritmo) u 'hard' (Hora máxima, con su hora). pre: 'wg' en el horario general, 'wd' en el de un día."""
+    caja = '.wzgen' if pre == 'wg' else '#wd_card'
+    pg.click(f'{caja} .wend [data-m="{modo}"]'); pg.wait_for_timeout(100)
+    if modo == 'hard' and hora: wz_hora(pg, f'#{pre}_until', hora)
+def wz_general(pg, desde=None, maxima=None):
+    """En el paso 2: el horario general. maxima: hora de «Hora máxima», o False para «Según mi ritmo»."""
+    if desde: wz_hora(pg, '#wg_from', desde)
+    if maxima: wz_final(pg, 'hard', maxima)
+    elif maxima is False: wz_final(pg, 'pace')
+def wz_dia(pg, k, on=None, modo=None, sumar=None, propio=None, desde=None, maxima=None, guardar=True):
+    """En el paso 2: abre el día k y cambia lo pedido. propio=False vuelve al horario general; desde o maxima lo hacen propio."""
+    wz_sub(pg, f'.wday[data-k="{k}"] .wdrow', 'day')
+    if on is not None: pg.set_checked('#wd_on', on); pg.wait_for_timeout(100)
+    if modo: pg.click(f'.wz .wmode [data-m="{modo}"]'); pg.wait_for_timeout(100)
+    if sumar: wz_hora(pg, '#wd_fill', sumar)
+    if propio is None and (desde or maxima is not None): propio = True
+    if propio is not None: pg.set_checked('#wd_gen', not propio); pg.wait_for_timeout(100)
+    if desde: wz_hora(pg, '#wd_from', desde)
+    if maxima: wz_final(pg, 'hard', maxima, 'wd')
+    elif maxima is False: wz_final(pg, 'pace', None, 'wd')
+    if guardar: wz_guardar(pg)
+def wz_contador(pg, campo, valor):
+    """Lleva un contador (− n +) al valor pedido, tocando sus botones."""
+    for _ in range(30):
+        v = int(pg.inner_text(f'#w_{campo}'))
+        if v == valor: return
+        pg.click(f'.wzstepper[data-f="{campo}"] [data-d="{1 if v < valor else -1}"]'); pg.wait_for_timeout(40)
+    raise AssertionError(f'el contador {campo} no llegó a {valor}')
+def wz_limites(pg, valores=None, estrictos=None):
+    """En el paso 3: «Límites de visitas por día» (valores: {monumento, museo, parque}; estrictos: True / False)."""
+    wz_sub(pg, '#limbtn', 'lim')
+    for c, v in (valores or {}).items(): wz_contador(pg, c, v)
+    if estrictos is not None: pg.check(f'input[name=w_strict][value="{1 if estrictos else 0}"]')
+    wz_guardar(pg)
+def wz_tope(pg, valor):
+    """En el paso 3: «Tope diario por persona» (valor por persona, o None para «Sin tope»)."""
+    wz_sub(pg, '#capbtn', 'cap')
+    if valor is None: pg.check('input[name=w_capmode][value=none]')
+    else: pg.check('input[name=w_capmode][value=max]'); pg.wait_for_timeout(80); pg.fill('#w_cap', str(valor))
+    wz_guardar(pg)
+def wz_elegir(pg, tipo, ids):
+    """En el paso 3: marca lugares como imprescindibles (tipo 'must') o a excluir ('excl')."""
+    wz_sub(pg, f'#{tipo}btn', 'pick')
+    for i in ids: pg.check(f'.mrow input[value="{i}"]')
+    wz_guardar(pg)
+def wz_excursiones(pg, ids):
+    wz_sub(pg, '#excbtn', 'exc')
+    for i in ids: pg.check(f'.w_exc[value="{i}"]')
+    wz_guardar(pg)
+def wz_gratis(pg, exteriores):
+    """En el paso 3: «Solo visitas gratuitas» y la respuesta al cartel de visitas exteriores."""
+    pg.check('#w_free'); pg.wait_for_selector('#dlgback.open'); pg.wait_for_timeout(150)
+    pg.click('#dlgYes' if exteriores else '#dlgNo'); pg.wait_for_timeout(200)
+def wz_lanzar(pg):
+    """Toca «Generar itinerario» y no espera a que termine (para mirar la pantalla «Armando recorrido…»)."""
+    pg.wait_for_timeout(420)   # misma espera que en wz_seguir: «Generar itinerario» no responde al segundo toque de un doble toque
+    pg.click('#wgo')
+def wz_generar(pg, espera=120000, pausa=800):
+    wz_lanzar(pg); pg.wait_for_function("!document.getElementById('thinking')", timeout=espera); pg.wait_for_timeout(pausa)
+def wz_todos(pg):
+    """En el paso 2: marca todos los días (los que ya tienen visitas arrancan sin marcar, para que queden como están)."""
+    for k in pg.evaluate("[...document.querySelectorAll('.wz .w_day')].filter(x => !x.checked && !x.disabled).map(x => x.value)"):
+        pg.check(f'.wz .w_day[value="{k}"]'); pg.wait_for_timeout(40)
+def wz_cerrar(pg):
+    """Cierra el asistente con la ✕ del encabezado."""
+    pg.click('#modal .wzx'); pg.wait_for_timeout(300)
