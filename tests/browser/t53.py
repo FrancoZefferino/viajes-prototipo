@@ -24,13 +24,17 @@ def dlg_open(pg): return pg.evaluate("document.querySelector('#dlgback').classLi
 def cerrar_dlg(pg):   # v58.15: la ventana de avisos «Itinerario listo» no tiene «No»: se cierra con «Entendido»; las demás, con «No» como siempre
     pg.click('#dlgNo' if pg.locator('#dlgNo').count() else '#dlgYes')
 def armar_omitiendo(pg):
-    pg.evaluate("window.__WZ_MS = 6000"); pg.evaluate('App.wizard()'); pg.wait_for_timeout(800)
-    pg.click('#wgo'); pg.wait_for_timeout(600)
+    # v58.49: los traslados que faltan se piden al continuar el paso 2 («Días y horarios»); una vez resueltos se pasa al paso 3, y ahí se genera.
+    # Antes se pedían al tocar «Crear mi itinerario», que estaba en la misma ventana que los días.
+    wz_abrir(pg, 2, ms=6000); pg.wait_for_timeout(420)
+    pg.click('#wznext'); pg.wait_for_timeout(600)
     textos = []
     for _ in range(4):
         if not dlg_open(pg): break
         textos.append(pg.locator('#dlg').inner_text())
         cerrar_dlg(pg); pg.wait_for_timeout(700)
+    pg.wait_for_selector('.wz[data-step="3"]:not([data-sub])', timeout=8000)
+    wz_lanzar(pg); pg.wait_for_timeout(600)
     pg.wait_for_selector('#thinking', state='detached', timeout=180000); pg.wait_for_timeout(1500)
     for _ in range(4):
         if dlg_open(pg): cerrar_dlg(pg); pg.wait_for_timeout(500)
@@ -54,9 +58,9 @@ with sync_playwright() as p:
         pg.evaluate("App.tab('dest')"); pg.wait_for_timeout(400)
         tarj = pg.locator('.trcard').all_inner_texts()
         chk(len(tarj) == 2 and all('Omitido' in x and 'no arma' not in x for x in tarj), 'A5: la tarjeta del traslado omitido no dice que el día no se arma', tarj)
-        pg.evaluate('App.wizard()'); pg.wait_for_timeout(600)
+        wz_abrir(pg, 2); pg.wait_for_timeout(300)   # v58.49: los días están en el paso 2
         txt = pg.locator('#modal').inner_text()
-        chk(pg.locator('.w_day').count() == 10 and 'Traslado omitido' not in txt, 'A6: al reabrir el asistente, ningún día dice «Traslado omitido: este día no se arma»', txt.count('Traslado omitido'))
+        chk(pg.locator('.wz .w_day').count() == 10 and 'Traslado omitido' not in txt, 'A6: al reabrir el asistente, ningún día dice «Traslado omitido: este día no se arma»', txt.count('Traslado omitido'))
         chk(not [e for e in errs if 'PAGEERR' in e], 'A: sin errores de página', errs[:2])
         pg.context.close()
 
@@ -78,8 +82,9 @@ with sync_playwright() as p:
         pg, errs = mk(b, 390)
         setup(pg, extra={'trip': {'city': 'roma', 'legs': [{'id': 'L1', 'city': 'roma', 'start': '2027-01-11', 'end': '2027-01-14', 'hotel': None},
             {'id': 'L2', 'city': 'florencia', 'start': '2027-01-15', 'end': '2027-01-17', 'hotel': None}]}})
-        pg.evaluate("window.__WZ_MS = 4000"); pg.evaluate('App.wizard()'); pg.wait_for_timeout(800)
-        pg.click('#wgo'); pg.wait_for_timeout(600)
+        # v58.49: el traslado que falta se pide al continuar el paso 2
+        wz_abrir(pg, 2, ms=4000); pg.wait_for_timeout(420)
+        pg.click('#wznext'); pg.wait_for_timeout(600)
         chk(pg.input_value('#dlArrD') == '2027-01-14', 'C1: sin horas, se propone llegar el mismo día', pg.input_value('#dlArrD'))
         # después de un error (falta la llegada) el día sigue acomodándose solo
         pg.fill('#dlDep', '22:30'); pg.click('#dlgYes'); pg.wait_for_timeout(500)
@@ -89,6 +94,7 @@ with sync_playwright() as p:
         pg.fill('#dlDep', '20:00'); pg.fill('#dlArr', '21:40'); pg.wait_for_timeout(200)
         chk(pg.input_value('#dlArrD') == '2027-01-14', 'C4: 20:00 → 21:40: vuelve al mismo día', pg.input_value('#dlArrD'))
         pg.click('#dlgYes'); pg.wait_for_timeout(600)
+        wz_lanzar(pg); pg.wait_for_timeout(600)   # v58.49: con el traslado guardado se sigue al paso 3; ahí se genera
         pg.wait_for_selector('#thinking', state='detached', timeout=180000); pg.wait_for_timeout(1500)
         s = S(pg); t = s['transfers'].get('L1>L2') or {}; c = cnt(s)
         chk(t.get('arrDate') == '2027-01-14' and t.get('depT') == '20:00' and not t.get('arrPick'), 'C5: se guarda la llegada el mismo día, como propuesta (no elegida a mano)', t)

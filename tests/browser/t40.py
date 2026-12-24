@@ -16,7 +16,8 @@ def filas(city):
     out = subprocess.run(['node', '-e', f"import('{REPO}/src/data/gen/{city}.js').then(m => console.log(JSON.stringify(m.GEN)))"], capture_output=True, text=True).stdout
     return json.loads(out)
 def gen(pg):
-    pg.evaluate("window.__WZ_MS = 4500"); pg.evaluate('App.wizard()'); pg.wait_for_timeout(500); pg.click('#wgo'); pg.wait_for_timeout(600)
+    # v58.49: el asistente tiene 3 pasos; «Generar itinerario» está en el último
+    wz_abrir(pg, 3, ms=4500); wz_lanzar(pg); pg.wait_for_timeout(600)
 def cerrar_dlg(pg):   # v58.15: la ventana de avisos «Itinerario listo» no tiene «No»: se cierra con «Entendido»; las demás, con «No» como siempre
     pg.click('#dlgNo' if pg.locator('#dlgNo').count() else '#dlgYes')
 def waitplan(pg):

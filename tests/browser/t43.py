@@ -1,5 +1,6 @@
 # v58 · Mejoras de uso (pedido del 12/12): respiro de 10 minutos al llegar, barra de días que no salta, selector de ciudades por países,
-# «Personalizá tu experiencia» al armar el itinerario automático, y en «Crear mi itinerario»: copiar horarios, fin 19:30, hasta 10, paseos y excluir.
+# Las preferencias al armar el itinerario automático, y el asistente: horario general y de cada día, fin 19:30, hasta 10, paseos y excluir.
+# (v58.49: «Personalizá tu experiencia» y «Crear mi itinerario» son ahora los 3 pasos de «Planificación inteligente»; ver las secciones D y E.)
 import sys, json, re; sys.path.insert(0, '/tmp/h8')
 from h import *
 from playwright.sync_api import sync_playwright
@@ -226,7 +227,10 @@ with sync_playwright() as p:
             chk(not [e for e in errs if 'PAGEERR' in e], f'{W} · C3: sin errores de página', errs[:2])
             pg.close()
 
-    # ---------- D. «Personalizá tu experiencia» aparece al tocar el armado automático (no al crear el viaje) ----------
+    # ---------- D. Las preferencias se piden al tocar el armado automático (no al crear el viaje) ----------
+    # v58.49: la ventana «Personalizá tu experiencia» y «Crear mi itinerario» se unieron en «Planificación inteligente», de 3 pasos y a pantalla completa.
+    # Las preferencias son el paso 1 («Tu estilo de viaje»), con «Continuar» y la flecha de volver (antes «← Volver»); los días y horarios, el paso 2;
+    # las visitas y «Generar itinerario», el paso 3. El asistente empieza SIEMPRE por el paso 1 (antes, la segunda vez se salteaban las preferencias).
     def mtxt(pg): return pg.inner_text('#modal') if pg.locator('#modal.open').count() else ''
     def crear_viaje(pg, wizard=False):
         """Elegir Roma (Italia) → fechas → «Empezar el viaje». Con wizard=True se parte desde «Generar itinerario inteligente»."""
@@ -244,32 +248,33 @@ with sync_playwright() as p:
         crear_viaje(pg)
         st = S(pg)
         chk(st['onboarded'] is True and st['trip']['legs'][0]['city'] == 'roma', 'D1: el viaje se crea al tocar «Empezar el viaje»', (st.get('onboarded'), st['trip']['legs'][0]['city']))
-        chk('Personalizá tu experiencia' not in mtxt(pg), 'D1: al crear el viaje NO aparece «Personalizá tu experiencia»', mtxt(pg)[:80])
+        chk('Personalizá tu experiencia' not in mtxt(pg) and 'Tu estilo de viaje' not in mtxt(pg) and wz_paso(pg) is None, 'D1: al crear el viaje NO aparecen las preferencias (ni el asistente)', mtxt(pg)[:80])
         chk(st.get('prefsDone') is False, 'D1: todavía no personalizó (prefsDone = false)', st.get('prefsDone'))
-        # ahora toca el armado automático: aparece Personalizá, con «Continuar» y «← Volver»
-        pg.evaluate("App.wizard()"); pg.wait_for_timeout(700)
+        # ahora toca el armado automático: aparece el paso 1, con «Continuar» y la flecha de volver
+        wz_abrir(pg, 1)
         t = mtxt(pg)
-        chk('Personalizá tu experiencia' in t and 'Continuar' in t and '← Volver' in t, 'D1: al tocar armar el itinerario aparece «Personalizá tu experiencia» con «Continuar» y «← Volver»', t[:120])
-        chk('Crear mi itinerario' not in t, 'D1: y todavía no está el armado')
+        chk('Paso 1 de 3' in t and 'Tu estilo de viaje' in t and 'Continuar' in t and pg.locator('#modal .wzback').count() == 1 and 'Personalizá tu experiencia' not in t, 'D1: al tocar armar el itinerario aparece el paso 1, «Tu estilo de viaje», con «Continuar» y la flecha de volver', t[:120])
+        chk(wz_paso(pg) == [1, ''] and pg.locator('#wgo').count() == 0 and 'Generar itinerario' not in t and 'Días a planificar' not in t, 'D1: y todavía no está el armado', t[:120])
         pg.screenshot(path='/tmp/h8/t43_D1.png')
-        pg.click('#modal .btn.line:has-text("← Volver")'); pg.wait_for_timeout(400)
-        chk(pg.locator('#modal.open').count() == 0 and S(pg).get('prefsDone') is False, 'D1: «← Volver» cierra todo y sigue sin personalizar', mtxt(pg)[:60])
+        pg.click('#modal .wzback'); pg.wait_for_timeout(400)
+        chk(pg.locator('#modal.open').count() == 0 and S(pg).get('prefsDone') is False, 'D1: la flecha de volver cierra todo y sigue sin personalizar', mtxt(pg)[:60])
         # otra vez; cambia un gusto (museos: muchos) y sigue
-        pg.evaluate("App.wizard()"); pg.wait_for_timeout(600)
+        wz_abrir(pg, 1)
         lv = pg.evaluate("[...document.querySelectorAll('#pfform input[name=int_museo]')].map(e => e.value)")
         chk(sorted(lv) == ['0', '1', '2', '3', '4', '5'], 'D1: el formulario trae los gustos por categoría en una escala de 0 a 5 (museos)', lv)
-        pg.evaluate("document.querySelector('#pfform input[name=int_museo][value=\"5\"]').click()"); pg.wait_for_timeout(100)
-        pg.click('#modal .btn.block:has-text("Continuar")'); pg.wait_for_timeout(900)
+        pg.click('.wzint[data-c=museo] .seg6 input[value="5"] + span'); pg.wait_for_timeout(100)
+        wz_seguir(pg); pg.wait_for_timeout(400)
         t = mtxt(pg)
-        chk('Crear mi itinerario' in t and 'Personalizá' not in t, 'D1: «Continuar» abre «Crear mi itinerario»', t[:100])
+        chk('Paso 2 de 3' in t and 'Días y horarios' in t and 'Tu estilo de viaje' not in t, 'D1: «Continuar» abre el paso 2, «Días y horarios»', t[:100])
         st = S(pg)
         chk(st.get('prefsDone') is True, 'D1: queda guardado que ya personalizó (prefsDone = true)', st.get('prefsDone'))
         chk(st['prefs']['interests']['museo'] == 5, 'D1: y se guardó lo que eligió (museos: 5)', st['prefs']['interests'])
-        chk(pg.input_value('#w_museo') == '10', 'D1: «Crear mi itinerario» ya viene con 10 museos por día (museos 5 = me encantaría)', pg.input_value('#w_museo'))
-        pg.click('#modal .mclose'); pg.wait_for_timeout(300)
-        pg.evaluate("App.wizard()"); pg.wait_for_timeout(600)
+        wz_seguir(pg); wz_sub(pg, '#limbtn', 'lim')
+        chk(pg.inner_text('#w_museo').strip() == '10', 'D1: «Límites de visitas por día» ya viene con 10 museos por día (museos 5 = me encantaría)', pg.inner_text('#w_museo'))
+        wz_cerrar(pg)
+        wz_abrir(pg, 1)
         t = mtxt(pg)
-        chk('Crear mi itinerario' in t and 'Personalizá' not in t, 'D1: la próxima vez va directo a «Crear mi itinerario»', t[:80])
+        chk('Paso 1 de 3' in t and 'Personalizá' not in t and pg.evaluate("(document.querySelector('.wzint[data-c=museo] input:checked') || {}).value") == '5', 'D1: la próxima vez no hay otra ventana de preferencias: el paso 1 ya viene con lo que eligió (museos 5)', t[:80])
         chk(not [e for e in errs if 'PAGEERR' in e], 'D1: sin errores de página', errs[:2])
         pg.close()
 
@@ -280,84 +285,105 @@ with sync_playwright() as p:
         if pg.locator('#modal.open').count(): pg.evaluate("App.close()"); pg.wait_for_timeout(300)
         crear_viaje(pg, wizard=True)
         t = mtxt(pg)
-        chk('Personalizá tu experiencia' in t and 'Continuar' in t, 'D2: desde «Generar itinerario inteligente», después de elegir ciudad y fechas aparece «Personalizá tu experiencia»', t[:100])
+        chk('Paso 1 de 3' in t and 'Tu estilo de viaje' in t and 'Continuar' in t and 'Personalizá' not in t, 'D2: desde «Generar itinerario inteligente», después de elegir ciudad y fechas aparece el paso 1, «Tu estilo de viaje»', t[:100])
         chk(S(pg)['onboarded'] is True, 'D2: y el viaje ya está creado')
-        pg.click('#modal .btn.block:has-text("Continuar")'); pg.wait_for_timeout(900)
+        wz_seguir(pg); pg.wait_for_timeout(400)
         t = mtxt(pg)
-        chk('Crear mi itinerario' in t, 'D2: «Continuar» lleva a «Crear mi itinerario»', t[:100])
+        chk('Paso 2 de 3' in t and 'Días y horarios' in t, 'D2: «Continuar» lleva al paso 2, «Días y horarios»', t[:100])
         chk(not [e for e in errs if 'PAGEERR' in e], 'D2: sin errores de página', errs[:2])
         pg.close()
 
-    @sec('D3 · quien ya tenía viajes no vuelve a personalizar')
+    @sec('D3 · quien ya tenía viajes no ve una ventana aparte')
     def _():
         pg, errs = mk(b, 390)
         setup(pg, 'roma', '2027-01-19', '2027-01-25')
-        pg.evaluate("App.wizard()"); pg.wait_for_timeout(700)
+        wz_abrir(pg, 1)
         t = mtxt(pg)
-        chk('Crear mi itinerario' in t and 'Personalizá' not in t, 'D3: un viaje guardado de antes (sin el dato nuevo) va directo a «Crear mi itinerario»', t[:80])
+        chk(wz_paso(pg) == [1, ''] and 'Paso 1 de 3' in t and 'Personalizá' not in t, 'D3: un viaje guardado de antes (sin el dato nuevo) entra al asistente como todos, por el paso 1, sin ventana aparte', t[:80])
         chk(not [e for e in errs if 'PAGEERR' in e], 'D3: sin errores de página', errs[:2])
         pg.close()
 
-    # ---------- E. «Crear mi itinerario»: hasta 10, fin 19:30, copiar horarios, paseos a pie y excluir ----------
+    # ---------- E. El asistente: hasta 10, fin 19:30, horario general y de cada día, paseos a pie y excluir ----------
     def settle(pg):
         for _ in range(3):
             pg.evaluate("if (document.querySelector('#dlgback.open')) App.dlg(false)"); pg.wait_for_timeout(300)
             pg.evaluate("if (document.querySelector('#modal.open')) App.close()"); pg.wait_for_timeout(200)
     def generar(pg):
-        pg.click('#wgo'); pg.wait_for_function("!document.getElementById('thinking')", timeout=90000); pg.wait_for_timeout(800); settle(pg)
+        wz_generar(pg, 90000, 800); settle(pg)
     def asignados(pg): return [a['id'] for a in S(pg)['assign']]
-    def abrir_wiz(pg, W=390):
+    def abrir_wiz(pg, W=390, paso=3):
         setup(pg, 'roma', '2027-01-19', '2027-01-23')   # 5 días
-        pg.evaluate("window.__WZ_MS = 2500"); pg.evaluate("App.wizard()"); pg.wait_for_timeout(800)
+        wz_abrir(pg, paso, ms=2500)   # v58.49: los días y horarios están en el paso 2; las visitas y «Generar itinerario», en el 3
     def sin_desborde(pg):
-        return pg.evaluate("""() => { const w = innerWidth, d = document.documentElement.scrollWidth, m = document.querySelector('#modal.open');
-          return d <= w + 1 && (m ? m.scrollWidth <= m.clientWidth + 1 : true); }""")
+        return pg.evaluate("""() => { const w = innerWidth, d = document.documentElement.scrollWidth, m = document.querySelector('#modal.open'), c = document.querySelector('#modal.open .wzbody');
+          return d <= w + 1 && (m ? m.scrollWidth <= m.clientWidth + 1 : true) && (c ? c.scrollWidth <= c.clientWidth + 1 : true); }""")
+    # el horario que muestra la fila de cada día del paso 2, y si es un horario propio (en verde)
+    def filas(pg): return pg.evaluate("[...document.querySelectorAll('#wzdays .wday .wdtime')].map(e => e.innerText.replace(/\\u00a0/g, ' ').trim())")
+    def propios(pg): return pg.evaluate("[...document.querySelectorAll('#wzdays .wday .wdtime')].map(e => e.classList.contains('own'))")
+    def fila(pg, sel): return pg.inner_text(sel).replace('\xa0', ' ')
 
     @sec('E1 · hasta 10 visitas por día')
     def _():
         pg, errs = mk(b, 390)
         abrir_wiz(pg)
-        for k in ('monumento', 'museo', 'parque', 'tienda'):
-            op = pg.evaluate(f"[...document.querySelectorAll('#w_{k} option')].map(o => o.textContent.trim())")
-            chk(op == [str(n) for n in range(11)], f'E1: «{k}» ofrece de 0 a 10', op)
-        v = [pg.input_value(f'#w_{k}') for k in ('monumento', 'museo', 'parque')]
+        # v58.49: los máximos por día están en «Límites de visitas por día» (paso 3) y se cambian con un contador «− n +» que va de 0 a 10
+        # (antes, una lista desplegable de 0 a 10 en la misma ventana).
+        wz_sub(pg, '#limbtn', 'lim')
+        v = [pg.inner_text(f'#w_{k}').strip() for k in ('monumento', 'museo', 'parque')]
+        for k in ('monumento', 'museo', 'parque'):
+            tope = lambda d: pg.is_disabled(f'.wzstepper[data-f="{k}"] [data-d="{d}"]')
+            wz_contador(pg, k, 0); abajo = (pg.inner_text(f'#w_{k}').strip(), tope(-1))
+            wz_contador(pg, k, 10); arriba = (pg.inner_text(f'#w_{k}').strip(), tope(1))
+            chk(abajo == ('0', True) and arriba == ('10', True), f'E1: «{k}» ofrece de 0 a 10', (abajo, arriba))
+        pg.click('.wzback'); pg.wait_for_timeout(200)   # se sale sin guardar
+        # «Compras» ya no lleva número: Franco definió para la v58.49 que sea solo un interruptor (1 por día, como venía por defecto). Antes ofrecía de 0 a 10.
+        chk(pg.locator('#w_shops').count() == 1 and pg.locator('.wzstepper[data-f="tienda"]').count() == 0 and pg.locator('#w_tienda').count() == 0, 'E1: «Compras» es un interruptor, sin número (una por día)', fila(pg, 'label.wzline:has(#w_shops)'))
         chk(v == ['7', '5', '5'], 'E1: lo que viene elegido sale de tu escala de gustos 0–5 (monumentos 4 → 7 · museos 3 → 5 · parques 3 → 5)', v)
-        pg.select_option('#w_monumento', '10'); chk(pg.input_value('#w_monumento') == '10', 'E1: se puede elegir 10')
+        wz_limites(pg, {'monumento': 10}); wz_sub(pg, '#limbtn', 'lim')
+        chk(pg.inner_text('#w_monumento').strip() == '10' and pg.inner_text('#w_museo').strip() == '5', 'E1: se puede elegir 10 (y queda al volver a entrar; lo que se dejó sin guardar no quedó)', [pg.inner_text('#w_monumento'), pg.inner_text('#w_museo')])
         chk(not [e for e in errs if 'PAGEERR' in e], 'E1: sin errores de página', errs[:2])
         pg.close()
 
-    @sec('E2 · «Hasta las» ya viene con 19:30')
+    @sec('E2 · la hora máxima ya viene con 19:30')
     def _():
         pg, errs = mk(b, 390)
-        abrir_wiz(pg)
-        desde = pg.evaluate("[...document.querySelectorAll('.w_from')].map(e => e.value)")
-        hasta = pg.evaluate("[...document.querySelectorAll('.w_until')].map(e => e.value)")
-        chk(desde == ['09:30'] * 5 and hasta == ['19:30'] * 5, 'E2: cada día arranca a las 09:30 y termina a las 19:30', (desde, hasta))
-        t = mtxt(pg)
-        ayuda = t.split('Días a planificar')[1].split('¿Qué te gustaría hacer?')[0]
-        chk('19:30' in ayuda and 'Según mi ritmo' in ayuda and 'Hora máxima' in ayuda and 'desde las 07:00' in ayuda, 'E2: la aclaración explica «Desde las» (desde las 07:00), «Según mi ritmo» y «Hora máxima»', ayuda[ayuda.find('«Desde las»'):ayuda.find('«Desde las»') + 260])
-        modos = pg.evaluate("[...document.querySelectorAll('.wday .wend button.on')].map(b => b.dataset.m)")
-        chk(modos == ['pace'] * 5, 'E2: cada día arranca en «Según mi ritmo»', modos)
+        abrir_wiz(pg, paso=2)
+        # v58.49: hay un «Horario general» para todos los días (antes, «Desde las» y «Hasta las» en cada día). Arranca a las 09:30 y en «Según mi ritmo»;
+        # al pedir «Hora máxima» se ofrece 19:30. Cada fila de «Días a planificar» dice el horario de ese día.
+        antes = filas(pg); modo = pg.evaluate("[...document.querySelectorAll('.wzgen .wend button.on')].map(b => b.dataset.m)")
+        ayuda1 = fila(pg, '.wzgen')
+        wz_final(pg, 'hard'); ayuda2 = fila(pg, '.wzgen')
+        chk(pg.input_value('#wg_from') == '09:30' and pg.input_value('#wg_until') == '19:30' and antes == ['Desde las 09:30'] * 5 and filas(pg) == ['09:30 – 19:30'] * 5, 'E2: cada día arranca a las 09:30 y, si se pide una hora máxima, termina a las 19:30', (pg.input_value('#wg_from'), pg.input_value('#wg_until'), antes, filas(pg)))
+        # la aclaración: textos cortos en la tarjeta (antes, un párrafo). Que no se puede empezar antes de las 07:00 se avisa al intentarlo.
+        wz_hora(pg, '#wg_from', '06:00'); pg.wait_for_timeout(420); pg.click('#wznext'); pg.wait_for_timeout(500)
+        aviso = pg.evaluate("document.querySelector('#toast').textContent")
+        chk('Empezar a las' in ayuda1 and 'Según mi ritmo' in ayuda1 and 'Hora máxima' in ayuda1 and 'El día termina al completar el plan.' in ayuda1 and 'Terminar antes de las' in ayuda2 and 'Se aplica a los días sin horario propio.' in ayuda2
+            and 'a partir de las 07:00' in aviso and wz_paso(pg) == [2, ''], 'E2: la tarjeta explica «Empezar a las», «Según mi ritmo» y «Hora máxima», y avisa que se empieza desde las 07:00', (ayuda1, ayuda2, aviso, wz_paso(pg)))
+        chk(modo == ['pace'] and propios(pg) == [False] * 5, 'E2: el horario general arranca en «Según mi ritmo» y ningún día tiene horario propio', (modo, propios(pg)))
         chk(not [e for e in errs if 'PAGEERR' in e], 'E2: sin errores de página', errs[:2])
         pg.close()
 
-    @sec('E3 · copiar los horarios a los días siguientes')
+    @sec('E3 · el horario general vale para todos los días; cada día puede tener el suyo')
     def _():
         pg, errs = mk(b, 390)
-        abrir_wiz(pg)
-        btns = pg.evaluate("[...document.querySelectorAll('.wday')].map(w => { const b = w.querySelector('.wcopy'); return b ? b.innerText.trim() : null; })")
-        chk(btns == ['Copiar a los días siguientes'] * 4 + [None], 'E3: cada día trae «Copiar a los días siguientes», menos el último', btns)
-        pg.fill('#wf_0', '08:30'); pg.fill('#wu_0', '18:00')
-        pg.evaluate("document.querySelector('.wday[data-k=\"3\"] .w_day').click()")   # el día 3 destildado también recibe los horarios
-        pg.click('.wday[data-k="0"] .wcopy'); pg.wait_for_timeout(300)
-        desde = pg.evaluate("[...document.querySelectorAll('.w_from')].map(e => e.value)"); hasta = pg.evaluate("[...document.querySelectorAll('.w_until')].map(e => e.value)")
-        chk(desde == ['08:30'] * 5 and hasta == ['18:00'] * 5, 'E3: el día 1 copia «Desde 08:30 · Hasta 18:00» a todos los siguientes', (desde, hasta))
-        modos = pg.evaluate("[...document.querySelectorAll('.wday .wend button.on')].map(b => b.dataset.m)")
-        chk(modos == ['hard'] * 5, 'E3: escribir 18:00 pasó el día 1 a «Hora máxima» y la copia lleva también ese modo', modos)
-        pg.fill('#wf_2', '10:00'); pg.fill('#wu_2', '16:00'); pg.click('.wday[data-k="2"] .wcopy'); pg.wait_for_timeout(300)
-        desde = pg.evaluate("[...document.querySelectorAll('.w_from')].map(e => e.value)"); hasta = pg.evaluate("[...document.querySelectorAll('.w_until')].map(e => e.value)")
-        chk(desde == ['08:30', '08:30', '10:00', '10:00', '10:00'] and hasta == ['18:00', '18:00', '16:00', '16:00', '16:00'], 'E3: desde el día 3 solo cambian el 4 y el 5; los anteriores quedan como estaban', (desde, hasta))
-        chk(pg.evaluate("document.querySelector('.wday[data-k=\"3\"] .w_day').checked") is False, 'E3: copiar no cambia qué días se arman')
+        abrir_wiz(pg, paso=2)
+        # v58.49: «Copiar a los días siguientes» ya no existe. En el diseño nuevo (aprobado por Franco) el «Horario general» vale para todos los días
+        # y cada día puede tener su horario propio, que es la excepción. Se comprueba lo mismo que resolvía la copia: poner un horario a todos de una vez,
+        # cambiar uno sin tocar los demás, y que nada de eso cambie qué días se arman.
+        t = mtxt(pg)
+        chk(pg.locator('.wcopy').count() == 0 and 'Horario general' in t and 'Tocá un día para cambiar su horario.' in t, 'E3: en lugar de «Copiar a los días siguientes» hay un «Horario general» y cada día se toca para cambiar el suyo', t[:200])
+        pg.uncheck('.w_day[value="3"]'); pg.wait_for_timeout(150)   # un día destildado también recibe el horario general
+        wz_general(pg, desde='08:30', maxima='18:00'); pg.wait_for_timeout(150)
+        f = filas(pg); pg.check('.w_day[value="3"]'); pg.wait_for_timeout(150); f3 = filas(pg); pg.uncheck('.w_day[value="3"]'); pg.wait_for_timeout(150)
+        chk([x for i, x in enumerate(f) if i != 3] == ['08:30 – 18:00'] * 4 and f[3] == 'No se planifica' and f3 == ['08:30 – 18:00'] * 5, 'E3: el horario general «08:30 – 18:00» pasa a todos los días (también al destildado, que lo muestra al volver a marcarlo)', (f, f3))
+        modo = pg.evaluate("[...document.querySelectorAll('.wzgen .wend button.on')].map(b => b.dataset.m)")
+        chk(modo == ['hard'] and propios(pg) == [False] * 5, 'E3: elegir 18:00 dejó el horario general en «Hora máxima» y todos los días lo siguen (ninguno con horario propio)', (modo, propios(pg)))
+        wz_dia(pg, 2, desde='10:00', maxima='16:00'); pg.wait_for_timeout(150)
+        f = filas(pg); p = propios(pg)
+        wz_general(pg, desde='09:00'); pg.wait_for_timeout(150); g = filas(pg)
+        chk(f == ['08:30 – 18:00', '08:30 – 18:00', '10:00 – 16:00', 'No se planifica', '08:30 – 18:00'] and p == [False, False, True, False, False]
+            and g == ['09:00 – 18:00', '09:00 – 18:00', '10:00 – 16:00', 'No se planifica', '09:00 – 18:00'], 'E3: el horario propio del día 3 solo cambia ese día, y cambiar después el general no lo pisa', (f, p, g))
+        chk(pg.evaluate("document.querySelector('.wday[data-k=\"3\"] .w_day').checked") is False and pg.evaluate("[...document.querySelectorAll('.w_day')].filter(x => x.checked).length") == 4, 'E3: cambiar horarios no cambia qué días se arman')
         chk(sin_desborde(pg), 'E3: sin desborde horizontal')
         pg.screenshot(path='/tmp/h8/t43_E3.png')
         chk(not [e for e in errs if 'PAGEERR' in e], 'E3: sin errores de página', errs[:2])
@@ -370,8 +396,8 @@ with sync_playwright() as p:
         generar(pg)
         s = S(pg); ids = asignados(pg)
         chk(len(ids) >= 10, 'E4: se arma el itinerario', len(ids))
-        chk(s.get('limits', {}) == {}, 'E4: el 19:30 de «Hasta las» no queda guardado como límite en ningún día', s.get('limits'))
-        chk(s.get('starts', {}) == {}, 'E4: el 09:30 de «Desde las» no queda guardado como arranque elegido en ningún día', s.get('starts'))
+        chk(s.get('limits', {}) == {}, 'E4: el 19:30 de la hora máxima no queda guardado como límite en ningún día', s.get('limits'))
+        chk(s.get('starts', {}) == {}, 'E4: el 09:30 de «Empezar a las» no queda guardado como arranque elegido en ningún día', s.get('starts'))
         chk('r-coliseo' in ids, 'E4: (control) sin excluir nada, el Coliseo está', ids)
         chk(not [i for i in ids if i.startswith('w-r-')], 'E4: (control) sin pedirlos, no hay paseos a pie', [i for i in ids if i.startswith('w-r-')])
         chk(s['autoPrefs'].get('exclude') == [], 'E4: no quedan exclusiones guardadas', s['autoPrefs'].get('exclude'))
@@ -380,65 +406,75 @@ with sync_playwright() as p:
         chk(not [e for e in errs if 'PAGEERR' in e], 'E4: sin errores de página', errs[:2])
         pg.close()
 
-    @sec('E5 · paseos a pie, excluir del itinerario y un límite elegido')
+    @sec('E5 · paseos a pie, lugares a excluir y un límite elegido')
     def _():
         pg, errs = mk(b, 390)
         abrir_wiz(pg)
         t = mtxt(pg)
-        chk('Incluir paseos a pie' in t, 'E5: aparece «Incluir paseos a pie»')
-        chk(pg.is_disabled('#w_paseo') and pg.input_value('#w_paseo') == '1', 'E5: el máximo de paseos viene con 1 y apagado hasta tildar', (pg.is_disabled('#w_paseo'), pg.input_value('#w_paseo')))
+        # v58.49: «Paseos a pie» (antes «Incluir paseos a pie») es un interruptor; «Máximo por día» aparece al prenderlo, con su contador (antes era un campo apagado).
+        chk('Paseos a pie' in fila(pg, 'label.wzline:has(#w_paseos)') and not pg.is_disabled('#w_paseos'), 'E5: aparece «Paseos a pie»', fila(pg, 'label.wzline:has(#w_paseos)'))
+        chk(not pg.is_checked('#w_paseos') and pg.locator('#wzwalkn .wzstepper').count() == 0, 'E5: el máximo de paseos no aparece hasta prender «Paseos a pie»', fila(pg, '#wzwalkn'))
         chk('Los restaurantes no se agregan solos' in t and 'paseos a pie no se agregan solos' not in t, 'E5: la nota solo habla de los restaurantes')
-        pg.check('#w_paseos'); chk(not pg.is_disabled('#w_paseo'), 'E5: al tildar se habilita el máximo de paseos')
-        op = pg.evaluate("[...document.querySelectorAll('#w_paseo option')].map(o => o.textContent.trim())")
-        chk(op == [str(n) for n in range(11)], 'E5: también de 0 a 10', op)
-        chk('Excluir del itinerario' in t and 'Lugares que no querés incluir en tu itinerario.' in t, 'E5: aparece «Excluir del itinerario» con su aclaración')
-        chk('Tus visitas imprescindibles' in t and 'Lugares que no te querés perder.' in t, 'E5: y «Tus visitas imprescindibles» con la suya')
-        chk('Ninguna' in pg.inner_text('#exclbtn') and 'Ninguna' in pg.inner_text('#mustbtn'), 'E5: las dos arrancan en «Ninguna»')
-        pg.click('#exclbtn'); pg.wait_for_timeout(300)
-        tabs = pg.evaluate("[...document.querySelectorAll('#exclbox .mcat')].map(e => e.innerText.replace(/\\s+/g, ' ').trim())")
-        chk(any('Monumentos' in x for x in tabs) and any('Paseos a pie' in x for x in tabs), 'E5: se puede excluir monumentos, museos, parques, compras y paseos a pie', tabs)
-        pg.click('#exclbox .mcat:has-text("Monumentos")'); pg.wait_for_timeout(200)
+        pg.check('#w_paseos'); pg.wait_for_timeout(150)
+        chk('Máximo por día' in fila(pg, '#wzwalkn') and pg.inner_text('#w_paseo').strip() == '1', 'E5: al prenderlo aparece el máximo de paseos por día, con 1', fila(pg, '#wzwalkn'))
+        # el contador va de 1 a 10 (antes la lista iba de 0 a 10: ahora «ninguno» es apagar el interruptor)
+        abajo = pg.is_disabled('.wzstepper[data-f="paseo"] [data-d="-1"]'); wz_contador(pg, 'paseo', 10); arriba = pg.is_disabled('.wzstepper[data-f="paseo"] [data-d="1"]'); wz_contador(pg, 'paseo', 1)
+        chk(abajo and arriba and pg.inner_text('#w_paseo').strip() == '1', 'E5: también hasta 10 (de 1 a 10)', (abajo, arriba, pg.inner_text('#w_paseo')))
+        # «Lugares a excluir» (antes «Excluir del itinerario») e «Imprescindibles» (antes «Tus visitas imprescindibles») son filas que abren su pantalla; la aclaración está ahí
+        wz_sub(pg, '#exclbtn', 'pick'); ex = fila(pg, '.wzbody'); pg.click('.wzback'); pg.wait_for_timeout(200)
+        chk('Lugares a excluir' in fila(pg, '#exclbtn') and 'Lugares a excluir' in ex and 'Elegí qué lugares dejar afuera del plan.' in ex, 'E5: aparece «Lugares a excluir» con su aclaración', ex[:120])
+        wz_sub(pg, '#mustbtn', 'pick'); mu = fila(pg, '.wzbody'); pg.click('.wzback'); pg.wait_for_timeout(200)
+        chk('Imprescindibles' in fila(pg, '#mustbtn') and 'Imprescindibles' in mu and 'Elegí los lugares que no querés perderte.' in mu, 'E5: e «Imprescindibles» con la suya', mu[:120])
+        chk('Ninguno' in fila(pg, '#exclbtn') and 'Ninguno' in fila(pg, '#mustbtn'), 'E5: las dos arrancan en «Ninguno»', (fila(pg, '#exclbtn'), fila(pg, '#mustbtn')))
+        wz_sub(pg, '#exclbtn', 'pick'); pg.wait_for_timeout(200)
+        tabs = pg.evaluate("[...document.querySelectorAll('#wzcats .mcat')].map(e => e.innerText.replace(/\\s+/g, ' ').trim())")
+        chk(any('Monumentos' in x for x in tabs) and any('Museos' in x for x in tabs) and any('Parques' in x for x in tabs) and any('Tiendas' in x for x in tabs) and any('Paseos a pie' in x for x in tabs), 'E5: se puede excluir monumentos, museos, parques, compras y paseos a pie', tabs)
+        pg.click('#wzcats .mcat:has-text("Monumentos")'); pg.wait_for_timeout(200)
         pg.locator('#exclbox .mrow:has-text("Coliseo") input').first.check(); pg.wait_for_timeout(250)
-        chk('1 excluida' in pg.inner_text('#exclbtn'), 'E5: marcar el Coliseo → «1 excluida»', pg.inner_text('#exclbtn'))
+        cuenta = pg.inner_text('#wzcount span').strip(); wz_guardar(pg)   # al lado de la cuenta está el enlace «Quitar todos»
+        chk(cuenta == '1 seleccionado' and 'Coliseo' in fila(pg, '#exclbtn'), 'E5: marcar el Coliseo → «1 seleccionado», y la fila dice «Coliseo»', (cuenta, fila(pg, '#exclbtn')))
         # imprescindible y excluido no pueden ser lo mismo
-        pg.click('#mustbtn'); pg.wait_for_timeout(300)
-        chk(pg.evaluate("!document.querySelector('#exclbox .mlist')"), 'E5: al abrir una lista se cierra la otra')
-        pg.locator('#mustbox .mrow:has-text("Coliseo") input').first.check(); pg.wait_for_timeout(250)
-        chk('1 seleccionada' in pg.inner_text('#mustbtn') and 'Ninguna' in pg.inner_text('#exclbtn'), 'E5: pasar el Coliseo a imprescindibles lo saca de excluidos', (pg.inner_text('#mustbtn'), pg.inner_text('#exclbtn')))
-        pg.click('#exclbtn'); pg.wait_for_timeout(300)
-        pg.click('#exclbox .mcat:has-text("Monumentos")'); pg.wait_for_timeout(200)
-        pg.locator('#exclbox .mrow:has-text("Coliseo") input').first.check(); pg.wait_for_timeout(250)
-        chk('1 excluida' in pg.inner_text('#exclbtn') and 'Ninguna' in pg.inner_text('#mustbtn'), 'E5: y volver a excluirlo lo saca de imprescindibles', (pg.inner_text('#mustbtn'), pg.inner_text('#exclbtn')))
+        wz_sub(pg, '#mustbtn', 'pick'); pg.wait_for_timeout(200)
+        chk(pg.locator('#exclbox').count() == 0 and pg.locator('#mustbox').count() == 1, 'E5: cada lista tiene su pantalla: con una abierta, la otra no está')
+        pg.locator('#mustbox .mrow:has-text("Coliseo") input').first.check(); pg.wait_for_timeout(250); wz_guardar(pg)
+        chk('Coliseo' in fila(pg, '#mustbtn') and 'Ninguno' in fila(pg, '#exclbtn'), 'E5: pasar el Coliseo a imprescindibles lo saca de excluidos', (fila(pg, '#mustbtn'), fila(pg, '#exclbtn')))
+        wz_sub(pg, '#exclbtn', 'pick'); pg.wait_for_timeout(200)
+        pg.click('#wzcats .mcat:has-text("Monumentos")'); pg.wait_for_timeout(200)
+        pg.locator('#exclbox .mrow:has-text("Coliseo") input').first.check(); pg.wait_for_timeout(250); wz_guardar(pg)
+        chk('Coliseo' in fila(pg, '#exclbtn') and 'Ninguno' in fila(pg, '#mustbtn'), 'E5: y volver a excluirlo lo saca de imprescindibles', (fila(pg, '#mustbtn'), fila(pg, '#exclbtn')))
         chk(sin_desborde(pg), 'E5: sin desborde horizontal')
         pg.screenshot(path='/tmp/h8/t43_E5.png')
-        pg.fill('#wu_0', '17:00')   # un límite elegido sí se guarda
+        wz_ir(pg, 2); wz_dia(pg, 0, maxima='17:00'); wz_seguir(pg)   # un límite elegido sí se guarda (la hora máxima de un día se elige en su pantalla, en el paso 2)
+        chk(pg.is_checked('#w_paseos') and 'Coliseo' in fila(pg, '#exclbtn'), 'v58.49: ir al paso 2 y volver al 3 no pierde lo elegido (paseos prendidos y el Coliseo excluido)', (pg.is_checked('#w_paseos'), fila(pg, '#exclbtn')))
         generar(pg)
         s = S(pg); ids = asignados(pg); lid = s['trip']['legs'][0]['id']
         chk('r-coliseo' not in ids, 'E5: el Coliseo excluido no está en el itinerario', [i for i in ids if 'coliseo' in i])
-        chk(len([i for i in ids if i.startswith('w-r-')]) >= 1, 'E5: con «Incluir paseos a pie» hay al menos un paseo', [i for i in ids if i.startswith('w-r-')])
+        chk(len([i for i in ids if i.startswith('w-r-')]) >= 1, 'E5: con «Paseos a pie» hay al menos un paseo', [i for i in ids if i.startswith('w-r-')])
         chk(s['autoPrefs']['exclude'] == ['r-coliseo'] and s['autoPrefs']['must'] == [], 'E5: queda guardado lo excluido (y nada imprescindible)', s['autoPrefs'])
         chk(s.get('limits', {}) == {lid + ':0': 1020}, 'E5: solo el día con límite elegido (17:00) queda guardado', s.get('limits'))
-        pg.evaluate("App.wizard()"); pg.wait_for_timeout(800)
-        chk('1 excluida' in pg.inner_text('#exclbtn'), 'E5: al volver a abrir, sigue «1 excluida»', pg.inner_text('#exclbtn'))
-        chk(pg.input_value('#wu_0') == '17:00' and pg.input_value('#wu_1') == '19:30', 'E5: el día con límite muestra 17:00 y los demás 19:30', (pg.input_value('#wu_0'), pg.input_value('#wu_1')))
-        chk(pg.is_checked('#w_paseos') is False, 'E5: «Incluir paseos a pie» arranca apagado cada vez (como «Incluir compras»)')
-        pg.click('#exclbtn'); pg.wait_for_timeout(300); pg.click('#exclbox .mcat:has-text("Monumentos")'); pg.wait_for_timeout(200)
+        wz_abrir(pg, 2); wz_todos(pg)   # los días ya armados arrancan sin marcar («Queda como está»): se marcan para leer su horario
+        f = filas(pg); wz_dia(pg, 1, propio=True, guardar=False); wz_final(pg, 'hard', None, 'wd'); h1 = pg.input_value('#wd_until'); pg.click('.wzback'); pg.wait_for_timeout(200)
+        wz_seguir(pg)
+        chk('Coliseo' in fila(pg, '#exclbtn'), 'E5: al volver a abrir, el Coliseo sigue excluido', fila(pg, '#exclbtn'))
+        chk(f[0] == '09:30 – 17:00' and f[1] == 'Desde las 09:30' and h1 == '19:30', 'E5: el día con límite muestra 17:00; los demás no tienen, y si se les pide una hora máxima se ofrece 19:30', (f, h1))
+        chk(pg.is_checked('#w_paseos') is False, 'E5: «Paseos a pie» arranca apagado cada vez (como «Compras»)')
+        wz_sub(pg, '#exclbtn', 'pick'); pg.wait_for_timeout(200); pg.click('#wzcats .mcat:has-text("Monumentos")'); pg.wait_for_timeout(200)
         chk(pg.evaluate("document.querySelector('#exclbox .mrow:has(input:checked) .mname')?.innerText") == 'Coliseo', 'E5: y el Coliseo sigue marcado en la lista')
         chk(not [e for e in errs if 'PAGEERR' in e], 'E5: sin errores de página', errs[:2])
         pg.close()
 
-    @sec('E6 · una ciudad sin paseos cargados y una entrada comprada')
+    @sec('E6 · una ciudad sin paseos cargados')
     def _():
         pg, errs = mk(b, 390)
         # hasta la v58.20 era Oporto y hasta la v58.43 Belgrado, que ya tienen paseos; Budva quedó sin paseos
         setup(pg, 'budva', '2027-01-19', '2027-01-21')
-        pg.evaluate("window.__WZ_MS = 2500"); pg.evaluate("App.wizard()"); pg.wait_for_timeout(800)
+        wz_abrir(pg, 3, ms=2500)
         t = mtxt(pg)
-        chk('Incluir paseos a pie' in t and pg.is_disabled('#w_paseos'), 'E6: sin paseos cargados la opción se muestra apagada y no se puede tildar', pg.is_disabled('#w_paseos') if pg.locator('#w_paseos').count() else 'no está')
+        chk('Paseos a pie' in fila(pg, 'label.wzline:has(#w_paseos)') and pg.is_disabled('#w_paseos') and not pg.is_checked('#w_paseos'), 'E6: sin paseos cargados la opción se muestra apagada y no se puede prender', pg.is_disabled('#w_paseos') if pg.locator('#w_paseos').count() else 'no está')
         chk('todavía no hay paseos' in t.lower(), 'E6: y explica por qué')
-        pg.click('#exclbtn'); pg.wait_for_timeout(300)
-        tabs = pg.evaluate("[...document.querySelectorAll('#exclbox .mcat')].map(e => e.innerText.replace(/\\s+/g, ' ').trim())")
-        chk(not any('Paseos a pie' in x for x in tabs), 'E6: en «Excluir» no aparece la solapa de paseos', tabs)
+        wz_sub(pg, '#exclbtn', 'pick'); pg.wait_for_timeout(200)
+        tabs = pg.evaluate("[...document.querySelectorAll('#wzcats .mcat')].map(e => e.innerText.replace(/\\s+/g, ' ').trim())")
+        chk(len(tabs) >= 2 and not any('Paseos a pie' in x for x in tabs), 'E6: en «Lugares a excluir» no aparece la solapa de paseos', tabs)
         chk(not [e for e in errs if 'PAGEERR' in e], 'E6: sin errores de página', errs[:2])
         pg.close()
 
@@ -447,10 +483,11 @@ with sync_playwright() as p:
         for W in (360, 1280):
             pg, errs = mk(b, W, 800 if W > 500 else 844, W < 500)
             abrir_wiz(pg)
-            pg.check('#w_paseos'); pg.click('#exclbtn'); pg.wait_for_timeout(300)
-            chk(sin_desborde(pg), f'E7: {W} px · sin desborde horizontal con todo abierto')
-            pg.evaluate("document.querySelector('#modal').scrollTop = 99999"); pg.wait_for_timeout(200)
+            pg.check('#w_paseos'); pg.wait_for_timeout(150); a = sin_desborde(pg)
+            pg.evaluate("document.querySelector('#modal .wzbody').scrollTop = 99999"); pg.wait_for_timeout(200)
             pg.screenshot(path=f'/tmp/h8/t43_E7_{W}.png')
+            wz_sub(pg, '#exclbtn', 'pick'); pg.wait_for_timeout(300)
+            chk(a and sin_desborde(pg), f'E7: {W} px · sin desborde horizontal con los paseos prendidos y con la lista de excluir abierta', a)
             chk(not [e for e in errs if 'PAGEERR' in e], f'E7: {W} px · sin errores de página', errs[:2])
             pg.close()
 

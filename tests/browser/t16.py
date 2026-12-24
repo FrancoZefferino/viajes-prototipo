@@ -84,10 +84,12 @@ with sync_playwright() as p:
         elegir_fechas(pg, 9, 12); pg.click('text=Confirmar fechas'); pg.wait_for_timeout(300)
         pg.click('text=Empezar el viaje'); pg.wait_for_timeout(1100)
         s = st(pg); ok(s['onboarded'] and s['trip']['legs'][0]['city'] == 'roma', 'viaje creado')
-        ok('Personalizá tu experiencia' in mtxt(pg) and '← Volver' in mtxt(pg) and 'Continuar' in mtxt(pg), 'la primera vez, antes del armado automático: preferencias con Continuar y Volver'); pg.screenshot(path=f'{OUT}prefs_{W}.png')
-        pg.click('#modal .btn.block:has-text("Continuar")'); pg.wait_for_timeout(900)
-        ok(modal(pg) and 'Crear mi itinerario' in mtxt(pg), 'después de personalizar se abre «Crear mi itinerario»'); pg.screenshot(path=f'{OUT}asistente_{W}.png')
-        pg.click('#modal .mclose'); pg.wait_for_timeout(300)
+        # v58.49: ya no existen la ventana «Personalizá tu experiencia» ni «Crear mi itinerario». La primera vez se entra directo al paso 1 de
+        # «Planificación inteligente» («Tu estilo de viaje»: las mismas preferencias), con la flecha de volver y «Continuar»; después viene el paso 2
+        ok('Planificación inteligente' in mtxt(pg) and 'Paso 1 de 3' in mtxt(pg) and 'Tu estilo de viaje' in mtxt(pg) and 'Continuar' in mtxt(pg) and pg.evaluate("!!document.querySelector('#modal .wzback')") and 'Personalizá tu experiencia' not in mtxt(pg), 'la primera vez, antes del armado automático: paso 1 «Tu estilo de viaje», con Continuar y la flecha de volver'); pg.screenshot(path=f'{OUT}prefs_{W}.png')
+        wz_seguir(pg); pg.wait_for_timeout(400)
+        ok(modal(pg) and 'Paso 2 de 3' in mtxt(pg) and 'Días y horarios' in mtxt(pg) and 'Crear mi itinerario' not in mtxt(pg), 'después de «Continuar» se abre el paso 2, «Días y horarios»'); pg.screenshot(path=f'{OUT}asistente_{W}.png')
+        wz_cerrar(pg)
         # 7) con viaje: Inicio normal (hero sin botón de fondo)
         tab(pg, 'home', mobile); t = body(pg); ok('Tu viaje a Roma' in t and 'Resumen del viaje' in t, 'con viaje: «Tu viaje a Roma» y resumen')
         ok(pg.evaluate("!document.querySelector('.herogo')"), 'con viaje: el recuadro no es el botón de planificar')

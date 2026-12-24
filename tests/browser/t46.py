@@ -28,10 +28,10 @@ def settle(pg):
         pg.evaluate("if (document.querySelector('#dlgback.open')) App.dlg(false)"); pg.wait_for_timeout(300)
         pg.evaluate("if (document.querySelector('#modal.open')) App.close()"); pg.wait_for_timeout(200)
 def generar(pg):
-    pg.click('#wgo'); pg.wait_for_function("!document.getElementById('thinking')", timeout=90000); pg.wait_for_timeout(800)
+    wz_generar(pg, 90000, 800)
 def abrir_wiz(pg, city, s, e, extra=None, tickets=None):
     setup(pg, city, s, e, tickets=tickets, extra=extra)
-    pg.evaluate("window.__WZ_MS = 2500"); pg.evaluate("App.wizard()"); pg.wait_for_timeout(800)
+    wz_abrir(pg, 3, ms=2500)   # v58.49: «Solo visitas gratuitas» y «Generar itinerario» están en el paso 3 del asistente
 AP = lambda **k: {'excursions': [], 'must': [], 'exclude': [], 'strict': False, 'freeFirst': False, 'outsideFree': False, 'dayCap': None, **k}
 PAGOS_ROMA = {'r-coliseo', 'r-foro', 'r-panteon', 'r-castel', 'r-vaticanos', 'r-borghese', 'r-capitolinos', 'r-doria', 'r-massimo', 'r-villagiulia', 'r-barberini', 'r-arapacis', 'r-maxxi'}
 PAGOS_MADRID = {'m-palacio', 'm-bernabeu', 'm-prado', 'm-reina', 'm-thyssen', 'm-sorolla', 'm-arqueologico', 'm-sanfernando', 'm-descalzas', 'm-botanico'}
@@ -172,10 +172,14 @@ with sync_playwright() as p:
             mob = W < 600
             pg, errs = mk(b, W, 844 if mob else 800, mob)
             abrir_wiz(pg, 'madrid', '2027-01-19', '2027-01-22')
-            sm = pg.inner_text('label.wshops:has(#w_free) small').strip()
-            chk('solo con lugares gratuitos' in sm and 'se mantienen' in sm, f'{W} · D: la casilla dice lo que hace de verdad', sm)
-            pg.click('#w_free'); pg.wait_for_timeout(400); pg.click('#dlgNo'); pg.wait_for_timeout(400)
+            # v58.49: la opción se llama «Solo visitas gratuitas». Hasta la v58.48 era «Priorizar lo gratuito» y necesitaba una aclaración debajo
+            # («Arma el itinerario solo con lugares gratuitos. Lo imprescindible y tus entradas se mantienen, con aviso.»). En el diseño nuevo la fila
+            # no lleva texto debajo: que es SOLO lo gratuito lo dice el nombre, y que lo imprescindible y las entradas se mantienen lo dice la nota
+            # que aparece al prenderla. Se comprueban las dos cosas (lo mismo que antes pedía la aclaración).
+            sm = pg.inner_text('label.wzline:has(#w_free)').strip()
+            wz_gratis(pg, False)
             note = pg.inner_text('#w_freenote').strip()
+            chk('Solo visitas gratuitas' in sm and 'Priorizar' not in sm and 'se mantienen tus imprescindibles y las entradas ya compradas' in note.lower(), f'{W} · D: la casilla dice lo que hace de verdad', (sm, note))
             chk('solo actividades gratuitas' in note.lower(), f'{W} · D: la nota dice «Solo actividades gratuitas»', note)
             generar(pg)
             tt = aviso(pg)
@@ -189,7 +193,7 @@ with sync_playwright() as p:
         # con visitas exteriores: lo de pago solo por fuera
         pg, errs = mk(b, 390)
         abrir_wiz(pg, 'roma', '2027-01-19', '2027-01-22')
-        pg.click('#w_free'); pg.wait_for_timeout(400); pg.click('#dlgYes'); pg.wait_for_timeout(400)
+        wz_gratis(pg, True)
         note = pg.inner_text('#w_freenote').strip().lower()
         chk('incluye visitas exteriores' in note and 'sin precio confirmado' in note, 'D: con exteriores la nota dice que incluye visitas exteriores a lugares con entrada o sin precio confirmado', note)
         generar(pg)
@@ -202,7 +206,7 @@ with sync_playwright() as p:
         pg, errs = mk(b, 390)
         tk = [{'id': 't1', 'placeId': 'r-borghese', 'date': '2027-01-21', 'time': '10:00', 'provider': 'Tiqets', 'qty': 1, 'price': 15, 'pv': 2, 'cur': '€'}]
         abrir_wiz(pg, 'roma', '2027-01-19', '2027-01-22', extra={'autoPrefs': AP(must=['r-coliseo'])}, tickets=tk)
-        pg.click('#w_free'); pg.wait_for_timeout(400); pg.click('#dlgNo'); pg.wait_for_timeout(400)
+        wz_gratis(pg, False)
         generar(pg)
         tt = aviso(pg); st = S(pg); ids = {a['id']: a for a in st['assign']}
         chk('r-coliseo' in ids and 'r-borghese' in ids, 'D: el Coliseo imprescindible y la Galería Borghese con entrada se arman igual', list(ids)[:8])

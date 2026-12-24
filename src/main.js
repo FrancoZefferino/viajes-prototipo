@@ -2689,9 +2689,13 @@ function wzStep1() {
 function wzSavePrefs() {
   pfCapture();
   const P = PF; if (!P) return true;
+  const antes = prof().interests;
   S.prefs = P.drafts.all; S.prefsDone = true;
   for (const c of P.cities) { if (P.drafts[c]) S.cityPrefs[c] = P.drafts[c]; else delete S.cityPrefs[c]; }
-  applyInterestFilters(prof());
+  // El paso 1 se recorre en cada armado: los filtros del mapa siguen a un interés solo cuando pasa a 0 o deja de estar en 0.
+  // Si no cambió, queda lo que la persona eligió ver en el mapa (antes el asistente no pasaba por las preferencias y no lo tocaba).
+  const ahora = prof().interests;
+  for (const c of ['monumento', 'museo', 'parque']) if ((antes[c] > 0) !== (ahora[c] > 0)) S.filters[c] = ahora[c] > 0;
   if (!save()) return false;
   refresh();
   return true;

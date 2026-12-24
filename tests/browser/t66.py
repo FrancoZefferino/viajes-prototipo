@@ -538,4 +538,34 @@ with sync_playwright() as p:
         chk(not errs, 'G: sin errores en la consola', errs[:2])
         pg.context.close()
 
+    # ---------- J. Los filtros del mapa ----------
+    # Antes de la v58.49 el asistente no pasaba por las preferencias (salvo la primera vez), así que no tocaba lo que la persona había elegido ver en el mapa.
+    # Ahora el paso 1 se recorre siempre: pasar por él sin cambiar un interés no puede volver a prender (ni apagar) un filtro del mapa.
+    # Sí lo acomoda, como siempre hizo Perfil, cuando un interés pasa a 0 («Nada») o deja de estar en 0.
+    @sec('J · filtros del mapa')
+    def _():
+        FIL = "(() => { const f = JSON.parse(localStorage.getItem('viajes-v4')).filters; return [f.monumento, f.museo, f.parque]; })()"
+        pg, errs = mk(b, 390)
+        setup(pg, *MAD, extra=PD)
+        pg.evaluate("App.filter('museo')"); pg.wait_for_timeout(250)
+        chk(pg.evaluate(FIL) == [True, False, True], 'J0: (preparación) la persona apagó «Museos» en los filtros del mapa', pg.evaluate(FIL))
+        wz_abrir(pg, 2)
+        chk(pg.evaluate(FIL) == [True, False, True], 'J1: pasar por el paso 1 sin cambiar nada no vuelve a prender el filtro «Museos» del mapa', pg.evaluate(FIL))
+        wz_ir(pg, 1); pg.click('.wz input[name=pf_pace][value=intenso] + span'); wz_seguir(pg)
+        chk(pg.evaluate(FIL) == [True, False, True] and S(pg)['prefs']['pace'] == 'intenso', 'J2: cambiar otra preferencia (el ritmo) tampoco toca los filtros del mapa', [pg.evaluate(FIL), S(pg)['prefs']['pace']])
+        wz_ir(pg, 1); pg.click('.wzint[data-c=parque] .seg6 input[value="0"] + span'); wz_seguir(pg)
+        chk(pg.evaluate(FIL) == [True, False, False], 'J3: poner «Parques y jardines» en 0 apaga ese filtro (y solo ese)', pg.evaluate(FIL))
+        wz_ir(pg, 1); pg.click('.wzint[data-c=parque] .seg6 input[value="2"] + span'); wz_seguir(pg)
+        chk(pg.evaluate(FIL) == [True, False, True], 'J4: volver a darle interés lo prende; «Museos», que la persona apagó a mano, sigue apagado', pg.evaluate(FIL))
+        wz_cerrar(pg)
+        # al revés: un interés en 0 (su filtro arranca apagado) que la persona prendió a mano para mirar esos lugares en el mapa
+        pg.evaluate("App.filter('museo')"); pg.wait_for_timeout(200)
+        wz_abrir(pg, 1); pg.click('.wzint[data-c=monumento] .seg6 input[value="0"] + span'); wz_seguir(pg); wz_cerrar(pg)
+        pg.evaluate("App.filter('monumento')"); pg.wait_for_timeout(250)
+        chk(pg.evaluate(FIL) == [True, True, True] and S(pg)['prefs']['interests']['monumento'] == 0, 'J5: (preparación) «Monumentos» en 0, con su filtro prendido a mano', [pg.evaluate(FIL), S(pg)['prefs']['interests']])
+        wz_abrir(pg, 2)
+        chk(pg.evaluate(FIL) == [True, True, True], 'J6: pasar por el paso 1 sin cambiar nada tampoco apaga un filtro prendido a mano', pg.evaluate(FIL))
+        chk(not errs, 'J: sin errores en la consola', errs[:2])
+        pg.context.close()
+
     b.close()

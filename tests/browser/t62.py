@@ -202,17 +202,20 @@ with sync_playwright() as p:
             chk(not [n for n in pedidos if n >= 3], f'C {donde}: con las dos listas en el mapa y cada paseo abierto, NO se pidió ninguna ruta de paseo', pedidos)
             # el asistente deja incluirlos (antes, en Oslo, la opción estaba apagada con «todavía no hay paseos»)
             pedidos.clear()
-            pg.evaluate("window.__WZ_MS = 2500"); pg.evaluate("App.wizard()"); pg.wait_for_timeout(800)
+            # v58.49: las actividades están en el paso 3 del asistente. La opción se llama «Paseos a pie» (antes «Incluir paseos a pie») y es un interruptor;
+            # al prenderlo aparece debajo «Máximo por día» con su contador (antes era un campo que se habilitaba). «Lugares a excluir» es una pantalla propia.
+            wz_abrir(pg, 3, ms=2500)
             tm = pg.inner_text('#modal')
-            chk('Incluir paseos a pie' in tm and not pg.is_disabled('#w_paseos') and 'todavía no hay paseos' not in tm.lower(), f'C {donde}: el asistente ofrece «Incluir paseos a pie» y se puede tildar', tm[:200])
-            pg.check('#w_paseos')
-            chk(pg.is_checked('#w_paseos') and not pg.is_disabled('#w_paseo'), f'C {donde}: al tildar se habilita el máximo de paseos por día')
-            pg.click('#exclbtn'); pg.wait_for_timeout(300)
-            tabs = pg.evaluate("[...document.querySelectorAll('#exclbox .mcat')].map(e => e.innerText.replace(/\\s+/g, ' ').trim())")
+            chk('Paseos a pie' in pg.inner_text('label.wzline:has(#w_paseos)') and not pg.is_disabled('#w_paseos') and 'todavía no hay paseos' not in tm.lower(), f'C {donde}: el asistente ofrece «Incluir paseos a pie» y se puede tildar', tm[:300])
+            pg.check('#w_paseos'); pg.wait_for_timeout(150)
+            chk(pg.is_checked('#w_paseos') and 'Máximo por día' in pg.inner_text('#wzwalkn') and pg.inner_text('#w_paseo').strip() == '1' and not pg.is_disabled('.wzstepper[data-f="paseo"] [data-d="1"]'), f'C {donde}: al tildar se habilita el máximo de paseos por día', pg.inner_text('#wzwalkn'))
+            wz_sub(pg, '#exclbtn', 'pick'); pg.wait_for_timeout(300)
+            tabs = pg.evaluate("[...document.querySelectorAll('#wzcats .mcat')].map(e => e.innerText.replace(/\\s+/g, ' ').trim())")
             chk(any('Paseos a pie' in x for x in tabs), f'C {donde}: y en «Excluir» aparece la solapa de paseos', tabs)
+            pg.click('.wzback'); pg.wait_for_timeout(250)   # se vuelve al paso 3 sin excluir nada
             if not movil:
                 # y arma el viaje con ellos, sin pedir la ruta de ningún paseo
-                pg.click('#wgo'); pg.wait_for_function("!document.getElementById('thinking')", timeout=90000); pg.wait_for_timeout(2500)
+                wz_generar(pg, 90000, 2500)
                 ids = [a['id'] for a in json.loads(pg.evaluate("localStorage.getItem('viajes-v4')"))['assign']]
                 puestos = [i for i in ids if i.startswith('w-oslo-')]
                 chk(len(ids) >= 6 and len(puestos) >= 1, 'C: el asistente arma el viaje de Oslo con al menos un paseo a pie nuevo', [len(ids), puestos])
@@ -222,8 +225,8 @@ with sync_playwright() as p:
                 chk(pg.evaluate("App._wz && App._wz.fuera") == [], 'C: con paseos pedidos, ninguno queda fuera de la búsqueda del armado', pg.evaluate("App._wz && App._wz.fuera"))
             else:
                 # sin pedir paseos: los de Oslo (con su recorrido guardado) quedan fuera de la búsqueda, y el viaje se arma sin ninguno
-                pg.evaluate("if (document.querySelector('#exclbox .mlist')) document.querySelector('#exclbtn').click()"); pg.uncheck('#w_paseos')
-                pg.click('#wgo'); pg.wait_for_function("!document.getElementById('thinking')", timeout=90000); pg.wait_for_timeout(1500)
+                pg.uncheck('#w_paseos'); pg.wait_for_timeout(150)
+                wz_generar(pg, 90000, 1500)
                 ids = [a['id'] for a in json.loads(pg.evaluate("localStorage.getItem('viajes-v4')"))['assign']]
                 fuera = pg.evaluate("App._wz && App._wz.fuera")
                 chk(len(ids) >= 6 and not [i for i in ids if i.startswith('w-oslo-')], 'C celular: sin pedir paseos, el viaje de Oslo se arma sin ninguno', [len(ids), [i for i in ids if i.startswith('w-')]])
@@ -235,8 +238,8 @@ with sync_playwright() as p:
     def _():
         pg, errs = mk(b, 1280, mobile=False)
         setup(pg, 'roma', '2027-01-19', '2027-01-21')
-        pg.evaluate("window.__WZ_MS = 2500"); pg.evaluate("App.wizard()"); pg.wait_for_timeout(800)
-        pg.click('#wgo'); pg.wait_for_function("!document.getElementById('thinking')", timeout=90000); pg.wait_for_timeout(1200)
+        wz_abrir(pg, 3, ms=2500)   # v58.49: «Generar itinerario» está en el paso 3
+        wz_generar(pg, 90000, 1200)
         ids = [a['id'] for a in json.loads(pg.evaluate("localStorage.getItem('viajes-v4')"))['assign']]
         chk(len(ids) >= 6 and pg.evaluate("App._wz && App._wz.fuera") == [], 'C control: Roma arma como siempre y no deja ningún paseo fuera de la búsqueda', [len(ids), pg.evaluate("App._wz && App._wz.fuera")])
         chk(noerr(errs), 'C control: sin errores de página', errs[:2])

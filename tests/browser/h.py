@@ -188,6 +188,16 @@ def wz_gratis(pg, exteriores):
     """En el paso 3: «Solo visitas gratuitas» y la respuesta al cartel de visitas exteriores."""
     pg.check('#w_free'); pg.wait_for_selector('#dlgback.open'); pg.wait_for_timeout(150)
     pg.click('#dlgYes' if exteriores else '#dlgNo'); pg.wait_for_timeout(200)
-def wz_generar(pg, espera=120000, pausa=800):
+def wz_lanzar(pg):
+    """Toca «Generar itinerario» y no espera a que termine (para mirar la pantalla «Armando recorrido…»)."""
     pg.wait_for_timeout(420)   # misma espera que en wz_seguir: «Generar itinerario» no responde al segundo toque de un doble toque
-    pg.click('#wgo'); pg.wait_for_function("!document.getElementById('thinking')", timeout=espera); pg.wait_for_timeout(pausa)
+    pg.click('#wgo')
+def wz_generar(pg, espera=120000, pausa=800):
+    wz_lanzar(pg); pg.wait_for_function("!document.getElementById('thinking')", timeout=espera); pg.wait_for_timeout(pausa)
+def wz_todos(pg):
+    """En el paso 2: marca todos los días (los que ya tienen visitas arrancan sin marcar, para que queden como están)."""
+    for k in pg.evaluate("[...document.querySelectorAll('.wz .w_day')].filter(x => !x.checked && !x.disabled).map(x => x.value)"):
+        pg.check(f'.wz .w_day[value="{k}"]'); pg.wait_for_timeout(40)
+def wz_cerrar(pg):
+    """Cierra el asistente con la ✕ del encabezado."""
+    pg.click('#modal .wzx'); pg.wait_for_timeout(300)

@@ -11,7 +11,12 @@ def st(pg, shared=True, transfers=None, tickets=None):
     setup(pg, extra={'trip':legs(shared),'transfers':transfers or {}, 'tickets': tickets or []})
 def S(pg): return pg.evaluate("JSON.parse(localStorage.getItem('viajes-v4'))")
 def gen(pg):
-    pg.evaluate("window.__WZ_MS = 4500"); pg.evaluate('App.wizard()'); pg.wait_for_timeout(500); pg.click('#wgo'); pg.wait_for_timeout(600)
+    # v58.49: el asistente tiene 3 pasos; «Generar itinerario» está en el último
+    wz_abrir(pg, 3, ms=4500); wz_lanzar(pg); pg.wait_for_timeout(600)
+def pedir(pg):
+    # v58.49: el traslado que falta se pide al continuar el paso 2 («Días y horarios»). Antes se pedía al tocar «Crear mi itinerario»,
+    # que estaba en la misma ventana que los días; ahora ese botón está un paso más adelante y hasta ahí no se llega sin resolver el traslado
+    wz_abrir(pg, 2, ms=4500); pg.wait_for_timeout(420); pg.click('#wznext'); pg.wait_for_timeout(600)
 def cerrar_dlg(pg):   # v58.15: la ventana de avisos «Itinerario listo» no tiene «No»: se cierra con «Entendido»; las demás, con «No» como siempre
     pg.click('#dlgNo' if pg.locator('#dlgNo').count() else '#dlgYes')
 def waitplan(pg):
@@ -53,12 +58,13 @@ with sync_playwright() as p:
         chk('Avión' in ct and '12:00' in ct and '15:30' in ct and 'FR 1234' in ct and 'Editar' in ct, f'{W}: tarjeta con datos')
         if W==390: pg.screenshot(path='/tmp/h8/s/v34_dest_cargado.png', full_page=True)
         # ---------- B. el asistente respeta el traslado ----------
-        pg.evaluate("window.__WZ_MS = 4500"); pg.evaluate('App.wizard()'); pg.wait_for_timeout(600)
-        wn=pg.evaluate("[...document.querySelectorAll('.wday')].map(w=>[w.dataset.k,(w.querySelector('.wtrf')||{innerText:''}).innerText.replace(/\\s+/g,' '),(w.querySelector('.w_from')||{}).value])")
+        wz_abrir(pg, 2, ms=4500); pg.wait_for_timeout(300)
+        # v58.49: los días están en el paso 2 y la hora desde la que se arma cada uno se lee en su fila («Desde las 17:30»); antes era un campo (.w_from)
+        wn=pg.evaluate("[...document.querySelectorAll('.wz .wday')].map(w=>[w.dataset.k,(w.querySelector('.wtrf')||{innerText:''}).innerText.replace(/\\s+/g,' '),(w.querySelector('.wdtime')||{innerText:''}).innerText.replace(/\\s+/g,' ').trim()])")
         chk('hasta las 09:00' in dict((k,t) for k,t,_ in wn)['2'] and 'desde las 17:30' in dict((k,t) for k,t,_ in wn)['3'], f'{W}: notas del asistente {[x for x in wn if x[1]]}')
-        chk(dict((k,v) for k,_,v in wn)['3']=='17:30', f'{W}: Desde las del día de llegada = 17:30')
+        chk(dict((k,v) for k,_,v in wn)['3']=='Desde las 17:30', f'{W}: Desde las del día de llegada = 17:30')
         if W==390: pg.screenshot(path='/tmp/h8/s/v34_wizard.png')
-        pg.click('#wgo')
+        wz_seguir(pg); wz_lanzar(pg)
         waitplan(pg)
         s=S(pg); c=cnt(s)
         print('   visitas por jornada:', dict(sorted(c.items())))
@@ -93,18 +99,19 @@ with sync_playwright() as p:
         print('   ERR', errs[:3]); pg.context.close()
         # ---------- C. sin traslado: pop-up ----------
         pg,errs=mk(b,W,H,mobile=mob); st(pg)
-        gen(pg)
-        chk(pg.evaluate("document.querySelector('#dlgback').classList.contains('open')") and 'Traslado Roma → Venecia' in pg.locator('#dlg h3').inner_text(), f'{W}: pop-up de traslado al pedir el armado')
+        pedir(pg)
+        chk(pg.evaluate("document.querySelector('#dlgback').classList.contains('open')") and 'Traslado Roma → Venecia' in pg.locator('#dlg h3').inner_text(), f'{W}: pop-up de traslado al pedir el armado (al continuar el paso 2)')
         if W==390: pg.screenshot(path='/tmp/h8/s/v34_popup.png')
         # error: llegada antes que salida
         pg.fill('#dlDep','14:00'); pg.fill('#dlArr','10:00'); pg.click('#dlgYes'); pg.wait_for_timeout(400)
         chk(pg.evaluate("document.querySelector('#dlgback').classList.contains('open')") and 'después de la salida' in pg.locator('#dlg').inner_text() and pg.input_value('#dlDep')=='14:00', f'{W}: pop-up vuelve con el error y conserva lo escrito')
         # cancelar
         pg.click('#dlg .link'); pg.wait_for_timeout(400)
-        chk(not pg.evaluate("document.querySelector('#dlgback').classList.contains('open')") and pg.locator('#thinking').count()==0 and pg.locator('#modal.open').count()==1 and not S(pg)['transfers'], f'{W}: Cancelar vuelve al asistente sin armar ni guardar')
-        # omitir
-        pg.click('#wgo'); pg.wait_for_timeout(500)
+        chk(not pg.evaluate("document.querySelector('#dlgback').classList.contains('open')") and pg.locator('#thinking').count()==0 and pg.locator('#modal.open').count()==1 and wz_paso(pg)==[2,''] and not S(pg)['transfers'], f'{W}: Cancelar vuelve al asistente sin armar ni guardar')
+        # omitir (v58.49: después de omitir se sigue al paso 3, y ahí se genera)
+        pg.click('#wznext'); pg.wait_for_timeout(500)
         pg.click('#dlgNo'); pg.wait_for_timeout(600)
+        wz_lanzar(pg); pg.wait_for_timeout(600)
         waitplan(pg)
         s=S(pg); c=cnt(s)
         chk(s['transfers'].get('L1>L2',{}).get('skip') is True, f'{W}: Omitir guarda skip')
@@ -115,14 +122,16 @@ with sync_playwright() as p:
         if W==390: pg.screenshot(path='/tmp/h8/s/v34_dest_omitido.png', full_page=True)
         # reabrir el asistente: los dias del traslado omitido arrancan sin marcar
         pg.click('#howplan [data-go=smart]') if pg.locator('#howplan [data-go=smart]').count() else pg.evaluate("App.wizard()"); pg.wait_for_timeout(500)
-        un=pg.evaluate("[...document.querySelectorAll('.w_day')].map(x=>[x.value,x.checked])")
+        wz_ir(pg, 2)   # v58.49: los días están en el paso 2
+        un=pg.evaluate("[...document.querySelectorAll('.wz .w_day')].map(x=>[x.value,x.checked])")
         print('   días asistente:', un)
         chk(dict(un).get('2') is False and dict(un).get('3') is False, f'{W}: días omitidos sin marcar')
         print('   ERR', errs[:3]); pg.context.close()
         # ---------- D. pop-up: guardar y seguir ----------
         pg,errs=mk(b,W,H,mobile=mob); st(pg)
-        gen(pg)
+        pedir(pg)
         pg.fill('#dlDep','13:00'); pg.fill('#dlArr','16:00'); pg.click('#dlgYes'); pg.wait_for_timeout(600)
+        wz_lanzar(pg); pg.wait_for_timeout(600)   # v58.49: «Guardar y seguir» lleva al paso 3; ahí se genera
         waitplan(pg)
         s=S(pg); t=s['transfers'].get('L1>L2'); c=cnt(s)
         chk(t and t['depT']=='13:00' and t['arrT']=='16:00' and not t.get('skip'), f'{W}: Guardar y seguir {t}')
