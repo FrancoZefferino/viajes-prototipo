@@ -362,7 +362,11 @@ with sync_playwright() as p:
     def _():
         # Roma del 19 al 21 y Venecia del 21 al 23. El 21 no hay nada en Roma y sí en Venecia: el día más caminado es el 21, y es la jornada de Venecia.
         t = 'L · cambio de ciudad'
-        HV = {'lat': 45.4408, 'lng': 12.3155, 'label': 'Hotel Venecia'}
+        # v58.51: el alojamiento de Venecia de esta sección se acerca (Campo Santa Margherita). Con el de antes (45.4408, 12.3155) la vuelta
+        # Rialto → hotel son 2,1 km a pie: hasta la v58.50 se caminaba (el vaporetto ahorraba menos de 8 min) y desde la v58.51 el tramo
+        # de 2 km es un tope duro, así que va en vaporetto y el 21 quedaba en 1,4 km, menos que el día de Roma (3,1 km). La prueba
+        # necesita de partida que el 21 sea el día más caminado; lo que comprueba (qué jornada se nombra y se abre) no cambia.
+        HV = {'lat': 45.4350, 'lng': 12.3235, 'label': 'Hotel Venecia'}
         viaje = {'trip': {'city': 'roma', 'legs': [{'id': 'L1', 'city': 'roma', 'start': '2027-01-19', 'end': '2027-01-21', 'hotel': HOTEL}, {'id': 'L2', 'city': 'venecia', 'start': '2027-01-21', 'end': '2027-01-23', 'hotel': HV}]}}
         asg = [{'uid': f'l{i}', 'id': pid, 'day': d} for i, (pid, d) in enumerate([('r-trevi', 0), ('v-marcos', 3), ('v-ducal', 3), ('v-rialto', 3)])]
         pg, errs = mk(b, 390, 844, True)
