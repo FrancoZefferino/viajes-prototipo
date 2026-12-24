@@ -94,7 +94,7 @@ export function perDayOther(pf, { walks = false, shops = false } = {}) {
 // Cuánto caminás: tramo máximo y kilómetros por día, según el nivel de la barra «Preferencia de caminata» (1 a 10).
 // v58.51 · Caminatas 2: una tabla fija reemplaza a la fórmula de la v58.1. La barra dice «Hasta X km al día» y el armado respeta ese número
 // (src/lib/optimizer.js, pasos 2 y 3 de simulate()). La movilidad ya no multiplica estos números: solo inclina la elección de cada tramo.
-// El tramo entre dos lugares nunca pasa de 2 km (≈ 27 min a pie); un paseo a pie sí puede ser más largo.
+// El armado nunca elige caminar un tramo de más de 2 km (≈ 27 min a pie); sí puede ser más largo un tramo fijado a mano con «Ir a pie», o un paseo a pie.
 export const WALK_TABLE = {
   1: { day: 2, leg: 0.3 }, 2: { day: 4, leg: 0.5 }, 3: { day: 6, leg: 0.8 }, 4: { day: 8, leg: 1.2 }, 5: { day: 10, leg: 1.5 },
   6: { day: 12, leg: 2 }, 7: { day: 14, leg: 2 }, 8: { day: 16, leg: 2 }, 9: { day: 18, leg: 2 }, 10: { day: 20, leg: 2 },

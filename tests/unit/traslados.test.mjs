@@ -70,7 +70,7 @@ l = opt.simulate(['eiffel', 'orsay'], ctx).steps[1].leg;
 t(l.mode === 'walk' && l.forced === true, '58.1: si elegís «Ir a pie» en un tramo largo, se respeta (queda como selección manual)', [l.mode, l.forced]);
 t(l.walkMin === l.min, '58.1: y los minutos a pie coinciden', [l.walkMin, l.min]);
 
-// ---- el tope diario: muchas caminatas cortas que suman más de 16 km no se pueden armar con el máximo de ganas
+// ---- el máximo del día en el nivel 10 (20 km desde la v58.51; antes, 16). Esta sección comprueba el número; el recorte del día está en barra.test.mjs
 reset(FUERTE);
 ctx = opt.makeCtx(S, 1);
 const lim = walkLimits(ctx.profile);

@@ -1,5 +1,5 @@
 // v58.50 · Caminatas 1: cuánto se camina en un día y de qué está hecho ese número.
-// Lee el resultado de simulate() (src/lib/optimizer.js) y no cambia nada del armado: es solo cómo se muestra.
+// Lee el resultado de simulate() (src/lib/optimizer.js). Las funciones de este archivo solo muestran; las dos constantes de abajo las usa además el armado.
 //   traslados → los tramos a pie entre lugares, con la ida desde el alojamiento y la vuelta
 //   paseos    → los km de los paseos a pie del día (enteros, invertidos o partidos en tramos: cada tramo trae su parte)
 //   visitas   → 200 m por lugar visitado. Es un mínimo estimado (decisión de Franco del 23/12/2026): un piso, no una medición

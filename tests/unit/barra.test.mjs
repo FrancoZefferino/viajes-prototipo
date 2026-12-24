@@ -97,6 +97,28 @@ let sim = opt.simulate(['eiffel', 'orsay'], opt.makeCtx(S, 1)), l = sim.steps[1]
 t(l.mode === 'walk' && l.forced === true && !l.capped && l.walkKm > 2.2, '58.51: nivel 1 con «Ir a pie» fijado en Eiffel → Orsay (3 km): se respeta, aunque el día pase de 2,2 km', [l.mode, l.forced, l.capped, l.walkKm]);
 S.legPrefs = {};
 
+// g2) lo fijado a mano cuenta contra el máximo del día: con «Ir a pie» en Eiffel → Orsay, un tramo corto sin fijar del mismo día pasa a
+// transporte, y queda marcado (`capped`: de ahí sale la nota «según tu límite de distancia a pie»). Lo pidió la revisión independiente:
+// sin este caso, sacar del total los km fijados a mano o borrar la marca no hacía fallar ninguna prueba.
+const { distKm } = await import('../../src/lib/utils.js');
+const CERCA = D.cityItems('paris').filter(it => ['monumento', 'museo', 'parque'].includes(it.cat) && !['eiffel', 'orsay'].includes(it.id) && distKm(it, D.BY_ID.eiffel) > 1.5);
+let par = null;
+for (const a of CERCA) { const b = CERCA.find(x => x !== a && distKm(a, x) * 1.3 > 0.1 && distKm(a, x) * 1.3 <= 0.28); if (b) { par = [a.id, b.id]; break; } }
+t(!!par, '58.51: (control) en París hay dos lugares a menos de 300 m a pie entre sí, lejos de la Torre Eiffel', par);
+if (par) {
+  const DIA = [...par, 'eiffel', 'orsay'];
+  reset({ fitness: 1, priority: 'equilibrado' });
+  sim = opt.simulate(DIA, opt.makeCtx(S, 1)); l = sim.steps[1].leg;
+  t(l.mode === 'walk' && !l.capped && sim.steps[3].leg.mode === 'transit', '58.51: (de partida) nivel 1, sin nada fijado: el tramo corto se camina (el día queda bajo el máximo) y Eiffel → Orsay va en transporte', [par, l.mode, l.walkKm, sim.steps[3].leg.mode]);
+  S.legPrefs = { [clave]: 'walk' };
+  sim = opt.simulate(DIA, opt.makeCtx(S, 1)); l = sim.steps[1].leg;
+  const fijo = sim.steps[3].leg;
+  t(fijo.mode === 'walk' && fijo.forced === true && !fijo.capped, '58.51: con «Ir a pie» fijado, Eiffel → Orsay se camina y no lleva la marca del máximo', [fijo.mode, fijo.forced, fijo.capped]);
+  t(l.mode === 'transit', '58.51: los km fijados a mano cuentan contra el máximo del día: el tramo corto sin fijar pasa a transporte', [l.mode, l.walkKm]);
+  t(l.capped === true && !l.forced, '58.51: …y queda marcado como pasado por el máximo del día (`capped`), no como elección manual', [l.capped, l.forced]);
+  S.legPrefs = {};
+}
+
 // h) las preferencias de una ciudad mandan sobre las generales
 reset({ fitness: 6, priority: 'equilibrado' });
 S.cityPrefs = { paris: { ...S.prefs, fitness: 3 } };
@@ -133,6 +155,8 @@ t(dias.length >= 24, '58.51: (control) se armaron los días de París y Roma en 
 const pasados = dias.filter(x => x.total > x.max * 1.1 + 1e-9 && x.quedaTramoAPie);
 t(!pasados.length, '58.51: ningún día armado queda sobre el máximo más 10 % teniendo todavía un tramo a pie sin fijar', pasados.slice(0, 3));
 const otros = dias.filter(x => Math.abs(x.total - x.motor) > 0.01);
-t(!otros.length, '58.51: el total que compara el armado es el que se ve en pantalla (traslados + paseos + 200 m por visita)', otros.slice(0, 3));
+// (j) compara dos cuentas del mismo día: los km que informa simulate() más 200 m por visita, contra el desglose que se muestra. No mira el
+// total que usa el recorte del paso 3: eso lo cubren (i) y el caso g2.
+t(!otros.length, '58.51: los km a pie que informa el armado, más 200 m por visita, dan el total del desglose que se ve (traslados + paseos + visitas)', otros.slice(0, 3));
 
 done();
