@@ -145,24 +145,30 @@ const J = (d, fecha, total, paradas) => ({ d, fecha, total, paradas });
   t(r.total === 13.6, 'resumen: el total es la suma de los días', r.total);
   t(r.dias === 2, 'resumen: un día sin paradas no cuenta como día con visitas', r.dias);
   t(r.promedio === 6.8, 'resumen: el promedio se hace solo con los días que tienen visitas (13,6 / 2)', r.promedio);
-  t(igual(r.max, { d: 0, total: 9.1 }), 'resumen: el día más caminado es el de mayor total', r.max);
+  t(igual(r.max, { d: 0, total: 9.1, ds: [0] }), 'resumen: el día más caminado es el de mayor total', r.max);
 }
 {
   // día de cambio de ciudad: dos jornadas con la misma fecha son un solo día para el viajero
   const r = resumenViaje([J(0, 'a', 6.5, 4), J(1, 'b', 3, 2), J(2, 'b', 4, 3)]);
   t(r.total === 13.5 && r.dias === 2, 'cambio de ciudad: dos jornadas con la misma fecha cuentan como un día', r);
   t(r.promedio === 6.8, 'cambio de ciudad: promedio 13,5 / 2 = 6,75 → 6,8', r.promedio);
-  t(igual(r.max, { d: 1, total: 7 }), 'cambio de ciudad: el día más caminado suma sus dos jornadas y abre en la primera', r.max);
+  t(igual(r.max, { d: 1, total: 7, ds: [1, 2] }), 'cambio de ciudad: el día más caminado suma sus dos jornadas, abre en la primera y dice cuáles son (ds)', r.max);
+  // Revisión de la v58.50: acá se esperaba `d: 0`, la primera jornada de la fecha aunque estuviera libre. Era un error: el botón «Ver el Día N» abría un día vacío
+  // y el resumen nombraba la ciudad equivocada. El día más caminado abre en la primera jornada de esa fecha que tenga paradas.
   const m = resumenViaje([J(0, 'a', 0, 0), J(1, 'a', 2.5, 2)]);
-  t(m.dias === 1 && igual(m.max, { d: 0, total: 2.5 }), 'cambio de ciudad: alcanza con que una de las dos jornadas tenga paradas', m);
+  t(m.dias === 1 && igual(m.max, { d: 1, total: 2.5, ds: [1] }), 'cambio de ciudad: si la primera jornada del día está libre, el día más caminado abre en la que tiene paradas', m);
+  const n = resumenViaje([J(0, 'a', 2, 2), J(1, 'b', 0, 0), J(2, 'b', 6, 3)]);
+  t(igual(n.max, { d: 2, total: 6, ds: [2] }), 'cambio de ciudad: lo mismo cuando ese día es el más caminado del viaje (no la jornada libre de la otra ciudad)', n.max);
+  const o = resumenViaje([J(0, 'a', 3, 2), J(1, 'a', 0, 0)]);
+  t(igual(o.max, { d: 0, total: 3, ds: [0] }), 'cambio de ciudad: si la libre es la segunda jornada, abre en la primera', o.max);
 }
 {
   const r = resumenViaje([J(0, 'a', 5, 3), J(1, 'b', 7.2, 4), J(2, 'c', 7.2, 4)]);
-  t(igual(r.max, { d: 1, total: 7.2 }), 'resumen: ante un empate, el día más caminado es el primero', r.max);
+  t(igual(r.max, { d: 1, total: 7.2, ds: [1] }), 'resumen: ante un empate, el día más caminado es el primero', r.max);
   const f = resumenViaje([J(0, 'a', 0.1, 1), J(1, 'b', 0.2, 1)]);
   t(f.total === 0.3 && f.promedio === 0.2, 'resumen: 0,1 + 0,2 = 0,3 exacto; promedio 0,15 → 0,2', f);
   const cero = resumenViaje([J(0, 'a', 0, 2)]);
-  t(cero.dias === 1 && cero.promedio === 0 && igual(cero.max, { d: 0, total: 0 }), 'resumen: un día con paradas y 0 km cuenta como día con visitas', cero);
+  t(cero.dias === 1 && cero.promedio === 0 && igual(cero.max, { d: 0, total: 0, ds: [0] }), 'resumen: un día con paradas y 0 km cuenta como día con visitas', cero);
 }
 
 done();

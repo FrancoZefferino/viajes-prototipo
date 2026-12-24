@@ -85,7 +85,8 @@ export function perDayFrom(interests) {
 }
 
 // Máximos por día de una ciudad que no se está mirando en el formulario (viajes de varias ciudades): salen de sus propios gustos.
-// Un 0 en paseos se respeta; los paseos y las compras solo entran si se pidieron en «Crear mi itinerario».
+// Un 0 en paseos se respeta; los paseos solo entran si se pidieron en «Planificación inteligente». Desde la v58.50 las tiendas no se piden
+// (solo se suman a mano): `shops` queda sin uso y siempre vale false.
 export function perDayOther(pf, { walks = false, shops = false } = {}) {
   return { monumento: pf.monumento, museo: pf.museo, parque: pf.parque, tienda: shops ? pf.tienda : 0, paseo: walks ? pf.paseo || 0 : 0 };
 }

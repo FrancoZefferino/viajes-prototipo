@@ -37,12 +37,13 @@ export const fmtTotal = km => '≈ ' + (km || 0).toFixed(1).replace('.', ',') + 
 export function resumenViaje(dias) {
   const porFecha = new Map();
   for (const j of dias || []) {
-    const g = porFecha.get(j.fecha) || { d: j.d, u: 0, paradas: 0 };   // u: décimas de km, en enteros
+    const g = porFecha.get(j.fecha) || { ds: [], u: 0, paradas: 0 };   // u: décimas de km, en enteros · ds: las jornadas de esa fecha que tienen paradas
     g.u += Math.round((j.total || 0) * 10); g.paradas += j.paradas || 0;
+    if (j.paradas > 0) g.ds.push(j.d);
     porFecha.set(j.fecha, g);
   }
   const todos = [...porFecha.values()], con = todos.filter(g => g.paradas > 0);
   const u = todos.reduce((s, g) => s + g.u, 0);
   const top = con.reduce((m, g) => (m && m.u >= g.u ? m : g), null);   // ante un empate queda el primero
-  return { total: u / 10, dias: con.length, promedio: con.length ? Math.round(u / con.length) / 10 : 0, max: top ? { d: top.d, total: top.u / 10 } : null };
+  return { total: u / 10, dias: con.length, promedio: con.length ? Math.round(u / con.length) / 10 : 0, max: top ? { d: top.ds[0], total: top.u / 10, ds: top.ds } : null };   // d: la primera jornada con paradas de ese día (nunca una libre)
 }

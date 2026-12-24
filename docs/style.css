@@ -905,9 +905,8 @@ h2 .ic.ai { color: var(--magic); }
 .endpill { display: inline-flex; align-items: center; gap: 5px; background: #EEF3F6; color: #334155; font-size: 12.5px; font-weight: 600; border-radius: 999px; padding: 3px 9px; }
 .endpill .ic { color: #64748B; }
 .sumday .route { color: var(--text-2); font-size: 14px; line-height: 1.35; margin: 6px 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.sumwalk { display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--text-2); }
-.sumwalk .endpill { margin-left: auto; }
-.sumwalk { gap: 5px; } .sumwalk .endpill { padding-left: 8px; padding-right: 8px; }   /* v58.50: el total lleva «≈» y es más ancho; se ajusta el aire para que entre en los mismos renglones que antes */
+.sumwalk { display: flex; align-items: center; gap: 5px; font-size: 13.5px; color: var(--text-2); }
+.sumwalk .endpill { margin-left: auto; padding-left: 8px; padding-right: 8px; }   /* v58.50: el total lleva «≈» y es más ancho; se ajustó el aire (separación 6 → 5 px y relleno de la hora) para que entre en los mismos renglones que antes */
 .sumday .chev { color: #94A3B8; display: flex; }
 
 /* ===== v27: Tu estilo de viaje, estadísticas del día, tarjetas explicativas, Entradas vacío ===== */
@@ -957,10 +956,10 @@ h2 .ic.ai { color: var(--magic); }
 .wbrow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: 14px; }
 .wbrow + .wbrow { border-top: 1px solid var(--line); }
 .wbrow .wbl { min-width: 0; color: var(--text-2); }
-.wbrow .wbl i { font-style: normal; color: var(--muted); }
+.wbrow .wbl i { font-style: normal; }   /* «(aprox.)»: mismo color que el rótulo; el gris claro no llegaba a 4,5 a 1 sobre este fondo */
 .wbrow .wbnw { white-space: nowrap; }   /* «(mínimo estimado)» no se parte en dos renglones */
 .wbrow b { flex: none; white-space: nowrap; font-weight: 700; }
-.wbnote { margin: 7px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+.wbnote { margin: 7px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--text-2); }   /* son los avisos de qué es estimado: tienen que leerse bien (4,5 a 1 o más) */
 @media (max-width: 340px) { .scgrid { gap: 6px; } .scgrid > div, .scgrid > .scwalk { padding-left: 8px; padding-right: 8px; } .scgrid b { font-size: 15px; } }   /* en 320 px el total «≈ 12,3 km» tiene que entrar en su casilla */
 
 /* tarjetas explicativas */

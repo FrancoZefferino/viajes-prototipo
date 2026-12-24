@@ -13,7 +13,9 @@
 # I. El asistente ya no ofrece «Compras», y las tiendas no se pueden elegir como imprescindibles ni figuran entre los lugares a excluir.
 # J. Un itinerario nuevo no trae tiendas, tampoco si había quedado una guardada entre los imprescindibles de una versión anterior.
 # K. Desde el mapa una tienda se marca a mano como siempre y aparece en el itinerario; no suma los 200 m de «Dentro de las visitas».
-import sys, re, json, subprocess; sys.path.insert(0, '/tmp/h8')
+# L. Lo que encontró la revisión independiente: el día más caminado abre una jornada con visitas (no la libre del día de cambio de ciudad);
+#    completar un día con una tienda puesta a mano no avisa «tu máximo es 0»; sin km para mostrar no hay etiqueta; las aclaraciones se leen bien.
+import sys, re, json, math, subprocess; sys.path.insert(0, '/tmp/h8')
 from h import *
 from playwright.sync_api import sync_playwright
 OK = lambda m: print('OK  ', m)
@@ -42,6 +44,18 @@ def cuerpo(pg): return pg.evaluate("document.querySelector('.wz .wzbody').innerT
 def pestanas(pg): return pg.evaluate("[...document.querySelectorAll('.wz .mcats:not(.mcities) .mcat')].map(x => x.innerText.replace(/\\s+/g, ' ').trim())")
 def nombres(pg, caja): return pg.evaluate("c => [...document.querySelectorAll('#' + c + ' .mrow .mname')].map(e => e.innerText.trim())", caja)
 PARIS = dict(city='paris', s='2027-01-19', e='2027-01-22')   # 4 días
+def ruta_fija(r):
+    """Hace de servicio de rutas a pie sin salir a internet: une los puntos pedidos con una línea y da su largo × 1,2."""
+    pts = [tuple(map(float, x.split(','))) for x in r.request.url.split('/driving/')[1].split('?')[0].split(';')]
+    def recta(a, c):
+        p1, p2 = math.radians(a[1]), math.radians(c[1]); dl = math.radians(c[0] - a[0])
+        return 2 * 6371000 * math.asin(math.sqrt(math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2))
+    coords, dist = [], 0
+    for a, c in zip(pts, pts[1:]):
+        dist += recta(a, c) * 1.2
+        coords += [[a[0] + (c[0] - a[0]) * i / 5, a[1] + (c[1] - a[1]) * i / 5] for i in range(6)]
+    r.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'},
+              body=json.dumps({'code': 'Ok', 'routes': [{'distance': dist, 'duration': dist / 1.3, 'geometry': {'type': 'LineString', 'coordinates': coords}}], 'waypoints': [{'distance': 0, 'location': list(q)} for q in pts]}))
 HP = {'lat': 48.8656, 'lng': 2.3212, 'label': 'Hotel París'}
 
 def itinerario(pg, v='all'): pg.evaluate("App.tab('trip')"); pg.evaluate("v => App.view(v)", v); pg.wait_for_timeout(350)
@@ -255,6 +269,7 @@ with sync_playwright() as p:
             tot = decimas(etiqueta); junto = decimas(dias[1]) + decimas(dias[2])
             chk(decimas(r['promedio']['valor']) == (2 * tot + 2) // 4, f'{t}: …y el promedio se hace sobre esos 2 días', (r['promedio'], tot))
             chk(junto > decimas(dias[0]) and decimas(r['max']['valor']) == junto and r['max']['sub'].startswith('Día 3'), f'{t}: el día más caminado suma las dos jornadas del 21 y se llama Día 3', (r['max'], dias))
+            chk(r['max']['sub'].startswith('Día 3 · Roma y Venecia · '), f'{t}: …y nombra las dos ciudades de ese día, porque el total es de las dos', r['max']['sub'])
         chk(not [e for e in errs if 'PAGEERR' in e], f'{t}: sin errores de página', errs[:2])
         pg.context.close()
 
@@ -339,6 +354,86 @@ with sync_playwright() as p:
         chk(despues == '400 m', f'{t}: la tienda no suma a «Dentro de las visitas»: sigue en 400 m', despues)
         ok, det = cierra(pg)
         chk(ok, f'{t}: el total sigue siendo la suma de sus tres renglones', det)
+        chk(not [e for e in errs if 'PAGEERR' in e], f'{t}: sin errores de página', errs[:2])
+        pg.context.close()
+
+    # ---------- L. Hallazgos de la revisión independiente ----------
+    @sec('L · día de cambio de ciudad')
+    def _():
+        # Roma del 19 al 21 y Venecia del 21 al 23. El 21 no hay nada en Roma y sí en Venecia: el día más caminado es el 21, y es la jornada de Venecia.
+        t = 'L · cambio de ciudad'
+        HV = {'lat': 45.4408, 'lng': 12.3155, 'label': 'Hotel Venecia'}
+        viaje = {'trip': {'city': 'roma', 'legs': [{'id': 'L1', 'city': 'roma', 'start': '2027-01-19', 'end': '2027-01-21', 'hotel': HOTEL}, {'id': 'L2', 'city': 'venecia', 'start': '2027-01-21', 'end': '2027-01-23', 'hotel': HV}]}}
+        asg = [{'uid': f'l{i}', 'id': pid, 'day': d} for i, (pid, d) in enumerate([('r-trevi', 0), ('v-marcos', 3), ('v-ducal', 3), ('v-rialto', 3)])]
+        pg, errs = mk(b, 390, 844, True)
+        setup(pg, extra={**viaje, 'assign': asg})
+        itinerario(pg); dias = dias_resumen(pg)
+        pg.click('#timeline .tlwalk'); pg.wait_for_timeout(350); r = pg.evaluate(RES)
+        chk(r is not None and r['max']['valor'] == dias[-1] and decimas(dias[-1]) > decimas(dias[0]), f'{t}: (de partida) el día más caminado es el 21, con lo de Venecia', (r and r['max'], dias))
+        chk(r is not None and r['max']['sub'].startswith('Día 3 · Venecia · '), f'{t}: se nombra «Día 3 · Venecia» (no Roma, que ese día está libre)', r and r['max']['sub'])
+        pg.click('#modal .wsgo'); pg.wait_for_timeout(450)
+        paradas = pg.evaluate("[...document.querySelectorAll('#timeline .stop')].map(e => e.dataset.root)")
+        chk(total_tarjeta(pg) == dias[-1] and 'v-marcos' in paradas, f'{t}: «Ver el Día 3» abre la jornada de Venecia, con sus visitas y ese mismo total (no un día libre)', (total_tarjeta(pg), paradas))
+        chk(not [e for e in errs if 'PAGEERR' in e], f'{t}: sin errores de página', errs[:2])
+        pg.context.close()
+
+    @sec('L · completar un día con una tienda')
+    def _():
+        # Las tiendas ya no tienen máximo en el asistente: una que la persona marcó a mano no puede dar el aviso «Por cercanía… tiene 1 tiendas (tu máximo es 0)».
+        t = 'L · completar con tienda'
+        pg, errs = mk(b, 390, 844, True)
+        setup(pg, **PARIS, hotel=HP, assign=[{'uid': 'm1', 'id': 'lafayette', 'day': 0}, {'uid': 'm2', 'id': 'louvre', 'day': 0}], extra={'prefsDone': True})
+        wz_abrir(pg, 2, ms=1500)
+        wz_dia(pg, 0, on=True, modo='fill', sumar='14:00')
+        wz_seguir(pg); wz_generar(pg)
+        texto = pg.evaluate("[...document.querySelectorAll('#dlgback.open, #modal.open, .toast')].map(e => e.innerText).join(' | ').replace(/\\s+/g, ' ')")
+        wz = pg.evaluate("App._wz"); st = S(pg)
+        chk(any(a['id'] == 'lafayette' and a['day'] == 0 for a in st['assign']), f'{t}: (de partida) la tienda marcada a mano sigue en su día', [a['id'] for a in st['assign'] if a['day'] == 0])
+        chk(len([a for a in st['assign'] if a['day'] == 0]) >= 2 and 'Itinerario listo' in texto, f'{t}: (de partida) el día se completó y se avisa «Itinerario listo»', texto[:200])
+        chk(not [o for o in wz['over'] if o['c'] == 'tienda'], f'{t}: la tienda no cuenta como un máximo pasado', wz['over'])
+        chk('tiendas' not in texto.lower() and 'tu máximo es 0' not in texto, f'{t}: el aviso final no habla de tiendas ni de un máximo de 0', texto[:300])
+        chk(not [e for e in errs if 'PAGEERR' in e], f'{t}: sin errores de página', errs[:2])
+        pg.context.close()
+
+    @sec('L · sin km no hay etiqueta')
+    def _():
+        t = 'L · sin km'
+        pg, errs = mk(b, 390, 844, True)
+        setup(pg, **PARIS, assign=[{'uid': 'z1', 'id': 'lafayette', 'day': 0}])   # una sola tienda y sin alojamiento: 0 km a pie
+        itinerario(pg)
+        chk(hay(pg, '#timeline .tlhead .tlchip') and not hay(pg, '.tlwalk'), f'{t}: con 0 km para mostrar no aparece la etiqueta («≈ 0,0 km» no dice nada); «1 lugar» sigue', pg.evaluate(CAB))
+        chk(not [e for e in errs if 'PAGEERR' in e], f'{t}: sin errores de página', errs[:2])
+        pg.context.close()
+
+    @sec('L · las aclaraciones se leen')
+    def _():
+        # El aviso de los 200 m y «(aprox.)» son los textos que dicen qué es estimado: contraste de al menos 4,5 a 1 contra su fondo (WCAG AA)
+        t = 'L · contraste'
+        pg, errs = mk(b, 390, 844, True)
+        setup(pg, 'roma', '2027-01-19', '2027-01-23', ASG, None, extra=PROPIA)
+        itinerario(pg, 2); tocar(pg)
+        C = """(() => { const rgb = c => c.match(/[\\d.]+/g).map(Number), lum = c => { const [r, g, b] = rgb(c).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+          const fondo = e => { for (; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor, p = rgb(c); if (p.length < 4 || p[3] > 0) return c; } return 'rgb(255,255,255)'; };
+          const razon = e => { const a = lum(getComputedStyle(e).color), b = lum(fondo(e)); return Math.round((Math.max(a, b) + .05) / (Math.min(a, b) + .05) * 100) / 100; };
+          return [...document.querySelectorAll('#walkbd .wbnote, #walkbd .wbl i')].filter(e => e.getClientRects().length).map(e => [e.textContent.trim().slice(0, 28), razon(e)]); })()"""
+        r = pg.evaluate(C)
+        chk(len(r) >= 3 and any(x[0] == '(aprox.)' for x in r), f'{t}: (de partida) se miden los avisos y «(aprox.)»', r)
+        chk(all(x[1] >= 4.5 for x in r), f'{t}: los avisos del desglose y «(aprox.)» tienen contraste de 4,5 a 1 o más', r)
+        pg.context.close()
+
+    @sec('L · con rutas calculadas')
+    def _():
+        # La otra mitad de la sección D: cuando el servicio de rutas responde, ni los traslados ni una caminata propia son estimados, y no llevan «(aprox.)».
+        t = 'L · con rutas'
+        pg, errs = mk(b, 390, 844, True)
+        pg.unroute('**/routing.openstreetmap.de/**'); pg.route('**/routing.openstreetmap.de/**', ruta_fija)
+        setup(pg, 'roma', '2027-01-19', '2027-01-23', [{'uid': 'q1', 'id': 'r-navona', 'day': 0}, {'uid': 'q2', 'id': 'cw-1', 'day': 0}], HOTEL, extra=PROPIA)
+        itinerario(pg, 0); pg.wait_for_timeout(2500); tocar(pg); r = renglones(pg)
+        rot = {x['k']: x['rotulo'] for x in r}
+        chk(rot.get('traslados') == 'Traslados a pie' and metros(next(x['valor'] for x in r if x['k'] == 'traslados')) > 0, f'{t}: con la ruta calculada, «Traslados a pie» va sin «(aprox.)»', r)
+        chk(rot.get('paseos') == 'Paseos a pie' and metros(next(x['valor'] for x in r if x['k'] == 'paseos')) > 0, f'{t}: y la caminata propia, ya con su ruta, tampoco lo lleva', r)
+        ok, det = cierra(pg)
+        chk(ok, f'{t}: el total es la suma de los tres renglones', det)
         chk(not [e for e in errs if 'PAGEERR' in e], f'{t}: sin errores de página', errs[:2])
         pg.context.close()
 

@@ -1571,7 +1571,7 @@ function renderTimeline() {
   const d = typeof UI.view === 'number' ? UI.view : 0;
   const nPlaces = new Set(S.assign.filter(a => a.day < S.trip.days).map(a => a.id)).size;
   const tw = nPlaces ? tripWalk() : null;   // v58.50: los km del viaje, al lado de «N lugares»; al tocarlos se abre el resumen
-  el.innerHTML = `${nPlaces ? `<div class="tlhead"><div class="tlinfo"><h3>Tu itinerario</h3><span class="tlchip">${ic('map-pin', 14)} ${nPlaces} lugar${nPlaces === 1 ? '' : 'es'}</span>${tw.dias ? `<button type="button" class="tlchip tlwalk" onclick="App.walkSummary()" aria-label="Caminata del viaje: ${fmtTotal(tw.total)}. Ver el resumen">${ic('footprints', 14)} ${fmtTotal(tw.total)}</button>` : ''}</div><button class="tlshare" onclick="App.share()" aria-label="Compartir itinerario" title="Compartir itinerario">${ic('share-2', 18)}</button></div>` : ''}${cityFilterHtml()}
+  el.innerHTML = `${nPlaces ? `<div class="tlhead"><div class="tlinfo"><h3>Tu itinerario</h3><span class="tlchip">${ic('map-pin', 14)} ${nPlaces} lugar${nPlaces === 1 ? '' : 'es'}</span>${tw.total > 0 ? `<button type="button" class="tlchip tlwalk" onclick="App.walkSummary()" aria-label="Caminata del viaje: ${fmtTotal(tw.total)}. Ver el resumen">${ic('footprints', 14)} ${fmtTotal(tw.total)}</button>` : ''}</div><button class="tlshare" onclick="App.share()" aria-label="Compartir itinerario" title="Compartir itinerario">${ic('share-2', 18)}</button></div>` : ''}${cityFilterHtml()}
     ${dayPickerHtml('trip')}
     ${UI.view === 'all' || UI.view === 'none' ? allDaysSummary() : dayTimeline(d)}`;
   flushThumbs();
@@ -3219,7 +3219,7 @@ async function buildWizard(chosen) {
     for (const k of [...chosen].sort((a, b) => a - b)) {
       const cnt = {};
       for (const a of [...plan.assign.filter(a => a.day === k), ...kept.filter(a => a.day === k && fillDays.has(k))]) {
-        const c = BY_ID[a.id] && BY_ID[a.id].cat; if (c) cnt[c] = (cnt[c] || 0) + 1;
+        const c = BY_ID[a.id] && BY_ID[a.id].cat; if (c && c !== 'tienda') cnt[c] = (cnt[c] || 0) + 1;   // v58.50: las tiendas ya no tienen máximo (solo se suman a mano): no dan aviso
       }
       for (const [c, n] of Object.entries(cnt)) if (capOf[k] && capOf[k][c] != null && n > capOf[k][c]) ctx.over.push({ k, c, n, max: capOf[k][c] });
     }
@@ -4055,9 +4055,11 @@ window.App = {
   // v58.50: el resumen de la caminata del viaje (se abre desde la etiqueta de km de «Tu itinerario»)
   walkSummary() {
     const t = tripWalk(); if (!t.dias) return;
-    const mx = t.max, row = (k, lab, val, sub) => `<div class="wsrow" data-k="${k}"><span class="wsl">${lab}${sub ? `<small>${sub}</small>` : ''}</span><b>${val}</b></div>`;
+    // el día más caminado puede ser un día de cambio de ciudad (dos jornadas, una fecha): se nombran las ciudades de las jornadas con visitas, porque el total es de todas
+    const mx = t.max, donde = mx ? dlab(mx.d) + (isMulti() ? ' · ' + listTxt([...new Set(mx.ds.map(d => cityName(jCity(d))))]) : '') : '';
+    const row = (k, lab, val, sub) => `<div class="wsrow" data-k="${k}"><span class="wsl">${lab}${sub ? `<small>${sub}</small>` : ''}</span><b>${val}</b></div>`;
     openModal(`<h2>${ic('footprints', 20)} Caminata del viaje</h2>
-      <div class="wsum">${row('total', 'Total del viaje', fmtTotal(t.total))}${row('promedio', 'Promedio por día', fmtTotal(t.promedio), `${t.dias} ${t.dias === 1 ? 'día' : 'días'} con visitas`)}${mx ? row('max', 'Día más caminado', fmtTotal(mx.total), `${esc(dlabC(mx.d))} · ${fmtDay(tripDate(mx.d))}`) : ''}</div>
+      <div class="wsum">${row('total', 'Total del viaje', fmtTotal(t.total))}${row('promedio', 'Promedio por día', fmtTotal(t.promedio), `${t.dias} ${t.dias === 1 ? 'día' : 'días'} con visitas`)}${mx ? row('max', 'Día más caminado', fmtTotal(mx.total), `${esc(donde)} · ${fmtDay(tripDate(mx.d))}`) : ''}</div>
       <p class="small wsnote">Incluye traslados a pie, paseos y un mínimo estimado de 200 m por lugar visitado. En museos grandes, parques y excursiones se camina más.</p>
       ${mx ? `<button class="btn block wsgo" onclick="App.close();App.view(${mx.d})">Ver el ${dlab(mx.d)}</button>` : ''}`, 'pop');
   },
