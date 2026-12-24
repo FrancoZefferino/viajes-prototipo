@@ -13,7 +13,7 @@ import { hoursState, hoursSuffix, datosLine } from './lib/estado.js';
 import { CITIES, getCity, destinoDeExcursion } from './data/cities.js';
 import { PROVIDERS, offersFor } from './data/providers.js';
 import { S, UI, save, tx, begin, commit, storedTrips, isUnsaved, onSaveState, resetState, freshTrip, freshState, activeTripId, tripEntries, tripState, openTrip, addTrip, importTrip, renameTrip, duplicateTrip, removeTrip, nextAfterRemove, onSaveFail, isRealTrip, BUDGET_MAX } from './lib/state.js';
-import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, SCALE, level, defaultPrefs, PRIO_TXT, PRIO_HINT, PACE_TXT, PACE_ICON, profileFor, perDayFrom, perDayOther, walkLimits, fitnessText } from './lib/prefs.js';
+import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, SCALE, level, defaultPrefs, PRIO_TXT, PRIO_HINT, PACE_TXT, PACE_ICON, profileFor, perDayFrom, perDayOther, walkHint, fitnessText } from './lib/prefs.js';
 import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN, WALK_SPEED } from './lib/optimizer.js';
 import { evalAll, problemsOf, problemText, moveTargets, fitsOn, repairDays, dupIds, dedupeDay } from './lib/dayfit.js';
 import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, cutFromTexts, calendarRef, canGoBack, cityHasStops, onlyTripOn } from './lib/trip.js';
@@ -966,7 +966,6 @@ function openPrefEdit(kind) {
     : kind === 'pace' ? tiles('pf_pace', PACE_TXT, p.pace, PACE_ICON)
     : kind === 'prio' ? tiles('pf_prio', PRIO_TXT, p.priority, {}, PRIO_HINT, 'onchange="App.fitInput()"')
     : `${SCALE_HINT}<div class="irows">${INTEREST_CATS.map(c => `<div class="irow"><span class="il">${INTEREST_ICON[c]} ${INTEREST_LABEL[c]}</span>${seg6('int_' + c, p.interests[c])}</div>`).join('')}</div>`;
-  FIT_PRIO = p.priority;
   openModal(`<h2>${T[0]}</h2><p class="small">${T[1]}</p>${body}<div class="stack" style="margin-top:16px"><button class="btn block" onclick="App.savePref()">Guardar</button><button class="btn block line" onclick="App.close()">Cancelar</button></div>`, 'wide');
   if (kind === 'fit') fitInput();
 }
@@ -976,7 +975,7 @@ function savePref() {
   else if (PE === 'pace') p.pace = val('pf_pace', p.pace);
   else if (PE === 'prio') p.priority = val('pf_prio', p.priority);
   else INTEREST_CATS.forEach(c => { p.interests[c] = level(val('int_' + c, p.interests[c]), p.interests[c]); });
-  PE = null; FIT_PRIO = null; S.prefs = p;
+  PE = null; S.prefs = p;
   applyInterestFilters(prof()); if (!save()) return; closeModal(true); refresh(); okToast('Preferencias guardadas');
 }
 
@@ -2201,17 +2200,18 @@ const SCALE_HINT = '<p class="small ihint">Elegí del <b>0</b> (no me interesa) 
 const seg3 = (name, opts, val) => `<div class="seg3">${Object.entries(opts).map(([k, v]) => `<label><input type="radio" name="${name}" value="${k}" ${val === k ? 'checked' : ''}><span>${v}</span></label>`).join('')}</div>`;
 // tres tarjetas para elegir una (ritmo, prioridad): ícono opcional y una frase corta debajo
 const tiles = (name, opts, val, icons = {}, hints = {}, extra = '') => `<div class="tiles">${Object.entries(opts).map(([k, v]) => `<label class="tile-r"><input type="radio" name="${name}" value="${k}" ${val === k ? 'checked' : ''} ${extra}><span>${icons[k] ? ic(icons[k], 22) : ''}<b>${v}</b>${hints[k] ? `<small>${hints[k]}</small>` : ''}</span></label>`).join('')}</div>`;
-const fitBlockHtml = p => `<div class="fitbox"><div class="fitval"><em id="pf_fitt"></em><b class="fitnum"><span id="pf_fitv">${p.fitness}</span>/10</b></div>
+// v58.51 · Caminatas 2: el valor se lee «6/10 · Moderada» y debajo de la barra va «Hasta X km al día, aprox.» (walkHint, src/lib/prefs.js)
+const fitValHtml = f => `<div class="fitval"><b class="fitnum"><span id="pf_fitv">${f}</span>/10</b><i class="fitsep" aria-hidden="true">·</i><em id="pf_fitt"></em></div>`;
+const fitBlockHtml = p => `<div class="fitbox">${fitValHtml(p.fitness)}
       <input type="range" id="pf_fit" min="1" max="10" step="1" value="${p.fitness}" oninput="App.fitInput()" aria-label="Preferencia de caminata">
       <div class="fitscale"><span>Muy baja</span><span>Muy alta</span></div>
       <div class="small" id="pf_fitl"></div></div>`;
-let FIT_PRIO = null;   // la movilidad que vale cuando el formulario no la muestra (editar solo la capacidad para caminar)
 function prefsFormHtml(p) {
   return `<h3 class="ph3">Tus intereses</h3>
     ${SCALE_HINT}<div class="irows">${INTEREST_CATS.map(c => `<div class="irow"><span class="il">${INTEREST_ICON[c]} ${INTEREST_LABEL[c]}</span>${seg6('int_' + c, p.interests[c])}</div>`).join('')}</div>
     <h3 class="ph3">Ritmo de viaje</h3>
     ${tiles('pf_pace', PACE_TXT, p.pace, PACE_ICON)}
-    <h3 class="ph3">Preferencia de caminata</h3>
+    <h3 class="ph3">¿Cuánto preferís caminar por día?</h3>
     ${fitBlockHtml(p)}
     <h3 class="ph3">Preferencia de movilidad</h3>
     ${tiles('pf_prio', PRIO_TXT, p.priority, {}, PRIO_HINT, 'onchange="App.fitInput()"')}`;
@@ -2227,13 +2227,10 @@ function readPrefsForm() {
 }
 function fitInput() {
   const el = $('#pf_fit'); if (!el) return;
-  const f = +el.value, pr = (document.querySelector('input[name=pf_prio]:checked') || {}).value || FIT_PRIO || 'equilibrado';
+  const f = +el.value, pr = (document.querySelector('input[name=pf_prio]:checked') || {}).value;
   $('#pf_fitv').textContent = f; $('#pf_fitt').textContent = fitnessText(f);
-  const lim = walkLimits({ fitness: f, priority: pr });
   const l = $('#pf_fitl');
-  l.innerHTML = l.dataset.short   // en «Planificación inteligente», una línea: los textos largos van dentro de cada opción
-    ? `Hasta ${kmCorto(lim.leg)} por tramo · Aprox. ${km(lim.day)} al día`
-    : `Con esto caminás tramos de hasta <b>${km(lim.leg)}</b> y unos <b>${km(lim.day)}</b> por día. Para distancias mayores, se sugiere transporte público.`;
+  l.textContent = walkHint(f, !!l.dataset.short);   // la movilidad ya no cambia este número (v58.51); en «Planificación inteligente» va la línea corta
   const mv = $('#wzmovv'); if (mv) mv.textContent = PRIO_SHORT[pr] || '';
 }
 
@@ -2566,7 +2563,6 @@ const wzOpen = () => !!document.querySelector('#modal.open.wzfull .wz');
 const wzSubIs = n => !!(WZ.sub && WZ.sub.name === n && wzOpen());
 const WZ_WD = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const wzDayName = k => { const d = tripDate(k); return `${WZ_WD[d.getDay()]} ${d.getDate()}`; };
-const kmCorto = n => km(n).replace(',0 km', ' km');
 const numTxt = n => String(+(+n).toFixed(2)).replace('.', ',');
 const listTxt = l => (l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1] : l[0] || '');
 
@@ -2700,9 +2696,9 @@ function wzStep1() {
       ${INTEREST_CATS.map(c => `<div class="wzint" data-c="${c}"><span class="wzintl"><i class="wzic">${INTEREST_ICON[c]}</i><b>${INTEREST_LABEL[c]}</b></span>${seg6('int_' + c, cur.interests[c])}</div>`).join('')}
       <h4 class="wzh3">Ritmo de viaje</h4>
       ${tiles('pf_pace', PACE_TXT, cur.pace, PACE_ICON)}
-      <div class="wzcard wzwalk"><h4 class="wzcardh izq">${ic('person-standing', 24)}<span>¿Cuánto querés caminar?</span></h4>
-        <div class="fitval"><em id="pf_fitt"></em><b class="fitnum"><span id="pf_fitv">${cur.fitness}</span>/10</b></div>
-        <input type="range" id="pf_fit" min="1" max="10" step="1" value="${cur.fitness}" oninput="App.fitInput()" aria-label="Cuánto querés caminar">
+      <div class="wzcard wzwalk"><h4 class="wzcardh izq">${ic('person-standing', 24)}<span>¿Cuánto preferís caminar por día?</span></h4>
+        ${fitValHtml(cur.fitness)}
+        <input type="range" id="pf_fit" min="1" max="10" step="1" value="${cur.fitness}" oninput="App.fitInput()" aria-label="Cuánto preferís caminar por día">
         <div class="wzhint" id="pf_fitl" data-short="1"></div></div>
       <details class="wzmov" ${WZ.movOpen ? 'open' : ''} ontoggle="App.wzMov(this.open)"><summary><i class="wzic">${ic('bus', 20)}</i> <b>Movilidad</b> <em id="wzmovv">${PRIO_SHORT[cur.priority] || ''}</em> ${ic('chevron-down', 18)}</summary>
         ${Object.keys(PRIO_TXT).map(k => `<label class="wzopt"><input type="radio" name="pf_prio" value="${k}" ${cur.priority === k ? 'checked' : ''} onchange="App.fitInput()"> <i class="wzic">${ic(WZ_PRIO_ICON[k] || 'bus', 22)}</i> <span><b>${PRIO_TXT[k]}</b> <small>${PRIO_HINT[k]}</small></span></label>`).join('')}</details>

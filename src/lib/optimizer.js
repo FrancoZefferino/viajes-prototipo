@@ -5,7 +5,7 @@
 //   usa "vecino más cercano + 2-opt" si hay más.
 // - Una caminata propia de A a B arma un bloque fijo: A → caminata → B.
 // - Cada tramo se resuelve a pie o en transporte según el perfil del viajero
-//   (estado físico + prioridad) y un tope de kilómetros caminados por día.
+//   (nivel de caminata + movilidad: la tabla está en prefs.js) y un máximo de kilómetros caminados por día.
 // - Costo = minutos de traslado + esperas + penalidades (llegar tarde a una
 //   entrada o a una hora indicada, pasar el cierre, día cerrado, restaurante
 //   fuera de hora) + una molestia por cada tramo en transporte + un costo por
@@ -24,7 +24,8 @@
 import { BY_ID } from '../data/index.js';
 import { distKm, hm, pathLenKm, projectOnPath, subPath, islandOf, hopKm } from './utils.js';
 import { getRoute, getVersion } from './routing.js';
-import { walkLimits, profileFor } from './prefs.js';
+import { walkLimits, profileFor, WALK_TOL, MAX_LEG_KM } from './prefs.js';
+import { VISITA_KM, CATS_VISITA } from './caminata.js';
 import { jour, dIdx, hotelOf, cutOf } from './trip.js';
 import { windowOf } from './transfers.js';
 import { getCity } from '../data/cities.js';
@@ -44,7 +45,8 @@ export const TUNE = {
   transitBase: 11,     // caminar a la estación + esperar + caminar al destino
   transitSpeed: 24,    // km/h de viaje en metro/ómnibus (sobre el trazado, no la línea recta)
   transitDetour: 1.3,  // el trazado del metro es más largo que la línea recta
-  transitSave: 8,      // si el transporte no ahorra al menos esto, preferimos caminar (si no es demasiado lejos)
+  transitSave: 8,      // «Priorizar el ahorro»: si el transporte no ahorra al menos esto, se camina un tramo algo más largo que el tope
+  comfortSave: 4,      // «Priorizar la comodidad»: si el transporte ahorra al menos esto, se toma aunque el tramo entre en el tope (v58.51)
   transitNuisance: 7,  // molestia de cada tramo en transporte (comprar/validar, esperar, incertidumbre)
   perKm: 3,            // costo por km en línea recta: castiga ir y volver sobre la misma zona
 };
@@ -112,6 +114,31 @@ function setMode(l, mode) {
   else { l.km = l.straight; l.min = Math.round(CT.transitBase + l.straight * CT.transitDetour / CT.transitSpeed * 60); l.label = CT.label; }
 }
 
+// v58.51 · Caminatas 2: ¿este tramo se camina? lim = walkLimits(perfil): el tramo de la tabla es un tope duro.
+//   «Balanceado» (y cualquier valor desconocido): se camina hasta el tope.
+//   «Priorizar el ahorro»: hasta 50 % más que el tope, nunca más de 2 km, si el transporte ahorra menos de 8 minutos.
+//   «Priorizar la comodidad»: dentro del tope, pero en transporte si así se llega 4 minutos antes o más.
+// walkMin y transitMin son los minutos de ese tramo a pie y en transporte. La movilidad ya no cambia el tope: solo inclina esta elección.
+const KM_EPS = 1e-9;   // 0,3 × 1,5 no da 0,45 exacto
+export function walksLeg(lim, priority, walkKm, walkMin, transitMin) {
+  const dentro = walkKm <= lim.leg + KM_EPS, ahorro = walkMin - transitMin;
+  if (priority === 'ahorrar') return dentro || (walkKm <= Math.min(MAX_LEG_KM, lim.leg * 1.5) + KM_EPS && ahorro < TUNE.transitSave);
+  if (priority === 'comodidad') return dentro && ahorro < TUNE.comfortSave;
+  return dentro;
+}
+// v58.51 · Qué tramos a pie pasan a transporte para respetar el máximo del día. kms: los tramos a pie que se pueden cambiar;
+// fixedKm: lo que no se puede cambiar (tramos fijados a mano, paseos a pie y los 200 m de cada visita). Devuelve los índices de kms,
+// del más largo al más corto, hasta que el día entra en la franja (máximo + 10 %). Si ya está dentro, no devuelve nada: el máximo no es una meta.
+export function legsOverCap(kms, fixedKm, dayKm) {
+  const techo = dayKm * (1 + WALK_TOL) + KM_EPS, out = [];
+  let total = fixedKm + kms.reduce((s, k) => s + k, 0);
+  for (const i of kms.map((_, i) => i).sort((a, b) => kms[b] - kms[a])) {
+    if (total <= techo) break;
+    total -= kms[i]; out.push(i);
+  }
+  return out;
+}
+
 export function simulate(order, ctx, cache) {
   CT = cityTune(ctx.city);
   const lim = walkLimits(ctx.profile);
@@ -134,7 +161,7 @@ export function simulate(order, ctx, cache) {
   }
   const back = ctx.hotel && its.length ? getLeg(posK, pos, 'H', ctx.hotel) : null;
   const all = [...legs, back].filter(l => l && !l.none);
-  // 2) a pie o transporte: caminás hasta tu límite; un poco más lejos también si el transporte casi no ahorra tiempo
+  // 2) a pie o transporte: cada tramo se compara solo contra el tope de la tabla; la movilidad inclina la elección (walksLeg, v58.51)
   for (const l of all) {
     const pref = ctx.prefs[l.key];
     const otherIsland = CT.water && (l.from.island || 'main') !== (l.to.island || 'main');   // Venecia: entre islas no se camina
@@ -145,17 +172,19 @@ export function simulate(order, ctx, cache) {
     else {
       const walkMin = l.walkKm / WALK_SPEED * 60 * CT.walkFactor;
       const tMin = CT.transitBase + l.straight * CT.transitDetour / CT.transitSpeed * 60;
-      const walks = l.walkKm <= lim.leg || (l.walkKm <= lim.leg * 1.5 && walkMin - tMin < TUNE.transitSave);
-      setMode(l, walks ? 'walk' : 'transit');
+      setMode(l, walksLeg(lim, ctx.profile.priority, l.walkKm, walkMin, tMin) ? 'walk' : 'transit');
     }
   }
-  // 3) tope diario de caminata: los tramos más largos pasan a transporte
-  let walkTotal = all.filter(l => l.mode === 'walk').reduce((s, l) => s + l.km, 0)
-    + its.filter(i => i.cat === 'paseo').reduce((s, i) => s + i.km, 0);
-  if (walkTotal > lim.day) {
-    const cands = all.filter(l => l.mode === 'walk' && !l.forced && l.km > 0.6).sort((a, b) => b.km - a.km);
-    for (const l of cands) { if (walkTotal <= lim.day) break; walkTotal -= l.km; setMode(l, 'transit'); l.capped = true; }
-  }
+  // 3) máximo del día: si el día pasa del máximo más la franja (10 %), los tramos a pie más largos pasan a transporte hasta entrar en ella.
+  // v58.51: cuentan también los 200 m de cada visita (como en el «A pie» que se ve, src/lib/caminata.js) y puede pasar cualquier tramo a pie
+  // que no esté fijado a mano (antes, solo los de más de 600 m). Si aun así no entra, el día queda con su número real.
+  const paseosKm = its.filter(i => i.cat === 'paseo').reduce((s, i) => s + i.km, 0);
+  const visitasKm = its.filter(i => CATS_VISITA.includes(i.cat)).length * VISITA_KM;
+  const aPie = all.filter(l => l.mode === 'walk'), cands = aPie.filter(l => !l.forced);
+  const fijoKm = aPie.filter(l => l.forced).reduce((s, l) => s + l.km, 0) + paseosKm + visitasKm;
+  for (const i of legsOverCap(cands.map(l => l.km), fijoKm, lim.day)) { setMode(cands[i], 'transit'); cands[i].capped = true; }
+  // walkKm sigue siendo traslados a pie + paseos, sin los 200 m: quien lo muestra suma las visitas una sola vez (caminata.js)
+  const walkTotal = all.filter(l => l.mode === 'walk').reduce((s, l) => s + l.km, 0) + paseosKm;
   // 4) horarios
   const fx = Object.values(ctx.fixed);
   const cut = ctx.cut || null;   // día cortado: { s: empieza, a: pausa, b: retoma, e: termina } en minutos

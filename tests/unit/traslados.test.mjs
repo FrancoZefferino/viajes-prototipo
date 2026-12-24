@@ -1,5 +1,7 @@
 // v58.1 · Traslados: por más ganas de caminar que haya, un tramo largo a pie no se recomienda. Tope de un tramo a pie: 2 km (≈ 27 min);
 // tope diario: 16 km. Lo que pasa del tope va en transporte público (se puede cambiar a mano) y cada tramo dice cuánto serían a pie.
+// v58.51 · Caminatas 2: la fórmula de la v58.1 se reemplaza por una tabla fija por nivel (de 2 a 20 km por día y de 300 m a 2 km por tramo) y la movilidad
+// ya no multiplica esos números. Las cinco afirmaciones que fijaban la fórmula vieja dicen «58.51» y llevan su motivo; el resto de la prueba no cambia.
 import { store, t, done } from './fakeenv.mjs';
 import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 const st = await import('../../src/lib/state.js');
@@ -15,16 +17,20 @@ const PRIOS = ['ahorrar', 'equilibrado', 'comodidad'];
 let prev = {};
 for (const pr of PRIOS) for (let f = 1; f <= 10; f++) {
   const L = walkLimits({ fitness: f, priority: pr });
-  t(L.leg <= 2 + 1e-9 && L.leg >= 0.6, `58.1: ${pr} · estado físico ${f}: el tramo a pie máximo está entre 0,6 y 2 km`, L.leg);
-  t(L.day <= 16 + 1e-9 && L.day >= 3 - 1e-9, `58.1: ${pr} · estado físico ${f}: el tope diario no pasa de 16 km`, L.day);
+  // v58.51: la tabla baja el tramo del nivel 1 a 300 m (antes el piso era 0,6 km) y sube el día del nivel 10 a 20 km (antes el techo era 16)
+  t(L.leg <= 2 + 1e-9 && L.leg >= 0.3, `58.51: ${pr} · nivel ${f}: el tramo a pie máximo está entre 0,3 y 2 km`, L.leg);
+  t(L.day <= 20 + 1e-9 && L.day >= 2 - 1e-9, `58.51: ${pr} · nivel ${f}: el máximo del día está entre 2 y 20 km`, L.day);
   if (prev[pr]) t(L.leg >= prev[pr].leg - 1e-9 && L.day >= prev[pr].day - 1e-9, `58.1: ${pr} · estado físico ${f}: más estado físico nunca camina menos`, [L, prev[pr]]);
   prev[pr] = L;
 }
 const top = walkLimits({ fitness: 10, priority: 'ahorrar' });
-t(top.leg === 2 && top.day === 16, '58.1: el máximo posible es 2 km por tramo y 16 km por día (antes: 4 km y 24 km)', top);
-t(walkLimits({ fitness: 1, priority: 'comodidad' }).leg === 0.6, '58.1: los que menos caminan siguen en 0,6 km por tramo (no cambia)', walkLimits({ fitness: 1, priority: 'comodidad' }));
+// v58.51: el tramo máximo sigue en 2 km; el día del nivel 10 pasa de 16 a 20 km (tabla de Franco)
+t(top.leg === 2 && top.day === 20, '58.51: el máximo posible es 2 km por tramo y 20 km por día (v58.1: 2 km y 16 km)', top);
+// v58.51: el nivel 1 camina tramos de hasta 300 m, con cualquier movilidad (v58.1: 0,6 km)
+t(walkLimits({ fitness: 1, priority: 'comodidad' }).leg === 0.3, '58.51: los que menos caminan quedan en 0,3 km por tramo', walkLimits({ fitness: 1, priority: 'comodidad' }));
 const med = walkLimits({ fitness: 4, priority: 'equilibrado' });
-t(Math.abs(med.leg - 1.7) < 1e-9 && Math.abs(med.day - 8.6667) < 1e-3, '58.1: un perfil medio queda igual que antes (1,7 km por tramo y 8,7 km por día)', med);
+// v58.51: el nivel 4 sale de la tabla: 1,2 km por tramo y 8 km por día (v58.1: 1,7 km y 8,7 km)
+t(med.leg === 1.2 && med.day === 8, '58.51: el nivel 4 con «Balanceado» da 1,2 km por tramo y 8 km por día', med);
 
 // ---- un tramo largo ya no se camina, ni siquiera con el máximo de ganas
 const FUERTE = { fitness: 10, priority: 'ahorrar' };
@@ -64,11 +70,11 @@ l = opt.simulate(['eiffel', 'orsay'], ctx).steps[1].leg;
 t(l.mode === 'walk' && l.forced === true, '58.1: si elegís «Ir a pie» en un tramo largo, se respeta (queda como selección manual)', [l.mode, l.forced]);
 t(l.walkMin === l.min, '58.1: y los minutos a pie coinciden', [l.walkMin, l.min]);
 
-// ---- el tope diario: muchas caminatas cortas que suman más de 16 km no se pueden armar con el máximo de ganas
+// ---- el máximo del día en el nivel 10 (20 km desde la v58.51; antes, 16). Esta sección comprueba el número; el recorte del día está en barra.test.mjs
 reset(FUERTE);
 ctx = opt.makeCtx(S, 1);
 const lim = walkLimits(ctx.profile);
-t(lim.day === 16, '58.1: el día de un perfil fuerte se mide contra 16 km', lim.day);
+t(lim.day === 20, '58.51: el día de un perfil fuerte se mide contra 20 km (v58.1: 16 km)', lim.day);
 
 // ---- elegir a mano cómo ir en un tramo cambia ese tramo, no el orden del día
 // (antes: al tocar «Ir a pie» el planificador reordenaba el día para evitar justo ese tramo y el traslado desaparecía)
