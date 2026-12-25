@@ -24,7 +24,16 @@ t(base.assign.length >= 6, 'control: Roma, 3 días, arma varias visitas', base.a
 t(!ids(base).some(isWalk), 'sin «paseo» en lo pedido no se agrega ningún paseo a pie', ids(base).filter(isWalk));
 const cero = run('roma', { perDay: { paseo: 0 } });
 t(!ids(cero).some(isWalk), 'con paseo = 0 tampoco');
-t(JSON.stringify(ids(cero).sort()) === JSON.stringify(ids(base).sort()), 'paseo = 0 arma exactamente lo mismo que sin el dato', [ids(base).length, ids(cero).length]);
+// Hasta la v58.52 esta comprobación comparaba los dos armados lugar por lugar, y fallaba sola cada tanto: el armado trabaja contra el reloj, y con
+// la máquina cargada prueba menos repartos y puede quedarse con otros lugares (los dos armados son corridas distintas). Medido el 25/12/2026 con
+// 24 corridas a la vez: en 44 de 96 pares cambió algún lugar; en los 96 coincidieron las cantidades. Por eso se comparan cantidades y no el
+// itinerario exacto (.claude/rules/motor.md), y se suma lo que sí es exacto: con paseo = 0 el armado tampoco deja paseos de repuesto.
+const cuenta = (r, f) => JSON.stringify(Object.entries(r.assign.reduce((m, a) => { const k = f(a); m[k] = (m[k] || 0) + 1; return m; }, {})).sort());
+const porCat = r => cuenta(r, a => D.BY_ID[a.id].cat), porDia = r => cuenta(r, a => a.day);
+t(cero.assign.length === base.assign.length && porCat(cero) === porCat(base) && porDia(cero) === porDia(base),
+  'paseo = 0 arma lo mismo que sin el dato: igual cantidad de visitas en total, por categoría y por día', [porCat(base), porCat(cero), porDia(base), porDia(cero)]);
+t(!('paseo' in base.spare) && !('paseo' in cero.spare) && 'paseo' in run('roma', { perDay: { paseo: 1 } }).spare,
+  'con paseo = 0, igual que sin el dato, no quedan paseos de repuesto (y con 1 por día sí: la comprobación ve la diferencia)', [Object.keys(base.spare), Object.keys(cero.spare)]);
 
 // ---- pedidos: 1 por día
 const w1 = run('roma', { perDay: { paseo: 1 } });

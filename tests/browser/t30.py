@@ -336,14 +336,32 @@ with sync_playwright() as p:
     chk(not faltan, f'v58.9 · con internet, las {len(PRIMERO)} ciudades nuevas quedan guardadas (cada una con su viaje)', faltan[:6])
     # (2) sin internet: cada viaje abre con su primer lugar a la vista y sin avisos
     stop()
+    # Hasta la v58.52, si en una ciudad la app no terminaba de arrancar, la línea siguiente («App.tab») tiraba un error y la prueba se cortaba ahí, sin
+    # decir en qué ciudad ni qué se veía, y sin hacer las comprobaciones que faltaban (pasó una vez en la regresión de la v58.52 y no se pudo repetir en
+    # unas 3.000 aperturas). Ahora esa ciudad queda anotada como falla, con lo que había en pantalla, y se sigue con las demás. No se reintenta: una
+    # apertura que falla sin internet es una falla, y tiene que verse.
+    def estado(pg):   # qué hay en la página cuando una ciudad no abre
+        try:
+            return pg.evaluate("""() => ({ app: typeof App, pbody: !!document.querySelector('#pbody'), carga: document.readyState, url: location.href.slice(0, 80),
+                sw: !!(navigator.serviceWorker && navigator.serviceWorker.controller), texto: (document.body ? document.body.innerText : '').replace(/\\s+/g, ' ').slice(0, 120) })""")
+        except Exception as e: return {'error': str(e).strip().splitlines()[0][:160]}
+    def volver(pg):   # deja la página otra vez en la app para la ciudad siguiente (la que falló ya quedó anotada); si tampoco se puede, la siguiente lo dirá
+        try: pg.goto(BASE + '/', wait_until='commit', timeout=10000)
+        except Exception: pass
     malas = []
     for c, (pid, nombre) in PRIMERO.items():
-        pg.evaluate("(j) => localStorage.setItem('viajes-v4', j)", trip_json(c, pid))
-        pg.reload(); waitfor(pg, "typeof App !== 'undefined' && !!document.querySelector('#pbody')", 10)
-        pg.evaluate("App.tab('trip')")
-        visto = waitfor(pg, f"document.querySelector('#pbody').innerText.includes({json.dumps(nombre)})", 8)
-        if not visto or dlg_text(pg) != '': malas.append((c, nombre, dlg_text(pg)[:80]))
-    chk(not malas, f'v58.9 · SIN INTERNET, las {len(PRIMERO)} ciudades nuevas abren su viaje con su primer lugar y sin avisos', malas[:4])
+        n0 = len(errs)
+        try:
+            pg.evaluate("(j) => localStorage.setItem('viajes-v4', j)", trip_json(c, pid))
+            pg.reload()
+            if not waitfor(pg, "typeof App !== 'undefined' && !!document.querySelector('#pbody')", 10):
+                malas.append((c, 'la app no terminó de arrancar en 10 s', estado(pg), errs[n0:][:3])); volver(pg); continue
+            pg.evaluate("App.tab('trip')")
+            visto = waitfor(pg, f"document.querySelector('#pbody').innerText.includes({json.dumps(nombre)})", 8)
+            if not visto or dlg_text(pg) != '': malas.append((c, nombre, dlg_text(pg)[:80]))
+        except Exception as e:
+            malas.append((c, 'la apertura se interrumpió: ' + str(e).strip().splitlines()[0][:160], estado(pg), errs[n0:][:3])); volver(pg)
+    chk(not malas, f'v58.9 · SIN INTERNET, las {len(PRIMERO)} ciudades nuevas abren su viaje con su primer lugar y sin avisos', (len(malas), malas[:4]))
     chk(not [e for e in errs if 'PAGEERR' in e], f'v58.9 · sin errores de página ({len(PRIMERO)} ciudades nuevas sin internet)', errs[:2])
     pg.close(); ctx.close()
     b.close()
