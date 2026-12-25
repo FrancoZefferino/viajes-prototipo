@@ -339,7 +339,7 @@ with sync_playwright() as p:
     # Hasta la v58.52, si en una ciudad la app no terminaba de arrancar, la línea siguiente («App.tab») tiraba un error y la prueba se cortaba ahí, sin
     # decir en qué ciudad ni qué se veía, y sin hacer las comprobaciones que faltaban (pasó una vez en la regresión de la v58.52 y no se pudo repetir en
     # unas 3.000 aperturas). Ahora esa ciudad queda anotada como falla, con lo que había en pantalla, y se sigue con las demás. No se reintenta: una
-    # apertura que falla sin internet es una falla, y tiene que verse.
+    # apertura que falla sin internet es una falla, y tiene que verse. Lo que cuenta como falla es lo mismo que antes: los plazos no cambian.
     def estado(pg):   # qué hay en la página cuando una ciudad no abre
         try:
             return pg.evaluate("""() => ({ app: typeof App, pbody: !!document.querySelector('#pbody'), carga: document.readyState, url: location.href.slice(0, 80),
@@ -353,8 +353,8 @@ with sync_playwright() as p:
         n0 = len(errs)
         try:
             pg.evaluate("(j) => localStorage.setItem('viajes-v4', j)", trip_json(c, pid))
-            pg.reload()
-            if not waitfor(pg, "typeof App !== 'undefined' && !!document.querySelector('#pbody')", 10):
+            pg.reload(); waitfor(pg, "typeof App !== 'undefined' && !!document.querySelector('#pbody')", 10)
+            if pg.evaluate("typeof App === 'undefined'"):   # el mismo caso que antes cortaba la prueba, y ningún otro: pasados los 10 s, la app no arrancó
                 malas.append((c, 'la app no terminó de arrancar en 10 s', estado(pg), errs[n0:][:3])); volver(pg); continue
             pg.evaluate("App.tab('trip')")
             visto = waitfor(pg, f"document.querySelector('#pbody').innerText.includes({json.dumps(nombre)})", 8)

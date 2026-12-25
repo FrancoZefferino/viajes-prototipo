@@ -24,16 +24,28 @@ t(base.assign.length >= 6, 'control: Roma, 3 días, arma varias visitas', base.a
 t(!ids(base).some(isWalk), 'sin «paseo» en lo pedido no se agrega ningún paseo a pie', ids(base).filter(isWalk));
 const cero = run('roma', { perDay: { paseo: 0 } });
 t(!ids(cero).some(isWalk), 'con paseo = 0 tampoco');
-// Hasta la v58.52 esta comprobación comparaba los dos armados lugar por lugar, y fallaba sola cada tanto: el armado trabaja contra el reloj, y con
-// la máquina cargada prueba menos repartos y puede quedarse con otros lugares (los dos armados son corridas distintas). Medido el 25/12/2026 con
-// 24 corridas a la vez: en 44 de 96 pares cambió algún lugar; en los 96 coincidieron las cantidades. Por eso se comparan cantidades y no el
-// itinerario exacto (.claude/rules/motor.md), y se suma lo que sí es exacto: con paseo = 0 el armado tampoco deja paseos de repuesto.
+// Hasta la v58.52 esta comprobación comparaba los dos armados de Roma lugar por lugar, y fallaba sola cada tanto: el armado trabaja contra el
+// reloj, y con la máquina cargada prueba menos repartos y puede quedarse con otros lugares (los dos armados son corridas distintas). Medido el
+// 25/12/2026 con 24 corridas a la vez: en 44 de 96 pares cambió algún lugar; en los 96 coincidieron las cantidades. Ahora son tres comprobaciones:
+//  · En Roma, cantidades y no el itinerario exacto (.claude/rules/motor.md). Ojo: acá las cantidades llegan al máximo pedido (6 monumentos,
+//    3 museos, 3 parques, 4 por día), así que esto solo ve si con paseo = 0 se arma de menos; no ve qué lugares se eligen.
+//  · Lo que sí es exacto: con paseo = 0 no quedan paseos de repuesto (depende del pedido, no del reloj).
+//  · Lugar por lugar, en Hallstatt: su búsqueda termina sola mucho antes del presupuesto (no la corta el reloj), así que los dos armados
+//    tienen que salir idénticos. Es el mismo recurso que usa paseos-datos.test.mjs.
 const cuenta = (r, f) => JSON.stringify(Object.entries(r.assign.reduce((m, a) => { const k = f(a); m[k] = (m[k] || 0) + 1; return m; }, {})).sort());
 const porCat = r => cuenta(r, a => D.BY_ID[a.id].cat), porDia = r => cuenta(r, a => a.day);
 t(cero.assign.length === base.assign.length && porCat(cero) === porCat(base) && porDia(cero) === porDia(base),
-  'paseo = 0 arma lo mismo que sin el dato: igual cantidad de visitas en total, por categoría y por día', [porCat(base), porCat(cero), porDia(base), porDia(cero)]);
+  'paseo = 0 arma tanto como sin el dato: igual cantidad de visitas en total, por categoría y por día', [porCat(base), porCat(cero), porDia(base), porDia(cero)]);
 t(!('paseo' in base.spare) && !('paseo' in cero.spare) && 'paseo' in run('roma', { perDay: { paseo: 1 } }).spare,
   'con paseo = 0, igual que sin el dato, no quedan paseos de repuesto (y con 1 por día sí: la comprobación ve la diferencia)', [Object.keys(base.spare), Object.keys(cero.spare)]);
+{
+  const reparto = r => r.assign.map(a => a.id + ':' + a.day).sort().join(' ');
+  const hBase = run('hallstatt', { maxMs: 6000 }), hCero = run('hallstatt', { maxMs: 6000, perDay: { paseo: 0 } }), hUno = run('hallstatt', { maxMs: 6000, perDay: { paseo: 1 } });
+  t(hBase.assign.length >= 6 && hBase.tried === hCero.tried, 'Hallstatt: con y sin el dato la búsqueda prueba la misma cantidad de repartos (termina sola, no la corta el reloj)', [hBase.tried, hCero.tried, hBase.assign.length]);
+  t(reparto(hCero) === reparto(hBase) && Math.abs(hCero.score - hBase.score) < 1e-9, 'Hallstatt: paseo = 0 arma exactamente lo mismo que sin el dato, lugar por lugar y día por día', [hBase.score, hCero.score]);
+  t(reparto(hUno) !== reparto(hBase) && ids(hUno).some(isWalk), '(control) con 1 paseo por día el armado de Hallstatt sí cambia: la comparación ve las diferencias', ids(hUno).filter(isWalk));
+  D.setCityData('roma');
+}
 
 // ---- pedidos: 1 por día
 const w1 = run('roma', { perDay: { paseo: 1 } });
