@@ -6,6 +6,8 @@
 //   lostOf(sim)                 → qué visitas se pierden en un día ya calculado: terminan después del cierre o se llega tarde a una hora fija
 //   pauseTrial(d, id, m, outs)  → qué se perdería con una pausa de m minutos después de ese lugar, y cuánto puede durar sin perder nada
 //   dayPauses(d, ev)            → las pausas del día, con sus horas y lo que hoy hacen perder
+//   groupPause(d, id)           → la pausa de un lugar en un día (si el lugar quedó repetido, la que usa el armado)
+//   takePauses / givePauses / settlePauses → al «Replanificar», la pausa sigue a su lugar
 // «Perder» es lo que pidió Franco (25/12/2026): que avise si por la pausa una visita ya no entra en su horario. Lo que la pausa le hace al final
 // del día («Hasta las…», la hora límite de un día de traslado) lo avisa el día como siempre: acá no se repite.
 // =====================================================================
@@ -78,13 +80,52 @@ export function dayPauses(d, ev = evalNow(d)) {
   const out = [], vistos = new Set();
   for (const a of S.assign) {
     if (a.day !== d || !BY_ID[a.id] || vistos.has(a.id)) continue;
-    const p = cleanPause(a.pause);
-    if (!p) continue;
     vistos.add(a.id);
+    const p = groupPause(d, a.id);
+    if (!p) continue;
     const i = ev.sim.steps.findIndex(s => s.pause > 0 && rootIdOf(s) === a.id);
     if (i < 0) { out.push({ id: a.id, ...p, active: false, i: -1, from: null, to: null, lost: [], best: p.m }); continue; }
     const s = ev.sim.steps[i], r = pauseTrial(d, a.id, s.pause);
     out.push({ id: a.id, ...p, m: s.pause, active: true, i, from: s.end, to: s.end + s.pause, lost: r ? r.lost : [], best: r ? r.best : s.pause });
   }
   return out.sort((x, y) => (x.i < 0) - (y.i < 0) || x.i - y.i);
+}
+
+// La pausa de un lugar en un día. Un lugar puede haber quedado dos veces el mismo día (solo con una copia o un enlace viejos): vale la de la
+// última visita del grupo que tenga una, que es la que usa el armado (makeCtx, en optimizer.js). null si no tiene.
+export function groupPause(d, id) {
+  let p = null;
+  for (const a of S.assign) if (a.day === d && a.id === id) p = cleanPause(a.pause) || p;
+  return p;
+}
+
+/* ---------------- «Replanificar»: la pausa sigue a su lugar ---------------- */
+// El asistente reemplaza las visitas de los días que vuelve a armar por otras nuevas. Lo que Franco eligió es «pausa después de este lugar»:
+// si el lugar vuelve (el mismo día u otro), vuelve con su pausa; si ya no está, la pausa se va con él y se avisa.
+// takePauses(viejas): las pausas de las visitas que se van, por lugar (de cada lugar, la primera que valga).
+export function takePauses(viejas) {
+  const m = new Map();
+  for (const a of viejas) { const p = cleanPause(a.pause); if (p && !m.has(a.id)) m.set(a.id, p); }
+  return m;
+}
+// givePauses(pausas, nuevas): cada lugar que vuelve recibe su pausa, una sola vez (una visita que ya trae la suya no se pisa).
+// Devuelve a qué visitas se les dio y de qué lugar era cada una: después del repaso del armado se mira con settlePauses.
+export function givePauses(pausas, nuevas) {
+  const dadas = new Map(), usados = new Set();
+  for (const e of nuevas) {
+    const p = pausas.get(e.id);
+    if (!p || usados.has(e.id)) continue;
+    usados.add(e.id);
+    if (cleanPause(e.pause)) continue;
+    e.pause = { ...p }; dadas.set(e, e.id);
+  }
+  return dadas;
+}
+// settlePauses(pausas, dadas): después del repaso del armado (repairDays, en dayfit.js), que puede pasar una visita a otro día (la pausa va con
+// ella), cambiarla por otro lugar parecido (es la misma visita con otro lugar: la pausa era del que salió y se quita) o sacarla.
+// Devuelve los lugares cuya pausa ya no está en el viaje, para avisarlo.
+export function settlePauses(pausas, dadas) {
+  for (const [e, id] of dadas) if (e.id !== id) delete e.pause;
+  const quedan = new Set(S.assign.filter(a => cleanPause(a.pause)).map(a => a.id));
+  return [...pausas.keys()].filter(id => !quedan.has(id));
 }

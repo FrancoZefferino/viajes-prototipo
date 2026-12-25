@@ -428,4 +428,81 @@ await safe('D6', () => {
   t(!Object.values(r.dropped || {}).some(Boolean), 'D6: nada de esto cuenta como dato perdido', r.dropped);
 });
 
+// =====================================================================================================================
+// F · la pausa sigue a su lugar (src/lib/pausadia.js y src/lib/entradas.js)
+// =====================================================================================================================
+await safe('F1', () => {
+  if (PD.falta) return;
+  const hay = ['takePauses', 'givePauses', 'settlePauses', 'groupPause'].filter(k => typeof PD[k] !== 'function');
+  t(!hay.length, 'F: existen takePauses, givePauses, settlePauses y groupPause', hay);
+  if (hay.length) return;
+  // «Replanificar»: el asistente reemplaza las visitas de un día por otras nuevas. La pausa sigue a su lugar.
+  armar(PARIS, ['louvre', 'orsay', 'eiffel']);
+  visita('louvre').pause = { m: 30, n: 'Café' }; visita('orsay').pause = { m: 1000 }; visita('eiffel').pause = { m: 60 };
+  const pz = PD.takePauses(S.assign.slice());
+  t(pz instanceof Map && pz.size === 2 && mismo(pz.get('louvre'), { m: 30, n: 'Café' }) && mismo(pz.get('eiffel'), { m: 60 }) && !pz.has('orsay'), 'F1: de las visitas que se reemplazan se toman las pausas que valen, por lugar', pz instanceof Map ? [...pz] : pz);
+  // el armado devuelve: el Louvre otro día, la Torre Eiffel el mismo día, un lugar nuevo y (no debería) el Louvre otra vez
+  const nuevas = [{ uid: 'n1', id: 'louvre', day: 2, auto: true }, { uid: 'n2', id: 'eiffel', day: DIA, auto: true }, { uid: 'n3', id: 'arco', day: DIA, auto: true }, { uid: 'n4', id: 'louvre', day: 3, auto: true }];
+  S.assign = nuevas.slice();
+  const dadas = PD.givePauses(pz, nuevas);
+  t(mismo(nuevas[0].pause, { m: 30, n: 'Café' }) && mismo(nuevas[1].pause, { m: 60 }) && !('pause' in nuevas[2]), 'F1: cada lugar que vuelve recibe su pausa, aunque haya cambiado de día; un lugar nuevo, ninguna', nuevas);
+  t(!('pause' in nuevas[3]), 'F1: una sola vez por lugar', nuevas[3]);
+  t(nuevas[0].pause !== pz.get('louvre'), 'F1: lo que recibe es una copia (no el mismo objeto)');
+  t(dadas instanceof Map && dadas.size === 2 && dadas.get(nuevas[0]) === 'louvre' && dadas.get(nuevas[1]) === 'eiffel', 'F1: givePauses dice a qué visitas les dio pausa y de qué lugar era', dadas instanceof Map ? [...dadas].map(([e, id]) => [e.uid, id]) : dadas);
+  t(mismo(PD.settlePauses(pz, dadas), []), 'F1: si después nada cambia, no se perdió ninguna', PD.settlePauses(pz, dadas));
+  // el repaso del armado cambia la Torre Eiffel por otro lugar parecido (cambia el id de esa misma visita): la pausa era de la Torre
+  nuevas[1].id = 'arco';
+  const perdidas = PD.settlePauses(pz, dadas);
+  t(!('pause' in nuevas[1]) && mismo(perdidas, ['eiffel']), 'F1: si el repaso cambia ese lugar por otro, la pausa se quita y se informa de qué lugar era', [nuevas[1], perdidas]);
+  // … y saca el Louvre (esa visita ya no está en el viaje)
+  S.assign = S.assign.filter(a => a !== nuevas[0]);
+  t(mismo(PD.settlePauses(pz, dadas), ['louvre', 'eiffel']), 'F1: la pausa de una visita que el repaso sacó también se informa', PD.settlePauses(pz, dadas));
+  // un lugar que no volvió
+  armar(PARIS, ['louvre', 'orsay']);
+  visita('louvre').pause = { m: 30 };
+  const pz2 = PD.takePauses(S.assign.slice()), n2 = [{ uid: 'n1', id: 'orsay', day: DIA }];
+  S.assign = n2.slice();
+  const d2 = PD.givePauses(pz2, n2);
+  t(d2.size === 0 && mismo(PD.settlePauses(pz2, d2), ['louvre']), 'F1: si el lugar no vuelve, su pausa se pierde y se informa', PD.settlePauses(pz2, d2));
+  // una visita que sigue en el viaje con ese lugar y su pausa (otro día que no se rearmó): no se informa como perdida
+  S.assign = [{ uid: 'k1', id: 'louvre', day: 3, pause: { m: 45 } }, ...n2];
+  t(mismo(PD.settlePauses(pz2, d2), []), 'F1: si ese lugar sigue en el viaje con una pausa, no se informa nada', PD.settlePauses(pz2, d2));
+  // una visita nueva que ya trae pausa no se pisa
+  const pz3 = new Map([['louvre', { m: 30 }]]), n3 = [{ uid: 'n1', id: 'louvre', day: DIA, pause: { m: 90 } }];
+  S.assign = n3.slice();
+  t(PD.givePauses(pz3, n3).size === 0 && mismo(n3[0].pause, { m: 90 }), 'F1: una visita que ya trae su pausa no se pisa', n3[0]);
+  t(PD.takePauses([]).size === 0 && PD.givePauses(new Map(), []).size === 0 && mismo(PD.settlePauses(new Map(), new Map()), []), 'F1: sin pausas no hace nada');
+});
+
+await safe('F2', () => {
+  if (PD.falta || typeof PD.groupPause !== 'function') return;
+  // un lugar repetido el mismo día (solo pasa con una copia o un enlace viejos): la pausa de ese lugar es la de la última visita del grupo que tenga una
+  armar(PARIS, ['louvre', 'louvre', 'orsay']);
+  S.assign[0].pause = { m: 30, n: 'Café' };
+  t(mismo(PD.groupPause(DIA, 'louvre'), { m: 30, n: 'Café' }), 'F2: la pausa de un lugar repetido es la de la visita que la tenga', PD.groupPause(DIA, 'louvre'));
+  S.assign[1].pause = { m: 45 };
+  t(mismo(PD.groupPause(DIA, 'louvre'), { m: 45 }) && opt.makeCtx(S, DIA).pause.louvre === 45, 'F2: con dos, la última: la misma que usa el armado', [PD.groupPause(DIA, 'louvre'), opt.makeCtx(S, DIA).pause]);
+  const filas = PD.dayPauses(DIA);
+  t(filas.length === 1 && filas[0].id === 'louvre' && filas[0].m === 45 && !('n' in filas[0]), 'F2: y el día la muestra una sola vez, con esos datos', filas);
+  S.assign[1].pause = { m: 7 };
+  t(mismo(PD.groupPause(DIA, 'louvre'), { m: 30, n: 'Café' }), 'F2: una que no vale no cuenta', PD.groupPause(DIA, 'louvre'));
+  t(PD.groupPause(DIA, 'orsay') === null && PD.groupPause(DIA, 'nada') === null && PD.groupPause(2, 'louvre') === null, 'F2: sin pausa, nada', [PD.groupPause(DIA, 'orsay'), PD.groupPause(2, 'louvre')]);
+});
+
+await safe('F3', async () => {
+  const EN = await import('../../src/lib/entradas.js');
+  armar(PARIS, ['louvre', 'orsay']);
+  visita('louvre').pause = { m: 30, n: 'Café' }; visita('louvre').outside = true;
+  // se compra una entrada del Louvre para el día siguiente: la visita pasa al día de la entrada. La pausa va con ella; «por fuera» no (con entrada se entra)
+  S.tickets = [{ id: 't1', placeId: 'louvre', date: '2027-03-11', time: '10:00' }];
+  const r = EN.placeTicket('louvre', 2, { move: true }), v = S.assign.filter(a => a.id === 'louvre');
+  t(r.moved === DIA && v.length === 1 && v[0].day === 2 && mismo(v[0].pause, { m: 30, n: 'Café' }) && !v[0].outside, 'F3: al comprar una entrada para otro día, la visita pasa a ese día con su pausa', [r, v]);
+  // si el lugar ya estaba ese día, no se toca
+  armar(PARIS, ['louvre', 'orsay']);
+  visita('louvre').pause = { m: 45 };
+  S.tickets = [{ id: 't1', placeId: 'louvre', date: '2027-03-10', time: '10:00' }];
+  EN.placeTicket('louvre', DIA, { move: true });
+  t(mismo(visita('louvre').pause, { m: 45 }), 'F3: una entrada para el mismo día deja la pausa donde estaba', visita('louvre'));
+});
+
 done();
