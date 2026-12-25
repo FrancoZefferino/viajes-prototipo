@@ -33,6 +33,12 @@ export function fmtRenglon(km) { const u = de10m(km); return u < 100 ? u * 10 + 
 export const totalDia = d => Math.round((de10m(d.traslados) + de10m(d.paseos) + de10m(d.visitas)) / 10) / 10;
 export const fmtTotal = km => '≈ ' + (km || 0).toFixed(1).replace('.', ',') + ' km';   // «≈»: incluye una estimación
 
+// v58.53 · ¿Este tramo va en transporte solo por el máximo a pie por tramo? (a pie se llegaría igual o antes; nadie lo fijó a mano y no lo pasó
+// a transporte el máximo del día, que tienen su propia nota). Es para decirlo en el renglón: «según tu preferencia de caminata».
+// Con prioridad «comodidad» un tramo dentro del tope también puede ir en transporte, pero solo cuando el transporte llega antes: no entra acá.
+export const porTopeDeTramo = l => !!l && l.mode === 'transit' && !l.forced && !l.capped && !l.boat && !l.exc
+  && Number.isFinite(l.walkMin) && Number.isFinite(l.transitMin) && l.walkMin <= l.transitMin;
+
 // Resumen del viaje. dias: una entrada por jornada → { d, fecha, total, paradas } (total = totalDia de esa jornada).
 // Dos jornadas con la misma fecha (el día que se cambia de ciudad) son un solo día para quien viaja.
 // El promedio se hace con los días que tienen al menos una parada; el día más caminado abre en su primera jornada con paradas (nunca en una libre).
