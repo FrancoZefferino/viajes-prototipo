@@ -318,4 +318,89 @@ await safe('C8', () => {
   t(foto() === antes && !visita(ultimo).outside, 'C8: probar «solo por fuera» no cambia el viaje', visita(ultimo));
 });
 
+// =====================================================================================================================
+// D · compartir (src/lib/share.js): la pausa viaja en el enlace y en la copia, y se ve en el texto y en el PDF
+// =====================================================================================================================
+const SHR = await import('../../src/lib/share.js'), BK = await import('../../src/lib/backup.js');
+globalThis.location = { origin: 'https://x.test', pathname: '/' };
+const TRIP3 = () => ({ city: 'paris', days: 3, legs: [{ id: 'L1', city: 'paris', start: '2027-03-09', end: '2027-03-11', hotel: null }] });
+
+await safe('D1', () => {
+  const assign = [{ id: 'louvre', day: 1, pause: { m: 30, n: ' Café ' } }, { id: 'orsay', day: 1, pause: { m: 20 } }, { id: 'eiffel', day: 1 }, { id: 'arco', day: 2, pause: 'x' }];
+  for (const backup of [false, true]) {
+    const quien = backup ? 'la copia' : 'el enlace';
+    const c = SHR.cleanTripCore({ trip: TRIP3(), assign }, { backup });
+    const q = id => c.assign.find(a => a.id === id);
+    t(c.assign.length === 4 && mismo(q('louvre').pause, { m: 30, n: 'Café' }), `D1: ${quien} conserva la pausa, con el nombre limpio`, q('louvre'));
+    t(!('pause' in q('orsay')) && !('pause' in q('eiffel')) && !('pause' in q('arco')), `D1: ${quien} no guarda una pausa inválida ni inventa una`, c.assign);
+    t(!Object.values(c.dropped).some(Boolean), `D1: una pausa inválida no cuenta como dato perdido (${quien})`, c.dropped);
+  }
+  // el mismo lugar dos veces el mismo día (solo llega de una copia vieja o un enlace armado a mano): queda una visita, con la pausa que el día ya usaba
+  const c2 = SHR.cleanTripCore({ trip: TRIP3(), assign: [{ id: 'louvre', day: 1, pause: { m: 45 } }, { id: 'louvre', day: 1 }] });
+  t(c2.assign.length === 1 && mismo(c2.assign[0].pause, { m: 45 }), 'D1: de una visita repetida queda una, con su pausa', c2.assign);
+});
+
+await safe('D2-D3', async () => {
+  const st = { ...freshState(), onboarded: true, trip: TRIP3(),
+    assign: [{ uid: 'a1', id: 'louvre', day: 1, pause: { m: 30, n: 'Café' } }, { uid: 'a2', id: 'garnier', day: 1, outside: true, pause: { m: 45 } }, { uid: 'a3', id: 'eiffel', day: 1 }] };
+  const core = SHR.publicCore(st, 'Viaje', false);
+  const shown = [{ date: '2027-03-10', city: 'paris', stops: [
+    { id: 'louvre', fromM: 600, toM: 780, pause: { m: 30, n: 'Café' } },
+    { id: 'garnier', fromM: 830, toM: 850, outside: true, pause: { m: 45 } },
+    { id: 'eiffel', fromM: 920, toM: 1040 }] }];
+  const pl = SHR.toPayload(core, shown);
+  t(mismo(pl.days[0].stops[2], ['eiffel', 920, 1040]), 'D2: una parada sin pausa va en el enlace igual que antes (tres datos)', pl.days[0].stops[2]);
+  t(mismo(pl.days[0].stops[0], ['louvre', 600, 780, 0, 30, 'Café']), 'D2: con pausa lleva los minutos y el nombre', pl.days[0].stops[0]);
+  t(mismo(pl.days[0].stops[1], ['garnier', 830, 850, 1, 45]), 'D2: «por fuera» y con pausa sin nombre: la marca y los minutos', pl.days[0].stops[1]);
+  const r = await SHR.makeLink(core, shown);
+  t(r.ok === true, 'D2: el enlace con pausas se arma y pasa su comprobación', r.ok ? 'ok' : r);
+  if (!r.ok) return;
+  const back = await SHR.decodeLink(r.url.slice(r.url.indexOf('#')));
+  t(typeof back === 'object' && mismo(back.core.assign.find(a => a.id === 'louvre').pause, { m: 30, n: 'Café' }) && mismo(back.core.assign.find(a => a.id === 'garnier').pause, { m: 45 }), 'D2: quien abre el enlace recibe las pausas en el viaje', typeof back === 'object' ? back.core.assign : back);
+  t(mismo(back.shown[0].stops[0].pause, { m: 30, n: 'Café' }), 'D2: la vista previa trae la pausa con su nombre', back.shown[0].stops[0]);
+  t(back.shown[0].stops[1].outside === true && mismo(back.shown[0].stops[1].pause, { m: 45 }), 'D2: una parada «por fuera» con pausa conserva las dos cosas', back.shown[0].stops[1]);
+  t(!('pause' in back.shown[0].stops[2]) && !('pause' in back.core.assign.find(a => a.id === 'eiffel')), 'D2: lo que no tiene pausa no trae pausa', back.shown[0].stops[2]);
+  // D3: un enlace armado a mano
+  const abrir = async cambio => { const p = JSON.parse(JSON.stringify(pl)); cambio(p); const u = await SHR.encodeLink(p); return SHR.decodeLink(u.slice(u.indexOf('#'))); };
+  const h1 = await abrir(p => { p.days[0].stops[0] = ['louvre', 600, 780, 0, 999, '<b>x']; });
+  t(typeof h1 === 'object' && !('pause' in h1.shown[0].stops[0]), 'D3: una duración que no se puede elegir (999) no se muestra como pausa', typeof h1 === 'object' ? h1.shown[0].stops[0] : h1);
+  const h2 = await abrir(p => { p.days[0].stops[0] = ['louvre', 600, 780, 0, 30, '<b>x</b>']; });
+  t(mismo(h2.shown[0].stops[0].pause, { m: 30, n: '<b>x</b>' }), 'D3: el nombre llega como texto, tal cual (lo escapa la pantalla)', h2.shown[0].stops[0]);
+  const h3 = await abrir(p => { p.days[0].stops[0] = ['louvre', 600, 780, 0, '30']; p.days[0].stops[1] = ['garnier', 830, 850, 1, 45, 7]; });
+  t(!('pause' in h3.shown[0].stops[0]) && mismo(h3.shown[0].stops[1].pause, { m: 45 }), 'D3: minutos que no son un número no valen; un nombre que no es texto se ignora', h3.shown[0].stops.slice(0, 2));
+  const h4 = await abrir(p => { p.assign[0].pause = { m: 30, n: 'x'.repeat(500), otra: { a: 1 } }; p.assign[1].pause = { m: 9999 }; });
+  t(mismo(h4.core.assign[0].pause, { m: 30, n: 'x'.repeat(30) }) && !('pause' in h4.core.assign[1]), 'D3: en el viaje, un nombre larguísimo se recorta a 30 y una duración imposible se descarta', h4.core.assign.slice(0, 2));
+});
+
+await safe('D4-D5', () => {
+  const dia1 = { label: 'Día 2', city: 'París', dateTxt: 'mié 10 mar', hotel: null, free: false, cut: 'Pausa de 12:00 a 16:00', transfers: [], stops: [
+    { name: 'Louvre', from: '10:00', to: '12:00', pause: { from: '12:00', to: '12:30', label: 'Pausa · Tomar un café' } },
+    { name: 'Orsay', from: '12:55', to: '15:25', outside: true, pause: { from: '15:25', to: '16:25', label: 'Pausa' } },
+    { name: 'Torre Eiffel', from: '16:50', to: '18:50' }] };
+  const m = { title: 'Viaje', sub: 'marzo', days: [dia1, { label: 'Día 3', city: 'París', dateTxt: '', hotel: null, free: false, transfers: [], stops: [{ name: 'Arco', from: '10:00', to: '11:00' }] }] };
+  const L = SHR.modelToText(m).split('\n'), i = L.indexOf('• 10:00–12:00  Louvre');
+  t(i > 0 && L[i + 1] === '• 12:00–12:30  Pausa · Tomar un café' && L[i + 2] === '• 12:55–15:25  Orsay (por fuera)', 'D4: el texto pone la pausa en su renglón, entre los dos lugares', L.slice(i, i + 3));
+  t(L[i + 3] === '• 15:25–16:25  Pausa' && L[i + 4] === '• 16:50–18:50  Torre Eiffel', 'D4: una pausa sin nombre dice «Pausa»', L.slice(i + 3, i + 5));
+  t(L.includes('Pausa de 12:00 a 16:00') && L.indexOf('Pausa de 12:00 a 16:00') < i, 'D4: la pausa por horario de un día va arriba de sus visitas', L);
+  const j = L.indexOf('Día 3 · París');
+  t(j > 0 && L[j + 1] === '• 10:00–11:00  Arco' && L.filter(x => /Pausa/.test(x)).length === 3, 'D4: un día sin pausas queda como siempre', L.slice(j, j + 3));
+  const B = SHR.modelToBlocks(m), k = B.findIndex(b => b.t === 'li' && b.text === '10:00–12:00  Louvre');
+  t(k > 0 && B[k + 1].t === 'li' && B[k + 1].text === '12:00–12:30  Pausa · Tomar un café', 'D5: el PDF pone la pausa en su renglón, después del lugar', B.slice(k, k + 2));
+  t(B.some(b => b.t === 'note' && b.text === 'Pausa de 12:00 a 16:00'), 'D5: y la pausa por horario del día, como una nota', B.filter(b => b.t === 'note'));
+  t(B.filter(b => /Pausa/.test(b.text || '')).length === 3, 'D5: en el PDF hay tres renglones de pausa, ni uno más', B.filter(b => /Pausa/.test(b.text || '')).map(b => b.text));
+});
+
+await safe('D6', () => {
+  const raw = { ...freshState(), onboarded: true, trip: TRIP3(),
+    assign: [{ uid: 'a1', id: 'louvre', day: 1, pause: { m: 30, n: 'Café' } }, { uid: 'a2', id: 'orsay', day: 1, pause: { m: 1000 } }, { uid: 'a3', id: 'eiffel', day: 9999, pause: { m: 60 } }] };
+  const r = BK.restoreTrip(raw, () => 'n' + Math.random().toString(36).slice(2, 8));
+  t(!!r && r.state.assign.length === 3, 'D6: la copia se restaura con sus tres visitas', r && r.state.assign.length);
+  if (!r) return;
+  const q = id => r.state.assign.find(a => a.id === id);
+  t(mismo(q('louvre').pause, { m: 30, n: 'Café' }), 'D6: la pausa vuelve igual de una copia de seguridad', q('louvre'));
+  t(!('pause' in q('orsay')), 'D6: una duración imposible no se restaura', q('orsay'));
+  t(mismo(q('eiffel').pause, { m: 60 }), 'D6: también la de una visita que quedó fuera de las fechas del viaje', q('eiffel'));
+  t(!Object.values(r.dropped || {}).some(Boolean), 'D6: nada de esto cuenta como dato perdido', r.dropped);
+});
+
 done();
