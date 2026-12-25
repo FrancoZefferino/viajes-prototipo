@@ -3352,9 +3352,14 @@ function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pa
   // parecido o, si es opcional, se saca; una reserva, un imprescindible o algo que ya tenías no se toca: si no entra, se avisa y el día lo muestra
   const rp = repairWithPauses(pausas, fresh, () => repairDays({ days: chosen, made: fresh, must, spare, capOf, slack, pace, afterOf: k => afterOf(k) || null }), chosen);
   notes.push(...rp.fit.notes);
-  const sinPausa = rp.sinPausa.filter(id => BY_ID[id]);   // lugares que tenían pausa y ya no están (no volvieron, o el repaso los cambió o los sacó)
-  if (sinPausa.length) notes.push(sinPausa.length === 1 ? `Se quitó la pausa de después de «${placeName(sinPausa[0])}»: ese lugar ya no está en el itinerario.`
-    : `Se quitaron ${sinPausa.length} pausas porque sus lugares ya no están en el itinerario: ${quoted(sinPausa)}.`);
+  // lugares que tenían pausa y ya no la tienen: no volvieron a los días armados, o el repaso los cambió o los sacó. Si el lugar sigue en otro día
+  // que no se armó (el asistente no lo repite), no se dice que «ya no está en el itinerario»: sigue estando, sin la pausa.
+  const sinPausa = rp.sinPausa.filter(id => BY_ID[id]), sigue = id => S.assign.some(a => a.id === id && a.day < S.trip.days);
+  const idos = sinPausa.filter(id => !sigue(id)), enOtro = sinPausa.filter(sigue);
+  if (idos.length) notes.push(idos.length === 1 ? `Se quitó la pausa de después de «${placeName(idos[0])}»: ese lugar ya no está en el itinerario.`
+    : `Se quitaron ${idos.length} pausas porque sus lugares ya no están en el itinerario: ${quoted(idos)}.`);
+  if (enOtro.length) notes.push(enOtro.length === 1 ? `Se quitó la pausa de después de «${placeName(enOtro[0])}»: ese lugar ya no está en el día que tenía la pausa (sigue en otro día).`
+    : `Se quitaron ${enOtro.length} pausas porque sus lugares ya no están en el día que tenía la pausa (siguen en otro día): ${quoted(enOtro)}.`);
   const porPz = rp.porPausas.filter(x => BY_ID[x.id]);   // lo que por una pausa no entra en su horario: no se saca, se avisa
   if (porPz.length) notes.push(porPz.length === 1 ? `Con las pausas que tenías, «${placeName(porPz[0].id)}» queda fuera de su horario el ${dlab(porPz[0].day)}. No lo saqué: tocá el día para acortar la pausa o decidir qué hacer.`
     : `Con las pausas que tenías, ${porPz.length} visitas quedan fuera de su horario: ${joinNames(porPz.map(x => `«${placeName(x.id)}» (${dlab(x.day)})`))}. No las saqué: tocá el día para acortar la pausa o decidir qué hacer.`);

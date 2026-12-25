@@ -15,6 +15,7 @@
 # P. Mover el lugar de día (desde su ficha o en Modo Viaje) lleva su pausa. Q. Si el día termina tarde, el aviso también propone acortar una pausa.
 # De la revisión independiente (25/12/2026):
 # I4. El asistente no saca ni cambia un lugar por culpa de una pausa: si algo no entra por ella, queda y lo avisa al terminar.
+# I5. Si el lugar con pausa sigue en otro día, el aviso de «se quitó la pausa» no dice que el lugar ya no está en el itinerario.
 # R. En un día de cambio de ciudad, la pausa de la primera ciudad también corre la segunda: avisa lo que se pierde allá y ofrece las mismas salidas.
 # S. Compartir un paseo en tramos con un lugar en su camino y dos pausas: ninguna se pierde ni cambia de hora (texto y enlace).
 import sys, json, re, subprocess, tempfile, datetime; sys.path.insert(0, '/tmp/h8')
@@ -389,6 +390,18 @@ with sync_playwright() as p:
         chk(all(visita(pg, i, 0) is not None for i in pierde) and ('No lo saqué' in fin or 'No las saqué' in fin), 'I4: y no lo saca: los museos siguen en el día, decide la persona', [a['id'] for a in ST(pg)['assign']])
         chk(pz.get('btns', [None])[0] == 'Cambiar' and any(x.startswith('Dejarla en ') or x == 'Quitar la pausa' for x in pz.get('btns', [])), 'I4: la fila de la pausa ofrece acortarla', pz)
         cierre(pg, errs, 'I4')
+        # I5 (revisión, ronda 2): el lugar con pausa también está en otro día, que no se vuelve a armar. El asistente no lo repite en el día nuevo:
+        # la pausa se va, pero el lugar sigue en el viaje. El aviso no puede decir que «ya no está en el itinerario».
+        B = [{'uid': 'a1', 'id': 'louvre', 'day': 0, 'pause': {'m': 30, 'n': 'Café'}}, {'uid': 'a2', 'id': 'orsay', 'day': 0}, {'uid': 'b1', 'id': 'louvre', 'day': 1}]
+        pg, errs = mk(b, 390)
+        setup(pg, *DOS, assign=B)
+        dia(pg); nom = nombres(pg).get('louvre', '?')
+        wz_abrir(pg, 2, ms=2500); wz_dia(pg, 0, on=True, modo='redo'); wz_seguir(pg); wz_generar(pg, 90000, 900)
+        fin = final(pg); ls = [a for a in ST(pg)['assign'] if a['id'] == 'louvre']
+        chk(len(ls) == 1 and ls[0]['uid'] == 'b1' and ls[0]['day'] == 1 and 'pause' not in ls[0], 'I5: (armado) el Louvre sigue en el Día 2 como estaba, y el asistente no lo repitió en el Día 1', ls)
+        chk(f'Se quitó la pausa de después de «{nom}»: ese lugar ya no está en el día que tenía la pausa (sigue en otro día).' in fin and 'ya no está en el itinerario' not in fin,
+            'I5: el aviso dice lo que pasó: el lugar ya no está en el día que tenía la pausa, y sigue en otro', fin[:500])
+        cierre(pg, errs, 'I5')
 
     # ---------- J. Nada se desborda ----------
     for W, mobile in [(390, True), (1280, False)]:
