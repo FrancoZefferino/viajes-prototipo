@@ -26,12 +26,14 @@ const cero = run('roma', { perDay: { paseo: 0 } });
 t(!ids(cero).some(isWalk), 'con paseo = 0 tampoco');
 // Hasta la v58.52 esta comprobación comparaba los dos armados de Roma lugar por lugar, y fallaba sola cada tanto: el armado trabaja contra el
 // reloj, y con la máquina cargada prueba menos repartos y puede quedarse con otros lugares (los dos armados son corridas distintas). Medido el
-// 25/12/2026 con 24 corridas a la vez: en 44 de 96 pares cambió algún lugar; en los 96 coincidieron las cantidades. Ahora son tres comprobaciones:
+// 25/12/2026 con 24 corridas a la vez: en 44 de 96 pares cambió algún lugar; en los 96 coincidieron las cantidades. Ahora se comprueba en tres partes:
 //  · En Roma, cantidades y no el itinerario exacto (.claude/rules/motor.md). Ojo: acá las cantidades llegan al máximo pedido (6 monumentos,
 //    3 museos, 3 parques, 4 por día), así que esto solo ve si con paseo = 0 se arma de menos; no ve qué lugares se eligen.
 //  · Lo que sí es exacto: con paseo = 0 no quedan paseos de repuesto (depende del pedido, no del reloj).
-//  · Lugar por lugar, en Hallstatt: su búsqueda termina sola mucho antes del presupuesto (no la corta el reloj), así que los dos armados
-//    tienen que salir idénticos. Es el mismo recurso que usa paseos-datos.test.mjs.
+//  · Lugar por lugar, en Hallstatt: su búsqueda termina sola mucho antes del presupuesto (unos 0,4 s de 6), así que los dos armados tienen
+//    que salir idénticos. Es el mismo recurso que usa paseos-datos.test.mjs. El margen no es infinito: el motor también corta cada intento a
+//    los 220 ms y la primera fase al 40 % del presupuesto. Con 24 corridas a la vez (2,4 a 3,8 s) pasó siempre; en una máquina unas 15 veces
+//    más lenta, la primera de las dos comprobaciones (misma cantidad de repartos probados) avisaría que el reloj se metió.
 const cuenta = (r, f) => JSON.stringify(Object.entries(r.assign.reduce((m, a) => { const k = f(a); m[k] = (m[k] || 0) + 1; return m; }, {})).sort());
 const porCat = r => cuenta(r, a => D.BY_ID[a.id].cat), porDia = r => cuenta(r, a => a.day);
 t(cero.assign.length === base.assign.length && porCat(cero) === porCat(base) && porDia(cero) === porDia(base),
