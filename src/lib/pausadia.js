@@ -44,9 +44,11 @@ const evalNow = d => evalDay(d, prevOf(d));
 
 // ¿Qué pasa si después del lugar `id`, en el día d, se para m minutos? No deja nada cambiado: prueba y deshace (como fitsOn, en dayfit.js).
 //   outs: lugares de ese día que se verían «solo por fuera» (para probar esa salida antes de guardarla; el día se vuelve a ordenar como lo haría la pantalla).
-// Devuelve { lost, best } o null si ese lugar no está ese día.
+// Devuelve { lost, best, active } o null si ese lugar no está ese día.
 //   lost: lo que se pierde POR esta pausa: lo que no entra con ella y sí entra sin ella (las demás pausas del día quedan como están).
 //   best: m si no se pierde nada; si no, la pausa más larga (de a 15 minutos) con la que no se pierde nada; 0 si no entra ninguna.
+//   active: la pausa cuenta (después de ese lugar hay otro). Al pasar un lugar a «solo por fuera» el día se vuelve a ordenar: el lugar de la pausa
+//           puede quedar último, o perderse otra visita. Quien ofrece esa salida mira esto antes de ofrecerla.
 export function pauseTrial(d, id, m, outs = []) {
   const es = S.assign.filter(a => a.day === d && a.id === id && BY_ID[a.id]);
   if (!es.length) return null;
@@ -57,11 +59,12 @@ export function pauseTrial(d, id, m, outs = []) {
     marcas.forEach(a => { a.outside = true; });
     poner(0);
     const sin = new Set(lostOf(evalNow(d).sim).map(x => x.key));
-    const con = min => { poner(min); return lostOf(evalNow(d).sim).filter(x => !sin.has(x.key)); };
-    const lost = con(m);
+    let active = false;
+    const con = (min, mirar) => { poner(min); const sim = evalNow(d).sim; if (mirar) active = sim.steps.some(x => x.pause > 0 && rootIdOf(x) === id); return lostOf(sim).filter(x => !sin.has(x.key)); };
+    const lost = con(m, true);
     let best = m;
     if (lost.length) { best = 0; for (let x = m - PAUSE_STEP; x >= PAUSE_MIN; x -= PAUSE_STEP) if (!con(x).length) { best = x; break; } }
-    return { lost, best };
+    return { lost, best, active };
   } finally {
     marcas.forEach(a => { delete a.outside; });
     viejas.forEach(([e, tenia, v]) => { if (tenia) e.pause = v; else delete e.pause; });

@@ -316,6 +316,31 @@ await safe('C8', () => {
   const r2 = PD.pauseTrial(DIA, medio, 240, [ultimo]);
   t(r2.lost.length === 0 && r2.best === 240, 'C8: si ese lugar se ve solo por fuera, la pausa de 4 horas entra', [r2.lost.map(x => x.key), r2.best]);
   t(foto() === antes && !visita(ultimo).outside, 'C8: probar «solo por fuera» no cambia el viaje', visita(ultimo));
+  t(r.active === true && r2.active === true, 'C8: en los dos casos la pausa cuenta (hay un lugar después)', [r.active, r2.active]);
+});
+
+await safe('C9', () => {
+  if (PD.falta) return;
+  // Pasar un lugar a «solo por fuera» vuelve a ordenar el día (ya no depende de su horario): la prueba tiene que dar lo mismo que hacerlo de verdad.
+  // Con el día del ejemplo de Franco (Inválidos, Campo de Marte, Torre Eiffel, Trocadero, Arco del Triunfo) y una pausa de 4 horas después del Trocadero.
+  const ids = ['invalides', 'champdemars', 'eiffel', 'chaillot', 'arco'];
+  armar(PARIS, ids);
+  const o = dia(ids).o;
+  t(o.join() === 'invalides,champdemars,eiffel,chaillot,arco', 'C9: el día del ejemplo queda en el orden del ejemplo', o);
+  const antes = foto();
+  const libre = PD.pauseTrial(DIA, 'chaillot', 240);
+  t(libre.lost.length === 0 && libre.best === 240 && libre.active === true, 'C9: 4 horas de pausa antes del Arco del Triunfo (cierra a las 23:00) no hacen perder nada', [libre.lost.map(x => x.key), libre.best, libre.active]);
+  const prueba = PD.pauseTrial(DIA, 'chaillot', 240, ['arco']);
+  t(foto() === antes, 'C9: probar no cambia el viaje');
+  visita('arco').outside = true;
+  const sin = new Set(PD.lostOf(fit.evalDay(DIA).sim).map(x => x.key));
+  visita('chaillot').pause = { m: 240 };
+  const ev = fit.evalDay(DIA), real = PD.lostOf(ev.sim).filter(x => !sin.has(x.key)).map(x => x.key), cuenta = ev.sim.steps.some(x => rootOf(x) === 'chaillot' && x.pause > 0);
+  t(mismo(prueba.lost.map(x => x.key), real) && prueba.active === cuenta, 'C9: probar «solo por fuera» da lo mismo que aplicarlo de verdad, con el día vuelto a ordenar', [prueba.lost.map(x => x.key), real, prueba.active, cuenta, ev.order]);
+  // una pausa en el último lugar del día: no cuenta, y la prueba lo dice
+  armar(PARIS, ids);
+  const fin = PD.pauseTrial(DIA, 'arco', 60);
+  t(fin.active === false && fin.lost.length === 0 && fin.best === 60, 'C9: probar una pausa en el último lugar del día dice que no cuenta', fin && [fin.active, fin.lost.length, fin.best]);
 });
 
 // =====================================================================================================================
