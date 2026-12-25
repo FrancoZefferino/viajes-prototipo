@@ -8,7 +8,6 @@
 // =====================================================================
 import { S, UI } from './state.js';
 import { BY_ID } from '../data/index.js';
-import { hm } from './utils.js';
 
 const pad = n => String(n).padStart(2, '0');
 export const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -126,7 +125,6 @@ export function setCut(k, v) {
   S.cuts = S.cuts || {};
   if (v) S.cuts[key] = { s: Math.round(v.s), a: Math.round(v.a), b: Math.round(v.b), e: Math.round(v.e) }; else delete S.cuts[key];
 }
-export const cutFromTexts = (s, a, b, e) => ({ s: hm(s), a: hm(a), b: hm(b), e: hm(e) });
 
 // v58.47 · Mapa, «Solo mi viaje»: ¿la ciudad que se ve tiene algo en el viaje? (si no, no se ofrece: el mapa quedaría vacío)
 export const cityHasStops = () => S.assign.some(a => a.day < S.trip.days && jCity(a.day) === S.trip.city);

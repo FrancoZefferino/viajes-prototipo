@@ -11,6 +11,8 @@ import { hm, fmt } from './utils.js';
 import { journeys, dIdx } from './trip.js';
 import { evalDay } from './dayfit.js';
 import { windowOf } from './transfers.js';
+import { keepPause } from './pausas.js';
+import { groupPause } from './pausadia.js';
 
 /* ---------------- turnos que se pueden elegir y la hora recomendada (AUD-02) ---------------- */
 // Los horarios del selector de la compra: cada 30 min, desde la apertura (no antes de las 08:00) hasta el último turno en que entra la visita entera (tope 22:00)
@@ -59,8 +61,9 @@ export function placeTicket(id, d, { move = false } = {}) {
   if (d < 0) return { moved };
   const ds = daysOf(id);
   if (!ds.includes(d)) {
-    if (move && ds.length === 1 && !ticketOn(id, ds[0])) { moved = ds[0]; S.assign = S.assign.filter(a => !(a.id === id && a.day === moved)); }
-    S.assign.push({ uid: newUid(), id, day: d });
+    let pz = {};   // v58.52: la pausa de después de ese lugar va con él al día de la entrada
+    if (move && ds.length === 1 && !ticketOn(id, ds[0])) { moved = ds[0]; pz = keepPause({ pause: groupPause(moved, id) }); S.assign = S.assign.filter(a => !(a.id === id && a.day === moved)); }
+    S.assign.push({ uid: newUid(), id, day: d, ...pz });
   }
   const a = S.assign.find(x => x.id === id && x.day === d);
   if (a) { delete a.outside; delete a.time; }

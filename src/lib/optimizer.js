@@ -19,6 +19,8 @@
 // - "No antes de las…" (lo pone el armado automático cuando completa un día desde una hora):
 //   ese lugar no empieza antes de esa hora; lo que ya tenías ocupa el rato anterior.
 // - "Solo por fuera": visita corta, sin entrada y sin importar el horario.
+// - Pausa entre lugares (v58.52): la elige el viajero después de un lugar y corre lo que sigue. No es espera ni traslado,
+//   y no entra en el cálculo del orden: poner una pausa no reordena el día.
 // Tiempos de transporte ESTIMADOS hasta conectar la API de Île-de-France Mobilités.
 // =====================================================================
 import { BY_ID } from '../data/index.js';
@@ -28,6 +30,7 @@ import { walkLimits, profileFor, WALK_TOL, MAX_LEG_KM } from './prefs.js';
 import { VISITA_KM, CATS_VISITA } from './caminata.js';
 import { jour, dIdx, hotelOf, cutOf } from './trip.js';
 import { windowOf } from './transfers.js';
+import { pauseMin } from './pausas.js';
 import { getCity } from '../data/cities.js';
 
 export { walkLimits };
@@ -59,17 +62,19 @@ export function dayIndexOf(start, days, dateStr) {
 }
 export const legKey = (a, b) => a.lat.toFixed(5) + ',' + a.lng.toFixed(5) + '>' + b.lat.toFixed(5) + ',' + b.lng.toFixed(5);
 
-// Contexto de un día: horas fijas (entradas compradas y horas indicadas), lugares "solo por fuera",
+// Contexto de un día: horas fijas (entradas compradas y horas indicadas), lugares "solo por fuera", pausas elegidas,
 // día de la semana, hotel y preferencias. d es una jornada del viaje (ver lib/trip.js).
 // extra.startMin: el día que se cambia de ciudad, la jornada de la segunda ciudad empieza cuando termina la primera.
 export function makeCtx(S, d, extra = {}) {
   const j = jour(d);
-  const fixed = {}, outside = {}, after = {};
+  const fixed = {}, outside = {}, after = {}, pause = {};
   for (const a of S.assign || []) {
     if (a.day !== d) continue;
     if (a.time) fixed[a.id] = hm(a.time);
     else if (a.after) after[a.id] = hm(a.after);
     if (a.outside) outside[a.id] = true;
+    const pz = pauseMin(a.pause);   // v58.52: pausa elegida después de este lugar (minutos); 0 si no tiene o no es válida
+    if (pz) pause[a.id] = pz;
   }
   const tk = {};
   for (const t of S.tickets || []) {
@@ -86,7 +91,7 @@ export function makeCtx(S, d, extra = {}) {
   const lm = j && S.limits ? S.limits[j.legId + ':' + j.off] : null;
   // «Desde las…» elegido para esta jornada, cuando es antes de las 09:30 (lo más tarde se marca por visita con «no antes de las…»)
   const sf = j && S.starts ? S.starts[j.legId + ':' + j.off] : null;
-  return { fixed, outside, after, limitMax: Number.isInteger(lm) ? lm : null, dayFrom: Number.isInteger(sf) ? sf : null, wd: dt.getDay(), month: dt.getMonth() + 1, hotel: hotelOf(d), city: j && j.city, profile: profileFor(S, j && j.city), prefs: S.legPrefs || {},
+  return { fixed, outside, after, pause, limitMax: Number.isInteger(lm) ? lm : null, dayFrom: Number.isInteger(sf) ? sf : null, wd: dt.getDay(), month: dt.getMonth() + 1, hotel: hotelOf(d), city: j && j.city, profile: profileFor(S, j && j.city), prefs: S.legPrefs || {},
     startMin: Math.max(extra.startMin || 0, w.from || 0), endMax: w.out ? w.until : null, trf: w, cut: cutOf(d) };
 }
 
@@ -201,7 +206,14 @@ export function simulate(order, ctx, cache) {
     t = Math.max(t, afterOf(its[0]) - l0);
   }
   const dayStart = t;
-  let travel = 0, wait = 0, pen = 0;
+  let travel = 0, wait = 0, pen = 0, pauseTotal = 0;
+  // v58.52 · pausas entre lugares: la de un lugar va después de su ÚLTIMO paso (un paseo a pie puede venir en varios tramos) y solo si
+  // después hay algo más ese día. Corre el reloj y nada más: no es traslado ni espera, y no tiene castigo propio (lo que la pausa
+  // deja fuera de horario se castiga y se avisa como siempre: cierres, horas fijas, «Hasta las…», día de traslado).
+  // (al buscar el orden no hay pausas: PZ queda en null y este bloque no cuesta nada en las miles de pruebas de orderDay)
+  let PZ = null, ultimoDe = null;
+  if (ctx.pause) for (const k in ctx.pause) { PZ = ctx.pause; break; }
+  if (PZ) { ultimoDe = {}; its.forEach((it, i) => { ultimoDe[it.parent || it.id] = i; }); }
   const steps = [];
   its.forEach((it, i) => {
     const l = legs[i] && !legs[i].none ? legs[i] : null;
@@ -228,9 +240,12 @@ export function simulate(order, ctx, cache) {
       if (closedDay || offSeason) pen += 500;
     }
     if (it.meal) pen += Math.min(...MEALS.map(([a, b]) => (st < a ? a - st : st > b ? st - b : 0))) * 1.5;
+    let pz = 0;
+    if (PZ && i < its.length - 1) { const lugar = it.parent || it.id; if (PZ[lugar] > 0 && ultimoDe[lugar] === i) pz = PZ[lugar]; }
     steps.push({ id: it.id, it, leg: l, arrive, start: st, end: st + visit, fixed, outside, closedDay, offSeason,
-      late: fixed != null && arrive > fixed, lateClose, close });
-    t = st + visit;
+      late: fixed != null && arrive > fixed, lateClose, close, pause: pz });
+    t = st + visit + pz;
+    pauseTotal += pz;
   });
   const b = back && !back.none ? back : null;
   if (b) travel += b.min;
@@ -252,7 +267,7 @@ export function simulate(order, ctx, cache) {
     // pasarse de la hora en que querías terminar y dejar la mañana vacía (se corre todo) se castigan un poco
     pen += Math.max(0, end - cut.e) * 3 + (t - dayStart) * 0.2;
   }
-  return { steps, back: b, travel, walkKm: walkTotal, transitLegs, straightKm, dayStart, dayFrom, end, cutAt, cut, endMax: ctx.endMax, overTransfer, limitMax: ctx.limitMax == null ? null : ctx.limitMax, overLimit, lateFixed,
+  return { steps, back: b, travel, walkKm: walkTotal, transitLegs, straightKm, dayStart, dayFrom, end, cutAt, cut, pauseMin: pauseTotal, endMax: ctx.endMax, overTransfer, limitMax: ctx.limitMax == null ? null : ctx.limitMax, overLimit, lateFixed,
     cost: travel + wait * 0.25 + pen + nuisance + straightKm * TUNE.perKm };
 }
 
@@ -573,8 +588,11 @@ export function planDay(ids, ctx) {
     '|' + ctx.profile.fitness + ctx.profile.priority + '|' + ctx.wd + ctx.month + '|' + (ctx.startMin || 0) + '|F' + (ctx.dayFrom == null ? '' : ctx.dayFrom) + '|' + (ctx.endMax == null ? '' : ctx.endMax) + '|L' + (ctx.limitMax == null ? '' : ctx.limitMax) + '|' + JSON.stringify(ctx.cut || null) + '|' + (ctx.city || '') + '|' + getVersion();
   if (memo.has(key)) return memo.get(key);
   // Lo que el usuario elige a mano para un tramo («Ir a pie» / «Usar transporte público») cambia ese tramo, no el orden del día:
-  // si entrara en el cálculo, el plan se reordenaba para esquivar justo el tramo que acababa de elegir (v58.1)
-  const r = orderDay(ids, ctx.prefs && Object.keys(ctx.prefs).length ? { ...ctx, prefs: {} } : ctx);
+  // si entrara en el cálculo, el plan se reordenaba para esquivar justo el tramo que acababa de elegir (v58.1).
+  // Con las pausas entre lugares pasa lo mismo (v58.52): la pausa corre las horas de lo que sigue, no reordena el día. Si entrara en el
+  // cálculo, el armado daba vuelta el día para dejar la pausa en el último lugar, donde no cuenta. Por eso tampoco está en la clave.
+  const aMano = (ctx.prefs && Object.keys(ctx.prefs).length) || (ctx.pause && Object.keys(ctx.pause).length);
+  const r = orderDay(ids, aMano ? { ...ctx, prefs: {}, pause: {} } : ctx);
   if (memo.size > 400) memo.clear();
   memo.set(key, r);
   return r;

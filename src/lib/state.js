@@ -31,7 +31,7 @@ export function freshState() {
     filters: { monumento: true, museo: true, parque: true, tienda: true, restaurante: false, walkShort: false, walkLong: false, excursion: true },
     trip: freshTrip('paris'),   // legs[].hotel: { lat, lng, label }
     onlyTrip: false,     // Mapa: «Solo mi viaje» (true) esconde los lugares que no están en ningún día
-    assign: [],          // [{ uid, id, day, time?, outside? }] — un lugar puede estar en más de un día
+    assign: [],          // [{ uid, id, day, time?, outside?, pause? }] — un lugar puede estar en más de un día; pause = { m, n? }: la pausa de después (lib/pausas.js)
     customWalks: [],     // [{ id, from, to }] — caminatas creadas por el usuario
     limits: {},          // «Hasta las…» por jornada: { 'legId:off': minutos } (clave estable aunque se muevan fechas o tramos)
     starts: {},          // «Desde las…» por jornada, solo cuando es antes de las 09:30: { 'legId:off': minutos } (los arranques más tarde viajan como «después de» en cada visita)

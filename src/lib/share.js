@@ -11,6 +11,8 @@ import { BY_ID } from '../data/index.js';
 import { KINDS } from './transfers.js';
 import { buildJourneys } from './trip.js';
 import { cleanName, cleanNote } from './explore.js';
+import { cleanPause, pauseLabel } from './pausas.js';
+import { fmt } from './utils.js';
 
 export const HASH = 'viaje';
 export const PAYLOAD_V = 1;
@@ -85,6 +87,8 @@ export function cleanTripCore(o, { keepHotel = true, backup = false } = {}) {
     const r = { id: a.id, day: a.day };
     if (isTime(a.time)) r.time = a.time;
     if (a.outside === true) r.outside = true;
+    const pz = cleanPause(a.pause);   // v58.52: la pausa de después de este lugar (una que no vale se descarta; no cuenta como dato perdido)
+    if (pz) r.pause = pz;
     if (backup) {
       if (isTime(a.after)) r.after = a.after;
       if (a.auto === true) r.auto = true;
@@ -104,6 +108,8 @@ export function cleanTripCore(o, { keepHotel = true, backup = false } = {}) {
       if (idx.length < 2) continue;
       const keep = [...idx].reverse().find(i => assign[i].time) ?? idx[idx.length - 1];
       const lost = idx.filter(i => i !== keep);
+      const conPausa = [...idx].reverse().find(i => assign[i].pause);   // la pausa que el día ya usaba: la última del grupo (lo mismo que hace el armado)
+      if (conPausa != null) assign[keep].pause = assign[conPausa].pause;
       lost.forEach(i => out.add(i));
       dups.push({ id: assign[keep].id, day: assign[keep].day, kept: { time: assign[keep].time || null }, lost: lost.map(i => ({ time: assign[i].time || null })) });
     }
@@ -155,8 +161,15 @@ async function pipe(stream, bytes, cap) {
 export function toPayload(core, shown) {
   return { v: PAYLOAD_V, name: core.name, legs: core.legs, assign: core.assign, walks: core.customWalks, mine: core.myPlaces, transfers: core.transfers, cuts: core.cuts,
     // visita = [lugar, desde, hasta, 1 si va «por fuera»]; los días pueden traer sus traslados (tr) y el alojamiento (hotel, solo si se eligió compartirlo)
+    // v58.52: si después de la visita hay una pausa, siguen sus minutos y su nombre: [lugar, desde, hasta, 0 o 1, minutos, nombre?]
+    // (una versión anterior de la app lee los primeros datos y sigue andando: muestra el día sin las pausas)
     days: shown.map(d => ({ date: d.date, city: d.city, ...(d.transfers && d.transfers.length ? { tr: d.transfers } : {}), ...(d.hotel ? { hotel: d.hotel } : {}),
-      stops: d.stops.map(x => (x.outside ? [x.id, x.fromM, x.toM, 1] : [x.id, x.fromM, x.toM])) })) };
+      stops: d.stops.map(stopOut) })) };
+}
+function stopOut(x) {
+  const pz = cleanPause(x.pause);
+  if (pz) return [x.id, x.fromM, x.toM, x.outside ? 1 : 0, pz.m, ...(pz.n ? [pz.n] : [])];
+  return x.outside ? [x.id, x.fromM, x.toM, 1] : [x.id, x.fromM, x.toM];
 }
 // Texto corto de afuera: sin caracteres de control, espacios juntos y con tope
 const txt = (v, n) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n) : '');
@@ -201,7 +214,8 @@ export async function decodeLink(hash, { prepare } = {}) {
       if (!it) continue;
       const name = it.name || (it.from && BY_ID[it.from] && BY_ID[it.to] ? `Paseo a pie: ${BY_ID[it.from].name} → ${BY_ID[it.to].name}` : '');
       if (!name) continue;
-      stops.push({ id: s[0], name, fromM: num(s[1], 0, 2000), toM: num(s[2], 0, 2400), ...(s[3] === 1 ? { outside: true } : {}) });
+      const pz = cleanPause({ m: s[4], n: s[5] });
+      stops.push({ id: s[0], name, fromM: num(s[1], 0, 2000), toM: num(s[2], 0, 2400), ...(s[3] === 1 ? { outside: true } : {}), ...(pz ? { pause: pz } : {}) });
     }
     const tr = (Array.isArray(d.tr) ? d.tr : []).map(x => txt(x, 200)).filter(Boolean).slice(0, 8), hotel = txt(d.hotel, 80);
     shown.push({ date: d.date, city: d.city, stops, ...(tr.length ? { tr } : {}), ...(hotel ? { hotel } : {}) });
@@ -227,16 +241,43 @@ export async function makeLink(core, shown) {
   return ok ? { ok: true, url } : { ok: false, reason: 'incompleto' };
 }
 
+/* ---------------- las paradas de un día, como se comparten ---------------- */
+// De los pasos de un día ya calculado salen sus paradas para el texto, el PDF y el enlace.
+//   pauseAt:  Map(paso → la pausa que va después, como la devuelve dayPauses: { m, n?, from, to }) · ticketOf(paso) → la hora de su entrada, o null
+// Un tramo que continúa un paseo no es una parada nueva: estira la hora de fin de la anterior (así desde la v39). Salvo que la anterior tenga una pausa
+// (v58.52): la pausa va entre los dos, así que el tramo que sigue es una parada más (el paseo, otra vez). Si no, la pausa quedaba «adentro» de la parada,
+// la vista del enlace la mostraba a otra hora y la del paseo pisaba la del lugar (lo encontró la revisión independiente, 25/12/2026).
+// Así, toda pausa empieza cuando termina su parada (toM): es lo que dibuja quien abre el enlace.
+export function shareStops(steps, pauseAt = new Map(), ticketOf = () => null) {
+  const stops = [];
+  steps.forEach((s, i) => {
+    const last = stops[stops.length - 1], sigue = !!(s.it.virtual && !s.it.first);
+    if (sigue && !last) return;
+    if (sigue && !last.pause) { last.toM = Math.round(s.end); last.to = fmt(s.end); }
+    else {
+      const root = BY_ID[s.it.parent] || s.it;
+      stops.push({ id: root.id, name: root.name, fromM: Math.round(s.start), toM: Math.round(s.end), from: fmt(s.start), to: fmt(s.end), outside: !!s.outside, ticket: sigue ? null : ticketOf(s) });
+    }
+    const x = pauseAt.get(i);
+    if (x) stops[stops.length - 1].pause = { m: x.m, ...(x.n ? { n: x.n } : {}), from: fmt(x.from), to: fmt(x.to), label: pauseLabel(x) };   // m y n viajan en el enlace; from, to y label van al texto y al PDF
+  });
+  return stops;
+}
+
 /* ---------------- texto y PDF ---------------- */
 const stopLine = s => `${s.from}${s.to && s.to !== s.from ? '–' + s.to : ''}  ${s.name}${s.outside ? ' (por fuera)' : ''}${s.ticket ? ` · entrada ${s.ticket}` : ''}`;
-// m = { title, sub, days: [{ label, dateTxt, city, hotel, free, stops: [{ name, from, to, ticket, outside }], transfers: [text] }] }
+// v58.52: la pausa de después de una parada va en su propio renglón, entre los dos lugares: «12:00–12:30  Pausa · Tomar un café»
+const pauseLine = p => `${p.from}–${p.to}  ${p.label}`;
+// m = { title, sub, days: [{ label, dateTxt, city, hotel, free, cut, stops: [{ name, from, to, ticket, outside, pause: { from, to, label } }], transfers: [text] }] }
+//   cut: la pausa por horario de ese día, ya redactada («Pausa de 12:00 a 16:00»), si tiene.
 export function modelToText(m) {
   const L = [m.title, m.sub, ''];
   for (const d of m.days) {
     L.push(`${d.label} · ${d.city}${d.dateTxt ? ' · ' + d.dateTxt : ''}`);
     if (d.hotel) L.push(`Alojamiento: ${d.hotel}`);
     if (d.free) L.push('Día libre');
-    d.stops.forEach(s => L.push('• ' + stopLine(s)));
+    if (d.cut) L.push(d.cut);
+    d.stops.forEach(s => { L.push('• ' + stopLine(s)); if (s.pause) L.push('• ' + pauseLine(s.pause)); });
     (d.transfers || []).forEach(t => L.push('→ ' + t));
     L.push('');
   }
@@ -249,7 +290,8 @@ export function modelToBlocks(m) {
     B.push({ t: 'h2', text: `${d.label} · ${d.city}${d.dateTxt ? ' · ' + d.dateTxt : ''}` });
     if (d.hotel) B.push({ t: 'note', text: `Alojamiento: ${d.hotel}`, bullet: false });
     if (d.free) B.push({ t: 'note', text: 'Día libre', bullet: false });
-    d.stops.forEach(s => B.push({ t: 'li', text: stopLine(s) }));
+    if (d.cut) B.push({ t: 'note', text: d.cut, bullet: false });
+    d.stops.forEach(s => { B.push({ t: 'li', text: stopLine(s) }); if (s.pause) B.push({ t: 'li', text: pauseLine(s.pause) }); });
     (d.transfers || []).forEach(t => B.push({ t: 'li', text: t, color: '#1971C2' }));
   }
   B.push({ t: 'sp', h: 14 }, { t: 'meta', text: 'Los horarios y tiempos de traslado son estimados. Confirmá aperturas y reservas antes de salir.' });
