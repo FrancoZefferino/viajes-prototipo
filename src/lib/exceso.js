@@ -27,7 +27,7 @@ import { evalUpTo, entriesOf, locked, closedOnDay, dayHas, look, fails, moveEntr
 export const PISO_VISITAS = 3;
 export const CATS_PISO = ['monumento', 'museo', 'parque', 'excursion', 'paseo'];   // las tiendas y los restaurantes no cuentan como visita
 const MAX_VUELTAS = 6;      // pasos por día, como mucho (un día tiene a lo sumo 2 o 3 paseos)
-const MAX_CAMBIOS = 12;     // paseos de reemplazo que se prueban por paseo (spare trae hasta 12)
+const MAX_CAMBIOS = 12;     // paseos de reemplazo que se prueban por paseo (el armado deja hasta 12 por ciudad)
 
 const d10 = km => Math.round((km || 0) * 10);   // en décimas de km, enteras: así se compara lo que se ve
 // ¿El total del día (tal como se ve, a un decimal) supera el máximo más la franja?
@@ -73,6 +73,7 @@ const norm = o => ({
   budget: dayBudgetOf(o.pace), afterOf: o.afterOf || null,
   days: [...new Set(o.days || journeys().map(j => j.k))].filter(k => jour(k)).sort((a, b) => a - b),
   noDest: new Set(o.noDest || []),   // días a los que no se pasa nada: los que están pasados
+  ocupados: new Set(o.ocupados || []),   // paseos que no se proponen como reemplazo: los que ya están en el viaje al empezar a mirar
 });
 // Por qué un paseo no se toca (null = se puede tocar)
 function porQueNo(e, d, o) {
@@ -90,7 +91,7 @@ const tocable = (e, d, o) => !!e && e.day === d && S.assign.includes(e) && esPas
 function cambio(e, d, o, id) {
   const it = BY_ID[e.id], n = BY_ID[id];
   if (!tocable(e, d, o) || e.pause || !n || n.cat !== 'paseo' || n.custom || n.city !== jour(d).city || !((n.km || 0) < (it.km || 0))) return null;
-  if (S.assign.some(a => a.id === id) || closedOnDay(n, d)) return null;
+  if (o.ocupados.has(id) || S.assign.some(a => a.id === id) || closedOnDay(n, d)) return null;
   const antes = look(d).h, viejo = e.id;
   e.id = id;
   const r = look(d);
@@ -120,7 +121,9 @@ function saque(e, d, o) {
   return null;
 }
 // Las variantes de cada acción para un paseo, en el orden en que se prueban
-const cambios = (e, d, o) => (o.spare.paseo || []).slice(0, MAX_CAMBIOS).map(s => () => cambio(e, d, o, s.id));
+// (en un viaje de varias ciudades el asistente junta en una sola lista los paseos que quedaron afuera en cada una: primero se dejan los de
+// la ciudad del día y recién después se corta)
+const cambios = (e, d, o) => { const c = jour(d).city; return (o.spare.paseo || []).filter(s => BY_ID[s.id] && BY_ID[s.id].city === c).slice(0, MAX_CAMBIOS).map(s => () => cambio(e, d, o, s.id)); };
 const pases = (e, d, o) => destinos(e, d, o).map(k => () => pase(e, d, o, k));
 const saques = (e, d, o) => [() => saque(e, d, o)];
 // La primera variante que se puede hacer; con `dentro`, solo vale si además deja el día d dentro de la franja
@@ -171,12 +174,14 @@ function ajustar(d, o) {
 //   steps: [{ kind: 'swap', uid, out: { id, name, km }, in: { id, name, km } } | { kind: 'move', uid, id, name, km, to } | { kind: 'drop', uid, id, name, km }]
 //   why: 'sin-paseo' | 'propio' | 'imprescindible' | 'fijado' | 'ya-estaba' | 'piso' | 'pausa' | 'no-alcanza'
 // opts: lo mismo que recibe repairDays (made, must, spare, days, capOf, slack, pace, afterOf).
-// No cambia nada: prueba y deshace. Los ajustes se calculan uno arriba del otro (cada día ve hechos los anteriores) para que dos días no
-// propongan el mismo paseo de reemplazo, y a un día pasado nunca se le pasa nada: así cualquier combinación que elija el viajero se puede hacer.
+// No cambia nada: prueba y deshace. El viajero puede ajustar unos días y otros no, así que lo que se le muestra a cada día tiene que poder
+// hacerse solo. Para eso los ajustes se calculan uno arriba del otro (cada día ve hechos los anteriores: dos días no proponen el mismo paseo
+// de reemplazo), a un día pasado nunca se le pasa nada, y un paseo que ya está en el viaje no se propone como reemplazo aunque el ajuste de
+// otro día lo vaya a sacar. Si aun así, al aplicar, un paso ya no vale, applyWalkFix no cambia nada y lo dice.
 export function walkFixes(days, opts = {}) {
   const pasados = [...new Set(days || [])].filter(k => jour(k)).sort((a, b) => a - b).map(d => ({ d, over: walkOver(d) })).filter(x => x.over);
   if (!pasados.length) return [];
-  const o = norm({ ...opts, noDest: pasados.map(x => x.d) }), f = foto(), out = [];
+  const o = norm({ ...opts, noDest: pasados.map(x => x.d), ocupados: S.assign.map(a => a.id) }), f = foto(), out = [];
   try { for (const x of pasados) out.push({ d: x.d, over: x.over, fix: ajustar(x.d, o) }); } finally { volver(f); }
   return out;
 }
