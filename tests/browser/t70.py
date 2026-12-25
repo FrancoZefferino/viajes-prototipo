@@ -13,6 +13,10 @@
 # J. Nada se desborda a 390 ni a 1280. K. Con un solo lugar no hay dónde. L. Después del último lugar no cuenta, y la fila lo dice.
 # M. El nombre se muestra como texto (no como HTML). N. Modo Viaje abre sin errores. O. «Dejar una sola» conserva la pausa.
 # P. Mover el lugar de día (desde su ficha o en Modo Viaje) lleva su pausa. Q. Si el día termina tarde, el aviso también propone acortar una pausa.
+# De la revisión independiente (25/12/2026):
+# I4. El asistente no saca ni cambia un lugar por culpa de una pausa: si algo no entra por ella, queda y lo avisa al terminar.
+# R. En un día de cambio de ciudad, la pausa de la primera ciudad también corre la segunda: avisa lo que se pierde allá y ofrece las mismas salidas.
+# S. Compartir un paseo en tramos con un lugar en su camino y dos pausas: ninguna se pierde ni cambia de hora (texto y enlace).
 import sys, json, re, subprocess, tempfile, datetime; sys.path.insert(0, '/tmp/h8')
 from h import *
 from playwright.sync_api import sync_playwright
@@ -294,6 +298,13 @@ with sync_playwright() as p:
         cambiar(pg, 'invalides'); pg.click('#pz_del'); pg.wait_for_timeout(550)
         chk(not pausas(pg) and 'pause' not in visita(pg, 'invalides') and hay(pg, '#timeline .cutinfo'), 'E4: y quitar', orden(pg))
         cierre(pg, errs, 'E4')
+        pg, errs = mk(b, 390)
+        setup(pg, *PARIS, assign=vis(*EJEMPLO), extra={'cuts': {'L:0': {'s': 540, 'a': 550, 'b': 900, 'e': 1200}}})
+        dia(pg)
+        av = pg.evaluate("(() => { " + T + " return [...document.querySelectorAll('#timeline .flag.warn')].map(e => t(e)); })()")
+        chk(any('Ninguna visita entra antes de la pausa de 09:10' in x and x.endswith('Pasá algo corto a este día o eliminá la pausa.') for x in av) and not any('cambiá los horarios' in x for x in av),
+            'E5: si nada entra antes de la pausa por horario, el aviso propone eliminarla (ya no se puede cambiar)', av)
+        cierre(pg, errs, 'E5')
 
     # ---------- F, G, H. Compartir (texto, PDF y enlace) y recargar ----------
     @sec('F-G-H · compartir y recargar')
@@ -361,6 +372,23 @@ with sync_playwright() as p:
         chk(visita(pg, 'louvre') is None and not [a for a in ST(pg)['assign'] if a.get('pause')], 'I3: si al replanificar el lugar ya no está (acá, excluido), la pausa se va con él', [a for a in ST(pg)['assign'] if a.get('pause')])
         chk(f'Se quitó la pausa de después de «{nom}»: ese lugar ya no está en el itinerario.' in final(pg), 'I3: y el asistente lo avisa al terminar', final(pg)[:400])
         cierre(pg, errs, 'I3')
+        # I4 (revisión independiente, 25/12/2026). Franco eligió que el asistente no descuente las pausas: «Sale el aviso y vos decidís si sacás un lugar o
+        # acortás una pausa». Tampoco su repaso final puede sacar o cambiar un lugar por culpa de una. Acá: la Ópera con 4 horas de pausa y dos museos.
+        K = [{'uid': 'k1', 'id': 'garnier', 'day': 0, 'pause': {'m': 240, 'n': 'Almuerzo'}}]
+        pg, errs = mk(b, 390)
+        setup(pg, 'paris', '2027-03-10', '2027-03-10', assign=K, extra={'autoPrefs': AP(must=['louvre', 'orsay'])})
+        wz_abrir(pg, 2, ms=2500); wz_dia(pg, 0, on=True, modo='fill'); wz_seguir(pg); wz_generar(pg, 90000, 900)
+        fin = final(pg); v = visita(pg, 'garnier', 0)
+        chk(v is not None and v.get('uid') == 'k1' and v.get('pause') == {'m': 240, 'n': 'Almuerzo'}, 'I4: «Completar» deja la Ópera y su pausa de 4 horas como estaban', v)
+        settle(pg); dia(pg)
+        N = nombres(pg); pz = next((x for x in pausas(pg) if x['pz'] == 'garnier'), {})
+        pierde = [i for i in ('louvre', 'orsay') if i in N and f'«{N[i]}»' in pz.get('warn', '')]
+        chk(orden(pg)[:2] == ['garnier', 'pz:garnier'] and len(pierde) >= 1, 'I4: (armado) el asistente sumó museos después de la Ópera y, con la pausa, alguno no entra en su horario', [orden(pg), pz])
+        chk('Con las pausas que tenías' in fin and all(f'«{N[i]}»' in fin for i in pierde) and 'Día 1' in fin and 'tocá el día para acortar la pausa o decidir qué hacer' in fin,
+            'I4: el asistente lo avisa al terminar, con el lugar y el día', fin[:600])
+        chk(all(visita(pg, i, 0) is not None for i in pierde) and ('No lo saqué' in fin or 'No las saqué' in fin), 'I4: y no lo saca: los museos siguen en el día, decide la persona', [a['id'] for a in ST(pg)['assign']])
+        chk(pz.get('btns', [None])[0] == 'Cambiar' and any(x.startswith('Dejarla en ') or x == 'Quitar la pausa' for x in pz.get('btns', [])), 'I4: la fila de la pausa ofrece acortarla', pz)
+        cierre(pg, errs, 'I4')
 
     # ---------- J. Nada se desborda ----------
     for W, mobile in [(390, True), (1280, False)]:
@@ -416,7 +444,8 @@ with sync_playwright() as p:
         pz = pausas(pg)[0] if pausas(pg) else {}
         chk(pz.get('label') == 'Pausa · ' + MALO and not hay(pg, '#timeline .pauserow img') and pg.evaluate("typeof window.__x") == 'undefined', 'M1: un nombre con HTML se ve como texto en la fila y no se ejecuta', [pz, pg.evaluate("typeof window.__x")])
         abrir(pg)
-        chk(MALO in huecos(pg)[0][1] or 'Ya tiene una pausa' in huecos(pg)[0][1], 'M1: la ventana lo lista sin romperse', huecos(pg)[0])
+        chk(huecos(pg)[0][0] == 'invalides' and huecos(pg)[0][1].endswith('Ya tiene una pausa de 30 min') and not hay(pg, '#modal img') and pg.evaluate("typeof window.__x") == 'undefined',
+            'M1: la ventana lista ese hueco con su pausa («Ya tiene una pausa de 30 min») y no dibuja ni ejecuta el nombre', huecos(pg)[0])
         elegir(pg, 'invalides')
         chk(pg.input_value('#pz_name') == MALO and not hay(pg, '#modal img') and pg.evaluate("typeof window.__x") == 'undefined', 'M1: y lo carga tal cual en el campo del nombre', pg.input_value('#pz_name'))
         pg.fill('#pz_name', 'Café "El Sol" & Cía'); guardar(pg)
@@ -447,9 +476,11 @@ with sync_playwright() as p:
         A = vis('louvre', 'orsay', louvre=(30, 'Café'))
         pg, errs = mk(b, 390)
         setup(pg, *PARIS, assign=A)
-        dia(pg); N = nombres(pg)
+        dia(pg); N = nombres(pg); H = tabla(pg)
         pg.evaluate("App.simStart()"); pg.wait_for_timeout(900)
         chk(hay(pg, '#modal.open.mvmodal') and N['louvre'] in txt(pg, '#modal') and N['orsay'] in txt(pg, '#modal'), 'N1: el Modo Viaje (simulación) abre un día con pausas y muestra sus lugares', txt(pg, '#modal')[:200])
+        sig = pg.evaluate("(() => { " + T + " return [...document.querySelectorAll('#modal .mvrow')].map(e => [t(e.querySelector('b')), t(e.querySelector('small'))]); })()")
+        chk(H['orsay'][0] >= H['louvre'][2] + 30 and any(x[0] == N['orsay'] and x[1].startswith(fm(H['orsay'][0])) for x in sig), 'N1: la hora de lo que sigue cuenta la pausa: es la misma que muestra el día', [sig, H])
         pg.evaluate("App.simStop()"); pg.wait_for_timeout(600)
         chk(pausa_de(pg, 'louvre') == {'m': 30, 'n': 'Café'}, 'N1: al terminar la simulación la pausa sigue en su lugar', visita(pg, 'louvre'))
         pg.evaluate("App.confirmDup('louvre', 1, 'move')"); pg.wait_for_timeout(600)
@@ -463,6 +494,68 @@ with sync_playwright() as p:
         pg.evaluate("App.mvMove('louvre')"); pg.wait_for_timeout(300); pg.evaluate("App.mvMoveTo(1)"); pg.wait_for_timeout(800)
         chk(visita(pg, 'louvre', 0) is None and pausa_de(pg, 'louvre', 1) == {'m': 30, 'n': 'Café'}, 'P2: al pasar el lugar a otro día desde el Modo Viaje, la pausa va con él', [a for a in ST(pg)['assign'] if a['id'] == 'louvre'])
         cierre(pg, errs, 'P2')
+
+    # ---------- R. Un día de cambio de ciudad ----------
+    @sec('R · día de cambio de ciudad: la pausa de la primera ciudad corre la segunda')
+    def _():
+        VIAJE = {'trip': {'city': 'paris', 'legs': [{'id': 'A', 'city': 'paris', 'start': '2027-03-09', 'end': '2027-03-10', 'hotel': None}, {'id': 'B', 'city': 'roma', 'start': '2027-03-10', 'end': '2027-03-12', 'hotel': None}]}}
+        pg, errs = mk(b, 390)
+        setup(pg, *PARIS, assign=vis('arco', 'chaillot', 'eiffel', day=1) + vis('r-coliseo', day=2), extra=VIAJE); pg.wait_for_timeout(900)
+        dia(pg, 2); col = nombres(pg).get('r-coliseo', '?'); h0 = tabla(pg).get('r-coliseo')
+        dia(pg, 1); o = orden(pg); fin1 = tabla(pg)[o[-1]][2] if o else 0
+        chk(len(o) == 3 and h0 is not None and h0[1] >= fin1 and not hay(pg, '#timeline .daycheck'), 'R1: (armado) el 10/3 son tres lugares en París y después el Coliseo, y sin pausas todo entra', [o, h0, fin1])
+        abrir(pg); llenar(pg, o[0], 240); guardar(pg)
+        ls = perdidas(pg); m = re.fullmatch(re.escape(f'Con una pausa de 4 h, la visita a «{col}» sería de ') + r'(\d\d:\d\d) a (\d\d:\d\d) y cierra a las 18:30( \([^)]+\))?\.', ls[0]) if len(ls) == 1 else None
+        chk(abierta(pg) and txt(pg, '#modal h2') == AVISO and m is not None and abs(hhmm(m.group(1)) - (h0[1] + 240)) <= 1 and abs(hhmm(m.group(2)) - (h0[2] + 240)) <= 1,
+            'R1: con 4 horas de pausa en París, la ventana avisa que se pierde el Coliseo (está en Roma, ese mismo día) y da sus horas', [txt(pg, '#modal h2'), ls, h0])
+        mb = re.fullmatch(r'Dejar la pausa en (.+)', txt(pg, '#pz_best')); B = minutos(mb.group(1)) if mb else 0
+        chk(mb is not None and B % 15 == 0 and 15 <= B < 240, 'R1: recomienda la pausa más larga con la que el Coliseo entra', txt(pg, '#pz_best'))
+        chk(txt(pg, '#pz_out') == f'Ver «{col}» solo por fuera', 'R1: y ofrece ver el Coliseo solo por fuera', txt(pg, '#pz_out'))
+        pg.click('#pz_keep'); pg.wait_for_timeout(600)
+        pz = pausas(pg)[0] if pausas(pg) else {}
+        chk(pz.get('warn') == f'Con esta pausa no entra «{col}».' and pz.get('btns') == ['Cambiar', f'Dejarla en {dur(B)}', f'Ver «{col}» solo por fuera'], 'R2: si se deja así, la fila de la pausa (en París) lo sigue avisando, con las mismas salidas', pz)
+        dia(pg, 2)
+        chk(hay(pg, '#timeline .daycheck') or hay(pg, '#timeline .flag.warn'), 'R2: y el día de Roma muestra al Coliseo fuera de su horario', txt(pg, '#timeline')[:300])
+        dia(pg, 1)
+        pg.click('#timeline .pauserow .pzout'); pg.wait_for_timeout(700)
+        c = visita(pg, 'r-coliseo', 2); a = visita(pg, o[0], 1)
+        chk(c is not None and c.get('outside') is True and a.get('pause') == {'m': 240} and a.get('outside') is not True, 'R3: «solo por fuera» marca el Coliseo en su jornada (la de Roma) y deja la pausa entera', [c, a])
+        chk(col in cartel(pg) and 'visita exterior' in cartel(pg) and 'pausa de 4 h' in cartel(pg), 'R3: el cartel dice las dos cosas', cartel(pg))
+        pz = pausas(pg)[0] if pausas(pg) else {'warn': '?'}
+        chk(not pz.get('warn') and pz.get('btns') == ['Cambiar'], 'R3: la fila de la pausa ya no avisa nada', pz)
+        dia(pg, 2)
+        chk(len(paradas(pg)) == 1 and 'Visita exterior' in paradas(pg)[0]['extra'], 'R3: en Roma, el Coliseo figura como visita exterior', paradas(pg)[:1])
+        cierre(pg, errs, 'R')
+
+    # ---------- S. Compartir un paseo en tramos con un lugar en su camino ----------
+    @sec('S · compartir: un paseo en tramos, un lugar en su camino y dos pausas')
+    def _():
+        pg, errs = mk(b, 390)
+        setup(pg, *PARIS, assign=vis('w-sena', 'madeleine', 'alexandre', 'catacumbas', alexandre=(30, 'Café'), w_sena=(60, 'Siesta')))
+        dia(pg)
+        o = orden(pg); N = nombres(pg); pzs = {x['pz']: re.search(r'de (\d\d:\d\d) a (\d\d:\d\d)', x['info']) for x in pausas(pg)}
+        chk(o == ['madeleine', 'w-sena', 'alexandre', 'pz:alexandre', 'w-sena', 'pz:w-sena', 'catacumbas'] and all(pzs.values()),
+            'S1: (armado) el puente queda en el camino del paseo: una pausa después del puente y otra después del paseo', [o, [x['info'] for x in pausas(pg)]])
+        cafe = pzs['alexandre'].groups() if pzs.get('alexandre') else ('?', '?'); siesta = pzs['w-sena'].groups() if pzs.get('w-sena') else ('?', '?')
+        pg.evaluate("Object.defineProperty(navigator, 'share', { value: undefined, configurable: true })")
+        pg.evaluate("App.share()"); pg.wait_for_timeout(400)
+        pg.evaluate("App.shText()"); pg.wait_for_timeout(600)
+        ls = [l for l in pg.evaluate("navigator.clipboard.readText()").splitlines() if l.startswith('• ')]
+        ic_ = next((k for k, l in enumerate(ls) if l == f'• {cafe[0]}–{cafe[1]}  Pausa · Café'), -1); is_ = next((k for k, l in enumerate(ls) if l == f'• {siesta[0]}–{siesta[1]}  Pausa · Siesta'), -1)
+        chk(ic_ > 0 and N['alexandre'] in ls[ic_ - 1] and ls[ic_ - 1][8:13] == cafe[0], 'S2: el texto lleva la pausa del puente debajo del puente, a la hora en que el puente termina', ls)
+        chk(is_ == ic_ + 2 and ic_ > 1 and 'Sena' in ls[1] and ls[is_ - 1][15:] == ls[1][15:] and ls[is_ - 1][8:13] == siesta[0], 'S2: después sigue el paseo (el tramo que falta, con el nombre del paseo) y, debajo, su pausa', ls)
+        chk(all(hhmm(ls[k][2:7]) >= hhmm(ls[k - 1][2:7]) for k in range(1, len(ls))), 'S2: los renglones van en orden de hora', ls)
+        pg.evaluate("App.share()"); pg.wait_for_timeout(300); pg.evaluate("App.shLink()"); pg.wait_for_timeout(700)
+        url = pg.evaluate("(document.querySelector('#shUrl') || {}).value || ''")
+        cierre(pg, errs, 'S')
+        pg2, errs2 = mk(b, 390)
+        pg2.goto('http://localhost:5240/'); pg2.wait_for_selector('#pbody'); pg2.wait_for_timeout(500)
+        pg2.goto(url); pg2.wait_for_timeout(1500)
+        prev = pg2.evaluate("(() => { " + T + " return [...document.querySelectorAll('#modal .shday')][0] ? [...[...document.querySelectorAll('#modal .shday')][0].querySelectorAll('.shstop')].map(e => [e.classList.contains('shpz'), t(e.querySelector('.shtm')), t(e.querySelector('.shnm'))]) : []; })()")
+        chk([x[0] for x in prev] == [False, False, False, True, False, True, False] and prev[3][1:] == [f'{cafe[0]}–{cafe[1]}', 'Pausa · Café'] and prev[5][1:] == [f'{siesta[0]}–{siesta[1]}', 'Pausa · Siesta'],
+            'S3: quien abre el enlace ve las dos pausas, cada una debajo de lo suyo y a su hora', prev)
+        chk(len(prev) == 7 and prev[2][1].endswith('–' + cafe[0]) and prev[4][1].endswith('–' + siesta[0]) and prev[4][2] == prev[1][2], 'S3: el puente termina cuando empieza su pausa y el paseo figura otra vez con el tramo que falta', prev)
+        cierre(pg2, errs2, 'S3')
 
     # ---------- O, Q. «Dejar una sola»; el día que termina tarde ----------
     @sec('O-Q · lugar repetido; el día que termina tarde')

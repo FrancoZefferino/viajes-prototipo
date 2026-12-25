@@ -333,9 +333,10 @@ await safe('C9', () => {
   const prueba = PD.pauseTrial(DIA, 'chaillot', 240, ['arco']);
   t(foto() === antes, 'C9: probar no cambia el viaje');
   visita('arco').outside = true;
-  const sin = new Set(PD.lostOf(fit.evalDay(DIA).sim).map(x => x.key));
+  // (revisión del 25/12/2026) lo que se pierde por una pausa lleva su jornada, porque puede estar en la siguiente del mismo día: se compara con la jornada
+  const sin = new Set(PD.lostOf(fit.evalDay(DIA).sim, DIA).map(x => x.key));
   visita('chaillot').pause = { m: 240 };
-  const ev = fit.evalDay(DIA), real = PD.lostOf(ev.sim).filter(x => !sin.has(x.key)).map(x => x.key), cuenta = ev.sim.steps.some(x => rootOf(x) === 'chaillot' && x.pause > 0);
+  const ev = fit.evalDay(DIA), real = PD.lostOf(ev.sim, DIA).filter(x => !sin.has(x.key)).map(x => x.key), cuenta = ev.sim.steps.some(x => rootOf(x) === 'chaillot' && x.pause > 0);
   t(mismo(prueba.lost.map(x => x.key), real) && prueba.active === cuenta, 'C9: probar «solo por fuera» da lo mismo que aplicarlo de verdad, con el día vuelto a ordenar', [prueba.lost.map(x => x.key), real, prueba.active, cuenta, ev.order]);
   // una pausa en el último lugar del día: no cuenta, y la prueba lo dice
   armar(PARIS, ids);
@@ -560,23 +561,209 @@ await safe('G2', () => {
   base(); visita('louvre').pause = { m: 240 }; visita('wd-Q329948').pause = { m: 240, n: 'Almuerzo' };
   const antes = foto();
   rows = PD.dayPauses(DIA);
-  const hoy = PD.lostOf(dia(ids).sim), dichas = new Set(rows.flatMap(x => x.lost.map(l => l.key)));
-  t(hoy.some(l => l.rootId === 'garnier') && !dichas.has('garnier|late'), 'G2: con dos pausas de 4 horas la Ópera se pierde y ninguna fila lo dice (cada una, sola, ya la hace perder)', [claves(hoy), [...dichas]]);
+  const hoy = PD.lostOf(dia(ids).sim, DIA), dichas = new Set(rows.flatMap(x => x.lost.map(l => l.key)));
+  t(hoy.some(l => l.rootId === 'garnier') && !dichas.has(DIA + ':garnier|late'), 'G2: con dos pausas de 4 horas la Ópera se pierde y ninguna fila lo dice (cada una, sola, ya la hace perder)', [claves(hoy), [...dichas]]);
   const j = PD.jointLost(DIA, rows);
   t(j.some(l => l.rootId === 'garnier' && l.kind === 'late' && l.step), 'G2: el día lo dice: la Ópera se pierde por las pausas en conjunto', claves(j));
   t(j.every(l => !dichas.has(l.key)), 'G2: lo que ya dice una fila no se repite', [claves(j), [...dichas]]);
   t(foto() === antes, 'G2: mirar eso no cambia el viaje');
-  // lo que ya se perdía sin ninguna pausa no es culpa de las pausas
-  base(); visita('garnier').time = '17:30'; visita('louvre').pause = { m: 240 }; visita('wd-Q329948').pause = { m: 240 };
-  S.assign.find(a => a.id === 'louvre').time = '09:30';
-  const sinPausas = (() => { const v = S.assign.map(a => a.pause); S.assign.forEach(a => { delete a.pause; }); const r = claves(PD.lostOf(dia(ids).sim)); S.assign.forEach((a, i) => { if (v[i]) a.pause = v[i]; }); return r; })();
+  // lo que ya se perdía sin ninguna pausa no es culpa de las pausas. (La revisión del 25/12/2026 mostró que esta comprobación pasaba aunque el código
+  // no comparara nada: con la Ópera a hora fijada, sin pausas «terminaba después del cierre» y con pausas «se llegaba tarde», que son dos avisos
+  // distintos. Ahora la Ópera va con «no antes de las 16:30»: termina después del cierre con pausas y sin ellas, el mismo aviso las dos veces.)
+  base(); visita('garnier').after = '16:30'; visita('louvre').pause = { m: 240 }; visita('wd-Q329948').pause = { m: 240 };
+  const sinP = (() => { const v = S.assign.map(a => a.pause); S.assign.forEach(a => { delete a.pause; }); const r = claves(PD.lostOf(dia(ids).sim, DIA)); S.assign.forEach((a, i) => { if (v[i]) a.pause = v[i]; }); return r; })();
   rows = PD.dayPauses(DIA);
-  t(PD.jointLost(DIA, rows).every(l => !sinPausas.includes(l.key)), 'G2: lo que se pierde igual sin ninguna pausa no se le achaca a las pausas', [sinPausas, claves(PD.jointLost(DIA, rows))]);
+  const conP = claves(PD.lostOf(fit.evalDay(DIA).sim, DIA));
+  t(mismo(sinP, [DIA + ':garnier|late']) && conP.includes(DIA + ':garnier|late'), 'G2: (armado) la Ópera «no antes de las 16:30» termina después del cierre con pausas y sin ellas', [sinP, conP]);
+  t(rows.filter(x => x.active).length === 2 && rows.every(x => !x.lost.some(l => l.rootId === 'garnier')), 'G2: (armado) hay dos pausas que cuentan y ninguna fila carga con la Ópera', rows.map(x => [x.id, x.active, claves(x.lost)]));
+  t(!PD.jointLost(DIA, rows).some(l => l.rootId === 'garnier'), 'G2: lo que se pierde igual sin ninguna pausa no se le achaca a las pausas', [sinP, claves(PD.jointLost(DIA, rows))]);
+  // … pero llegar tarde a una hora fijada sí es algo nuevo, aunque esa visita ya terminara después del cierre: a una entrada no se llega tarde sin enterarse
+  base(); visita('garnier').time = '16:30'; visita('louvre').pause = { m: 240 }; visita('wd-Q329948').pause = { m: 240 };
+  rows = PD.dayPauses(DIA);
+  const jt = PD.jointLost(DIA, rows);
+  t(jt.some(l => l.rootId === 'garnier' && l.kind === 'tarde'), 'G2: si por las pausas se llega tarde a una hora fijada, el día lo dice (aunque esa visita ya terminara después del cierre)', [claves(jt), rows.map(x => claves(x.lost))]);
   // acortando una, la otra pasa a explicarlo sola: su fila lo dice y el día ya no
   base(); visita('louvre').pause = { m: 15 }; visita('wd-Q329948').pause = { m: 240 };
   rows = PD.dayPauses(DIA);
   const fila = rows.find(x => x.id === 'wd-Q329948');
   t(fila && fila.lost.some(l => l.rootId === 'garnier') && !PD.jointLost(DIA, rows).some(l => l.rootId === 'garnier'), 'G2: si una sola pausa lo explica, lo dice su fila y no el día', [rows.map(x => [x.id, claves(x.lost)]), claves(PD.jointLost(DIA, rows))]);
+});
+
+// =====================================================================================================================
+// H · lo que encontró la revisión independiente (25/12/2026)
+//   H1 · un día de cambio de ciudad son dos jornadas: la pausa de la primera también corre la segunda (sin traslado cargado, Roma empieza cuando termina París)
+//   H2 · el repaso final del asistente no ve las pausas. Franco eligió (25/12/2026): «dejarlo así. Sale el aviso y vos decidís si sacás un lugar o acortás una pausa»
+//   H3 · compartir un día con un paseo en tramos y un lugar en su camino: ninguna pausa se pierde ni cambia de hora
+// =====================================================================================================================
+const DOS_CIUDADES = () => ({ trip: { city: 'paris', days: 0, start: '2027-03-09', legs: [{ id: 'A', city: 'paris', start: '2027-03-09', end: '2027-03-10', hotel: null }, { id: 'B', city: 'roma', start: '2027-03-10', end: '2027-03-12', hotel: null }] } });
+const cambio = (roma, extra = {}) => { reset({ ...DOS_CIUDADES(), ...extra }); trip.syncTrip(); S.assign = [...['arco', 'chaillot', 'eiffel'].map((id, i) => ({ uid: 'p' + i, id, day: 1 })), ...roma.map((id, i) => ({ uid: 'r' + i, id, day: 2 }))]; };
+const en = (id, d) => S.assign.find(a => a.id === id && a.day === d);
+const COL = 'r-coliseo', PAN = 'r-panteon';
+
+await safe('H1', () => {
+  for (const [caso, extra] of [['sin traslado cargado', {}], ['con el traslado omitido', { transfers: { 'A>B': { skip: true } } }]]) {
+    cambio([COL], extra);
+    const J = trip.journeys();
+    t(J.length > 2 && J[1].date === J[2].date && J[1].city === 'paris' && J[2].city === 'roma', `H1 (${caso}): el 10/3 son dos jornadas, París y después Roma`, J.map(j => [j.k, j.date, j.city]));
+    const A = fit.evalAll(), primero = A[1].order[0], col0 = A[2].sim.steps.find(x => x.id === COL);
+    t(!!col0 && !col0.lateClose && col0.start >= A[1].sim.end && PD.lostOf(A[1].sim).length + PD.lostOf(A[2].sim).length === 0, `H1 (${caso}): sin pausa todo entra; el Coliseo va después de lo de París`, [mm(A[1].sim.end), col0 && mm(col0.start)]);
+    const antes = foto(), r = PD.pauseTrial(1, primero, 240);
+    t(!!r && r.lost.length === 1 && r.lost[0].rootId === COL && r.lost[0].kind === 'late' && r.lost[0].day === 2, `H1 (${caso}): 4 horas de pausa en París hacen perder el Coliseo, que está en la jornada siguiente del mismo día`, r && r.lost.map(x => [x.day, x.rootId, x.kind]));
+    t(!!r && r.active === true && r.best >= 15 && r.best < 240 && r.best % 15 === 0, `H1 (${caso}): y se recomienda una pausa más corta`, r && [r.active, r.best]);
+    const rb = PD.pauseTrial(1, primero, r.best || 15), rm = PD.pauseTrial(1, primero, (r.best || 0) + 15);
+    t(r.best > 0 && rb.lost.length === 0 && rm.lost.some(x => x.rootId === COL), `H1 (${caso}): la recomendada es la más larga con la que el Coliseo entra`, [r.best, rb.lost.length, rm.lost.length]);
+    const fuera = PD.pauseTrial(1, primero, 240, [COL]);
+    t(!!fuera && fuera.active && fuera.lost.length === 0, `H1 (${caso}): probando el Coliseo «solo por fuera» (está en la otra jornada), ya no se pierde`, fuera && fuera.lost.map(x => x.key));
+    const conDia = PD.pauseTrial(1, primero, 240, [{ id: COL, day: 2 }]), otroDia = PD.pauseTrial(1, primero, 240, [{ id: COL, day: 1 }]), lejos = PD.pauseTrial(1, primero, 240, [{ id: COL, day: 3 }]);
+    t(!!conDia && conDia.active && conDia.lost.length === 0, `H1 (${caso}): lo mismo diciendo en qué jornada está (como lo pide la pantalla)`, conDia && conDia.lost.map(x => x.key));
+    t(otroDia.lost.length === 1 && lejos.lost.length === 1 && !en(COL, 2).outside, `H1 (${caso}): y si se dice una jornada donde no está, no se marca nada`, [otroDia.lost.length, lejos.lost.length, en(COL, 2).outside]);
+    t(foto() === antes, `H1 (${caso}): probar no cambia el viaje`);
+    en(primero, 1).pause = { m: 240 };
+    const B = fit.evalAll(), filas = PD.dayPauses(1, B[1]), col = B[2].sim.steps.find(x => x.id === COL), l0 = filas[0] && filas[0].lost[0];
+    t(filas.length === 1 && filas[0].active && filas[0].lost.length === 1 && l0.rootId === COL && l0.day === 2 && filas[0].best === r.best, `H1 (${caso}): la fila de la pausa, en París, avisa que se pierde el Coliseo`, filas.map(x => [x.id, x.active, x.best, x.lost.map(l => l.key)]));
+    const it = BY_ID[COL], suf = EST.hoursSuffix(it);
+    t(!!l0 && PD.lostLong(l0, 240) === `Con una pausa de 4 h, la visita a «${it.name}» sería de ${mm(col.start)} a ${mm(col.end)} y cierra a las ${it.close}${suf ? ' ' + suf : ''}.`, `H1 (${caso}): y el aviso da las horas del Coliseo con esa pausa`, l0 && PD.lostLong(l0, 240));
+    t(mismo(PD.jointLost(1, filas, B[1]), []) && mismo(PD.dayPauses(2, B[2]), []), `H1 (${caso}): con una sola pausa el día no agrega nada, y Roma no tiene pausas`, [PD.jointLost(1, filas, B[1]).map(l => l.key), PD.dayPauses(2, B[2])]);
+  }
+});
+
+await safe('H1-conjunto', () => {
+  // A · dos pausas de 4 horas en París. Cada una, sola, ya hace perder el Coliseo: ninguna fila lo explica y lo tiene que decir el día de París.
+  cambio([COL]);
+  const o = fit.evalAll()[1].order;
+  en(o[0], 1).pause = { m: 240 }; en(o[1], 1).pause = { m: 240 };
+  let E = fit.evalAll(), filas = PD.dayPauses(1, E[1]);
+  t(filas.length === 2 && filas.every(x => x.active && !x.lost.some(l => l.rootId === COL)), 'H1: con dos pausas de 4 horas en París, ninguna fila carga sola con el Coliseo', filas.map(x => [x.id, x.active, x.lost.map(l => l.key)]));
+  const jA = PD.jointLost(1, filas, E[1]);
+  t(jA.some(l => l.rootId === COL && l.day === 2 && l.kind === 'late'), 'H1: … y el día de París dice que por las pausas en conjunto se pierde el Coliseo', jA.map(l => l.key));
+  t(PD.lostShort(jA.filter(l => l.rootId === COL), true) === `Con las pausas de este día no entra «${BY_ID[COL].name}».`, 'H1: con el texto de siempre', PD.lostShort(jA.filter(l => l.rootId === COL), true));
+  // B · Roma con dos lugares y una pausa propia: sus horas salen de la jornada de Roma, que arranca cuando termina París (con su pausa)
+  cambio([COL, PAN]);
+  en(fit.evalAll()[1].order[0], 1).pause = { m: 60 };
+  const r1 = fit.evalAll()[2].order[0];
+  en(r1, 2).pause = { m: 45, n: 'Helado' };
+  const antes = foto();
+  E = fit.evalAll();
+  const fR = PD.dayPauses(2, E[2]), paso = E[2].sim.steps.find(x => x.pause > 0);
+  t(E[2].order[0] === r1 && fR.length === 1 && fR[0].active && fR[0].id === r1 && !!paso && fR[0].from === paso.end && fR[0].to === paso.end + 45 && paso.start >= E[1].sim.end, 'H1: una pausa en Roma, el mismo día que París: su fila da las horas de la jornada de Roma, que empieza cuando termina París', [E[2].order, fR.map(x => [x.id, x.active, mm(x.from || 0), mm(x.to || 0)]), mm(E[1].sim.end)]);
+  t(foto() === antes, 'H1: mirar eso no cambia el viaje');
+});
+
+await safe('H2', () => {
+  t(typeof PD.repairWithPauses === 'function', 'H2: existe repairWithPauses (el repaso del asistente, sin pausas, y después las pausas vuelven a su lugar)');
+  if (typeof PD.repairWithPauses !== 'function') return;
+  const UNO = () => ({ trip: { city: 'paris', days: 0, start: '2027-03-10', legs: [{ id: 'L', city: 'paris', start: '2027-03-10', end: '2027-03-10', hotel: null }] } });
+  const nuevas = ids => ids.map((id, i) => ({ uid: 'n' + i, id, day: 0, auto: true }));
+  const repaso = fresh => () => fit.repairDays({ days: [0], made: fresh, must: new Set(), spare: {}, capOf: {}, slack: true, pace: 'normal' });
+  const TRES = ['louvre', 'orsay', 'garnier'], estan = ids => ids.every(id => S.assign.some(a => a.id === id && a.day === 0)) && S.assign.length === ids.length;
+  // «Replanificar»: el asistente armó la Ópera, el Louvre y Orsay (los tres opcionales) y el primero del día tenía una pausa de 4 horas
+  reset(UNO()); trip.syncTrip();
+  let fresh = nuevas(TRES); S.assign = [...fresh];
+  const primero = fit.evalDay(0).order[0];
+  let r = PD.repairWithPauses(new Map([[primero, { m: 240, n: 'Almuerzo' }]]), fresh, repaso(fresh), [0]);
+  t(estan(TRES) && r.fit.notes.length === 0, 'H2: «Replanificar»: el repaso no saca ni cambia un lugar por culpa de una pausa', [S.assign.map(a => a.id), r.fit.notes]);
+  t(mismo(en(primero, 0).pause, { m: 240, n: 'Almuerzo' }) && S.assign.filter(a => a.pause).length === 1 && mismo(r.sinPausa, []), 'H2: … y la pausa vuelve a su lugar', [S.assign.map(a => [a.id, a.pause]), r.sinPausa]);
+  let filas = PD.dayPauses(0);
+  t(filas.length === 1 && filas[0].active && filas[0].lost.length >= 1, 'H2: la pausa cuenta y su fila avisa lo que se pierde: decide la persona', filas.map(x => [x.id, x.active, x.lost.map(l => l.key)]));
+  t(r.porPausas.length === filas[0].lost.length && r.porPausas.every(x => x.day === 0 && filas[0].lost.some(l => l.rootId === x.id)), 'H2: el asistente recibe qué visitas no entran por las pausas, para avisarlo al terminar', r.porPausas);
+  // «Completar»: la Ópera ya estaba, con su pausa; el asistente sumó el Louvre y Orsay
+  reset(UNO()); trip.syncTrip();
+  const mia = { uid: 'k0', id: 'garnier', day: 0, pause: { m: 240, n: 'Almuerzo' } };
+  fresh = nuevas(['louvre', 'orsay']); S.assign = [mia, ...fresh];
+  let visto = 'no corrió';
+  r = PD.repairWithPauses(new Map(), fresh, () => { visto = S.assign.filter(a => a.pause !== undefined).length; return repaso(fresh)(); }, [0]);
+  t(visto === 0, 'H2: «Completar»: mientras repasa, el asistente no ve ninguna pausa (tampoco la de una visita que ya tenías)', visto);
+  t(estan(TRES) && r.fit.notes.length === 0 && mismo(mia.pause, { m: 240, n: 'Almuerzo' }), 'H2: … no saca lo que agregó y tu pausa queda como estaba', [S.assign.map(a => [a.id, a.pause]), r.fit.notes]);
+  t(r.porPausas.length >= 1 && r.porPausas.every(x => x.day === 0 && ['louvre', 'orsay'].includes(x.id)), 'H2: … y avisa lo que no entra por esa pausa', r.porPausas);
+  // el repaso sigue haciendo lo de siempre con lo que no entra aunque no haya pausas: con el Museo Rodin, el día no da
+  reset(UNO()); trip.syncTrip();
+  fresh = nuevas([...TRES, 'rodin']); S.assign = [...fresh];
+  const sinPz = repaso(fresh)(), quedo = S.assign.map(a => a.id).sort().join();
+  reset(UNO()); trip.syncTrip();
+  fresh = nuevas([...TRES, 'rodin']); S.assign = [...fresh];
+  r = PD.repairWithPauses(new Map([['garnier', { m: 30 }], ['rodin', { m: 45 }]]), fresh, repaso(fresh), [0]);
+  t(sinPz.removed.length === 1 && mismo(r.fit.notes, sinPz.notes) && S.assign.map(a => a.id).sort().join() === quedo, 'H2: lo que no entra sin pausas se sigue arreglando igual que antes (acá, saca un museo)', [sinPz.notes, r.fit.notes, quedo]);
+  const ido = sinPz.removed[0] && sinPz.removed[0].id;
+  t(ido === 'rodin' ? mismo(r.sinPausa, ['rodin']) && mismo(en('garnier', 0).pause, { m: 30 }) : true, 'H2: la pausa del lugar que el repaso sacó se va con él (y se informa); la del que quedó, queda', [ido, r.sinPausa, S.assign.map(a => [a.id, a.pause])]);
+  // día de cambio de ciudad: se vuelve a armar solo Roma (jornada 2); la pausa está en París (jornada 1, el mismo día), que no se tocó
+  cambio([COL]);
+  const pri = fit.evalAll()[1].order[0], roma = en(COL, 2);
+  en(pri, 1).pause = { m: 240 }; roma.auto = true;
+  r = PD.repairWithPauses(new Map(), [roma], () => ({ notes: [], removed: [] }), [2]);
+  t(mismo(r.porPausas, [{ id: COL, day: 2 }]), 'H2: si se arma solo la segunda ciudad de un día de cambio, también se avisa lo que no entra por una pausa de la primera', r.porPausas);
+  t(mismo(PD.chainDays(1), [1, 2]) && mismo(PD.chainDays(2), [2]) && mismo(PD.chainDays(0), [0]) && mismo(PD.chainDays(99), [99]), 'H2: (ayuda) chainDays da la jornada y las que le siguen ese mismo día; una jornada que no existe queda sola', [PD.chainDays(1), PD.chainDays(2), PD.chainDays(0), PD.chainDays(99)]);
+  // si el repaso falla, las pausas no quedan escondidas
+  reset(UNO()); trip.syncTrip();
+  S.assign = [{ uid: 'k0', id: 'garnier', day: 0, pause: { m: 60 } }, { uid: 'k1', id: 'louvre', day: 0 }];
+  let cayo = '';
+  try { PD.repairWithPauses(new Map(), [], () => { throw new Error('se rompió'); }, [0]); } catch (e) { cayo = e.message; }
+  t(cayo === 'se rompió' && mismo(en('garnier', 0).pause, { m: 60 }), 'H2: si el repaso falla, el error sigue su camino y las pausas quedan como estaban', [cayo, en('garnier', 0).pause]);
+});
+
+await safe('H3', async () => {
+  t(typeof SHR.shareStops === 'function', 'H3: existe shareStops (las paradas de un día, como se comparten)');
+  if (typeof SHR.shareStops !== 'function') return;
+  // Orillas del Sena con el Puente Alejandro III en su camino: tramo del paseo, puente, tramo que sigue, y después las Catacumbas
+  const ids = ['w-sena', 'madeleine', 'alexandre', 'catacumbas'];
+  const modelo = () => { const ev = fit.evalDay(DIA); return { ev, stops: SHR.shareStops(ev.sim.steps, new Map(PD.dayPauses(DIA, ev).filter(x => x.active).map(x => [x.i, x]))) }; };
+  const hhmm = x => hm0(x), enOrden = L => L.every((x, i) => i === 0 || hhmm(x.slice(2, 7)) >= hhmm(L[i - 1].slice(2, 7)));
+  const texto = stops => SHR.modelToText({ title: 't', sub: 's', days: [{ label: 'Día 2', city: 'París', stops, transfers: [] }] }).split('\n').filter(x => x.startsWith('• '));
+  armar(PARIS, ids);
+  const st = fit.evalDay(DIA).sim.steps, iP = st.findIndex(x => x.id === 'alexandre');
+  const forma = iP > 0 && iP < st.length - 2 && st[iP - 1].it.parent === 'w-sena' && st[iP + 1].it.parent === 'w-sena' && !st[iP + 1].it.first;
+  t(forma, 'H3: (armado) el puente queda en el camino del paseo y después hay otro lugar', st.map(x => x.id));
+  if (!forma) return;
+  // sin pausas, como siempre: el tramo que sigue no es una parada nueva, estira la hora de fin de la anterior
+  const m0 = modelo().stops, p0 = m0.find(x => x.id === 'alexandre');
+  t(m0.length === st.length - 1 && p0.fromM === Math.round(st[iP].start) && p0.toM === Math.round(st[iP + 1].end) && m0.every(x => !x.pause), 'H3: sin pausas, las paradas quedan como en la v58.51', m0.map(x => [x.id, x.from, x.to]));
+  // las dos pausas: «Café» después del puente y «Siesta» después del paseo
+  visita('alexandre').pause = { m: 30, n: 'Café' }; visita('w-sena').pause = { m: 60, n: 'Siesta' };
+  let { ev, stops } = modelo();
+  let pasos = ev.sim.steps, pte = pasos.find(x => x.id === 'alexandre'), sigue = pasos[pasos.indexOf(pte) + 1], con = stops.filter(x => x.pause);
+  t(con.length === 2 && con[0].id === 'alexandre' && con[0].pause.label === 'Pausa · Café' && con[1].id === 'w-sena' && con[1].pause.label === 'Pausa · Siesta', 'H3: compartir lleva las dos pausas, cada una después de lo suyo', stops.map(x => [x.id, x.from, x.to, x.pause && x.pause.label]));
+  t(con.length === 2 && con[0].toM === Math.round(pte.end) && con[0].pause.from === mm(pte.end) && con[0].pause.to === mm(pte.end + 30) && con[0].pause.m === 30 && con[0].pause.n === 'Café', 'H3: la del puente, a su hora: la parada del puente termina cuando termina el puente', con[0]);
+  t(con.length === 2 && con[1].fromM === Math.round(sigue.start) && con[1].toM === Math.round(sigue.end) && con[1].pause.from === mm(sigue.end) && con[1].pause.to === mm(sigue.end + 60), 'H3: el tramo que sigue es una parada más (el paseo, otra vez) y su pausa va después', con[1]);
+  t(stops.every(x => !x.pause || mm(x.toM) === x.pause.from), 'H3: toda pausa empieza cuando termina su parada (la vista del enlace la dibuja así)', stops.filter(x => x.pause).map(x => [x.to, x.pause.from]));
+  let L = texto(stops);
+  t(L.filter(x => /Pausa · /.test(x)).length === 2 && enOrden(L), 'H3: en el texto están las dos y los renglones van en orden de hora', L);
+  // el enlace: lo que se ve al abrirlo
+  const core = SHR.publicCore(S, 'Viaje', false), shown = [{ date: '2027-03-10', city: 'paris', stops }];
+  const lk = await SHR.makeLink(core, shown);
+  t(lk.ok === true, 'H3: el enlace de ese día se arma y pasa su comprobación', lk.ok ? 'ok' : lk);
+  if (lk.ok) {
+    const back = await SHR.decodeLink(lk.url.slice(lk.url.indexOf('#'))), bs = typeof back === 'object' ? back.shown[0].stops : [];
+    t(bs.length === stops.length && bs.every((x, i) => x.id === stops[i].id && x.fromM === stops[i].fromM && x.toM === stops[i].toM && mismo(x.pause || null, stops[i].pause ? { m: stops[i].pause.m, n: stops[i].pause.n } : null)), 'H3: quien abre el enlace ve las mismas paradas y las mismas pausas', bs.map(x => [x.id, x.fromM, x.toM, x.pause]));
+    t(bs.filter(x => x.pause).every((x, i) => mm(x.toM) === con[i].pause.from && mm(x.toM + x.pause.m) === con[i].pause.to), 'H3: … a las mismas horas que en el día', bs.filter(x => x.pause).map(x => [mm(x.toM), mm(x.toM + x.pause.m)]));
+  }
+  // solo «Café»
+  delete visita('w-sena').pause;
+  ({ ev, stops } = modelo()); pasos = ev.sim.steps; pte = pasos.find(x => x.id === 'alexandre'); con = stops.filter(x => x.pause); L = texto(stops);
+  t(con.length === 1 && con[0].id === 'alexandre' && con[0].toM === Math.round(pte.end) && con[0].pause.from === mm(pte.end) && enOrden(L), 'H3: con una sola pausa, después del puente: el puente termina a su hora y la pausa va a continuación', L);
+  // solo «Siesta» (después del paseo): el tramo que sigue estira la parada del puente, como siempre, y la pausa va a continuación
+  delete visita('alexandre').pause; visita('w-sena').pause = { m: 60, n: 'Siesta' };
+  ({ ev, stops } = modelo()); pasos = ev.sim.steps; sigue = pasos[pasos.findIndex(x => x.id === 'alexandre') + 1]; con = stops.filter(x => x.pause); L = texto(stops);
+  t(stops.length === m0.length && con.length === 1 && con[0].id === 'alexandre' && con[0].toM === Math.round(sigue.end) && con[0].pause.from === mm(sigue.end) && enOrden(L), 'H3: con la pausa solo después del paseo, las paradas son las de siempre y la pausa empieza cuando termina el último tramo', L);
+});
+
+await safe('H4', () => {
+  // las sugerencias de «termina temprano» se guardan en memoria por día: su clave lleva las pausas, para no mostrar una cuenta hecha con otras pausas
+  t(typeof PD.pauseKey === 'function', 'H4: existe pauseKey (las pausas de un día, en una línea)');
+  if (typeof PD.pauseKey !== 'function') return;
+  armar(PARIS, ['invalides', 'eiffel', 'chaillot']);
+  const sin = PD.pauseKey(DIA);
+  visita('invalides').pause = { m: 30 };
+  const a30 = PD.pauseKey(DIA);
+  visita('invalides').pause = { m: 45, n: 'Café' };
+  const a45 = PD.pauseKey(DIA);
+  delete visita('invalides').pause; visita('eiffel').pause = { m: 45 };
+  const b45 = PD.pauseKey(DIA);
+  visita('chaillot').pause = { m: 240 };
+  const b45c = PD.pauseKey(DIA);
+  t(sin === '' && new Set([sin, a30, a45, b45, b45c]).size === 5, 'H4: cambia si cambia la duración de una pausa o el lugar donde está (también la del último lugar, que hoy no cuenta)', [sin, a30, a45, b45, b45c]);
+  visita('eiffel').pause = { m: 45, n: 'Otro nombre' };
+  t(PD.pauseKey(DIA) === b45c && PD.pauseKey(DIA + 1) === '', 'H4: el nombre no la cambia (no mueve ninguna hora) y otro día no tiene nada', [PD.pauseKey(DIA), PD.pauseKey(DIA + 1)]);
+  visita('eiffel').pause = { m: 50 };
+  t(PD.pauseKey(DIA) === PD.pauseKey(DIA).replace('eiffel', '') && !PD.pauseKey(DIA).includes('eiffel'), 'H4: una pausa que no vale no entra', PD.pauseKey(DIA));
 });
 
 done();

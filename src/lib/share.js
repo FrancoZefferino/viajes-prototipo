@@ -11,7 +11,8 @@ import { BY_ID } from '../data/index.js';
 import { KINDS } from './transfers.js';
 import { buildJourneys } from './trip.js';
 import { cleanName, cleanNote } from './explore.js';
-import { cleanPause } from './pausas.js';
+import { cleanPause, pauseLabel } from './pausas.js';
+import { fmt } from './utils.js';
 
 export const HASH = 'viaje';
 export const PAYLOAD_V = 1;
@@ -238,6 +239,29 @@ export async function makeLink(core, shown) {
   const ok = Object.keys(c.dropped || {}).filter(k => c.dropped[k]).length === 0 && c.legs.length === core.legs.length && c.assign.length === core.assign.length && c.myPlaces.length === core.myPlaces.length
     && c.customWalks.length === core.customWalks.length && same(c.transfers, core.transfers) && same(c.cuts, core.cuts) && back.shown.length === shown.length && nStops(back.shown) === nStops(shown);
   return ok ? { ok: true, url } : { ok: false, reason: 'incompleto' };
+}
+
+/* ---------------- las paradas de un día, como se comparten ---------------- */
+// De los pasos de un día ya calculado salen sus paradas para el texto, el PDF y el enlace.
+//   pauseAt:  Map(paso → la pausa que va después, como la devuelve dayPauses: { m, n?, from, to }) · ticketOf(paso) → la hora de su entrada, o null
+// Un tramo que continúa un paseo no es una parada nueva: estira la hora de fin de la anterior (así desde la v39). Salvo que la anterior tenga una pausa
+// (v58.52): la pausa va entre los dos, así que el tramo que sigue es una parada más (el paseo, otra vez). Si no, la pausa quedaba «adentro» de la parada,
+// la vista del enlace la mostraba a otra hora y la del paseo pisaba la del lugar (lo encontró la revisión independiente, 25/12/2026).
+// Así, toda pausa empieza cuando termina su parada (toM): es lo que dibuja quien abre el enlace.
+export function shareStops(steps, pauseAt = new Map(), ticketOf = () => null) {
+  const stops = [];
+  steps.forEach((s, i) => {
+    const last = stops[stops.length - 1], sigue = !!(s.it.virtual && !s.it.first);
+    if (sigue && !last) return;
+    if (sigue && !last.pause) { last.toM = Math.round(s.end); last.to = fmt(s.end); }
+    else {
+      const root = BY_ID[s.it.parent] || s.it;
+      stops.push({ id: root.id, name: root.name, fromM: Math.round(s.start), toM: Math.round(s.end), from: fmt(s.start), to: fmt(s.end), outside: !!s.outside, ticket: sigue ? null : ticketOf(s) });
+    }
+    const x = pauseAt.get(i);
+    if (x) stops[stops.length - 1].pause = { m: x.m, ...(x.n ? { n: x.n } : {}), from: fmt(x.from), to: fmt(x.to), label: pauseLabel(x) };   // m y n viajan en el enlace; from, to y label van al texto y al PDF
+  });
+  return stops;
 }
 
 /* ---------------- texto y PDF ---------------- */
