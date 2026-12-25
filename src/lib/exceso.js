@@ -60,11 +60,13 @@ const datos = e => ({ id: e.id, name: BY_ID[e.id].name, km: kmDe(e) });
 const visitasDe = d => entriesOf(d).filter(e => CATS_PISO.includes(BY_ID[e.id].cat)).length;
 const pierdeElPiso = d => visitasDe(d) - 1 < PISO_VISITAS;
 const noEmpeora = (antes, ahora) => ahora.n <= antes.n && ahora.over <= antes.over && ahora.late <= antes.late && ahora.tarde <= antes.tarde;
-// El viaje tal como está, para volver atrás sin perder cuál es cada visita (made las guarda por referencia)
-const foto = () => ({ lista: S.assign.slice(), copias: S.assign.map(e => [e, { ...e }]) });
+// El viaje tal como está, para volver atrás sin perder cuál es cada visita (made las guarda por referencia) ni cuál es la lista: se restaura
+// la misma lista, no una copia, por si quien llama la tiene a mano (por ejemplo, como «lo creado en esta corrida»).
+const foto = () => ({ arr: S.assign, lista: S.assign.slice(), copias: S.assign.map(e => [e, { ...e }]) });
 function volver(f) {
   for (const [e, c] of f.copias) { for (const k of Object.keys(e)) if (!(k in c)) delete e[k]; Object.assign(e, c); }
-  S.assign = f.lista.slice();
+  f.arr.splice(0, f.arr.length, ...f.lista);
+  S.assign = f.arr;
 }
 const norm = o => ({
   made: new Set(o.made || []), must: new Set(o.must || []), spare: o.spare || {}, capOf: o.capOf || {}, slack: o.slack !== false,

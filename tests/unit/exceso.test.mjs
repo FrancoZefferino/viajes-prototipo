@@ -306,6 +306,18 @@ await safe('B14 al aplicar', () => {
   } else t(false, 'B14: (preparación) dos paseos, dos pasos', r3 && r3.fix);
 });
 
+await safe('B15 la lista del viaje', () => {
+  if (X.falta) return;
+  // quien llama puede pasar como «lo creado en esta corrida» la misma lista del viaje (S.assign): mirar no la altera y el ajuste se aplica igual
+  armar(ROMA, 1, { 1: [...V5, 'w-r-centro'], 2: ['r-sanpedro', 'r-altare', 'wd-Q34925', 'r-aranci', 'r-foro', 'w-r-trastevere'] });
+  const lista = S.assign, o = opts({ made: S.assign, days: [1, 2] }), antes = foto(), n = lista.length;
+  const rs = X.walkFixes([1, 2], o);
+  t(S.assign === lista && lista.length === n && foto() === antes, 'B15: mirar deja la misma lista del viaje, con lo mismo (no una copia)', [S.assign === lista, lista.length, n]);
+  t(rs.length === 2 && rs.every(r => r.fix.ok && tipos(r.fix) === 'drop'), '(preparación) dos días, y a los dos hay que sacarles el paseo', rs.map(r => r.fix));
+  const aps = rs.map(r => X.applyWalkFix(r.d, r.fix.steps, o));
+  t(aps.every(a => a.ok) && X.walkOver(1) === null && X.walkOver(2) === null && S.assign.length === n - 2, 'B15: y después los dos ajustes se aplican', aps);
+});
+
 // =====================================================================================================================
 // N · la nota del tramo
 // =====================================================================================================================
