@@ -38,7 +38,8 @@ import { buildIcs, saveIcs } from './lib/ics.js';
 import { B_CATS, B_STATUS, B_CURS, DISPLAY, SYM as CUR_SYM, NOTICE, catOf, isoOfSym, getDisplayCur, setDisplayCur, getRates, refreshRates, convert, lines as budgetLines, summarize, fmtMoney, fmtExact, fxNow, refOfK, expenseDay, upgradeBudget, unknownPrices, placesNeedingTicket, ticketCur } from './lib/budget.js';
 import { fmtLocal, tokenOf, TOKENS } from './data/monedas.js';
 import { buildPdf } from './lib/pdf.js';
-import { desgloseDia, totalDia, fmtTotal, fmtRenglon, resumenViaje } from './lib/caminata.js';
+import { desgloseDia, totalDia, fmtTotal, fmtRenglon, resumenViaje, visto, porTopeDeTramo } from './lib/caminata.js';
+import { walkFixes, applyWalkFix } from './lib/exceso.js';
 import { HASH, cleanTripCore, publicCore, MAX_BACKUP, decodeLink, modelToText, modelToBlocks, fileSafe, parseBackup, missingParts, makeLink, shareStops } from './lib/share.js';
 import { MAX_ZIP } from './lib/zip.js';
 import { initOffline, offlineSupported, offlineInfo, refreshOffline, resetOffline, clearViewed, onNetChange, mb } from './lib/offline.js';
@@ -1603,6 +1604,7 @@ function legRow(l, fromHotel, back, tour) {
   if (!walk && l.mode !== 'train') { if (l.walkMin) notes.push(`a pie serían ${fmtDur(l.walkMin)}`); if (!l.boat) notes.push('estimado'); }
   if (walk && l.transitMin != null && (l.forced || (l.min >= 20 && l.min - l.transitMin >= 8)) && l.transitMin < l.min) notes.push(`en transporte público serían ~${fmtDur(l.transitMin)}`);
   if (l.capped) notes.push('según tu límite de distancia a pie'); else if (l.forced) notes.push('selección manual');
+  else if (porTopeDeTramo(l)) notes.push('según tu preferencia de caminata');   // v58.53: va en transporte por el máximo a pie por tramo, aunque a pie se llegue igual o antes
   const sw = l.mode === 'train' || l.boat ? '' : `<button class="link sm" onclick="App.legPref('${l.key}','${walk ? 'transit' : 'walk'}')">${walk ? 'Usar transporte público' : 'Ir a pie'}</button>`
     + (l.forced ? ` <button class="link sm" onclick="App.legPref('${l.key}',null)">Traslado recomendado</button>` : '');
   return `<div class="legline mv ${walk ? 'walk' : 'transit'}">${lead}<span class="mvchip">${chip}</span>${notes.length ? `<span class="mvnote">${notes.join(' · ')}</span>` : ''}${sw}</div>`;
@@ -3385,12 +3387,16 @@ function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pa
   const head = `${n} visita${n === 1 ? '' : 's'} en ${what}.${kept.some(a => a.day < OUT_DAY) ? ' Se mantuvieron las visitas existentes.' : ''}`;
   const avisos = [...new Set(notes), ...(freeTxt ? [freeTxt.trim()] : []), ...(overTxt ? [overTxt.trim()] : [])];
   const msg = `Itinerario listo: ${head}`;
-  // ¿algo de lo nuevo queda al lado de un día que armaste vos? se propone pasarlo
-  const mv = keptDayMoves(chosen);
+  // v58.53 · Caminatas 3: el orden de lo que sigue es «Itinerario listo» (si hay avisos) → los días que superan la preferencia de caminata
+  // (walkAsk) → ¿reprogramar para un día ya planificado? → ¿algún día quedó cortito? Lo de reprogramar se calcula después de la ventana de
+  // caminata, porque el ajuste puede haber pasado un paseo de día.
+  let dicho = avisos.length > 0;   // ¿ya se le dijo «Itinerario listo»? (en la ventana de avisos o en la de caminata; si no, va en el cartel)
   const early = () => askEarly(earlyDays(chosen, pace));   // al final: ¿algún día quedó cortito?
-  const moved = () => `${mv.map(m => BY_ID[m.id].name).join(', ')} pasó al ${[...new Set(mv.map(m => dlab(m.to)))].join(' y ')}.`;
   const followUps = () => {
-    if (!mv.length) { early(); return; }
+    // ¿algo de lo nuevo queda al lado de un día que armaste vos? se propone pasarlo
+    const mv = keptDayMoves(chosen);
+    const moved = () => `${mv.map(m => BY_ID[m.id].name).join(', ')} pasó al ${[...new Set(mv.map(m => dlab(m.to)))].join(' y ')}.`;
+    if (!mv.length) { if (!dicho) toast(msg, 4500); early(); return; }
     const nm = id => esc(BY_ID[id].name);
     openDialog({ icon: ic('map-pin', 22), title: mv.length === 1 ? `¿Reprogramar para el ${dlab(mv[0].to)}?` : '¿Reprogramar visitas a días ya planificados?',
       text: mv.length === 1
@@ -3400,18 +3406,98 @@ function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pa
       onYes: () => {
         for (const m of mv) { const a = S.assign.find(x => x.id === m.id && x.day === m.from); if (a) { a.day = m.to; delete a.after; } }
         fixClosed(); save(); refresh();
-        toast(avisos.length ? moved() : `${msg} ${moved()}`, avisos.length ? 4500 : 5000);   // con avisos, ya los leyó en la ventana: acá solo lo que se movió
+        toast(dicho ? moved() : `${msg} ${moved()}`, dicho ? 4500 : 5000);   // si ya leyó «Itinerario listo» en una ventana, acá solo lo que se movió
         early();
       },
-      onNo: () => { if (!avisos.length) toast(msg, 4500); early(); } });
+      onNo: () => { if (!dicho) toast(msg, 4500); early(); } });
   };
+  const walk = () => walkAsk(chosen, { days: chosen, made: fresh, must, spare, capOf, slack, pace, afterOf: k => afterOf(k) || null },
+    salio => { if (salio) dicho = true; followUps(); }, dicho ? '' : msg);
   if (avisos.length) {
-    openDialog({ title: 'Itinerario listo', cls: 'aviso', close: true, yes: 'Entendido', onYes: followUps, onDismiss: followUps,
+    openDialog({ title: 'Itinerario listo', cls: 'aviso', close: true, yes: 'Entendido', onYes: walk, onDismiss: walk,
       text: `<p class="dlgsum">${esc(head)}</p>${avisos.map(a => `<p class="dlgnote">${esc(a)}</p>`).join('')}` });
     return;
   }
-  if (!mv.length) { toast(msg, 4500); early(); return; }
-  followUps();
+  walk();
+}
+
+// =====================================================================
+// v58.53 · Caminatas 3: AVISO DE EXCESO AL GENERAR (definido con Franco el 23 y el 25/12/2026)
+// Al terminar el armado automático, los días que superan el máximo de caminata más 10 % se listan en una ventana y el viajero elige, día
+// por día, dejarlos así o ajustarlos. Qué días se pasan, qué haría el ajuste y el ajuste mismo están en lib/exceso.js (toca solo paseos a
+// pie). Cada día arranca en «Dejar así»: cerrar la ventana sin elegir no cambia nada. No se guarda ninguna respuesta ni marca: la ventana
+// sale solo acá, al terminar una corrida del asistente.
+// =====================================================================
+let EXC = null;   // la ventana abierta: { rows, pick: { jornada: 'keep' | 'fix' }, o, next, sum }
+const excDia = d => `${dlab(d)}${isMulti() ? ` (${cityName(jCity(d))})` : ''} · ${fmtDay(tripDate(d))}`;
+const excPaso = p => p.kind === 'swap' ? `cambio el paseo «${esc(p.out.name)}» por «${esc(p.in.name)}» (${fmtRenglon(p.in.km)})`
+  : p.kind === 'move' ? `paso el paseo «${esc(p.name)}» al ${dlab(p.to)}` : `saco el paseo «${esc(p.name)}»`;
+const excPlan = f => f.steps.length === 1 ? `Si ajusto: ${excPaso(f.steps[0])} y el día queda en ${fmtTotal(f.total)}.`
+  : `Si ajusto: ${f.steps.map(excPaso).join('; ')}. El día queda en ${fmtTotal(f.total)}.`;
+function excNo(r) {   // por qué ese día no tiene ajuste
+  const n = r.fix.paseo ? esc(r.fix.paseo.name) : '';
+  switch (r.fix.why) {
+    case 'sin-paseo': return 'No hay un paseo a pie para ajustar: el total viene de las visitas' + (r.over.fijadosKm > 0.005 ? ' y de tramos que fijaste a pie.' : visto(r.over.trasladosKm) > 0 ? ' y de los traslados a pie.' : '.');
+    case 'imprescindible': return `No lo ajusto: «${n}» es imprescindible para vos.`;
+    case 'propio': return `No lo ajusto: «${n}» es una caminata tuya.`;
+    case 'fijado': return `No lo ajusto: «${n}» tiene hora fijada o entrada.`;
+    case 'ya-estaba': return `No lo ajusto: «${n}» ya estaba en el día antes de armar.`;
+    case 'pausa': return `No lo ajusto: «${n}» tiene una pausa tuya y no hay otro día donde entre.`;
+    case 'piso': return 'No lo ajusto: sin el paseo, el día quedaría con menos de 3 visitas.';
+    default: return 'No encontré cómo dejarlo dentro de tu máximo.';
+  }
+}
+function excWhy(o) {   // de dónde sale el total del día: los mismos tres renglones del «A pie» del día
+  const out = o.paseos.map(w => `Paseo «${esc(w.name)}»: ${fmtRenglon(w.km)}`);
+  if (o.nVisitas) out.push(`${o.nVisitas} visita${o.nVisitas === 1 ? '' : 's'}: ${fmtRenglon(o.visitasKm)} (${o.nVisitas === 1 ? '' : '200 m cada una, '}estimado)`);
+  if (visto(o.trasladosKm) > 0) out.push(`${Math.abs(o.fijadosKm - o.trasladosKm) < 0.005 ? 'Tramos a pie fijados' : 'Traslados a pie'}: ${fmtRenglon(o.trasladosKm)}`);
+  return out.join(' · ');
+}
+function excHtml() {
+  const { rows, pick, sum } = EXC, con = rows.filter(r => r.fix.ok).length;
+  const fila = r => {
+    const d = r.d, boton = (v, txt) => `<button type="button" class="btn sm${pick[d] === v ? '' : ' line'}" data-v="${v}" aria-pressed="${pick[d] === v}" onclick="App.excPick(${d},'${v}')">${txt}</button>`;
+    return `<section class="excrow" data-d="${d}" data-pick="${r.fix.ok ? pick[d] : ''}"><h4>${esc(excDia(d))}</h4>
+      <p class="excnum">Tu máximo: <b>${String(r.over.max).replace('.', ',')} km</b> · Previsto: <b>${fmtTotal(r.over.total)}</b> · De más: <b>${km(r.over.over)}</b></p>
+      <p class="excwhy">${excWhy(r.over)}</p>
+      <p class="excfix${r.fix.ok ? '' : ' no'}">${r.fix.ok ? excPlan(r.fix) : excNo(r)}</p>
+      ${r.fix.ok ? `<div class="excbtns" role="group" aria-label="Qué hacer con el ${dlab(d)}">${boton('keep', 'Dejar así')}${boton('fix', 'Ajustar')}</div>` : ''}</section>`;
+  };
+  const sub = !con ? (rows.length === 1 ? 'No tengo un ajuste para proponerte: el día queda como está.' : 'No tengo ajustes para proponerte: los días quedan como están.')
+    : rows.length === 1 ? 'Elegí qué hacer. Si no tocás nada, queda como está.' : 'Elegí qué hacer con cada día. Si no tocás nada, quedan como están.';
+  return `${sum ? `<p class="dlgsum excsum">${esc(sum)}</p>` : ''}<p class="excsub">${sub}</p><div class="excrows">${rows.map(fila).join('')}</div>${con > 1 ? '<button type="button" class="link" id="excall" onclick="App.excAll()">Ajustar todos</button>' : ''}`;
+}
+// days: los días que se armaron · o: lo mismo que recibe repairDays · next(salió): lo que sigue · sum: «Itinerario listo: …» si todavía no se dijo
+function walkAsk(days, o, next, sum = '') {
+  const rows = walkFixes(days, o);
+  if (!rows.length) { next(false); return rows; }
+  EXC = { rows, pick: Object.fromEntries(rows.map(r => [r.d, 'keep'])), o, next, sum };
+  const fechas = new Set(rows.map(r => jour(r.d).date)).size;   // el día que se cambia de ciudad son dos jornadas y un solo día
+  const cerrar = () => { const sigue = EXC.next; EXC = null; sigue(true); };
+  openDialog({ icon: ic('footprints', 22), cls: 'exceso', close: true, yes: 'Listo', text: excHtml(), onYes: excDone, onDismiss: cerrar,
+    title: fechas === 1 ? `El ${dlab(rows[0].d)} supera tu preferencia de caminata` : `${fechas} días superan tu preferencia de caminata` });
+  return rows;
+}
+function excPick(d, v) {
+  if (!EXC || !EXC.rows.some(r => r.d === d && r.fix.ok)) return;
+  EXC.pick[d] = v === 'fix' ? 'fix' : 'keep';
+  const row = document.querySelector(`#dlg .excrow[data-d="${d}"]`); if (!row) return;
+  row.dataset.pick = EXC.pick[d];
+  row.querySelectorAll('.excbtns button').forEach(b => { const on = b.dataset.v === EXC.pick[d]; b.setAttribute('aria-pressed', on); b.classList.toggle('line', !on); });
+}
+function excDone() {
+  const { rows, pick, o, next } = EXC; EXC = null;
+  const dicho = []; let hubo = false;
+  for (const r of rows) {   // en orden de día: lo que se hace es, tal cual, lo que la ventana mostró
+    if (!r.fix.ok || pick[r.d] !== 'fix') continue;
+    if (!applyWalkFix(r.d, r.fix.steps, o).ok) { dicho.push(`No pude ajustar el ${dlab(r.d)}: quedó como estaba.`); continue; }
+    hubo = true;
+    for (const p of r.fix.steps) dicho.push(p.kind === 'swap' ? `Cambié el paseo «${p.out.name}» por «${p.in.name}» el ${dlab(r.d)}.`
+      : p.kind === 'move' ? `Pasé el paseo «${p.name}» del ${dlab(r.d)} al ${dlab(p.to)}.` : `Saqué el paseo «${p.name}» del ${dlab(r.d)}.`);
+  }
+  if (hubo) { save(); refresh({ fit: true }); }
+  if (dicho.length) toast(dicho.join(' '), Math.min(12000, 3500 + 1500 * dicho.length));
+  next(true);
 }
 // Lugares que el automático puso en un día pero que quedan al lado de un día que no se armó (lo armaste vos):
 // se sugiere pasarlos si el recorrido total se acorta bastante y a ese día le queda tiempo
@@ -4596,6 +4682,13 @@ window.App = {
   offReset() { openDialog({ icon: ic('refresh-cw', 26), danger: true, title: '¿Restablecer lo guardado?', text: 'Se borra todo lo guardado para usar sin conexión y se vuelve a preparar la próxima vez que abras la app con internet. Tus viajes no se tocan.', yes: 'Restablecer', no: 'Cancelar', onYes: async () => { await resetOffline(); const ok = await clearRoutes(); toast(ok ? 'Listo. Se vuelve a preparar al abrir la app con conexión.' : 'Restablecí lo demás, pero no pude borrar los trazados guardados. Probá de nuevo.', 4200); drawOffline(); appCardLoad(); } }); },
   get _plans() { return PLANS; },
   get _wz() { return WZ_LAST; },   // para revisar los recorridos calculados (pruebas)
+  // v58.53 · Caminatas 3: la ventana de los días que superan la preferencia de caminata
+  excPick, excAll() { if (EXC) EXC.rows.filter(r => r.fix.ok).forEach(r => excPick(r.d, 'fix')); },
+  // (pruebas) las filas de esa ventana para los días dados, como al terminar el armado: cuentan como «creadas en esta corrida» las entradas con `auto`
+  _exceso(days, abrir = true, { must = [], spare = [], next = null, sum = '' } = {}) {
+    const o = { days, made: S.assign.filter(a => a.auto), must: new Set(must), spare: { paseo: spare.map(id => ({ id })) }, capOf: {}, slack: true, pace: prof().pace, afterOf: () => null };
+    return abrir ? walkAsk(days, o, next || (() => {}), sum) : walkFixes(days, o);
+  },
   _drawnLines() { return drawnLines(); },
   _walkLine(id) { return walkLine(id); },   // v58.21: la línea que dibuja el mapa para un paseo o un tramo (pruebas y hoja de paseos)
   // preferencias, ajustes y ciudad
