@@ -505,4 +505,78 @@ await safe('F3', async () => {
   t(mismo(visita('louvre').pause, { m: 45 }), 'F3: una entrada para el mismo día deja la pausa donde estaba', visita('louvre'));
 });
 
+// =====================================================================================================================
+// G · los textos del aviso y lo que se pierde por varias pausas juntas
+// =====================================================================================================================
+const EST = await import('../../src/lib/estado.js');
+await safe('G1', () => {
+  const hay = ['lostShort', 'lostLong', 'jointLost'].filter(k => typeof PD[k] !== 'function');
+  t(!hay.length, 'G: existen lostShort, lostLong y jointLost', hay);
+  if (hay.length) return;
+  armar(PARIS, ['louvre']);
+  // un lugar de París por cada estado del horario: lo estimado no se presenta como confirmado (regla de datos del proyecto)
+  const de = estado => Object.values(BY_ID).find(it => it.city === 'paris' && !it.parent && it.close && EST.hoursState(it) === estado);
+  const marca = { confirmado: '', estimado: ' (estimado)', sinDato: ' (sin confirmar)', manual: ' (aprox.)' };
+  for (const [estado, m] of Object.entries(marca)) {
+    const it = de(estado);
+    t(!!it, `G1: hay un lugar de París con horario «${estado}»`);
+    if (!it) continue;
+    const l = { key: it.id + '|late', rootId: it.id, kind: 'late', step: { it, id: it.id, start: 18 * 60 + 30, end: 19 * 60 + 45 } };
+    t(PD.lostLong(l, 240) === `Con una pausa de 4 h, la visita a «${it.name}» sería de 18:30 a 19:45 y cierra a las ${it.close}${m}.`,
+      `G1: el aviso dice a qué hora cierra y, si el horario es «${estado}», lo marca${m ? ' con «' + m.trim() + '»' : ' sin agregado'}`, PD.lostLong(l, 240));
+  }
+  const A = BY_ID.garnier, B = BY_ID.orsay, C = BY_ID.louvre;
+  const late = it => ({ key: it.id + '|late', rootId: it.id, kind: 'late', step: { it, id: it.id, start: 600, end: 660 } });
+  const tarde = it => ({ key: it.id + '|tarde', rootId: it.id, kind: 'tarde', step: { it, id: it.id, fixed: 11 * 60, arrive: 11 * 60 + 20, late: true } });
+  t(PD.lostLong(tarde(A), 45) === `Con una pausa de 45 min no llegás a «${A.name}» a las 11:00: llegarías a las 11:20.`, 'G1: a una hora fija, el aviso dice la hora y a qué hora se llegaría', PD.lostLong(tarde(A), 45));
+  // un tramo de un paseo: el nombre y el cierre son los del paseo, que es lo que está en el itinerario
+  const tramo = Object.values(BY_ID).find(it => it.parent && BY_ID[it.parent]);
+  if (tramo) { const raiz = BY_ID[tramo.parent], l = { key: raiz.id + '|tarde', rootId: raiz.id, kind: 'tarde', step: { it: tramo, id: tramo.id, fixed: 600, arrive: 615, late: true } };
+    t(PD.lostLong(l, 15).includes(`«${raiz.name}»`), 'G1: de un paseo en tramos se nombra el paseo, no el tramo', PD.lostLong(l, 15)); }
+  // el aviso corto (la fila del día)
+  t(PD.lostShort([late(A)]) === `Con esta pausa no entra «${A.name}».`, 'G1: corto, un lugar que ya cerró', PD.lostShort([late(A)]));
+  t(PD.lostShort([late(A), late(B)]) === `Con esta pausa no entran «${A.name}» y «${B.name}».`, 'G1: corto, dos lugares', PD.lostShort([late(A), late(B)]));
+  t(PD.lostShort([late(A), late(B), late(C)]) === `Con esta pausa no entran «${A.name}», «${B.name}» y «${C.name}».`, 'G1: corto, tres lugares', PD.lostShort([late(A), late(B), late(C)]));
+  t(PD.lostShort([tarde(A)]) === `Con esta pausa no llegás a tiempo a «${A.name}».`, 'G1: corto, una hora fija', PD.lostShort([tarde(A)]));
+  t(PD.lostShort([tarde(A), late(B)]) === `Con esta pausa no entran en su horario «${A.name}» y «${B.name}».`, 'G1: corto, una hora fija y un cierre', PD.lostShort([tarde(A), late(B)]));
+  // el mismo aviso cuando es por varias pausas juntas (lo dice el día, no una fila)
+  t(PD.lostShort([late(A)], true) === `Con las pausas de este día no entra «${A.name}».`, 'G1: corto, por varias pausas juntas', PD.lostShort([late(A)], true));
+  t(PD.lostShort([tarde(A), tarde(B)], true) === `Con las pausas de este día no llegás a tiempo a «${A.name}» y «${B.name}».`, 'G1: corto, varias pausas y horas fijas', PD.lostShort([tarde(A), tarde(B)], true));
+});
+
+await safe('G2', () => {
+  if (typeof PD.jointLost !== 'function') return;
+  // El Louvre a las 09:30, el Palacio Real y la Ópera (cierra a las 17:00). Con 4 horas de pausa después del Palacio Real la Ópera no entra;
+  // con 4 horas después del Louvre, tampoco. Con las dos, ninguna la «explica» sola: sacando una, la otra la sigue haciendo perder.
+  const ids = ['louvre', 'wd-Q329948', 'garnier'];
+  const base = () => { armar(PARIS, ids); visita('louvre').time = '09:30'; };
+  const claves = l => l.map(x => x.key).sort();
+  base();
+  t(PD.lostOf(dia(ids).sim).length === 0 && mismo(PD.jointLost(DIA, PD.dayPauses(DIA)), []), 'G2: sin pausas no se pierde nada', claves(PD.lostOf(dia(ids).sim)));
+  base(); visita('wd-Q329948').pause = { m: 240 };
+  let rows = PD.dayPauses(DIA);
+  t(rows.length === 1 && rows[0].lost.some(l => l.rootId === 'garnier'), 'G2: con una sola pausa, lo que se pierde lo dice su fila', rows.map(x => [x.id, claves(x.lost)]));
+  t(mismo(PD.jointLost(DIA, rows), []), 'G2: … y el día no agrega nada', claves(PD.jointLost(DIA, rows)));
+  base(); visita('louvre').pause = { m: 240 }; visita('wd-Q329948').pause = { m: 240, n: 'Almuerzo' };
+  const antes = foto();
+  rows = PD.dayPauses(DIA);
+  const hoy = PD.lostOf(dia(ids).sim), dichas = new Set(rows.flatMap(x => x.lost.map(l => l.key)));
+  t(hoy.some(l => l.rootId === 'garnier') && !dichas.has('garnier|late'), 'G2: con dos pausas de 4 horas la Ópera se pierde y ninguna fila lo dice (cada una, sola, ya la hace perder)', [claves(hoy), [...dichas]]);
+  const j = PD.jointLost(DIA, rows);
+  t(j.some(l => l.rootId === 'garnier' && l.kind === 'late' && l.step), 'G2: el día lo dice: la Ópera se pierde por las pausas en conjunto', claves(j));
+  t(j.every(l => !dichas.has(l.key)), 'G2: lo que ya dice una fila no se repite', [claves(j), [...dichas]]);
+  t(foto() === antes, 'G2: mirar eso no cambia el viaje');
+  // lo que ya se perdía sin ninguna pausa no es culpa de las pausas
+  base(); visita('garnier').time = '17:30'; visita('louvre').pause = { m: 240 }; visita('wd-Q329948').pause = { m: 240 };
+  S.assign.find(a => a.id === 'louvre').time = '09:30';
+  const sinPausas = (() => { const v = S.assign.map(a => a.pause); S.assign.forEach(a => { delete a.pause; }); const r = claves(PD.lostOf(dia(ids).sim)); S.assign.forEach((a, i) => { if (v[i]) a.pause = v[i]; }); return r; })();
+  rows = PD.dayPauses(DIA);
+  t(PD.jointLost(DIA, rows).every(l => !sinPausas.includes(l.key)), 'G2: lo que se pierde igual sin ninguna pausa no se le achaca a las pausas', [sinPausas, claves(PD.jointLost(DIA, rows))]);
+  // acortando una, la otra pasa a explicarlo sola: su fila lo dice y el día ya no
+  base(); visita('louvre').pause = { m: 15 }; visita('wd-Q329948').pause = { m: 240 };
+  rows = PD.dayPauses(DIA);
+  const fila = rows.find(x => x.id === 'wd-Q329948');
+  t(fila && fila.lost.some(l => l.rootId === 'garnier') && !PD.jointLost(DIA, rows).some(l => l.rootId === 'garnier'), 'G2: si una sola pausa lo explica, lo dice su fila y no el día', [rows.map(x => [x.id, claves(x.lost)]), claves(PD.jointLost(DIA, rows))]);
+});
+
 done();

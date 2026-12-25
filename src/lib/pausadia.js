@@ -6,6 +6,8 @@
 //   lostOf(sim)                 → qué visitas se pierden en un día ya calculado: terminan después del cierre o se llega tarde a una hora fija
 //   pauseTrial(d, id, m, outs)  → qué se perdería con una pausa de m minutos después de ese lugar, y cuánto puede durar sin perder nada
 //   dayPauses(d, ev)            → las pausas del día, con sus horas y lo que hoy hacen perder
+//   jointLost(d, filas, ev)     → lo que se pierde por varias pausas juntas y ninguna explica sola
+//   lostShort / lostLong        → los textos del aviso (el horario de un lugar que no está confirmado se marca como tal)
 //   groupPause(d, id)           → la pausa de un lugar en un día (si el lugar quedó repetido, la que usa el armado)
 //   takePauses / givePauses / settlePauses → al «Replanificar», la pausa sigue a su lugar
 // «Perder» es lo que pidió Franco (25/12/2026): que avise si por la pausa una visita ya no entra en su horario. Lo que la pausa le hace al final
@@ -16,6 +18,8 @@ import { BY_ID } from '../data/index.js';
 import { evalDay, problemsOf } from './dayfit.js';
 import { journeys } from './trip.js';
 import { cleanPause, PAUSE_STEP, PAUSE_MIN } from './pausas.js';
+import { hoursSuffix } from './estado.js';
+import { fmt, fmtDur } from './utils.js';
 
 const rootIdOf = s => s.it.parent || s.id;   // un tramo de un paseo apunta a su paseo, que es lo que está en el itinerario
 
@@ -89,6 +93,41 @@ export function dayPauses(d, ev = evalNow(d)) {
     out.push({ id: a.id, ...p, m: s.pause, active: true, i, from: s.end, to: s.end + s.pause, lost: r ? r.lost : [], best: r ? r.best : s.pause });
   }
   return out.sort((x, y) => (x.i < 0) - (y.i < 0) || x.i - y.i);
+}
+
+// Lo que se pierde por las pausas del día EN CONJUNTO y ninguna fila dice. Cada pausa muestra lo que se pierde POR ella (lo que entraría sacándola);
+// con dos pausas largas que, cada una por su lado, ya hacen perder la misma visita, ninguna la «explica» sola y el aviso no saldría en ningún lado.
+// filas: lo que devolvió dayPauses(d, ev). Devuelve renglones como los de lostOf: lo que hoy se pierde, no está en ninguna fila y sin pausas entraría.
+export function jointLost(d, filas, ev = evalNow(d)) {
+  if (filas.filter(x => x.active).length < 2) return [];   // con una sola pausa, lo que se pierde por ella ya está en su fila
+  const dichas = new Set(filas.flatMap(x => x.lost.map(l => l.key)));
+  const falta = lostOf(ev.sim).filter(l => !dichas.has(l.key));
+  if (!falta.length) return [];
+  const es = S.assign.filter(a => a.day === d && a.pause !== undefined), viejas = es.map(e => e.pause);
+  try {   // sin ninguna pausa (se apagan sin sacar la marca, para no cambiarle el orden a los datos de la visita)
+    es.forEach(e => { e.pause = undefined; });
+    const sin = new Set(lostOf(evalNow(d).sim).map(x => x.key));
+    return falta.filter(l => !sin.has(l.key));
+  } finally { es.forEach((e, i) => { e.pause = viejas[i]; }); }
+}
+
+/* ---------------- los textos del aviso ---------------- */
+const lista = a => (a.length < 2 ? a[0] || '' : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1]);
+const lugarDe = l => BY_ID[l.rootId] || l.step.it;   // de un paseo en tramos se nombra el paseo, que es lo que está en el itinerario
+// El aviso corto: qué no entra por esta pausa (la fila del día) o por las pausas del día en conjunto (varias = true)
+export function lostShort(lost, varias = false) {
+  const con = varias ? 'Con las pausas de este día' : 'Con esta pausa', n = lista(lost.map(l => `«${lugarDe(l).name}»`));
+  if (lost.every(l => l.kind === 'tarde')) return `${con} no llegás a tiempo a ${n}.`;
+  if (lost.every(l => l.kind === 'late')) return `${con} no ${lost.length === 1 ? 'entra' : 'entran'} ${n}.`;
+  return `${con} no entran en su horario ${n}.`;
+}
+// El aviso con las horas (la ventana), un renglón por visita que se pierde con una pausa de m minutos. Regla de datos del proyecto: lo estimado no
+// se presenta como confirmado, así que la hora de cierre lleva la misma marca que en la ficha del lugar («(estimado)», «(sin confirmar)», «(aprox.)»).
+export function lostLong(l, m) {
+  const s = l.step, it = lugarDe(l);
+  if (l.kind === 'tarde') return `Con una pausa de ${fmtDur(m)} no llegás a «${it.name}» a las ${fmt(s.fixed)}: llegarías a las ${fmt(s.arrive)}.`;
+  const hs = hoursSuffix(it);
+  return `Con una pausa de ${fmtDur(m)}, la visita a «${it.name}» sería de ${fmt(s.start)} a ${fmt(s.end)} y cierra a las ${it.close}${hs ? ' ' + hs : ''}.`;
 }
 
 // La pausa de un lugar en un día. Un lugar puede haber quedado dos veces el mismo día (solo con una copia o un enlace viejos): vale la de la

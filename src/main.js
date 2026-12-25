@@ -16,8 +16,10 @@ import { S, UI, save, tx, begin, commit, storedTrips, isUnsaved, onSaveState, re
 import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, SCALE, level, defaultPrefs, PRIO_TXT, PRIO_HINT, PACE_TXT, PACE_ICON, profileFor, perDayFrom, perDayOther, walkHint, fitnessText } from './lib/prefs.js';
 import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN, WALK_SPEED } from './lib/optimizer.js';
 import { evalAll, problemsOf, problemText, moveTargets, fitsOn, repairDays, dupIds, dedupeDay } from './lib/dayfit.js';
-import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, cutFromTexts, calendarRef, canGoBack, cityHasStops, onlyTripOn } from './lib/trip.js';
+import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, calendarRef, canGoBack, cityHasStops, onlyTripOn } from './lib/trip.js';
 import { autoPlanSteps } from './lib/autoplan.js';
+import { cleanPause, pauseOptions, pauseLabel, pauseMin, keepPause, PAUSE_NAME_MAX } from './lib/pausas.js';
+import { dayGaps, pauseTrial, dayPauses, jointLost, lostShort, lostLong, groupPause, takePauses, givePauses, settlePauses } from './lib/pausadia.js';
 import { paseosFueraDelArmado } from './lib/traza.js';
 import { ceil15, START_MIN, START_DEFAULT, UNTIL_DEFAULT, FROM_MAX } from './lib/wizhours.js';
 import { defaultHours, cleanHours, dayHours, dayDefault, slotError, hoursToSave, forgetLimit, forgetStart, capPerPerson, capTotal, rescaleCap } from './lib/wizmodel.js';
@@ -1135,17 +1137,23 @@ function shareModel(withHotel) {
   const m = { title: tripTitle(), sub: `${longDate(a)}${b !== a ? ' al ' + longDate(b) : ''} · ${joinNames(cities)} · ${nDates} día${nDates === 1 ? '' : 's'}`, days: [] };
   PLANS.forEach(p => {
     const j = jour(p.d), stops = [];
-    p.sim.steps.forEach(s => {
-      if (isCont(s.it)) { const last = stops[stops.length - 1]; if (last) { last.toM = Math.round(s.end); last.to = fmt(s.end); } return; }
-      const root = rootOf(s.it), tk = S.tickets.find(t => t.placeId === s.id && dIdx(t.date, t.placeId) === p.d);
-      stops.push({ id: root.id, name: root.name, fromM: Math.round(s.start), toM: Math.round(s.end), from: fmt(s.start), to: fmt(s.end), outside: !!s.outside, ticket: tk ? tk.time : null });
+    const pzAt = new Map(dayPauses(p.d, p).filter(x => x.active).map(x => [x.i, x]));   // v58.52: la pausa de después de cada lugar (por el paso tras el que va)
+    p.sim.steps.forEach((s, i) => {
+      if (isCont(s.it)) { const last = stops[stops.length - 1]; if (last) { last.toM = Math.round(s.end); last.to = fmt(s.end); } }
+      else {
+        const root = rootOf(s.it), tk = S.tickets.find(t => t.placeId === s.id && dIdx(t.date, t.placeId) === p.d);
+        stops.push({ id: root.id, name: root.name, fromM: Math.round(s.start), toM: Math.round(s.end), from: fmt(s.start), to: fmt(s.end), outside: !!s.outside, ticket: tk ? tk.time : null });
+      }
+      const x = pzAt.get(i), last = stops[stops.length - 1];
+      if (x && last) last.pause = { m: x.m, ...(x.n ? { n: x.n } : {}), from: fmt(x.from), to: fmt(x.to), label: pauseLabel(x) };   // m y n viajan en el enlace; from, to y label van al texto y al PDF
     });
+    const cut = stops.length ? cutOf(p.d) : null;   // la pausa por horario de antes, si parte el recorrido de ese día
     const tr = activeTransfers().filter(x => x.dep === j.date && x.p.from.id === j.legId).map(x => {
       const same = x.arr === x.dep;
       return `Traslado a ${cityName(x.p.to.city)}: ${lineOf(x)}${same ? '' : ' (llegás el ' + fmtDay(new Date(x.arr + 'T12:00:00')) + ')'}`;
     });
     const hotel = withHotel ? hotelOf(p.d) : null;
-    m.days.push({ label: dlab(p.d), date: j.date, cityId: j.city, city: cityName(j.city), dateTxt: dayTitle(p.d), hotel: hotel ? hotel.label : null, free: !stops.length, stops, transfers: tr });
+    m.days.push({ label: dlab(p.d), date: j.date, cityId: j.city, city: cityName(j.city), dateTxt: dayTitle(p.d), hotel: hotel ? hotel.label : null, free: !stops.length, cut: cut && p.sim.cutAt > 0 ? `Pausa de ${fmt(cut.a)} a ${fmt(cut.b)}` : null, stops, transfers: tr });
   });
   return m;
 }
@@ -1253,12 +1261,12 @@ function renderShared() {
     const d = shown.find(x => x.date === j.date && x.city === j.city), st = d ? d.stops : [];
     return `<div class="shday"><div class="shdh"><span class="swatch" style="background:${dayColor(j.k)}"></span><b>Día ${j.num}</b><span>${esc(cityName(j.city))} · ${esc(fmtDay(new Date(j.date + 'T12:00:00')))}</span></div>
       ${d && d.hotel ? `<div class="shfree">${ic('bed-double', 14)} ${esc(d.hotel)}</div>` : ''}
-      ${st.length ? st.map(s => `<div class="shstop"><span class="shtm">${s.fromM == null ? '' : fmt(s.fromM)}${s.toM != null && s.fromM != null && s.toM > s.fromM ? '–' + fmt(s.toM) : ''}</span><span class="shnm">${esc(s.name)}${s.outside ? ' <small>(por fuera)</small>' : ''}</span></div>`).join('') : '<div class="shfree">Día libre</div>'}
+      ${st.length ? st.map(s => `<div class="shstop"><span class="shtm">${s.fromM == null ? '' : fmt(s.fromM)}${s.toM != null && s.fromM != null && s.toM > s.fromM ? '–' + fmt(s.toM) : ''}</span><span class="shnm">${esc(s.name)}${s.outside ? ' <small>(por fuera)</small>' : ''}</span></div>${s.pause ? `<div class="shstop shpz"><span class="shtm">${s.toM == null ? '' : fmt(s.toM) + '–' + fmt(s.toM + s.pause.m)}</span><span class="shnm">${ic('coffee', 14)} ${esc(pauseLabel(s.pause))}</span></div>` : ''}`).join('') : '<div class="shfree">Día libre</div>'}
       ${(d && d.tr ? d.tr : []).map(x => `<div class="shfree">${ic('route', 14)} ${esc(x)}</div>`).join('')}</div>`;
   }).join('');
   openModal(`<h2>${ic('luggage', 20)} Itinerario compartido</h2>
     <div class="shhead"><b>${esc(core.name || names)}</b><span>${esc(longDate(a))}${b !== a ? ' al ' + esc(longDate(b)) : ''}</span><span>${nDates} día${nDates === 1 ? '' : 's'} · ${nPlaces} lugar${nPlaces === 1 ? '' : 'es'}${mine.size ? ' · ' + mine.size + ' propio' + (mine.size === 1 ? '' : 's') : ''}</span></div>
-    <p class="small">Es una copia de solo lectura. Si la guardás, queda como un viaje más en tu app y la podés cambiar sin afectar a quien te la mandó. Al guardarla, la app vuelve a acomodar los horarios con tus preferencias: las visitas con hora fija y las «por fuera» se mantienen.</p>
+    <p class="small">Es una copia de solo lectura. Si la guardás, queda como un viaje más en tu app y la podés cambiar sin afectar a quien te la mandó. Al guardarla, la app vuelve a acomodar los horarios con tus preferencias: las visitas con hora fija, las «por fuera» y las pausas se mantienen.</p>
     <div class="shdays">${days}</div>
     <div class="stack" style="margin-top:14px"><button class="btn block" onclick="App.shImport()">${ic('plus', 16)} Guardar en mis viajes</button><button class="btn block line" onclick="App.shClose()">Ahora no</button></div>`, 'wide');
 }
@@ -1626,7 +1634,7 @@ function whenLine(s) {
 let FITC = { key: '', map: new Map() };
 function fitTargets(d, id) {
   // la clave tiene todo lo que mueve el recorrido de un día (visitas y sus horas, entradas, «Desde/Hasta las», hotel y fechas, ritmo, pausas y traslados)
-  const key = JSON.stringify([S.assign.map(a => [a.id, a.day, a.time, a.after, a.outside]), S.tickets.map(t => [t.placeId, t.date, t.time]), S.limits, S.starts, S.trip, S.legPrefs, S.prefs, S.cityPrefs, S.cuts, S.transfers, (S.myPlaces || []).length, (S.customWalks || []).length]);
+  const key = JSON.stringify([S.assign.map(a => [a.id, a.day, a.time, a.after, a.outside, pauseMin(a.pause)]), S.tickets.map(t => [t.placeId, t.date, t.time]), S.limits, S.starts, S.trip, S.legPrefs, S.prefs, S.cityPrefs, S.cuts, S.transfers, (S.myPlaces || []).length, (S.customWalks || []).length]);
   if (FITC.key !== key) FITC = { key, map: new Map() };
   const k = d + ':' + id;
   if (!FITC.map.has(k)) FITC.map.set(k, moveTargets(d, id, { max: 2 }));
@@ -1662,13 +1670,16 @@ function dayTimeline(d) {
   const p = PLANS[d], color = dayColor(d);
   if (!p || !p.order.length) return `${trFlags(d)}<div class="card empty">${dlabC(d)} libre. Tocá lugares en el mapa y elegí <b>${dlab(d)}</b>.</div>`;
   const r = p.sim, hotel = hotelOf(d), j = jour(d);
+  // v58.52: las pausas entre lugares del día. Si alguna cuenta, los avisos de «terminás tarde» proponen también acortar una pausa
+  const pzs = dayPauses(d, p), pzAt = new Map(pzs.filter(x => x.active).map(x => [x.i, x]));
+  const mover = pzAt.size ? 'Pasá alguna visita a otro día o acortá una pausa.' : 'Pasá alguna visita a otro día.';
   let h = '';
   if (j && j.shared) {
     const both = journeys().filter(x => x.date === j.date), first = both[0], second = both[both.length - 1];
     h += `<div class="flag free switchday">${ic('repeat')} Día de cambio de ciudad: primero <b>${esc(cityName(first.city))}</b> y después <b>${esc(cityName(second.city))}</b>.${first.k !== d && PLANS[first.k] && PLANS[first.k].order.length ? ` Acá empezás cuando terminás en ${esc(cityName(first.city))} (${fmt(PLANS[first.k].sim.end)}).` : ''} El traslado no se muestra.</div>`;
   }
   h += trFlags(d);
-  if (r.overTransfer > 0) h += `<div class="flag warn">${ic('triangle-alert')} Con este recorrido terminás a las ${fmt(r.end)}, después de las ${fmt(Math.max(0, r.endMax))} (3 h antes de tu traslado). Pasá alguna visita a otro día.</div>`;
+  if (r.overTransfer > 0) h += `<div class="flag warn">${ic('triangle-alert')} Con este recorrido terminás a las ${fmt(r.end)}, después de las ${fmt(Math.max(0, r.endMax))} (3 h antes de tu traslado). ${mover}</div>`;
   h += dayCheck(d, p);
   const w = walkOf(r), wOpen = UI.walkOpen === d;
   h += `<div class="statcard"><div class="sctitle">${esc(dayTitle(d))}</div><div class="scgrid"><button type="button" class="scwalk" aria-expanded="${wOpen}" aria-controls="walkbd" onclick="App.walkToggle(${d})">${ic('footprints', 20)}<b>${fmtTotal(totalDia(w))}</b><small>A pie ${ic('chevron-down', 13)}</small></button><div>${ic('tram-front', 20)}<b>${r.transitLegs} ${r.transitLegs === 1 ? 'tramo' : 'tramos'}</b><small>Transporte</small></div><div>${ic('clock', 20)}<b>${fmt(r.end)}</b><small>Fin previsto</small></div></div>${walkBreakdown(w, wOpen, !hotel)}<button class="btn line block seemapbtn" onclick="App.dayMap(${d})">${ic('map', 18)} Ver en el mapa</button></div>`;
@@ -1676,17 +1687,22 @@ function dayTimeline(d) {
   if (r.dayFrom != null) h += `<div class="flag free">${ic('clock')} Elegiste empezar a las ${fmt(r.dayFrom)}. <button class="link sm" onclick="App.clearStart(${d})">Quitar</button></div>`;
   if (r.limitMax != null) {
     h += r.overLimit > 0
-      ? `<div class="flag warn">${ic('triangle-alert')} Elegiste terminar a las ${fmt(r.limitMax)} y con este recorrido terminás a las ${fmt(r.end)}.${r.lateFixed ? ' Incluye una visita con hora o entrada fija, que no se mueve sola.' : ' Pasá alguna visita a otro día.'} <button class="link sm" onclick="App.clearLimit(${d})">Quitar el límite</button></div>`
+      ? `<div class="flag warn">${ic('triangle-alert')} Elegiste terminar a las ${fmt(r.limitMax)} y con este recorrido terminás a las ${fmt(r.end)}.${r.lateFixed ? ' Incluye una visita con hora o entrada fija, que no se mueve sola.' : ' ' + mover} <button class="link sm" onclick="App.clearLimit(${d})">Quitar el límite</button></div>`
       : `<div class="flag free">${ic('clock')} Elegiste terminar a las ${fmt(r.limitMax)}. <button class="link sm" onclick="App.clearLimit(${d})">Quitar</button></div>`;
   }
-  if (r.end > 22 * 60) h += `<div class="flag warn">${ic('triangle-alert')} Jornada extensa: terminás después de las 22 h. Pasá alguna visita a otro día.</div>`;
+  if (r.end > 22 * 60) h += `<div class="flag warn">${ic('triangle-alert')} Jornada extensa: terminás después de las 22 h. ${mover}</div>`;
   const cut = cutOf(d);
   if (cut) {
-    h += `<div class="flag free cutinfo">${ic('coffee')} <span><b>Jornada con pausa:</b> ${fmt(cut.s)} a ${fmt(cut.a)} y ${fmt(cut.b)} a ${fmt(cut.e)}</span> <button class="link sm" onclick="App.cutDay(${d})">Cambiar</button> · <button class="link sm" onclick="App.cutRemove(${d})">Eliminar pausa</button></div>`;
+    h += `<div class="flag free cutinfo">${ic('coffee')} <span><b>Jornada con pausa:</b> ${fmt(cut.s)} a ${fmt(cut.a)} y ${fmt(cut.b)} a ${fmt(cut.e)}</span> <button class="link sm" onclick="App.cutRemove(${d})">Eliminar pausa</button></div>`;
     if (r.cutAt < 0) h += `<div class="flag free">Con este recorrido terminás a las ${fmt(r.end)}, antes de la pausa de ${fmt(cut.a)}: la pausa no hace falta.</div>`;
     else if (r.cutAt === 0) h += `<div class="flag warn">${ic('triangle-alert')} Ninguna visita entra antes de la pausa de ${fmt(cut.a)}: el recorrido empieza recién a las ${fmt(cut.b)}. Pasá algo corto a este día o cambiá los horarios de la pausa.</div>`;
-    if (r.end > cut.e) h += `<div class="flag warn">${ic('triangle-alert')} Terminás a las ${fmt(r.end)}, después de las ${fmt(cut.e)} que elegiste. Pasá alguna visita a otro día.</div>`;
-  } else h += `<div class="cutbar"><button class="link sm" onclick="App.cutDay(${d})">${ic('coffee')} Agregar una pausa</button><span class="small">Parás un rato (almuerzo, descanso…) y retomás más tarde.</span></div>`;
+    if (r.end > cut.e) h += `<div class="flag warn">${ic('triangle-alert')} Terminás a las ${fmt(r.end)}, después de las ${fmt(cut.e)} que elegiste. ${mover}</div>`;
+    // v58.52: la pausa por horario ya no se crea ni se cambia (se conserva y se puede eliminar); las pausas nuevas van entre lugares
+    h += `<div class="cutold small">Para poner pausas entre lugares, eliminá primero esta pausa por horario.</div>`;
+  } else h += `<div class="cutbar"><button class="link sm" onclick="App.pauseAdd(${d})">${ic('coffee')} Agregar una pausa</button><span class="small">Entre dos lugares: un café, un almuerzo, un descanso.</span></div>`;
+  // lo que se pierde por varias pausas juntas y ninguna explica sola (cada fila avisa lo que se pierde por ella): lo dice el día
+  const pzJoint = jointLost(d, pzs, p);
+  if (pzJoint.length) h += `<div class="flag warn pzday">${ic('triangle-alert')} ${esc(lostShort(pzJoint, true))} Acortá o quitá alguna.</div>`;
   h += `<div class="edge">${hotel ? ic('bed-double') + ' Salida del alojamiento' : ic('play') + ' Inicio del recorrido'} · ${fmt(r.dayStart)}</div>`;
   // ¿hay una excursión organizada comprada este día? (el tren de ida y vuelta va incluido)
   const tourDay = r.steps.some(s => s.it.cat === 'excursion' && S.tickets.some(t => t.placeId === s.id && dIdx(t.date, t.placeId) === d));
@@ -1726,9 +1742,99 @@ function dayTimeline(d) {
       ${it.cat === 'paseo' ? `<div class="tourtag">${ic('footprints', 13)} Paseo a pie · ${km(it.km)}</div>` : ''}
       <div class="when">${whenLine(s)}</div></div>
       <div class="sextra">${flags.join(' ')}${status}${acts}</div></div>`;
+    if (pzAt.has(i)) h += pauseRow(d, pzAt.get(i));   // la pausa de después de este lugar
   });
+  pzs.filter(x => !x.active).forEach(x => { h += pauseRow(d, x); });   // la del último lugar del día no cuenta: se muestra apagada
   if (r.back) h += legRow(r.back, false, true, tourDay) + `<div class="edge">${ic('bed-double')} Llegada al alojamiento · ${fmt(r.end)}</div>`;
   return h;
+}
+
+/* ---------------- PAUSAS ENTRE LUGARES (v58.52 · Extensión Caminatas 2) ---------------- */
+// «Agregar una pausa» pregunta entre qué lugares va, cuánto dura (de a 15 minutos, hasta 4 horas) y, si se quiere, un nombre. La pausa queda guardada
+// en la visita del lugar de antes (a.pause = { m, n? }); corre las horas de lo que sigue y no reordena el día (eso lo hace el armado, en optimizer.js).
+// La cuenta de «qué se pierde», la duración recomendada y los textos del aviso están en lib/pausadia.js; acá solo se dibuja y se guarda.
+const placeName = id => (BY_ID[id] ? rootOf(BY_ID[id]).name : '');
+const quoted = ids => joinNames(ids.map(id => `«${placeName(id)}»`));
+const outsLabel = outs => outs.length === 1 ? `Ver ${quoted(outs)} solo por fuera` : `Ver solo por fuera: ${quoted(outs)}`;
+// ¿Sirve «solo por fuera»? Solo si TODO lo que se pierde es por el cierre, esos lugares se pueden ver por fuera (la regla de siempre, exterior.js), no tienen
+// hora fijada ni entrada ese día y, con el día vuelto a ordenar, la pausa sigue contando y ya no se pierde nada. Devuelve esos lugares, o null.
+function pauseOuts(d, id, m, lost) {
+  if (!lost.length || lost.some(l => l.kind !== 'late')) return null;
+  const ids = lost.map(l => l.rootId);
+  for (const x of ids) {
+    const it = BY_ID[x], a = getAssign(x, d);
+    if (!it || !a || a.time || !canOutside(it) || S.tickets.some(t => t.placeId === x && dIdx(t.date, t.placeId) === d)) return null;
+  }
+  const r = pauseTrial(d, id, m, ids);
+  return r && r.active && !r.lost.length ? ids : null;
+}
+// La fila de una pausa en el recorrido del día (x viene de dayPauses). La del último lugar del día no cuenta: se ve apagada, con «Quitar».
+function pauseRow(d, x) {
+  const head = `<span class="pzic">${ic('coffee', 18)}</span><div class="pzbody"><b class="pzlabel">${esc(pauseLabel(x))}</b>`;
+  if (!x.active) return `<div class="pauserow off" data-pz="${x.id}">${head}<small class="pzinfo">${fmtDur(x.m)} · no cuenta: no hay otro lugar después</small></div><button class="link sm" onclick="App.pauseSet(${d},'${x.id}',0)">Quitar</button></div>`;
+  let warn = '';
+  if (x.lost.length) {
+    const outs = pauseOuts(d, x.id, x.m, x.lost);
+    warn = `<div class="pzwarnbox"><span class="pzwarn">${ic('triangle-alert')} ${esc(lostShort(x.lost))}</span><div class="pzacts"><button class="btn sm pzbest" onclick="App.pauseSet(${d},'${x.id}',${x.best})">${x.best ? 'Dejarla en ' + fmtDur(x.best) : 'Quitar la pausa'}</button>${outs ? `<button class="btn sm ghost pzout" onclick="App.pauseOutside(${d},'${x.id}')">${esc(outsLabel(outs))}</button>` : ''}</div></div>`;
+  }
+  return `<div class="pauserow${warn ? ' warn' : ''}" data-pz="${x.id}">${head}<small class="pzinfo">${fmtDur(x.m)} · de ${fmt(x.from)} a ${fmt(x.to)}</small></div><button class="link sm pzedit" onclick="App.pauseEdit(${d},'${x.id}')">Cambiar</button>${warn}</div>`;
+}
+const pzTag = txt => `<span class="tag" style="background:var(--accent-soft);color:var(--accent)">${ic('coffee')} <span id="pz_tag">${txt}</span></span>`;
+function pauseOpen(d, id) {
+  const has = groupPause(d, id);
+  PZ = { d, id, m: has ? has.m : 30, n: has ? has.n || '' : '', fromPause: !!has, trial: null };
+  pauseForm();
+}
+// Paso 1: entre qué lugares, cuánto dura y el nombre. (openModal no pasa por closeModal: PZ sigue siendo esta ventana)
+function pauseForm() {
+  const { d } = PZ, p = PLANS[d], gaps = p ? dayGaps(p.sim.steps) : [], cur = groupPause(d, PZ.id);
+  const rows = gaps.map(g => {
+    const has = groupPause(d, g.id);
+    return `<label class="pzgap"><input type="radio" name="pz_gap" value="${g.id}" ${g.id === PZ.id ? 'checked' : ''} onchange="App.pausePick('${g.id}')"><span>Después de <b>${esc(placeName(g.id))}</b> · antes de <b>${esc(placeName(g.next))}</b>${has ? `<small>Ya tiene una pausa de ${fmtDur(has.m)}</small>` : ''}</span></label>`;
+  }).join('');
+  openModal(`${pzTag(cur ? 'Cambiar la pausa' : 'Agregar una pausa')}
+    <h2>${dlab(d)} · Pausa entre lugares</h2>
+    <p class="desc">La pausa corre el horario de lo que sigue. El orden del día no cambia.</p>
+    <div class="pzq" id="pz_gapq">¿Entre qué lugares?</div>
+    <div class="pzgaps" role="radiogroup" aria-labelledby="pz_gapq">${rows}</div>
+    <div class="pzgrid">
+      <label class="pzf"><span class="pzq">¿Cuánto dura?</span><select id="pz_min">${pauseOptions().map(m => `<option value="${m}" ${m === PZ.m ? 'selected' : ''}>${fmtDur(m)}</option>`).join('')}</select></label>
+      <label class="pzf"><span class="pzq">Nombre (opcional)</span><input type="text" id="pz_name" maxlength="${PAUSE_NAME_MAX}" placeholder="Café, almuerzo, descanso…" value="${esc(PZ.n)}" autocomplete="off" enterkeyhint="done" onkeydown="if(event.key==='Enter')App.pauseApply()"></label>
+    </div>
+    <button class="btn block" id="pz_save" style="margin-top:14px" onclick="App.pauseApply()">Guardar pausa</button>
+    <button class="btn block line" id="pz_del" style="margin-top:8px" ${cur ? '' : 'hidden'} onclick="App.pauseDel()">Quitar la pausa</button>`, 'pop pzmodal');
+}
+// Paso 2 (solo si con esa pausa se pierde algo): qué se pierde y las salidas. Lo pidió Franco el 25/12/2026: que avise y dé a elegir entre modificar la
+// pausa (la app recomienda la duración más larga con la que entra todo) o ver ese lugar solo por fuera; se suma «dejarla así» (un museo no se ve por fuera).
+function pauseWarn() {
+  const { d, id, m, trial: r } = PZ, outs = pauseOuts(d, id, m, r.lost);
+  openModal(`${pzTag(esc(pauseLabel({ m, n: PZ.n })) + ' · ' + fmtDur(m))}
+    <h2>Con esta pausa te perdés algo</h2>
+    <p class="desc">${dlab(d)}, después de <b>${esc(placeName(id))}</b>.</p>
+    <div id="pz_lost">${r.lost.map(l => `<p class="pzlost">${ic('triangle-alert')} <span>${esc(lostLong(l, m))}</span></p>`).join('')}</div>
+    <div class="stack" style="margin-top:14px">
+      ${r.best ? `<button class="btn block" id="pz_best" onclick="App.pauseBest()">Dejar la pausa en ${fmtDur(r.best)}</button><p class="small pzhint">Es lo más largo sin perder ${r.lost.length === 1 ? 'esa visita' : 'esas visitas'}.</p>`
+        : `<p class="small pzhint" id="pz_none">Acá no entra una pausa sin perder ${r.lost.length === 1 ? 'esa visita' : 'esas visitas'}.</p>`}
+      ${outs ? `<button class="btn block line" id="pz_out" onclick="App.pauseOut()">${esc(outsLabel(outs))}</button>` : ''}
+      <button class="btn block line" id="pz_keep" onclick="App.pauseKeep()">Dejar la pausa de ${fmtDur(m)}</button>
+      <button class="link quiet" id="pz_back" onclick="App.pauseBack()">Volver</button>
+    </div>`, 'pop pzmodal');
+}
+// Guarda (p = null: la quita) como una sola operación: una pausa por lugar y, si se eligió, esos lugares pasan a «solo por fuera»
+function pauseSave(d, id, p, outs = []) {
+  const a = getAssign(id, d);
+  if (!a) { closeModal(); return false; }
+  const ok = tx(() => {
+    for (const x of S.assign) if (x.day === d && x.id === id) delete x.pause;   // una sola por lugar (también si el lugar quedó repetido ese día)
+    if (p) a.pause = p;
+    outs.forEach(o => { const v = getAssign(o, d); if (v) v.outside = true; });
+  });
+  if (!ok) return false;
+  if (PZ) closeModal();
+  refresh();
+  const base = p ? `${dlab(d)}: pausa de ${fmtDur(p.m)} después de ${placeName(id)}` : `${dlab(d)}: pausa quitada`;
+  toast(outs.length ? `${base}. ${quoted(outs)} ${outs.length === 1 ? 'queda' : 'quedan'} como visita exterior.` : base, outs.length ? 4600 : 2600);
+  return true;
 }
 
 /* ---------------- ENTRADAS ---------------- */
@@ -1969,11 +2075,12 @@ function openModal(html, cls = '') {
   m.scrollTop = 0;
   $('#mback').classList.add('open');
 }
+let PZ = null;   // v58.52: la ventana de pausas abierta: { d, id, m, n, fromPause, trial }
 function closeModal(force) {
   const m = $('#modal');
   if (!force && m.classList.contains('locked')) return;
   m.classList.remove('open'); m.classList.remove('locked'); $('#mback').classList.remove('open');
-  OPEN_ID = null; UI.askTime = null; UI.arrive = null; UI.bud = false; TR = null; m.oninput = m.onchange = null;
+  OPEN_ID = null; UI.askTime = null; UI.arrive = null; UI.bud = false; TR = null; PZ = null; m.oninput = m.onchange = null;
   if (UI.mv) { UI.mv = null; maybeStopGeo(); }
   closeLightbox();
 }
@@ -3238,6 +3345,9 @@ function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pa
   S.customWalks.filter(c => !keptIds.has(c.id)).forEach(c => unregisterCustomWalk(c.id));
   S.customWalks = S.customWalks.filter(c => keptIds.has(c.id));
   const fresh = assign.map(a => { const af = afterOf(a.day); return { uid: uid(), ...a, auto: true, ...(af ? { after: af } : {}) }; });
+  // v58.52: las pausas entre lugares siguen pegadas a su lugar. Lo que se vuelve a armar («Replanificar») recibe la pausa que ese lugar tenía, quede el día
+  // que quede; se dan ANTES del repaso (así el repaso las ve, con la misma simulación de siempre) y se terminan de acomodar después.
+  const keptSet = new Set(kept), pausas = takePauses(S.assign.filter(a => !keptSet.has(a))), dadas = givePauses(pausas, fresh);
   S.assign = [...kept, ...fresh];
   for (const k of fillDays) if (!assign.some(a => a.day === k)) notes.push(`El ${dlab(k)} no tiene más tiempo libre desde las ${wFrom(k)}.`);
   fixClosed();
@@ -3245,6 +3355,9 @@ function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pa
   // parecido o, si es opcional, se saca; una reserva, un imprescindible o algo que ya tenías no se toca: si no entra, se avisa y el día lo muestra
   const fit = repairDays({ days: chosen, made: fresh, must, spare, capOf, slack, pace, afterOf: k => afterOf(k) || null });
   notes.push(...fit.notes);
+  const sinPausa = settlePauses(pausas, dadas).filter(id => BY_ID[id]);   // lugares que tenían pausa y ya no están (no volvieron, o el repaso los cambió o los sacó)
+  if (sinPausa.length) notes.push(sinPausa.length === 1 ? `Se quitó la pausa de después de «${placeName(sinPausa[0])}»: ese lugar ya no está en el itinerario.`
+    : `Se quitaron ${sinPausa.length} pausas porque sus lugares ya no están en el itinerario: ${quoted(sinPausa)}.`);
   UI.view = 'all'; UI.tab = 'trip';
   if (!save()) return; closeModal(); refresh({ fit: true });
   const n = new Set(fresh.filter(e => S.assign.includes(e)).map(e => e.id)).size, ks = [...chosen].sort((a, b) => a - b);
@@ -4016,7 +4129,7 @@ window.App = {
     const snap = JSON.stringify({ a: S.assign, m: S.live });
     for (const r of roots) {
       const old = getAssign(r, k);
-      if (!getAssign(r, k2)) S.assign.push({ uid: uid(), id: r, day: k2, ...(old && old.outside ? { outside: true } : {}), ...(old && old.time ? { time: old.time } : {}) });   // conserva «solo por fuera» y la hora que elegiste
+      if (!getAssign(r, k2)) S.assign.push({ uid: uid(), id: r, day: k2, ...(old && old.outside ? { outside: true } : {}), ...(old && old.time ? { time: old.time } : {}), ...keepPause({ pause: groupPause(k, r) }) });   // conserva «solo por fuera», la hora que elegiste y la pausa de después
       removeAssign(r, k); setMark(k, r, null);
     }
     refresh();
@@ -4122,8 +4235,9 @@ window.App = {
     addAssign(id, d); afterAssignChange(id, d);
   },
   confirmDup(id, d, mode) {
-    if (mode === 'move') S.assign = S.assign.filter(a => a.id !== id);
-    addAssign(id, d); afterAssignChange(id, d);
+    let pz = {};   // v58.52: al mover el lugar a otro día, la pausa de después va con él
+    if (mode === 'move') { pz = keepPause(S.assign.find(a => a.id === id && cleanPause(a.pause))); S.assign = S.assign.filter(a => a.id !== id); }
+    addAssign(id, d); Object.assign(S.assign[S.assign.length - 1], pz); afterAssignChange(id, d);
   },
   unassignAll(id) {
     const it = BY_ID[id];
@@ -4168,7 +4282,8 @@ window.App = {
   // Un lugar que quedó dos veces el mismo día (solo pasa con una copia o un enlace viejos): queda una sola visita
   dedupe(id, d) {
     const it = BY_ID[id]; let did = false;
-    if (tx(() => { did = dedupeDay(d, id); }) && did) { refresh(); okToast(`${it ? it.name : 'El lugar'}: quedó una sola visita en el ${dlab(d)}`); }
+    // (v58.52: la visita que queda conserva la pausa que ese lugar tenía en el día: la que usaba el armado)
+    if (tx(() => { const pz = groupPause(d, id); did = dedupeDay(d, id); const a = did && getAssign(id, d); if (a) { if (pz) a.pause = pz; else delete a.pause; } }) && did) { refresh(); okToast(`${it ? it.name : 'El lugar'}: quedó una sola visita en el ${dlab(d)}`); }
   },
   askRemove(id, d) {
     const it = BY_ID[id]; if (!it) return;
@@ -4197,28 +4312,46 @@ window.App = {
     afterOptChange(id); toast(v ? `${BY_ID[id].name}: visita exterior (~${OUTSIDE_MIN} min)` : `${BY_ID[id].name}: visita interior`);
   },
   walkFrom(id) { if (noTrip()) { askTrip('Elegí tus destinos y fechas para crear paseos a pie.'); return; } UI.walkFrom = id; UI.pickHotel = false; closeModal(); toMapScreen(true); renderBanner(); toast('Ahora tocá en el mapa el lugar de destino'); },
-  cutDay(d) {
-    const c = cutOf(d) || { s: 8 * 60, a: 12 * 60, b: 16 * 60, e: 20 * 60 };
-    openModal(`<span class="tag" style="background:var(--accent-soft);color:var(--accent)">${ic('coffee')} Agregar una pausa</span>
-      <h2>${dlab(d)} con una pausa</h2>
-      <p class="desc">Reservá un momento para almorzar, descansar o disfrutar de tiempo libre. El itinerario se adaptará a tus horarios.</p>
-      <div class="cutgrid">
-        <label>Inicio del recorrido<input type="time" id="cut_s" step="900" value="${fmt(c.s)}"></label>
-        <label>Inicio de la pausa<input type="time" id="cut_a" step="900" value="${fmt(c.a)}"></label>
-        <label>Reanudación<input type="time" id="cut_b" step="900" value="${fmt(c.b)}"></label>
-        <label>Fin del recorrido<input type="time" id="cut_e" step="900" value="${fmt(c.e)}"></label>
-      </div>
-      <div class="flag warn" id="cuterr" style="display:none"></div>
-      <button class="btn block" style="margin-top:12px" onclick="App.cutApply(${d})">${cutOf(d) ? 'Guardar cambios' : 'Guardar pausa'}</button>
-      ${cutOf(d) ? `<button class="btn block line" style="margin-top:8px" onclick="App.cutRemove(${d});App.close()">Eliminar pausa</button>` : ''}`, 'pop');
+  // v58.52 · pausas entre lugares (la ventana y las filas del día). La pausa por horario de antes ya no se crea ni se cambia: solo se elimina (cutRemove)
+  pauseAdd(d) {
+    const p = PLANS[d], gaps = p ? dayGaps(p.sim.steps) : [];
+    if (!gaps.length) { toast('Sumá al menos dos lugares a este día para poner una pausa entre ellos.', 4200); return; }
+    pauseOpen(d, (gaps.find(g => !groupPause(d, g.id)) || gaps[0]).id);   // arranca en el primer hueco libre
   },
-  cutApply(d) {
-    const v = id => ($('#' + id) || {}).value || '';
-    const c = cutFromTexts(v('cut_s') || '08:00', v('cut_a') || '12:00', v('cut_b') || '16:00', v('cut_e') || '20:00');
-    const err = !(c.s < c.a) ? 'El recorrido tiene que empezar antes de la pausa.' : c.a - c.s < 60 ? 'Dejá al menos 1 hora entre el inicio del recorrido y la pausa.' : c.b - c.a < 30 ? 'La pausa tiene que durar al menos 30 minutos.' : c.e - c.b < 60 ? 'Dejá al menos 1 hora entre la reanudación y el fin del recorrido.' : '';
-    if (err) { const el = $('#cuterr'); el.innerHTML = ic('triangle-alert') + ' ' + esc(err); el.style.display = ''; return; }
-    setCut(d, c); if (!save()) return; closeModal(); refresh({ fit: true });
-    toast(`${dlab(d)}: pausa de ${fmt(c.a)} a ${fmt(c.b)}`);
+  pauseEdit(d, id) { if (getAssign(id, d)) pauseOpen(d, id); },
+  // al elegir otro hueco: si ya tiene pausa se cargan sus datos (y se ofrece quitarla); si se viene de una pausa a un hueco libre, los campos vuelven a empezar
+  pausePick(id) {
+    if (!PZ) return;
+    const has = groupPause(PZ.d, id), m = $('#pz_min'), n = $('#pz_name');
+    if (has) { m.value = String(has.m); n.value = has.n || ''; } else if (PZ.fromPause) { m.value = '30'; n.value = ''; }
+    PZ.id = id; PZ.fromPause = !!has;
+    $('#pz_tag').textContent = has ? 'Cambiar la pausa' : 'Agregar una pausa';
+    $('#pz_del').hidden = !has;
+  },
+  pauseApply() {
+    if (!PZ) return;
+    const sel = document.querySelector('#modal input[name=pz_gap]:checked'), id = sel ? sel.value : PZ.id;
+    const p = cleanPause({ m: +($('#pz_min') || {}).value, n: ($('#pz_name') || {}).value });
+    if (!p || !getAssign(id, PZ.d)) { closeModal(); return; }
+    PZ.id = id; PZ.m = p.m; PZ.n = p.n || '';
+    const r = pauseTrial(PZ.d, id, p.m);
+    if (r && r.lost.length) { PZ.trial = r; pauseWarn(); return; }   // se pierde algo: antes de guardar se avisa y se da a elegir
+    pauseSave(PZ.d, id, p);
+  },
+  pauseDel() { if (PZ) pauseSave(PZ.d, PZ.id, null); },
+  pauseBack() { if (PZ) { PZ.trial = null; pauseForm(); } },
+  pauseKeep() { if (PZ) pauseSave(PZ.d, PZ.id, cleanPause({ m: PZ.m, n: PZ.n })); },
+  pauseBest() { if (PZ && PZ.trial) pauseSave(PZ.d, PZ.id, PZ.trial.best ? cleanPause({ m: PZ.trial.best, n: PZ.n }) : null); },
+  pauseOut() {
+    if (!PZ || !PZ.trial) return;
+    const outs = pauseOuts(PZ.d, PZ.id, PZ.m, PZ.trial.lost);
+    if (outs) pauseSave(PZ.d, PZ.id, cleanPause({ m: PZ.m, n: PZ.n }), outs);
+  },
+  // desde la fila del día: dejarla en la duración recomendada o quitarla (m = 0), o pasar a «solo por fuera» lo que hoy hace perder
+  pauseSet(d, id, m) { const cur = groupPause(d, id); if (cur) pauseSave(d, id, m ? cleanPause({ m, n: cur.n }) : null); },
+  pauseOutside(d, id) {
+    const x = PLANS[d] && dayPauses(d, PLANS[d]).find(y => y.id === id && y.active), outs = x && pauseOuts(d, id, x.m, x.lost);
+    if (outs) pauseSave(d, id, cleanPause({ m: x.m, n: x.n }), outs);
   },
   cutRemove(d) { setCut(d, null); save(); refresh({ fit: true }); okToast(`${dlab(d)}: sin pausa`); },
   createWalk(from, to, d) {
