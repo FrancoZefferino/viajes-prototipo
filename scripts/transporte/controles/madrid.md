@@ -3,7 +3,7 @@
 Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/generar.mjs`: no editar a mano.
 
 - Etiqueta de los tramos: «metro u ómnibus»
-- Peso: 8954 bytes (tope 30000)
+- Peso: 9543 bytes (tope 30000)
 - Paradas de ómnibus: 5114 · 1516 en el centro (no van a la app todavía)
 
 - Metro: 199 estaciones · 15 líneas · 1 estaciones sin línea · 83 en el centro
@@ -33,10 +33,15 @@ Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/g
 - Tren C-3 (#8b039b): 6 estaciones en 1 recorrido · de Madrid-Chamartín-Clara Campoamor a San Cristóbal de los Ángeles
 - Tren C-4 (#00289c): 6 estaciones en 1 recorrido · de Villaverde Alto a Madrid-Chamartín-Clara Campoamor
 - Tren C-5 (#fab700): 13 estaciones en 1 recorrido · de Zarzaquemada a Cuatro Vientos
-- Tren C-7 (#de0118): 12 estaciones en 1 recorrido · de Santa Eugenia a Madrid-Príncipe Pío
+- Tren C-7 (#de0118): 12 estaciones en 2 recorridos · de Santa Eugenia a Ramón y Cajal
 - Tren C-8a (#76777a): 9 estaciones en 1 recorrido · de Ramón y Cajal a Santa Eugenia
 - Tren C-8b (#a0a0a0): 9 estaciones en 1 recorrido · de Santa Eugenia a Ramón y Cajal
 - Tren C-10 (#8fbe00): 10 estaciones en 1 recorrido · de Madrid-Chamartín-Clara Campoamor a Pozuelo
+
+## Saltos (¿la línea sale de la ciudad y vuelve a entrar?)
+
+- Tren C-10: entre Aravaca y Madrid-Príncipe Pío, 6,4 km (lo normal en la línea: 1,9 km; hasta 8 paradas fuera de la ciudad) → seguidas, confirmado a mano: son paradas seguidas del C-10 (lo que queda afuera está más allá de Pozuelo)
+- Tren C-7: entre Pozuelo y Ramón y Cajal, 10 km (lo normal en la línea: 2,5 km; hasta 12 paradas fuera de la ciudad) → **se corta** (si son paradas seguidas de verdad, confirmarlo en `ajustes.mjs`, «seguidas»)
 
 ## Lo que no entró
 

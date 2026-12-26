@@ -3,8 +3,10 @@
 Qué es: las estaciones de metro, tranvía, tren, funicular, teleférico y barco de cada ciudad, con las líneas que pasan por cada una.
 Salen de **OpenStreetMap** (licencia ODbL; el crédito ya está en el mapa: «Datos de OpenStreetMap»). Sin cuentas, sin claves, sin costo.
 
-Hoy (v58.54, parte A) sirven para dos cosas: **verlas en el mapa** y **nombrar el transporte de la ciudad** en los tramos
-(«en metro, tranvía u ómnibus»). El armado no las usa todavía: eso es la parte B (ver «Estado y lo que sigue»).
+Sirven para tres cosas: **verlas en el mapa**, **nombrar el transporte de la ciudad** en los tramos («en metro, tranvía u ómnibus»; parte A,
+v58.54) y **decir qué línea tomar** en cada tramo en transporte, con sus dos estaciones (parte B, v58.55; sección 3b).
+**El armado no las usa:** qué tramos van en transporte y cuántos minutos llevan lo sigue decidiendo el motor como antes. Que las use es la
+parte C (Caminatas 5), y eso sí es motor.
 
 ## 1. Cómo está armado
 
@@ -22,11 +24,13 @@ src/data/transporte/<ciudad>.js   scripts/transporte/controles/<ciudad>.md   src
 |---|---|
 | `crudo.mjs` | Las dos consultas a OpenStreetMap por ciudad (paradas y recorridos) y cómo se reduce la respuesta. Lo usa `scripts/importador/descargar.mjs`. |
 | `armar.mjs` | **Las reglas.** De lo crudo a los datos de la app y al control. Sin red. Un solo generador para todas las ciudades. |
-| `ajustes.mjs` | Lo único que se escribe por ciudad: qué se saca a mano, con su motivo. |
+| `ajustes.mjs` | Lo único que se escribe por ciudad, siempre con su motivo: qué se saca a mano (`fuera`) y qué salto raro de una línea se confirmó como dos paradas seguidas (`seguidas`, v58.55). |
 | `generar.mjs` | Escribe los tres resultados. `node scripts/transporte/generar.mjs --raw <carpeta> [ciudad …]` |
 | `controles/<ciudad>.md` | Generado. Se lee antes de dar por buena una ciudad. |
 | `src/lib/estaciones.js` | En la app: de los datos a los puntos del mapa, los filtros y las líneas de una estación (funciones puras). |
-| `src/map.js` | La capa `estaciones`, la ventanita y el tapado de los íconos del mapa de fondo. |
+| `src/lib/lineas.js` | Parte B: qué línea une dos puntos (`buscarRuta`), la de un tramo del viaje (`rutaDeTramo`) y las del día (`rutasDelDia`). Puro; no toca el armado. |
+| `src/lib/lineasvista.js` | Parte B: cómo se escribe eso en la pantalla (el chip, el bloque del tramo, el cartelito del mapa, el aviso del día). Todo escapado. |
+| `src/map.js` | Las capas `estaciones` y `estaciones-viaje`, la ventanita y el tapado de los íconos del mapa de fondo. |
 
 Los datos de una ciudad viajan dentro de su archivo (`docs/ciudades/<ciudad>.<huella>.js`, campo `tr`): se bajan con la ciudad y andan sin conexión.
 Una ciudad sin archivo en `src/data/transporte/` no tiene `tr`: no muestra botón ni filtros y sus tramos dicen «transporte público», como siempre.
@@ -34,13 +38,22 @@ Una ciudad sin archivo en `src/data/transporte/` no tiene `tr`: no muestra botó
 ### El formato (`tr`)
 
 ```
-{ v: 1, o: [lat, lng], e: [[medio, nombre, dLat, dLng], …], l: [[medio, número, color, [[estación, estación, …], …]], …], bus: cantidad }
+{ v: 1, o: [lat, lng], e: [[medio, nombre, dLat, dLng], …], l: [[medio, número, color, [[estación, estación, …], …], puntas], …], bus: cantidad, p: [nombre, …] }
 ```
 
 - `medio` es el índice en `MEDIOS = ['metro', 'tranvia', 'tren', 'funi', 'tele', 'barco']`.
 - El lugar de una estación es `o + [dLat, dLng] / 100000` (enteros desde un origen: pesa menos y conserva 5 decimales, ~1 m).
-- En `l`, cada secuencia es el recorrido de la línea como números de estación (índices de `e`). No se repite la inversa ni una contenida en otra.
+- En `l`, cada secuencia es el recorrido de la línea como números de estación (índices de `e`), **con su sentido** (ver «Sentidos», abajo). No se
+  repite una contenida en otra (en el mismo sentido), ni la inversa exacta de una que se viaja en los dos sentidos.
 - `color` es `rrggbb` o vacío. `bus` es solo la cantidad de paradas de ómnibus de la ciudad (las paradas no van a la app todavía).
+- **Puntas (v58.55): hacia dónde va la línea.** Las secuencias se guardan cortadas por la caja de la ciudad, así que la última estación guardada
+  muchas veces no es la punta real (el RER A no termina en «Saint-Maur – Créteil»). Por eso se guarda el destino que dice OpenStreetMap (`to` y
+  `from` de cada recorrido). `p` es la lista de nombres de puntas de la ciudad (ordenada, sin repetir; no existe si no hace falta). `puntas`
+  (quinto dato de la línea) es una lista plana con dos valores por secuencia, **hacia el final** y **hacia el principio**: `0` = la punta es la
+  estación del extremo de la secuencia; `n` = `p[n-1]`; `[n, m]` = varias (ramales); `[]` = no se sabe. Si toda la línea es `0`, el quinto dato no
+  se guarda. Un dato mal formado se lee como «no se sabe»: antes callar la dirección que inventarla.
+- **`-1` en «hacia el principio» (v58.55): esa secuencia no se viaja al revés** (es de una sola mano). La app no la usa en ese sentido ni para
+  buscar una línea ni para decir la dirección. Sin el quinto dato, o mal formado, la secuencia se viaja en los dos sentidos.
 
 ## 2. Las reglas (todas en `armar.mjs`, cada una con su prueba en `tests/unit/transporte.test.mjs`)
 
@@ -58,6 +71,20 @@ El S-Bahn de Berlín y el Metro do Porto entran como metro (así están anotados
 (`service=commuter` o `passenger=suburban|urban`). Los de larga distancia, regionales, nocturnos y los que no dicen su tipo quedan afuera,
 con su motivo en el control. Una línea sin dos paradas dentro de la ciudad tampoco entra, ni un recorrido sin número ni nombre.
 Un nombre de más de 48 letras se corta al final de una palabra, con «…».
+
+**Sentidos (v58.55):** OpenStreetMap tiene un recorrido por sentido. Una secuencia se guarda en el sentido de su recorrido y **se puede viajar al
+revés solo si** (a) está el recorrido inverso exacto, o (b) no es un lazo (no cierra sobre sí misma ni dice `roundtrip=yes`) y ningún otro recorrido
+de la línea va «para el otro lado» (comparte con ella dos estaciones en orden inverso). Si no, es de una sola mano y lleva `-1`. Así salen bien el
+anillo de Berlín (S41 en un sentido, S42 en el otro), los tranvías en lazo de Lisboa y Oporto, y las líneas con una parada distinta a la ida y a la
+vuelta (el Metro 10 de París pasa por «Michel-Ange – Auteuil» solo hacia el oeste). Una línea con un solo recorrido anotado y que no es un lazo se
+supone de ida y vuelta (si no, media ciudad quedaría sin vuelta por un dato que falta).
+
+**Cortes (v58.55): una línea que sale de la ciudad y vuelve a entrar.** Lo crudo trae solo las paradas dentro de la caja de la ciudad (y cuántas
+quedaron afuera, no dónde). Si la línea sale y vuelve a entrar, dos paradas que no son seguidas quedan pegadas (el C-7 de Madrid: «Ramón y Cajal» y
+«Pozuelo», a 10 km) y la app contaría «1 parada». Por eso, en un recorrido **con paradas afuera**, un salto de más de 2 km y de más de 3 veces lo
+normal de esa línea (la mediana de sus saltos; con menos de 4 datos, la del medio) **se corta**: quedan dos secuencias y la línea no se ofrece para
+cruzar ese salto. El control lista cada caso en «Saltos». Si las dos son paradas seguidas de verdad (un puente, un tramo sin paradas), se confirma en
+`ajustes.mjs` (`seguidas`, con motivo). **Ante la duda se deja cortado:** es mejor no sugerir una línea que sugerir un viaje que da la vuelta por afuera.
 
 **Una línea, una sola vez:** dos recorridos son la misma línea si son del mismo medio y su número (o su nombre, si no tiene número) tiene las
 mismas palabras en cualquier orden. Así la ida y la vuelta son una aunque el número cambie con el sentido («U PSB-BRA» / «U BRA-PSB»).
@@ -88,7 +115,7 @@ Una ciudad con la etiqueta escrita a mano en `src/data/cities.js` (Venecia «vap
 **La etiqueta es solo texto:** los minutos de un tramo en transporte siguen saliendo de `transit.base` y `transit.speed`. No cambia el armado.
 
 **Tope de peso:** 30.000 bytes por ciudad (`TOPE_BYTES`). Es una alarma: la ciudad que lo pasa **no se escribe** y el generador termina con error.
-No se sube el tope ni se le hace un permiso a la ciudad sin consultarlo con Franco. Berlín, la más pesada, está en 27.621.
+No se sube el tope ni se le hace un permiso a la ciudad sin consultarlo con Franco. Berlín, la más pesada, está en 28.599.
 
 ## 3. Lo que se ve en la app
 
@@ -106,6 +133,54 @@ No se sube el tope ni se le hace un permiso a la ciudad sin consultarlo con Fran
   `ferry_terminal`, `aerialway`), para que no se vean dos veces y con otro dibujo; también con «Estaciones» apagado (el botón es para limpiar el mapa).
   Las paradas de ómnibus, los aeropuertos y las bocas de metro del fondo quedan: las paradas de ómnibus se taparán cuando Belanco dibuje las suyas.
 
+## 3b. La línea de cada tramo (parte B, v58.55)
+
+**No cambia el armado.** `rutaDeTramo(tramo, ciudad, perfil)` mira un tramo que el motor ya decidió hacer en transporte y busca qué línea lo
+cubre. Los minutos del tramo siguen siendo los del motor (una estimación general), no los de esa línea.
+
+- **La estación se elige por lo que sirve, no por la distancia:** primero una línea directa entre una estación cerca del origen y una cerca del
+  destino; si no hay, **una sola combinación** (en la misma estación o entre dos a 150 m o menos; nunca entre dos ramales de la misma línea). Con dos
+  combinaciones no se muestra línea.
+- **«Directa primero» tiene un límite:** si combinando la cuenta gruesa baja **más de un cuarto de hora** (`MIN_AHORRO_COMBINAR`), gana la
+  combinación. Sin el límite, en Londres mandaba 25 paradas por la línea Circle (casi toda la vuelta) del museo V&A a Portobello Road, cuando
+  combinando son 10. Por menos de un cuarto de hora, no combinar sigue ganando.
+- **«Cerca»** es el tramo máximo a pie del nivel del viajero, con tope de 800 m (`cercaDe`): 300 m en el nivel 1, 500 m en el 2, 800 m desde el 3.
+- Entre varias opciones gana la que menos «cuesta»: caminata (línea recta × 1,3, a 4,5 km/h) + 2 min por parada + 5 min por combinar
+  (`minutosDeRuta`). Es para elegir y para el aviso de minutos; **no se muestra como tiempo**.
+- **Una secuencia se viaja solo en el sentido que permiten los datos** (`-1`, sección 1). En un lazo de una sola mano las paradas se cuentan en el
+  sentido en que gira (no «por el lado corto»); en uno que se viaja en los dos sentidos, por el lado corto.
+- **La dirección sale del pedazo que de verdad se viaja:** si una estación aparece dos veces en la secuencia (la línea Circle de Londres pasa dos
+  veces por «Edgware Road»), se usan las posiciones elegidas y no la primera aparición. **Nunca es la estación donde uno sube** (un tren que
+  termina ahí mismo no orienta): en ese caso no se dice dirección. Un ida y vuelta guardado como A-B-A (la lancha de Hallstatt) cuenta como circular.
+- **Nunca se ofrece una línea que obligue a caminar más de la mitad del tramo** (en línea recta) ni un viaje de menos de 300 m. Si la única línea
+  que une los dos puntos cae en ese caso, **no se dice nada** (el tramo queda como antes): decir «no encontramos una línea» sería falso.
+- **Tampoco se ofrece si solo caminar hasta las estaciones ya lleva los minutos que el armado calculó para el tramo:** esa línea no es lo que el
+  armado supuso.
+- **Ciudades de islas (`transit.water`: Venecia) y tramos en barco (`l.boat`) o de excursión: no se sugiere línea.** «Cerca» se mide en línea
+  recta y no ve el agua: proponía bajar del otro lado del canal. Hacerlo bien pide distancias a pie reales hasta cada muelle (Caminatas 5).
+- **Sin recorrido:** si hay estaciones cerca pero **ninguna** línea une los dos puntos con una combinación, se muestra una estación cercana al
+  origen con el aviso («Estación cercana: … No encontramos una línea…»). No se dice «la más cercana»: se miran solo las estaciones con líneas
+  cargadas. Sin estación cerca, el tramo queda como antes.
+- **Lo que se ve:** el chip dice la línea («~22 min en Metro 1», «en Metro 4 y Tren B»); debajo, por cada línea: nombre con su color, «de X a Y»,
+  «dirección Z · N paradas» (hasta tres puntas; sin dirección si no se sabe o la línea es circular) y «Unos N m a pie hasta las estaciones
+  (estimado)». Al final del día, un aviso: de dónde salen las líneas, que no hay horarios y que hay que revisar.
+- **Aviso de minutos:** si la cuenta gruesa del recorrido (`minutosDeRuta`) pasa por **más de 10 minutos** lo que estimó el armado, el bloque dice
+  «Contando la caminata (y la combinación), puede llevar más que los ~N min estimados.». El margen es 10 y no 5 porque la cuenta gruesa tiene su
+  propio error y con 5 el aviso salía en la mitad de los tramos (con 10: París 27 %, Londres 13 %, Madrid 16 %, Berlín 21 %, Lisboa 39 %). La
+  diferencia de fondo (el armado supone 11 minutos entre caminar y esperar; con estaciones a 800 m se camina más) se arregla en la parte C.
+- **Desglose de la caminata:** renglón «Hasta las estaciones (estimado, no suma al total)». **No entra en el total ni en el máximo del día:** el
+  armado no lo cuenta (eso es la parte C). Con 800 m de «cerca» ronda 1 km por tramo: es el límite más importante de esta versión.
+- **Mapa:** las estaciones que usa lo que se ve (un día, o todos) van en la capa `estaciones-viaje`: con aro, desde zoom 11, por encima de los
+  recorridos y **aunque «Estaciones» esté apagado o su medio filtrado**. Al tocarlas la ventanita dice «La usa una línea sugerida para tu viaje».
+  El cartelito del tramo dice la línea y las estaciones.
+- Pruebas: `tests/unit/lineas.test.mjs`, `tests/unit/lineasvista.test.mjs`, los bloques «estaciones del viaje», «Sentidos» y «Cortes» de
+  `transporte.test.mjs` y `tests/browser/t73.py`.
+
+Cobertura medida el 26/12/2026 (pares de lugares del catálogo a 1,5–8 km; directa / combinación / sin línea), con 800 m: París 57/34/9 %,
+Londres 58/24/18, Madrid 53/27/19, Berlín 52/25/23, Lisboa 52/26/21, Innsbruck 80/1/19, Oporto 22/17/61, Hallstatt 9/0/91, Brujas 0/0/100.
+Con 500 m (nivel 2) la directa baja a 24–37 % en las grandes; con 300 m (nivel 1) más de la mitad de los tramos queda sin línea.
+El aviso «No encontramos una línea…» sale en 0–3 % de los tramos de las grandes (Lisboa 14–19 %, Innsbruck hasta 18 %).
+
 ## 4. Cargar ciudades (paso a paso)
 
 1. **Bajar lo crudo** con el importador, en GitHub (desde acá la red no deja; nunca desde `main`):
@@ -118,6 +193,8 @@ No se sube el tope ni se le hace un permiso a la ciudad sin consultarlo con Fran
    - ningún medio que la ciudad no tiene; ninguna línea turística entre los barcos;
    - el tren: pocas líneas y con sentido (si aparecen decenas, son variantes que no se juntaron: es la regla, no la ciudad);
    - «Lo que no entró»: que no haya quedado afuera algo que el viajero usa;
+   - **«Saltos» (v58.55):** cada salto que dice «se corta» es una línea que no se va a ofrecer para cruzar ese pedazo. Si las dos estaciones son
+     paradas seguidas de verdad y se sabe con seguridad, se confirma en `ajustes.mjs` (`seguidas`, con motivo); si no, se deja cortado;
    - los nombres: ninguno con número de vía o andén, ninguna estación repetida con otro nombre, ninguna que no sea de pasajeros
      (`tests/unit/transporte.test.mjs` lo controla sobre los datos cargados: sumar ahí lo que aparezca).
 5. **Si algo está mal:** primero se pregunta si es una regla general (se cambia `armar.mjs`, con su prueba primero). Solo lo que OpenStreetMap
@@ -142,6 +219,31 @@ No se sube el tope ni se le hace un permiso a la ciudad sin consultarlo con Fran
 - **Ciudades que no usan letras latinas (Atenas, Sofía…):** lo crudo ya guarda `name:es`, `name:en` e `int_name`, pero **todavía no está decidido
   cómo se muestra el nombre** (hoy sale el de `name`, en su alfabeto). Decidirlo con Franco antes de cargar la primera.
 - **Una estación le gana el toque a un paseo a pie** si se toca justo donde están los dos.
+- **Parte B, la dirección puede quedar incompleta en ramales:** si un ramal está contenido en otro más largo, se nombran solo las puntas del
+  largo (RER A hacia el este: dice «Boissy-Saint-Léger» y no «Marne-la-Vallée»). No manda a un tren equivocado, pero puede hacer dejar pasar uno
+  que también servía. Y cuando no se sabe la punta de un ramal, la dirección de ese ramal no se dice.
+- **Parte B, saltos cortados (ver «Cortes»):** quedan cortados el C-7 de Madrid (Ramón y Cajal–Pozuelo) y el tranvía 2 de Londres (Avenue
+  Road–Morden Road), que salen y vuelven a entrar de verdad. También, por las dudas, varios trenes de Londres (Elizabeth entre Liverpool Street y
+  Stratford, Southeastern, SWT, SN3.8, TL10), el barco 14 y el tranvía T1 de Venecia: esos tramos no se ofrecen. Los confirmados a mano como
+  seguidos están en `ajustes.mjs` (S25 de Berlín, Fertagus de Lisboa, Metropolitan y Elizabeth de Londres, C-10 de Madrid, RER B de París).
+- **Parte B, un salto «casi» raro no se corta:** el corte pide más de 3 veces lo normal de la línea. El tren SWT de Londres (lazo de Kingston) une
+  «Norbiton» con «North Sheen» (5,9 km contra un umbral de 6,0) y la app cuenta «1 parada» donde hay unas 8; lo mismo, por una parada, en Raynes
+  Park–Norbiton y en el ML2 de Madrid (Dos Castillas–Pozuelo Oeste). No toca a ningún par de lugares del catálogo. Con 2,5 veces se cortaría, pero
+  también tramos de verdad del metro (Central, Piccadilly, DLR): 35 saltos en vez de 20, casi todos para confirmar a mano. Mejora pendiente: poder
+  cortar a mano en `ajustes.mjs`.
+- **Parte B, el Elizabeth de Londres entre «London Liverpool Street» y «Stratford» está bien cortado:** ese salto es del recorrido por la estación
+  vieja de superficie; el recorrido por Whitechapel quedó entero.
+- **Parte B, paradas que quedan «solo de ida» por un hueco de OpenStreetMap:** si a un recorrido le falta una parada en un sentido, la app no ofrece
+  llegar ahí en ese sentido (sí salir). Pasa en «Parc de Sceaux» (RER B), «West Finchley» (Northern), «Highams Park», «Shortlands» y «Mehrower
+  Allee», todas en el borde. Es callar, no mentir.
+- **Parte B, una línea con un solo recorrido anotado se supone de ida y vuelta** (salvo los lazos). Si en la realidad es de una sola mano, la app
+  puede ofrecerla al revés: es un dato que falta en OpenStreetMap.
+- **Parte B, las puntas se muestran como están en OpenStreetMap,** con sus erratas («(Asnières-Genevilliers) Les Courtilles»).
+- **Parte B, los minutos no son los de la línea:** con una combinación y bastante caminata el viaje real puede tardar más que lo que dice el tramo.
+  Medido: la cuenta gruesa del recorrido da, de mediana, unos 5 minutos más que el armado en París (1 en Londres, 4 en Madrid y Berlín, 7 en
+  Lisboa). Cuando la diferencia pasa los 10 minutos, el bloque lo avisa (sección 3b). El arreglo de fondo es la parte C.
+- **Parte B, las estaciones del viaje suelen quedar debajo del pin del lugar** (están pegadas): se ven al acercar el mapa.
+- **Parte B, Berlín:** el S-Bahn sale como «Metro S3» (viene de la parte A: está anotado como `light_rail`).
 - **Líneas sin número:** se nombran por lo que su nombre dice antes de los dos puntos; en una estación, dos que se llaman igual se muestran una vez.
 - **Los datos son los de OpenStreetMap del día en que se bajaron** (la fecha está en cada archivo). Una estación nueva o cerrada después no se entera.
 - **Lo crudo de las 10 primeras ciudades se bajó antes de guardar `disused`, `abandoned`, `name:es`, `name:en` e `int_name`:** en ellas «fuera de
@@ -155,10 +257,11 @@ No se sube el tope ni se le hace un permiso a la ciudad sin consultarlo con Fran
 ## 6. Estado y lo que sigue
 
 - **Hecho (v58.54, parte A):** 10 ciudades — Berlín, Brujas, Hallstatt, Innsbruck, Lisboa, Londres, Madrid, Oporto, París y Venecia.
-- **Parte B (v58.55):** que el armado use las estaciones (caminar hasta la estación que sirve, el tramo en la línea, caminar desde la de
-  llegada). **Toca el motor:** necesita el OK de Franco y su línea `Aprobado-por-Franco` en cada commit.
-- **Carga de las ~240 ciudades restantes:** por tandas, en otros hilos y con un modelo más barato (pedido de Franco). Se le propone al publicar la parte B.
-- **Ómnibus:** una versión propia después de la 58.54 (mostrar la parada más cercana, con el aviso de verificar qué ómnibus tomar).
+- **Hecho (v58.55, parte B):** cada tramo en transporte dice la línea y las estaciones (sección 3b). **No tocó el motor.**
+- **Ómnibus:** la versión que sigue (mostrar la parada más cercana, con el aviso de verificar qué ómnibus tomar).
+- **Carga de las ~240 ciudades restantes:** por tandas, en otros hilos y con un modelo más barato (pedido de Franco).
+- **Parte C (dentro de Caminatas 5):** que el armado use las estaciones: contar la caminata hasta ellas en el máximo del día, minutos según la
+  línea, vaporetto en Venecia con distancias a pie reales. **Toca el motor:** necesita el OK de Franco y su línea `Aprobado-por-Franco` en cada commit.
 - **Caminatas 5:** «¿Cómo te vas a mover?» (auto alquilado, niveles 1 y 2).
 
 La definición completa y las decisiones están en el documento «Belanco · Caminatas 4 · Paradas y estaciones» (Claude Docs).

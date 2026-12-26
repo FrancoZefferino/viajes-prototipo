@@ -3,7 +3,7 @@
 Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/generar.mjs`: no editar a mano.
 
 - Etiqueta de los tramos: «metro, tranvía u ómnibus»
-- Peso: 22825 bytes (tope 30000)
+- Peso: 23658 bytes (tope 30000)
 - Paradas de ómnibus: 7915 · 2017 en el centro (no van a la app todavía)
 
 - Metro: 318 estaciones · 16 líneas · 0 estaciones sin línea · 201 en el centro
@@ -49,6 +49,10 @@ Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/g
 - Funicular Funiculaire (#622282): 2 estaciones en 1 recorrido · de Funiculaire Montmartre - Station inférieure a Funiculaire Montmartre Station Haute
 - Barco Marne Bois Bateau-Bus – Desserte semaine…: 3 estaciones en 1 recorrido · de Nogent-sur-Marne a Joinville RER
 - Barco Marne Bois Bateau-Bus – Desserte week-end/jour…: 3 estaciones en 1 recorrido · de Nogent-sur-Marne a Joinville - Port et Plage
+
+## Saltos (¿la línea sale de la ciudad y vuelve a entrar?)
+
+- Tren B: entre La Plaine - Stade de France y Paris Gare du Nord, 4,1 km (lo normal en la línea: 1,3 km; hasta 22 paradas fuera de la ciudad) → seguidas, confirmado a mano: son paradas seguidas del RER B
 
 ## Lo que no entró
 

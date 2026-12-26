@@ -3,7 +3,7 @@
 Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/generar.mjs`: no editar a mano.
 
 - Etiqueta de los tramos: «metro u ómnibus»
-- Peso: 20387 bytes (tope 30000)
+- Peso: 22319 bytes (tope 30000)
 - Paradas de ómnibus: 9197 · 2158 en el centro (no van a la app todavía)
 
 - Metro: 216 estaciones · 16 líneas · 0 estaciones sin línea · 88 en el centro
@@ -30,7 +30,7 @@ Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/g
 - Metro TG-B (#00afad): 11 estaciones en 1 recorrido · de Prince Regent a Tower Gateway
 - Metro Victoria (#0a9cda): 16 estaciones en 1 recorrido · de Brixton a Walthamstow Central
 - Metro Waterloo & City (#93ceba): 2 estaciones en 1 recorrido · de Waterloo a Bank
-- Tranvía 2 (#ff0000): 7 estaciones en 1 recorrido · de Beckenham Junction a Wimbledon
+- Tranvía 2 (#ff0000): 7 estaciones en 2 recorridos · de Morden Road a Wimbledon
 - Tranvía 4 (#b5e61d): 4 estaciones en 1 recorrido · de Morden Road a Wimbledon
 - Tren Chessington South - Waterloo: 6 estaciones en 2 recorridos · de London Waterloo a Raynes Park
 - Tren Elizabeth (#9364cc): 15 estaciones en 5 recorridos · de Custom House a Acton Main Line
@@ -46,33 +46,33 @@ Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/g
 - Tren SN3.2 (#90268f): 9 estaciones en 1 recorrido · de Crystal Palace a London Victoria
 - Tren SN3.4 (#90268f): 4 estaciones en 1 recorrido · de London Victoria a Mitcham Eastfields
 - Tren SN3.5 (#90268f): 7 estaciones en 1 recorrido · de Norbury a London Victoria
-- Tren SN3.8 (#90268f): 8 estaciones en 1 recorrido · de Anerley a London Bridge
+- Tren SN3.8 (#90268f): 8 estaciones en 2 recorridos · de Anerley a New Cross Gate
 - Tren SN3.9 (#90268f): 11 estaciones en 1 recorrido · de Beckenham Junction a London Bridge
 - Tren SN3.10 (#90268f): 10 estaciones en 1 recorrido · de Norbury a London Bridge
 - Tren SN3.12 (#90268f): 9 estaciones en 1 recorrido · de Mitcham Eastfields a London Bridge
 - Tren SWR: 7 estaciones en 2 recorridos · de London Waterloo a Norbiton
-- Tren SWT: 2 estaciones en 1 recorrido · de London Waterloo a Clapham Junction
+- Tren SWT: 2 estaciones en 2 recorridos · de Clapham Junction a Clapham Junction
 - Tren SWT: 4 estaciones en 1 recorrido · de Putney a London Waterloo
 - Tren SWT: 10 estaciones en 1 recorrido · de Kew Bridge a London Waterloo
 - Tren SWT: 13 estaciones en 2 recorridos · de London Waterloo a London Waterloo
 - Tren SX: 2 estaciones en 1 recorrido · de Tottenham Hale a London Liverpool Street
-- Tren Southeastern: 6 estaciones en 1 recorrido · de Charing Cross a Lee
-- Tren Southeastern: 7 estaciones en 1 recorrido · de Charing Cross a Clock House
-- Tren Southeastern: 10 estaciones en 1 recorrido · de Clock House a London Cannon Street
+- Tren Southeastern: 6 estaciones en 2 recorridos · de Charing Cross a London Bridge
+- Tren Southeastern: 7 estaciones en 2 recorridos · de Ladywell a Clock House
+- Tren Southeastern: 10 estaciones en 2 recorridos · de Clock House a New Cross
 - Tren Southeastern: 7 estaciones en 1 recorrido · de Grove Park a London Cannon Street
-- Tren Southeastern: 6 estaciones en 1 recorrido · de Shortlands a Herne Hill
-- Tren Southeastern: 6 estaciones en 1 recorrido · de Kidbrooke a Charing Cross
+- Tren Southeastern: 6 estaciones en 2 recorridos · de Shortlands a Herne Hill
+- Tren Southeastern: 6 estaciones en 2 recorridos · de Kidbrooke a Lewisham
 - Tren Southeastern: 2 estaciones en 1 recorrido · de London Bridge a London Cannon Street
 - Tren Southeastern: 4 estaciones en 1 recorrido · de London Victoria a Bellingham
 - Tren Suffragette (#18a95d): 10 estaciones en 1 recorrido · de Gospel Oak a Wanstead Park
-- Tren TL8 (#ee4b95): 15 estaciones en 1 recorrido · de Shortlands a Finsbury Park
-- Tren TL9 (#ee4b95): 17 estaciones en 1 recorrido · de Shortlands a Brent Cross West
-- Tren TL10 (#ee4b95): 13 estaciones en 2 recorridos · de Brent Cross West a Charlton
+- Tren TL8 (#ee4b95): 15 estaciones en 2 recorridos · de Shortlands a Finsbury Park
+- Tren TL9 (#ee4b95): 17 estaciones en 2 recorridos · de Shortlands a Brent Cross West
+- Tren TL10 (#ee4b95): 13 estaciones en 3 recorridos · de London Bridge a Kentish Town
 - Tren TL11 (#ee4b95): 15 estaciones en 1 recorrido · de Mitcham Eastfields a Hendon
 - Tren TL12 (#ee4b95): 18 estaciones en 1 recorrido · de Wimbledon Chase a Hendon
 - Tren Waterloo - Guildford via Epsom: 6 estaciones en 1 recorrido · de London Waterloo a Raynes Park
-- Tren Weaver (#9b0058): 16 estaciones en 2 recorridos · de White Hart Lane a London Liverpool Street
-- Tren Windrush (#dc241f): 28 estaciones en 5 recorridos · de Anerley a Highbury & Islington
+- Tren Weaver (#9b0058): 16 estaciones en 3 recorridos · de White Hart Lane a London Liverpool Street
+- Tren Windrush (#dc241f): 28 estaciones en 7 recorridos · de Anerley a Highbury & Islington
 - Teleférico Cable Car (#734fa0): 2 estaciones en 1 recorrido · de Greenwich Peninsula a Royal Docks
 - Barco RB1: 13 estaciones en 2 recorridos · de Battersea Power Station Pier a North Greenwich (QE2) Pier
 - Barco RB1X: 9 estaciones en 2 recorridos · de Westminster Pier a North Greenwich (QE2) Pier
@@ -80,6 +80,22 @@ Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/g
 - Barco RB4: 2 estaciones en 1 recorrido · de Rotherhithe Pier a Canary Wharf
 - Barco RB5: 2 estaciones en 1 recorrido · de North Greenwich (QE2) Pier a Royal Wharf
 - Barco RB6 (#00a0e2): 10 estaciones en 2 recorridos · de Putney Pier a Blackfriars Pier
+
+## Saltos (¿la línea sale de la ciudad y vuelve a entrar?)
+
+- Metro Metropolitan: entre Baker Street y Finchley Road, 3,2 km (lo normal en la línea: 0,9 km; hasta 12 paradas fuera de la ciudad) → seguidas, confirmado a mano: la línea Metropolitan no para entre las dos
+- Metro Metropolitan: entre Finchley Road y Wembley Park, 7,1 km (lo normal en la línea: 0,9 km; hasta 12 paradas fuera de la ciudad) → seguidas, confirmado a mano: la línea Metropolitan no para entre las dos
+- Tranvía 2: entre Avenue Road y Morden Road, 9,9 km (lo normal en la línea: 0,6 km; hasta 22 paradas fuera de la ciudad) → **se corta** (si son paradas seguidas de verdad, confirmarlo en `ajustes.mjs`, «seguidas»)
+- Tren Elizabeth: entre Acton Main Line y London Paddington, 6,3 km (lo normal en la línea: 1,8 km; hasta 7 paradas fuera de la ciudad) → seguidas, confirmado a mano: Acton Main Line es la primera parada al oeste de Paddington
+- Tren Elizabeth: entre Acton Main Line y Paddington, 6,2 km (lo normal en la línea: 1,8 km; hasta 9 paradas fuera de la ciudad) → seguidas, confirmado a mano: Acton Main Line es la primera parada al oeste de Paddington
+- Tren Elizabeth: entre London Liverpool Street y Stratford, 6 km (lo normal en la línea: 1,8 km; hasta 10 paradas fuera de la ciudad) → **se corta** (si son paradas seguidas de verdad, confirmarlo en `ajustes.mjs`, «seguidas»)
+- Tren SN3.8: entre London Bridge y New Cross Gate, 4,5 km (lo normal en la línea: 1,3 km; hasta 3 paradas fuera de la ciudad) → **se corta** (si son paradas seguidas de verdad, confirmarlo en `ajustes.mjs`, «seguidas»)
+- Tren SWT: entre Clapham Junction y London Waterloo, 5,9 km (lo normal en la línea: 1,3 km; hasta 16 paradas fuera de la ciudad) → **se corta** (si son paradas seguidas de verdad, confirmarlo en `ajustes.mjs`, «seguidas»)
+- Tren Southeastern: entre Ladywell y London Bridge, 7,1 km (lo normal en la línea: 2,3 km; hasta 4 paradas fuera de la ciudad) → **se corta** (si son paradas seguidas de verdad, confirmarlo en `ajustes.mjs`, «seguidas»)
+- Tren Southeastern: entre Lewisham y London Bridge, 6,6 km (lo normal en la línea: 1,6 km; hasta 12 paradas fuera de la ciudad) → **se corta** (si son paradas seguidas de verdad, confirmarlo en `ajustes.mjs`, «seguidas»)
+- Tren Southeastern: entre London Bridge y New Cross, 4,8 km (lo normal en la línea: 1,1 km; hasta 4 paradas fuera de la ciudad) → **se corta** (si son paradas seguidas de verdad, confirmarlo en `ajustes.mjs`, «seguidas»)
+- Tren TL10: entre Deptford y London Bridge, 5 km (lo normal en la línea: 1,3 km; hasta 23 paradas fuera de la ciudad) → **se corta** (si son paradas seguidas de verdad, confirmarlo en `ajustes.mjs`, «seguidas»)
+- Tren TL10: entre London St. Pancras International y West Hampstead Thameslink, 4,8 km (lo normal en la línea: 1,3 km; hasta 23 paradas fuera de la ciudad) → **se corta** (si son paradas seguidas de verdad, confirmarlo en `ajustes.mjs`, «seguidas»)
 
 ## Lo que no entró
 

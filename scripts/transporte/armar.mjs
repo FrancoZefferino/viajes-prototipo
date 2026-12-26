@@ -11,6 +11,7 @@ const UNIR_M = 250;        // dos estaciones del mismo medio y el mismo nombre a
 const PARADA_NOMBRE_M = 300;   // una parada de una línea es la estación del mismo medio y el mismo nombre que esté a menos de esto
 const PARADA_CERCA_M = 100;    // … o, si no hay, la estación del mismo medio que esté a menos de esto (aunque se llame distinto o no tenga nombre);
                                //   y si tampoco, la más cercana (a menos de PARADA_NOMBRE_M) cuyo nombre contiene el de la parada, o al revés
+const SALTO_M = 2000, SALTO_VECES = 3, SALTO_MIN_DATOS = 4;   // v58.55: un salto «raro» entre dos paradas seguidas de un recorrido con paradas afuera (ver «Cortes»)
 const MUELLE_M = 150;          // un terminal de barco sin línea a menos de esto de otro que ya entró es el mismo muelle: no se repite
 
 // Para comparar nombres: sin mayúsculas, acentos ni signos. Valen las letras y cifras de cualquier alfabeto (griego, cirílico…), no solo las latinas.
@@ -96,6 +97,42 @@ export function nombreLinea(t) {
   // hasta 48 letras; uno más largo se corta al final de una palabra y lo dice con «…»
   return n.length <= 48 ? n : n.slice(0, 47).replace(/\s+\S*$/, '').replace(/[\s,;:–—-]+$/, '') + '…';
 }
+// v58.55 · parte B · La punta de una línea como la escribe OpenStreetMap («to» y «from» del recorrido): un texto corto, o nada.
+export function nombrePunta(v) { const n = String(v || '').replace(/\s+/g, ' ').trim(); return n && n.length <= 40 ? n : ''; }
+// ¿Dos nombres son el mismo lugar? Iguales sin mirar mayúsculas, acentos ni signos, o todas las palabras de uno están en el otro, en cualquier orden
+// («Mitte, Am Kupfergraben» y «Am Kupfergraben»; «Noisy-le-Sec-Gare» y «Gare de Noisy-le-Sec»). Vale porque se comparan la punta y una parada del MISMO recorrido.
+function mismoLugar(a, b) {
+  const x = norm(a).split(' ').filter(Boolean), y = norm(b).split(' ').filter(Boolean);
+  return !!x.length && !!y.length && (x.every(w => y.includes(w)) || y.every(w => x.includes(w)));
+}
+// Hacia dónde va una secuencia guardada S (estaciones por número), en sus dos sentidos: [hacia el final, hacia el principio]. Cada uno es
+//   null       la punta es la estación del extremo (lo más común: una línea que entra entera en la ciudad);
+//   [nombres]  las puntas que dice OpenStreetMap, cuando no son esa estación: la secuencia está cortada por la caja de la ciudad (el RER A de París se
+//              guarda hasta «Saint-Maur Créteil» y va a «Boissy-Saint-Léger») o termina en un lazo. Vacío: no se sabe, y no se dice dirección.
+// Cuentan solo los recorridos que hacen esa secuencia entera, al derecho o al revés: uno más corto no llega a todas sus estaciones. Si un sentido no
+// tiene recorrido cargado, se usa de dónde sale el otro («from»). Un recorrido entero (sin paradas fuera de la caja) que no dice su punta, o que dice
+// la del otro extremo (el dato se contradice), termina en su última parada.
+const EXTREMO = Symbol('extremo');
+function puntasDe(S, recs, estaciones) {
+  const igual = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+  const inv = [...S].reverse(), nomFin = estaciones[S[S.length - 1]].nombre, nomIni = estaciones[S[0]].nombre;
+  const que = (dice, entera, aca, alla) => (dice && mismoLugar(dice, aca) ? EXTREMO : dice && !(entera && mismoLugar(dice, alla)) ? dice : entera ? EXTREMO : null);
+  const fin = [], ini = [], finResp = [], iniResp = [];
+  const suma = (arr, x) => { if (x && !arr.some(y => y === x || (typeof x === 'string' && typeof y === 'string' && norm(x) === norm(y)))) arr.push(x); };
+  for (const r of recs) {
+    const der = igual(r.s, S), rev = !der && igual(r.s, inv);
+    if (!der && !rev) continue;
+    const aca = der ? nomFin : nomIni, alla = der ? nomIni : nomFin;   // «acá» es donde termina este recorrido
+    suma(der ? fin : ini, que(r.to, r.entera, aca, alla));
+    suma(der ? iniResp : finResp, que(r.from, r.entera, alla, aca));
+  }
+  const cod = (arr, resp, nom) => {
+    const a = arr.length ? arr : resp;
+    if (a.length === 1 && a[0] === EXTREMO) return null;
+    return a.map(x => (x === EXTREMO ? nom : x)).filter(Boolean).filter((x, i, l) => l.findIndex(y => norm(y) === norm(x)) === i).sort(menor);
+  };
+  return [cod(fin, finResp, nomFin), cod(ini, iniResp, nomIni)];
+}
 // Qué recorridos son la misma línea: mismo medio y mismas palabras en el número (o en el nombre, si no tiene número), en cualquier orden. Así la ida y la
 // vuelta son una línea aunque el número cambie con el sentido («U PSB-BRA», «U BRA-PSB») o no haya número. La red no cuenta: muchas veces la dice un solo sentido.
 export function claveLinea(medio, t) {
@@ -123,9 +160,10 @@ export function etiquetaDe(n) {
 }
 
 // crudo (lo que deja reducirTransporte) + ajustes de la ciudad → { datos, control }.
-//   datos:   { v: 1, o: [lat, lng], e: [[medio, nombre, dLat, dLng]], l: [[medio, número, color, [secuencias de estaciones]]], bus: cantidad de paradas de ómnibus }
+//   datos:   { v: 1, o: [lat, lng], e: [[medio, nombre, dLat, dLng]], l: [[medio, número, color, [secuencias de estaciones], (puntas, si no son las estaciones de los extremos)]], bus: cantidad de paradas de ómnibus, (p: [nombres de puntas]) }
 //            el lugar de una estación es o + [dLat, dLng] / 100000 (enteros: pesa menos que dos números con decimales y conserva los 5 decimales)
-//   control: { medios: { metro: { est, lineas }, … }, sinLinea: { medio: n }, centro: { metro, tranvia, bus, barco }, bus, descartes: [{ que, motivo, n }], bytes, etiqueta }
+//   control: { medios: { metro: { est, lineas }, … }, sinLinea: { medio: n }, centro: { metro, tranvia, bus, barco }, bus, descartes: [{ que, motivo, n }],
+//              saltos: [{ linea, de, a, km, normal, fuera, cortado, (motivo) }], bytes, etiqueta }
 export function armarTransporte(crudo, ajustes = {}) {
   const descartes = new Map();
   const descarta = (que, motivo) => { const k = que + '\n' + motivo, d = descartes.get(k); if (d) d.n++; else descartes.set(k, { que, motivo, n: 1 }); };
@@ -175,10 +213,41 @@ export function armarTransporte(crudo, ajustes = {}) {
     for (const [lat, lng, nombre] of x.p) { const e = estacionDe(m.medio, lat, lng, nombre); if (sec[sec.length - 1] !== e) sec.push(e); }
     if (sec.length < 2) { descarta(queRuta(t), 'sin paradas en la ciudad'); continue; }
     const k = claveLinea(m.medio, t);
-    if (!lineas.has(k)) lineas.set(k, { medio: m.medio, ref: nombreLinea(t), color: '', secs: [] });
+    if (!lineas.has(k)) lineas.set(k, { medio: m.medio, ref: nombreLinea(t), color: '', secs: [], rec: [], crudos: [] });
     const l = lineas.get(k);
     if (!l.color) l.color = colorDe(t.colour);
-    l.secs.push(sec);
+    l.crudos.push({ sec, to: nombrePunta(t.to), from: nombrePunta(t.from), fuera: x.fuera > 0 ? x.fuera : 0, lazo: t.roundtrip === 'yes' });   // v58.55: hacia dónde va (para la «dirección» del tramo)
+  }
+
+  // 2b. Cortes (v58.55, revisión del 26/12/2026). Lo crudo dice cuántas paradas de un recorrido quedaron fuera de la caja, pero no dónde: si la línea
+  // sale de la ciudad y vuelve a entrar, las dos estaciones de los bordes quedan seguidas (el C-7 de Madrid unía Ramón y Cajal con Pozuelo: 10 km y 12
+  // paradas afuera) y la app contaría «1 parada». En un recorrido con paradas afuera, un salto de más de SALTO_M y de más de SALTO_VECES lo normal en esa
+  // línea (la mediana de sus saltos; con menos de SALTO_MIN_DATOS, la del medio en la ciudad) se corta: quedan dos recorridos. Antes callar que inventar.
+  // Un salto así que es de verdad (un puente, un tramo sin paradas) se confirma a mano en ajustes.mjs («seguidas», con su motivo). El control los lista todos.
+  const saltos = new Map();
+  const mediana = a => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+  const saltosDe = sec => sec.slice(1).map((e, i) => metros(sec[i], e)), delMedio = new Map();
+  for (const l of lineas.values()) { l.saltos = l.crudos.flatMap(c => saltosDe(c.sec)); delMedio.set(l.medio, [...(delMedio.get(l.medio) || []), ...l.saltos]); }
+  const confirmada = (l, a, b) => ((ajustes && ajustes.seguidas) || []).find(x => x.medio === l.medio && x.ref === l.ref && Array.isArray(x.entre) && x.entre.length === 2
+    && [norm(x.entre[0]), norm(x.entre[1])].sort().join('\n') === [a.nm, b.nm].sort().join('\n'));
+  for (const l of lineas.values()) {
+    const base = l.saltos.length >= SALTO_MIN_DATOS ? l.saltos : delMedio.get(l.medio).length >= SALTO_MIN_DATOS ? delMedio.get(l.medio) : null, normal = base ? mediana(base) : 0;
+    for (const c of l.crudos) {
+      const piezas = [[c.sec[0]]];
+      for (let i = 1; i < c.sec.length; i++) {
+        const a = c.sec[i - 1], b = c.sec[i], m = metros(a, b);
+        let corta = false;
+        if (c.fuera > 0 && normal > 0 && m > SALTO_M && m > SALTO_VECES * normal) {
+          const conf = confirmada(l, a, b), [x, y] = menor(a.nombre, b.nombre) <= 0 ? [a, b] : [b, a], k = l.medio + '\n' + l.ref + '\n' + x.nombre + '\n' + y.nombre, ya = saltos.get(k);
+          corta = !conf;
+          if (ya) ya.fuera = Math.max(ya.fuera, c.fuera);
+          else saltos.set(k, { linea: `${NOMBRE_MEDIO[l.medio]} ${l.ref}`.trim(), de: x.nombre, a: y.nombre, km: Math.round(m / 100) / 10, normal: Math.round(normal / 100) / 10, fuera: c.fuera, cortado: corta, ...(conf ? { motivo: conf.motivo } : {}) });
+        }
+        if (corta) piezas.push([b]); else piezas[piezas.length - 1].push(b);
+      }
+      // un pedazo de una sola estación también se guarda: así esa estación sigue mostrando la línea (no sirve para viajar: la app pide dos o más)
+      for (const sec of piezas) { l.secs.push(sec); l.rec.push({ sec, to: c.to, from: c.from, entera: !(c.fuera > 0), lazo: c.lazo }); }
+    }
   }
 
   // 3. Qué estaciones quedan: las que tienen línea y las que tienen nombre. Un terminal de barco sin línea entra solo donde el barco es transporte de la
@@ -197,18 +266,52 @@ export function armarTransporte(crudo, ajustes = {}) {
     .sort((a, b) => MEDIOS.indexOf(a.medio) - MEDIOS.indexOf(b.medio) || menor(a.nombre, b.nombre) || a.lat - b.lat || a.lng - b.lng);
   const idx = new Map(quedan.map((e, i) => [e, i]));
 
-  // 4. Secuencias de cada línea: no se repite la misma, su inversa ni una contenida en otra
+  // 4. Secuencias de cada línea. Cada recorrido de OpenStreetMap va en UN sentido. Se guardan los recorridos máximos de cada sentido (uno contenido en
+  // otro del mismo sentido no se repite), y cada uno lleva si además se viaja al revés (v58.55, revisión del 26/12/2026; antes se guardaba uno solo
+  // por par y la app lo recorría en los dos sentidos: el S41 de Berlín, que gira en sentido horario, salía para ir al revés, y en el Metro 10 de París
+  // mandaba a esperar en un andén por donde el tren pasa solo en el otro sentido). Se viaja al revés si:
+  //   · está cargado el recorrido inverso, igual (lo normal: ida y vuelta por las mismas estaciones; se guarda uno solo de los dos); o
+  //   · ningún recorrido de la línea va para el otro lado (OpenStreetMap cargó un solo sentido para los dos: pasa en funiculares y teleféricos),
+  //     salvo que sea un lazo (termina donde empieza, o dice roundtrip=yes): un lazo con un solo recorrido se viaja en un solo sentido.
+  // Si la vuelta está cargada pero con otras paradas, cada recorrido vale solo en su sentido.
   const dentroDe = (corta, larga) => { for (let i = 0; i + corta.length <= larga.length; i++) if (corta.every((v, j) => larga[i + j] === v)) return true; return false; };
-  const L = [...lineas.values()].sort((a, b) => MEDIOS.indexOf(a.medio) - MEDIOS.indexOf(b.medio) || natural(a.ref, b.ref)).map(l => {
-    const todas = l.secs.map(s => s.map(e => idx.get(e))).sort((a, b) => b.length - a.length);   // estable: a igual largo, el orden de los recorridos
-    const quedanS = [];
-    for (const s of todas) { const inv = [...s].reverse(); if (!quedanS.some(q => dentroDe(s, q) || dentroDe(inv, q))) quedanS.push(s); }
+  const igualS = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+  // ¿«r» pasa por estaciones de «q» en el orden contrario? (más veces hacia atrás que hacia adelante)
+  const opuesta = (r, q) => {
+    const pos = new Map(); q.forEach((v, i) => { if (!pos.has(v)) pos.set(v, i); });
+    let sube = 0, baja = 0, ant = null;
+    for (const v of r) { if (!pos.has(v)) continue; const p = pos.get(v); if (ant !== null) { if (p > ant) sube++; else if (p < ant) baja++; } ant = p; }
+    return baja > sube;
+  };
+  const NO = Symbol('no se viaja en ese sentido');
+  const L = [...lineas.values()].filter(l => l.secs.length).sort((a, b) => MEDIOS.indexOf(a.medio) - MEDIOS.indexOf(b.medio) || natural(a.ref, b.ref)).map(l => {
+    const recs = l.rec.map(r => ({ ...r, s: r.sec.map(e => idx.get(e)) })).sort((a, b) => menor(a.to, b.to) || menor(a.from, b.from) || (a.entera ? 0 : 1) - (b.entera ? 0 : 1));   // el orden de lo crudo no cuenta
+    const crudas = l.secs.map(s => s.map(e => idx.get(e)));
+    const todas = [...crudas].sort((a, b) => b.length - a.length);   // estable: a igual largo, el orden de los recorridos
+    const maximas = [];
+    for (const s of todas) if (!maximas.some(q => dentroDe(s, q))) maximas.push(s);
+    const quedanS = [], vuelta = new Map();
+    for (const q of maximas) {
+      if (quedanS.some(k => vuelta.get(k) && dentroDe(q, [...k].reverse()))) continue;   // es la vuelta (o parte de la vuelta) de una que ya se viaja en los dos sentidos
+      const inv = [...q].reverse(), lazo = q[0] === q[q.length - 1] || recs.some(r => r.lazo && igualS(r.s, q));
+      vuelta.set(q, q.length < 2 || crudas.some(r => igualS(r, inv)) || (!lazo && !crudas.some(r => opuesta(r, q))));
+      quedanS.push(q);
+    }
     quedanS.sort((a, b) => b.length - a.length || menor(a.join(','), b.join(',')) || 0);
-    return [MEDIOS.indexOf(l.medio), l.ref, l.color, quedanS];
+    return [MEDIOS.indexOf(l.medio), l.ref, l.color, quedanS, quedanS.flatMap(S => { const [fin, ini] = puntasDe(S, recs, quedan); return [fin, vuelta.get(S) ? ini : NO]; })];
   });
+  // v58.55: las puntas (ver puntasDe) se guardan compactas, por el tope de peso: los nombres una sola vez en «p», y en cada línea, por secuencia, dos valores
+  // (hacia el final, hacia el principio): 0 = la estación del extremo; n = p[n - 1]; [n, m] = varias; [] = no se sabe; -1 (solo hacia el principio) = la
+  // secuencia no se viaja al revés. Una línea que es toda 0 no lleva nada.
+  const P = [...new Set(L.flatMap(l => l[4]).filter(Array.isArray).flat())].sort(menor), nP = new Map(P.map((n, i) => [n, i + 1]));
+  for (const l of L) {
+    const c = l[4].map(x => (x === NO ? -1 : x === null ? 0 : x.length === 1 ? nP.get(x[0]) : x.map(n => nP.get(n))));
+    if (c.every(v => v === 0)) l.length = 4; else l[4] = c;
+  }
 
   const o = quedan.length ? [r5(Math.min(...quedan.map(e => e.lat))), r5(Math.min(...quedan.map(e => e.lng)))] : [0, 0];
   const datos = { v: 1, o, e: quedan.map(e => [MEDIOS.indexOf(e.medio), e.nombre, Math.max(0, Math.round((e.lat - o[0]) * 1e5)), Math.max(0, Math.round((e.lng - o[1]) * 1e5))]), l: L, bus: (crudo.bus || []).length };
+  if (P.length) datos.p = P;
   // cuántas estaciones de cada medio de la etiqueta (y paradas de ómnibus) están en la mitad central de la ciudad
   const centro = { metro: 0, tranvia: 0, bus: (crudo.bus || []).filter(b => central({ lat: b[1], lng: b[2] })).length, barco: 0 };
   for (const e of quedan) if (e.medio in centro && central(e)) centro[e.medio]++;
@@ -216,6 +319,7 @@ export function armarTransporte(crudo, ajustes = {}) {
   for (const m of MEDIOS) medios[m] = { est: quedan.filter(e => e.medio === m).length, lineas: L.filter(l => MEDIOS[l[0]] === m).length };
   for (const e of quedan) if (!e.lineas.size) sinLinea[e.medio] = (sinLinea[e.medio] || 0) + 1;
   const control = { medios, sinLinea, centro, bus: datos.bus, descartes: [...descartes.values()].sort((a, b) => menor(a.motivo, b.motivo) || menor(a.que, b.que)),
+    saltos: [...saltos.values()].sort((a, b) => menor(a.linea, b.linea) || menor(a.de, b.de) || menor(a.a, b.a)),
     bytes: Buffer.byteLength(JSON.stringify(datos)), etiqueta: etiquetaDe(centro) };
   return { datos, control };
 }

@@ -3,7 +3,7 @@
 Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/generar.mjs`: no editar a mano.
 
 - Etiqueta de los tramos: «metro, tranvía u ómnibus»
-- Peso: 4371 bytes (tope 30000)
+- Peso: 4656 bytes (tope 30000)
 - Paradas de ómnibus: 3122 · 792 en el centro (no van a la app todavía)
 
 - Metro: 52 estaciones · 6 líneas · 0 estaciones sin línea · 21 en el centro
@@ -35,6 +35,10 @@ Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/g
 - Tren U VGO-PSB (#3caeef): 5 estaciones en 1 recorrido · de Palmilheira a Porto - São Bento
 - Funicular Funicular dos Guindais: 2 estaciones en 1 recorrido · de Batalha a Ribeira
 - Barco Travessia Fluvial: 2 estaciones en 1 recorrido · de Afurada a Cais do Ouro
+
+## Saltos (¿la línea sale de la ciudad y vuelve a entrar?)
+
+(ninguno)
 
 ## Lo que no entró
 

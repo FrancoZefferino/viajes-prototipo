@@ -29,6 +29,10 @@ function textoControl(id, crudo, datos, c) {
   L.push('', '## Líneas', '');
   for (const l of datos.l) L.push(`- ${NOMBRE_MEDIO[MEDIOS[l[0]]]} ${l[1]}${l[2] ? ` (#${l[2]})` : ''}: ${new Set(l[3].flat()).size} estaciones en ${l[3].length} ${l[3].length === 1 ? 'recorrido' : 'recorridos'} · de ${datos.e[l[3][0][0]][1] || '(sin nombre)'} a ${datos.e[l[3][0][l[3][0].length - 1]][1] || '(sin nombre)'}`);
   if (!datos.l.length) L.push('(ninguna)');
+  // v58.55: saltos raros en recorridos que tienen paradas fuera de la ciudad. Hay que leerlos: los cortados dejan de unir esas dos estaciones
+  L.push('', '## Saltos (¿la línea sale de la ciudad y vuelve a entrar?)', '');
+  for (const x of c.saltos || []) L.push(`- ${x.linea}: entre ${x.de} y ${x.a}, ${String(x.km).replace('.', ',')} km (lo normal en la línea: ${String(x.normal).replace('.', ',')} km; hasta ${x.fuera} paradas fuera de la ciudad) → ${x.cortado ? '**se corta** (si son paradas seguidas de verdad, confirmarlo en `ajustes.mjs`, «seguidas»)' : `seguidas, confirmado a mano: ${x.motivo}`}`);
+  if (!(c.saltos || []).length) L.push('(ninguno)');
   L.push('', '## Lo que no entró', '');
   const porMotivo = new Map();
   for (const d of c.descartes) { if (!porMotivo.has(d.motivo)) porMotivo.set(d.motivo, []); porMotivo.get(d.motivo).push(d); }

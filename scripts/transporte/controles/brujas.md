@@ -12,6 +12,10 @@ Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/g
 
 (ninguna)
 
+## Saltos (¿la línea sale de la ciudad y vuelve a entrar?)
+
+(ninguno)
+
 ## Lo que no entró
 
 - **barco turístico** (6):

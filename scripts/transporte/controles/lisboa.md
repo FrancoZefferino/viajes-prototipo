@@ -3,7 +3,7 @@
 Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/generar.mjs`: no editar a mano.
 
 - Etiqueta de los tramos: «metro, tranvía u ómnibus»
-- Peso: 10080 bytes (tope 30000)
+- Peso: 10417 bytes (tope 30000)
 - Paradas de ómnibus: 4064 · 966 en el centro (no van a la app todavía)
 
 - Metro: 68 estaciones · 7 líneas · 0 estaciones sin línea · 27 en el centro
@@ -52,6 +52,10 @@ Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/g
 - Barco Transtejo Soflusa (#5284c4): 2 estaciones en 1 recorrido · de Seixal a Barreiro
 - Barco Transtejo Soflusa (#5284c4): 3 estaciones en 1 recorrido · de Cais do Sodré a Cais do Sodré
 - Barco Transtejo Soflusa (#5284c4): 3 estaciones en 1 recorrido · de Cais do Sodré a Cais do Sodré
+
+## Saltos (¿la línea sale de la ciudad y vuelve a entrar?)
+
+- Tren Fertagus: entre Campolide y Pragal, 7,5 km (lo normal en la línea: 1,6 km; hasta 8 paradas fuera de la ciudad) → seguidas, confirmado a mano: son paradas seguidas: entre las dos está el puente 25 de Abril, sin paradas
 
 ## Lo que no entró
 
