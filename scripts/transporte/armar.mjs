@@ -9,17 +9,27 @@ export const TOPE_BYTES = 30000;
 // Distancias, en metros
 const UNIR_M = 250;        // dos estaciones del mismo medio y el mismo nombre a menos de esto son una sola (las dos manos de una parada)
 const PARADA_NOMBRE_M = 300;   // una parada de una línea es la estación del mismo medio y el mismo nombre que esté a menos de esto
-const PARADA_CERCA_M = 100;    // … o, si no hay, la estación del mismo medio que esté a menos de esto (aunque se llame distinto o no tenga nombre)
+const PARADA_CERCA_M = 100;    // … o, si no hay, la estación del mismo medio que esté a menos de esto (aunque se llame distinto o no tenga nombre);
+                               //   y si tampoco, la más cercana (a menos de PARADA_NOMBRE_M) cuyo nombre contiene el de la parada, o al revés
 const MUELLE_M = 150;          // un terminal de barco sin línea a menos de esto de otro que ya entró es el mismo muelle: no se repite
 
-const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+// Para comparar nombres: sin mayúsculas, acentos ni signos. Valen las letras y cifras de cualquier alfabeto (griego, cirílico…), no solo las latinas.
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const metros = (a, b) => { const ky = 111320, kx = 111320 * Math.cos(((a.lat + b.lat) / 2) * Math.PI / 180); return Math.hypot((a.lat - b.lat) * ky, (a.lng - b.lng) * kx); };
 const r5 = v => +(+v).toFixed(5);
 const sinAcentos = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 // Un paseo en barco, por cómo se llama: no es transporte (los barcos turísticos van a ser paseos con entrada, más adelante)
-const TURISTICO = /\b(tours?|cruises?|sightseeing|rundfahrt(en)?|croisieres?|cruceros?|crocier[ae]|cruzeiros?)\b/;
-// El nombre de una estación, sin la letra del muelle o del andén al final («Rialto "B"» → «Rialto»): así los muelles de una parada son una sola estación
-const nombreEstacion = v => String(v || '').trim().replace(/\s*"[A-Za-z]\d?"$/, '').trim();
+// («croisere» también: así está escrito en más de un terminal). Ojo: «tour» es torre en francés; solo se mira en barcos.
+const TURISTICO = /\b(tours?|cruises?|sightseeing|rundfahrt(en)?|croisi?eres?|cruceros?|crocier[ae]|cruzeiros?)\b/;
+const esTuristico = (...textos) => TURISTICO.test(sinAcentos(textos.filter(Boolean).join(' · ')));
+// Una estación que ya no funciona, por cómo se llama o por quien la opera («ehemalige Seilbahnstation», operador «stillgelegt»)
+const SIN_SERVICIO = /\b(ehemalig\w*|stillgelegt\w*|disused|abandoned|former|fuera de servicio|en desuso|dismess[ao]|desaffecte\w*|desativad[ao])\b/;
+// Una playa de cargas, por cómo se llama («Estación de Mercancías», «Güterbahnhof»)
+const DE_CARGAS = /\b(mercancias|freight|goods yard|guterbahnhof|rangierbahnhof|marchandises|gare de triage|scalo merci|mercadorias)\b/;
+// El nombre de una estación, sin la letra del muelle («Rialto "B"» → «Rialto») ni el número de vía o de andén al final («Atocha - Vía 6», «Chamartín (Vía 3)»,
+// «Canary Wharf Platforms 3 & 4», «Hauptbahnhof Gleis 12»): así los muelles y los andenes de una estación son una sola. «Gran Vía» no cambia: no lleva número.
+const ANDEN = /\s*[-–—,(]?\s*\b(v[ií]a|platforms?|gleis|voie|binario|and[eé]n|perron|spoor|bahnsteig)\s*\d+[a-z]?(\s*(&|\+|\/|,|y|and|und|et|e)\s*\d+[a-z]?)*\s*\)?\s*$/i;
+const nombreEstacion = v => { const s = String(v || '').trim().replace(/\s*"[A-Za-z]\d?"$/, '').trim(), sin = s.replace(ANDEN, '').trim(); return sin || s; };
 const menor = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const ORD = { n: 0, w: 1, r: 2 };
 const porClave = (a, b) => ORD[a.k[0]] - ORD[b.k[0]] || +a.k.slice(1) - +b.k.slice(1);
@@ -55,8 +65,10 @@ function medioDeEstacion(t) {
 }
 // Por qué una estación no entra (o null si entra)
 function fueraEstacion(t, medio) {
-  if (medio === 'barco' && (t.tourism || t.attraction === 'boat_ride' || t.mooring === 'cruise' || TURISTICO.test(sinAcentos(t.name)))) return 'barco turístico';
-  if (medio === 'tren' && (/^(miniature|freight)$/.test(t.station || '') || /^(freight|industrial|military|test)$/.test(t.usage || ''))) return 'no es una estación de pasajeros';
+  if (medio === 'barco' && (t.tourism || t.attraction === 'boat_ride' || t.mooring === 'cruise' || esTuristico(t.name, t.operator))) return 'barco turístico';
+  if (t.disused === 'yes' || t.abandoned === 'yes' || SIN_SERVICIO.test(sinAcentos([t.name, t.operator].filter(Boolean).join(' · ')))) return 'fuera de servicio';
+  if (medio === 'tren' && t.usage === 'tourism') return 'tren turístico';
+  if (medio === 'tren' && (/^(miniature|freight)$/.test(t.station || '') || /^(freight|industrial|military|test)$/.test(t.usage || '') || DE_CARGAS.test(sinAcentos(t.name)))) return 'no es una estación de pasajeros';
   return null;
 }
 // Qué medio es un recorrido y, si no entra, por qué
@@ -66,7 +78,7 @@ function medioDeRuta(t) {
   if (r === 'tram') return { medio: 'tranvia' };
   if (r === 'funicular') return { medio: 'funi' };
   if (r === 'aerialway') return { medio: 'tele' };
-  if (r === 'ferry') return t.tourism || TURISTICO.test(sinAcentos(nombreLinea(t))) ? { medio: 'barco', motivo: 'barco turístico' } : { medio: 'barco' };
+  if (r === 'ferry') return t.tourism || esTuristico(t.ref, t.name) ? { medio: 'barco', motivo: 'barco turístico' } : { medio: 'barco' };
   if (r === 'train') {
     if (/(^|;)\s*commuter\s*(;|$)/.test(t.service || '') || /^(suburban|urban)$/.test(t.passenger || '')) return { medio: 'tren' };
     if (/night/.test(t.service || '')) return { medio: 'tren', motivo: 'tren nocturno' };
@@ -79,7 +91,9 @@ const sacada = (ajustes, medio, t) => ((ajustes && ajustes.fuera) || []).find(a 
 // Cómo se nombra una línea: por su número; si no tiene, por lo que su nombre dice antes de los dos puntos («Funicular dos Guindais: Batalha → Ribeira»).
 export function nombreLinea(t) {
   const ref = String(t.ref || '').trim(), nombre = String(t.name || '').trim(), antes = nombre.split(':')[0].trim();
-  return (ref || (nombre.includes(':') && antes.length >= 3 ? antes : nombre) || '?').slice(0, 48);
+  const n = ref || (nombre.includes(':') && antes.length >= 3 ? antes : nombre) || '?';
+  // hasta 48 letras; uno más largo se corta al final de una palabra y lo dice con «…»
+  return n.length <= 48 ? n : n.slice(0, 47).replace(/\s+\S*$/, '').replace(/[\s,;:–—-]+$/, '') + '…';
 }
 // Qué recorridos son la misma línea: mismo medio y mismas palabras en el número (o en el nombre, si no tiene número), en cualquier orden. Así la ida y la
 // vuelta son una línea aunque el número cambie con el sentido («U PSB-BRA», «U BRA-PSB») o no haya número. La red no cuenta: muchas veces la dice un solo sentido.
@@ -135,6 +149,15 @@ export function armarTransporte(crudo, ajustes = {}) {
     let mejor = null, d = Infinity;
     if (nm) for (const e of est) if (e.medio === medio && e.nm === nm) { const m = metros(e, p); if (m <= PARADA_NOMBRE_M && m < d) { mejor = e; d = m; } }
     if (!mejor) for (const e of est) if (e.medio === medio) { const m = metros(e, p); if (m <= PARADA_CERCA_M && m < d) { mejor = e; d = m; } }
+    // … o la más cercana cuyo nombre contiene todas las palabras del de la parada, o al revés («Atocha» es «Atocha-Cercanías»), a la misma distancia que por nombre
+    if (!mejor && nm) {
+      const mias = nm.split(' ');
+      for (const e of est) if (e.medio === medio && e.nm) {
+        const suyas = e.nm.split(' '), [corta, larga] = mias.length <= suyas.length ? [mias, suyas] : [suyas, mias];
+        if (!corta.every(w => larga.includes(w))) continue;
+        const m = metros(e, p); if (m <= PARADA_NOMBRE_M && m < d) { mejor = e; d = m; }
+      }
+    }
     return mejor || nueva(medio, nombre, p);
   };
 
@@ -143,7 +166,8 @@ export function armarTransporte(crudo, ajustes = {}) {
   for (const x of [...(crudo.rutas || [])].sort(porClave)) {
     const t = x.t || {}, m = medioDeRuta(t);
     if (!m.medio) continue;
-    const a = sacada(ajustes, m.medio, t), motivo = a ? a.motivo : m.motivo || ((x.p || []).length < 2 ? 'sin paradas en la ciudad' : null);
+    const sinNada = !String(t.ref || '').trim() && !String(t.name || '').trim();   // sin número ni nombre no hay cómo nombrarla ni saber si dos recorridos son la misma
+    const a = sacada(ajustes, m.medio, t), motivo = a ? a.motivo : m.motivo || (sinNada ? 'sin número ni nombre' : (x.p || []).length < 2 ? 'sin paradas en la ciudad' : null);
     if (motivo) { descarta(queRuta(t), motivo); continue; }
     const sec = [];
     for (const [lat, lng, nombre] of x.p) { const e = estacionDe(m.medio, lat, lng, nombre); if (sec[sec.length - 1] !== e) sec.push(e); }

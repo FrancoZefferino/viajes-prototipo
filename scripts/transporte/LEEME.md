@@ -48,21 +48,32 @@ Una ciudad sin archivo en `src/data/transporte/` no tiene `tr`: no muestra botó
 `station=funicular` → funicular · `station=subway|light_rail|monorail` (o `subway=yes`, etc.) → metro · el resto de `railway=station|halt` → tren.
 El S-Bahn de Berlín y el Metro do Porto entran como metro (así están anotados: `light_rail`).
 
+**Lo que no es una estación de pasajeros no entra** (queda en el control, con su motivo):
+- *tren turístico*: `usage=tourism` (el trencito de un parque);
+- *fuera de servicio*: `disused=yes`, `abandoned=yes`, o lo dice su nombre o quien la opera («ehemalige…», «stillgelegt», «former», «fuera de servicio»);
+- *no es una estación de pasajeros*: `usage=freight|industrial|military|test`, `station=miniature|freight`, o una playa de cargas por su nombre
+  («Estación de Mercancías», «Güterbahnhof», «freight»).
+
 **Qué recorridos entran como línea:** metro, tranvía, funicular, teleférico y barco, siempre. **Tren, solo el de cercanías**
 (`service=commuter` o `passenger=suburban|urban`). Los de larga distancia, regionales, nocturnos y los que no dicen su tipo quedan afuera,
-con su motivo en el control. Una línea sin dos paradas dentro de la ciudad tampoco entra.
+con su motivo en el control. Una línea sin dos paradas dentro de la ciudad tampoco entra, ni un recorrido sin número ni nombre.
+Un nombre de más de 48 letras se corta al final de una palabra, con «…».
 
 **Una línea, una sola vez:** dos recorridos son la misma línea si son del mismo medio y su número (o su nombre, si no tiene número) tiene las
 mismas palabras en cualquier orden. Así la ida y la vuelta son una aunque el número cambie con el sentido («U PSB-BRA» / «U BRA-PSB»).
 
-**Estaciones:** dos del mismo medio y el mismo nombre a menos de 250 m son una. Una parada de una línea es la estación del mismo nombre a
-menos de 300 m o, si no hay, cualquiera del mismo medio a menos de 100 m; si OpenStreetMap no tiene la estación, se crea. Quedan las que
-tienen línea y las que tienen nombre. La letra del muelle o del andén se saca del nombre («Rialto "B"» → «Rialto»).
+**Estaciones:** dos del mismo medio y el mismo nombre a menos de 250 m son una. Una parada de una línea es, en este orden: la estación del
+mismo nombre a menos de 300 m; cualquiera del mismo medio a menos de 100 m; la más cercana (a menos de 300 m) cuyo nombre contiene todas las
+palabras del de la parada, o al revés («Atocha» es «Atocha-Cercanías»). Si no hay ninguna, se crea. Quedan las que tienen línea y las que tienen nombre.
+Del nombre se sacan la letra del muelle («Rialto "B"» → «Rialto») y el número de vía o de andén del final («Atocha - Vía 6», «Chamartín (Vía 3)»,
+«Canary Wharf Platforms 3 & 4», «Hauptbahnhof Gleis 12»); «Gran Vía» no cambia. Los nombres se comparan sin mayúsculas, acentos ni signos, en
+cualquier alfabeto (griego, cirílico).
 
 **Barcos:**
 - Los paseos turísticos quedan afuera: por etiqueta (`tourism`, `attraction=boat_ride`, `mooring=cruise`) o por nombre (tour, cruise,
-  sightseeing, Rundfahrt, croisière, crucero, crociera, cruzeiro). Los que no se reconocen así van a `ajustes.mjs` (el Batobus de París).
-  Los barcos turísticos van a ser paseos con entrada, más adelante.
+  sightseeing, Rundfahrt, croisière, crucero, crociera, cruzeiro), mirando el número y el nombre de la línea, y el nombre y el operador del
+  terminal. Los que no se reconocen así van a `ajustes.mjs` (el Batobus de París, dos terminales de paseos de Londres).
+  Los barcos turísticos van a ser paseos con entrada, más adelante. Ojo: «tour» es «torre» en francés; por eso solo se mira en barcos.
 - Un terminal sin línea entra solo donde el barco es transporte de la ciudad (hay 3 o más terminales con línea en la mitad central), si
   OpenStreetMap dice que es de transporte público, tiene nombre y no está a menos de 150 m de otro que ya entró. Existe por Venecia: varias
   líneas de vaporetto no tienen anotadas sus paradas.
@@ -83,12 +94,15 @@ No se sube el tope ni se le hace un permiso a la ciudad sin consultarlo con Fran
 - **Mapa:** capa de símbolos `estaciones`, debajo de los recorridos del viaje. Aparecen al acercar (zoom 13). Si no entran todas, van
   primero las del metro, después tren, barco, funicular y teleférico, y al final el tranvía. El nombre se ve desde zoom 15.
 - **Al tocar una:** ventanita con el nombre, el medio y las líneas (con su color si OpenStreetMap lo tiene). Todo se escribe como texto,
-  nunca como HTML. Mientras se señala el alojamiento, un lugar o el destino de un paseo, no se abre.
+  nunca como HTML. Mientras se señala el alojamiento, un lugar o el destino de un paseo, no se abre. Tocar un pin la cierra.
+- **La ventanita siempre dice que la lista puede no estar completa** («Líneas según OpenStreetMap: puede faltar alguna», «OpenStreetMap no dice
+  qué líneas pasan por acá», y en el tren que solo se cargan los de cercanías): lo no confirmado no se muestra como confirmado. No se saca.
 - **Botón «Estaciones»** (junto a «Filtros»): las muestra u oculta. En el celular es solo el dibujo.
 - **Filtros:** bloque «Transporte público» con una fila por medio que la ciudad tiene (funicular y teleférico van juntos). No cuenta en
   «n/8» ni lo tocan «Marcar todos» y «Desmarcar todos». Se guarda en `S.tr`.
-- **Mapa de fondo:** en una ciudad con datos se tapan sus estaciones y paradas (capas `poi_transit`, `poi_r1`, `poi_r7`, `poi_r20`; clases
-  `railway`, `bus`, `ferry_terminal`, `aerialway`), para que no se vean dos veces y con otro dibujo. Los aeropuertos y las bocas de metro quedan.
+- **Mapa de fondo:** en una ciudad con datos se tapan sus estaciones (capas `poi_transit`, `poi_r1`, `poi_r7`, `poi_r20`; clases `railway`,
+  `ferry_terminal`, `aerialway`), para que no se vean dos veces y con otro dibujo; también con «Estaciones» apagado (el botón es para limpiar el mapa).
+  Las paradas de ómnibus, los aeropuertos y las bocas de metro del fondo quedan: las paradas de ómnibus se taparán cuando Belanco dibuje las suyas.
 
 ## 4. Cargar ciudades (paso a paso)
 
@@ -101,7 +115,9 @@ No se sube el tope ni se le hace un permiso a la ciudad sin consultarlo con Fran
    - la etiqueta: ¿es como se mueve ahí un viajero?
    - ningún medio que la ciudad no tiene; ninguna línea turística entre los barcos;
    - el tren: pocas líneas y con sentido (si aparecen decenas, son variantes que no se juntaron: es la regla, no la ciudad);
-   - «Lo que no entró»: que no haya quedado afuera algo que el viajero usa.
+   - «Lo que no entró»: que no haya quedado afuera algo que el viajero usa;
+   - los nombres: ninguno con número de vía o andén, ninguna estación repetida con otro nombre, ninguna que no sea de pasajeros
+     (`tests/unit/transporte.test.mjs` lo controla sobre los datos cargados: sumar ahí lo que aparezca).
 5. **Si algo está mal:** primero se pregunta si es una regla general (se cambia `armar.mjs`, con su prueba primero). Solo lo que OpenStreetMap
    no distingue va a `ajustes.mjs`, con motivo. Si una ciudad parece pedir lógica propia o un tope más flojo, se frena y se consulta a Franco.
 6. **Probar:** `node tests/unit/transporte.test.mjs`, armar (`node scripts/build-docs.mjs`) y `bash scripts/dev/verificar.sh pantalla --solo=t72 --forzar`.
@@ -111,8 +127,19 @@ No se sube el tope ni se le hace un permiso a la ciudad sin consultarlo con Fran
 ## 5. Casos conocidos y límites
 
 - **París:** de los trenes entran los RER A–E y la línea L. Los demás Transilien no dicen que son de cercanías en OpenStreetMap y quedan afuera.
-- **Venecia:** las líneas 4.1, 4.2, 5.1, 5.2, 12 y 13 no tienen sus paradas anotadas: sus muelles entran como terminales sin línea.
-- **Londres:** 41 líneas de tren (muchas de cercanías sin número, con el nombre de la empresa) y 3 terminales de barco sin línea que en realidad son de paseos.
+  Varias estaciones del RER D quedan sin línea. «Montparnasse-Bienvenüe» y «Stalingrad» son dos estaciones de metro cada una (sus andenes están a
+  350 m y 260 m, más que los 250 m de la regla): cada una muestra sus líneas.
+- **Venecia:** las líneas 4.1, 4.2, 5.1, 5.2, 12 y 13 no tienen sus paradas anotadas: sus muelles entran como terminales sin línea, y
+  «Fondamente Nove» muestra menos líneas de las que tiene (por eso la nota de la ventanita). **Burano queda fuera de la caja de la ciudad**
+  (470 m; la caja es la del importador, `cajaDe`, y la comparten otras etapas): está Mazzorbo, no Burano.
+- **Londres:** 41 líneas de tren (muchas de cercanías sin número, con el nombre de la empresa). El Overground (línea Lioness y otras) queda afuera:
+  no dice su tipo de servicio. De los terminales de barco sin línea, dos de paseos se sacaron en `ajustes.mjs`; queda «Trinity Buoy Wharf», dudoso.
+- **Berlín:** el S-Bahn va como «Metro» junto con el U-Bahn (así está anotado: `light_rail`). «Betriebshof Weißensee» (tranvía, sin línea) parece una cochera,
+  pero está anotada como parada. Varias estaciones del norte de la U6 quedaron sin línea.
+- **Madrid:** una línea de media distancia anotada como cercanías se sacó en `ajustes.mjs`.
+- **Ciudades que no usan letras latinas (Atenas, Sofía…):** lo crudo ya guarda `name:es`, `name:en` e `int_name`, pero **todavía no está decidido
+  cómo se muestra el nombre** (hoy sale el de `name`, en su alfabeto). Decidirlo con Franco antes de cargar la primera.
+- **Una estación le gana el toque a un paseo a pie** si se toca justo donde están los dos.
 - **Líneas sin número:** se nombran por lo que su nombre dice antes de los dos puntos; en una estación, dos que se llaman igual se muestran una vez.
 - **Los datos son los de OpenStreetMap del día en que se bajaron** (la fecha está en cada archivo). Una estación nueva o cerrada después no se entera.
 - **Las estaciones no se pueden recorrer con el teclado** (son parte del dibujo del mapa, como las del mapa de fondo).

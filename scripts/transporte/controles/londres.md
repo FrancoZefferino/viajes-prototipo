@@ -3,14 +3,14 @@
 Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/generar.mjs`: no editar a mano.
 
 - Etiqueta de los tramos: «metro u ómnibus»
-- Peso: 20700 bytes (tope 30000)
+- Peso: 20387 bytes (tope 30000)
 - Paradas de ómnibus: 9197 · 2158 en el centro (no van a la app todavía)
 
-- Metro: 218 estaciones · 16 líneas · 0 estaciones sin línea · 88 en el centro
+- Metro: 216 estaciones · 16 líneas · 0 estaciones sin línea · 88 en el centro
 - Tranvía: 7 estaciones · 2 líneas · 0 estaciones sin línea · 0 en el centro
-- Tren: 191 estaciones · 41 líneas · 23 estaciones sin línea
+- Tren: 188 estaciones · 41 líneas · 20 estaciones sin línea
 - Teleférico: 2 estaciones · 1 líneas · 0 estaciones sin línea
-- Barco: 25 estaciones · 6 líneas · 3 estaciones sin línea · 13 en el centro
+- Barco: 23 estaciones · 6 líneas · 1 estaciones sin línea · 12 en el centro
 
 ## Líneas
 
@@ -25,8 +25,8 @@ Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/g
 - Metro Metropolitan (#91005a): 11 estaciones en 1 recorrido · de Aldgate a Wembley Park
 - Metro Northern (#000000): 47 estaciones en 9 recorridos · de South Wimbledon a Burnt Oak
 - Metro Piccadilly (#094fa3): 27 estaciones en 1 recorrido · de Park Royal a Bounds Green
-- Metro S-L (#00afad): 20 estaciones en 2 recorridos · de Lewisham DLR a Stratford
-- Metro SI-WA (#00afad): 10 estaciones en 2 recorridos · de Pontoon Dock a Stratford International DLR
+- Metro S-L (#00afad): 19 estaciones en 1 recorrido · de Lewisham DLR a Stratford
+- Metro SI-WA (#00afad): 9 estaciones en 1 recorrido · de Pontoon Dock a Stratford International DLR
 - Metro TG-B (#00afad): 11 estaciones en 1 recorrido · de Prince Regent a Tower Gateway
 - Metro Victoria (#0a9cda): 16 estaciones en 1 recorrido · de Brixton a Walthamstow Central
 - Metro Waterloo & City (#93ceba): 2 estaciones en 1 recorrido · de Waterloo a Bank
@@ -83,10 +83,13 @@ Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/g
 
 ## Lo que no entró
 
-- **barco turístico** (8):
+- **barco de paseo por el canal (Little Venice – Camden): no es una línea de transporte** (2):
+  - estación London Waterbus ×2
+- **barco de paseo por el río (Westminster – Kew – Hampton Court): no es una línea de transporte** (1):
+  - estación Thames River Boats
+- **barco turístico** (7):
   - estación Jason's Trip
   - estación Jenny Wren Canal Cruises
-  - estación London Waterbus
   - ferry Blue Tour · River Tours: Greenwich => Westminster (Blue Tour)
   - ferry Blue Tour · River Tours: Westminster => Greenwich (Blue Tour)
   - ferry Green Tour · River Tours: Westminster/St. Katharine’s circular cruise
@@ -176,3 +179,6 @@ Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/g
   - train SE01 Bromley North -> Grove Park · Southeastern: Bromley North => Grove Park
   - train SE01 Grove Park -> Bromley North · Southeastern: Grove Park => Bromley North
   - train SW · South Western Railway: Woking -> London Waterloo
+- **tren turístico** (2):
+  - estación Depot Approach
+  - estación Ealing End

@@ -2,15 +2,18 @@
 # v58.54 · Caminatas 4, parte A: estaciones de transporte público en el mapa (definido con Franco el 26/12/2026).
 # Los datos salen de OpenStreetMap (scripts/transporte). Acá se mira lo que ve el viajero:
 # A. París: el botón «Estaciones» está y prendido; el mapa tiene las estaciones de la ciudad (metro, tranvía, tren, funicular y barco), sin paradas
-#    de ómnibus; aparecen al acercar (desde zoom 13) y los íconos de estaciones y paradas del mapa de fondo se tapan (los aeropuertos quedan).
+#    de ómnibus; aparecen al acercar (desde zoom 13) y los íconos de estaciones del mapa de fondo se tapan. Las paradas de ómnibus y los aeropuertos
+#    del mapa de fondo quedan: Belanco todavía no dibuja paradas de ómnibus (revisión del 26/12/2026: antes se tapaban y no quedaba ninguna a la vista).
 # B. El botón las oculta y las muestra; la elección queda guardada al recargar.
 # C. Filtros: bloque «Transporte público» con una fila por medio que la ciudad tiene; cada fila apaga el suyo; no cuenta en «n/8» ni lo tocan
 #    «Marcar todos» y «Desmarcar todos»; con las estaciones ocultas las filas quedan apagadas y lo dice.
-# D. Tocar una estación abre una ventanita con su nombre, su medio y sus líneas. Mientras se señala el alojamiento, no se abre (el toque marca el alojamiento).
+# D. Tocar una estación abre una ventanita con su nombre, su medio y sus líneas, y dice que salen de OpenStreetMap y que puede faltar alguna (o que no
+#    las tiene). Mientras se señala el alojamiento, no se abre (el toque marca el alojamiento).
 # E. Roma (todavía sin datos): ni botón ni filas ni estaciones, y el mapa de fondo queda como viene.
 # F. Viaje París + Roma: al cambiar de ciudad cambian el botón, las estaciones y el mapa de fondo.
 # G. El tramo en transporte de París dice «en metro, tranvía u ómnibus» (antes, «en transporte público»).
-# H. A 390 px y a 1280 px nada se desborda; a 390 el botón es solo el dibujo (con su nombre para lectores de pantalla).
+# H. A 390 px y a 1280 px nada se desborda; a 390 el botón es solo el dibujo (con su nombre para lectores de pantalla). Tocar el pin de un lugar cierra la ventanita.
+# I. Con el celular acostado (844 × 390) el panel de filtros sigue teniendo su alto de siempre.
 # En todas: sin errores de página.
 import sys, json; sys.path.insert(0, '/tmp/h8')
 from h import *
@@ -59,7 +62,7 @@ def cerrar_filtros(pg):
     if pg.query_selector('#filters .fmenu'): pg.click('#filters .fbtn:not(.onlybtn):not(.trbtn)'); pg.wait_for_timeout(200)
 def ventanita(pg):
     return pg.evaluate("""() => { const t = e => e ? e.textContent.replace(/\\s+/g, ' ').trim() : ''; const p = document.querySelector('.tr-pop'); if (!p) return null;
-      return { nombre: t(p.querySelector('.trp-n')), medio: t(p.querySelector('.trp-m')), lineas: [...p.querySelectorAll('.trl')].map(x => t(x)), html: p.querySelectorAll('.trp-n *').length }; }""")
+      return { nombre: t(p.querySelector('.trp-n')), medio: t(p.querySelector('.trp-m')), lineas: [...p.querySelectorAll('.trl')].map(x => t(x)), nota: t(p.querySelector('.trp-nota')), html: p.querySelectorAll('.trp-n *').length }; }""")
 def tocar_estacion(pg, nombre):
     p = pg.evaluate("n => App._irAEstacion(n)", nombre)
     if not p: return None
@@ -80,9 +83,10 @@ with sync_playwright() as p:
         chk(e['ciudad'] == 'paris' and e['total'] > 400 and sorted(e['porGrupo'].keys()) == sorted(GRUPOS), 'A: el mapa tiene las estaciones de París: metro, tranvía, tren, funicular y barco', e)
         chk(e['porGrupo'].get('metro', 0) > 250 and 'bus' not in e['porGrupo'] and 'omnibus' not in e['porGrupo'], 'A: son las del metro y los demás medios; no hay paradas de ómnibus', e['porGrupo'])
         chk(e['minzoom'] == 13, 'A: las estaciones aparecen al acercar el mapa (desde zoom 13)', e['minzoom'])
-        base = json.dumps(e['base'])
-        chk(set(e['base'].keys()) == {'poi_r1', 'poi_transit'} and all(c in base for c in ['railway', 'bus', 'ferry_terminal', 'aerialway']) and 'airport' in json.dumps(e['base']['poi_transit']),
-            'A: en el mapa de fondo se tapan sus íconos de estaciones y paradas (los aeropuertos quedan)', e['base'])
+        f = e['base'].get('poi_transit'); tapa = json.dumps(f[2]) if isinstance(f, list) and len(f) == 3 else ''
+        chk(set(e['base'].keys()) == {'poi_r1', 'poi_transit'} and all(c in tapa for c in ['railway', 'ferry_terminal', 'aerialway']) and f[1] == F_TR,
+            'A: en el mapa de fondo se tapan sus íconos de estaciones (lo demás queda como viene)', e['base'])
+        chk(tapa != '' and 'bus' not in tapa and 'airport' not in tapa, 'A: las paradas de ómnibus y los aeropuertos del mapa de fondo no se tapan (Belanco todavía no dibuja paradas de ómnibus)', tapa)
     @sec('B')
     def _():
         total = est(pg)['total']
@@ -124,6 +128,9 @@ with sync_playwright() as p:
         chk(ventanita(pg) is None, 'D: de entrada no hay ninguna ventanita abierta')
         pt = tocar_estacion(pg, 'Cité'); v = ventanita(pg)
         chk(pt is not None and v is not None and v['nombre'] == 'Cité' and v['medio'] == 'Metro' and v['lineas'] == ['4'] and v['html'] == 0, 'D: tocar la estación «Cité» abre su ventanita: nombre, «Metro» y la línea 4', [pt, v])
+        chk(v is not None and v['nota'] == 'Líneas según OpenStreetMap: puede faltar alguna.', 'D: la ventanita dice de dónde salen las líneas y que puede faltar alguna', v)
+        tocar_estacion(pg, 'Paris Montparnasse'); v = ventanita(pg)
+        chk(v is not None and v['medio'] == 'Tren' and v['lineas'] == [] and v['nota'] == 'Sin trenes de cercanías en OpenStreetMap: puede haber otros trenes.', 'D: una estación de tren sin líneas cargadas lo dice (no parece una estación sin trenes)', v)
         pt = tocar_estacion(pg, 'Châtelet'); v = ventanita(pg)
         chk(v is not None and v['nombre'] == 'Châtelet' and len(v['lineas']) >= 4 and '1' in v['lineas'] and len(pg.query_selector_all('.tr-pop')) == 1, 'D: tocar otra («Châtelet») cambia la ventanita: una sola abierta, con sus líneas', v)
         pg.click('#filters .trbtn'); pg.wait_for_timeout(400)
@@ -189,6 +196,24 @@ with sync_playwright() as p:
               d = document.querySelector('#daybar').getBoundingClientRect(); return { menu: Math.round(m.bottom), titulo: Math.round(h.bottom), fila: Math.round(f1.bottom), dias: d.height ? Math.round(d.top) : null }; }""")
             chk(v['titulo'] <= v['menu'] and v['fila'] <= v['menu'], f'H {W}: al abrir los filtros se ve que hay transporte público sin tener que bajar (el título y la primera fila)', v)
             if W == 390: chk(v['dias'] is None or v['menu'] <= v['dias'], 'H 390: el panel de filtros no tapa el selector de días', v)
+            if W == 390:
+                cerrar_filtros(pg); tocar_estacion(pg, 'Cité'); abierta = ventanita(pg) is not None
+                pg.mouse.move(195, 560); pg.mouse.wheel(0, 500); pg.wait_for_timeout(1500)       # se aleja el mapa para tener pines a la vista (la ventanita sigue abierta)
+                sigue = ventanita(pg) is not None
+                pin = pg.evaluate("""() => { const w = innerWidth, h = innerHeight; for (const m of document.querySelectorAll('.mk')) { const r = m.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+                  if (x < 20 || x > w - 20 || y < 130 || y > h - 170) continue; const e = document.elementFromPoint(x, y); if (e && e.closest('.mk') === m) return { x, y }; } return null; }""")
+                if pin: pg.mouse.click(pin['x'], pin['y']); pg.wait_for_timeout(600)
+                chk(abierta and sigue and pin is not None and ventanita(pg) is None, 'H 390: tocar el pin de un lugar cierra la ventanita de la estación', [abierta, sigue, pin, ventanita(pg)])
             chk(not errs, f'H {W}: sin errores de página', errs[:3])
         pg.context.close()
+
+    # ---------- I: el celular acostado ----------
+    pg, errs = pagina(b, 844, 390, True)
+    @sec('I')
+    def _():
+        setup(pg, *PARIS); mapa(pg); abrir_filtros(pg)
+        m = pg.evaluate("() => { const m = document.querySelector('#filters .fmenu'), r = m.getBoundingClientRect(); return { alto: Math.round(r.height), vh: innerHeight, abajo: Math.round(r.bottom), filas: m.querySelectorAll('.frow').length }; }")
+        chk(m['alto'] >= 0.44 * m['vh'] and m['abajo'] <= m['vh'] and m['filas'] >= 8, 'I: con el celular acostado (844 × 390) el panel de filtros tiene el alto de siempre (46 % de la pantalla), no una rendija', m)
+        chk(not errs, 'I: sin errores de página', errs[:3])
+    pg.context.close()
     b.close()

@@ -3,12 +3,12 @@
 Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/generar.mjs`: no editar a mano.
 
 - Etiqueta de los tramos: «metro, tranvía u ómnibus»
-- Peso: 27621 bytes (tope 30000)
+- Peso: 27477 bytes (tope 30000)
 - Paradas de ómnibus: 4825 · 1250 en el centro (no van a la app todavía)
 
 - Metro: 257 estaciones · 25 líneas · 9 estaciones sin línea · 122 en el centro
 - Tranvía: 284 estaciones · 20 líneas · 4 estaciones sin línea · 95 en el centro
-- Tren: 23 estaciones · 0 líneas · 23 estaciones sin línea
+- Tren: 18 estaciones · 0 líneas · 18 estaciones sin línea
 - Barco: 2 estaciones · 1 líneas · 0 estaciones sin línea · 0 en el centro
 
 ## Líneas
@@ -130,3 +130,9 @@ Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/g
 - **tren nocturno** (2):
   - train ES · European Sleeper 453: Bruxelles Midi -> Praha hl.n
   - train NJ 457 · NJ 457: Berlin => Graz
+- **tren turístico** (5):
+  - estación Buckower Damm
+  - estación Festplatz
+  - estación Heidehof
+  - estación Kalenderplatz
+  - estación Rosengarten

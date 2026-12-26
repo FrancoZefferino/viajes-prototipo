@@ -234,6 +234,97 @@ const AJ = { fuera: [{ medio: 'barco', network: 'Turibarco', motivo: 'barco tur�
   t(n({ name: 'x'.repeat(80) }).length === 48 && n({}) === '?', 'línea: un nombre larguísimo se corta en 48 letras, y sin nombre ni número queda «?»');
 }
 
+// =============== Correcciones de la revisión independiente (26/12/2026): las reglas que faltaban ===============
+const CAJA_J = { s: 47.2, w: 11.3, n: 47.3, e: 11.5 };
+// lo que no es una estación de pasajeros no entra: tren turístico, fuera de servicio (por una etiqueta, por su nombre o por quien la opera) y playa de cargas (por su nombre)
+{
+  nk = 0;
+  const r = A.armarTransporte({ v: 1, ciudad: 'noson', caja: CAJA_J, bus: [], rutas: [], est: [
+    E(0, 0, { name: 'Jardín de rosas', railway: 'halt', usage: 'tourism' }),
+    E(500, 0, { name: 'ehemalige Seilbahnstation Krippenbrunn', aerialway: 'station', operator: 'stillgelegt' }),
+    E(1000, 0, { name: 'Viejo apeadero', railway: 'tram_stop', disused: 'yes' }),
+    E(1500, 0, { name: 'Estación de Mercancías Madrid - Abroñigal', railway: 'station' }),
+    E(2000, 0, { name: 'Güterbahnhof Nord', railway: 'station' }),
+    E(2500, 0, { name: 'Estación del Norte', railway: 'station' }),
+    E(3000, 0, { name: 'Cerro', aerialway: 'station', operator: 'Cables del Cerro' }),
+  ] });
+  const mot = q => (r.control.descartes.find(x => x.que.includes(q)) || {}).motivo;
+  t(JSON.stringify(r.datos.e.map(e => e[1])) === JSON.stringify(['Estación del Norte', 'Cerro']), 'no son estaciones: solo quedan la estación de pasajeros y el teleférico que funciona', r.datos.e.map(e => e[1]));
+  t(mot('Jardín de rosas') === 'tren turístico', 'no son estaciones: el trencito de un parque (uso turístico) queda afuera como «tren turístico»', mot('Jardín de rosas'));
+  t(mot('Krippenbrunn') === 'fuera de servicio' && mot('Viejo apeadero') === 'fuera de servicio', 'no son estaciones: una que dice «ex» en su nombre, que opera «fuera de servicio» o que está marcada en desuso queda afuera', [mot('Krippenbrunn'), mot('Viejo apeadero')]);
+  t(mot('Abroñigal') === 'no es una estación de pasajeros' && mot('Güterbahnhof') === 'no es una estación de pasajeros', 'no son estaciones: una playa de cargas (por su nombre) queda afuera', [mot('Abroñigal'), mot('Güterbahnhof')]);
+}
+// barcos: el paseo turístico se reconoce también con el nombre mal escrito, por quien opera el terminal y aunque la línea tenga número; un recorrido sin número ni nombre no entra
+{
+  nk = 0;
+  const r = A.armarTransporte({ v: 1, ciudad: 'puerto', caja: CAJA_J, bus: [],
+    est: [
+      E(0, -1100, { name: 'Uno', amenity: 'ferry_terminal' }), E(800, -1100, { name: 'Dos', amenity: 'ferry_terminal' }), E(1600, -1100, { name: 'Tres', amenity: 'ferry_terminal' }),
+      E(800, -300, { name: 'Msc croisère Terminal', amenity: 'ferry_terminal', operator: 'Msc Croisère', public_transport: 'station' }),
+      E(800, 500, { name: 'Muelle Este', amenity: 'ferry_terminal', operator: 'Harbour Cruises Ltd', public_transport: 'station' }),
+      E(800, 1300, { name: 'Paseos del Canal', amenity: 'ferry_terminal', public_transport: 'station' }),
+      E(800, 2100, { name: 'Muelle Oeste', amenity: 'ferry_terminal', public_transport: 'station' }),
+    ],
+    rutas: [
+      R({ route: 'ferry', ref: 'F1' }, [S(0, -1100, 'Uno'), S(800, -1100, 'Dos'), S(1600, -1100, 'Tres')]),
+      R({ route: 'ferry', ref: '2', name: 'Sunset River Cruise' }, [S(0, -1100, 'Uno'), S(1600, -1100, 'Tres')]),
+      R({ route: 'ferry', name: 'Blue Line: Harbour cruise' }, [S(0, -1100, 'Uno'), S(800, -1100, 'Dos')]),
+      R({ route: 'ferry' }, [S(0, -1100, 'Uno'), S(800, -1100, 'Dos')]),
+      R({ route: 'ferry', ref: ' ' }, [S(800, -1100, 'Dos'), S(1600, -1100, 'Tres')]),
+    ] }, { fuera: [{ medio: 'barco', name: 'Paseos del Canal', motivo: 'barco turístico por el canal' }] });
+  const mot = q => (r.control.descartes.find(x => x.que.includes(q)) || {}).motivo;
+  t(JSON.stringify(r.datos.e.map(e => e[1])) === JSON.stringify(['Dos', 'Muelle Oeste', 'Tres', 'Uno']), 'barcos: de los terminales sin línea entra solo el que no es de paseos', r.datos.e.map(e => e[1]));
+  t(mot('Msc') === 'barco turístico' && mot('Muelle Este') === 'barco turístico', 'barcos: un terminal de cruceros queda afuera aunque el nombre esté mal escrito («croisère») o solo lo diga quien lo opera', [mot('Msc'), mot('Muelle Este')]);
+  t(mot('Paseos del Canal') === 'barco turístico por el canal', 'ajustes: una estación se saca a mano por su nombre, con su motivo', mot('Paseos del Canal'));
+  t(JSON.stringify(r.datos.l.map(l => l[1])) === JSON.stringify(['F1']) && mot('Sunset') === 'barco turístico' && mot('Blue Line') === 'barco turístico', 'barcos: un paseo turístico queda afuera aunque tenga número («2 · Sunset River Cruise») o lo diga después de los dos puntos', [r.datos.l.map(l => l[1]), mot('Sunset'), mot('Blue Line')]);
+  const sinNada = r.control.descartes.filter(x => x.motivo === 'sin número ni nombre').reduce((n, x) => n + x.n, 0);
+  t(sinNada === 2 && !r.datos.l.some(l => l[1] === '?'), 'líneas: los recorridos sin número ni nombre no entran (antes se juntaban todos en una línea «?»)', [sinNada, r.datos.l.map(l => l[1])]);
+}
+// el número de vía o de andén no es parte del nombre: la parada «Atocha - Vía 6» es la estación «Atocha-Cercanías», no otra estación
+{
+  nk = 0;
+  const r = A.armarTransporte({ v: 1, ciudad: 'andenes', caja: CAJA_J, bus: [],
+    est: [
+      E(0, 0, { name: 'Atocha-Cercanías', railway: 'station', train: 'yes' }),
+      E(-200, -100, { name: 'Madrid-Puerta de Atocha-Almudena Grandes', railway: 'station', train: 'yes' }),
+      E(0, 2000, { name: 'Nuevos Ministerios', railway: 'station' }),
+      E(0, 4000, { name: 'Madrid-Chamartín-Clara Campoamor', railway: 'station' }),
+      E(0, 6000, { name: 'Canary Wharf', railway: 'station' }),
+      E(0, 8000, { name: 'Hauptbahnhof', railway: 'station' }),
+      E(0, 10000, { name: 'Lejana Norte', railway: 'station' }),
+      E(5000, 0, { name: 'Gran Vía', railway: 'station', station: 'subway' }),
+    ],
+    rutas: [
+      R({ route: 'train', ref: 'C-3', service: 'commuter' }, [S(110, -140, 'Atocha - Vía 6'), S(150, 2100, 'Nuevos Ministerios Vía 8'), S(180, 4090, 'Madrid-Chamartín-Clara Campoamor (Vía 3)'), S(150, 6120, 'Canary Wharf Platforms 3 & 4'), S(120, 8150, 'Hauptbahnhof Gleis 12')]),
+      R({ route: 'train', ref: 'C-4', service: 'commuter' }, [S(-90, 120, 'Atocha - Vía 2'), S(-150, 2100, 'Nuevos Ministerios - Vía 2'), S(0, 10350, 'Lejana')]),
+    ] });
+  const nom = r.datos.e.map(e => e[1]), i = n => nom.indexOf(n);
+  t(JSON.stringify(nom) === JSON.stringify(['Gran Vía', 'Atocha-Cercanías', 'Canary Wharf', 'Hauptbahnhof', 'Lejana', 'Lejana Norte', 'Madrid-Chamartín-Clara Campoamor', 'Madrid-Puerta de Atocha-Almudena Grandes', 'Nuevos Ministerios']),
+    'andenes: «X - Vía 6», «X (Vía 3)», «X Platforms 3 & 4» y «X Gleis 12» no crean otra estación; «Gran Vía» conserva su nombre', nom);
+  const c3 = r.datos.l.find(l => l[1] === 'C-3'), c4 = r.datos.l.find(l => l[1] === 'C-4');
+  t(c3 && JSON.stringify(c3[3]) === JSON.stringify([[i('Atocha-Cercanías'), i('Nuevos Ministerios'), i('Madrid-Chamartín-Clara Campoamor'), i('Canary Wharf'), i('Hauptbahnhof')]]),
+    'andenes: la línea pasa por las estaciones de siempre («Atocha», a 178 m y sin el mismo nombre, es «Atocha-Cercanías»: la más cercana cuyo nombre lo contiene)', c3 && c3[3]);
+  t(c4 && JSON.stringify(c4[3]) === JSON.stringify([[i('Atocha-Cercanías'), i('Nuevos Ministerios'), i('Lejana')]]),
+    'andenes: entre dos estaciones cuyo nombre contiene el de la parada gana la más cercana; a más de 300 m ya es otra estación («Lejana»)', c4 && c4[3]);
+}
+// los nombres que no usan letras latinas (griego, cirílico) también se comparan: las dos manos de una parada son una, y la parada de una línea es su estación
+{
+  nk = 0;
+  const r = A.armarTransporte({ v: 1, ciudad: 'atenas', caja: CAJA_J, bus: [],
+    est: [E(0, 0, { name: 'Σύνταγμα', railway: 'tram_stop' }), E(22, 0, { name: 'Σύνταγμα', railway: 'tram_stop' }), E(200, 0, { name: 'Ομόνοια', railway: 'tram_stop' }), E(1000, 0, { name: 'Сердика', railway: 'station', station: 'subway' })],
+    rutas: [R({ route: 'tram', ref: 'Τ6' }, [S(165, 60, 'Σύνταγμα'), S(200, 0, 'Ομόνοια')]), R({ route: 'subway', ref: 'М1' }, [S(1000, 170, 'Сердика'), S(3000, 0, 'Опълченска')])] });
+  const nom = r.datos.e.map(e => e[1]);
+  t(JSON.stringify(nom) === JSON.stringify(['Опълченска', 'Сердика', 'Ομόνοια', 'Σύνταγμα']), 'otros alfabetos: dos «Σύνταγμα» a 22 m son una estación y la parada «Сердика» a 170 m es su estación (no otra)', nom);
+  t(JSON.stringify(r.datos.l.map(l => [l[1], l[3]])) === JSON.stringify([['М1', [[1, 0]]], ['Τ6', [[3, 2]]]]), 'otros alfabetos: cada línea pasa por sus estaciones, no por la que quedó más cerca', r.datos.l.map(l => [l[1], l[3]]));
+}
+// lo crudo guarda el nombre en español, en inglés y el internacional (para las ciudades que no usan letras latinas) y si la estación está en desuso
+{
+  const r = C.reducirTransporte({ elements: [nodo(1, 48.85, 2.35, { railway: 'station', name: 'Σύνταγμα', 'name:es': 'Sintagma', 'name:en': 'Syntagma', int_name: 'Syntagma', disused: 'yes', abandoned: 'no', 'name:de': 'no hace falta' })] }, {}, CAJA);
+  t(JSON.stringify(r.est[0].t) === JSON.stringify({ name: 'Σύνταγμα', 'name:es': 'Sintagma', 'name:en': 'Syntagma', int_name: 'Syntagma', railway: 'station', disused: 'yes', abandoned: 'no' }), 'reducir: guarda los nombres en español, inglés e internacional y las marcas de desuso', r.est[0].t);
+}
+// un nombre largo de línea se corta en una palabra, con puntos suspensivos
+t(A.nombreLinea({ name: 'Marne Bois Bateau-Bus – Desserte semaine, itinéraire complet del domingo' }) === 'Marne Bois Bateau-Bus – Desserte semaine…', 'línea: un nombre largo se corta al final de una palabra y lo dice con «…»', A.nombreLinea({ name: 'Marne Bois Bateau-Bus – Desserte semaine, itinéraire complet del domingo' }));
+
 // =============== generar.mjs: escribe los archivos de cada ciudad ===============
 const G = await imp('../../scripts/transporte/generar.mjs');
 t(!G.__falta, 'existe scripts/transporte/generar.mjs', G.__falta);
@@ -345,6 +436,11 @@ if (G.__falta) done();
   const ico = ES.iconoDeTramo;
   t(ico('vaporetto') === 'ship' && ico('barco') === 'ship' && ico('ómnibus o barco') === 'bus' && ico('ómnibus') === 'bus' && ico('metro, tranvía u ómnibus') === 'tram-front' && ico('tranvía u ómnibus') === 'tram-front' && ico('transporte público') === 'tram-front' && ico(undefined) === 'tram-front',
     'tramo: el dibujo es un barco si se va en vaporetto o en barco, un ómnibus si el ómnibus es lo primero que tiene la ciudad, y el de siempre en las demás');
+  // la ventanita dice de dónde salen las líneas y que puede faltar alguna (revisión del 26/12/2026: lo no confirmado no se presenta como confirmado)
+  const nota = ES.notaDeLineas;
+  t(typeof nota === 'function' && nota('metro', 4) === 'Líneas según OpenStreetMap: puede faltar alguna.' && nota('barco', 1) === nota('metro', 4), 'ventanita: con líneas, dice que salen de OpenStreetMap y que puede faltar alguna', typeof nota === 'function' && nota('metro', 4));
+  t(typeof nota === 'function' && nota('barco', 0) === 'OpenStreetMap no dice qué líneas pasan por acá.' && nota('tele', 0) === nota('barco', 0), 'ventanita: sin líneas, lo dice (no parece una estación sin servicio)', typeof nota === 'function' && nota('barco', 0));
+  t(typeof nota === 'function' && nota('tren', 2) === 'Solo trenes de cercanías, según OpenStreetMap: puede faltar alguno.' && nota('tren', 0) === 'Sin trenes de cercanías en OpenStreetMap: puede haber otros trenes.', 'ventanita: en una estación de tren aclara que solo se muestran los de cercanías', typeof nota === 'function' && [nota('tren', 2), nota('tren', 0)]);
   const rep = { v: 1, o: [47, 11], e: [[2, 'Central', 1, 1], [2, 'Norte', 9, 9]], l: [[2, 'SWR', '', [[0, 1]]], [2, 'SWR', '112233', [[1, 0]]], [2, 'S1', '', [[0, 1]]]] };
   t(JSON.stringify(ES.lineasDe(rep, 0)) === JSON.stringify([{ medio: 'tren', ref: 'SWR', color: '#112233' }, { medio: 'tren', ref: 'S1', color: '' }]), 'estaciones: dos líneas que se llaman igual en la misma estación se muestran una sola vez (con el color de la que lo tenga)', ES.lineasDe(rep, 0));
 }
@@ -373,6 +469,30 @@ if (G.__falta) done();
   paris.transit = guardada;
   t(ids.length >= 6 && textos(con).length === 1 && textos(con)[0] === 'metro, tranvía u ómnibus' && textos(sin)[0] === 'transporte público', 'armado: los tramos en transporte de París dicen «metro, tranvía u ómnibus» (antes, «transporte público»)', [textos(con), textos(sin)]);
   t(JSON.stringify(tramos(con)) === JSON.stringify(tramos(sin)) && con.end === sin.end && con.walkKm === sin.walkKm, 'armado: con la etiqueta nueva, cada tramo va en el mismo medio y dura y mide lo mismo; el día termina a la misma hora', [con.end, sin.end]);
+}
+
+// =============== Los datos de las ciudades cargadas (lo que la revisión del 26/12/2026 encontró mirándolos) ===============
+{
+  const { readdirSync } = await import('node:fs');
+  const ES = await import('../../src/lib/estaciones.js');
+  const dir = new URL('../../src/data/transporte/', import.meta.url);
+  const ciudades = readdirSync(dir).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).sort(), TR = {};
+  for (const c of ciudades) TR[c] = (await import(new URL(c + '.js', dir).href)).TRANSPORTE;
+  const todos = ciudades.flatMap(c => TR[c].e.map(e => c + ': ' + e[1]));
+  t(ciudades.length >= 10 && todos.length > 2000, 'datos: están las ciudades cargadas', [ciudades.length, todos.length]);
+  const anden = todos.filter(n => /\b(v[ií]a|platforms?|gleis|voie|binario)\s*\d/i.test(n));
+  t(anden.length === 0, 'datos: ninguna estación lleva el número de vía o de andén en su nombre', anden.slice(0, 8));
+  const noSon = todos.filter(n => /mercanc|ehemalig|güterbahnhof/i.test(n)).concat(ciudades.flatMap(c => TR[c].e.filter(e => e[0] === 5 && /crois|cruise/i.test(e[1])).map(e => c + ': ' + e[1])));
+  t(noSon.length === 0, 'datos: ninguna playa de cargas, estación fuera de servicio ni terminal de cruceros', noSon.slice(0, 8));
+  const de = (c, medio, nombres) => TR[c].e.filter(e => e[0] === medio && nombres.includes(e[1])).map(e => e[1]);
+  t(de('berlin', 2, ['Rosengarten', 'Festplatz', 'Kalenderplatz', 'Heidehof', 'Buckower Damm']).length === 0, 'datos: en Berlín no está el trencito del parque (Britzer Garten)', de('berlin', 2, ['Rosengarten', 'Festplatz', 'Kalenderplatz', 'Heidehof', 'Buckower Damm']));
+  t(de('londres', 5, ['London Waterbus', 'Thames River Boats']).length === 0, 'datos: en Londres no están los terminales de los barcos de paseo', de('londres', 5, ['London Waterbus', 'Thames River Boats']));
+  const M = TR.madrid, atocha = M.e.findIndex(e => e[0] === 2 && e[1] === 'Atocha-Cercanías'), refs = atocha < 0 ? [] : ES.lineasDe(M, atocha).map(l => l.ref);
+  t(['C-2', 'C-3', 'C-4', 'C-5', 'C-7', 'C-10'].every(x => refs.includes(x)), 'datos: en Madrid, «Atocha-Cercanías» tiene sus líneas (antes C-3 y C-4 estaban en otra estación, «Atocha - Vía 6»)', refs);
+  t(M.e.filter(e => e[0] === 2 && /Chamartín/.test(e[1])).length === 1 && M.e.filter(e => e[0] === 2 && /^Atocha$/.test(e[1])).length === 0, 'datos: en Madrid, Chamartín y Atocha son una estación de tren cada una', M.e.filter(e => e[0] === 2 && /Chamart|Atocha/.test(e[1])).map(e => e[1]));
+  t(!M.l.some(l => /Zaragoza/.test(l[1])), 'datos: en Madrid no hay una línea de cercanías «Zaragoza» (es una de media distancia mal anotada)', M.l.filter(l => /Zaragoza/.test(l[1])).map(l => l[1]));
+  const pesadas = ciudades.filter(c => Buffer.byteLength(JSON.stringify(TR[c])) > A.TOPE_BYTES);
+  t(pesadas.length === 0, 'datos: ninguna ciudad pasa el tope de peso', pesadas);
 }
 
 done();

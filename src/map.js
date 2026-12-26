@@ -9,7 +9,7 @@
 import maplibregl from 'maplibre-gl';   // en el armado es el MapLibre global que carga vendor/maplibre-gl.js (puede faltar: ver initMap)
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { ITEMS, BY_ID, GREY, dayColor, filterOn, cityTransport } from './data/index.js';
-import { estacionesGeo, lineasDe, lugarDe, NOMBRE_TR, colorDeMedio } from './lib/estaciones.js';
+import { estacionesGeo, lineasDe, lugarDe, notaDeLineas, NOMBRE_TR, colorDeMedio } from './lib/estaciones.js';
 import { getCity, CITIES } from './data/cities.js';
 import { ic } from './lib/icons.js';
 import { ICONS, iconKey } from './data/icons.js';
@@ -121,7 +121,7 @@ function startMap(el, h, lib) {
   });
   map.on('click', e => {
     const t = e.originalEvent && e.originalEvent.target;
-    if (t && t.closest && t.closest('.mk, .hotel-mk, .tr-mk, .wk-mk')) return;
+    if (t && t.closest && t.closest('.mk, .hotel-mk, .tr-mk, .wk-mk')) { cerrarEstacion(); return; }   // tocar un pin cierra la ventanita de una estación
     if (t && t.closest && t.closest('.tr-pop')) return;   // un toque dentro de la ventanita de una estación no es un toque en el mapa
     const est = estacionEn(e.point);
     cerrarEstacion();
@@ -267,9 +267,10 @@ const dibujosUrl = {};
 export function stationIcon(medio) {
   try { return dibujosUrl[medio] || (dibujosUrl[medio] = dibujoEstacion(medio).toDataURL()); } catch (e) { return ''; }
 }
-// Las capas del mapa de fondo que dibujan estaciones y paradas, y las clases que se les tapan (así vienen en OpenMapTiles)
+// Las capas del mapa de fondo que dibujan estaciones y paradas, y las clases que se les tapan (así vienen en OpenMapTiles).
+// Las paradas de ómnibus («bus») no se tapan: Belanco todavía no las dibuja, y sin las del fondo no quedaría ninguna a la vista.
 const BASE_TR = ['poi_transit', 'poi_r1', 'poi_r7', 'poi_r20'];
-const SIN_TR = ['!', ['match', ['get', 'class'], ['railway', 'bus', 'ferry_terminal', 'aerialway'], true, false]];
+const SIN_TR = ['!', ['match', ['get', 'class'], ['railway', 'ferry_terminal', 'aerialway'], true, false]];
 let filtrosBase = null;   // capa → su filtro de fábrica (se lee una vez por estilo)
 function taparBase(tapar) {
   try {
@@ -317,6 +318,8 @@ function abrirEstacion(f) {
     if (ls.length > 16) { const mas = document.createElement('span'); mas.className = 'trl mas'; mas.textContent = `+${ls.length - 16}`; w.appendChild(mas); }
     el.appendChild(w);
   }
+  // de dónde salen las líneas y que la lista puede no estar completa (lo no confirmado no se muestra como confirmado)
+  const nota = document.createElement('div'); nota.className = 'trp-nota'; nota.textContent = notaDeLineas(p.m, ls.length); el.appendChild(nota);
   popEst = new ML.Popup({ closeButton: false, closeOnClick: false, className: 'tr-pop', offset: 13, maxWidth: '250px' }).setLngLat([donde.lng, donde.lat]).setDOMContent(el).addTo(map);
 }
 // Para las pruebas: qué estaciones tiene AHORA el mapa (leídas de la fuente) y cómo quedaron los filtros del mapa de fondo; null si el mapa no está
@@ -547,7 +550,7 @@ function drawMarkers() {
       b.title = nn.map(x => `Día ${x.d + 1}: parada ${x.n}`).join(' · ');
       el.appendChild(b);
     }
-    el.addEventListener('click', e => { e.stopPropagation(); handlers.openItem(it.id); });   // la ventana con fotos solo se abre desde acá
+    el.addEventListener('click', e => { e.stopPropagation(); cerrarEstacion(); handlers.openItem(it.id); });   // la ventana con fotos solo se abre desde acá (y cierra la ventanita de una estación)
     markerEls.set(it.id, { el, base, z });
     markers.push(new ML.Marker({ element: el, anchor: 'bottom' }).setLngLat([it.lng, it.lat]).addTo(map));
   }

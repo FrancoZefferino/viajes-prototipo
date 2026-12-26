@@ -4,8 +4,8 @@
 
 // De OpenStreetMap solo se guardan estas etiquetas, en este orden.
 export const ETIQUETAS_TR = {
-  est: ['name', 'railway', 'station', 'subway', 'light_rail', 'monorail', 'tram', 'train', 'funicular', 'aerialway', 'amenity', 'ferry', 'cargo', 'tourism', 'attraction', 'mooring',
-    'operator', 'network', 'public_transport', 'usage', 'wheelchair', 'wikidata'],
+  est: ['name', 'name:es', 'name:en', 'int_name', 'railway', 'station', 'subway', 'light_rail', 'monorail', 'tram', 'train', 'funicular', 'aerialway', 'amenity', 'ferry', 'cargo', 'tourism', 'attraction', 'mooring',
+    'operator', 'network', 'public_transport', 'usage', 'wheelchair', 'wikidata', 'disused', 'abandoned'],
   ruta: ['route', 'ref', 'name', 'colour', 'network', 'operator', 'service', 'passenger', 'from', 'to', 'via', 'roundtrip', 'tourism', 'usage', 'interval', 'duration', 'opening_hours', 'wikidata'],
 };
 

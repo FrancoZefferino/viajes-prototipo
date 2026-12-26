@@ -3,11 +3,11 @@
 Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/generar.mjs`: no editar a mano.
 
 - Etiqueta de los tramos: «metro u ómnibus»
-- Peso: 9747 bytes (tope 30000)
+- Peso: 8954 bytes (tope 30000)
 - Paradas de ómnibus: 5114 · 1516 en el centro (no van a la app todavía)
 
 - Metro: 199 estaciones · 15 líneas · 1 estaciones sin línea · 83 en el centro
-- Tren: 40 estaciones · 11 líneas · 2 estaciones sin línea
+- Tren: 32 estaciones · 10 líneas · 1 estaciones sin línea
 - Teleférico: 2 estaciones · 0 líneas · 2 estaciones sin línea
 
 ## Líneas
@@ -28,23 +28,24 @@ Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/g
 - Metro ML3 (#ff0000): 5 estaciones en 1 recorrido · de Cocheras a Colonia Jardín
 - Metro R: 2 estaciones en 1 recorrido · de Ópera a Príncipe Pío
 - Tren C-1 (#009ad5): 3 estaciones en 1 recorrido · de Madrid-Chamartín-Clara Campoamor a Valdebebas
-- Tren C-2 (#008a29): 11 estaciones en 2 recorridos · de Madrid-Chamartín-Clara Campoamor (Vía 4) a Santa Eugenia
+- Tren C-2 (#008a29): 8 estaciones en 1 recorrido · de Santa Eugenia a Madrid-Chamartín-Clara Campoamor
 - Tren C-2 (CIVIS) (#008a29): 2 estaciones en 1 recorrido · de Fuente de la Mora a Madrid-Chamartín-Clara Campoamor
-- Tren C-3 (#8b039b): 6 estaciones en 1 recorrido · de Madrid-Chamartín-Clara Campoamor (Vía 4) a San Cristóbal de los Ángeles
-- Tren C-4 (#00289c): 7 estaciones en 2 recorridos · de Madrid-Chamartín-Clara Campoamor (Vía 4) a Villaverde Alto - Vía 6
-- Tren C-5 (#fab700): 18 estaciones en 3 recorridos · de Cuatro Vientos - Vía 1 a Zarzaquemada
-- Tren C-7 (#de0118): 15 estaciones en 2 recorridos · de Madrid-Príncipe Pío a Santa Eugenia
-- Tren C-8a (#76777a): 12 estaciones en 2 recorridos · de Ramón y Cajal (Vía 1) a Santa Eugenia
-- Tren C-8b (#a0a0a0): 12 estaciones en 2 recorridos · de Ramón y Cajal (Vía 1) a Santa Eugenia
-- Tren C-10 (#8fbe00): 13 estaciones en 2 recorridos · de Madrid-Chamartín-Clara Campoamor (Vía 4) a Pozuelo
-- Tren Línea convencional Zaragoza - Madrid: 4 estaciones en 2 recorridos · de Atocha - Vía 6 a Santa Eugenia
+- Tren C-3 (#8b039b): 6 estaciones en 1 recorrido · de Madrid-Chamartín-Clara Campoamor a San Cristóbal de los Ángeles
+- Tren C-4 (#00289c): 6 estaciones en 1 recorrido · de Villaverde Alto a Madrid-Chamartín-Clara Campoamor
+- Tren C-5 (#fab700): 13 estaciones en 1 recorrido · de Zarzaquemada a Cuatro Vientos
+- Tren C-7 (#de0118): 12 estaciones en 1 recorrido · de Santa Eugenia a Madrid-Príncipe Pío
+- Tren C-8a (#76777a): 9 estaciones en 1 recorrido · de Ramón y Cajal a Santa Eugenia
+- Tren C-8b (#a0a0a0): 9 estaciones en 1 recorrido · de Santa Eugenia a Ramón y Cajal
+- Tren C-10 (#8fbe00): 10 estaciones en 1 recorrido · de Madrid-Chamartín-Clara Campoamor a Pozuelo
 
 ## Lo que no entró
 
+- **no es una estación de pasajeros** (1):
+  - estación Estación de Mercancías Madrid - Abroñigal
 - **sin paradas en la ciudad** (2):
   - subway L12 · Línea 12. Metrosur (Dirección Loranca - Andén 2)
   - subway L12 · Línea 12. Metrosur (Dirección Manuela Malasaña - Andén 1)
-- **tren de larga distancia o regional** (47):
+- **tren de larga distancia o regional** (41):
   - train 4134;4064 · Alvia Ferrol - Madrid
   - train 4254;4344 · Alvia Santiago - Madrid
   - train 4899;4929;4969;4909 · Alvia Madrid - Salamanca
@@ -70,7 +71,14 @@ Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/g
   - train Iryo · Train Iryo: Barcelona-Sants → Madrid-Puerta de Atocha
   - train Iryo · Train Iryo: Barcelona-Sants → Zaragoza-Delicias → Madrid-Puerta de Atocha
   - train Iryo · Train Iryo: Madrid-Chamartín → Cuenca-Fernando Zóbel → València Joaquín Sorolla
-  - … y 20 más
+  - … y 16 más
+- **tren de media distancia anotado como de cercanías en OpenStreetMap** (8):
+  - train Línea convencional Madrid - Zaragoza
+  - train Línea convencional Zaragoza - Madrid
+  - train MD 18061 · Media Distancia 18061 Madrid-Príncipe Pío → San Sebastián / Donostia
+  - train MD 18063 · Media Distancia 18063 Madrid-Príncipe Pío → San Sebastián / Donostia
+  - train R-1 · R-1 ×2
+  - train R-20 · R-20 ×2
 - **tren sin tipo de servicio** (9):
   - train Alvia 00601
   - train Alvia 00602

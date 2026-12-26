@@ -3,12 +3,12 @@
 Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/generar.mjs`: no editar a mano.
 
 - Etiqueta de los tramos: «ómnibus o barco»
-- Peso: 707 bytes (tope 30000)
+- Peso: 650 bytes (tope 30000)
 - Paradas de ómnibus: 29 · 6 en el centro (no van a la app todavía)
 
 - Tren: 4 estaciones · 0 líneas · 4 estaciones sin línea
 - Funicular: 1 estaciones · 0 líneas · 1 estaciones sin línea
-- Teleférico: 5 estaciones · 0 líneas · 5 estaciones sin línea
+- Teleférico: 4 estaciones · 0 líneas · 4 estaciones sin línea
 - Barco: 6 estaciones · 3 líneas · 0 estaciones sin línea · 4 en el centro
 
 ## Líneas
@@ -19,6 +19,8 @@ Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/g
 
 ## Lo que no entró
 
+- **fuera de servicio** (1):
+  - estación ehemalige Seilbahnstation Krippenbrunn
 - **sin paradas en la ciudad** (1):
   - ferry Nord · Hallstättersee Rundkurs Nord
 - **terminal de barco sin línea** (2):

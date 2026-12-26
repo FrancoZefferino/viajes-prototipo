@@ -3,13 +3,13 @@
 Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/generar.mjs`: no editar a mano.
 
 - Etiqueta de los tramos: «ómnibus o barco»
-- Peso: 3053 bytes (tope 30000)
+- Peso: 3014 bytes (tope 30000)
 - Paradas de ómnibus: 142 · 9 en el centro (no van a la app todavía)
 
 - Tranvía: 5 estaciones · 1 líneas · 0 estaciones sin línea · 1 en el centro
 - Tren: 1 estaciones · 0 líneas · 1 estaciones sin línea
 - Funicular: 3 estaciones · 1 líneas · 0 estaciones sin línea
-- Barco: 74 estaciones · 10 líneas · 21 estaciones sin línea · 63 en el centro
+- Barco: 73 estaciones · 10 líneas · 20 estaciones sin línea · 62 en el centro
 
 ## Líneas
 
@@ -28,8 +28,12 @@ Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/g
 
 ## Lo que no entró
 
-- **sin paradas en la ciudad** (17):
+- **barco turístico** (2):
+  - estación (sin nombre)
+  - estación Msc croisère Terminal
+- **sin número ni nombre** (1):
   - ferry (sin nombre)
+- **sin paradas en la ciudad** (16):
   - ferry 12 · ACTV Linea 12
   - ferry 13 · ACTV Linea 13
   - ferry 15 · ACTV Linea 15
@@ -44,8 +48,8 @@ Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/g
   - ferry NLN · ACTV Linea Notturno Laguna Nord
   - ferry Pula - Venezia ×2
   - ferry Βενετία- Ηγουμενίτσα - Πάτρα
-- **terminal de barco sin línea** (12):
-  - estación (sin nombre) ×6
+- **terminal de barco sin línea** (11):
+  - estación (sin nombre) ×5
   - estación Capannone
   - estación Fusina (per Zattere)
   - estación S. Giobbe

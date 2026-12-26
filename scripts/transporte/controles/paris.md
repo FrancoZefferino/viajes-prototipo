@@ -3,12 +3,12 @@
 Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/generar.mjs`: no editar a mano.
 
 - Etiqueta de los tramos: «metro, tranvía u ómnibus»
-- Peso: 22965 bytes (tope 30000)
+- Peso: 22825 bytes (tope 30000)
 - Paradas de ómnibus: 7915 · 2017 en el centro (no van a la app todavía)
 
 - Metro: 318 estaciones · 16 líneas · 0 estaciones sin línea · 201 en el centro
 - Tranvía: 158 estaciones · 11 líneas · 3 estaciones sin línea · 22 en el centro
-- Tren: 94 estaciones · 5 líneas · 23 estaciones sin línea
+- Tren: 93 estaciones · 5 líneas · 22 estaciones sin línea
 - Funicular: 2 estaciones · 1 líneas · 0 estaciones sin línea
 - Barco: 4 estaciones · 2 líneas · 0 estaciones sin línea · 0 en el centro
 
@@ -42,13 +42,13 @@ Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/g
 - Tranvía T10 (#827a04): 6 estaciones en 1 recorrido · de Malabry a Jardin Parisien
 - Tranvía T11 (#e65e37): 2 estaciones en 1 recorrido · de Le Bourget a Dugny - La Courneuve
 - Tren A (#e3051c): 12 estaciones en 1 recorrido · de Saint-Maur Créteil a Nanterre-Préfecture
-- Tren B (#5291ce): 22 estaciones en 3 recorridos · de Le Blanc-Mesnil a Robinson
+- Tren B (#5291ce): 21 estaciones en 2 recorridos · de Robinson a Le Blanc-Mesnil
 - Tren C (#ffcd2c): 25 estaciones en 3 recorridos · de Gennevilliers a Champ de Mars - Tour Eiffel
 - Tren E (#c04191): 10 estaciones en 2 recorridos · de Nanterre La Folie a Bondy
 - Tren L (#7577c0): 7 estaciones en 1 recorrido · de La Garenne-Colombes a Paris-Saint-Lazare
 - Funicular Funiculaire (#622282): 2 estaciones en 1 recorrido · de Funiculaire Montmartre - Station inférieure a Funiculaire Montmartre Station Haute
-- Barco Marne Bois Bateau-Bus – Desserte semaine, itinér: 3 estaciones en 1 recorrido · de Nogent-sur-Marne a Joinville RER
-- Barco Marne Bois Bateau-Bus – Desserte week-end/jour f: 3 estaciones en 1 recorrido · de Nogent-sur-Marne a Joinville - Port et Plage
+- Barco Marne Bois Bateau-Bus – Desserte semaine…: 3 estaciones en 1 recorrido · de Nogent-sur-Marne a Joinville RER
+- Barco Marne Bois Bateau-Bus – Desserte week-end/jour…: 3 estaciones en 1 recorrido · de Nogent-sur-Marne a Joinville - Port et Plage
 
 ## Lo que no entró
 
