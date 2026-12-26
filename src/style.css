@@ -1719,6 +1719,7 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 .mvd { font-size: 12px; }
 .mvpie { display: flex; align-items: center; gap: 5px; font-size: 12px; }
 .mvpie .ic { flex: none; }
+.mvojo { font-size: 12px; font-weight: 600; color: var(--ink); }   /* la cuenta gruesa del recorrido pasa los minutos del chip: se avisa */
 .mvruta.sinrec { display: block; font-size: 12px; overflow-wrap: anywhere; }
 .mvruta.sinrec b { font-weight: 700; color: var(--ink); }
 .legline.mv.conlinea .mvchip { white-space: normal; border-radius: 14px; }   /* dos líneas con nombre largo no entran en un renglón del celular */

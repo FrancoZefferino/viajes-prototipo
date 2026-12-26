@@ -1623,7 +1623,7 @@ function legRow(l, fromHotel, back, tour, cid) {
   else if (porTopeDeTramo(l)) notes.push('según tu preferencia de caminata');   // v58.53: va en transporte por el máximo a pie por tramo, aunque a pie se llegue igual o antes
   const sw = l.mode === 'train' || l.boat ? '' : `<button class="link sm" onclick="App.legPref('${l.key}','${walk ? 'transit' : 'walk'}')">${walk ? 'Usar transporte público' : 'Ir a pie'}</button>`
     + (l.forced ? ` <button class="link sm" onclick="App.legPref('${l.key}',null)">Traslado recomendado</button>` : '');
-  return `<div class="legline mv ${walk ? 'walk' : 'transit'}${linea ? ' conlinea' : ''}">${lead}<span class="mvchip">${chip}</span>${notes.length ? `<span class="mvnote">${notes.join(' · ')}</span>` : ''}${sw}${htmlRuta(ruta, l.label)}</div>`;
+  return `<div class="legline mv ${walk ? 'walk' : 'transit'}${linea ? ' conlinea' : ''}">${lead}<span class="mvchip">${chip}</span>${notes.length ? `<span class="mvnote">${notes.join(' · ')}</span>` : ''}${sw}${htmlRuta(ruta, l.label, l.min)}</div>`;
 }
 // Avisos de un día con traslado entre ciudades (llegada o salida), también cuando el día está libre
 function trFlags(d) {

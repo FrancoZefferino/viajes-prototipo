@@ -3,7 +3,7 @@
 Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/generar.mjs`: no editar a mano.
 
 - Etiqueta de los tramos: «ómnibus o barco»
-- Peso: 680 bytes (tope 30000)
+- Peso: 688 bytes (tope 30000)
 - Paradas de ómnibus: 29 · 6 en el centro (no van a la app todavía)
 
 - Tren: 4 estaciones · 0 líneas · 4 estaciones sin línea
@@ -16,6 +16,10 @@ Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/g
 - Barco BF: 2 estaciones en 1 recorrido · de Hallstatt Bahnhof a Hallstatt Bahnhof
 - Barco Nord: 4 estaciones en 1 recorrido · de Hallstatt Lahn a Hallstatt Lahn
 - Barco Süd: 3 estaciones en 1 recorrido · de Hallstatt Markt a Hallstatt Markt
+
+## Saltos (¿la línea sale de la ciudad y vuelve a entrar?)
+
+(ninguno)
 
 ## Lo que no entró
 

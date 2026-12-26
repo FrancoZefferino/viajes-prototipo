@@ -334,7 +334,7 @@ function abrirEstacion(f) {
     el.appendChild(w);
   }
   // de dónde salen las líneas y que la lista puede no estar completa (lo no confirmado no se muestra como confirmado)
-  if (p.u) { const v = document.createElement('div'); v.className = 'trp-viaje'; v.textContent = 'Tu viaje pasa por esta estación'; el.appendChild(v); }   // v58.55
+  if (p.u) { const v = document.createElement('div'); v.className = 'trp-viaje'; v.textContent = 'La usa una línea sugerida para tu viaje'; el.appendChild(v); }   // v58.55
   const nota = document.createElement('div'); nota.className = 'trp-nota'; nota.textContent = notaDeLineas(p.m, ls.length); el.appendChild(nota);
   popEst = new ML.Popup({ closeButton: false, closeOnClick: false, className: 'tr-pop', offset: 13, maxWidth: '250px' }).setLngLat([donde.lng, donde.lat]).setDOMContent(el).addTo(map);
 }

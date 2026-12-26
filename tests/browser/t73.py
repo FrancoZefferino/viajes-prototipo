@@ -3,11 +3,13 @@
 # La lógica está en src/lib/lineas.js (tests/unit/lineas.test.mjs). Acá se mira lo que ve el viajero. El armado no cambia: los minutos son los de siempre.
 # A. París, del Arco del Triunfo al Louvre: el tramo dice «Metro 1» con su color, «de X a Y», la dirección y las paradas, y cuánto se camina hasta las
 #    estaciones. El chip dice la línea; los minutos son los del armado; siguen «estimado», «a pie serían…» y el botón «Ir a pie».
-# B. París, del Sacré-Cœur al Panteón: una combinación (dos líneas), cada una con sus estaciones, su dirección y sus paradas.
+# B. París, del Sacré-Cœur al Panteón: una combinación (dos líneas), cada una con sus estaciones, su dirección y sus paradas. Como entre caminar
+#    hasta las estaciones, las paradas y la combinación la cuenta gruesa pasa por más de 10 minutos lo que estimó el armado, el bloque lo avisa
+#    (revisión independiente del 26/12/2026: el chip «~26 min» y la caminata de abajo se contradecían). En A no hace falta y no aparece.
 # C. El día avisa de dónde salen las líneas (OpenStreetMap, sin horarios) y el desglose «A pie» suma un renglón «Hasta las estaciones», estimado, que
 #    NO entra en el total.
 # D. «Ir a pie» saca la línea (el tramo ya no va en transporte) y «Traslado recomendado» la devuelve.
-# E. Nivel 2 (500 m), de la Torre Eiffel al Sacré-Cœur: hay estaciones cerca pero ninguna línea las une ni con una combinación → dice la estación más
+# E. Nivel 2 (500 m), de la Torre Eiffel al Sacré-Cœur: hay estaciones cerca pero ninguna línea las une ni con una combinación → dice una estación
 #    cercana y que no encontró línea. Nivel 1 (300 m), de la Torre Eiffel a Notre-Dame: no hay estación cerca → el tramo queda como antes.
 # F. Roma (sin datos) y Venecia (ciudad de islas: la línea recta no ve el agua) quedan como antes.
 # G. Mapa: las estaciones que usa el viaje se ven aunque «Estaciones» esté apagado o su medio esté filtrado; se pueden tocar; el cartelito del tramo
@@ -45,7 +47,7 @@ MEDIOS = r'(Metro|Tranvía|Tren|Funicular|Teleférico|Barco)'
 
 FILAS = """() => { const t = e => e ? e.textContent.replace(/\\s+/g, ' ').trim() : ''; return [...document.querySelectorAll('#timeline .legline.mv')].map(e => { const r = e.querySelector('.mvruta'); return {
   cls: e.className, chip: t(e.querySelector('.mvchip')), nota: t(e.querySelector('.mvnote')), btn: [...e.querySelectorAll('.link')].map(t),
-  ruta: r ? { sin: r.classList.contains('sinrec'), txt: t(r), pie: t(r.querySelector('.mvpie')), cerca: [...r.querySelectorAll('.mvcerca b')].map(t),
+  ruta: r ? { sin: r.classList.contains('sinrec'), txt: t(r), pie: t(r.querySelector('.mvpie')), ojo: t(r.querySelector('.mvojo')), cerca: [...r.querySelectorAll('.mvcerca b')].map(t),
     viajes: [...r.querySelectorAll('.mvv')].map(v => { const l = v.querySelector('.trl'); return { linea: t(l), bg: l ? getComputedStyle(l).backgroundColor : '', est: [...v.querySelectorAll('.mvt b')].map(t), tramo: t(v.querySelector('.mvt')), dir: t(v.querySelector('.mvd')) }; }),
     html: r.querySelectorAll('.mvt b *, .mvd *, .trl *, .mvcerca b *').length } : null,
   ancho: [e.scrollWidth, e.clientWidth], der: Math.round(e.getBoundingClientRect().right) }; }); }"""
@@ -81,6 +83,8 @@ def tocar_estacion(pg, nombre):
     if not p: return None
     pg.wait_for_timeout(1500); pg.mouse.click(p['x'], p['y']); pg.wait_for_timeout(500)
     return p
+# la cuenta gruesa de un recorrido, como la hace la app (src/lib/lineas.js, minutosDeRuta): caminar (línea recta por 1,3, a 4,5 km/h), 2 minutos por parada y 5 por combinar
+def gruesa(r): return r['aPieKm'] * 60 / 4.5 * 1.3 + sum(v['paradas'] for v in r['viajes']) * 2 + (len(r['viajes']) - 1) * 5
 def cartelitos(pg): return pg.eval_on_selector_all('.tr-mk', "els => els.map(e => e.title)")
 
 with sync_playwright() as p:
@@ -104,6 +108,7 @@ with sync_playwright() as p:
         chk('estimado' in tr[0]['nota'] and 'a pie serían' in tr[0]['nota'] and 'Ir a pie' in tr[0]['btn'], 'A: sigue diciendo «estimado», cuánto sería a pie y el botón «Ir a pie»', tr[0])
         chk(tr[0]['ruta']['pie'] == f"Unos {renglon(r['aPieKm'] * 1.3)} a pie hasta las estaciones (estimado)", 'A: dice cuánto se camina hasta las estaciones, como estimado', [tr[0]['ruta']['pie'], r['aPieKm']])
         chk(tr[0]['ruta']['html'] == 0, 'A: los nombres de estaciones y líneas van como texto', tr[0]['ruta'])
+        chk(gruesa(r) <= R[0]['min'] + 10 and tr[0]['ruta']['ojo'] == '', 'A: el recorrido entra en los minutos estimados (con 10 de margen): no hay aviso de minutos', [gruesa(r), R[0]['min'], tr[0]['ruta']['ojo']])
     @sec('B')
     def _():
         dia(pg, 1)
@@ -118,7 +123,9 @@ with sync_playwright() as p:
             'B: cada línea dice sus dos estaciones; la segunda empieza con «después, de…»', vs)
         chk(len(vs) == 2 and all(re.fullmatch(r'(dirección .+ · )?\d+ paradas?', x['dir']) for x in vs) and all(re.fullmatch(r'rgb\(\d+, \d+, \d+\)', x['bg']) for x in vs), 'B: cada una con su dirección, sus paradas y su color', vs)
         chk(any('Luxembourg' in e for x in vs for e in x['est']) and tr[0]['ruta']['html'] == 0, 'B: se baja (o se sube) en Luxembourg; los nombres van como texto', vs)
-        chk(tr[0]['ancho'][0] <= tr[0]['ancho'][1] + 1 and tr[0]['der'] <= 390, 'B: a 390 px el tramo con dos líneas no se desborda', [tr[0]['ancho'], tr[0]['der']])
+        chk(gruesa(r) > R[0]['min'] + 10 and tr[0]['ruta']['ojo'] == f"Contando la caminata y la combinación, puede llevar más que los ~{R[0]['min']} min estimados.",
+            'B: la caminata, las paradas y la combinación pasan lo estimado por más de 10 minutos: el bloque lo avisa', [gruesa(r), R[0]['min'], tr[0]['ruta']['ojo']])
+        chk(tr[0]['ancho'][0] <= tr[0]['ancho'][1] + 1 and tr[0]['der'] <= 390, 'B: a 390 px el tramo con dos líneas no se desborda (con el aviso)', [tr[0]['ancho'], tr[0]['der']])
     @sec('C')
     def _():
         n = nota_dia(pg)
@@ -154,9 +161,9 @@ with sync_playwright() as p:
         r = R[0]['r'] if R and len(R) == 1 else None
         chk(r is not None and R[0]['modo'] == 'transit' and r['tipo'] == 'sin-recorrido', 'E: nivel 2, Torre Eiffel – Sacré-Cœur: hay estaciones a menos de 500 m pero ninguna línea las une ni con una combinación', R)
         x = tr[0]['ruta'] if len(tr) == 1 else None
-        m = re.fullmatch(r'Estación más cercana: (.+) \(' + MEDIOS + r', a unos (\d+ m|\d+,\d km)\)\. No encontramos una línea que una los dos puntos con una sola combinación\.', x['txt']) if x else None
+        m = re.fullmatch(r'Estación cercana: (.+) \(' + MEDIOS + r', a unos (\d+ m|\d+,\d km)\)\. No encontramos una línea que una los dos puntos con una sola combinación\.', x['txt']) if x else None
         chk(x is not None and x['sin'] and m is not None and m.group(1) == r['cercana']['n'] and x['cerca'] == [r['cercana']['n']] and not x['viajes'] and x['html'] == 0,
-            'E: dice cuál es la estación más cercana (como texto) y que no encontró una línea', x)
+            'E: dice una estación cercana (como texto, sin afirmar que es «la más cercana») y que no encontró una línea', x)
         chk(m is not None and m.group(3) == renglon(r['cercana']['km'] * 1.3), 'E: la distancia a esa estación es la estimada de la app (línea recta por 1,3)', [m and m.group(3), r['cercana']])
         chk(len(tr) == 1 and tr[0]['chip'] == f"~{R[0]['min']} min en metro, tranvía u ómnibus" and 'estimado' in tr[0]['nota'], 'E: el chip sigue diciendo «en metro, tranvía u ómnibus»', tr)
         chk(nota_dia(pg) is None, 'E: sin ninguna línea para mostrar, el día no lleva el aviso de las líneas', nota_dia(pg))
@@ -200,7 +207,7 @@ with sync_playwright() as p:
         pg.click('#filters .trbtn'); pg.wait_for_timeout(500); e = pg.evaluate(EST)
         chk(sorted(e['usadas']) == sorted(n0) and e['total'] == 2, 'G: con «Estaciones» apagado quedan a la vista solo las que usa el viaje', [e['usadas'], e['total']])
         t = tocar_estacion(pg, n0[0]); v = ventanita(pg)
-        chk(t is not None and v is not None and v['nombre'] == n0[0] and '1' in v['lineas'] and 'viaje' in v['viaje'], 'G: una estación del viaje se puede tocar aunque «Estaciones» esté apagado, y dice que la usa tu viaje', v)
+        chk(t is not None and v is not None and v['nombre'] == n0[0] and '1' in v['lineas'] and v['viaje'] == 'La usa una línea sugerida para tu viaje', 'G: una estación del viaje se puede tocar aunque «Estaciones» esté apagado, y dice que la usa una línea sugerida para tu viaje', v)
         pg.keyboard.press('Escape'); pg.mouse.click(195, 300); pg.wait_for_timeout(300)
         # todos los días: las de los dos días
         pg.evaluate("App.view('all')"); pg.wait_for_timeout(700); e = pg.evaluate(EST)

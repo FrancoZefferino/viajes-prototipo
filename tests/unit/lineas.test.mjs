@@ -18,6 +18,13 @@ const E = [
   [1, 'X0', 5000, 0], [1, 'X1', 5000, 672],                                                                               // 18-19: un tranvía suelto, que no toca nada
   [0, 'R0', -6000, 0], [0, 'R1', -6000, 672], [0, 'R2', -6000, 1344], [0, 'R3', -6000, 2016], [0, 'R4', -5550, 1344],    // 20-24: línea 7, con dos ramas
   [0, 'Q0', 8000, 0], [0, 'Q1', 8000, 672], [0, 'Q2', 8000, 1344], [0, 'Q3', 8000, 2016],                                 // 25-28: «9» partida en dos entradas
+  // --- revisión independiente del 26/12/2026 (sentidos, estación repetida, tope de caminata) ---
+  [0, 'U0', 10000, 0], [0, 'U1', 10000, 672], [0, 'U2', 10000, 1344], [0, 'U3', 10000, 2016], [0, 'U2b', 10300, 1344],   // 29-33: «U», ida y vuelta con una parada distinta (U2 solo a la ida, U2b solo a la vuelta)
+  [1, 'K0', 12000, 0], [1, 'K1', 12000, 672], [1, 'K2', 12000, 1344], [1, 'K3', 12450, 1344], [1, 'K4', 12450, 672], [1, 'K5', 12450, 0],   // 34-39: «K», un lazo de una sola mano
+  [0, 'CH', 14000, 0], [0, 'CE', 14000, 672], [0, 'C2', 14000, 1344], [0, 'C3', 14450, 2016], [0, 'CV', 14900, 1344], [0, 'C5', 14450, 672],   // 40-45: «C», una espiral: pasa dos veces por CE
+  [0, 'M0', 16000, 0], [0, 'M1', 16000, 1344], [0, 'Z0', 16450, 0], [0, 'Zx', 17500, 0], [0, 'Y1', 16450, 1344], [0, 'Yx', 17500, 1344],   // 46-51: «M» une los dos lugares pero queda a 500 m de cada uno; «Z» e «Y» están pegadas y no sirven
+  ...Array.from({ length: 9 }, (_, i) => [1, 'G' + i, 18000, 202 * i]), [2, 'H0', 18315, 0], [2, 'H1', 18315, 1616],     // 52-60: «LOC», 9 paradas cada 150 m; 61-62: «EXP», directo, a 350 m de cada punta
+  [0, 'P0', 20000, 0], [0, 'P1', 20000, 1000], [0, 'Q0b', 20126, 1000], [0, 'Q1b', 20270, 0],                             // 63-66: «P» y «Qb» combinan caminando 140 m
 ];
 const TR = { v: 1, o: [48, 2], e: E, bus: 0, l: [
   [0, '1', 'ffbe00', [[0, 1, 2, 3, 4, 5]]],
@@ -27,6 +34,12 @@ const TR = { v: 1, o: [48, 2], e: E, bus: 0, l: [
   [1, 'X', '', [[18, 19]]],
   [0, '7', 'ff82b4', [[20, 21, 22, 23], [20, 21, 22, 24]]],
   [0, '9', '', [[25, 26]]], [0, '9', '', [[26, 27, 28]]],
+  [0, 'U', '', [[29, 30, 31, 32], [32, 33, 30, 29]], [0, -1, 0, -1]],   // -1 hacia el principio: esa secuencia no se viaja al revés
+  [1, 'K', '', [[34, 35, 36, 37, 38, 39, 34]], [0, -1]],
+  [0, 'C', '', [[40, 41, 42, 43, 44, 45, 41]]],
+  [0, 'M', '', [[46, 47]]], [0, 'Z', '', [[48, 49]]], [0, 'Y', '', [[50, 51]]],
+  [1, 'LOC', '', [[52, 53, 54, 55, 56, 57, 58, 59, 60]]], [2, 'EXP', '', [[61, 62]]],
+  [0, 'P', '', [[63, 64]]], [0, 'Qb', '', [[65, 66]]],
 ] };
 const P = (dLat, dLng) => ({ lat: 48 + dLat / 1e5, lng: 2 + dLng / 1e5 });
 const nombres = v => (v ? [v.de.n, v.a.n] : null);
@@ -100,7 +113,7 @@ const nombres = v => (v ? [v.de.n, v.a.n] : null);
 // ---- líneas circulares y con ramas
 {
   const r = ruta(TR, P(-3000, 0), P(-3000, 1344), 0.3), v = r && r.viajes && r.viajes[0];
-  t(v && v.medio === 'barco' && v.de.n === 'B0' && v.a.n === 'B2' && v.paradas === 2 && v.hacia.length === 0, 'circular: cuenta las paradas por el lado corto y no da dirección', v);
+  t(v && v.medio === 'barco' && v.de.n === 'B0' && v.a.n === 'B2' && v.paradas === 2 && v.hacia.length === 0, 'circular sin marca de una sola mano (se viaja en los dos sentidos): cuenta las paradas por el lado corto y no da dirección', v);
   const q = ruta(TR, P(-6000, 0), P(-6000, 1344), 0.3), w = q && q.viajes && q.viajes[0];
   t(w && w.ref === '7' && w.paradas === 2 && JSON.stringify([...w.hacia].sort()) === '["R3","R4"]', 'ramas: si el tramo va por el tronco, la dirección son las dos puntas', w);
   const z = ruta(TR, P(-6000, 1344), P(-6000, 0), 0.3), y = z && z.viajes && z.viajes[0];
@@ -118,13 +131,76 @@ const nombres = v => (v ? [v.de.n, v.a.n] : null);
   t(JSON.stringify(ida(con([1, 2]))) === '["Lejos Este"]' && JSON.stringify(vuelta(con([1, 2]))) === '["Lejos Oeste"]', 'puntas: la dirección es la punta de la línea, aunque quede fuera de la ciudad', [ida(con([1, 2])), vuelta(con([1, 2]))]);
   t(JSON.stringify(ida(con([[1, 3], 0]))) === '["Lejos Este","Otra Rama"]' && JSON.stringify(vuelta(con([[1, 3], 0]))) === '["E0"]', 'puntas: varias puntas de un lado, y la estación del extremo del otro', [ida(con([[1, 3], 0])), vuelta(con([[1, 3], 0]))]);
   t(JSON.stringify(ida(con([[], 2]))) === '[]' && JSON.stringify(vuelta(con([[], 2]))) === '["Lejos Oeste"]', 'puntas: si no se sabe la punta, no hay dirección (no se inventa la última estación)', [ida(con([[], 2])), vuelta(con([[], 2]))]);
-  const rotas = [con([9, 'x']), con([1, 2], undefined && 0), con('x'), con([1]), con([1, 2], 'x'), con([[1, 99], { a: 1 }]), con([1.5, -1])];
+  const rotas = [con([9, 'x']), con([1, 2], undefined && 0), con('x'), con([1]), con([1, 2], 'x'), con([[1, 99], { a: 1 }]), con([1.5, -2])];
   t(rotas.every(tr => { const h = ida(tr), g = vuelta(tr); return Array.isArray(h) && Array.isArray(g) && [...h, ...g].every(n => typeof n === 'string' && n); }), 'puntas: con el dato roto no se rompe ni muestra nada raro', rotas.map(tr => [ida(tr), vuelta(tr)]));
   // dos ramas: la del tronco suma las puntas de las dos secuencias
   const ramas = { ...TR, p: ['Fin Norte', 'Fin Sur'], l: [[0, '7', '', [[20, 21, 22, 23], [20, 21, 22, 24]], [1, 0, 2, 0]]] };
   const tronco = ruta(ramas, P(-6000, 0), P(-6000, 1344), 0.3), h = tronco && tronco.viajes && tronco.viajes[0].hacia;
   t(h && JSON.stringify([...h].sort()) === '["Fin Norte","Fin Sur"]', 'puntas: en el tronco de una línea con ramas van las puntas de las dos', h);
 }
+
+// ---- sentidos (revisión independiente del 26/12/2026): una secuencia marcada con -1 no se viaja al revés
+{
+  const v1 = r => r && r.viajes && r.viajes[0];
+  const ida = ruta(TR, P(10000, 0), P(10000, 1344), 0.25), a = v1(ida);
+  t(a && a.ref === 'U' && a.de.n === 'U0' && a.a.n === 'U2' && a.paradas === 2 && JSON.stringify(a.hacia) === '["U3"]', 'una mano: en su sentido la secuencia se viaja como siempre', a);
+  const sinVuelta = ruta(TR, P(10000, 1344), P(10000, 0), 0.25);
+  t(!sinVuelta || sinVuelta.tipo !== 'ruta', 'una mano: desde una parada por la que el tren pasa solo a la ida no se ofrece volver por ahí', sinVuelta && sinVuelta.viajes);
+  const vuelta = ruta(TR, P(10000, 1344), P(10000, 0), 0.8), b = v1(vuelta);
+  t(b && b.de.n === 'U2b' && b.a.n === 'U0' && b.paradas === 2 && JSON.stringify(b.hacia) === '["U0"]', 'una mano: para volver manda a la parada de la vuelta (U2b), con su dirección', b);
+  const todo = v1(ruta(TR, P(10000, 2016), P(10000, 0), 0.25));
+  t(todo && todo.paradas === 3 && JSON.stringify(todo.hacia) === '["U0"]', 'una mano: la dirección sale solo del recorrido que va para ese lado', todo);
+  // un lazo de una sola mano: las paradas se cuentan en el sentido en que gira, no por el lado corto
+  const k = v1(ruta(TR, P(12000, 672), P(12450, 0), 0.3)), k2 = v1(ruta(TR, P(12450, 0), P(12000, 672), 0.3));
+  t(k && k.ref === 'K' && k.paradas === 4 && k.hacia.length === 0, 'lazo de una mano: de K1 a K5 son 4 paradas (no 2 por el otro lado)', k);
+  t(k2 && k2.paradas === 2, 'lazo de una mano: de K5 a K1 son 2 (pasa por K0)', k2);
+  // una combinación tampoco usa una secuencia al revés
+  const conU = { ...TR, l: [...TR.l, [0, 'W', '', [[31, 46]]]] };   // «W» une U2 con M0
+  const comb = ruta(conU, P(16000, 0), P(10000, 0), 0.25);
+  t(!comb || comb.tipo !== 'ruta' || comb.viajes.every(x => !(x.ref === 'U' && x.de.n === 'U2')), 'una mano: una combinación no toma el tren al revés en la parada de la ida', comb && comb.viajes);
+  // el dato roto no rompe: sin el quinto dato, o mal formado, se viaja en los dos sentidos (como antes)
+  const sinDato = { ...TR, l: TR.l.map(l => (l[1] === 'U' ? l.slice(0, 4) : l)) };
+  t(v1(ruta(sinDato, P(10000, 1344), P(10000, 0), 0.25)) && v1(ruta(sinDato, P(10000, 1344), P(10000, 0), 0.25)).de.n === 'U2', 'una mano: sin la marca, la secuencia se viaja en los dos sentidos');
+}
+// ---- una estación que aparece dos veces en la secuencia (la línea Circle de Londres pasa dos veces por Edgware Road): la dirección sale del
+// pedazo que de verdad se viaja. Antes se buscaba la primera aparición y la dirección salía al revés («dirección» = la estación donde ya estás).
+{
+  const v = (a, b) => { const r = ruta(TR, a, b, 0.25); return r && r.viajes && r.viajes[0]; };
+  const aE = v(P(14900, 1344), P(14000, 672)), deE = v(P(14000, 672), P(14900, 1344));
+  t(aE && aE.ref === 'C' && aE.paradas === 2 && JSON.stringify(aE.hacia) === '["CE"]', 'estación repetida: de CV a CE por el lado corto, y el tren termina en CE', aE);
+  t(deE && deE.paradas === 2 && JSON.stringify(deE.hacia) === '["CH"]', 'estación repetida: de CE a CV por el lado corto, y ese tren sigue hacia CH (no «dirección CE»)', deE);
+}
+// ---- «sin recorrido» es solo cuando NO hay línea que una los dos puntos. Si la hay pero obliga a caminar más de la mitad del tramo, no se dice nada:
+// antes caía en «No encontramos una línea…», que era falso (la revisión contó que eran la mayoría de esos avisos).
+{
+  const r = ruta(TR, P(16450, 0), P(16450, 1344), 0.8);
+  t(r === null, 'tope de caminata: si la única línea que sirve queda demasiado lejos, no se dice «no encontramos una línea» (nada)', r);
+  const s = ruta(TR, P(0, 0), P(5000, 672), 0.3);
+  t(s && s.tipo === 'sin-recorrido', 'sin recorrido de verdad (ninguna línea une los dos puntos) sigue avisando', s);
+  // el tope decide: «EXP» (1 parada, 700 m a pie) le ganaría a «LOC» (8 paradas, sin caminar) si no existiera el tope de la mitad del tramo (1,2 km → 600 m)
+  const g = ruta(TR, P(18000, 0), P(18000, 1616), 0.8), w = g && g.viajes && g.viajes[0];
+  t(w && w.ref === 'LOC' && w.paradas === 8 && g.aPieKm < 0.01, 'tope de caminata: no gana la línea que obliga a caminar más de la mitad del tramo, aunque tenga menos paradas', g && [g.viajes && g.viajes.map(nombres), g.aPieKm]);
+  // en una combinación también cuenta lo que se camina entre las dos estaciones: 100 m + 140 m para un tramo de 400 m pasa el tope (200 m)
+  const c = ruta(TR, P(19910, 0), P(20270, 0), 0.8);
+  t(c === null, 'tope de caminata: una combinación cuenta lo que se camina entre las dos estaciones', c && (c.viajes ? [c.viajes.map(nombres), c.aPieKm] : c));
+  const c2 = ruta(TR, P(20000, 0), P(20270, 0), 0.8);
+  t(c2 && c2.tipo === 'ruta' && c2.viajes.length === 2 && Math.abs(c2.aPieKm - 0.14) < 0.02, 'tope de caminata: la misma combinación sin la caminata del principio sí sale', c2 && (c2.viajes ? [c2.viajes.map(nombres), c2.aPieKm] : c2));
+}
+// ---- los minutos del tramo los pone el armado y no son los de esa línea. Si solo caminar hasta las estaciones ya lleva eso, no se ofrece la línea;
+// y la cuenta gruesa del recorrido (caminar + 2 min por parada + 5 por combinar) sirve para avisar cuando queda muy por arriba.
+if (L.minutosDeRuta && L.rutaDeTramo) {
+  const D = await import('../../src/data/index.js');
+  D.registerCity('zz-minutos', { mano: [{ id: 'zzm', name: 'X' }], gen: [], walks: [], tr: TR });
+  const dir = ruta(TR, P(90, 0), P(-90, 2688), 0.8), comb = ruta(TR, P(950, 2016), P(0, 3360), 0.5);
+  t(Math.abs(L.minutosDeRuta(dir) - (0.2 * 60 / 4.5 * 1.3 + 4 * 2)) < 0.5, 'cuenta gruesa de una línea directa: caminar (línea recta × 1,3 a 4,5 km/h) y 2 minutos por parada', L.minutosDeRuta(dir));
+  t(Math.abs(L.minutosDeRuta(comb) - (comb.aPieKm * 60 / 4.5 * 1.3 + (comb.viajes[0].paradas + comb.viajes[1].paradas) * 2 + 5)) < 0.01 && L.minutosDeRuta(null) === 0 && L.minutosDeRuta({ tipo: 'sin-recorrido' }) === 0, 'cuenta gruesa de una combinación: suma 5 minutos por combinar; sin ruta, 0', L.minutosDeRuta(comb));
+  const tramo = min => ({ mode: 'transit', from: P(90, 0), to: P(-90, 2688), min }), niv = { fitness: 6 };
+  // 200 m en línea recta hasta las estaciones son unos 3,5 minutos a pie
+  t(L.rutaDeTramo(tramo(3), 'zz-minutos', niv) === null && L.rutaDeTramo(tramo(4), 'zz-minutos', niv) !== null, 'minutos: si caminar hasta las estaciones ya lleva lo que el armado calculó para el tramo, no se ofrece la línea', [L.rutaDeTramo(tramo(3), 'zz-minutos', niv), L.rutaDeTramo(tramo(4), 'zz-minutos', niv)]);
+  t(L.rutaDeTramo(tramo(undefined), 'zz-minutos', niv) !== null && L.rutaDeTramo(tramo('x'), 'zz-minutos', niv) !== null, 'minutos: un tramo sin minutos (o con un dato raro) no pierde su línea');
+  const dia = L.rutasDelDia({ steps: [{ leg: tramo(3) }, { leg: tramo(20) }], back: null }, 'zz-minutos', niv);
+  t(dia.conLinea === 1, 'minutos: el día cuenta solo los tramos que muestran línea', dia);
+} else t(false, 'existen minutosDeRuta y rutaDeTramo');
 
 // ---- datos rotos
 {
@@ -222,6 +298,32 @@ if (L.rutaDeTramo) {
     'París, de Étoile a Nation con solo 300 m de «cerca»: RER A, dirección Boissy-Saint-Léger', q && (q.viajes ? q.viajes.map(x => [x.medio, x.ref, x.de.n, x.a.n, x.paradas, x.hacia]) : q));
   const berlin = (await imp('../../src/data/transporte/berlin.js')).TRANSPORTE, k = ruta(berlin, { lat: 52.5163, lng: 13.3777 }, { lat: 52.5050, lng: 13.4397 }, 0.8), vk = k && k.viajes && k.viajes[0];
   t(vk && vk.hacia.length >= 1 && !vk.hacia.some(n => /^Karlshorst$/.test(n)), 'Berlín, de la Puerta de Brandeburgo a la East Side Gallery: la dirección no es la estación del borde (Karlshorst)', k && (k.viajes ? k.viajes.map(x => [x.medio, x.ref, x.de.n, x.a.n, x.paradas, x.hacia]) : k));
+  // ---- lo que encontró la revisión independiente del 26/12/2026, con los datos de verdad
+  const londres = (await imp('../../src/data/transporte/londres.js')).TRANSPORTE, lisboa = (await imp('../../src/data/transporte/lisboa.js')).TRANSPORTE;
+  // el lugar de una estación por su nombre, entre las que están en alguna secuencia de esa línea
+  const lugar = (d, ref, nombre) => { const l = d.l.filter(x => x[1] === ref), i = d.e.findIndex((e, j) => e[1] === nombre && l.some(x => x[3].some(q => q.includes(j)))); return i < 0 ? null : { lat: d.o[0] + d.e[i][2] / 1e5, lng: d.o[1] + d.e[i][3] / 1e5 }; };
+  const ver = r => (r && r.viajes ? r.viajes.map(x => [x.medio, x.ref, x.de.n, x.a.n, x.paradas, x.hacia]) : r);
+  // Berlín, el anillo: el S41 gira en sentido horario y el S42 al revés. De Schönhauser Allee a Westkreuz son 8 paradas en el S42 (19 en el S41)
+  const sa = lugar(berlin, 'S41', 'Schönhauser Allee'), wk = lugar(berlin, 'S41', 'Westkreuz'), an = sa && wk && ruta(berlin, sa, wk, 0.1), va = an && an.viajes && an.viajes[0];
+  t(va && an.viajes.length === 1 && !(va.ref === 'S41' && va.paradas < 15), 'Berlín, anillo: de Schönhauser Allee a Westkreuz no se ofrece el S41 «por el lado corto» (ese tren gira para el otro lado)', ver(an));
+  const an2 = sa && wk && ruta(berlin, wk, sa, 0.1), vb = an2 && an2.viajes && an2.viajes[0];
+  t(vb && !(vb.ref === 'S42' && vb.paradas < 15), 'Berlín, anillo: y a la vuelta no se ofrece el S42 por el lado corto', ver(an2));
+  // Londres, Circle: pasa dos veces por Edgware Road. De Victoria a Edgware Road el tren termina ahí; al revés, NO va «dirección Edgware Road»
+  const vic = lugar(londres, 'Circle', 'Victoria'), er = lugar(londres, 'Circle', 'Edgware Road'), ci = vic && er && ruta(londres, vic, er, 0.05), vc = ci && ci.viajes && ci.viajes[0];
+  t(vc && vc.paradas <= 9 && !vc.hacia.some(n => /Hammersmith/.test(n)), 'Londres, de Victoria a Edgware Road: la dirección no es Hammersmith (eso es dar toda la vuelta)', ver(ci));
+  const ci2 = vic && er && ruta(londres, er, vic, 0.05), vd = ci2 && ci2.viajes && ci2.viajes[0];
+  t(vd && vd.paradas <= 9 && !vd.hacia.some(n => /^Edgware Road$/.test(n)), 'Londres, de Edgware Road a Victoria: la dirección no es la estación donde ya estás', ver(ci2));
+  // París, Metro 10: por Michel-Ange - Auteuil el tren pasa solo hacia el oeste. Hacia el este no se toma ahí
+  const maa = lugar(paris, '10', 'Michel-Ange - Auteuil'), mab = lugar(paris, '10', 'Mabillon'), d10 = maa && mab && ruta(paris, maa, mab, 0.1);
+  t(maa && mab && !(d10 && d10.viajes && d10.viajes.some(x => x.ref === '10' && x.de.n === 'Michel-Ange - Auteuil')), 'París, Metro 10: de Michel-Ange - Auteuil hacia el centro no se ofrece el 10 (por ahí pasa solo hacia Boulogne)', ver(d10));
+  const o10 = maa && mab && ruta(paris, mab, maa, 0.1), vo = o10 && o10.viajes && o10.viajes[0];
+  t(vo && vo.ref === '10' && vo.a.n === 'Michel-Ange - Auteuil', 'París, Metro 10: del centro a Michel-Ange - Auteuil sí (ese es el sentido en que pasa)', ver(o10));
+  // Madrid, C-7: sale de la ciudad por Pitis y vuelve por Pozuelo. De Príncipe Pío a Nuevos Ministerios no es «5 paradas en el C-7»
+  const pp = lugar(madrid, 'C-7', 'Madrid-Príncipe Pío'), nm = lugar(madrid, 'C-7', 'Nuevos Ministerios'), c7 = pp && nm && ruta(madrid, pp, nm, 0.1);
+  t(pp && nm && !(c7 && c7.viajes && c7.viajes.some(x => x.ref === 'C-7' && /Príncipe Pío|Aravaca|Pozuelo/.test(x.de.n) && !/Príncipe Pío|Aravaca|Pozuelo/.test(x.a.n))), 'Madrid, de Príncipe Pío a Nuevos Ministerios: no se ofrece el C-7 cruzando el pedazo que va por fuera de la ciudad', ver(c7));
+  // Lisboa, tranvía 15E: de Praça da Figueira a Praça do Comércio el tranvía va hacia Algés, no «dirección Praça do Comércio»
+  const pf = lugar(lisboa, '15E', 'Praça da Figueira'), pc = lugar(lisboa, '15E', 'Praça do Comércio'), e15 = pf && pc && ruta(lisboa, pf, pc, 0.05), ve = e15 && e15.viajes && e15.viajes.find(x => x.ref === '15E');
+  t(pf && pc && (!ve || !ve.hacia.some(n => /Praça do Comércio/.test(n))), 'Lisboa, 15E de Praça da Figueira a Praça do Comércio: la dirección no es la parada a la que vas', ver(e15));
   // rapidez: un día tiene pocos tramos, pero la pantalla se redibuja seguido
   const t0 = Date.now(); for (let i = 0; i < 40; i++) ruta(paris, { lat: 48.84 + i * 0.001, lng: 2.30 + i * 0.002 }, { lat: 48.88 - i * 0.001, lng: 2.38 - i * 0.002 }, 0.8);
   const ms = Date.now() - t0;

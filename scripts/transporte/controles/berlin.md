@@ -3,7 +3,7 @@
 Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/generar.mjs`: no editar a mano.
 
 - Etiqueta de los tramos: «metro, tranvía u ómnibus»
-- Peso: 28482 bytes (tope 30000)
+- Peso: 28599 bytes (tope 30000)
 - Paradas de ómnibus: 4825 · 1250 en el centro (no van a la app todavía)
 
 - Metro: 257 estaciones · 25 líneas · 9 estaciones sin línea · 122 en el centro
@@ -17,7 +17,7 @@ Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/g
 - Metro S2 (#018a47): 20 estaciones en 2 recorridos · de Buckower Chaussee a Karow
 - Metro S3 (#055a99): 22 estaciones en 1 recorrido · de Karlshorst a Stresow
 - Metro S5 (#f25721): 17 estaciones en 1 recorrido · de Friedrichsfelde Ost a Westkreuz
-- Metro S7 (#8070b7): 23 estaciones en 1 recorrido · de Mehrower Allee a Grunewald
+- Metro S7 (#8070b7): 23 estaciones en 2 recorridos · de Mehrower Allee a Grunewald
 - Metro S8 (#52b447): 17 estaciones en 1 recorrido · de Blankenburg a Adlershof
 - Metro S9 (#9a3052): 24 estaciones en 1 recorrido · de Adlershof a Stresow
 - Metro S15 (#d474ae): 3 estaciones en 1 recorrido · de Berlin Hauptbahnhof a Gesundbrunnen
@@ -59,6 +59,10 @@ Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/g
 - Tranvía M13 (#be1414): 40 estaciones en 2 recorridos · de Virchow-Klinikum a S Warschauer Straße
 - Tranvía M17 (#a6422a): 40 estaciones en 1 recorrido · de Falkenberg a S Adlershof
 - Barco F11 (#0080ba): 2 estaciones en 1 recorrido · de Wilhelmstrand a Baumschulenstraße/Fähre
+
+## Saltos (¿la línea sale de la ciudad y vuelve a entrar?)
+
+- Metro S25: entre Schulzendorf (b Tegel) y Tegel, 4 km (lo normal en la línea: 1,3 km; hasta 3 paradas fuera de la ciudad) → seguidas, confirmado a mano: son paradas seguidas del S25 (lo que queda afuera es Heiligensee y Hennigsdorf, más allá)
 
 ## Lo que no entró
 

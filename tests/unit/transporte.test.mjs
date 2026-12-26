@@ -503,11 +503,13 @@ if (G.__falta) done();
 //   datos.p = los nombres de las puntas que no son una estación de la ciudad, ordenados y sin repetir (no está si no hay ninguno);
 //   línea[4] = por cada secuencia, dos valores seguidos (hacia el final, hacia el principio): 0 = la punta es la estación del extremo;
 //              n = datos.p[n - 1]; [n, m] = varias; [] = no se sabe (no se dice dirección). No está si toda la línea es 0.
-// «puntas(datos, línea)» lo desarma: por secuencia [hacia el final, hacia el principio], con 1 = la estación del extremo y [nombres] en los otros casos.
-const puntas = (d, l) => l[3].map((_, s) => [0, 1].map(k => { const v = l[4] ? l[4][2 * s + k] : 0; return v === 0 ? 1 : (Array.isArray(v) ? v : [v]).map(n => (d.p || [])[n - 1]); }));
+//              -1 (solo en «hacia el principio») = la secuencia no se viaja al revés: es de una sola mano (revisión del 26/12/2026).
+// «puntas(datos, línea)» lo desarma: por secuencia [hacia el final, hacia el principio], con 1 = la estación del extremo, 0 = ese sentido no se viaja
+// y [nombres] en los otros casos.
+const puntas = (d, l) => l[3].map((_, s) => [0, 1].map(k => { const v = l[4] ? l[4][2 * s + k] : 0; return v === 0 ? 1 : v === -1 ? 0 : (Array.isArray(v) ? v : [v]).map(n => (d.p || [])[n - 1]); }));
 {
   const caja = { s: 47.2, w: 11.3, n: 47.3, e: 11.5 };
-  const arma = rutas => A.armarTransporte({ v: 1, ciudad: 'puntas', caja, est: [], bus: [], rutas });
+  const arma = (rutas, ajustes) => A.armarTransporte({ v: 1, ciudad: 'puntas', caja, est: [], bus: [], rutas }, ajustes);
   const P3 = (x0 = 0) => [S(x0, 0, 'Uno'), S(x0 + 600, 0, 'Dos'), S(x0 + 1200, 0, 'Tres')], inv = p => [...p].reverse();
   const de = (r, ref) => r.datos.l.find(l => l[1] === ref), pu = (r, ref) => JSON.stringify(puntas(r.datos, de(r, ref)));
   // entera, con «to» igual a su última parada: la punta es la estación, y no se guarda nada
@@ -546,6 +548,54 @@ const puntas = (d, l) => l[3].map((_, s) => [0, 1].map(k => { const v = l[4] ? l
   t(r.datos.l.every(l => l.length === 4 || (Array.isArray(l[4]) && l[4].length === 2 * l[3].length)), 'puntas: cada línea lleva dos valores por secuencia, o nada', r.datos.l);
   const otro = arma([R({ route: 'train', ref: 'B', service: 'commuter', from: 'Uno', to: 'Aeropuerto' }, P3(), 5), R({ route: 'train', ref: 'B', service: 'commuter', from: 'Uno', to: 'Tres' }, P3())]);
   t(JSON.stringify(otro.datos) === JSON.stringify(r.datos), 'puntas: el orden de los recorridos en lo crudo no cambia el resultado', [otro.datos.l, r.datos.l]);
+
+  // ===== Sentidos (revisión independiente del 26/12/2026): una secuencia guardada NO se viaja siempre en los dos sentidos =====
+  // Antes se guardaba cada recorrido una vez y la app lo recorría al derecho y al revés: en el anillo de Berlín proponía el S41 (horario) para ir en
+  // sentido antihorario, y en una línea con paradas de una sola mano (Metro 10 de París, tranvías de Lisboa) mandaba a esperar donde el tren no pasa.
+  const P4 = () => [S(0, 0, 'Uno'), S(600, 0, 'Dos'), S(1200, 0, 'Tres'), S(1800, 0, 'Cuatro')], nom = (r, ref) => de(r, ref)[3].map(q => q.map(i => r.datos.e[i][1]).join('>'));
+  // ida y vuelta con paradas distintas: cada recorrido vale en su sentido, y solo en ese
+  r = arma([R({ route: 'tram', ref: '20', from: 'Uno', to: 'Cuatro' }, P4()), R({ route: 'tram', ref: '20', from: 'Cuatro', to: 'Uno' }, [S(1800, 0, 'Cuatro'), S(1200, 0, 'Tres'), S(600, 800, 'Otra'), S(0, 0, 'Uno')])]);
+  t(JSON.stringify(nom(r, '20').sort()) === '["Cuatro>Tres>Otra>Uno","Uno>Dos>Tres>Cuatro"]' && pu(r, '20') === '[[1,0],[1,0]]', 'sentidos: ida y vuelta con paradas distintas son dos recorridos de una sola mano', [nom(r, '20'), de(r, '20')[4]]);
+  // la vuelta cargada solo en un pedazo: el recorrido largo no se viaja al revés, y el pedazo de vuelta se guarda (antes se tiraba por estar «contenido»)
+  r = arma([R({ route: 'tram', ref: '23', from: 'Uno', to: 'Cuatro' }, P4()), R({ route: 'tram', ref: '23', from: 'Tres', to: 'Uno' }, inv(P4()).slice(1))]);
+  t(JSON.stringify(nom(r, '23')) === '["Uno>Dos>Tres>Cuatro","Tres>Dos>Uno"]' && pu(r, '23') === '[[1,0],[1,0]]', 'sentidos: si la vuelta está cargada solo en un pedazo, cada recorrido vale en su sentido y el pedazo se guarda', [nom(r, '23'), de(r, '23')[4]]);
+  // un lazo (termina donde empieza) con un solo recorrido: una sola mano. Con el recorrido inverso cargado, las dos
+  const lazo = () => [S(0, 0, 'Uno'), S(600, 0, 'Dos'), S(600, 600, 'Tres'), S(0, 600, 'Cuatro'), S(0, 0, 'Uno')];
+  r = arma([R({ route: 'tram', ref: '21' }, lazo()), R({ route: 'tram', ref: '24' }, lazo()), R({ route: 'tram', ref: '24' }, inv(lazo()))]);
+  t(pu(r, '21') === '[[1,0]]' && de(r, '21')[3].length === 1, 'sentidos: un lazo con un solo recorrido se viaja en un solo sentido', de(r, '21'));
+  t(pu(r, '24') === '[[1,1]]' && de(r, '24')[3].length === 1 && de(r, '24').length === 4, 'sentidos: un lazo con sus dos recorridos se viaja en los dos (y no guarda nada de más)', de(r, '24'));
+  // un recorrido que dice que es de ida y vuelta en uno solo (roundtrip=yes) es de una sola mano aunque la caja lo corte y no cierre
+  r = arma([R({ route: 'tram', ref: '22', roundtrip: 'yes' }, P3(), 4)]);
+  t(pu(r, '22') === '[[[],0]]', 'sentidos: un recorrido «roundtrip» cortado por la caja es de una sola mano', de(r, '22'));
+  // si NINGÚN recorrido de la línea va para el otro lado, OpenStreetMap cargó un solo sentido para los dos (pasa en funiculares y teleféricos): se viaja en los dos
+  r = arma([R({ route: 'funicular', ref: '25', from: 'Uno', to: 'Tres' }, P3()), R({ route: 'tram', ref: '26', from: 'Uno', to: 'Cuatro' }, P4()), R({ route: 'tram', ref: '26', from: 'Uno', to: 'Tres' }, P4().slice(0, 3))]);
+  t(pu(r, '25') === '[[1,1]]' && pu(r, '26') === '[[1,1]]' && de(r, '26')[3].length === 1, 'sentidos: una línea con un solo sentido cargado (ninguno va para el otro lado) se viaja en los dos', [de(r, '25'), de(r, '26')]);
+  t(r.datos.l.every(l => !l[4] || l[4].every((v, i) => v !== -1 || i % 2 === 1)), 'sentidos: el «no se viaja» solo va en el sentido hacia el principio', r.datos.l.map(l => l[4]));
+
+  // ===== Cortes (misma revisión): una línea que sale de la caja de la ciudad y vuelve a entrar =====
+  // Lo crudo solo dice cuántas paradas quedaron afuera, no dónde. Al sacarlas, dos estaciones lejanas quedaban seguidas: el C-7 de Madrid daba
+  // «1 parada» de Ramón y Cajal a Pozuelo (10 km y 12 paradas afuera). Regla: en un recorrido con paradas afuera, un salto de más de 2 km y de más de
+  // 3 veces lo normal en esa línea se corta (son dos recorridos). Un salto así que es de verdad (un puente, un tramo sin paradas) se confirma en ajustes.mjs.
+  const largo = () => [S(0, 0, 'Uno'), S(600, 0, 'Dos'), S(1200, 0, 'Tres'), S(10200, 0, 'Lejos'), S(10800, 0, 'Mas'), S(11400, 0, 'Fin')];
+  const C7 = fuera => [R({ route: 'train', ref: 'C7', service: 'commuter', from: 'Uno', to: 'Fin' }, largo(), fuera), R({ route: 'train', ref: 'C7', service: 'commuter', from: 'Fin', to: 'Uno' }, inv(largo()), fuera)];
+  r = arma(C7(12));
+  const sal = r.control.saltos || [];
+  t(JSON.stringify(nom(r, 'C7').sort()) === '["Lejos>Mas>Fin","Uno>Dos>Tres"]' || JSON.stringify(nom(r, 'C7').sort()) === '["Fin>Mas>Lejos","Tres>Dos>Uno"]' || JSON.stringify(nom(r, 'C7').map(x => x.split('>').sort().join()).sort()) === '["Dos,Tres,Uno","Fin,Lejos,Mas"]',
+    'cortes: un salto enorme en un recorrido con paradas afuera se corta: quedan dos recorridos', nom(r, 'C7'));
+  t(sal.length === 1 && sal[0].cortado === true && /C7/.test(sal[0].linea) && [sal[0].de, sal[0].a].sort().join() === 'Lejos,Tres' && Math.abs(sal[0].km - 9) < 0.2 && sal[0].fuera === 12, 'cortes: el control dice qué se cortó, entre qué estaciones, de cuántos km y con cuántas paradas afuera', sal);
+  const pC = puntas(r.datos, de(r, 'C7')), nC = nom(r, 'C7'), iU = nC.findIndex(x => /Uno/.test(x)), haciaFin = nC[iU].startsWith('Uno') ? 0 : 1;
+  t(JSON.stringify(pC[iU][haciaFin]) === '["Fin"]' && pC[iU][1 - haciaFin] === 1, 'cortes: cada pedazo sabe hacia dónde va el tren (la punta de verdad, del otro lado del corte)', [nC, pC]);
+  r = arma(C7(0));
+  t(de(r, 'C7')[3].length === 1 && de(r, 'C7')[3][0].length === 6 && (r.control.saltos || []).length === 0, 'cortes: sin paradas afuera no se corta nada (el recorrido está entero: ese salto es de verdad)', [nom(r, 'C7'), r.control.saltos]);
+  r = arma(C7(12), { seguidas: [{ medio: 'tren', ref: 'C7', entre: ['Lejos', 'Tres'], motivo: 'puente sin paradas' }] });
+  const conf = r.control.saltos || [];
+  t(de(r, 'C7')[3].length === 1 && conf.length === 1 && conf[0].cortado === false && conf[0].motivo === 'puente sin paradas', 'cortes: un salto confirmado a mano en ajustes.mjs (con su motivo) no se corta, y el control lo dice', [nom(r, 'C7'), conf]);
+  r = arma(C7(12), { seguidas: [{ medio: 'tren', ref: 'OTRA', entre: ['Lejos', 'Tres'], motivo: 'x' }, { medio: 'metro', ref: 'C7', entre: ['Lejos', 'Tres'], motivo: 'x' }, { medio: 'tren', ref: 'C7', entre: ['Lejos', 'Dos'], motivo: 'x' }] });
+  t(de(r, 'C7')[3].length === 2, 'cortes: la confirmación vale solo para esa línea, ese medio y esas dos estaciones', nom(r, 'C7'));
+  // un salto largo que es lo normal en la línea (un tren con paradas cada 5 km) no se corta
+  const ralo = () => [S(0, 0, 'Uno'), S(5000, 0, 'Dos'), S(10000, 0, 'Tres'), S(16000, 0, 'Cuatro'), S(21000, 0, 'Cinco')];
+  r = arma([R({ route: 'train', ref: 'R1', service: 'commuter' }, ralo(), 9)]);
+  t(de(r, 'R1')[3].length === 1 && (r.control.saltos || []).length === 0, 'cortes: un salto largo que es lo normal en esa línea no se corta', [nom(r, 'R1'), r.control.saltos]);
 }
 
 // =============== Los datos de las ciudades cargadas (lo que la revisión del 26/12/2026 encontró mirándolos) ===============
@@ -584,12 +634,24 @@ const puntas = (d, l) => l[3].map((_, s) => [0, 1].map(k => { const v = l[4] ? l
   t(s3 && planas(berlin, s3).some(n => /Erkner/.test(n)), 'datos: el S3 de Berlín va a Erkner', s3 && s3[4]);
   for (const id of ['berlin', 'brujas', 'hallstatt', 'innsbruck', 'lisboa', 'londres', 'madrid', 'oporto', 'paris', 'venecia']) {
     const d = await todas(id), P = d.p || [], num = n => Number.isInteger(n) && n >= 1 && n <= P.length;
-    const mal = d.l.filter(l => l.length !== 4 && !(l.length === 5 && Array.isArray(l[4]) && l[4].length === 2 * l[3].length && l[4].some(v => v !== 0) && l[4].every(v => v === 0 || num(v) || (Array.isArray(v) && v.length !== 1 && v.every(num)))));
+    const mal = d.l.filter(l => l.length !== 4 && !(l.length === 5 && Array.isArray(l[4]) && l[4].length === 2 * l[3].length && l[4].some(v => v !== 0) && l[4].every((v, i) => v === 0 || (v === -1 && i % 2 === 1) || num(v) || (Array.isArray(v) && v.length !== 1 && v.every(num)))));
     const usados = new Set(d.l.flatMap(l => (l[4] || []).flat()).filter(n => n > 0));
     t(mal.length === 0, `datos: ${id}, todas las líneas llevan sus puntas bien formadas`, mal.slice(0, 2));
     t(P.every((n, i) => typeof n === 'string' && n && n.length <= 40 && (i === 0 || P[i - 1] < n)) && usados.size === P.length && (!('p' in d) || P.length > 0), `datos: ${id}, la lista de puntas está ordenada, sin repetir, y se usa entera`, [P.length, usados.size]);
     t(Buffer.byteLength(JSON.stringify(d)) <= A.TOPE_BYTES, `datos: ${id} sigue bajo el tope de peso con las puntas`, Buffer.byteLength(JSON.stringify(d)));
   }
   t(berlin.p && berlin.p.length > 0 && paris.p && paris.p.length > 0, 'datos: Berlín y París traen puntas fuera de la ciudad', [berlin.p && berlin.p.length, paris.p && paris.p.length]);
+  // lo que encontró la revisión independiente del 26/12/2026 (sentidos y cortes)
+  const madrid = await todas('madrid'), londres = await todas('londres');
+  const unaMano = (d, l) => (l ? puntas(d, l).map(x => x[1] === 0) : []), seguidas = (d, l, a, b) => !!l && l[3].some(q => q.some((i, k) => k > 0 && [d.e[q[k - 1]][1], d.e[i][1]].sort().join('|') === [a, b].sort().join('|')));
+  for (const ref of ['S41', 'S42']) { const l = berlin.l.find(x => x[1] === ref); t(l && l[3].length === 1 && unaMano(berlin, l)[0] === true, `datos: el ${ref} de Berlín (el anillo) se viaja en un solo sentido`, l && l[4]); }
+  const m10 = paris.l.find(l => l[0] === 0 && l[1] === '10');
+  t(m10 && m10[3].length >= 2 && unaMano(paris, m10).every(Boolean), 'datos: el Metro 10 de París (paradas de una sola mano en Auteuil) son dos recorridos, cada uno en su sentido', m10 && m10[4]);
+  t(m1 && unaMano(paris, m1).every(x => !x), 'datos: el Metro 1 de París se viaja en los dos sentidos', m1 && m1[4]);
+  const c7 = madrid.l.find(l => l[0] === 2 && l[1] === 'C-7'), c10 = madrid.l.find(l => l[0] === 2 && l[1] === 'C-10');
+  t(c7 && !seguidas(madrid, c7, 'Ramón y Cajal', 'Pozuelo'), 'datos: el C-7 de Madrid no une Ramón y Cajal con Pozuelo como si fueran paradas seguidas (sale de la ciudad y vuelve)', c7 && c7[3].map(q => q.map(i => madrid.e[i][1]).join('>')));
+  t(c10 && seguidas(madrid, c10, 'Madrid-Príncipe Pío', 'Aravaca'), 'datos: el C-10 de Madrid sí une Príncipe Pío con Aravaca (son seguidas de verdad: confirmado en ajustes.mjs)', c10 && c10[3].map(q => q.map(i => madrid.e[i][1]).join('>')));
+  const t2 = londres.l.find(l => l[0] === 1 && l[1] === '2');
+  t(t2 && !seguidas(londres, t2, 'Avenue Road', 'Morden Road'), 'datos: el tranvía 2 de Londres no une Avenue Road con Morden Road (sale de la ciudad y vuelve)', t2 && t2[3].map(q => q.length));
 }
 done();

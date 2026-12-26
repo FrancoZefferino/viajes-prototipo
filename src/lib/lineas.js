@@ -25,7 +25,14 @@ const MIN_KM = 60 / 4.5 * A_PIE, MIN_PARADA = 2, MIN_COMBINAR = 5;
 
 const punto = p => !!p && Number.isFinite(p.lat) && Number.isFinite(p.lng);
 const esCircular = sec => sec.length > 3 && sec[0] === sec[sec.length - 1];
-const paradasEntre = (sec, p, q) => { const d = Math.abs(q - p); return esCircular(sec) ? Math.min(d, sec.length - 1 - d) : d; };
+// Cuántas paradas hay de la posición p a la q de la secuencia s de una línea, o null si no se puede viajar en ese sentido. Una secuencia se viaja
+// siempre hacia su final; hacia su principio, solo si los datos no dicen que es de una sola mano (l.vuelta). En un lazo de una sola mano se cuenta en
+// el sentido en que gira (el S41 de Berlín va en sentido horario: no sirve «por el lado corto» para ir al revés).
+function paradasDe(l, s, p, q) {
+  const sec = l.secs[s], vuelta = l.vuelta[s];
+  if (esCircular(sec)) { const n = sec.length - 1, d = (((q - p) % n) + n) % n; return d === 0 ? null : vuelta ? Math.min(d, n - d) : d; }
+  return q > p ? q - p : q < p && vuelta ? p - q : null;
+}
 
 // Lo que se arma una vez por ciudad: dónde está cada estación, las líneas con sus secuencias y por cuáles pasa cada estación
 const INDICES = new WeakMap();
@@ -46,9 +53,11 @@ function indice(tr) {
       const k = lineas.length, medio = MEDIOS_TR[l[0]], ref = String(l[1] || '');
       // sin el quinto dato, toda la línea termina en sus estaciones de los extremos; si está pero no tiene dos valores por secuencia, no se sabe
       const p4 = l[4] === undefined ? j => [null, null] : Array.isArray(l[4]) && l[4].length === 2 * l[3].length ? j => [punta(l[4][2 * j]), punta(l[4][2 * j + 1])] : j => [[], []];
-      const todas = l[3].map((s, j) => ({ sec: Array.isArray(s) ? s.filter(i => Number.isInteger(i) && est[i]) : [], pt: p4(j) })).filter(x => x.sec.length >= 2);
+      // -1 «hacia el principio»: esa secuencia no se viaja al revés (es de una sola mano). Sin el dato, o mal formado, se viaja en los dos sentidos
+      const va = Array.isArray(l[4]) && l[4].length === 2 * l[3].length ? j => l[4][2 * j + 1] !== -1 : () => true;
+      const todas = l[3].map((s, j) => ({ sec: Array.isArray(s) ? s.filter(i => Number.isInteger(i) && est[i]) : [], pt: p4(j), vuelta: va(j) })).filter(x => x.sec.length >= 2);
       const secs = todas.map(x => x.sec);
-      lineas.push({ k, medio, ref, nombre: medio + '|' + ref, color: /^[0-9a-f]{6}$/.test(String(l[2] || '')) ? '#' + l[2] : '', secs, puntas: todas.map(x => x.pt) });
+      lineas.push({ k, medio, ref, nombre: medio + '|' + ref, color: /^[0-9a-f]{6}$/.test(String(l[2] || '')) ? '#' + l[2] : '', secs, puntas: todas.map(x => x.pt), vuelta: todas.map(x => x.vuelta) });
       secs.forEach((sec, s) => sec.forEach((i, p) => { if (!pasa.has(i)) pasa.set(i, []); pasa.get(i).push({ k, s, p }); }));
     }
     ix = { est, lineas, pasa, conLinea: [...pasa.keys()].map(i => est[i]), vecinas: new Map(), cache: new Map() };
@@ -67,23 +76,33 @@ function vecinas(ix, i) {
 }
 // Hacia dónde va el tren que sirve: la punta de cada secuencia de esa línea que pasa por las dos estaciones, en el sentido del viaje. La punta es la
 // estación del extremo de la secuencia, salvo que los datos digan otra (una línea que sigue fuera de la ciudad: el RER A de París se guarda hasta
-// «Saint-Maur Créteil» y va a «Boissy-Saint-Léger»). Una línea circular no tiene punta. Las secuencias se guardan en un solo sentido: se viaja al derecho o al revés.
-function hacia(ix, nombre, de, a) {
-  const out = [];
+// «Saint-Maur Créteil» y va a «Boissy-Saint-Léger»). Una línea circular no tiene punta.
+// «el» es el pedazo elegido ({ k, s, p, q }: línea, secuencia y las dos posiciones): ahí el sentido es el del viaje que se eligió. Importa cuando una
+// estación aparece dos veces en la secuencia (la línea Circle de Londres pasa dos veces por Edgware Road): buscar la primera aparición daba la dirección
+// al revés. En las demás secuencias de la línea se mira el par de apariciones con menos paradas, entre los sentidos que se pueden viajar.
+function hacia(ix, el, de, a) {
+  const out = [], nombre = ix.lineas[el.k].nombre;
   for (const l of ix.lineas) {
     if (l.nombre !== nombre) continue;
     l.secs.forEach((sec, s) => {
-      const p = sec.indexOf(de), q = sec.indexOf(a);
-      if (p < 0 || q < 0 || p === q || esCircular(sec)) return;
+      if (esCircular(sec)) return;
+      let p = -1, q = -1;
+      if (l.k === el.k && s === el.s) { p = el.p; q = el.q; }
+      else {
+        let menos = Infinity;
+        for (let i = 0; i < sec.length; i++) if (sec[i] === de) for (let j = 0; j < sec.length; j++) if (sec[j] === a) { const n = paradasDe(l, s, i, j); if (n !== null && n < menos) { menos = n; p = i; q = j; } }
+      }
+      if (p < 0 || q < 0 || p === q) return;
       const pt = l.puntas[s][q > p ? 0 : 1];
       for (const n of pt === null ? [ix.est[q > p ? sec[sec.length - 1] : sec[0]].n] : pt) if (n && !out.includes(n)) out.push(n);
     });
   }
   return out;
 }
-function viaje(ix, k, de, a, paradas) {
-  const l = ix.lineas[k], x = ix.est[de], y = ix.est[a];
-  return { medio: l.medio, ref: l.ref, color: l.color, de: { i: de, n: x.n }, a: { i: a, n: y.n }, paradas, hacia: hacia(ix, l.nombre, de, a) };
+// Un viaje en una línea. el = { k, s, p, q }: la línea, la secuencia y las posiciones de las dos estaciones en ella
+function viaje(ix, el, paradas) {
+  const l = ix.lineas[el.k], sec = l.secs[el.s], de = sec[el.p], a = sec[el.q];
+  return { medio: l.medio, ref: l.ref, color: l.color, de: { i: de, n: ix.est[de].n }, a: { i: a, n: ix.est[a].n }, paradas, hacia: hacia(ix, el, de, a) };
 }
 // Las estaciones cercanas al destino, por secuencia: «línea|secuencia» → [{ i, p, w }]
 function porSecuencia(ix, SB) {
@@ -96,11 +115,13 @@ function directa(ix, SA, mapB, tope) {
   for (const ea of SA) for (const oc of ix.pasa.get(ea.i)) {
     const lst = mapB.get(oc.k + '|' + oc.s);
     if (!lst) continue;
-    const sec = ix.lineas[oc.k].secs[oc.s];
+    const l = ix.lineas[oc.k];
     for (const eb of lst) {
       if (eb.i === ea.i || eb.p === oc.p || ea.w + eb.w > tope || distKm(ix.est[ea.i], ix.est[eb.i]) < MIN_VIAJE_KM) continue;
-      const par = paradasEntre(sec, oc.p, eb.p), costo = (ea.w + eb.w) * MIN_KM + par * MIN_PARADA;
-      if (!best || costo < best.costo - 1e-9) best = { costo, k: oc.k, de: ea, a: eb, par };
+      const par = paradasDe(l, oc.s, oc.p, eb.p);
+      if (par === null) continue;   // esa secuencia no se viaja en ese sentido
+      const costo = (ea.w + eb.w) * MIN_KM + par * MIN_PARADA;
+      if (!best || costo < best.costo - 1e-9) best = { costo, el: { k: oc.k, s: oc.s, p: oc.p, q: eb.p }, de: ea, a: eb, par };
     }
   }
   return best;
@@ -112,15 +133,17 @@ function combinada(ix, SA, mapB, tope) {
     for (let px = 0; px < sec1.length; px++) {
       const x = sec1[px];
       if (px === o1.p || x === ea.i) continue;
-      const par1 = paradasEntre(sec1, o1.p, px);
+      const par1 = paradasDe(l1, o1.s, o1.p, px);
+      if (par1 === null) continue;
       for (const y of [{ i: x, w: 0 }, ...vecinas(ix, x)]) for (const o2 of ix.pasa.get(y.i) || []) {
         const l2 = ix.lineas[o2.k], lst = l2.nombre === l1.nombre ? null : mapB.get(o2.k + '|' + o2.s);   // una línea no combina consigo misma
         if (!lst) continue;
-        const sec2 = l2.secs[o2.s];
         for (const eb of lst) {
           if (eb.i === y.i || eb.p === o2.p || eb.i === ea.i || eb.i === x || ea.w + eb.w + y.w > tope) continue;
-          const par2 = paradasEntre(sec2, o2.p, eb.p), costo = (ea.w + eb.w + y.w) * MIN_KM + (par1 + par2) * MIN_PARADA + MIN_COMBINAR;
-          if (!best || costo < best.costo - 1e-9) best = { costo, k1: o1.k, de: ea, x, par1, k2: o2.k, y, a: eb, par2 };
+          const par2 = paradasDe(l2, o2.s, o2.p, eb.p);
+          if (par2 === null) continue;
+          const costo = (ea.w + eb.w + y.w) * MIN_KM + (par1 + par2) * MIN_PARADA + MIN_COMBINAR;
+          if (!best || costo < best.costo - 1e-9) best = { costo, el1: { k: o1.k, s: o1.s, p: o1.p, q: px }, de: ea, x, par1, el2: { k: o2.k, s: o2.s, p: o2.p, q: eb.p }, y, a: eb, par2 };
         }
       }
     }
@@ -131,7 +154,7 @@ function combinada(ix, SA, mapB, tope) {
 // Cómo ir de «a» a «b» en una línea. Devuelve:
 //   { tipo: 'ruta', viajes: [{ medio, ref, color, de: { i, n }, a: { i, n }, paradas, hacia: [nombres] }] (uno o dos), aPieKm (línea recta), usadas: [estaciones] }
 //   { tipo: 'sin-recorrido', cercana: { i, n, medio, km } }: hay estación cerca de las dos puntas, pero ninguna línea las une ni con una combinación
-//   null: no hay estación (con alguna línea) cerca de una de las dos puntas, habría que caminar más de la mitad del tramo, o faltan datos
+//   null: no hay estación (con alguna línea) cerca de una de las dos puntas, la línea que sirve obliga a caminar más de la mitad del tramo, o faltan datos
 export function buscarRuta(tr, a, b, cercaKm) {
   const ix = indice(tr), c = +cercaKm;
   if (!ix || !punto(a) || !punto(b) || !(c > 0) || distKm(a, b) < MIN_VIAJE_KM) return null;
@@ -140,9 +163,12 @@ export function buscarRuta(tr, a, b, cercaKm) {
   const tope = distKm(a, b) * MAX_A_PIE;
   if (!SA.length || !SB.length || SA[0].w + SB[0].w > tope) return null;
   const mapB = porSecuencia(ix, SB), d = directa(ix, SA, mapB, tope);
-  if (d) return { tipo: 'ruta', viajes: [viaje(ix, d.k, d.de.i, d.a.i, d.par)], aPieKm: d.de.w + d.a.w, usadas: [d.de.i, d.a.i] };
+  if (d) return { tipo: 'ruta', viajes: [viaje(ix, d.el, d.par)], aPieKm: d.de.w + d.a.w, usadas: [d.de.i, d.a.i] };
   const m = combinada(ix, SA, mapB, tope);
-  if (m) return { tipo: 'ruta', viajes: [viaje(ix, m.k1, m.de.i, m.x, m.par1), viaje(ix, m.k2, m.y.i, m.a.i, m.par2)], aPieKm: m.de.w + m.y.w + m.a.w, usadas: [...new Set([m.de.i, m.x, m.y.i, m.a.i])] };
+  if (m) return { tipo: 'ruta', viajes: [viaje(ix, m.el1, m.par1), viaje(ix, m.el2, m.par2)], aPieKm: m.de.w + m.y.w + m.a.w, usadas: [...new Set([m.de.i, m.x, m.y.i, m.a.i])] };
+  // Hay una línea que une los dos puntos, pero obliga a caminar más de la mitad del tramo: no se ofrece, y tampoco se dice «no encontramos una línea»
+  // (sería falso: la revisión del 26/12/2026 contó que así eran la mayoría de esos avisos). Nada: el tramo queda como antes.
+  if (directa(ix, SA, mapB, Infinity) || combinada(ix, SA, mapB, Infinity)) return null;
   const e = ix.est[SA[0].i];
   return { tipo: 'sin-recorrido', cercana: { i: e.i, n: e.n, medio: e.m, km: SA[0].w } };
 }
@@ -159,7 +185,11 @@ export function rutaDeTramo(l, cityId, profile) {
   if (!ix) return null;
   const c = cercaDe(walkLimits(profile).leg), f5 = v => v.toFixed(5), key = `${c}|${f5(l.from.lat)},${f5(l.from.lng)}>${f5(l.to.lat)},${f5(l.to.lng)}`;
   if (!ix.cache.has(key)) { if (ix.cache.size >= MAX_GUARDADAS) ix.cache.clear(); ix.cache.set(key, buscarRuta(tr, l.from, l.to, c)); }
-  return ix.cache.get(key);
+  const r = ix.cache.get(key);
+  // Los minutos del tramo son los del armado (una estimación general, no de esta línea). Si solo caminar hasta las estaciones ya lleva eso o más,
+  // esta línea no es lo que el armado supuso para el tramo: no se ofrece (el tramo queda con el transporte de la ciudad, como antes).
+  if (r && r.tipo === 'ruta' && Number.isFinite(l.min) && l.min > 0 && r.aPieKm * MIN_KM >= l.min) return null;
+  return r;
 }
 // Un día entero (sim = lo que devuelve el armado para ese día): las estaciones que usan sus tramos, cuántos tramos tienen línea y cuántos km se
 // caminan hasta las estaciones (estimado). Para el mapa y para el desglose de caminata.
@@ -196,3 +226,6 @@ export function resumenRuta(r, etiqueta) {
 }
 // Lo que se camina hasta las estaciones de una ruta (y entre las dos de una combinación), en km y estimado como el resto de la app
 export const kmHastaEstaciones = r => (r && r.tipo === 'ruta' ? r.aPieKm * A_PIE : 0);
+// La cuenta gruesa de lo que lleva una ruta, en minutos: caminar hasta las estaciones, 2 minutos por parada y 5 por combinar (sin esperas). Es la misma
+// con la que se elige entre candidatos. NO se muestra como tiempo del tramo: sirve para avisar cuando queda muy por arriba de lo que estimó el armado.
+export const minutosDeRuta = r => (r && r.tipo === 'ruta' && Array.isArray(r.viajes) ? r.aPieKm * MIN_KM + r.viajes.reduce((s, v) => s + (v.paradas || 0), 0) * MIN_PARADA + (r.viajes.length - 1) * MIN_COMBINAR : 0);

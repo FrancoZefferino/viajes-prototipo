@@ -3,7 +3,7 @@
 Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/generar.mjs`: no editar a mano.
 
 - Etiqueta de los tramos: «tranvía u ómnibus»
-- Peso: 4231 bytes (tope 30000)
+- Peso: 4245 bytes (tope 30000)
 - Paradas de ómnibus: 526 · 284 en el centro (no van a la app todavía)
 
 - Tranvía: 75 estaciones · 6 líneas · 1 estaciones sin línea · 44 en el centro
@@ -25,6 +25,10 @@ Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/g
 - Funicular HBB (#ef87b6): 4 estaciones en 1 recorrido · de Altstadt a Hungerburg
 - Teleférico Hafelekarbahn: 2 estaciones en 1 recorrido · de Seegrube a Hafelekar
 - Teleférico INKB: 2 estaciones en 1 recorrido · de Seegrube a Hungerburg
+
+## Saltos (¿la línea sale de la ciudad y vuelve a entrar?)
+
+(ninguno)
 
 ## Lo que no entró
 

@@ -30,11 +30,28 @@ t(V.iconoDeRuta(directa) === 'tram-front' && V.iconoDeRuta({ tipo: 'ruta', viaje
   t(/de Étoile a Louvre 6 paradas Unos/.test(sinDir), 'sin dirección (línea circular o punta desconocida) solo dice las paradas', sinDir);
   t(texto(V.htmlRuta({ ...directa, viajes: [viaje({ medio: 'barco', ref: '2' })] }, 'vaporetto')).startsWith('Vaporetto 2 de '), 'en una ciudad de vaporetto la línea se llama «Vaporetto 2»');
 }
+// ---- los minutos del chip son los del armado, no los de la línea: si la cuenta gruesa del recorrido queda más de 10 minutos por arriba, el bloque lo
+// dice (revisión del 26/12/2026: «~25 min en Metro S3» con 26 minutos de caminata abajo se contradecía). El margen es de 10 y no de 5 porque la cuenta
+// gruesa tiene su propio error (2 minutos por parada es de más en un metro como el de París) y, medido en las ciudades cargadas, con 5 el aviso salía
+// en la mitad de los tramos: un aviso que sale siempre no avisa nada.
+{
+  // directa: 250 m en línea recta (unos 4 min a pie) + 6 paradas (12 min) = unos 16 minutos
+  const ojo = h => (/<div class="mvojo">([^<]*)<\/div>/.exec(h) || [])[1] || '';
+  t(ojo(V.htmlRuta(directa, 'metro', 22)) === '' && ojo(V.htmlRuta(directa, 'metro', 10)) === '' && ojo(V.htmlRuta(directa, 'metro', 7)) === '' && ojo(V.htmlRuta(directa, 'metro')) === '' && ojo(V.htmlRuta(directa, 'metro', 'x')) === '', 'aviso de minutos: no aparece si el recorrido entra en lo estimado más 10 minutos (o no hay minutos)', [ojo(V.htmlRuta(directa, 'metro', 10)), ojo(V.htmlRuta(directa, 'metro', 7))]);
+  t(ojo(V.htmlRuta(directa, 'metro', 6)) === 'Contando la caminata, puede llevar más que los ~6 min estimados.', 'aviso de minutos: aparece si la cuenta gruesa pasa lo estimado por más de 10 minutos', ojo(V.htmlRuta(directa, 'metro', 6)));
+  // combinación: 1,2 km en línea recta (unos 21 min a pie) + 6 paradas + 1 parada (14 min) + 5 por combinar = unos 40
+  t(ojo(V.htmlRuta(comb, 'metro', 26)) === 'Contando la caminata y la combinación, puede llevar más que los ~26 min estimados.' && ojo(V.htmlRuta(comb, 'metro', 30)) === '' && ojo(V.htmlRuta(comb, 'metro', 75)) === '', 'aviso de minutos: en una combinación lo dice', [ojo(V.htmlRuta(comb, 'metro', 26)), ojo(V.htmlRuta(comb, 'metro', 30))]);
+  t(/~1 h 5 min estimados/.test(ojo(V.htmlRuta({ ...comb, aPieKm: 3.4 }, 'metro', 65))), 'aviso de minutos: los minutos se escriben como en el chip', ojo(V.htmlRuta({ ...comb, aPieKm: 3.4 }, 'metro', 65)));
+  t(V.htmlRuta(sin, 'metro', 1).indexOf('mvojo') < 0, 'aviso de minutos: sin recorrido no hay aviso');
+  const h = V.htmlRuta(directa, 'metro', 6);
+  t(h.indexOf('mvojo') > h.indexOf('mvpie') && /<\/div><\/div>$/.test(h), 'aviso de minutos: va al final del bloque, después de la caminata', h);
+}
 // ---- sin recorrido y sin nada
 {
   const h = V.htmlRuta(sin, 'metro'), x = texto(h);
-  t(/^<div class="mvruta sinrec">/.test(h) && x === 'Estación más cercana: Champ de Mars (Tren, a unos 520 m). No encontramos una línea que una los dos puntos con una sola combinación.', 'sin recorrido: la estación más cercana, su medio, a cuánto (estimado) y el aviso', x);
-  t(/<span class="mvcerca">Estación más cercana: <b>Champ de Mars<\/b>/.test(h), 'sin recorrido: el nombre va marcado', h);
+  // «Estación cercana», no «la más cercana»: se miran solo las estaciones con líneas cargadas, y puede haber otra más cerca (revisión del 26/12/2026)
+  t(/^<div class="mvruta sinrec">/.test(h) && x === 'Estación cercana: Champ de Mars (Tren, a unos 520 m). No encontramos una línea que una los dos puntos con una sola combinación.', 'sin recorrido: una estación cercana, su medio, a cuánto (estimado) y el aviso', x);
+  t(/<span class="mvcerca">Estación cercana: <b>Champ de Mars<\/b>/.test(h) && !/más cercana/.test(h), 'sin recorrido: el nombre va marcado, y no se afirma que sea «la más cercana»', h);
   t(V.htmlRuta(null, 'metro') === '' && V.htmlRuta(undefined) === '' && V.htmlRuta({ tipo: 'otra' }) === '' && V.htmlRuta({ tipo: 'ruta', viajes: [] }) === '' && V.htmlRuta({ tipo: 'sin-recorrido' }) === '', 'sin ruta, o con un dato roto: nada');
 }
 // ---- lo que viene de afuera no se convierte en HTML

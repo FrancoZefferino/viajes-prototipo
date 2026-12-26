@@ -3,7 +3,7 @@
 Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/generar.mjs`: no editar a mano.
 
 - Etiqueta de los tramos: «ómnibus o barco»
-- Peso: 3067 bytes (tope 30000)
+- Peso: 3105 bytes (tope 30000)
 - Paradas de ómnibus: 142 · 9 en el centro (no van a la app todavía)
 
 - Tranvía: 5 estaciones · 1 líneas · 0 estaciones sin línea · 1 en el centro
@@ -13,7 +13,7 @@ Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/g
 
 ## Líneas
 
-- Tranvía T1: 5 estaciones en 2 recorridos · de San Marco Molmenti a Piazzale Roma
+- Tranvía T1: 5 estaciones en 3 recorridos · de San Marco Molmenti a Orlanda San Giuliano
 - Funicular PM (#e7db00): 3 estaciones en 1 recorrido · de Piazzale Roma a Tronchetto
 - Barco 1: 21 estaciones en 1 recorrido · de Piazzale Roma Scomenzera a Lido Santa Maria Elisabetta
 - Barco 1/: 8 estaciones en 1 recorrido · de Piazzale Roma Scomenzera a Rialto
@@ -21,10 +21,15 @@ Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/g
 - Barco 3 (#ffa500): 7 estaciones en 1 recorrido · de Murano Colonna a Piazzale Roma Parisi
 - Barco 6: 5 estaciones en 1 recorrido · de Lido Santa Maria Elisabetta a Piazzale Roma Sant'Andrea
 - Barco 10: 2 estaciones en 1 recorrido · de Lido Santa Maria Elisabetta a Zattere
-- Barco 14: 2 estaciones en 1 recorrido · de San Zaccaria (Pietà) a Lido Santa Maria Elisabetta
+- Barco 14: 2 estaciones en 2 recorridos · de Lido Santa Maria Elisabetta a Lido Santa Maria Elisabetta
 - Barco 20 (#8a7c93): 2 estaciones en 1 recorrido · de San Servolo a San Lazzaro
 - Barco A: 8 estaciones en 1 recorrido · de Orto a San Marco Giardinetti
 - Barco B: 11 estaciones en 1 recorrido · de Murano Colonna a Molino Stucky
+
+## Saltos (¿la línea sale de la ciudad y vuelve a entrar?)
+
+- Barco 14: entre Lido Santa Maria Elisabetta y San Zaccaria (Pietà), 2,5 km (lo normal en la línea: 0,5 km; hasta 1 paradas fuera de la ciudad) → **se corta** (si son paradas seguidas de verdad, confirmarlo en `ajustes.mjs`, «seguidas»)
+- Tranvía T1: entre Orlanda San Giuliano y Piazzale Roma, 5,6 km (lo normal en la línea: 0,6 km; hasta 18 paradas fuera de la ciudad) → **se corta** (si son paradas seguidas de verdad, confirmarlo en `ajustes.mjs`, «seguidas»)
 
 ## Lo que no entró
 
