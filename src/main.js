@@ -993,7 +993,7 @@ function savePref() {
   if (PE === 'fit') p.fitness = +$('#pf_fit').value || 6;
   else if (PE === 'pace') p.pace = val('pf_pace', p.pace);
   else if (PE === 'prio') p.priority = val('pf_prio', p.priority);
-  else if (PE === 'move') { const m = readMove(); if (m) p.move = m; else delete p.move; }
+  else if (PE === 'move') { const m = val('pf_move', null); if (MOVE_TXT[m]) p.move = m; }   // la ventana es solo esta pregunta: «Guardar» es elegir lo que se ve
   else INTEREST_CATS.forEach(c => { p.interests[c] = level(val('int_' + c, p.interests[c]), p.interests[c]); });
   PE = null; S.prefs = p;
   applyInterestFilters(prof()); if (!save()) return; closeModal(true); refresh(); okToast('Preferencias guardadas');
@@ -1617,10 +1617,12 @@ function allDaysSummary() {
 // v58.56 · El aviso de un día con tramos en taxi. Lo que dice del precio depende de dónde sale: de la tarifa oficial (de la ciudad o nacional), de
 // la mediana de otras ciudades del país (no se la llama «tarifa oficial») o de ningún lado (no hay precio y se dice).
 function notaTaxi(cid) {
-  const o = origenPrecio(cid), sup = 'suplementos (aeropuerto, equipaje, noche o festivos)';
+  // (revisión independiente, 26/12/2026) la tarifa cargada es la del taxi tomado en la calle o en la parada: pedirlo por app o teléfono suele llevar
+  // un recargo, y una app de viajes (que no es un taxi) pone su propio precio. Se dice, porque la opción se llama «Taxi o app».
+  const o = origenPrecio(cid), sup = 'suplementos (pedido por app o teléfono, aeropuerto, equipaje, noche o festivos)', app = ' Una app de viajes puede cobrar otro precio.';
   return 'En zonas peatonales, el taxi te deja en el punto más cercano. ' + (
-    o === 'mediana' ? `El tiempo y el precio son estimados: no tenemos la tarifa oficial de esta ciudad, así que el precio es una referencia con las tarifas oficiales de otras ciudades del país, sin ${sup}.`
-    : o ? `El tiempo y el precio son estimados: el precio sale de la tarifa oficial de día y no incluye ${sup}.`
+    o === 'mediana' ? `El tiempo y el precio son estimados: no tenemos la tarifa oficial de esta ciudad, así que el precio es una referencia con las tarifas oficiales de taxi de otras ciudades del país, sin ${sup}.${app}`
+    : o ? `El tiempo y el precio son estimados: el precio sale de la tarifa oficial de día del taxi y no incluye ${sup}.${app}`
     : 'El tiempo es estimado. Todavía no tenemos la tarifa oficial de esta ciudad: por eso no mostramos precio.');
 }
 function legRow(l, fromHotel, back, tour, cid) {
@@ -1790,8 +1792,8 @@ function dayTimeline(d) {
   });
   pzs.filter(x => !x.active).forEach(x => { h += pauseRow(d, x); });   // la del último lugar del día no cuenta: se muestra apagada
   if (r.back) h += legRow(r.back, false, true, tourDay, cid) + `<div class="edge">${ic('bed-double')} Llegada al alojamiento · ${fmt(r.end)}</div>`;
-  if (lineas.conLinea) h += `<p class="lineasnota">${ic('info', 14)} ${NOTA_LINEAS}</p>`;
-  if (nTaxi) h += `<p class="lineasnota taxinota">${ic('car', 14)} ${notaTaxi(cid)}</p>`;   // v58.56: una vez por día   // v58.55: de dónde salen las líneas, y que no son horarios
+  if (lineas.conLinea) h += `<p class="lineasnota">${ic('info', 14)} ${NOTA_LINEAS}</p>`;   // v58.55: de dónde salen las líneas, y que no son horarios
+  if (nTaxi) h += `<p class="lineasnota taxinota">${ic('car', 14)} ${notaTaxi(cid)}</p>`;   // v58.56: una vez por día
   return h;
 }
 
@@ -2375,9 +2377,11 @@ function prefsFormHtml(p) {
     ${moveBlockHtml(p)}`;
 }
 // v58.56 · Caminatas 5A: «¿Cómo te vas a mover?». Dos tarjetas: transporte público o taxi. Mientras nadie la toque (data-auto) sigue a la barra
-// de caminata (nivel 1 → taxi) y al guardar no se escribe nada: queda en automático. Al tocarla, lo elegido prevalece.
+// de caminata (nivel 1 → taxi) y al guardar no se escribe nada: queda en automático. Al tocarla, lo elegido prevalece. Tocar la tarjeta que ya
+// está marcada también es elegir (un radio marcado no avisa «change»: por eso se escucha además el clic). En la ventana de Perfil, que solo tiene
+// esta pregunta, «Guardar» guarda siempre lo que se ve (savePref).
 function moveBlockHtml(p) {
-  return `<div class="movebox" id="pf_movebox" data-auto="${MOVE_TXT[p.move] ? '' : '1'}">${tiles('pf_move', MOVE_TXT, moveMode(p), MOVE_ICON, MOVE_HINT, 'onchange="App.moveInput()"')}
+  return `<div class="movebox" id="pf_movebox" data-auto="${MOVE_TXT[p.move] ? '' : '1'}">${tiles('pf_move', MOVE_TXT, moveMode(p), MOVE_ICON, MOVE_HINT, 'onchange="App.moveInput()" onclick="App.moveInput()"')}
       <p class="small movehint">Vale para los tramos que no caminás. El precio del taxi es una estimación.</p></div>`;
 }
 function readMove() {
@@ -2385,7 +2389,7 @@ function readMove() {
   const v = (b.querySelector('input[name=pf_move]:checked') || {}).value;
   return MOVE_TXT[v] ? v : undefined;
 }
-function moveInput() { const b = $('#pf_movebox'); if (b) b.dataset.auto = ''; }
+function moveInput() { const b = $('#pf_movebox'); if (b) b.dataset.auto = ''; if (PF) PF.dirty = true; }
 function readPrefsForm() {
   const val = (n, d) => (document.querySelector(`input[name=${n}]:checked`) || {}).value || d;
   const out = {
@@ -4574,6 +4578,8 @@ window.App = {
   // (pruebas) v58.56: los tramos de un día con su precio de taxi (null si no hay) y las líneas de taxi del presupuesto
   _taxi(d) { const p = PLANS[d]; return p && p.sim ? [...p.sim.steps.map(x => x.leg), p.sim.back].filter(Boolean).map(l => ({ modo: l.mode, min: l.min, forzado: !!l.forced, precio: precioTaxi(jCity(d), l.straight, S.budget.people || 1) })) : null; },
   _taxiLineas() { return taxiLines(); },
+  // (pruebas) lo que mira el tope de entradas del asistente en un día, por persona, y lo que suma el taxi de ese día: el taxi no entra en lo primero
+  _gastoEntradas(d) { return { entradas: dayEntryPP(d), taxi: taxiLines().filter(l => l.day === d).reduce((a, l) => a + l.amount, 0) }; },
   // (viaje de una ciudad) mover la llegada manteniendo la cantidad de días, o cambiar la cantidad de días
   setStart(v) {
     if (!v) return;

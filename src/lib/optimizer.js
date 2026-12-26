@@ -186,7 +186,7 @@ export function simulate(order, ctx, cache) {
     if (l.exc && !/vaporetto|barco/.test(l.exc.label)) setMode(l, 'train');          // excursión en tren
     else if (otherIsland || l.exc) { setMode(l, 'transit'); l.boat = CT.water; }       // excursión en barco o cambio de isla
     else if (l.straight > 10 && !CT.water) setMode(l, 'train');
-    else if (pref && l.straight < 8) { setMode(l, pref); l.forced = true; }
+    else if (pref && (pref !== 'walk' || l.straight < 8)) { setMode(l, pref); l.forced = true; }   // a pie, solo hasta 8 km; en transporte o en taxi (v58.56), hasta los 10 km del tren
     else {
       const walkMin = l.walkKm / WALK_SPEED * 60 * CT.walkFactor;
       const tMin = CT.transitBase + l.straight * CT.transitDetour / CT.transitSpeed * 60;

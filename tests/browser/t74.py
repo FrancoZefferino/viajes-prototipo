@@ -16,6 +16,12 @@
 # M. Toledo (sin tarifa propia leída; el precio es la mediana de las ciudades españolas leídas): la app NO dice «tarifa oficial»: dice que es un
 #    precio de referencia con las tarifas de otras ciudades del país. En Madrid (tarifa propia) dice «tarifa oficial».
 # G. A 390 px y a 1280 px nada se desborda.
+# Lo que marcó la revisión independiente (26/12/2026):
+#  · el aviso del día dice que el precio no incluye el recargo por pedirlo por app o teléfono, y que una app de viajes puede cobrar otro precio (A, M);
+#  · elegir la opción que YA está marcada también es elegir: en la ventana de Perfil, «Guardar» guarda lo que se ve; en el formulario, tocar la
+#    tarjeta marcada la deja como elección expresa (D);
+#  · el taxi no entra en el gasto de entradas del día que usa el asistente (B);
+#  · en el mapa, el cartelito de un tramo en taxi lleva un auto, no un tren (K).
 # En todas: sin errores de página.
 import sys, json, re; sys.path.insert(0, '/tmp/h8')
 from h import *
@@ -74,6 +80,7 @@ with sync_playwright() as p:
         n = notas_dia(pg)
         chk(len(n) == 1 and 'zonas peatonales' in n[0] and 'estimados' in n[0] and 'suplementos' in n[0], 'A: el día trae una sola vez el aviso de zonas peatonales y de que el precio es estimado, sin suplementos', n)
         chk('tarifa oficial de día' in n[0] and 'otras ciudades' not in n[0], 'A: en Madrid (tarifa propia leída) el aviso dice que el precio sale de la tarifa oficial', n)
+        chk('pedido por app o teléfono' in n[0] and 'Una app de viajes puede cobrar otro precio' in n[0], 'A (revisión): el aviso dice que el precio no incluye el recargo por pedirlo por app o teléfono, y que una app de viajes puede cobrar otro precio', n)
         chk(desborde(pg)['sw'] <= desborde(pg)['w'] and fs[0]['ancho'][0] <= fs[0]['ancho'][1] + 1, 'A: a 390 px el renglón no se desborda', [desborde(pg), fs[0]['ancho']])
         chk(not errs, 'A: sin errores de página', errs[:3])
 
@@ -89,6 +96,8 @@ with sync_playwright() as p:
         chk('los tramos en taxi de tu itinerario' in ayuda, 'B: la explicación de qué se suma nombra los tramos en taxi', ayuda[-400:])
         fila = pg.evaluate("() => { const t = %s; const e = [...document.querySelectorAll('.bln')].find(x => /Taxi o app/.test(x.textContent)); return e ? { txt: t(e), estado: t(e.querySelector('.bst')), editar: !!e.querySelector('.bledit') } : null; }" % T)
         chk(fila is not None and fila['estado'] == 'Estimado' and not fila['editar'], 'B: figura como «Estimado» y no se edita a mano (sale del itinerario)', fila)
+        g = pg.evaluate("() => App._gastoEntradas(0)")
+        chk(g is not None and abs(g['entradas'] - 29) < 0.01 and g['taxi'] > 0, 'B (revisión): el gasto de entradas del día (lo que mira el tope del asistente) son las dos visitas (14 + 15 €), sin el taxi', g)
         pg.evaluate("App.close && App.close()"); pg.wait_for_timeout(200)
         # cinco viajeros: dos taxis
         setup(pg, *MADRID, assign=UN_TRAMO, extra={**nivel(1), 'budget': {'people': 5, 'items': [], 'cur': 'EUR', 'amount': 0}}); dia(pg)
@@ -118,6 +127,22 @@ with sync_playwright() as p:
 
     @sec('D')
     def _():
+        # (revisión) la opción que ya está marcada también se puede elegir
+        setup(pg, *MADRID, assign=UN_TRAMO, extra=nivel(1))
+        pg.evaluate("App.tab('profile')"); pg.wait_for_timeout(500); pg.evaluate("App.editPref('move')"); pg.wait_for_timeout(400)
+        pg.evaluate("App.savePref()"); pg.wait_for_timeout(900)
+        chk(estado(pg)['prefs'].get('move') == 'taxi', 'D (revisión): en la ventana de Perfil, «Guardar» sin tocar nada guarda la opción que se ve (es una elección expresa)', estado(pg)['prefs'])
+        setup(pg, *MADRID, assign=UN_TRAMO, extra=nivel(1))
+        pg.evaluate("App.editTripPrefs()"); pg.wait_for_timeout(500)
+        f = pg.evaluate("""() => { const b = document.querySelector('#pf_movebox'), v = () => (b.querySelector('input:checked') || {}).value; const antes = [v(), b.dataset.auto];
+          b.querySelector('input[value=taxi]').click();
+          const r = document.querySelector('#pf_fit'); r.value = 4; r.dispatchEvent(new Event('input', { bubbles: true })); return { antes, despues: [v(), b.dataset.auto] }; }""")
+        chk(f == {'antes': ['taxi', '1'], 'despues': ['taxi', '']}, 'D (revisión): en el formulario, tocar la tarjeta que ya está marcada la deja como elección expresa: la barra ya no la cambia', f)
+        pg.evaluate("App.savePrefs()"); pg.wait_for_timeout(900)
+        e = estado(pg)['cityPrefs'].get('madrid') or {}
+        chk(e.get('move') == 'taxi' and e.get('fitness') == 4, 'D (revisión): …y se guarda («Taxi o app» con nivel 4)', estado(pg)['cityPrefs'])
+        dia(pg)
+        chk(taxi(pg)[0]['modo'] == 'taxi', 'D (revisión): …con lo que el tramo va en taxi aunque el nivel sea 4', taxi(pg))
         # Perfil, nivel 1, sin elegir
         setup(pg, *MADRID, assign=UN_TRAMO, extra=nivel(1))
         pg.evaluate("App.tab('profile')"); pg.wait_for_timeout(500)
@@ -182,9 +207,21 @@ with sync_playwright() as p:
         chk(len(tx) == 1 and tx[0]['modo'] == 'taxi' and tx[0]['precio'] is not None and tx[0]['precio']['ref'] == 'mediana' and tx[0]['precio']['fuente'] is None, 'M: Toledo: el tramo va en taxi y el precio sale de la mediana del país (sin fuente propia)', tx)
         chk(re.fullmatch(RANGO, fs[0]['precio']) is not None and 'precio de referencia del país' in fs[0]['nota'] and 'tiempo y precio estimados' in fs[0]['nota'], 'M: el tramo muestra el rango y dice que es un precio de referencia del país', fs[0])
         n = notas_dia(pg)
-        chk(len(n) == 1 and 'tarifa oficial de día' not in n[0] and 'no tenemos la tarifa oficial de esta ciudad' in n[0] and 'otras ciudades del país' in n[0] and 'suplementos' in n[0], 'M: el aviso del día NO dice «tarifa oficial»: dice que es una referencia con las tarifas de otras ciudades del país', n)
+        chk(len(n) == 1 and 'tarifa oficial de día' not in n[0] and 'no tenemos la tarifa oficial de esta ciudad' in n[0] and 'otras ciudades del país' in n[0] and 'suplementos' in n[0] and 'pedido por app o teléfono' in n[0], 'M: el aviso del día NO dice «tarifa oficial»: dice que es una referencia con las tarifas de otras ciudades del país', n)
         chk(len(lineas(pg)) == 1 and lineas(pg)[0]['status'] == 'estimado', 'M: el Presupuesto lo suma como estimado', lineas(pg))
         chk(not errs, 'M: sin errores de página', errs[:3])
+    @sec('K')
+    def _():
+        setup(pg, *MADRID, assign=UN_TRAMO, extra=nivel(1)); dia(pg)
+        pg.evaluate("App.tab('map')"); pg.wait_for_selector('.tr-mk', timeout=15000); pg.wait_for_timeout(500)
+        k = pg.evaluate("() => [...document.querySelectorAll('.tr-mk')].map(e => ({ cls: e.className, title: e.title, txt: e.textContent.trim(), auto: !!e.querySelector('svg.lucide-car, svg[data-ic=car]'), svg: (e.querySelector('svg') || { outerHTML: '' }).outerHTML.slice(0, 160) }))")
+        tx = taxi(pg)
+        chk(len(k) == 1 and 'taxi' in k[0]['cls'].split() and k[0]['title'] == f"En taxi o app: ~{tx[0]['min']} min (estimado)" and k[0]['txt'] == f"{tx[0]['min']}′", 'K (revisión): en el mapa, el cartelito del tramo dice «En taxi o app» y sus minutos', k)
+        setup(pg, *MADRID, assign=UN_TRAMO, extra=nivel(2)); dia(pg)
+        pg.evaluate("App.tab('map')"); pg.wait_for_selector('.tr-mk', timeout=15000); pg.wait_for_timeout(500)
+        k2 = pg.evaluate("() => [...document.querySelectorAll('.tr-mk')].map(e => ({ cls: e.className, svg: (e.querySelector('svg') || { outerHTML: '' }).outerHTML.slice(0, 160) }))")
+        chk(len(k2) == 1 and 'taxi' not in k2[0]['cls'].split() and k and k[0]['svg'] != k2[0]['svg'], 'K (revisión): …con un dibujo distinto del de un tramo en transporte público (un auto, no un tren)', [k and k[0]['svg'], k2])
+        chk(not errs, 'K: sin errores de página', errs[:3])
     pg.context.close()
 
     pg, errs = mk(b, 1280, 800, False)

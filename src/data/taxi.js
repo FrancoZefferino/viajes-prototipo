@@ -3,14 +3,19 @@
 //
 // Regla: acá entra SOLO lo que se leyó en la fuente oficial (ordenanza, boletín oficial o página del organismo que fija la tarifa), con su
 // dirección y la fecha en que se leyó. Lo que no se pudo leer queda afuera, y en esa ciudad el taxi se muestra sin precio (solo el tiempo).
-// Es siempre la tarifa de día laborable, sin suplementos (aeropuerto, equipaje, pedido por teléfono, noche, festivos).
+// Dos tarifas están en el límite de esa regla y lo dicen en su nota (decide Franco si quedan): Grecia (el texto de la decisión ministerial,
+// leído en una base legal privada) y Berlín (el portal oficial de la ciudad, que cita al gremio de taxis como origen del dato).
+// Es siempre la tarifa de día laborable, tomando el taxi en la calle o en la parada: sin suplementos (pedido por app o por teléfono,
+// aeropuerto, equipaje, noche, festivos). La pantalla lo avisa.
+// Vigencia: se carga la tarifa que rige hoy; si la misma fuente ya publicó la que empieza a regir dentro de las próximas semanas, se carga esa
+// (los viajes que se arman son futuros) y la nota dice cuál rige hasta entonces (Dresde, Países Bajos y Portugal: las de 2027).
 //
 // Campos de una tarifa:
 //   ini     bajada de bandera o importe inicial
 //   incl    metros de viaje que el importe inicial ya incluye (si no dice nada, 0)
 //   km      precio por km: un número, o tramos [[hastaKm, precio], …, [null, precio]] (hastaKm: km de viaje contados desde la salida)
 //   pmin    precio por minuto de viaje, SOLO donde la norma dice que se suma al precio por distancia (tarifa «paralela»)
-//   min     carrera mínima; 0 = la tarifa completa no fija un mínimo
+//   min     carrera mínima, si la norma fija una (aunque coincida con el importe inicial); 0 = no fija un mínimo
 //   tipico  tabla oficial de precios típicos [[km, desde, hasta], …]: se usa tal cual, en lugar de la fórmula (Londres)
 //   cur     moneda (código ISO)
 //   desde   desde cuándo rige, como lo dice la fuente (AAAA, AAAA-MM o AAAA-MM-DD); null si no lo dice
@@ -34,12 +39,13 @@ export const TAXI_CIUDAD = {
   barcelona: { ini: 2.80, km: 1.35, min: 0, cur: 'EUR', desde: '2026', norma: 'Tarifa T-1 del Área Metropolitana de Barcelona, tarifas urbanas 2026',
     fuente: 'https://taxi.amb.cat/es/professionals-del-sector/tarifes-urbanes-taxi', visto: VISTO, nota: 'El mínimo de 8 € es solo para servicios pedidos por app o radio.' },
   sevilla: { ini: 1.70, km: 1.16, min: 4.62, cur: 'EUR', desde: '2026-01-27', norma: 'Tarifa 1 de Sevilla (BOJA n.º 52, 17/03/2026)',
-    fuente: 'https://www.juntadeandalucia.es/boja/2026/52/BOJA26-052-00002-1212-01_00332436.pdf', visto: VISTO },
+    fuente: 'https://www.juntadeandalucia.es/boja/2026/52/BOJA26-052-00002-1212-01_00332436.pdf', visto: VISTO,
+    nota: 'La resolución dice que surte efectos desde el día en que se adopta (27/01/2026), aunque el BOJA la publicó el 17/03/2026.' },
   valencia: { ini: 2.00, km: 1.36, min: 4.95, cur: 'EUR', desde: '2025-12-30', norma: 'Tarifa 1 del área de prestación conjunta de València (DOGV, 30/12/2025)',
     fuente: 'https://dogv.gva.es/datos/2025/12/30/pdf/2025_52522_es.pdf', visto: VISTO },
   malaga: { ini: 1.88, km: 1.05, min: 4.61, cur: 'EUR', desde: '2026', norma: 'Tarifas urbanas de Málaga 2026 (resolución del 9/02/2026)',
     fuente: 'https://movilidad.malaga.eu/opencms/export/sites/movilidad/.content/galerias/taxi/3-Tarifas-urbanas-e-interurbanas-actualizado-a-marzo-2026.pdf', visto: VISTO },
-  bilbao: { ini: 5.00, incl: 1550, km: 0.95, min: 0, cur: 'EUR', desde: '2026', norma: 'Tarifa 1 de Bilbao (BOPV, 19/01/2026)',
+  bilbao: { ini: 5.00, incl: 1550, km: 0.95, min: 5.00, cur: 'EUR', desde: '2026', norma: 'Tarifa 1 de Bilbao (BOPV, 19/01/2026)',
     fuente: 'https://www.euskadi.eus/bopv2/datos/2026/01/2600210a.pdf', visto: VISTO, nota: 'La percepción mínima (5 €) incluye 1.550 m de recorrido.' },
 
   // ---------- Italia (tarifa de cada comune) ----------
@@ -66,15 +72,15 @@ export const TAXI_CIUDAD = {
     nota: 'Tarifa C (ida con cliente y vuelta en vacío, de día). La tarifa A (1 €/km) es para ida y vuelta con el cliente. Mínimo nacional de 8 €.' },
 
   // ---------- Alemania (Taxitarif de cada ciudad) ----------
-  munich: { ini: 5.90, incl: 74, km: [[7, 2.70], [null, 2.50]], min: 0, cur: 'EUR', desde: '2026-07-01', norma: 'Taxitarifordnung 410 (texto vigente al 1/07/2026)',
-    fuente: 'https://stadt.muenchen.de/rathaus/stadtrecht/vorschrift/410.pdf', visto: VISTO, nota: 'Los 5,90 € incluyen el primer salto (74 m).' },
+  munich: { ini: 5.90, incl: 74, km: [[7, 2.70], [null, 2.50]], min: 5.90, cur: 'EUR', desde: '2026-07-01', norma: 'Taxitarifordnung 410 (texto vigente al 1/07/2026)',
+    fuente: 'https://stadt.muenchen.de/rathaus/stadtrecht/vorschrift/410.pdf', visto: VISTO, nota: 'El «Mindestfahrpreis» (5,90 €) es el importe inicial más el primer salto (74 m).' },
   berlin: { ini: 4.30, km: [[3, 2.80], [7, 2.60], [null, 2.10]], min: 0, cur: 'EUR', desde: null, norma: 'Taxitarif de Berlín, como lo publica el portal oficial de la ciudad',
     fuente: 'https://www.berlin.de/tourismus/infos/1756978-1721039-taxi-telefonnummern-preise-regeln.html', visto: VISTO,
-    nota: 'Leído en el portal oficial berlin.de: el sitio de la norma (gesetze.berlin.de) no deja leerla de forma automática.' },
+    nota: 'Leído en el portal oficial berlin.de, que cita como origen del dato al gremio (Innung des Berliner Taxigewerbes): el sitio de la norma (gesetze.berlin.de) no deja leerla de forma automática.' },
   dresde: { ini: 5.30, km: [[4, 3.20], [10, 2.70], [null, 2.50]], min: 0, cur: 'EUR', desde: '2027-01-15', norma: 'Taxitarifverordnung del 26/03/2026 (Dresdner Amtsblatt e03-04-2026), Tarifstufe I',
     fuente: 'https://www.dresden.de/media/pdf/amtsblatt/2026/elektronische-ausgabe/04/e03-04-2026.pdf', visto: VISTO,
     nota: 'Es la tabla que rige desde el 15/01/2027. Hasta el 14/01/2027: 4,90 € y 3,20 / 2,60 / 2,40 €/km.' },
-  nuremberg: { ini: 4.90, incl: 59, km: [[1, 5.10], [5, 2.70], [null, 2.20]], min: 0, cur: 'EUR', desde: '2026', norma: 'Taxitarifordnung, modificada por la ordenanza del 12/05/2026 (Amtsblatt p. 215)',
+  nuremberg: { ini: 4.90, incl: 59, km: [[1, 5.10], [5, 2.70], [null, 2.20]], min: 4.90, cur: 'EUR', desde: '2026', norma: 'Taxitarifordnung, modificada por la ordenanza del 12/05/2026 (Amtsblatt p. 215)',
     fuente: 'https://www.nuernberg.de/imperia/md/zentral/dokumente/stadtrecht/320_801.pdf', visto: VISTO, nota: 'El mínimo (4,90 €) es el importe inicial e incluye 59 m.' },
 
   // ---------- Austria ----------
@@ -110,8 +116,8 @@ export const TAXI_CIUDAD = {
     fuente: 'https://liverpool.gov.uk/media/rbnl5l0c/hackney-carriage-rates-of-fare-2025.pdf', visto: VISTO, nota: '20 peniques cada 165 yardas; el inicio incluye 300 yardas.' },
   oxford: { ini: 2.80, incl: 54, km: [[1.609, 2.11], [6.432, 1.24], [null, 2.05]], min: 0, cur: 'GBP', desde: '2024-02-22', norma: 'Oxford City Council, hackney carriage taxi fares',
     fuente: 'https://www.oxford.gov.uk/taxi-information-public/hackney-carriage-taxi-fares', visto: VISTO },
-  bath: { ini: 3.40, incl: 302, km: 1.41, min: 0, cur: 'GBP', desde: null, norma: 'Bath & North East Somerset Council, hackney carriage tariff card',
-    fuente: 'https://www.bathnes.gov.uk/sites/default/files/Hackney%20Carriage%20Tariff%20Card%202023.pdf', visto: VISTO, nota: 'El inicio incluye 330 yardas.' },
+  bath: { ini: 3.40, incl: 302, km: [[8.047, 1.41], [null, 1.72]], min: 0, cur: 'GBP', desde: null, norma: 'Bath & North East Somerset Council, hackney carriage tariff card',
+    fuente: 'https://www.bathnes.gov.uk/sites/default/files/Hackney%20Carriage%20Tariff%20Card%202023.pdf', visto: VISTO, nota: 'El inicio incluye 330 yardas. 20 peniques cada 155 yardas (1,41 £/km) hasta las 5 millas (8,047 km) y cada 127 yardas (1,72 £/km) después.' },
   york: { ini: 3.40, incl: 197, km: 1.51, min: 0, cur: 'GBP', desde: null, norma: 'City of York Council, hackney carriage fares',
     fuente: 'https://www.york.gov.uk/HackneyCarriageFares', visto: VISTO, nota: '20 peniques cada 132,4 m.' },
 
@@ -130,9 +136,9 @@ export const TAXI_CIUDAD = {
 export const TAXI_PAIS = {
   'Irlanda': { ini: 4.40, incl: 500, km: [[15, 1.32], [null, 1.72]], min: 0, cur: 'EUR', desde: '2024-12-01', norma: 'National Maximum Taxi Fare (tarifa estándar)',
     fuente: 'https://www.transportforireland.ie/fares/taxi-fares/', visto: VISTO, nota: '1,32 €/km hasta que el taxímetro marca 23,60 €; después 1,72.' },
-  'Países Bajos': { ini: 4.31, km: 3.17, pmin: 0.52, min: 0, cur: 'EUR', desde: '2026-01-01', norma: 'Tarifas máximas de taxi 2026 (Rijksoverheid)',
+  'Países Bajos': { ini: 4.50, km: 3.31, pmin: 0.55, min: 0, cur: 'EUR', desde: '2027-01-01', norma: 'Tarifas máximas de taxi 2027 (Rijksoverheid)',
     fuente: 'https://www.rijksoverheid.nl/onderwerpen/taxi/vraag-en-antwoord/wat-zijn-de-kosten-voor-een-taxi', visto: VISTO,
-    nota: 'Son máximos. El ejemplo oficial suma los tres: 7 km en 15 min = 4,31 + 22,19 + 7,80 = 34,30 €.' },
+    nota: 'Son máximos, y la página trae los de 2026 y los de 2027. Hasta el 31/12/2026 rigen 4,31 + 3,17 por km + 0,52 por minuto; con esos, el ejemplo oficial (7 km en 15 min) suma los tres: 34,30 €.' },
   'Portugal': { ini: 2.05, km: 0.60, pmin: 0.37, min: 0, cur: 'EUR', desde: '2027', norma: 'Regulamento n.º 1324-A/2026 de la AMT y valores de referencia para 2027 (comunicado del 29/10/2026)',
     fuente: 'https://www.amt-autoridade.pt/media/6186/comunicado-tarifas-a-vigor-nos-t%C3%A1xis-em-2027.pdf', visto: VISTO,
     nota: 'Precio = bandeirada + precio/km × distancia + precio/min × duración (fórmula del reglamento). Los taxímetros se adaptan hasta el 21/01/2027.' },

@@ -157,7 +157,9 @@ t(cerca(baseDe(TAXI_CIUDAD.munich, 2, 6), 5.9 + (2 - 0.074) * 2.7), '58.56: Mún
 t(cerca(baseDe(TAXI_CIUDAD.innsbruck, 0.8, 2), 8.25) && cerca(baseDe(TAXI_CIUDAD.gante, 2.9, 9), 10), '58.56: dentro de la distancia incluida se paga solo el importe inicial (Innsbruck, Gante)', [baseDe(TAXI_CIUDAD.innsbruck, 0.8, 2), baseDe(TAXI_CIUDAD.gante, 2.9, 9)]);
 t(cerca(baseDe(TAXI_CIUDAD.dresde, 6, 18), 5.3 + 4 * 3.2 + 2 * 2.7), '58.56: Dresde, 6 km: 4 km a 3,20 y 2 km a 2,70', baseDe(TAXI_CIUDAD.dresde, 6, 18));
 t(cerca(baseDe(TAXI_CIUDAD.nuremberg, 3, 9), 4.9 + (1 - 0.059) * 5.1 + 2 * 2.7), '58.56: Núremberg, 3 km: el primer km (menos lo incluido) a 5,10 y el resto a 2,70', baseDe(TAXI_CIUDAD.nuremberg, 3, 9));
-t(cerca(baseDe(TAXI_PAIS['Países Bajos'], 7, 15), 34.30), '58.56: Países Bajos, 7 km en 15 min: da los 34,30 € del ejemplo oficial (el minuto se suma)', baseDe(TAXI_PAIS['Países Bajos'], 7, 15));
+// Países Bajos: el minuto se suma al km. Con los máximos de 2026 (4,31 + 3,17 + 0,52) la cuenta da los 34,30 € del ejemplo oficial; desde la revisión
+// independiente se cargan los de 2027 (abajo, «revisión I5»), así que acá se prueba la fórmula con los números de 2026 escritos a mano.
+t(cerca(baseDe({ ini: 4.31, km: 3.17, pmin: 0.52, min: 0 }, 7, 15), 34.30), '58.56: Países Bajos, 7 km en 15 min con los máximos de 2026: da los 34,30 € del ejemplo oficial (el minuto se suma)', baseDe({ ini: 4.31, km: 3.17, pmin: 0.52, min: 0 }, 7, 15));
 t(cerca(baseDe(TAXI_PAIS.Portugal, 5, 15), 2.05 + 3 + 5.55), '58.56: Portugal, 5 km en 15 min: bandeirada + km + minutos', baseDe(TAXI_PAIS.Portugal, 5, 15));
 t(cerca(baseDe(TAXI_CIUDAD.budapest, 4, 12), 1300 + 4 * 520), '58.56: Budapest no suma el minuto (la norma leída no dice que corra junto con la distancia)', baseDe(TAXI_CIUDAD.budapest, 4, 12));
 
@@ -225,4 +227,62 @@ t(typeof tx.origenPrecio === 'function' && tx.origenPrecio('paris') === null && 
   '58.56: origen del precio: París (sin tarifa leída), Venecia (sin taxi) y una ciudad que no existe, sin precio');
 { const malos = (await import('../../src/data/cities.js')).CITIES.filter(c => (tx.origenPrecio(c.id) !== null) !== (tx.precioTaxi(c.id, 3, 1) !== null)).map(c => c.id);
   t(typeof tx.origenPrecio === 'function' && !malos.length, '58.56: en las 250 ciudades, hay origen del precio si y solo si hay precio', malos.slice(0, 5)); }
+
+// ===== Lo que marcó la revisión independiente (26/12/2026) =====
+// I1 · el rango nunca muestra menos de lo mínimo que se puede pagar: la carrera mínima o, si no hay, el importe inicial
+{
+  const KM = [0.05, 0.1, 0.3, 0.6, 0.8, 1, 1.5, 2, 3, 5, 8, 10], malos = [];
+  let vistos = 0;
+  for (const c of CITIES) {
+    const tar = TAXI_CIUDAD[c.id] || TAXI_PAIS[c.country];
+    if (!tar || !hayTaxi(c.id)) continue;
+    const piso = Math.max(tar.min || 0, tar.tipico ? 0 : tar.ini);
+    for (const k of KM) { const p = precioTaxi(c.id, k, 1); vistos++; if (!(p.lo >= piso - 1e-9) || !(p.hi >= p.lo) || !(p.hi >= p.base - 1e-9)) malos.push([c.id, k, p.lo, p.hi, +p.base.toFixed(2), piso]); }
+  }
+  t(vistos >= 600 && !malos.length, `58.56 (revisión I1): en todas las ciudades con tarifa, el «desde» del rango nunca es menor que lo mínimo que se paga (${vistos} casos)`, malos.slice(0, 8));
+  const lo = (id, k) => precioTaxi(id, k, 1).lo;
+  t(lo('sevilla', 1) === 5 && lo('valencia', 1) === 5 && lo('malaga', 1) === 5 && lo('florencia', 1) === 6, '58.56 (revisión I1): mínimos con decimales se muestran redondeados hacia arriba (Sevilla 4,62 → 5; València 4,95 → 5; Málaga 4,61 → 5; Florencia 5,80 → 6)', ['sevilla', 'valencia', 'malaga', 'florencia'].map(x => lo(x, 1)));
+  t(lo('bilbao', 0.8) === 5 && lo('gante', 2) === 10 && lo('innsbruck', 0.6) === 9 && lo('londres', 0.1) === 5, '58.56 (revisión I1): tampoco baja del importe inicial (Bilbao 5, Gante 10, Innsbruck 8,25 → 9) ni del mínimo de Londres (4,40 → 5)', [lo('bilbao', 0.8), lo('gante', 2), lo('innsbruck', 0.6), lo('londres', 0.1)]);
+  t(lo('madrid', 3) === 6 && lo('roma', 3) === 9, '58.56 (revisión I1): donde ya estaba bien no cambia (Madrid 3 km: 6; Roma 3 km: 9)', [lo('madrid', 3), lo('roma', 3)]);
+  t(TAXI_CIUDAD.bilbao.min === 5 && TAXI_CIUDAD.munich.min === 5.9 && TAXI_CIUDAD.nuremberg.min === 4.9, '58.56 (revisión I1): Bilbao, Múnich y Núremberg llevan cargado el mínimo que fija su norma', [TAXI_CIUDAD.bilbao.min, TAXI_CIUDAD.munich.min, TAXI_CIUDAD.nuremberg.min]);
+}
+// I5 · un solo criterio de vigencia: si la fuente ya publicó la tarifa que empieza a regir en las próximas semanas, se carga esa
+{
+  const nl = TAXI_PAIS['Países Bajos'];
+  t(nl.ini === 4.5 && nl.km === 3.31 && nl.pmin === 0.55 && /^2027/.test(nl.desde), '58.56 (revisión I5): Países Bajos lleva la tarifa de 2027 (4,50 + 3,31 por km + 0,55 por minuto), ya publicada en la misma página', nl);
+  t(cerca(baseDe(nl, 7, 15), 4.5 + 7 * 3.31 + 15 * 0.55), '58.56 (revisión I5): …7 km en 15 min dan 35,92 €', baseDe(nl, 7, 15));
+  t(/^2027/.test(TAXI_CIUDAD.dresde.desde) && /^2027/.test(TAXI_PAIS.Portugal.desde), '58.56 (revisión I5): Dresde y Portugal, igual: la de 2027', [TAXI_CIUDAD.dresde.desde, TAXI_PAIS.Portugal.desde]);
+}
+// M1 · Bath: pasadas las 5 millas el taxímetro salta cada 127 yardas (1,72 £ por km) en vez de cada 155 (1,41)
+t(cerca(baseDe(TAXI_CIUDAD.bath, 5, 15), 3.4 + (5 - 0.302) * 1.41) && cerca(baseDe(TAXI_CIUDAD.bath, 13, 39), 3.4 + (8.047 - 0.302) * 1.41 + (13 - 8.047) * 1.72), '58.56 (revisión M1): Bath: 1,41 £/km hasta las 5 millas (8,047 km) y 1,72 después', [baseDe(TAXI_CIUDAD.bath, 5, 15), baseDe(TAXI_CIUDAD.bath, 13, 39)]);
+
+// I2 · un tramo de 8 a 10 km en línea recta también se puede fijar en taxi o en transporte público (a pie, no: el tope de 8 km para caminar sigue)
+{
+  const A = 'vincennes', B = 'wd-Q857276';
+  let x = leg(A, B, { fitness: 6 });
+  t(x.straight > 8 && x.straight < 10 && x.mode === 'transit' && !x.forced, '58.56 (revisión I2): (control) Vincennes → ' + B + ': entre 8 y 10 km, en transporte por defecto', [x.straight, x.mode, x.forced]);
+  x = leg(A, B, { fitness: 6 }, 'paris', () => ({ [clave(A, B)]: 'taxi' }));
+  t(x.mode === 'taxi' && x.forced === true && x.min === opt.taxiMinutes(x.straight), '58.56 (revisión I2): «Ir en taxi» en un tramo de 8 a 10 km lo pasa a taxi, como elección manual', [x.mode, x.forced, x.min]);
+  x = leg(A, B, { fitness: 6, move: 'taxi' });
+  t(x.mode === 'taxi' && !x.forced, '58.56 (revisión I2): (control) con «Taxi o app» elegido ese tramo va en taxi', [x.mode, x.forced]);
+  x = leg(A, B, { fitness: 6, move: 'taxi' }, 'paris', () => ({ [clave(A, B)]: 'transit' }));
+  t(x.mode === 'transit' && x.forced === true, '58.56 (revisión I2): …y «Usar transporte público» lo pasa a transporte, como elección manual', [x.mode, x.forced]);
+  x = leg(A, B, { fitness: 10 }, 'paris', () => ({ [clave(A, B)]: 'walk' }));
+  t(x.mode === 'transit' && !x.forced, '58.56 (revisión I2): «Ir a pie» sigue sin valer en un tramo de 8 km o más', [x.mode, x.forced]);
+}
+// las excursiones y los tramos en barco no van en taxi tampoco fuera de Venecia (París, con «Taxi o app» elegido y con el tramo fijado en taxi)
+{
+  const EXC = Object.values(BY_ID).filter(it => it.city === 'paris' && it.cat === 'excursion').map(it => it.id), malos = [];
+  for (const e of EXC) for (const conPref of [false, true]) {
+    const x = leg('louvre', e, { fitness: 1, move: 'taxi' }, 'paris', conPref ? () => ({ [clave('louvre', e)]: 'taxi' }) : null);
+    if (x.mode === 'taxi' || (x.mode !== 'train' && !x.exc)) malos.push([e, conPref, x.mode]);
+  }
+  t(EXC.length > 0 && !malos.length, `58.56 (revisión): París: las ${EXC.length} excursiones no van en taxi, ni con «Taxi o app» ni fijando el tramo`, malos.slice(0, 4));
+}
+// el Presupuesto con dos monedas: cada día lleva la moneda de la tarifa de su ciudad
+{
+  const dia = k => ({ sim: { steps: [{ leg: { mode: 'taxi', straight: k } }], back: null } });
+  const ls = lineasDeTaxi([dia(2), dia(2), dia(2)], d => ['madrid', 'budapest', 'londres'][d], 1);
+  t(ls.length === 3 && ls.map(x => x.cur).join() === 'EUR,HUF,GBP' && cerca(ls[1].amount, precioTaxi('budapest', 2, 1).base) && ls[1].amount > 1000, '58.56 (revisión): en un viaje por Madrid, Budapest y Londres cada línea va en su moneda (euros, forintos, libras)', ls.map(x => [x.cur, Math.round(x.amount)]));
+}
 done();

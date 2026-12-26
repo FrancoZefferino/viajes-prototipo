@@ -6,7 +6,8 @@
 //
 // · Precio base de un vehículo = bajada + km × precio por km (+ minutos × precio por minuto, solo donde la norma dice que se suman),
 //   nunca menos que la carrera mínima. Los km son los del armado: línea recta × 1,3 (no se calculan rutas en auto).
-// · Lo que se muestra es un rango: de base × 0,85 (hacia abajo) a base × 1,35 (hacia arriba), redondeado según la moneda.
+// · Lo que se muestra es un rango: de base × 0,85 (hacia abajo) a base × 1,35 (hacia arriba), redondeado según la moneda. El «desde» nunca
+//   queda por debajo de lo mínimo que se puede pagar (la carrera mínima o el importe inicial).
 //   El taxímetro también cobra el tiempo parado y el recorrido real es más largo o más corto: por eso el rango es ancho.
 // · El Presupuesto suma el precio base, por vehículo: un taxi cada 4 viajeros.
 // · Una ciudad sin tarifa leída no tiene precio (se muestra solo el tiempo). Venecia no tiene taxi.
@@ -55,10 +56,15 @@ export function baseDe(t, km, minViaje) {
   return Math.max(costo, t.min || 0);
 }
 
-// El rango que se muestra, en la moneda de la tarifa
-export function rangoDe(base, cur, min) {
-  const paso = pasoDe(cur);
-  return { lo: abajo(Math.max(base * TAXI_BAJO, min || 0), paso), hi: arriba(base * TAXI_ALTO, paso) };
+// Lo mínimo que se puede pagar con una tarifa: la carrera mínima o, si no fija una, el importe inicial
+export const pisoDe = t => Math.max(t.min || 0, t.tipico ? 0 : t.ini || 0);
+// El «desde» del rango: redondeado hacia abajo, pero nunca por debajo de lo mínimo que se paga (si el redondeo lo dejaría abajo, va hacia arriba:
+// con un mínimo de 4,62 € se muestra 5, no 4)
+const desdeDe = (v, piso, paso) => { const lo = abajo(Math.max(v, piso), paso); return lo < piso - 1e-9 ? arriba(piso, paso) : lo; };
+// El rango que se muestra, en la moneda de la tarifa. piso: lo mínimo que se puede pagar (0 si no se sabe)
+export function rangoDe(base, cur, piso) {
+  const paso = pasoDe(cur), lo = desdeDe(base * TAXI_BAJO, piso || 0, paso);
+  return { lo, hi: Math.max(arriba(base * TAXI_ALTO, paso), lo) };
 }
 
 // Ciudades con tarifa por fórmula, por país (para la mediana)
@@ -75,7 +81,7 @@ export function precioTaxi(cityId, straight, personas) {
   const t = TAXI_CIUDAD[cityId] || TAXI_PAIS[c.country];
   if (t) {
     const base = baseDe(t, km, minViaje), paso = pasoDe(t.cur);
-    const r = t.tipico ? (x => ({ lo: abajo(Math.max(x.lo, t.min || 0), paso), hi: arriba(x.hi, paso) }))(tipicoDe(t, km)) : rangoDe(base, t.cur, t.min);
+    const r = t.tipico ? (x => ({ lo: desdeDe(x.lo, pisoDe(t), paso), hi: arriba(x.hi, paso) }))(tipicoDe(t, km)) : rangoDe(base, t.cur, pisoDe(t));
     return { base, lo: r.lo, hi: r.hi, cur: t.cur, veh, total: base * veh, ref: TAXI_CIUDAD[cityId] ? 'ciudad' : 'pais', desde: t.desde, fuente: t.fuente, norma: t.norma };
   }
   const ts = PAISES_CON_MEDIANA.includes(c.country) ? POR_PAIS[c.country] || [] : [];
