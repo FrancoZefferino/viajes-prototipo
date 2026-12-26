@@ -3,8 +3,10 @@
 Qué es: las estaciones de metro, tranvía, tren, funicular, teleférico y barco de cada ciudad, con las líneas que pasan por cada una.
 Salen de **OpenStreetMap** (licencia ODbL; el crédito ya está en el mapa: «Datos de OpenStreetMap»). Sin cuentas, sin claves, sin costo.
 
-Hoy (v58.54, parte A) sirven para dos cosas: **verlas en el mapa** y **nombrar el transporte de la ciudad** en los tramos
-(«en metro, tranvía u ómnibus»). El armado no las usa todavía: eso es la parte B (ver «Estado y lo que sigue»).
+Sirven para tres cosas: **verlas en el mapa**, **nombrar el transporte de la ciudad** en los tramos («en metro, tranvía u ómnibus»; parte A,
+v58.54) y **decir qué línea tomar** en cada tramo en transporte, con sus dos estaciones (parte B, v58.55; sección 3b).
+**El armado no las usa:** qué tramos van en transporte y cuántos minutos llevan lo sigue decidiendo el motor como antes. Que las use es la
+parte C (Caminatas 5), y eso sí es motor.
 
 ## 1. Cómo está armado
 
@@ -26,7 +28,9 @@ src/data/transporte/<ciudad>.js   scripts/transporte/controles/<ciudad>.md   src
 | `generar.mjs` | Escribe los tres resultados. `node scripts/transporte/generar.mjs --raw <carpeta> [ciudad …]` |
 | `controles/<ciudad>.md` | Generado. Se lee antes de dar por buena una ciudad. |
 | `src/lib/estaciones.js` | En la app: de los datos a los puntos del mapa, los filtros y las líneas de una estación (funciones puras). |
-| `src/map.js` | La capa `estaciones`, la ventanita y el tapado de los íconos del mapa de fondo. |
+| `src/lib/lineas.js` | Parte B: qué línea une dos puntos (`buscarRuta`), la de un tramo del viaje (`rutaDeTramo`) y las del día (`rutasDelDia`). Puro; no toca el armado. |
+| `src/lib/lineasvista.js` | Parte B: cómo se escribe eso en la pantalla (el chip, el bloque del tramo, el cartelito del mapa, el aviso del día). Todo escapado. |
+| `src/map.js` | Las capas `estaciones` y `estaciones-viaje`, la ventanita y el tapado de los íconos del mapa de fondo. |
 
 Los datos de una ciudad viajan dentro de su archivo (`docs/ciudades/<ciudad>.<huella>.js`, campo `tr`): se bajan con la ciudad y andan sin conexión.
 Una ciudad sin archivo en `src/data/transporte/` no tiene `tr`: no muestra botón ni filtros y sus tramos dicen «transporte público», como siempre.
@@ -34,13 +38,19 @@ Una ciudad sin archivo en `src/data/transporte/` no tiene `tr`: no muestra botó
 ### El formato (`tr`)
 
 ```
-{ v: 1, o: [lat, lng], e: [[medio, nombre, dLat, dLng], …], l: [[medio, número, color, [[estación, estación, …], …]], …], bus: cantidad }
+{ v: 1, o: [lat, lng], e: [[medio, nombre, dLat, dLng], …], l: [[medio, número, color, [[estación, estación, …], …], puntas], …], bus: cantidad, p: [nombre, …] }
 ```
 
 - `medio` es el índice en `MEDIOS = ['metro', 'tranvia', 'tren', 'funi', 'tele', 'barco']`.
 - El lugar de una estación es `o + [dLat, dLng] / 100000` (enteros desde un origen: pesa menos y conserva 5 decimales, ~1 m).
 - En `l`, cada secuencia es el recorrido de la línea como números de estación (índices de `e`). No se repite la inversa ni una contenida en otra.
 - `color` es `rrggbb` o vacío. `bus` es solo la cantidad de paradas de ómnibus de la ciudad (las paradas no van a la app todavía).
+- **Puntas (v58.55): hacia dónde va la línea.** Las secuencias se guardan cortadas por la caja de la ciudad, así que la última estación guardada
+  muchas veces no es la punta real (el RER A no termina en «Saint-Maur – Créteil»). Por eso se guarda el destino que dice OpenStreetMap (`to` y
+  `from` de cada recorrido). `p` es la lista de nombres de puntas de la ciudad (ordenada, sin repetir; no existe si no hace falta). `puntas`
+  (quinto dato de la línea) es una lista plana con dos valores por secuencia, **hacia el final** y **hacia el principio**: `0` = la punta es la
+  estación del extremo de la secuencia; `n` = `p[n-1]`; `[n, m]` = varias (ramales); `[]` = no se sabe. Si toda la línea es `0`, el quinto dato no
+  se guarda. Un dato mal formado se lee como «no se sabe»: antes callar la dirección que inventarla.
 
 ## 2. Las reglas (todas en `armar.mjs`, cada una con su prueba en `tests/unit/transporte.test.mjs`)
 
@@ -106,6 +116,36 @@ No se sube el tope ni se le hace un permiso a la ciudad sin consultarlo con Fran
   `ferry_terminal`, `aerialway`), para que no se vean dos veces y con otro dibujo; también con «Estaciones» apagado (el botón es para limpiar el mapa).
   Las paradas de ómnibus, los aeropuertos y las bocas de metro del fondo quedan: las paradas de ómnibus se taparán cuando Belanco dibuje las suyas.
 
+## 3b. La línea de cada tramo (parte B, v58.55)
+
+**No cambia el armado.** `rutaDeTramo(tramo, ciudad, perfil)` mira un tramo que el motor ya decidió hacer en transporte y busca qué línea lo
+cubre. Los minutos del tramo siguen siendo los del motor (una estimación general), no los de esa línea.
+
+- **La estación se elige por lo que sirve, no por la distancia:** primero una línea directa entre una estación cerca del origen y una cerca del
+  destino; si no hay, **una sola combinación** (en la misma estación o entre dos a 150 m o menos; nunca entre dos ramales de la misma línea). Con dos
+  combinaciones no se muestra línea.
+- **«Cerca»** es el tramo máximo a pie del nivel del viajero, con tope de 800 m (`cercaDe`): 300 m en el nivel 1, 500 m en el 2, 800 m desde el 3.
+- Entre varias opciones gana la que menos «cuesta»: caminata (línea recta × 1,3, a 4,5 km/h) + 2 min por parada + 5 min por combinar. Es solo
+  para elegir; **no se muestra como tiempo**.
+- **Nunca se ofrece una línea que obligue a caminar más de la mitad del tramo** (en línea recta) ni un viaje de menos de 300 m.
+- **Ciudades de islas (`transit.water`: Venecia) y tramos en barco (`l.boat`) o de excursión: no se sugiere línea.** «Cerca» se mide en línea
+  recta y no ve el agua: proponía bajar del otro lado del canal. Hacerlo bien pide distancias a pie reales hasta cada muelle (Caminatas 5).
+- **Sin recorrido:** si hay estaciones cerca pero ninguna línea une los dos puntos con una combinación, se muestra la estación más cercana al
+  origen con el aviso («No encontramos una línea…»). Sin estación cerca, el tramo queda como antes.
+- **Lo que se ve:** el chip dice la línea («~22 min en Metro 1», «en Metro 4 y Tren B»); debajo, por cada línea: nombre con su color, «de X a Y»,
+  «dirección Z · N paradas» (hasta tres puntas; sin dirección si no se sabe o la línea es circular) y «Unos N m a pie hasta las estaciones
+  (estimado)». Al final del día, un aviso: de dónde salen las líneas, que no hay horarios y que hay que revisar.
+- **Desglose de la caminata:** renglón «Hasta las estaciones (estimado, no suma al total)». **No entra en el total ni en el máximo del día:** el
+  armado no lo cuenta (eso es la parte C). Con 800 m de «cerca» ronda 1 km por tramo: es el límite más importante de esta versión.
+- **Mapa:** las estaciones que usa lo que se ve (un día, o todos) van en la capa `estaciones-viaje`: con aro, desde zoom 11, por encima de los
+  recorridos y **aunque «Estaciones» esté apagado o su medio filtrado**. Al tocarlas la ventanita dice «Tu viaje pasa por esta estación». El
+  cartelito del tramo dice la línea y las estaciones.
+- Pruebas: `tests/unit/lineas.test.mjs`, `tests/unit/lineasvista.test.mjs`, el bloque «estaciones del viaje» de `transporte.test.mjs` y `tests/browser/t73.py`.
+
+Cobertura medida (pares de lugares del catálogo a 1,5–8 km; directa / combinación / sin línea), con 800 m: París 60/34/6 %, Londres 63/22/15,
+Madrid 56/29/15, Berlín 57/25/17, Lisboa 56/25/19, Innsbruck 83/1/16, Oporto 24/17/59, Hallstatt 10/0/90, Brujas 0/0/100. Con 500 m (nivel 2)
+la directa baja a 24–37 % en las grandes; con 300 m (nivel 1) más de la mitad de los tramos queda sin línea.
+
 ## 4. Cargar ciudades (paso a paso)
 
 1. **Bajar lo crudo** con el importador, en GitHub (desde acá la red no deja; nunca desde `main`):
@@ -142,6 +182,12 @@ No se sube el tope ni se le hace un permiso a la ciudad sin consultarlo con Fran
 - **Ciudades que no usan letras latinas (Atenas, Sofía…):** lo crudo ya guarda `name:es`, `name:en` e `int_name`, pero **todavía no está decidido
   cómo se muestra el nombre** (hoy sale el de `name`, en su alfabeto). Decidirlo con Franco antes de cargar la primera.
 - **Una estación le gana el toque a un paseo a pie** si se toca justo donde están los dos.
+- **Parte B, la dirección puede quedar incompleta en ramales:** si un ramal está contenido en otro más largo, se nombran solo las puntas del
+  largo (RER A hacia el este: dice «Boissy-Saint-Léger» y no «Marne-la-Vallée»). Es correcto pero no completo.
+- **Parte B, las puntas se muestran como están en OpenStreetMap,** con sus erratas («(Asnières-Genevilliers) Les Courtilles»).
+- **Parte B, los minutos no son los de la línea:** con una combinación y bastante caminata el viaje real puede tardar más que lo que dice el tramo.
+- **Parte B, las estaciones del viaje suelen quedar debajo del pin del lugar** (están pegadas): se ven al acercar el mapa.
+- **Parte B, Berlín:** el S-Bahn sale como «Metro S3» (viene de la parte A: está anotado como `light_rail`).
 - **Líneas sin número:** se nombran por lo que su nombre dice antes de los dos puntos; en una estación, dos que se llaman igual se muestran una vez.
 - **Los datos son los de OpenStreetMap del día en que se bajaron** (la fecha está en cada archivo). Una estación nueva o cerrada después no se entera.
 - **Lo crudo de las 10 primeras ciudades se bajó antes de guardar `disused`, `abandoned`, `name:es`, `name:en` e `int_name`:** en ellas «fuera de
@@ -155,10 +201,11 @@ No se sube el tope ni se le hace un permiso a la ciudad sin consultarlo con Fran
 ## 6. Estado y lo que sigue
 
 - **Hecho (v58.54, parte A):** 10 ciudades — Berlín, Brujas, Hallstatt, Innsbruck, Lisboa, Londres, Madrid, Oporto, París y Venecia.
-- **Parte B (v58.55):** que el armado use las estaciones (caminar hasta la estación que sirve, el tramo en la línea, caminar desde la de
-  llegada). **Toca el motor:** necesita el OK de Franco y su línea `Aprobado-por-Franco` en cada commit.
-- **Carga de las ~240 ciudades restantes:** por tandas, en otros hilos y con un modelo más barato (pedido de Franco). Se le propone al publicar la parte B.
-- **Ómnibus:** una versión propia después de la 58.54 (mostrar la parada más cercana, con el aviso de verificar qué ómnibus tomar).
+- **Hecho (v58.55, parte B):** cada tramo en transporte dice la línea y las estaciones (sección 3b). **No tocó el motor.**
+- **Ómnibus:** la versión que sigue (mostrar la parada más cercana, con el aviso de verificar qué ómnibus tomar).
+- **Carga de las ~240 ciudades restantes:** por tandas, en otros hilos y con un modelo más barato (pedido de Franco).
+- **Parte C (dentro de Caminatas 5):** que el armado use las estaciones: contar la caminata hasta ellas en el máximo del día, minutos según la
+  línea, vaporetto en Venecia con distancias a pie reales. **Toca el motor:** necesita el OK de Franco y su línea `Aprobado-por-Franco` en cada commit.
 - **Caminatas 5:** «¿Cómo te vas a mover?» (auto alquilado, niveles 1 y 2).
 
 La definición completa y las decisiones están en el documento «Belanco · Caminatas 4 · Paradas y estaciones» (Claude Docs).
