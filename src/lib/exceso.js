@@ -169,20 +169,63 @@ function ajustar(d, o) {
   return { ok: false, why: 'no-alcanza' };
 }
 
+// Repite en el día d los pasos dados, tal cual y con los mismos controles. Deja hecho lo que pudo: quien llama vuelve atrás si devuelve false.
+function repetir(d, steps, o) {
+  for (const p of steps) {
+    const e = S.assign.find(a => a.uid === p.uid && a.day === d);
+    const r = !e || !p ? null : p.kind === 'swap' ? (e.id === p.out.id ? cambio(e, d, o, p.in.id) : null) : p.kind === 'move' ? pase(e, d, o, p.to) : p.kind === 'drop' ? saque(e, d, o) : null;
+    if (!r) return false;
+  }
+  return !walkOver(d);
+}
+// ¿El ajuste del día d se puede hacer, y deja el día en el total mostrado, se ajusten o no las otras jornadas de esa misma fecha (`otras`:
+// las que van antes y tienen ajuste)? Se prueban todas las combinaciones, como las haría applyWalkFix. Deja el viaje como en la foto f.
+function valeSiempre(d, fix, otras, o, f) {
+  const alAplicar = { ...o, noDest: new Set(), ocupados: new Set() };
+  let vale = true;
+  for (let m = 0; vale && m < 1 << otras.length; m++) {
+    volver(f);
+    vale = otras.every((y, i) => !(m >> i & 1) || repetir(y.d, y.fix.steps, alAplicar)) && repetir(d, fix.steps, alAplicar) && d10(totalDe(evalUpTo(d).sim)) === d10(fix.total);
+  }
+  volver(f);
+  return vale;
+}
+
 // Los días pasados entre `days` (los que se armaron en la corrida), en orden, cada uno con lo que haría su ajuste:
 //   [{ d, over: walkOver(d), fix: { ok: true, steps, total } | { ok: false, why, paseo? } }]
 //   steps: [{ kind: 'swap', uid, out: { id, name, km }, in: { id, name, km } } | { kind: 'move', uid, id, name, km, to } | { kind: 'drop', uid, id, name, km }]
-//   why: 'sin-paseo' | 'propio' | 'imprescindible' | 'fijado' | 'ya-estaba' | 'piso' | 'pausa' | 'no-alcanza'
+//   why: 'sin-paseo' | 'propio' | 'imprescindible' | 'fijado' | 'ya-estaba' | 'piso' | 'pausa' | 'cambio-ciudad' | 'no-alcanza'
 // opts: lo mismo que recibe repairDays (made, must, spare, days, capOf, slack, pace, afterOf).
 // No cambia nada: prueba y deshace. El viajero puede ajustar unos días y otros no, así que lo que se le muestra a cada día tiene que poder
-// hacerse solo. Para eso los ajustes se calculan uno arriba del otro (cada día ve hechos los anteriores: dos días no proponen el mismo paseo
-// de reemplazo), a un día pasado nunca se le pasa nada, y un paseo que ya está en el viaje no se propone como reemplazo aunque el ajuste de
-// otro día lo vaya a sacar. Si aun así, al aplicar, un paso ya no vale, applyWalkFix no cambia nada y lo dice.
+// hacerse, y dar el total mostrado, se ajusten o no los demás. Para eso:
+//   · el ajuste de cada día se busca con el viaje tal como está (no con los otros días ya ajustados);
+//   · un paseo de reemplazo se propone a un solo día, y nunca uno que ya está en el viaje (aunque el ajuste de otro día lo vaya a sacar);
+//   · un día recibe a lo sumo un paseo pasado desde otro, nunca un día pasado ni una jornada que comparte fecha con otra (el día que se cambia
+//     de ciudad: sus horarios dependen de la otra jornada);
+//   · en el día que se cambia de ciudad, la segunda jornada empieza cuando termina la primera: si las dos están pasadas, el ajuste de la
+//     segunda tiene que valer con y sin el de la primera; si no hay uno que valga en los dos casos, no se propone ('cambio-ciudad').
+// Si aun así, al aplicar, un paso ya no vale, applyWalkFix no cambia nada y lo dice.
 export function walkFixes(days, opts = {}) {
   const pasados = [...new Set(days || [])].filter(k => jour(k)).sort((a, b) => a - b).map(d => ({ d, over: walkOver(d) })).filter(x => x.over);
   if (!pasados.length) return [];
-  const o = norm({ ...opts, noDest: pasados.map(x => x.d), ocupados: S.assign.map(a => a.id) }), f = foto(), out = [];
-  try { for (const x of pasados) out.push({ d: x.d, over: x.over, fix: ajustar(x.d, o) }); } finally { volver(f); }
+  const J = journeys(), comparte = k => J.some(j => j.k !== k && j.date === J[k].date);
+  const o = norm({ ...opts, noDest: [...pasados.map(x => x.d), ...J.map(j => j.k).filter(comparte)], ocupados: S.assign.map(a => a.id) }), f = foto(), out = [];
+  try {
+    for (const x of pasados) {
+      volver(f);
+      const otras = out.filter(y => y.fix.ok && y.fix.steps.length && J[y.d].date === J[x.d].date);
+      let fix = ajustar(x.d, o);
+      if (fix.ok && otras.length && !valeSiempre(x.d, fix, otras, o, f)) {
+        // se busca de nuevo con las otras jornadas de la fecha ya ajustadas: a veces ese ajuste sí vale en los dos casos
+        volver(f);
+        const alAplicar = { ...o, noDest: new Set(), ocupados: new Set() };
+        const otro = otras.every(y => repetir(y.d, y.fix.steps, alAplicar)) ? ajustar(x.d, o) : { ok: false };
+        fix = otro.ok && valeSiempre(x.d, otro, otras, o, f) ? otro : { ok: false, why: 'cambio-ciudad' };
+      }
+      if (fix.ok) for (const p of fix.steps) { if (p.kind === 'swap') o.ocupados.add(p.in.id); else if (p.kind === 'move') o.noDest.add(p.to); }
+      out.push({ d: x.d, over: x.over, fix });
+    }
+  } finally { volver(f); }
   return out;
 }
 
@@ -191,11 +234,6 @@ export function walkFixes(days, opts = {}) {
 export function applyWalkFix(d, steps, opts = {}) {
   if (!jour(d) || !Array.isArray(steps) || !steps.length) return { ok: false };
   const o = norm({ ...opts, noDest: (opts.noDest || []).filter(k => k !== d) }), f = foto();
-  for (const p of steps) {
-    const e = S.assign.find(a => a.uid === p.uid && a.day === d);
-    const r = !e || !p ? null : p.kind === 'swap' ? (e.id === p.out.id ? cambio(e, d, o, p.in.id) : null) : p.kind === 'move' ? pase(e, d, o, p.to) : p.kind === 'drop' ? saque(e, d, o) : null;
-    if (!r) { volver(f); return { ok: false }; }
-  }
-  if (walkOver(d)) { volver(f); return { ok: false }; }
+  if (!repetir(d, steps, o)) { volver(f); return { ok: false }; }
   return { ok: true, steps, total: totalDe(evalUpTo(d).sim) };
 }

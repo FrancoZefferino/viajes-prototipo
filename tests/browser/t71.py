@@ -334,8 +334,8 @@ with sync_playwright() as p:
         cierre(pg, errs, 'K (sin días pasados)')
 
     # ---------- L. Lo recién sacado no se vuelve a ofrecer ----------
-    # Turku, nivel 1: tres visitas y el paseo del río. Sin el paseo el día termina temprano, y ese paseo es lo más cercano al recorrido: fuera de una
-    # corrida del asistente es la primera sugerencia (control); justo después de que el ajuste lo sacó, no se ofrece.
+    # Turku, nivel 1: tres visitas y el paseo del río. Sin el paseo el día termina temprano, y ese paseo es de lo más cercano al recorrido: fuera de una
+    # corrida del asistente está entre las tres primeras sugerencias (control); justo después de que el ajuste lo sacó, no se ofrece.
     @sec('L · el día que termina temprano no ofrece el paseo recién sacado')
     def _():
         TURKU = ('turku', '2027-04-20', '2027-04-23')
@@ -398,6 +398,20 @@ with sync_playwright() as p:
         dentro = pg.evaluate("[document.querySelectorAll('#dlg.exceso img, #dlg.exceso i').length, window.__xss === undefined]")
         chk(dentro == [0, True], 'M: ese HTML no se interpreta (ni imagen ni cursiva dentro de la ventana, y no corrió nada)', dentro)
         cierre(pg, errs, 'M (caminata propia, nombre con HTML)')
+        # el día que se cambia de ciudad, con las dos jornadas pasadas: si el ajuste de la segunda depende del de la primera, no se propone
+        pg, errs = mk(b, 390)
+        legs = [{'id': 'L1', 'city': 'roma', 'start': '2027-01-19', 'end': '2027-01-20', 'hotel': None}, {'id': 'L2', 'city': 'florencia', 'start': '2027-01-20', 'end': '2027-01-22', 'hotel': None}]
+        roma = [{'uid': f'a{i}', 'id': x, 'day': 1, 'auto': True, **({'pause': {'m': 45}} if x == 'wd-Q83425' else {})} for i, x in enumerate(['wd-Q5786', 'wd-Q625149', 'wd-Q83425', 'r-doria', 'w-r-antigua', 'w-r-vaticano'])]
+        flor = auto(['wd-Q913058', 'wd-Q191739', 'wd-Q13453137', 'w-florencia-san-lorenzo-annunziata', 'w-florencia-duomo-pitti'], 2) + [{'uid': 'c0', 'id': 'wd-Q2418618', 'day': 3, 'auto': True}, {'uid': 'c1', 'id': 'w-florencia-san-miniato', 'day': 3, 'auto': True, 'pause': {'m': 45}}]
+        setup(pg, *ROMA, assign=roma + flor, extra={**N1, 'trip': {'city': 'roma', 'legs': legs}})
+        abrir(pg, [0, 1, 2, 3, 4]); v = vent(pg)
+        f2 = next((r for r in (v['rows'] if v else []) if r['d'] == 2), None)
+        chk(v is not None and v['title'] == 'El Día 2 supera tu preferencia de caminata' and [r['d'] for r in v['rows']] == [1, 2] and 'Día 2 (Roma)' in v['rows'][0]['head'] and 'Día 2 (Florencia)' in v['rows'][1]['head'],
+            'M: en el día que se cambia de ciudad hay una fila por ciudad y el título cuenta un solo día', v and [v['title'], [r['head'] for r in v['rows']]])
+        chk(f2 is not None and f2['fix'] == 'No lo ajusto: ese día cambiás de ciudad y el ajuste depende de lo que elijas para la otra parte del día.' and f2['btns'] == [], 'M: si el ajuste de la segunda ciudad depende del de la primera, no se propone y la fila lo dice', f2)
+        etiquetas = pg.evaluate("[...document.querySelectorAll('#dlg.exceso .excbtns')].map(e => e.getAttribute('aria-label'))")
+        chk(etiquetas == ['Qué hacer con el Día 2 (Roma)'], 'M: el grupo de botones nombra la ciudad', etiquetas)
+        cierre(pg, errs, 'M (cambio de ciudad)')
         # «No pude ajustar…»: lo que la ventana mostró ya no se puede hacer (el paseo de reemplazo se usó en otro día mientras estaba abierta)
         pg, errs = mk(b, 390)
         setup(pg, *ROMA, assign=DIA_PASADO + auto(['r-sanpedro'], 2), extra=N1)

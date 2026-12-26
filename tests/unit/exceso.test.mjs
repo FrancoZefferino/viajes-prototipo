@@ -415,6 +415,88 @@ await safe('B20 cerrado, excursión y caminata propia', () => {
   t(!!r && r.fix.ok && tipos(r.fix) === 'drop', 'B20: el paseo no se pasa a un día que ya lo tiene', r && [r.over.total, r.fix]);
 });
 
+// Lo que marcó la segunda ronda de la revisión independiente (25/12/2026)
+await safe('B21 el día que se cambia de ciudad, con las dos jornadas pasadas', () => {
+  if (X.falta) return;
+  // La jornada de Florencia empieza cuando termina la de Roma: si el ajuste de Roma se hace o no, cambian sus horarios. Lo que la ventana
+  // muestra para cada jornada tiene que poder hacerse, y dar el total mostrado, se ajuste o no la otra.
+  const CAMBIO3 = () => ({ trip: { city: 'roma', days: 0, start: '2027-01-19', legs: [leg('LR', 'roma', '2027-01-19', '2027-01-20'), leg('LF', 'florencia', '2027-01-20', '2027-01-22')] } });
+  const prep = () => {
+    armar(CAMBIO3, 1, { 1: ['wd-Q5786', 'wd-Q625149', { id: 'wd-Q83425', pause: { m: 45 } }, 'r-doria', 'w-r-antigua', 'w-r-vaticano'],
+      2: ['wd-Q913058', 'wd-Q191739', 'wd-Q13453137', 'w-florencia-san-lorenzo-annunziata', 'w-florencia-duomo-pitti'], 3: ['wd-Q2418618', { id: 'w-florencia-san-miniato', pause: { m: 45 } }] });
+    return opts();
+  };
+  let o = prep(); const J = trip.journeys(), r0 = X.walkFixes(o.days, o);
+  t(J[1].date === J[2].date && r0.some(r => r.d === 1 && r.fix.ok) && r0.some(r => r.d === 2), '(preparación) el 20/01 tiene dos jornadas, las dos pasadas, y la de Roma tiene ajuste', r0.map(r => [r.d, r.over.total, r.fix]));
+  const j2 = r0.find(r => r.d === 2);
+  t(!!j2 && j2.fix.ok === false && j2.fix.why === 'cambio-ciudad', 'B21: acá no hay un ajuste de la segunda jornada que valga con y sin el de la primera: no se propone y dice por qué («cambio-ciudad»)', j2 && j2.fix);
+  for (const sel of [[2], [1], [1, 2]]) {
+    o = prep(); const rs = X.walkFixes(o.days, o).filter(r => sel.includes(r.d) && r.fix.ok);
+    const ap = rs.map(r => [r.d, r.fix.total, X.applyWalkFix(r.d, r.fix.steps, o)]);
+    t(ap.every(([, total, a]) => a.ok && a.total === total), `B21: ajustando ${sel.length === 2 ? 'las dos jornadas' : 'solo la jornada ' + sel[0]}, lo mostrado se puede hacer y queda en el total mostrado`, ap);
+  }
+  // cuando el ajuste de la segunda vale igual con y sin el de la primera, las dos jornadas lo tienen
+  const simple = () => { armar(CAMBIO3, 1, { 1: ['r-trevi', 'r-navona', 'r-espana', 'w-r-villa'], 2: ['wd-Q191739', 'wd-Q51252', 'wd-Q271928', 'wd-Q179900', 'w-florencia-san-miniato'] }); return opts(); };
+  o = simple(); const rs2 = X.walkFixes(o.days, o);
+  t(rs2.length === 2 && rs2.every(r => r.fix.ok), 'B21: si el ajuste de la segunda jornada no depende del de la primera, las dos tienen ajuste', rs2.map(r => [r.d, r.over.total, r.fix]));
+  for (const sel of [[2], [1, 2]]) {
+    o = simple(); const ap = X.walkFixes(o.days, o).filter(r => sel.includes(r.d) && r.fix.ok).map(r => [r.d, r.fix.total, X.applyWalkFix(r.d, r.fix.steps, o)]);
+    t(ap.length === sel.length && ap.every(([, total, a]) => a.ok && a.total === total), `B21: y se pueden hacer ${sel.length === 2 ? 'las dos' : 'solo la segunda'}, con el total mostrado`, ap);
+  }
+  // a una jornada que comparte fecha con otra no se le pasa un paseo de otro día (sus horarios dependen de la otra jornada)
+  armar(CAMBIO3, 1, { 2: ['wd-Q191739'], 3: ['wd-Q51252', 'wd-Q271928', 'wd-Q179900', 'wd-Q913058', 'wd-Q13453137', 'w-florencia-san-miniato'] });
+  const [m] = X.walkFixes([3], opts());
+  t(!!m && m.fix.ok && !m.fix.steps.some(p => p.kind === 'move' && p.to === 2), 'B21: el paseo de otro día no se pasa a la jornada del día de cambio de ciudad', m && [m.over.total, m.fix]);
+});
+await safe('B23 el total mostrado vale se ajuste o no la otra jornada', () => {
+  if (X.falta) return;
+  // Caso encontrado con viajes al azar (25/12/2026): el 21/01 tiene la última jornada de Roma y la primera de Florencia, las dos pasadas. Si el
+  // ajuste de Florencia se calculara sin mirar el de Roma, al hacer los dos el día de Florencia quedaba en 1,5 km y la ventana decía 1,4.
+  const P = { pause: { m: 45 } };
+  const base = () => ({ trip: { city: 'roma', days: 0, start: '2027-01-19', legs: [leg('LR', 'roma', '2027-01-19', '2027-01-21'), leg('LF', 'florencia', '2027-01-21', '2027-01-22')] } });
+  const prep = () => {
+    armar(base, 1, { 0: [{ id: 'r-trevi', ...P }, { id: 'r-doriapark', ...P }], 1: ['wd-Q231699', 'wd-Q145093'], 2: ['wd-Q723887', 'wd-Q83425', 'r-altare', 'w-r-centro', 'w-r-gianicolo'],
+      3: ['wd-Q51252', 'wd-Q388448', 'wd-Q844337', 'wd-Q860816', 'wd-Q600355', 'wd-Q849846', 'w-florencia-san-lorenzo-annunziata'], 4: [{ id: 'wd-Q923702', ...P }, 'wd-Q1200696'] });
+    S.limits = { 'LR:0': 1186 };
+    return opts();
+  };
+  let o = prep(); const J = trip.journeys(), r0 = X.walkFixes(o.days, o);
+  t(J[2].date === J[3].date && [2, 3].every(d => r0.some(r => r.d === d)) && r0.some(r => r.d === 2 && r.fix.ok), '(preparación) el 21/01 tiene dos jornadas, las dos pasadas, y la de Roma tiene ajuste', r0.map(r => [r.d, r.over.total, r.fix]));
+  for (const sel of [[3], [2], [2, 3]]) {
+    o = prep(); const ap = X.walkFixes(o.days, o).filter(r => sel.includes(r.d) && r.fix.ok).map(r => [r.d, r.fix.total, X.applyWalkFix(r.d, r.fix.steps, o)]);
+    t(ap.every(([, total, a]) => a.ok && a.total === total), `B23: ajustando ${sel.length === 2 ? 'las dos jornadas' : 'solo la jornada ' + sel[0]}, cada día queda en el total que mostró la ventana`, ap);
+  }
+});
+await safe('B24 un día recibe a lo sumo un paseo de otro', () => {
+  if (X.falta) return;
+  // dos días pasados cuyos paseos (con pausa: solo se pueden pasar) entrarían, cada uno por separado, en el mismo día; los dos juntos no
+  const P = { pause: { m: 45 } };
+  const prep = () => { armar(ROMA, 1, { 1: [...V5, { id: 'w-r-gianicolo', ...P }], 2: ['r-sanpedro', 'r-altare', 'wd-Q34925', 'r-aranci', 'r-foro', 'r-bocca', { id: 'w-r-aventino', ...P }], 3: ['r-castel'] }); return opts(); };
+  let o = prep(); const rs = X.walkFixes(o.days, o);
+  t(rs.length === 2 && rs[0].fix.ok && tipos(rs[0].fix) === 'move' && rs[0].fix.steps[0].to === 3, '(preparación) el paseo del primer día pasado se pasa al Día 4', rs.map(r => [r.d, r.over.total, r.fix]));
+  t(rs.length === 2 && !(rs[1].fix.ok && rs[1].fix.steps.some(p => p.kind === 'move' && p.to === 3)), 'B24: al segundo día pasado no se le propone pasar su paseo a ese mismo día', rs[1] && rs[1].fix);
+  const ap = rs.filter(r => r.fix.ok).map(r => X.applyWalkFix(r.d, r.fix.steps, o));
+  t(ap.length >= 1 && ap.every(a => a.ok) && X.walkOver(3) === null, 'B24: todo lo que se mostró se puede hacer junto, y el día que recibe no queda pasado', ap);
+  // (control) solo, el paseo del segundo día sí entraría en ese día: lo que lo impide es que ya está ofrecido al primero
+  prep(); S.assign = S.assign.filter(e => e.day !== 1); o = opts();
+  const [solo] = X.walkFixes(o.days, o);
+  t(!!solo && solo.d === 2 && solo.fix.ok && tipos(solo.fix) === 'move' && solo.fix.steps[0].to === 3, '(control) sin el otro día pasado, ese paseo sí se pasa al Día 4', solo && solo.fix);
+});
+await safe('B22 sacar o pasar el paseo no desarregla su propio día', () => {
+  if (X.falta) return;
+  const P = { pause: { m: 45 } };
+  // sin el paseo, el orden del día cambia y una visita quedaría fuera de su horario: no se pasa (y con pausa, tampoco se saca)
+  armar(ROMA, 1, { 0: ['r-foro', 'wd-Q194103', 'r-bocca'], 1: [{ id: 'r-sanpedro', ...P }, 'r-maxxi', 'wd-Q200642', 'r-pincio', 'r-trevi', { id: 'w-r-trastevere', ...P }],
+    2: ['r-coliseo', 'r-doria', { id: 'w-r-gianicolo', ...P }], 3: ['r-circomax'] });
+  t(fit.look(1).h.n === 0, '(control) el día está bien de horarios antes del ajuste', fit.look(1).h);
+  let antes = foto(), [r] = X.walkFixes([1], opts());
+  t(!!r && r.fix.ok === false && r.fix.why === 'pausa' && foto() === antes, 'B22: no pasa el paseo a otro día si eso deja una visita de su día fuera de horario', r && r.fix);
+  armar(ROMA, 1, { 0: [{ id: 'wd-Q211295', ...P }, 'r-vaticanos', 'r-massimo', 'r-altare', 'r-trevi', 'w-r-vaticano'] });
+  t(fit.look(0).h.n === 0, '(control) el día está bien de horarios antes del ajuste', fit.look(0).h);
+  antes = foto(); [r] = X.walkFixes([0], opts());
+  t(!!r && r.fix.ok === false && r.fix.why === 'no-alcanza' && foto() === antes, 'B22: no saca el paseo si eso deja una visita de su día fuera de horario', r && r.fix);
+});
+
 // =====================================================================================================================
 // N · la nota del tramo
 // =====================================================================================================================

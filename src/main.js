@@ -3453,6 +3453,7 @@ function excNo(r) {   // por qué ese día no tiene ajuste
     case 'ya-estaba': return `No lo ajusto: «${n}» ya estaba en el día antes de armar.`;
     case 'pausa': return `No lo ajusto: «${n}» tiene una pausa tuya y no hay otro día donde entre.`;
     case 'piso': return 'No lo ajusto: sin el paseo, el día quedaría con menos de 3 visitas.';
+    case 'cambio-ciudad': return 'No lo ajusto: ese día cambiás de ciudad y el ajuste depende de lo que elijas para la otra parte del día.';
     default: return 'No encontré cómo dejarlo dentro de tu máximo.';
   }
 }
