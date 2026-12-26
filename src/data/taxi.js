@@ -3,12 +3,12 @@
 //
 // Regla: acá entra SOLO lo que se leyó en la fuente oficial (ordenanza, boletín oficial o página del organismo que fija la tarifa), con su
 // dirección y la fecha en que se leyó. Lo que no se pudo leer queda afuera, y en esa ciudad el taxi se muestra sin precio (solo el tiempo).
-// Dos tarifas están en el límite de esa regla y lo dicen en su nota (decide Franco si quedan): Grecia (el texto de la decisión ministerial,
-// leído en una base legal privada) y Berlín (el portal oficial de la ciudad, que cita al gremio de taxis como origen del dato).
+// En el límite de esa regla: Berlín se leyó en el portal oficial de la ciudad, que cita al gremio de taxis como origen del dato (lo dice su nota).
+// Grecia se leyó en una base legal privada que reproduce la decisión ministerial: NO se usa (TAXI_EN_ESPERA, al final) hasta que Franco decida.
 // Es siempre la tarifa de día laborable, tomando el taxi en la calle o en la parada: sin suplementos (pedido por app o por teléfono,
 // aeropuerto, equipaje, noche, festivos). La pantalla lo avisa.
 // Vigencia: se carga la tarifa que rige hoy; si la misma fuente ya publicó la que empieza a regir dentro de las próximas semanas, se carga esa
-// (los viajes que se arman son futuros) y la nota dice cuál rige hasta entonces (Dresde, Países Bajos y Portugal: las de 2027).
+// (los viajes que se arman son futuros) y la nota dice lo que se sabe del cambio (Dresde, Países Bajos y Portugal: las de 2027).
 //
 // Campos de una tarifa:
 //   ini     bajada de bandera o importe inicial
@@ -142,9 +142,6 @@ export const TAXI_PAIS = {
   'Portugal': { ini: 2.05, km: 0.60, pmin: 0.37, min: 0, cur: 'EUR', desde: '2027', norma: 'Regulamento n.º 1324-A/2026 de la AMT y valores de referencia para 2027 (comunicado del 29/10/2026)',
     fuente: 'https://www.amt-autoridade.pt/media/6186/comunicado-tarifas-a-vigor-nos-t%C3%A1xis-em-2027.pdf', visto: VISTO,
     nota: 'Precio = bandeirada + precio/km × distancia + precio/min × duración (fórmula del reglamento). Los taxímetros se adaptan hasta el 21/01/2027.' },
-  'Grecia': { ini: 1.80, km: 0.90, min: 4.00, cur: 'EUR', desde: '2026-09-18', norma: 'Decisión ministerial 147620/2026 (ΦΕΚ Β\' 5674/18-09-2026), tarifa n.º 1',
-    fuente: 'https://www.taxheaven.gr/circulars/55396/147620-16-09-2026', visto: VISTO,
-    nota: 'Texto de la decisión oficial, leído en una base legal privada (el boletín oficial griego no se pudo abrir).' },
   'Malta': { ini: 3.50, km: [[1, 2.50], [5, 1.60], [10, 1.40], [15, 1.30], [20, 1.00], [null, 0.85]], min: 0, cur: 'EUR', desde: null, norma: 'Taxi Services Regulations (S.L. 499.59), tabla 1: tarifas máximas',
     fuente: 'https://legislation.mt/eli/sl/499.59/eng/pdf', visto: VISTO, nota: 'Rige cuando no corresponde una tarifa fija.' },
 };
@@ -152,3 +149,11 @@ export const TAXI_PAIS = {
 // Países donde cada ciudad fija su tarifa y hay al menos dos ciudades leídas: una ciudad sin tarifa propia usa la mediana de los precios de las ciudades
 // leídas de su país, para esa misma distancia (decisión de Claude, avisada a Franco el 26/12/2026). Los demás países quedan sin precio.
 export const PAISES_CON_MEDIANA = ['España', 'Italia', 'Alemania', 'Austria', 'Bélgica', 'Reino Unido', 'Polonia'];
+
+// Leídas, pero NO en la fuente oficial: no se usan (esas ciudades quedan sin precio) hasta que Franco decida si la fuente le alcanza.
+// Para activar una, se pasa a TAXI_PAIS o TAXI_CIUDAD y se corre tests/unit/taxi.test.mjs.
+export const TAXI_EN_ESPERA = {
+  'Grecia': { ini: 1.80, km: 0.90, min: 4.00, cur: 'EUR', desde: '2026-09-18', norma: 'Decisión ministerial 147620/2026 (ΦΕΚ Β\' 5674/18-09-2026), tarifa n.º 1',
+    fuente: 'https://www.taxheaven.gr/circulars/55396/147620-16-09-2026', visto: VISTO,
+    nota: 'Texto de la decisión oficial, leído en una base legal privada (el boletín oficial griego no se pudo abrir).' },
+};

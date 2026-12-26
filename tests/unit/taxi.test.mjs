@@ -139,7 +139,8 @@ for (const [pais, x] of Object.entries(TAXI_PAIS)) {
   if (!cs.length) malas.push([pais, ['no es un país del catálogo']]); else if (cs.some(c => isoOf(c.cur) !== x.cur)) malas.push([pais, ['moneda distinta de la de sus ciudades']]);
 }
 t(!malas.length, '58.56: cada tarifa trae moneda, fuente (https), fecha de lectura, norma, vigencia y números coherentes, y es de una ciudad o un país del catálogo', malas);
-t(Object.keys(TAXI_CIUDAD).length >= 34 && Object.keys(TAXI_PAIS).length >= 5, '58.56: hay al menos 34 ciudades y 5 países con tarifa oficial leída', [Object.keys(TAXI_CIUDAD).length, Object.keys(TAXI_PAIS).length]);
+// (4 países, no 5: Grecia quedó en espera tras la revisión independiente; ver abajo)
+t(Object.keys(TAXI_CIUDAD).length >= 34 && Object.keys(TAXI_PAIS).length >= 4, '58.56: hay al menos 34 ciudades y 4 países con tarifa oficial leída', [Object.keys(TAXI_CIUDAD).length, Object.keys(TAXI_PAIS).length]);
 t(!TAXI_CIUDAD.venecia && !TAXI_CIUDAD.paris, '58.56: Venecia no tiene taxi y París todavía no tiene tarifa verificada: ninguna figura en la tabla');
 for (const p of PAISES_CON_MEDIANA) {
   const n = Object.keys(TAXI_CIUDAD).filter(id => getCity(id).country === p && !TAXI_CIUDAD[id].tipico).length;
@@ -284,5 +285,14 @@ t(cerca(baseDe(TAXI_CIUDAD.bath, 5, 15), 3.4 + (5 - 0.302) * 1.41) && cerca(base
   const dia = k => ({ sim: { steps: [{ leg: { mode: 'taxi', straight: k } }], back: null } });
   const ls = lineasDeTaxi([dia(2), dia(2), dia(2)], d => ['madrid', 'budapest', 'londres'][d], 1);
   t(ls.length === 3 && ls.map(x => x.cur).join() === 'EUR,HUF,GBP' && cerca(ls[1].amount, precioTaxi('budapest', 2, 1).base) && ls[1].amount > 1000, '58.56 (revisión): en un viaje por Madrid, Budapest y Londres cada línea va en su moneda (euros, forintos, libras)', ls.map(x => [x.cur, Math.round(x.amount)]));
+}
+// M2 de la revisión · solo fuentes oficiales: la tarifa de Grecia se leyó en una base legal privada (el boletín oficial no se pudo abrir), así que
+// queda en espera, sin precio, hasta que Franco decida. Ninguna tarifa cargada cita esa base.
+{
+  const { TAXI_EN_ESPERA } = await import('../../src/data/taxi.js');
+  t(!TAXI_PAIS.Grecia && tx.origenPrecio('atenas') === null && precioTaxi('atenas', 3, 2) === null && precioTaxi('santorini', 3, 2) === null, '58.56 (revisión M2): Grecia no muestra precio (su tarifa no se leyó en la fuente oficial)', [!!TAXI_PAIS.Grecia, tx.origenPrecio('atenas')]);
+  t(!!TAXI_EN_ESPERA && !!TAXI_EN_ESPERA.Grecia && TAXI_EN_ESPERA.Grecia.ini === 1.8 && /privada/.test(TAXI_EN_ESPERA.Grecia.nota || ''), '58.56 (revisión M2): …y queda guardada aparte, en espera, con el motivo', TAXI_EN_ESPERA && TAXI_EN_ESPERA.Grecia);
+  const privadas = [...Object.entries(TAXI_CIUDAD), ...Object.entries(TAXI_PAIS)].filter(([, v]) => /taxheaven/.test(v.fuente)).map(([k]) => k);
+  t(!privadas.length, '58.56 (revisión M2): ninguna tarifa en uso cita esa base privada', privadas);
 }
 done();
