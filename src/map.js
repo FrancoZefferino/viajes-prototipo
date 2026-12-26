@@ -8,7 +8,8 @@
 // =====================================================================
 import maplibregl from 'maplibre-gl';   // en el armado es el MapLibre global que carga vendor/maplibre-gl.js (puede faltar: ver initMap)
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { ITEMS, BY_ID, GREY, dayColor, filterOn } from './data/index.js';
+import { ITEMS, BY_ID, GREY, dayColor, filterOn, cityTransport } from './data/index.js';
+import { estacionesGeo, lineasDe, lugarDe, NOMBRE_TR, colorDeMedio } from './lib/estaciones.js';
 import { getCity, CITIES } from './data/cities.js';
 import { ic } from './lib/icons.js';
 import { ICONS, iconKey } from './data/icons.js';
@@ -71,6 +72,7 @@ const NOTE = {
 };
 function bootLayers() {
   if (ready || !map) return;
+  filtrosBase = null; estKey = null;   // estilo recién llegado: sus filtros son los de fábrica y la fuente de estaciones está vacía
   softenStyle(); addLayers(); ready = true; hideNote();
   if (last) renderMap(last);
 }
@@ -103,7 +105,7 @@ function startMap(el, h, lib) {
   // v58.33: el teléfono puede quitarle la memoria gráfica al mapa (segundo plano, poca memoria) y MapLibre descarta el estilo hasta que vuelve.
   // Al volver restaura lo que había (con las líneas de ANTES, que se dibujan de nuevo). Si no tenía nada que restaurar (se perdió antes de que
   // llegara el estilo, o dos veces seguidas) se pide otra vez; pedirlo cuando sí restaura borraría las capas de la app.
-  const alVolver = () => { if (!ready) { bootLayers(); return; } cursorPaseos(true); drawLines(); };
+  const alVolver = () => { if (!ready) { bootLayers(); return; } cursorPaseos(true); drawLines(); estKey = null; drawStations(); };
   map.on('webglcontextlost', () => { if (ready) cursorPaseos(false); });
   map.on('webglcontextrestored', () => {
     map.off('style.load', alVolver);
@@ -120,6 +122,10 @@ function startMap(el, h, lib) {
   map.on('click', e => {
     const t = e.originalEvent && e.originalEvent.target;
     if (t && t.closest && t.closest('.mk, .hotel-mk, .tr-mk, .wk-mk')) return;
+    if (t && t.closest && t.closest('.tr-pop')) return;   // un toque dentro de la ventanita de una estación no es un toque en el mapa
+    const est = estacionEn(e.point);
+    cerrarEstacion();
+    if (est) { abrirEstacion(est); return; }
     if (ready && map.style) {
       const f = map.queryRenderedFeatures(e.point, { layers: ['walk-hit'] });
       if (f.length) { handlers.openItem(f[0].properties.id); return; }
@@ -224,16 +230,128 @@ function drawLines() {
 // El cursor de «se puede tocar» sobre un paseo. Sus escuchas miran el estilo en cada movimiento: se sacan mientras no hay estilo
 const manito = () => { map.getCanvas().style.cursor = 'pointer'; }, flecha = () => { map.getCanvas().style.cursor = ''; };
 function cursorPaseos(on) {
-  map.off('mouseenter', 'walk-hit', manito); map.off('mouseleave', 'walk-hit', flecha);   // nunca dos veces la misma escucha
-  if (on) { map.on('mouseenter', 'walk-hit', manito); map.on('mouseleave', 'walk-hit', flecha); }
-  else flecha();
+  for (const capa of ['walk-hit', 'estaciones']) {   // v58.54: también sobre una estación
+    map.off('mouseenter', capa, manito); map.off('mouseleave', capa, flecha);   // nunca dos veces la misma escucha
+    if (on) { map.on('mouseenter', capa, manito); map.on('mouseleave', capa, flecha); }
+  }
+  if (!on) flecha();
+}
+
+// v58.54 · Caminatas 4, parte A · Estaciones de transporte público (metro, tranvía, tren, funicular, teleférico y barco) de la ciudad que se ve.
+// Los datos vienen con la ciudad (cityTransport) y salen de OpenStreetMap; qué se dibuja lo decide src/lib/estaciones.js con S.tr (botón «Estaciones» y
+// filtros). Es una capa del mapa, no marcadores: son cientos. Aparecen al acercar (Z_EST) y, si no entran todas, primero las del metro y el tren.
+// Donde Belanco dibuja las suyas, las estaciones y paradas del mapa de fondo se tapan (si no, se verían dos veces y con otro dibujo); los aeropuertos quedan.
+const Z_EST = 13;
+const DIBUJO_TR = {   // cada dibujo, en una caja de 24 × 24 (trazo blanco sobre el círculo del color del medio)
+  metro: ['M6.5 17.5v-11l5.5 7 5.5-7v11'],
+  tranvia: ['M6 3h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z', 'M4 11h16', 'M12 3v8', 'm8 19-2 3', 'm18 22-2-3', 'M8 15h.01', 'M16 15h.01'],
+  tren: ['M8 3.1V7a4 4 0 0 0 8 0V3.1', 'm9 15-1-1', 'm15 15 1-1', 'M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z', 'm8 19-2 3', 'm16 19 2 3'],
+  cable: ['m2 8 20-5', 'M12 12V5.5', 'M7 12h10a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3z', 'M4 17h16', 'M9 12v5', 'M15 12v5'],
+  barco: ['M12 2v2', 'M12 9.189V13', 'M19 12V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6', 'M19.38 19A11.6 11.6 0 0 0 21 13l-8.188-3.639a2 2 0 0 0-1.624 0L3 13.001a11.6 11.6 0 0 0 2.81 7.76',
+    'M2 20c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1'],
+};
+function dibujoEstacion(medio) {
+  const k = 4, T = 24 * k, c = document.createElement('canvas');   // a 4×, como las flechas
+  c.width = c.height = T;
+  const g = c.getContext('2d');
+  g.beginPath(); g.arc(T / 2, T / 2, 10.6 * k, 0, Math.PI * 2); g.fillStyle = colorDeMedio(medio); g.fill();
+  g.lineWidth = 1.5 * k; g.strokeStyle = '#fff'; g.stroke();
+  const e = 0.56 * k;
+  g.translate(T / 2 - 12 * e, T / 2 - 12 * e); g.scale(e, e);
+  g.strokeStyle = '#fff'; g.lineWidth = 2.4; g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const d of DIBUJO_TR[medio === 'funi' || medio === 'tele' ? 'cable' : medio] || []) g.stroke(new Path2D(d));
+  return c;
+}
+// El mismo dibujo, para la página (las filas de los filtros): una imagen en un enlace «data:»
+const dibujosUrl = {};
+export function stationIcon(medio) {
+  try { return dibujosUrl[medio] || (dibujosUrl[medio] = dibujoEstacion(medio).toDataURL()); } catch (e) { return ''; }
+}
+// Las capas del mapa de fondo que dibujan estaciones y paradas, y las clases que se les tapan (así vienen en OpenMapTiles)
+const BASE_TR = ['poi_transit', 'poi_r1', 'poi_r7', 'poi_r20'];
+const SIN_TR = ['!', ['match', ['get', 'class'], ['railway', 'bus', 'ferry_terminal', 'aerialway'], true, false]];
+let filtrosBase = null;   // capa → su filtro de fábrica (se lee una vez por estilo)
+function taparBase(tapar) {
+  try {
+    if (!filtrosBase) { filtrosBase = {}; for (const id of BASE_TR) if (map.getLayer(id)) filtrosBase[id] = map.getFilter(id) || null; }
+    for (const id of Object.keys(filtrosBase)) { const f = filtrosBase[id]; map.setFilter(id, tapar ? (f ? ['all', f, SIN_TR] : SIN_TR) : f); }
+  } catch (e) { /* si el estilo cambia de nombres o de forma, el mapa de fondo queda como estaba */ }
+}
+let estCiudad = null, estKey = null, popEst = null;
+function drawStations() {
+  const src = ready && map.style && map.getSource('estaciones');
+  if (!src) return;
+  const id = S.trip.city, tr = cityTransport(id), key = (tr ? id : '') + '|' + JSON.stringify(S.tr);
+  if (key === estKey) return;
+  estKey = key; estCiudad = tr ? id : null;
+  cerrarEstacion();
+  src.setData(tr ? estacionesGeo(tr, S.tr) : EMPTY);
+  taparBase(!!tr);
+}
+function cerrarEstacion() { if (popEst) { try { popEst.remove(); } catch (e) { /* ya no está */ } popEst = null; } }
+// La estación que hay donde se tocó (con un margen para el dedo), o null. Mientras se señala un lugar en el mapa, ninguna: el toque es para eso.
+function estacionEn(pt) {
+  if (!ready || !map.style || !map.getLayer('estaciones') || UI.pickHotel || UI.pickPlace || UI.walkFrom) return null;
+  const m = 9, fs = map.queryRenderedFeatures([[pt.x - m, pt.y - m], [pt.x + m, pt.y + m]], { layers: ['estaciones'] });
+  let mejor = null, d = Infinity;
+  for (const f of fs) { const q = map.project(f.geometry.coordinates), x = Math.hypot(q.x - pt.x, q.y - pt.y); if (x < d) { d = x; mejor = f; } }
+  return mejor;
+}
+const esClaro = hex => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 150; };
+// La ventanita de una estación: nombre, medio y líneas. Todo es texto que viene de afuera (OpenStreetMap): se pone con textContent, nunca como HTML.
+function abrirEstacion(f) {
+  const tr = cityTransport(estCiudad), p = f.properties, donde = tr && lugarDe(tr, p.i);
+  if (!donde || !ML || !ML.Popup) return;
+  const medio = NOMBRE_TR[p.m] || '', el = document.createElement('div'), n = document.createElement('b');
+  el.className = 'trp'; n.className = 'trp-n'; n.textContent = p.n || medio; el.appendChild(n);
+  const m = document.createElement('div'), punto = document.createElement('i');
+  m.className = 'trp-m'; punto.style.background = colorDeMedio(p.m); m.append(punto, document.createTextNode(medio)); el.appendChild(m);
+  const ls = lineasDe(tr, p.i);
+  if (ls.length) {
+    const w = document.createElement('div'); w.className = 'trp-l'; w.setAttribute('aria-label', 'Líneas');
+    for (const l of ls.slice(0, 16)) {
+      const c = document.createElement('span'); c.className = 'trl'; c.textContent = l.ref;
+      if (l.color) { c.style.background = l.color; c.style.borderColor = l.color; c.style.color = esClaro(l.color) ? '#111' : '#fff'; }
+      w.appendChild(c);
+    }
+    if (ls.length > 16) { const mas = document.createElement('span'); mas.className = 'trl mas'; mas.textContent = `+${ls.length - 16}`; w.appendChild(mas); }
+    el.appendChild(w);
+  }
+  popEst = new ML.Popup({ closeButton: false, closeOnClick: false, className: 'tr-pop', offset: 13, maxWidth: '250px' }).setLngLat([donde.lng, donde.lat]).setDOMContent(el).addTo(map);
+}
+// Para las pruebas: qué estaciones tiene AHORA el mapa (leídas de la fuente) y cómo quedaron los filtros del mapa de fondo; null si el mapa no está
+export function drawnStations() {
+  const src = map && map.style && map.getSource('estaciones');
+  if (!src) return null;
+  const fs = src.serialize().data.features || [], porGrupo = {}, base = {};
+  for (const f of fs) porGrupo[f.properties.g] = (porGrupo[f.properties.g] || 0) + 1;
+  for (const id of BASE_TR) if (map.getLayer(id)) base[id] = map.getFilter(id) || null;
+  return { ciudad: estCiudad, total: fs.length, porGrupo, minzoom: map.getLayer('estaciones').minzoom, base };
+}
+// Para las pruebas: lleva el mapa a una estación (por su nombre) y dice en qué punto de la página quedó, para tocarla de verdad
+export function goToStation(nombre) {
+  const src = map && map.style && map.getSource('estaciones');
+  const f = src && (src.serialize().data.features || []).find(x => x.properties.n === nombre);
+  if (!f) return null;
+  map.jumpTo({ center: f.geometry.coordinates, zoom: 16 });
+  const q = map.project(f.geometry.coordinates), r = map.getContainer().getBoundingClientRect();
+  return { x: r.left + q.x, y: r.top + q.y };
 }
 function addLayers() {
   map.addSource('lines', { type: 'geojson', data: EMPTY });
   map.on('styleimagemissing', e => {
-    if (!e.id.startsWith('chev-') || map.hasImage(e.id)) return;
+    if (map.hasImage(e.id)) return;
+    if (e.id.startsWith('tr-')) { const c = dibujoEstacion(e.id.slice(3)); map.addImage(e.id, c.getContext('2d').getImageData(0, 0, c.width, c.height), { pixelRatio: 4 }); return; }
+    if (!e.id.startsWith('chev-')) return;
     map.addImage(e.id, chevron(e.id === 'chev-w' ? null : '#' + e.id.slice(5)), { pixelRatio: 4 });
   });
+  // v58.54: estaciones de transporte público. Van debajo de los recorridos del viaje. El nombre, solo si el estilo trae tipografías (de cerca)
+  map.addSource('estaciones', { type: 'geojson', data: EMPTY });
+  const letras = !!(map.getStyle() || {}).glyphs;
+  map.addLayer({ id: 'estaciones', type: 'symbol', source: 'estaciones', minzoom: Z_EST,
+    layout: { 'icon-image': ['concat', 'tr-', ['get', 'm']], 'icon-size': ['interpolate', ['linear'], ['zoom'], 13, 0.68, 16, 1], 'symbol-sort-key': ['get', 'p'], 'icon-padding': 1,
+      ...(letras ? { 'text-field': ['step', ['zoom'], '', 15, ['get', 'n']], 'text-font': ['Noto Sans Regular'], 'text-size': 11.5, 'text-anchor': 'top', 'text-offset': [0, 1.05], 'text-max-width': 8, 'text-optional': true } : {}) },
+    paint: letras ? { 'text-color': '#3a4250', 'text-halo-color': '#fff', 'text-halo-width': 1.4 } : {} });
   const round = { 'line-join': 'round', 'line-cap': 'round' };
   const color = ['get', 'color'];
   // faded: otro día (viendo un día); dim: no es un tramo del lugar marcado
@@ -363,6 +481,7 @@ export function renderMap(args) {
   drawBadges(args.plans);
   applied = { hover: UI.hover, sel: UI.sel };
   drawLines();
+  drawStations();
   if (args.fit) fitView(args.plans);
 }
 
