@@ -1,7 +1,8 @@
 // Descarga los datos abiertos de cada ciudad (Wikidata y OpenStreetMap) y los guarda en raw/.
 // Es la ÚNICA parte del importador que usa internet; el resto trabaja sin red sobre estos archivos (y por eso se puede probar).
-// Uso:  node scripts/importador/descargar.mjs wikidata|clases|osm|osmn|vivo|paseosf|paseost [id de ciudad …]
+// Uso:  node scripts/importador/descargar.mjs wikidata|clases|osm|osmn|vivo|paseosf|paseost|transporte [id de ciudad …]
 //   paseosf y paseost (v58.21) son las descargas de los paseos a pie: fuentes y trazados. Ver «Paseos a pie» en el README.
+//   transporte (v58.54): estaciones, paradas y recorridos de transporte público, a raw/transporte/. Ver scripts/transporte/LEEME.md.
 import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
@@ -12,6 +13,7 @@ import { consultaNativos } from './nativos.mjs';
 import { consultaVivo, unirVivo } from './verificar.mjs';
 import { leerPuntos, elegirCoordenada } from './coordenadas.mjs';
 import { resolver, cargarDatos, lugaresDe } from '../paseos/anclas.mjs';
+import { consultasTransporte, reducirTransporte, ciudadesDeTransporte } from '../transporte/crudo.mjs';
 
 // Etapa «clases» ACUMULATIVA: solo se consultan las clases que todavía no se conocen y lo ya conocido no se toca
 // (así, sumar ciudades nuevas no cambia cómo se clasifican los lugares de las ciudades que ya están publicadas).
@@ -182,12 +184,38 @@ async function main() {
     await (etapa === 'paseosf' ? paseosf : paseost)(lista);
     return;
   }
+  if (etapa === 'transporte') {   // sin nombrar ciudades: solo las que todavía no tienen archivo
+    await transporte(ciudadesDeTransporte(quiero, CIUDADES, id => existsSync(`raw/transporte/${id}.json`)));
+    return;
+  }
   if (etapa === 'wikidata') await wikidata(ciudades);
   else if (etapa === 'clases') await clases(ciudades);
   else if (etapa === 'osm') await osm(ciudades);
   else if (etapa === 'osmn') await osmn(ciudades);
   else if (etapa === 'vivo') await vivo(ciudades);
-  else { console.log('Uso: node descargar.mjs wikidata|clases|osm|osmn|vivo|paseosf|paseost [ciudad …]'); process.exit(2); }
+  else { console.log('Uso: node descargar.mjs wikidata|clases|osm|osmn|vivo|paseosf|paseost|transporte [ciudad …]'); process.exit(2); }
+}
+
+// v58.54 · Transporte público (Caminatas 4): dos pedidos a OpenStreetMap por ciudad (paradas y recorridos) → raw/transporte/<ciudad>.json.
+// El archivo se escribe solo si los dos respondieron; si no, queda el anterior. Cada ciudad tiene hasta 11 minutos y la etapa entera, 45.
+async function transporte(ciudades) {
+  console.log('=== Transporte público · estaciones, paradas y recorridos de', ciudades.length, 'ciudades (OpenStreetMap)');
+  mkdirSync('raw/transporte', { recursive: true });
+  const total = Date.now() + 45 * 60 * 1000;
+  for (const c of ciudades) {
+    if (Date.now() > total) { console.log(c.id.padEnd(10), 'sin tiempo: se salta'); continue; }
+    const caja = cajaDe(c), q = consultasTransporte(caja), t0 = Date.now(), hasta = Math.min(total, Date.now() + 660 * 1000);
+    const a = await overpass(q.paradas, hasta, ESPERA_PASEOS_MS);
+    const b = a.ok ? await overpass(q.rutas, hasta, ESPERA_PASEOS_MS) : { ok: false };
+    if (!a.ok || !b.ok) { console.log(c.id.padEnd(10), 'OpenStreetMap no respondió: se conserva lo anterior'); await sleep(5000); continue; }
+    const r = { ciudad: c.id, bajado: new Date().toISOString().slice(0, 10), ...reducirTransporte(a.json, b.json, caja) };
+    writeFileSync(`raw/transporte/${c.id}.json`, JSON.stringify(r));
+    const n = ruta => r.rutas.filter(x => x.t.route === ruta).length;
+    console.log(c.id.padEnd(10), 'estaciones', String(r.est.length).padStart(4), '· paradas de ómnibus', String(r.bus.length).padStart(5), '· recorridos', String(r.rutas.length).padStart(4),
+      `(metro ${n('subway') + n('light_rail') + n('monorail')}, tranvía ${n('tram')}, tren ${n('train')}, barco ${n('ferry')}, funicular ${n('funicular')}, teleférico ${n('aerialway')})`,
+      '· sin paradas en la ciudad', r.rutas.filter(x => x.p.length < 2).length, '·', Math.round((Date.now() - t0) / 1000) + ' s', b.base.replace(/^https:\/\/([^/]+).*/, '$1'));
+    await sleep(5000);
+  }
 }
 
 async function wikidata(ciudades) {
