@@ -16,7 +16,7 @@ export async function buildCityFiles(outDir, { fuente = rawOf, ids = readyIds() 
   const manifest = {}, bytes = {}, lugares = {};
   for (const id of ids) {
     const raw = await fuente(id);
-    const cuerpo = `(self.__BC=self.__BC||{})[${JSON.stringify(id)}]=${seguro(JSON.stringify({ mano: raw.mano, gen: raw.gen, walks: raw.walks }))};\n`;
+    const cuerpo = `(self.__BC=self.__BC||{})[${JSON.stringify(id)}]=${seguro(JSON.stringify({ mano: raw.mano, gen: raw.gen, walks: raw.walks, ...(raw.tr ? { tr: raw.tr } : {}) }))};\n`;
     const nombre = `${id}.${createHash('sha256').update(cuerpo).digest('hex').slice(0, 8)}.js`;
     writeFileSync(join(outDir, nombre), cuerpo);
     manifest[id] = nombre; bytes[id] = Buffer.byteLength(cuerpo); lugares[id] = raw.mano.length + raw.gen.length;

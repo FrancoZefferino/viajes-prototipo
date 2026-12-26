@@ -1,0 +1,132 @@
+# Transporte público · berlin
+
+Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/generar.mjs`: no editar a mano.
+
+- Etiqueta de los tramos: «metro, tranvía u ómnibus»
+- Peso: 27621 bytes (tope 30000)
+- Paradas de ómnibus: 4825 · 1250 en el centro (no van a la app todavía)
+
+- Metro: 257 estaciones · 25 líneas · 9 estaciones sin línea · 122 en el centro
+- Tranvía: 284 estaciones · 20 líneas · 4 estaciones sin línea · 95 en el centro
+- Tren: 23 estaciones · 0 líneas · 23 estaciones sin línea
+- Barco: 2 estaciones · 1 líneas · 0 estaciones sin línea · 0 en el centro
+
+## Líneas
+
+- Metro S1 (#d474ae): 27 estaciones en 2 recorridos · de Hermsdorf a Schlachtensee
+- Metro S2 (#018a47): 20 estaciones en 2 recorridos · de Buckower Chaussee a Karow
+- Metro S3 (#055a99): 22 estaciones en 1 recorrido · de Karlshorst a Stresow
+- Metro S5 (#f25721): 17 estaciones en 1 recorrido · de Friedrichsfelde Ost a Westkreuz
+- Metro S7 (#8070b7): 23 estaciones en 1 recorrido · de Mehrower Allee a Grunewald
+- Metro S8 (#52b447): 17 estaciones en 1 recorrido · de Blankenburg a Adlershof
+- Metro S9 (#9a3052): 24 estaciones en 1 recorrido · de Adlershof a Stresow
+- Metro S15 (#d474ae): 3 estaciones en 1 recorrido · de Berlin Hauptbahnhof a Gesundbrunnen
+- Metro S25 (#018a47): 25 estaciones en 2 recorridos · de Schulzendorf (b Tegel) a Lichterfelde Süd
+- Metro S26 (#018a47): 21 estaciones en 2 recorridos · de Lichterfelde Süd a Blankenburg
+- Metro S41 (#9f4c37): 27 estaciones en 1 recorrido · de Gesundbrunnen a Gesundbrunnen
+- Metro S42 (#c36939): 27 estaciones en 1 recorrido · de Gesundbrunnen a Gesundbrunnen
+- Metro S46 (#ba8a4d): 19 estaciones en 2 recorridos · de Adlershof a Westend
+- Metro S47 (#ba8a4d): 9 estaciones en 2 recorridos · de Oberspree a Südkreuz (Nord-Süd)
+- Metro S75 (#8070b7): 10 estaciones en 1 recorrido · de Ostbahnhof a Wartenberg
+- Metro S85 (#52b447): 21 estaciones en 3 recorridos · de Hermsdorf a Adlershof
+- Metro U1 (#7dad4c): 13 estaciones en 1 recorrido · de Uhlandstraße a Warschauer Straße
+- Metro U2 (#da421e): 29 estaciones en 1 recorrido · de Pankow a Ruhleben
+- Metro U3 (#16683d): 24 estaciones en 1 recorrido · de Krumme Lanke a Warschauer Straße
+- Metro U4 (#f0d722): 5 estaciones en 1 recorrido · de Innsbrucker Platz a Nollendorfplatz
+- Metro U5 (#7e5330): 18 estaciones en 1 recorrido · de Hauptbahnhof a Biesdorf-Süd
+- Metro U6 (#8c6dab): 24 estaciones en 1 recorrido · de Alt-Mariendorf a Kurt-Schumacher-Platz
+- Metro U7 (#528dba): 39 estaciones en 1 recorrido · de Rudow a Altstadt Spandau
+- Metro U8 (#224f86): 24 estaciones en 1 recorrido · de Hermannstraße a Wittenau
+- Metro U9 (#f3791d): 18 estaciones en 1 recorrido · de Osloer Straße a Rathaus Steglitz
+- Tranvía 12 (#be1414): 28 estaciones en 2 recorridos · de Am Kupfergraben a Pasedagplatz
+- Tranvía 16 (#006699): 19 estaciones en 1 recorrido · de Marzahner Promenade a Traveplatz
+- Tranvía 18 (#ff6633): 16 estaciones en 1 recorrido · de Allee der Kosmonauten/Poelchaustraße a Virchowstraße
+- Tranvía 21 (#996699): 40 estaciones en 3 recorridos · de Holteistraße a S+U Lichtenberg/Gudrunstraße
+- Tranvía 27 (#993333): 35 estaciones en 2 recorridos · de Nixenstraße a Pasedagplatz
+- Tranvía 37 (#993333): 28 estaciones en 2 recorridos · de S Schöneweide/Sterndamm a S+U Lichtenberg/Gudrunstraße
+- Tranvía 50 (#be1414): 32 estaciones en 1 recorrido · de Guyotstraße a Virchow-Klinikum
+- Tranvía 60 (#0b9ada): 16 estaciones en 2 recorridos · de Nixenstraße a Haeckelstraße
+- Tranvía 61 (#669933): 12 estaciones en 1 recorrido · de S Schöneweide/Sterndamm a Wassermannstraße
+- Tranvía 63 (#ee7203): 7 estaciones en 1 recorrido · de Landschaftspark Johannisthal a Wassermannstraße
+- Tranvía 67 (#009933): 10 estaciones en 1 recorrido · de Nixenstraße a S Schöneweide/Sterndamm
+- Tranvía M1 (#be1414): 38 estaciones en 4 recorridos · de Am Kupfergraben a Rosenthal Nord
+- Tranvía M2 (#33ff33): 18 estaciones en 1 recorrido · de S+U Alexanderplatz/Dircksenstraße a Heinersdorf
+- Tranvía M4 (#be1414): 29 estaciones en 4 recorridos · de Falkenberg a S Hackescher Markt
+- Tranvía M5 (#be1414): 37 estaciones en 2 recorridos · de Zingster Straße a Lüneburger Straße
+- Tranvía M6 (#be1414): 24 estaciones en 2 recorridos · de Marzahner Promenade a S Hackescher Markt
+- Tranvía M8 (#ff6633): 31 estaciones en 2 recorridos · de Allee der Kosmonauten/Poelchaustraße a Lüneburger Straße
+- Tranvía M10 (#be1414): 29 estaciones en 2 recorridos · de S+U Warschauer Straße a U Turmstraße
+- Tranvía M13 (#be1414): 40 estaciones en 2 recorridos · de Virchow-Klinikum a S Warschauer Straße
+- Tranvía M17 (#a6422a): 40 estaciones en 1 recorrido · de Falkenberg a S Adlershof
+- Barco F11 (#0080ba): 2 estaciones en 1 recorrido · de Wilhelmstrand a Baumschulenstraße/Fähre
+
+## Lo que no entró
+
+- **barco turístico** (3):
+  - estación Berliner Dom
+  - estación Vera-Brittain-Ufer ×2
+- **no es una estación de pasajeros** (7):
+  - estación Badesee
+  - estación Betriebswerk
+  - estación Eichgestell
+  - estación Hauptbahnhof
+  - estación Haus Natur und Umwelt
+  - estación Parkbühne
+  - estación Stadion
+- **terminal de barco sin línea** (29):
+  - estación (sin nombre) ×4
+  - estación Anlegestelle Greenwichpromenade
+  - estación Berlin Reinickendorf
+  - estación Fähre Burchardi
+  - estación Hafen Anleger MS Diva
+  - estación Hafen Treptow
+  - estación Hafen Treptow Brücke 1
+  - estación Hafen Treptow Brücke 2
+  - estación Hafen Treptow Brücke 3
+  - estación Hafen Treptow Brücke 4
+  - estación Hafen Treptow Brücke 5
+  - estación Hafen Treptow Brücke 6
+  - estación Hakenfelde
+  - estación Hallesches Tor
+  - estación Havelspitze
+  - estación Insel Reiswerder
+  - estación Landesteg-B
+  - estación Paul-Löbe-Haus/Reichstag
+  - estación Reederei
+  - estación Reichstagufer
+  - estación Saatwinkel
+  - estación Schiffbauerdamm
+  - estación Schulfarm Insel Scharfenberg (Landseite)
+  - estación Spree & Havelschiffahrt
+  - estación Tegelort
+  - … y 1 más
+- **tren de larga distancia o regional** (99):
+  - train 651A;ICE 9590 · TGV 651A / ICE 9590 : Berlin Gesundbrunnen → Erfurt Hbf → Frankfurt (Main) Hauptbahnhof 
+  - train 651A;ICE 9591 · TGV InOui 651A / ICE 9591 : Paris Est → Strasbourg → Frankfurt (Main) Hauptbahnhof → Erf
+  - train EC 172 · EC 172: Budapest => Berlin
+  - train EC 173 · EC 173: Berlin => Budapest
+  - train EC 378 · EC 378: Praha => Kiel
+  - train EC 379 · EC 379: Kiel => Praha
+  - train EC 54 · EC 54: Gdynia → Berlin
+  - train EC 55 · EC 55: Berlin → Gdynia
+  - train EC 57 · EC 57 Wawel: Berlin Hbf → Przemyśl Gł.
+  - train EC 95 · EC 95: Berlin => Warszawa
+  - train EC 95 · EC 95: Warszawa => Berlin
+  - train FEX · FEX: Berlin Hauptbahnhof => Flughafen BER
+  - train FEX · FEX: Flughafen BER => Berlin Hauptbahnhof
+  - train FLX 10 · FLX 10: Berlin => Erfurt => Stuttgart
+  - train FLX 10 · FLX 10: Stuttgart => Erfurt => Berlin
+  - train FLX 30 · FLX 30: Berlin => Hannover => Köln
+  - train FLX 30 · FLX 30: Köln => Hannover => Berlin
+  - train FLX 35 · FLX 35: Hamburg => Berlin => Leipzig
+  - train FLX 35 · FLX 35: Leipzig => Berlin => Hamburg
+  - train IC 17 · IC 17: Chemnitz => Berlin => Rostock
+  - train IC 17 · IC 17: Rostock => Berlin => Chemnitz
+  - train IC 56 · IC 56: Cottbus => Norddeich
+  - train IC 56 · IC 56: Norddeich => Cottbus
+  - train IC 77 · IC 77: Amsterdam => Berlin
+  - train IC 77 · IC 77: Berlin => Amsterdam
+  - … y 74 más
+- **tren nocturno** (2):
+  - train ES · European Sleeper 453: Bruxelles Midi -> Praha hl.n
+  - train NJ 457 · NJ 457: Berlin => Graz

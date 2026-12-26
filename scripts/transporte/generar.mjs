@@ -5,25 +5,26 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { armarTransporte, etiquetaDe, MEDIOS, NOMBRE_MEDIO, TOPE_BYTES } from './armar.mjs';
+import { armarTransporte, MEDIOS, NOMBRE_MEDIO, TOPE_BYTES } from './armar.mjs';
 import { AJUSTES } from './ajustes.mjs';
 
 const RAIZ = fileURLToPath(new URL('../..', import.meta.url));
-const CABEZA = 'export const TRANSPORTE = ';
-// El archivo de una ciudad → sus datos (se lee como texto: así no queda una copia vieja en la memoria de node)
+const CABEZA = 'export const TRANSPORTE = ', CABEZA_ET = 'export const ETIQUETA = ';
+// El archivo de una ciudad → { datos, etiqueta } (se lee como texto: así no queda una copia vieja en la memoria de node)
 export function leerGenerado(archivo) {
-  const txt = readFileSync(archivo, 'utf8'), i = txt.indexOf(CABEZA);
-  if (i < 0) throw new Error(`${archivo} no tiene «${CABEZA.trim()}»`);
-  return JSON.parse(txt.slice(i + CABEZA.length).trim().replace(/;$/, ''));
+  const lineas = readFileSync(archivo, 'utf8').split('\n'), de = cabeza => { const l = lineas.find(x => x.startsWith(cabeza)); return l === undefined ? undefined : JSON.parse(l.slice(cabeza.length).replace(/;$/, '')); };
+  const datos = de(CABEZA), etiqueta = de(CABEZA_ET);
+  if (!datos || typeof etiqueta !== 'string') throw new Error(`${archivo} no tiene «${CABEZA.trim()}» y «${CABEZA_ET.trim()}»`);
+  return { datos, etiqueta };
 }
 
 function textoControl(id, crudo, datos, c) {
   const L = [`# Transporte público · ${id}`, '', `Datos de OpenStreetMap bajados el ${crudo.bajado || '(sin fecha)'}. Generado por \`scripts/transporte/generar.mjs\`: no editar a mano.`, '',
-    `- Etiqueta de los tramos: ${c.etiqueta ? `«${c.etiqueta}»` : '(ninguna: «transporte público»)'}`, `- Peso: ${c.bytes} bytes (tope ${TOPE_BYTES})`, `- Paradas de ómnibus: ${c.bus} (no van a la app todavía)`, ''];
+    `- Etiqueta de los tramos: ${c.etiqueta ? `«${c.etiqueta}»` : '(ninguna: «transporte público»)'}`, `- Peso: ${c.bytes} bytes (tope ${TOPE_BYTES})`, `- Paradas de ómnibus: ${c.bus} · ${c.centro.bus} en el centro (no van a la app todavía)`, ''];
   for (const m of MEDIOS) {
     const x = c.medios[m];
     if (!x.est && !x.lineas) continue;
-    L.push(`- ${NOMBRE_MEDIO[m]}: ${x.est} estaciones · ${x.lineas} líneas · ${c.sinLinea[m] || 0} estaciones sin línea`);
+    L.push(`- ${NOMBRE_MEDIO[m]}: ${x.est} estaciones · ${x.lineas} líneas · ${c.sinLinea[m] || 0} estaciones sin línea${m in c.centro ? ` · ${c.centro[m]} en el centro` : ''}`);
   }
   L.push('', '## Líneas', '');
   for (const l of datos.l) L.push(`- ${NOMBRE_MEDIO[MEDIOS[l[0]]]} ${l[1]}${l[2] ? ` (#${l[2]})` : ''}: ${new Set(l[3].flat()).size} estaciones en ${l[3].length} ${l[3].length === 1 ? 'recorrido' : 'recorridos'} · de ${datos.e[l[3][0][0]][1] || '(sin nombre)'} a ${datos.e[l[3][0][l[3][0].length - 1]][1] || '(sin nombre)'}`);
@@ -52,13 +53,13 @@ export async function generar({ raw, out = join(RAIZ, 'src/data/transporte'), co
     const crudo = JSON.parse(readFileSync(join(dir, id + '.json'), 'utf8'));
     const { datos, control } = armarTransporte(crudo, ajustes[id] || {});
     if (control.bytes > tope) { pasadas.push({ id, bytes: control.bytes }); continue; }
-    writeFileSync(join(out, id + '.js'), `// Generado por scripts/transporte/generar.mjs con datos de OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL) bajados el ${crudo.bajado || '(sin fecha)'}. No editar a mano.\n${CABEZA}${JSON.stringify(datos)};\n`);
+    writeFileSync(join(out, id + '.js'), `// Generado por scripts/transporte/generar.mjs con datos de OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL) bajados el ${crudo.bajado || '(sin fecha)'}. No editar a mano.\n${CABEZA}${JSON.stringify(datos)};\n${CABEZA_ET}${JSON.stringify(control.etiqueta)};\n`);
     writeFileSync(join(controles, id + '.md'), textoControl(id, crudo, datos, control));
     escritas.push(id);
   }
   // las etiquetas salen de TODO lo generado (no solo de esta corrida): una por ciudad que tenga algo que nombrar
   const E = {};
-  for (const f of readdirSync(out).filter(f => f.endsWith('.js')).sort()) { const e = etiquetaDe(leerGenerado(join(out, f))); if (e) E[f.slice(0, -3)] = e; }
+  for (const f of readdirSync(out).filter(f => f.endsWith('.js')).sort()) { const e = leerGenerado(join(out, f)).etiqueta; if (e) E[f.slice(0, -3)] = e; }
   writeFileSync(etiquetas, `// Generado por scripts/transporte/generar.mjs: cómo se nombra el transporte de cada ciudad en un tramo («en metro, tranvía u ómnibus»). No editar a mano.\n// Sale de lo que cada ciudad tiene según OpenStreetMap. Una ciudad con su etiqueta escrita a mano en cities.js (Venecia, Lisboa) conserva la suya.\nexport const ETIQUETAS_TRANSPORTE = ${JSON.stringify(E, null, 1)};\n`);
   return { escritas, pasadas, faltan };
 }

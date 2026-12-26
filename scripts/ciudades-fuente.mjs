@@ -20,13 +20,26 @@ export async function paseosGenerados(id, dir = DIR_PASEOS) {
   return m.PASEOS;
 }
 
-// → { mano, gen, walks }: lo que espera registerCity(id, raw). walks: primero los escritos a mano y después los generados (los ids de siempre conservan su orden).
-export async function rawOf(id, { paseos } = {}) {
+// v58.54 · Transporte público generado (lo arma scripts/transporte/generar.mjs con OpenStreetMap): src/data/transporte/<id>.js exporta TRANSPORTE.
+// null si la ciudad no tiene archivo o no tiene ninguna estación (así su archivo de ciudad queda igual que siempre). Un archivo roto tira un error.
+const DIR_TRANSPORTE = fileURLToPath(new URL('../src/data/transporte/', import.meta.url));
+export async function transporteGenerado(id, dir = DIR_TRANSPORTE) {
+  const f = join(dir, id + '.js');
+  if (!existsSync(f)) return null;
+  const m = await import(pathToFileURL(f).href), tr = m.TRANSPORTE;
+  if (!tr || !Array.isArray(tr.e) || !Array.isArray(tr.l)) throw new Error(`${f} no exporta TRANSPORTE con sus estaciones y líneas`);
+  return tr.e.length ? tr : null;
+}
+
+// → { mano, gen, walks, tr? }: lo que espera registerCity(id, raw). walks: primero los escritos a mano y después los generados (los ids de siempre conservan su orden).
+// tr (estaciones y líneas) solo está si la ciudad tiene datos de transporte.
+export async function rawOf(id, { paseos, transporte } = {}) {
   const m = MANUALES[id] || { mano: [], walks: [] };
   let gen = [];
   try { gen = (await import(new URL(`../src/data/gen/${id}.js`, import.meta.url))).GEN; }
   catch (e) { if (e && e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }   // una ciudad sin importar todavía no tiene gen/<id>.js
-  return { mano: m.mano, gen, walks: [...m.walks, ...await paseosGenerados(id, paseos)] };
+  const tr = await transporteGenerado(id, transporte);
+  return { mano: m.mano, gen, walks: [...m.walks, ...await paseosGenerados(id, paseos)], ...(tr ? { tr } : {}) };
 }
 
 // Registra todas las ciudades listas y deja a París como ciudad actual (así quedaba la app al importar data/index.js antes de la v58.8).

@@ -118,16 +118,19 @@ const CRUDO = () => { nk = 0; return { v: 1, ciudad: 'juguete', caja: { s: 47.2,
     R({ route: 'light_rail', ref: 'L2', colour: '#0a0' }, [S(60, 3010, 'Central'), S(1000, 1500, 'Épsilon')]),
     R({ route: 'tram', ref: 'T3', colour: '#ff0000;#00ff00' }, [S(3010, 5, 'Beta'), S(4000, 0, '')]),
     R({ route: 'train', ref: 'S1', service: 'commuter', colour: '#00AA55' }, [S(5, 3005, 'Central'), S(0, 6000, 'Afueras')], 7),
+    R({ route: 'train', ref: 'S1', service: 'commuter', network: 'Cercanías' }, [S(0, 6000, 'Afueras'), S(5, 3005, 'Central')], 7),      // la vuelta, que además dice su red: es la misma línea
     R({ route: 'train', ref: 'TGV', service: 'high_speed' }, [S(5, 3005, 'Central'), S(0, 6000, 'Afueras')]),
     R({ route: 'train', ref: 'NJ 40', service: 'night' }, [S(5, 3005, 'Central'), S(0, 6000, 'Afueras')]),
     R({ route: 'train', name: 'Regional sin tipo' }, [S(5, 3005, 'Central'), S(0, 6000, 'Afueras')]),
-    R({ route: 'funicular', name: 'Funicular del cerro' }, [S(6000, 5, 'Base'), S(6000, 1500, 'Medio')]),
+    R({ route: 'funicular', name: 'Funicular del cerro: Base → Medio' }, [S(6000, 5, 'Base'), S(6000, 1500, 'Medio')]),
+    R({ route: 'funicular', name: 'Funicular del cerro: Medio → Base' }, [S(6000, 1500, 'Medio'), S(6000, 5, 'Base')]),                  // sin número: el nombre cambia con el sentido
     R({ route: 'aerialway', name: 'Cable' }, [S(6000, 1500, 'Medio', 'n'), S(6000, 2990, '', 'n')]),
     R({ route: 'ferry', ref: 'F1' }, [S(9000, 10, 'Muelle Norte', 'p'), S(9010, 2000, 'Muelle Sur', 'p')]),
     R({ route: 'ferry', name: 'Vuelta al lago con guía', tourism: 'yes' }, [S(9000, 10, 'Muelle Norte'), S(9000, 5000, 'Paseo en lancha')]),
     R({ route: 'ferry', name: 'Bus acuático', network: 'Turibarco' }, [S(9000, 10, 'Muelle Norte'), S(9500, 5000, 'Muelle sin línea')]),
     R({ route: 'tram', ref: 'T9' }, [S(4000, 0, '')], 12),                                                         // una sola parada dentro de la ciudad
   ] }; };
+const igualLL = (a, b) => Math.abs(a[0] - b[0]) < 1.5e-5 && Math.abs(a[1] - b[1]) < 1.5e-5;
 const AJ = { fuera: [{ medio: 'barco', network: 'Turibarco', motivo: 'barco turístico: se sube y se baja con un pase' }] };
 {
   const { datos: d, control: c } = A.armarTransporte(CRUDO(), AJ);
@@ -140,10 +143,12 @@ const AJ = { fuera: [{ medio: 'barco', network: 'Turibarco', motivo: 'barco tur�
   t(!est.some(x => /Trencito|cargas|Paseo en lancha|sin línea/.test(x)), 'armar: no entran el trencito de un parque, una playa de cargas, un terminal turístico ni un terminal por el que no pasa ninguna línea', est);
   t(d.e.every(e => e[1] !== '' || d.l.some(l => l[3].some(sec => sec.includes(d.e.indexOf(e))))), 'armar: una estación sin nombre entra solo si es parada de una línea');
   t(est.includes('tele:Cima "1" <b>'), 'armar: el nombre queda tal cual está en OpenStreetMap, con sus comillas y signos (la app lo muestra como texto)');
-  const alfa = d.e[est.indexOf('metro:Alfa')], [la, lo] = en(0, 0);
-  t(alfa[2] === +la.toFixed(5) && alfa[3] === +lo.toFixed(5), 'armar: la estación queda donde está su nodo, con 5 decimales (las paradas de la línea no la mueven)', alfa);
+  const alfa = d.e[est.indexOf('metro:Alfa')], [la, lo] = en(0, 0), donde = e => [+(d.o[0] + e[2] / 1e5).toFixed(5), +(d.o[1] + e[3] / 1e5).toFixed(5)];
+  t(Array.isArray(d.o) && d.o.length === 2 && d.e.every(e => Number.isInteger(e[2]) && Number.isInteger(e[3]) && e[2] >= 0 && e[3] >= 0), 'armar: el lugar de cada estación se guarda como enteros (cienmilésimas de grado) desde un origen «o»: pesa menos y no pierde precisión', d.o);
+  t(igualLL(donde(alfa), [+la.toFixed(5), +lo.toFixed(5)]), 'armar: la estación queda donde está su nodo, con 5 decimales (las paradas de la línea no la mueven)', [donde(alfa), la, lo]);
   const lin = d.l.map(l => M[l[0]] + ':' + l[1] + ':' + l[2]);
   t(JSON.stringify(lin) === JSON.stringify(['metro:1:ffcd00', 'metro:L2:00aa00', 'tranvia:T3:', 'tren:S1:00aa55', 'funi:Funicular del cerro:', 'tele:Cable:', 'barco:F1:']), 'armar: las líneas salen por medio y número; el color es rrggbb o vacío («red» y dos colores juntos no valen)', lin);
+  t(d.l[3][3].length === 1 && d.l[4][3].length === 1, 'armar: los dos sentidos de una línea son una sola, aunque uno diga su red y el otro no, o aunque no tenga número y el nombre cambie con el sentido', [d.l[3], d.l[4]]);
   const nombres = sec => sec.map(i => d.e[i][1]).join('>');
   const l1 = d.l[0][3].map(nombres);
   t(JSON.stringify(l1) === JSON.stringify(['Alfa>Gama>Delta', 'Alfa>Gama>Épsilon']), 'armar: la ida, la vuelta y un servicio corto son una secuencia; un ramal suma otra', l1);
@@ -163,7 +168,8 @@ const AJ = { fuera: [{ medio: 'barco', network: 'Turibarco', motivo: 'barco tur�
     'control: cuenta estaciones y líneas por medio, y las paradas de ómnibus', c.medios);
   t(c.sinLinea.tranvia === 1 && !c.sinLinea.metro, 'control: dice cuántas estaciones de cada medio quedaron sin línea', c.sinLinea);
   t(c.bytes === Buffer.byteLength(JSON.stringify(d)) && c.bytes < A.TOPE_BYTES, 'control: el peso es el de los datos tal como se escriben', c.bytes);
-  t(c.etiqueta === 'metro, tranvía, ómnibus o barco' && A.etiquetaDe(d) === c.etiqueta, 'control: trae la etiqueta de la ciudad, la misma que sale de los datos', c.etiqueta);
+  t(JSON.stringify(c.centro) === JSON.stringify({ metro: 3, tranvia: 1, bus: 3, barco: 0 }), 'control: cuenta cuántas estaciones de cada medio (y paradas de ómnibus) están en la mitad central de la ciudad', c.centro);
+  t(c.etiqueta === 'metro u ómnibus' && A.etiquetaDe(c.centro) === c.etiqueta, 'control: la etiqueta nombra solo lo que el viajero tiene en el centro (acá el tranvía y el barco quedan en las afueras)', c.etiqueta);
   // el mismo crudo en otro orden da exactamente lo mismo
   const otro = CRUDO(); otro.est.reverse(); otro.rutas.reverse(); otro.bus.reverse();
   t(JSON.stringify(A.armarTransporte(otro, AJ).datos) === JSON.stringify(d), 'armar: lo crudo en otro orden da exactamente los mismos datos');
@@ -173,15 +179,59 @@ const AJ = { fuera: [{ medio: 'barco', network: 'Turibarco', motivo: 'barco tur�
   const nada = A.armarTransporte({ v: 1, ciudad: 'x', caja: {}, est: [], bus: [], rutas: [] });
   t(nada.datos.e.length === 0 && nada.datos.l.length === 0 && nada.control.etiqueta === '', 'armar: una ciudad sin nada da datos vacíos y ninguna etiqueta', nada.datos);
 }
-// la etiqueta de la ciudad: metro, tranvía, ómnibus y barco regular, los que tenga y en ese orden
+// barcos: los paseos turísticos se reconocen por su nombre, y un terminal sin línea entra solo donde el barco es transporte de la ciudad
 {
-  const D = (lineas, bus, est = []) => ({ v: 1, e: est, l: lineas.map(m => [A.MEDIOS.indexOf(m), '1', '', [[0, 1]]]), bus });
+  const lago = (dx) => { nk = 0; return { v: 1, ciudad: 'lago', caja: { s: 47.2, w: 11.3, n: 47.3, e: 11.5 },
+    est: [
+      E(dx + 0, -1100, { name: 'Uno', amenity: 'ferry_terminal', public_transport: 'station' }), E(dx + 800, -1100, { name: 'Dos', amenity: 'ferry_terminal' }), E(dx + 1600, -1100, { name: 'Tres', amenity: 'ferry_terminal' }),
+      E(dx + 800, -500, { name: 'Público lejos', amenity: 'ferry_terminal', public_transport: 'station' }),       // a 600 m de «Dos»: entra
+      E(dx + 100, -1000, { name: 'Público pegado', amenity: 'ferry_terminal', public_transport: 'station' }),     // a 140 m de «Uno»: es el mismo muelle, no entra
+      E(dx + 800, 300, { name: 'Privado', amenity: 'ferry_terminal' }),                                           // no dice que sea transporte público: no entra
+      E(dx + 800, 900, { name: 'Jenny Wren Canal Cruises', amenity: 'ferry_terminal', public_transport: 'station' }),   // un paseo turístico: no entra
+      E(dx + 800, 1500, { amenity: 'ferry_terminal', public_transport: 'station' }),                             // sin nombre: no entra
+    ],
+    bus: [],
+    rutas: [
+      R({ route: 'ferry', ref: 'F1' }, [S(dx + 0, -1100, 'Uno'), S(dx + 800, -1100, 'Dos'), S(dx + 1600, -1100, 'Tres')]),
+      R({ route: 'ferry', ref: 'Red Tour', name: 'River Tours: Uno => Tres (Red Tour)' }, [S(dx + 0, -1100, 'Uno'), S(dx + 1600, -1100, 'Tres')]),
+      R({ route: 'ferry', name: 'Rundkurs Nord' }, [S(dx + 1600, -1100, 'Tres'), S(dx + 0, -1100, 'Uno')]),
+    ] }; };
+  const centro = A.armarTransporte(lago(0)), nom = r => r.datos.e.map(e => e[1]);
+  t(centro.control.centro.barco >= 3 && JSON.stringify(nom(centro)) === JSON.stringify(['Dos', 'Público lejos', 'Tres', 'Uno']), 'barcos: donde el barco es transporte de la ciudad, entra también el terminal público sin línea que no está pegado a otro (OpenStreetMap no siempre anota las paradas de cada línea)', nom(centro));
+  t(centro.control.descartes.some(x => /Red Tour/.test(x.que) && x.motivo === 'barco turístico') && centro.datos.l.map(l => l[1]).join() === 'F1,Rundkurs Nord', 'barcos: una línea que se llama «tour» o «cruise» es un paseo turístico; «Rundkurs» (la vuelta al lago de línea) no', centro.datos.l.map(l => l[1]));
+  t(centro.control.descartes.some(x => /Jenny Wren/.test(x.que) && x.motivo === 'barco turístico') && centro.control.descartes.some(x => /Privado|Público pegado/.test(x.que) && x.motivo === 'terminal de barco sin línea'), 'barcos: lo que no entra queda anotado con su motivo', centro.control.descartes);
+  const lejos = A.armarTransporte(lago(9000));
+  t(lejos.control.centro.barco === 0 && JSON.stringify(nom(lejos)) === JSON.stringify(['Dos', 'Tres', 'Uno']), 'barcos: si los barcos no están en el centro de la ciudad, un terminal sin línea no entra', nom(lejos));
+}
+// los muelles de una misma parada son una sola estación
+{
+  nk = 0;
+  const r = A.armarTransporte({ v: 1, ciudad: 'muelles', caja: { s: 47.2, w: 11.3, n: 47.3, e: 11.5 },
+    est: [E(0, 0, { name: 'Rialto "A"', amenity: 'ferry_terminal' }), E(60, 0, { name: 'Rialto "B"', amenity: 'ferry_terminal' }), E(900, 0, { name: 'Arsenale', amenity: 'ferry_terminal' })], bus: [],
+    rutas: [R({ route: 'ferry', ref: '1' }, [S(0, 0, 'Rialto "A"'), S(900, 0, 'Arsenale')]), R({ route: 'ferry', ref: '2' }, [S(60, 0, 'Rialto "B"'), S(900, 0, 'Arsenale')])] });
+  t(JSON.stringify(r.datos.e.map(e => e[1])) === JSON.stringify(['Arsenale', 'Rialto']) && r.datos.l.every(l => l[3][0].length === 2), 'barcos: los muelles de una misma parada («Rialto "A"», «Rialto "B"») son una sola estación, sin la letra del muelle', r.datos);
+}
+// la etiqueta de la ciudad: metro, tranvía, ómnibus y barco regular, los que tenga en la mitad central (3 estaciones o paradas, o más) y en ese orden
+// (el barco, además, solo si no son pocos terminales al lado del metro y el tranvía: uno cada cuatro estaciones, o más. En Londres hay barco por el río, pero no es cómo se mueve un viajero)
+{
   const casos = [
-    [D(['metro', 'tranvia'], 500), 'metro, tranvía u ómnibus'], [D(['tranvia'], 300), 'tranvía u ómnibus'], [D(['barco'], 21), 'ómnibus o barco'], [D([], 166), 'ómnibus'],
-    [D(['metro', 'barco'], 0), 'metro o barco'], [D(['metro'], 2), 'metro'], [D([], 2), ''], [D(['tren', 'funi', 'tele'], 0), ''], [D(['tren', 'funi'], 40), 'ómnibus'],
-    [D([], 0, [[1, 'a', 0, 0], [1, 'b', 0, 0], [1, 'c', 0, 0]]), 'tranvía'], [D([], 0, [[0, 'a', 0, 0], [0, 'b', 0, 0]]), ''],
+    [{ metro: 201, tranvia: 22, bus: 2016, barco: 0 }, 'metro, tranvía u ómnibus'], [{ metro: 0, tranvia: 44, bus: 284, barco: 0 }, 'tranvía u ómnibus'], [{ metro: 0, tranvia: 0, bus: 6, barco: 4 }, 'ómnibus o barco'],
+    [{ metro: 0, tranvia: 0, bus: 61, barco: 0 }, 'ómnibus'], [{ metro: 88, tranvia: 0, bus: 2157, barco: 14 }, 'metro u ómnibus'], [{ metro: 6, tranvia: 6, bus: 9, barco: 3 }, 'metro, tranvía, ómnibus o barco'], [{ metro: 7, tranvia: 6, bus: 9, barco: 3 }, 'metro, tranvía u ómnibus'], [{ metro: 5, tranvia: 0, bus: 0, barco: 3 }, 'metro o barco'],
+    [{ metro: 3, tranvia: 2, bus: 2, barco: 2 }, 'metro'], [{ metro: 2, tranvia: 2, bus: 2, barco: 2 }, ''], [{ metro: 9, tranvia: 9, bus: 9, barco: 9 }, 'metro, tranvía, ómnibus o barco'], [{}, ''],
   ];
-  for (const [d, esperado] of casos) t(A.etiquetaDe(d) === esperado, `etiqueta: «${esperado || '(ninguna)'}»`, A.etiquetaDe(d));
+  for (const [n, esperado] of casos) t(A.etiquetaDe(n) === esperado, `etiqueta: «${esperado || '(ninguna)'}»`, A.etiquetaDe(n));
+}
+// qué recorridos son la misma línea, y cómo se la nombra
+{
+  const k = A.claveLinea, n = A.nombreLinea;
+  t(k('tren', { ref: 'U PSB-BRA' }) === k('tren', { ref: 'U BRA-PSB', network: 'CP' }), 'línea: el número que cambia con el sentido («U PSB-BRA» y «U BRA-PSB») es la misma línea, diga o no su red');
+  t(k('tren', { ref: 'SN3.1' }) !== k('tren', { ref: 'SN3.10' }) && k('metro', { ref: '1' }) !== k('tranvia', { ref: '1' }) && k('metro', { ref: '1' }) !== k('metro', { ref: '11' }), 'línea: números distintos, o el mismo número en otro medio, son líneas distintas');
+  t(k('funi', { name: 'Funicular dos Guindais: Batalha → Ribeira' }) === k('funi', { name: 'Funicular dos Guindais: Ribeira → Batalha' }) && k('tren', { name: 'SWR: Shepperton => Waterloo' }) === k('tren', { name: 'SWR: Waterloo => Shepperton' }),
+    'línea: sin número, el nombre que cambia con el sentido es la misma línea');
+  t(k('tren', { name: 'Guildford - Waterloo via Cobham' }) !== k('tren', { name: 'Guildford - Waterloo via Epsom' }), 'línea: sin número, dos nombres con palabras distintas son líneas distintas');
+  t(n({ ref: 'T3a', name: 'Tram T3a : Pont du Garigliano → Porte de Vincennes' }) === 'T3a' && n({ name: 'Funicular dos Guindais: Batalha → Ribeira' }) === 'Funicular dos Guindais' && n({ name: 'Chessington South - Waterloo' }) === 'Chessington South - Waterloo',
+    'línea: se la nombra por su número; si no tiene, por lo que su nombre dice antes de los dos puntos');
+  t(n({ name: 'x'.repeat(80) }).length === 48 && n({}) === '?', 'línea: un nombre larguísimo se corta en 48 letras, y sin nombre ni número queda «?»');
 }
 
 // =============== generar.mjs: escribe los archivos de cada ciudad ===============
@@ -202,9 +252,10 @@ if (G.__falta) done();
   const txt = readFileSync(join(out, 'juguete.js'), 'utf8');
   t(/OpenStreetMap/.test(txt.split('\n')[0]) && /ODbL/.test(txt.split('\n')[0]) && /2026-12-26/.test(txt.split('\n')[0]), 'generar: la primera línea nombra la fuente, su licencia y la fecha de la bajada', txt.split('\n')[0]);
   const md = readFileSync(join(ctl, 'juguete.md'), 'utf8');
-  t(/tren nocturno/.test(md) && /barco turístico: se sube y se baja con un pase/.test(md) && /metro, tranvía, ómnibus o barco/.test(md) && /Metro[^\n]*5 estaciones[^\n]*2 líneas/i.test(md), 'generar: el control de la ciudad lista cantidades, descartes con su motivo y la etiqueta', md.slice(0, 400));
+  t(/tren nocturno/.test(md) && /barco turístico: se sube y se baja con un pase/.test(md) && /«metro u ómnibus»/.test(md) && /Metro[^\n]*5 estaciones[^\n]*2 líneas[^\n]*3 en el centro/i.test(md), 'generar: el control de la ciudad lista cantidades, descartes con su motivo y la etiqueta', md.slice(0, 400));
   const e = await import(pathToFileURL(eti).href);
-  t(JSON.stringify(e.ETIQUETAS_TRANSPORTE) === JSON.stringify({ juguete: 'metro, tranvía, ómnibus o barco' }), 'generar: el archivo de etiquetas tiene una por ciudad con transporte, y nada para la que no tiene', e.ETIQUETAS_TRANSPORTE);
+  t(m.ETIQUETA === 'metro u ómnibus' && (await import(pathToFileURL(join(out, 'vacia.js')).href)).ETIQUETA === '', 'generar: el archivo de la ciudad exporta también su ETIQUETA (vacía si no hay nada que nombrar)', m.ETIQUETA);
+  t(JSON.stringify(e.ETIQUETAS_TRANSPORTE) === JSON.stringify({ juguete: 'metro u ómnibus' }), 'generar: el archivo de etiquetas tiene una por ciudad con transporte, y nada para la que no tiene', e.ETIQUETAS_TRANSPORTE);
   const antes = readFileSync(join(out, 'juguete.js'), 'utf8');
   await G.generar({ raw, out, controles: ctl, etiquetas: eti, ajustes: { juguete: AJ } });
   t(readFileSync(join(out, 'juguete.js'), 'utf8') === antes, 'generar: correrlo de nuevo no cambia ni un byte');
@@ -215,6 +266,113 @@ if (G.__falta) done();
   const r3 = await G.generar({ raw, out: join(T, 'out3'), controles: join(T, 'ctl3'), etiquetas: join(T, 'eti3.js'), ajustes: {}, ids: ['vacia', 'noexiste'] });
   t(JSON.stringify(r3.escritas) === '["vacia"]' && JSON.stringify(r3.faltan) === '["noexiste"]', 'generar: nombrando ciudades, arma solo esas y avisa de la que no tiene archivo crudo', r3);
   rmSync(T, { recursive: true, force: true });
+}
+
+// =============== El estado guardado: ver u ocultar las estaciones, y cada medio (S.tr) ===============
+{
+  const ST = await import('../../src/lib/state.js');
+  const TODO = { on: true, metro: true, tranvia: true, tren: true, cable: true, barco: true }, igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const leer = guardado => ST.tripState(ST.importTrip(guardado));
+  t(igual(ST.freshState().tr, TODO), 'estado: en un viaje nuevo las estaciones arrancan a la vista, con todos los medios', ST.freshState().tr);
+  t(igual(leer({ onboarded: true }).tr, TODO), 'estado: un viaje guardado antes de esta versión (sin el dato) queda con todo a la vista', leer({ onboarded: true }).tr);
+  t(igual(leer({ tr: { on: false, tren: false } }).tr, { ...TODO, on: false, tren: false }), 'estado: lo que el viajero apagó sigue apagado, y lo que faltaba queda prendido', leer({ tr: { on: false, tren: false } }).tr);
+  t(igual(leer({ tr: 'x' }).tr, TODO) && igual(leer({ tr: null }).tr, TODO) && igual(leer({ tr: [false] }).tr, TODO), 'estado: un dato roto no rompe: queda todo a la vista');
+  t(igual(leer({ tr: { on: 0, metro: 'no', otro: false } }).tr, TODO), 'estado: solo vale un «false» de verdad, y no se guarda una clave desconocida', leer({ tr: { on: 0, metro: 'no', otro: false } }).tr);
+}
+
+// =============== Los datos llegan a la app: el archivo de la ciudad, el registro y lo que dibuja el mapa ===============
+{
+  const { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os'); const { join } = await import('node:path');
+  const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const F = await import('../../scripts/ciudades-fuente.mjs'), B = await import('../../scripts/ciudades-build.mjs');
+  const T = mkdtempSync(join(tmpdir(), 'trb-')), dirT = join(T, 'tr'); mkdirSync(dirT);
+  const TR = { v: 1, o: [47, 11], e: [[0, 'Alfa', 10000, 10000], [1, 'Beta', 20000, 20000], [2, 'Central', 30000, 30000], [3, 'Base', 40000, 40000], [4, 'Cima "1" <b>', 50000, 50000], [5, 'Muelle', 60000, 60000], [0, 'Gama', 70000, 70000], [0, 'Delta', 80000, 80001]],
+    l: [[0, '1', 'ffcd00', [[0, 6]]], [0, '2', '', [[6, 7]]], [1, 'T3', '00aa00', [[1, 1]]], [0, 'X', 'javascript:alert(1)', [[7, 6]]]], bus: 12 };
+  writeFileSync(join(dirT, 'conest.js'), 'export const TRANSPORTE = ' + JSON.stringify(TR) + ';\n');
+  writeFileSync(join(dirT, 'sinest.js'), 'export const TRANSPORTE = ' + JSON.stringify({ v: 1, o: [0, 0], e: [], l: [], bus: 40 }) + ';\n');
+  writeFileSync(join(dirT, 'rota.js'), 'export const OTRA = 1;\n');
+  t(typeof F.transporteGenerado === 'function' && igual(await F.transporteGenerado('conest', dirT), TR), 'fuente: una ciudad con estaciones generadas trae sus datos de transporte');
+  t(typeof F.transporteGenerado === 'function' && await F.transporteGenerado('sinest', dirT) === null && await F.transporteGenerado('noexiste', dirT) === null, 'fuente: una ciudad sin estaciones, o sin archivo, no tiene datos de transporte');
+  let err = null; try { await F.transporteGenerado('rota', dirT); } catch (e) { err = String(e.message); }
+  t(/TRANSPORTE/.test(err || ''), 'fuente: un archivo que no exporta TRANSPORTE tira un error (no se pierde en silencio)', err);
+  t(!('tr' in await F.rawOf('roma')), 'fuente: una ciudad sin datos de transporte (Roma) no trae la clave «tr»');
+  // el archivo que baja el teléfono
+  const base = { mano: [{ id: 'x', name: 'X' }], gen: [], walks: [] };
+  const out = join(T, 'ciudades'), r = await B.buildCityFiles(out, { fuente: async id => ({ ...base, ...(id === 'con' ? { tr: TR } : {}) }), ids: ['con', 'sin'] });
+  const cuerpo = id => readFileSync(join(out, r.manifest[id]), 'utf8');
+  t(cuerpo('sin') === `(self.__BC=self.__BC||{})["sin"]=${JSON.stringify(base)};\n`, 'archivo de una ciudad sin transporte: es, byte por byte, el de siempre (no cambia su nombre ni se vuelve a bajar)', cuerpo('sin').slice(0, 120));
+  const m = /\]=(.*);\n$/s.exec(cuerpo('con'));
+  t(!!m && igual(JSON.parse(m[1]).tr, TR) && igual(JSON.parse(m[1]).mano, base.mano), 'archivo de una ciudad con transporte: lleva sus estaciones y líneas en «tr»');
+  // el registro de la app
+  const D = await import('../../src/data/index.js');
+  D.registerCity('zz-con', { ...base, tr: TR }); D.registerCity('zz-sin', base); D.registerCity('zz-rota', { ...base, tr: 'x' }); D.registerCity('zz-rota2', { ...base, tr: { e: 'x', l: [] } }); D.registerCity('zz-vacia', { ...base, tr: { v: 1, o: [0, 0], e: [], l: [] } }); D.registerCity('zz-sino', { ...base, tr: { v: 1, e: [[0, 'A', 1, 1]], l: [] } });
+  t(typeof D.cityTransport === 'function' && igual(D.cityTransport('zz-con'), TR), 'registro: la ciudad cargada con «tr» da sus datos de transporte');
+  t(typeof D.cityTransport === 'function' && ['zz-sin', 'zz-rota', 'zz-rota2', 'zz-vacia', 'zz-sino', 'zz-nunca'].every(id => D.cityTransport(id) === null),
+    'registro: sin «tr» (ciudad sin datos o archivo viejo en el teléfono), con «tr» roto o vacío, o sin cargar: no hay transporte y nada se rompe');
+  // lo que usa el mapa
+  const ES = await imp('../../src/lib/estaciones.js');
+  t(!ES.__falta, 'existe src/lib/estaciones.js', ES.__falta);
+  if (ES.__falta) done();
+  const ST = await import('../../src/lib/state.js'), TODO = ST.freshState().tr;
+  t(igual(ES.MEDIOS_TR, A.MEDIOS), 'estaciones: la app y el generador nombran los medios igual y en el mismo orden', ES.MEDIOS_TR);
+  t(igual(['on', ...ES.GRUPOS_TR.map(g => g.k)], Object.keys(TODO)) && ES.GRUPOS_TR.every(g => g.label && /^#[0-9a-f]{6}$/.test(g.color)), 'estaciones: hay un grupo de filtro por cada dato guardado (metro, tranvía, tren, funicular y teleférico, barco), con nombre y color', ES.GRUPOS_TR);
+  t(igual(ES.gruposDe(TR), ['metro', 'tranvia', 'tren', 'cable', 'barco']) && igual(ES.gruposDe({ v: 1, o: [0, 0], e: [[1, 'B', 1, 1], [4, 'C', 1, 1]], l: [] }), ['tranvia', 'cable']) && igual(ES.gruposDe(null), []),
+    'estaciones: los filtros de una ciudad son solo los de los medios que tiene');
+  const g = ES.estacionesGeo(TR, TODO), de = n => g.features.find(f => f.properties.n === n);
+  t(g.type === 'FeatureCollection' && g.features.length === 8 && g.features.every(f => f.type === 'Feature' && f.geometry.type === 'Point'), 'estaciones: con todo prendido, un punto por estación', g.features.length);
+  t(igual(de('Alfa').geometry.coordinates, [11.1, 47.1]) && igual(de('Delta').geometry.coordinates, [11.80001, 47.8]) && de('Alfa').properties.m === 'metro' && de('Alfa').properties.g === 'metro' && de('Alfa').properties.i === 0, 'estaciones: cada punto lleva longitud y latitud, su medio, su grupo y su número', de('Alfa'));
+  t(de('Cima "1" <b>').properties.m === 'tele' && de('Cima "1" <b>').properties.g === 'cable' && de('Base').properties.m === 'funi' && de('Base').properties.g === 'cable', 'estaciones: funicular y teleférico tienen cada uno su dibujo y comparten el filtro');
+  t(de('Gama').properties.p < de('Alfa').properties.p && de('Alfa').properties.p < de('Central').properties.p && de('Central').properties.p < de('Beta').properties.p,
+    'estaciones: si no entran todas, primero el metro (y la estación con más líneas), después el tren y al final el tranvía', g.features.map(f => [f.properties.n, f.properties.p]));
+  t(ES.estacionesGeo(TR, { ...TODO, on: false }).features.length === 0 && ES.estacionesGeo(null, TODO).features.length === 0, 'estaciones: apagadas, o en una ciudad sin datos, no hay ningún punto');
+  for (const gr of ES.GRUPOS_TR) {
+    const f = ES.estacionesGeo(TR, { ...TODO, [gr.k]: false }).features;
+    t(f.length > 0 && f.length < 8 && f.every(x => x.properties.g !== gr.k) && f.length === g.features.filter(x => x.properties.g !== gr.k).length, `estaciones: apagar «${gr.label}» saca solo las suyas`, f.length);
+  }
+  t(igual(ES.lineasDe(TR, 6), [{ medio: 'metro', ref: '1', color: '#ffcd00' }, { medio: 'metro', ref: '2', color: '' }, { medio: 'metro', ref: 'X', color: '' }]),
+    'estaciones: las líneas de una estación, con su color validado (lo que no es rrggbb queda vacío aunque el archivo lo traiga)', ES.lineasDe(TR, 6));
+  t(igual(ES.lineasDe(TR, 3), []) && igual(ES.lineasDe(TR, 99), []) && igual(ES.lineasDe(null, 0), []), 'estaciones: una estación sin líneas, un número que no existe o una ciudad sin datos dan una lista vacía');
+  const rota = ES.estacionesGeo({ v: 1, o: [47, 11], e: [[0, 'A', 'x', 1], [9, 'B', 1, 1], null, [0, 'C', 1, 2]], l: [[0, '1', '', 'x'], null] }, TODO);
+  t(rota.features.length === 1 && rota.features[0].properties.n === 'C', 'estaciones: un renglón roto (sin lugar, con un medio desconocido) se saltea sin romper el resto', rota.features);
+  t(ES.estacionesGeo({ v: 1, e: [[0, 'C', 1, 2]], l: [] }, TODO).features.length === 0 && ES.estacionesGeo({ v: 1, o: ['x', 1], e: [[0, 'C', 1, 2]], l: [] }, TODO).features.length === 0, 'estaciones: sin un origen válido no se dibuja nada (antes que dibujar en cualquier lado)');
+  rmSync(T, { recursive: true, force: true });
+}
+
+// el dibujo del tramo en transporte y las líneas repetidas de una estación
+{
+  const ES = await import('../../src/lib/estaciones.js');
+  const ico = ES.iconoDeTramo;
+  t(ico('vaporetto') === 'ship' && ico('barco') === 'ship' && ico('ómnibus o barco') === 'bus' && ico('ómnibus') === 'bus' && ico('metro, tranvía u ómnibus') === 'tram-front' && ico('tranvía u ómnibus') === 'tram-front' && ico('transporte público') === 'tram-front' && ico(undefined) === 'tram-front',
+    'tramo: el dibujo es un barco si se va en vaporetto o en barco, un ómnibus si el ómnibus es lo primero que tiene la ciudad, y el de siempre en las demás');
+  const rep = { v: 1, o: [47, 11], e: [[2, 'Central', 1, 1], [2, 'Norte', 9, 9]], l: [[2, 'SWR', '', [[0, 1]]], [2, 'SWR', '112233', [[1, 0]]], [2, 'S1', '', [[0, 1]]]] };
+  t(JSON.stringify(ES.lineasDe(rep, 0)) === JSON.stringify([{ medio: 'tren', ref: 'SWR', color: '#112233' }, { medio: 'tren', ref: 'S1', color: '' }]), 'estaciones: dos líneas que se llaman igual en la misma estación se muestran una sola vez (con el color de la que lo tenga)', ES.lineasDe(rep, 0));
+}
+
+// =============== La etiqueta del transporte de cada ciudad (y el armado, que no cambia) ===============
+{
+  await import('../support/cargar-todo.mjs');
+  const { getCity } = await import('../../src/data/cities.js');
+  const et = id => (getCity(id).transit || {}).label;
+  t(et('paris') === 'metro, tranvía u ómnibus', 'etiqueta de París: «metro, tranvía u ómnibus»', et('paris'));
+  t(et('innsbruck') === 'tranvía u ómnibus', 'etiqueta de Innsbruck: «tranvía u ómnibus»', et('innsbruck'));
+  t(et('hallstatt') === 'ómnibus o barco', 'etiqueta de Hallstatt: «ómnibus o barco»', et('hallstatt'));
+  const v = getCity('venecia').transit, l = getCity('lisboa');
+  t(v.label === 'vaporetto' && v.base === 12 && v.speed === 13 && v.water === true, 'Venecia conserva lo escrito a mano: «vaporetto» y sus tiempos', v);
+  t(l.transit.label === 'metro, tranvía u ómnibus' && l.walkFactor === 1.25, 'Lisboa conserva lo escrito a mano', l.transit);
+  t(et('roma') === undefined, 'una ciudad sin datos de transporte (Roma) no tiene etiqueta: la app dice «transporte público»', et('roma'));
+  // el armado: mismos tramos, minutos y kilómetros con la etiqueta nueva que sin ella; solo cambia el texto
+  const D = await import('../../src/data/index.js'), { simulate } = await import('../../src/lib/optimizer.js');
+  D.setCityData('paris');
+  const ids = ['pantheon', 'notredame', 'saintechapelle', 'louvre', 'orsay', 'orangerie', 'sacrecoeur'].filter(id => D.BY_ID[id]);
+  const ctx = { fixed: {}, outside: {}, after: {}, wd: 3, month: 5, hotel: { lat: 48.8656, lng: 2.3212 }, city: 'paris', profile: { fitness: 2, priority: 'comodidad' }, prefs: {} };
+  const tramos = sim => sim.steps.map(s => s.leg && [s.leg.mode, s.leg.min, s.leg.km]), textos = sim => [...new Set(sim.steps.filter(s => s.leg && s.leg.mode === 'transit').map(s => s.leg.label))];
+  const con = simulate(ids, ctx), paris = getCity('paris'), guardada = paris.transit;
+  paris.transit = undefined;
+  const sin = simulate(ids, ctx);
+  paris.transit = guardada;
+  t(ids.length >= 6 && textos(con).length === 1 && textos(con)[0] === 'metro, tranvía u ómnibus' && textos(sin)[0] === 'transporte público', 'armado: los tramos en transporte de París dicen «metro, tranvía u ómnibus» (antes, «transporte público»)', [textos(con), textos(sin)]);
+  t(JSON.stringify(tramos(con)) === JSON.stringify(tramos(sin)) && con.end === sin.end && con.walkKm === sin.walkKm, 'armado: con la etiqueta nueva, cada tramo va en el mismo medio y dura y mide lo mismo; el día termina a la misma hora', [con.end, sin.end]);
 }
 
 done();

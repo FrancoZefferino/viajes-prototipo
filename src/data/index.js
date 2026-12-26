@@ -46,17 +46,22 @@ export const ITEMS = [];
 export const BY_ID = {};
 export let CITY_ID = null;
 const CITY_ITEMS = {};
+const CITY_TR = {};   // v58.54: estaciones y líneas de transporte público de cada ciudad cargada (solo las que tienen datos)
 export const isLoaded = id => !!CITY_ITEMS[id];
 export const loadedIds = () => Object.keys(CITY_ITEMS);
-// raw = { mano: lugares escritos a mano, gen: filas que bajó el importador, walks: caminatas }. Dentro de cada categoría, primero van los escritos a mano
+// raw = { mano: lugares escritos a mano, gen: filas que bajó el importador, walks: caminatas, tr?: transporte público (v58.54) }. Dentro de cada categoría, primero van los escritos a mano
 // (los de mayor importancia, a ojo) y después los importados, del más al menos famoso. true = se registró; false = ya estaba cargada.
 export function registerCity(id, raw) {
   if (CITY_ITEMS[id]) return false;
   const places = [...(raw.mano || []), ...genPlaces(raw.gen || [])];
   CITY_ITEMS[id] = [...places, ...(raw.walks || []).map(asItem)].map(it => ({ ...it, city: id }));
   for (const it of CITY_ITEMS[id]) BY_ID[it.id] = it;
+  const tr = raw.tr;   // un archivo de ciudad viejo (guardado en el teléfono) o una ciudad sin datos no lo traen: la ciudad queda como siempre
+  if (tr && typeof tr === 'object' && Array.isArray(tr.o) && Array.isArray(tr.e) && Array.isArray(tr.l) && tr.e.length) CITY_TR[id] = tr;
   return true;
 }
+// v58.54 · Transporte público de una ciudad cargada: { e: estaciones, l: líneas } (ver src/lib/estaciones.js), o null si no tiene datos.
+export const cityTransport = id => CITY_TR[id] || null;
 export const cityItems = id => CITY_ITEMS[id] || [];
 // Una ciudad que no está cargada cae en París si está cargada (como antes con un id desconocido); si no hay ninguna, no hay ciudad actual.
 export function setCityData(id) {

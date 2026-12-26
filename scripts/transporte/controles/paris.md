@@ -1,0 +1,138 @@
+# Transporte público · paris
+
+Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/generar.mjs`: no editar a mano.
+
+- Etiqueta de los tramos: «metro, tranvía u ómnibus»
+- Peso: 22965 bytes (tope 30000)
+- Paradas de ómnibus: 7915 · 2017 en el centro (no van a la app todavía)
+
+- Metro: 318 estaciones · 16 líneas · 0 estaciones sin línea · 201 en el centro
+- Tranvía: 158 estaciones · 11 líneas · 3 estaciones sin línea · 22 en el centro
+- Tren: 94 estaciones · 5 líneas · 23 estaciones sin línea
+- Funicular: 2 estaciones · 1 líneas · 0 estaciones sin línea
+- Barco: 4 estaciones · 2 líneas · 0 estaciones sin línea · 0 en el centro
+
+## Líneas
+
+- Metro 1 (#ffbe00): 25 estaciones en 1 recorrido · de Château de Vincennes a La Défense - Grande Arche
+- Metro 2 (#0055c8): 25 estaciones en 1 recorrido · de Nation a Porte Dauphine
+- Metro 3 (#6e6e00): 25 estaciones en 1 recorrido · de Pont de Levallois - Bécon a Gallieni
+- Metro 3bis (#82c8e6): 4 estaciones en 1 recorrido · de Porte des Lilas a Gambetta
+- Metro 4 (#a0006e): 29 estaciones en 1 recorrido · de Porte de Clignancourt a Bagneux-Lucie Aubrac
+- Metro 5 (#ff7f32): 22 estaciones en 1 recorrido · de Bobigny - Pablo Picasso a Place d'Italie
+- Metro 6 (#82dc73): 28 estaciones en 1 recorrido · de Charles de Gaulle — Étoile a Nation
+- Metro 7 (#ff82b4): 38 estaciones en 2 recorridos · de La Courneuve - 8 mai 1945 a Mairie d'Ivry
+- Metro 7bis (#82dc73): 8 estaciones en 2 recorridos · de Louis Blanc a Pré Saint-Gervais
+- Metro 8 (#d282be): 37 estaciones en 1 recorrido · de Créteil-Préfecture a Balard
+- Metro 9 (#b6bd00): 37 estaciones en 1 recorrido · de Pont de Sèvres a Mairie de Montreuil
+- Metro 10 (#dc9600): 23 estaciones en 2 recorridos · de Gare d'Austerlitz a Boulogne - Pont de Saint-Cloud
+- Metro 11 (#6e491e): 19 estaciones en 1 recorrido · de Châtelet a Rosny - Bois-Perrier
+- Metro 12 (#00643c): 31 estaciones en 1 recorrido · de Mairie d'Aubervilliers a Mairie d'Issy
+- Metro 13 (#82c8e6): 31 estaciones en 2 recorridos · de Basilique de Saint-Denis a Châtillon-Montrouge
+- Metro 14 (#640082): 18 estaciones en 1 recorrido · de Saint-Denis - Pleyel a L'Haÿ-les-Roses
+- Tranvía T1 (#216eb4): 35 estaciones en 1 recorrido · de Asnières-Quatre Routes a Gare de Noisy-le-Sec
+- Tranvía T2 (#bb4a9b): 23 estaciones en 1 recorrido · de Parc Pierre Lagravère a Porte de Versailles
+- Tranvía T3a (#f68c59): 25 estaciones en 1 recorrido · de Pont du Garigliano a Porte de Vincennes
+- Tranvía T3b (#009641): 33 estaciones en 1 recorrido · de Porte Dauphine a Porte de Vincennes
+- Tranvía T5 (#b156a1): 2 estaciones en 1 recorrido · de Marché de Saint-Denis a Baudelaire
+- Tranvía T6 (#e85426): 13 estaciones en 1 recorrido · de Châtillon-Montrouge a Vélizy 2
+- Tranvía T7 (#b98b59): 4 estaciones en 1 recorrido · de Moulin Vert a Villejuif-Louis Aragon
+- Tranvía T8 (#9f9825): 4 estaciones en 1 recorrido · de Saint-Denis - Porte de Paris a Paul Éluard
+- Tranvía T9 (#5291ce): 12 estaciones en 1 recorrido · de Trois Communes a Porte de Choisy
+- Tranvía T10 (#827a04): 6 estaciones en 1 recorrido · de Malabry a Jardin Parisien
+- Tranvía T11 (#e65e37): 2 estaciones en 1 recorrido · de Le Bourget a Dugny - La Courneuve
+- Tren A (#e3051c): 12 estaciones en 1 recorrido · de Saint-Maur Créteil a Nanterre-Préfecture
+- Tren B (#5291ce): 22 estaciones en 3 recorridos · de Le Blanc-Mesnil a Robinson
+- Tren C (#ffcd2c): 25 estaciones en 3 recorridos · de Gennevilliers a Champ de Mars - Tour Eiffel
+- Tren E (#c04191): 10 estaciones en 2 recorridos · de Nanterre La Folie a Bondy
+- Tren L (#7577c0): 7 estaciones en 1 recorrido · de La Garenne-Colombes a Paris-Saint-Lazare
+- Funicular Funiculaire (#622282): 2 estaciones en 1 recorrido · de Funiculaire Montmartre - Station inférieure a Funiculaire Montmartre Station Haute
+- Barco Marne Bois Bateau-Bus – Desserte semaine, itinér: 3 estaciones en 1 recorrido · de Nogent-sur-Marne a Joinville RER
+- Barco Marne Bois Bateau-Bus – Desserte week-end/jour f: 3 estaciones en 1 recorrido · de Nogent-sur-Marne a Joinville - Port et Plage
+
+## Lo que no entró
+
+- **barco turístico** (3):
+  - estación Bateaux-Mouches
+  - estación Louvre
+  - estación Tour-Eiffel
+- **barco turístico: se sube y se baja con un pase, no es una línea de transporte** (3):
+  - estación Saint-Germain-des-Prés
+  - ferry Batobus : Tour de Paris
+  - ferry Batobus · Batobus : Tour de Paris via Beaugrenelle
+- **sin paradas en la ciudad** (3):
+  - tram T11 · Tram T11 Express : Épinay-sur-Seine → Le Bourget
+  - tram T4 · Tram T4 : Aulnay-sous-Bois → Bondy
+  - tram T4 · Tram T4 : Bondy → Aulnay-sous-Bois
+- **terminal de barco sin línea** (14):
+  - estación (sin nombre)
+  - estación Bateaux parisiens
+  - estación Beaugrenelle
+  - estación Bibliothèque F. Mitterrand
+  - estación Corentin Cariou
+  - estación Embarcadère du Chalet des Îles
+  - estación Hôtel-de-Ville
+  - estación Invalides
+  - estación Jardin des Plantes
+  - estación Le Millénaire
+  - estación Musée d'Orsay
+  - estación Notre-Dame
+  - estación Paris-Canal
+  - estación Place de la Concorde
+- **tren de larga distancia o regional** (281):
+  - train 251A · TGV InOui 251A : Lille Flandres → Paris Gare du Nord
+  - train 251A · TGV InOui 251A : Paris Gare du Nord → Lille-Flandres
+  - train 261B · TGV InOui 261B : Paris Gare du Nord → Lille Flandres → Tourcoing
+  - train 261B · TGV InOui 261B : Tourcoing → Lille Flandres → Paris Gare du Nord
+  - train 333A · Ouigo 333A : Paris Est → Metz → Strasbourg
+  - train 333A · Ouigo 333A : Paris Est → Strasbourg
+  - train 333A · Ouigo 333A : Strasbourg → Metz → Paris Est
+  - train 361A · Ouigo Train Classique 361A : Bruxelles-Midi → Mons → Aulnoye-Aymeries → Saint-Quentin → Creil → P
+  - train 361A · Ouigo Train Classique 361A : Paris Gare du Nord → Creil → Saint-Quentin → Aulnoye-Aymeries → Mons
+  - train 4071 · Ouigo TC 4071 : Paris Austerlitz → Les Aubrais → Nantes
+  - train 4076 · Ouigo TC 4076 : Nantes → Les Aubrais → Paris Austerlitz
+  - train 4080 · Ouigo TC 4080 : Nantes → Le Mans → Paris Austerlitz
+  - train 4080 · Ouigo TC 4080 : Nantes → Les Aubrais → Paris Austerlitz
+  - train 4082 · Ouigo TC 4082 : Nantes → Le Mans → Paris Austerlitz
+  - train 4082 · Ouigo TC 4082 : Nantes → Les Aubrais → Paris Austerlitz
+  - train 4085 · Ouigo TC 4085 : Paris Austerlitz → Les Aubrais → Nantes
+  - train 4087 · Ouigo TC 4071 : Paris Austerlitz → Le Mans → Nantes
+  - train 4087 · Ouigo TC 4087 : Paris Austerlitz → Le Mans → Nantes
+  - train 4087 · Ouigo TC 4087 : Paris Austerlitz → Les Aubrais → Nantes
+  - train 4091 · Ouigo TC 4091 : Paris Austerlitz → Rennes
+  - train 4092 · Ouigo TC 4092 : Rennes → Paris Austerlitz ×2
+  - train 4093 · Ouigo TC 4093 : Paris Austerlitz → Rennes
+  - train 4094 · Ouigo TC 4094 : Rennes → Paris Austerlitz ×2
+  - train 4096 · Ouigo TC 4096 : Rennes → Paris Austerlitz ×2
+  - train 4097 · Ouigo TC 4097 : Paris Austerlitz → Rennes ×2
+  - … y 246 más
+- **tren nocturno** (2):
+  - train 3731 · Intercités 3731 : Paris-Austerlitz → Cahors → Portbou
+  - train 3731 · Intercités 3731 : Paris-Austerlitz → Toulouse-Matabiau → Portbou
+- **tren sin tipo de servicio** (74):
+  - train 261A · TGV InOui 261A : Paris Gare du Nord → Douai → Valenciennes
+  - train 261A · TGV InOui 261A : Valenciennes → Douai → Paris Gare du Nord
+  - train 261B · TGV InOui 261B : Dunkerque → Lille Europe → Paris Gare du Nord
+  - train 261B · TGV InOui 261B : Paris Gare du Nord → Lille Europe → Dunkerque
+  - train 261C · TGV InOui 261C : Dunkerque → Paris Gare du Nord
+  - train 261C · TGV InOui 261C : Paris Gare du Nord → Dunkerque
+  - train 261E · TGV InOui 261E : Paris Gare du Nord → Lille Europe → Calais - Fréthun → Boulogne-Ville → Rang-du-
+  - train 261E · TGV InOui 261E : Rang-du-Fliers - Verton - Berck → Boulogne-Ville → Lille Europe → Paris Gare du 
+  - train 3730 · Intercités 3730 : Cerbère → Cahors → Paris-Austerlitz
+  - train 3730 · Intercités 3730 : Cerbère → Toulouse-Matabiau → Paris-Austerlitz
+  - train 3731 · Intercités 3731 : Paris-Austerlitz → Cahors → Toulouse-Matabiau
+  - train 3731 · Intercités 3731 : Paris-Austerlitz → Toulouse-Matabiau
+  - train 6033 · TGV InOui 6033 : Paris-Gare de Lyon → Perpignan
+  - train 6035 · TGV InOui 6035 : Paris-Gare de Lyon → Perpignan
+  - train 6036 · TGV InOui 6036 : Perpignan → Paris-Gare de Lyon
+  - train 611A · TGV InOui 611A : Besançon Viotte → Besançon Franche-Comté TGV → Dijon-Ville → Paris Gare de Lyon
+  - train 611A · TGV InOui 611A : Besançon Viotte → Dole → Dijon-Ville → Paris-Gare de Lyon
+  - train 611A · TGV InOui 611A : Paris Gare de Lyon → Dijon-Ville → Besançon Franche-Comté TGV → Besançon-Viotte
+  - train 611A · TGV InOui 611A : Paris Gare de Lyon → Dijon-Ville → Dole → Besançon Viotte
+  - train 611B · TGV InOui 611B : Mulhouse-Ville → Dijon-Ville → Paris Gare de Lyon
+  - train 611B · TGV InOui 611B : Paris Gare de Lyon → Dijon-Ville → Mulhouse-Ville
+  - train 6202 · TGV InOui 6202 : Perpignan → Paris-Gare de Lyon
+  - train 6204 · TGV InOui 6204 : Perpignan → Paris-Gare de Lyon
+  - train 6206 · TGV InOui 6206 : Perpignan → Paris-Gare de Lyon
+  - train 6221 · TGV InOui 6221 : Paris-Gare de Lyon → Perpignan
+  - … y 49 más
