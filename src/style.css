@@ -1710,6 +1710,23 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 .legline.mv.transit .mvchip { background: #E5EEF8; color: #1B4670; }
 .legline.mv.transit .mvchip .ic { color: #1B4670; }
 .mvnote { color: var(--muted); font-size: 12px; }
+/* v58.55 · Caminatas 4, parte B: la línea de un tramo en transporte (debajo del chip): por cada línea, su nombre con su color, «de X a Y» y «dirección Z · N paradas» */
+.mvruta { flex-basis: 100%; min-width: 0; display: grid; gap: 6px; margin-top: 2px; padding: 8px 10px; border-radius: 10px; background: var(--soft); color: var(--text-2); font-size: 12.5px; line-height: 1.35; }
+.mvv { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; row-gap: 1px; align-items: baseline; }
+.mvv .trl { grid-row: 1 / span 2; align-self: start; max-width: 132px; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+.mvt, .mvd { grid-column: 2; min-width: 0; overflow-wrap: anywhere; }
+.mvt b { font-weight: 700; color: var(--ink); }
+.mvd { font-size: 12px; }
+.mvpie { display: flex; align-items: center; gap: 5px; font-size: 12px; }
+.mvpie .ic { flex: none; }
+.mvruta.sinrec { display: block; font-size: 12px; overflow-wrap: anywhere; }
+.mvruta.sinrec b { font-weight: 700; color: var(--ink); }
+.legline.mv.conlinea .mvchip { white-space: normal; border-radius: 14px; }   /* dos líneas con nombre largo no entran en un renglón del celular */
+.lineasnota { display: flex; gap: 6px; margin: 10px 0 0 13px; padding-left: 15px; font-size: 12px; line-height: 1.35; color: var(--text-2); }
+.lineasnota .ic { flex: none; margin-top: 1px; }
+.wbrow.wbest { border-top: 1px dashed var(--line-2); }   /* fuera de la suma: el total son los tres renglones de arriba */
+.wbrow.wbest b { font-weight: 600; }
+.trp-viaje { margin-top: 7px; font-size: 11.5px; font-weight: 700; color: #1B4670; }
 .tourtag { display: inline-flex; align-items: center; gap: 4px; margin: 3px 0 1px; padding: 2px 9px 2px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-size: 12px; font-weight: 600; }
 .tourtag .ic { vertical-align: 0; }
 /* cartelitos del mapa: minutos de un tramo a pie largo y kilómetros de un paseo recomendado */

@@ -441,6 +441,16 @@ if (G.__falta) done();
   const rota = ES.estacionesGeo({ v: 1, o: [47, 11], e: [[0, 'A', 'x', 1], [9, 'B', 1, 1], null, [0, 'C', 1, 2]], l: [[0, '1', '', 'x'], null] }, TODO);
   t(rota.features.length === 1 && rota.features[0].properties.n === 'C', 'estaciones: un renglón roto (sin lugar, con un medio desconocido) se saltea sin romper el resto', rota.features);
   t(ES.estacionesGeo({ v: 1, e: [[0, 'C', 1, 2]], l: [] }, TODO).features.length === 0 && ES.estacionesGeo({ v: 1, o: ['x', 1], e: [[0, 'C', 1, 2]], l: [] }, TODO).features.length === 0, 'estaciones: sin un origen válido no se dibuja nada (antes que dibujar en cualquier lado)');
+  // v58.55 · parte B: las estaciones que usa el viaje (tercer dato: sus números) se ven siempre y van marcadas con u = 1
+  const uA = ES.estacionesGeo(TR, TODO, [0, 6]), marcadas = x => x.features.filter(f => f.properties.u === 1).map(f => f.properties.i).sort();
+  t(uA.features.length === 8 && igual(marcadas(uA), [0, 6]) && uA.features.every(f => f.properties.u === 1 || !('u' in f.properties)), 'estaciones del viaje: con todo prendido están todas, y las del viaje van marcadas', uA.features.map(f => f.properties));
+  const uB = ES.estacionesGeo(TR, { ...TODO, on: false }, [0, 6]);
+  t(uB.features.length === 2 && igual(marcadas(uB), [0, 6]), 'estaciones del viaje: con «Estaciones» apagado quedan solo las del viaje', uB.features.map(f => f.properties));
+  const uC = ES.estacionesGeo(TR, { ...TODO, metro: false }, [0, 6]);
+  t(igual(marcadas(uC), [0, 6]) && uC.features.filter(f => f.properties.g === 'metro').length === 2, 'estaciones del viaje: con su medio filtrado, las del viaje siguen', uC.features.map(f => [f.properties.i, f.properties.g, f.properties.u]));
+  t(ES.estacionesGeo(TR, { ...TODO, on: false }, []).features.length === 0 && ES.estacionesGeo(TR, { ...TODO, on: false }, null).features.length === 0 && ES.estacionesGeo(TR, { ...TODO, on: false }, 'x').features.length === 0
+    && ES.estacionesGeo(TR, { ...TODO, on: false }, [99, -1, 'a', null, 2.5]).features.length === 0, 'estaciones del viaje: sin ninguna, o con números que no existen, apagadas no hay puntos');
+  t(ES.estacionesGeo(TR, null, [0]).features.length === 1 && ES.estacionesGeo(null, TODO, [0]).features.length === 0, 'estaciones del viaje: sin filtros guardados se ven igual; sin datos de la ciudad, nada');
   rmSync(T, { recursive: true, force: true });
 }
 

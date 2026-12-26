@@ -9,7 +9,7 @@
 import maplibregl from 'maplibre-gl';   // en el armado es el MapLibre global que carga vendor/maplibre-gl.js (puede faltar: ver initMap)
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { ITEMS, BY_ID, GREY, dayColor, filterOn, cityTransport } from './data/index.js';
-import { estacionesGeo, lineasDe, lugarDe, notaDeLineas, NOMBRE_TR, colorDeMedio } from './lib/estaciones.js';
+import { estacionesGeo, lineasDe, lugarDe, notaDeLineas, NOMBRE_TR, colorDeMedio, esClaro } from './lib/estaciones.js';
 import { getCity, CITIES } from './data/cities.js';
 import { ic } from './lib/icons.js';
 import { ICONS, iconKey } from './data/icons.js';
@@ -19,6 +19,9 @@ import { S, UI } from './lib/state.js';
 import { curHotel, hotelOf, onlyTripOn } from './lib/trip.js';
 import { fmt, km, distKm } from './lib/utils.js';
 import { passX } from './lib/explore.js';
+import { rutaDeTramo, rutasDelDia } from './lib/lineas.js';
+import { tituloDeTramo } from './lib/lineasvista.js';
+import { profileFor } from './lib/prefs.js';
 
 const STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 const EMPTY = { type: 'FeatureCollection', features: [] };
@@ -230,7 +233,7 @@ function drawLines() {
 // El cursor de «se puede tocar» sobre un paseo. Sus escuchas miran el estilo en cada movimiento: se sacan mientras no hay estilo
 const manito = () => { map.getCanvas().style.cursor = 'pointer'; }, flecha = () => { map.getCanvas().style.cursor = ''; };
 function cursorPaseos(on) {
-  for (const capa of ['walk-hit', 'estaciones']) {   // v58.54: también sobre una estación
+  for (const capa of ['walk-hit', 'estaciones', 'estaciones-viaje']) {   // v58.54: también sobre una estación
     map.off('mouseenter', capa, manito); map.off('mouseleave', capa, flecha);   // nunca dos veces la misma escucha
     if (on) { map.on('mouseenter', capa, manito); map.on('mouseleave', capa, flecha); }
   }
@@ -242,6 +245,7 @@ function cursorPaseos(on) {
 // filtros). Es una capa del mapa, no marcadores: son cientos. Aparecen al acercar (Z_EST) y, si no entran todas, primero las del metro y el tren.
 // Donde Belanco dibuja las suyas, las estaciones y paradas del mapa de fondo se tapan (si no, se verían dos veces y con otro dibujo); los aeropuertos quedan.
 const Z_EST = 13;
+const Z_EST_VIAJE = 11;   // v58.55: las estaciones que usa el viaje se ven desde más lejos
 const DIBUJO_TR = {   // cada dibujo, en una caja de 24 × 24 (trazo blanco sobre el círculo del color del medio)
   metro: ['M6.5 17.5v-11l5.5 7 5.5-7v11'],
   tranvia: ['M6 3h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z', 'M4 11h16', 'M12 3v8', 'm8 19-2 3', 'm18 22-2-3', 'M8 15h.01', 'M16 15h.01'],
@@ -279,26 +283,37 @@ function taparBase(tapar) {
   } catch (e) { /* si el estilo cambia de nombres o de forma, el mapa de fondo queda como estaba */ }
 }
 let estCiudad = null, estKey = null, popEst = null;
+const CAPAS_EST = ['estaciones', 'estaciones-viaje'];   // las de la ciudad y, encima, las que usa el viaje (v58.55)
+// v58.55 · parte B: las estaciones que usan los tramos en transporte de lo que se ve (un día, o todos; con «Ninguno», ninguna). Números de estación.
+function estacionesDelViaje() {
+  const out = [];
+  if (!last || UI.view === 'none') return out;
+  const single = typeof UI.view === 'number', perfil = profileFor(S);
+  for (const p of last.plans || []) {
+    if ((single && p.d !== UI.view) || !p.sim) continue;
+    for (const i of rutasDelDia(p.sim, S.trip.city, perfil).usadas) if (!out.includes(i)) out.push(i);
+  }
+  return out;
+}
 function drawStations() {
   const src = ready && map.style && map.getSource('estaciones');
   if (!src) return;
-  const id = S.trip.city, tr = cityTransport(id), key = (tr ? id : '') + '|' + JSON.stringify(S.tr);
+  const id = S.trip.city, tr = cityTransport(id), usadas = tr ? estacionesDelViaje() : [], key = (tr ? id : '') + '|' + JSON.stringify(S.tr) + '|' + usadas.join(',');
   if (key === estKey) return;
   estKey = key; estCiudad = tr ? id : null;
   cerrarEstacion();
-  src.setData(tr ? estacionesGeo(tr, S.tr) : EMPTY);
+  src.setData(tr ? estacionesGeo(tr, S.tr, usadas) : EMPTY);
   taparBase(!!tr);
 }
 function cerrarEstacion() { if (popEst) { try { popEst.remove(); } catch (e) { /* ya no está */ } popEst = null; } }
 // La estación que hay donde se tocó (con un margen para el dedo), o null. Mientras se señala un lugar en el mapa, ninguna: el toque es para eso.
 function estacionEn(pt) {
   if (!ready || !map.style || !map.getLayer('estaciones') || UI.pickHotel || UI.pickPlace || UI.walkFrom) return null;
-  const m = 9, fs = map.queryRenderedFeatures([[pt.x - m, pt.y - m], [pt.x + m, pt.y + m]], { layers: ['estaciones'] });
+  const m = 9, fs = map.queryRenderedFeatures([[pt.x - m, pt.y - m], [pt.x + m, pt.y + m]], { layers: CAPAS_EST.filter(c => map.getLayer(c)) });
   let mejor = null, d = Infinity;
   for (const f of fs) { const q = map.project(f.geometry.coordinates), x = Math.hypot(q.x - pt.x, q.y - pt.y); if (x < d) { d = x; mejor = f; } }
   return mejor;
 }
-const esClaro = hex => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 150; };
 // La ventanita de una estación: nombre, medio y líneas. Todo es texto que viene de afuera (OpenStreetMap): se pone con textContent, nunca como HTML.
 function abrirEstacion(f) {
   const tr = cityTransport(estCiudad), p = f.properties, donde = tr && lugarDe(tr, p.i);
@@ -319,6 +334,7 @@ function abrirEstacion(f) {
     el.appendChild(w);
   }
   // de dónde salen las líneas y que la lista puede no estar completa (lo no confirmado no se muestra como confirmado)
+  if (p.u) { const v = document.createElement('div'); v.className = 'trp-viaje'; v.textContent = 'Tu viaje pasa por esta estación'; el.appendChild(v); }   // v58.55
   const nota = document.createElement('div'); nota.className = 'trp-nota'; nota.textContent = notaDeLineas(p.m, ls.length); el.appendChild(nota);
   popEst = new ML.Popup({ closeButton: false, closeOnClick: false, className: 'tr-pop', offset: 13, maxWidth: '250px' }).setLngLat([donde.lng, donde.lat]).setDOMContent(el).addTo(map);
 }
@@ -329,7 +345,9 @@ export function drawnStations() {
   const fs = src.serialize().data.features || [], porGrupo = {}, base = {};
   for (const f of fs) porGrupo[f.properties.g] = (porGrupo[f.properties.g] || 0) + 1;
   for (const id of BASE_TR) if (map.getLayer(id)) base[id] = map.getFilter(id) || null;
-  return { ciudad: estCiudad, total: fs.length, porGrupo, minzoom: map.getLayer('estaciones').minzoom, base };
+  const cv = map.getLayer('estaciones-viaje');
+  return { ciudad: estCiudad, total: fs.length, porGrupo, minzoom: map.getLayer('estaciones').minzoom, base,
+    usadas: fs.filter(f => f.properties.u === 1).map(f => f.properties.n), capaViaje: cv ? { minzoom: cv.minzoom, filtro: map.getFilter('estaciones-viaje') || null } : null };
 }
 // Para las pruebas: lleva el mapa a una estación (por su nombre) y dice en qué punto de la página quedó, para tocarla de verdad
 export function goToStation(nombre) {
@@ -351,7 +369,7 @@ function addLayers() {
   // v58.54: estaciones de transporte público. Van debajo de los recorridos del viaje. El nombre, solo si el estilo trae tipografías (de cerca)
   map.addSource('estaciones', { type: 'geojson', data: EMPTY });
   const letras = !!(map.getStyle() || {}).glyphs;
-  map.addLayer({ id: 'estaciones', type: 'symbol', source: 'estaciones', minzoom: Z_EST,
+  map.addLayer({ id: 'estaciones', type: 'symbol', source: 'estaciones', minzoom: Z_EST, filter: ['!=', ['get', 'u'], 1],   // v58.55: las del viaje van en su capa, más arriba
     layout: { 'icon-image': ['concat', 'tr-', ['get', 'm']], 'icon-size': ['interpolate', ['linear'], ['zoom'], 13, 0.68, 16, 1], 'symbol-sort-key': ['get', 'p'], 'icon-padding': 1,
       ...(letras ? { 'text-field': ['step', ['zoom'], '', 15, ['get', 'n']], 'text-font': ['Noto Sans Regular'], 'text-size': 11.5, 'text-anchor': 'top', 'text-offset': [0, 1.05], 'text-max-width': 8, 'text-optional': true } : {}) },
     paint: letras ? { 'text-color': '#3a4250', 'text-halo-color': '#fff', 'text-halo-width': 1.4 } : {} });
@@ -398,6 +416,14 @@ function addLayers() {
   // zona invisible más ancha para poder hacer clic en los paseos
   map.addLayer({ id: 'walk-hit', type: 'line', source: 'lines', filter: ['in', ['get', 'kind'], ['literal', ['idle', 'idlesel', 'path']]], layout: round,
     paint: { 'line-color': '#000', 'line-width': 18, 'line-opacity': 0 } });
+  // v58.55 · parte B: las estaciones que usa el viaje, por encima de los recorridos: se ven desde más lejos, más grandes y con un aro, aunque «Estaciones» esté apagado
+  const delViaje = ['==', ['get', 'u'], 1];
+  map.addLayer({ id: 'estaciones-viaje-aro', type: 'circle', source: 'estaciones', minzoom: Z_EST_VIAJE, filter: delViaje,
+    paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], Z_EST_VIAJE, 8, 16, 14], 'circle-color': '#fff', 'circle-stroke-color': '#1B4670', 'circle-stroke-width': 2.5 } });
+  map.addLayer({ id: 'estaciones-viaje', type: 'symbol', source: 'estaciones', minzoom: Z_EST_VIAJE, filter: delViaje,
+    layout: { 'icon-image': ['concat', 'tr-', ['get', 'm']], 'icon-size': ['interpolate', ['linear'], ['zoom'], Z_EST_VIAJE, 0.7, 16, 1.1], 'icon-allow-overlap': true, 'icon-ignore-placement': true,
+      ...(letras ? { 'text-field': ['step', ['zoom'], '', 13, ['get', 'n']], 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-anchor': 'top', 'text-offset': [0, 1.25], 'text-max-width': 8, 'text-optional': true } : {}) },
+    paint: letras ? { 'text-color': '#1B4670', 'text-halo-color': '#fff', 'text-halo-width': 1.6 } : {} });
   cursorPaseos(true);
 }
 
@@ -622,14 +648,13 @@ function drawBadges(plans) {
   badges.forEach(m => m.remove());
   badges = [];
   if (UI.view === 'none') return;
-  const single = typeof UI.view === 'number';
+  const single = typeof UI.view === 'number', perfil = profileFor(S);
   const add = (leg, color) => {
     if (!leg || leg.mode === 'walk') return;
     const el = document.createElement('div');
     el.className = 'tr-mk';
     el.style.setProperty('--c', color);
-    const what = leg.mode === 'train' ? (leg.label || 'tren') : (leg.label || 'transporte público');
-    el.title = `En ${what}: ~${leg.min} min` + (leg.mode === 'train' ? '' : ' (estimado)');
+    el.title = tituloDeTramo(leg, rutaDeTramo(leg, S.trip.city, perfil), leg.label);   // v58.55: con la línea y las estaciones, si se encontró una
     el.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="#fff">${ICONS.excursion}</svg><span>${leg.min}′</span>`;
     const lng = (leg.from.lng + leg.to.lng) / 2, lat = (leg.from.lat + leg.to.lat) / 2;
     badges.push(new ML.Marker({ element: el, anchor: 'center' }).setLngLat([lng, lat]).addTo(map));

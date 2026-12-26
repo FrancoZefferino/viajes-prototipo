@@ -146,7 +146,12 @@ with sync_playwright() as p:
         setup(pg, *PARIS, assign=[{'uid': 'a1', 'id': 'sacrecoeur', 'day': 0}, {'uid': 'a2', 'id': 'pantheon', 'day': 0}], extra={'prefs': {'fitness': 2, 'priority': 'comodidad', 'pace': 'normal'}})
         pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(400); pg.evaluate("App.view(0)"); pg.wait_for_timeout(900)
         tr = pg.eval_on_selector_all('.legline.mv.transit .mvchip', "els => els.map(e => e.textContent.replace(/\\s+/g, ' ').trim())")
-        chk(len(tr) >= 1 and all('en metro, tranvía u ómnibus' in x for x in tr), 'G: el tramo en transporte de París dice «en metro, tranvía u ómnibus»', tr)
+        # v58.55 (parte B): la expectativa cambió a propósito. Antes el chip decía siempre la etiqueta de la ciudad («en metro, tranvía u ómnibus»);
+        # ahora, si se encontró una línea que sirve, dice la línea («en Metro 4 y Tren B»). Lo que sigue valiendo de la parte A es que nunca vuelve
+        # a decir «transporte público» a secas en una ciudad con su transporte nombrado. El detalle de la línea lo comprueba t73.
+        import re
+        bien = lambda x: 'en metro, tranvía u ómnibus' in x or re.search(r' en (Metro|Tranvía|Tren|Funicular|Teleférico) ?\S*', x)
+        chk(len(tr) >= 1 and all(bien(x) and 'transporte público' not in x for x in tr), 'G: el tramo en transporte de París dice «en metro, tranvía u ómnibus» o el nombre de la línea, nunca «transporte público»', tr)
         chk(not errs, 'A a D y G (390 px): sin errores de página', errs[:3])
     pg.context.close()
 

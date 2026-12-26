@@ -41,18 +41,19 @@ export function gruposDe(tr) {
 }
 
 // Los puntos del mapa. f = S.tr ({ on, metro, tranvia, tren, cable, barco }). Propiedades: i (número de estación), m (medio), g (grupo), n (nombre), p (orden: menor va primero).
-export function estacionesGeo(tr, f) {
+// usadas (v58.55): los números de las estaciones que usa el viaje que se ve. Esas van siempre, aunque «Estaciones» esté apagado o su medio filtrado, y llevan u = 1.
+export function estacionesGeo(tr, f, usadas) {
   const features = [];
-  const o = origen(tr);
-  if (!o || !Array.isArray(tr.e) || !f || f.on === false) return { type: 'FeatureCollection', features };
+  const o = origen(tr), U = new Set(Array.isArray(usadas) ? usadas : []), todas = !!f && f.on !== false;
+  if (!o || !Array.isArray(tr.e) || (!todas && !U.size)) return { type: 'FeatureCollection', features };
   const lineas = (Array.isArray(tr.l) ? tr.l : []).filter(validaL), cuantas = new Map();
   for (const l of lineas) for (const i of new Set(l[3].flat())) cuantas.set(i, (cuantas.get(i) || 0) + 1);
   tr.e.forEach((e, i) => {
     if (!validaE(e)) return;
-    const m = MEDIOS_TR[e[0]], g = GRUPO_DE[m];
-    if (f[g] === false) return;
+    const m = MEDIOS_TR[e[0]], g = GRUPO_DE[m], u = U.has(i);
+    if (!u && (!todas || f[g] === false)) return;
     features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [r5(o[1] + e[3] / 1e5), r5(o[0] + e[2] / 1e5)] },
-      properties: { i, m, g, n: String(e[1] || ''), p: PESO[m] * 100 + 99 - Math.min(99, cuantas.get(i) || 0) } });
+      properties: { i, m, g, n: String(e[1] || ''), p: PESO[m] * 100 + 99 - Math.min(99, cuantas.get(i) || 0), ...(u ? { u: 1 } : {}) } });
   });
   return { type: 'FeatureCollection', features };
 }
@@ -79,6 +80,9 @@ export function notaDeLineas(medio, cuantas) {
   if (medio === 'tren') return cuantas > 0 ? 'Solo trenes de cercanías, según OpenStreetMap: puede faltar alguno.' : 'No tenemos cargados los trenes de esta estación.';
   return cuantas > 0 ? 'Líneas según OpenStreetMap: puede faltar alguna.' : 'No tenemos cargadas las líneas de esta estación.';
 }
+
+// ¿Un color («#rrggbb») es claro? Para elegir la letra que va encima: oscura sobre claro, blanca sobre oscuro.
+export const esClaro = hex => { const n = parseInt(String(hex).slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 150; };
 
 // El dibujo de un tramo en transporte, por cómo nombra la ciudad su transporte: 'ship' (vaporetto o barco), 'bus' (el ómnibus es lo primero que tiene) o 'tram-front'.
 export const iconoDeTramo = label => { const t = String(label || ''); return /^(vaporetto|barco)/.test(t) ? 'ship' : /^ómnibus/.test(t) ? 'bus' : 'tram-front'; };

@@ -34,6 +34,8 @@ import { searchPlaces, flagOf, countryEntries, countLabel, featuredCountries, al
 import { loadPhotos, setPhotoCity, loadThumbs, thumbOf, cityPhotoOf, loadCityPhoto, loadCityThumbs, cityThumbOf } from './lib/photos.js';
 import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity, setMe, flyMe, mapProblem, walkLine, drawnLines, drawnStations, goToStation, stationIcon } from './map.js';
 import { GRUPOS_TR, gruposDe, iconoDeTramo } from './lib/estaciones.js';
+import { rutaDeTramo, rutasDelDia } from './lib/lineas.js';
+import { htmlRuta, chipDeRuta, iconoDeRuta, NOTA_LINEAS } from './lib/lineasvista.js';
 import { putFile, getFile, urlOf, delFiles, allKeys, forgetUrls, fileAgeMs, kindOfFile, sizeTxt, MAX_MB } from './lib/attach.js';
 import { buildIcs, saveIcs } from './lib/ics.js';
 import { B_CATS, B_STATUS, B_CURS, DISPLAY, SYM as CUR_SYM, NOTICE, catOf, isoOfSym, getDisplayCur, setDisplayCur, getRates, refreshRates, convert, lines as budgetLines, summarize, fmtMoney, fmtExact, fxNow, refOfK, expenseDay, upgradeBudget, unknownPrices, placesNeedingTicket, ticketCur } from './lib/budget.js';
@@ -246,6 +248,8 @@ function computePlans() {
 }
 // El mapa muestra una ciudad por vez: los días de esa ciudad
 const mapPlans = () => PLANS.filter(p => jCity(p.d) === S.trip.city);
+// v58.55: ¿algún tramo en transporte de lo que se ve en el mapa tiene su línea? (sus estaciones quedan a la vista aunque «Estaciones» esté apagado)
+const hayEstDelViaje = () => UI.view !== 'none' && mapPlans().some(p => (typeof UI.view !== 'number' || p.d === UI.view) && p.sim && rutasDelDia(p.sim, S.trip.city, prof()).usadas.length > 0);
 // Filtro por ciudad (Mi viaje y barra de días): con una ciudad elegida se ve solo lo de esa ciudad
 const cityFilterOn = () => isMulti() && UI.cityFilter && S.trip.legs.some(l => l.city === UI.cityFilter);
 const listPlans = () => cityFilterOn() ? PLANS.filter(p => jCity(p.d) === UI.cityFilter) : PLANS;
@@ -383,7 +387,7 @@ function renderFilters() {
       ${trG.length ? `<div class="ftr"><div class="ftrh">Transporte público</div>
         ${trG.map(g => `<label class="frow${S.tr.on ? '' : ' off'}" data-tr="${g.k}"><input type="checkbox" ${S.tr[g.k] ? 'checked' : ''} ${S.tr.on ? '' : 'disabled'} onchange="App.trFilter('${g.k}')">
           <img class="tric" src="${stationIcon(g.medios[0])}" width="20" height="20" alt=""><span class="fl">${g.label}</span></label>`).join('')}
-        <div class="fnote">${S.tr.on ? 'Las estaciones aparecen al acercar el mapa. Datos de OpenStreetMap.' : 'Las estaciones están ocultas: tocá «Estaciones» para verlas.'}</div></div>` : ''}
+        <div class="fnote">${S.tr.on ? 'Las estaciones aparecen al acercar el mapa. Datos de OpenStreetMap.' : 'Las estaciones están ocultas: tocá «Estaciones» para verlas.' + (hayEstDelViaje() ? ' Las que usa tu viaje se ven igual.' : '')}</div></div>` : ''}
     </div>` : ''}</div>`;
 }
 // v58.15 · Selector de días (Mapa y Mi viaje): ‹ [● Día 1 · Roma ▾] ›. Las flechas van un día antes o después en la secuencia
@@ -1601,12 +1605,16 @@ function allDaysSummary() {
 }
 // Cómo te movés de un lugar al siguiente: una etiqueta con el ícono y los minutos (a pie / en transporte), y al costado lo que ayuda a decidir
 // (cuánto serían a pie, o cuánto en transporte si te conviene). La guía del costado imita al mapa: punteada a pie, de guiones en transporte.
-function legRow(l, fromHotel, back, tour) {
+// v58.55 · Caminatas 4, parte B: un tramo en transporte dice además qué línea tomar (lib/lineas.js), si la ciudad tiene sus estaciones cargadas y hay una
+// que sirva: el chip nombra la línea y debajo van las estaciones, la dirección y las paradas. Los minutos son los del armado: no cambian por la línea.
+function legRow(l, fromHotel, back, tour, cid) {
   if (!l) return '';
   if (tour && l.mode === 'train') return `<div class="legline">${ic('bus')} ~${fmtDur(l.min)} · traslado incluido en tu excursión organizada</div>`;
   const walk = l.mode === 'walk', lead = fromHotel ? '<span class="lh">desde el alojamiento</span> ' : back ? '<span class="lh">regreso al alojamiento</span> ' : '';
+  const ruta = cid ? rutaDeTramo(l, cid, prof()) : null, linea = chipDeRuta(ruta, l.label);
   const chip = walk ? `${ic('footprints', 15)} <b>${fmtDur(l.min)}</b> a pie · ${km(l.km)}${l.real ? '' : ' (aprox.)'}`
     : l.mode === 'train' ? `${ic('train-front', 15)} <b>~${fmtDur(l.min)}</b> en ${esc(l.label)}`
+    : linea ? `${ic(iconoDeRuta(ruta), 15)} <b>~${fmtDur(l.min)}</b> en ${esc(linea)}`
     : `${ic(iconoDeTramo(l.label), 15)} <b>~${fmtDur(l.min)}</b> en ${esc(l.label || 'transporte público')}`;
   const notes = [];
   if (!walk && l.mode !== 'train') { if (l.walkMin) notes.push(`a pie serían ${fmtDur(l.walkMin)}`); if (!l.boat) notes.push('estimado'); }
@@ -1615,7 +1623,7 @@ function legRow(l, fromHotel, back, tour) {
   else if (porTopeDeTramo(l)) notes.push('según tu preferencia de caminata');   // v58.53: va en transporte por el máximo a pie por tramo, aunque a pie se llegue igual o antes
   const sw = l.mode === 'train' || l.boat ? '' : `<button class="link sm" onclick="App.legPref('${l.key}','${walk ? 'transit' : 'walk'}')">${walk ? 'Usar transporte público' : 'Ir a pie'}</button>`
     + (l.forced ? ` <button class="link sm" onclick="App.legPref('${l.key}',null)">Traslado recomendado</button>` : '');
-  return `<div class="legline mv ${walk ? 'walk' : 'transit'}">${lead}<span class="mvchip">${chip}</span>${notes.length ? `<span class="mvnote">${notes.join(' · ')}</span>` : ''}${sw}</div>`;
+  return `<div class="legline mv ${walk ? 'walk' : 'transit'}${linea ? ' conlinea' : ''}">${lead}<span class="mvchip">${chip}</span>${notes.length ? `<span class="mvnote">${notes.join(' · ')}</span>` : ''}${sw}${htmlRuta(ruta, l.label)}</div>`;
 }
 // Avisos de un día con traslado entre ciudades (llegada o salida), también cuando el día está libre
 function trFlags(d) {
@@ -1664,15 +1672,18 @@ function dayCheck(d, p) {
 }
 // v58.50 · Caminatas 1: de qué está hecho el «A pie» del día. Tres renglones que suman el total tal como se ven; los 200 m por lugar son un mínimo estimado
 // (un piso: en un museo grande se camina más) y lo que no sale de una ruta real lleva «(aprox.)».
-function walkBreakdown(w, open, noHotel) {
+// v58.55: si algún tramo en transporte muestra su línea, un cuarto renglón dice cuánto se camina hasta las estaciones. Es estimado y NO entra en el total
+// (el armado no lo cuenta para el máximo del día: eso llega con Caminatas 5).
+function walkBreakdown(w, open, noHotel, kmEst) {
   const row = (k, txt, v, aprox) => `<div class="wbrow" data-k="${k}"><span class="wbl">${txt}${aprox ? ' <i>(aprox.)</i>' : ''}</span><b>${fmtRenglon(v)}</b></div>`;
-  return `<div id="walkbd" class="walkbd"${open ? '' : ' hidden'}>${row('traslados', 'Traslados a pie', w.traslados, w.trasladosAprox)}${row('paseos', 'Paseos a pie', w.paseos, w.paseosAprox)}${row('visitas', 'Dentro de las visitas <span class="wbnw">(mínimo estimado)</span>', w.visitas)}
+  const est = kmEst > 0 ? `<div class="wbrow wbest" data-k="estaciones"><span class="wbl">Hasta las estaciones <span class="wbnw">(estimado, no suma al total)</span></span><b>${fmtRenglon(kmEst)}</b></div>` : '';
+  return `<div id="walkbd" class="walkbd"${open ? '' : ' hidden'}>${row('traslados', 'Traslados a pie', w.traslados, w.trasladosAprox)}${row('paseos', 'Paseos a pie', w.paseos, w.paseosAprox)}${row('visitas', 'Dentro de las visitas <span class="wbnw">(mínimo estimado)</span>', w.visitas)}${est}
     <p class="wbnote">Se cuentan 200 m por lugar. En museos grandes, parques y excursiones se camina más.</p>${noHotel ? '<p class="wbnote wbhotel">Sin alojamiento cargado: no cuenta la ida y la vuelta.</p>' : ''}</div>`;
 }
 function dayTimeline(d) {
   const p = PLANS[d], color = dayColor(d);
   if (!p || !p.order.length) return `${trFlags(d)}<div class="card empty">${dlabC(d)} libre. Tocá lugares en el mapa y elegí <b>${dlab(d)}</b>.</div>`;
-  const r = p.sim, hotel = hotelOf(d), j = jour(d);
+  const r = p.sim, hotel = hotelOf(d), j = jour(d), cid = jCity(d), lineas = rutasDelDia(r, cid, prof());   // v58.55: las líneas de los tramos en transporte del día
   // v58.52: las pausas entre lugares del día. Si alguna cuenta, los avisos de «terminás tarde» proponen también acortar una pausa
   const pzs = dayPauses(d, p), pzAt = new Map(pzs.filter(x => x.active).map(x => [x.i, x]));
   const mover = pzAt.size ? 'Pasá alguna visita a otro día o acortá una pausa.' : 'Pasá alguna visita a otro día.';
@@ -1685,7 +1696,7 @@ function dayTimeline(d) {
   if (r.overTransfer > 0) h += `<div class="flag warn">${ic('triangle-alert')} Con este recorrido terminás a las ${fmt(r.end)}, después de las ${fmt(Math.max(0, r.endMax))} (3 h antes de tu traslado). ${mover}</div>`;
   h += dayCheck(d, p);
   const w = walkOf(r), wOpen = UI.walkOpen === d;
-  h += `<div class="statcard"><div class="sctitle">${esc(dayTitle(d))}</div><div class="scgrid"><button type="button" class="scwalk" aria-expanded="${wOpen}" aria-controls="walkbd" onclick="App.walkToggle(${d})">${ic('footprints', 20)}<b>${fmtTotal(totalDia(w))}</b><small>A pie ${ic('chevron-down', 13)}</small></button><div>${ic('tram-front', 20)}<b>${r.transitLegs} ${r.transitLegs === 1 ? 'tramo' : 'tramos'}</b><small>Transporte</small></div><div>${ic('clock', 20)}<b>${fmt(r.end)}</b><small>Fin previsto</small></div></div>${walkBreakdown(w, wOpen, !hotel)}<button class="btn line block seemapbtn" onclick="App.dayMap(${d})">${ic('map', 18)} Ver en el mapa</button></div>`;
+  h += `<div class="statcard"><div class="sctitle">${esc(dayTitle(d))}</div><div class="scgrid"><button type="button" class="scwalk" aria-expanded="${wOpen}" aria-controls="walkbd" onclick="App.walkToggle(${d})">${ic('footprints', 20)}<b>${fmtTotal(totalDia(w))}</b><small>A pie ${ic('chevron-down', 13)}</small></button><div>${ic('tram-front', 20)}<b>${r.transitLegs} ${r.transitLegs === 1 ? 'tramo' : 'tramos'}</b><small>Transporte</small></div><div>${ic('clock', 20)}<b>${fmt(r.end)}</b><small>Fin previsto</small></div></div>${walkBreakdown(w, wOpen, !hotel, lineas.km)}<button class="btn line block seemapbtn" onclick="App.dayMap(${d})">${ic('map', 18)} Ver en el mapa</button></div>`;
   if (earlyDays([d], prof().pace).length && earlyCands(d).some(c => !c.over.length && c.it.cat !== 'restaurante' && c.it.cat !== 'tienda')) h += `<div class="flag free early">${ic('clock')} Terminás temprano (a las ${fmt(r.end)}). <button class="link sm" onclick="App.early(${d})">Añadir actividades</button></div>`;
   if (r.dayFrom != null) h += `<div class="flag free">${ic('clock')} Elegiste empezar a las ${fmt(r.dayFrom)}. <button class="link sm" onclick="App.clearStart(${d})">Quitar</button></div>`;
   if (r.limitMax != null) {
@@ -1712,7 +1723,7 @@ function dayTimeline(d) {
   r.steps.forEach((s, i) => {
     const it = s.it, root = rootOf(it);
     if (cut && i === r.cutAt) h += `<div class="cutrow"><span>${ic('coffee')}</span><div><b>Pausa de ${fmt(cut.a)} a ${fmt(cut.b)}</b><small>${fmtDur(cut.b - cut.a)} sin actividades · retomás ${fmt(cut.b)}</small></div></div>`;
-    h += s.leg ? legRow(s.leg, i === 0 && hotel, false, tourDay) : `<div class="legline short"></div>`;
+    h += s.leg ? legRow(s.leg, i === 0 && hotel, false, tourDay, cid) : `<div class="legline short"></div>`;
     const tkSame = S.tickets.filter(t => t.placeId === s.id && dIdx(t.date, t.placeId) === d);
     const tkOther = S.tickets.filter(t => t.placeId === s.id && dIdx(t.date, t.placeId) !== d);
     const flags = [];
@@ -1748,7 +1759,8 @@ function dayTimeline(d) {
     if (pzAt.has(i)) h += pauseRow(d, pzAt.get(i));   // la pausa de después de este lugar
   });
   pzs.filter(x => !x.active).forEach(x => { h += pauseRow(d, x); });   // la del último lugar del día no cuenta: se muestra apagada
-  if (r.back) h += legRow(r.back, false, true, tourDay) + `<div class="edge">${ic('bed-double')} Llegada al alojamiento · ${fmt(r.end)}</div>`;
+  if (r.back) h += legRow(r.back, false, true, tourDay, cid) + `<div class="edge">${ic('bed-double')} Llegada al alojamiento · ${fmt(r.end)}</div>`;
+  if (lineas.conLinea) h += `<p class="lineasnota">${ic('info', 14)} ${NOTA_LINEAS}</p>`;   // v58.55: de dónde salen las líneas, y que no son horarios
   return h;
 }
 
@@ -4189,10 +4201,13 @@ window.App = {
   },
   filterMenu() { UI.filtersOpen = !UI.filtersOpen; renderFilters(); },
   // v58.54 · Estaciones de transporte público en el mapa: el botón las muestra u oculta todas; cada fila de los filtros, un medio
-  trToggle() { S.tr.on = !S.tr.on; save(); renderFilters(); renderMap({ plans: mapPlans() }); toast(S.tr.on ? 'Estaciones a la vista: acercá el mapa para verlas' : 'Estaciones ocultas'); },
+  trToggle() { S.tr.on = !S.tr.on; save(); renderFilters(); renderMap({ plans: mapPlans() }); toast(S.tr.on ? 'Estaciones a la vista: acercá el mapa para verlas' : hayEstDelViaje() ? 'Estaciones ocultas: quedan las que usa tu viaje' : 'Estaciones ocultas'); },
   trFilter(k) { if (!GRUPOS_TR.some(g => g.k === k)) return; S.tr[k] = !S.tr[k]; save(); renderFilters(); renderMap({ plans: mapPlans() }); },
   _estaciones() { return drawnStations(); },          // (pruebas) las estaciones que tiene ahora el mapa
   _irAEstacion(nombre) { return goToStation(nombre); },   // (pruebas) lleva el mapa a una estación y dice dónde quedó en la página
+  // (pruebas) v58.55: los tramos de un día con la línea que se les encontró, y el resumen del día (estaciones usadas, km hasta las estaciones)
+  _rutas(d) { const p = PLANS[d]; return p && p.sim ? [...p.sim.steps.map(x => x.leg), p.sim.back].filter(Boolean).map(l => ({ modo: l.mode, min: l.min, label: l.label || '', r: rutaDeTramo(l, jCity(d), prof()) })) : null; },
+  _rutasDia(d) { const p = PLANS[d]; return p && p.sim ? rutasDelDia(p.sim, jCity(d), prof()) : null; },
   togglePanel() { setCollapsed(!UI.collapsed); },
   // lista ↔ mapa
   hover(id) {
