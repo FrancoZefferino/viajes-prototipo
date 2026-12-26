@@ -382,7 +382,7 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
   .ptoggle { left: auto; right: 12px; top: 12px; transform: none; width: auto; height: 36px; padding: 0 13px; border: 1px solid var(--line); border-radius: 999px; font-weight: 600; font-size: 13px; color: var(--ink); }
   .ptoggle .pt-d { display: none; }
   .ptoggle .pt-m { display: inline; }
-  .fmenu { width: min(276px, calc(100vw - 24px)); max-height: 46vh; }
+  .fmenu { width: min(276px, calc(100vw - 24px)); max-height: 46vh; max-height: min(62vh, calc(100vh - 310px)); }   /* v58.54: más alto, para que se vea que abajo está el transporte público; nunca tapa el selector de días */
 }
 
 /* ---------- v7: manija para subir o bajar el mapa (celular) ---------- */
@@ -743,6 +743,22 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
 .fbtn.open { border-color: var(--accent); }
 .fbtn i { display: inline-flex; }
 .onlybtn { white-space: nowrap; }
+/* v58.54 · Estaciones de transporte público: botón que las muestra u oculta, filas en los filtros y la ventanita de una estación */
+.trbtn { white-space: nowrap; color: var(--text-2); }
+.trbtn .ic { flex: none; color: var(--muted); }
+.trbtn.on { color: var(--text); }
+.trbtn.on .ic { color: var(--accent); }
+.ftr { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 6px; }
+.ftrh { padding: 4px 8px 2px; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.frow .tric { flex: none; width: 20px; height: 20px; }
+.frow.off { opacity: .5; cursor: default; }
+.tr-pop { z-index: 5; }
+.tr-pop .maplibregl-popup-content { padding: 9px 12px 10px; border-radius: 12px; box-shadow: var(--sh-float); font: inherit; color: var(--text); }
+.trp-n { display: block; font-size: 14px; line-height: 1.25; overflow-wrap: anywhere; }
+.trp-m { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 12px; color: var(--muted); }
+.trp-m i { flex: none; width: 9px; height: 9px; border-radius: 50%; }
+.trp-l { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.trl { min-width: 24px; max-width: 100%; padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; background: #F1F3F5; color: #222; font-size: 12px; font-weight: 700; line-height: 1.35; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .onlybtn .ic { flex: none; color: var(--accent); }
 @media (min-width: 901px) { .ov-tl { max-width: calc(52% - 32px); } }   /* a la derecha va el selector de días: si no entran los dos botones, el segundo baja */
 .fmenu { border-radius: var(--r-lg); box-shadow: var(--sh-modal); padding: 8px; }
@@ -1167,6 +1183,8 @@ h2 .ic.ai { color: var(--magic); }
   .ov-tl { top: calc(66px + env(safe-area-inset-top, 0px)); left: 12px; right: 12px; }
   .fwrap { flex-wrap: nowrap; }
   .onlybtn { margin-left: auto; }
+  .trbtn { width: 42px; padding: 0; justify-content: center; }   /* en el celular «Estaciones» es solo el dibujo: los tres botones entran en un renglón */
+  .trbtn span { display: none; }
   .ov-tc { top: calc(120px + env(safe-area-inset-top, 0px)); width: calc(100% - 24px); text-align: center; }
   .ov-tr { top: auto; bottom: 70px; left: 12px; right: 12px; max-width: none; }
   .app.scr-map .mapacts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; position: absolute; z-index: 6; left: 12px; right: 12px; bottom: 10px; }
@@ -1191,6 +1209,7 @@ h2 .ic.ai { color: var(--magic); }
 }
 @media (max-width: 380px) {
   .fbtn { padding: 9px 11px; gap: 6px; font-size: 13px; }
+  .trbtn { width: 38px; padding: 0; }
   .qgrid .qch { display: none; }
   .logo .citybtn > .ic:first-child, .maphead .citybtn > .ic:first-child { display: none; }
 }

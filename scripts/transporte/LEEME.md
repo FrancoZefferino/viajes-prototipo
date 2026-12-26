@@ -1,0 +1,131 @@
+# Transporte público: estaciones y líneas (Caminatas 4)
+
+Qué es: las estaciones de metro, tranvía, tren, funicular, teleférico y barco de cada ciudad, con las líneas que pasan por cada una.
+Salen de **OpenStreetMap** (licencia ODbL; el crédito ya está en el mapa: «Datos de OpenStreetMap»). Sin cuentas, sin claves, sin costo.
+
+Hoy (v58.54, parte A) sirven para dos cosas: **verlas en el mapa** y **nombrar el transporte de la ciudad** en los tramos
+(«en metro, tranvía u ómnibus»). El armado no las usa todavía: eso es la parte B (ver «Estado y lo que sigue»).
+
+## 1. Cómo está armado
+
+```
+OpenStreetMap ──(importador, etapa «transporte»)──> raw/transporte/<ciudad>.json   (rama importador-datos)
+                                                        │
+                              scripts/transporte/generar.mjs  (armar.mjs + ajustes.mjs)
+                                                        │
+        ┌───────────────────────────────┬───────────────┴──────────────────┐
+src/data/transporte/<ciudad>.js   scripts/transporte/controles/<ciudad>.md   src/data/transporte-etiquetas.js
+ (lo que va a la app)              (para leer: qué entró y qué no)            (la etiqueta de cada ciudad)
+```
+
+| Archivo | Qué hace |
+|---|---|
+| `crudo.mjs` | Las dos consultas a OpenStreetMap por ciudad (paradas y recorridos) y cómo se reduce la respuesta. Lo usa `scripts/importador/descargar.mjs`. |
+| `armar.mjs` | **Las reglas.** De lo crudo a los datos de la app y al control. Sin red. Un solo generador para todas las ciudades. |
+| `ajustes.mjs` | Lo único que se escribe por ciudad: qué se saca a mano, con su motivo. |
+| `generar.mjs` | Escribe los tres resultados. `node scripts/transporte/generar.mjs --raw <carpeta> [ciudad …]` |
+| `controles/<ciudad>.md` | Generado. Se lee antes de dar por buena una ciudad. |
+| `src/lib/estaciones.js` | En la app: de los datos a los puntos del mapa, los filtros y las líneas de una estación (funciones puras). |
+| `src/map.js` | La capa `estaciones`, la ventanita y el tapado de los íconos del mapa de fondo. |
+
+Los datos de una ciudad viajan dentro de su archivo (`docs/ciudades/<ciudad>.<huella>.js`, campo `tr`): se bajan con la ciudad y andan sin conexión.
+Una ciudad sin archivo en `src/data/transporte/` no tiene `tr`: no muestra botón ni filtros y sus tramos dicen «transporte público», como siempre.
+
+### El formato (`tr`)
+
+```
+{ v: 1, o: [lat, lng], e: [[medio, nombre, dLat, dLng], …], l: [[medio, número, color, [[estación, estación, …], …]], …], bus: cantidad }
+```
+
+- `medio` es el índice en `MEDIOS = ['metro', 'tranvia', 'tren', 'funi', 'tele', 'barco']`.
+- El lugar de una estación es `o + [dLat, dLng] / 100000` (enteros desde un origen: pesa menos y conserva 5 decimales, ~1 m).
+- En `l`, cada secuencia es el recorrido de la línea como números de estación (índices de `e`). No se repite la inversa ni una contenida en otra.
+- `color` es `rrggbb` o vacío. `bus` es solo la cantidad de paradas de ómnibus de la ciudad (las paradas no van a la app todavía).
+
+## 2. Las reglas (todas en `armar.mjs`, cada una con su prueba en `tests/unit/transporte.test.mjs`)
+
+**Qué medio es una estación:** `amenity=ferry_terminal` → barco · `aerialway=station` → teleférico · `railway=tram_stop` → tranvía ·
+`station=funicular` → funicular · `station=subway|light_rail|monorail` (o `subway=yes`, etc.) → metro · el resto de `railway=station|halt` → tren.
+El S-Bahn de Berlín y el Metro do Porto entran como metro (así están anotados: `light_rail`).
+
+**Qué recorridos entran como línea:** metro, tranvía, funicular, teleférico y barco, siempre. **Tren, solo el de cercanías**
+(`service=commuter` o `passenger=suburban|urban`). Los de larga distancia, regionales, nocturnos y los que no dicen su tipo quedan afuera,
+con su motivo en el control. Una línea sin dos paradas dentro de la ciudad tampoco entra.
+
+**Una línea, una sola vez:** dos recorridos son la misma línea si son del mismo medio y su número (o su nombre, si no tiene número) tiene las
+mismas palabras en cualquier orden. Así la ida y la vuelta son una aunque el número cambie con el sentido («U PSB-BRA» / «U BRA-PSB»).
+
+**Estaciones:** dos del mismo medio y el mismo nombre a menos de 250 m son una. Una parada de una línea es la estación del mismo nombre a
+menos de 300 m o, si no hay, cualquiera del mismo medio a menos de 100 m; si OpenStreetMap no tiene la estación, se crea. Quedan las que
+tienen línea y las que tienen nombre. La letra del muelle o del andén se saca del nombre («Rialto "B"» → «Rialto»).
+
+**Barcos:**
+- Los paseos turísticos quedan afuera: por etiqueta (`tourism`, `attraction=boat_ride`, `mooring=cruise`) o por nombre (tour, cruise,
+  sightseeing, Rundfahrt, croisière, crucero, crociera, cruzeiro). Los que no se reconocen así van a `ajustes.mjs` (el Batobus de París).
+  Los barcos turísticos van a ser paseos con entrada, más adelante.
+- Un terminal sin línea entra solo donde el barco es transporte de la ciudad (hay 3 o más terminales con línea en la mitad central), si
+  OpenStreetMap dice que es de transporte público, tiene nombre y no está a menos de 150 m de otro que ya entró. Existe por Venecia: varias
+  líneas de vaporetto no tienen anotadas sus paradas.
+
+**La etiqueta de la ciudad** nombra metro, tranvía, ómnibus y barco, los que tenga y en ese orden. «Tener» es tener **3 o más estaciones
+(o paradas) en la mitad central de la ciudad**. El barco, además, tiene que pesar: al menos un terminal cada 4 estaciones de metro y tranvía.
+Tren, funicular y teleférico no entran en la etiqueta: llevan a un punto, no recorren la ciudad.
+Ejemplos: París «metro, tranvía u ómnibus» · Innsbruck «tranvía u ómnibus» · Hallstatt «ómnibus o barco» · Londres «metro u ómnibus»
+(tiene barco por el río, pero no es cómo se mueve ahí un viajero) · Brujas «ómnibus».
+Una ciudad con la etiqueta escrita a mano en `src/data/cities.js` (Venecia «vaporetto», Lisboa) conserva la suya.
+**La etiqueta es solo texto:** los minutos de un tramo en transporte siguen saliendo de `transit.base` y `transit.speed`. No cambia el armado.
+
+**Tope de peso:** 30.000 bytes por ciudad (`TOPE_BYTES`). Es una alarma: la ciudad que lo pasa **no se escribe** y el generador termina con error.
+No se sube el tope ni se le hace un permiso a la ciudad sin consultarlo con Franco. Berlín, la más pesada, está en 27.621.
+
+## 3. Lo que se ve en la app
+
+- **Mapa:** capa de símbolos `estaciones`, debajo de los recorridos del viaje. Aparecen al acercar (zoom 13). Si no entran todas, van
+  primero las del metro, después tren, barco, funicular y teleférico, y al final el tranvía. El nombre se ve desde zoom 15.
+- **Al tocar una:** ventanita con el nombre, el medio y las líneas (con su color si OpenStreetMap lo tiene). Todo se escribe como texto,
+  nunca como HTML. Mientras se señala el alojamiento, un lugar o el destino de un paseo, no se abre.
+- **Botón «Estaciones»** (junto a «Filtros»): las muestra u oculta. En el celular es solo el dibujo.
+- **Filtros:** bloque «Transporte público» con una fila por medio que la ciudad tiene (funicular y teleférico van juntos). No cuenta en
+  «n/8» ni lo tocan «Marcar todos» y «Desmarcar todos». Se guarda en `S.tr`.
+- **Mapa de fondo:** en una ciudad con datos se tapan sus estaciones y paradas (capas `poi_transit`, `poi_r1`, `poi_r7`, `poi_r20`; clases
+  `railway`, `bus`, `ferry_terminal`, `aerialway`), para que no se vean dos veces y con otro dibujo. Los aeropuertos y las bocas de metro quedan.
+
+## 4. Cargar ciudades (paso a paso)
+
+1. **Bajar lo crudo** con el importador, en GitHub (desde acá la red no deja; nunca desde `main`):
+   `gh api -X POST repos/FrancoZefferino/viajes-prototipo/actions/workflows/importador.yml/dispatches -f ref=<rama> -f 'inputs[etapas]=transporte ciudad1 ciudad2'`
+   Sin nombrar ciudades baja solo las que todavía no tienen archivo. Son dos pedidos por ciudad; no más de ~10 ciudades grandes por corrida.
+2. **Traerlo:** `git fetch origin importador-datos && git archive FETCH_HEAD raw/transporte | tar -x -C <carpeta>`
+3. **Generar:** `node scripts/transporte/generar.mjs --raw <carpeta>/raw [ciudad …]`
+4. **Leer el control de cada ciudad** (`controles/<ciudad>.md`). Qué mirar:
+   - la etiqueta: ¿es como se mueve ahí un viajero?
+   - ningún medio que la ciudad no tiene; ninguna línea turística entre los barcos;
+   - el tren: pocas líneas y con sentido (si aparecen decenas, son variantes que no se juntaron: es la regla, no la ciudad);
+   - «Lo que no entró»: que no haya quedado afuera algo que el viajero usa.
+5. **Si algo está mal:** primero se pregunta si es una regla general (se cambia `armar.mjs`, con su prueba primero). Solo lo que OpenStreetMap
+   no distingue va a `ajustes.mjs`, con motivo. Si una ciudad parece pedir lógica propia o un tope más flojo, se frena y se consulta a Franco.
+6. **Probar:** `node tests/unit/transporte.test.mjs`, armar (`node scripts/build-docs.mjs`) y `bash scripts/dev/verificar.sh pantalla --solo=t72 --forzar`.
+7. **Mirar el mapa de verdad** en dos o tres ciudades de la tanda (las pruebas usan un mapa de fondo de mentira).
+8. Commit con rutas explícitas: `src/data/transporte/`, `scripts/transporte/controles/`, `src/data/transporte-etiquetas.js` y, si cambió, `ajustes.mjs`.
+
+## 5. Casos conocidos y límites
+
+- **París:** de los trenes entran los RER A–E y la línea L. Los demás Transilien no dicen que son de cercanías en OpenStreetMap y quedan afuera.
+- **Venecia:** las líneas 4.1, 4.2, 5.1, 5.2, 12 y 13 no tienen sus paradas anotadas: sus muelles entran como terminales sin línea.
+- **Londres:** 41 líneas de tren (muchas de cercanías sin número, con el nombre de la empresa) y 3 terminales de barco sin línea que en realidad son de paseos.
+- **Líneas sin número:** se nombran por lo que su nombre dice antes de los dos puntos; en una estación, dos que se llaman igual se muestran una vez.
+- **Los datos son los de OpenStreetMap del día en que se bajaron** (la fecha está en cada archivo). Una estación nueva o cerrada después no se entera.
+- **Las estaciones no se pueden recorrer con el teclado** (son parte del dibujo del mapa, como las del mapa de fondo).
+- **Paradas de ómnibus:** se bajan (están en lo crudo, con nombre y lugar) pero no van a la app todavía.
+- `src/data/transporte-etiquetas.js` va en el paquete principal: unas pocas decenas de bytes por ciudad. Con las ~250 serán unos 10 KB.
+
+## 6. Estado y lo que sigue
+
+- **Hecho (v58.54, parte A):** 10 ciudades — Berlín, Brujas, Hallstatt, Innsbruck, Lisboa, Londres, Madrid, Oporto, París y Venecia.
+- **Parte B (v58.55):** que el armado use las estaciones (caminar hasta la estación que sirve, el tramo en la línea, caminar desde la de
+  llegada). **Toca el motor:** necesita el OK de Franco y su línea `Aprobado-por-Franco` en cada commit.
+- **Carga de las ~240 ciudades restantes:** por tandas, en otros hilos y con un modelo más barato (pedido de Franco). Se le propone al publicar la parte B.
+- **Ómnibus:** una versión propia después de la 58.54 (mostrar la parada más cercana, con el aviso de verificar qué ómnibus tomar).
+- **Caminatas 5:** «¿Cómo te vas a mover?» (auto alquilado, niveles 1 y 2).
+
+La definición completa y las decisiones están en el documento «Belanco · Caminatas 4 · Paradas y estaciones» (Claude Docs).
