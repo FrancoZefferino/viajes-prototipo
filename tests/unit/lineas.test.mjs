@@ -136,6 +136,23 @@ const nombres = v => (v ? [v.de.n, v.a.n] : null);
   t(r && r.viajes && r.viajes[0].color === '', 'un color que no es «rrggbb» no pasa', r && r.viajes && r.viajes[0].color);
 }
 
+// ---- una línea que no ahorra caminata no se ofrece (v58.55, al mirar Hallstatt: para un tramo de 700 m proponía un barco con 1,8 km a pie)
+// Lo que se camina hasta las estaciones (en línea recta, las dos puntas más la combinación) no puede pasar de la mitad del tramo.
+{
+  // tramo de 1.000 m (de arriba de E1 a arriba de E3); las estaciones quedan a 350 m de cada punta: 700 m a pie para ahorrar 300
+  const lejos = ruta(TR, P(315, 672), P(315, 2016), 0.8);
+  t(lejos === null, 'caminata: si hay que caminar más de la mitad del tramo para tomarla, no se ofrece nada', lejos && (lejos.viajes ? lejos.viajes.map(nombres) : lejos));
+  // las mismas estaciones a 200 m de cada punta: 400 m a pie para un tramo de 1.000
+  const bien = ruta(TR, P(180, 672), P(180, 2016), 0.8), v = bien && bien.viajes && bien.viajes[0];
+  t(v && v.de.n === 'E1' && v.a.n === 'E3' && bien.aPieKm <= 0.5, 'caminata: con la mitad o menos del tramo a pie, sí', bien && (bien.viajes ? [bien.viajes.map(nombres), bien.aPieKm] : bien));
+  // con dos opciones, no gana una que pasa el tope aunque tenga menos paradas: gana la que camina menos de la mitad
+  const r = ruta(TR, P(0, 300), P(0, 2400), 0.8), w = r && r.viajes && r.viajes[0];
+  t(w && r.aPieKm <= 0.5 * 1.57, 'caminata: la que se ofrece respeta el tope', r && [r.viajes && r.viajes.map(nombres), r.aPieKm]);
+  // la combinación también cuenta lo que se camina entre las dos estaciones
+  const c = ruta(TR, P(950, 2016), P(0, 3360), 0.5);
+  t(c && c.tipo === 'ruta' && c.aPieKm <= 0.5 * 1.7, 'caminata: una combinación que entra en el tope sigue saliendo', c && [c.viajes && c.viajes.map(nombres), c.aPieKm]);
+}
+
 // ---- los textos
 if (L.nombreViaje && L.textoHacia && L.textoParadas && L.resumenRuta && L.kmHastaEstaciones) {
   t(L.nombreViaje({ medio: 'metro', ref: '1' }) === 'Metro 1' && L.nombreViaje({ medio: 'tranvia', ref: 'T3' }) === 'Tranvía T3' && L.nombreViaje({ medio: 'tren', ref: 'C-4' }) === 'Tren C-4', 'nombre: el medio y el número');
@@ -177,6 +194,13 @@ if (L.rutaDeTramo) {
   t(d && d.conLinea === 3 && Math.abs(d.km - (0.2 + 0.055 + 0) * 1.3) < 0.03, 'un día: cuántos tramos tienen línea y cuánto se camina hasta las estaciones', d && [d.conLinea, d.km]);
   const vacio = L.rutasDelDia ? seguro(() => L.rutasDelDia({ steps: [] }, 'zz-nada', nivel(6))) : null;
   t(vacio && vacio.usadas.length === 0 && vacio.km === 0 && vacio.conLinea === 0 && seguro(() => L.rutasDelDia(null, 'zz-lineas', nivel(6))).km === 0, 'un día sin tramos o una ciudad sin datos: nada');
+  // ciudades de islas (Venecia): «cerca» se mide en línea recta y no ve el agua. De San Marcos a la Giudecca proponía bajar en Zattere, del otro lado del
+  // canal; y dentro de la isla grande, Salute y Giglio están a 250 m en línea recta y a más de 1 km a pie. Hasta tener distancias a pie de verdad, no se sugiere línea.
+  const ferrovia = { lat: 45.4411, lng: 12.3211 }, sanMarcos = { lat: 45.4341, lng: 12.3388 }, vTr = (await imp('../../src/data/transporte/venecia.js')).TRANSPORTE;
+  D.registerCity('venecia', { mano: [{ id: 'v-zz', name: 'X' }], gen: [], walks: [], tr: vTr });
+  const enVenecia = seguro(() => L.rutaDeTramo({ mode: 'transit', from: ferrovia, to: sanMarcos }, 'venecia', nivel(6)));
+  t(ruta(vTr, ferrovia, sanMarcos, 0.8) && enVenecia === null, 'agua: en una ciudad de islas no se sugiere línea, aunque la búsqueda encuentre una', enVenecia);
+  t(seguro(() => L.rutaDeTramo(tramo({ boat: true }), 'zz-lineas', nivel(6))) === null, 'agua: un tramo que cruza de isla en barco no lleva línea', seguro(() => L.rutaDeTramo(tramo({ boat: true }), 'zz-lineas', nivel(6))));
 } else t(false, 'existe rutaDeTramo');
 
 // ---- con los datos de verdad

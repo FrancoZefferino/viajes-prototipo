@@ -11,12 +11,14 @@ import { MEDIOS_TR, NOMBRE_TR } from './estaciones.js';
 import { distKm } from './utils.js';
 import { walkLimits } from './prefs.js';
 import { cityTransport } from '../data/index.js';
+import { getCity } from '../data/cities.js';
 
 export const CERCA_MAX_KM = 0.8;
 // «Cerca», en km, a partir del tramo máximo a pie del nivel (300 m en el 1, 500 m en el 2 y 800 m desde el 3)
 export const cercaDe = legKm => { const v = +legKm; return Number.isFinite(v) && v > 0 ? Math.min(CERCA_MAX_KM, v) : 0; };
 const VECINAS_KM = 0.15;      // dos estaciones a esta distancia sirven para combinar
 const MIN_VIAJE_KM = 0.3;     // menos que esto no es un viaje: son dos estaciones del mismo lugar
+const MAX_A_PIE = 0.5;        // lo que se camina hasta las estaciones (en línea recta) no pasa de esta parte del tramo: si no, la línea no ahorra nada
 const A_PIE = 1.3;            // la app estima así lo que se camina sin una ruta real: la línea recta por 1,3
 // Para comparar candidatos entre sí (los minutos que muestra el tramo NO salen de acá): caminar, cada parada y lo que cuesta combinar
 const MIN_KM = 60 / 4.5 * A_PIE, MIN_PARADA = 2, MIN_COMBINAR = 5;
@@ -89,21 +91,21 @@ function porSecuencia(ix, SB) {
   for (const eb of SB) for (const oc of ix.pasa.get(eb.i)) { const key = oc.k + '|' + oc.s; if (!m.has(key)) m.set(key, []); m.get(key).push({ i: eb.i, p: oc.p, w: eb.w }); }
   return m;
 }
-function directa(ix, SA, mapB) {
+function directa(ix, SA, mapB, tope) {
   let best = null;
   for (const ea of SA) for (const oc of ix.pasa.get(ea.i)) {
     const lst = mapB.get(oc.k + '|' + oc.s);
     if (!lst) continue;
     const sec = ix.lineas[oc.k].secs[oc.s];
     for (const eb of lst) {
-      if (eb.i === ea.i || eb.p === oc.p || distKm(ix.est[ea.i], ix.est[eb.i]) < MIN_VIAJE_KM) continue;
+      if (eb.i === ea.i || eb.p === oc.p || ea.w + eb.w > tope || distKm(ix.est[ea.i], ix.est[eb.i]) < MIN_VIAJE_KM) continue;
       const par = paradasEntre(sec, oc.p, eb.p), costo = (ea.w + eb.w) * MIN_KM + par * MIN_PARADA;
       if (!best || costo < best.costo - 1e-9) best = { costo, k: oc.k, de: ea, a: eb, par };
     }
   }
   return best;
 }
-function combinada(ix, SA, mapB) {
+function combinada(ix, SA, mapB, tope) {
   let best = null;
   for (const ea of SA) for (const o1 of ix.pasa.get(ea.i)) {
     const l1 = ix.lineas[o1.k], sec1 = l1.secs[o1.s];
@@ -116,7 +118,7 @@ function combinada(ix, SA, mapB) {
         if (!lst) continue;
         const sec2 = l2.secs[o2.s];
         for (const eb of lst) {
-          if (eb.i === y.i || eb.p === o2.p || eb.i === ea.i || eb.i === x) continue;
+          if (eb.i === y.i || eb.p === o2.p || eb.i === ea.i || eb.i === x || ea.w + eb.w + y.w > tope) continue;
           const par2 = paradasEntre(sec2, o2.p, eb.p), costo = (ea.w + eb.w + y.w) * MIN_KM + (par1 + par2) * MIN_PARADA + MIN_COMBINAR;
           if (!best || costo < best.costo - 1e-9) best = { costo, k1: o1.k, de: ea, x, par1, k2: o2.k, y, a: eb, par2 };
         }
@@ -129,25 +131,30 @@ function combinada(ix, SA, mapB) {
 // Cómo ir de «a» a «b» en una línea. Devuelve:
 //   { tipo: 'ruta', viajes: [{ medio, ref, color, de: { i, n }, a: { i, n }, paradas, hacia: [nombres] }] (uno o dos), aPieKm (línea recta), usadas: [estaciones] }
 //   { tipo: 'sin-recorrido', cercana: { i, n, medio, km } }: hay estación cerca de las dos puntas, pero ninguna línea las une ni con una combinación
-//   null: no hay estación (con alguna línea) cerca de una de las dos puntas, o faltan datos
+//   null: no hay estación (con alguna línea) cerca de una de las dos puntas, habría que caminar más de la mitad del tramo, o faltan datos
 export function buscarRuta(tr, a, b, cercaKm) {
   const ix = indice(tr), c = +cercaKm;
   if (!ix || !punto(a) || !punto(b) || !(c > 0) || distKm(a, b) < MIN_VIAJE_KM) return null;
   const SA = cercanas(ix, a, c), SB = cercanas(ix, b, c);
-  if (!SA.length || !SB.length) return null;
-  const mapB = porSecuencia(ix, SB), d = directa(ix, SA, mapB);
+  // No se ofrece una línea que obligue a caminar más de la mitad del tramo (en Hallstatt, para un tramo de 700 m proponía un barco con 1,8 km a pie)
+  const tope = distKm(a, b) * MAX_A_PIE;
+  if (!SA.length || !SB.length || SA[0].w + SB[0].w > tope) return null;
+  const mapB = porSecuencia(ix, SB), d = directa(ix, SA, mapB, tope);
   if (d) return { tipo: 'ruta', viajes: [viaje(ix, d.k, d.de.i, d.a.i, d.par)], aPieKm: d.de.w + d.a.w, usadas: [d.de.i, d.a.i] };
-  const m = combinada(ix, SA, mapB);
+  const m = combinada(ix, SA, mapB, tope);
   if (m) return { tipo: 'ruta', viajes: [viaje(ix, m.k1, m.de.i, m.x, m.par1), viaje(ix, m.k2, m.y.i, m.a.i, m.par2)], aPieKm: m.de.w + m.y.w + m.a.w, usadas: [...new Set([m.de.i, m.x, m.y.i, m.a.i])] };
   const e = ix.est[SA[0].i];
   return { tipo: 'sin-recorrido', cercana: { i: e.i, n: e.n, medio: e.m, km: SA[0].w } };
 }
 
-// La ruta de un tramo del día. Solo para un tramo que el armado puso en transporte dentro de la ciudad: uno a pie, uno largo «en tren» y el viaje a
-// una excursión quedan como están. El resultado se guarda (la pantalla se redibuja seguido): la misma pregunta devuelve el mismo objeto.
+// La ruta de un tramo del día. Solo para un tramo que el armado puso en transporte dentro de la ciudad: uno a pie, uno largo «en tren», el viaje a
+// una excursión y el cruce de una isla a otra quedan como están. El resultado se guarda (la pantalla se redibuja seguido): la misma pregunta devuelve el mismo objeto.
 const MAX_GUARDADAS = 400;
 export function rutaDeTramo(l, cityId, profile) {
-  if (!l || l.mode !== 'transit' || l.exc || !punto(l.from) || !punto(l.to)) return null;
+  if (!l || l.mode !== 'transit' || l.exc || l.boat || !punto(l.from) || !punto(l.to)) return null;
+  // Ciudades de islas (Venecia): «cerca» se mide en línea recta y no ve el agua. De San Marcos a la Giudecca proponía bajar en Zattere, del otro lado del
+  // canal, y Salute y Giglio están a 250 m en línea recta y a más de 1 km a pie. Hasta tener distancias a pie de verdad a cada estación, no se sugiere línea.
+  if (((getCity(cityId) || {}).transit || {}).water) return null;
   const tr = cityTransport(cityId), ix = indice(tr);
   if (!ix) return null;
   const c = cercaDe(walkLimits(profile).leg), f5 = v => v.toFixed(5), key = `${c}|${f5(l.from.lat)},${f5(l.from.lng)}>${f5(l.to.lat)},${f5(l.to.lng)}`;
