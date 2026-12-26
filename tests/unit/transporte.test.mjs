@@ -307,6 +307,20 @@ const CAJA_J = { s: 47.2, w: 11.3, n: 47.3, e: 11.5 };
   t(c4 && JSON.stringify(c4[3]) === JSON.stringify([[i('Atocha-Cercanías'), i('Nuevos Ministerios'), i('Lejana')]]),
     'andenes: entre dos estaciones cuyo nombre contiene el de la parada gana la más cercana; a más de 300 m ya es otra estación («Lejana»)', c4 && c4[3]);
 }
+// el paso del nombre contenido solo mira estaciones de OpenStreetMap: dos paradas distintas de una línea («Rua da Graça» y «Graça», a 216 m) no se unen entre sí
+{
+  nk = 0;
+  const r = A.armarTransporte({ v: 1, ciudad: 'contenidas', caja: CAJA_J, bus: [], est: [],
+    rutas: [R({ route: 'tram', ref: '28' }, [S(0, 0, 'Rua da Graça'), S(216, 0, 'Graça'), S(900, 0, 'Sapadores')])] });
+  t(JSON.stringify(r.datos.e.map(e => e[1])) === JSON.stringify(['Graça', 'Rua da Graça', 'Sapadores']) && r.datos.l[0][3][0].length === 3, 'andenes: dos paradas distintas con un nombre contenido en el otro («Graça», «Rua da Graça») siguen siendo dos', r.datos.e.map(e => e[1]));
+}
+// el número de andén se saca solo si es una palabra aparte («Bolívia 3» no es «Bolí» + «vía 3»), y también cuando es un rango («Gleis 1-2»)
+{
+  nk = 0;
+  const r = A.armarTransporte({ v: 1, ciudad: 'andenes2', caja: CAJA_J, bus: [], rutas: [],
+    est: [E(0, 0, { name: 'Bolívia 3', railway: 'tram_stop' }), E(1000, 0, { name: 'Hauptbahnhof Gleis 1-2', railway: 'station' }), E(2000, 0, { name: 'Central Platforms 1–4', railway: 'station' })] });
+  t(JSON.stringify(r.datos.e.map(e => e[1])) === JSON.stringify(['Bolívia 3', 'Central', 'Hauptbahnhof']), 'andenes: «Bolívia 3» conserva su nombre; «Gleis 1-2» y «Platforms 1–4» se sacan', r.datos.e.map(e => e[1]));
+}
 // los nombres que no usan letras latinas (griego, cirílico) también se comparan: las dos manos de una parada son una, y la parada de una línea es su estación
 {
   nk = 0;
@@ -439,8 +453,10 @@ if (G.__falta) done();
   // la ventanita dice de dónde salen las líneas y que puede faltar alguna (revisión del 26/12/2026: lo no confirmado no se presenta como confirmado)
   const nota = ES.notaDeLineas;
   t(typeof nota === 'function' && nota('metro', 4) === 'Líneas según OpenStreetMap: puede faltar alguna.' && nota('barco', 1) === nota('metro', 4), 'ventanita: con líneas, dice que salen de OpenStreetMap y que puede faltar alguna', typeof nota === 'function' && nota('metro', 4));
-  t(typeof nota === 'function' && nota('barco', 0) === 'OpenStreetMap no dice qué líneas pasan por acá.' && nota('tele', 0) === nota('barco', 0), 'ventanita: sin líneas, lo dice (no parece una estación sin servicio)', typeof nota === 'function' && nota('barco', 0));
-  t(typeof nota === 'function' && nota('tren', 2) === 'Solo trenes de cercanías, según OpenStreetMap: puede faltar alguno.' && nota('tren', 0) === 'Sin trenes de cercanías en OpenStreetMap: puede haber otros trenes.', 'ventanita: en una estación de tren aclara que solo se muestran los de cercanías', typeof nota === 'function' && [nota('tren', 2), nota('tren', 0)]);
+  // sin líneas, la nota habla de lo que Belanco tiene cargado, no de lo que hay: muchas veces OpenStreetMap sí tiene la línea y es el generador el que
+  // no la carga (un tren que no dice su tipo de servicio, una estación gemela a pocos metros). Revisión del 26/12/2026, ronda 2.
+  t(typeof nota === 'function' && nota('barco', 0) === 'No tenemos cargadas las líneas de esta estación.' && nota('tele', 0) === nota('barco', 0) && nota('metro', 0) === nota('barco', 0), 'ventanita: sin líneas, dice que no las tenemos cargadas (no que no pase ninguna)', typeof nota === 'function' && nota('barco', 0));
+  t(typeof nota === 'function' && nota('tren', 2) === 'Solo trenes de cercanías, según OpenStreetMap: puede faltar alguno.' && nota('tren', 0) === 'No tenemos cargados los trenes de esta estación.', 'ventanita: en una estación de tren aclara que solo se muestran los de cercanías; sin ninguno, que no los tenemos cargados', typeof nota === 'function' && [nota('tren', 2), nota('tren', 0)]);
   const rep = { v: 1, o: [47, 11], e: [[2, 'Central', 1, 1], [2, 'Norte', 9, 9]], l: [[2, 'SWR', '', [[0, 1]]], [2, 'SWR', '112233', [[1, 0]]], [2, 'S1', '', [[0, 1]]]] };
   t(JSON.stringify(ES.lineasDe(rep, 0)) === JSON.stringify([{ medio: 'tren', ref: 'SWR', color: '#112233' }, { medio: 'tren', ref: 'S1', color: '' }]), 'estaciones: dos líneas que se llaman igual en la misma estación se muestran una sola vez (con el color de la que lo tenga)', ES.lineasDe(rep, 0));
 }

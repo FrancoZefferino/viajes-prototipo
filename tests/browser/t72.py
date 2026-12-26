@@ -130,7 +130,7 @@ with sync_playwright() as p:
         chk(pt is not None and v is not None and v['nombre'] == 'Cité' and v['medio'] == 'Metro' and v['lineas'] == ['4'] and v['html'] == 0, 'D: tocar la estación «Cité» abre su ventanita: nombre, «Metro» y la línea 4', [pt, v])
         chk(v is not None and v['nota'] == 'Líneas según OpenStreetMap: puede faltar alguna.', 'D: la ventanita dice de dónde salen las líneas y que puede faltar alguna', v)
         tocar_estacion(pg, 'Paris Montparnasse'); v = ventanita(pg)
-        chk(v is not None and v['medio'] == 'Tren' and v['lineas'] == [] and v['nota'] == 'Sin trenes de cercanías en OpenStreetMap: puede haber otros trenes.', 'D: una estación de tren sin líneas cargadas lo dice (no parece una estación sin trenes)', v)
+        chk(v is not None and v['medio'] == 'Tren' and v['lineas'] == [] and v['nota'] == 'No tenemos cargados los trenes de esta estación.', 'D: una estación de tren sin líneas dice que no las tenemos cargadas (no que no pase ningún tren)', v)
         pt = tocar_estacion(pg, 'Châtelet'); v = ventanita(pg)
         chk(v is not None and v['nombre'] == 'Châtelet' and len(v['lineas']) >= 4 and '1' in v['lineas'] and len(pg.query_selector_all('.tr-pop')) == 1, 'D: tocar otra («Châtelet») cambia la ventanita: una sola abierta, con sus líneas', v)
         pg.click('#filters .trbtn'); pg.wait_for_timeout(400)

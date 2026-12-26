@@ -64,9 +64,10 @@ mismas palabras en cualquier orden. Así la ida y la vuelta son una aunque el n�
 
 **Estaciones:** dos del mismo medio y el mismo nombre a menos de 250 m son una. Una parada de una línea es, en este orden: la estación del
 mismo nombre a menos de 300 m; cualquiera del mismo medio a menos de 100 m; la más cercana (a menos de 300 m) cuyo nombre contiene todas las
-palabras del de la parada, o al revés («Atocha» es «Atocha-Cercanías»). Si no hay ninguna, se crea. Quedan las que tienen línea y las que tienen nombre.
+palabras del de la parada, o al revés («Atocha» es «Atocha-Cercanías»; solo entre las estaciones que OpenStreetMap tiene, no entre paradas de una
+línea). Si no hay ninguna, se crea. Quedan las que tienen línea y las que tienen nombre.
 Del nombre se sacan la letra del muelle («Rialto "B"» → «Rialto») y el número de vía o de andén del final («Atocha - Vía 6», «Chamartín (Vía 3)»,
-«Canary Wharf Platforms 3 & 4», «Hauptbahnhof Gleis 12»); «Gran Vía» no cambia. Los nombres se comparan sin mayúsculas, acentos ni signos, en
+«Canary Wharf Platforms 3 & 4», «Hauptbahnhof Gleis 1-2»); «Gran Vía» y «Bolívia 3» no cambian. Los nombres se comparan sin mayúsculas, acentos ni signos, en
 cualquier alfabeto (griego, cirílico).
 
 **Barcos:**
@@ -95,8 +96,9 @@ No se sube el tope ni se le hace un permiso a la ciudad sin consultarlo con Fran
   primero las del metro, después tren, barco, funicular y teleférico, y al final el tranvía. El nombre se ve desde zoom 15.
 - **Al tocar una:** ventanita con el nombre, el medio y las líneas (con su color si OpenStreetMap lo tiene). Todo se escribe como texto,
   nunca como HTML. Mientras se señala el alojamiento, un lugar o el destino de un paseo, no se abre. Tocar un pin la cierra.
-- **La ventanita siempre dice que la lista puede no estar completa** («Líneas según OpenStreetMap: puede faltar alguna», «OpenStreetMap no dice
-  qué líneas pasan por acá», y en el tren que solo se cargan los de cercanías): lo no confirmado no se muestra como confirmado. No se saca.
+- **La ventanita siempre dice que la lista puede no estar completa** («Líneas según OpenStreetMap: puede faltar alguna»; en el tren, que solo se
+  cargan los de cercanías; sin líneas, «No tenemos cargadas las líneas de esta estación»): lo no confirmado no se muestra como confirmado. No se saca.
+  Sin líneas la nota habla de lo que Belanco tiene, no de lo que hay: muchas veces la línea existe y es el generador el que no la carga.
 - **Botón «Estaciones»** (junto a «Filtros»): las muestra u oculta. En el celular es solo el dibujo.
 - **Filtros:** bloque «Transporte público» con una fila por medio que la ciudad tiene (funicular y teleférico van juntos). No cuenta en
   «n/8» ni lo tocan «Marcar todos» y «Desmarcar todos». Se guarda en `S.tr`.
@@ -142,6 +144,10 @@ No se sube el tope ni se le hace un permiso a la ciudad sin consultarlo con Fran
 - **Una estación le gana el toque a un paseo a pie** si se toca justo donde están los dos.
 - **Líneas sin número:** se nombran por lo que su nombre dice antes de los dos puntos; en una estación, dos que se llaman igual se muestran una vez.
 - **Los datos son los de OpenStreetMap del día en que se bajaron** (la fecha está en cada archivo). Una estación nueva o cerrada después no se entera.
+- **Lo crudo de las 10 primeras ciudades se bajó antes de guardar `disused`, `abandoned`, `name:es`, `name:en` e `int_name`:** en ellas «fuera de
+  servicio» sale solo por el nombre o el operador. Si se vuelven a bajar, sus datos pueden cambiar un poco: leer el control otra vez.
+- **Estaciones gemelas:** OpenStreetMap a veces tiene dos nodos para una estación (París «Paris Austerlitz» y «Paris Austerlitz RER», a 79 m; Berlín
+  «U Potsdamer Platz»; Lisboa «Campolide-A»). Una lleva las líneas y la otra queda sin ninguna, con la nota «No tenemos cargadas…».
 - **Las estaciones no se pueden recorrer con el teclado** (son parte del dibujo del mapa, como las del mapa de fondo).
 - **Paradas de ómnibus:** se bajan (están en lo crudo, con nombre y lugar) pero no van a la app todavía.
 - `src/data/transporte-etiquetas.js` va en el paquete principal: unas pocas decenas de bytes por ciudad. Con las ~250 serán unos 10 KB.

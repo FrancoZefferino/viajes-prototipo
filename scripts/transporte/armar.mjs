@@ -27,8 +27,9 @@ const SIN_SERVICIO = /\b(ehemalig\w*|stillgelegt\w*|disused|abandoned|former|fue
 // Una playa de cargas, por cómo se llama («Estación de Mercancías», «Güterbahnhof»)
 const DE_CARGAS = /\b(mercancias|freight|goods yard|guterbahnhof|rangierbahnhof|marchandises|gare de triage|scalo merci|mercadorias)\b/;
 // El nombre de una estación, sin la letra del muelle («Rialto "B"» → «Rialto») ni el número de vía o de andén al final («Atocha - Vía 6», «Chamartín (Vía 3)»,
-// «Canary Wharf Platforms 3 & 4», «Hauptbahnhof Gleis 12»): así los muelles y los andenes de una estación son una sola. «Gran Vía» no cambia: no lleva número.
-const ANDEN = /\s*[-–—,(]?\s*\b(v[ií]a|platforms?|gleis|voie|binario|and[eé]n|perron|spoor|bahnsteig)\s*\d+[a-z]?(\s*(&|\+|\/|,|y|and|und|et|e)\s*\d+[a-z]?)*\s*\)?\s*$/i;
+// «Canary Wharf Platforms 3 & 4», «Hauptbahnhof Gleis 1-2»): así los muelles y los andenes de una estación son una sola. «Gran Vía» no cambia: no lleva número.
+// La palabra tiene que estar suelta (después de un espacio, un guion, una coma o un paréntesis): «Bolívia 3» no es «Bolí» + «vía 3».
+const ANDEN = /[\s\-–—,(]+(v[ií]a|platforms?|gleis|voie|binario|and[eé]n|perron|spoor|bahnsteig)\s*\d+[a-z]?(\s*(&|\+|\/|,|-|–|y|and|und|et|e)\s*\d+[a-z]?)*\s*\)?\s*$/i;
 const nombreEstacion = v => { const s = String(v || '').trim().replace(/\s*"[A-Za-z]\d?"$/, '').trim(), sin = s.replace(ANDEN, '').trim(); return sin || s; };
 const menor = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const ORD = { n: 0, w: 1, r: 2 };
@@ -131,7 +132,7 @@ export function armarTransporte(crudo, ajustes = {}) {
 
   // 1. Estaciones de OpenStreetMap, unidas por medio y nombre
   const est = [];   // { medio, nombre, nm, lat, lng, pts: [{lat,lng}], lineas: Set }
-  const nueva = (medio, nombre, p, publico = false) => { const e = { medio, nombre, nm: norm(nombre), lat: p.lat, lng: p.lng, pts: [p], lineas: new Set(), publico }; est.push(e); return e; };
+  const nueva = (medio, nombre, p, publico = false, creada = false) => { const e = { medio, nombre, nm: norm(nombre), lat: p.lat, lng: p.lng, pts: [p], lineas: new Set(), publico, creada }; est.push(e); return e; };
   for (const x of [...(crudo.est || [])].sort(porClave)) {
     const t = x.t || {}, medio = medioDeEstacion(t);
     if (!medio) continue;
@@ -149,16 +150,17 @@ export function armarTransporte(crudo, ajustes = {}) {
     let mejor = null, d = Infinity;
     if (nm) for (const e of est) if (e.medio === medio && e.nm === nm) { const m = metros(e, p); if (m <= PARADA_NOMBRE_M && m < d) { mejor = e; d = m; } }
     if (!mejor) for (const e of est) if (e.medio === medio) { const m = metros(e, p); if (m <= PARADA_CERCA_M && m < d) { mejor = e; d = m; } }
-    // … o la más cercana cuyo nombre contiene todas las palabras del de la parada, o al revés («Atocha» es «Atocha-Cercanías»), a la misma distancia que por nombre
+    // … o la más cercana cuyo nombre contiene todas las palabras del de la parada, o al revés («Atocha» es «Atocha-Cercanías»), a la misma distancia que por nombre.
+    // Solo entre las estaciones de OpenStreetMap: dos paradas de una línea con un nombre contenido en el otro («Graça», «Rua da Graça») son dos paradas.
     if (!mejor && nm) {
       const mias = nm.split(' ');
-      for (const e of est) if (e.medio === medio && e.nm) {
+      for (const e of est) if (e.medio === medio && e.nm && !e.creada) {
         const suyas = e.nm.split(' '), [corta, larga] = mias.length <= suyas.length ? [mias, suyas] : [suyas, mias];
         if (!corta.every(w => larga.includes(w))) continue;
         const m = metros(e, p); if (m <= PARADA_NOMBRE_M && m < d) { mejor = e; d = m; }
       }
     }
-    return mejor || nueva(medio, nombre, p);
+    return mejor || nueva(medio, nombre, p, false, true);
   };
 
   // 2. Líneas: los recorridos que entran, juntados por medio, número y red

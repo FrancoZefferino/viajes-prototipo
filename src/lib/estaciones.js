@@ -73,9 +73,11 @@ export function lineasDe(tr, i) {
 
 // Lo que la ventanita de una estación dice debajo de sus líneas. Los datos son de OpenStreetMap y pueden estar incompletos: no se muestran como si
 // fueran la lista entera (en Venecia a varias líneas de vaporetto les faltan sus paradas). Del tren solo se cargan las líneas de cercanías.
+// Sin líneas, la nota habla de lo que Belanco tiene cargado y no de lo que hay: muchas veces la línea existe y es el generador el que no la carga
+// (un tren que no dice su tipo de servicio, una estación gemela a pocos metros que es la que la lleva).
 export function notaDeLineas(medio, cuantas) {
-  if (medio === 'tren') return cuantas > 0 ? 'Solo trenes de cercanías, según OpenStreetMap: puede faltar alguno.' : 'Sin trenes de cercanías en OpenStreetMap: puede haber otros trenes.';
-  return cuantas > 0 ? 'Líneas según OpenStreetMap: puede faltar alguna.' : 'OpenStreetMap no dice qué líneas pasan por acá.';
+  if (medio === 'tren') return cuantas > 0 ? 'Solo trenes de cercanías, según OpenStreetMap: puede faltar alguno.' : 'No tenemos cargados los trenes de esta estación.';
+  return cuantas > 0 ? 'Líneas según OpenStreetMap: puede faltar alguna.' : 'No tenemos cargadas las líneas de esta estación.';
 }
 
 // El dibujo de un tramo en transporte, por cómo nombra la ciudad su transporte: 'ship' (vaporetto o barco), 'bus' (el ómnibus es lo primero que tiene) o 'tram-front'.
