@@ -1,0 +1,191 @@
+// v58.55 · Caminatas 4, parte B · Qué línea tomar en un tramo en transporte (definido con Franco el 26/12/2026).
+// Con las estaciones y los recorridos de la ciudad (parte A: src/lib/estaciones.js, datos de OpenStreetMap) se busca cómo unir las dos puntas de un tramo:
+//   1. una línea directa entre una estación cercana a la salida y otra cercana al destino;
+//   2. si no hay, una combinación (una sola): dos líneas que se cruzan en una estación, o en dos que están a 150 m o menos;
+//   3. si tampoco, se dice cuál es la estación más cercana a la salida («sin recorrido»); y si no hay estación cerca de alguna punta, nada.
+// La estación se elige por lo que sirve, no por la distancia. «Cerca» es el tramo máximo a pie del nivel del viajero, con tope de 800 m.
+// ESTO NO ES EL ARMADO: no decide qué tramos van en transporte ni cuántos minutos llevan (eso es src/lib/optimizer.js y no se toca). Solo agrega,
+// a un tramo que el armado ya puso en transporte, qué línea se puede tomar. No hay horarios: que una línea una dos estaciones no dice si pasa a esa hora.
+// Son funciones puras (se prueban en tests/unit/lineas.test.mjs). Los nombres vienen de afuera: quien los muestre los pone como texto, nunca como HTML.
+import { MEDIOS_TR, NOMBRE_TR } from './estaciones.js';
+import { distKm } from './utils.js';
+import { walkLimits } from './prefs.js';
+import { cityTransport } from '../data/index.js';
+
+export const CERCA_MAX_KM = 0.8;
+// «Cerca», en km, a partir del tramo máximo a pie del nivel (300 m en el 1, 500 m en el 2 y 800 m desde el 3)
+export const cercaDe = legKm => { const v = +legKm; return Number.isFinite(v) && v > 0 ? Math.min(CERCA_MAX_KM, v) : 0; };
+const VECINAS_KM = 0.15;      // dos estaciones a esta distancia sirven para combinar
+const MIN_VIAJE_KM = 0.3;     // menos que esto no es un viaje: son dos estaciones del mismo lugar
+const A_PIE = 1.3;            // la app estima así lo que se camina sin una ruta real: la línea recta por 1,3
+// Para comparar candidatos entre sí (los minutos que muestra el tramo NO salen de acá): caminar, cada parada y lo que cuesta combinar
+const MIN_KM = 60 / 4.5 * A_PIE, MIN_PARADA = 2, MIN_COMBINAR = 5;
+
+const punto = p => !!p && Number.isFinite(p.lat) && Number.isFinite(p.lng);
+const esCircular = sec => sec.length > 3 && sec[0] === sec[sec.length - 1];
+const paradasEntre = (sec, p, q) => { const d = Math.abs(q - p); return esCircular(sec) ? Math.min(d, sec.length - 1 - d) : d; };
+
+// Lo que se arma una vez por ciudad: dónde está cada estación, las líneas con sus secuencias y por cuáles pasa cada estación
+const INDICES = new WeakMap();
+function indice(tr) {
+  if (!tr || typeof tr !== 'object') return null;
+  if (INDICES.has(tr)) return INDICES.get(tr);
+  let ix = null;
+  const o = Array.isArray(tr.o) && Number.isFinite(tr.o[0]) && Number.isFinite(tr.o[1]) ? tr.o : null;
+  if (o && Array.isArray(tr.e) && Array.isArray(tr.l)) {
+    const est = tr.e.map((e, i) => (Array.isArray(e) && MEDIOS_TR[e[0]] !== undefined && Number.isFinite(e[2]) && Number.isFinite(e[3])
+      ? { i, m: MEDIOS_TR[e[0]], n: String(e[1] || ''), lat: o[0] + e[2] / 1e5, lng: o[1] + e[3] / 1e5 } : null));
+    const lineas = [], pasa = new Map(), P = Array.isArray(tr.p) ? tr.p : [];
+    // la punta de una secuencia en un sentido: null = la estación del extremo; [nombres] = las que dicen los datos (vacío: no se sabe). Ver scripts/transporte/armar.mjs
+    const nombreP = n => (Number.isInteger(n) && typeof P[n - 1] === 'string' && P[n - 1] ? [P[n - 1]] : []);
+    const punta = v => (v === 0 ? null : Array.isArray(v) ? [...new Set(v.flatMap(nombreP))] : nombreP(v));
+    for (const l of tr.l) {
+      if (!Array.isArray(l) || MEDIOS_TR[l[0]] === undefined || !Array.isArray(l[3])) continue;
+      const k = lineas.length, medio = MEDIOS_TR[l[0]], ref = String(l[1] || '');
+      // sin el quinto dato, toda la línea termina en sus estaciones de los extremos; si está pero no tiene dos valores por secuencia, no se sabe
+      const p4 = l[4] === undefined ? j => [null, null] : Array.isArray(l[4]) && l[4].length === 2 * l[3].length ? j => [punta(l[4][2 * j]), punta(l[4][2 * j + 1])] : j => [[], []];
+      const todas = l[3].map((s, j) => ({ sec: Array.isArray(s) ? s.filter(i => Number.isInteger(i) && est[i]) : [], pt: p4(j) })).filter(x => x.sec.length >= 2);
+      const secs = todas.map(x => x.sec);
+      lineas.push({ k, medio, ref, nombre: medio + '|' + ref, color: /^[0-9a-f]{6}$/.test(String(l[2] || '')) ? '#' + l[2] : '', secs, puntas: todas.map(x => x.pt) });
+      secs.forEach((sec, s) => sec.forEach((i, p) => { if (!pasa.has(i)) pasa.set(i, []); pasa.get(i).push({ k, s, p }); }));
+    }
+    ix = { est, lineas, pasa, conLinea: [...pasa.keys()].map(i => est[i]), vecinas: new Map(), cache: new Map() };
+  }
+  INDICES.set(tr, ix);
+  return ix;
+}
+// Las estaciones con alguna línea a «km» o menos de un punto (en línea recta), de la más cercana a la más lejana: [{ i, w }]
+function cercanas(ix, p, km) {
+  const dLat = km / 110;
+  return ix.conLinea.filter(e => Math.abs(e.lat - p.lat) <= dLat).map(e => ({ i: e.i, w: distKm(p, e) })).filter(x => x.w <= km).sort((x, y) => x.w - y.w || x.i - y.i);
+}
+function vecinas(ix, i) {
+  if (!ix.vecinas.has(i)) ix.vecinas.set(i, cercanas(ix, ix.est[i], VECINAS_KM).filter(x => x.i !== i));
+  return ix.vecinas.get(i);
+}
+// Hacia dónde va el tren que sirve: la punta de cada secuencia de esa línea que pasa por las dos estaciones, en el sentido del viaje. La punta es la
+// estación del extremo de la secuencia, salvo que los datos digan otra (una línea que sigue fuera de la ciudad: el RER A de París se guarda hasta
+// «Saint-Maur Créteil» y va a «Boissy-Saint-Léger»). Una línea circular no tiene punta. Las secuencias se guardan en un solo sentido: se viaja al derecho o al revés.
+function hacia(ix, nombre, de, a) {
+  const out = [];
+  for (const l of ix.lineas) {
+    if (l.nombre !== nombre) continue;
+    l.secs.forEach((sec, s) => {
+      const p = sec.indexOf(de), q = sec.indexOf(a);
+      if (p < 0 || q < 0 || p === q || esCircular(sec)) return;
+      const pt = l.puntas[s][q > p ? 0 : 1];
+      for (const n of pt === null ? [ix.est[q > p ? sec[sec.length - 1] : sec[0]].n] : pt) if (n && !out.includes(n)) out.push(n);
+    });
+  }
+  return out;
+}
+function viaje(ix, k, de, a, paradas) {
+  const l = ix.lineas[k], x = ix.est[de], y = ix.est[a];
+  return { medio: l.medio, ref: l.ref, color: l.color, de: { i: de, n: x.n }, a: { i: a, n: y.n }, paradas, hacia: hacia(ix, l.nombre, de, a) };
+}
+// Las estaciones cercanas al destino, por secuencia: «línea|secuencia» → [{ i, p, w }]
+function porSecuencia(ix, SB) {
+  const m = new Map();
+  for (const eb of SB) for (const oc of ix.pasa.get(eb.i)) { const key = oc.k + '|' + oc.s; if (!m.has(key)) m.set(key, []); m.get(key).push({ i: eb.i, p: oc.p, w: eb.w }); }
+  return m;
+}
+function directa(ix, SA, mapB) {
+  let best = null;
+  for (const ea of SA) for (const oc of ix.pasa.get(ea.i)) {
+    const lst = mapB.get(oc.k + '|' + oc.s);
+    if (!lst) continue;
+    const sec = ix.lineas[oc.k].secs[oc.s];
+    for (const eb of lst) {
+      if (eb.i === ea.i || eb.p === oc.p || distKm(ix.est[ea.i], ix.est[eb.i]) < MIN_VIAJE_KM) continue;
+      const par = paradasEntre(sec, oc.p, eb.p), costo = (ea.w + eb.w) * MIN_KM + par * MIN_PARADA;
+      if (!best || costo < best.costo - 1e-9) best = { costo, k: oc.k, de: ea, a: eb, par };
+    }
+  }
+  return best;
+}
+function combinada(ix, SA, mapB) {
+  let best = null;
+  for (const ea of SA) for (const o1 of ix.pasa.get(ea.i)) {
+    const l1 = ix.lineas[o1.k], sec1 = l1.secs[o1.s];
+    for (let px = 0; px < sec1.length; px++) {
+      const x = sec1[px];
+      if (px === o1.p || x === ea.i) continue;
+      const par1 = paradasEntre(sec1, o1.p, px);
+      for (const y of [{ i: x, w: 0 }, ...vecinas(ix, x)]) for (const o2 of ix.pasa.get(y.i) || []) {
+        const l2 = ix.lineas[o2.k], lst = l2.nombre === l1.nombre ? null : mapB.get(o2.k + '|' + o2.s);   // una línea no combina consigo misma
+        if (!lst) continue;
+        const sec2 = l2.secs[o2.s];
+        for (const eb of lst) {
+          if (eb.i === y.i || eb.p === o2.p || eb.i === ea.i || eb.i === x) continue;
+          const par2 = paradasEntre(sec2, o2.p, eb.p), costo = (ea.w + eb.w + y.w) * MIN_KM + (par1 + par2) * MIN_PARADA + MIN_COMBINAR;
+          if (!best || costo < best.costo - 1e-9) best = { costo, k1: o1.k, de: ea, x, par1, k2: o2.k, y, a: eb, par2 };
+        }
+      }
+    }
+  }
+  return best;
+}
+
+// Cómo ir de «a» a «b» en una línea. Devuelve:
+//   { tipo: 'ruta', viajes: [{ medio, ref, color, de: { i, n }, a: { i, n }, paradas, hacia: [nombres] }] (uno o dos), aPieKm (línea recta), usadas: [estaciones] }
+//   { tipo: 'sin-recorrido', cercana: { i, n, medio, km } }: hay estación cerca de las dos puntas, pero ninguna línea las une ni con una combinación
+//   null: no hay estación (con alguna línea) cerca de una de las dos puntas, o faltan datos
+export function buscarRuta(tr, a, b, cercaKm) {
+  const ix = indice(tr), c = +cercaKm;
+  if (!ix || !punto(a) || !punto(b) || !(c > 0) || distKm(a, b) < MIN_VIAJE_KM) return null;
+  const SA = cercanas(ix, a, c), SB = cercanas(ix, b, c);
+  if (!SA.length || !SB.length) return null;
+  const mapB = porSecuencia(ix, SB), d = directa(ix, SA, mapB);
+  if (d) return { tipo: 'ruta', viajes: [viaje(ix, d.k, d.de.i, d.a.i, d.par)], aPieKm: d.de.w + d.a.w, usadas: [d.de.i, d.a.i] };
+  const m = combinada(ix, SA, mapB);
+  if (m) return { tipo: 'ruta', viajes: [viaje(ix, m.k1, m.de.i, m.x, m.par1), viaje(ix, m.k2, m.y.i, m.a.i, m.par2)], aPieKm: m.de.w + m.y.w + m.a.w, usadas: [...new Set([m.de.i, m.x, m.y.i, m.a.i])] };
+  const e = ix.est[SA[0].i];
+  return { tipo: 'sin-recorrido', cercana: { i: e.i, n: e.n, medio: e.m, km: SA[0].w } };
+}
+
+// La ruta de un tramo del día. Solo para un tramo que el armado puso en transporte dentro de la ciudad: uno a pie, uno largo «en tren» y el viaje a
+// una excursión quedan como están. El resultado se guarda (la pantalla se redibuja seguido): la misma pregunta devuelve el mismo objeto.
+const MAX_GUARDADAS = 400;
+export function rutaDeTramo(l, cityId, profile) {
+  if (!l || l.mode !== 'transit' || l.exc || !punto(l.from) || !punto(l.to)) return null;
+  const tr = cityTransport(cityId), ix = indice(tr);
+  if (!ix) return null;
+  const c = cercaDe(walkLimits(profile).leg), f5 = v => v.toFixed(5), key = `${c}|${f5(l.from.lat)},${f5(l.from.lng)}>${f5(l.to.lat)},${f5(l.to.lng)}`;
+  if (!ix.cache.has(key)) { if (ix.cache.size >= MAX_GUARDADAS) ix.cache.clear(); ix.cache.set(key, buscarRuta(tr, l.from, l.to, c)); }
+  return ix.cache.get(key);
+}
+// Un día entero (sim = lo que devuelve el armado para ese día): las estaciones que usan sus tramos, cuántos tramos tienen línea y cuántos km se
+// caminan hasta las estaciones (estimado). Para el mapa y para el desglose de caminata.
+export function rutasDelDia(sim, cityId, profile) {
+  const out = { usadas: [], km: 0, conLinea: 0 };
+  if (!sim || !Array.isArray(sim.steps)) return out;
+  for (const l of [...sim.steps.map(s => s && s.leg), sim.back]) {
+    const r = rutaDeTramo(l, cityId, profile);
+    if (!r || r.tipo !== 'ruta') continue;
+    out.conLinea++; out.km += kmHastaEstaciones(r);
+    for (const i of r.usadas) if (!out.usadas.includes(i)) out.usadas.push(i);
+  }
+  return out;
+}
+
+// ---- Los textos (sin HTML)
+// «Metro 1», «Tranvía T3», «Funicular» (sin número), «Vaporetto 1» (en una ciudad que llama así a su barco). Si el número ya trae el medio, no se repite.
+export function nombreViaje(v, etiqueta) {
+  if (!v) return '';
+  const medio = v.medio === 'barco' && /^vaporetto/i.test(String(etiqueta || '')) ? 'Vaporetto' : NOMBRE_TR[v.medio] || '', ref = String(v.ref || '').trim();
+  return !ref ? medio : ref.toLowerCase().startsWith(medio.toLowerCase()) ? ref : `${medio} ${ref}`.trim();
+}
+// «dirección X», «dirección X o Y», «dirección X, Y o Z». Sin punta (una línea circular) o con más de tres, no se dice.
+export function textoHacia(v) {
+  const h = (v && Array.isArray(v.hacia) ? v.hacia : []).filter(Boolean);
+  return !h.length || h.length > 3 ? '' : 'dirección ' + (h.length === 1 ? h[0] : h.slice(0, -1).join(', ') + ' o ' + h[h.length - 1]);
+}
+export const textoParadas = n => (n === 1 ? '1 parada' : n > 1 ? `${n} paradas` : '');
+// En un renglón: «Metro 1, de A a B» o «Metro 2, de A a B, y Metro 1 hasta C»
+export function resumenRuta(r, etiqueta) {
+  if (!r || r.tipo !== 'ruta' || !r.viajes || !r.viajes.length) return '';
+  const [v, w] = r.viajes;
+  return `${nombreViaje(v, etiqueta)}, de ${v.de.n} a ${v.a.n}` + (w ? `, y ${nombreViaje(w, etiqueta)} hasta ${w.a.n}` : '');
+}
+// Lo que se camina hasta las estaciones de una ruta (y entre las dos de una combinación), en km y estimado como el resto de la app
+export const kmHastaEstaciones = r => (r && r.tipo === 'ruta' ? r.aPieKm * A_PIE : 0);

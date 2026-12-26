@@ -3,7 +3,7 @@
 Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/generar.mjs`: no editar a mano.
 
 - Etiqueta de los tramos: «ómnibus o barco»
-- Peso: 3014 bytes (tope 30000)
+- Peso: 3067 bytes (tope 30000)
 - Paradas de ómnibus: 142 · 9 en el centro (no van a la app todavía)
 
 - Tranvía: 5 estaciones · 1 líneas · 0 estaciones sin línea · 1 en el centro

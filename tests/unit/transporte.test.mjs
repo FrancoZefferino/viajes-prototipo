@@ -487,6 +487,57 @@ if (G.__falta) done();
   t(JSON.stringify(tramos(con)) === JSON.stringify(tramos(sin)) && con.end === sin.end && con.walkKm === sin.walkKm, 'armado: con la etiqueta nueva, cada tramo va en el mismo medio y dura y mide lo mismo; el día termina a la misma hora', [con.end, sin.end]);
 }
 
+// =============== v58.55 · parte B: hacia dónde va cada línea (la «dirección» del tramo) ===============
+// Una secuencia se guarda en un solo sentido y cortada por la caja de la ciudad: su última estación NO es siempre la punta de la línea (el RER A de París
+// queda cortado en «Saint-Maur Créteil» y va a «Boissy-Saint-Léger»). Formato (compacto, por el tope de peso: Berlín quedaba afuera con los nombres repetidos):
+//   datos.p = los nombres de las puntas que no son una estación de la ciudad, ordenados y sin repetir (no está si no hay ninguno);
+//   línea[4] = por cada secuencia, dos valores seguidos (hacia el final, hacia el principio): 0 = la punta es la estación del extremo;
+//              n = datos.p[n - 1]; [n, m] = varias; [] = no se sabe (no se dice dirección). No está si toda la línea es 0.
+// «puntas(datos, línea)» lo desarma: por secuencia [hacia el final, hacia el principio], con 1 = la estación del extremo y [nombres] en los otros casos.
+const puntas = (d, l) => l[3].map((_, s) => [0, 1].map(k => { const v = l[4] ? l[4][2 * s + k] : 0; return v === 0 ? 1 : (Array.isArray(v) ? v : [v]).map(n => (d.p || [])[n - 1]); }));
+{
+  const caja = { s: 47.2, w: 11.3, n: 47.3, e: 11.5 };
+  const arma = rutas => A.armarTransporte({ v: 1, ciudad: 'puntas', caja, est: [], bus: [], rutas });
+  const P3 = (x0 = 0) => [S(x0, 0, 'Uno'), S(x0 + 600, 0, 'Dos'), S(x0 + 1200, 0, 'Tres')], inv = p => [...p].reverse();
+  const de = (r, ref) => r.datos.l.find(l => l[1] === ref), pu = (r, ref) => JSON.stringify(puntas(r.datos, de(r, ref)));
+  // entera, con «to» igual a su última parada: la punta es la estación, y no se guarda nada
+  let r = arma([R({ route: 'subway', ref: '1', from: 'Uno', to: 'Tres' }, P3()), R({ route: 'subway', ref: '1', from: 'Tres', to: 'Uno' }, inv(P3()))]);
+  t(pu(r, '1') === '[[1,1]]' && de(r, '1').length === 4 && !('p' in r.datos), 'puntas: una línea entera cuyas puntas son sus estaciones de los extremos no guarda nada (ni lista de nombres)', [de(r, '1'), r.datos.p]);
+  // cortada por la caja: la punta es la que dice OpenStreetMap, no la última estación cargada; varias puntas (ramas afuera) van todas
+  r = arma([R({ route: 'train', ref: 'A', service: 'commuter', from: 'Lejos Oeste', to: 'Lejos Este' }, P3(), 9), R({ route: 'train', ref: 'A', service: 'commuter', from: 'Lejos Este', to: 'Lejos Oeste' }, inv(P3()), 9),
+    R({ route: 'train', ref: 'A', service: 'commuter', from: 'Otra Rama', to: 'Lejos Este' }, P3(), 12), R({ route: 'train', ref: 'A', service: 'commuter', from: 'Lejos Este', to: 'Otra Rama' }, inv(P3()), 12)]);
+  const pa = de(r, 'A'), fin = pa && r.datos.e[pa[3][0][pa[3][0].length - 1]][1], a = pa && puntas(r.datos, pa)[0];
+  t(pa && pa[3].length === 1 && a && JSON.stringify(fin === 'Tres' ? a : [a[1], a[0]]) === '[["Lejos Este"],["Lejos Oeste","Otra Rama"]]', 'puntas: una línea cortada por la caja lleva las puntas que dice OpenStreetMap, todas las de cada lado', [pa, r.datos.p]);
+  t(JSON.stringify(r.datos.p) === '["Lejos Este","Lejos Oeste","Otra Rama"]' && pa[4].length === 2, 'puntas: los nombres van una sola vez, ordenados, en la lista de la ciudad', [r.datos.p, pa[4]]);
+  // un solo sentido cargado: el otro sale de su «from»
+  r = arma([R({ route: 'tram', ref: '5', from: 'Cochera', to: 'Playa' }, P3(), 4)]);
+  t(pu(r, '5') === '[[["Playa"],["Cochera"]]]', 'puntas: con un solo sentido cargado, la vuelta va hacia donde sale la ida', de(r, '5'));
+  // sin «from» ni «to»: entera, las estaciones de los extremos; cortada, no se sabe
+  r = arma([R({ route: 'tram', ref: '6' }, P3()), R({ route: 'tram', ref: '7' }, P3(2000), 3)]);
+  t(pu(r, '6') === '[[1,1]]' && pu(r, '7') === '[[[],[]]]', 'puntas: sin «to» ni «from», una línea entera usa sus extremos y una cortada no dice nada', [de(r, '6'), de(r, '7')]);
+  // el mismo nombre escrito distinto es una sola punta; un texto larguísimo no entra
+  r = arma([R({ route: 'tram', ref: '8', from: 'A', to: 'Saint-Germain-en-Laye' }, P3(), 2), R({ route: 'tram', ref: '8', from: 'B', to: 'saint germain en laye' }, P3(), 5), R({ route: 'tram', ref: '8', from: 'C', to: 'x'.repeat(80) }, P3(), 6)]);
+  t(JSON.stringify(puntas(r.datos, de(r, '8'))[0][0]) === '["Saint-Germain-en-Laye"]', 'puntas: el mismo nombre con otra ortografía no se repite, y uno de más de 40 letras no entra', [de(r, '8'), r.datos.p]);
+  // una variante corta (contenida en la larga) no agrega su punta: ese tren no llega a todas las estaciones de la secuencia
+  r = arma([R({ route: 'subway', ref: '9', from: 'Uno', to: 'Cuatro' }, [...P3(), S(1800, 0, 'Cuatro')]), R({ route: 'subway', ref: '9', from: 'Uno', to: 'Tres' }, P3())]);
+  t(pu(r, '9') === '[[1,1]]' && de(r, '9')[3].length === 1, 'puntas: un servicio corto, contenido en el largo, no suma su punta', de(r, '9'));
+  // la punta escrita con el barrio adelante («Mitte, Tres») o con otra forma del mismo nombre es la estación del extremo
+  r = arma([R({ route: 'tram', ref: '10', from: 'Ciudad Uno', to: 'Mitte, Tres' }, P3()), R({ route: 'tram', ref: '11', from: 'Lejísimos', to: 'Tres (andén 2)' }, P3(3000), 7)]);
+  t(pu(r, '10') === '[[1,1]]' && pu(r, '11') === '[[1,["Lejísimos"]]]', 'puntas: «Mitte, Tres» o «Tres (andén 2)» es la estación «Tres» (también en una línea cortada del otro lado)', [de(r, '10'), de(r, '11')]);
+  // las mismas palabras en otro orden («Noisy-le-Sec-Gare» y «Gare de Noisy-le-Sec») también son el mismo lugar
+  r = arma([R({ route: 'tram', ref: '14', from: 'Uno Gare', to: 'Tres-Gare' }, [S(6000, 0, 'Gare de Uno'), S(6600, 0, 'Dos'), S(7200, 0, 'Gare de Tres')])]);
+  t(pu(r, '14') === '[[1,1]]', 'puntas: el mismo nombre con las palabras en otro orden es la estación del extremo', [de(r, '14'), r.datos.p]);
+  // entera, pero el cartel dice otra cosa que la última parada (un lazo al final): vale el cartel. Si lo que dice es la PRIMERA parada, el dato se contradice: vale la estación
+  r = arma([R({ route: 'tram', ref: '12', from: 'Uno', to: 'Estación Central' }, P3()), R({ route: 'tram', ref: '13', from: 'Tres', to: 'Uno' }, P3(3000))]);
+  t(pu(r, '12') === '[[["Estación Central"],1]]' && pu(r, '13') === '[[1,1]]', 'puntas: en una línea entera vale el cartel si no es la última parada; si nombra la primera, se usa la estación del extremo', [de(r, '12'), de(r, '13'), r.datos.p]);
+  // el mismo recorrido con un servicio que termina en la última estación cargada y otro que sigue afuera: las dos puntas
+  r = arma([R({ route: 'train', ref: 'B', service: 'commuter', from: 'Uno', to: 'Tres' }, P3()), R({ route: 'train', ref: 'B', service: 'commuter', from: 'Uno', to: 'Aeropuerto' }, P3(), 5)]);
+  t(pu(r, 'B') === '[[["Aeropuerto","Tres"],1]]', 'puntas: si un servicio termina en la estación del extremo y otro sigue afuera, van las dos', [de(r, 'B'), r.datos.p]);
+  t(r.datos.l.every(l => l.length === 4 || (Array.isArray(l[4]) && l[4].length === 2 * l[3].length)), 'puntas: cada línea lleva dos valores por secuencia, o nada', r.datos.l);
+  const otro = arma([R({ route: 'train', ref: 'B', service: 'commuter', from: 'Uno', to: 'Aeropuerto' }, P3(), 5), R({ route: 'train', ref: 'B', service: 'commuter', from: 'Uno', to: 'Tres' }, P3())]);
+  t(JSON.stringify(otro.datos) === JSON.stringify(r.datos), 'puntas: el orden de los recorridos en lo crudo no cambia el resultado', [otro.datos.l, r.datos.l]);
+}
+
 // =============== Los datos de las ciudades cargadas (lo que la revisión del 26/12/2026 encontró mirándolos) ===============
 {
   const { readdirSync } = await import('node:fs');
@@ -511,4 +562,24 @@ if (G.__falta) done();
   t(pesadas.length === 0, 'datos: ninguna ciudad pasa el tope de peso', pesadas);
 }
 
+// v58.55: las puntas de las líneas que siguen fuera de la ciudad son las de verdad, no la estación donde las corta la caja
+{
+  const todas = async id => (await import(`../../src/data/transporte/${id}.js`)).TRANSPORTE;
+  const paris = await todas('paris'), berlin = await todas('berlin');
+  const planas = (d, l) => (l ? puntas(d, l).flat(2).filter(x => typeof x === 'string') : []);
+  const rerA = paris.l.find(l => l[0] === 2 && l[1] === 'A'), m1 = paris.l.find(l => l[0] === 0 && l[1] === '1');
+  t(rerA && planas(paris, rerA).includes('Boissy-Saint-Léger') && planas(paris, rerA).includes('Saint-Germain-en-Laye') && !planas(paris, rerA).includes('Saint-Maur Créteil'), 'datos: el RER A de París va a Boissy-Saint-Léger y a Saint-Germain-en-Laye, no a la estación del borde', rerA && rerA[4]);
+  t(m1 && m1.length === 4, 'datos: el Metro 1 de París, que entra entero, usa sus estaciones de los extremos (no guarda puntas)', m1 && m1[4]);
+  const s3 = berlin.l.find(l => l[1] === 'S3');
+  t(s3 && planas(berlin, s3).some(n => /Erkner/.test(n)), 'datos: el S3 de Berlín va a Erkner', s3 && s3[4]);
+  for (const id of ['berlin', 'brujas', 'hallstatt', 'innsbruck', 'lisboa', 'londres', 'madrid', 'oporto', 'paris', 'venecia']) {
+    const d = await todas(id), P = d.p || [], num = n => Number.isInteger(n) && n >= 1 && n <= P.length;
+    const mal = d.l.filter(l => l.length !== 4 && !(l.length === 5 && Array.isArray(l[4]) && l[4].length === 2 * l[3].length && l[4].some(v => v !== 0) && l[4].every(v => v === 0 || num(v) || (Array.isArray(v) && v.length !== 1 && v.every(num)))));
+    const usados = new Set(d.l.flatMap(l => (l[4] || []).flat()).filter(n => n > 0));
+    t(mal.length === 0, `datos: ${id}, todas las líneas llevan sus puntas bien formadas`, mal.slice(0, 2));
+    t(P.every((n, i) => typeof n === 'string' && n && n.length <= 40 && (i === 0 || P[i - 1] < n)) && usados.size === P.length && (!('p' in d) || P.length > 0), `datos: ${id}, la lista de puntas está ordenada, sin repetir, y se usa entera`, [P.length, usados.size]);
+    t(Buffer.byteLength(JSON.stringify(d)) <= A.TOPE_BYTES, `datos: ${id} sigue bajo el tope de peso con las puntas`, Buffer.byteLength(JSON.stringify(d)));
+  }
+  t(berlin.p && berlin.p.length > 0 && paris.p && paris.p.length > 0, 'datos: Berlín y París traen puntas fuera de la ciudad', [berlin.p && berlin.p.length, paris.p && paris.p.length]);
+}
 done();

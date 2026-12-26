@@ -3,7 +3,7 @@
 Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/generar.mjs`: no editar a mano.
 
 - Etiqueta de los tramos: «metro u ómnibus»
-- Peso: 20387 bytes (tope 30000)
+- Peso: 21723 bytes (tope 30000)
 - Paradas de ómnibus: 9197 · 2158 en el centro (no van a la app todavía)
 
 - Metro: 216 estaciones · 16 líneas · 0 estaciones sin línea · 88 en el centro
