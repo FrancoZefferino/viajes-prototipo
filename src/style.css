@@ -2127,3 +2127,21 @@ label.wzline, .wzopt { cursor: pointer; }
   .wzstepper button { width: 38px; }
 }
 @media (prefers-reduced-motion: reduce) { .wzsw, .wzsw::after, .wzmov summary > .ic:last-child { transition: none; } }
+
+/* ---------- v58.53 · Caminatas 3: ventana de los días que superan la preferencia de caminata ---------- */
+.dlg.exceso { width: min(480px, 100%); }
+.dlg.exceso .dlgicon { color: var(--warn); }
+.dlg.exceso .excsub { margin: 0 0 12px; }
+.excrows { display: flex; flex-direction: column; gap: 10px; }
+.excrow { border: 1px solid var(--line-2); border-radius: 14px; padding: 12px 14px; background: var(--card); }
+.excrow[data-pick="fix"] { border-color: var(--accent); background: var(--accent-soft); }
+.excrow h4 { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: var(--ink); }
+.excrow p { margin: 0 0 6px; overflow-wrap: anywhere; }
+.excrow .excnum { color: var(--ink); }
+.excrow .excwhy { font-size: 13.5px; }
+.excrow .excfix { padding-left: 10px; border-left: 3px solid var(--accent-line); color: var(--ink); }
+.excrow .excfix.no { border-left-color: var(--line-2); color: var(--text-2); margin-bottom: 0; }
+.excbtns { display: flex; gap: 8px; margin-top: 10px; }
+.excbtns .btn { flex: 1 1 0; min-height: 44px; border: 1px solid transparent; }
+.excbtns .btn.line { border-color: var(--line-2); }
+#excall { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; padding: 0 4px; font-size: 14px; }

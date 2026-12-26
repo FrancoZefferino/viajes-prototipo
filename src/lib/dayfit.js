@@ -36,7 +36,7 @@ export function evalAll() {
   J.forEach((j, d) => out.push(evalDay(d, d > 0 && J[d - 1].date === j.date ? out[d - 1] : null)));
   return out;
 }
-const evalUpTo = d => { const J = journeys(); return evalDay(d, d > 0 && J[d - 1].date === J[d].date ? evalUpTo(d - 1) : null); };
+export const evalUpTo = d => { const J = journeys(); return evalDay(d, d > 0 && J[d - 1].date === J[d].date ? evalUpTo(d - 1) : null); };
 
 /* ---------------- qué visitas no entran ---------------- */
 // De una simulación: las visitas que no entran en su horario. kind: 'closed' (cerrado ese día), 'season' (fuera de temporada), 'late' (terminaría después del cierre).
@@ -97,12 +97,12 @@ export function dedupeDay(d, id) {
 
 /* ---------------- pasar una visita a otro día / arreglar lo que quedó mal ---------------- */
 const tOf = e => { const it = BY_ID[e.id]; return ((e.outside && it.cat !== 'paseo' && it.cat !== 'excursion') ? Math.min(it.visit, OUTSIDE_MIN) : it.visit) + 15; };
-const entriesOf = k => { const seen = new Set(); return S.assign.filter(a => a.day === k && BY_ID[a.id] && !seen.has(a.id) && seen.add(a.id)); };
+export const entriesOf = k => { const seen = new Set(); return S.assign.filter(a => a.day === k && BY_ID[a.id] && !seen.has(a.id) && seen.add(a.id)); };
 const hasTicketOn = (e, d) => S.tickets.some(t => t.placeId === e.id && dIdx(t.date, t.placeId) === d);
 // Lo que nunca se toca solo: horario fijado, entrada comprada, excursiones y lo que creó la persona (lugares y paseos propios)
-const locked = (e, d) => { const it = BY_ID[e.id]; return !it || !!e.time || it.cat === 'excursion' || !!it.mine || !!it.custom || hasTicketOn(e, d); };
-const dayHas = (k, f) => entriesOf(k).some(e => f(BY_ID[e.id], e));
-const closedOnDay = (it, k) => { const dt = tripDate(k); return it.closed.includes(dt.getDay()) || !!(it.months && !it.months.includes(dt.getMonth() + 1)); };
+export const locked = (e, d) => { const it = BY_ID[e.id]; return !it || !!e.time || it.cat === 'excursion' || !!it.mine || !!it.custom || hasTicketOn(e, d); };
+export const dayHas = (k, f) => entriesOf(k).some(e => f(BY_ID[e.id], e));
+export const closedOnDay = (it, k) => { const dt = tripDate(k); return it.closed.includes(dt.getDay()) || !!(it.months && !it.months.includes(dt.getMonth() + 1)); };
 // Cómo está un día (y el que arranca cuando este termina, si comparten fecha): visitas que no entran, horas de más y si pasa de las 22 h
 const healthOf = list => ({
   n: list.reduce((x, ev) => x + problemsOf(ev.sim).length, 0),
@@ -110,21 +110,21 @@ const healthOf = list => ({
   late: list.reduce((x, ev) => x + (ev.order.length ? Math.max(0, ev.sim.end - LATE_END) : 0), 0),
   tarde: list.reduce((x, ev) => x + tardesOf(ev).reduce((y, p) => y + p.min, 0), 0),   // minutos de atraso a horas fijas
 });
-function look(d) {
+export function look(d) {
   const J = journeys(), ev = evalUpTo(d), list = [ev];
   if (J[d + 1] && J[d + 1].date === J[d].date) list.push(evalDay(d + 1, ev));
   return { ev, h: healthOf(list) };
 }
-const addKm = (id, k) => { const ids = idsOf(k), h = hotelOf(k); return quickRouteKm([...ids, id], h) - quickRouteKm(ids, h); };
+export const addKm = (id, k) => { const ids = idsOf(k), h = hotelOf(k); return quickRouteKm([...ids, id], h) - quickRouteKm(ids, h); };
 // Cambia el día de una visita (y su «no antes de las…» pasa a ser el del día nuevo). Devuelve cómo deshacerlo.
-function moveEntry(e, k, afterOf) {
+export function moveEntry(e, k, afterOf) {
   const old = { day: e.day, has: Object.prototype.hasOwnProperty.call(e, 'after'), after: e.after };
   e.day = k;
   const af = afterOf ? afterOf(k) : null;
   if (af) e.after = af; else delete e.after;
   return () => { e.day = old.day; if (old.has) e.after = old.after; else delete e.after; };
 }
-const fails = (id, ev) => problemsOf(ev.sim).some(p => p.rootId === id) || tardesOf(ev).some(p => p.rootId === id);
+export const fails = (id, ev) => problemsOf(ev.sim).some(p => p.rootId === id) || tardesOf(ev).some(p => p.rootId === id);
 const accepts = (e, hb, ev, ha) => !fails(e.id, ev) && ha.n <= hb.n && ha.over <= hb.over && ha.late <= hb.late && ha.tarde <= hb.tarde;
 
 // ¿Entra la visita (hoy en el día d) en el día k sin que ese día quede con algo que no entra en su horario ni termine después de las 22 h?
@@ -146,6 +146,20 @@ export function moveTargets(d, id, { max = 3, maxTry = 20 } = {}) {
   const out = [];
   for (const k of ks.slice(0, maxTry)) { if (out.length >= max) break; if (fitsOn(d, id, k)) out.push({ k, addKm: addKm(id, k) }); }
   return out;
+}
+
+// ¿Puede recibir ese día esta visita? (lo mismo que el armado: el máximo del tipo, con holgura, y el tiempo del día; un imprescindible no mira los máximos)
+// must: Set de imprescindibles · capOf: { día: { tipo: máximo } } · slack: con holgura · budget: minutos del día según el ritmo (dayBudgetOf).
+// Lo usan el repaso de horarios (repairDays) y, desde la v58.53, el ajuste por caminata (lib/exceso.js).
+export function roomOn(e, k, { must, capOf, slack, budget }) {
+  const it = BY_ID[e.id], im = must.has(e.id), J = journeys();
+  const cp = capOf && capOf[k] ? capOf[k][it.cat] : null;
+  if (!im && cp != null) {
+    const n = entriesOf(k).filter(a => BY_ID[a.id].cat === it.cat).length;
+    if (n + 1 > cp + slackExtra(cp, slack)) return false;
+  }
+  const time = entriesOf(k).reduce((x, a) => x + tOf(a), 0);
+  return time + tOf(e) <= budget * (J[k].shared ? 0.5 : 1) * (im ? MUST_SLACK : 1) + 1e-9;
 }
 
 // Arregla lo que el armado dejó fuera de horario.
@@ -176,17 +190,7 @@ export function repairDays(o = {}) {
   const repairable = (e, d) => made.has(e) && S.assign.includes(e) && !locked(e, d);
   const sameCity = (id, d) => BY_ID[id] && jour(d) && BY_ID[id].city === jour(d).city;
 
-  // ¿Puede recibir ese día esta visita? (lo mismo que el armado: el máximo del tipo, con holgura, y el tiempo del día; un imprescindible no mira los máximos)
-  const roomFor = (e, k) => {
-    const it = BY_ID[e.id], im = must.has(e.id);
-    const cp = o.capOf && o.capOf[k] ? o.capOf[k][it.cat] : null;
-    if (!im && cp != null) {
-      const n = entriesOf(k).filter(a => BY_ID[a.id].cat === it.cat).length;
-      if (n + 1 > cp + slackExtra(cp, slack)) return false;
-    }
-    const time = entriesOf(k).reduce((x, a) => x + tOf(a), 0);
-    return time + tOf(e) <= budget * (J[k].shared ? 0.5 : 1) * (im ? MUST_SLACK : 1) + 1e-9;
-  };
+  const roomFor = (e, k) => roomOn(e, k, { must, capOf: o.capOf, slack, budget });
 
   // 1) pasar a otro día de la misma ciudad
   function relocate(e, d, para) {
