@@ -1,0 +1,201 @@
+# tiempo-maximo: 600
+# v58.56 · Caminatas 5A: taxi o app de viajes como forma de moverse (definido con Franco el 26/12/2026).
+# La lógica está en src/lib/optimizer.js (el modo «taxi»), src/lib/taxi.js (el precio) y src/data/taxi.js (las tarifas oficiales): tests/unit/taxi.test.mjs.
+# Acá se mira lo que ve el viajero.
+# A. Madrid, nivel 1 de caminata, sin elegir nada: el tramo largo va en taxi. El chip dice «~N min en taxi o app» y el rango de precio; la nota dice
+#    «tiempo y precio estimados»; hay botones para ir a pie o en transporte público; la tarjeta del día dice «Taxi o app» y el día trae el aviso de
+#    zonas peatonales una sola vez.
+# B. El Presupuesto suma una línea «Taxi o app», en Transporte, como estimado, con el precio base; con 5 viajeros son 2 taxis. No toca el gasto de
+#    entradas del día.
+# C. Madrid, nivel 2: el tramo sigue en transporte público y dice cuánto sería en taxi (tiempo y precio). «Ir en taxi» lo pasa a taxi como selección
+#    manual y «Traslado recomendado» lo devuelve.
+# D. La pregunta «¿Cómo te vas a mover?»: en Perfil (fila y ventana), en el formulario de preferencias (sigue a la barra mientras no se toque, y sin
+#    tocarla no guarda nada) y en el primer paso del asistente. Elegir «A pie y en transporte público» en el nivel 1 saca el taxi.
+# E. París (todavía sin tarifa oficial leída): el tramo va en taxi, sin precio, y lo dice. El Presupuesto no suma nada.
+# F. Venecia, nivel 1: no hay taxi (ni tramo, ni botón, ni aviso).
+# M. Toledo (sin tarifa propia leída; el precio es la mediana de las ciudades españolas leídas): la app NO dice «tarifa oficial»: dice que es un
+#    precio de referencia con las tarifas de otras ciudades del país. En Madrid (tarifa propia) dice «tarifa oficial».
+# G. A 390 px y a 1280 px nada se desborda.
+# En todas: sin errores de página.
+import sys, json, re; sys.path.insert(0, '/tmp/h8')
+from h import *
+from playwright.sync_api import sync_playwright
+OK = lambda m: print('OK  ', m)
+def FAIL(m): print('FALLA', m)
+def chk(c, m, x=None): (OK if c else FAIL)(m + ('' if c or x is None else '  >>> ' + str(x)[:600]))
+def sec(nombre):
+    def deco(fn):
+        try: fn()
+        except Exception as e: FAIL(f'«{nombre}»: la sección se interrumpió: ' + str(e).strip().splitlines()[0][:240])
+    return deco
+
+MADRID = ('madrid', '2027-03-10', '2027-03-12')
+PARIS = ('paris', '2027-03-10', '2027-03-12')
+VENECIA = ('venecia', '2027-03-10', '2027-03-12')
+TOLEDO = ('wd-Q1289106', 'wd-Q2499221')   # Monasterio de San Juan de los Reyes y Palacio de Galiana: 2,4 km en línea recta
+A = lambda uid, id, day: {'uid': uid, 'id': id, 'day': day}
+UN_TRAMO = [A('a1', 'm-palacio', 0), A('a2', 'm-prado', 0)]
+def nivel(f, **mas): return {'prefs': {'fitness': f, 'priority': 'equilibrado', 'pace': 'normal', 'interests': {'monumento': 4, 'museo': 3, 'paseo': 3, 'parque': 3}, **mas}}
+T = "e => e ? e.textContent.replace(/\\s+/g, ' ').trim() : ''"
+FILAS = """() => { const t = %s; return [...document.querySelectorAll('#timeline .legline.mv')].map(e => ({
+  cls: e.className, chip: t(e.querySelector('.mvchip')), precio: t(e.querySelector('.mvchip .txp')), nota: t(e.querySelector('.mvnote')), btn: [...e.querySelectorAll('.link')].map(t),
+  icono: (e.querySelector('.mvchip svg') || { outerHTML: '' }).outerHTML.length, ancho: [e.scrollWidth, e.clientWidth] })); }""" % T
+def filas(pg): return pg.evaluate(FILAS)
+def taxi(pg, d=0): return pg.evaluate("d => App._taxi(d)", d)
+def lineas(pg): return pg.evaluate("() => App._taxiLineas()")
+def estado(pg): return pg.evaluate("() => JSON.parse(localStorage.getItem('viajes-v4'))")
+def dia(pg, d=0):
+    pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(300); pg.evaluate("d => App.view(d)", d); pg.wait_for_timeout(900)
+def notas_dia(pg): return pg.evaluate("() => [...document.querySelectorAll('#timeline .taxinota')].map(%s)" % T)
+def tarjeta(pg): return pg.evaluate("() => { const t = %s; const c = document.querySelector('#timeline .statcard .scgrid > div'); return c ? t(c.querySelector('b')) + ' · ' + t(c.querySelector('small')) : null; }" % T)
+def tocar(pg, texto):
+    pg.evaluate("""x => { const b = [...document.querySelectorAll('#timeline .legline.mv .link')].find(e => e.textContent.trim() === x); if (!b) throw new Error('no está el botón ' + x); b.click(); }""", texto)
+    pg.wait_for_timeout(900)
+def desborde(pg): return pg.evaluate("() => ({ w: document.documentElement.clientWidth, sw: document.documentElement.scrollWidth })")
+RANGO = r'€ \d+ a \d+'
+
+with sync_playwright() as p:
+    b = browser(p)
+    pg, errs = mk(b, 390)
+
+    @sec('A')
+    def _():
+        setup(pg, *MADRID, assign=UN_TRAMO, extra=nivel(1)); dia(pg)
+        tx, fs = taxi(pg), filas(pg)
+        chk(tx is not None and len(tx) == 1 and tx[0]['modo'] == 'taxi' and not tx[0]['forzado'] and tx[0]['precio'] is not None, 'A: nivel 1 sin elegir nada: el tramo Palacio Real – Prado va en taxi y tiene precio', tx)
+        pr = tx[0]['precio']
+        chk(len(fs) == 1 and 'taxi' in fs[0]['cls'].split() and 'transit' in fs[0]['cls'].split(), 'A: el renglón del tramo es de taxi (con la guía de los tramos que no se caminan)', fs)
+        chk(fs[0]['chip'].startswith(f"~{tx[0]['min']} min en taxi o app") and fs[0]['icono'] > 0, 'A: el chip dice «~N min en taxi o app», con su ícono, y los minutos son los del armado', [fs[0]['chip'], tx[0]['min']])
+        chk(fs[0]['precio'] == f"€ {pr['lo']} a {pr['hi']}" and re.fullmatch(RANGO, fs[0]['precio']) is not None and pr['lo'] < pr['base'] < pr['hi'], 'A: el chip muestra el rango de precio («€ X a Y») y el precio base cae adentro', [fs[0]['precio'], pr])
+        chk(pr['ref'] == 'ciudad' and pr['cur'] == 'EUR' and pr['veh'] == 1 and 'bocm.es' in pr['fuente'], 'A: el precio sale de la tarifa oficial de Madrid (un taxi, en euros, con su fuente)', pr)
+        chk('tiempo y precio estimados' in fs[0]['nota'] and 'a pie serían' in fs[0]['nota'], 'A: la nota dice «tiempo y precio estimados» y cuánto sería a pie', fs[0]['nota'])
+        chk(fs[0]['btn'] == ['Ir a pie', 'Usar transporte público'], 'A: ofrece las otras dos formas: «Ir a pie» y «Usar transporte público»', fs[0]['btn'])
+        chk(tarjeta(pg) == '1 tramo · Taxi o app', 'A: la tarjeta del día dice «1 tramo · Taxi o app»', tarjeta(pg))
+        n = notas_dia(pg)
+        chk(len(n) == 1 and 'zonas peatonales' in n[0] and 'estimados' in n[0] and 'suplementos' in n[0], 'A: el día trae una sola vez el aviso de zonas peatonales y de que el precio es estimado, sin suplementos', n)
+        chk('tarifa oficial de día' in n[0] and 'otras ciudades' not in n[0], 'A: en Madrid (tarifa propia leída) el aviso dice que el precio sale de la tarifa oficial', n)
+        chk(desborde(pg)['sw'] <= desborde(pg)['w'] and fs[0]['ancho'][0] <= fs[0]['ancho'][1] + 1, 'A: a 390 px el renglón no se desborda', [desborde(pg), fs[0]['ancho']])
+        chk(not errs, 'A: sin errores de página', errs[:3])
+
+    @sec('B')
+    def _():
+        ls, tx = lineas(pg), taxi(pg)
+        chk(len(ls) == 1 and ls[0]['day'] == 0 and ls[0]['cat'] == 'transporte' and ls[0]['status'] == 'estimado' and ls[0]['src'] == 'taxi' and ls[0]['cur'] == 'EUR' and ls[0]['qty'] == 1 and abs(ls[0]['amount'] - tx[0]['precio']['base']) < 0.005,
+            'B: el Presupuesto recibe una línea del día: Transporte, estimado, con el precio base del tramo', [ls, tx])
+        pg.evaluate("App.budget()"); pg.wait_for_timeout(700)
+        txt = pg.evaluate("() => [...document.querySelectorAll('.bln')].map(%s)" % T)
+        chk(any('Taxi o app' in x and '1 tramo del itinerario' in x for x in txt), 'B: la pantalla de Presupuesto muestra «Taxi o app · 1 tramo del itinerario»', txt)
+        ayuda = pg.evaluate("() => (document.querySelector('#modal') || document.body).textContent")
+        chk('los tramos en taxi de tu itinerario' in ayuda, 'B: la explicación de qué se suma nombra los tramos en taxi', ayuda[-400:])
+        fila = pg.evaluate("() => { const t = %s; const e = [...document.querySelectorAll('.bln')].find(x => /Taxi o app/.test(x.textContent)); return e ? { txt: t(e), estado: t(e.querySelector('.bst')), editar: !!e.querySelector('.bledit') } : null; }" % T)
+        chk(fila is not None and fila['estado'] == 'Estimado' and not fila['editar'], 'B: figura como «Estimado» y no se edita a mano (sale del itinerario)', fila)
+        pg.evaluate("App.close && App.close()"); pg.wait_for_timeout(200)
+        # cinco viajeros: dos taxis
+        setup(pg, *MADRID, assign=UN_TRAMO, extra={**nivel(1), 'budget': {'people': 5, 'items': [], 'cur': 'EUR', 'amount': 0}}); dia(pg)
+        ls, tx, fs = lineas(pg), taxi(pg), filas(pg)
+        chk(tx[0]['precio']['veh'] == 2 and len(ls) == 1 and ls[0]['veh'] == 2 and abs(ls[0]['amount'] - 2 * tx[0]['precio']['base']) < 0.005, 'B: con 5 viajeros son 2 taxis y la línea suma el doble', [ls, tx])
+        chk(fs[0]['precio'].endswith('(2 taxis)') and fs[0]['precio'].startswith(f"€ {tx[0]['precio']['lo'] * 2} a {tx[0]['precio']['hi'] * 2}"), 'B: …y el tramo muestra el rango de los dos taxis', fs[0]['precio'])
+        chk(not errs, 'B: sin errores de página', errs[:3])
+
+    @sec('C')
+    def _():
+        setup(pg, *MADRID, assign=UN_TRAMO, extra=nivel(2)); dia(pg)
+        tx, fs = taxi(pg), filas(pg)
+        chk(len(tx) == 1 and tx[0]['modo'] == 'transit', 'C: nivel 2 sin elegir: el tramo sigue en transporte público', tx)
+        pr = tx[0]['precio']
+        chk(re.search(r'en taxi serían ~\d+ min \(' + RANGO + r'\)', fs[0]['nota']) is not None and f"(€ {pr['lo']} a {pr['hi']})" in fs[0]['nota'], 'C: la nota dice cuánto sería en taxi: tiempo y precio estimados', fs[0]['nota'])
+        chk(fs[0]['btn'] == ['Ir a pie', 'Ir en taxi'] and not lineas(pg) and not notas_dia(pg), 'C: ofrece «Ir a pie» e «Ir en taxi»; sin taxi elegido no suma al Presupuesto ni hay aviso de taxi', [fs[0]['btn'], lineas(pg), notas_dia(pg)])
+        chk(tarjeta(pg) == '1 tramo · Transporte', 'C: la tarjeta del día dice «Transporte»', tarjeta(pg))
+        tocar(pg, 'Ir en taxi')
+        tx, fs = taxi(pg), filas(pg)
+        chk(tx[0]['modo'] == 'taxi' and tx[0]['forzado'] and 'selección manual' in fs[0]['nota'] and fs[0]['btn'] == ['Ir a pie', 'Usar transporte público', 'Traslado recomendado'], 'C: «Ir en taxi» lo pasa a taxi como selección manual, y aparece «Traslado recomendado»', [tx, fs])
+        chk(len(lineas(pg)) == 1 and len(notas_dia(pg)) == 1 and tarjeta(pg) == '1 tramo · Taxi o app', 'C: …ahora suma al Presupuesto, aparece el aviso y la tarjeta dice «Taxi o app»', [lineas(pg), tarjeta(pg)])
+        tocar(pg, 'Usar transporte público')
+        chk(taxi(pg)[0]['modo'] == 'transit' and taxi(pg)[0]['forzado'], 'C: «Usar transporte público» lo fija en transporte', taxi(pg))
+        tocar(pg, 'Traslado recomendado')
+        chk(taxi(pg)[0]['modo'] == 'transit' and not taxi(pg)[0]['forzado'] and not estado(pg)['legPrefs'], 'C: «Traslado recomendado» lo devuelve a lo automático y no queda nada guardado', [taxi(pg), estado(pg)['legPrefs']])
+        chk(not errs, 'C: sin errores de página', errs[:3])
+
+    @sec('D')
+    def _():
+        # Perfil, nivel 1, sin elegir
+        setup(pg, *MADRID, assign=UN_TRAMO, extra=nivel(1))
+        pg.evaluate("App.tab('profile')"); pg.wait_for_timeout(500)
+        fila = pg.evaluate("() => { const t = %s; const e = [...document.querySelectorAll('#pbody .prow')].find(x => /Cómo te vas a mover/.test(x.textContent)); return e ? t(e) : null; }" % T)
+        chk(fila is not None and 'Taxi o app' in fila, 'D: Perfil muestra la fila «¿Cómo te vas a mover?» y, en el nivel 1 sin elegir, dice «Taxi o app»', fila)
+        chk('move' not in estado(pg)['prefs'], 'D: …sin que haya nada guardado (es lo automático)', estado(pg)['prefs'])
+        pg.evaluate("App.editPref('move')"); pg.wait_for_timeout(400)
+        m = pg.evaluate("() => { const t = %s; const b = document.querySelector('#pf_movebox'); return b ? { auto: b.dataset.auto, ops: [...b.querySelectorAll('.tile-r')].map(t), marcada: (b.querySelector('input:checked') || {}).value, titulo: t(document.querySelector('#modal h2')) } : null; }" % T)
+        chk(m is not None and m['titulo'] == '¿Cómo te vas a mover?' and len(m['ops']) == 2 and m['ops'][0].startswith('A pie y en transporte público') and m['ops'][1].startswith('Taxi o app') and 'Los tramos largos, en taxi o app' in m['ops'][1] and m['marcada'] == 'taxi',
+            'D: la ventana tiene las dos opciones con su subtítulo y marca «Taxi o app»', m)
+        pg.evaluate("() => { document.querySelector('#pf_movebox input[value=publico]').click(); App.savePref(); }"); pg.wait_for_timeout(900)
+        chk(estado(pg)['prefs'].get('move') == 'publico', 'D: al elegir «A pie y en transporte público» y guardar queda guardado', estado(pg)['prefs'])
+        dia(pg)
+        chk(taxi(pg)[0]['modo'] == 'transit' and not lineas(pg), 'D: …y el tramo del nivel 1 pasa a transporte público (la elección expresa prevalece)', taxi(pg))
+        # formulario completo: sin tocar la pregunta, sigue a la barra y no guarda nada
+        setup(pg, *MADRID, assign=UN_TRAMO, extra=nivel(6))
+        pg.evaluate("App.editTripPrefs()"); pg.wait_for_timeout(500)
+        f = pg.evaluate("""() => { const b = document.querySelector('#pf_movebox'), v = () => (b.querySelector('input:checked') || {}).value; const antes = v();
+          const r = document.querySelector('#pf_fit'); r.value = 1; r.dispatchEvent(new Event('input', { bubbles: true })); const en1 = v();
+          r.value = 4; r.dispatchEvent(new Event('input', { bubbles: true })); return { antes, en1, en4: v(), auto: b.dataset.auto }; }""")
+        chk(f == {'antes': 'publico', 'en1': 'taxi', 'en4': 'publico', 'auto': '1'}, 'D: en el formulario, mientras no se toque, la pregunta sigue a la barra de caminata (nivel 1 → taxi)', f)
+        pg.evaluate("() => { const r = document.querySelector('#pf_fit'); r.value = 1; r.dispatchEvent(new Event('input', { bubbles: true })); App.savePrefs(); }"); pg.wait_for_timeout(900)
+        e = estado(pg)['cityPrefs'].get('madrid') or {}   # el formulario se abre en la pestaña de la ciudad: lo que se cambia vale para Madrid
+        chk(e.get('fitness') == 1 and 'move' not in e, 'D: guardar sin tocarla no escribe nada: queda en automático', estado(pg)['cityPrefs'])
+        dia(pg)
+        chk(taxi(pg)[0]['modo'] == 'taxi', 'D: …y con el nivel 1 el tramo va en taxi', taxi(pg))
+        # formulario: al tocarla, queda guardada y ya no sigue a la barra
+        pg.evaluate("App.editTripPrefs()"); pg.wait_for_timeout(500)
+        f = pg.evaluate("""() => { const b = document.querySelector('#pf_movebox'); b.querySelector('input[value=publico]').click();
+          const r = document.querySelector('#pf_fit'); r.value = 1; r.dispatchEvent(new Event('input', { bubbles: true })); return { marcada: (b.querySelector('input:checked') || {}).value, auto: b.dataset.auto }; }""")
+        chk(f == {'marcada': 'publico', 'auto': ''}, 'D: después de tocarla, la barra ya no la cambia', f)
+        pg.evaluate("App.savePrefs()"); pg.wait_for_timeout(900)
+        chk((estado(pg)['cityPrefs'].get('madrid') or {}).get('move') == 'publico', 'D: …y se guarda lo elegido (para Madrid)', estado(pg)['cityPrefs'])
+        # asistente, paso 1
+        wz_abrir(pg, 1)
+        w = pg.evaluate("() => { const t = %s; const c = document.querySelector('.wzmove'); return c ? { titulo: t(c.querySelector('h4')), ops: c.querySelectorAll('.tile-r').length, marcada: (c.querySelector('input:checked') || {}).value } : null; }" % T)
+        chk(w == {'titulo': '¿Cómo te vas a mover?', 'ops': 2, 'marcada': 'publico'}, 'D: el primer paso del asistente trae la pregunta, con lo guardado', w)
+        chk(not errs, 'D: sin errores de página', errs[:3])
+
+    @sec('E')
+    def _():
+        setup(pg, *PARIS, assign=[A('a1', 'arco', 0), A('a2', 'louvre', 0)], extra=nivel(1)); dia(pg)
+        tx, fs = taxi(pg), filas(pg)
+        chk(len(tx) == 1 and tx[0]['modo'] == 'taxi' and tx[0]['precio'] is None, 'E: París, nivel 1: el tramo va en taxi y no hay precio (la tarifa oficial todavía no se pudo leer)', tx)
+        chk(fs[0]['chip'] == f"~{tx[0]['min']} min en taxi o app" and fs[0]['precio'] == '' and 'sin precio de referencia en esta ciudad' in fs[0]['nota'] and 'tiempo estimado' in fs[0]['nota'], 'E: el chip no muestra precio y la nota lo dice', fs[0])
+        chk(not lineas(pg) and len(notas_dia(pg)) == 1, 'E: el Presupuesto no suma nada, y el aviso del día sigue estando', [lineas(pg), notas_dia(pg)])
+        n = notas_dia(pg)[0]
+        chk('zonas peatonales' in n and 'tarifa oficial de día' not in n and 'suplementos' not in n and 'por eso no mostramos precio' in n, 'E: el aviso no habla de un precio que no hay: dice que no tenemos la tarifa oficial de la ciudad', n)
+        chk(not errs, 'E: sin errores de página', errs[:3])
+
+    @sec('F')
+    def _():
+        setup(pg, *VENECIA, assign=[A('a1', 'v-marcos', 0), A('a2', 'v-rialto', 0)], extra=nivel(1, move='taxi')); dia(pg)
+        tx, fs = taxi(pg), filas(pg)
+        chk(len(tx) == 1 and tx[0]['modo'] == 'transit' and tx[0]['precio'] is None, 'F: Venecia, nivel 1 y «Taxi o app» elegido: el tramo va en transporte, sin taxi', tx)
+        chk('Ir en taxi' not in fs[0]['btn'] and 'en taxi' not in fs[0]['nota'] and not notas_dia(pg) and not lineas(pg), 'F: no hay botón «Ir en taxi», ni alternativa en taxi, ni aviso, ni línea de presupuesto', [fs[0], notas_dia(pg)])
+        chk(not errs, 'F: sin errores de página', errs[:3])
+    @sec('M')
+    def _():
+        setup(pg, 'toledo', '2027-03-10', '2027-03-12', assign=[A('a1', TOLEDO[0], 0), A('a2', TOLEDO[1], 0)], extra=nivel(1)); dia(pg)
+        tx, fs = taxi(pg), filas(pg)
+        chk(len(tx) == 1 and tx[0]['modo'] == 'taxi' and tx[0]['precio'] is not None and tx[0]['precio']['ref'] == 'mediana' and tx[0]['precio']['fuente'] is None, 'M: Toledo: el tramo va en taxi y el precio sale de la mediana del país (sin fuente propia)', tx)
+        chk(re.fullmatch(RANGO, fs[0]['precio']) is not None and 'precio de referencia del país' in fs[0]['nota'] and 'tiempo y precio estimados' in fs[0]['nota'], 'M: el tramo muestra el rango y dice que es un precio de referencia del país', fs[0])
+        n = notas_dia(pg)
+        chk(len(n) == 1 and 'tarifa oficial de día' not in n[0] and 'no tenemos la tarifa oficial de esta ciudad' in n[0] and 'otras ciudades del país' in n[0] and 'suplementos' in n[0], 'M: el aviso del día NO dice «tarifa oficial»: dice que es una referencia con las tarifas de otras ciudades del país', n)
+        chk(len(lineas(pg)) == 1 and lineas(pg)[0]['status'] == 'estimado', 'M: el Presupuesto lo suma como estimado', lineas(pg))
+        chk(not errs, 'M: sin errores de página', errs[:3])
+    pg.context.close()
+
+    pg, errs = mk(b, 1280, 800, False)
+    @sec('G')
+    def _():
+        setup(pg, *MADRID, assign=UN_TRAMO, extra=nivel(1)); dia(pg)
+        fs, m = filas(pg), desborde(pg)
+        chk(len(fs) == 1 and 'taxi' in fs[0]['cls'].split() and re.fullmatch(RANGO, fs[0]['precio']) is not None and fs[0]['ancho'][0] <= fs[0]['ancho'][1] + 1 and m['sw'] <= m['w'], 'G: a 1280 px el tramo en taxi se ve entero y nada se desborda', [fs, m])
+        pg.evaluate("App.tab('profile')"); pg.wait_for_timeout(400); pg.evaluate("App.editPref('move')"); pg.wait_for_timeout(400)
+        t = pg.evaluate("() => [...document.querySelectorAll('#pf_movebox .tile-r')].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), e.scrollWidth <= e.clientWidth + 1]; })")
+        chk(len(t) == 2 and abs(t[0][0] - t[1][0]) <= 2 and t[0][1] and t[1][1], 'G: las dos tarjetas de la pregunta tienen el mismo ancho y su texto entra', t)
+        chk(not errs, 'G: sin errores de página', errs[:3])
+    pg.context.close()
+    b.close()

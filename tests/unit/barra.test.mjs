@@ -64,7 +64,11 @@ const CASOS = [
   ['louvre', 'notredame', 6, 'comodidad', 'transit'],           // ahorra 8 minutos: 4 o más
   ['eiffel', 'rodin', 10, 'ahorrar', 'transit'],                // 2,08 km: nunca más de 2
 ];
-for (const [a, b, f, priority, modo] of CASOS) { const l = leg(a, b, { fitness: f, priority }); t(l.mode === modo, `58.51: ${a} → ${b}, nivel ${f}, ${priority}: ${modo === 'walk' ? 'a pie' : 'en transporte'}`, [l.mode, l.walkKm]); }
+// v58.56 · Caminatas 5A: desde ahora, sin elegir «¿Cómo te vas a mover?», lo que el nivel 1 no camina va en taxi. Esta tabla prueba qué se camina
+// y qué no (eso no cambió), así que se fija «transporte público» para todos los niveles; el taxi del nivel 1 está en tests/unit/taxi.test.mjs
+// y en la última línea de este bloque.
+for (const [a, b, f, priority, modo] of CASOS) { const l = leg(a, b, { fitness: f, priority, move: 'publico' }); t(l.mode === modo, `58.51: ${a} → ${b}, nivel ${f}, ${priority}: ${modo === 'walk' ? 'a pie' : 'en transporte'}`, [l.mode, l.walkKm]); }
+{ const l = leg('notredame', 'saintechapelle', { fitness: 1, priority: 'ahorrar' }); t(l.mode === 'taxi', '58.56: notredame → saintechapelle, nivel 1, sin elegir cómo moverse: en taxi (antes de la 58.56 iba en transporte)', [l.mode, l.walkKm]); }
 
 // f) más nivel nunca camina menos, con las tres movilidades
 const D = await import('../../src/data/index.js');
@@ -107,7 +111,7 @@ for (const a of CERCA) { const b = CERCA.find(x => x !== a && distKm(a, x) * 1.3
 t(!!par, '58.51: (control) en París hay dos lugares a menos de 300 m a pie entre sí, lejos de la Torre Eiffel', par);
 if (par) {
   const DIA = [...par, 'eiffel', 'orsay'];
-  reset({ fitness: 1, priority: 'equilibrado' });
+  reset({ fitness: 1, priority: 'equilibrado', move: 'publico' });   // v58.56: «transporte público» elegido (sin elegir, el nivel 1 va en taxi: abajo)
   sim = opt.simulate(DIA, opt.makeCtx(S, 1)); l = sim.steps[1].leg;
   t(l.mode === 'walk' && !l.capped && sim.steps[3].leg.mode === 'transit', '58.51: (de partida) nivel 1, sin nada fijado: el tramo corto se camina (el día queda bajo el máximo) y Eiffel → Orsay va en transporte', [par, l.mode, l.walkKm, sim.steps[3].leg.mode]);
   S.legPrefs = { [clave]: 'walk' };
@@ -116,6 +120,10 @@ if (par) {
   t(fijo.mode === 'walk' && fijo.forced === true && !fijo.capped, '58.51: con «Ir a pie» fijado, Eiffel → Orsay se camina y no lleva la marca del máximo', [fijo.mode, fijo.forced, fijo.capped]);
   t(l.mode === 'transit', '58.51: los km fijados a mano cuentan contra el máximo del día: el tramo corto sin fijar pasa a transporte', [l.mode, l.walkKm]);
   t(l.capped === true && !l.forced, '58.51: …y queda marcado como pasado por el máximo del día (`capped`), no como elección manual', [l.capped, l.forced]);
+  // v58.56: lo mismo sin elegir cómo moverse (nivel 1 → taxi): el tramo corto que el máximo del día saca de «a pie» va en taxi, con la misma marca
+  reset({ fitness: 1, priority: 'equilibrado' }); S.legPrefs = { [clave]: 'walk' };
+  sim = opt.simulate(DIA, opt.makeCtx(S, 1)); l = sim.steps[1].leg;
+  t(l.mode === 'taxi' && l.capped === true && !l.forced && sim.steps[3].leg.mode === 'walk', '58.56: nivel 1 sin elegir cómo moverse: el tramo corto que pasa el máximo del día va en taxi, marcado igual (`capped`)', [l.mode, l.capped, l.forced, sim.steps[3].leg.mode]);
   S.legPrefs = {};
 }
 

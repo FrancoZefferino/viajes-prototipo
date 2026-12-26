@@ -167,7 +167,9 @@ with sync_playwright() as p:
         chk(m is not None and m.group(3) == renglon(r['cercana']['km'] * 1.3), 'E: la distancia a esa estación es la estimada de la app (línea recta por 1,3)', [m and m.group(3), r['cercana']])
         chk(len(tr) == 1 and tr[0]['chip'] == f"~{R[0]['min']} min en metro, tranvía u ómnibus" and 'estimado' in tr[0]['nota'], 'E: el chip sigue diciendo «en metro, tranvía u ómnibus»', tr)
         chk(nota_dia(pg) is None, 'E: sin ninguna línea para mostrar, el día no lleva el aviso de las líneas', nota_dia(pg))
-        setup(pg, *PARIS, assign=[A('a1', 'eiffel', 0), A('a2', 'notredame', 0)], extra=nivel(1)); dia(pg, 0)
+        # v58.56: desde Caminatas 5A el nivel 1 sin elegir va en taxi (ahí no hay línea que buscar: tests/browser/t74.py). Acá se mira el radio de
+        # 300 m del nivel 1 para un tramo en transporte, así que se elige «transporte público».
+        setup(pg, *PARIS, assign=[A('a1', 'eiffel', 0), A('a2', 'notredame', 0)], extra={'prefs': {**nivel(1)['prefs'], 'move': 'publico'}}); dia(pg, 0)
         R, tr = rutas(pg, 0), en_transporte(pg)
         chk(R and len(R) == 1 and R[0]['modo'] == 'transit' and R[0]['r'] is None, 'E: nivel 1, Torre Eiffel – Notre-Dame: no hay estación a menos de 300 m de las dos puntas', R)
         chk(len(tr) == 1 and tr[0]['ruta'] is None and tr[0]['chip'] == f"~{R[0]['min']} min en metro, tranvía u ómnibus" and nota_dia(pg) is None, 'E: el tramo queda como antes', tr)

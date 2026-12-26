@@ -13,8 +13,9 @@ import { hoursState, hoursSuffix, datosLine } from './lib/estado.js';
 import { CITIES, getCity, destinoDeExcursion } from './data/cities.js';
 import { PROVIDERS, offersFor } from './data/providers.js';
 import { S, UI, save, tx, begin, commit, storedTrips, isUnsaved, onSaveState, resetState, freshTrip, freshState, activeTripId, tripEntries, tripState, openTrip, addTrip, importTrip, renameTrip, duplicateTrip, removeTrip, nextAfterRemove, onSaveFail, isRealTrip, BUDGET_MAX } from './lib/state.js';
-import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, SCALE, level, defaultPrefs, PRIO_TXT, PRIO_HINT, PACE_TXT, PACE_ICON, profileFor, perDayFrom, perDayOther, walkHint, fitnessText } from './lib/prefs.js';
-import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN, WALK_SPEED } from './lib/optimizer.js';
+import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, SCALE, level, defaultPrefs, PRIO_TXT, PRIO_HINT, PACE_TXT, PACE_ICON, MOVE_TXT, MOVE_HINT, MOVE_ICON, moveMode, walkLevel, profileFor, perDayFrom, perDayOther, walkHint, fitnessText } from './lib/prefs.js';
+import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN, WALK_SPEED, taxiMinutes } from './lib/optimizer.js';
+import { precioTaxi, textoRango, lineasDeTaxi, hayTaxi, origenPrecio } from './lib/taxi.js';
 import { evalAll, problemsOf, problemText, moveTargets, fitsOn, repairDays, dupIds, dedupeDay } from './lib/dayfit.js';
 import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, calendarRef, canGoBack, cityHasStops, onlyTripOn } from './lib/trip.js';
 import { autoPlanSteps } from './lib/autoplan.js';
@@ -808,6 +809,7 @@ function renderHome() {
 // Lo personal: la cuenta, Mis viajes y el estilo de viaje. Se entra por la «F» de arriba (con sesión), por «Mi cuenta», «Mis viajes» y «Preferencias de viaje» de Ajustes, o por la tarjeta «Preferencias» de Inicio.
 // Las preferencias que marcaste, una por fila. Tocá una fila para cambiarla.
 const PRIO_SHORT = { ahorrar: 'Ahorro', equilibrado: 'Balanceado', comodidad: 'Comodidad' };
+const MOVE_SHORT = { publico: 'Transporte público', taxi: 'Taxi o app' };   // v58.56
 function renderProfile() {
   const p = S.prefs, own = !!S.cityPrefs[S.trip.city];
   const chips = INTEREST_CATS.map(c => { const on = p.interests[c] > 0; return `<span class="ichip ${on ? 'on' : ''}">${on ? ic('check', 13) : ''}${INTEREST_LABEL[c]} · ${p.interests[c]}</span>`; }).join('');
@@ -826,6 +828,7 @@ function renderProfile() {
     ${row('pace', 'timer', 'Ritmo de viaje', PACE_TXT[p.pace])}
     ${row('fit', 'person-standing', 'Preferencia de caminata', fitnessText(p.fitness))}
     ${row('prio', 'train-front', 'Preferencia de movilidad', PRIO_SHORT[p.priority])}
+    ${row('move', MOVE_ICON[moveMode(p)], '¿Cómo te vas a mover?', MOVE_SHORT[moveMode(p)])}
   </div>
   <button class="prow pplan" onclick="App.wizard()"><span class="pic">${ic('sparkles', 22)}</span><span class="ptx"><b>Generar itinerario inteligente</b><small>Usa estas preferencias para generar tu itinerario.</small></span>${ic('chevron-right', 18, 'pch')}</button>
   ${noTrip() ? '' : `<p style="text-align:center"><button class="link" onclick="App.editTripPrefs()">Preferencias distintas por ciudad</button></p>`}`;
@@ -976,10 +979,11 @@ async function switchToTrip(id) {
 let PE = null;
 function openPrefEdit(kind) {
   const p = S.prefs; PE = kind;
-  const T = { fit: ['Preferencia de caminata', 'Elegí cuánto te gusta caminar: con eso calculamos tramos y jornadas.'], pace: ['Ritmo de viaje', 'Cuántas visitas te conviene hacer por día.'], prio: ['Preferencia de movilidad', 'Cuándo preferís usar transporte público en vez de caminar.'], int: ['Tus intereses', 'Cuanto más te interese algo, más lugares así te sugerimos.'] }[kind];
+  const T = { fit: ['Preferencia de caminata', 'Elegí cuánto te gusta caminar: con eso calculamos tramos y jornadas.'], pace: ['Ritmo de viaje', 'Cuántas visitas te conviene hacer por día.'], prio: ['Preferencia de movilidad', 'Cuándo preferís usar transporte público en vez de caminar.'], move: ['¿Cómo te vas a mover?', 'Lo que se camina lo sigue decidiendo tu preferencia de caminata.'], int: ['Tus intereses', 'Cuanto más te interese algo, más lugares así te sugerimos.'] }[kind];
   const body = kind === 'fit' ? fitBlockHtml(p)
     : kind === 'pace' ? tiles('pf_pace', PACE_TXT, p.pace, PACE_ICON)
     : kind === 'prio' ? tiles('pf_prio', PRIO_TXT, p.priority, {}, PRIO_HINT, 'onchange="App.fitInput()"')
+    : kind === 'move' ? moveBlockHtml(p)
     : `${SCALE_HINT}<div class="irows">${INTEREST_CATS.map(c => `<div class="irow"><span class="il">${INTEREST_ICON[c]} ${INTEREST_LABEL[c]}</span>${seg6('int_' + c, p.interests[c])}</div>`).join('')}</div>`;
   openModal(`<h2>${T[0]}</h2><p class="small">${T[1]}</p>${body}<div class="stack" style="margin-top:16px"><button class="btn block" onclick="App.savePref()">Guardar</button><button class="btn block line" onclick="App.close()">Cancelar</button></div>`, 'wide');
   if (kind === 'fit') fitInput();
@@ -989,6 +993,7 @@ function savePref() {
   if (PE === 'fit') p.fitness = +$('#pf_fit').value || 6;
   else if (PE === 'pace') p.pace = val('pf_pace', p.pace);
   else if (PE === 'prio') p.priority = val('pf_prio', p.priority);
+  else if (PE === 'move') { const m = readMove(); if (m) p.move = m; else delete p.move; }
   else INTEREST_CATS.forEach(c => { p.interests[c] = level(val('int_' + c, p.interests[c]), p.interests[c]); });
   PE = null; S.prefs = p;
   applyInterestFilters(prof()); if (!save()) return; closeModal(true); refresh(); okToast('Preferencias guardadas');
@@ -1006,7 +1011,9 @@ const SNAME = Object.fromEntries(B_STATUS);
 const bm = (v, cur) => fmtExact(v, cur);     // importes exactos, con centavos
 // La cotización de cuando algo se pagó: se conserva si no cambió el pago; si recién ahora se marca como pagado, es la de hoy (si hay una real guardada)
 const fxFor = (prev, next) => next.status !== 'pagado' ? null : prev && prev.status === 'pagado' && prev.fx && prev.amount === next.amount && prev.cur === next.cur ? prev.fx : fxNow();
-function bData() { const cur = getDisplayCur(), rates = getRates(), ls = budgetLines(); return { cur, rates, ls, sm: summarize(ls, cur, rates) }; }
+// v58.56: a las líneas del presupuesto se suman los taxis del itinerario, una línea por día («Transporte · estimado», por vehículo). No entran en el tope de entradas.
+const taxiLines = () => lineasDeTaxi(PLANS, jCity, S.budget.people || 1);
+function bData() { const cur = getDisplayCur(), rates = getRates(), ls = [...budgetLines(), ...taxiLines()]; return { cur, rates, ls, sm: summarize(ls, cur, rates) }; }
 const bAvail = (B, cur, rates) => (B.amount ? convert(B.amount, B.cur, cur, rates) : 0);
 const bChips = (t, cur, approx) => ['pagado', 'reservado', 'estimado'].map(k => `<span class="bchip s-${k}"><i></i>${SNAME[k]} <b>${approx ? '≈ ' + fmtMoney(t[k], cur) : bm(t[k], cur)}</b></span>`).join('');
 // Barra con las tres partes (pagado, reservado, estimado). Si hay presupuesto disponible, una marca muestra hasta dónde llega.
@@ -1029,7 +1036,7 @@ function budgetMini() {
 // Una línea de gasto dentro de un día
 function bLine(l, cur, rates) {
   const v = convert(l.amount, l.cur, cur, rates), orig = l.cur !== cur ? fmtMoney(l.amount, l.cur) : '';
-  const note = [l.orphan ? 'Fuera del itinerario: su día ya no existe' : '', l.src === 'place' ? `Visita${l.qty > 1 ? ' · ' + l.qty + ' personas' : ''}` : l.src === 'ticket' ? `Entrada${l.qty > 1 ? ' × ' + l.qty : ''}` : l.src === 'transfer' ? 'Traslado' : '', orig && `(${orig})`].filter(Boolean).join(' ');
+  const note = [l.orphan ? 'Fuera del itinerario: su día ya no existe' : '', l.src === 'place' ? `Visita${l.qty > 1 ? ' · ' + l.qty + ' personas' : ''}` : l.src === 'ticket' ? `Entrada${l.qty > 1 ? ' × ' + l.qty : ''}` : l.src === 'transfer' ? 'Traslado' : l.src === 'taxi' ? `${l.qty} ${l.qty === 1 ? 'tramo' : 'tramos'} del itinerario${l.veh > 1 ? ' · ' + l.veh + ' taxis' : ''}` : '', orig && `(${orig})`].filter(Boolean).join(' ');
   const edit = l.src === 'manual' ? `<button class="bledit" data-id="${esc(l.id)}" onclick="App.bItem(this.dataset.id)" aria-label="Editar gasto">${ic('pencil', 14)}</button>` : '';
   return `<li class="bln"><span class="blc">${ic(catOf(l.cat)[2], 15)}</span><span class="blt">${esc(l.title)}${note ? `<small>${esc(note)}</small>` : ''}</span><span class="blr"><b class="blv">${bm(v, cur)}</b><span class="bst s-${l.status}">${SNAME[l.status]}</span></span>${edit}</li>`;
 }
@@ -1070,7 +1077,7 @@ function openBudget(keep) {
     </div>
     <h3 class="sech">Por categoría</h3><div class="bcats">${catRows}</div>
     <h3 class="sech">Por día</h3><div class="bdays">${dayRows}${freeRow}</div>
-    <p class="small" style="margin:8px 0 0">${ic('info', 13)} Se suma solo lo que cargás en tus entradas, tus visitas con precio (por persona × personas, sin las que hacés «solo por fuera») y tus traslados con costo. Lo demás lo agregás a mano.</p>
+    <p class="small" style="margin:8px 0 0">${ic('info', 13)} Se suma solo lo que cargás en tus entradas, tus visitas con precio (por persona × personas, sin las que hacés «solo por fuera»), tus traslados con costo y los tramos en taxi de tu itinerario (estimados, un taxi cada 4 personas). Lo demás lo agregás a mano.</p>
     ${noteFx(sm)}${noteUnknown()}
     <button class="btn block" style="margin-top:12px" onclick="App.bItem()">${ic('plus', 16)} Agregar gasto</button>
     <div class="paynote">${ic('info', 15)} <span>${NOTICE}</span></div>`, 'wide budmodal');
@@ -1607,23 +1614,45 @@ function allDaysSummary() {
 // (cuánto serían a pie, o cuánto en transporte si te conviene). La guía del costado imita al mapa: punteada a pie, de guiones en transporte.
 // v58.55 · Caminatas 4, parte B: un tramo en transporte dice además qué línea tomar (lib/lineas.js), si la ciudad tiene sus estaciones cargadas y hay una
 // que sirva: el chip nombra la línea y debajo van las estaciones, la dirección y las paradas. Los minutos son los del armado: no cambian por la línea.
+// v58.56 · El aviso de un día con tramos en taxi. Lo que dice del precio depende de dónde sale: de la tarifa oficial (de la ciudad o nacional), de
+// la mediana de otras ciudades del país (no se la llama «tarifa oficial») o de ningún lado (no hay precio y se dice).
+function notaTaxi(cid) {
+  const o = origenPrecio(cid), sup = 'suplementos (aeropuerto, equipaje, noche o festivos)';
+  return 'En zonas peatonales, el taxi te deja en el punto más cercano. ' + (
+    o === 'mediana' ? `El tiempo y el precio son estimados: no tenemos la tarifa oficial de esta ciudad, así que el precio es una referencia con las tarifas oficiales de otras ciudades del país, sin ${sup}.`
+    : o ? `El tiempo y el precio son estimados: el precio sale de la tarifa oficial de día y no incluye ${sup}.`
+    : 'El tiempo es estimado. Todavía no tenemos la tarifa oficial de esta ciudad: por eso no mostramos precio.');
+}
 function legRow(l, fromHotel, back, tour, cid) {
   if (!l) return '';
   if (tour && l.mode === 'train') return `<div class="legline">${ic('bus')} ~${fmtDur(l.min)} · traslado incluido en tu excursión organizada</div>`;
-  const walk = l.mode === 'walk', lead = fromHotel ? '<span class="lh">desde el alojamiento</span> ' : back ? '<span class="lh">regreso al alojamiento</span> ' : '';
+  const walk = l.mode === 'walk', taxi = l.mode === 'taxi', gente = S.budget.people || 1, lead = fromHotel ? '<span class="lh">desde el alojamiento</span> ' : back ? '<span class="lh">regreso al alojamiento</span> ' : '';
   const ruta = cid ? rutaDeTramo(l, cid, prof()) : null, linea = chipDeRuta(ruta, l.label);
+  const ptx = taxi && cid ? precioTaxi(cid, l.straight, gente) : null;   // v58.56: el precio estimado de un tramo en taxi (null si la ciudad no tiene)
   const chip = walk ? `${ic('footprints', 15)} <b>${fmtDur(l.min)}</b> a pie · ${km(l.km)}${l.real ? '' : ' (aprox.)'}`
     : l.mode === 'train' ? `${ic('train-front', 15)} <b>~${fmtDur(l.min)}</b> en ${esc(l.label)}`
+    : taxi ? `${ic('car', 15)} <b>~${fmtDur(l.min)}</b> en taxi o app${ptx ? ` · <span class="txp">${esc(textoRango(ptx))}</span>` : ''}`
     : linea ? `${ic(iconoDeRuta(ruta), 15)} <b>~${fmtDur(l.min)}</b> en ${esc(linea)}`
     : `${ic(iconoDeTramo(l.label), 15)} <b>~${fmtDur(l.min)}</b> en ${esc(l.label || 'transporte público')}`;
   const notes = [];
-  if (!walk && l.mode !== 'train') { if (l.walkMin) notes.push(`a pie serían ${fmtDur(l.walkMin)}`); if (!l.boat) notes.push('estimado'); }
+  if (!walk && l.mode !== 'train') {
+    if (l.walkMin) notes.push(`a pie serían ${fmtDur(l.walkMin)}`);
+    if (taxi) notes.push(!ptx ? 'tiempo estimado · sin precio de referencia en esta ciudad' : ptx.ref === 'mediana' ? 'tiempo y precio estimados · precio de referencia del país' : 'tiempo y precio estimados');
+    else if (!l.boat) notes.push('estimado');
+  }
+  // v58.56: en los niveles 1 y 2 de caminata, un tramo en transporte público dice cuánto sería en taxi (tiempo y precio estimados)
+  if (l.mode === 'transit' && !l.boat && !l.exc && cid && hayTaxi(cid) && walkLevel(profileFor(S, cid)) <= 2) {
+    const pt = precioTaxi(cid, l.straight, gente);
+    notes.push(`en taxi serían ~${fmtDur(taxiMinutes(l.straight))}${pt ? ` <span class="txp">(${esc(textoRango(pt))})</span>` : ''}`);
+  }
   if (walk && l.transitMin != null && (l.forced || (l.min >= 20 && l.min - l.transitMin >= 8)) && l.transitMin < l.min) notes.push(`en transporte público serían ~${fmtDur(l.transitMin)}`);
   if (l.capped) notes.push('según tu límite de distancia a pie'); else if (l.forced) notes.push('selección manual');
   else if (porTopeDeTramo(l)) notes.push('según tu preferencia de caminata');   // v58.53: va en transporte por el máximo a pie por tramo, aunque a pie se llegue igual o antes
-  const sw = l.mode === 'train' || l.boat ? '' : `<button class="link sm" onclick="App.legPref('${l.key}','${walk ? 'transit' : 'walk'}')">${walk ? 'Usar transporte público' : 'Ir a pie'}</button>`
+  // v58.56: tres formas de hacer un tramo (a pie, transporte público, taxi): se ofrecen las dos que no están puestas. En Venecia no hay taxi.
+  const btn = (m, txt) => `<button class="link sm" onclick="App.legPref('${l.key}','${m}')">${txt}</button>`;
+  const sw = l.mode === 'train' || l.boat ? '' : [walk ? '' : btn('walk', 'Ir a pie'), l.mode === 'transit' ? '' : btn('transit', 'Usar transporte público'), taxi || !(cid && hayTaxi(cid)) ? '' : btn('taxi', 'Ir en taxi')].filter(Boolean).join(' ')
     + (l.forced ? ` <button class="link sm" onclick="App.legPref('${l.key}',null)">Traslado recomendado</button>` : '');
-  return `<div class="legline mv ${walk ? 'walk' : 'transit'}${linea ? ' conlinea' : ''}">${lead}<span class="mvchip">${chip}</span>${notes.length ? `<span class="mvnote">${notes.join(' · ')}</span>` : ''}${sw}${htmlRuta(ruta, l.label, l.min)}</div>`;
+  return `<div class="legline mv ${walk ? 'walk' : 'transit'}${taxi ? ' taxi' : ''}${linea ? ' conlinea' : ''}">${lead}<span class="mvchip">${chip}</span>${notes.length ? `<span class="mvnote">${notes.join(' · ')}</span>` : ''}${sw}${htmlRuta(ruta, l.label, l.min)}</div>`;
 }
 // Avisos de un día con traslado entre ciudades (llegada o salida), también cuando el día está libre
 function trFlags(d) {
@@ -1696,7 +1725,8 @@ function dayTimeline(d) {
   if (r.overTransfer > 0) h += `<div class="flag warn">${ic('triangle-alert')} Con este recorrido terminás a las ${fmt(r.end)}, después de las ${fmt(Math.max(0, r.endMax))} (3 h antes de tu traslado). ${mover}</div>`;
   h += dayCheck(d, p);
   const w = walkOf(r), wOpen = UI.walkOpen === d;
-  h += `<div class="statcard"><div class="sctitle">${esc(dayTitle(d))}</div><div class="scgrid"><button type="button" class="scwalk" aria-expanded="${wOpen}" aria-controls="walkbd" onclick="App.walkToggle(${d})">${ic('footprints', 20)}<b>${fmtTotal(totalDia(w))}</b><small>A pie ${ic('chevron-down', 13)}</small></button><div>${ic('tram-front', 20)}<b>${r.transitLegs} ${r.transitLegs === 1 ? 'tramo' : 'tramos'}</b><small>Transporte</small></div><div>${ic('clock', 20)}<b>${fmt(r.end)}</b><small>Fin previsto</small></div></div>${walkBreakdown(w, wOpen, !hotel, lineas.km)}<button class="btn line block seemapbtn" onclick="App.dayMap(${d})">${ic('map', 18)} Ver en el mapa</button></div>`;
+  const nTaxi = [...r.steps.map(x => x.leg), r.back].filter(x => x && x.mode === 'taxi').length;   // v58.56: tramos en taxi del día
+  h += `<div class="statcard"><div class="sctitle">${esc(dayTitle(d))}</div><div class="scgrid"><button type="button" class="scwalk" aria-expanded="${wOpen}" aria-controls="walkbd" onclick="App.walkToggle(${d})">${ic('footprints', 20)}<b>${fmtTotal(totalDia(w))}</b><small>A pie ${ic('chevron-down', 13)}</small></button><div>${ic(nTaxi && nTaxi === r.transitLegs ? 'car' : 'tram-front', 20)}<b>${r.transitLegs} ${r.transitLegs === 1 ? 'tramo' : 'tramos'}</b><small>${!nTaxi ? 'Transporte' : nTaxi === r.transitLegs ? 'Taxi o app' : 'Transporte y taxi'}</small></div><div>${ic('clock', 20)}<b>${fmt(r.end)}</b><small>Fin previsto</small></div></div>${walkBreakdown(w, wOpen, !hotel, lineas.km)}<button class="btn line block seemapbtn" onclick="App.dayMap(${d})">${ic('map', 18)} Ver en el mapa</button></div>`;
   if (earlyDays([d], prof().pace).length && earlyCands(d).some(c => !c.over.length && c.it.cat !== 'restaurante' && c.it.cat !== 'tienda')) h += `<div class="flag free early">${ic('clock')} Terminás temprano (a las ${fmt(r.end)}). <button class="link sm" onclick="App.early(${d})">Añadir actividades</button></div>`;
   if (r.dayFrom != null) h += `<div class="flag free">${ic('clock')} Elegiste empezar a las ${fmt(r.dayFrom)}. <button class="link sm" onclick="App.clearStart(${d})">Quitar</button></div>`;
   if (r.limitMax != null) {
@@ -1760,7 +1790,8 @@ function dayTimeline(d) {
   });
   pzs.filter(x => !x.active).forEach(x => { h += pauseRow(d, x); });   // la del último lugar del día no cuenta: se muestra apagada
   if (r.back) h += legRow(r.back, false, true, tourDay, cid) + `<div class="edge">${ic('bed-double')} Llegada al alojamiento · ${fmt(r.end)}</div>`;
-  if (lineas.conLinea) h += `<p class="lineasnota">${ic('info', 14)} ${NOTA_LINEAS}</p>`;   // v58.55: de dónde salen las líneas, y que no son horarios
+  if (lineas.conLinea) h += `<p class="lineasnota">${ic('info', 14)} ${NOTA_LINEAS}</p>`;
+  if (nTaxi) h += `<p class="lineasnota taxinota">${ic('car', 14)} ${notaTaxi(cid)}</p>`;   // v58.56: una vez por día   // v58.55: de dónde salen las líneas, y que no son horarios
   return h;
 }
 
@@ -2339,16 +2370,32 @@ function prefsFormHtml(p) {
     <h3 class="ph3">¿Cuánto preferís caminar por día?</h3>
     ${fitBlockHtml(p)}
     <h3 class="ph3">Preferencia de movilidad</h3>
-    ${tiles('pf_prio', PRIO_TXT, p.priority, {}, PRIO_HINT, 'onchange="App.fitInput()"')}`;
+    ${tiles('pf_prio', PRIO_TXT, p.priority, {}, PRIO_HINT, 'onchange="App.fitInput()"')}
+    <h3 class="ph3">¿Cómo te vas a mover?</h3>
+    ${moveBlockHtml(p)}`;
 }
+// v58.56 · Caminatas 5A: «¿Cómo te vas a mover?». Dos tarjetas: transporte público o taxi. Mientras nadie la toque (data-auto) sigue a la barra
+// de caminata (nivel 1 → taxi) y al guardar no se escribe nada: queda en automático. Al tocarla, lo elegido prevalece.
+function moveBlockHtml(p) {
+  return `<div class="movebox" id="pf_movebox" data-auto="${MOVE_TXT[p.move] ? '' : '1'}">${tiles('pf_move', MOVE_TXT, moveMode(p), MOVE_ICON, MOVE_HINT, 'onchange="App.moveInput()"')}
+      <p class="small movehint">Vale para los tramos que no caminás. El precio del taxi es una estimación.</p></div>`;
+}
+function readMove() {
+  const b = $('#pf_movebox'); if (!b || b.dataset.auto) return undefined;
+  const v = (b.querySelector('input[name=pf_move]:checked') || {}).value;
+  return MOVE_TXT[v] ? v : undefined;
+}
+function moveInput() { const b = $('#pf_movebox'); if (b) b.dataset.auto = ''; }
 function readPrefsForm() {
   const val = (n, d) => (document.querySelector(`input[name=${n}]:checked`) || {}).value || d;
-  return {
+  const out = {
     fitness: +$('#pf_fit').value || 6,
     priority: val('pf_prio', 'equilibrado'),
     pace: val('pf_pace', 'normal'),
     interests: Object.fromEntries(INTEREST_CATS.map(c => [c, level(val('int_' + c, null), defaultPrefs().interests[c])])),
   };
+  const mv = readMove(); if (mv) out.move = mv;   // v58.56: solo si se eligió
+  return out;
 }
 function fitInput() {
   const el = $('#pf_fit'); if (!el) return;
@@ -2357,6 +2404,8 @@ function fitInput() {
   const l = $('#pf_fitl');
   l.textContent = walkHint(f, !!l.dataset.short);   // la movilidad ya no cambia este número (v58.51); en «Planificación inteligente» va la línea corta
   const mv = $('#wzmovv'); if (mv) mv.textContent = PRIO_SHORT[pr] || '';
+  // v58.56: «¿Cómo te vas a mover?» sin tocar sigue al nivel de caminata (nivel 1 → taxi)
+  const mb = $('#pf_movebox'); if (mb && mb.dataset.auto) { const r = mb.querySelector(`input[name=pf_move][value=${moveMode({ fitness: f })}]`); if (r) r.checked = true; }
 }
 
 // Preferencias con pestañas: "Todas" (las generales) y una por cada ciudad del viaje.
@@ -2825,6 +2874,8 @@ function wzStep1() {
         ${fitValHtml(cur.fitness)}
         <input type="range" id="pf_fit" min="1" max="10" step="1" value="${cur.fitness}" oninput="App.fitInput()" aria-label="Cuánto preferís caminar por día">
         <div class="wzhint" id="pf_fitl" data-short="1"></div></div>
+      <div class="wzcard wzmove"><h4 class="wzcardh izq">${ic('car', 24)}<span>¿Cómo te vas a mover?</span></h4>
+        ${moveBlockHtml(cur)}</div>
       <details class="wzmov" ${WZ.movOpen ? 'open' : ''} ontoggle="App.wzMov(this.open)"><summary><i class="wzic">${ic('bus', 20)}</i> <b>Movilidad</b> <em id="wzmovv">${PRIO_SHORT[cur.priority] || ''}</em> ${ic('chevron-down', 18)}</summary>
         ${Object.keys(PRIO_TXT).map(k => `<label class="wzopt"><input type="radio" name="pf_prio" value="${k}" ${cur.priority === k ? 'checked' : ''} onchange="App.fitInput()"> <i class="wzic">${ic(WZ_PRIO_ICON[k] || 'bus', 22)}</i> <span><b>${PRIO_TXT[k]}</b> <small>${PRIO_HINT[k]}</small></span></label>`).join('')}</details>
     </div>`, foot: wzNextBtn, after: fitInput };
@@ -4518,7 +4569,11 @@ window.App = {
   phScroll(n) { const el = $('#photos'); if (el) el.scrollBy({ left: n * el.clientWidth / 2, behavior: 'smooth' }); },
   deleteWalk(id) { deleteCustomWalk(id); save(); closeModal(); refresh(); okToast('Paseo a pie eliminado'); },
   cancelModes() { const was = UI.pickHotel || UI.walkFrom || UI.pickPlace, wasPlace = UI.pickPlace, wasHotel = !!UI.pickHotel; UI.pickHotel = false; UI.walkFrom = null; UI.pickPlace = false; renderBanner(); if (was) backFromMap(); if (wasPlace && PL) openPlaceForm(); if (wasHotel) resumeWizard(); },
-  legPref(key, mode) { if (mode) S.legPrefs[key] = mode; else delete S.legPrefs[key]; save(); refresh(); },
+  legPref(key, mode) { if (['walk', 'transit', 'taxi'].includes(mode)) S.legPrefs[key] = mode; else delete S.legPrefs[key]; save(); refresh(); },
+  moveInput,
+  // (pruebas) v58.56: los tramos de un día con su precio de taxi (null si no hay) y las líneas de taxi del presupuesto
+  _taxi(d) { const p = PLANS[d]; return p && p.sim ? [...p.sim.steps.map(x => x.leg), p.sim.back].filter(Boolean).map(l => ({ modo: l.mode, min: l.min, forzado: !!l.forced, precio: precioTaxi(jCity(d), l.straight, S.budget.people || 1) })) : null; },
+  _taxiLineas() { return taxiLines(); },
   // (viaje de una ciudad) mover la llegada manteniendo la cantidad de días, o cambiar la cantidad de días
   setStart(v) {
     if (!v) return;
