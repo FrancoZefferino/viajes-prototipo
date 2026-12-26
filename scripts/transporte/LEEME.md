@@ -141,13 +141,17 @@ cubre. Los minutos del tramo siguen siendo los del motor (una estimación genera
 - **La estación se elige por lo que sirve, no por la distancia:** primero una línea directa entre una estación cerca del origen y una cerca del
   destino; si no hay, **una sola combinación** (en la misma estación o entre dos a 150 m o menos; nunca entre dos ramales de la misma línea). Con dos
   combinaciones no se muestra línea.
+- **«Directa primero» tiene un límite:** si combinando la cuenta gruesa baja **más de un cuarto de hora** (`MIN_AHORRO_COMBINAR`), gana la
+  combinación. Sin el límite, en Londres mandaba 25 paradas por la línea Circle (casi toda la vuelta) del museo V&A a Portobello Road, cuando
+  combinando son 10. Por menos de un cuarto de hora, no combinar sigue ganando.
 - **«Cerca»** es el tramo máximo a pie del nivel del viajero, con tope de 800 m (`cercaDe`): 300 m en el nivel 1, 500 m en el 2, 800 m desde el 3.
 - Entre varias opciones gana la que menos «cuesta»: caminata (línea recta × 1,3, a 4,5 km/h) + 2 min por parada + 5 min por combinar
   (`minutosDeRuta`). Es para elegir y para el aviso de minutos; **no se muestra como tiempo**.
 - **Una secuencia se viaja solo en el sentido que permiten los datos** (`-1`, sección 1). En un lazo de una sola mano las paradas se cuentan en el
   sentido en que gira (no «por el lado corto»); en uno que se viaja en los dos sentidos, por el lado corto.
 - **La dirección sale del pedazo que de verdad se viaja:** si una estación aparece dos veces en la secuencia (la línea Circle de Londres pasa dos
-  veces por «Edgware Road»), se usan las posiciones elegidas y no la primera aparición.
+  veces por «Edgware Road»), se usan las posiciones elegidas y no la primera aparición. **Nunca es la estación donde uno sube** (un tren que
+  termina ahí mismo no orienta): en ese caso no se dice dirección. Un ida y vuelta guardado como A-B-A (la lancha de Hallstatt) cuenta como circular.
 - **Nunca se ofrece una línea que obligue a caminar más de la mitad del tramo** (en línea recta) ni un viaje de menos de 300 m. Si la única línea
   que une los dos puntos cae en ese caso, **no se dice nada** (el tramo queda como antes): decir «no encontramos una línea» sería falso.
 - **Tampoco se ofrece si solo caminar hasta las estaciones ya lleva los minutos que el armado calculó para el tramo:** esa línea no es lo que el
@@ -173,7 +177,7 @@ cubre. Los minutos del tramo siguen siendo los del motor (una estimación genera
   `transporte.test.mjs` y `tests/browser/t73.py`.
 
 Cobertura medida el 26/12/2026 (pares de lugares del catálogo a 1,5–8 km; directa / combinación / sin línea), con 800 m: París 57/34/9 %,
-Londres 60/21/18, Madrid 53/27/19, Berlín 52/25/23, Lisboa 53/25/22, Innsbruck 80/1/19, Oporto 22/17/61, Hallstatt 9/0/91, Brujas 0/0/100.
+Londres 58/24/18, Madrid 53/27/19, Berlín 52/25/23, Lisboa 52/26/21, Innsbruck 80/1/19, Oporto 22/17/61, Hallstatt 9/0/91, Brujas 0/0/100.
 Con 500 m (nivel 2) la directa baja a 24–37 % en las grandes; con 300 m (nivel 1) más de la mitad de los tramos queda sin línea.
 El aviso «No encontramos una línea…» sale en 0–3 % de los tramos de las grandes (Lisboa 14–19 %, Innsbruck hasta 18 %).
 
@@ -222,6 +226,16 @@ El aviso «No encontramos una línea…» sale en 0–3 % de los tramos de las g
   Road–Morden Road), que salen y vuelven a entrar de verdad. También, por las dudas, varios trenes de Londres (Elizabeth entre Liverpool Street y
   Stratford, Southeastern, SWT, SN3.8, TL10), el barco 14 y el tranvía T1 de Venecia: esos tramos no se ofrecen. Los confirmados a mano como
   seguidos están en `ajustes.mjs` (S25 de Berlín, Fertagus de Lisboa, Metropolitan y Elizabeth de Londres, C-10 de Madrid, RER B de París).
+- **Parte B, un salto «casi» raro no se corta:** el corte pide más de 3 veces lo normal de la línea. El tren SWT de Londres (lazo de Kingston) une
+  «Norbiton» con «North Sheen» (5,9 km contra un umbral de 6,0) y la app cuenta «1 parada» donde hay unas 8; lo mismo, por una parada, en Raynes
+  Park–Norbiton y en el ML2 de Madrid (Dos Castillas–Pozuelo Oeste). No toca a ningún par de lugares del catálogo. Con 2,5 veces se cortaría, pero
+  también tramos de verdad del metro (Central, Piccadilly, DLR): 35 saltos en vez de 20, casi todos para confirmar a mano. Mejora pendiente: poder
+  cortar a mano en `ajustes.mjs`.
+- **Parte B, el Elizabeth de Londres entre «London Liverpool Street» y «Stratford» está bien cortado:** ese salto es del recorrido por la estación
+  vieja de superficie; el recorrido por Whitechapel quedó entero.
+- **Parte B, paradas que quedan «solo de ida» por un hueco de OpenStreetMap:** si a un recorrido le falta una parada en un sentido, la app no ofrece
+  llegar ahí en ese sentido (sí salir). Pasa en «Parc de Sceaux» (RER B), «West Finchley» (Northern), «Highams Park», «Shortlands» y «Mehrower
+  Allee», todas en el borde. Es callar, no mentir.
 - **Parte B, una línea con un solo recorrido anotado se supone de ida y vuelta** (salvo los lazos). Si en la realidad es de una sola mano, la app
   puede ofrecerla al revés: es un dato que falta en OpenStreetMap.
 - **Parte B, las puntas se muestran como están en OpenStreetMap,** con sus erratas («(Asnières-Genevilliers) Les Courtilles»).

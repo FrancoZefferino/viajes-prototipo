@@ -1,8 +1,9 @@
 // v58.55 · Caminatas 4, parte B · Qué línea tomar en un tramo en transporte (definido con Franco el 26/12/2026).
 // Con las estaciones y los recorridos de la ciudad (parte A: src/lib/estaciones.js, datos de OpenStreetMap) se busca cómo unir las dos puntas de un tramo:
 //   1. una línea directa entre una estación cercana a la salida y otra cercana al destino;
-//   2. si no hay, una combinación (una sola): dos líneas que se cruzan en una estación, o en dos que están a 150 m o menos;
-//   3. si tampoco, se dice cuál es la estación más cercana a la salida («sin recorrido»); y si no hay estación cerca de alguna punta, nada.
+//   2. si no hay, una combinación (una sola): dos líneas que se cruzan en una estación, o en dos que están a 150 m o menos. También gana la combinación
+//      si la directa da una vuelta enorme: cuando combinando la cuenta gruesa baja más de un cuarto de hora (MIN_AHORRO_COMBINAR);
+//   3. si ninguna línea une los dos puntos, se dice una estación cercana a la salida («sin recorrido»); y si no hay estación cerca de alguna punta, nada.
 // La estación se elige por lo que sirve, no por la distancia. «Cerca» es el tramo máximo a pie del nivel del viajero, con tope de 800 m.
 // ESTO NO ES EL ARMADO: no decide qué tramos van en transporte ni cuántos minutos llevan (eso es src/lib/optimizer.js y no se toca). Solo agrega,
 // a un tramo que el armado ya puso en transporte, qué línea se puede tomar. No hay horarios: que una línea una dos estaciones no dice si pasa a esa hora.
@@ -22,9 +23,13 @@ const MAX_A_PIE = 0.5;        // lo que se camina hasta las estaciones (en líne
 const A_PIE = 1.3;            // la app estima así lo que se camina sin una ruta real: la línea recta por 1,3
 // Para comparar candidatos entre sí (los minutos que muestra el tramo NO salen de acá): caminar, cada parada y lo que cuesta combinar
 const MIN_KM = 60 / 4.5 * A_PIE, MIN_PARADA = 2, MIN_COMBINAR = 5;
+// «Directa primero» tiene un límite: si combinando la cuenta gruesa baja MÁS que esto (minutos), gana la combinación. Sin el límite, en Londres mandaba
+// 25 paradas por la línea Circle (casi toda la vuelta) del museo V&A a Portobello Road, cuando combinando son 10 (revisión del 26/12/2026, ronda 2).
+// Un cuarto de hora: por menos que eso, no combinar sigue valiendo la pena.
+const MIN_AHORRO_COMBINAR = 15;
 
 const punto = p => !!p && Number.isFinite(p.lat) && Number.isFinite(p.lng);
-const esCircular = sec => sec.length > 3 && sec[0] === sec[sec.length - 1];
+const esCircular = sec => sec.length > 2 && sec[0] === sec[sec.length - 1];   // también un ida y vuelta guardado como A-B-A (la lancha de Hallstatt)
 // Cuántas paradas hay de la posición p a la q de la secuencia s de una línea, o null si no se puede viajar en ese sentido. Una secuencia se viaja
 // siempre hacia su final; hacia su principio, solo si los datos no dicen que es de una sola mano (l.vuelta). En un lazo de una sola mano se cuenta en
 // el sentido en que gira (el S41 de Berlín va en sentido horario: no sirve «por el lado corto» para ir al revés).
@@ -94,7 +99,8 @@ function hacia(ix, el, de, a) {
       }
       if (p < 0 || q < 0 || p === q) return;
       const pt = l.puntas[s][q > p ? 0 : 1];
-      for (const n of pt === null ? [ix.est[q > p ? sec[sec.length - 1] : sec[0]].n] : pt) if (n && !out.includes(n)) out.push(n);
+      // nunca la estación donde uno sube: un tren que termina ahí mismo (Circle saliendo de Edgware Road) no orienta a nadie. Sin dirección antes que una inútil
+      for (const n of pt === null ? [ix.est[q > p ? sec[sec.length - 1] : sec[0]].n] : pt) if (n && n !== ix.est[de].n && !out.includes(n)) out.push(n);
     });
   }
   return out;
@@ -163,8 +169,10 @@ export function buscarRuta(tr, a, b, cercaKm) {
   const tope = distKm(a, b) * MAX_A_PIE;
   if (!SA.length || !SB.length || SA[0].w + SB[0].w > tope) return null;
   const mapB = porSecuencia(ix, SB), d = directa(ix, SA, mapB, tope);
-  if (d) return { tipo: 'ruta', viajes: [viaje(ix, d.el, d.par)], aPieKm: d.de.w + d.a.w, usadas: [d.de.i, d.a.i] };
-  const m = combinada(ix, SA, mapB, tope);
+  // Directa primero. La combinación se mira si no hay directa, o si la directa es tan larga que una combinación podría ahorrar más de MIN_AHORRO_COMBINAR
+  // (la combinación más corta posible cuesta lo de combinar y dos paradas)
+  const m = !d || d.costo > MIN_AHORRO_COMBINAR + MIN_COMBINAR + 2 * MIN_PARADA ? combinada(ix, SA, mapB, tope) : null;
+  if (d && !(m && m.costo < d.costo - MIN_AHORRO_COMBINAR)) return { tipo: 'ruta', viajes: [viaje(ix, d.el, d.par)], aPieKm: d.de.w + d.a.w, usadas: [d.de.i, d.a.i] };
   if (m) return { tipo: 'ruta', viajes: [viaje(ix, m.el1, m.par1), viaje(ix, m.el2, m.par2)], aPieKm: m.de.w + m.y.w + m.a.w, usadas: [...new Set([m.de.i, m.x, m.y.i, m.a.i])] };
   // Hay una línea que une los dos puntos, pero obliga a caminar más de la mitad del tramo: no se ofrece, y tampoco se dice «no encontramos una línea»
   // (sería falso: la revisión del 26/12/2026 contó que así eran la mayoría de esos avisos). Nada: el tramo queda como antes.

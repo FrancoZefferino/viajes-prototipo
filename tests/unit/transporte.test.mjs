@@ -596,6 +596,17 @@ const puntas = (d, l) => l[3].map((_, s) => [0, 1].map(k => { const v = l[4] ? l
   const ralo = () => [S(0, 0, 'Uno'), S(5000, 0, 'Dos'), S(10000, 0, 'Tres'), S(16000, 0, 'Cuatro'), S(21000, 0, 'Cinco')];
   r = arma([R({ route: 'train', ref: 'R1', service: 'commuter' }, ralo(), 9)]);
   t(de(r, 'R1')[3].length === 1 && (r.control.saltos || []).length === 0, 'cortes: un salto largo que es lo normal en esa línea no se corta', [nom(r, 'R1'), r.control.saltos]);
+  // ronda 2 de la revisión: dos garantías que no tenían prueba
+  // un salto de menos de 2 km no se corta aunque sea muchas veces lo normal de la línea (un tranvía con paradas cada 400 m y un cruce de 1,9 km)
+  const corto = () => [S(0, 0, 'Uno'), S(400, 0, 'Dos'), S(800, 0, 'Tres'), S(1200, 0, 'Cuatro'), S(3100, 0, 'Cinco'), S(3500, 0, 'Seis')];
+  r = arma([R({ route: 'tram', ref: 'T9' }, corto(), 5)]);
+  t(de(r, 'T9')[3].length === 1 && de(r, 'T9')[3][0].length === 6 && (r.control.saltos || []).length === 0, 'cortes: un salto de menos de 2 km no se corta por más que sea varias veces lo normal', [nom(r, 'T9'), r.control.saltos]);
+  // si el corte deja una estación sola, esa estación sigue teniendo la línea (en el mapa, parte A): el pedazo de una estación se guarda
+  const sola = () => [S(0, 0, 'Sola'), S(9000, 0, 'Lejos'), S(9600, 0, 'Mas'), S(10200, 0, 'Fin'), S(10800, 0, 'Otro')];
+  r = arma([R({ route: 'train', ref: 'S1', service: 'commuter' }, sola(), 7)]);
+  const iSola = r.datos.e.findIndex(e => e[1] === 'Sola'), lS1 = de(r, 'S1');
+  t(iSola >= 0 && lS1 && lS1[3].some(q => q.includes(iSola)) && !lS1[3].some(q => q.includes(iSola) && q.length > 1), 'cortes: una estación que queda sola de un lado del corte sigue mostrando la línea (y no queda unida al otro lado)', lS1 && lS1[3]);
+  t(lS1 && (!lS1[4] || lS1[4].length === 2 * lS1[3].length), 'cortes: con un pedazo de una sola estación el dato de las puntas sigue bien formado', lS1 && lS1[4]);
 }
 
 // =============== Los datos de las ciudades cargadas (lo que la revisión del 26/12/2026 encontró mirándolos) ===============

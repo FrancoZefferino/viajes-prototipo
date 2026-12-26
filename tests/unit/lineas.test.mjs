@@ -181,9 +181,10 @@ const nombres = v => (v ? [v.de.n, v.a.n] : null);
   const g = ruta(TR, P(18000, 0), P(18000, 1616), 0.8), w = g && g.viajes && g.viajes[0];
   t(w && w.ref === 'LOC' && w.paradas === 8 && g.aPieKm < 0.01, 'tope de caminata: no gana la línea que obliga a caminar más de la mitad del tramo, aunque tenga menos paradas', g && [g.viajes && g.viajes.map(nombres), g.aPieKm]);
   // en una combinación también cuenta lo que se camina entre las dos estaciones: 100 m + 140 m para un tramo de 400 m pasa el tope (200 m)
-  const c = ruta(TR, P(19910, 0), P(20270, 0), 0.8);
+  // con «cerca» de 300 m no hay ninguna directa posible (ni sin el tope): el «nada» sale de que la combinación existe pero pasa el tope
+  const c = ruta(TR, P(19910, 0), P(20270, 0), 0.3);
   t(c === null, 'tope de caminata: una combinación cuenta lo que se camina entre las dos estaciones', c && (c.viajes ? [c.viajes.map(nombres), c.aPieKm] : c));
-  const c2 = ruta(TR, P(20000, 0), P(20270, 0), 0.8);
+  const c2 = ruta(TR, P(20000, 0), P(20270, 0), 0.3);
   t(c2 && c2.tipo === 'ruta' && c2.viajes.length === 2 && Math.abs(c2.aPieKm - 0.14) < 0.02, 'tope de caminata: la misma combinación sin la caminata del principio sí sale', c2 && (c2.viajes ? [c2.viajes.map(nombres), c2.aPieKm] : c2));
 }
 // ---- los minutos del tramo los pone el armado y no son los de esa línea. Si solo caminar hasta las estaciones ya lleva eso, no se ofrece la línea;
@@ -201,6 +202,46 @@ if (L.minutosDeRuta && L.rutaDeTramo) {
   const dia = L.rutasDelDia({ steps: [{ leg: tramo(3) }, { leg: tramo(20) }], back: null }, 'zz-minutos', niv);
   t(dia.conLinea === 1, 'minutos: el día cuenta solo los tramos que muestran línea', dia);
 } else t(false, 'existen minutosDeRuta y rutaDeTramo');
+
+// ---- «directa primero» tiene un límite (revisión independiente, ronda 2, 26/12/2026): en Londres mandaba 25 paradas por la línea Circle, casi toda la
+// vuelta, cuando combinando eran 10. Si combinando la cuenta gruesa baja MÁS de un cuarto de hora, gana la combinación; si no, sigue ganando la
+// directa (no combinar es más simple, y eso vale unos minutos de más).
+{
+  // A y B a 2 km. «LARGA» los une dando una vuelta de n paradas por estaciones lejanas; «C1» y «C2» los unen combinando en H (1 parada cada una: 9 minutos)
+  const red = n => ({ v: 1, o: [48, 2], e: [[0, 'A', 0, 0], [0, 'B', 0, 2688], [0, 'H', 0, 1344], ...Array.from({ length: n - 1 }, (_, i) => [0, 'D' + i, 3000 + 100 * i, 1344])],
+    l: [[0, 'LARGA', '', [[0, ...Array.from({ length: n - 1 }, (_, i) => 3 + i), 1]]], [0, 'C1', '', [[0, 2]]], [0, 'C2', '', [[2, 1]]]] });
+  const ver = r => r && r.viajes && r.viajes.map(v => [v.ref, v.paradas]);
+  const larga = ruta(red(13), P(0, 0), P(0, 2688), 0.3);     // directa: 13 paradas (26 min); combinando se ahorran 17
+  t(larga && larga.tipo === 'ruta' && JSON.stringify(ver(larga)) === '[["C1",1],["C2",1]]', 'directa contra combinación: si combinando se ahorra más de un cuarto de hora, gana la combinación', ver(larga));
+  t(larga && JSON.stringify([...larga.usadas].sort()) === '[0,1,2]' && Math.abs(larga.aPieKm) < 0.01, 'directa contra combinación: la combinación que gana dice sus estaciones y su caminata', larga && [larga.usadas, larga.aPieKm]);
+  const media = ruta(red(10), P(0, 0), P(0, 2688), 0.3);     // directa: 10 paradas (20 min); se ahorran 11: no alcanza
+  t(media && JSON.stringify(ver(media)) === '[["LARGA",10]]', 'directa contra combinación: si el ahorro no pasa el cuarto de hora, sigue ganando la directa', ver(media));
+  const justo = ruta(red(12), P(0, 0), P(0, 2688), 0.3);     // 24 − 9 = 15: justo en el límite, directa
+  t(justo && JSON.stringify(ver(justo)) === '[["LARGA",12]]', 'directa contra combinación: justo un cuarto de hora de ahorro no alcanza (tiene que ser más)', ver(justo));
+}
+// ---- la dirección nunca es la estación donde uno sube (ronda 2): un ida y vuelta guardado como A-B-A (la lancha de Hallstatt decía «de Hallstatt
+// Bahnhof a Hallstatt Markt, dirección Hallstatt Bahnhof») o una línea que termina donde uno sube (Circle saliendo de Edgware Road)
+{
+  const lancha = { v: 1, o: [48, 2], e: [[5, 'Muelle', 0, 0], [5, 'Pueblo', 0, 1344]], l: [[5, 'BF', '', [[0, 1, 0]]]] };
+  const r = ruta(lancha, P(0, 0), P(0, 1344), 0.3), v = r && r.viajes && r.viajes[0];
+  t(v && v.de.n === 'Muelle' && v.paradas === 1 && v.hacia.length === 0, 'ida y vuelta guardado como A-B-A: 1 parada y sin dirección (no «dirección Muelle» saliendo del Muelle)', v);
+  const r2 = ruta(lancha, P(0, 1344), P(0, 0), 0.3), v2 = r2 && r2.viajes && r2.viajes[0];
+  t(v2 && v2.de.n === 'Pueblo' && v2.paradas === 1 && v2.hacia.length === 0, 'ida y vuelta A-B-A, al volver: 1 parada y sin dirección', v2);
+  const x = ruta(TR, P(14000, 672), P(14000, 1344), 0.25), vx = x && x.viajes && x.viajes[0];   // de CE a C2 en la espiral «C»: ese tren termina en CE
+  t(vx && vx.de.n === 'CE' && vx.a.n === 'C2' && vx.paradas === 1 && !vx.hacia.includes('CE'), 'la dirección nunca es la estación donde uno sube', vx);
+}
+// ---- la dirección mira también las otras secuencias de la línea, y en cada una respeta el sentido y elige el par de apariciones con menos paradas
+{
+  const e = [[0, 'v0', 0, 0], [0, 'v1', 0, 672], [0, 'v2', 0, 1344], [0, 'v3', 0, 2016], [0, 'v4', 0, 2688], [0, 't0', 900, 0], [0, 't1', 900, 2688], [0, 'y', 900, 1344]];
+  // la ida llega hasta v3; la vuelta sale de más lejos (v4) y es de una sola mano: yendo de v0 a v2 solo cuenta la ida
+  const dos = { v: 1, o: [48, 2], e, l: [[0, 'V', '', [[0, 1, 2, 3], [4, 3, 2, 1, 0]], [0, -1, 0, -1]]] };
+  const a = ruta(dos, P(0, 0), P(0, 1344), 0.2), va = a && a.viajes && a.viajes[0];
+  t(va && va.paradas === 2 && JSON.stringify(va.hacia) === '["v3"]', 'dirección: otra secuencia de la línea que no se viaja en ese sentido no suma su punta', va);
+  // «v1» aparece dos veces en la otra secuencia (t0, v1, y, v2, v1, t1): de v1 a v2 el par con menos paradas es el de la segunda aparición, hacia atrás (punta t0)
+  const rep = { v: 1, o: [48, 2], e, l: [[0, 'W', '', [[1, 2], [5, 1, 7, 2, 1, 6]]]] };
+  const b = ruta(rep, P(0, 672), P(0, 1344), 0.2), vb = b && b.viajes && b.viajes[0];
+  t(vb && vb.paradas === 1 && JSON.stringify([...vb.hacia].sort()) === '["t0","v2"]', 'dirección: en otra secuencia con la estación repetida se usa el par de apariciones con menos paradas', vb);
+}
 
 // ---- datos rotos
 {
@@ -324,6 +365,23 @@ if (L.rutaDeTramo) {
   // Lisboa, tranvía 15E: de Praça da Figueira a Praça do Comércio el tranvía va hacia Algés, no «dirección Praça do Comércio»
   const pf = lugar(lisboa, '15E', 'Praça da Figueira'), pc = lugar(lisboa, '15E', 'Praça do Comércio'), e15 = pf && pc && ruta(lisboa, pf, pc, 0.05), ve = e15 && e15.viajes && e15.viajes.find(x => x.ref === '15E');
   t(pf && pc && (!ve || !ve.hacia.some(n => /Praça do Comércio/.test(n))), 'Lisboa, 15E de Praça da Figueira a Praça do Comércio: la dirección no es la parada a la que vas', ver(e15));
+  // ---- ronda 2 de la revisión, con los datos de verdad
+  // Londres, del museo V&A a Portobello Road: la línea Circle los une «directo» dando casi toda la vuelta (25 paradas); combinando en Edgware Road son 10
+  const museoVA = { lat: 51.4966, lng: -0.1722 }, portobello = { lat: 51.5171, lng: -0.2056 };
+  for (const [x, y, n] of [[museoVA, portobello, 'de ida'], [portobello, museoVA, 'de vuelta']]) {
+    const r = ruta(londres, x, y, 0.8), tot = r && r.viajes ? r.viajes.reduce((k, v) => k + v.paradas, 0) : 99;
+    t(r && r.tipo === 'ruta' && tot <= 12, `Londres, del V&A a Portobello Road, ${n}: no manda a dar toda la vuelta por la línea Circle (25 paradas)`, ver(r));
+  }
+  // en ninguna ciudad, entre dos estaciones seguidas de una línea, la dirección es la estación donde uno sube (la lancha de Hallstatt, Circle desde Edgware Road, los tranvías de Berlín que dan la vuelta en la terminal)
+  const malas = [];
+  for (const c of ['berlin', 'hallstatt', 'innsbruck', 'lisboa', 'londres', 'madrid', 'oporto', 'paris']) {
+    const d = (await imp(`../../src/data/transporte/${c}.js`)).TRANSPORTE, pt = i => ({ lat: d.o[0] + d.e[i][2] / 1e5, lng: d.o[1] + d.e[i][3] / 1e5 });
+    for (const l of d.l) for (const q of l[3]) for (let k = 1; k < q.length; k++) for (const [i, j] of [[q[k - 1], q[k]], [q[k], q[k - 1]]]) {
+      const r = ruta(d, pt(i), pt(j), 0.05);
+      for (const v of (r && r.viajes) || []) if (v.hacia.includes(v.de.n)) malas.push([c, v.ref, v.de.n, v.a.n, v.hacia]);
+    }
+  }
+  t(malas.length === 0, 'en las ciudades cargadas, la dirección de un viaje nunca es la estación donde uno sube', [malas.length, ...malas.slice(0, 4)]);
   // rapidez: un día tiene pocos tramos, pero la pantalla se redibuja seguido
   const t0 = Date.now(); for (let i = 0; i < 40; i++) ruta(paris, { lat: 48.84 + i * 0.001, lng: 2.30 + i * 0.002 }, { lat: 48.88 - i * 0.001, lng: 2.38 - i * 0.002 }, 0.8);
   const ms = Date.now() - t0;
