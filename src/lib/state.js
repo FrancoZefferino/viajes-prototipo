@@ -21,6 +21,13 @@ function migrateTrip(t, base) {
   return f;
 }
 
+// v58.54 · Estaciones en el mapa: arrancan a la vista con todos los medios. De lo guardado solo vale un «false» de verdad; lo demás queda prendido.
+const TR_BASE = Object.freeze({ on: true, metro: true, tranvia: true, tren: true, cable: true, barco: true });
+export function cleanTr(t) {
+  const o = t && typeof t === 'object' && !Array.isArray(t) ? t : {}, r = {};
+  for (const k of Object.keys(TR_BASE)) r[k] = o[k] !== false;
+  return r;
+}
 export function freshState() {
   return {
     onboarded: false,          // ¿ya tiene un viaje de verdad? (hasta entonces se ve el de ejemplo)
@@ -31,6 +38,7 @@ export function freshState() {
     filters: { monumento: true, museo: true, parque: true, tienda: true, restaurante: false, walkShort: false, walkLong: false, excursion: true },
     trip: freshTrip('paris'),   // legs[].hotel: { lat, lng, label }
     onlyTrip: false,     // Mapa: «Solo mi viaje» (true) esconde los lugares que no están en ningún día
+    tr: { ...TR_BASE },  // Mapa: estaciones de transporte público (v58.54). on: se ven o no; el resto, cada medio (cable = funicular y teleférico)
     assign: [],          // [{ uid, id, day, time?, outside?, pause? }] — un lugar puede estar en más de un día; pause = { m, n? }: la pausa de después (lib/pausas.js)
     customWalks: [],     // [{ id, from, to }] — caminatas creadas por el usuario
     limits: {},          // «Hasta las…» por jornada: { 'legId:off': minutos } (clave estable aunque se muevan fechas o tramos)
@@ -125,7 +133,7 @@ function normalize(o) {
   for (const [k, v] of Object.entries(o.cityPrefs || {})) cityPrefs[k] = cleanPrefs(v);
   // lo guardado antes de la v58 no tenía este dato: quien ya tenía un viaje había contestado las preguntas iniciales
   return { ...base, ...o, prefs: cleanPrefs(o.prefs), cityPrefs, prefsDone: typeof o.prefsDone === 'boolean' ? o.prefsDone : !!o.onboarded,
-    trip: migrateTrip(o.trip, base.trip), filters: { ...base.filters, ...(o.filters || {}) }, onlyTrip: o.onlyTrip === true,
+    trip: migrateTrip(o.trip, base.trip), filters: { ...base.filters, ...(o.filters || {}) }, onlyTrip: o.onlyTrip === true, tr: cleanTr(o.tr),
     autoPrefs: cleanAuto(o.autoPrefs, base.autoPrefs), budget: cleanBudget(o.budget),
     tickets: upgradeTickets(o.tickets), limits: cleanLimits(o.limits), starts: cleanStarts(o.starts), live: migrateLive(o.live) || base.live,
     favs: Array.isArray(o.favs) ? o.favs.filter(x => typeof x === 'string') : [], myPlaces: Array.isArray(o.myPlaces) ? o.myPlaces : [], notes: o.notes && typeof o.notes === 'object' && !Array.isArray(o.notes) ? o.notes : {},

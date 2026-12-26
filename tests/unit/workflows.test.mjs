@@ -58,8 +58,13 @@ const DESC = '[scripts/importador/descargar.mjs]';
   const r = correr('paseosf oslo hallstatt;paseost oslo');
   t(r.code === 0 && JSON.stringify(r.node) === JSON.stringify([`${DESC} [paseosf] [oslo] [hallstatt]`, `${DESC} [paseost] [oslo]`]), 'etapas de paseos: paseosf y paseost llegan a node con sus ciudades', r);
 }
+// v58.54: la etapa de estaciones y recorridos de transporte público (transporte) entra a la lista cerrada
+{
+  const r = correr('transporte paris hallstatt;transporte');
+  t(r.code === 0 && JSON.stringify(r.node) === JSON.stringify([`${DESC} [transporte] [paris] [hallstatt]`, `${DESC} [transporte]`]), 'etapa de transporte: llega a node con sus ciudades, y también sin nombrar ninguna', r);
+}
 // Lo que no está en la lista cerrada no llega a node (antes bastaba con empezar igual: «osmx», «clases-lo-que-sea»)
-for (const malo of ['osmx', 'wikidata-malo', 'clasesX', 'vivos', 'rm', 'OSM', 'paseos', 'paseosx', 'paseostt', 'Paseosf']) {
+for (const malo of ['osmx', 'wikidata-malo', 'clasesX', 'vivos', 'rm', 'OSM', 'paseos', 'paseosx', 'paseostt', 'Paseosf', 'transportes', 'Transporte', 'transport']) {
   const r = correr(malo);
   t(r.node.length === 0 && /etapa desconocida/.test(r.out), `etapa fuera de la lista («${malo}»): no llega a node`, r);
 }

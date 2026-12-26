@@ -1,0 +1,184 @@
+# Transporte público · londres
+
+Datos de OpenStreetMap bajados el 2026-12-26. Generado por `scripts/transporte/generar.mjs`: no editar a mano.
+
+- Etiqueta de los tramos: «metro u ómnibus»
+- Peso: 20387 bytes (tope 30000)
+- Paradas de ómnibus: 9197 · 2158 en el centro (no van a la app todavía)
+
+- Metro: 216 estaciones · 16 líneas · 0 estaciones sin línea · 88 en el centro
+- Tranvía: 7 estaciones · 2 líneas · 0 estaciones sin línea · 0 en el centro
+- Tren: 188 estaciones · 41 líneas · 20 estaciones sin línea
+- Teleférico: 2 estaciones · 1 líneas · 0 estaciones sin línea
+- Barco: 23 estaciones · 6 líneas · 1 estaciones sin línea · 12 en el centro
+
+## Líneas
+
+- Metro B-L (#00afad): 16 estaciones en 2 recorridos · de Lewisham DLR a Bank
+- Metro B-WA (#00afad): 10 estaciones en 1 recorrido · de Pontoon Dock a Bank
+- Metro Bakerloo (#ae6017): 20 estaciones en 1 recorrido · de Stonebridge Park a Elephant & Castle
+- Metro Central (#e42313): 27 estaciones en 4 recorridos · de West Acton a Woodford
+- Metro Circle (#ffd329): 36 estaciones en 1 recorrido · de Hammersmith (Circle and Hammersmith & City lines) a Edgware Road
+- Metro District (#00a166): 48 estaciones en 6 recorridos · de Ealing Common a Upton Park
+- Metro Hammersmith & City (#f4a9be): 27 estaciones en 1 recorrido · de Hammersmith (Circle and Hammersmith & City lines) a Upton Park
+- Metro Jubilee (#949699): 25 estaciones en 1 recorrido · de Stratford a Queensbury
+- Metro Metropolitan (#91005a): 11 estaciones en 1 recorrido · de Aldgate a Wembley Park
+- Metro Northern (#000000): 47 estaciones en 9 recorridos · de South Wimbledon a Burnt Oak
+- Metro Piccadilly (#094fa3): 27 estaciones en 1 recorrido · de Park Royal a Bounds Green
+- Metro S-L (#00afad): 19 estaciones en 1 recorrido · de Lewisham DLR a Stratford
+- Metro SI-WA (#00afad): 9 estaciones en 1 recorrido · de Pontoon Dock a Stratford International DLR
+- Metro TG-B (#00afad): 11 estaciones en 1 recorrido · de Prince Regent a Tower Gateway
+- Metro Victoria (#0a9cda): 16 estaciones en 1 recorrido · de Brixton a Walthamstow Central
+- Metro Waterloo & City (#93ceba): 2 estaciones en 1 recorrido · de Waterloo a Bank
+- Tranvía 2 (#ff0000): 7 estaciones en 1 recorrido · de Beckenham Junction a Wimbledon
+- Tranvía 4 (#b5e61d): 4 estaciones en 1 recorrido · de Morden Road a Wimbledon
+- Tren Chessington South - Waterloo: 6 estaciones en 2 recorridos · de London Waterloo a Raynes Park
+- Tren Elizabeth (#9364cc): 15 estaciones en 5 recorridos · de Custom House a Acton Main Line
+- Tren Greater Anglia: 3 estaciones en 1 recorrido · de Tottenham Hale a London Liverpool Street
+- Tren Greater Anglia: 3 estaciones en 1 recorrido · de Stratford a Tottenham Hale
+- Tren Greater Anglia: 4 estaciones en 1 recorrido · de Northumberland Park a Stratford
+- Tren Greater Anglia: 4 estaciones en 1 recorrido · de Stratford a Northumberland Park
+- Tren Greater Anglia: 3 estaciones en 1 recorrido · de Tottenham Hale a Stratford
+- Tren Guildford - Waterloo via Cobham: 6 estaciones en 1 recorrido · de Raynes Park a London Waterloo
+- Tren Mildmay (#006fe6): 27 estaciones en 2 recorridos · de Clapham Junction a Stratford
+- Tren SN2 (#b55b24): 8 estaciones en 1 recorrido · de Shepherd's Bush a Norbury
+- Tren SN3.1 (#90268f): 15 estaciones en 2 recorridos · de London Bridge a London Victoria
+- Tren SN3.2 (#90268f): 9 estaciones en 1 recorrido · de Crystal Palace a London Victoria
+- Tren SN3.4 (#90268f): 4 estaciones en 1 recorrido · de London Victoria a Mitcham Eastfields
+- Tren SN3.5 (#90268f): 7 estaciones en 1 recorrido · de Norbury a London Victoria
+- Tren SN3.8 (#90268f): 8 estaciones en 1 recorrido · de Anerley a London Bridge
+- Tren SN3.9 (#90268f): 11 estaciones en 1 recorrido · de Beckenham Junction a London Bridge
+- Tren SN3.10 (#90268f): 10 estaciones en 1 recorrido · de Norbury a London Bridge
+- Tren SN3.12 (#90268f): 9 estaciones en 1 recorrido · de Mitcham Eastfields a London Bridge
+- Tren SWR: 7 estaciones en 2 recorridos · de London Waterloo a Norbiton
+- Tren SWT: 2 estaciones en 1 recorrido · de London Waterloo a Clapham Junction
+- Tren SWT: 4 estaciones en 1 recorrido · de Putney a London Waterloo
+- Tren SWT: 10 estaciones en 1 recorrido · de Kew Bridge a London Waterloo
+- Tren SWT: 13 estaciones en 2 recorridos · de London Waterloo a London Waterloo
+- Tren SX: 2 estaciones en 1 recorrido · de Tottenham Hale a London Liverpool Street
+- Tren Southeastern: 6 estaciones en 1 recorrido · de Charing Cross a Lee
+- Tren Southeastern: 7 estaciones en 1 recorrido · de Charing Cross a Clock House
+- Tren Southeastern: 10 estaciones en 1 recorrido · de Clock House a London Cannon Street
+- Tren Southeastern: 7 estaciones en 1 recorrido · de Grove Park a London Cannon Street
+- Tren Southeastern: 6 estaciones en 1 recorrido · de Shortlands a Herne Hill
+- Tren Southeastern: 6 estaciones en 1 recorrido · de Kidbrooke a Charing Cross
+- Tren Southeastern: 2 estaciones en 1 recorrido · de London Bridge a London Cannon Street
+- Tren Southeastern: 4 estaciones en 1 recorrido · de London Victoria a Bellingham
+- Tren Suffragette (#18a95d): 10 estaciones en 1 recorrido · de Gospel Oak a Wanstead Park
+- Tren TL8 (#ee4b95): 15 estaciones en 1 recorrido · de Shortlands a Finsbury Park
+- Tren TL9 (#ee4b95): 17 estaciones en 1 recorrido · de Shortlands a Brent Cross West
+- Tren TL10 (#ee4b95): 13 estaciones en 2 recorridos · de Brent Cross West a Charlton
+- Tren TL11 (#ee4b95): 15 estaciones en 1 recorrido · de Mitcham Eastfields a Hendon
+- Tren TL12 (#ee4b95): 18 estaciones en 1 recorrido · de Wimbledon Chase a Hendon
+- Tren Waterloo - Guildford via Epsom: 6 estaciones en 1 recorrido · de London Waterloo a Raynes Park
+- Tren Weaver (#9b0058): 16 estaciones en 2 recorridos · de White Hart Lane a London Liverpool Street
+- Tren Windrush (#dc241f): 28 estaciones en 5 recorridos · de Anerley a Highbury & Islington
+- Teleférico Cable Car (#734fa0): 2 estaciones en 1 recorrido · de Greenwich Peninsula a Royal Docks
+- Barco RB1: 13 estaciones en 2 recorridos · de Battersea Power Station Pier a North Greenwich (QE2) Pier
+- Barco RB1X: 9 estaciones en 2 recorridos · de Westminster Pier a North Greenwich (QE2) Pier
+- Barco RB2: 9 estaciones en 1 recorrido · de Tower Millennium Pier a Battersea Power Station Pier
+- Barco RB4: 2 estaciones en 1 recorrido · de Rotherhithe Pier a Canary Wharf
+- Barco RB5: 2 estaciones en 1 recorrido · de North Greenwich (QE2) Pier a Royal Wharf
+- Barco RB6 (#00a0e2): 10 estaciones en 2 recorridos · de Putney Pier a Blackfriars Pier
+
+## Lo que no entró
+
+- **barco de paseo por el canal (Little Venice – Camden): no es una línea de transporte** (2):
+  - estación London Waterbus ×2
+- **barco de paseo por el río (Westminster – Kew – Hampton Court): no es una línea de transporte** (1):
+  - estación Thames River Boats
+- **barco turístico** (7):
+  - estación Jason's Trip
+  - estación Jenny Wren Canal Cruises
+  - ferry Blue Tour · River Tours: Greenwich => Westminster (Blue Tour)
+  - ferry Blue Tour · River Tours: Westminster => Greenwich (Blue Tour)
+  - ferry Green Tour · River Tours: Westminster/St. Katharine’s circular cruise
+  - ferry Red Tour · River Tours: Greenwich => Westminster (Red Tour)
+  - ferry Red Tour · River Tours: Westminster => Greenwich (Red Tour)
+- **sin paradas en la ciudad** (19):
+  - subway Central · Central line: Hainault → Woodford
+  - subway Central · Central line: Woodford → Hainault
+  - train 62 · South Eastern Metro Semifast Charing Cross - Gillingham
+  - train Elizabeth · Elizabeth line: Heathrow Terminal 5 → Paddington
+  - train Elizabeth · Elizabeth line: Maidenhead → Paddington
+  - train Elizabeth · Elizabeth line: Paddington → Heathrow Terminal 5
+  - train Elizabeth · Elizabeth line: Paddington → Maidenhead
+  - train Elizabeth · Elizabeth line: Paddington → Reading
+  - train Elizabeth · Elizabeth line: Reading → Paddington
+  - train HX · Heathrow Express: Heathrow Terminal 5 → Paddington
+  - train HX · Heathrow Express: Paddington → Heathrow Terminal 5
+  - train Paddington - Greenford
+  - train SN3.6 · Southern: Epsom → London Bridge
+  - train SN3.6 · Southern: London Bridge → Epsom
+  - train SN3.7 · Southern: Caterham → London Bridge
+  - train SN3.7 · Southern: London Bridge → Caterham
+  - train SN3.7 · Southern: London Bridge → Tattenham Corner
+  - train SN3.7 · Southern: Tattenham Corner → London Bridge
+  - train SR · London Bridge-West Croydon/Beckenham Junction
+- **terminal de barco sin línea** (3):
+  - estación Festival Pier
+  - estación Saint Katharine's Pier
+  - estación Wapping Pier
+- **tren de larga distancia o regional** (260):
+  - train 21781001 · Train: Norwich => London
+  - train Basingstoke => London Waterloo
+  - train Bradford Forster Square => London King's Cross
+  - train CH: Aylesbury => London Marylebone via High Wycombe
+  - train CH: Aylesbury Vale Parkway => London Marylebone
+  - train CH: Birmingham Moor Street => London Marylebone
+  - train CH: Birmingham Snow Hill => London Marylebone
+  - train CH: High Wycombe => London Marylebone (stops Denham Golf Club)
+  - train CH: High Wycombe => London Marylebone (stops West Ruislip)
+  - train CH: London Marylebone => Aylesbury Vale Parkway
+  - train CH: London Marylebone => Aylesbury via High Wycombe
+  - train CH: London Marylebone => Birmingham Moor Street
+  - train CH: London Marylebone => Birmingham Snow Hill
+  - train CH: London Marylebone => High Wycombe (stops Denham Golf Club)
+  - train CH: London Marylebone => High Wycombe (stops West Ruislip)
+  - train CH: London Marylebone => Oxford (fast)
+  - train CH: London Marylebone => Oxford (fast, stops Islip)
+  - train CH: London Marylebone => Oxford (stopping)
+  - train CH: Oxford => London Marylebone (fast)
+  - train CH: Oxford => London Marylebone (fast, stops Islip)
+  - train CH: Oxford => London Marylebone (stopping)
+  - train Clacton-on-Sea => London Liverpool Street
+  - train Dartford => London Charing Cross via Woolwich Arsenal
+  - train Dorking => London Waterloo
+  - train EMR: Corby → London St Pancras
+  - … y 219 más
+- **tren nocturno** (10):
+  - train CS H · Highland Sleeper: Aberdeen => London Euston
+  - train CS H · Highland Sleeper: Fort William => London Euston
+  - train CS H · Highland Sleeper: Inverness => London Euston
+  - train CS H · Highland Sleeper: London Euston => Aberdeen
+  - train CS H · Highland Sleeper: London Euston => Fort William
+  - train CS H · Highland Sleeper: London Euston => Inverness
+  - train CS L · Lowland Sleeper: Edinburgh Waverley => London Euston
+  - train CS L · Lowland Sleeper: Glasgow Central => London Euston
+  - train CS L · Lowland Sleeper: London Euston => Edinburgh Waverley
+  - train CS L · Lowland Sleeper: London Euston => Glasgow Central
+- **tren sin tipo de servicio** (22):
+  - train (sin nombre) ×2
+  - train GR A · Inverness => London King's Cross (fast)
+  - train GR E · Leeds => London King's Cross
+  - train GWR: Cheltenham Spa → London Paddington
+  - train GWR: Frome → London Paddington
+  - train GWR: Great Malvern → London Paddington
+  - train GWR: Hereford → London Paddington
+  - train GWR: London Paddington → Cheltenham Spa
+  - train GWR: London Paddington → Frome
+  - train GWR: London Paddington → Great Malvern
+  - train GWR: London Paddington → Hereford
+  - train GWR: London Paddington → Penzance
+  - train GWR: Oxford → London Paddington
+  - train GWR: Penzance → London Paddington
+  - train Greenwich Line
+  - train Lioness · Lioness Line: Euston → Watford Junction
+  - train Lioness · Lioness Line: Watford Junction → Euston
+  - train Mail Rail
+  - train SE01 Bromley North -> Grove Park · Southeastern: Bromley North => Grove Park
+  - train SE01 Grove Park -> Bromley North · Southeastern: Grove Park => Bromley North
+  - train SW · South Western Railway: Woking -> London Waterloo
+- **tren turístico** (2):
+  - estación Depot Approach
+  - estación Ealing End

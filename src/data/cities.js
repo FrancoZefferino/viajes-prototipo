@@ -6,6 +6,7 @@
 // transit (opcional): cómo es el transporte de la ciudad { base: minutos fijos, speed: km/h, label, water: entre islas siempre en barco }. walkFactor: subidas (1.25 = 25 % más lento a pie).
 // =====================================================================
 import { COTIZACION, isoOf } from './monedas.js';
+import { ETIQUETAS_TRANSPORTE } from './transporte-etiquetas.js';
 
 const LISTA = [
   { id: 'paris',     name: 'París',     country: 'Francia',      ready: true,  center: [2.3364, 48.8606], zoom: 12.4, blurb: 'Torre Eiffel, Louvre, Montmartre y más', cur: '€', wikiWord: 'Paris', cc: 'fr', viewbox: '2.15,48.95,2.55,48.75' },
@@ -262,7 +263,10 @@ const LISTA = [
 // cur: la moneda de la ciudad. Las de siempre se escriben con su símbolo (€ £ Kč); las que se sumaron en la v58.7, con su código ISO (HUF, TRY, DKK…): ver data/monedas.js.
 // curAntes: hasta la v58.6 estas ciudades se mostraban en euros; lo guardado sin moneda (entradas viejas) se sigue leyendo en euros.
 // fx: cuánto vale 1 € en esa moneda. Londres, Edimburgo y Praga lo traen a mano; a las demás ciudades que no usan euro se lo pone la cotización de referencia.
-export const CITIES = LISTA.map(c => (c.fx || isoOf(c.cur) === 'EUR' ? c : { ...c, fx: COTIZACION.tasas[isoOf(c.cur)] }));
+// v58.54: la ciudad con datos de transporte (scripts/transporte) nombra sus medios en los tramos («en metro, tranvía u ómnibus»). Solo cambia ese
+// texto: los tiempos siguen saliendo de base y speed. La que tiene su etiqueta escrita a mano acá arriba (Venecia, Lisboa) conserva la suya.
+const conEtiqueta = c => { const e = ETIQUETAS_TRANSPORTE[c.id]; return e && !(c.transit && c.transit.label) ? { ...c, transit: { ...c.transit, label: e } } : c; };
+export const CITIES = LISTA.map(c => conEtiqueta(c.fx || isoOf(c.cur) === 'EUR' ? c : { ...c, fx: COTIZACION.tasas[isoOf(c.cur)] }));
 export const getCity = id => CITIES.find(c => c.id === id) || CITIES[0];
 
 // Excursiones que además son una ciudad con sus propios días (etapa 1 del catálogo): la excursión conserva su id —hay viajes guardados que la usan— y su

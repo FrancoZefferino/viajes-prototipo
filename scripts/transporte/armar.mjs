@@ -1,0 +1,221 @@
+// v58.54 · Caminatas 4, parte A · De lo crudo (raw/transporte/<ciudad>.json) a los datos que usa la app, con el control de la ciudad.
+// Un solo generador para todas las ciudades: lo único propio de una ciudad son sus ajustes (scripts/transporte/ajustes.mjs). Sin red. Ver LEEME.md.
+
+// Los medios, en orden fijo: en los datos cada estación y cada línea guarda el índice de su medio en esta lista.
+export const MEDIOS = ['metro', 'tranvia', 'tren', 'funi', 'tele', 'barco'];
+export const NOMBRE_MEDIO = { metro: 'Metro', tranvia: 'Tranvía', tren: 'Tren', funi: 'Funicular', tele: 'Teleférico', barco: 'Barco' };
+// Tope de peso por ciudad. Es una alarma: la ciudad que lo pasa no se escribe hasta que alguien la mira (ver LEEME.md).
+export const TOPE_BYTES = 30000;
+// Distancias, en metros
+const UNIR_M = 250;        // dos estaciones del mismo medio y el mismo nombre a menos de esto son una sola (las dos manos de una parada)
+const PARADA_NOMBRE_M = 300;   // una parada de una línea es la estación del mismo medio y el mismo nombre que esté a menos de esto
+const PARADA_CERCA_M = 100;    // … o, si no hay, la estación del mismo medio que esté a menos de esto (aunque se llame distinto o no tenga nombre);
+                               //   y si tampoco, la más cercana (a menos de PARADA_NOMBRE_M) cuyo nombre contiene el de la parada, o al revés
+const MUELLE_M = 150;          // un terminal de barco sin línea a menos de esto de otro que ya entró es el mismo muelle: no se repite
+
+// Para comparar nombres: sin mayúsculas, acentos ni signos. Valen las letras y cifras de cualquier alfabeto (griego, cirílico…), no solo las latinas.
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const metros = (a, b) => { const ky = 111320, kx = 111320 * Math.cos(((a.lat + b.lat) / 2) * Math.PI / 180); return Math.hypot((a.lat - b.lat) * ky, (a.lng - b.lng) * kx); };
+const r5 = v => +(+v).toFixed(5);
+const sinAcentos = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+// Un paseo en barco, por cómo se llama: no es transporte (los barcos turísticos van a ser paseos con entrada, más adelante)
+// («croisere» también: así está escrito en más de un terminal). Ojo: «tour» es torre en francés; solo se mira en barcos.
+const TURISTICO = /\b(tours?|cruises?|sightseeing|rundfahrt(en)?|croisi?eres?|cruceros?|crocier[ae]|cruzeiros?)\b/;
+const esTuristico = (...textos) => TURISTICO.test(sinAcentos(textos.filter(Boolean).join(' · ')));
+// Una estación que ya no funciona, por cómo se llama o por quien la opera («ehemalige Seilbahnstation», operador «stillgelegt»)
+const SIN_SERVICIO = /\b(ehemalig\w*|stillgelegt\w*|disused|abandoned|former|fuera de servicio|en desuso|dismess[ao]|desaffecte\w*|desativad[ao])\b/;
+// Una playa de cargas, por cómo se llama («Estación de Mercancías», «Güterbahnhof»)
+const DE_CARGAS = /\b(mercancias|freight|goods yard|guterbahnhof|rangierbahnhof|marchandises|gare de triage|scalo merci|mercadorias)\b/;
+// El nombre de una estación, sin la letra del muelle («Rialto "B"» → «Rialto») ni el número de vía o de andén al final («Atocha - Vía 6», «Chamartín (Vía 3)»,
+// «Canary Wharf Platforms 3 & 4», «Hauptbahnhof Gleis 1-2»): así los muelles y los andenes de una estación son una sola. «Gran Vía» no cambia: no lleva número.
+// La palabra tiene que estar suelta (después de un espacio, un guion, una coma o un paréntesis): «Bolívia 3» no es «Bolí» + «vía 3».
+const ANDEN = /[\s\-–—,(]+(v[ií]a|platforms?|gleis|voie|binario|and[eé]n|perron|spoor|bahnsteig)\s*\d+[a-z]?(\s*(&|\+|\/|,|-|–|y|and|und|et|e)\s*\d+[a-z]?)*\s*\)?\s*$/i;
+const nombreEstacion = v => { const s = String(v || '').trim().replace(/\s*"[A-Za-z]\d?"$/, '').trim(), sin = s.replace(ANDEN, '').trim(); return sin || s; };
+const menor = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+const ORD = { n: 0, w: 1, r: 2 };
+const porClave = (a, b) => ORD[a.k[0]] - ORD[b.k[0]] || +a.k.slice(1) - +b.k.slice(1);
+// «2» antes que «10» y «T3a» antes que «T3b»: los números de línea se comparan por tramos de letras y de cifras
+const natural = (a, b) => {
+  const x = String(a).match(/\d+|\D+/g) || [], y = String(b).match(/\d+|\D+/g) || [];
+  for (let i = 0; i < Math.min(x.length, y.length); i++) {
+    const nx = /^\d/.test(x[i]), ny = /^\d/.test(y[i]);
+    const c = nx && ny ? +x[i] - +y[i] || menor(x[i], y[i]) : menor(x[i], y[i]);
+    if (c) return c;
+  }
+  return x.length - y.length;
+};
+
+// El color de una línea: solo «#rrggbb» o «#rgb» (con o sin #). Lo demás («red», dos colores juntos) queda vacío: nunca llega a la página algo sin validar.
+export function colorDe(v) {
+  const m = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(String(v || '').trim());
+  if (!m) return '';
+  const h = m[1].toLowerCase();
+  return h.length === 3 ? h.replace(/./g, c => c + c) : h;
+}
+
+// Qué medio es una estación, por sus etiquetas. null: no es una estación de pasajeros.
+function medioDeEstacion(t) {
+  if (t.amenity === 'ferry_terminal') return 'barco';
+  if (t.aerialway === 'station') return 'tele';
+  if (t.railway === 'tram_stop') return 'tranvia';
+  if (t.railway !== 'station' && t.railway !== 'halt') return null;
+  if (t.station === 'funicular' || t.funicular === 'yes') return 'funi';
+  if (/^(subway|light_rail|monorail)$/.test(t.station || '') || t.subway === 'yes' || t.light_rail === 'yes' || t.monorail === 'yes') return 'metro';
+  if (t.tram === 'yes' && t.train !== 'yes') return 'tranvia';
+  return 'tren';
+}
+// Por qué una estación no entra (o null si entra)
+function fueraEstacion(t, medio) {
+  if (medio === 'barco' && (t.tourism || t.attraction === 'boat_ride' || t.mooring === 'cruise' || esTuristico(t.name, t.operator))) return 'barco turístico';
+  if (t.disused === 'yes' || t.abandoned === 'yes' || SIN_SERVICIO.test(sinAcentos([t.name, t.operator].filter(Boolean).join(' · ')))) return 'fuera de servicio';
+  if (medio === 'tren' && t.usage === 'tourism') return 'tren turístico';
+  if (medio === 'tren' && (/^(miniature|freight)$/.test(t.station || '') || /^(freight|industrial|military|test)$/.test(t.usage || '') || DE_CARGAS.test(sinAcentos(t.name)))) return 'no es una estación de pasajeros';
+  return null;
+}
+// Qué medio es un recorrido y, si no entra, por qué
+function medioDeRuta(t) {
+  const r = t.route;
+  if (r === 'subway' || r === 'light_rail' || r === 'monorail') return { medio: 'metro' };
+  if (r === 'tram') return { medio: 'tranvia' };
+  if (r === 'funicular') return { medio: 'funi' };
+  if (r === 'aerialway') return { medio: 'tele' };
+  if (r === 'ferry') return t.tourism || esTuristico(t.ref, t.name) ? { medio: 'barco', motivo: 'barco turístico' } : { medio: 'barco' };
+  if (r === 'train') {
+    if (/(^|;)\s*commuter\s*(;|$)/.test(t.service || '') || /^(suburban|urban)$/.test(t.passenger || '')) return { medio: 'tren' };
+    if (/night/.test(t.service || '')) return { medio: 'tren', motivo: 'tren nocturno' };
+    return { medio: 'tren', motivo: t.service || t.passenger ? 'tren de larga distancia o regional' : 'tren sin tipo de servicio' };
+  }
+  return { medio: null, motivo: 'no es transporte de pasajeros' };
+}
+// Lo que se saca a mano: { medio, motivo, …etiqueta: valor exacto }. Vale para líneas y para estaciones.
+const sacada = (ajustes, medio, t) => ((ajustes && ajustes.fuera) || []).find(a => a.medio === medio && Object.keys(a).filter(k => k !== 'medio' && k !== 'motivo').every(k => t[k] === a[k]));
+// Cómo se nombra una línea: por su número; si no tiene, por lo que su nombre dice antes de los dos puntos («Funicular dos Guindais: Batalha → Ribeira»).
+export function nombreLinea(t) {
+  const ref = String(t.ref || '').trim(), nombre = String(t.name || '').trim(), antes = nombre.split(':')[0].trim();
+  const n = ref || (nombre.includes(':') && antes.length >= 3 ? antes : nombre) || '?';
+  // hasta 48 letras; uno más largo se corta al final de una palabra y lo dice con «…»
+  return n.length <= 48 ? n : n.slice(0, 47).replace(/\s+\S*$/, '').replace(/[\s,;:–—-]+$/, '') + '…';
+}
+// Qué recorridos son la misma línea: mismo medio y mismas palabras en el número (o en el nombre, si no tiene número), en cualquier orden. Así la ida y la
+// vuelta son una línea aunque el número cambie con el sentido («U PSB-BRA», «U BRA-PSB») o no haya número. La red no cuenta: muchas veces la dice un solo sentido.
+export function claveLinea(medio, t) {
+  const texto = sinAcentos(t.ref || t.name || '?');
+  return medio + '\n' + texto.split(/[\s:→>=<\-–—]+/).filter(Boolean).sort().join(' ');
+}
+const queRuta = t => `${t.route} ${[t.ref, t.name].filter(Boolean).join(' · ') || '(sin nombre)'}`.slice(0, 110);
+
+// La etiqueta de la ciudad para los tramos en transporte: metro, tranvía, ómnibus y barco regular, los que tenga y en ese orden (tren, funicular y
+// teleférico no entran: llevan a un punto, no recorren la ciudad). «Tener» es tener al menos ETIQUETA_MIN estaciones (o paradas) en la mitad central de
+// la ciudad: un tranvía que solo pasa por el borde (Londres) o una lancha en la desembocadura (Oporto) no es cómo se mueve ahí un viajero.
+// El barco, además, tiene que pesar al lado del metro y el tranvía (un terminal cada BARCO_CADA estaciones, o más): Londres tiene barco por el río,
+// pero no es cómo se mueve ahí un viajero; Venecia y Hallstatt, sí.
+// n = { metro, tranvia, bus, barco }: cuántas hay en la mitad central. '' si no hay nada: la app dice «transporte público».
+export const ETIQUETA_MIN = 3, CENTRO = 0.5, BARCO_CADA = 4;
+export function etiquetaDe(n) {
+  const hay = [];
+  if (n.metro >= ETIQUETA_MIN) hay.push('metro');
+  if (n.tranvia >= ETIQUETA_MIN) hay.push('tranvía');
+  if (n.bus >= ETIQUETA_MIN) hay.push('ómnibus');
+  if (n.barco >= ETIQUETA_MIN && n.barco * BARCO_CADA >= (n.metro || 0) + (n.tranvia || 0)) hay.push('barco');
+  if (hay.length < 2) return hay.join('');
+  const ultimo = hay[hay.length - 1];
+  return hay.slice(0, -1).join(', ') + (/^h?[oó]/i.test(ultimo) ? ' u ' : ' o ') + ultimo;
+}
+
+// crudo (lo que deja reducirTransporte) + ajustes de la ciudad → { datos, control }.
+//   datos:   { v: 1, o: [lat, lng], e: [[medio, nombre, dLat, dLng]], l: [[medio, número, color, [secuencias de estaciones]]], bus: cantidad de paradas de ómnibus }
+//            el lugar de una estación es o + [dLat, dLng] / 100000 (enteros: pesa menos que dos números con decimales y conserva los 5 decimales)
+//   control: { medios: { metro: { est, lineas }, … }, sinLinea: { medio: n }, centro: { metro, tranvia, bus, barco }, bus, descartes: [{ que, motivo, n }], bytes, etiqueta }
+export function armarTransporte(crudo, ajustes = {}) {
+  const descartes = new Map();
+  const descarta = (que, motivo) => { const k = que + '\n' + motivo, d = descartes.get(k); if (d) d.n++; else descartes.set(k, { que, motivo, n: 1 }); };
+
+  // 1. Estaciones de OpenStreetMap, unidas por medio y nombre
+  const est = [];   // { medio, nombre, nm, lat, lng, pts: [{lat,lng}], lineas: Set }
+  const nueva = (medio, nombre, p, publico = false, creada = false) => { const e = { medio, nombre, nm: norm(nombre), lat: p.lat, lng: p.lng, pts: [p], lineas: new Set(), publico, creada }; est.push(e); return e; };
+  for (const x of [...(crudo.est || [])].sort(porClave)) {
+    const t = x.t || {}, medio = medioDeEstacion(t);
+    if (!medio) continue;
+    const nombre = nombreEstacion(t.name), publico = t.public_transport === 'station';
+    const a = sacada(ajustes, medio, t), motivo = a ? a.motivo : fueraEstacion(t, medio);
+    if (motivo) { descarta(`estación ${nombre || '(sin nombre)'}`, motivo); continue; }
+    const p = { lat: x.lat, lng: x.lng }, nm = norm(nombre);
+    const igual = nm && est.find(e => e.medio === medio && e.nm === nm && metros(e, p) <= UNIR_M);
+    if (igual) { igual.pts.push(p); igual.lat = igual.pts.reduce((s, q) => s + q.lat, 0) / igual.pts.length; igual.lng = igual.pts.reduce((s, q) => s + q.lng, 0) / igual.pts.length; igual.publico = igual.publico || publico; }
+    else nueva(medio, nombre, p, publico);
+  }
+  // Una parada de una línea → su estación (o una nueva, si OpenStreetMap no tiene la estación)
+  const estacionDe = (medio, lat, lng, crudoNombre) => {
+    const nombre = nombreEstacion(crudoNombre), p = { lat, lng }, nm = norm(nombre);
+    let mejor = null, d = Infinity;
+    if (nm) for (const e of est) if (e.medio === medio && e.nm === nm) { const m = metros(e, p); if (m <= PARADA_NOMBRE_M && m < d) { mejor = e; d = m; } }
+    if (!mejor) for (const e of est) if (e.medio === medio) { const m = metros(e, p); if (m <= PARADA_CERCA_M && m < d) { mejor = e; d = m; } }
+    // … o la más cercana cuyo nombre contiene todas las palabras del de la parada, o al revés («Atocha» es «Atocha-Cercanías»), a la misma distancia que por nombre.
+    // Solo entre las estaciones de OpenStreetMap: dos paradas de una línea con un nombre contenido en el otro («Graça», «Rua da Graça») son dos paradas.
+    if (!mejor && nm) {
+      const mias = nm.split(' ');
+      for (const e of est) if (e.medio === medio && e.nm && !e.creada) {
+        const suyas = e.nm.split(' '), [corta, larga] = mias.length <= suyas.length ? [mias, suyas] : [suyas, mias];
+        if (!corta.every(w => larga.includes(w))) continue;
+        const m = metros(e, p); if (m <= PARADA_NOMBRE_M && m < d) { mejor = e; d = m; }
+      }
+    }
+    return mejor || nueva(medio, nombre, p, false, true);
+  };
+
+  // 2. Líneas: los recorridos que entran, juntados por medio, número y red
+  const lineas = new Map();   // clave → { medio, ref, red, color, secs: [[estaciones]] }
+  for (const x of [...(crudo.rutas || [])].sort(porClave)) {
+    const t = x.t || {}, m = medioDeRuta(t);
+    if (!m.medio) continue;
+    const sinNada = !String(t.ref || '').trim() && !String(t.name || '').trim();   // sin número ni nombre no hay cómo nombrarla ni saber si dos recorridos son la misma
+    const a = sacada(ajustes, m.medio, t), motivo = a ? a.motivo : m.motivo || (sinNada ? 'sin número ni nombre' : (x.p || []).length < 2 ? 'sin paradas en la ciudad' : null);
+    if (motivo) { descarta(queRuta(t), motivo); continue; }
+    const sec = [];
+    for (const [lat, lng, nombre] of x.p) { const e = estacionDe(m.medio, lat, lng, nombre); if (sec[sec.length - 1] !== e) sec.push(e); }
+    if (sec.length < 2) { descarta(queRuta(t), 'sin paradas en la ciudad'); continue; }
+    const k = claveLinea(m.medio, t);
+    if (!lineas.has(k)) lineas.set(k, { medio: m.medio, ref: nombreLinea(t), color: '', secs: [] });
+    const l = lineas.get(k);
+    if (!l.color) l.color = colorDe(t.colour);
+    l.secs.push(sec);
+  }
+
+  // 3. Qué estaciones quedan: las que tienen línea y las que tienen nombre. Un terminal de barco sin línea entra solo donde el barco es transporte de la
+  // ciudad (hay ETIQUETA_MIN terminales con línea en la mitad central), si OpenStreetMap dice que es de transporte público, tiene nombre y no está pegado
+  // a otro que ya entró: en Venecia varias líneas de vaporetto no tienen anotadas sus paradas, y sin esto esos muelles no aparecerían.
+  for (const l of lineas.values()) for (const s of l.secs) for (const e of s) e.lineas.add(l);
+  const caja = crudo.caja || {}, hayCaja = ['s', 'w', 'n', 'e'].every(k => Number.isFinite(caja[k]));
+  const centroLL = hayCaja ? { lat: (caja.s + caja.n) / 2, lng: (caja.w + caja.e) / 2 } : null, radio = hayCaja ? (caja.n - caja.s) / 2 * 111320 / 1.08 : 0;   // la caja lleva 8 % de margen (cajaDe)
+  const central = p => !!centroLL && metros(centroLL, p) <= radio * CENTRO;
+  const barcos = est.filter(e => e.medio === 'barco' && e.lineas.size), barcoEsTransporte = barcos.filter(central).length >= ETIQUETA_MIN;
+  for (const e of est) if (e.medio === 'barco' && !e.lineas.size) {
+    if (barcoEsTransporte && e.publico && e.nombre && !barcos.some(b => metros(b, e) <= MUELLE_M)) { e.suelto = true; barcos.push(e); }
+    else descarta(`estación ${e.nombre || '(sin nombre)'}`, 'terminal de barco sin línea');
+  }
+  const quedan = est.filter(e => e.lineas.size || e.suelto || (e.nombre && e.medio !== 'barco'))
+    .sort((a, b) => MEDIOS.indexOf(a.medio) - MEDIOS.indexOf(b.medio) || menor(a.nombre, b.nombre) || a.lat - b.lat || a.lng - b.lng);
+  const idx = new Map(quedan.map((e, i) => [e, i]));
+
+  // 4. Secuencias de cada línea: no se repite la misma, su inversa ni una contenida en otra
+  const dentroDe = (corta, larga) => { for (let i = 0; i + corta.length <= larga.length; i++) if (corta.every((v, j) => larga[i + j] === v)) return true; return false; };
+  const L = [...lineas.values()].sort((a, b) => MEDIOS.indexOf(a.medio) - MEDIOS.indexOf(b.medio) || natural(a.ref, b.ref)).map(l => {
+    const todas = l.secs.map(s => s.map(e => idx.get(e))).sort((a, b) => b.length - a.length);   // estable: a igual largo, el orden de los recorridos
+    const quedanS = [];
+    for (const s of todas) { const inv = [...s].reverse(); if (!quedanS.some(q => dentroDe(s, q) || dentroDe(inv, q))) quedanS.push(s); }
+    quedanS.sort((a, b) => b.length - a.length || menor(a.join(','), b.join(',')) || 0);
+    return [MEDIOS.indexOf(l.medio), l.ref, l.color, quedanS];
+  });
+
+  const o = quedan.length ? [r5(Math.min(...quedan.map(e => e.lat))), r5(Math.min(...quedan.map(e => e.lng)))] : [0, 0];
+  const datos = { v: 1, o, e: quedan.map(e => [MEDIOS.indexOf(e.medio), e.nombre, Math.max(0, Math.round((e.lat - o[0]) * 1e5)), Math.max(0, Math.round((e.lng - o[1]) * 1e5))]), l: L, bus: (crudo.bus || []).length };
+  // cuántas estaciones de cada medio de la etiqueta (y paradas de ómnibus) están en la mitad central de la ciudad
+  const centro = { metro: 0, tranvia: 0, bus: (crudo.bus || []).filter(b => central({ lat: b[1], lng: b[2] })).length, barco: 0 };
+  for (const e of quedan) if (e.medio in centro && central(e)) centro[e.medio]++;
+  const medios = {}, sinLinea = {};
+  for (const m of MEDIOS) medios[m] = { est: quedan.filter(e => e.medio === m).length, lineas: L.filter(l => MEDIOS[l[0]] === m).length };
+  for (const e of quedan) if (!e.lineas.size) sinLinea[e.medio] = (sinLinea[e.medio] || 0) + 1;
+  const control = { medios, sinLinea, centro, bus: datos.bus, descartes: [...descartes.values()].sort((a, b) => menor(a.motivo, b.motivo) || menor(a.que, b.que)),
+    bytes: Buffer.byteLength(JSON.stringify(datos)), etiqueta: etiquetaDe(centro) };
+  return { datos, control };
+}

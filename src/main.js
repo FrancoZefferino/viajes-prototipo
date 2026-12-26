@@ -1,7 +1,7 @@
 import { ic } from './lib/icons.js';
 import { APP_VERSION } from './version.js';
 import './style.css';
-import { ITEMS, BY_ID, CATS, FILTERS, CLOSED_TXT, dayColor, filterOn, isShortWalk, registerCustomWalk, unregisterCustomWalk, setCityData, cityItems, registerMyPlace, unregisterMyPlace, isLoaded, loadedIds } from './data/index.js';
+import { ITEMS, BY_ID, CATS, FILTERS, CLOSED_TXT, dayColor, filterOn, isShortWalk, registerCustomWalk, unregisterCustomWalk, setCityData, cityItems, registerMyPlace, unregisterMyPlace, isLoaded, loadedIds, cityTransport } from './data/index.js';
 import { prepareState, stateCities, unknownPlaceIds, arranque, warmCities } from './data/cargar.js';
 import { restoreTrip, planBackup, verifyBackup } from './lib/backup.js';
 import { buildBackupZip, readBackupZip } from './lib/backupzip.js';
@@ -32,7 +32,8 @@ import { diagText } from './lib/diag.js';
 import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, coincide, esc, escBr, distKm, clampQty, MAX_QTY } from './lib/utils.js';
 import { searchPlaces, flagOf, countryEntries, countLabel, featuredCountries, alphaCountries, pickTitle, searchCitiesIn } from './lib/countries.js';
 import { loadPhotos, setPhotoCity, loadThumbs, thumbOf, cityPhotoOf, loadCityPhoto, loadCityThumbs, cityThumbOf } from './lib/photos.js';
-import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity, setMe, flyMe, mapProblem, walkLine, drawnLines } from './map.js';
+import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity, setMe, flyMe, mapProblem, walkLine, drawnLines, drawnStations, goToStation, stationIcon } from './map.js';
+import { GRUPOS_TR, gruposDe, iconoDeTramo } from './lib/estaciones.js';
 import { putFile, getFile, urlOf, delFiles, allKeys, forgetUrls, fileAgeMs, kindOfFile, sizeTxt, MAX_MB } from './lib/attach.js';
 import { buildIcs, saveIcs } from './lib/ics.js';
 import { B_CATS, B_STATUS, B_CURS, DISPLAY, SYM as CUR_SYM, NOTICE, catOf, isoOfSym, getDisplayCur, setDisplayCur, getRates, refreshRates, convert, lines as budgetLines, summarize, fmtMoney, fmtExact, fxNow, refOfK, expenseDay, upgradeBudget, unknownPrices, placesNeedingTicket, ticketCur } from './lib/budget.js';
@@ -364,18 +365,25 @@ function renderPanel() {
 }
 function renderOverlay() { renderFilters(); renderDaybar(); renderLegend(); renderBanner(); }
 
+// v58.54: los medios de transporte que tiene la ciudad que se ve (vacío si todavía no tiene datos: ni botón «Estaciones» ni filas en los filtros)
+const trGrupos = () => { const tr = cityTransport(S.trip.city), hay = tr ? gruposDe(tr) : []; return GRUPOS_TR.filter(g => hay.includes(g.k)); };
 function renderFilters() {
-  const on = FILTERS.filter(f => S.filters[f.key]).length;
+  const on = FILTERS.filter(f => S.filters[f.key]).length, trG = trGrupos();
   $('#filters').innerHTML = `<div class="fwrap">
     <button class="fbtn ${UI.filtersOpen ? 'open' : ''}" onclick="App.filterMenu()" aria-expanded="${UI.filtersOpen}">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
       Filtros <small>${on}/${FILTERS.length}</small><i>${UI.filtersOpen ? ic('chevron-up', 14) : ic('chevron-down', 14)}</i></button>
+    ${trG.length ? `<button class="fbtn trbtn${S.tr.on ? ' on' : ''}" onclick="App.trToggle()" aria-pressed="${S.tr.on}" aria-label="Estaciones de transporte público: ${S.tr.on ? 'a la vista' : 'ocultas'}" title="${S.tr.on ? 'Ocultar las estaciones' : 'Mostrar las estaciones'}">${ic('train-front', 18)}<span>Estaciones</span></button>` : ''}
     ${!noTrip() && !picking() && cityHasStops() ? `<button class="fbtn onlybtn" onclick="App.onlyTrip()">${ic(S.onlyTrip ? 'eye' : 'eye-off', 18)}<span>${S.onlyTrip ? 'Ver otros lugares' : 'Solo mi viaje'}</span></button>` : ''}
     ${UI.filtersOpen ? `<div class="fmenu">
       <div class="fall"><button class="link" onclick="App.filterAll(true)">Marcar todos</button><button class="link" onclick="App.filterAll(false)">Desmarcar todos</button></div>
       ${FILTERS.map(f => `<label class="frow"><input type="checkbox" ${S.filters[f.key] ? 'checked' : ''} onchange="App.filter('${f.key}')">
         <span class="dot" style="background:${f.color}"></span><span class="fl">${f.icon} ${f.label}</span>${f.hint ? `<small>${f.hint}</small>` : ''}</label>`).join('')}
       <div class="fnote">Los restaurantes y los paseos a pie empiezan desmarcados: marcalos para verlos en el mapa. Lo que ya pusiste en un día siempre se ve.</div>
+      ${trG.length ? `<div class="ftr"><div class="ftrh">Transporte público</div>
+        ${trG.map(g => `<label class="frow${S.tr.on ? '' : ' off'}" data-tr="${g.k}"><input type="checkbox" ${S.tr[g.k] ? 'checked' : ''} ${S.tr.on ? '' : 'disabled'} onchange="App.trFilter('${g.k}')">
+          <img class="tric" src="${stationIcon(g.medios[0])}" width="20" height="20" alt=""><span class="fl">${g.label}</span></label>`).join('')}
+        <div class="fnote">${S.tr.on ? 'Las estaciones aparecen al acercar el mapa. Datos de OpenStreetMap.' : 'Las estaciones están ocultas: tocá «Estaciones» para verlas.'}</div></div>` : ''}
     </div>` : ''}</div>`;
 }
 // v58.15 · Selector de días (Mapa y Mi viaje): ‹ [● Día 1 · Roma ▾] ›. Las flechas van un día antes o después en la secuencia
@@ -1599,7 +1607,7 @@ function legRow(l, fromHotel, back, tour) {
   const walk = l.mode === 'walk', lead = fromHotel ? '<span class="lh">desde el alojamiento</span> ' : back ? '<span class="lh">regreso al alojamiento</span> ' : '';
   const chip = walk ? `${ic('footprints', 15)} <b>${fmtDur(l.min)}</b> a pie · ${km(l.km)}${l.real ? '' : ' (aprox.)'}`
     : l.mode === 'train' ? `${ic('train-front', 15)} <b>~${fmtDur(l.min)}</b> en ${esc(l.label)}`
-    : `${l.label === 'vaporetto' ? ic('ship', 15) : ic('tram-front', 15)} <b>~${fmtDur(l.min)}</b> en ${esc(l.label || 'transporte público')}`;
+    : `${ic(iconoDeTramo(l.label), 15)} <b>~${fmtDur(l.min)}</b> en ${esc(l.label || 'transporte público')}`;
   const notes = [];
   if (!walk && l.mode !== 'train') { if (l.walkMin) notes.push(`a pie serían ${fmtDur(l.walkMin)}`); if (!l.boat) notes.push('estimado'); }
   if (walk && l.transitMin != null && (l.forced || (l.min >= 20 && l.min - l.transitMin >= 8)) && l.transitMin < l.min) notes.push(`en transporte público serían ~${fmtDur(l.transitMin)}`);
@@ -4180,6 +4188,11 @@ window.App = {
     afterFilterChange();
   },
   filterMenu() { UI.filtersOpen = !UI.filtersOpen; renderFilters(); },
+  // v58.54 · Estaciones de transporte público en el mapa: el botón las muestra u oculta todas; cada fila de los filtros, un medio
+  trToggle() { S.tr.on = !S.tr.on; save(); renderFilters(); renderMap({ plans: mapPlans() }); toast(S.tr.on ? 'Estaciones a la vista: acercá el mapa para verlas' : 'Estaciones ocultas'); },
+  trFilter(k) { if (!GRUPOS_TR.some(g => g.k === k)) return; S.tr[k] = !S.tr[k]; save(); renderFilters(); renderMap({ plans: mapPlans() }); },
+  _estaciones() { return drawnStations(); },          // (pruebas) las estaciones que tiene ahora el mapa
+  _irAEstacion(nombre) { return goToStation(nombre); },   // (pruebas) lleva el mapa a una estación y dice dónde quedó en la página
   togglePanel() { setCollapsed(!UI.collapsed); },
   // lista ↔ mapa
   hover(id) {
