@@ -2187,7 +2187,9 @@ label.wzline, .wzopt { cursor: pointer; }
 /* v58.56 · Caminatas 5A: taxi o app de viajes */
 .movebox .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .movebox .movehint { margin: 6px 0 0; }
-.wz .wzmove .movebox { margin-top: 8px; }
+.wzmov .wzmvh { margin: 0; padding: 12px 14px 2px; border-top: 1px solid var(--line); font-size: 15px; font-weight: 700; line-height: 1.3; }
+.wzmov .wzmvh + .wzopt { border-top: 0; }
+.wzmov .movebox .wzhint { margin: 0; padding: 2px 14px 12px; }
 .txp { white-space: nowrap; }
 .mvchip .txp { font-weight: 600; }
 .lineasnota.taxinota { margin-top: 6px; }

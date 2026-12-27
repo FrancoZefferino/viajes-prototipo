@@ -40,10 +40,13 @@ with sync_playwright() as p:
             chk(mins and len(mins) == len(ape) and all(a > m for a, m in zip(ape, mins)), f'{W} · A: en transporte se tarda menos de lo que serían a pie', (mins, ape))
             estilo = pg.evaluate("""() => { const f = s => { const e = document.querySelector(s); return e ? getComputedStyle(e).borderLeftStyle : null; }; return [f('.legline.mv.walk'), f('.legline.mv.transit')]; }""")
             chk(estilo == ['dotted', 'dashed'], f'{W} · A: la guía del costado es punteada a pie y de guiones en transporte (igual que en el mapa)', estilo)
-            btn = pg.eval_on_selector_all('.legline.mv.walk .link', 'els => els.map(e => e.textContent.trim())')
-            chk(all(x == 'Usar transporte público' for x in btn) and len(btn) >= 1, f'{W} · A: el tramo a pie sigue ofreciendo «Usar transporte público»', btn)
-            btn2 = pg.eval_on_selector_all('.legline.mv.transit .link', 'els => els.map(e => e.textContent.trim())')
-            chk(all(x in ('Ir a pie', 'Traslado recomendado') for x in btn2) and len(btn2) >= 1, f'{W} · A: y el de transporte, «Ir a pie»', btn2)
+            # v58.56 · Caminatas 5A: un tramo se puede hacer de tres formas (a pie, transporte público, taxi) y cada renglón ofrece las dos que no
+            # tiene puestas. Hasta la v58.55 había un solo botón por renglón; ahora se mira renglón por renglón, con sus botones exactos y en orden.
+            BOTONES = "els => els.map(e => [...e.querySelectorAll('.link')].map(b => b.textContent.trim()))"
+            btn = pg.eval_on_selector_all('.legline.mv.walk', BOTONES)
+            chk(len(btn) >= 1 and all(x == ['Usar transporte público', 'Ir en taxi'] for x in btn), f'{W} · A: el tramo a pie sigue ofreciendo «Usar transporte público» y, desde la v58.56, «Ir en taxi»', btn)
+            btn2 = pg.eval_on_selector_all('.legline.mv.transit:not(.taxi)', BOTONES)
+            chk(len(btn2) >= 1 and all(x in (['Ir a pie', 'Ir en taxi'], ['Ir a pie', 'Ir en taxi', 'Traslado recomendado']) for x in btn2), f'{W} · A: y el de transporte, «Ir a pie» e «Ir en taxi»', btn2)
             # cambiar a mano un tramo largo a pie: se respeta y se avisa
             pg.click('.legline.mv.transit .link:has-text("Ir a pie")'); pg.wait_for_timeout(700)
             forz = pg.eval_on_selector_all('.legline.mv.walk', "els => els.map(e => e.innerText.replace(/\\s+/g, ' ').trim())")

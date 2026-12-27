@@ -177,9 +177,28 @@ with sync_playwright() as p:
         pg.evaluate("App.savePrefs()"); pg.wait_for_timeout(900)
         chk((estado(pg)['cityPrefs'].get('madrid') or {}).get('move') == 'publico', 'D: …y se guarda lo elegido (para Madrid)', estado(pg)['cityPrefs'])
         # asistente, paso 1
+        # La pregunta va dentro del desplegable «Movilidad»: como tarjeta aparte, el paso 1 dejaba de entrar en un teléfono (había que deslizar 281 px
+        # y el diseño de la v58.49 admite 80: t66 I1). Plegado, el renglón dice «Taxi o app» cuando esa es la forma de moverse.
         wz_abrir(pg, 1)
-        w = pg.evaluate("() => { const t = %s; const c = document.querySelector('.wzmove'); return c ? { titulo: t(c.querySelector('h4')), ops: c.querySelectorAll('.tile-r').length, marcada: (c.querySelector('input:checked') || {}).value } : null; }" % T)
-        chk(w == {'titulo': '¿Cómo te vas a mover?', 'ops': 2, 'marcada': 'publico'}, 'D: el primer paso del asistente trae la pregunta, con lo guardado', w)
+        WZ = """() => { const t = %s; const d = document.querySelector('.wzmov'), b = document.querySelector('.wzmov #pf_movebox'); return d && b ? { tarjeta: !!document.querySelector('.wzmove'), abierta: d.open,
+          titulo: t(b.querySelector('.wzmvh')), ops: [...b.querySelectorAll('.wzopt')].map(t), marcada: (b.querySelector('input[name=pf_move]:checked') || {}).value, auto: b.dataset.auto, resumen: t(d.querySelector('summary')) } : null; }""" % T
+        w = pg.evaluate(WZ)
+        chk(w == {'tarjeta': False, 'abierta': False, 'titulo': '¿Cómo te vas a mover?', 'ops': ['A pie y en transporte público Los tramos largos, en metro, tranvía u ómnibus', 'Taxi o app Los tramos largos, en taxi o app'],
+                  'marcada': 'publico', 'auto': '', 'resumen': 'Movilidad Balanceado'}, 'D: el primer paso del asistente trae la pregunta dentro de «Movilidad» (plegada), con lo guardado', w)
+        pg.click('.wzmov summary'); pg.wait_for_timeout(150)
+        pg.check('.wzmov input[name=pf_move][value=taxi]'); pg.wait_for_timeout(150)
+        w = pg.evaluate(WZ)
+        chk(w is not None and w['marcada'] == 'taxi' and w['resumen'] == 'Movilidad Taxi o app · Balanceado', 'D: al elegir «Taxi o app» en el asistente, el renglón de «Movilidad» lo dice', w)
+        wz_seguir(pg)
+        chk((estado(pg)['cityPrefs'].get('madrid') or {}).get('move') == 'taxi', 'D: …y «Continuar» lo guarda', estado(pg)['cityPrefs'])
+        # asistente sin nada elegido: la pregunta sigue a la barra, el renglón lo va diciendo y «Continuar» no escribe nada
+        setup(pg, *MADRID, assign=UN_TRAMO, extra={**nivel(6), 'prefsDone': True}); wz_abrir(pg, 1)
+        a = pg.evaluate("""() => { const t = %s; const b = document.querySelector('.wzmov #pf_movebox'); if (!b) return null; const v = () => [(b.querySelector('input:checked') || {}).value, t(document.querySelector('.wzmov summary'))]; const antes = v();
+          const r = document.querySelector('#pf_fit'); r.value = 1; r.dispatchEvent(new Event('input', { bubbles: true })); return { antes, en1: v(), auto: b.dataset.auto }; }""" % T)
+        chk(a == {'antes': ['publico', 'Movilidad Balanceado'], 'en1': ['taxi', 'Movilidad Taxi o app · Balanceado'], 'auto': '1'}, 'D: en el asistente, sin tocarla, sigue a la barra (nivel 1 → «Taxi o app» a la vista en el renglón)', a)
+        wz_seguir(pg)
+        e = estado(pg)['prefs']
+        chk(e.get('fitness') == 1 and 'move' not in e, 'D: …y «Continuar» no guarda nada elegido: queda en automático', e)
         chk(not errs, 'D: sin errores de página', errs[:3])
 
     @sec('E')

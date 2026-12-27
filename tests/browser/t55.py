@@ -59,7 +59,8 @@ def hoja(pg): return pg.evaluate("[...document.querySelectorAll('#modal .dsrow')
 def hoja_elegir(pg, titulo_fila): pg.click(f'#modal .dsrow:has(b:text-is("{titulo_fila}"))'); wait_ui(pg, 500)
 ASG = [{'uid': f'a{i}', 'id': ids, 'day': d} for i, (ids, d) in enumerate([('r-coliseo', 0), ('r-foro', 0), ('r-panteon', 1), ('r-trevi', 3), ('r-navona', 3), ('r-espana', 3)])]
 LEGS2 = {'city': 'roma', 'legs': [{'id': 'L1', 'city': 'roma', 'start': '2027-01-19', 'end': '2027-01-20', 'hotel': None}, {'id': 'L2', 'city': 'venecia', 'start': '2027-01-21', 'end': '2027-01-22', 'hotel': None}]}
-PREFS = ['Tus intereses', 'Ritmo de viaje', 'Preferencia de caminata', 'Preferencia de movilidad']
+# v58.56 · Caminatas 5A: se suma, al final, «¿Cómo te vas a mover?» (transporte público o taxi), en Perfil y en el formulario
+PREFS = ['Tus intereses', 'Ritmo de viaje', 'Preferencia de caminata', 'Preferencia de movilidad', '¿Cómo te vas a mover?']
 
 with sync_playwright() as p:
     b = browser(p)
@@ -93,7 +94,7 @@ with sync_playwright() as p:
             # Perfil: orden y nombres
             pg.evaluate("App.tab('profile')"); wait_ui(pg, 450)
             filas = pg.evaluate("[...document.querySelectorAll('#pbody .plist > .prow .ptx b')].map(e => e.innerText.trim())")
-            chk(filas == PREFS, f'{tag}: Mi estilo de viaje: Intereses, Ritmo, Preferencia de caminata y Preferencia de movilidad, en ese orden', filas)
+            chk(filas == PREFS, f'{tag}: Mi estilo de viaje: Intereses, Ritmo, Preferencia de caminata, Preferencia de movilidad y «¿Cómo te vas a mover?» (v58.56), en ese orden', filas)
             tx = texto(pg)
             chk('Capacidad para caminar' not in tx and 'Preferencias de movilidad' not in tx, f'{tag}: …y los nombres viejos ya no aparecen')
             chk(pg.evaluate("document.querySelector('#pbody .pplan b').innerText.trim()") == 'Generar itinerario inteligente' and 'Planificación inteligente' not in tx, f'{tag}: la tarjeta de Perfil (verde desde la v58.48; antes lila) se llama «Generar itinerario inteligente»', pg.evaluate("document.querySelector('#pbody .pplan b').innerText"))
@@ -110,7 +111,7 @@ with sync_playwright() as p:
             hs = pg.evaluate("[...document.querySelectorAll('#pfform .ph3')].map(e => e.innerText.trim())")
             # v58.51 · Caminatas 2: en el formulario, el bloque de la barra pasa a preguntar «¿Cuánto preferís caminar por día?» (la fila de Perfil,
             # el título de su ventana y el nombre con que se anuncia la barra siguen siendo «Preferencia de caminata»)
-            chk(hs == [PREFS[0], PREFS[1], '¿Cuánto preferís caminar por día?', PREFS[3]], f'{tag}: el formulario de preferencias sigue el mismo orden; el bloque de la caminata pregunta «¿Cuánto preferís caminar por día?» (v58.51)', hs)
+            chk(hs == [PREFS[0], PREFS[1], '¿Cuánto preferís caminar por día?', PREFS[3], PREFS[4]], f'{tag}: el formulario de preferencias sigue el mismo orden; el bloque de la caminata pregunta «¿Cuánto preferís caminar por día?» (v58.51)', hs)
             chk(pg.evaluate("!!document.querySelector('#pfform [aria-label=\"Preferencia de caminata\"]')"), f'{tag}: …y la barra de caminata se anuncia como «Preferencia de caminata»')
             pg.evaluate("App.close()"); wait_ui(pg, 250)
 

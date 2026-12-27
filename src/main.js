@@ -2389,7 +2389,15 @@ function readMove() {
   const v = (b.querySelector('input[name=pf_move]:checked') || {}).value;
   return MOVE_TXT[v] ? v : undefined;
 }
-function moveInput() { const b = $('#pf_movebox'); if (b) b.dataset.auto = ''; if (PF) PF.dirty = true; }
+function moveInput() { const b = $('#pf_movebox'); if (b) b.dataset.auto = ''; if (PF) PF.dirty = true; wzMovResumen(); }
+// En el asistente («Planificación inteligente») la pregunta va dentro del desplegable «Movilidad», en dos renglones: como tarjeta aparte, el paso 1
+// dejaba de entrar en un teléfono (t66 I1). Plegado, el renglón dice «Balanceado», o «Taxi o app · Balanceado» cuando la forma de moverse es el taxi.
+const wzMovTxt = (prio, move) => [move === 'taxi' ? MOVE_TXT.taxi : '', PRIO_SHORT[prio] || ''].filter(Boolean).join(' · ');
+function wzMovResumen() {
+  const mv = $('#wzmovv'); if (!mv) return;
+  const v = n => (document.querySelector(`input[name=${n}]:checked`) || {}).value;
+  mv.textContent = wzMovTxt(v('pf_prio'), v('pf_move'));
+}
 function readPrefsForm() {
   const val = (n, d) => (document.querySelector(`input[name=${n}]:checked`) || {}).value || d;
   const out = {
@@ -2403,13 +2411,13 @@ function readPrefsForm() {
 }
 function fitInput() {
   const el = $('#pf_fit'); if (!el) return;
-  const f = +el.value, pr = (document.querySelector('input[name=pf_prio]:checked') || {}).value;
+  const f = +el.value;
   $('#pf_fitv').textContent = f; $('#pf_fitt').textContent = fitnessText(f);
   const l = $('#pf_fitl');
   l.textContent = walkHint(f, !!l.dataset.short);   // la movilidad ya no cambia este número (v58.51); en «Planificación inteligente» va la línea corta
-  const mv = $('#wzmovv'); if (mv) mv.textContent = PRIO_SHORT[pr] || '';
   // v58.56: «¿Cómo te vas a mover?» sin tocar sigue al nivel de caminata (nivel 1 → taxi)
   const mb = $('#pf_movebox'); if (mb && mb.dataset.auto) { const r = mb.querySelector(`input[name=pf_move][value=${moveMode({ fitness: f })}]`); if (r) r.checked = true; }
+  wzMovResumen();
 }
 
 // Preferencias con pestañas: "Todas" (las generales) y una por cada ciudad del viaje.
@@ -2878,10 +2886,11 @@ function wzStep1() {
         ${fitValHtml(cur.fitness)}
         <input type="range" id="pf_fit" min="1" max="10" step="1" value="${cur.fitness}" oninput="App.fitInput()" aria-label="Cuánto preferís caminar por día">
         <div class="wzhint" id="pf_fitl" data-short="1"></div></div>
-      <div class="wzcard wzmove"><h4 class="wzcardh izq">${ic('car', 24)}<span>¿Cómo te vas a mover?</span></h4>
-        ${moveBlockHtml(cur)}</div>
-      <details class="wzmov" ${WZ.movOpen ? 'open' : ''} ontoggle="App.wzMov(this.open)"><summary><i class="wzic">${ic('bus', 20)}</i> <b>Movilidad</b> <em id="wzmovv">${PRIO_SHORT[cur.priority] || ''}</em> ${ic('chevron-down', 18)}</summary>
-        ${Object.keys(PRIO_TXT).map(k => `<label class="wzopt"><input type="radio" name="pf_prio" value="${k}" ${cur.priority === k ? 'checked' : ''} onchange="App.fitInput()"> <i class="wzic">${ic(WZ_PRIO_ICON[k] || 'bus', 22)}</i> <span><b>${PRIO_TXT[k]}</b> <small>${PRIO_HINT[k]}</small></span></label>`).join('')}</details>
+      <details class="wzmov" ${WZ.movOpen ? 'open' : ''} ontoggle="App.wzMov(this.open)"><summary><i class="wzic">${ic('bus', 20)}</i> <b>Movilidad</b> <em id="wzmovv">${wzMovTxt(cur.priority, moveMode(cur))}</em> ${ic('chevron-down', 18)}</summary>
+        ${Object.keys(PRIO_TXT).map(k => `<label class="wzopt"><input type="radio" name="pf_prio" value="${k}" ${cur.priority === k ? 'checked' : ''} onchange="App.fitInput()"> <i class="wzic">${ic(WZ_PRIO_ICON[k] || 'bus', 22)}</i> <span><b>${PRIO_TXT[k]}</b> <small>${PRIO_HINT[k]}</small></span></label>`).join('')}
+        <div class="movebox" id="pf_movebox" data-auto="${MOVE_TXT[cur.move] ? '' : '1'}"><h5 class="wzmvh">¿Cómo te vas a mover?</h5>
+          ${Object.keys(MOVE_TXT).map(k => `<label class="wzopt"><input type="radio" name="pf_move" value="${k}" ${moveMode(cur) === k ? 'checked' : ''} onchange="App.moveInput()" onclick="App.moveInput()"> <i class="wzic">${ic(MOVE_ICON[k], 22)}</i> <span><b>${MOVE_TXT[k]}</b> <small>${MOVE_HINT[k]}</small></span></label>`).join('')}
+          <p class="wzhint">Vale para los tramos que no caminás. El precio del taxi es una estimación.</p></div></details>
     </div>`, foot: wzNextBtn, after: fitInput };
 }
 // «Continuar» del paso 1: las preferencias quedan guardadas (son las de Perfil) y siguen valiendo aunque se cierre el asistente
