@@ -104,7 +104,9 @@ export function precioTaxi(cityId, straight, personas) {
   }
   const ts = delPais(c);
   if (ts.length) {
-    const base = mediana(ts.map(x => baseDe(x, km, minViaje))), cur = isoOf(c.cur), r = rangoDe(base, cur, 0);
+    // Con una sola ciudad leída la referencia es la tarifa de esa ciudad: el rango lleva su mínimo y se ve igual que en ella (en Francia el mínimo de
+    // 8 € es nacional). Con varias, cada ciudad tiene su mínimo y la mediana va sin piso.
+    const base = mediana(ts.map(x => baseDe(x, km, minViaje))), cur = isoOf(c.cur), r = rangoDe(base, cur, ts.length === 1 ? pisoDe(ts[0]) : 0);
     return { base, lo: r.lo, hi: r.hi, cur, veh, total: base * veh, ref: 'mediana', n: ts.length, desde: null, fuente: null, norma: null };
   }
   const g = generalDe(km, minViaje);

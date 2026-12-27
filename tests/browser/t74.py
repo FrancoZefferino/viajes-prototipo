@@ -22,6 +22,10 @@
 #    tarjeta marcada la deja como elección expresa (D);
 #  · el taxi no entra en el gasto de entradas del día que usa el asistente (B);
 #  · en el mapa, el cartelito de un tramo en taxi lleva un auto, no un tren (K).
+# Lo que marcó la revisión independiente del 27/12/2026 (sobre el estimado para todas las ciudades):
+#  · R: en los niveles 1 y 2, la comparación «en taxi serían…» de un tramo en transporte dice de dónde sale el precio cuando no es una tarifa
+#    oficial de la ciudad o del país («referencia del país» o «referencia general de Europa»); con tarifa oficial sigue mostrando el rango solo;
+#  · D: en el asistente, las dos opciones de la pregunta forman un grupo con nombre (para el lector de pantalla).
 # En todas: sin errores de página.
 import sys, json, re; sys.path.insert(0, '/tmp/h8')
 from h import *
@@ -186,6 +190,8 @@ with sync_playwright() as p:
         w = pg.evaluate(WZ)
         chk(w == {'tarjeta': False, 'abierta': False, 'titulo': '¿Cómo te vas a mover?', 'ops': ['A pie y en transporte público Los tramos largos, en metro, tranvía u ómnibus', 'Taxi o app Los tramos largos, en taxi o app'],
                   'marcada': 'publico', 'auto': '', 'resumen': 'Movilidad Balanceado'}, 'D: el primer paso del asistente trae la pregunta dentro de «Movilidad» (plegada), con lo guardado', w)
+        g = pg.evaluate("() => { const t = %s; const b = document.querySelector('.wzmov #pf_movebox'); const l = b && document.getElementById(b.getAttribute('aria-labelledby') || '-'); return b ? { role: b.getAttribute('role'), nombre: t(l) } : null; }" % T)
+        chk(g == {'role': 'radiogroup', 'nombre': '¿Cómo te vas a mover?'}, 'D (revisión): en el asistente, las dos opciones de la pregunta forman un grupo con nombre para el lector de pantalla', g)
         pg.click('.wzmov summary'); pg.wait_for_timeout(150)
         pg.check('.wzmov input[name=pf_move][value=taxi]'); pg.wait_for_timeout(150)
         w = pg.evaluate(WZ)
@@ -251,6 +257,32 @@ with sync_playwright() as p:
         chk(len(n) == 1 and 'tarifa oficial de día' not in n[0] and 'no tenemos la tarifa oficial de esta ciudad' in n[0] and 'otras ciudades del país' in n[0] and 'suplementos' in n[0] and 'pedido por app o teléfono' in n[0], 'M: el aviso del día NO dice «tarifa oficial»: dice que es una referencia con las tarifas de otras ciudades del país', n)
         chk(len(lineas(pg)) == 1 and lineas(pg)[0]['status'] == 'estimado', 'M: el Presupuesto lo suma como estimado', lineas(pg))
         chk(not errs, 'M: sin errores de página', errs[:3])
+    @sec('R')
+    def _():
+        # Revisión independiente del 27/12/2026: en los niveles 1 y 2, un tramo en transporte público dice cuánto sería en taxi. Donde el precio no sale
+        # de la tarifa oficial de la ciudad o del país, esa comparación también tiene que decir de dónde sale: mostraba el rango solo, igual que en
+        # Madrid, y como el día no tiene ningún tramo en taxi tampoco trae el aviso que lo explica.
+        casos = (('atenas', [A('a1', ATENAS[0], 0), A('a2', ATENAS[1], 0)], 'general', 'referencia general de Europa', 'del país'),
+                 ('toledo', [A('a1', TOLEDO[0], 0), A('a2', TOLEDO[1], 0)], 'mediana', 'referencia del país', 'de Europa'),
+                 ('paris', [A('a1', 'arco', 0), A('a2', 'louvre', 0)], 'mediana', 'referencia del país', 'de Europa'))
+        for cid, asg, ref, dice, no_dice in casos:
+            setup(pg, cid, '2027-03-10', '2027-03-12', assign=asg, extra=nivel(2)); dia(pg)
+            tx, fs = taxi(pg), filas(pg)
+            pr = tx[0]['precio'] if len(tx) == 1 else None
+            chk(pr is not None and tx[0]['modo'] == 'transit' and pr['ref'] == ref, f'R: {cid}, nivel 2 sin elegir: el tramo va en transporte público y el precio del taxi sería una referencia ({ref})', tx)
+            nota = fs[0]['nota'] if fs else ''
+            chk(pr is not None and re.search(r'en taxi serían ~\d+ min \(', nota) is not None and f"(€ {pr['lo']} a {pr['hi']}, {dice})" in nota and no_dice not in nota,
+                f'R: {cid}: la comparación «en taxi serían…» dice de dónde sale el precio: «{dice}»', nota)
+            m = desborde(pg)
+            chk(bool(fs) and fs[0]['ancho'][0] <= fs[0]['ancho'][1] + 1 and m['sw'] <= m['w'], f'R: {cid}: el renglón entra en el ancho de la pantalla', [fs[0]['ancho'] if fs else None, m])
+            chk(not lineas(pg) and not notas_dia(pg), f'R: {cid}: sin ningún tramo en taxi, no suma al Presupuesto ni hay aviso de taxi', [lineas(pg), notas_dia(pg)])
+        # con tarifa oficial (Madrid) la comparación sigue como estaba: el rango solo
+        setup(pg, *MADRID, assign=UN_TRAMO, extra=nivel(2)); dia(pg)
+        fs = filas(pg)
+        nota = fs[0]['nota'] if fs else ''
+        chk(re.search(r'en taxi serían ~\d+ min \(' + RANGO + r'\)', nota) is not None and 'referencia' not in nota, 'R: Madrid (tarifa oficial): la comparación muestra el rango solo, sin «referencia»', nota)
+        chk(not errs, 'R: sin errores de página', errs[:3])
+
     @sec('K')
     def _():
         setup(pg, *MADRID, assign=UN_TRAMO, extra=nivel(1)); dia(pg)

@@ -207,6 +207,23 @@ for (const [id, de] of [['paris', 'lyon'], ['zurich', 'ginebra'], ['eger', 'buda
   t(a && b && a.ref === 'mediana' && a.n === 1 && cerca(a.base, b.base) && a.cur === b.cur && a.fuente === null && b.ref === 'ciudad',
     `58.56: ${id} (sin tarifa propia) usa como referencia la de ${de}, la única ciudad leída de su país, en su misma moneda`, [a, b]);
 }
+// Revisión independiente del 27/12/2026 (M1): con una sola ciudad leída la referencia ES la tarifa de esa ciudad, así que el rango tiene que ser el
+// mismo que se ve en ella, mínimo incluido. Antes el «desde» se calculaba sin mínimo: en París, 1 km daba «€ 6 a 11» cuando la carrera mínima de
+// Francia es de 8 € (la nota de Lyon lo dice: «mínimo nacional») y en Lyon, con la misma tarifa, se veía «€ 8 a 11».
+{
+  const mal = [];
+  for (const [id, de] of [['paris', 'lyon'], ['zurich', 'ginebra'], ['eger', 'budapest'], ['ceskykrumlov', 'praga']])
+    for (let km = 0.1; km <= 10.001; km += 0.1) for (const g of [1, 5]) {
+      const a = precioTaxi(id, km, g), b = precioTaxi(de, km, g);
+      if (!(a && b && a.lo === b.lo && a.hi === b.hi && cerca(a.base, b.base) && a.veh === b.veh)) mal.push([id, km.toFixed(1), g, a && [a.lo, a.hi], b && [b.lo, b.hi]]);
+    }
+  t(mal.length === 0, '58.56 (revisión M1): con una sola ciudad leída, el rango es el mismo que en esa ciudad, de 100 m a 10 km (París como Lyon, Zúrich como Ginebra, Eger como Budapest, Český Krumlov como Praga)', mal.slice(0, 6));
+  const p1 = precioTaxi('paris', 1, 1);
+  t(p1 && p1.lo >= 8 && textoRango(p1) === textoRango(precioTaxi('lyon', 1, 1)), '58.56 (revisión M1): París, 1 km: el «desde» no baja de los 8 € de la carrera mínima de Francia', p1 && [p1.lo, p1.hi, textoRango(p1)]);
+  // con dos o más ciudades leídas la referencia sigue siendo la mediana, sin mínimo (cada ciudad tiene el suyo): no cambia
+  const to = precioTaxi('toledo', 3, 1);
+  t(to && to.ref === 'mediana' && to.n >= 2 && to.lo <= to.base && to.base <= to.hi, '58.56 (revisión M1): Toledo (varias ciudades leídas) sigue con la mediana y la base queda dentro del rango', to);
+}
 // ---- Referencia general de Europa: los países sin ninguna tarifa leída (pedido de Franco, 26/12/2026)
 {
   const { COTIZACION } = await import('../../src/data/monedas.js');

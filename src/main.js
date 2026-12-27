@@ -1647,7 +1647,9 @@ function legRow(l, fromHotel, back, tour, cid) {
   // v58.56: en los niveles 1 y 2 de caminata, un tramo en transporte público dice cuánto sería en taxi (tiempo y precio estimados)
   if (l.mode === 'transit' && !l.boat && !l.exc && cid && hayTaxi(cid) && walkLevel(profileFor(S, cid)) <= 2) {
     const pt = precioTaxi(cid, l.straight, gente);
-    notes.push(`en taxi serían ~${fmtDur(taxiMinutes(l.straight))}${pt ? ` <span class="txp">(${esc(textoRango(pt))})</span>` : ''}`);
+    // revisión del 27/12/2026: una referencia (del país o general) se nombra también acá; en un día sin tramos en taxi no hay aviso que lo explique
+    const de = !pt ? '' : pt.ref === 'mediana' ? ', referencia del país' : pt.ref === 'general' ? ', referencia general de Europa' : '';
+    notes.push(`en taxi serían ~${fmtDur(taxiMinutes(l.straight))}${pt ? ` <span class="txp">(${esc(textoRango(pt))}${de})</span>` : ''}`);
   }
   if (walk && l.transitMin != null && (l.forced || (l.min >= 20 && l.min - l.transitMin >= 8)) && l.transitMin < l.min) notes.push(`en transporte público serían ~${fmtDur(l.transitMin)}`);
   if (l.capped) notes.push('según tu límite de distancia a pie'); else if (l.forced) notes.push('selección manual');
@@ -2890,7 +2892,7 @@ function wzStep1() {
         <div class="wzhint" id="pf_fitl" data-short="1"></div></div>
       <details class="wzmov" ${WZ.movOpen ? 'open' : ''} ontoggle="App.wzMov(this.open)"><summary><i class="wzic">${ic('bus', 20)}</i> <b>Movilidad</b> <em id="wzmovv">${wzMovTxt(cur.priority, moveMode(cur))}</em> ${ic('chevron-down', 18)}</summary>
         ${Object.keys(PRIO_TXT).map(k => `<label class="wzopt"><input type="radio" name="pf_prio" value="${k}" ${cur.priority === k ? 'checked' : ''} onchange="App.fitInput()"> <i class="wzic">${ic(WZ_PRIO_ICON[k] || 'bus', 22)}</i> <span><b>${PRIO_TXT[k]}</b> <small>${PRIO_HINT[k]}</small></span></label>`).join('')}
-        <div class="movebox" id="pf_movebox" data-auto="${MOVE_TXT[cur.move] ? '' : '1'}"><h5 class="wzmvh">¿Cómo te vas a mover?</h5>
+        <div class="movebox" id="pf_movebox" role="radiogroup" aria-labelledby="pf_movelbl" data-auto="${MOVE_TXT[cur.move] ? '' : '1'}"><h5 class="wzmvh" id="pf_movelbl">¿Cómo te vas a mover?</h5>
           ${Object.keys(MOVE_TXT).map(k => `<label class="wzopt"><input type="radio" name="pf_move" value="${k}" ${moveMode(cur) === k ? 'checked' : ''} onchange="App.moveInput()" onclick="App.moveInput()"> <i class="wzic">${ic(MOVE_ICON[k], 22)}</i> <span><b>${MOVE_TXT[k]}</b> <small>${MOVE_HINT[k]}</small></span></label>`).join('')}
           <p class="wzhint">Vale para los tramos que no caminás. El precio del taxi es una estimación.</p></div></details>
     </div>`, foot: wzNextBtn, after: fitInput };
