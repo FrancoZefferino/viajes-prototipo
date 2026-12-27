@@ -1629,11 +1629,13 @@ function notaTaxi(cid) {
     : o ? `El tiempo y el precio son estimados: el precio sale de la tarifa oficial de día del taxi y no incluye ${sup}.${app}`
     : 'El tiempo es estimado. Todavía no tenemos la tarifa oficial de esta ciudad: por eso no mostramos precio.');
 }
+// v58.57: ¿en esta ciudad los tramos que no se caminan van en el auto del viajero? (eligió «Auto propio o alquilado» y el auto entra)
+const viajaEnAuto = cid => !!cid && hayAuto(cid) && moveMode(profileFor(S, cid)) === 'auto';
 function legRow(l, fromHotel, back, tour, cid) {
   if (!l) return '';
   // v58.57: un tramo en auto que sin auto iría en tren (una excursión, o más de 10 km) no se cambia a mano ni dice cuánto sería a pie
   const auto = l.mode === 'auto', autoLargo = auto && (!!l.exc || l.straight > 10);
-  if (tour && (l.mode === 'train' || autoLargo)) return `<div class="legline">${ic('bus')} ~${fmtDur(l.min)} · traslado incluido en tu excursión organizada</div>`;
+  if (tour && l.mode === 'train') return `<div class="legline">${ic('bus')} ~${fmtDur(l.min)} · traslado incluido en tu excursión organizada</div>`;
   const walk = l.mode === 'walk', taxi = l.mode === 'taxi', gente = S.budget.people || 1, lead = fromHotel ? '<span class="lh">desde el alojamiento</span> ' : back ? '<span class="lh">regreso al alojamiento</span> ' : '';
   const ruta = cid ? rutaDeTramo(l, cid, prof()) : null, linea = chipDeRuta(ruta, l.label);
   const ptx = taxi && cid ? precioTaxi(cid, l.straight, gente) : null;   // v58.56: el precio estimado de un tramo en taxi (null si la ciudad no tiene)
@@ -1660,10 +1662,11 @@ function legRow(l, fromHotel, back, tour, cid) {
   if (walk && l.transitMin != null && (l.forced || (l.min >= 20 && l.min - l.transitMin >= 8)) && l.transitMin < l.min) notes.push(`en transporte público serían ~${fmtDur(l.transitMin)}`);
   if (l.capped) notes.push('según tu límite de distancia a pie'); else if (l.forced) notes.push('selección manual');
   else if (porTopeDeTramo(l)) notes.push('según tu preferencia de caminata');   // v58.53: va en transporte por el máximo a pie por tramo, aunque a pie se llegue igual o antes
-  // v58.56: tres formas de hacer un tramo (a pie, transporte público, taxi): se ofrecen las dos que no están puestas. En Venecia no hay taxi.
+  // v58.56: las formas de hacer un tramo (a pie, transporte público, taxi y, desde la v58.57, auto para quien viaja en auto): se ofrecen las que
+  // no están puestas. En Venecia no hay taxi; donde el auto no entra, no hay auto.
   const btn = (m, txt) => `<button class="link sm" onclick="App.legPref('${l.key}','${m}')">${txt}</button>`;
   // v58.57: «Ir en auto» se ofrece solo a quien viaja en auto en esta ciudad (y solo donde el auto entra)
-  const enAuto = !!cid && hayAuto(cid) && moveMode(profileFor(S, cid)) === 'auto';
+  const enAuto = viajaEnAuto(cid);
   const sw = l.mode === 'train' || l.boat || autoLargo ? '' : [walk ? '' : btn('walk', 'Ir a pie'), l.mode === 'transit' ? '' : btn('transit', 'Usar transporte público'), taxi || !(cid && hayTaxi(cid)) ? '' : btn('taxi', 'Ir en taxi'), auto || !enAuto ? '' : btn('auto', 'Ir en auto')].filter(Boolean).join(' ')
     + (l.forced ? ` <button class="link sm" onclick="App.legPref('${l.key}',null)">Traslado recomendado</button>` : '');
   return `<div class="legline mv ${walk ? 'walk' : 'transit'}${taxi ? ' taxi' : ''}${auto ? ' auto' : ''}${linea ? ' conlinea' : ''}">${lead}<span class="mvchip">${chip}</span>${notes.length ? `<span class="mvnote">${notes.join(' · ')}</span>` : ''}${sw}${htmlRuta(ruta, l.label, l.min)}</div>`;
@@ -1785,7 +1788,9 @@ function dayTimeline(d) {
     if (s.fixed != null && !tkSame.length) flags.push(`<span class="flag ok">${ic('clock')} Horario fijado: ${fmt(s.fixed)}</span>`);
     let status;
     if (tkSame.length) status = tkSame.map(t => `<div class="suggest"><span class="flag ok">${it.cat === 'excursion' ? `${ic('bus')} Tu excursión: salida ${t.time}` : `${ic('ticket')} Tu entrada: ${t.time}`} · ${esc(t.provider)}</span><button class="btn sm ghost" onclick="App.ticket('${t.id}')">Ver entrada</button></div>`).join('');
-    else if (it.cat === 'excursion') status = `<div class="suggest"><span class="small">${ic('train-front')} Por tu cuenta: ~${fmtDur(it.access.min)} en ${esc(it.access.label)}</span><button class="btn sm" onclick="App.compare('${it.id}')">Excursiones organizadas</button></div>`;
+    // v58.57: a quien viaja en auto la excursión se le arma en auto (el tiempo está en el tramo); el tren u ómnibus queda como la otra forma de ir.
+    // Antes decía «Por tu cuenta: ~35 min en tren» debajo de un tramo en auto, que parecían dos tiempos para lo mismo. Los barcos no cambian.
+    else if (it.cat === 'excursion') status = `<div class="suggest"><span class="small">${viajaEnAuto(cid) && !/vaporetto|barco/.test(it.access.label) ? `${ic('car-front')} Por tu cuenta, en auto · en ${esc(it.access.label)} serían ~${fmtDur(it.access.min)}` : `${ic('train-front')} Por tu cuenta: ~${fmtDur(it.access.min)} en ${esc(it.access.label)}`}</span><button class="btn sm" onclick="App.compare('${it.id}')">Excursiones organizadas</button></div>`;
     else if (s.outside) status = `<span class="small">Sin entrada: lo ves desde afuera.</span>`;
     else if (it.ticket) { const sg = suggestTime(it, s.start);   // v58.19 (AUD-02): un turno que se puede comprar; si llegás después del último, se dice
       status = `<div class="suggest"><span class="small">${sg.time ? `Horario recomendado: <b>${sg.time}</b>` : `Llegás después del último turno (${sg.last})`}</span><button class="btn sm" onclick="App.compare('${it.id}')">Comprar entrada</button></div>`; }
@@ -2392,7 +2397,7 @@ function prefsFormHtml(p) {
     <h3 class="ph3">¿Cómo te vas a mover?</h3>
     ${moveBlockHtml(p)}`;
 }
-// v58.56 · Caminatas 5A: «¿Cómo te vas a mover?». Dos tarjetas: transporte público o taxi. Mientras nadie la toque (data-auto) sigue a la barra
+// v58.56 · Caminatas 5A: «¿Cómo te vas a mover?». Tres tarjetas: transporte público, taxi o (v58.57) auto. Mientras nadie la toque (data-auto) sigue a la barra
 // de caminata (nivel 1 → taxi) y al guardar no se escribe nada: queda en automático. Al tocarla, lo elegido prevalece. Tocar la tarjeta que ya
 // está marcada también es elegir (un radio marcado no avisa «change»: por eso se escucha además el clic). En la ventana de Perfil, que solo tiene
 // esta pregunta, «Guardar» guarda siempre lo que se ve (savePref).

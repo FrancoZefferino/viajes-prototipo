@@ -11,6 +11,7 @@
 # D. La pregunta «¿Cómo te vas a mover?» tiene tres opciones en Perfil y en el asistente; elegir el auto se guarda y el renglón de «Movilidad» lo dice.
 # E. Hallstatt y Venecia con auto elegido: ningún tramo en auto, sin botón «Ir en auto», y un aviso que dice que el auto del visitante no entra.
 # F. París con auto: la excursión a Versalles va en auto (sin auto, en tren) y no se cambia a mano.
+# H. Una excursión organizada (con entrada comprada para ese día) no cambia por elegir el auto: el traslado sigue incluido, con su tiempo.
 # K. En el mapa, el cartelito de un tramo en auto dice «En auto» y lleva un dibujo distinto del taxi y del transporte.
 # G. A 390 px y a 1280 px nada se desborda y las tres tarjetas de la pregunta entran.
 # En todas: sin errores de página.
@@ -115,7 +116,7 @@ with sync_playwright() as p:
         setup(pg, *MADRID, assign=UN_TRAMO, extra=nivel(4))
         pg.evaluate("App.tab('profile')"); pg.wait_for_timeout(500); pg.evaluate("App.editPref('move')"); pg.wait_for_timeout(400)
         m = pg.evaluate("() => { const t = %s; const b = document.querySelector('#pf_movebox'); return b ? { ops: [...b.querySelectorAll('.tile-r')].map(t), valores: [...b.querySelectorAll('input')].map(i => i.value), marcada: (b.querySelector('input:checked') || {}).value, ayuda: t(b.querySelector('.movehint')), caben: [...b.querySelectorAll('.tile-r')].every(e => e.scrollWidth <= e.clientWidth + 1) } : null; }" % T)
-        chk(m is not None and m['valores'] == ['publico', 'taxi', 'auto'] and m['ops'][2].startswith('Auto propio o alquilado') and 'Los tramos largos, en tu auto' in m['ops'][2] and m['marcada'] == 'publico', 'D: la ventana de Perfil tiene tres opciones; la tercera es «Auto propio o alquilado», con su subtítulo', m)
+        chk(m is not None and m['valores'] == ['publico', 'taxi', 'auto'] and m['ops'][2].startswith('Auto propio o alquilado') and 'Los tramos largos, en auto' in m['ops'][2] and m['marcada'] == 'publico', 'D: la ventana de Perfil tiene tres opciones; la tercera es «Auto propio o alquilado», con su subtítulo', m)
         chk(m is not None and 'los gastos del auto no entran en el presupuesto' in m['ayuda'] and m['caben'] and desborde(pg)['sw'] <= desborde(pg)['w'], 'D: la ayuda dice que los gastos del auto no entran en el presupuesto, y las tres tarjetas entran a 390 px', [m, desborde(pg)])
         pg.evaluate("() => { document.querySelector('#pf_movebox input[value=auto]').click(); App.savePref(); }"); pg.wait_for_timeout(900)
         chk(estado(pg)['prefs'].get('move') == 'auto', 'D: al elegir el auto y guardar queda guardado', estado(pg)['prefs'])
@@ -128,7 +129,7 @@ with sync_playwright() as p:
         WZ = """() => { const t = %s; const d = document.querySelector('.wzmov'), b = document.querySelector('.wzmov #pf_movebox'); return d && b ? { abierta: d.open, ops: [...b.querySelectorAll('.wzopt')].map(t),
           marcada: (b.querySelector('input[name=pf_move]:checked') || {}).value, resumen: t(d.querySelector('summary')), ayuda: t(b.querySelector('.wzhint')) } : null; }""" % T
         w = pg.evaluate(WZ)
-        chk(w is not None and not w['abierta'] and len(w['ops']) == 3 and w['ops'][2] == 'Auto propio o alquilado Los tramos largos, en tu auto' and w['marcada'] == 'auto' and w['resumen'] == 'Movilidad Auto · Balanceado', 'D: el asistente trae las tres opciones dentro de «Movilidad» y el renglón plegado dice «Auto · Balanceado»', w)
+        chk(w is not None and not w['abierta'] and len(w['ops']) == 3 and w['ops'][2] == 'Auto propio o alquilado Los tramos largos, en auto' and w['marcada'] == 'auto' and w['resumen'] == 'Movilidad Auto · Balanceado', 'D: el asistente trae las tres opciones dentro de «Movilidad» y el renglón plegado dice «Auto · Balanceado»', w)
         pg.click('.wzmov summary'); pg.wait_for_timeout(150)
         pg.check('.wzmov input[name=pf_move][value=publico]'); pg.wait_for_timeout(150)
         w2 = pg.evaluate(WZ)
@@ -147,7 +148,7 @@ with sync_playwright() as p:
         chk(len(tx) == 1 and tx[0]['modo'] == 'transit', 'E: Hallstatt con auto elegido: el tramo va en transporte, no en auto', tx)
         chk('Ir en auto' not in fs[0]['btn'] and 'en auto' not in fs[0]['chip'], 'E: no hay botón «Ir en auto»', fs[0])
         n = notas(pg, '.sinauto')
-        chk(len(n) == 1 and 'Hallstatt' in n[0] and 'no entra' in n[0] and 'a pie' in n[0] and 'la caminata cuenta como siempre' in n[0], 'E: un aviso dice que en Hallstatt el auto del visitante no entra y que el día está armado a pie y en transporte', n)
+        chk(len(n) == 1 and 'Hallstatt' in n[0] and 'no entra' in n[0] and 'queda en los estacionamientos 1 o 2' in n[0] and 'armado sin el auto' in n[0] and 'la caminata cuenta como siempre' in n[0], 'E: un aviso dice que en Hallstatt el auto del visitante no entra, dónde queda y que el día está armado sin el auto', n)
         chk(len(notas(pg, '.autonota')) == 1 and desborde(pg)['sw'] <= desborde(pg)['w'], 'E: es el único aviso del auto en el día, y nada se desborda', [notas(pg, '.autonota'), desborde(pg)])
         pg.evaluate("App.budget()"); pg.wait_for_timeout(600)
         chk(pg.evaluate("() => !document.querySelector('.bauto')"), 'E: como no hay tramos en auto, el Presupuesto no trae la nota del auto', None)
@@ -157,7 +158,8 @@ with sync_playwright() as p:
         setup(pg, *VENECIA, assign=[A('a1', 'v-marcos', 0), A('a2', 'v-rialto', 0)], extra=nivel(1, move='auto')); dia(pg)
         tx, fs, n = tramos(pg), filas(pg), notas(pg, '.sinauto')
         chk(len(tx) == 1 and tx[0]['modo'] != 'auto' and 'Ir en auto' not in fs[0]['btn'], 'E: Venecia con auto elegido: ningún tramo en auto ni botón «Ir en auto»', [tx, fs[0]['btn']])
-        chk(len(n) == 1 and 'Venecia' in n[0] and 'no entra' in n[0] and 'vaporetto' in n[0], 'E: …y el aviso nombra el vaporetto', n)
+        # (revisión) no nombra el vaporetto (un día con excursión a Padua va en tren) ni dónde queda el auto (esa fuente no se pudo leer en la página)
+        chk(len(n) == 1 and 'Venecia' in n[0] and 'no entra' in n[0] and 'armado sin el auto' in n[0] and 'vaporetto' not in n[0] and 'queda en' not in n[0], 'E: …y el aviso dice que el auto no entra y que el día está armado sin el auto', n)
         chk(not errs, 'E: sin errores de página', errs[:3])
 
     @sec('F')
@@ -168,10 +170,35 @@ with sync_playwright() as p:
         chk(len(tx) >= 1 and tx[0]['modo'] == 'auto' and len(ida) >= 1, 'F: París con auto: el tramo a Versalles va en auto', [tx, [f['chip'] for f in fs]])
         chk(bool(ida) and ida[0]['btn'] == [] and 'a pie serían' not in ida[0]['nota'] and 'tiempo estimado' in ida[0]['nota'], 'F: …no se cambia a mano ni dice cuánto sería a pie; dice «tiempo estimado»', ida[:1])
         chk(len(notas(pg, '.autonota')) == 1, 'F: el día trae el aviso del auto', notas(pg, '.autonota'))
+        cuenta = pg.evaluate("() => [...document.querySelectorAll('#timeline .suggest .small')].map(%s).filter(x => /Por tu cuenta/.test(x))" % T)
+        chk(len(cuenta) == 1 and cuenta[0].startswith('Por tu cuenta, en auto') and 'tren RER C serían ~50 min' in cuenta[0], 'F (revisión): la tarjeta de la excursión dice «Por tu cuenta, en auto» y deja el tren como la otra forma (no dos tiempos para lo mismo)', cuenta)
         setup(pg, *PARIS, assign=[A('a1', 'louvre', 0), A('a2', 'versalles', 0)], extra=nivel(6)); dia(pg)
         tx, fs = tramos(pg), filas(pg)
         chk(len(tx) >= 1 and tx[0]['modo'] == 'train' and any('tren RER C' in f['txt'] for f in fs) and not notas(pg, '.autonota'), 'F: sin auto sigue en tren (RER C), como antes', [tx, [f['txt'][:60] for f in fs]])
+        cuenta = pg.evaluate("() => [...document.querySelectorAll('#timeline .suggest .small')].map(%s).filter(x => /Por tu cuenta/.test(x))" % T)
+        chk(cuenta == ['Por tu cuenta: ~50 min en tren RER C'], 'F (revisión): …y la tarjeta de la excursión dice lo de siempre', cuenta)
         chk(not errs, 'F: sin errores de página', errs[:3])
+
+    @sec('H')
+    def _():
+        # (revisión) una excursión ORGANIZADA (con entrada comprada para ese día) no cambia por elegir el auto: el traslado va incluido
+        ENTRADA = [{'id': 'TK1', 'placeId': 'm-toledo', 'date': '2027-03-10', 'time': '08:00', 'provider': 'Tiqets', 'qty': 1, 'price': 60, 'code': 'ABC123', 'holder': 'Prueba'}]
+        TODOS = "() => [...document.querySelectorAll('#timeline .legline')].map(%s)" % T
+        setup(pg, *MADRID, assign=[A('a1', 'm-toledo', 0), A('a2', 'm-prado', 0)], tickets=ENTRADA, extra=nivel(6, move='auto')); dia(pg)
+        tx, todos = tramos(pg), pg.evaluate(TODOS)
+        inc = [x for x in todos if 'traslado incluido en tu excursión organizada' in x]
+        chk(len(inc) >= 1 and all('~35 min' in x for x in inc) and not any('en auto' in x for x in todos), 'H: Madrid con auto y la excursión a Toledo comprada: el traslado dice «incluido en tu excursión organizada», con sus 35 min, y no hay tramos en auto', todos)
+        chk(tx is not None and not any(x['modo'] == 'auto' for x in tx), 'H: …el armado no pone ningún tramo en auto ese día', tx)
+        chk(not notas(pg, '.autonota') and 'Auto' not in (tarjeta(pg) or ''), 'H: …ni aviso del auto, ni «Auto» en la tarjeta del día', [notas(pg, '.autonota'), tarjeta(pg)])
+        pg.evaluate("App.budget()"); pg.wait_for_timeout(600)
+        chk(pg.evaluate("() => !document.querySelector('.bauto')"), 'H: …ni la nota del auto en el Presupuesto', None)
+        pg.evaluate("App.close && App.close()"); pg.wait_for_timeout(200)
+        setup(pg, *MADRID, assign=[A('a1', 'm-toledo', 0), A('a2', 'm-prado', 0)], extra=nivel(6, move='auto')); dia(pg)
+        todos, tx = pg.evaluate(TODOS), tramos(pg)
+        en_auto = [x['min'] for x in (tx or []) if x['modo'] == 'auto']
+        # Madrid – Toledo son unos 67 km en línea recta: alrededor de 1 h 38 min con la fórmula (el primer número, 60 km/h en ruta, daba más de 2 horas)
+        chk(len(en_auto) >= 1 and all(90 <= m <= 105 for m in en_auto) and any('~1 h %d min en auto' % (en_auto[0] - 60) in x for x in todos) and not any('incluido' in x for x in todos), 'H: sin la entrada, el mismo día va en auto: alrededor de 1 h 38 min a Toledo (estimado), y la pantalla muestra los minutos del armado', [en_auto, todos])
+        chk(not errs, 'H: sin errores de página', errs[:3])
 
     @sec('K')
     def _():

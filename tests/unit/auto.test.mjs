@@ -14,6 +14,7 @@ t(MOVE_ICON.auto !== MOVE_ICON.taxi, '58.57: el ícono del auto no es el del tax
 t(moveMode({ fitness: 6, move: 'auto' }) === 'auto' && moveMode({ fitness: 1, move: 'auto' }) === 'auto', '58.57: lo elegido prevalece: con «auto» elegido la forma de moverse es el auto, en cualquier nivel');
 t(moveMode({ fitness: 1 }) === 'taxi' && moveMode({ fitness: 2 }) === 'publico' && moveMode({ fitness: 10 }) === 'publico', '58.57: sin elegir, nadie queda en auto (nivel 1 en taxi, el resto en transporte público)');
 t(cleanPrefs({ ...defaultPrefs(), move: 'auto' }).move === 'auto' && !('move' in cleanPrefs({ ...defaultPrefs(), move: 'coche' })), '58.57: «auto» se guarda con las preferencias; un valor desconocido, no');
+t(MOVE_HINT.auto === 'Los tramos largos, en auto', '58.57 (revisión): el subtítulo no dice «tu auto» (también vale para uno alquilado)', MOVE_HINT.auto);
 
 // ---- b) el armado (src/lib/optimizer.js)
 import '../support/cargar-todo.mjs';
@@ -26,16 +27,19 @@ const leg = (...a) => sim(...a).steps[1].leg;
 const clave = (a, b) => opt.legKey(BY_ID[a], BY_ID[b]);
 const am = opt.autoMinutes || (() => NaN);
 
-// El tiempo: recorrido = línea recta × 1,3; en ciudad a 20 km/h; lo que pasa de 13 km de recorrido, a 60 km/h; más 10 minutos para estacionar.
+// El tiempo: recorrido = línea recta × 1,3; en ciudad a 20 km/h; lo que pasa de 13 km de recorrido, a 90 km/h; más 10 minutos para estacionar.
+// (Revisión del 27/12/2026: el primer número para la ruta era 60 km/h y daba 2 h 4 min de Madrid a Toledo, que en la realidad lleva algo más de
+// una hora; con 90 km/h da 1 h 38 min, del lado prudente.)
 t(typeof opt.autoMinutes === 'function' && am(2) === 18, '58.57: 2 km en línea recta en auto: 2,6 km a 20 km/h + 10 de estacionar = 18 min', am(2));
 t(am(0.5) === 12 && am(10) === 49, '58.57: …500 m son 12 min y 10 km son 49', [am(0.5), am(10)]);
-t(am(20) === 62 && am(40) === 88, '58.57: …20 km son 62 min (13 km de recorrido a 20 km/h y 13 a 60 km/h, más 10) y 40 km son 88', [am(20), am(40)]);
+t(am(20) === 58 && am(40) === 75, '58.57: …20 km son 58 min (13 km de recorrido a 20 km/h y 13 a 90 km/h, más 10) y 40 km son 75', [am(20), am(40)]);
+t(am(67) === 98, '58.57 (revisión): una excursión a 67 km en línea recta (Madrid – Toledo) da 1 h 38 min, no más de 2 horas', am(67));
 {
   let baja = null;
   for (let k = 0.1; k < 60; k += 0.1) if (am(k + 0.1) < am(k)) { baja = [k, am(k), am(k + 0.1)]; break; }
   t(baja === null, '58.57: un tramo más largo nunca tarda menos (no hay salto al pasar de ciudad a ruta)', baja);
 }
-t(opt.TUNE.autoSpeed === 20 && opt.TUNE.autoDetour === 1.3 && opt.TUNE.autoPark === 10 && opt.TUNE.autoUrbanKm === 13 && opt.TUNE.autoRoadSpeed === 60, '58.57: las constantes del auto (20 km/h en ciudad, recorrido 1,3, 10 min de estacionar, 13 km de ciudad, 60 km/h en ruta)', opt.TUNE);
+t(opt.TUNE.autoSpeed === 20 && opt.TUNE.autoDetour === 1.3 && opt.TUNE.autoPark === 10 && opt.TUNE.autoUrbanKm === 13 && opt.TUNE.autoRoadSpeed === 90, '58.57: las constantes del auto (20 km/h en ciudad, recorrido 1,3, 10 min de estacionar, 13 km de ciudad, 90 km/h en ruta)', opt.TUNE);
 t(am(3) > opt.taxiMinutes(3), '58.57: el mismo tramo tarda más en auto que en taxi (estacionar lleva más que esperar el taxi)', [am(3), opt.taxiMinutes(3)]);
 
 // Notre-Dame → Sainte-Chapelle: 0,58 km. Nivel 1 (tope 0,3) y nivel 2 (tope 0,5) no lo caminan; el nivel 3 (tope 0,8), sí.
@@ -100,6 +104,36 @@ t(l.mode === 'auto' && !l.forced, '58.57: …un tramo de más de 10 km no se pue
   const a = sim('notredame', 'saintechapelle', { fitness: 1, move: 'publico' }), b = sim('notredame', 'saintechapelle', { fitness: 1, move: 'auto' });
   const da = a.cost - a.travel, db = b.cost - b.travel;
   t(Math.abs(da - db) < 1e-6, '58.57: fuera del tiempo de viaje, el costo del día es el mismo en auto que en transporte (misma «molestia» por tramo)', [da, db]);
+}
+// (revisión) …y un tramo en auto que sin auto iría en tren (más de 10 km, o una excursión) no suma esa molestia, igual que el tren
+{
+  // (Notre Dame → Versalles y no Louvre → Versalles: con el Louvre antes, la visita a Versalles termina después del cierre y esa penalización
+  // depende de la hora de llegada, que no es la misma en auto que en tren.)
+  for (const [x, y, que] of [['vincennes', 'citroen', 'un tramo de más de 10 km'], ['notredame', 'versalles', 'una excursión']]) {
+    const a = sim(x, y, { fitness: 6, move: 'publico' }), b = sim(x, y, { fitness: 6, move: 'auto' });
+    const da = a.cost - a.travel, db = b.cost - b.travel;
+    t(a.steps[1].leg.mode === 'train' && b.steps[1].leg.mode === 'auto' && Math.abs(da - db) < 1e-6, `58.57 (revisión): ${que} en auto no suma «molestia»: fuera del tiempo de viaje cuesta lo mismo que en tren`, [a.steps[1].leg.mode, b.steps[1].leg.mode, da, db]);
+  }
+}
+// (revisión) una excursión ORGANIZADA (con entrada comprada para ese día) no cambia por elegir el auto: el traslado va incluido, con su tiempo de siempre
+{
+  const dia = (move, entrada, hora) => {
+    reset({ fitness: 6, ...(move ? { move } : {}) }, 'madrid');
+    if (entrada) S.tickets = [{ id: 'TK1', placeId: 'm-toledo', date: '2027-01-20', time: '08:00', provider: 'Prueba', qty: 1, price: 0 }];
+    if (hora) S.assign = [{ uid: 'a1', id: 'm-toledo', day: 1, time: '08:00' }];
+    return opt.makeCtx(S, 1);
+  };
+  const tramos = r => [...r.steps.map(x => x.leg), r.back].filter(Boolean);
+  const sinE = opt.simulate(['m-prado', 'm-toledo'], dia('auto', false)), conE = opt.simulate(['m-prado', 'm-toledo'], dia('auto', true)), pub = opt.simulate(['m-prado', 'm-toledo'], dia('publico', true));
+  const exc = BY_ID['m-toledo'].access;
+  t(sinE.steps[1].leg.mode === 'auto', '58.57 (revisión): Madrid, Prado → Toledo con auto y SIN entrada: el tramo va en auto', sinE.steps[1].leg.mode);
+  t(conE.steps[1].leg.mode === 'train' && conE.steps[1].leg.min === exc.min && !tramos(conE).some(l => l.mode === 'auto'), '58.57 (revisión): …con la excursión organizada comprada para ese día, el traslado sigue incluido: en tren, con su tiempo, y sin tramos en auto', tramos(conE).map(l => [l.mode, l.min]));
+  t(conE.end === pub.end && conE.steps[1].leg.min === pub.steps[1].leg.min, '58.57 (revisión): …y el día termina a la misma hora que para quien no viaja en auto', [conE.end, pub.end]);
+  t(((await import('../../src/lib/auto.js')).usaAuto || (() => null))([{ sim: conE }]) === false, '58.57 (revisión): …con lo que el Presupuesto no trae la nota del auto por ese día', null);
+  // la memoria de planDay no confunde una entrada con una hora fijada a mano (las dos fijan la misma hora)
+  const ids = ['m-prado', 'm-toledo'];
+  const pE = opt.planDay(ids, dia('auto', true)), pE2 = opt.planDay(ids, dia('auto', true)), pH = opt.planDay(ids, dia('auto', false, true));
+  t(pE === pE2 && pE !== pH, '58.57 (revisión): planDay() no devuelve el plan guardado de «hora fijada a mano» (tramo en auto) cuando hay una excursión organizada (tramo en tren): los tiempos de viaje no son los mismos', [pE === pE2, pE !== pH]);
 }
 // el plan guardado en memoria no mezcla las formas de moverse
 {
@@ -167,8 +201,12 @@ const avisoAuto = au.avisoAuto || (() => ''), avisoSinAuto = au.avisoSinAuto || 
   t(!/gratis|sin costo|no cuesta/i.test(a) && !/gratis|sin costo|no cuesta/i.test(NOTA), '58.57: ningún texto del auto lo presenta como gratis');
   t(/alquiler/.test(NOTA) && /combustible/.test(NOTA) && /estacionamiento/.test(NOTA) && /peajes/.test(NOTA) && /no están incluidos/.test(NOTA), '58.57: la nota del Presupuesto dice que el alquiler, el combustible, el estacionamiento y los peajes no están incluidos', NOTA);
   const h = avisoSinAuto('hallstatt'), v = avisoSinAuto('venecia');
-  t(/Hallstatt/.test(h) && /a pie/.test(h) && /transporte público|ómnibus|barco/.test(h) && h.includes(SIN_AUTO.hallstatt ? SIN_AUTO.hallstatt.donde : '\u0000'), '58.57: en Hallstatt el aviso dice que el auto no entra, dónde queda y que el día se arma a pie y en transporte', h);
-  t(/Venecia/.test(v) && /vaporetto/.test(v), '58.57: en Venecia nombra el vaporetto', v);
+  t(/Hallstatt/.test(h) && /no entra/.test(h) && /armado sin el auto/.test(h) && /la caminata cuenta como siempre/.test(h) && h.includes(SIN_AUTO.hallstatt ? SIN_AUTO.hallstatt.donde : '\u0000'), '58.57: en Hallstatt el aviso dice que el auto no entra, dónde queda (leído en la página oficial) y que el día está armado sin el auto', h);
+  // (revisión) el aviso no nombra el medio («a pie y en vaporetto»): un día de Venecia con excursión a Padua va en tren y lo contradecía
+  t(/Venecia/.test(v) && /no entra/.test(v) && /armado sin el auto/.test(v) && !/vaporetto|ómnibus|tren/.test(v), '58.57 (revisión): en Venecia dice que el auto no entra y que el día está armado sin el auto, sin nombrar un medio que puede no ser el del día', v);
+  // (revisión) lo que no se leyó en la página oficial no se afirma en pantalla: el «dónde queda» sale solo de las fuentes con cotejo «pagina»
+  const soloBuscador = Object.entries(SIN_AUTO).filter(([, x]) => x.cotejo !== 'pagina'), leidas = Object.entries(SIN_AUTO).filter(([, x]) => x.cotejo === 'pagina');
+  t(soloBuscador.every(([id, x]) => !avisoSinAuto(id).includes(x.donde) && !/queda en/.test(avisoSinAuto(id))) && leidas.length >= 1 && leidas.every(([id, x]) => avisoSinAuto(id).includes('queda en ' + x.donde)), '58.57 (revisión): el aviso dice dónde queda el auto solo en las ciudades cuya fuente se leyó en la página', [soloBuscador.map(([id]) => avisoSinAuto(id)), leidas.map(([id]) => id)]);
   t(avisoSinAuto('paris') === '', '58.57: en una ciudad donde el auto entra no hay aviso de «sin auto»', avisoSinAuto('paris'));
   t(![a, NOTA, h, v].some(x => /[<>]/.test(x)), '58.57: los avisos son texto llano (sin etiquetas)');
 }
@@ -189,6 +227,23 @@ const avisoAuto = au.avisoAuto || (() => ''), avisoSinAuto = au.avisoSinAuto || 
   const casos = [[0, 0, 0, 'Transporte'], [1, 0, 0, 'Transporte'], [2, 2, 0, 'Taxi o app'], [3, 1, 0, 'Transporte y taxi'], [2, 0, 2, 'Auto'], [3, 0, 2, 'Auto y transporte'], [3, 1, 2, 'Auto y taxi'], [4, 1, 2, 'Auto, transporte y taxi']];
   const mal = casos.filter(([n, tx, a, dice]) => m(n, tx, a) !== dice).map(([n, tx, a, dice]) => [n, tx, a, dice, m(n, tx, a)]);
   t(!mal.length, '58.57: la tarjeta del día nombra los medios de los tramos que no se caminan («Auto», «Auto y transporte», «Transporte y taxi»…)', mal);
+}
+
+// ---- h) (revisión) costo: hayAuto() no recorre la lista de ciudades cada vez, y el armado de quien no viaja en auto ni la consulta
+{
+  const { CITIES } = await import('../../src/data/cities.js');
+  const ultima = CITIES[CITIES.length - 1].id;
+  let n = 0; const find = Array.prototype.find;
+  (au.hayAuto || (() => null))(ultima);                                  // la primera vez puede buscarla
+  CITIES.find = function (...a) { n++; return find.apply(this, a); };
+  try {
+    for (let i = 0; i < 50; i++) au.hayAuto(ultima);
+    t(n === 0, '58.57 (revisión): hayAuto() no vuelve a recorrer las 250 ciudades en cada llamada', n);
+    const L = Object.values(BY_ID).filter(x => x.city === ultima && x.cat !== 'excursion' && x.cat !== 'paseo').slice(0, 2).map(x => x.id);
+    const cuenta = move => { reset({ fitness: 6, move }, ultima); const ctx = opt.makeCtx(S, 1); opt.simulate(L, ctx); n = 0; for (let i = 0; i < 20; i++) opt.simulate(L, ctx); return n; };
+    const nPub = cuenta('publico'), nAuto = cuenta('auto');
+    t(L.length === 2 && nPub === nAuto, `58.57 (revisión): simular un día en ${ultima} recorre la lista de ciudades las mismas veces con auto que sin auto (el auto no agrega búsquedas)`, [nPub, nAuto]);
+  } finally { delete CITIES.find; }
 }
 
 done();

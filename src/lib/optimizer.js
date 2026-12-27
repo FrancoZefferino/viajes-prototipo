@@ -62,12 +62,13 @@ export const TUNE = {
   autoSpeed: 20,       // km/h de viaje por ciudad (como el taxi)
   autoDetour: 1.3,     // el recorrido por calle es más largo que la línea recta
   autoUrbanKm: 13,     // km de recorrido que se hacen a velocidad de ciudad (los 10 km en línea recta del tope urbano × 1,3)
-  autoRoadSpeed: 60,   // km/h de lo que pasa de ahí (ruta): así un tramo más largo nunca tarda menos
+  autoRoadSpeed: 90,   // km/h de lo que pasa de ahí (ruta): así un tramo más largo nunca tarda menos. Con 60 (el primer número) Madrid – Toledo
+                       // daba 2 h 4 min; con 90 da 1 h 38 min, todavía del lado prudente (revisión del 27/12/2026)
   autoPark: 10,        // estacionar y llegar a la puerta (decisión de Franco, 27/12/2026)
 };
 // Minutos de un tramo en taxi: 5 de espera + (km ÷ 20) × 60 + 3, con km = línea recta × 1,3 (especificación de Franco, 26/12/2026)
 export const taxiMinutes = straight => Math.round(TUNE.taxiWait + straight * TUNE.taxiDetour / TUNE.taxiSpeed * 60 + TUNE.taxiExtra);
-// Minutos de un tramo en auto: el recorrido (línea recta × 1,3) a 20 km/h, y lo que pase de 13 km de recorrido a 60 km/h, más 10 de estacionar
+// Minutos de un tramo en auto: el recorrido (línea recta × 1,3) a 20 km/h, y lo que pase de 13 km de recorrido a 90 km/h, más 10 de estacionar
 export const autoMinutes = straight => {
   const km = straight * TUNE.autoDetour, urb = Math.min(km, TUNE.autoUrbanKm);
   return Math.round(urb / TUNE.autoSpeed * 60 + (km - urb) / TUNE.autoRoadSpeed * 60 + TUNE.autoPark);
@@ -102,6 +103,9 @@ export function makeCtx(S, d, extra = {}) {
     if (tk[t.placeId] == null || m < tk[t.placeId]) tk[t.placeId] = m;
   }
   for (const [id, m] of Object.entries(tk)) { fixed[id] = m; delete outside[id]; } // con entrada comprada, se entra
+  // v58.57: excursiones ORGANIZADAS de este día (una excursión con entrada comprada): su traslado va incluido y no pasa a auto
+  const tour = {};
+  for (const id of Object.keys(tk)) if (BY_ID[id] && BY_ID[id].cat === 'excursion') tour[id] = true;
   const dt = j ? new Date(j.date + 'T12:00:00') : dateAt(S.trip.start, d);
   for (const id of Object.keys(fixed)) delete after[id];
   // traslado entre ciudades (lib/transfers.js): el día de llegada se arma desde 2 h después; el de salida hay que terminarlo 3 h antes
@@ -110,7 +114,7 @@ export function makeCtx(S, d, extra = {}) {
   const lm = j && S.limits ? S.limits[j.legId + ':' + j.off] : null;
   // «Desde las…» elegido para esta jornada, cuando es antes de las 09:30 (lo más tarde se marca por visita con «no antes de las…»)
   const sf = j && S.starts ? S.starts[j.legId + ':' + j.off] : null;
-  return { fixed, outside, after, pause, limitMax: Number.isInteger(lm) ? lm : null, dayFrom: Number.isInteger(sf) ? sf : null, wd: dt.getDay(), month: dt.getMonth() + 1, hotel: hotelOf(d), city: j && j.city, profile: profileFor(S, j && j.city), prefs: S.legPrefs || {},
+  return { fixed, outside, after, pause, tour, limitMax: Number.isInteger(lm) ? lm : null, dayFrom: Number.isInteger(sf) ? sf : null, wd: dt.getDay(), month: dt.getMonth() + 1, hotel: hotelOf(d), city: j && j.city, profile: profileFor(S, j && j.city), prefs: S.legPrefs || {},
     startMin: Math.max(extra.startMin || 0, w.from || 0), endMax: w.out ? w.until : null, trf: w, cut: cutOf(d) };
 }
 
@@ -124,7 +128,7 @@ function baseLeg(a, b) {
 let CT = { ...TUNE, label: 'transporte público', walkFactor: 1 };
 function cityTune(cityId) {
   const c = getCity(cityId || 'paris'), t = c.transit || {};
-  return { ...TUNE, transitBase: t.base ?? TUNE.transitBase, transitSpeed: t.speed ?? TUNE.transitSpeed, label: t.label || 'transporte público', walkFactor: c.walkFactor || 1, water: !!t.water, auto: hayAuto(c.id) };   // v58.57: auto = el auto del visitante entra (src/data/auto.js)
+  return { ...TUNE, transitBase: t.base ?? TUNE.transitBase, transitSpeed: t.speed ?? TUNE.transitSpeed, label: t.label || 'transporte público', walkFactor: c.walkFactor || 1, water: !!t.water, id: c.id };
 }
 function setMode(l, mode) {
   l.mode = mode;
@@ -191,16 +195,18 @@ export function simulate(order, ctx, cache) {
   // v58.56 · Caminatas 5A: lo que NO se camina va en transporte público o en taxi, según «¿Cómo te vas a mover?» (moveMode: lo elegido o, sin
   // elegir, taxi en el nivel 1). Qué se camina no cambia: walksLeg sigue comparando contra el transporte público. En Venecia no hay taxi.
   // Un tramo elegido a mano vale si es «walk», «transit» o «taxi»; cualquier otro valor guardado se ignora (queda en lo recomendado).
-  // v58.57 · Caminatas 5C: con «Auto propio o alquilado» van en auto, salvo donde el auto del visitante no entra (CT.auto: Venecia, Hallstatt…;
+  // v58.57 · Caminatas 5C: con «Auto propio o alquilado» van en auto, salvo donde el auto del visitante no entra (hayAuto: Venecia, Hallstatt…;
   // ahí el día se arma a pie y en transporte público, como siempre). Con auto, una excursión en tren u ómnibus y un tramo de más de 10 km también
-  // van en auto (los barcos no cambian). Un «auto» fijado a mano solo vale para quien viaja en auto en esa ciudad.
-  const mv = moveMode(ctx.profile), enAuto = mv === 'auto' && CT.auto;
+  // van en auto (los barcos no cambian, ni el traslado de una excursión organizada: ctx.tour). Un «auto» fijado a mano solo vale para quien viaja
+  // en auto en esa ciudad. hayAuto() se consulta solo para quien eligió el auto: el armado de los demás no hace ni una búsqueda más.
+  const mv = moveMode(ctx.profile), enAuto = mv === 'auto' && hayAuto(CT.id);
+  const organizada = l => !!ctx.tour && !!((l.from && ctx.tour[l.from.id]) || (l.to && ctx.tour[l.to.id]));
   const noWalk = enAuto ? 'auto' : mv === 'taxi' && !CT.water ? 'taxi' : 'transit';
   for (const l of all) {
     const p0 = ctx.prefs[l.key];
     const pref = p0 === 'walk' || p0 === 'transit' ? p0 : p0 === 'taxi' ? (CT.water ? 'transit' : 'taxi') : p0 === 'auto' && enAuto ? 'auto' : null;
     const otherIsland = CT.water && (l.from.island || 'main') !== (l.to.island || 'main');   // Venecia: entre islas no se camina
-    if (l.exc && !/vaporetto|barco/.test(l.exc.label)) setMode(l, enAuto ? 'auto' : 'train');   // excursión en tren (en auto, para quien viaja en auto)
+    if (l.exc && !/vaporetto|barco/.test(l.exc.label)) setMode(l, enAuto && !organizada(l) ? 'auto' : 'train');   // excursión en tren (en auto, para quien viaja en auto y va por su cuenta)
     else if (otherIsland || l.exc) { setMode(l, 'transit'); l.boat = CT.water; }       // excursión en barco o cambio de isla
     else if (l.straight > 10 && !CT.water) setMode(l, enAuto ? 'auto' : 'train');
     else if (pref && (pref !== 'walk' || l.straight < 8)) { setMode(l, pref); l.forced = true; }   // a pie, solo hasta 8 km; en transporte o en taxi (v58.56), hasta los 10 km del tren
@@ -616,7 +622,7 @@ const placeSig = id => {
   return !it ? '-' : [it.lat, it.lng, it.end ? it.end.lat + '/' + it.end.lng : '', it.open, it.close, it.visit, it.cat === 'paseo' ? it.km : '', it.closed ? it.closed.join('') : '', it.months ? it.months.join('.') : '', it.meal ? 1 : 0].join(',');
 };
 export function planDay(ids, ctx) {
-  const key = ids.join(',') + '|' + ids.map(placeSig).join(';') + '|' + JSON.stringify(ctx.fixed) + '|' + JSON.stringify(ctx.outside) + '|' + JSON.stringify(ctx.after || {}) + '|' + (ctx.hotel ? ctx.hotel.lat + ',' + ctx.hotel.lng : '') + (ctx.startPos ? '@' + ctx.startPos.lat.toFixed(4) + ',' + ctx.startPos.lng.toFixed(4) : '') +
+  const key = ids.join(',') + '|' + ids.map(placeSig).join(';') + '|' + JSON.stringify(ctx.fixed) + '|' + JSON.stringify(ctx.outside) + '|' + JSON.stringify(ctx.after || {}) + '|T' + Object.keys(ctx.tour || {}).sort().join(',') + '|' + (ctx.hotel ? ctx.hotel.lat + ',' + ctx.hotel.lng : '') + (ctx.startPos ? '@' + ctx.startPos.lat.toFixed(4) + ',' + ctx.startPos.lng.toFixed(4) : '') +
     '|' + ctx.profile.fitness + ctx.profile.priority + moveMode(ctx.profile) + '|' + ctx.wd + ctx.month + '|' + (ctx.startMin || 0) + '|F' + (ctx.dayFrom == null ? '' : ctx.dayFrom) + '|' + (ctx.endMax == null ? '' : ctx.endMax) + '|L' + (ctx.limitMax == null ? '' : ctx.limitMax) + '|' + JSON.stringify(ctx.cut || null) + '|' + (ctx.city || '') + '|' + getVersion();
   if (memo.has(key)) return memo.get(key);
   // Lo que el usuario elige a mano para un tramo («Ir a pie» / «Usar transporte público») cambia ese tramo, no el orden del día:

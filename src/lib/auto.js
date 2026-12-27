@@ -7,7 +7,10 @@
 import { CITIES } from '../data/cities.js';
 import { SIN_AUTO } from '../data/auto.js';
 
-const ciudad = id => CITIES.find(c => c.id === id) || null;
+// La ciudad por su id, sin recorrer la lista cada vez: el armado pregunta hayAuto() en cada simulación de quien viaja en auto, y trabaja contra el
+// reloj. Se guarda la ciudad (no la respuesta) y solo si existe.
+const _ciudades = new Map();
+const ciudad = id => { let c = _ciudades.get(id); if (!c) { c = CITIES.find(x => x.id === id) || null; if (c) _ciudades.set(id, c); } return c; };
 const sinAuto = id => (Object.prototype.hasOwnProperty.call(SIN_AUTO, id) ? SIN_AUTO[id] : null);
 
 // ¿El auto del visitante sirve para moverse entre los lugares de esta ciudad? No en las ciudades de agua (Venecia: la misma marca que usa el
@@ -25,8 +28,10 @@ export const avisoAuto = () => 'El tiempo en auto es estimado: no calculamos la 
 // El aviso de un día en una ciudad donde el auto del visitante no entra, para quien eligió «Auto propio o alquilado». '' si el auto entra.
 export function avisoSinAuto(id) {
   const c = ciudad(id); if (!c || hayAuto(id)) return '';
-  const x = sinAuto(id), medio = (c.transit && c.transit.label) || 'transporte público';
-  return `En ${c.name} el auto del visitante no entra${x ? `: queda en ${x.donde}` : ''}. Este día está armado a pie y en ${medio}, y la caminata cuenta como siempre.`;
+  // Dónde queda el auto se dice solo si esa fuente se leyó en la página oficial (cotejo «pagina»): lo visto por el buscador no se afirma en pantalla.
+  // No se nombra el medio del día («a pie y en vaporetto»): una excursión de ese día puede ir en tren, y cada tramo ya dice en qué va.
+  const x = sinAuto(id), donde = x && x.cotejo === 'pagina' ? `: queda en ${x.donde}` : '';
+  return `En ${c.name} el auto del visitante no entra${donde}. Este día está armado sin el auto, y la caminata cuenta como siempre.`;
 }
 
 // La nota del Presupuesto cuando el itinerario tiene tramos en auto: los gastos del auto están excluidos, y se dice.
