@@ -1,12 +1,13 @@
 # tiempo-maximo: 600
-# v58.58 · Caminatas 5B: lo que se camina hasta las estaciones cuenta (definido con Franco el 27/12/2026).
-# La cuenta está en el armado (paso 3 de simulate(), tests/unit/estcuenta.test.mjs). Acá se mira lo que ve el viajero.
+# v58.58 · Caminatas 5B: lo que se camina hasta las estaciones suma al total del día (definido con Franco el 27/12/2026).
+# La cuenta la anota el armado en cada tramo (paso 3 de simulate(), tests/unit/estcuenta.test.mjs) SIN cambiar el armado. Acá se mira lo que ve el viajero.
 # A. París, nivel 2 (máximo 4 km), cinco lugares repartidos y sin alojamiento: el desglose «A pie» tiene el renglón «Hasta las estaciones (estimado)»
 #    y el total del día es la suma de los CUATRO renglones (hasta la v58.57 ese renglón decía «no suma al total»). El renglón dice lo mismo que suman
-#    los bloques de las líneas de cada tramo. Como contando las estaciones el día pasaba la franja, el único tramo a pie (330 m) va en transporte
-#    «según tu límite de distancia a pie» y el día queda dentro del máximo más el 10 %. El resumen de días y la lista del mapa dicen el mismo total.
-# B. París, nivel 2, seis lugares muy repartidos: aun con todo en transporte el día supera la franja, solo por las estaciones. La ventana de los
-#    días que superan la preferencia lo explica («Hasta las estaciones: … (estimado)») y dice que no hay un paseo que ajustar.
+#    los bloques de las líneas de cada tramo. El armado no se mueve: el tramo corto del día (unos 430 m a pie) sigue a pie, aunque con las estaciones
+#    el día supere tu máximo más el 10 %; el día muestra su número real y la ventana de los días que superan la preferencia lo explica. El resumen
+#    de días, la lista del mapa y el resumen del viaje dicen el mismo total.
+# B. París, nivel 2, seis lugares muy repartidos y todos los tramos en transporte: el día supera la franja solo por las estaciones. La ventana lo
+#    explica («Hasta las estaciones: … (estimado)») y dice que no hay un paseo que ajustar.
 # C. El mismo día de A en taxi: no hay estaciones que contar; el renglón no está y el total es el de los tres renglones de siempre.
 # D. Roma (sin estaciones cargadas): igual que siempre, sin renglón.
 # E. A 390 px y a 1280 px nada se desborda.
@@ -35,7 +36,7 @@ PARIS = ('paris', '2027-03-10', '2027-03-12')
 ROMA = ('roma', '2027-01-19', '2027-01-22')
 def dia0(ids): return [{'uid': f'a{i}', 'id': x, 'day': 0} for i, x in enumerate(ids)]
 def nivel(f, **mas): return {'prefs': {'fitness': f, 'priority': 'equilibrado', 'pace': 'normal', **mas}}
-CINCO = ['perelachaise', 'plantes', 'citroen', 'evolucion', 'jacquemart']                       # con el orden de la app: 3 tramos con línea y uno de 330 m
+CINCO = ['perelachaise', 'plantes', 'citroen', 'evolucion', 'jacquemart']                       # con el orden de la app: 3 tramos con línea y uno corto a pie (unos 430 m)
 SEIS = ['vincennes', 'boulogne', 'montsouris', 'sacrecoeur', 'perelachaise', 'marmottan']      # muy repartidos: 4 tramos con línea (≈ 4,2 km hasta las estaciones)
 
 T = "const t = e => e ? e.innerText.replace(/\\u00a0/g, ' ').replace(/\\s+/g, ' ').trim() : '';"
@@ -91,11 +92,10 @@ with sync_playwright() as p:
         cuatro = [unidades(d['filas'][k]['v']) for k in ('traslados', 'paseos', 'visitas', 'estaciones')]
         chk(None not in cuatro and d['total'] == total_de(cuatro) and d['total'] != total_de(cuatro[:3]), 'A: el total del día es la suma de los cuatro renglones tal como se ven (las estaciones entran)', [d['total'], cuatro])
         chk('Lo de las estaciones es una estimación: la distancia en línea recta hasta cada estación, más un 30 %.' in d['notas'], 'A: una nota del desglose dice de dónde sale lo de las estaciones y que es una estimación', d['notas'])
-        # el máximo del día: contando las estaciones el día pasaba de 4,4 km; el tramo de 330 m pasó a transporte y el día entra
-        cap = [x for x in R if x.get('capped')]
-        chk(len(cap) == 1 and cap[0]['modo'] == 'transit' and cap[0]['est'] == 0 and all(x['modo'] == 'transit' for x in R), 'A: el único tramo a pie del día pasó a transporte por el máximo del día (ahora cuenta las estaciones)', [[x['modo'], x.get('capped')] for x in R])
-        chk(sum(1 for x in tr if 'según tu límite de distancia a pie' in x['nota']) == 1, 'A: ese tramo lo dice: «según tu límite de distancia a pie»', [x['nota'] for x in tr])
-        chk(decimas(d['total']) <= 44 and decimas(d['total']) > 35, 'A: el día queda dentro de tu máximo más el 10 % (4 km → hasta 4,4)', d['total'])
+        # el armado no se mueve por las estaciones: el tramo corto sigue a pie y el día muestra su número real, por encima de 4,4 km
+        chk([x['modo'] for x in R].count('walk') == 1 and [x['modo'] for x in R].count('transit') == 3 and not any(x.get('capped') for x in R), 'A: contar las estaciones no pasa ningún tramo a transporte: el tramo corto del día sigue a pie', [[x['modo'], x.get('capped')] for x in R])
+        chk(not any('según tu límite de distancia a pie' in x['nota'] for x in tr) and sum(1 for x in tr if 'walk' in x['cls']) == 1, 'A: ningún tramo dice «según tu límite de distancia a pie»', [[x['cls'], x['nota']] for x in tr])
+        chk(decimas(d['total']) > 44 and unidades(d['filas']['traslados']['v']) is not None and unidades(d['filas']['traslados']['v']) > 30, 'A: el día muestra su número real, por encima de tu máximo más el 10 % (4 km → hasta 4,4)', [d['total'], d['filas']['traslados']])
         chk(sum(1 for x in tr if x['pie'].startswith('Unos ') and x['pie'].endswith('a pie hasta las estaciones (estimado)')) == 3, 'A: cada tramo con línea sigue diciendo cuánto se camina hasta sus estaciones (estimado)', [x['pie'] for x in tr])
         chk(d['ancho'][0] <= d['ancho'][1] + 1, 'A: a 390 px el desglose no se desborda', d['ancho'])
         total = d['total']
@@ -110,6 +110,10 @@ with sync_playwright() as p:
         chk(ws is not None and ws['total'] == total and ws['nota'] == 'Incluye traslados a pie, paseos, un mínimo estimado de 200 m por lugar visitado y lo que se camina hasta las estaciones (estimado). En museos grandes, parques y excursiones se camina más.',
             'A: el resumen de la caminata del viaje da el mismo total y su nota dice que incluye las estaciones (estimado)', ws)
         pg.evaluate("App.close()"); pg.wait_for_timeout(200)
+        v = abrir_exceso(pg, [0]); r = v['rows'][0] if v and v['rows'] else None
+        chk(r is not None and len(v['rows']) == 1 and total in r['num'] and f"Hasta las estaciones: {renglon(D['km'])} (estimado)" in r['why'] and f"Traslados a pie: {d['filas']['traslados']['v']}" in r['why'],
+            'A: la ventana de los días que superan tu preferencia lista el día y dice de dónde sale el total, con las estaciones como estimado', r)
+        chk(r is not None and r['no'] and r['fix'] == 'No hay un paseo a pie para ajustar: el total viene de las visitas, de los traslados a pie y de lo que se camina hasta las estaciones.', 'A: …y por qué no tiene ajuste', r and r['fix'])
         chk(not errs, 'A: sin errores de página', errs[:3])
     pg.context.close()
 
@@ -137,7 +141,7 @@ with sync_playwright() as p:
     def _():
         setup(pg, *PARIS, assign=dia0(CINCO), extra=nivel(2, move='taxi')); dia(pg)
         R = rutas(pg)
-        chk(any(x['modo'] == 'taxi' for x in R) and any(x['modo'] == 'walk' for x in R) and all(x.get('est') == 0 for x in R) and not any(x.get('capped') for x in R), 'C: en taxi no se cuenta ninguna estación y el tramo de 330 m se camina, como en la v58.57', [[x['modo'], x.get('est')] for x in R])
+        chk(any(x['modo'] == 'taxi' for x in R) and any(x['modo'] == 'walk' for x in R) and all(x.get('est') == 0 for x in R) and not any(x.get('capped') for x in R), 'C: en taxi no se cuenta ninguna estación y el tramo corto se camina, como en la v58.57', [[x['modo'], x.get('est')] for x in R])
         pg.click('.statcard .scwalk'); pg.wait_for_timeout(300); d = desglose(pg)
         tres = [unidades(d['filas'][k]['v']) for k in ('traslados', 'paseos', 'visitas')] if d else []
         chk(d is not None and 'estaciones' not in d['filas'] and None not in tres and d['total'] == total_de(tres), 'C: el desglose no tiene el renglón de las estaciones y el total es el de los tres renglones', d)

@@ -6,7 +6,8 @@
 // El número que se compara es el «A pie» que se ve en el día (lib/caminata.js: traslados a pie + paseos + 200 m por visita y, desde la v58.58,
 // lo que se camina hasta las estaciones de los tramos en transporte con línea), a un decimal.
 // A esa altura el armado ya pasó a transporte todos los tramos que podía (paso 3 de simulate()), así que lo único que queda por tocar es el
-// paseo a pie. El ajuste toca SOLO paseos a pie, en este orden:
+// paseo a pie (lo que se camina hasta las estaciones no se puede bajar: si el día se pasa por eso y no tiene paseo, se dice y no hay ajuste).
+// El ajuste toca SOLO paseos a pie, en este orden:
 //   1. lo cambia por otro más corto de la misma ciudad, de los que el armado dejó afuera (spare.paseo);
 //   2. lo pasa a otro día de la misma ciudad armado en esta corrida, donde entre y que no quede pasado (nunca a un día sin visitas: un día
 //      que el armado dejó libre queda libre);

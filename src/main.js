@@ -1717,11 +1717,11 @@ function dayCheck(d, p) {
   const head = pr.length ? `${pr.length === 1 ? 'Una visita no entra' : pr.length + ' visitas no entran'} en su horario` : 'Hay un lugar repetido en este día';
   return `<div class="daycheck" role="group" aria-label="${esc(head)}"><div class="dchead">${ic('triangle-alert')} <b>${head}</b></div>${rows}</div>`;
 }
-// v58.50 · Caminatas 1: de qué está hecho el «A pie» del día. Tres renglones que suman el total tal como se ven; los 200 m por lugar son un mínimo estimado
+// v58.50 · Caminatas 1: de qué está hecho el «A pie» del día. Los renglones suman el total tal como se ven (tres, o cuatro si hay tramos con línea); los 200 m por lugar son un mínimo estimado
 // (un piso: en un museo grande se camina más) y lo que no sale de una ruta real lleva «(aprox.)».
 // v58.55: si algún tramo en transporte muestra su línea, un cuarto renglón dice cuánto se camina hasta las estaciones. Es estimado.
-// v58.58 · Caminatas 5B (Franco, 27/12/2026): ese renglón SUMA al total y el armado lo cuenta para el máximo del día. El número sale del armado
-// (w.estaciones: lo que simulate() guardó en cada tramo), no de una cuenta aparte: es el mismo con el que se comparó el día.
+// v58.58 · Caminatas 5B (Franco, 27/12/2026): ese renglón SUMA al total, y con ese total se avisa si el día supera el máximo. El número lo anota el
+// armado en cada tramo (w.estaciones: lo que simulate() guardó), sin cambiar ningún tramo: no hay una cuenta aparte.
 function walkBreakdown(w, open, noHotel) {
   const row = (k, txt, v, aprox) => `<div class="wbrow" data-k="${k}"><span class="wbl">${txt}${aprox ? ' <i>(aprox.)</i>' : ''}</span><b>${fmtRenglon(v)}</b></div>`;
   const hayEst = visto(w.estaciones) > 0;

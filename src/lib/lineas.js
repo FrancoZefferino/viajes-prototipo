@@ -7,6 +7,9 @@
 // La estación se elige por lo que sirve, no por la distancia. «Cerca» es el tramo máximo a pie del nivel del viajero, con tope de 800 m.
 // ESTO NO ES EL ARMADO: no decide qué tramos van en transporte ni cuántos minutos llevan (eso es src/lib/optimizer.js y no se toca). Solo agrega,
 // a un tramo que el armado ya puso en transporte, qué línea se puede tomar. No hay horarios: que una línea una dos estaciones no dice si pasa a esa hora.
+// v58.58 · OJO: desde esta versión el total «A pie» del día suma lo que se camina hasta las estaciones (kmHastaEstaciones de rutaDeTramo, que el
+// armado anota en cada tramo). Tocar «cerca», A_PIE, MAX_A_PIE o qué línea se elige, o cargar las estaciones de una ciudad, no cambia tramos,
+// minutos ni el orden del día, pero SÍ cambia ese total y, con él, qué días se avisan como por encima del máximo de caminata.
 // Son funciones puras (se prueban en tests/unit/lineas.test.mjs). Los nombres vienen de afuera: quien los muestre los pone como texto, nunca como HTML.
 import { MEDIOS_TR, NOMBRE_TR } from './estaciones.js';
 import { distKm } from './utils.js';

@@ -160,17 +160,12 @@ export function walksLeg(lim, priority, walkKm, walkMin, transitMin) {
 // v58.51 · Qué tramos a pie pasan a transporte para respetar el máximo del día. kms: los tramos a pie que se pueden cambiar;
 // fixedKm: lo que no se puede cambiar (tramos fijados a mano, paseos a pie y los 200 m de cada visita). Devuelve los índices de kms,
 // del más largo al más corto, hasta que el día entra en la franja (máximo + 10 %). Si ya está dentro, no devuelve nada: el máximo no es una meta.
-// v58.58 · Caminatas 5B: `ahorro` (opcional) dice cuánto baja la caminata del día al pasar cada tramo a transporte, que ya no es siempre lo que
-// mide: si el tramo tiene una línea, hay que caminar hasta sus estaciones. Con ese dato pasa primero el que más baja, se resta lo que baja y un
-// tramo que no baja nada no se pasa. Sin `ahorro`, reparte exactamente como en la v58.51.
-const enFranja = (totalKm, dayKm) => totalKm <= dayKm * (1 + WALK_TOL) + KM_EPS;   // la misma comparación de la v58.51
-export function legsOverCap(kms, fixedKm, dayKm, ahorro) {
-  const out = [], baja = ahorro || kms;
+export function legsOverCap(kms, fixedKm, dayKm) {
+  const techo = dayKm * (1 + WALK_TOL) + KM_EPS, out = [];
   let total = fixedKm + kms.reduce((s, k) => s + k, 0);
-  for (const i of kms.map((_, i) => i).sort((a, b) => baja[b] - baja[a])) {
-    if (enFranja(total, dayKm)) break;
-    if (ahorro && !(baja[i] > KM_EPS)) break;   // van de mayor a menor: los que siguen tampoco bajan la caminata
-    total -= baja[i]; out.push(i);
+  for (const i of kms.map((_, i) => i).sort((a, b) => kms[b] - kms[a])) {
+    if (total <= techo) break;
+    total -= kms[i]; out.push(i);
   }
   return out;
 }
@@ -229,25 +224,19 @@ export function simulate(order, ctx, cache) {
   const visitasKm = its.filter(i => CATS_VISITA.includes(i.cat)).length * VISITA_KM;
   const aPie = all.filter(l => l.mode === 'walk'), cands = aPie.filter(l => !l.forced);
   const fijoKm = aPie.filter(l => l.forced).reduce((s, l) => s + l.km, 0) + paseosKm + visitasKm;
-  // v58.58 · Caminatas 5B (definido con Franco el 27/12/2026): lo que se camina hasta las estaciones de un tramo en transporte cuenta para el
-  // máximo del día, cuando a ese tramo se le muestra una línea (lib/lineas.js: el mismo número que se ve en el bloque de la línea, estimado).
-  // Donde no se sabe no se cuenta nada y este paso queda como en la v58.57: ciudades sin estaciones cargadas, Venecia (ahí no se sugiere línea),
-  // tramos en taxi, en auto, en tren o en barco, y tramos en transporte sin una línea que los una. Los minutos de cada tramo no cambian.
-  // Al repartir, un tramo a pie que pasa a transporte baja la caminata en lo que mide MENOS lo que habría que caminar hasta sus estaciones.
-  // Se cuenta con el orden del día ya elegido, NO en las miles de pruebas de la búsqueda del orden (orderDay pasa ctx.sinEst): así se aprobó,
-  // porque buscar la línea de cada tramo en cada prueba hacía la búsqueda entre 11 y 20 veces más lenta. El orden del día es el de la v58.57.
-  const conEst = !ctx.sinEst && !CT.water && !!ctx.city && !!cityTransport(ctx.city);
-  // lo que se camina hasta las estaciones si el tramo l va en transporte público (para un tramo a pie: con los minutos que tendría en transporte)
-  const estDe = l => kmHastaEstaciones(rutaDeTramo(l.mode === 'transit' ? l : { from: l.from, to: l.to, mode: 'transit', min: l.transitMin, exc: l.exc }, ctx.city, ctx.profile));
-  let estFijo = 0;
-  if (conEst) for (const l of all) if (l.mode === 'transit' && !l.boat) { l.estKm = estDe(l); estFijo += l.estKm; }
-  const kms = cands.map(l => l.km);
-  // (lo que ahorra cada tramo se busca solo si el día se pasa)
-  const alt = conEst && noWalk === 'transit' && !enFranja(fijoKm + estFijo + kms.reduce((s, k) => s + k, 0), lim.day) ? cands.map(estDe) : null;
-  for (const i of legsOverCap(kms, fijoKm + estFijo, lim.day, alt && kms.map((k, j) => k - alt[j]))) {
-    setMode(cands[i], noWalk); cands[i].capped = true;
-    if (alt) { cands[i].estKm = alt[i]; estFijo += alt[i]; }
-  }
+  for (const i of legsOverCap(cands.map(l => l.km), fijoKm, lim.day)) { setMode(cands[i], noWalk); cands[i].capped = true; }
+  // v58.58 · Caminatas 5B (definido con Franco el 27/12/2026): lo que se camina hasta las estaciones. En un tramo en transporte público al que
+  // se le muestra una línea (lib/lineas.js) se anota cuánto se camina hasta sus estaciones (l.estKm: el mismo número del bloque de la línea,
+  // estimado) y el día lo suma (estKm). Quien muestra el «A pie» del día lo agrega al total (lib/caminata.js) y con ese total se avisa si el día
+  // supera el máximo (lib/exceso.js).
+  // ESTO NO CAMBIA EL ARMADO: es una anotación sobre los tramos ya decididos. No pasa ningún tramo a transporte, no toca minutos ni el orden
+  // (la primera versión sí pasaba tramos a pie cuando el día superaba el máximo por las estaciones; la revisión del 27/12/2026 mostró que eran
+  // tramos cortos y sin línea, que tardaban el doble, que el día muchas veces igual no entraba y que alguno llegaba tarde a una hora fija).
+  // Donde no se sabe no se anota nada: ciudades sin estaciones cargadas, Venecia (ahí no se sugiere línea), taxi, auto, tren, barco y tramos
+  // sin una línea que los una. En la búsqueda del orden tampoco (orderDay pasa ctx.sinEst): no hace falta y buscar la línea de cada tramo en
+  // cada una de sus miles de pruebas la hacía entre 11 y 20 veces más lenta.
+  let estKm = 0;
+  if (!ctx.sinEst && !CT.water && ctx.city && cityTransport(ctx.city)) for (const l of all) if (l.mode === 'transit') { l.estKm = kmHastaEstaciones(rutaDeTramo(l, ctx.city, ctx.profile)); estKm += l.estKm; }
   // walkKm sigue siendo traslados a pie + paseos, sin los 200 m: quien lo muestra suma las visitas una sola vez (caminata.js)
   const walkTotal = all.filter(l => l.mode === 'walk').reduce((s, l) => s + l.km, 0) + paseosKm;
   // 4) horarios
@@ -329,7 +318,7 @@ export function simulate(order, ctx, cache) {
     // pasarse de la hora en que querías terminar y dejar la mañana vacía (se corre todo) se castigan un poco
     pen += Math.max(0, end - cut.e) * 3 + (t - dayStart) * 0.2;
   }
-  return { steps, back: b, travel, walkKm: walkTotal, estKm: estFijo, transitLegs, straightKm, dayStart, dayFrom, end, cutAt, cut, pauseMin: pauseTotal, endMax: ctx.endMax, overTransfer, limitMax: ctx.limitMax == null ? null : ctx.limitMax, overLimit, lateFixed,
+  return { steps, back: b, travel, walkKm: walkTotal, estKm, transitLegs, straightKm, dayStart, dayFrom, end, cutAt, cut, pauseMin: pauseTotal, endMax: ctx.endMax, overTransfer, limitMax: ctx.limitMax == null ? null : ctx.limitMax, overLimit, lateFixed,
     cost: travel + wait * 0.25 + pen + nuisance + straightKm * TUNE.perKm };
 }
 
@@ -561,7 +550,7 @@ export function orderDay(ids, ctx) {
   if (!blocks.length) return [];
   const cache = new Map();
   const pg = pegadosOf(ids, blocks);
-  const ctxB = { ...ctx, sinEst: true };   // v58.58: al buscar el orden no se cuentan las estaciones (se cuentan después, con el orden elegido)
+  const ctxB = { ...ctx, sinEst: true };   // v58.58: al buscar el orden no se anotan las estaciones (no cambian el armado; se anotan después, con el orden elegido)
   const cost = o => simulate(o, ctxB, cache).cost + pegadosPenalty(o, pg);
   const withAlt = blocks.map((b, i) => (b.alt ? i : -1)).filter(i => i >= 0);
   if (blocks.length === 1 && !withAlt.length) return blocks[0].slice();
