@@ -50,7 +50,8 @@ with sync_playwright() as p:
             setup(pg, *PARIS, assign=DIA)
             pg.evaluate("App.editTripPrefs()"); pg.wait_for_timeout(400)
             hs = pg.evaluate("[...document.querySelectorAll('#pfform .ph3')].map(e => e.innerText.trim())")
-            chk(hs == ['Tus intereses', 'Ritmo de viaje', PREGUNTA, 'Preferencia de movilidad'], f'{tag} · A: el bloque de la barra se titula «{PREGUNTA}»', hs)
+            # v58.56 · Caminatas 5A: el formulario suma al final «¿Cómo te vas a mover?»; el bloque de la barra sigue tercero y con el mismo título
+            chk(hs == ['Tus intereses', 'Ritmo de viaje', PREGUNTA, 'Preferencia de movilidad', '¿Cómo te vas a mover?'], f'{tag} · A: el bloque de la barra se titula «{PREGUNTA}»', hs)
             chk(txt(pg, '.fitval') == '6/10 · Moderada', f'{tag} · A: el valor se lee «6/10 · Moderada»', txt(pg, '.fitval'))
             chk(txt(pg, '#pf_fitl') == LARGA(12), f'{tag} · A: nivel 6 (el inicial): «{LARGA(12)}»', txt(pg, '#pf_fitl'))
             for n, km, palabra in [(1, 2, 'Muy baja'), (10, 20, 'Muy alta'), (3, 6, 'Baja'), (8, 16, 'Alta')]:

@@ -50,8 +50,10 @@ l = leg('louvre', 'orsay', FUERTE);
 t(l.mode === 'walk' && l.walkKm < 1.2, '58.1: Louvre → Orsay (menos de 1 km) sigue a pie', [l.mode, l.walkKm]);
 l = leg('louvre', 'notredame', { fitness: 6, priority: 'equilibrado' });
 t(l.mode === 'walk' && l.walkKm > 1.5 && l.walkKm <= 2, '58.1: Louvre → Notre-Dame (≈1,8 km a pie) sigue a pie con un perfil común', [l.mode, l.walkKm]);
-l = leg('louvre', 'notredame', { fitness: 1, priority: 'comodidad' });
+l = leg('louvre', 'notredame', { fitness: 1, priority: 'comodidad', move: 'publico' });   // v58.56: con «transporte público» elegido (sin elegir, el nivel 1 va en taxi)
 t(l.mode === 'transit', '58.1: pero con poco estado físico y comodidad, esos 1,8 km van en transporte', l.mode);
+l = leg('louvre', 'notredame', { fitness: 1, priority: 'comodidad' });
+t(l.mode === 'taxi' && l.label === 'taxi o app', '58.56: …y sin elegir cómo moverse, el nivel 1 los hace en taxi o app', [l.mode, l.label]);
 
 // ---- cada tramo dice cuánto serían a pie (para mostrar «a pie serían 41 min»)
 l = leg('eiffel', 'orsay', FUERTE);

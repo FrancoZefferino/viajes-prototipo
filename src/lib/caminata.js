@@ -36,8 +36,12 @@ export const fmtTotal = km => '≈ ' + (km || 0).toFixed(1).replace('.', ',') + 
 // v58.53 · ¿Este tramo va en transporte solo por el máximo a pie por tramo? (a pie se llegaría igual o antes; nadie lo fijó a mano y no lo pasó
 // a transporte el máximo del día, que tienen su propia nota). Es para decirlo en el renglón: «según tu preferencia de caminata».
 // Con prioridad «comodidad» un tramo dentro del tope también puede ir en transporte, pero solo cuando el transporte llega antes: no entra acá.
-export const porTopeDeTramo = l => !!l && l.mode === 'transit' && !l.forced && !l.capped && !l.boat && !l.exc
-  && Number.isFinite(l.walkMin) && Number.isFinite(l.transitMin) && l.walkMin <= l.transitMin;
+// v58.56: vale igual para un tramo en taxi, comparando con lo que tarda el taxi (l.min), no con el transporte público.
+export function porTopeDeTramo(l) {
+  if (!l || (l.mode !== 'transit' && l.mode !== 'taxi') || l.forced || l.capped || l.boat || l.exc) return false;
+  const otro = l.mode === 'taxi' ? l.min : l.transitMin;
+  return Number.isFinite(l.walkMin) && Number.isFinite(otro) && l.walkMin <= otro;
+}
 
 // Resumen del viaje. dias: una entrada por jornada → { d, fecha, total, paradas } (total = totalDia de esa jornada).
 // Dos jornadas con la misma fecha (el día que se cambia de ciudad) son un solo día para quien viaja.

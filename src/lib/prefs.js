@@ -34,6 +34,11 @@ export const PRIO_TXT = {
 export const PRIO_HINT = { ahorrar: 'Caminás más', equilibrado: 'Un punto medio', comodidad: 'Caminás menos' };
 export const PACE_TXT = { tranquilo: 'Relajado', normal: 'Equilibrado', intenso: 'Intenso' };
 export const PACE_ICON = { tranquilo: 'coffee', normal: 'compass', intenso: 'zap' };
+// v58.56 · Caminatas 5A: «¿Cómo te vas a mover?». Decide en qué van los tramos que NO se caminan (lo que se camina lo sigue mandando la barra).
+// Si no se eligió nada (prefs.move ausente) queda en automático: el nivel 1 de caminata va en taxi o app, y el resto en transporte público.
+export const MOVE_TXT = { publico: 'A pie y en transporte público', taxi: 'Taxi o app' };
+export const MOVE_HINT = { publico: 'Los tramos largos, en metro, tranvía u ómnibus', taxi: 'Los tramos largos, en taxi o app' };
+export const MOVE_ICON = { publico: 'tram-front', taxi: 'car' };
 
 export function defaultPrefs() {
   return {
@@ -61,12 +66,14 @@ export function cleanPrefs(p) {
   let f = typeof p.fitness === 'string' ? legacy[p.fitness] : +p.fitness;
   if (!(f >= 1 && f <= 10)) f = d.fitness;
   const it = p.interests || {};
-  return {
+  const out = {
     fitness: Math.round(f),
     priority: PRIO_TXT[p.priority] ? p.priority : d.priority,
     pace: PACE_TXT[p.pace] ? p.pace : d.pace,
     interests: Object.fromEntries(INTEREST_CATS.map(c => [c, level(it[c], d.interests[c])])),   // Gastronomía y Compras de versiones anteriores se descartan
   };
+  if (esMove(p.move)) out.move = p.move;   // v58.56: solo si se eligió; sin elegir, el campo no existe (automático)
+  return out;
 }
 
 // Preferencias que valen para el viaje actual (las de la ciudad, si las cambiaste)
@@ -107,6 +114,9 @@ export function walkLimits(profile) {
   const r = WALK_TABLE[walkLevel(profile)];
   return { leg: r.leg, day: r.day };
 }
+// v58.56 · En qué van los tramos que no se caminan: lo elegido en «¿Cómo te vas a mover?» o, sin elegir, taxi en el nivel 1 y transporte público en el resto.
+const esMove = m => typeof m === 'string' && Object.prototype.hasOwnProperty.call(MOVE_TXT, m);
+export const moveMode = profile => (esMove((profile || {}).move) ? profile.move : walkLevel(profile) === 1 ? 'taxi' : 'publico');
 // El texto que va debajo de la barra. `corto`: la línea de «Planificación inteligente», sin la segunda oración.
 export function walkHint(f, corto = false) {
   const hasta = `Hasta ${walkLimits({ fitness: f }).day} km al día, aprox.`;

@@ -26,7 +26,7 @@
 import { BY_ID } from '../data/index.js';
 import { distKm, hm, pathLenKm, projectOnPath, subPath, islandOf, hopKm } from './utils.js';
 import { getRoute, getVersion } from './routing.js';
-import { walkLimits, profileFor, WALK_TOL, MAX_LEG_KM } from './prefs.js';
+import { walkLimits, profileFor, moveMode, WALK_TOL, MAX_LEG_KM } from './prefs.js';
 import { VISITA_KM, CATS_VISITA } from './caminata.js';
 import { jour, dIdx, hotelOf, cutOf } from './trip.js';
 import { windowOf } from './transfers.js';
@@ -52,7 +52,14 @@ export const TUNE = {
   comfortSave: 4,      // «Priorizar la comodidad»: si el transporte ahorra al menos esto, se toma aunque el tramo entre en el tope (v58.51)
   transitNuisance: 7,  // molestia de cada tramo en transporte (comprar/validar, esperar, incertidumbre)
   perKm: 3,            // costo por km en línea recta: castiga ir y volver sobre la misma zona
+  // v58.56 · Caminatas 5A: taxi o app de viajes. No se calculan rutas en auto: el tiempo sale de la línea recta.
+  taxiWait: 5,         // minutos de espera hasta que llega
+  taxiSpeed: 20,       // km/h de viaje por ciudad
+  taxiDetour: 1.3,     // el recorrido por calle es más largo que la línea recta
+  taxiExtra: 3,        // subir, bajar y pagar
 };
+// Minutos de un tramo en taxi: 5 de espera + (km ÷ 20) × 60 + 3, con km = línea recta × 1,3 (especificación de Franco, 26/12/2026)
+export const taxiMinutes = straight => Math.round(TUNE.taxiWait + straight * TUNE.taxiDetour / TUNE.taxiSpeed * 60 + TUNE.taxiExtra);
 
 export function dateAt(start, i) { const d = new Date(start + 'T12:00:00'); d.setDate(d.getDate() + i); return d; }
 export function dayIndexOf(start, days, dateStr) {
@@ -110,12 +117,13 @@ function cityTune(cityId) {
 function setMode(l, mode) {
   l.mode = mode;
   // cuánto serían a pie (también en un tramo en transporte: se muestra «a pie serían 41 min»)
-  if (mode === 'walk' || mode === 'transit') {
+  if (mode === 'walk' || mode === 'transit' || mode === 'taxi') {
     l.walkMin = Math.max(1, Math.round(l.walkKm / WALK_SPEED * 60 * CT.walkFactor));
     l.transitMin = Math.round(CT.transitBase + l.straight * CT.transitDetour / CT.transitSpeed * 60);   // y cuánto tardaría en transporte
   }
   if (mode === 'walk') { l.km = l.walkKm; l.min = Math.max(1, Math.round(l.walkKm / WALK_SPEED * 60 * CT.walkFactor)); }
   else if (mode === 'train') { l.km = l.straight; l.min = l.exc ? l.exc.min : Math.round(20 + l.straight / 35 * 60); l.label = l.exc ? l.exc.label : 'tren'; }
+  else if (mode === 'taxi') { l.km = l.straight; l.min = taxiMinutes(l.straight); l.label = 'taxi o app'; }   // v58.56
   else { l.km = l.straight; l.min = Math.round(CT.transitBase + l.straight * CT.transitDetour / CT.transitSpeed * 60); l.label = CT.label; }
 }
 
@@ -167,17 +175,22 @@ export function simulate(order, ctx, cache) {
   const back = ctx.hotel && its.length ? getLeg(posK, pos, 'H', ctx.hotel) : null;
   const all = [...legs, back].filter(l => l && !l.none);
   // 2) a pie o transporte: cada tramo se compara solo contra el tope de la tabla; la movilidad inclina la elección (walksLeg, v58.51)
+  // v58.56 · Caminatas 5A: lo que NO se camina va en transporte público o en taxi, según «¿Cómo te vas a mover?» (moveMode: lo elegido o, sin
+  // elegir, taxi en el nivel 1). Qué se camina no cambia: walksLeg sigue comparando contra el transporte público. En Venecia no hay taxi.
+  // Un tramo elegido a mano vale si es «walk», «transit» o «taxi»; cualquier otro valor guardado se ignora (queda en lo recomendado).
+  const noWalk = !CT.water && moveMode(ctx.profile) === 'taxi' ? 'taxi' : 'transit';
   for (const l of all) {
-    const pref = ctx.prefs[l.key];
+    const p0 = ctx.prefs[l.key];
+    const pref = p0 === 'walk' || p0 === 'transit' ? p0 : p0 === 'taxi' ? (CT.water ? 'transit' : 'taxi') : null;
     const otherIsland = CT.water && (l.from.island || 'main') !== (l.to.island || 'main');   // Venecia: entre islas no se camina
     if (l.exc && !/vaporetto|barco/.test(l.exc.label)) setMode(l, 'train');          // excursión en tren
     else if (otherIsland || l.exc) { setMode(l, 'transit'); l.boat = CT.water; }       // excursión en barco o cambio de isla
     else if (l.straight > 10 && !CT.water) setMode(l, 'train');
-    else if (pref && l.straight < 8) { setMode(l, pref); l.forced = true; }
+    else if (pref && (pref !== 'walk' || l.straight < 8)) { setMode(l, pref); l.forced = true; }   // a pie, solo hasta 8 km; en transporte o en taxi (v58.56), hasta los 10 km del tren
     else {
       const walkMin = l.walkKm / WALK_SPEED * 60 * CT.walkFactor;
       const tMin = CT.transitBase + l.straight * CT.transitDetour / CT.transitSpeed * 60;
-      setMode(l, walksLeg(lim, ctx.profile.priority, l.walkKm, walkMin, tMin) ? 'walk' : 'transit');
+      setMode(l, walksLeg(lim, ctx.profile.priority, l.walkKm, walkMin, tMin) ? 'walk' : noWalk);
     }
   }
   // 3) máximo del día: si el día pasa del máximo más la franja (10 %), los tramos a pie más largos pasan a transporte hasta entrar en ella.
@@ -187,7 +200,7 @@ export function simulate(order, ctx, cache) {
   const visitasKm = its.filter(i => CATS_VISITA.includes(i.cat)).length * VISITA_KM;
   const aPie = all.filter(l => l.mode === 'walk'), cands = aPie.filter(l => !l.forced);
   const fijoKm = aPie.filter(l => l.forced).reduce((s, l) => s + l.km, 0) + paseosKm + visitasKm;
-  for (const i of legsOverCap(cands.map(l => l.km), fijoKm, lim.day)) { setMode(cands[i], 'transit'); cands[i].capped = true; }
+  for (const i of legsOverCap(cands.map(l => l.km), fijoKm, lim.day)) { setMode(cands[i], noWalk); cands[i].capped = true; }
   // walkKm sigue siendo traslados a pie + paseos, sin los 200 m: quien lo muestra suma las visitas una sola vez (caminata.js)
   const walkTotal = all.filter(l => l.mode === 'walk').reduce((s, l) => s + l.km, 0) + paseosKm;
   // 4) horarios
@@ -250,7 +263,7 @@ export function simulate(order, ctx, cache) {
   const b = back && !back.none ? back : null;
   if (b) travel += b.min;
   const transitLegs = all.filter(l => l.mode !== 'walk').length;
-  const nuisance = all.filter(l => l.mode === 'transit').length * TUNE.transitNuisance;
+  const nuisance = all.filter(l => l.mode === 'transit' || l.mode === 'taxi').length * TUNE.transitNuisance;   // v58.56: un tramo en taxi «molesta» igual (pedirlo, esperarlo, pagarlo)
   const straightKm = all.reduce((s2, l) => s2 + l.straight, 0);
   const end = t + (b ? b.min : 0);
   // día de salida de una ciudad: si el recorrido no termina antes de la hora límite (salida − 3 h), se castiga y se avisa
@@ -585,7 +598,7 @@ const placeSig = id => {
 };
 export function planDay(ids, ctx) {
   const key = ids.join(',') + '|' + ids.map(placeSig).join(';') + '|' + JSON.stringify(ctx.fixed) + '|' + JSON.stringify(ctx.outside) + '|' + JSON.stringify(ctx.after || {}) + '|' + (ctx.hotel ? ctx.hotel.lat + ',' + ctx.hotel.lng : '') + (ctx.startPos ? '@' + ctx.startPos.lat.toFixed(4) + ',' + ctx.startPos.lng.toFixed(4) : '') +
-    '|' + ctx.profile.fitness + ctx.profile.priority + '|' + ctx.wd + ctx.month + '|' + (ctx.startMin || 0) + '|F' + (ctx.dayFrom == null ? '' : ctx.dayFrom) + '|' + (ctx.endMax == null ? '' : ctx.endMax) + '|L' + (ctx.limitMax == null ? '' : ctx.limitMax) + '|' + JSON.stringify(ctx.cut || null) + '|' + (ctx.city || '') + '|' + getVersion();
+    '|' + ctx.profile.fitness + ctx.profile.priority + moveMode(ctx.profile) + '|' + ctx.wd + ctx.month + '|' + (ctx.startMin || 0) + '|F' + (ctx.dayFrom == null ? '' : ctx.dayFrom) + '|' + (ctx.endMax == null ? '' : ctx.endMax) + '|L' + (ctx.limitMax == null ? '' : ctx.limitMax) + '|' + JSON.stringify(ctx.cut || null) + '|' + (ctx.city || '') + '|' + getVersion();
   if (memo.has(key)) return memo.get(key);
   // Lo que el usuario elige a mano para un tramo («Ir a pie» / «Usar transporte público») cambia ese tramo, no el orden del día:
   // si entrara en el cálculo, el plan se reordenaba para esquivar justo el tramo que acababa de elegir (v58.1).

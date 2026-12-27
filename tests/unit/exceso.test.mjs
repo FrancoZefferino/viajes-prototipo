@@ -424,6 +424,10 @@ await safe('B21 el día que se cambia de ciudad, con las dos jornadas pasadas', 
   const prep = () => {
     armar(CAMBIO3, 1, { 1: ['wd-Q5786', 'wd-Q625149', { id: 'wd-Q83425', pause: { m: 45 } }, 'r-doria', 'w-r-antigua', 'w-r-vaticano'],
       2: ['wd-Q913058', 'wd-Q191739', 'wd-Q13453137', 'w-florencia-san-lorenzo-annunziata', 'w-florencia-duomo-pitti'], 3: ['wd-Q2418618', { id: 'w-florencia-san-miniato', pause: { m: 45 } }] });
+    // v58.56: este caso está armado con los minutos de los tramos en transporte público (con ellos, sacar un paseo de la segunda jornada vale o no
+    // según se ajuste la primera). Desde la 58.56 el nivel 1 sin elegir va en taxi, que tarda otros minutos y deja a esta jornada sin ningún
+    // ajuste posible («no-alcanza»): se fija «transporte público» para seguir probando lo mismo que antes.
+    S.prefs = { ...S.prefs, move: 'publico' };
     return opts();
   };
   let o = prep(); const J = trip.journeys(), r0 = X.walkFixes(o.days, o);
@@ -509,12 +513,22 @@ await safe('N', () => {
   t(f({ ...base, forced: true }) === false && f({ ...base, capped: true }) === false, 'N: no si lo fijó el viajero ni si lo pasó a transporte el máximo del día (esos ya tienen su nota)');
   t(f({ ...base, mode: 'walk' }) === false && f({ ...base, mode: 'train' }) === false && f({ ...base, boat: true }) === false && f({ ...base, exc: { min: 30 } }) === false, 'N: no en un tramo a pie, en tren, en barco ni de una excursión');
   t(f(null) === false && f(undefined) === false && f({ mode: 'transit' }) === false, 'N: sin datos del tramo, no');
+  // v58.56: un tramo en taxi lleva la misma nota, comparando con lo que tarda el taxi (no el transporte público)
+  t(f({ mode: 'taxi', km: 0.5, walkMin: 6, transitMin: 9, min: 8 }) === true && f({ mode: 'taxi', km: 0.5, walkMin: 8, transitMin: 9, min: 8 }) === true, 'N (58.56): en taxi, si a pie se llega antes o igual que en taxi, es por el tope por tramo');
+  t(f({ mode: 'taxi', km: 1.2, walkMin: 10, transitMin: 13, min: 9 }) === false, 'N (58.56): en taxi, no si el taxi llega antes (aunque el transporte público tardaría más que ir a pie)', f({ mode: 'taxi', km: 1.2, walkMin: 10, transitMin: 13, min: 9 }));
+  t(f({ mode: 'taxi', km: 0.5, walkMin: 6, transitMin: 9, min: 8, forced: true }) === false && f({ mode: 'taxi', km: 0.5, walkMin: 6, transitMin: 9, min: 8, capped: true }) === false, 'N (58.56): en taxi, tampoco si lo fijó el viajero o lo pasó el máximo del día');
   // con el motor de verdad: Roma, nivel 1 (tramos de hasta 300 m). Un día dentro del máximo, con tramos de 320 m a 1,4 km en transporte
   armar(ROMA, 1, { 1: [...V5, 'w-r-aventino'] });
   const legs = l => [...l.sim.steps.map(s => s.leg), l.sim.back].filter(Boolean);
   const n1 = legs(fit.evalDay(1));
-  const cortos = n1.filter(l => l.mode === 'transit' && !l.capped && l.walkMin <= l.transitMin);
-  t(cortos.length >= 1 && cortos.every(f) && n1.filter(l => !cortos.includes(l)).every(l => !f(l)), 'N: en el nivel 1, los tramos que el tope manda a transporte aunque a pie se llegue igual o antes llevan la nota, y solo esos', n1.map(l => [l.mode, +l.km.toFixed(2), l.walkMin, l.transitMin, !!l.capped]));
+  // v58.56: sin elegir cómo moverse, el nivel 1 va en taxi; se mira con taxi (lo de ahora) y con «transporte público» elegido (lo de antes)
+  t(n1.some(l => l.mode === 'taxi') && !n1.some(l => l.mode === 'transit'), 'N (58.56): (control) nivel 1 sin elegir: lo que no se camina va en taxi', n1.map(l => l.mode));
+  const enTaxi = n1.filter(l => l.mode === 'taxi' && !l.capped && l.walkMin <= l.min);
+  t(enTaxi.length >= 1 && enTaxi.every(f) && n1.filter(l => !enTaxi.includes(l)).every(l => !f(l)), 'N (58.56): en el nivel 1, los tramos que el tope manda a taxi aunque a pie se llegue igual o antes llevan la nota, y solo esos', n1.map(l => [l.mode, +l.km.toFixed(2), l.walkMin, l.min, !!l.capped]));
+  S.prefs = { ...S.prefs, move: 'publico' };
+  const n1p = legs(fit.evalDay(1));
+  const cortos = n1p.filter(l => l.mode === 'transit' && !l.capped && l.walkMin <= l.transitMin);
+  t(cortos.length >= 1 && cortos.every(f) && n1p.filter(l => !cortos.includes(l)).every(l => !f(l)), 'N: en el nivel 1, los tramos que el tope manda a transporte aunque a pie se llegue igual o antes llevan la nota, y solo esos', n1p.map(l => [l.mode, +l.km.toFixed(2), l.walkMin, l.transitMin, !!l.capped]));
   armar(ROMA, 6, { 1: [...V5, 'w-r-aventino'] });
   const n6 = legs(fit.evalDay(1));
   t(n6.some(l => l.mode === 'walk') && n6.every(l => !f(l) || l.km > 2), 'N: en el nivel 6 (tramos de hasta 2 km) esos mismos tramos se caminan y no hay nota', n6.map(l => [l.mode, +l.km.toFixed(2), l.walkMin, l.transitMin]));
