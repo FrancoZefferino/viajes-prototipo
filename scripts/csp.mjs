@@ -58,6 +58,12 @@ export const SITIOS = {
     'https://www.sainte-chapelle.fr',
     'https://www.senat.fr',
     'https://www.toureiffel.paris',
+    // v58.57 · de dónde sale cada ciudad donde el auto del visitante no entra (src/data/auto.js, campo `fuente`): sitios oficiales del municipio
+    // o de su oficina de turismo. La app no les pide nada: quedan escritos junto a cada ciudad para poder volver a leerlos.
+    'https://dachstein.salzkammergut.at',
+    'https://gemeinde.zermatt.ch',
+    'https://montsaintmichel.gouv.fr',
+    'https://www.veneziaunica.it',
     // v58.56 · de dónde sale cada tarifa de taxi (src/data/taxi.js, campo `fuente`): páginas y boletines oficiales. La app no les pide nada:
     // quedan escritas junto a cada tarifa para poder volver a leerlas.
     'https://be.brussels',

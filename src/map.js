@@ -652,11 +652,11 @@ function drawBadges(plans) {
   const add = (leg, color) => {
     if (!leg || leg.mode === 'walk') return;
     const el = document.createElement('div');
-    el.className = leg.mode === 'taxi' ? 'tr-mk taxi' : 'tr-mk';
+    el.className = leg.mode === 'taxi' ? 'tr-mk taxi' : leg.mode === 'auto' ? 'tr-mk auto' : 'tr-mk';
     el.style.setProperty('--c', color);
     el.title = tituloDeTramo(leg, rutaDeTramo(leg, S.trip.city, perfil), leg.label);   // v58.55: con la línea y las estaciones, si se encontró una
-    // v58.56: un tramo en taxi lleva un auto, no el tren de los tramos en transporte
-    el.innerHTML = (leg.mode === 'taxi' ? ic('car', 14) : `<svg viewBox="0 0 24 24" width="14" height="14" fill="#fff">${ICONS.excursion}</svg>`) + `<span>${leg.min}′</span>`;
+    // v58.56: un tramo en taxi lleva un auto, no el tren de los tramos en transporte. v58.57: uno en auto propio o alquilado, el auto de frente
+    el.innerHTML = (leg.mode === 'taxi' ? ic('car', 14) : leg.mode === 'auto' ? ic('car-front', 14) : `<svg viewBox="0 0 24 24" width="14" height="14" fill="#fff">${ICONS.excursion}</svg>`) + `<span>${leg.min}′</span>`;
     const lng = (leg.from.lng + leg.to.lng) / 2, lat = (leg.from.lat + leg.to.lat) / 2;
     badges.push(new ML.Marker({ element: el, anchor: 'center' }).setLngLat([lng, lat]).addTo(map));
   };

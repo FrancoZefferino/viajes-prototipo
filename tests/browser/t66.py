@@ -87,8 +87,9 @@ with sync_playwright() as p:
         mov = pg.evaluate(OPS, 'pf_prio')
         chk(mov == [['Priorizar el ahorro Caminás más', False], ['Balanceado Un punto medio', True], ['Priorizar la comodidad Caminás menos', False]], 'A8: desplegada: ahorro / balanceado / comodidad, con su aclaración', mov)
         como = [txt(pg, '.wzmov .wzmvh'), pg.evaluate(OPS, 'pf_move'), len(pg.query_selector_all('.wzmov .wzopt')), len(pg.query_selector_all('.wzmove'))]
-        chk(como == ['¿Cómo te vas a mover?', [['A pie y en transporte público Los tramos largos, en metro, tranvía u ómnibus', True], ['Taxi o app Los tramos largos, en taxi o app', False]], 5, 0],
-            'A8: debajo, «¿Cómo te vas a mover?» con sus dos opciones (v58.56); no hay tarjeta aparte', como)
+        # v58.57 (Caminatas 5C): la pregunta suma la tercera opción, «Auto propio o alquilado», así que el desplegable tiene 6 renglones y no 5
+        chk(como == ['¿Cómo te vas a mover?', [['A pie y en transporte público Los tramos largos, en metro, tranvía u ómnibus', True], ['Taxi o app Los tramos largos, en taxi o app', False], ['Auto propio o alquilado Los tramos largos, en tu auto', False]], 6, 0],
+            'A8: debajo, «¿Cómo te vas a mover?» con sus tres opciones (v58.56; el auto, desde la v58.57); no hay tarjeta aparte', como)
         antes = txt(pg, '#pf_fitl')
         pg.check('.wzmov input[name=pf_prio][value=comodidad]'); pg.wait_for_timeout(150)
         # v58.51 · Caminatas 2: la movilidad ya no cambia los kilómetros del día (antes los multiplicaba): cambia el resumen de «Movilidad» y la línea queda igual

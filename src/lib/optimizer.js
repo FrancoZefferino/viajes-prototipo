@@ -27,6 +27,7 @@ import { BY_ID } from '../data/index.js';
 import { distKm, hm, pathLenKm, projectOnPath, subPath, islandOf, hopKm } from './utils.js';
 import { getRoute, getVersion } from './routing.js';
 import { walkLimits, profileFor, moveMode, WALK_TOL, MAX_LEG_KM } from './prefs.js';
+import { hayAuto } from './auto.js';
 import { VISITA_KM, CATS_VISITA } from './caminata.js';
 import { jour, dIdx, hotelOf, cutOf } from './trip.js';
 import { windowOf } from './transfers.js';
@@ -57,9 +58,20 @@ export const TUNE = {
   taxiSpeed: 20,       // km/h de viaje por ciudad
   taxiDetour: 1.3,     // el recorrido por calle es más largo que la línea recta
   taxiExtra: 3,        // subir, bajar y pagar
+  // v58.57 · Caminatas 5C: auto propio o alquilado. Tampoco se calculan rutas: el tiempo sale de la línea recta.
+  autoSpeed: 20,       // km/h de viaje por ciudad (como el taxi)
+  autoDetour: 1.3,     // el recorrido por calle es más largo que la línea recta
+  autoUrbanKm: 13,     // km de recorrido que se hacen a velocidad de ciudad (los 10 km en línea recta del tope urbano × 1,3)
+  autoRoadSpeed: 60,   // km/h de lo que pasa de ahí (ruta): así un tramo más largo nunca tarda menos
+  autoPark: 10,        // estacionar y llegar a la puerta (decisión de Franco, 27/12/2026)
 };
 // Minutos de un tramo en taxi: 5 de espera + (km ÷ 20) × 60 + 3, con km = línea recta × 1,3 (especificación de Franco, 26/12/2026)
 export const taxiMinutes = straight => Math.round(TUNE.taxiWait + straight * TUNE.taxiDetour / TUNE.taxiSpeed * 60 + TUNE.taxiExtra);
+// Minutos de un tramo en auto: el recorrido (línea recta × 1,3) a 20 km/h, y lo que pase de 13 km de recorrido a 60 km/h, más 10 de estacionar
+export const autoMinutes = straight => {
+  const km = straight * TUNE.autoDetour, urb = Math.min(km, TUNE.autoUrbanKm);
+  return Math.round(urb / TUNE.autoSpeed * 60 + (km - urb) / TUNE.autoRoadSpeed * 60 + TUNE.autoPark);
+};
 
 export function dateAt(start, i) { const d = new Date(start + 'T12:00:00'); d.setDate(d.getDate() + i); return d; }
 export function dayIndexOf(start, days, dateStr) {
@@ -112,18 +124,19 @@ function baseLeg(a, b) {
 let CT = { ...TUNE, label: 'transporte público', walkFactor: 1 };
 function cityTune(cityId) {
   const c = getCity(cityId || 'paris'), t = c.transit || {};
-  return { ...TUNE, transitBase: t.base ?? TUNE.transitBase, transitSpeed: t.speed ?? TUNE.transitSpeed, label: t.label || 'transporte público', walkFactor: c.walkFactor || 1, water: !!t.water };
+  return { ...TUNE, transitBase: t.base ?? TUNE.transitBase, transitSpeed: t.speed ?? TUNE.transitSpeed, label: t.label || 'transporte público', walkFactor: c.walkFactor || 1, water: !!t.water, auto: hayAuto(c.id) };   // v58.57: auto = el auto del visitante entra (src/data/auto.js)
 }
 function setMode(l, mode) {
   l.mode = mode;
   // cuánto serían a pie (también en un tramo en transporte: se muestra «a pie serían 41 min»)
-  if (mode === 'walk' || mode === 'transit' || mode === 'taxi') {
+  if (mode === 'walk' || mode === 'transit' || mode === 'taxi' || mode === 'auto') {
     l.walkMin = Math.max(1, Math.round(l.walkKm / WALK_SPEED * 60 * CT.walkFactor));
     l.transitMin = Math.round(CT.transitBase + l.straight * CT.transitDetour / CT.transitSpeed * 60);   // y cuánto tardaría en transporte
   }
   if (mode === 'walk') { l.km = l.walkKm; l.min = Math.max(1, Math.round(l.walkKm / WALK_SPEED * 60 * CT.walkFactor)); }
   else if (mode === 'train') { l.km = l.straight; l.min = l.exc ? l.exc.min : Math.round(20 + l.straight / 35 * 60); l.label = l.exc ? l.exc.label : 'tren'; }
   else if (mode === 'taxi') { l.km = l.straight; l.min = taxiMinutes(l.straight); l.label = 'taxi o app'; }   // v58.56
+  else if (mode === 'auto') { l.km = l.straight; l.min = autoMinutes(l.straight); l.label = 'auto'; }   // v58.57
   else { l.km = l.straight; l.min = Math.round(CT.transitBase + l.straight * CT.transitDetour / CT.transitSpeed * 60); l.label = CT.label; }
 }
 
@@ -178,14 +191,18 @@ export function simulate(order, ctx, cache) {
   // v58.56 · Caminatas 5A: lo que NO se camina va en transporte público o en taxi, según «¿Cómo te vas a mover?» (moveMode: lo elegido o, sin
   // elegir, taxi en el nivel 1). Qué se camina no cambia: walksLeg sigue comparando contra el transporte público. En Venecia no hay taxi.
   // Un tramo elegido a mano vale si es «walk», «transit» o «taxi»; cualquier otro valor guardado se ignora (queda en lo recomendado).
-  const noWalk = !CT.water && moveMode(ctx.profile) === 'taxi' ? 'taxi' : 'transit';
+  // v58.57 · Caminatas 5C: con «Auto propio o alquilado» van en auto, salvo donde el auto del visitante no entra (CT.auto: Venecia, Hallstatt…;
+  // ahí el día se arma a pie y en transporte público, como siempre). Con auto, una excursión en tren u ómnibus y un tramo de más de 10 km también
+  // van en auto (los barcos no cambian). Un «auto» fijado a mano solo vale para quien viaja en auto en esa ciudad.
+  const mv = moveMode(ctx.profile), enAuto = mv === 'auto' && CT.auto;
+  const noWalk = enAuto ? 'auto' : mv === 'taxi' && !CT.water ? 'taxi' : 'transit';
   for (const l of all) {
     const p0 = ctx.prefs[l.key];
-    const pref = p0 === 'walk' || p0 === 'transit' ? p0 : p0 === 'taxi' ? (CT.water ? 'transit' : 'taxi') : null;
+    const pref = p0 === 'walk' || p0 === 'transit' ? p0 : p0 === 'taxi' ? (CT.water ? 'transit' : 'taxi') : p0 === 'auto' && enAuto ? 'auto' : null;
     const otherIsland = CT.water && (l.from.island || 'main') !== (l.to.island || 'main');   // Venecia: entre islas no se camina
-    if (l.exc && !/vaporetto|barco/.test(l.exc.label)) setMode(l, 'train');          // excursión en tren
+    if (l.exc && !/vaporetto|barco/.test(l.exc.label)) setMode(l, enAuto ? 'auto' : 'train');   // excursión en tren (en auto, para quien viaja en auto)
     else if (otherIsland || l.exc) { setMode(l, 'transit'); l.boat = CT.water; }       // excursión en barco o cambio de isla
-    else if (l.straight > 10 && !CT.water) setMode(l, 'train');
+    else if (l.straight > 10 && !CT.water) setMode(l, enAuto ? 'auto' : 'train');
     else if (pref && (pref !== 'walk' || l.straight < 8)) { setMode(l, pref); l.forced = true; }   // a pie, solo hasta 8 km; en transporte o en taxi (v58.56), hasta los 10 km del tren
     else {
       const walkMin = l.walkKm / WALK_SPEED * 60 * CT.walkFactor;
@@ -263,7 +280,9 @@ export function simulate(order, ctx, cache) {
   const b = back && !back.none ? back : null;
   if (b) travel += b.min;
   const transitLegs = all.filter(l => l.mode !== 'walk').length;
-  const nuisance = all.filter(l => l.mode === 'transit' || l.mode === 'taxi').length * TUNE.transitNuisance;   // v58.56: un tramo en taxi «molesta» igual (pedirlo, esperarlo, pagarlo)
+  // v58.56: un tramo en taxi «molesta» igual (pedirlo, esperarlo, pagarlo). v58.57: y uno en auto también (estacionar), salvo los que sin auto
+  // irían en tren (excursiones y más de 10 km), que tampoco contaban.
+  const nuisance = all.filter(l => l.mode === 'transit' || l.mode === 'taxi' || (l.mode === 'auto' && !l.exc && l.straight <= 10)).length * TUNE.transitNuisance;
   const straightKm = all.reduce((s2, l) => s2 + l.straight, 0);
   const end = t + (b ? b.min : 0);
   // día de salida de una ciudad: si el recorrido no termina antes de la hora límite (salida − 3 h), se castiga y se avisa

@@ -36,9 +36,10 @@ export const PACE_TXT = { tranquilo: 'Relajado', normal: 'Equilibrado', intenso:
 export const PACE_ICON = { tranquilo: 'coffee', normal: 'compass', intenso: 'zap' };
 // v58.56 · Caminatas 5A: «¿Cómo te vas a mover?». Decide en qué van los tramos que NO se caminan (lo que se camina lo sigue mandando la barra).
 // Si no se eligió nada (prefs.move ausente) queda en automático: el nivel 1 de caminata va en taxi o app, y el resto en transporte público.
-export const MOVE_TXT = { publico: 'A pie y en transporte público', taxi: 'Taxi o app' };
-export const MOVE_HINT = { publico: 'Los tramos largos, en metro, tranvía u ómnibus', taxi: 'Los tramos largos, en taxi o app' };
-export const MOVE_ICON = { publico: 'tram-front', taxi: 'car' };
+// v58.57 · Caminatas 5C: tercera opción, «Auto propio o alquilado». Nadie la tiene sin elegirla.
+export const MOVE_TXT = { publico: 'A pie y en transporte público', taxi: 'Taxi o app', auto: 'Auto propio o alquilado' };
+export const MOVE_HINT = { publico: 'Los tramos largos, en metro, tranvía u ómnibus', taxi: 'Los tramos largos, en taxi o app', auto: 'Los tramos largos, en tu auto' };
+export const MOVE_ICON = { publico: 'tram-front', taxi: 'car', auto: 'car-front' };
 
 export function defaultPrefs() {
   return {
