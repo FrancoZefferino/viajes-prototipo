@@ -5,8 +5,9 @@ Salen de **OpenStreetMap** (licencia ODbL; el crédito ya está en el mapa: «Da
 
 Sirven para tres cosas: **verlas en el mapa**, **nombrar el transporte de la ciudad** en los tramos («en metro, tranvía u ómnibus»; parte A,
 v58.54) y **decir qué línea tomar** en cada tramo en transporte, con sus dos estaciones (parte B, v58.55; sección 3b).
-**El armado no las usa:** qué tramos van en transporte y cuántos minutos llevan lo sigue decidiendo el motor como antes. Que las use es la
-parte C (Caminatas 5), y eso sí es motor.
+**El armado las usa para una sola cosa (v58.58, Caminatas 5B):** contar lo que se camina hasta las estaciones en el total y en el máximo del día
+(sección 3c). Qué tramos van en transporte por su largo y cuántos minutos llevan lo sigue decidiendo el motor como antes. Lo que falta de la
+parte C (minutos según la línea, vaporetto en Venecia) también es motor.
 
 ## 1. Cómo está armado
 
@@ -168,8 +169,8 @@ cubre. Los minutos del tramo siguen siendo los del motor (una estimación genera
   «Contando la caminata (y la combinación), puede llevar más que los ~N min estimados.». El margen es 10 y no 5 porque la cuenta gruesa tiene su
   propio error y con 5 el aviso salía en la mitad de los tramos (con 10: París 27 %, Londres 13 %, Madrid 16 %, Berlín 21 %, Lisboa 39 %). La
   diferencia de fondo (el armado supone 11 minutos entre caminar y esperar; con estaciones a 800 m se camina más) se arregla en la parte C.
-- **Desglose de la caminata:** renglón «Hasta las estaciones (estimado, no suma al total)». **No entra en el total ni en el máximo del día:** el
-  armado no lo cuenta (eso es la parte C). Con 800 m de «cerca» ronda 1 km por tramo: es el límite más importante de esta versión.
+- **Desglose de la caminata:** renglón «Hasta las estaciones (estimado)». Hasta la v58.57 decía «no suma al total»; **desde la v58.58 suma al
+  total y cuenta para el máximo del día** (sección 3c). Con 800 m de «cerca» ronda 1 km por tramo.
 - **Mapa:** las estaciones que usa lo que se ve (un día, o todos) van en la capa `estaciones-viaje`: con aro, desde zoom 11, por encima de los
   recorridos y **aunque «Estaciones» esté apagado o su medio filtrado**. Al tocarlas la ventanita dice «La usa una línea sugerida para tu viaje».
   El cartelito del tramo dice la línea y las estaciones.
@@ -180,6 +181,28 @@ Cobertura medida el 26/12/2026 (pares de lugares del catálogo a 1,5–8 km; dir
 Londres 58/24/18, Madrid 53/27/19, Berlín 52/25/23, Lisboa 52/26/21, Innsbruck 80/1/19, Oporto 22/17/61, Hallstatt 9/0/91, Brujas 0/0/100.
 Con 500 m (nivel 2) la directa baja a 24–37 % en las grandes; con 300 m (nivel 1) más de la mitad de los tramos queda sin línea.
 El aviso «No encontramos una línea…» sale en 0–3 % de los tramos de las grandes (Lisboa 14–19 %, Innsbruck hasta 18 %).
+
+
+## 3c. La caminata hasta las estaciones cuenta (v58.58, Caminatas 5B · motor)
+
+Definido con Franco el 27/12/2026, después de medir (en el nivel 2 el día decía 1,2 km de mediana y había 0,9 km más hasta las estaciones):
+
+- **Qué cuenta:** en un tramo en transporte público al que se le muestra una línea, `kmHastaEstaciones(ruta)` (línea recta a las dos estaciones
+  por 1,3). Es el mismo número del bloque de la línea. Sigue siendo **estimado** y así se dice en pantalla.
+- **Dónde:** paso 3 de `simulate()` (`src/lib/optimizer.js`). Cada tramo guarda `estKm`, el día `estKm`; `desgloseDia()` lo trae como `estaciones`
+  y `totalDia()` lo suma. De ahí lo leen el día, el resumen del viaje y el aviso de los días que superan la preferencia (`src/lib/exceso.js`).
+- **El máximo del día:** si con las estaciones el día pasa la franja (máximo + 10 %), pasan tramos a pie a transporte como siempre, pero por lo
+  que de verdad bajan la caminata: lo que mide el tramo menos lo que habría que caminar hasta sus estaciones (`legsOverCap(…, ahorro)`). Un tramo
+  que no baja nada no se pasa. Si aun así no entra, el día queda con su número real.
+- **Se cuenta con el orden del día ya elegido**, no en la búsqueda del orden (`orderDay` pasa `ctx.sinEst`): buscar la línea en cada prueba hacía
+  la búsqueda entre 11 y 20 veces más lenta. El orden de un día es el mismo que en la v58.57.
+- **Donde no se sabe, no se cuenta nada** y el armado queda idéntico al de la v58.57: ciudades sin estaciones cargadas, Venecia (no se sugiere
+  línea), tramos en taxi, en auto, en tren o en barco, y tramos en transporte a los que no se les encontró línea.
+- **Los minutos de cada tramo no cambian.**
+- **Límite conocido:** un tramo corto a pie sin línea que pasa a transporte por el máximo sigue contando 0 m (como desde la v58.51). En días
+  armados por el asistente pasó en 2 de 360 (los dos en el nivel 1 con transporte público elegido); con lugares muy repartidos pasa más. No hay
+  regla «sin transporte cerca»: Franco decidió no hacerla (los ómnibus no están cargados y «sin línea» no quiere decir «sin transporte»).
+- Pruebas: `tests/unit/estcuenta.test.mjs` y `tests/browser/t76.py`.
 
 ## 4. Cargar ciudades (paso a paso)
 
@@ -260,8 +283,10 @@ El aviso «No encontramos una línea…» sale en 0–3 % de los tramos de las g
 - **Hecho (v58.55, parte B):** cada tramo en transporte dice la línea y las estaciones (sección 3b). **No tocó el motor.**
 - **Ómnibus:** la versión que sigue (mostrar la parada más cercana, con el aviso de verificar qué ómnibus tomar).
 - **Carga de las ~240 ciudades restantes:** por tandas, en otros hilos y con un modelo más barato (pedido de Franco).
-- **Parte C (dentro de Caminatas 5):** que el armado use las estaciones: contar la caminata hasta ellas en el máximo del día, minutos según la
-  línea, vaporetto en Venecia con distancias a pie reales. **Toca el motor:** necesita el OK de Franco y su línea `Aprobado-por-Franco` en cada commit.
+- **Hecho (v58.58, Caminatas 5B, parte C a medias):** el armado cuenta la caminata hasta las estaciones en el total y en el máximo del día
+  (sección 3c). **Tocó el motor**, con el OK de Franco del 27/12/2026.
+- **Lo que queda de la parte C:** minutos según la línea y vaporetto en Venecia con distancias a pie reales. **Toca el motor:** necesita el OK de
+  Franco y su línea `Aprobado-por-Franco` en cada commit.
 - **Caminatas 5:** «¿Cómo te vas a mover?» (auto alquilado, niveles 1 y 2).
 
 La definición completa y las decisiones están en el documento «Belanco · Caminatas 4 · Paradas y estaciones» (Claude Docs).

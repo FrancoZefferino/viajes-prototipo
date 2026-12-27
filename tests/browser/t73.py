@@ -6,8 +6,9 @@
 # B. París, del Sacré-Cœur al Panteón: una combinación (dos líneas), cada una con sus estaciones, su dirección y sus paradas. Como entre caminar
 #    hasta las estaciones, las paradas y la combinación la cuenta gruesa pasa por más de 10 minutos lo que estimó el armado, el bloque lo avisa
 #    (revisión independiente del 26/12/2026: el chip «~26 min» y la caminata de abajo se contradecían). En A no hace falta y no aparece.
-# C. El día avisa de dónde salen las líneas (OpenStreetMap, sin horarios) y el desglose «A pie» suma un renglón «Hasta las estaciones», estimado, que
-#    NO entra en el total.
+# C. El día avisa de dónde salen las líneas (OpenStreetMap, sin horarios) y el desglose «A pie» suma un renglón «Hasta las estaciones», estimado.
+#    v58.58 · Caminatas 5B (Franco, 27/12/2026): ese renglón AHORA entra en el total del día (y cuenta para el máximo). Hasta la v58.57 esta
+#    sección comprobaba lo contrario («no suma al total»): la expectativa quedó vieja por esa decisión y se corrigió, no se aflojó.
 # D. «Ir a pie» saca la línea (el tramo ya no va en transporte) y «Traslado recomendado» la devuelve.
 # E. Nivel 2 (500 m), de la Torre Eiffel al Sacré-Cœur: hay estaciones cerca pero ninguna línea las une ni con una combinación → dice una estación
 #    cercana y que no encontró línea. Nivel 1 (300 m), de la Torre Eiffel a Notre-Dame: no hay estación cerca → el tramo queda como antes.
@@ -133,10 +134,10 @@ with sync_playwright() as p:
         pg.click('.statcard .scwalk'); pg.wait_for_timeout(300)
         d, D = desglose(pg), del_dia(pg, 1)
         f = d['filas'].get('estaciones') if d else None
-        chk(d is not None and d['abierto'] and f is not None and 'Hasta las estaciones' in f['txt'] and 'estimado' in f['txt'] and 'no suma' in f['txt'], 'C: el desglose «A pie» tiene un renglón «Hasta las estaciones», estimado, que no suma al total', d)
+        chk(d is not None and d['abierto'] and f is not None and f['txt'] == 'Hasta las estaciones (estimado)' and 'no suma' not in f['txt'], 'C: el desglose «A pie» tiene un renglón «Hasta las estaciones (estimado)»; ya no dice «no suma al total» (v58.58)', d)
         chk(f is not None and D['conLinea'] == 1 and f['v'] == renglon(D['km']) and D['km'] > 0.3, 'C: el renglón dice lo que se camina hasta las estaciones del día', [f, D])
-        tres = [unidades(d['filas'][k]['v']) for k in ('traslados', 'paseos', 'visitas')]
-        chk(None not in tres and d['total'] == total_de(tres), 'C: el total «A pie» sigue siendo la suma de los tres renglones de siempre (el nuevo no entra)', [d['total'], tres])
+        cuatro = [unidades(d['filas'][k]['v']) for k in ('traslados', 'paseos', 'visitas', 'estaciones')]
+        chk(None not in cuatro and d['total'] == total_de(cuatro) and d['total'] != total_de(cuatro[:3]), 'C: el total «A pie» es la suma de los CUATRO renglones: el de las estaciones entra (v58.58)', [d['total'], cuatro])
         chk(list(d['filas'].keys()) == ['traslados', 'paseos', 'visitas', 'estaciones'], 'C: el renglón nuevo va al final', list(d['filas'].keys()))
     @sec('D')
     def _():

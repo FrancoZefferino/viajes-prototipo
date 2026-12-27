@@ -3,7 +3,8 @@
 // Al terminar el armado automático, los días que quedan por encima del máximo de caminata más la franja de 10 % se listan en una ventana y el
 // viajero elige, día por día, dejarlos así o ajustarlos. Este archivo dice qué días se pasan, qué haría el ajuste y lo aplica.
 //
-// El número que se compara es el «A pie» que se ve en el día (lib/caminata.js: traslados a pie + paseos + 200 m por visita), a un decimal.
+// El número que se compara es el «A pie» que se ve en el día (lib/caminata.js: traslados a pie + paseos + 200 m por visita y, desde la v58.58,
+// lo que se camina hasta las estaciones de los tramos en transporte con línea), a un decimal.
 // A esa altura el armado ya pasó a transporte todos los tramos que podía (paso 3 de simulate()), así que lo único que queda por tocar es el
 // paseo a pie. El ajuste toca SOLO paseos a pie, en este orden:
 //   1. lo cambia por otro más corto de la misma ciudad, de los que el armado dejó afuera (spare.paseo);
@@ -49,7 +50,7 @@ export function walkOver(d, sim) {
   for (const s of sim.steps) if (s.it && s.it.cat === 'paseo') { const id = s.it.parent || s.it.id; km.set(id, (km.get(id) || 0) + (s.it.km || 0)); }
   const paseos = [...km].map(([id, k]) => ({ id, name: (BY_ID[id] || {}).name || '', km: k })).sort((a, b) => b.km - a.km);
   const fijadosKm = [...sim.steps.map(s => s.leg), sim.back].filter(l => l && l.mode === 'walk' && l.forced).reduce((x, l) => x + (l.km || 0), 0);
-  return { d, max, total, over: (d10(total) - d10(max)) / 10, paseos, nVisitas: g.nVisitas, visitasKm: g.visitas, trasladosKm: g.traslados, fijadosKm };
+  return { d, max, total, over: (d10(total) - d10(max)) / 10, paseos, nVisitas: g.nVisitas, visitasKm: g.visitas, trasladosKm: g.traslados, fijadosKm, estacionesKm: g.estaciones };   // v58.58: estacionesKm
 }
 
 /* ---------------- el ajuste ---------------- */

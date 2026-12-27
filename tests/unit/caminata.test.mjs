@@ -104,9 +104,13 @@ for (const cat of ['tienda', 'restaurante', 'paseo']) t(desgloseDia({ steps: [P(
     t(d.nVisitas === 6 && cerca(d.visitas, 1.2), `${n}: 6 visitas = 1,2 km`, d);
     const tramos = sim.steps.filter(s => s.it.cat === 'paseo').length;
     t(cerca(d.paseos, sena.km, 0.05), `${n}: el paseo suma una sola vez aunque quede partido en ${tramos} tramo(s)`, [d.paseos, sena.km]);
-    const suma = visto(d.traslados) + visto(d.paseos) + visto(d.visitas);
+    // v58.58 · Caminatas 5B (Franco, 27/12/2026): el total suma además lo que se camina hasta las estaciones de los tramos en transporte con línea.
+    // Hasta la v58.57 esta comprobación decía «los tres renglones»: París tiene estaciones cargadas y estos dos días tienen tramos con línea, así
+    // que la expectativa quedó vieja por esa decisión (el total subió de 9,1 a 10,4 km y de 6,0 a 6,7 km). Se corrige a los cuatro renglones.
+    const suma = visto(d.traslados) + visto(d.paseos) + visto(d.visitas) + visto(d.estaciones);
     t(Math.abs(totalDia(d) - suma) <= 0.05 + 1e-9 && cerca(totalDia(d) * 10, Math.round(totalDia(d) * 10)),
-      `${n}: el total es la suma de los tres renglones tal como se ven, a un decimal`, [totalDia(d), visto(d.traslados), visto(d.paseos), visto(d.visitas)]);
+      `${n}: el total es la suma de los cuatro renglones tal como se ven, a un decimal`, [totalDia(d), visto(d.traslados), visto(d.paseos), visto(d.visitas), visto(d.estaciones)]);
+    t(d.estaciones > 0.3 && cerca(d.estaciones, sim.estKm), `${n}: el renglón de las estaciones es lo que contó el armado (sim.estKm)`, [d.estaciones, sim.estKm]);
     t(totalDia(d) > Math.round(sim.walkKm * 10) / 10, `${n}: el total nuevo es mayor que el «A pie» de antes (suma las visitas)`, [totalDia(d), sim.walkKm]);
   }
 }
