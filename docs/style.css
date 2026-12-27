@@ -2185,7 +2185,14 @@ label.wzline, .wzopt { cursor: pointer; }
 #excall { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; padding: 0 4px; font-size: 14px; }
 
 /* v58.56 · Caminatas 5A: taxi o app de viajes */
-.movebox .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* v58.57: son tres opciones (se sumó el auto): tres columnas en pantalla ancha y una debajo de la otra en el teléfono, donde tres columnas dejaban
+   «A pie y en transporte público» en cuatro renglones */
+.movebox .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 560px) {
+  .movebox .tiles { grid-template-columns: minmax(0, 1fr); }
+  .movebox .tile-r span { display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 12px; row-gap: 2px; align-items: center; justify-items: start; text-align: left; min-height: 0; padding: 10px 12px; }
+  .movebox .tile-r .ic { grid-row: 1 / span 2; }
+}
 .movebox .movehint { margin: 6px 0 0; }
 .wzmov .wzmvh { margin: 0; padding: 12px 14px 2px; border-top: 1px solid var(--line); font-size: 15px; font-weight: 700; line-height: 1.3; }
 .wzmov .wzmvh + .wzopt { border-top: 0; }
@@ -2193,3 +2200,9 @@ label.wzline, .wzopt { cursor: pointer; }
 .txp { white-space: nowrap; }
 .mvchip .txp { font-weight: 600; }
 .lineasnota.taxinota { margin-top: 6px; }
+/* v58.57 · Caminatas 5C: auto propio o alquilado */
+.lineasnota.autonota { margin-top: 6px; }
+/* v58.57 · la nota del Presupuesto cuando hay tramos en auto: va pegada al total, porque es a ese número al que le faltan los gastos del auto */
+.bauto { display: flex; gap: 8px; align-items: flex-start; margin: 10px 2px 0; }
+.bauto .ic { flex: none; margin-top: 2px; color: var(--muted); }
+.bauto span { min-width: 0; }

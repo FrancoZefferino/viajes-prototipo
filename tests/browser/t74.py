@@ -156,8 +156,9 @@ with sync_playwright() as p:
         chk('move' not in estado(pg)['prefs'], 'D: …sin que haya nada guardado (es lo automático)', estado(pg)['prefs'])
         pg.evaluate("App.editPref('move')"); pg.wait_for_timeout(400)
         m = pg.evaluate("() => { const t = %s; const b = document.querySelector('#pf_movebox'); return b ? { auto: b.dataset.auto, ops: [...b.querySelectorAll('.tile-r')].map(t), marcada: (b.querySelector('input:checked') || {}).value, titulo: t(document.querySelector('#modal h2')) } : null; }" % T)
-        chk(m is not None and m['titulo'] == '¿Cómo te vas a mover?' and len(m['ops']) == 2 and m['ops'][0].startswith('A pie y en transporte público') and m['ops'][1].startswith('Taxi o app') and 'Los tramos largos, en taxi o app' in m['ops'][1] and m['marcada'] == 'taxi',
-            'D: la ventana tiene las dos opciones con su subtítulo y marca «Taxi o app»', m)
+        # v58.57 (Caminatas 5C): la pregunta suma una tercera opción, «Auto propio o alquilado» (tests/browser/t75.py); las dos primeras no cambian
+        chk(m is not None and m['titulo'] == '¿Cómo te vas a mover?' and len(m['ops']) == 3 and m['ops'][0].startswith('A pie y en transporte público') and m['ops'][1].startswith('Taxi o app') and 'Los tramos largos, en taxi o app' in m['ops'][1] and m['ops'][2].startswith('Auto propio o alquilado') and m['marcada'] == 'taxi',
+            'D: la ventana tiene las opciones con su subtítulo (desde la v58.57 son tres) y marca «Taxi o app»', m)
         pg.evaluate("() => { document.querySelector('#pf_movebox input[value=publico]').click(); App.savePref(); }"); pg.wait_for_timeout(900)
         chk(estado(pg)['prefs'].get('move') == 'publico', 'D: al elegir «A pie y en transporte público» y guardar queda guardado', estado(pg)['prefs'])
         dia(pg)
@@ -188,7 +189,7 @@ with sync_playwright() as p:
         WZ = """() => { const t = %s; const d = document.querySelector('.wzmov'), b = document.querySelector('.wzmov #pf_movebox'); return d && b ? { tarjeta: !!document.querySelector('.wzmove'), abierta: d.open,
           titulo: t(b.querySelector('.wzmvh')), ops: [...b.querySelectorAll('.wzopt')].map(t), marcada: (b.querySelector('input[name=pf_move]:checked') || {}).value, auto: b.dataset.auto, resumen: t(d.querySelector('summary')) } : null; }""" % T
         w = pg.evaluate(WZ)
-        chk(w == {'tarjeta': False, 'abierta': False, 'titulo': '¿Cómo te vas a mover?', 'ops': ['A pie y en transporte público Los tramos largos, en metro, tranvía u ómnibus', 'Taxi o app Los tramos largos, en taxi o app'],
+        chk(w == {'tarjeta': False, 'abierta': False, 'titulo': '¿Cómo te vas a mover?', 'ops': ['A pie y en transporte público Los tramos largos, en metro, tranvía u ómnibus', 'Taxi o app Los tramos largos, en taxi o app', 'Auto propio o alquilado Los tramos largos, en auto'],   # v58.57: la tercera
                   'marcada': 'publico', 'auto': '', 'resumen': 'Movilidad Balanceado'}, 'D: el primer paso del asistente trae la pregunta dentro de «Movilidad» (plegada), con lo guardado', w)
         g = pg.evaluate("() => { const t = %s; const b = document.querySelector('.wzmov #pf_movebox'); const l = b && document.getElementById(b.getAttribute('aria-labelledby') || '-'); return b ? { role: b.getAttribute('role'), nombre: t(l) } : null; }" % T)
         chk(g == {'role': 'radiogroup', 'nombre': '¿Cómo te vas a mover?'}, 'D (revisión): en el asistente, las dos opciones de la pregunta forman un grupo con nombre para el lector de pantalla', g)
@@ -305,7 +306,8 @@ with sync_playwright() as p:
         chk(len(fs) == 1 and 'taxi' in fs[0]['cls'].split() and re.fullmatch(RANGO, fs[0]['precio']) is not None and fs[0]['ancho'][0] <= fs[0]['ancho'][1] + 1 and m['sw'] <= m['w'], 'G: a 1280 px el tramo en taxi se ve entero y nada se desborda', [fs, m])
         pg.evaluate("App.tab('profile')"); pg.wait_for_timeout(400); pg.evaluate("App.editPref('move')"); pg.wait_for_timeout(400)
         t = pg.evaluate("() => [...document.querySelectorAll('#pf_movebox .tile-r')].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), e.scrollWidth <= e.clientWidth + 1]; })")
-        chk(len(t) == 2 and abs(t[0][0] - t[1][0]) <= 2 and t[0][1] and t[1][1], 'G: las dos tarjetas de la pregunta tienen el mismo ancho y su texto entra', t)
+        # v58.57: son tres tarjetas (se sumó el auto)
+        chk(len(t) == 3 and abs(t[0][0] - t[1][0]) <= 2 and abs(t[1][0] - t[2][0]) <= 2 and all(x[1] for x in t), 'G: las tarjetas de la pregunta (tres desde la v58.57) tienen el mismo ancho y su texto entra', t)
         chk(not errs, 'G: sin errores de página', errs[:3])
     pg.context.close()
     b.close()

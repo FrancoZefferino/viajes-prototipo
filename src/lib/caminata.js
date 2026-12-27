@@ -37,9 +37,10 @@ export const fmtTotal = km => '≈ ' + (km || 0).toFixed(1).replace('.', ',') + 
 // a transporte el máximo del día, que tienen su propia nota). Es para decirlo en el renglón: «según tu preferencia de caminata».
 // Con prioridad «comodidad» un tramo dentro del tope también puede ir en transporte, pero solo cuando el transporte llega antes: no entra acá.
 // v58.56: vale igual para un tramo en taxi, comparando con lo que tarda el taxi (l.min), no con el transporte público.
+// v58.57: y para uno en auto, comparando con lo que tarda el auto.
 export function porTopeDeTramo(l) {
-  if (!l || (l.mode !== 'transit' && l.mode !== 'taxi') || l.forced || l.capped || l.boat || l.exc) return false;
-  const otro = l.mode === 'taxi' ? l.min : l.transitMin;
+  if (!l || (l.mode !== 'transit' && l.mode !== 'taxi' && l.mode !== 'auto') || l.forced || l.capped || l.boat || l.exc) return false;
+  const otro = l.mode === 'transit' ? l.transitMin : l.min;
   return Number.isFinite(l.walkMin) && Number.isFinite(otro) && l.walkMin <= otro;
 }
 

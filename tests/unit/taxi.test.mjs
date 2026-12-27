@@ -7,7 +7,9 @@ const { cleanPrefs, defaultPrefs, moveMode, MOVE_TXT, MOVE_HINT } = prefs;
 // ---- a) la preferencia
 t(!('move' in defaultPrefs()), '58.56: de entrada no hay forma de moverse elegida (queda en automático)', defaultPrefs());
 t(cleanPrefs({ move: 'taxi' }).move === 'taxi' && cleanPrefs({ move: 'publico' }).move === 'publico', '58.56: «taxi» y «publico» se guardan', [cleanPrefs({ move: 'taxi' }), cleanPrefs({ move: 'publico' })]);
-for (const raro of ['auto', '', null, 3, {}, 'TAXI']) t(!('move' in cleanPrefs({ move: raro })), `58.56: una forma de moverse desconocida (${JSON.stringify(raro)}) se descarta`, cleanPrefs({ move: raro }));
+// v58.57 (Caminatas 5C): «auto» dejó de ser una forma desconocida (es la tercera opción: tests/unit/auto.test.mjs prueba que se guarda). En su lugar
+// la lista prueba otra palabra que la app no conoce («bici») y «AUTO» en mayúsculas.
+for (const raro of ['bici', 'AUTO', '', null, 3, {}, 'TAXI']) t(!('move' in cleanPrefs({ move: raro })), `58.56: una forma de moverse desconocida (${JSON.stringify(raro)}) se descarta`, cleanPrefs({ move: raro }));
 t(typeof moveMode === 'function' && moveMode({ fitness: 1 }) === 'taxi', '58.56: sin elegir, el nivel 1 de caminata va en taxi', moveMode && moveMode({ fitness: 1 }));
 for (const f of [2, 3, 6, 10, undefined, 'x']) t(moveMode({ fitness: f }) === 'publico', `58.56: sin elegir, el nivel ${f} va en transporte público`, moveMode({ fitness: f }));
 t(moveMode({ fitness: 1, move: 'publico' }) === 'publico', '58.56: la elección expresa prevalece: nivel 1 con transporte público');
