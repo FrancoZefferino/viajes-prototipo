@@ -171,7 +171,7 @@ cubre. Los minutos del tramo siguen siendo los del motor (una estimación genera
   propio error y con 5 el aviso salía en la mitad de los tramos (con 10: París 27 %, Londres 13 %, Madrid 16 %, Berlín 21 %, Lisboa 39 %). La
   diferencia de fondo (el armado supone 11 minutos entre caminar y esperar; con estaciones a 800 m se camina más) se arregla en la parte C.
 - **Desglose de la caminata:** renglón «Hasta las estaciones (estimado)». Hasta la v58.57 decía «no suma al total»; **desde la v58.58 suma al
-  total y cuenta para el máximo del día** (sección 3c). Con 800 m de «cerca» ronda 1 km por tramo.
+  total y cuenta para el aviso de los días que superan el máximo** (sección 3c; el armado no reparte tramos por esto). Con 800 m de «cerca» ronda 1 km por tramo.
 - **Mapa:** las estaciones que usa lo que se ve (un día, o todos) van en la capa `estaciones-viaje`: con aro, desde zoom 11, por encima de los
   recorridos y **aunque «Estaciones» esté apagado o su medio filtrado**. Al tocarlas la ventanita dice «La usa una línea sugerida para tu viaje».
   El cartelito del tramo dice la línea y las estaciones.
