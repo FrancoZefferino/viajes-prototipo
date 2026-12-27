@@ -177,6 +177,11 @@ with sync_playwright() as p:
         chk(len(tx) >= 1 and tx[0]['modo'] == 'train' and any('tren RER C' in f['txt'] for f in fs) and not notas(pg, '.autonota'), 'F: sin auto sigue en tren (RER C), como antes', [tx, [f['txt'][:60] for f in fs]])
         cuenta = pg.evaluate("() => [...document.querySelectorAll('#timeline .suggest .small')].map(%s).filter(x => /Por tu cuenta/.test(x))" % T)
         chk(cuenta == ['Por tu cuenta: ~50 min en tren RER C'], 'F (revisión): …y la tarjeta de la excursión dice lo de siempre', cuenta)
+        # (revisión, ronda 2) con auto elegido pero sin ningún tramo ese día (sin alojamiento y la excursión como único lugar) no hay tiempo en auto
+        # que mostrar: la tarjeta no dice «en auto», dice el dato de siempre
+        setup(pg, *PARIS, assign=[A('a1', 'versalles', 0)], extra=nivel(6, move='auto')); dia(pg)
+        cuenta = pg.evaluate("() => [...document.querySelectorAll('#timeline .suggest .small')].map(%s).filter(x => /Por tu cuenta/.test(x))" % T)
+        chk(cuenta == ['Por tu cuenta: ~50 min en tren RER C'] and not notas(pg, '.autonota'), 'F (revisión): con auto y sin tramos ese día, la tarjeta de la excursión no dice «en auto» (no hay un tiempo en auto a la vista)', cuenta)
         chk(not errs, 'F: sin errores de página', errs[:3])
 
     @sec('H')

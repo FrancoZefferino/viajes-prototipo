@@ -130,6 +130,9 @@ t(l.mode === 'auto' && !l.forced, '58.57: …un tramo de más de 10 km no se pue
   t(conE.steps[1].leg.mode === 'train' && conE.steps[1].leg.min === exc.min && !tramos(conE).some(l => l.mode === 'auto'), '58.57 (revisión): …con la excursión organizada comprada para ese día, el traslado sigue incluido: en tren, con su tiempo, y sin tramos en auto', tramos(conE).map(l => [l.mode, l.min]));
   t(conE.end === pub.end && conE.steps[1].leg.min === pub.steps[1].leg.min, '58.57 (revisión): …y el día termina a la misma hora que para quien no viaja en auto', [conE.end, pub.end]);
   t(((await import('../../src/lib/auto.js')).usaAuto || (() => null))([{ sim: conE }]) === false, '58.57 (revisión): …con lo que el Presupuesto no trae la nota del auto por ese día', null);
+  // (revisión, ronda 2) solo una EXCURSIÓN con entrada es «organizada»: la entrada de un museo no marca nada
+  const marca = (placeId) => { reset({ fitness: 6, move: 'auto' }, 'madrid'); S.tickets = [{ id: 'TK2', placeId, date: '2027-01-20', time: '10:00', provider: 'Prueba', qty: 1, price: 0 }]; return Object.keys(opt.makeCtx(S, 1).tour || { '?': 1 }).join(); };
+  t(marca('m-toledo') === 'm-toledo' && marca('m-prado') === '', '58.57 (revisión): el armado marca como organizada la excursión con entrada (Toledo), no la entrada de un museo (Prado)', [marca('m-toledo'), marca('m-prado')]);
   // la memoria de planDay no confunde una entrada con una hora fijada a mano (las dos fijan la misma hora)
   const ids = ['m-prado', 'm-toledo'];
   const pE = opt.planDay(ids, dia('auto', true)), pE2 = opt.planDay(ids, dia('auto', true)), pH = opt.planDay(ids, dia('auto', false, true));
@@ -229,7 +232,7 @@ const avisoAuto = au.avisoAuto || (() => ''), avisoSinAuto = au.avisoSinAuto || 
   t(!mal.length, '58.57: la tarjeta del día nombra los medios de los tramos que no se caminan («Auto», «Auto y transporte», «Transporte y taxi»…)', mal);
 }
 
-// ---- h) (revisión) costo: hayAuto() no recorre la lista de ciudades cada vez, y el armado de quien no viaja en auto ni la consulta
+// ---- h) (revisión) costo: hayAuto() no recorre la lista de ciudades cada vez, y el auto no le agrega búsquedas al armado
 {
   const { CITIES } = await import('../../src/data/cities.js');
   const ultima = CITIES[CITIES.length - 1].id;
