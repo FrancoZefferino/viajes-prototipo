@@ -15,7 +15,7 @@ import { PROVIDERS, offersFor } from './data/providers.js';
 import { S, UI, save, tx, begin, commit, storedTrips, isUnsaved, onSaveState, resetState, freshTrip, freshState, activeTripId, tripEntries, tripState, openTrip, addTrip, importTrip, renameTrip, duplicateTrip, removeTrip, nextAfterRemove, onSaveFail, isRealTrip, BUDGET_MAX } from './lib/state.js';
 import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, SCALE, level, defaultPrefs, PRIO_TXT, PRIO_HINT, PACE_TXT, PACE_ICON, MOVE_TXT, MOVE_HINT, MOVE_ICON, moveMode, walkLevel, profileFor, perDayFrom, perDayOther, walkHint, fitnessText } from './lib/prefs.js';
 import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN, WALK_SPEED, taxiMinutes } from './lib/optimizer.js';
-import { precioTaxi, textoRango, lineasDeTaxi, hayTaxi, origenPrecio } from './lib/taxi.js';
+import { precioTaxi, textoRango, lineasDeTaxi, hayTaxi, origenPrecio, ciudadesDeReferencia } from './lib/taxi.js';
 import { evalAll, problemsOf, problemText, moveTargets, fitsOn, repairDays, dupIds, dedupeDay } from './lib/dayfit.js';
 import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, calendarRef, canGoBack, cityHasStops, onlyTripOn } from './lib/trip.js';
 import { autoPlanSteps } from './lib/autoplan.js';
@@ -1615,13 +1615,15 @@ function allDaysSummary() {
 // v58.55 · Caminatas 4, parte B: un tramo en transporte dice además qué línea tomar (lib/lineas.js), si la ciudad tiene sus estaciones cargadas y hay una
 // que sirva: el chip nombra la línea y debajo van las estaciones, la dirección y las paradas. Los minutos son los del armado: no cambian por la línea.
 // v58.56 · El aviso de un día con tramos en taxi. Lo que dice del precio depende de dónde sale: de la tarifa oficial (de la ciudad o nacional), de
-// la mediana de otras ciudades del país (no se la llama «tarifa oficial») o de ningún lado (no hay precio y se dice).
+// la referencia del país (otras ciudades leídas, o una sola: no se la llama «tarifa oficial»), de la referencia general de Europa (se avisa que puede
+// quedar lejos del precio real) o de ningún lado (no hay precio y se dice; hoy no le pasa a ninguna ciudad con taxi).
 function notaTaxi(cid) {
   // (revisión independiente, 26/12/2026) la tarifa cargada es la del taxi tomado en la calle o en la parada: pedirlo por app o teléfono suele llevar
   // un recargo, y una app de viajes (que no es un taxi) pone su propio precio. Se dice, porque la opción se llama «Taxi o app».
   const o = origenPrecio(cid), sup = 'suplementos (pedido por app o teléfono, aeropuerto, equipaje, noche o festivos)', app = ' Una app de viajes puede cobrar otro precio.';
   return 'En zonas peatonales, el taxi te deja en el punto más cercano. ' + (
-    o === 'mediana' ? `El tiempo y el precio son estimados: no tenemos la tarifa oficial de esta ciudad, así que el precio es una referencia con las tarifas oficiales de taxi de otras ciudades del país, sin ${sup}.${app}`
+    o === 'general' ? `El tiempo y el precio son estimados: no tenemos la tarifa oficial de esta ciudad ni de su país, así que el precio es una referencia general, calculada con las tarifas oficiales de taxi de otras ciudades de Europa, y puede quedar lejos del precio real.${app}`
+    : o === 'mediana' ? `El tiempo y el precio son estimados: no tenemos la tarifa oficial de esta ciudad, así que el precio es una referencia con ${ciudadesDeReferencia(cid) === 1 ? 'la tarifa oficial de taxi de otra ciudad del país' : 'las tarifas oficiales de taxi de otras ciudades del país'}, sin ${sup}.${app}`
     : o ? `El tiempo y el precio son estimados: el precio sale de la tarifa oficial de día del taxi y no incluye ${sup}.${app}`
     : 'El tiempo es estimado. Todavía no tenemos la tarifa oficial de esta ciudad: por eso no mostramos precio.');
 }
@@ -1639,7 +1641,7 @@ function legRow(l, fromHotel, back, tour, cid) {
   const notes = [];
   if (!walk && l.mode !== 'train') {
     if (l.walkMin) notes.push(`a pie serían ${fmtDur(l.walkMin)}`);
-    if (taxi) notes.push(!ptx ? 'tiempo estimado · sin precio de referencia en esta ciudad' : ptx.ref === 'mediana' ? 'tiempo y precio estimados · precio de referencia del país' : 'tiempo y precio estimados');
+    if (taxi) notes.push(!ptx ? 'tiempo estimado · sin precio de referencia en esta ciudad' : ptx.ref === 'mediana' ? 'tiempo y precio estimados · precio de referencia del país' : ptx.ref === 'general' ? 'tiempo y precio estimados · referencia general de Europa' : 'tiempo y precio estimados');
     else if (!l.boat) notes.push('estimado');
   }
   // v58.56: en los niveles 1 y 2 de caminata, un tramo en transporte público dice cuánto sería en taxi (tiempo y precio estimados)

@@ -142,10 +142,16 @@ t(!malas.length, '58.56: cada tarifa trae moneda, fuente (https), fecha de lectu
 // (4 países, no 5: Grecia quedó en espera tras la revisión independiente; ver abajo)
 t(Object.keys(TAXI_CIUDAD).length >= 34 && Object.keys(TAXI_PAIS).length >= 4, '58.56: hay al menos 34 ciudades y 4 países con tarifa oficial leída', [Object.keys(TAXI_CIUDAD).length, Object.keys(TAXI_PAIS).length]);
 t(!TAXI_CIUDAD.venecia && !TAXI_CIUDAD.paris, '58.56: Venecia no tiene taxi y París todavía no tiene tarifa verificada: ninguna figura en la tabla');
+// Países donde cada ciudad fija su tarifa: una ciudad sin tarifa propia usa la referencia de su país (la mediana de sus ciudades leídas; si hay una sola,
+// esa). Al principio hacían falta al menos dos ciudades leídas. Franco pidió el 26/12/2026 que ningún país quede sin un estimado («Podes hacer un
+// promedio y dejar los 29 países sin tarifas con algo estimado? Un promedio con los datos que ya tenes»): Francia, Suiza, Chequia y Hungría usan su
+// única ciudad leída, que es mejor referencia que un promedio de toda Europa.
+const UNA = { 'Francia': 'lyon', 'Suiza': 'ginebra', 'Chequia': 'praga', 'Hungría': 'budapest' };
 for (const p of PAISES_CON_MEDIANA) {
-  const n = Object.keys(TAXI_CIUDAD).filter(id => getCity(id).country === p && !TAXI_CIUDAD[id].tipico).length;
-  t(n >= 2 && !TAXI_PAIS[p], `58.56: ${p} usa la mediana de sus ciudades: tiene al menos dos con tarifa por fórmula (${n}) y no tiene tarifa nacional`, n);
+  const ids = Object.keys(TAXI_CIUDAD).filter(id => getCity(id).country === p && !TAXI_CIUDAD[id].tipico);
+  t(!TAXI_PAIS[p] && (ids.length >= 2 || (ids.length === 1 && ids[0] === UNA[p])), `58.56: ${p} usa la referencia de sus ciudades leídas (${ids.length}) y no tiene tarifa nacional`, ids);
 }
+t(Object.keys(UNA).every(p => PAISES_CON_MEDIANA.includes(p)), '58.56: Francia, Suiza, Chequia y Hungría (una sola ciudad leída) la usan como referencia del país', PAISES_CON_MEDIANA);
 
 // ---- e) el precio (src/lib/taxi.js)
 const tx = await import('../../src/lib/taxi.js');
@@ -194,7 +200,45 @@ t(p && p.lo > 33 && p.hi > 42, '58.56: Londres, más de 6 millas: sigue la pendi
   p = precioTaxi('toledo', 3, 2);
   t(p && p.ref === 'mediana' && cerca(p.base, med) && p.n === esp.length && p.fuente === null, '58.56: Toledo (sin tarifa propia) usa la mediana de las ciudades españolas leídas, para la misma distancia', [p, med, esp]);
 }
-for (const id of ['oslo', 'paris', 'zurich', 'eger', 'venecia', 'no-existe']) t(precioTaxi(id, 3, 2) === null, `58.56: ${id}: sin tarifa verificada (o sin taxi), no hay precio`, precioTaxi(id, 3, 2));
+for (const id of ['venecia', 'no-existe']) t(precioTaxi(id, 3, 2) === null, `58.56: ${id}: sin taxi (o sin ciudad), no hay precio`, precioTaxi(id, 3, 2));
+// (hasta acá París, Zúrich, Eger y Oslo no tenían precio; desde el pedido de Franco del 26/12/2026 tienen un estimado)
+for (const [id, de] of [['paris', 'lyon'], ['zurich', 'ginebra'], ['eger', 'budapest'], ['ceskykrumlov', 'praga']]) {
+  const a = precioTaxi(id, 3, 2), b = precioTaxi(de, 3, 2);
+  t(a && b && a.ref === 'mediana' && a.n === 1 && cerca(a.base, b.base) && a.cur === b.cur && a.fuente === null && b.ref === 'ciudad',
+    `58.56: ${id} (sin tarifa propia) usa como referencia la de ${de}, la única ciudad leída de su país, en su misma moneda`, [a, b]);
+}
+// ---- Referencia general de Europa: los países sin ninguna tarifa leída (pedido de Franco, 26/12/2026)
+{
+  const { COTIZACION } = await import('../../src/data/monedas.js');
+  const todas = [...Object.values(TAXI_CIUDAD), ...Object.values(TAXI_PAIS)];
+  const cuantil = (s, q) => { const i = (s.length - 1) * q, a = Math.floor(i), b = Math.ceil(i); return s[a] + (s[b] - s[a]) * (i - a); };
+  for (const straight of [0.4, 1, 3, 6]) {
+    const km = straight * opt.TUNE.taxiDetour, min = km / opt.TUNE.taxiSpeed * 60;
+    const s = todas.map(x => baseDe(x, km, min) / COTIZACION.tasas[x.cur]).sort((a, b) => a - b);
+    const g = precioTaxi('oslo', straight, 2);
+    t(g && g.ref === 'general' && g.cur === 'EUR' && g.n === todas.length && cerca(g.base, cuantil(s, 0.5)) && g.fuente === null && g.veh === 1 && cerca(g.total, g.base),
+      `58.56: Oslo, ${straight} km: la base es el valor del medio de todas las tarifas oficiales leídas (${todas.length}), pasadas a euros`, [g, cuantil(s, 0.5)]);
+    t(g && g.lo === Math.floor(cuantil(s, 0.1) + 1e-9) && g.hi === Math.ceil(cuantil(s, 0.9) - 1e-9) && g.lo >= 1 && g.lo <= g.base && g.base <= g.hi,
+      `58.56: …y el rango va del 10 % más barato al 10 % más caro de esas tarifas (${straight} km), en euros enteros`, [g, cuantil(s, 0.1), cuantil(s, 0.9)]);
+  }
+  const g3 = precioTaxi('oslo', 3, 2);
+  // (el 10 % más caro queda en 18,02 € y el «hasta» se redondea siempre hacia arriba: 19)
+  t(g3 && g3.lo === 7 && g3.hi === 19 && Math.round(g3.base) === 10 && textoRango(g3) === '€ 7 a 19', '58.56: un viaje de 3 km con la referencia general: «€ 7 a 19», con 10 € de base', g3 && [g3.lo, g3.hi, g3.base]);
+  for (const id of ['bucarest', 'estambul', 'reikiavik', 'atenas', 'copenhague', 'vaduz']) {
+    const g = precioTaxi(id, 3, 2);
+    t(g && g.ref === 'general' && g.cur === 'EUR' && cerca(g.base, g3.base) && g.lo === g3.lo && g.hi === g3.hi, `58.56: ${id}: la misma referencia general, en euros aunque la moneda de la ciudad sea otra`, g);
+  }
+  const g5 = precioTaxi('oslo', 3, 5);
+  t(g5 && g5.veh === 2 && cerca(g5.total, g5.base * 2) && textoRango(g5) === '€ 14 a 38 (2 taxis)', '58.56: con 5 viajeros, la referencia general también cuenta dos taxis', g5);
+  // todas las ciudades con taxi tienen precio, y cada una dice de dónde sale
+  const cuenta = {}, paises = {};
+  for (const c of CITIES) { const o = String(tx.origenPrecio(c.id)); cuenta[o] = (cuenta[o] || 0) + 1; if (o === 'general') paises[c.country] = 1; }
+  t(cuenta.null === 1 && tx.origenPrecio('venecia') === null, '58.56: la única ciudad sin precio es Venecia (no tiene taxi)', cuenta);
+  t(cuenta.ciudad === Object.keys(TAXI_CIUDAD).length && cuenta.ciudad + cuenta.pais + cuenta.mediana + cuenta.general === CITIES.length - 1 && cuenta.general === 76 && cuenta.mediana === 119,
+    '58.56: de las 250 ciudades: 34 con tarifa propia, 20 con tarifa nacional, 119 con la referencia de su país, 76 con la referencia general y Venecia sin taxi', cuenta);
+  const conDato = Object.keys(paises).filter(p => TAXI_PAIS[p] || Object.keys(TAXI_CIUDAD).some(id => getCity(id).country === p));
+  t(Object.keys(paises).length === 25 && !conDato.length, '58.56: la referencia general se usa en 25 países, y ninguno tiene una tarifa leída (ni de ciudad ni nacional)', [Object.keys(paises).length, conDato]);
+}
 t(precioTaxi('madrid', 0, 2) === null && precioTaxi('madrid', NaN, 2) === null, '58.56: sin distancia no hay precio');
 t(textoRango({ lo: 8, hi: 13, cur: 'EUR', veh: 1 }) === '€ 8 a 13' && textoRango({ lo: 2800, hi: 4600, cur: 'HUF', veh: 1 }) === 'HUF 2.800 a 4.600' && textoRango({ lo: 9, hi: 13, cur: 'GBP', veh: 2 }) === '£ 18 a 26 (2 taxis)',
   '58.56: el rango se escribe con la moneda como en el resto de la app, y con varios taxis lo dice', [textoRango({ lo: 8, hi: 13, cur: 'EUR', veh: 1 }), textoRango({ lo: 2800, hi: 4600, cur: 'HUF', veh: 1 }), textoRango({ lo: 9, hi: 13, cur: 'GBP', veh: 2 })]);
@@ -206,16 +250,20 @@ t(textoRango({ lo: 8, hi: 13, cur: 'EUR', veh: 1 }) === '€ 8 a 13' && textoRan
     { sim: { steps: [{ leg: null }, T(2), T(1, 'walk'), T(3)], back: { mode: 'taxi', straight: 1 } } },     // día 0: tres tramos en taxi
     { sim: { steps: [T(2, 'transit'), T(4, 'train')], back: null } },                                    // día 1: sin taxi
     null,                                                                                                 // día 2: libre
-    { sim: { steps: [T(2)], back: null } },                                                               // día 3: Oslo, sin tarifa
+    { sim: { steps: [T(2)], back: null } },                                                               // día 3: Venecia, sin taxi (no hay precio)
     { sim: { steps: [T(2)], back: null } },                                                               // día 4: Dublín, 5 viajeros
+    { sim: { steps: [T(2)], back: null } },                                                               // día 5: Oslo, referencia general
   ];
-  const ciudad = d => ['madrid', 'madrid', 'madrid', 'oslo', 'dublin'][d];
+  const ciudad = d => ['madrid', 'madrid', 'madrid', 'venecia', 'dublin', 'oslo'][d];
   let ls = lineasDeTaxi(plans, ciudad, 2);
   const esperado = [2, 3, 1].reduce((s, k) => s + precioTaxi('madrid', k, 2).base, 0);
-  t(ls.length === 2 && ls[0].day === 0 && ls[0].cat === 'transporte' && ls[0].status === 'estimado' && ls[0].src === 'taxi' && ls[0].cur === 'EUR' && cerca(ls[0].amount, esperado) && ls[0].qty === 3 && ls[0].id === 'tx0',
+  t(ls.length === 3 && ls[0].day === 0 && ls[0].cat === 'transporte' && ls[0].status === 'estimado' && ls[0].src === 'taxi' && ls[0].cur === 'EUR' && cerca(ls[0].amount, esperado) && ls[0].qty === 3 && ls[0].id === 'tx0',
     '58.56: un día con tres tramos en taxi: una línea «Transporte · estimado» con la suma de los precios base', [ls, esperado]);
   t(ls[0].title === 'Taxi o app', '58.56: …titulada «Taxi o app»', ls[0] && ls[0].title);
-  t(!ls.some(x => x.day === 1 || x.day === 2 || x.day === 3), '58.56: un día sin taxi, un día libre y una ciudad sin tarifa no suman nada', ls);
+  // (el día 3 era Oslo «sin tarifa»: desde el pedido de Franco del 26/12/2026 Oslo tiene la referencia general; la ciudad sin precio pasa a ser Venecia)
+  t(!ls.some(x => x.day === 1 || x.day === 2 || x.day === 3), '58.56: un día sin taxi, un día libre y una ciudad sin precio no suman nada', ls);
+  { const o = ls.find(x => x.day === 5);
+    t(!!o && o.cur === 'EUR' && o.status === 'estimado' && cerca(o.amount, precioTaxi('oslo', 2, 2).base) && precioTaxi('oslo', 2, 2).ref === 'general', '58.56: un día en una ciudad con la referencia general suma su base, en euros y como estimado', o); }
   ls = lineasDeTaxi(plans, ciudad, 5);
   t(cerca(ls.find(x => x.day === 4).amount, precioTaxi('dublin', 2, 5).base * 2) && ls.find(x => x.day === 4).veh === 2, '58.56: con 5 viajeros el día suma dos taxis', ls.find(x => x.day === 4));
   t(JSON.stringify(lineasDeTaxi([], ciudad, 2)) === '[]' && JSON.stringify(lineasDeTaxi(null, ciudad, 2)) === '[]', '58.56: sin días no hay líneas');
@@ -224,8 +272,8 @@ t(textoRango({ lo: 8, hi: 13, cur: 'EUR', veh: 1 }) === '€ 8 a 13' && textoRan
 // de dónde sale el precio de cada ciudad: decide qué dice el aviso del día (no se puede decir «tarifa oficial» si es la mediana del país)
 t(typeof tx.origenPrecio === 'function' && tx.origenPrecio('madrid') === 'ciudad' && tx.origenPrecio('amsterdam') === 'pais' && tx.origenPrecio('toledo') === 'mediana',
   '58.56: origen del precio: Madrid, tarifa propia; Ámsterdam, tarifa nacional; Toledo, mediana del país', typeof tx.origenPrecio === 'function' && ['madrid', 'amsterdam', 'toledo'].map(tx.origenPrecio));
-t(typeof tx.origenPrecio === 'function' && tx.origenPrecio('paris') === null && tx.origenPrecio('venecia') === null && tx.origenPrecio('no-existe') === null,
-  '58.56: origen del precio: París (sin tarifa leída), Venecia (sin taxi) y una ciudad que no existe, sin precio');
+t(typeof tx.origenPrecio === 'function' && tx.origenPrecio('paris') === 'mediana' && tx.origenPrecio('oslo') === 'general' && tx.origenPrecio('venecia') === null && tx.origenPrecio('no-existe') === null,
+  '58.56: origen del precio: París, referencia del país; Oslo, referencia general; Venecia (sin taxi) y una ciudad que no existe, sin precio', ['paris', 'oslo', 'venecia', 'no-existe'].map(tx.origenPrecio));
 { const malos = (await import('../../src/data/cities.js')).CITIES.filter(c => (tx.origenPrecio(c.id) !== null) !== (tx.precioTaxi(c.id, 3, 1) !== null)).map(c => c.id);
   t(typeof tx.origenPrecio === 'function' && !malos.length, '58.56: en las 250 ciudades, hay origen del precio si y solo si hay precio', malos.slice(0, 5)); }
 
@@ -287,10 +335,13 @@ t(cerca(baseDe(TAXI_CIUDAD.bath, 5, 15), 3.4 + (5 - 0.302) * 1.41) && cerca(base
   t(ls.length === 3 && ls.map(x => x.cur).join() === 'EUR,HUF,GBP' && cerca(ls[1].amount, precioTaxi('budapest', 2, 1).base) && ls[1].amount > 1000, '58.56 (revisión): en un viaje por Madrid, Budapest y Londres cada línea va en su moneda (euros, forintos, libras)', ls.map(x => [x.cur, Math.round(x.amount)]));
 }
 // M2 de la revisión · solo fuentes oficiales: la tarifa de Grecia se leyó en una base legal privada (el boletín oficial no se pudo abrir), así que
-// queda en espera, sin precio, hasta que Franco decida. Ninguna tarifa cargada cita esa base.
+// queda en espera hasta que Franco decida, y ninguna tarifa cargada cita esa base. Mientras tanto Grecia no usa esos números: desde el pedido de
+// Franco del 26/12/2026 muestra la referencia general de Europa, como los demás países sin tarifa leída (antes no mostraba precio).
 {
   const { TAXI_EN_ESPERA } = await import('../../src/data/taxi.js');
-  t(!TAXI_PAIS.Grecia && tx.origenPrecio('atenas') === null && precioTaxi('atenas', 3, 2) === null && precioTaxi('santorini', 3, 2) === null, '58.56 (revisión M2): Grecia no muestra precio (su tarifa no se leyó en la fuente oficial)', [!!TAXI_PAIS.Grecia, tx.origenPrecio('atenas')]);
+  const at = precioTaxi('atenas', 3, 2), enEspera = TAXI_EN_ESPERA && TAXI_EN_ESPERA.Grecia ? baseDe(TAXI_EN_ESPERA.Grecia, 3.9, 11.7) : NaN;
+  t(!TAXI_PAIS.Grecia && tx.origenPrecio('atenas') === 'general' && tx.origenPrecio('santorini') === 'general' && at && at.ref === 'general' && !cerca(at.base, enEspera, 0.5),
+    '58.56 (revisión M2): Grecia no usa la tarifa que no se leyó en la fuente oficial: muestra la referencia general', [!!TAXI_PAIS.Grecia, tx.origenPrecio('atenas'), at && at.base, enEspera]);
   t(!!TAXI_EN_ESPERA && !!TAXI_EN_ESPERA.Grecia && TAXI_EN_ESPERA.Grecia.ini === 1.8 && /privada/.test(TAXI_EN_ESPERA.Grecia.nota || ''), '58.56 (revisión M2): …y queda guardada aparte, en espera, con el motivo', TAXI_EN_ESPERA && TAXI_EN_ESPERA.Grecia);
   const privadas = [...Object.entries(TAXI_CIUDAD), ...Object.entries(TAXI_PAIS)].filter(([, v]) => /taxheaven/.test(v.fuente)).map(([k]) => k);
   t(!privadas.length, '58.56 (revisión M2): ninguna tarifa en uso cita esa base privada', privadas);

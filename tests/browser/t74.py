@@ -39,6 +39,7 @@ MADRID = ('madrid', '2027-03-10', '2027-03-12')
 PARIS = ('paris', '2027-03-10', '2027-03-12')
 VENECIA = ('venecia', '2027-03-10', '2027-03-12')
 TOLEDO = ('wd-Q1289106', 'wd-Q2499221')   # Monasterio de San Juan de los Reyes y Palacio de Galiana: 2,4 km en línea recta
+ATENAS = ('wd-Q10288', 'wd-Q637187')      # Partenón y Museo Arqueológico Nacional: 2 km en línea recta
 A = lambda uid, id, day: {'uid': uid, 'id': id, 'day': day}
 UN_TRAMO = [A('a1', 'm-palacio', 0), A('a2', 'm-prado', 0)]
 def nivel(f, **mas): return {'prefs': {'fitness': f, 'priority': 'equilibrado', 'pace': 'normal', 'interests': {'monumento': 4, 'museo': 3, 'paseo': 3, 'parque': 3}, **mas}}
@@ -203,14 +204,35 @@ with sync_playwright() as p:
 
     @sec('E')
     def _():
+        # París no tiene tarifa propia leída. Hasta el pedido de Franco del 26/12/2026 («Podes hacer un promedio y dejar los 29 países sin tarifas con algo
+        # estimado?») quedaba sin precio; ahora usa la referencia de su país, que en Francia sale de la única ciudad leída (Lyon).
         setup(pg, *PARIS, assign=[A('a1', 'arco', 0), A('a2', 'louvre', 0)], extra=nivel(1)); dia(pg)
         tx, fs = taxi(pg), filas(pg)
-        chk(len(tx) == 1 and tx[0]['modo'] == 'taxi' and tx[0]['precio'] is None, 'E: París, nivel 1: el tramo va en taxi y no hay precio (la tarifa oficial todavía no se pudo leer)', tx)
-        chk(fs[0]['chip'] == f"~{tx[0]['min']} min en taxi o app" and fs[0]['precio'] == '' and 'sin precio de referencia en esta ciudad' in fs[0]['nota'] and 'tiempo estimado' in fs[0]['nota'], 'E: el chip no muestra precio y la nota lo dice', fs[0])
-        chk(not lineas(pg) and len(notas_dia(pg)) == 1, 'E: el Presupuesto no suma nada, y el aviso del día sigue estando', [lineas(pg), notas_dia(pg)])
-        n = notas_dia(pg)[0]
-        chk('zonas peatonales' in n and 'tarifa oficial de día' not in n and 'suplementos' not in n and 'por eso no mostramos precio' in n, 'E: el aviso no habla de un precio que no hay: dice que no tenemos la tarifa oficial de la ciudad', n)
+        pr = tx[0]['precio'] if len(tx) == 1 else None
+        chk(pr is not None and tx[0]['modo'] == 'taxi' and pr['ref'] == 'mediana' and pr.get('n') == 1 and pr['cur'] == 'EUR' and pr['fuente'] is None, 'E: París, nivel 1: el tramo va en taxi y el precio es la referencia del país, que sale de una sola ciudad (Lyon)', tx)
+        chk(fs[0]['chip'].startswith(f"~{tx[0]['min']} min en taxi o app") and re.fullmatch(RANGO, fs[0]['precio']) is not None and 'precio de referencia del país' in fs[0]['nota'] and 'tiempo y precio estimados' in fs[0]['nota'], 'E: el tramo muestra el rango y dice que es un precio de referencia del país', fs[0])
+        n = notas_dia(pg)
+        chk(len(n) == 1 and 'zonas peatonales' in n[0] and 'tarifa oficial de día' not in n[0] and 'no tenemos la tarifa oficial de esta ciudad' in n[0] and 'la tarifa oficial de taxi de otra ciudad del país' in n[0] and 'otras ciudades' not in n[0] and 'suplementos' in n[0],
+            'E: el aviso del día dice que la referencia sale de la tarifa oficial de otra ciudad del país (una sola), no de «otras ciudades»', n)
+        chk(len(lineas(pg)) == 1 and lineas(pg)[0]['status'] == 'estimado' and lineas(pg)[0]['cur'] == 'EUR', 'E: el Presupuesto lo suma como estimado', lineas(pg))
         chk(not errs, 'E: sin errores de página', errs[:3])
+
+    @sec('N')
+    def _():
+        # De Grecia no hay ninguna tarifa leída en la fuente oficial: usa la referencia general de Europa (el valor del medio de las tarifas oficiales
+        # leídas, en euros). Es un dato flojo y la pantalla lo tiene que decir.
+        setup(pg, 'atenas', '2027-03-10', '2027-03-12', assign=[A('a1', ATENAS[0], 0), A('a2', ATENAS[1], 0)], extra=nivel(1)); dia(pg)
+        tx, fs = taxi(pg), filas(pg)
+        pr = tx[0]['precio'] if len(tx) == 1 else None
+        chk(pr is not None and tx[0]['modo'] == 'taxi' and pr['ref'] == 'general' and pr['cur'] == 'EUR' and pr['fuente'] is None and pr['lo'] <= pr['base'] <= pr['hi'], 'N: Atenas, nivel 1: el tramo va en taxi y el precio es la referencia general, en euros', tx)
+        chk(re.fullmatch(RANGO, fs[0]['precio']) is not None and 'referencia general de Europa' in fs[0]['nota'] and 'tiempo y precio estimados' in fs[0]['nota'] and 'del país' not in fs[0]['nota'], 'N: el tramo muestra el rango y dice «referencia general de Europa»', fs[0])
+        chk(fs[0]['ancho'][0] <= fs[0]['ancho'][1] + 1 and desborde(pg)['sw'] <= desborde(pg)['w'], 'N: el renglón entra en el ancho de la pantalla', [fs[0]['ancho'], desborde(pg)])
+        n = notas_dia(pg)
+        chk(len(n) == 1 and 'zonas peatonales' in n[0] and 'tarifa oficial de día' not in n[0] and 'ni de su país' in n[0] and 'referencia general' in n[0] and 'otras ciudades de Europa' in n[0] and 'puede quedar lejos del precio real' in n[0] and 'Una app de viajes puede cobrar otro precio' in n[0],
+            'N: el aviso del día dice que es una referencia general de Europa y que puede quedar lejos del precio real', n)
+        l = lineas(pg)
+        chk(len(l) == 1 and l[0]['status'] == 'estimado' and l[0]['cur'] == 'EUR' and pr is not None and abs(l[0]['amount'] - pr['base']) < 0.01, 'N: el Presupuesto suma la base, en euros y como estimado', l)
+        chk(not errs, 'N: sin errores de página', errs[:3])
 
     @sec('F')
     def _():

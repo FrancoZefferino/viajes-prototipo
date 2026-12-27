@@ -10,12 +10,15 @@
 //   queda por debajo de lo mínimo que se puede pagar (la carrera mínima o el importe inicial).
 //   El taxímetro también cobra el tiempo parado y el recorrido real es más largo o más corto: por eso el rango es ancho.
 // · El Presupuesto suma el precio base, por vehículo: un taxi cada 4 viajeros.
-// · Una ciudad sin tarifa leída no tiene precio (se muestra solo el tiempo). Venecia no tiene taxi.
+// · Una ciudad sin tarifa leída usa una referencia: la de su país (la mediana de las ciudades leídas de ese país; si hay una sola, esa) o, si de su
+//   país no se leyó ninguna, la referencia general de Europa (pedido de Franco, 26/12/2026): el valor del medio de todas las tarifas oficiales
+//   leídas, en euros, con un rango que va del 10 % más barato al 10 % más caro. Es un dato flojo (los precios reales cambian mucho de un país a
+//   otro) y la pantalla lo dice. Venecia no tiene taxi.
 // Todo lo que sale de acá es una estimación y así se muestra.
 // =====================================================================
 import { TAXI_CIUDAD, TAXI_PAIS, PAISES_CON_MEDIANA } from '../data/taxi.js';
 import { CITIES } from '../data/cities.js';
-import { MONEDAS, isoOf } from '../data/monedas.js';
+import { MONEDAS, isoOf, COTIZACION } from '../data/monedas.js';
 import { TUNE } from './optimizer.js';
 
 export const TAXI_BAJO = 0.85, TAXI_ALTO = 1.35, POR_TAXI = 4;
@@ -71,9 +74,24 @@ export function rangoDe(base, cur, piso) {
 const POR_PAIS = {};
 for (const id of Object.keys(TAXI_CIUDAD)) { const c = ciudad(id); if (c && !TAXI_CIUDAD[id].tipico) (POR_PAIS[c.country] = POR_PAIS[c.country] || []).push(TAXI_CIUDAD[id]); }
 const mediana = xs => { const s = [...xs].sort((a, b) => a - b), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+// Las tarifas de las ciudades leídas del país de una ciudad sin tarifa propia ([] si su país no usa esa referencia)
+const delPais = c => (PAISES_CON_MEDIANA.includes(c.country) ? POR_PAIS[c.country] || [] : []);
 
-// Precio estimado de un tramo en taxi. straight: km en línea recta (los del armado). Devuelve null si no hay taxi o no hay tarifa leída.
-// { base, lo, hi: por vehículo · veh: taxis que hacen falta · total: base × veh · cur · ref: 'ciudad' | 'pais' | 'mediana' · desde, fuente, norma }
+// Referencia general de Europa: para un mismo viaje, lo que costaría con cada tarifa oficial leída (ciudades y países), pasado a euros con la
+// cotización de referencia de la app. La base es el valor del medio; el rango, del 10 % más barato al 10 % más caro. Con menos de 10 tarifas no se calcula.
+export const GENERAL_BAJO = 0.1, GENERAL_ALTO = 0.9, GENERAL_MIN = 10;
+const TODAS = [...Object.values(TAXI_CIUDAD), ...Object.values(TAXI_PAIS)].filter(t => COTIZACION.tasas[t.cur] > 0);
+const cuantil = (s, q) => { const i = (s.length - 1) * q, a = Math.floor(i), b = Math.ceil(i); return s[a] + (s[b] - s[a]) * (i - a); };
+function generalDe(km, minViaje) {
+  if (TODAS.length < GENERAL_MIN) return null;
+  const s = TODAS.map(t => baseDe(t, km, minViaje) / COTIZACION.tasas[t.cur]).sort((a, b) => a - b);
+  const lo = Math.max(abajo(cuantil(s, GENERAL_BAJO), 1), 1);
+  return { base: cuantil(s, 0.5), lo, hi: Math.max(arriba(cuantil(s, GENERAL_ALTO), 1), lo), n: s.length };
+}
+
+// Precio estimado de un tramo en taxi. straight: km en línea recta (los del armado). Devuelve null si no hay taxi (o no hay ninguna tarifa cargada).
+// { base, lo, hi: por vehículo · veh: taxis que hacen falta · total: base × veh · cur · ref: 'ciudad' | 'pais' | 'mediana' | 'general' ·
+//   n: con cuántas tarifas se calculó la referencia · desde, fuente, norma }
 export function precioTaxi(cityId, straight, personas) {
   const c = ciudad(cityId);
   if (!c || !hayTaxi(cityId) || !(straight > 0)) return null;
@@ -84,21 +102,27 @@ export function precioTaxi(cityId, straight, personas) {
     const r = t.tipico ? (x => ({ lo: desdeDe(x.lo, pisoDe(t), paso), hi: arriba(x.hi, paso) }))(tipicoDe(t, km)) : rangoDe(base, t.cur, pisoDe(t));
     return { base, lo: r.lo, hi: r.hi, cur: t.cur, veh, total: base * veh, ref: TAXI_CIUDAD[cityId] ? 'ciudad' : 'pais', desde: t.desde, fuente: t.fuente, norma: t.norma };
   }
-  const ts = PAISES_CON_MEDIANA.includes(c.country) ? POR_PAIS[c.country] || [] : [];
-  if (ts.length < 2) return null;
-  const base = mediana(ts.map(x => baseDe(x, km, minViaje))), cur = isoOf(c.cur), r = rangoDe(base, cur, 0);
-  return { base, lo: r.lo, hi: r.hi, cur, veh, total: base * veh, ref: 'mediana', n: ts.length, desde: null, fuente: null, norma: null };
+  const ts = delPais(c);
+  if (ts.length) {
+    const base = mediana(ts.map(x => baseDe(x, km, minViaje))), cur = isoOf(c.cur), r = rangoDe(base, cur, 0);
+    return { base, lo: r.lo, hi: r.hi, cur, veh, total: base * veh, ref: 'mediana', n: ts.length, desde: null, fuente: null, norma: null };
+  }
+  const g = generalDe(km, minViaje);
+  return g && { base: g.base, lo: g.lo, hi: g.hi, cur: 'EUR', veh, total: g.base * veh, ref: 'general', n: g.n, desde: null, fuente: null, norma: null };
 }
 
 // De dónde sale el precio de una ciudad: 'ciudad' (su tarifa oficial), 'pais' (la tarifa oficial nacional), 'mediana' (no tiene tarifa leída: es la
-// mediana de las ciudades leídas de su país) o null (no hay precio). Lo usa la pantalla para no llamar «tarifa oficial» a una mediana.
+// referencia de las ciudades leídas de su país), 'general' (de su país no se leyó ninguna: es la referencia general de Europa) o null (no hay precio:
+// no hay taxi). Lo usa la pantalla para no llamar «tarifa oficial» a una referencia.
 export function origenPrecio(cityId) {
   const c = ciudad(cityId);
   if (!c || !hayTaxi(cityId)) return null;
   if (TAXI_CIUDAD[cityId]) return 'ciudad';
   if (TAXI_PAIS[c.country]) return 'pais';
-  return PAISES_CON_MEDIANA.includes(c.country) && (POR_PAIS[c.country] || []).length >= 2 ? 'mediana' : null;
+  return delPais(c).length ? 'mediana' : TODAS.length >= GENERAL_MIN ? 'general' : null;
 }
+// Con cuántas ciudades leídas se arma la referencia del país de una ciudad sin tarifa propia (0 si no usa esa referencia)
+export const ciudadesDeReferencia = cityId => { const c = ciudad(cityId); return c && origenPrecio(cityId) === 'mediana' ? delPais(c).length : 0; };
 
 // «€ 8 a 13», «HUF 2.800 a 4.600», «£ 18 a 26 (2 taxis)»: el rango de todos los vehículos, escrito como el resto de la app (símbolo adelante)
 const miles = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');

@@ -2,9 +2,11 @@
 // TARIFAS OFICIALES DE TAXI (v58.56 · Caminatas 5A)
 //
 // Regla: acá entra SOLO lo que se leyó en la fuente oficial (ordenanza, boletín oficial o página del organismo que fija la tarifa), con su
-// dirección y la fecha en que se leyó. Lo que no se pudo leer queda afuera, y en esa ciudad el taxi se muestra sin precio (solo el tiempo).
+// dirección y la fecha en que se leyó. Lo que no se pudo leer queda afuera, y esa ciudad muestra una referencia calculada con estas tarifas
+// (la de su país o, si de su país no hay ninguna, la general de Europa: src/lib/taxi.js), nunca un número que no salga de acá.
 // En el límite de esa regla: Berlín se leyó en el portal oficial de la ciudad, que cita al gremio de taxis como origen del dato (lo dice su nota).
-// Grecia se leyó en una base legal privada que reproduce la decisión ministerial: NO se usa (TAXI_EN_ESPERA, al final) hasta que Franco decida.
+// Grecia se leyó en una base legal privada que reproduce la decisión ministerial: NO se usa (TAXI_EN_ESPERA, al final) hasta que Franco decida;
+// mientras tanto Grecia muestra la referencia general.
 // Es siempre la tarifa de día laborable, tomando el taxi en la calle o en la parada: sin suplementos (pedido por app o por teléfono,
 // aeropuerto, equipaje, noche, festivos). La pantalla lo avisa.
 // Vigencia: se carga la tarifa que rige hoy; si la misma fuente ya publicó la que empieza a regir dentro de las próximas semanas, se carga esa
@@ -146,11 +148,14 @@ export const TAXI_PAIS = {
     fuente: 'https://legislation.mt/eli/sl/499.59/eng/pdf', visto: VISTO, nota: 'Rige cuando no corresponde una tarifa fija.' },
 };
 
-// Países donde cada ciudad fija su tarifa y hay al menos dos ciudades leídas: una ciudad sin tarifa propia usa la mediana de los precios de las ciudades
-// leídas de su país, para esa misma distancia (decisión de Claude, avisada a Franco el 26/12/2026). Los demás países quedan sin precio.
-export const PAISES_CON_MEDIANA = ['España', 'Italia', 'Alemania', 'Austria', 'Bélgica', 'Reino Unido', 'Polonia'];
+// Países donde cada ciudad fija su tarifa y hay ciudades leídas: una ciudad sin tarifa propia usa la mediana de los precios de las ciudades leídas
+// de su país, para esa misma distancia (decisión de Claude, avisada a Franco el 26/12/2026).
+// Francia, Suiza, Chequia y Hungría tienen una sola ciudad leída (Lyon, Ginebra, Praga, Budapest) y usan esa. Se sumaron cuando Franco pidió que
+// ningún país quede sin un estimado (26/12/2026: «Un promedio con los datos que ya tenes»). Los países que no están acá ni en TAXI_PAIS usan la
+// referencia general de Europa.
+export const PAISES_CON_MEDIANA = ['España', 'Italia', 'Alemania', 'Austria', 'Bélgica', 'Reino Unido', 'Polonia', 'Francia', 'Suiza', 'Chequia', 'Hungría'];
 
-// Leídas, pero NO en la fuente oficial: no se usan (esas ciudades quedan sin precio) hasta que Franco decida si la fuente le alcanza.
+// Leídas, pero NO en la fuente oficial: no se usan (esas ciudades muestran la referencia general) hasta que Franco decida si la fuente le alcanza.
 // Para activar una, se pasa a TAXI_PAIS o TAXI_CIUDAD y se corre tests/unit/taxi.test.mjs.
 export const TAXI_EN_ESPERA = {
   'Grecia': { ini: 1.80, km: 0.90, min: 4.00, cur: 'EUR', desde: '2026-09-18', norma: 'Decisión ministerial 147620/2026 (ΦΕΚ Β\' 5674/18-09-2026), tarifa n.º 1',
