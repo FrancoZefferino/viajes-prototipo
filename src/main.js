@@ -3366,7 +3366,7 @@ async function buildWizard(chosen) {
   const totalDays = Math.max(1, chosen.size), budgetMs = thinkMs(totalDays);
   let doneMs = 0;
   const planAll = async slack => {
-    const assign = [], notes = [], freeK = [], spare = {}, fuera = [], args = []; let score = 0, dist = 0;
+    const assign = [], notes = [], freeK = [], spare = {}, fuera = [], args = [], reparto = []; let score = 0, dist = 0;
     for (const l of S.trip.legs) {
       applyCity(l.city);
       const ks = J.filter(j => j.legId === l.id && chosen.has(j.k)).map(j => j.k), c = getCity(l.city);
@@ -3385,7 +3385,10 @@ async function buildWizard(chosen) {
         excursions: excursions.filter(id => inCity(id, l.city)), must: must.filter(id => inCity(id, l.city)), favs: S.favs.filter(id => inCity(id, l.city)),
         dayBudget: perPersonCap(l.city), freeBias: freeOn, freeOnly: freeOn, exterior: outsideOn,
         tickets: S.tickets.filter(t => inCity(t.placeId, l.city)).map(t => ({ ...t, pp: t.price > 0 ? convert(t.price, ticketCur(t, BY_ID[t.placeId]), isoOfSym(c.cur)) / (t.qty || 1) : t.price === 0 && t.pv === 2 ? 0 : null })), center: { lat: c.center[1], lng: c.center[0] }, slack,
-        noFree: ks.map((k, i) => J[k].shared ? i : -1).filter(i => i >= 0), shouldStop: () => !!(THINK && THINK.stop), maxMs: legMs };
+        noFree: ks.map((k, i) => J[k].shared ? i : -1).filter(i => i >= 0), shouldStop: () => !!(THINK && THINK.stop), maxMs: legMs,
+        // v58.59 · Caminatas 6A: para ordenar los días por cansancio el armado necesita saber cuánto se camina en cada uno con las preferencias de
+        // esta ciudad (lo mismo que mira el «A pie» del día) y qué día del viaje es cada uno (los días 3, 6 y 9 del viaje son los que menos se caminan)
+        profile: (({ fitness, priority, move }) => ({ fitness, priority, move }))(profileFor(S, l.city)), nums: ks.map(k => J[k].num) };
       args.push(JSON.parse(JSON.stringify({ city: l.city, ...opts })));   // v58.49: lo que recibe el armado en esta ciudad, para revisar en pruebas (las funciones no viajan)
       const gen = autoPlanSteps(opts);
       let res;
@@ -3398,6 +3401,9 @@ async function buildWizard(chosen) {
       doneMs += legMs;
       res.assign.forEach(a => { if (ks[a.day] != null) assign.push({ ...a, day: ks[a.day] }); });
       (res.free || []).forEach(i => { if (ks[i] != null) freeK.push(ks[i]); });
+      // v58.59 · Caminatas 6A: en esta ciudad sobraban días y las visitas se repartieron en más días de los necesarios. `ks`: los días que
+      // quedaron más livianos a propósito (los comunes; los que tienen entrada, visitas mantenidas u horario propio el reparto no los toca)
+      if (res.reparto && res.reparto.usados > res.reparto.necesarios) reparto.push({ necesarios: res.reparto.necesarios, usados: res.reparto.usados, ks: (res.reparto.dias || []).map(i => ks[i]).filter(k => k != null) });
       notes.push(...res.notes); score += res.score; dist += res.km;
       for (const [c, l] of Object.entries(res.spare || {})) spare[c] = [...(spare[c] || []), ...l];
     }
@@ -3418,13 +3424,13 @@ async function buildWizard(chosen) {
         for (const a of drop) assign.splice(assign.indexOf(a), 1);
       }
     }
-    return { assign, notes, score, km: dist, free: freeK.sort((a, b) => a - b), spare, fuera, args };
+    return { assign, notes, score, km: dist, free: freeK.sort((a, b) => a - b), spare, fuera, args, reparto };
   };
   const plan = await planAll(!strictOn);
   thinkProgress(1);
   await new Promise(r => setTimeout(r, Math.max(150, 1400 - (Date.now() - (THINK ? THINK.t0 : 0)))));   // que no parpadee si salió muy rápido
   hideThinking();
-  const ctx = { chosen, fillDays, afterOf, kept, J, pace, must: new Set(must), spare: plan.spare || {}, capOf, slack: !strictOn, over: [], free: plan.free || [], limits: Object.fromEntries([...chosen].map(k => [k, untilUser(k)])), starts: Object.fromEntries([...chosen].map(k => [k, startUser(k)])) };
+  const ctx = { chosen, fillDays, afterOf, kept, J, pace, must: new Set(must), spare: plan.spare || {}, capOf, slack: !strictOn, over: [], free: plan.free || [], reparto: plan.reparto || [], limits: Object.fromEntries([...chosen].map(k => [k, untilUser(k)])), starts: Object.fromEntries([...chosen].map(k => [k, startUser(k)])) };
   // ¿algún día pasó su máximo? (solo puede pasar con los límites estrictos apagados): se avisa al terminar, sin preguntar
   if (!strictOn) {
     for (const k of [...chosen].sort((a, b) => a - b)) {
@@ -3435,11 +3441,11 @@ async function buildWizard(chosen) {
       for (const [c, n] of Object.entries(cnt)) if (capOf[k] && capOf[k][c] != null && n > capOf[k][c]) ctx.over.push({ k, c, n, max: capOf[k][c] });
     }
   }
-  WZ_LAST = { km: plan.km, score: plan.score, over: ctx.over, strict: strictOn, free: ctx.free, fuera: plan.fuera, args: plan.args,
+  WZ_LAST = { km: plan.km, score: plan.score, over: ctx.over, strict: strictOn, free: ctx.free, reparto: ctx.reparto, fuera: plan.fuera, args: plan.args,
     after: Object.fromEntries([...chosen].map(k => [k, afterOf(k)])), limits: ctx.limits, starts: ctx.starts };   // fuera: paseos no pedidos que no entraron a la búsqueda (v58.21) · args, after, limits y starts: lo que recibió el armado y los horarios que quedan (v58.49)
   applyWizard(plan, ctx);
 }
-function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pace, must = new Set(), spare = {}, capOf = {}, slack = true, over = [], free = [], limits = {}, starts = {} }) {
+function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pace, must = new Set(), spare = {}, capOf = {}, slack = true, over = [], free = [], reparto = [], limits = {}, starts = {} }) {
   notes = [...notes];
   // «Hasta las…» y «Desde las…» (antes de las 09:30) quedan guardados con el viaje (por tramo y día): siguen valiendo al recargar, recalcular, editar el día o pedir sugerencias
   if (!S.starts) S.starts = {};
@@ -3491,24 +3497,31 @@ function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pa
     }
     return parts.join(', ').replace(/, ([^,]*)$/, ' y $1');
   };
-  const freeTxt = free.length ? ` Con tus preferencias alcanzan ${ks.length - free.length} día${ks.length - free.length === 1 ? '' : 's'}: ${free.length === 1 ? 'el' : 'los'} ${lst(free)} ${free.length === 1 ? 'queda libre' : 'quedan libres'}.` : '';
+  // v58.59 · Caminatas 6A: si sobraban días y las visitas se repartieron en más días de los necesarios, se dice (alcanzaban N; van en M, más livianos)
+  // (se cuentan días del viaje, no jornadas: el día que comparten dos ciudades son dos jornadas y un solo día)
+  const usados = new Set(ks.filter(k => !free.includes(k)).map(k => (J[k] ? J[k].num : k))).size, deMas = reparto.reduce((s, x) => s + (x.usados - x.necesarios), 0), bastan = usados - deMas;
+  const libresTxt = free.length ? `${free.length === 1 ? 'el' : 'los'} ${lst(free)} ${free.length === 1 ? 'queda libre' : 'quedan libres'}` : '';
+  const freeTxt = !free.length && !deMas ? '' : ` Con tus preferencias alcanzan ${bastan} día${bastan === 1 ? '' : 's'}: `
+    + (deMas ? `repartí las visitas en ${free.length ? '' : 'los '}${usados} para que los días queden más livianos${free.length ? ' y ' : ''}` : '') + libresTxt + '.';
   // v58.15: lo simple («Itinerario listo: N visitas en D días») sigue siendo el cartel negro corto; si hay avisos (qué quedó afuera, días libres,
   // límites) salen en una ventana con ✕ y «Entendido», que no se cierra sola: cada uno la lee a su ritmo. Las preguntas de después van al cerrarla.
   const head = `${n} visita${n === 1 ? '' : 's'} en ${what}.${kept.some(a => a.day < OUT_DAY) ? ' Se mantuvieron las visitas existentes.' : ''}`;
   const avisos = [...new Set(notes), ...(freeTxt ? [freeTxt.trim()] : []), ...(overTxt ? [overTxt.trim()] : [])];
-  afterWizard({ head, avisos, chosen, pace, walkOpts: { days: chosen, made: fresh, must, spare, capOf, slack, pace, afterOf: k => afterOf(k) || null } });
+  // los días que el reparto dejó más livianos a propósito: al terminar no se pregunta si se les quiere sumar algo (el día igual lo ofrece al abrirlo)
+  const livianos = new Set(reparto.flatMap(x => x.ks));
+  afterWizard({ head, avisos, chosen, pace, livianos, walkOpts: { days: chosen, made: fresh, must, spare, capOf, slack, pace, afterOf: k => afterOf(k) || null } });
 }
 
 // Lo que sigue al terminar el armado, en orden: «Itinerario listo» (si hay avisos) → los días que superan la preferencia de caminata (walkAsk)
 // → ¿reprogramar para un día ya planificado? → ¿algún día quedó cortito? Lo de reprogramar se calcula después de la ventana de caminata, porque
 // el ajuste puede haber pasado un paseo de día.   chosen: los días que se armaron (Set) · walkOpts: lo que recibe walkAsk (lo mismo que repairDays)
-function afterWizard({ head, avisos, chosen, pace, walkOpts }) {
+function afterWizard({ head, avisos, chosen, pace, walkOpts, livianos = new Set() }) {
   // v58.15: lo simple («Itinerario listo: N visitas en D días») sigue siendo el cartel negro corto; si hay avisos (qué quedó afuera, días libres,
   // límites) salen en una ventana con ✕ y «Entendido», que no se cierra sola: cada uno la lee a su ritmo. Las preguntas de después van al cerrarla.
   const msg = `Itinerario listo: ${head}`;
   let dicho = avisos.length > 0;   // ¿ya se le dijo «Itinerario listo»? (en la ventana de avisos o en la de caminata; si no, va en el cartel)
   let fuera = [];                  // los paseos que el ajuste de caminata sacó o cambió: lo que sigue no los vuelve a ofrecer
-  const early = () => askEarlyAfter(chosen, pace, fuera);   // al final: ¿algún día quedó cortito?
+  const early = () => askEarlyAfter([...chosen].filter(k => !livianos.has(k)), pace, fuera);   // al final: ¿algún día quedó cortito? (v58.59: no los que el reparto dejó livianos a propósito)
   const followUps = () => {
     // ¿algo de lo nuevo queda al lado de un día que armaste vos? se propone pasarlo
     const mv = keptDayMoves(chosen);

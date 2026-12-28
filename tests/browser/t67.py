@@ -5,6 +5,7 @@
 # el «no antes de las…» de cada día y lo que quedaba guardado con el viaje (assets/wz_parity.json). Acá se manejan los mismos casos
 # por la pantalla nueva y se compara dato por dato. El tiempo de cálculo no se compara (depende de la máquina): se mira lo que entra, no el itinerario.
 import sys, json; sys.path.insert(0, '/tmp/h8')
+from datetime import date
 from h import *
 from wz_casos import CASOS, resumen
 from playwright.sync_api import sync_playwright
@@ -62,6 +63,27 @@ def manejar(pg, ops):
 def parte(r, claves): return [{k: a.get(k) for k in claves} for a in r['args']]
 
 
+# v58.59 · Caminatas 6A (reparto del cansancio): el armado recibe DOS datos más que con el asistente de la v58.48, y ninguno otro:
+#   nums     qué día DEL VIAJE es cada día que se arma (los días 3, 6 y 9 del viaje son los que menos se caminan, contados sobre el viaje entero)
+#   profile  las preferencias de caminata y movilidad de esa ciudad, para medir cada día con el mismo número «A pie» que muestra la app
+# No existían cuando se grabó wz_parity.json, así que no se comparan con lo grabado: se comprueban contra lo que tienen que valer (el número de
+# día sale de las fechas del viaje; las preferencias, de lo guardado con el viaje) y recién después se apartan, para que «nada más cambió» siga
+# comparando todo lo demás dato por dato, igual que antes. Un tercer dato nuevo, o uno de estos dos mal armado, hace fallar la prueba.
+INICIO = date.fromisoformat('2027-01-19')   # el primer día del viaje en los 14 casos (wz_casos.py)
+
+
+def datos_del_reparto(n, r, estado):
+    for a in r['args']:
+        ciudad = a.get('city')
+        esperado = [(date.fromisoformat(f) - INICIO).days + 1 for f in a.get('dates') or []]
+        chk(len(esperado) > 0 and a.get('nums') == esperado, f'{n}: el armado recibe qué día del viaje es cada día de {ciudad} (v58.59, reparto del cansancio)', [a.get('nums'), esperado])
+        pref = (estado.get('cityPrefs') or {}).get(ciudad) or estado.get('prefs') or {}
+        esperado = {k: pref[k] for k in ('fitness', 'priority', 'move') if pref.get(k) is not None}
+        recibido = {k: v for k, v in (a.get('profile') or {}).items() if v is not None}
+        chk('fitness' in esperado and 'priority' in esperado and recibido == esperado, f'{n}: el armado recibe las preferencias de caminata de {ciudad} (v58.59, para medir el «A pie» de cada día)', [recibido, esperado])
+        a.pop('nums', None); a.pop('profile', None)
+
+
 with sync_playwright() as p:
     b = browser(p)
     for c in CASOS:
@@ -76,9 +98,10 @@ with sync_playwright() as p:
             manejar(pg, c['ops'])
             pg.wait_for_timeout(420)   # «Generar itinerario» no responde en los primeros 0,4 s de la pantalla (doble toque)
             pg.click('#wgo'); pg.wait_for_function("!document.getElementById('thinking') && App._wz", timeout=120000); pg.wait_for_timeout(700)
-            ahora = resumen(pg.evaluate("App._wz"), S(pg))
+            estado = S(pg); ahora = resumen(pg.evaluate("App._wz"), estado)
         except Exception as e:
             FAIL(f'{n}: no se pudo armar con el asistente nuevo: ' + str(e).strip().splitlines()[0][:220]); pg.context.close(); continue
+        datos_del_reparto(n, ahora, estado)   # v58.59: los dos datos nuevos se comprueban aparte y se apartan (ver arriba)
         for que, claves in (('qué ciudades y qué días se arman', ('city', 'days', 'dates', 'start', 'center', 'hotel', 'noFree')),
                             ('máximos por día, ritmo y si los límites son flexibles', ('perDay', 'pace', 'slack')),
                             ('desde y hasta cuándo se arma cada día, y qué visitas se conservan', ('slots',)),
