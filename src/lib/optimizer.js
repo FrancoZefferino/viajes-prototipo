@@ -21,6 +21,8 @@
 // - "Solo por fuera": visita corta, sin entrada y sin importar el horario.
 // - Pausa entre lugares (v58.52): la elige el viajero después de un lugar y corre lo que sigue. No es espera ni traslado,
 //   y no entra en el cálculo del orden: poner una pausa no reordena el día.
+// - Pueblos (v58.60): en un pueblo (lib/pueblos.js), el día que tiene su paseo principal arranca por el paseo y lo de afuera va después,
+//   salvo que eso traiga un problema de horario o alargue el día más de 45 minutos (ver orderDay). En las demás ciudades no cambia nada.
 // Tiempos de transporte ESTIMADOS hasta conectar la API de Île-de-France Mobilités.
 // =====================================================================
 import { BY_ID, cityTransport } from '../data/index.js';
@@ -34,6 +36,7 @@ import { jour, dIdx, hotelOf, cutOf } from './trip.js';
 import { windowOf } from './transfers.js';
 import { pauseMin } from './pausas.js';
 import { getCity } from '../data/cities.js';
+import { paseoDePueblo, CERCA_PUEBLO_KM } from './pueblos.js';
 
 export { walkLimits };
 export const WALK_SPEED = 4.5; // km/h
@@ -111,12 +114,15 @@ export function makeCtx(S, d, extra = {}) {
   for (const id of Object.keys(fixed)) delete after[id];
   // traslado entre ciudades (lib/transfers.js): el día de llegada se arma desde 2 h después; el de salida hay que terminarlo 3 h antes
   const w = windowOf(d);
+  // v58.60: ¿a esta jornada le sigue, el mismo día, la de otra ciudad? Esa empieza cuando termina esta (ver evalDay, lib/dayfit.js): lo usa
+  // orderDay para que en un pueblo el día no termine más tarde por arrancar por el paseo (correría todo lo de la segunda ciudad)
+  const sig = j ? jour(d + 1) : null;
   // «Hasta las…» que eligió el usuario para esta jornada (se guarda con clave estable tramo:día)
   const lm = j && S.limits ? S.limits[j.legId + ':' + j.off] : null;
   // «Desde las…» elegido para esta jornada, cuando es antes de las 09:30 (lo más tarde se marca por visita con «no antes de las…»)
   const sf = j && S.starts ? S.starts[j.legId + ':' + j.off] : null;
   return { fixed, outside, after, pause, tour, limitMax: Number.isInteger(lm) ? lm : null, dayFrom: Number.isInteger(sf) ? sf : null, wd: dt.getDay(), month: dt.getMonth() + 1, hotel: hotelOf(d), city: j && j.city, profile: profileFor(S, j && j.city), prefs: S.legPrefs || {},
-    startMin: Math.max(extra.startMin || 0, w.from || 0), endMax: w.out ? w.until : null, trf: w, cut: cutOf(d) };
+    startMin: Math.max(extra.startMin || 0, w.from || 0), endMax: w.out ? w.until : null, trf: w, cut: cutOf(d), sigue: !!(sig && sig.date === j.date) };
 }
 
 function baseLeg(a, b) {
@@ -546,6 +552,51 @@ export function pegadosCount(order, pg) {
 }
 export const pegadosPenalty = (order, pg) => pegadosCount(order, pg) * PEGADO_PEN;
 
+// v58.60 · PUEBLOS (definido con Franco el 28/12/2026: «primero se recorre el pueblo»; la lista está en lib/pueblos.js). En un pueblo, el día que
+// tiene su paseo principal ARRANCA POR EL PASEO: antes de su primer tramo solo puede haber lugares del paseo (a 150 m o menos de su recorrido);
+// lo que queda fuera del pueblo (la subida, la mina, el mirador de arriba) va después. Si el paseo, en ninguno de sus dos sentidos, puede
+// arrancar así, alcanza con que su bloque (el paseo con sus paradas) vaya primero.
+// No es a cualquier costo. Se compara con el mejor orden libre (el de siempre) y queda el mejor orden que arranca por el paseo SIN EMPEORAR
+// NADA del horario: a ninguna hora fija (una entrada) se llega más tarde, ninguna visita termina más minutos después del cierre de su lugar, el
+// día no pasa más de la hora máxima elegida ni de la del traslado (ni de la hora de terminar de un día cortado), y no termina más de
+// PUEBLO_MAX_MIN minutos después (un paseo que recién se puede hacer a la tarde no corre todo el día). Se mira lugar por lugar y en minutos,
+// no la cantidad de problemas: cambiar «un museo cierra 10 minutos antes» por «llegás 30 minutos tarde a tu entrada» no vale (revisión
+// independiente del 28/12/2026). Si ningún orden que arranca por el paseo cumple, queda el orden libre.
+// El orden libre es SIEMPRE el de la búsqueda de siempre, sin cambiarle nada (segunda ronda de la revisión): es la vara con la que se compara.
+// El día que se cambia de ciudad (ctx.sigue: a esta jornada le sigue, el mismo día, la de otra ciudad, que empieza cuando termina esta) el
+// margen de PUEBLO_MAX_MIN es 0: el pueblo no termina más tarde que con el orden libre, para no correr lo de la segunda ciudad.
+// No vale en el Modo Viaje cuando se recalcula desde donde estás (ctx.startPos): ahí manda llegar bien a lo que falta. ctx.sinPueblo apaga la
+// regla (lo usan las pruebas para comparar con el orden libre; la pantalla no lo pasa). En una ciudad que no es un pueblo, o si el día no tiene
+// el paseo (la persona lo sacó), nada de esto corre y el orden es exactamente el de antes.
+const PUEBLO_MAX_MIN = 45;
+const MIN_EPS = 1e-6;   // minutos: solo para no confundir un redondeo con llegar más tarde
+// Lo que el día simulado `s` tiene fuera de horario, en minutos: por lugar, cuánto se llega tarde a su hora fija y cuánto termina la visita
+// después del cierre; y cuánto pasa el día de «Hasta las…», de la hora del traslado y de la hora de terminar de un día cortado.
+function fueraDeHora(s) {
+  const tarde = new Map(), cierre = new Map();
+  for (const x of s.steps) {
+    const k = x.it.parent || x.id;
+    if (x.late) tarde.set(k, Math.max(tarde.get(k) || 0, x.arrive - x.fixed));
+    if (x.lateClose) cierre.set(k, Math.max(cierre.get(k) || 0, x.end - x.close));
+  }
+  return { tarde, cierre, limite: s.overLimit || 0, traslado: s.overTransfer || 0, corte: s.cut ? Math.max(0, s.end - s.cut.e) : 0 };
+}
+// ¿El día `a` empeora algo del horario respecto de `B` = fueraDeHora(b), o termina más de `margen` minutos después que `b`?
+function empeoraElDia(a, b, B, margen) {
+  if (a.end > b.end + margen + MIN_EPS) return true;
+  const A = fueraDeHora(a);
+  if (A.limite > B.limite + MIN_EPS || A.traslado > B.traslado + MIN_EPS || A.corte > B.corte + MIN_EPS) return true;
+  for (const [k, v] of A.tarde) if (v > (B.tarde.get(k) || 0) + MIN_EPS) return true;
+  for (const [k, v] of A.cierre) if (v > (B.cierre.get(k) || 0) + MIN_EPS) return true;
+  return false;
+}
+// ¿Esta variante del bloque del paseo (uno de sus dos sentidos) arranca por el paseo? Lo que va antes de su primer tramo tiene que ser del paseo.
+function arrancaPorElPaseo(v, P) {
+  const W = BY_ID[P], linea = W.traza || W.path, k = v.findIndex(id => rootOf_(id) === P);
+  for (let i = 0; i < k; i++) if (projectOnPath(linea, BY_ID[v[i]]).dist > CERCA_PUEBLO_KM) return false;
+  return k >= 0;
+}
+
 export function orderDay(ids, ctx) {
   const blocks = makeBlocks(ids, ctx);
   if (!blocks.length) return [];
@@ -553,45 +604,80 @@ export function orderDay(ids, ctx) {
   const pg = pegadosOf(ids, blocks);
   const ctxB = { ...ctx, sinEst: true };   // v58.58: al buscar el orden no se anotan las estaciones (no cambian el armado; se anotan después, con el orden elegido)
   const cost = o => simulate(o, ctxB, cache).cost + pegadosPenalty(o, pg);
+  // v58.60 · PUEBLOS: iP = el bloque del paseo principal del pueblo (-1 si esta ciudad no es un pueblo o el día no lo tiene: entonces no cambia nada).
+  // Los órdenes que arrancan por ese bloque se guardan por nivel (2 = arranca por el paseo; 1 = el bloque va primero), para elegir al final.
+  const P = ctx.sinPueblo || ctx.startPos ? null : paseoDePueblo(ctx.city), iP = P && BY_ID[P] ? blocks.findIndex(b => b.some(id => rootOf_(id) === P)) : -1;
   const withAlt = blocks.map((b, i) => (b.alt ? i : -1)).filter(i => i >= 0);
   if (blocks.length === 1 && !withAlt.length) return blocks[0].slice();
+  const nivelDe = iP < 0 ? null : new Map([blocks[iP], blocks[iP].alt].filter(Boolean).map(v => [v, arrancaPorElPaseo(v, P) ? 2 : 1]));
+  const primero = { 1: [], 2: [] };   // { o: el orden, c: su costo }
+  // El orden libre o uno que arranca por el paseo (ver arriba cuándo queda cada uno): el de menor costo de los que arrancan por el paseo y no
+  // empeoran nada; si no hay, el de menor costo de los que llevan su bloque primero y no empeoran nada; si tampoco, el libre.
+  const elegir = libre => {
+    const b = simulate(libre, ctxB, cache), B = fueraDeHora(b), margen = ctx.sigue ? 0 : PUEBLO_MAX_MIN;
+    for (const nv of [2, 1]) {
+      for (const { o } of primero[nv].sort((x, y) => x.c - y.c)) if (!empeoraElDia(simulate(o, ctxB, cache), b, B, margen)) return o;
+    }
+    return libre;
+  };
   if (blocks.length <= 7) {
     let fact = 1; for (let i = 2; i <= blocks.length; i++) fact *= i;
     let m = 0; while (m < withAlt.length && fact * 2 ** (m + 1) <= MAX_SIMS) m++;
     let best = null, bc = Infinity;
     for (let mask = 0; mask < 2 ** m; mask++) {
       const bl = blocks.map((b, i) => { const k = withAlt.indexOf(i); return k >= 0 && k < m && (mask >> k) & 1 ? b.alt : b; });
-      permute(bl.length, perm => { const o = perm.flatMap(i => bl[i]); const c = cost(o); if (c < bc) { bc = c; best = o; } });
+      const nv = iP < 0 ? 0 : nivelDe.get(bl[iP]);
+      permute(bl.length, perm => {
+        const o = perm.flatMap(i => bl[i]); const c = cost(o); if (c < bc) { bc = c; best = o; }
+        if (nv && perm[0] === iP) primero[nv].push({ o, c });
+      });
     }
-    return best;
-  }
-  // muchos bloques: vecino más cercano (eligiendo el sentido de cada caminata) + mejoras
-  const left = blocks.slice(), ord = [];
-  let pos = ctx.startPos || ctx.hotel || entryOf(left[0]);
-  while (left.length) {
-    let bi = 0, bv = null, bd = Infinity;
-    left.forEach((b, i) => [b, b.alt].filter(Boolean).forEach(v => { const d = distKm(pos, entryOf(v)); if (d < bd) { bd = d; bi = i; bv = v; } }));
-    left.splice(bi, 1); ord.push(bv); pos = exitOf(bv);
-  }
-  let best = ord, bc = cost(ord.flat()), improved = true, guard = 0;
-  while (improved && guard++ < 30) {
-    improved = false;
-    for (let i = 0; i < best.length; i++) for (let j = 0; j < best.length; j++) {   // mover un bloque a otra posición
-      if (i === j) continue;
-      const cand = best.slice(); const [b] = cand.splice(i, 1); cand.splice(j, 0, b);
-      const c = cost(cand.flat());
-      if (c < bc - 0.01) { best = cand; bc = c; improved = true; }
+    if (iP < 0) return best;
+    // El otro sentido del paseo del pueblo, si la búsqueda de arriba no llegó a probarlo (con 7 bloques solo se prueban los dos sentidos del
+    // primer paseo de la lista: MAX_SIMS). Solo los órdenes que arrancan por él, y no compiten por ser el orden libre.
+    if (blocks[iP].alt && withAlt.indexOf(iP) >= m) {
+      const alt = blocks[iP].alt, nv = nivelDe.get(alt), otros = blocks.map((_, i) => i).filter(i => i !== iP);
+      for (let mask = 0; mask < 2 ** m; mask++) {
+        const bl = blocks.map((b, i) => { const k = withAlt.indexOf(i); return k >= 0 && k < m && (mask >> k) & 1 ? b.alt : b; });
+        permute(otros.length, perm => { const o = [...alt, ...perm.flatMap(i => bl[otros[i]])]; primero[nv].push({ o, c: cost(o) }); });
+      }
     }
-    for (let i = 0; i < best.length; i++) {                                          // cambiar el sentido de una caminata
-      const o = blocks.find(b => b === best[i] || b.alt === best[i]);
-      const other = o && (best[i] === o ? o.alt : o);
-      if (!other) continue;
-      const cand = best.slice(); cand[i] = other;
-      const c = cost(cand.flat());
-      if (c < bc - 0.01) { best = cand; bc = c; improved = true; }
-    }
+    return elegir(best);
   }
-  return best.flat();
+  // muchos bloques: vecino más cercano (eligiendo el sentido de cada caminata) + mejoras.
+  // `fijo` (v58.60): una variante de un bloque que va primera y no se mueve; sin `fijo` es la búsqueda de siempre.
+  const buscar = fijo => {
+    const left = blocks.filter(b => !fijo || (b !== fijo && b.alt !== fijo)), ord = fijo ? [fijo] : [], i0 = fijo ? 1 : 0;
+    let pos = fijo ? exitOf(fijo) : (ctx.startPos || ctx.hotel || entryOf(left[0]));
+    while (left.length) {
+      let bi = 0, bv = null, bd = Infinity;
+      left.forEach((b, i) => [b, b.alt].filter(Boolean).forEach(v => { const d = distKm(pos, entryOf(v)); if (d < bd) { bd = d; bi = i; bv = v; } }));
+      left.splice(bi, 1); ord.push(bv); pos = exitOf(bv);
+    }
+    let best = ord, bc = cost(ord.flat()), improved = true, guard = 0;
+    while (improved && guard++ < 30) {
+      improved = false;
+      for (let i = i0; i < best.length; i++) for (let j = i0; j < best.length; j++) {   // mover un bloque a otra posición
+        if (i === j) continue;
+        const cand = best.slice(); const [b] = cand.splice(i, 1); cand.splice(j, 0, b);
+        const c = cost(cand.flat());
+        if (c < bc - 0.01) { best = cand; bc = c; improved = true; }
+      }
+      for (let i = i0; i < best.length; i++) {                                          // cambiar el sentido de una caminata
+        const o = blocks.find(b => b === best[i] || b.alt === best[i]);
+        const other = o && (best[i] === o ? o.alt : o);
+        if (!other) continue;
+        const cand = best.slice(); cand[i] = other;
+        const c = cost(cand.flat());
+        if (c < bc - 0.01) { best = cand; bc = c; improved = true; }
+      }
+    }
+    return { o: best.flat(), c: bc };
+  };
+  const libre = buscar(null).o;
+  if (iP < 0) return libre;
+  for (const [v, nv] of nivelDe) primero[nv].push(buscar(v));
+  return elegir(libre);
 }
 
 // Largo aproximado (km, en línea recta) del recorrido de un día. Es rápido: lo usa el armado automático
@@ -638,7 +724,7 @@ const placeSig = id => {
 };
 export function planDay(ids, ctx) {
   const key = ids.join(',') + '|' + ids.map(placeSig).join(';') + '|' + JSON.stringify(ctx.fixed) + '|' + JSON.stringify(ctx.outside) + '|' + JSON.stringify(ctx.after || {}) + '|T' + Object.keys(ctx.tour || {}).sort().join(',') + '|' + (ctx.hotel ? ctx.hotel.lat + ',' + ctx.hotel.lng : '') + (ctx.startPos ? '@' + ctx.startPos.lat.toFixed(4) + ',' + ctx.startPos.lng.toFixed(4) : '') +
-    '|' + ctx.profile.fitness + ctx.profile.priority + moveMode(ctx.profile) + '|' + ctx.wd + ctx.month + '|' + (ctx.startMin || 0) + '|F' + (ctx.dayFrom == null ? '' : ctx.dayFrom) + '|' + (ctx.endMax == null ? '' : ctx.endMax) + '|L' + (ctx.limitMax == null ? '' : ctx.limitMax) + '|' + JSON.stringify(ctx.cut || null) + '|' + (ctx.city || '') + '|' + getVersion();
+    '|' + ctx.profile.fitness + ctx.profile.priority + moveMode(ctx.profile) + '|' + ctx.wd + ctx.month + '|' + (ctx.startMin || 0) + '|F' + (ctx.dayFrom == null ? '' : ctx.dayFrom) + '|' + (ctx.endMax == null ? '' : ctx.endMax) + '|L' + (ctx.limitMax == null ? '' : ctx.limitMax) + '|' + JSON.stringify(ctx.cut || null) + '|' + (ctx.city || '') + (ctx.sinPueblo ? '|sinP' : '') + (ctx.sigue ? '|sig' : '') + '|' + getVersion();
   if (memo.has(key)) return memo.get(key);
   // Lo que el usuario elige a mano para un tramo («Ir a pie» / «Usar transporte público») cambia ese tramo, no el orden del día:
   // si entrara en el cálculo, el plan se reordenaba para esquivar justo el tramo que acababa de elegir (v58.1).

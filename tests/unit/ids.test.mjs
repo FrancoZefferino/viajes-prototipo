@@ -67,6 +67,13 @@ const sinMotivo = corregidas.filter(([, , h]) => String(h.motivo || '').trim().l
 t(sinMotivo.length === 0, `las ${corregidas.length} correcciones de datos de ciudades anteriores declaradas por las etapas tienen su motivo`, sinMotivo);
 t(corregidas.every(([, c]) => base[c] && base[c].corregida), 'cada corrección declarada quedó aplicada en la base de comparación', corregidas.map(x => x[1]));
 
+// (c3) v58.60: un lugar publicado solo se saca a propósito, declarado en su etapa con el motivo y el OK de Franco (los viajes guardados apuntan a los ids)
+const quitados = etapas.flatMap(e => Object.entries(e.quitados || {}).map(([c, q]) => [e.etapa, c, q]));
+t(quitados.length >= 1 && quitados.every(([, c, q]) => base[c] && base[c].quitada === q.motivo), `los lugares quitados a propósito (${quitados.length} ciudad) quedaron aplicados en la base de comparación`, quitados.map(x => x[1]));
+t(quitados.every(([, , q]) => String(q.motivo || '').trim().length >= 15 && /OK de Franco/.test(q.motivo) && /\d{1,2}\/\d{1,2}\/\d{4}/.test(q.motivo)), 'cada lugar quitado tiene su motivo, con el OK de Franco y la fecha', quitados.map(([e, c, q]) => `${c} (etapa ${e}): ${q.motivo}`));
+t(quitados.every(([, , q]) => q.ids.length && q.ids.every(id => !BY_ID[id])), 'un lugar declarado quitado no está más en la app', quitados.flatMap(([, , q]) => q.ids.filter(id => BY_ID[id])));
+t(JSON.stringify(quitados.map(([e, c, q]) => [e, c, ...q.ids])) === JSON.stringify([[23, 'hallstatt', 'wd-Q27952749']]), 'lo único que se sacó hasta hoy: la mina de sal repetida de Hallstatt (etapa 23)', quitados.map(([e, c, q]) => [e, c, ...q.ids]));
+
 // (d) lo escrito a mano y lo importado se puede guardar como datos puros (JSON) y volver a leer igual: así se puede bajar como archivo
 // (desde la v58.39 ninguna ciudad tiene caminatas escritas a mano (la última tanda: Londres, Praga y Viena); sus paseos son generados y los controla paseos-datos.test.mjs)
 const MANO = { paris: [P_PARIS, []], roma: [P_ROMA, []], londres: [P_LONDRES, []], madrid: [MADRID.PLACES, []], barcelona: [BARCELONA.PLACES, []], venecia: [VENECIA.PLACES, []], berlin: [BERLIN.PLACES, []], praga: [PRAGA.PLACES, []], viena: [VIENA.PLACES, []], lisboa: [LISBOA.PLACES, []], munich: [MUNICH.PLACES, []] };

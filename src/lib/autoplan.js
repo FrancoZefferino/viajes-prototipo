@@ -29,6 +29,9 @@
 //     media jornada (con un 10 % de tolerancia); los últimos quedan libres. No se reparte 1 lugar por día.
 //  8. Además de los kilómetros, el objetivo castiga los recorridos de dos días que pasan por la misma zona
 //     (kilómetros de un día que quedan a menos de 250 m del recorrido de otro).
+//  9. PUEBLOS (v58.60, definido con Franco el 28/12/2026; la lista y la regla están en lib/pueblos.js y scripts/pueblos/): en un pueblo, su
+//     paseo principal entra siempre, aunque no se hayan pedido paseos, y queda fijo en el primer día en el que entra (como una entrada con
+//     fecha): los lugares del pueblo se juntan solos en ese día, porque comparten camino con el paseo. En las demás ciudades no cambia nada.
 // =====================================================================
 import { ITEMS, BY_ID } from '../data/index.js';
 import { distKm, pathLenKm, projectOnPath, islandOf, hm } from './utils.js';
@@ -106,6 +109,11 @@ const mean = pts => ({ lat: pts.reduce((s, p) => s + p.lat, 0) / pts.length, lng
 //   calcula el «A pie» de cada día para ordenar los días por cansancio; sin el dato se usa el nivel inicial. No cambia qué lugares se eligen.
 // nums (opcional, v58.59): qué día DEL VIAJE es cada día a armar (1, 2, 3…), para contar los valles (3, 6, 9) sobre el viaje entero cuando
 //   hay varias ciudades. Sin el dato, los días a armar se cuentan desde 1.
+// paseoFijo (opcional, v58.60 · Pueblos): el paseo principal de un pueblo (su id; lo pasa la pantalla con lib/pueblos.js). Entra siempre, aunque
+//   perDay.paseo sea 0, y queda fijo en el primer día a armar en el que entra: que no sea de excursión, que no tenga ya la jornada ocupada (por
+//   entradas, lugares tuyos o porque arranca tarde) y que tenga rato para hacerlo. Ese día no se mueve al ordenar por cansancio ni queda libre.
+//   No entra si la persona lo excluyó o ya lo tiene en otro día (exclude); si no hay ningún día con lugar, no se fuerza y se avisa (notes).
+//   Sin paseoFijo, o si no es un paseo de esta ciudad, no cambia nada.
 // Devuelve además free: los días que quedaron libres porque con menos alcanza para todo lo que te gusta.
 // Y reparto (v58.59): { necesarios, usados }, cuántos días hacían falta con jornadas llenas y en cuántos se repartió; null si no sobraban días.
 export function autoPlan(opts) {
@@ -116,7 +124,7 @@ export function autoPlan(opts) {
 }
 // La misma búsqueda, pero "por pasos": cada tanto devuelve { t, tried } (t: de 0 a 1, cuánto del tiempo se usó) para que la
 // pantalla pueda mostrar el avance y respirar mientras se piensa. El resultado final es lo que devuelve al terminar.
-export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'normal', tickets = [], hotel = null, must = [], favs = [], dayBudget = null, freeBias = false, freeOnly = false, exterior = false, varW = VAR_W, center: CENTER = { lat: 48.8606, lng: 2.3376 }, dates = null, exclude = [], slots = null, slack = false, noFree = [], shouldStop = null, maxMs = MAX_MS, profile = null, nums = null }) {
+export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'normal', tickets = [], hotel = null, must = [], favs = [], dayBudget = null, freeBias = false, freeOnly = false, exterior = false, varW = VAR_W, center: CENTER = { lat: 48.8606, lng: 2.3376 }, dates = null, exclude = [], slots = null, slack = false, noFree = [], shouldStop = null, maxMs = MAX_MS, profile = null, nums = null, paseoFijo = null }) {
   const out = [], notes = [];
   const EX = new Set(exclude);
   const DAY0 = 570;   // 9:30, cuando arranca un día normal
@@ -201,7 +209,11 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
 
   // 3) días en la ciudad
   let R = [...Array(days).keys()].filter(d => !excDays.has(d) && !blockedDay(d));
-  if (!R.length) return { assign: out, dropped: 0, notes, free: [], spare: {} };
+  // v58.60 · PUEBLOS: el paseo principal del pueblo, si hay que ponerlo (no lo hay si no es un paseo de la app, la persona lo excluyó, ya está en un
+  // día que no se arma o ya quedó fijo por una entrada)
+  const WP = paseoFijo && BY_ID[paseoFijo] && BY_ID[paseoFijo].cat === 'paseo' && !BY_ID[paseoFijo].custom && !EX.has(paseoFijo) && pinned[paseoFijo] == null ? BY_ID[paseoFijo] : null;
+  const paseoNoEntro = () => `El paseo «${WP.name}» no entró: ningún día tiene tiempo libre para hacerlo. Podés sumarlo a mano.`;
+  if (!R.length) return { assign: out, dropped: 0, notes: WP ? [...notes, paseoNoEntro()] : notes, free: [], spare: {} };
   const R0 = R.slice();   // todos los días de la ciudad (algunos pueden terminar libres)
   const budget = dayBudgetOf(pace);
   // un día que arranca más tarde tiene menos tiempo: el día "termina" más o menos a la misma hora
@@ -211,6 +223,23 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   const used0 = d => budget - budget * Math.max(0, Math.min(END, untilOf(d)) - Math.max(START_MIN, slot(d).from)) / (END - DAY0);
   // lo que ya está ocupado al empezar el día: lo de antes de «desde las…» (menos lo tuyo que se queda, que cuenta dentro de ese rato) o, si arranca temprano, el tiempo de más
   const pre = (d, kt) => { const u = used0(d); return u < 0 ? u : Math.max(0, u - kt); };
+
+  // v58.60 · PUEBLOS: el paseo principal del pueblo queda fijo en el primer día en el que entra, igual que una entrada con fecha (desde acá lo
+  // trata todo lo que ya trata a las entradas: no se mueve de día, su día no queda libre ni cambia de lugar al ordenar por cansancio, y los
+  // lugares que comparten camino con él tienden a ir ese mismo día). `ocupado`: lo que ese día ya tiene tomado antes de armar, como lo cuenta reset().
+  if (WP) {
+    const W = WP;
+    const ocupado = d => {
+      let fijo = 0, kt = 0;
+      for (const [id, x] of Object.entries(pinned)) if (x === d && BY_ID[id].cat !== 'excursion') fijo += tOf(BY_ID[id]);
+      for (const id of slot(d).keep) if (BY_ID[id] && pinned[id] == null) kt += tOf(BY_ID[id]);
+      for (const x of extraPins) if (x.day === d) fijo += tOf(BY_ID[x.id]);
+      return fijo + kt + pre(d, kt);
+    };
+    const dia = R.find(d => !closedOn(W, d) && ocupado(d) + tOf(W) <= budget);
+    if (dia != null) pinned[paseoFijo] = dia;
+    else notes.push(paseoNoEntro());
+  }
 
   // imprescindibles: entran sí o sí (aunque pasen el máximo por día), salvo que estén cerrados todos los días del viaje
   const mustSet = new Set();
