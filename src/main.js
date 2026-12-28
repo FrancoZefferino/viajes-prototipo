@@ -3391,9 +3391,10 @@ async function buildWizard(chosen) {
       // pero los compararía con cada lugar en cada reparto y tardaría más en llegar al mismo itinerario: ver paseosFueraDelArmado en lib/traza.js)
       // v58.60 · Pueblos: en un pueblo su paseo principal entra siempre (aunque no se hayan pedido paseos): no queda fuera de la búsqueda y se le
       // pasa al armado, que lo deja fijo en el primer día en el que entra (lib/autoplan.js, paseoFijo). En las demás ciudades `fijo` es null y nada cambia.
-      // Un pueblo que aparece dos veces en el viaje (ida y vuelta): el paseo va la primera vez; la segunda no se repite.
-      const delPueblo0 = paseoDePueblo(l.city), fijo = delPueblo0 && !assign.some(a => a.id === delPueblo0) ? delPueblo0 : null;
-      const sinPedir = paseosFueraDelArmado(pd, cityItems(l.city)).filter(id => id !== fijo);
+      // Un pueblo que aparece dos veces en el viaje (ida y vuelta): el paseo va la primera vez; la segunda no se repite (queda fuera de la
+      // búsqueda también con «Paseos a pie» prendido, que si no lo volvería a elegir).
+      const delPueblo0 = paseoDePueblo(l.city), repetido = !!delPueblo0 && assign.some(a => a.id === delPueblo0), fijo = delPueblo0 && !repetido ? delPueblo0 : null;
+      const sinPedir = [...new Set([...paseosFueraDelArmado(pd, cityItems(l.city)).filter(id => id !== fijo), ...(repetido ? [delPueblo0] : [])])];
       fuera.push(...sinPedir);
       const opts = { start: J[ks[0]].date, dates: ks.map(k => J[k].date), exclude: sinPedir.length ? [...new Set([...exclude, ...sinPedir])] : exclude, slots, days: ks.length, perDay: pd, pace, hotel: l.hotel || null,
         excursions: excursions.filter(id => inCity(id, l.city)), must: must.filter(id => inCity(id, l.city)), favs: S.favs.filter(id => inCity(id, l.city)),

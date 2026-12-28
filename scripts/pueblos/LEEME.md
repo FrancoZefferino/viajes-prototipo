@@ -89,6 +89,16 @@ regla.mjs + el catálogo    ┘                         │
   Si ningún orden que arranca por el paseo cumple, queda el orden libre.
 - La primera versión contaba problemas sin mirar cuáles: cambiaba «un museo cierra 10 minutos antes» por «llegás tarde a tu entrada». Lo
   encontró la revisión independiente del 28/12/2026 (en 99 de 856 días con una hora fija). No volver a comparar por cantidad.
+- **El orden libre es siempre el de la búsqueda de siempre, sin cambiarle nada**: es la vara. Con 7 bloques el motor solo llega a probar los
+  dos sentidos del primer paseo de la lista (`MAX_SIMS`); si ese no es el del pueblo, el otro sentido del paseo del pueblo se prueba aparte,
+  solo en los órdenes que arrancan por él, y no compite por ser el orden libre. (Segunda ronda de la revisión: al poner primero el paseo del
+  pueblo en esa lista, el orden libre salía de otra búsqueda y en un pueblo con dos paseos el día podía quedar peor que antes.)
+- **El día que se cambia de ciudad** (`ctx.sigue`, lo marca `makeCtx`: a esta jornada le sigue, el mismo día, la de otra ciudad) el margen de 45
+  minutos es 0: la jornada de la segunda ciudad empieza cuando termina la del pueblo (`evalDay`, `src/lib/dayfit.js`) y cada minuto de más
+  correría sus entradas y sus cierres. `sigue` va en la clave de la memoria de `planDay`.
+- Lo que la regla **no** mira (entra en el margen de 45 minutos, medido por la revisión sobre 1.607 días que cambian): en 260 hay 1 o 2 tramos
+  más en transporte, en 169 se camina algo más (mediana 0,3 km) y en 22 el día termina más tarde después de las 22 h. Tampoco mira el horario
+  de comida de un restaurante: hoy ningún pueblo tiene restaurantes cargados; **si se cargan, sumar el horario de comida a `empeoraElDia`**.
 - Consecuencia conocida: con una entrada a media mañana, el paseo puede no ir primero. Los lugares pegados al paseo van en su mismo bloque
   (antes o después de él), y si ese bloque entero no entra antes de la entrada, queda el orden libre aunque el paseo solo sí entrara.
 - No corre en el Modo Viaje cuando se recalcula desde donde estás (`ctx.startPos`), ni si el día no tiene el paseo (la persona lo sacó).
@@ -113,7 +123,9 @@ regla.mjs + el catálogo    ┘                         │
   lugar queda con el título «Lugar»; al restaurar una copia de seguridad esa entrada se descarta (`src/lib/backup.js`); y una caminata propia
   que lo usaba de punta se descarta al importar (`src/lib/share.js`). Redirigir el id viejo al que quedó es migrar datos guardados: necesita
   el OK de Franco. **La próxima vez que haya que sacar un id publicado, decidir primero si se redirige.**
-- **Un pueblo que aparece dos veces en el viaje** (ida y vuelta): el paseo va la primera vez; la segunda no se repite (`src/main.js`).
+- **Un pueblo que aparece dos veces en el viaje** (ida y vuelta): el paseo va la primera vez; la segunda no se repite, tampoco con «Paseos a
+  pie» prendido (queda fuera de la búsqueda de ese tramo: `repetido`, en `planAll` de `src/main.js`). Los demás lugares sí pueden repetirse
+  entre las dos estadías: ya pasaba antes de la v58.60 (lo armado en un tramo no se excluye del siguiente) y no se tocó.
 - **Ningún día del pueblo se puede armar** (todos con excursión o sin horario): el paseo no entra y el armado lo avisa.
 - **Ajuste por caminata**: si el paseo del pueblo es lo que hace pasar el día de lo que la persona quiere caminar, la ventana dice «es el
   paseo del pueblo. Si querés caminar menos, lo podés sacar a mano» (motivo `pueblo` en `src/lib/exceso.js`), no «es imprescindible para vos».
@@ -127,9 +139,10 @@ regla.mjs + el catálogo    ┘                         │
   día, qué dato de habitantes se toma (`mejorDato`) y el motivo del ajuste por caminata.
 - El orden del día se prueba con una medida propia de la prueba (`medirDia`, `empeora`: minutos por lugar, con los horarios de cada paso), no
   con la cuenta del motor: el Día 1 de los 29 pueblos con una hora fija en cada lugar a cinco horas distintas (más de 400 días), con «Hasta
-  las…» y con día de traslado. **Si se toca `orderDay`, esa parte tiene que seguir dando cero casos.**
+  las…» y con día de traslado; un pueblo con dos paseos y días de 7 bloques; el día que se cambia de ciudad (`ctx.sigue`); y un día cortado
+  (probado quitando la condición a propósito: la prueba falla). **Si se toca `orderDay`, esa parte tiene que seguir dando cero casos.**
 - `tests/browser/t78.py`: lo que ve el viajero (el aviso, el itinerario, el día en pantalla, sacarlo a mano, excluirlo, una ciudad que no es
-  un pueblo, un viaje con una ciudad y un pueblo, un pueblo cuyos días no se arman, un pueblo que aparece dos veces).
+  un pueblo, un viaje con una ciudad y un pueblo, un pueblo cuyos días no se arman, un pueblo que aparece dos veces, con «Paseos a pie» apagado y prendido).
 - `tests/unit/ids.test.mjs`: el id quitado de Hallstatt.
 - El armado trabaja contra el reloj: se comprueba la regla sobre lo que devuelve, nunca un itinerario exacto.
 

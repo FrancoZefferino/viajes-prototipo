@@ -204,6 +204,17 @@ with sync_playwright() as p:
         chk(len(ps) == 1, 'J: el paseo del pueblo queda una sola vez en el viaje', ps)
         chk(not errs, 'J: sin errores de página', errs[:3])
         pg.context.close()
+        # con «Paseos a pie» prendido tampoco se repite (la segunda vez queda fuera de la búsqueda)
+        pg, errs = mk(b, 390); todos.append(errs)
+        setup(pg, 'hallstatt', '2027-03-09', '2027-03-11', extra=viaje); wz_abrir(pg, 2, ms=5000); wz_todos(pg); wz_seguir(pg)
+        pg.check('#w_paseos'); pg.wait_for_timeout(150)
+        generar(pg)
+        a = [x for x in (pg.evaluate("App._wz && App._wz.args") or []) if x['city'] == 'hallstatt']
+        chk(len(a) == 2 and W not in a[0]['exclude'] and W in a[1]['exclude'], 'J: con «Paseos a pie» prendido, la segunda vez el paseo del pueblo queda excluido de la búsqueda', [W in x['exclude'] for x in a])
+        ps = [x for x in paseos(pg) if x[0] == W]
+        chk(len(ps) == 1, 'J: con «Paseos a pie» prendido, el paseo del pueblo queda una sola vez en el viaje', ps)
+        chk(not errs, 'J: con «Paseos a pie» prendido, sin errores de página', errs[:3])
+        pg.context.close()
 
     chk(not any(todos), 'sin errores de página', [e for errs in todos for e in errs][:3])
     print('PAGEERR total:', sum(len(e) for e in todos))

@@ -19,7 +19,7 @@ const AJ = await import('../../scripts/pueblos/ajustes.mjs');
 const P = await import('../../src/lib/pueblos.js').catch(e => ({ falta: e.message }));
 const { PUEBLOS } = await import('../../src/data/pueblos.js').catch(() => ({ PUEBLOS: {} }));
 const { autoPlan, dayBudgetOf } = await import('../../src/lib/autoplan.js');
-const { orderDay, planDay, simulate } = await import('../../src/lib/optimizer.js');
+const { orderDay, planDay, simulate, makeBlocks, makeCtx } = await import('../../src/lib/optimizer.js');
 const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const leer = f => readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
 
@@ -187,7 +187,7 @@ const medirDia = s => {
     if (x.fixed != null && x.arrive > x.fixed) tarde[k] = Math.max(tarde[k] || 0, x.arrive - x.fixed);
     if (!x.outside && x.end > x.close) cierre[k] = Math.max(cierre[k] || 0, x.end - x.close);
   }
-  return { tarde, cierre, limite: s.overLimit || 0, traslado: s.overTransfer || 0, fin: s.end };
+  return { tarde, cierre, limite: s.overLimit || 0, traslado: s.overTransfer || 0, corte: s.cut ? Math.max(0, s.end - s.cut.e) : 0, fin: s.end };
 };
 const problemas = s => { const m = medirDia(s); return Object.keys(m.tarde).length + Object.keys(m.cierre).length + (m.limite > 0 ? 1 : 0) + (m.traslado > 0 ? 1 : 0); };
 // ¿En qué empeora el día `a` respecto del `b`? Lista vacía = en nada: ningún lugar llega más tarde a su hora fija ni pasa más su cierre, el día
@@ -198,6 +198,7 @@ const empeora = (a, b) => {
   for (const [k, v] of Object.entries(A.cierre)) if (v > (B.cierre[k] || 0) + 0.01) out.push(`«${n(k)}» termina ${Math.round(v)} min después de su cierre (con el orden libre, ${Math.round(B.cierre[k] || 0)})`);
   if (A.limite > B.limite + 0.01) out.push(`pasa «Hasta las…» por ${Math.round(A.limite)} min (con el orden libre, ${Math.round(B.limite)})`);
   if (A.traslado > B.traslado + 0.01) out.push(`pasa la hora del traslado por ${Math.round(A.traslado)} min (con el orden libre, ${Math.round(B.traslado)})`);
+  if (A.corte > B.corte + 0.01) out.push(`pasa la hora de terminar del día cortado por ${Math.round(A.corte)} min (con el orden libre, ${Math.round(B.corte)})`);
   if (A.fin > B.fin + 45 + 0.01) out.push(`termina ${Math.round(A.fin - B.fin)} min después`);
   return out;
 };
@@ -308,6 +309,90 @@ const empeora = (a, b) => {
   t(malTras.length === 0, 'en un día de traslado (salida a las 12, 14, 16 y 18 h) en los 29 pueblos, arrancar por el paseo no empeora nada', [malTras.length, ...malTras.slice(0, 6)]);
 }
 {
+  // Segunda ronda de la revisión independiente (28/12/2026): dos huecos que quedaban.
+  // (a) Un pueblo con DOS paseos y un día de 7 bloques. Con 7 bloques el motor solo llega a probar los dos sentidos de un paseo (MAX_SIMS). El
+  //     orden libre tiene que salir de la búsqueda de siempre (los dos sentidos del primer paseo de la lista, sea o no el del pueblo): si no, la
+  //     regla se compara con otra vara y el día puede quedar peor que antes, a veces sin siquiera arrancar por el paseo.
+  let sem = 21; const rnd = () => { sem = (sem * 1103515245 + 12345) & 0x7fffffff; return sem / 0x7fffffff; }, R = n => Math.floor(rnd() * n);
+  const mal = [], noArranca = []; let dias = 0, cambia = 0;
+  for (const city of ['asis', 'santorini', 'standrews', 'stmoritz']) for (const modo of ['libre', 'fija', 'limite', 'traslado']) {
+    D.setCityData(city);
+    const W = PUEBLOS[city], todos = D.cityItems(city), otro = todos.find(x => x.cat === 'paseo' && x.id !== W), pl = todos.filter(x => ['monumento', 'museo', 'parque'].includes(x.cat));
+    if (!otro) continue;
+    for (let n = 0, g = 0; n < 30 && g < 800; g++) {
+      const l = [], q = 5 + R(5); while (l.length < Math.min(q, pl.length)) { const id = pl[R(pl.length)].id; if (!l.includes(id)) l.push(id); }
+      const ids = [otro.id, W, ...l];   // el otro paseo va antes en la lista
+      const ctx = ctxDe(city, fecha(R(7)), modo === 'fija' ? { fixed: { [l[R(l.length)]]: 600 + R(14) * 30 } } : modo === 'limite' ? { limitMax: (14 + R(5)) * 60 } : modo === 'traslado' ? { endMax: (14 + R(5)) * 60 } : {});
+      const bloques = makeBlocks(ids, ctx);
+      if (bloques.length !== 7) continue;
+      n++; dias++;
+      const oa = orderDay(ids, ctx), ob = orderDay(ids, { ...ctx, sinPueblo: true });
+      if (igual(oa, ob)) continue;
+      cambia++;
+      const e = empeora(simulate(oa, ctx), simulate(ob, ctx));
+      if (e.length) mal.push([city, modo, e[0]]);
+      const bl = bloques.find(b => b.some(id => raiz(id) === W));
+      if (![bl, bl.alt].filter(Boolean).some(v => igual(oa.slice(0, v.length), v))) noArranca.push([city, modo, D.BY_ID[oa[0]].name]);
+    }
+  }
+  t(dias >= 100 && cambia >= 20, `(control) ${dias} días de 7 bloques con dos paseos; en ${cambia} la regla cambia el orden`, [dias, cambia]);
+  t(mal.length === 0, 'pueblo con dos paseos, día de 7 bloques: arrancar por el paseo del pueblo no empeora nada respecto del orden libre de siempre', [mal.length, ...mal.slice(0, 6)]);
+  t(noArranca.length === 0, '…y si el orden no es el libre, arranca por el bloque del paseo del pueblo', [noArranca.length, ...noArranca.slice(0, 6)]);
+}
+{
+  // (b) El día que se cambia de ciudad sin traslado cargado, la jornada de la segunda ciudad empieza cuando termina la del pueblo. Ahí el pueblo
+  //     no puede terminar más tarde que con el orden libre (ctx.sigue): los 45 minutos de margen correrían lo que sigue (una entrada, un cierre).
+  const tarde = [], peor = [], conMargen = []; let difiere = null;
+  for (const city of LISTA) {
+    D.setCityData(city);
+    const ids = globalThis.__DIA1[city], W = PUEBLOS[city];
+    if (!ids || !ids.includes(W)) continue;
+    for (const extra of [{}, ...ids.filter(x => x !== W).flatMap(id => [11, 13, 15].map(h => ({ fixed: { [id]: h * 60 } })))]) {
+      const ctx = ctxDe(city, fecha(2), extra), cs = { ...ctx, sigue: true };
+      const libre = simulate(orderDay(ids, { ...ctx, sinPueblo: true }), ctx), o = orderDay(ids, cs), a = simulate(o, cs), comun = orderDay(ids, ctx);
+      if (a.end > libre.end + 0.01) tarde.push([city, Math.round(a.end - libre.end)]);
+      if (empeora(a, libre).length) peor.push([city, empeora(a, libre)[0]]);
+      if (simulate(comun, ctx).end > libre.end + 0.01) { conMargen.push(city); if (!difiere && !igual(comun, o)) difiere = { ids, ctx, cs }; }
+    }
+  }
+  t(conMargen.length >= 5, '(control) en un día común, arrancar por el paseo hace terminar el pueblo más tarde en varios casos (hasta 45 min)', conMargen.length);
+  t(tarde.length === 0 && peor.length === 0, 'el día que se cambia de ciudad (ctx.sigue), el pueblo no termina más tarde que con el orden libre', [tarde.length, ...tarde.slice(0, 5), ...peor.slice(0, 3)]);
+  if (difiere) {   // la memoria de planDay no mezcla un día común con uno que sigue en otra ciudad
+    const { ids, ctx, cs } = difiere, comun = planDay(ids, ctx), sigue = planDay(ids, cs);
+    t(igual(comun, orderDay(ids, ctx)) && igual(sigue, orderDay(ids, cs)) && !igual(comun, sigue), 'planDay guarda por separado el día común y el día que sigue en otra ciudad');
+  } else t(false, '(control) hay un día en el que la marca cambia el orden');
+  // makeCtx marca la jornada correcta: la del pueblo, cuando ese mismo día sigue otra ciudad
+  const { store } = await import('./fakeenv.mjs');
+  const st = await import('../../src/lib/state.js'), trip = await import('../../src/lib/trip.js');
+  store.clear(); for (const k of Object.keys(st.S)) delete st.S[k];
+  Object.assign(st.S, { ...st.freshState(), onboarded: true, trip: { city: 'melk', days: 0, start: '2027-03-10', legs: [
+    { id: 'L1', city: 'melk', start: '2027-03-10', end: '2027-03-11', hotel: null }, { id: 'L2', city: 'viena', start: '2027-03-11', end: '2027-03-12', hotel: null }] } });
+  trip.syncTrip();
+  const J = trip.journeys();
+  t(J.length === 4 && J[1].date === J[2].date && J[1].city === 'melk' && J[2].city === 'viena', '(control) Melk y Viena comparten el 11/3: cuatro jornadas', J.map(j => [j.city, j.date]));
+  t(igual(J.map((_, d) => !!makeCtx(st.S, d).sigue), [false, true, false, false]), 'makeCtx marca solo la jornada a la que le sigue otra ciudad el mismo día', J.map((_, d) => makeCtx(st.S, d).sigue));
+}
+{
+  // (c) Día cortado (una pausa larga y una hora de terminar): arrancar por el paseo no hace pasar más esa hora. La hora de terminar se pone justo
+  //     donde termina el orden libre, que es donde un corrimiento de pocos minutos se nota.
+  const mal = []; let casos = 0;
+  for (const city of LISTA) {
+    D.setCityData(city);
+    const ids = globalThis.__DIA1[city], W = PUEBLOS[city];
+    if (!ids || !ids.includes(W)) continue;
+    for (const [a, b] of [[12 * 60, 14 * 60], [13 * 60, 15 * 60 + 30]]) {
+      const lejos = ctxDe(city, fecha(2), { cut: { s: 9 * 60 + 30, a, b, e: 23 * 60 } });
+      const fin = Math.round(simulate(orderDay(ids, { ...lejos, sinPueblo: true }), lejos).end);
+      for (const e of [fin, fin + 10, fin + 20]) {
+        const ctx = ctxDe(city, fecha(2), { cut: { s: 9 * 60 + 30, a, b, e } });
+        const m = empeora(simulate(orderDay(ids, ctx), ctx), simulate(orderDay(ids, { ...ctx, sinPueblo: true }), ctx));
+        casos++; if (m.length) mal.push([city, e, m[0]]);
+      }
+    }
+  }
+  t(casos >= 150 && mal.length === 0, 'en un día cortado, arrancar por el paseo no hace pasar más la hora de terminar', [casos, mal.length, ...mal.slice(0, 5)]);
+}
+{
   // en una ciudad que no es un pueblo el orden del día no cambia, tenga o no un paseo
   const casos = [];
   for (const city of ['paris', 'roma', 'salzburgo', 'killarney', 'grindelwald']) {
@@ -323,10 +408,11 @@ const empeora = (a, b) => {
 {
   const main = leer('src/main.js');
   t(/import \{ paseoDePueblo \} from '\.\/lib\/pueblos\.js'/.test(main), 'main.js usa lib/pueblos.js');
-  t(/paseoFijo: /.test(main) && /sinPedir\s*=\s*paseosFueraDelArmado\(pd, cityItems\(l\.city\)\)\.filter\(id => id !== fijo\)/.test(main), 'el paseo del pueblo no queda fuera de la búsqueda y se le pasa al armado (paseoFijo)');
+  t(/paseoFijo: /.test(main) && /paseosFueraDelArmado\(pd, cityItems\(l\.city\)\)\.filter\(id => id !== fijo\)/.test(main), 'el paseo del pueblo no queda fuera de la búsqueda y se le pasa al armado (paseoFijo)');
   t(/id="wzpueblo"/.test(main) && /va siempre/.test(main), 'el paso 3 del asistente avisa que en un pueblo el paseo va siempre');
   t(/!WZ\.excl\.has\(w\)/.test(main) && /d\.on && d\.city === c/.test(main), 'el aviso no nombra un pueblo cuyo paseo está excluido o que no tiene ningún día para armar');
-  t(/fijo = delPueblo0 && !assign\.some\(a => a\.id === delPueblo0\) \? delPueblo0 : null/.test(main), 'un pueblo que aparece dos veces en el viaje recibe el paseo fijo solo la primera vez');
+  t(/repetido = !!delPueblo0 && assign\.some\(a => a\.id === delPueblo0\)/.test(main) && /fijo = delPueblo0 && !repetido \? delPueblo0 : null/.test(main) && /\.\.\.\(repetido \? \[delPueblo0\] : \[\]\)/.test(main),
+    'un pueblo que aparece dos veces en el viaje recibe el paseo fijo solo la primera vez, y la segunda queda fuera de la búsqueda (lo que hace se prueba en t78, sección J)');
 }
 
 // ---------------------------------------------------------------- 6. habitantes: qué dato de Wikidata se toma
