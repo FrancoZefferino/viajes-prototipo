@@ -3385,7 +3385,10 @@ async function buildWizard(chosen) {
         excursions: excursions.filter(id => inCity(id, l.city)), must: must.filter(id => inCity(id, l.city)), favs: S.favs.filter(id => inCity(id, l.city)),
         dayBudget: perPersonCap(l.city), freeBias: freeOn, freeOnly: freeOn, exterior: outsideOn,
         tickets: S.tickets.filter(t => inCity(t.placeId, l.city)).map(t => ({ ...t, pp: t.price > 0 ? convert(t.price, ticketCur(t, BY_ID[t.placeId]), isoOfSym(c.cur)) / (t.qty || 1) : t.price === 0 && t.pv === 2 ? 0 : null })), center: { lat: c.center[1], lng: c.center[0] }, slack,
-        noFree: ks.map((k, i) => J[k].shared ? i : -1).filter(i => i >= 0), shouldStop: () => !!(THINK && THINK.stop), maxMs: legMs };
+        noFree: ks.map((k, i) => J[k].shared ? i : -1).filter(i => i >= 0), shouldStop: () => !!(THINK && THINK.stop), maxMs: legMs,
+        // v58.59 · Caminatas 6A: para ordenar los días por cansancio el armado necesita saber cuánto se camina en cada uno con las preferencias de
+        // esta ciudad (lo mismo que mira el «A pie» del día) y qué día del viaje es cada uno (los días 3, 6 y 9 del viaje son los que menos se caminan)
+        profile: (({ fitness, priority, move }) => ({ fitness, priority, move }))(profileFor(S, l.city)), nums: ks.map(k => J[k].num) };
       args.push(JSON.parse(JSON.stringify({ city: l.city, ...opts })));   // v58.49: lo que recibe el armado en esta ciudad, para revisar en pruebas (las funciones no viajan)
       const gen = autoPlanSteps(opts);
       let res;

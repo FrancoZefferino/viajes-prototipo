@@ -21,20 +21,24 @@
 //  5. Se completan los días con tiempo libre y se hace una última mejora.
 //  6. Se repite todo con muchos puntos de partida distintos y se queda el mejor; después se sigue buscando sobre ese
 //     mejor (se mueven unos lugares y se vuelve a mejorar) mientras haya tiempo y sigan saliendo repartos mejores.
-//     Al final los días se ordenan por cansancio: el que más cosas tiene va primero y el más corto queda para el
-//     medio o el final (el primer día es el de más energía).
-//  7. DÍAS LIBRES: si todo lo que te gusta entra en menos días (una ciudad chica y muchos días), se arman solo los
-//     días necesarios, bien llenos y uno al lado del otro, y los últimos quedan libres. No se reparte 1 lugar por día.
+//     Al final los días se ordenan por cansancio (v58.59 · Caminatas 6A, reglas en lib/reparto.js): los días 3, 6 y 9 del viaje son
+//     los que menos se caminan y los demás van de más a menos caminados (el primer día es el de más energía). Ningún día pierde visitas:
+//     solo cambia el orden. Se mide con el «A pie» que muestra cada día.
+//  7. DÍAS LIBRES: si todo lo que te gusta entra en menos días (una ciudad chica y muchos días), no se arman todos. Desde la v58.59 se
+//     reparte sin exagerar: hasta un 40 % más de días que los necesarios con jornadas llenas (5 → 7), mientras ningún día baje de
+//     media jornada; los últimos quedan libres. No se reparte 1 lugar por día.
 //  8. Además de los kilómetros, el objetivo castiga los recorridos de dos días que pasan por la misma zona
 //     (kilómetros de un día que quedan a menos de 250 m del recorrido de otro).
 // =====================================================================
 import { ITEMS, BY_ID } from '../data/index.js';
 import { distKm, pathLenKm, projectOnPath, islandOf, hm } from './utils.js';
-import { dateAt, dayIndexOf, quickRoute, OUTSIDE_MIN } from './optimizer.js';
+import { dateAt, dayIndexOf, quickRoute, OUTSIDE_MIN, simulate, planDay } from './optimizer.js';
 import { canExterior } from './exterior.js';
 import { FREE_CATS, priceKind, priceValid, isPaidKind, isFreeKind, isFreePlace } from './price.js';
 import { getCity } from '../data/cities.js';
 import { START_MIN } from './wizhours.js';
+import { desgloseDia, totalDia } from './caminata.js';
+import { ordenDeDias, esValle, cargaDe, topeDeDias, pisoDeDia } from './reparto.js';
 
 const BUDGET = { tranquilo: 330, normal: 450, intenso: 570 }; // minutos de visitas + traslados por día
 export const dayBudgetOf = pace => BUDGET[pace] || BUDGET.normal;    // lo usa también la reparación de lo que no entra en su horario (lib/dayfit.js)
@@ -60,13 +64,13 @@ const TRIES = 400;       // máximo de repartos "desde cero" que se prueban (se 
 const START_SHARE = 0.4; // qué parte del tiempo se usa en probar arranques distintos (el resto, en mejorar el mejor)
 const STALE_TRIES = 40;  // si pasan tantos arranques seguidos sin mejorar, se pasa a mejorar el mejor
 const STALE_KICKS = 160; // si pasan tantas variantes del mejor seguidas sin mejorar, se deja de buscar
+const REPARTO_SHARE = 0.6; // v58.59: los armados de prueba del reparto en días de más se hacen solo dentro de esta parte del tiempo (si no alcanza, no se reparte)
 const SLICE_MS = 220;    // tiempo máximo de cada paso de búsqueda (entre paso y paso la pantalla puede respirar)
 const FILL = 0.92;       // un día "lleno" ocupa esta parte del tiempo disponible; con eso se decide si sobran días
 const CROSS_KM = 0.25;   // dos recorridos a menos de esto se consideran "pisados"
 const SAMPLE_KM = 0.15;  // cada cuántos km se toma un punto de un recorrido para medir el pisado
 const CROSS_W = 4.0;     // castigo (en km de recorrido) por cada km de un día que pisa el recorrido de otro
 const MIN_LEN = 0.3;     // un día de un solo lugar "mide" al menos esto para el pisado
-const FATIGUE = 0.25;    // cuánto más "pesa" el cansancio del último día respecto del primero (el día con más cosas va primero)
 const PLACE_KM = 4.0;    // al comparar repartos, cada lugar incluido "vale" tanto (en km de recorrido)
 const TOP_VAL = [120, 60, 36, 24, 12];  // y lo más importante de cada tipo vale mucho más: el nº 1 de su categoría suma 120 de más, el 2º 60, el 3º 36, el 4º 24 y el 5º 12 (después, nada).
 const TOP_PARK = 0.5;   //   Los parques, la mitad: casi nunca son lo que se viene a ver. Así, con máximos por día altos y días variados,
@@ -97,7 +101,12 @@ const mean = pts => ({ lat: pts.reduce((s, p) => s + p.lat, 0) / pts.length, lng
 // varW (opcional, v58.2): cuánto pesa que cada día mezcle monumentos, museos y parques (0 = sin variedad).
 // noFree (opcional): días (0, 1, 2…) que no pueden quedar libres (por ejemplo el día en que se cambia de ciudad).
 // shouldStop (opcional): función que devuelve true para cortar la búsqueda y quedarse con lo mejor encontrado hasta ahora.
+// profile (opcional, v58.59): las preferencias de caminata y movilidad del viajero en esta ciudad ({ fitness, priority, move }). Con ellas se
+//   calcula el «A pie» de cada día para ordenar los días por cansancio; sin el dato se usa el nivel inicial. No cambia qué lugares se eligen.
+// nums (opcional, v58.59): qué día DEL VIAJE es cada día a armar (1, 2, 3…), para contar los valles (3, 6, 9) sobre el viaje entero cuando
+//   hay varias ciudades. Sin el dato, los días a armar se cuentan desde 1.
 // Devuelve además free: los días que quedaron libres porque con menos alcanza para todo lo que te gusta.
+// Y reparto (v58.59): { necesarios, usados }, cuántos días hacían falta con jornadas llenas y en cuántos se repartió; null si no sobraban días.
 export function autoPlan(opts) {
   const g = autoPlanSteps(opts);
   let r = g.next();
@@ -106,7 +115,7 @@ export function autoPlan(opts) {
 }
 // La misma búsqueda, pero "por pasos": cada tanto devuelve { t, tried } (t: de 0 a 1, cuánto del tiempo se usó) para que la
 // pantalla pueda mostrar el avance y respirar mientras se piensa. El resultado final es lo que devuelve al terminar.
-export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'normal', tickets = [], hotel = null, must = [], favs = [], dayBudget = null, freeBias = false, freeOnly = false, exterior = false, varW = VAR_W, center: CENTER = { lat: 48.8606, lng: 2.3376 }, dates = null, exclude = [], slots = null, slack = false, noFree = [], shouldStop = null, maxMs = MAX_MS }) {
+export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'normal', tickets = [], hotel = null, must = [], favs = [], dayBudget = null, freeBias = false, freeOnly = false, exterior = false, varW = VAR_W, center: CENTER = { lat: 48.8606, lng: 2.3376 }, dates = null, exclude = [], slots = null, slack = false, noFree = [], shouldStop = null, maxMs = MAX_MS, profile = null, nums = null }) {
   const out = [], notes = [];
   const EX = new Set(exclude);
   const DAY0 = 570;   // 9:30, cuando arranca un día normal
@@ -421,9 +430,23 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
     return picked;
   };
 
-  // CANSANCIO: los días valen igual para el reparto, pero no para quien camina. El primer día es el de más energía
-  // (va el que más cosas tiene) y el cansancio se acumula: el día más corto queda en el medio o al final.
+  // CANSANCIO (v58.59 · Caminatas 6A, definido con Franco el 27/12/2026; las reglas están en lib/reparto.js): los días valen igual para el
+  // reparto, pero no para quien camina. Ningún día pierde visitas: se cambia el ORDEN de los días. Los días 3, 6 y 9 del viaje son los que
+  // menos se caminan y los demás van de más a menos caminados (el primer día es el de más energía).
   // Solo se mueven los días "comunes": no los que tienen entradas con fecha, lugares tuyos o arrancan más tarde.
+  // «Cuánto se camina» es el «A pie» que muestra la pantalla para ese día (lib/caminata.js sobre simulate(): traslados a pie, paseos, 200 m
+  // por visita y la caminata hasta las estaciones), con el nivel de caminata y la movilidad del viajero. Es una estimación, como en pantalla.
+  const CITY = (ITEMS.find(it => it && it.city) || {}).city || null;
+  const numOf = d => (nums && Number.isInteger(nums[d]) ? nums[d] : d + 1);
+  const aPieDe = (ids, d) => {
+    if (!ids.length) return 0;
+    const outside = {};
+    for (const id of ids) if (isExt(BY_ID[id])) outside[id] = true;
+    // el mismo contexto con el que la pantalla simula un día común recién armado (makeCtx, lib/optimizer.js)
+    const ctx = { fixed: {}, outside, after: {}, pause: {}, tour: {}, limitMax: null, dayFrom: slot(d).from < DAY0 ? slot(d).from : null, wd: dt(d).getDay(), month: dt(d).getMonth() + 1,
+      hotel, city: CITY, profile: profile || {}, prefs: {}, startMin: 0, endMax: null, trf: {}, cut: null };
+    return totalDia(desgloseDia(simulate(planDay(ids, ctx), ctx)));
+  };
   function fatigueOrder(dayOf) {
     const pinnedDays = new Set([...[...fixedIds].map(id => dayOf[id]), ...extraPins.map(x => x.day)]);
     const freeAll = R.filter(d => !pinnedDays.has(d) && slot(d).keep.length === 0 && !restricted(d));
@@ -438,26 +461,16 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
     if (free.length < 2) return dayOf;
     const grp = Object.fromEntries(free.map(d => [d, []]));
     for (const [id, d] of Object.entries(dayOf)) if (grp[d]) grp[d].push(id);
-    const load = Object.fromEntries(free.map(d => [d, grp[d].reduce((t, id) => t + tOf(BY_ID[id]), 0) + 10 * routeKm(grp[d])]));   // visitas + unos 10 min por km
-    const w = i => 1 + FATIGUE * i / (free.length - 1);
-    const okAt = (g, pos) => grp[g].every(id => !closedOn(BY_ID[id], pos));
-    let bestPerm = null, bestCost = Infinity;
-    const used = new Array(free.length).fill(false), cur = [];
-    const rec = i => {   // cur[i] = qué grupo (de los días originales) va en el día free[i]
-      if (i === free.length) {
-        const c = cur.reduce((t, g, j) => t + load[g] * w(j), 0);
-        if (c < bestCost - 1e-6) { bestCost = c; bestPerm = cur.slice(); }
-        return;
-      }
-      for (let j = 0; j < free.length; j++) {
-        if (used[j] || !okAt(free[j], free[i])) continue;
-        used[j] = true; cur.push(free[j]); rec(i + 1); cur.pop(); used[j] = false;
-      }
-    };
-    if (free.length <= 7) rec(0);
-    if (!bestPerm) return dayOf;
+    // un día que quedó sin nada va al final y no ocupa un valle: se ordenan los que tienen visitas, en los primeros lugares
+    const con = free.filter(d => grp[d].length), pos = free.slice(0, con.length);
+    if (!con.length) return dayOf;
+    // cuánto pesa cada día: lo que se camina y, si empatan, las visitas más unos 10 min por km de recorrido (lo que se miraba hasta la v58.58)
+    const cargas = con.map(d => cargaDe(aPieDe(grp[d], d), grp[d].reduce((t, id) => t + tOf(BY_ID[id]), 0) + 10 * routeKm(grp[d])));
+    // orden[p] = qué grupo (de los días originales) va en el día pos[p]; un lugar no va a un día en que está cerrado
+    const orden = ordenDeDias({ cargas, valles: pos.map(d => esValle(numOf(d))), puede: (g, p) => grp[con[g]].every(id => !closedOn(BY_ID[id], pos[p])) });
+    if (!orden) return dayOf;
     const out2 = { ...dayOf };
-    bestPerm.forEach((g, i) => { for (const id of grp[g]) out2[id] = free[i]; });
+    orden.forEach((g, p) => { for (const id of grp[con[g]]) out2[id] = pos[p]; });
     return out2;
   }
 
@@ -668,13 +681,25 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   const pinnedDays = new Set([...Object.entries(pinned).filter(([id, d]) => BY_ID[id].cat !== 'excursion' && R0.includes(d)).map(([, d]) => d), ...extraPins.filter(x => R0.includes(x.day)).map(x => x.day)]);
   const fixedDay = d => pinnedDays.has(d) || slot(d).keep.length > 0 || restricted(d) || noFree.includes(d);
   const hard = R0.filter(fixedDay), loose = R0.filter(d => !fixedDay(d));
+  // v58.59: cuando se reparte en más días de los necesarios, `piso` son los minutos de media jornada: ningún día de los que se podían dejar
+  // libres queda por debajo. livianos(): cuántos de esos días quedan por debajo del piso en un reparto.
+  // `semilla`: el armado de prueba con el que se decidió repartir. Es un armado completo y cumple el piso: la búsqueda parte de él, así que el
+  // resultado nunca es peor (aunque los sondeos se hayan llevado casi todo el tiempo). `sondeos`: el primer armado de prueba de cada juego de días.
+  // `reparto` (para el informe y las pruebas): cuántos días hacían falta con jornadas llenas y en cuántos se repartió; null si no sobraban días.
+  let piso = 0, semilla = null, reparto = null;
+  const sondeos = new Map();
+  const livianos = (dOf, act, min) => {
+    const tm = {};
+    for (const [id, d] of Object.entries(dOf)) tm[d] = (tm[d] || 0) + tOf(BY_ID[id]);
+    return act.filter(d => loose.includes(d) && (tm[d] || 0) < min).length;
+  };
   if (loose.length) {
     R = R0; reset();
     const full = pickCore(), cnt = {};
     for (const it of full) cnt[it.cat] = (cnt[it.cat] || 0) + 1;
     const probe = act => {   // cuántos de los lugares elegidos entran, en unos pocos armados de prueba, usando solo estos días
       R = act; let n = 0;
-      for (let k = 0; k < 2 && n < full.length; k++) { const r = attempt(k, Date.now() + 1500); n = Math.max(n, full.filter(it => r.dayOf[it.id] != null).length); }
+      for (let k = 0; k < 2 && n < full.length; k++) { const r = attempt(k, Date.now() + 1500); if (!k) sondeos.set(act.join(), r); n = Math.max(n, full.filter(it => r.dayOf[it.id] != null).length); }
       return n;
     };
     let found = null, target = null;
@@ -689,24 +714,47 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
       const pr = probe(act);
       if (pr >= target - Math.floor(target * 0.06)) { found = act; break; }   // se tolera perder un lugar de cada ~17 (los menos importantes)                                          // y con menos días no se pierde ningún lugar
     }
+    // v58.59 · Caminatas 6A (Franco, 27/12/2026: «en vez de 5 full, hacer 7 con un par de días más livianos. No rellenar todo»): si sobran
+    // días se reparte sin exagerar. Como mucho, un 40 % más de días que los necesarios con jornadas llenas (topeDeDias, lib/reparto.js).
+    // De más a menos días, se queda el primer número con el que un armado de prueba no pierde lugares ni deja un día por debajo de media
+    // jornada (pisoDeDia); si ninguno sirve, o no queda tiempo para probar (REPARTO_SHARE), quedan los días necesarios, como hasta la
+    // v58.58. El resto queda libre al final, como siempre.
+    if (found) {
+      R = found; reset();
+      const minutos = full.reduce((x, it) => x + (dayOf[it.id] == null ? tOf(it) : 0), 0) + found.reduce((x, d) => x + st[d].time, 0);
+      const tope = topeDeDias({ necesarios: found.length, disponibles: R0.length, minutos, jornada: budget }), tRep = t0 + maxMs * REPARTO_SHARE;
+      reparto = { necesarios: found.length, usados: found.length };
+      for (let n = tope; n > found.length; n--) {
+        const act = [...hard, ...loose.slice(0, n - hard.length)].sort((a, b) => a - b);
+        let r = sondeos.get(act.join());                                                                        // el armado de prueba con todos los días ya está hecho
+        if (!r) { if (Date.now() >= tRep) break; R = act; r = attempt(0, Math.min(Date.now() + 1500, tRep)); }
+        if (full.filter(it => r.dayOf[it.id] != null).length < target - Math.floor(target * 0.06)) continue;   // con estos días se pierden lugares
+        if (livianos(r.dayOf, act, pisoDeDia(budget))) continue;                                                // algún día queda demasiado liviano
+        found = act; piso = pisoDeDia(budget); semilla = r; reparto.usados = n; break;
+      }
+    }
     R = found || R0; reset();
   }
   const freeDays = R0.filter(d => !R.includes(d));
 
   // se prueban muchos repartos (cada uno parte de semillas distintas) y después se sigue mejorando el mejor, mientras haya tiempo
-  let best = null, stale = 0, tried = 0;
+  let best = semilla, stale = 0, tried = semilla ? 1 : 0;
   const prog = () => ({ t: Math.min(1, (Date.now() - t0) / maxMs), tried });
-  for (let k = 0; k < TRIES; k++) {
+  // v58.59: si se repartió en días de más, un reparto que deja un día por debajo de media jornada no le gana a uno que no (después manda el
+  // puntaje, como siempre). Sin días de más, `piso` es 0 y se compara solo el puntaje, igual que hasta la v58.58.
+  const flojos = r => (r.liv == null ? (r.liv = piso ? livianos(r.dayOf, R, piso) : 0) : r.liv);
+  const mejora = (r, b) => flojos(r) < flojos(b) || (flojos(r) === flojos(b) && r.score < b.score - 1e-6);
+  for (let k = semilla ? 1 : 0; k < TRIES; k++) {   // con semilla, el arranque 0 (el que no sortea nada) ya está hecho: es la semilla
     const now = Date.now();
     if (k > 0 && (now > t0 + maxMs * START_SHARE || tEnd - now < 25 || (shouldStop && shouldStop()))) break;
     const r = attempt(k, Math.min(now + SLICE_MS, tEnd)); tried++;
-    if (!best || r.score < best.score - 1e-6) { best = r; stale = 0; } else if (++stale >= STALE_TRIES) break;
+    if (!best || mejora(r, best)) { best = r; stale = 0; } else if (++stale >= STALE_TRIES) break;
     yield prog();
   }
   let kicks = 0, still = 0;
   while (Date.now() < tEnd - 25 && still < STALE_KICKS && !(shouldStop && shouldStop())) {
     const r = variant(best.dayOf, kicks++, Math.min(Date.now() + SLICE_MS, tEnd)); tried++;
-    if (r.score < best.score - 1e-6) { best = r; still = 0; } else still++;
+    if (mejora(r, best)) { best = r; still = 0; } else still++;
     if (kicks % 3 === 0) yield prog();
   }
   best.dayOf = fatigueOrder(best.dayOf);
@@ -746,5 +794,5 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // lugares del mismo tipo que quedaron afuera, por importancia: la reparación de lo que no entra en su horario puede cambiar uno por otro de estos
   const placed = new Set(out.map(a => a.id)), spare = {};
   for (const c of Object.keys(byCat)) spare[c] = byCat[c].filter(it => !placed.has(it.id)).slice(0, 12).map(it => ({ id: it.id, ...(isExt(it) ? { outside: true } : {}) }));
-  return { assign: out, dropped, notes, score: best.score, km, tried, free: freeDays, spare };
+  return { assign: out, dropped, notes, score: best.score, km, tried, free: freeDays, spare, reparto };
 }
