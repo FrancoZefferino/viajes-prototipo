@@ -326,7 +326,7 @@ Qué hacer ante cada falla (siempre en la definición, nunca en `LIMITES`):
 - **Pestaña «Paseos a pie»**: cortos (menos de 2 km) y largos; si la ciudad no tiene, lo dice y explica cómo armar uno propio.
 - **Asistente**: «Incluir paseos a pie» se habilita si alguna ciudad del viaje tiene paseos cargados.
 
-### 5.3 Cómo los usa el motor (sin cambios; se describe para no romperlo)
+### 5.3 Cómo los usa el motor (se describe para no romperlo; desde la v58.60, además, los pueblos)
 
 - El motor **solo mira `path`** (el resumen), nunca la traza.
 - Sin pedir paseos (`perDay.paseo` en 0), el planificador no elige ninguno. Pidiéndolos, entran como las tiendas (`FLEXC`): cada paseo va
@@ -340,6 +340,11 @@ Qué hacer ante cada falla (siempre en la definición, nunca en `LIMITES`):
   lleva su parte proporcional de km y minutos. Cada bloque tiene su alternativa **en sentido inverso** (`<id>~inv`; sus tramos son
   `<id>~inv#<desde>-<hasta>`, con los km medidos sobre el resumen invertido) y el motor elige la que conviene.
 - Los lugares pegados a una punta se ordenan por el recorrido más corto hasta `MAX_TIDY = 7`.
+- **Pueblos (v58.60).** En las ciudades de `src/data/pueblos.js` el **paseo principal** (el que pasa a 150 m o menos por más lugares) entra
+  siempre, aunque no se hayan pedido paseos: la pantalla se lo pasa al armado (`paseoFijo`), que lo fija en el primer día en el que entra, y
+  `orderDay` arranca ese día por el paseo salvo que eso traiga un problema de horario o alargue el día más de 45 minutos. La regla, los datos y
+  el procedimiento están en `scripts/pueblos/LEEME.md`. **Si se cambia, se suma o se saca un paseo de una ciudad, o cambian sus lugares, hay que
+  correr `node scripts/pueblos/generar.mjs`**: puede cambiar cuál es el paseo principal (`tests/unit/pueblos.test.mjs` falla si quedó viejo).
 
 ### 5.4 El puente entre los dos: `src/lib/traza.js`
 
@@ -783,6 +788,9 @@ pasa, se le deja la pregunta escrita y se sigue con la siguiente. **Un hilo nuev
 - **En curso:** nada: el plan de 14.0 (v58.37 a v58.46) está hecho y sigue la auditoría nueva (la pide Franco), todavía sin número: las v58.47 a v58.49 no son de paseos (ver la tabla de 14.0). Antes, el 21/12/2026, Franco pidió la tanda por países (v58.25 a v58.32:
   Italia, España, Francia, Alemania, Suiza, Países Bajos, Bélgica y Portugal, una versión por país), ya hecha. **Un OK para publicar vale solo para el hilo y las
   versiones para las que se dio (regla 1 de `CLAUDE.md`).**
+- **Pueblos (v58.60, 28/12/2026):** no cambió ningún paseo. En 29 pueblos el paseo principal ahora entra siempre al armado (5.3 y
+  `scripts/pueblos/LEEME.md`). Al tocar los paseos de una ciudad: `node scripts/pueblos/generar.mjs`. Franco tiene armados paseos «más lindos»
+  por país (Austria y España ya los mostró): van en versiones aparte, una por país, después de la v58.60.
 - **El Proyecto de Claude** («APP para viajes») guarda los informes de cada versión y el diseño original. Según el cierre de la v58.22
   y el del hilo que escribió este documento, esos hilos no pudieron leerlo ni escribirlo, así que puede estar atrasado. Para paseos, lo que vale es este documento y el repositorio. Si un hilo
   nuevo tampoco puede leerlo, se le dice a Franco y se sigue.

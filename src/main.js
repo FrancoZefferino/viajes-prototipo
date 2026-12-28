@@ -23,6 +23,7 @@ import { autoPlanSteps } from './lib/autoplan.js';
 import { cleanPause, pauseOptions, pauseLabel, pauseMin, keepPause, PAUSE_NAME_MAX } from './lib/pausas.js';
 import { dayGaps, pauseTrial, dayPauses, jointLost, lostShort, lostLong, groupPause, takePauses, repairWithPauses, pauseKey } from './lib/pausadia.js';
 import { paseosFueraDelArmado } from './lib/traza.js';
+import { paseoDePueblo } from './lib/pueblos.js';
 import { ceil15, START_MIN, START_DEFAULT, UNTIL_DEFAULT, FROM_MAX } from './lib/wizhours.js';
 import { defaultHours, cleanHours, dayHours, dayDefault, slotError, hoursToSave, forgetLimit, forgetStart, capPerPerson, capTotal, rescaleCap } from './lib/wizmodel.js';
 import { tzOf } from './lib/tz.js';
@@ -3045,6 +3046,9 @@ const wzNames = set => { const l = [...set].map(id => BY_ID[id]).filter(Boolean)
 const wzHasWalks = () => tripCities().some(c => cityItems(c).some(i => i.cat === 'paseo'));   // ¿hay paseos a pie cargados en alguna ciudad del viaje?
 const wzExcByCity = () => tripCities().map(c => [c, cityItems(c).filter(i => i.cat === 'excursion')]).filter(x => x[1].length);
 const wzCapTxt = () => (WZ.capTotal > 0 ? `${CUR_SYM[getDisplayCur()]} ${numTxt(capPerPerson(WZ.capTotal, S.budget.people))}` : 'Sin tope');
+// v58.60 · Pueblos: en un pueblo el paseo principal entra siempre al armado (lib/pueblos.js); el paso 3 lo avisa debajo de «Paseos a pie»
+const wzPueblos = () => tripCities().filter(c => paseoDePueblo(c) && BY_ID[paseoDePueblo(c)]);
+const wzPuebloNote = () => { const l = wzPueblos().map(cityName); return l.length ? `<p class="wzhint" id="wzpueblo">${ic('footprints', 14)} En ${esc(listTxt(l))}, el paseo por el pueblo va siempre, aunque «Paseos a pie» esté apagado. Después lo podés sacar como cualquier visita.</p>` : ''; };
 const wzWalkBox = () => (WZ.walks ? `<div class="wzline wzin"><span>Máximo por día</span>${wzStepper('paseo', WZ.walkN, 1, 10)}</div>` : '');
 function wzStep3() {
   const hasWalks = wzHasWalks(), exc = wzExcByCity();
@@ -3055,7 +3059,7 @@ function wzStep3() {
     <div class="wzgroup"><label class="wzline${hasWalks ? '' : ' off'}"><i class="wzic">${CATS.paseo.icon}</i><span class="wzrowt"><b>Paseos a pie</b>${hasWalks ? '' : '<small>Todavía no hay paseos a pie cargados para esta ciudad.</small>'}</span>${wzSwitch('w_paseos', WZ.walks && hasWalks, "App.wzToggle('walks',this.checked)", !hasWalks)}</label>
       <div id="wzwalkn">${hasWalks ? wzWalkBox() : ''}</div>
       ${exc.length ? wzRow('excbtn', 'map-pin', 'Excursiones de día completo', wzNames(WZ.exc) || 'Ninguna', "App.wzSub('exc')", true) : ''}</div>
-    <p class="wzhint">${ic('utensils', 14)} Los restaurantes no se agregan solos: sumalos vos a cada día desde Explorar.</p>
+    ${wzPuebloNote()}<p class="wzhint">${ic('utensils', 14)} Los restaurantes no se agregan solos: sumalos vos a cada día desde Explorar.</p>
     <h4 class="wzh3">Entradas y límites</h4>
     <div class="wzgroup"><label class="wzline"><i class="wzic">${ic('ticket', 22)}</i><span class="wzrowt"><b>Solo visitas gratuitas</b></span>${wzSwitch('w_free', WZ.free, 'App.wizFree()')}</label>
       <div id="w_freenote" class="wfreenote wzhint"></div>
@@ -3350,6 +3354,10 @@ async function buildWizard(chosen) {
   const excursions = wzExcByCity().flatMap(x => x[1]).filter(e => WZ.exc.has(e.id)).map(e => e.id);
   const pace = prof().pace || 'normal';   // v58.49: el ritmo se elige una sola vez, en el paso 1 (es el de las preferencias de la ciudad que se está mirando)
   const must = [...WZ.must].filter(id => BY_ID[id]);
+  // v58.60 · Pueblos: el paseo de cada pueblo del viaje. Después del armado se cuida como un imprescindible: no lo saca el recorte del día que
+  // se cambia de ciudad, ni el repaso final de horarios, ni el ajuste por caminata (lo pueden pasar de día si hace falta; no lo sacan ni lo
+  // cambian solos). Después la persona lo puede sacar a mano, como cualquier visita.
+  const delPueblo = tripCities().map(paseoDePueblo).filter(id => id && BY_ID[id]);
   const strictOn = !!WZ.strict;
   const freeOn = !!WZ.free;
   const outsideOn = freeOn && !!WZ.outside;   // visitas exteriores: solo si pidió visitas gratuitas y lo aceptó en el cartel
@@ -3379,7 +3387,10 @@ async function buildWizard(chosen) {
       const legMs = Math.max(1500, Math.round((window.__WZ_MS || budgetMs) * ks.length / totalDays));
       // v58.21: si en esta ciudad no se pidieron paseos, los que traen su recorrido guardado no entran a la búsqueda (el planificador no los elegiría,
       // pero los compararía con cada lugar en cada reparto y tardaría más en llegar al mismo itinerario: ver paseosFueraDelArmado en lib/traza.js)
-      const sinPedir = paseosFueraDelArmado(pd, cityItems(l.city));
+      // v58.60 · Pueblos: en un pueblo su paseo principal entra siempre (aunque no se hayan pedido paseos): no queda fuera de la búsqueda y se le
+      // pasa al armado, que lo deja fijo en el primer día en el que entra (lib/autoplan.js, paseoFijo). En las demás ciudades `fijo` es null y nada cambia.
+      const fijo = paseoDePueblo(l.city);
+      const sinPedir = paseosFueraDelArmado(pd, cityItems(l.city)).filter(id => id !== fijo);
       fuera.push(...sinPedir);
       const opts = { start: J[ks[0]].date, dates: ks.map(k => J[k].date), exclude: sinPedir.length ? [...new Set([...exclude, ...sinPedir])] : exclude, slots, days: ks.length, perDay: pd, pace, hotel: l.hotel || null,
         excursions: excursions.filter(id => inCity(id, l.city)), must: must.filter(id => inCity(id, l.city)), favs: S.favs.filter(id => inCity(id, l.city)),
@@ -3388,7 +3399,7 @@ async function buildWizard(chosen) {
         noFree: ks.map((k, i) => J[k].shared ? i : -1).filter(i => i >= 0), shouldStop: () => !!(THINK && THINK.stop), maxMs: legMs,
         // v58.59 · Caminatas 6A: para ordenar los días por cansancio el armado necesita saber cuánto se camina en cada uno con las preferencias de
         // esta ciudad (lo mismo que mira el «A pie» del día) y qué día del viaje es cada uno (los días 3, 6 y 9 del viaje son los que menos se caminan)
-        profile: (({ fitness, priority, move }) => ({ fitness, priority, move }))(profileFor(S, l.city)), nums: ks.map(k => J[k].num) };
+        profile: (({ fitness, priority, move }) => ({ fitness, priority, move }))(profileFor(S, l.city)), nums: ks.map(k => J[k].num), ...(fijo ? { paseoFijo: fijo } : {}) };
       args.push(JSON.parse(JSON.stringify({ city: l.city, ...opts })));   // v58.49: lo que recibe el armado en esta ciudad, para revisar en pruebas (las funciones no viajan)
       const gen = autoPlanSteps(opts);
       let res;
@@ -3417,7 +3428,7 @@ async function buildWizard(chosen) {
       for (const k of ks) {
         const here = assign.filter(a => a.day === k);
         const keep = Math.max(1, Math.ceil(here.length / 2));
-        const fixedIds = new Set([...must, ...S.tickets.filter(t => dIdx(t.date, t.placeId) === k).map(t => t.placeId)]);
+        const fixedIds = new Set([...must, ...delPueblo, ...S.tickets.filter(t => dIdx(t.date, t.placeId) === k).map(t => t.placeId)]);
         const order = cityItems(jCity(k)).map(it => it.id);
         const rank = a => fixedIds.has(a.id) ? -1 : order.indexOf(a.id);
         const drop = here.sort((a, b) => rank(a) - rank(b)).slice(keep).filter(a => !fixedIds.has(a.id));
@@ -3430,7 +3441,7 @@ async function buildWizard(chosen) {
   thinkProgress(1);
   await new Promise(r => setTimeout(r, Math.max(150, 1400 - (Date.now() - (THINK ? THINK.t0 : 0)))));   // que no parpadee si salió muy rápido
   hideThinking();
-  const ctx = { chosen, fillDays, afterOf, kept, J, pace, must: new Set(must), spare: plan.spare || {}, capOf, slack: !strictOn, over: [], free: plan.free || [], reparto: plan.reparto || [], limits: Object.fromEntries([...chosen].map(k => [k, untilUser(k)])), starts: Object.fromEntries([...chosen].map(k => [k, startUser(k)])) };
+  const ctx = { chosen, fillDays, afterOf, kept, J, pace, must: new Set([...must, ...delPueblo]), spare: plan.spare || {}, capOf, slack: !strictOn, over: [], free: plan.free || [], reparto: plan.reparto || [], limits: Object.fromEntries([...chosen].map(k => [k, untilUser(k)])), starts: Object.fromEntries([...chosen].map(k => [k, startUser(k)])) };
   // ¿algún día pasó su máximo? (solo puede pasar con los límites estrictos apagados): se avisa al terminar, sin preguntar
   if (!strictOn) {
     for (const k of [...chosen].sort((a, b) => a - b)) {
