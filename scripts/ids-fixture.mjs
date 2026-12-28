@@ -26,6 +26,11 @@
 // etapa-20.json (v58.41) tampoco: declara como agregados los 40 paseos a pie generados de 17 ciudades del Reino Unido (Oxford 2, Glasgow 3, Bath 2, Mánchester 2, Liverpool 3, Cambridge 2, Belfast 3, York 3, Brighton 2, Canterbury 2, Windsor 2, Stratford 2, Cardiff 3, Inverness 2, St Andrews 2, Stirling 2 y Edimburgo 3).
 // etapa-21.json (v58.43) tampoco: declara como agregados los 51 paseos a pie generados de 26 ciudades nórdicas y bálticas (Copenhague 3, Estocolmo 3, Bergen 3, Ålesund 1, Tromsø 2, Stavanger 2, Trondheim 2, Gotemburgo 3, Malmö 2, Uppsala 1, Visby 2, Aarhus 2, Odense 2, Roskilde 2, Helsinki 3, Turku 2, Rovaniemi 1, Tampere 2, Reikiavik 2, Akureyri 1, Tallin 2, Tartu 1, Riga 2, Jūrmala 1, Vilna 2 y Kaunas 2).
 // etapa-22.json (v58.46) tampoco: declara como agregados los 85 paseos a pie generados de 60 ciudades del resto de Europa (Dublín, Killarney, Cork, Cracovia, Varsovia, Poznań, Pécs, Bratislava, Luxemburgo, Mónaco, Split, Zagreb, Liubliana, Santorini, Rodas, Salónica, Bucarest, Brașov, Sofía, Plovdiv, Ohrid, Prizren, Tirana, Berat y La Valeta 2 cada una; Galway, Kilkenny, Gdansk, Breslavia, Zakopane, Český Krumlov, Karlovy Vary, Kutná Hora, Eger, Vaduz, San Marino, Zadar, Rovinj, Pula, Hvar, Šibenik, Bled, Piran, Maribor, Sarajevo, Mostar, Kotor, Cetinje, Belgrado, La Canea, Míkonos, Heraclión, Sibiu, Sighișoara, Cluj-Napoca, Timișoara, Veliko Tarnovo, Skopie, Gjirokastër y Sarandë 1 cada una).
+// etapa-23.json (v58.60) tampoco suma ciudades: es la primera que SACA un lugar publicado. Hallstatt tenía la mina de sal dos veces; se quitó una (wd-Q27952749) con el OK
+//   de Franco del 28/12/2026 y se sumó el mirador Welterbe-Blick (agregado).
+//   quitados (opcional): { ciudad: { ids, n, sha256, motivo } } lugares publicados que una etapa sacó a propósito. Un id publicado no se saca sin el OK de Franco
+//   (.claude/rules/datos.md): el motivo es obligatorio y tiene que nombrar ese OK (lo exige tests/unit/ids.test.mjs). n y sha256 son la huella de lo que quedó.
+//   Se guardan con --etapa N --quitar ciudad=motivo (una vez por ciudad): el guion anota como quitados los ids guardados de esa ciudad que hoy no están.
 import '../tests/support/cargar-todo.mjs';   // deja cargadas las ciudades listas (se cargan a pedido desde la v58.8)
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
@@ -56,6 +61,7 @@ export function cargarBase(antesDe = Infinity) {   // antesDe: solo las etapas a
     for (const [c, b] of Object.entries(e.ciudades)) base[c] = { ...b, desde: 'etapa ' + e.etapa };
     for (const [c, l] of Object.entries(e.agregadas || {})) agregadas[c] = [...(agregadas[c] || []), ...l];
     for (const [c, h] of Object.entries(e.corregidas || {})) if (base[c]) base[c] = { ...base[c], n: h.n, sha256: h.sha256, corregida: h.motivo };
+    for (const [c, q] of Object.entries(e.quitados || {})) if (base[c]) base[c] = { ...base[c], ids: base[c].ids.filter(id => !q.ids.includes(id)), n: q.n, sha256: q.sha256, quitada: q.motivo };
   }
   return { base, agregadas, etapas };
 }
@@ -98,8 +104,17 @@ if (entrada) {
       const extra = new Set(agrAntes[c] || []), items = cityItems(c).filter(i => !extra.has(i.id) && !(agregadas[c] || []).includes(i.id));
       if (JSON.stringify(items.map(i => i.id)) === JSON.stringify(b.ids) && (items.length !== b.n || sha(JSON.stringify(items)) !== b.sha256)) corregidas[c] = { n: items.length, sha256: sha(JSON.stringify(items)), motivo: motivos[c] || '' };
     }
-    writeFileSync(DIR + `etapa-${n}.json`, JSON.stringify({ etapa: n, ciudades, agregadas, ...(Object.keys(corregidas).length ? { corregidas } : {}) }) + '\n');
-    console.log(`Etapa ${n}: ${Object.keys(ciudades).length} ciudades nuevas (${Object.values(ciudades).reduce((a, x) => a + x.n, 0)} lugares) y ${Object.values(agregadas).reduce((a, l) => a + l.length, 0)} lugares agregados a ciudades que ya existían (${Object.keys(agregadas).join(', ') || 'ninguno'})`);
+    // lugares publicados que esta etapa sacó a propósito (--quitar ciudad=motivo, una vez por ciudad): los ids guardados de esa ciudad que hoy no están
+    const pedidos = Object.fromEntries(args.map((a, i) => (args[i - 1] === '--quitar' ? a.split(/=(.*)/s).slice(0, 2) : null)).filter(Boolean));
+    const quitados = {};
+    for (const [c, motivo] of Object.entries(pedidos)) {
+      const b = baseAntes[c]; if (!b) continue;
+      const hoy = new Set(cityItems(c).map(i => i.id)), ids = b.ids.filter(id => !hoy.has(id)); if (!ids.length) continue;
+      const extra = new Set([...(agrAntes[c] || []), ...(agregadas[c] || [])]), items = cityItems(c).filter(i => !extra.has(i.id));
+      quitados[c] = { ids, n: items.length, sha256: sha(JSON.stringify(items)), motivo: motivo || '' };
+    }
+    writeFileSync(DIR + `etapa-${n}.json`, JSON.stringify({ etapa: n, ciudades, agregadas, ...(Object.keys(corregidas).length ? { corregidas } : {}), ...(Object.keys(quitados).length ? { quitados } : {}) }) + '\n');
+    console.log(`Etapa ${n}: ${Object.keys(ciudades).length} ciudades nuevas (${Object.values(ciudades).reduce((a, x) => a + x.n, 0)} lugares) y ${Object.values(agregadas).reduce((a, l) => a + l.length, 0)} lugares agregados a ciudades que ya existían (${Object.keys(agregadas).join(', ') || 'ninguno'})${Object.keys(quitados).length ? ` · quitados: ${Object.entries(quitados).map(([c, q]) => c + ' ' + q.ids.join(' ')).join(', ')}` : ''}`);
   } else {
     const { base, agregadas } = cargarBase();
     let dif = 0;
