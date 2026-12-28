@@ -9,7 +9,7 @@
 import { t, done } from './fakeenv.mjs';
 import '../support/cargar-todo.mjs';
 const D = await import('../../src/data/index.js');
-const { autoPlan, dayBudgetOf } = await import('../../src/lib/autoplan.js');
+const { autoPlan, autoPlanSteps, dayBudgetOf } = await import('../../src/lib/autoplan.js');
 const { simulate, planDay } = await import('../../src/lib/optimizer.js');
 const { desgloseDia, totalDia } = await import('../../src/lib/caminata.js');
 const { getCity } = await import('../../src/data/cities.js');
@@ -93,12 +93,15 @@ const PER = { monumento: 3, museo: 2, parque: 1, tienda: 0, excursion: 0, paseo:
 // o.desde: cuántos días después del lunes 1/3/2027 empieza el viaje (2 = miércoles: en 5 días no caen ni el lunes ni el martes, que es cuando
 // cierran casi todos los museos, y así casi todos los días se pueden intercambiar). dias[d]: lo que quedó en el día d, en el orden en que lo
 // devuelve el armado (el mismo en que lo recibe la pantalla).
-const arma = (city, days, { perDay, desde = 0, ...resto } = {}) => {
+const opciones = (city, days, { perDay, desde = 0, ...resto } = {}) => {
   D.setCityData(city);
   const c = getCity(city), dates = [...Array(days).keys()].map(i => fecha(desde + i));
-  const r = autoPlan({ slots: [], start: dates[0], dates, days, perDay: { ...PER, ...(perDay || {}) }, pace: 'normal', hotel: null, maxMs: 2500, slack: true,
-    center: { lat: c.center[1], lng: c.center[0] }, ...resto });
-  return { r, city, dates, dias: dates.map((_, d) => r.assign.filter(a => a.day === d)) };
+  return { slots: [], start: dates[0], dates, days, perDay: { ...PER, ...(perDay || {}) }, pace: 'normal', hotel: null, maxMs: 2500, slack: true,
+    center: { lat: c.center[1], lng: c.center[0] }, ...resto };
+};
+const arma = (city, days, o = {}) => {
+  const op = opciones(city, days, o), r = autoPlan(op);
+  return { r, city, dates: op.dates, pace: op.pace, dias: op.dates.map((_, d) => r.assign.filter(a => a.day === d)) };
 };
 // El «A pie» de un día tal como lo muestra la pantalla: el orden y la simulación del día, y el total de lib/caminata.js (a un decimal, como se ve)
 const aPie = (city, puestos, iso, profile = {}) => {
@@ -110,8 +113,9 @@ const aPie = (city, puestos, iso, profile = {}) => {
 const cerrado = (id, iso) => { const it = D.BY_ID[id], dt = new Date(iso + 'T12:00:00'); return it.closed.includes(dt.getDay()) || !!(it.months && !it.months.includes(dt.getMonth() + 1)); };
 // Los pares de días que rompen la regla. Dos días se pueden intercambiar si ningún lugar de uno cierra el día del otro; `fijos`: días que no se mueven.
 // Entre dos días que se pueden intercambiar: el valle no camina más que el otro, y de dos días comunes el de antes no camina menos.
-// Tolerancia de 200 m: el armado mide cada grupo en el día en que quedó antes de ordenar; al cambiarlo de día puede variar unas cuadras.
-const TOL = 0.2;
+// Se compara el número que se ve (a un decimal), sin tolerancia: el día de la semana solo cuenta para los cierres, y un grupo nunca va a
+// un día en que algo suyo cierra, así que lo que midió el armado antes de ordenar es lo mismo que se mide acá después (revisión del 28/12/2026).
+const TOL = 0.05;
 const rompen = ({ city, dates, dias }, { nums = dates.map((_, i) => i + 1), fijos = [], profile = {} } = {}) => {
   const km = dias.map((x, d) => aPie(city, x, dates[d], profile)), valle = d => nums[d] % 3 === 0, mov = dias.map((x, d) => d).filter(d => dias[d].length && !fijos.includes(d));
   const cambian = (a, b) => dias[a].every(x => !cerrado(x.id, dates[b])) && dias[b].every(x => !cerrado(x.id, dates[a]));
@@ -164,9 +168,12 @@ const lugares = p => p.dias.map(x => x.length);
 {
   // días largos: con 8 paradas o más la pantalla busca el orden del día por aproximación y el resultado depende del orden en que recibe los
   // lugares. El armado tiene que medir con ese mismo orden (el del catálogo), o el número con el que ordena no es el que se ve.
-  const p = arma('roma', 5, { desde: 2, pace: 'intenso', perDay: { monumento: 6, museo: 2, parque: 1 } });
-  t(p.dias.some(x => x.length >= 8), '(control) Roma, ritmo Intenso: hay días de 8 paradas o más', lugares(p));
-  regla(p, 'Roma, 5 días largos (8 paradas o más): el orden sale del «A pie» que se ve', {}, 6);
+  // (Viena es el caso que lo distingue: midiendo en otro orden, el día 1 quedaba con 5,3 km y el 2 con 6,6. Roma pasaba igual.)
+  for (const city of ['viena', 'roma']) {
+    const p = arma(city, 5, { desde: 2, pace: 'intenso', perDay: { monumento: 6, museo: 2, parque: 1 } });
+    t(p.dias.some(x => x.length >= 8), `(control) ${city}, ritmo Intenso: hay días de 8 paradas o más`, lugares(p));
+    regla(p, `${city}, 5 días largos (8 paradas o más): el orden sale del «A pie» que se ve`, {}, 6);
+  }
 }
 {
   // visitas por fuera (45 min como mucho cada una): entran más lugares por día y se miden como visitas por fuera
@@ -188,13 +195,19 @@ const lugares = p => p.dias.map(x => x.length);
 // días flojos y de que haya tiempo para probarlo: lo que se comprueba siempre son las reglas; que de verdad reparte, solo donde sobra margen.
 const minutosDe = p => p.dias.map(x => x.reduce((s, a) => s + D.BY_ID[a.id].visit + 15, 0));
 const repartido = (p, nombre) => {
-  const B = dayBudgetOf('normal'), usados = p.dias.filter(x => x.length).length, rp = p.r.reparto, min = minutosDe(p).slice(0, usados), dias = p.dates.length;
+  const B = dayBudgetOf(p.pace), usados = p.dias.filter(x => x.length).length, rp = p.r.reparto, min = minutosDe(p), dias = p.dates.length;
   t(!!rp && rp.usados === usados && rp.necesarios <= usados, `${nombre}: el armado informa en cuántos días repartió (${rp && rp.necesarios} hacían falta, ${usados} armados)`, [rp, lugares(p)]);
   if (!rp) return null;
   t(usados <= rp.necesarios * 1.4 + 1e-9, `${nombre}: nunca más de un 40 % más de días que los necesarios`, rp);
   t(igual(p.r.free, [...Array(dias - usados).keys()].map(i => usados + i)), `${nombre}: los días libres quedan al final`, p.r.free);
-  t(usados === rp.necesarios || Math.min(...min) >= 0.45 * B, `${nombre}: ${usados > rp.necesarios ? 'ningún día baja de media jornada' : 'no se repartió'} (${min.map(m => Math.round(100 * m / B)).join(' · ')} %)`, min);
-  t(usados === rp.necesarios || p.dias.every(x => x.length !== 1), `${nombre}: ${usados > rp.necesarios ? 'ningún día queda con una sola visita' : 'no se repartió'}`, lugares(p));
+  if (usados === rp.necesarios) return { usados, rp, min };   // no se repartió: no hay más que comprobar
+  // los días comunes (los que el reparto dejó más livianos): los que tienen entrada, lugares tuyos u horario propio no cuentan para el piso
+  const comunes = Array.isArray(rp.dias) ? rp.dias : [];
+  t(comunes.length > 0 && comunes.every(d => p.dias[d] && p.dias[d].length), `${nombre}: el armado dice qué días repartió (${comunes.map(d => d + 1).join(', ')})`, rp);
+  t(comunes.every(d => min[d] >= 0.45 * B), `${nombre}: ningún día repartido baja de media jornada (${comunes.map(d => Math.round(100 * min[d] / B)).join(' · ')} %)`, min);
+  // en ritmo Tranquilo una sola visita larga puede llenar media jornada; en Normal ningún lugar del catálogo llega solo
+  if (p.pace === 'normal') t(comunes.every(d => p.dias[d].length !== 1), `${nombre}: ningún día repartido queda con una sola visita`, lugares(p));
+  t(rp.entran >= rp.minimo && rp.entran <= p.r.assign.length, `${nombre}: repartir no saca lugares (de los elegidos entran ${rp.entran}; sin repartir entraban ${rp.minimo})`, rp);
   return { usados, rp, min };
 };
 {
@@ -213,6 +226,36 @@ const repartido = (p, nombre) => {
 // Sevilla, 10 días: hacían falta 7. Sin el piso, repartir dejaba un día con una sola visita (7 % de la jornada) y otro con dos. Con 9 s
 // (lo que le da la app) acá hay tiempo para probar el reparto; en una máquina más lenta puede no repartir, y está bien: valen las mismas reglas.
 repartido(arma('sevilla', 10, { maxMs: 9000 }), 'Sevilla, 10 días');
+{
+  // Pula, 8 días, ritmo Tranquilo: el armado de prueba con 8 días tenía los 27 lugares, pero la búsqueda posterior se quedaba con 25 (hasta la
+  // v58.58, con 7 días llenos, entraban los 27). Repartir no puede costar lugares (revisión del 28/12/2026).
+  const p = arma('pula', 8, { pace: 'tranquilo', maxMs: 9000 }), x = repartido(p, 'Pula, 8 días, Tranquilo');
+  t(x && x.usados > x.rp.necesarios, `(control) Pula, 8 días, Tranquilo: se reparte (${x && x.rp.necesarios} → ${x && x.usados})`, lugares(p));
+}
+{
+  // un día con entrada no es un día repartido: el reparto no lo toca y la pantalla no lo trata como «liviano a propósito»
+  D.setCityData('brujas');
+  const museo = D.cityItems('brujas').find(i => i.cat === 'museo' && !i.closed.length);
+  const p = arma('brujas', 10, { maxMs: 6000, tickets: [{ placeId: museo.id, date: fecha(1), time: '10:00' }] }), rp = p.r.reparto;
+  t(!!rp && rp.usados > rp.necesarios, `(control) Brujas, 10 días, con una entrada el día 2: se reparte (${rp && rp.necesarios} → ${rp && rp.usados})`, [rp, lugares(p)]);
+  t(p.dias[1].some(a => a.id === museo.id), 'Brujas con una entrada el día 2: la entrada queda en su día', museo.name);
+  t(!!rp && Array.isArray(rp.dias) && !rp.dias.includes(1) && rp.dias.length === rp.usados - 1, 'Brujas con una entrada el día 2: ese día no figura entre los repartidos; los demás sí', rp);
+}
+{
+  // El armado por pasos: entre un armado de prueba del reparto y otro, la pantalla respira (un paso con `tried` en 0) y, si se pide cortar,
+  // no se prueba ningún reparto más. No depende de la velocidad: Brujas con 10 días necesita al menos un armado de prueba (el de 7 días).
+  const pasos = o => { const g = autoPlanSteps(opciones('brujas', 10, { maxMs: 6000, ...o })); let n = 0; for (;;) { const r = g.next(); if (r.done) return { r: r.value, n }; if (r.value.tried === 0) n++; } };
+  const libre = pasos({}), cortado = pasos({ shouldStop: () => true });
+  t(libre.r.reparto && libre.r.reparto.usados > libre.r.reparto.necesarios && libre.n >= 1, `el armado por pasos avisa entre los armados de prueba del reparto (${libre.n} pasos)`, [libre.n, libre.r.reparto]);
+  t(cortado.r.reparto && cortado.r.reparto.usados === cortado.r.reparto.necesarios && cortado.n === 0 && cortado.r.assign.length > 0, 'si se pide cortar, no se prueba ningún reparto y el armado igual devuelve un itinerario', [cortado.n, cortado.r.reparto, cortado.r.assign.length]);
+}
+{
+  // un día que quedó sin visitas va al final y no ocupa un valle. Hallstatt tiene 4 museos: con 1 museo por día y 7 días que no pueden quedar
+  // libres, quedan 3 días vacíos. (Sin esto el vacío, que es «el que menos se camina», iba al día 3 y al 6.)
+  const p = arma('hallstatt', 7, { perDay: { monumento: 0, museo: 1, parque: 0 }, noFree: [0, 1, 2, 3, 4, 5, 6], maxMs: 3000 }), n = lugares(p), con = n.filter(x => x).length;
+  t(con >= 2 && con < 7, '(control) Hallstatt con 1 museo por día y 7 días: quedan días con visitas y días vacíos', n);
+  t(n.slice(0, con).every(x => x > 0), 'los días que quedaron vacíos van al final, no en el día 3 ni en el 6', n);
+}
 // otras ciudades donde sobran días: se reparta o no, valen las mismas reglas
 for (const [city, days] of [['salzburgo', 7], ['oporto', 7], ['innsbruck', 7], ['hallstatt', 5], ['gante', 7]]) repartido(arma(city, days, { maxMs: 4000 }), `${city}, ${days} días`);
 {

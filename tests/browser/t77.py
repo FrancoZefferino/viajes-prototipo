@@ -10,6 +10,8 @@
 # D. Brujas, 10 días y máximos 3/2/1: se arman 6 o 7 días (hasta la v58.58, 5 llenos), los libres quedan al final y ningún día queda con una sola visita.
 #    La ventana «Itinerario listo» lo dice («alcanzan 5 días: repartí las visitas en 6 para que los días queden más livianos y … quedan libres») y
 #    después NO pregunta si se quiere sumar algo a los días que «terminan temprano»: quedaron livianos a propósito.
+# E. Brujas (días 1 a 7) y Roma (días 7 y 8; el 7 es el del traslado): el aviso cuenta días del viaje, no jornadas (el día compartido son dos
+#    jornadas y un solo día): decía «34 visitas en 8 días… repartí las visitas en los 9» (revisión del 28/12/2026).
 # En todas: sin errores de página.
 import sys, json, re, datetime; sys.path.insert(0, '/tmp/h8')
 from h import *
@@ -146,6 +148,26 @@ with sync_playwright() as p:
         chk(not any('temprano' in v[0].lower() or 'temprano' in v[1].lower() for v in vistas), 'D: después no pregunta por los días que «terminan temprano»: quedaron livianos a propósito', [v[0] for v in vistas])
         fines = pg.evaluate("App._plans.filter(p => p.order.length).map(p => p.sim.end)")
         chk(any(f < 14 * 60 for f in fines), 'D (control): algún día repartido termina antes de las 14:00 (hasta la v58.58 eso disparaba la pregunta)', fines)
+        pg.context.close()
+
+    @sec('E. Brujas y Roma: el aviso cuenta días, no jornadas')
+    def _():
+        pg, errs = mk(b, 390); todos.append(errs)
+        viaje = {'trip': {'city': 'brujas', 'legs': [{'id': 'L1', 'city': 'brujas', 'start': '2027-03-03', 'end': '2027-03-09', 'hotel': None},
+                                                   {'id': 'L2', 'city': 'roma', 'start': '2027-03-09', 'end': '2027-03-10', 'hotel': None}]},
+                 'transfers': {'L1>L2': {'type': 'tren', 'depT': '18:00', 'arrT': '20:00', 'arrDate': '2027-03-09'}}}
+        setup(pg, 'brujas', '2027-03-03', '2027-03-09', extra=viaje); vistas = armar(pg, {'monumento': 3, 'museo': 2, 'parque': 1}, ms=9000)
+        rp = pg.evaluate("App._wz && App._wz.reparto") or []
+        libres = pg.evaluate("App._wz && App._wz.free") or []
+        chk(len(rp) >= 1 and all(x['usados'] > x['necesarios'] for x in rp), 'E (control): en Brujas sobran días y se reparte', rp)
+        # las jornadas, en orden: Brujas del 3 al 9 de marzo (7) y Roma el 9 y el 10 (2). Son 9 jornadas y 8 días.
+        dia = [1, 2, 3, 4, 5, 6, 7, 7, 8]
+        usados = len({dia[k] for k in range(9) if k not in libres}); de_mas = sum(x['usados'] - x['necesarios'] for x in rp)
+        listo = next((v[1] for v in vistas if v[0] == 'Itinerario listo'), '')
+        m1 = re.search(r'(\d+) visitas en (\d+) días', listo); m2 = re.search(r'alcanzan (\d+) días?: repartí las visitas en (?:los )?(\d+) ', listo)
+        chk(bool(m1) and int(m1.group(2)) == 8, 'E (control): el aviso dice que el viaje tiene 8 días', listo[:200])
+        chk(bool(m2) and int(m2.group(2)) == usados and int(m2.group(1)) == usados - de_mas, f'E: «alcanzan {usados - de_mas} días: repartí las visitas en {usados}»: días del viaje, no jornadas', listo[:260])
+        chk(bool(m1) and bool(m2) and int(m2.group(2)) <= int(m1.group(2)), 'E: nunca dice que repartió en más días de los que tiene el viaje', listo[:260])
         pg.context.close()
 
     chk(not any(todos), 'sin errores de página', [e for errs in todos for e in errs][:3])

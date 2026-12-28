@@ -439,8 +439,8 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // por visita y la caminata hasta las estaciones), con el nivel de caminata y la movilidad del viajero. Es una estimación, como en pantalla:
   //   · incluye lo que se camina hasta las estaciones, así que cargar las estaciones de una ciudad puede cambiar qué día va primero
   //     (no qué lugares se eligen, ni los tramos, ni el orden dentro del día);
-  //   · se mide cada grupo en el día en que quedó. Si al cambiarlo de día cambia el horario de algún lugar, el orden dentro del día puede
-  //     moverse y con él unas cuadras: no se vuelve a medir (serían días × días simulaciones);
+  //   · se mide cada grupo una sola vez, en el día en que quedó: en otro día da lo mismo, porque el día de la semana solo cuenta para los
+  //     cierres y un grupo nunca va a un día en que algo suyo cierra (y solo se mueve entre días que arrancan a la misma hora);
   //   · los lugares se pasan en el orden del catálogo (ORD), el mismo en que los recibe la pantalla: con 8 paradas o más el orden del día
   //     se busca por aproximación y depende del orden de entrada.
   const ORD = new Map(POOL.map((it, i) => [it.id, i]));
@@ -692,16 +692,21 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // livianos(): cuántos días comunes quedan por debajo del piso en un reparto. «Común» es el día que el orden por cansancio puede cambiar
   // de lugar: sin entradas con fecha, sin lugares tuyos y con el horario de siempre (incluye el día compartido entre dos ciudades cuando
   // no arranca más tarde: no puede quedar libre, pero su grupo de lugares sí puede terminar en otro día).
-  // `semilla`: el armado de prueba con el que se decidió repartir. Es un armado completo y cumple el piso: la búsqueda parte de él, así que el
-  // resultado nunca es peor (aunque los sondeos se hayan llevado casi todo el tiempo). `sondeos`: el primer armado de prueba de cada juego de días.
+  // `semilla`: el armado de prueba con el que se decidió repartir. Es un armado completo, tiene los lugares y cumple el piso: la búsqueda parte
+  // de él y solo lo cambia por otro que también los cumpla (ver `mejora`). `sondeos`: el primer armado de prueba de cada juego de días.
   // `reparto` (para el informe y las pruebas): cuántos días hacían falta con jornadas llenas y en cuántos se repartió; null si no sobraban días.
-  let piso = 0, semilla = null, reparto = null, perdido = 0;
+  // `nucleo` y `minLug`: los lugares elegidos y cuántos de ellos tienen que entrar como mínimo cuando se reparte: los mismos que entraban
+  // sin repartir (ver `mejora`, más abajo).
+  // `desde`: el primer arranque que le queda por probar a la búsqueda (los anteriores ya se hicieron como armados de prueba del reparto).
+  let piso = 0, semilla = null, reparto = null, perdido = 0, nucleo = [], minLug = 0, desde = 0;
   const sondeos = new Map();
+  const comun = d => !pinnedDays.has(d) && slot(d).keep.length === 0 && !restricted(d);
   const livianos = (dOf, act, min) => {
     const tm = {};
     for (const [id, d] of Object.entries(dOf)) tm[d] = (tm[d] || 0) + tOf(BY_ID[id]);
-    return act.filter(d => !pinnedDays.has(d) && slot(d).keep.length === 0 && !restricted(d) && (tm[d] || 0) < min).length;
+    return act.filter(d => comun(d) && (tm[d] || 0) < min).length;
   };
+  const entran = r => nucleo.filter(it => r.dayOf[it.id] != null).length;
   if (loose.length) {
     R = R0; reset();
     const full = pickCore(), cnt = {};
@@ -711,7 +716,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
       for (let k = 0; k < 2 && n < full.length; k++) { const r = attempt(k, Date.now() + 1500); if (!k) sondeos.set(act.join(), r); n = Math.max(n, full.filter(it => r.dayOf[it.id] != null).length); }
       return n;
     };
-    let found = null, target = null;
+    let found = null, target = null, base = 0;   // base: cuántos de los lugares elegidos entran con los días necesarios (en su armado de prueba)
     for (let m = 0; m < loose.length; m++) {
       const act = [...hard, ...loose.slice(0, m)].sort((a, b) => a - b);
       if (!act.length) continue;
@@ -721,13 +726,13 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
       if (CORE.some(c => (cnt[c] || 0) > act.length * dayCap(c))) continue;                          // pasaría el máximo por día
       if (target == null) target = probe(R0);                                                         // lo que entra usando todos los días
       const pr = probe(act);
-      if (pr >= target - Math.floor(target * 0.06)) { found = act; break; }   // se tolera perder un lugar de cada ~17 (los menos importantes)                                          // y con menos días no se pierde ningún lugar
+      if (pr >= target - Math.floor(target * 0.06)) { found = act; base = pr; break; }   // se tolera perder un lugar de cada ~17 (los menos importantes)                                          // y con menos días no se pierde ningún lugar
     }
     // v58.59 · Caminatas 6A (Franco, 27/12/2026: «en vez de 5 full, hacer 7 con un par de días más livianos. No rellenar todo»): si sobran
     // días se reparte sin exagerar. Como mucho, un 40 % más de días que los necesarios con jornadas llenas (topeDeDias, lib/reparto.js).
-    // De más a menos días, se queda el primer número con el que un armado de prueba no pierde lugares (con la misma tolerancia de arriba:
-    // 1 de cada 17, respecto de lo que entra usando todos los días) ni deja un día por debajo de media jornada (pisoDeDia, con su 10 % de
-    // tolerancia); si ninguno sirve, quedan los días necesarios, como hasta la v58.58. El resto queda libre al final, como siempre.
+    // De más a menos días, se queda el primer número con el que un armado de prueba no pierde ningún lugar respecto de los días necesarios
+    // (tienen que entrar al menos los `base` que entraban sin repartir) ni deja un día por debajo de media jornada (pisoDeDia, con su 10 %
+    // de tolerancia); si ninguno sirve, quedan los días necesarios, como hasta la v58.58. El resto queda libre al final, como siempre.
     // Tiempo: estos armados de prueba solo se hacen antes del 60 % del tiempo (REPARTO_SHARE) y entre todos no usan más del 20 %
     // (REPARTO_MAX). Lo que se llevan los que se descartan (`perdido`) se le devuelve a la etapa de arranques distintos de la búsqueda.
     if (found) {
@@ -736,19 +741,22 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
       const tope = topeDeDias({ necesarios: found.length, disponibles: R0.length, minutos, jornada: budget });
       const tRep = Math.min(Date.now() + maxMs * REPARTO_MAX, t0 + maxMs * REPARTO_SHARE);
       reparto = { necesarios: found.length, usados: found.length };
-      for (let n = tope; n > found.length; n--) {
+      let corta = false;
+      for (let n = tope; n > found.length && !corta; n--) {
         const act = [...hard, ...loose.slice(0, n - hard.length)].sort((a, b) => a - b);
-        let r = sondeos.get(act.join()), gasto = 0;                                                             // el armado de prueba con todos los días ya está hecho
-        if (!r) {
+        const sirve = r => full.filter(it => r.dayOf[it.id] != null).length >= base   // con estos días no se pierde ningún lugar
+          && !livianos(r.dayOf, act, pisoDeDia(budget));                              // y ningún día queda demasiado liviano
+        // hasta dos armados de prueba por número de días, como en probe(): el 0 no sortea nada (con todos los días ya está hecho) y el 1 arranca
+        // de otras semillas (`base` también es lo mejor de dos, así que con uno solo el reparto corría con desventaja: Hallstatt)
+        let r = sondeos.get(act.join()) || null, k = r ? 1 : 0, gasto = 0;
+        for (; !(r && sirve(r)) && k < 2; k++) {
           const tA = Date.now();
-          if (tA >= tRep || (shouldStop && shouldStop())) break;
-          R = act; r = attempt(0, Math.min(tA + 1500, tRep)); gasto = Date.now() - tA;
+          if (tA >= tRep || (shouldStop && shouldStop())) { corta = true; break; }
+          R = act; r = attempt(k, Math.min(tA + 1500, tRep)); gasto += Date.now() - tA;
           yield { t: Math.min(1, (Date.now() - t0) / maxMs), tried: 0 };                                       // que la pantalla respire entre un armado de prueba y otro
         }
-        const sirve = full.filter(it => r.dayOf[it.id] != null).length >= target - Math.floor(target * 0.06)   // con estos días no se pierden lugares
-          && !livianos(r.dayOf, act, pisoDeDia(budget));                                                       // y ningún día queda demasiado liviano
-        if (!sirve) { perdido += gasto; continue; }
-        found = act; piso = pisoDeDia(budget); semilla = r; reparto.usados = n; break;
+        if (!(r && sirve(r))) { perdido += gasto; continue; }
+        found = act; piso = pisoDeDia(budget); semilla = r; desde = k; nucleo = full; minLug = base; reparto.usados = n; break;
       }
     }
     R = found || R0; reset();
@@ -758,11 +766,16 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // se prueban muchos repartos (cada uno parte de semillas distintas) y después se sigue mejorando el mejor, mientras haya tiempo
   let best = semilla, stale = 0, tried = semilla ? 1 : 0;
   const prog = () => ({ t: Math.min(1, (Date.now() - t0) / maxMs), tried });
-  // v58.59: si se repartió en días de más, un reparto que deja un día por debajo de media jornada no le gana a uno que no (después manda el
-  // puntaje, como siempre). Sin días de más, `piso` es 0 y se compara solo el puntaje, igual que hasta la v58.58.
+  // v58.59: si se repartió en días de más, manda primero que repartir no cueste lugares ni deje días flojos, y recién después el puntaje:
+  //   1. un reparto al que le faltan lugares elegidos (menos que `minLug`: los que entraban con los días necesarios, sin repartir) no le gana
+  //      a uno que los tiene (la búsqueda sola podía preferir uno más corto con menos lugares: Pula, 8 días, bajaba de 27 a 25);
+  //   2. uno que deja un día por debajo de media jornada no le gana a uno que no;
+  //   3. el puntaje, como siempre.
+  // La semilla cumple 1 y 2, así que el resultado también. Sin días de más, `piso` es 0 y se compara solo el puntaje, igual que hasta la v58.58.
+  const faltan = r => (r.fal == null ? (r.fal = piso ? Math.max(0, minLug - entran(r)) : 0) : r.fal);
   const flojos = r => (r.liv == null ? (r.liv = piso ? livianos(r.dayOf, R, piso) : 0) : r.liv);
-  const mejora = (r, b) => flojos(r) < flojos(b) || (flojos(r) === flojos(b) && r.score < b.score - 1e-6);
-  for (let k = semilla ? 1 : 0; k < TRIES; k++) {   // con semilla, el arranque 0 (el que no sortea nada) ya está hecho: es la semilla
+  const mejora = (r, b) => (faltan(r) !== faltan(b) ? faltan(r) < faltan(b) : flojos(r) !== flojos(b) ? flojos(r) < flojos(b) : r.score < b.score - 1e-6);
+  for (let k = desde; k < TRIES; k++) {   // con semilla, los primeros arranques ya están hechos (uno de ellos es la semilla)
     const now = Date.now();
     if (k > 0 && (now > t0 + maxMs * START_SHARE + perdido || tEnd - now < 25 || (shouldStop && shouldStop()))) break;
     const r = attempt(k, Math.min(now + SLICE_MS, tEnd)); tried++;
@@ -776,6 +789,9 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
     if (kicks % 3 === 0) yield prog();
   }
   best.dayOf = fatigueOrder(best.dayOf);
+  // para el informe, la pantalla y las pruebas: si se repartió, cuántos de los lugares elegidos entraron (y el mínimo exigido) y qué días son
+  // los comunes, los que el reparto dejó más livianos a propósito (los de entradas, lugares tuyos u horario propio no los tocó)
+  if (reparto && reparto.usados > reparto.necesarios) Object.assign(reparto, { entran: entran(best), minimo: minLug, dias: R.filter(comun) });
 
   for (const it of POOL) if (best.dayOf[it.id] != null && !fixedIds.has(it.id)) out.push({ id: it.id, day: best.dayOf[it.id], ...(isExt(it) ? { outside: true } : {}) });
   for (const id of fixedIds) out.push({ id, day: best.dayOf[id] });

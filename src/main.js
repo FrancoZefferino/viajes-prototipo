@@ -3401,8 +3401,9 @@ async function buildWizard(chosen) {
       doneMs += legMs;
       res.assign.forEach(a => { if (ks[a.day] != null) assign.push({ ...a, day: ks[a.day] }); });
       (res.free || []).forEach(i => { if (ks[i] != null) freeK.push(ks[i]); });
-      // v58.59 · Caminatas 6A: en esta ciudad sobraban días y las visitas se repartieron en más días de los necesarios (días más livianos a propósito)
-      if (res.reparto && res.reparto.usados > res.reparto.necesarios) reparto.push({ ...res.reparto, ks: ks.filter((k, i) => !(res.free || []).includes(i)) });
+      // v58.59 · Caminatas 6A: en esta ciudad sobraban días y las visitas se repartieron en más días de los necesarios. `ks`: los días que
+      // quedaron más livianos a propósito (los comunes; los que tienen entrada, visitas mantenidas u horario propio el reparto no los toca)
+      if (res.reparto && res.reparto.usados > res.reparto.necesarios) reparto.push({ necesarios: res.reparto.necesarios, usados: res.reparto.usados, ks: (res.reparto.dias || []).map(i => ks[i]).filter(k => k != null) });
       notes.push(...res.notes); score += res.score; dist += res.km;
       for (const [c, l] of Object.entries(res.spare || {})) spare[c] = [...(spare[c] || []), ...l];
     }
@@ -3497,7 +3498,8 @@ function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pa
     return parts.join(', ').replace(/, ([^,]*)$/, ' y $1');
   };
   // v58.59 · Caminatas 6A: si sobraban días y las visitas se repartieron en más días de los necesarios, se dice (alcanzaban N; van en M, más livianos)
-  const usados = ks.length - free.length, deMas = reparto.reduce((s, x) => s + (x.usados - x.necesarios), 0), bastan = usados - deMas;
+  // (se cuentan días del viaje, no jornadas: el día que comparten dos ciudades son dos jornadas y un solo día)
+  const usados = new Set(ks.filter(k => !free.includes(k)).map(k => (J[k] ? J[k].num : k))).size, deMas = reparto.reduce((s, x) => s + (x.usados - x.necesarios), 0), bastan = usados - deMas;
   const libresTxt = free.length ? `${free.length === 1 ? 'el' : 'los'} ${lst(free)} ${free.length === 1 ? 'queda libre' : 'quedan libres'}` : '';
   const freeTxt = !free.length && !deMas ? '' : ` Con tus preferencias alcanzan ${bastan} día${bastan === 1 ? '' : 's'}: `
     + (deMas ? `repartí las visitas en ${free.length ? '' : 'los '}${usados} para que los días queden más livianos${free.length ? ' y ' : ''}` : '') + libresTxt + '.';
