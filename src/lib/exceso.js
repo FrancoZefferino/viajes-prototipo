@@ -27,6 +27,7 @@ import { walkLimits, profileFor, WALK_TOL } from './prefs.js';
 import { desgloseDia, totalDia } from './caminata.js';
 import { dayBudgetOf } from './autoplan.js';
 import { evalUpTo, entriesOf, locked, closedOnDay, dayHas, look, fails, moveEntry, addKm, roomOn } from './dayfit.js';
+import { paseoDePueblo } from './pueblos.js';
 
 export const PISO_VISITAS = 3;
 export const CATS_PISO = ['monumento', 'museo', 'parque', 'excursion', 'paseo'];   // las tiendas y los restaurantes no cuentan como visita
@@ -83,7 +84,8 @@ const norm = o => ({
 function porQueNo(e, d, o) {
   const it = BY_ID[e.id];
   if (it.custom || it.mine) return 'propio';
-  if (o.must.has(e.id)) return 'imprescindible';
+  // v58.60: el paseo de un pueblo llega acá entre los «imprescindibles» (lo cuida el armado), pero la persona no lo marcó: tiene su motivo
+  if (o.must.has(e.id)) return paseoDePueblo(it.city) === e.id ? 'pueblo' : 'imprescindible';
   if (locked(e, d)) return 'fijado';
   if (!o.made.has(e)) return 'ya-estaba';
   return null;
@@ -198,7 +200,7 @@ function valeSiempre(d, fix, otras, o, f) {
 // Los días pasados entre `days` (los que se armaron en la corrida), en orden, cada uno con lo que haría su ajuste:
 //   [{ d, over: walkOver(d), fix: { ok: true, steps, total } | { ok: false, why, paseo? } }]
 //   steps: [{ kind: 'swap', uid, out: { id, name, km }, in: { id, name, km } } | { kind: 'move', uid, id, name, km, to } | { kind: 'drop', uid, id, name, km }]
-//   why: 'sin-paseo' | 'propio' | 'imprescindible' | 'fijado' | 'ya-estaba' | 'piso' | 'pausa' | 'cambio-ciudad' | 'no-alcanza'
+//   why: 'sin-paseo' | 'propio' | 'imprescindible' | 'pueblo' | 'fijado' | 'ya-estaba' | 'piso' | 'pausa' | 'cambio-ciudad' | 'no-alcanza'
 // opts: lo mismo que recibe repairDays (made, must, spare, days, capOf, slack, pace, afterOf).
 // No cambia nada: prueba y deshace. El viajero puede ajustar unos días y otros no, así que lo que se le muestra a cada día tiene que poder
 // hacerse, y dar el total mostrado, se ajusten o no los demás. Para eso:

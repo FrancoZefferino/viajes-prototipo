@@ -119,7 +119,9 @@ with sync_playwright() as p:
     def _():
         pg, errs = mk(b, 390); todos.append(errs)
         setup(pg, *HALLSTATT); wz_abrir(pg, 2, ms=2000); wz_todos(pg); wz_seguir(pg)
-        wz_elegir(pg, 'excl', [W]); generar(pg)
+        wz_elegir(pg, 'excl', [W])
+        chk(aviso(pg) is None, 'D: con el paseo en «Lugares a excluir», el paso 3 ya no dice que va siempre', aviso(pg))
+        generar(pg)
         a = pg.evaluate("App._wz && App._wz.args")
         chk(a and W in a[0]['exclude'], 'D (control): el armado recibió el paseo como excluido', a and a[0]['exclude'])
         chk(paseos(pg) == [], 'D: si la persona excluyó el paseo del pueblo, no entra', paseos(pg))
@@ -168,6 +170,39 @@ with sync_playwright() as p:
         ps = paseos(pg)
         chk(len(ps) == 1 and ps[0][0] == W_MELK and ps[0][1] >= 2, 'G: el itinerario trae el paseo de Melk una sola vez, en un día de Melk, y ningún paseo de Viena', ps)
         chk(not errs, 'G: sin errores de página', errs[:3])
+        pg.context.close()
+
+    @sec('I. Viena y Melk, sin armar ningún día de Melk')
+    def _():
+        pg, errs = mk(b, 390); todos.append(errs)
+        viaje = {'trip': {'city': 'viena', 'legs': [{'id': 'L1', 'city': 'viena', 'start': '2027-03-09', 'end': '2027-03-11', 'hotel': None},
+                                                  {'id': 'L2', 'city': 'melk', 'start': '2027-03-11', 'end': '2027-03-13', 'hotel': None}]},
+                 'transfers': {'L1>L2': {'type': 'tren', 'depT': '10:00', 'arrT': '11:10', 'arrDate': '2027-03-11'}}}
+        setup(pg, 'viena', '2027-03-09', '2027-03-11', extra=viaje); wz_abrir(pg, 2, ms=2000); wz_todos(pg)
+        ks = pg.evaluate("[...document.querySelectorAll('.wdays .wday')].filter(w => /Melk/.test(w.innerText)).map(w => +w.dataset.k)")
+        for k in ks: pg.uncheck(f'.wday[data-k="{k}"] .w_day'); pg.wait_for_timeout(80)
+        wz_seguir(pg)
+        chk(len(ks) >= 2, 'I (control): el paso 2 muestra los días de Melk', ks)
+        chk(pg.locator('.wz #wzpueblo').count() == 0, 'I: si no se arma ningún día de Melk, el paso 3 no dice que su paseo va siempre', aviso(pg))
+        chk(not errs, 'I: sin errores de página', errs[:3])
+        pg.context.close()
+
+    @sec('J. Hallstatt, Viena y otra vez Hallstatt')
+    def _():
+        pg, errs = mk(b, 390); todos.append(errs)
+        tren = lambda sale, llega, dia: {'type': 'tren', 'depT': sale, 'arrT': llega, 'arrDate': dia}
+        viaje = {'trip': {'city': 'hallstatt', 'legs': [{'id': 'L1', 'city': 'hallstatt', 'start': '2027-03-09', 'end': '2027-03-11', 'hotel': None},
+                                                      {'id': 'L2', 'city': 'viena', 'start': '2027-03-11', 'end': '2027-03-13', 'hotel': None},
+                                                      {'id': 'L3', 'city': 'hallstatt', 'start': '2027-03-13', 'end': '2027-03-15', 'hotel': None}]},
+                 'transfers': {'L1>L2': tren('09:00', '13:00', '2027-03-11'), 'L2>L3': tren('09:00', '13:00', '2027-03-13')}}
+        setup(pg, 'hallstatt', '2027-03-09', '2027-03-11', extra=viaje); wz_abrir(pg, 2, ms=5000); wz_todos(pg); wz_seguir(pg)
+        chk(aviso(pg) == AVISO, 'J: el aviso nombra a Hallstatt una sola vez', aviso(pg))
+        generar(pg)
+        fijos = [x.get('paseoFijo') for x in (pg.evaluate("App._wz && App._wz.args") or []) if x['city'] == 'hallstatt']
+        chk(fijos == [W, None], 'J: un pueblo que aparece dos veces en el viaje recibe su paseo fijo solo la primera vez', fijos)
+        ps = [x for x in paseos(pg) if x[0] == W]
+        chk(len(ps) == 1, 'J: el paseo del pueblo queda una sola vez en el viaje', ps)
+        chk(not errs, 'J: sin errores de página', errs[:3])
         pg.context.close()
 
     chk(not any(todos), 'sin errores de página', [e for errs in todos for e in errs][:3])

@@ -3047,7 +3047,9 @@ const wzHasWalks = () => tripCities().some(c => cityItems(c).some(i => i.cat ===
 const wzExcByCity = () => tripCities().map(c => [c, cityItems(c).filter(i => i.cat === 'excursion')]).filter(x => x[1].length);
 const wzCapTxt = () => (WZ.capTotal > 0 ? `${CUR_SYM[getDisplayCur()]} ${numTxt(capPerPerson(WZ.capTotal, S.budget.people))}` : 'Sin tope');
 // v58.60 · Pueblos: en un pueblo el paseo principal entra siempre al armado (lib/pueblos.js); el paso 3 lo avisa debajo de «Paseos a pie»
-const wzPueblos = () => tripCities().filter(c => paseoDePueblo(c) && BY_ID[paseoDePueblo(c)]);
+// Los pueblos del viaje en los que este armado va a poner el paseo: se arma algún día suyo y la persona no lo puso en «Lugares a excluir»
+// (revisión independiente del 28/12/2026: el aviso no puede decir «va siempre» de un pueblo que no se arma o de un paseo excluido)
+const wzPueblos = () => tripCities().filter(c => { const w = paseoDePueblo(c); return w && BY_ID[w] && !WZ.excl.has(w) && Object.values(WZ.days || {}).some(d => d.on && d.city === c); });
 const wzPuebloNote = () => { const l = wzPueblos().map(cityName); return l.length ? `<p class="wzhint" id="wzpueblo">${ic('footprints', 14)} En ${esc(listTxt(l))}, el paseo por el pueblo va siempre, aunque «Paseos a pie» esté apagado. Después lo podés sacar como cualquier visita.</p>` : ''; };
 const wzWalkBox = () => (WZ.walks ? `<div class="wzline wzin"><span>Máximo por día</span>${wzStepper('paseo', WZ.walkN, 1, 10)}</div>` : '');
 function wzStep3() {
@@ -3389,7 +3391,8 @@ async function buildWizard(chosen) {
       // pero los compararía con cada lugar en cada reparto y tardaría más en llegar al mismo itinerario: ver paseosFueraDelArmado en lib/traza.js)
       // v58.60 · Pueblos: en un pueblo su paseo principal entra siempre (aunque no se hayan pedido paseos): no queda fuera de la búsqueda y se le
       // pasa al armado, que lo deja fijo en el primer día en el que entra (lib/autoplan.js, paseoFijo). En las demás ciudades `fijo` es null y nada cambia.
-      const fijo = paseoDePueblo(l.city);
+      // Un pueblo que aparece dos veces en el viaje (ida y vuelta): el paseo va la primera vez; la segunda no se repite.
+      const delPueblo0 = paseoDePueblo(l.city), fijo = delPueblo0 && !assign.some(a => a.id === delPueblo0) ? delPueblo0 : null;
       const sinPedir = paseosFueraDelArmado(pd, cityItems(l.city)).filter(id => id !== fijo);
       fuera.push(...sinPedir);
       const opts = { start: J[ks[0]].date, dates: ks.map(k => J[k].date), exclude: sinPedir.length ? [...new Set([...exclude, ...sinPedir])] : exclude, slots, days: ks.length, perDay: pd, pace, hotel: l.hotel || null,
@@ -3587,6 +3590,7 @@ function excNo(r) {   // por qué ese día no tiene ajuste
       return `No hay un paseo a pie para ajustar: el total viene ${listTxt(de)}.`;
     }
     case 'imprescindible': return `No lo ajusto: «${n}» es imprescindible para vos.`;
+    case 'pueblo': return `No lo ajusto: «${n}» es el paseo del pueblo. Si querés caminar menos, lo podés sacar a mano.`;   // v58.60
     case 'propio': return `No lo ajusto: «${n}» es una caminata tuya.`;
     case 'fijado': return `No lo ajusto: «${n}» tiene hora fijada o entrada.`;
     case 'ya-estaba': return `No lo ajusto: «${n}» ya estaba en el día antes de armar.`;

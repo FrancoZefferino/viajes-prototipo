@@ -79,12 +79,18 @@ regla.mjs + el catálogo    ┘                         │
 - Un id que no existe, que no es un paseo o que es una caminata propia se ignora.
 
 ### 3.3 El orden del día (`src/lib/optimizer.js`, `orderDay`) — **es motor**
-- Si la ciudad es un pueblo y el día tiene su paseo, se busca el mejor orden que **arranca por el paseo**: antes de su primer tramo solo puede
+- Si la ciudad es un pueblo y el día tiene su paseo, se buscan los órdenes que **arrancan por el paseo**: antes de su primer tramo solo puede
   haber lugares del paseo (a 150 m o menos de su recorrido). Si en ninguno de los dos sentidos del paseo se puede, alcanza con que el bloque del
   paseo vaya primero.
-- **No es a cualquier costo.** Ese orden se compara con el orden libre (el de siempre) y queda el del paseo primero **salvo** que por eso haya
-  más problemas de horario (llegar tarde a una hora fija, un lugar que cierra antes de terminar la visita, pasar la hora máxima del día o la del
-  traslado) o el día termine más de 45 minutos después (`PUEBLO_MAX_MIN`). En ese caso queda el orden libre.
+- **No es a cualquier costo.** Se compara con el orden libre (el de siempre) y queda el mejor orden que arranca por el paseo **sin empeorar
+  nada del horario**: a ninguna hora fija (una entrada) se llega más tarde, ninguna visita termina más minutos después del cierre de su lugar,
+  el día no pasa más de la hora máxima elegida ni de la del traslado (ni de la hora de terminar de un día cortado), y no termina más de 45
+  minutos después (`PUEBLO_MAX_MIN`). Se mira **lugar por lugar y en minutos**, no la cantidad de problemas (`fueraDeHora`, `empeoraElDia`).
+  Si ningún orden que arranca por el paseo cumple, queda el orden libre.
+- La primera versión contaba problemas sin mirar cuáles: cambiaba «un museo cierra 10 minutos antes» por «llegás tarde a tu entrada». Lo
+  encontró la revisión independiente del 28/12/2026 (en 99 de 856 días con una hora fija). No volver a comparar por cantidad.
+- Consecuencia conocida: con una entrada a media mañana, el paseo puede no ir primero. Los lugares pegados al paseo van en su mismo bloque
+  (antes o después de él), y si ese bloque entero no entra antes de la entrada, queda el orden libre aunque el paseo solo sí entrara.
 - No corre en el Modo Viaje cuando se recalcula desde donde estás (`ctx.startPos`), ni si el día no tiene el paseo (la persona lo sacó).
 - `ctx.sinPueblo` apaga la regla: lo usan las pruebas para comparar con el orden libre. La pantalla no lo pasa.
 
@@ -103,16 +109,27 @@ regla.mjs + el catálogo    ┘                         │
   la torre, el mirador, el yacimiento y todo el casco en un solo día).
 - **Hallstatt, la mina de sal** estaba dos veces en el catálogo; se quitó `wd-Q27952749` (queda `wd-osmn4766732678`, la estación del funicular,
   que trae el horario). Es la primera vez que se saca un id publicado: quedó anotado en `tests/unit/fixtures/etapa-23.json` (`quitados`). En un
-  viaje guardado que la tenía, esa visita deja de mostrarse.
+  viaje guardado que la tenía, esa visita deja de mostrarse (probado en el navegador: sin errores). Además: una entrada cargada para ese
+  lugar queda con el título «Lugar»; al restaurar una copia de seguridad esa entrada se descarta (`src/lib/backup.js`); y una caminata propia
+  que lo usaba de punta se descarta al importar (`src/lib/share.js`). Redirigir el id viejo al que quedó es migrar datos guardados: necesita
+  el OK de Franco. **La próxima vez que haya que sacar un id publicado, decidir primero si se redirige.**
+- **Un pueblo que aparece dos veces en el viaje** (ida y vuelta): el paseo va la primera vez; la segunda no se repite (`src/main.js`).
+- **Ningún día del pueblo se puede armar** (todos con excursión o sin horario): el paseo no entra y el armado lo avisa.
+- **Ajuste por caminata**: si el paseo del pueblo es lo que hace pasar el día de lo que la persona quiere caminar, la ventana dice «es el
+  paseo del pueblo. Si querés caminar menos, lo podés sacar a mano» (motivo `pueblo` en `src/lib/exceso.js`), no «es imprescindible para vos».
 - **Hallstatt, el osario (Beinhaus)** no está: no vino en lo descargado. Entra cuando se vuelva a descargar la ciudad.
 
 ## 5. Pruebas
 
 - `tests/unit/pueblos.test.mjs`: la regla (exacta), los datos (la lista es la aprobada; `src/data/pueblos.js` es lo que da el generador; cada
   pueblo tiene su paseo, sus habitantes con fuente y sus excepciones con motivo; **toda ciudad con forma de pueblo tiene los habitantes
-  cargados**), el armado (los 29 pueblos, 1 a 3 días, con entrada, excluido, día lleno, llegada tarde) y el orden del día.
+  cargados**), el armado (los 29 pueblos, 1 a 3 días, con entrada, excluido, día lleno, llegada tarde, ningún día para armar), el orden del
+  día, qué dato de habitantes se toma (`mejorDato`) y el motivo del ajuste por caminata.
+- El orden del día se prueba con una medida propia de la prueba (`medirDia`, `empeora`: minutos por lugar, con los horarios de cada paso), no
+  con la cuenta del motor: el Día 1 de los 29 pueblos con una hora fija en cada lugar a cinco horas distintas (más de 400 días), con «Hasta
+  las…» y con día de traslado. **Si se toca `orderDay`, esa parte tiene que seguir dando cero casos.**
 - `tests/browser/t78.py`: lo que ve el viajero (el aviso, el itinerario, el día en pantalla, sacarlo a mano, excluirlo, una ciudad que no es
-  un pueblo, un viaje con una ciudad y un pueblo).
+  un pueblo, un viaje con una ciudad y un pueblo, un pueblo cuyos días no se arman, un pueblo que aparece dos veces).
 - `tests/unit/ids.test.mjs`: el id quitado de Hallstatt.
 - El armado trabaja contra el reloj: se comprueba la regla sobre lo que devuelve, nunca un itinerario exacto.
 
@@ -123,6 +140,8 @@ regla.mjs + el catálogo    ┘                         │
 2. Para cada una: buscar su elemento en Wikidata (el de la **localidad**, no el del municipio ni la provincia) y
    `node scripts/pueblos/habitantes.mjs <ciudad>=<Q…>` (o `<ciudad>="Título del artículo en la Wikipedia en inglés"`). El script muestra el
    nombre y la descripción del elemento y a cuántos km queda del centro de la ciudad: si queda a más de 15 km no escribe (es otro lugar).
+   **El script no distingue una localidad de su municipio** (los dos quedan cerca del centro): hay que leer la descripción que muestra y, si
+   dice «municipio» y existe un elemento para la localidad, usar ese. Un municipio da más habitantes y puede dejar afuera un pueblo que cumple.
    Desde un entorno con salida por proxy: `NODE_USE_ENV_PROXY=1 node scripts/pueblos/habitantes.mjs …`.
 3. `node scripts/pueblos/generar.mjs` → escribe `src/data/pueblos.js` y muestra el informe.
 4. **Si aparece un pueblo nuevo o deja de serlo uno que estaba: frenar y consultarle a Franco** antes de publicar (la lista aprobada está fija en

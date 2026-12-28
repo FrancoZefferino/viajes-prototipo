@@ -151,6 +151,21 @@ const sufijo = (free, days) => igual([...free].sort((a, b) => a - b), [...Array(
   t(lleno.paseos.length === 1 && lleno.paseos[0].id === W && lleno.paseos[0].day === 1, 'si el primer día ya está lleno con lugares tuyos, el paseo va al primer día en el que entra', [tm, lleno.paseos]);
   const llenos = arma('hallstatt', 1, { slots: [{ from: 570, keep: suyos }] });
   t(llenos.paseos.length === 0 && llenos.r.notes.some(n => /no entró/.test(n) && n.includes(D.BY_ID[W].name)), 'si no entra en ningún día, no se fuerza y se avisa', [llenos.paseos, llenos.r.notes]);
+  // ningún día de la ciudad se puede armar (todos toman una excursión): tampoco se fuerza, y se avisa
+  {
+    const exc = D.cityItems('hallstatt').find(x => x.cat === 'excursion');
+    if (exc) {
+      const r = arma('hallstatt', 1, { excursions: [exc.id], perDay: { excursion: 1 } });
+      t(r.paseos.length === 0 ? r.r.notes.some(n => /no entró/.test(n) && n.includes(D.BY_ID[W].name)) : r.paseos.length === 1, 'si el único día se va en una excursión, el paseo no se fuerza y se avisa', [r.paseos, r.r.notes]);
+    }
+  }
+  // ningún día de la ciudad tiene horario para armar (cada uno con menos de 75 minutos): no se arma nada, y del paseo se avisa
+  {
+    const r = arma('hallstatt', 2, { slots: [{ from: 18 * 60, until: 18 * 60 + 30, keep: [] }, { from: 18 * 60, until: 18 * 60 + 30, keep: [] }] });
+    t(r.r.assign.length === 0 && r.r.notes.some(n => /no entró/.test(n) && n.includes(D.BY_ID[W].name)), 'si ningún día tiene horario para armar, el paseo del pueblo no entra y se avisa', [r.r.assign.length, r.r.notes]);
+    const sin = arma('hallstatt', 2, { fijo: false, slots: [{ from: 18 * 60, until: 18 * 60 + 30, keep: [] }, { from: 18 * 60, until: 18 * 60 + 30, keep: [] }] });
+    t(sin.r.notes.every(n => !/no entró/.test(n)), '…y sin paseo fijo ese aviso no aparece', sin.r.notes);
+  }
   // el primer día arranca tarde (llegada): el paseo entra igual si hay rato
   const tarde = arma('hallstatt', 2, { slots: [{ from: 16 * 60, keep: [] }, { from: 570, keep: [] }] });
   t(tarde.paseos.length === 1 && tarde.paseos[0].day === 0, 'el día de llegada (desde las 16:00) tiene rato para el paseo: va ese día', tarde.paseos);
@@ -163,7 +178,29 @@ const CERCA = P.CERCA_PUEBLO_KM;
 const lineaDe = W => D.BY_ID[W].traza || D.BY_ID[W].path;
 const antesDelPaseo = (orden, W) => { const k = orden.findIndex(id => raiz(id) === W); return k < 0 ? null : orden.slice(0, k).filter(id => projectOnPath(lineaDe(W), D.BY_ID[id]).dist > CERCA + 1e-9); };
 const ctxDe = (city, iso, extra = {}) => { const dt = new Date(iso + 'T12:00:00'); return { fixed: {}, outside: {}, after: {}, pause: {}, tour: {}, limitMax: null, dayFrom: null, wd: dt.getDay(), month: dt.getMonth() + 1, hotel: null, city, profile: {}, prefs: {}, startMin: 0, endMax: null, trf: {}, cut: null, ...extra }; };
-const problemas = s => s.steps.filter(x => x.late || x.lateClose).length + (s.overLimit > 0 ? 1 : 0) + (s.overTransfer > 0 ? 1 : 0);
+// Los problemas de horario de un día, medidos acá con los horarios de cada paso (no con la cuenta del motor): por lugar, cuántos minutos se
+// llega tarde a su hora fija y cuántos minutos termina la visita después de su cierre; más lo que el día pasa de «Hasta las…» y del traslado.
+const medirDia = s => {
+  const tarde = {}, cierre = {};
+  for (const x of s.steps) {
+    const k = raiz(x.id);
+    if (x.fixed != null && x.arrive > x.fixed) tarde[k] = Math.max(tarde[k] || 0, x.arrive - x.fixed);
+    if (!x.outside && x.end > x.close) cierre[k] = Math.max(cierre[k] || 0, x.end - x.close);
+  }
+  return { tarde, cierre, limite: s.overLimit || 0, traslado: s.overTransfer || 0, fin: s.end };
+};
+const problemas = s => { const m = medirDia(s); return Object.keys(m.tarde).length + Object.keys(m.cierre).length + (m.limite > 0 ? 1 : 0) + (m.traslado > 0 ? 1 : 0); };
+// ¿En qué empeora el día `a` respecto del `b`? Lista vacía = en nada: ningún lugar llega más tarde a su hora fija ni pasa más su cierre, el día
+// no pasa más de «Hasta las…» ni de la hora del traslado, y no termina más de 45 minutos después.
+const empeora = (a, b) => {
+  const A = medirDia(a), B = medirDia(b), out = [], n = id => D.BY_ID[id].name;
+  for (const [k, v] of Object.entries(A.tarde)) if (v > (B.tarde[k] || 0) + 0.01) out.push(`llega ${Math.round(v)} min tarde a «${n(k)}» (con el orden libre, ${Math.round(B.tarde[k] || 0)})`);
+  for (const [k, v] of Object.entries(A.cierre)) if (v > (B.cierre[k] || 0) + 0.01) out.push(`«${n(k)}» termina ${Math.round(v)} min después de su cierre (con el orden libre, ${Math.round(B.cierre[k] || 0)})`);
+  if (A.limite > B.limite + 0.01) out.push(`pasa «Hasta las…» por ${Math.round(A.limite)} min (con el orden libre, ${Math.round(B.limite)})`);
+  if (A.traslado > B.traslado + 0.01) out.push(`pasa la hora del traslado por ${Math.round(A.traslado)} min (con el orden libre, ${Math.round(B.traslado)})`);
+  if (A.fin > B.fin + 45 + 0.01) out.push(`termina ${Math.round(A.fin - B.fin)} min después`);
+  return out;
+};
 {
   t(CERCA === 0.15, 'un lugar «es del paseo» si queda a 150 m o menos de su recorrido (la misma medida de la regla)', CERCA);
   // el primer día que armó el planificador en cada pueblo
@@ -174,11 +211,11 @@ const problemas = s => s.steps.filter(x => x.late || x.lateClose).length + (s.ov
     if (!ids || !ids.includes(W)) { mal.push([city, 'el primer día no tiene el paseo']); continue; }
     const o = orderDay(ids, ctx), libre = orderDay(ids, { ...ctx, sinPueblo: true });
     const s = simulate(o, ctx), sl = simulate(libre, ctx), antes = antesDelPaseo(o, W);
-    if (problemas(s) > problemas(sl) || s.end > sl.end + 45 + 1e-9) peor.push([city, problemas(s), problemas(sl), Math.round(s.end - sl.end)]);
+    if (empeora(s, sl).length) peor.push([city, ...empeora(s, sl)]);
     if (antes === null) mal.push([city, 'el orden perdió el paseo']);
     else if (antes.length) (igual(o, libre) ? libres : mal).push([city, antes.map(id => D.BY_ID[id].name)]);
   }
-  t(peor.length === 0, 'empezar por el paseo nunca deja un lugar fuera de horario ni alarga el día más de 45 minutos respecto del orden libre', peor);
+  t(peor.length === 0, 'empezar por el paseo no empeora el horario de ningún lugar ni alarga el día más de 45 minutos respecto del orden libre', peor);
   t(mal.length === 0, 'en el día del pueblo, antes del paseo solo hay lugares del paseo (a 150 m o menos): lo de afuera va después', mal);
   // donde empezar por el paseo era peor (un lugar fuera de horario o el día 45 min más largo) queda el orden de siempre: tiene que ser la excepción
   t(libres.length <= 3, `el orden de siempre queda solo como excepción (${libres.length} de ${LISTA.length} pueblos)`, libres);
@@ -216,7 +253,7 @@ const problemas = s => s.steps.filter(x => x.late || x.lateClose).length + (s.ov
   // «Hasta las…»: si empezar por el paseo hace pasar la hora máxima y el orden libre no, queda el orden libre
   for (const lim of [13 * 60, 15 * 60, 17 * 60]) {
     const cl = ctxDe('hallstatt', fecha(2), { limitMax: lim }), a = simulate(orderDay(ids, cl), cl), b = simulate(orderDay(ids, { ...cl, sinPueblo: true }), cl);
-    t(problemas(a) <= problemas(b) && a.end <= b.end + 45 + 1e-9, `con «Hasta las ${lim / 60}:00», empezar por el paseo no empeora el día`, [problemas(a), problemas(b), a.end, b.end]);
+    t(empeora(a, b).length === 0, `con «Hasta las ${lim / 60}:00», empezar por el paseo no empeora el día`, empeora(a, b));
   }
   // si el paseo se sumó a un día que ya tenía cosas («no antes de las 15:00»), no se espera hasta las 15 para arrancar el día por él
   const ca = ctxDe('hallstatt', fecha(2), { after: { [W]: 15 * 60 } }), oa = orderDay([YAC, TORRE, MIRADOR, W], ca), sa = simulate(oa, ca), sb = simulate(orderDay([YAC, TORRE, MIRADOR, W], { ...ca, sinPueblo: true }), ca);
@@ -224,6 +261,51 @@ const problemas = s => s.steps.filter(x => x.late || x.lateClose).length + (s.ov
   // sin el paseo en el día (la persona lo sacó), el día se ordena como siempre
   const sinW = ids.filter(id => id !== W);
   t(igual(orderDay(sinW, ctx), orderDay(sinW, { ...ctx, sinPueblo: true })), 'si la persona sacó el paseo, el día se ordena como siempre');
+}
+{
+  // Una hora fija manda SIEMPRE (revisión independiente del 28/12/2026: la primera versión contaba problemas sin mirar cuáles ni de cuántos
+  // minutos, y por arrancar por el paseo se llegaba tarde a una entrada a la que el orden libre llegaba bien).
+  // Caso de la revisión, Akureyri (miércoles de mayo): entrada a Nonnahús a las 13:15. El orden libre llega a tiempo; arrancando por el paseo se llegaba 132 minutos tarde.
+  const MAYO = '2027-05-05';   // miércoles
+  {
+    D.setCityData('akureyri');
+    const ids = ['wd-osmw420580954', 'wd-osmn12883875001', 'wd-Q1629739', PUEBLOS.akureyri], ctx = ctxDe('akureyri', MAYO, { fixed: { 'wd-osmw420580954': 13 * 60 + 15 } });
+    const a = simulate(orderDay(ids, ctx), ctx), b = simulate(orderDay(ids, { ...ctx, sinPueblo: true }), ctx);
+    t(Object.keys(medirDia(b).tarde).length === 0, '(control) Akureyri, entrada a las 13:15: con el orden libre se llega a tiempo', medirDia(b).tarde);
+    t(Object.keys(medirDia(a).tarde).length === 0 && empeora(a, b).length === 0, 'Akureyri, entrada a las 13:15: por arrancar por el paseo no se llega tarde a la entrada', empeora(a, b));
+  }
+  {
+    D.setCityData('rothenburg');
+    const ids = ['wd-Q1668828', 'wd-Q23787389', PUEBLOS.rothenburg], ctx = ctxDe('rothenburg', MAYO, { fixed: { 'wd-Q1668828': 14 * 60 } });
+    const a = simulate(orderDay(ids, ctx), ctx), b = simulate(orderDay(ids, { ...ctx, sinPueblo: true }), ctx);
+    t(Object.keys(medirDia(b).tarde).length === 0, '(control) Rothenburg, hora fija a las 14:00: con el orden libre se llega a tiempo', medirDia(b).tarde);
+    t(empeora(a, b).length === 0, 'Rothenburg, hora fija a las 14:00: no se cambia un cierre ajustado por llegar tarde a la hora fija', empeora(a, b));
+  }
+  // Los 29 pueblos, el Día 1 que armó el planificador: una hora fija en cada lugar, a cinco horas distintas
+  const mal = [], malLim = [], malTras = [];
+  let casos = 0, cambia = 0, aTiempo = 0;
+  for (const city of LISTA) {
+    D.setCityData(city);
+    const ids = globalThis.__DIA1[city], W = PUEBLOS[city];
+    if (!ids || !ids.includes(W)) continue;
+    for (const id of ids.filter(x => x !== W)) for (const h of [10, 11.5, 13, 14.5, 16]) {
+      const ctx = ctxDe(city, fecha(2), { fixed: { [id]: h * 60 } });
+      const o = orderDay(ids, ctx), l = orderDay(ids, { ...ctx, sinPueblo: true }), so = simulate(o, ctx), sl = simulate(l, ctx);
+      casos++; if (!igual(o, l)) cambia++; if (!Object.keys(medirDia(sl).tarde).length) aTiempo++;
+      const e = empeora(so, sl);
+      if (e.length) mal.push([city, D.BY_ID[id].name, h, e[0]]);
+    }
+    for (const lim of [12, 14, 16, 18]) {
+      const cl = ctxDe(city, fecha(2), { limitMax: lim * 60 }), e = empeora(simulate(orderDay(ids, cl), cl), simulate(orderDay(ids, { ...cl, sinPueblo: true }), cl));
+      if (e.length) malLim.push([city, lim, e[0]]);
+      const ct = ctxDe(city, fecha(2), { endMax: lim * 60 }), e2 = empeora(simulate(orderDay(ids, ct), ct), simulate(orderDay(ids, { ...ct, sinPueblo: true }), ct));
+      if (e2.length) malTras.push([city, lim, e2[0]]);
+    }
+  }
+  t(casos >= 400 && aTiempo >= casos / 2 && cambia >= 40, `(control) ${casos} días con una hora fija: en ${aTiempo} el orden libre llega a tiempo y en ${cambia} la regla cambia el orden`, [casos, aTiempo, cambia]);
+  t(mal.length === 0, 'con una hora fija en cualquier lugar del día, arrancar por el paseo no hace llegar más tarde a ninguna hora fija ni pasar más ningún cierre', [mal.length, ...mal.slice(0, 6)]);
+  t(malLim.length === 0, 'con «Hasta las…» (12, 14, 16 y 18 h) en los 29 pueblos, arrancar por el paseo no empeora nada', [malLim.length, ...malLim.slice(0, 6)]);
+  t(malTras.length === 0, 'en un día de traslado (salida a las 12, 14, 16 y 18 h) en los 29 pueblos, arrancar por el paseo no empeora nada', [malTras.length, ...malTras.slice(0, 6)]);
 }
 {
   // en una ciudad que no es un pueblo el orden del día no cambia, tenga o no un paseo
@@ -243,6 +325,43 @@ const problemas = s => s.steps.filter(x => x.late || x.lateClose).length + (s.ov
   t(/import \{ paseoDePueblo \} from '\.\/lib\/pueblos\.js'/.test(main), 'main.js usa lib/pueblos.js');
   t(/paseoFijo: /.test(main) && /sinPedir\s*=\s*paseosFueraDelArmado\(pd, cityItems\(l\.city\)\)\.filter\(id => id !== fijo\)/.test(main), 'el paseo del pueblo no queda fuera de la búsqueda y se le pasa al armado (paseoFijo)');
   t(/id="wzpueblo"/.test(main) && /va siempre/.test(main), 'el paso 3 del asistente avisa que en un pueblo el paseo va siempre');
+  t(/!WZ\.excl\.has\(w\)/.test(main) && /d\.on && d\.city === c/.test(main), 'el aviso no nombra un pueblo cuyo paseo está excluido o que no tiene ningún día para armar');
+  t(/fijo = delPueblo0 && !assign\.some\(a => a\.id === delPueblo0\) \? delPueblo0 : null/.test(main), 'un pueblo que aparece dos veces en el viaje recibe el paseo fijo solo la primera vez');
+}
+
+// ---------------------------------------------------------------- 6. habitantes: qué dato de Wikidata se toma
+{
+  const { mejorDato, LEJOS_KM } = await import('../../scripts/pueblos/habitantes.mjs');
+  const dec = (n, fecha, rank = 'normal') => ({ rank, mainsnak: { datavalue: { value: { amount: '+' + n } } }, ...(fecha ? { qualifiers: { P585: [{ datavalue: { value: { time: '+' + fecha + 'T00:00:00Z' } } }] } } : {}) });
+  t(igual(mejorDato([dec(900, '2001-01-01'), dec(741, '2026-01-01'), dec(800, '2011-01-01')]), { hab: 741, fecha: '2026-01-01' }), 'habitantes: sin dato preferido, se toma el más nuevo');
+  t(igual(mejorDato([dec(900, '2001-01-01', 'preferred'), dec(741, '2026-01-01')]), { hab: 900, fecha: '2001-01-01' }), 'habitantes: el dato «preferido» de Wikidata manda, aunque sea más viejo');
+  t(igual(mejorDato([dec(5000, '2030-01-01', 'deprecated'), dec(741, '2026-01-01')]), { hab: 741, fecha: '2026-01-01' }), 'habitantes: un dato marcado como obsoleto no se usa');
+  t(igual(mejorDato([dec(10134, null)]), { hab: 10134, fecha: '' }) && mejorDato([]) === null && mejorDato(undefined) === null, 'habitantes: un dato sin fecha se guarda con la fecha vacía; sin datos, no hay número');
+  t(mejorDato([{ rank: 'normal', mainsnak: {} }]) === null, 'habitantes: una declaración sin valor («desconocido») no cuenta');
+  t(LEJOS_KM === 15, 'habitantes: un elemento a más de 15 km del centro de la ciudad no se escribe (es otro lugar)', LEJOS_KM);
+}
+
+// ---------------------------------------------------------------- 7. el ajuste por caminata no dice que el paseo del pueblo «es imprescindible para vos»
+{
+  const { store } = await import('./fakeenv.mjs');
+  const st = await import('../../src/lib/state.js'), trip = await import('../../src/lib/trip.js'), X = await import('../../src/lib/exceso.js');
+  const motivos = [];
+  // nivel 1 de caminata («Paseos a pie» apagado): el paseo del pueblo solo ya pasa lo que la persona quiere caminar
+  for (const city of ['kotor', 'amalfi', 'santorini', 'sorrento', 'vaduz', 'montsaintmichel', 'akureyri']) {
+    store.clear(); for (const k of Object.keys(st.S)) delete st.S[k];
+    Object.assign(st.S, { ...st.freshState(), onboarded: true, trip: { city, days: 0, start: '2027-03-10', legs: [{ id: 'L', city, start: '2027-03-10', end: '2027-03-11', hotel: null }] } });
+    trip.syncTrip(); D.setCityData(city); st.S.prefs = { ...st.S.prefs, fitness: 1 };
+    const c = getCity(city), W = PUEBLOS[city];
+    const r = autoPlan({ slots: [], start: '2027-03-10', dates: ['2027-03-10', '2027-03-11'], days: 2, perDay: PER, pace: 'normal', hotel: null, maxMs: 400, slack: true,
+      center: { lat: c.center[1], lng: c.center[0] }, paseoFijo: W, profile: { fitness: 1 } });
+    st.S.assign = r.assign.map((a, i) => ({ uid: 'u' + i, ...a, auto: true }));
+    const o = { made: st.S.assign.slice(), spare: r.spare || {}, days: [0, 1], capOf: {}, slack: true, pace: 'normal', afterOf: () => null, must: new Set([W]) };   // como lo arma la pantalla
+    for (const x of X.walkFixes([0, 1], o)) if (!x.fix.ok && x.fix.paseo && x.fix.paseo.id === W) motivos.push([city, x.fix.why]);
+  }
+  t(motivos.length >= 3, '(control) con nivel 1 de caminata, en varios pueblos el paseo del pueblo es lo que no se puede ajustar', motivos);
+  t(motivos.every(m => m[1] === 'pueblo'), 'el motivo es «es el paseo del pueblo», no «es imprescindible para vos» (la persona nunca lo marcó)', motivos.filter(m => m[1] !== 'pueblo'));
+  const main = leer('src/main.js');
+  t(/case 'pueblo': return `No lo ajusto: «\$\{n\}» es el paseo del pueblo/.test(main), 'la ventana de caminata tiene su texto para el paseo del pueblo, y dice que se puede sacar a mano');
 }
 
 done();

@@ -328,7 +328,8 @@ Qué hacer ante cada falla (siempre en la definición, nunca en `LIMITES`):
 
 ### 5.3 Cómo los usa el motor (se describe para no romperlo; desde la v58.60, además, los pueblos)
 
-- El motor **solo mira `path`** (el resumen), nunca la traza.
+- El motor **solo mira `path`** (el resumen), nunca la traza. Única excepción, desde la v58.60: en un pueblo, para saber si un lugar es «del
+  paseo» (a 150 m o menos), `orderDay` mide contra la traza si la hay (`arrancaPorElPaseo`, `scripts/pueblos/LEEME.md` 3.3).
 - Sin pedir paseos (`perDay.paseo` en 0), el planificador no elige ninguno. Pidiéndolos, entran como las tiendas (`FLEXC`): cada paseo va
   al día que ya pasa cerca, si no alarga el recorrido más de 2,5 km (`FLEX_MAX_KM`), prefiriendo los primeros de la lista.
 - «Comparten camino» (`autoplan.js`): un lugar a 600 m o menos del `path` de un paseo (250 m en Venecia) conviene el mismo día; dos

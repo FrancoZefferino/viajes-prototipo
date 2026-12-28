@@ -1,7 +1,7 @@
 // v58.60 · PUEBLOS: carga en poblacion.json los habitantes de una ciudad, tomados de Wikidata (propiedad P1082, «población»).
 // Es lo único de la regla de pueblos que necesita internet; generar.mjs no la usa. Ver LEEME.md.
 // Uso:  node scripts/pueblos/habitantes.mjs --faltan                      → ciudades con forma de pueblo y sin habitantes cargados
-//       node scripts/pueblos/habitantes.mjs <ciudad>=<Q…> […]             → con el elemento de Wikidata de la localidad (por ejemplo melk=Q131626)
+//       node scripts/pueblos/habitantes.mjs <ciudad>=<Q…> […]             → con el elemento de Wikidata de la localidad (por ejemplo melk=Q489806)
 //       node scripts/pueblos/habitantes.mjs <ciudad>="Título en Wikipedia en inglés" […]   → lo busca por el título del artículo
 //       … --ver                                                           → muestra lo que encontró y no escribe
 // Qué dato toma: el de rango «preferido» de Wikidata; si no hay, el más reciente. Lo que no trae fecha se guarda con la fecha vacía.
