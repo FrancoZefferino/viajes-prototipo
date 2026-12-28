@@ -23,12 +23,13 @@
 //   y no entra en el cálculo del orden: poner una pausa no reordena el día.
 // Tiempos de transporte ESTIMADOS hasta conectar la API de Île-de-France Mobilités.
 // =====================================================================
-import { BY_ID } from '../data/index.js';
+import { BY_ID, cityTransport } from '../data/index.js';
 import { distKm, hm, pathLenKm, projectOnPath, subPath, islandOf, hopKm } from './utils.js';
 import { getRoute, getVersion } from './routing.js';
 import { walkLimits, profileFor, moveMode, WALK_TOL, MAX_LEG_KM } from './prefs.js';
 import { hayAuto } from './auto.js';
 import { VISITA_KM, CATS_VISITA } from './caminata.js';
+import { rutaDeTramo, kmHastaEstaciones } from './lineas.js';
 import { jour, dIdx, hotelOf, cutOf } from './trip.js';
 import { windowOf } from './transfers.js';
 import { pauseMin } from './pausas.js';
@@ -224,6 +225,18 @@ export function simulate(order, ctx, cache) {
   const aPie = all.filter(l => l.mode === 'walk'), cands = aPie.filter(l => !l.forced);
   const fijoKm = aPie.filter(l => l.forced).reduce((s, l) => s + l.km, 0) + paseosKm + visitasKm;
   for (const i of legsOverCap(cands.map(l => l.km), fijoKm, lim.day)) { setMode(cands[i], noWalk); cands[i].capped = true; }
+  // v58.58 · Caminatas 5B (definido con Franco el 27/12/2026): lo que se camina hasta las estaciones. En un tramo en transporte público al que
+  // se le muestra una línea (lib/lineas.js) se anota cuánto se camina hasta sus estaciones (l.estKm: el mismo número del bloque de la línea,
+  // estimado) y el día lo suma (estKm). Quien muestra el «A pie» del día lo agrega al total (lib/caminata.js) y con ese total se avisa si el día
+  // supera el máximo (lib/exceso.js).
+  // ESTO NO CAMBIA EL ARMADO: es una anotación sobre los tramos ya decididos. No pasa ningún tramo a transporte, no toca minutos ni el orden
+  // (la primera versión sí pasaba tramos a pie cuando el día superaba el máximo por las estaciones; la revisión del 27/12/2026 mostró que eran
+  // tramos cortos y sin línea, que tardaban el doble, que el día muchas veces igual no entraba y que alguno llegaba tarde a una hora fija).
+  // Donde no se sabe no se anota nada: ciudades sin estaciones cargadas, Venecia (ahí no se sugiere línea), taxi, auto, tren, barco y tramos
+  // sin una línea que los una. En la búsqueda del orden tampoco (orderDay pasa ctx.sinEst): no hace falta y buscar la línea de cada tramo en
+  // cada una de sus miles de pruebas la hacía entre 11 y 20 veces más lenta.
+  let estKm = 0;
+  if (!ctx.sinEst && !CT.water && ctx.city && cityTransport(ctx.city)) for (const l of all) if (l.mode === 'transit') { l.estKm = kmHastaEstaciones(rutaDeTramo(l, ctx.city, ctx.profile)); estKm += l.estKm; }
   // walkKm sigue siendo traslados a pie + paseos, sin los 200 m: quien lo muestra suma las visitas una sola vez (caminata.js)
   const walkTotal = all.filter(l => l.mode === 'walk').reduce((s, l) => s + l.km, 0) + paseosKm;
   // 4) horarios
@@ -305,7 +318,7 @@ export function simulate(order, ctx, cache) {
     // pasarse de la hora en que querías terminar y dejar la mañana vacía (se corre todo) se castigan un poco
     pen += Math.max(0, end - cut.e) * 3 + (t - dayStart) * 0.2;
   }
-  return { steps, back: b, travel, walkKm: walkTotal, transitLegs, straightKm, dayStart, dayFrom, end, cutAt, cut, pauseMin: pauseTotal, endMax: ctx.endMax, overTransfer, limitMax: ctx.limitMax == null ? null : ctx.limitMax, overLimit, lateFixed,
+  return { steps, back: b, travel, walkKm: walkTotal, estKm, transitLegs, straightKm, dayStart, dayFrom, end, cutAt, cut, pauseMin: pauseTotal, endMax: ctx.endMax, overTransfer, limitMax: ctx.limitMax == null ? null : ctx.limitMax, overLimit, lateFixed,
     cost: travel + wait * 0.25 + pen + nuisance + straightKm * TUNE.perKm };
 }
 
@@ -537,7 +550,8 @@ export function orderDay(ids, ctx) {
   if (!blocks.length) return [];
   const cache = new Map();
   const pg = pegadosOf(ids, blocks);
-  const cost = o => simulate(o, ctx, cache).cost + pegadosPenalty(o, pg);
+  const ctxB = { ...ctx, sinEst: true };   // v58.58: al buscar el orden no se anotan las estaciones (no cambian el armado; se anotan después, con el orden elegido)
+  const cost = o => simulate(o, ctxB, cache).cost + pegadosPenalty(o, pg);
   const withAlt = blocks.map((b, i) => (b.alt ? i : -1)).filter(i => i >= 0);
   if (blocks.length === 1 && !withAlt.length) return blocks[0].slice();
   if (blocks.length <= 7) {

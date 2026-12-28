@@ -19,6 +19,9 @@ export function desgloseDia(sim, { rutaReal = () => true } = {}) {
     paseos: paseos.reduce((s, p) => s + (p.it.km || 0), 0),
     visitas: nVisitas * VISITA_KM,
     nVisitas,
+    // v58.58 · Caminatas 5B: lo que se camina hasta las estaciones de los tramos en transporte que tienen línea. Lo calcula el armado
+    // (paso 3 de simulate(), l.estKm) y es el mismo número con el que compara el día contra su máximo. Es estimado.
+    estaciones: [...pasos.map(s => s.leg), sim && sim.back].reduce((s, l) => s + (l && l.mode === 'transit' && l.estKm > 0 ? l.estKm : 0), 0),
     trasladosAprox: aPie.some(l => !l.real),                              // un tramo sin ruta real es la línea recta por 1,3
     paseosAprox: paseos.some(p => !!p.it.custom && !rutaReal(p.it)),
   };
@@ -29,8 +32,9 @@ const de10m = km => { const k = (km || 0) + 1e-9, u = Math.round(k * 100); retur
 export const visto = km => de10m(km) / 100;
 export function fmtRenglon(km) { const u = de10m(km); return u < 100 ? u * 10 + ' m' : (u / 100).toFixed(1).replace('.', ',') + ' km'; }
 
-// El total del día es la suma de los tres renglones tal como se ven, a un decimal (el medio va para arriba).
-export const totalDia = d => Math.round((de10m(d.traslados) + de10m(d.paseos) + de10m(d.visitas)) / 10) / 10;
+// El total del día es la suma de los renglones tal como se ven, a un decimal (el medio va para arriba).
+// v58.58: son cuatro; se suma «Hasta las estaciones» (si el día no tiene tramos con línea, vale 0 y el total es el de siempre).
+export const totalDia = d => Math.round((de10m(d.traslados) + de10m(d.paseos) + de10m(d.visitas) + de10m(d.estaciones)) / 10) / 10;
 export const fmtTotal = km => '≈ ' + (km || 0).toFixed(1).replace('.', ',') + ' km';   // «≈»: incluye una estimación
 
 // v58.53 · ¿Este tramo va en transporte solo por el máximo a pie por tramo? (a pie se llegaría igual o antes; nadie lo fijó a mano y no lo pasó

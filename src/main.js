@@ -191,7 +191,8 @@ const walkTag = it => `Paseo a pie ${isShortWalk(it) ? 'corto' : 'largo'}`;
 const rootOf = it => BY_ID[it.parent] || it;
 const isCont = it => !!(it.virtual && !it.first);                      // tramo que continúa una caminata (no cuenta como parada nueva)
 const nStops = order => order.filter(id => !isCont(BY_ID[id])).length;
-// v58.50 · Caminatas 1: el «A pie» de un día es traslados a pie + paseos a pie + 200 m por lugar visitado (la cuenta está en src/lib/caminata.js y solo lee
+// v58.50 · Caminatas 1: el «A pie» de un día es traslados a pie + paseos a pie + 200 m por lugar visitado (y, desde la v58.58, lo que se camina hasta las
+// estaciones de los tramos en transporte con línea; la cuenta está en src/lib/caminata.js y solo lee
 // lo que devuelve simulate()). Una caminata propia todavía sin ruta real mide la línea recta por 1,3: es una estimación y el desglose lo dice.
 const walkRouted = it => { const w = rootOf(it), A = BY_ID[w.from], B = BY_ID[w.to]; return !!(A && B && routeInfo([A, B]).km != null); };
 const walkOf = sim => desgloseDia(sim, { rutaReal: walkRouted });
@@ -1716,15 +1717,17 @@ function dayCheck(d, p) {
   const head = pr.length ? `${pr.length === 1 ? 'Una visita no entra' : pr.length + ' visitas no entran'} en su horario` : 'Hay un lugar repetido en este día';
   return `<div class="daycheck" role="group" aria-label="${esc(head)}"><div class="dchead">${ic('triangle-alert')} <b>${head}</b></div>${rows}</div>`;
 }
-// v58.50 · Caminatas 1: de qué está hecho el «A pie» del día. Tres renglones que suman el total tal como se ven; los 200 m por lugar son un mínimo estimado
+// v58.50 · Caminatas 1: de qué está hecho el «A pie» del día. Los renglones suman el total tal como se ven (tres, o cuatro si hay tramos con línea); los 200 m por lugar son un mínimo estimado
 // (un piso: en un museo grande se camina más) y lo que no sale de una ruta real lleva «(aprox.)».
-// v58.55: si algún tramo en transporte muestra su línea, un cuarto renglón dice cuánto se camina hasta las estaciones. Es estimado y NO entra en el total
-// (el armado no lo cuenta para el máximo del día: eso llega con Caminatas 5).
-function walkBreakdown(w, open, noHotel, kmEst) {
+// v58.55: si algún tramo en transporte muestra su línea, un cuarto renglón dice cuánto se camina hasta las estaciones. Es estimado.
+// v58.58 · Caminatas 5B (Franco, 27/12/2026): ese renglón SUMA al total, y con ese total se avisa si el día supera el máximo. El número lo anota el
+// armado en cada tramo (w.estaciones: lo que simulate() guardó), sin cambiar ningún tramo: no hay una cuenta aparte.
+function walkBreakdown(w, open, noHotel) {
   const row = (k, txt, v, aprox) => `<div class="wbrow" data-k="${k}"><span class="wbl">${txt}${aprox ? ' <i>(aprox.)</i>' : ''}</span><b>${fmtRenglon(v)}</b></div>`;
-  const est = kmEst > 0 ? `<div class="wbrow wbest" data-k="estaciones"><span class="wbl">Hasta las estaciones <span class="wbnw">(estimado, no suma al total)</span></span><b>${fmtRenglon(kmEst)}</b></div>` : '';
+  const hayEst = visto(w.estaciones) > 0;
+  const est = hayEst ? `<div class="wbrow wbest" data-k="estaciones"><span class="wbl">Hasta las estaciones <span class="wbnw">(estimado)</span></span><b>${fmtRenglon(w.estaciones)}</b></div>` : '';
   return `<div id="walkbd" class="walkbd"${open ? '' : ' hidden'}>${row('traslados', 'Traslados a pie', w.traslados, w.trasladosAprox)}${row('paseos', 'Paseos a pie', w.paseos, w.paseosAprox)}${row('visitas', 'Dentro de las visitas <span class="wbnw">(mínimo estimado)</span>', w.visitas)}${est}
-    <p class="wbnote">Se cuentan 200 m por lugar. En museos grandes, parques y excursiones se camina más.</p>${noHotel ? '<p class="wbnote wbhotel">Sin alojamiento cargado: no cuenta la ida y la vuelta.</p>' : ''}</div>`;
+    <p class="wbnote">Se cuentan 200 m por lugar. En museos grandes, parques y excursiones se camina más.</p>${hayEst ? '<p class="wbnote wbestn">Lo de las estaciones es una estimación: la distancia en línea recta hasta cada estación, más un 30 %.</p>' : ''}${noHotel ? '<p class="wbnote wbhotel">Sin alojamiento cargado: no cuenta la ida y la vuelta.</p>' : ''}</div>`;
 }
 function dayTimeline(d) {
   const p = PLANS[d], color = dayColor(d);
@@ -1744,7 +1747,7 @@ function dayTimeline(d) {
   const w = walkOf(r), wOpen = UI.walkOpen === d;
   const nTaxi = [...r.steps.map(x => x.leg), r.back].filter(x => x && x.mode === 'taxi').length;   // v58.56: tramos en taxi del día
   const nAuto = [...r.steps.map(x => x.leg), r.back].filter(x => x && x.mode === 'auto').length;   // v58.57: tramos en auto del día
-  h += `<div class="statcard"><div class="sctitle">${esc(dayTitle(d))}</div><div class="scgrid"><button type="button" class="scwalk" aria-expanded="${wOpen}" aria-controls="walkbd" onclick="App.walkToggle(${d})">${ic('footprints', 20)}<b>${fmtTotal(totalDia(w))}</b><small>A pie ${ic('chevron-down', 13)}</small></button><div>${ic(nAuto && nAuto === r.transitLegs ? 'car-front' : nTaxi && nTaxi === r.transitLegs ? 'car' : 'tram-front', 20)}<b>${r.transitLegs} ${r.transitLegs === 1 ? 'tramo' : 'tramos'}</b><small>${medioDelDia(r.transitLegs, nTaxi, nAuto)}</small></div><div>${ic('clock', 20)}<b>${fmt(r.end)}</b><small>Fin previsto</small></div></div>${walkBreakdown(w, wOpen, !hotel, lineas.km)}<button class="btn line block seemapbtn" onclick="App.dayMap(${d})">${ic('map', 18)} Ver en el mapa</button></div>`;
+  h += `<div class="statcard"><div class="sctitle">${esc(dayTitle(d))}</div><div class="scgrid"><button type="button" class="scwalk" aria-expanded="${wOpen}" aria-controls="walkbd" onclick="App.walkToggle(${d})">${ic('footprints', 20)}<b>${fmtTotal(totalDia(w))}</b><small>A pie ${ic('chevron-down', 13)}</small></button><div>${ic(nAuto && nAuto === r.transitLegs ? 'car-front' : nTaxi && nTaxi === r.transitLegs ? 'car' : 'tram-front', 20)}<b>${r.transitLegs} ${r.transitLegs === 1 ? 'tramo' : 'tramos'}</b><small>${medioDelDia(r.transitLegs, nTaxi, nAuto)}</small></div><div>${ic('clock', 20)}<b>${fmt(r.end)}</b><small>Fin previsto</small></div></div>${walkBreakdown(w, wOpen, !hotel)}<button class="btn line block seemapbtn" onclick="App.dayMap(${d})">${ic('map', 18)} Ver en el mapa</button></div>`;
   if (earlyDays([d], prof().pace).length && earlyCands(d).some(c => !c.over.length && c.it.cat !== 'restaurante' && c.it.cat !== 'tienda')) h += `<div class="flag free early">${ic('clock')} Terminás temprano (a las ${fmt(r.end)}). <button class="link sm" onclick="App.early(${d})">Añadir actividades</button></div>`;
   if (r.dayFrom != null) h += `<div class="flag free">${ic('clock')} Elegiste empezar a las ${fmt(r.dayFrom)}. <button class="link sm" onclick="App.clearStart(${d})">Quitar</button></div>`;
   if (r.limitMax != null) {
@@ -3553,7 +3556,12 @@ const excPlan = f => f.steps.length === 1 ? `Si ajusto: ${excPaso(f.steps[0])} y
 function excNo(r) {   // por qué ese día no tiene ajuste
   const n = r.fix.paseo ? esc(r.fix.paseo.name) : '';
   switch (r.fix.why) {
-    case 'sin-paseo': return 'No hay un paseo a pie para ajustar: el total viene de las visitas' + (r.over.fijadosKm > 0.005 ? ' y de tramos que fijaste a pie.' : visto(r.over.trasladosKm) > 0 ? ' y de los traslados a pie.' : '.');
+    case 'sin-paseo': {   // v58.58: el total puede venir también de lo que se camina hasta las estaciones
+      const de = ['de las visitas'];
+      if (r.over.fijadosKm > 0.005) de.push('de tramos que fijaste a pie'); else if (visto(r.over.trasladosKm) > 0) de.push('de los traslados a pie');
+      if (visto(r.over.estacionesKm) > 0) de.push('de lo que se camina hasta las estaciones');
+      return `No hay un paseo a pie para ajustar: el total viene ${listTxt(de)}.`;
+    }
     case 'imprescindible': return `No lo ajusto: «${n}» es imprescindible para vos.`;
     case 'propio': return `No lo ajusto: «${n}» es una caminata tuya.`;
     case 'fijado': return `No lo ajusto: «${n}» tiene hora fijada o entrada.`;
@@ -3564,10 +3572,11 @@ function excNo(r) {   // por qué ese día no tiene ajuste
     default: return 'No encontré cómo dejarlo dentro de tu máximo.';
   }
 }
-function excWhy(o) {   // de dónde sale el total del día: los mismos tres renglones del «A pie» del día
+function excWhy(o) {   // de dónde sale el total del día: los mismos renglones del «A pie» del día
   const out = o.paseos.map(w => `Paseo «${esc(w.name)}»: ${fmtRenglon(w.km)}`);
   if (o.nVisitas) out.push(`${o.nVisitas} visita${o.nVisitas === 1 ? '' : 's'}: ${fmtRenglon(o.visitasKm)} (${o.nVisitas === 1 ? '' : '200 m cada una, '}estimado)`);
   if (visto(o.trasladosKm) > 0) out.push(`${Math.abs(o.fijadosKm - o.trasladosKm) < 0.005 ? 'Tramos a pie fijados' : 'Traslados a pie'}: ${fmtRenglon(o.trasladosKm)}`);
+  if (visto(o.estacionesKm) > 0) out.push(`Hasta las estaciones: ${fmtRenglon(o.estacionesKm)} (estimado)`);   // v58.58
   return out.join(' · ');
 }
 function excHtml() {
@@ -4293,7 +4302,7 @@ window.App = {
   _estaciones() { return drawnStations(); },          // (pruebas) las estaciones que tiene ahora el mapa
   _irAEstacion(nombre) { return goToStation(nombre); },   // (pruebas) lleva el mapa a una estación y dice dónde quedó en la página
   // (pruebas) v58.55: los tramos de un día con la línea que se les encontró, y el resumen del día (estaciones usadas, km hasta las estaciones)
-  _rutas(d) { const p = PLANS[d]; return p && p.sim ? [...p.sim.steps.map(x => x.leg), p.sim.back].filter(Boolean).map(l => ({ modo: l.mode, min: l.min, label: l.label || '', r: rutaDeTramo(l, jCity(d), prof()) })) : null; },
+  _rutas(d) { const p = PLANS[d]; return p && p.sim ? [...p.sim.steps.map(x => x.leg), p.sim.back].filter(Boolean).map(l => ({ modo: l.mode, min: l.min, label: l.label || '', r: rutaDeTramo(l, jCity(d), prof()), est: l.estKm || 0, capped: !!l.capped })) : null; },   // v58.58: est y capped, lo que decidió el armado
   _rutasDia(d) { const p = PLANS[d]; return p && p.sim ? rutasDelDia(p.sim, jCity(d), prof()) : null; },
   togglePanel() { setCollapsed(!UI.collapsed); },
   // lista ↔ mapa
@@ -4392,7 +4401,7 @@ window.App = {
     const row = (k, lab, val, sub) => `<div class="wsrow" data-k="${k}"><span class="wsl">${lab}${sub ? `<small>${sub}</small>` : ''}</span><b>${val}</b></div>`;
     openModal(`<h2>${ic('footprints', 20)} Caminata del viaje</h2>
       <div class="wsum">${row('total', 'Total del viaje', fmtTotal(t.total))}${row('promedio', 'Promedio por día', fmtTotal(t.promedio), `${t.dias} ${t.dias === 1 ? 'día' : 'días'} con visitas`)}${mx ? row('max', 'Día más caminado', fmtTotal(mx.total), `${esc(donde)} · ${fmtDay(tripDate(mx.d))}`) : ''}</div>
-      <p class="small wsnote">Incluye traslados a pie, paseos y un mínimo estimado de 200 m por lugar visitado. En museos grandes, parques y excursiones se camina más.</p>
+      <p class="small wsnote">${PLANS.some(p => p.order.length && visto(walkOf(p.sim).estaciones) > 0) ? 'Incluye traslados a pie, paseos, un mínimo estimado de 200 m por lugar visitado y lo que se camina hasta las estaciones (estimado).' : 'Incluye traslados a pie, paseos y un mínimo estimado de 200 m por lugar visitado.'} En museos grandes, parques y excursiones se camina más.</p>
       ${mx ? `<button class="btn block wsgo" onclick="App.close();App.view(${mx.d})">Ver el ${dlab(mx.d)}</button>` : ''}`, 'pop');
   },
   // v58.50: abre o cierra el desglose de «A pie» del día, sin volver a dibujar el itinerario
