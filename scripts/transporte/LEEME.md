@@ -5,7 +5,9 @@ Salen de **OpenStreetMap** (licencia ODbL; el crédito ya está en el mapa: «Da
 
 Sirven para tres cosas: **verlas en el mapa**, **nombrar el transporte de la ciudad** en los tramos («en metro, tranvía u ómnibus»; parte A,
 v58.54) y **decir qué línea tomar** en cada tramo en transporte, con sus dos estaciones (parte B, v58.55; sección 3b).
-**El armado no las usa para decidir nada:** qué tramos van en transporte y cuántos minutos llevan lo sigue decidiendo el motor como antes. Desde la
+**El armado no las usa para decidir tramos:** qué tramos van en transporte y cuántos minutos llevan lo sigue decidiendo el motor como antes
+(desde la v58.59 sí influyen en una cosa: el total «A pie» de cada día, que las incluye, es lo que el planificador mira para ordenar los días por
+cansancio, así que cargar estaciones puede cambiar qué día va primero; ver «Lo que sigue»). Desde la
 v58.58 (Caminatas 5B) el motor solo **anota** en cada tramo en transporte con línea cuánto se camina hasta sus estaciones, y ese número suma al
 total «A pie» del día (sección 3c). Que el armado decida con las estaciones (repartir tramos, minutos según la línea, vaporetto en Venecia) es lo
 que queda de la parte C, y eso sí cambia el armado.
@@ -293,6 +295,10 @@ sección 3c) y pueden aparecer en el aviso de los días que superan el máximo. 
 - **Carga de las ~240 ciudades restantes:** por tandas, en otros hilos y con un modelo más barato (pedido de Franco).
 - **Hecho (v58.58, Caminatas 5B):** la caminata hasta las estaciones suma al total «A pie» del día y al aviso de los días que superan el máximo
   (sección 3c). El motor solo la anota (con el OK de Franco del 27/12/2026); **el armado no cambia**.
+- **Hecho (v58.59, Caminatas 6A):** el planificador ordena los días por cansancio con el total «A pie» de cada uno (los días 3, 6 y 9 del
+  viaje son los que menos se caminan; `src/lib/reparto.js`). Ese total incluye la caminata hasta las estaciones, así que cargar las estaciones
+  de una ciudad o tocar `lineas.js` puede cambiar **qué día va primero**. No cambia qué lugares se eligen, los tramos, los minutos ni el orden
+  dentro del día.
 - **Lo que queda de la parte C:** que el armado reparta tramos por las estaciones (no sirve sin ómnibus: ver 3c), minutos según la línea y
   vaporetto en Venecia con distancias a pie reales. **Toca el motor:** necesita el OK de Franco y su línea `Aprobado-por-Franco` en cada commit.
 - **Caminatas 5:** «¿Cómo te vas a mover?» (auto alquilado, niveles 1 y 2).

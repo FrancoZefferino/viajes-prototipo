@@ -10,6 +10,8 @@
 // v58.58 · OJO: desde esta versión el total «A pie» del día suma lo que se camina hasta las estaciones (kmHastaEstaciones de rutaDeTramo, que el
 // armado anota en cada tramo). Tocar «cerca», A_PIE, MAX_A_PIE o qué línea se elige, o cargar las estaciones de una ciudad, no cambia tramos,
 // minutos ni el orden del día, pero SÍ cambia ese total y, con él, qué días se avisan como por encima del máximo de caminata.
+// v58.59 · OJO: con ese total el armado ordena los DÍAS por cansancio (lib/reparto.js: los días 3, 6 y 9 del viaje son los que menos se
+// caminan). Así que lo de arriba también puede cambiar qué día va primero; nunca qué lugares se eligen, los tramos ni el orden dentro del día.
 // Son funciones puras (se prueban en tests/unit/lineas.test.mjs). Los nombres vienen de afuera: quien los muestre los pone como texto, nunca como HTML.
 import { MEDIOS_TR, NOMBRE_TR } from './estaciones.js';
 import { distKm } from './utils.js';

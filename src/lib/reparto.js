@@ -11,15 +11,16 @@
 //     el tiempo de visitas y traslados.
 //   · Vale «cuando se puede»: un día con entrada, con hora fija, con traslado o con lugares puestos a mano no se mueve (el armado no lo
 //     ofrece para ordenar), y un lugar no va a un día en que está cerrado (`puede`).
-//   · Si sobran días se reparte sin exagerar («en vez de 5 full, hacer 7 con un par de días más livianos. No rellenar todo»): hasta un 40 % más
-//     de días que los necesarios, y ningún día repartido baja de media jornada (con un 10 % de tolerancia, como el máximo de caminata).
+//   · Si sobran días se reparte sin exagerar («en vez de 5 full, hacer 7 con un par de días más livianos. No rellenar todo»): nunca más de
+//     un 40 % más de días que los necesarios (5 → 7, 7 → 9), y ningún día repartido baja de media jornada (con un 10 % de tolerancia, como
+//     el máximo de caminata).
 // =====================================================================
 export const CADA = 3;              // cada tercer día del viaje es un valle
 export const esValle = num => Number.isInteger(num) && num > 0 && num % CADA === 0;
 const FATIGA = 0.25;                // cuánto más pesa el cansancio del último día común respecto del primero (el más caminado va primero)
 const PESO_VALLE = 2;               // un valle pesa más que cualquier día común: ahí van los días más livianos
 const PASO_VALLE = 0.01;            // …y cada valle un poco más que el anterior: el cansancio se acumula, el más liviano va al último valle
-export const SOBRAN_MAS = 1.4;      // cuando sobran días se usan hasta un 40 % más de los necesarios (5 → 7)
+export const SOBRAN_MAS = 1.4;      // cuando sobran días se usan, como mucho, un 40 % más de los necesarios (5 → 7, 7 → 9; nunca se redondea para arriba)
 export const MEDIA_JORNADA = 0.5;   // …mientras ningún día armado baje de media jornada
 export const TOLERANCIA = 0.1;      // …con un 10 % de tolerancia (un día de 3 h 25 min cuenta como media jornada de 3 h 45 min)
 
@@ -69,13 +70,26 @@ export function ordenDeDias({ cargas, valles, puede = () => true }) {
   return orden.every((g, p) => puede(g, p)) ? orden : null;
 }
 
+// Lo mismo cuando algún grupo puede estar vacío (carga null: un día que quedó sin visitas). El vacío va al final y no ocupa un valle: se ordenan
+// los grupos con visitas en las primeras posiciones. Si los cierres no lo permiten, se prueba con todas las posiciones (el vacío queda donde
+// haga falta); si tampoco, null. Devuelve orden[p] = el grupo que va en la posición p (los vacíos incluidos).
+export function ordenConVacios({ cargas, valles, puede = () => true }) {
+  const n = cargas.length, con = [], sin = [];
+  for (let g = 0; g < n; g++) (cargas[g] == null ? sin : con).push(g);
+  const a = ordenDeDias({ cargas: con.map(g => cargas[g]), valles: valles.slice(0, con.length), puede: (i, p) => puede(con[i], p) });
+  if (a) return [...a.map(i => con[i]), ...sin];
+  if (!sin.length) return null;
+  return ordenDeDias({ cargas: cargas.map(c => (c == null ? 0 : c)), valles, puede: (g, p) => cargas[g] == null || puede(g, p) });
+}
+
 // Cuántos días se arman, COMO MUCHO, cuando sobran. necesarios: los días que hacen falta con jornadas llenas (lo que el armado ya calculaba);
 // disponibles: los que hay; minutos: lo que hay para repartir (visitas y lo que esos días ya tienen ocupado); jornada: los minutos de un día
-// según el ritmo. Hasta un 40 % más de días, nunca más de los que hay y solo mientras el promedio no baje de media jornada (si el promedio
-// baja, algún día baja seguro). Un pueblo de un día sigue siendo de un día (1 × 1,4 redondea a 1). Es un tope: el armado prueba ese número
-// y, si el reparto deja algún día por debajo del piso (pisoDeDia), prueba con un día menos, hasta volver a los necesarios.
+// según el ritmo. Nunca más de un 40 % más de días (4 → 5, 5 → 7, 7 → 9: el resto se descarta, no se redondea para arriba), nunca más de
+// los que hay y solo mientras el promedio no baje de media jornada (si el promedio baja, algún día baja seguro). Uno o dos días necesarios
+// no se reparten (1 × 1,4 y 2 × 1,4 no llegan a un día más). Es un tope: el armado prueba ese número y, si el reparto deja algún día por
+// debajo del piso (pisoDeDia), prueba con un día menos, hasta volver a los necesarios.
 export function topeDeDias({ necesarios, disponibles, minutos, jornada }) {
-  let n = Math.min(disponibles, Math.round(necesarios * SOBRAN_MAS));
+  let n = Math.min(disponibles, Math.floor(necesarios * SOBRAN_MAS + 1e-9));
   while (n > necesarios && minutos / (n * jornada) < MEDIA_JORNADA) n--;
   return Math.max(n, necesarios);
 }

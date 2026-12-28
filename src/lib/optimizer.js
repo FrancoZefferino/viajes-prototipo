@@ -229,7 +229,8 @@ export function simulate(order, ctx, cache) {
   // se le muestra una línea (lib/lineas.js) se anota cuánto se camina hasta sus estaciones (l.estKm: el mismo número del bloque de la línea,
   // estimado) y el día lo suma (estKm). Quien muestra el «A pie» del día lo agrega al total (lib/caminata.js) y con ese total se avisa si el día
   // supera el máximo (lib/exceso.js).
-  // ESTO NO CAMBIA EL ARMADO: es una anotación sobre los tramos ya decididos. No pasa ningún tramo a transporte, no toca minutos ni el orden
+  // (v58.59: con el total «A pie» del día, que incluye esta anotación, el planificador ordena los DÍAS por cansancio: lib/autoplan.js, fatigueGroup.)
+  // ESTO NO CAMBIA EL ARMADO DEL DÍA: es una anotación sobre los tramos ya decididos. No pasa ningún tramo a transporte, no toca minutos ni el orden
   // (la primera versión sí pasaba tramos a pie cuando el día superaba el máximo por las estaciones; la revisión del 27/12/2026 mostró que eran
   // tramos cortos y sin línea, que tardaban el doble, que el día muchas veces igual no entraba y que alguno llegaba tarde a una hora fija).
   // Donde no se sabe no se anota nada: ciudades sin estaciones cargadas, Venecia (ahí no se sugiere línea), taxi, auto, tren, barco y tramos
