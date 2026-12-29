@@ -157,6 +157,14 @@ La pantalla (`main.js`) pide el lugar principal de la subida obligatoria como im
   Hallstatt (8 de 48, hasta las 17:02). Los números son iguales en diciembre que en agosto: el armado no distingue el invierno. El revisor
   vio además Ulriken (Bergen) hasta las 19:50 con otra combinación. Cargar la hora de la última bajada (por temporada) sería un dato
   nuevo y que el armado la respete es motor: las dos cosas necesitan el OK de Franco.
+- **El armado mide el desvío en kilómetros en línea recta, también hacia arriba.** Para decidir si un lugar «vale el desvío» o con qué día
+  va, el armado cuenta km de recorrido (`PLACE_KM`, `FILL_KM`, `DROP_KM` en `autoplan.js`), no minutos de subida: una cima a 20 minutos de
+  teleférico le cuesta como 4 o 5 km a pie. Por eso no junta una cima sola con el pueblo: va sola en un día, o no entra. Medido el
+  29/12/2026 con la prueba de las 250 ciudades (`t41`, 4 días de marzo, sin alojamiento; igual en 6 armados de 6): **Zermatt** arma los
+  lagos de Sunnegga–Rothorn (4 visitas), el Gornergrat (4), un día con solo la capilla y otro con solo el Schwarzsee; con alojamiento
+  cargado el Schwarzsee no entra (tampoco entraba en la v58.60). **Grindelwald** arma 2 visitas en 1 día y deja 3 libres (lo que Franco
+  aceptó al sacar las cumbres del armado). Es el mismo caso que Zell am See (Schmittenhöhe), anotado en `t41` desde la v58.11. Que el
+  armado mida el desvío de un lugar de arriba por su subida es motor: necesita el OK de Franco.
 - **Innsbruck: el armado casi nunca elige la Nordkette.** Es «una visita más» (decisión de Franco), y en el orden de la ciudad quedó en el
   puesto 31 de 33 (el orden sale de la fama en Wikipedia y la Nordkettenbahn tiene pocas páginas). En 6 armados de prueba no entró ninguna
   vez. Se suma a mano. Hacerla obligatoria o subirla de puesto es decisión de Franco.
