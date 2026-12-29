@@ -691,6 +691,11 @@ button, input, select { font-family: inherit; }
 .flag .ic { vertical-align: -.2em; }
 .flag.ok { background: var(--accent-soft); color: var(--accent-ink); }
 .flag.free { background: var(--soft); color: var(--text-2); }
+/* v58.61 · subidas en funicular y teleférico: el aviso del día y la nota de la ficha (neutros: es información, no una advertencia) */
+.flag.subida { align-items: flex-start; }
+.flag.subida .ic { flex: none; margin-top: 2px; }
+.tip.subida { background: var(--soft); color: var(--text-2); }
+.tip.subida .ic { vertical-align: -3px; margin-right: 4px; }
 .tipcard { background: var(--accent-soft); border-color: var(--accent-line); }
 .tag { font-weight: 600; }
 .tag .ic { vertical-align: -.18em; }

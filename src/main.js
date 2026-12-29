@@ -24,6 +24,8 @@ import { cleanPause, pauseOptions, pauseLabel, pauseMin, keepPause, PAUSE_NAME_M
 import { dayGaps, pauseTrial, dayPauses, jointLost, lostShort, lostLong, groupPause, takePauses, repairWithPauses, pauseKey } from './lib/pausadia.js';
 import { paseosFueraDelArmado } from './lib/traza.js';
 import { paseoDePueblo } from './lib/pueblos.js';
+import { obligatoriasDe, cierreDe } from './lib/subidas.js';
+import { partesDeSubida, subidasDelDia, avisoSubida, textoCierre, notaDeLugar, notaDelAsistente } from './lib/subidasvista.js';
 import { ceil15, START_MIN, START_DEFAULT, UNTIL_DEFAULT, FROM_MAX } from './lib/wizhours.js';
 import { defaultHours, cleanHours, dayHours, dayDefault, slotError, hoursToSave, forgetLimit, forgetStart, capPerPerson, capTotal, rescaleCap } from './lib/wizmodel.js';
 import { tzOf } from './lib/tz.js';
@@ -150,6 +152,7 @@ const daysOf = id => [...new Set(S.assign.filter(a => a.id === id && a.day < S.t
 const idsForDay = d => [...new Set(S.assign.filter(a => a.day === d && BY_ID[a.id]).map(a => a.id))];
 const getAssign = (id, d) => S.assign.find(a => a.id === id && a.day === d);
 const isClosed = (it, d) => { const dt = tripDate(d); return it.closed.includes(dt.getDay()) || !!(it.months && !it.months.includes(dt.getMonth() + 1)); };
+const sinSubidaEl = (it, d) => cierreDe(it, iso(tripDate(d))) != null;   // v58.61: ¿la subida de este lugar no funciona ese día? (lib/subidas.js)
 const dayShort = d => tripDate(d).toLocaleDateString('es', { weekday: 'short', day: 'numeric' });
 const uid = () => 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const ptsOf = it => it.path.map(([lat, lng]) => ({ lat, lng }));
@@ -1637,6 +1640,12 @@ function legRow(l, fromHotel, back, tour, cid) {
   if (!l) return '';
   // v58.57: un tramo en auto que sin auto iría en tren (una excursión, o más de 10 km) no se cambia a mano ni dice cuánto sería a pie
   const auto = l.mode === 'auto', autoLargo = auto && (!!l.exc || l.straight > 10);
+  // v58.61 · un tramo por una subida (funicular, teleférico o tren de montaña): el total y, debajo, sus partes. No se cambia a mano: es la única
+  // forma de llegar. El precio no se suma en ningún lado: el aviso del día dice cuánto sale, si se leyó en el sitio oficial
+  if (l.sub) {
+    const donde = fromHotel ? '<span class="lh">desde el alojamiento</span> ' : back ? '<span class="lh">regreso al alojamiento</span> ' : '';
+    return `<div class="legline mv transit subida">${donde}<span class="mvchip">${ic('cable-car', 15)} <b>~${fmtDur(l.min)}</b> en ${esc(l.label)}</span><span class="mvnote">${esc(partesDeSubida(l))} · se paga aparte</span></div>`;
+  }
   if (tour && l.mode === 'train') return `<div class="legline">${ic('bus')} ~${fmtDur(l.min)} · traslado incluido en tu excursión organizada</div>`;
   const walk = l.mode === 'walk', taxi = l.mode === 'taxi', gente = S.budget.people || 1, lead = fromHotel ? '<span class="lh">desde el alojamiento</span> ' : back ? '<span class="lh">regreso al alojamiento</span> ' : '';
   const ruta = cid ? rutaDeTramo(l, cid, prof()) : null, linea = chipDeRuta(ruta, l.label);
@@ -1661,7 +1670,8 @@ function legRow(l, fromHotel, back, tour, cid) {
     const de = !pt ? '' : pt.ref === 'mediana' ? ', referencia del país' : pt.ref === 'general' ? ', referencia general de Europa' : '';
     notes.push(`en taxi serían ~${fmtDur(taxiMinutes(l.straight))}${pt ? ` <span class="txp">(${esc(textoRango(pt))}${de})</span>` : ''}`);
   }
-  if (walk && l.transitMin != null && (l.forced || (l.min >= 20 && l.min - l.transitMin >= 8)) && l.transitMin < l.min) notes.push(`en transporte público serían ~${fmtDur(l.transitMin)}`);
+  if (l.arriba) notes.push('arriba no hay transporte');   // v58.61: entre dos lugares de arriba de una subida solo se camina
+  if (walk && !l.arriba && l.transitMin != null && (l.forced || (l.min >= 20 && l.min - l.transitMin >= 8)) && l.transitMin < l.min) notes.push(`en transporte público serían ~${fmtDur(l.transitMin)}`);
   if (l.capped) notes.push('según tu límite de distancia a pie'); else if (l.forced) notes.push('selección manual');
   else if (porTopeDeTramo(l)) notes.push('según tu preferencia de caminata');   // v58.53: va en transporte por el máximo a pie por tramo, aunque a pie se llegue igual o antes
   // v58.56: las formas de hacer un tramo (a pie, transporte público, taxi y, desde la v58.57, auto para quien viaja en auto): se ofrecen las que
@@ -1669,7 +1679,7 @@ function legRow(l, fromHotel, back, tour, cid) {
   const btn = (m, txt) => `<button class="link sm" onclick="App.legPref('${l.key}','${m}')">${txt}</button>`;
   // v58.57: «Ir en auto» se ofrece solo a quien viaja en auto en esta ciudad (y solo donde el auto entra)
   const enAuto = viajaEnAuto(cid);
-  const sw = l.mode === 'train' || l.boat || autoLargo ? '' : [walk ? '' : btn('walk', 'Ir a pie'), l.mode === 'transit' ? '' : btn('transit', 'Usar transporte público'), taxi || !(cid && hayTaxi(cid)) ? '' : btn('taxi', 'Ir en taxi'), auto || !enAuto ? '' : btn('auto', 'Ir en auto')].filter(Boolean).join(' ')
+  const sw = l.mode === 'train' || l.boat || autoLargo || l.arriba ? '' : [walk ? '' : btn('walk', 'Ir a pie'), l.mode === 'transit' ? '' : btn('transit', 'Usar transporte público'), taxi || !(cid && hayTaxi(cid)) ? '' : btn('taxi', 'Ir en taxi'), auto || !enAuto ? '' : btn('auto', 'Ir en auto')].filter(Boolean).join(' ')
     + (l.forced ? ` <button class="link sm" onclick="App.legPref('${l.key}',null)">Traslado recomendado</button>` : '');
   return `<div class="legline mv ${walk ? 'walk' : 'transit'}${taxi ? ' taxi' : ''}${auto ? ' auto' : ''}${linea ? ' conlinea' : ''}">${lead}<span class="mvchip">${chip}</span>${notes.length ? `<span class="mvnote">${notes.join(' · ')}</span>` : ''}${sw}${htmlRuta(ruta, l.label, l.min)}</div>`;
 }
@@ -1769,6 +1779,8 @@ function dayTimeline(d) {
   // lo que se pierde por varias pausas juntas y ninguna explica sola (cada fila avisa lo que se pierde por ella): lo dice el día
   const pzJoint = jointLost(d, pzs, p);
   if (pzJoint.length) h += `<div class="flag warn pzday">${ic('triangle-alert')} ${esc(lostShort(pzJoint, true))} Acortá o quitá alguna.</div>`;
+  // v58.61 · subidas del día: se pagan aparte; el precio solo si se leyó en el sitio oficial (con el sitio y la fecha), y qué conviene confirmar
+  for (const x of subidasDelDia(r)) h += `<div class="flag free subida" data-subida="${x.id}">${ic('cable-car')} <span>${esc(avisoSubida(x, iso(tripDate(d))))}</span></div>`;
   h += `<div class="edge">${hotel ? ic('bed-double') + ' Salida del alojamiento' : ic('play') + ' Inicio del recorrido'} · ${fmt(r.dayStart)}</div>`;
   // ¿hay una excursión organizada comprada este día? (el tren de ida y vuelta va incluido)
   const tourDay = r.steps.some(s => s.it.cat === 'excursion' && S.tickets.some(t => t.placeId === s.id && dIdx(t.date, t.placeId) === d));
@@ -1779,7 +1791,8 @@ function dayTimeline(d) {
     const tkSame = S.tickets.filter(t => t.placeId === s.id && dIdx(t.date, t.placeId) === d);
     const tkOther = S.tickets.filter(t => t.placeId === s.id && dIdx(t.date, t.placeId) !== d);
     const flags = [];
-    if (s.closedDay) flags.push(`<span class="flag warn">${ic('triangle-alert')} Cerrado ese día (cierra los ${CLOSED_TXT[tripDate(d).getDay()]})</span>`);
+    if (s.sinSubida) flags.push(`<span class="flag warn">${ic('triangle-alert')} ${esc(textoCierre(it, iso(tripDate(d))) || 'No se puede subir ese día')}</span>`);   // v58.61: la subida no funciona ese día
+    else if (s.closedDay) flags.push(`<span class="flag warn">${ic('triangle-alert')} Cerrado ese día (cierra los ${CLOSED_TXT[tripDate(d).getDay()]})</span>`);
     if (s.offSeason) flags.push(`<span class="flag warn">${ic('triangle-alert')} Abre solo de abril a octubre</span>`);
     if (s.late) flags.push(`<span class="flag warn">${ic('triangle-alert')} ${tkSame.length ? 'Conflicto con el horario de tu entrada' : 'Conflicto con el horario que fijaste'}</span>`);
     if (clashOn(iso(tripDate(d)), s.start, s.end)) flags.push(`<span class="flag warn">${ic('triangle-alert')} Cae dentro de tu traslado entre ciudades</span>`);
@@ -2259,6 +2272,7 @@ function openItem(id, fly) {
     <div class="meta">${metaLine(it)}</div>
     ${badgesOf(it) ? `<div class="bdgs pop">${badgesOf(it)}</div>` : ''}
     ${it.tip ? `<div class="tip">${ic('lightbulb')} <b>${it.est ? 'Aviso' : 'Recomendación'}:</b> ${esc(it.tip)}</div>` : ''}
+    ${notaDeLugar(it) ? `<div class="tip subida">${ic('cable-car')} ${esc(notaDeLugar(it))}</div>` : ''}
     <p class="desc">${escBr(it.desc)}</p>
     ${fuentesPaseo(it)}
     ${fichaHtml(it)}
@@ -2328,7 +2342,7 @@ function renderPopDays(id, pending) {
   }
   html += `<div class="ask">¿Qué día vas a ir?</div>
     <div class="daygrid">${daysOfCity(it.city).map(d => {
-      const on = days.includes(d), closed = isClosed(it, d);
+      const on = days.includes(d), closed = isClosed(it, d) || sinSubidaEl(it, d);   // (v58.61: o su subida no funciona ese día)
       return `<button class="dbtn ${on ? 'on' : ''} ${closed ? 'closed' : ''}" style="--c:${dayColor(d)}" onclick="App.pickDay('${id}',${d})" title="${closed ? 'Cerrado ese día' : ''}">
         <b>${dlab(d)}</b><small>${dayShort(d)}</small>${closed ? '<i>cerrado</i>' : ''}</button>`;
     }).join('')}</div>`;
@@ -2342,7 +2356,9 @@ function renderPopDays(id, pending) {
   if (days.length) html += `<div class="popnote">Marcado: ${days.map(d => `<span class="dchip" style="--c:${dayColor(d)}">${dlab(d)}</span>`).join(' ')} <button class="link danger" onclick="App.unassignAll('${id}')">Quitar de todos</button></div>`;
   else html += `<div class="popnote small">Tocá un día para marcarlo; tocalo de nuevo para desmarcarlo.</div>`;
   if (days.length && it.cat !== 'excursion') html += `<div class="dayopts">${days.map(d => dayOpt(it, d)).join('')}</div>`;
-  const closedMarked = days.filter(d => isClosed(it, d) && !(getAssign(id, d) || {}).outside);
+  // v58.61: los días marcados en los que la subida de este lugar no funciona (verlo «por fuera» tampoco se puede: no se llega)
+  for (const d of days.filter(d => sinSubidaEl(it, d))) html += `<div class="flag warn">${ic('triangle-alert')} ${dlabC(d)}: ${esc(textoCierre(it, iso(tripDate(d))) || 'no se puede subir ese día')}</div>`;
+  const closedMarked = days.filter(d => isClosed(it, d) && !sinSubidaEl(it, d) && !(getAssign(id, d) || {}).outside);
   if (closedMarked.length) html += `<div class="flag warn">${ic('triangle-alert')} ${it.months ? 'No abre' : 'Está cerrado'} el ${closedMarked.map(d => dlab(d)).join(' y ')}.${canOutside(it) ? ' Si solo lo vas a ver por fuera, elegí “Visita exterior”.' : ''}</div>`;
   tks.forEach(t => {
     const td = dIdx(t.date, t.placeId);
@@ -3051,6 +3067,9 @@ const wzCapTxt = () => (WZ.capTotal > 0 ? `${CUR_SYM[getDisplayCur()]} ${numTxt(
 // (revisión independiente del 28/12/2026: el aviso no puede decir «va siempre» de un pueblo que no se arma o de un paseo excluido)
 const wzPueblos = () => tripCities().filter(c => { const w = paseoDePueblo(c); return w && BY_ID[w] && !WZ.excl.has(w) && Object.values(WZ.days || {}).some(d => d.on && d.city === c); });
 const wzPuebloNote = () => { const l = wzPueblos().map(cityName); return l.length ? `<p class="wzhint" id="wzpueblo">${ic('footprints', 14)} En ${esc(listTxt(l))}, el paseo por el pueblo va siempre, aunque «Paseos a pie» esté apagado. Después lo podés sacar como cualquier visita.</p>` : ''; };
+// v58.61 · Subidas: en las ciudades con subida obligatoria (Hallstatt, Zermatt, Grindelwald, Lauterbrunnen) el paso 3 avisa que va siempre.
+// Como el de pueblos: solo de las ciudades que se arman y si la persona no excluyó su lugar principal
+const wzSubidaNote = () => { const t = notaDelAsistente(tripCities().filter(c => Object.values(WZ.days || {}).some(d => d.on && d.city === c)), WZ.excl); return t ? `<p class="wzhint" id="wzsubida">${ic('cable-car', 14)} ${esc(t)}</p>` : ''; };
 const wzWalkBox = () => (WZ.walks ? `<div class="wzline wzin"><span>Máximo por día</span>${wzStepper('paseo', WZ.walkN, 1, 10)}</div>` : '');
 function wzStep3() {
   const hasWalks = wzHasWalks(), exc = wzExcByCity();
@@ -3061,7 +3080,7 @@ function wzStep3() {
     <div class="wzgroup"><label class="wzline${hasWalks ? '' : ' off'}"><i class="wzic">${CATS.paseo.icon}</i><span class="wzrowt"><b>Paseos a pie</b>${hasWalks ? '' : '<small>Todavía no hay paseos a pie cargados para esta ciudad.</small>'}</span>${wzSwitch('w_paseos', WZ.walks && hasWalks, "App.wzToggle('walks',this.checked)", !hasWalks)}</label>
       <div id="wzwalkn">${hasWalks ? wzWalkBox() : ''}</div>
       ${exc.length ? wzRow('excbtn', 'map-pin', 'Excursiones de día completo', wzNames(WZ.exc) || 'Ninguna', "App.wzSub('exc')", true) : ''}</div>
-    ${wzPuebloNote()}<p class="wzhint">${ic('utensils', 14)} Los restaurantes no se agregan solos: sumalos vos a cada día desde Explorar.</p>
+    ${wzPuebloNote()}${wzSubidaNote()}<p class="wzhint">${ic('utensils', 14)} Los restaurantes no se agregan solos: sumalos vos a cada día desde Explorar.</p>
     <h4 class="wzh3">Entradas y límites</h4>
     <div class="wzgroup"><label class="wzline"><i class="wzic">${ic('ticket', 22)}</i><span class="wzrowt"><b>Solo visitas gratuitas</b></span>${wzSwitch('w_free', WZ.free, 'App.wizFree()')}</label>
       <div id="w_freenote" class="wfreenote wzhint"></div>
@@ -3360,6 +3379,9 @@ async function buildWizard(chosen) {
   // se cambia de ciudad, ni el repaso final de horarios, ni el ajuste por caminata (lo pueden pasar de día si hace falta; no lo sacan ni lo
   // cambian solos). Después la persona lo puede sacar a mano, como cualquier visita.
   const delPueblo = tripCities().map(paseoDePueblo).filter(id => id && BY_ID[id]);
+  // v58.61 · Subidas: el lugar principal de la subida obligatoria de cada ciudad que se arma (se llena en planAll). Se pide como imprescindible
+  // y después se cuida igual que el paseo de un pueblo. La persona lo puede sacar a mano, o excluirlo antes en «Lugares a excluir».
+  const deSubida = new Set();
   const strictOn = !!WZ.strict;
   const freeOn = !!WZ.free;
   const outsideOn = freeOn && !!WZ.outside;   // visitas exteriores: solo si pidió visitas gratuitas y lo aceptó en el cartel
@@ -3396,8 +3418,12 @@ async function buildWizard(chosen) {
       const delPueblo0 = paseoDePueblo(l.city), repetido = !!delPueblo0 && assign.some(a => a.id === delPueblo0), fijo = delPueblo0 && !repetido ? delPueblo0 : null;
       const sinPedir = [...new Set([...paseosFueraDelArmado(pd, cityItems(l.city)).filter(id => id !== fijo), ...(repetido ? [delPueblo0] : [])])];
       fuera.push(...sinPedir);
+      // v58.61 · Subidas: donde la subida principal es obligatoria, su lugar principal entra como imprescindible. No si la persona lo excluyó, si
+      // ya está en un día que no se rearma (o tiene entrada para otro día), ni la segunda vez que la ciudad aparece en el viaje.
+      const obligadas = obligatoriasDe(l.city).filter(id => BY_ID[id] && !exclude.includes(id) && !assign.some(a => a.id === id));
+      obligadas.forEach(id => deSubida.add(id));
       const opts = { start: J[ks[0]].date, dates: ks.map(k => J[k].date), exclude: sinPedir.length ? [...new Set([...exclude, ...sinPedir])] : exclude, slots, days: ks.length, perDay: pd, pace, hotel: l.hotel || null,
-        excursions: excursions.filter(id => inCity(id, l.city)), must: must.filter(id => inCity(id, l.city)), favs: S.favs.filter(id => inCity(id, l.city)),
+        excursions: excursions.filter(id => inCity(id, l.city)), must: [...new Set([...must.filter(id => inCity(id, l.city)), ...obligadas])], favs: S.favs.filter(id => inCity(id, l.city)),
         dayBudget: perPersonCap(l.city), freeBias: freeOn, freeOnly: freeOn, exterior: outsideOn,
         tickets: S.tickets.filter(t => inCity(t.placeId, l.city)).map(t => ({ ...t, pp: t.price > 0 ? convert(t.price, ticketCur(t, BY_ID[t.placeId]), isoOfSym(c.cur)) / (t.qty || 1) : t.price === 0 && t.pv === 2 ? 0 : null })), center: { lat: c.center[1], lng: c.center[0] }, slack,
         noFree: ks.map((k, i) => J[k].shared ? i : -1).filter(i => i >= 0), shouldStop: () => !!(THINK && THINK.stop), maxMs: legMs,
@@ -3432,7 +3458,7 @@ async function buildWizard(chosen) {
       for (const k of ks) {
         const here = assign.filter(a => a.day === k);
         const keep = Math.max(1, Math.ceil(here.length / 2));
-        const fixedIds = new Set([...must, ...delPueblo, ...S.tickets.filter(t => dIdx(t.date, t.placeId) === k).map(t => t.placeId)]);
+        const fixedIds = new Set([...must, ...delPueblo, ...deSubida, ...S.tickets.filter(t => dIdx(t.date, t.placeId) === k).map(t => t.placeId)]);
         const order = cityItems(jCity(k)).map(it => it.id);
         const rank = a => fixedIds.has(a.id) ? -1 : order.indexOf(a.id);
         const drop = here.sort((a, b) => rank(a) - rank(b)).slice(keep).filter(a => !fixedIds.has(a.id));
@@ -3445,7 +3471,7 @@ async function buildWizard(chosen) {
   thinkProgress(1);
   await new Promise(r => setTimeout(r, Math.max(150, 1400 - (Date.now() - (THINK ? THINK.t0 : 0)))));   // que no parpadee si salió muy rápido
   hideThinking();
-  const ctx = { chosen, fillDays, afterOf, kept, J, pace, must: new Set([...must, ...delPueblo]), spare: plan.spare || {}, capOf, slack: !strictOn, over: [], free: plan.free || [], reparto: plan.reparto || [], limits: Object.fromEntries([...chosen].map(k => [k, untilUser(k)])), starts: Object.fromEntries([...chosen].map(k => [k, startUser(k)])) };
+  const ctx = { chosen, fillDays, afterOf, kept, J, pace, must: new Set([...must, ...delPueblo, ...deSubida]), spare: plan.spare || {}, capOf, slack: !strictOn, over: [], free: plan.free || [], reparto: plan.reparto || [], limits: Object.fromEntries([...chosen].map(k => [k, untilUser(k)])), starts: Object.fromEntries([...chosen].map(k => [k, startUser(k)])) };
   // ¿algún día pasó su máximo? (solo puede pasar con los límites estrictos apagados): se avisa al terminar, sin preguntar
   if (!strictOn) {
     for (const k of [...chosen].sort((a, b) => a - b)) {
