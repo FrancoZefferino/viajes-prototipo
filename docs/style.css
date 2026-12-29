@@ -2297,7 +2297,9 @@ label.wzline, .wzopt { cursor: pointer; }
 .trph { display: none; position: absolute; inset: 1px; align-items: center; padding: 0 14px; border-radius: 13px; background: #fff; color: var(--muted); font-style: normal; font-size: 16px; font-weight: 500; pointer-events: none; white-space: nowrap; overflow: hidden; }
 .trbox.vacio .trph { display: flex; }
 .trbox.vacio:focus-within .trph { display: none; }
-.trdur { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 15.5px; line-height: 1.35; color: var(--ink); }
+.trdur { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 8px; font-size: 15.5px; line-height: 1.35; color: var(--ink); }
+.trdur .ic { margin-top: 2px; }
+.trdur small { display: block; font-size: 13px; color: var(--muted); }
 .trdur[hidden] { display: none; }
 .trdur .ic { flex: none; color: var(--accent); }
 .trf .trwin { margin: 0 0 8px; }

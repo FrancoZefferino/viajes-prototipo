@@ -702,7 +702,7 @@ function trLive() {
   const er = errorOf(p, t), min = durOf(p, t);
   e.hidden = !er; e.innerHTML = er ? ic('triangle-alert') + ' ' + er : '';
   // la duración se mide con la hora de cada ciudad (París 10:00 → Londres 11:30 son 2 h 30): si las dos ciudades no tienen la misma hora, se aclara
-  d.hidden = min == null; d.innerHTML = min == null ? '' : `${ic('clock', 16)} <span>Duración: <b>${fmtDur(min)}</b>${tzDiffer(p) ? ' · cada hora es la de su ciudad' : ''}</span>`;
+  d.hidden = min == null; d.innerHTML = min == null ? '' : `${ic('clock', 16)} <span>Duración: <b>${fmtDur(min)}</b>${tzDiffer(p) ? '<small>Cada hora es la de su ciudad.</small>' : ''}</span>`;
   w.innerHTML = er ? '' : `${ic('clock', 14)} En ${esc(cityName(p.from.city))} el recorrido tiene que terminar a las <b>${fmt(Math.max(0, hm(t.depT) - BUF_BEFORE))}</b> (3 h antes de salir). ${arrDateOf(p, t) === p.to.start ? `En ${esc(cityName(p.to.city))} se arma desde las <b>${fmt(hm(t.arrT) + BUF_AFTER)}</b> (2 h después de llegar).` : `En ${esc(cityName(p.to.city))}, tu primer día se arma completo.`}`;
 }
 function trSave() {
