@@ -29,9 +29,22 @@ export const haySubidas = city => tiene(city) && (SUBIDAS[city].s || []).length 
 export const subidasDe = city => (tiene(city) ? SUBIDAS[city].s || [] : []);
 export const subidaPorId = id => POR_ID.get(id) || null;
 // ¿Dónde está esto? Un lugar, un paseo (o uno de sus tramos, o el paseo en sentido inverso: valen por su paseo) o la posición en la que termina
-// un paseo de arriba (simulate la marca con `de`). null = abajo (el alojamiento, «donde estoy» y todo lo demás)
+// un paseo de arriba (simulate la marca con `de`). null = abajo (el alojamiento, una posición sola y todo lo demás).
+// «Donde estoy» en el Modo Viaje: si se sale de la última visita hecha, la pantalla lo dice con `de` (el id de ese lugar): quien terminó una
+// visita de arriba sigue arriba. Una posición sin `de` no dice en qué nivel está (no se usa solo la altura ni la cercanía en el mapa).
+// Una caminata propia («caminar desde acá hasta…») no tiene ficha en los datos: empieza donde está su primer lugar y termina donde está el
+// segundo (al revés si se hace en sentido inverso).
 const raizDe = o => (o ? o.parent || o.id || o.de || null : null);
-export const arribaDe = o => { const k = typeof o === 'string' ? o : raizDe(o); return k ? DE.get(k) || null : null; };
+export const arribaDe = o => {
+  if (typeof o === 'string') return DE.get(o) || null;
+  if (!o) return null;
+  if (o.custom && o.from && o.to) return DE.get(o.rev ? o.to : o.from) || null;
+  const k = raizDe(o);
+  return k ? DE.get(k) || null : null;
+};
+// De dónde es el final de un paseo (lo que simulate anota en `de` al terminar de caminarlo): el paseo mismo o, en una caminata propia, el
+// lugar donde termina
+export const finalDe = it => (it.custom && it.from && it.to ? (it.rev ? it.from : it.to) : it.parent || it.id);
 // La subida de un lugar (su id), o null. Los lugares con la misma subida van el mismo día
 export const grupoDe = id => { const n = DE.get(id); return n ? n.s.id : null; };
 export const mismoNivel = (a, b) => { const A = arribaDe(a), B = arribaDe(b); return A === B || (!!A && !!B && A.s === B.s && A.k === B.k); };
@@ -104,6 +117,8 @@ function cierreEn(s, k, fecha) {
   return null;
 }
 export function cierreDe(o, fecha) { const n = arribaDe(o); return n ? cierreEn(n.s, n.k, fecha) : null; }
+// El motivo de un cierre con el nombre de la subida, sin repetirlo: muchas notas ya empiezan por él («funicular de Sunnegga cerrado por…»)
+export const motivoDeCierre = (como, nota) => (String(nota).toLowerCase().startsWith(String(como).toLowerCase()) ? nota : `${como}: ${nota}`);
 export const subidaCerrada = (o, fecha) => cierreDe(o, fecha) != null;
 // Las paradas de la ciudad a las que no se puede subir ese día (va en la clave de la memoria de un día: si cambia, puede cambiar el mejor orden)
 export function cerradasEl(city, fecha) {
@@ -115,14 +130,25 @@ export function cerradasEl(city, fecha) {
 
 // Cuánto suma al día subir a ver este lugar y volver: dos esperas, dos viajes y lo que se camina arriba, ida y vuelta (minutos, estimado).
 // Lo usa el armado para saber cuánto tiempo ocupa el grupo de una subida (se le carga una sola vez, al primero del grupo).
+// Un paseo de arriba empieza en un punto y termina en otro: a la ida se camina hasta donde empieza y a la vuelta desde donde termina.
+const finDe = it => (it && it.end && !it.custom ? { lat: it.end.lat, lng: it.end.lng, de: it.parent || it.id } : null);
+const aMin = km => Math.round(km / PIE_KMH * 60);
 export function extraDe(it) {
   const n = arribaDe(it);
   if (!n) return 0;
-  const pie = n.pie != null ? n.pie : Math.round(pieArriba(n, it).km / PIE_KMH * 60);
-  return 2 * (ESPERA_MIN + n.s.p[n.k].min + (Number.isFinite(pie) ? pie : 0));
+  const fin = finDe(it), ida = n.pie != null && !fin ? n.pie : aMin(pieArriba(n, it).km), vuelta = fin ? aMin(pieArriba(n, fin).km) : ida;
+  return 2 * (ESPERA_MIN + n.s.p[n.k].min) + (Number.isFinite(ida) ? ida : 0) + (Number.isFinite(vuelta) ? vuelta : 0);
 }
-// Lo que hay que caminar arriba, en km, desde la parada hasta el lugar `it` (solo ida). 0 si no está arriba
-export const kmDesdeParada = it => { const n = arribaDe(it); return n ? pieArriba(n, it).km : 0; };
+// Lo que hay que caminar arriba, en km, entre la parada y el lugar `it` (un solo tramo). De un paseo, su punta más lejana: desde donde
+// termina hay que volver a pie. 0 si no está arriba
+export const kmDesdeParada = it => {
+  const n = arribaDe(it);
+  if (!n) return 0;
+  const fin = finDe(it), a = pieArriba(n, it).km;
+  return fin ? Math.max(a, pieArriba(n, fin).km) : a;
+};
+// Los lugares (y paseos) de una subida, por su id
+export const lugaresDe = subidaId => { const s = POR_ID.get(subidaId); return s ? Object.keys(s.l || {}) : []; };
 
 // Para mostrar: lo que se sabe de la subida de un lugar. precio = el de su parada si lo tiene; si no, el general de la subida cuando la parada
 // es la última (el pasaje de punta a punta); si no, null («se paga aparte, confirmalo»).

@@ -82,6 +82,7 @@ export function armarCiudad(ciudad, def, crudo, items) {
         p.min = Math.max(REGLA.minimo, Math.round(conf ? conf.def.min * p.km / conf.km : p.km / REGLA.kmh * 60 + REGLA.porParada * p.enMedio));
         p.e = true;
       });
+      for (const p of paradas) if (p.def.aprox) p.e = true;   // el sitio no da ese total exacto: se muestra como estimado
       for (let k = 1; k < paradas.length; k++) if (paradas[k].min <= paradas[k - 1].min) throw new Error(`«${paradas[k].n}» no puede tardar menos que la parada anterior`);
       const cierres = l => (l || []).map(c => {
         if (!FECHA.test(c.desde) || !FECHA.test(c.hasta) || c.hasta < c.desde || !c.nota) throw new Error(`cierre mal escrito: ${JSON.stringify(c)}`);
@@ -141,7 +142,7 @@ function control(ciudad, nombre, r, def, items) {
     const d = def.subidas.find(x => x.id === s.id);
     L.push(`## ${s.n} (${s.m})${s.ob ? ' · obligatoria' : ''}`, '', `- Se dice: «en ${s.como || s.n}». Sitio oficial: ${s.sitio}, leído el ${s.leido}.`,
       `- Estación de abajo: ${s.abN || '(sin nombre en OpenStreetMap)'} [${s.ab.join(', ')}] (${d.abajo})`);
-    s.p.forEach((p, k) => L.push(`- Parada ${k}: ${p.n} [${p.ll.join(', ')}] (${d.paradas[k].osm}) · ${p.min} min desde abajo · ${p.e ? 'ESTIMADO (el sitio no lo dice)' : d.paradas[k].fuenteMin}`));
+    s.p.forEach((p, k) => L.push(`- Parada ${k}: ${p.n} [${p.ll.join(', ')}] (${d.paradas[k].osm}) · ${p.min} min desde abajo · ${p.e ? (d.paradas[k].aprox ? 'ESTIMADO (' + d.paradas[k].fuenteMin + ')' : 'ESTIMADO (el sitio no lo dice)') : d.paradas[k].fuenteMin}`));
     L.push(`- Precio: ${s.precio ? s.precio.t + ' · ' + d.precio.fuente : 'SIN DATO: la app dice «se paga aparte, confirmalo»'}`);
     s.p.forEach((p, k) => { if (p.precio) L.push(`  - hasta ${p.n}: ${p.precio.t}`); });
     L.push(`- Cierres: ${[...s.cierres.map(c => c[2]), ...(s.sem || []).map(c => c[2]), ...s.p.flatMap(p => (p.cierres || []).map(c => `${p.n}: ${c[2]}`))].join('; ') || (s.siempre ? 'ninguno (' + d.todoElAnio + ')' : 'SIN DATO confirmado')}${s.hasta ? ` · lo leído llega hasta el ${s.hasta}` : ''}`,

@@ -17,6 +17,7 @@
 //     como = cómo se dice subir hasta esa parada, si no alcanza con el de la subida · tramo = cómo se dice el trecho desde la parada anterior
 //     (para ir de una parada a otra sin bajar: «teleférico Mürren–Birg»)
 //     min = minutos de viaje desde la estación de abajo, con los cambios, según el sitio oficial. Sin `min` se estima.
+//     aprox: true = el sitio no da ese total exacto (da un tope, o los tramos sin los cambios): `min` se muestra como estimado («~»)
 //   lugares: [{ id, parada (índice), principal?, pieMin?, fuentePie?, motivo }] · pieMin: minutos a pie desde la parada, si el sitio oficial los da
 //   precio: { texto, fuente } · cierres: [{ desde, hasta, nota }] (fechas AAAA-MM-DD, las dos incluidas) · semanal: [{ dia (0 = domingo), meses }]
 //   hasta: hasta qué fecha llega lo leído sobre cierres (después, la app avisa que no hay fechas) · sitio y leido: de dónde y cuándo se leyó
@@ -86,8 +87,8 @@ export const DEFINICIONES = {
         id: 'innsbruck-nordkette', nombre: 'Nordkette', medio: 'funi', como: 'funicular y teleféricos de Nordkette', obligatoria: false,
         abajo: 'n275808921',
         paradas: [
-          { nombre: 'Hafelekar', osm: 'n275415175', via: ['n275810487', 'n274379246'], min: 30,
-            fuenteMin: 'nordkette.com: del centro a Hafelekar «in weniger als 30 Minuten» (funicular 8 min, Seegrubenbahn 6,5 y Hafelekarbahn 2,5, más los dos cambios)' },
+          { nombre: 'Hafelekar', osm: 'n275415175', via: ['n275810487', 'n274379246'], min: 30, aprox: true,
+            fuenteMin: 'nordkette.com: del centro a Hafelekar «in weniger als 30 Minuten» (funicular 8 min, Seegrubenbahn 6,5 y Hafelekarbahn 2,5, más los dos cambios, que no dice cuánto llevan). Se usa el tope de 30 y se muestra como estimado' },
         ],
         lugares: [
           { id: 'wd-Q1635786', parada: 0, principal: true, motivo: 'Nordkettenbahn («Top of Innsbruck»): lo que se visita es la estación Hafelekar, arriba del último teleférico' },
@@ -223,8 +224,8 @@ export const DEFINICIONES = {
         id: 'lauterbrunnen-murren', nombre: 'Lauterbrunnen – Mürren', medio: 'tele', como: 'teleférico y tren a Mürren', obligatoria: true,
         abajo: 'r1627878:Lauterbrunnen',
         paradas: [
-          { nombre: 'Mürren', osm: 'n13991021971', via: ['n12997356529', 'r1627877:Winteregg'], min: 18,
-            fuenteMin: 'jungfrau.ch: teleférico 4 minutos y tren 11; con el cambio en Grütschalp, 18 según el horario 2027 (schilthorn.ch)',
+          { nombre: 'Mürren', osm: 'n13991021971', via: ['n12997356529', 'r1627877:Winteregg'], min: 18, aprox: true,
+            fuenteMin: 'jungfrau.ch: teleférico 4 minutos y tren 11 (15 de viaje); el cambio en Grütschalp no lo dice. Se usa 18, que es lo que da el horario 2027 publicado en schilthorn.ch, y se muestra como estimado',
             precio: { texto: 'CHF 24.80 ida y vuelta por persona hasta Mürren (hasta el 11 de diciembre de 2027)',
               fuente: 'https://dam.media.jungfrau.ch/image/upload/v1796629497/Jungfraubahnen_Fahrpreise_Preisliste_2027.pdf' } },
           // de Mürren a Birg: se cruza el pueblo a pie y se toma el teleférico del Schilthorn. El sitio no da el tiempo total: se estima

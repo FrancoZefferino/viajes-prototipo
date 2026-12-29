@@ -4,7 +4,7 @@
 
 - Se dice: «en funicular y teleféricos de Nordkette». Sitio oficial: nordkette.com, leído el 2026-12-29.
 - Estación de abajo: Altstadt [47.271057, 11.395455] (n275808921)
-- Parada 0: Hafelekar [47.311976, 11.383566] (n275415175) · 30 min desde abajo · nordkette.com: del centro a Hafelekar «in weniger als 30 Minuten» (funicular 8 min, Seegrubenbahn 6,5 y Hafelekarbahn 2,5, más los dos cambios)
+- Parada 0: Hafelekar [47.311976, 11.383566] (n275415175) · 30 min desde abajo · ESTIMADO (nordkette.com: del centro a Hafelekar «in weniger als 30 Minuten» (funicular 8 min, Seegrubenbahn 6,5 y Hafelekarbahn 2,5, más los dos cambios, que no dice cuánto llevan). Se usa el tope de 30 y se muestra como estimado)
 - Precio: € 59 ida y vuelta por adulto, de Innsbruck a Hafelekar (hasta el 7 de noviembre de 2027) · https://nordkette.com/service/tarife/
 - Cierres: cerrado por revisión del 26 al 30 de abril de 2027 · lo leído llega hasta el 2027-11-07
 

@@ -272,7 +272,8 @@ export const SUBIDAS = {
      {
       "n": "Hafelekar",
       "ll": [47.311976, 11.383566],
-      "min": 30
+      "min": 30,
+      "e": 1
      }
     ],
     "l": {
@@ -313,6 +314,7 @@ export const SUBIDAS = {
       "n": "Mürren",
       "ll": [46.563689, 7.897119],
       "min": 18,
+      "e": 1,
       "precio": {
        "t": "CHF 24.80 ida y vuelta por persona hasta Mürren (hasta el 11 de diciembre de 2027)"
       }

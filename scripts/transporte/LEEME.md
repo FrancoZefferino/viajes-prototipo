@@ -219,6 +219,9 @@ Definido con Franco el 27/12/2026, después de medir (en el nivel 2 el día dec�
   cuenta las estaciones de ese tramo.
 - **Cargar las estaciones de una ciudad cambia sus totales:** los días de esa ciudad pasan a sumar esta caminata y pueden aparecer en el aviso.
   No cambia tramos, minutos ni el orden. Lo mismo si se toca «cerca», `A_PIE`, `MAX_A_PIE` o qué línea se elige en `src/lib/lineas.js`.
+- **Un tramo que va por una subida** (funicular, teleférico; v58.61): si a la estación de abajo se llega en transporte, lo que se camina
+  hasta esa parada de transporte **no** se anota (el tramo de abajo va dentro del tramo de la subida, `l.acc`). Sí suma lo que se camina
+  arriba y, si se va a pie, el camino a la estación. Ver `scripts/subidas/LEEME.md`, «Lo que la app no sabe de una subida».
 - Pruebas: `tests/unit/estcuenta.test.mjs` y `tests/browser/t76.py`.
 
 ## 4. Cargar ciudades (paso a paso)

@@ -40,7 +40,7 @@ import { windowOf } from './transfers.js';
 import { pauseMin } from './pausas.js';
 import { getCity } from '../data/cities.js';
 import { paseoDePueblo, CERCA_PUEBLO_KM } from './pueblos.js';
-import { haySubidas, tramoSubida, mismoNivel, cierreDe, cerradasEl, arribaDe } from './subidas.js';
+import { haySubidas, tramoSubida, mismoNivel, cierreDe, cerradasEl, arribaDe, finalDe } from './subidas.js';
 
 export { walkLimits };
 export const WALK_SPEED = 4.5; // km/h
@@ -225,7 +225,7 @@ export function simulate(order, ctx, cache) {
   let pos = ctx.startPos || ctx.hotel, posK = ctx.startPos ? 'S' : 'H';
   for (const it of its) {
     legs.push(pos ? getLeg(posK, pos, it.id, it) : null);
-    if (it.end) { pos = { lat: it.end.lat, lng: it.end.lng, access: it.access, island: it.island, ...(SUB ? { de: it.parent || it.id } : {}) }; posK = it.id + '@e'; }   // de (v58.61): de qué paseo es este final (un paseo de arriba termina arriba)
+    if (it.end) { pos = { lat: it.end.lat, lng: it.end.lng, access: it.access, island: it.island, ...(SUB ? { de: finalDe(it) } : {}) }; posK = it.id + '@e'; }   // de (v58.61): de qué paseo es este final (un paseo de arriba termina arriba; una caminata propia, donde está su último lugar)
     else { pos = it; posK = it.id; }
   }
   const back = ctx.hotel && its.length ? getLeg(posK, pos, 'H', ctx.hotel) : null;
@@ -361,8 +361,9 @@ export function simulate(order, ctx, cache) {
   // v58.61 · «en un solo viaje»: cada vez de más que el día sube por una misma subida se castiga. La vuelta y pasar de una parada a otra no cuentan.
   let viajesDeMas = 0;
   // Un día sin alojamiento empieza en su primer lugar, sin tramo: si ese lugar está arriba, su subida ya cuenta (bajar y volver a subir es un viaje de más).
+  // Lo mismo en el Modo Viaje cuando se sale de una visita de arriba (ctx.startPos.de).
   if (SUB) {
-    const ya = {}, n0 = steps.length && !steps[0].leg ? arribaDe(steps[0].it) : null;
+    const ya = {}, n0 = ctx.startPos ? arribaDe(ctx.startPos) : steps.length && !steps[0].leg ? arribaDe(steps[0].it) : null;
     if (n0) ya[n0.s.id] = true;
     for (const l of all) if (l.sub && l.sub.sube) { if (ya[l.sub.sube]) viajesDeMas++; ya[l.sub.sube] = true; }
     pen += viajesDeMas * SUBIDA_PEN;
@@ -783,7 +784,7 @@ const placeSig = id => {
 };
 export function planDay(ids, ctx) {
   const cerradas = ctx.fecha ? cerradasEl(ctx.city, ctx.fecha) : '';
-  const key = ids.join(',') + '|' + ids.map(placeSig).join(';') + '|' + JSON.stringify(ctx.fixed) + '|' + JSON.stringify(ctx.outside) + '|' + JSON.stringify(ctx.after || {}) + '|T' + Object.keys(ctx.tour || {}).sort().join(',') + '|' + (ctx.hotel ? ctx.hotel.lat + ',' + ctx.hotel.lng : '') + (ctx.startPos ? '@' + ctx.startPos.lat.toFixed(4) + ',' + ctx.startPos.lng.toFixed(4) : '') +
+  const key = ids.join(',') + '|' + ids.map(placeSig).join(';') + '|' + JSON.stringify(ctx.fixed) + '|' + JSON.stringify(ctx.outside) + '|' + JSON.stringify(ctx.after || {}) + '|T' + Object.keys(ctx.tour || {}).sort().join(',') + '|' + (ctx.hotel ? ctx.hotel.lat + ',' + ctx.hotel.lng : '') + (ctx.startPos ? '@' + ctx.startPos.lat.toFixed(4) + ',' + ctx.startPos.lng.toFixed(4) + (ctx.startPos.de ? '^' + ctx.startPos.de : '') : '') +
     '|' + ctx.profile.fitness + ctx.profile.priority + moveMode(ctx.profile) + '|' + ctx.wd + ctx.month + '|' + (ctx.startMin || 0) + '|F' + (ctx.dayFrom == null ? '' : ctx.dayFrom) + '|' + (ctx.endMax == null ? '' : ctx.endMax) + '|L' + (ctx.limitMax == null ? '' : ctx.limitMax) + '|' + JSON.stringify(ctx.cut || null) + '|' + (ctx.city || '') + (ctx.sinPueblo ? '|sinP' : '') + (ctx.sigue ? '|sig' : '') + '|' + getVersion()
     + (cerradas ? '|sc' + cerradas : '');   // v58.61: las subidas que no funcionan ese día cambian el mejor orden (en las demás ciudades no agrega nada)
   if (memo.has(key)) return memo.get(key);

@@ -4,7 +4,7 @@
 
 - Se dice: «en teleférico y tren a Mürren». Sitio oficial: jungfrau.ch, leído el 2026-12-29.
 - Estación de abajo: Lauterbrunnen [46.598768, 7.907198] (r1627878:Lauterbrunnen)
-- Parada 0: Mürren [46.563689, 7.897119] (n13991021971) · 18 min desde abajo · jungfrau.ch: teleférico 4 minutos y tren 11; con el cambio en Grütschalp, 18 según el horario 2027 (schilthorn.ch)
+- Parada 0: Mürren [46.563689, 7.897119] (n13991021971) · 18 min desde abajo · ESTIMADO (jungfrau.ch: teleférico 4 minutos y tren 11 (15 de viaje); el cambio en Grütschalp no lo dice. Se usa 18, que es lo que da el horario 2027 publicado en schilthorn.ch, y se muestra como estimado)
 - Parada 1: Birg [46.562107, 7.85805] (r2446261:Birg) · 29 min desde abajo · ESTIMADO (el sitio no lo dice)
 - Precio: SIN DATO: la app dice «se paga aparte, confirmalo»
   - hasta Mürren: CHF 24.80 ida y vuelta por persona hasta Mürren (hasta el 11 de diciembre de 2027)
