@@ -32,6 +32,17 @@ LISTAS = re.findall(r"\{ id: '([a-z]+)',\s+name: '([^']+)',\s+country: '([^']+)'
 LISTAS_OK = [(i, n, c) for i, n, c, r in LISTAS if r == 'true']
 VIEJAS13 = ['madrid', 'barcelona', 'berlin', 'munich', 'roma', 'milan', 'venecia', 'lisboa', 'paris', 'niza', 'praga', 'viena', 'salzburgo']
 NUEVAS = [i for i, n, c in LISTAS_OK if i not in VIEJAS13]
+# v58.61 · Subidas: por ciudad, lo que el armado no elige nunca (f) y las subidas con su lugar principal (pr), si entra siempre (ob) y sus cierres
+SUBIDAS = json.loads(subprocess.run(['node', '-e', f"import('{REPO}/src/data/subidas.js').then(m => console.log(JSON.stringify(m.SUBIDAS)))"], capture_output=True, text=True).stdout)
+# Casos conocidos (decisión de Franco del 29/12/2026: «1a ahora y b en siguiente versión»). En Zermatt y Grindelwald el armado usa pocos lugares:
+# las cumbres y los glaciares quedan fuera del armado, los lugares de una subida van juntos el mismo día, y el armado mide el desvío en km en línea
+# recta, así que una cima sola (el Schwarzsee) no se junta con el pueblo: va sola en un día (el mismo caso que Zell am See, más abajo). Medido el
+# 29/12/2026 con esta misma prueba: Zermatt {0: 4, 1: 4, 2: 1, 3: 1} en 6 armados de 6, Grindelwald {0: 2}. Detalle: scripts/subidas/LEEME.md.
+# En esas dos ciudades no se pide el 80 % de los lugares ni 2 visitas por día; se pide el piso de acá (lo medido, con tolerancia en Zermatt) y lo
+# que se le pide a toda ciudad con subidas: el lugar principal de cada subida obligatoria en el plan y ningún lugar «fuera del armado».
+# Que el armado mida el desvío de un lugar de arriba por su subida queda para la versión siguiente (es motor).
+POCOS_POR_SUBIDAS = {'zermatt': 8, 'grindelwald': 2}
+DESDE, HASTA = '2027-03-10', '2027-03-13'   # las fechas del viaje de la sección B
 MONEDA_DE = {'londres': '£', 'edimburgo': '£', 'budapest': 'HUF', 'estambul': 'TRY', 'copenhague': 'DKK', 'estocolmo': 'SEK', 'cracovia': 'PLN', 'varsovia': 'PLN', 'gdansk': 'PLN', 'bergen': 'NOK', 'oslo': 'NOK', 'reikiavik': 'ISK', 'lucerna': 'CHF', 'zurich': 'CHF', 'bucarest': 'RON', 'sarajevo': 'BAM',
             # etapa 1 del catálogo (v58.9): las ciudades de Suiza y del Reino Unido, y las de dinar serbio y lek albanés (las demás van en euros; Bulgaria ya usa el euro)
             'interlaken': 'CHF', 'ginebra': 'CHF', 'zermatt': 'CHF', 'berna': 'CHF', 'basilea': 'CHF',
@@ -137,7 +148,7 @@ with sync_playwright() as p:
             rows = filas(city)
             W = 390
             pg, errs = mk(b, W, 844, True)
-            setup(pg, city, '2027-03-10', '2027-03-13')
+            setup(pg, city, DESDE, HASTA)
             nom = NOMBRE.get(city, city)
             sym = MONEDA_DE.get(city, '€')   # v58.7: cada ciudad con su moneda (antes se suponía euro, salvo Londres y Edimburgo)
             chk(len(rows) >= PISO(city), f'{city} · B: el archivo de datos tiene {len(rows)} lugares importados (≥ {PISO(city)})')
@@ -197,8 +208,14 @@ with sync_playwright() as p:
             # así que va sola en un día (cambio del planificador propuesto en los informes de las etapas 2 y 3, no hecho); ahí alcanza con que el plan use casi todos sus lugares
             DISPERSOS = ('zellamsee',)
             entera = len(rows) <= 16 and len(cnt) >= 1 and (city in DISPERSOS or all(v >= 2 for v in cnt.values())) and total >= 0.8 * len(rows)
-            chk(normal or entera, f'{city} · B: el plan automático arma {len(cnt)} días con lugares {cnt}' + ('' if normal else f' (la ciudad tiene {len(rows)}: casi todos entran en menos días)'), cnt)
+            conocido = not (normal or entera) and city in POCOS_POR_SUBIDAS and total >= POCOS_POR_SUBIDAS[city]
+            chk(normal or entera or conocido, f'{city} · B: el plan automático arma {len(cnt)} días con lugares {cnt}' + ('' if normal else f' (caso conocido de subidas: la ciudad tiene {len(rows)} y el armado usa pocos; piso {POCOS_POR_SUBIDAS[city]})' if conocido else f' (la ciudad tiene {len(rows)}: casi todos entran en menos días)'), cnt)
             ids = {a['id'] for a in st['assign']}
+            sub = SUBIDAS.get(city)
+            if sub:   # v58.61: en una ciudad con subidas, la principal obligatoria va siempre (si funciona en estas fechas) y lo que está fuera del armado no entra
+                ob = [x['pr'] for x in sub['s'] if x.get('ob') and x.get('pr') and not any(a <= HASTA and z >= DESDE for a, z, _ in x.get('cierres') or [])]
+                chk(all(i in ids for i in ob), f'{city} · B: el plan tiene el lugar principal de cada subida obligatoria ({len(ob)})', [i for i in ob if i not in ids])
+                chk(not (ids & set(sub.get('f') or [])), f'{city} · B: el plan no tiene lugares que quedan fuera del armado', sorted(ids & set(sub.get('f') or [])))
             chk(len(ids) == len(st['assign']), f'{city} · B: ningún lugar se repite en el plan')
             n_wd = len([i for i in ids if i.startswith('wd-')])
             chk(n_wd >= 1 if len(rows) >= PISO(city) else True, f'{city} · B: el plan usa {n_wd} lugares importados de {len(ids)}')

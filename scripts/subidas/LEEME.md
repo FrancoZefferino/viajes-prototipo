@@ -163,8 +163,10 @@ La pantalla (`main.js`) pide el lugar principal de la subida obligatoria como im
   29/12/2026 con la prueba de las 250 ciudades (`t41`, 4 días de marzo, sin alojamiento; igual en 6 armados de 6): **Zermatt** arma los
   lagos de Sunnegga–Rothorn (4 visitas), el Gornergrat (4), un día con solo la capilla y otro con solo el Schwarzsee; con alojamiento
   cargado el Schwarzsee no entra (tampoco entraba en la v58.60). **Grindelwald** arma 2 visitas en 1 día y deja 3 libres (lo que Franco
-  aceptó al sacar las cumbres del armado). Es el mismo caso que Zell am See (Schmittenhöhe), anotado en `t41` desde la v58.11. Que el
-  armado mida el desvío de un lugar de arriba por su subida es motor: necesita el OK de Franco.
+  aceptó al sacar las cumbres del armado). Es el mismo caso que Zell am See (Schmittenhöhe), anotado en `t41` desde la v58.11.
+  **Decisión de Franco (29/12/2026): «1a ahora y b en siguiente versión».** Las dos ciudades quedan anotadas en `t41` como casos conocidos
+  (`POCOS_POR_SUBIDAS`: un piso de lugares en vez del 80 % y de las 2 visitas por día), y que el armado mida el desvío de un lugar de arriba
+  por su subida se hace en la versión siguiente (es motor; ver la sección 7).
 - **Innsbruck: el armado casi nunca elige la Nordkette.** Es «una visita más» (decisión de Franco), y en el orden de la ciudad quedó en el
   puesto 31 de 33 (el orden sale de la fama en Wikipedia y la Nordkettenbahn tiene pocas páginas). En 6 armados de prueba no entró ninguna
   vez. Se suma a mano. Hacerla obligatoria o subirla de puesto es decisión de Franco.
@@ -184,3 +186,21 @@ La pantalla (`main.js`) pide el lugar principal de la subida obligatoria como im
 6. Si la ciudad parece pedir lógica propia, se frena y se consulta a Franco.
 
 Segunda tanda prevista: Garmisch (Zugspitze) e Interlaken (Harder Kulm).
+
+## 7. Lo que sigue y lo que hay que preguntarle a Franco (anotado el 29/12/2026 a pedido suyo)
+
+**Decidido para la versión siguiente** («1a ahora y b en siguiente versión»):
+- Que el armado mida el desvío de un lugar de arriba por su subida, no en km en línea recta (motor). Al hacerlo, sacar a Zermatt de
+  `POCOS_POR_SUBIDAS` (`tests/browser/t41.py`) si ya no hace falta, y mirar de nuevo el Schwarzsee con alojamiento y la Nordkette.
+
+**Para preguntarle** (quedaron sin respuesta al publicar la v58.61; hasta entonces sigue lo que está):
+1. **Última bajada.** ¿Se carga del sitio oficial la hora de la última bajada, por temporada (dato nuevo), y el armado la respeta (motor)?
+   Hoy la app solo avisa a qué hora se toma la subida y la bajada. Con ritmo intenso la bajada queda después de las 17:00 en 15 de 97
+   días de prueba, y el armado no distingue el invierno (medición de la sección 5).
+2. **Innsbruck.** ¿La Nordkette sigue como «una visita más» (hoy casi nunca se elige: puesto 31 de 33) o pasa a obligatoria como en Hallstatt?
+3. **Gasto.** El pasaje de la subida obligatoria no cuenta en el máximo de gasto por día ni en «solo visitas gratuitas» (el asistente lo
+   avisa). ¿Alcanza así o tiene que contar?
+4. **Bergen.** El tranvía Bybanen figura como «Metro» (`scripts/transporte/LEEME.md`).
+5. **Paseo de pueblo primero** (pendiente de la v58.60, solo medido): en 65 de 696 días de prueba el paseo entraba antes de una entrada
+   con hora y no fue primero. Ajustarlo cambiaría más o menos 1 de cada 8 días con entrada.
+6. **Segunda tanda:** Garmisch (Zugspitze) e Interlaken (Harder Kulm).
