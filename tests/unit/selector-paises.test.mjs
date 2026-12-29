@@ -8,11 +8,15 @@ const { norm } = await import('../../src/lib/utils.js');
 const CAT = JSON.parse(readFileSync(new URL('../support/catalogo.json', import.meta.url), 'utf-8'));
 const names = l => l.map(e => e.name);
 
-// ---- banderas: salen del código de país que ya tiene cada ciudad (sin archivos nuevos)
-t(typeof C.flagOf === 'function', 'hay una función que arma la bandera de un país');
-t(C.flagOf('es') === '\u{1F1EA}\u{1F1F8}' && C.flagOf('ES') === '\u{1F1EA}\u{1F1F8}', 'es → bandera de España (también en mayúsculas)', C.flagOf('es'));
-t(C.flagOf('gb') === '\u{1F1EC}\u{1F1E7}' && C.flagOf('xk') === '\u{1F1FD}\u{1F1F0}', 'gb → Reino Unido y xk → Kosovo', [C.flagOf('gb'), C.flagOf('xk')]);
-t(['', null, undefined, 'e', 'esp', '1a', 'e s'].every(x => C.flagOf(x) === ''), 'sin un código de dos letras no hay bandera (no inventa nada)');
+// ---- banderas: salen del código de país que ya tiene cada ciudad
+// v58.62 (pedido de Franco del 29/12/2026: «recta siempre la bandera»): hasta la v58.61 la bandera era el emoji del país (flagOf), que cada teléfono dibuja a su manera
+// (ondeando, redonda o, en Windows, dos letras). Ahora es un dibujo recto, igual en todos lados (flagSvg; el detalle está en crear-viaje.test.mjs). Se comprueba lo mismo de antes:
+// que cada código da su bandera, que vale en mayúsculas y que sin un código conocido no se inventa nada.
+const esBandera = x => typeof x === 'string' && /^<svg class="bandera" viewBox="0 0 [\d.]+ [\d.]+" aria-hidden="true" focusable="false">[\s\S]+<\/svg>$/.test(x);
+t(typeof C.flagSvg === 'function' && C.flagOf === undefined, 'hay una función que arma la bandera de un país (dibujada: la del emoji ya no existe)');
+t(esBandera(C.flagSvg('es')) && C.flagSvg('ES') === C.flagSvg('es'), 'es → bandera de España (también en mayúsculas)', String(C.flagSvg('es')).slice(0, 80));
+t(esBandera(C.flagSvg('gb')) && esBandera(C.flagSvg('xk')) && C.flagSvg('gb') !== C.flagSvg('xk') && C.flagSvg('gb') !== C.flagSvg('es'), 'gb → Reino Unido y xk → Kosovo (cada una la suya)');
+t(['', null, undefined, 'e', 'esp', '1a', 'e s', 'zz'].every(x => C.flagSvg(x) === ''), 'sin un código de dos letras conocido no hay bandera (no inventa nada)');
 
 // ---- países armados desde las ciudades
 const entries = C.countryEntries ? C.countryEntries(CITIES) : [];
@@ -20,7 +24,7 @@ t(entries.length === CAT.paises, `hay ${CAT.paises} países`, entries.length);
 t(entries.every(e => /^[a-z]{2}$/.test(e.cc)), 'cada país trae su código de dos letras', entries.filter(e => !/^[a-z]{2}$/.test(e.cc)).map(e => e.name));
 t(new Set(entries.map(e => e.cc)).size === entries.length, 'dos países no comparten código (cada uno tiene su bandera)');
 t(CITIES.every(c => (entries.find(e => e.name === c.country) || {}).cc === c.cc), 'todas las ciudades de un país tienen el mismo código que el país');
-t(entries.every(e => C.flagOf(e.cc).length === 4), 'cada país tiene una bandera de dos símbolos');
+t(entries.every(e => esBandera(C.flagSvg(e.cc))) && new Set(entries.map(e => C.flagSvg(e.cc))).size === entries.length, 'cada país tiene su bandera dibujada, y no hay dos iguales');
 t(entries.reduce((n, e) => n + e.ready, 0) === CAT.ciudades, `suman ${CAT.ciudades} ciudades listas`, entries.reduce((n, e) => n + e.ready, 0));
 t(JSON.stringify(names(entries).slice(0, 3)) === JSON.stringify(['España', 'Italia', 'Francia']), 'vienen del más al menos visitado', names(entries).slice(0, 3));
 const listas = n => CITIES.filter(c => c.country === n && c.ready).length;
@@ -28,9 +32,9 @@ t(entries.every(e => e.ready === listas(e.name) && e.cities.length === CITIES.fi
 t(entries.find(e => e.name === 'España').ready === 22 && entries.find(e => e.name === 'Italia').ready === 31 && entries.find(e => e.name === 'Francia').ready === 20 && entries.find(e => e.name === 'Portugal').ready === 8, 'España 22, Italia 31, Francia 20 y Portugal 8 (los de la maqueta)', ['España', 'Italia', 'Francia', 'Portugal'].map(n => listas(n)));
 t(C.countLabel(1) === '1 ciudad' && C.countLabel(2) === '2 ciudades' && C.countLabel(22) === '22 ciudades', 'el conteo dice «1 ciudad» y «N ciudades»', [C.countLabel(1), C.countLabel(22)]);
 
-// ---- destacados: los primeros de la lista de popularidad (España, Italia, Francia, Portugal)
+// ---- destacados: los primeros de la lista de popularidad. v58.62 (pedido de Franco): pasan de 4 a 6 (se suman Reino Unido y Alemania)
 const dest = C.featuredCountries ? C.featuredCountries(entries) : [];
-t(JSON.stringify(names(dest)) === JSON.stringify(['España', 'Italia', 'Francia', 'Portugal']), 'destacados: España, Italia, Francia y Portugal', names(dest));
+t(JSON.stringify(names(dest)) === JSON.stringify(['España', 'Italia', 'Francia', 'Portugal', 'Reino Unido', 'Alemania']), 'destacados: España, Italia, Francia, Portugal, Reino Unido y Alemania', names(dest));
 t(C.featuredCountries(entries, 2).length === 2 && C.featuredCountries(entries, 2)[1].name === 'Italia', 'se puede pedir otra cantidad');
 const sinEsp = entries.map(e => (e.name === 'España' ? { ...e, ready: 0 } : e));
 t(C.featuredCountries(sinEsp)[0].name === 'Italia' && !names(C.featuredCountries(sinEsp)).includes('España'), 'un país sin ciudades listas no es destacado');
@@ -46,11 +50,12 @@ t(names(az).indexOf('Austria') < names(az).indexOf('Bélgica') && names(az).inde
 t(names(az).indexOf('Noruega') < names(az).indexOf('Países Bajos') && names(az).indexOf('Países Bajos') < names(az).indexOf('Polonia'), 'Países Bajos queda entre Noruega y Polonia');
 t(JSON.stringify(names(entries).slice(0, 3)) === JSON.stringify(['España', 'Italia', 'Francia']), 'ordenar A–Z no cambia la lista que recibe');
 
-// ---- el texto de arriba (la pregunta) según desde dónde se elige
-t(C.pickTitle({}) === '¿A dónde viajás?', 'viaje nuevo: «¿A dónde viajás?»', C.pickTitle({}));
-t(C.pickTitle({ adding: true }) === '¿A qué otro destino viajás?', 'agregar otra ciudad: «¿A qué otro destino viajás?»', C.pickTitle({ adding: true }));
+// ---- el texto de arriba (el título) según desde dónde se elige
+// v58.62 (dibujo de Franco del 29/12/2026): «Elegí tus destinos» (antes «¿A dónde viajás?») y «Elegí otro destino» (antes «¿A qué otro destino viajás?»)
+t(C.pickTitle({}) === 'Elegí tus destinos', 'viaje nuevo: «Elegí tus destinos»', C.pickTitle({}));
+t(C.pickTitle({ adding: true }) === 'Elegí otro destino', 'agregar otra ciudad: «Elegí otro destino»', C.pickTitle({ adding: true }));
 t(C.pickTitle({ explore: true }) === '¿Qué ciudad querés explorar?', 'explorar desde el mapa: «¿Qué ciudad querés explorar?»', C.pickTitle({ explore: true }));
-t(C.pickTitle() === '¿A dónde viajás?', 'sin datos: la de viaje nuevo');
+t(C.pickTitle() === 'Elegí tus destinos', 'sin datos: la de viaje nuevo');
 t(C.askText === undefined, 'la pregunta vieja («¿Qué país vas a visitar?») ya no existe');
 
 // ---- buscar dentro de un país (la pantalla del país tiene su propio buscador)

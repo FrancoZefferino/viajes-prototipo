@@ -90,7 +90,7 @@ def barra_mapa(pg):
 
 SUBS = [('Cuenta', 'Tu perfil, viajes y preferencias'), ('Aplicación', 'Idioma, sin conexión y notificaciones'), ('Moneda y precios', 'Moneda, precios y presupuesto'), ('Ayuda e información', 'Soporte, acerca de Belanco y más')]
 APP_ROWS = ['Idioma', 'Moneda', 'Sin conexión', 'Copia de seguridad', 'Notificaciones', 'Diagnóstico técnico', 'Acerca de Belanco', 'Términos de uso', 'Política de privacidad']
-SOLO_PERFIL = ['Mi estilo de viaje', 'Cerrar sesión', 'Eliminar cuenta', 'Generar itinerario inteligente', 'Preferencia de caminata']
+SOLO_PERFIL = ['Mi estilo de viaje', 'Cerrar sesión', 'Eliminar cuenta', 'Planificación inteligente', 'Preferencia de caminata']   # v58.62: «Generar itinerario inteligente» pasó a llamarse «Planificación inteligente» en toda la app
 SOLO_AJUSTES = ['Idioma', 'Sin conexión', 'Copia de seguridad', 'Notificaciones', 'Política de privacidad', 'Términos de uso', 'Diagnóstico técnico', 'Acerca de Belanco', 'Mostrar precios']
 PA, PB = 'clave-de-ana-123', 'clave-de-beto-456'
 fake = Fake(5254)
@@ -217,7 +217,7 @@ with sync_playwright() as p:
             chk('solo en este dispositivo' in card, f'{tag}: …y sigue diciendo que los viajes viven solo en este dispositivo', card)
             tx = texto(pg)
             chk(pg.locator('#pbody .mytrips .trow').count() == 1 and 'Crear nuevo viaje' in tx and 'Roma' in pg.evaluate("document.querySelector('#pbody .mytrips .trow').innerText"), f'{tag}: Perfil tiene «Mis viajes» con el viaje a Roma y «Crear nuevo viaje»')
-            for r in ('Mi estilo de viaje', 'Tus intereses', 'Ritmo de viaje', 'Preferencia de caminata', 'Preferencia de movilidad', 'Generar itinerario inteligente'):
+            for r in ('Mi estilo de viaje', 'Tus intereses', 'Ritmo de viaje', 'Preferencia de caminata', 'Preferencia de movilidad', 'Planificación inteligente'):
                 chk(r in tx, f'{tag}: Perfil tiene «{r}»')
             for r in SOLO_AJUSTES: chk(r not in tx, f'{tag}: …y no tiene «{r}» (eso es de Ajustes)')
             chk('versión' not in tx, f'{tag}: …ni la versión de la app')

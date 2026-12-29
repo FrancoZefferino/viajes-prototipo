@@ -105,12 +105,14 @@ with sync_playwright() as p:
     # bienvenida (primera vez)
     pg,errs=mk(b,390,844)
     pg.goto(BASE); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(1500)
-    bx=pg.evaluate("(()=>{const e=document.querySelector('.hero h2');if(!e)return null;const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()")
+    # v58.62: en Inicio sin viaje el recuadro ya no es un botón entero (tocar el título no hace nada): la pantalla se abre con el botón «Crear viaje»
+    bx=pg.evaluate("(()=>{const e=document.querySelector('.hero [data-go=define]');if(!e)return null;const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()")
     if bx: pg.mouse.click(bx[0],bx[1]); pg.wait_for_timeout(600)
     dlg=pg.evaluate("(()=>{const m=document.querySelector('#modal');return m?{t:m.innerText,img:[...m.querySelectorAll('img')].map(i=>[i.getAttribute('src'),i.alt,i.naturalWidth])}:null})()")
-    # v58.16: la bienvenida con el logo grande ya no existe: la primera pantalla es «¿A dónde viajás?» con un encabezado chico (logo-96.png, 96 px reales) y «Belanco».
+    # v58.62: el título de esa pantalla pasó a ser «Elegí tus destinos» (dibujo de Franco del 29/12/2026; antes «¿A dónde viajás?»)
+    # v58.16: la bienvenida con el logo grande ya no existe: la primera pantalla es la de elegir destino, con un encabezado chico (logo-96.png, 96 px reales) y «Belanco».
     # El logo sigue siendo el nuevo (los colores de logo-96.png se miden en el punto 3); la imagen del encabezado es decorativa (alt vacío) porque al lado está escrito «Belanco».
-    chk(dlg and '¿A dónde viajás?' in dlg['t'] and 'Bienvenido' not in dlg['t'] and dlg['img'] and dlg['img'][0][0]=='logo-96.png' and dlg['img'][0][2]==96, '6: la primera pantalla (elegir destino) lleva el logo nuevo en el encabezado', dlg)
+    chk(dlg and 'Elegí tus destinos' in dlg['t'] and 'Bienvenido' not in dlg['t'] and dlg['img'] and dlg['img'][0][0]=='logo-96.png' and dlg['img'][0][2]==96, '6: la primera pantalla (elegir destino) lleva el logo nuevo en el encabezado', dlg)
     pg.screenshot(path='/tmp/h8/s/v50_bienvenida.png')
     pg.close(); b.close()
 print(f'\nRESULTADO t34: {OKS[0]} OK, {OKS[1]} FALLAS')

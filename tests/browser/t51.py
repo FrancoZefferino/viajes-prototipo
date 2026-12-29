@@ -131,7 +131,7 @@ with sync_playwright() as p:
         pg.evaluate("localStorage.clear()"); boot(pg, 900); HITS.clear(); new_trip(pg, 'venecia', '2027-03-10', '2027-03-12')
         pg.evaluate("App.startTrip(); App.startTrip();"); pg.wait_for_timeout(1300)
         stJ = main_state(pg) or {}; regJ = reg(pg) or {'list': []}
-        chk(stJ.get('onboarded') and len(regJ['list']) == 1 and HITS.get('venecia') == 1, f'{W} J: dos toques en «Empezar el viaje» empiezan un solo viaje', [len(regJ['list']), HITS])
+        chk(stJ.get('onboarded') and len(regJ['list']) == 1 and HITS.get('venecia') == 1, f'{W} J: dos toques en «Continuar a la planificación» (antes «Empezar el viaje») empiezan un solo viaje', [len(regJ['list']), HITS])
 
         # ---- F. arranque con una ciudad que no baja: avisa, no toca nada, la app se puede usar; «Reintentar» la arregla
         FAILS.add('praga')

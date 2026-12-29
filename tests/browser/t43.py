@@ -108,8 +108,11 @@ with sync_playwright() as p:
         pg.close()
 
     # ---------- C. elegir ciudad: primero los países; al tocar uno se ven sus ciudades ----------
-    # v58.16: la pantalla de elegir destino es nueva (pedido de Franco del 16/12): «Todos los países» va de la A a la Z y arriba hay 4 «Destinos destacados» (los más visitados);
-    # la pregunta es «¿A dónde viajás?» y, con un país abierto, el título pasa a ser el país con su bandera (ya no hay «¿Qué ciudad de España vas a visitar?»);
+    # v58.62 (dibujos de Franco del 29/12/2026): los destacados pasan de 4 a 6 (se suman Reino Unido y Alemania), el título es «Elegí tus destinos» (antes «¿A dónde viajás?»),
+    # el enlace para volver dice «← Países» (antes «← Todos los países»), el buscador de un país dice «Buscar ciudad» (y busca en toda la app) y, al sumar una ciudad a un viaje,
+    # el selector abre directo en el país de la última ciudad (el título «Elegí otro destino» se ve al volver a los países).
+    # v58.16: la pantalla de elegir destino es nueva (pedido de Franco del 16/12): «Todos los países» va de la A a la Z y arriba están los «Destinos destacados» (los más visitados);
+    # la pregunta era «¿A dónde viajás?» y, con un país abierto, el título pasa a ser el país con su bandera (ya no hay «¿Qué ciudad de España vas a visitar?»);
     # al buscar, primero van las ciudades y después los países, cada grupo con su título. Lo que sigue igual: cuántas ciudades tiene cada país, qué encuentra cada búsqueda y en qué orden.
     PAISES_AZ = sorted(_hay, key=sin_tilde)
     @sec('C · selector por países')
@@ -125,26 +128,26 @@ with sync_playwright() as p:
             vis_f = lambda: pg.evaluate("[...document.querySelectorAll('#pk_feat .pkfeat')].filter(e => e.getClientRects().length > 0).map(e => e.querySelector('b').textContent)")
             visible = lambda sel: pg.evaluate("s => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }", sel)
             chk(vis_a() == PAISES_AZ, f'{W} · C: al abrir se ven los {len(PAISES_AZ)} países de la A a la Z (Albania, Alemania, Austria…)', vis_a())
-            chk(vis_f() == PAISES[:4] == ['España', 'Italia', 'Francia', 'Portugal'], f'{W} · C: y arriba, «Destinos destacados»: los 4 más visitados (España, Italia, Francia, Portugal)', vis_f())
+            chk(vis_f() == PAISES[:6] == ['España', 'Italia', 'Francia', 'Portugal', 'Reino Unido', 'Alemania'], f'{W} · C: y arriba, «Destinos destacados»: los 6 más visitados (España, Italia, Francia, Portugal, Reino Unido, Alemania)', vis_f())
             chk(vis_c() == [], f'{W} · C: y ninguna ciudad suelta', vis_c()[:5])
             sub = pg.evaluate("Object.fromEntries([...document.querySelectorAll('#pk_all .pkrow')].map(e => [e.querySelector('b').textContent, e.querySelector('small').textContent]))")
             chk(sub.get('España') == cuenta('España') and sub.get('Italia') == cuenta('Italia') and sub.get('Malta') == '1 ciudad' and cuenta('España') != '7 ciudades', f'{W} · C: cada país dice cuántas ciudades tiene ({cuenta("España")}, {cuenta("Italia")}, 1 ciudad)', {k: sub.get(k) for k in ('España', 'Italia', 'Malta')})
-            chk(not visible('#countrybar'), f'{W} · C: sin «← Todos los países» en la primera pantalla')
+            chk(not visible('#countrybar'), f'{W} · C: sin «← Países» en la primera pantalla')
             pg.click('#pk_all [data-country="España"]'); pg.wait_for_timeout(300)
             chk(vis_c() == ciudades_de('España'), f'{W} · C: tocar «España» muestra sus {len(ciudades_de("España"))} ciudades', vis_c())
             chk(vis_a() == [] and vis_f() == [], f'{W} · C: y la lista de países y los destacados se ocultan', (vis_a()[:3], vis_f()))
             t = pg.inner_text('#countrybar')
-            chk('España' in t and 'Todos los países' in t, f'{W} · C: aparece el título «España» y el botón «← Todos los países»', t)
+            chk('España' in t and '← Países' in t and 'Todos los países' not in t, f'{W} · C: aparece el título «España» y el enlace «← Países»', t)
             chk(not visible('#cityask'), f'{W} · C: con un país abierto ya no está la pregunta de arriba (el título es el país)')
             pg.click('#countrybar .link'); pg.wait_for_timeout(300)
-            chk(vis_a() == PAISES_AZ and vis_c() == [], f'{W} · C: «← Todos los países» vuelve a la lista de países')
+            chk(vis_a() == PAISES_AZ and vis_c() == [], f'{W} · C: «← Países» vuelve a la lista de países')
             # la pregunta de arriba y el orden
-            chk(pg.inner_text('#cityask') == '¿A dónde viajás?', f'{W} · C: la pregunta es «¿A dónde viajás?»', pg.inner_text('#cityask'))
+            chk(pg.inner_text('#cityask') == 'Elegí tus destinos', f'{W} · C: el título es «Elegí tus destinos»', pg.inner_text('#cityask'))
             chk(PAISES[:3] == ['España', 'Italia', 'Francia'] and PAISES[-1] == 'Bosnia y Herzegovina', f'{W} · C: (control) España, Italia y Francia lideran la lista de más visitados; Bosnia y Herzegovina cierra', PAISES)
             pg.click('#pk_feat [data-country="España"]'); pg.wait_for_timeout(250)
-            chk(pg.inner_text('#countryname') == 'España' and pg.get_attribute('#citysearch', 'placeholder') == 'Buscar ciudad en España', f'{W} · C: con España abierta, título «España» y buscador «Buscar ciudad en España»', (pg.inner_text('#countryname'), pg.get_attribute('#citysearch', 'placeholder')))
+            chk(pg.inner_text('#countryname') == 'España' and pg.get_attribute('#citysearch', 'placeholder') == 'Buscar ciudad', f'{W} · C: con España abierta, título «España» y buscador «Buscar ciudad»', (pg.inner_text('#countryname'), pg.get_attribute('#citysearch', 'placeholder')))
             pg.click('#countrybar .link'); pg.wait_for_timeout(250)
-            chk(pg.inner_text('#cityask') == '¿A dónde viajás?', f'{W} · C: y al volver a todos los países, otra vez «¿A dónde viajás?»', pg.inner_text('#cityask'))
+            chk(pg.inner_text('#cityask') == 'Elegí tus destinos', f'{W} · C: y al volver a todos los países, otra vez «Elegí tus destinos»', pg.inner_text('#cityask'))
             # buscar: primero las ciudades cuyo nombre coincide y después los países que coinciden (no las ciudades de ese país)
             pg.fill('#citysearch', 'lon'); pg.wait_for_timeout(150)
             chk(vis_c() == ['Londres'] and vis_p() == [], f'{W} · C: buscar «lon» muestra la ciudad Londres y ningún país', (vis_c(), vis_p()[:3]))
@@ -194,7 +197,7 @@ with sync_playwright() as p:
             vis_p = lambda: pg.evaluate("[...document.querySelectorAll('#pk_countries .pkrow')].filter(e => e.getClientRects().length > 0).map(e => e.querySelector('b').textContent)")
             vis_c = lambda: pg.evaluate("[...document.querySelectorAll('#pk_cities .pkcity, #pk_citylist .pkcity')].filter(e => e.getClientRects().length > 0).map(e => e.querySelector('b').textContent)")
             chk(vis_a() == PAISES_AZ and vis_c() == [], f'{W} · C2: «¿Qué ciudad querés explorar?» empieza por los países, de la A a la Z', (vis_a()[:4], vis_c()[:3]))
-            chk(vis_f() == ['España', 'Italia', 'Francia', 'Portugal'], f'{W} · C2: y los destacados son los más visitados', vis_f())
+            chk(vis_f() == ['España', 'Italia', 'Francia', 'Portugal', 'Reino Unido', 'Alemania'], f'{W} · C2: y los destacados son los 6 más visitados', vis_f())
             pg.fill('#citysearch', 'f'); pg.wait_for_timeout(150)
             chk(vis_p() == ['Francia', 'Finlandia'] and vis_c() == ['Florencia', 'Faro', 'Fráncfort', 'Füssen', 'Friburgo de Brisgovia', 'Santorini (Fira)', 'Flåm'], f'{W} · C2: escribir «f» muestra los países Francia y Finlandia y las ciudades Florencia, Faro, Fráncfort, Füssen, Friburgo de Brisgovia, Fira y Flåm', (vis_p(), vis_c()))
             pg.click('#pk_countries .pkrow:has-text("Francia")'); pg.wait_for_timeout(300)
@@ -217,28 +220,32 @@ with sync_playwright() as p:
             if pg.locator('#modal.open').count(): pg.evaluate("App.close()"); pg.wait_for_timeout(300)
             pg.evaluate("App.planTrip()"); pg.wait_for_timeout(500)   # sin viaje todavía: es la pantalla de elegir destino
             chk(pg.locator('#modal.open').count() == 1 and 'Bienvenido' not in pg.locator('#modal').inner_text(), f'{W} · C3: la primera vez se abre la elección de destino, sin bienvenida', pg.locator('#modal').inner_text()[:60] if pg.locator('#modal.open').count() else '')
-            chk(pg.inner_text('#cityask') == '¿A dónde viajás?', f'{W} · C3: y pregunta «¿A dónde viajás?»', pg.inner_text('#cityask'))
+            chk(pg.inner_text('#cityask') == 'Elegí tus destinos' and 'Paso 1 de 3' in pg.inner_text('#pktop'), f'{W} · C3: con el título «Elegí tus destinos» y «Paso 1 de 3»', pg.inner_text('#pktop'))
             pg.evaluate("App.close()"); pg.wait_for_timeout(300)
             setup(pg, 'paris', '2027-03-10', '2027-03-13')
             pg.evaluate("App.legAdd('trip')"); pg.wait_for_timeout(500)
-            chk(pg.inner_text('#cityask') == '¿A qué otro destino viajás?', f'{W} · C3: agregando otra ciudad al viaje pregunta «¿A qué otro destino viajás?»', pg.inner_text('#cityask'))
+            # v58.62 (pedido de Franco): al sumar una ciudad a un viaje, el selector abre directo en el país de la última ciudad (París → Francia), sin el «Paso 1 de 3» (el viaje ya existe)
+            chk(pg.inner_text('#countryname') == 'Francia' and pg.locator('#cityask').count() == 0 and 'Paso' not in pg.inner_text('#pktop'), f'{W} · C3: agregando otra ciudad a un viaje en París se abre directo en «Francia», sin «Paso 1 de 3»', pg.inner_text('#pktop'))
+            pg.click('#countrybar .link'); pg.wait_for_timeout(250)
+            chk(pg.inner_text('#cityask') == 'Elegí otro destino', f'{W} · C3: y «← Países» lleva a todos los países, con el título «Elegí otro destino»', pg.inner_text('#cityask'))
             pg.click('#pk_feat [data-country="Italia"]'); pg.wait_for_timeout(250)
             chk(pg.inner_text('#countryname') == 'Italia', f'{W} · C3: con Italia abierta, el título es «Italia»', pg.inner_text('#countryname'))
             chk(not [e for e in errs if 'PAGEERR' in e], f'{W} · C3: sin errores de página', errs[:2])
             pg.close()
 
     # ---------- D. Las preferencias se piden al tocar el armado automático (no al crear el viaje) ----------
+    # v58.62: el asistente ya no escribe «Paso N de 3» (ese contador pasó a ser el del recorrido entero); su paso se lee en la barra de avance (wz_avance)
     # v58.49: la ventana «Personalizá tu experiencia» y «Crear mi itinerario» se unieron en «Planificación inteligente», de 3 pasos y a pantalla completa.
     # Las preferencias son el paso 1 («Tu estilo de viaje»), con «Continuar» y la flecha de volver (antes «← Volver»); los días y horarios, el paso 2;
     # las visitas y «Generar itinerario», el paso 3. El asistente empieza SIEMPRE por el paso 1 (antes, la segunda vez se salteaban las preferencias).
     def mtxt(pg): return pg.inner_text('#modal') if pg.locator('#modal.open').count() else ''
     def crear_viaje(pg, wizard=False):
-        """Elegir Roma (Italia) → fechas → «Empezar el viaje». Con wizard=True se parte desde «Generar itinerario inteligente»."""
+        """Elegir Roma (Italia) → fechas → «Continuar a la planificación» (hasta la v58.61, «Empezar el viaje»). Con wizard=True se parte desde «Planificación inteligente»."""
         pg.evaluate("App.planTrip(true)" if wizard else "App.planTrip()"); pg.wait_for_timeout(500)
         pick_city(pg, 'Roma', 'Italia'); pg.wait_for_timeout(300)
         elegir_fechas(pg, 9, 12)
         pg.click('text=Confirmar fechas'); pg.wait_for_timeout(300)
-        pg.click('text=Empezar el viaje'); pg.wait_for_timeout(1100)
+        pg.click('text=Continuar a la planificación'); pg.wait_for_timeout(1100)
 
     @sec('D1 · viaje nuevo sin armado automático')
     def _():
@@ -247,13 +254,13 @@ with sync_playwright() as p:
         if pg.locator('#modal.open').count(): pg.evaluate("App.close()"); pg.wait_for_timeout(300)
         crear_viaje(pg)
         st = S(pg)
-        chk(st['onboarded'] is True and st['trip']['legs'][0]['city'] == 'roma', 'D1: el viaje se crea al tocar «Empezar el viaje»', (st.get('onboarded'), st['trip']['legs'][0]['city']))
+        chk(st['onboarded'] is True and st['trip']['legs'][0]['city'] == 'roma', 'D1: el viaje se crea al tocar «Continuar a la planificación»', (st.get('onboarded'), st['trip']['legs'][0]['city']))
         chk('Personalizá tu experiencia' not in mtxt(pg) and 'Tu estilo de viaje' not in mtxt(pg) and wz_paso(pg) is None, 'D1: al crear el viaje NO aparecen las preferencias (ni el asistente)', mtxt(pg)[:80])
         chk(st.get('prefsDone') is False, 'D1: todavía no personalizó (prefsDone = false)', st.get('prefsDone'))
         # ahora toca el armado automático: aparece el paso 1, con «Continuar» y la flecha de volver
         wz_abrir(pg, 1)
         t = mtxt(pg)
-        chk('Paso 1 de 3' in t and 'Tu estilo de viaje' in t and 'Continuar' in t and pg.locator('#modal .wzback').count() == 1 and 'Personalizá tu experiencia' not in t, 'D1: al tocar armar el itinerario aparece el paso 1, «Tu estilo de viaje», con «Continuar» y la flecha de volver', t[:120])
+        chk(wz_avance(pg) == '1 de 3' and 'Paso 1 de 3' not in t and 'Tu estilo de viaje' in t and 'Continuar' in t and pg.locator('#modal .wzback').count() == 1 and 'Personalizá tu experiencia' not in t, 'D1: al tocar armar el itinerario aparece el paso 1, «Tu estilo de viaje», con «Continuar» y la flecha de volver', t[:120])
         chk(wz_paso(pg) == [1, ''] and pg.locator('#wgo').count() == 0 and 'Generar itinerario' not in t and 'Días a planificar' not in t, 'D1: y todavía no está el armado', t[:120])
         pg.screenshot(path='/tmp/h8/t43_D1.png')
         pg.click('#modal .wzback'); pg.wait_for_timeout(400)
@@ -265,7 +272,7 @@ with sync_playwright() as p:
         pg.click('.wzint[data-c=museo] .seg6 input[value="5"] + span'); pg.wait_for_timeout(100)
         wz_seguir(pg); pg.wait_for_timeout(400)
         t = mtxt(pg)
-        chk('Paso 2 de 3' in t and 'Días y horarios' in t and 'Tu estilo de viaje' not in t, 'D1: «Continuar» abre el paso 2, «Días y horarios»', t[:100])
+        chk(wz_avance(pg) == '2 de 3' and 'Días y horarios' in t and 'Tu estilo de viaje' not in t, 'D1: «Continuar» abre el paso 2, «Días y horarios»', t[:100])
         st = S(pg)
         chk(st.get('prefsDone') is True, 'D1: queda guardado que ya personalizó (prefsDone = true)', st.get('prefsDone'))
         chk(st['prefs']['interests']['museo'] == 5, 'D1: y se guardó lo que eligió (museos: 5)', st['prefs']['interests'])
@@ -274,22 +281,22 @@ with sync_playwright() as p:
         wz_cerrar(pg)
         wz_abrir(pg, 1)
         t = mtxt(pg)
-        chk('Paso 1 de 3' in t and 'Personalizá' not in t and pg.evaluate("(document.querySelector('.wzint[data-c=museo] input:checked') || {}).value") == '5', 'D1: la próxima vez no hay otra ventana de preferencias: el paso 1 ya viene con lo que eligió (museos 5)', t[:80])
+        chk(wz_avance(pg) == '1 de 3' and 'Personalizá' not in t and pg.evaluate("(document.querySelector('.wzint[data-c=museo] input:checked') || {}).value") == '5', 'D1: la próxima vez no hay otra ventana de preferencias: el paso 1 ya viene con lo que eligió (museos 5)', t[:80])
         chk(not [e for e in errs if 'PAGEERR' in e], 'D1: sin errores de página', errs[:2])
         pg.close()
 
-    @sec('D2 · «Generar itinerario inteligente» desde cero')
+    @sec('D2 · «Planificación inteligente» desde cero')
     def _():
         pg, errs = mk(b, 390)
         pg.goto('http://localhost:5240/'); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(1300)
         if pg.locator('#modal.open').count(): pg.evaluate("App.close()"); pg.wait_for_timeout(300)
         crear_viaje(pg, wizard=True)
         t = mtxt(pg)
-        chk('Paso 1 de 3' in t and 'Tu estilo de viaje' in t and 'Continuar' in t and 'Personalizá' not in t, 'D2: desde «Generar itinerario inteligente», después de elegir ciudad y fechas aparece el paso 1, «Tu estilo de viaje»', t[:100])
+        chk(wz_avance(pg) == '1 de 3' and 'Tu estilo de viaje' in t and 'Continuar' in t and 'Personalizá' not in t, 'D2: desde «Planificación inteligente», después de elegir ciudad y fechas aparece el paso 1, «Tu estilo de viaje»', t[:100])
         chk(S(pg)['onboarded'] is True, 'D2: y el viaje ya está creado')
         wz_seguir(pg); pg.wait_for_timeout(400)
         t = mtxt(pg)
-        chk('Paso 2 de 3' in t and 'Días y horarios' in t, 'D2: «Continuar» lleva al paso 2, «Días y horarios»', t[:100])
+        chk(wz_avance(pg) == '2 de 3' and 'Días y horarios' in t, 'D2: «Continuar» lleva al paso 2, «Días y horarios»', t[:100])
         chk(not [e for e in errs if 'PAGEERR' in e], 'D2: sin errores de página', errs[:2])
         pg.close()
 
@@ -299,7 +306,7 @@ with sync_playwright() as p:
         setup(pg, 'roma', '2027-01-19', '2027-01-25')
         wz_abrir(pg, 1)
         t = mtxt(pg)
-        chk(wz_paso(pg) == [1, ''] and 'Paso 1 de 3' in t and 'Personalizá' not in t, 'D3: un viaje guardado de antes (sin el dato nuevo) entra al asistente como todos, por el paso 1, sin ventana aparte', t[:80])
+        chk(wz_paso(pg) == [1, ''] and wz_avance(pg) == '1 de 3' and 'Personalizá' not in t, 'D3: un viaje guardado de antes (sin el dato nuevo) entra al asistente como todos, por el paso 1, sin ventana aparte', t[:80])
         chk(not [e for e in errs if 'PAGEERR' in e], 'D3: sin errores de página', errs[:2])
         pg.close()
 

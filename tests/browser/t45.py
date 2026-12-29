@@ -72,32 +72,37 @@ with sync_playwright() as p:
         pg.context.close()
 
 
-    # ---------- B. Inicio sin viaje: un solo botón, «Definir viaje» (v58.15; en la v58.2 eran dos: «Organizar mi viaje» y «Planificación inteligente») ----------
+    # ---------- B. Inicio sin viaje: un solo botón (v58.15; en la v58.2 eran dos: «Organizar mi viaje» y «Planificación inteligente») ----------
+    # v58.62 (dibujo de Franco del 29/12/2026): el título es «Planificá tu viaje a tu manera y en menos tiempo.», el botón dice solo «Crear viaje» con su flecha (antes «Definir viaje»
+    # con una segunda línea y un ícono) y el recuadro ya no es un botón entero: lo que se toca, además del botón, es la foto. Elegir destino se titula «Elegí tus destinos».
     @sec('B · inicio sin viaje')
     def _():
         for W in (390, 360, 1280):
             pg, errs = mk(b, W, 844 if W < 600 else 800, W < 600)
             pg.goto('http://localhost:5240/'); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(1000)
             t = pg.inner_text('.hero')
-            chk('Planificá tu próximo viaje' in t and 'Elegí tus destinos y fechas para empezar.' in t, f'{W} · B: el recuadro dice «Planificá tu próximo viaje» y «Elegí tus destinos y fechas para empezar.»', t)
+            chk('Planificá tu viaje a tu manera y en menos tiempo.' in t and 'Elegí tus destinos y fechas para empezar.' in t, f'{W} · B: arriba dice «Planificá tu viaje a tu manera y en menos tiempo.» y «Elegí tus destinos y fechas para empezar.»', t)
             btn = pg.query_selector('.hero [data-go=define]')
-            chk(btn is not None and pg.evaluate("document.querySelectorAll('.hero .choice').length") == 1 and 'Organizar mi viaje' not in t and 'Generar itinerario inteligente' not in t, f'{W} · B: hay un solo botón, «Definir viaje», dentro del recuadro (ya no hay «Organizar mi viaje» ni «Generar itinerario inteligente»)')
+            chk(btn is not None and pg.evaluate("document.querySelectorAll('.hero .choice').length") == 1 and 'Organizar mi viaje' not in t and 'Generar itinerario inteligente' not in t and 'Planificación inteligente' not in t, f'{W} · B: hay un solo botón, «Crear viaje» (ya no hay «Organizar mi viaje» ni la planificación inteligente)')
             if not btn: pg.context.close(); continue
             bt = btn.inner_text()
-            chk('Definir viaje' in bt and 'Elegí ciudades y fechas' in bt, f'{W} · B: «Definir viaje» con «Elegí ciudades y fechas»', bt)
+            chk(bt.strip() == 'Crear viaje', f'{W} · B: el botón dice solo «Crear viaje»', bt)
             rb, rh = btn.bounding_box(), pg.query_selector('.hero').bounding_box()
             chk(rb['width'] >= rh['width'] * 0.8, f'{W} · B: ocupa casi todo el ancho del recuadro', (rb['width'], rh['width']))
             chk(rb['x'] >= rh['x'] and rb['x'] + rb['width'] <= rh['x'] + rh['width'] + 1, f'{W} · B: y no se sale del recuadro', (rb, rh))
-            chk(btn.evaluate('e => e.querySelectorAll("svg").length') >= 2, f'{W} · B: lleva su ícono y su flecha')
+            chk(btn.evaluate('e => e.querySelectorAll("svg").length') == 1, f'{W} · B: lleva su flecha (y ningún otro ícono)')
             colb = btn.evaluate('e => getComputedStyle(e).backgroundColor')
-            chk(colb == 'rgb(15, 118, 110)', f'{W} · B: «Definir viaje» es verde', colb)
-            # tocar el título (fuera del botón) sigue abriendo el selector de país, como desde la v32.1; el botón se toca sin pasar por ahí
+            chk(colb == 'rgb(15, 118, 110)', f'{W} · B: «Crear viaje» es verde', colb)
+            # v58.62: tocar la foto (fuera del botón) abre el selector de país; el título ya no es parte de un botón, así que tocarlo no hace nada
             h2 = pg.query_selector('.hero h2').bounding_box()
             pg.mouse.click(h2['x'] + 20, h2['y'] + h2['height'] / 2); pg.wait_for_timeout(450)
-            chk('¿A dónde viajás?' in pg.inner_text('#modal'), f'{W} · B: tocar el título abre «¿A dónde viajás?» (v58.16; antes «¿Qué país vas a visitar?»)', pg.inner_text('#modal')[:80])
+            chk(pg.locator('#modal.open').count() == 0, f'{W} · B: tocar el título no abre nada (ya no es un botón)')
+            ft = pg.query_selector('.hero .startfoto img').bounding_box()
+            pg.mouse.click(ft['x'] + ft['width'] / 2, ft['y'] + ft['height'] / 3); pg.wait_for_timeout(450)
+            chk(pg.locator('#modal.open').count() == 1 and 'Elegí tus destinos' in pg.inner_text('#modal'), f'{W} · B: tocar la foto abre «Elegí tus destinos»', pg.inner_text('#modal')[:80])
             pg.click('#modal .mclose'); pg.wait_for_timeout(300)
             pg.click('.hero [data-go=define]'); pg.wait_for_timeout(450)
-            chk('¿A dónde viajás?' in pg.inner_text('#modal'), f'{W} · B: «Definir viaje» abre lo mismo', pg.inner_text('#modal')[:80])
+            chk('Elegí tus destinos' in pg.inner_text('#modal'), f'{W} · B: «Crear viaje» abre lo mismo', pg.inner_text('#modal')[:80])
             pg.click('#modal .mclose'); pg.wait_for_timeout(300)
             chk(pg.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1"), f'{W} · B: sin desborde horizontal')
             chk(not errs, f'{W} · B: sin errores en la consola', errs[:2])
@@ -113,12 +118,13 @@ with sync_playwright() as p:
             pg, errs = mk(b, W, 844 if W < 600 else 800, W < 600)
             setup(pg, 'madrid', '2027-01-11', '2027-01-17')
             t = pg.inner_text('.hero')
-            chk('Tu viaje a Madrid' in t and '11' in t and '17 ene' in t.lower() and '7 días' in t, f'{W} · C: «Tu viaje a Madrid», fechas y 7 días', t)
+            # v58.62 (dibujo de Franco del 29/12/2026): con el viaje todavía sin lugares el título son las ciudades («Madrid, España»; antes «Tu viaje a Madrid») y las fechas van con el mes entero
+            chk('Madrid, España' in t and '11–17 de enero · 7 días' in t and 'Tu viaje a' not in t, f'{W} · C: «Madrid, España» y «11–17 de enero · 7 días»', t)
             chk(pg.evaluate("document.querySelector('.hero [data-go]') === null && document.querySelector('.hero .herocap') === null"), f'{W} · C: el recuadro del viaje ya no lleva botones ni leyendas adentro')
             sm = pg.query_selector('#howplan [data-go=smart]'); ma = pg.query_selector('#howplan [data-go=manual]')
             chk(sm is not None and ma is not None, f'{W} · C: «¿Cómo querés armar tu viaje?» tiene los dos botones')
             if not (sm and ma): pg.context.close(); continue
-            chk(sm.query_selector('b').inner_text().strip() == 'Generar itinerario inteligente' and ma.query_selector('b').inner_text().strip() == 'Crear itinerario manualmente', f'{W} · C: textos de los botones', (sm.inner_text(), ma.inner_text()))
+            chk(sm.query_selector('b').inner_text().strip() == 'Planificación inteligente' and ma.query_selector('b').inner_text().strip() == 'Planificación manual', f'{W} · C: textos de los botones (v58.62: antes «Generar itinerario inteligente» y «Crear itinerario manualmente»)', (sm.inner_text(), ma.inner_text()))
             order = pg.evaluate("""(() => [...document.querySelectorAll('#howplan [data-go]')].map(e => e.dataset.go))()""")
             chk(order == ['smart', 'manual'], f'{W} · C: orden: primero el inteligente, después el manual', order)
             rs, rm = sm.bounding_box(), ma.bounding_box()
@@ -132,7 +138,7 @@ with sync_playwright() as p:
             if W == 390: pg.screenshot(path='/tmp/h8/v5815_inicio_con_viaje_390.png')
             pg.context.close()
 
-    # ---------- D. «Crear itinerario manualmente» = a mano: va directo al mapa y no pide preferencias ----------
+    # ---------- D. «Planificación manual» (antes «Crear itinerario manualmente») = a mano: va directo al mapa y no pide preferencias ----------
     @sec('D · organizar a mano')
     def _():
         # con viaje (celular y escritorio)
@@ -140,41 +146,41 @@ with sync_playwright() as p:
             pg, errs = mk(b, W, 844 if W < 600 else 800, W < 600)
             setup(pg, 'madrid', '2027-01-11', '2027-01-17', extra={'prefsDone': False})
             pg.click('#howplan [data-go=manual]'); pg.wait_for_timeout(700)
-            chk(not pg.evaluate("document.querySelector('#modal').classList.contains('open')"), f'{W} · D: con viaje, «Crear itinerario manualmente» no abre ninguna ventana (no pide preferencias)')
+            chk(not pg.evaluate("document.querySelector('#modal').classList.contains('open')"), f'{W} · D: con viaje, «Planificación manual» no abre ninguna ventana (no pide preferencias)')
             act = pg.evaluate("document.querySelector('.bnav button.active, .tabs button.active').dataset.tab")
             chk(act == 'map', f'{W} · D: lleva directo al Mapa', act)
             chk(S(pg).get('prefsDone') is False, f'{W} · D: no se marcaron las preferencias como hechas (no se pidieron)', S(pg).get('prefsDone'))
             pg.context.close()
-        # con viaje, «Generar itinerario inteligente» sí pide preferencias (primera vez)
+        # con viaje, «Planificación inteligente» sí pide preferencias (primera vez)
         pg, errs = mk(b, 390)
         setup(pg, 'madrid', '2027-01-11', '2027-01-17', extra={'prefsDone': False})
         pg.click('#howplan [data-go=smart]'); pg.wait_for_timeout(700)
         # v58.49: las preferencias son el paso 1 («Tu estilo de viaje») de «Planificación inteligente»; la ventana «Personalizá tu experiencia» ya no existe
-        chk(wz_paso(pg) == [1, ''] and 'Paso 1 de 3' in pg.inner_text('#modal') and 'Tu estilo de viaje' in pg.inner_text('#modal'), 'D: «Generar itinerario inteligente» sí pide las preferencias (el paso 1 del asistente)', pg.inner_text('#modal')[:80])
+        chk(wz_paso(pg) == [1, ''] and wz_avance(pg) == '1 de 3' and 'Tu estilo de viaje' in pg.inner_text('#modal'), 'D: «Planificación inteligente» sí pide las preferencias (el paso 1 del asistente; v58.62: ya sin el texto «Paso 1 de 3», queda la barra)', pg.inner_text('#modal')[:80])
         pg.context.close()
-        # sin viaje, de punta a punta: «Definir viaje» → ciudad y fechas → vuelve a Inicio (sin ventanas ni preferencias), con los dos caminos para elegir
+        # sin viaje, de punta a punta: «Crear viaje» → ciudad y fechas → vuelve a Inicio (sin ventanas ni preferencias), con los dos caminos para elegir
         pg, errs = mk(b, 390)
         pg.goto('http://localhost:5240/'); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(900)
         pg.click('.hero [data-go=define]'); pg.wait_for_timeout(500)
         pick_city(pg, 'Roma', 'Italia'); pg.wait_for_timeout(400)
         elegir_fechas(pg, 9, 12); pg.click('text=Confirmar fechas'); pg.wait_for_timeout(400)
-        pg.click('text=Empezar el viaje'); pg.wait_for_timeout(1200)
+        pg.click('text=Continuar a la planificación'); pg.wait_for_timeout(1200)   # v58.62: antes «Empezar el viaje»
         s = S(pg)
-        chk(s['onboarded'] and s['trip']['legs'][0]['city'] == 'roma', 'D: sin viaje, «Definir viaje»: se crea el viaje a Roma')
+        chk(s['onboarded'] and s['trip']['legs'][0]['city'] == 'roma', 'D: sin viaje, «Crear viaje»: se crea el viaje a Roma')
         chk(not pg.evaluate("document.querySelector('#modal').classList.contains('open')"), 'D: y no se abre ninguna ventana (ni preferencias ni el asistente)')
         act = pg.evaluate("document.querySelector('.bnav button.active').dataset.tab")
         chk(act == 'home', 'D: y queda en Inicio, con los dos caminos para planificar (v58.15: ya no salta al mapa)', act)
         chk(pg.evaluate("document.querySelectorAll('#howplan [data-go]').length") == 2, 'D: …los dos botones de «¿Cómo querés armar tu viaje?»')
         chk(not s.get('prefsDone'), 'D: sin preguntar preferencias')
         pg.context.close()
-        # «Generar itinerario inteligente» sin viaje (desde la tarjeta de Perfil, verde desde la v58.48): pide destino y fechas y después las preferencias
+        # «Planificación inteligente» sin viaje (desde la tarjeta de Perfil, verde desde la v58.48): pide destino y fechas y después las preferencias
         pg, errs = mk(b, 390)
         pg.goto('http://localhost:5240/'); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(900)
         pg.evaluate("App.tab('profile')"); pg.wait_for_timeout(400)
         pg.click('#pbody .pplan'); pg.wait_for_timeout(500)
         pick_city(pg, 'Roma', 'Italia'); pg.wait_for_timeout(400)
         elegir_fechas(pg, 9, 12); pg.click('text=Confirmar fechas'); pg.wait_for_timeout(400)
-        pg.click('text=Empezar el viaje'); pg.wait_for_timeout(1200)
+        pg.click('text=Continuar a la planificación'); pg.wait_for_timeout(1200)   # v58.62: antes «Empezar el viaje»
         chk(wz_paso(pg) == [1, ''] and 'Tu estilo de viaje' in pg.inner_text('#modal'), 'D: sin viaje, inteligente (desde Perfil): después de crear el viaje pide las preferencias (el paso 1 del asistente)', wz_paso(pg))
         pg.context.close()
 
@@ -187,7 +193,7 @@ with sync_playwright() as p:
         pg.click('.hero [data-go=define]'); pg.wait_for_timeout(500)
         vis_p = lambda: pg.evaluate("[...document.querySelectorAll('#pk_countries .pkrow')].filter(e => e.getClientRects().length > 0).map(e => e.querySelector('b').textContent)")
         vis_c = lambda: pg.evaluate("[...document.querySelectorAll('#pk_cities .pkcity, #pk_citylist .pkcity')].filter(e => e.getClientRects().length > 0).map(e => e.querySelector('b').textContent)")
-        chk(pg.inner_text('#cityask') == '¿A dónde viajás?', 'E: arriba dice «¿A dónde viajás?» (v58.16; antes «¿Qué país vas a visitar?»)', pg.inner_text('#cityask'))
+        chk(pg.inner_text('#cityask') == 'Elegí tus destinos', 'E: arriba dice «Elegí tus destinos» (v58.62; antes «¿A dónde viajás?»)', pg.inner_text('#cityask'))
         pg.fill('#citysearch', 'es'); pg.wait_for_timeout(200)
         chk(vis_p()[0] == 'España', 'E: escribir «es» muestra primero el país «España»', vis_p())
         chk('Madrid' not in vis_c() and 'Barcelona' not in vis_c(), 'E: sin las ciudades de España todavía (Madrid, Barcelona no aparecen)', vis_c())
@@ -213,7 +219,7 @@ with sync_playwright() as p:
             setup(pg, 'madrid', '2027-01-11', '2027-01-17', extra={'prefsDone': False})
             pg.click('#howplan [data-go=smart]'); pg.wait_for_timeout(700)
             m = pg.inner_text('#modal')
-            chk('Paso 1 de 3' in m and 'Tu estilo de viaje' in m, f'{W} · F: se abre el paso 1, «Tu estilo de viaje»', m[:80])
+            chk(wz_avance(pg) == '1 de 3' and 'Tu estilo de viaje' in m, f'{W} · F: se abre el paso 1, «Tu estilo de viaje»', m[:80])
             labs = pg.eval_on_selector_all('#pfform .wzint .wzintl', 'els => els.map(e => e.innerText.trim())')
             chk(labs == ['Monumentos históricos', 'Museos', 'Paseos a pie', 'Parques y jardines'], f'{W} · F: 4 intereses: monumentos, museos, paseos a pie y parques', labs)
             chk(all(w not in m for w in ('Gastronomía', 'Compras', 'No me interesa', 'Medio', 'Alto')), f'{W} · F: sin Gastronomía, Compras ni las palabras «No me interesa / Medio / Alto»')

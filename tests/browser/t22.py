@@ -151,6 +151,9 @@ with sync_playwright() as p:
     st={'onboarded':True,'restOff':True,'trip':{'city':'paris','legs':[{'id':'L1','city':'paris','start':'2027-01-19','end':'2027-01-21','hotel':None},{'id':'L2','city':'londres','start':'2027-01-22','end':'2027-01-24','hotel':None}]},'assign':[],'tickets':[],
         'transfers':{'L1>L2':{'type':'tren','depT':'09:00','arrDate':'2027-01-21','arrT':'12:30','price':50,'cur':'GBP','pstatus':'pagado'}},'budget':{'amount':None,'cur':'USD','people':1,'items':[]}}
     pg.evaluate("s => localStorage.setItem('viajes-v4', JSON.stringify(s))", st); pg.reload(); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(1300)
+    # v58.62 (decisión de Franco del 29/12/2026): con el viaje todavía sin lugares, Inicio ya no muestra «Presupuesto» (ahí se elige cómo planificar); se abre desde «Mi viaje»
+    chk(pg.evaluate("!document.querySelector('#budcard')"), 'v58.62: con el viaje sin lugares, Inicio no muestra «Presupuesto»')
+    pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(500)
     pg.click('#budcard'); pg.wait_for_timeout(500)
     t = mt(pg); cats = pg.evaluate("[...document.querySelectorAll('.bcat')].map(e => e.innerText.replace(/\\u00a0/g,' ').replace(/\\s+/g,' ').trim())")
     chk(has(cats[2],'Transporte','US$ 75','Pagado'), f'traslado 50 GBP pagado = US$ 75 (50/0,8*1,2) {cats[2]}')
