@@ -3,7 +3,7 @@
 // Acá se arma src/data/banderas.js con el dibujo de cada bandera (SVG de 3 de ancho por 2 de alto), para dibujarlas dentro de la app, sin pedir nada a internet.
 //
 // Uso:  node scripts/banderas/generar.mjs            escribe src/data/banderas.js
-//       node scripts/banderas/generar.mjs --control  no escribe: sale con error si el archivo no coincide con lo que saldría (lo usa tests/unit/banderas.test.mjs)
+//       node scripts/banderas/generar.mjs --control  no escribe: sale con error si el archivo no coincide con lo que saldría (lo usa tests/unit/crear-viaje.test.mjs)
 //
 // De dónde salen: scripts/banderas/svg/<código>.svg, copiados sin tocar del paquete «country-flag-icons» 1.6.21, carpeta 3x2 (licencia MIT, en LICENCIA-country-flag-icons.txt).
 // Para sumar un país: copiar su archivo 3x2/<CÓDIGO>.svg de ese paquete a scripts/banderas/svg/<código>.svg (en minúscula) y correr este script.

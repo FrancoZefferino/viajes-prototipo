@@ -154,7 +154,7 @@ with sync_playwright() as p:
                     inicio(pg); pg.click(f'.sumcard .sumcol[data-sum={dato}]'); pg.wait_for_timeout(450)
                     chk(destino in pantalla(pg), f'{t}: tocar «{dato}» del resumen lleva a su pantalla ({destino})', pantalla(pg))
                 inicio(pg); pg.click('.sumcard .sumcol[data-sum=hotel]'); pg.wait_for_timeout(600)
-                chk(modal_abierto(pg) or 'scr-dest' in pantalla(pg), f'{t}: tocar «Agregar hotel» lleva a cargar el alojamiento', pantalla(pg))
+                chk('scr-dest' in pantalla(pg), f'{t}: tocar «Agregar hotel» lleva a cargar el alojamiento (scr-dest)', pantalla(pg))
                 pg.evaluate("App.close()"); pg.wait_for_timeout(250); inicio(pg)
                 pg.click('#seeplan'); pg.wait_for_timeout(500)
                 chk('scr-trip' in pantalla(pg), f'{t}: «Ver mi itinerario» abre Mi viaje', pantalla(pg))

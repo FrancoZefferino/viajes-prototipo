@@ -170,6 +170,15 @@ with sync_playwright() as p:
         chk(not pg.locator('#howplan .paso').count(), 'B: con itinerario ya no dice «Paso 2 de 3»')
         setup(pg, 'roma', extra={**legs('roma', 'florencia'), 'assign': [{'uid': 'a1', 'id': 'r-coliseo', 'day': 0}]}); inicio(pg)
         chk(txt(pg, '.sumcol[data-sum=hotel] b') == 'Agregar 2 hoteles', 'B: con dos ciudades sin hotel dice «Agregar 2 hoteles»', txt(pg, '.sumcol[data-sum=hotel] b'))
+        # (revisión independiente) El total de días de Inicio es el mismo con el viaje vacío y con lugares. Antes, con lugares contaba dos veces el día que comparten dos ciudades
+        # (Roma 5–8 y Florencia 8–10 daba «7 días»), y con días sin destino contaba menos que la pantalla vacía.
+        def dos(a, b, c, d): return {'trip': {'city': 'roma', 'legs': [{'id': 'L0', 'city': 'roma', 'start': a, 'end': b, 'hotel': None}, {'id': 'L1', 'city': 'florencia', 'start': c, 'end': d, 'hotel': None}]}}
+        for caso, v, n in (('día compartido', dos('2027-01-05', '2027-01-08', '2027-01-08', '2027-01-10'), 6), ('días sin destino', dos('2027-01-05', '2027-01-08', '2027-01-11', '2027-01-13'), 9)):
+            setup(pg, 'roma', extra=v); inicio(pg)
+            vacio = txt(pg, '#hero .herotxt p')
+            setup(pg, 'roma', extra={**v, 'assign': [{'uid': 'a1', 'id': 'r-coliseo', 'day': 0}]}); inicio(pg)
+            lleno, resumen = txt(pg, '#hero .herotxt p'), txt(pg, '.sumcol[data-sum=days] b')
+            chk(f'· {n} días' in vacio and f'· {n} días' in lleno and resumen == f'{n} días', f'B: {caso}: Inicio dice «{n} días» con el viaje vacío, con lugares y en el resumen', [vacio, lleno, resumen])
         chk(not errs, 'B: sin errores de página', errs[:3])
         pg.context.close()
 
@@ -237,6 +246,12 @@ with sync_playwright() as p:
         chk(txts(pg, '#pk_citylist .pkcity b') == ['Palermo'] and otras == [['Palma de Mallorca', 'España', 1]] and txt(pg, '#pk_otras h4').lower() == 'en otros países', 'D: «pal»: primero Palermo y, aparte, «En otros países»: Palma de Mallorca con su bandera y «España»', [txts(pg, '#pk_citylist .pkcity b'), otras])
         pg.fill('#citysearch', 'paris'); pg.wait_for_timeout(250)
         chk(txt(pg, '#cityempty') == 'No encontramos esa ciudad en Italia.' and txts(pg, '#pk_otras .pkcity b') == ['París'], 'D: «paris»: avisa que no está en Italia y ofrece París', [txt(pg, '#cityempty'), txts(pg, '#pk_otras .pkcity b')])
+        # (revisión independiente) «Agregar otro destino» abre directo en un país: desde ahí también hay que poder llegar a otro país escribiendo su nombre
+        pg.fill('#citysearch', 'franc'); pg.wait_for_timeout(250)
+        chk(txts(pg, '#pk_paises .pkrow b') == ['Francia'] and rectas(banderas(pg, '#pk_paises')) and not hay(pg, '#cityempty'), 'D: «franc» con Italia abierta: ofrece el país Francia (con su bandera), sin decir que no encontró nada', [txts(pg, '#pk_paises .pkrow b'), txt(pg, '#cityempty')])
+        pg.click('#pk_paises .pkrow'); pg.wait_for_timeout(350)
+        chk(txt(pg, '#countryname') == 'Francia' and pg.input_value('#citysearch') == '' and 'París' in txts(pg, '#pk_citylist .pkcity b'), 'D: tocarlo abre las ciudades de Francia, con el buscador vacío', txt(pg, '#countryname'))
+        pg.click('#countrybar .link'); pg.wait_for_timeout(300); pg.click('#pk_all [data-country="Italia"]'); pg.wait_for_timeout(350)
         pg.fill('#citysearch', 'zzzz'); pg.wait_for_timeout(250)
         chk(txt(pg, '#cityempty') == 'No encontramos esa ciudad. Probá con otro nombre.' and not pg.locator('#pk_otras').count(), 'D: lo que no existe en ningún país: «No encontramos esa ciudad. Probá con otro nombre.»', txt(pg, '#cityempty'))
         pg.fill('#citysearch', 'paris'); pg.wait_for_timeout(250); pg.click('#pk_otras .pkcity'); pg.wait_for_timeout(400)
@@ -310,6 +325,12 @@ with sync_playwright() as p:
         pg.click('.calfoot .link.quiet'); pg.wait_for_timeout(350)
         chk(txt(pg, '#tripttl') == 'Revisá tu viaje' and len(filas(pg)) == 3, 'F: cancelar las fechas vuelve a «Revisá tu viaje» sin cambiar nada', filas(pg))
         # el menú de tres puntos
+        # (revisión independiente) Escape con el menú abierto cierra el menú, no la ventana entera (se perdía el viaje que se estaba armando)
+        pg.click('.rvrow >> nth=1 >> .rvmore'); pg.wait_for_timeout(150); pg.keyboard.press('Escape'); pg.wait_for_timeout(250)
+        chk(pg.locator('#modal.open').count() == 1 and txt(pg, '#tripttl') == 'Revisá tu viaje' and len(filas(pg)) == 3 and not txts(pg, '.rvmenu button'), 'F: Escape con el menú abierto cierra solo el menú: «Revisá tu viaje» sigue con sus 3 ciudades', filas(pg))
+        chk(pg.evaluate("!!document.activeElement && document.activeElement.classList.contains('rvmore') && document.activeElement.getAttribute('aria-expanded') === 'false'"), 'F: …y el foco vuelve al botón de los tres puntos')
+        b3 = pg.evaluate("(() => { const r = document.querySelectorAll('.rvrow .rvmore')[1].getBoundingClientRect(); return [r.width, r.height]; })()")
+        chk(b3[0] >= 44 and b3[1] >= 44, 'F: el botón de los tres puntos mide 44 px o más de lado', b3)
         pg.click('.rvrow >> nth=1 >> .rvmore'); pg.wait_for_timeout(150)
         chk(txts(pg, '.rvmenu button') == ['Cambiar ciudad', 'Quitar'], 'F: con varias ciudades el menú ofrece «Cambiar ciudad» y «Quitar»', txts(pg, '.rvmenu button'))
         pg.click('.rvmenu:not([hidden]) button >> nth=0'); pg.wait_for_timeout(400)

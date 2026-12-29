@@ -134,6 +134,10 @@ t(T.calendarRef({ s: '2027-02-10', legs: [], today: HOY, ref: '2027-01-09' }) ==
   t(/Livioandronico2013/.test(bloque) && /CC BY-SA 4\.0/.test(bloque) && /href="https:\/\/creativecommons\.org\/licenses\/by-sa\/4\.0\/[^"]*"/.test(bloque), '…con su autor y su licencia (CC BY-SA 4.0, con enlace)');
   t(/recort/i.test(bloque) && /misma licencia/i.test(bloque), '…dice que se recortó y que esa versión va con la misma licencia');
   t(/country-flag-icons/.test(bloque) && /MIT/.test(bloque), 'las banderas: country-flag-icons, licencia MIT');
+  // (revisión independiente) la licencia MIT pide que el aviso de derechos y su texto vayan con las copias: se publica el texto y «Acerca de» lo enlaza
+  const lic = (() => { try { return lee('public/legal/licencia-banderas.txt'); } catch (e) { return ''; } })();
+  t(/Copyright \(c\) 2020/.test(lic) && /Permission is hereby granted/.test(lic) && lic === lee('scripts/banderas/LICENCIA-country-flag-icons.txt'), '…el texto de esa licencia se publica con la app (igual al que está junto a los dibujos)');
+  t(/href="licencia-banderas\.txt"/.test(bloque) && /2020/.test(bloque), '…y «Acerca de» nombra el año del aviso y enlaza el texto');
   t(/Livioandronico2013 · CC BY-SA 4\.0/.test(main) && /href="legal\/acerca\.html#fotos"/.test(main), 'en la app, el crédito de la foto nombra al autor y la licencia y lleva a ese apartado');
   t(/Fotos: Wikipedia y Wikimedia Commons/.test(plano), '(control) sigue el crédito general de las fotos');
   const peso = statSync(new URL('../../public/inicio-coliseo.webp', import.meta.url)).size;

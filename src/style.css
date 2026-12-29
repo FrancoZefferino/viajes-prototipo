@@ -2197,7 +2197,8 @@ label.wzline, .wzopt { cursor: pointer; }
 .startfoto { position: relative; margin: 0 0 14px; border-radius: 22px; overflow: hidden; background: var(--accent-soft); box-shadow: var(--sh-1); line-height: 0; }
 .startfoto img { display: block; width: 100%; cursor: pointer; height: clamp(110px, calc(100vh - 452px), 250px); height: clamp(110px, calc(100dvh - 452px), 250px); object-fit: cover; object-position: 50% 58%; }
 .startfoto figcaption { position: absolute; right: 8px; bottom: 6px; line-height: 1.3; }
-.startfoto figcaption a { display: block; padding: 1px 7px; border-radius: 6px; background: rgba(255, 255, 255, .78); font-size: 10px; font-weight: 500; color: rgba(20, 45, 56, .85); text-decoration: none; }
+.startfoto figcaption a { position: relative; display: block; padding: 1px 7px; border-radius: 6px; background: rgba(255, 255, 255, .78); font-size: 10px; font-weight: 500; color: rgba(20, 45, 56, .85); text-decoration: none; }
+.startfoto figcaption a::after { content: ''; position: absolute; inset: -14px -8px -6px -14px; }   /* el crédito se lee chico, pero se toca cómodo (unos 35 px de alto): la foto de atrás también es un botón */
 .startgo { justify-content: center; min-height: 58px; gap: 10px; }
 .startgo .chtx { flex: none; }
 .startgo .chtx b { font-size: 17.5px; }
@@ -2253,7 +2254,7 @@ label.wzline, .wzopt { cursor: pointer; }
 .rvmain .pktx small { font-size: 13.5px; line-height: 1.3; }
 .nw { white-space: nowrap; }
 .rvedit { flex: none; width: 40px; height: 40px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: var(--accent-soft); color: var(--accent); }
-.rvmore { flex: none; width: 36px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
+.rvmore { flex: none; width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
 .rvmore:hover, .rvmore[aria-expanded="true"] { background: var(--soft); color: var(--ink); }
 .rvmenu { position: absolute; right: 0; top: calc(50% + 20px); z-index: 6; display: flex; flex-direction: column; min-width: 200px; padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: #fff; box-shadow: 0 12px 32px rgba(20, 45, 56, .2); }
 .rvmenu[hidden] { display: none; }
@@ -2268,7 +2269,7 @@ label.wzline, .wzopt { cursor: pointer; }
 .rvadd { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; margin: 6px 0 0; padding: 0 2px; font-size: 15px; font-weight: 700; }
 .rvmodal .calfoot .btn .ic { vertical-align: -3px; margin-left: 4px; }
 .rvmodal .calfoot { padding-top: 12px; }
-@media (max-width: 350px) { .rvrow, .rvgap { padding-left: 24px; } .rvdot { left: 3px; } .rvrow::before, .rvgap::before { left: 8px; } .rvmain { gap: 9px; } .rvmain .bandera { width: 27px; height: 18px; } .rvedit { width: 36px; height: 36px; } }
+@media (max-width: 350px) { .rvrow, .rvgap { padding-left: 24px; } .rvdot { left: 3px; } .rvrow::before, .rvgap::before { left: 8px; } .rvmain { gap: 9px; } .rvmain .bandera { width: 27px; height: 18px; } .rvedit { width: 36px; height: 36px; } .rvmore { width: 36px; } }   /* en 320 px los tres puntos quedan en 36 × 44 para que la fecha entre entera */
 
 /* ---- Traslado: «Salida» y «Llegada» se pisaban en el iPhone. Cada cuadro tenía un ancho mínimo (120 px) y el campo de hora de Safari no respeta el ancho
    que se le pide si conserva su aspecto propio: ahora las dos columnas se reparten el ancho por igual y el campo se ajusta a su columna. ---- */

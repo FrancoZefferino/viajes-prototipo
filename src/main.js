@@ -734,7 +734,8 @@ function tripFacts() {
   const needTk = placesNeedingTicket().length;
   const sp = tripSpan(legs);
   // head, rangeLong y spanDays (v58.62): el título de Inicio sin lugares («Roma, Italia», «Roma y 3 ciudades más»), las fechas en largo («5–9 de enero») y los días
-  // del primero al último, contando los que quedaron sin destino entre dos ciudades (lo mismo que dice «Revisá tu viaje»; days cuenta solo los días con ciudad)
+  // del primero al último, contando los que quedaron sin destino entre dos ciudades (lo mismo que dice «Revisá tu viaje»). days son las jornadas del armado: el día
+  // que comparten dos ciudades vale por dos y los días sin destino no cuentan, así que no sirve para decir cuánto dura el viaje. Inicio usa siempre spanDays.
   return { legs, names, title: joinNames(names), head: citiesTitle(names, getCity(legs[0].city).country), range: fmtRange({ start: legs[0].start, end: legs[legs.length - 1].end }), rangeLong: fmtRangeLong(sp), spanDays: sp.days, days: t.days, places: placed.size, noHotel, needTk };
 }
 // «Siguiente paso» de Inicio. Solo se muestra con lugares cargados (v58.48): con el viaje vacío repetía los botones de arriba
@@ -774,7 +775,7 @@ function renderHome() {
   // (sigue en «Mi viaje»). Las dos opciones pasan a llamarse «Planificación inteligente» y «Planificación manual» en toda la app.
   const f = tripFacts(), c = S.trip.city, u = cityPhotoOf(c), has = f.places > 0, ns = has ? nextStep(f) : null;
   const stat = (key, cls, icon, txt, act) => `<button class="sumcol" data-sum="${key}" onclick="${act}"><span class="sumic ${cls}">${ic(icon, 20)}</span><b>${txt}</b></button>`;
-  const varias = f.legs.length > 1, dias = `${f.days} día${f.days === 1 ? '' : 's'}`;
+  const varias = f.legs.length > 1, dias = diasTxt(f.spanDays);   // v58.62: los mismos días con el viaje vacío y con lugares (antes, con lugares, las jornadas: un día compartido contaba dos veces)
   // sin hotel no es una alerta (puede no estar reservado todavía): invita a cargarlo, sin color de aviso (v58.62; antes «Falta hotel» en naranja)
   const hotel = !f.noHotel ? (varias ? 'Hoteles cargados' : 'Hotel cargado') : f.noHotel === 1 ? 'Agregar hotel' : `Agregar ${f.noHotel} hoteles`;
   const choice = (cls, go, act, icon, title, sub) => `<button class="choice ${cls}" data-go="${go}" onclick="${act}"><span class="chic">${ic(icon, has ? 22 : 30)}</span><span class="chtx"><b>${title}</b>${has ? '' : `<small>${sub}</small>`}</span>${ic('chevron-right', 18, 'chch')}</button>`;
@@ -2580,8 +2581,11 @@ function pkListHtml() {
     // v58.62: «Agregar otra ciudad» abre directo en un país, así que su buscador también encuentra las ciudades de los demás países (aparte, debajo)
     const r = searchCitiesAll(q, CCTRY, CITIES);
     const otras = r.otras.length ? `<section id="pk_otras"><h4 class="pkhd pkgrp">En otros países</h4><div class="pklist">${r.otras.map(c => cityRow(c, false)).join('')}</div></section>` : '';
-    if (!r.propias.length) return nada(otras ? `No encontramos esa ciudad en ${esc(CCTRY)}.` : 'No encontramos esa ciudad. Probá con otro nombre.') + otras;
-    return `<div class="pklist flat" id="pk_citylist">${r.propias.map(c => cityRow(c, true)).join('')}</div>${otras}`;
+    // …y los países que coinciden con lo escrito («francia» con Italia abierta): es la forma de cambiar de país sin volver atrás
+    const ps = q ? searchPlaces(q, all.filter(e => e.name !== CCTRY), []).countries : [];
+    const paises = ps.length ? `<section id="pk_paises"><h4 class="pkhd pkgrp">Países</h4><div class="pklist">${ps.map(e => countryRow(e)).join('')}</div></section>` : '';
+    if (!r.propias.length) return (paises ? '' : nada(otras ? `No encontramos esa ciudad en ${esc(CCTRY)}.` : 'No encontramos esa ciudad. Probá con otro nombre.')) + paises + otras;
+    return `<div class="pklist flat" id="pk_citylist">${r.propias.map(c => cityRow(c, true)).join('')}</div>${paises}${otras}`;
   }
   if (q) {
     const hit = searchPlaces(q, all, CITIES.filter(c => c.ready));
@@ -2741,7 +2745,7 @@ function openNewTripLegs() {
     const cuandoHtml = `${rangeHtml(l).replace(/<\/span>$/, ' ·</span>')} ${nw(diasTxt(legLen(l)))}`;
     return `<div class="rvrow" data-leg="${l.id}"><span class="rvdot" style="background:${legColor(i)}" aria-hidden="true"></span>
       <button class="rvmain" onclick="App.legDates('new','${l.id}')" aria-label="${esc(c.name)}, ${cuando}. Cambiar fechas">${pkFlag(c.cc)}<span class="pktx"><b>${esc(c.name)}</b><small>${cuandoHtml}</small></span><span class="rvedit">${ic('calendar-pen', 20)}</span></button>
-      <button class="rvmore" id="rvmore_${l.id}" aria-label="Más opciones para ${esc(c.name)}" aria-haspopup="true" aria-expanded="false" aria-controls="rvmenu_${l.id}" onclick="App.legMenu('${l.id}')">${ic('ellipsis-vertical', 20)}</button>
+      <button class="rvmore" id="rvmore_${l.id}" aria-label="Más opciones para ${esc(c.name)}" aria-expanded="false" aria-controls="rvmenu_${l.id}" onclick="App.legMenu('${l.id}')">${ic('ellipsis-vertical', 20)}</button>
       <div class="rvmenu" id="rvmenu_${l.id}" hidden><button onclick="App.legChange('${l.id}')">${ic('repeat', 18)} Cambiar ciudad</button>${legs.length > 1 ? `<button class="danger" onclick="App.legRemove('new','${l.id}')">${ic('trash-2', 18)} Quitar</button>` : ''}</div></div>
       ${g ? `<div class="rvgap" data-gap="${g.after}"><span class="rvdot hollow" aria-hidden="true"></span><span class="rvgaptx"><span class="nw">${diasTxt(g.days)} sin destino</span><span class="rvsep"> · </span>${rangeHtml(g)}</span><button class="link" onclick="App.legAdd('new','${g.after}')">Agregar destino</button></div>` : ''}`;
   };
@@ -5244,6 +5248,8 @@ document.addEventListener('keydown', e => {
   if (UI.sheet && !$('#modal').classList.contains('open') && !dialogOpen()) { App.sheet(false); return; }
   if ($('#qrfull').classList.contains('open')) { App.qrClose(); return; }
   if (dialogOpen()) { closeDialog(null); return; }
+  const rvm = $('#modal.open .rvmenu:not([hidden])');   // v58.62: con el menú de tres puntos de «Revisá tu viaje» abierto, Esc cierra el menú (no la ventana, que se llevaba el viaje a medio armar)
+  if (rvm) { const b = $('#rvmore_' + rvm.id.slice(7)); rvMenu(null); if (b) b.focus({ preventScroll: true }); return; }
   if ($('#modal').classList.contains('open')) { if (wzOpen() && WZ.sub) wzBack(); else { closeModal(); resumeWizard('ventana'); } }   // en una subpantalla del asistente, Esc vuelve al paso
   else if (UI.filtersOpen) { UI.filtersOpen = false; renderFilters(); }
   else App.clearSel();
