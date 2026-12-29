@@ -64,8 +64,9 @@ function entreParadas(s, ka, kb) {
 const punto = ll => ({ lat: ll[0], lng: ll[1] });
 // Lo que se camina arriba entre la parada y un punto: { km, min }. min solo si el sitio oficial lo dice (si no, lo calcula quien arma, con la
 // pendiente de la ciudad). El punto puede ser el lugar o el final de un paseo.
+// (o.de = una posición de la que se sale; con o.aqui esa posición es el lugar mismo, y valen los minutos oficiales)
 function pieArriba(n, o) {
-  if (n.pie != null && !o.de && !o.end && !o.path) return { km: n.pie / 60 * PIE_KMH, min: n.pie };
+  if (n.pie != null && (!o.de || o.aqui) && !o.end && !o.path) return { km: n.pie / 60 * PIE_KMH, min: n.pie };
   return { km: distKm(punto(n.s.p[n.k].ll), o) * PIE_FACTOR, min: null };
 }
 
@@ -80,6 +81,8 @@ function pieArriba(n, o) {
 //                        pieLibreKm los km que hay que pasar a minutos (lo hace quien arma, con la pendiente de la ciudad)
 //        acc             [desde, hasta]: el tramo que se hace abajo (hasta la estación, desde ella, o entre dos estaciones), o null si no hay
 //        paradas         las paradas que toca arriba, para mostrar y para el precio: [{ s: id, k }]
+//        desde, hasta    la punta de arriba de cada lado, o null si ese lado está abajo: { s: id, k, km } (km = lo que se camina arriba de ese
+//                        lado). Sirve para saber a qué hora se toma la subida y a qué hora la bajada (lib/subidasvista.js)
 export function tramoSubida(a, b) {
   if (!DE.size) return null;
   const A = arribaDe(a), B = arribaDe(b);
@@ -87,7 +90,8 @@ export function tramoSubida(a, b) {
   if (A && B && A.s === B.s && A.k === B.k) return { arriba: true };
   const pa = A ? pieArriba(A, a) : null, pb = B ? pieArriba(B, b) : null;
   const comun = { arribaKm: (pa ? pa.km : 0) + (pb ? pb.km : 0), pieFijoMin: (pa && pa.min != null ? pa.min : 0) + (pb && pb.min != null ? pb.min : 0),
-    pieLibreKm: (pa && pa.min == null ? pa.km : 0) + (pb && pb.min == null ? pb.km : 0), paradas: [A, B].filter(Boolean).map(n => ({ s: n.s.id, k: n.k })) };
+    pieLibreKm: (pa && pa.min == null ? pa.km : 0) + (pb && pb.min == null ? pb.km : 0), paradas: [A, B].filter(Boolean).map(n => ({ s: n.s.id, k: n.k })),
+    desde: A ? { s: A.s.id, k: A.k, km: pa.km } : null, hasta: B ? { s: B.s.id, k: B.k, km: pb.km } : null };
   if (A && B && A.s === B.s) {   // de una parada a otra de la misma subida
     return { id: A.s.id, como: entreParadas(A.s, A.k, B.k), sube: null, viajeMin: Math.abs(A.s.p[A.k].min - B.s.p[B.k].min), esperaMin: ESPERA_MIN,
       est: !!(A.s.p[A.k].e || B.s.p[B.k].e), acc: null, ...comun };
@@ -99,6 +103,20 @@ export function tramoSubida(a, b) {
   const n = A || B;
   return { id: n.s.id, como: comoSeDice(n.s, n.k), sube: B ? n.s.id : null, viajeMin: n.s.p[n.k].min, esperaMin: ESPERA_MIN, est: !!n.s.p[n.k].e,
     acc: B ? [a, punto(n.s.ab)] : [punto(n.s.ab), b], ...comun };
+}
+
+// Modo Viaje con GPS: quien terminó la visita `id` (de arriba), ¿sigue arriba? Sí, si su posición está a 300 m o menos de la parada de arriba
+// de esa visita, o de un lugar de esa parada cuyo punto esté del lado de arriba (más cerca de la parada que de la estación de abajo: el punto
+// de Salzwelten es la boletería, junto a la estación de abajo, y no cuenta). Si no, se toma como abajo. `lugar`: id → lugar del catálogo.
+// No alcanza con «más cerca de la parada que de la estación»: en Hallstatt el pueblo entero queda, en el mapa, más cerca de la parada de
+// arriba. Límite: una subida con sus dos estaciones a menos de 300 m en el mapa no se puede resolver así (hoy la más corta tiene 466 m).
+const SIGUE_KM = 0.3;
+export function sigueArriba(id, pos, lugar = () => null) {
+  const n = arribaDe(id);
+  if (!n || !pos || !Number.isFinite(pos.lat) || !Number.isFinite(pos.lng)) return false;
+  const parada = punto(n.s.p[n.k].ll), abajo = punto(n.s.ab);
+  if (distKm(parada, pos) <= SIGUE_KM) return true;
+  return Object.entries(n.s.l).some(([j, v]) => { const it = v[0] === n.k ? lugar(j) : null; return !!it && Number.isFinite(it.lat) && distKm(it, parada) < distKm(it, abajo) && distKm(it, pos) <= SIGUE_KM; });
 }
 
 // ¿La subida de este lugar no funciona ese día? fecha: 'AAAA-MM-DD'. Mira los cierres de la subida, los de las paradas hasta la del lugar y los

@@ -178,7 +178,8 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
     return g ? b + Math.max(0, viajeDe(it) - viajeYa(g, ids, it.id)) : b;
   };
   // el tiempo de una lista entera, sumado en su orden
-  const tDe = its => { let x = 0; const ya = []; for (const it of its) { x += tOf(it, ya); ya.push(it.id); } return x; };
+  // ya0 (opcional): lo que ya está puesto en los días que se miran (su viaje ya está contado ahí: no se paga otra vez)
+  const tDe = (its, ya0 = null) => { let x = 0; const ya = ya0 ? [...ya0] : []; for (const it of its) { x += tOf(it, ya); ya.push(it.id); } return x; };
   // «solo gratuitas» (v58.3): lo que lleva precio entra solo si es gratis, si se ve por fuera, o si es imprescindible o tiene entrada
   const freeOk = it => !freeOnly || !FREE_CATS.includes(it.cat) || isFreeKind(priceKind(it)) || keepsAnyway(it) || isExt(it);
   // v58.61: fuera del armado quedan las cumbres, los glaciares y los casos dudosos de la ciudad, y lo de arriba que queda a más caminata de su
@@ -521,7 +522,10 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
     const free = R.reduce((s, d) => s + budget - st[d].time, 0) * 0.95;
     const flexWant = FLEXC.reduce((s, c) => s + tDe(byCat[c].slice(0, quota(c))), 0);
     let coreFree = free - Math.min(flexWant, free * 0.45);
-    const picked = [...mustCore], ya = [];   // ya (v58.61): lo elegido hasta acá; el viaje de una subida cuenta una vez en todo el viaje (sus lugares van el mismo día)
+    // ya (v58.61): lo elegido hasta acá; el viaje de una subida cuenta una vez en todo el viaje (sus lugares van el mismo día). Arranca con
+    // lo que los días ya tienen fijo (una entrada, un día que se completa): ese viaje ya está en st[d].time (segunda revisión del 29/12/2026:
+    // arrancaba vacío y el primer lugar de la misma subida lo pagaba de nuevo, así que entraba un lugar de menos)
+    const picked = [...mustCore], ya = CON_SUB ? R.flatMap(d => st[d].ids) : [];
     for (const it of mustCore) { coreFree -= tOf(it, ya); ya.push(it.id); }
     // con tope de gasto por día: lo que entra en total también tiene que alcanzar (tope × días, menos lo que ya está puesto)
     let cash = DCAP * R.length - R.reduce((sc, d) => sc + st[d].cost, 0) - mustCore.reduce((sc, it) => sc + priceOf(it), 0);
@@ -820,7 +824,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
       if (!act.length) continue;
       R = act; reset();
       if (pickCore().length < full.length) continue;                                                  // no entra todo
-      if (tDe(full) > act.reduce((x, d) => x + Math.max(0, budget * FILL - st[d].time), 0)) continue;   // días muy cargados
+      if (tDe(full, CON_SUB ? act.flatMap(d => st[d].ids) : null) > act.reduce((x, d) => x + Math.max(0, budget * FILL - st[d].time), 0)) continue;   // días muy cargados
       if (CORE.some(c => (cnt[c] || 0) > act.length * dayCap(c))) continue;                          // pasaría el máximo por día
       if (target == null) target = probe(R0);                                                         // lo que entra usando todos los días
       const pr = probe(act);
@@ -835,7 +839,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
     // (REPARTO_MAX). Lo que se llevan los que se descartan (`perdido`) se le devuelve a la etapa de arranques distintos de la búsqueda.
     if (found) {
       R = found; reset();
-      const minutos = tDe(full.filter(it => dayOf[it.id] == null)) + found.reduce((x, d) => x + st[d].time, 0);
+      const minutos = tDe(full.filter(it => dayOf[it.id] == null), CON_SUB ? found.flatMap(d => st[d].ids) : null) + found.reduce((x, d) => x + st[d].time, 0);
       const tope = topeDeDias({ necesarios: found.length, disponibles: R0.length, minutos, jornada: budget });
       const tRep = Math.min(Date.now() + maxMs * REPARTO_MAX, t0 + maxMs * REPARTO_SHARE);
       reparto = { necesarios: found.length, usados: found.length };

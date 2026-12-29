@@ -1,7 +1,7 @@
 // v58.61 · SUBIDAS: lo que la pantalla dice de una subida (el tramo, el aviso del día, el cierre, la ficha del lugar y el asistente).
 // Solo textos, sin HTML: quien los muestra los escapa. La regla y los datos están en lib/subidas.js.
 // Lo que no se leyó en el sitio oficial no se inventa: sin precio dice «se paga aparte» y «confirmalo»; los minutos estimados se dicen estimados.
-import { subidaPorId, subidasDe, precioDe, comoSeDice, infoSubida, arribaDe, esFueraDelArmado, cierreDe, motivoDeCierre } from './subidas.js';
+import { subidaPorId, subidasDe, precioDe, comoSeDice, infoSubida, arribaDe, esFueraDelArmado, cierreDe, motivoDeCierre, tramoSubida } from './subidas.js';
 import { getCity } from '../data/cities.js';
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -23,17 +23,30 @@ export function partesDeSubida(l) {
   return lista(partes.map(([n, txt], i) => `${n}${i === 0 ? ' min' : ''} ${txt}`));
 }
 
-// Las subidas que usa un día: [{ id, k, llega, baja }]. k = la parada más alta a la que llega con cada una; llega = a qué hora se llega a su
-// primer lugar de arriba y baja = a qué hora termina el último (minutos del día, según el plan). Sale de las visitas (no de los tramos: un día
-// sin alojamiento empieza en su primer lugar y puede no tener ningún tramo de subida).
+// Las subidas que usa un día: [{ id, k, sube, baja }]. k = la parada más alta a la que llega con cada una. sube = a qué hora se TOMA la subida
+// por primera vez y baja = a qué hora se TOMA la última bajada (minutos del día, según el plan; null si el día no tiene ese tramo: un día sin
+// alojamiento empieza en su primer lugar y puede no tener ningún tramo de subida). Son las horas que hay que comparar con un horario: la de
+// la bajada ya cuenta lo que se camina hasta la parada, la espera y las pausas (segunda revisión del 29/12/2026: antes era la hora en que
+// terminaba la última visita de arriba, y quedaba hasta una hora antes de la real).
+// Sale de los tramos: uno que sube termina en «lo que se camina arriba», y antes el viaje; uno que baja empieza por lo que se camina arriba y
+// la espera. Con dos subidas en un mismo tramo (se baja de una y se sube a otra), lo caminado arriba se reparte según los km de cada lado.
 export function subidasDelDia(sim) {
-  const m = new Map();
-  for (const st of (sim && sim.steps) || []) {
+  const m = new Map(), pasos = (sim && sim.steps) || [];
+  for (const st of pasos) {
     const n = arribaDe(st.it);
     if (!n) continue;
-    const x = m.get(n.s.id) || { id: n.s.id, k: n.k, llega: st.arrive, baja: st.end };
-    x.k = Math.max(x.k, n.k); x.baja = Math.max(x.baja, st.end);
-    m.set(n.s.id, x);
+    const x = m.get(n.s.id);
+    if (!x) m.set(n.s.id, { id: n.s.id, k: n.k, sube: null, baja: null }); else if (n.k > x.k) x.k = n.k;
+  }
+  const viaje = n => subidaPorId(n.s).p[n.k].min;
+  for (const [l, llega] of [...pasos.map(st => [st.leg, st.arrive]), [sim && sim.back, sim && sim.end]]) {
+    const s = l && l.sub;
+    if (!s || !Number.isFinite(llega)) continue;
+    const A = s.desde, B = s.hasta;
+    if (A && B && A.s === B.s) continue;   // de una parada a otra de la misma subida: ni la primera subida ni la última bajada
+    const pie = l.arribaMin || 0, km = (A ? A.km : 0) + (B ? B.km : 0), pieB = B ? (A ? (km > 0 ? pie * B.km / km : 0) : pie) : 0, pieA = pie - pieB;
+    if (B && m.has(B.s)) { const x = m.get(B.s), h = llega - pieB - viaje(B); if (x.sube == null || h < x.sube) x.sube = h; }
+    if (A && m.has(A.s)) { const x = m.get(A.s), h = llega - l.min + pieA + s.esperaMin / (A && B ? 2 : 1); if (x.baja == null || h > x.baja) x.baja = h; }
   }
   return [...m.values()];
 }
@@ -41,9 +54,9 @@ const hora = min => String(Math.floor(min / 60) % 24).padStart(2, '0') + ':' + S
 
 // El aviso del día por una subida: se paga aparte, el precio (si se leyó en el sitio oficial, con el sitio y la fecha) y qué confirmar.
 // fecha: la del día ('AAAA-MM-DD'), para avisar si no se sabe si ese día funciona.
-// llega, baja (opcionales): las horas del plan (subidasDelDia). La app no conoce el horario de la subida ni su última bajada (no es un dato
-// que se cargue): le dice a la persona a qué horas la usaría, para que lo confirme.
-export function avisoSubida({ id, k, llega, baja }, fecha) {
+// sube, baja (opcionales): las horas del plan (subidasDelDia). La app no conoce el horario de la subida ni su última bajada (no es un dato
+// que se cargue): le dice a la persona a qué horas la tomaría, para que lo confirme.
+export function avisoSubida({ id, k, sube, baja }, fecha) {
   const s = subidaPorId(id);
   if (!s || !s.p[k]) return '';
   const precio = precioDe(id, k), L = [`${mayus(comoSeDice(s, k))}: se paga aparte.`];
@@ -51,8 +64,17 @@ export function avisoSubida({ id, k, llega, baja }, fecha) {
   else L.push(`No tenemos el precio confirmado: confirmalo en ${s.sitio}, junto con el horario y la última bajada.`);
   if (s.p[k].e) L.push('El tiempo de viaje es estimado.');
   if (!s.siempre && (!s.hasta || (fecha && fecha > s.hasta))) L.push('No tenemos sus cierres para esa fecha: confirmá que funcione ese día.');
-  if (Number.isFinite(llega) && Number.isFinite(baja)) L.push(`Según este plan llegás arriba a las ${hora(llega)} y empezás a bajar a las ${hora(baja)}: confirmá que funcione a esas horas.`);
+  const hs = [Number.isFinite(sube) ? `la subida cerca de las ${hora(sube)}` : null, Number.isFinite(baja) ? `la bajada cerca de las ${hora(baja)}` : null].filter(Boolean);
+  if (hs.length) L.push(`Según este plan tomás ${hs.join(' y ')}: confirmá que funcione a ${hs.length > 1 ? 'esas horas' : 'esa hora'}.`);
   return L.join(' ');
+}
+
+// De un lugar a otro, cuando cambia el nivel: por dónde se va («Se sube en funicular Salzbergbahn.»). '' si los dos están en el mismo nivel
+// (se camina). `a` puede faltar (se sale de abajo). Lo usa la «próxima parada» del Modo Viaje, que si no diría minutos a pie en línea recta.
+export function notaDeTramo(a, b) {
+  const t = b ? tramoSubida(a || {}, b) : null;
+  if (!t || t.arriba) return '';
+  return `${t.sube ? 'Se sube' : t.hasta ? 'Se va' : 'Se baja'} en ${t.como}.`;
 }
 
 // El aviso de una visita cuya subida no funciona ese día (null si funciona, o si el lugar no está arriba)

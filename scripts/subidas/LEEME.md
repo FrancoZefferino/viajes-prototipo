@@ -74,8 +74,10 @@ Lo crudo se saca así: `git fetch origin importador-datos && git archive FETCH_H
   sin tramo: si ese lugar está arriba, esa subida ya cuenta (bajar y volver a subir es un viaje de más).
 - **De dónde se sale** (`ctx.startPos.de`, Modo Viaje): una posición sola no dice en qué nivel está quien la ocupa. Si `startPos` trae `de`
   (el id del lugar que se acaba de visitar) y ese lugar está arriba, se sale de arriba: el tramo siguiente no baja a la estación para volver
-  a subir y esa subida ya cuenta. Lo pone `liveRecalc` (`main.js`) con la última visita hecha; con GPS, solo si la posición sigue a 300 m o
-  menos de esa visita. Va en la clave de la memoria de `planDay`.
+  a subir y esa subida ya cuenta. Lo pone `liveRecalc` (`main.js`) con la última visita hecha; con GPS, solo si la posición está a 300 m o
+  menos de la parada de arriba de esa visita o de un lugar de esa parada cuyo punto esté del lado de arriba (`sigueArriba`; el punto de
+  Salzwelten es la boletería de abajo y no cuenta). Sin GPS la posición es el lugar mismo (`aqui`) y valen los minutos a pie del sitio
+  oficial (5 Fingers: 40). Va en la clave de la memoria de `planDay`.
 - **Un paseo que empieza arriba y termina en otro punto** (First → Bachalpsee): el viaje se mide a su comienzo y la vuelta desde su final
   (`extraDe`, `kmDesdeParada`); después del paseo se sigue desde su final (`finalDe`). Una caminata propia entre dos lugares de arriba vale
   como lugar de arriba (su comienzo); un «lugar propio» puesto arriba, no: se trata como de abajo (no hay cómo saber su nivel).
@@ -85,7 +87,8 @@ Lo crudo se saca así: `git fetch origin importador-datos && git archive FETCH_H
 `autoplan.js` (punto 10 de su encabezado): los lugares de una subida van el mismo día; el viaje (dos esperas, ida, vuelta y lo que se camina
 arriba) se cuenta **una vez por subida y por día**, con el del lugar al que más cuesta llegar entre los que ese día tiene (`tOf(it, ids)`:
 un lugar suma lo que su viaje agrega al de los que ya están; hasta la primera revisión se le cargaba a un lugar fijo del grupo, y un día con
-Rothorn sin ese lugar se contaba de menos); un lugar de arriba está cerrado el día en que su subida no funciona; lo de `fuera` no se elige, y
+Rothorn sin ese lugar se contaba de menos. Al elegir los principales se parte de lo que los días ya tienen fijo —una entrada, un día que se
+completa—, porque ese viaje ya está contado en el día); un lugar de arriba está cerrado el día en que su subida no funciona; lo de `fuera` no se elige, y
 tampoco un lugar de arriba al que hay que caminar desde la parada **más que el máximo a pie por tramo del viajero** (arriba no hay otra forma
 de llegar). Lo imprescindible y lo que tiene entrada entran igual. La lista de principales (`principales`) no toma de una misma subida más
 lugares de un tipo que el máximo por día de ese tipo: van el mismo día, y el que sobra le sacaba el cupo a otro lugar (con 1 parque por día,
@@ -97,6 +100,11 @@ La pantalla (`main.js`) pide el lugar principal de la subida obligatoria como im
 - **Armado parcial** (`subidasEnOtrosDias`): si un día que no se arma ya tiene un lugar de una subida (o hay una entrada para ese día), los
   demás lugares de esa subida no se le pasan al armado (van como excluidos solo en esa corrida; no se guardan) y el asistente no dice que
   «va siempre». Lo imprescindible y lo que tiene entrada entran igual. El armado solo no lo puede ver: de los días que no arma no recibe nada.
+  Solo cuentan los días del viaje: un lugar que quedó fuera al acortar el viaje no «usa» ninguna subida (tampoco para `separaSubida`).
+- **El aviso del día** (`subidasDelDia`, `avisoSubida`): dice a qué hora se **toma** la subida y a qué hora se **toma** la última bajada según
+  el plan (la bajada ya cuenta lo que se camina hasta la parada, la espera y las pausas), y pide confirmarlo.
+- **«Próxima parada» del Modo Viaje**: si cambia el nivel respecto de la última visita hecha, dice por dónde se va («Se sube en funicular
+  Salzbergbahn.») y no da minutos a pie en línea recta (`notaDeTramo`).
 - **«Terminás temprano»** (`earlyCands`): no ofrece lo de `fuera`, ni un lugar cuya subida no funciona ese día, ni un lugar de arriba si el
   día no tiene ya otro en su misma parada (una sugerencia no suma una subida ni parte la de otro día). Se suma a mano.
 - **Reprogramar** (`keptDayMoves`) no propone partir el grupo de una subida; **comprar una entrada** no deja elegir el día en que la subida
@@ -132,18 +140,31 @@ La pantalla (`main.js`) pide el lugar principal de la subida obligatoria como im
 ### Lo que la app no sabe de una subida (límites, para decidir con Franco)
 
 - **El horario y la última bajada.** No se cargan: Franco autorizó del sitio oficial solo precio, minutos y cierres por fecha (29/12/2026).
-  El armado no sabe a qué hora deja de funcionar una subida; un lugar de arriba que «abre» todo el día (First, 5 Fingers) puede quedar tarde.
-  Lo que hace la app: el aviso del día dice a qué hora se llega arriba y a qué hora se empieza a bajar según el plan, y pide confirmarlo.
-  **Medición del 29/12/2026** (aproximada: el armado trabaja contra el reloj): 162 días armados con subida, en las 6 ciudades, con los tres
-  ritmos y fechas de junio, agosto y septiembre de 2027. En Hallstatt, Zermatt, Grindelwald y Lauterbrunnen la bajada nunca empezó después de
-  las 16:45. Solo en Bergen (Fløibanen), con ritmo intenso, empezó después de las 18:00 en 6 de 18 días (la más tarde, 19:55). Cargar la hora
-  de la última bajada sería un dato nuevo: necesita el OK de Franco.
+  El armado no sabe a qué hora deja de funcionar una subida, ni que en invierno cierran antes: un lugar de arriba que «abre» todo el día
+  (First, 5 Fingers, Sunnegga) puede quedar tarde. Lo que hace la app: el aviso del día dice a qué hora se toma la subida y a qué hora la
+  última bajada según el plan, y pide confirmarlo.
+  **Medición del 29/12/2026** (aproximada: el armado trabaja contra el reloj; rehecha después de la segunda revisión, que encontró mal la
+  primera): 288 armados en las 6 ciudades, con los tres ritmos, 1 y 3 días, con y sin paseos, en febrero, junio, agosto y diciembre de 2027;
+  273 días con subida. Hora de **tomar la última bajada**:
+
+  | Ritmo | Días | La más tarde | Después de las 17:00 | Después de las 18:00 |
+  |---|---|---|---|---|
+  | tranquilo | 86 | 14:44 | 0 | 0 |
+  | normal | 90 | 16:39 | 0 | 0 |
+  | intenso | 97 | 20:14 | 15 | 7 |
+
+  Con ritmo intenso quedaron tarde: Bergen · Fløibanen (4 de 16 días, hasta las 20:14), Zermatt · Sunnegga (3 de 21, hasta las 18:11) y
+  Hallstatt (8 de 48, hasta las 17:02). Los números son iguales en diciembre que en agosto: el armado no distingue el invierno. El revisor
+  vio además Ulriken (Bergen) hasta las 19:50 con otra combinación. Cargar la hora de la última bajada (por temporada) sería un dato
+  nuevo y que el armado la respete es motor: las dos cosas necesitan el OK de Franco.
 - **Innsbruck: el armado casi nunca elige la Nordkette.** Es «una visita más» (decisión de Franco), y en el orden de la ciudad quedó en el
   puesto 31 de 33 (el orden sale de la fama en Wikipedia y la Nordkettenbahn tiene pocas páginas). En 6 armados de prueba no entró ninguna
   vez. Se suma a mano. Hacerla obligatoria o subirla de puesto es decisión de Franco.
 - **«A pie» cuando se llega a la estación de abajo en transporte:** el total del día no suma lo que se camina hasta esa parada de transporte
   (sí suma lo de arriba y, si se va a pie, el camino a la estación). Son unos cientos de metros de menos en ese caso.
-- **Modo Viaje con GPS lejos de la última visita:** se toma como «abajo». Y un «lugar propio» puesto arriba se trata como de abajo.
+- **Modo Viaje con GPS:** quien no está a 300 m o menos de la parada de arriba de su última visita (ni de un lugar de esa parada) se toma
+  como «abajo»: a mitad de camino entre First y el Bachalpsee, por ejemplo. Una subida con sus dos estaciones a menos de 300 m en el mapa no
+  se podría resolver así (hoy la más corta tiene 466 m). Un «lugar propio» puesto arriba se trata como de abajo.
 
 ## 6. Para sumar una ciudad
 

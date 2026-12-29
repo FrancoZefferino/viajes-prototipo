@@ -108,7 +108,8 @@ export const dayHas = (k, f) => entriesOf(k).some(e => f(BY_ID[e.id], e));
 const isoDe = k => { const dt = tripDate(k); return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'); };
 export const closedOnDay = (it, k) => { const dt = tripDate(k); return it.closed.includes(dt.getDay()) || !!(it.months && !it.months.includes(dt.getMonth() + 1)) || cierreDe(it, isoDe(k)) != null; };
 // v58.61 · SUBIDAS: los lugares de una misma subida van el mismo día (un solo viaje). ¿Pasar esta visita al día k la separa de los suyos?
-export const separaSubida = (id, k) => { const g = grupoDe(id); return !!g && S.assign.some(a => a.id !== id && a.day !== k && BY_ID[a.id] && grupoDe(a.id) === g); };
+// (solo cuentan los días del viaje: un lugar que quedó fuera del viaje, al acortarlo, no está «en otro día»)
+export const separaSubida = (id, k) => { const g = grupoDe(id); return !!g && S.assign.some(a => a.id !== id && a.day !== k && jour(a.day) && BY_ID[a.id] && grupoDe(a.id) === g); };
 // Cómo está un día (y el que arranca cuando este termina, si comparten fecha): visitas que no entran, horas de más y si pasa de las 22 h
 const healthOf = list => ({
   n: list.reduce((x, ev) => x + problemsOf(ev.sim).length, 0),

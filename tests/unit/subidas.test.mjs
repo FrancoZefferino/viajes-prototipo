@@ -172,9 +172,35 @@ const subidasDe = sim => [...sim.steps.map(s => s.leg), sim.back].filter(l => l 
     t(g.steps[0].leg && !!g.steps[0].leg.sub, 'sin saber de qué lugar se sale, una posición sola se toma como abajo');
     t(planDay([H.torre, H.yacimiento], c).length === 2 && simulate(planDay([H.museo, H.torre, H.yacimiento], c), c).viajesDeMas === 0, 'planDay, saliendo de arriba, deja primero lo de arriba y baja una sola vez', planDay([H.museo, H.torre, H.yacimiento], c).map(id => D.BY_ID[id].name));
     // la memoria de planDay distingue «salgo de arriba» de «salgo de abajo» aunque la posición sea la misma
-    const abajo = { ...c, startPos: { lat: M.lat, lng: M.lng } }, ids3 = [H.museo, H.torre, H.yacimiento];
-    const oA = planDay(ids3, c), oB = planDay(ids3, abajo);
-    t(simulate(oA, c).viajesDeMas === 0 && simulate(oB, abajo).viajesDeMas === 0, 'cada salida (de arriba o de abajo) tiene su mejor orden, sin viajes de más', [oA, oB].map(o => o.map(id => D.BY_ID[id].name)));
+    // (segunda revisión: la prueba anterior pasaba igual sin esa parte de la clave, porque los dos órdenes coincidían. Este caso tiene órdenes
+    // distintos: saliendo de arriba conviene el yacimiento primero; desde la misma posición tomada como «abajo», la tumba)
+    const abajo = { ...c, startPos: { lat: M.lat, lng: M.lng } }, ids3 = [H.yacimiento, H.tumba, H.museo];
+    const dA = orderDay(ids3, c), dB = orderDay(ids3, abajo);
+    t(!igual(dA, dB), 'control: con esos tres lugares el mejor orden cambia según se salga de arriba o de abajo', [dA, dB].map(o => o.map(id => D.BY_ID[id].name)));
+    const oA = planDay(ids3, c), oB = planDay(ids3, abajo), oA2 = planDay(ids3, c);
+    t(igual(oA, dA) && igual(oB, dB) && igual(oA2, dA), 'la memoria de planDay no mezcla «salgo de arriba» con «salgo de abajo» aunque la posición sea la misma', [oA, oB, oA2].map(o => o.map(id => D.BY_ID[id].name)));
+    // 5 Fingers: saliendo del mirador mismo, hasta la parada son los 40 minutos que da el sitio oficial (no la línea recta)
+    {
+      const F = D.BY_ID[H.fingers], cf = { ...ctx, startPos: { lat: F.lat, lng: F.lng, de: H.fingers, aqui: true }, startMin: 660 };
+      const lf = simulate([H.museo], cf).steps[0].leg, lgps = simulate([H.museo], { ...cf, startPos: { lat: F.lat, lng: F.lng, de: H.fingers } }).steps[0].leg;
+      t(lf && lf.sub && lf.arribaMin === 40, 'Modo Viaje: saliendo del 5 Fingers mismo, hasta la parada son los 40 min del sitio oficial', lf && [lf.arribaMin, lf.min]);
+      t(lgps && lgps.sub && lgps.arribaMin > 0, '…y desde una posición (GPS) se mide la distancia a la parada', lgps && lgps.arribaMin);
+    }
+    // ¿sigue arriba? Con GPS: si la posición está más cerca de la parada de arriba de la última visita que de la estación de abajo
+    {
+      // Regla: a 300 m o menos de la parada de arriba de la última visita, o de un lugar de esa parada cuyo punto esté del lado de arriba (más
+      // cerca de la parada que de la estación de abajo). No sirve «más cerca de la parada que de la estación»: en Hallstatt el funicular es
+      // tan empinado que el museo y las iglesias del pueblo quedan, en el mapa, más cerca de la parada de arriba que de la estación de abajo.
+      const B = id => D.BY_ID[id], TT = B(H.torre), MU = B(H.museo), MI = B(H.mina), sb = SB.subidaPorId('hallstatt-salzbergbahn'), abj = { lat: sb.ab[0], lng: sb.ab[1] };
+      const sigue = SB.sigueArriba || (() => null);
+      t(sigue(H.torre, TT, B) === true && sigue(H.torre, abj, B) === false && sigue(H.torre, MU, B) === false && sigue(H.torre, B(H.iglesia), B) === false, 'sigueArriba: junto a la torre, sí; en la estación de abajo, en el museo o en la iglesia del pueblo, no');
+      t(sigue(H.mina, TT, B) === true && sigue(H.mina, MI, B) === false, 'Salzwelten (su punto es la boletería de abajo): quien está junto a la torre sigue arriba; quien está en la boletería, no (segunda revisión)');
+      t(sigue(H.museo, TT, B) === false && sigue(null, TT, B) === false && sigue(H.torre, null, B) === false, 'si la última visita no es de arriba (o no hay posición), no');
+      D.setCityData('grindelwald');
+      const cg = getCity('grindelwald').center;
+      t(sigue(G.first, B(G.lago), B) === true && sigue(G.first, { lat: cg[1], lng: cg[0] }, B) === false, 'First: quien caminó hasta el Bachalpsee sigue arriba; quien está en el pueblo, no');
+      D.setCityData('hallstatt');
+    }
   }
   // Una caminata propia («caminar desde acá hasta…») entre dos lugares de arriba: se queda arriba (antes: tres viajes en funicular)
   {
@@ -250,6 +276,15 @@ const arma = (city, days, { perDay, desde = 2, base, maxMs = 900, ...resto } = {
   return { r, dates, dias: dates.map((_, d) => r.assign.filter(a => a.day === d).map(a => a.id)), ids: r.assign.map(a => a.id) };
 };
 if (!SB.falta) {
+  // Segunda revisión: con un lugar de arriba ya fijo en el día (una entrada, o un día que se completa) su viaje ya está contado en el día. Al
+  // elegir los principales, lo demás de esa subida no lo paga otra vez: el día no queda con menos lugares que sin el lugar fijo.
+  {
+    // como lo pide la pantalla: el lugar fijo va en `keep` y en `exclude`. Se compara con el mismo día cuando ese lugar es un imprescindible
+    // que pone el armado (ahí su viaje se cuenta una sola vez desde siempre)
+    const total = (id, fijo) => new Set([...arma('hallstatt', 1, { pace: 'tranquilo', maxMs: 1200, ...(fijo ? { slots: [{ from: 570, keep: [id] }], exclude: [id], must: [] } : { must: [id] }) }).ids, id]).size;
+    const r = [H.mirador, H.torre].map(id => [total(id, false), total(id, true)]);
+    t(r.every(([libre, fijo]) => fijo >= libre), 'con un lugar de arriba ya fijo en el día, el armado no deja menos lugares que si lo pone él (su viaje no se cuenta dos veces)', r);
+  }
   const partidos = [], sinPrincipal = [], conFuera = [], dosViajes = [];
   for (const [city, days] of [['hallstatt', 1], ['hallstatt', 2], ['zermatt', 2], ['zermatt', 3], ['grindelwald', 2], ['lauterbrunnen', 2], ['bergen', 3], ['innsbruck', 3]]) {
     const p = arma(city, days);
@@ -348,16 +383,48 @@ if (!SB.falta) {
       }
       t(!dobles.length, 'ningún aviso de cierre repite el nombre de la subida', dobles.slice(0, 3));
     }
-    // las horas del plan en el aviso del día (la app no conoce el horario de la subida: se le dice a la persona qué horas confirmar)
+    // las horas del plan en el aviso del día (la app no conoce el horario de la subida: se le dice a la persona qué horas confirmar).
+    // Segunda revisión: la hora de la bajada era la del fin de la última visita; faltaban la caminata a la parada, la espera y las pausas.
+    // Ahora son las horas de TOMAR la subida y de TOMAR la bajada, que es lo que se compara con un horario.
+    {
+      const hh = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(Math.round(m % 60)).padStart(2, '0');
+      const horas = (ids, cx) => { const sm = simulate(ids, cx), up = sm.steps.filter(x => SB.arribaDe(x.it)), iN = sm.steps.indexOf(up[up.length - 1]);
+        const lS = up[0].leg, lB = iN + 1 < sm.steps.length ? sm.steps[iN + 1].leg : sm.back, fin = iN + 1 < sm.steps.length ? sm.steps[iN + 1].arrive : sm.end;
+        return { sm, up, lS, lB, fin, sd: V.subidasDelDia(sm) }; };
+      D.setCityData('hallstatt');
+      const cx = ctxDe('hallstatt', '2027-03-03'), h1 = horas([H.museo, H.torre, H.mirador], cx), sd = h1.sd[0];
+      t(sd && sd.sube === h1.up[0].arrive - h1.lS.arribaMin - h1.lS.sub.viajeMin, 'la hora de la subida es la de tomar el funicular: la llegada a la primera visita de arriba, menos lo que se camina arriba y el viaje', sd);
+      const ultima = h1.up[h1.up.length - 1];
+      t(sd && sd.baja === h1.fin - h1.lB.acc.min - h1.lB.sub.viajeMin && sd.baja >= ultima.end + h1.lB.arribaMin + 10 - 1e-6, 'la hora de la bajada es la de tomar el funicular de vuelta: después de la última visita, de caminar hasta la parada y de la espera', sd && [sd.baja, ultima.end, h1.lB.arribaMin]);
+      const txt = V.avisoSubida(sd, '2027-03-03');
+      t(txt.endsWith(`Según este plan tomás la subida cerca de las ${hh(sd.sube)} y la bajada cerca de las ${hh(sd.baja)}: confirmá que funcione a esas horas.`), 'el aviso del día dice a qué hora se toma la subida y a qué hora la bajada según el plan, para confirmarlo', txt);
+      t(!/Según este plan/.test(V.avisoSubida({ id: 'hallstatt-salzbergbahn', k: 0 }, '2027-03-03')), '…y sin esas horas no las inventa');
+      // con una pausa después de la última visita de arriba, la bajada se toma esa pausa más tarde
+      // (una pausa vale después de un lugar que no es el último del día: acá, arriba primero y el museo al final)
+      const orden = [H.torre, H.mirador, H.museo], sinP = horas(orden, cx).sd[0], conP = horas(orden, { ...cx, pause: { [H.mirador]: 60 } }).sd[0];
+      t(sinP && conP && conP.baja === sinP.baja + 60 && conP.sube === sinP.sube, 'una pausa después de la última visita de arriba atrasa la hora de la bajada (y no la de la subida)', [sinP, conP]);
+      // un día sin alojamiento que empieza arriba: no hay hora de subida; si además termina arriba, tampoco de bajada (y el aviso no dice horas)
+      const sinH = { ...cx, hotel: null }, soloArriba = V.subidasDelDia(simulate([H.torre, H.mirador], sinH))[0], bajaSola = V.subidasDelDia(simulate([H.torre, H.museo], sinH))[0];
+      t(soloArriba && soloArriba.sube == null && soloArriba.baja == null && !/Según este plan/.test(V.avisoSubida(soloArriba, '2027-03-03')), 'sin tramos por la subida (día sin alojamiento, todo arriba) no hay horas');
+      t(bajaSola && bajaSola.sube == null && Number.isFinite(bajaSola.baja) && V.avisoSubida(bajaSola, '2027-03-03').endsWith(`Según este plan tomás la bajada cerca de las ${hh(bajaSola.baja)}: confirmá que funcione a esa hora.`), 'si solo se baja, el aviso dice solo la hora de la bajada', bajaSola && V.avisoSubida(bajaSola, '2027-03-03'));
+      // First + Bachalpsee: desde el lago hay casi una hora a pie hasta la telecabina (el aviso anterior decía una hora antes de tiempo)
+      D.setCityData('grindelwald');
+      const hg = horas([G.first, 'wd-osmr2192945'], ctxDe('grindelwald', '2027-06-09')), ug = hg.up[hg.up.length - 1];
+      t(hg.sd[0] && hg.sd[0].baja - ug.end >= 30, 'First y Bachalpsee: la bajada se toma bastante después de terminar la última visita (hay que volver caminando a la telecabina)', hg.sd[0] && [hg.sd[0].baja, ug.end]);
+      // dos subidas el mismo día (Gornergrat y Sunnegga): cada una con sus horas, y la bajada de la primera antes que la subida de la segunda
+      D.setCityData('zermatt');
+      const sz = simulate([Z.gornergrat, Z.sunnegga], ctxDe('zermatt', '2027-03-03')), dz = Object.fromEntries(V.subidasDelDia(sz).map(x => [x.id, x]));
+      const g = dz['zermatt-gornergrat'], su = dz['zermatt-sunnegga-rothorn'], pg = sz.steps.find(x => (x.it.parent || x.id) === Z.gornergrat), ps = sz.steps.find(x => (x.it.parent || x.id) === Z.sunnegga);
+      t(g && su && [g.sube, g.baja, su.sube, su.baja].every(Number.isFinite) && g.sube < pg.arrive && g.baja >= pg.end + 10 - 1e-6 && g.baja < su.sube && su.sube < ps.arrive && su.baja >= ps.end + 10 - 1e-6,
+        'con dos subidas en el día, cada una tiene su hora de subida y de bajada, en orden', [g, su, pg && [pg.arrive, pg.end], ps && [ps.arrive, ps.end]]);
+    }
+    // «próxima parada» del Modo Viaje: de un nivel a otro no se llega caminando en línea recta; se dice por dónde
     {
       D.setCityData('hallstatt');
-      const cx = ctxDe('hallstatt', '2027-03-03'), sm = simulate([H.museo, H.torre, H.mirador], cx), sd = V.subidasDelDia(sm)[0];
-      const st = sm.steps.filter(x => SB.arribaDe(x.it));
-      t(sd && sd.llega === st[0].arrive && sd.baja === st[st.length - 1].end, 'del día salen las horas a las que se llega arriba y se empieza a bajar', sd);
-      const hh = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(Math.round(m % 60)).padStart(2, '0');
-      const txt = V.avisoSubida(sd, '2027-03-03');
-      t(txt.endsWith(`Según este plan llegás arriba a las ${hh(sd.llega)} y empezás a bajar a las ${hh(sd.baja)}: confirmá que funcione a esas horas.`), 'el aviso del día dice a qué hora se sube y se baja según el plan, para confirmarlo', txt);
-      t(!/Según este plan/.test(V.avisoSubida({ id: 'hallstatt-salzbergbahn', k: 0 }, '2027-03-03')), '…y sin esas horas no las inventa');
+      const B = id => D.BY_ID[id];
+      t(V.notaDeTramo && V.notaDeTramo(B(H.museo), B(H.torre)) === 'Se sube en funicular Salzbergbahn.' && V.notaDeTramo(B(H.torre), B(H.museo)) === 'Se baja en funicular Salzbergbahn.' && V.notaDeTramo(null, B(H.torre)) === 'Se sube en funicular Salzbergbahn.',
+        'de abajo a arriba o de arriba a abajo se dice por dónde (segunda revisión: «próxima parada» decía minutos a pie en línea recta)', V.notaDeTramo && [V.notaDeTramo(B(H.museo), B(H.torre)), V.notaDeTramo(B(H.torre), B(H.museo))]);
+      t(V.notaDeTramo && V.notaDeTramo(B(H.torre), B(H.mirador)) === '' && V.notaDeTramo(B(H.museo), B(H.iglesia)) === '' && V.notaDeTramo(null, B(H.museo)) === '', 'entre dos lugares del mismo nivel no dice nada');
     }
     // la ficha de un lugar
     const f1 = V.notaDeLugar(D.BY_ID[Z.gornergrat]), f2 = V.notaDeLugar(D.BY_ID[Z.glaciar]), f3 = V.notaDeLugar(D.BY_ID[Z.museo]);
