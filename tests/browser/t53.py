@@ -29,10 +29,10 @@ def armar_omitiendo(pg):
     wz_abrir(pg, 2, ms=6000); pg.wait_for_timeout(420)
     pg.click('#wznext'); pg.wait_for_timeout(600)
     textos = []
-    for _ in range(4):
-        if not dlg_open(pg): break
-        textos.append(pg.locator('#dlg').inner_text())
-        cerrar_dlg(pg); pg.wait_for_timeout(700)
+    for _ in range(4):   # v58.63: cada traslado que falta se pide en su pantalla (antes, un cartel); se omite con «Omitir traslado»
+        if wz_paso(pg)[1] != 'tr': break
+        textos.append(pg.locator('#modal').inner_text())
+        pg.click('#trskip'); pg.wait_for_timeout(700)
     pg.wait_for_selector('.wz[data-step="3"]:not([data-sub])', timeout=8000)
     wz_lanzar(pg); pg.wait_for_timeout(600)
     pg.wait_for_selector('#thinking', state='detached', timeout=180000); pg.wait_for_timeout(1500)
@@ -51,7 +51,8 @@ with sync_playwright() as p:
             {'id': 'L3', 'city': 'venecia', 'start': '2027-01-18', 'end': '2027-01-20', 'hotel': None}]}})
         textos = armar_omitiendo(pg)
         chk(len(textos) == 2, 'A1: pregunta por los dos traslados', len(textos))
-        chk(all('completos' in x and 'no se arma' not in x for x in textos), 'A2: el cartel dice que los días se arman completos', [x[-220:] for x in textos])
+        # v58.63 (texto acordado con Franco): con cada ciudad en sus días, «Si lo omitís, no se reserva tiempo para viajar.» (antes: «…se arman completos, como si viajaras de noche»)
+        chk(all('Si lo omitís, no se reserva tiempo para viajar.' in x and 'sin armar' not in x for x in textos), 'A2: la pantalla dice que, si se omite, no se reserva tiempo para viajar (y no que un día queda sin armar)', [x[-220:] for x in textos])
         s = S(pg); c = cnt(s)
         chk(all(s['transfers'].get(k, {}).get('skip') is True for k in ('L1>L2', 'L2>L3')), 'A3: los dos traslados quedan omitidos')
         chk(all(c.get(k, 0) >= 2 for k in range(10)), 'A4: los 10 días tienen visitas (antes el 14, 15, 17 y 18 quedaban vacíos)', dict(sorted(c.items())))
@@ -70,7 +71,8 @@ with sync_playwright() as p:
         setup(pg, extra={'trip': {'city': 'roma', 'legs': [{'id': 'L1', 'city': 'roma', 'start': '2027-01-19', 'end': '2027-01-21', 'hotel': None},
             {'id': 'L2', 'city': 'venecia', 'start': '2027-01-21', 'end': '2027-01-23', 'hotel': None}]}})
         textos = armar_omitiendo(pg)
-        chk(len(textos) == 1 and 'día del cambio' in textos[0] and 'no se arma' in textos[0], 'B1: el cartel avisa que el día del cambio no se arma', textos)
+        # v58.63 (texto acordado con Franco): «Si lo omitís, el 21 de enero queda sin armar.» (antes: «…el jueves, 21 de enero (día del cambio) no se arma»)
+        chk(len(textos) == 1 and 'Si lo omitís, el 21 de enero queda sin armar.' in textos[0], 'B1: la pantalla avisa que el día del cambio (21 de enero) queda sin armar', textos)
         c = cnt(S(pg))
         chk(c.get(2, 0) == 0 and c.get(3, 0) == 0, 'B2: el 21 (en Roma y en Venecia) queda sin armar', dict(sorted(c.items())))
         chk(all(c.get(k, 0) >= 2 for k in (0, 1, 4, 5)), 'B3: el resto se arma', dict(sorted(c.items())))
@@ -85,15 +87,15 @@ with sync_playwright() as p:
         # v58.49: el traslado que falta se pide al continuar el paso 2
         wz_abrir(pg, 2, ms=4000); pg.wait_for_timeout(420)
         pg.click('#wznext'); pg.wait_for_timeout(600)
-        chk(pg.input_value('#dlArrD') == '2027-01-14', 'C1: sin horas, se propone llegar el mismo día', pg.input_value('#dlArrD'))
+        chk(pg.input_value('#trArrD') == '2027-01-14', 'C1: sin horas, se propone llegar el mismo día', pg.input_value('#trArrD'))
         # después de un error (falta la llegada) el día sigue acomodándose solo
-        pg.fill('#dlDep', '22:30'); pg.click('#dlgYes'); pg.wait_for_timeout(500)
-        chk(dlg_open(pg) and 'Falta' in pg.locator('#dlg').inner_text(), 'C2: sin hora de llegada, el cartel vuelve con el error')
-        pg.fill('#dlArr', '07:00'); pg.wait_for_timeout(200)
-        chk(pg.input_value('#dlArrD') == '2027-01-15', 'C3: tren nocturno (llega a una hora anterior), también después del error: pasa al día siguiente', pg.input_value('#dlArrD'))
-        pg.fill('#dlDep', '20:00'); pg.fill('#dlArr', '21:40'); pg.wait_for_timeout(200)
-        chk(pg.input_value('#dlArrD') == '2027-01-14', 'C4: 20:00 → 21:40: vuelve al mismo día', pg.input_value('#dlArrD'))
-        pg.click('#dlgYes'); pg.wait_for_timeout(600)
+        pg.fill('#trDep', '22:30'); pg.click('#trgo'); pg.wait_for_timeout(500)
+        chk(wz_paso(pg) == [2, 'tr'] and 'Falta' in pg.locator('#trErr').inner_text(), 'C2: sin hora de llegada, la pantalla avisa el error y no avanza')
+        pg.fill('#trArr', '07:00'); pg.wait_for_timeout(200)
+        chk(pg.input_value('#trArrD') == '2027-01-15', 'C3: tren nocturno (llega a una hora anterior), también después del error: pasa al día siguiente', pg.input_value('#trArrD'))
+        pg.fill('#trDep', '20:00'); pg.fill('#trArr', '21:40'); pg.wait_for_timeout(200)
+        chk(pg.input_value('#trArrD') == '2027-01-14', 'C4: 20:00 → 21:40: vuelve al mismo día', pg.input_value('#trArrD'))
+        pg.click('#trgo'); pg.wait_for_timeout(600)
         wz_lanzar(pg); pg.wait_for_timeout(600)   # v58.49: con el traslado guardado se sigue al paso 3; ahí se genera
         pg.wait_for_selector('#thinking', state='detached', timeout=180000); pg.wait_for_timeout(1500)
         s = S(pg); t = s['transfers'].get('L1>L2') or {}; c = cnt(s)

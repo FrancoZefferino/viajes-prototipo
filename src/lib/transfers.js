@@ -112,6 +112,8 @@ export function durOf(p, t) {
   const dep = instantOf(p.from.end, hm(t.depT), tzOf(p.from.city)), arr = instantOf(arrDateOf(p, t), hm(t.arrT), tzOf(p.to.city));
   return Math.round((arr - dep) / 60000);
 }
+// ¿Las dos ciudades tienen horas distintas el día de la salida? Entonces la pantalla aclara que cada hora es la de su ciudad (si no, «10:00 → 11:30 = 2 h 30» parece un error).
+export const tzDiffer = p => instantOf(p.from.end, 720, tzOf(p.from.city)) !== instantOf(p.from.end, 720, tzOf(p.to.city));
 // Qué pasa si se omite (v58.13): con las dos ciudades el mismo día, ese día no se arma; con cada una en sus días, se arman completos.
 export const skipNote = p => (sharedDay(p) ? `Si lo omitís, el ${fmtRangeLong({ start: p.from.end, end: p.from.end })} queda sin armar.` : 'Si lo omitís, no se reserva tiempo para viajar.');
 // El lugar del traslado dentro del viaje, por fechas: «Traslado 1 de 2». Cuenta todos los del viaje (no solo los que faltan cargar); con uno solo no se numera.

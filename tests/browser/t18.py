@@ -97,20 +97,20 @@ with sync_playwright() as p:
         fin=pg.evaluate("[...document.querySelectorAll('.endpill, .edge')].map(x=>x.innerText.replace(/\\s+/g,' '))")
         chk(not ex, f'{W}: el último día de Roma no pasa de la hora límite {ex} {fin[-2:]}')
         print('   ERR', errs[:3]); pg.context.close()
-        # ---------- C. sin traslado: pop-up ----------
+        # ---------- C. sin traslado: se pide en su pantalla (v58.63: pantalla completa dentro del asistente; hasta la v58.62, un cartel chico) ----------
         pg,errs=mk(b,W,H,mobile=mob); st(pg)
         pedir(pg)
-        chk(pg.evaluate("document.querySelector('#dlgback').classList.contains('open')") and 'Traslado Roma → Venecia' in pg.locator('#dlg h3').inner_text(), f'{W}: pop-up de traslado al pedir el armado (al continuar el paso 2)')
+        chk(wz_paso(pg)==[2,'tr'] and not pg.evaluate("document.querySelector('#dlgback').classList.contains('open')") and 'Roma → Venecia' in pg.locator('#modal .wzh1').inner_text(), f'{W}: pantalla del traslado al pedir el armado (al continuar el paso 2)')
         if W==390: pg.screenshot(path='/tmp/h8/s/v34_popup.png')
         # error: llegada antes que salida
-        pg.fill('#dlDep','14:00'); pg.fill('#dlArr','10:00'); pg.click('#dlgYes'); pg.wait_for_timeout(400)
-        chk(pg.evaluate("document.querySelector('#dlgback').classList.contains('open')") and 'después de la salida' in pg.locator('#dlg').inner_text() and pg.input_value('#dlDep')=='14:00', f'{W}: pop-up vuelve con el error y conserva lo escrito')
-        # cancelar
-        pg.click('#dlg .link'); pg.wait_for_timeout(400)
-        chk(not pg.evaluate("document.querySelector('#dlgback').classList.contains('open')") and pg.locator('#thinking').count()==0 and pg.locator('#modal.open').count()==1 and wz_paso(pg)==[2,''] and not S(pg)['transfers'], f'{W}: Cancelar vuelve al asistente sin armar ni guardar')
+        pg.fill('#trDep','14:00'); pg.fill('#trArr','10:00'); pg.click('#trgo'); pg.wait_for_timeout(400)
+        chk(wz_paso(pg)==[2,'tr'] and 'después de la salida' in pg.locator('#trErr').inner_text() and pg.input_value('#trDep')=='14:00' and not S(pg)['transfers'], f'{W}: la pantalla avisa el error, conserva lo escrito y no guarda')
+        # cancelar: la flecha del encabezado (v58.63; antes, el enlace «Cancelar» del cartel)
+        pg.click('.wzback'); pg.wait_for_timeout(450)
+        chk(not pg.evaluate("document.querySelector('#dlgback').classList.contains('open')") and pg.locator('#thinking').count()==0 and pg.locator('#modal.open').count()==1 and wz_paso(pg)==[2,''] and not S(pg)['transfers'], f'{W}: la flecha vuelve al asistente sin armar ni guardar')
         # omitir (v58.49: después de omitir se sigue al paso 3, y ahí se genera)
-        pg.click('#wznext'); pg.wait_for_timeout(500)
-        pg.click('#dlgNo'); pg.wait_for_timeout(600)
+        pg.click('#wznext'); pg.wait_for_selector('.wz[data-sub="tr"]', timeout=8000); pg.wait_for_timeout(450)
+        pg.click('#trskip'); pg.wait_for_timeout(600)
         wz_lanzar(pg); pg.wait_for_timeout(600)
         waitplan(pg)
         s=S(pg); c=cnt(s)
@@ -127,10 +127,10 @@ with sync_playwright() as p:
         print('   días asistente:', un)
         chk(dict(un).get('2') is False and dict(un).get('3') is False, f'{W}: días omitidos sin marcar')
         print('   ERR', errs[:3]); pg.context.close()
-        # ---------- D. pop-up: guardar y seguir ----------
+        # ---------- D. pantalla del traslado: guardar y seguir ----------
         pg,errs=mk(b,W,H,mobile=mob); st(pg)
         pedir(pg)
-        pg.fill('#dlDep','13:00'); pg.fill('#dlArr','16:00'); pg.click('#dlgYes'); pg.wait_for_timeout(600)
+        pg.fill('#trDep','13:00'); pg.fill('#trArr','16:00'); pg.click('#trgo'); pg.wait_for_timeout(600)
         wz_lanzar(pg); pg.wait_for_timeout(600)   # v58.49: «Guardar y seguir» lleva al paso 3; ahí se genera
         waitplan(pg)
         s=S(pg); t=s['transfers'].get('L1>L2'); c=cnt(s)

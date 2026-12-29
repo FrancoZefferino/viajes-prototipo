@@ -42,6 +42,15 @@ reset([leg('L1', 'atenas', '2027-01-10', '2027-01-12'), leg('L2', 'roma', '2027-
 p = tr.pairByKey('L1>L2');
 t(durOf(p, { type: 'avion', depT: '12:00', arrT: '13:05', arrDate: '2027-01-12' }) === 125, 'Atenas 12:00 → Roma 13:05: 2 h 05 (en Roma es una hora menos)', durOf(p, { depT: '12:00', arrT: '13:05', arrDate: '2027-01-12' }));
 
+// ---- ¿las dos ciudades tienen la misma hora ese día? (si no, la pantalla aclara que cada hora es la de su ciudad)
+const tzDiffer = tr.tzDiffer || (() => undefined);
+const par = (a, b) => { reset([leg('L1', a, '2027-01-10', '2027-01-12'), leg('L2', b, '2027-01-12', '2027-01-15')]); return tr.pairByKey('L1>L2'); };
+t(typeof tr.tzDiffer === 'function' && tzDiffer(par('paris', 'londres')) === true && tzDiffer(par('madrid', 'lisboa')) === true && tzDiffer(par('atenas', 'roma')) === true && tzDiffer(par('reikiavik', 'londres')) === false,
+  'tzDiffer: París–Londres, Madrid–Lisboa y Atenas–Roma no tienen la misma hora; Reikiavik y Londres, en enero, sí', [tzDiffer(par('paris', 'londres')), tzDiffer(par('madrid', 'lisboa')), tzDiffer(par('atenas', 'roma')), tzDiffer(par('reikiavik', 'londres'))]);
+t(tzDiffer(par('roma', 'venecia')) === false && tzDiffer(par('madrid', 'barcelona')) === false && tzDiffer(par('paris', 'roma')) === false, 'tzDiffer: Roma–Venecia, Madrid–Barcelona y París–Roma tienen la misma hora');
+reset([leg('L1', 'reikiavik', '2027-07-10', '2027-07-12'), leg('L2', 'londres', '2027-07-12', '2027-07-15')]);
+t(tzDiffer(tr.pairByKey('L1>L2')) === true, 'tzDiffer: en julio Londres está una hora adelante de Reikiavik (Islandia no cambia la hora)');
+
 // ---- la noche en que cambia la hora (último domingo de marzo y de octubre): la duración es la real
 reset([leg('L1', 'roma', '2027-03-26', '2027-03-28'), leg('L2', 'venecia', '2027-03-28', '2027-03-30')]);
 p = tr.pairByKey('L1>L2');

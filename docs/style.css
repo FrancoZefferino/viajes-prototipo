@@ -2277,3 +2277,39 @@ label.wzline, .wzopt { cursor: pointer; }
 .trtimes .field { min-width: 0; }
 .trtimes input[type=time] { display: block; width: 100%; min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; text-align: left; }
 .trtimes input[type=time]::-webkit-date-and-time-value { text-align: left; min-height: 1.4em; }
+
+/* =====================================================================
+   v58.63 — El traslado a pantalla completa (pedido de Franco del 29/12/2026). Usa el marco del asistente (.wz: encabezado, cuerpo que se desliza y pie fijo)
+   en sus dos lugares: como subpantalla de «Planificación inteligente» (.wz[data-sub="tr"]) y, desde «Destinos», en su propia pantalla (.modal.trfull .trpg).
+   ===================================================================== */
+.trpg .trsp { flex: none; width: 44px; height: 44px; }   /* el hueco que deja centrado el título (en el asistente ahí va la ✕) */
+.trord { margin: 6px 0 -4px; font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--accent); }
+.trf .wzsub b { color: var(--ink); font-weight: 600; }
+.trf .trkinds { margin: 4px 0 16px; }
+.trf .trkind span { min-height: 62px; justify-content: center; }
+.trf .trtimes { gap: 12px; }
+.trf .field { font-size: 14px; font-weight: 600; color: var(--ink); gap: 6px; }
+.trf .field small { font-weight: 400; color: var(--muted); }
+.trf .trtimes .field { margin-bottom: 10px; }
+.trf .trtimes input[type=time] { min-height: 54px; padding: 10px 14px; border-radius: 14px; font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+.trbox { position: relative; display: block; }
+/* «Elegir hora»: tapa el cuadro vacío sin recibir los toques (van al campo); se va al entrar al campo o cuando hay una hora */
+.trph { display: none; position: absolute; inset: 1px; align-items: center; padding: 0 14px; border-radius: 13px; background: #fff; color: var(--muted); font-style: normal; font-size: 16px; font-weight: 500; pointer-events: none; white-space: nowrap; overflow: hidden; }
+.trbox.vacio .trph { display: flex; }
+.trbox.vacio:focus-within .trph { display: none; }
+.trdur { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 15.5px; line-height: 1.35; color: var(--ink); }
+.trdur[hidden] { display: none; }
+.trdur .ic { flex: none; color: var(--accent); }
+.trf .trwin { margin: 0 0 8px; }
+.trf #trErr { display: block; margin: 0 0 8px; padding: 8px 11px; font-size: 13.5px; line-height: 1.35; }
+.trf #trErr[hidden] { display: none; }
+.tropc { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.tropc .row { display: flex; gap: 10px; align-items: flex-start; }
+.tropc .row .field { flex: 1; min-width: 0; }
+/* el pie: el botón principal (grande, como en el asistente) y debajo la opción secundaria, solo letra */
+.wzfoot .trsec { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin-top: 4px; border-radius: 12px; background: transparent; color: var(--accent); font-size: 15.5px; font-weight: 600; }
+@media (hover: hover) { .wzfoot .trsec:hover { background: var(--soft); } }   /* solo con mouse: en el teléfono el «pasar por encima» queda pegado después de un toque */
+.wzfoot .trsec:focus-visible { outline: 3px solid #9ED4CE; outline-offset: -3px; }
+.wzfoot .trsec.danger { color: var(--danger); }
+.trskipnote { margin: 0; text-align: center; font-size: 12.5px; line-height: 1.35; color: var(--muted); }
+@media (max-width: 350px) { .trf .trtimes { gap: 8px; } .trf .trtimes input[type=time] { padding: 10px; font-size: 17px; } .trph { padding: 0 10px; font-size: 15px; } }   /* en 320 px la hora entra entera también con «a. m.» y «p. m.» */
