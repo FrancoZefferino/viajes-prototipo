@@ -24,8 +24,8 @@ import { cleanPause, pauseOptions, pauseLabel, pauseMin, keepPause, PAUSE_NAME_M
 import { dayGaps, pauseTrial, dayPauses, jointLost, lostShort, lostLong, groupPause, takePauses, repairWithPauses, pauseKey } from './lib/pausadia.js';
 import { paseosFueraDelArmado } from './lib/traza.js';
 import { paseoDePueblo } from './lib/pueblos.js';
-import { obligatoriasDe, cierreDe, arribaDe, finalDe, grupoDe, lugaresDe, esFueraDelArmado, mismoNivel } from './lib/subidas.js';
-import { partesDeSubida, subidasDelDia, avisoSubida, textoCierre, notaDeLugar, notaDelAsistente, notaGratis } from './lib/subidasvista.js';
+import { obligatoriasDe, cierreDe, arribaDe, finalDe, grupoDe, lugaresDe, esFueraDelArmado, mismoNivel, sigueArriba } from './lib/subidas.js';
+import { partesDeSubida, subidasDelDia, avisoSubida, textoCierre, notaDeLugar, notaDelAsistente, notaGratis, notaDeTramo } from './lib/subidasvista.js';
 import { ceil15, START_MIN, START_DEFAULT, UNTIL_DEFAULT, FROM_MAX } from './lib/wizhours.js';
 import { defaultHours, cleanHours, dayHours, dayDefault, slotError, hoursToSave, forgetLimit, forgetStart, capPerPerson, capTotal, rescaleCap } from './lib/wizmodel.js';
 import { tzOf } from './lib/tz.js';
@@ -3072,8 +3072,10 @@ const wzPuebloNote = () => { const l = wzPueblos().map(cityName); return l.lengt
 // Como el de pueblos: solo de las ciudades que se arman y si la persona no excluyó su lugar principal
 // v58.61 · Subidas: los lugares de las subidas que ya se usan en días que no se arman (por una visita o por una entrada para ese día). El armado
 // no los propone para otro día: sería subir dos veces por la misma subida («juntos y en un solo viaje»).
+// Solo cuentan los días del viaje: un lugar o una entrada que quedaron fuera del viaje (al acortarlo) no usan ninguna subida.
 function subidasEnOtrosDias(chosen) {
-  const gs = new Set([...S.assign.filter(a => !chosen.has(a.day)).map(a => a.id), ...S.tickets.filter(t => !chosen.has(dIdx(t.date, t.placeId))).map(t => t.placeId)]
+  const queda = d => d != null && d >= 0 && !!jour(d) && !chosen.has(d);
+  const gs = new Set([...S.assign.filter(a => queda(a.day)).map(a => a.id), ...S.tickets.filter(t => queda(dIdx(t.date, t.placeId))).map(t => t.placeId)]
     .map(id => grupoDe(rootOf(BY_ID[id] || { id }).id)).filter(Boolean));
   return [...gs].flatMap(g => lugaresDe(g)).filter(id => BY_ID[id]);
 }
@@ -4191,10 +4193,11 @@ function liveRecalc(k) {
   const n = nowInfo(), c = makeCtx(S, k, { startMin: n.min }), me = myPosFor(jCity(k)), last = lastOf(k) && BY_ID[lastOf(k)];
   const fin = last ? (last.end ? last.end : last) : null, from = me || fin;
   // v58.61 · Subidas: de qué lugar se sale. Quien terminó una visita de arriba sigue arriba (no baja a la estación para volver a subir). Con
-  // GPS, solo si sigue a 300 m o menos de esa visita: una posición sola no dice en qué nivel está (no se usa la altura ni la cercanía a otros
-  // lugares). En las demás ciudades `de` no va y todo es como antes.
-  const deId = last ? (last.end ? finalDe(last) : last.id) : null, de = deId && arribaDe(deId) && (!me || distKm(me, fin) <= 0.3) ? deId : null;
-  if (from) c.startPos = { lat: from.lat, lng: from.lng, ...(de ? { de } : {}) };
+  // GPS, solo si su posición está a 300 m o menos de la parada de arriba de esa visita o de un lugar de esa parada (`sigueArriba`): una
+  // posición sola no dice en qué nivel está. `aqui`: la posición es el lugar mismo (sin GPS), y valen los minutos a pie del sitio oficial. En las
+  // demás ciudades `de` no va y todo es como antes.
+  const deId = last ? (last.end ? finalDe(last) : last.id) : null, de = deId && arribaDe(deId) && (!me || sigueArriba(deId, me, id => BY_ID[id])) ? deId : null;
+  if (from) c.startPos = { lat: from.lat, lng: from.lng, ...(de ? { de, ...(!me && !last.end ? { aqui: true } : {}) } : {}) };
   const order = planDay(pend, c), sim = simulate(order, c), eta = {}, roots = [];
   for (const s of sim.steps) {
     const root = rootOf(s.it).id, why = noEntra(s);
@@ -4258,10 +4261,12 @@ function mvHtml() {
   let next = '';
   if (nx) {
     const pt = ptOf(nx.it), [m1, m2] = mapsLinks(pt), dist = me ? distKm(me, pt) : null, st = geoStatus();
-    const where = dist != null ? `<div class="small mvdist">${ic('footprints', 14)} A ${distTxt(dist)} de vos · ~${fmtDur(walkMin(dist))} a pie <i>(en línea recta)</i></div>`
+    // v58.61 · Subidas: si la próxima parada está en otro nivel que la última visita hecha, no se llega caminando en línea recta: se dice por dónde
+    const porSubida = notaDeTramo(lastOf(k) ? BY_ID[lastOf(k)] : null, nx.it), subidaLine = porSubida ? `<div class="small mvdist" id="mvsubida">${ic('cable-car', 14)} ${esc(porSubida)}</div>` : '';
+    const where = subidaLine + (dist != null ? (porSubida ? `<div class="small mvdist">${ic('map-pin', 14)} A ${distTxt(dist)} de vos <i>(en línea recta)</i></div>` : `<div class="small mvdist">${ic('footprints', 14)} A ${distTxt(dist)} de vos · ~${fmtDur(walkMin(dist))} a pie <i>(en línea recta)</i></div>`)
       : st === 'denied' || st === 'unavailable' ? `<div class="small mvdist">${ic('map-pin', 14)} Sin ubicación: ${st === 'denied' ? 'activala en Ajustes del iPhone → Localización' : 'no pudimos verla'}.</div>`
       : getMe() ? `<div class="small mvdist">${ic('map-pin', 14)} Estás lejos de ${esc(cityName(j.city))}: no calculamos la distancia.</div>`
-      : `<div class="small mvdist">${ic('map-pin', 14)} <button class="link sm" onclick="App.mvGps()">Usar mi ubicación</button> para saber qué tan lejos estás.</div>`;
+      : `<div class="small mvdist">${ic('map-pin', 14)} <button class="link sm" onclick="App.mvGps()">Usar mi ubicación</button> para saber qué tan lejos estás.</div>`);
     next = `<div class="mvnext"><div class="mvnh">Próxima parada</div>
       <div class="mvnrow"><div class="mvth">${thumbTile(nx.it)}</div><div class="grow"><h3>${esc(nx.it.name)}</h3>
         <div class="small">Llegada prevista <span class="nw">${fmt(nx.arrive)}</span> · <span class="nw">visita de ${fmtDur(nx.end - nx.start)}</span></div>${where}

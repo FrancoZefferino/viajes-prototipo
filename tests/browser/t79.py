@@ -127,9 +127,12 @@ with sync_playwright() as p:
         chk(len(arriba) == 1 and arriba[0][1] == 0, 'B: el tramo de arriba dice que no hay transporte y no ofrece cambiarlo', arriba)
         av = lineas(pg, '#timeline .flag.subida')
         chk(len(av) == 1 and av[0].startswith(AVISO_DIA + ' '), 'B: el aviso del día dice que se paga aparte, el precio con su sitio y su fecha, y qué confirmar', av)
-        # la app no conoce el horario de la subida: dice a qué horas la usaría este plan, para confirmarlo (revisión del 29/12/2026)
-        m = re.search(r' Según este plan llegás arriba a las (\d\d):(\d\d) y empezás a bajar a las (\d\d):(\d\d): confirmá que funcione a esas horas\.$', av[0] if av else '')
-        chk(bool(m) and int(m.group(1)) * 60 + int(m.group(2)) < int(m.group(3)) * 60 + int(m.group(4)), 'B: …y a qué hora se llega arriba y se empieza a bajar según el plan', av)
+        # la app no conoce el horario de la subida: dice a qué hora se tomaría la subida y a qué hora la bajada según este plan, para
+        # confirmarlo (revisión del 29/12/2026). La bajada se toma después de terminar la última visita de arriba, de volver a la parada y de esperar.
+        m = re.search(r' Según este plan tomás la subida cerca de las (\d\d):(\d\d) y la bajada cerca de las (\d\d):(\d\d): confirmá que funcione a esas horas\.$', av[0] if av else '')
+        hs = [int(m.group(1)) * 60 + int(m.group(2)), int(m.group(3)) * 60 + int(m.group(4))] if m else None
+        fin = pg.evaluate("ids => Math.max(...App._plans[0].sim.steps.filter(s => ids.includes(s.it.parent || s.id)).map(s => s.end))", ARRIBA_H)
+        chk(bool(hs) and hs[0] < hs[1] and hs[1] >= fin + 10, 'B: …y a qué hora se toma la subida y la bajada según el plan (la bajada, al menos 10 min después de terminar la última visita de arriba)', [av, fin])
         cajas = entra(pg, '#timeline .flag.subida, #timeline .legline.subida')
         chk(len(cajas) == 3 and all(c[0] for c in cajas), 'J: a 390 px el aviso del día y los tramos de subida entran en la pantalla', cajas)
         # lo que se camina hasta la estación y arriba está en el «A pie» del día
@@ -280,6 +283,18 @@ with sync_playwright() as p:
         chk(not [i for i in ARRIBA_H if i in guardado], 'K: nada de eso queda guardado en «Lugares a excluir»', guardado)
         chk(not errs, 'K: sin errores de página', errs[:3])
         pg.context.close()
+        # segunda revisión: un lugar de arriba que quedó FUERA del viaje (se acortó el viaje) no cuenta como «la subida ya está en otro día»
+        pg, errs2 = mk(b, 390); todos.append(errs2)
+        setup(pg, *HALLSTATT, hotel=HOTEL_H, assign=[{'uid': 'u0', 'id': TORRE, 'day': 2}])
+        pg.evaluate("App.setDays(2)"); pg.wait_for_timeout(900); cerrar_ventanas(pg)
+        chk(dias(pg).get(TORRE, 0) > 1, 'K: al acortar el viaje, la torre queda fuera del viaje', dias(pg))
+        wz_abrir(pg, 2, ms=2500); wz_todos(pg); wz_seguir(pg)
+        chk(aviso(pg) == AVISO_WZ, 'K: con un lugar de arriba fuera del viaje, el paso 3 sigue avisando que la subida va siempre', aviso(pg))
+        generar(pg)
+        a = pg.evaluate("App._wz && App._wz.args"); ds = dias(pg)
+        chk(a and MIRADOR in a[0]['must'] and ds.get(MIRADOR) in (0, 1), 'K: …y el mirador entra al armado como imprescindible', [a and a[0]['must'], ds])
+        chk(not errs2, 'K: sin errores de página (viaje acortado)', errs2[:3])
+        pg.context.close()
 
     @sec('L. Modo Viaje: quien está arriba sigue arriba')
     def _():
@@ -297,6 +312,16 @@ with sync_playwright() as p:
             chk(sorted(orden[:2]) == sorted([MIRADOR, YACIMIENTO]), 'L: lo que falta arriba va primero (no se baja para volver a subir)', orden)
             espera = eta[orden[0]][0] - eta['_t']
             chk(0 <= espera < 13, 'L: a la primera visita de arriba se llega caminando, sin otra espera ni otro viaje en funicular (menos de 13 min)', [espera, orden[0]])
+        # «próxima parada»: estando arriba, a otro lugar de arriba se va caminando (no dice nada de la subida)
+        chk(pg.locator('#modal.open #mvsubida').count() == 0, 'L: estando arriba, la próxima parada (arriba) no habla de la subida', lineas(pg, '#modal.open #mvsubida'))
+        pg.context.close()
+        # …y desde abajo, a un lugar de arriba se sube en el funicular: lo dice, y no da minutos a pie en línea recta
+        pg, errs3 = mk(b, 390); todos.append(errs3)
+        setup(pg, *HALLSTATT, hotel=HOTEL_H, assign=[{'uid': 'u0', 'id': TORRE, 'day': 0}, {'uid': 'u1', 'id': MIRADOR, 'day': 0}])
+        ver_dia(pg, 0); pg.evaluate("App.simStart()"); pg.wait_for_timeout(900)
+        nota = lineas(pg, '#modal.open #mvsubida')
+        chk(nota == ['Se sube en funicular Salzbergbahn.'], 'L: desde abajo, la próxima parada de arriba dice por dónde se sube', nota)
+        chk(not errs3, 'L: sin errores de página (próxima parada)', errs3[:3]); errs = errs + errs3
         chk(not errs, 'L: sin errores de página', errs[:3])
         pg.context.close()
 
