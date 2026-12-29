@@ -13,15 +13,24 @@
 # H. Madrid (sin subidas): nada de esto aparece.
 # I. Bergen (la subida es una visita más): el paso 3 no avisa nada y el armado no recibe ningún imprescindible; puesto a mano, el funicular se ve igual.
 # J. A 390 px y a 1280 px el aviso del asistente, el del día y el tramo no se desbordan.
+# Revisión independiente del 29/12/2026 (lo que se le escapaba a la pantalla):
+# K. Armado parcial: si un día que queda como está ya tiene un lugar de la subida, el armado no reparte lo demás de arriba en los otros días
+#    (sería subir dos veces), el paso 3 no dice que «va siempre» y nada queda guardado como excluido.
+# L. Modo Viaje: quien terminó una visita de arriba sigue arriba; lo que falta arriba va primero y se llega caminando, sin otro viaje.
+# M. «Terminás temprano»: no se ofrecen cumbres ni glaciares, ni lugares de una subida que el día no tiene (no se suma ni se parte una subida).
+# N. Comprar una entrada: el día en que la subida no funciona no se puede elegir y dice por qué.
+# Para correr una sola sección mientras se trabaja: T79_SOLO=K python3 tests/browser/t79.py
 # En todas: sin errores de página.
-import sys, json, re; sys.path.insert(0, '/tmp/h8')
+import sys, json, re, os; sys.path.insert(0, '/tmp/h8')
 from h import *
 from playwright.sync_api import sync_playwright
 OK = lambda m: print('OK  ', m)
 def FAIL(m): print('FALLA', m)
 def chk(c, m, x=None): (OK if c else FAIL)(m + ('' if c or x is None else '  >>> ' + str(x)[:700]))
+SOLO = os.environ.get('T79_SOLO', '')
 def sec(nombre):
     def deco(fn):
+        if SOLO and nombre[0] not in SOLO: return
         try: fn()
         except Exception as e: FAIL(f'«{nombre}»: la sección se interrumpió: ' + str(e).strip().splitlines()[0][:240])
     return deco
@@ -32,6 +41,7 @@ MUSEO_H, IGLESIA_H = 'wd-Q16334458', 'wd-Q14546973'
 FIRST, EIGER, WETTERHORN, FIRN, GLACIAR_G = 'wd-Q154898', 'wd-Q4425', 'wd-osmn344627857', 'wd-osmr131338', 'wd-osmr1124257'
 GORNERGRAT, RIFFELSEE, SUNNEGGA, MUSEO_Z = 'wd-Q666796', 'wd-Q672967', 'wd-Q1771753', 'wd-Q15251785'
 FLOYEN = 'wd-Q1420616'
+BACHALPSEE, PASEO_FIRST, HEIMAT = 'wd-osmr2192945', 'w-grindelwald-first-bachalpsee', 'wd-osmw262676505'
 HOTEL_H = {'lat': 47.5622, 'lng': 13.6493, 'label': 'Alojamiento de prueba'}
 HOTEL_Z = {'lat': 46.0207, 'lng': 7.7491, 'label': 'Alojamiento de prueba'}
 HOTEL_B = {'lat': 60.3950, 'lng': 5.3280, 'label': 'Alojamiento de prueba'}
@@ -116,7 +126,10 @@ with sync_playwright() as p:
         arriba = pg.evaluate("""[...document.querySelectorAll('#timeline .legline.mv.walk')].filter(e => /arriba no hay transporte/.test(e.innerText)).map(e => [e.innerText.replace(/\\s+/g, ' ').trim(), e.querySelectorAll('button').length])""")
         chk(len(arriba) == 1 and arriba[0][1] == 0, 'B: el tramo de arriba dice que no hay transporte y no ofrece cambiarlo', arriba)
         av = lineas(pg, '#timeline .flag.subida')
-        chk(av == [AVISO_DIA], 'B: el aviso del día dice que se paga aparte, el precio con su sitio y su fecha, y qué confirmar', av)
+        chk(len(av) == 1 and av[0].startswith(AVISO_DIA + ' '), 'B: el aviso del día dice que se paga aparte, el precio con su sitio y su fecha, y qué confirmar', av)
+        # la app no conoce el horario de la subida: dice a qué horas la usaría este plan, para confirmarlo (revisión del 29/12/2026)
+        m = re.search(r' Según este plan llegás arriba a las (\d\d):(\d\d) y empezás a bajar a las (\d\d):(\d\d): confirmá que funcione a esas horas\.$', av[0] if av else '')
+        chk(bool(m) and int(m.group(1)) * 60 + int(m.group(2)) < int(m.group(3)) * 60 + int(m.group(4)), 'B: …y a qué hora se llega arriba y se empieza a bajar según el plan', av)
         cajas = entra(pg, '#timeline .flag.subida, #timeline .legline.subida')
         chk(len(cajas) == 3 and all(c[0] for c in cajas), 'J: a 390 px el aviso del día y los tramos de subida entran en la pantalla', cajas)
         # lo que se camina hasta la estación y arriba está en el «A pie» del día
@@ -246,6 +259,70 @@ with sync_playwright() as p:
         chk(len(filas) == 2 and all('en funicular Fløibanen' in f for f in filas), 'I: puesto a mano, al Fløyen se sube y se baja en el funicular Fløibanen', filas)
         chk(len(av) == 1 and av[0].startswith('Funicular Fløibanen: se paga aparte. Entre 150 y 230 coronas') and 'No tenemos sus cierres' not in av[0], 'I: el aviso trae el precio leído (sin año) y, como funciona todo el año, no pide confirmar cierres', av)
         chk(not errs and not errs2, 'I: sin errores de página', (errs + errs2)[:3])
+        pg.context.close()
+
+    @sec('K. armado parcial: no se sube otra vez')
+    def _():
+        pg, errs = mk(b, 390); todos.append(errs)
+        setup(pg, *HALLSTATT, hotel=HOTEL_H, assign=[{'uid': 'u0', 'id': MUSEO_H, 'day': 0}, {'uid': 'u1', 'id': TORRE, 'day': 0}])
+        wz_abrir(pg, 2, ms=2500)
+        marcados = pg.evaluate("[...document.querySelectorAll('.wz .w_day')].map(x => x.checked)")
+        chk(marcados == [False, True, True], 'K: el día que ya tiene lugares propios (con la torre de arriba) arranca sin marcar: queda como está', marcados)
+        wz_seguir(pg)
+        chk(aviso(pg) is None, 'K: el paso 3 no dice que la subida «va siempre»: ya está en el día que queda como está', aviso(pg))
+        generar(pg)
+        a = pg.evaluate("App._wz && App._wz.args"); ds = dias(pg)
+        chk(a and len(a) == 1 and MIRADOR not in a[0]['must'] and all(i in a[0]['exclude'] for i in (MIRADOR, YACIMIENTO, TUMBA, MINA)), 'K: el armado no recibe el mirador como imprescindible y lo demás de arriba no se le ofrece', a and [a[0]['must'], a[0]['exclude']])
+        arriba = {i: ds[i] for i in ARRIBA_H if i in ds}
+        chk(arriba == {TORRE: 0}, 'K: lo de arriba no se reparte en los otros días (no se sube dos veces)', arriba)
+        chk(len([i for i in ds if ds[i] > 0]) >= 3 and ds.get(MUSEO_H) == 0, 'K: los otros días se arman igual y el día propio queda como estaba', ds)
+        guardado = (estado(pg).get('autoPrefs') or {}).get('exclude', [])
+        chk(not [i for i in ARRIBA_H if i in guardado], 'K: nada de eso queda guardado en «Lugares a excluir»', guardado)
+        chk(not errs, 'K: sin errores de página', errs[:3])
+        pg.context.close()
+
+    @sec('L. Modo Viaje: quien está arriba sigue arriba')
+    def _():
+        pg, errs = mk(b, 390); todos.append(errs)
+        ids = [MUSEO_H, IGLESIA_H, TORRE, MIRADOR, YACIMIENTO]
+        setup(pg, *HALLSTATT, hotel=HOTEL_H, assign=[{'uid': f'u{i}', 'id': x, 'day': 0} for i, x in enumerate(ids)])
+        ver_dia(pg, 0)
+        pg.evaluate("App.simStart()"); pg.wait_for_timeout(900)
+        pg.evaluate("id => App.mvDone(id)", TORRE); pg.wait_for_timeout(500)   # la torre (arriba), antes que todo lo demás
+        pg.evaluate("App.mvRecalc()"); pg.wait_for_timeout(700)
+        partes = ((estado(pg).get('live') or {}).get('sim') or {}).get('parts') or {}
+        orden = next(iter((partes.get('order') or {}).values()), None); eta = next(iter((partes.get('eta') or {}).values()), None)
+        chk(orden and sorted(orden) == sorted(i for i in ids if i != TORRE), 'L: se recalculó lo que falta del día', orden)
+        if orden and eta:
+            chk(sorted(orden[:2]) == sorted([MIRADOR, YACIMIENTO]), 'L: lo que falta arriba va primero (no se baja para volver a subir)', orden)
+            espera = eta[orden[0]][0] - eta['_t']
+            chk(0 <= espera < 13, 'L: a la primera visita de arriba se llega caminando, sin otra espera ni otro viaje en funicular (menos de 13 min)', [espera, orden[0]])
+        chk(not errs, 'L: sin errores de página', errs[:3])
+        pg.context.close()
+
+    @sec('M. «Terminás temprano»: lo que se ofrece sumar')
+    def _():
+        pg, errs = mk(b, 390); todos.append(errs)
+        setup(pg, 'grindelwald', '2027-06-09', '2027-06-11', assign=[{'uid': 'u0', 'id': FIRST, 'day': 0}, {'uid': 'u1', 'id': HEIMAT, 'day': 1}])
+        ver_dia(pg, 1)
+        c1 = pg.evaluate("App._early(1)"); c0 = pg.evaluate("App._early(0)")
+        fuera = [EIGER, WETTERHORN, FIRN, GLACIAR_G]
+        chk(not [i for i in fuera if i in c0 + c1], 'M: no se ofrecen el Eiger, el Wetterhorn ni los glaciares (el armado no los elige)', [c0, c1])
+        chk(not [i for i in (BACHALPSEE, PASEO_FIRST) if i in c1], 'M: al día de abajo no se le ofrece lo de First, que ya está en otro día (no se parte la subida)', c1)
+        chk(BACHALPSEE in c0, 'M: al día que ya sube a First sí se le ofrece el Bachalpsee, que está arriba de la misma telecabina', c0)
+        chk(not errs, 'M: sin errores de página', errs[:3])
+        pg.context.close()
+
+    @sec('N. comprar una entrada con la subida cerrada')
+    def _():
+        pg, errs = mk(b, 390); todos.append(errs)
+        setup(pg, 'hallstatt', '2027-01-06', '2027-01-08', hotel=HOTEL_H)   # el funicular cierra del 7 al 29 de enero de 2027
+        pg.evaluate("id => App.compare(id)", TORRE); pg.wait_for_timeout(500)
+        pg.evaluate("id => App.checkout(id, 0)", TORRE); pg.wait_for_selector('#ckDate', timeout=8000); pg.wait_for_timeout(200)
+        ops = pg.evaluate("[...document.querySelectorAll('#ckDate option')].map(o => [o.disabled, o.textContent.replace(/\\s+/g, ' ').trim()])")
+        chk(len(ops) == 3 and [o[0] for o in ops] == [False, True, True] and all(o[1].endswith('(no se puede subir)') for o in ops[1:]) and '(' not in ops[0][1],
+            'N: los días en que el funicular no funciona no se pueden elegir y dicen «(no se puede subir)»; el día en que funciona, sí', ops)
+        chk(not errs, 'N: sin errores de página', errs[:3])
         pg.context.close()
 
     chk(not any(todos), 'sin errores de página', [e for errs in todos for e in errs][:3])

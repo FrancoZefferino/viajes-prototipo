@@ -17,15 +17,15 @@ import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, SCALE, level, defaultPref
 import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN, WALK_SPEED, taxiMinutes } from './lib/optimizer.js';
 import { precioTaxi, textoRango, lineasDeTaxi, hayTaxi, origenPrecio, ciudadesDeReferencia } from './lib/taxi.js';
 import { hayAuto, usaAuto, avisoAuto, avisoSinAuto, medioDelDia, NOTA_PRESUPUESTO_AUTO } from './lib/auto.js';
-import { evalAll, problemsOf, problemText, moveTargets, fitsOn, repairDays, dupIds, dedupeDay } from './lib/dayfit.js';
+import { evalAll, problemsOf, problemText, moveTargets, fitsOn, repairDays, dupIds, dedupeDay, separaSubida } from './lib/dayfit.js';
 import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, calendarRef, canGoBack, cityHasStops, onlyTripOn } from './lib/trip.js';
 import { autoPlanSteps } from './lib/autoplan.js';
 import { cleanPause, pauseOptions, pauseLabel, pauseMin, keepPause, PAUSE_NAME_MAX } from './lib/pausas.js';
 import { dayGaps, pauseTrial, dayPauses, jointLost, lostShort, lostLong, groupPause, takePauses, repairWithPauses, pauseKey } from './lib/pausadia.js';
 import { paseosFueraDelArmado } from './lib/traza.js';
 import { paseoDePueblo } from './lib/pueblos.js';
-import { obligatoriasDe, cierreDe } from './lib/subidas.js';
-import { partesDeSubida, subidasDelDia, avisoSubida, textoCierre, notaDeLugar, notaDelAsistente } from './lib/subidasvista.js';
+import { obligatoriasDe, cierreDe, arribaDe, finalDe, grupoDe, lugaresDe, esFueraDelArmado, mismoNivel } from './lib/subidas.js';
+import { partesDeSubida, subidasDelDia, avisoSubida, textoCierre, notaDeLugar, notaDelAsistente, notaGratis } from './lib/subidasvista.js';
 import { ceil15, START_MIN, START_DEFAULT, UNTIL_DEFAULT, FROM_MAX } from './lib/wizhours.js';
 import { defaultHours, cleanHours, dayHours, dayDefault, slotError, hoursToSave, forgetLimit, forgetStart, capPerPerson, capTotal, rescaleCap } from './lib/wizmodel.js';
 import { tzOf } from './lib/tz.js';
@@ -2105,7 +2105,8 @@ const preguntar = o => new Promise(res => openDialog({ ...o, onYes: () => res(tr
 // v58.2 · «Solo visitas gratuitas» (hasta la v58.48, «Priorizar lo gratuito») → «¿Incluir visitas exteriores?» (lugares con entrada paga que se ven y se recorren desde afuera, sin pagar)
 function wizFreeNote() {
   const el = $('#w_freenote'); if (!el) return;
-  el.innerHTML = WZ.free ? `Se mantienen tus imprescindibles y las entradas ya compradas. ${WZ.outside ? `${ic('landmark', 15)} Incluye visitas exteriores a lugares con entrada o sin precio confirmado.` : 'Solo actividades gratuitas: lugares sin entrada y de aire libre.'} <button type="button" class="link" onclick="App.askOutside()">Cambiar</button>` : '';
+  const sub = WZ.free ? notaGratis(...wzSubidaArgs()) : '';   // v58.61: la subida obligatoria va igual y se paga aparte
+  el.innerHTML = WZ.free ? `Se mantienen tus imprescindibles y las entradas ya compradas. ${sub ? `<span id="w_freesub">${esc(sub)}</span> ` : ''}${WZ.outside ? `${ic('landmark', 15)} Incluye visitas exteriores a lugares con entrada o sin precio confirmado.` : 'Solo actividades gratuitas: lugares sin entrada y de aire libre.'} <button type="button" class="link" onclick="App.askOutside()">Cambiar</button>` : '';
 }
 function askOutside() {
   openDialog({ icon: ic('landmark'), cls: 'center', title: '¿Incluir visitas exteriores?',
@@ -3069,7 +3070,24 @@ const wzPueblos = () => tripCities().filter(c => { const w = paseoDePueblo(c); r
 const wzPuebloNote = () => { const l = wzPueblos().map(cityName); return l.length ? `<p class="wzhint" id="wzpueblo">${ic('footprints', 14)} En ${esc(listTxt(l))}, el paseo por el pueblo va siempre, aunque «Paseos a pie» esté apagado. Después lo podés sacar como cualquier visita.</p>` : ''; };
 // v58.61 · Subidas: en las ciudades con subida obligatoria (Hallstatt, Zermatt, Grindelwald, Lauterbrunnen) el paso 3 avisa que va siempre.
 // Como el de pueblos: solo de las ciudades que se arman y si la persona no excluyó su lugar principal
-const wzSubidaNote = () => { const t = notaDelAsistente(tripCities().filter(c => Object.values(WZ.days || {}).some(d => d.on && d.city === c)), WZ.excl); return t ? `<p class="wzhint" id="wzsubida">${ic('cable-car', 14)} ${esc(t)}</p>` : ''; };
+// v58.61 · Subidas: los lugares de las subidas que ya se usan en días que no se arman (por una visita o por una entrada para ese día). El armado
+// no los propone para otro día: sería subir dos veces por la misma subida («juntos y en un solo viaje»).
+function subidasEnOtrosDias(chosen) {
+  const gs = new Set([...S.assign.filter(a => !chosen.has(a.day)).map(a => a.id), ...S.tickets.filter(t => !chosen.has(dIdx(t.date, t.placeId))).map(t => t.placeId)]
+    .map(id => grupoDe(rootOf(BY_ID[id] || { id }).id)).filter(Boolean));
+  return [...gs].flatMap(g => lugaresDe(g)).filter(id => BY_ID[id]);
+}
+// Lo que el asistente necesita para hablar de las subidas obligatorias: las ciudades que se arman, lo que no entra y las fechas de cada una
+const wzSubidaArgs = () => {
+  const on = Object.values(WZ.days || {}).filter(d => d.on), cs = tripCities().filter(c => on.some(d => d.city === c));
+  const fechas = Object.fromEntries(cs.map(c => [c, on.filter(d => d.city === c).map(d => iso(tripDate(d.k)))]));   // si la subida no funciona en ninguna de esas fechas, no «va siempre»
+  // …ni si la subida ya está en un día que queda como está (no se suma otra vez)
+  return [cs, new Set([...WZ.excl, ...subidasEnOtrosDias(new Set(on.map(d => d.k)))]), fechas];
+};
+const wzSubidaNote = () => {
+  const t = notaDelAsistente(...wzSubidaArgs());
+  return t ? `<p class="wzhint" id="wzsubida">${ic('cable-car', 14)} ${esc(t)}</p>` : '';
+};
 const wzWalkBox = () => (WZ.walks ? `<div class="wzline wzin"><span>Máximo por día</span>${wzStepper('paseo', WZ.walkN, 1, 10)}</div>` : '');
 function wzStep3() {
   const hasWalks = wzHasWalks(), exc = wzExcByCity();
@@ -3375,6 +3393,10 @@ async function buildWizard(chosen) {
   const excursions = wzExcByCity().flatMap(x => x[1]).filter(e => WZ.exc.has(e.id)).map(e => e.id);
   const pace = prof().pace || 'normal';   // v58.49: el ritmo se elige una sola vez, en el paso 1 (es el de las preferencias de la ciudad que se está mirando)
   const must = [...WZ.must].filter(id => BY_ID[id]);
+  // v58.61 · Subidas («juntos y en un solo viaje»): si un día que no se arma ya tiene un lugar de una subida (o hay una entrada para ese día),
+  // los demás lugares de esa subida no se proponen para los días que se arman: sería subir otra vez. Lo imprescindible y lo que tiene entrada
+  // entran igual. (En un día que se completa no hace falta: el armado ve lo que el día ya tiene y suma ahí lo de su subida.)
+  for (const id of subidasEnOtrosDias(chosen)) if (!exclude.includes(id) && !must.includes(id) && !S.tickets.some(t => t.placeId === id)) exclude.push(id);
   // v58.60 · Pueblos: el paseo de cada pueblo del viaje. Después del armado se cuida como un imprescindible: no lo saca el recorte del día que
   // se cambia de ciudad, ni el repaso final de horarios, ni el ajuste por caminata (lo pueden pasar de día si hace falta; no lo sacan ni lo
   // cambian solos). Después la persona lo puede sacar a mano, como cualquier visita.
@@ -3706,8 +3728,11 @@ function keptDayMoves(chosen) {
         const dt = new Date(J[k].date + 'T12:00:00');
         if ((it.closed || []).includes(dt.getDay()) || (it.months && !it.months.includes(dt.getMonth() + 1))) continue;
         if (!fitsOn(d, a.id, k)) continue;   // v58.5: y que ese día lo reciba sin que algo deje de entrar en su horario
+        if (separaSubida(a.id, k)) continue;   // v58.61: no se propone partir el grupo de una subida
         const kids = idsOf(k);
-        const near = Math.min(...kids.map(i => distKm(BY_ID[i], it)));   // tiene que estar de verdad al lado de lo de ese día
+        // tiene que estar de verdad al lado de lo de ese día (v58.61: «al lado» vale entre lugares del mismo nivel; dos puntos cercanos en el
+        // mapa pueden estar uno arriba y otro abajo de una subida)
+        const near = Math.min(...kids.filter(i => mismoNivel(BY_ID[i], it)).map(i => distKm(BY_ID[i], it)));
         if (near > 0.7) continue;
         const net = gain - (quickRouteKm([...kids, a.id], hotelOf(k)) - quickRouteKm(kids, hotelOf(k)));
         if (net >= 0.2) cands.push({ id: a.id, from: d, to: k, net, visit: it.visit });
@@ -3765,7 +3790,12 @@ function earlyCands(d, fuera = null) {
   order.forEach((it, rank) => {
     if (it.cat === 'excursion' || it.virtual || it.custom || inTrip.has(it.id) || (fuera && fuera.has(it.id))) return;
     if ((it.closed || []).includes(dt.getDay()) || (it.months && !it.months.includes(dt.getMonth() + 1))) return;
-    const near = here.length ? Math.min(...here.map(h => distKm(h, it))) : 0;
+    // v58.61 · Subidas: no se proponen cumbres, glaciares ni casos dudosos (el armado no los elige), ni un lugar de arriba si el día no tiene ya
+    // uno en su misma parada: una sugerencia no suma una subida ni parte la de otro día. «Cerca» se mide entre lugares del mismo nivel.
+    if (esFueraDelArmado(it.id) || sinSubidaEl(it, d)) return;
+    const pares = here.filter(h => mismoNivel(h, it));
+    if (arribaDe(it) && !pares.length) return;
+    const near = here.length ? Math.min(...(pares.length ? pares : here).map(h => distKm(h, it))) : 0;
     const arrive = P.sim.end + 10 + near * 13;                               // caminando ~13 min por km
     if (arrive + it.visit > Math.min(hm(it.close), 21 * 60)) return;        // ya cerró o termina muy tarde
     const extra = quickRouteKm([...ids, it.id], hotel) - base;
@@ -3869,8 +3899,8 @@ function openCheckout(id, i) {
   const defTime = tour ? '08:00' : sg.time && slots.includes(sg.time) ? sg.time : (slots.find(s => s >= '10:00') || slots[0]);
   CK = { id, o };
   const dayOpts = daysOfCity(it.city).map(d => {
-    const dt = tripDate(d), closed = isClosed(it, d);
-    return `<option value="${iso(dt)}" ${d === sg.dayIdx && !closed ? 'selected' : ''} ${closed ? 'disabled' : ''}>${dlab(d)} · ${fmtDay(dt)}${closed ? ' (cerrado)' : ''}</option>`;
+    const dt = tripDate(d), sinSub = sinSubidaEl(it, d), closed = isClosed(it, d) || sinSub;   // (v58.61: o su subida no funciona ese día)
+    return `<option value="${iso(dt)}" ${d === sg.dayIdx && !closed ? 'selected' : ''} ${closed ? 'disabled' : ''}>${dlab(d)} · ${fmtDay(dt)}${sinSub ? ' (no se puede subir)' : closed ? ' (cerrado)' : ''}</option>`;
   }).join('');
   openModal(`
     <div class="prov" style="color:${pv.color}">${pv.name}</div><h2>${esc(it.name)}</h2><div class="small" style="margin-bottom:14px">${o.opt} · ${o.feat}</div>
@@ -4159,8 +4189,12 @@ function liveRecalc(k) {
   const pend = stopsOf(k).filter(s => !markOf(k, s.root)).map(s => s.root);
   if (!pend.length) { setPlan(k, null); return { order: [], bad: [] }; }
   const n = nowInfo(), c = makeCtx(S, k, { startMin: n.min }), me = myPosFor(jCity(k)), last = lastOf(k) && BY_ID[lastOf(k)];
-  const from = me || (last ? (last.end ? last.end : last) : null);
-  if (from) c.startPos = { lat: from.lat, lng: from.lng };
+  const fin = last ? (last.end ? last.end : last) : null, from = me || fin;
+  // v58.61 · Subidas: de qué lugar se sale. Quien terminó una visita de arriba sigue arriba (no baja a la estación para volver a subir). Con
+  // GPS, solo si sigue a 300 m o menos de esa visita: una posición sola no dice en qué nivel está (no se usa la altura ni la cercanía a otros
+  // lugares). En las demás ciudades `de` no va y todo es como antes.
+  const deId = last ? (last.end ? finalDe(last) : last.id) : null, de = deId && arribaDe(deId) && (!me || distKm(me, fin) <= 0.3) ? deId : null;
+  if (from) c.startPos = { lat: from.lat, lng: from.lng, ...(de ? { de } : {}) };
   const order = planDay(pend, c), sim = simulate(order, c), eta = {}, roots = [];
   for (const s of sim.steps) {
     const root = rootOf(s.it).id, why = noEntra(s);
@@ -4884,6 +4918,7 @@ window.App = {
   offReset() { openDialog({ icon: ic('refresh-cw', 26), danger: true, title: '¿Restablecer lo guardado?', text: 'Se borra todo lo guardado para usar sin conexión y se vuelve a preparar la próxima vez que abras la app con internet. Tus viajes no se tocan.', yes: 'Restablecer', no: 'Cancelar', onYes: async () => { await resetOffline(); const ok = await clearRoutes(); toast(ok ? 'Listo. Se vuelve a preparar al abrir la app con conexión.' : 'Restablecí lo demás, pero no pude borrar los trazados guardados. Probá de nuevo.', 4200); drawOffline(); appCardLoad(); } }); },
   get _plans() { return PLANS; },
   get _wz() { return WZ_LAST; },   // para revisar los recorridos calculados (pruebas)
+  _early(d) { return earlyCands(d).map(c => c.it.id); },   // lo que se ofrecería sumar a un día que termina temprano (pruebas)
   // v58.53 · Caminatas 3: la ventana de los días que superan la preferencia de caminata
   excPick, excAll() { if (EXC) EXC.rows.filter(r => r.fix.ok).forEach(r => excPick(r.d, 'fix')); },
   // (pruebas) las filas de esa ventana para los días dados, como al terminar el armado: cuentan como «creadas en esta corrida» las entradas con `auto`
