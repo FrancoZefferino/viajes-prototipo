@@ -1,0 +1,298 @@
+// v58.61 · Subidas en funicular, teleférico y tren de montaña (definido con Franco el 29/12/2026)
+//   · Cada subida se carga con su estación de abajo, sus paradas, los minutos y qué lugares quedan arriba. A esos lugares se llega solo por la
+//     subida, juntos y en un solo viaje. No se usa solo la altura; los casos dudosos no entran hasta confirmarlos.
+//   · Obligatoria en Hallstatt, Zermatt, Grindelwald y Lauterbrunnen (se puede sacar a mano). En Innsbruck y Bergen es una visita más.
+//   · Cumbres y glaciares a los que no se va de paseo: el armado no los elige nunca; siguen en el mapa.
+//   · Precio, minutos y cierres: solo del sitio oficial, con fecha. Lo que no se confirmó se estima (y se dice) o queda «se paga aparte, confirmalo».
+// Primera parte: los datos y las funciones puras (exactas). Segunda: los tramos y el orden del día (simulate y orderDay no usan el reloj: se
+// comprueban exactos). Tercera: el armado, que trabaja contra el reloj: se comprueba la regla sobre lo que devuelve, nunca un itinerario exacto.
+import { t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';
+import { readFileSync } from 'node:fs';
+const D = await import('../../src/data/index.js');
+const { getCity } = await import('../../src/data/cities.js');
+const { distKm } = await import('../../src/lib/utils.js');
+const { SUBIDAS } = await import('../../src/data/subidas.js').catch(() => ({ SUBIDAS: {} }));
+const SB = await import('../../src/lib/subidas.js').catch(e => ({ falta: e.message }));
+const { DEFINICIONES } = await import('../../scripts/subidas/definiciones.mjs');
+const { autoPlan } = await import('../../src/lib/autoplan.js');
+const O = await import('../../src/lib/optimizer.js');
+const { orderDay, planDay, simulate, makeBlocks, pegadosOf, WALK_SPEED } = O;
+const { desgloseDia, totalDia } = await import('../../src/lib/caminata.js');
+const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const leer = f => readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+const CIUDADES = ['bergen', 'grindelwald', 'hallstatt', 'innsbruck', 'lauterbrunnen', 'zermatt'];
+
+// los lugares que se usan en las pruebas (ids del catálogo)
+const H = { mirador: 'wd-osmn7570123878', torre: 'wd-Q2174349', yacimiento: 'wd-Q14544359', tumba: 'wd-osmw356237258', mina: 'wd-osmn4766732678', museo: 'wd-Q16334458',
+  iglesia: 'wd-Q14546973', evangelica: 'wd-Q19796924', fingers: 'wd-Q245432', paseo: 'w-hallstatt-orilla-del-lago', cueva: 'wd-Q1620179', bocamina: 'wd-osmn1792514373' };
+const Z = { gornergrat: 'wd-Q666796', golden: 'wd-osmn13479390068', zooom: 'wd-osmw296194816', riffelsee: 'wd-Q672967', sunnegga: 'wd-Q1771753', stellisee: 'wd-Q1626806',
+  grindjisee: 'wd-osmw234985032', rothorn: 'wd-osmn11537289295', schwarzsee: 'wd-Q668432', museo: 'wd-Q15251785', capilla: 'wd-osmw239782741', glaciar: 'wd-osmw32462470' };
+const G = { first: 'wd-Q154898', lago: 'wd-osmr2192945', paseo: 'w-grindelwald-first-bachalpsee', museo: 'wd-osmw262676505', eiger: 'wd-Q4425', wetterhorn: 'wd-osmn344627857' };
+const L = { murren: 'wd-Q675392', birg: 'wd-Q11151331', wengen: 'wd-Q589968', stechelberg: 'wd-Q679832', cascada: 'wd-osmn948595022' };
+const B = { floyen: 'wd-Q1420616', ulriken: 'wd-Q386192', rundemanen: 'wd-Q1771244' };
+const I = { nordkette: 'wd-Q1635786', zoo: 'wd-Q1319073' };
+
+// ---------------------------------------------------------------- 1. los datos
+{
+  t(!SB.falta, 'existe src/lib/subidas.js', SB.falta);
+  t(igual(Object.keys(SUBIDAS).sort(), CIUDADES), 'las seis ciudades de la primera tanda tienen sus subidas cargadas', Object.keys(SUBIDAS).sort());
+  const mal = [], lejos = [], sinFuente = [];
+  for (const c of CIUDADES) {
+    const ids = new Set(D.cityItems(c).map(it => it.id)), ctr = getCity(c).center, centro = { lat: ctr[1], lng: ctr[0] }, def = DEFINICIONES[c];
+    for (const s of (SUBIDAS[c] || {}).s || []) {
+      const d = def.subidas.find(x => x.id === s.id);
+      if (!d) { mal.push([s.id, 'no está en las definiciones']); continue; }
+      if (!Object.keys(s.l).length || !ids.has(s.pr) || !s.l[s.pr]) mal.push([s.id, 'principal']);
+      for (const id of Object.keys(s.l)) if (!ids.has(id)) mal.push([s.id, 'no está en el catálogo', id]);
+      for (const p of [{ ll: s.ab }, ...s.p]) if (!(distKm({ lat: p.ll[0], lng: p.ll[1] }, centro) < 12)) lejos.push([s.id, p.n || 'abajo']);
+      // los minutos confirmados son los de las definiciones; los que el sitio no da van marcados como estimados
+      s.p.forEach((p, k) => { const dp = d.paradas[k]; if (dp.min != null ? p.min !== dp.min || p.e : !p.e || !(p.min >= 2)) mal.push([s.id, 'minutos', p.n, p.min]); if (dp.min != null && !dp.fuenteMin) sinFuente.push([s.id, p.n]); });
+      for (let k = 1; k < s.p.length; k++) if (!(s.p[k].min > s.p[k - 1].min)) mal.push([s.id, 'las paradas no suben']);
+      if (!!s.precio !== !!d.precio || (s.precio && s.precio.t !== d.precio.texto)) mal.push([s.id, 'precio']);
+      if (d.precio && !/^https:\/\//.test(d.precio.fuente)) sinFuente.push([s.id, 'precio']);
+      if (s.cierres.length !== (d.cierres || []).length || s.cierres.some(x => !(x[0] <= x[1]) || !x[2])) mal.push([s.id, 'cierres']);
+      if (!s.sitio || !/^\d{4}-\d{2}-\d{2}$/.test(s.leido)) sinFuente.push([s.id, 'sitio o fecha']);
+      if (!!s.ob !== !!d.obligatoria) mal.push([s.id, 'obligatoria']);
+    }
+    for (const id of (SUBIDAS[c] || {}).f || []) if (!ids.has(id)) mal.push([c, 'fuera: no está en el catálogo', id]);
+    // ningún lugar está a la vez arriba y fuera del armado
+    const arriba = new Set(((SUBIDAS[c] || {}).s || []).flatMap(s => Object.keys(s.l)));
+    for (const id of (SUBIDAS[c] || {}).f || []) if (arriba.has(id)) mal.push([c, 'arriba y fuera', id]);
+    // todo lo decidido a mano lleva su motivo
+    for (const x of [...def.subidas.flatMap(s => s.lugares), ...(def.fuera || []), ...(def.abajo || [])]) if (!x.motivo || x.motivo.length < 15) mal.push([c, 'sin motivo', x.id]);
+  }
+  t(!mal.length, 'cada subida coincide con sus definiciones: lugares del catálogo, principal, minutos, precio, cierres y si es obligatoria', mal.slice(0, 6));
+  t(!lejos.length, 'las estaciones (de OpenStreetMap) quedan en la zona de su ciudad', lejos);
+  t(!sinFuente.length, 'los minutos confirmados, los precios y los cierres llevan su fuente oficial y la fecha en que se leyó', sinFuente);
+  const texto = leer('scripts/subidas/definiciones.mjs');
+  t(!/\b(lat|lng)\s*:/.test(texto) && !/\[\s*-?\d{1,3}\.\d{3,}\s*,\s*-?\d{1,3}\.\d{3,}\s*\]/.test(texto), 'las definiciones no traen ninguna coordenada escrita a mano');
+  t(igual(CIUDADES.filter(c => SUBIDAS[c].s.some(s => s.ob)), ['grindelwald', 'hallstatt', 'lauterbrunnen', 'zermatt']), 'obligatoria en Hallstatt, Zermatt, Grindelwald y Lauterbrunnen; en Bergen e Innsbruck es una visita más');
+  t(CIUDADES.every(c => SUBIDAS[c].s.filter(s => s.ob).length <= 1), 'una sola subida obligatoria por ciudad (la principal)');
+}
+
+// ---------------------------------------------------------------- 2. las funciones puras
+if (!SB.falta) {
+  const { haySubidas, subidasDe, arribaDe, grupoDe, mismoNivel, tramoSubida, cierreDe, subidaCerrada, cerradasEl, obligatoriasDe, fueraDelArmado, esFueraDelArmado, infoSubida, precioDe, extraDe, kmDesdeParada, ESPERA_MIN, PIE_KMH } = SB;
+  const it = id => D.BY_ID[id], hotel = { lat: 47.5622, lng: 13.6493 };
+  t(PIE_KMH === WALK_SPEED, 'arriba se camina a la misma velocidad que usa el armado');
+  t(ESPERA_MIN === 10, 'la espera en la estación es de 10 minutos (estimado)');
+  t(haySubidas('hallstatt') && !haySubidas('paris') && !haySubidas(null) && !haySubidas('constructor'), 'haySubidas: solo las ciudades cargadas');
+  t(subidasDe('paris').length === 0 && igual(fueraDelArmado('paris'), []) && igual(obligatoriasDe('paris'), []), 'en una ciudad sin subidas las consultas devuelven listas vacías');
+  t(igual(obligatoriasDe('hallstatt'), [H.mirador]) && igual(obligatoriasDe('zermatt'), [Z.gornergrat]) && igual(obligatoriasDe('grindelwald'), [G.first]) && igual(obligatoriasDe('lauterbrunnen'), [L.murren]),
+    'lo obligatorio: el Welterbe-Blick, el Gornergrat, First y Mürren');
+  t(igual(obligatoriasDe('bergen'), []) && igual(obligatoriasDe('innsbruck'), []), 'en Bergen e Innsbruck no hay nada obligatorio');
+  t(fueraDelArmado('grindelwald').includes(G.eiger) && fueraDelArmado('grindelwald').includes(G.wetterhorn) && esFueraDelArmado(Z.glaciar) && !esFueraDelArmado(G.first), 'el Eiger, el Wetterhorn y los glaciares quedan fuera del armado');
+  t(esFueraDelArmado(H.bocamina) && !arribaDe(H.bocamina), 'un caso dudoso (la bocamina de Hallstatt) no entra hasta confirmarlo');
+  t(grupoDe(H.torre) === 'hallstatt-salzbergbahn' && grupoDe(H.mirador) === grupoDe(H.torre) && grupoDe(H.museo) === null && grupoDe(H.fingers) === 'hallstatt-krippenstein', 'grupoDe: la subida de cada lugar');
+  t(mismoNivel(it(H.torre), it(H.mirador)) && mismoNivel(it(H.museo), it(H.iglesia)) && !mismoNivel(it(H.museo), it(H.torre)) && !mismoNivel(it(Z.riffelsee), it(Z.gornergrat)), 'mismoNivel: abajo con abajo, o arriba en la misma parada');
+  // tramos
+  t(tramoSubida(it(H.museo), it(H.iglesia)) === null && tramoSubida(hotel, it(H.museo)) === null, 'entre dos lugares de abajo no hay subida');
+  t(igual(tramoSubida(it(H.torre), it(H.mirador)), { arriba: true }), 'entre dos lugares de arriba en la misma parada: solo se camina');
+  const sube = tramoSubida(hotel, it(H.torre)), baja = tramoSubida(it(H.torre), hotel);
+  t(sube && sube.id === 'hallstatt-salzbergbahn' && sube.sube === 'hallstatt-salzbergbahn' && sube.viajeMin === 3 && sube.esperaMin === 10 && sube.como === 'funicular Salzbergbahn' && !sube.est, 'subir a la Rudolfsturm: funicular Salzbergbahn, 3 minutos de viaje y 10 de espera', sube);
+  t(sube && sube.acc && sube.acc[0] === hotel && Math.abs(sube.acc[1].lat - 47.556381) < 1e-6, 'antes se va hasta la estación de abajo');
+  t(baja && baja.sube === null && baja.acc && baja.acc[1] === hotel && Math.abs(baja.acc[0].lat - 47.556381) < 1e-6 && baja.viajeMin === 3, 'bajar: el mismo viaje y, después, de la estación de abajo a donde se va (no cuenta como otra subida)', baja);
+  t(sube && sube.arribaKm > 0 && sube.arribaKm < 0.3 && sube.pieFijoMin === 0 && Math.abs(sube.pieLibreKm - sube.arribaKm) < 1e-9, 'arriba se camina de la parada al lugar (estimado por la distancia)', sube && sube.arribaKm);
+  const f5 = tramoSubida(hotel, it(H.fingers));
+  t(f5 && f5.pieFijoMin === 40 && f5.pieLibreKm === 0 && Math.abs(f5.arribaKm - 3) < 1e-9 && f5.est === true, 'al mirador 5 Fingers: 40 minutos a pie desde la estación (dato oficial) y el viaje, estimado', f5);
+  const entre = tramoSubida(it(Z.riffelsee), it(Z.gornergrat));
+  t(entre && entre.sube === null && entre.acc === null && entre.viajeMin === 33 - SUBIDAS.zermatt.s[0].p[0].min && entre.esperaMin === 10, 'de una parada a otra de la misma subida (Rotenboden → Gornergrat): no se baja ni cuenta como otro viaje', entre);
+  t(entre && entre.como === 'tren de cremallera Gornergrat Bahn' && tramoSubida(it(Z.sunnegga), it(Z.stellisee)).como === 'telecabina Sunnegga–Blauherd' && tramoSubida(it(Z.rothorn), it(Z.sunnegga)).como === 'telecabina Sunnegga–Blauherd y teleférico Blauherd–Rothorn'
+    && tramoSubida(it(L.murren), it(L.birg)).como === 'teleférico Mürren–Birg' && tramoSubida({ lat: 46.6, lng: 7.9 }, it(L.birg)).como === 'teleférico y tren a Mürren, y teleférico a Birg',
+    'de una parada a otra se nombra solo ese trecho (de Mürren a Birg: «teleférico Mürren–Birg»); desde abajo, el viaje entero', [entre && entre.como, tramoSubida(it(L.murren), it(L.birg)).como]);
+  const dos = tramoSubida(it(Z.gornergrat), it(Z.sunnegga));
+  t(dos && dos.sube === 'zermatt-sunnegga-rothorn' && dos.viajeMin === 33 + 5 && dos.esperaMin === 20 && dos.acc && Math.abs(dos.acc[0].lat - 46.023799) < 1e-6 && Math.abs(dos.acc[1].lat - 46.022506) < 1e-6,
+    'de una subida a otra: se baja, se va de una estación de abajo a la otra y se sube', dos);
+  // un paseo de arriba: vale por su paseo, también sus tramos, el sentido inverso y el punto donde termina
+  const W = it(G.paseo);
+  t(!!arribaDe(W) && !!arribaDe({ id: G.paseo + '~inv', parent: G.paseo }) && !!arribaDe({ lat: W.end.lat, lng: W.end.lng, de: G.paseo }) && !arribaDe({ lat: W.end.lat, lng: W.end.lng }), 'un paseo de arriba: cuentan sus tramos, su sentido inverso y el punto donde termina');
+  const vuelta = tramoSubida({ lat: W.end.lat, lng: W.end.lng, de: G.paseo }, { lat: 46.6244, lng: 8.0333 });
+  t(vuelta && vuelta.arribaKm > 2.5 && vuelta.arribaKm < 4.5, 'desde el final del paseo al Bachalpsee hay que volver caminando a First para bajar', vuelta && vuelta.arribaKm);
+  // cierres por fecha
+  t(subidaCerrada(H.torre, '2027-01-15') && /7 al 29 de enero/.test(cierreDe(H.torre, '2027-01-15')) && !subidaCerrada(H.torre, '2027-02-01') && !subidaCerrada(H.torre, '2027-01-06') && subidaCerrada(H.torre, '2027-01-07') && subidaCerrada(H.torre, '2027-01-29') && !subidaCerrada(H.torre, '2027-01-30'),
+    'Salzbergbahn: cerrado del 7 al 29 de enero de 2027, con las dos puntas');
+  t(!subidaCerrada(H.museo, '2027-01-15') && !subidaCerrada(H.torre, null) && !subidaCerrada(H.torre, '') && !subidaCerrada('wd-no-existe', '2027-01-15'), 'un lugar de abajo nunca está cerrado por una subida; sin fecha, tampoco');
+  t(subidaCerrada(Z.stellisee, '2027-10-10') && subidaCerrada(Z.rothorn, '2027-10-10') && !subidaCerrada(Z.sunnegga, '2027-10-10'), 'un cierre de una parada alcanza a las de más arriba y no a las de más abajo (Blauherd y Rothorn, octubre de 2027)');
+  t(subidaCerrada(Z.sunnegga, '2027-05-01') && subidaCerrada(Z.rothorn, '2027-05-01') && !subidaCerrada(Z.gornergrat, '2027-05-01'), 'el cierre del funicular de Sunnegga cierra todas sus paradas y no las otras subidas');
+  t(subidaCerrada(B.ulriken, '2027-11-08') && /lunes/.test(cierreDe(B.ulriken, '2027-11-08')) && !subidaCerrada(B.ulriken, '2027-11-09') && !subidaCerrada(B.ulriken, '2027-06-07'), 'Ulriksbanen: cierra los lunes de octubre a marzo (el 8/11/2027 es lunes) y no los de junio');
+  t(cerradasEl('hallstatt', '2027-01-15') === 'hallstatt-salzbergbahn:0' && cerradasEl('hallstatt', '2027-03-03') === '' && cerradasEl('paris', '2027-01-15') === '', 'cerradasEl: las paradas sin servicio ese día');
+  // lo que se muestra
+  const inf = infoSubida(H.mirador);
+  t(inf && inf.nombre === 'Salzbergbahn' && inf.sitio === 'salzwelten.at' && inf.leido === '2026-12-29' && /€ 29/.test(inf.precio) && !inf.estimado && inf.obligatoria, 'infoSubida: nombre, sitio oficial, fecha de lectura y precio', inf);
+  t(precioDe('zermatt-sunnegga-rothorn', 0).includes('CHF 26') && precioDe('zermatt-sunnegga-rothorn', 2).includes('CHF 70') && precioDe('zermatt-gornergrat', 1).includes('CHF 102') && precioDe('zermatt-gornergrat', 0).includes('CHF 96'), 'el precio es el de la parada a la que se llega');
+  t(precioDe('lauterbrunnen-murren', 1) === null && infoSubida(L.birg).precio === null && infoSubida(L.birg).estimado === true, 'sin precio confirmado (Birg) queda sin dato: la pantalla dice «se paga aparte, confirmalo»');
+  t(infoSubida(H.museo) === null && extraDe(it(H.museo)) === 0 && kmDesdeParada(it(H.museo)) === 0, 'un lugar de abajo no tiene subida');
+  t(extraDe(it(Z.gornergrat)) >= 2 * (10 + 33) && extraDe(it(Z.gornergrat)) <= 2 * (10 + 33) + 12, 'extraDe: ir y volver suma dos esperas, dos viajes y lo que se camina arriba', extraDe(it(Z.gornergrat)));
+  t(kmDesdeParada(it(G.lago)) > 2.5 && kmDesdeParada(it(G.first)) < 0.3, 'kmDesdeParada: el Bachalpsee queda a unos 3 km a pie de First');
+}
+
+// ---------------------------------------------------------------- 3. los tramos de un día (simulate no usa el reloj)
+const ctxDe = (city, iso, extra = {}) => { const dt = new Date(iso + 'T12:00:00'), c = getCity(city).center; return { fixed: {}, outside: {}, after: {}, pause: {}, tour: {}, limitMax: null, dayFrom: null, wd: dt.getDay(), month: dt.getMonth() + 1, fecha: iso, hotel: { lat: c[1], lng: c[0] }, city, profile: {}, prefs: {}, startMin: 0, endMax: null, trf: {}, cut: null, ...extra }; };
+const subidasDe = sim => [...sim.steps.map(s => s.leg), sim.back].filter(l => l && l.sub && l.sub.sube).map(l => l.sub.sube);
+{
+  D.setCityData('hallstatt');
+  const ctx = ctxDe('hallstatt', '2027-03-03'), s = simulate([H.museo, H.torre, H.mirador], ctx);
+  const [l0, l1, l2] = s.steps.map(x => x.leg), back = s.back;
+  t(l0 && !l0.sub && !l0.arriba, 'Hallstatt: del alojamiento al museo es un tramo como cualquiera');
+  t(l1 && l1.sub && l1.sub.id === 'hallstatt-salzbergbahn' && l1.mode === 'train' && l1.label === 'funicular Salzbergbahn', 'del museo a la Rudolfsturm se va en el funicular Salzbergbahn (antes: 10 minutos a pie «en llano»)', l1 && { mode: l1.mode, label: l1.label, min: l1.min });
+  t(l1 && l1.acc && ['walk', 'transit', 'taxi'].includes(l1.acc.mode) && l1.acc.min > 0 && l1.min === l1.acc.min + 10 + 3 + l1.arribaMin && l1.arribaMin >= 1, 'el tramo suma: hasta la estación de abajo, 10 de espera, 3 de viaje y lo que se camina arriba', l1 && { min: l1.min, acc: l1.acc && l1.acc.min, arriba: l1.arribaMin });
+  t(l2 && l2.arriba === true && l2.mode === 'walk' && !l2.sub, 'de la torre al mirador, arriba, se camina');
+  t(back && back.sub && back.sub.sube === null && back.mode === 'train' && back.min >= 13, 'la vuelta al alojamiento baja por el funicular');
+  t(igual(subidasDe(s), ['hallstatt-salzbergbahn']) && s.viajesDeMas === 0, 'el día sube una sola vez');
+  // lo que se camina dentro de un tramo de subida cuenta en el «A pie» del día
+  const dg = desgloseDia(s), aPie = [...s.steps.map(x => x.leg), s.back].filter(l => l && l.mode === 'walk').reduce((x, l) => x + l.km, 0);
+  const enSubidas = [l1, back].reduce((x, l) => x + l.pieKm, 0);
+  t(enSubidas > 0 && Math.abs(dg.traslados - (aPie + enSubidas)) < 1e-9 && Math.abs(s.walkKm - (aPie + enSubidas)) < 1e-9, 'lo que se camina hasta la estación y arriba se suma al «A pie» del día', { traslados: dg.traslados, aPie, enSubidas });
+  // arriba no hay transporte: ni el máximo del día ni una elección guardada lo cambian
+  const flojo = { fitness: 1, priority: 'comodidad' }, s2 = simulate([H.torre, H.yacimiento, H.mirador], { ...ctx, profile: flojo, prefs: Object.fromEntries(simulate([H.torre, H.yacimiento, H.mirador], ctx).steps.filter(x => x.leg && x.leg.arriba).map(x => [x.leg.key, 'transit'])) });
+  t(s2.steps.slice(1).every(x => x.leg && x.leg.arriba && x.leg.mode === 'walk' && !x.leg.forced && !x.leg.capped), 'arriba se camina siempre: no hay transporte, taxi ni auto (ni por el máximo del día ni por una elección guardada)', s2.steps.map(x => x.leg && x.leg.mode));
+  // dos subidas en el día se castigan: subir, bajar a ver algo y volver a subir no es «un solo viaje»
+  const junto = simulate([H.museo, H.torre, H.mirador, H.iglesia], ctx), partido = simulate([H.torre, H.museo, H.mirador, H.iglesia], ctx);
+  t(partido.viajesDeMas === 1 && junto.viajesDeMas === 0 && partido.cost > junto.cost + 200, 'subir dos veces el mismo día se castiga fuerte', { junto: junto.cost, partido: partido.cost });
+  // sin alojamiento el día empieza en su primer lugar: si ese lugar está arriba, esa subida ya cuenta (bajar y volver a subir es un viaje de más)
+  {
+    const sinH = { ...ctx, hotel: null }, x = simulate([H.torre, H.museo, H.mirador], sinH), y = simulate([H.torre, H.mirador, H.museo], sinH);
+    t(x.viajesDeMas === 1 && y.viajesDeMas === 0 && x.cost > y.cost + 200, 'sin alojamiento, un día que empieza arriba, baja y vuelve a subir cuenta un viaje de más', [x.viajesDeMas, y.viajesDeMas]);
+    const dia = [H.mina, H.yacimiento, H.torre, H.mirador, H.museo, H.iglesia, H.evangelica], od = orderDay(dia, sinH), ar = od.map(id => !!SB.arribaDe(id));
+    t(ar.slice(ar.indexOf(true), ar.lastIndexOf(true) + 1).every(Boolean) && simulate(od, sinH).viajesDeMas === 0, 'y orderDay, sin alojamiento, también deja lo de arriba seguido', od.map(id => D.BY_ID[id].name));
+  }
+  // el orden del día: lo de arriba queda seguido, en un solo viaje
+  const o = orderDay([H.torre, H.museo, H.mirador, H.iglesia, H.yacimiento, H.evangelica], ctx), so = simulate(o, ctx);
+  const arr = o.map(id => !!SB.arribaDe(id)), primero = arr.indexOf(true), ultimo = arr.lastIndexOf(true);
+  t(arr.slice(primero, ultimo + 1).every(Boolean) && so.viajesDeMas === 0 && subidasDe(so).length === 1, 'orderDay: los lugares de arriba van seguidos y se sube una sola vez', o);
+  // con el paseo del pueblo: el paseo va primero y lo de arriba no se mezcla en el paseo
+  const dia = [H.paseo, H.torre, H.mirador, H.iglesia, H.museo], bl = makeBlocks(dia, ctx), delPaseo = bl.find(b => b.some(id => (D.BY_ID[id].parent || id) === H.paseo));
+  t(delPaseo && ![...delPaseo, ...(delPaseo.alt || [])].some(id => SB.arribaDe(id)), 'la torre y el mirador (arriba) no se visitan «en el camino» del paseo del lago, que va por abajo', delPaseo);
+  const op = orderDay(dia, ctx), sp = simulate(op, ctx);
+  t((D.BY_ID[op[0]].parent || op[0]) === H.paseo || !SB.arribaDe(op[0]), 'en Hallstatt la subida va después del pueblo: el día no arranca por arriba', op);
+  t(sp.viajesDeMas === 0, 'y con el paseo también se sube una sola vez', op);
+  // pegados: un lugar de abajo y uno de arriba a pocos metros en el mapa no son «pegados»
+  const pg = pegadosOf([H.mina, H.torre, H.mirador, H.museo]);
+  t(pg.pairs.every(([a, b]) => SB.mismoNivel(D.BY_ID[a], D.BY_ID[b])), 'pegados: solo entre lugares del mismo nivel', pg.pairs);
+  // cierre por fecha: el funicular no funciona → el lugar de arriba queda marcado como cerrado ese día
+  const cerrado = simulate([H.museo, H.torre], ctxDe('hallstatt', '2027-01-15')), abierto = simulate([H.museo, H.torre], ctxDe('hallstatt', '2027-02-10'));
+  t(cerrado.steps[1].closedDay === true && /enero/.test(cerrado.steps[1].sinSubida || '') && !cerrado.steps[0].closedDay && !cerrado.steps[0].sinSubida, 'con el funicular cerrado (15/1/2027) la torre figura cerrada ese día, con el motivo', cerrado.steps[1].sinSubida);
+  t(!abierto.steps[1].closedDay && !abierto.steps[1].sinSubida && cerrado.cost > abierto.cost + 400, 'y el 10/2/2027, no');
+  t(planDay([H.museo, H.torre], ctxDe('hallstatt', '2027-01-15')).length === 2, 'planDay arma igual un día con la subida cerrada (lo avisa quien lo muestra)');
+}
+{
+  // Zermatt: dos subidas el mismo día; de Rotenboden al Gornergrat se sigue en el tren
+  D.setCityData('zermatt');
+  const ctx = ctxDe('zermatt', '2027-03-03'), o = orderDay([Z.museo, Z.gornergrat, Z.riffelsee, Z.golden, Z.sunnegga, Z.capilla], ctx), s = simulate(o, ctx);
+  const sb = subidasDe(s).slice().sort();
+  t(igual(sb, ['zermatt-gornergrat', 'zermatt-sunnegga-rothorn']) && s.viajesDeMas === 0, 'Zermatt: con lugares de dos subidas se sube una vez por cada una', { o, sb });
+  const iR = o.indexOf(Z.riffelsee), iG = o.indexOf(Z.gornergrat), iO = o.indexOf(Z.golden), mn = Math.min(iR, iG, iO), mx = Math.max(iR, iG, iO);
+  t(mx - mn === 2, 'los tres lugares del tren del Gornergrat van seguidos', o);
+  const leg = simulate([Z.riffelsee, Z.gornergrat], ctx).steps[1].leg;
+  t(leg.sub && leg.sub.sube === null && leg.mode === 'train' && leg.acc === null && leg.min >= 10 + 7, 'del Riffelsee al Gornergrat: otra vez el tren, sin bajar', leg && leg.min);
+  t(simulate([Z.gornergrat, Z.golden], ctx).steps[1].leg.arriba === true, 'del Gornergrat al Golden Spot se camina');
+  // un día con hora fija abajo en el medio no deja de armarse
+  const fijo = orderDay([Z.gornergrat, Z.golden, Z.museo], { ...ctx, fixed: { [Z.museo]: 14 * 60 } });
+  t(fijo.length === 3, 'un día con una hora fija abajo se arma igual');
+}
+{
+  // Grindelwald: el paseo de arriba y su lago
+  D.setCityData('grindelwald');
+  const ctx = ctxDe('grindelwald', '2027-06-09'), o = orderDay([G.first, G.paseo, G.lago, G.museo], ctx), s = simulate(o, ctx);
+  t(subidasDe(s).length === 1 && s.viajesDeMas === 0, 'Grindelwald: First, el paseo al Bachalpsee y el lago se hacen en una sola subida', o);
+  const bl = makeBlocks([G.first, G.paseo, G.lago, G.museo], ctx), delPaseo = bl.find(b => b.some(id => (D.BY_ID[id].parent || id) === G.paseo));
+  t(delPaseo && delPaseo.includes(G.lago) && !delPaseo.includes(G.museo), 'el Bachalpsee (arriba, al final del paseo) sí se visita en el camino del paseo', delPaseo);
+  const solo = simulate([G.paseo], ctx);
+  t(solo.steps[0].leg.sub && solo.back.sub && solo.back.sub.arribaKm > 2.5, 'el paseo empieza arriba (se sube en la telecabina) y al terminar hay que volver a First para bajar', solo.back && solo.back.sub && solo.back.sub.arribaKm);
+}
+{
+  // una ciudad sin subidas: nada de esto aparece
+  D.setCityData('salzburgo');
+  const ids = D.cityItems('salzburgo').filter(i => i.cat !== 'paseo' && i.cat !== 'excursion').slice(0, 6).map(i => i.id), ctx = ctxDe('salzburgo', '2027-03-03'), s = simulate(orderDay(ids, ctx), ctx);
+  t([...s.steps.map(x => x.leg), s.back].every(l => !l || (!l.sub && !l.arriba)) && s.viajesDeMas === 0 && s.steps.every(x => !x.sinSubida), 'en una ciudad sin subidas ningún tramo ni ninguna visita lleva marcas de subida');
+}
+
+// ---------------------------------------------------------------- 4. el armado (contra el reloj: se comprueba la regla, no el itinerario)
+const fecha = (i, base = Date.UTC(2027, 2, 1)) => new Date(base + i * 864e5).toISOString().slice(0, 10);   // el 1/3/2027 es lunes
+const PER = { monumento: 3, museo: 2, parque: 2, tienda: 0, excursion: 0, paseo: 0 };
+const arma = (city, days, { perDay, desde = 2, base, maxMs = 900, ...resto } = {}) => {
+  D.setCityData(city);
+  const c = getCity(city), dates = [...Array(days).keys()].map(i => fecha(desde + i, base));
+  const r = autoPlan({ slots: [], start: dates[0], dates, days, perDay: { ...PER, ...(perDay || {}) }, pace: 'normal', hotel: { lat: c.center[1], lng: c.center[0] }, maxMs, slack: true,
+    center: { lat: c.center[1], lng: c.center[0] }, must: SB.falta ? [] : SB.obligatoriasDe(city), ...resto });
+  return { r, dates, dias: dates.map((_, d) => r.assign.filter(a => a.day === d).map(a => a.id)), ids: r.assign.map(a => a.id) };
+};
+if (!SB.falta) {
+  const partidos = [], sinPrincipal = [], conFuera = [], dosViajes = [];
+  for (const [city, days] of [['hallstatt', 1], ['hallstatt', 2], ['zermatt', 2], ['zermatt', 3], ['grindelwald', 2], ['lauterbrunnen', 2], ['bergen', 3], ['innsbruck', 3]]) {
+    const p = arma(city, days);
+    for (const id of SB.obligatoriasDe(city)) if (!p.ids.includes(id)) sinPrincipal.push([city, days, id]);
+    const diaDe = {};
+    for (const a of p.r.assign) { const g = SB.grupoDe(a.id); if (!g) continue; if (diaDe[g] != null && diaDe[g] !== a.day) partidos.push([city, days, g]); diaDe[g] = a.day; }
+    for (const id of p.ids) if (SB.esFueraDelArmado(id)) conFuera.push([city, days, D.BY_ID[id].name]);
+    p.dias.forEach((ids, d) => { if (!ids.length) return; const ctx = ctxDe(city, p.dates[d]), s = simulate(planDay(ids, ctx), ctx); if (s.viajesDeMas) dosViajes.push([city, days, d]); });
+  }
+  t(!sinPrincipal.length, 'el lugar principal de la subida obligatoria entra siempre (Hallstatt, Zermatt, Grindelwald, Lauterbrunnen)', sinPrincipal);
+  t(!partidos.length, 'los lugares de una misma subida quedan el mismo día', partidos);
+  t(!conFuera.length, 'el armado no elige cumbres, glaciares ni casos dudosos', conFuera);
+  t(!dosViajes.length, 'ningún día armado sube dos veces por la misma subida', dosViajes);
+  // un imprescindible marcado por la persona sí entra aunque esté «fuera del armado»
+  const conEiger = arma('grindelwald', 2, { must: [G.first, G.eiger] });
+  t(conEiger.ids.includes(G.eiger), 'el Eiger entra si la persona lo marca como imprescindible');
+  // lo que queda lejos de su parada (más que el máximo a pie por tramo) no se elige solo
+  const gw = arma('grindelwald', 2, { profile: { fitness: 2 } });
+  t(!gw.ids.includes(G.lago), 'el Bachalpsee (3 km a pie desde First) no se elige solo: queda en el mapa para sumarlo a mano', gw.ids);
+  // cierres por fecha: en mayo de 2027 el funicular de Sunnegga está cerrado → nada de esa subida; el Gornergrat sí
+  const mayo = arma('zermatt', 2, { base: Date.UTC(2027, 4, 10), desde: 0 });
+  t(!mayo.ids.some(id => SB.grupoDe(id) === 'zermatt-sunnegga-rothorn') && mayo.ids.includes(Z.gornergrat), 'con el funicular de Sunnegga cerrado (mayo de 2027) el armado no pone nada de esa subida', mayo.ids.filter(id => SB.grupoDe(id)));
+  // la subida obligatoria cerrada todas las fechas: no entra y se avisa (como cualquier imprescindible cerrado)
+  const nov = arma('zermatt', 2, { base: Date.UTC(2027, 10, 8), desde: 0 });
+  t(!nov.ids.includes(Z.gornergrat) && nov.r.notes.some(n => /Gornergrat/.test(n)), 'si el tren del Gornergrat no funciona en las fechas del viaje, no entra y se avisa', nov.r.notes);
+  // el máximo por día y «el mismo día»: con 1 parque por día (sin margen), del Gornergrat no pueden entrar dos parques. El cupo del viaje no
+  // se pierde en el segundo (que no tiene dónde ir): lo toma el parque de otra subida. Así lo mide tests/unit/catalogo.test.mjs (3 días, mínimo 6).
+  {
+    D.setCityData('zermatt');
+    const c = getCity('zermatt'), dates = [0, 1, 2].map(i => fecha(i)), cz = { lat: c.center[1], lng: c.center[0] };
+    const r = autoPlan({ slots: [], start: dates[0], dates, days: 3, perDay: { monumento: 3, museo: 2, parque: 1, tienda: 0, excursion: 0 }, pace: 'normal', hotel: null, maxMs: 800, center: cz });
+    const parques = r.assign.filter(a => D.BY_ID[a.id].cat === 'parque'), grupos = new Set(parques.map(a => SB.grupoDe(a.id)));
+    t(parques.length === 3 && grupos.size === 3 && r.assign.length >= 6, 'Zermatt, 3 días y 1 parque por día: entran 3 parques, uno por subida (no se pierde un cupo en un lugar que no tiene dónde ir)', r.assign.map(a => [a.day, D.BY_ID[a.id].name]));
+    const porDia = [0, 1, 2].map(d => parques.filter(a => a.day === d).length);
+    t(porDia.every(n => n <= 1), 'y ningún día pasa su máximo de parques', porDia);
+  }
+  // una ciudad sin subidas: el armado sigue devolviendo lo de siempre (misma forma, sin marcas)
+  const sz = arma('salzburgo', 2);
+  t(sz.ids.length >= 6 && sz.ids.every(id => !SB.grupoDe(id)), 'en una ciudad sin subidas el armado no cambia de forma');
+}
+
+// ---------------------------------------------------------------- 5. lo que se muestra (textos: exactos)
+{
+  const V = await import('../../src/lib/subidasvista.js').catch(e => ({ falta: e.message }));
+  t(!V.falta, 'existe src/lib/subidasvista.js', V.falta);
+  if (!V.falta && !SB.falta) {
+    D.setCityData('hallstatt');
+    const ctx = ctxDe('hallstatt', '2027-03-03'), s = simulate([H.museo, H.torre, H.mirador], ctx), sube = s.steps[1].leg, baja = s.back;
+    const p1 = V.partesDeSubida(sube), p2 = V.partesDeSubida(baja);
+    t(new RegExp(`^${sube.acc.min} min (a pie|en .+) hasta la estación, ~10 de espera, 3 de viaje y ${sube.arribaMin} a pie arriba$`).test(p1), 'las partes de un tramo de subida: hasta la estación, la espera (estimada), el viaje y lo que se camina arriba', p1);
+    t(/^\d+ min a pie arriba, ~10 de espera, 3 de viaje y \d+ (a pie|en .+) desde la estación$/.test(p2), 'al bajar, en el orden en que pasa: arriba, la espera, el viaje y de la estación a donde se va', p2);
+    t(igual(V.subidasDelDia(s), [{ id: 'hallstatt-salzbergbahn', k: 0 }]) && igual(V.subidasDelDia(simulate([H.museo, H.iglesia], ctx)), []), 'subidasDelDia: las subidas que usa el día');
+    const av = V.avisoSubida({ id: 'hallstatt-salzbergbahn', k: 0 }, '2027-03-03');
+    t(av === 'Funicular Salzbergbahn: se paga aparte. € 29 ida y vuelta por adulto (2026 y 2027), según salzwelten.at (leído el 29 de diciembre de 2026). Confirmá ahí el horario y la última bajada.', 'el aviso del día: se paga aparte, el precio con su sitio y su fecha, y confirmar el horario', av);
+    const sinPrecio = V.avisoSubida({ id: 'lauterbrunnen-murren', k: 1 }, '2027-06-09');
+    t(/^Teleférico y tren a Mürren, y teleférico a Birg: se paga aparte\. No tenemos el precio confirmado: confirmalo en \S+, junto con el horario y la última bajada\. El tiempo de viaje es estimado\.$/.test(sinPrecio), 'sin precio confirmado: «se paga aparte» y «confirmalo», sin inventar un número', sinPrecio);
+    t(/No tenemos sus cierres para esa fecha: confirmá que funcione ese día\.$/.test(V.avisoSubida({ id: 'hallstatt-salzbergbahn', k: 0 }, '2028-03-03')) && !/cierres/.test(av), 'pasada la fecha hasta la que se leyeron los cierres, se avisa');
+    t(/No tenemos sus cierres/.test(V.avisoSubida({ id: 'lauterbrunnen-wengen', k: 0 }, '2027-06-09')) && !/No tenemos sus cierres/.test(V.avisoSubida({ id: 'bergen-floibanen', k: 0 }, '2029-06-09')), 'sin fechas de cierre publicadas se avisa siempre; en el funicular que funciona todo el año, no');
+    D.setCityData('zermatt');
+    const z = simulate([Z.sunnegga, Z.stellisee, Z.gornergrat], ctxDe('zermatt', '2027-03-03'));
+    t(igual(V.subidasDelDia(z).sort((a, b) => a.id.localeCompare(b.id)), [{ id: 'zermatt-gornergrat', k: 1 }, { id: 'zermatt-sunnegga-rothorn', k: 1 }]), 'con dos subidas, cada una con la parada más alta a la que se llega');
+    t(V.avisoSubida({ id: 'zermatt-sunnegga-rothorn', k: 1 }, '2027-03-03').includes('CHF 51') && V.avisoSubida({ id: 'zermatt-sunnegga-rothorn', k: 0 }, '2027-03-03').includes('CHF 26'), 'el precio del aviso es el de la parada más alta del día');
+    // el cierre
+    const tc = V.textoCierre(D.BY_ID[Z.sunnegga], '2027-05-01');
+    t(tc === 'No se puede subir ese día (funicular de Sunnegga): funicular de Sunnegga cerrado por mantenimiento del 12 de abril al 2 de julio de 2027. Dato de matterhornparadise.ch.' && V.textoCierre(D.BY_ID[Z.sunnegga], '2027-03-03') === null && V.textoCierre(D.BY_ID[Z.museo], '2027-05-01') === null, 'el aviso de una visita cuya subida no funciona ese día', tc);
+    // la ficha de un lugar
+    const f1 = V.notaDeLugar(D.BY_ID[Z.gornergrat]), f2 = V.notaDeLugar(D.BY_ID[Z.glaciar]), f3 = V.notaDeLugar(D.BY_ID[Z.museo]);
+    t(/^Se llega en tren de cremallera Gornergrat Bahn: 33 min de viaje desde Zermatt GGB\. Se paga aparte: CHF 102 /.test(f1) && /según gornergrat\.ch \(leído el 29 de diciembre de 2026\)\.$/.test(f1), 'la ficha de un lugar de arriba dice cómo se llega, cuánto tarda y que se paga aparte', f1);
+    t(f2 === 'El armado automático no lo incluye: es alta montaña o no pudimos confirmar cómo se llega. Sigue en el mapa y lo podés sumar a mano.' && f3 === null, 'la ficha de una cumbre o un glaciar dice que el armado no lo elige; la de un lugar común no dice nada', f2);
+    D.setCityData('hallstatt');
+    t(/~16 min de viaje \(estimado\)/.test(V.notaDeLugar(D.BY_ID[H.fingers])) && /y 40 min a pie desde la parada/.test(V.notaDeLugar(D.BY_ID[H.fingers])), 'los minutos estimados se dicen estimados; lo que hay que caminar arriba, también', V.notaDeLugar(D.BY_ID[H.fingers]));
+    // el asistente
+    t(V.notaDelAsistente(['hallstatt', 'paris', 'zermatt'], new Set()) === 'En Hallstatt y Zermatt la subida principal va siempre (funicular Salzbergbahn; tren de cremallera Gornergrat Bahn). Se paga aparte. Después la podés sacar como cualquier visita.'
+      && V.notaDelAsistente(['paris', 'bergen'], new Set()) === '' && V.notaDelAsistente(['hallstatt'], new Set([H.mirador])) === '', 'el aviso del asistente nombra las ciudades con subida obligatoria (no las que la persona excluyó)', V.notaDelAsistente(['hallstatt', 'paris', 'zermatt'], new Set()));
+  }
+}
+done();

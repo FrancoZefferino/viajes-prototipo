@@ -240,9 +240,13 @@ const empeora = (a, b) => {
   }
   // el planDay de siempre (con memoria) devuelve lo mismo
   t(igual(planDay(ids, ctx), o), 'planDay (lo que usa la pantalla) da ese mismo orden');
-  // un día demasiado cargado (con el yacimiento, 45 minutos más): empezar por el paseo dejaría un lugar fuera de horario → queda el orden de siempre
-  const cargado = [...ids, YAC], oc = orderDay(cargado, ctx), sc = simulate(oc, ctx);
+  // un día demasiado cargado (con el yacimiento, que cierra a las 17): empezar por el paseo dejaría un lugar fuera de horario → queda el orden de siempre.
+  // v58.61: desde que a lo de arriba se sube en el funicular (con su espera y su viaje, no «10 minutos a pie»), el día con el yacimiento y la torre
+  // ya no entra en horario en ningún orden. El caso se arma sin la torre: empezando por el paseo se llega al yacimiento después de su cierre;
+  // subiendo primero entra todo. Tiene que quedar ese orden (el de siempre), y no el que arranca por el paseo.
+  const cargado = [...ids.filter(id => id !== TORRE), YAC], oc = orderDay(cargado, ctx), sc = simulate(oc, ctx);
   t(problemas(sc) === 0 && igual(oc, orderDay(cargado, { ...ctx, sinPueblo: true })), 'si por empezar por el paseo un lugar quedara fuera de horario, queda el orden de siempre', oc.map(id => D.BY_ID[id].name));
+  t((antesDelPaseo(oc, W) || []).length > 0, '(control) ese día no arranca por el paseo: arrancar por él dejaba el yacimiento fuera de horario', oc.map(id => D.BY_ID[id].name));
   // en el Modo Viaje, al recalcular desde donde estás, manda llegar bien a lo que falta: la regla no corre
   const cv = { ...ctx, startPos: { lat: D.BY_ID[TORRE].lat, lng: D.BY_ID[TORRE].lng } };
   t(igual(orderDay(ids, cv), orderDay(ids, { ...cv, sinPueblo: true })), 'en el Modo Viaje (recalcular desde donde estás) el orden es el de siempre');

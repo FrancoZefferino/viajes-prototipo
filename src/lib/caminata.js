@@ -13,18 +13,21 @@ export const CATS_VISITA = ['monumento', 'museo', 'parque', 'excursion'];   // l
 // rutaReal(it): ¿los km de esta caminata propia salen de una ruta real? (los de un paseo del catálogo siempre salen de su recorrido)
 export function desgloseDia(sim, { rutaReal = () => true } = {}) {
   const pasos = (sim && sim.steps) || [];
-  const aPie = [...pasos.map(s => s.leg), sim && sim.back].filter(l => l && l.mode === 'walk');
+  const tramos = [...pasos.map(s => s.leg), sim && sim.back].filter(Boolean);
+  const aPie = tramos.filter(l => l.mode === 'walk');
   const paseos = pasos.filter(s => s.it && s.it.cat === 'paseo');
   const nVisitas = pasos.filter(s => s.it && CATS_VISITA.includes(s.it.cat)).length;   // «solo por fuera» también cuenta
   return {
-    traslados: aPie.reduce((s, l) => s + (l.km || 0), 0),
+    // v58.61 · subidas: un tramo que va por un funicular o un teleférico también se camina, hasta la estación de abajo (si se va a pie) y
+    // arriba, de la parada al lugar (l.pieKm, lo anota simulate()). Va en este renglón. En una ciudad sin subidas no suma nada.
+    traslados: aPie.reduce((s, l) => s + (l.km || 0), 0) + tramos.reduce((s, l) => s + (l.sub && l.pieKm > 0 ? l.pieKm : 0), 0),
     paseos: paseos.reduce((s, p) => s + (p.it.km || 0), 0),
     visitas: nVisitas * VISITA_KM,
     nVisitas,
     // v58.58 · Caminatas 5B: lo que se camina hasta las estaciones de los tramos en transporte que tienen línea. Lo calcula el armado
     // (paso 3 de simulate(), l.estKm) y es el mismo número con el que compara el día contra su máximo. Es estimado.
     estaciones: [...pasos.map(s => s.leg), sim && sim.back].reduce((s, l) => s + (l && l.mode === 'transit' && l.estKm > 0 ? l.estKm : 0), 0),
-    trasladosAprox: aPie.some(l => !l.real),                              // un tramo sin ruta real es la línea recta por 1,3
+    trasladosAprox: aPie.some(l => !l.real) || tramos.some(l => !!l.sub && l.pieKm > 0),   // un tramo sin ruta real es la línea recta por 1,3 (y lo que se camina en una subida siempre es estimado)
     paseosAprox: paseos.some(p => !!p.it.custom && !rutaReal(p.it)),
   };
 }

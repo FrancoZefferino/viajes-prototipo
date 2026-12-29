@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 const D = await import('../../src/data/index.js');
 const { CITIES, DESTINO_DE_EXCURSION } = await import('../../src/data/cities.js');
 const { autoPlan } = await import('../../src/lib/autoplan.js');
+const { esFueraDelArmado } = await import('../../src/lib/subidas.js');
 const opt = await import('../../src/lib/optimizer.js');
 const { freshState, S: SG } = await import('../../src/lib/state.js');
 const trip = await import('../../src/lib/trip.js');
@@ -74,7 +75,9 @@ for (const c of nuevas) {
     if (dias === 3) plan3 = r;
     const ajeno = usados.filter(id => !D.BY_ID[id] || D.BY_ID[id].city !== c.id), cerrado = r.assign.filter(x => D.BY_ID[x.id] && cerradoEl(D.BY_ID[x.id], dates[x.day])).map(x => x.id);
     // (en un destino con los lugares a 4–11 km uno de otro el planificador propone un solo lugar para 1 día: ver DISPERSAS arriba)
-    const minimo = DISPERSAS.has(c.id) && dias === 1 ? 1 : Math.min(dias * 2, Math.floor(lugares.length * 0.4));
+    // v58.61 · subidas (Franco, 29/12/2026): el mínimo se mide sobre lo que el armado puede elegir. Las cumbres, los glaciares y los casos dudosos
+    // de una ciudad con subidas no se eligen nunca (siguen en el mapa). En las ciudades sin subidas es la cuenta de siempre.
+    const minimo = DISPERSAS.has(c.id) && dias === 1 ? 1 : Math.min(dias * 2, Math.floor(lugares.filter(i => !esFueraDelArmado(i.id)).length * 0.4));
     t(usados.length >= minimo && new Set(usados).size === usados.length && ajeno.length === 0, `${c.id}: el armado de ${dias} día(s) propone ${usados.length} lugares (mínimo ${minimo}), sin repetir y todos de la ciudad (${ms} ms)`, [usados.length, ajeno.slice(0, 3)]);
     t(cerrado.length === 0 && ms < 4000, `${c.id}: el armado de ${dias} día(s) no pone lugares en un día en que están cerrados y no se pasa de tiempo`, [cerrado.slice(0, 3), ms]);
     // recorridos: cada día se ordena y se simula; las visitas no se pisan ni terminan después del cierre
