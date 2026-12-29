@@ -8,6 +8,14 @@
 //             Cada renglón: { medio, ref (el nombre de la línea como sale en el control), entre: [estación, estación], motivo }.
 // Si una ciudad parece pedir una regla propia o un tope más flojo, se frena y se consulta a Franco.
 export const AJUSTES = {
+  bergen: { fuera: [
+    { medio: 'metro', name: 'Bybanen til Fyllingsdalen', motivo: 'no es una línea: es la relación de la obra de la línea 2 del Bybanen (la línea que se viaja está cargada como «2»)' },
+    { medio: 'metro', name: 'Bybanen til Fyllingsdalen, deltrinn 1', motivo: 'no es una línea: es una etapa («deltrinn») de la obra de la línea 2 del Bybanen' },
+    { medio: 'metro', name: 'Bybanen til Fyllingsdalen, deltrinn 2', motivo: 'no es una línea: es una etapa («deltrinn») de la obra de la línea 2 del Bybanen' },
+    { medio: 'tren', name: 'Helldal', railway: 'halt', motivo: 'apeadero de la vieja línea de Voss (Midttun–Garnes), por donde hoy solo pasa el tren de vapor del museo; OpenStreetMap no lo distingue' },
+    { medio: 'tren', name: 'Grimåsen', railway: 'halt', motivo: 'apeadero de la vieja línea de Voss (Midttun–Garnes), por donde hoy solo pasa el tren de vapor del museo; OpenStreetMap no lo distingue' },
+    { medio: 'tren', name: 'Brattland', railway: 'halt', motivo: 'apeadero de la vieja línea de Voss (Midttun–Garnes), por donde hoy solo pasa el tren de vapor del museo; OpenStreetMap no lo distingue' },
+  ] },
   berlin: { seguidas: [
     { medio: 'metro', ref: 'S25', entre: ['Schulzendorf (b Tegel)', 'Tegel'], motivo: 'son paradas seguidas del S25 (lo que queda afuera es Heiligensee y Hennigsdorf, más allá)' },
   ] },

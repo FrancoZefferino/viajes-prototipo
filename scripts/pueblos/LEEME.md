@@ -106,8 +106,8 @@ regla.mjs + el catálogo    ┘                         │
 
 ## 4. Casos conocidos
 
-- **Sarandë (22.613, 2023) y Akureyri (20.050, 2025)** pasan los 20.000. Están en `ADENTRO` porque estaban en la lista que aprobó Franco con la
-  población «a verificar» y no se sacan sin avisarle. **Esperan su decisión.**
+- **Sarandë (22.613, 2023) y Akureyri (20.050, 2025)** pasan los 20.000. Están en `ADENTRO`: estaban en la lista que aprobó Franco con la
+  población «a verificar» y, avisado, las dejó. **Aceptadas por Franco el 28/12/2026**, como excepción.
 - **Asís, Kutná Hora y Sighișoara** pasan los 20.000 (el municipio); Franco las aceptó como excepción el 28/12/2026.
 - **Killarney** cumple la regla pero está en `AFUERA`: su paseo con más lugares es el de Muckross, a 3,8 km del centro.
 - **Kotor: 562 habitantes (2023).** Es el dato de Wikidata para la localidad (el casco, elemento Q171080), no para el municipio, que es bastante
@@ -176,4 +176,3 @@ regla.mjs + el catálogo    ┘                         │
   después de esta; pueden cambiar cuál es el paseo principal de un pueblo: al cambiarlos, correr `generar.mjs`.
 - **Centros guardados** de Akureyri, Cetinje y San Marino: revisar (el paseo principal queda lejos del centro que tiene cargado la ciudad). No
   afecta a esta regla, que mide sobre los lugares y no sobre el centro.
-- **Decisión de Franco pendiente**: Sarandë y Akureyri (sección 4).

@@ -609,6 +609,53 @@ const puntas = (d, l) => l[3].map((_, s) => [0, 1].map(k => { const v = l[4] ? l
   t(lS1 && (!lS1[4] || lS1[4].length === 2 * lS1[3].length), 'cortes: con un pedazo de una sola estación el dato de las puntas sigue bien formado', lS1 && lS1[4]);
 }
 
+// =============== v58.61 · Ciudades de montaña y Bergen: lo que apareció al leer sus controles ===============
+// un funicular o un teleférico que por número lleva un código de horario («2440», «GB 2445») se nombra por sus puntas: el código no le dice nada a un viajero
+{
+  const n = A.nombreLinea;
+  t(n({ ref: '2440', name: 'GB 2440: First => Grindelwald', from: 'First', to: 'Grindelwald' }, 'tele') === 'First–Grindelwald', 'línea: un teleférico con un código de horario por número se nombra por sus puntas', n({ ref: '2440', name: 'GB 2440: First => Grindelwald', from: 'First', to: 'Grindelwald' }, 'tele'));
+  t(n({ name: 'GB 2445: Grindelwald → Männlichen', from: 'Grindelwald', to: 'Männlichen' }, 'tele') === 'Grindelwald–Männlichen' && n({ ref: '2463', name: 'FUN 2463: Allmendhubel => Mürren', from: 'Allmendhubel', to: 'Mürren' }, 'funi') === 'Allmendhubel–Mürren',
+    'línea: vale también si el código está en el nombre («GB 2445: …») y para un funicular', [n({ name: 'GB 2445: Grindelwald → Männlichen', from: 'Grindelwald', to: 'Männlichen' }, 'tele'), n({ ref: '2463', from: 'Allmendhubel', to: 'Mürren' }, 'funi')]);
+  t(n({ ref: '2440', from: 'A', to: 'B' }, 'metro') === '2440' && n({ ref: '2070', from: 'A', to: 'B' }, 'barco') === '2070' && n({ ref: '2440', from: 'A', to: 'B' }) === '2440', 'línea: en metro, tranvía, tren y barco el número se respeta siempre (ahí sí es la línea que busca el viajero)');
+  t(n({ ref: '51E', from: 'A', to: 'B' }, 'funi') === '51E' && n({ ref: 'HBB', from: 'A', to: 'B' }, 'funi') === 'HBB' && n({ name: 'Fløibanen', from: 'A', to: 'B' }, 'funi') === 'Fløibanen' && n({ ref: '28', from: 'A', to: 'B' }, 'funi') === '28',
+    'línea: un funicular con número corto, sigla o nombre propio no cambia («51E», «HBB», «Fløibanen»)');
+  t(n({ ref: '2440' }, 'tele') === '2440' && n({ ref: '2440', from: 'First' }, 'tele') === '2440', 'línea: sin las dos puntas no hay con qué nombrarla: queda el código');
+}
+{
+  nk = 0;
+  const r = A.armarTransporte({ v: 1, ciudad: 'alpes', caja: CAJA_J, bus: [], est: [E(0, 0, { name: 'Pueblo (cable)', aerialway: 'station' }), E(-2000, 1030, { aerialway: 'station' })], rutas: [
+    R({ route: 'aerialway', ref: '2440', name: 'GB 2440: Cumbre => Pueblo', from: 'Cumbre', to: 'Pueblo' }, [S(0, 3000, ''), S(0, 1500, 'Medio'), S(0, 0, 'Pueblo (cable)')]),
+    R({ route: 'aerialway', ref: '2440', name: 'GB 2440: Pueblo => Cumbre', from: 'Pueblo', to: 'Cumbre' }, [S(0, 0, 'Pueblo (cable)'), S(0, 1500, 'Medio'), S(0, 3000, '')]),
+    R({ route: 'aerialway', ref: '2442', name: 'GB 2442: Pueblo => Lejos', from: 'Pueblo', to: 'Lejos' }, [S(0, 0, 'Pueblo (cable)'), S(4000, 0, '')], 2),
+    R({ route: 'funicular', name: 'Funicular del lago', from: 'Lago', to: 'Balcón' }, [S(2000, 0, ''), S(2000, 500, ''), S(2000, 900, '')]),
+    R({ route: 'aerialway', name: 'Telesilla', from: 'Base', to: 'Mirador' }, [S(-2000, 0, 'Base'), S(-2000, 1000, '')]),
+  ] });
+  const d = r.datos, nom = l => l[3].map(q => q.map(i => d.e[i][1]).join('>')).join(' / ');
+  const l40 = d.l.filter(l => l[0] === 4 && /Cumbre/.test(l[1]));
+  t(l40.length === 1 && l40[0][1] === 'Cumbre–Pueblo' && l40[0][3].length === 1, 'armar: la ida y la vuelta de un teleférico con código siguen siendo una sola línea, con el nombre de sus puntas', d.l.map(l => l[1]));
+  t(l40.length === 1 && nom(l40[0]) === 'Cumbre>Medio>Pueblo (cable)', 'armar: una parada sin nombre en la punta de un recorrido entero toma el nombre de esa punta («from» o «to»)', l40.map(nom));
+  const l42 = d.l.find(l => l[0] === 4 && /Lejos/.test(l[1]));
+  t(l42 && nom(l42) === 'Pueblo (cable)>', 'armar: si el recorrido sigue fuera de la ciudad, su última parada de adentro no es la punta: queda sin nombre', l42 && nom(l42));
+  const ts = d.l.find(l => l[0] === 4 && l[1] === 'Telesilla');
+  t(ts && nom(ts) === 'Base>Mirador' && d.e.filter(e => e[1] === 'Mirador').length === 1, 'armar: si la estación de la punta está en OpenStreetMap pero sin nombre, es esa misma estación la que toma el nombre (no se crea otra)', [ts && nom(ts), d.e.map(e => e[1])]);
+  const fl = d.l.find(l => l[0] === 3);
+  t(fl && nom(fl) === 'Lago>>Balcón', 'armar: las paradas sin nombre del medio quedan sin nombre (no se inventa)', fl && nom(fl));
+}
+// un tranvía o un tren que opera un museo no es transporte: sale los domingos de verano (el «Museumslinjen» de Bergen)
+{
+  nk = 0;
+  const r = A.armarTransporte({ v: 1, ciudad: 'museo', caja: CAJA_J, bus: [], rutas: [], est: [
+    E(0, 0, { name: 'Cine', railway: 'tram_stop', operator: 'Bergens Tekniske Museum', network: 'Museumslinjen' }),
+    E(300, 0, { name: 'Plaza', railway: 'tram_stop', network: 'Tranvía del Museo' }),
+    E(600, 0, { name: 'Apeadero', railway: 'halt', operator: 'Musée des transports' }),
+    E(900, 0, { name: 'Museo', railway: 'tram_stop', operator: 'Tranvías de la ciudad' }),
+    E(1200, 0, { name: 'Museum', railway: 'station', station: 'subway', network: 'Metro' }),
+  ] });
+  const mot = q => (r.control.descartes.find(x => x.que.includes(q)) || {}).motivo;
+  t(mot('Cine') === 'tren turístico' && mot('Plaza') === 'tren turístico' && mot('Apeadero') === 'tren turístico', 'no son estaciones: las de un tranvía o un tren que opera un museo quedan afuera como «tren turístico»', [mot('Cine'), mot('Plaza'), mot('Apeadero')]);
+  t(JSON.stringify(r.datos.e.map(e => e[1])) === JSON.stringify(['Museum', 'Museo']), 'no son estaciones: una parada que se llama «Museo» pero es de la red de la ciudad sí entra', r.datos.e.map(e => e[1]));
+}
+
 // =============== Los datos de las ciudades cargadas (lo que la revisión del 26/12/2026 encontró mirándolos) ===============
 {
   const { readdirSync } = await import('node:fs');
@@ -629,6 +676,17 @@ const puntas = (d, l) => l[3].map((_, s) => [0, 1].map(k => { const v = l[4] ? l
   t(['C-2', 'C-3', 'C-4', 'C-5', 'C-7', 'C-10'].every(x => refs.includes(x)), 'datos: en Madrid, «Atocha-Cercanías» tiene sus líneas (antes C-3 y C-4 estaban en otra estación, «Atocha - Vía 6»)', refs);
   t(M.e.filter(e => e[0] === 2 && /Chamartín/.test(e[1])).length === 1 && M.e.filter(e => e[0] === 2 && /^Atocha$/.test(e[1])).length === 0, 'datos: en Madrid, Chamartín y Atocha son una estación de tren cada una', M.e.filter(e => e[0] === 2 && /Chamart|Atocha/.test(e[1])).map(e => e[1]));
   t(!M.l.some(l => /Zaragoza/.test(l[1])), 'datos: en Madrid no hay una línea de cercanías «Zaragoza» (es una de media distancia mal anotada)', M.l.filter(l => /Zaragoza/.test(l[1])).map(l => l[1]));
+  // v58.61: Zermatt, Grindelwald, Lauterbrunnen y Bergen
+  const lin = c => (TR[c] ? TR[c].l.map(l => A.MEDIOS[l[0]] + ':' + l[1]) : []);
+  t(['zermatt', 'grindelwald', 'lauterbrunnen', 'bergen'].every(c => TR[c]), 'datos: están Zermatt, Grindelwald, Lauterbrunnen y Bergen', ciudades);
+  const codigos = ['grindelwald', 'lauterbrunnen', 'zermatt', 'bergen', 'innsbruck', 'hallstatt'].flatMap(c => lin(c).filter(x => /^(funi|tele):([A-Za-z]{1,4}[\s.-]*)?\d{3,}$/.test(x)).map(x => c + ' ' + x));
+  t(codigos.length === 0, 'datos: ningún funicular ni teleférico se llama por un código de horario', codigos);
+  t(lin('grindelwald').includes('tele:First–Grindelwald') && lin('lauterbrunnen').includes('tele:Lauterbrunnen–Grütschalp'), 'datos: el teleférico a First y el de Grütschalp se nombran por sus puntas', [lin('grindelwald'), lin('lauterbrunnen')]);
+  t(!lin('bergen').some(x => /deltrinn|til Fyllingsdalen/.test(x)) && lin('bergen').includes('metro:1') && lin('bergen').includes('metro:2'), 'datos: en Bergen están las líneas 1 y 2 del Bybanen y no las relaciones de la obra de la línea 2', lin('bergen'));
+  t(de('bergen', 1, ['Bergen Kino', 'Engen', 'Johanneskirken', 'Muséplassen', 'Møhlenpris']).length === 0 && de('bergen', 2, ['Helldal', 'Grimåsen', 'Brattland']).length === 0, 'datos: en Bergen no están las paradas del tranvía de museo ni los apeaderos del tren de museo', TR.bergen && TR.bergen.e.filter(e => e[0] === 1 || e[0] === 2).map(e => e[1]));
+  const ET = (await import('../../src/data/transporte-etiquetas.js'));
+  const etq = Object.values(ET).find(v => v && typeof v === 'object' && 'paris' in v) || {};
+  t(etq.bergen === 'metro u ómnibus' && etq.zermatt === 'ómnibus' && etq.grindelwald === 'ómnibus' && etq.lauterbrunnen === 'ómnibus', 'datos: las etiquetas de las cuatro ciudades (Bergen sin «tranvía»: el único que hay es el de museo)', [etq.bergen, etq.zermatt, etq.grindelwald, etq.lauterbrunnen]);
   const pesadas = ciudades.filter(c => Buffer.byteLength(JSON.stringify(TR[c])) > A.TOPE_BYTES);
   t(pesadas.length === 0, 'datos: ninguna ciudad pasa el tope de peso', pesadas);
 }
