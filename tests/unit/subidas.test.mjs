@@ -426,6 +426,45 @@ if (!SB.falta) {
         'de abajo a arriba o de arriba a abajo se dice por dónde (segunda revisión: «próxima parada» decía minutos a pie en línea recta)', V.notaDeTramo && [V.notaDeTramo(B(H.museo), B(H.torre)), V.notaDeTramo(B(H.torre), B(H.museo))]);
       t(V.notaDeTramo && V.notaDeTramo(B(H.torre), B(H.mirador)) === '' && V.notaDeTramo(B(H.museo), B(H.iglesia)) === '' && V.notaDeTramo(null, B(H.museo)) === '', 'entre dos lugares del mismo nivel no dice nada');
     }
+    // Tercera revisión (29/12/2026)
+    {
+      // la hora del aviso se redondea entera: 779,7 minutos son las 13:00, no las «12:00» (los minutos salen con decimales cuando en un mismo
+      // tramo se baja de una subida y se toma otra, porque lo caminado arriba se reparte por km)
+      const tx = V.avisoSubida({ id: 'hallstatt-salzbergbahn', k: 0, sube: 645.6, baja: 779.7 }, '2027-03-03');
+      t(tx.includes('tomás la subida cerca de las 10:46 y la bajada cerca de las 13:00:'), 'la hora del aviso se redondea entera (779,7 min = 13:00, no 12:00)', tx.slice(-120));
+      t(V.avisoSubida({ id: 'hallstatt-salzbergbahn', k: 0, sube: 599.5, baja: 659.4 }, '2027-03-03').includes('la subida cerca de las 10:00 y la bajada cerca de las 10:59:'), '…también al borde de la hora (599,5 = 10:00; 659,4 = 10:59)');
+      // de una subida a otra: de la primera se baja y a la segunda se sube
+      D.setCityData('zermatt');
+      const B = id => D.BY_ID[id], como = id => { const n = SB.arribaDe(id); return SB.comoSeDice(n.s, n.k); };
+      const dos = V.notaDeTramo(B(Z.gornergrat), B(Z.sunnegga));
+      t(dos === `Se baja en ${como(Z.gornergrat)} y se sube en ${como(Z.sunnegga)}.`, 'de una subida a otra: «Se baja en… y se sube en…» (antes decía que se subía en las dos)', dos);
+      t(/^Se va en /.test(V.notaDeTramo(B(Z.sunnegga), B(Z.stellisee))), 'de una parada a otra de la misma subida: «Se va en…»', V.notaDeTramo(B(Z.sunnegga), B(Z.stellisee)));
+      // «próxima parada» con la posición: quien ya bajó no «baja» otra vez, y a quien ya bajó se le dice que hay que subir
+      D.setCityData('hallstatt');
+      const np = V.notaDeProxima || (() => null), SUBE = 'Se sube en funicular Salzbergbahn.', BAJA = 'Se baja en funicular Salzbergbahn.';
+      t(np(B(H.torre), B(H.iglesia), null, B) === BAJA && np(B(H.torre), B(H.mirador), null, B) === '' && np(null, B(H.torre), null, B) === SUBE && np(B(H.museo), B(H.torre), null, B) === SUBE,
+        'próxima parada, sin GPS: se sale de la última visita hecha', [np(B(H.torre), B(H.iglesia), null, B), np(B(H.torre), B(H.mirador), null, B), np(null, B(H.torre), null, B)]);
+      t(np(B(H.torre), B(H.iglesia), B(H.torre), B) === BAJA && np(B(H.torre), B(H.mirador), B(H.torre), B) === '', '…con GPS junto a la torre: sigue arriba');
+      t(np(B(H.torre), B(H.iglesia), B(H.museo), B) === '' && np(B(H.torre), B(H.mirador), B(H.museo), B) === SUBE,
+        '…con GPS en el museo del pueblo (ya bajó): no dice «se baja» y sí que hay que subir de nuevo', [np(B(H.torre), B(H.iglesia), B(H.museo), B), np(B(H.torre), B(H.mirador), B(H.museo), B)]);
+      // una caminata propia cuenta por donde termina (igual que el recálculo del día)
+      D.registerCustomWalk({ id: 'cw-baja', from: H.torre, to: H.museo });
+      const cw = D.BY_ID['cw-baja'];
+      t(!!cw && np(cw, B(H.iglesia), null, B) === '' && np(cw, B(H.mirador), null, B) === SUBE, 'después de una caminata propia que termina abajo, no se «baja» otra vez', cw && [np(cw, B(H.iglesia), null, B), np(cw, B(H.mirador), null, B)]);
+      D.unregisterCustomWalk('cw-baja');
+      // separaSubida (repaso de horarios): otro lugar de la misma subida en otro día DEL VIAJE; uno que quedó fuera del viaje (día 9999) no cuenta
+      const st = await import('../../src/lib/state.js'), trip = await import('../../src/lib/trip.js'), fit = await import('../../src/lib/dayfit.js');
+      const antes = JSON.stringify(st.S);
+      for (const k of Object.keys(st.S)) delete st.S[k];
+      Object.assign(st.S, { ...st.freshState(), onboarded: true, trip: { city: 'hallstatt', days: 0, start: '2027-03-01', legs: [{ id: 'LP', city: 'hallstatt', start: '2027-03-01', end: '2027-03-02', hotel: null }] } });
+      trip.syncTrip();
+      st.S.assign = [{ uid: 'a1', id: H.torre, day: 1 }];
+      t(fit.separaSubida(H.mirador, 0) === true && fit.separaSubida(H.mirador, 1) === false && fit.separaSubida(H.museo, 0) === false, 'separaSubida: sí, si otro lugar de la misma subida está en otro día del viaje', [fit.separaSubida(H.mirador, 0), fit.separaSubida(H.mirador, 1)]);
+      st.S.assign = [{ uid: 'a1', id: H.torre, day: trip.OUT_DAY }];
+      t(fit.separaSubida(H.mirador, 0) === false, 'separaSubida: un lugar que quedó fuera del viaje (día 9999) no cuenta', fit.separaSubida(H.mirador, 0));
+      for (const k of Object.keys(st.S)) delete st.S[k];
+      Object.assign(st.S, JSON.parse(antes));
+    }
     // la ficha de un lugar
     const f1 = V.notaDeLugar(D.BY_ID[Z.gornergrat]), f2 = V.notaDeLugar(D.BY_ID[Z.glaciar]), f3 = V.notaDeLugar(D.BY_ID[Z.museo]);
     t(/^Se llega en tren de cremallera Gornergrat Bahn: 33 min de viaje desde Zermatt GGB\. Se paga aparte: CHF 102 /.test(f1) && /según gornergrat\.ch \(leído el 29 de diciembre de 2026\)\.$/.test(f1), 'la ficha de un lugar de arriba dice cómo se llega, cuánto tarda y que se paga aparte', f1);

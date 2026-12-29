@@ -25,7 +25,7 @@ import { dayGaps, pauseTrial, dayPauses, jointLost, lostShort, lostLong, groupPa
 import { paseosFueraDelArmado } from './lib/traza.js';
 import { paseoDePueblo } from './lib/pueblos.js';
 import { obligatoriasDe, cierreDe, arribaDe, finalDe, grupoDe, lugaresDe, esFueraDelArmado, mismoNivel, sigueArriba } from './lib/subidas.js';
-import { partesDeSubida, subidasDelDia, avisoSubida, textoCierre, notaDeLugar, notaDelAsistente, notaGratis, notaDeTramo } from './lib/subidasvista.js';
+import { partesDeSubida, subidasDelDia, avisoSubida, textoCierre, notaDeLugar, notaDelAsistente, notaGratis, notaDeProxima } from './lib/subidasvista.js';
 import { ceil15, START_MIN, START_DEFAULT, UNTIL_DEFAULT, FROM_MAX } from './lib/wizhours.js';
 import { defaultHours, cleanHours, dayHours, dayDefault, slotError, hoursToSave, forgetLimit, forgetStart, capPerPerson, capTotal, rescaleCap } from './lib/wizmodel.js';
 import { tzOf } from './lib/tz.js';
@@ -4261,8 +4261,9 @@ function mvHtml() {
   let next = '';
   if (nx) {
     const pt = ptOf(nx.it), [m1, m2] = mapsLinks(pt), dist = me ? distKm(me, pt) : null, st = geoStatus();
-    // v58.61 · Subidas: si la próxima parada está en otro nivel que la última visita hecha, no se llega caminando en línea recta: se dice por dónde
-    const porSubida = notaDeTramo(lastOf(k) ? BY_ID[lastOf(k)] : null, nx.it), subidaLine = porSubida ? `<div class="small mvdist" id="mvsubida">${ic('cable-car', 14)} ${esc(porSubida)}</div>` : '';
+    // v58.61 · Subidas: si la próxima parada está en otro nivel que el de la persona (el de su última visita hecha; con GPS, solo si sigue
+    // arriba), no se llega caminando en línea recta: se dice por dónde
+    const porSubida = notaDeProxima(lastOf(k) ? BY_ID[lastOf(k)] : null, nx.it, me, id => BY_ID[id]), subidaLine = porSubida ? `<div class="small mvdist" id="mvsubida">${ic('cable-car', 14)} ${esc(porSubida)}</div>` : '';
     const where = subidaLine + (dist != null ? (porSubida ? `<div class="small mvdist">${ic('map-pin', 14)} A ${distTxt(dist)} de vos <i>(en línea recta)</i></div>` : `<div class="small mvdist">${ic('footprints', 14)} A ${distTxt(dist)} de vos · ~${fmtDur(walkMin(dist))} a pie <i>(en línea recta)</i></div>`)
       : st === 'denied' || st === 'unavailable' ? `<div class="small mvdist">${ic('map-pin', 14)} Sin ubicación: ${st === 'denied' ? 'activala en Ajustes del iPhone → Localización' : 'no pudimos verla'}.</div>`
       : getMe() ? `<div class="small mvdist">${ic('map-pin', 14)} Estás lejos de ${esc(cityName(j.city))}: no calculamos la distancia.</div>`

@@ -103,8 +103,10 @@ La pantalla (`main.js`) pide el lugar principal de la subida obligatoria como im
   Solo cuentan los días del viaje: un lugar que quedó fuera al acortar el viaje no «usa» ninguna subida (tampoco para `separaSubida`).
 - **El aviso del día** (`subidasDelDia`, `avisoSubida`): dice a qué hora se **toma** la subida y a qué hora se **toma** la última bajada según
   el plan (la bajada ya cuenta lo que se camina hasta la parada, la espera y las pausas), y pide confirmarlo.
-- **«Próxima parada» del Modo Viaje**: si cambia el nivel respecto de la última visita hecha, dice por dónde se va («Se sube en funicular
-  Salzbergbahn.») y no da minutos a pie en línea recta (`notaDeTramo`).
+- **«Próxima parada» del Modo Viaje**: si cambia el nivel respecto de donde está la persona, dice por dónde se va («Se sube en funicular
+  Salzbergbahn.»; de una subida a otra, «Se baja en… y se sube en…») y no da minutos a pie en línea recta (`notaDeProxima`, que usa
+  `notaDeTramo`). «Donde está» es lo mismo que para el recálculo del día: la última visita hecha (de una caminata, donde termina) y, con
+  GPS, arriba solo si `sigueArriba` lo confirma.
 - **«Terminás temprano»** (`earlyCands`): no ofrece lo de `fuera`, ni un lugar cuya subida no funciona ese día, ni un lugar de arriba si el
   día no tiene ya otro en su misma parada (una sugerencia no suma una subida ni parte la de otro día). Se suma a mano.
 - **Reprogramar** (`keptDayMoves`) no propone partir el grupo de una subida; **comprar una entrada** no deja elegir el día en que la subida
@@ -192,6 +194,12 @@ Segunda tanda prevista: Garmisch (Zugspitze) e Interlaken (Harder Kulm).
 **Decidido para la versión siguiente** («1a ahora y b en siguiente versión»):
 - Que el armado mida el desvío de un lugar de arriba por su subida, no en km en línea recta (motor). Al hacerlo, sacar a Zermatt de
   `POCOS_POR_SUBIDAS` (`tests/browser/t41.py`) si ya no hace falta, y mirar de nuevo el Schwarzsee con alojamiento y la Nordkette.
+
+**Chico, del motor, para la misma versión** (tercera revisión del 29/12/2026; no se tocó el motor después de la última revisión):
+- La clave de la memoria de `planDay` (`optimizer.js`) no incluye `aqui`. Solo importaría si el GPS coincide con el lugar en 4 decimales y
+  ese lugar tiene minutos a pie oficiales (5 Fingers): los minutos se calculan bien igual; a lo sumo se reusa el orden del día.
+- Las dos cuentas de minutos del reparto en días de más (`autoplan.js`, las que reciben lo que los días ya tienen fijo) no tienen una
+  prueba propia: el revisor las deshizo en una copia y `subidas.test.mjs` no lo notó. Leídas, están bien.
 
 **Para preguntarle** (quedaron sin respuesta al publicar la v58.61; hasta entonces sigue lo que está):
 1. **Última bajada.** ¿Se carga del sitio oficial la hora de la última bajada, por temporada (dato nuevo), y el armado la respeta (motor)?

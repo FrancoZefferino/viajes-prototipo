@@ -1,7 +1,8 @@
 // v58.61 · SUBIDAS: lo que la pantalla dice de una subida (el tramo, el aviso del día, el cierre, la ficha del lugar y el asistente).
 // Solo textos, sin HTML: quien los muestra los escapa. La regla y los datos están en lib/subidas.js.
 // Lo que no se leyó en el sitio oficial no se inventa: sin precio dice «se paga aparte» y «confirmalo»; los minutos estimados se dicen estimados.
-import { subidaPorId, subidasDe, precioDe, comoSeDice, infoSubida, arribaDe, esFueraDelArmado, cierreDe, motivoDeCierre, tramoSubida } from './subidas.js';
+import { subidaPorId, subidasDe, precioDe, comoSeDice, infoSubida, arribaDe, esFueraDelArmado, cierreDe, motivoDeCierre, tramoSubida, finalDe, sigueArriba } from './subidas.js';
+import { fmt } from './utils.js';
 import { getCity } from '../data/cities.js';
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -50,7 +51,9 @@ export function subidasDelDia(sim) {
   }
   return [...m.values()];
 }
-const hora = min => String(Math.floor(min / 60) % 24).padStart(2, '0') + ':' + String(Math.round(min % 60) % 60).padStart(2, '0');
+// La hora se escribe con `fmt`, que redondea los minutos antes de separar la hora (tercera revisión del 29/12/2026: 779,7 minutos salían
+// como «12:00» en vez de «13:00»; los minutos traen decimales cuando en un mismo tramo se baja de una subida y se toma otra)
+const hora = fmt;
 
 // El aviso del día por una subida: se paga aparte, el precio (si se leyó en el sitio oficial, con el sitio y la fecha) y qué confirmar.
 // fecha: la del día ('AAAA-MM-DD'), para avisar si no se sabe si ese día funciona.
@@ -71,10 +74,22 @@ export function avisoSubida({ id, k, sube, baja }, fecha) {
 
 // De un lugar a otro, cuando cambia el nivel: por dónde se va («Se sube en funicular Salzbergbahn.»). '' si los dos están en el mismo nivel
 // (se camina). `a` puede faltar (se sale de abajo). Lo usa la «próxima parada» del Modo Viaje, que si no diría minutos a pie en línea recta.
+// De una subida a otra distinta, de la primera se baja y a la segunda se sube.
 export function notaDeTramo(a, b) {
   const t = b ? tramoSubida(a || {}, b) : null;
   if (!t || t.arriba) return '';
+  if (t.desde && t.hasta && t.desde.s !== t.hasta.s) { const como = x => comoSeDice(subidaPorId(x.s), x.k); return `Se baja en ${como(t.desde)} y se sube en ${como(t.hasta)}.`; }
   return `${t.sube ? 'Se sube' : t.hasta ? 'Se va' : 'Se baja'} en ${t.como}.`;
+}
+
+// La nota de la «próxima parada» del Modo Viaje: por dónde se va hasta `proxima` desde donde está la persona. Igual que el recálculo del
+// día (liveRecalc, main.js): se sale de la última visita hecha (`ultima`; de una caminata, de donde termina), y quien terminó una visita de
+// arriba sigue arriba; con GPS (`pos`), solo si `sigueArriba` lo confirma: si no, se toma como abajo (tercera revisión del 29/12/2026: a
+// quien ya había bajado se le decía «Se baja en funicular…»). lugar: id → lugar del catálogo.
+export function notaDeProxima(ultima, proxima, pos = null, lugar = () => null) {
+  const deId = ultima ? finalDe(ultima) : null;
+  const arriba = !!deId && !!arribaDe(deId) && (!pos || sigueArriba(deId, pos, lugar));
+  return notaDeTramo(arriba ? lugar(deId) || { id: deId } : null, proxima);
 }
 
 // El aviso de una visita cuya subida no funciona ese día (null si funciona, o si el lugar no está arriba)
