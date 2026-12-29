@@ -25,6 +25,9 @@ const TURISTICO = /\b(tours?|cruises?|sightseeing|rundfahrt(en)?|croisi?eres?|cr
 const esTuristico = (...textos) => TURISTICO.test(sinAcentos(textos.filter(Boolean).join(' · ')));
 // Una estación que ya no funciona, por cómo se llama o por quien la opera («ehemalige Seilbahnstation», operador «stillgelegt»)
 const SIN_SERVICIO = /\b(ehemalig\w*|stillgelegt\w*|disused|abandoned|former|fuera de servicio|en desuso|dismess[ao]|desaffecte\w*|desativad[ao])\b/;
+// v58.61 · Un tranvía o un tren que opera un museo, o cuya red lleva «museo» en el nombre («Bergens Tekniske Museum», «Museumslinjen»): sale unos pocos
+// días al año, no es transporte. Se mira quién lo opera y su red, nunca el nombre de la parada (una parada «Museo» de la red de la ciudad sí entra).
+const DE_MUSEO = /\bmuse/;
 // Una playa de cargas, por cómo se llama («Estación de Mercancías», «Güterbahnhof»)
 const DE_CARGAS = /\b(mercancias|freight|goods yard|guterbahnhof|rangierbahnhof|marchandises|gare de triage|scalo merci|mercadorias)\b/;
 // El nombre de una estación, sin la letra del muelle («Rialto "B"» → «Rialto») ni el número de vía o de andén al final («Atocha - Vía 6», «Chamartín (Vía 3)»,
@@ -70,6 +73,7 @@ function fueraEstacion(t, medio) {
   if (medio === 'barco' && (t.tourism || t.attraction === 'boat_ride' || t.mooring === 'cruise' || esTuristico(t.name, t.operator))) return 'barco turístico';
   if (t.disused === 'yes' || t.abandoned === 'yes' || SIN_SERVICIO.test(sinAcentos([t.name, t.operator].filter(Boolean).join(' · ')))) return 'fuera de servicio';
   if (medio === 'tren' && t.usage === 'tourism') return 'tren turístico';
+  if ((medio === 'tren' || medio === 'tranvia') && DE_MUSEO.test(sinAcentos([t.operator, t.network].filter(Boolean).join(' · ')))) return 'tren turístico';
   if (medio === 'tren' && (/^(miniature|freight)$/.test(t.station || '') || /^(freight|industrial|military|test)$/.test(t.usage || '') || DE_CARGAS.test(sinAcentos(t.name)))) return 'no es una estación de pasajeros';
   return null;
 }
@@ -91,9 +95,13 @@ function medioDeRuta(t) {
 // Lo que se saca a mano: { medio, motivo, …etiqueta: valor exacto }. Vale para líneas y para estaciones.
 const sacada = (ajustes, medio, t) => ((ajustes && ajustes.fuera) || []).find(a => a.medio === medio && Object.keys(a).filter(k => k !== 'medio' && k !== 'motivo').every(k => t[k] === a[k]));
 // Cómo se nombra una línea: por su número; si no tiene, por lo que su nombre dice antes de los dos puntos («Funicular dos Guindais: Batalha → Ribeira»).
-export function nombreLinea(t) {
+// v58.61 · Un funicular o un teleférico que por número lleva un código de horario («2440», «GB 2445»: así están los de Suiza) se nombra por sus puntas
+// («First–Grindelwald»): el código no le dice nada a un viajero. En metro, tranvía, tren y barco el número se respeta siempre: ahí sí es la línea que se busca.
+const CODIGO_HORARIO = /^([A-Za-z]{1,4}[\s.-]*)?\d{3,}$/;
+export function nombreLinea(t, medio) {
   const ref = String(t.ref || '').trim(), nombre = String(t.name || '').trim(), antes = nombre.split(':')[0].trim();
-  const n = ref || (nombre.includes(':') && antes.length >= 3 ? antes : nombre) || '?';
+  let n = ref || (nombre.includes(':') && antes.length >= 3 ? antes : nombre) || '?';
+  if ((medio === 'funi' || medio === 'tele') && CODIGO_HORARIO.test(n)) { const de = nombrePunta(t.from), a = nombrePunta(t.to); if (de && a) n = `${de}–${a}`; }
   // hasta 48 letras; uno más largo se corta al final de una palabra y lo dice con «…»
   return n.length <= 48 ? n : n.slice(0, 47).replace(/\s+\S*$/, '').replace(/[\s,;:–—-]+$/, '') + '…';
 }
@@ -198,6 +206,8 @@ export function armarTransporte(crudo, ajustes = {}) {
         const m = metros(e, p); if (m <= PARADA_NOMBRE_M && m < d) { mejor = e; d = m; }
       }
     }
+    // v58.61 · La estación está en OpenStreetMap pero sin nombre, y la parada de la línea sí lo tiene (o es la punta del recorrido): toma ese nombre.
+    if (mejor && !mejor.nombre && nombre) { mejor.nombre = nombre; mejor.nm = nm; }
     return mejor || nueva(medio, nombre, p, false, true);
   };
 
@@ -210,10 +220,17 @@ export function armarTransporte(crudo, ajustes = {}) {
     const a = sacada(ajustes, m.medio, t), motivo = a ? a.motivo : m.motivo || (sinNada ? 'sin número ni nombre' : (x.p || []).length < 2 ? 'sin paradas en la ciudad' : null);
     if (motivo) { descarta(queRuta(t), motivo); continue; }
     const sec = [];
-    for (const [lat, lng, nombre] of x.p) { const e = estacionDe(m.medio, lat, lng, nombre); if (sec[sec.length - 1] !== e) sec.push(e); }
+    // v58.61 · Una parada sin nombre en la punta de un recorrido ENTERO (sin paradas fuera de la caja) y que no es un lazo toma el nombre de esa punta
+    // («from» o «to» del recorrido): en los teleféricos de montaña la estación de arriba muchas veces no tiene nombre. Las del medio quedan sin nombre.
+    const P = x.p, pri = P[0], ult = P[P.length - 1];
+    const conPuntas = !(x.fuera > 0) && t.roundtrip !== 'yes' && metros({ lat: pri[0], lng: pri[1] }, { lat: ult[0], lng: ult[1] }) > PARADA_CERCA_M;
+    P.forEach(([lat, lng, nombre], i) => {
+      const n = nombre || (conPuntas ? (i === 0 ? nombrePunta(t.from) : i === P.length - 1 ? nombrePunta(t.to) : '') : '');
+      const e = estacionDe(m.medio, lat, lng, n); if (sec[sec.length - 1] !== e) sec.push(e);
+    });
     if (sec.length < 2) { descarta(queRuta(t), 'sin paradas en la ciudad'); continue; }
     const k = claveLinea(m.medio, t);
-    if (!lineas.has(k)) lineas.set(k, { medio: m.medio, ref: nombreLinea(t), color: '', secs: [], rec: [], crudos: [] });
+    if (!lineas.has(k)) lineas.set(k, { medio: m.medio, ref: nombreLinea(t, m.medio), color: '', secs: [], rec: [], crudos: [] });
     const l = lineas.get(k);
     if (!l.color) l.color = colorDe(t.colour);
     l.crudos.push({ sec, to: nombrePunta(t.to), from: nombrePunta(t.from), fuera: x.fuera > 0 ? x.fuera : 0, lazo: t.roundtrip === 'yes' });   // v58.55: hacia dónde va (para la «dirección» del tramo)

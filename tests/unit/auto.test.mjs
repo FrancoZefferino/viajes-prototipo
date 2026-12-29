@@ -172,9 +172,11 @@ t(l.mode === 'transit', '58.57: Venecia con «auto» elegido: el tramo va en tra
 l = leg('v-marcos', 'v-rialto', { fitness: 6, move: 'auto' }, 'venecia', () => ({ [clave('v-marcos', 'v-rialto')]: 'auto' }));
 t(l.mode !== 'auto' && !l.forced, '58.57: Venecia con un «auto» a mano guardado: no va en auto', [l.mode, l.forced]);
 {
+  // v58.61: el par tiene que ser un tramo común. Desde que Hallstatt tiene sus subidas cargadas, un tramo a un lugar de arriba del funicular
+  // va por el funicular (modo «train») o se camina arriba, con o sin auto: no es lo que se compara acá (eso lo mira subidas.test.mjs)
   const H = Object.values(BY_ID).filter(it => it.city === 'hallstatt' && it.cat !== 'excursion' && it.cat !== 'paseo' && Number.isFinite(it.lat));
   let par = null;
-  for (const a of H) { for (const b of H) { if (a === b) continue; reset({ fitness: 1 }, 'hallstatt'); const x = opt.simulate([a.id, b.id], opt.makeCtx(S, 1)).steps[1].leg; if (x.straight > 0.4 && x.straight < 8 && !x.exc && !x.boat) { par = [a.id, b.id]; break; } } if (par) break; }
+  for (const a of H) { for (const b of H) { if (a === b) continue; reset({ fitness: 1 }, 'hallstatt'); const x = opt.simulate([a.id, b.id], opt.makeCtx(S, 1)).steps[1].leg; if (x.straight > 0.4 && x.straight < 8 && !x.exc && !x.boat && !x.sub && !x.arriba) { par = [a.id, b.id]; break; } } if (par) break; }
   t(!!par, '58.57: (control) Hallstatt tiene dos lugares a más de 400 m para probar', H.length);
   if (par) {
     const sinElegir = leg(par[0], par[1], { fitness: 2 }, 'hallstatt'), conAuto = leg(par[0], par[1], { fitness: 2, move: 'auto' }, 'hallstatt');

@@ -7,6 +7,7 @@ const D = await import('../../src/data/index.js');
 const { CITIES } = await import('../../src/data/cities.js');
 const { TZ } = await import('../../src/lib/tz.js');
 const { autoPlan } = await import('../../src/lib/autoplan.js');
+const { esFueraDelArmado } = await import('../../src/lib/subidas.js');
 const { normalizar } = await import('../../scripts/importador/armar.mjs');
 const { CIUDADES } = await import('../../scripts/importador/ciudades.mjs');
 const CONF = Object.fromEntries(CIUDADES.map(c => [c.id, c]));
@@ -107,9 +108,13 @@ for (const c of ready) {
   const ms = Date.now() - t0, usados = r.assign.map(x => x.id);
   // lo mínimo que se espera: 9 lugares (o el 60 % de la ciudad si es chica), pero nunca más del 80 % de lo que el perfil de la prueba (3 monumentos, 2 museos y 1 parque por día) le puede pedir:
   // un pueblo de montaña como Zermatt tiene 11 parques, 3 museos y 2 monumentos, y con un parque por día el armado propone 7 (no 9)
-  const cuenta = {}; for (const it of D.cityItems(c.id)) cuenta[it.cat] = (cuenta[it.cat] || 0) + 1;
+  // v58.61 · subidas (Franco, 29/12/2026): las cumbres, los glaciares y los casos dudosos de una ciudad con subidas el armado no los elige nunca
+  // (siguen en el mapa), así que no cuentan para lo que se le puede pedir. Franco aceptó que Grindelwald quede con pocos lugares (de sus 7, cuatro
+  // son cumbres o glaciares). En las ciudades sin subidas la cuenta es la de siempre.
+  const elegibles = D.cityItems(c.id).filter(it => !esFueraDelArmado(it.id));
+  const cuenta = {}; for (const it of elegibles) cuenta[it.cat] = (cuenta[it.cat] || 0) + 1;
   const capacidad = Math.min(cuenta.monumento || 0, 9) + Math.min(cuenta.museo || 0, 6) + Math.min(cuenta.parque || 0, 3);
-  const piso = Math.min(9, Math.floor(D.cityItems(c.id).length * 0.6), Math.floor(capacidad * 0.8));
+  const piso = Math.min(9, Math.floor(elegibles.length * 0.6), Math.floor(capacidad * 0.8));
   t(r.assign.length >= piso && new Set(usados).size === usados.length && usados.every(id => D.BY_ID[id] && D.BY_ID[id].city === c.id), `${c.id}: el armado de 3 días propone ${r.assign.length} lugares, sin repetir y todos de la ciudad (${ms} ms)`, [r.assign.length, usados.length, new Set(usados).size]);
   t(ms < 4000, `${c.id}: el armado no se pasa de tiempo`, ms);
 }

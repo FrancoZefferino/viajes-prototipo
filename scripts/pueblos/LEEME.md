@@ -11,8 +11,8 @@ recorrer el casco (pasó en Hallstatt). Desde la v58.60, en los pueblos de la li
 
 En las ciudades que no son pueblos **no cambia nada** (ni el armado ni el orden del día ni lo que recibe el planificador).
 
-Definido con Franco el 28/12/2026. Las subidas (funiculares, teleféricos) son la v58.61 y no están acá: hoy la app sigue tratando una subida
-como una caminata en llano.
+Definido con Franco el 28/12/2026. Las subidas (funiculares, teleféricos) llegaron en la v58.61 y no están acá: ver `scripts/subidas/LEEME.md`.
+En Hallstatt la subida es obligatoria y va después del pueblo (el paseo va primero por esta regla).
 
 ## 1. La regla
 
@@ -106,8 +106,8 @@ regla.mjs + el catálogo    ┘                         │
 
 ## 4. Casos conocidos
 
-- **Sarandë (22.613, 2023) y Akureyri (20.050, 2025)** pasan los 20.000. Están en `ADENTRO` porque estaban en la lista que aprobó Franco con la
-  población «a verificar» y no se sacan sin avisarle. **Esperan su decisión.**
+- **Sarandë (22.613, 2023) y Akureyri (20.050, 2025)** pasan los 20.000. Están en `ADENTRO`: estaban en la lista que aprobó Franco con la
+  población «a verificar» y, avisado, las dejó. **Aceptadas por Franco el 28/12/2026**, como excepción.
 - **Asís, Kutná Hora y Sighișoara** pasan los 20.000 (el municipio); Franco las aceptó como excepción el 28/12/2026.
 - **Killarney** cumple la regla pero está en `AFUERA`: su paseo con más lugares es el de Muckross, a 3,8 km del centro.
 - **Kotor: 562 habitantes (2023).** Es el dato de Wikidata para la localidad (el casco, elemento Q171080), no para el municipio, que es bastante
@@ -129,7 +129,10 @@ regla.mjs + el catálogo    ┘                         │
 - **Ningún día del pueblo se puede armar** (todos con excursión o sin horario): el paseo no entra y el armado lo avisa.
 - **Ajuste por caminata**: si el paseo del pueblo es lo que hace pasar el día de lo que la persona quiere caminar, la ventana dice «es el
   paseo del pueblo. Si querés caminar menos, lo podés sacar a mano» (motivo `pueblo` en `src/lib/exceso.js`), no «es imprescindible para vos».
-- **Hallstatt, el osario (Beinhaus)** no está: no vino en lo descargado. Entra cuando se vuelva a descargar la ciudad.
+- **Hallstatt, el osario (Beinhaus)** no está: no vino en lo descargado. Se buscó el 29/12/2026: en Wikidata es **Q37855200** («Karner,
+  Michaelskapelle», capilla, 47.563638 / 13.64868), pero tiene artículo en menos de 3 idiomas y la descarga de Hallstatt pide 3 o más (`dl: 3`),
+  así que `incluir` solo no alcanza (fuerza un lugar que ya vino, no lo trae). En OpenStreetMap no apareció con nombre en lo descargado. Para
+  sumarlo hay que hacer que la descarga traiga también lo pedido en `incluir` y volver a descargar Hallstatt: queda para una próxima versión.
 
 ## 5. Pruebas
 
@@ -170,10 +173,13 @@ regla.mjs + el catálogo    ┘                         │
 
 ## 7. Lo que sigue (no hecho)
 
-- **v58.61 · Subidas**: funiculares y teleféricos como forma de llegar (Hallstatt: el pueblo completo y después la subida en funicular;
-  Innsbruck: Nordkette). Hoy la subida se cuenta como caminata en llano.
+- **Subidas** (funiculares y teleféricos como forma de llegar): hecho en la v58.61, ver `scripts/subidas/LEEME.md`.
+- **¿El paseo debería dejar de ir primero solo cuando no entra antes de una entrada con hora?** Medido el 29/12/2026 (no se cambió nada): en
+  696 días de prueba de los 29 pueblos, sin entrada con hora el día arranca por el paseo en 170 de 174; con una entrada, en 342 de 522. De los
+  180 que no, en 115 el paseo no entra antes de la entrada (lo esperado) y en 65 sí entraba: ahí lo frena otra cosa (sobre todo que el día
+  terminaría más de 45 minutos después, o un lugar que cierra). Apretar la regla cambiaría más o menos 1 de cada 8 días con entrada, a costa
+  de días más largos o de pasar un cierre. La medición es aproximada (compara con un orden de referencia, no con todos). Decide Franco.
 - **Paseos por país**: Franco tiene armados paseos «más lindos» por país (historia, belleza, calles importantes). Van en versiones aparte,
   después de esta; pueden cambiar cuál es el paseo principal de un pueblo: al cambiarlos, correr `generar.mjs`.
 - **Centros guardados** de Akureyri, Cetinje y San Marino: revisar (el paseo principal queda lejos del centro que tiene cargado la ciudad). No
   afecta a esta regla, que mide sobre los lugares y no sobre el centro.
-- **Decisión de Franco pendiente**: Sarandë y Akureyri (sección 4).

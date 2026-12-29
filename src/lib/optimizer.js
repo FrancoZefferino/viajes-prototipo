@@ -23,6 +23,9 @@
 //   y no entra en el cálculo del orden: poner una pausa no reordena el día.
 // - Pueblos (v58.60): en un pueblo (lib/pueblos.js), el día que tiene su paseo principal arranca por el paseo y lo de afuera va después,
 //   salvo que eso traiga un problema de horario o alargue el día más de 45 minutos (ver orderDay). En las demás ciudades no cambia nada.
+// - Subidas (v58.61): en una ciudad con funiculares o teleféricos cargados (lib/subidas.js), a un lugar de arriba se llega solo por su subida
+//   (hasta la estación de abajo, la espera, el viaje y lo que se camina arriba), arriba solo se camina y lo de una misma subida se hace
+//   en un solo viaje (ver baseLeg, modoSubida y simulate). En las demás ciudades no cambia nada.
 // Tiempos de transporte ESTIMADOS hasta conectar la API de Île-de-France Mobilités.
 // =====================================================================
 import { BY_ID, cityTransport } from '../data/index.js';
@@ -37,6 +40,7 @@ import { windowOf } from './transfers.js';
 import { pauseMin } from './pausas.js';
 import { getCity } from '../data/cities.js';
 import { paseoDePueblo, CERCA_PUEBLO_KM } from './pueblos.js';
+import { haySubidas, tramoSubida, mismoNivel, cierreDe, cerradasEl, arribaDe, finalDe } from './subidas.js';
 
 export { walkLimits };
 export const WALK_SPEED = 4.5; // km/h
@@ -121,15 +125,28 @@ export function makeCtx(S, d, extra = {}) {
   const lm = j && S.limits ? S.limits[j.legId + ':' + j.off] : null;
   // «Desde las…» elegido para esta jornada, cuando es antes de las 09:30 (lo más tarde se marca por visita con «no antes de las…»)
   const sf = j && S.starts ? S.starts[j.legId + ':' + j.off] : null;
-  return { fixed, outside, after, pause, tour, limitMax: Number.isInteger(lm) ? lm : null, dayFrom: Number.isInteger(sf) ? sf : null, wd: dt.getDay(), month: dt.getMonth() + 1, hotel: hotelOf(d), city: j && j.city, profile: profileFor(S, j && j.city), prefs: S.legPrefs || {},
+  // v58.61: la fecha del día (AAAA-MM-DD), para los cierres con fecha de una subida (lib/subidas.js)
+  const fecha = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+  return { fixed, outside, after, pause, tour, limitMax: Number.isInteger(lm) ? lm : null, dayFrom: Number.isInteger(sf) ? sf : null, wd: dt.getDay(), month: dt.getMonth() + 1, fecha, hotel: hotelOf(d), city: j && j.city, profile: profileFor(S, j && j.city), prefs: S.legPrefs || {},
     startMin: Math.max(extra.startMin || 0, w.from || 0), endMax: w.out ? w.until : null, trf: w, cut: cutOf(d), sigue: !!(sig && sig.date === j.date) };
 }
 
+// v58.61 · SUBIDAS (definido con Franco el 29/12/2026; la regla y los datos están en lib/subidas.js). SUB: ¿la ciudad del día que se está
+// simulando tiene subidas cargadas? Lo fija simulate(); en las demás ciudades baseLeg no consulta nada y todo queda exactamente como antes.
+// Un tramo con un lugar de arriba en alguna punta lleva:
+//   l.arriba = true   los dos están arriba, en la misma parada: se camina y nada más (no hay transporte, taxi ni auto);
+//   l.sub             se va por la subida (lo que devuelve tramoSubida) y l.acc, el tramo que se hace abajo: hasta la estación de abajo,
+//                     desde ella, o de una estación a otra. Dos lugares a metros en el mapa pero en niveles distintos SÍ tienen tramo.
+let SUB = false;
+const SUBIDA_PEN = 240;   // minutos equivalentes por cada vez de más que el día sube por una misma subida («en un solo viaje»)
 function baseLeg(a, b) {
   const straight = distKm(a, b);
-  if (straight < 0.04) return { from: a, to: b, none: true, km: 0, min: 0, mode: 'walk' };
+  const sb = SUB ? tramoSubida(a, b) : null;
+  if (straight < 0.04 && !(sb && !sb.arriba)) return { from: a, to: b, none: true, km: 0, min: 0, mode: 'walk' };
   const r = getRoute([a, b]);
-  return { from: a, to: b, straight, walkKm: r ? r.km : straight * 1.3, real: !!r, key: legKey(a, b), exc: a.access || b.access || null };
+  const l = { from: a, to: b, straight, walkKm: r ? r.km : straight * 1.3, real: !!r, key: legKey(a, b), exc: a.access || b.access || null };
+  if (sb) { if (sb.arriba) l.arriba = true; else { l.sub = sb; l.acc = sb.acc ? baseLeg(sb.acc[0], sb.acc[1]) : null; } }
+  return l;
 }
 // Cada ciudad puede ajustar el transporte (city.transit: { base, speed, label }) y la caminata (city.walkFactor: subidas)
 let CT = { ...TUNE, label: 'transporte público', walkFactor: 1 };
@@ -149,6 +166,20 @@ function setMode(l, mode) {
   else if (mode === 'taxi') { l.km = l.straight; l.min = taxiMinutes(l.straight); l.label = 'taxi o app'; }   // v58.56
   else if (mode === 'auto') { l.km = l.straight; l.min = autoMinutes(l.straight); l.label = 'auto'; }   // v58.57
   else { l.km = l.straight; l.min = Math.round(CT.transitBase + l.straight * CT.transitDetour / CT.transitSpeed * 60); l.label = CT.label; }
+}
+// v58.61 · Un tramo que va por una subida. El tramo de abajo (l.acc) se resuelve como cualquier tramo, a pie o en lo que corresponda
+// (modoAbajo lo decide con la misma regla de siempre); después van la espera, el viaje y lo que se camina arriba (los minutos que da el sitio
+// oficial o, si no, los de la distancia con la pendiente de la ciudad). Se muestra como un tramo «en tren» con el nombre de la subida.
+// l.pieKm: lo que se camina dentro del tramo (hasta la estación, si se va a pie, y arriba): cuenta en el «A pie» del día y en su máximo.
+function modoSubida(l, modoAbajo) {
+  const s = l.sub;
+  let a = null;
+  if (l.acc && !l.acc.none) { a = { ...l.acc }; setMode(a, modoAbajo(a)); }   // una copia: el tramo base se comparte entre simulaciones
+  l.acc = a;
+  l.arribaMin = s.pieFijoMin + (s.pieLibreKm > 0 ? Math.max(1, Math.round(s.pieLibreKm / WALK_SPEED * 60 * CT.walkFactor)) : 0);
+  l.pieKm = s.arribaKm + (a && a.mode === 'walk' ? a.km : 0);
+  l.mode = 'train'; l.km = l.straight; l.label = s.como;
+  l.min = (a ? a.min : 0) + s.esperaMin + s.viajeMin + l.arribaMin;
 }
 
 // v58.51 · Caminatas 2: ¿este tramo se camina? lim = walkLimits(perfil): el tramo de la tabla es un tope duro.
@@ -178,6 +209,7 @@ export function legsOverCap(kms, fixedKm, dayKm) {
 
 export function simulate(order, ctx, cache) {
   CT = cityTune(ctx.city);
+  SUB = haySubidas(ctx.city);   // v58.61
   const lim = walkLimits(ctx.profile);
   const its = order.map(id => BY_ID[id]);
   const getLeg = (ka, a, kb, b) => {
@@ -193,7 +225,7 @@ export function simulate(order, ctx, cache) {
   let pos = ctx.startPos || ctx.hotel, posK = ctx.startPos ? 'S' : 'H';
   for (const it of its) {
     legs.push(pos ? getLeg(posK, pos, it.id, it) : null);
-    if (it.end) { pos = { lat: it.end.lat, lng: it.end.lng, access: it.access, island: it.island }; posK = it.id + '@e'; }
+    if (it.end) { pos = { lat: it.end.lat, lng: it.end.lng, access: it.access, island: it.island, ...(SUB ? { de: finalDe(it) } : {}) }; posK = it.id + '@e'; }   // de (v58.61): de qué paseo es este final (un paseo de arriba termina arriba; una caminata propia, donde está su último lugar)
     else { pos = it; posK = it.id; }
   }
   const back = ctx.hotel && its.length ? getLeg(posK, pos, 'H', ctx.hotel) : null;
@@ -213,6 +245,15 @@ export function simulate(order, ctx, cache) {
     const p0 = ctx.prefs[l.key];
     const pref = p0 === 'walk' || p0 === 'transit' ? p0 : p0 === 'taxi' ? (CT.water ? 'transit' : 'taxi') : p0 === 'auto' && enAuto ? 'auto' : null;
     const otherIsland = CT.water && (l.from.island || 'main') !== (l.to.island || 'main');   // Venecia: entre islas no se camina
+    // v58.61 · subidas: arriba solo se camina (ni el máximo del día ni una elección guardada lo cambian) y un tramo por la subida resuelve
+    // su parte de abajo con la regla de siempre (más de 10 km, tren o auto; si no, a pie o en lo que no se camina). Lo elegido a mano para
+    // ese par de lugares antes de la v58.61 no se aplica: el tramo ya no es el mismo.
+    if (l.arriba) { setMode(l, 'walk'); continue; }
+    if (l.sub) {
+      modoSubida(l, a => (a.straight > 10 && !CT.water ? (enAuto ? 'auto' : 'train')
+        : walksLeg(lim, ctx.profile.priority, a.walkKm, a.walkKm / WALK_SPEED * 60 * CT.walkFactor, CT.transitBase + a.straight * CT.transitDetour / CT.transitSpeed * 60) ? 'walk' : noWalk));
+      continue;
+    }
     if (l.exc && !/vaporetto|barco/.test(l.exc.label)) setMode(l, enAuto && !organizada(l) ? 'auto' : 'train');   // excursión en tren (en auto, para quien viaja en auto y va por su cuenta)
     else if (otherIsland || l.exc) { setMode(l, 'transit'); l.boat = CT.water; }       // excursión en barco o cambio de isla
     else if (l.straight > 10 && !CT.water) setMode(l, enAuto ? 'auto' : 'train');
@@ -228,8 +269,10 @@ export function simulate(order, ctx, cache) {
   // que no esté fijado a mano (antes, solo los de más de 600 m). Si aun así no entra, el día queda con su número real.
   const paseosKm = its.filter(i => i.cat === 'paseo').reduce((s, i) => s + i.km, 0);
   const visitasKm = its.filter(i => CATS_VISITA.includes(i.cat)).length * VISITA_KM;
-  const aPie = all.filter(l => l.mode === 'walk'), cands = aPie.filter(l => !l.forced);
-  const fijoKm = aPie.filter(l => l.forced).reduce((s, l) => s + l.km, 0) + paseosKm + visitasKm;
+  // v58.61: lo que se camina arriba no se puede pasar a transporte (no hay), y lo que se camina dentro de un tramo de subida (subKm) tampoco
+  const aPie = all.filter(l => l.mode === 'walk'), cands = aPie.filter(l => !l.forced && !l.arriba);
+  const subKm = SUB ? all.reduce((s, l) => s + (l.sub ? l.pieKm : 0), 0) : 0;
+  const fijoKm = aPie.filter(l => l.forced || l.arriba).reduce((s, l) => s + l.km, 0) + paseosKm + visitasKm + subKm;
   for (const i of legsOverCap(cands.map(l => l.km), fijoKm, lim.day)) { setMode(cands[i], noWalk); cands[i].capped = true; }
   // v58.58 · Caminatas 5B (definido con Franco el 27/12/2026): lo que se camina hasta las estaciones. En un tramo en transporte público al que
   // se le muestra una línea (lib/lineas.js) se anota cuánto se camina hasta sus estaciones (l.estKm: el mismo número del bloque de la línea,
@@ -245,7 +288,7 @@ export function simulate(order, ctx, cache) {
   let estKm = 0;
   if (!ctx.sinEst && !CT.water && ctx.city && cityTransport(ctx.city)) for (const l of all) if (l.mode === 'transit') { l.estKm = kmHastaEstaciones(rutaDeTramo(l, ctx.city, ctx.profile)); estKm += l.estKm; }
   // walkKm sigue siendo traslados a pie + paseos, sin los 200 m: quien lo muestra suma las visitas una sola vez (caminata.js)
-  const walkTotal = all.filter(l => l.mode === 'walk').reduce((s, l) => s + l.km, 0) + paseosKm;
+  const walkTotal = all.filter(l => l.mode === 'walk').reduce((s, l) => s + l.km, 0) + paseosKm + subKm;   // (v58.61: y lo que se camina en los tramos de subida)
   // 4) horarios
   const fx = Object.values(ctx.fixed);
   const cut = ctx.cut || null;   // día cortado: { s: empieza, a: pausa, b: retoma, e: termina } en minutos
@@ -295,11 +338,15 @@ export function simulate(order, ctx, cache) {
       offSeason = !!(it.months && !it.months.includes(ctx.month));
       if (closedDay || offSeason) pen += 500;
     }
+    // v58.61: si la subida de este lugar no funciona ese día (cierre con fecha del sitio oficial) no se puede llegar, tampoco para verlo
+    // «por fuera»: cuenta como cerrado ese día y lleva el motivo (sinSubida). Hace falta la fecha del día (ctx.fecha).
+    const sinSubida = SUB && ctx.fecha ? cierreDe(it, ctx.fecha) : null;
+    if (sinSubida) { if (!closedDay && !offSeason) pen += 500; closedDay = true; }
     if (it.meal) pen += Math.min(...MEALS.map(([a, b]) => (st < a ? a - st : st > b ? st - b : 0))) * 1.5;
     let pz = 0;
     if (PZ && i < its.length - 1) { const lugar = it.parent || it.id; if (PZ[lugar] > 0 && ultimoDe[lugar] === i) pz = PZ[lugar]; }
     steps.push({ id: it.id, it, leg: l, arrive, start: st, end: st + visit, fixed, outside, closedDay, offSeason,
-      late: fixed != null && arrive > fixed, lateClose, close, pause: pz });
+      late: fixed != null && arrive > fixed, lateClose, close, pause: pz, ...(sinSubida ? { sinSubida } : {}) });
     t = st + visit + pz;
     pauseTotal += pz;
   });
@@ -308,7 +355,19 @@ export function simulate(order, ctx, cache) {
   const transitLegs = all.filter(l => l.mode !== 'walk').length;
   // v58.56: un tramo en taxi «molesta» igual (pedirlo, esperarlo, pagarlo). v58.57: y uno en auto también (estacionar), salvo los que sin auto
   // irían en tren (excursiones y más de 10 km), que tampoco contaban.
-  const nuisance = all.filter(l => l.mode === 'transit' || l.mode === 'taxi' || (l.mode === 'auto' && !l.exc && l.straight <= 10)).length * TUNE.transitNuisance;
+  // v58.61: en un tramo de subida «molesta» su parte de abajo, si no se hace a pie; el funicular en sí no (es parte de la visita)
+  const nuisance = all.filter(l => l.mode === 'transit' || l.mode === 'taxi' || (l.mode === 'auto' && !l.exc && l.straight <= 10)
+    || (l.sub && l.acc && (l.acc.mode === 'transit' || l.acc.mode === 'taxi' || l.acc.mode === 'auto'))).length * TUNE.transitNuisance;
+  // v58.61 · «en un solo viaje»: cada vez de más que el día sube por una misma subida se castiga. La vuelta y pasar de una parada a otra no cuentan.
+  let viajesDeMas = 0;
+  // Un día sin alojamiento empieza en su primer lugar, sin tramo: si ese lugar está arriba, su subida ya cuenta (bajar y volver a subir es un viaje de más).
+  // Lo mismo en el Modo Viaje cuando se sale de una visita de arriba (ctx.startPos.de).
+  if (SUB) {
+    const ya = {}, n0 = ctx.startPos ? arribaDe(ctx.startPos) : steps.length && !steps[0].leg ? arribaDe(steps[0].it) : null;
+    if (n0) ya[n0.s.id] = true;
+    for (const l of all) if (l.sub && l.sub.sube) { if (ya[l.sub.sube]) viajesDeMas++; ya[l.sub.sube] = true; }
+    pen += viajesDeMas * SUBIDA_PEN;
+  }
   const straightKm = all.reduce((s2, l) => s2 + l.straight, 0);
   const end = t + (b ? b.min : 0);
   // día de salida de una ciudad: si el recorrido no termina antes de la hora límite (salida − 3 h), se castiga y se avisa
@@ -325,7 +384,7 @@ export function simulate(order, ctx, cache) {
     // pasarse de la hora en que querías terminar y dejar la mañana vacía (se corre todo) se castigan un poco
     pen += Math.max(0, end - cut.e) * 3 + (t - dayStart) * 0.2;
   }
-  return { steps, back: b, travel, walkKm: walkTotal, estKm, transitLegs, straightKm, dayStart, dayFrom, end, cutAt, cut, pauseMin: pauseTotal, endMax: ctx.endMax, overTransfer, limitMax: ctx.limitMax == null ? null : ctx.limitMax, overLimit, lateFixed,
+  return { steps, back: b, travel, walkKm: walkTotal, estKm, transitLegs, straightKm, dayStart, dayFrom, end, cutAt, cut, pauseMin: pauseTotal, endMax: ctx.endMax, overTransfer, limitMax: ctx.limitMax == null ? null : ctx.limitMax, overLimit, lateFixed, viajesDeMas,
     cost: travel + wait * 0.25 + pen + nuisance + straightKm * TUNE.perKm };
 }
 
@@ -488,6 +547,7 @@ export function makeBlocks(ids, ctx = {}) {
         const pr = projectOnPath(BY_ID[w].path, it);
         if ((after[id] || 0) !== (after[w] || 0)) continue;   // lo que ya tenías y lo que se suma después no se mezclan en una caminata
         if (islandOf(it) !== islandOf(BY_ID[w])) continue;     // Venecia: lo que está en otra isla no queda "en el camino" (hay agua en el medio)
+        if (!mismoNivel(it, BY_ID[w])) continue;               // v58.61: un lugar de arriba de una subida no queda "en el camino" de un paseo de abajo (ni al revés)
         if (pr.dist <= onwayKm(BY_ID[w]) && (!best || pr.dist < best.pr.dist)) best = { w, pr };
       }
       if (best) near.get(best.w).push({ id, t: best.pr.t, dist: best.pr.dist });
@@ -519,7 +579,7 @@ export function pegadosOf(ids, blocks = []) {
   const dist = (a, b) => { let m = Infinity; for (const p of pts(a)) for (const q of pts(b)) m = Math.min(m, hopKm(p, q)); return m; };
   const near = new Map(its.map(a => [a.id, new Set()])), pairs = [];
   for (let i = 0; i < its.length; i++) for (let j = i + 1; j < its.length; j++) {
-    if (dist(its[i], its[j]) < PEGADO_KM) { near.get(its[i].id).add(its[j].id); near.get(its[j].id).add(its[i].id); pairs.push([its[i].id, its[j].id]); }
+    if (dist(its[i], its[j]) < PEGADO_KM && mismoNivel(its[i], its[j])) { near.get(its[i].id).add(its[j].id); near.get(its[j].id).add(its[i].id); pairs.push([its[i].id, its[j].id]); }   // v58.61: pegados solo en el mismo nivel
   }
   // grupo de cada lugar: el bloque que lo contiene (si no está en ninguno, él solo)
   const groupOf = {}, members = {};
@@ -723,8 +783,10 @@ const placeSig = id => {
   return !it ? '-' : [it.lat, it.lng, it.end ? it.end.lat + '/' + it.end.lng : '', it.open, it.close, it.visit, it.cat === 'paseo' ? it.km : '', it.closed ? it.closed.join('') : '', it.months ? it.months.join('.') : '', it.meal ? 1 : 0].join(',');
 };
 export function planDay(ids, ctx) {
-  const key = ids.join(',') + '|' + ids.map(placeSig).join(';') + '|' + JSON.stringify(ctx.fixed) + '|' + JSON.stringify(ctx.outside) + '|' + JSON.stringify(ctx.after || {}) + '|T' + Object.keys(ctx.tour || {}).sort().join(',') + '|' + (ctx.hotel ? ctx.hotel.lat + ',' + ctx.hotel.lng : '') + (ctx.startPos ? '@' + ctx.startPos.lat.toFixed(4) + ',' + ctx.startPos.lng.toFixed(4) : '') +
-    '|' + ctx.profile.fitness + ctx.profile.priority + moveMode(ctx.profile) + '|' + ctx.wd + ctx.month + '|' + (ctx.startMin || 0) + '|F' + (ctx.dayFrom == null ? '' : ctx.dayFrom) + '|' + (ctx.endMax == null ? '' : ctx.endMax) + '|L' + (ctx.limitMax == null ? '' : ctx.limitMax) + '|' + JSON.stringify(ctx.cut || null) + '|' + (ctx.city || '') + (ctx.sinPueblo ? '|sinP' : '') + (ctx.sigue ? '|sig' : '') + '|' + getVersion();
+  const cerradas = ctx.fecha ? cerradasEl(ctx.city, ctx.fecha) : '';
+  const key = ids.join(',') + '|' + ids.map(placeSig).join(';') + '|' + JSON.stringify(ctx.fixed) + '|' + JSON.stringify(ctx.outside) + '|' + JSON.stringify(ctx.after || {}) + '|T' + Object.keys(ctx.tour || {}).sort().join(',') + '|' + (ctx.hotel ? ctx.hotel.lat + ',' + ctx.hotel.lng : '') + (ctx.startPos ? '@' + ctx.startPos.lat.toFixed(4) + ',' + ctx.startPos.lng.toFixed(4) + (ctx.startPos.de ? '^' + ctx.startPos.de : '') : '') +
+    '|' + ctx.profile.fitness + ctx.profile.priority + moveMode(ctx.profile) + '|' + ctx.wd + ctx.month + '|' + (ctx.startMin || 0) + '|F' + (ctx.dayFrom == null ? '' : ctx.dayFrom) + '|' + (ctx.endMax == null ? '' : ctx.endMax) + '|L' + (ctx.limitMax == null ? '' : ctx.limitMax) + '|' + JSON.stringify(ctx.cut || null) + '|' + (ctx.city || '') + (ctx.sinPueblo ? '|sinP' : '') + (ctx.sigue ? '|sig' : '') + '|' + getVersion()
+    + (cerradas ? '|sc' + cerradas : '');   // v58.61: las subidas que no funcionan ese día cambian el mejor orden (en las demás ciudades no agrega nada)
   if (memo.has(key)) return memo.get(key);
   // Lo que el usuario elige a mano para un tramo («Ir a pie» / «Usar transporte público») cambia ese tramo, no el orden del día:
   // si entrara en el cálculo, el plan se reordenaba para esquivar justo el tramo que acababa de elegir (v58.1).

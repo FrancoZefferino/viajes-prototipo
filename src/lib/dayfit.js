@@ -20,6 +20,7 @@ import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN } from './optimiz
 import { journeys, jour, jNum, hotelOf, dIdx, tripDate } from './trip.js';
 import { fmt } from './utils.js';
 import { dayBudgetOf, slackExtra, MUST_SLACK } from './autoplan.js';
+import { grupoDe, cierreDe, infoSubida } from './subidas.js';
 
 const LATE_END = 22 * 60;   // un día no se deja terminando después de las 22 h (el mismo aviso de «Jornada extensa»)
 
@@ -44,7 +45,7 @@ export const evalUpTo = d => { const J = journeys(); return evalDay(d, d > 0 && 
 export function problemsOf(sim) {
   const out = [];
   for (const s of sim.steps) {
-    if (s.outside) continue;
+    if (s.outside && !s.sinSubida) continue;   // (v58.61: si la subida no funciona ese día, tampoco se llega para verlo por fuera)
     const kind = s.closedDay ? 'closed' : s.offSeason ? 'season' : s.lateClose ? 'late' : null;
     if (kind) out.push({ id: s.id, rootId: s.it.parent || s.id, kind, fixed: s.fixed != null, step: s });
   }
@@ -73,6 +74,7 @@ export function monthsText(months) {
 export function problemText(p, d) {
   const s = p.step, it = BY_ID[p.rootId] || s.it, name = it.name;
   if (p.kind === 'tarde') return `No llegás a «${name}» a las ${fmt(s.fixed)}: con el recorrido de ese día llegarías a las ${fmt(s.arrive)}.`;
+  if (p.kind === 'closed' && s.sinSubida) { const i = infoSubida(it); return `No se puede subir a «${name}» ese día${i ? ` (${i.como}: ${s.sinSubida}, según ${i.sitio})` : ''}.`; }   // v58.61
   if (p.kind === 'closed') return `«${name}» está cerrado ese día (cierra los ${CLOSED_TXT[tripDate(d).getDay()]}).`;
   if (p.kind === 'season') return `«${name}» no abre en esa época${it.months ? ' (abre ' + monthsText(it.months) + ')' : ''}.`;
   if (p.fixed) return `«${name}» tiene horario fijado a las ${fmt(s.fixed)} y la visita terminaría a las ${fmt(s.end)}, después del cierre (${s.it.close}).`;
@@ -102,7 +104,12 @@ const hasTicketOn = (e, d) => S.tickets.some(t => t.placeId === e.id && dIdx(t.d
 // Lo que nunca se toca solo: horario fijado, entrada comprada, excursiones y lo que creó la persona (lugares y paseos propios)
 export const locked = (e, d) => { const it = BY_ID[e.id]; return !it || !!e.time || it.cat === 'excursion' || !!it.mine || !!it.custom || hasTicketOn(e, d); };
 export const dayHas = (k, f) => entriesOf(k).some(e => f(BY_ID[e.id], e));
-export const closedOnDay = (it, k) => { const dt = tripDate(k); return it.closed.includes(dt.getDay()) || !!(it.months && !it.months.includes(dt.getMonth() + 1)); };
+// v58.61: también está cerrado el día en que su subida no funciona (lib/subidas.js); isoDe: la fecha del día k como AAAA-MM-DD
+const isoDe = k => { const dt = tripDate(k); return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0'); };
+export const closedOnDay = (it, k) => { const dt = tripDate(k); return it.closed.includes(dt.getDay()) || !!(it.months && !it.months.includes(dt.getMonth() + 1)) || cierreDe(it, isoDe(k)) != null; };
+// v58.61 · SUBIDAS: los lugares de una misma subida van el mismo día (un solo viaje). ¿Pasar esta visita al día k la separa de los suyos?
+// (solo cuentan los días del viaje: un lugar que quedó fuera del viaje, al acortarlo, no está «en otro día»)
+export const separaSubida = (id, k) => { const g = grupoDe(id); return !!g && S.assign.some(a => a.id !== id && a.day !== k && jour(a.day) && BY_ID[a.id] && grupoDe(a.id) === g); };
 // Cómo está un día (y el que arranca cuando este termina, si comparten fecha): visitas que no entran, horas de más y si pasa de las 22 h
 const healthOf = list => ({
   n: list.reduce((x, ev) => x + problemsOf(ev.sim).length, 0),
@@ -153,6 +160,7 @@ export function moveTargets(d, id, { max = 3, maxTry = 20 } = {}) {
 // Lo usan el repaso de horarios (repairDays) y, desde la v58.53, el ajuste por caminata (lib/exceso.js).
 export function roomOn(e, k, { must, capOf, slack, budget }) {
   const it = BY_ID[e.id], im = must.has(e.id), J = journeys();
+  if (separaSubida(e.id, k)) return false;   // v58.61: no se parte el grupo de una subida (ni el repaso de horarios ni el ajuste por caminata)
   const cp = capOf && capOf[k] ? capOf[k][it.cat] : null;
   if (!im && cp != null) {
     const n = entriesOf(k).filter(a => BY_ID[a.id].cat === it.cat).length;
@@ -214,7 +222,7 @@ export function repairDays(o = {}) {
     if (!list || !list.length) return false;
     const b = lookOf(d); if (!b) return false;
     const used = new Set(S.assign.map(a => a.id)), old = { id: e.id, had: Object.prototype.hasOwnProperty.call(e, 'outside'), outside: e.outside };
-    for (const s of list.filter(x => BY_ID[x.id] && !used.has(x.id) && sameCity(x.id, d)).slice(0, 8)) {
+    for (const s of list.filter(x => BY_ID[x.id] && !used.has(x.id) && sameCity(x.id, d) && !separaSubida(x.id, d)).slice(0, 8)) {   // (v58.61: el reemplazo no parte el grupo de una subida)
       if (!spend()) return false;
       e.id = s.id; if (s.outside) e.outside = true; else delete e.outside;
       const r = look(d);

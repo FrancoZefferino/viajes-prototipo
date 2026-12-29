@@ -31,4 +31,5 @@ export const GEN = [
 ["Q2650841","museo","Alpenverein-Museum","Alpine_Club_Museum",47.2689,11.3949,"10:00","18:00",[1],90,11,"Museo en Austria.","hpv"],
 ["Q814224","monumento","Befreiungsdenkmal",null,47.2637,11.3961,"09:00","19:00",[],15,0,"Monumento en Innsbruck.","hspv"],
 ["Q1544324","parque","Rapoldipark",null,47.2657,11.4064,"07:00","21:00",[],60,0,"Parque en Innsbruck.","hpv"],
+["Q1635786","parque","Nordkettenbahn","Nordkette_Cable_Car",47.311976,11.383566,"00:00","23:59",[],60,0,"Colina en Innsbruck.","hpv"],
 ];

@@ -7,8 +7,8 @@ export const ADENTRO = {
   asis: 'Franco, 28/12/2026: se aceptó como excepción (27.410 habitantes el municipio; el casco antiguo se recorre entero a pie)',
   kutnahora: 'Franco, 28/12/2026: se aceptó como excepción (21.642 habitantes; el centro histórico se recorre entero a pie)',
   sighisoara: 'Franco, 28/12/2026: se aceptó como excepción (23.927 habitantes; la ciudadela se recorre entera a pie)',
-  saranda: 'Está en la lista que aprobó Franco el 28/12/2026 con la población «a verificar». Wikidata da 22.613 habitantes (2023): no cumple la regla. No se saca sin avisarle («si alguno no cumple, te aviso antes de sacarlo»): espera su decisión',
-  akureyri: 'Está en la lista que aprobó Franco el 28/12/2026 con la población «a verificar». Wikidata da 20.050 habitantes (2025): pasa por 50. No se saca sin avisarle: espera su decisión',
+  saranda: 'Franco, 28/12/2026: aceptada como excepción (Wikidata da 22.613 habitantes, 2023: no cumple la regla; estaba en la lista que aprobó con la población «a verificar» y, avisado, la dejó)',
+  akureyri: 'Franco, 28/12/2026: aceptada como excepción (Wikidata da 20.050 habitantes, 2025: pasa por 50; estaba en la lista que aprobó con la población «a verificar» y, avisado, la dejó)',
 };
 
 // AFUERA: cumplen la regla pero no son pueblos para Belanco.

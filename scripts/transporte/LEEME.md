@@ -69,12 +69,22 @@ El S-Bahn de Berlín y el Metro do Porto entran como metro (así están anotados
 - *tren turístico*: `usage=tourism` (el trencito de un parque);
 - *fuera de servicio*: `disused=yes`, `abandoned=yes`, o lo dice su nombre o quien la opera («ehemalige…», «stillgelegt», «former», «fuera de servicio»);
 - *no es una estación de pasajeros*: `usage=freight|industrial|military|test`, `station=miniature|freight`, o una playa de cargas por su nombre
-  («Estación de Mercancías», «Güterbahnhof», «freight»).
+  («Estación de Mercancías», «Güterbahnhof», «freight»);
+- *tren turístico*, también (v58.61): una parada de tranvía o de tren **que opera un museo**, o cuya red lleva «museo» en el nombre (`operator` o
+  `network`: «Bergens Tekniske Museum», «Museumslinjen»). Sale unos pocos días al año. Se mira quién la opera, nunca el nombre de la parada.
 
 **Qué recorridos entran como línea:** metro, tranvía, funicular, teleférico y barco, siempre. **Tren, solo el de cercanías**
 (`service=commuter` o `passenger=suburban|urban`). Los de larga distancia, regionales, nocturnos y los que no dicen su tipo quedan afuera,
 con su motivo en el control. Una línea sin dos paradas dentro de la ciudad tampoco entra, ni un recorrido sin número ni nombre.
 Un nombre de más de 48 letras se corta al final de una palabra, con «…».
+
+**Funicular o teleférico con un código por número (v58.61):** si el número (o lo que el nombre dice antes de los dos puntos) es un código de
+horario («2440», «GB 2445», «FUN 2463»: así están los de Suiza), la línea se nombra por sus puntas («First–Grindelwald», con `from` y `to`). El
+código no le dice nada a un viajero. En metro, tranvía, tren y barco el número se respeta siempre. Sin las dos puntas, queda el código.
+
+**Parada sin nombre en la punta (v58.61):** la parada sin nombre del principio o del final de un recorrido **entero** (sin paradas fuera de la
+caja) y que no es un lazo toma el nombre de esa punta (`from` o `to`); si la estación está en OpenStreetMap pero sin nombre, es esa misma la que
+lo toma. Las del medio quedan sin nombre: no se inventa. Pasa en los teleféricos de montaña (la estación de arriba de Pfingstegg, Stechelberg).
 
 **Sentidos (v58.55):** OpenStreetMap tiene un recorrido por sentido. Una secuencia se guarda en el sentido de su recorrido y **se puede viajar al
 revés solo si** (a) está el recorrido inverso exacto, o (b) no es un lazo (no cierra sobre sí misma ni dice `roundtrip=yes`) y ningún otro recorrido
@@ -209,6 +219,9 @@ Definido con Franco el 27/12/2026, después de medir (en el nivel 2 el día dec�
   cuenta las estaciones de ese tramo.
 - **Cargar las estaciones de una ciudad cambia sus totales:** los días de esa ciudad pasan a sumar esta caminata y pueden aparecer en el aviso.
   No cambia tramos, minutos ni el orden. Lo mismo si se toca «cerca», `A_PIE`, `MAX_A_PIE` o qué línea se elige en `src/lib/lineas.js`.
+- **Un tramo que va por una subida** (funicular, teleférico; v58.61): si a la estación de abajo se llega en transporte, lo que se camina
+  hasta esa parada de transporte **no** se anota (el tramo de abajo va dentro del tramo de la subida, `l.acc`). Sí suma lo que se camina
+  arriba y, si se va a pie, el camino a la estación. Ver `scripts/subidas/LEEME.md`, «Lo que la app no sabe de una subida».
 - Pruebas: `tests/unit/estcuenta.test.mjs` y `tests/browser/t76.py`.
 
 ## 4. Cargar ciudades (paso a paso)
@@ -249,6 +262,16 @@ sección 3c) y pueden aparecer en el aviso de los días que superan el máximo. 
 - **Berlín:** el S-Bahn va como «Metro» junto con el U-Bahn (así está anotado: `light_rail`). «Betriebshof Weißensee» (tranvía, sin línea) parece una cochera,
   pero está anotada como parada. Varias estaciones del norte de la U6 quedaron sin línea.
 - **Madrid:** una línea de media distancia anotada como cercanías se sacó en `ajustes.mjs`.
+- **Bergen (v58.61):** el Bybanen (tren ligero) sale como «Metro 1» y «Metro 2» y la etiqueta es «metro u ómnibus»: es la regla de siempre
+  (`light_rail` → metro, como el S-Bahn de Berlín), pero en Bergen nadie le dice metro. **Queda para decidir con Franco cómo nombrar el tren ligero.**
+  Se sacaron a mano (`ajustes.mjs`) las tres relaciones de la obra de la línea 2 y tres apeaderos de la vieja línea de Voss, por donde hoy solo
+  pasa el tren de vapor del museo. El tranvía de museo («Museumslinjen») sale por la regla nueva. El Fløibanen está guardado como un lazo de una
+  sola mano (sube directo y baja con paradas): de abajo a Fløyen cuenta 1 parada.
+- **Zermatt, Grindelwald y Lauterbrunnen (v58.61):** casi todo son teleféricos y trenes de montaña. Los trenes (Gornergrat, Wengernalp, el de
+  Mürren) quedan sin línea porque no dicen su tipo de servicio, así que sus estaciones muestran «No tenemos cargadas las líneas…»; «Gornergrat»
+  ni siquiera está como estación (solo como parada del recorrido que no entró). Los teleféricos de Zermatt no tienen recorrido anotado en
+  OpenStreetMap (30 estaciones sin línea). «Birg» (Schilthornbahn) no tiene nombre y la estación de arriba del Schilthorn se llama «Skyline View
+  Platform»: así están en OpenStreetMap. **Cómo se sube a cada lugar no sale de acá sino de `scripts/subidas/`** (ver su LEEME).
 - **Ciudades que no usan letras latinas (Atenas, Sofía…):** lo crudo ya guarda `name:es`, `name:en` e `int_name`, pero **todavía no está decidido
   cómo se muestra el nombre** (hoy sale el de `name`, en su alfabeto). Decidirlo con Franco antes de cargar la primera.
 - **Una estación le gana el toque a un paseo a pie** si se toca justo donde están los dos.
@@ -291,6 +314,8 @@ sección 3c) y pueden aparecer en el aviso de los días que superan el máximo. 
 
 - **Hecho (v58.54, parte A):** 10 ciudades — Berlín, Brujas, Hallstatt, Innsbruck, Lisboa, Londres, Madrid, Oporto, París y Venecia.
 - **Hecho (v58.55, parte B):** cada tramo en transporte dice la línea y las estaciones (sección 3b). **No tocó el motor.**
+- **Hecho (v58.61):** 4 ciudades más — Bergen, Grindelwald, Lauterbrunnen y Zermatt (14 en total), con tres reglas generales nuevas (sección 2):
+  el funicular o teleférico con código, la parada sin nombre en la punta y el tranvía de museo. Las 10 ciudades anteriores no cambiaron.
 - **Ómnibus:** la versión que sigue (mostrar la parada más cercana, con el aviso de verificar qué ómnibus tomar).
 - **Carga de las ~240 ciudades restantes:** por tandas, en otros hilos y con un modelo más barato (pedido de Franco).
 - **Hecho (v58.58, Caminatas 5B):** la caminata hasta las estaciones suma al total «A pie» del día y al aviso de los días que superan el máximo

@@ -28,6 +28,8 @@
 // etapa-22.json (v58.46) tampoco: declara como agregados los 85 paseos a pie generados de 60 ciudades del resto de Europa (Dublín, Killarney, Cork, Cracovia, Varsovia, Poznań, Pécs, Bratislava, Luxemburgo, Mónaco, Split, Zagreb, Liubliana, Santorini, Rodas, Salónica, Bucarest, Brașov, Sofía, Plovdiv, Ohrid, Prizren, Tirana, Berat y La Valeta 2 cada una; Galway, Kilkenny, Gdansk, Breslavia, Zakopane, Český Krumlov, Karlovy Vary, Kutná Hora, Eger, Vaduz, San Marino, Zadar, Rovinj, Pula, Hvar, Šibenik, Bled, Piran, Maribor, Sarajevo, Mostar, Kotor, Cetinje, Belgrado, La Canea, Míkonos, Heraclión, Sibiu, Sighișoara, Cluj-Napoca, Timișoara, Veliko Tarnovo, Skopie, Gjirokastër y Sarandë 1 cada una).
 // etapa-23.json (v58.60) tampoco suma ciudades: es la primera que SACA un lugar publicado. Hallstatt tenía la mina de sal dos veces; se quitó una (wd-Q27952749) con el OK
 //   de Franco del 28/12/2026 y se sumó el mirador Welterbe-Blick (agregado).
+// etapa-24.json (v58.61) tampoco suma ciudades: declara como agregado a Innsbruck la Nordkettenbahn (wd-Q1635786, «Top of Innsbruck»: pedido de Franco del 29/12/2026,
+//   para la subida en funicular y teleféricos). Los 30 lugares que ya tenía siguen igual y en el mismo orden.
 //   quitados (opcional): { ciudad: { ids, n, sha256, motivo } } lugares publicados que una etapa sacó a propósito. Un id publicado no se saca sin el OK de Franco
 //   (.claude/rules/datos.md): el motivo es obligatorio y tiene que nombrar ese OK (lo exige tests/unit/ids.test.mjs). n y sha256 son la huella de lo que quedó.
 //   Se guardan con --etapa N --quitar ciudad=motivo (una vez por ciudad): el guion anota como quitados los ids guardados de esa ciudad que hoy no están.
