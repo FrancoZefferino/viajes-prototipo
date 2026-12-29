@@ -18,7 +18,7 @@ import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN, WALK_SPEED, taxi
 import { precioTaxi, textoRango, lineasDeTaxi, hayTaxi, origenPrecio, ciudadesDeReferencia } from './lib/taxi.js';
 import { hayAuto, usaAuto, avisoAuto, avisoSinAuto, medioDelDia, NOTA_PRESUPUESTO_AUTO } from './lib/auto.js';
 import { evalAll, problemsOf, problemText, moveTargets, fitsOn, repairDays, dupIds, dedupeDay, separaSubida } from './lib/dayfit.js';
-import { buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, calendarRef, canGoBack, cityHasStops, onlyTripOn } from './lib/trip.js';
+import { fmtRangeLong, tripSpan, tripGaps, citiesTitle, buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, calendarRef, canGoBack, cityHasStops, onlyTripOn } from './lib/trip.js';
 import { autoPlanSteps } from './lib/autoplan.js';
 import { cleanPause, pauseOptions, pauseLabel, pauseMin, keepPause, PAUSE_NAME_MAX } from './lib/pausas.js';
 import { dayGaps, pauseTrial, dayPauses, jointLost, lostShort, lostLong, groupPause, takePauses, repairWithPauses, pauseKey } from './lib/pausadia.js';
@@ -35,7 +35,7 @@ import { requestRoute, setOnUpdate, routeInfo, routeStatus, retryIn, forgetFail,
 import { geocode, cleanPlace, kmBetween, searchStatus, FAR_KM } from './lib/search.js';
 import { diagText } from './lib/diag.js';
 import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, coincide, esc, escBr, distKm, clampQty, MAX_QTY } from './lib/utils.js';
-import { searchPlaces, flagOf, countryEntries, countLabel, featuredCountries, alphaCountries, pickTitle, searchCitiesIn } from './lib/countries.js';
+import { searchPlaces, flagSvg, countryEntries, countLabel, featuredCountries, alphaCountries, pickTitle, searchCitiesAll } from './lib/countries.js';
 import { loadPhotos, setPhotoCity, loadThumbs, thumbOf, cityPhotoOf, loadCityPhoto, loadCityThumbs, cityThumbOf } from './lib/photos.js';
 import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity, setMe, flyMe, mapProblem, walkLine, drawnLines, drawnStations, goToStation, stationIcon } from './map.js';
 import { GRUPOS_TR, gruposDe, iconoDeTramo } from './lib/estaciones.js';
@@ -134,8 +134,8 @@ function askTrip(what) {
     <div class="stack" style="margin-top:12px"><button class="btn block" onclick="App.planTrip()">${ic('map-pin', 16)} Planificar mi viaje</button><button class="btn block line" onclick="App.close()">Ahora no</button></div>`, 'pop');
 }
 // Empezar un viaje desde cero (primera pantalla: bienvenida y ciudad).
-// modo: true = «Generar itinerario inteligente» sin viaje todavía (al terminar de elegir ciudad y fechas pide las preferencias y arma el itinerario);
-// sin modo = «Definir viaje»: al terminar la app vuelve a Inicio, donde se elige cómo planificar (v58.15: se sacó el modo 'manual', que saltaba al mapa)
+// modo: true = «Planificación inteligente» sin viaje todavía (al terminar de elegir ciudad y fechas pide las preferencias y arma el itinerario);
+// sin modo = «Crear viaje»: al terminar la app vuelve a Inicio, donde se elige cómo planificar (v58.15: se sacó el modo 'manual', que saltaba al mapa)
 function planTrip(modo) { closeModal(true); NT = null; openCityPicker(!S.onboarded, 'new'); if (NT && modo === true) NT.wizard = true; }
 const HINT_MANUAL = 'Tocá un lugar del mapa y elegí el día en que vas a ir.';
 const city = () => getCity(S.trip.city);
@@ -563,16 +563,6 @@ function hotelSearchError(code) {
   return `<div class="small">${HOTEL_ERR[code] || 'No se pudo buscar. Probá de nuevo o señalá el alojamiento en el mapa.'}</div>`
     + (code === 'clave' ? '' : `<button class="btn sm line block" onclick="App.searchHotel()">Reintentar</button>`);   // si el acceso está rechazado, repetir no sirve
 }
-// Lista de ciudades del viaje con sus fechas (al armar un viaje nuevo)
-function legsHtml(legs, ctx) {
-  return `<div class="legs">${legs.map((l, i) => `<div class="legrow">
-      <span class="legdot" style="background:${legColor(i)}"></span>
-      <div class="grow"><b>${esc(cityName(l.city))}</b><small>${fmtRange(l)} · ${legLen(l)} día${legLen(l) > 1 ? 's' : ''}</small></div>
-      <button class="btn sm line" onclick="App.legDates('${ctx}','${l.id}')">Fechas</button>
-      ${legs.length > 1 ? `<button class="link sm danger" onclick="App.legRemove('${ctx}','${l.id}')">Quitar</button>` : ''}
-    </div>`).join('')}</div>
-    <button class="btn sm line block addcity" onclick="App.legAdd('${ctx}')">＋ Agregar otra ciudad</button>`;
-}
 /* ---------------- CIUDADES, FECHAS Y ALOJAMIENTO ---------------- */
 // Una tarjeta por ciudad del viaje, con sus fechas y su alojamiento. Se abre desde Inicio (no es una sección de la barra).
 function hotelBlock(l) {
@@ -742,7 +732,10 @@ function tripFacts() {
   const placed = new Set(S.assign.filter(a => a.day < t.days).map(a => a.id));
   const noHotel = legs.filter(l => !l.hotel).length;
   const needTk = placesNeedingTicket().length;
-  return { legs, names, title: joinNames(names), range: fmtRange({ start: legs[0].start, end: legs[legs.length - 1].end }), days: t.days, places: placed.size, noHotel, needTk };
+  const sp = tripSpan(legs);
+  // head, rangeLong y spanDays (v58.62): el título de Inicio sin lugares («Roma, Italia», «Roma y 3 ciudades más»), las fechas en largo («5–9 de enero») y los días
+  // del primero al último, contando los que quedaron sin destino entre dos ciudades (lo mismo que dice «Revisá tu viaje»; days cuenta solo los días con ciudad)
+  return { legs, names, title: joinNames(names), head: citiesTitle(names, getCity(legs[0].city).country), range: fmtRange({ start: legs[0].start, end: legs[legs.length - 1].end }), rangeLong: fmtRangeLong(sp), spanDays: sp.days, days: t.days, places: placed.size, noHotel, needTk };
 }
 // «Siguiente paso» de Inicio. Solo se muestra con lugares cargados (v58.48): con el viaje vacío repetía los botones de arriba
 function nextStep(f) {
@@ -750,65 +743,73 @@ function nextStep(f) {
   if (f.needTk) return { icon: 'ticket', title: 'Comprá tus entradas', text: `${f.needTk} lugar${f.needTk === 1 ? '' : 'es'} de tu itinerario ${f.needTk === 1 ? 'necesita' : 'necesitan'} entrada. Reservá el horario y evitá las colas.`, btn: 'Ver entradas', act: "App.tab('tickets')" };
   return { icon: 'circle-check', title: 'Tu viaje está listo', text: 'Revisá el recorrido de tu primer día: horarios, traslados y paradas.', btn: 'Ver el Día 1', act: 'App.openDay(0)' };
 }
-// Inicio cuando todavía no hay viaje (v58.15): un solo botón, «Definir viaje» (destino y fechas); «¿Qué sigue?» cuenta los 3 pasos y los 4 atajos quedan abajo
+// «Paso N de 3» (v58.62): crear un viaje es UN solo recorrido de 3 pasos: 1 destinos y fechas (termina en «Revisá tu viaje») · 2 elegir cómo planificar (Inicio) ·
+// 3 organizar el itinerario. Reemplaza a la barra «Destino · Fechas · Planificación» y al «Paso N de 3» propio de «Planificación inteligente», que contaban otra cosa.
+const pasoHtml = n => `<p class="paso">Paso ${n} de 3</p>`;
+// Inicio cuando todavía no hay viaje. v58.62 (dibujo de Franco del 29/12/2026): el título, una foto real del Coliseo, un solo botón («Crear viaje») y «Tu viaje en 3 pasos».
+// Se fueron los 4 atajos (eran las mismas secciones de la barra de abajo) y el dibujo de la brújula.
+// La foto es un archivo de la app (public/inicio-coliseo.webp): se ve sin conexión. Es de Wikimedia Commons, recortada; el crédito completo está en «Acerca de».
+const FOTO_INICIO = { src: 'inicio-coliseo.webp', alt: 'El Coliseo de Roma visto desde el Palatino', credito: 'Foto: Livioandronico2013 · CC BY-SA 4.0' };
 function renderHomeEmpty() {
-  const card = (cls, tab, icon, title, sub) => `<button class="qcard ${cls}" onclick="App.tab('${tab}')"><span class="qic">${ic(icon, 22)}</span><span class="qtx"><b>${title}</b><small>${sub}</small></span>${ic('chevron-right', 14, 'qch')}</button>`;
+  // v58.62 (dibujo de Franco del 29/12/2026): título, foto real del Coliseo (guardada en la app: se ve sin conexión), un solo botón y los 3 pasos. Tocar la foto hace lo mismo que
+  // el botón (hasta la v58.61 todo el recuadro era el botón); el crédito es un enlace aparte, por eso el toque va en la imagen y no en el recuadro.
   const paso = (n, t) => `<li><span class="num" aria-hidden="true">${n}</span><span>${t}</span></li>`;
   $('#pbody').innerHTML = `
   <section class="hero none" id="hero">
-    <button class="herogo" onclick="App.planTrip()" aria-label="Planificá tu próximo viaje: elegí tus destinos y fechas"></button>
-    <span class="heroart" aria-hidden="true">${ic('compass', 96)}</span>
-    <div class="herotxt"><h2>Planificá tu próximo viaje</h2>
-      <p>Elegí tus destinos y fechas para empezar.</p>
-      <div class="herochoices">
-        <button class="choice go" data-go="define" onclick="App.planTrip()"><span class="chic">${ic('map-pin', 26)}</span><span class="chtx"><b>Definir viaje</b><small>Elegí ciudades y fechas</small></span>${ic('chevron-right', 18, 'chch')}</button>
-      </div></div>
+    <div class="herotxt"><h2>Planificá tu viaje a tu manera y en menos tiempo.</h2>
+      <p>Elegí tus destinos y fechas para empezar.</p></div>
+    <figure class="startfoto"><img src="${FOTO_INICIO.src}" alt="${FOTO_INICIO.alt}" width="1080" height="675" decoding="async" onclick="App.planTrip()" onerror="this.closest('figure').remove()">
+      <figcaption><a href="legal/acerca.html#fotos" target="_blank" rel="noopener">${FOTO_INICIO.credito}</a></figcaption></figure>
+    <button class="choice go startgo" data-go="define" onclick="App.planTrip()"><span class="chtx"><b>Crear viaje</b></span>${ic('arrow-right', 20, 'chch')}</button>
   </section>
-  <section class="whatnext" id="quesigue" aria-label="¿Qué sigue?"><h3>¿Qué sigue?</h3>
-    <ol>${paso(1, 'Definir viaje')}${paso(2, 'Elegir cómo planificar')}${paso(3, 'Empezar itinerario')}</ol>
-  </section>
-  <div class="qgrid">
-    ${card('', 'map', 'map', 'Mapa', 'Explorá los lugares de cada ciudad')}
-    ${card('', 'tickets', 'ticket', 'Entradas', 'Gestioná tus entradas y reservas')}
-    ${card('', 'trip', 'briefcase', 'Mi viaje', 'Itinerario, lugares y organización')}
-    ${card('', 'profile', 'sliders-horizontal', 'Preferencias', 'Ajustá tu viaje a tu estilo')}
-  </div>`;
+  <section class="whatnext" id="quesigue" aria-label="Tu viaje en 3 pasos"><h3>Tu viaje en 3 pasos</h3>
+    <ol>${paso(1, 'Elegí destino y fechas')}${paso(2, 'Elegí cómo planificar')}${paso(3, 'Organizá tu itinerario')}</ol>
+  </section>`;
 }
 function renderHome() {
   if (noTrip()) { renderHomeEmpty(); return; }
-  // v58.48 (dibujo de Franco del 23/12/2026): foto más baja; «¿Cómo querés armar tu viaje?» sin recuadro, con el inteligente en verde lleno y el manual en blanco con borde verde;
-  // «Resumen del viaje» en tres columnas con UNA línea por dato. Con lugares cargados: primero «Ver mi itinerario», las dos opciones más chicas y vuelve «Siguiente paso».
+  // v58.48 (dibujo de Franco del 23/12/2026): con lugares cargados: primero «Ver mi itinerario», las dos opciones más chicas, «Resumen del viaje» en tres columnas y «Siguiente paso».
+  // v58.62 (dibujo de Franco del 29/12/2026): con el viaje creado y todavía sin lugares es el «Paso 2 de 3»: el título son las ciudades («Roma, Italia»), la foto va limpia
+  // (el título afuera, el crédito debajo) y solo se elige cómo planificar. Ahí no van «Resumen del viaje» (los días ya están arriba y lo demás está vacío) ni «Presupuesto»
+  // (sigue en «Mi viaje»). Las dos opciones pasan a llamarse «Planificación inteligente» y «Planificación manual» en toda la app.
   const f = tripFacts(), c = S.trip.city, u = cityPhotoOf(c), has = f.places > 0, ns = has ? nextStep(f) : null;
-  const stat = (key, cls, icon, txt, act, warn) => `<button class="sumcol" data-sum="${key}" onclick="${act}"><span class="sumic ${cls}">${ic(icon, 20)}</span><b${warn ? ' class="warn"' : ''}>${txt}</b></button>`;
-  const varias = f.legs.length > 1;
-  const hotel = !f.noHotel ? (varias ? 'Hoteles cargados' : 'Hotel cargado') : !varias ? 'Falta hotel' : f.noHotel === 1 ? 'Falta 1 hotel' : `Faltan ${f.noHotel} hoteles`;
+  const stat = (key, cls, icon, txt, act) => `<button class="sumcol" data-sum="${key}" onclick="${act}"><span class="sumic ${cls}">${ic(icon, 20)}</span><b>${txt}</b></button>`;
+  const varias = f.legs.length > 1, dias = `${f.days} día${f.days === 1 ? '' : 's'}`;
+  // sin hotel no es una alerta (puede no estar reservado todavía): invita a cargarlo, sin color de aviso (v58.62; antes «Falta hotel» en naranja)
+  const hotel = !f.noHotel ? (varias ? 'Hoteles cargados' : 'Hotel cargado') : f.noHotel === 1 ? 'Agregar hotel' : `Agregar ${f.noHotel} hoteles`;
   const choice = (cls, go, act, icon, title, sub) => `<button class="choice ${cls}" data-go="${go}" onclick="${act}"><span class="chic">${ic(icon, has ? 22 : 30)}</span><span class="chtx"><b>${title}</b>${has ? '' : `<small>${sub}</small>`}</span>${ic('chevron-right', 18, 'chch')}</button>`;
-  $('#pbody').innerHTML = `
-  <section class="hero" id="hero">${u ? heroImg(u) : ''}<div class="herofade"></div>
+  const credito = '<span class="herocredit">Foto: Wikimedia Commons</span>';
+  const hero = has ? `<section class="hero" id="hero">${u ? heroImg(u) : ''}<div class="herofade"></div>
     <div class="herotxt"><h2>Tu viaje a ${esc(f.title)}</h2>
-      <p>${f.range} · ${f.days} día${f.days === 1 ? '' : 's'}${has ? ` · ${f.places} lugar${f.places === 1 ? '' : 'es'}` : ''}</p>
+      <p>${f.range} · ${dias} · ${f.places} lugar${f.places === 1 ? '' : 'es'}</p>
     </div>
-    ${u ? '<span class="herocredit">Foto: Wikimedia Commons</span>' : ''}</section>
+    ${u ? credito : ''}</section>`
+    : `<section class="hero clean" id="hero">
+    <div class="herotxt"><h2>${esc(f.head)}</h2>
+      <p>${f.rangeLong} · ${diasTxt(f.spanDays)}</p>
+    </div>
+    <div class="herofoto">${u ? heroImg(u) : ''}</div>${u ? credito : ''}</section>`;
+  $('#pbody').innerHTML = `
+  ${hero}
   <div id="livebar">${liveBarHtml()}</div>
   ${has ? `<button class="choice go seeplan" id="seeplan" data-go="see" onclick="App.tab('trip')"><span class="chic">${ic('briefcase', 30)}</span><span class="chtx"><b>Ver mi itinerario</b><small>Día por día, con horarios y recorridos.</small></span>${ic('chevron-right', 18, 'chch')}</button>` : ''}
-  <section class="howplan${has ? ' mini' : ''}" id="howplan"><h3>¿Cómo querés armar tu viaje?</h3>
-    ${has ? '' : '<p>Elegí cómo querés organizarlo.</p>'}
+  <section class="howplan${has ? ' mini' : ''}" id="howplan">${has ? '<h3>¿Cómo querés armar tu viaje?</h3>' : `${pasoHtml(2)}<h3>Elegí cómo planificar tu viaje</h3>`}
     <div class="herochoices">
-      ${choice('smart', 'smart', 'App.wizard()', 'sparkles', 'Generar itinerario inteligente', 'Belanco lo arma según tus preferencias.')}
-      ${choice('manual', 'manual', 'App.organize()', 'calendar-days', 'Crear itinerario manualmente', 'Elegí qué hacer cada día.')}
+      ${choice('smart', 'smart', 'App.wizard()', 'sparkles', 'Planificación inteligente', 'Generá un itinerario adaptado a tus preferencias.')}
+      ${choice('manual', 'manual', 'App.organize()', 'calendar-days', 'Planificación manual', 'Elegí tus visitas y organizá cada día.')}
     </div></section>
-  <div class="card sumcard"><h3>${ic('chart-no-axes-column-increasing', 18)} Resumen del viaje</h3>
+  ${has ? `<div class="card sumcard"><h3>${ic('chart-no-axes-column-increasing', 18)} Resumen del viaje</h3>
     <div class="sumcols">
-      ${stat('days', 'g', 'calendar-days', `${f.days} día${f.days === 1 ? '' : 's'}`, "App.tab('dest')")}
+      ${stat('days', 'g', 'calendar-days', dias, "App.tab('dest')")}
       ${stat('places', 'n', 'map-pin', `${f.places} lugar${f.places === 1 ? '' : 'es'}`, "App.tab('trip')")}
-      ${stat('hotel', 'o', 'bed-double', hotel, f.noHotel ? 'App.hotelNext()' : "App.tab('dest')", !!f.noHotel)}
+      ${stat('hotel', 'o', 'bed-double', hotel, f.noHotel ? 'App.hotelNext()' : "App.tab('dest')")}
     </div>
   </div>
-  ${budgetMini()}
+  ${budgetMini()}` : ''}
   <div id="nextbook">${nextBookHtml()}</div>
   ${ns ? `<button class="nextstrip" onclick="${ns.act}" aria-label="${esc(ns.btn)}"><span class="nxic">${ic(ns.icon, 22)}</span><span class="nxbody"><b>Siguiente paso</b><small>${ns.title}</small></span><span class="nxgo">${ic('arrow-right', 20)}</span></button>` : ''}`;
-  budgetRates();
-  if (!u) loadCityPhoto(c).then(url => { const h = $('#hero'); if (url && h && UI.tab === 'home' && S.trip.city === c && !h.querySelector('.heroimg')) { h.insertAdjacentHTML('afterbegin', heroImg(url)); h.insertAdjacentHTML('beforeend', '<span class="herocredit">Foto: Wikimedia Commons</span>'); } });
+  budgetRates();   // también con el viaje vacío (sin la tarjeta de Presupuesto a la vista): la cotización del día la usan los precios de las fichas y «Mi viaje»
+  if (!u) loadCityPhoto(c).then(url => { const h = $('#hero'); if (url && h && UI.tab === 'home' && S.trip.city === c && !h.querySelector('.heroimg')) { (h.querySelector('.herofoto') || h).insertAdjacentHTML('afterbegin', heroImg(url)); h.insertAdjacentHTML('beforeend', credito); } });
 }
 
 /* ---------------- PERFIL ---------------- */
@@ -836,7 +837,7 @@ function renderProfile() {
     ${row('prio', 'train-front', 'Preferencia de movilidad', PRIO_SHORT[p.priority])}
     ${row('move', MOVE_ICON[moveMode(p)], '¿Cómo te vas a mover?', MOVE_SHORT[moveMode(p)])}
   </div>
-  <button class="prow pplan" onclick="App.wizard()"><span class="pic">${ic('sparkles', 22)}</span><span class="ptx"><b>Generar itinerario inteligente</b><small>Usa estas preferencias para generar tu itinerario.</small></span>${ic('chevron-right', 18, 'pch')}</button>
+  <button class="prow pplan" onclick="App.wizard()"><span class="pic">${ic('sparkles', 22)}</span><span class="ptx"><b>Planificación inteligente</b><small>Usa estas preferencias para generar tu itinerario.</small></span>${ic('chevron-right', 18, 'pch')}</button>
   ${noTrip() ? '' : `<p style="text-align:center"><button class="link" onclick="App.editTripPrefs()">Preferencias distintas por ciudad</button></p>`}`;
   loadTripCovers();
 }
@@ -1604,7 +1605,7 @@ function renderTimeline() {
   flushThumbs();
 }
 function allDaysSummary() {
-  if (!S.assign.length) return `<div class="card empty">Todavía no marcaste lugares. Tocá un punto gris en el <b>Mapa</b> y elegí el día, o dejá que <b>Generar itinerario inteligente</b> arme tu itinerario.<br><button class="btn sm plan" style="margin-top:12px" onclick="App.wizard()">${ic('sparkles', 16)} Crear mi itinerario</button></div>`;
+  if (!S.assign.length) return `<div class="card empty">Todavía no marcaste lugares. Tocá un punto gris en el <b>Mapa</b> y elegí el día, o dejá que la <b>Planificación inteligente</b> arme tu itinerario.<br><button class="btn sm plan" style="margin-top:12px" onclick="App.wizard()">${ic('sparkles', 16)} Crear mi itinerario</button></div>`;
   let lastLeg = null;
   return listPlans().map(p => { const j = jour(p.d), head = isMulti() && j.legId !== lastLeg ? `<button class="sumcity" onclick="App.cityFilter('${j.city}')" title="Ver solo ${esc(cityName(j.city))}">${ic('map-pin')} ${esc(cityName(j.city))} <small>${fmtRange(legOf(p.d))}</small></button>` : ''; lastLeg = j.legId;
     const has = p.order.length, rep = has ? dayRep(p) : null;
@@ -2530,10 +2531,11 @@ let CCTRY = null;   // país abierto (null: la primera pantalla)
 let PKQ = '';       // lo escrito en el buscador
 let COUNTRIES = null;
 const countriesOf = () => COUNTRIES || (COUNTRIES = countryEntries(CITIES).filter(e => e.ready > 0));
-const pkFlag = cc => `<span class="pkflag" aria-hidden="true">${flagOf(cc)}</span>`;
-const pkTx = (name, sub) => `<span class="pktx"><b>${esc(name)}</b><small>${sub}</small></span>`;
-const countryTile = e => `<button class="pkfeat" data-country="${esc(e.name)}" onclick="App.cityCountry(this.dataset.country)">${pkFlag(e.cc)}${pkTx(e.name, countLabel(e.ready))}${ic('chevron-right', 16, 'pkch')}</button>`;
-const countryRow = (e, sub) => `<button class="pkrow" data-country="${esc(e.name)}" onclick="App.cityCountry(this.dataset.country)">${pkFlag(e.cc)}${pkTx(e.name, sub || countLabel(e.ready))}${ic('chevron-right', 16, 'pkch')}</button>`;
+const pkFlag = cc => `<span class="pkflag" aria-hidden="true">${flagSvg(cc)}</span>`;   // v58.62: la bandera recta (un dibujo), no el emoji
+const pkTx = (name, sub) => `<span class="pktx"><b>${esc(name)}</b>${sub ? `<small>${sub}</small>` : ''}</span>`;
+// v58.62 (dibujo de Franco del 29/12/2026): los destacados son 6 en 3 columnas, solo la bandera y el nombre; en «Todos los países», «N ciudades» va a la derecha, antes de la flecha
+const countryTile = e => `<button class="pkfeat" data-country="${esc(e.name)}" onclick="App.cityCountry(this.dataset.country)">${pkFlag(e.cc)}<b>${esc(e.name)}</b></button>`;
+const countryRow = (e, sub) => `<button class="pkrow" data-country="${esc(e.name)}" onclick="App.cityCountry(this.dataset.country)">${pkFlag(e.cc)}${pkTx(e.name)}<small class="pkn">${sub || countLabel(e.ready)}</small>${ic('chevron-right', 16, 'pkch')}</button>`;
 // La miniatura de una ciudad: el ícono del mapa y, encima, su foto cuando ya se conoce (si no carga, se ve el ícono)
 const thumbNow = id => cityThumbOf(getCity(id));   // la foto guardada, si vale para los títulos de hoy de esa ciudad
 const thumbHtml = id => { const u = thumbNow(id); return `<span class="pkthumb" data-id="${esc(id)}">${ic('map-pin', 22)}${u ? `<img src="${esc(u)}" alt="" decoding="async" onerror="this.remove()">` : ''}</span>`; };
@@ -2551,25 +2553,35 @@ function pkCredit() {
   el.innerHTML = e && e.cities.some(c => c.ready && cityThumbOf(c)) ? '<p class="pkcredit">Fotos: Wikimedia Commons</p>' : '';
 }
 const wantThumbs = list => { const falta = list.filter(c => cityThumbOf(c) === undefined); if (falta.length) loadCityThumbs(falta).then(paintCityThumbs); };
-// Una ciudad de la lista: en la pantalla de un país lleva su foto; entre los resultados de la búsqueda, un pin. Al explorar, la que está en el mapa dice «En el mapa».
+// Una ciudad de la lista. En la pantalla de su país (v58.62): la foto ancha y solo el nombre (el país ya está arriba). Entre los resultados de una búsqueda
+// (y en «En otros países»): un pin, el nombre y su país con la bandera. La que ya está en el viaje dice «En tu viaje» (se puede volver a elegir: otra visita, otras fechas);
+// al explorar, la que está en el mapa dice «En el mapa».
+const pkInTrip = id => !PICK.explore && legsFor(PICK.ctx).some(l => l.city === id);
 const cityRow = (c, photo) => {
-  const here = PICK.explore && c.id === S.trip.city;
-  return `<button class="pkcity${here ? ' on' : ''}" data-id="${esc(c.id)}" onclick="App.${PICK.explore ? 'exploreCity' : 'pickCity'}('${c.id}')">${photo ? thumbHtml(c.id) : `<span class="pkpin">${ic('map-pin', 20)}</span>`}${pkTx(c.name, `${pkFlag(c.cc)} ${esc(c.country)}`)}${here ? '<span class="pkon">En el mapa</span>' : ic('chevron-right', 16, 'pkch')}</button>`;
+  const here = PICK.explore && c.id === S.trip.city, mine = !here && pkInTrip(c.id);
+  return `<button class="pkcity${photo ? ' foto' : ''}${here ? ' on' : ''}" data-id="${esc(c.id)}" onclick="App.${PICK.explore ? 'exploreCity' : 'pickCity'}('${c.id}')">${photo ? thumbHtml(c.id) : `<span class="pkpin">${ic('map-pin', 20)}</span>`}${pkTx(c.name, photo ? '' : `${pkFlag(c.cc)} ${esc(c.country)}`)}${here ? '<span class="pkon">En el mapa</span>' : `${mine ? '<span class="pkon">En tu viaje</span>' : ''}${ic('chevron-right', 16, 'pkch')}`}</button>`;
 };
+// «Paso 1 de 3» solo al crear un viaje (no al sumar una ciudad a un viaje ya creado ni al explorar desde el mapa)
+const pkPaso = () => (PICK.ctx === 'new' && !PICK.explore ? pasoHtml(1) : '');
 function pkTopHtml() {
   if (CCTRY) {
     const e = countriesOf().find(x => x.name === CCTRY);
-    return `<div class="countrybar" id="countrybar"><button class="link" onclick="App.cityCountry(null)">← Todos los países</button><div class="pkcountry">${pkFlag(e ? e.cc : '')}<h2 id="countryname" tabindex="-1">${esc(CCTRY)}</h2></div></div>`;
+    return `<div class="countrybar" id="countrybar"><div class="cbtop"><button class="link" onclick="App.cityCountry(null)">← Países</button>${pkPaso()}</div>
+      <div class="pkcountry">${pkFlag(e ? e.cc : '')}<h2 id="countryname" tabindex="-1">${esc(CCTRY)}</h2></div>
+      ${e ? `<p class="pkcount" id="countrycount">${countLabel(e.ready)}</p>` : ''}</div>`;
   }
   const hasTrip = S.assign.length || S.tickets.length;
-  return `<h2 class="pktitle" id="cityask" tabindex="-1">${pickTitle({ adding: PICK.adding, explore: PICK.explore })}</h2><p class="pksub">Buscá un país o ciudad.</p>
+  return `${pkPaso()}<h2 class="pktitle" id="cityask" tabindex="-1">${pickTitle({ adding: PICK.adding, explore: PICK.explore })}</h2>
     ${hasTrip && !PICK.first && PICK.ctx === 'new' && !PICK.adding && !PICK.explore ? `<div class="flag free">${ic('info')} Tu viaje actual queda guardado en Ajustes → Cuenta → Mis viajes.</div>` : ''}`;
 }
 function pkListHtml() {
   const q = PKQ.trim(), all = countriesOf(), nada = t => `<p class="small cityempty" id="cityempty">${t}</p>`;
   if (CCTRY) {
-    const cs = searchCitiesIn(q, CCTRY, CITIES);
-    return cs.length ? `<div class="pklist" id="pk_citylist">${cs.map(c => cityRow(c, true)).join('')}</div>` : nada(`No encontramos esa ciudad en ${esc(CCTRY)}.`);
+    // v58.62: «Agregar otra ciudad» abre directo en un país, así que su buscador también encuentra las ciudades de los demás países (aparte, debajo)
+    const r = searchCitiesAll(q, CCTRY, CITIES);
+    const otras = r.otras.length ? `<section id="pk_otras"><h4 class="pkhd pkgrp">En otros países</h4><div class="pklist">${r.otras.map(c => cityRow(c, false)).join('')}</div></section>` : '';
+    if (!r.propias.length) return nada(otras ? `No encontramos esa ciudad en ${esc(CCTRY)}.` : 'No encontramos esa ciudad. Probá con otro nombre.') + otras;
+    return `<div class="pklist flat" id="pk_citylist">${r.propias.map(c => cityRow(c, true)).join('')}</div>${otras}`;
   }
   if (q) {
     const hit = searchPlaces(q, all, CITIES.filter(c => c.ready));
@@ -2578,13 +2590,13 @@ function pkListHtml() {
       ${hit.countries.length ? `<section id="pk_countries"><h4 class="pkhd pkgrp">Países</h4><div class="pklist">${hit.countries.map(e => countryRow(e, 'Explorar ciudades')).join('')}</div></section>` : ''}`;
   }
   return `<section id="pk_feat"><h4 class="pkhd">Destinos destacados</h4><div class="pkfeats">${featuredCountries(all).map(countryTile).join('')}</div></section>
-    <section id="pk_all"><div class="pkhd2"><h4>Todos los países</h4><span>${all.length} países · A–Z</span></div><div class="pklist">${alphaCountries(all).map(e => countryRow(e)).join('')}</div></section>`;
+    <section id="pk_all"><div class="pkhd2"><h4>Todos los países</h4><span>${all.length} países · A–Z</span></div><div class="pklist flat">${alphaCountries(all).map(e => countryRow(e)).join('')}</div></section>`;
 }
 // Dibuja la parte de arriba y la lista según el país abierto y lo escrito; el buscador queda como está
 function pkRender() {
   const top = $('#pktop'), list = $('#pklist'); if (!top || !list) return;
   top.innerHTML = pkTopHtml(); list.innerHTML = pkListHtml();
-  const i = $('#citysearch'); if (i) { i.placeholder = CCTRY ? `Buscar ciudad en ${CCTRY}` : 'Buscar país o ciudad'; i.setAttribute('aria-label', i.placeholder); }
+  const i = $('#citysearch'); if (i) { i.placeholder = CCTRY ? 'Buscar ciudad' : 'Buscar país o ciudad'; i.setAttribute('aria-label', i.placeholder); }
   const x = $('#pkclear'); if (x) x.hidden = !PKQ.trim();
   pkCredit();
 }
@@ -2595,12 +2607,14 @@ const pkCountryThumbs = () => { const e = CCTRY && countriesOf().find(c => c.nam
 // El encabezado de las tres pantallas (elegir destino, fechas y «Tu viaje»): el logo chico y «Belanco»; la ✕ de cerrar la pone openModal. El logo es decorativo (al lado ya dice «Belanco»).
 const pkHead = () => `<div class="pkhead"><img src="logo-96.png" alt="" width="28" height="28"><b>Belanco</b></div>`;
 const pkSearchBox = () => `<div class="pksearch">${ic('search', 18, 'pksi')}<input id="citysearch" type="text" inputmode="search" enterkeyhint="search" placeholder="Buscar país o ciudad" aria-label="Buscar país o ciudad" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="App.cityFind(this.value)"><button class="pkclear" id="pkclear" type="button" aria-label="Borrar lo escrito" onclick="App.cityClear()" hidden>${ic('x', 16)}</button></div>`;
-function openCityPicker(first, ctx = 'new', keepCountry = false, explore = false) {
+// extra (v58.62): { ref } el día en que tiene que abrir el calendario (el primero de unos «días sin destino»); { replace } el id de la ciudad que se está cambiando
+// («Cambiar ciudad» en «Revisá tu viaje»: al elegir otra, queda con las mismas fechas)
+function openCityPicker(first, ctx = 'new', keepCountry = false, explore = false, extra = {}) {
   if (!keepCountry) CCTRY = null;
   PKQ = '';
   if (!explore && ctx === 'new' && !NT) NT = { legs: [], first };
   const adding = !explore && (ctx === 'trip' || !!(NT && NT.legs.length));
-  PICK = { ctx, first, explore, adding };
+  PICK = { ctx, first, explore, adding, ref: extra.ref || null, replace: extra.replace || null };
   openModal(`${pkHead()}
     <div id="pktop"></div>
     ${pkSearchBox()}
@@ -2615,13 +2629,11 @@ function openCityPicker(first, ctx = 'new', keepCountry = false, explore = false
 let CAL = null;
 const WD = ['lu', 'ma', 'mi', 'ju', 'vi', 'sá', 'do'];
 const todayIso = () => isoOf(new Date());
-// Los 3 pasos de armar un viaje nuevo: «Destino → 2 Fechas → 3 Planificación» (n = el paso en que estás; los anteriores llevan un tilde)
-const stepsHtml = n => `<ol class="steps" aria-label="Paso ${n} de 3">${['Destino', 'Fechas', 'Planificación'].map((t, i) =>
-  `${i ? '<li class="sep" aria-hidden="true"></li>' : ''}<li class="step${i + 1 < n ? ' done' : i + 1 === n ? ' on' : ''}"${i + 1 === n ? ' aria-current="step"' : ''}>${i + 1 < n ? ic('check', 14) : `<i>${i + 1}</i>`} <span>${t}</span></li>`).join('')}</ol>`;
 function openCalendar(o) {
   const legs = legsFor(o.ctx);
-  const ref = calendarRef({ s: o.s, legs, today: todayIso() });   // v58.2: abre en el mes de hoy (antes, 30 días después)
-  CAL = { ctx: o.ctx, legId: o.legId || null, city: o.city, s: o.s || null, e: o.e || null, month: ref.slice(0, 7), err: '' };
+  // v58.2: abre en el mes de hoy (antes, 30 días después); con otras ciudades, en el mes en que termina la última; v58.62: desde «N días sin destino», en el mes de esos días (o.ref)
+  const ref = calendarRef({ s: o.s, legs, today: todayIso(), ref: o.ref || null });
+  CAL = { ctx: o.ctx, legId: o.legId || null, city: o.city, s: o.s || null, e: o.e || null, month: ref.slice(0, 7), err: '', ref: o.ref || null };
   renderCalendar(); focusTitle('.caltitle');
   if (thumbNow(o.city) === undefined) wantThumbs([getCity(o.city)]);   // si se llegó buscando, la foto de la ciudad todavía no se pidió
 }
@@ -2647,10 +2659,10 @@ function renderCalendar() {
   const cancel = !(c.ctx === 'new' && !NT.legs.length);   // el primer destino de un viaje nuevo no se cancela: se cambia con «Cambiar»
   const m0 = $('#modal'), keep = m0 && m0.classList.contains('open') && m0.classList.contains('calmodal') ? m0.scrollTop : 0;   // al tocar un día se redibuja todo: que no salte al principio
   openModal(`${pkHead()}
-    ${c.ctx === 'new' ? stepsHtml(2) : ''}
+    ${c.ctx === 'new' ? pasoHtml(1) : ''}
     <div class="cityplate">${thumbHtml(c.city)}<span class="pktx"><b>${esc(city.name)}</b><small>${pkFlag(city.cc)} ${esc(city.country)}</small></span>${c.legId ? '' : `<button class="btn sm line" onclick="App.calChange()">Cambiar</button>`}</div>
     <h2 class="caltitle" tabindex="-1">¿Cuándo viajás?</h2>
-    <p class="small calhint">Tocá el día que llegás y después el día que te vas.${others.length ? ' Los días pintados son de las otras ciudades de tu viaje: podés compartir uno, el del cambio de ciudad.' : ''}</p>
+    <p class="small calhint">Tocá el día que llegás y después el día que te vas.</p>
     <div class="dateboxes">${box('Llegada', c.s)}${box('Salida', c.e)}</div>
     <div class="cal">
       <div class="calnav"><button class="btn sm line" ${canGoBack(c.month, today) ? '' : 'disabled'} onclick="App.calMonth(-1)" aria-label="Mes anterior">${ic('chevron-left', 18)}</button><b>${monthName}</b><button class="btn sm line" onclick="App.calMonth(1)" aria-label="Mes siguiente">${ic('chevron-right', 18)}</button></div>
@@ -2672,7 +2684,7 @@ async function calOk() {
   if (daysBetween(c.s, c.e) > 59) { c.err = 'Elegí como mucho 60 días por ciudad.'; renderCalendar(); return; }
   if (c.ctx === 'new') {
     if (c.legId) { const l = NT.legs.find(x => x.id === c.legId); l.start = c.s; l.end = c.e; }
-    else NT.legs.push({ id: newLegId(), city: c.city, start: c.s, end: c.e, hotel: null });
+    else { const id = newLegId(); NT.legs.push({ id, city: c.city, start: c.s, end: c.e, hotel: null }); NT.last = id; }   // NT.last: la última ciudad elegida («Agregar otro destino» abre en su país)
     NT.legs.sort((a, b) => a.start.localeCompare(b.start));
     CAL = null; openNewTripLegs(); return;
   }
@@ -2715,19 +2727,42 @@ function afterLegsChange() {
   if (UI.ticketDay >= S.trip.days) UI.ticketDay = 0;
   fixClosed(); save();
 }
-// Viaje nuevo: la lista de ciudades que se va armando (paso 3)
+// Viaje nuevo: «Revisá tu viaje» (v58.62, dibujo de Franco del 29/12/2026; antes «Tu viaje»). Cierra el paso 1: las ciudades en orden, cada una con sus fechas,
+// y entre una y otra los días que quedaron sin destino (no es un error: puede ir a un pueblo que la app no tiene; solo se muestran, con «Agregar destino»).
+// Tocar una ciudad abre sus fechas; el menú de tres puntos trae «Cambiar ciudad» y, si hay más de una, «Quitar».
+const diasTxt = n => `${n} día${n === 1 ? '' : 's'}`;
+// En un celular angosto estos textos ocupan dos renglones: se cortan entre una fecha y la otra o antes de «N días», nunca en el medio («9–» arriba y «10 de febrero» abajo)
+const nw = t => `<span class="nw">${t}</span>`;
+const rangeHtml = l => fmtRangeLong(l).split(' – ').map((x, i, a) => nw(x + (i < a.length - 1 ? ' –' : ''))).join(' ');
 function openNewTripLegs() {
-  const hasTrip = S.assign.length || S.tickets.length, legs = NT.legs;
+  const hasTrip = S.assign.length || S.tickets.length, legs = NT.legs, sp = tripSpan(legs), gaps = tripGaps(legs);
+  const fila = (l, i) => {
+    const c = getCity(l.city), cuando = `${fmtRangeLong(l)} · ${diasTxt(legLen(l))}`, g = gaps.find(x => x.after === l.id);
+    const cuandoHtml = `${rangeHtml(l).replace(/<\/span>$/, ' ·</span>')} ${nw(diasTxt(legLen(l)))}`;
+    return `<div class="rvrow" data-leg="${l.id}"><span class="rvdot" style="background:${legColor(i)}" aria-hidden="true"></span>
+      <button class="rvmain" onclick="App.legDates('new','${l.id}')" aria-label="${esc(c.name)}, ${cuando}. Cambiar fechas">${pkFlag(c.cc)}<span class="pktx"><b>${esc(c.name)}</b><small>${cuandoHtml}</small></span><span class="rvedit">${ic('calendar-pen', 20)}</span></button>
+      <button class="rvmore" id="rvmore_${l.id}" aria-label="Más opciones para ${esc(c.name)}" aria-haspopup="true" aria-expanded="false" aria-controls="rvmenu_${l.id}" onclick="App.legMenu('${l.id}')">${ic('ellipsis-vertical', 20)}</button>
+      <div class="rvmenu" id="rvmenu_${l.id}" hidden><button onclick="App.legChange('${l.id}')">${ic('repeat', 18)} Cambiar ciudad</button>${legs.length > 1 ? `<button class="danger" onclick="App.legRemove('new','${l.id}')">${ic('trash-2', 18)} Quitar</button>` : ''}</div></div>
+      ${g ? `<div class="rvgap" data-gap="${g.after}"><span class="rvdot hollow" aria-hidden="true"></span><span class="rvgaptx"><span class="nw">${diasTxt(g.days)} sin destino</span><span class="rvsep"> · </span>${rangeHtml(g)}</span><button class="link" onclick="App.legAdd('new','${g.after}')">Agregar destino</button></div>` : ''}`;
+  };
   openModal(`${pkHead()}
-    ${stepsHtml(3)}
-    <h2 id="tripttl" tabindex="-1">${NT.first ? 'Tu viaje' : 'Nuevo viaje'}</h2>
-    <p class="small" style="margin-top:0">${legs.length > 1 ? 'Estas son las ciudades de tu viaje.' : '¿Vas a visitar otra ciudad en este viaje? Sumala acá.'} El día que cambiás de ciudad puede ser de las dos.</p>
-    ${legsHtml(legs, 'new')}
+    ${pasoHtml(1)}
+    <h2 id="tripttl" tabindex="-1">Revisá tu viaje</h2>
+    ${legs.length ? `<p class="rvsum">${fmtRangeLong(sp)} · ${diasTxt(sp.days)} · ${sp.cities} ciudad${sp.cities === 1 ? '' : 'es'}</p>` : ''}
+    <div class="rv">${legs.map(fila).join('')}</div>
+    <button class="link rvadd" onclick="App.legAdd('new')">+ Agregar otro destino</button>
     ${hasTrip && !NT.first ? `<div class="flag free" style="margin-top:12px">${ic('info')} Tu viaje actual queda guardado en Ajustes → Cuenta → Mis viajes.</div>` : ''}
-    <button class="btn block" style="margin-top:14px" onclick="App.startTrip()" ${legs.length ? '' : 'disabled'}>Empezar el viaje</button>
-    <button class="btn block line" style="margin-top:8px" onclick="App.close()">Cancelar</button>`, 'wide pickmodal');
+    <div class="calfoot"><button class="btn block" onclick="App.startTrip()" ${legs.length ? '' : 'disabled'}>Continuar a la planificación ${ic('arrow-right', 18)}</button></div>`, 'wide pickmodal rvmodal');
   focusTitle('#tripttl');
 }
+// El menú de tres puntos de una ciudad de «Revisá tu viaje»: se abre debajo de su botón; otro toque, o tocar afuera, lo cierra
+function rvMenu(id) {
+  const m = id && $('#rvmenu_' + id), abrir = !!m && m.hidden;
+  document.querySelectorAll('#modal .rvmenu').forEach(x => { x.hidden = true; });
+  document.querySelectorAll('#modal .rvmore').forEach(x => x.setAttribute('aria-expanded', 'false'));
+  if (abrir) { m.hidden = false; $('#rvmore_' + id).setAttribute('aria-expanded', 'true'); m.querySelector('button').focus({ preventScroll: true }); }
+}
+document.addEventListener('click', e => { if (document.querySelector('#modal .rvmenu:not([hidden])') && !e.target.closest('.rvmore, .rvmenu')) rvMenu(null); });
 function finishNewTrip(legs, p) {
   S.customWalks.forEach(c => unregisterCustomWalk(c.id)); unregMine(S.myPlaces);
   const sorted = legs.map(l => ({ ...l, hotel: null })).sort((a, b) => a.start.localeCompare(b.start));
@@ -2889,7 +2924,7 @@ function wzRender(keep) {
     <header class="wzhead"><button type="button" class="wzback" onclick="App.wzBack()" aria-label="Volver">${ic('arrow-left', 22)}</button>
       <h2 class="wztitle">${ic('sparkles', 22, 'ai')}<span>Planificación inteligente</span></h2>
       <button type="button" class="wzx" onclick="App.close()" aria-label="Cerrar">${ic('x', 22)}</button></header>
-    ${s ? '' : `<div class="wzprog"><span class="wzstep">Paso ${WZ.step} de 3</span><span class="wzbar" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${WZ.step}"><i style="width:${Math.round(WZ.step / 3 * 1000) / 10}%"></i></span></div>`}
+    ${s ? '' : `<div class="wzprog"><span class="wzbar" role="progressbar" aria-label="Avance" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${WZ.step}" aria-valuetext="${WZ.step} de 3"><i style="width:${Math.round(WZ.step / 3 * 1000) / 10}%"></i></span></div>`}
     <div class="wzbody">${v.body}</div>
     <footer class="wzfoot">${v.foot}</footer></div>`, 'wzfull');
   const b = m.querySelector('.wzbody'); if (b) b.scrollTop = keep ? top : (s ? 0 : WZ.top || 0);
@@ -4354,7 +4389,7 @@ window.App = {
     if (el.getBoundingClientRect().top - tope > 40) body.scrollTop += el.getBoundingClientRect().top - body.getBoundingClientRect().top - margen;
   },
   // Cambiar de sección (Inicio, Mapa, Mi viaje, Entradas, Ajustes). «explore» y «walks» (nombres viejos) llevan al Mapa
-  // «Crear itinerario manualmente» con el viaje ya creado: a mano, directo al mapa (sin preferencias)
+  // «Planificación manual» con el viaje ya creado: a mano, directo al mapa (sin preferencias)
   organize() { closeModal(true); App.tab('map'); toast(HINT_MANUAL, 4200); },
   tab(t) {
     if (t === 'explore' || t === 'walks') { UI.exTab = t === 'walks' ? 'walks' : 'places'; t = 'map'; }
@@ -4516,7 +4551,20 @@ window.App = {
   showCity(id) { switchCity(id); if (UI.cityFilter) UI.cityFilter = id; UI.view = 'all'; closeModal(); save(); goToCity(); refresh({ fit: true }); },
   // ciudades y fechas (ctx 'trip' = viaje actual, 'new' = viaje nuevo que se está armando)
   legDates(ctx, id) { const l = legsFor(ctx).find(x => x.id === id); if (l) openCalendar({ ctx, legId: id, city: l.city, s: l.start, e: l.end }); },
-  legAdd(ctx) { openCityPicker(false, ctx); },
+  // v58.62: «Agregar otra ciudad» abre directo en el país de la última ciudad elegida («← Países» lleva a los demás). Desde «N días sin destino» (afterId: la ciudad
+  // anterior a esos días) abre en el país de esa ciudad, y el calendario, en el mes de esos días.
+  legAdd(ctx, afterId) {
+    const legs = legsFor(ctx), gap = afterId ? tripGaps(legs).find(g => g.after === afterId) : null;
+    const base = gap ? legs.find(l => l.id === gap.after) : (ctx === 'new' && NT && legs.find(l => l.id === NT.last)) || [...legs].sort((a, b) => a.start.localeCompare(b.start)).pop();
+    CCTRY = base ? getCity(base.city).country : null;
+    openCityPicker(false, ctx, true, false, { ref: gap ? gap.start : null });
+  },
+  legMenu(id) { rvMenu(id); },
+  legChange(id) {   // «Cambiar ciudad» en «Revisá tu viaje»: se elige otra ciudad (abre en el país de la que estaba) y quedan las mismas fechas
+    const l = NT && NT.legs.find(x => x.id === id); if (!l) return;
+    CCTRY = getCity(l.city).country;
+    openCityPicker(false, 'new', true, false, { replace: id });
+  },
   legRemove(ctx, id) {
     const legs = legsFor(ctx), l = legs.find(x => x.id === id); if (!l || legs.length < 2) return;
     if (ctx === 'new') { NT.legs = NT.legs.filter(x => x.id !== id); openNewTripLegs(); return; }
@@ -4975,14 +5023,18 @@ window.App = {
   },
   calChange() {   // «Cambiar» en las fechas: vuelve a elegir la ciudad, en la pantalla de su país
     const c = CAL; if (!c) return; CAL = null;
-    openCityPicker(PICK.first, c.ctx, true);
+    openCityPicker(PICK.first, c.ctx, true, false, { ref: c.ref });
   },
   // «Ver [ciudad] como destino» (ficha de una excursión que también es una ciudad): empieza un viaje nuevo a esa ciudad, con el calendario abierto
   destino(id) { const c = getCity(id); if (!c.ready || c.id !== id) return; planTrip(); App.pickCity(id); },
   pickCity(id) {
     if (!getCity(id).ready) return;
     CCTRY = getCity(id).country;   // si se cancela el calendario, se vuelve a las ciudades de ese país
-    openCalendar({ ctx: PICK.ctx, city: id });
+    if (PICK.replace && PICK.ctx === 'new' && NT) {   // «Cambiar ciudad»: la ciudad cambia y las fechas quedan
+      const l = NT.legs.find(x => x.id === PICK.replace);
+      if (l) { l.city = id; NT.last = l.id; openNewTripLegs(); return; }
+    }
+    openCalendar({ ctx: PICK.ctx, city: id, ref: PICK.ref });
   },
   reset() { openTripMenu(activeTripId(), 'delete'); },
   tripMenu(id) { openTripMenu(id); },

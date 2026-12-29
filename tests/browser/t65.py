@@ -1,5 +1,9 @@
 # tiempo-maximo: 900
 # v58.48 · Inicio con viaje cargado y colores (definido con Franco el 23/12/2026, con sus capturas):
+# v58.62 (dibujo y decisiones de Franco del 29/12/2026): con el viaje VACÍO Inicio pasó a ser el «Paso 2 de 3»: el título son las ciudades («Roma, Italia»), va afuera de la foto,
+#    la pregunta es «Elegí cómo planificar tu viaje», las opciones se llaman «Planificación inteligente» y «Planificación manual», y ya no van «Resumen del viaje» ni «Presupuesto».
+#    Lo que la sección A comprobaba del resumen (tres columnas, una línea por dato, a dónde lleva cada dato) se comprueba ahora en la B, donde el resumen sigue estando.
+#    Y «Falta hotel» pasó a «Agregar hotel», sin color de alerta: puede no estar reservado todavía (antes iba marcado como aviso).
 # A. Viaje vacío: foto más baja, «¿Cómo querés armar tu viaje?» sin recuadro, el inteligente en verde lleno y el manual en blanco con borde verde,
 #    los botones alineados con la foto, el «Resumen del viaje» en tres columnas (ícono arriba y UNA línea de texto por dato, como en su dibujo) y sin «Siguiente paso».
 # B. Con el itinerario armado: primero «Ver mi itinerario», las dos opciones de armado más chicas y «Siguiente paso» de vuelta.
@@ -75,47 +79,40 @@ with sync_playwright() as p:
         def _():
             pg, errs = mk(b, W, H, mobile); t = f'A · {W}'
             setup(pg, 'roma', '2027-01-19', '2027-01-23'); inicio(pg)
-            hero = caja(pg, '#hero')
-            chk(hero is not None and 96 <= hero['h'] <= 132, f'{t}: la foto del viaje es más baja (antes 160 px)', hero)
-            chk(pg.evaluate("document.querySelector('#hero h2').innerText").startswith('Tu viaje a Roma'), f'{t}: …y sigue diciendo «Tu viaje a Roma»')
-            chk(estilo(pg, '#howplan h3', 'display') is not None and pg.evaluate("document.querySelector('#howplan h3').innerText.trim()") == '¿Cómo querés armar tu viaje?', f'{t}: el título es «¿Cómo querés armar tu viaje?»')
-            chk(pg.evaluate("(document.querySelector('#howplan > p') || {innerText: ''}).innerText.trim()") == 'Elegí cómo querés organizarlo.', f'{t}: …con «Elegí cómo querés organizarlo.»')
+            hero, foto, titulo = caja(pg, '#hero'), caja(pg, '#hero .herofoto'), caja(pg, '#hero h2')
+            chk(foto is not None and 120 <= foto['h'] <= 200, f'{t}: la foto del viaje va limpia, en su propio recuadro (130 a 190 px de alto)', foto)
+            chk(pg.evaluate("document.querySelector('#hero h2').innerText").strip() == 'Roma, Italia' and pg.evaluate("document.querySelector('#hero .herotxt p').innerText").strip() == '19–23 de enero · 5 días', f'{t}: el título son las ciudades («Roma, Italia») y debajo «19–23 de enero · 5 días»', pg.evaluate("document.querySelector('#hero .herotxt').innerText"))
+            chk(titulo is not None and foto is not None and titulo['b'] <= foto['t'] + 1 and not hay(pg, '#hero .herofade'), f'{t}: …el título va afuera de la foto, arriba (ya no encima, con el degradé)', (titulo, foto))
+            chk(hay(pg, '#hero .herofoto .heroimg') == hay(pg, '#hero .herocredit') and (not hay(pg, '#hero .herocredit') or (caja(pg, '#hero .herocredit')['t'] >= foto['b'] - 1 and pg.evaluate("document.querySelector('#hero .herocredit').innerText.trim()") == 'Foto: Wikimedia Commons')),
+                f'{t}: …y el crédito «Foto: Wikimedia Commons» va debajo de la foto (solo si hay foto)')
+            chk(estilo(pg, '#howplan h3', 'display') is not None and pg.evaluate("document.querySelector('#howplan h3').innerText.trim()") == 'Elegí cómo planificar tu viaje', f'{t}: el título es «Elegí cómo planificar tu viaje»')
+            chk(pg.evaluate("(document.querySelector('#howplan > p') || {innerText: ''}).innerText.trim()") == 'Paso 2 de 3' and estilo(pg, '#howplan > p.paso', 'color') == VERDE, f'{t}: …con «Paso 2 de 3» arriba, en verde')
             marco = pg.evaluate("(() => { const c = getComputedStyle(document.querySelector('#howplan')); return [c.backgroundColor, c.borderTopWidth, c.borderLeftWidth, c.boxShadow, c.paddingLeft, c.paddingRight]; })()")
             chk(marco == ['rgba(0, 0, 0, 0)', '0px', '0px', 'none', '0px', '0px'], f'{t}: …sin recuadro alrededor (ni fondo, ni borde, ni sombra)', marco)
             op = opciones(pg)
-            chk(op == [['smart', 'Generar itinerario inteligente', 'Belanco lo arma según tus preferencias.'], ['manual', 'Crear itinerario manualmente', 'Elegí qué hacer cada día.']], f'{t}: las dos opciones, en ese orden y con los textos nuevos', op)
+            chk(op == [['smart', 'Planificación inteligente', 'Generá un itinerario adaptado a tus preferencias.'], ['manual', 'Planificación manual', 'Elegí tus visitas y organizá cada día.']], f'{t}: las dos opciones, en ese orden y con los textos nuevos', op)
             sm = [estilo(pg, '#howplan [data-go=smart]', k) for k in ('backgroundColor', 'color')]
-            chk(sm == [VERDE, BLANCO], f'{t}: «Generar itinerario inteligente» va en verde lleno, con letras blancas', sm)
+            chk(sm == [VERDE, BLANCO], f'{t}: «Planificación inteligente» va en verde lleno, con letras blancas', sm)
             ma = [estilo(pg, '#howplan [data-go=manual]', k) for k in ('backgroundColor', 'borderTopColor', 'borderTopWidth')]
-            chk(ma[:2] == [BLANCO, VERDE] and float(ma[2][:-2]) >= 1, f'{t}: «Crear itinerario manualmente» va en blanco con borde verde', ma)
+            chk(ma[:2] == [BLANCO, VERDE] and float(ma[2][:-2]) >= 1, f'{t}: «Planificación manual» va en blanco con borde verde', ma)
             chk(estilo(pg, '#howplan [data-go=manual] b', 'color') == TINTA and estilo(pg, '#howplan [data-go=manual] .chic', 'color') == VERDE, f'{t}: …con el título en tinta oscura y el ícono verde', (estilo(pg, '#howplan [data-go=manual] b', 'color'), estilo(pg, '#howplan [data-go=manual] .chic', 'color')))
             cs, cm = caja(pg, '#howplan [data-go=smart]'), caja(pg, '#howplan [data-go=manual]')
-            chk(all(abs(c['l'] - hero['l']) <= 1 and abs(c['r'] - hero['r']) <= 1 for c in (cs, cm)), f'{t}: los dos botones quedan alineados con la foto (ni más anchos ni más angostos)', (hero, cs, cm))
+            chk(all(abs(c['l'] - foto['l']) <= 1 and abs(c['r'] - foto['r']) <= 1 for c in (cs, cm)), f'{t}: los dos botones quedan alineados con la foto (ni más anchos ni más angostos)', (foto, cs, cm))
             chk(cs['h'] >= 56 and cm['h'] >= 56 and cs['b'] <= cm['t'], f'{t}: …uno debajo del otro y de buen tamaño para el dedo', (cs, cm))
+            chk(all(pg.evaluate("s => { const e = document.querySelector(s + ' small'); return !!e && e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().bottom <= document.querySelector(s).getBoundingClientRect().bottom; }", f'#howplan [data-go={k}]') for k in ('smart', 'manual')), f'{t}: …y la explicación de cada uno se lee entera, dentro del botón')
             chk(not hay(pg, '#seeplan'), f'{t}: con el viaje vacío no aparece «Ver mi itinerario»')
-            res = pg.evaluate(RESUMEN)
-            chk('Resumen del viaje' in (pg.evaluate("(document.querySelector('.sumcard h3') || {innerText: ''}).innerText") or ''), f'{t}: sigue el «Resumen del viaje»')
-            chk([r['txt'] for r in res] == ['5 días', '0 lugares', 'Falta hotel'], f'{t}: …con tres datos: «5 días», «0 lugares» y «Falta hotel»', res)
-            chk(una_linea(res), f'{t}: …una sola línea de texto por dato, entera (sin el rótulo de abajo)', res)
-            chk(en_columnas(res), f'{t}: …en tres columnas, con el ícono arriba y el texto abajo (como en el dibujo de Franco)', res)
-            chk(len(res) == 3 and res[2]['aviso'] and not res[0]['aviso'], f'{t}: …y lo que falta (el hotel) va marcado como aviso')
             tx = texto(pg)
-            chk(not any(k in tx for k in ('Duración', 'En tu viaje', 'Hotel pendiente')) and 'Alojamiento' not in pg.evaluate("document.querySelector('.sumcard').innerText"), f'{t}: …sin los rótulos de antes («Duración», «En tu viaje», «Alojamiento», «Hotel pendiente»)')
-            sigue = pg.evaluate("(() => { const q = s => document.querySelector(s), despues = (a, b) => !!a && !!b && !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); return [despues(q('.sumcard'), q('#budcard')), despues(q('#budcard'), q('#nextbook'))]; })()")
-            chk('Presupuesto' in tx and sigue == [True, True], f'{t}: debajo del resumen siguen el presupuesto y, después, el lugar de la próxima reserva', sigue)
+            chk(not hay(pg, '.sumcard') and not hay(pg, '#budcard') and not any(k in tx for k in ('Resumen del viaje', '0 lugares', 'Falta hotel', 'Agregar hotel', 'Presupuesto')), f'{t}: sin «Resumen del viaje» ni «Presupuesto» (los días ya están arriba y lo demás está vacío; el presupuesto sigue en «Mi viaje»)')
             chk(pg.evaluate("document.querySelector('.nextstrip') === null") and 'Siguiente paso' not in tx, f'{t}: «Siguiente paso» no aparece con el viaje vacío')
-            y = [c['t'] if c else None for c in (hero, caja(pg, '#howplan'), caja(pg, '.sumcard'), caja(pg, '#budcard'))]
-            chk(None not in y and y[0] < y[1] < y[2] < y[3], f'{t}: orden: foto, «¿Cómo querés armar tu viaje?», resumen y presupuesto', y)
+            y = [c['t'] if c else None for c in (titulo, foto, caja(pg, '#howplan'))]
+            chk(None not in y and y[0] < y[1] < y[2], f'{t}: orden: título, foto y «Elegí cómo planificar tu viaje»', y)
             chk(sin_desborde(pg), f'{t}: no se desborda a los costados')
             chk(violetas(pg) == [], f'{t}: en Inicio no queda nada violeta', violetas(pg))
             if W == 390:
-                for dato, destino in (('days', 'scr-dest'), ('places', 'scr-trip'), ('hotel', 'scr-dest')):
-                    inicio(pg); pg.click(f'.sumcard .sumcol[data-sum={dato}]'); pg.wait_for_timeout(450)
-                    chk(destino in pantalla(pg), f'{t}: tocar «{dato}» del resumen lleva a su pantalla ({destino})', pantalla(pg))
                 inicio(pg); pg.click('#howplan [data-go=manual]'); pg.wait_for_timeout(600)
-                chk('scr-map' in pantalla(pg), f'{t}: «Crear itinerario manualmente» sigue yendo al mapa', pantalla(pg))
+                chk('scr-map' in pantalla(pg), f'{t}: «Planificación manual» sigue yendo al mapa', pantalla(pg))
                 inicio(pg); pg.click('#howplan [data-go=smart]'); pg.wait_for_timeout(700)
-                chk(modal_abierto(pg), f'{t}: «Generar itinerario inteligente» sigue abriendo el armado')
+                chk(modal_abierto(pg), f'{t}: «Planificación inteligente» sigue abriendo el armado')
             chk(not [e for e in errs if 'PAGEERR' in e], f'{t}: sin errores de página', errs[:2])
             pg.context.close()
 
@@ -132,14 +129,20 @@ with sync_playwright() as p:
             chk([estilo(pg, '#seeplan', k) for k in ('backgroundColor', 'color')] == [VERDE, BLANCO] and ver['h'] >= 56, f'{t}: …en verde lleno y de buen tamaño', ver)
             chk(abs(ver['l'] - hero['l']) <= 1 and abs(ver['r'] - hero['r']) <= 1, f'{t}: …alineado con la foto', (hero, ver))
             op = opciones(pg)
-            chk([o[:2] for o in op] == [['smart', 'Generar itinerario inteligente'], ['manual', 'Crear itinerario manualmente']], f'{t}: siguen las dos opciones de armado', op)
+            chk([o[:2] for o in op] == [['smart', 'Planificación inteligente'], ['manual', 'Planificación manual']] and pg.evaluate("document.querySelector('#howplan h3').innerText.trim()") == '¿Cómo querés armar tu viaje?' and not hay(pg, '#howplan .paso'), f'{t}: siguen las dos opciones de armado, bajo «¿Cómo querés armar tu viaje?» (sin «Paso 2 de 3»: el itinerario ya existe)', op)
             cs, cm = caja(pg, '#howplan [data-go=smart]'), caja(pg, '#howplan [data-go=manual]')
             chk(all(44 <= c['h'] <= 52 for c in (cs, cm)), f'{t}: …más chicas (44 a 52 px de alto; con el viaje vacío miden 56 o más)', (cs['h'], cm['h']))
             chk(all(abs(c['l'] - hero['l']) <= 1 and abs(c['r'] - hero['r']) <= 1 for c in (cs, cm)), f'{t}: …y alineadas con la foto', (hero, cs, cm))
             fondos = [estilo(pg, f'#howplan [data-go={k}]', 'backgroundColor') for k in ('smart', 'manual')]
             chk(VERDE not in fondos, f'{t}: …sin competir con «Ver mi itinerario» (ninguna va en verde lleno)', fondos)
             res = pg.evaluate(RESUMEN)
-            chk([r['txt'] for r in res] == ['5 días', '5 lugares', 'Falta hotel'] and una_linea(res) and en_columnas(res), f'{t}: el resumen dice «5 días», «5 lugares» y «Falta hotel», una línea por dato y en columnas', res)
+            chk('Resumen del viaje' in (pg.evaluate("(document.querySelector('.sumcard h3') || {innerText: ''}).innerText") or '') and pg.evaluate("document.querySelector('#hero h2').innerText").startswith('Tu viaje a Roma'), f'{t}: con el itinerario armado siguen «Tu viaje a Roma» y el «Resumen del viaje»')
+            chk([r['txt'] for r in res] == ['5 días', '5 lugares', 'Agregar hotel'] and una_linea(res) and en_columnas(res), f'{t}: el resumen dice «5 días», «5 lugares» y «Agregar hotel» (v58.62: antes «Falta hotel»), una línea por dato y en columnas', res)
+            chk(len(res) == 3 and not any(r['aviso'] for r in res), f'{t}: …y el hotel sin cargar ya no va marcado como aviso (es una invitación, no una alerta)', res)
+            tx = texto(pg)
+            chk(not any(k in tx for k in ('Duración', 'En tu viaje', 'Hotel pendiente', 'Falta hotel')) and 'Alojamiento' not in pg.evaluate("document.querySelector('.sumcard').innerText"), f'{t}: …sin los rótulos de antes («Duración», «En tu viaje», «Alojamiento», «Hotel pendiente», «Falta hotel»)')
+            sigue = pg.evaluate("(() => { const q = s => document.querySelector(s), despues = (a, b) => !!a && !!b && !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING); return [despues(q('.sumcard'), q('#budcard')), despues(q('#budcard'), q('#nextbook'))]; })()")
+            chk('Presupuesto' in tx and sigue == [True, True], f'{t}: debajo del resumen siguen el presupuesto y, después, el lugar de la próxima reserva', sigue)
             tira = pg.evaluate("(document.querySelector('.nextstrip') || {innerText: ''}).innerText")
             chk('Siguiente paso' in tira and 'Cargá tu alojamiento' in tira, f'{t}: con lugares vuelve «Siguiente paso» (acá: cargar el alojamiento)', tira)
             y = [c['t'] if c else None for c in (hero, ver, how, caja(pg, '.sumcard'), caja(pg, '#budcard'), caja(pg, '.nextstrip'))]
@@ -147,6 +150,12 @@ with sync_playwright() as p:
             chk(sin_desborde(pg), f'{t}: no se desborda a los costados')
             chk(violetas(pg) == [], f'{t}: nada violeta en Inicio con itinerario', violetas(pg))
             if W == 390:
+                for dato, destino in (('days', 'scr-dest'), ('places', 'scr-trip')):
+                    inicio(pg); pg.click(f'.sumcard .sumcol[data-sum={dato}]'); pg.wait_for_timeout(450)
+                    chk(destino in pantalla(pg), f'{t}: tocar «{dato}» del resumen lleva a su pantalla ({destino})', pantalla(pg))
+                inicio(pg); pg.click('.sumcard .sumcol[data-sum=hotel]'); pg.wait_for_timeout(600)
+                chk(modal_abierto(pg) or 'scr-dest' in pantalla(pg), f'{t}: tocar «Agregar hotel» lleva a cargar el alojamiento', pantalla(pg))
+                pg.evaluate("App.close()"); pg.wait_for_timeout(250); inicio(pg)
                 pg.click('#seeplan'); pg.wait_for_timeout(500)
                 chk('scr-trip' in pantalla(pg), f'{t}: «Ver mi itinerario» abre Mi viaje', pantalla(pg))
             chk(not [e for e in errs if 'PAGEERR' in e], f'{t}: sin errores de página', errs[:2])
@@ -161,10 +170,12 @@ with sync_playwright() as p:
         pg.context.close()
         # varias ciudades: se dice cuántos hoteles faltan (o que están todos), siempre en una línea y en columnas, también en la pantalla más angosta (los textos más largos del resumen)
         for W, H in ((390, 844), (360, 740), (320, 640)):
-            for hoteles, dice, aviso in (((None, None), 'Faltan 2 hoteles', True), ((HOTEL, None), 'Falta 1 hotel', True), ((HOTEL, HOTEL), 'Hoteles cargados', False)):
+            # v58.62: «Faltan 2 hoteles» / «Falta 1 hotel» pasaron a «Agregar 2 hoteles» / «Agregar hotel», sin color de aviso. Y como el resumen ya no se muestra con el viaje
+            # vacío, estos casos llevan lugares cargados (los cuatro de los dos primeros días).
+            for hoteles, dice, aviso in (((None, None), 'Agregar 2 hoteles', False), ((HOTEL, None), 'Agregar hotel', False), ((HOTEL, HOTEL), 'Hoteles cargados', False)):
                 pg, errs = mk(b, W, H)
                 LG = {'city': 'roma', 'legs': [{'id': 'L1', 'city': 'roma', 'start': '2027-01-19', 'end': '2027-01-21', 'hotel': hoteles[0]}, {'id': 'L2', 'city': 'venecia', 'start': '2027-01-21', 'end': '2027-01-23', 'hotel': hoteles[1]}]}
-                setup(pg, 'roma', '2027-01-19', '2027-01-21', None, None, None, {'trip': LG, 'transfers': {'L1>L2': {'skip': True}}}); inicio(pg)
+                setup(pg, 'roma', '2027-01-19', '2027-01-21', ASG[:4], None, None, {'trip': LG, 'transfers': {'L1>L2': {'skip': True}}}); inicio(pg)
                 res = pg.evaluate(RESUMEN)
                 chk(len(res) == 3 and res[2]['txt'] == dice and res[2]['aviso'] == aviso and una_linea(res) and en_columnas(res), f'B · {W}: con dos ciudades y {sum(1 for h in hoteles if h)} hotel(es) cargado(s) dice «{dice}», en una línea', res)
                 chk(sin_desborde(pg), f'B · {W}: …sin desbordar («{dice}»)')
@@ -219,7 +230,7 @@ with sync_playwright() as p:
                 pg.evaluate(f"App.tab('{tab}')"); pg.wait_for_timeout(500)
                 chk(violetas(pg) == [], f'{t}: nada violeta en {nombre}', violetas(pg))
             pg.evaluate("App.tab('profile')"); pg.wait_for_timeout(400)
-            chk(estilo(pg, '#pbody .pplan .pic', 'backgroundColor') == VERDE, f'{t}: en Perfil, «Generar itinerario inteligente» va en verde', estilo(pg, '#pbody .pplan .pic', 'backgroundColor'))
+            chk(estilo(pg, '#pbody .pplan .pic', 'backgroundColor') == VERDE, f'{t}: en Perfil, «Planificación inteligente» va en verde', estilo(pg, '#pbody .pplan .pic', 'backgroundColor'))
             chk(not [e for e in errs if 'PAGEERR' in e], f'{t}: sin errores de página', errs[:2])
             pg.context.close()
         # Mi viaje con el viaje vacío: el botón para armarlo es verde
@@ -247,7 +258,7 @@ with sync_playwright() as p:
     @sec('D · sin viaje')
     def _():
         pg, errs = mk(b, 390); sin_viaje(pg); inicio(pg)
-        chk(estilo(pg, '#quesigue', 'backgroundColor') == VERDE_SUAVE and estilo(pg, '#quesigue .num', 'backgroundColor') == VERDE, 'D: sin viaje, «¿Qué sigue?» pasa de lila a verde', (estilo(pg, '#quesigue', 'backgroundColor'), estilo(pg, '#quesigue .num', 'backgroundColor')))
+        chk(estilo(pg, '#quesigue', 'backgroundColor') == VERDE_SUAVE and estilo(pg, '#quesigue .num', 'backgroundColor') == VERDE, 'D: sin viaje, «Tu viaje en 3 pasos» (antes «¿Qué sigue?») va en verde, no en lila', (estilo(pg, '#quesigue', 'backgroundColor'), estilo(pg, '#quesigue .num', 'backgroundColor')))
         chk(violetas(pg) == [], 'D: nada violeta en Inicio sin viaje', violetas(pg))
         for tab, nombre in (('trip', 'Mi viaje'), ('tickets', 'Entradas'), ('map', 'Mapa')):
             pg.evaluate(f"App.tab('{tab}')"); pg.wait_for_timeout(500)

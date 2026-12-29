@@ -16,10 +16,45 @@ export const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00') - new
 export const legLen = l => daysBetween(l.start, l.end) + 1;
 // Calendario de fechas (v58.2): el día con el que abre. Al cambiar unas fechas, su llegada; al agregar otra ciudad, la salida de la última
 // (si ya pasó, hoy); en un viaje nuevo, hoy. Los días anteriores a hoy están bloqueados: no se abre en un mes que ya pasó.
-export const calendarRef = ({ s = null, legs = [], today }) => {
+// v58.62: `ref` es el primer día de un hueco entre dos ciudades («2 días sin destino» → «Agregar destino»): el calendario abre en ese mes y no en el de la última ciudad.
+export const calendarRef = ({ s = null, legs = [], today, ref = null }) => {
   if (s) return s;
-  const last = legs.length ? legs[legs.length - 1].end : today;
+  const last = ref || (legs.length ? legs[legs.length - 1].end : today);
   return last < today ? today : last;
+};
+// ---- v58.62 · «Revisá tu viaje» e Inicio (dibujos de Franco del 29/12/2026) ----
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const partes = iso => { const [y, m, d] = iso.split('-').map(Number); return { y, m, d }; };
+// Las fechas escritas en largo: «5–8 de enero» · «5 de enero» · «28 de enero – 3 de febrero» · con dos años, el año de cada uno
+export const fmtRangeLong = l => {
+  const a = partes(l.start), b = partes(l.end), dia = (x, anio) => `${x.d} de ${MESES[x.m - 1]}${anio ? ' de ' + x.y : ''}`;
+  if (a.y !== b.y) return `${dia(a, true)} – ${dia(b, true)}`;
+  if (a.m !== b.m) return `${dia(a)} – ${dia(b)}`;
+  return a.d === b.d ? dia(a) : `${a.d}–${dia(b)}`;
+};
+// De qué día a qué día va el viaje, cuántos días son (cada fecha una vez) y cuántas ciudades distintas
+export const tripSpan = legs => {
+  if (!legs.length) return { start: null, end: null, days: 0, cities: 0 };
+  const start = legs.reduce((m, l) => (l.start < m ? l.start : m), legs[0].start), end = legs.reduce((m, l) => (l.end > m ? l.end : m), legs[0].end);
+  return { start, end, days: daysBetween(start, end) + 1, cities: new Set(legs.map(l => l.city)).size };
+};
+// Los días que quedan sin ciudad entre una ciudad y la siguiente. No es un error (puede ir a un pueblo que la app no tiene): solo se muestra, con «Agregar destino».
+export const tripGaps = legs => {
+  const orden = [...legs].sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end)), out = [];
+  let prev = null;   // la ciudad que termina más tarde de las ya vistas
+  for (const l of orden) {
+    if (prev && daysBetween(prev.end, l.start) > 1) out.push({ after: prev.id, before: l.id, start: addDaysIso(prev.end, 1), end: addDaysIso(l.start, -1), days: daysBetween(prev.end, l.start) - 1 });
+    if (!prev || l.end >= prev.end) prev = l;
+  }
+  return out;
+};
+// El título del viaje en Inicio: «Roma, Italia» · «Roma y Florencia» · «Roma, Florencia y Venecia» · «Roma y 3 ciudades más»
+export const citiesTitle = (names, country) => {
+  const n = [...new Set(names)], y = x => (/^h?i(?![aeo])/i.test(x.normalize('NFD').replace(/[\u0300-\u036f]/g, '')) ? 'e' : 'y');
+  if (n.length <= 1) return n.length ? (country ? `${n[0]}, ${country}` : n[0]) : '';
+  if (n.length === 2) return `${n[0]} ${y(n[1])} ${n[1]}`;
+  if (n.length === 3) return `${n[0]}, ${n[1]} ${y(n[2])} ${n[2]}`;
+  return `${n[0]} y ${n.length - 1} ciudades más`;
 };
 // «Mes anterior» solo sirve si el mes mostrado es posterior al de hoy (el mes de hoy ya es el primero con días para elegir)
 export const canGoBack = (month, today) => month > today.slice(0, 7);

@@ -75,6 +75,10 @@ def elegir_fechas(pg, i, j, mismo_mes=False):
 def pick_city(pg, nombre, pais):
     """v58.16: el selector nuevo empieza por «Todos los países» (y los destacados): se toca el país y después la ciudad
     (si ya está abierta la pantalla de un país, se toca la ciudad). Sirve igual para un viaje nuevo, para sumar una ciudad y para explorar."""
+    # v58.62: «Agregar otra ciudad» abre directo en el país de la última ciudad elegida. Si el país abierto no es el que se busca, se vuelve a los países con «← Países».
+    abierto = pg.evaluate("(() => { const e = document.querySelector('#modal #countryname'); return e && e.getClientRects().length > 0 ? e.textContent.trim() : null; })()")
+    if abierto and abierto != pais:
+        pg.click('#countrybar .link'); pg.wait_for_timeout(250)
     if pg.evaluate("(() => { const g = document.querySelector('#pk_all'); return !!g && g.getClientRects().length > 0; })()"):
         pg.click(f'#pk_all [data-country="{pais}"]'); pg.wait_for_timeout(250)
     pg.click(f'#pk_citylist .pkcity:has(b:text-is("{nombre}"))')   # el nombre exacto: «Roma» también está en el texto de «Segovia» («acueducto romano»)
@@ -112,6 +116,10 @@ def ajustes_sub(pg, k, ms=350):
 # Las pruebas lo manejan como una persona: «Continuar» entre pasos, cada subpantalla se abre tocando su fila y se cierra con su botón de guardar.
 WZ_PASO = "(() => { const w = document.querySelector('#modal.open.wzfull .wz'); return w ? [+w.dataset.step, w.dataset.sub || ''] : null; })()"
 def wz_paso(pg): return pg.evaluate(WZ_PASO)
+def wz_avance(pg):
+    """v58.62: el asistente ya no escribe «Paso N de 3» (ese contador es ahora el del recorrido entero: destino y fechas, cómo planificar, itinerario).
+    Lo que queda es su barra de avance, que dice «N de 3» para los lectores de pantalla. Devuelve ese texto, o None si no hay asistente."""
+    return pg.evaluate("(() => { const e = document.querySelector('#modal.open.wzfull .wzbar'); return e ? e.getAttribute('aria-valuetext') : null; })()")
 def wz_fuera(pg):
     """Saca el puntero de encima del botón de abajo (si queda ahí, el botón se ve con el color de «pasar por encima»)."""
     pg.mouse.move(1, 1)

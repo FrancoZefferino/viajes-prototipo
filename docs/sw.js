@@ -15,7 +15,7 @@
      pedido de la propia página: la foto se ve si llegó, pero esa respuesta no se puede revisar (podría ser un error 429) y NO se guarda.
    · Todo lo que se guarda va atado a event.waitUntil: el teléfono no corta el guardado a la mitad.
    Los tres valores marcados con guiones bajos (versión y listas de archivos) los completa el armado (scripts/build-docs.mjs). */
-const VERSION = "58.61";
+const VERSION = "58.62";
 const ROOT = new URL('./', self.location).pathname;
 const NS = 'et:' + ROOT + ':';                       // todo lo guardado por esta app lleva este prefijo (incluye la ruta)
 const SHELL = NS + 'shell-' + VERSION;               // lo propio de esta versión
@@ -31,16 +31,17 @@ const FILES = [
  "logo-96.png",
  "logo-192.png",
  "logo-512.jpg",
+ "inicio-coliseo.webp",
  "logo-64.png",
  "logo-32.png",
  "logo-180.png",
  "manifest.webmanifest",
  "logo-splash.png",
  "fonts/plus-jakarta-sans-latin-wght-normal.woff2",
- "style.css?v=58.61",
+ "style.css?v=58.62",
  "vendor/maplibre-gl.css?v=5.24.2",
  "vendor/maplibre-gl.js?v=5.24.2",
- "app.js?v=58.61",
+ "app.js?v=58.62",
  "fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2",
  "legal/acerca.html",
  "legal/datos.js",

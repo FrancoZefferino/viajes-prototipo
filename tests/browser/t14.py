@@ -30,7 +30,7 @@ with sync_playwright() as p:
         pick_city(pg, 'París', 'Francia'); pg.wait_for_timeout(300)
         # calendario: dos días, contados desde hoy (si el mes no alcanza, la cuenta sigue en el siguiente)
         elegir_fechas(pg, 9, 13); pg.click('text=Confirmar fechas'); pg.wait_for_timeout(300)
-        pg.click('text=Empezar el viaje'); pg.wait_for_timeout(900)
+        pg.click('text=Continuar a la planificación'); pg.wait_for_timeout(900)   # v58.62: el botón que cierra el paso 1 se llama «Continuar a la planificación» (antes «Empezar el viaje»)
         print(' toast:', pg.evaluate("document.querySelector('#toast').innerText"), '| actual:', cur(pg))
         ok('paris' in cur(pg) and 'assign=0' in cur(pg), 'viaje nuevo (París) abierto y vacío')
         ok(len(reg(pg)['list']) == 2, 'registro con 2 viajes')

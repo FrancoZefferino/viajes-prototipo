@@ -280,7 +280,7 @@ with sync_playwright() as p:
             pg.click('.mytrips .btn'); pg.wait_for_timeout(400)
             pick_city(pg, 'Roma', 'Italia'); pg.wait_for_timeout(300)
             elegir_fechas(pg, 9, 13); pg.click('text=Confirmar fechas'); pg.wait_for_timeout(300)
-            pg.click('text=Empezar el viaje'); pg.wait_for_timeout(1000)
+            pg.click('text=Continuar a la planificación'); pg.wait_for_timeout(1000)   # v58.62: el botón que cierra el paso 1 se llama «Continuar a la planificación» (antes «Empezar el viaje»)
             s = S(pg)
             chk(s['trip']['city']=='roma' and s['myPlaces']==[] and 'eiffel' in s['favs'] and s['notes'].get('eiffel')=='subir temprano', f'{W}: viaje nuevo: copia favoritos y notas, pero los lugares propios quedan en su viaje ({s["myPlaces"]}, {s["favs"]})')
             openx(pg)

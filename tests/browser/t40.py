@@ -56,8 +56,11 @@ with sync_playwright() as p:
                 chk(nom in names, f'{W} · A: aparece {nom}', names)
             pg.fill('#citysearch', ''); pg.wait_for_timeout(200)
             pg.click('#pk_all [data-country="Italia"]'); pg.wait_for_timeout(300)
-            subs = pg.evaluate("[...document.querySelectorAll('#modal #pk_citylist .pkcity small')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())")
-            chk(len(subs) >= 10 and all(x.endswith('Italia') for x in subs), f'{W} · A: cada ciudad de Italia dice a qué país pertenece', subs[:3])
+            # v58.62 (dibujo de Franco del 29/12/2026): en la pantalla de un país cada fila dice solo el nombre de la ciudad (antes repetía «🇮🇹 Italia» en cada una):
+            # el país está arriba, una sola vez, con su bandera y «N ciudades»
+            subs = pg.evaluate("[...document.querySelectorAll('#modal #pk_citylist .pkcity')].map(e => e.querySelectorAll('small').length)")
+            arriba = pg.evaluate("[document.querySelector('#countryname').textContent.trim(), document.querySelector('#countrycount').textContent.trim(), document.querySelectorAll('#countrybar svg.bandera').length]")
+            chk(len(subs) >= 10 and not any(subs) and arriba[0] == 'Italia' and arriba[1] == f'{len(subs)} ciudades' and arriba[2] == 1, f'{W} · A: las ciudades de Italia se ven bajo «Italia», con su bandera y cuántas son (cada fila dice solo el nombre)', [arriba, subs[:3]])
             chk(not errs, f'{W} · A: sin errores de página', errs[:2])
             pg.close()
 

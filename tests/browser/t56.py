@@ -1,6 +1,12 @@
 # v58.16 · Elegir país y ciudad con la pantalla nueva (encabezado chico, destacados, A–Z, búsqueda en vivo, país con fotos), el paso de fechas con
 # su tarjeta y «Confirmar fechas» apagado hasta tener las dos fechas, y los cambios de Mi viaje (presupuesto entre el itinerario y «¿Cómo optimizamos
 # tu recorrido?», bloque de arriba más bajo, y esa tarjeta plegable). Pedido de Franco del 16/12.
+# v58.62 (dibujos de Franco del 29/12/2026) · Estas pantallas se rediseñaron y las expectativas de este archivo se pusieron al día (el detalle fino de lo nuevo está en t80.py):
+#  · banderas rectas dibujadas (ya no el emoji, que cada teléfono pinta distinto): se comprueba que cada una sea la de su país comparándola con la que arma el código;
+#  · título «Elegí tus destinos» con «Paso 1 de 3» (antes «¿A dónde viajás?» + «Buscá un país o ciudad.»); 6 destacados en 3 columnas, solo bandera y nombre (antes 4, de a dos, con «N ciudades»);
+#  · en un país: «← Países», buscador «Buscar ciudad» (busca en toda la app: lo de otros países va aparte, debajo), filas con la foto ancha y solo el nombre;
+#  · fechas y «Revisá tu viaje» (antes «Tu viaje»): «Paso 1 de 3» en lugar de la barra «Destino · Fechas · Planificación»; «+ Agregar otro destino» abre directo en el país de la última
+#    ciudad; cada fila abre sus fechas al tocarla; «Continuar a la planificación» en lugar de «Empezar el viaje».
 import sys, json, re, subprocess, unicodedata; sys.path.insert(0, '/tmp/h8')
 from h import *
 from urllib.parse import urlparse, parse_qs
@@ -16,7 +22,14 @@ def sec(nombre):
     return deco
 def S(pg): return json.loads(pg.evaluate("localStorage.getItem('viajes-v4')"))
 def sin_tilde(x): return ''.join(ch for ch in unicodedata.normalize('NFD', x) if unicodedata.category(ch) != 'Mn').lower()
-def bandera(cc): return ''.join(chr(0x1F1E6 + ord(ch) - 97) for ch in cc.lower())
+# v58.62: las banderas son dibujos (SVG) que arma flagSvg(cc). Para saber de qué país es la que se ve, se compara con la que da el código para cada país
+# (las dos pasan por el mismo navegador, así que si el dibujo es el mismo el texto es idéntico). band(pg, sel) devuelve, por cada elemento, el código del país de su bandera
+# ('?' si es un dibujo que no corresponde a ningún país; None si no tiene bandera).
+_BAND = json.loads(subprocess.run(['node', '-e', "globalThis.__CIUDADES__={}; globalThis.__LUGARES__={}; Promise.all([import('%s/src/data/cities.js'), import('%s/src/lib/countries.js')]).then(([d, m]) => console.log(JSON.stringify(Object.fromEntries([...new Set(d.CITIES.map(c => c.cc))].map(cc => [cc, m.flagSvg(cc)])))))" % (REPO, REPO)], capture_output=True, text=True).stdout)
+def band(pg, sel):
+    return pg.evaluate("""([sel, band]) => { const norm = h => { const d = document.createElement('div'); d.innerHTML = h; return d.innerHTML; };
+      const inv = Object.fromEntries(Object.entries(band).map(([k, v]) => [norm(v), k]));
+      return [...document.querySelectorAll(sel)].map(e => { const b = e.matches('svg.bandera') ? e : e.querySelector('svg.bandera'); return b ? (inv[b.outerHTML] || '?') : null; }); }""", [sel, _BAND])
 
 # ---- los datos de las ciudades, leídos del código (no copiados a mano)
 _dump = subprocess.run(['node', '-e', "globalThis.__CIUDADES__={}; globalThis.__LUGARES__={}; import('%s/src/data/cities.js').then(m => console.log(JSON.stringify(m.CITIES.map(c => ({id: c.id, name: c.name, country: c.country, ready: !!c.ready, cc: c.cc})))))" % REPO], capture_output=True, text=True).stdout
@@ -47,7 +60,7 @@ def esta(pg, sel): return pg.evaluate("s => { const e = document.querySelector(s
 def txt(pg, sel): return pg.evaluate("s => { const e = document.querySelector(s); return e ? e.innerText.replace(/\\s+/g, ' ').trim() : null; }", sel)
 def modal_txt(pg): return pg.inner_text('#modal') if pg.locator('#modal.open').count() else ''
 def abrir(pg):
-    """Sin viaje: la primera pantalla de elegir destino (el botón «Definir viaje» de Inicio hace lo mismo que App.planTrip)."""
+    """Sin viaje: la primera pantalla de elegir destino (el botón «Crear viaje» de Inicio hace lo mismo que App.planTrip)."""
     pg.goto('http://localhost:5240/'); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(1300)
     if pg.locator('#modal.open').count(): pg.evaluate('App.close()'); pg.wait_for_timeout(300)
     pg.evaluate('App.planTrip()'); pg.wait_for_timeout(600)
@@ -68,8 +81,9 @@ with sync_playwright() as p:
             pg, errs = mk(b, Wd, 844 if mobile else 800, mobile, wiki=wiki); W['reqs'].clear()
             abrir(pg)
             chk(pg.locator('#modal.open.pickmodal').count() == 1, f'{tag}: se abre la pantalla de elegir destino')
-            chk(txt(pg, '#cityask') == '¿A dónde viajás?', f'{tag}: pregunta «¿A dónde viajás?»', txt(pg, '#cityask'))
-            chk(txt(pg, '.pksub') == 'Buscá un país o ciudad.', f'{tag}: y «Buscá un país o ciudad.» abajo', txt(pg, '.pksub'))
+            chk(txt(pg, '#cityask') == 'Elegí tus destinos' and txt(pg, '#pktop .paso') == 'Paso 1 de 3', f'{tag}: «Paso 1 de 3» y el título «Elegí tus destinos»', (txt(pg, '#pktop .paso'), txt(pg, '#cityask')))
+            chk(pg.locator('.pksub').count() == 0 and 'Buscá un país o ciudad.' not in modal_txt(pg), f'{tag}: ya sin «Buscá un país o ciudad.» (lo dice el buscador)')
+            chk(len(_BAND) == 40 and all(v.startswith('<svg class="bandera"') for v in _BAND.values()), '(control) el código tiene una bandera dibujada para cada uno de los 40 países', len(_BAND))
             chk(pg.get_attribute('#citysearch', 'placeholder') == 'Buscar país o ciudad', f'{tag}: buscador «Buscar país o ciudad»', pg.get_attribute('#citysearch', 'placeholder'))
             mt = modal_txt(pg)
             chk(pg.locator('.welcomelogo').count() == 0 and 'Bienvenido' not in mt and 'Ahora no, quiero mirar' not in mt and 'Armá tu viaje sobre un mapa' not in mt, f'{tag}: sin el logo grande, sin «¡Bienvenido a Belanco!», sin el párrafo ni «Ahora no, quiero mirar la app»', mt[:120])
@@ -83,22 +97,23 @@ with sync_playwright() as p:
             # destacados
             chk(txt(pg, '#pk_feat .pkhd') == 'Destinos destacados', f'{tag}: «Destinos destacados»', txt(pg, '#pk_feat .pkhd'))
             dest = vis(pg, '#pk_feat .pkfeat')
-            chk(dest == ['España', 'Italia', 'Francia', 'Portugal'], f'{tag}: destacados: España, Italia, Francia y Portugal', dest)
-            fe = pg.evaluate("""() => [...document.querySelectorAll('#pk_feat .pkfeat')].map(e => ({ n: e.querySelector('b').textContent, flag: (e.querySelector('.pkflag') || {}).textContent, sub: (e.querySelector('small') || {}).textContent, chev: !!e.querySelector('svg'), r: (r => [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)])(e.getBoundingClientRect()) }))""")
-            chk([f['flag'] for f in fe] == [bandera(cc_de(n)) for n in ('España', 'Italia', 'Francia', 'Portugal')] and [f['sub'] for f in fe] == [cuenta(n) for n in ('España', 'Italia', 'Francia', 'Portugal')] and all(f['chev'] for f in fe), f'{tag}: cada uno con su bandera, «N ciudades» y la flechita', fe)
-            chk(fe[0]['r'][1] == fe[1]['r'][1] and fe[2]['r'][1] == fe[3]['r'][1] and fe[2]['r'][1] > fe[0]['r'][1] + fe[0]['r'][3] - 2 and fe[0]['r'][0] < fe[1]['r'][0], f'{tag}: van de a dos (2 × 2)', [f['r'] for f in fe])
+            SEIS = ['España', 'Italia', 'Francia', 'Portugal', 'Reino Unido', 'Alemania']
+            chk(dest == SEIS, f'{tag}: destacados: España, Italia, Francia, Portugal, Reino Unido y Alemania', dest)
+            fe = pg.evaluate("""() => [...document.querySelectorAll('#pk_feat .pkfeat')].map(e => ({ n: e.querySelector('b').textContent, sub: (e.querySelector('small') || {}).textContent || null, svgs: e.querySelectorAll('svg').length, r: (r => [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)])(e.getBoundingClientRect()) }))""")
+            chk(band(pg, '#pk_feat .pkfeat') == [cc_de(n) for n in SEIS] and all(f['sub'] is None and f['svgs'] == 1 for f in fe), f'{tag}: cada uno con su bandera (la de su país) y solo el nombre: sin «N ciudades» ni flechita', (band(pg, '#pk_feat .pkfeat'), fe))
+            chk(fe[0]['r'][1] == fe[1]['r'][1] == fe[2]['r'][1] and fe[3]['r'][1] == fe[4]['r'][1] == fe[5]['r'][1] and fe[3]['r'][1] > fe[0]['r'][1] + fe[0]['r'][3] - 2 and fe[0]['r'][0] < fe[1]['r'][0] < fe[2]['r'][0], f'{tag}: van de a tres (3 × 2)', [f['r'] for f in fe])
             # todos los países
             chk(txt(pg, '#pk_all .pkhd2 h4') == 'Todos los países' and txt(pg, '#pk_all .pkhd2 span') == '40 países · A–Z', f'{tag}: «Todos los países» con «40 países · A–Z»', (txt(pg, '#pk_all .pkhd2 h4'), txt(pg, '#pk_all .pkhd2 span')))
             todos = vis(pg, '#pk_all .pkrow')
             chk(todos == PAISES, f'{tag}: los 40 países de la A a la Z (Albania, Alemania, Austria, Bélgica…)', todos)
-            fr = pg.evaluate("""() => Object.fromEntries([...document.querySelectorAll('#pk_all .pkrow')].map(e => [e.querySelector('b').textContent, { flag: (e.querySelector('.pkflag') || {}).textContent, sub: (e.querySelector('small') || {}).textContent, chev: !!e.querySelector('svg'), h: Math.round(e.getBoundingClientRect().height), c: e.dataset.country }]))""")
-            chk(all(fr[n]['flag'] == bandera(cc_de(n)) and fr[n]['sub'] == cuenta(n) and fr[n]['chev'] and fr[n]['c'] == n for n in PAISES), f'{tag}: cada fila: bandera, nombre, «N ciudades» y flechita', {n: fr[n] for n in list(fr)[:3]})
+            fr = pg.evaluate("""() => Object.fromEntries([...document.querySelectorAll('#pk_all .pkrow')].map(e => [e.querySelector('b').textContent, { sub: (e.querySelector('small') || {}).textContent, chev: !!e.querySelector('svg:not(.bandera)'), h: Math.round(e.getBoundingClientRect().height), c: e.dataset.country }]))""")
+            chk(band(pg, '#pk_all .pkrow') == [cc_de(n) for n in todos] and all(fr[n]['sub'] == cuenta(n) and fr[n]['chev'] and fr[n]['c'] == n for n in PAISES), f'{tag}: cada fila: su bandera, nombre, «N ciudades» y flechita', (band(pg, '#pk_all .pkrow')[:4], {n: fr[n] for n in list(fr)[:3]}))
             chk(fr['Turquía']['sub'] == '1 ciudad' and fr['Malta']['sub'] == '1 ciudad' and fr['España']['sub'] == '22 ciudades' and fr['Italia']['sub'] == '31 ciudades', f'{tag}: «1 ciudad» en singular; España 22 e Italia 31', (fr['Turquía']['sub'], fr['España']['sub'], fr['Italia']['sub']))
             chk(max(f['h'] for f in fr.values()) <= 64, f'{tag}: las filas son compactas (hasta 64 px de alto)', max(f['h'] for f in fr.values()))
             chk(sin_desborde(pg), f'{tag}: sin desborde horizontal')
             chk(len(W['reqs']) == 0, f'{tag}: en esta pantalla no se pide ninguna foto a Wikipedia', len(W['reqs']))
             chk(not txt(pg, '#pkcredit'), f'{tag}: …y como no hay fotos a la vista tampoco se muestra el crédito de las fotos', txt(pg, '#pkcredit'))
-            chk(esta(pg, '#pk_feat') and not esta(pg, '#countrybar') and not esta(pg, '#cityempty') and not esta(pg, '#pkclear'), f'{tag}: sin «← Todos los países», sin aviso de «no encontramos» y sin la ✕ del buscador')
+            chk(esta(pg, '#pk_feat') and not esta(pg, '#countrybar') and not esta(pg, '#cityempty') and not esta(pg, '#pkclear'), f'{tag}: sin «← Países», sin aviso de «no encontramos» y sin la ✕ del buscador')
             if mobile: pg.screenshot(path='/tmp/h8/v5816_selector_inicio_390.png')
             chk(not errs, f'{tag}: sin errores de página', errs[:2])
             pg.close()
@@ -116,10 +131,10 @@ with sync_playwright() as p:
             chk(txt(pg, '#pk_cities .pkhd').upper() == 'CIUDADES' and txt(pg, '#pk_countries .pkhd').upper() == 'PAÍSES', f'{tag}: «bel»: grupos CIUDADES y PAÍSES', (txt(pg, '#pk_cities .pkhd'), txt(pg, '#pk_countries .pkhd')))
             chk(pg.evaluate("document.querySelector('#pk_cities').getBoundingClientRect().top < document.querySelector('#pk_countries').getBoundingClientRect().top"), f'{tag}: …las ciudades arriba y los países abajo')
             chk(vis(pg, '#pk_cities .pkcity') == [c['name'] for c in esp_c] and vis(pg, '#pk_countries .pkrow') == esp_p == ['Bélgica'], f'{tag}: «bel» → ciudades {[c["name"] for c in esp_c]} y país {esp_p}', (vis(pg, '#pk_cities .pkcity'), vis(pg, '#pk_countries .pkrow')))
-            c0 = pg.evaluate("""() => [...document.querySelectorAll('#pk_cities .pkcity')].map(e => ({ n: e.querySelector('b').textContent, sub: e.querySelector('small').innerText.replace(/\\s+/g, ' ').trim(), pin: !!e.querySelector('.pkpin svg'), chev: !!e.querySelector('svg.pkch, svg:last-child'), id: e.dataset.id }))""")
-            chk(all(c['pin'] and c['chev'] for c in c0) and [c['sub'] for c in c0] == [bandera(c['cc']) + ' ' + c['country'] for c in esp_c], f'{tag}: cada ciudad con su ícono de pin y debajo la bandera y el país', c0)
-            p0 = pg.evaluate("""() => [...document.querySelectorAll('#pk_countries .pkrow')].map(e => ({ n: e.querySelector('b').textContent, flag: (e.querySelector('.pkflag') || {}).textContent, sub: e.querySelector('small').textContent }))""")
-            chk(p0 == [{'n': 'Bélgica', 'flag': bandera(cc_de('Bélgica')), 'sub': 'Explorar ciudades'}], f'{tag}: el país con su bandera y «Explorar ciudades»', p0)
+            c0 = pg.evaluate("""() => [...document.querySelectorAll('#pk_cities .pkcity')].map(e => ({ n: e.querySelector('b').textContent, sub: e.querySelector('small').innerText.replace(/\\s+/g, ' ').trim(), pin: !!e.querySelector('.pkpin svg'), chev: !!e.querySelector('svg.pkch'), id: e.dataset.id }))""")
+            chk(all(c['pin'] and c['chev'] for c in c0) and [c['sub'] for c in c0] == [c['country'] for c in esp_c] and band(pg, '#pk_cities .pkcity small') == [c['cc'] for c in esp_c], f'{tag}: cada ciudad con su ícono de pin y debajo la bandera y el país', (c0, band(pg, '#pk_cities .pkcity small')))
+            p0 = pg.evaluate("""() => [...document.querySelectorAll('#pk_countries .pkrow')].map(e => ({ n: e.querySelector('b').textContent, sub: e.querySelector('small').textContent }))""")
+            chk(p0 == [{'n': 'Bélgica', 'sub': 'Explorar ciudades'}] and band(pg, '#pk_countries .pkrow') == [cc_de('Bélgica')], f'{tag}: el país con su bandera y «Explorar ciudades»', (p0, band(pg, '#pk_countries .pkrow')))
             chk(esta(pg, '#pkclear') and not esta(pg, '#pk_feat') and not esta(pg, '#pk_all'), f'{tag}: aparece la ✕ en el buscador y se van los destacados y la lista de países')
             pg.click('#pkclear'); pg.wait_for_timeout(200)
             chk(pg.input_value('#citysearch') == '' and esta(pg, '#pk_feat') and vis(pg, '#pk_all .pkrow') == PAISES and not esta(pg, '#pkclear'), f'{tag}: la ✕ borra lo escrito y vuelve la primera pantalla', pg.input_value('#citysearch'))
@@ -155,14 +170,14 @@ with sync_playwright() as p:
             W['sinfoto'].add('Belfry of Bruges')   # Brujas: el lugar emblemático no tiene foto → la ciudad la prueba con el título siguiente
             abrir(pg)
             pg.click('#pk_all [data-country="Bélgica"]'); pg.wait_for_timeout(900)
-            bar = pg.evaluate("""() => { const b = document.querySelector('#countrybar'); return b ? { t: b.innerText.replace(/\\s+/g, ' ').trim(), flag: (b.querySelector('.pkflag') || {}).textContent, h2: (b.querySelector('h2') || {}).textContent } : null; }""")
-            chk(bar and bar['h2'] == 'Bélgica' and bar['flag'] == bandera('be') and bar['t'].startswith('← Todos los países') and 'Bélgica' in bar['t'], f'{tag}: «← Todos los países» y la bandera con «Bélgica» grande', bar)
+            bar = pg.evaluate("""() => { const b = document.querySelector('#countrybar'); return b ? { t: b.innerText.replace(/\\s+/g, ' ').trim(), h2: (b.querySelector('h2') || {}).textContent, n: (b.querySelector('#countrycount') || {}).textContent } : null; }""")
+            chk(bar and bar['h2'] == 'Bélgica' and band(pg, '#countrybar') == ['be'] and bar['t'].startswith('← Países') and 'Paso 1 de 3' in bar['t'] and bar['n'] == cuenta('Bélgica'), f'{tag}: «← Países», «Paso 1 de 3», la bandera con «Bélgica» grande y cuántas ciudades tiene', (bar, band(pg, '#countrybar')))
             chk(not esta(pg, '#cityask') and not esta(pg, '#pk_feat') and not esta(pg, '#pk_all'), f'{tag}: ya no se ven la pregunta, los destacados ni la lista de países')
-            chk(pg.get_attribute('#citysearch', 'placeholder') == 'Buscar ciudad en Bélgica', f'{tag}: buscador «Buscar ciudad en Bélgica»', pg.get_attribute('#citysearch', 'placeholder'))
+            chk(pg.get_attribute('#citysearch', 'placeholder') == 'Buscar ciudad', f'{tag}: buscador «Buscar ciudad»', pg.get_attribute('#citysearch', 'placeholder'))
             chk(vis(pg, '#pk_citylist .pkcity') == ciudades_de('Bélgica'), f'{tag}: sus {len(ciudades_de("Bélgica"))} ciudades, en el orden de siempre', vis(pg, '#pk_citylist .pkcity'))
-            fi = pg.evaluate("""() => [...document.querySelectorAll('#pk_citylist .pkcity')].map(e => ({ n: e.querySelector('b').textContent, sub: e.querySelector('small').innerText.replace(/\\s+/g, ' ').trim(), th: !!e.querySelector('.pkthumb'), img: !!e.querySelector('.pkthumb img'), pin: !!e.querySelector('.pkthumb svg'), chev: !!e.querySelector('svg.pkch'), w: Math.round(e.querySelector('.pkthumb').getBoundingClientRect().width), h: Math.round(e.getBoundingClientRect().height) }))""")
-            chk(all(f['th'] and f['sub'] == '🇧🇪 Bélgica' and f['chev'] for f in fi), f'{tag}: cada ciudad: miniatura, nombre, bandera + país y flechita', fi)
-            chk(all(40 <= f['w'] <= 72 for f in fi), f'{tag}: la miniatura mide entre 40 y 72 px', [f['w'] for f in fi])
+            fi = pg.evaluate("""() => [...document.querySelectorAll('#pk_citylist .pkcity')].map(e => ({ n: e.querySelector('b').textContent, sub: e.querySelectorAll('small').length, band: e.querySelectorAll('svg.bandera').length, th: !!e.querySelector('.pkthumb'), img: !!e.querySelector('.pkthumb img'), pin: !!e.querySelector('.pkthumb svg'), chev: !!e.querySelector('svg.pkch'), w: Math.round(e.querySelector('.pkthumb').getBoundingClientRect().width), fh: Math.round(e.querySelector('.pkthumb').getBoundingClientRect().height), h: Math.round(e.getBoundingClientRect().height) }))""")
+            chk(all(f['th'] and f['sub'] == 0 and f['band'] == 0 and f['chev'] for f in fi), f'{tag}: cada ciudad: la foto, solo el nombre (el país ya está arriba) y la flechita', fi)
+            chk(all(76 <= f['w'] <= 100 and 1.35 <= f['w'] / f['fh'] <= 1.65 for f in fi), f'{tag}: la foto es ancha (unos 84 px, 3:2; hasta la v58.61 era una miniatura cuadrada de 40 a 72 px)', [(f['w'], f['fh']) for f in fi])
             chk(len(W['reqs']) >= 1 and all(int(q['pithumbsize'][0]) <= 400 and q['prop'][0] == 'pageimages' for q in W['reqs']), f'{tag}: pide las fotos a Wikipedia en tamaño miniatura', [(q.get('prop'), q.get('pithumbsize')) for q in W['reqs']])
             chk(len(W['reqs'][0]['titles'][0].split('|')) == len(ciudades_de('Bélgica')), f'{tag}: …todas en una sola consulta (un título por ciudad)', W['reqs'][0]['titles'])
             fi = pg.evaluate("""() => Object.fromEntries([...document.querySelectorAll('#pk_citylist .pkcity')].map(e => [e.querySelector('b').textContent, !!e.querySelector('.pkthumb img')]))""")
@@ -175,6 +190,10 @@ with sync_playwright() as p:
             chk(esta(pg, '#pkclear'), f'{tag}: la ✕ del buscador aparece')
             pg.fill('#citysearch', 'roma'); pg.wait_for_timeout(200)
             chk(vis(pg, '#pk_citylist .pkcity') == [] and txt(pg, '#cityempty') == 'No encontramos esa ciudad en Bélgica.', f'{tag}: «roma» no está en Bélgica: «No encontramos esa ciudad en Bélgica.»', txt(pg, '#cityempty'))
+            otras = pg.evaluate("""() => [...document.querySelectorAll('#pk_otras .pkcity')].map(e => [e.querySelector('b').textContent, (e.querySelector('small') || {innerText: ''}).innerText.replace(/\\s+/g, ' ').trim()])""")
+            chk(txt(pg, '#pk_otras .pkhd').upper() == 'EN OTROS PAÍSES' and otras == [['Roma', 'Italia']] and band(pg, '#pk_otras .pkcity') == ['it'], f'{tag}: v58.62: …y debajo, «En otros países», aparece Roma (Italia): el buscador de un país busca en toda la app', otras)
+            pg.fill('#citysearch', 'zzzz'); pg.wait_for_timeout(200)
+            chk(txt(pg, '#cityempty') == 'No encontramos esa ciudad. Probá con otro nombre.' and not esta(pg, '#pk_otras'), f'{tag}: lo que no está en ningún país: «No encontramos esa ciudad. Probá con otro nombre.»', txt(pg, '#cityempty'))
             pg.click('#pkclear'); pg.wait_for_timeout(200)
             chk(vis(pg, '#pk_citylist .pkcity') == ciudades_de('Bélgica') and pg.evaluate("document.activeElement && document.activeElement.id") == 'citysearch', f'{tag}: la ✕ deja todas las ciudades del país y el cursor en el buscador')
             n_antes = len(W['reqs'])
@@ -182,7 +201,7 @@ with sync_playwright() as p:
             chk(len(W['reqs']) == n_antes, f'{tag}: buscar dentro del país no vuelve a pedir fotos', (n_antes, len(W['reqs'])))
             # volver
             pg.click('#countrybar .link'); pg.wait_for_timeout(300)
-            chk(esta(pg, '#pk_feat') and vis(pg, '#pk_all .pkrow') == PAISES and not esta(pg, '#countrybar') and txt(pg, '#cityask') == '¿A dónde viajás?' and pg.input_value('#citysearch') == '' and pg.get_attribute('#citysearch', 'placeholder') == 'Buscar país o ciudad', f'{tag}: «← Todos los países» vuelve a la primera pantalla, con el buscador vacío')
+            chk(esta(pg, '#pk_feat') and vis(pg, '#pk_all .pkrow') == PAISES and not esta(pg, '#countrybar') and txt(pg, '#cityask') == 'Elegí tus destinos' and pg.input_value('#citysearch') == '' and pg.get_attribute('#citysearch', 'placeholder') == 'Buscar país o ciudad', f'{tag}: «← Países» vuelve a la primera pantalla, con el buscador vacío')
             # un país grande: todas sus ciudades entran en la lista y no hay desborde
             pg.click('#pk_feat [data-country="Italia"]'); pg.wait_for_timeout(500)
             chk(vis(pg, '#pk_citylist .pkcity') == ciudades_de('Italia') and len(ciudades_de('Italia')) == 31, f'{tag}: tocar «Italia» en los destacados muestra sus 31 ciudades', len(vis(pg, '#pk_citylist .pkcity')))
@@ -200,7 +219,7 @@ with sync_playwright() as p:
             chk(not [e for e in errs if 'PAGEERR' in e], f'{tag}: sin conexión, sin errores de página', errs[:2])
             pg.close()
 
-    # ---------- D. Fechas: pasos, tarjeta de la ciudad, «Cambiar», llegada y salida, «Confirmar fechas» apagado ----------
+    # ---------- D. Fechas: «Paso 1 de 3», tarjeta de la ciudad, «Cambiar», llegada y salida, «Confirmar fechas» apagado; y «Revisá tu viaje» ----------
     @sec('D · fechas')
     def _():
         for Wd in (390, 1280):
@@ -209,10 +228,9 @@ with sync_playwright() as p:
             abrir(pg)
             pick_city(pg, 'Roma', 'Italia'); pg.wait_for_timeout(500)
             chk(pg.locator('#modal.open.pickmodal').count() == 1 and txt(pg, '#modal h2') == '¿Cuándo viajás?', f'{tag}: elegir Roma abre «¿Cuándo viajás?»', txt(pg, '#modal h2'))
-            st = pg.evaluate("""() => [...document.querySelectorAll('.steps .step')].map(e => ({ t: e.innerText.replace(/\\s+/g, ' ').trim(), done: e.classList.contains('done'), on: e.classList.contains('on'), check: !!e.querySelector('svg') }))""")
-            chk(len(st) == 3 and [s['t'].replace('✓', '').strip() for s in st] == ['Destino', '2 Fechas', '3 Planificación'] and st[0]['done'] and st[0]['check'] and st[1]['on'] and not st[1]['done'] and not st[2]['on'] and not st[2]['done'], f'{tag}: pasos «Destino ✓ — 2 Fechas — 3 Planificación», con «Fechas» activo', st)
+            chk(txt(pg, '#modal .paso') == 'Paso 1 de 3' and pg.locator('.steps').count() == 0 and 'Planificación' not in modal_txt(pg), f'{tag}: arriba dice «Paso 1 de 3» (v58.62: ya no está la barra «Destino ✓ — 2 Fechas — 3 Planificación»)', txt(pg, '#modal .paso'))
             pl = pg.evaluate("""() => { const e = document.querySelector('.cityplate'); return e ? { n: (e.querySelector('b') || {}).textContent, sub: (e.querySelector('small') || {}).innerText, btn: [...e.querySelectorAll('button')].map(x => x.innerText.trim()), th: !!e.querySelector('.pkthumb') } : null; }""")
-            chk(pl and pl['n'] == 'Roma' and pl['sub'].replace('\\n', ' ').strip() == '🇮🇹 Italia' and pl['btn'] == ['Cambiar'] and pl['th'], f'{tag}: tarjeta de la ciudad: miniatura, «Roma», «🇮🇹 Italia» y «Cambiar»', pl)
+            chk(pl and pl['n'] == 'Roma' and pl['sub'].replace('\\n', ' ').strip() == 'Italia' and band(pg, '.cityplate') == ['it'] and pl['btn'] == ['Cambiar'] and pl['th'], f'{tag}: tarjeta de la ciudad: miniatura, «Roma», la bandera con «Italia» y «Cambiar»', (pl, band(pg, '.cityplate')))
             cajas = pg.evaluate("""() => [...document.querySelectorAll('.dateboxes .datebox')].map(e => ({ l: e.querySelector('small').textContent, v: e.querySelector('b').textContent, set: e.classList.contains('set') }))""")
             chk(cajas == [{'l': 'Llegada', 'v': 'Elegí un día', 'set': False}, {'l': 'Salida', 'v': 'Elegí un día', 'set': False}], f'{tag}: cajas «Llegada» y «Salida» vacías', cajas)
             bt = pg.evaluate("""() => { const e = [...document.querySelectorAll('#modal .btn')].find(x => x.innerText.trim() === 'Confirmar fechas'); return e ? { dis: e.disabled, op: +getComputedStyle(e).opacity } : null; }""")
@@ -244,24 +262,26 @@ with sync_playwright() as p:
             pick_city(pg, 'Roma', 'Italia'); pg.wait_for_timeout(400)
             pg.evaluate("App.calPick('2027-03-10'); App.calPick('2027-03-13')"); pg.wait_for_timeout(200)
             pg.click('text=Confirmar fechas'); pg.wait_for_timeout(500)
-            st = pg.evaluate("""() => [...document.querySelectorAll('.steps .step')].map(e => ({ done: e.classList.contains('done'), on: e.classList.contains('on') }))""")
-            chk(txt(pg, '#modal h2') == 'Tu viaje' and len(st) == 3 and st[0]['done'] and st[1]['done'] and st[2]['on'], f'{tag}: «Tu viaje» sigue en el medio, con los pasos 1 y 2 hechos y «3 Planificación» activo', (txt(pg, '#modal h2'), st))
-            chk('Roma' in modal_txt(pg) and 'Empezar el viaje' in modal_txt(pg) and 'Agregar otra ciudad' in modal_txt(pg), f'{tag}: …con Roma, «Agregar otra ciudad» y «Empezar el viaje»', modal_txt(pg)[:160])
-            # otra ciudad del mismo viaje: la pregunta cambia y el calendario también tiene pasos
-            pg.click('text=Agregar otra ciudad'); pg.wait_for_timeout(400)
-            chk(txt(pg, '#cityask') == '¿A qué otro destino viajás?' and 'Volver a tu viaje' in modal_txt(pg), f'{tag}: agregar otra ciudad: «¿A qué otro destino viajás?» y «← Volver a tu viaje»', txt(pg, '#cityask'))
+            chk(txt(pg, '#modal h2') == 'Revisá tu viaje' and txt(pg, '#modal .paso') == 'Paso 1 de 3' and pg.locator('.steps').count() == 0, f'{tag}: «Revisá tu viaje» (antes «Tu viaje») sigue en el medio, todavía en el «Paso 1 de 3»', (txt(pg, '#modal h2'), txt(pg, '#modal .paso')))
+            chk('Roma' in modal_txt(pg) and 'Continuar a la planificación' in modal_txt(pg) and 'Agregar otro destino' in modal_txt(pg) and 'Empezar el viaje' not in modal_txt(pg), f'{tag}: …con Roma, «+ Agregar otro destino» y «Continuar a la planificación»', modal_txt(pg)[:160])
+            # otra ciudad del mismo viaje: abre directo en el país de la última (Italia); «← Países» lleva a los demás, con el título «Elegí otro destino»
+            pg.click('text=Agregar otro destino'); pg.wait_for_timeout(400)
+            chk(txt(pg, '#countryname') == 'Italia' and 'Volver a tu viaje' in modal_txt(pg) and 'En tu viaje' in txt(pg, '#pk_citylist .pkcity[data-id=roma]'), f'{tag}: agregar otro destino abre directo en Italia (el país de Roma), con «← Volver a tu viaje» y Roma marcada «En tu viaje»', txt(pg, '#countryname'))
+            pg.click('#countrybar .link'); pg.wait_for_timeout(300)
+            chk(txt(pg, '#cityask') == 'Elegí otro destino', f'{tag}: «← Países» lleva a todos los países, con el título «Elegí otro destino»', txt(pg, '#cityask'))
             pick_city(pg, 'Florencia', 'Italia'); pg.wait_for_timeout(400)
-            chk(txt(pg, '#modal h2') == '¿Cuándo viajás?' and pg.locator('.steps .step').count() == 3 and pg.locator('.cityplate').count() == 1 and 'Florencia' in txt(pg, '.cityplate'), f'{tag}: la segunda ciudad elige fechas con la misma pantalla', txt(pg, '.cityplate'))
+            chk(txt(pg, '#modal h2') == '¿Cuándo viajás?' and txt(pg, '#modal .paso') == 'Paso 1 de 3' and pg.locator('.cityplate').count() == 1 and 'Florencia' in txt(pg, '.cityplate'), f'{tag}: la segunda ciudad elige fechas con la misma pantalla', txt(pg, '.cityplate'))
             chk(pg.locator('#modal :text("Cancelar")').count() >= 1, f'{tag}: …y con «Cancelar» para volver a la lista sin sumarla')
             pg.click('#modal >> text=Cancelar'); pg.wait_for_timeout(300)
-            chk(txt(pg, '#modal h2') == 'Tu viaje' and 'Florencia' not in modal_txt(pg), f'{tag}: «Cancelar» vuelve a «Tu viaje» sin Florencia')
-            # editar las fechas de una ciudad que ya está en la lista: sin «Cambiar» (la ciudad no se cambia), con «Cancelar»
-            pg.click('#modal .legrow .btn:has-text("Fechas")'); pg.wait_for_timeout(400)
+            chk(txt(pg, '#modal h2') == 'Revisá tu viaje' and 'Florencia' not in modal_txt(pg), f'{tag}: «Cancelar» vuelve a «Revisá tu viaje» sin Florencia')
+            # editar las fechas de una ciudad que ya está en la lista (v58.62: tocando su fila): sin «Cambiar» (la ciudad se cambia desde el menú de tres puntos), con «Cancelar»
+            pg.click('#modal .rvrow .rvmain'); pg.wait_for_timeout(400)
             chk(txt(pg, '#modal h2') == '¿Cuándo viajás?' and pg.locator('.cityplate button').count() == 0 and pg.locator('#modal >> text=Cancelar').count() >= 1, f'{tag}: editar fechas de una ciudad que ya está: sin «Cambiar», con «Cancelar»')
             pg.click('#modal >> text=Cancelar'); pg.wait_for_timeout(300)
-            pg.click('text=Empezar el viaje'); pg.wait_for_timeout(1200)
+            chk(pg.locator('#modal :text("Cancelar")').count() == 0, f'{tag}: «Revisá tu viaje» no tiene «Cancelar» (se cierra con la ✕)')
+            pg.click('text=Continuar a la planificación'); pg.wait_for_timeout(1200)
             s = S(pg)
-            chk(s['onboarded'] and s['trip']['legs'][0]['city'] == 'roma' and len(s['trip']['legs']) == 1 and not pg.locator('#modal.open').count(), f'{tag}: «Empezar el viaje» crea el viaje y vuelve a Inicio', (s['trip']['legs'], pg.locator('#modal.open').count()))
+            chk(s['onboarded'] and s['trip']['legs'][0]['city'] == 'roma' and len(s['trip']['legs']) == 1 and not pg.locator('#modal.open').count(), f'{tag}: «Continuar a la planificación» crea el viaje y vuelve a Inicio', (s['trip']['legs'], pg.locator('#modal.open').count()))
             chk(not errs, f'{tag}: sin errores de página', errs[:2])
             pg.close()
 
@@ -299,7 +319,7 @@ with sync_playwright() as p:
             abrir(pg); pick_city(pg, 'Roma', 'Italia'); pg.wait_for_timeout(500)
             pg.evaluate("App.calPick('2027-03-10'); App.calPick('2027-03-13')"); pg.wait_for_timeout(200)
             pg.click('text=Confirmar fechas'); pg.wait_for_timeout(500)
-            pg.click('text=Agregar otra ciudad'); pg.wait_for_timeout(400)
+            pg.click('text=Agregar otro destino'); pg.wait_for_timeout(400)
             pick_city(pg, 'Florencia', 'Italia'); pg.wait_for_timeout(500)       # la segunda ciudad del viaje tiene «Cancelar»
             real = pg.evaluate("""() => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;padding-bottom:env(safe-area-inset-bottom,0px)'; document.body.appendChild(d); const v = parseFloat(getComputedStyle(d).paddingBottom); d.remove(); return v; }""")
             chk(real == franja, f'{tag}: la franja segura de la prueba vale {franja} px', real)
@@ -323,10 +343,13 @@ with sync_playwright() as p:
             pg, errs = mk(b, Wd, 844 if mobile else 800, mobile, wiki=wiki)
             setup(pg, 'paris', '2027-03-10', '2027-03-13')
             pg.evaluate("App.legAdd('trip')"); pg.wait_for_timeout(500)
-            chk(pg.locator('#modal.open.pickmodal').count() == 1 and txt(pg, '#cityask') == '¿A qué otro destino viajás?' and vis(pg, '#pk_feat .pkfeat') == ['España', 'Italia', 'Francia', 'Portugal'], f'{tag}: agregar ciudad al viaje: la misma pantalla con «¿A qué otro destino viajás?»', txt(pg, '#cityask'))
+            # v58.62 (pedido de Franco): abre directo en el país de la última ciudad del viaje (París → Francia), sin «Paso 1 de 3»; «← Países» lleva a la pantalla de siempre
+            chk(pg.locator('#modal.open.pickmodal').count() == 1 and txt(pg, '#countryname') == 'Francia' and pg.locator('#modal .paso').count() == 0 and 'En tu viaje' in txt(pg, '#pk_citylist .pkcity[data-id=paris]'), f'{tag}: agregar ciudad al viaje: abre directo en Francia, con París marcada «En tu viaje» y sin «Paso 1 de 3»', txt(pg, '#countryname'))
+            pg.click('#countrybar .link'); pg.wait_for_timeout(300)
+            chk(txt(pg, '#cityask') == 'Elegí otro destino' and pg.locator('#modal .paso').count() == 0 and vis(pg, '#pk_feat .pkfeat') == ['España', 'Italia', 'Francia', 'Portugal', 'Reino Unido', 'Alemania'], f'{tag}: «← Países»: la misma pantalla con el título «Elegí otro destino»', txt(pg, '#cityask'))
             chk(pg.locator('#modal :text("Volver a tu viaje")').count() == 0, f'{tag}: …y sin «← Volver a tu viaje» (eso es solo al armar un viaje nuevo)')
             pick_city(pg, 'Lisboa', 'Portugal'); pg.wait_for_timeout(500)
-            chk(txt(pg, '#modal h2') == '¿Cuándo viajás?' and pg.locator('.steps').count() == 0 and 'Lisboa' in txt(pg, '.cityplate') and pg.locator('.cityplate button:has-text("Cambiar")').count() == 1, f'{tag}: sus fechas: la tarjeta de Lisboa con «Cambiar» y sin pasos (no es un viaje nuevo)', txt(pg, '.cityplate'))
+            chk(txt(pg, '#modal h2') == '¿Cuándo viajás?' and pg.locator('.steps').count() == 0 and pg.locator('#modal .paso').count() == 0 and 'Lisboa' in txt(pg, '.cityplate') and pg.locator('.cityplate button:has-text("Cambiar")').count() == 1, f'{tag}: sus fechas: la tarjeta de Lisboa con «Cambiar» y sin pasos (no es un viaje nuevo)', txt(pg, '.cityplate'))
             pg.evaluate("App.calPick('2027-03-14'); App.calPick('2027-03-16')"); pg.wait_for_timeout(200)
             pg.click('text=Confirmar fechas'); pg.wait_for_timeout(1500)
             s = S(pg)
@@ -338,7 +361,7 @@ with sync_playwright() as p:
             if pg.locator('#modal.open').count(): pg.evaluate('App.close()'); pg.wait_for_timeout(300)
             pg.evaluate("App.tab('map')"); pg.wait_for_timeout(500)
             pg.click('[data-cityname]:visible'); pg.wait_for_timeout(500)
-            chk(pg.locator('#modal.open.pickmodal').count() == 1 and txt(pg, '#cityask') == '¿Qué ciudad querés explorar?' and vis(pg, '#pk_feat .pkfeat') == ['España', 'Italia', 'Francia', 'Portugal'], f'{tag}: explorar sin viaje: la misma pantalla con «¿Qué ciudad querés explorar?»', txt(pg, '#cityask'))
+            chk(pg.locator('#modal.open.pickmodal').count() == 1 and txt(pg, '#cityask') == '¿Qué ciudad querés explorar?' and pg.locator('#modal .paso').count() == 0 and vis(pg, '#pk_feat .pkfeat') == ['España', 'Italia', 'Francia', 'Portugal', 'Reino Unido', 'Alemania'], f'{tag}: explorar sin viaje: la misma pantalla con «¿Qué ciudad querés explorar?» (sin «Paso 1 de 3»: no es crear un viaje)', txt(pg, '#cityask'))
             chk(pg.locator('#modal .btn:has-text("Planificar mi viaje")').count() == 1, f'{tag}: …y «Planificar mi viaje» sigue al final')
             pg.click('#pk_all [data-country="Turquía"]'); pg.wait_for_timeout(500)
             chk(vis(pg, '#pk_citylist .pkcity') == ['Estambul'], f'{tag}: Turquía → Estambul', vis(pg, '#pk_citylist .pkcity'))
@@ -437,13 +460,13 @@ with sync_playwright() as p:
             # entrar a un país: el botón tocado desaparece al redibujar, así que el foco pasa al nombre del país
             pg.click('#pk_all [data-country="Bélgica"]'); pg.wait_for_timeout(500)
             f = foco(pg); chk(f and f['id'] == 'countryname' and f['ol'] == 'none', f'{tag}: al entrar a un país el foco queda en su nombre (sin recuadro)', f)
-            c = caja(pg, '#countrybar .link'); chk(grande(c, ancho=False), f'{tag}: «← Todos los países» mide al menos {MIN} px de alto', c)
+            c = caja(pg, '#countrybar .link'); chk(grande(c, ancho=False), f'{tag}: «← Países» mide al menos {MIN} px de alto', c)
             pg.fill('#citysearch', 'bru'); pg.wait_for_timeout(150)
             c = caja(pg, '#pkclear'); chk(grande(c), f'{tag}: la ✕ del buscador mide al menos {MIN} × {MIN} px', c)
             pg.click('#pkclear'); pg.wait_for_timeout(150)
             chk(foco(pg)['id'] == 'citysearch', f'{tag}: la ✕ del buscador deja el cursor en el buscador')
             pg.click('#countrybar .link'); pg.wait_for_timeout(300)
-            f = foco(pg); chk(f and f['id'] == 'cityask' and f['ol'] == 'none', f'{tag}: «← Todos los países» deja el foco en la pregunta de arriba', f)
+            f = foco(pg); chk(f and f['id'] == 'cityask' and f['ol'] == 'none', f'{tag}: «← Países» deja el foco en el título de arriba', f)
             # tocar un país que salió en los resultados de la búsqueda también lo lleva al nombre del país
             pg.fill('#citysearch', 'ital'); pg.wait_for_timeout(200)
             pg.click('#pk_countries [data-country="Italia"]'); pg.wait_for_timeout(400)
@@ -454,8 +477,9 @@ with sync_playwright() as p:
             c = caja(pg, '.cityplate .btn'); chk(grande(c, ancho=False), f'{tag}: «Cambiar» mide al menos {MIN} px de alto', c)
             pg.evaluate("App.calPick('2027-03-10'); App.calPick('2027-03-13')"); pg.wait_for_timeout(200)
             pg.click('text=Confirmar fechas'); pg.wait_for_timeout(500)
-            f = foco(pg); chk(f and f['id'] == 'tripttl' and f['ol'] == 'none' and txt(pg, '#tripttl') == 'Tu viaje', f'{tag}: al confirmar las fechas, «Tu viaje» abre con el foco en su título (sin recuadro)', (f, txt(pg, '#tripttl')))
-            pg.click('text=Agregar otra ciudad'); pg.wait_for_timeout(400)
+            f = foco(pg); chk(f and f['id'] == 'tripttl' and f['ol'] == 'none' and txt(pg, '#tripttl') == 'Revisá tu viaje', f'{tag}: al confirmar las fechas, «Revisá tu viaje» abre con el foco en su título (sin recuadro)', (f, txt(pg, '#tripttl')))
+            pg.click('text=Agregar otro destino'); pg.wait_for_timeout(400)
+            f = foco(pg); chk(f and f['id'] == 'countryname' and txt(pg, '#countryname') == 'Italia', f'{tag}: v58.62: «+ Agregar otro destino» abre en Italia con el foco en su nombre', (f, txt(pg, '#countryname')))
             pick_city(pg, 'Florencia', 'Italia'); pg.wait_for_timeout(500)
             c = caja(pg, '#modal .link.quiet'); chk(grande(c, ancho=False), f'{tag}: «Cancelar» mide al menos {MIN} px de alto', c)
             c = caja(pg, '.calnav .btn:last-of-type'); c2 = caja(pg, '.calnav .btn'); chk(grande(c) and grande(c2), f'{tag}: las flechas del mes miden al menos {MIN} × {MIN} px', (c2, c))

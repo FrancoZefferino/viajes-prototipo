@@ -165,6 +165,8 @@ with sync_playwright() as p:
             {'id': 'e2', 'cat': 'transporte', 'title': 'Tren', 'amount': 20, 'cur': 'EUR', 'status': 'estimado', 'day': 1},
             {'id': 'e3', 'cat': 'otros', 'title': 'Souvenir', 'amount': 200, 'cur': 'CZK', 'status': 'estimado', 'day': 1}]}
         setup(pg, *BUD, extra={'budget': bud})
+        # v58.62 (decisión de Franco del 29/12/2026): con el viaje todavía sin lugares, Inicio ya no muestra «Presupuesto» (ahí solo se elige cómo planificar); sigue en «Mi viaje»
+        pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(450)
         pg.click('#budcard'); pg.wait_for_timeout(600)
         t = modal_txt(pg)
         esperado = 8000 / 400 * 1.2 + 20 * 1.2 + 200 / 25 * 1.2

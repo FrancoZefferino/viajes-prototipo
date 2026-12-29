@@ -17,10 +17,14 @@ def tab(pg, t, mobile):
     if saw: pg.click('text=Seguir sin cuenta'); pg.wait_for_timeout(350)
     return saw
 def smart_sin_viaje(pg, mobile):
-    # v58.15: sin viaje, Inicio solo trae «Definir viaje»; «Generar itinerario inteligente» sigue en la tarjeta de Perfil (lila hasta la v58.47; verde desde la v58.48) (sin viaje pide primero destino y fechas)
+    # v58.62 (dibujos de Franco del 29/12/2026): los textos de este archivo se pusieron al día: Inicio sin viaje dice «Planificá tu viaje a tu manera y en menos tiempo.» con el botón
+    # «Crear viaje»; elegir destino se titula «Elegí tus destinos»; «Revisá tu viaje» ya no tiene «Cancelar» (se cierra con la ✕) y termina en «Continuar a la planificación»;
+    # el asistente ya no dice «Paso N de 3» (queda su barra de avance) y, con el viaje recién creado, Inicio es el «Paso 2 de 3» («Roma, Italia», sin «Resumen del viaje»).
+    # v58.15: sin viaje, Inicio solo trae un botón; «Planificación inteligente» (antes «Generar itinerario inteligente») sigue en la tarjeta de Perfil (lila hasta la v58.47; verde desde la v58.48) (sin viaje pide primero destino y fechas)
     tab(pg, 'profile', mobile); pg.click('#pbody .pplan'); pg.wait_for_timeout(450)
 def hero_click(pg):
-    b = pg.evaluate("(()=>{const r=document.querySelector('.hero h2').getBoundingClientRect();return [r.x+r.width/2, r.y+r.height/2]})()")
+    # v58.62: el recuadro ya no es un botón entero; lo que se toca además de «Crear viaje» es la foto
+    b = pg.evaluate("(()=>{const r=document.querySelector('.hero .startfoto img').getBoundingClientRect();return [r.x+r.width/2, r.y+r.height/3]})()")
     pg.mouse.click(b[0], b[1]); pg.wait_for_timeout(450)
 with sync_playwright() as p:
     b = browser(p)
@@ -31,9 +35,10 @@ with sync_playwright() as p:
         # 1) se entra directo a Inicio, sin ventana bloqueante
         ok(not modal(pg), 'sin ventana al entrar (no obliga a elegir nada)')
         t = body(pg); print('  ', t[:200])
-        ok('Planificá tu próximo viaje' in t and 'Elegí tus destinos y fechas para empezar.' in t, 'recuadro: «Planificá tu próximo viaje»')   # v58.15: nuevo subtítulo
+        ok('Planificá tu viaje a tu manera y en menos tiempo.' in t and 'Elegí tus destinos y fechas para empezar.' in t, 'Inicio sin viaje: «Planificá tu viaje a tu manera y en menos tiempo.»')   # v58.62: título nuevo (antes «Planificá tu próximo viaje»)
         ok('Resumen del viaje' not in t and 'Tu viaje a' not in t, 'sin resumen ni «Tu viaje a …»')
-        ok(pg.evaluate("document.querySelectorAll('.hero .choice').length") == 1 and pg.evaluate("!!document.querySelector('.hero [data-go=define]')") and pg.evaluate("!document.querySelector('.hero [data-go=smart]') && !document.querySelector('.hero [data-go=manual]')"), 'v58.15: dentro del recuadro, un solo botón: «Definir viaje» (ya no «Organizar mi viaje» ni «Planificación inteligente»)')
+        ok(pg.evaluate("document.querySelectorAll('.hero .choice').length") == 1 and pg.evaluate("!!document.querySelector('.hero [data-go=define]')") and pg.evaluate("!document.querySelector('.hero [data-go=smart]') && !document.querySelector('.hero [data-go=manual]')"), 'v58.15: dentro del recuadro, un solo botón: «Crear viaje» (ya no «Organizar mi viaje» ni «Planificación inteligente»)')
+        ok(pg.evaluate("document.querySelector('.hero [data-go=define]').innerText.trim()") == 'Crear viaje', 'v58.62: el botón dice «Crear viaje» (antes «Definir viaje»)')
         pg.screenshot(path=f'{OUT}inicio_{W}.png')
         # 2) el resto de la app se puede ver
         tab(pg, 'map', mobile); ok(pg.evaluate("!!document.querySelector('.maplibregl-canvas, #map canvas')"), 'Mapa visible'); 
@@ -60,41 +65,43 @@ with sync_playwright() as p:
         pg.click('#modal .btn.line'); pg.wait_for_timeout(250); ok(not modal(pg), '«Ahora no» cierra')
         # 5) tocar el recuadro abre la bienvenida (primera captura) y se puede cerrar
         tab(pg, 'home', mobile)
-        hero_click(pg); ok(modal(pg) and '¿A dónde viajás?' in mtxt(pg) and 'Bienvenido' not in mtxt(pg), 'v58.16: tocar el recuadro abre «¿A dónde viajás?» (ya no hay bienvenida)'); pg.screenshot(path=f'{OUT}elegir_destino_{W}.png')
+        hero_click(pg); ok(modal(pg) and 'Elegí tus destinos' in mtxt(pg) and 'Paso 1 de 3' in mtxt(pg) and 'Bienvenido' not in mtxt(pg), 'v58.62: tocar la foto abre «Elegí tus destinos», paso 1 de 3 (ya no hay bienvenida)'); pg.screenshot(path=f'{OUT}elegir_destino_{W}.png')
         ok(pg.evaluate("!document.querySelector('#modal').classList.contains('locked') && !!document.querySelector('#modal .mclose')"), 'la elección de destino no está bloqueada y tiene X')
         pg.click('#modal .mclose'); pg.wait_for_timeout(300); ok(not modal(pg), 'X cierra la elección de destino')
         hero_click(pg); ok('Ahora no, quiero mirar la app' not in mtxt(pg), 'v58.16: ya no está «Ahora no, quiero mirar la app» (se cierra con la ✕)'); pg.click('#modal .mclose'); pg.wait_for_timeout(300); ok(not modal(pg), 'la ✕ cierra (el botón «Ahora no, quiero mirar la app» ya no existe)')
         # fondo: tocar afuera también cierra (v58.16: solo en la compu, donde es una ventana centrada; en el celular ocupa toda la pantalla y no hay «afuera»)
         if not mobile: hero_click(pg); pg.mouse.click(5, 5); pg.wait_for_timeout(300); ok(not modal(pg), 'tocar afuera cierra')
         else: hero_click(pg); ok(pg.evaluate("(() => { const r = document.querySelector('#modal').getBoundingClientRect(); return r.left === 0 && r.top === 0 && r.width === innerWidth; })()"), 'v58.16: en el celular la elección de destino ocupa toda la pantalla'); pg.click('#modal .mclose'); pg.wait_for_timeout(300)
-        pg.click('.hero [data-go=define]'); pg.wait_for_timeout(400); ok(modal(pg) and '¿A dónde viajás?' in mtxt(pg), 'v58.16: el botón «Definir viaje» abre «¿A dónde viajás?»'); pg.click('#modal .mclose'); pg.wait_for_timeout(200)
-        ok(pg.evaluate("!document.querySelector('.nextstrip') && !document.querySelector('.qcard.wide')"), 'v58.15: ya no están «Siguiente paso» ni «Ciudades, fechas y alojamiento» (queda «Definir viaje»)')
-        # 6) «Generar itinerario inteligente» sin viaje (desde Perfil): pide destino y fechas, y se puede volver atrás
+        pg.click('.hero [data-go=define]'); pg.wait_for_timeout(400); ok(modal(pg) and 'Elegí tus destinos' in mtxt(pg), 'v58.62: el botón «Crear viaje» abre «Elegí tus destinos»'); pg.click('#modal .mclose'); pg.wait_for_timeout(200)
+        ok(pg.evaluate("!document.querySelector('.nextstrip') && !document.querySelector('.qcard.wide')"), 'v58.15: ya no están «Siguiente paso» ni «Ciudades, fechas y alojamiento» (queda «Crear viaje»)')
+        # 6) «Planificación inteligente» sin viaje (desde Perfil): pide destino y fechas, y se puede volver atrás
         smart_sin_viaje(pg, mobile)
-        ok(modal(pg) and '¿A dónde viajás?' in mtxt(pg) and not pg.evaluate("!!document.querySelector('#modal h2')&&document.querySelector('#modal h2').innerText.includes('Crear mi itinerario')"), 'Generar itinerario inteligente: primero destino (una sola ventana)')
+        ok(modal(pg) and 'Elegí tus destinos' in mtxt(pg) and not pg.evaluate("!!document.querySelector('#modal h2')&&document.querySelector('#modal h2').innerText.includes('Crear mi itinerario')"), 'Planificación inteligente: primero destino (una sola ventana)')
         pick_city(pg, 'Roma', 'Italia'); pg.wait_for_timeout(300)
         ok('¿Cuándo viajás?' in mtxt(pg) and pg.evaluate("(document.querySelector('.cityplate')||{innerText:''}).innerText.includes('Roma')"), 'v58.16: calendario «¿Cuándo viajás?» con la tarjeta de Roma (antes «¿Cuándo estás en Roma?»)')
         pg.click('.cityplate >> text=Cambiar'); pg.wait_for_timeout(300); ok(pg.evaluate("!!document.querySelector('#countrybar') && document.querySelector('#countryname').innerText.trim() === 'Italia'"), 'v58.16: «Cambiar» en el calendario vuelve a elegir ciudad (a las ciudades de Italia)')
         pick_city(pg, 'Roma', 'Italia'); pg.wait_for_timeout(300)
         elegir_fechas(pg, 9, 12); pg.click('text=Confirmar fechas'); pg.wait_for_timeout(300)
-        ok('Cancelar' in mtxt(pg) and 'Empezar el viaje' in mtxt(pg), 'lista de ciudades con Cancelar')
-        pg.click('#modal .btn.line:has-text("Cancelar")'); pg.wait_for_timeout(300); ok(not modal(pg) and st(pg)['onboarded'] is False and st(pg)['assign'] == [], 'Cancelar no crea nada: sigue sin viaje')
+        # v58.62: «Revisá tu viaje» ya no tiene «Cancelar» (dibujo de Franco): se sale con la ✕, que tampoco crea nada
+        ok('Revisá tu viaje' in mtxt(pg) and 'Continuar a la planificación' in mtxt(pg) and 'Cancelar' not in mtxt(pg) and 'Empezar el viaje' not in mtxt(pg), 'v58.62: «Revisá tu viaje» con «Continuar a la planificación», sin «Cancelar»')
+        pg.click('#modal .mclose'); pg.wait_for_timeout(300); ok(not modal(pg) and st(pg)['onboarded'] is False and st(pg)['assign'] == [], 'la ✕ no crea nada: sigue sin viaje')
         # ahora completo todo: viaje + asistente
         smart_sin_viaje(pg, mobile); pick_city(pg, 'Roma', 'Italia'); pg.wait_for_timeout(300)
         elegir_fechas(pg, 9, 12); pg.click('text=Confirmar fechas'); pg.wait_for_timeout(300)
-        pg.click('text=Empezar el viaje'); pg.wait_for_timeout(1100)
+        pg.click('text=Continuar a la planificación'); pg.wait_for_timeout(1100)
         s = st(pg); ok(s['onboarded'] and s['trip']['legs'][0]['city'] == 'roma', 'viaje creado')
         # v58.49: ya no existen la ventana «Personalizá tu experiencia» ni «Crear mi itinerario». La primera vez se entra directo al paso 1 de
         # «Planificación inteligente» («Tu estilo de viaje»: las mismas preferencias), con la flecha de volver y «Continuar»; después viene el paso 2
-        ok('Planificación inteligente' in mtxt(pg) and 'Paso 1 de 3' in mtxt(pg) and 'Tu estilo de viaje' in mtxt(pg) and 'Continuar' in mtxt(pg) and pg.evaluate("!!document.querySelector('#modal .wzback')") and 'Personalizá tu experiencia' not in mtxt(pg), 'la primera vez, antes del armado automático: paso 1 «Tu estilo de viaje», con Continuar y la flecha de volver'); pg.screenshot(path=f'{OUT}prefs_{W}.png')
+        avance = lambda: wz_avance(pg)   # v58.62: el asistente ya no dice «Paso N de 3» (ese contador es ahora el del recorrido entero); su avance se lee en la barra
+        ok('Planificación inteligente' in mtxt(pg) and 'Paso 1 de 3' not in mtxt(pg) and avance() == '1 de 3' and 'Tu estilo de viaje' in mtxt(pg) and 'Continuar' in mtxt(pg) and pg.evaluate("!!document.querySelector('#modal .wzback')") and 'Personalizá tu experiencia' not in mtxt(pg), 'la primera vez, antes del armado automático: paso 1 «Tu estilo de viaje», con Continuar y la flecha de volver'); pg.screenshot(path=f'{OUT}prefs_{W}.png')
         wz_seguir(pg); pg.wait_for_timeout(400)
-        ok(modal(pg) and 'Paso 2 de 3' in mtxt(pg) and 'Días y horarios' in mtxt(pg) and 'Crear mi itinerario' not in mtxt(pg), 'después de «Continuar» se abre el paso 2, «Días y horarios»'); pg.screenshot(path=f'{OUT}asistente_{W}.png')
+        ok(modal(pg) and avance() == '2 de 3' and 'Días y horarios' in mtxt(pg) and 'Crear mi itinerario' not in mtxt(pg), 'después de «Continuar» se abre el paso 2, «Días y horarios»'); pg.screenshot(path=f'{OUT}asistente_{W}.png')
         wz_cerrar(pg)
         # 7) con viaje: Inicio normal (hero sin botón de fondo)
-        tab(pg, 'home', mobile); t = body(pg); ok('Tu viaje a Roma' in t and 'Resumen del viaje' in t, 'con viaje: «Tu viaje a Roma» y resumen')
+        tab(pg, 'home', mobile); t = body(pg); ok('Roma, Italia' in t and 'Paso 2 de 3' in t and 'Elegí cómo planificar tu viaje' in t and 'Resumen del viaje' not in t and 'Tu viaje a Roma' not in t, 'v58.62: con el viaje recién creado (sin lugares): «Roma, Italia», «Paso 2 de 3» y sin «Resumen del viaje»')
         ok(pg.evaluate("!document.querySelector('.herogo')"), 'con viaje: el recuadro no es el botón de planificar')
         # 8) eliminar el único viaje: vuelve a Inicio sin viaje, sin ventana
         tab(pg, 'profile', mobile); pg.click('.trow'); pg.click('text=Eliminar viaje'); pg.click('#modal .btn.dng'); pg.wait_for_timeout(800)
-        tab(pg, 'home', mobile); t = body(pg); ok(not modal(pg) and 'Planificá tu próximo viaje' in t, 'tras eliminar el único viaje: Inicio sin viaje, sin ventana')
+        tab(pg, 'home', mobile); t = body(pg); ok(not modal(pg) and 'Planificá tu viaje a tu manera' in t, 'tras eliminar el único viaje: Inicio sin viaje, sin ventana')
         print('  errores:', errs[:3]); pg.context.close()
     b.close()

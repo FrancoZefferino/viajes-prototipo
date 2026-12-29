@@ -1073,19 +1073,8 @@ h2 .ic.ai { color: var(--magic); }
 .hero p { margin: 0 0 12px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .herotxt > p:last-child { margin-bottom: 0; }
 .herocredit { position: absolute; right: 8px; bottom: 6px; padding: 1px 7px; border-radius: 6px; background: rgba(255,255,255,.72); font-size: 10px; color: rgba(20,45,56,.78); }
-.qgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 10px; }
-.qcard { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 10px 8px 10px 10px; text-align: left; background: var(--card); border: 1px solid rgba(20,45,56,.05); border-radius: var(--r-lg); box-shadow: var(--sh-1); transition: border-color .15s, transform .1s; }
-.qcard:hover { border-color: var(--accent-line); }
-.qcard:active { transform: scale(.985); }
-.qcard.wide { width: 100%; margin: 0 0 14px; padding: 12px 14px 12px 12px; gap: 12px; }
-.qic, .pic { flex: none; width: 40px; height: 40px; border-radius: 13px; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; }
-.qch, .pch { flex: none; color: #94A3B8; }
-.qtx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.qtx b { font-size: 14.5px; font-weight: 700; letter-spacing: -.01em; }
-.qtx small { font-size: 11.5px; line-height: 1.28; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-.qgrid .qic { width: 34px; height: 34px; border-radius: 11px; }
-.qcard.wide .qtx small { font-size: 12.5px; }
-.qcard .qch { margin-left: -2px; }
+.pic { flex: none; width: 40px; height: 40px; border-radius: 13px; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; }
+.pch { flex: none; color: #94A3B8; }
 /* v58.48 · el resumen: una línea de texto por dato (dibujo de Franco); cada columna lleva a su pantalla */
 .sumcard { padding: 16px 8px 10px; }
 .sumcard h3 { margin: 0 8px 12px; }
@@ -1095,7 +1084,6 @@ h2 .ic.ai { color: var(--magic); }
 .sumcol:hover, .sumcol:active { background: var(--soft); }
 .sumcol + .sumcol::before { content: ''; position: absolute; left: -1px; top: 6px; bottom: 6px; width: 1px; background: var(--line); }
 .sumcol b { font-size: clamp(12.5px, 3.7vw, 14px); font-weight: 500; line-height: 1.3; color: var(--text-2); white-space: nowrap; }
-.sumcol b.warn { color: var(--warn); font-weight: 600; }
 .sumic { flex: none; width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
 .sumic.g { background: var(--ok-soft); color: var(--ok); }
 .sumic.n { background: var(--soft); color: var(--text-2); }
@@ -1216,7 +1204,6 @@ h2 .ic.ai { color: var(--magic); }
 @media (max-width: 380px) {
   .fbtn { padding: 9px 11px; gap: 6px; font-size: 13px; }
   .trbtn { width: 38px; padding: 0; }
-  .qgrid .qch { display: none; }
   .logo .citybtn > .ic:first-child, .maphead .citybtn > .ic:first-child { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .app.scr-map .panel, .app.scr-map.sheet-open .panel { transition: none; } .heroimg { animation: none; } }
@@ -1244,15 +1231,6 @@ h2 .ic.ai { color: var(--magic); }
 .trow .pch { flex: none; color: #94A3B8; }
 
 /* ---------- v32.1: Inicio sin viaje ---------- */
-.hero.none { min-height: 160px; background: linear-gradient(120deg, #E4F3F0 0%, #EEF4F7 100%); }
-.hero.none .heroart { position: absolute; right: -14px; top: 30%; transform: translateY(-50%) rotate(14deg); color: var(--accent); opacity: .17; z-index: -1; pointer-events: none; line-height: 0; }
-.herogo { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; border-radius: inherit; cursor: pointer; }
-.herogo:active { background: rgba(20, 45, 56, .05); }
-.herogo:focus-visible { outline: 3px solid #7FC4BD; outline-offset: -3px; }
-/* v58.15: Inicio sin viaje con un solo botón grande, «Definir viaje»; tocar el título o el fondo sigue abriendo el selector (como desde la v32.1) */
-.hero.none .herotxt { position: relative; z-index: 2; pointer-events: none; max-width: 100%; padding: 18px 14px 16px; }
-.hero.none .herotxt .choice { pointer-events: auto; }
-.hero.none h2, .hero.none .herotxt > p { margin-left: 2px; margin-right: 2px; }
 .herochoices { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
 .choice { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 10px 14px 10px 16px; text-align: left; border: 1px solid transparent; border-radius: 18px; transition: transform .1s, box-shadow .15s, filter .15s; }
 .choice:active { transform: scale(.99); }
@@ -1273,7 +1251,6 @@ h2 .ic.ai { color: var(--magic); }
 /* v58.48 · Inicio con viaje: debajo de la foto, «¿Cómo querés armar tu viaje?» con los dos caminos, sin recuadro: los botones quedan alineados con la foto */
 .howplan { margin: 4px 0 16px; }
 .howplan h3 { margin: 0 0 3px; font-size: clamp(19px, 5.5vw, 21px); font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
-.howplan > p { margin: 0 0 13px; font-size: 14.5px; color: var(--muted); }
 .howplan .herochoices { margin-top: 0; }
 .howplan .choice, .seeplan { min-height: 74px; gap: 14px; padding: 13px 14px 13px 18px; border-radius: 20px; }
 .howplan .choice .chtx, .seeplan .chtx { gap: 2px; }
@@ -1840,12 +1817,12 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
     --pmb: calc(20px + env(safe-area-inset-bottom, 0px)); padding: calc(14px + env(safe-area-inset-top, 0px)) 18px var(--pmb); overscroll-behavior: contain; }
 }
 /* v58.16 (revisión): los botones chicos de estas pantallas miden al menos 44 px de alto para tocarlos con el dedo (la ✕ de cerrar, la ✕ del buscador, «← Todos los países», «Cambiar», «Cancelar» y las flechas del mes) */
-.pickmodal .mclose { width: 44px; height: 44px; margin: 0 -7px 0 8px; top: env(safe-area-inset-top, 0px); }
+.pickmodal .mclose { width: 44px; height: 44px; margin: 0 -7px 0 8px; top: env(safe-area-inset-top, 0px); background: transparent; }   /* v58.62: la ✕ sin círculo; la zona de toque sigue siendo de 44 px */
+.pickmodal .mclose:hover { background: var(--soft); }
 .pkhead { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; }
 .pkhead img { width: 28px; height: 28px; border-radius: 8px; flex: none; display: block; }
 .pkhead b { font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
-.pktitle { margin: 8px 0 2px; font-size: 26px; font-weight: 800; letter-spacing: -.025em; line-height: 1.15; }
-.pksub { margin: 0 0 12px; color: var(--muted); font-size: 14.5px; }
+.pktitle { margin: 8px 0 12px; font-size: 26px; font-weight: 800; letter-spacing: -.025em; line-height: 1.15; }
 #pktop .flag { display: block; margin: 0 0 12px; }
 .pickmodal h2[tabindex="-1"]:focus { outline: none; }   /* el foco pasa al título de la pantalla nueva (para el teclado y el lector de pantalla); no es un botón: sin recuadro */
 .pksearch { position: relative; margin: 0 0 6px; }
@@ -1860,16 +1837,21 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 .pkhd2 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 18px 2px 8px; }
 .pkhd2 h4 { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); }
 .pkhd2 span { font-size: 12.5px; color: var(--muted); }
-.pkflag { flex: none; font-size: 26px; line-height: 1; }
-.pktx small .pkflag, .pktx small { font-size: 12.5px; }
+.pkflag { flex: none; display: inline-flex; line-height: 0; }
+.pktx small { font-size: 12.5px; }
+.pktx small .pkflag { vertical-align: -1px; margin-right: 3px; }
+.pktx small .bandera { width: 18px; height: 12px; border-radius: 2px; }
 .pktx { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; text-align: left; }
 .pktx b { font-size: 15.5px; font-weight: 700; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
 .pktx small { color: var(--muted); line-height: 1.25; }
 .pkch { flex: none; color: var(--muted); }
-.pkfeats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.pkfeat { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 72px; padding: 10px 10px 10px 12px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: var(--sh-1); text-align: left; -webkit-tap-highlight-color: transparent; }
-.pkfeat .pkflag { font-size: 28px; }
-.pkfeat .pktx small { white-space: nowrap; }
+/* v58.62: 6 destacados en 3 columnas, solo bandera y nombre. En el celular la bandera va arriba y el nombre abajo («Reino Unido» no entra al lado de la bandera en un tercio de pantalla) */
+.pkfeats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pkfeat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 78px; padding: 10px 4px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: var(--sh-1); text-align: center; -webkit-tap-highlight-color: transparent; }
+.pkfeat b { max-width: 100%; font-size: 13.5px; font-weight: 700; line-height: 1.15; letter-spacing: -.01em; color: var(--ink); }
+.pkfeat .bandera { width: 33px; height: 22px; }
+@media (max-width: 350px) { .pkfeat b { font-size: 12.5px; } }
+@media (min-width: 520px) { .pkfeat { flex-direction: row; justify-content: flex-start; gap: 10px; min-height: 60px; padding: 10px 12px; text-align: left; } .pkfeat b { font-size: 14.5px; } }
 .pkfeat:hover, .pkrow:hover, .pkcity:hover { background: var(--bg); }
 .pkfeat:active, .pkrow:active, .pkcity:active { background: var(--soft); }
 .pklist { border: 1px solid var(--line); border-radius: 16px; background: #fff; overflow: hidden; }
@@ -1882,26 +1864,15 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 .pkthumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .pkon { flex: none; font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 4px 10px; }
 .pkcity.on { background: var(--accent-soft); }
-.pickmodal .countrybar { flex-direction: column; align-items: flex-start; gap: 0; margin: 0 0 10px; }
+.pickmodal .countrybar { flex-direction: column; align-items: stretch; gap: 0; margin: 0 0 12px; }
 .pickmodal .countrybar .link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; font-size: 14px; }
 .pkcountry { display: flex; align-items: center; gap: 10px; }
-.pkcountry .pkflag { font-size: 34px; }
+.pkcountry .bandera { width: 42px; height: 28px; border-radius: 4px; }
 .pkcountry h2 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.025em; }
 .pickmodal .cityempty { margin: 22px 0 6px; font-size: 14px; }
 .pkcredit { margin: 10px 2px 0; font-size: 11.5px; color: var(--muted); text-align: center; }
 .pkend { margin: 16px 0 0; text-align: center; }
 .stack.pkend { text-align: initial; }
-
-/* pasos del viaje nuevo: Destino → Fechas → Planificación */
-.steps { list-style: none; display: flex; align-items: center; gap: 8px; margin: 2px 0 12px; padding: 0; }
-.step { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
-.step i { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--soft); color: var(--muted); font-style: normal; font-size: 12px; font-weight: 700; }
-.step.on { color: var(--ink); }
-.step.on i { background: var(--accent); color: #fff; }
-.step.done { color: var(--accent); }
-.step.done .ic { box-sizing: border-box; width: 22px; height: 22px; padding: 4px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
-.steps .sep { flex: 1 1 8px; min-width: 8px; height: 1px; background: var(--line-2); }
-@media (max-width: 350px) { .step:not(.on) span { display: none; } }
 
 /* fechas */
 .cityplate { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
@@ -1922,10 +1893,10 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 .calfoot { position: sticky; bottom: calc(-1 * var(--pmb, 20px)); z-index: 2; display: flex; flex-direction: column; gap: 8px; margin: 10px -18px calc(-1 * var(--pmb, 20px)); padding: 10px 18px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--card); border-top: 1px solid var(--line); }
 /* en el celular la ventana de fechas es una columna: «Confirmar fechas» queda abajo de todo aunque el calendario sea corto (la ✕ no ocupa lugar: se apoya sobre el encabezado) */
 @media (max-width: 640px) {
-  .modal.calmodal { display: flex; flex-direction: column; }
-  .modal.calmodal > * { flex: none; }
-  .modal.calmodal .mclose { float: none; align-self: flex-end; margin: 0 -7px -44px 8px; }
-  .modal.calmodal .calfoot { margin-top: auto; }
+  .modal.calmodal, .modal.rvmodal { display: flex; flex-direction: column; }
+  .modal.calmodal > *, .modal.rvmodal > * { flex: none; }
+  .modal.calmodal .mclose, .modal.rvmodal .mclose { float: none; align-self: flex-end; margin: 0 -7px -44px 8px; }
+  .modal.calmodal .calfoot, .modal.rvmodal .calfoot { margin-top: auto; }
 }
 .calfoot .flag { margin: 0; }
 .calfoot .btn { margin: 0; }
@@ -1974,8 +1945,7 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 .wzback .ic, .wzx .ic { width: 24px; height: 24px; }
 h2.wztitle { flex: 1; min-width: 0; margin: 0; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: clamp(15px, 4.6vw, 19px); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; white-space: nowrap; }
 h2.wztitle .ic { flex: none; margin: 0; }
-.wzprog { flex: none; padding: 0 16px 6px; }
-.wzstep { display: block; margin-bottom: 5px; font-size: 14px; font-weight: 700; line-height: 1.2; color: var(--accent); }
+.wzprog { flex: none; padding: 2px 16px 8px; }   /* v58.62: queda la barra sola (el «Paso N de 3» ahora cuenta el recorrido de crear el viaje, no el del asistente) */
 .wzbar { display: block; height: 8px; border-radius: 999px; background: #E2E8EE; overflow: hidden; }
 .wzbar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
 .wzbody { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 2px 16px 14px; }
@@ -2209,3 +2179,100 @@ label.wzline, .wzopt { cursor: pointer; }
 .bauto { display: flex; gap: 8px; align-items: flex-start; margin: 10px 2px 0; }
 .bauto .ic { flex: none; margin-top: 2px; color: var(--muted); }
 .bauto span { min-width: 0; }
+
+/* ====================================================================================================================
+   v58.62 · Crear el viaje (dibujos y decisiones de Franco del 29/12/2026)
+   ==================================================================================================================== */
+/* Banderas rectas: un dibujo de 3 de ancho por 2 de alto (lib/countries.js → flagSvg). El borde fino es para las que tienen blanco contra el fondo blanco. */
+.bandera { display: block; flex: none; width: 30px; height: 20px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(20, 45, 56, .14); }
+/* «Paso N de 3»: el recorrido de crear el viaje */
+.paso { margin: 0; font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--accent); }
+
+/* ---- Inicio sin viaje: título, foto del Coliseo, «Crear viaje» y los 3 pasos (sin recuadro: el fondo de siempre) ---- */
+.hero.none, .hero.clean { display: block; min-height: 0; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.hero.none .herotxt, .hero.clean .herotxt { max-width: 100%; padding: 4px 2px 0; }
+.hero.none h2 { margin: 0 0 8px; font-size: clamp(24px, 7.2vw, 30px); line-height: 1.12; text-wrap: balance; }
+.hero.none .herotxt > p { margin: 0 0 14px; font-size: 15px; font-weight: 500; }
+/* la foto se achica en los celulares bajos para que «Crear viaje» se vea siempre sin deslizar (lo que ocupa el resto de la pantalla: unos 440 px) */
+.startfoto { position: relative; margin: 0 0 14px; border-radius: 22px; overflow: hidden; background: var(--accent-soft); box-shadow: var(--sh-1); line-height: 0; }
+.startfoto img { display: block; width: 100%; cursor: pointer; height: clamp(110px, calc(100vh - 452px), 250px); height: clamp(110px, calc(100dvh - 452px), 250px); object-fit: cover; object-position: 50% 58%; }
+.startfoto figcaption { position: absolute; right: 8px; bottom: 6px; line-height: 1.3; }
+.startfoto figcaption a { display: block; padding: 1px 7px; border-radius: 6px; background: rgba(255, 255, 255, .78); font-size: 10px; font-weight: 500; color: rgba(20, 45, 56, .85); text-decoration: none; }
+.startgo { justify-content: center; min-height: 58px; gap: 10px; }
+.startgo .chtx { flex: none; }
+.startgo .chtx b { font-size: 17.5px; }
+.app.scr-home .whatnext li { font-size: 13px; }
+
+/* ---- Inicio con el viaje creado y sin lugares («Paso 2 de 3»): el título afuera de la foto, la foto limpia y el crédito debajo ---- */
+.hero.clean h2 { margin: 0 0 4px; font-size: clamp(24px, 7vw, 28px); line-height: 1.14; text-wrap: balance; }
+.hero.clean .herotxt > p { margin: 0 0 12px; font-size: 14.5px; }
+.herofoto { position: relative; height: clamp(130px, 24vh, 190px); border-radius: 22px; overflow: hidden; background: linear-gradient(120deg, #E4F3F0 0%, #EEF4F7 100%); box-shadow: var(--sh-1); }
+.herofoto .heroimg { z-index: 0; object-position: 50% 50%; }
+.hero.clean .herocredit { position: static; display: block; margin: 5px 4px 0; padding: 0; background: none; text-align: right; font-size: 10.5px; color: var(--muted); }
+.howplan .paso { margin: 0 0 3px; }
+.howplan .paso + h3 { margin-bottom: 13px; }
+
+/* ---- Elegir destino ---- */
+#pktop > .paso { margin: 8px 0 0; }
+#pktop > .paso + .pktitle { margin-top: 2px; }
+/* «Todos los países» y las ciudades de un país: filas planas, separadas por una línea (sin recuadro) */
+.pklist.flat { border: 0; border-radius: 0; background: none; overflow: visible; }
+.pklist.flat > .pkrow, .pklist.flat > .pkcity { padding-left: 2px; padding-right: 2px; background: none; border-radius: 0; }
+.pklist.flat > :hover { background: var(--bg); }
+.pkn { flex: none; font-size: 13px; color: var(--muted); white-space: nowrap; }
+/* las ciudades de un país: «← Países» con «Paso 1 de 3» a la derecha, la bandera y el país, «N ciudades»; cada fila, la foto ancha y solo el nombre */
+.cbtop { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.pkcount { margin: 3px 0 0; font-size: 14px; color: var(--muted); }
+.pkcity.foto { min-height: 76px; gap: 14px; padding-top: 10px; padding-bottom: 10px; }
+.pkcity.foto .pkthumb { width: 84px; height: 56px; border-radius: 12px; }
+.pkcity.foto .pktx b { font-size: 16.5px; }
+.pkcity .pkon { white-space: nowrap; }
+#pk_otras { margin-top: 6px; }
+
+/* ---- Fechas ---- */
+.calmodal > .paso, .rvmodal > .paso { margin: 6px 0 8px; }
+
+/* ---- «Revisá tu viaje»: las ciudades en una línea de tiempo ---- */
+.rvmodal h2 { margin: 0 0 4px; font-size: 26px; font-weight: 800; letter-spacing: -.025em; line-height: 1.15; }
+.rvsum { margin: 0 0 14px; font-size: 14.5px; font-weight: 600; color: var(--muted); }
+.rv { display: flex; flex-direction: column; }
+.rvrow, .rvgap { position: relative; display: flex; align-items: center; gap: 4px; padding-left: 28px; }
+.rvrow { min-height: 70px; }
+.rvgap { min-height: 46px; gap: 10px; }
+/* el punto de cada ciudad y la línea que los une (entera entre ciudades; punteada donde hay días sin destino) */
+.rvdot { position: absolute; left: 5px; top: 50%; z-index: 1; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; box-shadow: 0 0 0 3px var(--card); }
+.rvdot.hollow { background: #fff; border: 2px solid #B6C2CC; }
+.rvrow::before, .rvgap::before { content: ''; position: absolute; left: 10px; top: 0; bottom: 0; border-left: 2px solid var(--line-2); }
+.rvgap::before { border-left-style: dashed; border-left-color: #C5CFD8; }
+.rv > :first-child::before { top: 50%; }
+.rv > :last-child::before { bottom: 50%; }
+.rv > :only-child::before { display: none; }
+.rvmain { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 6px 4px 6px 0; border-radius: 14px; text-align: left; -webkit-tap-highlight-color: transparent; }
+.rvmain:active { background: var(--soft); }
+.rvmain .pktx b { font-size: 16.5px; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }   /* un nombre largo («Santiago de Compostela») va en dos renglones: acá no se corta con puntos suspensivos */
+.rvmain .pktx small { font-size: 13.5px; line-height: 1.3; }
+.nw { white-space: nowrap; }
+.rvedit { flex: none; width: 40px; height: 40px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: var(--accent-soft); color: var(--accent); }
+.rvmore { flex: none; width: 36px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
+.rvmore:hover, .rvmore[aria-expanded="true"] { background: var(--soft); color: var(--ink); }
+.rvmenu { position: absolute; right: 0; top: calc(50% + 20px); z-index: 6; display: flex; flex-direction: column; min-width: 200px; padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: #fff; box-shadow: 0 12px 32px rgba(20, 45, 56, .2); }
+.rvmenu[hidden] { display: none; }
+.rvmenu button { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 12px; border-radius: 10px; font-size: 15px; font-weight: 600; color: var(--ink); text-align: left; }
+.rvmenu button:hover, .rvmenu button:focus-visible { background: var(--soft); outline: none; }
+.rvmenu button .ic { flex: none; color: var(--muted); }
+.rvmenu button.danger, .rvmenu button.danger .ic { color: var(--danger, #C92A2A); }
+.rvgaptx { flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 1.3; color: var(--muted); }
+/* en el celular «N días sin destino · 9–10 de enero» no entra en un renglón al lado de «Agregar destino»: va en dos, sin el punto del medio */
+@media (max-width: 560px) { .rvgaptx .nw { display: block; } .rvgaptx .rvsep { display: none; } }
+.rvgap .link { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; font-size: 14px; font-weight: 700; }
+.rvadd { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; margin: 6px 0 0; padding: 0 2px; font-size: 15px; font-weight: 700; }
+.rvmodal .calfoot .btn .ic { vertical-align: -3px; margin-left: 4px; }
+.rvmodal .calfoot { padding-top: 12px; }
+@media (max-width: 350px) { .rvrow, .rvgap { padding-left: 24px; } .rvdot { left: 3px; } .rvrow::before, .rvgap::before { left: 8px; } .rvmain { gap: 9px; } .rvmain .bandera { width: 27px; height: 18px; } .rvedit { width: 36px; height: 36px; } }
+
+/* ---- Traslado: «Salida» y «Llegada» se pisaban en el iPhone. Cada cuadro tenía un ancho mínimo (120 px) y el campo de hora de Safari no respeta el ancho
+   que se le pide si conserva su aspecto propio: ahora las dos columnas se reparten el ancho por igual y el campo se ajusta a su columna. ---- */
+.trtimes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.trtimes .field { min-width: 0; }
+.trtimes input[type=time] { display: block; width: 100%; min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; text-align: left; }
+.trtimes input[type=time]::-webkit-date-and-time-value { text-align: left; min-height: 1.4em; }
