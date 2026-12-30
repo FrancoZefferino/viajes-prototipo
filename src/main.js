@@ -662,14 +662,14 @@ function trBody(p, t, full) {
   // Arriba del título: con varios traslados, cuál es («Traslado 1 de 2»); con uno solo, «Traslado entre ciudades» (en «Destinos» ya lo dice el encabezado).
   // El título es lo que lee el lector de pantalla al entrar: cuando hay número, lo lleva en su nombre.
   const A = esc(cityName(p.from.city)), B = esc(cityName(p.to.city)), num = orderTxt(p), ord = num || (full ? '' : 'Traslado entre ciudades');
-  // onfocusout: una hora a medio escribir no avisa con «input» ni con «change» (todavía no tiene valor); al salir del campo se vuelve a mirar
-  return `<div class="trf" oninput="App.trLive()" onchange="App.trLive()" onfocusout="App.trLive()">
+  // onfocusout: una hora a medio escribir no avisa con «input» ni con «change» (todavía no tiene valor); al salir del campo se vuelve a mirar su «Elegir hora»
+  return `<div class="trf" oninput="App.trLive()" onchange="App.trLive()" onfocusout="App.trLive(true)">
     ${ord ? `<p class="trord">${ord}</p>` : ''}
     <h3 class="wzh1" tabindex="-1"${num ? ` aria-label="${num}: ${A} → ${B}"` : ''}>${A} → ${B}</h3>
     <p class="wzsub">Sale el <b>${esc(dayLong(p.from.end))}</b></p>
     <p class="wzhint trayuda">Indicá los horarios para reservar el tiempo de traslado en tu itinerario.</p>
     ${trFields('tr', p, t)}
-    <p class="trdur" id="trDur" aria-live="polite" hidden></p>
+    <p class="trdur" id="trDur" aria-live="polite"></p>
     <p class="wzhint trwin" id="trWin" hidden></p>
     <div class="flag warn" id="trErr" role="alert" hidden></div>
     ${full ? `<div class="tropc"><label class="field"><span>Referencia <small>(opcional)</small></span><input id="trRef" maxlength="60" placeholder="Reserva, tren o vuelo" value="${t && t.ref ? esc(t.ref) : ''}"></label>
@@ -702,19 +702,23 @@ function wzSubTr(s) {
   const t = trLoaded(p.key);
   return { body: trBody(p, t, false), foot: trFoot(p, t, true), after: trLive };
 }
-// Escribe un texto de la pantalla solo si cambió (así el lector de pantalla no repite la duración ni el error con cada tecla) y lo esconde si quedó vacío
-const trPut = (el, html) => { if (el.dataset.v !== html) { el.dataset.v = html; el.innerHTML = html; } el.hidden = !html; };
+// Escribe un texto de la pantalla solo si cambió (así el lector de pantalla no repite la duración ni el error con cada tecla) y lo esconde si quedó vacío.
+//   fijo: no se esconde nunca (la duración: un lector de pantalla no anuncia un renglón «aria-live» que nace escondido; vacío, no ocupa lugar)
+//   otra: se escribe aunque sea el mismo texto (el error, al tocar «Guardar» otra vez: se vuelve a anunciar)
+const trPut = (el, html, { fijo = false, otra = false } = {}) => { if (otra || el.dataset.v !== html) { el.dataset.v = html; el.innerHTML = html; } if (!fijo) el.hidden = !html; };
 // Al tocar cualquier campo: «Elegir hora» en las horas vacías, la duración, qué horas deja libres el traslado y, si la llegada no es después de la salida, el error
-function trLive() {
+// alSalir: se salió de un campo sin cambiar nada; solo se revisa «Elegir hora» (el aviso «Falta la hora…» sigue a la vista hasta que se cambie algo)
+function trLive(alSalir) {
   const key = trKey(), p = key && pairByKey(key), w = $('#trWin'), e = $('#trErr'), d = $('#trDur'); if (!p || !w || !e || !d) return;
   const t = trRead('tr', p, null);
   // «Elegir hora» va solo en una hora vacía de verdad: una a medio escribir («09:--» en la computadora) todavía no tiene valor, y no se tapa
   ['Dep', 'Arr'].forEach(k => { const i = $('#tr' + k); if (i) i.parentNode.classList.toggle('vacio', !i.value && !(i.validity && i.validity.badInput)); });
-  if (!t.depT || !t.arrT) { trPut(d, ''); trPut(w, ''); trPut(e, ''); return; }
+  if (alSalir === true) return;
+  if (!t.depT || !t.arrT) { trPut(d, '', { fijo: true }); trPut(w, ''); trPut(e, ''); return; }
   const er = errorOf(p, t), min = durOf(p, t);
   trPut(e, er ? ic('triangle-alert') + ' ' + er : '');
   // la duración se mide con la hora de cada ciudad (París 10:00 → Londres 11:30 son 2 h 30): si las dos ciudades no tienen la misma hora, se aclara
-  trPut(d, min == null ? '' : `Duración del traslado: <b>${fmtDur(min)}</b>${tzDiffer(p) ? '<small>Cada hora es la de su ciudad.</small>' : ''}`);
+  trPut(d, min == null ? '' : `Duración del traslado: <b>${fmtDur(min)}</b>${tzDiffer(p) ? '<small>Cada hora es la de su ciudad.</small>' : ''}`, { fijo: true });
   // Qué horas le deja el traslado al armado (los mismos márgenes que usa windowOf). Si el margen se come el día entero, se dice eso:
   // «se arma desde las 00:30» (llegando 22:30) o «terminar a las 00:00 (3 h antes de salir)» (saliendo 02:00) no eran ciertos.
   const A = esc(cityName(p.from.city)), B = esc(cityName(p.to.city)), until = hm(t.depT) - BUF_BEFORE, from = hm(t.arrT) + BUF_AFTER;
@@ -738,7 +742,7 @@ function trSave() {
     } else { delete t.price; delete t.cur; delete t.pstatus; delete t.fx; }
   }
   const er = errorOf(p, t);
-  if (er) { const e = $('#trErr'); trPut(e, ic('triangle-alert') + ' ' + er); e.scrollIntoView({ block: 'nearest' }); return; }
+  if (er) { const e = $('#trErr'); trPut(e, ic('triangle-alert') + ' ' + er, { otra: true }); e.scrollIntoView({ block: 'nearest' }); return; }
   // En el asistente se sigue aunque el teléfono no pueda guardar, como hacía el cartel: el cambio queda en pantalla y el aviso lo da onSaveFail.
   // Frenar acá dejaba la pantalla sin responder (ese aviso no se repite antes de 15 s). En «Destinos», como siempre, la pantalla queda abierta.
   setTransfer(p.key, t); if (!save() && !wz) return;

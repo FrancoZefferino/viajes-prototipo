@@ -17,7 +17,9 @@
 #    se pide con sus datos a la vista y conserva la referencia, la nota y el costo.
 # H. Si el teléfono no puede guardar, la pantalla no queda trabada: se sigue, con el aviso de siempre.
 # I. Esc, la ✕ del asistente con la pantalla abierta y, después, el traslado de «Destinos»: no se mezclan; la tarjeta de atrás queda al día.
-# (G, H e I salen de la revisión independiente del 29/12/2026.)
+# J. La hora entra entera en su cuadro, al lado del reloj, también con «a. m.» y «p. m.» y en los anchos comunes (360, 375, 390 y 412 px).
+#    En la computadora el reloj es el del navegador (a la derecha, abre el selector) y no se dibuja el de la izquierda.
+# (G, H e I salen de la primera ronda de la revisión independiente del 29/12/2026; J y unos agregados de A, de la segunda.)
 # Para correr una sola sección mientras se trabaja: T81_SOLO=C python3 tests/browser/t81.py
 # En todas: sin errores de página.
 import sys, json, re, os; sys.path.insert(0, '/tmp/h8')
@@ -48,7 +50,7 @@ def pedir(pg, primero=True):
     pg.wait_for_timeout(420); pg.click('#wznext'); pg.wait_for_selector('.wz[data-sub="tr"]', timeout=8000); pg.wait_for_timeout(850)   # «Omitir traslado» no responde en los primeros 0,8 s
 PANT = """(() => { const m = document.querySelector('#modal.open'), w = m && m.querySelector('.wz'); if (!w) return null;
   const vis = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
-  const tx = s => { const e = w.querySelector(s); return vis(e) ? e.innerText.replace(/\\s+/g, ' ').trim() : null; };
+  const tx = s => { const e = w.querySelector(s); return (vis(e) && e.innerText.replace(/\\s+/g, ' ').trim()) || null; };
   const r = m.getBoundingClientRect();
   return { completa: r.left <= 0.5 && r.top <= 0.5 && r.right >= innerWidth - 0.5 && r.bottom >= innerHeight - 0.5, cartel: document.querySelector('#dlgback').classList.contains('open'),
     sub: w.dataset.sub || '', orden: tx('.trord'), titulo: tx('.wzh1'), sale: tx('.wzsub'), barra: vis(w.querySelector('.wzprog .wzbar')), cabeza: tx('.wztitle'),
@@ -62,6 +64,11 @@ def caja(pg, sel): return pg.evaluate("s => { const e = document.querySelector(s
 def estilo(pg, sel, prop): return pg.evaluate("([s, p]) => { const e = document.querySelector(s); return e ? getComputedStyle(e)[p] : null; }", [sel, prop])
 def sin_desborde(pg): return pg.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1 && (() => { const m = document.querySelector('#modal'); return !m || m.scrollWidth <= m.clientWidth + 1; })()")
 def letra(pg, sel): return float((estilo(pg, sel, 'fontSize') or '0px').replace('px', ''))
+# Lo que mide la hora más ancha que puede mostrar el campo (formato de 12 h) con su letra, y el lugar que le deja el cuadro
+ANCHO = """(() => { const i = document.querySelector('#trDep'), cs = getComputedStyle(i), c = document.createElement('canvas').getContext('2d');
+  c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const pide = Math.max(...['08:00 p. m.', '10:00 a. m.', '12:00 p. m.', '00:00 p. m.', '08:00 PM'].map(t => c.measureText(t).width));
+  return [Math.ceil(pide), Math.floor(i.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)), cs.fontSize, cs.letterSpacing]; })()"""
 def horas(pg, dep, arr):
     pg.fill('#trDep', dep); pg.fill('#trArr', arr); pg.wait_for_timeout(200)
 def tiempos_sin_pisar(pg):
@@ -81,6 +88,8 @@ with sync_playwright() as p:
         chk(x['ayuda'] == 'Indicá los horarios para reservar el tiempo de traslado en tu itinerario.' and x['secciones'] == ['Medio de transporte', 'Horarios del traslado'], 'A: la línea de ayuda y los títulos «Medio de transporte» y «Horarios del traslado», como en el dibujo de Franco', [x['ayuda'], x['secciones']])
         chk(x['tipos'] == 6 and x['dep'] == '' and x['arr'] == '' and x['elegir'] == ['Elegir hora', 'Elegir hora'] and x['dur'] is None and x['win'] is None and x['err'] is None, 'A: las horas arrancan vacías con «Elegir hora» (no se inventa un horario) y todavía no hay duración', x)
         chk(x['rotulos'] == ['Hora de salida Elegir hora', 'Hora de llegada Elegir hora'] and x['relojes'] == 2, 'A: cada hora tiene su nombre («Hora de salida», «Hora de llegada») y su reloj', [x['rotulos'], x['relojes']])
+        viva = pg.evaluate("(() => { const d = document.querySelector('#trDur'); return [d.hidden, getComputedStyle(d).display, d.innerText.trim(), d.getBoundingClientRect().height]; })()")
+        chk(viva[0] is False and viva[1] != 'none' and viva[2] == '' and viva[3] == 0, 'A: el renglón de la duración ya está en la página, vacío y sin ocupar lugar (un lector de pantalla no anuncia lo que nace escondido)', viva)
         chk(pg.get_attribute('#trDur', 'aria-live') == 'polite' and pg.get_attribute('.trkinds', 'aria-labelledby') and pg.evaluate("document.getElementById(document.querySelector('.trkinds').getAttribute('aria-labelledby')).innerText.trim()") == 'Medio de transporte',
             'A: el lector de pantalla avisa la duración cuando aparece, y el grupo de medios se llama «Medio de transporte»')
         chk(x['go'] == 'Guardar y continuar' and x['skip'] == 'Omitir traslado' and x['nota'] == 'Si lo omitís, el 21 de enero queda sin armar.', 'A: «Guardar y continuar», «Omitir traslado» y qué pasa si se omite (las dos ciudades comparten el 21)', [x['go'], x['skip'], x['nota']])
@@ -93,6 +102,8 @@ with sync_playwright() as p:
         pg.click('#trgo'); pg.wait_for_timeout(300); x = pant(pg)
         chk(x['sub'] == 'tr' and x['err'] == 'Falta la hora de salida o la de llegada.' and not tr(pg), 'A: sin horas, «Guardar y continuar» avisa qué falta y no guarda nada', [x['err'], tr(pg)])
         # al enfocar un campo vacío se va su «Elegir hora» (en la computadora se escribe ahí mismo)
+        pg.focus('#trDep'); pg.wait_for_timeout(100); pg.evaluate("document.activeElement.blur()"); pg.wait_for_timeout(150)
+        chk(pant(pg)['err'] == 'Falta la hora de salida o la de llegada.', 'A: entrar a un campo y salir sin elegir no borra el aviso de que falta la hora', pant(pg)['err'])
         pg.focus('#trDep'); pg.wait_for_timeout(100)
         chk(pant(pg)['elegir'] == ['Elegir hora'], 'A: al entrar a «Salida» se va su «Elegir hora» (queda el de «Llegada»)', pant(pg)['elegir'])
         # una hora a medio escribir (en la computadora: «09» y salir del campo) todavía no tiene valor: «Elegir hora» no la tapa
@@ -296,6 +307,25 @@ with sync_playwright() as p:
         wz_abrir(pg, 2, ms=4500); pedir(pg, primero=False); x = pant(pg)
         chk(x['sub'] == 'tr' and x['orden'] == 'Traslado 2 de 2' and x['titulo'] == 'Florencia → Venecia' and x['dep'] == '' and x['barra'], 'I: al abrir de nuevo el asistente, pide solo el que falta', x)
         chk(not errs, 'I: sin errores de página', errs[:3])
+        pg.context.close()
+
+    @sec('J · La hora entra entera al lado del reloj')
+    def _():
+        for W in (360, 375, 390, 412):
+            pg, errs = mk(b, W, 800); todos.append(errs)
+            viaje(pg, DOS); pg.evaluate("App.trOpen('L1>L2')"); pg.wait_for_selector('#trDep', timeout=8000); pg.wait_for_timeout(250)
+            horas(pg, '20:00', '22:30'); r = pg.evaluate(ANCHO); x = pant(pg)
+            chk(r[1] >= r[0] + 6 and r[3] in ('normal', '0px') and x['relojes'] == 2, f'J: ({W} px) la hora más ancha («08:00 p. m.») entra en su cuadro, al lado del reloj, con aire', r)
+            chk(tiempos_sin_pisar(pg) and sin_desborde(pg), f'J: ({W} px) las dos horas no se pisan y nada se sale de la pantalla')
+            if W == 360: pg.screenshot(path='/tmp/h8/s/v5863_360_horas.png')
+            chk(not errs, f'J: ({W} px) sin errores de página', errs[:3])
+            pg.context.close()
+        # en la computadora (mouse): el reloj es el del navegador, a la derecha, que es el que abre el selector; el de la izquierda no se dibuja
+        pg, errs = mk(b, 1100, 800, mobile=False); todos.append(errs)
+        viaje(pg, DOS); pg.evaluate("App.trOpen('L1>L2')"); pg.wait_for_selector('#trDep', timeout=8000); pg.wait_for_timeout(250); x = pant(pg)
+        izq = float((estilo(pg, '#trDep', 'paddingLeft') or '99px').replace('px', ''))
+        chk(pg.evaluate("matchMedia('(hover: hover) and (pointer: fine)').matches") and x['relojes'] == 0 and izq <= 16 and x['elegir'] == ['Elegir hora', 'Elegir hora'], 'J: (computadora) sin el reloj de la izquierda: queda el del navegador, que abre el selector de hora', [x['relojes'], izq, x['elegir']])
+        chk(not errs, 'J: (computadora) sin errores de página', errs[:3])
         pg.context.close()
 
     chk(not any(todos), 'sin errores de página', [e for errs in todos for e in errs][:3])

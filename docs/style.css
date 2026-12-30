@@ -2296,15 +2296,18 @@ label.wzline, .wzopt { cursor: pointer; }
 .trf .field input, .trf .field select { font-size: 16px; }
 .trf .field small { font-weight: 400; color: var(--muted); }
 .trf .trtimes .field { margin-bottom: 10px; }
-.trf .trtimes input[type=time] { min-height: 54px; padding: 10px 12px 10px 42px; border-radius: 14px; font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
-.trf .trtimes input[type=time]::-webkit-calendar-picker-indicator { display: none; }   /* el reloj va a la izquierda, como en el dibujo: se saca el de la derecha que pone Chrome en la computadora */
+/* La hora, con el reloj a la izquierda como en el dibujo. Tiene que entrar entera también en formato de 12 h («08:00 p. m.»): por eso la letra y los
+   márgenes cambian con el ancho (más abajo), y lo comprueba la sección J de t81. */
+.trf .trtimes input[type=time] { min-height: 54px; padding: 10px 10px 10px 40px; border-radius: 14px; font-size: 18px; font-weight: 600; }
+.trf .trtimes input[type=time]::-webkit-calendar-picker-indicator { display: none; }   /* en el teléfono el selector se abre al tocar el campo: el reloj de la derecha que agrega Chrome sobra */
 .trbox { position: relative; display: block; }
-.trbox .tric { position: absolute; z-index: 1; left: 14px; top: 50%; display: flex; transform: translateY(-50%); color: var(--text-2); pointer-events: none; }
+.trbox .tric { position: absolute; z-index: 1; left: 13px; top: 50%; display: flex; transform: translateY(-50%); color: var(--text-2); pointer-events: none; }
 /* «Elegir hora»: tapa el cuadro vacío sin recibir los toques (van al campo); se va al entrar al campo o cuando hay una hora */
-.trph { display: none; position: absolute; inset: 1px; align-items: center; padding: 0 12px 0 41px; border-radius: 13px; background: #fff; color: var(--muted); font-style: normal; font-size: 16px; font-weight: 500; pointer-events: none; white-space: nowrap; overflow: hidden; }
+.trph { display: none; position: absolute; inset: 1px; align-items: center; padding: 0 10px 0 39px; border-radius: 13px; background: #fff; color: var(--muted); font-style: normal; font-size: 16px; font-weight: 500; pointer-events: none; white-space: nowrap; overflow: hidden; }
 .trbox.vacio .trph { display: flex; }
 .trbox.vacio:focus-within .trph { display: none; }
 .trdur { margin: 0 0 8px; font-size: 15px; line-height: 1.35; color: var(--text-2); }
+.trdur:empty { margin: 0; }   /* siempre está en la página (lo anuncia el lector de pantalla al llenarse); vacío no ocupa lugar */
 .trdur b { font-weight: 700; color: var(--ink); }
 .trdur small { display: block; font-size: 13px; color: var(--muted); }
 .trf .trwin { margin: 0 0 8px; }
@@ -2320,5 +2323,13 @@ label.wzline, .wzopt { cursor: pointer; }
 .wzfoot .trsec:focus-visible { outline: 3px solid #9ED4CE; outline-offset: -3px; }
 .wzfoot .trsec.danger { color: var(--danger); }
 .trskipnote { margin: 0; text-align: center; font-size: 12.5px; line-height: 1.35; color: var(--muted); }
-/* en 320 px la hora entra entera también con «a. m.» y «p. m.»: sin el reloj y con la letra un poco más chica */
-@media (max-width: 350px) { .trf .trtimes { gap: 8px; } .trf .trtimes input[type=time] { padding: 10px; font-size: 17px; } .trbox .tric { display: none; } .trph { padding: 0 10px; font-size: 15px; } }
+/* hasta 380 px (muchos Android miden 360): letra y márgenes un poco más chicos; por debajo de 360, además, sin el reloj */
+@media (max-width: 380px) { .trf .trtimes input[type=time] { padding: 10px 8px 10px 36px; font-size: 17px; } .trbox .tric { left: 11px; } .trph { padding: 0 8px 0 35px; font-size: 15.5px; } }
+@media (max-width: 359px) { .trf .trtimes { gap: 8px; } .trf .trtimes input[type=time] { padding: 10px; } .trbox .tric { display: none; } .trph { padding: 0 10px; font-size: 15px; } }
+/* con mouse (computadora): el reloj es el del navegador, a la derecha, que es el que abre el selector de hora; el de la izquierda, que solo adorna, no va */
+@media (hover: hover) and (pointer: fine) {
+  .trf .trtimes input[type=time] { padding: 10px 12px; }
+  .trf .trtimes input[type=time]::-webkit-calendar-picker-indicator { display: block; }
+  .trbox .tric { display: none; }
+  .trph { padding: 0 12px; }
+}
