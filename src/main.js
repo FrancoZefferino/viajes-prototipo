@@ -20,6 +20,7 @@ import { hayAuto, usaAuto, avisoAuto, avisoSinAuto, medioDelDia, NOTA_PRESUPUEST
 import { evalAll, problemsOf, problemText, moveTargets, fitsOn, repairDays, dupIds, dedupeDay, separaSubida } from './lib/dayfit.js';
 import { fmtRangeLong, tripSpan, tripGaps, citiesTitle, buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, calendarRef, canGoBack, cityHasStops, onlyTripOn } from './lib/trip.js';
 import { autoPlanSteps } from './lib/autoplan.js';
+import { tandasDeArmado, tomadoPorOtras } from './lib/estadias.js';
 import { cleanPause, pauseOptions, pauseLabel, pauseMin, keepPause, PAUSE_NAME_MAX } from './lib/pausas.js';
 import { dayGaps, pauseTrial, dayPauses, jointLost, lostShort, lostLong, groupPause, takePauses, repairWithPauses, pauseKey } from './lib/pausadia.js';
 import { paseosFueraDelArmado } from './lib/traza.js';
@@ -3536,13 +3537,18 @@ async function buildWizard(chosen) {
   let doneMs = 0;
   const planAll = async slack => {
     const assign = [], notes = [], freeK = [], spare = {}, fuera = [], args = [], reparto = []; let score = 0, dist = 0;
-    for (const l of S.trip.legs) {
-      applyCity(l.city);
-      const ks = J.filter(j => j.legId === l.id && chosen.has(j.k)).map(j => j.k), c = getCity(l.city);
-      if (!ks.length) continue;
+    // v58.66 · Volver a la misma ciudad (Madrid → Barcelona → Madrid): se arma por «tandas» (lib/estadias.js), no por tramo. Los tramos de la
+    // misma ciudad con el mismo alojamiento van juntos, en una sola llamada con todos sus días: el armado ve la ida y la vuelta a la vez, cada
+    // lugar entra una sola vez y queda en el día que mejor le va. Antes cada tramo se armaba sin saber qué había puesto el otro y la vuelta
+    // repetía lo ya visto. Con alojamientos distintos el armado sale de uno solo: cada estadía va aparte, en orden, y `tomado` le saca lo
+    // que ya puso la anterior. Una ciudad que aparece una sola vez tiene una sola tanda, con lo mismo que recibía antes.
+    const tandas = tandasDeArmado(S.trip.legs, J.filter(j => chosen.has(j.k)));
+    for (const tanda of tandas) {
+      applyCity(tanda.city);
+      const ks = tanda.ks, c = getCity(tanda.city);
       // la ciudad que se está mirando usa lo elegido en el formulario; las demás, sus propias preferencias
-      const pf = perDayFrom(profileFor(S, l.city).interests);
-      const pd = l.city === cur ? perDay : perDayOther(pf, { walks });   // un 0 en paseos se respeta en cada ciudad; tiendas, siempre 0
+      const pf = perDayFrom(profileFor(S, tanda.city).interests);
+      const pd = tanda.city === cur ? perDay : perDayOther(pf, { walks });   // un 0 en paseos se respeta en cada ciudad; tiendas, siempre 0
       ks.forEach(k => { capOf[k] = pd; });
       const slots = ks.map(k => { const w = windowOf(k), uu = untilUser(k), tu = isFinite(w.until) ? w.until : undefined; return { from: fromOf[k], until: uu == null ? tu : tu == null ? uu : Math.min(tu, uu), keep: fillDays.has(k) ? kept.filter(a => a.day === k).map(a => a.id) : [] }; });
       const legMs = Math.max(1500, Math.round((window.__WZ_MS || budgetMs) * ks.length / totalDays));
@@ -3552,22 +3558,34 @@ async function buildWizard(chosen) {
       // pasa al armado, que lo deja fijo en el primer día en el que entra (lib/autoplan.js, paseoFijo). En las demás ciudades `fijo` es null y nada cambia.
       // Un pueblo que aparece dos veces en el viaje (ida y vuelta): el paseo va la primera vez; la segunda no se repite (queda fuera de la
       // búsqueda también con «Paseos a pie» prendido, que si no lo volvería a elegir).
-      const delPueblo0 = paseoDePueblo(l.city), repetido = !!delPueblo0 && assign.some(a => a.id === delPueblo0), fijo = delPueblo0 && !repetido ? delPueblo0 : null;
-      const sinPedir = [...new Set([...paseosFueraDelArmado(pd, cityItems(l.city)).filter(id => id !== fijo), ...(repetido ? [delPueblo0] : [])])];
+      const delPueblo0 = paseoDePueblo(tanda.city), repetido = !!delPueblo0 && assign.some(a => a.id === delPueblo0), fijo = delPueblo0 && !repetido ? delPueblo0 : null;
+      const sinPedir = [...new Set([...paseosFueraDelArmado(pd, cityItems(tanda.city)).filter(id => id !== fijo), ...(repetido ? [delPueblo0] : [])])];
       fuera.push(...sinPedir);
+      // v58.66: si esta ciudad se arma en más de una tanda (alojamientos distintos), esta no vuelve a proponer lo que ya puso otra, ni lo
+      // que tiene entrada para un día de la otra (va en su fecha), ni los demás lugares de una subida que la otra ya hizo (sería subir otra
+      // vez: la misma regla que con los días que no se arman; lo imprescindible y lo que tiene entrada entran igual).
+      let tomado = [];
+      if (tandas.filter(x => x.city === tanda.city).length > 1) {
+        const puestos = [...new Set(assign.filter(a => inCity(a.id, tanda.city)).map(a => rootOf(BY_ID[a.id]).id))];
+        const deSusSubidas = [...new Set(puestos.map(grupoDe).filter(Boolean))].flatMap(g => lugaresDe(g))
+          .filter(id => BY_ID[id] && !must.includes(id) && !S.tickets.some(t => t.placeId === id));
+        const entradas = S.tickets.filter(t => inCity(t.placeId, tanda.city)).map(t => ({ id: t.placeId, k: dIdx(t.date, t.placeId) })).filter(e => chosen.has(e.k) && J[e.k] && J[e.k].city === tanda.city);
+        tomado = tomadoPorOtras(tanda, [...puestos, ...deSusSubidas], entradas);
+      }
+      const noVan = tomado.length ? [...sinPedir, ...tomado] : sinPedir;
       // v58.61 · Subidas: donde la subida principal es obligatoria, su lugar principal entra como imprescindible. No si la persona lo excluyó, si
       // ya está en un día que no se rearma (o tiene entrada para otro día), ni la segunda vez que la ciudad aparece en el viaje.
-      const obligadas = obligatoriasDe(l.city).filter(id => BY_ID[id] && !exclude.includes(id) && !assign.some(a => a.id === id));
+      const obligadas = obligatoriasDe(tanda.city).filter(id => BY_ID[id] && !exclude.includes(id) && !assign.some(a => a.id === id));
       obligadas.forEach(id => deSubida.add(id));
-      const opts = { start: J[ks[0]].date, dates: ks.map(k => J[k].date), exclude: sinPedir.length ? [...new Set([...exclude, ...sinPedir])] : exclude, slots, days: ks.length, perDay: pd, pace, hotel: l.hotel || null,
-        excursions: excursions.filter(id => inCity(id, l.city)), must: [...new Set([...must.filter(id => inCity(id, l.city)), ...obligadas])], favs: S.favs.filter(id => inCity(id, l.city)),
-        dayBudget: perPersonCap(l.city), freeBias: freeOn, freeOnly: freeOn, exterior: outsideOn,
-        tickets: S.tickets.filter(t => inCity(t.placeId, l.city)).map(t => ({ ...t, pp: t.price > 0 ? convert(t.price, ticketCur(t, BY_ID[t.placeId]), isoOfSym(c.cur)) / (t.qty || 1) : t.price === 0 && t.pv === 2 ? 0 : null })), center: { lat: c.center[1], lng: c.center[0] }, slack,
+      const opts = { start: J[ks[0]].date, dates: ks.map(k => J[k].date), exclude: noVan.length ? [...new Set([...exclude, ...noVan])] : exclude, slots, days: ks.length, perDay: pd, pace, hotel: tanda.hotel || null,
+        excursions: excursions.filter(id => inCity(id, tanda.city)), must: [...new Set([...must.filter(id => inCity(id, tanda.city)), ...obligadas])], favs: S.favs.filter(id => inCity(id, tanda.city)),
+        dayBudget: perPersonCap(tanda.city), freeBias: freeOn, freeOnly: freeOn, exterior: outsideOn,
+        tickets: S.tickets.filter(t => inCity(t.placeId, tanda.city)).map(t => ({ ...t, pp: t.price > 0 ? convert(t.price, ticketCur(t, BY_ID[t.placeId]), isoOfSym(c.cur)) / (t.qty || 1) : t.price === 0 && t.pv === 2 ? 0 : null })), center: { lat: c.center[1], lng: c.center[0] }, slack,
         noFree: ks.map((k, i) => J[k].shared ? i : -1).filter(i => i >= 0), shouldStop: () => !!(THINK && THINK.stop), maxMs: legMs,
         // v58.59 · Caminatas 6A: para ordenar los días por cansancio el armado necesita saber cuánto se camina en cada uno con las preferencias de
         // esta ciudad (lo mismo que mira el «A pie» del día) y qué día del viaje es cada uno (los días 3, 6 y 9 del viaje son los que menos se caminan)
-        profile: (({ fitness, priority, move }) => ({ fitness, priority, move }))(profileFor(S, l.city)), nums: ks.map(k => J[k].num), ...(fijo ? { paseoFijo: fijo } : {}) };
-      args.push(JSON.parse(JSON.stringify({ city: l.city, ...opts })));   // v58.49: lo que recibe el armado en esta ciudad, para revisar en pruebas (las funciones no viajan)
+        profile: (({ fitness, priority, move }) => ({ fitness, priority, move }))(profileFor(S, tanda.city)), nums: ks.map(k => J[k].num), ...(fijo ? { paseoFijo: fijo } : {}) };
+      args.push(JSON.parse(JSON.stringify({ city: tanda.city, ...opts })));   // v58.49: lo que recibe el armado en esta ciudad, para revisar en pruebas (las funciones no viajan)
       const gen = autoPlanSteps(opts);
       let res;
       for (;;) {   // se piensa "por pasos" para que la pantalla siga viva y muestre el avance

@@ -412,11 +412,11 @@ const empeora = (a, b) => {
 {
   const main = leer('src/main.js');
   t(/import \{ paseoDePueblo \} from '\.\/lib\/pueblos\.js'/.test(main), 'main.js usa lib/pueblos.js');
-  t(/paseoFijo: /.test(main) && /paseosFueraDelArmado\(pd, cityItems\(l\.city\)\)\.filter\(id => id !== fijo\)/.test(main), 'el paseo del pueblo no queda fuera de la búsqueda y se le pasa al armado (paseoFijo)');
+  t(/paseoFijo: /.test(main) && /paseosFueraDelArmado\(pd, cityItems\(tanda\.city\)\)\.filter\(id => id !== fijo\)/.test(main), 'el paseo del pueblo no queda fuera de la búsqueda y se le pasa al armado (paseoFijo)');   // v58.66: el armado va por tandas (lib/estadias.js), ya no por tramo: `l.city` pasó a ser `tanda.city`
   t(/id="wzpueblo"/.test(main) && /va siempre/.test(main), 'el paso 3 del asistente avisa que en un pueblo el paseo va siempre');
   t(/!WZ\.excl\.has\(w\)/.test(main) && /d\.on && d\.city === c/.test(main), 'el aviso no nombra un pueblo cuyo paseo está excluido o que no tiene ningún día para armar');
   t(/repetido = !!delPueblo0 && assign\.some\(a => a\.id === delPueblo0\)/.test(main) && /fijo = delPueblo0 && !repetido \? delPueblo0 : null/.test(main) && /\.\.\.\(repetido \? \[delPueblo0\] : \[\]\)/.test(main),
-    'un pueblo que aparece dos veces en el viaje recibe el paseo fijo solo la primera vez, y la segunda queda fuera de la búsqueda (lo que hace se prueba en t78, sección J)');
+    'un pueblo que aparece dos veces en el viaje recibe el paseo fijo solo la primera vez, y la segunda queda fuera de la búsqueda (desde la v58.66 eso vale cuando las dos estadías se arman aparte, con alojamientos distintos: se prueba en t84, sección E; juntas, en t78, sección J)');
 }
 
 // ---------------------------------------------------------------- 6. habitantes: qué dato de Wikidata se toma

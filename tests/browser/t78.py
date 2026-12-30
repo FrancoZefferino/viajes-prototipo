@@ -199,18 +199,21 @@ with sync_playwright() as p:
         chk(aviso(pg) == AVISO, 'J: el aviso nombra a Hallstatt una sola vez', aviso(pg))
         generar(pg)
         fijos = [x.get('paseoFijo') for x in (pg.evaluate("App._wz && App._wz.args") or []) if x['city'] == 'hallstatt']
-        chk(fijos == [W, None], 'J: un pueblo que aparece dos veces en el viaje recibe su paseo fijo solo la primera vez', fijos)
+        # v58.66 (volver a la misma ciudad): sin alojamiento cargado, las dos estadías del pueblo se arman juntas, en una sola llamada con todos
+        # sus días; antes eran dos llamadas ([W, None]). El caso de dos llamadas (alojamientos distintos) lo comprueba t84, sección E.
+        chk(fijos == [W], 'J: un pueblo que aparece dos veces en el viaje se arma de una sola vez, con su paseo fijo', fijos)
         ps = [x for x in paseos(pg) if x[0] == W]
         chk(len(ps) == 1, 'J: el paseo del pueblo queda una sola vez en el viaje', ps)
         chk(not errs, 'J: sin errores de página', errs[:3])
         pg.context.close()
-        # con «Paseos a pie» prendido tampoco se repite (la segunda vez queda fuera de la búsqueda)
+        # con «Paseos a pie» prendido tampoco se repite (desde la v58.66, porque las dos estadías se arman juntas)
         pg, errs = mk(b, 390); todos.append(errs)
         setup(pg, 'hallstatt', '2027-03-09', '2027-03-11', extra=viaje); wz_abrir(pg, 2, ms=5000); wz_todos(pg); wz_seguir(pg)
         pg.check('#w_paseos'); pg.wait_for_timeout(150)
         generar(pg)
         a = [x for x in (pg.evaluate("App._wz && App._wz.args") or []) if x['city'] == 'hallstatt']
-        chk(len(a) == 2 and W not in a[0]['exclude'] and W in a[1]['exclude'], 'J: con «Paseos a pie» prendido, la segunda vez el paseo del pueblo queda excluido de la búsqueda', [W in x['exclude'] for x in a])
+        # v58.66: una sola llamada para las dos estadías (antes, dos, y la segunda traía el paseo excluido: eso lo comprueba ahora t84, sección E)
+        chk(len(a) == 1 and a[0].get('paseoFijo') == W and W not in a[0]['exclude'], 'J: con «Paseos a pie» prendido, el pueblo se arma de una sola vez y su paseo va fijo (no excluido)', [(x.get('paseoFijo'), W in x['exclude']) for x in a])
         ps = [x for x in paseos(pg) if x[0] == W]
         chk(len(ps) == 1, 'J: con «Paseos a pie» prendido, el paseo del pueblo queda una sola vez en el viaje', ps)
         chk(not errs, 'J: con «Paseos a pie» prendido, sin errores de página', errs[:3])
