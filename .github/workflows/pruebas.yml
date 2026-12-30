@@ -72,6 +72,8 @@ jobs:
           sudo rm -f /usr/bin/google-chrome
           printf '#!/bin/sh\nexec "%s" --no-sandbox "$@"\n' "$CHR" | sudo tee /usr/bin/google-chrome > /dev/null
           sudo chmod +x /usr/bin/google-chrome
+          # varias pruebas de pantalla leen archivos del repositorio por la ruta del entorno de trabajo
+          sudo mkdir -p /home/claude && sudo ln -sfn "$GITHUB_WORKSPACE" /home/claude/viajes-prototipo
           bash scripts/dev/preparar-entorno.sh
       - name: Armar docs/ desde el código
         run: node scripts/build-docs.mjs
@@ -79,9 +81,8 @@ jobs:
         run: |
           SOLO=$(node scripts/dev/repartir-pantalla.mjs "$PARTE" 8)
           echo "Parte $PARTE de 8: $SOLO"
-          RC=0
-          bash scripts/dev/verificar.sh pantalla --forzar --solo="$SOLO" > /tmp/pantalla.txt 2>&1 || RC=$?
-          cat /tmp/pantalla.txt
+          bash scripts/dev/verificar.sh pantalla --forzar --solo="$SOLO" 2>&1 | tee /tmp/pantalla.txt
+          RC=${PIPESTATUS[0]}
           RES=$(grep -E '^pantalla-t|^== ' /tmp/pantalla.txt | tr '\n' ';' | cut -c1-2500)
           FALLAS=$(for n in $(grep -E '^pantalla-t.*FALLA$' /tmp/pantalla.txt | cut -d: -f1); do grep -a -m3 '^FALLA' "/tmp/verif/$n.log" | cut -c1-260 | sed "s/^/[$n] /"; done | tr '\n' ';' | cut -c1-3000)
           echo "::notice title=pantalla parte $PARTE de 8::$RES $FALLAS"
