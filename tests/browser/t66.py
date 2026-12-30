@@ -467,9 +467,10 @@ with sync_playwright() as p:
         setup(pg, *MAD, extra={**PD, 'trip': DOS})
         wz_abrir(pg, 2)
         pg.wait_for_timeout(420)   # el botón de abajo no responde en los primeros 0,4 s de cada pantalla (doble toque)
-        pg.click('#wznext'); pg.wait_for_selector('#dlgback.open', timeout=8000); pg.wait_for_timeout(200)
-        chk('Traslado Madrid → Roma' in txt(pg, '#dlg') and wz_paso(pg) == [2, ''], 'E7: si falta un traslado, se pide al continuar el paso 2', txt(pg, '#dlg')[:60])
-        pg.click('#dlgNo'); pg.wait_for_timeout(500)
+        # v58.63: se pide en una pantalla completa del asistente (subpantalla «tr»); hasta la v58.62 era un cartel
+        pg.click('#wznext'); pg.wait_for_selector('.wz[data-sub="tr"]', timeout=8000); pg.wait_for_timeout(850)   # «Omitir traslado» no responde en los primeros 0,8 s
+        chk('Madrid → Roma' in txt(pg, '#modal .wzh1') and wz_paso(pg) == [2, 'tr'], 'E7: si falta un traslado, se pide al continuar el paso 2', txt(pg, '#modal .wzh1')[:60])
+        pg.click('#trskip'); pg.wait_for_timeout(500)
         d = dias(pg) if wz_paso(pg) == [2, ''] else []
         chk(wz_paso(pg) in ([2, ''], [3, '']) and S(pg)['transfers'].get('L1>L2') == {'skip': True}, 'E7: «Omitir traslado» lo deja anotado', [wz_paso(pg), S(pg)['transfers']])
         wz_ir(pg, 2); d = dias(pg)

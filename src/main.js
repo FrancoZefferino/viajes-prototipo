@@ -30,7 +30,7 @@ import { ceil15, START_MIN, START_DEFAULT, UNTIL_DEFAULT, FROM_MAX } from './lib
 import { defaultHours, cleanHours, dayHours, dayDefault, slotError, hoursToSave, forgetLimit, forgetStart, capPerPerson, capTotal, rescaleCap } from './lib/wizmodel.js';
 import { tzOf } from './lib/tz.js';
 import { timeSlots, suggestTime, placeTicket, ticketChecks, ticketsInTrip, ticketsLeftOut } from './lib/entradas.js';
-import { active as activeTransfers, pairs, recOf, setTransfer, arrDates, arrDateOf, autoArrDate, sharedDay, hasData as hasTrData, errorOf, statusOf, windowOf, clashOn, skippedDays, missingFor, KINDS, kindOf, BUF_BEFORE, BUF_AFTER, lineOf } from './lib/transfers.js';
+import { active as activeTransfers, pairs, recOf, setTransfer, arrDates, arrDateOf, autoArrDate, sharedDay, hasData as hasTrData, errorOf, statusOf, windowOf, clashOn, skippedDays, missingFor, KINDS, kindOf, BUF_BEFORE, BUF_AFTER, lineOf, pairByKey, durOf, skipNote, orderTxt, tzDiffer } from './lib/transfers.js';
 import { requestRoute, setOnUpdate, routeInfo, routeStatus, retryIn, forgetFail, routesReady, clearRoutes, flushRoutes, diagnostics } from './lib/routing.js';
 import { geocode, cleanPlace, kmBetween, searchStatus, FAR_KM } from './lib/search.js';
 import { diagText } from './lib/diag.js';
@@ -611,7 +611,7 @@ function transferCard(p) {
       <button class="btn sm ${st === 'ok' ? 'line' : ''}" onclick="App.trOpen('${p.key}')">${st === 'ok' ? 'Editar' : 'Cargar'}</button></div>
     <p class="trnote">${note}</p></div>`;
 }
-// Los campos del traslado (los usa la ventana de Mis ciudades y el aviso del armado automático). pre: prefijo de los ids
+// Los campos del traslado: el medio, la hora de salida, la de llegada y, si se puede elegir, el día de llegada. pre: prefijo de los ids
 function trFields(pre, p, t) {
   // v58.13: sin un día de llegada ya elegido, se propone el mismo día y se acomoda solo con las horas (pasa al siguiente si se llega a una hora
   // anterior a la de salida, como un tren nocturno) hasta que la persona elige el día a mano
@@ -619,9 +619,13 @@ function trFields(pre, p, t) {
   const dates = arrDates(p), picked = !!(t && (t.arrPick || (!t.arrDate && hasTrData(t)) || (t.arrDate && t.arrDate !== autoArrDate(p, t.depT, t.arrT))));
   const cur = t && (t.arrDate || picked) ? arrDateOf(p, t) : autoArrDate(p, t && t.depT, t && t.arrT), type = (t && t.type) || 'tren';
   const auto = dates.length > 1 ? ` oninput="App.trAuto('${pre}', '${esc(p.key)}')" onchange="App.trAuto('${pre}', '${esc(p.key)}')"` : '';
-  return `<div class="trkinds">${KINDS.map(([k, name, icon]) => `<label class="trkind"><input type="radio" name="${pre}Type" value="${k}" ${k === type ? 'checked' : ''}><span>${ic(icon, 20)}<em>${name}</em></span></label>`).join('')}</div>
-    <div class="trtimes"><label class="field">Salida<input type="time" id="${pre}Dep" step="300"${auto} value="${t && t.depT ? fmt(hm(t.depT)) : ''}"></label>
-    <label class="field">Llegada<input type="time" id="${pre}Arr" step="300"${auto} value="${t && t.arrT ? fmt(hm(t.arrT)) : ''}"></label></div>
+  // v58.63: una hora sin cargar dice «Elegir hora» encima del cuadro (el campo de hora del teléfono, vacío, no muestra nada). No se propone ninguna hora:
+  // nadie guarda un horario inventado sin querer. El cartelito no recibe los toques (van al campo) y se va al entrar al campo o al cargar la hora.
+  const hora = (id, nombre, v) => `<label class="field">${nombre}<span class="trbox${v ? '' : ' vacio'}"><i class="tric" aria-hidden="true">${ic('clock', 18)}</i><input type="time" id="${pre}${id}" step="300"${auto} value="${v}"><em class="trph" aria-hidden="true">Elegir hora</em></span></label>`;
+  return `<h4 class="trh" id="${pre}hK">Medio de transporte</h4>
+    <div class="trkinds" role="radiogroup" aria-labelledby="${pre}hK">${KINDS.map(([k, name, icon]) => `<label class="trkind"><input type="radio" name="${pre}Type" value="${k}" ${k === type ? 'checked' : ''}><span>${ic(icon, 20)}<em>${name}</em></span></label>`).join('')}</div>
+    <h4 class="trh">Horarios del traslado</h4>
+    <div class="trtimes">${hora('Dep', 'Hora de salida', t && t.depT ? fmt(hm(t.depT)) : '')}${hora('Arr', 'Hora de llegada', t && t.arrT ? fmt(hm(t.arrT)) : '')}</div>
     ${dates.length > 1 ? `<label class="field">Día de llegada<select id="${pre}ArrD" data-auto="${picked ? 0 : 1}" onchange="this.dataset.auto = '0'">${dates.map(d => `<option value="${d}" ${d === cur ? 'selected' : ''}>${esc(dayLong(d))}${d === p.from.end ? ' (el mismo día)' : ''}</option>`).join('')}</select></label>` : ''}`;
 }
 // Al escribir las horas: el día de llegada propuesto se acomoda solo, salvo que ya se haya elegido a mano
@@ -639,49 +643,111 @@ function trRead(pre, p, base) {
   delete t.skip;
   return t;
 }
+// ---------------------------------------------------------------------
+// v58.63 · El traslado a pantalla completa (pedido de Franco del 29/12/2026: «se ve como una ventana emergente, ¿se podrá hacer como pantalla completa?»).
+// Una sola pantalla, con el marco del asistente (encabezado, cuerpo que se desliza y botones fijos abajo), para los dos lugares donde se carga un traslado:
+//   · «Planificación inteligente»: al continuar el paso 2 con un traslado sin cargar (antes, un cartel chico). Es una subpantalla del asistente,
+//     WZ.sub = { name: 'tr', keys, done }: si faltan varios se piden de a uno, y `done` es el «Continuar» o el «Generar» que quedó esperando.
+//   · «Destinos»: con «Cargar» o «Editar» (antes, una ventana). La misma pantalla con su propio encabezado y los datos opcionales; TR = { key }.
+// Abajo: el botón principal y, como opción secundaria, «Omitir traslado» (al editar un traslado cargado, «Eliminar traslado»).
+// La distribución sigue el dibujo de Franco (29/12/2026): arriba «Traslado entre ciudades» (o «Traslado 1 de 2»), el título, el día y una línea de ayuda;
+// después «Medio de transporte» y «Horarios del traslado» con sus títulos, la duración y «Guardar y continuar» con «Omitir traslado» debajo.
+// De ese dibujo no se tomó (acordado con él): «Paso 2 de 3», las horas ya puestas (09:00 y 13:00) y un único texto para omitir.
+// ---------------------------------------------------------------------
 let TR = null;
-function openTransfer(key) {
-  const p = pairs().find(x => x.key === key); if (!p) return;
-  const t = recOf(key) && !recOf(key).skip ? recOf(key) : null;
-  TR = { key };
-  openModal(`<h2>${ic('route', 22)} Traslado a ${esc(cityName(p.to.city))}</h2>
-    <p class="small">De ${esc(cityName(p.from.city))} a ${esc(cityName(p.to.city))}. Sale el <b>${esc(dayLong(p.from.end))}</b>, último día en ${esc(cityName(p.from.city))}.</p>
+const trKey = () => (wzSubIs('tr') ? WZ.sub.keys[0] : TR ? TR.key : null);
+const trLoaded = key => { const r = recOf(key); return r && !r.skip ? r : null; };   // el traslado cargado (null si no hay nada o está omitido)
+// full: con los datos opcionales (referencia, nota y costo), como en «Destinos»
+function trBody(p, t, full) {
+  // Arriba del título: con varios traslados, cuál es («Traslado 1 de 2»); con uno solo, «Traslado entre ciudades» (en «Destinos» ya lo dice el encabezado).
+  // El título es lo que lee el lector de pantalla al entrar: cuando hay número, lo lleva en su nombre.
+  const A = esc(cityName(p.from.city)), B = esc(cityName(p.to.city)), num = orderTxt(p), ord = num || (full ? '' : 'Traslado entre ciudades');
+  // onfocusout: una hora a medio escribir no avisa con «input» ni con «change» (todavía no tiene valor); al salir del campo se vuelve a mirar su «Elegir hora»
+  return `<div class="trf" oninput="App.trLive()" onchange="App.trLive()" onfocusout="App.trLive(true)">
+    ${ord ? `<p class="trord">${ord}</p>` : ''}
+    <h3 class="wzh1" tabindex="-1"${num ? ` aria-label="${num}: ${A} → ${B}"` : ''}>${A} → ${B}</h3>
+    <p class="wzsub">Sale el <b>${esc(dayLong(p.from.end))}</b></p>
+    <p class="wzhint trayuda">Indicá los horarios para reservar el tiempo de traslado en tu itinerario.</p>
     ${trFields('tr', p, t)}
-    <label class="field"><span>Referencia <small>(opcional)</small></span><input id="trRef" maxlength="60" placeholder="Reserva, tren o vuelo" value="${t && t.ref ? esc(t.ref) : ''}"></label>
+    <p class="trdur" id="trDur" aria-live="polite"></p>
+    <p class="wzhint trwin" id="trWin" hidden></p>
+    <div class="flag warn" id="trErr" role="alert" hidden></div>
+    ${full ? `<div class="tropc"><label class="field"><span>Referencia <small>(opcional)</small></span><input id="trRef" maxlength="60" placeholder="Reserva, tren o vuelo" value="${t && t.ref ? esc(t.ref) : ''}"></label>
     <label class="field"><span>Nota <small>(opcional)</small></span><input id="trNote" maxlength="120" placeholder="Estación, terminal, andén…" value="${t && t.note ? esc(t.note) : ''}"></label>
     <div class="row"><label class="field"><span>Costo <small>(opcional, para el presupuesto)</small></span><input id="trPrice" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="${t && t.price > 0 ? t.price : ''}"></label>
       <label class="field" style="max-width:120px"><span>Moneda</span><select id="trCur">${B_CURS.map(([k, n]) => `<option value="${k}" ${((t && t.cur) || getDisplayCur()) === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
-    <label class="field"><span>Estado del costo</span><select id="trPSt">${B_STATUS.map(([k, n]) => `<option value="${k}" ${((t && t.pstatus) || 'reservado') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-    <p class="small trwin" id="trWin"></p><div class="flag warn" id="trErr" hidden></div>
-    <div class="stack"><button class="btn block" onclick="App.trSave()">Guardar traslado</button>
-      ${t ? `<button class="btn block line dng" onclick="App.trDelete()">Eliminar traslado</button>` : `<button class="btn block line" onclick="App.trSkip()">Omitir traslado</button>`}</div>`);
-  trLive();
-  const m = $('#modal'); m.oninput = m.onchange = trLive;
+    <label class="field"><span>Estado del costo</span><select id="trPSt">${B_STATUS.map(([k, n]) => `<option value="${k}" ${((t && t.pstatus) || 'reservado') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>` : ''}</div>`;
 }
-// Debajo de los campos: qué horas deja libres el traslado
-function trLive() {
-  const w = $('#trWin'), e = $('#trErr'); if (!w || !TR) return;
-  const p = pairs().find(x => x.key === TR.key); if (!p) return;
+// Los botones de abajo. wz: dentro del asistente («Guardar y continuar»). Lo que pasa al omitir se dice debajo, según el caso (skipNote).
+function trFoot(p, t, wz) {
+  return `<button type="button" class="btn block" id="trgo" onclick="App.trSave()">${wz ? 'Guardar y continuar ' + ic('arrow-right', 18) : 'Guardar traslado'}</button>
+    ${t && !wz ? `<button type="button" class="trsec danger" id="trdel" onclick="App.trDelete()">Eliminar traslado</button>`
+      : `<button type="button" class="trsec" id="trskip" onclick="App.trSkip()">Omitir traslado</button><p class="trskipnote" id="trskipnote">${esc(skipNote(p))}</p>`}`;
+}
+// Desde «Destinos»: «Cargar» o «Editar»
+function openTransfer(key) {
+  const p = pairByKey(key); if (!p) return;
+  const t = trLoaded(key);
+  TR = { key };
+  openModal(`<div class="wz trpg">
+    <header class="wzhead"><button type="button" class="wzback" onclick="App.close()" aria-label="Volver">${ic('arrow-left', 22)}</button>
+      <h2 class="wztitle"><span>Traslado</span></h2><span class="trsp" aria-hidden="true"></span></header>
+    <div class="wzbody">${trBody(p, t, true)}</div>
+    <footer class="wzfoot">${trFoot(p, t, false)}</footer></div>`, 'wzfull trfull');
+  trLive(); focusTitle('#modal .wzh1');
+}
+// Dentro del asistente: la subpantalla del traslado que falta (el primero de la lista)
+function wzSubTr(s) {
+  const p = pairByKey(s.keys[0]); if (!p) return { body: '', foot: '' };
+  const t = trLoaded(p.key);
+  return { body: trBody(p, t, false), foot: trFoot(p, t, true), after: trLive };
+}
+// Escribe un texto de la pantalla solo si cambió (así el lector de pantalla no repite la duración ni el error con cada tecla) y lo esconde si quedó vacío.
+//   fijo: no se esconde nunca (la duración: un lector de pantalla no anuncia un renglón «aria-live» que nace escondido; vacío, no ocupa lugar)
+//   otra: se escribe aunque sea el mismo texto (el error, al tocar «Guardar» otra vez: se vuelve a anunciar)
+const trPut = (el, html, { fijo = false, otra = false } = {}) => { if (otra || el.dataset.v !== html) { el.dataset.v = html; el.innerHTML = html; } if (!fijo) el.hidden = !html; };
+// Al tocar cualquier campo: «Elegir hora» en las horas vacías, la duración, qué horas deja libres el traslado y, si la llegada no es después de la salida, el error
+// alSalir: se salió de un campo sin cambiar nada; solo se revisa «Elegir hora» (el aviso «Falta la hora…» sigue a la vista hasta que se cambie algo)
+function trLive(alSalir) {
+  const key = trKey(), p = key && pairByKey(key), w = $('#trWin'), e = $('#trErr'), d = $('#trDur'); if (!p || !w || !e || !d) return;
   const t = trRead('tr', p, null);
-  if (!t.depT || !t.arrT) { w.innerHTML = ''; e.hidden = true; return; }
-  const er = errorOf(p, t);
-  e.hidden = !er; e.innerHTML = er ? ic('triangle-alert') + ' ' + er : '';
-  w.innerHTML = er ? '' : `${ic('clock', 14)} En ${esc(cityName(p.from.city))} el recorrido tiene que terminar a las <b>${fmt(Math.max(0, hm(t.depT) - BUF_BEFORE))}</b> (3 h antes de salir). ${arrDateOf(p, t) === p.to.start ? `En ${esc(cityName(p.to.city))} se arma desde las <b>${fmt(hm(t.arrT) + BUF_AFTER)}</b> (2 h después de llegar).` : `En ${esc(cityName(p.to.city))}, tu primer día se arma completo.`}`;
+  // «Elegir hora» va solo en una hora vacía de verdad: una a medio escribir («09:--» en la computadora) todavía no tiene valor, y no se tapa
+  ['Dep', 'Arr'].forEach(k => { const i = $('#tr' + k); if (i) i.parentNode.classList.toggle('vacio', !i.value && !(i.validity && i.validity.badInput)); });
+  if (alSalir === true) return;
+  if (!t.depT || !t.arrT) { trPut(d, '', { fijo: true }); trPut(w, ''); trPut(e, ''); return; }
+  const er = errorOf(p, t), min = durOf(p, t);
+  trPut(e, er ? ic('triangle-alert') + ' ' + er : '');
+  // la duración se mide con la hora de cada ciudad (París 10:00 → Londres 11:30 son 2 h 30): si las dos ciudades no tienen la misma hora, se aclara
+  trPut(d, min == null ? '' : `Duración del traslado: <b>${fmtDur(min)}</b>${tzDiffer(p) ? '<small>Cada hora es la de su ciudad.</small>' : ''}`, { fijo: true });
+  // Qué horas le deja el traslado al armado (los mismos márgenes que usa windowOf). Si el margen se come el día entero, se dice eso:
+  // «se arma desde las 00:30» (llegando 22:30) o «terminar a las 00:00 (3 h antes de salir)» (saliendo 02:00) no eran ciertos.
+  const A = esc(cityName(p.from.city)), B = esc(cityName(p.to.city)), until = hm(t.depT) - BUF_BEFORE, from = hm(t.arrT) + BUF_AFTER;
+  const sale = until > 0 ? `En ${A} el recorrido tiene que terminar a las <b>${fmt(until)}</b> (3 h antes de salir).` : `En ${A} no se arma nada ese día: salís muy temprano.`;
+  const llega = arrDateOf(p, t) !== p.to.start ? `En ${B}, tu primer día se arma completo.`
+    : from < 24 * 60 ? `En ${B} se arma desde las <b>${fmt(from)}</b> (2 h después de llegar).` : `En ${B} no se arma nada ese día: llegás muy tarde.`;
+  trPut(w, er ? '' : `${ic('clock', 14)} ${sale} ${llega}`);
 }
 function trSave() {
-  const p = TR && pairs().find(x => x.key === TR.key); if (!p) return;
-  const base = recOf(p.key) && !recOf(p.key).skip ? recOf(p.key) : {};
+  const wz = wzSubIs('tr'); if (wz && (THINK || wzRebote())) return;   // en el asistente: ni mientras arma ni con el segundo toque de un doble toque
+  const key = trKey(), p = key && pairByKey(key); if (!p) return;
+  const base = trLoaded(p.key) || {};
   const t = trRead('tr', p, base);
-  t.ref = ($('#trRef').value || '').trim(); t.note = ($('#trNote').value || '').trim();
-  const pr = parseFloat(String($('#trPrice').value || '').replace(',', '.'));
-  if (pr > 0) {
-    t.price = +pr.toFixed(2); t.cur = $('#trCur').value; t.pstatus = $('#trPSt').value;
-    const fx = fxFor(base.price ? { status: base.pstatus, fx: base.fx, amount: base.price, cur: base.cur } : null, { status: t.pstatus, amount: t.price, cur: t.cur });
-    if (fx) t.fx = fx; else delete t.fx;
-  } else { delete t.price; delete t.cur; delete t.pstatus; delete t.fx; }
+  if ($('#trRef')) {   // los datos opcionales (solo en «Destinos»; en el asistente quedan los que ya tuviera)
+    t.ref = ($('#trRef').value || '').trim(); t.note = ($('#trNote').value || '').trim();
+    const pr = parseFloat(String($('#trPrice').value || '').replace(',', '.'));
+    if (pr > 0) {
+      t.price = +pr.toFixed(2); t.cur = $('#trCur').value; t.pstatus = $('#trPSt').value;
+      const fx = fxFor(base.price ? { status: base.pstatus, fx: base.fx, amount: base.price, cur: base.cur } : null, { status: t.pstatus, amount: t.price, cur: t.cur });
+      if (fx) t.fx = fx; else delete t.fx;
+    } else { delete t.price; delete t.cur; delete t.pstatus; delete t.fx; }
+  }
   const er = errorOf(p, t);
-  if (er) { const e = $('#trErr'); e.hidden = false; e.innerHTML = ic('triangle-alert') + ' ' + er; return; }
-  setTransfer(p.key, t); if (!save()) return; closeModal(); refresh({ fit: true });
+  if (er) { const e = $('#trErr'); trPut(e, ic('triangle-alert') + ' ' + er, { otra: true }); e.scrollIntoView({ block: 'nearest' }); return; }
+  // En el asistente se sigue aunque el teléfono no pueda guardar, como hacía el cartel: el cambio queda en pantalla y el aviso lo da onSaveFail.
+  // Frenar acá dejaba la pantalla sin responder (ese aviso no se repite antes de 15 s). En «Destinos», como siempre, la pantalla queda abierta.
+  setTransfer(p.key, t); if (!save() && !wz) return;
+  if (wz) { refresh(); trAskNext(); return; }   // refresh: lo que está detrás del asistente («Destinos», el mapa) queda al día aunque después se cierre con la ✕
+  closeModal(); refresh({ fit: true });
   const n = clashingItems(p, t);
   toast(n ? `Traslado guardado. ${n} visita${n > 1 ? 's' : ''} con hora queda${n > 1 ? 'n' : ''} dentro del viaje.` : 'Traslado guardado');
 }
@@ -693,33 +759,37 @@ function clashingItems(p, t) {
   return n;
 }
 function trDelete() {
-  const p = TR && pairs().find(x => x.key === TR.key); if (!p) return;
+  const p = TR && pairByKey(TR.key); if (!p) return;
   setTransfer(p.key, null); if (!save()) return; closeModal(); refresh({ fit: true }); okToast('Traslado eliminado');
 }
+// «Omitir traslado» queda en el lugar donde estaba el «Continuar» que abrió la pantalla: en el asistente no responde hasta pasados 0,8 s, para que un
+// segundo toque lento sobre «Continuar» no omita el traslado sin querer (los demás botones de abajo esperan 0,4 s: wzRebote)
+const TR_OMITIR_MS = 800;
 function trSkip() {
-  const p = TR && pairs().find(x => x.key === TR.key); if (!p) return;
-  setTransfer(p.key, { skip: true }); if (!save()) return; closeModal(); refresh({ fit: true });
+  const wz = wzSubIs('tr'); if (wz && (THINK || Date.now() - (WZ.t0 || 0) < TR_OMITIR_MS)) return;   // tampoco omite dos traslados seguidos con un doble toque
+  const key = trKey(), p = key && pairByKey(key); if (!p) return;
+  setTransfer(p.key, { skip: true }); if (!save() && !wz) return;   // en el asistente se sigue aunque no se pueda guardar (ver trSave)
+  if (wz) { refresh(); trAskNext(); return; }
+  closeModal(); refresh({ fit: true });
   toast(sharedDay(p) ? 'Traslado omitido: el día del cambio no se arma solo' : 'Traslado omitido: los días se arman completos');
 }
-// Al pedir el armado automático con dos o más ciudades: si falta el traslado de alguna, se pide acá (o se omite: v58.13, solo el día compartido por
-// dos ciudades queda sin armar; con cada ciudad en sus días, se arman completos)
-function askTransfers(list, done, cancel, err, vals) {
+// Al pedir el armado automático con dos o más ciudades: si falta el traslado de alguna, se pide acá, de a uno (o se omite: v58.13, solo el día compartido por
+// dos ciudades queda sin armar; con cada ciudad en sus días, se arman completos). La flecha del encabezado vuelve al paso sin tocar el que está a la vista.
+function trAsk(list, done) {
   if (!list.length) { done(); return; }
-  const p = list[0], t = vals || null, rest = list.slice(1);
-  const A = esc(cityName(p.from.city)), B = esc(cityName(p.to.city));
-  openDialog({ icon: ic('route', 22), title: `Traslado ${A} → ${B}`,
-    text: `<p class="small" style="margin:0 0 8px">Sale el <b>${esc(dayLong(p.from.end))}</b>. Con la hora de salida y la de llegada, el itinerario no pone visitas mientras viajás.</p>
-      ${trFields('dl', p, t)}
-      ${err ? `<div class="flag warn" style="margin-top:8px">${ic('triangle-alert')} ${err}</div>` : ''}
-      <p class="small" style="margin:10px 0 0">Si lo omitís, ${sharedDay(p) ? `el ${esc(dayLong(p.from.end))} (día del cambio) no se arma` : `el ${esc(dayLong(p.from.end))} y el ${esc(dayLong(p.to.start))} se arman completos, como si viajaras de noche`}. <button class="link sm" onclick="App.dlg(null)">Cancelar</button></p>`,
-    yes: 'Guardar y seguir', no: 'Omitir traslado',
-    onYes: () => {
-      const v = trRead('dl', p, null), er = errorOf(p, v);
-      if (er) { askTransfers(list, done, cancel, er, v); return; }
-      setTransfer(p.key, v); save(); askTransfers(rest, done, cancel);
-    },
-    onNo: () => { setTransfer(p.key, { skip: true }); save(); askTransfers(rest, done, cancel); },
-    onDismiss: () => { if (cancel) cancel(); } });
+  const b = $('#modal .wzbody'); if (!WZ.sub) WZ.top = b ? b.scrollTop : 0;   // para volver al mismo lugar del paso
+  WZ.sub = { name: 'tr', keys: list.map(p => p.key), done };
+  wzRender();
+}
+// Se guardó o se omitió el traslado que estaba a la vista: el siguiente de la lista o, si era el último, lo que había quedado esperando
+function trAskNext() {
+  const s = WZ.sub, rest = s.keys.slice(1);
+  if (rest.length) { WZ.sub = { ...s, keys: rest }; wzRender(); return; }
+  // Primero se vuelve a dibujar el paso (con los días al día: wzDays), por si `done` no avanza (por ejemplo, si los días elegidos quedaron sin armar).
+  // Se conserva la marca de tiempo del doble toque: `done` es el «Continuar» que la persona ya tocó, no un toque nuevo sobre la pantalla recién dibujada.
+  const t0 = WZ.t0;
+  WZ.sub = null; wzDays(); wzRender(); WZ.t0 = t0;
+  s.done();
 }
 
 /* ---------------- INICIO ---------------- */
@@ -2828,7 +2898,7 @@ const PICKS_UI = {
   excl: { title: 'Lugares a excluir', sub: 'Elegí qué lugares dejar afuera del plan.', cats: EXCL_CATS, icon: 'circle-minus' },
 };
 const otherKind = kind => (kind === 'must' ? 'excl' : 'must');
-const wzOpen = () => !!document.querySelector('#modal.open.wzfull .wz');
+const wzOpen = () => !!document.querySelector('#modal.open.wzfull:not(.trfull) .wz');   // v58.63: la pantalla del traslado de «Destinos» usa el mismo marco (.trfull) y no es el asistente
 const wzSubIs = n => !!(WZ.sub && WZ.sub.name === n && wzOpen());
 const WZ_WD = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const wzDayName = k => { const d = tripDate(k); return `${WZ_WD[d.getDay()]} ${d.getDate()}`; };
@@ -2928,7 +2998,7 @@ function wzRender(keep) {
     <header class="wzhead"><button type="button" class="wzback" onclick="App.wzBack()" aria-label="Volver">${ic('arrow-left', 22)}</button>
       <h2 class="wztitle">${ic('sparkles', 22, 'ai')}<span>Planificación inteligente</span></h2>
       <button type="button" class="wzx" onclick="App.close()" aria-label="Cerrar">${ic('x', 22)}</button></header>
-    ${s ? '' : `<div class="wzprog"><span class="wzbar" role="progressbar" aria-label="Avance" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${WZ.step}" aria-valuetext="${WZ.step} de 3"><i style="width:${Math.round(WZ.step / 3 * 1000) / 10}%"></i></span></div>`}
+    ${s && s.name !== 'tr' ? '' : `<div class="wzprog"><span class="wzbar" role="progressbar" aria-label="Avance" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${WZ.step}" aria-valuetext="${WZ.step} de 3"><i style="width:${Math.round(WZ.step / 3 * 1000) / 10}%"></i></span></div>`}
     <div class="wzbody">${v.body}</div>
     <footer class="wzfoot">${v.foot}</footer></div>`, 'wzfull');
   const b = m.querySelector('.wzbody'); if (b) b.scrollTop = keep ? top : (s ? 0 : WZ.top || 0);
@@ -3064,7 +3134,7 @@ function wzChosen(again) {
   if (!chosen.size) { toast('Seleccioná al menos un día para planificar'); return null; }
   // dos o más ciudades: si falta el traslado de alguna, se pide ahora (o se omite y ese día no se arma)
   const miss = isMulti() ? missingFor(chosen) : [];
-  if (miss.length) { askTransfers(miss, () => { wzDays(); wzRepaint(); again(); }, () => {}); return null; }
+  if (miss.length) { trAsk(miss, again); return null; }   // v58.63: cada uno en su pantalla (antes, un cartel)
   const skipNow = skippedDays(), left = [...chosen].filter(k => !skipNow.has(k));
   if (isMulti() && skipNow.size && left.length < chosen.size) {   // lo omitido se desmarca y se sigue con el resto
     Object.values(WZ.days).forEach(d => { if (skipNow.has(d.k)) { d.on = false; d.skipped = true; } });
@@ -3174,6 +3244,7 @@ function wzSubOpen(name, arg) {
 }
 function wzSubClose() {
   if (wzSubIs('hotel')) cancelHotelSearch();
+  if (wzSubIs('tr')) wzDays();   // v58.63: si antes de volver se cargó u omitió otro traslado de la lista, los días del paso lo muestran
   WZ.sub = null; wzRender();
 }
 const wzHead = (title, sub, icon) => `<h3 class="wzh1${icon ? ' wzh1i' : ''}" tabindex="-1">${icon ? ic(icon, 26) + ' ' : ''}${title}</h3>${sub ? `<p class="wzsub">${sub}</p>` : ''}`;
@@ -3309,7 +3380,7 @@ function wzSubLim(s) {
     <h4 class="wzh3">Cómo aplicar los límites</h4>
     <div class="wzgroup">${opt(0, 'Flexibles', 'Se pueden sumar 1 o 2 visitas cercanas.')}${opt(1, 'Estrictos', 'Nunca se supera el máximo.')}</div>`, foot: wzSaveBtn('Guardar límites') };
 }
-const WZ_SUBS = { day: wzSubDay, dates: wzSubDates, hotel: wzSubHotel, pick: wzSubPick, exc: wzSubExc, cap: wzSubCap, lim: wzSubLim };
+const WZ_SUBS = { day: wzSubDay, dates: wzSubDates, hotel: wzSubHotel, pick: wzSubPick, exc: wzSubExc, cap: wzSubCap, lim: wzSubLim, tr: wzSubTr };
 // «Guardar…» de una subpantalla: el borrador pasa al modelo y se vuelve al paso
 function wzSubSave() {
   const s = WZ.sub; if (!s || THINK) return;
@@ -4956,7 +5027,7 @@ window.App = {
     const q = EARLY ? EARLY.queue : []; EARLY = null; closeModal();
     if (q.length) { q.shift(); setTimeout(() => askEarly(q), 250); }
   },
-  trOpen: openTransfer, trSave, trDelete, trSkip, trAuto,
+  trOpen: openTransfer, trSave, trDelete, trSkip, trAuto, trLive,
   budget: openBudget, bItem, bSave, bDel, bAmount, bPeople, setCur, bRates, bTog,
   // v39: compartir, sin conexión y copia de seguridad
   share: openShare, shHotel(on) { SH.hotel = !!on; }, shPdf: sharePdf, shText: shareText, shLink: shareLink,
