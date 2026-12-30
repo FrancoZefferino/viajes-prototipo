@@ -2277,3 +2277,59 @@ label.wzline, .wzopt { cursor: pointer; }
 .trtimes .field { min-width: 0; }
 .trtimes input[type=time] { display: block; width: 100%; min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; text-align: left; }
 .trtimes input[type=time]::-webkit-date-and-time-value { text-align: left; min-height: 1.4em; }
+
+/* =====================================================================
+   v58.63 — El traslado a pantalla completa (pedido de Franco del 29/12/2026). Usa el marco del asistente (.wz: encabezado, cuerpo que se desliza y pie fijo)
+   en sus dos lugares: como subpantalla de «Planificación inteligente» (.wz[data-sub="tr"]) y, desde «Destinos», en su propia pantalla (.modal.trfull .trpg).
+   ===================================================================== */
+.trpg .trsp { flex: none; width: 44px; height: 44px; }   /* el hueco que deja centrado el título (en el asistente ahí va la ✕) */
+.trord { margin: 6px 0 -4px; font-size: 13.5px; font-weight: 600; line-height: 1.3; color: var(--muted); }
+.trf .wzsub b { color: var(--ink); font-weight: 600; }
+.trf .trayuda { margin: 0 0 4px; }
+/* los títulos de sección del dibujo de Franco: «Medio de transporte» y «Horarios del traslado» */
+.trh { margin: 16px 0 8px; font-size: 16.5px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; color: var(--ink); }
+.trf .trkinds { margin: 0; }
+.trf .trkind span { min-height: 62px; justify-content: center; }
+.trf .trtimes { gap: 12px; }
+.trf .field { font-size: 14px; font-weight: 500; color: var(--text-2); gap: 6px; }
+/* 16 px o más en todos los campos: con letra más chica, el Safari del iPhone agranda la página al tocarlos (las horas, más abajo, van en 20 px) */
+.trf .field input, .trf .field select { font-size: 16px; }
+.trf .field small { font-weight: 400; color: var(--muted); }
+.trf .trtimes .field { margin-bottom: 10px; }
+/* La hora, con el reloj a la izquierda como en el dibujo. Tiene que entrar entera también en formato de 12 h («08:00 p. m.»): por eso la letra y los
+   márgenes cambian con el ancho (más abajo), y lo comprueba la sección J de t81. */
+.trf .trtimes input[type=time] { min-height: 54px; padding: 10px 10px 10px 40px; border-radius: 14px; font-size: 18px; font-weight: 600; }
+.trf .trtimes input[type=time]::-webkit-calendar-picker-indicator { display: none; }   /* en el teléfono el selector se abre al tocar el campo: el reloj de la derecha que agrega Chrome sobra */
+.trbox { position: relative; display: block; }
+.trbox .tric { position: absolute; z-index: 1; left: 13px; top: 50%; display: flex; transform: translateY(-50%); color: var(--text-2); pointer-events: none; }
+/* «Elegir hora»: tapa el cuadro vacío sin recibir los toques (van al campo); se va al entrar al campo o cuando hay una hora */
+.trph { display: none; position: absolute; inset: 1px; align-items: center; padding: 0 10px 0 39px; border-radius: 13px; background: #fff; color: var(--muted); font-style: normal; font-size: 16px; font-weight: 500; pointer-events: none; white-space: nowrap; overflow: hidden; }
+.trbox.vacio .trph { display: flex; }
+.trbox.vacio:focus-within .trph { display: none; }
+.trdur { margin: 0 0 8px; font-size: 15px; line-height: 1.35; color: var(--text-2); }
+.trdur:empty { margin: 0; }   /* siempre está en la página (lo anuncia el lector de pantalla al llenarse); vacío no ocupa lugar */
+.trdur b { font-weight: 700; color: var(--ink); }
+.trdur small { display: block; font-size: 13px; color: var(--muted); }
+.trf .trwin { margin: 0 0 8px; }
+.trf .trwin[hidden] { display: none; }
+.trf #trErr { display: block; margin: 0 0 8px; padding: 8px 11px; font-size: 13.5px; line-height: 1.35; }
+.trf #trErr[hidden] { display: none; }
+.tropc { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.tropc .row { display: flex; gap: 10px; align-items: flex-start; }
+.tropc .row .field { flex: 1; min-width: 0; }
+/* el pie: el botón principal (grande, como en el asistente) y debajo la opción secundaria, solo letra */
+.wzfoot .trsec { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin-top: 4px; border-radius: 12px; background: transparent; color: var(--accent); font-size: 15.5px; font-weight: 600; }
+@media (hover: hover) { .wzfoot .trsec:hover { background: var(--soft); } }   /* solo con mouse: en el teléfono el «pasar por encima» queda pegado después de un toque */
+.wzfoot .trsec:focus-visible { outline: 3px solid #9ED4CE; outline-offset: -3px; }
+.wzfoot .trsec.danger { color: var(--danger); }
+.trskipnote { margin: 0; text-align: center; font-size: 12.5px; line-height: 1.35; color: var(--muted); }
+/* hasta 380 px (muchos Android miden 360): letra y márgenes un poco más chicos; por debajo de 360, además, sin el reloj */
+@media (max-width: 380px) { .trf .trtimes input[type=time] { padding: 10px 8px 10px 36px; font-size: 17px; } .trbox .tric { left: 11px; } .trph { padding: 0 8px 0 35px; font-size: 15.5px; } }
+@media (max-width: 359px) { .trf .trtimes { gap: 8px; } .trf .trtimes input[type=time] { padding: 10px; } .trbox .tric { display: none; } .trph { padding: 0 10px; font-size: 15px; } }
+/* con mouse (computadora): el reloj es el del navegador, a la derecha, que es el que abre el selector de hora; el de la izquierda, que solo adorna, no va */
+@media (hover: hover) and (pointer: fine) {
+  .trf .trtimes input[type=time] { padding: 10px 12px; }
+  .trf .trtimes input[type=time]::-webkit-calendar-picker-indicator { display: block; }
+  .trbox .tric { display: none; }
+  .trph { padding: 0 12px; }
+}

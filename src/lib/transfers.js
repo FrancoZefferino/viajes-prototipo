@@ -9,7 +9,7 @@
 // El armado: no se asigna nada desde BUF_BEFORE antes de la salida ni hasta BUF_AFTER después de la llegada.
 // =====================================================================
 import { S } from './state.js';
-import { journeys } from './trip.js';
+import { journeys, fmtRangeLong } from './trip.js';
 import { hm, fmt } from './utils.js';
 import { tzOf, instantOf } from './tz.js';
 
@@ -48,7 +48,7 @@ export function autoArrDate(p, depT, arrT) {
 export const hasData = t => !!(t && !t.skip && TIME.test(t.depT || '') && TIME.test(t.arrT || ''));
 export function errorOf(p, t) {
   if (!hasData(t)) return 'Falta la hora de salida o la de llegada.';
-  // la salida es hora de la ciudad de origen y la llegada hora de la de destino: se comparan como instantes (Madrid 19:00 → Lisboa 18:20 es un viaje de 1 h 20)
+  // la salida es hora de la ciudad de origen y la llegada hora de la de destino: se comparan como instantes (Madrid 19:00 → Lisboa 18:20 es un viaje de 20 minutos)
   const dep = instantOf(p.from.end, hm(t.depT), tzOf(p.from.city)), arr = instantOf(arrDateOf(p, t), hm(t.arrT), tzOf(p.to.city));
   return arr <= dep ? 'La llegada tiene que ser después de la salida.' : null;
 }
@@ -103,3 +103,19 @@ export function missingFor(chosen) {
   return pairs().filter(p => statusOf(p) === 'none' && journeys().some(j => chosen.has(j.k) && ((j.legId === p.from.id && j.date === p.from.end) || (j.legId === p.to.id && j.date === p.to.start))));
 }
 export const lineOf = x => `${kindOf(x.t.type)[1]} ${fmt(x.depM)} → ${fmt(x.arrM)}`;
+
+// ---- v58.63 · Traslado a pantalla completa (pedido de Franco del 29/12/2026): lo que la pantalla dice del traslado ----
+// Cuánto dura el viaje, en minutos. Cada hora es la de su ciudad (París 10:00 → Londres 11:30 son 2 h 30, no 1 h 30), así que se restan instantes.
+// null si falta una hora o si la llegada no es después de la salida: ahí la pantalla muestra el error de errorOf, nunca una duración inventada.
+export function durOf(p, t) {
+  if (!p || !hasData(t) || errorOf(p, t)) return null;
+  const dep = instantOf(p.from.end, hm(t.depT), tzOf(p.from.city)), arr = instantOf(arrDateOf(p, t), hm(t.arrT), tzOf(p.to.city));
+  return Math.round((arr - dep) / 60000);
+}
+// ¿Las dos ciudades tienen horas distintas el día de la salida? Entonces la pantalla aclara que cada hora es la de su ciudad (si no, «10:00 → 11:30 = 2 h 30» parece un error).
+export const tzDiffer = p => instantOf(p.from.end, 720, tzOf(p.from.city)) !== instantOf(p.from.end, 720, tzOf(p.to.city));
+// Qué pasa si se omite (v58.13): con las dos ciudades el mismo día, ese día no se arma; con cada una en sus días, se arman completos.
+export const skipNote = p => (sharedDay(p) ? `Si lo omitís, el ${fmtRangeLong({ start: p.from.end, end: p.from.end })} queda sin armar.` : 'Si lo omitís, no se reserva tiempo para viajar.');
+// El lugar del traslado dentro del viaje, por fechas: «Traslado 1 de 2». Cuenta todos los del viaje (no solo los que faltan cargar); con uno solo no se numera.
+export const orderOf = p => { const all = pairs(); return { n: all.findIndex(x => x.key === p.key) + 1, of: all.length }; };
+export const orderTxt = p => { const o = orderOf(p); return o.of > 1 && o.n > 0 ? `Traslado ${o.n} de ${o.of}` : ''; };
