@@ -12,6 +12,7 @@
 //   (desde la v58.34, también cuando lo agregado hace llegar tarde a una entrada o a un horario fijado; si ni sacándolo todo se llega, solo se avisa)
 //   4. si nada de eso se puede, la deja y la avisa (repairDays.left): una reserva, un horario fijado, un imprescindible o algo que ya tenías
 //      NUNCA se mueve ni se saca solo.
+//   (desde la v58.65, también cuando el día termina después de su límite —el del traslado o la «Hora máxima» elegida—: ver dentroDelLimite, más abajo)
 // Todo lo que se hace queda en el resultado (moved, swapped, removed) y en frases para avisar (notes).
 // =====================================================================
 import { S } from './state.js';
@@ -201,7 +202,8 @@ export function repairDays(o = {}) {
   const roomFor = (e, k) => roomOn(e, k, { must, capOf: o.capOf, slack, budget });
 
   // 1) pasar a otro día de la misma ciudad
-  function relocate(e, d, para) {
+  // (motivo, v58.65: 'traslado' o 'limite' cuando se pasa para que el día termine antes de su traslado o a la hora elegida; lo usan los avisos)
+  function relocate(e, d, para, motivo) {
     const it = BY_ID[e.id], ks = days.filter(k => k !== d && J[k].city === J[d].city && !dayHas(k, c => c.cat === 'excursion') && !S.assign.some(a => a.day === k && a.id === e.id)
       && (e.outside || !closedOnDay(it, k)) && roomFor(e, k));
     ks.sort((a, b) => addKm(e.id, a) - addKm(e.id, b) || a - b);
@@ -210,13 +212,13 @@ export function repairDays(o = {}) {
       const undo = moveEntry(e, k, o.afterOf);
       if (!spend()) { undo(); return false; }
       const r = look(k);
-      if (accepts(e, b.h, r.ev, r.h)) { changed(); log.moved.push({ id: e.id, name: it.name, from: d, to: k, para }); return true; }
+      if (accepts(e, b.h, r.ev, r.h)) { changed(); log.moved.push({ id: e.id, name: it.name, from: d, to: k, para, ...(motivo ? { motivo } : {}) }); return true; }
       undo();
     }
     return false;
   }
   // 2) cambiarla por otro lugar parecido (mismo tipo) que sí entra. better(antes, después): qué tiene que mejorar
-  function swap(e, d, para, better = (b, r) => r.h.n < b.h.n) {
+  function swap(e, d, para, better = (b, r) => r.h.n < b.h.n, motivo) {
     if (must.has(e.id) || !o.spare) return false;
     const it = BY_ID[e.id], list = o.spare[it.cat];
     if (!list || !list.length) return false;
@@ -227,17 +229,17 @@ export function repairDays(o = {}) {
       e.id = s.id; if (s.outside) e.outside = true; else delete e.outside;
       const r = look(d);
       if (!fails(s.id, r.ev) && better(b, r) && r.h.n <= b.h.n && r.h.tarde <= b.h.tarde && r.h.over <= b.h.over && r.h.late <= b.h.late) {
-        changed(); log.swapped.push({ out: old.id, outName: it.name, in: s.id, inName: BY_ID[s.id].name, day: d, para }); return true;
+        changed(); log.swapped.push({ out: old.id, outName: it.name, in: s.id, inName: BY_ID[s.id].name, day: d, para, ...(motivo ? { motivo } : {}) }); return true;
       }
       e.id = old.id; if (old.had) e.outside = old.outside; else delete e.outside;
     }
     return false;
   }
   // 3) sacarla (solo lo opcional)
-  function drop(e, d, para) {
+  function drop(e, d, para, motivo) {
     if (must.has(e.id)) return false;
     S.assign.splice(S.assign.indexOf(e), 1);
-    changed(); log.removed.push({ id: e.id, name: BY_ID[e.id].name, day: d, para });
+    changed(); log.removed.push({ id: e.id, name: BY_ID[e.id].name, day: d, para, ...(motivo ? { motivo } : {}) });
     return true;
   }
 
@@ -303,9 +305,89 @@ export function repairDays(o = {}) {
     log.moved.length = before.moved; log.swapped.length = before.swapped; log.removed.length = before.removed;
     changed();
   }
+  // 5) terminar dentro del límite del día (v58.65; OK de Franco para el motor del 30/12/2026, primero para el traslado y después también
+  // para la «Hora máxima»). Un día puede tener dos límites: el del traslado (el día de salida de una ciudad: la hora del traslado menos el
+  // margen de su medio, lib/transfers.js) y el «Hasta las…» que eligió la persona en el asistente («Hora máxima»). La búsqueda del asistente
+  // (lib/autoplan.js) recibe el más temprano de los dos, mira que cada lugar quepa por separado antes de esa hora y que los minutos del día
+  // alcancen más o menos, pero no recorre el día entero: medido en la v58.64, el día de salida terminaba después del límite del traslado en
+  // 7 de 117 armados (hasta 18 minutos) y después de la «Hora máxima» en 1 de 60 días (11 minutos); en los 8, por la vuelta al alojamiento.
+  // Acá se mira con la simulación de siempre (la que dibuja el día y da los avisos «terminás a las…, después de las…» y «Elegiste terminar a
+  // las…») y, mientras el día se pase, se toca lo que agregó el asistente: primero lo que con un solo cambio alcanza, y de eso lo opcional y
+  // lo menos importante. Igual que en lo demás: pasar a otro día, cambiar por otro parecido (solo si con ese el día entra) y recién al final
+  // sacar lo opcional.
+  // Lo de siempre no se toca: una entrada, una hora fijada, una excursión, lo que ya tenías. Un imprescindible se puede pasar de día (sigue en
+  // el viaje), pero nunca se saca ni se cambia; entre los que solos alcanzan, va último.
+  // El día nunca queda sin visitas: si le queda una sola, esa no se saca ni se pasa (solo se la puede cambiar por otra parecida más corta).
+  // Todo o nada, como con las reservas: si al final el día se sigue pasando (lo causa una entrada, un imprescindible, algo que ya tenías o la
+  // única visita del día), se deshace lo que se probó y el día queda como estaba, con su aviso en pantalla. Un día que entra no se toca.
+  // (Como se empieza por lo menos importante, con un exceso muy grande —medido: 150 min o más— puede quedar una sola visita larga que no se
+  // puede sacar, aunque otra combinación hubiera entrado: también ahí se deshace todo y el día queda con su aviso, como antes de la v58.65.)
+  // Y no se toca de más: cuando hicieron falta varios cambios (ninguno alcanzaba solo y se empezó por lo menos importante), al final vuelve a
+  // su lugar lo que, con los demás cambios hechos, ya no hacía falta (mientras alcancen los cálculos: si se corta el tope, queda como está).
+  const pasaDe = sim => Math.max(sim.overTransfer || 0, sim.overLimit || 0);   // minutos después del límite (el más temprano de los dos manda)
+  const pasaEl = d => { const ev = evalUpTo(d); return ev.order.length ? pasaDe(ev.sim) : 0; };
+  function dentroDelLimite(d) {
+    const ev0 = evalUpTo(d);
+    if (!ev0.order.length || !pasaDe(ev0.sim)) return;
+    // para el aviso: por qué se tocó el día. Con los dos límites, el que más se pasa es el más temprano: ese es el que manda
+    const motivo = (ev0.sim.overLimit || 0) > (ev0.sim.overTransfer || 0) ? 'limite' : 'traslado';
+    const before = { entries: S.assign.map(e => [e, { ...e }]), moved: log.moved.length, swapped: log.swapped.length, removed: log.removed.length };
+    // nada de lo que se haga puede dejar otra visita fuera de horario, atrasar una reserva, alargar el día pasadas las 22 h ni correr el
+    // límite de la jornada que le sigue ese mismo día (resto)
+    const measure = () => { const r = look(d), s = r.ev.sim, on = r.ev.order.length; return { min: on ? pasaDe(s) : 0, n: r.h.n, tarde: r.h.tarde, late: r.h.late, resto: r.h.over - (on ? (s.overTransfer || 0) + (s.overLimit || 0) : 0) }; };
+    const m0 = measure(), safe = m => m.n <= m0.n && m.tarde <= m0.tarde && m.late <= m0.late && m.resto <= m0.resto + 1e-6, tried = new Set();
+    const setTo = (e, copy) => { for (const k of Object.keys(e)) if (!(k in copy)) delete e[k]; Object.assign(e, copy); };
+    const solo = () => entriesOf(d).length <= 1;   // la única visita del día: ni se pasa ni se saca
+    const hecho = [];   // lo que se pasó o se sacó en este día (para devolver, al final, lo que no hizo falta)
+    const pasa = c => relocate(c.e, d, null, motivo) && !!hecho.push({ e: c.e, list: log.moved, item: log.moved[log.moved.length - 1] });
+    const sacadas = new Set();   // lo que este paso sacó de este día: no vuelve cambiándolo por otra visita (quedaría repetido si después se lo devuelve)
+    const saca = c => { const i = S.assign.indexOf(c.e), id = c.e.id; if (!drop(c.e, d, null, motivo)) return false; sacadas.add(id); hecho.push({ e: c.e, i, list: log.removed, item: log.removed[log.removed.length - 1] }); return true; };
+    for (let step = 0; step < 8 && pasaEl(d); step++) {
+      const now = pasaEl(d), list = [];
+      for (const e of entriesOf(d).filter(x => repairable(x, d))) {
+        if (tried.has(e)) continue;
+        if (!spend()) break;
+        const i = S.assign.indexOf(e); S.assign.splice(i, 1);
+        let m; try { m = measure(); } finally { S.assign.splice(i, 0, e); }
+        if (m.min < now && safe(m)) list.push({ e, min: m.min });
+      }
+      list.sort((a, b) => (must.has(a.e.id) - must.has(b.e.id)) || ((a.min > 0) - (b.min > 0)) || (rank(b.e.id) - rank(a.e.id)) || (a.min - b.min));
+      if (!list.length) break;
+      const entra = c => () => !pasaEl(d) && !sacadas.has(c.e.id);   // (mientras se prueba el cambio, c.e.id ya es el lugar nuevo)
+      // primero las que solas alcanzan; recién si ninguna se puede tocar, las que solo recortan minutos
+      // si se acabaron los cálculos no se saca nada: no se llegó a probar otro día
+      const act = l => (!solo() && l.some(pasa)) || l.some(c => swap(c.e, d, null, entra(c), motivo)) || (!log.stopped && !solo() && l.some(saca));
+      const ok = act(list.filter(c => !c.min)) || act(list.filter(c => c.min));
+      if (!ok) { list.forEach(c => tried.add(c.e)); if (log.stopped) break; }
+    }
+    changed();
+    const m = measure();
+    if (!m.min && safe(m)) {
+      // el día entra. Con un solo cambio no hay nada que devolver (sin él se pasaba); con varios, vuelve lo que ya no hace falta, lo más importante primero
+      if (hecho.length > 1) {
+        const copyOf = new Map(before.entries);
+        for (const h of [...hecho].sort((x, y) => rank(copyOf.get(x.e).id) - rank(copyOf.get(y.e).id))) {
+          if (!spend()) break;
+          const now = { ...h.e }, gone = !S.assign.includes(h.e);
+          setTo(h.e, copyOf.get(h.e)); if (gone) S.assign.splice(Math.min(h.i, S.assign.length), 0, h.e);
+          changed();
+          const r = measure();
+          if (!r.min && safe(r)) { h.list.splice(h.list.indexOf(h.item), 1); continue; }   // con esa visita de vuelta el día entra igual: se queda
+          if (gone) S.assign.splice(S.assign.indexOf(h.e), 1);
+          setTo(h.e, now); changed();
+        }
+      }
+      return;
+    }
+    S.assign = before.entries.map(([e, copy]) => { setTo(e, copy); return e; });
+    log.moved.length = before.moved; log.swapped.length = before.swapped; log.removed.length = before.removed;
+    changed();
+  }
   for (const d of days) { fixDay(d); if (log.stopped) break; }
   // primero todo lo anterior y recién después las horas: así, si se acaba el tope de cálculos, no queda sin hacer nada de lo que ya se arreglaba
   for (const d of days) { if (log.stopped) break; for (const p of tardesOf(evalUpTo(d))) onTime(d, p.rootId); }
+  // y al final, con los horarios y las reservas ya resueltos, que cada día termine dentro de su límite (v58.65)
+  for (const d of days) { if (log.stopped) break; dentroDelLimite(d); }
 
   // lo que sigue sin entrar en su horario (se calcula de nuevo, sin tope: es lo que se avisa)
   for (const d of days) {
@@ -316,15 +398,20 @@ export function repairDays(o = {}) {
   const q = n => `«${n}»`;
   const lst = (arr, f) => arr.length <= 3 ? arr.map(f).join(', ').replace(/, ([^,]*)$/, ' y $1') : arr.slice(0, 3).map(f).join(', ') + ` y ${arr.length - 3} más`;
   // lo que se tocó para llegar a una hora fija se cuenta aparte, con su motivo
-  const moved = log.moved.filter(m => !m.para), removed = log.removed.filter(r => !r.para);
+  const moved = log.moved.filter(m => !m.para && !m.motivo), removed = log.removed.filter(r => !r.para && !r.motivo);
   if (moved.length === 1 || moved.length === 2) for (const m of moved) log.notes.push(`Pasé ${q(m.name)} del ${dl(m.from)} al ${dl(m.to)}: no entraba en su horario.`);
   else if (moved.length) log.notes.push(`Pasé ${moved.length} visitas a otro día porque no entraban en su horario: ${lst(moved, m => `${q(m.name)} (${dl(m.from)} → ${dl(m.to)})`)}.`);
   for (const m of log.moved.filter(x => x.para)) log.notes.push(`Pasé ${q(m.name)} del ${dl(m.from)} al ${dl(m.to)} para llegar a tiempo a ${q(m.para)}.`);
-  for (const w of log.swapped) log.notes.push(w.para ? `Cambié ${q(w.outName)} por ${q(w.inName)} el ${dl(w.day)} para llegar a tiempo a ${q(w.para)}.`
+  for (const w of log.swapped.filter(x => !x.motivo)) log.notes.push(w.para ? `Cambié ${q(w.outName)} por ${q(w.inName)} el ${dl(w.day)} para llegar a tiempo a ${q(w.para)}.`
     : `Cambié ${q(w.outName)} por ${q(w.inName)} el ${dl(w.day)}: la primera no entraba en su horario.`);
   if (removed.length === 1) log.notes.push(`Saqué ${q(removed[0].name)} del ${dl(removed[0].day)}: no entraba en su horario y no había otro día ni otro lugar parecido.`);
   else if (removed.length) log.notes.push(`Saqué ${removed.length} visitas que no entraban en su horario y no tenían otro día ni otro lugar parecido: ${lst(removed, r => `${q(r.name)} (${dl(r.day)})`)}.`);
   for (const r of log.removed.filter(x => x.para)) log.notes.push(`Saqué ${q(r.name)} del ${dl(r.day)} para llegar a tiempo a ${q(r.para)}: no había otro día ni otro lugar parecido.`);
+  // v58.65: lo que se tocó para que el día termine dentro de su límite, con su motivo (el traslado o la hora que eligió la persona)
+  const PARA = { traslado: 'termine antes de tu traslado', limite: 'termine a la hora que elegiste' };
+  for (const m of log.moved.filter(x => PARA[x.motivo])) log.notes.push(`Pasé ${q(m.name)} del ${dl(m.from)} al ${dl(m.to)} para que el ${dl(m.from)} ${PARA[m.motivo]}.`);
+  for (const w of log.swapped.filter(x => PARA[x.motivo])) log.notes.push(`Cambié ${q(w.outName)} por ${q(w.inName)} el ${dl(w.day)} para que ${PARA[w.motivo]}.`);
+  for (const x of log.removed.filter(y => PARA[y.motivo])) log.notes.push(`Saqué ${q(x.name)} del ${dl(x.day)} para que ${PARA[x.motivo]}: no había otro día ni otro lugar parecido.`);
   const fuera = log.left.filter(x => x.kind !== 'tarde');
   if (fuera.length) log.notes.push(`${fuera.length === 1 ? 'Una visita no entra' : fuera.length + ' visitas no entran'} del todo en su horario: ${lst(fuera, x => `${q(x.name)} (${dl(x.day)})`)}. Tocá el día para ver cómo arreglarlo.`);
   for (const x of log.left.filter(y => y.kind === 'tarde')) log.notes.push(`${dl(x.day)}: ${x.text}`);

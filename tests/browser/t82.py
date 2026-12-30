@@ -123,17 +123,9 @@ with sync_playwright() as p:
             pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(300); pg.evaluate("App.openDay(2)"); pg.wait_for_timeout(600)
             tf = flags(pg); pasado = [t for t in flags(pg, '.flag.warn') if re.search(r'antes de tu traslado|dentro de tu traslado', t)]
             chk(any('Traslado a Venecia' in t and f'Terminá el recorrido a las {hhmm(900 - antes)}, {dur(antes)} antes.' in t for t in tf), f'D: {tipo}: el día de salida dice «Terminá el recorrido a las {hhmm(900 - antes)}, {dur(antes)} antes.»', tf)
-            if tipo != 'barco':
-                chk(not pasado, f'D: {tipo}: lo que se armó el día de salida no pasa de las {hhmm(900 - antes)}', pasado)
-            else:
-                # Caso conocido del armado, ANTERIOR a esta versión (medido el 30/12/2026; informado a Franco): el armado mira que cada lugar quepa
-                # por separado y que los minutos del día alcancen más o menos; no comprueba el recorrido completo contra el límite. En el caso visto
-                # (límite a las 13:00 en esta Roma) lo que se pasó fue la vuelta al hotel: la última visita termina 12:55 y la caminata lleva el día
-                # a las 13:11; la app lo avisa. En la v58.63 daba exactamente este día con un vuelo a las 16:00 (mismo límite).
-                # Corregirlo es motor y no entra en el OK de Franco para esta versión: acá se acota para que no crezca sin que nadie lo vea.
-                fin = [mins(m.group(1)) for m in (re.search(r'terminás a las (\d\d:\d\d)', t) for t in pasado) if m]
-                # cada aviso tiene que traer su hora (si no, la cota de abajo se cumpliría sola con una lista vacía)
-                chk(len(pasado) <= 1 and len(fin) == len(pasado) and all(0 < f - (900 - antes) <= 20 for f in fin), f'D: {tipo}: (caso conocido) si el día queda pasado de las {hhmm(900 - antes)}, es por 20 min como mucho (en el caso visto, la vuelta al hotel), y la app lo avisa', pasado)
+            # v58.65: hasta la v58.64 el barco era un «caso conocido» (el día terminaba 13:11 con el límite a las 13:00, por la vuelta al hotel, y
+            # se acotaba a 20 min). El repaso final ya lo corrige (lib/dayfit.js, tests/browser/t83.py): ahora se exige lo mismo con todos los medios.
+            chk(not pasado, f'D: {tipo}: lo que se armó el día de salida no pasa de las {hhmm(900 - antes)}', pasado)
             llegadas = [x for x in pg.eval_on_selector_all('.stop .when', 'els => els.map(e => (e.innerText.match(/Llegada (\\d\\d:\\d\\d)/) || [])[1] || null)') if x]
             chk(len(llegadas) == c.get(2, 0) and all(mins(x) < 900 - antes for x in llegadas), f'D: {tipo}: todas las visitas del día de salida empiezan antes de las {hhmm(900 - antes)}', llegadas)
             salidas = [x for x in pg.eval_on_selector_all('.stop .when', 'els => els.map(e => (e.innerText.match(/Salida (\\d\\d:\\d\\d)/) || [])[1] || null)') if x]
