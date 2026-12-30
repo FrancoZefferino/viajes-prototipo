@@ -93,6 +93,16 @@ t(!mismoAlojamiento(H1, null) && !mismoAlojamiento(null, H1), 'uno cargado y el 
   t(ver(tandasDeArmado(tres, con(esp, { 0: ['m-prado'], 9: ['m-prado'] }))) === 'madrid:A+C:0,1,4,5 | toledo:B+D:2,3,6,7 | madrid:E:8,9',
     'con tres estadías, la que repite algo de las ya juntadas va aparte; las otras dos siguen juntas', ver(tandasDeArmado(tres, con(esp, { 0: ['m-prado'], 9: ['m-prado'] }))));
 }
+// --- tramos que se arman aparte (planAll lo pide para una ciudad con excursiones elegidas)
+{
+  const legs = [{ ...leg('L1', 'madrid'), aparte: true }, leg('L2', 'barcelona'), { ...leg('L3', 'madrid'), aparte: true }];
+  t(ver(tandasDeArmado(legs, dias(MBM))) === 'madrid:L1:0,1,2,3 | barcelona:L2:4,5,6,7 | madrid:L3:8,9',
+    'los tramos marcados «aparte» no se juntan aunque sean de la misma ciudad y el mismo alojamiento', ver(tandasDeArmado(legs, dias(MBM))));
+  const mezcla = [leg('A', 'roma'), { ...leg('B', 'madrid'), aparte: true }, leg('C', 'roma'), { ...leg('D', 'madrid'), aparte: true }];
+  const esp = [['A', ['2027-01-19', '2027-01-20']], ['B', ['2027-01-20', '2027-01-21']], ['C', ['2027-01-21', '2027-01-22']], ['D', ['2027-01-22', '2027-01-23']]];
+  t(ver(tandasDeArmado(mezcla, dias(esp))) === 'roma:A+C:0,1,4,5 | madrid:B:2,3 | madrid:D:6,7', 'lo de «aparte» vale tramo por tramo: las demás ciudades se siguen juntando', ver(tandasDeArmado(mezcla, dias(esp))));
+  t(!('aparte' in tandasDeArmado(legs, dias(MBM))[0]), 'la tanda no arrastra la marca');
+}
 // --- tomadoPorOtras: lo que una tanda no puede volver a proponer
 {
   const vuelta = { city: 'madrid', hotel: H2, legIds: ['L3'], ks: [8, 9], dates: ['2027-01-25', '2027-01-26'] };

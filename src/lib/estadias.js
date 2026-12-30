@@ -12,13 +12,16 @@ const MISMO_KM = 0.05;
 export const mismoAlojamiento = (a, b) => (!a && !b) || (!!a && !!b && distKm(a, b) <= MISMO_KM);
 
 // Las tandas del armado: cada una es una llamada al armado, con todos sus días.
-//   legs: los tramos del viaje, en orden ({ id, city, hotel }).
+//   legs: los tramos del viaje, en orden ({ id, city, hotel, aparte? }).
 //   dias: los días que se arman ({ k: día del viaje, legId, date: 'AAAA-MM-DD', tiene?: [lugares que ese día ya tiene y se mantienen] }).
 // Se juntan los tramos de la misma ciudad y el mismo alojamiento. No se juntan si una fecha quedaría repetida dentro de la tanda (el armado
 // ubica cada entrada por su fecha) ni con alojamientos distintos (el armado sale de uno solo): esas estadías van aparte, en el orden del
 // viaje, y planAll les saca lo que ya puso la anterior (tomadoPorOtras).
 // Tampoco se juntan dos estadías que ya tienen el mismo lugar (`tiene`: al completar días de un viaje armado antes de esta versión, que ya
 // trae repetidos): juntas, el armado contaría ese lugar en un solo día y vería el otro más vacío de lo que está.
+// Un tramo marcado `aparte` no se junta con ninguno: planAll marca así los de una ciudad con excursiones elegidas. El armado reparte las
+// excursiones contando días seguidos; con la ida y la vuelta juntas, una excursión podía caer en el día de salida (con el tren a la tarde
+// ese día cuenta como entero). Aparte, cada estadía recibe lo mismo que antes de esta versión, menos lo que ya puso la anterior.
 // Devuelve [{ city, hotel, legIds, ks, dates }]: `ks` en orden de viaje y `dates` con la fecha de cada uno; las tandas, en el orden en que
 // cada una aparece por primera vez en el viaje.
 export function tandasDeArmado(legs, dias) {
@@ -28,11 +31,11 @@ export function tandasDeArmado(legs, dias) {
     if (!mios.length) continue;
     const hotel = l.hotel || null;
     const yaTienen = x => { const suyos = new Set(x.dias.flatMap(y => y.tiene || [])); return mios.some(d => (d.tiene || []).some(id => suyos.has(id))); };
-    const t = out.find(x => x.city === l.city && mismoAlojamiento(x.hotel, hotel) && !mios.some(d => x.dias.some(y => y.date === d.date)) && !yaTienen(x));
+    const t = l.aparte ? null : out.find(x => !x.aparte && x.city === l.city && mismoAlojamiento(x.hotel, hotel) && !mios.some(d => x.dias.some(y => y.date === d.date)) && !yaTienen(x));
     if (t) { t.legIds.push(l.id); t.dias.push(...mios); }
-    else out.push({ city: l.city, hotel, legIds: [l.id], dias: [...mios] });
+    else out.push({ city: l.city, hotel, legIds: [l.id], dias: [...mios], aparte: !!l.aparte });
   }
-  return out.map(({ dias: ds, ...t }) => {
+  return out.map(({ dias: ds, aparte, ...t }) => {
     const orden = [...ds].sort((a, b) => a.k - b.k);
     return { ...t, ks: orden.map(d => d.k), dates: orden.map(d => d.date) };
   });

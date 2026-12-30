@@ -3544,7 +3544,10 @@ async function buildWizard(chosen) {
     // que ya puso la anterior. Una ciudad que aparece una sola vez tiene una sola tanda, con lo mismo que recibía antes.
     // `tiene`: lo que se mantiene en un día que se completa. Dos estadías que ya tienen el mismo lugar (un viaje armado antes de esta versión)
     // no se juntan: cada una se completa viendo lo suyo, como antes.
-    const tandas = tandasDeArmado(S.trip.legs, J.filter(j => chosen.has(j.k)).map(j => (fillDays.has(j.k) ? { ...j, tiene: kept.filter(a => a.day === j.k).map(a => rootOf(BY_ID[a.id] || { id: a.id }).id) } : j)));
+    // Con una excursión elegida en la ciudad, sus estadías se arman aparte (ver `aparte` en lib/estadias.js): la excursión va en un día
+    // entero de la primera y la segunda no la repite.
+    const conExcursion = new Set(excursions.map(id => BY_ID[id] && BY_ID[id].city).filter(Boolean));
+    const tandas = tandasDeArmado(S.trip.legs.map(l => (conExcursion.has(l.city) ? { ...l, aparte: true } : l)), J.filter(j => chosen.has(j.k)).map(j => (fillDays.has(j.k) ? { ...j, tiene: kept.filter(a => a.day === j.k).map(a => rootOf(BY_ID[a.id] || { id: a.id }).id) } : j)));
     for (const tanda of tandas) {
       applyCity(tanda.city);
       const ks = tanda.ks, c = getCity(tanda.city);
@@ -3567,12 +3570,15 @@ async function buildWizard(chosen) {
       // proponer lo que ya puso otra ni lo que tiene entrada para un día de otra (va en su fecha). Tampoco los demás lugares de una subida
       // que otra tanda ya hace —porque la puso, porque tiene una entrada ahí o porque uno de sus días que se completan ya la tiene—: sería
       // subir otra vez (la regla de subidasEnOtrosDias, entre tandas; lo imprescindible y lo que tiene entrada entran igual).
+      // `propios`: las subidas que esta tanda hace igual (una entrada o algo mantenido en sus días). Esas no cuentan como «de otras»: si las
+      // dos estadías suben, cada una le dejaría el lugar obligatorio a la otra y no quedaría en ninguna.
       let tomado = [], gruposDeOtras = new Set();
       if (tandas.filter(x => x.city === tanda.city).length > 1) {
         const puestos = [...new Set(assign.filter(a => inCity(a.id, tanda.city)).map(a => rootOf(BY_ID[a.id]).id))];
         const entradas = S.tickets.filter(t => inCity(t.placeId, tanda.city)).map(t => ({ id: t.placeId, k: dIdx(t.date, t.placeId) })).filter(e => chosen.has(e.k) && J[e.k] && J[e.k].city === tanda.city);
         const mantenidos = kept.filter(a => fillDays.has(a.day) && !tanda.ks.includes(a.day) && inCity(a.id, tanda.city)).map(a => rootOf(BY_ID[a.id]).id);
-        gruposDeOtras = new Set([...puestos, ...entradas.filter(e => !tanda.ks.includes(e.k)).map(e => e.id), ...mantenidos].map(grupoDe).filter(Boolean));
+        const propios = new Set([...entradas.filter(e => tanda.ks.includes(e.k)).map(e => e.id), ...kept.filter(a => fillDays.has(a.day) && tanda.ks.includes(a.day) && inCity(a.id, tanda.city)).map(a => rootOf(BY_ID[a.id]).id)].map(grupoDe).filter(Boolean));
+        gruposDeOtras = new Set([...puestos, ...entradas.filter(e => !tanda.ks.includes(e.k)).map(e => e.id), ...mantenidos].map(grupoDe).filter(g => g && !propios.has(g)));
         const deSusSubidas = [...gruposDeOtras].flatMap(g => lugaresDe(g)).filter(id => BY_ID[id] && !must.includes(id) && !S.tickets.some(t => t.placeId === id));
         tomado = tomadoPorOtras(tanda, [...puestos, ...deSusSubidas], entradas);
       }
@@ -3610,6 +3616,17 @@ async function buildWizard(chosen) {
       for (const [c, l] of Object.entries(res.spare || {})) spare[c] = [...(spare[c] || []), ...l];
     }
     applyCity(cur);
+    // v58.66 · Una entrada en una fecha que está en dos estadías de la ciudad (cambio de alojamiento sin salir de ella): las dos llamadas la
+    // reciben —cada una arma su parte del día sabiendo que a esa hora está la visita— y las dos la fijan. Queda una sola, en el día del viaje
+    // que la app le da a esa entrada (dIdx); la otra copia se saca, salvo que sea de un día que se completa y ya la tenía.
+    for (const t of S.tickets) {
+      const k = dIdx(t.date, t.placeId);
+      if (!J[k] || !assign.some(a => a.id === t.placeId && a.day === k)) continue;
+      for (let i = assign.length - 1; i >= 0; i--) {
+        const a = assign[i];
+        if (a.id === t.placeId && a.day !== k && J[a.day] && J[a.day].date === t.date && J[a.day].city === J[k].city && !kept.some(x => x.id === a.id && x.day === a.day)) assign.splice(i, 1);
+      }
+    }
     // el día que se cambia de ciudad: más o menos la mitad de cosas en cada una (lo imprescindible y lo que tiene entrada se queda)
     const byDate = {};
     J.forEach(j => (byDate[j.date] ||= []).push(j.k));
