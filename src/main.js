@@ -3536,13 +3536,15 @@ async function buildWizard(chosen) {
   const totalDays = Math.max(1, chosen.size), budgetMs = thinkMs(totalDays);
   let doneMs = 0;
   const planAll = async slack => {
-    const assign = [], notes = [], freeK = [], spare = {}, fuera = [], args = [], reparto = []; let score = 0, dist = 0;
+    const assign = [], notes = [], freeK = [], spare = {}, fuera = [], args = [], puso = [], reparto = []; let score = 0, dist = 0;
     // v58.66 · Volver a la misma ciudad (Madrid → Barcelona → Madrid): se arma por «tandas» (lib/estadias.js), no por tramo. Los tramos de la
     // misma ciudad con el mismo alojamiento van juntos, en una sola llamada con todos sus días: el armado ve la ida y la vuelta a la vez, cada
     // lugar entra una sola vez y queda en el día que mejor le va. Antes cada tramo se armaba sin saber qué había puesto el otro y la vuelta
     // repetía lo ya visto. Con alojamientos distintos el armado sale de uno solo: cada estadía va aparte, en orden, y `tomado` le saca lo
     // que ya puso la anterior. Una ciudad que aparece una sola vez tiene una sola tanda, con lo mismo que recibía antes.
-    const tandas = tandasDeArmado(S.trip.legs, J.filter(j => chosen.has(j.k)));
+    // `tiene`: lo que se mantiene en un día que se completa. Dos estadías que ya tienen el mismo lugar (un viaje armado antes de esta versión)
+    // no se juntan: cada una se completa viendo lo suyo, como antes.
+    const tandas = tandasDeArmado(S.trip.legs, J.filter(j => chosen.has(j.k)).map(j => (fillDays.has(j.k) ? { ...j, tiene: kept.filter(a => a.day === j.k).map(a => rootOf(BY_ID[a.id] || { id: a.id }).id) } : j)));
     for (const tanda of tandas) {
       applyCity(tanda.city);
       const ks = tanda.ks, c = getCity(tanda.city);
@@ -3561,21 +3563,24 @@ async function buildWizard(chosen) {
       const delPueblo0 = paseoDePueblo(tanda.city), repetido = !!delPueblo0 && assign.some(a => a.id === delPueblo0), fijo = delPueblo0 && !repetido ? delPueblo0 : null;
       const sinPedir = [...new Set([...paseosFueraDelArmado(pd, cityItems(tanda.city)).filter(id => id !== fijo), ...(repetido ? [delPueblo0] : [])])];
       fuera.push(...sinPedir);
-      // v58.66: si esta ciudad se arma en más de una tanda (alojamientos distintos), esta no vuelve a proponer lo que ya puso otra, ni lo
-      // que tiene entrada para un día de la otra (va en su fecha), ni los demás lugares de una subida que la otra ya hizo (sería subir otra
-      // vez: la misma regla que con los días que no se arman; lo imprescindible y lo que tiene entrada entran igual).
-      let tomado = [];
+      // v58.66: si esta ciudad se arma en más de una tanda (alojamientos distintos, o una fecha que se repite en la ciudad), esta no vuelve a
+      // proponer lo que ya puso otra ni lo que tiene entrada para un día de otra (va en su fecha). Tampoco los demás lugares de una subida
+      // que otra tanda ya hace —porque la puso, porque tiene una entrada ahí o porque uno de sus días que se completan ya la tiene—: sería
+      // subir otra vez (la regla de subidasEnOtrosDias, entre tandas; lo imprescindible y lo que tiene entrada entran igual).
+      let tomado = [], gruposDeOtras = new Set();
       if (tandas.filter(x => x.city === tanda.city).length > 1) {
         const puestos = [...new Set(assign.filter(a => inCity(a.id, tanda.city)).map(a => rootOf(BY_ID[a.id]).id))];
-        const deSusSubidas = [...new Set(puestos.map(grupoDe).filter(Boolean))].flatMap(g => lugaresDe(g))
-          .filter(id => BY_ID[id] && !must.includes(id) && !S.tickets.some(t => t.placeId === id));
         const entradas = S.tickets.filter(t => inCity(t.placeId, tanda.city)).map(t => ({ id: t.placeId, k: dIdx(t.date, t.placeId) })).filter(e => chosen.has(e.k) && J[e.k] && J[e.k].city === tanda.city);
+        const mantenidos = kept.filter(a => fillDays.has(a.day) && !tanda.ks.includes(a.day) && inCity(a.id, tanda.city)).map(a => rootOf(BY_ID[a.id]).id);
+        gruposDeOtras = new Set([...puestos, ...entradas.filter(e => !tanda.ks.includes(e.k)).map(e => e.id), ...mantenidos].map(grupoDe).filter(Boolean));
+        const deSusSubidas = [...gruposDeOtras].flatMap(g => lugaresDe(g)).filter(id => BY_ID[id] && !must.includes(id) && !S.tickets.some(t => t.placeId === id));
         tomado = tomadoPorOtras(tanda, [...puestos, ...deSusSubidas], entradas);
       }
       const noVan = tomado.length ? [...sinPedir, ...tomado] : sinPedir;
       // v58.61 · Subidas: donde la subida principal es obligatoria, su lugar principal entra como imprescindible. No si la persona lo excluyó, si
-      // ya está en un día que no se rearma (o tiene entrada para otro día), ni la segunda vez que la ciudad aparece en el viaje.
-      const obligadas = obligatoriasDe(tanda.city).filter(id => BY_ID[id] && !exclude.includes(id) && !assign.some(a => a.id === id));
+      // ya está en un día que no se rearma (o tiene entrada para otro día), ni la segunda vez que la ciudad aparece en el viaje (v58.66: tampoco
+      // si esa subida ya la hace otra tanda de la ciudad, aunque no tenga su lugar principal: se sube una sola vez).
+      const obligadas = obligatoriasDe(tanda.city).filter(id => BY_ID[id] && !exclude.includes(id) && !assign.some(a => a.id === id) && !gruposDeOtras.has(grupoDe(id)));
       obligadas.forEach(id => deSubida.add(id));
       const opts = { start: J[ks[0]].date, dates: ks.map(k => J[k].date), exclude: noVan.length ? [...new Set([...exclude, ...noVan])] : exclude, slots, days: ks.length, perDay: pd, pace, hotel: tanda.hotel || null,
         excursions: excursions.filter(id => inCity(id, tanda.city)), must: [...new Set([...must.filter(id => inCity(id, tanda.city)), ...obligadas])], favs: S.favs.filter(id => inCity(id, tanda.city)),
@@ -3595,6 +3600,7 @@ async function buildWizard(chosen) {
         await tick();
       }
       doneMs += legMs;
+      puso.push(res.assign.map(a => a.id));   // v58.66: lo que devolvió esta llamada, antes del repaso final (para revisar en pruebas, como `args`)
       res.assign.forEach(a => { if (ks[a.day] != null) assign.push({ ...a, day: ks[a.day] }); });
       (res.free || []).forEach(i => { if (ks[i] != null) freeK.push(ks[i]); });
       // v58.59 · Caminatas 6A: en esta ciudad sobraban días y las visitas se repartieron en más días de los necesarios. `ks`: los días que
@@ -3620,7 +3626,7 @@ async function buildWizard(chosen) {
         for (const a of drop) assign.splice(assign.indexOf(a), 1);
       }
     }
-    return { assign, notes, score, km: dist, free: freeK.sort((a, b) => a - b), spare, fuera, args, reparto };
+    return { assign, notes, score, km: dist, free: freeK.sort((a, b) => a - b), spare, fuera, args, puso, reparto };
   };
   const plan = await planAll(!strictOn);
   thinkProgress(1);
@@ -3637,7 +3643,7 @@ async function buildWizard(chosen) {
       for (const [c, n] of Object.entries(cnt)) if (capOf[k] && capOf[k][c] != null && n > capOf[k][c]) ctx.over.push({ k, c, n, max: capOf[k][c] });
     }
   }
-  WZ_LAST = { km: plan.km, score: plan.score, over: ctx.over, strict: strictOn, free: ctx.free, reparto: ctx.reparto, fuera: plan.fuera, args: plan.args,
+  WZ_LAST = { km: plan.km, score: plan.score, over: ctx.over, strict: strictOn, free: ctx.free, reparto: ctx.reparto, fuera: plan.fuera, args: plan.args, puso: plan.puso,
     after: Object.fromEntries([...chosen].map(k => [k, afterOf(k)])), limits: ctx.limits, starts: ctx.starts };   // fuera: paseos no pedidos que no entraron a la búsqueda (v58.21) · args, after, limits y starts: lo que recibió el armado y los horarios que quedan (v58.49)
   applyWizard(plan, ctx);
 }

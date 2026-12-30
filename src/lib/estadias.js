@@ -13,10 +13,12 @@ export const mismoAlojamiento = (a, b) => (!a && !b) || (!!a && !!b && distKm(a,
 
 // Las tandas del armado: cada una es una llamada al armado, con todos sus días.
 //   legs: los tramos del viaje, en orden ({ id, city, hotel }).
-//   dias: los días que se arman ({ k: día del viaje, legId, date: 'AAAA-MM-DD' }).
+//   dias: los días que se arman ({ k: día del viaje, legId, date: 'AAAA-MM-DD', tiene?: [lugares que ese día ya tiene y se mantienen] }).
 // Se juntan los tramos de la misma ciudad y el mismo alojamiento. No se juntan si una fecha quedaría repetida dentro de la tanda (el armado
 // ubica cada entrada por su fecha) ni con alojamientos distintos (el armado sale de uno solo): esas estadías van aparte, en el orden del
 // viaje, y planAll les saca lo que ya puso la anterior (tomadoPorOtras).
+// Tampoco se juntan dos estadías que ya tienen el mismo lugar (`tiene`: al completar días de un viaje armado antes de esta versión, que ya
+// trae repetidos): juntas, el armado contaría ese lugar en un solo día y vería el otro más vacío de lo que está.
 // Devuelve [{ city, hotel, legIds, ks, dates }]: `ks` en orden de viaje y `dates` con la fecha de cada uno; las tandas, en el orden en que
 // cada una aparece por primera vez en el viaje.
 export function tandasDeArmado(legs, dias) {
@@ -25,7 +27,8 @@ export function tandasDeArmado(legs, dias) {
     const mios = dias.filter(d => d.legId === l.id);
     if (!mios.length) continue;
     const hotel = l.hotel || null;
-    const t = out.find(x => x.city === l.city && mismoAlojamiento(x.hotel, hotel) && !mios.some(d => x.dias.some(y => y.date === d.date)));
+    const yaTienen = x => { const suyos = new Set(x.dias.flatMap(y => y.tiene || [])); return mios.some(d => (d.tiene || []).some(id => suyos.has(id))); };
+    const t = out.find(x => x.city === l.city && mismoAlojamiento(x.hotel, hotel) && !mios.some(d => x.dias.some(y => y.date === d.date)) && !yaTienen(x));
     if (t) { t.legIds.push(l.id); t.dias.push(...mios); }
     else out.push({ city: l.city, hotel, legIds: [l.id], dias: [...mios] });
   }

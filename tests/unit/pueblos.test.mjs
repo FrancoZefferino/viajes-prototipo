@@ -416,7 +416,7 @@ const empeora = (a, b) => {
   t(/id="wzpueblo"/.test(main) && /va siempre/.test(main), 'el paso 3 del asistente avisa que en un pueblo el paseo va siempre');
   t(/!WZ\.excl\.has\(w\)/.test(main) && /d\.on && d\.city === c/.test(main), 'el aviso no nombra un pueblo cuyo paseo está excluido o que no tiene ningún día para armar');
   t(/repetido = !!delPueblo0 && assign\.some\(a => a\.id === delPueblo0\)/.test(main) && /fijo = delPueblo0 && !repetido \? delPueblo0 : null/.test(main) && /\.\.\.\(repetido \? \[delPueblo0\] : \[\]\)/.test(main),
-    'un pueblo que aparece dos veces en el viaje recibe el paseo fijo solo la primera vez, y la segunda queda fuera de la búsqueda (desde la v58.66 eso vale cuando las dos estadías se arman aparte, con alojamientos distintos: se prueba en t84, sección E; juntas, en t78, sección J)');
+    'un pueblo que aparece dos veces en el viaje recibe el paseo fijo solo la primera vez, y la segunda queda fuera de la búsqueda (desde la v58.66 eso vale cuando las dos estadías se arman aparte, con alojamientos distintos: se prueba en t84, secciones E y E2; juntas, en t78, sección J)');
 }
 
 // ---------------------------------------------------------------- 6. habitantes: qué dato de Wikidata se toma

@@ -200,7 +200,7 @@ with sync_playwright() as p:
         generar(pg)
         fijos = [x.get('paseoFijo') for x in (pg.evaluate("App._wz && App._wz.args") or []) if x['city'] == 'hallstatt']
         # v58.66 (volver a la misma ciudad): sin alojamiento cargado, las dos estadías del pueblo se arman juntas, en una sola llamada con todos
-        # sus días; antes eran dos llamadas ([W, None]). El caso de dos llamadas (alojamientos distintos) lo comprueba t84, sección E.
+        # sus días; antes eran dos llamadas ([W, None]). El caso de dos llamadas (alojamientos distintos) lo comprueba t84, secciones E y E2.
         chk(fijos == [W], 'J: un pueblo que aparece dos veces en el viaje se arma de una sola vez, con su paseo fijo', fijos)
         ps = [x for x in paseos(pg) if x[0] == W]
         chk(len(ps) == 1, 'J: el paseo del pueblo queda una sola vez en el viaje', ps)
@@ -212,7 +212,7 @@ with sync_playwright() as p:
         pg.check('#w_paseos'); pg.wait_for_timeout(150)
         generar(pg)
         a = [x for x in (pg.evaluate("App._wz && App._wz.args") or []) if x['city'] == 'hallstatt']
-        # v58.66: una sola llamada para las dos estadías (antes, dos, y la segunda traía el paseo excluido: eso lo comprueba ahora t84, sección E)
+        # v58.66: una sola llamada para las dos estadías (antes, dos, y la segunda traía el paseo excluido: eso lo comprueba ahora t84, sección E2, también con los paseos prendidos)
         chk(len(a) == 1 and a[0].get('paseoFijo') == W and W not in a[0]['exclude'], 'J: con «Paseos a pie» prendido, el pueblo se arma de una sola vez y su paseo va fijo (no excluido)', [(x.get('paseoFijo'), W in x['exclude']) for x in a])
         ps = [x for x in paseos(pg) if x[0] == W]
         chk(len(ps) == 1, 'J: con «Paseos a pie» prendido, el paseo del pueblo queda una sola vez en el viaje', ps)

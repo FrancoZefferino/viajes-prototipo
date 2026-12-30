@@ -9,11 +9,16 @@
 # C. Con alojamientos distintos: dos llamadas, cada una con el suyo; la segunda trae excluido lo que puso la primera; nada repetido.
 # D. Otra ciudad (Roma → Florencia → Roma): nada repetido.
 # E. Un pueblo con alojamientos distintos (Hallstatt ida y vuelta): el paseo del pueblo va fijo solo la primera vez y queda una sola vez.
-#    (Con el mismo alojamiento, o sin ninguno, lo comprueba t78, sección J.)
+#    (Con el mismo alojamiento, o sin ninguno, lo comprueba t78, sección J.) Lo de arriba del funicular no se reparte entre las dos estadías.
+# E2. Lo mismo con «Paseos a pie» prendido: el paseo del pueblo queda excluido de la segunda llamada (apagados, ya lo estaba por no pedirse).
+# E3. El pueblo con una entrada para lo de arriba en la vuelta: la primera estadía no sube y todo lo de arriba queda el día de la entrada.
 # F. Una entrada para el día de la vuelta: el lugar queda ese día y solo ese día (juntas y con alojamientos distintos).
 # G. Un imprescindible queda una sola vez en el viaje.
 # H. (control) Si solo se arma la vuelta, lo de los primeros días no se repite: ya era así.
-# I. (control) Un viaje sin vuelta se arma como siempre: una llamada por ciudad, cada una con sus fechas.
+# I. (control) Un viaje sin vuelta se arma como siempre: una llamada por ciudad, cada una con sus fechas, sin nada excluido de más.
+# J. (control) Cambio de alojamiento sin salir de la ciudad, con una entrada ese día: dos llamadas, el lugar una sola vez, nada repetido.
+# K. Una excursión de día completo queda una sola vez (antes, una en la ida y otra en la vuelta), en un día sin traslado.
+# Lo que devolvió cada llamada antes del repaso final se lee de App._wz.puso (el repaso de horarios puede cambiar después una visita por otra).
 # El planificador trabaja contra el reloj: no se compara el itinerario exacto, solo que nada se repita y que cada cosa esté donde tiene que estar.
 # Para correr una sola sección mientras se trabaja: T84_SOLO=A python3 tests/browser/t84.py
 # En todas: sin errores de página.
@@ -75,7 +80,9 @@ def armar(pg, legs, tr, todos=True, ms=5000, antes=None, **extra):
     wz_seguir(pg)
     if antes: antes(pg)
     wz_generar(pg); pg.wait_for_timeout(600); cerrar_ventanas(pg); pg.wait_for_timeout(900)
-    return estado(pg), (pg.evaluate("App._wz && App._wz.args") or [])
+    args, puso = (pg.evaluate("App._wz && App._wz.args") or []), (pg.evaluate("App._wz && App._wz.puso") or [])
+    for i, a in enumerate(args): a['_puso'] = [raiz(x) for x in puso[i]] if i < len(puso) else None   # lo que devolvió esa llamada, antes del repaso final
+    return estado(pg), args
 def de_ciudad(s, legs, city):
     """Las visitas de una ciudad, por día del viaje: {k: [ids]} (por la raíz: un paseo partido en tramos cuenta una vez)."""
     ks = {j['k'] for j in jornadas(legs) if j['city'] == city}; out = {}
@@ -132,9 +139,12 @@ with sync_playwright() as p:
         m = de(args, 'madrid'); vuelta = [j['k'] for j in J if j['leg'] == 'L3']
         chk(len(m) == 2 and [len(x['dates']) for x in m] == [4, 2], 'C: con alojamientos distintos, cada estadía tiene su llamada (4 días y 2 días)', [x['dates'] for x in m])
         chk(len(m) == 2 and m[0]['hotel']['label'] == 'Hotel Sol' and m[1]['hotel']['label'] == 'Hotel Chamberí', 'C: cada una sale de su alojamiento', [x.get('hotel') for x in m])
-        por = de_ciudad(s, legs, 'madrid'); ida = {i for k, v in por.items() if k not in vuelta for i in v}
+        # se mira lo que devolvió la primera llamada (no el itinerario final: el repaso de horarios puede cambiar después una visita por otra)
+        por = de_ciudad(s, legs, 'madrid'); ida = (m[0].get('_puso') or []) if m else []
         falta = [i for i in ida if len(m) == 2 and i not in m[1]['exclude']]
-        chk(len(m) == 2 and ida and not falta, 'C: la segunda llamada trae excluido todo lo que quedó en los primeros días', falta)
+        chk(len(m) == 2 and len(ida) >= 6 and not falta, 'C: la segunda llamada trae excluido todo lo que puso la primera', falta or len(ida))
+        puso2 = m[1].get('_puso') if len(m) == 2 else None
+        chk(puso2 is not None and len(puso2) >= 2 and not (set(puso2) & set(ida)), 'C: la segunda llamada devuelve lugares nuevos, ninguno de los que puso la primera', sorted(set(puso2 or []) & set(ida)) or puso2)
         rep = repetidos(por)
         chk(not rep, 'C: ningún lugar de Madrid queda en más de un día', rep)
         chk(all(por.get(k) for k in vuelta), 'C: los días de la vuelta quedan con visitas', {k: por.get(k) for k in vuelta})
@@ -173,10 +183,53 @@ with sync_playwright() as p:
         arriba = {a['id']: a['day'] for a in s['assign'] if a['id'] in ARRIBA_H}
         en1, en3 = [i for i, d in arriba.items() if d in k1], [i for i, d in arriba.items() if d in k3]
         chk(len(en1) >= 1, 'E: la primera estadía sube en el funicular (el mirador es obligatorio en Hallstatt)', arriba)
-        chk(not en3, 'E: la segunda estadía no vuelve a subir: nada de arriba queda en sus días', arriba)
+        puso2 = h[1].get('_puso') if len(h) == 2 else None; sube2 = [i for i in (puso2 or []) if i in ARRIBA_H]
+        chk(puso2 is not None and not sube2, 'E: la segunda llamada no vuelve a subir: no devuelve nada de arriba', sube2 if puso2 is not None else 'no se sabe qué devolvió la llamada')
+        chk(len(en1) + len(en3) >= 1 and not (en1 and en3), 'E: en el itinerario, lo de arriba queda en una sola de las dos estadías', arriba)
         faltan = [i for i in ARRIBA_H if len(h) == 2 and i not in h[1]['exclude']]
         chk(len(h) == 2 and not faltan, 'E: la segunda llamada trae excluidos los cinco lugares de arriba, también los que la primera no puso', faltan)
         chk(not errs, 'E: sin errores de página', errs[:3])
+        pg.context.close()
+
+    @sec('E2. El mismo pueblo con «Paseos a pie» prendido')
+    def _():
+        # con los paseos apagados, el paseo del pueblo ya queda fuera de la segunda llamada por no haberse pedido paseos; prendidos, solo lo
+        # saca la regla de la vuelta (hasta la v58.65 esto lo miraba t78, sección J, cuando el pueblo sin alojamiento eran dos llamadas)
+        pg, errs = mk(b, 390); todos.append(errs)
+        legs = [leg('L1', 'hallstatt', '2027-03-09', '2027-03-11', HH1), leg('L2', 'viena', '2027-03-11', '2027-03-13'), leg('L3', 'hallstatt', '2027-03-13', '2027-03-15', HH2)]
+        tr = {'L1>L2': {'type': 'tren', 'depT': '09:00', 'arrT': '13:00', 'arrDate': '2027-03-11'}, 'L2>L3': {'type': 'tren', 'depT': '09:00', 'arrT': '13:00', 'arrDate': '2027-03-13'}}
+        def prender(pg): pg.check('#w_paseos'); pg.wait_for_timeout(150)
+        s, args = armar(pg, legs, tr, antes=prender)
+        h = de(args, 'hallstatt')
+        chk([x.get('paseoFijo') for x in h] == [W_HALL, None], 'E2: con «Paseos a pie» prendido el paseo del pueblo va fijo solo en la primera llamada', [x.get('paseoFijo') for x in h])
+        chk(len(h) == 2 and h[0]['perDay'].get('paseo', 0) > 0 and W_HALL not in h[0]['exclude'] and W_HALL in h[1]['exclude'], 'E2: con paseos pedidos, la segunda llamada trae el paseo del pueblo excluido', [(x['perDay'].get('paseo'), W_HALL in x['exclude']) for x in h])
+        ps = [a['day'] for a in s['assign'] if raiz(a['id']) == W_HALL]
+        chk(len(ps) == 1, 'E2: el paseo del pueblo queda una sola vez en el viaje', ps)
+        rep = repetidos(de_ciudad(s, legs, 'hallstatt'))
+        chk(not rep, 'E2: ningún lugar de Hallstatt queda en más de un día', rep)
+        chk(not errs, 'E2: sin errores de página', errs[:3])
+        pg.context.close()
+
+    @sec('E3. El pueblo con una entrada para lo de arriba en la vuelta')
+    def _():
+        # la entrada a la mina de sal (arriba del funicular) es para un día de la segunda estadía: la primera no sube (ni siquiera por el
+        # mirador obligatorio) y todo lo de arriba queda el día de la entrada
+        pg, errs = mk(b, 390); todos.append(errs)
+        legs = [leg('L1', 'hallstatt', '2027-03-09', '2027-03-11', HH1), leg('L2', 'viena', '2027-03-11', '2027-03-13'), leg('L3', 'hallstatt', '2027-03-13', '2027-03-15', HH2)]
+        tr = {'L1>L2': {'type': 'tren', 'depT': '09:00', 'arrT': '13:00', 'arrDate': '2027-03-11'}, 'L2>L3': {'type': 'tren', 'depT': '09:00', 'arrT': '13:00', 'arrDate': '2027-03-13'}}
+        MINA, MIRADOR = 'wd-osmn4766732678', 'wd-osmn7570123878'
+        k_ent = [j['k'] for j in jornadas(legs) if j['leg'] == 'L3' and j['date'] == '2027-03-14'][0]
+        tk = [{'id': 't1', 'placeId': MINA, 'date': '2027-03-14', 'time': '11:00', 'provider': 'Salzwelten', 'qty': 2, 'price': 40, 'code': 'ABC123', 'holder': 'Franco'}]
+        s, args = armar(pg, legs, tr, tickets=tk)
+        h = de(args, 'hallstatt')
+        chk(len(h) == 2 and MIRADOR not in h[0]['must'] and MIRADOR in h[1]['must'], 'E3: el mirador obligatorio se le pide a la estadía que tiene la entrada, no a la primera', [x['must'] for x in h])
+        puso1 = h[0].get('_puso') if len(h) == 2 else None; sube1 = [i for i in (puso1 or []) if i in ARRIBA_H]
+        chk(puso1 is not None and not sube1, 'E3: la primera llamada no sube: no devuelve nada de arriba', sube1 if puso1 is not None else 'no se sabe qué devolvió la llamada')
+        arriba = {a['id']: a['day'] for a in s['assign'] if a['id'] in ARRIBA_H}
+        chk(arriba.get(MINA) == k_ent, 'E3: la mina de sal queda el día de su entrada', arriba)
+        chk(arriba and set(arriba.values()) == {k_ent}, 'E3: todo lo de arriba queda ese mismo día (una sola subida en el viaje)', arriba)
+        chk(not repetidos(de_ciudad(s, legs, 'hallstatt')), 'E3: ningún lugar de Hallstatt queda en más de un día', repetidos(de_ciudad(s, legs, 'hallstatt')))
+        chk(not errs, 'E3: sin errores de página', errs[:3])
         pg.context.close()
 
     @sec('F. Una entrada para el día de la vuelta')
@@ -230,7 +283,47 @@ with sync_playwright() as p:
         chk([x['city'] for x in args] == ['madrid', 'barcelona'] and [len(x['dates']) for x in args] == [4, 4], 'I: una llamada por ciudad, en el orden del viaje, cada una con sus cuatro fechas', [(x['city'], x['dates']) for x in args])
         chk(not repetidos(de_ciudad(s, legs, 'madrid')) and not repetidos(de_ciudad(s, legs, 'barcelona')), 'I: nada repetido en ninguna de las dos')
         chk(all(de_ciudad(s, legs, c) for c in ('madrid', 'barcelona')), 'I: las dos ciudades quedan con visitas')
+        # sin vuelta no hay nada «tomado por otra estadía»: en un viaje recién creado lo único excluido son los paseos que no se pidieron
+        de_mas = [(x['city'], i) for x in args for i in x['exclude'] if not i.startswith('w-')]
+        chk(args and not de_mas, 'I: ninguna llamada trae excluido un lugar (solo los paseos no pedidos)', de_mas[:6])
         chk(not errs, 'I: sin errores de página', errs[:3])
+        pg.context.close()
+
+    @sec('J. (control) Cambio de alojamiento sin salir de la ciudad, con una entrada ese día')
+    def _():
+        # Madrid del 19 al 22 en un hotel y del 22 al 24 en otro: el 22 está en las dos estadías (dos llamadas, la fecha no se junta).
+        # La entrada de ese día la reciben las dos, como antes: cada una arma su parte del día sabiendo que a esa hora está la visita, y en
+        # el itinerario el lugar queda una sola vez. Lo demás no se repite entre las dos estadías (eso sí es nuevo).
+        pg, errs = mk(b, 390); todos.append(errs)
+        legs = [leg('L1', 'madrid', '2027-01-19', '2027-01-22', H1), leg('L2', 'madrid', '2027-01-22', '2027-01-24', H2)]
+        tr = {'L1>L2': {'type': 'auto', 'depT': '11:00', 'arrT': '11:30', 'arrDate': '2027-01-22'}}
+        tk = [{'id': 't1', 'placeId': PRADO, 'date': '2027-01-22', 'time': '16:00', 'provider': 'Tiqets', 'qty': 2, 'price': 30, 'code': 'ABC123', 'holder': 'Franco'}]
+        s, args = armar(pg, legs, tr, tickets=tk)
+        m = de(args, 'madrid')
+        chk(len(m) == 2 and [len(x['dates']) for x in m] == [4, 3], 'J: la fecha repetida no se junta: dos llamadas (4 y 3 días)', [x['dates'] for x in m])
+        dias = [a['day'] for a in s['assign'] if a['id'] == PRADO]
+        chk(len(dias) == 1, 'J: el Museo del Prado, con entrada el día del cambio, queda una sola vez', dias)
+        chk(len(m) == 2 and [len([t for t in x['tickets'] if t['placeId'] == PRADO]) for x in m] == [1, 1], 'J: las dos llamadas saben de la entrada (cada una arma su parte del día alrededor de esa hora)', [[t['date'] for t in x['tickets']] for x in m])
+        puso1, puso2 = (m[0].get('_puso'), m[1].get('_puso')) if len(m) == 2 else (None, None)
+        chk(puso1 is not None and puso2 is not None and not ((set(puso1) & set(puso2)) - {PRADO}), 'J: fuera de la entrada, la segunda llamada no devuelve nada de lo que puso la primera', sorted((set(puso1 or []) & set(puso2 or [])) - {PRADO}))
+        rep = repetidos(de_ciudad(s, legs, 'madrid'))
+        chk(not rep, 'J: ningún lugar de Madrid queda en más de un día', rep)
+        chk(not errs, 'J: sin errores de página', errs[:3])
+        pg.context.close()
+
+    @sec('K. Una excursión, una sola vez')
+    def _():
+        pg, errs = mk(b, 390); todos.append(errs)
+        legs, tr = ida_y_vuelta('madrid', 'barcelona'); J = jornadas(legs)
+        s, args = armar(pg, legs, tr, antes=lambda pg: wz_excursiones(pg, ['m-toledo']))
+        dias = [a['day'] for a in s['assign'] if a['id'] == 'm-toledo']
+        chk(len(dias) == 1, 'K: Toledo, elegida como excursión, queda una sola vez en el viaje', dias)
+        compartidos = {j['k'] for j in J if sum(1 for x in J if x['date'] == j['date']) > 1}
+        chk(len(dias) == 1 and dias[0] not in compartidos, 'K: y no cae en un día de traslado', dias)
+        solos = [k for k in dias if [a['id'] for a in s['assign'] if a['day'] == k] != ['m-toledo']]
+        chk(not solos, 'K: el día de la excursión no tiene otras visitas', {k: [a['id'] for a in s['assign'] if a['day'] == k] for k in solos})
+        chk(not repetidos(de_ciudad(s, legs, 'madrid')), 'K: ningún lugar de Madrid queda en más de un día', repetidos(de_ciudad(s, legs, 'madrid')))
+        chk(not errs, 'K: sin errores de página', errs[:3])
         pg.context.close()
 
     chk(not any(todos), 'sin errores de página', [e for errs in todos for e in errs][:3])

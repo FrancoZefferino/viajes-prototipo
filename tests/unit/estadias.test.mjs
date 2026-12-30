@@ -78,6 +78,21 @@ t(!mismoAlojamiento(H1, null) && !mismoAlojamiento(null, H1), 'uno cargado y el 
   t(ts[0].ks.join() === '0,1,2,3,8,9' && ts[0].dates[4] === '2027-01-25', 'los días de la tanda quedan en orden de viaje aunque lleguen desordenados', ver(ts));
 }
 
+// --- lo que ya se mantiene en dos estadías (completar días de un viaje armado antes de la v58.66, que ya trae repetidos)
+{
+  const legs = [leg('L1', 'madrid'), leg('L2', 'barcelona'), leg('L3', 'madrid')];
+  const con = (spec, tiene) => dias(spec).map(d => (tiene[d.k] ? { ...d, tiene: tiene[d.k] } : d));
+  t(ver(tandasDeArmado(legs, con(MBM, { 1: ['m-prado'], 9: ['m-prado'] }))) === 'madrid:L1:0,1,2,3 | barcelona:L2:4,5,6,7 | madrid:L3:8,9',
+    'si las dos estadías ya tienen el mismo lugar (se mantiene en un día de cada una), no se juntan: cada una se completa viendo lo suyo', ver(tandasDeArmado(legs, con(MBM, { 1: ['m-prado'], 9: ['m-prado'] }))));
+  t(ver(tandasDeArmado(legs, con(MBM, { 1: ['m-prado'], 9: ['m-sol'] }))) === 'madrid:L1+L3:0,1,2,3,8,9 | barcelona:L2:4,5,6,7',
+    'si lo que se mantiene en cada estadía es distinto, se juntan igual', ver(tandasDeArmado(legs, con(MBM, { 1: ['m-prado'], 9: ['m-sol'] }))));
+  t(ver(tandasDeArmado(legs, con(MBM, { 1: ['m-prado', 'm-sol'], 2: ['m-prado'] }))) === 'madrid:L1+L3:0,1,2,3,8,9 | barcelona:L2:4,5,6,7',
+    'un lugar repetido dentro de la misma estadía no separa nada (el caso es entre estadías)');
+  const tres = [leg('A', 'madrid'), leg('B', 'toledo'), leg('C', 'madrid'), leg('D', 'toledo'), leg('E', 'madrid')];
+  const esp = [['A', ['2027-01-19', '2027-01-20']], ['B', ['2027-01-20', '2027-01-21']], ['C', ['2027-01-21', '2027-01-22']], ['D', ['2027-01-22', '2027-01-23']], ['E', ['2027-01-23', '2027-01-24']]];
+  t(ver(tandasDeArmado(tres, con(esp, { 0: ['m-prado'], 9: ['m-prado'] }))) === 'madrid:A+C:0,1,4,5 | toledo:B+D:2,3,6,7 | madrid:E:8,9',
+    'con tres estadías, la que repite algo de las ya juntadas va aparte; las otras dos siguen juntas', ver(tandasDeArmado(tres, con(esp, { 0: ['m-prado'], 9: ['m-prado'] }))));
+}
 // --- tomadoPorOtras: lo que una tanda no puede volver a proponer
 {
   const vuelta = { city: 'madrid', hotel: H2, legIds: ['L3'], ks: [8, 9], dates: ['2027-01-25', '2027-01-26'] };
