@@ -310,13 +310,18 @@ export function repairDays(o = {}) {
   // margen de su medio, lib/transfers.js) y el «Hasta las…» que eligió la persona en el asistente («Hora máxima»). La búsqueda del asistente
   // (lib/autoplan.js) recibe el más temprano de los dos, mira que cada lugar quepa por separado antes de esa hora y que los minutos del día
   // alcancen más o menos, pero no recorre el día entero: medido en la v58.64, el día de salida terminaba después del límite del traslado en
-  // 7 de 117 armados (hasta 18 minutos) y después de la «Hora máxima» en 1 de 60 días (11 minutos), siempre por la vuelta al alojamiento.
+  // 7 de 117 armados (hasta 18 minutos) y después de la «Hora máxima» en 1 de 60 días (11 minutos); en los 8, por la vuelta al alojamiento.
   // Acá se mira con la simulación de siempre (la que dibuja el día y da los avisos «terminás a las…, después de las…» y «Elegiste terminar a
   // las…») y, mientras el día se pase, se toca lo que agregó el asistente: primero lo que con un solo cambio alcanza, y de eso lo opcional y
   // lo menos importante. Igual que en lo demás: pasar a otro día, cambiar por otro parecido (solo si con ese el día entra) y recién al final
   // sacar lo opcional.
-  // Todo o nada, como con las reservas: si al final el día se sigue pasando (lo causa una entrada, un imprescindible o algo que ya tenías),
-  // se deshace lo que se probó y el día queda como estaba, con su aviso en pantalla. Un día que entra no se toca.
+  // Lo de siempre no se toca: una entrada, una hora fijada, una excursión, lo que ya tenías. Un imprescindible se puede pasar de día (sigue en
+  // el viaje), pero nunca se saca ni se cambia; entre los que solos alcanzan, va último.
+  // El día nunca queda sin visitas: si le queda una sola, esa no se saca ni se pasa (solo se la puede cambiar por otra parecida más corta).
+  // Todo o nada, como con las reservas: si al final el día se sigue pasando (lo causa una entrada, un imprescindible, algo que ya tenías o la
+  // única visita del día), se deshace lo que se probó y el día queda como estaba, con su aviso en pantalla. Un día que entra no se toca.
+  // Y no se toca de más: cuando hicieron falta varios cambios (ninguno alcanzaba solo y se empezó por lo menos importante), al final vuelve a
+  // su lugar lo que, con los demás cambios hechos, ya no hacía falta.
   const pasaDe = sim => Math.max(sim.overTransfer || 0, sim.overLimit || 0);   // minutos después del límite (el más temprano de los dos manda)
   const pasaEl = d => { const ev = evalUpTo(d); return ev.order.length ? pasaDe(ev.sim) : 0; };
   function dentroDelLimite(d) {
@@ -329,6 +334,11 @@ export function repairDays(o = {}) {
     // límite de la jornada que le sigue ese mismo día (resto)
     const measure = () => { const r = look(d), s = r.ev.sim, on = r.ev.order.length; return { min: on ? pasaDe(s) : 0, n: r.h.n, tarde: r.h.tarde, late: r.h.late, resto: r.h.over - (on ? (s.overTransfer || 0) + (s.overLimit || 0) : 0) }; };
     const m0 = measure(), safe = m => m.n <= m0.n && m.tarde <= m0.tarde && m.late <= m0.late && m.resto <= m0.resto + 1e-6, tried = new Set();
+    const setTo = (e, copy) => { for (const k of Object.keys(e)) if (!(k in copy)) delete e[k]; Object.assign(e, copy); };
+    const solo = () => entriesOf(d).length <= 1;   // la única visita del día: ni se pasa ni se saca
+    const hecho = [];   // lo que se pasó o se sacó en este día (para devolver, al final, lo que no hizo falta)
+    const pasa = c => relocate(c.e, d, null, motivo) && !!hecho.push({ e: c.e, list: log.moved, item: log.moved[log.moved.length - 1] });
+    const saca = c => { const i = S.assign.indexOf(c.e); return drop(c.e, d, null, motivo) && !!hecho.push({ e: c.e, i, list: log.removed, item: log.removed[log.removed.length - 1] }); };
     for (let step = 0; step < 8 && pasaEl(d); step++) {
       const now = pasaEl(d), list = [];
       for (const e of entriesOf(d).filter(x => repairable(x, d))) {
@@ -343,14 +353,30 @@ export function repairDays(o = {}) {
       const entra = () => !pasaEl(d);
       // primero las que solas alcanzan; recién si ninguna se puede tocar, las que solo recortan minutos
       // si se acabaron los cálculos no se saca nada: no se llegó a probar otro día
-      const act = l => l.some(c => relocate(c.e, d, null, motivo)) || l.some(c => swap(c.e, d, null, entra, motivo)) || (!log.stopped && l.some(c => drop(c.e, d, null, motivo)));
+      const act = l => (!solo() && l.some(pasa)) || l.some(c => swap(c.e, d, null, entra, motivo)) || (!log.stopped && !solo() && l.some(saca));
       const ok = act(list.filter(c => !c.min)) || act(list.filter(c => c.min));
       if (!ok) { list.forEach(c => tried.add(c.e)); if (log.stopped) break; }
     }
     changed();
     const m = measure();
-    if (!m.min && safe(m)) return;
-    S.assign = before.entries.map(([e, copy]) => { for (const k of Object.keys(e)) if (!(k in copy)) delete e[k]; return Object.assign(e, copy); });
+    if (!m.min && safe(m)) {
+      // el día entra. Con un solo cambio no hay nada que devolver (sin él se pasaba); con varios, vuelve lo que ya no hace falta, lo más importante primero
+      if (hecho.length > 1) {
+        const copyOf = new Map(before.entries);
+        for (const h of [...hecho].sort((x, y) => rank(copyOf.get(x.e).id) - rank(copyOf.get(y.e).id))) {
+          if (!spend()) break;
+          const now = { ...h.e }, gone = !S.assign.includes(h.e);
+          setTo(h.e, copyOf.get(h.e)); if (gone) S.assign.splice(Math.min(h.i, S.assign.length), 0, h.e);
+          changed();
+          const r = measure();
+          if (!r.min && safe(r)) { h.list.splice(h.list.indexOf(h.item), 1); continue; }   // con esa visita de vuelta el día entra igual: se queda
+          if (gone) S.assign.splice(S.assign.indexOf(h.e), 1);
+          setTo(h.e, now); changed();
+        }
+      }
+      return;
+    }
+    S.assign = before.entries.map(([e, copy]) => { setTo(e, copy); return e; });
     log.moved.length = before.moved; log.swapped.length = before.swapped; log.removed.length = before.removed;
     changed();
   }

@@ -2,9 +2,11 @@
 // que eligió la persona (OK de Franco para el motor, 30/12/2026: primero el traslado, «Si, corregimos igual, tenes mi ok para el motor», y
 // después también la «Hora máxima», «Si corregí»).
 // El armado (lib/autoplan.js) mira que cada lugar quepa por separado en la ventana del día y que los minutos alcancen más o menos; no recorre el día
-// entero. Medido en la v58.64 (117 armados): el día de salida terminaba después del límite en 7, hasta 18 min, casi siempre por la vuelta al alojamiento.
+// entero. Medido en la v58.64 (117 armados): el día de salida terminaba después del límite en 7, hasta 18 min; en los 7, por la vuelta al alojamiento.
 // Lo corrige el repaso final del asistente, repairDays() (lib/dayfit.js), con la misma simulación que dibuja el día: pasa una visita a otro día,
 // la cambia por otra parecida o, si es opcional, la saca. Y todo o nada: si ni así se llega, no saca nada «por las dudas» (igual que con las reservas).
+// Lo que no se toca nunca: una entrada, una hora fijada, lo que ya tenías. Un imprescindible se puede pasar de día (no se pierde), pero nunca se
+// saca ni se cambia. El día nunca queda sin visitas, y lo que al final no hacía falta tocar vuelve a su lugar.
 // Con la «Hora máxima» pasaba lo mismo (1 día de 60, 11 min) y se corrige igual; el aviso dice el motivo de cada cosa.
 // Acá, con lugares sintéticos. Los armados reales se miran en tests/browser/t83.py.
 import { store, t, done } from './fakeenv.mjs';
@@ -152,13 +154,9 @@ S.assign = [...ids, 'lt-d'].map(id => entry(id, d));
 const o4 = over(d);
 r = repairDays({ days: [0], made: S.assign.slice() });
 t(o4 > 50 && over(d) === 0 && r.removed.length === 2, `con cuatro visitas (se pasaba ${Math.round(o4)} min) se sacan dos y el día entra`, [o4, over(d), r.removed.map(x => x.id)]);
-{
-  // con una sola de las sacadas de vuelta, el día se pasaría: no se sacó de más
-  const vuelve = r.removed[r.removed.length - 1]?.id || 'lt-d';
-  const estaba = S.assign.some(a => a.id === vuelve);
-  if (!estaba) S.assign.push(entry(vuelve, d)); const con = over(d); if (!estaba) S.assign.pop();
-  t(!estaba && con > 0, 'si volviera una de las que se sacaron, el día se pasaría: no se sacó de más', con);
-}
+// con cualquiera de las sacadas de vuelta, el día se pasaría: no se sacó de más (se mira cada una, no solo la última)
+const conDeVuelta = id => { S.assign.push(entry(id, d)); const con = over(d); S.assign.pop(); return con; };
+t(r.removed.length > 0 && r.removed.every(x => !S.assign.some(a => a.id === x.id) && conDeVuelta(x.id) > 0), 'si volviera cualquiera de las que se sacaron, el día se pasaría: no se sacó de más', r.removed.map(x => [x.id, Math.round(conDeVuelta(x.id))]));
 
 // 10) el día al que se pasa algo no puede quedar peor: si el otro día ya está lleno, no recibe nada (se saca)
 d = reset(2); ids = TRES();
@@ -252,6 +250,103 @@ S.assign = [entry('lt-a', d), entry('lt-b', d)];
 antes = JSON.stringify(S.assign);
 r = repairDays({ days: [0, 1], made: S.assign.slice() });
 t(overMax(d) === 0 && JSON.stringify(S.assign) === antes && hechos(r) === 0 && !r.notes.length, 'un día que termina antes de la hora elegida queda igual, sin avisos', [r.moved, r.removed, r.notes]);
+
+// ---------- lo que marcó la revisión independiente de la v58.65 ----------
+// 18) el día nunca queda sin visitas: si la única visita del día ya se pasa, no se saca ni se pasa a otro día (queda el aviso en pantalla)
+d = reset(2); mk('lt-u', 40.4200, -3.7038, 200);
+S.assign = [entry('lt-u', d)];
+antes = JSON.stringify(S.assign);
+t(over(d) > 0 && over(d) <= 30, `control: con una sola visita de 200 min el día de salida termina ${hhmm(fin(d))}, después de las 13:00`, over(d));
+r = repairDays({ days: [0, 1], made: S.assign.slice() });
+t(JSON.stringify(S.assign) === antes && hechos(r) === 0 && !r.notes.length, 'con otro día libre: la única visita del día de salida no se pasa (el día quedaría vacío); no se toca nada', [r.moved, r.removed, r.notes]);
+d = reset(1); mk('lt-u', 40.4200, -3.7038, 200);
+S.assign = [entry('lt-u', d)];
+antes = JSON.stringify(S.assign);
+r = repairDays({ days: [0], made: S.assign.slice() });
+t(JSON.stringify(S.assign) === antes && hechos(r) === 0 && !r.notes.length && over(d) > 0, 'sin otro día: la única visita tampoco se saca; el día queda como estaba, con su aviso', [r.removed, r.notes]);
+d = reset(1); mk('lt-u', 40.4200, -3.7038, 200); mk('lt-corto', 40.4175, -3.7045, 20);
+S.assign = [entry('lt-u', d)];
+r = repairDays({ days: [0], made: S.assign.slice(), spare: { monumento: [{ id: 'lt-corto' }] } });
+t(over(d) === 0 && r.swapped.length === 1 && !r.removed.length && S.assign.filter(a => a.day === d).map(a => a.id).join() === 'lt-corto', 'si hay un lugar parecido más corto, la única visita se cambia por ese: el día entra y no queda vacío', [over(d), r.swapped, S.assign.map(a => a.id)]);
+// y con dos visitas que tendrían que salir las dos, tampoco: todo o nada, el día queda como estaba
+d = reset(1); mk('lt-u', 40.4200, -3.7038, 200); mk('lt-v', 40.4168, -3.7085, 200);
+S.assign = [entry('lt-u', d), entry('lt-v', d)];
+antes = JSON.stringify(S.assign);
+r = repairDays({ days: [0], made: S.assign.slice() });
+t(JSON.stringify(S.assign) === antes && hechos(r) === 0, 'si para entrar habría que sacar las dos visitas del día, no se saca ninguna', [S.assign.map(a => a.id), r.removed]);
+
+// 19) lo que al final no hacía falta vuelve a su lugar. Un imprescindible de 120 min, dos visitas de 50 y una de 30 (la menos importante): ninguna
+// alcanza sola, así que se empieza por la menos importante; pero sacando las dos de 50 el día ya entra, y la de 30 se queda.
+const CUATRO = () => { mk('lt-m', 40.4200, -3.7038, 120); mk('lt-p', 40.4168, -3.7085, 50); mk('lt-q', 40.4136, -3.7038, 50); mk('lt-z', 40.4168, -3.6991, 30); return ['lt-m', 'lt-p', 'lt-q', 'lt-z']; };
+d = reset(1); ids = CUATRO();
+S.assign = ids.map(id => entry(id, d));
+{
+  const sin = (...fuera) => { const todo = S.assign; S.assign = todo.filter(a => !fuera.includes(a.id)); const o = over(d); S.assign = todo; return o; };
+  t(over(d) > 100 && ['lt-p', 'lt-q', 'lt-z'].every(id => sin(id) > 0) && sin('lt-p', 'lt-q') === 0 && sin('lt-p', 'lt-z') > 0 && sin('lt-q', 'lt-z') > 0,
+    `control: el día se pasa ${Math.round(over(d))} min; ninguna opcional alcanza sola y el único par que alcanza es el de las dos de 50`, [over(d), sin('lt-p'), sin('lt-q'), sin('lt-z'), sin('lt-p', 'lt-q'), sin('lt-p', 'lt-z'), sin('lt-q', 'lt-z')]);
+}
+r = repairDays({ days: [0], made: S.assign.slice(), must: ['lt-m'] });
+t(over(d) === 0 && r.removed.map(x => x.id).sort().join() === 'lt-p,lt-q' && dayOf('lt-z') === d && dayOf('lt-m') === d, 'se sacan las dos de 50 y la de 30 se queda: no se saca de más', [over(d), r.removed.map(x => x.id), S.assign.map(a => a.id)]);
+t(r.notes.length === 2 && r.notes.every(n => /^Saqué «lt-[pq]» del Día 1 para que termine antes de tu traslado/.test(n)), 'y los avisos nombran solo lo que de verdad salió', r.notes);
+// lo mismo cuando hay otro día con lugar y la de 120 min es tuya (no la agregó el asistente: no se toca): se pasan las dos de 50 y la de 30,
+// que se había pasado primero, vuelve al día de salida
+d = reset(2); ids = CUATRO();
+S.assign = ids.map(id => entry(id, d));
+antes = JSON.stringify(S.assign.find(a => a.id === 'lt-z'));
+r = repairDays({ days: [0, 1], made: S.assign.filter(a => a.id !== 'lt-m') });
+t(over(d) === 0 && !r.removed.length && r.moved.map(x => x.id).sort().join() === 'lt-p,lt-q' && dayOf('lt-z') === d && dayOf('lt-m') === d, 'con otro día con lugar: se pasan las dos de 50 y la de 30 queda en su día', [over(d), r.moved.map(x => x.id), r.removed, S.assign.map(a => a.id + ':' + a.day)]);
+t(JSON.stringify(S.assign.find(a => a.id === 'lt-z')) === antes && r.notes.length === 2 && !r.notes.some(n => /lt-z/.test(n)), 'la que volvió queda exactamente como estaba y no se la nombra', [S.assign.find(a => a.id === 'lt-z'), r.notes]);
+
+// y si la de 120 min es un imprescindible que se puede pasar a otro día, se pasa ese solo: un cambio en vez de dos, y no se pierde nada
+d = reset(2); ids = CUATRO();
+S.assign = ids.map(id => entry(id, d));
+r = repairDays({ days: [0, 1], made: S.assign.slice(), must: ['lt-m'] });
+t(over(d) === 0 && !r.removed.length && r.moved.length === 1 && r.moved[0]?.id === 'lt-m' && dayOf('lt-m') === 0 && S.assign.length === 4, 'un imprescindible que solo alcanza y tiene lugar en otro día: se pasa ese (un cambio en vez de dos)', [over(d), r.moved.map(x => x.id), r.removed]);
+
+// 20) primero lo que con un solo cambio alcanza: tres de 50 y una de 30 (la menos importante). Sacar la de 30 no alcanza; sacar una de 50, sí
+d = reset(1); ids = TRES(); mk('lt-z', 40.4168, -3.6991, 30);
+S.assign = [...ids, 'lt-z'].map(id => entry(id, d));
+r = repairDays({ days: [0], made: S.assign.slice() });
+t(over(d) === 0 && r.removed.length === 1 && r.removed[0]?.id === 'lt-c' && dayOf('lt-z') === d, 'se saca una sola: la menos importante de las que solas alcanzan; la de 30, que no alcanzaba, se queda', [over(d), r.removed.map(x => x.id)]);
+
+// 21) un cambio vale solo si con él el día entra: un lugar parecido apenas más corto (48 min en vez de 50) no sirve, y no se usa
+d = reset(1); ids = TRES(); mk('lt-largo', 40.4136, -3.7038, 48);
+S.assign = ids.map(id => entry(id, d));
+{
+  const e = S.assign.find(a => a.id === 'lt-c'); e.id = 'lt-largo'; const con = over(d); e.id = 'lt-c';
+  t(con > 0 && con < over(d), `control: cambiando «lt-c» por la de 48 min el día se pasa menos (${Math.round(con)} min), pero se sigue pasando`, [over(d), con]);
+}
+r = repairDays({ days: [0], made: S.assign.filter(a => a.id === 'lt-c'), spare: { monumento: [{ id: 'lt-largo' }] } });   // solo «lt-c» es del asistente
+t(over(d) === 0 && !r.swapped.length && r.removed.length === 1 && r.removed[0]?.id === 'lt-c' && !S.assign.some(a => a.id === 'lt-largo'), 'no se cambia por un lugar con el que el día se seguiría pasando: se saca', [over(d), r.swapped, r.removed]);
+
+// 22) los imprescindibles: nunca se sacan ni se cambian. Se pueden pasar de día (no se pierde nada), y siempre después de probar con lo opcional
+d = reset(2); ids = TRES();
+S.assign = ids.map(id => entry(id, d));
+r = repairDays({ days: [0, 1], made: S.assign.slice(), must: ['lt-c'] });   // «lt-c» es la última de la lista de la ciudad: sin ser imprescindible, sería la primera en moverse
+t(over(d) === 0 && r.moved.length === 1 && r.moved[0]?.id !== 'lt-c' && dayOf('lt-c') === d && !r.removed.length, 'con otro día con lugar se pasa una opcional; el imprescindible queda en su día', [over(d), r.moved, r.removed]);
+// si lo opcional no se puede pasar (el otro día ya tiene su máximo de monumentos) pero el imprescindible sí (no mira los máximos), se pasa el
+// imprescindible antes que sacar una opcional: así no se pierde ninguna visita. Es lo mismo que hace el repaso con lo que no entra en su horario.
+d = reset(2); ids = TRES(); mk('lt-x', 40.4175, -3.7045, 60);
+S.assign = [entry('lt-x', 0), ...ids.map(id => entry(id, d))];
+r = repairDays({ days: [0, 1], made: S.assign.slice(), must: ['lt-a'], capOf: { 0: { monumento: 1 }, 1: { monumento: 3 } }, slack: false });
+t(over(d) === 0 && !r.removed.length && !r.swapped.length && r.moved.length === 1 && r.moved[0]?.id === 'lt-a' && dayOf('lt-a') === 0 && S.assign.length === 4,
+  'con el otro día en su máximo, se pasa de día el imprescindible (sigue en el viaje) y no se saca nada', [over(d), r.moved, r.removed, S.assign.map(a => a.id + ':' + a.day)]);
+t(r.notes.length === 1 && r.notes[0] === 'Pasé «lt-a» del Día 2 al Día 1 para que el Día 2 termine antes de tu traslado.', 'y se dice', r.notes);
+
+// 23) si se acaba el tope de cálculos no se saca nada «por las dudas»: o se llegó a arreglar pasando una visita, o el viaje queda como estaba
+{
+  const malos = [], sacados = [];
+  for (let n = 1; n <= 60; n++) {
+    d = reset(2); ids = TRES();
+    S.assign = ids.map(id => entry(id, d));
+    const a0 = JSON.stringify(S.assign);
+    const rr = repairDays({ days: [0, 1], made: S.assign.slice(), maxEval: n });
+    if (rr.removed.length) sacados.push(n);
+    if (!(over(d) === 0 && rr.moved.length === 1) && !(JSON.stringify(S.assign) === a0 && hechos(rr) === 0)) malos.push([n, over(d), hechos(rr)]);
+  }
+  t(!sacados.length, 'con cualquier tope de cálculos (de 1 a 60), habiendo otro día con lugar nunca se saca una visita', sacados);
+  t(!malos.length, 'y el resultado es siempre uno de dos: una visita pasada y el día dentro del límite, o nada tocado', malos);
+}
 
 clean();
 done();
