@@ -100,7 +100,7 @@ const mean = pts => ({ lat: pts.reduce((s, p) => s + p.lat, 0) / pts.length, lng
 // dates (opcional): la fecha de cada día a armar, si no son seguidos (la persona eligió qué días armar).
 // exclude (opcional): lugares que ya están en otros días del viaje; no se vuelven a proponer.
 // slots (opcional): por cada día a armar, { from, until, keep }: desde qué hora (minutos) se arma, hasta qué hora (opcional: el día en que
-//   se sale de una ciudad hay que terminar 3 h antes del traslado) y qué lugares tuyos ya tiene ese día (se completan: quedan, cuentan
+//   se sale de una ciudad hay que terminar un rato antes del traslado: el margen de su medio, lib/transfers.js) y qué lugares tuyos ya tiene ese día (se completan: quedan, cuentan
 //   para el recorrido y no se devuelven). Un día con menos de 75 minutos entre "desde" y "hasta" no se arma.
 // slack: los máximos por día son una guía y un día puede pasarse un poco (+2 si el máximo es 3 o más, +1 si es 1 o 2;
 //   si es 0 sigue en 0). Así se juntan en un mismo día lugares que están a pocas cuadras. El total del viaje no cambia
@@ -141,7 +141,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   const EX = new Set(exclude);
   const DAY0 = 570;   // 9:30, cuando arranca un día normal
   const slot = d => (slots && slots[d]) || { from: DAY0, keep: [] };
-  // until: hasta qué hora se arma ese día (día de salida de una ciudad: la hora del traslado menos 3 h). Sin dato, no hay tope.
+  // until: hasta qué hora se arma ese día (día de salida de una ciudad: la hora del traslado menos el margen de su medio, lib/transfers.js). Sin dato, no hay tope.
   const untilOf = d => (slot(d).until == null ? Infinity : slot(d).until);
   const restricted = d => slot(d).from > DAY0 || untilOf(d) < Infinity;
   // un día con menos de 75 minutos de margen entre "desde" y "hasta" (o con un traslado que lo ocupa) no se arma: queda para el traslado

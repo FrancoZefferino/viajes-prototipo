@@ -28,7 +28,9 @@ def mt_ok(route): route.fulfill(status=200, content_type='application/json', bod
 DOS = {'city': 'madrid', 'legs': [
     {'id': 'L1', 'city': 'madrid', 'start': '2027-01-19', 'end': '2027-01-22', 'hotel': None},
     {'id': 'L2', 'city': 'roma', 'start': '2027-01-22', 'end': '2027-01-24', 'hotel': None}]}
-TRF = {'L1>L2': {'type': 'tren', 'depT': '14:00', 'arrT': '16:30', 'arrDate': '2027-01-22'}}
+# v58.64: el margen del traslado depende del medio. Las horas que esta prueba espera (Madrid hasta las 11:00, Roma desde las 18:30) son las de 3 h y 2 h,
+# que hoy son las del avión: el traslado pasa de 'tren' a 'avion' para que todo lo demás siga probando lo mismo. El tren (1 h y 1 h) lo prueba t82.
+TRF = {'L1>L2': {'type': 'avion', 'depT': '14:00', 'arrT': '16:30', 'arrDate': '2027-01-22'}}
 
 def txt(pg, sel='.wz'): return pg.evaluate("s => { const e = document.querySelector(s); return e ? e.innerText.replace(/\\s+/g, ' ').trim() : ''; }", sel)
 def cuerpo(pg): return txt(pg, '.wzbody')
@@ -436,7 +438,8 @@ with sync_playwright() as p:
         chk('Madrid · 19–22 ene' in txt(pg, '.wztrip') and 'Roma · 22–24 ene' in txt(pg, '.wztrip'), 'E2: paso 2 con las dos ciudades y sus fechas', txt(pg, '.wztrip'))
         filas = pg.evaluate("[...document.querySelectorAll('.wdays .wday')].map(w => w.innerText.replace(/\\s+/g, ' ').trim())")
         chk(len(filas) == 7 and 'Madrid' in filas[0] and 'Roma' in filas[6], 'E2: 7 jornadas (el 22 aparece en las dos ciudades), cada una con su ciudad', filas)
-        chk('se arma hasta las 11:00' in filas[3] and 'se arma desde las 18:30' in filas[4] and dias(pg)[4]['hora'] == 'Desde las 18:30', 'E2: el día del traslado avisa hasta y desde cuándo se arma', [filas[3], filas[4]])
+        chk('se arma hasta las 11:00' in filas[3] and 'se puede armar desde las 18:30' in filas[4] and dias(pg)[4]['hora'] == 'Desde las 18:30',   # v58.64: «se puede armar desde» (antes «se arma desde»: con una llegada temprana no era cierto)
+             'E2: el día del traslado avisa hasta y desde cuándo se arma', [filas[3], filas[4]])
         wz_sub(pg, '#wzdates', 'dates')
         legs = pg.evaluate("[...document.querySelectorAll('.wz .wzrow[data-leg]')].map(x => x.innerText.replace(/\\s+/g, ' ').trim())")
         chk(txt(pg, '.wzh1') == 'Cambiar fechas' and len(legs) == 2 and 'Madrid' in legs[0] and '19–22 ene' in legs[0] and 'Roma' in legs[1], 'E3: «Cambiar fechas» con varias ciudades: una fila por ciudad', legs)

@@ -131,16 +131,21 @@ await safe('primera del día', () => {
   t(c2.some(x => x.id === 'r-vaticanos' && x.kind === 'late'), 'primera del día: la segunda entrada sin tiempo para llegar sigue avisándose', c2);
 });
 
-// Revisión 1: con un traslado que llega temprano (bus 06:00, ventana desde 08:00) el día lo arranca igual la entrada: no es «no llegás»
+// Revisión 1: con un traslado que llega temprano (bus 06:00; ventana desde las 07:00 desde la v58.64, antes 08:00) el día lo arranca igual la entrada: no es «no llegás»
 await safe('llegada temprano', () => {
   reset([{ id: 'LM', city: 'madrid', start: '2027-03-10', end: '2027-03-11', hotel: null }, { id: 'LL', city: 'londres', start: '2027-03-12', end: '2027-03-14', hotel: { lat: 51.60, lng: -0.25, label: 'Hotel lejos' } }]);
   S.transfers = { 'LM>LL': { type: 'bus', depT: '22:00', arrDate: '2027-03-12', arrT: '06:00' } };
   const c = E.newConflicts({ placeId: brit.id, date: '2027-03-12', time: '10:00' });
   t(c.filter(x => x.kind === 'late').length === 0, 'revisión 1: bus que llega 06:00 y Museo Británico 10:00 con el hotel lejos: sin «no llegás» (te sobran 2 h)', c);
   // revisión 2: si el día no puede empezar antes (llegada + 2 h = 09:35) y desde el hotel lejos se tarda ~40 min, no llegás a las 10:00: es real
-  S.transfers = { 'LM>LL': { type: 'bus', depT: '22:00', arrDate: '2027-03-12', arrT: '07:35' } };
+  // v58.64: el margen depende del medio. Las 2 h después de llegar hoy son las del avión (el autobús deja 1 h), así que el caso pasa de 'bus' a 'avion'
+  // y la expectativa queda igual; abajo, el mismo viaje en autobús, que ahora sí llega.
+  S.transfers = { 'LM>LL': { type: 'avion', depT: '22:00', arrDate: '2027-03-12', arrT: '07:35' } };
   const c2 = E.newConflicts({ placeId: brit.id, date: '2027-03-12', time: '10:00' });
-  t(c2.some(x => x.id === brit.id && x.kind === 'late'), 'revisión 2: bus que llega 07:35 (el día arranca 09:35) y el museo a las 10:00 con ~40 min desde el hotel: avisa «no llegás»', c2);
+  t(c2.some(x => x.id === brit.id && x.kind === 'late'), 'revisión 2: avión que llega 07:35 (el día arranca 09:35) y el museo a las 10:00 con ~40 min desde el hotel: avisa «no llegás»', c2);
+  S.transfers = { 'LM>LL': { type: 'bus', depT: '22:00', arrDate: '2027-03-12', arrT: '07:35' } };
+  const c3 = E.newConflicts({ placeId: brit.id, date: '2027-03-12', time: '10:00' });
+  t(c3.filter(x => x.kind === 'late').length === 0, 'v58.64: el mismo viaje en autobús (1 h después de llegar: el día puede arrancar 08:35): se llega a las 10:00, sin «no llegás»', c3);
 });
 // Revisión 2: día compartido sin traslado cargado: la segunda ciudad arranca cuando termina la primera; si desde ahí no llegás, se avisa
 await safe('día compartido', () => {

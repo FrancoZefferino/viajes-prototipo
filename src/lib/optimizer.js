@@ -116,7 +116,8 @@ export function makeCtx(S, d, extra = {}) {
   for (const id of Object.keys(tk)) if (BY_ID[id] && BY_ID[id].cat === 'excursion') tour[id] = true;
   const dt = j ? new Date(j.date + 'T12:00:00') : dateAt(S.trip.start, d);
   for (const id of Object.keys(fixed)) delete after[id];
-  // traslado entre ciudades (lib/transfers.js): el día de llegada se arma desde 2 h después; el de salida hay que terminarlo 3 h antes
+  // traslado entre ciudades (lib/transfers.js): el día de llegada se arma desde un rato después; el de salida hay que terminarlo un rato antes.
+  // Desde la v58.64 ese rato depende del medio (bufOf: avión 3 h y 2 h, barco 2 h y 1 h, tren y autobús 1 h y 1 h, auto 30 min y 30 min)
   const w = windowOf(d);
   // v58.60: ¿a esta jornada le sigue, el mismo día, la de otra ciudad? Esa empieza cuando termina esta (ver evalDay, lib/dayfit.js): lo usa
   // orderDay para que en un pueblo el día no termine más tarde por arrancar por el paseo (correría todo lo de la segunda ciudad)
@@ -370,7 +371,7 @@ export function simulate(order, ctx, cache) {
   }
   const straightKm = all.reduce((s2, l) => s2 + l.straight, 0);
   const end = t + (b ? b.min : 0);
-  // día de salida de una ciudad: si el recorrido no termina antes de la hora límite (salida − 3 h), se castiga y se avisa
+  // día de salida de una ciudad: si el recorrido no termina antes de la hora límite (salida − el margen de su medio), se castiga y se avisa
   const overTransfer = ctx.endMax != null && its.length ? Math.max(0, end - ctx.endMax) : 0;
   pen += overTransfer * 6;
   // «Hasta las…» elegido: se castiga pasarse (una visita con hora fija puede pasarlo: se avisa y no se mueve sola)

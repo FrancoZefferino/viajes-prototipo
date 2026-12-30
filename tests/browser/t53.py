@@ -107,7 +107,8 @@ with sync_playwright() as p:
         # al editar un traslado guardado con el día propuesto, el día sigue acomodándose con las horas
         pg.click('.trcard .btn'); pg.wait_for_timeout(400)
         w = pg.locator('#trWin').inner_text()
-        chk(pg.input_value('#trArrD') == '2027-01-14' and 'primer día se arma completo' in w and 'se arma desde' not in w, 'C8: al editar, día guardado y aviso correcto debajo de los campos', (pg.input_value('#trArrD'), w))
+        # v58.64: el texto de la llegada pasó de «se arma desde las…» a «se puede armar desde las…»: se mira que no aparezca ninguno de los dos
+        chk(pg.input_value('#trArrD') == '2027-01-14' and 'primer día se arma completo' in w and 'se arma desde' not in w and 'armar desde' not in w, 'C8: al editar, día guardado y aviso correcto debajo de los campos', (pg.input_value('#trArrD'), w))
         pg.fill('#trDep', '22:30'); pg.fill('#trArr', '07:00'); pg.wait_for_timeout(200)
         chk(pg.input_value('#trArrD') == '2027-01-15', 'C9: al editar, un nocturno pasa al día siguiente', pg.input_value('#trArrD'))
         chk(not [e for e in errs if 'PAGEERR' in e], 'C: sin errores de página', errs[:2])

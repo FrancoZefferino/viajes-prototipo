@@ -6,17 +6,21 @@
 //   { skip: true }                              → la persona prefirió omitirlo. v58.13: si las dos ciudades comparten un día, ese día no se arma solo;
 //                                                  si cada ciudad tiene sus propios días, se arman completos (como si se viajara de noche)
 // La salida es siempre el último día del primer tramo; la llegada, ese mismo día o hasta el primer día del tramo siguiente.
-// El armado: no se asigna nada desde BUF_BEFORE antes de la salida ni hasta BUF_AFTER después de la llegada.
+// El armado: no se asigna nada desde un rato antes de la salida ni hasta un rato después de la llegada. Cuánto, depende del medio (bufOf).
 // =====================================================================
 import { S } from './state.js';
 import { journeys, fmtRangeLong } from './trip.js';
 import { hm, fmt } from './utils.js';
 import { tzOf, instantOf } from './tz.js';
 
-export const BUF_BEFORE = 180;   // minutos antes de la salida en los que no se arma nada
-export const BUF_AFTER = 120;    // minutos después de la llegada en los que no se arma nada
 export const KINDS = [['tren', 'Tren', 'train-front'], ['avion', 'Avión', 'plane'], ['bus', 'Autobús', 'bus'], ['auto', 'Auto', 'car'], ['barco', 'Barco', 'ship'], ['otro', 'Otro', 'route']];
 export const kindOf = k => KINDS.find(x => x[0] === k) || KINDS[KINDS.length - 1];
+// v58.64 · Márgenes según el medio (decisión de Franco del 29/12/2026): [minutos antes de la salida, minutos después de la llegada] en los que no se arma nada.
+// Hasta la v58.63 eran 3 h y 2 h para todos, pensados para un vuelo: a quien viaja en tren o en auto le sacaban media jornada.
+//   avión: llegar al aeropuerto y despachar; al llegar, salir y entrar a la ciudad · barco: embarque con tiempo, puerto cerca
+//   tren y autobús: la estación está en la ciudad · auto: cargar y salir · otro (o un medio que no se conoce): el más largo, el de antes
+export const BUFS = { avion: [180, 120], barco: [120, 60], tren: [60, 60], bus: [60, 60], auto: [30, 30], otro: [180, 120] };
+export const bufOf = type => { const b = BUFS[kindOf(type)[0]] || BUFS.otro; return { before: b[0], after: b[1] }; };
 const TIME = /^\d{1,2}:\d{2}$/;
 
 // Pares de tramos seguidos: de uno a otro hay un traslado
@@ -63,14 +67,15 @@ export function active() {
   return pairs().map(p => ({ p, t: recOf(p.key) })).filter(x => statusOf(x.p) === 'ok')
     .map(x => ({ ...x, dep: x.p.from.end, depM: hm(x.t.depT), arr: arrDateOf(x.p, x.t), arrM: hm(x.t.arrT) }));
 }
-// Lo que pide el traslado a una jornada k: hasta qué hora se arma (salida − 3 h) y desde cuál (llegada + 2 h)
+// Lo que pide el traslado a una jornada k: hasta qué hora se arma (salida − el margen de su medio) y desde cuál (llegada + el margen de su medio)
 export function windowOf(k) {
   const w = { from: 0, until: Infinity, out: null, in: null };
   const j = journeys()[k];
   if (!j) return w;
   for (const x of active()) {
-    if (x.p.from.id === j.legId && x.dep === j.date) { w.until = Math.min(w.until, x.depM - BUF_BEFORE); w.out = x; }
-    if (x.p.to.id === j.legId && x.arr === j.date) { w.from = Math.max(w.from, x.arrM + BUF_AFTER); w.in = x; }
+    const b = bufOf(x.t.type);
+    if (x.p.from.id === j.legId && x.dep === j.date) { w.until = Math.min(w.until, x.depM - b.before); w.out = x; }
+    if (x.p.to.id === j.legId && x.arr === j.date) { w.from = Math.max(w.from, x.arrM + b.after); w.in = x; }
   }
   return w;
 }
