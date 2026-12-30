@@ -50,8 +50,10 @@ CASOS = [
          ops=dict(days={2: {'on': False}})),
     # Madrid 19–22 y Roma 22–24: el 22 se sale de Madrid a las 14:00 (se arma hasta las 11:00) y se llega a Roma a las 16:30 (se arma desde las 18:30).
     # k: Madrid 0 a 3, Roma 4 a 6. Roma tiene preferencias propias.
+    # v58.64: el margen depende del medio y esas horas (3 h antes, 2 h después) hoy son las del avión: el traslado pasa de 'tren' a 'avion' para que lo
+    # grabado en assets/wz_parity.json (until 660, from 1110) siga valiendo sin regrabarlo. Con 'tren' serían 13:00 y 17:30 (lo prueba t82).
     dict(n='dos_ciudades', setup=dict(**MADRID, extra={**PD, 'trip': DOS, 'cityPrefs': {'roma': ROMA_PROPIAS},
-                                                       'transfers': {'L1>L2': {'type': 'tren', 'depT': '14:00', 'arrT': '16:30', 'arrDate': '2027-01-22'}}}),
+                                                       'transfers': {'L1>L2': {'type': 'avion', 'depT': '14:00', 'arrT': '16:30', 'arrDate': '2027-01-22'}}}),
          ops=dict(walks=1, days={5: {'hard': '18:00'}})),
     # el mismo viaje con el traslado omitido: las dos jornadas del 22 no se arman solas
     dict(n='traslado_omitido', setup=dict(**MADRID, extra={**PD, 'trip': DOS, 'transfers': {'L1>L2': {'skip': True}}}), ops={}),

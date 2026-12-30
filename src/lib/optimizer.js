@@ -371,7 +371,7 @@ export function simulate(order, ctx, cache) {
   }
   const straightKm = all.reduce((s2, l) => s2 + l.straight, 0);
   const end = t + (b ? b.min : 0);
-  // día de salida de una ciudad: si el recorrido no termina antes de la hora límite (salida − 3 h), se castiga y se avisa
+  // día de salida de una ciudad: si el recorrido no termina antes de la hora límite (salida − el margen de su medio), se castiga y se avisa
   const overTransfer = ctx.endMax != null && its.length ? Math.max(0, end - ctx.endMax) : 0;
   pen += overTransfer * 6;
   // «Hasta las…» elegido: se castiga pasarse (una visita con hora fija puede pasarlo: se avisa y no se mueve sola)

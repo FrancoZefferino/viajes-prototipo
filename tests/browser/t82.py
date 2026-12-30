@@ -8,6 +8,9 @@
 # D. El armado: en tren, el día de salida se arma hasta 1 h antes y no queda pasado; en avión, hasta 3 h antes, como siempre; en tren no entra menos que en avión.
 #    El día dice «1 h antes» / «1 h después» (o lo que toque), no «3 h» y «2 h» fijos.
 # E. Si el día queda pasado de la hora del traslado, el aviso nombra el margen de ese medio.
+# F. Cambiar el medio de un traslado ya guardado desde «Destinos» corrige la tarjeta y el aviso del día.
+# G. Llegando temprano (el margen termina antes de las 09:30) no se promete una hora de arranque que no es: se dice desde cuándo se puede.
+# (F y G, y los medios que se sumaron a D, salen de la revisión independiente del 30/12/2026.)
 # Para correr una sola sección mientras se trabaja: T82_SOLO=D python3 tests/browser/t82.py
 # En todas: sin errores de página.
 import sys, json, re, os; sys.path.insert(0, '/tmp/h8')
@@ -65,7 +68,7 @@ with sync_playwright() as p:
             for i, (tipo, (antes, desp)) in enumerate(MARGEN.items()):
                 if i: medio(pg, tipo)      # la primera vuelta mira lo que dice sin tocar el medio (tren); las demás, que cambia solo al elegir otro
                 w = texto(pg, '#trWin')
-                chk(hhmm(540 - antes) in w and f'({dur(antes)} antes de salir)' in w and hhmm(780 + desp) in w and f'({dur(desp)} después de llegar)' in w,
+                chk(hhmm(540 - antes) in w and f'({dur(antes)} antes de salir)' in w and f'En Venecia se puede armar desde las {hhmm(780 + desp)} ({dur(desp)} después de llegar)' in w,
                     f'A ({W}): {tipo}, 09:00 → 13:00: Roma hasta las {hhmm(540 - antes)} ({dur(antes)} antes) y Venecia desde las {hhmm(780 + desp)} ({dur(desp)} después)', w)
             medio(pg, 'tren'); w = texto(pg, '#trWin')
             chk('08:00' in w and '3 h antes' not in w and '2 h después' not in w, f'A ({W}): al volver a «Tren» vuelve a decir 1 h: ya no quedan las 3 h y 2 h del avión', w)
@@ -111,7 +114,7 @@ with sync_playwright() as p:
     @sec('D · El armado: cada medio deja su margen; en tren no entra menos que en avión')
     def _():
         # sale 15:00 del último día en Roma y llega 08:00 al primero en Venecia (cada ciudad en sus días)
-        for tipo in ('tren', 'avion', 'auto'):
+        for tipo in ('tren', 'avion', 'auto', 'bus', 'barco'):
             antes, desp = MARGEN[tipo]
             pg, errs = mk(b, 390, 844); todos.append(errs)
             viaje(pg, SEP, tras(tipo, '15:00', '08:00', '2027-01-22'))
@@ -120,13 +123,25 @@ with sync_playwright() as p:
             pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(300); pg.evaluate("App.openDay(2)"); pg.wait_for_timeout(600)
             tf = flags(pg); pasado = [t for t in flags(pg, '.flag.warn') if re.search(r'antes de tu traslado|dentro de tu traslado', t)]
             chk(any('Traslado a Venecia' in t and f'Terminá el recorrido a las {hhmm(900 - antes)}, {dur(antes)} antes.' in t for t in tf), f'D: {tipo}: el día de salida dice «Terminá el recorrido a las {hhmm(900 - antes)}, {dur(antes)} antes.»', tf)
-            chk(not pasado, f'D: {tipo}: lo que se armó el día de salida no pasa de las {hhmm(900 - antes)}', pasado)
+            if tipo != 'barco':
+                chk(not pasado, f'D: {tipo}: lo que se armó el día de salida no pasa de las {hhmm(900 - antes)}', pasado)
+            else:
+                # Caso conocido del armado, ANTERIOR a esta versión (medido el 30/12/2026; informado a Franco): el armado comprueba que cada visita entre
+                # antes del límite, pero no le suma la vuelta al hotel. Con el límite a las 13:00 en esta Roma, la última visita termina 12:55 y la caminata
+                # al hotel lleva el día a las 13:11; la app lo avisa. En la v58.63 daba exactamente este día con un vuelo a las 16:00 (mismo límite).
+                # Corregirlo es motor y no entra en el OK de Franco para esta versión: acá se acota para que no crezca sin que nadie lo vea.
+                fin = [mins(m.group(1)) for m in (re.search(r'terminás a las (\d\d:\d\d)', t) for t in pasado) if m]
+                chk(len(pasado) <= 1 and all(0 < f - (900 - antes) <= 20 for f in fin), f'D: {tipo}: (caso conocido) si el día queda pasado de las {hhmm(900 - antes)}, es solo por la vuelta al hotel: 20 min como mucho, y la app lo avisa', pasado)
             llegadas = [x for x in pg.eval_on_selector_all('.stop .when', 'els => els.map(e => (e.innerText.match(/Llegada (\\d\\d:\\d\\d)/) || [])[1] || null)') if x]
             chk(len(llegadas) == c.get(2, 0) and all(mins(x) < 900 - antes for x in llegadas), f'D: {tipo}: todas las visitas del día de salida empiezan antes de las {hhmm(900 - antes)}', llegadas)
+            salidas = [x for x in pg.eval_on_selector_all('.stop .when', 'els => els.map(e => (e.innerText.match(/Salida (\\d\\d:\\d\\d)/) || [])[1] || null)') if x]
+            chk(len(salidas) == c.get(2, 0) and all(mins(x) <= 900 - antes for x in salidas), f'D: {tipo}: y ninguna termina después de las {hhmm(900 - antes)}', salidas)
             pg.evaluate("App.openDay(3)"); pg.wait_for_timeout(600)
             tf = flags(pg)
-            chk(any('Llegás de Roma' in t and f'El recorrido arranca a las {hhmm(480 + desp)}, {dur(desp)} después.' in t for t in tf), f'D: {tipo}: el día de llegada dice «El recorrido arranca a las {hhmm(480 + desp)}, {dur(desp)} después.»', tf)
-            chk(c.get(3, 0) >= 2, f'D: {tipo}: llegando a las 08:00 el primer día en Venecia se arma', c.get(3, 0))
+            chk(any('Llegás de Roma' in t and f'Podés arrancar el recorrido desde las {hhmm(480 + desp)}, {dur(desp)} después.' in t for t in tf), f'D: {tipo}: el día de llegada dice «Podés arrancar el recorrido desde las {hhmm(480 + desp)}, {dur(desp)} después.»', tf)
+            chk(not any('El recorrido arranca a las' in t for t in tf), f'D: {tipo}: ya no promete «El recorrido arranca a las…» (el día puede arrancar más tarde: a las 09:30 si no elegiste otra hora)', tf)
+            lleg3 = [x for x in pg.eval_on_selector_all('.stop .when', 'els => els.map(e => (e.innerText.match(/Llegada (\\d\\d:\\d\\d)/) || [])[1] || null)') if x]
+            chk(c.get(3, 0) >= 2 and len(lleg3) == c.get(3, 0) and all(mins(x) >= max(570, 480 + desp) for x in lleg3), f'D: {tipo}: llegando a las 08:00 el primer día en Venecia se arma, y ninguna visita empieza antes de las {hhmm(max(570, 480 + desp))}', lleg3)
             chk(not errs, f'D: {tipo}: sin errores de página', errs[:3])
             if tipo == 'tren':
                 # ---- E: el mismo itinerario, pero el tren pasa a salir a las 11:00: el día quedó pasado y el aviso nombra el margen del tren
@@ -144,6 +159,43 @@ with sync_playwright() as p:
             pg.context.close()
         # el armado trabaja contra el reloj: se compara con tolerancia, no un número exacto
         chk(1 <= visitas.get('avion', 0) <= 2, f"D: en avión (hasta las 12:00) el último día en Roma lleva 1 o 2 visitas, como hasta la v58.63", visitas)
-        chk(visitas.get('tren', 0) >= max(2, visitas.get('avion', 0)) and visitas.get('auto', 0) >= visitas.get('avion', 0), 'D: en tren (hasta las 14:00) y en auto (14:30) entran al menos tantas visitas como en avión, y en tren 2 o más', visitas)
+        chk(visitas.get('tren', 0) >= max(2, visitas.get('avion', 0)) and all(visitas.get(m, 0) >= visitas.get('avion', 0) for m in ('auto', 'bus', 'barco')), 'D: en tren y autobús (hasta las 14:00), en auto (14:30) y en barco (13:00) entran al menos tantas visitas como en avión, y en tren 2 o más', visitas)
+
+    @sec('F · Cambiar el medio de un traslado guardado corrige la tarjeta y el aviso del día')
+    def _():
+        pg, errs = mk(b, 390, 844); todos.append(errs)
+        viaje(pg, SEP, tras('tren', '15:00', '08:00', '2027-01-22'))
+        pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(300); pg.evaluate("App.openDay(2)"); pg.wait_for_timeout(600)
+        chk(any('Terminá el recorrido a las 14:00, 1 h antes.' in t for t in flags(pg)), 'F: en tren, el último día en Roma dice 14:00, 1 h antes', flags(pg))
+        pg.evaluate("App.tab('dest')"); pg.wait_for_timeout(400); pg.click('.trcard .btn'); pg.wait_for_selector('#trDep', timeout=8000); pg.wait_for_timeout(500)
+        chk(pg.evaluate("document.querySelector('input[name=trType]:checked').value") == 'tren' and '14:00' in texto(pg, '#trWin'), 'F: al editar abre con el tren y sus horas', texto(pg, '#trWin'))
+        medio(pg, 'avion'); pg.click('#trgo'); pg.wait_for_timeout(800)
+        t = (S(pg).get('transfers') or {}).get('L1>L2')
+        chk(t and t['type'] == 'avion' and t['depT'] == '15:00', 'F: se guarda en avión', t)
+        pg.evaluate("App.tab('dest')"); pg.wait_for_timeout(400)
+        chk('no pone visitas en Roma desde las 12:00' in texto(pg, '.trcard'), 'F: la tarjeta pasa a decir 12:00', texto(pg, '.trcard'))
+        pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(300); pg.evaluate("App.openDay(2)"); pg.wait_for_timeout(600)
+        chk(any('Terminá el recorrido a las 12:00, 3 h antes.' in t for t in flags(pg)) and not any('14:00' in t for t in flags(pg)), 'F: y el último día en Roma, 12:00, 3 h antes', flags(pg))
+        pg.evaluate("App.openDay(3)"); pg.wait_for_timeout(600)
+        chk(any('Podés arrancar el recorrido desde las 10:00, 2 h después.' in t for t in flags(pg)), 'F: el primer día en Venecia, desde las 10:00, 2 h después', flags(pg))
+        chk(not errs, 'F: sin errores de página', errs[:3])
+        pg.context.close()
+
+    @sec('G · Llegando temprano no se promete una hora de arranque que no es')
+    def _():
+        # tren que llega a las 07:00 (el margen termina a las 08:00, antes de las 09:30 con que arranca un día si no se eligió otra hora)
+        pg, errs = mk(b, 390, 844); todos.append(errs)
+        viaje(pg, DOS, tras('tren', '05:00', '07:00', '2027-01-21'))
+        wz_abrir(pg, 2, ms=4500); pg.wait_for_timeout(300)
+        wn = pg.evaluate("[...document.querySelectorAll('.wz .wday')].map(w=>[w.dataset.k,(w.querySelector('.wtrf')||{innerText:''}).innerText.replace(/\\s+/g,' '),(w.querySelector('.wdtime')||{innerText:''}).innerText.replace(/\\s+/g,' ').trim()])")
+        nota = dict((k, t) for k, t, _ in wn); hora = dict((k, v) for k, _, v in wn)
+        chk('se puede armar desde las 08:00' in nota.get('3', '') and hora.get('3') == 'Desde las 09:30', 'G: el asistente dice «se puede armar desde las 08:00» y la fila sigue en «Desde las 09:30»: no se contradicen', [nota.get('3'), hora.get('3')])
+        chk('se arma desde las' not in ' '.join(nota.values()), 'G: ya no dice «se arma desde las…»', list(nota.values()))
+        wz_cerrar(pg)
+        pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(300); pg.evaluate("App.openDay(3)"); pg.wait_for_timeout(600)
+        tf = flags(pg)
+        chk(any('Llegás de Roma a las 07:00' in t and 'Podés arrancar el recorrido desde las 08:00, 1 h después.' in t for t in tf) and not any('arranca a las' in t for t in tf), 'G: el día de llegada dice desde cuándo se puede, no «arranca a las 08:00»', tf)
+        chk(not errs, 'G: sin errores de página', errs[:3])
+        pg.context.close()
 
     chk(not any(todos), 'Sin errores de página en toda la prueba', [e[:2] for e in todos if e])

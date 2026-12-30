@@ -141,7 +141,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   const EX = new Set(exclude);
   const DAY0 = 570;   // 9:30, cuando arranca un día normal
   const slot = d => (slots && slots[d]) || { from: DAY0, keep: [] };
-  // until: hasta qué hora se arma ese día (día de salida de una ciudad: la hora del traslado menos 3 h). Sin dato, no hay tope.
+  // until: hasta qué hora se arma ese día (día de salida de una ciudad: la hora del traslado menos el margen de su medio, lib/transfers.js). Sin dato, no hay tope.
   const untilOf = d => (slot(d).until == null ? Infinity : slot(d).until);
   const restricted = d => slot(d).from > DAY0 || untilOf(d) < Infinity;
   // un día con menos de 75 minutos de margen entre "desde" y "hasta" (o con un traslado que lo ocupa) no se arma: queda para el traslado

@@ -49,7 +49,7 @@ export function dayHours({ saved, ref, start = null, limit = null, gen = null })
 }
 
 // La hora con la que arranca un día que NO se está completando.
-// base: «Empezar a las» (general o propio), en minutos · prevEnd: si ese día se cambia de ciudad, cuándo termina la primera · twFrom: llegada del traslado + 2 h.
+// base: «Empezar a las» (general o propio), en minutos · prevEnd: si ese día se cambia de ciudad, cuándo termina la primera · twFrom: llegada del traslado + el margen de su medio.
 // forced: la hora no la eligió la persona (la impone el cambio de ciudad o la llegada): esas visitas no llevan «no antes de las…».
 export function dayDefault({ base, prevEnd = null, twFrom = 0 }) {
   let m = prevEnd != null ? ceil15(prevEnd) : base, forced = prevEnd != null;
@@ -58,7 +58,7 @@ export function dayDefault({ base, prevEnd = null, twFrom = 0 }) {
 }
 
 // ¿Qué le falta al horario de un día elegido? null si está bien.
-// from: texto «HH:MM» con el que arranca · until: minutos de la «Hora máxima» (o null) · floor: llegada del traslado + 2 h (minutos)
+// from: texto «HH:MM» con el que arranca · until: minutos de la «Hora máxima» (o null) · floor: llegada del traslado + el margen de su medio (minutos)
 export function slotError({ from, hard, until, floor = 0 }) {
   const ok = typeof from === 'string' && /^\d{1,2}:\d{2}$/.test(from);
   if (ok && hm(from) < START_MIN) return 'early';

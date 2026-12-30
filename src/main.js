@@ -726,7 +726,7 @@ function trLive(alSalir) {
   const A = esc(cityName(p.from.city)), B = esc(cityName(p.to.city)), bf = bufOf(t.type), until = hm(t.depT) - bf.before, from = hm(t.arrT) + bf.after;
   const sale = until > 0 ? `En ${A} el recorrido tiene que terminar a las <b>${fmt(until)}</b> (${fmtDur(bf.before)} antes de salir).` : `En ${A} no se arma nada ese día: salís muy temprano.`;
   const llega = arrDateOf(p, t) !== p.to.start ? `En ${B}, tu primer día se arma completo.`
-    : from < 24 * 60 ? `En ${B} se arma desde las <b>${fmt(from)}</b> (${fmtDur(bf.after)} después de llegar).` : `En ${B} no se arma nada ese día: llegás muy tarde.`;
+    : from < 24 * 60 ? `En ${B} se puede armar desde las <b>${fmt(from)}</b> (${fmtDur(bf.after)} después de llegar).` : `En ${B} no se arma nada ese día: llegás muy tarde.`;
   trPut(w, er ? '' : `${ic('clock', 14)} ${sale} ${llega}`);
 }
 function trSave() {
@@ -1760,7 +1760,7 @@ function legRow(l, fromHotel, back, tour, cid) {
 // Avisos de un día con traslado entre ciudades (llegada o salida), también cuando el día está libre
 function trFlags(d) {
   const tw = windowOf(d); let h = '';
-  if (tw.in) h += `<div class="flag free trflag">${ic(kindOf(tw.in.t.type)[2])} <span>Llegás de ${esc(cityName(tw.in.p.from.city))} a las <b>${fmt(tw.in.arrM)}</b>${tw.in.t.ref ? ' (' + esc(tw.in.t.ref) + ')' : ''}. El recorrido arranca a las <b>${fmt(tw.from)}</b>, ${fmtDur(bufOf(tw.in.t.type).after)} después.</span></div>`;
+  if (tw.in) h += `<div class="flag free trflag">${ic(kindOf(tw.in.t.type)[2])} <span>Llegás de ${esc(cityName(tw.in.p.from.city))} a las <b>${fmt(tw.in.arrM)}</b>${tw.in.t.ref ? ' (' + esc(tw.in.t.ref) + ')' : ''}. Podés arrancar el recorrido desde las <b>${fmt(tw.from)}</b>, ${fmtDur(bufOf(tw.in.t.type).after)} después.</span></div>`;   // v58.64: «desde», no «arranca a las»: si el margen termina antes de tu hora de inicio (09:30 si no elegiste otra), el día arranca a esa hora
   if (tw.out) h += `<div class="flag free trflag">${ic(kindOf(tw.out.t.type)[2])} <span>Traslado a ${esc(cityName(tw.out.p.to.city))}: <b>${esc(lineOf(tw.out))}</b>${tw.out.t.ref ? ' (' + esc(tw.out.t.ref) + ')' : ''}. Terminá el recorrido a las <b>${fmt(Math.max(0, tw.until))}</b>, ${fmtDur(bufOf(tw.out.t.type).before)} antes.</span></div>`;
   return h;
 }
@@ -3076,7 +3076,7 @@ const wzHoursHtml = (pre, h, sinDesde) => `${sinDesde ? '' : `<label class="wzli
 // Nota de un día que tiene un traslado entre ciudades
 function wdTrf(j) {
   const t = j.tw || {}, out = [];
-  if (t.in) out.push(`${ic(kindOf(t.in.t.type)[2], 14)} Llegás a las ${fmt(t.in.arrM)}: se arma desde las ${fmt(t.from)}.`);
+  if (t.in) out.push(`${ic(kindOf(t.in.t.type)[2], 14)} Llegás a las ${fmt(t.in.arrM)}: se puede armar desde las ${fmt(t.from)}.`);   // v58.64: «se puede armar desde»: la hora de inicio de la fila puede ser más tarde
   if (t.out) out.push(`${ic(kindOf(t.out.t.type)[2], 14)} Traslado a las ${fmt(t.out.depM)}: se arma hasta las ${fmt(Math.max(0, t.until))}.`);
   if (j.skipped) out.push(`${ic('triangle-alert', 14)} Traslado omitido: este día no se arma solo.`);
   return out.length ? `<div class="wtrf">${out.join(' ')}</div>` : '';
