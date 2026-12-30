@@ -126,12 +126,14 @@ with sync_playwright() as p:
             if tipo != 'barco':
                 chk(not pasado, f'D: {tipo}: lo que se armó el día de salida no pasa de las {hhmm(900 - antes)}', pasado)
             else:
-                # Caso conocido del armado, ANTERIOR a esta versión (medido el 30/12/2026; informado a Franco): el armado comprueba que cada visita entre
-                # antes del límite, pero no le suma la vuelta al hotel. Con el límite a las 13:00 en esta Roma, la última visita termina 12:55 y la caminata
-                # al hotel lleva el día a las 13:11; la app lo avisa. En la v58.63 daba exactamente este día con un vuelo a las 16:00 (mismo límite).
+                # Caso conocido del armado, ANTERIOR a esta versión (medido el 30/12/2026; informado a Franco): el armado mira que cada lugar quepa
+                # por separado y que los minutos del día alcancen más o menos; no comprueba el recorrido completo contra el límite. En el caso visto
+                # (límite a las 13:00 en esta Roma) lo que se pasó fue la vuelta al hotel: la última visita termina 12:55 y la caminata lleva el día
+                # a las 13:11; la app lo avisa. En la v58.63 daba exactamente este día con un vuelo a las 16:00 (mismo límite).
                 # Corregirlo es motor y no entra en el OK de Franco para esta versión: acá se acota para que no crezca sin que nadie lo vea.
                 fin = [mins(m.group(1)) for m in (re.search(r'terminás a las (\d\d:\d\d)', t) for t in pasado) if m]
-                chk(len(pasado) <= 1 and all(0 < f - (900 - antes) <= 20 for f in fin), f'D: {tipo}: (caso conocido) si el día queda pasado de las {hhmm(900 - antes)}, es solo por la vuelta al hotel: 20 min como mucho, y la app lo avisa', pasado)
+                # cada aviso tiene que traer su hora (si no, la cota de abajo se cumpliría sola con una lista vacía)
+                chk(len(pasado) <= 1 and len(fin) == len(pasado) and all(0 < f - (900 - antes) <= 20 for f in fin), f'D: {tipo}: (caso conocido) si el día queda pasado de las {hhmm(900 - antes)}, es por 20 min como mucho (en el caso visto, la vuelta al hotel), y la app lo avisa', pasado)
             llegadas = [x for x in pg.eval_on_selector_all('.stop .when', 'els => els.map(e => (e.innerText.match(/Llegada (\\d\\d:\\d\\d)/) || [])[1] || null)') if x]
             chk(len(llegadas) == c.get(2, 0) and all(mins(x) < 900 - antes for x in llegadas), f'D: {tipo}: todas las visitas del día de salida empiezan antes de las {hhmm(900 - antes)}', llegadas)
             salidas = [x for x in pg.eval_on_selector_all('.stop .when', 'els => els.map(e => (e.innerText.match(/Salida (\\d\\d:\\d\\d)/) || [])[1] || null)') if x]
