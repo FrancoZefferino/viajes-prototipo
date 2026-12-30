@@ -293,8 +293,10 @@ t(r.notes.length === 2 && r.notes.every(n => /^Saqué «lt-[pq]» del Día 1 par
 d = reset(2); ids = CUATRO();
 S.assign = ids.map(id => entry(id, d));
 antes = JSON.stringify(S.assign.find(a => a.id === 'lt-z'));
-r = repairDays({ days: [0, 1], made: S.assign.filter(a => a.id !== 'lt-m') });
+// (el otro día tiene su «no antes de las 10:00»: lo que se pasa lo toma, y lo que vuelve tiene que quedar sin él, como estaba)
+r = repairDays({ days: [0, 1], made: S.assign.filter(a => a.id !== 'lt-m'), afterOf: k => (k === 0 ? '10:00' : null) });
 t(over(d) === 0 && !r.removed.length && r.moved.map(x => x.id).sort().join() === 'lt-p,lt-q' && dayOf('lt-z') === d && dayOf('lt-m') === d, 'con otro día con lugar: se pasan las dos de 50 y la de 30 queda en su día', [over(d), r.moved.map(x => x.id), r.removed, S.assign.map(a => a.id + ':' + a.day)]);
+t(S.assign.filter(a => a.day === 0).every(a => a.after === '10:00'), 'control: las que se pasaron tomaron el «no antes de las 10:00» del otro día', S.assign.map(a => [a.id, a.day, a.after]));
 t(JSON.stringify(S.assign.find(a => a.id === 'lt-z')) === antes && r.notes.length === 2 && !r.notes.some(n => /lt-z/.test(n)), 'la que volvió queda exactamente como estaba y no se la nombra', [S.assign.find(a => a.id === 'lt-z'), r.notes]);
 
 // y si la de 120 min es un imprescindible que se puede pasar a otro día, se pasa ese solo: un cambio en vez de dos, y no se pierde nada
@@ -302,6 +304,17 @@ d = reset(2); ids = CUATRO();
 S.assign = ids.map(id => entry(id, d));
 r = repairDays({ days: [0, 1], made: S.assign.slice(), must: ['lt-m'] });
 t(over(d) === 0 && !r.removed.length && r.moved.length === 1 && r.moved[0]?.id === 'lt-m' && dayOf('lt-m') === 0 && S.assign.length === 4, 'un imprescindible que solo alcanza y tiene lugar en otro día: se pasa ese (un cambio en vez de dos)', [over(d), r.moved.map(x => x.id), r.removed]);
+
+// de dos que podrían volver pero no las dos juntas, vuelve la más importante. Con dos visitas de 30 («lt-z», y «lt-y», la menos importante de todas):
+// salen las cuatro opcionales y, con las dos de 50 afuera, entra una sola de 30
+d = reset(1); ids = CUATRO(); mk('lt-y', 40.4175, -3.6995, 30);
+S.assign = [...ids, 'lt-y'].map(id => entry(id, d));
+{
+  const sin = (...fuera) => { const todo = S.assign; S.assign = todo.filter(a => !fuera.includes(a.id)); const o = over(d); S.assign = todo; return o; };
+  t(sin('lt-p', 'lt-q', 'lt-y') === 0 && sin('lt-p', 'lt-q', 'lt-z') === 0 && sin('lt-p', 'lt-q') > 0, 'control: sin las dos de 50, entra cualquiera de las de 30 pero no las dos', [sin('lt-p', 'lt-q', 'lt-y'), sin('lt-p', 'lt-q', 'lt-z'), sin('lt-p', 'lt-q')]);
+}
+r = repairDays({ days: [0], made: S.assign.slice(), must: ['lt-m'] });
+t(over(d) === 0 && dayOf('lt-z') === d && dayOf('lt-y') === null && r.removed.map(x => x.id).sort().join() === 'lt-p,lt-q,lt-y', 'vuelve «lt-z» (más importante) y «lt-y» queda afuera', [over(d), r.removed.map(x => x.id), S.assign.map(a => a.id)]);
 
 // 20) primero lo que con un solo cambio alcanza: tres de 50 y una de 30 (la menos importante). Sacar la de 30 no alcanza; sacar una de 50, sí
 d = reset(1); ids = TRES(); mk('lt-z', 40.4168, -3.6991, 30);
@@ -346,6 +359,21 @@ t(r.notes.length === 1 && r.notes[0] === 'Pasé «lt-a» del Día 2 al Día 1 pa
   }
   t(!sacados.length, 'con cualquier tope de cálculos (de 1 a 60), habiendo otro día con lugar nunca se saca una visita', sacados);
   t(!malos.length, 'y el resultado es siempre uno de dos: una visita pasada y el día dentro del límite, o nada tocado', malos);
+}
+
+// 24) (segunda ronda de revisión) el repaso no deja el mismo lugar dos veces en un día. «lt-x» cierra 09:40 y el repaso de horarios lo cambia por
+// «lt-s» (10 min); después, para entrar en el límite, este paso saca «lt-s» y otra visita, y no puede volver a traer «lt-s» cambiándolo por otra
+// (si lo hiciera, al devolver lo que no hacía falta quedaría dos veces, y los avisos dirían «Saqué «lt-s»» con «lt-s» en el día)
+d = reset(1);
+mk('lt-M', 40.4200, -3.7038, 100); mk('lt-q', 40.4136, -3.7038, 60); mk('lt-p', 40.4168, -3.7085, 70); mk('lt-x', 40.4168, -3.7000, 30, { close: '09:40' }); mk('lt-s', 40.4170, -3.7000, 10);
+S.assign = ['lt-M', 'lt-q', 'lt-p', 'lt-x'].map(id => entry(id, d));
+r = repairDays({ days: [0], made: S.assign.slice(), must: ['lt-M'], spare: { monumento: [{ id: 'lt-s' }] } });
+{
+  const enDia = S.assign.filter(a => a.day === d).map(a => a.id);
+  t(new Set(enDia).size === enDia.length, 'ningún lugar queda dos veces en el día', enDia);
+  t(over(d) === 0 && enDia.includes('lt-M'), `el día entra (termina ${hhmm(fin(d))}) y el imprescindible sigue`, [over(d), enDia]);
+  const sacados = r.notes.filter(n => /^Saqué/.test(n)).flatMap(n => n.match(/«[^»]+»/g) || []).map(x => x.slice(1, -1));
+  t(!sacados.some(id => enDia.includes(id)), 'ningún aviso dice «Saqué» de un lugar que sigue en el día', [r.notes, enDia]);
 }
 
 clean();

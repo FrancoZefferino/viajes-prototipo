@@ -320,8 +320,10 @@ export function repairDays(o = {}) {
   // El día nunca queda sin visitas: si le queda una sola, esa no se saca ni se pasa (solo se la puede cambiar por otra parecida más corta).
   // Todo o nada, como con las reservas: si al final el día se sigue pasando (lo causa una entrada, un imprescindible, algo que ya tenías o la
   // única visita del día), se deshace lo que se probó y el día queda como estaba, con su aviso en pantalla. Un día que entra no se toca.
+  // (Como se empieza por lo menos importante, con un exceso muy grande —medido: 150 min o más— puede quedar una sola visita larga que no se
+  // puede sacar, aunque otra combinación hubiera entrado: también ahí se deshace todo y el día queda con su aviso, como antes de la v58.65.)
   // Y no se toca de más: cuando hicieron falta varios cambios (ninguno alcanzaba solo y se empezó por lo menos importante), al final vuelve a
-  // su lugar lo que, con los demás cambios hechos, ya no hacía falta.
+  // su lugar lo que, con los demás cambios hechos, ya no hacía falta (mientras alcancen los cálculos: si se corta el tope, queda como está).
   const pasaDe = sim => Math.max(sim.overTransfer || 0, sim.overLimit || 0);   // minutos después del límite (el más temprano de los dos manda)
   const pasaEl = d => { const ev = evalUpTo(d); return ev.order.length ? pasaDe(ev.sim) : 0; };
   function dentroDelLimite(d) {
@@ -338,7 +340,8 @@ export function repairDays(o = {}) {
     const solo = () => entriesOf(d).length <= 1;   // la única visita del día: ni se pasa ni se saca
     const hecho = [];   // lo que se pasó o se sacó en este día (para devolver, al final, lo que no hizo falta)
     const pasa = c => relocate(c.e, d, null, motivo) && !!hecho.push({ e: c.e, list: log.moved, item: log.moved[log.moved.length - 1] });
-    const saca = c => { const i = S.assign.indexOf(c.e); return drop(c.e, d, null, motivo) && !!hecho.push({ e: c.e, i, list: log.removed, item: log.removed[log.removed.length - 1] }); };
+    const sacadas = new Set();   // lo que este paso sacó de este día: no vuelve cambiándolo por otra visita (quedaría repetido si después se lo devuelve)
+    const saca = c => { const i = S.assign.indexOf(c.e), id = c.e.id; if (!drop(c.e, d, null, motivo)) return false; sacadas.add(id); hecho.push({ e: c.e, i, list: log.removed, item: log.removed[log.removed.length - 1] }); return true; };
     for (let step = 0; step < 8 && pasaEl(d); step++) {
       const now = pasaEl(d), list = [];
       for (const e of entriesOf(d).filter(x => repairable(x, d))) {
@@ -350,10 +353,10 @@ export function repairDays(o = {}) {
       }
       list.sort((a, b) => (must.has(a.e.id) - must.has(b.e.id)) || ((a.min > 0) - (b.min > 0)) || (rank(b.e.id) - rank(a.e.id)) || (a.min - b.min));
       if (!list.length) break;
-      const entra = () => !pasaEl(d);
+      const entra = c => () => !pasaEl(d) && !sacadas.has(c.e.id);   // (mientras se prueba el cambio, c.e.id ya es el lugar nuevo)
       // primero las que solas alcanzan; recién si ninguna se puede tocar, las que solo recortan minutos
       // si se acabaron los cálculos no se saca nada: no se llegó a probar otro día
-      const act = l => (!solo() && l.some(pasa)) || l.some(c => swap(c.e, d, null, entra, motivo)) || (!log.stopped && !solo() && l.some(saca));
+      const act = l => (!solo() && l.some(pasa)) || l.some(c => swap(c.e, d, null, entra(c), motivo)) || (!log.stopped && !solo() && l.some(saca));
       const ok = act(list.filter(c => !c.min)) || act(list.filter(c => c.min));
       if (!ok) { list.forEach(c => tried.add(c.e)); if (log.stopped) break; }
     }
