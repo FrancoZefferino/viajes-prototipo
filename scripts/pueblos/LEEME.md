@@ -123,9 +123,11 @@ regla.mjs + el catálogo    ┘                         │
   lugar queda con el título «Lugar»; al restaurar una copia de seguridad esa entrada se descarta (`src/lib/backup.js`); y una caminata propia
   que lo usaba de punta se descarta al importar (`src/lib/share.js`). Redirigir el id viejo al que quedó es migrar datos guardados: necesita
   el OK de Franco. **La próxima vez que haya que sacar un id publicado, decidir primero si se redirige.**
-- **Un pueblo que aparece dos veces en el viaje** (ida y vuelta): el paseo va la primera vez; la segunda no se repite, tampoco con «Paseos a
-  pie» prendido (queda fuera de la búsqueda de ese tramo: `repetido`, en `planAll` de `src/main.js`). Los demás lugares sí pueden repetirse
-  entre las dos estadías: ya pasaba antes de la v58.60 (lo armado en un tramo no se excluye del siguiente) y no se tocó.
+- **Un pueblo que aparece dos veces en el viaje** (ida y vuelta): desde la v58.66 las dos estadías se arman juntas, en una sola llamada con
+  todos sus días (`tandasDeArmado`, `src/lib/estadias.js`), así que el paseo va una vez y ningún lugar se repite. Si las dos estadías tienen
+  alojamientos distintos se arman aparte: el paseo va la primera vez y la segunda no se repite, tampoco con «Paseos a pie» prendido
+  (`repetido`, en `planAll` de `src/main.js`), y la segunda no vuelve a proponer lo que puso la primera (`tomadoPorOtras`). Un pueblo tiene
+  pocos lugares: en la vuelta pueden quedar días con pocas visitas o libres, en vez de repetir lo ya visto. Se prueba en t78 (sección J) y t84 (E, E2 y E3).
 - **Ningún día del pueblo se puede armar** (todos con excursión o sin horario): el paseo no entra y el armado lo avisa.
 - **Ajuste por caminata**: si el paseo del pueblo es lo que hace pasar el día de lo que la persona quiere caminar, la ventana dice «es el
   paseo del pueblo. Si querés caminar menos, lo podés sacar a mano» (motivo `pueblo` en `src/lib/exceso.js`), no «es imprescindible para vos».

@@ -2,11 +2,17 @@ name: Pruebas de la rama
 # Valida una rama de trabajo (v58-9, etapa-1…) en una máquina limpia de GitHub: pruebas unitarias, que docs/ciudades salga igual del armado
 # y control de claves. No corre en main (ahí se publica), no escribe nada y no toca la app: solo lee y avisa.
 # Ejecutor estándar (ubuntu-latest): gratis en repositorios públicos. No usar «larger runners»: esos se cobran siempre.
-# Las pruebas de pantalla (Chromium) no corren acá: el armado depende de la velocidad de la máquina y se corren aparte, en el entorno de trabajo.
+# Las pruebas de pantalla (Chromium) no corren acá en cada subida: el armado depende de la velocidad de la máquina y la regresión de una
+# publicación se corre en el entorno de trabajo. Desde la v58.66 se pueden pedir a mano, repartidas (trabajo «pantalla», más abajo): en prueba.
 on:
   push:
     branches: ['v[0-9]*', 'etapa-*']
   workflow_dispatch:
+    inputs:
+      pantalla:
+        description: 'Correr también las pruebas de pantalla, repartidas en 8 máquinas (en prueba desde la v58.66)'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -36,3 +42,52 @@ jobs:
           test ! -s /tmp/dif.txt
       - name: Control de claves
         run: bash scripts/dev/secretos.sh "$GITHUB_SHA" origin/main
+  # v58.66 · En prueba, solo a pedido («Run workflow» con «pantalla» marcado, o por la API con inputs.pantalla=true): las pruebas de pantalla,
+  # las mismas de `verificar.sh pantalla --forzar`, repartidas en 8 máquinas a la vez (scripts/dev/repartir-pantalla.mjs). Sirve para saber
+  # si dan lo mismo que en el entorno de trabajo, donde corren de a una y tardan unas 3 horas. Mientras eso no esté comprobado, la regresión
+  # de una publicación sigue siendo la del entorno de trabajo. El navegador es el Chromium de Playwright (el mismo que usa el entorno de
+  # trabajo), puesto donde las pruebas lo buscan (/usr/bin/google-chrome). Cada parte deja un aviso con sus totales y sus primeras fallas.
+  pantalla:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.pantalla }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4, 5, 6, 7, 8]
+    env:
+      PARTE: ${{ matrix.parte }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Instalar con npm ci (las versiones exactas de package-lock.json)
+        run: npm ci --no-audit --no-fund
+      - name: Navegador de las pruebas (Playwright 1.63.0 y su Chromium) y lo que usan para comparar capturas
+        run: |
+          # qpdf y poppler (pdftotext, pdfinfo): las usan las pruebas que leen los PDF que exporta la app (t24, t70…)
+          sudo apt-get update -qq && sudo apt-get install -y -qq qpdf poppler-utils
+          # pillow y numpy: las usan las pruebas que comparan capturas (t26, t27, t33, t34 y t38)
+          sudo python3 -m pip install --break-system-packages playwright==1.63.0 'pillow>=13,<14' 'numpy>=2.5,<3'
+          python3 -m playwright install --with-deps chromium
+          CHR=$(python3 -c 'from playwright.sync_api import sync_playwright as s; p = s().start(); print(p.chromium.executable_path); p.stop()')
+          test -x "$CHR"
+          sudo rm -f /usr/bin/google-chrome
+          printf '#!/bin/sh\nexec "%s" --no-sandbox "$@"\n' "$CHR" | sudo tee /usr/bin/google-chrome > /dev/null
+          sudo chmod +x /usr/bin/google-chrome
+          # varias pruebas de pantalla leen archivos del repositorio por la ruta del entorno de trabajo
+          sudo mkdir -p /home/claude && sudo ln -sfn "$GITHUB_WORKSPACE" /home/claude/viajes-prototipo
+          bash scripts/dev/preparar-entorno.sh
+      - name: Armar docs/ desde el código
+        run: node scripts/build-docs.mjs
+      - name: Pruebas de pantalla de esta parte
+        run: |
+          SOLO=$(node scripts/dev/repartir-pantalla.mjs "$PARTE" 8)
+          echo "Parte $PARTE de 8: $SOLO"
+          bash scripts/dev/verificar.sh pantalla --forzar --solo="$SOLO" 2>&1 | tee /tmp/pantalla.txt
+          RC=${PIPESTATUS[0]}
+          RES=$(grep -E '^pantalla-t|^== ' /tmp/pantalla.txt | tr '\n' ';' | cut -c1-2500)
+          FALLAS=$(for n in $(grep -E '^pantalla-t.*FALLA$' /tmp/pantalla.txt | cut -d: -f1); do grep -a -m3 '^FALLA' "/tmp/verif/$n.log" | cut -c1-260 | sed "s/^/[$n] /"; done | tr '\n' ';' | cut -c1-3000)
+          echo "::notice title=pantalla parte $PARTE de 8::$RES $FALLAS"
+          exit $RC
