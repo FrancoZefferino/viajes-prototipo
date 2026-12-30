@@ -1,0 +1,112 @@
+// v58.67 · Sin ida y vuelta por la misma calle (regla 7 del diseño de paseos; pedida por Franco el 30/12/2026).
+// Antes de cortar un paseo para visitar algo, se compara con visitarlo desde la punta más cercana (antes de empezar o después de
+// terminar), contando hacia dónde sigue el día. Gana lo que menos cuesta; si dan parecido, el camino que no repite calle.
+// Caso medido (Madrid): Gran Vía con el Thyssen. El paseo se cortaba pasando Metrópolis, se bajaba al museo (394 m), se volvía por la
+// misma calle (394 m) para terminar en Cibeles, y de ahí al Prado (788 m).
+import { t, done } from './fakeenv.mjs';
+import '../support/cargar-todo.mjs';
+const D = await import('../../src/data/index.js');
+const { BY_ID } = D;
+const { CITIES, getCity } = await import('../../src/data/cities.js');
+const { pathLenKm, projectOnPath, distKm } = await import('../../src/lib/utils.js');
+const { makeBlocks, orderDay, planDay, simulate } = await import('../../src/lib/optimizer.js');
+const ONWAY = ['monumento', 'museo', 'parque', 'tienda', 'restaurante'];
+const ctxDe = (city, iso, extra = {}) => { const dt = new Date(iso + 'T12:00:00'); return { fixed: {}, outside: {}, after: {}, pause: {}, tour: {}, limitMax: null, dayFrom: null, wd: dt.getDay(), month: dt.getMonth() + 1, fecha: iso, hotel: null, city, profile: {}, prefs: {}, startMin: 0, endMax: null, trf: {}, cut: null, ...extra }; };
+const esPaso = id => !!(BY_ID[id] && BY_ID[id].path);
+const raiz = id => (BY_ID[id] && BY_ID[id].parent) || id;
+// ¿la parada queda entre dos tramos del mismo paseo? (= el paseo se cortó para visitarla)
+const cortaEl = (o, id) => { const i = o.indexOf(id); return i > 0 && o.slice(0, i).some(esPaso) && o.slice(i + 1).some(esPaso); };
+const cobertura = o => {   // por paseo: ¿sus tramos lo cubren de punta a punta, sin huecos?
+  const mal = [];
+  for (const w of new Set(o.filter(esPaso).map(raiz))) {
+    const ts = o.filter(id => esPaso(id) && raiz(id) === w);
+    if (ts.length === 1 && !ts[0].includes('#')) continue;
+    const L = pathLenKm(BY_ID[w].path); let at = 0;
+    for (const id of ts) { const [a, b] = id.split('#')[1].split('-').map(Number); if (Math.abs(a - at) > 0.011) mal.push(`${w}: hueco ${at}→${a}`); at = b; }
+    if (Math.abs(L - at) > 0.011) mal.push(`${w}: faltan ${Math.round((L - at) * 1000)} m`);
+  }
+  return mal;
+};
+
+D.setCityData('madrid');
+const M = ctxDe('madrid', '2027-01-19');
+// ---------- el caso de Franco ----------
+{
+  const ids = ['w-m-granvia', 'm-espana', 'm-granvia', 'm-thyssen', 'm-cibeles', 'm-prado'];
+  const viejo = orderDay(ids, { ...M, sinPuntas: true }), sv = simulate(viejo, M);
+  t(cortaEl(viejo, 'm-thyssen') && sv.walkKm > 3.5, 'Como era (sinPuntas): el paseo de Gran Vía se corta para bajar al Thyssen y el día camina más de 3,5 km', [viejo, sv.walkKm]);
+  const o = orderDay(ids, M), s = simulate(o, M);
+  t(!cortaEl(o, 'm-thyssen'), 'Gran Vía ya no se corta para bajar al Thyssen y volver', o);
+  const iC = o.indexOf('m-cibeles'), iT = o.indexOf('m-thyssen'), iP = o.indexOf('m-prado');
+  t(Math.abs(iC - iT) === 1 && Math.abs(iT - iP) === 1, 'El Thyssen se visita entre Cibeles (la punta del paseo) y el Prado', o);
+  t(cortaEl(o, 'm-granvia'), 'Metrópolis, que está sobre el paseo (9 m), se sigue visitando al pasar', o);
+  t(s.walkKm < 3.2 && s.walkKm < sv.walkKm - 0.5, 'El día camina por lo menos 500 m menos que antes', [s.walkKm, sv.walkKm]);
+  t(s.cost < sv.cost, 'Y cuesta menos en la cuenta del armado', [s.cost, sv.cost]);
+  t(!cobertura(o).length && [...new Set(o.map(raiz))].sort().join() === [...ids].sort().join(), 'No se pierde nada: están todos los lugares y el paseo se recorre entero', [cobertura(o), o]);
+  const nombres = planDay(ids, M).filter(esPaso).map(id => BY_ID[id].name);
+  t(nombres.length === 2 && /tramo 1 de 2/.test(nombres[0]) && /tramo 2 de 2/.test(nombres[1]), 'Los tramos se llaman «tramo 1 de 2» y «tramo 2 de 2» (no quedan nombres de otra variante)', nombres);
+}
+// ---------- lo que queda en el medio de un paseo largo, lejos de las dos puntas, se sigue visitando al pasar ----------
+{
+  const ids = ['w-m-granvia', 'm-sol', 'm-espana', 'm-cibeles'], o = orderDay(ids, M);
+  t(cortaEl(o, 'm-sol'), 'Sol (a 371 m del medio de Gran Vía, a casi 1 km de cada punta) se visita cortando el paseo, como antes', o);
+}
+// ---------- «si dan parecido, el camino que no repite calle» y «hacia dónde sigue el día», con un paseo de regla ----------
+{
+  // un paseo recto de 1,2 km hacia el este y lugares de prueba a su alrededor (copias de lugares reales, con otra ubicación)
+  const base = BY_ID['m-cibeles'], lat0 = 40.40, lng0 = -3.70, kmLat = 1 / 111.32, kmLng = 1 / (111.32 * Math.cos(lat0 * Math.PI / 180));
+  const en = (x, y) => ({ lat: lat0 + y * kmLat, lng: lng0 + x * kmLng });
+  const pone = (id, x, y, extra = {}) => { BY_ID[id] = { ...base, id, name: id, ...en(x, y), wiki: null, ...extra }; return id; };
+  const W = 'w-prueba-recto', pts = []; for (let x = 0; x <= 1.2001; x += 0.1) { const p = en(x, 0); pts.push([p.lat, p.lng]); }
+  BY_ID[W] = { ...BY_ID['w-m-granvia'], id: W, name: 'Paseo de prueba', path: pts, traza: null, lat: pts[0][0], lng: pts[0][1], end: { lat: pts[pts.length - 1][0], lng: pts[pts.length - 1][1] }, km: 1.2, visit: 30 };
+  const sobre = pone('p-sobre', 0.6, 0.02);                 // a 20 m del medio
+  // a 150 m del trazado y a 270 m del final en línea recta: cortar son 300 m (ida y vuelta), desde la punta 309 m y sin repetir calle
+  const parecido = pone('p-parecido', 0.93, 0.15);
+  let o = orderDay([W, sobre, parecido], M);
+  t(cortaEl(o, sobre) && !cortaEl(o, parecido), 'Si cortar y la punta dan parecido (300 m y 309 m), gana la punta: no se repite calle', o);
+  // a 150 m del trazado y a 430 m del final: cortar son 300 m, desde la punta 455 m; lo que sigue está para el otro lado
+  const lejos = pone('p-lejos', 0.77, 0.15), otro = pone('p-otro-lado', 1.25, -0.3);
+  o = orderDay([W, sobre, lejos, otro], M);
+  t(cortaEl(o, lejos), 'Si la punta queda bastante más lejos y el día sigue para otro lado, se corta el paseo como antes', o);
+  // el mismo lugar, pero el día sigue justo detrás de él: desde la punta se pasa por él de camino
+  const detras = pone('p-detras', 0.77, 0.75);
+  o = orderDay([W, sobre, lejos, detras], M);
+  t(!cortaEl(o, lejos) && Math.abs(o.indexOf(lejos) - o.indexOf(detras)) === 1, '«Hacia dónde sigue el día»: si lo siguiente queda detrás de ese lugar, se lo visita de camino, sin cortar el paseo', o);
+  // antes de empezar: un lugar pegado al principio, viniendo de ese lado
+  const alPrincipio = pone('p-principio', 0.27, 0.15);
+  o = orderDay([W, sobre, alPrincipio], M);
+  t(!cortaEl(o, alPrincipio) && cortaEl(o, sobre), 'Lo mismo del lado del principio: se visita antes de empezar (o después de terminar, en el otro sentido)', o);
+  for (const id of [W, sobre, parecido, lejos, otro, detras, alPrincipio]) delete BY_ID[id];
+}
+// ---------- en todas las ciudades: nunca peor que antes, nadie se pierde y el paseo se recorre entero ----------
+{
+  let casos = 0, mejoran = 0, cambian = 0; const peores = [], rotos = [], tarde = [];
+  for (const c of CITIES.filter(c => c.ready)) {
+    D.setCityData(c.id);
+    const all = D.cityItems(c.id), ctx = ctxDe(c.id, '2027-01-19');
+    const places = all.filter(i => ONWAY.includes(i.cat) && !i.virtual && !i.end);
+    for (const W of all.filter(i => i.cat === 'paseo' && i.path && !i.virtual && !i.custom)) {
+      const r = (getCity(c.id).transit || {}).water ? 0.25 : 0.6;
+      const near = places.map(p => ({ p, pr: projectOnPath(W.path, p) })).filter(x => x.pr.dist <= r).sort((a, b) => b.pr.dist - a.pr.dist);
+      if (!near.length) continue;
+      // los 3 más alejados del trazado (los que más caminan de ida y vuelta), uno pegado y un lugar más para darle un «después» al día
+      const elegidos = [...near.slice(0, 3), near[near.length - 1]].map(x => x.p.id);
+      const resto = places.find(p => !near.some(x => x.p === p));
+      const ids = [...new Set([W.id, ...elegidos, ...(resto ? [resto.id] : [])])];
+      const a = orderDay(ids, { ...ctx, sinPuntas: true }), b = orderDay(ids, ctx), sa = simulate(a, ctx), sb = simulate(b, ctx);
+      casos++;
+      if (a.join() !== b.join()) cambian++;
+      if (sb.cost < sa.cost - 0.01) mejoran++;
+      if (sb.cost > sa.cost + 1.01) peores.push([c.id, W.id, +sa.cost.toFixed(1), +sb.cost.toFixed(1)]);
+      if (sb.end > sa.end + 1 + 1e-6) tarde.push([c.id, W.id, sa.end, sb.end]);
+      if (cobertura(b).length || [...new Set(b.map(raiz))].sort().join() !== [...ids].sort().join()) rotos.push([c.id, W.id, cobertura(b)]);
+    }
+  }
+  t(casos > 400, 'Se probó un día con paradas en cada paseo de cada ciudad', casos);
+  t(!peores.length, 'En ningún caso el día cuesta más que antes (más allá del minuto de «parecido»)', peores.slice(0, 5));
+  t(!tarde.length, 'En ningún caso el día termina más de un minuto después que antes', tarde.slice(0, 5));
+  t(!rotos.length, 'En todos están todos los lugares y los tramos cubren el paseo entero', rotos.slice(0, 5));
+  t(mejoran > 30, 'Y en muchos el día mejora (se dejó de cortar el paseo para ir y volver)', { casos, cambian, mejoran });
+  console.log(`   casos ${casos} · cambia el orden en ${cambian} · mejora el costo en ${mejoran}`);
+}
+done();

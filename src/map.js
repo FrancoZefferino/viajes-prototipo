@@ -15,6 +15,7 @@ import { ic } from './lib/icons.js';
 import { ICONS, iconKey } from './data/icons.js';
 import { getRoute } from './lib/routing.js';
 import { trazaCoords } from './lib/traza.js';
+import { rutaCreible } from './lib/rodeo.js';
 import { S, UI } from './lib/state.js';
 import { curHotel, hotelOf, onlyTripOn } from './lib/trip.js';
 import { fmt, km, distKm } from './lib/utils.js';
@@ -615,7 +616,7 @@ function drawEnd() {
 const ll = p => [p.lng, p.lat];
 const feat = (coords, props) => ({ type: 'Feature', properties: props, geometry: { type: 'LineString', coordinates: coords } });
 function legCoords(l) {
-  if (l.mode === 'walk') { const r = getRoute([l.from, l.to]); if (r) return r.coords; }
+  if (l.mode === 'walk') { const r = rutaCreible(l.from, l.to, getRoute([l.from, l.to])); if (r) return r.coords; }   // v58.67: sin rodeos inventados (lib/rodeo.js)
   return [ll(l.from), ll(l.to)];
 }
 function walkCoords(it) {
