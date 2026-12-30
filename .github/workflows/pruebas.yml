@@ -2,7 +2,8 @@ name: Pruebas de la rama
 # Valida una rama de trabajo (v58-9, etapa-1…) en una máquina limpia de GitHub: pruebas unitarias, que docs/ciudades salga igual del armado
 # y control de claves. No corre en main (ahí se publica), no escribe nada y no toca la app: solo lee y avisa.
 # Ejecutor estándar (ubuntu-latest): gratis en repositorios públicos. No usar «larger runners»: esos se cobran siempre.
-# Las pruebas de pantalla (Chromium) no corren acá: el armado depende de la velocidad de la máquina y se corren aparte, en el entorno de trabajo.
+# Las pruebas de pantalla (Chromium) no corren acá en cada subida: el armado depende de la velocidad de la máquina y la regresión de una
+# publicación se corre en el entorno de trabajo. Desde la v58.66 se pueden pedir a mano, repartidas (trabajo «pantalla», más abajo): en prueba.
 on:
   push:
     branches: ['v[0-9]*', 'etapa-*']
@@ -63,9 +64,12 @@ jobs:
           node-version: 22
       - name: Instalar con npm ci (las versiones exactas de package-lock.json)
         run: npm ci --no-audit --no-fund
-      - name: Navegador de las pruebas (Playwright 1.63.0 y su Chromium)
+      - name: Navegador de las pruebas (Playwright 1.63.0 y su Chromium) y lo que usan para comparar capturas
         run: |
-          sudo python3 -m pip install --break-system-packages playwright==1.63.0
+          # qpdf y poppler (pdftotext, pdfinfo): las usan las pruebas que leen los PDF que exporta la app (t24, t70…)
+          sudo apt-get update -qq && sudo apt-get install -y -qq qpdf poppler-utils
+          # pillow y numpy: las usan las pruebas que comparan capturas (t26, t27, t33, t34 y t38)
+          sudo python3 -m pip install --break-system-packages playwright==1.63.0 'pillow>=13,<14' 'numpy>=2.5,<3'
           python3 -m playwright install --with-deps chromium
           CHR=$(python3 -c 'from playwright.sync_api import sync_playwright as s; p = s().start(); print(p.chromium.executable_path); p.stop()')
           test -x "$CHR"

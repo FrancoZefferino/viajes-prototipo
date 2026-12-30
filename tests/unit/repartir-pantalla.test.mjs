@@ -37,5 +37,7 @@ t(/parte: \[1, 2, 3, 4, 5, 6, 7, 8\]/.test(yml) && /repartir-pantalla\.mjs "\$PA
 t(/pantalla:\n    if: \$\{\{ github\.event_name == 'workflow_dispatch' && inputs\.pantalla \}\}/.test(yml), 'pruebas.yml: las pruebas de pantalla corren solo a pedido (no en cada subida)');
 t(/verificar\.sh pantalla --forzar --solo="\$SOLO"/.test(yml) && /fail-fast: false/.test(yml), 'pruebas.yml: cada parte corre verificar.sh con --forzar, y una parte que falla no corta a las demás');
 t(/playwright==1\.63\.0/.test(yml), 'pruebas.yml: el navegador es el de Playwright 1.63.0 (el del entorno de trabajo)');
+t(/pip install[^\n]*pillow[^\n]*numpy/.test(yml), 'pruebas.yml: instala pillow y numpy (las pruebas que comparan capturas no corren sin ellas)');
+t(/apt-get install[^\n]*qpdf[^\n]*poppler-utils/.test(yml), 'pruebas.yml: instala qpdf y poppler (las pruebas que leen los PDF exportados no corren sin ellos)');
 t(/ln -sfn "\$GITHUB_WORKSPACE" \/home\/claude\/viajes-prototipo/.test(yml), 'pruebas.yml: deja el repositorio donde lo buscan las pruebas de pantalla (/home/claude/viajes-prototipo)');
 done();
