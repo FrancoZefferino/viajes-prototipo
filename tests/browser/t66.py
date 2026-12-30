@@ -468,7 +468,7 @@ with sync_playwright() as p:
         wz_abrir(pg, 2)
         pg.wait_for_timeout(420)   # el botón de abajo no responde en los primeros 0,4 s de cada pantalla (doble toque)
         # v58.63: se pide en una pantalla completa del asistente (subpantalla «tr»); hasta la v58.62 era un cartel
-        pg.click('#wznext'); pg.wait_for_selector('.wz[data-sub="tr"]', timeout=8000); pg.wait_for_timeout(450)
+        pg.click('#wznext'); pg.wait_for_selector('.wz[data-sub="tr"]', timeout=8000); pg.wait_for_timeout(850)   # «Omitir traslado» no responde en los primeros 0,8 s
         chk('Madrid → Roma' in txt(pg, '#modal .wzh1') and wz_paso(pg) == [2, 'tr'], 'E7: si falta un traslado, se pide al continuar el paso 2', txt(pg, '#modal .wzh1')[:60])
         pg.click('#trskip'); pg.wait_for_timeout(500)
         d = dias(pg) if wz_paso(pg) == [2, ''] else []

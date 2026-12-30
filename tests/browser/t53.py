@@ -27,12 +27,12 @@ def armar_omitiendo(pg):
     # v58.49: los traslados que faltan se piden al continuar el paso 2 («Días y horarios»); una vez resueltos se pasa al paso 3, y ahí se genera.
     # Antes se pedían al tocar «Crear mi itinerario», que estaba en la misma ventana que los días.
     wz_abrir(pg, 2, ms=6000); pg.wait_for_timeout(420)
-    pg.click('#wznext'); pg.wait_for_timeout(600)
+    pg.click('#wznext'); pg.wait_for_timeout(900)   # «Omitir traslado» no responde en los primeros 0,8 s de cada pantalla
     textos = []
     for _ in range(4):   # v58.63: cada traslado que falta se pide en su pantalla (antes, un cartel); se omite con «Omitir traslado»
         if wz_paso(pg)[1] != 'tr': break
         textos.append(pg.locator('#modal').inner_text())
-        pg.click('#trskip'); pg.wait_for_timeout(700)
+        pg.click('#trskip'); pg.wait_for_timeout(900)
     pg.wait_for_selector('.wz[data-step="3"]:not([data-sub])', timeout=8000)
     wz_lanzar(pg); pg.wait_for_timeout(600)
     pg.wait_for_selector('#thinking', state='detached', timeout=180000); pg.wait_for_timeout(1500)

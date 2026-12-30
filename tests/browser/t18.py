@@ -109,7 +109,7 @@ with sync_playwright() as p:
         pg.click('.wzback'); pg.wait_for_timeout(450)
         chk(not pg.evaluate("document.querySelector('#dlgback').classList.contains('open')") and pg.locator('#thinking').count()==0 and pg.locator('#modal.open').count()==1 and wz_paso(pg)==[2,''] and not S(pg)['transfers'], f'{W}: la flecha vuelve al asistente sin armar ni guardar')
         # omitir (v58.49: después de omitir se sigue al paso 3, y ahí se genera)
-        pg.click('#wznext'); pg.wait_for_selector('.wz[data-sub="tr"]', timeout=8000); pg.wait_for_timeout(450)
+        pg.click('#wznext'); pg.wait_for_selector('.wz[data-sub="tr"]', timeout=8000); pg.wait_for_timeout(850)   # «Omitir traslado» no responde en los primeros 0,8 s
         pg.click('#trskip'); pg.wait_for_timeout(600)
         wz_lanzar(pg); pg.wait_for_timeout(600)
         waitplan(pg)
