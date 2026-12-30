@@ -83,7 +83,7 @@ function dateIssues(date) {
     const ev = evalDay(j.k, chained);
     prev = ev;
     const w = windowOf(j.k);
-    // La hora más temprana a la que puede empezar esta jornada (la misma que le pasa evalDay al motor): la llegada del traslado + 2 h,
+    // La hora más temprana a la que puede empezar esta jornada (la misma que le pasa evalDay al motor): la llegada del traslado + el margen de su medio,
     // o el final de la ciudad anterior ese mismo día. Sin nada de eso, 0: se puede salir del hotel a cualquier hora.
     const sm = Math.max(w.from || 0, chained && chained.order.length ? chained.sim.end : 0);
     // La primera visita del día: el motor arranca el día 20 min antes de la primera hora fija sin contar el tramo desde el hotel (optimizer.js,

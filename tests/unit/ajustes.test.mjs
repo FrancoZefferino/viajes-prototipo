@@ -78,5 +78,5 @@ t(!/<h2>[^<`]*Personalizá tu experiencia/.test(main) && !/Podés cambiarlo cuan
 t(!/cuando quieras desde tu perfil, en la «F»/.test(main), '58.15: …y ya no dice «desde tu perfil, en la «F»» (sin cuenta la «F» abre el ingreso)');
 
 // ---------- la versión ----------
-t(/APP_VERSION = '58\.63'/.test(read('src/version.js')), '58.63: la versión del código es 58.63');   // se actualiza con cada versión (como en la 58.14 a la 58.35)
+t(/APP_VERSION = '58\.64'/.test(read('src/version.js')), '58.64: la versión del código es 58.64');   // se actualiza con cada versión (como en la 58.14 a la 58.35)
 done();

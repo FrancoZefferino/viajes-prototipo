@@ -30,7 +30,7 @@ import { ceil15, START_MIN, START_DEFAULT, UNTIL_DEFAULT, FROM_MAX } from './lib
 import { defaultHours, cleanHours, dayHours, dayDefault, slotError, hoursToSave, forgetLimit, forgetStart, capPerPerson, capTotal, rescaleCap } from './lib/wizmodel.js';
 import { tzOf } from './lib/tz.js';
 import { timeSlots, suggestTime, placeTicket, ticketChecks, ticketsInTrip, ticketsLeftOut } from './lib/entradas.js';
-import { active as activeTransfers, pairs, recOf, setTransfer, arrDates, arrDateOf, autoArrDate, sharedDay, hasData as hasTrData, errorOf, statusOf, windowOf, clashOn, skippedDays, missingFor, KINDS, kindOf, BUF_BEFORE, BUF_AFTER, lineOf, pairByKey, durOf, skipNote, orderTxt, tzDiffer } from './lib/transfers.js';
+import { active as activeTransfers, pairs, recOf, setTransfer, arrDates, arrDateOf, autoArrDate, sharedDay, hasData as hasTrData, errorOf, statusOf, windowOf, clashOn, skippedDays, missingFor, KINDS, kindOf, bufOf, lineOf, pairByKey, durOf, skipNote, orderTxt, tzDiffer } from './lib/transfers.js';
 import { requestRoute, setOnUpdate, routeInfo, routeStatus, retryIn, forgetFail, routesReady, clearRoutes, flushRoutes, diagnostics } from './lib/routing.js';
 import { geocode, cleanPlace, kmBetween, searchStatus, FAR_KM } from './lib/search.js';
 import { diagText } from './lib/diag.js';
@@ -587,7 +587,7 @@ function renderDest() {
     <div class="desthotel"><h4>${ic('bed-double', 17)} Alojamiento</h4>${hotelBlock(l)}</div>
   </div>${li < legs.length - 1 ? transferCard(pairs()[li]) : ''}`).join('')}
   <button class="btn sm line block addcity" onclick="App.legAdd('trip')">＋ Agregar otra ciudad</button>
-  ${isMulti() ? infoCard('map-pin', 'Un viaje, varios destinos', 'Organizá las visitas de cada ciudad en un único itinerario. Cargá el traslado entre una ciudad y la siguiente: el armado automático no pone visitas 3 h antes de la salida ni 2 h después de la llegada.', 'El día que cambiás de ciudad incluye las dos: primero lo que hacés en una y después en la otra.') : ''}
+  ${isMulti() ? infoCard('map-pin', 'Un viaje, varios destinos', 'Organizá las visitas de cada ciudad en un único itinerario. Cargá el traslado entre una ciudad y la siguiente: el armado automático deja sin visitas un rato antes de la salida y después de la llegada, según el medio (de 30 min en auto a 3 h en avión).', 'El día que cambiás de ciudad incluye las dos: primero lo que hacés en una y después en la otra.') : ''}
   ${outside ? `<div class="flag warn" style="margin-top:12px">${ic('triangle-alert')} ${outside} visita(s) quedaron en días que ya no forman parte del viaje. <button class="link" onclick="App.dropOutside()">Quitarlos</button></div>` : ''}`;
 }
 
@@ -601,8 +601,9 @@ function transferCard(p) {
   let sub, note = '';
   if (x) {
     sub = `${esc(kindOf(t.type)[1])} · ${fmtDay(new Date(x.dep + 'T12:00:00'))} ${fmt(x.depM)} → ${x.arr === x.dep ? '' : fmtDay(new Date(x.arr + 'T12:00:00')) + ' '}${fmt(x.arrM)}${t.ref ? ' · ' + esc(t.ref) : ''}${t.price > 0 ? ' · ' + fmtMoney(t.price, B_CURS.some(c => c[0] === t.cur) ? t.cur : 'EUR') : ''}`;
-    note = x.arr === p.to.start ? `${ic('clock', 14)} El armado automático no pone visitas en ${A} desde las ${fmt(Math.max(0, x.depM - BUF_BEFORE))}, ni en ${B} hasta las ${fmt(x.arrM + BUF_AFTER)}.`
-      : `${ic('clock', 14)} El armado automático no pone visitas en ${A} desde las ${fmt(Math.max(0, x.depM - BUF_BEFORE))}. En ${B}, tu primer día se arma completo.`;   // v58.13: llega antes del primer día en la ciudad nueva
+    const bf = bufOf(t.type);   // v58.64: el margen depende del medio
+    note = x.arr === p.to.start ? `${ic('clock', 14)} El armado automático no pone visitas en ${A} desde las ${fmt(Math.max(0, x.depM - bf.before))}, ni en ${B} hasta las ${fmt(x.arrM + bf.after)}.`
+      : `${ic('clock', 14)} El armado automático no pone visitas en ${A} desde las ${fmt(Math.max(0, x.depM - bf.before))}. En ${B}, tu primer día se arma completo.`;   // v58.13: llega antes del primer día en la ciudad nueva
     if (t.note) note += `<br>${ic('pencil', 14)} ${esc(t.note)}`;
   } else if (st === 'skip') { sub = 'Omitido'; note = sharedDay(p) ? `${ic('triangle-alert', 14)} Sin traslado cargado, el armado automático no arma el día del cambio. Cargalo cuando tengas los horarios.` : `${ic('info', 14)} Sin traslado cargado, los días se arman completos, como si viajaras de noche. Cargalo cuando tengas los horarios.`; }
   else { sub = 'Todavía sin cargar'; note = 'Con la hora de salida y la de llegada, el itinerario cuida ese día.'; }
@@ -721,10 +722,11 @@ function trLive(alSalir) {
   trPut(d, min == null ? '' : `Duración del traslado: <b>${fmtDur(min)}</b>${tzDiffer(p) ? '<small>Cada hora es la de su ciudad.</small>' : ''}`, { fijo: true });
   // Qué horas le deja el traslado al armado (los mismos márgenes que usa windowOf). Si el margen se come el día entero, se dice eso:
   // «se arma desde las 00:30» (llegando 22:30) o «terminar a las 00:00 (3 h antes de salir)» (saliendo 02:00) no eran ciertos.
-  const A = esc(cityName(p.from.city)), B = esc(cityName(p.to.city)), until = hm(t.depT) - BUF_BEFORE, from = hm(t.arrT) + BUF_AFTER;
-  const sale = until > 0 ? `En ${A} el recorrido tiene que terminar a las <b>${fmt(until)}</b> (3 h antes de salir).` : `En ${A} no se arma nada ese día: salís muy temprano.`;
+  // v58.64: el margen es el del medio elegido (bufOf), así que estas horas cambian solas al tocar otro medio.
+  const A = esc(cityName(p.from.city)), B = esc(cityName(p.to.city)), bf = bufOf(t.type), until = hm(t.depT) - bf.before, from = hm(t.arrT) + bf.after;
+  const sale = until > 0 ? `En ${A} el recorrido tiene que terminar a las <b>${fmt(until)}</b> (${fmtDur(bf.before)} antes de salir).` : `En ${A} no se arma nada ese día: salís muy temprano.`;
   const llega = arrDateOf(p, t) !== p.to.start ? `En ${B}, tu primer día se arma completo.`
-    : from < 24 * 60 ? `En ${B} se arma desde las <b>${fmt(from)}</b> (2 h después de llegar).` : `En ${B} no se arma nada ese día: llegás muy tarde.`;
+    : from < 24 * 60 ? `En ${B} se arma desde las <b>${fmt(from)}</b> (${fmtDur(bf.after)} después de llegar).` : `En ${B} no se arma nada ese día: llegás muy tarde.`;
   trPut(w, er ? '' : `${ic('clock', 14)} ${sale} ${llega}`);
 }
 function trSave() {
@@ -1758,8 +1760,8 @@ function legRow(l, fromHotel, back, tour, cid) {
 // Avisos de un día con traslado entre ciudades (llegada o salida), también cuando el día está libre
 function trFlags(d) {
   const tw = windowOf(d); let h = '';
-  if (tw.in) h += `<div class="flag free trflag">${ic(kindOf(tw.in.t.type)[2])} <span>Llegás de ${esc(cityName(tw.in.p.from.city))} a las <b>${fmt(tw.in.arrM)}</b>${tw.in.t.ref ? ' (' + esc(tw.in.t.ref) + ')' : ''}. El recorrido arranca a las <b>${fmt(tw.from)}</b>, 2 h después.</span></div>`;
-  if (tw.out) h += `<div class="flag free trflag">${ic(kindOf(tw.out.t.type)[2])} <span>Traslado a ${esc(cityName(tw.out.p.to.city))}: <b>${esc(lineOf(tw.out))}</b>${tw.out.t.ref ? ' (' + esc(tw.out.t.ref) + ')' : ''}. Terminá el recorrido a las <b>${fmt(Math.max(0, tw.until))}</b>, 3 h antes.</span></div>`;
+  if (tw.in) h += `<div class="flag free trflag">${ic(kindOf(tw.in.t.type)[2])} <span>Llegás de ${esc(cityName(tw.in.p.from.city))} a las <b>${fmt(tw.in.arrM)}</b>${tw.in.t.ref ? ' (' + esc(tw.in.t.ref) + ')' : ''}. El recorrido arranca a las <b>${fmt(tw.from)}</b>, ${fmtDur(bufOf(tw.in.t.type).after)} después.</span></div>`;
+  if (tw.out) h += `<div class="flag free trflag">${ic(kindOf(tw.out.t.type)[2])} <span>Traslado a ${esc(cityName(tw.out.p.to.city))}: <b>${esc(lineOf(tw.out))}</b>${tw.out.t.ref ? ' (' + esc(tw.out.t.ref) + ')' : ''}. Terminá el recorrido a las <b>${fmt(Math.max(0, tw.until))}</b>, ${fmtDur(bufOf(tw.out.t.type).before)} antes.</span></div>`;
   return h;
 }
 // Horarios de una parada: «Llegada 11:34 · Comienzo 11:45 · Duración 45 min · Salida 12:30» (una caminata termina en «Fin»).
@@ -1825,7 +1827,8 @@ function dayTimeline(d) {
     h += `<div class="flag free switchday">${ic('repeat')} Día de cambio de ciudad: primero <b>${esc(cityName(first.city))}</b> y después <b>${esc(cityName(second.city))}</b>.${first.k !== d && PLANS[first.k] && PLANS[first.k].order.length ? ` Acá empezás cuando terminás en ${esc(cityName(first.city))} (${fmt(PLANS[first.k].sim.end)}).` : ''} El traslado no se muestra.</div>`;
   }
   h += trFlags(d);
-  if (r.overTransfer > 0) h += `<div class="flag warn">${ic('triangle-alert')} Con este recorrido terminás a las ${fmt(r.end)}, después de las ${fmt(Math.max(0, r.endMax))} (3 h antes de tu traslado). ${mover}</div>`;
+  const twOut = windowOf(d).out;   // v58.64: el aviso nombra el margen del medio de ese traslado
+  if (r.overTransfer > 0) h += `<div class="flag warn">${ic('triangle-alert')} Con este recorrido terminás a las ${fmt(r.end)}, después de las ${fmt(Math.max(0, r.endMax))} (${twOut ? fmtDur(bufOf(twOut.t.type).before) + ' ' : ''}antes de tu traslado). ${mover}</div>`;
   h += dayCheck(d, p);
   const w = walkOf(r), wOpen = UI.walkOpen === d;
   const nTaxi = [...r.steps.map(x => x.leg), r.back].filter(x => x && x.mode === 'taxi').length;   // v58.56: tramos en taxi del día
@@ -2950,7 +2953,7 @@ function wzDays() {
   const days = {};
   J0.forEach((j, i) => {
     const ref = j.legId + ':' + j.off, old = prevBy[ref], n = counts[i], mine = cnt(j.k, a => !a.auto), skipped = skipK.has(j.k);
-    const tw = windowOf(j.k);   // traslado: el día de llegada se arma desde 2 h después; el de salida, hasta 3 h antes
+    const tw = windowOf(j.k);   // traslado: el día de llegada se arma desde un rato después; el de salida, hasta un rato antes (el margen de su medio)
     const P = PLANS[j.k], prev = j.k > 0 && J0[j.k - 1].date === j.date ? PLANS[j.k - 1] : null;
     let fillFrom = P && P.order.length ? q15(P.sim.end - (P.sim.back ? P.sim.back.min : 0)) : '13:00';   // un día que se completa: desde que terminás lo tuyo
     if (tw.from > hm(fillFrom)) fillFrom = q15(tw.from);
@@ -3486,7 +3489,7 @@ async function buildWizard(chosen) {
   if (!WZ.per) wzPerDefaults();
   // "Completar": lo que ya tiene el día queda y se suma desde la hora elegida
   const fillDays = new Set([...chosen].filter(k => S.assign.some(a => a.day === k) && wMode(k) === 'fill'));
-  const fromOf = Object.fromEntries([...chosen].map(k => [k, Math.max(hm(wFrom(k)), windowOf(k).from || 0)]));   // el día de llegada nunca arranca antes de llegada + 2 h
+  const fromOf = Object.fromEntries([...chosen].map(k => [k, Math.max(hm(wFrom(k)), windowOf(k).from || 0)]));   // el día de llegada nunca arranca antes de la llegada + el margen de su medio
   // "no antes de las…" para lo nuevo: si se completa un día, o si se eligió otra hora (no la que ya venía puesta)
   const afterOf = k => {
     const v = wFrom(k), m = fromOf[k], j = WZ.days && WZ.days[k], w = windowOf(k);

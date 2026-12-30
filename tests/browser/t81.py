@@ -112,7 +112,8 @@ with sync_playwright() as p:
         chk(medio == ['', True] and pant(pg)['elegir'] == ['Elegir hora'], 'A: una hora a medio escribir no queda tapada por «Elegir hora»', [medio, pant(pg)['elegir']])
         horas(pg, '09:00', '13:00'); pg.evaluate("document.activeElement.blur()"); pg.wait_for_timeout(150); x = pant(pg)
         chk(x['elegir'] == [] and x['dur'] == 'Duración del traslado: 4 h' and x['err'] is None, 'A: con 09:00 y 13:00 aparece «Duración del traslado: 4 h» y se van los «Elegir hora»', x)
-        chk(x['win'] and '06:00' in x['win'] and '15:00' in x['win'], 'A: y dice hasta qué hora se arma en Roma y desde cuál en Venecia', x['win'])
+        # v58.64: el margen depende del medio. La pantalla abre en «Tren», que deja 1 h antes y 1 h después (hasta la v58.63, 3 h y 2 h para todos: 06:00 y 15:00)
+        chk(x['win'] and '08:00' in x['win'] and '14:00' in x['win'], 'A: y dice hasta qué hora se arma en Roma y desde cuál en Venecia (en tren: 08:00 y 14:00)', x['win'])
         pg.screenshot(path='/tmp/h8/s/v5863_asistente_con_horas.png')
         pg.fill('#trArr', '08:00'); pg.wait_for_timeout(200); x = pant(pg)
         chk(x['err'] and 'después de la salida' in x['err'] and x['dur'] is None, 'A: si la llegada es antes que la salida, lo avisa y no muestra duración', x)
@@ -248,12 +249,23 @@ with sync_playwright() as p:
     def _():
         pg, errs = mk(b, 390, 844); todos.append(errs)
         viaje(pg, DOS); pedir(pg)
+        # v58.64: el margen depende del medio. Estos tres casos son los del margen de 3 h y 2 h, que hoy es el del avión (la pantalla abre en «Tren», que deja 1 h y 1 h):
+        # se elige «Avión» para que sigan probando lo mismo, y abajo se suman los mismos bordes con el tren.
+        pg.click('label.trkind:has(input[name=trType][value="avion"])'); pg.wait_for_timeout(200)
         horas(pg, '18:30', '22:30'); w = pant(pg)['win'] or ''
         chk('15:30' in w and 'En Venecia no se arma nada ese día' in w and '00:30' not in w and '2 h después' not in w, 'G: llegando a las 22:30 no dice «se arma desde las 00:30»: dice que ese día no se arma nada en Venecia', w)
         horas(pg, '02:00', '06:00'); w = pant(pg)['win'] or ''
         chk('En Roma no se arma nada ese día' in w and '3 h antes' not in w and '00:00' not in w and '08:00' in w, 'G: saliendo a las 02:00 no dice «terminar a las 00:00 (3 h antes de salir)»: dice que ese día no se arma nada en Roma', w)
         horas(pg, '09:00', '13:00'); w = pant(pg)['win'] or ''
         chk('06:00' in w and '3 h antes de salir' in w and '15:00' in w and '2 h después de llegar' in w, 'G: en el caso de siempre sigue diciendo las dos horas', w)
+        # v58.64: los mismos bordes con el tren (1 h y 1 h)
+        pg.click('label.trkind:has(input[name=trType][value="tren"])'); pg.wait_for_timeout(200)
+        horas(pg, '19:30', '23:30'); w = pant(pg)['win'] or ''
+        chk('18:30' in w and '1 h antes de salir' in w and 'En Venecia no se arma nada ese día' in w and '00:30' not in w and '1 h después' not in w, 'G: en tren, llegando a las 23:30 tampoco dice «se arma desde las 00:30»', w)
+        horas(pg, '00:40', '06:00'); w = pant(pg)['win'] or ''
+        chk('En Roma no se arma nada ese día' in w and '1 h antes' not in w and '23:40' not in w and '07:00' in w and '1 h después de llegar' in w, 'G: en tren, saliendo a las 00:40 dice que ese día no se arma nada en Roma', w)
+        horas(pg, '09:00', '13:00'); w = pant(pg)['win'] or ''
+        chk('08:00' in w and '1 h antes de salir' in w and '14:00' in w and '1 h después de llegar' in w, 'G: en tren, el caso de siempre dice 08:00 y 14:00', w)
         chk(not errs, 'G: sin errores de página', errs[:3])
         pg.context.close()
         # un traslado que estaba cargado y dejó de valer (acá, la llegada antes que la salida): se pide con sus datos, y lo opcional no se pierde
