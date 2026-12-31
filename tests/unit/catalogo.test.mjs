@@ -111,13 +111,18 @@ for (const c of nuevas) {
     const PD3 = { monumento: 3, museo: 2, parque: 1, tienda: 0, excursion: 0 };
     poner(estado(c.id, dates, r.assign.map((x, i) => ({ uid: 'u' + i, id: x.id, day: x.day }))));
     let malos = malosDe(SG.assign, dias);
+    let quedan = usados.length;
     if (malos.length) {   // el armado dejó algo fuera de horario: lo corrige el repaso de la app, con lo mismo que le pasa la pantalla (main.js; sin holgura, como este armado)
       CRUDOS.push(`${c.id} ${dias}: ${malos[0]}`);
       const ks = [...Array(dias).keys()];
-      fit.repairDays({ days: new Set(ks), made: SG.assign.slice(), must: new Set(), spare: r.spare, capOf: Object.fromEntries(ks.map(k => [k, PD3])), slack: false, pace: 'normal', afterOf: () => undefined, maxEval: 3000, maxMs: 1e9 });
+      // con el tope de cálculos de la app (400, el de repairDays cuando no se le pasa otro). El de tiempo se deja abierto: una máquina lenta no
+      // puede cortar el repaso por el reloj y hacer fallar la prueba por eso
+      fit.repairDays({ days: new Set(ks), made: SG.assign.slice(), must: new Set(), spare: r.spare, capOf: Object.fromEntries(ks.map(k => [k, PD3])), slack: false, pace: 'normal', afterOf: () => undefined, maxMs: 1e9 });
       malos = malosDe(SG.assign, dias);
+      quedan = SG.assign.length;
     }
-    t(malos.length === 0, `${c.id}: los recorridos de ${dias} día(s) son posibles (sin pisarse y dentro del horario)`, malos.slice(0, 3));
+    // (después del repaso el viaje sigue teniendo sus lugares: como mucho cambió o sacó uno, y no baja del mínimo de arriba)
+    t(malos.length === 0 && quedan >= Math.max(minimo, usados.length - 1), `${c.id}: los recorridos de ${dias} día(s) son posibles (sin pisarse y dentro del horario)`, [malos.slice(0, 3), quedan, usados.length]);
   }
 
   // Las ciudades dispersas se vuelven a medir un martes (con los museos abiertos): ahí el armado de 1 día sí tiene que llegar al mínimo de siempre.

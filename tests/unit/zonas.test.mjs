@@ -6,7 +6,8 @@
 //      mezclar solo los museos: se midió y se descartó, ver lib/zonas.js);
 //   4. con «Paseos a pie» activado, los paseos típicos de la ciudad entran siempre: hasta uno por día y en el orden de la lista.
 // El armado trabaja contra el reloj: lo que es regla (lo que nunca puede pasar) se exige en cada armado; lo que es una mejora se mide
-// sobre varios armados y con tolerancia. Al final: la mejora no pierde lugares por el camino (el arreglo del motor que acompaña estas reglas).
+// sobre varios armados y con tolerancia. Al final: la mejora pierde muchos menos lugares por el camino (el arreglo del motor que acompaña
+// estas reglas) y lo que encontró la revisión independiente (favoritos, una entrada en dos fechas, imprescindibles, el típico de la persona).
 import { t, done } from './fakeenv.mjs';
 import '../support/cargar-todo.mjs';
 const D = await import('../../src/data/index.js');
@@ -111,7 +112,8 @@ t(tresGrandes.length === 0, 'Regla 3: ningún día tiene más de dos museos gran
 //   v58.68                                   12 a 16                    0 a 2                      208 a 211
 // Lo que la regla saca es el ir y volver. El total de saltos largos no baja contra la v58.67 porque ahora entra todo lo importante y los
 // paseos típicos, y varios quedan lejos (el Vaticano, Montmartre, Schönbrunn): a esos hay que ir igual, y el salto más largo de cada día
-// no cuenta. Los topes de abajo tienen margen sobre lo medido: el armado trabaja contra el reloj y cambia de una corrida a otra.
+// no cuenta. En estos 12 viajes queda parecido; en la medida ancha del informe (24 viajes de 2 a 5 días, 84 días) SUBE: de 26 a 28 con la
+// v58.67 a entre 33 y 37. Los topes de abajo tienen margen sobre lo medido: el armado trabaja contra el reloj y cambia de una corrida a otra.
 // «Sin la regla» se mide acá poniendo el peso en 0 y volviéndolo a dejar: es la única forma de ver qué hace la regla sola.
 let largos0 = 0, dobles0 = 0;
 {
@@ -122,7 +124,7 @@ let largos0 = 0, dobles0 = 0;
 t(ZONAS.peso === 4, 'El peso de la regla de zona quedó como estaba después de medir sin ella', ZONAS.peso);
 t(dobles <= 3, 'Regla 2: casi ningún día va y vuelve (hasta 3 días de 42 con dos o más saltos de más de 1,2 km; medido, de 0 a 2; en la v58.67, 3 o 4)', { dobles, sinLaRegla: dobles0 });
 t(dobles * 2 <= dobles0, 'Regla 2: y son la mitad o menos que sin la regla (peso 0)', { dobles, sinLaRegla: dobles0 });
-t(largos <= 20, 'Regla 2: los saltos de más de 1,2 km no son más que antes aunque ahora entra todo lo importante (hasta 20 en 42 días; en la v58.67, de 13 a 20)', { largos, sinLaRegla: largos0 });
+t(largos <= 20, 'Regla 2: los saltos de más de 1,2 km quedan acotados aunque ahora entra todo lo importante (hasta 20 en estos 42 días; en la v58.67, de 13 a 20; en viajes de 2 y 5 días son más que antes: ver el informe)', { largos, sinLaRegla: largos0 });
 t(largos < largos0, 'Regla 2: y sin la regla serían más', { largos, sinLaRegla: largos0 });
 t(visitas >= 198, 'Y no a costa de vaciar los días: los paseos típicos ocupan su tiempo, pero las visitas siguen estando (198 o más en 42 días; medido, de 208 a 211; en la v58.67, de 221 a 224)', visitas);
 
@@ -181,5 +183,55 @@ t(visitas >= 198, 'Y no a costa de vaciar los días: los paseos típicos ocupan 
   t(r.assign.length >= 26, 'Salzburgo, 7 días, sin paseos: la mejora no pierde lugares por el camino (26 o más; en la v58.67, 29)', [r.assign.length, porD]);
   t(!!r.reparto && r.reparto.necesarios <= 6, 'y el armado sigue viendo que sobra un día (hacen falta 6 o menos)', r.reparto);
   t(porD.filter(n => n > 0).every(n => n >= 3), 'ningún día con visitas queda con una o dos', porD);
+}
+// ---- lo que encontró la revisión independiente (31/12/2026)
+// (a) Los favoritos de la persona van antes que lo más importante. Con lo importante primero, en un viaje corto lo importante se llevaba
+//     todo el tiempo y los favoritos quedaban afuera (medido antes de corregir, 7 favoritos en 2 días: Roma y Viena 0 de 7; con la v58.67
+//     entraban 4 y 6). Ahora se eligen primero, no salen para que entre algo importante y valen como lo más importante al comparar
+//     repartos (después de corregir: 6 de 7 en las dos). Sin favoritos el armado no cambia.
+for (const city of ['roma', 'viena']) {
+  D.setCityData(city);
+  const its = D.cityItems(city).filter(i => !i.custom), de = k => its.filter(i => i.cat === k);
+  const favs = [...de('monumento').slice(5, 9), ...de('museo').slice(4, 7)].map(i => i.id);   // puestos 6.º a 9.º y 5.º a 7.º: no son «importantes»
+  const r = plan(city, 2, { favs }), ids = new Set(r.assign.map(a => a.id)), n = favs.filter(id => ids.has(id)).length;
+  t(favs.length === 7 && n >= 4, `${city}, 2 días, 7 favoritos que no son de lo más importante: entran 4 o más (lo importante no les saca el lugar)`, [n, favs.filter(id => !ids.has(id))]);
+  t(tops(city).filter(id => ids.has(id)).length >= 2, `…y con el tiempo que queda sigue entrando parte de lo más importante de ${city} (2 o más de 6)`, tops(city).filter(id => !ids.has(id)));
+}
+// (b) Un lugar con entradas en dos fechas, cuando la primera cae en un día que no se arma: la segunda fecha está en su día sin que el armado
+//     la haya puesto. «Lo importante entra» la sacaba creyendo que liberaba su tiempo (la visita se devuelve igual) y el día quedaba pasado
+//     de jornada (515 minutos de visitas contra 450; con la v58.67 y después de corregir, 450 o menos).
+{
+  D.setCityData('madrid');
+  const c = getCity('madrid'), f = fechas(2);
+  const r = autoPlan({ slots: [{ from: 1200, until: 1260, keep: [] }, { from: 570, keep: [] }], start: f[0], dates: f, days: 2, perDay: { monumento: 3, museo: 2, parque: 1, tienda: 0, excursion: 0, paseo: 0 },
+    pace: 'normal', hotel: null, maxMs: 1500, center: { lat: c.center[1], lng: c.center[0] }, slack: true, tickets: f.map(date => ({ placeId: 'm-sorolla', date })) });
+  const sor = r.assign.filter(a => a.id === 'm-sorolla').map(a => a.day).sort(), min = r.assign.filter(a => a.day === 1).reduce((x, a) => x + BY_ID[a.id].visit + 15, 0);
+  t(sor.join() === '0,1', 'Una entrada en dos fechas (la primera, en un día que no se arma): el lugar queda una vez en cada fecha', sor);
+  t(min <= 480, '…y el día de la segunda fecha no queda pasado de jornada (480 minutos de visitas o menos)', min);
+}
+// (c) Un imprescindible alarga el día solo si no entra de otra forma. Lo imprescindible puede pasar la jornada, y la mejora usaba ese
+//     permiso para acortar el recorrido aunque todo entrara en días normales; con lo más importante protegido, además, ya no se corregía
+//     solo. Seis ciudades, 2 y 3 días, con 4 imprescindibles (los monumentos 5.º a 7.º y el 5.º museo): medido el 31/12/2026, antes de
+//     corregir, 10 de los 12 viajes avisaban «jornadas extensas» (con la v58.67, más o menos la mitad); ahora, ninguno. El tope tiene margen.
+{
+  let extensas = 0, faltan = 0, n = 0; const cuales = [];
+  for (const city of SEIS) for (const days of [2, 3]) {
+    D.setCityData(city);
+    const its = D.cityItems(city).filter(i => !i.custom), de = k => its.filter(i => i.cat === k);
+    const must = [...de('monumento').slice(4, 7), ...de('museo').slice(4, 5)].map(i => i.id);
+    const r = plan(city, days, { must }), ids = new Set(r.assign.map(a => a.id));
+    n++; faltan += must.filter(id => !ids.has(id)).length;
+    if ((r.notes || []).some(x => /extensas/.test(x))) { extensas++; cuales.push(city + ' ' + days); }
+  }
+  t(n === 12 && faltan === 0, 'Con 4 imprescindibles por viaje (12 viajes) entran todos los imprescindibles', faltan);
+  t(extensas <= 2, 'y el armado no alarga las jornadas si no hace falta: como mucho 2 de los 12 viajes avisan «jornadas extensas» (medido: 0)', [extensas, cuales]);
+}
+// (d) «Hasta un paseo típico por día» también cuenta el típico que ya puso la persona (acá, con una entrada para el primer día): el armado
+//     no le suma otro típico a ese día. Antes solo contaba los que ponía él.
+for (const city of ['madrid', 'roma']) {
+  const f = fechas(2), lista = tipicosDe(city);
+  const r = plan(city, 2, { tickets: [{ placeId: lista[0], date: f[0] }] }), pd = porDia(r);
+  const porDiaTip = [0, 1].map(d => (pd[d] || []).filter(id => lista.includes(id)));
+  t((pd[0] || []).includes(lista[0]) && porDiaTip.every(x => x.length <= 1), `${city}, 2 días, con entrada para un paseo típico el primer día: ningún día queda con dos típicos`, porDiaTip);
 }
 done();
