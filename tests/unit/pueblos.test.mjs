@@ -351,7 +351,11 @@ const empeora = (a, b) => {
     D.setCityData(city);
     const ids = globalThis.__DIA1[city], W = PUEBLOS[city];
     if (!ids || !ids.includes(W)) continue;
-    for (const extra of [{}, ...ids.filter(x => x !== W).flatMap(id => [11, 13, 15].map(h => ({ fixed: { [id]: h * 60 } })))]) {
+    // v58.68: las horas fijas que se prueban pasan de 3 (11, 13 y 15) a 7 (de 10 a 16). Con lo más importante primero, el día 1 de estos
+    // pueblos quedó armado de otra manera y arrancar por el paseo atrasa el final en menos pueblos (medido el 31/12/2026: en 2 de los 29,
+    // Hallstatt y St. Moritz; con la v58.67 eran 8). Con 3 horas el control de abajo juntaba 4 casos (pide 5); con 7 junta 11, y la
+    // comprobación que importa (que el pueblo no termine más tarde el día que se cambia de ciudad) se hace sobre más del doble de días.
+    for (const extra of [{}, ...ids.filter(x => x !== W).flatMap(id => [10, 11, 12, 13, 14, 15, 16].map(h => ({ fixed: { [id]: h * 60 } })))]) {
       const ctx = ctxDe(city, fecha(2), extra), cs = { ...ctx, sigue: true };
       const libre = simulate(orderDay(ids, { ...ctx, sinPueblo: true }), ctx), o = orderDay(ids, cs), a = simulate(o, cs), comun = orderDay(ids, ctx);
       if (a.end > libre.end + 0.01) tarde.push([city, Math.round(a.end - libre.end)]);

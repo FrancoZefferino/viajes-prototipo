@@ -9,6 +9,7 @@ const { CITIES, DESTINO_DE_EXCURSION } = await import('../../src/data/cities.js'
 const { autoPlan } = await import('../../src/lib/autoplan.js');
 const { esFueraDelArmado } = await import('../../src/lib/subidas.js');
 const opt = await import('../../src/lib/optimizer.js');
+const fit = await import('../../src/lib/dayfit.js');
 const { freshState, S: SG } = await import('../../src/lib/state.js');
 const trip = await import('../../src/lib/trip.js');
 const { publicCore, toPayload, encodeLink, decodeLink } = await import('../../src/lib/share.js');
@@ -54,6 +55,32 @@ t(nuevas.length >= 50, 'catálogo: hay ciudades nuevas para probar (50 por etapa
 const malPais = [...new Set(nuevas.map(c => c.country))].filter(p => !PAIS[p]);
 t(malPais.length === 0, 'catálogo: todos los países de las ciudades nuevas están en la tabla de cajas de la prueba (si falta uno, se agrega a PAIS)', malPais);
 
+// v58.68 · «Los recorridos son posibles» se mira como los ve la persona: el armado y, después, el repaso de horarios de la app
+// (repairDays, lib/dayfit.js), que corre siempre detrás del armado desde la v58.5. Hasta la v58.67 esta prueba exigía que el armado, solo,
+// dejara todos los días dentro del horario, y daba 0 casos en los 561 armados (187 ciudades × 1, 3 y 5 días). El armado no mira la hora de
+// cierre de un día común (decide por tiempo; lo demás es del repaso): que diera 0 salía de cómo quedaban compuestos los días, no de una regla.
+// Con las reglas de la v58.68 (lo más importante entra siempre, aunque tenga horario corto) hay 2 armados de 561 (1 en otra corrida) en
+// los que una visita termina unos minutos después de su cierre (medido el 31/12/2026 con el código final: Trondheim, 1 día, con sus 5
+// importantes, todos de horario corto; Eger, 3 días. Con una forma anterior de la regla de zona era Zaragoza, 3 días, con dos museos que
+// cierran a las 14:00 el mismo día). El repaso los corrige.
+// Ahora se exige: (a) después del repaso, ningún día tiene una visita que se pise o termine después del cierre: en todas las ciudades de
+// esta prueba, como antes; (b) el armado solo sigue acertando casi siempre: el repaso tuvo que actuar en 6 armados o menos de 561 (más abajo).
+const CRUDOS = [];
+const malosDe = (asg, dias) => {
+  const out = [];
+  for (let d = 0; d < dias; d++) {
+    const ids = asg.filter(x => x.day === d).map(x => x.id); if (!ids.length) continue;
+    const ctx = opt.makeCtx(SG, d), sim = opt.simulate(opt.orderDay(ids, ctx), ctx);
+    for (let k = 0; k < sim.steps.length; k++) {
+      const s = sim.steps[k], p = sim.steps[k - 1];
+      if (p && s.start < p.end) out.push(`día ${d + 1}: ${s.it.id} empieza antes de que termine ${p.it.id}`);
+      if (s.lateClose) out.push(`día ${d + 1}: ${s.it.id} termina después del cierre`);
+      if (!(s.end > s.start)) out.push(`día ${d + 1}: ${s.it.id} sin duración`);
+    }
+  }
+  return out;
+};
+
 for (const c of nuevas) {
   if (solo && !solo.includes(c.id)) continue;
   D.setCityData(c.id);
@@ -81,19 +108,21 @@ for (const c of nuevas) {
     t(usados.length >= minimo && new Set(usados).size === usados.length && ajeno.length === 0, `${c.id}: el armado de ${dias} día(s) propone ${usados.length} lugares (mínimo ${minimo}), sin repetir y todos de la ciudad (${ms} ms)`, [usados.length, ajeno.slice(0, 3)]);
     t(cerrado.length === 0 && ms < 4000, `${c.id}: el armado de ${dias} día(s) no pone lugares en un día en que están cerrados y no se pasa de tiempo`, [cerrado.slice(0, 3), ms]);
     // recorridos: cada día se ordena y se simula; las visitas no se pisan ni terminan después del cierre
-    const S = poner(estado(c.id, dates, r.assign.map((x, i) => ({ uid: 'u' + i, id: x.id, day: x.day }))));
-    const malos = [];
-    for (let d = 0; d < dias; d++) {
-      const ids = r.assign.filter(x => x.day === d).map(x => x.id); if (!ids.length) continue;
-      const ctx = opt.makeCtx(S, d), sim = opt.simulate(opt.orderDay(ids, ctx), ctx);
-      for (let k = 0; k < sim.steps.length; k++) {
-        const s = sim.steps[k], p = sim.steps[k - 1];
-        if (p && s.start < p.end) malos.push(`día ${d + 1}: ${s.it.id} empieza antes de que termine ${p.it.id}`);
-        if (s.lateClose) malos.push(`día ${d + 1}: ${s.it.id} termina después del cierre`);
-        if (!(s.end > s.start)) malos.push(`día ${d + 1}: ${s.it.id} sin duración`);
-      }
+    const PD3 = { monumento: 3, museo: 2, parque: 1, tienda: 0, excursion: 0 };
+    poner(estado(c.id, dates, r.assign.map((x, i) => ({ uid: 'u' + i, id: x.id, day: x.day }))));
+    let malos = malosDe(SG.assign, dias);
+    let quedan = usados.length;
+    if (malos.length) {   // el armado dejó algo fuera de horario: lo corrige el repaso de la app, con lo mismo que le pasa la pantalla (main.js; sin holgura, como este armado)
+      CRUDOS.push(`${c.id} ${dias}: ${malos[0]}`);
+      const ks = [...Array(dias).keys()];
+      // con el tope de cálculos de la app (400, el de repairDays cuando no se le pasa otro). El de tiempo se deja abierto: una máquina lenta no
+      // puede cortar el repaso por el reloj y hacer fallar la prueba por eso
+      fit.repairDays({ days: new Set(ks), made: SG.assign.slice(), must: new Set(), spare: r.spare, capOf: Object.fromEntries(ks.map(k => [k, PD3])), slack: false, pace: 'normal', afterOf: () => undefined, maxMs: 1e9 });
+      malos = malosDe(SG.assign, dias);
+      quedan = SG.assign.length;
     }
-    t(malos.length === 0, `${c.id}: los recorridos de ${dias} día(s) son posibles (sin pisarse y dentro del horario)`, malos.slice(0, 3));
+    // (después del repaso el viaje sigue teniendo sus lugares: como mucho cambió o sacó uno, y no baja del mínimo de arriba)
+    t(malos.length === 0 && quedan >= Math.max(minimo, usados.length - 1), `${c.id}: los recorridos de ${dias} día(s) son posibles (sin pisarse y dentro del horario)`, [malos.slice(0, 3), quedan, usados.length]);
   }
 
   // Las ciudades dispersas se vuelven a medir un martes (con los museos abiertos): ahí el armado de 1 día sí tiene que llegar al mínimo de siempre.
@@ -118,6 +147,9 @@ for (const c of nuevas) {
   t(dec && dec.core && mismos(dec.core.assign, asg) && dec.core.legs.length === 1 && dec.core.legs[0].city === c.id, `${c.id}: el enlace para compartir vuelve con los mismos ${asg.length} lugares`, dec && dec.core && dec.core.assign.length);
   t(bk && mismos(bk.state.assign, asg) && bk.total === 0 && bk.state.trip.city === c.id, `${c.id}: la copia de seguridad se restaura con los mismos ${asg.length} lugares y no descarta nada`, bk && bk.dropped);
 }
+// v58.68 (ver arriba): el armado, solo, sigue dejando casi siempre los días dentro del horario
+if (!solo) t(CRUDOS.length <= 6, `catálogo: el repaso de horarios tuvo que corregir ${CRUDOS.length} armado(s) de los ${nuevas.length * 3} (hasta 6; con la v58.68 se midieron 1 y 2, y hasta la v58.67 eran 0)`, CRUDOS);
+else if (CRUDOS.length) console.log('(dato) armados que corrigió el repaso de horarios:', CRUDOS);
 
 // ---------- viajes mixtos: cada tramo se arma con lo suyo, sin lugares de otra ciudad ni repetidos, y el viaje se comparte y se restaura entero ----------
 const MIXTOS = [['madrid', 'toledo', 'cordoba', 'sevilla'], ['londres', 'oxford', 'bath'], ['lisboa', 'sintra', 'oporto'], ['roma', 'pisa', 'florencia'], ['niza', 'monaco', 'cannes']];

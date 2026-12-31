@@ -326,7 +326,16 @@ Qué hacer ante cada falla (siempre en la definición, nunca en `LIMITES`):
 - **Pestaña «Paseos a pie»**: cortos (menos de 2 km) y largos; si la ciudad no tiene, lo dice y explica cómo armar uno propio.
 - **Asistente**: «Incluir paseos a pie» se habilita si alguna ciudad del viaje tiene paseos cargados.
 
-### 5.3 Cómo los usa el motor (se describe para no romperlo; desde la v58.60, además, los pueblos; desde la v58.67, las reglas 5, 6 y 7)
+### 5.3 Cómo los usa el motor (se describe para no romperlo; desde la v58.60, además, los pueblos; desde la v58.67, las reglas 5, 6 y 7; desde la v58.68, los paseos típicos)
+
+- **Paseos típicos (v58.68).** Seis ciudades tienen una lista de paseos típicos, en orden de prioridad: `src/data/tipicos.js` (Madrid, París,
+  Roma, Praga, Viena y Salzburgo; lista aprobada por Franco el 30/12/2026). **No va en las definiciones ni en los archivos generados**: es un
+  dato aparte, así un paseo se puede regenerar sin tocarla. Si se pidieron paseos, la pantalla le pasa la lista al armado (`tipicos`) y esos
+  paseos entran con los lugares principales, hasta uno por día (contando el típico que ya haya puesto la persona) y en el orden de la lista,
+  dentro de la jornada normal; la mejora no los saca
+  (`src/lib/zonas.js`, punto 11 de `autoplan.js`). Los demás paseos se siguen sumando como dice el punto que sigue. **Si se cambia el id de
+  un paseo de esas ciudades, o se saca, hay que actualizar `src/data/tipicos.js`** (`tests/unit/zonas.test.mjs` falla si un id de la lista
+  ya no es un paseo de su ciudad). Sumar una ciudad a la lista, o cambiar el orden, es contenido: con el OK de Franco.
 
 - El motor **solo mira `path`** (el resumen), nunca la traza. Única excepción, desde la v58.60: en un pueblo, para saber si un lugar es «del
   paseo» (a 150 m o menos), `orderDay` mide contra la traza si la hay (`arrancaPorElPaseo`, `scripts/pueblos/LEEME.md` 3.3).

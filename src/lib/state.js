@@ -48,7 +48,7 @@ export function freshState() {
     live: { sim: null, marks: {}, ended: {}, order: {}, eta: {}, last: {} },   // Modo Viaje (lib/live.js): reloj simulado, visitas hechas o salteadas, días finalizados
     cuts: {},            // días cortados con una pausa en el medio: { 'idTramo:númeroDeDía': { s, a, b, e } } (minutos: empieza, pausa, retoma, termina)
     tickets: [],
-    favs: [],            // ids de lugares favoritos (el armado automático los prefiere un poco)
+    favs: [],            // ids de lugares favoritos (el armado automático los elige antes que el resto; no son obligatorios como lo imprescindible)
     myPlaces: [],        // lugares propios: [{ id, city, name, cat, lat, lng, visit, price, desc }]
     notes: {},           // notas propias por lugar: { idDelLugar: 'texto' }
     autoPrefs: { excursions: [], must: [], exclude: [], strict: false, freeFirst: false, outsideFree: false, dayCap: null },   // exclude: lugares que no se quieren en el itinerario automático · freeFirst: priorizar lo gratuito · dayCap: { amount, cur } gasto máximo por día

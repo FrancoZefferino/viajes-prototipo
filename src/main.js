@@ -26,6 +26,7 @@ import { dayGaps, pauseTrial, dayPauses, jointLost, lostShort, lostLong, groupPa
 import { paseosFueraDelArmado } from './lib/traza.js';
 import { paseoDePueblo } from './lib/pueblos.js';
 import { alPasoVigentes } from './lib/alpaso.js';
+import { tipicosDe } from './lib/zonas.js';
 import { obligatoriasDe, cierreDe, arribaDe, finalDe, grupoDe, lugaresDe, esFueraDelArmado, mismoNivel, sigueArriba } from './lib/subidas.js';
 import { partesDeSubida, subidasDelDia, avisoSubida, textoCierre, notaDeLugar, notaDelAsistente, notaGratis, notaDeProxima } from './lib/subidasvista.js';
 import { ceil15, START_MIN, START_DEFAULT, UNTIL_DEFAULT, FROM_MAX } from './lib/wizhours.js';
@@ -3590,6 +3591,7 @@ async function buildWizard(chosen) {
       const obligadas = obligatoriasDe(tanda.city).filter(id => BY_ID[id] && !exclude.includes(id) && !assign.some(a => a.id === id) && !gruposDeOtras.has(grupoDe(id)));
       obligadas.forEach(id => deSubida.add(id));
       const yaVisita = [...new Set([...kept.filter(a => J[a.day]), ...assign].filter(a => inCity(a.id, tanda.city)).map(a => rootOf(BY_ID[a.id]).id).concat(S.tickets.filter(t => inCity(t.placeId, tanda.city)).map(t => t.placeId)))];
+      const tipicos = pd.paseo > 0 ? tipicosDe(tanda.city).filter(id => BY_ID[id]) : [];
       const opts = { start: J[ks[0]].date, dates: ks.map(k => J[k].date), exclude: noVan.length ? [...new Set([...exclude, ...noVan])] : exclude, slots, days: ks.length, perDay: pd, pace, hotel: tanda.hotel || null,
         excursions: excursions.filter(id => inCity(id, tanda.city)), must: [...new Set([...must.filter(id => inCity(id, tanda.city)), ...obligadas])], favs: S.favs.filter(id => inCity(id, tanda.city)),
         dayBudget: perPersonCap(tanda.city), freeBias: freeOn, freeOnly: freeOn, exterior: outsideOn,
@@ -3602,7 +3604,11 @@ async function buildWizard(chosen) {
         // entrada): «se suma solo» no agrega algo pegado a eso (lib/alpaso.js). No lleva lo que la persona sacó, que también va en `exclude`,
         // ni lo que quedó «fuera del viaje» al acortar un tramo (no se visita ningún día). Solo viaja si hay algo: si no, el armado recibe
         // exactamente lo de siempre (como `paseoFijo`).
-        ...(yaVisita.length ? { yaVisita } : {}) };
+        ...(yaVisita.length ? { yaVisita } : {}),
+        // v58.68 · Paseos típicos (lib/zonas.js, src/data/tipicos.js): si en esta ciudad se pidieron paseos y tiene su lista de típicos, el
+        // armado la recibe y los pone con los principales (hasta uno por día, en el orden de la lista). Solo viaja si hay algo: sin paseos
+        // pedidos o en una ciudad sin lista, el armado recibe exactamente lo de siempre.
+        ...(tipicos.length ? { tipicos } : {}) };
       args.push(JSON.parse(JSON.stringify({ city: tanda.city, ...opts })));   // v58.49: lo que recibe el armado en esta ciudad, para revisar en pruebas (las funciones no viajan)
       const gen = autoPlanSteps(opts);
       let res;
