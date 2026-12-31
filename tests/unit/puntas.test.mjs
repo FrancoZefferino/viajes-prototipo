@@ -138,6 +138,28 @@ const M = ctxDe('madrid', '2027-01-19');
     t(sa.end - sb.end > 45 && !arranca(b, P), 'Rothenburg: arrancar por el paseo termina más de 45 minutos después que el mejor orden, así que queda el orden libre (la regla de los pueblos)', [sa.end, sb.end, b]);
     t(sb.cost <= sa.cost + 1.01 && fuera(sb) <= fuera(sa), 'Y el día no cuesta más ni queda con más cosas fuera de horario', [sa.cost, sb.cost, fuera(sa), fuera(sb)]);
   }
+  // Alberobello es el pueblo donde más pasa (segunda revisión independiente, 31/12/2026): con días armados a mano al azar, alrededor de 1 de
+  // cada 8 deja de arrancar por el paseo. El Museo Casa Pezzolla hace esperar: con el paseo primero el día terminaba 19:17; el mejor orden
+  // termina 17:31. Siempre es por la regla (más de 45 minutos, o minutos fuera de horario), nunca sin motivo.
+  D.setCityData('alberobello');
+  {
+    const P = PUEBLOS.alberobello, ids = [P, 'wd-osmn2407325269', 'wd-osmn2407325812', 'wd-osmn5224648521'], ctx = comun('alberobello');
+    t(ids.every(id => BY_ID[id]) && P === 'w-alberobello-trulli-basilica', '(control) Alberobello: están el paseo del pueblo, el Museo Casa Pezzolla, el Trullo Sovrano y la Casa d\'Amore', ids.filter(id => !BY_ID[id]));
+    const a = orderDay(ids, { ...ctx, sinPuntas: true }), b = orderDay(ids, ctx), sa = simulate(a, ctx), sb = simulate(b, ctx);
+    t(arranca(a, P) && sa.end - sb.end > 45 && !arranca(b, P) && fuera(sb) <= fuera(sa), 'Alberobello: arrancar por el paseo termina más de 45 minutos después que el mejor orden (19:17 contra 17:31), así que queda el orden libre', [sa.end, sb.end, a, b]);
+    const all = D.cityItems('alberobello').filter(i => ['monumento', 'museo', 'parque'].includes(i.cat) && !i.end).slice(0, 15);
+    let sem = 11; const rnd = () => { sem = (sem * 1664525 + 1013904223) >>> 0; return sem / 4294967296; };
+    let dejan = 0; const sinMotivo = [];
+    for (let k = 0; k < 80; k++) {
+      const u = [P], n = 3 + Math.floor(rnd() * 4); for (let i = 0; i < n; i++) u.push(all[Math.floor(rnd() * all.length)].id);
+      const dia = [...new Set(u)], x = orderDay(dia, { ...ctx, sinPuntas: true }), y = orderDay(dia, ctx);
+      if (!arranca(x, P) || arranca(y, P)) continue;
+      dejan++; const sx = simulate(x, ctx), sy = simulate(y, ctx);
+      if (!(sx.end > sy.end + 45 || fuera(sx) > fuera(sy))) sinMotivo.push([dia.join(), sx.end, sy.end, fuera(sx), fuera(sy)]);
+    }
+    t(dejan >= 3 && dejan <= 20, '(control) Alberobello, 80 días armados a mano: algunos dejan de arrancar por el paseo (pocos)', dejan);
+    t(!sinMotivo.length, 'Alberobello: todos los que dejan de arrancar por el paseo lo hacen por la regla (más de 45 minutos de diferencia, o algo del horario)', [sinMotivo.length, ...sinMotivo.slice(0, 3)]);
+  }
   // todos los pueblos, con días armados siempre igual (sin azar del reloj): el paseo y entre 3 y 6 de los primeros lugares de cada uno
   let sem = 5; const rnd = () => { sem = (sem * 1664525 + 1013904223) >>> 0; return sem / 4294967296; };
   let dias = 0, arrancaban = 0, cambian = 0; const dejan = [], sinMotivo = [], tarde = [], masCaros = [], masTarde = [], rotos = [];
@@ -163,10 +185,13 @@ const M = ctxDe('madrid', '2027-01-19');
     }
   }
   t(dias >= 200 && arrancaban > dias / 2, `Se probaron ${dias} días en los pueblos, y en la mayoría el día arrancaba por el paseo`, [dias, arrancaban]);
-  t(!sinMotivo.length, 'Un día que arrancaba por el paseo solo deja de hacerlo por la regla: más de 45 minutos de diferencia, o algo del horario', [sinMotivo.length, ...sinMotivo.slice(0, 4)]);
-  t(!masCaros.length, 'Ningún día de pueblo cuesta más que antes (más allá del minuto de «parecido»)', [masCaros.length, ...masCaros.slice(0, 4)]);
-  t(!masTarde.length, 'Ningún día de pueblo termina más de un minuto después que antes', [masTarde.length, ...masTarde.slice(0, 4)]);
-  t(!tarde.length, 'El día que se cambia de ciudad (ctx.sigue) no termina ni un minuto más tarde que antes', [tarde.length, ...tarde.slice(0, 4)]);
+  // (en este barrido puede no haber ninguno que deje de arrancar por el paseo: el caso está fijado arriba, con Rothenburg y Alberobello)
+  t(!sinMotivo.length, 'En ese barrido, un día que arrancaba por el paseo solo deja de hacerlo por la regla: más de 45 minutos de diferencia, o algo del horario', [dejan.length, sinMotivo.length, ...sinMotivo.slice(0, 4)]);
+  // Las tres que siguen no cuentan los días en los que el orden nuevo deja menos minutos fuera de horario que el de antes: ahí puede costar
+  // más o terminar más tarde, a cambio de cumplir mejor los horarios.
+  t(!masCaros.length, 'De esos días, ninguno cuesta más que antes (más allá del minuto de «parecido») sin mejorar a cambio el horario', [masCaros.length, ...masCaros.slice(0, 4)]);
+  t(!masTarde.length, 'Ninguno termina más de un minuto después que antes sin mejorar a cambio el horario', [masTarde.length, ...masTarde.slice(0, 4)]);
+  t(!tarde.length, 'El día que se cambia de ciudad (ctx.sigue) no termina ni un minuto más tarde que antes sin mejorar a cambio el horario', [tarde.length, ...tarde.slice(0, 4)]);
   t(!rotos.length, 'En todos están todos los lugares y el paseo entero', rotos.slice(0, 4));
   console.log(`   pueblos: ${dias} días · arrancaban por el paseo ${arrancaban} · dejan de arrancar por la regla ${dejan.length} · cambia el orden en ${cambian}`);
 }
@@ -216,7 +241,7 @@ const M = ctxDe('madrid', '2027-01-19');
   }
   t(vistos[7].length >= 10 && vistos.comun.length >= 30, 'Se probaron días con un paseo cortado: de 7 bloques (la búsqueda más larga) y comunes', [vistos[7].length, vistos.comun.length]);
   t(sinCorte && sinCorte[2] === 1 && conMas === 0, 'Un día sin un paseo cortado se ordena con una sola búsqueda, como siempre', [sinCorte, conMas]);
-  t(vistos[7].every(x => x[4] >= 2 && x[4] <= 2), 'Con 7 bloques el repaso hace una sola búsqueda de más (2 en total): ordenar el día no tarda más del doble', vistos[7].filter(x => x[4] !== 2).slice(0, 5));
+  t(vistos[7].every(x => x[4] >= 2 && x[4] <= 2), 'Con 7 bloques el repaso hace una sola búsqueda de más (2 en total)', vistos[7].filter(x => x[4] !== 2).slice(0, 5));
   t(vistos.comun.every(x => x[4] >= 2 && x[4] <= 7) && vistos.comun.some(x => x[4] >= 3), 'En un día común prueba las dos puntas, y hasta 3 lugares (7 búsquedas como mucho)', vistos.comun.filter(x => x[4] < 2 || x[4] > 7).slice(0, 5));
 }
 done();

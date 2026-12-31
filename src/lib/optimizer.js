@@ -767,13 +767,17 @@ function elegirEnPueblo(libre, primero, ctx, cache = new Map()) {
 }
 // v58.67 · Un pueblo, después del repaso de sinIdaYVuelta. Se aplica la regla de los pueblos tal cual (elegirEnPueblo), con dos cosas nuevas:
 // la vara es el orden libre que quedó después del repaso (el mejor orden libre que hay), y compiten los órdenes que arrancan por el paseo de
-// todas las búsquedas que se hicieron. Consecuencia, medida por la revisión independiente del 31/12/2026: como el orden libre ahora puede ser
-// bastante más corto, en 4 de cada 1.000 días de pueblo arrancar por el paseo pasa a costar más de PUEBLO_MAX_MIN minutos y el día deja de
-// arrancar por él (Rothenburg con dos museos que abren a la tarde: por el paseo terminaba 16:40; ahora termina 15:20). Es la regla, no una
-// excepción: «no es a cualquier costo».
-// Lo que el repaso NO puede hacer es dejar el día peor que el orden de siempre (`base`) cuando ese orden sigue siendo válido: si lo elegido
-// cuesta más que PARECIDO_MIN minutos de más, empeora algo del horario o termina más tarde que `base` (más de PARECIDO_MIN; nada si ese día
-// se cambia de ciudad), queda `base` si arrancaba por el paseo y sigue cumpliendo la regla contra el orden libre que quedó; si no, el libre.
+// todas las búsquedas que se hicieron. Consecuencia (medida el 31/12/2026, con las dos revisiones independientes): como el orden libre ahora
+// puede ser bastante más corto, hay días de pueblo en los que arrancar por el paseo pasa a terminar más de PUEBLO_MAX_MIN minutos después, o
+// a dejar más minutos fuera de horario, y el día deja de arrancar por él. En días armados por la app no pasó (156 días en 6 pueblos). En
+// días armados a mano al azar pasa casi solo en Alberobello (51 de 400: el Museo Casa Pezzolla hace esperar; por el paseo el día terminaba
+// 19:17 y ahora 17:31) y alguna vez en Rothenburg (dos museos que abren a la tarde: 16:40 contra 15:20). Es la regla, no una excepción:
+// «no es a cualquier costo».
+// Lo que el repaso NO hace es cambiar el orden de siempre (`base`) por uno que cueste más de PARECIDO_MIN minutos de más, empeore algo del
+// horario o termine más tarde (más de PARECIDO_MIN; nada si ese día se cambia de ciudad) mientras `base` siga valiendo: si `base` arrancaba
+// por el paseo y sigue cumpliendo la regla contra el orden libre que quedó, queda `base`. Si `base` era el orden libre, vale el libre
+// repasado. Y si `base` ya no cumple la regla, queda lo elegido con la vara nueva (`final`), que termina antes o cumple mejor los horarios
+// aunque en la cuenta del armado pueda costar más (visto en 18 de 60.620 días de pueblo al azar).
 function enPuebloConRepaso(ids, ctx, info, base, libre, vistas) {
   const ctxB = { ...ctx, sinEst: true }, cache = new Map();
   const final = elegirEnPueblo(libre, { 1: vistas.flatMap(v => v.primero[1]), 2: vistas.flatMap(v => v.primero[2]) }, ctx, cache);
