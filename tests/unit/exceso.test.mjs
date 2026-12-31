@@ -423,7 +423,11 @@ await safe('B21 el día que se cambia de ciudad, con las dos jornadas pasadas', 
   const CAMBIO3 = () => ({ trip: { city: 'roma', days: 0, start: '2027-01-19', legs: [leg('LR', 'roma', '2027-01-19', '2027-01-20'), leg('LF', 'florencia', '2027-01-20', '2027-01-22')] } });
   const prep = () => {
     armar(CAMBIO3, 1, { 1: ['wd-Q5786', 'wd-Q625149', { id: 'wd-Q83425', pause: { m: 45 } }, 'r-doria', 'w-r-antigua', 'w-r-vaticano'],
-      2: ['wd-Q913058', 'wd-Q191739', 'wd-Q13453137', 'w-florencia-san-lorenzo-annunziata', 'w-florencia-duomo-pitti'], 3: ['wd-Q2418618', { id: 'w-florencia-san-miniato', pause: { m: 45 } }] });
+      2: ['wd-Q191739', 'wd-Q51252', 'wd-Q29286', 'w-florencia-duomo-pitti', 'w-florencia-san-lorenzo-annunziata'], 3: ['wd-Q2418618', { id: 'w-florencia-san-miniato', pause: { m: 45 } }] });
+    // v58.67: la jornada de Florencia tenía otros dos lugares ('wd-Q913058' y 'wd-Q13453137'). Con el orden nuevo del día (un paseo ya no se corta
+    // para ir a un lugar y volver: optimizer.sinIdaYVuelta) esa jornada camina menos y sacar un paseo pasó a valer con y sin el ajuste de Roma,
+    // así que dejó de mostrar este caso (comprobado: sin ese repaso seguía dando «cambio-ciudad»). Con estos lugares el caso se da de nuevo, y
+    // no depende de la pausa de la jornada de Roma (da lo mismo con 0, 30, 45 y 60 minutos).
     // v58.56: este caso está armado con los minutos de los tramos en transporte público (con ellos, sacar un paseo de la segunda jornada vale o no
     // según se ajuste la primera). Desde la 58.56 el nivel 1 sin elegir va en taxi, que tarda otros minutos y deja a esta jornada sin ningún
     // ajuste posible («no-alcanza»): se fija «transporte público» para seguir probando lo mismo que antes.

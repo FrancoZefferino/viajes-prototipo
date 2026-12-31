@@ -571,6 +571,7 @@ export function makeBlocks(ids, ctx = {}) {
 const entryOf = b => BY_ID[b[0]];
 const exitOf = b => { const l = BY_ID[b[b.length - 1]]; return l.end ? { lat: l.end.lat, lng: l.end.lng } : l; };
 const MAX_SIMS = 12000;
+const EXACTA_MAX = 7;   // hasta 7 bloques se prueban todos los órdenes (v58.67: el número de siempre, con nombre)
 
 // Lugares "pegados": a menos de 250 m uno del otro (o el principio/final de una caminata y el lugar donde empieza o termina).
 // Se hacen uno a continuación del otro: si entre dos pegados se mete algo que queda lejos de ambos, el orden se castiga.
@@ -686,15 +687,32 @@ function cortesDe(order) {
   const out = [];
   for (const [w, [a, b]] of lim) {
     const W = BY_ID[w]; if (!W || !W.path) continue;
-    for (let i = a + 1; i < b; i++) { const it = BY_ID[order[i]]; if (it && !it.path) out.push({ id: order[i], w, dist: projectOnPath(W.path, it).dist }); }
+    for (let i = a + 1; i < b; i++) {
+      const it = BY_ID[order[i]]; if (!it || it.path) continue;
+      const pr = projectOnPath(W.path, it);
+      out.push({ id: order[i], w, dist: pr.dist, cerca: pr.t <= lenOf(W) / 2 ? 0 : 1 });   // cerca: su punta más cercana (0 = donde empieza el trazado, 1 = donde termina)
+    }
   }
   return out.filter(c => c.dist >= PUNTA_MIN_KM).sort((x, y) => y.dist - x.dist);
+}
+// Cuántas búsquedas de más puede hacer el repaso en este día. Cada variante es otra búsqueda del orden, tan larga como la de siempre: se
+// permiten las que entren en PUNTAS_SIMS simulaciones (lo que cuesta la búsqueda exacta más larga), y siempre una. Así, en un día de 7 bloques
+// (5.040 órdenes por cada sentido del paseo) se prueba una sola variante —el lugar más alejado desde su punta más cercana— y ordenar un día
+// nunca tarda más del doble que antes; en un día común con un paseo entran todas (hasta MAX_PUNTAS lugares × 2 puntas). No depende del reloj.
+const PUNTAS_SIMS = 12000;
+function busquedasDeMas(blocks) {
+  if (blocks.length > EXACTA_MAX) return 2 * MAX_PUNTAS;   // con más bloques la búsqueda es la del vecino más cercano, que es corta
+  let fact = 1; for (let i = 2; i <= blocks.length; i++) fact *= i;
+  const alts = blocks.filter(b => b.alt).length;
+  let m = 0; while (m < alts && fact * 2 ** (m + 1) <= MAX_SIMS) m++;
+  return Math.max(1, Math.min(2 * MAX_PUNTAS, Math.floor(PUNTAS_SIMS / (fact * 2 ** m))));
 }
 // El repaso: parte del orden libre de la búsqueda de siempre (info) y devuelve el orden libre que queda. `vistas` junta lo que encontró cada
 // búsqueda que se hizo (la de siempre y las variantes), para que en un pueblo compitan también los órdenes que arrancan por el paseo.
 function sinIdaYVuelta(ids, ctx, info, vistas) {
   const cand = cortesDe(info.libre).slice(0, MAX_PUNTAS);
   if (!cand.length) return info.libre;
+  let quedan = busquedasDeMas(info.blocks);
   const ctxB = { ...ctx, sinEst: true }, cache = new Map();
   const medir = inf => { const o = inf.libre, sim = simulate(o, ctxB, cache); return { o, sim, c: sim.cost + pegadosPenalty(o, pegadosOf(ids, inf.blocks)) }; };
   const cero = medir(info), B0 = fueraDeHora(cero.sim);
@@ -703,9 +721,11 @@ function sinIdaYVuelta(ids, ctx, info, vistas) {
   const vale = v => v.c <= mejor.c + PARECIDO_MIN && v.c <= cero.c + PARECIDO_MIN
     && !empeoraElDia(v.sim, cero.sim, B0, PARECIDO_MIN) && !empeoraElDia(v.sim, mejor.sim, fueraDeHora(mejor.sim), PARECIDO_MIN);
   for (const c of cand) {
+    if (quedan <= 0) break;
     if (!cortesDe(mejor.o).some(x => x.id === c.id)) continue;   // con lo ya aceptado dejó de cortar el paseo
     let elegida = null, punta = 0;
-    for (const p of [0, 1]) {
+    for (const p of [c.cerca, 1 - c.cerca]) {
+      if (quedan-- <= 0) break;
       const inf = {};
       ordenDe(ids, { ...ctx, puntas: new Map([...puntas, [c.id, p]]) }, inf, true);
       vistas.push(inf);
@@ -749,6 +769,7 @@ export function orderDay(ids, ctx) {
 function ordenDe(ids, ctx, info = {}, soloLibre = false) {
   const blocks = makeBlocks(ids, ctx);
   info.blocks = blocks; info.iP = -1; info.libre = []; info.primero = { 1: [], 2: [] };
+  if (ctx.cuenta) ctx.cuenta.n++;   // (pruebas) cuántas búsquedas hizo orderDay
   if (!blocks.length) return [];
   const cache = new Map();
   const pg = pegadosOf(ids, blocks);
@@ -764,7 +785,7 @@ function ordenDe(ids, ctx, info = {}, soloLibre = false) {
   const primero = info.primero;   // { o: el orden, c: su costo }
   // El orden libre o uno que arranca por el paseo (elegirEnPueblo, más arriba)
   const elegir = libre => (soloLibre ? libre : elegirEnPueblo(libre, primero, ctx, cache));
-  if (blocks.length <= 7) {
+  if (blocks.length <= EXACTA_MAX) {
     let fact = 1; for (let i = 2; i <= blocks.length; i++) fact *= i;
     let m = 0; while (m < withAlt.length && fact * 2 ** (m + 1) <= MAX_SIMS) m++;
     let best = null, bc = Infinity;

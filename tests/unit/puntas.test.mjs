@@ -109,4 +109,34 @@ const M = ctxDe('madrid', '2027-01-19');
   t(mejoran > 30, 'Y en muchos el día mejora (se dejó de cortar el paseo para ir y volver)', { casos, cambian, mejoran });
   console.log(`   casos ${casos} · cambia el orden en ${cambian} · mejora el costo en ${mejoran}`);
 }
+// ---------- lo que cuesta el repaso: acotado ----------
+// Cada variante que se prueba es otra búsqueda del orden del día, tan larga como la de siempre. Con 7 bloques la búsqueda de siempre es la más
+// larga que hay (5.040 órdenes por cada sentido del paseo): ahí el repaso prueba una sola variante (el lugar más alejado, desde su punta más
+// cercana), así ordenar un día nunca tarda más del doble que antes. En los días comunes (hasta 6 bloques con un paseo) prueba todas: hasta 3
+// lugares por 2 puntas. ctx.cuenta (solo pruebas) cuenta las búsquedas que hizo orderDay.
+{
+  const ordenes = b => { let f = 1; for (let i = 2; i <= b.length; i++) f *= i; const alts = b.filter(x => x.alt).length; let m = 0; while (m < alts && f * 2 ** (m + 1) <= 12000) m++; return b.length > 7 ? 0 : f * 2 ** m; };
+  const vistos = { 7: [], comun: [] }; let sinCorte = null, conMas = 0;
+  for (const c of CITIES.filter(c => c.ready)) {
+    D.setCityData(c.id);
+    const all = D.cityItems(c.id), ctx = ctxDe(c.id, '2027-01-19');
+    const places = all.filter(i => ONWAY.includes(i.cat) && !i.virtual && !i.end);
+    for (const W of all.filter(i => i.cat === 'paseo' && i.path && !i.virtual && !i.custom).slice(0, 3)) {
+      const near = places.map(p => ({ p, pr: projectOnPath(W.path, p) })).filter(x => x.pr.dist <= 0.6).sort((a, b) => b.pr.dist - a.pr.dist);
+      if (near.length < 2) continue;
+      for (const extra of [1, 5]) {
+        const ids = [...new Set([W.id, ...near.slice(0, 3).map(x => x.p.id), near[near.length - 1].p.id, ...places.filter(p => !near.some(x => x.p === p)).slice(0, extra).map(p => p.id)])];
+        const bl = makeBlocks(ids, ctx), base = orderDay(ids, { ...ctx, sinPuntas: true }), corta = ids.some(id => !BY_ID[id].path && cortaEl(base, id) && projectOnPath(W.path, BY_ID[id]).dist >= 0.1);
+        const cuenta = { n: 0 }; orderDay(ids, { ...ctx, cuenta });
+        if (!corta) { if (!sinCorte) sinCorte = [c.id, W.id, cuenta.n]; if (cuenta.n > 1) conMas++; continue; }
+        const caso = [c.id, W.id, bl.length, ordenes(bl), cuenta.n];
+        if (bl.length === 7) vistos[7].push(caso); else if (bl.length <= 6 && ordenes(bl) <= 2000) vistos.comun.push(caso);
+      }
+    }
+  }
+  t(vistos[7].length >= 10 && vistos.comun.length >= 30, 'Se probaron días con un paseo cortado: de 7 bloques (la búsqueda más larga) y comunes', [vistos[7].length, vistos.comun.length]);
+  t(sinCorte && sinCorte[2] === 1 && conMas === 0, 'Un día sin un paseo cortado se ordena con una sola búsqueda, como siempre', [sinCorte, conMas]);
+  t(vistos[7].every(x => x[4] >= 2 && x[4] <= 2), 'Con 7 bloques el repaso hace una sola búsqueda de más (2 en total): ordenar el día no tarda más del doble', vistos[7].filter(x => x[4] !== 2).slice(0, 5));
+  t(vistos.comun.every(x => x[4] >= 2 && x[4] <= 7) && vistos.comun.some(x => x[4] >= 3), 'En un día común prueba las dos puntas, y hasta 3 lugares (7 búsquedas como mucho)', vistos.comun.filter(x => x[4] < 2 || x[4] > 7).slice(0, 5));
+}
 done();
