@@ -9,7 +9,7 @@ const D = await import('../../src/data/index.js');
 const { BY_ID } = D;
 const { CITIES, getCity } = await import('../../src/data/cities.js');
 const { pathLenKm, projectOnPath, distKm } = await import('../../src/lib/utils.js');
-const { makeBlocks, orderDay, planDay, simulate } = await import('../../src/lib/optimizer.js');
+const { makeBlocks, orderDay, planDay, simulate, quickRouteKm } = await import('../../src/lib/optimizer.js');
 const ONWAY = ['monumento', 'museo', 'parque', 'tienda', 'restaurante'];
 const ctxDe = (city, iso, extra = {}) => { const dt = new Date(iso + 'T12:00:00'); return { fixed: {}, outside: {}, after: {}, pause: {}, tour: {}, limitMax: null, dayFrom: null, wd: dt.getDay(), month: dt.getMonth() + 1, fecha: iso, hotel: null, city, profile: {}, prefs: {}, startMin: 0, endMax: null, trf: {}, cut: null, ...extra }; };
 const esPaso = id => !!(BY_ID[id] && BY_ID[id].path);
@@ -45,6 +45,13 @@ const M = ctxDe('madrid', '2027-01-19');
   t(!cobertura(o).length && [...new Set(o.map(raiz))].sort().join() === [...ids].sort().join(), 'No se pierde nada: están todos los lugares y el paseo se recorre entero', [cobertura(o), o]);
   const nombres = planDay(ids, M).filter(esPaso).map(id => BY_ID[id].name);
   t(nombres.length === 2 && /tramo 1 de 2/.test(nombres[0]) && /tramo 2 de 2/.test(nombres[1]), 'Los tramos se llaman «tramo 1 de 2» y «tramo 2 de 2» (no quedan nombres de otra variante)', nombres);
+  // La cuenta rápida de km (quickRouteKm: la usan el armado y «pasar a otro día») parte el paseo a su manera, sin el repaso: con los mismos
+  // lugares lo corta en tres. Comparte los tramos con el día que se está mostrando, así que no les puede cambiar el nombre (revisión
+  // independiente del 31/12/2026: después de esa cuenta el primer tramo decía «tramo 1 de 3» en un día de dos tramos).
+  const orden = planDay(ids, M); quickRouteKm(ids, null);
+  const despues = orden.filter(esPaso).map(id => BY_ID[id].name);
+  t(despues.join('|') === nombres.join('|'), 'La cuenta rápida de km no les cambia el nombre a los tramos del día', despues);
+  t(orden.filter(esPaso).map(id => !!BY_ID[id].first).join() === 'true,false', 'Ni cuál es el primer tramo', orden.filter(esPaso).map(id => !!BY_ID[id].first));
 }
 // ---------- lo que queda en el medio de un paseo largo, lejos de las dos puntas, se sigue visitando al pasar ----------
 {
@@ -109,11 +116,84 @@ const M = ctxDe('madrid', '2027-01-19');
   t(mejoran > 30, 'Y en muchos el día mejora (se dejó de cortar el paseo para ir y volver)', { casos, cambian, mejoran });
   console.log(`   casos ${casos} · cambia el orden en ${cambian} · mejora el costo en ${mejoran}`);
 }
+// ---------- pueblos: la regla de siempre, con el orden libre que quedó como vara ----------
+// «Primero se recorre el pueblo» (v58.60, definido con Franco): el día arranca por el paseo salvo que eso empeore algo del horario o haga
+// terminar el día más de 45 minutos después que el mejor orden libre («no es a cualquier costo»). Con el repaso, el mejor orden libre puede
+// ser bastante más corto, y entonces hay días que dejan de arrancar por el paseo: la revisión independiente del 31/12/2026 lo midió en 4 de
+// cada 1.000 días de pueblo. Acá se comprueba que SOLO pasa por la regla (más de 45 minutos, o algo del horario), y que el repaso no deja
+// ningún día de pueblo peor que antes.
+{
+  const { PUEBLOS } = await import('../../src/data/pueblos.js');
+  const arranca = (o, P) => { const W = BY_ID[P], k = o.findIndex(id => raiz(id) === P); return k >= 0 && o.slice(0, k).every(id => projectOnPath(W.traza || W.path, BY_ID[id]).dist <= 0.15); };
+  const comun = city => ({ ...ctxDe(city, '2027-05-18'), fecha: null, profile: { fitness: 2 } });
+  // minutos fuera de horario de un día: lo que se llega tarde a una hora fija y lo que una visita pasa del cierre
+  const fuera = s => s.steps.reduce((n, x) => n + (x.late ? x.arrive - x.fixed : 0) + (x.lateClose ? x.end - x.close : 0), 0);
+  D.setCityData('rothenburg');
+  {
+    // dos museos que abren a la tarde (13:00 y 14:00): por el paseo, el día terminaba 16:40; el mejor orden termina 15:20
+    const P = PUEBLOS.rothenburg, ids = [P, 'wd-Q23787389', 'wd-osmn12184583702', 'wd-Q880354', 'wd-Q41425334'], ctx = comun('rothenburg');
+    t(ids.every(id => BY_ID[id]) && P === 'w-rothenburg-jakob-markt-plonlein-tauber', '(control) Rothenburg: están el paseo del pueblo y los cuatro lugares del caso', ids.filter(id => !BY_ID[id]));
+    const a = orderDay(ids, { ...ctx, sinPuntas: true }), b = orderDay(ids, ctx), sa = simulate(a, ctx), sb = simulate(b, ctx);
+    t(arranca(a, P), '(control) Rothenburg: con el orden de antes el día arranca por el paseo', a);
+    t(sa.end - sb.end > 45 && !arranca(b, P), 'Rothenburg: arrancar por el paseo termina más de 45 minutos después que el mejor orden, así que queda el orden libre (la regla de los pueblos)', [sa.end, sb.end, b]);
+    t(sb.cost <= sa.cost + 1.01 && fuera(sb) <= fuera(sa), 'Y el día no cuesta más ni queda con más cosas fuera de horario', [sa.cost, sb.cost, fuera(sa), fuera(sb)]);
+  }
+  // todos los pueblos, con días armados siempre igual (sin azar del reloj): el paseo y entre 3 y 6 de los primeros lugares de cada uno
+  let sem = 5; const rnd = () => { sem = (sem * 1664525 + 1013904223) >>> 0; return sem / 4294967296; };
+  let dias = 0, arrancaban = 0, cambian = 0; const dejan = [], sinMotivo = [], tarde = [], masCaros = [], masTarde = [], rotos = [];
+  for (const city of Object.keys(PUEBLOS)) {
+    D.setCityData(city);
+    const P = PUEBLOS[city]; if (!BY_ID[P]) continue;
+    const all = D.cityItems(city).filter(i => ['monumento', 'museo', 'parque'].includes(i.cat) && !i.end).slice(0, 15);
+    if (all.length < 4) continue;
+    for (let k = 0; k < 10; k++) {
+      const u = [P], n = 3 + Math.floor(rnd() * 4); for (let i = 0; i < n; i++) u.push(all[Math.floor(rnd() * all.length)].id);
+      const ids = [...new Set(u)], ctx = comun(city), cs = { ...ctx, sigue: true };
+      const a = orderDay(ids, { ...ctx, sinPuntas: true }), b = orderDay(ids, ctx), sa = simulate(a, ctx), sb = simulate(b, ctx);
+      dias++; if (a.join() !== b.join()) cambian++;
+      if (arranca(a, P)) arrancaban++;
+      if (arranca(a, P) && !arranca(b, P)) { dejan.push([city, ids.join()]); if (!(sa.end > sb.end + 45 || fuera(sa) > fuera(sb))) sinMotivo.push([city, ids.join(), sa.end, sb.end]); }
+      // «si dan parecido, gana el camino que no repite calle»: hasta 1 minuto de más (Mikonos: +0,02 y +0,47 min por dejar de cortar el paseo)
+      if (sb.cost > sa.cost + 1.01 && fuera(sa) <= fuera(sb)) masCaros.push([city, ids.join(), sa.cost, sb.cost]);
+      if (sb.end > sa.end + 1 + 1e-6 && fuera(sa) <= fuera(sb)) masTarde.push([city, ids.join(), sa.end, sb.end]);
+      if (cobertura(b).length || [...new Set(b.map(raiz))].sort().join() !== [...ids].sort().join()) rotos.push([city, ids.join()]);
+      // el día que se cambia de ciudad no puede terminar más tarde que antes: lo que sigue (la otra ciudad) empieza cuando termina este
+      const as = orderDay(ids, { ...cs, sinPuntas: true }), bs = orderDay(ids, cs), sas = simulate(as, cs), sbs = simulate(bs, cs);
+      if (sbs.end > sas.end + 1e-6 && fuera(sas) <= fuera(sbs)) tarde.push([city, ids.join(), sas.end, sbs.end]);
+    }
+  }
+  t(dias >= 200 && arrancaban > dias / 2, `Se probaron ${dias} días en los pueblos, y en la mayoría el día arrancaba por el paseo`, [dias, arrancaban]);
+  t(!sinMotivo.length, 'Un día que arrancaba por el paseo solo deja de hacerlo por la regla: más de 45 minutos de diferencia, o algo del horario', [sinMotivo.length, ...sinMotivo.slice(0, 4)]);
+  t(!masCaros.length, 'Ningún día de pueblo cuesta más que antes (más allá del minuto de «parecido»)', [masCaros.length, ...masCaros.slice(0, 4)]);
+  t(!masTarde.length, 'Ningún día de pueblo termina más de un minuto después que antes', [masTarde.length, ...masTarde.slice(0, 4)]);
+  t(!tarde.length, 'El día que se cambia de ciudad (ctx.sigue) no termina ni un minuto más tarde que antes', [tarde.length, ...tarde.slice(0, 4)]);
+  t(!rotos.length, 'En todos están todos los lugares y el paseo entero', rotos.slice(0, 4));
+  console.log(`   pueblos: ${dias} días · arrancaban por el paseo ${arrancaban} · dejan de arrancar por la regla ${dejan.length} · cambia el orden en ${cambian}`);
+}
+// el día que se cambia de ciudad, en una ciudad común: tampoco termina más tarde (el minuto de «parecido» no vale ahí)
+{
+  let dias = 0; const tarde = [];
+  for (const c of CITIES.filter(c => c.ready)) {
+    D.setCityData(c.id);
+    const all = D.cityItems(c.id), cs = { ...ctxDe(c.id, '2027-01-19'), sigue: true };
+    const places = all.filter(i => ONWAY.includes(i.cat) && !i.virtual && !i.end);
+    for (const W of all.filter(i => i.cat === 'paseo' && i.path && !i.virtual && !i.custom).slice(0, 1)) {
+      const near = places.map(p => ({ p, pr: projectOnPath(W.path, p) })).filter(x => x.pr.dist <= ((getCity(c.id).transit || {}).water ? 0.25 : 0.6)).sort((a, b) => b.pr.dist - a.pr.dist);
+      if (!near.length) continue;
+      const resto = places.filter(p => !near.some(x => x.p === p)).slice(0, 2);
+      const ids = [...new Set([W.id, ...near.slice(0, 3).map(x => x.p.id), ...resto.map(p => p.id)])];
+      const a = orderDay(ids, { ...cs, sinPuntas: true }), b = orderDay(ids, cs), ea = simulate(a, cs).end, eb = simulate(b, cs).end;
+      dias++; if (eb > ea + 1e-6) tarde.push([c.id, W.id, ea, eb]);
+    }
+  }
+  t(dias > 150 && !tarde.length, `En ${dias} días de cambio de ciudad (uno por ciudad), ninguno termina más tarde que antes`, [tarde.length, ...tarde.slice(0, 5)]);
+}
 // ---------- lo que cuesta el repaso: acotado ----------
 // Cada variante que se prueba es otra búsqueda del orden del día, tan larga como la de siempre. Con 7 bloques la búsqueda de siempre es la más
 // larga que hay (5.040 órdenes por cada sentido del paseo): ahí el repaso prueba una sola variante (el lugar más alejado, desde su punta más
-// cercana), así ordenar un día nunca tarda más del doble que antes. En los días comunes (hasta 6 bloques con un paseo) prueba todas: hasta 3
-// lugares por 2 puntas. ctx.cuenta (solo pruebas) cuenta las búsquedas que hizo orderDay.
+// cercana). En los días comunes (hasta 6 bloques con un paseo) prueba todas: hasta 3 lugares por 2 puntas. El tope es de búsquedas, no de
+// tiempo: medido, los 63 días de 18 viajes reales pasan de 76 a 86 ms entre todos, y los peores casos buscados a propósito de 82 a 403 ms
+// (6 bloques) y de 287 a 660 ms (7 bloques). No es «nunca más del doble» (así decía antes de la revisión del 31/12/2026). ctx.cuenta (solo pruebas) cuenta las búsquedas que hizo orderDay.
 {
   const ordenes = b => { let f = 1; for (let i = 2; i <= b.length; i++) f *= i; const alts = b.filter(x => x.alt).length; let m = 0; while (m < alts && f * 2 ** (m + 1) <= 12000) m++; return b.length > 7 ? 0 : f * 2 ** m; };
   const vistos = { 7: [], comun: [] }; let sinCorte = null, conMas = 0;
