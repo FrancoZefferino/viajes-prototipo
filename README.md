@@ -54,7 +54,7 @@ Reglas nuevas del armado, las mismas para todas las ciudades (diseño «Zonas y 
 - **Museos grandes.** Un día no lleva más de dos museos grandes (2 horas o más), salvo por lo imprescindible o lo que tiene entrada. La mezcla de monumentos, museos y parques entre los días queda como estaba.
 - **Paseos típicos.** Seis ciudades tienen su lista de paseos típicos (`src/data/tipicos.js`: Madrid, París, Roma, Praga, Viena y Salzburgo; es un dato elegido con Franco, no una fórmula). Con «Paseos a pie» activado entran, hasta uno por día (contando el que ya haya puesto la persona) y en el orden de la lista, dentro de la jornada normal. En las demás ciudades los paseos se suman como siempre. Para sumar una ciudad se agrega su lista ahí, con el OK de Franco.
 - **La mejora pierde muchos menos lugares por el camino** (una falla que el armado tenía desde antes y que estas reglas dejaban a la vista): un lugar lejano podía entrar a un día en lugar de otro, porque el día quedaba más parejo, y salir enseguida por lejano; cada vuelta se perdía un lugar. Ahora la mejora no deja un lugar en un día del que el paso siguiente lo sacaría. Caso: Salzburgo, 7 días, sin paseos, bajaba de 29 lugares a 21 o 23; con el arreglo, 28.
-- **Un imprescindible alarga el día solo si no entra de otra forma.** Lo imprescindible puede pasar la jornada normal (entra sí o sí). La mejora usaba ese permiso para acortar el recorrido aunque todo entrara en días normales, y con lo importante protegido ya no se corregía solo. Ahora lo imprescindible se reparte antes que todo y la mejora no lo pasa a un día para dejarlo más largo que el que deja. Cambia también contra la v58.67: los viajes con imprescindibles quedan con días de jornada normal y menos visitas (ver abajo).
+- **Un imprescindible alarga el día solo si no entra de otra forma.** Lo imprescindible puede pasar la jornada normal (entra sí o sí). La mejora usaba ese permiso para acortar el recorrido aunque todo entrara en días normales, y con lo importante protegido ya no se corregía solo. Ahora lo imprescindible se reparte antes que todo y primero dentro de la jornada normal (el permiso de alargar queda para lo que no entra así), y la mejora no lo pasa a un día para dejarlo más largo que el que deja. Cambia también contra la v58.67: los viajes con imprescindibles quedan con días de jornada normal y menos visitas (ver abajo).
 
 Medido contra la v58.67. El armado trabaja contra el reloj: un mismo viaje cambia de una corrida a otra, así que cada dato es el rango de varias corridas, no una promesa exacta.
 
@@ -89,7 +89,7 @@ En las 250 ciudades (500 viajes de 3 y 5 días con paseos, 2.000 días, con meno
 
 Con favoritos (7 favoritos que no son de lo más importante, en viajes de 2 y 3 días de Madrid, Roma, París y Viena): entran 5 a 7 de 7 (v58.67: 4 a 7) y de lo más importante entran 3 a 6 de 6 (v58.67: 1 a 4).
 
-Con imprescindibles (24 viajes de 2 y 3 días en las seis ciudades, con 4 imprescindibles cada uno, 60 días; dos corridas de cada versión):
+Con imprescindibles sueltos (24 viajes de 2 y 3 días en las seis ciudades, con 4 imprescindibles cada uno, 60 días; dos corridas de cada versión):
 
 | | v58.67 | v58.68 |
 |---|---|---|
@@ -98,13 +98,24 @@ Con imprescindibles (24 viajes de 2 y 3 días en las seis ciudades, con 4 impres
 | Días que terminan a las 18:00 o después | 7 a 9 | 2 |
 | El día que termina más tarde | 19:00 | 18:00 |
 | Lo más importante que entra (de 144) | 95 a 97 | 125 |
-| Lugares, en total | 398 a 401 | 341 |
+| Lugares, en total | 398 a 401 | 340 o 341 |
+
+Con imprescindibles cercanos entre sí (lo famoso suele estar junto; muestra de la revisión independiente: 24 viajes de 2 y 3 días, con y sin paseos, con los lugares más cercanos al monumento n.º 1 como imprescindibles hasta ocupar el 75 % del tiempo; 278 imprescindibles):
+
+| | v58.67 | v58.68 |
+|---|---|---|
+| Imprescindibles que entran (de 278) | 278 | 278 |
+| Viajes que avisan «jornadas extensas» | 22 | 0 |
+| El día más largo, en minutos de visitas | 595 | 465 |
+| Lo más importante que entra (de 144) | 88 a 90 | 98 |
+| Lugares, en total | 415 | 375 |
 
 Lo que hay que saber:
 
 - **En las ciudades grandes no hay menos saltos largos en total.** Ahora entra casi todo lo importante y los paseos típicos, y varios quedan lejos (el Vaticano, Montmartre, Schönbrunn): a esos hay que ir igual. Lo que baja es el ir y volver (días con dos o más saltos largos) y los saltos largos entre cosas menores.
 - **Hay menos visitas en esas seis ciudades** (unas 0,45 menos por día): los paseos típicos ocupan su tiempo dentro de la jornada y lo importante, que suele ser largo, le saca el lugar a visitas menores (Madrid en 2 días pasa de 16 lugares a 11, con el Prado, el Reina Sofía y el Thyssen). En el resto de las ciudades la cantidad de lugares queda igual.
-- **Con imprescindibles entra una visita menos por día, más o menos, que con la v58.67** (341 lugares contra unos 400 en 60 días): antes esos días se alargaban para meter más, aunque no hiciera falta; ahora quedan de jornada normal. Si la persona prefiere días más largos, los pide con el ritmo o con «hasta las».
+- **Con imprescindibles entra una visita menos por día, más o menos, que con la v58.67** (341 lugares contra unos 400 en 60 días; 375 contra 415 cuando están cerca entre sí): antes esos días se alargaban para meter más, aunque no hiciera falta; ahora quedan de jornada normal. Si la persona prefiere días más largos, los pide con el ritmo o con «hasta las».
+- **Con muchos favoritos, lo importante puede quedar afuera:** los favoritos van primero. Con hasta 25 favoritos por viaje (muestra de la revisión, 12 viajes) entran más favoritos que con la v58.67 (146 contra 114 de 282) y más de lo importante (25 contra 15 de 72), pero París en 2 días queda sin ninguno de sus 6 importantes (v58.67: 1).
 - **En 2 días no siempre entra todo:** de los 144 falta 1 (la Orangerie en París), por tiempo. En las 250 ciudades entran 2.816 de 2.844.
 - **En pueblos chicos a veces usa un día menos** (8 viajes de 500: Brighton, Baden-Baden, St. Moritz, Vaduz, Karlovy Vary…): los mismos lugares, o uno menos, en días algo más llenos y con un día libre más. Viene de ubicar primero lo importante y de la regla de zona; no pasa las jornadas. Va en contra de la idea de repartir en días más livianos (v58.59) en esos pocos casos.
 - **El armado es sensible:** de los 500 viajes, 12 pierden 3 lugares o más y 17 ganan 3 o más (entre dos corridas de la misma v58.67 son 5 y 4).
@@ -113,7 +124,7 @@ Lo que hay que saber:
 - **Lo que se probó y se descartó** (medido el 31/12/2026 en las 250 ciudades): que el salto más largo del día también costara (un lugar lejano prefería quedar solo en un día casi vacío: los días de una sola visita pasaban de 8 a 18 y Pula perdía un lugar y un día), y mezclar entre los días solo los museos, como pedía el diseño (dejaba los días desparejos: un día con 9 a 11 lugares y otro vacío). Por eso la regla de zona quedó más suave que la primera idea: saca parte del ir y volver, no todos los saltos largos.
 - **Dos pruebas cambiaron de criterio** (explicado en cada archivo): `catalogo.test.mjs` exige «recorridos posibles» después del repaso de horarios, como los ve la persona, con un tope de 6 armados corregidos de 561 (antes exigía 0 al armado solo) y comprobando que el repaso no le saque lugares al viaje; y un control de `pueblos.test.mjs` amplió su muestra de 3 a 7 horas fijas (mismo umbral), porque con lo importante primero el caso que busca aparece en menos pueblos.
 
-Pruebas nuevas: `tests/unit/zonas.test.mjs` (las reglas, la guarda de la mejora, favoritos, una entrada en dos fechas, imprescindibles y el típico que ya puso la persona) y `tests/browser/t86.py` (el asistente en Madrid con y sin paseos, Lisboa y un viaje de dos ciudades); `t67.py` comprueba el dato nuevo que recibe el armado (`tipicos`).
+Pruebas nuevas: `tests/unit/zonas.test.mjs` (las reglas, la guarda de la mejora, favoritos, una entrada en dos fechas, imprescindibles sueltos y cercanos entre sí, y el típico que ya puso la persona) y `tests/browser/t86.py` (el asistente en Madrid con y sin paseos, Lisboa y un viaje de dos ciudades); `t67.py` comprueba el dato nuevo que recibe el armado (`tipicos`).
 
 ## Qué hay de nuevo en la v58.67 (los paseos, sin vueltas de más)
 
