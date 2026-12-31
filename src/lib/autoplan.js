@@ -64,9 +64,10 @@
 //         paseos se suman como siempre (punto 4). Sin `tipicos` o sin pedir paseos, esta parte no hace nada;
 //       · LA MEJORA PIERDE MUCHOS MENOS LUGARES POR EL CAMINO: no deja un lugar en un día del que el paso de «sacar» lo sacaría por lejano
 //         (sacable). No es una regla de zonas: es una falla que el armado ya tenía y que estas reglas dejaban a la vista (ver improve);
-//       · UN IMPRESCINDIBLE ALARGA EL DÍA SOLO SI NO ENTRA DE OTRA FORMA: lo imprescindible se reparte antes que todo (con los días vacíos
-//         entra en la jornada normal) y la mejora no lo pasa a un día para dejarlo más largo que el que deja (pasaMas; ver improve). Con lo
-//         importante protegido, sin esto los viajes con imprescindibles quedaban con muchos más días largos que en la v58.67;
+//       · UN IMPRESCINDIBLE ALARGA EL DÍA SOLO SI NO ENTRA DE OTRA FORMA: lo imprescindible se reparte antes que todo y primero dentro de la
+//         jornada normal (el permiso de alargar el día queda para lo que no entró así: ver el reparto inicial), y la mejora no lo pasa a un
+//         día para dejarlo más largo que el que deja (pasaMas; ver improve). Con lo importante protegido, sin esto los viajes con
+//         imprescindibles quedaban con muchos más días largos que en la v58.67;
 //       · LO QUE ESTO NO HACE: el armado sigue sin mirar la hora de cierre de un día común (decide por tiempo). Con lo importante adentro
 //         casi siempre, alguna vez una visita termina unos minutos después de su cierre: eso lo corrige el repaso de horarios de la pantalla
 //         (lib/dayfit.js), que no sabe qué es «importante» y puede cambiarla por otra parecida (tests/unit/catalogo.test.mjs lo mide).
@@ -139,7 +140,7 @@ const mean = pts => ({ lat: pts.reduce((s, p) => s + p.lat, 0) / pts.length, lng
 //   y el tiempo del día sigue mandando. Sin slack, el máximo por día es exacto.
 // dayBudget (opcional): gasto máximo por día en entradas y visitas con costo, POR PERSONA y en la moneda de la ciudad. Lo imprescindible, lo que ya
 //   tiene entrada y lo tuyo no se tocan (pueden pasarlo); lo que el armado elige no lo pasa. Sin dayBudget no cambia nada.
-// freeBias (opcional): prefiere los lugares sin costo cuando hay opciones parecidas (prioridad suave, como los favoritos). Sin freeBias no cambia nada.
+// freeBias (opcional): prefiere los lugares sin costo cuando hay opciones parecidas (prioridad suave: suben de puesto y se les descuentan kilómetros). Sin freeBias no cambia nada.
 // freeOnly (opcional, v58.3): «Solo actividades gratuitas» de verdad. De monumentos, museos y parques entra SOLO lo gratis (confirmado, armado a mano o estimado
 //   y de aire libre: ver price.js) o lo que se ve por fuera (con exterior). Lo que no se sabe cuánto cuesta (sinDato) tampoco entra. Lo imprescindible y lo que ya
 //   tiene entrada comprada se arman igual, con un aviso. Lo que no lleva precio (restaurantes, paseos, excursiones elegidas) no se filtra. Sin freeOnly no cambia nada.
@@ -444,9 +445,10 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
 
   // lista de candidatos de cada categoría (el orden de la lista = importancia)
   const byCat = Object.fromEntries([...CORE, ...FLEXC].map(c => [c, POOL.filter(it => it.cat === c && pinned[it.id] == null)]));
-  // favoritos: prioridad SUAVE. Suben de puesto en su categoría (a poco más de un tercio del lugar que tenían: el 30.º pasa a ser el 11.º)
-  // y, al elegir entre dos lugares o decidir si un desvío vale la pena, se les descuentan FAV_KM km. Sin favoritos, nada de esto cambia.
-  // Un «imprescindible» sigue mandando: entra sí o sí; un favorito solo se prefiere cuando hay lugar para elegir.
+  // favoritos: suben de puesto en su categoría (a poco más de un tercio del lugar que tenían: el 30.º pasa a ser el 11.º) y, al elegir entre
+  // dos lugares o decidir si un desvío vale la pena, se les descuentan FAV_KM km. Desde la v58.68, además, se eligen antes que lo más
+  // importante de la ciudad, lo importante no los saca y al comparar repartos valen como lo más importante de su tipo (COLA, placeVal,
+  // entraLoImportante). Sin favoritos, nada de esto cambia. Un «imprescindible» sigue mandando: entra sí o sí; un favorito entra si hay lugar.
   const fv = new Set(favs || []);
   const isFree = id => !!freeBias && !!BY_ID[id] && (isFreePlace(BY_ID[id]) || isExt(BY_ID[id])) && BY_ID[id].cat !== 'excursion';
   const bonus = id => (fv.has(id) ? FAV_KM : 0) + (isFree(id) ? FREE_KM : 0);
@@ -467,8 +469,8 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   const TIP = new Set(TIPL.map(it => it.id));
   const TIPDIA = new Set(cap('paseo') > 0 ? (tipicos || []) : []);   // todos los típicos de la ciudad, también los que ya puso la persona (lo suyo de un día que se completa, una entrada)
   const protegido = it => IMP.has(it.id) || TIP.has(it.id);
-  // orden del reparto inicial: primero lo imprescindible de la persona (con los días todavía vacíos entra en la jornada normal y no hace
-  // falta alargar ninguno), después los paseos típicos, después lo más importante y al final el resto
+  // orden del reparto inicial: primero lo imprescindible de la persona (y primero dentro de la jornada normal: ver el reparto inicial),
+  // después los paseos típicos, después lo más importante y al final el resto
   const prioridad = it => (mustSet.has(it.id) ? -1 : TIP.has(it.id) ? 0 : IMP.has(it.id) ? 1 : 2);
   const GRANDE = new Map(), esGrande = it => { let v = GRANDE.get(it.id); if (v == null) { v = esMuseoGrande(it, isExt(it) ? Math.min(it.visit, OUTSIDE_MIN) : it.visit); GRANDE.set(it.id, v); } return v; };
   // ¿cabe en un día que ya tiene `ids`, por estas dos reglas? Hasta un paseo típico por día y hasta dos museos grandes por día.
@@ -867,14 +869,22 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
       // ya tenían su paseo típico y otras cosas importantes más cortas). El resto, por cercanía a las semillas, como siempre
       const abre = {}, largo = {};
       for (const it of picked) if (protegido(it)) { abre[it.id] = R.filter(d => !closedOn(it, d)).length; largo[it.id] = tOf(it, []); }
-      pairs.sort((a, b) => (prioridad(a[1]) - prioridad(b[1])) || (protegido(a[1]) ? (abre[a[1].id] - abre[b[1].id]) || (largo[b[1].id] - largo[a[1].id]) : 0) || (a[0] - b[0]));
+      // (lo imprescindible —prioridad −1— va solo por cercanía: `abre` y `largo` existen nada más que para lo protegido)
+      pairs.sort((a, b) => (prioridad(a[1]) - prioridad(b[1])) || (prioridad(a[1]) >= 0 && protegido(a[1]) ? (abre[a[1].id] - abre[b[1].id]) || (largo[b[1].id] - largo[a[1].id]) : 0) || (a[0] - b[0]));
       const a = {};
-      for (const [, it, d] of pairs) {
-        if (a[it.id] != null) continue;
+      // v58.68: lo imprescindible se reparte primero DENTRO DE LA JORNADA NORMAL (primera vuelta); el permiso de alargar el día (MUST_SLACK)
+      // queda para lo que no entró así (segunda vuelta, con todo lo demás). Si no, los imprescindibles que quedan cerca entre sí —lo famoso
+      // suele estar junto— caían todos en el día de la semilla más cercana, hasta 1,4 jornadas, aunque el otro día estuviera vacío (Roma,
+      // 2 días, 8 imprescindibles cerca del Coliseo: días de 555 y 490 minutos de visitas; con esto y con la v58.67, 450 o menos)
+      const ubicar = (it, d, normal) => {
+        if (a[it.id] != null) return;
         const L = load[d];
-        if (!fits(L.cnt, L.time, it, L.cost, L.ids) || otroDia(it, d, a)) continue;   // (v58.61: lo de una misma subida, el mismo día)
+        if (!fits(L.cnt, L.time, it, L.cost, L.ids) || otroDia(it, d, a)) return;   // (v58.61: lo de una misma subida, el mismo día)
+        if (normal && L.time + tOf(it, L.ids) > budget + 1e-9) return;
         a[it.id] = d; L.time += tOf(it, L.ids); L.ids.push(it.id); L.cost += priceOf(it); L.cnt[it.cat] = (L.cnt[it.cat] || 0) + 1;
-      }
+      };
+      for (const [, it, d] of pairs) if (mustSet.has(it.id)) ubicar(it, d, true);
+      for (const [, it, d] of pairs) ubicar(it, d, false);
       let moved = false;
       for (const d of R) {
         const pts = [...st[d].ids.map(id => BY_ID[id]), ...picked.filter(it => a[it.id] === d)].map(center);

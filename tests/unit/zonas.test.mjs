@@ -7,7 +7,8 @@
 //   4. con «Paseos a pie» activado, los paseos típicos de la ciudad entran siempre: hasta uno por día y en el orden de la lista.
 // El armado trabaja contra el reloj: lo que es regla (lo que nunca puede pasar) se exige en cada armado; lo que es una mejora se mide
 // sobre varios armados y con tolerancia. Al final: la mejora pierde muchos menos lugares por el camino (el arreglo del motor que acompaña
-// estas reglas) y lo que encontró la revisión independiente (favoritos, una entrada en dos fechas, imprescindibles, el típico de la persona).
+// estas reglas) y lo que encontró la revisión independiente (favoritos, una entrada en dos fechas, imprescindibles —sueltos y cercanos
+// entre sí—, el típico de la persona).
 import { t, done } from './fakeenv.mjs';
 import '../support/cargar-todo.mjs';
 const D = await import('../../src/data/index.js');
@@ -233,5 +234,29 @@ for (const city of ['madrid', 'roma']) {
   const r = plan(city, 2, { tickets: [{ placeId: lista[0], date: f[0] }] }), pd = porDia(r);
   const porDiaTip = [0, 1].map(d => (pd[d] || []).filter(id => lista.includes(id)));
   t((pd[0] || []).includes(lista[0]) && porDiaTip.every(x => x.length <= 1), `${city}, 2 días, con entrada para un paseo típico el primer día: ningún día queda con dos típicos`, porDiaTip);
+}
+// (e) Segunda ronda de la revisión: imprescindibles que quedan CERCA ENTRE SÍ (lo famoso suele estar junto). El reparto inicial los ubicaba
+//     por cercanía a la semilla y, como lo imprescindible puede pasar la jornada, los juntaba todos en un día aunque el otro estuviera
+//     vacío. Ahora primero se reparten dentro de la jornada normal y el permiso de alargar se usa solo para lo que no entró así.
+//     Imprescindibles: los más cercanos al monumento n.º 1, abiertos todos los días, hasta el 75 % del tiempo del viaje. Seis ciudades,
+//     2 y 3 días, con y sin paseos (24 viajes). Medido el 31/12/2026: «jornadas extensas» en 22 viajes con la v58.67, 13 antes de
+//     corregir y 0 después. Roma, 2 días, sin paseos: días de 555 y 490 minutos de visitas antes de corregir; con la v58.67, 445 y 435.
+{
+  const { distKm } = await import('../../src/lib/utils.js');
+  let extensas = 0, faltan = 0, n = 0, roma = null; const cuales = [];
+  for (const city of SEIS) for (const days of [2, 3]) for (const paseo of [0, 1]) {
+    D.setCityData(city);
+    const f = fechas(days), its = D.cityItems(city).filter(i => !i.custom), de = k => its.filter(i => i.cat === k), o = de('monumento')[0];
+    const abre = i => f.every(x => !(i.closed || []).includes(new Date(x + 'T12:00:00').getDay())) && !i.months && !(i.open && +i.open.slice(0, 2) >= 15);
+    const must = []; let min = 0;
+    for (const i of [...de('monumento').slice(0, 25), ...de('museo').slice(0, 15)].filter(abre).sort((a, b) => distKm(a, o) - distKm(b, o))) if (min + i.visit + 15 <= 450 * days * 0.75) { min += i.visit + 15; must.push(i.id); }
+    const r = plan(city, days, { must, perDay: { ...PD, paseo }, tipicos: paseo ? tipicosDe(city) || [] : [] }), ids = new Set(r.assign.map(a => a.id));
+    n++; faltan += must.filter(id => !ids.has(id)).length;
+    if ((r.notes || []).some(x => /extensas/.test(x))) { extensas++; cuales.push(`${city} ${days}${paseo ? ' con paseos' : ''}`); }
+    if (city === 'roma' && days === 2 && !paseo) roma = [0, 1].map(d => r.assign.filter(a => a.day === d).reduce((x, a) => x + BY_ID[a.id].visit + 15, 0));
+  }
+  t(n === 24 && faltan === 0, 'Imprescindibles cercanos entre sí (24 viajes, hasta el 75 % del tiempo): entran todos', faltan);
+  t(extensas <= 3, 'y no se juntan en un día para alargarlo si entran repartidos: como mucho 3 de los 24 viajes avisan «jornadas extensas» (medido: 0; con la v58.67, 22)', [extensas, cuales]);
+  t(roma && Math.max(...roma) <= 480, 'Roma, 2 días, sin paseos, 8 imprescindibles cerca del Coliseo: ningún día pasa de 480 minutos de visitas (v58.67: 445 y 435)', roma);
 }
 done();
