@@ -306,7 +306,10 @@ const armar = (ciudad, paseo) => {
     center: { lat: c.center[1], lng: c.center[0] } });
   return { r, ms: Date.now() - t0 };
 };
-const cargaMax = r => { const m = {}; for (const a of r.assign) m[a.day] = (m[a.day] || 0) + D.BY_ID[a.id].visit + 15; return Math.max(0, ...Object.values(m)); };
+// v58.67: lo que queda al paso de un paseo del mismo día (400 m o menos de su recorrido) cuenta 3 minutos menos de traslado (lib/alpaso.js): es la
+// cuenta con la que el armado llena el día. Sin paseos en el día no hay descuento y la cuenta es la de siempre (visita + 15).
+const { ahorroAlPaso } = await import('../../src/lib/alpaso.js');
+const cargaMax = r => { const m = {}, ya = {}; for (const a of r.assign) { const it = D.BY_ID[a.id], l = (ya[a.day] ||= []); m[a.day] = (m[a.day] || 0) + it.visit + 15 - ahorroAlPaso(it, l, D.BY_ID); l.push(a.id); } return Math.max(0, ...Object.values(m)); };
 const poner = (ciudad, assign) => { for (const k of Object.keys(SG)) delete SG[k];
   Object.assign(SG, { ...freshState(), onboarded: true, trip: { city: ciudad, days: 3, start: DIAS[0], legs: [{ id: 'L1', city: ciudad, start: DIAS[0], end: DIAS[2], hotel: null }] }, assign }); trip.syncTrip(); return SG; };
 // v58.22: también París y Roma, cuyos paseos de siempre ahora traen su recorrido guardado. Un viaje guardado apunta al paseo por su id (w-sena, w-r-centro);

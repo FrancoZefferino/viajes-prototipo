@@ -54,6 +54,7 @@ import { desgloseDia, totalDia } from './caminata.js';
 import { ordenConVacios, esValle, cargaDe, topeDeDias, pisoDeDia } from './reparto.js';
 import { haySubidas, grupoDe, extraDe, cierreDe, esFueraDelArmado, kmDesdeParada, infoSubida, motivoDeCierre } from './subidas.js';
 import { walkLimits } from './prefs.js';
+import { AL_PASO, esPaseo, quedaAlPaso, ahorroAlPaso, seSumaSolo } from './alpaso.js';
 
 const BUDGET = { tranquilo: 330, normal: 450, intenso: 570 }; // minutos de visitas + traslados por día
 export const dayBudgetOf = pace => BUDGET[pace] || BUDGET.normal;    // lo usa también la reparación de lo que no entra en su horario (lib/dayfit.js)
@@ -171,8 +172,14 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   const VIAJE = new Map();
   const viajeDe = it => { let v = VIAJE.get(it.id); if (v == null) { v = extraDe(it); VIAJE.set(it.id, v); } return v; };
   const viajeYa = (g, ids, yo) => { let m = 0; if (ids) for (const id of ids) if (id !== yo && grupoDe(id) === g && BY_ID[id]) m = Math.max(m, viajeDe(BY_ID[id])); return m; };
+  // v58.67 · AL PASO (lib/alpaso.js): un lugar a 400 m o menos de un paseo del mismo día se visita durante el paseo y paga 3 minutos menos de
+  // traslado. Solo corre si en este armado puede haber un paseo de la app (se pidieron paseos, es un pueblo, hay uno con entrada o uno tuyo
+  // que se queda): si no, CON_PASEO es falso y la cuenta es exactamente la de siempre. Como con las subidas, lo que un lugar suma depende de
+  // lo que el día ya tiene, y el total de un día no depende del orden en que se sumó.
+  const CON_PASEO = (perDay.paseo || 0) > 0 || esPaseo(BY_ID[paseoFijo]) || tickets.some(t => esPaseo(BY_ID[t.placeId])) || keepAll.some(id => esPaseo(BY_ID[id]));
+  const APASO = new Map(), alPaso = (W, x) => { const k = W.id + '|' + x.id; let v = APASO.get(k); if (v == null) { v = quedaAlPaso(W, x); APASO.set(k, v); } return v; };
   const tOf = (it, ids) => {
-    const b = (isExt(it) ? Math.min(it.visit, OUTSIDE_MIN) : it.visit) + 15;
+    const b = (isExt(it) ? Math.min(it.visit, OUTSIDE_MIN) : it.visit) + 15 - (CON_PASEO ? ahorroAlPaso(it, ids, BY_ID, alPaso) : 0);
     if (!CON_SUB) return b;
     const g = grupoDe(it.id);
     return g ? b + Math.max(0, viajeDe(it) - viajeYa(g, ids, it.id)) : b;
@@ -250,7 +257,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // día que no se arma o ya quedó fijo por una entrada)
   const WP = paseoFijo && BY_ID[paseoFijo] && BY_ID[paseoFijo].cat === 'paseo' && !BY_ID[paseoFijo].custom && !EX.has(paseoFijo) && pinned[paseoFijo] == null ? BY_ID[paseoFijo] : null;
   const paseoNoEntro = () => `El paseo «${WP.name}» no entró: ningún día tiene tiempo libre para hacerlo. Podés sumarlo a mano.`;
-  if (!R.length) return { assign: out, dropped: 0, notes: WP ? [...notes, paseoNoEntro()] : notes, free: [], spare: {} };
+  if (!R.length) return { assign: out, dropped: 0, notes: WP ? [...notes, paseoNoEntro()] : notes, free: [], spare: {}, alPaso: [] };
   const R0 = R.slice();   // todos los días de la ciudad (algunos pueden terminar libres)
   const budget = dayBudgetOf(pace);
   // un día que arranca más tarde tiene menos tiempo: el día "termina" más o menos a la misma hora
@@ -891,6 +898,30 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
     if (kicks % 3 === 0) yield prog();
   }
   best.dayOf = fatigueOrder(best.dayOf);
+  // v58.67 · SE SUMA SOLO (lib/alpaso.js): con el armado ya elegido, lo rápido y gratis que está sobre un paseo del día (150 m o menos) entra
+  // aunque el viaje ya tenga el cupo de su tipo (máximo por día × días): hasta 2 por paseo, por importancia, de los 15 primeros de su tipo en
+  // la ciudad. Los máximos POR DÍA se respetan como siempre (dayCap: con «límites estrictos», el máximo; si no, el máximo con su holgura, y la
+  // pantalla lo avisa con el «Por cercanía…» de siempre; con 0 de un tipo no entra ninguno). No entra lo que ese día cierra, lo que hay que
+  // subir a buscar, lo que queda pegado (100 m) a algo que el viaje ya visita, ni nada que haga pasar la jornada.
+  // Va después de la búsqueda: no cambia qué armado se elige ni lo que ese armado ya tenía.
+  const sumados = [];
+  if (CON_PASEO) {
+    reset();
+    for (const [id, d] of Object.entries(best.dayOf)) if (dayOf[id] == null && st[d] && BY_ID[id]) add(BY_ID[id], d);
+    const libre = it => isFreePlace(it) && !isExt(it);
+    const pegado = it => Object.keys(dayOf).some(id => { const x = BY_ID[id]; return x && !x.path && x.lat != null && distKm(x, it) <= AL_PASO.juntoKm; });
+    for (const d of R) for (const w of st[d].ids.filter(id => esPaseo(BY_ID[id]))) {
+      const W = BY_ID[w];
+      const cands = POOL.filter(it => rank[it.id] != null && rank[it.id] < AL_PASO.soloTop && seSumaSolo(W, it, libre) && !grupoDe(it.id))
+        .sort((a, b) => rank[a.id] - rank[b.id] || projectOnPath(W.path, a).dist - projectOnPath(W.path, b).dist);
+      let n = 0;
+      for (const it of cands) {
+        if (n >= AL_PASO.soloMax) break;
+        if (dayOf[it.id] != null || closedOn(it, d) || (st[d].cnt[it.cat] || 0) >= dayCap(it.cat) || pegado(it) || st[d].time + tOf(it, st[d].ids) > budget) continue;
+        add(it, d); best.dayOf[it.id] = d; sumados.push(it.id); n++;
+      }
+    }
+  }
   // para el informe, la pantalla y las pruebas: si se repartió, cuántos de los lugares elegidos entraron (y el mínimo exigido) y qué días son
   // los comunes, los que el reparto dejó más livianos a propósito (los de entradas, lugares tuyos u horario propio no los tocó)
   if (reparto && reparto.usados > reparto.necesarios) Object.assign(reparto, { entran: entran(best), minimo: minLug, dias: R.filter(comun) });
@@ -930,5 +961,5 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // lugares del mismo tipo que quedaron afuera, por importancia: la reparación de lo que no entra en su horario puede cambiar uno por otro de estos
   const placed = new Set(out.map(a => a.id)), spare = {};
   for (const c of Object.keys(byCat)) spare[c] = byCat[c].filter(it => !placed.has(it.id)).slice(0, 12).map(it => ({ id: it.id, ...(isExt(it) ? { outside: true } : {}) }));
-  return { assign: out, dropped, notes, score: best.score, km, tried, free: freeDays, spare, reparto };
+  return { assign: out, dropped, notes, score: best.score, km, tried, free: freeDays, spare, reparto, alPaso: sumados };
 }

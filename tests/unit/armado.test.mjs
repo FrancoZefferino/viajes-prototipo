@@ -69,7 +69,14 @@ t(Object.values(perDayCount(sl, isWalk)).every(n => n <= 2), 'con holgura, un d�
 const cuatro = run('roma', { perDay: { monumento: 10, museo: 10, parque: 10, paseo: 10, tienda: 0, excursion: 0 }, slack: false });
 const perDay = {}; for (const a of cuatro.assign) (perDay[a.day] ||= []).push(a.id);
 const tOf = it => it.visit + 15;
-t(Object.values(perDay).every(l => l.reduce((x, id) => x + tOf(D.BY_ID[id]), 0) <= 450 + 1e-9), 'con «10» de todo, cada día sigue entrando en el tiempo de su ritmo (450 min)', Object.fromEntries(Object.entries(perDay).map(([d, l]) => [d, l.reduce((x, id) => x + tOf(D.BY_ID[id]), 0)])));
+// v58.67: lo que queda al paso de un paseo del mismo día (400 m o menos de su recorrido) se visita durante el paseo y cuenta 3 minutos menos de
+// traslado (lib/alpaso.js). La cuenta del día es la de siempre menos ese descuento; sin paseos en el armado, es exactamente la de siempre.
+const { ahorroAlPaso } = await import('../../src/lib/alpaso.js');
+const minDe = (l, conAlPaso) => { let m = 0; const ya = []; for (const id of l) { m += tOf(D.BY_ID[id]) - (conAlPaso ? ahorroAlPaso(D.BY_ID[id], ya, D.BY_ID) : 0); ya.push(id); } return m; };
+const porDiaMin = (r, conAlPaso) => { const pd = {}; for (const a of r.assign) (pd[a.day] ||= []).push(a.id); return Object.fromEntries(Object.entries(pd).map(([d, l]) => [d, minDe(l, conAlPaso)])); };
+t(Object.values(porDiaMin(cuatro, true)).every(m => m <= 450 + 1e-9), 'con «10» de todo, cada día sigue entrando en el tiempo de su ritmo (450 min; lo que queda al paso de un paseo cuenta 3 min menos)', [porDiaMin(cuatro, true), porDiaMin(cuatro, false)]);
+const sinPaseos = run('roma', { perDay: { monumento: 10, museo: 10, parque: 10, paseo: 0, tienda: 0, excursion: 0 }, slack: false });
+t(sinPaseos.assign.every(a => !isWalk(a.id)) && Object.values(porDiaMin(sinPaseos, false)).every(m => m <= 450 + 1e-9), 'sin paseos en el armado no hay descuento: cada día entra en 450 min con la cuenta de siempre', porDiaMin(sinPaseos, false));
 t(cuatro.assign.length > base.assign.length, 'y con tantos máximos se arma más que con los de siempre', [cuatro.assign.length, base.assign.length]);
 
 // ---- ciudades sin paseos cargados: no pasa nada raro
