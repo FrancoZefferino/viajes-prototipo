@@ -13,6 +13,7 @@
 #     suma igual, hasta la holgura del día, y se dice al terminar con el nombre de cada lugar.
 # D. (control) Sin «Paseos a pie» no se suma nada y no aparece el aviso.
 # E. Dos ciudades (Madrid y Barcelona, con su traslado): lo que se sumó al paso no se queda en un día sin su paseo, y el aviso nombra solo eso.
+# F. Un día que no se rearma ya tiene la Fuente de Cibeles: el armado lo recibe («yaVisita») y no suma sola la Plaza de Cibeles, a 14 m.
 # El planificador trabaja contra el reloj: en C y D no se compara el itinerario exacto, solo lo que tiene que valer siempre.
 # Para correr una sola sección mientras se trabaja: T85_SOLO=A python3 tests/browser/t85.py
 # En todas: sin errores de página.
@@ -312,6 +313,29 @@ with sync_playwright() as p:
         chk(('al paso de un paseo' in aviso) == bool(quedan) and all(n and n in aviso for _, _, n in quedan), 'E: el aviso de «Sumé…» aparece solo si algo sumado quedó con su paseo, y nombra cada uno', [quedan, aviso[:400]])
         chk(len(quedan) >= 1, 'E: en este viaje algo de lo sumado queda en el itinerario, con su paseo', [al, quedan])
         chk(not errs, 'E: sin errores de página', errs[:3])
+        pg.context.close()
+
+    @sec('F. Lo que el viaje ya visita otro día llega al armado')
+    def _():
+        # El Día 1 ya tiene la Fuente de Cibeles y no se rearma; se arman los Días 2 y 3 con paseos. El armado recibe esa visita en `yaVisita`
+        # (lo arma main.js) y no suma sola la Plaza de Cibeles, que está a 14 m: sería ver lo mismo dos veces (segunda revisión independiente,
+        # 31/12/2026: la prueba unitaria le pasa `yaVisita` a mano, y nada comprobaba que la pantalla lo mandara).
+        pg, errs = mk(b, 390)
+        setup(pg, 'madrid', '2027-01-19', '2027-01-21', assign=[{'uid': 'f0', 'id': 'wd-Q2736564', 'day': 0}])
+        wz_abrir(pg, 3, ms=6000)
+        if not pg.is_checked('#w_paseos'): pg.set_checked('#w_paseos', True); pg.wait_for_timeout(150)
+        wz_limites(pg, {'monumento': 1, 'museo': 0, 'parque': 0}, False)
+        wz_generar(pg); pg.wait_for_timeout(600)
+        cerrar_ventanas(pg); pg.wait_for_timeout(900)
+        wz = pg.evaluate("App._wz && { alPaso: App._wz.alPaso, args: (App._wz.args || []).map(a => ({ dates: a.dates, yaVisita: a.yaVisita || null, paseo: a.perDay.paseo })) }")
+        s = estado(pg)
+        chk(wz and len(wz['args']) == 1 and wz['args'][0]['dates'] == ['2027-01-20', '2027-01-21'] and wz['args'][0]['paseo'] > 0, 'F (control): se armaron los Días 2 y 3, con paseos; el Día 1 no', wz and wz['args'])
+        chk('wd-Q2736564' in (wz['args'][0].get('yaVisita') or []), 'F: el armado recibe en «yaVisita» la Fuente de Cibeles, que el viaje visita el Día 1', wz['args'][0].get('yaVisita'))
+        al = [i for l in (wz.get('alPaso') or []) for i in l]
+        chk('m-cibeles' not in al, 'F: y no suma sola la Plaza de Cibeles, que está a 14 m de la fuente', al)
+        # (con máximos tan bajos el armado puede dejar libre uno de los dos días, como siempre: «Con tus preferencias alcanzan…»)
+        chk([raiz(a['id']) for a in s['assign'] if a['day'] == 0] == ['wd-Q2736564'] and any(a['day'] in (1, 2) for a in s['assign']), 'F: el Día 1 queda como estaba (solo su visita) y lo nuevo va a los otros días', sorted((a['day'], raiz(a['id'])) for a in s['assign']))
+        chk(not errs, 'F: sin errores de página', errs[:3])
         pg.context.close()
 
     b.close()

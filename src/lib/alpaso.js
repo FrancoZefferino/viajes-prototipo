@@ -7,9 +7,11 @@
 //      Por qué 3 y no los 6 del diseño (medido el 31/12/2026 en la app, 18 viajes con paseos de 3 y 4 días en seis ciudades, 63 días): en
 //      la versión anterior los días con paseo terminaban unos 15 minutos antes que los días sin paseo (se caminaba menos entre lugares de
 //      lo que la cuenta suponía). Con 6 minutos se pasaban para el otro lado: terminaban 12 minutos DESPUÉS que los días sin paseo, y los
-//      días que pasan de las 17:30 iban de 7 a 19. Con 3 quedan parejos con los demás: 7 días después de las 17:30 (igual que antes), el
-//      más tarde a las 17:55 (igual que antes), y entran 4 % más de visitas. Parte de lo que se ahorra en traslado se va en partir el
-//      paseo en tramos (cada tramo redondea sus minutos).
+//      días que pasan de las 17:30 iban de 7 a 19. Con 3 quedan parejos con los demás (repetido con el código final, dos corridas): los días
+//      con paseo terminan 17:01 y los días sin paseo 17:10; 8 días a las 17:30 o después contra 6 y 7 de antes (de esos, con paseo: 3 y 4
+//      contra 4); el más tarde, 17:55 o 18:00 según la corrida (el de las 18:00 es un día sin paseo, que la versión anterior ordena
+//      igual), y entran entre 2 % y 3 % más de visitas. Parte de lo que se ahorra en traslado se va en partir el paseo en tramos (cada
+//      tramo redondea sus minutos).
 //   2. SE SUMA SOLO: lo rápido (visita de 20 minutos o menos) y gratis que está a 150 m o menos de un paseo del día entra aunque el viaje
 //      ya tenga el cupo de su tipo (ejemplo: la Plaza de Cibeles, a 36 m del final de Gran Vía). Con cuidado, para no llenar el día de cosas
 //      menores: hasta 2 por paseo, de lo más importante de la ciudad (los 15 primeros de su tipo, en el orden del catálogo de la ciudad:

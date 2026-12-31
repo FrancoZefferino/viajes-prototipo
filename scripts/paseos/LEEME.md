@@ -351,10 +351,15 @@ Qué hacer ante cada falla (siempre en la definición, nunca en `LIMITES`):
   parecido, gana lo que no repite calle»), no empeora nada del horario (`empeoraElDia`, la vara de los pueblos) y no termina más de 1 minuto
   después (con `ctx.sigue`, ni un minuto: después viene otra ciudad). Las paradas del paseo son las mismas: solo cambia si una se visita
   cortándolo o desde una punta. En un **pueblo** la vara es el orden libre que quedó después del repaso y compiten los órdenes que arrancan
-  por el paseo de todas las búsquedas (`enPuebloConRepaso`, `elegirEnPueblo`); el resultado nunca es peor que el de siempre (el orden de
-  antes del repaso se conserva si el nuevo cuesta más o empeora el horario). Consecuencia medida (290 días en los 29 pueblos): en unos 4 de
-  cada 1.000 el día deja de arrancar por el paseo, porque arrancar por él termina más de 45 minutos después que el orden libre nuevo
-  (Rothenburg: 16:40 contra 15:20). Es la regla de pueblos de siempre con una vara mejor, no una regla nueva.
+  por el paseo de todas las búsquedas (`enPuebloConRepaso`, `elegirEnPueblo`). El orden de antes del repaso se conserva si el nuevo cuesta
+  más o empeora el horario, mientras el de antes siga cumpliendo la regla contra el orden libre nuevo. Consecuencia: hay días en los que
+  arrancar por el paseo pasa a terminar más de 45 minutos después que el orden libre nuevo (o a dejar más minutos fuera de horario) y el
+  día deja de arrancar por él. Medido el 31/12/2026: en días armados por la app no pasó (156 días en 6 pueblos, tres ritmos); en días
+  armados a mano al azar pasa casi solo en Alberobello (51 de 400; ninguno en los otros pueblos en ese barrido: el Museo Casa Pezzolla
+  hace esperar, y por el paseo el día terminaba 19:17 contra 17:31) y alguna vez en Rothenburg (16:40 contra 15:20). Contra la v58.66, en
+  unos 134.000 días al azar la segunda revisión no encontró ninguno con más minutos fuera de horario; sí 18 de 60.620 días de pueblo en
+  los que la cuenta del armado sube más de 1 minuto aunque el día termina antes. Es la regla de pueblos de siempre con una vara mejor, no
+  una regla nueva; si Franco prefiere que en un pueblo el día arranque siempre por el paseo, es un cambio de regla aparte.
   `ctx.sinPuntas` apaga el repaso (solo lo usan las pruebas). Al final `rotular` vuelve a escribir «tramo k de n» según el orden elegido.
 - **Sin rodeos inventados (v58.67, regla 6).** `baseLeg` no usa la ruta guardada de un tramo si es un rodeo inventado (`src/lib/rodeo.js`,
   `RODEO`). Tienen que cumplirse las cuatro cosas: 250 m o menos en línea recta, seis veces esa distancia o más, 600 m de más o más **y** que
@@ -363,8 +368,12 @@ Qué hacer ante cada falla (siempre en la definición, nunca en `LIMITES`):
   motivó: de este tipo de corte a los Jardines de Sabatini, 90 m que el servicio devolvía como 1.278 m, con el 38 % repetido. Las distancias
   solas descartaban vueltas de verdad (revisión independiente, 31/12/2026): Venecia, Ca' Rezzonico → Palacio Grassi, 92 m en línea recta y
   924 m a pie por el Gran Canal, repite 0 m y se respeta. Barrido con el servicio real (902 pares cercanos de 58 ciudades): 9 cumplen las
-  tres cuentas de distancia y ninguno repite camino. Límites conocidos: un muro largo con una sola puerta (ir y volver por el mismo camino
-  de verdad) quedaría subestimado; un rodeo inventado que no repite camino no se detecta. Las rutas reales que usan las pruebas están en
+  tres cuentas de distancia y ninguno repite camino; la segunda revisión pidió otros 291 tramos (de un corte de paseo a un lugar) y no se
+  descartó ninguno. Límites conocidos: (1) ir y volver por el mismo camino de verdad quedaría subestimado: un muro largo con una sola
+  puerta, o dos veredas paralelas a menos de 12 m con un solo cruce lejos (`retrace` cuenta como repetido lo que pasa a 12 m o menos de
+  donde ya pasó); no apareció ninguno real. (2) Un rodeo inventado que no repite camino no se detecta, igual que antes de esta versión:
+  en Lauterbrunnen, del corte del paseo a la Cascada de Staubbach hay 183 m en línea recta y el servicio devuelve 4.214 m sin repetir
+  nada (la ruta se engancha a otra calle, a 157 m del lugar). Para otra versión: mirar cuánto se movió la punta al engancharse (`snap`). Las rutas reales que usan las pruebas están en
   `tests/support/rutas-reales.mjs`.
 - **El paseo suma lo que tiene al paso (v58.67, regla 5; `src/lib/alpaso.js`, lo usa `autoplan.js`).** (a) En la cuenta de tiempo del armado
   (`tOf`), un lugar a 400 m o menos del `path` de un paseo del mismo día paga 3 minutos menos de traslado (`AL_PASO.min`; el motivo del 3, medido, está en el encabezado de `alpaso.js`); un lugar al paso de dos paseos
@@ -439,13 +448,13 @@ pero es el único lugar donde sumar una ciudad obliga a editar algo que no es co
 | `tests/unit/paseos-gen.test.mjs` | Geometría, anclas, cada límite con su caso de aviso y de falla, texto, generador de punta a punta con un crudo de juguete, determinismo, partes puras de las descargas, línea de comandos y `explorar.mjs`. Sin red ni datos reales |
 | `tests/unit/paseos-datos.test.mjs` | **La que escala la calidad.** Por cada paseo publicado: campos, km (contra la esfera, ±1 %), minutos, resumen, todos los controles vueltos a correr con su registro, avisos y valores iguales a los guardados, texto y hechos iguales a su definición, fuentes iguales a las citadas, id único en el catálogo, armado en la app y presente en `docs/ciudades`. Además: unas 50 roturas a propósito sobre un paseo real («control del control»: cada una tiene que ser detectada), los 72 ids de siempre presentes, `deSiempre` solo donde corresponde, y el armado con y sin paseos en 5 ciudades |
 | `tests/unit/paseos.test.mjs` | Orden más corto de los lugares pegados a las puntas, en todas las ciudades; el límite de 7 anotado |
-| `tests/unit/puntas.test.mjs` | v58.67 · Sin ida y vuelta: el caso de Gran Vía con el Thyssen, lo del medio que se sigue visitando al pasar, «si dan parecido» y «hacia dónde sigue el día» con un paseo de regla, y en todas las ciudades: ningún día cuesta más ni termina más tarde, nadie se pierde y el paseo se recorre entero |
+| `tests/unit/puntas.test.mjs` | v58.67 · Sin ida y vuelta: el caso de Gran Vía con el Thyssen, lo del medio que se sigue visitando al pasar, «si dan parecido» y «hacia dónde sigue el día» con un paseo de regla, y en todas las ciudades: ningún día cuesta más ni termina más tarde, nadie se pierde y el paseo se recorre entero; pueblos: la regla de siempre con el orden libre nuevo como vara (casos fijos de Rothenburg y Alberobello, y barridos); el tope de búsquedas del repaso |
 | `tests/unit/rodeo.test.mjs` | v58.67 · Sin rodeos inventados: la regla sola con rutas reales del servicio (Sabatini sí, porque vuelve sobre sus pasos; el Gran Canal de Venecia, el Igueldo y un puerto no; Torre Eiffel, un canal y un tramo largo, no) y en el día simulado, con el servicio de rutas simulado |
 | `tests/unit/alpaso.test.mjs` | v58.67 · Al paso: las medidas, qué queda al paso, el descuento (sin depender del orden) y, en el armado, lo que se suma solo y lo que no (máximos por día, límites estrictos, jornada llena, cerrado, pegado a algo del viaje —también de otro día—, lo que no es de los 15 primeros, Venecia a más de 250 m, lugares con entrada, lo sumado que sigue vigente (`alPasoVigentes`), sin paseos) |
 | `tests/unit/ids.test.mjs`, `registro.test.mjs` | Ningún id publicado desaparece ni cambia; huellas por etapa |
 | `tests/unit/workflows.test.mjs` | `paseosf` y `paseost` en la lista cerrada del workflow |
 | `tests/unit/legal.test.mjs` | «Acerca de» acredita los paseos y dice la cobertura real |
-| `tests/browser/t85.py` | v58.67 en la app: Gran Vía con el Thyssen sin ida y vuelta; un rodeo inventado (servicio de rutas simulado: va lejos y vuelve por el mismo camino) se estima, va derecho en el mapa y no suma al «A pie», también al recargar; una vuelta de verdad (rodea sin repetir camino) se usa tal cual; el asistente con paseos (lo que se suma al paso, el aviso, los máximos) y sin paseos |
+| `tests/browser/t85.py` | v58.67 en la app: Gran Vía con el Thyssen sin ida y vuelta; un rodeo inventado (servicio de rutas simulado: va lejos y vuelve por el mismo camino) se estima, va derecho en el mapa y no suma al «A pie», también al recargar; una vuelta de verdad (rodea sin repetir camino) se usa tal cual; el asistente con paseos (lo que se suma al paso, el aviso, los máximos) y sin paseos; dos ciudades con su traslado (lo sumado no queda sin su paseo y el aviso nombra solo eso); un día que no se rearma (la pantalla le manda al armado lo que el viaje ya visita, `yaVisita`) |
 | `tests/browser/t62.py` | Pestaña sin paseos; un paseo con traza se dibuja entero y por tramos y no pide rutas; Oslo real; el asistente; `?revisar` |
 
 ### 8.2 Qué hace falta para decir «misma calidad» en una ciudad nueva
