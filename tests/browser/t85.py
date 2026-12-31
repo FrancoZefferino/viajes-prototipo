@@ -6,11 +6,13 @@
 #    los Jardines de Sabatini: 90 m que llegaban como 1.278 m): ese tramo se estima como cualquier tramo sin ruta («aprox.»), en el mapa va
 #    derecho y el «A pie» del día no suma el rodeo. Un tramo largo con una ruta normal se sigue usando tal cual. También al recargar (con la
 #    ruta mala ya guardada en el teléfono, que es como le pasó a Franco).
+# B2. Una vuelta de verdad se respeta: si la ruta larga de un tramo corto RODEA algo sin repetir camino (un canal), se usa tal cual.
 # C. El paseo suma lo que tiene al paso (regla 5). El asistente en Madrid con «Paseos a pie»: lo que se suma solo queda en el día de un paseo
 #    que lo tiene a 150 m o menos, es corto, se dice al terminar y nada se repite. Con «límites estrictos» ningún día pasa su máximo.
 # C2. Con máximo de 1 monumento por día y sin museos ni parques (cupo del viaje: 3 monumentos; sobra tiempo): lo que está sobre un paseo se
 #     suma igual, hasta la holgura del día, y se dice al terminar con el nombre de cada lugar.
 # D. (control) Sin «Paseos a pie» no se suma nada y no aparece el aviso.
+# E. Dos ciudades (Madrid y Barcelona, con su traslado): lo que se sumó al paso no se queda en un día sin su paseo, y el aviso nombra solo eso.
 # El planificador trabaja contra el reloj: en C y D no se compara el itinerario exacto, solo lo que tiene que valer siempre.
 # Para correr una sola sección mientras se trabaja: T85_SOLO=A python3 tests/browser/t85.py
 # En todas: sin errores de página.
@@ -77,9 +79,12 @@ DEBOD = 'w-m-debod'
 
 # ---------- el servicio de rutas de mentira (sección B) ----------
 N = {'osrm': 0, 'rodeos': 0}
+FORMA = {'corta': 'vuelve'}   # cómo es la ruta larga de un tramo corto: 'vuelve' (va lejos y vuelve por el mismo camino) o 'rodea' (da la vuelta a algo)
 def fn_caida(route): route.fulfill(status=503, content_type='application/json', body=json.dumps({'ok': False, 'error': 'not_configured'}))
 def osrm_con_rodeos(route):
-    """En un tramo de 250 m o menos devuelve un camino que se va unos 600 m y vuelve; en los demás, la línea casi recta."""
+    """En un tramo de 250 m o menos devuelve un camino de más de 1,2 km: se va unos 610 m al norte y VUELVE POR EL MISMO CAMINO (el rodeo
+    inventado, como el de Sabatini) o, con FORMA['corta'] = 'rodea', da la vuelta por el costado sin repetir camino (una vuelta de verdad,
+    como la de un canal). En los demás tramos, la línea casi recta."""
     N['osrm'] += 1
     m = re.search(r'/route/v1/[a-z]+/([^?]+)', route.request.url)
     pts = [tuple(map(float, x.split(','))) for x in m.group(1).split(';')]   # (lng, lat)
@@ -88,9 +93,10 @@ def osrm_con_rodeos(route):
         recta = hav((a[1], a[0]), (b[1], b[0]))
         if recta <= 0.25 and len(pts) == 2:
             N['rodeos'] += 1
-            lejos = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.0055]   # unos 610 m al norte
-        else: lejos = [(a[0] + b[0]) / 2 + 0.0002, (a[1] + b[1]) / 2 + 0.0002]
-        coords += [lejos, list(b)]; km += hav((a[1], a[0]), (lejos[1], lejos[0])) + hav((lejos[1], lejos[0]), (b[1], b[0]))
+            if FORMA['corta'] == 'vuelve': tramo = [[a[0], a[1] + 0.0055], [a[0] + 0.00001, a[1]], list(b)]   # 610 m al norte y de vuelta al punto de salida
+            else: tramo = [[a[0] - 0.0015, a[1] + 0.0055], [b[0] + 0.0015, b[1] + 0.0055], list(b)]            # sube por un lado, cruza y baja por el otro (a más de 100 m)
+        else: tramo = [[(a[0] + b[0]) / 2 + 0.0002, (a[1] + b[1]) / 2 + 0.0002], list(b)]
+        for q in tramo: km += hav((coords[-1][1], coords[-1][0]), (q[1], q[0])); coords.append(q)
     route.fulfill(status=200, content_type='application/json', body=json.dumps({'code': 'Ok', 'routes': [{'geometry': {'type': 'LineString', 'coordinates': coords}, 'distance': km * 1000}], 'waypoints': [{'distance': 3, 'location': list(p)} for p in pts]}))
 
 with sync_playwright() as p:
@@ -144,7 +150,7 @@ with sync_playwright() as p:
             chk(N['osrm'] >= 2 and N['rodeos'] >= 1, f'B{tag} (control): la app pidió rutas y el servicio de mentira contestó con un rodeo en lo corto', dict(N))
             chk(len(sab) == 1 and largos, f'B{tag} (control): el día tiene el tramo corto a los Jardines de Sabatini y uno largo a pie', [(x['id'], x['leg']) for x in pasos if x['leg']])
             malos = [(x['id'], x['leg']['km'], x['leg']['recta'], x['leg']['real']) for _, x in cortos if x['leg']['real'] or x['leg']['km'] > x['leg']['recta'] * 1.3 + 0.03]
-            chk(cortos and not malos, f'B{tag}: un tramo corto con una ruta que da un rodeo se estima (línea recta × 1,3) y no usa esa ruta', malos)
+            chk(cortos and not malos, f'B{tag}: un tramo corto con una ruta que va lejos y vuelve por el mismo camino se estima (línea recta × 1,3) y no usa esa ruta', malos)
             buenos = [(x['id'], x['leg']['km'], x['leg']['recta']) for _, x in largos if x['leg']['real'] and x['leg']['recta'] <= x['leg']['km'] <= x['leg']['recta'] * 1.15]
             chk(len(buenos) == len(largos), f'B{tag}: un tramo largo con una ruta normal se sigue usando tal cual', [(x['id'], x['leg']) for _, x in largos])
             suma = sum(x['leg']['km'] for _, x in a_pie)
@@ -162,6 +168,28 @@ with sync_playwright() as p:
         chk(not errs, 'B: sin errores de página', errs[:3])
         pg.context.close()
 
+    @sec('B2. Una vuelta de verdad se respeta')
+    def _():
+        # Revisión independiente (31/12/2026): con las distancias solas, la regla descartaba vueltas de verdad (en Venecia, 92 m en línea recta y
+        # 924 m a pie con el Gran Canal en el medio). Una ruta larga que RODEA algo, sin repetir camino, se usa tal cual.
+        FORMA['corta'] = 'rodea'
+        try:
+            pg, errs = mk(b, 390)
+            pg.route('**/functions/v1/walk-route', fn_caida); pg.route('**/routing.openstreetmap.de/**', osrm_con_rodeos)
+            setup(pg, 'madrid', '2027-01-19', '2027-01-20', assign=[{'id': i, 'day': 0} for i in [DEBOD, 'm-sabatini', 'm-plazamayor']])
+            sab = None
+            for _ in range(40):
+                pg.wait_for_timeout(500); D = dia(pg)
+                sab = next((x for x in (D['pasos'] if D else []) if x['id'] == 'm-sabatini' and x['leg'] and x['leg']['modo'] == 'walk'), None)
+                if sab and sab['leg']['real']: break
+            chk(sab is not None and sab['leg']['recta'] <= 0.25, 'B2 (control): el día tiene el tramo corto a los Jardines de Sabatini', sab and sab['leg'])
+            chk(sab is not None and sab['leg']['real'] and sab['leg']['km'] > 1.2, 'B2: una ruta larga que rodea algo (no vuelve sobre sus pasos) se usa tal cual: más de 1,2 km y «real»', sab and sab['leg'])
+            l_sab = linea_de(lineas(pg) or [], sab['leg']) if sab else None
+            chk(l_sab is not None and len(l_sab) == 4 and largo(l_sab) > 1.2, 'B2: y en el mapa se dibuja con su ruta (los cuatro puntos que devolvió el servicio), no derecho', l_sab and [len(l_sab), round(largo(l_sab), 3)])
+            chk(not errs, 'B2: sin errores de página', errs[:3])
+            pg.context.close()
+        finally: FORMA['corta'] = 'vuelve'
+
     def armar(pg, paseos, estrictos=None, ms=6000, maximos=None):
         setup(pg, 'madrid', '2027-01-19', '2027-01-21')
         wz_abrir(pg, 3, ms=ms)
@@ -170,7 +198,7 @@ with sync_playwright() as p:
         wz_generar(pg); pg.wait_for_timeout(600)
         aviso = pg.evaluate("(() => { const d = document.querySelector('#dlgback.open #dlg'); return d ? d.innerText : ''; })()")
         cerrar_ventanas(pg); pg.wait_for_timeout(900)
-        wz = pg.evaluate("App._wz && { alPaso: App._wz.alPaso, over: App._wz.over, strict: App._wz.strict, args: (App._wz.args || []).map(a => ({ perDay: a.perDay, slack: a.slack })) }")
+        wz = pg.evaluate("App._wz && { alPaso: App._wz.alPaso, over: App._wz.over, strict: App._wz.strict, args: (App._wz.args || []).map(a => ({ perDay: a.perDay, slack: a.slack, yaVisita: a.yaVisita })) }")
         return estado(pg), wz, aviso
     def revisar(pg, tag, s, wz, aviso, estrictos, minimo=9):
         al = [i for l in (wz.get('alPaso') or []) for i in l]
@@ -241,6 +269,49 @@ with sync_playwright() as p:
         chk(wz.get('alPaso') == [[]] and 'al paso de un paseo' not in aviso, 'D: sin paseos no se suma nada al paso ni aparece el aviso', [wz.get('alPaso'), aviso[:200]])
         chk(not [a for a in s['assign'] if raiz(a['id']).startswith('w-')] and len(s['assign']) >= 9, 'D: el itinerario se arma como siempre, sin paseos', len(s['assign']))
         chk(not errs, 'D: sin errores de página', errs[:3])
+        pg.context.close()
+
+    @sec('E. Dos ciudades: lo sumado no se queda sin su paseo')
+    def _():
+        # Madrid (19 al 21) y Barcelona (21 al 23), con el traslado del 21 cargado a la noche (19:30 a 22:00, así Madrid tiene sus tres días y,
+        # con máximo 1 monumento, le queda lugar para sumar lo que está sobre un paseo): el armado corre una vez por ciudad y el
+        # repaso final puede pasar cosas de día o sacarlas. Lo que el armado había sumado por estar al paso de un paseo no se queda en un día
+        # sin ese paseo, y el aviso de «Sumé…» nombra solo lo que quedó con su paseo (revisión independiente del 31/12/2026).
+        # (El recorte «la mitad para cada ciudad» del día compartido solo corre sin traslado cargado, y el asistente hoy deja ese día sin armar
+        # si el traslado se omite: esa parte la cubre alPasoVigentes en tests/unit/alpaso.test.mjs.)
+        pg, errs = mk(b, 390)
+        legs = [{'id': 'L1', 'city': 'madrid', 'start': '2027-01-19', 'end': '2027-01-21', 'hotel': None}, {'id': 'L2', 'city': 'barcelona', 'start': '2027-01-21', 'end': '2027-01-23', 'hotel': None}]
+        tr = {'L1>L2': {'type': 'tren', 'depT': '19:30', 'arrT': '22:00', 'arrDate': '2027-01-21'}}
+        setup(pg, 'madrid', '2027-01-19', '2027-01-21', extra={'trip': {'city': 'madrid', 'legs': legs}, 'transfers': tr})
+        wz_abrir(pg, 2, ms=9000); wz_todos(pg); wz_seguir(pg)
+        if not pg.is_checked('#w_paseos'): pg.set_checked('#w_paseos', True); pg.wait_for_timeout(150)
+        wz_limites(pg, {'monumento': 1, 'museo': 0, 'parque': 0}, False)
+        wz_generar(pg); pg.wait_for_timeout(600)
+        aviso = pg.evaluate("(() => { const d = document.querySelector('#dlgback.open #dlg'); return d ? d.innerText : ''; })()")
+        cerrar_ventanas(pg); pg.wait_for_timeout(900)
+        wz = pg.evaluate("App._wz && { alPaso: App._wz.alPaso, puso: App._wz.puso, args: (App._wz.args || []).map(a => ({ city: a.city, dates: a.dates, paseo: a.perDay.paseo, perDay: a.perDay, slack: a.slack })) }")
+        s = estado(pg)
+        chk(wz and len(wz['args']) == 2 and [a['city'] for a in wz['args']] == ['madrid', 'barcelona'] and wz['args'][0]['dates'][-1] == wz['args'][1]['dates'][0] == '2027-01-21' and all(a['paseo'] > 0 for a in wz['args']),
+            'E (control): el armado corrió una vez por ciudad, con paseos, y el 21 es de las dos', wz and wz['args'])
+        al = [i for l in (wz.get('alPaso') or []) for i in l]
+        por = {}
+        for a in s['assign']: por.setdefault(a['day'], []).append(raiz(a['id']))
+        final = {i for l in por.values() for i in l}
+        sacados = [i for l in (wz.get('puso') or []) for i in l if raiz(i).startswith('w-') and raiz(i) not in final]
+        chk(len(al) >= 1 and len(final) >= 6 and len(wz['alPaso']) == 2, 'E (control): el armado sumó algo al paso (una lista por ciudad) y el itinerario salió completo', [wz.get('alPaso'), len(final), {k: v for k, v in por.items()}])
+        print('     (dato) paseos que puso el armado y el repaso final sacó:', sacados, '· sumado que ya no está:', [i for i in al if i not in final])
+        sin_paseo, quedan = [], []
+        for i in al:
+            d = next((k for k, l in por.items() if i in l), None)
+            if d is None: continue
+            D = dia(pg, d); x = next((y for y in D['pasos'] if y['id'] == i), None)
+            paseos_d = sorted({raiz(y['id']) for y in D['pasos'] if y['cat'] == 'paseo'})
+            cerca = [w for w in paseos_d if x and a_linea((x['lat'], x['lng']), pg.evaluate(f"App._walkLine('{w}')") or [[0, 0], [0, 0]]) <= 0.15]
+            (quedan if cerca else sin_paseo).append((i, d, x and x['nombre']))
+        chk(not sin_paseo, 'E: nada de lo que se sumó al paso queda en un día sin un paseo que lo tenga a 150 m o menos', sin_paseo)
+        chk(('al paso de un paseo' in aviso) == bool(quedan) and all(n and n in aviso for _, _, n in quedan), 'E: el aviso de «Sumé…» aparece solo si algo sumado quedó con su paseo, y nombra cada uno', [quedan, aviso[:400]])
+        chk(len(quedan) >= 1, 'E: en este viaje algo de lo sumado queda en el itinerario, con su paseo', [al, quedan])
+        chk(not errs, 'E: sin errores de página', errs[:3])
         pg.context.close()
 
     b.close()

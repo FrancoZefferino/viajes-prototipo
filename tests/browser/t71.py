@@ -402,7 +402,10 @@ with sync_playwright() as p:
         pg, errs = mk(b, 390)
         legs = [{'id': 'L1', 'city': 'roma', 'start': '2027-01-19', 'end': '2027-01-20', 'hotel': None}, {'id': 'L2', 'city': 'florencia', 'start': '2027-01-20', 'end': '2027-01-22', 'hotel': None}]
         roma = [{'uid': f'a{i}', 'id': x, 'day': 1, 'auto': True, **({'pause': {'m': 45}} if x == 'wd-Q83425' else {})} for i, x in enumerate(['wd-Q5786', 'wd-Q625149', 'wd-Q83425', 'r-doria', 'w-r-antigua', 'w-r-vaticano'])]
-        flor = auto(['wd-Q913058', 'wd-Q191739', 'wd-Q13453137', 'w-florencia-san-lorenzo-annunziata', 'w-florencia-duomo-pitti'], 2) + [{'uid': 'c0', 'id': 'wd-Q2418618', 'day': 3, 'auto': True}, {'uid': 'c1', 'id': 'w-florencia-san-miniato', 'day': 3, 'auto': True, 'pause': {'m': 45}}]
+        # v58.67: la jornada de Florencia tenía otros dos lugares ('wd-Q913058' y 'wd-Q13453137'). Con el orden nuevo del día (un paseo ya no se corta
+        # para ir a un lugar y volver: optimizer.sinIdaYVuelta) esa jornada camina menos y sacar un paseo pasó a valer con y sin el ajuste de Roma,
+        # así que dejó de mostrar este caso. Con estos lugares se da de nuevo: son los mismos de B21 en tests/unit/exceso.test.mjs.
+        flor = auto(['wd-Q191739', 'wd-Q51252', 'wd-Q29286', 'w-florencia-duomo-pitti', 'w-florencia-san-lorenzo-annunziata'], 2) + [{'uid': 'c0', 'id': 'wd-Q2418618', 'day': 3, 'auto': True}, {'uid': 'c1', 'id': 'w-florencia-san-miniato', 'day': 3, 'auto': True, 'pause': {'m': 45}}]
         # v58.56: este caso está armado con los minutos de los tramos en transporte público (como B21 en tests/unit/exceso.test.mjs). Desde la 58.56 el
         # nivel 1 sin elegir va en taxi, que tarda otros minutos y deja a la jornada de Florencia sin ajuste posible: se elige «transporte público»
         # para seguir probando lo mismo que antes.
