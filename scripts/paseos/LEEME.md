@@ -331,7 +331,8 @@ Qué hacer ante cada falla (siempre en la definición, nunca en `LIMITES`):
 - **Paseos típicos (v58.68).** Seis ciudades tienen una lista de paseos típicos, en orden de prioridad: `src/data/tipicos.js` (Madrid, París,
   Roma, Praga, Viena y Salzburgo; lista aprobada por Franco el 30/12/2026). **No va en las definiciones ni en los archivos generados**: es un
   dato aparte, así un paseo se puede regenerar sin tocarla. Si se pidieron paseos, la pantalla le pasa la lista al armado (`tipicos`) y esos
-  paseos entran con los lugares principales, hasta uno por día y en el orden de la lista, dentro de la jornada normal; la mejora no los saca
+  paseos entran con los lugares principales, hasta uno por día (contando el típico que ya haya puesto la persona) y en el orden de la lista,
+  dentro de la jornada normal; la mejora no los saca
   (`src/lib/zonas.js`, punto 11 de `autoplan.js`). Los demás paseos se siguen sumando como dice el punto que sigue. **Si se cambia el id de
   un paseo de esas ciudades, o se saca, hay que actualizar `src/data/tipicos.js`** (`tests/unit/zonas.test.mjs` falla si un id de la lista
   ya no es un paseo de su ciudad). Sumar una ciudad a la lista, o cambiar el orden, es contenido: con el OK de Franco.
