@@ -25,6 +25,7 @@ import { cleanPause, pauseOptions, pauseLabel, pauseMin, keepPause, PAUSE_NAME_M
 import { dayGaps, pauseTrial, dayPauses, jointLost, lostShort, lostLong, groupPause, takePauses, repairWithPauses, pauseKey } from './lib/pausadia.js';
 import { paseosFueraDelArmado } from './lib/traza.js';
 import { paseoDePueblo } from './lib/pueblos.js';
+import { alPasoVigentes } from './lib/alpaso.js';
 import { obligatoriasDe, cierreDe, arribaDe, finalDe, grupoDe, lugaresDe, esFueraDelArmado, mismoNivel, sigueArriba } from './lib/subidas.js';
 import { partesDeSubida, subidasDelDia, avisoSubida, textoCierre, notaDeLugar, notaDelAsistente, notaGratis, notaDeProxima } from './lib/subidasvista.js';
 import { ceil15, START_MIN, START_DEFAULT, UNTIL_DEFAULT, FROM_MAX } from './lib/wizhours.js';
@@ -3595,7 +3596,10 @@ async function buildWizard(chosen) {
         noFree: ks.map((k, i) => J[k].shared ? i : -1).filter(i => i >= 0), shouldStop: () => !!(THINK && THINK.stop), maxMs: legMs,
         // v58.59 · Caminatas 6A: para ordenar los días por cansancio el armado necesita saber cuánto se camina en cada uno con las preferencias de
         // esta ciudad (lo mismo que mira el «A pie» del día) y qué día del viaje es cada uno (los días 3, 6 y 9 del viaje son los que menos se caminan)
-        profile: (({ fitness, priority, move }) => ({ fitness, priority, move }))(profileFor(S, tanda.city)), nums: ks.map(k => J[k].num), ...(fijo ? { paseoFijo: fijo } : {}) };
+        profile: (({ fitness, priority, move }) => ({ fitness, priority, move }))(profileFor(S, tanda.city)), nums: ks.map(k => J[k].num), ...(fijo ? { paseoFijo: fijo } : {}),
+        // v58.67: lo que el viaje ya visita en esta ciudad fuera de estos días (lo que no se rearma, lo que ya puso otra tanda, lo que tiene
+        // entrada): «se suma solo» no agrega algo pegado a eso (lib/alpaso.js). No lleva lo que la persona sacó, que también va en `exclude`.
+        yaVisita: [...new Set([...kept, ...assign].filter(a => inCity(a.id, tanda.city)).map(a => rootOf(BY_ID[a.id]).id).concat(S.tickets.filter(t => inCity(t.placeId, tanda.city)).map(t => t.placeId)))] };
       args.push(JSON.parse(JSON.stringify({ city: tanda.city, ...opts })));   // v58.49: lo que recibe el armado en esta ciudad, para revisar en pruebas (las funciones no viajan)
       const gen = autoPlanSteps(opts);
       let res;
@@ -3642,6 +3646,12 @@ async function buildWizard(chosen) {
         const rank = a => fixedIds.has(a.id) ? -1 : order.indexOf(a.id);
         const drop = here.sort((a, b) => rank(a) - rank(b)).slice(keep).filter(a => !fixedIds.has(a.id));
         for (const a of drop) assign.splice(assign.indexOf(a), 1);
+        // v58.67: lo que se había sumado solo por estar al paso de un paseo de este día (lib/alpaso.js) se va con el paseo, si el recorte lo
+        // sacó: estaba ahí por el paseo (podía pasar el cupo de su tipo), y sin él no tiene motivo. Los paseos van últimos en el catálogo,
+        // así que el recorte los saca primero.
+        const sum = alPaso.flat().filter(id => !fixedIds.has(id) && assign.some(a => a.id === id && a.day === k));
+        const vigentes = new Set(alPasoVigentes(sum, [...kept, ...assign].filter(a => a.day === k), BY_ID));
+        for (const id of sum) if (!vigentes.has(id)) assign.splice(assign.findIndex(a => a.id === id && a.day === k), 1);
       }
     }
     return { assign, notes, score, km: dist, free: freeK.sort((a, b) => a - b), spare, fuera, args, puso, alPaso, reparto };
@@ -3691,8 +3701,10 @@ function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pa
   const rp = repairWithPauses(pausas, fresh, () => repairDays({ days: chosen, made: fresh, must, spare, capOf, slack, pace, afterOf: k => afterOf(k) || null }), chosen);
   notes.push(...rp.fit.notes);
   // v58.67: lo que se sumó solo por estar al paso de un paseo de su día (lib/alpaso.js) se dice: puede pasar el cupo del viaje de su tipo.
-  // Solo lo que sigue en el itinerario después del repaso. No se dice «gratis»: el dato puede ser estimado (la ficha del lugar lo aclara).
-  const sumados = [...new Set(alPaso)].filter(id => BY_ID[id] && fresh.some(e => e.id === id && S.assign.includes(e)));
+  // Solo lo que sigue en el itinerario después del repaso Y en un día que todavía tiene su paseo (el repaso de horarios puede haber pasado
+  // el lugar a otro día o sacado el paseo: ahí la frase ya no sería verdad y no se dice; el repaso avisa lo suyo). No se dice «gratis»:
+  // el dato puede ser estimado (la ficha del lugar lo aclara).
+  const sumados = alPasoVigentes([...new Set(alPaso)].filter(id => BY_ID[id] && fresh.some(e => e.id === id && S.assign.includes(e))), S.assign, BY_ID);
   if (sumados.length) notes.push(sumados.length === 1 ? `Sumé «${placeName(sumados[0])}» porque queda al paso de un paseo de ese día: es una visita corta y no figura con entrada.`
     : `Sumé ${sumados.length} visitas cortas que quedan al paso de un paseo de su día y no figuran con entrada: ${quoted(sumados)}.`);
   // lugares que tenían pausa y ya no la tienen: no volvieron a los días armados, o el repaso los cambió o los sacó. Si el lugar sigue en otro día

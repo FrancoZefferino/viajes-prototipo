@@ -100,6 +100,8 @@ const mean = pts => ({ lat: pts.reduce((s, p) => s + p.lat, 0) / pts.length, lng
 
 // dates (opcional): la fecha de cada día a armar, si no son seguidos (la persona eligió qué días armar).
 // exclude (opcional): lugares que ya están en otros días del viaje; no se vuelven a proponer.
+// yaVisita (opcional, v58.67): de esos, los que el viaje VISITA en otros días (no los que la persona sacó). Solo lo mira «se suma solo»: no
+//   suma algo pegado a un lugar que ya se visita otro día (la Plaza de Cibeles, si la Fuente de Cibeles está en otro día).
 // slots (opcional): por cada día a armar, { from, until, keep }: desde qué hora (minutos) se arma, hasta qué hora (opcional: el día en que
 //   se sale de una ciudad hay que terminar un rato antes del traslado: el margen de su medio, lib/transfers.js) y qué lugares tuyos ya tiene ese día (se completan: quedan, cuentan
 //   para el recorrido y no se devuelven). Un día con menos de 75 minutos entre "desde" y "hasta" no se arma.
@@ -137,7 +139,7 @@ export function autoPlan(opts) {
 }
 // La misma búsqueda, pero "por pasos": cada tanto devuelve { t, tried } (t: de 0 a 1, cuánto del tiempo se usó) para que la
 // pantalla pueda mostrar el avance y respirar mientras se piensa. El resultado final es lo que devuelve al terminar.
-export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'normal', tickets = [], hotel = null, must = [], favs = [], dayBudget = null, freeBias = false, freeOnly = false, exterior = false, varW = VAR_W, center: CENTER = { lat: 48.8606, lng: 2.3376 }, dates = null, exclude = [], slots = null, slack = false, noFree = [], shouldStop = null, maxMs = MAX_MS, profile = null, nums = null, paseoFijo = null }) {
+export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'normal', tickets = [], hotel = null, must = [], favs = [], dayBudget = null, freeBias = false, freeOnly = false, exterior = false, varW = VAR_W, center: CENTER = { lat: 48.8606, lng: 2.3376 }, dates = null, exclude = [], slots = null, slack = false, noFree = [], shouldStop = null, maxMs = MAX_MS, profile = null, nums = null, paseoFijo = null, yaVisita = [] }) {
   const out = [], notes = [];
   const EX = new Set(exclude);
   const DAY0 = 570;   // 9:30, cuando arranca un día normal
@@ -178,8 +180,9 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // lo que el día ya tiene, y el total de un día no depende del orden en que se sumó.
   const CON_PASEO = (perDay.paseo || 0) > 0 || esPaseo(BY_ID[paseoFijo]) || tickets.some(t => esPaseo(BY_ID[t.placeId])) || keepAll.some(id => esPaseo(BY_ID[id]));
   const APASO = new Map(), alPaso = (W, x) => { const k = W.id + '|' + x.id; let v = APASO.get(k); if (v == null) { v = quedaAlPaso(W, x); APASO.set(k, v); } return v; };
+  const CON_HORA = new Set(tickets.map(t => t.placeId));   // con entrada hay hora fija: el orden del día no mete ese lugar en un paseo, así que no paga menos
   const tOf = (it, ids) => {
-    const b = (isExt(it) ? Math.min(it.visit, OUTSIDE_MIN) : it.visit) + 15 - (CON_PASEO ? ahorroAlPaso(it, ids, BY_ID, alPaso) : 0);
+    const b = (isExt(it) ? Math.min(it.visit, OUTSIDE_MIN) : it.visit) + 15 - (CON_PASEO ? ahorroAlPaso(it, ids, BY_ID, alPaso, CON_HORA) : 0);
     if (!CON_SUB) return b;
     const g = grupoDe(it.id);
     return g ? b + Math.max(0, viajeDe(it) - viajeYa(g, ids, it.id)) : b;
@@ -900,20 +903,26 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   best.dayOf = fatigueOrder(best.dayOf);
   // v58.67 · SE SUMA SOLO (lib/alpaso.js): con el armado ya elegido, lo rápido y gratis que está sobre un paseo del día (150 m o menos) entra
   // aunque el viaje ya tenga el cupo de su tipo (máximo por día × días): hasta 2 por paseo, por importancia, de los 15 primeros de su tipo en
-  // la ciudad. Los máximos POR DÍA se respetan como siempre (dayCap: con «límites estrictos», el máximo; si no, el máximo con su holgura, y la
-  // pantalla lo avisa con el «Por cercanía…» de siempre; con 0 de un tipo no entra ninguno). No entra lo que ese día cierra, lo que hay que
-  // subir a buscar, lo que queda pegado (100 m) a algo que el viaje ya visita, ni nada que haga pasar la jornada.
+  // la ciudad (el puesto es el del catálogo de la ciudad, no el de lo que quedó para elegir: con medio catálogo ya usado en otros días no
+  // entra lo que viene mucho más atrás). Los máximos POR DÍA se respetan como siempre (dayCap: con «límites estrictos», el máximo; si no, el
+  // máximo con su holgura, y la pantalla lo avisa con el «Por cercanía…» de siempre; con 0 de un tipo no entra ninguno). No entra lo que ese
+  // día cierra, lo que hay que subir a buscar, lo que queda pegado (100 m) a algo que el viaje ya visita —en estos días, en un día que se
+  // completa o en otro día del viaje (yaVisita)—, ni nada que haga pasar la jornada.
   // Va después de la búsqueda: no cambia qué armado se elige ni lo que ese armado ya tenía.
   const sumados = [];
   if (CON_PASEO) {
     reset();
     for (const [id, d] of Object.entries(best.dayOf)) if (dayOf[id] == null && st[d] && BY_ID[id]) add(BY_ID[id], d);
     const libre = it => isFreePlace(it) && !isExt(it);
-    const pegado = it => Object.keys(dayOf).some(id => { const x = BY_ID[id]; return x && !x.path && x.lat != null && distKm(x, it) <= AL_PASO.juntoKm; });
+    const puesto = {}, van = {};   // el puesto de cada lugar entre los de su tipo, en el catálogo de la ciudad
+    for (const it of ITEMS) puesto[it.id] = van[it.cat] = (van[it.cat] ?? -1) + 1;
+    const otros = [...new Set([...yaVisita, ...R.flatMap(d => slot(d).keep)])].map(id => BY_ID[id]).filter(x => x && !x.path && x.lat != null);
+    const pegado = it => otros.some(x => x.id !== it.id && distKm(x, it) <= AL_PASO.juntoKm)
+      || Object.keys(dayOf).some(id => { const x = BY_ID[id]; return x && !x.path && x.lat != null && distKm(x, it) <= AL_PASO.juntoKm; });
     for (const d of R) for (const w of st[d].ids.filter(id => esPaseo(BY_ID[id]))) {
       const W = BY_ID[w];
-      const cands = POOL.filter(it => rank[it.id] != null && rank[it.id] < AL_PASO.soloTop && seSumaSolo(W, it, libre) && !grupoDe(it.id))
-        .sort((a, b) => rank[a.id] - rank[b.id] || projectOnPath(W.path, a).dist - projectOnPath(W.path, b).dist);
+      const cands = POOL.filter(it => rank[it.id] != null && puesto[it.id] < AL_PASO.soloTop && seSumaSolo(W, it, libre) && !grupoDe(it.id))
+        .sort((a, b) => rank[a.id] - rank[b.id] || projectOnPath(W.path, a).dist - projectOnPath(W.path, b).dist);   // por importancia; un favorito, primero (`rank`)
       let n = 0;
       for (const it of cands) {
         if (n >= AL_PASO.soloMax) break;

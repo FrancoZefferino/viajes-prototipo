@@ -14,6 +14,7 @@ const { autoPlan, dayBudgetOf } = await import('../../src/lib/autoplan.js');
 const { isFreePlace } = await import('../../src/lib/price.js');
 const A = await import('../../src/lib/alpaso.js').catch(() => ({}));
 const AL = A.AL_PASO || {}, quedaAlPaso = A.quedaAlPaso || (() => null), ahorroAlPaso = A.ahorroAlPaso || (() => null), esPaseo = A.esPaseo || (() => null);
+const alPasoVigentes = A.alPasoVigentes || (() => null);
 
 D.setCityData('madrid');
 const GV = BY_ID['w-m-granvia'], ARTE = BY_ID['w-m-arte'];
@@ -29,6 +30,34 @@ t(quedaAlPaso(GV, BY_ID['m-cibeles']) === true && quedaAlPaso(GV, BY_ID['wd-Q209
 t(quedaAlPaso(GV, BY_ID['m-prado']) === false, 'El Prado (a más de 500 m) no', aM('m-prado'));
 t(quedaAlPaso(GV, ARTE) === false, 'Un paseo no queda al paso de otro paseo');
 t(quedaAlPaso(GV, BY_ID['m-cibeles'], 0.15) === true && quedaAlPaso(GV, BY_ID['m-sol'], 0.15) === false, 'Con 150 m: Cibeles sí, Sol no');
+// Venecia: el orden del día mete en un paseo solo lo que está a 250 m o menos (600 m en línea recta suele ser del otro lado del Gran Canal).
+// Lo que queda entre 250 y 400 m no se visita durante el paseo, así que tampoco paga menos (revisión independiente del 31/12/2026: 52 de los
+// 155 pares «al paso» de Venecia estaban a más de 250 m).
+{
+  D.setCityData('venecia');
+  const its = D.cityItems('venecia'), paseos = its.filter(i => i.cat === 'paseo' && i.path && !i.custom), lugares = its.filter(i => !i.path && ['monumento', 'museo', 'parque'].includes(i.cat));
+  const entre = [], cerca = [];
+  for (const W of paseos) for (const x of lugares) { if ((W.island || 'main') !== (x.island || 'main')) continue; const d = projectOnPath(W.path, x).dist; if (d > 0.25 && d <= 0.4) entre.push([W, x]); else if (d <= 0.25) cerca.push([W, x]); }
+  t(entre.length > 10 && cerca.length > 10, '(control) Venecia tiene lugares a 250 m o menos de un paseo y otros entre 250 y 400 m', [cerca.length, entre.length]);
+  t(entre.every(([W, x]) => quedaAlPaso(W, x) === false), 'Venecia: lo que queda entre 250 y 400 m de un paseo NO cuenta como «al paso»', entre.filter(([W, x]) => quedaAlPaso(W, x)).length);
+  t(cerca.filter(([W, x]) => quedaAlPaso(W, x)).length > cerca.length / 2, 'Venecia: lo que está a 250 m o menos sí (mismo lado del agua)', [cerca.filter(([W, x]) => quedaAlPaso(W, x)).length, cerca.length]);
+  D.setCityData('madrid');
+}
+// ---------- lo sumado que sigue siendo cierto ----------
+// Después del armado la pantalla todavía puede sacar un paseo (el día que se comparte entre dos ciudades se queda con la mitad de las cosas)
+// o pasar un lugar a otro día (el repaso de horarios). «Sumé «X» porque queda al paso de un paseo de ese día» solo se dice —y el lugar solo se
+// queda por ese motivo— si X sigue en un día que tiene un paseo con él a 150 m o menos (revisión independiente del 31/12/2026).
+{
+  const dia = (d, ...ids) => ids.map(id => ({ id, day: d }));
+  t(alPasoVigentes(['m-cibeles'], [...dia(0, 'w-m-granvia', 'm-cibeles', 'm-prado')], BY_ID)?.join() === 'm-cibeles', 'Cibeles sigue al paso si está en el día de Gran Vía', alPasoVigentes(['m-cibeles'], dia(0, 'w-m-granvia', 'm-cibeles'), BY_ID));
+  t(alPasoVigentes(['m-cibeles'], [...dia(0, 'm-cibeles', 'm-prado')], BY_ID)?.length === 0, 'Si el paseo ya no está en su día, no', alPasoVigentes(['m-cibeles'], dia(0, 'm-cibeles', 'm-prado'), BY_ID));
+  t(alPasoVigentes(['m-cibeles'], [...dia(0, 'w-m-granvia'), ...dia(1, 'm-cibeles')], BY_ID)?.length === 0, 'Si el lugar pasó a otro día (sin ese paseo), tampoco');
+  t(alPasoVigentes(['m-cibeles'], [...dia(0, 'w-m-granvia', 'm-prado')], BY_ID)?.length === 0, 'Si el lugar ya no está en el itinerario, tampoco');
+  t(alPasoVigentes(['m-cibeles', 'm-espana'], [...dia(0, 'w-m-granvia', 'm-espana'), ...dia(1, 'w-m-arte', 'm-cibeles')], BY_ID)?.join() === 'm-cibeles,m-espana', 'Cada lugar con el paseo de SU día: España con Gran Vía y Cibeles con el Paseo del Arte (que también pasa por Cibeles)',
+    [alPasoVigentes(['m-cibeles', 'm-espana'], [...dia(0, 'w-m-granvia', 'm-espana'), ...dia(1, 'w-m-arte', 'm-cibeles')], BY_ID), Math.round(projectOnPath(ARTE.path, BY_ID['m-cibeles']).dist * 1000)]);
+  t(alPasoVigentes(['m-sol'], [...dia(0, 'w-m-granvia', 'm-sol')], BY_ID)?.length === 0, 'Un lugar que no está SOBRE el paseo (Sol, a unos 370 m) no vale como sumado', aM('m-sol'));
+  t(alPasoVigentes([], dia(0, 'w-m-granvia'), BY_ID)?.length === 0 && alPasoVigentes(['no-existe'], dia(0, 'w-m-granvia', 'no-existe'), BY_ID)?.length === 0, 'Sin nada sumado, o con un id que no existe, devuelve vacío');
+}
 // ---------- cuánto menos paga ----------
 t(ahorroAlPaso(BY_ID['m-sol'], ['w-m-granvia'], BY_ID) === 3, 'Sol, en el día de Gran Vía, paga 3 minutos menos', ahorroAlPaso(BY_ID['m-sol'], ['w-m-granvia'], BY_ID));
 t(ahorroAlPaso(BY_ID['m-prado'], ['w-m-granvia'], BY_ID) === 0, 'El Prado, no');
@@ -42,6 +71,13 @@ t(ahorroAlPaso(GV, ['m-sol', 'm-cibeles', 'm-prado'], BY_ID) === 6, 'Si el paseo
   const ordenes = [l, [...l].reverse(), ['m-cibeles', 'w-m-arte', 'm-sol', 'w-m-granvia', 'm-debod', 'm-prado'], ['m-prado', 'm-debod', 'm-cibeles', 'm-sol', 'w-m-arte', 'w-m-granvia']];
   t(esperado === 9 && ordenes.every(o => total(o) === 9), 'Cibeles (al paso de dos paseos), Sol y el Prado: 9 minutos en total, se sumen en el orden que se sumen', ordenes.map(total));
 }
+// Un lugar con entrada tiene hora fija: el orden del día no lo mete en un paseo, así que no paga menos ni le descuenta al paseo
+{
+  const conHora = new Set(['m-sol']);
+  t(ahorroAlPaso(BY_ID['m-sol'], ['w-m-granvia'], BY_ID, undefined, conHora) === 0, 'Sol con entrada (hora fija), en el día de Gran Vía: sin descuento', ahorroAlPaso(BY_ID['m-sol'], ['w-m-granvia'], BY_ID, undefined, conHora));
+  t(ahorroAlPaso(GV, ['m-sol', 'm-cibeles', 'm-prado'], BY_ID, undefined, conHora) === AL.min, 'Y el paseo que llega a ese día descuenta solo por Cibeles', ahorroAlPaso(GV, ['m-sol', 'm-cibeles', 'm-prado'], BY_ID, undefined, conHora));
+  t(ahorroAlPaso(BY_ID['m-cibeles'], ['w-m-granvia', 'm-sol'], BY_ID, undefined, conHora) === AL.min, 'Los demás lugares del día siguen igual', ahorroAlPaso(BY_ID['m-cibeles'], ['w-m-granvia', 'm-sol'], BY_ID, undefined, conHora));
+}
 
 // ---------- en el armado ----------
 const c = getCity('madrid').center, centro = { lat: c[1], lng: c[0] };
@@ -50,7 +86,9 @@ const arma = (o = {}) => autoPlan({ slots: [], start: '2027-01-19', dates: ['202
 const idsDe = r => r.assign.map(a => a.id);
 const mon = r => idsDe(r).filter(id => BY_ID[id].cat === 'monumento');
 // Un catálogo chico para que el armado sea siempre el mismo: tres monumentos lejos del paseo (los más importantes: son los que toma el cupo
-// del viaje) y cinco sobre Gran Vía, todos rápidos y gratis. Lo demás de Madrid queda excluido.
+// del viaje) y cinco sobre Gran Vía, todos rápidos y gratis. Lo demás de Madrid queda excluido. De los cinco, tres son de los 15 primeros
+// monumentos de Madrid (Cibeles, Metrópolis y Plaza de España) y dos no (la Fuente de Cibeles es el 23.º y Callao el 34.º): esos dos no se
+// suman nunca, por más que el catálogo de prueba sea chico (el puesto es el del catálogo de la ciudad, no el de lo que quedó para elegir).
 const LEJOS = ['m-plazamayor', 'm-sol', 'm-alcala'], SOBRE = ['m-cibeles', 'm-granvia', 'm-espana', 'wd-Q2736564', 'wd-Q2099125'];
 const todos = D.cityItems('madrid').map(i => i.id), orden = id => todos.indexOf(id);
 t([...LEJOS, ...SOBRE].every(id => BY_ID[id] && BY_ID[id].cat === 'monumento' && BY_ID[id].visit <= 20 && isFreePlace(BY_ID[id])) && Math.max(...LEJOS.map(orden)) < Math.min(...SOBRE.map(orden))
@@ -61,10 +99,12 @@ const chico = (o = {}, deMas = []) => arma({ paseoFijo: 'w-m-granvia', slack: tr
 // de los que están sobre el paseo y el armado no puso, se suman los más importantes, hasta 2 y hasta el máximo del día (`tope`), salteando
 // lo que ese día cierra y lo que queda pegado a algo que ya está.
 const pegadoA = (id, l) => l.some(x => BY_ID[x] && !BY_ID[x].path && distKm(BY_ID[x], BY_ID[id]) <= 0.1);
+const puesto = (() => { const n = {}, p = {}; for (const it of D.cityItems('madrid')) p[it.id] = n[it.cat] = (n[it.cat] ?? -1) + 1; return id => p[id]; })();
+t(['m-cibeles', 'm-granvia', 'm-espana'].every(id => puesto(id) < 15) && puesto('wd-Q2736564') >= 15 && puesto('wd-Q2099125') >= 15, '(control) De los cinco sobre Gran Vía, tres son de los 15 primeros monumentos de Madrid y dos no', SOBRE.map(puesto));
 const esperado = (r, tope, cerrados = []) => {
   const puestos = idsDe(r).filter(id => !(r.alPaso || []).includes(id)), out = [];
   let lugar = Math.min(2, tope - puestos.filter(id => BY_ID[id].cat === 'monumento').length);
-  for (const id of SOBRE) { if (lugar <= 0) break; if (puestos.includes(id) || cerrados.includes(id) || pegadoA(id, [...puestos, ...out])) continue; out.push(id); lugar--; }
+  for (const id of SOBRE) { if (lugar <= 0) break; if (puesto(id) >= 15 || puestos.includes(id) || cerrados.includes(id) || pegadoA(id, [...puestos, ...out])) continue; out.push(id); lugar--; }
   return out;
 };
 {
@@ -102,7 +142,9 @@ const esperado = (r, tope, cerrados = []) => {
   const guardado = BY_ID['m-granvia'].closed; BY_ID['m-granvia'].closed = [2];
   const r = chico();
   BY_ID['m-granvia'].closed = guardado;
-  t(Array.isArray(r.alPaso) && r.alPaso.length === 2 && !idsDe(r).includes('m-granvia') && r.alPaso.join() === esperado(r, 5, ['m-granvia']).join(), 'Lo que ese día cierra no se suma (Metrópolis cerrado): entran los que siguen', [r.alPaso, idsDe(r)]);
+  // (de los 15 primeros quedan Cibeles y Plaza de España: se suma lo que de ellos no haya puesto ya el armado; Callao y la Fuente, no)
+  t(Array.isArray(r.alPaso) && r.alPaso.length >= 1 && !idsDe(r).includes('m-granvia') && r.alPaso.join() === esperado(r, 5, ['m-granvia']).join() && r.alPaso.every(id => puesto(id) < 15),
+    'Lo que ese día cierra no se suma (Metrópolis cerrado): entran los que siguen entre los 15 primeros', [r.alPaso, esperado(r, 5, ['m-granvia']), idsDe(r)]);
 }
 {
   // pegado a algo que el viaje ya visita: no se suma
@@ -110,6 +152,32 @@ const esperado = (r, tope, cerrados = []) => {
   const tope = Math.max(5, mon(r).length - (r.alPaso || []).length);
   t(idsDe(r).includes('wd-Q2736564') && Array.isArray(r.alPaso) && (idsDe(r).includes('m-cibeles') ? !r.alPaso.includes('m-cibeles') : true) && r.alPaso.join() === esperado(r, tope).join(),
     'Con la Fuente de Cibeles ya en el viaje, la Plaza de Cibeles (a 14 m) no se suma sola', [r.alPaso, idsDe(r), Math.round(distKm(BY_ID['m-cibeles'], BY_ID['wd-Q2736564']) * 1000)]);
+}
+{
+  // entre lo que se puede sumar, un favorito va primero (como en todo el armado: prioridad suave). Con máximo 1 y la Plaza Mayor de
+  // imprescindible, el cupo del viaje es de ella y se suma uno solo: sin favoritos es el más importante de los que están sobre el paseo; con
+  // la Plaza de España de favorita, es ella.
+  const sinFav = chico({ perDay: { monumento: 1 }, must: ['m-plazamayor'] }), conFav = chico({ perDay: { monumento: 1 }, must: ['m-plazamayor'], favs: ['m-espana'] });
+  const puestos = idsDe(conFav).filter(id => !(conFav.alPaso || []).includes(id));
+  t(sinFav.alPaso.length === 1 && sinFav.alPaso[0] !== 'm-espana', '(control) Sin favoritos, con máximo 1, lo que se suma no es la Plaza de España', [sinFav.alPaso, idsDe(sinFav)]);
+  t(puestos.includes('m-espana') || conFav.alPaso.join() === 'm-espana', 'Con la Plaza de España de favorita, es la que se suma (si el armado no la puso ya por su cuenta)', [conFav.alPaso, idsDe(conFav)]);
+  t(!puestos.includes('m-espana'), '(control) y en este caso el armado no la había puesto por su cuenta', puestos);
+}
+{
+  // «de los 15 primeros de su tipo»: sin los tres importantes en el catálogo, la Fuente de Cibeles (23.º) y Callao (34.º) no se suman
+  const sin = ['m-cibeles', 'm-granvia', 'm-espana'];
+  const r = arma({ paseoFijo: 'w-m-granvia', slack: true, exclude: todos.filter(id => ![...LEJOS, 'wd-Q2736564', 'wd-Q2099125', 'w-m-granvia'].includes(id)), perDay: { monumento: 3, museo: 0 } });
+  t(Array.isArray(r.alPaso) && r.alPaso.length === 0 && sin.every(id => !idsDe(r).includes(id)), 'Lo que no es de los 15 primeros de su tipo en la ciudad no se suma solo, aunque sea lo único que queda sobre el paseo', [r.alPaso, idsDe(r)]);
+}
+{
+  // pegado a algo que el viaje visita OTRO día (un día que no se rearma, o la otra tanda de la ciudad): tampoco se suma. Ese lugar no está
+  // entre los que este armado puede elegir (va en `exclude`), así que la pantalla lo pasa aparte, en `yaVisita`.
+  const cat = [...LEJOS, ...SOBRE.filter(id => id !== 'wd-Q2736564'), 'w-m-granvia'];
+  const base = { paseoFijo: 'w-m-granvia', slack: true, exclude: todos.filter(id => !cat.includes(id)), perDay: { monumento: 1, museo: 0 } };
+  const sinSaber = arma(base), sabiendo = arma({ ...base, yaVisita: ['wd-Q2736564'] });
+  t(idsDe(sinSaber).includes('m-cibeles'), '(control) Sin saber que la Fuente de Cibeles está en otro día, la Plaza de Cibeles entra', [sinSaber.alPaso, idsDe(sinSaber)]);
+  t(Array.isArray(sabiendo.alPaso) && !sabiendo.alPaso.includes('m-cibeles'), 'Con la Fuente de Cibeles en otro día del viaje, la Plaza de Cibeles (a 14 m) no se suma sola', [sabiendo.alPaso, idsDe(sabiendo)]);
+  t(sabiendo.alPaso.every(id => !pegadoA(id, ['wd-Q2736564'])), 'Ni ninguna otra cosa pegada a ella', sabiendo.alPaso);
 }
 {
   // con el catálogo entero: lo que se suma cumple siempre la regla, y en un viaje sin paseos no se suma nada

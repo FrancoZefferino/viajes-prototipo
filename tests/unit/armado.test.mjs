@@ -75,6 +75,17 @@ const { ahorroAlPaso } = await import('../../src/lib/alpaso.js');
 const minDe = (l, conAlPaso) => { let m = 0; const ya = []; for (const id of l) { m += tOf(D.BY_ID[id]) - (conAlPaso ? ahorroAlPaso(D.BY_ID[id], ya, D.BY_ID) : 0); ya.push(id); } return m; };
 const porDiaMin = (r, conAlPaso) => { const pd = {}; for (const a of r.assign) (pd[a.day] ||= []).push(a.id); return Object.fromEntries(Object.entries(pd).map(([d, l]) => [d, minDe(l, conAlPaso)])); };
 t(Object.values(porDiaMin(cuatro, true)).every(m => m <= 450 + 1e-9), 'con «10» de todo, cada día sigue entrando en el tiempo de su ritmo (450 min; lo que queda al paso de un paseo cuenta 3 min menos)', [porDiaMin(cuatro, true), porDiaMin(cuatro, false)]);
+// El mismo tope, contado sin usar el código del descuento (revisión independiente del 31/12/2026: la cuenta de arriba usa ahorroAlPaso, y si
+// ese descontara de más pasaría igual): con la cuenta de siempre (visita + 15), un día puede pasar los 450 min a lo sumo en 3 minutos por
+// cada lugar suyo que está a 400 m o menos del recorrido de un paseo de ese día.
+const { projectOnPath: proyectar } = await import('../../src/lib/utils.js');
+const cercaDePaseo = l => { const ws = l.map(id => D.BY_ID[id]).filter(x => x.cat === 'paseo' && x.path); return l.filter(id => { const x = D.BY_ID[id]; return x.cat !== 'paseo' && !x.path && ws.some(W => proyectar(W.path, x).dist <= 0.4); }).length; };
+{
+  const pd = {}; for (const a of cuatro.assign) (pd[a.day] ||= []).push(a.id);
+  const filas = Object.values(pd).map(l => [minDe(l, false), cercaDePaseo(l)]);
+  t(filas.every(([m, n]) => m <= 450 + 3 * n + 1e-9), 'tope independiente: con la cuenta de siempre, ningún día pasa de 450 min + 3 min por cada lugar a 400 m o menos de un paseo de ese día', filas);
+  t(filas.some(([, n]) => n > 0), '(control) en este armado hay días con lugares al paso de un paseo', filas);
+}
 const sinPaseos = run('roma', { perDay: { monumento: 10, museo: 10, parque: 10, paseo: 0, tienda: 0, excursion: 0 }, slack: false });
 t(sinPaseos.assign.every(a => !isWalk(a.id)) && Object.values(porDiaMin(sinPaseos, false)).every(m => m <= 450 + 1e-9), 'sin paseos en el armado no hay descuento: cada día entra en 450 min con la cuenta de siempre', porDiaMin(sinPaseos, false));
 t(cuatro.assign.length > base.assign.length, 'y con tantos máximos se arma más que con los de siempre', [cuatro.assign.length, base.assign.length]);
