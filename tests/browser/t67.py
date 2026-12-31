@@ -84,6 +84,23 @@ def datos_del_reparto(n, r, estado):
         a.pop('nums', None); a.pop('profile', None)
 
 
+# v58.67 · «Se suma solo» (lib/alpaso.js): un tercer dato nuevo, que viaja solo cuando hay algo que mandar:
+#   yaVisita  lo que el viaje ya visita en esa ciudad fuera de lo que arma esta llamada (las visitas que se conservan y lo que tiene entrada),
+#             para no sumar al paso algo que quede pegado (100 m) a eso
+# Como los otros dos, no existía cuando se grabó wz_parity.json: se comprueba contra lo que tiene que valer (las visitas del caso que siguen en el
+# viaje, con su mismo `uid`, y los lugares con entrada) y recién después se aparta. Sin nada que mandar, el dato no tiene que estar.
+def lo_que_ya_visita(n, r, estado, caso):
+    antes = {a['uid']: a['id'] for a in (caso['setup'].get('assign') or []) if a.get('uid')}
+    quedan = {antes[e['uid']] for e in (estado.get('assign') or []) if e.get('uid') in antes}
+    todos = sorted(quedan | {t['placeId'] for t in (estado.get('tickets') or [])})
+    for a in r['args']:
+        ya = a.pop('yaVisita', None)
+        if len(r['args']) == 1:
+            chk((ya is None and not todos) or (ya is not None and sorted(ya) == todos), f'{n}: el armado recibe lo que el viaje ya visita (lo que se conserva y lo que tiene entrada), o nada si no hay (v58.67)', [ya, todos])
+        else:
+            chk(ya is None or (len(ya) > 0 and set(ya) <= set(todos)), f'{n}: en {a.get("city")}, lo que el armado recibe como ya visitado es del viaje, o no viaja el dato (v58.67)', [ya, todos])
+
+
 with sync_playwright() as p:
     b = browser(p)
     for c in CASOS:
@@ -102,6 +119,7 @@ with sync_playwright() as p:
         except Exception as e:
             FAIL(f'{n}: no se pudo armar con el asistente nuevo: ' + str(e).strip().splitlines()[0][:220]); pg.context.close(); continue
         datos_del_reparto(n, ahora, estado)   # v58.59: los dos datos nuevos se comprueban aparte y se apartan (ver arriba)
+        lo_que_ya_visita(n, ahora, estado, c)   # v58.67: lo mismo con «yaVisita»
         for que, claves in (('qué ciudades y qué días se arman', ('city', 'days', 'dates', 'start', 'center', 'hotel', 'noFree')),
                             ('máximos por día, ritmo y si los límites son flexibles', ('perDay', 'pace', 'slack')),
                             ('desde y hasta cuándo se arma cada día, y qué visitas se conservan', ('slots',)),

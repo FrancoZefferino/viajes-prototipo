@@ -306,7 +306,16 @@ const armar = (ciudad, paseo) => {
     center: { lat: c.center[1], lng: c.center[0] } });
   return { r, ms: Date.now() - t0 };
 };
-const cargaMax = r => { const m = {}; for (const a of r.assign) m[a.day] = (m[a.day] || 0) + D.BY_ID[a.id].visit + 15; return Math.max(0, ...Object.values(m)); };
+// v58.67: lo que queda al paso de un paseo del mismo día (400 m o menos de su recorrido) cuenta 3 minutos menos de traslado (lib/alpaso.js): es la
+// cuenta con la que el armado llena el día. Sin paseos en el día no hay descuento y la cuenta es la de siempre (visita + 15).
+const { ahorroAlPaso } = await import('../../src/lib/alpaso.js');
+const cargaMax = r => { const m = {}, ya = {}; for (const a of r.assign) { const it = D.BY_ID[a.id], l = (ya[a.day] ||= []); m[a.day] = (m[a.day] || 0) + it.visit + 15 - ahorroAlPaso(it, l, D.BY_ID); l.push(a.id); } return Math.max(0, ...Object.values(m)); };
+// El mismo tope sin usar el código del descuento (revisión independiente del 31/12/2026): con la cuenta de siempre (visita + 15), cuánto pasa
+// cada día de lo que le corresponde como mucho: el tope más 3 minutos por cada lugar suyo a 400 m o menos del recorrido de un paseo de ese día.
+const { projectOnPath: proyectar } = await import('../../src/lib/utils.js');
+const pasaDelTope = (r, tope) => { const pd = {}; for (const a of r.assign) (pd[a.day] ||= []).push(D.BY_ID[a.id]);
+  return Math.max(...Object.values(pd).map(l => { const ws = l.filter(x => x.cat === 'paseo' && x.path), n = l.filter(x => x.cat !== 'paseo' && !x.path && ws.some(W => proyectar(W.path, x).dist <= 0.4)).length;
+    return l.reduce((s, x) => s + x.visit + 15, 0) - (tope + 3 * n); })); };
 const poner = (ciudad, assign) => { for (const k of Object.keys(SG)) delete SG[k];
   Object.assign(SG, { ...freshState(), onboarded: true, trip: { city: ciudad, days: 3, start: DIAS[0], legs: [{ id: 'L1', city: ciudad, start: DIAS[0], end: DIAS[2], hotel: null }] }, assign }); trip.syncTrip(); return SG; };
 // v58.22: también París y Roma, cuyos paseos de siempre ahora traen su recorrido guardado. Un viaje guardado apunta al paseo por su id (w-sena, w-r-centro);
@@ -322,6 +331,7 @@ for (const ciudad of ['oslo', 'oporto', 'budapest', 'paris', 'roma', 'venecia'])
   t(usados.length >= 6 && new Set(usados).size === usados.length && usados.every(id => D.BY_ID[id] && D.BY_ID[id].city === ciudad), `${ciudad}: con «Incluir paseos a pie» sale un itinerario (${usados.length} lugares), sin repetir y todo de la ciudad`, usados.length);
   t(nuevos.length >= 1 && nuevos.length <= 3, `${ciudad}: …que incluye al menos un paseo nuevo, y no más de uno por día (${nuevos.join(', ')})`, nuevos);
   t(cargaMax(con.r) <= Math.max(TOPE, cargaMax(sin.r)), `${ciudad}: ningún día queda más cargado que el tope del ritmo (${TOPE} min) ni que el día más cargado sin paseos`, [cargaMax(con.r), cargaMax(sin.r)]);
+  t(pasaDelTope(con.r, Math.max(TOPE, cargaMax(sin.r))) <= 1e-9, `${ciudad}: tope independiente (cuenta de siempre): ningún día pasa de ese tope más 3 min por cada lugar a 400 m o menos de un paseo de ese día`, pasaDelTope(con.r, Math.max(TOPE, cargaMax(sin.r))));
   // cada día, ordenado y simulado como lo hace la app: las visitas no se pisan, nada termina después del cierre y el paseo está en el recorrido
   const S = poner(ciudad, con.r.assign.map((x, i) => ({ uid: 'u' + i, id: x.id, day: x.day }))), malos = [], caminados = new Set(), malDibujo = [], formas = new Set();
   for (let d = 0; d < 3; d++) {

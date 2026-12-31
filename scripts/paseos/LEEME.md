@@ -326,7 +326,7 @@ Qué hacer ante cada falla (siempre en la definición, nunca en `LIMITES`):
 - **Pestaña «Paseos a pie»**: cortos (menos de 2 km) y largos; si la ciudad no tiene, lo dice y explica cómo armar uno propio.
 - **Asistente**: «Incluir paseos a pie» se habilita si alguna ciudad del viaje tiene paseos cargados.
 
-### 5.3 Cómo los usa el motor (se describe para no romperlo; desde la v58.60, además, los pueblos)
+### 5.3 Cómo los usa el motor (se describe para no romperlo; desde la v58.60, además, los pueblos; desde la v58.67, las reglas 5, 6 y 7)
 
 - El motor **solo mira `path`** (el resumen), nunca la traza. Única excepción, desde la v58.60: en un pueblo, para saber si un lugar es «del
   paseo» (a 150 m o menos), `orderDay` mide contra la traza si la hay (`arrancaPorElPaseo`, `scripts/pueblos/LEEME.md` 3.3).
@@ -341,6 +341,51 @@ Qué hacer ante cada falla (siempre en la definición, nunca en `LIMITES`):
   lleva su parte proporcional de km y minutos. Cada bloque tiene su alternativa **en sentido inverso** (`<id>~inv`; sus tramos son
   `<id>~inv#<desde>-<hasta>`, con los km medidos sobre el resumen invertido) y el motor elige la que conviene.
 - Los lugares pegados a una punta se ordenan por el recorrido más corto hasta `MAX_TIDY = 7`.
+- **Sin ida y vuelta (v58.67, regla 7 del diseño de paseos).** Cortar el paseo en el punto más cercano obliga a salir, llegar al lugar y volver
+  por el mismo camino. `orderDay` busca primero el orden de siempre y, si algún paseo quedó cortado por un lugar a 100 m o más de su `path`
+  (`PUNTA_MIN_KM`; lo que está sobre el paseo no se toca), vuelve a buscar el orden del día entero con ese lugar en cada punta del paseo
+  (`ctx.puntas`: va con lo que ya estaba pegado a esa punta, en el orden de `tidyGroup`). Se prueban hasta 3 lugares por día (`MAX_PUNTAS`), del
+  más alejado al más cercano, mientras entren en el tope de búsquedas de más (`busquedasDeMas`: en un día de 7 bloques, una sola variante, el
+  lugar más alejado desde su punta más cercana; el tope es de búsquedas, no depende del reloj. Medido: los 63 días de 18 viajes reales, de 76
+  a 86 ms entre todos; los peores casos buscados a propósito, de 82 a 403 ms con 6 bloques y de 287 a 660 ms con 7). Queda la variante si el día no cuesta más de 1 minuto de más en la cuenta del motor (`PARECIDO_MIN`: «si dan
+  parecido, gana lo que no repite calle»), no empeora nada del horario (`empeoraElDia`, la vara de los pueblos) y no termina más de 1 minuto
+  después (con `ctx.sigue`, ni un minuto: después viene otra ciudad). Las paradas del paseo son las mismas: solo cambia si una se visita
+  cortándolo o desde una punta. En un **pueblo** la vara es el orden libre que quedó después del repaso y compiten los órdenes que arrancan
+  por el paseo de todas las búsquedas (`enPuebloConRepaso`, `elegirEnPueblo`). El orden de antes del repaso se conserva si el nuevo cuesta
+  más o empeora el horario, mientras el de antes siga cumpliendo la regla contra el orden libre nuevo. Consecuencia: hay días en los que
+  arrancar por el paseo pasa a terminar más de 45 minutos después que el orden libre nuevo (o a dejar más minutos fuera de horario) y el
+  día deja de arrancar por él. Medido el 31/12/2026: en días armados por la app no pasó (156 días en 6 pueblos, tres ritmos); en días
+  armados a mano al azar pasa casi solo en Alberobello (51 de 400; ninguno en los otros pueblos en ese barrido: el Museo Casa Pezzolla
+  hace esperar, y por el paseo el día terminaba 19:17 contra 17:31) y alguna vez en Rothenburg (16:40 contra 15:20). Contra la v58.66, en
+  unos 134.000 días al azar la segunda revisión no encontró ninguno con más minutos fuera de horario; sí 18 de 60.620 días de pueblo en
+  los que la cuenta del armado sube más de 1 minuto aunque el día termina antes. Es la regla de pueblos de siempre con una vara mejor, no
+  una regla nueva; si Franco prefiere que en un pueblo el día arranque siempre por el paseo, es un cambio de regla aparte.
+  `ctx.sinPuntas` apaga el repaso (solo lo usan las pruebas). Al final `rotular` vuelve a escribir «tramo k de n» según el orden elegido.
+- **Sin rodeos inventados (v58.67, regla 6).** `baseLeg` no usa la ruta guardada de un tramo si es un rodeo inventado (`src/lib/rodeo.js`,
+  `RODEO`). Tienen que cumplirse las cuatro cosas: 250 m o menos en línea recta, seis veces esa distancia o más, 600 m de más o más **y** que
+  un cuarto o más de la ruta pase por donde ya pasó (`RODEO.vuelve`, medido con `retrace` de `routing.js`; sin la forma de la ruta no se
+  descarta nada). El tramo queda como cualquier tramo sin ruta (línea recta × 1,3, «aprox.») y `map.js` lo dibuja derecho. Caso que lo
+  motivó: de este tipo de corte a los Jardines de Sabatini, 90 m que el servicio devolvía como 1.278 m, con el 38 % repetido. Las distancias
+  solas descartaban vueltas de verdad (revisión independiente, 31/12/2026): Venecia, Ca' Rezzonico → Palacio Grassi, 92 m en línea recta y
+  924 m a pie por el Gran Canal, repite 0 m y se respeta. Barrido con el servicio real (902 pares cercanos de 58 ciudades): 9 cumplen las
+  tres cuentas de distancia y ninguno repite camino; la segunda revisión pidió otros 291 tramos (de un corte de paseo a un lugar) y no se
+  descartó ninguno. Límites conocidos: (1) ir y volver por el mismo camino de verdad quedaría subestimado: un muro largo con una sola
+  puerta, o dos veredas paralelas a menos de 12 m con un solo cruce lejos (`retrace` cuenta como repetido lo que pasa a 12 m o menos de
+  donde ya pasó); no apareció ninguno real. (2) Un rodeo inventado que no repite camino no se detecta, igual que antes de esta versión:
+  en Lauterbrunnen, del corte del paseo a la Cascada de Staubbach hay 183 m en línea recta y el servicio devuelve 4.214 m sin repetir
+  nada (la ruta se engancha a otra calle, a 157 m del lugar). Para otra versión: mirar cuánto se movió la punta al engancharse (`snap`). Las rutas reales que usan las pruebas están en
+  `tests/support/rutas-reales.mjs`.
+- **El paseo suma lo que tiene al paso (v58.67, regla 5; `src/lib/alpaso.js`, lo usa `autoplan.js`).** (a) En la cuenta de tiempo del armado
+  (`tOf`), un lugar a 400 m o menos del `path` de un paseo del mismo día paga 3 minutos menos de traslado (`AL_PASO.min`; el motivo del 3, medido, está en el encabezado de `alpaso.js`); un lugar al paso de dos paseos
+  cuenta una vez y el total del día no depende del orden en que se sumó. Nunca más lejos de lo que el orden del día mete en un paseo
+  (`onwayKm`: en Venecia, 250 m) y nunca un lugar con entrada (tiene hora fija y el orden del día no lo mete en un paseo). (b) Con el armado ya elegido, lo rápido (visita de 20 min o
+  menos) y gratis a 150 m o menos de un paseo del día entra aunque el viaje ya tenga el cupo de su tipo: hasta 2 por paseo, por importancia,
+  de los 15 primeros de su tipo (el puesto es el del catálogo de la ciudad, no el de lo que quedó para elegir), si ese día abre, si la
+  jornada tiene lugar, si no es de una subida y si no queda a 100 m o menos de algo que el viaje ya visita: en esos días, en un día que se
+  completa o en otro día del viaje (la pantalla lo pasa en `yaVisita`). Los máximos **por día** se respetan (`dayCap`: estrictos, o con la holgura de siempre y su aviso «Por cercanía…»). El
+  armado devuelve esos ids en `alPaso` y la pantalla lo dice al terminar («Sumé «…» porque queda al paso de un paseo de ese día…»; no dice
+  «gratis»: `isFreePlace` incluye lo estimado). Lo sumado depende de su paseo: si el recorte del día compartido entre dos ciudades saca el
+  paseo, lo sumado se va con él, y el aviso solo nombra lo que sigue en un día con su paseo (`alPasoVigentes`). Nada de esto corre si en el armado no puede haber un paseo de la app (`CON_PASEO`).
 - **Pueblos (v58.60).** En las ciudades de `src/data/pueblos.js` el **paseo principal** (el que pasa a 150 m o menos por más lugares) entra
   siempre, aunque no se hayan pedido paseos: la pantalla se lo pasa al armado (`paseoFijo`), que lo fija en el primer día en el que entra, y
   `orderDay` arranca ese día por el paseo salvo que eso traiga un problema de horario o alargue el día más de 45 minutos. La regla, los datos y
@@ -403,9 +448,13 @@ pero es el único lugar donde sumar una ciudad obliga a editar algo que no es co
 | `tests/unit/paseos-gen.test.mjs` | Geometría, anclas, cada límite con su caso de aviso y de falla, texto, generador de punta a punta con un crudo de juguete, determinismo, partes puras de las descargas, línea de comandos y `explorar.mjs`. Sin red ni datos reales |
 | `tests/unit/paseos-datos.test.mjs` | **La que escala la calidad.** Por cada paseo publicado: campos, km (contra la esfera, ±1 %), minutos, resumen, todos los controles vueltos a correr con su registro, avisos y valores iguales a los guardados, texto y hechos iguales a su definición, fuentes iguales a las citadas, id único en el catálogo, armado en la app y presente en `docs/ciudades`. Además: unas 50 roturas a propósito sobre un paseo real («control del control»: cada una tiene que ser detectada), los 72 ids de siempre presentes, `deSiempre` solo donde corresponde, y el armado con y sin paseos en 5 ciudades |
 | `tests/unit/paseos.test.mjs` | Orden más corto de los lugares pegados a las puntas, en todas las ciudades; el límite de 7 anotado |
+| `tests/unit/puntas.test.mjs` | v58.67 · Sin ida y vuelta: el caso de Gran Vía con el Thyssen, lo del medio que se sigue visitando al pasar, «si dan parecido» y «hacia dónde sigue el día» con un paseo de regla, y en todas las ciudades: ningún día cuesta más ni termina más tarde, nadie se pierde y el paseo se recorre entero; pueblos: la regla de siempre con el orden libre nuevo como vara (casos fijos de Rothenburg y Alberobello, y barridos); el tope de búsquedas del repaso |
+| `tests/unit/rodeo.test.mjs` | v58.67 · Sin rodeos inventados: la regla sola con rutas reales del servicio (Sabatini sí, porque vuelve sobre sus pasos; el Gran Canal de Venecia, el Igueldo y un puerto no; Torre Eiffel, un canal y un tramo largo, no) y en el día simulado, con el servicio de rutas simulado |
+| `tests/unit/alpaso.test.mjs` | v58.67 · Al paso: las medidas, qué queda al paso, el descuento (sin depender del orden) y, en el armado, lo que se suma solo y lo que no (máximos por día, límites estrictos, jornada llena, cerrado, pegado a algo del viaje —también de otro día—, lo que no es de los 15 primeros, Venecia a más de 250 m, lugares con entrada, lo sumado que sigue vigente (`alPasoVigentes`), sin paseos) |
 | `tests/unit/ids.test.mjs`, `registro.test.mjs` | Ningún id publicado desaparece ni cambia; huellas por etapa |
 | `tests/unit/workflows.test.mjs` | `paseosf` y `paseost` en la lista cerrada del workflow |
 | `tests/unit/legal.test.mjs` | «Acerca de» acredita los paseos y dice la cobertura real |
+| `tests/browser/t85.py` | v58.67 en la app: Gran Vía con el Thyssen sin ida y vuelta; un rodeo inventado (servicio de rutas simulado: va lejos y vuelve por el mismo camino) se estima, va derecho en el mapa y no suma al «A pie», también al recargar; una vuelta de verdad (rodea sin repetir camino) se usa tal cual; el asistente con paseos (lo que se suma al paso, el aviso, los máximos) y sin paseos; dos ciudades con su traslado (lo sumado no queda sin su paseo y el aviso nombra solo eso); un día que no se rearma (la pantalla le manda al armado lo que el viaje ya visita, `yaVisita`) |
 | `tests/browser/t62.py` | Pestaña sin paseos; un paseo con traza se dibuja entero y por tramos y no pide rutas; Oslo real; el asistente; `?revisar` |
 
 ### 8.2 Qué hace falta para decir «misma calidad» en una ciudad nueva
@@ -714,6 +763,7 @@ Las nueve ya están hechas (Venecia, con 5 paseos, en la v58.25; Madrid 6, Barce
 - `LIMITES`, la fórmula de minutos, las reglas de texto y las fuentes permitidas: son los criterios de calidad. Un cambio, además,
   hace fallar `paseos-datos.test.mjs` en los paseos ya publicados (avisos y valores guardados), y eso es intencional.
 - El motor (`autoplan.js`, `optimizer.js`, `routing.js`) y `supabase/`.
+- Las medidas de la v58.67: `RODEO` (`rodeo.js`), `AL_PASO` (`alpaso.js`) y `PUNTA_MIN_KM`, `PARECIDO_MIN`, `MAX_PUNTAS` (`optimizer.js`).
 - Cualquier id publicado.
 - Publicar.
 

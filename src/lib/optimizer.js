@@ -31,6 +31,7 @@
 import { BY_ID, cityTransport } from '../data/index.js';
 import { distKm, hm, pathLenKm, projectOnPath, subPath, islandOf, hopKm } from './utils.js';
 import { getRoute, getVersion } from './routing.js';
+import { rutaCreible } from './rodeo.js';
 import { walkLimits, profileFor, moveMode, WALK_TOL, MAX_LEG_KM } from './prefs.js';
 import { hayAuto } from './auto.js';
 import { VISITA_KM, CATS_VISITA } from './caminata.js';
@@ -144,7 +145,7 @@ function baseLeg(a, b) {
   const straight = distKm(a, b);
   const sb = SUB ? tramoSubida(a, b) : null;
   if (straight < 0.04 && !(sb && !sb.arriba)) return { from: a, to: b, none: true, km: 0, min: 0, mode: 'walk' };
-  const r = getRoute([a, b]);
+  const r = rutaCreible(a, b, getRoute([a, b]));   // v58.67: una ruta con un rodeo inventado no se usa (lib/rodeo.js)
   const l = { from: a, to: b, straight, walkKm: r ? r.km : straight * 1.3, real: !!r, key: legKey(a, b), exc: a.access || b.access || null };
   if (sb) { if (sb.arriba) l.arriba = true; else { l.sub = sb; l.acc = sb.acc ? baseLeg(sb.acc[0], sb.acc[1]) : null; } }
   return l;
@@ -403,7 +404,7 @@ export function permute(n, cb) {
 // ---------------------------------------------------------------------
 const ONWAY_KM = 0.6;        // un lugar a menos de 600 m del trazado se visita durante la caminata (un desvío corto)
 const ONWAY_WATER_KM = 0.25; // en Venecia, menos: 600 m en línea recta suele ser del otro lado del Gran Canal
-const onwayKm = W => (getCity(W.city || 'paris').transit || {}).water ? ONWAY_WATER_KM : ONWAY_KM;
+export const onwayKm = W => (getCity(W.city || 'paris').transit || {}).water ? ONWAY_WATER_KM : ONWAY_KM;
 const MIN_SEG_KM = 0.15;     // no se crean tramos más cortos que esto
 const ONWAY_CATS = ['monumento', 'museo', 'parque', 'tienda', 'restaurante'];
 // Las visitas en el camino no estiran el paseo sin límite (v58.36): entre el primer tramo y el último pueden sumar como mucho
@@ -420,10 +421,12 @@ function revWalk(W) {
   return (BY_ID[id] = { ...W, id, virtual: true, parent: W.id, rev: true, first: true,
     name: W.name + ' (en sentido inverso)', path, lat: a[0], lng: a[1], end: { lat: b[0], lng: b[1] } });
 }
-// Un tramo de una caminata, entre los km a y b de su trazado
-function segItem(W, k, n, a, b, L) {
+// Un tramo de una caminata, entre los km a y b de su trazado.
+// nombra = false (v58.67): si el tramo ya existe no se le toca el nombre ni «first». Lo pasa la cuenta rápida de km (quickRoute), que parte
+// los paseos sin el repaso de sinIdaYVuelta: comparte los tramos con el día que se está mostrando y les dejaba «tramo 1 de 3» en un día de dos.
+function segItem(W, k, n, a, b, L, nombra = true) {
   const id = `${W.id}#${a.toFixed(2)}-${b.toFixed(2)}`, share = (b - a) / L;
-  if (BY_ID[id]) { const c = BY_ID[id]; c.first = k === 1; c.name = `${(BY_ID[c.parent] || c).name} (tramo ${k} de ${n}${W.rev ? ', en sentido inverso' : ''})`; return c; }
+  if (BY_ID[id]) { const c = BY_ID[id]; if (nombra) { c.first = k === 1; c.name = `${(BY_ID[c.parent] || c).name} (tramo ${k} de ${n}${W.rev ? ', en sentido inverso' : ''})`; } return c; }
   const path = subPath(W.path, a, b), p0 = path[0], p1 = path[path.length - 1];
   const root = BY_ID[W.parent || W.id] || W;
   return (BY_ID[id] = { ...W, id, virtual: true, parent: root.id, first: k === 1, rev: !!W.rev,
@@ -493,7 +496,7 @@ function withinDetour(W, near) {
   return kept;
 }
 // Cadena de una caminata con sus paradas: [tramo, parada, tramo, parada, tramo]
-function chainFor(W, stops) {
+function chainFor(W, stops, nombra = true) {
   if (!stops.length) return [W.id];
   const L = lenOf(W), raw = [];
   let cursor = 0;
@@ -518,7 +521,7 @@ function chainFor(W, stops) {
   if (!segs.length) return [...raw.map(r => r.id), W.id];
   if (segs.length === 1 && segs[0].seg[1] - segs[0].seg[0] >= 0.9 * L) return raw.map(r => (r.id ? r.id : W.id)); // paradas solo en los extremos
   let k = 0;
-  return raw.map(r => (r.id ? r.id : segItem(W, ++k, segs.length, r.seg[0], r.seg[1], L).id));
+  return raw.map(r => (r.id ? r.id : segItem(W, ++k, segs.length, r.seg[0], r.seg[1], L, nombra).id));
 }
 
 // Bloques de un día. Cada bloque es una lista de ids que se hace seguida:
@@ -526,7 +529,7 @@ function chainFor(W, stops) {
 //  - caminata recomendada: sus tramos con las paradas que quedan en el camino (con .alt = el otro sentido)
 //  - cualquier otro lugar: solo
 export function makeBlocks(ids, ctx = {}) {
-  const fixed = ctx.fixed || {}, after = ctx.after || {};
+  const fixed = ctx.fixed || {}, after = ctx.after || {}, puntas = ctx.puntas || null;   // puntas (v58.67): lo que se visita desde una punta del paseo, sin cortarlo (ver sinIdaYVuelta)
   const used = new Set(), blocks = [];
   for (const id of ids) {
     const it = BY_ID[id];
@@ -554,9 +557,12 @@ export function makeBlocks(ids, ctx = {}) {
       if (best) near.get(best.w).push({ id, t: best.pr.t, dist: best.pr.dist });
     }
     for (const w of walks) {
-      const W = BY_ID[w], L = lenOf(W), stops = withinDetour(W, near.get(w).sort((a, b) => a.t - b.t));
-      const fwd = chainFor(W, stops);
-      fwd.alt = chainFor(revWalk(W), stops.map(s => ({ id: s.id, t: L - s.t })).reverse());
+      const W = BY_ID[w], L = lenOf(W);
+      let stops = withinDetour(W, near.get(w).sort((a, b) => a.t - b.t));
+      // v58.67: las mismas paradas de siempre; las de `puntas` van al principio (0) o al final (1) del trazado en vez de cortar el paseo
+      if (puntas && stops.some(x => puntas.has(x.id))) stops = stops.map(x => (puntas.has(x.id) ? { ...x, t: puntas.get(x.id) ? L : 0 } : x)).sort((a, b) => a.t - b.t);
+      const fwd = chainFor(W, stops, !ctx.sinNombres);
+      fwd.alt = chainFor(revWalk(W), stops.map(s => ({ id: s.id, t: L - s.t })).reverse(), !ctx.sinNombres);
       blocks.push(fwd); used.add(w); stops.forEach(s => used.add(s.id));
     }
   }
@@ -567,6 +573,7 @@ export function makeBlocks(ids, ctx = {}) {
 const entryOf = b => BY_ID[b[0]];
 const exitOf = b => { const l = BY_ID[b[b.length - 1]]; return l.end ? { lat: l.end.lat, lng: l.end.lng } : l; };
 const MAX_SIMS = 12000;
+const EXACTA_MAX = 7;   // hasta 7 bloques se prueban todos los órdenes (v58.67: el número de siempre, con nombre)
 
 // Lugares "pegados": a menos de 250 m uno del otro (o el principio/final de una caminata y el lugar donde empieza o termina).
 // Se hacen uno a continuación del otro: si entre dos pegados se mete algo que queda lejos de ambos, el orden se castiga.
@@ -624,6 +631,8 @@ export const pegadosPenalty = (order, pg) => pegadosCount(order, pg) * PEGADO_PE
 // no la cantidad de problemas: cambiar «un museo cierra 10 minutos antes» por «llegás 30 minutos tarde a tu entrada» no vale (revisión
 // independiente del 28/12/2026). Si ningún orden que arranca por el paseo cumple, queda el orden libre.
 // El orden libre es SIEMPRE el de la búsqueda de siempre, sin cambiarle nada (segunda ronda de la revisión): es la vara con la que se compara.
+// (v58.67: cuando el repaso de sinIdaYVuelta encontró algo, la vara pasa a ser el orden libre que quedó después del repaso, que es el mejor
+// orden libre que hay; y la regla se aplica igual. Ver enPuebloConRepaso.)
 // El día que se cambia de ciudad (ctx.sigue: a esta jornada le sigue, el mismo día, la de otra ciudad, que empieza cuando termina esta) el
 // margen de PUEBLO_MAX_MIN es 0: el pueblo no termina más tarde que con el orden libre, para no correr lo de la segunda ciudad.
 // No vale en el Modo Viaje cuando se recalcula desde donde estás (ctx.startPos): ahí manda llegar bien a lo que falta. ctx.sinPueblo apaga la
@@ -658,8 +667,143 @@ function arrancaPorElPaseo(v, P) {
   return k >= 0;
 }
 
+// v58.67 · SIN IDA Y VUELTA POR LA MISMA CALLE (regla 7 del diseño de paseos; pedida por Franco el 30/12/2026).
+// Un lugar que queda cerca del medio de un paseo se visitaba SIEMPRE cortando el paseo en el punto más cercano: se salía, se iba hasta el lugar
+// y se volvía por el mismo camino al mismo punto para seguir. Caso medido (Madrid, Gran Vía con el Thyssen): se bajaba al museo (394 m), se
+// volvía (394 m) para terminar el paseo en Cibeles, y de ahí se caminaba al Prado pasando de nuevo por la zona del museo.
+// Ahora, antes de cortar un paseo se compara con visitar ese lugar DESDE UNA PUNTA: antes de empezar el paseo o después de terminarlo, junto
+// con lo que ya estaba pegado a esa punta (y en el orden más corto: tidyGroup). Cómo:
+//   1. Se busca el orden de siempre (ordenDe). Si ningún paseo quedó cortado por un desvío de verdad, ese es el resultado: nada cambia.
+//   2. Por cada lugar que corta un paseo y queda a PUNTA_MIN_KM o más de su trazado (un desvío de ida y vuelta; lo que está sobre el paseo no
+//      se toca), del más alejado al más cercano y hasta MAX_PUNTAS por día: se busca de nuevo el orden del día entero con ese lugar en una
+//      punta y en la otra (ctx.puntas), con la misma búsqueda y la misma cuenta de siempre. Así cuenta hacia dónde sigue el día.
+//   3. Queda la variante si el día no cuesta más que PARECIDO_MIN minutos de más («si dan parecido, gana el camino que no repite calle»), no
+//      empeora nada del horario (la misma vara que en los pueblos: empeoraElDia) y no termina más de PARECIDO_MIN minutos después. De las
+//      dos puntas, la que menos cuesta. El día que se cambia de ciudad (ctx.sigue) no puede terminar NI UN MINUTO después: lo que sigue (la
+//      otra ciudad) empieza cuando termina este.
+//   4. En un pueblo, la regla de los pueblos se aplica al final, con el orden libre que quedó como vara (enPuebloConRepaso).
+// Gana, entonces, lo que menos cuesta en la cuenta del armado (minutos de traslado, esperas y problemas de horario), no la distancia sola.
+// Las paradas del paseo son las mismas de siempre: solo cambia si una se visita cortándolo o desde una punta.
+// ctx.sinPuntas apaga el repaso (lo usan las pruebas para comparar con el orden de antes; la pantalla no lo pasa).
+const PUNTA_MIN_KM = 0.1, PARECIDO_MIN = 1, MAX_PUNTAS = 3;
+// Los lugares que cortan un paseo en este orden (quedan entre dos tramos del mismo paseo) y a qué distancia están de su trazado
+function cortesDe(order) {
+  const lim = new Map();   // paseo → [primer tramo, último tramo]
+  order.forEach((id, i) => { const it = BY_ID[id]; if (it && it.virtual && it.path && id.includes('#')) { const l = lim.get(it.parent); if (l) l[1] = i; else lim.set(it.parent, [i, i]); } });
+  const out = [];
+  for (const [w, [a, b]] of lim) {
+    const W = BY_ID[w]; if (!W || !W.path) continue;
+    for (let i = a + 1; i < b; i++) {
+      const it = BY_ID[order[i]]; if (!it || it.path) continue;
+      const pr = projectOnPath(W.path, it);
+      out.push({ id: order[i], w, dist: pr.dist, cerca: pr.t <= lenOf(W) / 2 ? 0 : 1 });   // cerca: su punta más cercana (0 = donde empieza el trazado, 1 = donde termina)
+    }
+  }
+  return out.filter(c => c.dist >= PUNTA_MIN_KM).sort((x, y) => y.dist - x.dist);
+}
+// Cuántas búsquedas de más puede hacer el repaso en este día. Cada variante es otra búsqueda del orden, tan larga como la de siempre: se
+// permiten las que entren en PUNTAS_SIMS simulaciones (lo que cuesta la búsqueda exacta más larga que ya había), y siempre una. Así, en un día
+// de 7 bloques (5.040 órdenes por cada sentido del paseo) se prueba una sola variante —el lugar más alejado desde su punta más cercana—; en
+// un día más chico entran todas (hasta MAX_PUNTAS lugares × 2 puntas). No depende del reloj.
+// Lo que cuesta, medido (31/12/2026): el tope es de simulaciones, NO «el doble de cada día». En los 63 días que armó el asistente en 18 viajes,
+// ordenarlos todos pasó de 76 a 86 ms (el paseo junta sus paradas en un solo bloque, así que esos días tienen pocos bloques). Los peores días
+// buscados a propósito por la revisión independiente —un paseo cortado y otros 5 o 6 bloques sueltos— pasaron de 82 a 403 ms (6 bloques, 7
+// búsquedas) y de 287 a 660 ms (7 bloques, 2 búsquedas): ningún día cuesta más que unas dos búsquedas de las más largas que ya había.
+const PUNTAS_SIMS = 12000;
+function busquedasDeMas(blocks) {
+  if (blocks.length > EXACTA_MAX) return 2 * MAX_PUNTAS;   // con más bloques la búsqueda es la del vecino más cercano, que es corta
+  let fact = 1; for (let i = 2; i <= blocks.length; i++) fact *= i;
+  const alts = blocks.filter(b => b.alt).length;
+  let m = 0; while (m < alts && fact * 2 ** (m + 1) <= MAX_SIMS) m++;
+  return Math.max(1, Math.min(2 * MAX_PUNTAS, Math.floor(PUNTAS_SIMS / (fact * 2 ** m))));
+}
+// El repaso: parte del orden libre de la búsqueda de siempre (info) y devuelve el orden libre que queda. `vistas` junta lo que encontró cada
+// búsqueda que se hizo (la de siempre y las variantes), para que en un pueblo compitan también los órdenes que arrancan por el paseo.
+function sinIdaYVuelta(ids, ctx, info, vistas) {
+  const cand = cortesDe(info.libre).slice(0, MAX_PUNTAS);
+  if (!cand.length) return info.libre;
+  let quedan = busquedasDeMas(info.blocks);
+  const ctxB = { ...ctx, sinEst: true }, cache = new Map();
+  const medir = inf => { const o = inf.libre, sim = simulate(o, ctxB, cache); return { o, sim, c: sim.cost + pegadosPenalty(o, pegadosOf(ids, inf.blocks)) }; };
+  const cero = medir(info), B0 = fueraDeHora(cero.sim);
+  let mejor = cero;
+  const puntas = new Map(ctx.puntas || []);
+  const margen = ctx.sigue ? 0 : PARECIDO_MIN;   // cuánto más tarde puede terminar el día (el día que se cambia de ciudad, nada)
+  const vale = v => v.c <= mejor.c + PARECIDO_MIN && v.c <= cero.c + PARECIDO_MIN
+    && !empeoraElDia(v.sim, cero.sim, B0, margen) && !empeoraElDia(v.sim, mejor.sim, fueraDeHora(mejor.sim), margen);
+  for (const c of cand) {
+    if (quedan <= 0) break;
+    if (!cortesDe(mejor.o).some(x => x.id === c.id)) continue;   // con lo ya aceptado dejó de cortar el paseo
+    let elegida = null, punta = 0;
+    for (const p of [c.cerca, 1 - c.cerca]) {
+      if (quedan-- <= 0) break;
+      const inf = {};
+      ordenDe(ids, { ...ctx, puntas: new Map([...puntas, [c.id, p]]) }, inf, true);
+      vistas.push(inf);
+      const v = medir(inf);
+      if (vale(v) && (!elegida || v.c < elegida.c - 1e-9)) { elegida = v; punta = p; }
+    }
+    if (elegida) { mejor = elegida; puntas.set(c.id, punta); }
+  }
+  return mejor.o;
+}
+// Los tramos de un paseo partido se llaman «tramo k de n» según el orden que quedó (el nombre y «first» se escriben al armar cada variante:
+// sin esto podían quedar los de una variante que se probó y no se eligió).
+function rotular(order) {
+  const por = new Map();
+  for (const id of order) { const it = BY_ID[id]; if (it && it.virtual && it.path && id.includes('#')) { const l = por.get(it.parent); if (l) l.push(it); else por.set(it.parent, [it]); } }
+  for (const its of por.values()) its.forEach((it, i) => { it.first = i === 0; it.name = `${(BY_ID[it.parent] || it).name} (tramo ${i + 1} de ${its.length}${it.rev ? ', en sentido inverso' : ''})`; });
+  return order;
+}
+// v58.60 · PUEBLOS: el orden libre o uno que arranca por el paseo (ver arriba cuándo queda cada uno): el de menor costo de los que arrancan por
+// el paseo y no empeoran nada; si no hay, el de menor costo de los que llevan su bloque primero y no empeoran nada; si tampoco, el libre.
+// primero: { 1: [...], 2: [...] }, cada uno { o: el orden, c: su costo }.
+function elegirEnPueblo(libre, primero, ctx, cache = new Map()) {
+  const ctxB = { ...ctx, sinEst: true }, b = simulate(libre, ctxB, cache), B = fueraDeHora(b), margen = ctx.sigue ? 0 : PUEBLO_MAX_MIN;
+  for (const nv of [2, 1]) {
+    for (const { o } of primero[nv].sort((x, y) => x.c - y.c)) if (!empeoraElDia(simulate(o, ctxB, cache), b, B, margen)) return o;
+  }
+  return libre;
+}
+// v58.67 · Un pueblo, después del repaso de sinIdaYVuelta. Se aplica la regla de los pueblos tal cual (elegirEnPueblo), con dos cosas nuevas:
+// la vara es el orden libre que quedó después del repaso (el mejor orden libre que hay), y compiten los órdenes que arrancan por el paseo de
+// todas las búsquedas que se hicieron. Consecuencia (medida el 31/12/2026, con las dos revisiones independientes): como el orden libre ahora
+// puede ser bastante más corto, hay días de pueblo en los que arrancar por el paseo pasa a terminar más de PUEBLO_MAX_MIN minutos después, o
+// a dejar más minutos fuera de horario, y el día deja de arrancar por él. En días armados por la app no pasó (156 días en 6 pueblos). En
+// días armados a mano al azar pasa casi solo en Alberobello (51 de 400: el Museo Casa Pezzolla hace esperar; por el paseo el día terminaba
+// 19:17 y ahora 17:31) y alguna vez en Rothenburg (dos museos que abren a la tarde: 16:40 contra 15:20). Es la regla, no una excepción:
+// «no es a cualquier costo».
+// Lo que el repaso NO hace es cambiar el orden de siempre (`base`) por uno que cueste más de PARECIDO_MIN minutos de más, empeore algo del
+// horario o termine más tarde (más de PARECIDO_MIN; nada si ese día se cambia de ciudad) mientras `base` siga valiendo: si `base` arrancaba
+// por el paseo y sigue cumpliendo la regla contra el orden libre que quedó, queda `base`. Si `base` era el orden libre, vale el libre
+// repasado. Y si `base` ya no cumple la regla, queda lo elegido con la vara nueva (`final`), que termina antes o cumple mejor los horarios
+// aunque en la cuenta del armado pueda costar más (visto en 18 de 60.620 días de pueblo al azar).
+function enPuebloConRepaso(ids, ctx, info, base, libre, vistas) {
+  const ctxB = { ...ctx, sinEst: true }, cache = new Map();
+  const final = elegirEnPueblo(libre, { 1: vistas.flatMap(v => v.primero[1]), 2: vistas.flatMap(v => v.primero[2]) }, ctx, cache);
+  if (final === base) return final;
+  const pg = pegadosOf(ids, info.blocks), costo = (o, sim) => sim.cost + pegadosPenalty(o, pg);
+  const sF = simulate(final, ctxB, cache), sB = simulate(base, ctxB, cache);
+  if (costo(final, sF) <= costo(base, sB) + PARECIDO_MIN && !empeoraElDia(sF, sB, fueraDeHora(sB), ctx.sigue ? 0 : PARECIDO_MIN)) return final;
+  if (![2, 1].some(nv => info.primero[nv].some(x => x.o === base))) return libre;   // el orden de siempre era el libre: vale el libre repasado
+  const sL = simulate(libre, ctxB, cache);
+  return empeoraElDia(sB, sL, fueraDeHora(sL), ctx.sigue ? 0 : PUEBLO_MAX_MIN) ? final : base;
+}
 export function orderDay(ids, ctx) {
+  const info = {}, base = ordenDe(ids, ctx, info);
+  if (ctx.sinPuntas) return rotular(base);
+  const vistas = [info], libre = sinIdaYVuelta(ids, ctx, info, vistas);
+  if (vistas.length === 1) return rotular(base);   // ningún paseo cortado por un desvío: el orden de siempre
+  if (info.iP < 0) return rotular(libre);
+  return rotular(enPuebloConRepaso(ids, ctx, info, base, libre, vistas));
+}
+// La búsqueda del orden de un día (la de siempre). info (opcional) recibe lo que encontró: los bloques, el orden libre (el de menor costo, sin
+// la regla de los pueblos) y, en un pueblo, el bloque de su paseo (iP) y los órdenes que arrancan por él (primero).
+// soloLibre: devuelve el orden libre sin elegir entre los que arrancan por el paseo (lo usa el repaso de sinIdaYVuelta, que elige al final).
+function ordenDe(ids, ctx, info = {}, soloLibre = false) {
   const blocks = makeBlocks(ids, ctx);
+  info.blocks = blocks; info.iP = -1; info.libre = []; info.primero = { 1: [], 2: [] };
+  if (ctx.cuenta) ctx.cuenta.n++;   // (pruebas) cuántas búsquedas hizo orderDay
   if (!blocks.length) return [];
   const cache = new Map();
   const pg = pegadosOf(ids, blocks);
@@ -668,20 +812,14 @@ export function orderDay(ids, ctx) {
   // v58.60 · PUEBLOS: iP = el bloque del paseo principal del pueblo (-1 si esta ciudad no es un pueblo o el día no lo tiene: entonces no cambia nada).
   // Los órdenes que arrancan por ese bloque se guardan por nivel (2 = arranca por el paseo; 1 = el bloque va primero), para elegir al final.
   const P = ctx.sinPueblo || ctx.startPos ? null : paseoDePueblo(ctx.city), iP = P && BY_ID[P] ? blocks.findIndex(b => b.some(id => rootOf_(id) === P)) : -1;
+  info.iP = iP;
   const withAlt = blocks.map((b, i) => (b.alt ? i : -1)).filter(i => i >= 0);
-  if (blocks.length === 1 && !withAlt.length) return blocks[0].slice();
+  if (blocks.length === 1 && !withAlt.length) return (info.libre = blocks[0].slice());
   const nivelDe = iP < 0 ? null : new Map([blocks[iP], blocks[iP].alt].filter(Boolean).map(v => [v, arrancaPorElPaseo(v, P) ? 2 : 1]));
-  const primero = { 1: [], 2: [] };   // { o: el orden, c: su costo }
-  // El orden libre o uno que arranca por el paseo (ver arriba cuándo queda cada uno): el de menor costo de los que arrancan por el paseo y no
-  // empeoran nada; si no hay, el de menor costo de los que llevan su bloque primero y no empeoran nada; si tampoco, el libre.
-  const elegir = libre => {
-    const b = simulate(libre, ctxB, cache), B = fueraDeHora(b), margen = ctx.sigue ? 0 : PUEBLO_MAX_MIN;
-    for (const nv of [2, 1]) {
-      for (const { o } of primero[nv].sort((x, y) => x.c - y.c)) if (!empeoraElDia(simulate(o, ctxB, cache), b, B, margen)) return o;
-    }
-    return libre;
-  };
-  if (blocks.length <= 7) {
+  const primero = info.primero;   // { o: el orden, c: su costo }
+  // El orden libre o uno que arranca por el paseo (elegirEnPueblo, más arriba)
+  const elegir = libre => (soloLibre ? libre : elegirEnPueblo(libre, primero, ctx, cache));
+  if (blocks.length <= EXACTA_MAX) {
     let fact = 1; for (let i = 2; i <= blocks.length; i++) fact *= i;
     let m = 0; while (m < withAlt.length && fact * 2 ** (m + 1) <= MAX_SIMS) m++;
     let best = null, bc = Infinity;
@@ -693,6 +831,7 @@ export function orderDay(ids, ctx) {
         if (nv && perm[0] === iP) primero[nv].push({ o, c });
       });
     }
+    info.libre = best;
     if (iP < 0) return best;
     // El otro sentido del paseo del pueblo, si la búsqueda de arriba no llegó a probarlo (con 7 bloques solo se prueban los dos sentidos del
     // primer paseo de la lista: MAX_SIMS). Solo los órdenes que arrancan por él, y no compiten por ser el orden libre.
@@ -735,7 +874,7 @@ export function orderDay(ids, ctx) {
     }
     return { o: best.flat(), c: bc };
   };
-  const libre = buscar(null).o;
+  const libre = info.libre = buscar(null).o;
   if (iP < 0) return libre;
   for (const [v, nv] of nivelDe) primero[nv].push(buscar(v));
   return elegir(libre);
@@ -745,7 +884,7 @@ export function orderDay(ids, ctx) {
 // para repartir los lugares entre días sin que dos días pasen por la misma zona.
 // Recorrido aproximado de un día (línea recta): { km, order } con el orden de visita (cada bloque es una lista de ids).
 export function quickRoute(ids, hotel) {
-  const blocks = makeBlocks(ids, { fixed: {} });
+  const blocks = makeBlocks(ids, { fixed: {}, sinNombres: true });   // solo se cuentan km: no les cambia el nombre a los tramos que ya existen (ver segItem)
   if (blocks.length < 2 && !hotel) return { km: 0, order: blocks.map(b => b.slice ? b.slice() : b) };
   const exitPt = b => { const l = BY_ID[b[b.length - 1]]; return l.end ? { lat: l.end.lat, lng: l.end.lng, island: l.island } : l; };
   const inner = b => { let d = 0; for (let i = 1; i < b.length; i++) d += hopKm(exitPt([b[i - 1]]), BY_ID[b[i]]); return d; };
@@ -786,9 +925,9 @@ const placeSig = id => {
 export function planDay(ids, ctx) {
   const cerradas = ctx.fecha ? cerradasEl(ctx.city, ctx.fecha) : '';
   const key = ids.join(',') + '|' + ids.map(placeSig).join(';') + '|' + JSON.stringify(ctx.fixed) + '|' + JSON.stringify(ctx.outside) + '|' + JSON.stringify(ctx.after || {}) + '|T' + Object.keys(ctx.tour || {}).sort().join(',') + '|' + (ctx.hotel ? ctx.hotel.lat + ',' + ctx.hotel.lng : '') + (ctx.startPos ? '@' + ctx.startPos.lat.toFixed(4) + ',' + ctx.startPos.lng.toFixed(4) + (ctx.startPos.de ? '^' + ctx.startPos.de : '') : '') +
-    '|' + ctx.profile.fitness + ctx.profile.priority + moveMode(ctx.profile) + '|' + ctx.wd + ctx.month + '|' + (ctx.startMin || 0) + '|F' + (ctx.dayFrom == null ? '' : ctx.dayFrom) + '|' + (ctx.endMax == null ? '' : ctx.endMax) + '|L' + (ctx.limitMax == null ? '' : ctx.limitMax) + '|' + JSON.stringify(ctx.cut || null) + '|' + (ctx.city || '') + (ctx.sinPueblo ? '|sinP' : '') + (ctx.sigue ? '|sig' : '') + '|' + getVersion()
+    '|' + ctx.profile.fitness + ctx.profile.priority + moveMode(ctx.profile) + '|' + ctx.wd + ctx.month + '|' + (ctx.startMin || 0) + '|F' + (ctx.dayFrom == null ? '' : ctx.dayFrom) + '|' + (ctx.endMax == null ? '' : ctx.endMax) + '|L' + (ctx.limitMax == null ? '' : ctx.limitMax) + '|' + JSON.stringify(ctx.cut || null) + '|' + (ctx.city || '') + (ctx.sinPueblo ? '|sinP' : '') + (ctx.sinPuntas ? '|sinPu' : '') + (ctx.sigue ? '|sig' : '') + '|' + getVersion()
     + (cerradas ? '|sc' + cerradas : '');   // v58.61: las subidas que no funcionan ese día cambian el mejor orden (en las demás ciudades no agrega nada)
-  if (memo.has(key)) return memo.get(key);
+  if (memo.has(key)) return rotular(memo.get(key));
   // Lo que el usuario elige a mano para un tramo («Ir a pie» / «Usar transporte público») cambia ese tramo, no el orden del día:
   // si entrara en el cálculo, el plan se reordenaba para esquivar justo el tramo que acababa de elegir (v58.1).
   // Con las pausas entre lugares pasa lo mismo (v58.52): la pausa corre las horas de lo que sigue, no reordena el día. Si entrara en el
