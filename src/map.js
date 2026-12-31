@@ -516,9 +516,12 @@ export function renderMap(args) {
 }
 
 // Para las pruebas: qué líneas tiene AHORA el mapa (leídas de la fuente, no de lo que se quiso dibujar); null si el mapa no está
-export function drawnLines() {
+// geo (v58.67): en vez del id, { id, kind, coords } de cada línea (para ver por dónde va un tramo)
+export function drawnLines(geo = false) {
   const src = map && map.style && map.getSource('lines');
-  return src ? (src.serialize().data.features || []).map(f => f.properties.id) : null;
+  if (!src) return null;
+  const fs = src.serialize().data.features || [];
+  return geo ? fs.map(f => ({ id: f.properties.id, kind: f.properties.kind, coords: f.geometry.coordinates })) : fs.map(f => f.properties.id);
 }
 
 function daysByItem() {

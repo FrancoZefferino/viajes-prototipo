@@ -3536,7 +3536,7 @@ async function buildWizard(chosen) {
   const totalDays = Math.max(1, chosen.size), budgetMs = thinkMs(totalDays);
   let doneMs = 0;
   const planAll = async slack => {
-    const assign = [], notes = [], freeK = [], spare = {}, fuera = [], args = [], puso = [], reparto = []; let score = 0, dist = 0;
+    const assign = [], notes = [], freeK = [], spare = {}, fuera = [], args = [], puso = [], alPaso = [], reparto = []; let score = 0, dist = 0;
     // v58.66 · Volver a la misma ciudad (Madrid → Barcelona → Madrid): se arma por «tandas» (lib/estadias.js), no por tramo. Los tramos de la
     // misma ciudad con el mismo alojamiento van juntos, en una sola llamada con todos sus días: el armado ve la ida y la vuelta a la vez, cada
     // lugar entra una sola vez y queda en el día que mejor le va. Antes cada tramo se armaba sin saber qué había puesto el otro y la vuelta
@@ -3607,6 +3607,7 @@ async function buildWizard(chosen) {
       }
       doneMs += legMs;
       puso.push(res.assign.map(a => a.id));   // v58.66: lo que devolvió esta llamada, antes del repaso final (para revisar en pruebas, como `args`)
+      alPaso.push([...(res.alPaso || [])]);   // v58.67: lo que esta llamada sumó por estar al paso de un paseo (se dice al terminar; lib/alpaso.js)
       res.assign.forEach(a => { if (ks[a.day] != null) assign.push({ ...a, day: ks[a.day] }); });
       (res.free || []).forEach(i => { if (ks[i] != null) freeK.push(ks[i]); });
       // v58.59 · Caminatas 6A: en esta ciudad sobraban días y las visitas se repartieron en más días de los necesarios. `ks`: los días que
@@ -3643,13 +3644,13 @@ async function buildWizard(chosen) {
         for (const a of drop) assign.splice(assign.indexOf(a), 1);
       }
     }
-    return { assign, notes, score, km: dist, free: freeK.sort((a, b) => a - b), spare, fuera, args, puso, reparto };
+    return { assign, notes, score, km: dist, free: freeK.sort((a, b) => a - b), spare, fuera, args, puso, alPaso, reparto };
   };
   const plan = await planAll(!strictOn);
   thinkProgress(1);
   await new Promise(r => setTimeout(r, Math.max(150, 1400 - (Date.now() - (THINK ? THINK.t0 : 0)))));   // que no parpadee si salió muy rápido
   hideThinking();
-  const ctx = { chosen, fillDays, afterOf, kept, J, pace, must: new Set([...must, ...delPueblo, ...deSubida]), spare: plan.spare || {}, capOf, slack: !strictOn, over: [], free: plan.free || [], reparto: plan.reparto || [], limits: Object.fromEntries([...chosen].map(k => [k, untilUser(k)])), starts: Object.fromEntries([...chosen].map(k => [k, startUser(k)])) };
+  const ctx = { chosen, fillDays, afterOf, kept, J, pace, must: new Set([...must, ...delPueblo, ...deSubida]), spare: plan.spare || {}, capOf, slack: !strictOn, over: [], free: plan.free || [], reparto: plan.reparto || [], alPaso: (plan.alPaso || []).flat(), limits: Object.fromEntries([...chosen].map(k => [k, untilUser(k)])), starts: Object.fromEntries([...chosen].map(k => [k, startUser(k)])) };
   // ¿algún día pasó su máximo? (solo puede pasar con los límites estrictos apagados): se avisa al terminar, sin preguntar
   if (!strictOn) {
     for (const k of [...chosen].sort((a, b) => a - b)) {
@@ -3660,11 +3661,11 @@ async function buildWizard(chosen) {
       for (const [c, n] of Object.entries(cnt)) if (capOf[k] && capOf[k][c] != null && n > capOf[k][c]) ctx.over.push({ k, c, n, max: capOf[k][c] });
     }
   }
-  WZ_LAST = { km: plan.km, score: plan.score, over: ctx.over, strict: strictOn, free: ctx.free, reparto: ctx.reparto, fuera: plan.fuera, args: plan.args, puso: plan.puso,
+  WZ_LAST = { km: plan.km, score: plan.score, over: ctx.over, strict: strictOn, free: ctx.free, reparto: ctx.reparto, fuera: plan.fuera, args: plan.args, puso: plan.puso, alPaso: plan.alPaso,
     after: Object.fromEntries([...chosen].map(k => [k, afterOf(k)])), limits: ctx.limits, starts: ctx.starts };   // fuera: paseos no pedidos que no entraron a la búsqueda (v58.21) · args, after, limits y starts: lo que recibió el armado y los horarios que quedan (v58.49)
   applyWizard(plan, ctx);
 }
-function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pace, must = new Set(), spare = {}, capOf = {}, slack = true, over = [], free = [], reparto = [], limits = {}, starts = {} }) {
+function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pace, must = new Set(), spare = {}, capOf = {}, slack = true, over = [], free = [], reparto = [], alPaso = [], limits = {}, starts = {} }) {
   notes = [...notes];
   // «Hasta las…» y «Desde las…» (antes de las 09:30) quedan guardados con el viaje (por tramo y día): siguen valiendo al recargar, recalcular, editar el día o pedir sugerencias
   if (!S.starts) S.starts = {};
@@ -3689,6 +3690,11 @@ function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pa
   // parecido o, si es opcional, se saca; una reserva, un imprescindible o algo que ya tenías no se toca: si no entra, se avisa y el día lo muestra
   const rp = repairWithPauses(pausas, fresh, () => repairDays({ days: chosen, made: fresh, must, spare, capOf, slack, pace, afterOf: k => afterOf(k) || null }), chosen);
   notes.push(...rp.fit.notes);
+  // v58.67: lo que se sumó solo por estar al paso de un paseo de su día (lib/alpaso.js) se dice: puede pasar el cupo del viaje de su tipo.
+  // Solo lo que sigue en el itinerario después del repaso. No se dice «gratis»: el dato puede ser estimado (la ficha del lugar lo aclara).
+  const sumados = [...new Set(alPaso)].filter(id => BY_ID[id] && fresh.some(e => e.id === id && S.assign.includes(e)));
+  if (sumados.length) notes.push(sumados.length === 1 ? `Sumé «${placeName(sumados[0])}» porque queda al paso de un paseo de ese día: es una visita corta y no figura con entrada.`
+    : `Sumé ${sumados.length} visitas cortas que quedan al paso de un paseo de su día y no figuran con entrada: ${quoted(sumados)}.`);
   // lugares que tenían pausa y ya no la tienen: no volvieron a los días armados, o el repaso los cambió o los sacó. Si el lugar sigue en otro día
   // que no se armó (el asistente no lo repite), no se dice que «ya no está en el itinerario»: sigue estando, sin la pausa.
   const sinPausa = rp.sinPausa.filter(id => BY_ID[id]), sigue = id => S.assign.some(a => a.id === id && a.day < S.trip.days);
@@ -5101,7 +5107,7 @@ window.App = {
   },
   // (pruebas) lo que sigue al terminar el armado, con estos datos: avisos (textos de la ventana «Itinerario listo») y los días «armados»
   _final(days, { head = '', avisos = [], must = [], spare = [] } = {}) { afterWizard({ head, avisos, chosen: new Set(days), pace: prof().pace, walkOpts: excOpts(days, must, spare) }); },
-  _drawnLines() { return drawnLines(); },
+  _drawnLines(geo) { return drawnLines(geo); },   // geo (v58.67): con el tipo y los puntos de cada línea
   _walkLine(id) { return walkLine(id); },   // v58.21: la línea que dibuja el mapa para un paseo o un tramo (pruebas y hoja de paseos)
   // preferencias, ajustes y ciudad
   fitInput,
