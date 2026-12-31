@@ -42,6 +42,27 @@
 //         caminar desde la parada más que el máximo a pie por tramo del viajero. Lo imprescindible y lo que tiene entrada entran igual.
 //     Que la subida principal sea obligatoria lo pide la pantalla, pasando su lugar principal como imprescindible (must).
 //     En una ciudad sin subidas no cambia nada.
+// 11. ZONAS Y PASEOS TÍPICOS (v58.68, aprobado por Franco el 30/12/2026; las medidas y las cuentas están en lib/zonas.js). Para todas las ciudades:
+//       · LO MÁS IMPORTANTE (los 3 primeros monumentos y los 3 primeros museos del catálogo de la ciudad) se elige antes que el resto (COLA)
+//         y se reparte primero, empezando por lo que tiene menos días posibles (un museo que cierra un día del viaje) y por lo que más
+//         tiempo lleva; la mejora no lo saca ni lo cambia por otro porque quede lejos. Si igual quedó afuera con los días llenos, entra
+//         en el día donde menos hay que sacar (y, a igualdad, donde mejor queda) y salen de ahí las visitas de menos valor que hagan falta
+//         (entraLoImportante). Los gustos de la persona mandan igual: no pasa los máximos por día, las exclusiones ni la jornada; lo que
+//         ni así entra queda afuera;
+//       · ZONA: el objetivo suma, por cada día, lo que cuestan sus saltos de más de 800 m (más cuanto más largos), SIN CONTAR EL MÁS LARGO
+//         DEL DÍA (el traslado de «mañana en una zona, tarde en otra» se tolera): lo que se castiga es ir y volver. Así lo que no es
+//         importante se acomoda cerca de lo que sí, o le deja el lugar a algo parecido que queda cerca. La regla ordena; no decide si un
+//         paseo o una tienda se suman (eso se sigue decidiendo por los kilómetros: tiendasPass);
+//       · MUSEOS: un día no lleva más de dos museos grandes (2 h o más), salvo por lo imprescindible o lo que tiene entrada. La mezcla de
+//         tipos entre los días (VAR_W) queda como en la v58.67;
+//       · PASEOS TÍPICOS (opción `tipicos`, la lista de la ciudad): si se pidieron paseos entran con los principales, hasta uno por día y en
+//         el orden de la lista, dentro de la jornada normal (no la alargan como un imprescindible), y la mejora no los saca. Los demás
+//         paseos se suman como siempre (punto 4). Sin `tipicos` o sin pedir paseos, esta parte no hace nada;
+//       · LA MEJORA NO PIERDE LUGARES POR EL CAMINO: no deja un lugar en un día del que el paso de «sacar» lo sacaría por lejano (sacable).
+//         No es una regla de zonas: es una falla que el armado ya tenía y que estas reglas dejaban a la vista (ver improve);
+//       · LO QUE ESTO NO HACE: el armado sigue sin mirar la hora de cierre de un día común (decide por tiempo). Con lo importante adentro
+//         siempre, alguna vez una visita termina unos minutos después de su cierre: eso lo corrige el repaso de horarios de la pantalla
+//         (lib/dayfit.js), que no sabe qué es «importante» y puede cambiarla por otra parecida (tests/unit/catalogo.test.mjs lo mide).
 // =====================================================================
 import { ITEMS, BY_ID } from '../data/index.js';
 import { distKm, pathLenKm, projectOnPath, islandOf, hm } from './utils.js';
@@ -55,6 +76,7 @@ import { ordenConVacios, esValle, cargaDe, topeDeDias, pisoDeDia } from './repar
 import { haySubidas, grupoDe, extraDe, cierreDe, esFueraDelArmado, kmDesdeParada, infoSubida, motivoDeCierre } from './subidas.js';
 import { walkLimits } from './prefs.js';
 import { AL_PASO, esPaseo, quedaAlPaso, ahorroAlPaso, seSumaSolo } from './alpaso.js';
+import { ZONAS, costoDeSaltos, saltosDe, puestosDe, esImportante, esMuseoGrande } from './zonas.js';
 
 const BUDGET = { tranquilo: 330, normal: 450, intenso: 570 }; // minutos de visitas + traslados por día
 export const dayBudgetOf = pace => BUDGET[pace] || BUDGET.normal;    // lo usa también la reparación de lo que no entra en su horario (lib/dayfit.js)
@@ -129,6 +151,9 @@ const mean = pts => ({ lat: pts.reduce((s, p) => s + p.lat, 0) / pts.length, lng
 //   entradas, lugares tuyos o porque arranca tarde) y que tenga rato para hacerlo. Ese día no se mueve al ordenar por cansancio ni queda libre.
 //   No entra si la persona lo excluyó o ya lo tiene en otro día (exclude); si no hay ningún día con lugar, no se fuerza y se avisa (notes).
 //   Sin paseoFijo, o si no es un paseo de esta ciudad, no cambia nada.
+// tipicos (opcional, v58.68): los paseos típicos de la ciudad (sus ids, en orden de prioridad; los pasa la pantalla con lib/zonas.js). Si se
+//   pidieron paseos (perDay.paseo > 0) entran con los lugares principales: hasta uno por día y en el orden de la lista. No entra el que la
+//   persona excluyó o ya tiene en otro día (exclude), ni el que no cabe en ningún día sin alargarlo. Sin tipicos no cambia nada.
 // Devuelve además free: los días que quedaron libres porque con menos alcanza para todo lo que te gusta.
 // Y reparto (v58.59): { necesarios, usados }, cuántos días hacían falta con jornadas llenas y en cuántos se repartió; null si no sobraban días.
 export function autoPlan(opts) {
@@ -139,7 +164,7 @@ export function autoPlan(opts) {
 }
 // La misma búsqueda, pero "por pasos": cada tanto devuelve { t, tried } (t: de 0 a 1, cuánto del tiempo se usó) para que la
 // pantalla pueda mostrar el avance y respirar mientras se piensa. El resultado final es lo que devuelve al terminar.
-export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'normal', tickets = [], hotel = null, must = [], favs = [], dayBudget = null, freeBias = false, freeOnly = false, exterior = false, varW = VAR_W, center: CENTER = { lat: 48.8606, lng: 2.3376 }, dates = null, exclude = [], slots = null, slack = false, noFree = [], shouldStop = null, maxMs = MAX_MS, profile = null, nums = null, paseoFijo = null, yaVisita = [] }) {
+export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'normal', tickets = [], hotel = null, must = [], favs = [], dayBudget = null, freeBias = false, freeOnly = false, exterior = false, varW = VAR_W, center: CENTER = { lat: 48.8606, lng: 2.3376 }, dates = null, exclude = [], slots = null, slack = false, noFree = [], shouldStop = null, maxMs = MAX_MS, profile = null, nums = null, paseoFijo = null, yaVisita = [], tipicos = [] }) {
   const out = [], notes = [];
   const EX = new Set(exclude);
   const DAY0 = 570;   // 9:30, cuando arranca un día normal
@@ -426,6 +451,24 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   }
   const rank = {};
   for (const c of Object.keys(byCat)) byCat[c].forEach((it, i) => { rank[it.id] = i; });
+  // v58.68 · ZONAS Y PASEOS TÍPICOS (punto 11 de arriba; lib/zonas.js)
+  // IMP: lo más importante de la ciudad que este armado puede elegir. TIPL: los paseos típicos que este armado puede poner (solo si se
+  // pidieron paseos; no los que la persona excluyó, ni los que ya están fijos por una entrada o por ser el paseo del pueblo).
+  const PUESTO = puestosDe(ITEMS);
+  const IMP = new Set(POOL.filter(it => esImportante(it, PUESTO) && rank[it.id] != null).map(it => it.id));
+  const TIPL = cap('paseo') > 0 ? [...new Set(tipicos || [])].map(id => BY_ID[id]).filter(it => esPaseo(it) && rank[it.id] != null) : [];
+  const TIP = new Set(TIPL.map(it => it.id));
+  const protegido = it => IMP.has(it.id) || TIP.has(it.id);
+  const prioridad = it => (TIP.has(it.id) ? 0 : IMP.has(it.id) ? 1 : 2);
+  const GRANDE = new Map(), esGrande = it => { let v = GRANDE.get(it.id); if (v == null) { v = esMuseoGrande(it, isExt(it) ? Math.min(it.visit, OUTSIDE_MIN) : it.visit); GRANDE.set(it.id, v); } return v; };
+  // ¿cabe en un día que ya tiene `ids`, por estas dos reglas? Hasta un paseo típico por día y hasta dos museos grandes por día.
+  const cabePorZona = (it, ids) => {
+    if (!ids) return true;
+    if (TIP.has(it.id)) { for (const id of ids) if (id !== it.id && TIP.has(id)) return false; return true; }
+    if (it.cat !== 'museo' || !esGrande(it)) return true;
+    let n = 0; for (const id of ids) if (id !== it.id && BY_ID[id] && BY_ID[id].cat === 'museo' && esGrande(BY_ID[id])) n++;
+    return n < ZONAS.grandesDia;
+  };
 
   // lugares que "comparten camino": si van en días distintos, el viajero pasa dos veces por la misma zona
   //  - un lugar a menos de 600 m del trazado de una caminata
@@ -474,10 +517,13 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
     }
     return v;
   };
-  // objetivo a minimizar: suma de recorridos + desparejo entre días + lugares que dos días comparten de camino + recorridos que se pisan + variedad
-  const objective = () => {
+  // v58.68 · ZONA: lo que cuestan los saltos largos de un día (sin el más largo), sobre su orden aproximado (el mismo con el que se cuentan sus km)
+  const zonaDe = info => (info.zona != null ? info.zona : (info.zona = info.n < 2 ? 0 : costoDeSaltos(saltosDe(info.order.flat().map(id => BY_ID[id]).filter(Boolean)))));
+  // objetivo a minimizar: suma de recorridos + saltos largos (zona) + desparejo entre días + lugares que dos días comparten de camino + recorridos que se pisan + variedad
+  // (conZona = false: el objetivo de siempre, sin la zona. Lo usa tiendasPass para decidir SI algo se suma: la zona ordena, no decide cuánto entra)
+  const objective = (conZona = true) => {
     let km = 0, tt = 0;
-    for (const d of R) { km += dayInfo(d).km; tt += st[d].time; }
+    for (const d of R) { const i = dayInfo(d); km += i.km + (conZona ? ZONAS.peso * zonaDe(i) : 0); tt += st[d].time; }
     const m = tt / R.length;
     let bal = 0;
     for (const d of R) bal += ((st[d].time - m) / 60) ** 2;
@@ -486,7 +532,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // (ids, v58.61: lo que ese día ya tiene; un lugar de una subida que ya está en el día no vuelve a sumar el viaje)
   const fits = (cnt, time, it, cost = 0, ids = null) => mustSet.has(it.id)
     ? time + tOf(it, ids) <= budget * MUST_SLACK
-    : (cnt[it.cat] || 0) < dayCap(it.cat) && time + tOf(it, ids) <= budget && (priceOf(it) === 0 || cost + priceOf(it) <= DCAP + 1e-9);   // lo gratis siempre entra, aunque el día ya haya pasado el tope
+    : (cnt[it.cat] || 0) < dayCap(it.cat) && time + tOf(it, ids) <= budget && (priceOf(it) === 0 || cost + priceOf(it) <= DCAP + 1e-9) && cabePorZona(it, ids);   // lo gratis siempre entra, aunque el día ya haya pasado el tope
   // v58.61 · SUBIDAS: los lugares de una misma subida van el mismo día. otroDia(it, d, a): ¿otro lugar de su subida ya está en un día que no es d?
   // (a: lo que lleva repartido el reparto inicial, que todavía no está en dayOf)
   const otroDia = (it, d, a = null) => {
@@ -525,21 +571,26 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   const coreLists = CORE.map(principales);
   const coreQueue = [];
   for (let i = 0; ; i++) { let any = false; for (const l of coreLists) if (i < l.length) { coreQueue.push(l[i]); any = true; } if (!any) break; }
+  const COLA = [...coreQueue.filter(it => IMP.has(it.id)), ...coreQueue.filter(it => !IMP.has(it.id))];
   const mustCore = [...mustSet].map(id => BY_ID[id]).filter(it => CORE.includes(it.cat));
 
   // los lugares principales: los más importantes que entran en el tiempo disponible de los días que se arman
   const pickCore = () => {
     const free = R.reduce((s, d) => s + budget - st[d].time, 0) * 0.95;
-    const flexWant = FLEXC.reduce((s, c) => s + tDe(byCat[c].slice(0, quota(c))), 0);
+    // v58.68: los paseos típicos se eligen acá, con los principales (hasta uno por día); el rato que se guarda para los demás paseos no los cuenta
+    const tipHoy = TIPL.slice(0, R.length);
+    const flexWant = FLEXC.reduce((s, c) => s + tDe(c === 'paseo' && tipHoy.length ? byCat[c].filter(it => !TIP.has(it.id)).slice(0, Math.max(0, quota(c) - tipHoy.length)) : byCat[c].slice(0, quota(c))), 0);
     let coreFree = free - Math.min(flexWant, free * 0.45);
     // ya (v58.61): lo elegido hasta acá; el viaje de una subida cuenta una vez en todo el viaje (sus lugares van el mismo día). Arranca con
     // lo que los días ya tienen fijo (una entrada, un día que se completa): ese viaje ya está en st[d].time (segunda revisión del 29/12/2026:
     // arrancaba vacío y el primer lugar de la misma subida lo pagaba de nuevo, así que entraba un lugar de menos)
     const picked = [...mustCore], ya = CON_SUB ? R.flatMap(d => st[d].ids) : [];
     for (const it of mustCore) { coreFree -= tOf(it, ya); ya.push(it.id); }
+    for (const it of tipHoy) { const x = tOf(it, ya); if (x <= coreFree) { picked.push(it); coreFree -= x; ya.push(it.id); } }
     // con tope de gasto por día: lo que entra en total también tiene que alcanzar (tope × días, menos lo que ya está puesto)
     let cash = DCAP * R.length - R.reduce((sc, d) => sc + st[d].cost, 0) - mustCore.reduce((sc, it) => sc + priceOf(it), 0);
-    for (const it of coreQueue) { const x = tOf(it, ya); if (!mustSet.has(it.id) && x <= coreFree && (priceOf(it) === 0 || priceOf(it) <= cash + 1e-9)) { picked.push(it); coreFree -= x; cash -= priceOf(it); ya.push(it.id); } }
+    // (v58.68: lo más importante se elige antes que el resto, así en un viaje corto no le saca el lugar un parque o algo menor)
+    for (const it of COLA) { const x = tOf(it, ya); if (!mustSet.has(it.id) && x <= coreFree && (priceOf(it) === 0 || priceOf(it) <= cash + 1e-9)) { picked.push(it); coreFree -= x; cash -= priceOf(it); ya.push(it.id); } }
     return picked;
   };
 
@@ -593,6 +644,14 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
     return out2;
   }
 
+  // v58.68 · GUARDA DE LA MEJORA: ¿el último paso de la mejora («sacar un lugar que obliga a un desvío grande») sacaría a este lugar del
+  // día en el que está? Si sí, la mejora no lo deja ahí: ni pasándolo, ni intercambiándolo, ni como reemplazo de otro.
+  // Por qué: esos tres pasos deciden por el objetivo (recorrido, días parejos, mezcla, zona) y «sacar» decide solo por el desvío. Un lugar
+  // lejano podía entrar a un día porque lo dejaba más parejo y salir enseguida por lejano; como entraba en lugar de otro, cada vuelta se
+  // perdía un lugar. Pasaba desde antes, pero la búsqueda casi siempre terminaba en un reparto estable; con lo más importante primero y la
+  // regla de zona dejó de encontrarlo (Salzburgo, 7 días, sin paseos: de 29 lugares a 21 o 23; con la guarda, 28 o 29. Medido el 31/12/2026).
+  // Lo imprescindible y lo protegido no se sacan, así que no cuentan.
+  const sacable = (it, d) => !mustSet.has(it.id) && !protegido(it) && routeKm(st[d].ids) - routeKm(st[d].ids.filter(x => x !== it.id)) > dropTol(rank[it.id]) + bonus(it.id);
   // mejora: pasar lugares de un día a otro, intercambiarlos o reemplazarlos, mientras baje el objetivo
   const improve = (until, rnd) => {
     let cur = objective();
@@ -605,7 +664,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
           if (d === from || !canAdd(it, d)) continue;
           move(it, from, d);
           const c = objective();
-          if (c < cur - 1e-6) { cur = c; improved = true; break; }
+          if (c < cur - 1e-6 && !sacable(it, d)) { cur = c; improved = true; break; }
           move(it, d, from);
         }
       }
@@ -618,21 +677,21 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
         add(a, db); add(b, da);
         if (ok) {
           const c = objective();
-          if (c < cur - 1e-6) { cur = c; improved = true; continue; }
+          if (c < cur - 1e-6 && !sacable(a, db) && !sacable(b, da)) { cur = c; improved = true; continue; }
         }
         del(a, db); del(b, da); add(a, da); add(b, db);
       }
       for (const it of movable()) {                 // reemplazar un lugar por otro de su categoría que todavía no está
         if (Date.now() >= until) break;
         const from = dayOf[it.id];
-        if (from == null || mustSet.has(it.id)) continue;
+        if (from == null || mustSet.has(it.id) || protegido(it)) continue;   // (v58.68: lo más importante y los paseos típicos no se cambian por otro)
         const spare = byCat[it.cat] ? byCat[it.cat].filter(c => dayOf[c.id] == null && rank[c.id] < quota(it.cat) + 8) : [];
         for (const c of spare) {
           del(it, from);
           if (canAdd(c, from)) {
             add(c, from);
             const cost = objective() + RANK_KM * (rank[c.id] - rank[it.id]) - bonus(c.id) + bonus(it.id);   // lo menos importante tiene que compensar con recorrido más corto
-            if (cost < cur - 1e-6) { cur = objective(); improved = true; break; }
+            if (cost < cur - 1e-6 && !sacable(c, from)) { cur = objective(); improved = true; break; }
             del(c, from);
           }
           add(it, from);
@@ -640,7 +699,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
       }
       for (const it of movable()) {                 // sacar un lugar que obliga a un desvío grande (queda lejos de todo lo del día)
         const d = dayOf[it.id];
-        if (d == null || mustSet.has(it.id)) continue;
+        if (d == null || mustSet.has(it.id) || protegido(it)) continue;   // (v58.68: ni se sacan por quedar lejos)
         const before = routeKm(st[d].ids);
         del(it, d);
         if (before - routeKm(st[d].ids) > dropTol(rank[it.id]) + bonus(it.id)) { cur = objective(); improved = true; continue; }
@@ -652,9 +711,11 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
 
   // 4) tiendas: cada una al día que ya pasa cerca (el que menos alarga el recorrido)
   const tiendasPass = () => {
-    const want = Object.fromEntries(FLEXC.map(c => [c, Math.max(0, quota(c) - (mustCnt[c] || 0))]));
+    // (v58.68: los paseos típicos que ya entraron con los principales ocupan su lugar en el cupo de paseos)
+    const yaTip = TIPL.filter(it => dayOf[it.id] != null).length;
+    const want = Object.fromEntries(FLEXC.map(c => [c, Math.max(0, quota(c) - (mustCnt[c] || 0) - (c === 'paseo' ? yaTip : 0))]));
     for (;;) {
-      const base = objective();
+      const base = objective(), base0 = objective(false);
       let best = null;
       for (const c of FLEXC) {
         if (want[c] <= 0) continue;
@@ -663,9 +724,10 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
           for (const d of R) {
             if (!canAdd(it, d)) continue;
             add(it, d);
-            const delta = objective() - base;
+            const delta = objective() - base, delta0 = objective(false) - base0;
             del(it, d);
-            if (delta > FLEX_MAX_KM && !mustSet.has(it.id)) continue;   // una tienda que queda lejísimos de todo no se agrega
+            // (v58.68: si se suma o no se decide sin la zona, como hasta la v58.67; a qué día va, con la zona)
+            if (delta0 > FLEX_MAX_KM && !mustSet.has(it.id)) continue;   // una tienda que queda lejísimos de todo no se agrega
             const score = delta + RANK_KM * rank[it.id] - bonus(it.id);
             if (!best || score < best.score) best = { it, d, score };
           }
@@ -695,8 +757,45 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
     }
   };
 
-  const placeVal = id => PLACE_KM + (rank[id] != null && CORE.includes(BY_ID[id].cat) ? (TOP_VAL[rank[id]] || 0) * (BY_ID[id].cat === 'parque' ? TOP_PARK : 1) : 0);
+  // (v58.68: un paseo típico vale como lo segundo más importante de un tipo: un reparto que lo deja afuera no gana por ser más corto)
+  const placeVal = id => PLACE_KM + (rank[id] != null && CORE.includes(BY_ID[id].cat) ? (TOP_VAL[rank[id]] || 0) * (BY_ID[id].cat === 'parque' ? TOP_PARK : 1) : 0) + (TIP.has(id) ? ZONAS.valorTipico : 0);
   const result = () => ({ score: objective() - Object.keys(dayOf).reduce((sum, id) => sum + placeVal(id), 0), dayOf: { ...dayOf } });
+
+  // v58.68 · LO MÁS IMPORTANTE ENTRA (punto 11): lo más importante, o un paseo típico de los que tocan, que quedó afuera entra en el día
+  // donde menos hay que sacar para que entre y, a igualdad, donde mejor queda. Si el día está lleno, salen de ahí las visitas de menos
+  // valor que no sean importantes, las que haga falta (por tiempo, por el máximo de su tipo o por el tope de museos grandes). No saca lo
+  // imprescindible, lo fijo ni otra cosa importante, y no pasa la jornada ni los máximos por día: si ni así entra (un día en que cierra,
+  // un viaje demasiado corto), queda afuera.
+  const entraLoImportante = () => {
+    let algo = false;
+    for (const it of [...TIPL.slice(0, R.length), ...COLA.filter(x => IMP.has(x.id))]) {
+      if (dayOf[it.id] != null || mustSet.has(it.id) || fixedIds.has(it.id)) continue;
+      let best = null;
+      for (const d of R) {
+        if (closedOn(it, d) || otroDia(it, d)) continue;
+        if (TIP.has(it.id) && !cabePorZona(it, st[d].ids)) continue;   // ese día ya tiene su paseo típico, que no se saca
+        const cand = st[d].ids.map(id => BY_ID[id]).filter(x => !mustSet.has(x.id) && !fixedIds.has(x.id) && !lockIds.has(x.id) && !protegido(x)).sort((a, b) => placeVal(a.id) - placeVal(b.id));
+        const fuera = [];
+        while (!canAdd(it, d)) {
+          // qué traba la entrada: el máximo de su tipo, el tope de museos grandes o el tiempo (ahí sale lo de menos valor, sea lo que sea)
+          const lleno = (st[d].cnt[it.cat] || 0) >= dayCap(it.cat), grandes = !lleno && it.cat === 'museo' && !cabePorZona(it, st[d].ids);
+          const i = cand.findIndex(x => (lleno ? x.cat === it.cat : grandes ? (x.cat === 'museo' && esGrande(x)) : true));
+          if (i < 0) break;
+          const x = cand.splice(i, 1)[0]; del(x, d); fuera.push(x);
+        }
+        if (canAdd(it, d)) {
+          add(it, d);
+          const perd = fuera.reduce((sum, x) => sum + placeVal(x.id), 0), c = objective();
+          del(it, d);
+          // (primero el día en el que se pierde menos; la zona y el recorrido solo desempatan: no se saca un lugar para acomodar mejor)
+          if (!best || perd < best.perd - 1e-9 || (perd < best.perd + 1e-9 && c < best.c)) best = { c, d, perd, fuera: fuera.slice() };
+        }
+        for (const x of fuera.reverse()) add(x, d);   // (se vuelve a dejar el día como estaba: se elige después de probar todos)
+      }
+      if (best) { for (const x of best.fuera) del(x, best.d); add(it, best.d); algo = true; }
+    }
+    return algo;
+  };
 
   // un intento completo de armado, desde cero
   function attempt(k, until) {
@@ -726,7 +825,14 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
       const load = Object.fromEntries(R.map(d => [d, { time: st[d].time, cost: st[d].cost, cnt: { ...st[d].cnt }, ids: st[d].ids.slice() }]));
       const pairs = [];
       for (const it of picked) for (const d of R) if (!closedOn(it, d)) pairs.push([distKm(center(it), cents[d]), it, d]);
-      pairs.sort((a, b) => a[0] - b[0]);
+      // v58.68: primero se ubican los paseos típicos (uno por día: son el eje del día), después lo más importante y después el resto. Entre
+      // los típicos y entre lo importante, primero lo que tiene menos días posibles (Madrid, martes y miércoles: el Reina Sofía cierra el
+      // martes; si no va primero, el miércoles se llena con el Prado y el Thyssen —el tope de dos museos grandes— y queda afuera) y, a
+      // igualdad, lo que más tiempo lleva (Praga, 2 días: el Castillo, de más de 3 horas, quedaba afuera por 2 minutos porque los dos días
+      // ya tenían su paseo típico y otras cosas importantes más cortas). El resto, por cercanía a las semillas, como siempre
+      const abre = {}, largo = {};
+      for (const it of picked) if (protegido(it)) { abre[it.id] = R.filter(d => !closedOn(it, d)).length; largo[it.id] = tOf(it, []); }
+      pairs.sort((a, b) => (prioridad(a[1]) - prioridad(b[1])) || (protegido(a[1]) ? (abre[a[1].id] - abre[b[1].id]) || (largo[b[1].id] - largo[a[1].id]) : 0) || (a[0] - b[0]));
       const a = {};
       for (const [, it, d] of pairs) {
         if (a[it.id] != null) continue;
@@ -756,10 +862,13 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
       }
       if (bestD != null) add(it, bestD);
     }
+    entraLoImportante();   // v58.68: lo más importante y los paseos típicos que el reparto inicial dejó afuera
     improve(until, rnd);
+    entraLoImportante();
     tiendasPass();
     fillPass();
     improve(until, rnd);
+    if (entraLoImportante()) fillPass();
     return result();
   }
 
@@ -784,11 +893,13 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
         const ok = canAdd(it, dO) && canAdd(o, from);
         add(it, dO); add(o, from);
         if (!ok) { del(it, dO); del(o, from); add(it, from); add(o, dO); }
-      } else if (!mustSet.has(it.id)) del(it, from);     // sacarlo (después se repone con lo que mejor queda)
+      } else if (!mustSet.has(it.id) && !protegido(it)) del(it, from);     // sacarlo (después se repone con lo que mejor queda); lo más importante y los típicos, no (v58.68)
     }
     improve(until, rnd);
+    entraLoImportante();   // (v58.68)
     fillPass();
     improve(until, rnd);
+    if (entraLoImportante()) fillPass();
     return result();
   }
 

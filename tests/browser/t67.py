@@ -101,6 +101,20 @@ def lo_que_ya_visita(n, r, estado, caso):
             chk(ya is None or (len(ya) > 0 and set(ya) <= set(todos)), f'{n}: en {a.get("city")}, lo que el armado recibe como ya visitado es del viaje, o no viaja el dato (v58.67)', [ya, todos])
 
 
+# v58.68 · Paseos típicos (lib/zonas.js, src/data/tipicos.js): un cuarto dato nuevo, que también viaja solo cuando hay algo que mandar:
+#   tipicos   los paseos típicos de esa ciudad, en orden de prioridad, si en esa ciudad se pidieron paseos (perDay.paseo > 0) y tiene su lista
+# Tampoco existía cuando se grabó wz_parity.json: se comprueba contra lo que tiene que valer (la lista aprobada por Franco el 30/12/2026,
+# copiada acá a propósito: si alguien cambia el dato, esta prueba lo dice) y recién después se aparta. Sin paseos pedidos, o en una ciudad
+# sin lista, el dato no tiene que estar: el armado recibe exactamente lo de siempre.
+TIPICOS = {'madrid': ['w-m-granvia', 'w-m-retiro', 'w-m-austrias'], 'paris': ['w-sena', 'w-montmartre', 'w-champs'], 'roma': ['w-r-centro', 'w-r-antigua', 'w-r-trastevere'],
+           'praga': ['w-p-real', 'w-p-petrin', 'w-p-josefov'], 'viena': ['w-vi-ring', 'w-vi-centro', 'w-vi-schonbrunn'], 'salzburgo': ['w-salzburgo-altstadt', 'w-salzburgo-monchsberg']}
+def los_tipicos(n, r):
+    for a in r['args']:
+        tip = a.pop('tipicos', None)
+        espera = TIPICOS.get(a.get('city'), []) if ((a.get('perDay') or {}).get('paseo') or 0) > 0 else []
+        chk((tip is None and not espera) or (tip is not None and tip == espera), f'{n}: en {a.get("city")}, el armado recibe los paseos típicos solo si se pidieron paseos y la ciudad tiene su lista (v58.68)', [tip, espera])
+
+
 with sync_playwright() as p:
     b = browser(p)
     for c in CASOS:
@@ -120,6 +134,7 @@ with sync_playwright() as p:
             FAIL(f'{n}: no se pudo armar con el asistente nuevo: ' + str(e).strip().splitlines()[0][:220]); pg.context.close(); continue
         datos_del_reparto(n, ahora, estado)   # v58.59: los dos datos nuevos se comprueban aparte y se apartan (ver arriba)
         lo_que_ya_visita(n, ahora, estado, c)   # v58.67: lo mismo con «yaVisita»
+        los_tipicos(n, ahora)                   # v58.68: y con «tipicos»
         for que, claves in (('qué ciudades y qué días se arman', ('city', 'days', 'dates', 'start', 'center', 'hotel', 'noFree')),
                             ('máximos por día, ritmo y si los límites son flexibles', ('perDay', 'pace', 'slack')),
                             ('desde y hasta cuándo se arma cada día, y qué visitas se conservan', ('slots',)),
