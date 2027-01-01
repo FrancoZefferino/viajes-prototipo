@@ -434,10 +434,10 @@ await safe('B21 el día que se cambia de ciudad, con las dos jornadas pasadas', 
     S.prefs = { ...S.prefs, move: 'publico' };
     return opts();
   };
-  // v58.69: el caso está armado con el horario que tenía el Palacio Pitti (10 a 18). Desde esta versión toma el de la Galería Palatina, que es lo que se visita
-  // adentro (8:15 a 18:30): con ese horario el día de Florencia empieza por el Pitti, el orden cambia y el caso no se da (comprobado: es lo único que cambió en
-  // las tres jornadas). Acá se le deja el de antes para seguir probando lo mismo, y al final se le devuelve el suyo.
-  const pitti = BY_ID['wd-Q29286'], suyo = [pitti.open, pitti.close]; [pitti.open, pitti.close] = ['10:00', '18:00'];
+  // v58.69: el caso está armado con el horario y los minutos que tenía el Palacio Pitti (10 a 18, 90 min). Desde esta versión toma el horario de la Galería Palatina, que es
+  // lo que se visita adentro (8:15 a 18:30), y dura 2 horas: así el día de Florencia empieza por el Pitti o es más largo, el orden cambia y el caso no se da (comprobado: es
+  // lo único que cambió en las tres jornadas). Acá se le dejan los de antes para seguir probando lo mismo, y al final se le devuelven los suyos.
+  const pitti = BY_ID['wd-Q29286'], suyo = [pitti.open, pitti.close, pitti.visit]; [pitti.open, pitti.close, pitti.visit] = ['10:00', '18:00', 90];
   let o = prep(); const J = trip.journeys(), r0 = X.walkFixes(o.days, o);
   t(J[1].date === J[2].date && r0.some(r => r.d === 1 && r.fix.ok) && r0.some(r => r.d === 2), '(preparación) el 20/01 tiene dos jornadas, las dos pasadas, y la de Roma tiene ajuste', r0.map(r => [r.d, r.over.total, r.fix]));
   const j2 = r0.find(r => r.d === 2);
@@ -447,7 +447,7 @@ await safe('B21 el día que se cambia de ciudad, con las dos jornadas pasadas', 
     const ap = rs.map(r => [r.d, r.fix.total, X.applyWalkFix(r.d, r.fix.steps, o)]);
     t(ap.every(([, total, a]) => a.ok && a.total === total), `B21: ajustando ${sel.length === 2 ? 'las dos jornadas' : 'solo la jornada ' + sel[0]}, lo mostrado se puede hacer y queda en el total mostrado`, ap);
   }
-  [pitti.open, pitti.close] = suyo;
+  [pitti.open, pitti.close, pitti.visit] = suyo;
   // cuando el ajuste de la segunda vale igual con y sin el de la primera, las dos jornadas lo tienen
   const simple = () => { armar(CAMBIO3, 1, { 1: ['r-trevi', 'r-navona', 'r-espana', 'w-r-villa'], 2: ['wd-Q191739', 'wd-Q51252', 'wd-Q271928', 'wd-Q179900', 'w-florencia-san-miniato'] }); return opts(); };
   o = simple(); const rs2 = X.walkFixes(o.days, o);

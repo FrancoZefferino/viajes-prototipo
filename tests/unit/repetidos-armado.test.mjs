@@ -12,9 +12,9 @@ const { getCity } = await import('../../src/data/cities.js');
 const { repetidosDe } = await import('../../scripts/repetidos/lista.mjs');
 
 const CUPO = { monumento: 3, museo: 2, parque: 1, tienda: 0, paseo: 0 };
-// fijos: lo que ya se visita y no se mueve · excl: «Lugares a excluir» · fuera: lo que quedó fuera de las fechas
+// fijos: lo que está en un día que no se rehace · excl: «Lugares a excluir» · fuera: lo que quedó fuera de las fechas
 function arma(ciudad, { must = [], favs = [], fijos = [], excl = [], fuera = [], gratis = false, exterior = false, cupo = CUPO, dias = 3 } = {}) {
-  const ya = new Set(fijos), exclude = [...new Set([...fijos, ...fuera, ...conSusNombres(excl, D.BY_ID, new Set([...must, ...favs, ...fijos]))])], [lng, lat] = getCity(ciudad).center;
+  const ya = new Set(fijos), exclude = [...new Set([...fijos, ...fuera, ...conSusNombres(excl, D.BY_ID, new Set([...must, ...favs]))])], [lng, lat] = getCity(ciudad).center;
   const p = loQueSeVisita({ must, favs }, D.BY_ID, { fijos: ya, excluidos: new Set(exclude.filter(id => !ya.has(id))), puede: id => entraSolo(D.BY_ID[id], { gratis, exterior, cupo }) });
   const usados = new Set([...fijos, ...p.must, ...p.favs]);
   D.setCityData(ciudad); D.verRepetidos(usados, ya, true);
@@ -51,6 +51,18 @@ const ve = (ciudad, nombre) => { const i = D.cityAll(ciudad).find(x => x.name ==
   const [pinaco, castillo] = ve('milan', 'Pinacoteca del Castello Sforzesco');
   caso('Milán: con «Monumentos» en cero, la Pinacoteca del Castello favorita queda (el Castillo es un monumento)', arma('milan', { favs: [pinaco], cupo: { ...CUPO, monumento: 0 } }), { pide: [pinaco], si: [pinaco], no: [castillo] });
   caso('Milán: con monumentos, va el Castillo con todos sus museos', arma('milan', { favs: [pinaco] }), { pide: [castillo], si: [castillo], no: [pinaco] });
+}
+
+/* ---------- y marcar un favorito no hace desaparecer el lugar (segunda revisión, 1/1/2027) ---------- */
+// El repetido que eligió la persona no puede entrar (se paga o es de un tipo en cero) y el que queda sí: sin el favorito entraba, así que con el favorito también
+{
+  const gemelo = (ciudad, nombre, opc) => { const [g, q] = ve(ciudad, nombre), que = `${getCity(ciudad).name}: con «${nombre}» favorito va el que queda`;
+    t(!!g && !!q && D.BY_ID[g].incluidoEn.tipo === '=', `${getCity(ciudad).name} (control): «${nombre}» es otro nombre de un lugar que se ofrece`, [g, q]);
+    caso(que, arma(ciudad, { favs: [g], ...opc }), { pide: [q], si: [q], no: [g] }); };
+  gemelo('roma', 'Monumento a Víctor Manuel II', { gratis: true });
+  gemelo('madrid', 'Palacio de Cristal del Retiro', { gratis: true });
+  gemelo('cracovia', 'Zamek Królewski na Wawelu – Państwowe Zbiory Sztuki', { cupo: { ...CUPO, museo: 0 } });
+  gemelo('varsovia', 'Muzeum Pałac w Wilanowie', { cupo: { ...CUPO, museo: 0 } });
 }
 
 /* ---------- sin elegir nada: nunca dos visitas que son la misma ---------- */

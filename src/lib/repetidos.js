@@ -88,10 +88,11 @@ export function usadosDe(S) {
   return new Set([...lista(s.assign).map(x => x && x.id), ...lista(s.favs), ...lista(s.tickets).map(x => x && x.placeId), ...Object.keys(s.notes || {}),
     ...lista(s.customWalks).flatMap(c => (c ? [c.from, c.to] : [])), ...lista(a.must), ...lista(a.excursions)].filter(texto));
 }
-// Y los que se visitan de verdad: los de sus días y los que tienen entrada (no lo que quedó fuera de las fechas: ahí el día es 9999, OUT_DAY en lib/trip.js).
-export function enDiasDe(S) {
+// Y los que se visitan de verdad: los de sus días y los que tienen entrada para un día del viaje (no lo que quedó fuera de las fechas: ahí el día es 9999, OUT_DAY en
+// lib/trip.js). vale(entrada): si esa entrada es para un día del viaje.
+export function enDiasDe(S, vale = () => true) {
   const s = S || {};
-  return new Set([...lista(s.assign).filter(x => x && Number.isInteger(x.day) && x.day < 9999).map(x => x.id), ...lista(s.tickets).map(x => x && x.placeId)].filter(texto));
+  return new Set([...lista(s.assign).filter(x => x && Number.isInteger(x.day) && x.day < 9999).map(x => x.id), ...lista(s.tickets).filter(x => x && vale(x)).map(x => x.placeId)].filter(texto));
 }
 
 // Un lugar con todos sus nombres: el que queda y sus gemelos («el mismo lugar con otro nombre»). grupo: el que queda del grupo de ese lugar (null si no tiene repetidos).
@@ -105,10 +106,11 @@ export function conSusNombres(ids, byId, salvo = new Set()) {
 
 // Al armar: qué se le pide al armado por lo que la persona eligió (must: imprescindibles, favs: favoritos). Elegir algo que está adentro de otro lugar es elegir la visita que
 // lo contiene (a la Capilla Sixtina se entra por los Museos Vaticanos), y un mismo lugar se pide una sola vez aunque estén elegidos sus dos nombres.
-//   fijos      lo que ya se visita y no se mueve (un día que no se rehace, una entrada). Con el lugar fijo no se pide nada más; con una parte fija, lo demás queda como se
-//              eligió, menos el conjunto si era un simple favorito: sería ir dos veces
+//   fijos      lo que ya se visita y no se mueve (un día que no se rehace, una entrada). Con el lugar fijo no se pide nada más; con una parte fija, el conjunto sobra (sería ir dos
+//              veces), salvo que sea imprescindible, y las otras partes quedan como se eligieron
 //   excluidos  lo que no puede ir (lo que la persona excluyó y lo que quedó fuera de las fechas): no recibe ningún pedido
-//   puede(id)  si el armado lo pondría sin que sea imprescindible (ver entraSolo). Un favorito no pasa a uno que no puede entrar: se quedaría sin ninguno de los dos
+//   puede(id)  si el armado lo pondría sin que sea imprescindible (ver entraSolo). Un favorito no pasa a uno que no puede entrar (se quedaría sin ninguno de los dos), y el que no
+//              puede entrar con el nombre que se eligió pasa al que queda, si ese sí puede: si no, marcarlo lo haría desaparecer
 // → { must, favs, pasaron: [{ de, a, igual, firme }] }: lo que cambió, para decirlo (igual: es el mismo lugar con otro nombre · firme: era un imprescindible)
 export function loQueSeVisita({ must = [], favs = [] }, byId, { fijos = new Set(), excluidos = new Set(), puede = () => true } = {}) {
   const elegidos = new Set([...must, ...favs].filter(id => !excluidos.has(id))), pasaron = [];
@@ -117,9 +119,10 @@ export function loQueSeVisita({ must = [], favs = [] }, byId, { fijos = new Set(
     if ((tipo !== '=' && tipo !== '+') || fijos.has(id) || excluidos.has(id)) return { v: id };
     const nombres = nombresDe(k), igual = tipo === '=', puesto = nombres.find(n => fijos.has(n));
     if (puesto) return { v: puesto, igual };
-    const parte = k.incluye.some(o => o.tipo === '+' && fijos.has(o.id)), suyos = nombres.filter(n => elegidos.has(n)), v = suyos.find(entra) || suyos[0] || k.id;
-    if (igual) return { v: parte && !firme ? null : v, igual };
-    return { v: parte || excluidos.has(v) || (!entra(v) && entra(id)) ? id : v, igual };
+    const suyos = nombres.filter(n => elegidos.has(n)), v = suyos.find(entra) || (entra(k.id) && !excluidos.has(k.id) ? k.id : suyos[0]) || k.id;
+    const sobra = k.incluye.some(o => o.tipo === '+' && fijos.has(o.id)) && !nombres.some(n => must.includes(n) && !excluidos.has(n));
+    if (igual) return { v: sobra ? null : v, igual };
+    return { v: sobra || excluidos.has(v) || (!entra(v) && entra(id)) ? id : v, igual };
   };
   const una = (ids, firme, entra) => [...new Set(ids.map(id => {
     const { v, igual } = por(id, firme, entra);
@@ -147,11 +150,20 @@ export function porOtroNombre(it, coincide) {
   return !x ? null : `${x.tipo === '=' ? 'También figura como' : x.tipo === '+' ? 'Incluye' : 'Relacionado con'} «${x.name}»`;
 }
 
-// ¿Este lugar es la misma visita que alguno de estos (ids)? Sirve para no sugerir la Acrópolis en un viaje que ya tiene el Partenón, ni al revés.
-export const mismaVisita = (it, ids) => !!it && ((it.incluye || []).some(o => o.tipo !== '-' && ids.has(o.id)) || !!(it.incluidoEn && it.incluidoEn.tipo !== '-' && ids.has(it.incluidoEn.id)));
+// ¿Este lugar es la misma visita que alguno de estos (ids)? Sirve para no sugerir la Acrópolis en un viaje que ya tiene el Partenón, ni al revés. Dos partes de un mismo lugar
+// (el Partenón y el Erecteión) no son la misma visita: las junta el que las contiene, con cualquiera de sus nombres.
+export function mismaVisita(it, ids, byId) {
+  const k = it && grupo(it.id, byId), nombres = k ? nombresDe(k) : [];
+  if (!k || (it.incluidoEn && it.incluidoEn.tipo === '-')) return false;
+  return nombres.some(n => ids.has(n)) || (nombres.includes(it.id) && k.incluye.some(o => o.tipo === '+' && ids.has(o.id)));
+}
+
+// ¿Lo de adentro puede tener su propia entrada? Un museo con precio adentro de un lugar gratis (el Museo Diocesano y la Catedral de Amalfi). Ese museo ya no tiene su propia
+// ficha con su precio, así que lo aclara la del que queda. Si el que queda es el museo, lo de adentro es su edificio: no hace falta.
+export const entradaAparte = (queda, parte) => !(queda.price > 0) && queda.cat !== 'museo' && parte.cat === 'museo' && parte.price > 0;
 
 // Los textos de la ficha. Son texto plano: quien los dibuja los escapa.
-const nombres = l => { const q = l.map(o => `«${o.name}»`); return q.length > 1 ? `${q.slice(0, -1).join(', ')} y ${q[q.length - 1]}` : q[0]; };
+const nombres = l => { const q = l.map(o => `«${o.name}»${o.aparte ? ' (puede tener entrada aparte)' : ''}`); return q.length > 1 ? `${q.slice(0, -1).join(', ')} y ${q[q.length - 1]}` : q[0]; };
 export function textoIncluye(it) {
   const de = tipo => ((it && it.incluye) || []).filter(o => o.tipo === tipo), igual = de('='), adentro = de('+');
   return [igual.length ? `También figura como ${nombres(igual)}.` : '', adentro.length ? `En la misma visita: ${nombres(adentro)}.` : ''].filter(Boolean).join(' ');

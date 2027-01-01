@@ -6,8 +6,8 @@ los dos, a veces el mismo día y a veces en días distintos.
 
 **La regla, igual para todas las ciudades: si con visitar uno ya viste el otro, es la misma visita y se ofrece uno solo.**
 
-Auditoría de las 250 ciudades (31/12/2026 y 1/1/2027, en tres pasadas: sección 5): 617 repetidos en 180 ciudades, en 497 grupos (56 son el mismo
-lugar con otro nombre, 514 están adentro de otro y 47 no son un lugar para visitar aparte). Otros 348 pares se parecen, se miraron uno por uno y **no** son
+Auditoría de las 250 ciudades (31/12/2026 y 1/1/2027, en tres pasadas: sección 5): 616 repetidos en 180 ciudades, en 496 grupos (56 son el mismo
+lugar con otro nombre, 514 están adentro de otro y 46 no son un lugar para visitar aparte). Otros 350 pares se parecen, se miraron uno por uno y **no** son
 repetidos.
 
 **Nada se borra y nada se migra.** El repetido sigue en los datos con su número de siempre: los viajes guardados de la gente apuntan a él. Sacarlo
@@ -41,14 +41,16 @@ Una línea por grupo en `lista.mjs`, en su ciudad:
 - **`queda`**: el que se sigue ofreciendo. Los números son los de `src/data/gen/<ciudad>.js`; lo escrito a mano va con su id de `src/data/manuales.js`.
   Se elige el que la gente busca y el que abarca la visita: la Acrópolis, no el Partenón. **Lo escrito a mano siempre queda: no se esconde nunca.**
 - **`igual`**: el mismo lugar con otro nombre. La ficha dice «También figura como…».
-- **`adentro`**: está adentro, o es el edificio de ese museo. La ficha dice «En la misma visita: …».
+- **`adentro`**: está adentro, o es el edificio de ese museo. La ficha dice «En la misma visita: …». Si es un museo con precio y el que queda figura gratis, agrega
+  «(puede tener entrada aparte)» sola (`entradaAparte`): el museo ya no tiene su propia ficha con su precio.
 - **`noEs`**: no es un lugar para visitar aparte: la institución que reúne museos ya cargados, un museo que cerró, un edificio que ya no existe (va con lo que
   hoy ocupa su lugar), el nombre antiguo de la ciudad. Se esconde y no se nombra en la ficha.
 - **`min`**: los minutos de la visita completa, estimados, cuando la parte más larga no alcanza (o se pasa). Sin `min` vale la parte más larga sin contar
   lo de `noEs`. Nunca en un lugar escrito a mano: su tiempo no se cambia.
 - **`datosDe`**: de qué parte toma el que queda el horario y el precio, con sus marcas de estimado. Es para el palacio que figuraba gratis y a toda hora y
   adentro tiene el museo que se paga. **No** va en una iglesia con un museo o un tesoro adentro (Amalfi, Tarragona, Zaragoza, Tartu, St. Andrews): a la iglesia se
-  entra igual el día que el museo cierra.
+  entra igual el día que el museo cierra. Y **nunca cambia un dato confirmado por uno estimado** (la prueba lo revisa): el Castillo de los duques de Bretaña, en
+  Nantes, tiene confirmados el horario y la entrada gratis a su patio.
 - **Sin cadenas**: el que queda en un grupo no puede estar escondido en otro, y cada repetido es de un solo grupo. La prueba lo revisa.
 - El nombre va al lado de cada número para que se pueda leer; la prueba revisa que sea el del catálogo.
 
@@ -60,14 +62,16 @@ el edificio que ocupa.
 
 **No es un repetido** (se ofrecen los dos):
 
-- **Vecinos distintos**, aunque estén pegados: la iglesia o el palacio y la plaza, el puente o la calle que llevan su nombre.
+- **Vecinos distintos**, aunque estén pegados: la iglesia o el palacio y la plaza, el puente o la calle que llevan su nombre; la Torre China de Múnich y el
+  restaurante del mismo nombre que tiene al lado.
 - **Un barrio, un casco antiguo, una isla, una colina o un parque libre y lo que tienen adentro**: Retiro y sus pabellones, Sanssouci y sus palacios,
   Tibidabo y el templo, Monte Urgull y el castillo, el Park Güell y la Casa-Museo Gaudí.
 - **Los museos de un mismo edificio que se visitan por separado**: el Zwinger, el Palacio de Carlos V, el Palacio Rohan de Estrasburgo (salvo el de Artes
   Decorativas, que son sus salones), la Mole y el Museo del Cine, la Schatzkammer y el Hofburg.
 - **La torre, la cúpula o la cripta con su propia entrada**: Duomo, Cúpula y Campanario de Florencia; Uffizi y Corredor; las dos catedrales de Salamanca; la
-  Torre China de Múnich y su biergarten; la iglesia de San Vicente de Fora y el panteón de los Braganza en Lisboa.
-- **Una calle larga y la plaza que toca** (Kärntner Straße y Graben, en Viena): se recorre entera una cosa sin haber visto la otra.
+  iglesia de San Vicente de Fora y el panteón de los Braganza en Lisboa; la cripta de Skałka en Cracovia; los restos romanos abajo del Domplein de Utrecht.
+- **Un lugar de compras y uno para ver** («Kärntner Straße y Graben», que es de compras, y el Graben, en Viena): el armado no propone tiendas, así que el Graben se
+  perdería.
 - **Dos lugares con el mismo nombre en otra parte de la ciudad**, y los que Wikidata ubica mal en el mismo punto.
 
 Ante la duda **no** se junta: dos lugares de más molestan menos que uno que falta.
@@ -93,7 +97,9 @@ misma visita», nunca «con la misma entrada», y todos los minutos llevan la ma
      que «Acrópolis de Atenas»). Un gemelo elegido se respeta; con los dos elegidos, va uno.
    - Queda como está si ya hay algo fijo de ese grupo (una entrada, un día que no se rehace), o si el conjunto se excluyó o quedó fuera de las fechas.
    - **Un favorito no pasa a un lugar que el armado no pondría** (`entraSolo`): se paga y se pidió solo lo gratuito, abre a las 15 o después, cuesta más que el tope
-     del día o es de un tipo que se puso en cero. Se quedaría sin ninguno de los dos. Un imprescindible sí pasa: el armado lo pone igual.
+     del día o es de un tipo que se puso en cero. Se quedaría sin ninguno de los dos. Un imprescindible sí pasa: el armado lo pone igual. Los máximos por tipo que se
+     miran son los de la ciudad de ese lugar, no los de la que está abierta (`maxDe`, en `buildWizard`).
+   - **Marcar un favorito nunca hace desaparecer el lugar**: si el nombre que se eligió no puede entrar y el que queda sí, se pide el que queda.
    - **Excluir un lugar es excluirlo con todos sus nombres** (`conSusNombres`), salvo que la persona haya elegido el otro. Excluir una parte no excluye el conjunto.
    - Los favoritos guardados no se modifican.
 7. Lo que se acaba de sacar de un día no desaparece de golpe del mapa: sigue hasta que se cambia de viaje o de ciudad.
@@ -131,14 +137,18 @@ publicado no se saca: el informe lo lista para anotarlo acá.
 - **Un solo horario para toda la semana**: el Centro Portugués de Fotografía de Oporto abre de 10 a 18, pero los fines de semana desde las 15; la app guarda lo
   común a todos los días (15 a 18) y el armado no lo propone solo. Antes salía por el edificio («Cadeia da Relação»), con un horario estimado. Lo mismo le
   pasa desde antes a la Catedral de Granada (domingos desde las 15). Guardar un horario por día es otro trabajo.
-- **Visitas que se alargan**: 102 lugares pasan a durar la visita completa (26 minutos más en promedio; la Acrópolis, de 45 min a 2 h; la Alhambra, de 1 h 15 a
+- **Visitas que se alargan**: 105 lugares pasan a durar la visita completa (27 minutos más en promedio; la Acrópolis, de 45 min a 2 h; la Alhambra, de 1 h 15 a
   3 h). Un viaje guardado que tenía la Acrópolis sola muestra ese día más largo: la duración sale del catálogo.
 - **Visitas que duran menos que su parte más larga**: 38 grupos tienen un `min` menor a propósito (una placita con una iglesia chica estimada en una hora).
 - **Un viaje guardado con una visita en un día que ahora figura cerrado**: con `datosDe`, diez lugares que se ven por fuera suman un día de cierre, el de su museo
   (el Castillo Sforzesco, los lunes; el Palacio Rohan de Estrasburgo y el de Dresde, los martes…). Si ese lugar estaba puesto ese día, al abrir el viaje pasa a
   «Visita exterior», con su aviso: es lo que la app hace desde siempre con un lugar cerrado (`fixClosed`, en `main.js`). No se pierde y se puede cambiar de día.
-- **Gratis que pasa a tener precio**: el Castillo de los duques de Bretaña (Nantes) figuraba gratis porque su patio lo es; adentro está el Museo de Historia, que se
-  paga. Con «solo lo gratuito» se ofrece como visita por fuera.
+- **Siracusa**: queda el Teatro griego, que pasa a durar 2 horas, y no el parque arqueológico donde está (Neápolis). El parque es un «parque» y está más abajo en la
+  lista: con él, la ciudad perdía uno de sus 3 primeros monumentos.
+- **York**: los Jardines del Museo de York figuran como un museo de 90 minutos con precio y son un parque chico y gratis, con las ruinas de la abadía en el medio:
+  se ven al visitar la abadía. El museo que hay en esos jardines (el de Yorkshire) se ofrece aparte.
+- **Gratis con un museo adentro que se paga**: el Castillo de los duques de Bretaña (Nantes), las catedrales de Amalfi, Tarragona, Tartu y St. Andrews, el Palais de
+  l'Isle de Annecy… Siguen gratis, que es lo que cuesta entrar al lugar, y la ficha avisa que el museo «puede tener entrada aparte». El presupuesto no lo suma.
 - **Mercados navideños** de Tallin, Núremberg, Dresde y Leipzig: figuraban todo el año y quedan en su plaza. Los de Fráncfort (`Q1445063`) y Stuttgart
   (`Q1254215`) siguen: no hay una plaza cargada donde anotarlos.
 - **Lugares que ya no existen y siguen cargados** porque no hay con qué juntarlos (por ejemplo, las grandes sinagogas de Varsovia, Gdańsk y Vilna): es otra

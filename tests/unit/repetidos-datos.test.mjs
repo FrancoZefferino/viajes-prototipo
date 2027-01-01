@@ -44,6 +44,11 @@ t(mal(g => !(g.min || g.datosDe) || !esMano(g.c, g.queda)).length === 0, 'a lo e
 t(mal(g => !g.min || (Number.isInteger(g.min) && g.min >= todo(g.c).get(idCompleto(g.queda)).visit && g.min <= 240)).length === 0, 'los minutos fijados no son menos que los del lugar solo', mal(g => !g.min || g.min >= todo(g.c).get(idCompleto(g.queda)).visit));
 t(mal(g => !g.datosDe || partes(g).some(p => p.id === idCompleto(g.datosDe))).length === 0, 'el horario y el precio se toman de una parte del mismo grupo');
 {
+  // las marcas dicen qué es estimado: h horario, s sin dato de horario, p precio. Un dato confirmado no se cambia por uno estimado
+  const pisa = g => { if (!g.datosDe) return false; const a = todo(g.c).get(idCompleto(g.queda)).est || '', b = todo(g.c).get(idCompleto(g.datosDe)).est || ''; return (!/p/.test(a) && /p/.test(b)) || (!/[hs]/.test(a) && /[hs]/.test(b)); };
+  t(mal(g => !pisa(g)).length === 0, 'tomar los datos de una parte nunca cambia un dato confirmado por uno estimado (el Castillo de los duques de Bretaña: patio gratis y horario confirmados)', mal(g => !pisa(g)));
+}
+{
   // otros datos de la app que nombran lugares por su número: ninguno puede apuntar a uno escondido
   const DIR = new URL('../../src/data/', import.meta.url), textos = ['subidas.js', 'tipicos.js', 'pueblos.js', 'fichas.js', 'manuales.js', 'cities.js'].map(f => readFileSync(new URL(f, DIR), 'utf8'));
   for (const d of ['paseos', 'transporte']) for (const f of readdirSync(new URL(d + '/', DIR))) textos.push(readFileSync(new URL(d + '/' + f, DIR), 'utf8'));
@@ -84,6 +89,13 @@ t(ids.every(c => ve(c).length === D.cityAll(c).length - escondidos.filter(p => p
   t(acro.visit === 120 && acro.incluye.some(o => o.name === 'Partenón') && !tiene('atenas', 'wd-Q10288'), 'Atenas: el Partenón se ve en la visita a la Acrópolis, que pasa a durar 2 horas', [acro.visit, acro.incluye.map(o => o.name)]);
   t(igual.visit === 180, 'Granada: la Alhambra pasa a durar 3 horas', igual.visit);
   t(it('wd-Q62566432').open === '09:00' && it('wd-Q62566432').close === '13:00' && !/h/.test(it('wd-Q62566432').est), 'Bari: el palacio toma el horario confirmado de la pinacoteca que tiene adentro', [it('wd-Q62566432').open, it('wd-Q62566432').close, it('wd-Q62566432').est]);
+}
+{
+  // un museo que se paga adentro de un lugar gratis: la ficha del que queda lo aclara
+  const dice = id => (D.BY_ID[id].incluye || []).filter(o => o.aparte).map(o => o.name).join();
+  t(dice('wd-Q1289258') === 'Musée d\'histoire de Nantes' && D.BY_ID['wd-Q1289258'].price === 0 && !/p/.test(D.BY_ID['wd-Q1289258'].est), 'Nantes: el castillo es gratis (confirmado) y avisa que su museo puede tener entrada aparte', [dice('wd-Q1289258'), D.BY_ID['wd-Q1289258'].price, D.BY_ID['wd-Q1289258'].est]);
+  const no = grupos.map(g => D.BY_ID[idCompleto(g.queda)]).filter(k => k.incluye.some(o => !!o.aparte !== (o.tipo === '+' && !(k.price > 0) && k.cat !== 'museo' && D.BY_ID[o.id].cat === 'museo' && D.BY_ID[o.id].price > 0)));
+  t(no.length === 0 && !dice('wd-Q131013'), 'y en las demás ciudades, solo donde corresponde', no.map(k => k.name));
 }
 {
   const flojos = grupos.filter(g => !esMano(g.c, g.queda)).filter(g => { const k = D.BY_ID[idCompleto(g.queda)]; return k.est && !/v/.test(k.est); }).map(g => g.nombre);

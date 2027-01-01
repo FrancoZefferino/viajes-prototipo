@@ -47,7 +47,9 @@ SUBIDAS = json.loads(subprocess.run(['node', '-e', f"import('{REPO}/src/data/sub
 # v58.69: Hallstatt también. De los 19 lugares que ofrece, 4 quedan fuera del armado y otro está arriba de un teleférico que es opcional: puede usar 14 y usa 13. Hasta la v58.68 un día se
 # completaba con el altar que está adentro de la iglesia de ese mismo día; sin esa visita repetida queda {0: 6, 1: 4, 2: 1, 3: 2}, con la iglesia de Obertraun (del otro lado del lago) sola en un día.
 # Medido el 1/1/2027, igual en 4 armados de 4. El piso pide casi todo: 12 lugares en los 4 días
-POCOS_POR_SUBIDAS = {'zermatt': (8, 3), 'grindelwald': (2, 1), 'hallstatt': (12, 4)}
+# v58.69: y Rovaniemi, sin subidas. Santa Claus Village, Santa Park y Snowman World están a 6,7 km. Hasta la v58.68 el Museo Regional de Laponia, que está adentro del Arktikum, ocupaba un
+# lugar más y Snowman World quedaba afuera; ahora entran los 13 que se ofrecen, {0: 5, 1: 5, 2: 1, 3: 2}, y Snowman World (3 horas) va solo en un día. El mismo piso: 12 lugares en los 4 días
+CASOS_CONOCIDOS = {'zermatt': (8, 3), 'grindelwald': (2, 1), 'hallstatt': (12, 4), 'rovaniemi': (12, 4)}
 DESDE, HASTA = '2027-03-10', '2027-03-13'   # las fechas del viaje de la sección B
 MONEDA_DE = {'londres': '£', 'edimburgo': '£', 'budapest': 'HUF', 'estambul': 'TRY', 'copenhague': 'DKK', 'estocolmo': 'SEK', 'cracovia': 'PLN', 'varsovia': 'PLN', 'gdansk': 'PLN', 'bergen': 'NOK', 'oslo': 'NOK', 'reikiavik': 'ISK', 'lucerna': 'CHF', 'zurich': 'CHF', 'bucarest': 'RON', 'sarajevo': 'BAM',
             # etapa 1 del catálogo (v58.9): las ciudades de Suiza y del Reino Unido, y las de dinar serbio y lek albanés (las demás van en euros; Bulgaria ya usa el euro)
@@ -213,12 +215,12 @@ with sync_playwright() as p:
             normal = len(cnt) >= 3 and all(v >= 2 for v in cnt.values()) and total >= 12
             # destino disperso (etapa 3, v58.11): el planificador no junta lugares a más de 4 km del grupo del día, y la cima de Schmittenhöhe queda a 4,4 km del pueblo de Zell am See,
             # así que va sola en un día (cambio del planificador propuesto en los informes de las etapas 2 y 3, no hecho); ahí alcanza con que el plan use casi todos sus lugares
-            # v58.69: Rovaniemi también. Santa Claus Village, Santa Park y Snowman World están a 6,7 km. Hasta la v58.68 el Museo Regional de Laponia, que está adentro del Arktikum, ocupaba
-            # un lugar más y Snowman World quedaba afuera; ahora entran los 13 que se ofrecen y Snowman World (3 horas) va solo en un día
-            DISPERSOS = ('zellamsee', 'rovaniemi')
-            entera = n_of <= 16 and len(cnt) >= 1 and (city in DISPERSOS or all(v >= 2 for v in cnt.values())) and total >= 0.8 * n_of
-            conocido = not (normal or entera) and city in POCOS_POR_SUBIDAS and total >= POCOS_POR_SUBIDAS[city][0] and len(cnt) >= POCOS_POR_SUBIDAS[city][1]
-            chk(normal or entera or conocido, f'{city} · B: el plan automático arma {len(cnt)} días con lugares {cnt}' + ('' if normal else f' (caso conocido de subidas: la ciudad tiene {len(rows)} y el armado usa pocos; piso: {POCOS_POR_SUBIDAS[city][0]} lugares en {POCOS_POR_SUBIDAS[city][1]} días o más)' if conocido else f' (la ciudad ofrece {n_of}: casi todos entran en menos días)'), cnt)
+            # v58.69: qué es un pueblo chico se sigue mirando con los lugares publicados (Malmö, Canterbury, Bamberg y Tartu ofrecen ahora 16 o menos y siguen con la regla de siempre);
+            # el 80 %, con los que se ofrecen, que son los que el armado puede usar
+            DISPERSOS = ('zellamsee',)
+            entera = len(rows) <= 16 and len(cnt) >= 1 and (city in DISPERSOS or all(v >= 2 for v in cnt.values())) and total >= 0.8 * n_of
+            conocido = not (normal or entera) and city in CASOS_CONOCIDOS and total >= CASOS_CONOCIDOS[city][0] and len(cnt) >= CASOS_CONOCIDOS[city][1]
+            chk(normal or entera or conocido, f'{city} · B: el plan automático arma {len(cnt)} días con lugares {cnt}' + ('' if normal else f' (caso conocido: la ciudad tiene {len(rows)} y el armado usa pocos; piso: {CASOS_CONOCIDOS[city][0]} lugares en {CASOS_CONOCIDOS[city][1]} días o más)' if conocido else f' (la ciudad ofrece {n_of}: casi todos entran en menos días)'), cnt)
             ids = {a['id'] for a in st['assign']}
             sub = SUBIDAS.get(city)
             if sub:   # v58.61: en una ciudad con subidas, la principal obligatoria va siempre (si funciona en estas fechas) y lo que está fuera del armado no entra

@@ -249,4 +249,23 @@ with sync_playwright() as p:
         chk(s['autoPrefs']['exclude'] == [G2], 'I: lo que queda guardado es lo que eligió', s['autoPrefs'].get('exclude'))
         chk(not errs, 'I: sin errores de página', errs[:3])
         pg.context.close()
+
+    @sec('J. Dos ciudades con distintos máximos')
+    def _():
+        # La Pinacoteca del Castello (museo) está adentro del Castillo Sforzesco (monumento). Un favorito pasa al que lo contiene si el armado lo pondría, y eso depende de los máximos
+        # de SU ciudad: los de la que se está mirando no cuentan (segunda revisión independiente, 1/1/2027)
+        PINACO, CASTILLO = 'wd-Q3905124', 'wd-Q23354'
+        tramos = [{'id': 'L1', 'city': 'milan', 'start': '2027-05-11', 'end': '2027-05-13', 'hotel': None}, {'id': 'L2', 'city': 'florencia', 'start': '2027-05-14', 'end': '2027-05-15', 'hotel': None}]
+        tren = {'type': 'tren', 'depT': '20:00', 'arrT': '22:00', 'arrDate': '2027-05-13'}
+        def gustos(m): return {'fitness': 6, 'priority': 'equilibrado', 'pace': 'normal', 'interests': {'monumento': m, 'museo': 3, 'paseo': 3, 'parque': 3}}
+        for que, mirada, milan, va, no in (('la ciudad que se mira pidió 0 monumentos; Milán, no', 0, 4, CASTILLO, PINACO), ('al revés: Milán pidió 0 monumentos', 4, 0, PINACO, CASTILLO)):
+            pg, errs = mk(b, 390)
+            setup(pg, 'florencia', '2027-05-14', '2027-05-15', extra={'trip': {'city': 'florencia', 'legs': tramos}, 'transfers': {'L1>L2': tren}, 'favs': [PINACO], 'cityPrefs': {'florencia': gustos(mirada), 'milan': gustos(milan)}})
+            pg.wait_for_timeout(1200); wz_abrir(pg, 3, ms=5000)
+            s, wz, dias, _d = generar(pg)
+            a = wz['args'][0]; todo = puestos(s)
+            chk(len(todo) >= 8 and va in a['favs'] and no not in a['favs'], f'J: {que}: se le pide al armado el que puede entrar', [len(todo), [i for i in (PINACO, CASTILLO) if i in a['favs']]])
+            chk(va in todo and no not in todo, f'J: {que}: y va ese, una sola vez', [i for i in (PINACO, CASTILLO) if i in todo])
+            chk(not errs, f'J: {que}: sin errores de página', errs[:3])
+            pg.context.close()
     b.close()

@@ -2,7 +2,7 @@ import { genPlaces } from './make.js';
 import { getRoute } from '../lib/routing.js';
 import { distKm } from '../lib/utils.js';
 import { ic } from '../lib/icons.js';
-import { leerRepetidos, ordenBase, prestaPuesto, listaVisible } from '../lib/repetidos.js';
+import { leerRepetidos, ordenBase, prestaPuesto, listaVisible, entradaAparte } from '../lib/repetidos.js';
 import { ZONAS } from '../lib/zonas.js';
 
 export const CATS = {
@@ -80,7 +80,7 @@ function juntarRepetidos(id, raw) {
     // la fila de siempre con el horario (6 a 8), el precio (10) y las marcas (12) de la parte indicada; el tiempo de visita sigue con su propia marca
     const conDatos = f && d ? genPlaces([[...f.slice(0, 6), d[6], d[7], d[8], f[9], d[10], f[11], ['h', 's', 'p', 'v', 'm'].filter(m => ('vm'.includes(m) ? f : d)[12].includes(m)).join('')]])[0] : k;
     const gemelo = g.ocultos.find(o => o.tipo === '=' && de.get(o.id).wiki);
-    const nuevo = { ...k, ...conDatos, wiki: k.wiki || (gemelo ? de.get(gemelo.id).wiki : null), incluye: g.ocultos.map(o => ({ id: o.id, name: de.get(o.id).name, tipo: o.tipo })) };
+    const nuevo = { ...k, ...conDatos, wiki: k.wiki || (gemelo ? de.get(gemelo.id).wiki : null), incluye: g.ocultos.map(o => ({ id: o.id, name: de.get(o.id).name, tipo: o.tipo, ...(o.tipo === '+' && entradaAparte(conDatos, de.get(o.id)) ? { aparte: true } : {}) })) };
     g.sola = k.visit;
     g.entera = mano.has(k.id) ? k.visit : g.min || Math.max(k.visit, ...g.ocultos.filter(o => o.tipo !== '-').map(o => de.get(o.id).visit));
     BY_ID[k.id] = nuevo;

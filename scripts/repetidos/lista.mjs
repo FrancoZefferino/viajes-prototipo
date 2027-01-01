@@ -109,7 +109,7 @@ export const REPETIDOS = {
   ],
   // Ámsterdam
   amsterdam: [
-    { queda: 'Q1429748', nombre: 'Munttoren', adentro: { Q683180: 'Muntplein' } },   // 0 m
+    { queda: 'Q1429748', nombre: 'Munttoren', adentro: { Q683180: 'Muntplein' }, datosDe: 'Q683180' },   // 0 m, la torre se mira desde la plaza
     { queda: 'Q839050', nombre: 'Plaza Dam', adentro: { Q473851: 'Nationaal Monument op de Dam' } },   // 65 m
     { queda: 'Q1568693', nombre: 'Nieuwmarkt', adentro: { Q2466999: 'Waag' } },   // 28 m, está en esa plaza (Wikipedia)
     { queda: 'Q1409805', nombre: 'Leidseplein', noEs: { Q2260956: 'Leidsepoort' } },   // 87 m, derribada en 1862 (Wikipedia)
@@ -151,7 +151,7 @@ export const REPETIDOS = {
   // Florencia
   florencia: [
     { queda: 'Q10855544', nombre: 'Galería de la Academia de Florencia', adentro: { Q179900: 'David' } },   // 52 m, está en el que queda
-    { queda: 'Q1357573', nombre: 'Capilla de los Médici', adentro: { Q660876: 'Sacristía Nueva de San Lorenzo' } },   // 56 m, es parte del que queda y el que queda lo tiene como parte
+    { queda: 'Q1357573', nombre: 'Capilla de los Médici', adentro: { Q660876: 'Sacristía Nueva de San Lorenzo' }, min: 45 },   // 56 m, es parte del que queda y el que queda lo tiene como parte
     { queda: 'Q51175', nombre: 'Iglesia de Santa María Novella', adentro: { Q2593098: 'Capilla Tornabuoni' } },   // 92 m, está en el que queda y es parte del que queda y el que queda lo tiene como parte
     { queda: 'Q1062114', nombre: 'Iglesia de la Santa Trinidad de Florencia', adentro: { Q526637: 'Capilla Sassetti' } },   // 17 m, está en el que queda y es parte del que queda y el que queda lo tiene como parte
     { queda: 'Q51177', nombre: 'Basílica de la Santa Cruz', adentro: { Q600355: 'Capilla Pazzi' }, min: 60, datosDe: 'Q600355' },   // 119 m, está en el que queda y es parte del que queda y el que queda lo tiene como parte
@@ -159,7 +159,7 @@ export const REPETIDOS = {
     { queda: 'Q271928', nombre: 'Palazzo Vecchio', adentro: { Q1089115: 'Studiolo de Francisco I' } },   // 55 m, está en el que queda y es parte del que queda
     { queda: 'Q839746', nombre: 'Loggia della Signoria', adentro: { Q599034: 'Perseo con la cabeza de Medusa' } },   // 11 m, está en el que queda y el que queda lo tiene como parte
     { queda: 'Q849846', nombre: 'Plaza de la Señoría', adentro: { Q645374: 'Fuente de Neptuno' } },   // 44 m, está en el que queda
-    { queda: 'Q29286', nombre: 'Palacio Pitti', adentro: { Q866498: 'Galería Palatina' }, datosDe: 'Q866498' },   // 6 m, está en el que queda y es parte del que queda y el que queda lo tiene como parte
+    { queda: 'Q29286', nombre: 'Palacio Pitti', adentro: { Q866498: 'Galería Palatina' }, min: 120, datosDe: 'Q866498' },   // 6 m, está en el que queda y es parte del que queda y el que queda lo tiene como parte
     { queda: 'Q7406653', nombre: 'Museo Salvatore Ferragamo', adentro: { Q281532: 'Palazzo Spini Feroni' } },   // 0 m, el que queda está ahí
     { queda: 'Q1283790', nombre: 'Plaza de la República', adentro: { Q96747966: 'Colonna dell\'abbondanza' } },   // 40 m, está en el que queda
     { queda: 'Q917483', nombre: 'Loggia del Mercato Nuovo', adentro: { Q1713758: 'Fontana del Porcellino' } },   // 12 m, está en el que queda
@@ -214,7 +214,7 @@ export const REPETIDOS = {
   sevilla: [
     { queda: 'Q231606', nombre: 'Catedral de Santa María de la Sede de Sevilla', adentro: { Q834479: 'Giralda', Q6153784: 'Tumba de Cristóbal Colón' }, min: 90 },   // Q834479: 78 m, es parte del que queda y el que queda lo tiene como parte; Q6153784: 44 m, está en el que queda
     { queda: 'Q8343569', nombre: 'Centro Andaluz de Arte Contemporáneo de Sevilla', adentro: { Q97641872: 'Antiguo Monasterio de la Cartuja de Santa María de las Cuevas' } },   // 26 m, lo ocupa el que queda y el que queda está ahí
-    { queda: 'Q3087671', nombre: 'Metropol Parasol', adentro: { Q3906567: 'Plaza de la Encarnación' } },   // 36 m, está en esa plaza (Wikipedia)
+    { queda: 'Q3087671', nombre: 'Metropol Parasol', adentro: { Q3906567: 'Plaza de la Encarnación' }, min: 45 },   // 36 m, está en esa plaza (Wikipedia)
   ],
   // Oporto
   oporto: [
@@ -639,7 +639,6 @@ export const REPETIDOS = {
   // Utrecht
   utrecht: [
     { queda: 'Q1624224', nombre: 'Museum Speelklok', adentro: { Q2150534: 'Buurkerk' } },   // 35 m, lo ocupa el que queda y el que queda está ahí
-    { queda: 'Q2724638', nombre: 'Domplein', noEs: { Q2199749: 'Traiectum ad Rhenum' } },   // 46 m, está enterrado debajo de la plaza (Wikipedia)
   ],
   // Tirana
   tirana: [
@@ -697,7 +696,7 @@ export const REPETIDOS = {
   // Nantes
   nantes: [
     { queda: 'Q1423005', nombre: 'Catedral de Nantes', adentro: { Q1026644: 'Tumba de Francisco II de Bretaña' } },   // 24 m, está en el que queda
-    { queda: 'Q1289258', nombre: 'Castillo de los duques de Bretaña', adentro: { osmn2069132743: 'Musée d\'histoire de Nantes' }, datosDe: 'osmn2069132743' },   // 58 m, está en el que queda y ocupa el que queda y ocupa el castillo (Wikipedia)
+    { queda: 'Q1289258', nombre: 'Castillo de los duques de Bretaña', adentro: { osmn2069132743: 'Musée d\'histoire de Nantes' } },   // 58 m, está en el que queda y lo ocupa (Wikipedia). Sin datosDe: el castillo tiene el horario y la entrada gratis confirmados
     { queda: 'osmw454524397', nombre: 'Le Chronographe', adentro: { osmn1571542382: 'Site Gallo Romain Saint-Lupien' } },   // 31 m
   ],
   // Lille
@@ -857,7 +856,7 @@ export const REPETIDOS = {
   ],
   // York
   york: [
-    { queda: 'Q1426965', nombre: 'Abadía de Santa María', adentro: { Q2883914: 'Jardines del Museo de York' }, min: 45 },   // 89 m
+    { queda: 'Q1426965', nombre: 'Abadía de Santa María', adentro: { Q2883914: 'Jardines del Museo de York' }, min: 45 },   // 89 m, las ruinas están en el medio de ese parque, que es chico y gratis (Wikipedia). Figura como un museo de 90 min: el museo que hay ahí es el de Yorkshire, y se sigue ofreciendo
     { queda: 'osmr2755833', nombre: 'Clifford\'s Tower', igual: { Q80637: 'Castillo de York' } },   // 1 m
   ],
   // Windsor
@@ -1013,7 +1012,7 @@ export const REPETIDOS = {
   ],
   // Canterbury
   canterbury: [
-    { queda: 'Q29265', nombre: 'Catedral de Canterbury', adentro: { osmw151291016: 'Christchurch Gate' } },   // 141 m, es la entrada al recinto (Wikipedia)
+    { queda: 'Q29265', nombre: 'Catedral de Canterbury', adentro: { osmw151291016: 'Christchurch Gate' }, min: 60 },   // 141 m, es la entrada al recinto (Wikipedia)
   ],
   // Montreux
   montreux: [

@@ -30,6 +30,14 @@ def inicio(pg): pg.evaluate("App.tab('home')"); pg.wait_for_timeout(450)
 def texto(pg): return pg.evaluate("document.querySelector('#pbody').innerText")
 def caja(pg, sel): return pg.evaluate("s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return {l: r.left, r: r.right, t: r.top + scrollY, b: r.bottom + scrollY, w: r.width, h: r.height}; }", sel)
 def estilo(pg, sel, prop): return pg.evaluate("([s, p]) => { const e = document.querySelector(s); return e ? getComputedStyle(e)[p] : null; }", [sel, prop])
+def estilo_quieto(pg, sel, prop):
+    """El mismo dato cuando ya dejó de cambiar. Los botones pasan de un color a otro en 0,15 s (.btn, en style.css): en una máquina lenta se leía el último paso de ese cambio
+    (v58.69, en GitHub: rgb(114, 86, 231) en vez de rgb(115, 87, 232)). Espera a leer dos veces seguidas lo mismo, 2 segundos como mucho."""
+    v = estilo(pg, sel, prop)
+    for _ in range(10):
+        pg.wait_for_timeout(200); antes, v = v, estilo(pg, sel, prop)
+        if v == antes: break
+    return v
 def hay(pg, sel): return pg.evaluate("s => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }", sel)
 def pantalla(pg): return pg.evaluate("[...document.querySelector('.app').classList].filter(c => c.startsWith('scr-')).join(' ')")
 def modal_abierto(pg): return pg.evaluate("document.querySelector('#modal').classList.contains('open')")
@@ -275,7 +283,8 @@ with sync_playwright() as p:
         setup(pg, 'roma', '2027-01-19', '2027-01-23', extra={'prefsDone': True})
         # v58.49: «Planificación inteligente» en 3 pasos. «Generar itinerario» está en el paso 3; el título, con su estrellita, es el mismo en los tres.
         wz_abrir(pg, 3, ms=2500)
-        chk(estilo(pg, '#wgo', 'backgroundColor') == VIOLETA and pg.evaluate("document.querySelector('#wgo').innerText.trim()") == 'Generar itinerario', 'D: «Generar itinerario» sigue en violeta', estilo(pg, '#wgo', 'backgroundColor'))
+        color = estilo_quieto(pg, '#wgo', 'backgroundColor')
+        chk(color == VIOLETA and pg.evaluate("document.querySelector('#wgo').innerText.trim()") == 'Generar itinerario', 'D: «Generar itinerario» sigue en violeta', color)
         chk(estilo(pg, '#modal h2 .ic.ai', 'color') == VIOLETA, 'D: …y la estrellita del título del planificador, también', estilo(pg, '#modal h2 .ic.ai', 'color'))
         chk(violetas(pg) == [], 'D: en el planificador no hay otro violeta', violetas(pg))
         chk(estilo(pg, '#mustbtn .ic', 'color') == VERDE and estilo(pg, '#exclbtn .ic', 'color') == VERDE, 'D: los íconos de Imprescindibles y de Excluir van en verde', (estilo(pg, '#mustbtn .ic', 'color'), estilo(pg, '#exclbtn .ic', 'color')))

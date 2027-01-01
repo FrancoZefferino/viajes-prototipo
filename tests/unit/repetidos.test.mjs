@@ -84,6 +84,7 @@ t(listaVisible(base, G, new Set()).ids !== base, 'no toca la lista que recibe');
   t([...usadosDe(S)].sort().join() === 'a,b,c,d,e1,e2,f,g,h', 'un viaje usa lo que tiene en sus días (también lo que quedó fuera de las fechas), sus favoritos, entradas, notas, paseos propios, imprescindibles y excursiones', [...usadosDe(S)]);
   t(!usadosDe(S).has('no'), 'lo excluido no cuenta como usado: excluirlo no lo trae de vuelta');
   t([...enDiasDe(S)].sort().join() === 'a,c', 'lo que se visita de verdad es lo de sus días y lo que tiene entrada (no lo que quedó fuera de las fechas, ni los favoritos)', [...enDiasDe(S)]);
+  t([...enDiasDe({ assign: [{ id: 'a', day: 0 }], tickets: [{ placeId: 'c', date: 'x' }, { placeId: 'd', date: 'y' }, null] }, e => e.date === 'y')].join() === 'a,d', 'una entrada para un día que no es del viaje no cuenta como visita');
   t(enDiasDe({}).size === 0 && enDiasDe(null).size === 0 && enDiasDe({ assign: [null, {}, { id: 'a' }], tickets: [null, {}] }).size === 0, 'y un viaje vacío o con datos rotos no falla');
   t(usadosDe({}).size === 0 && usadosDe(null).size === 0 && usadosDe({ assign: [null, {}], favs: null, tickets: [null], notes: null, customWalks: [null], autoPrefs: null }).size === 0, 'un viaje vacío o con datos rotos no usa nada y no falla');
 }
@@ -162,15 +163,33 @@ t(textoIncluye(ficha(['Centro de Arte Reina Sofía', '='])) === 'También figura
 t(textoIncluye(ficha(['Capilla Sixtina', '+'])) === 'En la misma visita: «Capilla Sixtina».', 'lo que está adentro', textoIncluye(ficha(['Capilla Sixtina', '+'])));
 t(textoIncluye(ficha(['A', '+'], ['B', '+'], ['C', '='], ['D', '-'])) === 'También figura como «C». En la misma visita: «A» y «B».', 'las dos cosas; lo que no es un lugar aparte no se nombra', textoIncluye(ficha(['A', '+'], ['B', '+'], ['C', '='], ['D', '-'])));
 t(textoIncluye(ficha(['D', '-'])) === '' && textoIncluye({ id: 'x', name: 'X' }) === '', 'sin nada que decir, nada');
+{
+  // un lugar gratis con un museo adentro que se paga: el museo ya no tiene su propia ficha con su precio, así que lo dice la del que queda
+  const k = { ...ficha(['Claustro', '+'], ['Museo Diocesano', '+']), price: 0 }; k.incluye[1].aparte = true;
+  t(textoIncluye(k) === 'En la misma visita: «Claustro» y «Museo Diocesano» (puede tener entrada aparte).', 'lo que puede tener su propia entrada se aclara', textoIncluye(k));
+  const ap = (queda, parte) => R.entradaAparte({ cat: 'monumento', price: 0, ...queda }, { cat: 'museo', price: 8, ...parte });
+  t(ap() && ap({ cat: 'parque' }) && ap({ price: null }), 'un museo con precio adentro de una iglesia, un castillo o un parque gratis', [ap(), ap({ cat: 'parque' }), ap({ price: null })]);
+  t(!ap({ price: 5 }) && !ap({}, { price: 0 }) && !ap({}, { cat: 'monumento' }) && !ap({ cat: 'museo' }), 'no si el que queda ya tiene precio, si el museo es gratis, si no es un museo, o si el que queda es el museo y lo de adentro, su edificio', [ap({ price: 5 }), ap({}, { price: 0 }), ap({}, { cat: 'monumento' }), ap({ cat: 'museo' })]);
+}
 t(textoIncluidoEn({ incluidoEn: { id: 'k', tipo: '=' } }, 'Museo Reina Sofía') === 'Es el mismo lugar que «Museo Reina Sofía».', 'la ficha de un repetido que el viaje ya tenía dice cuál es el otro');
 t(textoIncluidoEn({ incluidoEn: { id: 'k', tipo: '+' } }, 'Acrópolis') === 'Se ve en la misma visita que «Acrópolis».', 'o en qué visita está');
 t(textoIncluidoEn({ incluidoEn: { id: 'k', tipo: '-' } }, 'X') === '' && textoIncluidoEn({}, 'X') === '' && textoIncluidoEn({ incluidoEn: { id: 'k', tipo: '=' } }, '') === '', 'lo demás no dice nada');
 
 /* ---------- 8 · sugerencias: no proponer lo que ya se visita ---------- */
-t(mismaVisita(Q3, new Set(['wd-Q1'])) && mismaVisita(Q3, new Set(['wd-Q4'])), 'si el viaje ya tiene el Partenón, la Acrópolis es la misma visita');
-t(mismaVisita(D.BY_ID['wd-Q4'], new Set(['wd-Q3'])), 'y al revés');
-t(!mismaVisita(Q3, new Set(['wd-Q5'])) && !mismaVisita(D.BY_ID['wd-Q5'], new Set(['wd-Q3'])), 'lo que no es un lugar aparte no cuenta como visitado');
-t(!mismaVisita(Q3, new Set(['wd-Q2', 'wd-Q3'])) && !mismaVisita(D.BY_ID['wd-Q2'], new Set(['wd-Q1'])), 'dos lugares distintos no son la misma visita');
+// misma(lugar, …lo que el viaje ya tiene)
+const misma = (id, ...ya) => mismaVisita(typeof id === 'string' ? D.BY_ID[id] : id, new Set(ya), D.BY_ID);
+t(misma('wd-Q3', 'wd-Q1') && misma('wd-Q3', 'wd-Q4'), 'si el viaje ya tiene el Partenón, la Acrópolis es la misma visita');
+t(misma('wd-Q4', 'wd-Q3'), 'y al revés');
+t(!misma('wd-Q3', 'wd-Q5') && !misma('wd-Q5', 'wd-Q3'), 'lo que no es un lugar aparte no cuenta como visitado');
+t(!misma('wd-Q3', 'wd-Q2') && !misma('wd-Q2', 'wd-Q1', 'wd-Q3'), 'dos lugares distintos no son la misma visita');
+t(!misma(undefined, 'wd-Q1') && !misma({ id: 'x', name: 'x' }, 'x'), 'sin lugar, o uno sin repetidos, no');
+{
+  // K queda · E y F son el mismo lugar con otro nombre · A y B están adentro · N no es un lugar aparte
+  const l = [['E', '='], ['F', '='], ['A', '+'], ['B', '+'], ['N', '-']].map(([id, tipo]) => ({ id, name: id, tipo })), by = { K: { id: 'K', incluye: l }, ...Object.fromEntries(l.map(o => [o.id, { id: o.id, incluidoEn: { id: 'K', tipo: o.tipo } }])) };
+  const m = (id, ...ya) => mismaVisita(by[id], new Set(ya), by);
+  t(m('A', 'E') && m('E', 'A') && m('E', 'F') && m('K', 'F') && m('F', 'K'), 'con otro nombre en el viaje, lo de adentro ya se ve (el Museo Histórico Alemán y el Zeughaus), y al revés', [m('A', 'E'), m('E', 'A'), m('E', 'F'), m('K', 'F'), m('F', 'K')]);
+  t(!m('A', 'B') && !m('N', 'K', 'E') && !m('K', 'N'), 'dos partes distintas no son la misma visita, y lo que no es un lugar aparte no cuenta', [m('A', 'B'), m('N', 'K', 'E'), m('K', 'N')]);
+}
 
 /* ---------- 9 · al armar: lo que la persona había elegido y ahora se ve en otra visita ---------- */
 // Un imprescindible o un favorito de antes («Capilla Sixtina») pide la visita que lo contiene («Museos Vaticanos»). Si no, el armado pondría 30 minutos en la Capilla
@@ -216,11 +235,55 @@ da([['A'], [], { puede: sinK }], 'K /  | A>K', 'un imprescindible sí: el armado
 da([['K'], ['A'], { puede: sinK }], 'K / K | A>K', 'y un favorito que se ve en un imprescindible, también');
 da([[], ['A'], { puede: id => sinK(id) && id !== 'A' }], ' / K | A>K', 'si tampoco entraba solo, da lo mismo');
 da([[], ['K', 'E'], { puede: sinK }], ' / E | K=E', 'de dos gemelos elegidos va el que puede entrar');
+// (Los que siguen son de la segunda revisión, también del 1/1/2027: en Roma, con solo lo gratuito, marcar «Monumento a Víctor Manuel II» como favorito hacía desaparecer el Altar de la Patria.)
+const soloK = id => id === 'K';
+da([[], ['E'], { puede: soloK }], ' / K | E=K', 'un gemelo favorito que no puede entrar pide el que queda, que sí puede: marcarlo no hace desaparecer el lugar');
+da([[], ['E', 'F'], { puede: soloK }], ' / K | E=K,F=K', 'también con dos');
+da([[], ['E'], { puede: () => false }], ' / E | ', 'si no puede ninguno, queda como lo eligió');
+da([[], ['E'], { puede: soloK, excluidos: ['K'] }], ' / E | ', 'y nunca trae uno excluido');
+da([['E'], [], { puede: soloK }], 'E /  | ', 'un imprescindible entra igual: se respeta el nombre que eligió');
+da([['K'], ['B'], { fijos: ['A'] }], 'K / K | B>K', 'con el conjunto imprescindible, otra parte favorita se ve ahí, aunque ya haya una parte fija');
+da([['K', 'B'], [], { fijos: ['A'] }], 'K /  | B>K', 'y si las dos cosas son imprescindibles, también');
+da([['E'], ['B', 'K'], { fijos: ['A'] }], 'K / K | E=K,B>K', 'lo mismo si el conjunto se pidió con otro nombre');
+da([['K'], ['E'], { fijos: ['A'], excluidos: ['K'] }], 'K /  | ', 'un conjunto imprescindible que quedó fuera de las fechas no cuenta: su gemelo favorito no se suma a la parte fija');
 // Excluir un lugar es excluirlo con todos sus nombres: si no, al sacar el «Museo Nacional Centro de Arte Reina Sofía» aparecía el «Museo Reina Sofía»
 const fuera = (ids, salvo = []) => conSusNombres(ids, gr, new Set(salvo)).sort().join();
 t(fuera(['E']) === 'E,F,K' && fuera(['K']) === 'E,F,K', 'excluir un nombre excluye el lugar, con todos sus nombres', [fuera(['E']), fuera(['K'])]);
 t(fuera(['A']) === 'A' && fuera(['N', 'x', 'no-existe']) === 'N,no-existe,x' && fuera([]) === '', 'excluir una parte no excluye el conjunto, y lo demás queda igual', [fuera(['A']), fuera(['N', 'x'])]);
 t(fuera(['E'], ['K']) === 'E,F', 'si la persona eligió el otro nombre, excluir uno es sacar el repetido: el elegido queda', fuera(['E'], ['K']));
+// Todas las combinaciones de un grupo (K queda, E es su gemelo, A y B están adentro): cada uno puede ser imprescindible, favorito, fijo, excluido y de los que el armado no pondría. Son 160.000
+// y se mira lo que le llega al armado: lo que se ve (listaVisible), menos lo fijo y lo excluido, y de eso lo pedido como imprescindible o lo que puede entrar.
+{
+  const ids = ['K', 'E', 'A', 'B'], NOMBRES = ['K', 'E'], PARTES = ['A', 'B'], partes = Array.from({ length: 16 }, (_, m) => ids.filter((_x, i) => (m >> i) & 1));
+  const g1 = [{ queda: 'K', ocultos: [{ id: 'E', tipo: '=' }, { id: 'A', tipo: '+' }, { id: 'B', tipo: '+' }], min: 0, datos: null }], i1 = inc.filter(o => ids.includes(o.id));
+  const by = { K: { id: 'K', incluye: i1 }, ...Object.fromEntries(i1.map(o => [o.id, { id: o.id, incluidoEn: { id: 'K', tipo: o.tipo } }])) };
+  const MAL = { 'dos nombres del mismo lugar': 0, 'el conjunto y una parte': 0, 'otro nombre de algo ya fijo': 0, 'una parte de algo ya fijo': 0, 'el conjunto con una parte ya fija, sin que sea imprescindible': 0, 'un imprescindible que se pierde': 0,
+    'un favorito que podía entrar y se pierde': 0, 'un favorito que hace desaparecer el lugar': 0, 'algo excluido que vuelve': 0 };
+  const ej = {}, mal = (k, o) => { MAL[k]++; ej[k] = ej[k] || o; };
+  let n = 0;
+  for (const must of partes) for (const favs of partes) for (const fijos of partes) for (const excl of partes) {
+    if (excl.some(x => must.includes(x) || fijos.includes(x))) continue;   // lo excluido no se puede elegir como imprescindible, y lo fijo no se toca
+    const F = new Set(fijos), X = new Set(conSusNombres(excl, by, new Set([...must, ...favs, ...fijos])).filter(x => !F.has(x)));
+    for (const no of partes) {
+      n++;
+      const puede = i => !no.includes(i), r = loQueSeVisita({ must, favs }, by, { fijos: F, excluidos: X, puede });
+      const C = listaVisible(['K'], g1, new Set([...fijos, ...r.must, ...r.favs]), F, true).ids.filter(i => !X.has(i) && !F.has(i) && (r.must.includes(i) || puede(i)));
+      const hay = i => C.includes(i) || F.has(i), nombre = NOMBRES.some(hay), parteFija = PARTES.some(i => F.has(i)), o = { must, favs, fijos, excl, no, pide: [r.must, r.favs], entran: C };
+      const nC = NOMBRES.filter(i => C.includes(i)), pC = PARTES.filter(i => C.includes(i)), fijo = NOMBRES.some(i => F.has(i));
+      if (nC.length > 1) mal('dos nombres del mismo lugar', o);
+      if (nC.length && pC.length) mal('el conjunto y una parte', o);
+      if (nC.length && fijo) mal('otro nombre de algo ya fijo', o);
+      if (pC.length && fijo) mal('una parte de algo ya fijo', o);
+      if (nC.length && parteFija && !must.some(i => NOMBRES.includes(i))) mal('el conjunto con una parte ya fija, sin que sea imprescindible', o);
+      if (must.some(i => !hay(i) && !nombre)) mal('un imprescindible que se pierde', o);
+      if (favs.some(i => !X.has(i) && puede(i) && !hay(i) && !nombre && !(NOMBRES.includes(i) && parteFija))) mal('un favorito que podía entrar y se pierde', o);
+      if (!C.length && !fijos.length && puede('K') && !X.has('K')) mal('un favorito que hace desaparecer el lugar', o);
+      if (C.some(i => X.has(i)) || (excl.some(i => NOMBRES.includes(i)) && nC.length && ![...must, ...favs].some(i => NOMBRES.includes(i)))) mal('algo excluido que vuelve', o);
+    }
+  }
+  t(n === 160000, 'se miran las 160.000 combinaciones', n);
+  for (const k of Object.keys(MAL)) t(MAL[k] === 0, `en ninguna hay ${k}`, [MAL[k], ej[k]]);
+}
 // ¿El armado lo pondría sin que nadie lo pida? Un favorito solo pasa al que lo contiene si la respuesta es sí (o si tampoco entraba solo)
 {
   const lugar = (extra = {}) => ({ id: 'wd-Q9', name: 'Museo de prueba', cat: 'museo', open: '10:00', close: '18:00', price: 12, est: '', ...extra }), torre = { id: 'eiffel', name: 'Torre', cat: 'monumento', open: '09:30', close: '23:00', price: 29 };

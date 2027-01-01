@@ -48,11 +48,11 @@ Cada paseo generado lleva dos formas del mismo recorrido: `traza` (el recorrido 
 
 En el catálogo había lugares cargados dos veces con distinto nombre (el «Museo Reina Sofía» y el «Museo Nacional Centro de Arte Reina Sofía») y otros que se ven sí o sí en la visita de uno más grande (la Capilla Sixtina y los Museos Vaticanos). El armado ponía los dos, muchas veces el mismo día. Pedido por Franco el 30/12/2026, hecho y medido el 31/12/2026 y el 1/1/2027. La guía completa (cómo se anota, qué no es un repetido, casos conocidos) está en `scripts/repetidos/LEEME.md`.
 
-- **La regla, la misma en todas las ciudades: si con visitar uno ya viste el otro, se ofrece uno solo.** Se revisaron las 250 ciudades: 617 repetidos en 180 (56 son el mismo lugar con otro nombre, 514 están adentro de otro y 47 no son un lugar para visitar aparte, como un museo que cerró o un palacio que ya no existe). Otros 348 pares se parecen, se miraron uno por uno y no lo son. Ante la duda no se junta. No se tocan los barrios, los parques y las islas con cosas adentro, las torres y cúpulas con entrada propia ni los museos de un mismo edificio que se visitan por separado.
-- **Nada se borra.** El repetido sigue en los datos con su número de siempre, porque los viajes guardados apuntan a él. Lo que cambia es lo que se ofrece: el armado, el mapa, Explorar, los imprescindibles, las sugerencias y la cantidad de lugares de cada ciudad muestran uno solo (9.936 lugares de los 10.553 publicados; París dice 113 y no 120).
-- **El que queda** es el que la gente busca y el que abarca la visita: la Acrópolis, no el Partenón. Dura la visita completa, siempre como estimado (la Acrópolis pasa de 45 min a 2 h; la Alhambra, de 1 h 15 a 3 h; 102 lugares en total), y su ficha dice «En la misma visita: …» o «También figura como…». Buscar «Partenón» trae la Acrópolis. Lo escrito a mano no se esconde nunca.
+- **La regla, la misma en todas las ciudades: si con visitar uno ya viste el otro, se ofrece uno solo.** Se revisaron las 250 ciudades: 616 repetidos en 180 (56 son el mismo lugar con otro nombre, 514 están adentro de otro y 46 no son un lugar para visitar aparte, como un museo que cerró o un palacio que ya no existe). Otros 350 pares se parecen, se miraron uno por uno y no lo son. Ante la duda no se junta. No se tocan los barrios, los parques y las islas con cosas adentro, las torres y cúpulas con entrada propia ni los museos de un mismo edificio que se visitan por separado.
+- **Nada se borra.** El repetido sigue en los datos con su número de siempre, porque los viajes guardados apuntan a él. Lo que cambia es lo que se ofrece: el armado, el mapa, Explorar, los imprescindibles, las sugerencias y la cantidad de lugares de cada ciudad muestran uno solo (9.937 lugares de los 10.553 publicados; París dice 113 y no 120).
+- **El que queda** es el que la gente busca y el que abarca la visita: la Acrópolis, no el Partenón. Dura la visita completa, siempre como estimado (la Acrópolis pasa de 45 min a 2 h; la Alhambra, de 1 h 15 a 3 h; 105 lugares en total), y su ficha dice «En la misma visita: …» o «También figura como…». Si es un lugar gratis con un museo adentro que se paga (el Castillo de Nantes, la Catedral de Amalfi), agrega «(puede tener entrada aparte)». Buscar «Partenón» trae la Acrópolis. Lo escrito a mano no se esconde nunca.
 - **Los viajes guardados no pierden nada**: el que ya usaba un repetido (en sus días, favoritos, entradas, notas, paseos o excursiones) lo sigue viendo. Si algo de adentro se visita aparte, el que lo contiene dura lo de siempre: no se cuenta dos veces.
-- **Al armar, lo que la persona eligió no se pierde y nunca va dos veces.** Pedir algo que está adentro es pedir la visita que lo contiene, y el resultado lo dice. Con los dos nombres de un mismo lugar elegidos va uno solo, y excluir un lugar lo excluye con todos sus nombres. Un favorito no pasa a un lugar que el armado no pondría (se paga y se pidió solo lo gratuito, abre a las 15, es de un tipo que se puso en cero): queda como estaba.
+- **Al armar, lo que la persona eligió no se pierde y nunca va dos veces.** Pedir algo que está adentro es pedir la visita que lo contiene, y el resultado lo dice. Con los dos nombres de un mismo lugar elegidos va uno solo, y excluir un lugar lo excluye con todos sus nombres. Un favorito no pasa a un lugar que el armado no pondría (se paga y se pidió solo lo gratuito, abre a las 15, es de un tipo que se puso en cero en esa ciudad): queda como estaba. Y marcar un favorito nunca hace desaparecer el lugar: si ese nombre no puede entrar y el otro sí, va el otro.
 - **Lo importante sigue protegido** (v58.68): si el repetido era de los 3 primeros monumentos o museos, el que queda es de los 3 primeros del suyo (Ronda, Timișoara, Bratislava, Dresde, Carcasona, Annecy y Bari). Un edificio que ya no existe no presta su importancia: el Coloso era el primero de Rodas, y eso no hace del fuerte del puerto lo primero para ver.
 - **La causa, arreglada.** El importador no reconocía lo escrito a mano cuando su título de Wikipedia era una redirección; ahora lo compara por su número de Wikidata. Y una prueba avisa si aparece un par nuevo evidente (mismo nombre, mismo punto o misma página de Wikipedia) que nadie miró.
 - **Un horario mal leído, también.** Cuando OpenStreetMap trae la mañana y la tarde en dos reglas («Mo-Sa 10:00-13:00; Mo-Fr 15:00-17:30»), el importador se quedaba con la segunda y el lugar parecía abrir recién a la tarde. Cambian 6 lugares de 5 ciudades (Annecy, Faro, Rothenburg, Segovia y Split); el Museo Arqueológico de Split no salía nunca en un viaje y ahora sale.
@@ -66,19 +66,19 @@ Medido contra la v58.68 en las 180 ciudades con repetidos (540 viajes de 2, 3 y 
 | Viajes con una misma visita puesta dos veces | 310 | 0 |
 | …y las dos el mismo día | 281 | 0 |
 | Visitas de más por repetidos | 455 | 0 |
-| Visitas a algo que no es un lugar aparte | 30 | 0 |
-| Visitas (sin contar paseos) | 10.097 | 9.821 |
-| …de esas, distintas | 9.612 | 9.821 |
+| Visitas a algo que no es un lugar aparte | 27 | 0 |
+| Visitas (sin contar paseos) | 10.097 | 9.823 |
+| …de esas, distintas | 9.615 | 9.823 |
 | Lo más importante que entra | 3.136 de 3.168 | 3.117 de 3.150 |
 | Días con visitas | 1.761 | 1.751 |
 | Días libres (sin visitas) | 39 | 49 |
-| Días con 3 visitas o menos | 70 | 88 |
+| Días con 3 visitas o menos | 70 | 87 |
 | …contando solo visitas distintas: días con una o dos | 25 | 15 |
-| Días que terminan antes de las 15:00 | 173 | 184 |
-| Visitas que llegan antes de abrir o se pasan del cierre | 28 | 28 |
+| Días que terminan antes de las 15:00 | 173 | 186 |
+| Visitas que llegan antes de abrir o se pasan del cierre | 28 | 25 |
 | El día que termina más tarde | 19:05 | 19:42 |
-| Kilómetros a pie, en total | 4.389 | 4.432 |
-| Saltos de más de 1,2 km, en total | 746 | 780 |
+| Kilómetros a pie, en total | 4.389 | 4.427 |
+| Saltos de más de 1,2 km, en total | 746 | 778 |
 
 Lo importante que falta es casi siempre por horario o por tiempo, igual que antes. En Toulouse, por ejemplo, el Museo de los Agustinos tomó el horario confirmado de su convento y cierra justo los dos días del viaje medido (martes y miércoles): antes se proponía cerrado.
 

@@ -187,6 +187,7 @@ export const DISTINTOS = {
     ['Q770631', 'Q898260'],   // Plaza del Mercado · Iglesia de San Adalberto (102 m)
     ['Q770631', 'Q1786361'],   // Plaza del Mercado · Torre del Ayuntamiento de Cracovia (58 m)
     ['Q770631', 'Q7635861'],   // Plaza del Mercado · Galeria Sztuki Polskiej XIX wieku w Sukiennicach (4 m)
+    ['Q1420580', 'Q198591'],   // Iglesia de San Miguel y San Estanislao (Skałka) · Krypta Zasłużonych na Skałce: la cripta, con su entrada
     ['Q286522', 'Q11787222'],   // Fábrica de Oskar Schindler · Muzeum Sztuki Współczesnej w Krakowie (57 m)
     ['Q1363724', 'Q3394795'],   // Puerta de San Florián · Iglesia de San Florián (345 m)
   ],
@@ -437,6 +438,7 @@ export const DISTINTOS = {
   ],
   utrecht: [   // Utrecht
     ['Q936545', 'Q3368242'],   // Catedral de San Martín · Domtoren (66 m)
+    ['Q2724638', 'Q2199749'],   // Domplein · Traiectum ad Rhenum (46 m): los restos romanos están abajo de la plaza y se visitan aparte, bajo tierra
   ],
   tirana: [   // Tirana
     ['Q637170', 'Q3372379'],   // Museo arqueológico nacional · Sheshi Nënë Tereza (70 m)

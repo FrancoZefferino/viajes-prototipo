@@ -75,7 +75,7 @@ function verLosDelViaje(sumar = false) {
   if (ARMANDO) { verRepetidos(ARMANDO.usados, ARMANDO.fijos, true); return; }
   const usa = usadosDe(S);
   EN_USO = sumar ? new Set([...EN_USO, ...usa]) : usa;
-  verRepetidos(EN_USO, enDiasDe(S));
+  verRepetidos(EN_USO, enDiasDe(S, t => dIdx(t.date, t.placeId) >= 0));
 }
 function applyCity(id) {
   const c = getCity(id);
@@ -3543,9 +3543,11 @@ async function buildWizard(chosen) {
   // v58.69 · Lugares repetidos: qué se le pide al armado por lo elegido (loQueSeVisita, en lib/repetidos.js). Un imprescindible o un favorito de antes que se ve en la visita
   // de otro (la Capilla Sixtina) pide esa visita (los Museos Vaticanos); un lugar elegido con sus dos nombres se pide una vez; y si ya está fijo (fijos: los días que no se
   // rehacen y las entradas para un día del viaje), no se pide de nuevo. Lo que cambió se dice al terminar. Lo excluido y lo que quedó fuera de las fechas no recibe pedidos.
+  // Los máximos por día de cada tipo son los de la ciudad de cada lugar: la que se está mirando usa lo elegido en el formulario; las demás, sus propias preferencias.
+  const mirada = S.trip.city, maxDe = city => (city === mirada ? perDay : perDayOther(perDayFrom(profileFor(S, city).interests), { walks }));   // un 0 en paseos se respeta en cada ciudad; tiendas, siempre 0
   const fijos = new Set([...kept.filter(a => journeys()[a.day]).map(a => rootOf(BY_ID[a.id] || { id: a.id }).id), ...S.tickets.filter(t => dIdx(t.date, t.placeId) >= 0).map(t => t.placeId)]);
   const { must, favs, pasaron } = loQueSeVisita({ must: [...WZ.must].filter(id => BY_ID[id]), favs: S.favs.filter(id => BY_ID[id]) }, BY_ID, { fijos, excluidos: new Set(exclude.filter(id => !fijos.has(id))),
-    puede: id => entraSolo(BY_ID[id], { gratis: freeOn, exterior: outsideOn, tope: perPersonCap(BY_ID[id].city), cupo: perDay }) });
+    puede: id => entraSolo(BY_ID[id], { gratis: freeOn, exterior: outsideOn, tope: perPersonCap(BY_ID[id].city), cupo: maxDe(BY_ID[id].city) }) });
   // v58.61 · Subidas («juntos y en un solo viaje»): si un día que no se arma ya tiene un lugar de una subida (o hay una entrada para ese día),
   // los demás lugares de esa subida no se proponen para los días que se arman: sería subir otra vez. Lo imprescindible y lo que tiene entrada
   // entran igual. (En un día que se completa no hace falta: el armado ve lo que el día ya tiene y suma ahí lo de su subida.)
@@ -3582,9 +3584,7 @@ async function buildWizard(chosen) {
     for (const tanda of tandas) {
       applyCity(tanda.city);
       const ks = tanda.ks, c = getCity(tanda.city);
-      // la ciudad que se está mirando usa lo elegido en el formulario; las demás, sus propias preferencias
-      const pf = perDayFrom(profileFor(S, tanda.city).interests);
-      const pd = tanda.city === cur ? perDay : perDayOther(pf, { walks });   // un 0 en paseos se respeta en cada ciudad; tiendas, siempre 0
+      const pd = maxDe(tanda.city);
       ks.forEach(k => { capOf[k] = pd; });
       const slots = ks.map(k => { const w = windowOf(k), uu = untilUser(k), tu = isFinite(w.until) ? w.until : undefined; return { from: fromOf[k], until: uu == null ? tu : tu == null ? uu : Math.min(tu, uu), keep: fillDays.has(k) ? kept.filter(a => a.day === k).map(a => a.id) : [] }; });
       const legMs = Math.max(1500, Math.round((window.__WZ_MS || budgetMs) * ks.length / totalDays));
@@ -4011,7 +4011,7 @@ function earlyCands(d, fuera = null) {
   const pre = [];
   order.forEach((it, rank) => {
     if (it.cat === 'excursion' || it.virtual || it.custom || inTrip.has(it.id) || (fuera && fuera.has(it.id))) return;
-    if (mismaVisita(it, inTrip)) return;   // v58.69: la Acrópolis, si el viaje ya tiene el Partenón
+    if (mismaVisita(it, inTrip, BY_ID)) return;   // v58.69: la Acrópolis, si el viaje ya tiene el Partenón
     if ((it.closed || []).includes(dt.getDay()) || (it.months && !it.months.includes(dt.getMonth() + 1))) return;
     // v58.61 · Subidas: no se proponen cumbres, glaciares ni casos dudosos (el armado no los elige), ni un lugar de arriba si el día no tiene ya
     // uno en su misma parada: una sugerencia no suma una subida ni parte la de otro día. «Cerca» se mide entre lugares del mismo nivel.
