@@ -2,10 +2,12 @@
 // · Horarios: hay un horario general y cada día puede tener el suyo. Se guardan con el viaje (S.autoPrefs.hours) para que el asistente los
 //   recuerde al volver a abrirlo. Un horario es { from, hard, until } en minutos: «Empezar a las», si hay un límite en «Terminar antes de las» y cuál es.
 //   El armado sigue recibiendo lo mismo que antes; esto solo es la memoria del formulario.
+// · v58.72: el asistente trae puesto un horario recomendado (09:00 a 19:30, o a 20:30 en Intenso) que se puede cambiar. rf y ru dicen que «Empezar a
+//   las» (rf) o «Terminar antes de las» (ru) es lo recomendado y nadie lo tocó: así sigue al ritmo elegido y «Mi viaje» no dice «Elegiste…».
 // · Tope diario: se muestra y se carga POR PERSONA, pero se guarda el total del grupo ({ amount, cur }), como hasta la v58.48
 //   (así una copia de seguridad o un viaje abierto con una versión anterior siguen valiendo lo mismo).
 import { hm, fmt } from './utils.js';
-import { START_DEFAULT, START_MIN, FROM_MAX, UNTIL_DEFAULT, ceil15 } from './wizhours.js';
+import { START_DEFAULT, START_MIN, FROM_MAX, UNTIL_DEFAULT, INICIO_RECOMENDADO, finRecomendado, ceil15 } from './wizhours.js';
 
 const MIN_SPAN = 90;        // un límite tiene que dejar al menos 1 h 30 min desde que arranca el día
 const MAX_OWN = 400;        // días con horario propio que se guardan (un viaje no tiene más)
@@ -13,17 +15,20 @@ const REF = /^[\w-]{1,40}:\d{1,4}$/;   // la misma clave que usan S.limits y S.s
 const entero = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 const r2 = n => Math.round(n * 100) / 100;
 
-export const defaultHours = () => ({ from: START_DEFAULT, hard: false, until: UNTIL_DEFAULT });
+export const defaultHours = () => ({ from: START_DEFAULT, hard: false, until: UNTIL_DEFAULT });   // el de la app, y el que traía puesto el asistente hasta la v58.71
+export const horarioRecomendado = pace => ({ from: INICIO_RECOMENDADO, hard: true, until: finRecomendado(pace), rf: true, ru: true });
+// Las marcas de «recomendado» de un horario, solo si valen (sin límite no hay hora recomendada)
+const marcas = o => ({ ...(o.rf === true ? { rf: true } : {}), ...(o.ru === true && o.hard === true ? { ru: true } : {}) });
 
 // Un horario guardado, saneado: lo que no se entiende vuelve al valor de siempre
 function cleanSlot(o) {
   const d = defaultHours();
   if (!o || typeof o !== 'object' || Array.isArray(o)) return d;
-  return { from: entero(o.from, START_MIN, FROM_MAX) ? o.from : d.from, hard: o.hard === true, until: entero(o.until, 360, 1439) ? o.until : d.until };
+  return { from: entero(o.from, START_MIN, FROM_MAX) ? o.from : d.from, hard: o.hard === true, until: entero(o.until, 360, 1439) ? o.until : d.until, ...marcas(o) };
 }
 const esSlot = o => !!o && typeof o === 'object' && !Array.isArray(o);
 
-// Los horarios guardados con el viaje → { gen, own } o null si no hay (viajes de antes de la v58.49: ahí se leen S.starts y S.limits)
+// Los horarios guardados con el viaje → { gen, own } (y v: 2 desde la v58.72, que guarda qué es recomendado) o null si no hay (viajes de antes de la v58.49: ahí se leen S.starts y S.limits)
 export function cleanHours(h) {
   if (!h || typeof h !== 'object' || Array.isArray(h) || !esSlot(h.gen)) return null;
   const own = {};
@@ -33,7 +38,15 @@ export function cleanHours(h) {
       if (!k.startsWith('__') && REF.test(k) && esSlot(h.own[k])) own[k] = cleanSlot(h.own[k]);
     }
   }
-  return { gen: cleanSlot(h.gen), own };
+  return { ...(h.v === 2 ? { v: 2 } : {}), gen: cleanSlot(h.gen), own };
+}
+
+// Con qué horario general abre el asistente. saved: lo que devuelve cleanHours (o null). Un viaje nuevo, con lo recomendado. Uno guardado, con lo suyo; pero
+// si es de antes de la v58.72 y quedó con lo que venía puesto (09:30, sin límite), nadie lo eligió: también abre con lo recomendado.
+export function horarioInicial(saved, pace) {
+  const r = horarioRecomendado(pace), g = saved && saved.gen, d = defaultHours();
+  if (!g || (saved.v !== 2 && g.from === d.from && !g.hard)) return r;
+  return { ...g, ...(g.ru ? { until: r.until } : {}) };
 }
 
 // Con qué horario abre un día. saved: lo que devuelve cleanHours (o null). start y limit: lo guardado en S.starts y S.limits para ese día.
@@ -72,13 +85,13 @@ export const slotLabel = ({ from, hard, until }) => (hard && until != null ? `${
 
 const mismo = (a, b) => a.from === b.from && a.hard === b.hard && (!a.hard || a.until === b.until);
 // Lo que se guarda de un horario. Sin límite, la hora que haya quedado escrita no vale nada: se guarda la de siempre (19:30), que es la que se ofrece al pedir una
-const slotDe = d => ({ from: d.from, hard: !!d.hard, until: d.hard ? d.until : UNTIL_DEFAULT });
+const slotDe = d => ({ from: d.from, hard: !!d.hard, until: d.hard ? d.until : UNTIL_DEFAULT, ...marcas(d) });
 
 // Lo que se guarda al generar: el general y los días que tienen horario propio
 export function hoursToSave(gen, days) {
   const own = {};
   for (const d of days) if (d.own && d.ref && REF.test(d.ref)) own[d.ref] = slotDe(d);
-  return { gen: slotDe(gen), own };
+  return { v: 2, gen: slotDe(gen), own };
 }
 
 // Desde Mi viaje se puede quitar el «Hasta las…» o el «Desde las…» de un día. Para que el asistente no lo vuelva a poner la próxima vez,

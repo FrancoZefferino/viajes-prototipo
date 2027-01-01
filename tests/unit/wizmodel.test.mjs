@@ -77,7 +77,7 @@ t(M.slotLabel({ from: '09:30', hard: true, until: null }) === 'Desde las 09:30',
 {
   const h = M.hoursToSave({ from: 600, hard: true, until: 1020 }, [
     { ref: 'L:0', own: false, from: 600, hard: true, until: 1020 }, { ref: 'L:1', own: true, from: 840, hard: false, until: 1170 }, { ref: null, own: true, from: 500, hard: false, until: 1170 }]);
-  t(JSON.stringify(h) === JSON.stringify({ gen: { from: 600, hard: true, until: 1020 }, own: { 'L:1': { from: 840, hard: false, until: 1170 } } }), 'se guarda el general y solo los días con horario propio', h);
+  t(JSON.stringify(h) === JSON.stringify({ v: 2, gen: { from: 600, hard: true, until: 1020 }, own: { 'L:1': { from: 840, hard: false, until: 1170 } } }), 'se guarda el general y solo los días con horario propio (v58.72: con la marca de que se sabe qué se eligió)', h);
   t(JSON.stringify(M.cleanHours(h)) === JSON.stringify(h), 'lo guardado pasa la limpieza tal cual');
   // sin «Hora máxima», la hora que quedó escrita en el formulario no vale nada: no se guarda (al volver a pedir una hora máxima se ofrece 19:30, no una vieja)
   const v = M.hoursToSave({ from: 600, hard: false, until: 1080 }, [{ ref: 'L:1', own: true, from: 840, hard: false, until: 1080 }, { ref: 'L:2', own: true, from: 570, hard: true, until: 900 }]);
@@ -99,6 +99,30 @@ t(M.slotLabel({ from: '09:30', hard: true, until: null }) === 'Desde las 09:30',
   t(d.own['L:2'] && d.own['L:2'].from === 570 && d.own['L:2'].hard === true && d.own['L:2'].until === 1020, 'si el inicio temprano venía del general, ese día pasa a arrancar a las 09:30', d);
   t(M.forgetLimit(null, 'L:1') === null && M.forgetStart(undefined, 'L:1') === null, 'sin horarios guardados no hay nada que tocar');
   t(JSON.stringify(h) === JSON.stringify({ gen: { from: 570, hard: false, until: 1170 }, own: { 'L:1': { from: 480, hard: true, until: 900 } } }), 'no se modifica el objeto recibido');
+}
+
+// ---------- v58.72 · lo que el asistente trae puesto, y cómo se sabe si la persona lo cambió ----------
+{
+  const J = x => JSON.stringify(x), R = M.horarioRecomendado || (() => ({})), G0 = M.horarioInicial || (() => ({}));
+  t(J(R('normal')) === J({ from: 540, hard: true, until: 1170, rf: true, ru: true }) && R('tranquilo').until === 1170, 'recomendado en Relajado y Equilibrado: 09:00 a 19:30, marcado como no elegido por la persona', R('normal'));
+  t(R('intenso').until === 1230 && R('intenso').from === 540, 'recomendado en Intenso: 09:00 a 20:30', R('intenso'));
+  t(J(G0(null, 'normal')) === J(R('normal')), 'un viaje nuevo abre con lo recomendado');
+  // un viaje de antes de la v58.72 que quedó con lo que venía puesto (09:30, sin límite): nadie eligió eso, así que también abre con lo recomendado
+  t(J(G0(M.cleanHours({ gen: { from: 570, hard: false, until: 1170 }, own: {} }), 'intenso')) === J(R('intenso')), 'viaje de antes sin tocar el horario: lo recomendado', G0(M.cleanHours({ gen: { from: 570, hard: false, until: 1170 }, own: {} }), 'intenso'));
+  t(J(G0(M.cleanHours({ gen: { from: 600, hard: false, until: 1170 }, own: {} }), 'normal')) === J({ from: 600, hard: false, until: 1170 }), 'viaje de antes con otra hora elegida: se respeta');
+  t(J(G0(M.cleanHours({ gen: { from: 570, hard: true, until: 1020 }, own: {} }), 'normal')) === J({ from: 570, hard: true, until: 1020 }), 'viaje de antes con límite elegido: se respeta');
+  // desde la v58.72 se guarda qué es recomendado: «09:30 sin límite», elegido a mano, no se pisa
+  const s = M.hoursToSave({ from: 570, hard: false, until: 1170 }, []);
+  t(s.v === 2 && J(G0(M.cleanHours(s), 'normal')) === J({ from: 570, hard: false, until: 1170 }), 'sacar el límite y volver a las 09:30 a mano: el asistente lo recuerda', s);
+  const r = M.cleanHours(M.hoursToSave(R('normal'), [{ ref: 'L:1', own: true, from: 600, hard: true, until: 1170, ru: true }]));
+  t(r.v === 2 && r.gen.rf === true && r.gen.ru === true && r.own['L:1'].ru === true && !('rf' in r.own['L:1']), 'lo recomendado se guarda con su marca, también el de un día', r);
+  t(J(G0(r, 'intenso')) === J(R('intenso')), 'si después se elige otro ritmo, la hora recomendada es la de ese ritmo', G0(r, 'intenso'));
+  const raro = M.cleanHours({ v: 'x', gen: { from: 540, hard: true, until: 1170, rf: 'sí', ru: 1 }, own: {} });
+  t(!('v' in raro) && !('rf' in raro.gen) && !('ru' in raro.gen), 'una marca que no es una marca se descarta', raro);
+  const sinLim = M.cleanHours({ v: 2, gen: { from: 540, hard: false, until: 1170, ru: true }, own: {} });
+  t(!('ru' in sinLim.gen), 'sin límite no hay hora recomendada que marcar', sinLim);
+  const d = M.dayHours({ saved: r, ref: 'L:0', start: null, limit: null });
+  t(d.own === false && d.ru === true && d.rf === true, 'un día que usa el general sabe que es lo recomendado', d);
 }
 
 // ---------- tope diario por persona ----------

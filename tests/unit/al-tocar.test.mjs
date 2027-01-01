@@ -15,6 +15,8 @@ eq(topeAlTocar(h(9, 30), h(15, 7)), h(15), 'A6: …redondeado para abajo al cuar
 eq(topeAlTocar(h(9, 30), h(10)), h(19, 30), 'A7: si el traslado no deja ni 1 h 30 min, se propone lo de siempre (el traslado manda igual)');
 eq(topeAlTocar(h(9, 30), Infinity), h(19, 30), 'A8: sin traslado ese día, 19:30');
 eq(topeAlTocar(h(9, 30), h(21)), h(19, 30), 'A9: un traslado a la noche no corre las 19:30');
+eq(topeAlTocar(h(9), Infinity, h(20, 30)), h(20, 30), 'A11: en Intenso se propone 20:30 (v58.72)');
+eq(topeAlTocar(h(19, 15), Infinity, h(20, 30)), h(21, 15), 'A12: …y si el día arranca tan tarde que no entra, 2 horas después');
 eq(topeAlTocar(NaN), h(19, 30), 'A10: una hora de inicio que no se entiende no rompe nada');
 
 // El traslado: la salida, al mediodía; la llegada, 2 horas después de la salida
@@ -43,5 +45,5 @@ eq(sinTiempo(h(9, 30), h(5)), true, 'C10: un traslado de madrugada, no');
 eq(sinTiempo(h(13), h(13, 30), true), false, 'C11: un día que se completa ya tiene visitas: ese mínimo no corre');
 eq(sinTiempo(h(13), h(12), true), true, 'C12: …salvo que el traslado salga antes');
 const motor = readFileSync(new URL('../../src/lib/autoplan.js', import.meta.url), 'utf8');
-eq(+((motor.match(/blockedDay = d => untilOf\(d\) - slot\(d\)\.from < (\d+) && slot\(d\)\.keep\.length === 0/) || [])[1]), 75, 'C13: el mínimo es el mismo que usa el armado');
+eq(+((motor.match(/blockedDay = d => hastaDe\(d\) - slot\(d\)\.from < (\d+) && slot\(d\)\.keep\.length === 0/) || [])[1]), 75, 'C13: el mínimo es el mismo que usa el armado');
 console.log(`OK=${ok} FALLA=${mal}`); process.exit(mal ? 1 : 0);

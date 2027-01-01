@@ -78,7 +78,7 @@ import { dateAt, dayIndexOf, quickRoute, OUTSIDE_MIN, simulate, planDay } from '
 import { canExterior } from './exterior.js';
 import { FREE_CATS, priceKind, priceValid, isPaidKind, isFreeKind, isFreePlace } from './price.js';
 import { getCity } from '../data/cities.js';
-import { START_MIN } from './wizhours.js';
+import { START_MIN, finRecomendado } from './wizhours.js';
 import { desgloseDia, totalDia } from './caminata.js';
 import { ordenConVacios, esValle, cargaDe, topeDeDias, pisoDeDia } from './reparto.js';
 import { haySubidas, grupoDe, extraDe, cierreDe, esFueraDelArmado, kmDesdeParada, infoSubida, motivoDeCierre } from './subidas.js';
@@ -88,6 +88,10 @@ import { ZONAS, costoDeSaltos, saltosDe, puestosDe, esImportante, esMuseoGrande 
 
 const BUDGET = { tranquilo: 330, normal: 450, intenso: 570 }; // minutos de visitas + traslados por día
 export const dayBudgetOf = pace => BUDGET[pace] || BUDGET.normal;    // lo usa también la reparación de lo que no entra en su horario (lib/dayfit.js)
+const DAY0 = 570;   // 9:30, cuando arranca un día normal
+// v58.72: hasta qué hora se puede usar una tarde cuando no hay hora de terminar: la recomendada para ese ritmo o, si el día de ese ritmo termina
+// después (Intenso), esa. La pantalla usa la misma cuenta para decir «Sin tiempo».
+export const finSinLimite = pace => Math.max(DAY0 + dayBudgetOf(pace) * 1.25, finRecomendado(pace));
 export const MUST_SLACK = 1.4;   // un día con imprescindibles puede pasarse del tiempo normal hasta este factor
 // Cuánto puede pasarse un día de su máximo de un tipo cuando el máximo es una guía (slack): +2 si el máximo es 3 o más, +1 si es 1 o 2
 export const slackExtra = (cap, slack) => !slack || cap < 1 ? 0 : cap >= 3 ? 2 : 1;
@@ -135,6 +139,8 @@ const mean = pts => ({ lat: pts.reduce((s, p) => s + p.lat, 0) / pts.length, lng
 // slots (opcional): por cada día a armar, { from, until, keep }: desde qué hora (minutos) se arma, hasta qué hora (opcional: el día en que
 //   se sale de una ciudad hay que terminar un rato antes del traslado: el margen de su medio, lib/transfers.js) y qué lugares tuyos ya tiene ese día (se completan: quedan, cuentan
 //   para el recorrido y no se devuelven). Un día con menos de 75 minutos entre "desde" y "hasta" no se arma.
+//   general (v58.72): true si ese "hasta" es la hora general del viaje (la misma para todos los días), no la de un traslado ni una propia del
+//   día. Un día así es un día común: se ordena por cansancio, se reparte y puede quedar libre, como uno sin hora de terminar.
 // slack: los máximos por día son una guía y un día puede pasarse un poco (+2 si el máximo es 3 o más, +1 si es 1 o 2;
 //   si es 0 sigue en 0). Así se juntan en un mismo día lugares que están a pocas cuadras. El total del viaje no cambia
 //   y el tiempo del día sigue mandando. Sin slack, el máximo por día es exacto.
@@ -175,13 +181,19 @@ export function autoPlan(opts) {
 export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'normal', tickets = [], hotel = null, must = [], favs = [], dayBudget = null, freeBias = false, freeOnly = false, exterior = false, varW = VAR_W, center: CENTER = { lat: 48.8606, lng: 2.3376 }, dates = null, exclude = [], slots = null, slack = false, noFree = [], shouldStop = null, maxMs = MAX_MS, profile = null, nums = null, paseoFijo = null, yaVisita = [], tipicos = [] }) {
   const out = [], notes = [];
   const EX = new Set(exclude);
-  const DAY0 = 570;   // 9:30, cuando arranca un día normal
   const slot = d => (slots && slots[d]) || { from: DAY0, keep: [] };
   // until: hasta qué hora se arma ese día (día de salida de una ciudad: la hora del traslado menos el margen de su medio, lib/transfers.js). Sin dato, no hay tope.
   const untilOf = d => (slot(d).until == null ? Infinity : slot(d).until);
   const restricted = d => slot(d).from > DAY0 || untilOf(d) < Infinity;
+  // v58.72 · ESPECIAL: el día que no se mueve de lugar ni puede quedar libre, porque arranca más tarde o termina a una hora que es solo suya (un
+  // traslado, una hora propia). Desde que el asistente trae puesta la hora de terminar, todos los días tienen una: con `restricted` en su lugar,
+  // ninguno era «común» y se apagaban el orden por cansancio (v58.59) y los días libres. Medido el 1/1/2027: en Roma el día 3 pasaba a ser el
+  // que más se caminaba, y Brujas en 10 días pasaba de 7 días llenos y 3 libres a 10 días con 2 o 3 visitas.
+  const especial = d => slot(d).from > DAY0 || (untilOf(d) < Infinity && !slot(d).general);
+  const hastaDe = d => (untilOf(d) < Infinity ? untilOf(d) : finSinLimite(pace));   // v58.72: hasta cuándo se puede usar ese día
   // un día con menos de 75 minutos de margen entre "desde" y "hasta" (o con un traslado que lo ocupa) no se arma: queda para el traslado
-  const blockedDay = d => untilOf(d) - slot(d).from < 75 && slot(d).keep.length === 0;
+  // (v58.72: sin hora de terminar cuenta la de su ritmo: llegar a las 21:30 no deja nada para armar)
+  const blockedDay = d => hastaDe(d) - slot(d).from < 75 && slot(d).keep.length === 0;
   const keepAll = [...new Set((slots || []).flatMap(x => (x && x.keep) || []))].filter(id => BY_ID[id]);
   keepAll.forEach(id => EX.add(id));
   const partial = d => slot(d).keep.length > 0 || slot(d).from > DAY0 + 60 || untilOf(d) < 17 * 60;   // un día a medias no sirve para una excursión
@@ -300,7 +312,15 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   const END = DAY0 + budget * 1.25;
   // (si el día tiene hora límite, lo que queda después también cuenta como ocupado)
   // Arrancar antes de las 9:30 (desde las 7:00) suma tiempo de visita: used0 queda en negativo y ese tiempo se agrega a la capacidad del día.
-  const used0 = d => budget - budget * Math.max(0, Math.min(END, untilOf(d)) - Math.max(START_MIN, slot(d).from)) / (END - DAY0);
+  // v58.72 · UN DÍA QUE ARRANCA A LA TARDE (se llega de otra ciudad). La cuenta de arriba da por terminado el día a la hora en que termina uno que
+  // arrancó a la mañana (Relajado, 16:22; Equilibrado, 18:52): llegando a las 17:30 en Relajado, o a las 18:30 en Equilibrado, el día quedaba vacío
+  // aunque hubiera tiempo. El ritmo dice cuánto se hace, no a qué hora se termina: a la tarde se puede usar lo que queda hasta la hora de terminar
+  // (hastaDe), con un tope de media jornada. Empieza a pesar cuando quedaba menos que eso (Relajado, desde las 13:00; Equilibrado, desde las 14:15;
+  // en Intenso casi nunca). Un día que se completa no cambia: ya tiene su mañana.
+  const MEDIA = 0.5;
+  const rinde = min => budget * Math.max(0, min) / (END - DAY0);   // cuántos minutos de visitas y traslados entran en un rato
+  const tarde = d => (slot(d).from > DAY0 && !slot(d).keep.length ? Math.min(budget * MEDIA, rinde(hastaDe(d) - slot(d).from)) : 0);
+  const used0 = d => budget - Math.max(rinde(Math.min(END, untilOf(d)) - Math.max(START_MIN, slot(d).from)), tarde(d));
   // lo que ya está ocupado al empezar el día: lo de antes de «desde las…» (menos lo tuyo que se queda, que cuenta dentro de ese rato) o, si arranca temprano, el tiempo de más
   const pre = (d, kt) => { const u = used0(d); return u < 0 ? u : Math.max(0, u - kt); };
 
@@ -636,10 +656,10 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   };
   function fatigueOrder(dayOf) {
     const pinnedDays = new Set([...[...fixedIds].map(id => dayOf[id]), ...extraPins.map(x => x.day)]);
-    const freeAll = R.filter(d => !pinnedDays.has(d) && slot(d).keep.length === 0 && !restricted(d));
-    // un día que arranca más temprano tiene más tiempo que otro: los días solo se intercambian entre los que arrancan a la misma hora
+    const freeAll = R.filter(d => !pinnedDays.has(d) && slot(d).keep.length === 0 && !especial(d));
+    // un día que arranca más temprano tiene más tiempo que otro: los días solo se intercambian entre los que arrancan (y, v58.72, terminan) a la misma hora
     const byFrom = new Map();
-    for (const d of freeAll) { const k = slot(d).from; if (!byFrom.has(k)) byFrom.set(k, []); byFrom.get(k).push(d); }
+    for (const d of freeAll) { const k = slot(d).from + '|' + untilOf(d); if (!byFrom.has(k)) byFrom.set(k, []); byFrom.get(k).push(d); }
     let res = dayOf;
     for (const free of byFrom.values()) res = fatigueGroup(res, free);
     return res;
@@ -955,7 +975,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // o que arrancan más tarde, y los de noFree, nunca quedan libres.
   const t0 = Date.now(), tEnd = t0 + maxMs;
   const pinnedDays = new Set([...Object.entries(pinned).filter(([id, d]) => BY_ID[id].cat !== 'excursion' && R0.includes(d)).map(([, d]) => d), ...extraPins.filter(x => R0.includes(x.day)).map(x => x.day)]);
-  const fixedDay = d => pinnedDays.has(d) || slot(d).keep.length > 0 || restricted(d) || noFree.includes(d);
+  const fixedDay = d => pinnedDays.has(d) || slot(d).keep.length > 0 || especial(d) || noFree.includes(d);
   const hard = R0.filter(fixedDay), loose = R0.filter(d => !fixedDay(d));
   // v58.59: cuando se reparte en más días de los necesarios, `piso` son los minutos de media jornada: ningún día común queda por debajo.
   // livianos(): cuántos días comunes quedan por debajo del piso en un reparto. «Común» es el día que el orden por cansancio puede cambiar
@@ -969,7 +989,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // `desde`: el primer arranque que le queda por probar a la búsqueda (los anteriores ya se hicieron como armados de prueba del reparto).
   let piso = 0, semilla = null, reparto = null, perdido = 0, nucleo = [], minLug = 0, desde = 0;
   const sondeos = new Map();
-  const comun = d => !pinnedDays.has(d) && slot(d).keep.length === 0 && !restricted(d);
+  const comun = d => !pinnedDays.has(d) && slot(d).keep.length === 0 && !especial(d);
   const livianos = (dOf, act, min) => {
     const tm = {}, ya = {};
     for (const [id, d] of Object.entries(dOf)) { tm[d] = (tm[d] || 0) + tOf(BY_ID[id], ya[d] || (ya[d] = [])); ya[d].push(id); }
