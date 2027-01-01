@@ -119,6 +119,19 @@ const imp = [
 const f = fusionar(imp, mano);
 t(f.nuevos.map(x => x.fila.q).join() === 'Q4,Q5', 'unir: se sacan los que ya están escritos a mano (mismo artículo de Wikipedia, o mismo nombre y mismo lugar) y se dejan los demás', f.nuevos.map(x => x.fila.q));
 t(f.repetidos.length === 3 && f.repetidos.every(x => x.con), 'unir: se anota con cuál de los escritos a mano se repetían (para el informe)', f.repetidos.map(x => x.con));
+// v58.69 · La causa de que el Reina Sofía estuviera dos veces: el artículo escrito a mano («Museo_Reina_Sofía») es una redirección y no se parece al título de Wikidata, y el nombre corto no está
+// de corrido dentro del largo. Con el número de Wikidata de lo escrito a mano (lo baja la etapa «relaciones»: raw/rel/<ciudad>.json, «mano») se reconoce igual.
+const manoR = [{ id: 'm-reina', name: 'Museo Reina Sofía', wiki: 'Museo_Reina_Sofía', lat: 40.4080, lng: -3.6946 }, { id: 'm-cristal', name: 'Palacio de Cristal', wiki: 'Palacio_de_Cristal', lat: 40.4136, lng: -3.6820 }];
+const impR = [
+  { fila: F('Museo Nacional Centro de Arte Reina Sofía', ['Q1'], { q: 'Q460889', en: 'Museo_Nacional_Centro_de_Arte_Reina_Sofía', lat: 40.4079, lng: -3.6945 }), tipo: 'museo' },
+  { fila: F('Palacio de Velázquez', ['Q2'], { q: 'Q9053187', en: 'Palacio_de_Velázquez', lat: 40.4153, lng: -3.6816 }), tipo: 'palacio' },
+];
+t(fusionar(impR, manoR).nuevos.length === 2, '(control) unir: sin el número, el Reina Sofía entraría dos veces', fusionar(impR, manoR).nuevos.map(x => x.fila.q));
+const fr = fusionar(impR, manoR, { numeros: { 'm-reina': 'Q460889', 'm-cristal': null } });
+t(fr.nuevos.map(x => x.fila.q).join() === 'Q9053187' && fr.repetidos.map(x => x.fila.q + '=' + x.con).join() === 'Q460889=m-reina' && fr.anotar.length === 0, 'unir: con el número de Wikidata de lo escrito a mano se reconoce aunque el título y el nombre sean otros', [fr.nuevos.map(x => x.fila.q), fr.repetidos.map(x => x.con)]);
+// Lo ya publicado no se saca nunca solo (los viajes guardados apuntan a su número): queda, y se avisa para anotarlo en scripts/repetidos/lista.mjs
+const fp = fusionar(impR, manoR, { numeros: { 'm-reina': 'Q460889' }, publicados: new Set(['Q460889', 'Q9053187']) });
+t(fp.nuevos.map(x => x.fila.q).join() === 'Q460889,Q9053187' && fp.repetidos.length === 0 && fp.anotar.map(x => x.fila.q + '=' + x.con).join() === 'Q460889=m-reina', 'unir: uno que ya está publicado no se saca; se avisa con cuál se repite', [fp.nuevos.map(x => x.fila.q), fp.anotar.map(x => x.con)]);
 
 // ---------- pasar a la forma compacta con que se guarda en la app, y volver ----------
 const ok = { fila: F('catedral de la Almudena', ['Q3'], { q: 'Q555', lat: 40.41571, lng: -3.71418, en: 'Almudena_Cathedral', desEs: 'catedral católica de Madrid' }), tipo: 'iglesia' };

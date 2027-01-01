@@ -1,6 +1,8 @@
 // De los datos crudos (raw/) a los archivos de lugares de la app (src/data/gen/) + un informe para revisar.
 // No usa internet. Uso:  node scripts/importador/generar.mjs [--raw raw] [--out src/data/gen] [--informe informe.md] [ciudad …]
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { CIUDADES, monedaDe } from './ciudades.mjs';
 import { elegir, fusionar, aFila, tipoDe, aplicarCoord, TIPOS } from './armar.mjs';
 import { nativos, nativosForzados } from './nativos.mjs';
@@ -42,7 +44,10 @@ for (const c of CIUDADES.filter(x => !quiero.length || quiero.includes(x.id))) {
     ? nativos(natCand, c, { qs: new Set(todos.map(x => x.fila.q)), ya: todos.map(x => x.fila), excluir: c.excluir }).slice(0, minimo - todos.length) : [];
   for (const x of natElegidos) osm[x.fila.q] = [{ t: x.tags, lat: x.fila.lat, lng: x.fila.lng }];
   todos = [...todos, ...natElegidos];
-  const { nuevos, repetidos } = fusionar(todos, mano);
+  // v58.69: el número de Wikidata de lo escrito a mano, si se bajó (etapa «relaciones»), y lo que ya está publicado de esta ciudad (no se saca: los viajes guardados apuntan a su número)
+  const numeros = existsSync(`${RAW}/rel/${c.id}.json`) ? leer(`rel/${c.id}.json`).mano || {} : {}, ya = resolve(`src/data/gen/${c.id}.js`);
+  const publicados = new Set(existsSync(ya) ? (await import(pathToFileURL(ya).href)).GEN.map(f => f[0]) : []);
+  const { nuevos, repetidos, anotar } = fusionar(todos, mano, { numeros, publicados });
   const usar = nuevos.slice(0, Math.max(0, c.tope - mano.length));
   const avisos = [];
   const rows = usar.map(x => aFila(x, ciudad, clases, osm[x.fila.q], avisos));
@@ -66,6 +71,7 @@ for (const c of CIUDADES.filter(x => !quiero.length || quiero.includes(x.id))) {
     `Con horario de OpenStreetMap: ${conHorario} · con dato de entrada: ${conPrecio}`,
     ...(natCand.length ? [`Completado con lugares con nombre de OpenStreetMap: ${usar.filter(x => x.nativo).length} (de ${natCand.length} elementos bajados; entran los que tienen Wikipedia, Wikidata, patrimonio o una etiqueta de turismo)`] : []),
     ...(avisos.length ? [`AVISOS (${avisos.length}): ${avisos.join('; ')}`] : []),
+    ...(anotar.length ? [`PUBLICADOS que repiten uno escrito a mano (${anotar.length}; no se sacan, tienen que estar en scripts/repetidos/lista.mjs): ${anotar.map(x => `${x.fila.nombre} (${x.fila.q}) = ${x.con}`).join('; ')}`] : []),
     `Ya estaban escritos a mano (${repetidos.length}): ${repetidos.slice(0, 40).map(x => `${x.fila.nombre} = ${x.con}`).join('; ')}`,
     `Quedan afuera por el tope: ${cortados.map(x => `${x.fila.nombre} (${x.fila.sl})`).join('; ') || '—'}`,
     `Famosos que NO se ofrecen (no son un lugar para visitar): ${sinTipo.map(f => `${f.nombre} (${f.sl})`).join('; ')}`,

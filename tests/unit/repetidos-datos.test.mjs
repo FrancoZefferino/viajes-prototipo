@@ -2,7 +2,8 @@
 // en el archivo de cada ciudad y que lo que se ve quede como se acordó. Y el aviso para adelante: si aparecen dos lugares parecidos que nadie miró, esta prueba falla.
 // Las reglas sueltas están en repetidos.test.mjs; cómo se decide un repetido, en scripts/repetidos/LEEME.md.
 import { t, done } from './fakeenv.mjs';
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import '../support/cargar-todo.mjs';
@@ -89,6 +90,15 @@ t(ids.every(c => ve(c).length === D.cityAll(c).length - escondidos.filter(p => p
   const sinFoto = grupos.map(g => D.BY_ID[idCompleto(g.queda)]).filter(k => !k.wiki && k.incluye.some(o => o.tipo === '=' && D.BY_ID[o.id].wiki));
   t(sinFoto.length === 0 && D.BY_ID['wd-Q9054457'].wiki === 'Knossos', 'ningún lugar se queda sin fotos si su gemelo las tiene (el Palacio de Cnosos usa las de «Knossos Palace»)', sinFoto.map(k => k.name));
 }
+// el puesto de cada lugar (qué se saca primero cuando un día no cierra: lib/dayfit.js) es el de siempre, contando los repetidos: esconder uno no corre a los demás
+{
+  const dif = ids.filter(c => { const p = D.cityRank(c), a = D.cityAll(c).map(i => i.id), de = new Map(D.cityItems(c).filter(i => i.incluye).map(i => [i.id, [i.id, ...i.incluye.map(o => o.id)]]));
+    return p.size !== a.length || a.some((id, i) => p.get(id) !== (de.has(id) ? Math.min(...de.get(id).map(x => a.indexOf(x))) : i)); });
+  t(dif.length === 0, 'el puesto de cada lugar en su ciudad no cambia (el que queda de un grupo tiene el mejor del grupo)', dif.slice(0, 8));
+  D.registerMyPlace({ id: 'u-prueba', city: 'atenas', cat: 'parque', name: 'Mi parque', lat: 37.97, lng: 23.72 });
+  t(D.cityRank('atenas').get('u-prueba') === D.cityAll('atenas').length && D.cityRank('atlantida').size === 0, 'un lugar propio va después de todos, como siempre; una ciudad sin cargar no tiene puestos', D.cityRank('atenas').get('u-prueba'));
+  D.unregisterMyPlace('u-prueba');
+}
 // una ciudad no puede quedar vacía por esto
 t(ids.every(c => ve(c).filter(i => i.cat !== 'paseo').length >= 5), 'ninguna ciudad queda con menos de 5 lugares', ids.filter(c => ve(c).filter(i => i.cat !== 'paseo').length < 5));
 
@@ -120,5 +130,19 @@ t(por(L('a', 'Iglesia de San Marcos', 40.41, -3.68), L('b', 'Plaza de San Marcos
   t(pares.length > 50 && pares.every(([c, a, b]) => todo(c).has(a) && todo(c).has(b) && a !== b), `los ${pares.length} pares mirados que no son repetidos existen`, pares.filter(([c, a, b]) => !todo(c).has(a) || !todo(c).has(b)));
   const grupoDe = id => deQuien.get(id) || id;
   t(pares.every(([, a, b]) => grupoDe(a) !== grupoDe(b)), 'y ninguno está a la vez en la lista de repetidos', pares.filter(([, a, b]) => grupoDe(a) === grupoDe(b)));
+}
+{
+  // el guion que se corre a mano (con lo que bajó la etapa «relaciones» se encuentra lo que los nombres no dicen)
+  const raiz = new URL('../..', import.meta.url).pathname, corre = (...args) => spawnSync('node', ['scripts/repetidos/revisar.mjs', ...args], { cwd: raiz, encoding: 'utf8' });
+  const bien = corre('atenas', 'madrid');
+  t(bien.status === 0 && /2 ciudades/.test(bien.stdout) && /No queda ninguno sin mirar/.test(bien.stdout), 'revisar.mjs: en Atenas y Madrid no queda nada por mirar', (bien.stdout + bien.stderr).slice(0, 400));
+  const dir = mkdtempSync(join(tmpdir(), 'rel-'));
+  try {
+    writeFileSync(join(dir, 'atenas.json'), JSON.stringify({ ciudad: 'atenas', bajado: '2027-01-01', mano: {}, q: { Q421084: { rel: [], id: { P373: ['Carpeta de prueba'] } }, Q1123019: { rel: [], id: { P373: ['Carpeta de prueba'] } } }, n: {} }));
+    const mal = corre('atenas', '--rel=' + dir), n = id => D.BY_ID[id].name;
+    t(mal.status === 1 && mal.stdout.includes(n('wd-Q421084')) && mal.stdout.includes(n('wd-Q1123019')) && /la misma carpeta de Commons/.test(mal.stdout) && mal.stdout.includes('lista.mjs'), 'revisar.mjs: un par nuevo se muestra con su motivo, dice dónde anotarlo y sale con error', (mal.stdout + mal.stderr).slice(0, 500));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+  const no = corre('atlantida');
+  t(no.status === 2 && /atlantida/.test(no.stderr), 'revisar.mjs: una ciudad que no existe se dice', no.stderr.slice(0, 200));
 }
 done();

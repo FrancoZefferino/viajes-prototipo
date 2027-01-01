@@ -187,14 +187,19 @@ export function elegir(filas, ciudad, clases, { minimo = 0, hay = 0, excluir = [
 
 // ---------- unir con lo escrito a mano ----------
 // Un lugar bajado de Wikidata no se agrega si ya está: mismo artículo de Wikipedia, o su nombre está dentro del otro y quedan a menos de 250 m.
-export function fusionar(imp, mano) {
-  const nuevos = [], repetidos = [];
+// v58.69 (opcionales): numeros = { id escrito a mano: número de Wikidata } siguiendo las redirecciones de Wikipedia (raw/rel/<ciudad>.json, etapa «relaciones»): sin eso el Reina Sofía entró dos
+// veces, porque «Museo_Reina_Sofía» es una redirección. publicados = los números que ya están en la app: no se sacan (los viajes guardados apuntan a ellos), van a «anotar»: se anotan en
+// scripts/repetidos/lista.mjs y dejan de ofrecerse.
+export function fusionar(imp, mano, { numeros = {}, publicados = new Set() } = {}) {
+  const nuevos = [], repetidos = [], anotar = [];
   for (const x of imp) {
     const en = normalizar(x.fila.en), nom = normalizar(x.fila.nombre);
-    const con = mano.find(m => (en && m.wiki && normalizar(m.wiki) === en) || (metros(m, x.fila) <= 250 && contiene(normalizar(m.name), nom)));
-    if (con) repetidos.push({ ...x, con: con.id }); else nuevos.push(x);
+    const con = mano.find(m => (numeros[m.id] && numeros[m.id] === x.fila.q) || (en && m.wiki && normalizar(m.wiki) === en) || (metros(m, x.fila) <= 250 && contiene(normalizar(m.name), nom)));
+    if (con && !publicados.has(x.fila.q)) { repetidos.push({ ...x, con: con.id }); continue; }
+    if (con) anotar.push({ ...x, con: con.id });
+    nuevos.push(x);
   }
-  return { nuevos, repetidos };
+  return { nuevos, repetidos, anotar };
 }
 
 // ---------- descripción ----------

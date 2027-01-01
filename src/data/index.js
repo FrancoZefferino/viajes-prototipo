@@ -102,6 +102,14 @@ function verCiudad(id, usados, dias, armado) {
 export function verRepetidos(usados, dias = usados, armado = false) { for (const id of Object.keys(CITY_REP)) verCiudad(id, usados, dias, armado); }
 // Todo lo publicado de una ciudad, tal cual está en su archivo (también los repetidos): para las pruebas de datos y los guiones que buscan un lugar por su número.
 export const cityAll = id => CITY_ALL[id] || [];
+// El puesto de cada lugar en su ciudad, del más al menos importante: el de siempre, contando los repetidos (esconder uno no corre a los demás). El que queda de un
+// grupo tiene el mejor del grupo; los lugares propios van al final.
+export function cityRank(id) {
+  const m = new Map();
+  for (const it of [...cityAll(id), ...(CITY_ITEMS[id] || [])]) if (!m.has(it.id)) m.set(it.id, m.size);
+  for (const g of (CITY_REP[id] || { grupos: [] }).grupos) m.set(g.queda, Math.min(...[g.queda, ...g.ocultos.map(o => o.id)].map(x => m.get(x))));
+  return m;
+}
 
 // v58.54 · Transporte público de una ciudad cargada: { e: estaciones, l: líneas } (ver src/lib/estaciones.js), o null si no tiene datos.
 export const cityTransport = id => CITY_TR[id] || null;
