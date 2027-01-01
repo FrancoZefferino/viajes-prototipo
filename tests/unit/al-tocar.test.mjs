@@ -1,5 +1,6 @@
 // v58.71 · Con qué hora abre el selector la primera vez que se toca un campo de hora vacío, y cómo se lee el fin de un día en la lista del asistente.
-import { topeAlTocar, trasladoAlTocar, finDelDia } from '../../src/lib/wizhours.js';
+import { readFileSync } from 'node:fs';
+import { topeAlTocar, trasladoAlTocar, finDelDia, sinTiempo } from '../../src/lib/wizhours.js';
 let ok = 0, mal = 0;
 const eq = (a, b, m) => { if (JSON.stringify(a) === JSON.stringify(b)) { ok++; console.log('OK   ' + m); } else { mal++; console.log(`FALLA ${m} >>> ${JSON.stringify(a)} (esperado ${JSON.stringify(b)})`); } };
 const h = (a, b = 0) => a * 60 + b;
@@ -28,11 +29,19 @@ eq(trasladoAlTocar('Arr', ''), '14:00', 'B5: sin la salida cargada, 14:00 (2 hor
 eq(trasladoAlTocar('Arr', 'cualquiera'), '14:00', 'B6: una salida que no se entiende es como no tenerla');
 
 // Hasta cuándo se arma un día: el límite elegido y lo que deja el traslado de salida, lo que termine antes
-eq(finDelDia(h(9, 30), null, Infinity), null, 'C1: sin límite ni traslado, no hay hora de fin');
-eq(finDelDia(h(9, 30), h(19, 30), Infinity), h(19, 30), 'C2: con límite, el límite');
-eq(finDelDia(h(9, 30), null, h(15)), h(15), 'C3: el día que te vas, lo que deja el traslado');
-eq(finDelDia(h(9, 30), h(19, 30), h(15)), h(15), 'C4: con los dos, lo que termine antes');
-eq(finDelDia(h(9, 30), h(13), h(15)), h(13), 'C5: …también si es el límite');
-eq(finDelDia(h(9, 30), null, h(5)), null, 'C6: un traslado de madrugada no deja tiempo: no se escribe «09:30 – 05:00»');
-eq(finDelDia(h(9, 30), h(19, 30), h(-1)), h(19, 30), 'C7: …y con límite se ve el límite (el aviso del traslado dice que no queda tiempo)');
+eq(finDelDia(null, Infinity), null, 'C1: sin límite ni traslado, no hay hora de fin');
+eq(finDelDia(h(19, 30), Infinity), h(19, 30), 'C2: con límite, el límite');
+eq(finDelDia(null, h(15)), h(15), 'C3: el día que te vas, lo que deja el traslado');
+eq(finDelDia(h(19, 30), h(15)), h(15), 'C4: con los dos, lo que termine antes');
+eq(finDelDia(h(13), h(15)), h(13), 'C5: …también si es el límite');
+// ¿Lo que deja el traslado de salida alcanza para armar algo? Con menos de 75 minutos el armado no pone nada en un día vacío (blockedDay, autoplan.js)
+eq(sinTiempo(h(9, 30), Infinity), false, 'C6: sin traslado de salida, hay tiempo');
+eq(sinTiempo(h(9, 30), h(10)), true, 'C7: de 09:30 a 10:00, no: la fila no dice «09:30 – 10:00»');
+eq(sinTiempo(h(9, 30), h(10, 44)), true, 'C8: con 74 minutos, no');
+eq(sinTiempo(h(9, 30), h(10, 45)), false, 'C9: con 75, sí');
+eq(sinTiempo(h(9, 30), h(5)), true, 'C10: un traslado de madrugada, no');
+eq(sinTiempo(h(13), h(13, 30), true), false, 'C11: un día que se completa ya tiene visitas: ese mínimo no corre');
+eq(sinTiempo(h(13), h(12), true), true, 'C12: …salvo que el traslado salga antes');
+const motor = readFileSync(new URL('../../src/lib/autoplan.js', import.meta.url), 'utf8');
+eq(+((motor.match(/blockedDay = d => untilOf\(d\) - slot\(d\)\.from < (\d+) && slot\(d\)\.keep\.length === 0/) || [])[1]), 75, 'C13: el mínimo es el mismo que usa el armado');
 console.log(`OK=${ok} FALLA=${mal}`); process.exit(mal ? 1 : 0);

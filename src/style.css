@@ -51,7 +51,7 @@ p { margin: 8px 0; }
 .citybtn:hover { background: var(--bg); }
 .badge { display: inline-flex; align-items: center; justify-content: center; background: var(--accent); color: #fff; font-size: 11px; font-weight: 600; min-width: 18px; height: 18px; border-radius: 9px; padding: 0 5px; margin-left: 4px; }
 .badge:empty { display: none; }
-.pbody { flex: 1; overflow: auto; padding: 14px 16px 30px; }
+.pbody { flex: 1; overflow: auto; padding: 14px 16px 30px; outline: none; }
 .mapwrap { position: relative; min-width: 0; }
 #map { position: absolute; inset: 0; z-index: 0; background: #E8EEF1; }
 #mapnote { position: absolute; left: 12px; right: 12px; top: calc(122px + env(safe-area-inset-top, 0px)); z-index: 3; margin: 0 auto; max-width: 420px; padding: 9px 13px; border-radius: 12px; background: #fff; color: #334155; font-size: 12.5px; line-height: 1.35; box-shadow: 0 4px 16px rgba(15,30,45,.16); border: 1px solid #E2E8F0; pointer-events: none; }
@@ -1980,13 +1980,11 @@ h2.wztitle { flex: 1; min-width: 0; margin: 0; display: flex; align-items: cente
 .wz .wzhint { margin: 0 0 8px; font-size: 13.5px; line-height: 1.4; color: var(--muted); }
 .wz .wzh3 + .wzhint { margin-top: -4px; }
 .wz .wzhint .ic { vertical-align: -2px; }
-.wz .wzlast { margin: 12px 0 0; text-align: center; font-size: 14.5px; }
 .wzic { flex: none; display: inline-flex; align-items: center; justify-content: center; font-style: normal; color: var(--accent); }
 .wzic .ic { width: 22px; height: 22px; }
 /* tarjetas */
 .wzcard { margin: 10px 0; padding: 11px 14px 12px; border-radius: 16px; background: var(--accent-soft); }
 .wz .wzcardh { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 3px; font-size: 17px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; }
-.wz .wzcardh .ic { flex: none; width: 24px; height: 24px; color: var(--accent); }
 .wzgroup { margin: 8px 0; border: 1px solid var(--line-2); border-radius: 16px; background: #fff; overflow: hidden; }
 .wzgroup > * + * { border-top: 1px solid var(--line); }
 .wzgroup > :empty { display: none; }
@@ -2016,7 +2014,9 @@ label.wzline, .wzopt { cursor: pointer; }
 .wzcard .wzline + .wzline, .wdx .wzline + .wzline { border-top: 1px solid var(--accent-line); }
 .wz .wzlim { margin: 2px 0 0; outline: none; }
 .wz .wzlim:empty, .wz .wderr:empty { display: none; }
-.wz .wzsinlim { min-height: 32px; margin: 0; padding: 0; font-size: 13.5px; font-weight: 700; }
+.wz .wzsinlim { min-height: 40px; margin: -4px 0; padding: 0; font-size: 13.5px; font-weight: 700; }
+/* sobre los fondos de color, el gris de siempre no llega a 4,5:1 de contraste: ahí los textos secundarios van un tono más oscuros */
+.wzcard, .wdx, .wzlisto, .wzopt:has(input:checked), .pfnote, .restip { --muted: var(--text-2); }
 .wz .wderr { margin: 6px 0 0; font-size: 13.5px; font-weight: 600; line-height: 1.35; color: var(--danger); }
 .wz .wderr .ic { vertical-align: -2px; }
 .wz input[type=time]:focus-visible, .wzsearch:focus-within, .wz .bamt:focus-within { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px #CFE9E5; }
@@ -2096,6 +2096,7 @@ label.wzline, .wzopt { cursor: pointer; }
 .wdrow small { font-size: 12.5px; line-height: 1.3; color: var(--muted); }
 .wdtime { grid-area: 1 / 2; font-size: 15px; font-weight: 500; color: var(--muted); white-space: nowrap; }
 .wdtime.own { font-weight: 700; color: var(--accent); }
+.wdtime.mal { font-weight: 700; color: var(--danger); }
 .wdtop > :last-child { grid-area: 1 / 3 / span 2 / auto; }
 .wdtop > .ic:last-child { color: var(--ink); transition: transform .15s; }
 .wday.ab .wdtop > .ic:last-child { transform: rotate(180deg); }
@@ -2404,6 +2405,6 @@ label.wzline, .wzopt { cursor: pointer; }
 .restip .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
 .restip b { font-size: 15.5px; font-weight: 700; line-height: 1.3; }
 .restip small { font-size: 13.5px; line-height: 1.35; color: var(--muted); }
-.restip .link { min-height: 36px; margin: 0 0 -4px; padding: 0; font-size: 14.5px; font-weight: 700; }
+.restip .link { min-height: 40px; margin: -1px 0 -7px; padding: 0; font-size: 14.5px; font-weight: 700; }
 .restx { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -8px 0 0; border-radius: 50%; color: var(--ink); cursor: pointer; }
 .restx:focus-visible { outline: 3px solid #9ED4CE; outline-offset: -3px; }

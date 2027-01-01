@@ -48,9 +48,12 @@ export function trasladoAlTocar(campo, salida, { mismoDia = false, mas = 0 } = {
   const m = (s == null ? MEDIODIA : s) + 120 + mas;
   return fmt(mismoDia ? Math.min(FIN_DEL_DIA, m) : m % 1440);
 }
+// ¿Lo que deja el traslado de salida (hasta) no alcanza para armar nada? Con menos de 75 minutos el armado saltea un día vacío (blockedDay, en autoplan.js).
+// completa: el día ya tiene visitas y se le suman otras; ahí ese mínimo no corre.
+const MIN_ARMADO = 75;
+export const sinTiempo = (from, hasta, completa = false) => Number.isFinite(hasta) && hasta - from < (completa ? 1 : MIN_ARMADO);
 // Hasta qué hora se arma un día, para decirlo en la lista: el límite elegido (o null) y lo que deja el traslado de salida, lo que termine antes.
-// Un traslado que sale antes de que arranque el día no deja nada: esa hora no se escribe (lo dice el aviso del traslado).
-export function finDelDia(from, tope, hasta = Infinity) {
-  const h = Number.isFinite(hasta) && hasta > from ? hasta : null;
+export function finDelDia(tope, hasta = Infinity) {
+  const h = Number.isFinite(hasta) ? hasta : null;
   return tope != null && h != null ? Math.min(tope, h) : tope ?? h;
 }

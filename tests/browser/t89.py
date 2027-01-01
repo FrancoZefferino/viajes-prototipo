@@ -36,6 +36,14 @@ def est(pg, sel, p): return pg.evaluate("([s, p]) => { const e = document.queryS
 def caja(pg, sel): return pg.evaluate("s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return {l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height}; }", sel)
 def sin_desborde(pg): return pg.evaluate("(() => { const b = document.querySelector('.wzbody'); return document.documentElement.scrollWidth <= innerWidth && b.scrollWidth <= b.clientWidth + 1; })()")
 def aviso(pg): return txt(pg, '#toast')
+# textos del asistente (o del selector pedido) con menos de 4,5:1 de contraste con su fondo (3:1 si son grandes); los botones apagados no cuentan
+CONTRASTE = '''sel => { const n = s => { const m = s.match(/[\\d.]+/g).map(Number); return m.length > 3 ? m : [...m, 1]; };
+  const L = c => { const f = c.slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; };
+  const fondo = e => { for (; e; e = e.parentElement) { const c = n(getComputedStyle(e).backgroundColor); if (c[3] > .99) return c; } return [255, 255, 255, 1]; };
+  return [...document.querySelectorAll(sel + ' *')].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && !e.closest(':disabled, [inert]') && ([...e.childNodes].some(x => x.nodeType === 3 && x.textContent.trim()) || e.matches('input[type=time]'))
+      && !(e.matches('input[type=time]') && e.parentNode.classList.contains('vacio')))
+    .map(e => { const s = getComputedStyle(e), a = L(n(s.color)), b = L(fondo(e)), r = (Math.max(a, b) + .05) / (Math.min(a, b) + .05), px = parseFloat(s.fontSize), g = px >= 24 || (px >= 18.66 && +s.fontWeight >= 700); return [e.textContent.trim().slice(0, 30) || e.id, +r.toFixed(2), g ? 3 : 4.5]; })
+    .filter(x => x[1] < x[2]).map(x => x.slice(0, 2)); }'''
 def dia(pg, k): return f'.wday[data-k="{k}"]'
 def abrir(pg, k): pg.click(dia(pg, k) + ' .wdrow'); pg.wait_for_timeout(120)
 def filas(pg): return pg.evaluate("[...document.querySelectorAll('.wz .wday')].map(w => ({k: +w.dataset.k, dia: w.querySelector('.wdtop b').innerText.trim(), hora: w.querySelector('.wdtime').innerText.replace(/\\s+/g, ' ').trim(), on: w.querySelector('.w_day').checked, propio: w.querySelector('.wdtime').classList.contains('own'), ab: !!w.querySelector('.wdx')}))")
@@ -156,6 +164,26 @@ with sync_playwright() as p:
         f = filas(pg)
         chk(not f[2]['on'] and not f[3]['on'] and 'Traslado omitido' in txt(pg, dia(pg, 2)) and pg.locator(dia(pg, 2) + ' button.wdrow').count() == 0, 'C3: con el traslado omitido, ese día queda afuera y no se abre', [f, txt(pg, dia(pg, 2))])
         chk(txt(pg, '#wzcuenta') == '4 de 6', 'C3: «4 de 6»', txt(pg, '#wzcuenta')); pg.context.close()
+        # un día que se va temprano: con menos de 75 minutos el armado no pone nada, y la fila no puede decir «09:30 – 10:00»
+        tr = lambda sale, llega: {'trip': DOS, 'transfers': {'L1>L2': {**TREN['L1>L2'], 'depT': sale, 'arrT': llega}}}
+        pg = nueva(extra=tr('11:45', '13:45')); wz_abrir(pg, 2); f = filas(pg)
+        chk(f[2]['hora'] == '09:30 – 10:45' and 'se arma hasta las 10:45' in txt(pg, dia(pg, 2)), 'C4: con 1 h 15 min se arma, y dice hasta qué hora', txt(pg, dia(pg, 2))); pg.context.close()
+        pg = nueva(extra=tr('23:00', '23:30')); wz_abrir(pg, 2); f = filas(pg)
+        chk(f[3]['hora'] == 'Sin tiempo' and 'Llegás a las 23:30: no queda tiempo para armar este día.' in txt(pg, dia(pg, 3)), 'C4: llegando tan tarde que el día ya terminó, también lo dice', txt(pg, dia(pg, 3))); pg.context.close()
+        pg = nueva(extra=tr('11:00', '13:00')); wz_abrir(pg, 2); f = filas(pg)
+        chk(f[2]['hora'] == 'Sin tiempo' and 'Tren a las 11:00: no queda tiempo para armar este día.' in txt(pg, dia(pg, 2)) and 'se arma hasta' not in txt(pg, dia(pg, 2)), 'C4: con 30 minutos no: «Sin tiempo», y por qué', txt(pg, dia(pg, 2)))
+        abrir(pg, 2); pg.uncheck('#wd_gen_2'); wz_hora(pg, '#wd_from_2', '08:30'); f = filas(pg)
+        chk(f[2]['hora'] == '08:30 – 10:00' and 'se arma hasta las 10:00' in txt(pg, dia(pg, 2)), 'C4: si ese día empieza más temprano, alcanza: la fila y la nota cambian en el momento', txt(pg, dia(pg, 2)))
+        pg.check('#wd_gen_2'); wz_seguir(pg); wz_generar(pg); cierra(pg)
+        a = [x['day'] for x in S(pg)['assign']]; chk(a.count(2) == 0 and a.count(0) > 0, 'C4: y es cierto: ese día queda sin visitas', a); pg.context.close()
+        # el límite general no entra en el día que se llega tarde: se ve en la fila, sin esperar a «Continuar»
+        pg = nueva(extra={'trip': DOS, 'transfers': TREN}); wz_abrir(pg, 2); pg.click('#wg_until'); pg.wait_for_timeout(120); f = filas(pg)
+        chk(f[3]['hora'] == 'Revisá el horario' and est(pg, dia(pg, 3) + ' .wdtime', 'color') != est(pg, dia(pg, 4) + ' .wdtime', 'color') and f[4]['hora'] == '09:30 – 19:30', 'C5: con «Terminar antes de las 19:30» y una llegada que deja desde las 19:30, la fila pide revisar ese día (no dice «19:30 – 19:30»)', f)
+        abrir(pg, 3); chk('tiene que ser al menos 1 h 30 min después' in txt(pg, dia(pg, 3) + ' .wderr'), 'C5: abierto, explica qué no cierra', txt(pg, dia(pg, 3)))
+        pg.click('#wg_sinlim'); pg.wait_for_timeout(100); chk(filas(pg)[3]['hora'] == 'Desde las 19:30' and not hay(pg, dia(pg, 3) + ' .wderr'), 'C5: sin el límite vuelve a estar bien', filas(pg)[3])
+        # el día del cambio, armado en una ciudad sola
+        pg.uncheck(dia(pg, 3) + ' .w_day'); wz_seguir(pg)
+        chk(txt(pg, '#wzlisto') == 'Todo listo para planificar 5 días (1, en parte) · Equilibrado · Caminata 6/10', 'C6: sin la tarde en Roma, el resumen dice que un día se arma en parte', txt(pg, '#wzlisto')); pg.context.close()
 
     @sec('D · últimos detalles')
     def _():
@@ -174,6 +202,8 @@ with sync_playwright() as p:
         chk(pg.evaluate("document.querySelector('.wzadv').open") is True and 'Estrictos' in txt(pg, '#limbtn'), 'D4: al volver de los límites sigue abierta', txt(pg, '.wzadv'))
         pg.click('.wzadv summary'); pg.wait_for_timeout(120); chk('Límites estrictos' in txt(pg, '.wzadv summary'), 'D4: plegada, dice si los límites son estrictos', txt(pg, '.wzadv summary'))
         chk(txt(pg, '#wzlisto') == 'Todo listo para planificar 4 días · Equilibrado · Caminata 6/10', 'D5: «Todo listo para planificar», con el resumen', txt(pg, '#wzlisto'))
+        wz_limites(pg, {'museo': 4}, estrictos=False); pg.evaluate("document.querySelector('.wzadv').open = false"); pg.wait_for_timeout(100)
+        chk('Límites ajustados' in txt(pg, '.wzadv summary'), 'D4: con un máximo cambiado a mano, «Límites ajustados»', txt(pg, '.wzadv'))
         chk(txt(pg, '#wgo') == 'Crear mi itinerario' and est(pg, '#wgo', 'backgroundColor') == VERDE and pg.evaluate(ESTRELLA) == 0, 'D6: botón «Crear mi itinerario», verde y sin estrella', [txt(pg, '#wgo'), est(pg, '#wgo', 'backgroundColor')])
         chk(txt(pg, '.wzpie') == 'Podrás editarlo después.' and hay(pg, '.wzpie'), 'D6: debajo, «Podrás editarlo después.»', txt(pg, '.wzfoot'))
         wz_ir(pg, 2); pg.uncheck('.w_day[value="0"]'); wz_ir(pg, 3)
@@ -223,19 +253,25 @@ with sync_playwright() as p:
         chk(pg.input_value('#trArr') == '15:00' and not hay(pg, '#trErr'), 'E5: de Reikiavik a Atenas (2 horas más) se propone la primera hora que sirve: 15:00', [pg.input_value('#trArr'), txt(pg, '#trErr')]); pg.context.close()
         pg = nueva(extra={'trip': DOS}); pg.evaluate("App.tab('dest')"); pg.wait_for_timeout(300); pg.evaluate("App.trOpen('L1>L2')"); pg.wait_for_selector('.trpg'); chk('Indicá los horarios para reservar el tiempo de traslado en tu itinerario.' in txt(pg, '.trpg'), 'E: en «Destinos» sigue la línea de ayuda del traslado (en el asistente no: la lámina no la tiene)', txt(pg, '.trpg')[:200]); pg.click('#trDep'); pg.wait_for_timeout(80)
         chk(pg.input_value('#trDep') == '12:00' and not hay(pg, '.trpg .wzprog'), 'E8: desde «Destinos», lo mismo', pg.input_value('#trDep')); pg.context.close()
+        # el día de llegada elegido a mano manda
+        pg = nueva(extra={'trip': {'city': 'madrid', 'legs': [DOS['legs'][0], {**DOS['legs'][1], 'start': '2027-01-22'}]}}); pg.evaluate("App.trOpen('L1>L2')"); pg.wait_for_selector('.trpg')
+        pg.select_option('#trArrD', '2027-01-21'); pg.fill('#trDep', '23:00'); pg.click('#trArr'); pg.wait_for_timeout(80)
+        chk(pg.input_value('#trArr') == '23:55' and pg.input_value('#trArrD') == '2027-01-21' and not hay(pg, '#trErr'), 'E9: con «Día de llegada» elegido a mano (el mismo día), la hora propuesta es de ese día', [pg.input_value('#trArr'), pg.input_value('#trArrD'), txt(pg, '#trErr')])
+        pg.select_option('#trArrD', '2027-01-22'); pg.fill('#trDep', '12:00'); pg.fill('#trArr', ''); pg.click('#trArr'); pg.wait_for_timeout(80)
+        chk(pg.input_value('#trArr') == '14:00' and pg.input_value('#trArrD') == '2027-01-22' and not hay(pg, '#trErr'), 'E9: y si eligió el día siguiente, se respeta', [pg.input_value('#trArr'), pg.input_value('#trArrD')]); pg.context.close()
 
     @sec('F · restaurantes')
     def _():
         pg = nueva(); wz_abrir(pg, 3, ms=300); wz_generar(pg); cierra(pg)
         r = '#restip'
         chk(hay(pg, r) and 'Los restaurantes los elegís vos' in txt(pg, r) and 'No se agregan solos.' in txt(pg, r) and 'Buscar en Explorar' in txt(pg, r), 'F1: con el itinerario armado, «Mi viaje» avisa que los restaurantes los elegís vos', txt(pg, '#pbody')[:200])
-        x = caja(pg, '#restip .restx'); chk(x and x['w'] >= 40 and x['h'] >= 40, 'F1: la ✕ es cómoda para el dedo', x)
+        x = caja(pg, '#restip .restx'); y = caja(pg, '#restip .restgo'); chk(x and y and x['w'] >= 40 and x['h'] >= 40 and y['h'] >= 40, 'F1: la ✕ y «Buscar en Explorar» son cómodas para el dedo', [x, y]); c = pg.evaluate(CONTRASTE, '#restip'); chk(not c, 'F1: y se lee bien (contraste)', c)
         pg.evaluate("App.view(0)"); pg.wait_for_timeout(200); chk(not hay(pg, r), 'F1: en la vista de un día no molesta')
         pg.evaluate("App.view('all')"); pg.wait_for_timeout(200); pg.click('#restip .restgo'); pg.wait_for_timeout(700)
         v = pg.evaluate("(() => { const g = [...document.querySelectorAll('#elist .group')].find(x => /Restaurantes|Comer/i.test(x.querySelector('.ghead').innerText)); if (!g) return null; const r = g.getBoundingClientRect(), b = document.querySelector('#pbody').getBoundingClientRect(); return [Math.round(r.top - b.top), Math.round(b.height)]; })()")
         chk(v and -5 <= v[0] < v[1] * .6, 'F2: «Buscar en Explorar» lleva a la lista de restaurantes', v)
         pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(300); chk(hay(pg, r), 'F3: si no se cerró, sigue'); pg.click('#restip .restx'); pg.wait_for_timeout(200)
-        chk(not hay(pg, r), 'F3: la ✕ lo cierra'); pg.reload(); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(900); pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(300)
+        chk(not hay(pg, r) and pg.evaluate("document.activeElement !== document.body && !!document.activeElement.closest('#pbody')"), 'F3: la ✕ lo cierra, y el foco sigue en «Mi viaje»', pg.evaluate('document.activeElement.outerHTML.slice(0, 80)')); pg.reload(); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(900); pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(300)
         chk(not hay(pg, r) and pg.locator('.sumday').count() > 0, 'F3: y no vuelve, tampoco al abrir la app de nuevo'); pg.context.close()
         pg = nueva(); pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(300); chk(not hay(pg, r), 'F4: sin itinerario armado no aparece'); pg.context.close()
 
@@ -250,16 +286,18 @@ with sync_playwright() as p:
                 if e: mal.append(n + ': estrella')
                 c = pg.evaluate("[...document.querySelectorAll('.wzseg b')].filter(x => x.scrollWidth > x.clientWidth + 1).length")
                 if c: mal.append(n + ': tramo cortado')
+                c = pg.evaluate(CONTRASTE, '.wz')
+                if c: mal.append([n + ': poco contraste', c])
             mira('paso 1'); pg.evaluate("document.querySelector('.wzmov').open = true"); mira('movilidad')
             wz_seguir(pg); mira('paso 2'); abrir(pg, 0); pg.uncheck('#wd_gen_0'); pg.wait_for_timeout(60); wz_hora(pg, '#wd_until_0', '18:00'); mira('día abierto')
-            chicos = pg.evaluate("[...document.querySelectorAll('.wz .wdrow, .wz .wdchk, .wz .wdgen, .wz input[type=time]')].filter(e => e.getClientRects().length && e.getBoundingClientRect().height < 40).map(e => e.className || e.id)")
+            chicos = pg.evaluate("[...document.querySelectorAll('.wz .wdrow, .wz .wdchk, .wz .wdgen, .wz .wzsinlim, .wz input[type=time]')].filter(e => e.getClientRects().length && e.getBoundingClientRect().height < 40).map(e => e.className || e.id)")
             if chicos: mal.append(['chicos', chicos])
             pg.wait_for_timeout(420); pg.click('#wznext'); pg.wait_for_selector('.wz[data-sub="tr"]'); mira('traslado')
             pg.fill('#trDep', '12:00'); pg.fill('#trArr', '14:00'); mira('traslado con horas'); pg.wait_for_timeout(420); pg.click('#trgo'); pg.wait_for_selector('.wz[data-step="3"]:not([data-sub])'); mira('paso 3')
             pg.evaluate("document.querySelector('.wzadv').open = true"); mira('avanzada')
             pie = caja(pg, '#wgo'); nav = caja(pg, '.bnav') if mob and w <= 900 else None
             if nav and pie['b'] > nav['t']: mal.append(['el botón queda detrás de la barra', pie, nav])
-            chk(not mal, f'G1: {w} × {h}: nada se sale, sin violeta ni estrella, renglones cómodos', mal); pg.context.close()
+            chk(not mal, f'G1: {w} × {h}: nada se sale, sin violeta ni estrella, renglones cómodos y textos que se leen', mal); pg.context.close()
         pg = nueva(390, 844); pg.evaluate("App.tab('home')"); pg.wait_for_timeout(300); chk(not pg.evaluate(VIOLETAS), 'G2: tampoco hay violeta en Inicio', pg.evaluate(VIOLETAS)); pg.context.close()
 
     @sec('H · ir y volver')
@@ -269,6 +307,16 @@ with sync_playwright() as p:
         f = filas(pg); chk(wz_paso(pg) == [2, ''] and f[1]['ab'] and f[1]['hora'] == 'Desde las 11:00' and pg.input_value('#wd_from_1') == '11:00', 'H1: al volver, el día sigue abierto y con su hora', [wz_paso(pg), f])
         wz_seguir(pg); pg.click('.wzadv summary'); pg.click('.bnav [data-tab=map]'); pg.wait_for_timeout(400); pg.click('.bnav [data-tab=home]'); pg.wait_for_timeout(450)
         chk(wz_paso(pg) == [3, ''] and pg.evaluate("document.querySelector('.wzadv').open") is True, 'H2: «Configuración avanzada» también', wz_paso(pg)); pg.context.close()
+        # cambiar las fechas con un día abierto
+        pg = nueva(); wz_abrir(pg, 2); abrir(pg, 1); pg.uncheck('#wd_gen_1'); wz_hora(pg, '#wd_from_1', '11:00')
+        pg.click('#wzdates'); pg.wait_for_selector('#modal.calmodal', timeout=8000); pg.evaluate("App.calPick('2027-01-19'); App.calPick('2027-01-21'); App.calOk()"); pg.wait_for_selector('.wz[data-step="2"]'); pg.wait_for_timeout(400); f = filas(pg)
+        chk([x['dia'] for x in f] == ['Mar 19', 'Mié 20', 'Jue 21'] and f[1]['ab'] and f[1]['hora'] == 'Desde las 11:00' and pg.locator('.wz [id=wd_from_1]').count() == 1, 'H3: con otras fechas, el día abierto sigue abierto y con su hora', f); pg.context.close()
+        # una hora borrada a medias con el teclado (computadora): queda «Sin límite» y al tocarla vuelve a proponer 19:30
+        pg = nueva(1280, 800, False); wz_abrir(pg, 2); pg.click('#wg_until'); pg.keyboard.press('Backspace'); pg.click('.wzh1'); pg.wait_for_timeout(120)
+        m = [pg.evaluate("document.querySelector('#wg_until').validity.badInput"), 'Sin límite' in txt(pg, '.wzgen')]; pg.click('#wg_until'); pg.wait_for_timeout(100)
+        chk(m == [True, True] and pg.input_value('#wg_until') == '19:30', 'H4: una hora borrada a medias vuelve a «Sin límite», y al tocarla propone otra vez 19:30', [m, pg.input_value('#wg_until')])
+        abrir(pg, 0); abrir(pg, 2); g = pg.evaluate("[...document.querySelectorAll('.wz .wdx, .wz .wzgen')].map(e => [e.getAttribute('role'), e.getAttribute('aria-label') || (document.getElementById(e.getAttribute('aria-labelledby')) || {}).innerText])")
+        chk(g == [['group', 'Horario general'], ['group', 'Mar 19'], ['group', 'Jue 21']], 'H5: cada tarjeta de horas dice de qué día es (lector de pantalla)', g); pg.context.close()
 
     for e in ERR:
         for x in e: FAIL('error de página: ' + str(x)[:200])
