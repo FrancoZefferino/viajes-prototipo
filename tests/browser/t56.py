@@ -87,13 +87,13 @@ with sync_playwright() as p:
             chk(pg.get_attribute('#citysearch', 'placeholder') == 'Buscar país o ciudad', f'{tag}: buscador «Buscar país o ciudad»', pg.get_attribute('#citysearch', 'placeholder'))
             mt = modal_txt(pg)
             chk(pg.locator('.welcomelogo').count() == 0 and 'Bienvenido' not in mt and 'Ahora no, quiero mirar' not in mt and 'Armá tu viaje sobre un mapa' not in mt, f'{tag}: sin el logo grande, sin «¡Bienvenido a Belanco!», sin el párrafo ni «Ahora no, quiero mirar la app»', mt[:120])
-            # encabezado: logo chico + «Belanco» + ✕ en la misma fila
-            h = pg.evaluate("""() => { const r = e => e && e.getBoundingClientRect(); const hd = document.querySelector('.pkhead'), im = document.querySelector('.pkhead img'), x = document.querySelector('#modal .mclose');
-              return hd && im && x ? { img: [Math.round(r(im).width), Math.round(r(im).height)], src: im.getAttribute('src'), nat: im.naturalWidth, txt: hd.innerText.trim(), ycx: r(x).top + r(x).height / 2, y0: r(hd).top, y1: r(hd).bottom, xr: r(x).left > r(im).right } : null; }""")
+            # encabezado: logo chico + «Belanco» + la ✕ en la misma fila (v58.70, pedido de Franco: en el celular, en lugar de la ✕, la flecha a la izquierda)
+            h = pg.evaluate("""() => { const r = e => e && e.getBoundingClientRect(); const hd = document.querySelector('.pkhead'), im = document.querySelector('.pkhead img'), x = [...document.querySelectorAll('#modal .mclose, #modal .pkback')].find(e => e.getClientRects().length > 0);
+              return hd && im && x ? { img: [Math.round(r(im).width), Math.round(r(im).height)], src: im.getAttribute('src'), nat: im.naturalWidth, txt: hd.innerText.trim(), ycx: r(x).top + r(x).height / 2, y0: r(hd).top, y1: r(hd).bottom, xr: r(x).left > r(im).right, xl: r(x).right <= r(im).left + 8 && x.classList.contains('pkback') } : null; }""")
             chk(h and h['txt'] == 'Belanco' and 24 <= h['img'][0] <= 40 and h['img'][0] == h['img'][1] and h['src'] == 'logo-96.png' and h['nat'] == 96, f'{tag}: encabezado con el logo nuevo chico (24–40 px) y «Belanco»', h)
-            chk(h and h['y0'] - 2 <= h['ycx'] <= h['y1'] + 2 and h['xr'], f'{tag}: …y la ✕ para cerrar va en esa misma fila, a la derecha', h)
+            chk(h and h['y0'] - 2 <= h['ycx'] <= h['y1'] + 2 and (h['xl'] if mobile else h['xr']), f'{tag}: …y ' + ('la flecha de volver va en esa misma fila, a la izquierda' if mobile else 'la ✕ para cerrar va en esa misma fila, a la derecha'), h)
             mb = pg.evaluate("(() => { const r = document.querySelector('#modal').getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), Math.round(r.left), Math.round(r.top)]; })()")
-            chk((mb[0] == Wd and mb[1] == 844 and mb[2] == 0 and mb[3] == 0) if mobile else (mb[0] <= 640 and mb[2] > 0), f'{tag}: ' + ('en el celular ocupa toda la pantalla' if mobile else 'en la compu es una ventana centrada de hasta 640 px'), mb)
+            chk((mb[0] == Wd and mb[1] == 844 - 66 and mb[2] == 0 and mb[3] == 0) if mobile else (mb[0] <= 640 and mb[2] > 0), f'{tag}: ' + ('en el celular ocupa toda la pantalla hasta la barra de abajo (66 px), que desde la v58.70 queda a la vista' if mobile else 'en la compu es una ventana centrada de hasta 640 px'), mb)
             # destacados
             chk(txt(pg, '#pk_feat .pkhd') == 'Destinos destacados', f'{tag}: «Destinos destacados»', txt(pg, '#pk_feat .pkhd'))
             dest = vis(pg, '#pk_feat .pkfeat')
@@ -456,7 +456,7 @@ with sync_playwright() as p:
             mobile = Wd < 600; tag = f'{Wd} · H'
             pg, errs = mk(b, Wd, 844 if mobile else 800, mobile, wiki=wiki); W['reqs'].clear(); W['sinfoto'].clear(); W['faltan'].clear()
             abrir(pg)
-            c = caja(pg, '#modal .mclose'); chk(grande(c), f'{tag}: la ✕ de cerrar de la ventana mide al menos {MIN} × {MIN} px', c)
+            c = caja(pg, '#modal .pkback' if mobile else '#modal .mclose'); chk(grande(c), f'{tag}: la ' + ('flecha de volver' if mobile else '✕ de cerrar') + f' de la ventana mide al menos {MIN} × {MIN} px', c)
             # entrar a un país: el botón tocado desaparece al redibujar, así que el foco pasa al nombre del país
             pg.click('#pk_all [data-country="Bélgica"]'); pg.wait_for_timeout(500)
             f = foco(pg); chk(f and f['id'] == 'countryname' and f['ol'] == 'none', f'{tag}: al entrar a un país el foco queda en su nombre (sin recuadro)', f)

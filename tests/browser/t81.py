@@ -52,7 +52,8 @@ PANT = """(() => { const m = document.querySelector('#modal.open'), w = m && m.q
   const vis = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
   const tx = s => { const e = w.querySelector(s); return (vis(e) && e.innerText.replace(/\\s+/g, ' ').trim()) || null; };
   const r = m.getBoundingClientRect();
-  return { completa: r.left <= 0.5 && r.top <= 0.5 && r.right >= innerWidth - 0.5 && r.bottom >= innerHeight - 0.5, cartel: document.querySelector('#dlgback').classList.contains('open'),
+  const pie = innerWidth <= 900 ? document.querySelector('.bnav').getBoundingClientRect().top : innerHeight;   // v58.70: en el celular la barra de abajo queda a la vista: la pantalla llega justo hasta ella
+  return { completa: r.left <= 0.5 && r.top <= 0.5 && r.right >= innerWidth - 0.5 && Math.abs(r.bottom - pie) <= 0.5, cartel: document.querySelector('#dlgback').classList.contains('open'),
     sub: w.dataset.sub || '', orden: tx('.trord'), titulo: tx('.wzh1'), sale: tx('.wzsub'), barra: vis(w.querySelector('.wzprog .wzbar')), cabeza: tx('.wztitle'),
     tipos: w.querySelectorAll('input[name=trType]').length, dep: (w.querySelector('#trDep') || {}).value, arr: (w.querySelector('#trArr') || {}).value,
     elegir: [...w.querySelectorAll('.trph')].filter(vis).map(e => e.innerText.trim()), dur: tx('#trDur'), win: tx('#trWin'), err: tx('#trErr'),
@@ -301,9 +302,9 @@ with sync_playwright() as p:
         chk(wz_paso(pg) == [2, ''] and not tr(pg), 'I: Esc en la pantalla del traslado vuelve al paso 2 sin guardar', [wz_paso(pg), tr(pg)])
         pedir(pg, primero=False); horas(pg, '09:00', '10:35'); pg.click('#trgo'); pg.wait_for_timeout(700); x = pant(pg)
         chk(x and x['orden'] == 'Traslado 2 de 2' and x['titulo'] == 'Florencia → Venecia', 'I: guardado el primero, pide el segundo', x and [x['orden'], x['titulo']])
-        # la ✕ cierra el asistente con el segundo traslado a la vista
-        pg.click('.wzx'); pg.wait_for_timeout(500); t = tr(pg)
-        chk(pg.locator('#modal.open').count() == 0 and (t.get('L1>L2') or {}).get('depT') == '09:00' and 'L2>L3' not in t, 'I: la ✕ cierra el asistente: el primero queda guardado y el segundo sin cargar', t)
+        # se sale del asistente con el segundo traslado a la vista (v58.70: en el celular, con la flecha)
+        wz_cerrar(pg); pg.wait_for_timeout(250); t = tr(pg)
+        chk(pg.locator('#modal.open').count() == 0 and (t.get('L1>L2') or {}).get('depT') == '09:00' and 'L2>L3' not in t, 'I: al salir del asistente, el primero queda guardado y el segundo sin cargar', t)
         card = pg.locator('.trcard').nth(0).inner_text()
         chk('09:00' in card and '10:35' in card and 'Editar' in card, 'I: la tarjeta de «Destinos», que estaba atrás, ya muestra el traslado guardado en el asistente', card[:160])
         # ahora, desde «Destinos», el OTRO traslado: no se confunde con el que había quedado a la vista en el asistente

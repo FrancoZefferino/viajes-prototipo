@@ -129,7 +129,11 @@ def wz_seguir(pg):
 def wz_abrir(pg, paso=1, ms=None):
     """Abre el asistente y avanza hasta el paso pedido (1 a 3). ms: cuánto piensa el armado (window.__WZ_MS)."""
     if ms is not None: pg.evaluate("ms => { window.__WZ_MS = ms; }", ms)
-    pg.evaluate('App.wizard()'); pg.wait_for_selector('.wz[data-step="1"]', timeout=8000); pg.wait_for_timeout(150)
+    pg.evaluate('App.wizard()'); pg.wait_for_selector('.wz[data-step]', timeout=8000); pg.wait_for_timeout(150)
+    for _ in range(4):   # v58.70: en el celular, si había quedado esperando en otro paso, se retoma ahí: se vuelve al paso 1 con la flecha
+        if pg.locator('.wz[data-step="1"]').count(): break
+        pg.click('#modal .wzback'); pg.wait_for_timeout(200)
+    pg.wait_for_selector('.wz[data-step="1"]', timeout=8000)
     for _ in range(1, paso): wz_seguir(pg)
 def wz_ir(pg, paso):
     """Con el asistente abierto, va al paso pedido con la flecha de volver o con «Continuar»."""
@@ -207,5 +211,15 @@ def wz_todos(pg):
     for k in pg.evaluate("[...document.querySelectorAll('.wz .w_day')].filter(x => !x.checked && !x.disabled).map(x => x.value)"):
         pg.check(f'.wz .w_day[value="{k}"]'); pg.wait_for_timeout(40)
 def wz_cerrar(pg):
-    """Cierra el asistente con la ✕ del encabezado."""
-    pg.click('#modal .wzx'); pg.wait_for_timeout(300)
+    """Sale del asistente como lo haría la persona: la ✕ en la computadora; en el celular (v58.70) no hay ✕: la flecha, paso a paso, hasta salir."""
+    for _ in range(8):
+        if not pg.locator('#modal.open .wz').count(): return
+        x = pg.locator('#modal .wzx:visible')
+        if x.count(): x.click()
+        else: pg.click('#modal .wzback')
+        pg.wait_for_timeout(300)
+    raise AssertionError('wz_cerrar: el asistente sigue abierto')
+def cerrar_pant(pg):
+    """Cierra una pantalla completa (elegir destino, fechas, «Revisá tu viaje») o una ventana: la ✕ si está a la vista; si no, la flecha del celular (v58.70)."""
+    x = pg.locator('#modal .mclose:visible')
+    (x if x.count() else pg.locator('#modal .pkback')).click(); pg.wait_for_timeout(300)

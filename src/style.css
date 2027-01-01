@@ -1815,9 +1815,21 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 
 /* la ventana de elegir destino y fechas: pantalla completa en el celular, ventana centrada en la compu */
 .modal.pickmodal { padding: 14px 18px 20px; --pmb: 20px; }   /* --pmb: el relleno de abajo de la ventana (lo usa el pie de las fechas para pegarse al borde) */
-@media (max-width: 640px) {
-  .modal.pickmodal, .modal.pickmodal.open { top: 0; left: 0; width: 100vw; height: 100vh; height: 100dvh; max-height: none; border-radius: 0; transform: none; box-shadow: none;
-    --pmb: calc(20px + env(safe-area-inset-bottom, 0px)); padding: calc(14px + env(safe-area-inset-top, 0px)) 18px var(--pmb); overscroll-behavior: contain; }
+/* v58.70: en el celular y la tableta termina donde empieza la barra de abajo, que queda a la vista (la barra ya deja el lugar de la rayita del iPhone).
+   --pmx: el relleno de los costados; en la tableta deja el contenido en una columna de 640 px */
+.pkback { display: none; flex: none; width: 44px; height: 44px; margin: 0 -4px 0 -11px; align-items: center; justify-content: center; border-radius: 50%; color: var(--ink); }
+.pkback .ic { width: 24px; height: 24px; }
+.pkback:focus-visible { outline: 3px solid #9ED4CE; outline-offset: -3px; }
+@media (hover: hover) { .pkback:hover { background: var(--soft); } }
+@media (max-width: 900px) {
+  .modal.pickmodal, .modal.pickmodal.open { inset: 0 0 var(--navH); width: auto; height: auto; max-width: none; max-height: none; border-radius: 0; transform: none; box-shadow: none;
+    --pmx: max(18px, calc((100vw - 604px) / 2)); padding: 0 var(--pmx) var(--pmb); overscroll-behavior: contain; }
+  body.conbarra .mback { bottom: var(--navH); }
+  .modal.pickmodal > .mclose { display: none; }   /* en lugar de la ✕, la flecha (.pkback); en el asistente la flecha ya estaba */
+  .wzx { visibility: hidden; }   /* ocupa su lugar para que el título siga centrado */
+  .pickmodal .pkback { display: inline-flex; }
+  .pickmodal .pkhead { position: sticky; top: 0; z-index: 3; margin: 0 calc(-1 * var(--pmx)); padding: calc(6px + env(safe-area-inset-top, 0px)) var(--pmx) 2px; background: var(--card); }
+  body.conbarra .toast { bottom: calc(var(--navH) + 84px); }   /* arriba del botón del pie de estas pantallas, sin taparlo */
 }
 /* v58.16 (revisión): los botones chicos de estas pantallas miden al menos 44 px de alto para tocarlos con el dedo (la ✕ de cerrar, la ✕ del buscador, «← Todos los países», «Cambiar», «Cancelar» y las flechas del mes) */
 .pickmodal .mclose { width: 44px; height: 44px; margin: 0 -7px 0 8px; top: env(safe-area-inset-top, 0px); background: transparent; }   /* v58.62: la ✕ sin círculo; la zona de toque sigue siendo de 44 px */
@@ -1893,13 +1905,13 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 .datebox.set { border-color: var(--accent); color: var(--accent); }
 .datebox.set b { color: var(--ink); }
 /* el pie se pega al borde de abajo de la ventana: el «bottom» negativo cancela el relleno de la ventana (si no, el navegador lo frena arriba del relleno y por debajo se asoma el calendario) */
-.calfoot { position: sticky; bottom: calc(-1 * var(--pmb, 20px)); z-index: 2; display: flex; flex-direction: column; gap: 8px; margin: 10px -18px calc(-1 * var(--pmb, 20px)); padding: 10px 18px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--card); border-top: 1px solid var(--line); }
-/* en el celular la ventana de fechas es una columna: «Confirmar fechas» queda abajo de todo aunque el calendario sea corto (la ✕ no ocupa lugar: se apoya sobre el encabezado) */
-@media (max-width: 640px) {
+.calfoot { position: sticky; bottom: calc(-1 * var(--pmb, 20px)); z-index: 2; display: flex; flex-direction: column; gap: 8px; margin: 10px calc(-1 * var(--pmx, 18px)) calc(-1 * var(--pmb, 20px)); padding: 10px var(--pmx, 18px) calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--card); border-top: 1px solid var(--line); }
+/* en el celular la ventana de fechas es una columna: «Confirmar fechas» queda abajo de todo aunque el calendario sea corto */
+@media (max-width: 900px) {
   .modal.calmodal, .modal.rvmodal { display: flex; flex-direction: column; }
   .modal.calmodal > *, .modal.rvmodal > * { flex: none; }
-  .modal.calmodal .mclose, .modal.rvmodal .mclose { float: none; align-self: flex-end; margin: 0 -7px -44px 8px; }
   .modal.calmodal .calfoot, .modal.rvmodal .calfoot { margin-top: auto; }
+  .calfoot { padding-bottom: 12px; }   /* v58.70: el lugar de la rayita del iPhone lo deja la barra de abajo */
 }
 .calfoot .flag { margin: 0; }
 .calfoot .btn { margin: 0; }
@@ -1939,6 +1951,7 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
    ===================================================================== */
 .modal.wzfull { inset: 0; width: auto; max-width: none; max-height: none; padding: 0; border-radius: 0; background: #fff; box-shadow: none; overflow: hidden; transform: none; transition: opacity .18s; }
 .modal.wzfull.open { transform: none; }
+@media (max-width: 900px) { .modal.wzfull { bottom: var(--navH); } }   /* v58.70: la barra de abajo queda a la vista */
 .modal.wzfull > .mclose { display: none; }   /* la ✕ va en el encabezado del asistente */
 .wz { display: flex; flex-direction: column; height: 100%; max-width: 640px; margin: 0 auto; color: var(--ink); }
 .wzhead { flex: none; display: flex; align-items: center; gap: 2px; padding: calc(2px + env(safe-area-inset-top, 0px)) 6px 0; }
@@ -1956,6 +1969,8 @@ h2.wztitle .ic { flex: none; margin: 0; }
 .wzfoot:empty { display: none; }
 .wzfoot .btn.block { min-height: 50px; border-radius: 14px; font-size: 17px; font-weight: 700; gap: 8px; }
 .wzfoot .btn .ic { width: 20px; height: 20px; }
+/* v58.70: la barra de abajo ocupa 66 px: en el celular se aprietan los espacios (no las letras ni los botones) para que cada paso siga entrando como antes */
+@media (max-width: 900px) { .wz .wzprog { padding-top: 0; padding-bottom: 4px; } .wz .wzbody { padding-bottom: 8px; } .wz .wzfoot { padding-top: 6px; padding-bottom: 8px; } .wz .wzbody .wzh1 { margin-top: 2px; } .wz .wzbody .wzh3 { margin-top: 12px; } .wz .wzh1 + .wzh3, .wz #pfform > .wzh3:first-child { margin-top: 4px; } .wz .wzint { margin-bottom: 6px; } }
 /* títulos y textos */
 .wz .wzh1 { margin: 6px 0 2px; font-size: 27px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; outline: none; overflow-wrap: anywhere; }
 .wz .wzsub { margin: 0 0 10px; font-size: 15px; line-height: 1.35; color: var(--muted); }
@@ -2205,6 +2220,15 @@ label.wzline, .wzopt { cursor: pointer; }
 .startgo { justify-content: center; min-height: 58px; gap: 10px; }
 .startgo .chtx { flex: none; }
 .startgo .chtx b { font-size: 17.5px; }
+/* v58.70: un viaje nuevo a medio armar (celular): «Empezar de nuevo» debajo de «Seguir con tu viaje», y su tarjeta en Inicio cuando ya hay otro viaje */
+.startnew { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin: 2px 0 -8px; font-size: 15px; font-weight: 600; }
+.borrador { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; padding: 12px 14px; }
+.borrador > div:first-child { flex: 1 1 190px; min-width: 0; }
+.borrador b { display: block; font-size: 15.5px; font-weight: 700; }
+.borrador small { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.35; color: var(--muted); }
+.borrbtns { display: flex; align-items: center; gap: 4px; }
+.borrbtns .btn { min-height: 44px; }
+.borrbtns .link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; font-size: 14px; }
 .app.scr-home .whatnext li { font-size: 13px; }
 
 /* ---- Inicio con el viaje creado y sin lugares («Paso 2 de 3»): el título afuera de la foto, la foto limpia y el crédito debajo ---- */
@@ -2326,6 +2350,9 @@ label.wzline, .wzopt { cursor: pointer; }
 .wzfoot .trsec:focus-visible { outline: 3px solid #9ED4CE; outline-offset: -3px; }
 .wzfoot .trsec.danger { color: var(--danger); }
 .trskipnote { margin: 0; text-align: center; font-size: 12.5px; line-height: 1.35; color: var(--muted); }
+/* v58.70: con la barra de abajo a la vista queda menos alto: el pie del traslado se aprieta (los botones siguen midiendo 44 px o más) */
+@media (max-width: 900px) { .wzfoot:has(.trsec) { padding-top: 6px; padding-bottom: 6px; } .wzfoot .trsec { margin-top: 0; } .trskipnote { margin-top: -5px; }
+  .wz .trh { margin: 11px 0 6px; } .wz .trf .trkind span { min-height: 56px; padding: 6px 4px; } .wz .trf .trtimes .field { margin-bottom: 6px; } }   /* así el traslado entra entero en un iPhone de 390 × 844, con la barra y la rayita */
 /* hasta 380 px (muchos Android miden 360): letra y márgenes un poco más chicos; por debajo de 360, además, sin el reloj */
 @media (max-width: 380px) { .trf .trtimes input[type=time] { padding: 10px 8px 10px 36px; font-size: 17px; } .trbox .tric { left: 11px; } .trph { padding: 0 8px 0 35px; font-size: 15.5px; } }
 @media (max-width: 359px) { .trf .trtimes { gap: 8px; } .trf .trtimes input[type=time] { padding: 10px; } .trbox .tric { display: none; } .trph { padding: 0 10px; font-size: 15px; } }
