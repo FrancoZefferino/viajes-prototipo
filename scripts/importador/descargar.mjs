@@ -1,8 +1,9 @@
 // Descarga los datos abiertos de cada ciudad (Wikidata y OpenStreetMap) y los guarda en raw/.
 // Es la ÚNICA parte del importador que usa internet; el resto trabaja sin red sobre estos archivos (y por eso se puede probar).
-// Uso:  node scripts/importador/descargar.mjs wikidata|clases|osm|osmn|vivo|paseosf|paseost|transporte [id de ciudad …]
+// Uso:  node scripts/importador/descargar.mjs wikidata|clases|osm|osmn|vivo|paseosf|paseost|transporte|relaciones [id de ciudad …]
 //   paseosf y paseost (v58.21) son las descargas de los paseos a pie: fuentes y trazados. Ver «Paseos a pie» en el README.
 //   transporte (v58.54): estaciones, paradas y recorridos de transporte público, a raw/transporte/. Ver scripts/transporte/LEEME.md.
+//   relaciones (v58.69): qué dice Wikidata de cada lugar publicado para encontrar los repetidos, a raw/rel/. Ver scripts/repetidos/LEEME.md.
 import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
@@ -14,6 +15,7 @@ import { consultaVivo, unirVivo } from './verificar.mjs';
 import { leerPuntos, elegirCoordenada } from './coordenadas.mjs';
 import { resolver, cargarDatos, lugaresDe } from '../paseos/anclas.mjs';
 import { consultasTransporte, reducirTransporte, ciudadesDeTransporte } from '../transporte/crudo.mjs';
+import { consultaRelaciones, consultaNombres, unirRelaciones, unirNombres, pedidoTitulos, unirTitulos, numerosPublicados } from './relaciones.mjs';
 
 // Etapa «clases» ACUMULATIVA: solo se consultan las clases que todavía no se conocen y lo ya conocido no se toca
 // (así, sumar ciudades nuevas no cambia cómo se clasifican los lugares de las ciudades que ya están publicadas).
@@ -193,7 +195,8 @@ async function main() {
   else if (etapa === 'osm') await osm(ciudades);
   else if (etapa === 'osmn') await osmn(ciudades);
   else if (etapa === 'vivo') await vivo(ciudades);
-  else { console.log('Uso: node descargar.mjs wikidata|clases|osm|osmn|vivo|paseosf|paseost|transporte [ciudad …]'); process.exit(2); }
+  else if (etapa === 'relaciones') await relaciones(ciudades);
+  else { console.log('Uso: node descargar.mjs wikidata|clases|osm|osmn|vivo|paseosf|paseost|transporte|relaciones [ciudad …]'); process.exit(2); }
 }
 
 // v58.54 · Transporte público (Caminatas 4): dos pedidos a OpenStreetMap por ciudad (paradas y recorridos) → raw/transporte/<ciudad>.json.
@@ -215,6 +218,38 @@ async function transporte(ciudades) {
       `(metro ${n('subway') + n('light_rail') + n('monorail')}, tranvía ${n('tram')}, tren ${n('train')}, barco ${n('ferry')}, funicular ${n('funicular')}, teleférico ${n('aerialway')})`,
       '· sin paradas en la ciudad', r.rutas.filter(x => x.p.length < 2).length, '·', Math.round((Date.now() - t0) / 1000) + ' s', b.base.replace(/^https:\/\/([^/]+).*/, '$1'));
     await sleep(5000);
+  }
+}
+
+// v58.69 · Lo que Wikidata dice de cada lugar PUBLICADO (src/data/gen y lo escrito a mano), para encontrar los repetidos → raw/rel/<ciudad>.json:
+// { ciudad, bajado, mano: { id: Q|null }, q: { Q: { rel, id } }, n: { Q: [nombres] } }. El archivo se escribe solo si todo respondió; si no, queda el anterior.
+async function relaciones(ciudades) {
+  const { MANUALES } = await import('../../src/data/manuales.js');
+  console.log('=== Wikidata: relaciones y otros nombres de los lugares publicados de', ciudades.length, 'ciudades');
+  mkdirSync('raw/rel', { recursive: true });
+  const total = Date.now() + 45 * 60 * 1000;
+  for (const c of ciudades) {
+    if (Date.now() > total) { console.log(c.id.padEnd(10), 'sin tiempo: se salta'); continue; }
+    if (!existsSync(`src/data/gen/${c.id}.js`)) { console.log(c.id.padEnd(10), 'sin lugares publicados'); continue; }
+    const { GEN } = await import(pathToFileURL(resolve(`src/data/gen/${c.id}.js`)).href);
+    const mano = ((MANUALES[c.id] || {}).mano || []).filter(m => m.wiki), osmn = existsSync(`raw/${c.id}.osmn.json`) ? JSON.parse(readFileSync(`raw/${c.id}.osmn.json`, 'utf8')) : [];
+    let bien = true;
+    const deTitulo = {};
+    for (let i = 0; i < mano.length; i += 50) {
+      const lote = mano.slice(i, i + 50).map(m => m.wiki), r = await pedir(pedidoTitulos(lote));
+      try { Object.assign(deTitulo, unirTitulos(JSON.parse(r.txt), lote)); } catch (e) { bien = false; }
+      await sleep(1500);
+    }
+    const qs = numerosPublicados(GEN, osmn, Object.values(deTitulo)), q = {}, n = {};
+    for (let i = 0; i < qs.length && bien; i += 150) {
+      const lote = qs.slice(i, i + 150), a = await sparql(consultaRelaciones(lote)), b = a.ok ? await sparql(consultaNombres(lote, c.lang)) : { ok: false };
+      if (!a.ok || !b.ok) { bien = false; break; }
+      Object.assign(q, unirRelaciones(a.json.results.bindings)); Object.assign(n, unirNombres(b.json.results.bindings));
+      await sleep(700);
+    }
+    if (!bien) { console.log(c.id.padEnd(10), 'no respondió: se conserva lo anterior'); continue; }
+    writeFileSync(`raw/rel/${c.id}.json`, JSON.stringify({ ciudad: c.id, bajado: new Date().toISOString().slice(0, 10), mano: Object.fromEntries(mano.map(m => [m.id, deTitulo[m.wiki] ?? null])), q, n }));
+    console.log(c.id.padEnd(10), 'lugares', String(qs.length).padStart(4), '· con relaciones', String(Object.values(q).filter(x => x.rel.length).length).padStart(4), '· a mano sin número', mano.filter(m => !deTitulo[m.wiki]).map(m => m.id).join(' ') || '0');
   }
 }
 

@@ -63,8 +63,13 @@ const DESC = '[scripts/importador/descargar.mjs]';
   const r = correr('transporte paris hallstatt;transporte');
   t(r.code === 0 && JSON.stringify(r.node) === JSON.stringify([`${DESC} [transporte] [paris] [hallstatt]`, `${DESC} [transporte]`]), 'etapa de transporte: llega a node con sus ciudades, y también sin nombrar ninguna', r);
 }
+// v58.69: la etapa que baja lo que Wikidata dice de cada lugar publicado (relaciones), para encontrar los repetidos
+{
+  const r = correr('relaciones;relaciones madrid paris');
+  t(r.code === 0 && JSON.stringify(r.node) === JSON.stringify([`${DESC} [relaciones]`, `${DESC} [relaciones] [madrid] [paris]`]), 'etapa de relaciones: llega a node con sus ciudades, y también sin nombrar ninguna', r);
+}
 // Lo que no está en la lista cerrada no llega a node (antes bastaba con empezar igual: «osmx», «clases-lo-que-sea»)
-for (const malo of ['osmx', 'wikidata-malo', 'clasesX', 'vivos', 'rm', 'OSM', 'paseos', 'paseosx', 'paseostt', 'Paseosf', 'transportes', 'Transporte', 'transport']) {
+for (const malo of ['osmx', 'wikidata-malo', 'clasesX', 'vivos', 'rm', 'OSM', 'paseos', 'paseosx', 'paseostt', 'Paseosf', 'transportes', 'Transporte', 'transport', 'relacion', 'relacionesx', 'Relaciones']) {
   const r = correr(malo);
   t(r.node.length === 0 && /etapa desconocida/.test(r.out), `etapa fuera de la lista («${malo}»): no llega a node`, r);
 }
