@@ -2,7 +2,7 @@ import { genPlaces } from './make.js';
 import { getRoute } from '../lib/routing.js';
 import { distKm } from '../lib/utils.js';
 import { ic } from '../lib/icons.js';
-import { leerRepetidos, ordenBase, listaVisible } from '../lib/repetidos.js';
+import { leerRepetidos, ordenBase, prestaPuesto, listaVisible } from '../lib/repetidos.js';
 import { ZONAS } from '../lib/zonas.js';
 
 export const CATS = {
@@ -104,11 +104,11 @@ export function verRepetidos(usados, dias = usados, armado = false) { for (const
 // Todo lo publicado de una ciudad, tal cual está en su archivo (también los repetidos): para las pruebas de datos y los guiones que buscan un lugar por su número.
 export const cityAll = id => CITY_ALL[id] || [];
 // El puesto de cada lugar en su ciudad, del más al menos importante: el de siempre, contando los repetidos (esconder uno no corre a los demás). El que queda de un
-// grupo tiene el mejor del grupo; los lugares propios van al final.
+// grupo tiene el mejor del grupo (sin contar un edificio que ya no existe: prestaPuesto); los lugares propios van al final.
 export function cityRank(id) {
-  const m = new Map();
+  const m = new Map(), r = CITY_REP[id], tipo = x => r.de.get(x).cat;
   for (const it of [...cityAll(id), ...(CITY_ITEMS[id] || [])]) if (!m.has(it.id)) m.set(it.id, m.size);
-  for (const g of (CITY_REP[id] || { grupos: [] }).grupos) m.set(g.queda, Math.min(...[g.queda, ...g.ocultos.map(o => o.id)].map(x => m.get(x))));
+  for (const g of r ? r.grupos : []) m.set(g.queda, Math.min(...[g.queda, ...g.ocultos.filter(o => prestaPuesto(o, tipo)).map(o => o.id)].map(x => m.get(x))));
   return m;
 }
 

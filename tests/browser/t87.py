@@ -9,6 +9,9 @@
 # E. Atenas, con una entrada para el Partenón: la entrada se respeta y la Acrópolis no se propone además.
 # F. Atenas, con el Erecteión en «Lugares a excluir»: se sigue viendo ahí y se puede sacar.
 # G. Madrid, un día que no se rehace con el Reina Sofía de nombre largo (el gemelo): el armado de los otros días no pone el otro Reina Sofía.
+# H. Madrid, con los dos Reina Sofía elegidos de antes (uno imprescindible y el otro favorito): va una sola vez, y se dice.
+# I. Madrid, con el gemelo en «Lugares a excluir»: el Reina Sofía no aparece con el otro nombre.
+#    (H e I salen de la revisión independiente del 1/1/2027)
 # El planificador trabaja contra el reloj: no se compara el itinerario exacto, solo lo que tiene que valer siempre.
 # Para correr una sola sección mientras se trabaja: T87_SOLO=A python3 tests/browser/t87.py
 # En todas: sin errores de página.
@@ -31,8 +34,8 @@ DENTRO = ['wd-Q10288', 'wd-Q242741', 'wd-Q384813', 'wd-Q3407649', 'wd-Q683988', 
 PARTENON, ERECTEION = DENTRO[0], DENTRO[1]
 AGORA, HEFESTION = 'wd-Q395367', 'wd-Q756824'
 # los grupos de Atenas (scripts/repetidos/lista.mjs): el que queda y lo que se ve en la misma visita
-GRUPOS = [[ACRO] + DENTRO, [AGORA, HEFESTION, 'wd-Q2383284', 'wd-Q2405583', 'wd-Q745797', 'wd-Q3142437', 'wd-Q2615369'], ['wd-Q630974', 'wd-Q3708916', 'wd-Q2372311', 'wd-Q2574469'],
-          ['wd-Q372717', 'wd-Q1435551', 'wd-Q5445954'], ['wd-Q1227044', 'wd-Q1905296', 'wd-Q2290491', 'wd-Q2278514'], ['wd-Q7084890', 'wd-Q3531128'], ['wd-Q19363322', 'wd-Q822101']]
+GRUPOS = [[ACRO] + DENTRO, [AGORA, HEFESTION, 'wd-Q2383284', 'wd-Q2405583', 'wd-Q745797', 'wd-Q3142437', 'wd-Q2615369', 'wd-Q3250992'], ['wd-Q630974', 'wd-Q3708916', 'wd-Q2372311', 'wd-Q2574469'],
+          ['wd-Q1435551', 'wd-Q372717', 'wd-Q5445954'], ['wd-Q1227044', 'wd-Q1905296', 'wd-Q2290491', 'wd-Q2278514', 'wd-Q3323331'], ['wd-Q3531128', 'wd-Q7084890'], ['wd-Q19363322', 'wd-Q822101', 'wd-Q4343385']]
 REPETIDOS = {i for g in GRUPOS for i in g[1:]}
 ODEON = 'wd-Q1328165'                                                                            # Odeón de Herodes Ático: al lado de la Acrópolis, y es otra visita
 FECHAS = ('2027-05-18', '2027-05-20')                                                            # de martes a jueves, con todo abierto
@@ -214,5 +217,36 @@ with sync_playwright() as p:
         chk([a['day'] for a in s['assign'] if a['id'] == G2] == [0], 'G (control): el día que no se rehace queda como estaba', [a for a in s['assign'] if a['day'] == 0])
         chk(len(puso) >= 6 and G1 not in puso | todo and G2 not in puso, 'G: y en los otros días no aparece ninguno de los dos', [i for i in (G1, G2) if i in puso | todo])
         chk(not errs, 'G: sin errores de página', errs[:3])
+        pg.context.close()
+
+    @sec('H. Madrid, los dos nombres del Reina Sofía elegidos')
+    def _():
+        pg, errs = mk(b, 390)
+        G1, G2 = 'm-reina', 'wd-Q460889'
+        setup(pg, 'madrid', '2027-01-19', '2027-01-21', extra={'favs': [G2], 'autoPrefs': {'must': [G1]}})
+        ids = {f['id'] for f in explorar(pg)}
+        chk({G1, G2} <= ids, 'H (control): los dos que la persona había elegido se siguen viendo', [i for i in (G1, G2) if i in ids])
+        wz_abrir(pg, 3, ms=5000)
+        s, wz, dias, dicho = generar(pg)
+        a = wz['args'][0]; puso = {raiz(i) for i in wz['puso'][0]}; todo = puestos(s)
+        chk(a['must'] == [G1] and G2 not in a['favs'], 'H: al armado se le pide uno solo', [a['must'], a['favs']])
+        chk(G1 in puso and G2 not in puso | todo, 'H: y el Reina Sofía va una sola vez', [i for i in (G1, G2) if i in puso | todo])
+        chk('«Museo Nacional Centro de Arte Reina Sofía» es el mismo lugar que «Museo Reina Sofía»: va una sola vez.' in dicho, 'H: al terminar se le dice', dicho[:600])
+        chk(s['favs'] == [G2] and s['autoPrefs']['must'] == [G1], 'H: lo que había elegido no se toca', [s['favs'], s['autoPrefs'].get('must')])
+        chk(not errs, 'H: sin errores de página', errs[:3])
+        pg.context.close()
+
+    @sec('I. Madrid, el gemelo en «Lugares a excluir»')
+    def _():
+        pg, errs = mk(b, 390)
+        G1, G2 = 'm-reina', 'wd-Q460889'
+        setup(pg, 'madrid', '2027-01-19', '2027-01-21', extra={'autoPrefs': {'exclude': [G2]}})
+        wz_abrir(pg, 3, ms=5000)
+        s, wz, dias, _d = generar(pg)
+        a = wz['args'][0]; puso = {raiz(i) for i in wz['puso'][0]}; todo = puestos(s)
+        chk({G1, G2} <= set(a['exclude']), 'I: excluir un nombre excluye el lugar', [i for i in (G1, G2) if i in a['exclude']])
+        chk(len(puso) >= 8 and not ({G1, G2} & (puso | todo)), 'I: y no aparece con el otro', [i for i in (G1, G2) if i in puso | todo])
+        chk(s['autoPrefs']['exclude'] == [G2], 'I: lo que queda guardado es lo que eligió', s['autoPrefs'].get('exclude'))
+        chk(not errs, 'I: sin errores de página', errs[:3])
         pg.context.close()
     b.close()

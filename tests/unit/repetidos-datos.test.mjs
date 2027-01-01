@@ -34,7 +34,12 @@ t(deQuien.size === escondidos.length, 'un repetido está en un solo grupo', esco
 t(escondidos.every(p => !deQuien.has(p.de)), 'sin cadenas: el que queda no está escondido en otro grupo', escondidos.filter(p => deQuien.has(p.de)).map(p => p.de));
 t(new Set(grupos.map(g => g.c + '|' + g.queda)).size === grupos.length, 'cada lugar que queda tiene un solo renglón');
 t(escondidos.every(p => !esMano(p.c, p.id)), 'nada escrito a mano se esconde (es lo que la gente espera encontrar y tiene sus datos revisados)', escondidos.filter(p => esMano(p.c, p.id)).map(p => p.id));
-t(escondidos.every(p => todo(p.c).get(p.id).cat !== 'paseo') && grupos.every(g => todo(g.c).get(idCompleto(g.queda)).cat !== 'paseo'), 'los paseos a pie no entran en la lista');
+t(escondidos.every(p => todo(p.c).get(p.id).cat !== 'paseo'), 'los paseos a pie no se esconden');
+// el armado no propone restaurantes ni tiendas: si quedara uno de esos en lugar de un monumento, un museo o un parque, ese lugar dejaría de proponerse
+{
+  const propone = it => ['monumento', 'museo', 'parque'].includes(it.cat), no = grupos.filter(g => !propone(todo(g.c).get(idCompleto(g.queda))) && partes(g).some(p => propone(todo(g.c).get(p.id)))).map(g => `${g.c}: ${g.nombre}`);
+  t(no.length === 0, 'si el armado proponía lo escondido, también propone el que queda', no);
+}
 t(mal(g => !(g.min || g.datosDe) || !esMano(g.c, g.queda)).length === 0, 'a lo escrito a mano no se le cambian los minutos, el horario ni el precio', mal(g => !(g.min || g.datosDe) || !esMano(g.c, g.queda)));
 t(mal(g => !g.min || (Number.isInteger(g.min) && g.min >= todo(g.c).get(idCompleto(g.queda)).visit && g.min <= 240)).length === 0, 'los minutos fijados no son menos que los del lugar solo', mal(g => !g.min || g.min >= todo(g.c).get(idCompleto(g.queda)).visit));
 t(mal(g => !g.datosDe || partes(g).some(p => p.id === idCompleto(g.datosDe))).length === 0, 'el horario y el precio se toman de una parte del mismo grupo');
@@ -91,10 +96,12 @@ t(ids.every(c => ve(c).length === D.cityAll(c).length - escondidos.filter(p => p
   t(sinFoto.length === 0 && D.BY_ID['wd-Q9054457'].wiki === 'Knossos', 'ningún lugar se queda sin fotos si su gemelo las tiene (el Palacio de Cnosos usa las de «Knossos Palace»)', sinFoto.map(k => k.name));
 }
 // el puesto de cada lugar (qué se saca primero cuando un día no cierra: lib/dayfit.js) es el de siempre, contando los repetidos: esconder uno no corre a los demás
+// Un edificio que ya no existe no le presta su puesto al que queda; un museo (la institución, o el que cerró y dejó su colección) sí
+const cuenta = o => o.tipo !== '-' || D.BY_ID[o.id].cat === 'museo';
 {
-  const dif = ids.filter(c => { const p = D.cityRank(c), a = D.cityAll(c).map(i => i.id), de = new Map(D.cityItems(c).filter(i => i.incluye).map(i => [i.id, [i.id, ...i.incluye.map(o => o.id)]]));
+  const dif = ids.filter(c => { const p = D.cityRank(c), a = D.cityAll(c).map(i => i.id), de = new Map(D.cityItems(c).filter(i => i.incluye).map(i => [i.id, [i.id, ...i.incluye.filter(cuenta).map(o => o.id)]]));
     return p.size !== a.length || a.some((id, i) => p.get(id) !== (de.has(id) ? Math.min(...de.get(id).map(x => a.indexOf(x))) : i)); });
-  t(dif.length === 0, 'el puesto de cada lugar en su ciudad no cambia (el que queda de un grupo tiene el mejor del grupo)', dif.slice(0, 8));
+  t(dif.length === 0, 'el puesto de cada lugar en su ciudad no cambia (el que queda de un grupo tiene el mejor del grupo, sin contar un edificio que ya no existe)', dif.slice(0, 8));
   D.registerMyPlace({ id: 'u-prueba', city: 'atenas', cat: 'parque', name: 'Mi parque', lat: 37.97, lng: 23.72 });
   t(D.cityRank('atenas').get('u-prueba') === D.cityAll('atenas').length && D.cityRank('atlantida').size === 0, 'un lugar propio va después de todos, como siempre; una ciudad sin cargar no tiene puestos', D.cityRank('atenas').get('u-prueba'));
   D.unregisterMyPlace('u-prueba');
@@ -103,8 +110,11 @@ t(ids.every(c => ve(c).length === D.cityAll(c).length - escondidos.filter(p => p
 {
   const { puestosDe, esImportante } = await import('../../src/lib/zonas.js');
   const casos = ciudades.flatMap(c => { const antes = puestosDe(D.cityAll(c)), ahora = puestosDe(ve(c)), de = todo(c);
-    return REPETIDOS[c].filter(g => ['monumento', 'museo'].includes(de.get(idCompleto(g.queda)).cat) && partes(g).some(p => esImportante(de.get(p.id), antes))).map(g => ({ que: `${c}: ${g.nombre}`, ok: esImportante(D.BY_ID[idCompleto(g.queda)], ahora) })); });
+    return REPETIDOS[c].filter(g => ['monumento', 'museo'].includes(de.get(idCompleto(g.queda)).cat) && partes(g).some(p => cuenta(p) && esImportante(de.get(p.id), antes))).map(g => ({ que: `${c}: ${g.nombre}`, ok: esImportante(D.BY_ID[idCompleto(g.queda)], ahora) })); });
   t(casos.length >= 30 && casos.every(x => x.ok), `los ${casos.length} lugares que quedan en vez de uno importante siguen siendo importantes (el Palacio de Mondragón por el Museo de Ronda)`, casos.filter(x => !x.ok).map(x => x.que));
+  // el Coloso es el primero de la lista de Rodas y ya no existe: no se ofrece, y el fuerte donde se cree que estuvo sigue en su puesto
+  const r = D.cityAll('rodas').map(i => i.id), v = ve('rodas').map(i => i.id);
+  t(r[0] === 'wd-Q41553' && !v.includes('wd-Q41553') && v[0] === r[1] && D.cityRank('rodas').get('wd-Q12885884') === r.indexOf('wd-Q12885884') && !esImportante(D.BY_ID['wd-Q12885884'], puestosDe(ve('rodas'))), 'Rodas: el Coloso no se ofrece y el fuerte del puerto no hereda su importancia', [r.slice(0, 2), v.slice(0, 3), D.cityRank('rodas').get('wd-Q12885884')]);
 }
 // el horario de estos salía de dos reglas de OpenStreetMap (mañana y tarde) leídas como si la segunda reemplazara a la primera: el armado no los proponía
 {

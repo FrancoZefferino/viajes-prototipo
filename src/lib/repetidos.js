@@ -8,6 +8,10 @@
 // NADA SE BORRA NI SE MIGRA: el repetido sigue en los datos con su número de siempre. Deja de ofrecerse (armado, mapa, Explorar), salvo en un viaje que ya lo
 // usa: ahí se sigue viendo. Y lo que la persona eligió no se saca nunca.
 // Acá están las reglas, sin pantalla ni datos; las usan data/index.js (al cargar una ciudad y al cambiar de viaje) y main.js (al armar y en las fichas).
+import { canExterior } from './exterior.js';
+import { FREE_CATS, priceKind, isFreeKind } from './price.js';
+import { hm } from './utils.js';
+
 const TIPOS = ['=', '+', '-'];
 const texto = x => typeof x === 'string' && x.length > 0;
 
@@ -33,15 +37,18 @@ export function leerRepetidos(rep, existe) {
 // primeros del suyo, el que queda es de los primeros del suyo. Va último entre esos, y el que pasa al puesto siguiente es el menos importante de los que no reemplazan a nadie. (El Museo de
 // Ronda era el primer museo de la ciudad, y el palacio donde está, el sexto monumento.) tipo(id) = su categoría; sin ese dato, solo el mejor puesto.
 const CUIDADOS = ['monumento', 'museo'];
+// De lo que no es un lugar (-) solo presta su puesto un museo: la institución que lleva el nombre, o el que cerró y dejó su colección en el que queda. Un edificio que ya no existe, no: el Coloso
+// es lo más conocido de Rodas, y eso no hace del fuerte del puerto lo primero para ver.
+export const prestaPuesto = (o, tipo) => o.tipo !== '-' || !tipo || tipo(o.id) === 'museo';
 export function ordenBase(ids, grupos, tipo = null, top = 0) {
   const pos = new Map(ids.map((id, i) => [id, i])), fuera = new Set();
   for (const g of grupos) {
     for (const o of g.ocultos) fuera.add(o.id);
-    pos.set(g.queda, Math.min(...[g.queda, ...g.ocultos.map(o => o.id)].map(id => pos.get(id) ?? Infinity)));
+    pos.set(g.queda, Math.min(...[g.queda, ...g.ocultos.filter(o => prestaPuesto(o, tipo)).map(o => o.id)].map(id => pos.get(id) ?? Infinity)));
   }
   let out = ids.filter(id => !fuera.has(id)).sort((a, b) => pos.get(a) - pos.get(b));
   const de = (l, c) => (tipo ? l.filter(id => tipo(id) === c) : []), eran = new Set(CUIDADOS.flatMap(c => de(ids, c).slice(0, top)));
-  const reemplazan = new Set(grupos.filter(g => g.ocultos.some(o => eran.has(o.id))).map(g => g.queda));
+  const reemplazan = new Set(grupos.filter(g => g.ocultos.some(o => eran.has(o.id) && prestaPuesto(o, tipo))).map(g => g.queda));
   for (const c of CUIDADOS) {
     const suyos = de(out, c), fijos = suyos.filter(id => reemplazan.has(id)).slice(0, top);
     const primeros = new Set([...fijos, ...suyos.filter(id => !reemplazan.has(id)).slice(0, top - fijos.length)]);
@@ -87,18 +94,49 @@ export function enDiasDe(S) {
   return new Set([...lista(s.assign).filter(x => x && Number.isInteger(x.day) && x.day < 9999).map(x => x.id), ...lista(s.tickets).map(x => x && x.placeId)].filter(texto));
 }
 
-// Al armar: elegir (como imprescindible o favorito) algo que está adentro de otro lugar es elegir la visita que lo contiene: a la Capilla Sixtina se entra por los
-// Museos Vaticanos. Queda como está si ese lugar ya tiene algo fijo que no es el conjunto (fijos: una entrada, un día que no se rehace) o si la persona excluyó el
-// conjunto. → { ids: lo que se pide, sin repetir, pasaron: [{ de, a }] para decirlo }
-export function loQueSeVisita(ids, byId, fijos = new Set(), excluidos = new Set()) {
-  const out = [], pasaron = [];
-  for (const id of ids) {
-    const en = byId[id] && byId[id].incluidoEn, k = en && en.tipo === '+' && !excluidos.has(en.id) ? byId[en.id] : null;
-    const pasa = !!k && !(k.incluye || []).some(o => o.tipo !== '-' && fijos.has(o.id)), v = pasa ? k.id : id;
-    if (pasa) pasaron.push({ de: id, a: v });
-    if (!out.includes(v)) out.push(v);
-  }
-  return { ids: out, pasaron };
+// Un lugar con todos sus nombres: el que queda y sus gemelos («el mismo lugar con otro nombre»). grupo: el que queda del grupo de ese lugar (null si no tiene repetidos).
+const grupo = (id, byId) => { const it = byId[id], k = it && it.incluidoEn ? byId[it.incluidoEn.id] : it; return k && k.incluye ? k : null; };
+const nombresDe = k => [k.id, ...k.incluye.filter(o => o.tipo === '=').map(o => o.id)];
+// Excluir un lugar es excluirlo con todos sus nombres (al sacar el «Museo Nacional Centro de Arte Reina Sofía» no puede aparecer el «Museo Reina Sofía»), salvo el que la
+// persona eligió o tiene entrada (salvo: ids): ahí excluir uno es sacar el repetido y quedarse con el otro.
+export function conSusNombres(ids, byId, salvo = new Set()) {
+  return [...new Set(ids.flatMap(id => { const k = grupo(id, byId), l = k ? nombresDe(k) : []; return l.includes(id) ? [id, ...l.filter(x => !salvo.has(x))] : [id]; }))];
+}
+
+// Al armar: qué se le pide al armado por lo que la persona eligió (must: imprescindibles, favs: favoritos). Elegir algo que está adentro de otro lugar es elegir la visita que
+// lo contiene (a la Capilla Sixtina se entra por los Museos Vaticanos), y un mismo lugar se pide una sola vez aunque estén elegidos sus dos nombres.
+//   fijos      lo que ya se visita y no se mueve (un día que no se rehace, una entrada). Con el lugar fijo no se pide nada más; con una parte fija, lo demás queda como se
+//              eligió, menos el conjunto si era un simple favorito: sería ir dos veces
+//   excluidos  lo que no puede ir (lo que la persona excluyó y lo que quedó fuera de las fechas): no recibe ningún pedido
+//   puede(id)  si el armado lo pondría sin que sea imprescindible (ver entraSolo). Un favorito no pasa a uno que no puede entrar: se quedaría sin ninguno de los dos
+// → { must, favs, pasaron: [{ de, a, igual, firme }] }: lo que cambió, para decirlo (igual: es el mismo lugar con otro nombre · firme: era un imprescindible)
+export function loQueSeVisita({ must = [], favs = [] }, byId, { fijos = new Set(), excluidos = new Set(), puede = () => true } = {}) {
+  const elegidos = new Set([...must, ...favs].filter(id => !excluidos.has(id))), pasaron = [];
+  const por = (id, firme, entra) => {
+    const k = grupo(id, byId), tipo = !k ? '' : k.id === id ? '=' : byId[id].incluidoEn.tipo;
+    if ((tipo !== '=' && tipo !== '+') || fijos.has(id) || excluidos.has(id)) return { v: id };
+    const nombres = nombresDe(k), igual = tipo === '=', puesto = nombres.find(n => fijos.has(n));
+    if (puesto) return { v: puesto, igual };
+    const parte = k.incluye.some(o => o.tipo === '+' && fijos.has(o.id)), suyos = nombres.filter(n => elegidos.has(n)), v = suyos.find(entra) || suyos[0] || k.id;
+    if (igual) return { v: parte && !firme ? null : v, igual };
+    return { v: parte || excluidos.has(v) || (!entra(v) && entra(id)) ? id : v, igual };
+  };
+  const una = (ids, firme, entra) => [...new Set(ids.map(id => {
+    const { v, igual } = por(id, firme, entra);
+    if (v && v !== id && !pasaron.some(p => p.de === id)) pasaron.push({ de: id, a: v, igual, firme });
+    return v;
+  }).filter(Boolean))];
+  const M = una(must, true, () => true);
+  return { must: M, favs: una(favs, false, id => M.includes(id) || puede(id)), pasaron };
+}
+// ¿El armado pondría este lugar si nadie lo pidió como imprescindible ni tiene entrada? Es lo que descarta por su cuenta al juntar los candidatos (POOL, en lib/autoplan.js):
+// lo que se paga cuando se pidió solo lo gratuito (gratis), lo que abre a las 15 o después y lo que cuesta más que el tope de gasto del día (tope: por persona, en la moneda
+// de la ciudad). Con las visitas por fuera aceptadas (exterior), lo que se puede ver por fuera entra igual. Y nunca entra lo de un tipo que se puso en cero (cupo: el máximo por
+// día de cada categoría): con «Monumentos: 0», la Pinacoteca del Castello, que es un museo, no puede pasar al Castillo Sforzesco.
+export function entraSolo(it, { gratis = false, exterior = false, tope = null, cupo = null } = {}) {
+  if (!it || (cupo && !(cupo[it.cat] > 0))) return false;
+  if (exterior && canExterior(it)) return true;
+  return !(gratis && FREE_CATS.includes(it.cat) && !isFreeKind(priceKind(it))) && !(it.open && hm(it.open) >= 15 * 60) && !(tope > 0 && it.price > tope);
 }
 
 // Para los buscadores: '' si coincide el nombre del lugar; si coincide el de uno que incluye, qué decir («Partenón» → Acrópolis: «Incluye «Partenón»»); null si nada.

@@ -27,7 +27,7 @@ import { paseosFueraDelArmado } from './lib/traza.js';
 import { paseoDePueblo } from './lib/pueblos.js';
 import { alPasoVigentes } from './lib/alpaso.js';
 import { tipicosDe } from './lib/zonas.js';
-import { usadosDe, enDiasDe, loQueSeVisita, porOtroNombre, textoIncluye, textoIncluidoEn, mismaVisita } from './lib/repetidos.js';
+import { usadosDe, enDiasDe, loQueSeVisita, conSusNombres, entraSolo, porOtroNombre, textoIncluye, textoIncluidoEn, mismaVisita } from './lib/repetidos.js';
 import { obligatoriasDe, cierreDe, arribaDe, finalDe, grupoDe, lugaresDe, esFueraDelArmado, mismoNivel, sigueArriba } from './lib/subidas.js';
 import { partesDeSubida, subidasDelDia, avisoSubida, textoCierre, notaDeLugar, notaDelAsistente, notaGratis, notaDeProxima } from './lib/subidasvista.js';
 import { ceil15, START_MIN, START_DEFAULT, UNTIL_DEFAULT, FROM_MAX } from './lib/wizhours.js';
@@ -3526,19 +3526,26 @@ async function buildWizard(chosen) {
   };
   // lo de los días que no se arman (y lo de los que se completan) queda igual, y esos lugares no se vuelven a proponer
   const kept = S.assign.filter(a => !chosen.has(a.day) || fillDays.has(a.day));
-  const noQuiero = [...WZ.excl].filter(id => BY_ID[id] && !S.tickets.some(t => t.placeId === id));   // «Excluir del itinerario» (un lugar con entrada comprada no se toca)
+  const conEntrada = S.tickets.map(t => t.placeId);
+  const noQuiero = conSusNombres([...WZ.excl].filter(id => BY_ID[id] && !conEntrada.includes(id)), BY_ID, new Set([...WZ.must, ...S.favs, ...conEntrada]));   // «Excluir del itinerario» (un lugar con entrada comprada no se toca); v58.69: con todos sus nombres
   const exclude = [...new Set([...kept.map(a => rootOf(BY_ID[a.id] || { id: a.id }).id),
     ...S.tickets.filter(t => !chosen.has(dIdx(t.date, t.placeId))).map(t => t.placeId), ...noQuiero])];
   const walks = !!WZ.walks && wzHasWalks();   // paseos a pie: solo si se pidieron
   const perDay = { ...Object.fromEntries(AUTO_CATS.map(k => [k, WZ.per[k]])), tienda: 0, paseo: walks ? WZ.walkN : 0 };   // v58.50: tiendas siempre en 0 (el mismo dato que antes recibía el armado con «Compras» apagado)
   const excursions = wzExcByCity().flatMap(x => x[1]).filter(e => WZ.exc.has(e.id)).map(e => e.id);
   const pace = prof().pace || 'normal';   // v58.49: el ritmo se elige una sola vez, en el paso 1 (es el de las preferencias de la ciudad que se está mirando)
-  // v58.69 · Lugares repetidos: lo que queda fijo (los días que no se rehacen y las entradas) y lo elegido. Un imprescindible o un favorito de antes que se ve en
-  // la visita de otro (la Capilla Sixtina) pide esa visita (los Museos Vaticanos) y se dice al terminar. Si algo de adentro ya está fijo, el que lo contiene no se
-  // propone además: sería ir dos veces.
-  const fijos = new Set([...kept.filter(a => journeys()[a.day]).map(a => rootOf(BY_ID[a.id] || { id: a.id }).id), ...S.tickets.map(t => t.placeId)]);
-  const pedidos = loQueSeVisita([...WZ.must].filter(id => BY_ID[id]), BY_ID, fijos, new Set(noQuiero)), gustos = loQueSeVisita(S.favs.filter(id => BY_ID[id]), BY_ID, fijos, new Set(noQuiero));
-  const must = pedidos.ids, favs = gustos.ids, pasaron = [...pedidos.pasaron, ...gustos.pasaron];
+  const strictOn = !!WZ.strict;
+  const freeOn = !!WZ.free;
+  const outsideOn = freeOn && !!WZ.outside;   // visitas exteriores: solo si pidió visitas gratuitas y lo aceptó en el cartel
+  const capV = WZ.capTotal;   // el total del grupo (en pantalla se carga por persona)
+  const dayCap = capV > 0 ? { amount: +capV.toFixed(2), cur: getDisplayCur() } : null;   // por día, para todas las personas, en la moneda que se muestra
+  const perPersonCap = city => (dayCap ? convert(dayCap.amount, dayCap.cur, isoOfSym(getCity(city).cur)) / S.budget.people : null);   // por persona y en la moneda de la ciudad (lo que mira el armado)
+  // v58.69 · Lugares repetidos: qué se le pide al armado por lo elegido (loQueSeVisita, en lib/repetidos.js). Un imprescindible o un favorito de antes que se ve en la visita
+  // de otro (la Capilla Sixtina) pide esa visita (los Museos Vaticanos); un lugar elegido con sus dos nombres se pide una vez; y si ya está fijo (fijos: los días que no se
+  // rehacen y las entradas para un día del viaje), no se pide de nuevo. Lo que cambió se dice al terminar. Lo excluido y lo que quedó fuera de las fechas no recibe pedidos.
+  const fijos = new Set([...kept.filter(a => journeys()[a.day]).map(a => rootOf(BY_ID[a.id] || { id: a.id }).id), ...S.tickets.filter(t => dIdx(t.date, t.placeId) >= 0).map(t => t.placeId)]);
+  const { must, favs, pasaron } = loQueSeVisita({ must: [...WZ.must].filter(id => BY_ID[id]), favs: S.favs.filter(id => BY_ID[id]) }, BY_ID, { fijos, excluidos: new Set(exclude.filter(id => !fijos.has(id))),
+    puede: id => entraSolo(BY_ID[id], { gratis: freeOn, exterior: outsideOn, tope: perPersonCap(BY_ID[id].city), cupo: perDay }) });
   // v58.61 · Subidas («juntos y en un solo viaje»): si un día que no se arma ya tiene un lugar de una subida (o hay una entrada para ese día),
   // los demás lugares de esa subida no se proponen para los días que se arman: sería subir otra vez. Lo imprescindible y lo que tiene entrada
   // entran igual. (En un día que se completa no hace falta: el armado ve lo que el día ya tiene y suma ahí lo de su subida.)
@@ -3550,14 +3557,8 @@ async function buildWizard(chosen) {
   // v58.61 · Subidas: el lugar principal de la subida obligatoria de cada ciudad que se arma (se llena en planAll). Se pide como imprescindible
   // y después se cuida igual que el paseo de un pueblo. La persona lo puede sacar a mano, o excluirlo antes en «Lugares a excluir».
   const deSubida = new Set();
-  const strictOn = !!WZ.strict;
-  const freeOn = !!WZ.free;
-  const outsideOn = freeOn && !!WZ.outside;   // visitas exteriores: solo si pidió visitas gratuitas y lo aceptó en el cartel
-  const capV = WZ.capTotal;   // el total del grupo (en pantalla se carga por persona)
-  const dayCap = capV > 0 ? { amount: +capV.toFixed(2), cur: getDisplayCur() } : null;   // por día, para todas las personas, en la moneda que se muestra
   // lo elegido queda guardado con el viaje; `hours` (v58.49) es el horario general y el propio de cada día, para que el asistente lo recuerde
   S.autoPrefs = { excursions, must, exclude: [...WZ.excl].filter(id => BY_ID[id]), strict: strictOn, freeFirst: freeOn, outsideFree: outsideOn, dayCap, hours: hoursToSave(WZ.gen, Object.values(WZ.days)) };
-  const perPersonCap = city => (dayCap ? convert(dayCap.amount, dayCap.cur, isoOfSym(getCity(city).cur)) / S.budget.people : null);   // por persona y en la moneda de la ciudad (lo que mira el armado)
   const untilUser = k => { const d = WZ.days[k], h = d ? wzSlot(d) : null; return h && h.hard && Number.isInteger(h.until) ? h.until : null; };   // solo con «Hora máxima»: con «Según mi ritmo» no hay límite (ni se guarda ni se le pasa al armado)
   const startUser = k => { const m = hm(wFrom(k)); return m >= START_MIN && m < 570 ? m : null; };   // «Empezar a las» antes de las 09:30: se guarda con el día; más tarde, cada visita lleva su «no antes de las…»
   const J = journeys(), cur = S.trip.city, capOf = {};
@@ -3758,10 +3759,12 @@ function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pa
   const porPz = rp.porPausas.filter(x => BY_ID[x.id]);   // lo que por una pausa no entra en su horario: no se saca, se avisa
   if (porPz.length) notes.push(porPz.length === 1 ? `Con las pausas que tenías, «${placeName(porPz[0].id)}» queda fuera de su horario el ${dlab(porPz[0].day)}. No lo saqué: tocá el día para acortar la pausa o decidir qué hacer.`
     : `Con las pausas que tenías, ${porPz.length} visitas quedan fuera de su horario: ${joinNames(porPz.map(x => `«${placeName(x.id)}» (${dlab(x.day)})`))}. No las saqué: tocá el día para acortar la pausa o decidir qué hacer.`);
-  // v58.69: lo que la persona había elegido y ahora se ve en la visita de otro lugar que quedó en el itinerario
-  for (const a of [...new Set(pasaron.map(x => x.a))].filter(id => S.assign.some(x => x.id === id && x.day < S.trip.days))) {
-    const l = [...new Set(pasaron.filter(x => x.a === a).map(x => x.de))];
-    notes.push(`${quoted(l)} ${l.length > 1 ? 'se ven' : 'se ve'} en la misma visita que «${placeName(a)}».`);
+  // v58.69: lo que la persona había elegido y ahora se ve en la visita de otro lugar, o es ese mismo lugar. De un favorito se dice si esa visita quedó en el itinerario; de un
+  // imprescindible, siempre: si no entró, el aviso de que falta nombra al otro y así se entiende
+  const quedo = id => S.assign.some(x => x.id === id && x.day < S.trip.days), dichos = pasaron.filter(x => x.firme || quedo(x.a));
+  for (const a of [...new Set(dichos.map(x => x.a))]) for (const igual of [false, true]) {
+    const l = dichos.filter(x => x.a === a && x.igual === igual).map(x => x.de);
+    if (l.length) notes.push(igual ? `${quoted(l)} ${l.length > 1 ? 'son' : 'es'} el mismo lugar que «${placeName(a)}»: va una sola vez.` : `${quoted(l)} ${l.length > 1 ? 'se ven' : 'se ve'} en la misma visita que «${placeName(a)}».`);
   }
   UI.view = 'all'; UI.tab = 'trip';
   if (!save()) return; closeModal(); refresh({ fit: true });

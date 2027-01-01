@@ -1,6 +1,6 @@
 # v57.1 · 50 ciudades más: selector con buscador (63 ciudades) y, en cada ciudad nueva, mapa, ficha con aviso, moneda, plan automático y velocidad.
 # tiempo-maximo: 7200   (recorre todas las ciudades una por una, unos 15 s cada una: con 250 ciudades son más de 60 minutos)
-import sys, json, re, subprocess; sys.path.insert(0, '/tmp/h8')
+import sys, glob, json, re, subprocess; sys.path.insert(0, '/tmp/h8')
 from h import *
 from playwright.sync_api import sync_playwright
 REPO = '/home/claude/viajes-prototipo'
@@ -17,6 +17,9 @@ def S(pg): return json.loads(pg.evaluate("localStorage.getItem('viajes-v4')"))
 def filas(city):
     out = subprocess.run(['node', '-e', f"import('{REPO}/src/data/gen/{city}.js').then(m => console.log(JSON.stringify(m.GEN)))"], capture_output=True, text=True).stdout
     return json.loads(out)
+def repetidos(city):   # v58.69: los importados que la app ya no ofrece porque se ven en la visita de otro (siguen publicados, así que están en filas())
+    t = open(glob.glob(f'{REPO}/docs/ciudades/{city}.*.js')[0], encoding='utf-8').read()
+    return len([i for g in json.loads(t[t.index(']=') + 2: t.rindex(';')]).get('rep', []) for ids in g[1].values() for i in ids if i.startswith('wd-')])
 def gen(pg):
     # v58.49: el asistente tiene 3 pasos; «Generar itinerario» está en el último
     wz_abrir(pg, 3, ms=4500); wz_lanzar(pg); pg.wait_for_timeout(600)
@@ -146,6 +149,7 @@ with sync_playwright() as p:
         @sec(f'B · {city}')
         def _(city=city):
             rows = filas(city)
+            n_of = len(rows) - repetidos(city)   # v58.69: los que se ofrecen, que son con los que arma (Windsor tiene 8 y ofrece 6)
             W = 390
             pg, errs = mk(b, W, 844, True)
             setup(pg, city, DESDE, HASTA)
@@ -206,10 +210,12 @@ with sync_playwright() as p:
             normal = len(cnt) >= 3 and all(v >= 2 for v in cnt.values()) and total >= 12
             # destino disperso (etapa 3, v58.11): el planificador no junta lugares a más de 4 km del grupo del día, y la cima de Schmittenhöhe queda a 4,4 km del pueblo de Zell am See,
             # así que va sola en un día (cambio del planificador propuesto en los informes de las etapas 2 y 3, no hecho); ahí alcanza con que el plan use casi todos sus lugares
-            DISPERSOS = ('zellamsee',)
-            entera = len(rows) <= 16 and len(cnt) >= 1 and (city in DISPERSOS or all(v >= 2 for v in cnt.values())) and total >= 0.8 * len(rows)
+            # v58.69: Rovaniemi también. Santa Claus Village, Santa Park y Snowman World están a 6,7 km. Hasta la v58.68 el Museo Regional de Laponia, que está adentro del Arktikum, ocupaba
+            # un lugar más y Snowman World quedaba afuera; ahora entran los 13 que se ofrecen y Snowman World (3 horas) va solo en un día
+            DISPERSOS = ('zellamsee', 'rovaniemi')
+            entera = n_of <= 16 and len(cnt) >= 1 and (city in DISPERSOS or all(v >= 2 for v in cnt.values())) and total >= 0.8 * n_of
             conocido = not (normal or entera) and city in POCOS_POR_SUBIDAS and total >= POCOS_POR_SUBIDAS[city][0] and len(cnt) >= POCOS_POR_SUBIDAS[city][1]
-            chk(normal or entera or conocido, f'{city} · B: el plan automático arma {len(cnt)} días con lugares {cnt}' + ('' if normal else f' (caso conocido de subidas: la ciudad tiene {len(rows)} y el armado usa pocos; piso: {POCOS_POR_SUBIDAS[city][0]} lugares en {POCOS_POR_SUBIDAS[city][1]} días o más)' if conocido else f' (la ciudad tiene {len(rows)}: casi todos entran en menos días)'), cnt)
+            chk(normal or entera or conocido, f'{city} · B: el plan automático arma {len(cnt)} días con lugares {cnt}' + ('' if normal else f' (caso conocido de subidas: la ciudad tiene {len(rows)} y el armado usa pocos; piso: {POCOS_POR_SUBIDAS[city][0]} lugares en {POCOS_POR_SUBIDAS[city][1]} días o más)' if conocido else f' (la ciudad ofrece {n_of}: casi todos entran en menos días)'), cnt)
             ids = {a['id'] for a in st['assign']}
             sub = SUBIDAS.get(city)
             if sub:   # v58.61: en una ciudad con subidas, la principal obligatoria va siempre (si funciona en estas fechas) y lo que está fuera del armado no entra

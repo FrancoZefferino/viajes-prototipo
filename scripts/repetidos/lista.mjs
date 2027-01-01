@@ -1,13 +1,14 @@
-// v58.69 · LOS LUGARES REPETIDOS de cada ciudad (auditoría de las 250 ciudades, 31/12/2026). Qué es un repetido, cómo se decide y cómo se suma uno: LEEME.md de esta carpeta.
+// v58.69 · LOS LUGARES REPETIDOS de cada ciudad (auditoría de las 250 ciudades, 31/12/2026 y 1/1/2027). Qué es un repetido, cómo se decide y cómo se suma uno: LEEME.md de esta carpeta.
 // La regla, igual para todas las ciudades: si con visitar el que queda ya viste el otro, es la misma visita y se ofrece uno solo.
 //   queda    el que se sigue ofreciendo, con su nombre (los números son los de src/data/gen/<ciudad>.js; lo escrito a mano, con su id de manuales.js)
 //   igual    el mismo lugar con otro nombre                                            (en la ficha: «También figura como…»)
 //   adentro  está adentro, o es el edificio de ese museo: se ve en la misma visita     (en la ficha: «En la misma visita:…»)
-//   noEs     no es un lugar para visitar aparte: la institución que reúne museos ya cargados, un museo que cerró, un edificio que ya no existe
+//   noEs     no es un lugar para visitar aparte: la institución que reúne museos ya cargados, un museo que cerró, un edificio que ya no existe (va con lo que hoy ocupa su lugar)
 //   min      minutos de la visita completa, estimados. Sin esto vale la parte más larga. Nunca en un lugar escrito a mano
 //   datosDe  de qué parte toma el que queda el horario y el precio, con sus marcas de estimado (el museo que se paga adentro de un palacio que figuraba gratis)
 // Nada escrito a mano se esconde. Nada se borra: el repetido sigue en los datos con su número y un viaje guardado que lo usa lo sigue viendo (src/lib/repetidos.js).
 // Al final de cada línea, la evidencia: a cuántos metros está el repetido del que queda y qué dice Wikidata de los dos (etapa «relaciones» del importador, 31/12/2026).
+// «(Wikipedia)»: además se leyó su página, el 1/1/2027, porque con eso no alcanzaba para estar seguro.
 // Los pares parecidos que se miraron y NO son repetidos están en distintos.mjs.
 export const REPETIDOS = {
   // París
@@ -24,16 +25,19 @@ export const REPETIDOS = {
     { queda: 'r-altare', nombre: 'Altar de la Patria (Vittoriano)', igual: { Q506234: 'Monumento a Víctor Manuel II' } },   // 14 m
     { queda: 'r-espana', nombre: 'Plaza de España y Escalinata', adentro: { Q1114231: 'Fuente de la Barcaza' } },   // 53 m
     { queda: 'r-navona', nombre: 'Piazza Navona', adentro: { Q655470: 'Fuente de los Cuatro Ríos' } },   // 28 m, está en el que queda
-    { queda: 'r-capitolinos', nombre: 'Museos Capitolinos', adentro: { Q64103: 'Palacio de los Conservadores', Q586468: 'Templo de Júpiter Óptimo Máximo' } },   // Q64103: 44 m, lo ocupa el que queda; Q586468: 164 m
+    { queda: 'r-capitolinos', nombre: 'Museos Capitolinos', adentro: { Q64103: 'Palacio de los Conservadores', Q586468: 'Templo de Júpiter Óptimo Máximo', Q907387: 'Estatua ecuestre de Marco Aurelio' } },   // Q64103: 44 m, lo ocupa el que queda; Q586468: 164 m; Q907387: 87 m, el original está adentro del museo y la copia, en su plaza (Wikipedia)
     { queda: 'r-vaticanos', nombre: 'Museos Vaticanos y Capilla Sixtina', adentro: { Q2943: 'Capilla Sixtina', Q619135: 'Apolo del Belvedere', Q145093: 'Palacio Apostólico Vaticano' } },   // Q2943: 400 m; Q619135: 71 m, está en el que queda; Q145093: 396 m
-    { queda: 'r-foro', nombre: 'Foro Romano y Monte Palatino', adentro: { Q723887: 'Arco de Tito', Q162353: 'Arco de Septimio Severo', Q369075: 'Columna de Focas', Q752555: 'Templo de Antonino y Faustina', Q1133288: 'Templo de César', Q655172: 'Vía Sacra', Q200642: 'Monte Palatino', Q430792: 'Templo de Venus y Roma' } },   // Q723887: 337 m, está en el que queda; Q162353: 57 m, está en el que queda; Q369075: 48 m, está en el que queda; Q752555: 122 m, está en el que queda; Q1133288: 83 m, está en el que queda y es parte del que queda; Q655172: 102 m, está en el que queda; Q200642: 483 m; Q430792: 410 m, está en el que queda
+    { queda: 'r-foro', nombre: 'Foro Romano y Monte Palatino', adentro: { Q723887: 'Arco de Tito', Q162353: 'Arco de Septimio Severo', Q369075: 'Columna de Focas', Q752555: 'Templo de Antonino y Faustina', Q1133288: 'Templo de César', Q655172: 'Vía Sacra', Q200642: 'Monte Palatino', Q430792: 'Templo de Venus y Roma', Q529806: 'Domus Flavia' } },   // Q723887: 337 m, está en el que queda; Q162353: 57 m, está en el que queda; Q369075: 48 m, está en el que queda; Q752555: 122 m, está en el que queda; Q1133288: 83 m, está en el que queda y es parte del que queda; Q655172: 102 m, está en el que queda; Q200642: 483 m; Q430792: 410 m, está en el que queda; Q529806: 464 m
     { queda: 'Q947037', nombre: 'Plaza Barberini', adentro: { Q267971: 'Fuente del Tritón' } },   // 0 m, está en el que queda
     { queda: 'Q265384', nombre: 'Columna de Marco Aurelio', adentro: { Q63785: 'Plaza Colonna' } },   // 26 m
+    { queda: 'Q216568', nombre: 'Foros imperiales', adentro: { Q211295: 'Foro de Trajano' }, datosDe: 'Q211295' },   // 112 m, es uno de los foros imperiales (Wikipedia)
   ],
   // Londres
   londres: [
     { queda: 'l-trafalgar', nombre: 'Trafalgar Square', adentro: { Q842089: 'Columna de Nelson' } },   // 30 m
     { queda: 'l-hydepark', nombre: 'Hyde Park', noEs: { Q1330941: 'Parques Reales de Londres' } },   // 91 m, tiene como parte al que queda y el que queda es parte de él
+    { queda: 'l-bigben', nombre: 'Big Ben y Palacio de Westminster', adentro: { Q1858077: 'Torre Victoria' } },   // 270 m
+    { queda: 'l-buckingham', nombre: 'Palacio de Buckingham', adentro: { Q1333411: 'Victoria Memorial' }, noEs: { Q1459037: 'Royal Collection' } },   // Q1333411: 99 m; Q1459037: 45 m, la colección está repartida en más de trece residencias
   ],
   // Madrid
   madrid: [
@@ -44,6 +48,7 @@ export const REPETIDOS = {
     { queda: 'm-thyssen', nombre: 'Museo Thyssen-Bornemisza', adentro: { Q5358601: 'Palacio de Villahermosa' } },   // 55 m, lo ocupa el que queda y el que queda está ahí
     { queda: 'm-sol', nombre: 'Puerta del Sol', adentro: { Q3887613: 'Oso y Madroño' } },   // 88 m, está en el que queda
     { queda: 'm-granvia', nombre: 'Gran Vía y edificio Metrópolis', igual: { Q1324163: 'Gran Vía' } },   // 529 m
+    { queda: 'Q970525', nombre: 'Plaza de Colón', adentro: { Q2882441: 'Cristóbal Colón' } },   // 91 m
   ],
   // Barcelona
   barcelona: [
@@ -56,13 +61,12 @@ export const REPETIDOS = {
   // Múnich
   munich: [
     { queda: 'mu-marienplatz', nombre: 'Marienplatz y el Glockenspiel', adentro: { Q824403: 'Columna de María', Q1419864: 'Fischbrunnen' } },   // Q824403: 22 m; Q1419864: 57 m, está en el que queda
-    { queda: 'mu-chinesischer', nombre: 'Biergarten de la Torre China', adentro: { Q3995164: 'Chinesischer Turm' } },   // 31 m
     { queda: 'Q464404', nombre: 'Staatliche Graphische Sammlung München', adentro: { Q320557: 'Münchner Haus der Kulturinstitute' } },   // 7 m, lo ocupa el que queda y el que queda está ahí
     { queda: 'mu-olympia', nombre: 'Parque y Torre Olímpica', igual: { Q383296: 'Parque olímpico de Munich' } },   // 520 m, el que queda está sobre él
     { queda: 'Q561084', nombre: 'Königsplatz', adentro: { Q822301: 'Propileos' } },   // 103 m
     { queda: 'Q152974', nombre: 'Stachus', adentro: { Q567400: 'Karlstor' }, min: 20 },   // 77 m
     { queda: 'mu-altepin', nombre: 'Alte Pinakothek', noEs: { Q812285: 'Colecciones de Pinturas del Estado de Baviera' } },   // 202 m, tiene como parte al que queda y el que queda es parte de él
-    { queda: 'Q153829', nombre: 'Alter Botanischer Garten', noEs: { Q319069: 'Glaspalast' } },   // 59 m, está sobre el que queda
+    { queda: 'Q153829', nombre: 'Alter Botanischer Garten', adentro: { Q879386: 'Fuente de Neptuno' }, noEs: { Q319069: 'Glaspalast' } },   // Q879386: 95 m, está sobre el que queda; Q319069: 59 m, está sobre el que queda
   ],
   // Berlín
   berlin: [
@@ -80,7 +84,7 @@ export const REPETIDOS = {
   venecia: [
     { queda: 'v-vetro', nombre: 'Museo del Vidrio (Murano)', igual: { Q3867986: 'Museo del vetro di Murano' } },   // 298 m
     { queda: 'Q3867834', nombre: 'Museo de Historia Natural de Venecia', adentro: { Q182708: 'Fondaco dei Turchi' } },   // 59 m, tiene como parte al que queda y el que queda está ahí
-    { queda: 'v-piazza', nombre: 'Plaza San Marcos', adentro: { Q10510932: 'Piazzetta San Marco' } },   // 96 m, es parte del que queda
+    { queda: 'v-piazza', nombre: 'Plaza San Marcos', adentro: { Q10510932: 'Piazzetta San Marco', Q943347: 'Colonne di San Marco e San Todaro', Q3902500: 'Piazzetta dei Leoncini' } },   // Q10510932: 96 m, es parte del que queda; Q943347: 140 m; Q3902500: 115 m
     { queda: 'v-campanile', nombre: 'Campanile de San Marcos', adentro: { Q1447296: 'Loggetta de Sansovino' } },   // 15 m, es parte del que queda
     { queda: 'Q3654630', nombre: 'Campo Santi Giovanni e Paolo', adentro: { Q473237: 'Monumento a Bartolomeo Colleoni' } },   // 6 m, está en el que queda
     { queda: 'Q1470912', nombre: 'Museo Correr', adentro: { Q15961396: 'Museo Arqueológico Nacional de Venecia' } },   // 72 m
@@ -96,6 +100,7 @@ export const REPETIDOS = {
     { queda: 'Q150066', nombre: 'Pinacoteca de Brera', adentro: { Q21748501: 'Palacio de Brera' } },   // 1034 m, lo ocupa el que queda y el que queda está ahí
     { queda: 'Q23354', nombre: 'Castillo Sforzesco', adentro: { Q3905124: 'Pinacoteca del Castello Sforzesco', Q3867896: 'Museo degli strumenti musicali', Q3868354: 'Museo Egipcio de Milán', Q3867848: 'Museo de Arte Antiguo', Q3701582: 'Museo dei Mobili e delle Sculture Lignee' }, min: 120, datosDe: 'Q3905124' },   // Q3905124: 150 m, está en el que queda; Q3867896: 97 m; Q3868354: 11 m; Q3867848: 95 m; Q3701582: 46 m
     { queda: 'Q608405', nombre: 'Cementerio monumental de Milán', adentro: { Q954402: 'Civico Mausoleo Palanti' } },   // 75 m, está en el que queda
+    { queda: 'Q2783781', nombre: 'Piazza San Babila', adentro: { Q46374484: 'Colonna del Leone' } },   // 38 m
   ],
   // Salzburgo
   salzburgo: [
@@ -106,6 +111,9 @@ export const REPETIDOS = {
   amsterdam: [
     { queda: 'Q1429748', nombre: 'Munttoren', adentro: { Q683180: 'Muntplein' } },   // 0 m
     { queda: 'Q839050', nombre: 'Plaza Dam', adentro: { Q473851: 'Nationaal Monument op de Dam' } },   // 65 m
+    { queda: 'Q1568693', nombre: 'Nieuwmarkt', adentro: { Q2466999: 'Waag' } },   // 28 m, está en esa plaza (Wikipedia)
+    { queda: 'Q1409805', nombre: 'Leidseplein', noEs: { Q2260956: 'Leidsepoort' } },   // 87 m, derribada en 1862 (Wikipedia)
+    { queda: 'Q2134254', nombre: 'The Amsterdam Dungeon', noEs: { Q3913391: 'Heilige Stede' } },   // 26 m, derribada en 1908 (Wikipedia)
   ],
   // Lisboa
   lisboa: [
@@ -116,8 +124,7 @@ export const REPETIDOS = {
     { queda: 'li-panteon', nombre: 'Panteón Nacional', igual: { Q1601019: 'Igreja de Santa Engrácia' } },   // 26 m
     { queda: 'li-carmo', nombre: 'Convento do Carmo', igual: { Q1146790: 'Museu Arqueológico do Carmo' } },   // 50 m, ocupa el que queda
     { queda: 'Q959567', nombre: 'Praça dos Restauradores', adentro: { Q16990265: 'Monumento de los Restauradores' } },   // 0 m, está en el que queda
-    { queda: 'li-comercio', nombre: 'Plaza del Comercio', adentro: { Q18476235: 'Estátua equestre de Dom José I' } },   // 7 m
-    { queda: 'Q1776168', nombre: 'Iglesia de San Vicente de Fora', adentro: { Q1638625: 'Panteón de los Braganza' } },   // 73 m, está en el que queda y es parte del que queda
+    { queda: 'li-comercio', nombre: 'Plaza del Comercio', adentro: { Q18476235: 'Estátua equestre de Dom José I' }, noEs: { Q1939953: 'Palacio de Ribeira' } },   // Q18476235: 7 m; Q1939953: 97 m, ya no existe: se cayó en el terremoto de 1755
     { queda: 'li-maat', nombre: 'MAAT', adentro: { Q1262183: 'Museo de la Electricidad de Lisboa' } },   // 253 m
     { queda: 'Q116125', nombre: 'Teatro Nacional Doña María II', noEs: { Q1342595: 'Palacio de los Estaus' } },   // 1 m
   ],
@@ -135,11 +142,11 @@ export const REPETIDOS = {
     { queda: 'vi-prater', nombre: 'Prater (Hauptallee)', igual: { Q3487269: 'Prater' } },   // 432 m, está sobre el que queda y el que queda lo tiene como parte
     { queda: 'vi-belvedere', nombre: 'Belvedere (El beso de Klimt)', igual: { Q303139: 'Galería Belvedere' } },   // 24 m, es parte del que queda y ocupa el que queda
     { queda: 'Q689043', nombre: 'Palais Liechtenstein', adentro: { Q1824069: 'Museo Liechtenstein' } },   // 0 m
-    { queda: 'vi-karntner', nombre: 'Kärntner Straße y Graben', adentro: { Q699937: 'Graben' } },   // 274 m
     { queda: 'Q666713', nombre: 'Globenmuseum', adentro: { Q610784: 'Palais Mollard-Clary' } },   // 34 m, tiene como parte al que queda y el que queda es parte de él
     { queda: 'vi-equitacion', nombre: 'Escuela Española de Equitación', adentro: { Q774259: 'Stallburg' } },   // 82 m
     { queda: 'Q240744', nombre: 'Cementerio central de Viena', adentro: { Q16102021: 'Iglesia de San Carlos Borromeo' } },   // 15 m, está en el que queda y es parte del que queda
     { queda: 'Q177008', nombre: 'Monumento a los Héroes del Ejército Rojo', adentro: { Q686552: 'Schwarzenbergplatz' } },   // 67 m
+    { queda: 'Q699937', nombre: 'Graben', adentro: { Q688614: 'Pestsäule' }, min: 20 },   // 14 m, está en el que queda
   ],
   // Florencia
   florencia: [
@@ -147,7 +154,7 @@ export const REPETIDOS = {
     { queda: 'Q1357573', nombre: 'Capilla de los Médici', adentro: { Q660876: 'Sacristía Nueva de San Lorenzo' } },   // 56 m, es parte del que queda y el que queda lo tiene como parte
     { queda: 'Q51175', nombre: 'Iglesia de Santa María Novella', adentro: { Q2593098: 'Capilla Tornabuoni' } },   // 92 m, está en el que queda y es parte del que queda y el que queda lo tiene como parte
     { queda: 'Q1062114', nombre: 'Iglesia de la Santa Trinidad de Florencia', adentro: { Q526637: 'Capilla Sassetti' } },   // 17 m, está en el que queda y es parte del que queda y el que queda lo tiene como parte
-    { queda: 'Q51177', nombre: 'Basílica de la Santa Cruz', adentro: { Q600355: 'Capilla Pazzi' }, datosDe: 'Q600355' },   // 119 m, está en el que queda y es parte del que queda y el que queda lo tiene como parte
+    { queda: 'Q51177', nombre: 'Basílica de la Santa Cruz', adentro: { Q600355: 'Capilla Pazzi' }, min: 60, datosDe: 'Q600355' },   // 119 m, está en el que queda y es parte del que queda y el que queda lo tiene como parte
     { queda: 'Q911047', nombre: 'Palacio Medici Riccardi', adentro: { Q737232: 'Cappella dei Magi' } },   // 23 m, es parte del que queda y el que queda lo tiene como parte
     { queda: 'Q271928', nombre: 'Palazzo Vecchio', adentro: { Q1089115: 'Studiolo de Francisco I' } },   // 55 m, está en el que queda y es parte del que queda
     { queda: 'Q839746', nombre: 'Loggia della Signoria', adentro: { Q599034: 'Perseo con la cabeza de Medusa' } },   // 11 m, está en el que queda y el que queda lo tiene como parte
@@ -166,6 +173,11 @@ export const REPETIDOS = {
     { queda: 'Q252071', nombre: 'Galería Nacional Húngara', adentro: { Q16854089: 'Nádori kripta' } },   // 9 m, es parte del que queda
     { queda: 'Q623345', nombre: 'Aquincum', adentro: { Q722554: 'Aquincumi Múzeum' }, min: 90, datosDe: 'Q722554' },   // 168 m
     { queda: 'Q46313', nombre: 'Castillo de Buda', adentro: { Q6791545: 'Fuente Matías' } },   // 47 m
+    { queda: 'Q299973', nombre: 'Plaza de los Héroes', adentro: { Q1177277: 'Millenniumi emlékmű' } },   // 33 m
+    { queda: 'Q1625053', nombre: 'Holokauszt Dokumentációs Központ és Emlékgyűjtemény', adentro: { Q80409571: 'Páva utcai zsinagóga' } },   // 85 m
+    { queda: 'Q920826', nombre: 'Plaza Kossuth', adentro: { Q6433434: 'Monumento a Kossuth' } },   // 135 m
+    { queda: 'Q240284', nombre: 'Clark Ádám tér', adentro: { Q161181: '„0” kilométerkő' } },   // 53 m, está en esa plaza (Wikipedia)
+    { queda: 'Q922178', nombre: 'Zoológico y Jardín botánico de Budapest', noEs: { Q723078: 'Budapesti Vidám Park' } },   // 349 m, cerró en 2013 y el zoológico se quedó con el terreno (Wikipedia)
   ],
   // Estambul
   estambul: [
@@ -175,31 +187,34 @@ export const REPETIDOS = {
     { queda: 'Q636978', nombre: 'Museo arqueológico de Estambul', adentro: { Q3294735: 'Çinili Köşk' } },   // 43 m, el que queda está ahí
     { queda: 'Q632795', nombre: 'Fortaleza de Yedikule', adentro: { Q592270: 'Puerta Aurea' } },   // 75 m
     { queda: 'Q1472490', nombre: 'Palacio de los Porfirogenetas', adentro: { Q879941: 'Palacio de Blanquerna' } },   // 2 m
-    { queda: 'Q1187380', nombre: 'Augustaion', adentro: { Q1231440: 'Columna de Justiniano' } },   // 31 m, está en el que queda
-    { queda: 'Q170495', nombre: 'Palacio de Topkapı', adentro: { Q1721042: 'Altin kafes' } },   // 96 m
+    { queda: 'Q170495', nombre: 'Palacio de Topkapı', adentro: { Q1721042: 'Altin kafes' }, min: 150 },   // 96 m
     { queda: 'Q736072', nombre: 'Plaza Taksim', adentro: { Q1143790: 'Monumento a la República' } },   // 70 m
+    { queda: 'Q763854', nombre: 'Obelisco de Teodosio', adentro: { Q588892: 'Columna de las Serpientes', Q742474: 'Obelisco de Constantino', Q322920: 'Fuente Alemana' }, min: 30 },   // Q588892: 54 m; Q742474: 89 m; Q322920: 160 m, los cuatro están en el antiguo hipódromo (Wikipedia)
+    { queda: 'Q80541', nombre: 'Mezquita Azul', noEs: { Q1152384: 'Palacio de Dafne' } },   // 97 m, ya no existe: está debajo de la mezquita (Wikipedia)
+    { queda: 'Q12506', nombre: 'Santa Sofía', noEs: { Q1187380: 'Augustaion', Q1231440: 'Columna de Justiniano' } },   // Q1187380: 92 m, ya no existe: hoy es la plaza de Santa Sofía (Wikipedia); Q1231440: 123 m, estaba en esa plaza y tampoco existe
   ],
   // Edimburgo
   edimburgo: [
-    { queda: 'Q212065', nombre: 'Castillo de Edimburgo', adentro: { Q2061784: 'Capilla de Santa Margarita', Q7437874: 'Scottish National War Memorial' } },   // Q2061784: 39 m, está en el que queda; Q7437874: 62 m, es parte del que queda
+    { queda: 'Q212065', nombre: 'Castillo de Edimburgo', adentro: { Q2061784: 'Capilla de Santa Margarita', Q7437874: 'Scottish National War Memorial' }, min: 120 },   // Q2061784: 39 m, está en el que queda; Q7437874: 62 m, es parte del que queda
     { queda: 'Q505950', nombre: 'Palacio de Holyrood', adentro: { Q966862: 'Abadía de Holyrood' } },   // 68 m
-    { queda: 'Q980646', nombre: 'Princes Street Gardens', adentro: { Q7369346: 'Fuente Ross' } },   // 7 m, está en el que queda
+    { queda: 'Q980646', nombre: 'Princes Street Gardens', adentro: { Q7369346: 'Fuente Ross' }, noEs: { Q4327251: 'Nor Loch' } },   // Q7369346: 7 m, está en el que queda; Q4327251: 186 m, era el lago: lo vaciaron y hoy es el parque
     { queda: 'Q2876448', nombre: 'Cementerio Greyfriars', adentro: { Q2113456: 'Greyfriars Kirk' } },   // 55 m, el que queda es parte de él
   ],
   // Atenas
   atenas: [
-    { queda: 'Q19363322', nombre: 'Antiguo Parlamento de Grecia', adentro: { Q822101: 'National Historical Museum' } },   // 10 m, está en el que queda y ocupa el que queda
+    { queda: 'Q19363322', nombre: 'Antiguo Parlamento de Grecia', adentro: { Q822101: 'National Historical Museum', Q4343385: 'Estatua ecuestre de Theodoros Kolokotronis' } },   // Q822101: 10 m, está en el que queda y ocupa el que queda; Q4343385: 51 m
     { queda: 'Q131013', nombre: 'Acrópolis de Atenas', adentro: { Q10288: 'Partenón', Q242741: 'Erecteión', Q384813: 'Templo de Atenea Niké', Q3407649: 'Propileos de Atenas', Q683988: 'Antiguo templo de Atenea', Q2070605: 'Atenea Partenos', Q394211: 'Aglaureion' }, min: 120 },   // Q10288: 46 m, es parte del que queda y el que queda lo tiene como parte; Q242741: 59 m, está en el que queda y es parte del que queda y el que queda lo tiene como parte; Q384813: 108 m, es parte del que queda y el que queda lo tiene como parte; Q3407649: 88 m, está en el que queda y es parte del que queda y el que queda lo tiene como parte; Q683988: 39 m, está en el que queda y es parte del que queda; Q2070605: 75 m; Q394211: 219 m, está en el que queda
-    { queda: 'Q395367', nombre: 'Ágora de Atenas', adentro: { Q756824: 'Hefestión', Q2383284: 'Museo del Ágora de Atenas', Q2405583: 'Templo de Ares', Q745797: 'Odeón de Agripa', Q3142437: 'Templo de Apolo Patroos', Q2615369: 'Iglesia de los Santos Apóstoles' }, min: 120 },   // Q756824: 119 m, es parte del que queda; Q2383284: 146 m; Q2405583: 64 m, está en el que queda; Q745797: 61 m, está en el que queda; Q3142437: 67 m, está en el que queda; Q2615369: 161 m, está en el que queda
+    { queda: 'Q395367', nombre: 'Ágora de Atenas', adentro: { Q756824: 'Hefestión', Q2383284: 'Museo del Ágora de Atenas', Q2405583: 'Templo de Ares', Q745797: 'Odeón de Agripa', Q3142437: 'Templo de Apolo Patroos', Q2615369: 'Iglesia de los Santos Apóstoles' }, noEs: { Q3250992: 'Aristogitón y Harmodio' }, min: 120 },   // Q756824: 119 m, es parte del que queda; Q2383284: 146 m; Q2405583: 64 m, está en el que queda; Q745797: 61 m, está en el que queda; Q3142437: 67 m, está en el que queda; Q2615369: 161 m, está en el que queda; Q3250992: 80 m, se perdió; las copias están en Nápoles (Wikipedia)
     { queda: 'Q630974', nombre: 'Cerámico', adentro: { Q3708916: 'Dípilon', Q2372311: 'Pompeion', Q2574469: 'Museo Arqueológico del Cerámico' }, min: 75, datosDe: 'Q2574469' },   // Q3708916: 45 m, está en el que queda; Q2372311: 22 m, está en el que queda; Q2574469: 1268 m
-    { queda: 'Q372717', nombre: 'Torre de los Vientos', adentro: { Q1435551: 'Ágora romana de Atenas', Q5445954: 'Mezquita de Fethiye' } },   // Q1435551: 78 m, el que queda está ahí; Q5445954: 52 m
-    { queda: 'Q1227044', nombre: 'Teatro de Dioniso', adentro: { Q1905296: 'Estoa de Eumenes', Q2290491: 'Monumento de Trasilo', Q2278514: 'Asclepeion de Atenas' } },   // Q1905296: 147 m; Q2290491: 69 m; Q2278514: 95 m
-    { queda: 'Q7084890', nombre: 'Antiguo Palacio Real', adentro: { Q3531128: 'Tomb of the Unknown Soldier, Athens' } },   // 52 m, está en el que queda
+    { queda: 'Q1227044', nombre: 'Teatro de Dioniso', adentro: { Q1905296: 'Estoa de Eumenes', Q2290491: 'Monumento de Trasilo', Q2278514: 'Asclepeion de Atenas', Q3323331: 'Monumento corégico de Nicias' } },   // Q1905296: 147 m; Q2290491: 69 m; Q2278514: 95 m; Q3323331: 78 m
+    { queda: 'Q3531128', nombre: 'Tomb of the Unknown Soldier, Athens', adentro: { Q7084890: 'Antiguo Palacio Real' }, min: 20 },   // 52 m, el que queda está ahí: es el Parlamento, se ve por fuera (el cambio de guardia)
+    { queda: 'Q1435551', nombre: 'Ágora romana de Atenas', adentro: { Q372717: 'Torre de los Vientos', Q5445954: 'Mezquita de Fethiye' }, min: 45, datosDe: 'Q372717' },   // Q372717: 78 m, está en el que queda; Q5445954: 52 m, está en el que queda
   ],
   // Sevilla
   sevilla: [
     { queda: 'Q231606', nombre: 'Catedral de Santa María de la Sede de Sevilla', adentro: { Q834479: 'Giralda', Q6153784: 'Tumba de Cristóbal Colón' }, min: 90 },   // Q834479: 78 m, es parte del que queda y el que queda lo tiene como parte; Q6153784: 44 m, está en el que queda
     { queda: 'Q8343569', nombre: 'Centro Andaluz de Arte Contemporáneo de Sevilla', adentro: { Q97641872: 'Antiguo Monasterio de la Cartuja de Santa María de las Cuevas' } },   // 26 m, lo ocupa el que queda y el que queda está ahí
+    { queda: 'Q3087671', nombre: 'Metropol Parasol', adentro: { Q3906567: 'Plaza de la Encarnación' } },   // 36 m, está en esa plaza (Wikipedia)
   ],
   // Oporto
   oporto: [
@@ -216,7 +231,7 @@ export const REPETIDOS = {
     { queda: 'Q2010247', nombre: 'Ayuntamiento de Copenhague', adentro: { Q3071851: 'Reloj Mundial de Jens Olsen' } },   // 61 m, está en el que queda
     { queda: 'Q110289', nombre: 'Jardines de Tivoli', adentro: { Q1270418: 'Dæmonen' } },   // 146 m, está en el que queda
     { queda: 'Q221812', nombre: 'Kastellet', adentro: { Q751541: 'Kastelskirken' } },   // 40 m, está en el que queda
-    { queda: 'Q940733', nombre: 'Palacio de Christiansborg', adentro: { Q4585653: 'Castillo de Absalón' } },   // 122 m
+    { queda: 'Q940733', nombre: 'Palacio de Christiansborg', adentro: { Q4585653: 'Castillo de Absalón' }, min: 120 },   // 122 m
   ],
   // Estocolmo
   estocolmo: [
@@ -228,9 +243,10 @@ export const REPETIDOS = {
   cracovia: [
     { queda: 'Q5101500', nombre: 'Museo Histórico de Cracovia', adentro: { Q11749876: 'Krzysztofory w Krakowie' } },   // 2 m
     { queda: 'Q638519', nombre: 'Catedral de Wawel', adentro: { Q143915: 'La Capilla de Sigismundo en Wawel', Q7589531: 'Cripta de San Leonardo', Q11748568: 'Krypta Wieszczów Narodowych na Wawelu' } },   // Q143915: 22 m, es parte del que queda y el que queda lo tiene como parte; Q7589531: 23 m; Q11748568: 17 m, está en el que queda y el que queda lo tiene como parte
-    { queda: 'Q18820', nombre: 'Castillo de Wawel', igual: { Q7975612: 'Zamek Królewski na Wawelu – Państwowe Zbiory Sztuki' } },   // 95 m, está en el que queda
+    { queda: 'Q18820', nombre: 'Castillo de Wawel', igual: { Q7975612: 'Zamek Królewski na Wawelu – Państwowe Zbiory Sztuki' }, adentro: { Q900540: 'Brama Herbowa na Wawelu' } },   // Q7975612: 95 m, está en el que queda; Q900540: 127 m
     { queda: 'Q3618', nombre: 'Sinagoga Remuh', adentro: { Q115001: 'Cmentarz Remuh w Krakowie' } },   // 30 m
     { queda: 'Q11814805', nombre: 'Pałac Mańkowskich w Krakowie', noEs: { Q6944419: 'Muzeum Lenina w Krakowie' } },   // 26 m
+    { queda: 'Q194616', nombre: 'Museo Etnográfico de Cracovia', adentro: { Q15880176: 'Ratusz na Kazimierzu' } },   // 18 m, es la sede del museo (Wikipedia)
   ],
   // Dubrovnik
   dubrovnik: [
@@ -255,6 +271,8 @@ export const REPETIDOS = {
     { queda: 'Q1236912', nombre: 'Pizzofalcone', igual: { Q2794197: 'Monte Echia' } },   // 0 m
     { queda: 'Q3329345', nombre: 'Museo Nacional de San Martino', adentro: { Q859732: 'Cartuja de San Martino' } },   // 50 m, tiene como parte al que queda y el que queda es parte de él
     { queda: 'Q977606', nombre: 'Cripta Napolitana', adentro: { Q17053341: 'Tomba di Virgilio' } },   // 1 m
+    { queda: 'Q719089', nombre: 'Piazza del Municipio', adentro: { Q834138: 'Fuente de Neptuno' } },   // 109 m, hoy está en esa plaza (Wikipedia)
+    { queda: 'Q645041', nombre: 'Castel dell\'Ovo', adentro: { Q1549763: 'Islote de Megaride' }, noEs: { Q4012739: 'Villa di Licinio Lucullo' }, min: 75 },   // Q1549763: 100 m, es el islote del castillo (Wikipedia); Q4012739: 33 m, estaba ahí y no queda nada (Wikipedia)
   ],
   // Granada
   granada: [
@@ -267,7 +285,8 @@ export const REPETIDOS = {
     { queda: 'Q1547264', nombre: 'Iglesia de Notre Dame de Laeken', adentro: { Q2239532: 'Cripta Real de Laeken' } },   // 75 m, está en el que queda
     { queda: 'Q2478731', nombre: 'Plaza de Luxemburgo', adentro: { Q16509720: 'Monument à John Cockerill' } },   // 10 m
     { queda: 'Q109937087', nombre: 'Porte de Hal', adentro: { Q83529852: 'Fortifications de Bruxelles' } },   // 7 m
-    { queda: 'Q1395176', nombre: 'Real museo de las Fuerzas Armadas e Historia Militar', adentro: { Q2859916: 'Arcada del Cincuentenario' } },   // 40 m
+    { queda: 'Q1101790', nombre: 'Parque del Cincuentenario', adentro: { Q2859916: 'Arcada del Cincuentenario' }, min: 60 },   // 15 m, está en el que queda
+    { queda: 'Q1821749', nombre: 'Place de Brouckère', noEs: { Q2250817: 'Iglesia de los Agustinos' } },   // 55 m, demolida en 1893 (Wikipedia)
   ],
   // Lucerna
   lucerna: [
@@ -288,12 +307,12 @@ export const REPETIDOS = {
   ],
   // Split
   split: [
-    { queda: 'Q322287', nombre: 'Palacio de Diocleciano', adentro: { Q12639517: 'Peristilo', Q3908683: 'Puerta dorada' } },   // Q12639517: 147 m, es parte del que queda; Q3908683: 205 m, es parte del que queda y el que queda lo tiene como parte
+    { queda: 'Q322287', nombre: 'Palacio de Diocleciano', adentro: { Q12639517: 'Peristilo', Q3908683: 'Puerta dorada', Q85749176: 'Portón broncíneo' } },   // Q12639517: 147 m, es parte del que queda; Q3908683: 205 m, es parte del que queda y el que queda lo tiene como parte; Q85749176: 130 m
     { queda: 'Q17450667', nombre: 'Hrvatski pomorski muzej u Splitu', adentro: { Q15013540: 'Tvrđava Gripe' } },   // 0 m, tiene como parte al que queda y el que queda es parte de él y el que queda está sobre él
   ],
   // Estrasburgo
   estrasburgo: [
-    { queda: 'Q745460', nombre: 'Catedral de Estrasburgo', adentro: { Q2716513: 'Reloj astronómico de Estrasburgo' } },   // 25 m, está en el que queda
+    { queda: 'Q745460', nombre: 'Catedral de Estrasburgo', adentro: { Q2716513: 'Reloj astronómico de Estrasburgo' }, noEs: { Q2361353: 'Argentoratum' } },   // Q2716513: 25 m, está en el que queda; Q2361353: 90 m, es el nombre antiguo de la ciudad
     { queda: 'Q3390435', nombre: 'Place de la République', adentro: { Q3323304: 'Monument aux morts de Strasbourg' } },   // 1 m
     { queda: 'Q3389841', nombre: 'Place Gutenberg', adentro: { Q62081873: 'Monument à Gutenberg' } },   // 27 m
     { queda: 'Q1561438', nombre: 'Palacio Rohan', adentro: { Q1955722: 'Museo de Artes Decorativas' }, min: 90, datosDe: 'Q1955722' },   // 20 m, está en el que queda
@@ -320,7 +339,7 @@ export const REPETIDOS = {
   lavaleta: [
     { queda: 'Q2898298', nombre: 'Museo Arqueológico Nacional', adentro: { Q16863314: 'Albergue de Provenza' } },   // 0 m, el que queda está ahí
     { queda: 'Q6974470', nombre: 'MUŻA', adentro: { Q16863312: 'Albergue de Italia' } },   // 13 m, el que queda está ahí
-    { queda: 'Q6979344', nombre: 'National War Museum', adentro: { Q1438745: 'Fuerte San Elmo' } },   // 0 m, el que queda está ahí
+    { queda: 'Q1438745', nombre: 'Fuerte San Elmo', adentro: { Q6979344: 'National War Museum' }, datosDe: 'Q6979344' },   // 0 m, está en el que queda
   ],
   // Lyon
   lyon: [
@@ -332,7 +351,7 @@ export const REPETIDOS = {
   // Zúrich
   zurich: [
     { queda: 'Q691896', nombre: 'Museo Nacional de Zúrich', igual: { Q2256718: 'Schweizerisches Nationalmuseum' } },   // 98 m, tiene como parte al que queda y el que queda es parte de él
-    { queda: 'Q39374', nombre: 'Lindenhof', noEs: { Q16785386: 'Turicum' } },   // 11 m
+    { queda: 'Q39374', nombre: 'Lindenhof', adentro: { Q27229903: 'Hedwigbrunnen' }, noEs: { Q16785386: 'Turicum' } },   // Q27229903: 34 m; Q16785386: 11 m
     { queda: 'Q685038', nombre: 'Kunsthaus Zürich', adentro: { Q666331: 'Fundación de la colección E. G. Bührle' } },   // 2176 m
   ],
   // Burdeos
@@ -360,10 +379,12 @@ export const REPETIDOS = {
     { queda: 'Q387127', nombre: 'Most Śląsko-Dąbrowski', noEs: { Q317211: 'Most Kierbedzia' } },   // 1 m
     { queda: 'Q376169', nombre: 'Gran Teatro Wielki', adentro: { Q2691064: 'Teatro Nacional' } },   // 114 m
     { queda: 'Q450966', nombre: 'Monumento al Alzamiento de Varsovia', adentro: { Q6436190: 'Plaza Krasiński' } },   // 79 m
+    { queda: 'Q608932', nombre: 'Palacio Presidencial de Varsovia', adentro: { Q1683191: 'Pomnik Księcia Józefa Poniatowskiego w Warszawie' } },   // 25 m
   ],
   // Hamburgo
   hamburgo: [
     { queda: 'Q3987', nombre: 'Ayuntamiento de Hamburgo', adentro: { Q6063200: 'Fuente de Higía' } },   // 56 m
+    { queda: 'Q813228', nombre: 'Beatles-Platz', noEs: { Q813225: 'Beatlemania Hamburg' } },   // 42 m, cerró en 2012 (Wikipedia)
   ],
   // Oslo
   oslo: [
@@ -371,7 +392,8 @@ export const REPETIDOS = {
     { queda: 'Q1405469', nombre: 'Historisk museum', noEs: { Q3356148: 'Museo Cultural Histórico' } },   // 16 m, tiene como parte al que queda y el que queda es parte de él
     { queda: 'Q937521', nombre: 'Museo del Pueblo Noruego', adentro: { Q1513478: 'Iglesia de madera de Gol', Q2276082: 'Norsk Farmasihistorisk Museum' } },   // Q1513478: 190 m, es parte del que queda; Q2276082: 100 m, es parte del que queda y el que queda lo tiene como parte
     { queda: 'Q2578922', nombre: 'Bymuseet', noEs: { Q6877320: 'Oslo Museum' } },   // 31 m, tiene como parte al que queda y el que queda es parte de él
-    { queda: 'Q1132918', nombre: 'Museo Nacional de Arte, Arquitectura y Diseño', noEs: { Q3330707: 'Galería Nacional de Noruega' } },   // 687 m, es parte del que queda y el que queda lo tiene como parte
+    { queda: 'Q1132918', nombre: 'Museo Nacional de Arte, Arquitectura y Diseño', noEs: { Q3330707: 'Galería Nacional de Noruega', Q7061181: 'Museo de Arte Contemporáneo de Noruega' } },   // Q3330707: 687 m, es parte del que queda y el que queda lo tiene como parte; Q7061181: 753 m, es parte del que queda y el que queda lo tiene como parte y cerró en 2017 y su colección está en el que queda (Wikipedia)
+    { queda: 'Q844926', nombre: 'Museo Munch', noEs: { Q1801421: 'Museo Stenersen' } },   // 1680 m, cerró en 2015; su colección está en el que queda (Wikipedia)
   ],
   // Helsinki
   helsinki: [
@@ -383,6 +405,7 @@ export const REPETIDOS = {
     { queda: 'Q1635596', nombre: 'Linnanmäki', adentro: { Q1127867: 'Vuoristorata', Q826735: 'Kirnu' } },   // Q1127867: 83 m, está en el que queda; Q826735: 56 m, está en el que queda
     { queda: 'Q2584017', nombre: 'Monumento a Sibelius', adentro: { Q5406924: 'Sibeliuksenpuisto' }, min: 30 },   // 43 m, el que queda está ahí
     { queda: 'Q1292442', nombre: 'Suomenlinna', igual: { Q6436774: 'Krepost Sveaborg' }, adentro: { Q5495335: 'Kuninkaanportti' } },   // Q6436774: 471 m, tiene como parte al que queda y el que queda es parte de él; Q5495335: 506 m, es parte del que queda
+    { queda: 'Q2031357', nombre: 'Helsingin kaupunginmuseo', adentro: { Q490622: 'Sederholmin talo' } },   // 125 m, es uno de los edificios del museo (Wikipedia)
   ],
   // Málaga
   malaga: [
@@ -396,11 +419,16 @@ export const REPETIDOS = {
   // Riga
   riga: [
     { queda: 'Q6497376', nombre: 'Dekoratīvās mākslas un dizaina muzejs', adentro: { Q3409330: 'Iglesia de San Jorge' } },   // 3 m, lo ocupa el que queda
+    { queda: 'Q2041385', nombre: 'Dzelzceļa tilts', noEs: { Q6072354: 'Zemgales tilts' } },   // 17 m, solo quedan los pilares (Wikipedia)
+    { queda: 'Q4345252', nombre: 'Parque de la Victoria', noEs: { Q2577054: 'Monumento a la Victoria' } },   // 295 m, está sobre el que queda y demolido en 2022 (Wikipedia)
   ],
   // Gdansk
   gdansk: [
     { queda: 'Q2135657', nombre: 'Ayuntamiento de Gdansk', adentro: { Q11787008: 'Muzeum Historyczne Miasta Gdańska' } },   // 8 m
-    { queda: 'Q517081', nombre: 'Westerplatte', adentro: { Q825098: 'Pomnik Obrońców Wybrzeża' } },   // 285 m, está en el que queda
+    { queda: 'Q517081', nombre: 'Westerplatte', adentro: { Q825098: 'Pomnik Obrońców Wybrzeża' }, min: 60 },   // 285 m, está en el que queda
+    { queda: 'Q679506', nombre: 'Długi Targ', adentro: { Q783294: 'Fuente de Neptuno' } },   // 20 m
+    { queda: 'Q2350832', nombre: 'Wieża Więzienna w Gdańsku', adentro: { Q2067591: 'Katownia w Gdańsku' } },   // 14 m, las dos forman la puerta antigua
+    { queda: 'Q734863', nombre: 'Wielki Młyn w Gdańsku', adentro: { Q11786937: 'Muzeum Bursztynu w Gdańsku' }, datosDe: 'Q11786937' },   // 500 m, se mudó ahí en 2021; OpenStreetMap ya lo ubica ahí (Wikipedia)
   ],
   // Bucarest
   bucarest: [
@@ -410,15 +438,17 @@ export const REPETIDOS = {
   // Innsbruck
   innsbruck: [
     { queda: 'Q700764', nombre: 'Castillo Ambras', adentro: { Q3392861: 'Cámara de Arte y Curiosidades' } },   // 112 m, el que queda lo tiene como parte
+    { queda: 'Q814224', nombre: 'Befreiungsdenkmal', adentro: { Q35772372: 'Pogromdenkmal' } },   // 23 m
   ],
   // Marsella
   marsella: [
     { queda: 'Q251672', nombre: 'Castillo Borély', adentro: { Q16928705: 'Musée des Arts décoratifs, de la Faïence et de la Mode' } },   // 2 m, está en el que queda y ocupa el que queda
+    { queda: 'Q3329666', nombre: 'Musée d\'Histoire de Marseille', adentro: { Q2172329: 'Jardin des Vestiges' } },   // 62 m, es parte del museo (Wikipedia)
   ],
   // Vilna
   vilna: [
     { queda: 'Q1790447', nombre: 'Museo Nacional de Lituania', adentro: { Q11793806: 'Naujasis arsenalas' } },   // 19 m, es parte del que queda y el que queda lo tiene como parte
-    { queda: 'Q15408474', nombre: 'Vilniaus paveikslų galerija', adentro: { Q12651955: 'Chodkevičių rūmai' } },   // 4 m, el que queda es parte de él
+    { queda: 'Q15408474', nombre: 'Vilniaus paveikslų galerija', adentro: { Q12651955: 'Chodkevičių rūmai' }, noEs: { Q1865041: 'Lietuvos nacionalinis dailės muziejus' } },   // Q12651955: 4 m, el que queda es parte de él; Q1865041: 77 m, la institución, que tiene nueve museos (Wikipedia)
     { queda: 'Q15504073', nombre: 'Lietuvos teatro, muzikos ir kino muziejus', adentro: { Q16673918: 'Mažieji Radvilų rūmai' } },   // 7 m
     { queda: 'Q1988837', nombre: 'Plaza de la Catedral', adentro: { Q18838264: 'Gediminas Monument in Vilnius' } },   // 68 m
     { queda: 'Q1497616', nombre: 'Torre de Gediminas', adentro: { Q6598101: 'Complejo de castillos de Vilna', Q9283406: 'Gedimino kalnas' } },   // Q6598101: 14 m; Q9283406: 47 m
@@ -432,6 +462,8 @@ export const REPETIDOS = {
   colonia: [
     { queda: 'Q560033', nombre: 'El Centro de Documentación sobre el Nacionalsocialismo de la ciudad de Colonia', igual: { Q615547: 'EL-DE-Haus' } },   // 6 m, el que queda está ahí
     { queda: 'Q950', nombre: 'Museo Schnütgen', adentro: { Q1389: 'Iglesia de Santa Cecilia' } },   // 22 m, lo ocupa el que queda y el que queda está ahí
+    { queda: 'Q4176', nombre: 'Catedral de Colonia', noEs: { Q80786: 'St. Maria ad Gradus' } },   // 118 m, demolida en 1817 (Wikipedia)
+    { queda: 'Q696762', nombre: 'Puente Hohenzollern', noEs: { Q1236965: 'Dombrücke' } },   // 39 m, reemplazado por este en 1911 (Wikipedia)
   ],
   // Pisa
   pisa: [
@@ -473,6 +505,7 @@ export const REPETIDOS = {
     { queda: 'Q458915', nombre: 'Verkehrsmuseum Nürnberg', adentro: { Q1954644: 'Museum für Kommunikation Nürnberg' } },   // 0 m, el que queda lo tiene como parte
     { queda: 'Q1605293', nombre: 'Henkersteg', adentro: { Q1605295: 'Henkerturm' }, min: 20 },   // 30 m, tiene como parte al que queda y el que queda es parte de él
     { queda: 'Q1589543', nombre: 'Hauptmarkt', adentro: { Q832700: 'Nürnberger Christkindlesmarkt' }, min: 20 },   // 27 m, está en el que queda
+    { queda: 'Q478695', nombre: 'Museo Nacional Germano', adentro: { Q549878: 'Cartuja de Nuremberg' } },   // 66 m, es parte del museo (Wikipedia)
   ],
   // Turín
   turin: [
@@ -493,6 +526,7 @@ export const REPETIDOS = {
     { queda: 'Q1639599', nombre: 'Plaza Hviezdoslav', adentro: { Q12165965: 'Ganymedova fontána' } },   // 119 m, está en el que queda
     { queda: 'Q949192', nombre: 'Hlavné námestie', adentro: { Q4178866: 'Fuente Maximiliano' } },   // 13 m
     { queda: 'Q1744024', nombre: 'Slovenská národná galéria', adentro: { Q991467: 'Palacio de Esterházy' } },   // 33 m
+    { queda: 'Q12766073', nombre: 'Františkánske námestie', adentro: { Q12771076: 'Mariánsky stĺp na Františkánskom námestí' }, min: 20 },   // 40 m
   ],
   // Cannes
   cannes: [
@@ -502,6 +536,7 @@ export const REPETIDOS = {
   // Mánchester
   manchester: [
     { queda: 'Q2265733', nombre: 'National Football Museum', adentro: { Q1323117: 'Salón de la Fama del fútbol inglés' } },   // 63 m, es parte del que queda y el que queda lo tiene como parte
+    { queda: 'Q2901355', nombre: 'Biblioteca de Chetham', noEs: { Q4280811: 'Manchester Castle' } },   // 128 m, ya no existe: ahí está la escuela de Chetham (Wikipedia)
   ],
   // Hallstatt
   hallstatt: [
@@ -511,6 +546,7 @@ export const REPETIDOS = {
   annecy: [
     { queda: 'Q2259452', nombre: 'Castillo de Annecy', adentro: { osmn3640440188: 'Musée d\'art contemporain et d\'art régional', osmn4891589832: 'Observatoire régional des lacs alpins' }, datosDe: 'osmn3640440188' },   // osmn3640440188: 18 m, está en el que queda y ocupa el que queda; osmn4891589832: 58 m
     { queda: 'Q1406850', nombre: 'Palais de l\'Isle', adentro: { osmn12157595234: 'Centre d’Interprétation de l’Architecture et du Patrimoine' }, min: 45 },   // 12 m, está en el que queda y ocupa el que queda
+    { queda: 'Q3162667', nombre: 'Jardins de l\'Europe d\'Annecy', adentro: { osmn3822475193: 'Claude Louis Berthollet' } },   // 132 m, está en el que queda
   ],
   // Dresde
   dresde: [
@@ -534,15 +570,17 @@ export const REPETIDOS = {
   // Belgrado
   belgrado: [
     { queda: 'Q2338290', nombre: 'Museum of Yugoslav History', adentro: { Q734539: 'Casa de las Flores' } },   // 0 m, el que queda lo tiene como parte
-    { queda: 'Q2633804', nombre: 'Plaza de la República', adentro: { Q3323369: 'Monumento al Príncipe Miguel' } },   // 3 m, está en el que queda
+    { queda: 'Q2633804', nombre: 'Plaza de la República', adentro: { Q3323369: 'Monumento al Príncipe Miguel' }, noEs: { Q1274777: 'Stambol kapija' } },   // Q3323369: 3 m, está en el que queda; Q1274777: 24 m, está en el que queda y demolida en 1866 (Wikipedia)
     { queda: 'Q5522644', nombre: 'Torre Gardoš', adentro: { Q3078449: 'Fortaleza de Zemun' }, min: 45 },   // 5 m
     { queda: 'Q894648', nombre: 'Jevremovac', adentro: { Q139579360: 'Japanese Garden in the Jevremovac Botanical Garden' } },   // 67 m, es parte del que queda y el que queda lo tiene como parte
-    { queda: 'Q1409017', nombre: 'Belgrade Fortress', adentro: { Q204309: 'Zindan Gate' } },   // 193 m
+    { queda: 'Q1409017', nombre: 'Belgrade Fortress', adentro: { Q204309: 'Zindan Gate', Q25464598: 'Mehmed Paša Sokolović\'s Fountain', Q25464753: 'Damat Ali-Paša\'s Turbeh' } },   // Q204309: 193 m; Q25464598: 101 m; Q25464753: 55 m
+    { queda: 'Q12757290', nombre: 'Pioneers Park, Belgrade', adentro: { Q16083008: 'Sitio arqueológico del Parque Pionirski' } },   // 106 m
   ],
   // Rodas
   rodas: [
     { queda: 'Q1418317', nombre: 'Museo Judío de Rodas', adentro: { Q2920386: 'Kahal Shalom Synagogue' } },   // 6 m
     { queda: 'Q3557443', nombre: 'Acrópolis de Rodas', adentro: { Q30503687: 'Templo de Apolo', Q30503698: 'Odeón de Rodas' }, min: 60 },   // Q30503687: 38 m; Q30503698: 93 m
+    { queda: 'Q12885884', nombre: 'Fort of Saint Nicholas', noEs: { Q41553: 'Coloso de Rodas' } },   // 11 m, no queda nada; el fuerte es uno de los lugares donde se cree que estuvo (Wikipedia)
   ],
   // La Canea
   lacanea: [
@@ -556,6 +594,7 @@ export const REPETIDOS = {
   segovia: [
     { queda: 'Q557337', nombre: 'Real Alcázar de Segovia', adentro: { Q97961678: 'Daoíz y Velarde' } },   // 8 m, es parte del que queda y el que queda lo tiene como parte
     { queda: 'Q28664145', nombre: 'Museo Zuloaga', adentro: { Q30001710: 'Iglesia de San Juan de los Caballeros' } },   // 20 m, lo ocupa el que queda
+    { queda: 'Q244947', nombre: 'Acueducto de Segovia', adentro: { Q16620289: 'Plaza del Azoguejo' } },   // 27 m
   ],
   // Girona
   girona: [
@@ -570,6 +609,7 @@ export const REPETIDOS = {
     { queda: 'Q641244', nombre: 'Villa Rufolo', adentro: { osmr18776399: 'Sala dei Cavalieri' } },   // 30 m, está en el que queda y es parte del que queda
     { queda: 'osmn9917029879', nombre: 'Museo della Bussola e del Ducato Marinaro', adentro: { Q56258162: 'Arsenale della Repubblica' } },   // 6 m
     { queda: 'Q7930480', nombre: 'Villa romana di Minori', igual: { osmn3605960577: 'Villa Marittima Archeologica Romana' }, min: 60, datosDe: 'osmn3605960577' },   // 72 m
+    { queda: 'Q686306', nombre: 'Catedral de San Andrés Apóstol', adentro: { Q18844157: 'Museo Diocesano de Amalfi' }, min: 60 },   // 23 m, está en la basílica del Crucifijo, que es parte de la catedral (Wikipedia)
   ],
   // Taormina
   taormina: [
@@ -599,6 +639,7 @@ export const REPETIDOS = {
   // Utrecht
   utrecht: [
     { queda: 'Q1624224', nombre: 'Museum Speelklok', adentro: { Q2150534: 'Buurkerk' } },   // 35 m, lo ocupa el que queda y el que queda está ahí
+    { queda: 'Q2724638', nombre: 'Domplein', noEs: { Q2199749: 'Traiectum ad Rhenum' } },   // 46 m, está enterrado debajo de la plaza (Wikipedia)
   ],
   // Tirana
   tirana: [
@@ -616,7 +657,7 @@ export const REPETIDOS = {
   // Heraclión
   heraclion: [
     { queda: 'osmw305679023', nombre: 'Venetian Arsenals', igual: { osmw541862122: 'Venetian Shipyards' } },   // 160 m
-    { queda: 'Q9054457', nombre: 'Palacio de Cnosos', igual: { osmw24258942: 'Knossos Palace' }, adentro: { Q7798352: 'Salón del trono de Cnosos' }, datosDe: 'osmw24258942' },   // osmw24258942: 29 m, tiene como parte al que queda y el que queda es parte de él; Q7798352: 13 m
+    { queda: 'Q9054457', nombre: 'Palacio de Cnosos', igual: { osmw24258942: 'Knossos Palace' }, adentro: { Q7798352: 'Salón del trono de Cnosos' }, min: 90, datosDe: 'osmw24258942' },   // osmw24258942: 29 m, tiene como parte al que queda y el que queda es parte de él; Q7798352: 13 m
     { queda: 'Q4505145', nombre: 'Iglesia de Santa Catalina de los Sinaítas', adentro: { Q4306498: 'Collection of Agia Aikaterini of Sinai' }, min: 45 },   // 6 m
   ],
   // Aviñón
@@ -629,7 +670,7 @@ export const REPETIDOS = {
   ],
   // Carcasona
   carcasona: [
-    { queda: 'osmw441955480', nombre: 'Cité de Carcassonne', igual: { osmw962330972: 'Ciudadela de Carcasona' } },   // 5 m
+    { queda: 'osmw441955480', nombre: 'Cité de Carcassonne', igual: { osmw962330972: 'Ciudadela de Carcasona' }, min: 60 },   // 5 m
     { queda: 'osmw1416120409', nombre: 'Château Comtal', adentro: { osmw166444538: 'Musée du Château' } },   // 19 m
   ],
   // Aix-en-Provence
@@ -656,6 +697,8 @@ export const REPETIDOS = {
   // Nantes
   nantes: [
     { queda: 'Q1423005', nombre: 'Catedral de Nantes', adentro: { Q1026644: 'Tumba de Francisco II de Bretaña' } },   // 24 m, está en el que queda
+    { queda: 'Q1289258', nombre: 'Castillo de los duques de Bretaña', adentro: { osmn2069132743: 'Musée d\'histoire de Nantes' }, datosDe: 'osmn2069132743' },   // 58 m, está en el que queda y ocupa el que queda y ocupa el castillo (Wikipedia)
+    { queda: 'osmw454524397', nombre: 'Le Chronographe', adentro: { osmn1571542382: 'Site Gallo Romain Saint-Lupien' } },   // 31 m
   ],
   // Lille
   lille: [
@@ -668,6 +711,7 @@ export const REPETIDOS = {
   // Lucca
   lucca: [
     { queda: 'Q1282278', nombre: 'Catedral de San Martín', adentro: { Q3862681: 'Monumento funebre a Ilaria del Carretto' } },   // 43 m, está en el que queda
+    { queda: 'Q3902314', nombre: 'Plaza de San Miguel', noEs: { Q3556485: 'Via Clodia Nova' } },   // 27 m, es una calzada entre ciudades, no un lugar
   ],
   // Padua
   padua: [
@@ -685,10 +729,11 @@ export const REPETIDOS = {
   sangimignano: [
     { queda: 'Q1097330', nombre: 'Basilica di Santa Maria Assunta', adentro: { Q3657674: 'Capilla de Santa Fina' } },   // 18 m, es parte del que queda y el que queda lo tiene como parte
     { queda: 'Q3889916', nombre: 'Palazzo Comunale', adentro: { Q3995190: 'Torre Grossa' }, min: 90 },   // 15 m
+    { queda: 'Q737663', nombre: 'Piazza del Duomo', adentro: { Q3995257: 'Torre Roñosa', Q1117786: 'Torri dei Salvucci' }, min: 30 },   // Q3995257: 34 m, da a esa plaza (Wikipedia); Q1117786: 44 m
   ],
   // Lecce
   lecce: [
-    { queda: 'Q51879706', nombre: 'Piazza Sant\'Oronzo', adentro: { Q1296666: 'Colonna di Sant\'Oronzo' } },   // 1 m
+    { queda: 'Q51879706', nombre: 'Piazza Sant\'Oronzo', adentro: { Q1296666: 'Colonna di Sant\'Oronzo', Q638743: 'Sedile' }, min: 30 },   // Q1296666: 1 m; Q638743: 41 m
   ],
   // Siracusa
   siracusa: [
@@ -704,10 +749,12 @@ export const REPETIDOS = {
     { queda: 'Q66942136', nombre: 'Iglesia de Gracia', igual: { osmr3426586: 'Colégio e Igreja da Graça' } },   // 45 m
     { queda: 'Q66942037', nombre: 'Monasterio de Santa Clara-a-Velha', adentro: { osmw60809395: 'Centro Interpretativo do Mosteiro de Santa Clara-a-Velha' }, min: 75 },   // 195 m
     { queda: 'osmw246397825', nombre: 'Arco Pequeno de Almedina', adentro: { osmw1165517467: 'Porta da Barbacã' } },   // 14 m
+    { queda: 'osmw51293313', nombre: 'Biblioteca Joanina', adentro: { Q2914061: 'Capilla de San Miguel' }, min: 60 },   // 32 m, las dos están en la universidad
   ],
   // Lagos
   lagos: [
     { queda: 'osmw432987903', nombre: 'Meia Praia', igual: { osmw1245391449: 'Meia Praia' } },   // 1904 m
+    { queda: 'osmn4230513320', nombre: 'Museu de Lagos Doutor José Formosinho', adentro: { Q5994200: 'Igreja de Santo António' } },   // 15 m, el museo está unido a la iglesia (Wikipedia)
   ],
   // Faro
   faro: [
@@ -741,6 +788,8 @@ export const REPETIDOS = {
   zaragoza: [
     { queda: 'Q583459', nombre: 'Teatro romano de Zaragoza', adentro: { osmn1089829041: 'Museo del Teatro de Caesaraugusta' }, min: 75 },   // 47 m, tiene como parte al que queda y el que queda es parte de él
     { queda: 'osmn10680625358', nombre: 'Mobility City', adentro: { Q2367010: 'Pabellón Puente' } },   // 63 m, el que queda está ahí
+    { queda: 'Q9061008', nombre: 'Plaza de Nuestra Señora del Pilar', adentro: { Q550600: 'Fuente de la Hispanidad' } },   // 183 m, está en el que queda
+    { queda: 'Q2196869', nombre: 'Catedral del Salvador en su Epifanía de Zaragoza', adentro: { osmn1334337704: 'Museo de Tapices de La Seo' }, min: 60 },   // 53 m, mismo horario
   ],
   // Düsseldorf
   dusseldorf: [
@@ -761,6 +810,8 @@ export const REPETIDOS = {
   leipzig: [
     { queda: 'Q1965588', nombre: 'Naschmarkt', adentro: { Q20899767: 'Goethedenkmal' } },   // 2 m
     { queda: 'Q531625', nombre: 'Markt', adentro: { Q1524612: 'Leipziger Weihnachtsmarkt' }, min: 20 },   // 3 m, está en el que queda
+    { queda: 'Q1543522', nombre: 'Museo Grassi', adentro: { Q1543524: 'Museo de Artes Aplicadas de Leipzig' } },   // 57 m, es parte del que queda y el que queda lo tiene como parte
+    { queda: 'Q170402', nombre: 'Iglesia de Santo Tomás', adentro: { Q1980313: 'Neues Bach-Denkmal' } },   // 20 m
   ],
   // Rothenburg ob der Tauber
   rothenburg: [
@@ -806,8 +857,8 @@ export const REPETIDOS = {
   ],
   // York
   york: [
-    { queda: 'Q80637', nombre: 'Castillo de York', igual: { osmr2755833: 'Clifford\'s Tower' } },   // 1 m
     { queda: 'Q1426965', nombre: 'Abadía de Santa María', adentro: { Q2883914: 'Jardines del Museo de York' }, min: 45 },   // 89 m
+    { queda: 'osmr2755833', nombre: 'Clifford\'s Tower', igual: { Q80637: 'Castillo de York' } },   // 1 m
   ],
   // Windsor
   windsor: [
@@ -838,6 +889,7 @@ export const REPETIDOS = {
   // Tartu
   tartu: [
     { queda: 'Q12365937', nombre: 'Kaarsild', noEs: { Q12367079: 'Puente de Piedra' } },   // 8 m
+    { queda: 'Q166667', nombre: 'Catedral de Tartu', adentro: { Q12376504: 'Museo de la Universidad de Tartu' } },   // 26 m, ocupa la parte restaurada (Wikipedia); las ruinas se ven igual cuando el museo cierra
   ],
   // Lausana
   lausana: [
@@ -863,6 +915,7 @@ export const REPETIDOS = {
   // Maribor
   maribor: [
     { queda: 'Q9386678', nombre: 'Mariborski grad', adentro: { Q12799079: 'Pokrajinski muzej Maribor' } },   // 29 m
+    { queda: 'Q12789938', nombre: 'Glavni trg, Maribor', adentro: { Q7200561: 'Kužno znamenje, Maribor' } },   // 13 m
   ],
   // Zagreb
   zagreb: [
@@ -883,6 +936,7 @@ export const REPETIDOS = {
   // Sibiu
   sibiu: [
     { queda: 'Q850207', nombre: 'Muzeul Brukenthal', adentro: { Q18545112: 'Palatul Brukenthal' } },   // 7 m
+    { queda: 'Q1760429', nombre: 'Catedral Luterana de Sibiu', adentro: { Q18544222: 'Monumentul lui Georg Daniel Teutsch din Sibiu' } },   // 6 m
   ],
   // Cluj-Napoca
   clujnapoca: [
@@ -894,17 +948,21 @@ export const REPETIDOS = {
     { queda: 'Q422722', nombre: 'Plaza de la Unión', adentro: { Q2073128: 'Columna de la Peste' } },   // 0 m
     { queda: 'Q175320', nombre: 'Plaza de la Libertad', adentro: { Q2334105: 'Monumento a Santa María y San Juan Nepomuceno' } },   // 21 m
     { queda: 'Q2067482', nombre: 'Castillo de Hunyadi', adentro: { Q806121: 'Muzeul Banatului' }, datosDe: 'Q806121' },   // 17 m
+    { queda: 'Q1402782', nombre: 'Piața Victoriei', adentro: { osmw194447780: 'Fântâna cu pești' } },   // 53 m
   ],
   // Breslavia
   breslavia: [
-    { queda: 'Q1548947', nombre: 'Mercado de Wrocław', adentro: { Q106096055: 'Fuente del Osezno' } },   // 36 m, está en el que queda y es parte del que queda
+    { queda: 'Q1548947', nombre: 'Mercado de Wrocław', adentro: { Q106096055: 'Fuente del Osezno', Q11823220: 'Pomnik Hrabiego Aleksandra Fredry' } },   // Q106096055: 36 m, está en el que queda y es parte del que queda; Q11823220: 51 m
     { queda: 'Q220237', nombre: 'Ogród Zoologiczny we Wrocławiu', adentro: { Q18420920: 'Afrykarium' } },   // 254 m, está en el que queda
+    { queda: 'Q11741013', nombre: 'Kolegiata Świętego Krzyża i św. Bartłomieja we Wrocławiu', adentro: { Q30076871: 'Figura św. Jana Nepomucena we Wrocławiu' } },   // 28 m
   ],
   // Poznań
   poznan: [
     { queda: 'Q4345278', nombre: 'Park Fryderyka Chopina w Poznaniu', adentro: { Q4343413: 'Pomnik Fryderyka Chopina w Poznaniu' } },   // 24 m
     { queda: 'osmw262848267', nombre: 'Odwach/ Muzeum Powstania Wielkopolskiego 1918-1919', noEs: { Q56328222: 'Wielkopolskie Muzeum Niepodległości' } },   // 308 m
     { queda: 'Q52961', nombre: 'Castillo Real', adentro: { Q11787219: 'Muzeum Sztuk Użytkowych' } },   // 41 m
+    { queda: 'Q179523', nombre: 'Plaza Mayor de Poznań', adentro: { Q18434954: 'Studzienka Bamberki w Poznaniu' } },   // 29 m
+    { queda: 'Q11823368', nombre: 'Pomnik Ofiar Czerwca 1956', adentro: { Q11823093: 'Pomnik Adama Mickiewicza w Poznaniu' } },   // 41 m, están en la misma plaza
   ],
   // Český Krumlov
   ceskykrumlov: [
@@ -917,6 +975,78 @@ export const REPETIDOS = {
   // Eger
   eger: [
     { queda: 'Q721728', nombre: 'Castillo de Eger', adentro: { osmw211460685: 'Várszékesegyház - Romkert' } },   // 71 m, es parte del que queda
+  ],
+  // Skopie
+  skopie: [
+    { queda: 'Q3070972', nombre: 'Plaza Macedonia', adentro: { Q3497603: 'Warrior on Horseback' } },   // 41 m
+  ],
+  // Plovdiv
+  plovdiv: [
+    { queda: 'Q26898191', nombre: 'Domus Eirene', igual: { osmn9036247844: 'Late Antiquity Building Irene' }, min: 45 },   // 26 m
+    { queda: 'Q26046109', nombre: 'Odeón romano de Filipópolis', adentro: { Q26260744: 'Library of Philippopolis', Q26180562: 'Foro romano de Filipópolis' }, min: 45 },   // Q26260744: 25 m; Q26180562: 173 m, el odeón y la biblioteca son parte del foro (Wikipedia)
+  ],
+  // Perugia
+  perugia: [
+    { queda: 'Q3437424', nombre: 'Rocca Paolina', adentro: { Q3398702: 'Porta Marzia' } },   // 63 m
+    { queda: 'Q2004573', nombre: 'Palazzo dei Priori', adentro: { Q2739127: 'Galería Nacional de Umbría' }, datosDe: 'Q2739127' },   // 29 m, ocupa el tercer piso (Wikipedia)
+    { queda: 'Q16591840', nombre: 'Pozzo etrusco', noEs: { Q1130478: 'Perusia' } },   // 115 m, es el nombre antiguo de la ciudad
+  ],
+  // Aquisgrán
+  aquisgran: [
+    { queda: 'Q5908', nombre: 'Catedral de Aquisgrán', noEs: { Q300739: 'Palacio de Aquisgrán' } },   // 90 m, lo que queda es la capilla, hoy parte de la catedral (Wikipedia)
+  ],
+  // Brașov
+  brasov: [
+    { queda: 'Q910124', nombre: 'Iglesia Negra', adentro: { Q12741353: 'Statuia lui Johannes Honterus' } },   // 33 m
+  ],
+  // Inverness
+  inverness: [
+    { queda: 'Q6060213', nombre: 'Inverness Castle', adentro: { osmn423295491: 'Flora Macdonald statue' } },   // 48 m
+  ],
+  // Stirling
+  stirling: [
+    { queda: 'Q756268', nombre: 'Castillo de Stirling', adentro: { osmn1776333200: 'Robert the Bruce Monument' } },   // 133 m
+  ],
+  // Oxford
+  oxford: [
+    { queda: 'Q1736208', nombre: 'Catedral de Oxford', adentro: { Q7817860: 'Tom Tower' } },   // 134 m, es la entrada de Christ Church, y la catedral está adentro (Wikipedia)
+  ],
+  // Canterbury
+  canterbury: [
+    { queda: 'Q29265', nombre: 'Catedral de Canterbury', adentro: { osmw151291016: 'Christchurch Gate' } },   // 141 m, es la entrada al recinto (Wikipedia)
+  ],
+  // Montreux
+  montreux: [
+    { queda: 'Q28927290', nombre: 'Queen: The Studio Experience', adentro: { Q6906416: 'Casino de Montreux' } },   // 25 m, la muestra está en el casino (Wikipedia)
+  ],
+  // Kaunas
+  kaunas: [
+    { queda: 'Q3267398', nombre: 'Vytauto Didžiojo karo muziejus', adentro: { Q20744042: 'Laisvės paminklas', osmn2763540400: 'Knygnešių sienelė' } },   // Q20744042: 56 m, está en la plaza del museo (Wikipedia); osmn2763540400: 63 m, ídem
+  ],
+  // Zadar
+  zadar: [
+    { queda: 'osmn3839987919', nombre: 'Zlato i srebro Zadra', adentro: { Q12627806: 'Benediktinski samostan sv. Marije u Zadru' } },   // 21 m, la muestra está en el monasterio. Queda el museo para no sacar al Órgano de mar de los 3 primeros monumentos
+  ],
+  // Gjirokastër
+  gjirokaster: [
+    { queda: 'Q636638', nombre: 'Castillo de Gjirokastra', adentro: { osmw227703638: 'Lockheed T-33 Shooting Star' } },   // 83 m, el avión está en el castillo (Wikipedia)
+  ],
+  // Tarragona
+  tarragona: [
+    { queda: 'osmn1512085710', nombre: 'Balcó del Mediterrani', adentro: { osmw85488041: 'Monument a Roger de Llúria' } },   // 18 m
+    { queda: 'Q974716', nombre: 'Catedral Basílica Metropolitana y Primada de Santa Tecla', adentro: { osmw87046515: 'Museu Diocesà de Tarragona' }, min: 60 },   // 54 m
+  ],
+  // Liverpool
+  liverpool: [
+    { queda: 'Q1720584', nombre: 'Wellington\'s Column', adentro: { Q7605557: 'Steble Fountain' } },   // 25 m
+  ],
+  // Ibiza (ciudad)
+  ibiza: [
+    { queda: 'osmw322722725', nombre: 'Molí d\'en Toni Joan', adentro: { osmw322721851: 'Molí d\'en Fèlix', osmw322722769: 'Molí d\'en Pep Joan' } },   // osmw322721851: 37 m; osmw322722769: 52 m
+  ],
+  // Mont Saint-Michel
+  montsaintmichel: [
+    { queda: 'osmn6553664942', nombre: 'Musée historique', adentro: { osmw41675490: 'Jardins du Musée Saint-Michel' } },   // 30 m
   ],
 };
 

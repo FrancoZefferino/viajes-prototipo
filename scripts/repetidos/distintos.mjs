@@ -33,7 +33,6 @@ export const DISTINTOS = {
     ['m-prado', 'Q2079615'],   // Museo del Prado · Paseo del Prado (134 m)
     ['m-preciados', 'Q2099125'],   // Calle Preciados y Callao · Plaza del Callao (39 m)
     ['m-sanmiguel', 'Q4407295'],   // Mercado de San Miguel · Basílica pontificia de San Miguel (125 m)
-    ['Q970525', 'Q2882441'],   // Plaza de Colón · Cristóbal Colón (91 m)
   ],
   barcelona: [   // Barcelona
     ['b-guell', 'Q1968399'],   // Park Güell · Casa-Museo Gaudí (73 m)
@@ -47,6 +46,7 @@ export const DISTINTOS = {
     ['mu-peter', 'Q445524'],   // Torre de San Pedro (Alter Peter) · Casco Antiguo de Münich (90 m)
     ['mu-bayerisches', 'Q636743'],   // Museo Nacional Bávaro · Museo Arqueológico Bávaro (94 m)
     ['Q161751', 'Q320903'],   // Sinagoga Ohel Jakob · Museo Judío de Múnich (35 m)
+    ['mu-chinesischer', 'Q3995164'],   // Biergarten de la Torre China · Chinesischer Turm (31 m)
   ],
   berlin: [   // Berlín
     ['be-tiergarten', 'Q154987'],   // Tiergarten · Columna de la victoria (1 m)
@@ -89,6 +89,7 @@ export const DISTINTOS = {
     ['li-estrela', 'Q2657972'],   // Jardín de la Estrela · Basílica da Estrela (71 m)
     ['li-fado', 'Q1954395'],   // Cena con fado en la Alfama · Museo del Fado (120 m)
     ['Q1054339', 'Q10306238'],   // Centro de Arte Moderna Gulbenkian · Parque Gulbenkian (150 m)
+    ['Q1776168', 'Q1638625'],   // Iglesia de San Vicente de Fora · Panteón de los Braganza (73 m)
   ],
   praga: [   // Praga
     ['p-castillo', 'p-vito'],   // Castillo de Praga · Catedral de San Vito (18 m)
@@ -106,6 +107,7 @@ export const DISTINTOS = {
     ['vi-eistraum', 'Q2132674'],   // Wiener Eistraum (pista de patinaje del Ayuntamiento) · Rathausplatz (0 m)
     ['Q699943', 'Q689951'],   // Museumsquartier · Mumok (116 m)
     ['Q686443', 'Q666713'],   // Museo del Esperanto de la Biblioteca Nacional de Austria · Globenmuseum (0 m)
+    ['vi-karntner', 'Q699937'],   // Kärntner Straße y Graben · Graben (274 m)
   ],
   florencia: [   // Florencia
     ['Q191739', 'Q2707802'],   // Santa María del Fiore · Centro histórico de Florencia (67 m)
@@ -132,7 +134,6 @@ export const DISTINTOS = {
   ],
   budapest: [   // Budapest
     ['Q299973', 'Q840886'],   // Plaza de los Héroes · Museo de Bellas Artes de Budapest (116 m)
-    ['Q920826', 'Q6433434'],   // Plaza Kossuth · Monumento a Kossuth (135 m)
     ['Q897556', 'Q958750'],   // Müpa · Ludwig Múzeum – Kortárs Művészeti Múzeum (43 m)
   ],
   estambul: [   // Estambul
@@ -300,7 +301,6 @@ export const DISTINTOS = {
   ],
   riga: [   // Riga
     ['Q1026415', 'Q17318484'],   // Vecpilsēta · Līvu laukums (131 m)
-    ['Q2577054', 'Q4345252'],   // Monumento a la Victoria · Parque de la Victoria (295 m)
     ['Q3409339', 'Q7587443'],   // Iglesia de San Francisco · Iglesia de Santa Catalina, Riga (1859 m)
     ['Q1368285', 'Q4343329'],   // Esplanāde · Raiņa piemineklis (59 m)
   ],
@@ -393,9 +393,6 @@ export const DISTINTOS = {
   ],
   luxemburgo: [   // Luxemburgo
     ['Q1966656', 'Q1414793'],   // Ville-Haute · Plaza de Armas (70 m)
-  ],
-  belgrado: [   // Belgrado
-    ['Q2633804', 'Q1274777'],   // Plaza de la República · Stambol kapija (24 m)
   ],
   lacanea: [   // La Canea
     ['Q6505833', 'Q2826858'],   // Lazaretta · Agioi Apostoloi (0 m)
@@ -526,7 +523,6 @@ export const DISTINTOS = {
   leipzig: [   // Leipzig
     ['Q1543522', 'Q876610'],   // Museo Grassi · Museo de Etnografía de Leipzig (59 m)
     ['Q1543522', 'Q1954665'],   // Museo Grassi · Museum für Musikinstrumente der Universität Leipzig (36 m)
-    ['Q1543522', 'Q1543524'],   // Museo Grassi · Museo de Artes Aplicadas de Leipzig (57 m)
     ['Q876610', 'Q1543524'],   // Museo de Etnografía de Leipzig · Museo de Artes Aplicadas de Leipzig (7 m)
     ['Q1980313', 'Q18748122'],   // Neues Bach-Denkmal · Bach-Museum Leipzig (58 m)
     ['Q439130', 'Q18748122'],   // Altes Bach-Denkmal · Bach-Museum Leipzig (59 m)
@@ -578,7 +574,6 @@ export const DISTINTOS = {
     ['Q439345', 'Q4684917'],   // Casa Sfatului din Brașov · Piața Sfatului din Brașov (45 m)
   ],
   sibiu: [   // Sibiu
-    ['Q1760429', 'Q18544222'],   // Catedral Luterana de Sibiu · Monumentul lui Georg Daniel Teutsch din Sibiu (6 m)
     ['Q12742702', 'Q12723089'],   // Turnul Gros din Sibiu · Bustul împăratului Francisc I din Sibiu (0 m)
   ],
   breslavia: [   // Breslavia

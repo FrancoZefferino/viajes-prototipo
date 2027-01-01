@@ -8,7 +8,7 @@
 // comprueba en repetidos-datos.test.mjs; la pantalla, en tests/browser/t87.py.
 import { t, done } from './fakeenv.mjs';
 const R = await import('../../src/lib/repetidos.js');
-const { leerRepetidos, ordenBase, listaVisible, usadosDe, enDiasDe, loQueSeVisita, porOtroNombre, textoIncluye, textoIncluidoEn, mismaVisita } = R;
+const { leerRepetidos, ordenBase, listaVisible, usadosDe, enDiasDe, loQueSeVisita, conSusNombres, entraSolo, porOtroNombre, textoIncluye, textoIncluidoEn, mismaVisita } = R;
 const D = await import('../../src/data/index.js');
 const { coincide } = await import('../../src/lib/utils.js');
 
@@ -51,6 +51,10 @@ t(lee([['A', { '*': ['A1'] }]]).length === 0 && lee([['A', null], null, 7, ['A']
   t(orden(ronda, [['m3', 'u2'], ['m6', 'u1']]) === 'm1 m3 m6 m2 p1 m4 m5 u3 u4', 'el que sube no le saca el puesto a otro que también lo tiene que tener: lo deja el que no', orden(ronda, [['m3', 'u2'], ['m6', 'u1']]));
   t(orden('u1 u2 u3 u4 m1 m2 m3 m4', [['u4', 'm1']]) === 'u1 u2 u4 u3 m2 m3 m4', 'vale igual para un museo que tiene adentro un monumento importante', orden('u1 u2 u3 u4 m1 m2 m3 m4', [['u4', 'm1']]));
   t(orden('m1 m2 u1', [['m2', 'u1']]) === 'm1 m2', 'en una ciudad con pocos lugares no hace falta mover nada', orden('m1 m2 u1', [['m2', 'u1']]));
+  // Un edificio que ya no existe no le presta su puesto al que queda: el Coloso es lo más conocido de Rodas, y eso no hace del fuerte del puerto lo primero para ver
+  t(orden('m1 m2 m3 m4 p1 m5 u1', [['m5', '-m1']]) === 'm2 m3 m4 p1 m5 u1', 'el que queda en lugar de un edificio que ya no existe sigue en su puesto, y el cuarto monumento pasa a ser de los tres primeros', orden('m1 m2 m3 m4 p1 m5 u1', [['m5', '-m1']]));
+  t(orden('m1 m3 m2 m4 p1 m5 u1', [['m5', '-m1', 'm2']]) === 'm3 m5 m4 p1 u1', 'si además reemplaza a otro que sí se visita, toma el puesto de ese', orden('m1 m3 m2 m4 p1 m5 u1', [['m5', '-m1', 'm2']]));
+  t(orden('p1 m1 p2', [['p2', '-p1']]) === 'm1 p2', 'tampoco un parque que ya no está', orden('p1 m1 p2', [['p2', '-p1']]));
 }
 
 /* ---------- 3 · qué se ve, según lo que usa el viaje ---------- */
@@ -170,14 +174,62 @@ t(!mismaVisita(Q3, new Set(['wd-Q2', 'wd-Q3'])) && !mismaVisita(D.BY_ID['wd-Q2']
 
 /* ---------- 9 · al armar: lo que la persona había elegido y ahora se ve en otra visita ---------- */
 // Un imprescindible o un favorito de antes («Capilla Sixtina») pide la visita que lo contiene («Museos Vaticanos»). Si no, el armado pondría 30 minutos en la Capilla
-// Sixtina y dejaría afuera los Museos, que es por donde se entra.
-const pide = (ids, fijos = [], excluidos = []) => { const r = loQueSeVisita(ids, D.BY_ID, new Set(fijos), new Set(excluidos)); return r.ids.join() + ' | ' + r.pasaron.map(p => p.de + '>' + p.a).join(); };
-t(pide(['wd-Q4', 'wd-Q2']) === 'wd-Q3,wd-Q2 | wd-Q4>wd-Q3', 'elegir algo que está adentro es elegir la visita que lo contiene, y se sabe qué cambió para decirlo', pide(['wd-Q4', 'wd-Q2']));
-t(pide(['wd-Q4', 'wd-Q3']) === 'wd-Q3 | wd-Q4>wd-Q3', 'si había elegido los dos, es una sola visita', pide(['wd-Q4', 'wd-Q3']));
-t(pide(['wd-Q1', 'wd-Q5']) === 'wd-Q1,wd-Q5 | ', 'el mismo lugar con otro nombre, o lo que no es un lugar aparte, queda como lo eligió', pide(['wd-Q1', 'wd-Q5']));
-t(pide(['wd-Q4'], ['wd-Q4']) === 'wd-Q4 | ', 'si ya está fijo (una entrada, un día que no se rehace), no cambia', pide(['wd-Q4'], ['wd-Q4']));
-t(pide(['wd-Q4'], ['wd-Q1']) === 'wd-Q4 | ', 'tampoco si ya está fija otra parte de ese lugar: pedir el conjunto sería ir dos veces', pide(['wd-Q4'], ['wd-Q1']));
-t(pide(['wd-Q4'], ['wd-Q3']) === 'wd-Q3 | wd-Q4>wd-Q3', 'si lo fijo es el que lo contiene, ya está visto', pide(['wd-Q4'], ['wd-Q3']));
-t(pide(['wd-Q4'], [], ['wd-Q3']) === 'wd-Q4 | ', 'si la persona excluyó el que lo contiene, no se lo pone igual', pide(['wd-Q4'], [], ['wd-Q3']));
-t(pide(['no-existe']) === 'no-existe | ' && pide([]) === ' | ', 'un número desconocido pasa como está');
+// Sixtina y dejaría afuera los Museos, que es por donde se entra. Y nunca se pide dos veces el mismo lugar. (Los casos de gemelos, lo fijo, lo excluido y lo que no puede
+// entrar salen de la revisión independiente del 1/1/2027: con los dos Reina Sofía elegidos, el armado seguía poniendo los dos.)
+// Un grupo entero: K queda · E y F son el mismo lugar con otro nombre · A y B están adentro · N no es un lugar aparte · x no tiene nada que ver
+const inc = [['E', '='], ['F', '='], ['A', '+'], ['B', '+'], ['N', '-']].map(([id, tipo]) => ({ id, name: id, tipo }));
+const gr = { K: { id: 'K', name: 'K', incluye: inc }, x: { id: 'x', name: 'x' }, ...Object.fromEntries(inc.map(o => [o.id, { id: o.id, name: o.id, incluidoEn: { id: 'K', tipo: o.tipo } }])) };
+// → «imprescindibles / favoritos | lo que cambió» (A>K: se ve en la visita de K · E=K: es el mismo lugar que K)
+const pide = (must, favs = [], { fijos = [], excluidos = [], puede } = {}) => {
+  const r = loQueSeVisita({ must, favs }, gr, { fijos: new Set(fijos), excluidos: new Set(excluidos), ...(puede ? { puede } : {}) });
+  return `${r.must.join()} / ${r.favs.join()} | ${r.pasaron.map(c => c.de + (c.igual ? '=' : '>') + c.a).join()}`;
+};
+const da = (args, espera, que) => { const r = pide(...args); t(r === espera, que, r); };
+da([['A', 'x']], 'K,x /  | A>K', 'elegir algo que está adentro es elegir la visita que lo contiene, y se sabe qué cambió para decirlo');
+da([[], ['A', 'x']], ' / K,x | A>K', 'lo mismo con un favorito');
+da([['A', 'K']], 'K /  | A>K', 'si había elegido los dos, es una sola visita');
+da([['E', 'N', 'no-existe']], 'E,N,no-existe /  | ', 'el mismo lugar con otro nombre, lo que no es un lugar aparte y un número desconocido quedan como los eligió');
+da([[]], ' /  | ', 'sin nada elegido, nada');
+// los gemelos
+da([[], ['K', 'E']], ' / K | E=K', 'si eligió los dos nombres del mismo lugar, se pide uno solo: el que queda');
+da([[], ['E', 'K']], ' / K | E=K', 'en cualquier orden');
+da([['E'], ['K']], 'K / K | E=K', 'uno imprescindible y el otro favorito: un solo lugar, imprescindible');
+da([['K'], ['E']], 'K / K | E=K', 'y al revés');
+da([[], ['E', 'F']], ' / E | F=E', 'con dos gemelos y sin el que queda, el primero');
+da([[], ['E', 'A']], ' / E | A>E', 'con un gemelo elegido, lo de adentro se ve ahí: no se suma además el que queda');
+// lo que ya está fijo (una entrada, un día que no se rehace)
+da([['A'], [], { fijos: ['A'] }], 'A /  | ', 'si ya está fijo, no cambia');
+da([['A'], [], { fijos: ['B'] }], 'A /  | ', 'tampoco si ya está fija otra parte de ese lugar: pedir el conjunto sería ir dos veces');
+da([['A'], [], { fijos: ['K'] }], 'K /  | A>K', 'si lo fijo es el que lo contiene, ya está visto');
+da([['A'], ['B'], { fijos: ['E'] }], 'E / E | A>E,B>E', 'también si lo fijo es su gemelo');
+da([['K'], [], { fijos: ['E'] }], 'E /  | K=E', 'con un gemelo fijo no se pide el otro: es el mismo lugar');
+da([[], ['K'], { fijos: ['E'] }], ' / E | K=E', 'ni como favorito');
+da([[], ['K'], { fijos: ['A'] }], ' /  | ', 'con una parte ya fija, el conjunto como simple favorito no se suma: sería ir dos veces');
+da([['K'], [], { fijos: ['A'] }], 'K /  | ', 'pero un imprescindible se respeta: lo pidió expresamente');
+// lo que no va o no puede entrar
+da([['A'], ['B'], { excluidos: ['K'] }], 'A / B | ', 'si el que lo contiene está excluido o quedó fuera de las fechas, se pide lo que eligió: no se pierde');
+da([[], ['A'], { excluidos: ['A'] }], ' / A | ', 'algo excluido que además es favorito no trae al que lo contiene');
+da([['E'], ['K'], { excluidos: ['E'] }], 'E / K | ', 'y un gemelo excluido no cuenta como elegido');
+const sinK = id => id !== 'K';
+da([[], ['A'], { puede: sinK }], ' / A | ', 'un favorito no pasa al que lo contiene si el armado no lo pondría (se paga y se pidió solo lo gratuito, abre a las 15): se quedaría sin ninguno de los dos');
+da([['A'], [], { puede: sinK }], 'K /  | A>K', 'un imprescindible sí: el armado lo pone igual');
+da([['K'], ['A'], { puede: sinK }], 'K / K | A>K', 'y un favorito que se ve en un imprescindible, también');
+da([[], ['A'], { puede: id => sinK(id) && id !== 'A' }], ' / K | A>K', 'si tampoco entraba solo, da lo mismo');
+da([[], ['K', 'E'], { puede: sinK }], ' / E | K=E', 'de dos gemelos elegidos va el que puede entrar');
+// Excluir un lugar es excluirlo con todos sus nombres: si no, al sacar el «Museo Nacional Centro de Arte Reina Sofía» aparecía el «Museo Reina Sofía»
+const fuera = (ids, salvo = []) => conSusNombres(ids, gr, new Set(salvo)).sort().join();
+t(fuera(['E']) === 'E,F,K' && fuera(['K']) === 'E,F,K', 'excluir un nombre excluye el lugar, con todos sus nombres', [fuera(['E']), fuera(['K'])]);
+t(fuera(['A']) === 'A' && fuera(['N', 'x', 'no-existe']) === 'N,no-existe,x' && fuera([]) === '', 'excluir una parte no excluye el conjunto, y lo demás queda igual', [fuera(['A']), fuera(['N', 'x'])]);
+t(fuera(['E'], ['K']) === 'E,F', 'si la persona eligió el otro nombre, excluir uno es sacar el repetido: el elegido queda', fuera(['E'], ['K']));
+// ¿El armado lo pondría sin que nadie lo pida? Un favorito solo pasa al que lo contiene si la respuesta es sí (o si tampoco entraba solo)
+{
+  const lugar = (extra = {}) => ({ id: 'wd-Q9', name: 'Museo de prueba', cat: 'museo', open: '10:00', close: '18:00', price: 12, est: '', ...extra }), torre = { id: 'eiffel', name: 'Torre', cat: 'monumento', open: '09:30', close: '23:00', price: 29 };
+  const cupo = { monumento: 3, museo: 2, parque: 1, tienda: 0, paseo: 0 };
+  t(entraSolo(lugar()) && entraSolo(lugar(), { cupo, tope: 30 }) && !entraSolo(undefined), 'un lugar común entra solo; uno que no existe, no');
+  t(!entraSolo(lugar(), { gratis: true }) && !entraSolo(lugar({ price: 0, est: 'p' }), { gratis: true }) && entraSolo(lugar({ price: 0 }), { gratis: true }), 'con solo lo gratuito no entra lo que se paga ni lo que no se sabe; lo gratis confirmado, sí');
+  t(!entraSolo(torre, { gratis: true }) && entraSolo(torre, { gratis: true, exterior: true }), 'salvo que se pueda ver por fuera y la persona lo haya aceptado');
+  t(!entraSolo(lugar({ open: '15:00' })) && entraSolo(lugar({ open: '14:59' })) && entraSolo(lugar({ open: null, close: null })), 'lo que abre a las 15 o después no entra solo; sin horario, sí');
+  t(!entraSolo(lugar(), { tope: 11 }) && entraSolo(lugar(), { tope: 12 }) && entraSolo(lugar(), { tope: null }) && entraSolo(lugar(), { tope: 0 }), 'ni lo que cuesta más que el tope de gasto del día');
+  t(!entraSolo(lugar(), { cupo: { ...cupo, museo: 0 } }) && !entraSolo(torre, { gratis: true, exterior: true, cupo: { ...cupo, monumento: 0 } }) && !entraSolo(lugar({ cat: 'tienda' }), { cupo }), 'ni lo de un tipo que la persona puso en cero (o del que el armado no pone, como las tiendas), tampoco por fuera');
+}
 done();

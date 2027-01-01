@@ -41,7 +41,7 @@ def lugares(cid):   # los que se ofrecen: desde la v58.69 el globo no cuenta los
     f = glob.glob(f'/home/claude/viajes-prototipo/docs/ciudades/{cid}.*.js')[0]
     t = open(f, encoding='utf-8').read()
     j = json.loads(t[t.index(']=') + 2: t.rindex(';')])
-    return len(j['mano']) + len(j['gen']) - sum(len(ids) for _, tipos in j.get('rep', []) for ids in tipos.values())
+    return len(j['mano']) + len(j['gen']) - sum(len(ids) for g in j.get('rep', []) for ids in g[1].values())
 def alejar(pg, n):
     for _ in range(n): pg.click('.maplibregl-ctrl-zoom-out'); pg.wait_for_timeout(480)
     pg.wait_for_timeout(500)
