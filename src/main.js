@@ -2679,7 +2679,7 @@ function otroViaje() {
 // no se pierde por girar una tableta y pasar de 900 px.
 const borrador = () => (NT && NT.espera && hayBorrador(NT) ? NT : null);
 const borradorTxt = b => resumenBorrador(b, cityName);
-const preguntaDescartar = (b, title, yes, onYes) => openDialog({ icon: ic('triangle-alert', 22), title, text: `Se pierde lo que elegiste: <b>${esc(borradorTxt(b))}</b>.`, yes, no: 'Cancelar', onYes, onNo: () => {}, onDismiss: () => {} });
+const preguntaDescartar = (b, title, yes, onYes) => openDialog({ icon: ic('triangle-alert', 22), title, text: `Se pierde lo que elegiste: <b>${esc(borradorTxt(b))}</b>.`, yes, no: 'Cancelar', danger: true, onYes, onNo: () => {}, onDismiss: () => {} });
 function borradorHtml() {   // en Inicio, con otro viaje ya creado
   const b = borrador(); if (!b) return '';
   return `<section class="card borrador" id="borrador" aria-label="Viaje nuevo a medio armar"><div><b>Viaje nuevo a medio armar</b><small>${esc(borradorTxt(b))}</small></div>
@@ -2976,7 +2976,11 @@ function finishNewTrip(legs, p) {
     // un viaje más: el que estaba abierto queda guardado en «Mis viajes» y el estilo de viaje se mantiene
     const st = freshState();
     st.onboarded = true; st.prefs = clonePrefs(S.prefs); st.prefsDone = S.prefsDone; st.trip = trip; st.favs = [...S.favs]; st.notes = { ...S.notes };   // los favoritos y las notas son tuyos: pasan al viaje nuevo
-    if (!addTrip(st)) { S.customWalks.forEach(registerCustomWalk); S.myPlaces.forEach(registerMyPlace); closeModal(true); toast('No hay espacio para guardar otro viaje en este dispositivo.', 4200); return; }
+    if (!addTrip(st)) {
+      S.customWalks.forEach(registerCustomWalk); S.myPlaces.forEach(registerMyPlace);
+      if (isMobile()) ntPausar();   // v58.70: lo elegido queda a medio armar en Inicio, para seguirlo cuando haya lugar
+      closeModal(true); renderPanel(); toast('No hay espacio para guardar otro viaje en este dispositivo.', 4200); return;
+    }
   }
   syncTrip();
   applyCity(S.trip.city);
@@ -4940,7 +4944,11 @@ window.App = {
   async startTrip() {
     if (!NT || !NT.legs.length || NT.busy) return;
     const nt = NT; nt.busy = true;   // v58.8: las ciudades del viaje se bajan antes de empezarlo (y un segundo toque no lo empieza dos veces)
-    const ok = (await needCities({ trip: { legs: nt.legs } }, { retry: () => App.startTrip() })).ok;
+    const otra = () => {   // «Reintentar»: si mientras bajaban se fue a otra sección, primero se vuelve a «Revisá tu viaje»
+      if (NT === nt && nt.vista) App.planTrip();
+      if (NT === nt && !nt.vista) App.startTrip();
+    };
+    const ok = (await needCities({ trip: { legs: nt.legs } }, { retry: otra })).ok;
     nt.busy = false;
     if (!ok || NT !== nt || nt.vista) return;   // nt.vista (v58.70): mientras bajaban se fue a otra sección; al volver, «Continuar» sigue ahí
     nt.first = noTrip();   // si mientras tanto entró otro viaje, este va aparte: nunca lo pisa
@@ -4948,7 +4956,7 @@ window.App = {
     finishNewTrip(NT.legs, null);
   },
   open(id, fly) { handleItemClick(id, fly); },
-  close() { const f = recorrido(); if (f === 'new' && isMobile()) ntPausar(); closeModal(); if (!resumeWizard('ventana')) salirDeInicio(f); },   // si la ventana se había abierto desde «Planificación inteligente» (el calendario), se vuelve al mismo paso
+  close() { const f = recorrido(); if (f === 'new' && (isMobile() || NT.espera)) ntPausar(); closeModal(); if (!resumeWizard('ventana')) salirDeInicio(f); },   // si la ventana se había abierto desde «Planificación inteligente» (el calendario), se vuelve al mismo paso
   renderPop(id) { renderPopDays(id); },
   pickDay(id, d) {
     if (noTrip()) { askTrip('Elegí tus destinos y fechas para marcar este lugar en un día.'); return; }
@@ -5724,7 +5732,7 @@ initMap($('#map'), {
   onHotelMoved(p) { const l = curLeg(); l.hotel = { ...l.hotel, lat: p.lat, lng: p.lng }; save(); refresh(); okToast('Ubicación del alojamiento ajustada'); },
 });
 window.addEventListener('resize', resizeMap);
-window.matchMedia('(max-width: 900px)').addEventListener('change', fondo);
+window.addEventListener('resize', fondo);
 setCollapsed(false);
 upgradeBudget();   // gastos y entradas guardados con versiones anteriores pasan al formato nuevo (día estable, «no se sabe» ≠ gratis)
 if (fixClosed()) save();   // lo guardado antes que ahora está cerrado a esa hora/día pasa a «Solo por fuera»
