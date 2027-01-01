@@ -1,0 +1,113 @@
+# Lugares repetidos (v58.69)
+
+Qué es: un mismo lugar podía estar dos veces en el catálogo con distinto nombre («Museo Reina Sofía» y «Museo Nacional Centro de Arte Reina
+Sofía»), o tener cargado aparte algo que está adentro y se ve en la misma visita (la Capilla Sixtina y los Museos Vaticanos). El armado ponía
+los dos, a veces el mismo día y a veces en días distintos.
+
+**La regla, igual para todas las ciudades: si con visitar uno ya viste el otro, es la misma visita y se ofrece uno solo.**
+
+Auditoría de las 250 ciudades (31/12/2026 y 1/1/2027): 509 repetidos en 163 ciudades, en 419 grupos (55 son el mismo lugar con otro nombre,
+435 están adentro de otro y 19 no son un lugar para visitar aparte). Otros 351 pares se parecen, se miraron uno por uno y **no** son repetidos.
+
+**Nada se borra y nada se migra.** El repetido sigue en los datos con su número de siempre: los viajes guardados de la gente apuntan a él. Sacarlo
+de los datos, o cambiar en un viaje guardado el número viejo por el que queda, necesita el OK de Franco (regla de `.claude/rules/datos.md`).
+
+## 1. Archivos
+
+| Archivo | Qué es | ¿Se edita a mano? |
+|---|---|---|
+| `lista.mjs` | Los repetidos, ciudad por ciudad: cuál queda y qué se ve con él, con la evidencia al final de la línea | **Sí** |
+| `distintos.mjs` | Los pares que se parecen y no son repetidos (para no volver a mirarlos) | **Sí** |
+| `detector.mjs` | Encuentra los pares que alguien tiene que mirar. Es puro y sin red. No decide nada | No por ciudad |
+| `revisar.mjs` | El guion que lista los pares sin mirar | No |
+| `src/lib/repetidos.js` | Las reglas de la app: qué se ve en cada viaje, qué se pide al armar, qué dice la ficha | — |
+| `src/data/index.js` | Junta los repetidos al cargar una ciudad (`juntarRepetidos`) y cuando cambia el viaje (`verRepetidos`) | — |
+| `src/main.js` | Lo llama al cambiar de viaje y al armar; los textos de la ficha, los buscadores y el resultado del asistente | — |
+| `scripts/ciudades-build.mjs`, `ciudades-fuente.mjs` | Ponen la lista de cada ciudad en su archivo (`rep`, al armar `docs/`) | — |
+| `scripts/importador/relaciones.mjs` | Lo que dice Wikidata de cada lugar: dónde está, de qué es parte, qué museo lo ocupa, otros nombres | — |
+| `tests/unit/repetidos.test.mjs`, `repetidos-datos.test.mjs`, `tests/browser/t87.py` | Pruebas: las reglas, los datos y la pantalla | — |
+
+**El motor (`autoplan.js`, `optimizer.js`, `routing.js`) no se toca**: arma con la lista de lugares de la ciudad, y los repetidos ya no están en ella.
+
+## 2. Cómo se anota
+
+Una línea por grupo en `lista.mjs`, en su ciudad:
+
+```js
+{ queda: 'Q…', nombre: '…', igual: { Q…: '…' }, adentro: { Q…: '…' }, noEs: { Q…: '…' }, min: 120, datosDe: 'Q…' },   // la evidencia
+```
+
+- **`queda`**: el que se sigue ofreciendo. Los números son los de `src/data/gen/<ciudad>.js`; lo escrito a mano va con su id de `src/data/manuales.js`.
+  Se elige el que la gente busca y el que abarca la visita: la Acrópolis, no el Partenón. **Lo escrito a mano siempre queda: no se esconde nunca.**
+- **`igual`**: el mismo lugar con otro nombre. La ficha dice «También figura como…».
+- **`adentro`**: está adentro, o es el edificio de ese museo. La ficha dice «En la misma visita: …».
+- **`noEs`**: no es un lugar para visitar aparte: la institución que reúne museos ya cargados, un museo que cerró, un edificio que ya no existe, un
+  mercado navideño que figuraba todo el año. Se esconde y no se nombra en la ficha.
+- **`min`**: los minutos de la visita completa, estimados, cuando la parte más larga no alcanza (o se pasa). Sin `min` vale la parte más larga sin contar
+  lo de `noEs`. Nunca en un lugar escrito a mano: su tiempo no se cambia.
+- **`datosDe`**: de qué parte toma el que queda el horario y el precio, con sus marcas de estimado. Es para el palacio que figuraba gratis y a toda hora y
+  adentro tiene el museo que se paga.
+- **Sin cadenas**: el que queda en un grupo no puede estar escondido en otro, y cada repetido es de un solo grupo. La prueba lo revisa.
+- El nombre va al lado de cada número para que se pueda leer; la prueba revisa que sea el del catálogo.
+
+## 3. Qué es un repetido y qué no
+
+**Es un repetido** lo que se ve sí o sí en la visita del que queda: las salas, patios, capillas y obras de un museo o palacio; los templos y arcos de un
+sitio arqueológico con entrada única; la estatua, fuente o columna en el centro de una plaza; el museo y el edificio que ocupa.
+
+**No es un repetido** (se ofrecen los dos):
+
+- **Vecinos distintos**, aunque estén pegados: la iglesia o el palacio y la plaza, el puente o la calle que llevan su nombre.
+- **Un barrio, un casco antiguo, una isla, una colina o un parque libre y lo que tienen adentro**: Retiro y sus pabellones, Sanssouci y sus palacios,
+  Tibidabo y el templo, Monte Urgull y el castillo, el Park Güell y la Casa-Museo Gaudí.
+- **Los museos de un mismo edificio que se visitan por separado**: el Zwinger, el Palacio de Carlos V, el Museo Grassi (sus tres museos), el Palacio
+  Rohan de Estrasburgo (salvo el de Artes Decorativas, que son sus salones), la Mole y el Museo del Cine, la Schatzkammer y el Hofburg.
+- **La torre, la cúpula o la cripta con su propia entrada**: Duomo, Cúpula y Campanario de Florencia; Uffizi y Corredor; las dos catedrales de Salamanca.
+- **Dos lugares con el mismo nombre en otra parte de la ciudad**, y los que Wikidata ubica mal en el mismo punto.
+
+Ante la duda **no** se junta: dos lugares de más molestan menos que uno que falta.
+
+De dónde sale la evidencia: la distancia, lo que dice Wikidata (etapa `relaciones` del importador) y, en los casos dudosos, la página de Wikipedia. **En
+ningún caso se confirmó en el sitio oficial que sea una sola entrada** (desde el entorno de trabajo no se llega a esos sitios). Por eso la app dice «en la
+misma visita», nunca «con la misma entrada», y todos los minutos llevan la marca de estimado.
+
+## 4. Cómo se ve en la app
+
+1. **En un viaje nuevo** los repetidos no están: ni en el armado, ni en el mapa, ni en Explorar, ni en los imprescindibles, ni en lo que se sugiere.
+2. **El que queda** toma el mejor puesto de importancia de su grupo (de ese orden salen los 3 primeros monumentos y museos que el armado cuida,
+   `src/lib/zonas.js`), dura la visita completa y su ficha dice qué incluye. El puesto de los demás lugares no se corre (`cityRank`).
+3. **Buscar un repetido encuentra al que queda**: «Partenón» trae la Acrópolis, con «Incluye «Partenón»».
+4. **Un viaje que ya usaba un repetido lo sigue viendo**: en sus días, favoritos, entradas, notas, paseos propios, imprescindibles y excursiones
+   (`usadosDe`). Haberlo excluido no lo trae de vuelta. Si usa el gemelo y no el que queda, se ve solo el gemelo.
+5. **Si algo de adentro se visita aparte** (está en un día o tiene entrada), el que lo contiene dura lo de siempre: no se cuenta dos veces.
+6. **Al armar** (`buildWizard`, `loQueSeVisita`): pedir como imprescindible o favorito algo que está adentro es pedir la visita que lo contiene, y el
+   resultado lo dice («Partenón» se ve en la misma visita que «Acrópolis de Atenas»). Queda como está si ya hay algo fijo de ese grupo (una entrada, un día
+   que no se rehace) o si la persona excluyó el conjunto. Un gemelo elegido se respeta. Los favoritos guardados no se modifican.
+7. Lo que se acaba de sacar de un día no desaparece de golpe del mapa: sigue hasta que se cambia de viaje o de ciudad.
+
+Un archivo de ciudad viejo (guardado en el teléfono) no trae la lista: la ciudad se ve como antes, sin errores.
+
+## 5. Sumar una ciudad o revisar
+
+1. Bajar lo que dice Wikidata: en GitHub, *Actions → Importador de lugares*, etapa `relaciones <ciudad …>`. Queda en la rama `importador-datos`.
+2. `git fetch origin importador-datos && git archive FETCH_HEAD raw/rel | tar -x -C <carpeta vacía>`
+3. `node scripts/repetidos/revisar.mjs <ciudad …> --rel=<carpeta>/raw/rel`. Lista los pares sin mirar y sale con 1 si queda alguno. Sin `--rel` mira solo el
+   nombre, el punto y la página de Wikipedia (es lo que corre la prueba): encuentra lo más obvio, no el mismo lugar cargado en dos idiomas.
+4. Cada par va a `lista.mjs` (es la misma visita) o a `distintos.mjs` (no lo es).
+5. `node scripts/build-docs.mjs` y las pruebas de la sección 1. Si se corre `repetidos-datos` con un par nuevo sin anotar, falla y lo nombra.
+6. Mirar cómo cambian los 3 primeros monumentos y museos de la ciudad: un museo importante adentro de un edificio sube el edificio.
+
+**La causa, arreglada.** El importador no reconocía lo escrito a mano cuando su título de Wikipedia era una redirección (`Museo_Reina_Sofía`): por eso se
+cargaron dos veces diez lugares. Desde la v58.69 los compara por su número de Wikidata (`fusionar`, `scripts/importador/armar.mjs`). Lo que ya está
+publicado no se saca: el informe lo lista para anotarlo acá.
+
+## 6. Casos conocidos
+
+- **Praga**: la Catedral de San Vito y el Callejón del Oro están escritos a mano, así que no se esconden aunque estén adentro del Castillo. Decisión de Franco pendiente.
+- **Visitas que se alargan**: 77 lugares pasan a durar la visita completa (25 minutos más en promedio; la Acrópolis, de 45 min a 2 h; la Alhambra, de 1 h 15 a
+  3 h). Un viaje guardado que tenía la Acrópolis sola muestra ese día más largo: la duración sale del catálogo.
+- **Visitas que duran menos que su parte más larga**: 26 grupos tienen un `min` menor a propósito (una placita con una iglesia chica estimada en una hora).
+- **Mercados navideños** de Tallin, Núremberg, Dresde y Leipzig: figuraban todo el año y quedan en su plaza. Los de Fráncfort (`Q1445063`) y Stuttgart
+  (`Q1254215`) siguen: no hay una plaza cargada donde anotarlos.
+- **Lugares que ya no existen y siguen cargados** porque no hay con qué juntarlos (por ejemplo, las grandes sinagogas de Varsovia, Gdańsk y Vilna): es otra
+  limpieza, no un repetido.
