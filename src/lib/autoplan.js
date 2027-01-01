@@ -254,12 +254,11 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // Hace falta un rato para llegar (WIN_WALK) y la visita entera entre la apertura y el cierre del lugar y antes de «hasta». Un día común no se toca;
   // lo imprescindible, lo que ya tiene entrada, las visitas por fuera y las excursiones (que piden un día libre) no se descartan por esto.
   const WIN_WALK = 25;
+  const cierraA = it => { const a = it.open ? hm(it.open) : 0, c = it.close ? hm(it.close) : 24 * 60; return c <= a ? c + 24 * 60 : c; };   // (puede cerrar pasada la medianoche)
+  const terminaria = (it, desde) => Math.max(desde + WIN_WALK, it.open ? hm(it.open) : 0) + it.visit;   // saliendo a esa hora, cuándo termina la visita
   const inWindow = (it, d) => {
     if (!restricted(d) || keepsAnyway(it) || isExt(it) || it.cat === 'excursion' || (!it.open && !it.close)) return true;
-    const open = it.open ? hm(it.open) : 0;
-    let close = it.close ? hm(it.close) : 24 * 60;
-    if (close <= open) close += 24 * 60;   // cierra pasada la medianoche
-    return Math.max(slot(d).from + WIN_WALK, open) + it.visit <= Math.min(untilOf(d), close);
+    return terminaria(it, slot(d).from) <= Math.min(untilOf(d), cierraA(it));
   };
   const closedOn = (it, d) => !!sinSubida(it, d) || (!isExt(it) && (it.closed.includes(dt(d).getDay()) || !!(it.months && !it.months.includes(dt(d).getMonth() + 1)) || !inWindow(it, d)));   // por fuera se ve igual, aunque esté cerrado (sin la subida no se llega: v58.61)
   const cap = c => perDay[c] || 0;
@@ -305,7 +304,23 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // día que no se arma o ya quedó fijo por una entrada)
   const WP = paseoFijo && BY_ID[paseoFijo] && BY_ID[paseoFijo].cat === 'paseo' && !BY_ID[paseoFijo].custom && !EX.has(paseoFijo) && pinned[paseoFijo] == null ? BY_ID[paseoFijo] : null;
   const paseoNoEntro = () => `El paseo «${WP.name}» no entró: ningún día tiene tiempo libre para hacerlo. Podés sumarlo a mano.`;
-  if (!R.length) return { assign: out, dropped: 0, notes: WP ? [...notes, paseoNoEntro()] : notes, free: [], spare: {}, alPaso: [] };
+  // v58.72 · NINGÚN DÍA TIENE TIEMPO (una noche de paso: se llega a la tarde y se sale temprano). No se arma nada, pero lo que no puede faltar va igual: lo que
+  // tiene entrada, en su fecha, y el paseo del pueblo y los imprescindibles que caben enteros antes de la hora de terminar. Los que no caben se devuelven
+  // (noEntraron) para que la pantalla lo diga, si no quedaron en otra estadía en la misma ciudad.
+  if (!R.length) {
+    for (const [id, d] of Object.entries(pinned)) if (BY_ID[id].cat !== 'excursion') out.push({ id, day: d });
+    for (const { id, day } of extraPins) out.push({ id, day });
+    const conEntrada = new Set(out.map(x => x.day)), sale = {}, noEntraron = [];
+    for (const it of [WP, ...must.map(id => BY_ID[id])]) {
+      if (!it || it.cat === 'excursion' || pinned[it.id] != null) continue;
+      const desde = d => sale[d] ?? slot(d).from;
+      const d = [...Array(days).keys()].find(x => !excDays.has(x) && !conEntrada.has(x) && !closedOn(it, x) && terminaria(it, desde(x)) <= Math.min(hastaDe(x), cierraA(it)));
+      if (d != null) { out.push({ id: it.id, day: d }); sale[d] = terminaria(it, desde(d)); }
+      else if (it === WP) notes.push(paseoNoEntro());
+      else noEntraron.push(it.id);
+    }
+    return { assign: out, dropped: 0, notes, free: [], spare: {}, alPaso: [], noEntraron };
+  }
   const R0 = R.slice();   // todos los días de la ciudad (algunos pueden terminar libres)
   const budget = dayBudgetOf(pace);
   // un día que arranca más tarde tiene menos tiempo: el día "termina" más o menos a la misma hora

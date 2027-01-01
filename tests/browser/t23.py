@@ -46,8 +46,8 @@ with sync_playwright() as p:
         pg, errs = mk(b, W, H, mob); mockrates(pg)
         setup(pg,'paris','2027-01-19','2027-01-22',[],None,[],{'budget':{'amount':None,'cur':'USD','people':2,'items':[]}})
         pg.evaluate("window.__WZ_MS = 2500")
-        # v58.49: «Planificación inteligente» en 3 pasos. La hora de fin está en el paso 2 (v58.71: «Terminar antes de las», a la vista y «Sin límite» hasta que se elige;
-        # antes «Según mi ritmo» u «Hora máxima», y antes «Hasta las»); lo gratuito («Solo visitas gratuitas», antes «Priorizar lo gratuito») y el tope («Tope diario por persona», antes
+        # v58.49: «Planificación inteligente» en 3 pasos. La hora de fin está en el paso 2 (v58.72: «Terminar antes de las», a la vista, con las 19:30 recomendadas y «Quitar límite»;
+        # en la v58.71 venía «Sin límite»; antes «Según mi ritmo» u «Hora máxima», y antes «Hasta las»); lo gratuito («Solo visitas gratuitas», antes «Priorizar lo gratuito») y el tope («Tope diario por persona», antes
         # «Gasto máximo por día en entradas») están en el paso 3. El tope se escribe por persona y su pantalla dice cuánto es para el grupo.
         wz_abrir(pg, 2)
         t2 = txt(pg); n2 = noover(pg)
@@ -58,14 +58,14 @@ with sync_playwright() as p:
         wz_sub(pg, '#capbtn', 'cap'); pg.check('input[name=w_capmode][value=max]'); pg.wait_for_timeout(80); pg.fill('#w_cap', '40'); pg.wait_for_timeout(150)
         grupo = txt(pg, '#wzcapgrp')
         pg.click('.wzback'); pg.wait_for_timeout(200)   # se vuelve sin guardar: sigue sin tope
-        chk('Terminar antes de las' in t2 and 'Sin límite' in t2 and 'Solo visitas gratuitas' in t3 and 'Tope diario por persona' in t3 and 'Para 2 personas: US$ 80 por día' in grupo, 'el asistente muestra hora de fin, gratis y tope de gasto', [grupo, t2[-160:], t3[-260:]])
+        chk('Terminar antes de las' in t2 and 'Recomendado.' in t2 and 'Quitar límite' in t2 and '09:00 – 19:30' in t2 and 'Solo visitas gratuitas' in t3 and 'Tope diario por persona' in t3 and 'Para 2 personas: US$ 80 por día' in grupo, 'el asistente muestra hora de fin, gratis y tope de gasto', [grupo, t2[-160:], t3[-260:]])
         chk(n2[0] and n2[1] and n3[0] and n3[1], f'asistente sin desborde {n2} {n3}')
         chk('Sin tope' in txt(pg, '#capbtn'), 'v58.49: salir de la pantalla del tope con la flecha no lo guarda (sigue «Sin tope»)', txt(pg, '#capbtn'))
         # validar la hora máxima: demasiado temprano. v58.71: se cambia en el día, abierto en la lista; el aviso sale ahí mismo y, al tocar «Continuar», no se avanza
         wz_ir(pg, 2); wz_todos(pg)
         wz_dia(pg, 0, maxima='10:00', guardar=False); en_el_dia = txt(pg, '#wd_err_0'); pg.wait_for_timeout(420); pg.click('#wznext'); pg.wait_for_timeout(500)
         tt = pg.evaluate("document.querySelector('#toast').textContent")
-        chk('al menos 1 h 30 min' in tt and 'al menos 1 h 30 min' in en_el_dia and not pg.query_selector('#thinking') and wz_paso(pg) == [2, ''], 'hasta las 10:00 (desde 9:30): avisa y no arma', [tt, en_el_dia, wz_paso(pg)])
+        chk('al menos 1 h 30 min' in tt and 'al menos 1 h 30 min' in en_el_dia and not pg.query_selector('#thinking') and wz_paso(pg) == [2, ''], 'hasta las 10:00 (desde las 9:00): avisa y no arma', [tt, en_el_dia, wz_paso(pg)])
         wz_dia(pg, 0, propio=False)   # el día vuelve al horario general
         # armado base vs con tope
         wz_seguir(pg); wz_generar(pg, 60000, 800)

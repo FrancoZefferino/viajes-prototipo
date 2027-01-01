@@ -54,8 +54,10 @@ def dia_de_salida(pg, d=2):
     pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(300); pg.evaluate(f"App.openDay({d})"); pg.wait_for_timeout(700)
     avisos = pg.evaluate("[...document.querySelectorAll('.flag.warn')].map(x => x.innerText.replace(/\\s+/g, ' ').trim())")
     fin = pg.evaluate("(() => { const b = [...document.querySelectorAll('.statcard .scgrid > div')].find(x => /Fin previsto/.test(x.innerText)); const m = b && b.innerText.match(/(\\d\\d:\\d\\d)/); return m ? m[1] : null; })()")
-    salidas = [x for x in pg.eval_on_selector_all('.stop .when', 'els => els.map(e => (e.innerText.match(/Salida (\\d\\d:\\d\\d)/) || [])[1] || null)') if x]
-    return avisos, fin, salidas
+    # (v58.72: los paseos a pie vienen puestos según los intereses. Un paseo dice «Fin 12:20» donde una visita dice «Salida 12:20», y si tiene visitas en el medio se hace
+    # por tramos, cada uno con su hora: por eso se cuentan las paradas del recorrido y no los lugares asignados)
+    salidas = [x for x in pg.eval_on_selector_all('.stop .when', 'els => els.map(e => (e.innerText.match(/(?:Salida|Fin) (\\d\\d:\\d\\d)/) || [])[1] || null)') if x]
+    return avisos, fin, salidas, pg.evaluate(f"App._plans[{d}].sim.steps.length")
 
 # (ciudad, hotel, límite): los armados en los que la v58.64 dejó el día de salida pasado, y por cuántos minutos (medido el 30/12/2026)
 CASOS = [
@@ -82,12 +84,12 @@ with sync_playwright() as p:
             viaje(pg, city, hotel, limite)
             dicho = armar(pg)
             s = S(pg); en_dia = [a['id'] for a in s['assign'] if a['day'] == 2]
-            avisos, fin, salidas = dia_de_salida(pg)
+            avisos, fin, salidas, paradas_n = dia_de_salida(pg)
             pasado = [t for t in avisos if 'antes de tu traslado' in t]
             print(f'   {tag}: visitas {len(en_dia)}, fin previsto {fin}, última salida {salidas[-1] if salidas else None}; en la v58.64 se pasaba {eran} min')
             chk(not pasado, f'{tag}: el día de salida no avisa que termina después del límite', pasado)
             chk(fin is not None and mins(fin) <= limite, f'{tag}: el fin previsto ({fin}) no pasa de las {hhmm(limite)}, con la vuelta al alojamiento incluida', fin)
-            chk(len(salidas) == len(en_dia) and all(mins(x) <= limite for x in salidas), f'{tag}: ninguna visita termina después del límite', salidas)
+            chk(len(salidas) == paradas_n >= len(en_dia) and all(mins(x) <= limite for x in salidas), f'{tag}: ninguna visita termina después del límite', salidas)
             chk(len(en_dia) >= 1, f'{tag}: el día de salida no quedó vacío', en_dia)
             notas = [m for d in dicho for m in re.findall(RE_NOTA, d)]
             if notas:
@@ -111,7 +113,7 @@ with sync_playwright() as p:
         viaje(pg, 'roma', CASOS[0][1], limite)
         dicho = armar(pg)
         s = S(pg); en_dia = [a['id'] for a in s['assign'] if a['day'] == 2]
-        avisos, fin, salidas = dia_de_salida(pg)
+        avisos, fin, salidas, _n = dia_de_salida(pg)
         chk(not [t for t in avisos if 'antes de tu traslado' in t] and fin is not None and mins(fin) <= limite, f'B: Roma, límite 16:00: el día de salida termina {fin}, dentro del límite', [avisos, fin])
         chk(len(en_dia) >= 3, f'B: y tiene sus visitas ({len(en_dia)})', en_dia)
         chk(not any('antes de tu traslado' in d for d in dicho), 'B: «Itinerario listo» no dice nada del traslado: no hubo que tocar nada', dicho)
@@ -127,12 +129,12 @@ with sync_playwright() as p:
         s = S(pg)
         for d in range(3):
             en_dia = [a['id'] for a in s['assign'] if a['day'] == d]
-            avisos, fin, salidas = dia_de_salida(pg, d)
+            avisos, fin, salidas, paradas_n = dia_de_salida(pg, d)
             pasado = [t for t in avisos if 'Elegiste terminar a las' in t]
             print(f'   C: Día {d + 1}: visitas {len(en_dia)}, fin previsto {fin}')
             chk(not pasado, f'C: Día {d + 1}: no avisa que termina después de la hora elegida', pasado)
             chk(fin is not None and mins(fin) <= limite, f'C: Día {d + 1}: el fin previsto ({fin}) no pasa de las 13:00, con la vuelta al alojamiento incluida', fin)
-            chk(len(en_dia) >= 1 and len(salidas) == len(en_dia) and all(mins(x) <= limite for x in salidas), f'C: Día {d + 1}: tiene visitas y ninguna termina después de las 13:00', salidas)
+            chk(len(en_dia) >= 1 and len(salidas) == paradas_n >= len(en_dia) and all(mins(x) <= limite for x in salidas), f'C: Día {d + 1}: tiene visitas y ninguna termina después de las 13:00', salidas)
             chk(pg.evaluate("[...document.querySelectorAll('.flag.free')].some(x => /Elegiste terminar a las 13:00/.test(x.innerText))"), f'C: Día {d + 1}: sigue diciendo «Elegiste terminar a las 13:00» (el límite queda guardado)', avisos)
         notas = [m for x in dicho for m in re.findall(RE_NOTA_MAX, x)]
         # el planificador trabaja contra el reloj: en esta máquina el Día 2 se pasaba (13:11) y hay aviso, pero en otra el armado puede dejarlo

@@ -111,4 +111,49 @@ for (const [pace, from, until] of [['normal', h(18, 30), h(19, 30)], ['tranquilo
   const p = arma('roma', 2, { pace: 'tranquilo', slots: [{ from: h(17), until: h(19, 30), keep: [mio] }, { from: h(9), until: h(19, 30), general: true, keep: [] }] });
   t(p.dias[0].filter(a => a.id !== mio).length === 0, 'C7: un día tuyo que ya terminaste en Relajado a las 17:00 no se estira', lugares(p));
 }
+
+// ---------------------------------------------------------------- 3. ningún día tiene tiempo: lo que no puede faltar va igual
+// (revisión independiente del 1/1/2027: con la hora de terminar puesta, una noche de paso dejaba afuera la entrada comprada y el imprescindible, sin decirlo)
+const noche = (city, slots, o = {}) => { const p = arma(city, slots.length, { slots: slots.map(s => ({ keep: [], ...s })), ...o }); return { ...p, ids: p.dias.map(x => x.map(a => a.id)), faltan: p.r.noEntraron || [] }; };
+const TARDE = { from: h(18, 30), until: h(19, 30), general: true }, entrada = (id, i, time = '20:30') => ({ placeId: id, date: fecha(2 + i), time });
+{
+  const p = noche('roma', [TARDE], { tickets: [entrada('r-coliseo', 0)] });
+  t(p.ids[0].join() === 'r-coliseo', 'D1: la entrada comprada para esa noche sigue en el itinerario', p.ids);
+  const s = noche('roma', [{ from: h(9), until: h(8) }], { tickets: [entrada('r-coliseo', 0, '09:00')] });
+  t(s.ids[0].join() === 'r-coliseo', 'D2: también el día que se sale temprano', s.ids);
+  const dos = noche('roma', [TARDE, TARDE], { tickets: [entrada('r-coliseo', 0), entrada('r-coliseo', 1)] });
+  t(dos.ids[0].join() === 'r-coliseo' && dos.ids[1].join() === 'r-coliseo', 'D3: y si hay entrada para dos noches, va en las dos', dos.ids);
+}
+{
+  const p = noche('roma', [TARDE], { must: ['r-trevi'] });
+  t(p.ids[0].join() === 'r-trevi' && !p.faltan.length, 'D4: un imprescindible corto que cabe antes de la hora de terminar entra (20 minutos, abierto siempre), y nada más', [p.ids, p.faltan]);
+  const c = noche('roma', [TARDE], { must: ['r-coliseo'] });
+  t(!c.ids[0].length && c.faltan.join() === 'r-coliseo', 'D5: uno que no cabe (2 horas, cierra 18:30) no se pone fuera de hora: se devuelve para decirlo', [c.ids, c.faltan]);
+  const v = noche('roma', [TARDE], { must: ['r-trevi', 'r-espana'] });
+  t(v.ids[0].join() === 'r-trevi' && v.faltan.join() === 'r-espana', 'D6: si caben de a uno, el segundo se devuelve', [v.ids, v.faltan]);
+  const w = noche('roma', [TARDE, TARDE], { must: ['r-trevi', 'r-espana'] });
+  t(w.ids[0].join() === 'r-trevi' && w.ids[1].join() === 'r-espana' && !w.faltan.length, 'D7: …o va la otra noche, si hay', [w.ids, w.faltan]);
+  const e = noche('roma', [TARDE], { must: ['r-trevi'], tickets: [entrada('r-coliseo', 0, '19:00')] });
+  t(e.ids[0].join() === 'r-coliseo' && e.faltan.join() === 'r-trevi', 'D8: la noche que tiene una entrada no se llena: lo otro se devuelve', [e.ids, e.faltan]);
+  const x = noche('roma', [TARDE], { must: ['r-trevi'], exclude: ['r-trevi'] });
+  t(!x.ids[0].length && !x.faltan.length, 'D9: lo que ya está en otra parte del viaje (o se excluyó) ni se repite ni se reclama', [x.ids, x.faltan]);
+  const n = noche('roma', [TARDE, { from: h(9), until: h(19, 30), general: true }], { must: ['r-coliseo'] });
+  t(!n.ids[0].length && n.ids[1].includes('r-coliseo') && !n.faltan.length, 'D10: si otro día tiene tiempo, el imprescindible va ahí, como siempre', [n.ids, n.faltan]);
+}
+{
+  const p = noche('hallstatt', [TARDE], { paseoFijo: 'w-hallstatt-orilla-del-lago' });
+  t(p.ids[0].join() === 'w-hallstatt-orilla-del-lago' && !p.r.notes.some(x => /no entró/.test(x)), 'D11: el paseo del pueblo (media hora) también entra en una noche de paso', [p.ids, p.r.notes]);
+  const q = noche('hallstatt', [{ from: h(19), until: h(19, 30), general: true }], { paseoFijo: 'w-hallstatt-orilla-del-lago' });
+  t(!q.ids[0].length && q.r.notes.some(x => /no entró/.test(x)), 'D12: y si no cabe, lo dice como siempre', [q.ids, q.r.notes]);
+}
+
+// ---------------------------------------------------------------- 4. los días solo se cambian entre sí si terminan a la misma hora
+// (sin esto, el orden por cansancio podía pasar un día largo a uno que termina temprano)
+{
+  const corto = d => d % 2 === 1, p = arma('roma', 6, { maxMs: 4000, slots: [...Array(6).keys()].map(d => ({ from: h(9), until: corto(d) ? h(13) : h(19, 30), general: true, keep: [] })) });
+  const min = p.dias.map(x => x.reduce((s, a) => s + D.BY_ID[a.id].visit + 15, 0)), cabe = h(13) - h(9) + 15;
+  t(p.dias.every(x => x.length), 'E1 (control): los seis días tienen visitas', lugares(p));
+  t(min.every((m, d) => !corto(d) || m <= cabe), 'E2: lo que va en un día que termina a las 13:00 entra antes de las 13:00', min);
+  t(Math.min(...min.filter((_, d) => !corto(d))) > cabe, 'E3 (control): los otros llevan más que eso', min);
+}
 done();

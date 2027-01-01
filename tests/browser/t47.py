@@ -59,6 +59,9 @@ def sin_desborde(pg):
     return pg.evaluate("""() => { const w = innerWidth, d = document.documentElement.scrollWidth, m = document.querySelector('#modal.open');
       return d <= w + 1 && (m ? m.scrollWidth <= m.clientWidth + 1 : true); }""")
 LID = 'L'   # el tramo que arma h.setup()
+# v58.72: el asistente trae puesto 09:00 a 19:30 (antes, 09:30 y «Sin límite»). Las secciones A, B y E miran qué pasa con un día de 09:30 y sin límite: ahora
+# se lo pide a mano y se comprueba lo mismo que antes. Lo que viene puesto se mira en A0 y B0 (y, entero, en t90).
+def como_antes(pg): wz_general(pg, desde='09:30', maxima=False)
 
 with sync_playwright() as p:
     b = browser(p)
@@ -68,7 +71,9 @@ with sync_playwright() as p:
     def _():
         pg, errs = mk(b, 390)
         abrir_wiz(pg)
-        chk(campo(pg, '#wg_from') == '09:30' and horas(pg) == ['Desde las 09:30'] * 3, 'A1: cada día arranca con 09:30 (el horario general)', (campo(pg, '#wg_from'), horas(pg)))
+        chk(campo(pg, '#wg_from') == '09:00' and horas(pg) == ['09:00 – 19:30'] * 3, 'A0: cada día viene de 09:00 a 19:30 (v58.72)', (campo(pg, '#wg_from'), horas(pg)))
+        como_antes(pg)
+        chk(campo(pg, '#wg_from') == '09:30' and horas(pg) == ['Desde las 09:30'] * 3, 'A1: con 09:30 en el horario general, cada día arranca con 09:30', (campo(pg, '#wg_from'), horas(pg)))
         wz_dia(pg, 1, desde='08:30'); wz_dia(pg, 2, desde='07:00')
         generar(pg)
         st = S(pg)
@@ -103,7 +108,10 @@ with sync_playwright() as p:
     def _():
         pg, errs = mk(b, 390)
         abrir_wiz(pg)
-        chk(modo(pg) == 'pace' and horas(pg) == ['Desde las 09:30'] * 3, 'B1: el horario general, y con él cada día, arranca «Sin límite»', (modo(pg), horas(pg)))
+        txt = pg.inner_text('.wzgen')
+        chk(modo(pg) == 'hard' and campo(pg, '#wg_until') == '19:30' and 'Recomendado. Vale para los días sin horario propio.' in txt and 'Quitar límite' in txt, 'B0: viene con las 19:30 recomendadas, y se pueden quitar (v58.72)', (modo(pg), txt))
+        como_antes(pg)
+        chk(modo(pg) == 'pace' and horas(pg) == ['Desde las 09:30'] * 3, 'B1: «Quitar límite» deja el horario general, y con él cada día, «Sin límite»', (modo(pg), horas(pg)))
         txt = pg.inner_text('.wzgen')
         chk('Terminar antes de las' in txt and 'Sin límite' in txt and 'Cada día termina según tu ritmo de viaje.' in txt and pg.locator('.wend').count() == 0, 'B1: se lee hasta cuándo va el día sin tener que elegir entre dos botones', txt)
         abrir_dia(pg, 1)
@@ -152,7 +160,8 @@ with sync_playwright() as p:
         chk(horas(pg) == ['08:00 – 16:00'] + ['07:00 – 18:30'] * 4, 'C1: el horario general lleva «07:00» y «18:30» a todos los días sin horario propio', horas(pg))
         chk(modo(pg) == 'hard' and propios(pg) == [0] and 'Vale para los días sin horario propio.' in pg.inner_text('.wzgen'), 'C1: y también el límite; el día con horario propio queda como estaba', (modo(pg), propios(pg)))
         wz_final(pg, 'pace'); wz_hora(pg, '#wg_from', '22:15'); pg.wait_for_timeout(200)
-        chk(horas(pg)[1:] == ['Desde las 22:15'] * 4 and campo(pg, '#wg_from') == '22:15', 'C2: un «Empezar a las» de 22:15 llega tal cual a los días (antes se cortaba en 21:00, antes de lo elegido)', horas(pg))
+        # v58.72: la hora llega igual, pero un día que arranca a las 22:15 sin hora de terminar no se arma (el armado nunca ponía nada): la fila lo dice en vez de prometer «Desde las 22:15»
+        chk(horas(pg)[1:] == ['Sin tiempo'] * 4 and 'Arranca a las 22:15: no queda tiempo para armar' in pg.inner_text('.wday[data-k="1"]') and campo(pg, '#wg_from') == '22:15', 'C2: un «Empezar a las» de 22:15 llega tal cual a los días (antes se cortaba en 21:00, antes de lo elegido), y dicen que a esa hora no queda tiempo', (horas(pg), pg.inner_text('.wday[data-k="1"]')))
         wz_final(pg, 'hard')
         chk(modo(pg) == 'hard' and campo(pg, '#wg_until') == '23:45', 'C3: si el día arranca a las 22:15, no se ofrece un 19:30 que queda antes de la hora de inicio: 23:45, que deja la hora y media (v58.71; antes quedaba sin hora)', campo(pg, '#wg_until'))
         wz_hora(pg, '#wg_until', '19:30'); pg.wait_for_timeout(420); pg.click('#wznext'); pg.wait_for_timeout(500)
@@ -180,7 +189,7 @@ with sync_playwright() as p:
         chk(S(pg).get('starts', {}) == {}, 'D1: no se guarda nada', S(pg).get('starts'))
         wz_hora(pg, '#wd_from_1', '07:00')
         generar(pg)
-        chk(S(pg).get('starts') == {LID + ':1': 420}, 'D2: con 07:00 genera y guarda el arranque', S(pg).get('starts'))
+        chk(S(pg).get('starts') == {LID + ':0': 540, LID + ':1': 420, LID + ':2': 540}, 'D2: con 07:00 genera y guarda el arranque (los otros días, las 09:00 con que vienen desde la v58.72)', S(pg).get('starts'))
         # lo mismo en el horario general: se avisa al tocar «Continuar»
         abrir_wiz(pg)
         wz_hora(pg, '#wg_from', '06:30'); pg.wait_for_timeout(420); pg.click('#wznext'); pg.wait_for_timeout(600)
@@ -192,7 +201,7 @@ with sync_playwright() as p:
     @sec('E · quitar el horario y reabrir')
     def _():
         pg, errs = mk(b, 390)
-        abrir_wiz(pg)
+        abrir_wiz(pg); como_antes(pg)
         wz_dia(pg, 1, desde='08:30'); generar(pg)
         ll, _c, r = primera(pg, 1)
         chk(ll == 510, 'E1: el Día 2 arranca a las 08:30', r[:1])
@@ -219,10 +228,11 @@ with sync_playwright() as p:
         abrir_wiz(pg)
         wz_dia(pg, 0, desde='08:00'); generar(pg)
         s0 = S(pg)
-        chk(s0.get('starts') == {LID + ':0': 480}, 'F1: queda guardado el arranque de las 08:00', s0.get('starts'))
+        espera = {LID + ':0': 480, LID + ':1': 540, LID + ':2': 540}   # v58.72: los otros días arrancan a las 09:00, y también queda guardado
+        chk(s0.get('starts') == espera, 'F1: queda guardado el arranque de las 08:00', s0.get('starts'))
         pg.reload(); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(1200)
         s1 = S(pg)
-        chk(s1.get('starts') == {LID + ':0': 480}, 'F2: tras recargar la página sigue guardado', s1.get('starts'))
+        chk(s1.get('starts') == espera, 'F2: tras recargar la página sigue guardado', s1.get('starts'))
         ll, _c, r = primera(pg, 0)
         chk(ll == 480, 'F3: y el Día 1 sigue arrancando a las 08:00', r[:1])
         chk(not [e for e in errs if 'PAGEERR' in e], 'F: sin errores de página', errs[:2])

@@ -3,10 +3,12 @@
 # A. El horario recomendado: 09:00 a 19:30 (20:30 en Intenso), con su texto; lo que se cambia a mano, queda. Un viaje de antes con otra hora elegida la conserva.
 # B. El itinerario: arranca a las 09:00, respeta la hora de terminar y «Mi viaje» no dice «Elegiste…» de algo que no se eligió; de lo elegido, sí.
 # C. El día que se llega: a la tarde se aprovecha; si no queda tiempo, se dice antes (en la fila) y después (en «Itinerario listo»), y nunca traba.
+# F. Un día sin tiempo no se lleva lo que no puede faltar (la entrada, el imprescindible que cabe), y lo que se dice al final es verdad: ni horas imposibles
+#    («entre las 09:00 y las 08:00») ni la hora como excusa cuando lo que faltan son lugares (revisión independiente del 1/1/2027).
 # D. «Paseos a pie» prendido según los intereses, ciudad por ciudad; apagarlo a mano se recuerda.
 # E. Un día que se completa sigue arrancando a su hora.
 # Para correr una sola sección: T90_SOLO=C python3 tests/browser/t90.py
-import sys, json, os; sys.path.insert(0, '/tmp/h8')
+import sys, json, os, re; sys.path.insert(0, '/tmp/h8')
 from h import *
 from playwright.sync_api import sync_playwright
 OK = lambda m: print('OK  ', m)
@@ -100,7 +102,18 @@ with sync_playwright() as p:
         chk(all(x.get('general') is True for x in wz(pg)['args'][0]['slots']), 'B4: siguen siendo las de todos los días: los días se pueden ordenar por cansancio')
         t = ver(pg, 0); chk('Elegiste empezar a las 08:00' in t and 'Elegiste terminar a las 18:00' in t, 'B4: y «Mi viaje» lo dice, con «Quitar»', t[:400]); pg.context.close()
         pg = nueva(); wz_abrir(pg, 2, ms=2500); wz_dia(pg, 1, desde='10:00', maxima='17:00'); wz_seguir(pg); wz_generar(pg); cierra(pg); s = S(pg); sl = wz(pg)['args'][0]['slots']
-        chk(s['limits'] == {'L:1': 1020} and 'general' not in sl[1] and sl[0].get('general') is True, 'B5: la hora propia de un día sí es especial: ese día no se mueve, y se guarda', [s['limits'], sl]); pg.context.close()
+        chk(s['limits'] == {'L:1': 1020} and 'general' not in sl[1] and sl[0].get('general') is True, 'B5: la hora propia de un día sí es especial: ese día no se mueve, y se guarda', [s['limits'], sl])
+        t0, t1 = ver(pg, 0), ver(pg, 1); chk('Elegiste' not in t0 and 'Elegiste terminar a las 17:00' in t1, 'B5: «Mi viaje» lo dice solo en ese día', [t0[:260], t1[:260]]); pg.context.close()
+        # la ventana de los días que superan tu caminata: mientras está abierta, y después de ajustar, la hora recomendada no queda guardada como elegida
+        pg = nueva('paris', '2027-03-02', '2027-03-04', prefs={**PREF(paseo=5), 'fitness': 1}); wz_abrir(pg, 3, ms=3000); wz_generar(pg); vio = False
+        for _ in range(8):
+            if pg.locator('#dlgback.open #dlg.exceso').count():
+                vio = True; lim = S(pg)['limits']; chk(lim == {}, 'B6: con la ventana de la caminata abierta no hay ninguna hora guardada como elegida', lim)
+                for bt in pg.locator('#dlg.exceso .excbtns button', has_text='Ajustar').all(): bt.click(); pg.wait_for_timeout(120)
+            if not pg.locator('#dlgback.open').count(): break
+            pg.click('#dlgYes' if pg.locator('#dlg.exceso').count() else '#dlgNo' if hay(pg, '#dlgNo') else '#dlgYes'); pg.wait_for_timeout(600)
+        chk(vio, 'B6 (control): con caminata 1 y paseos en París aparece la ventana'); chk(S(pg)['limits'] == {}, 'B6: después de ajustar, tampoco', S(pg)['limits'])
+        fs = [(ver(pg, k), fin(pg))[1] for k in range(3)]; chk(all(x and x <= '19:30' for x in fs), 'B6: y los días siguen terminando antes de las 19:30', fs); pg.context.close()
 
     @sec('C · el día que se llega')
     def _():
@@ -125,6 +138,50 @@ with sync_playwright() as p:
         pg = nueva(); wz_abrir(pg, 2); wz_general(pg, '19:00', False); chk(filas(pg) == ['Sin tiempo'] * 3 and 'Arranca a las 19:00: no queda tiempo para armar, según tu ritmo.' in txt(pg, dia(0)), 'C4: empezar a las 19:00 sin límite: ya no dice «Desde las 19:00» para dejar el día vacío', [filas(pg), txt(pg, dia(0))])
         wz_seguir(pg); chk('Con esos horarios no entra ninguna visita' in txt(pg, '#wzlisto'), 'C4: y el final dice el motivo', txt(pg, '#wzlisto')); pg.context.close()
 
+    # las horas de un aviso tienen que poder ser: «entre las 09:00 y las 08:00» no dice nada
+    def imposibles(t): return [x for x in re.findall(r'entre las (\d\d:\d\d) y las (\d\d:\d\d)', t) if x[0] >= x[1]]
+    def MEDIO(tipo, sale, llega, dia='2027-01-20'): return {'L1>L2': {'type': tipo, 'depT': sale, 'arrT': llega, 'arrDate': dia}}
+    def solo(pg, k, modo=None):   # en el paso 2: se planifica solo ese día
+        for x in pg.evaluate("[...document.querySelectorAll('.wz .w_day')].filter(x => x.checked).map(x => +x.value)"):
+            if x != k: pg.uncheck(f'.wz .w_day[value="{x}"]'); pg.wait_for_timeout(40)
+        wz_dia(pg, k, on=True, modo=modo)
+
+    def elegir(pg, ciudad, ids):   # imprescindibles de una ciudad que no es la primera: se toca su nombre en la lista
+        wz_sub(pg, '#mustbtn', 'pick'); pg.click(f'.wz .mcat[onclick*="wzPickCity(\'{ciudad}\')"]'); pg.wait_for_timeout(200)
+        for i in ids: pg.check(f'.mrow input[value="{i}"]')
+        wz_guardar(pg)
+
+    @sec('F · un día sin tiempo')
+    def _():
+        ENTRADA = [{'id': '1', 'placeId': 'r-coliseo', 'date': '2027-01-20', 'time': '20:30', 'provider': 'Tiqets', 'qty': 2, 'price': 30, 'cur': '€', 'code': 'ABC1', 'holder': 'Franco'}]
+        pg = nueva(extra={'trip': DOS, 'transfers': TREN('15:00', '17:30')}, tickets=ENTRADA, assign=[{'uid': 'a1', 'id': 'r-coliseo', 'day': 2}]); wz_abrir(pg, 2, ms=2000); solo(pg, 2, 'redo')
+        chk(filas(pg)[2] == 'Sin tiempo' and '(las entradas compradas se mantienen)' in txt(pg, '#wdaynote'), 'F1 (control): el día no tiene tiempo y la pantalla promete que las entradas se mantienen', [txt(pg, dia(2)), txt(pg, '#wdaynote')])
+        wz_seguir(pg); wz_generar(pg); a = avisos(pg); cierra(pg); d = por_dia(pg)
+        chk(d.get(2) == ['r-coliseo'] and 'quedó sin visitas' not in a, 'F1: y se mantienen', [d, a]); pg.context.close()
+        # imprescindibles en una noche de paso: el que cabe entra; el que no, se dice
+        pg = nueva(extra={'trip': DOS, 'transfers': TREN('15:00', '17:30')}); wz_abrir(pg, 2, ms=2000); solo(pg, 2); wz_seguir(pg); elegir(pg, 'roma', ['r-trevi', 'r-coliseo']); wz_generar(pg); a = avisos(pg); cierra(pg); d = por_dia(pg)
+        chk(d == {2: ['r-trevi']}, 'F2: la Fontana di Trevi, elegida como imprescindible, entra esa noche', d)
+        chk('«Coliseo» no entró: no queda tiempo en los días que marcaste en Roma. Podés sumarlo a mano.' in a and 'quedó sin visitas' not in a, 'F2: el Coliseo no cabe, y se dice', a); pg.context.close()
+        # lo que no cabe en esa noche va otro día: no hay nada que reclamar
+        pg = nueva(extra={'trip': DOS, 'transfers': TREN('15:00', '17:30')}); wz_abrir(pg, 3, ms=2500); elegir(pg, 'roma', ['r-coliseo']); wz_generar(pg); a = avisos(pg); cierra(pg); d = por_dia(pg)
+        chk(any('r-coliseo' in d.get(k, []) for k in (3, 4)) and 'no entró' not in a, 'F2: si otro día en Roma tiene tiempo, el Coliseo va ahí, sin aviso', [d, a]); pg.context.close()
+        # salir a la mañana o llegar de noche: la fila ya lo dijo, con su motivo; el final no inventa horas
+        for que, tr, k in (('un vuelo a las 11:00', MEDIO('avion', '11:00', '13:30'), 1), ('una llegada a las 23:30', MEDIO('avion', '21:00', '23:30'), 2)):
+            pg = nueva(extra={'trip': DOS, 'transfers': tr}); wz_abrir(pg, 2, ms=2500); f = filas(pg); t = txt(pg, dia(k))
+            chk(f[k] == 'Sin tiempo' and 'no queda tiempo para armar este día' in t, f'F3: con {que}, la fila dice «Sin tiempo» y por qué', t)
+            wz_seguir(pg); wz_generar(pg); a = avisos(pg); cierra(pg); d = por_dia(pg)
+            chk(k not in d and not imposibles(a) and 'quedó sin visitas' not in a, f'F3: con {que}, el final no dice horas imposibles ni repite lo obvio', [d, a]); pg.context.close()
+        # un día entero que queda vacío porque no hay lugares (acá, se excluyeron todos): no se le echa la culpa a la hora
+        pg = nueva('hallstatt', '2027-03-09', '2027-03-09'); wz_abrir(pg, 3, ms=1500); wz_sub(pg, '#exclbtn', 'pick'); ids = pg.evaluate("[...document.querySelectorAll('.mrow input')].map(x => x.value)")
+        for i in ids: pg.check(f'.mrow input[value="{i}"]')
+        wz_guardar(pg); wz_generar(pg); a = avisos(pg); cierra(pg); d = por_dia(pg)
+        chk(len(ids) >= 10 and not d and 'El Día 1 quedó sin visitas: no encontré lugares para sumar ese día.' in a and 'no entraba ninguna' not in a, 'F4: si el día queda vacío porque no hay lugares, se dice eso y no «no entraba ninguna entre las 09:00 y las 19:30»', [len(ids), d, a]); pg.context.close()
+        # la hora propia que pone la app cuando la elegida para todos no alcanza es una recomendación, no una elección
+        pg = nueva(extra={'trip': DOS, 'transfers': TREN('15:00', '17:30')}); wz_abrir(pg, 2, ms=2500); wz_hora(pg, '#wg_until', '17:00'); wz_dia(pg, 2, on=True, propio=True, guardar=False)
+        chk(pg.input_value('#wd_until_2') == '20:30' and 'Recomendado' in txt(pg, '#wd_lim_2'), 'F5: con «17:00» para todos, el horario propio de la noche de llegada propone 20:30 y dice que es lo recomendado', [pg.input_value('#wd_until_2'), txt(pg, '#wd_lim_2')])
+        wz_seguir(pg); wz_generar(pg); cierra(pg); s = S(pg); chk('L2:0' not in s['limits'] and s['limits'].get('L1:0') == 1020, 'F5: se guarda la elegida; la que puso la app, no', s['limits'])
+        t0, t2 = ver(pg, 0), ver(pg, 2); chk('Elegiste terminar a las 17:00' in t0 and 'Elegiste terminar' not in t2, 'F5: «Mi viaje» no dice que elegiste las 20:30', [t0[:260], t2[:260]]); pg.context.close()
+
     @sec('D · paseos a pie')
     def _():
         for n, esp in ((0, False), (2, False), (3, True), (5, True)):
@@ -143,6 +200,16 @@ with sync_playwright() as p:
         wz_generar(pg); cierra(pg); c = {x['city']: x['perDay']['paseo'] for x in wz(pg)['args']}
         chk(c.get('madrid', 0) >= 1 and c.get('roma') == 0 and 'walks' not in S(pg)['autoPrefs'], 'D5: en Madrid sí y en Roma no; nada quedó «elegido a mano»', [c, S(pg)['autoPrefs'].get('walks')]); pg.context.close()
 
+        # una ciudad que no tiene paseos cargados no decide por las otras: prenderlo a mano hace algo
+        FM = {'city': 'fussen', 'legs': [{'id': 'L1', 'city': 'fussen', 'start': '2027-03-09', 'end': '2027-03-10', 'hotel': None}, {'id': 'L2', 'city': 'munich', 'start': '2027-03-10', 'end': '2027-03-12', 'hotel': None}]}
+        pg = nueva(prefs=PREF(paseo=4), extra={'trip': FM, 'transfers': MEDIO('tren', '10:00', '12:00', '2027-03-10'), 'cityPrefs': {'munich': PREF(paseo=2)}}); wz_abrir(pg, 3, ms=3000)
+        chk(not pg.is_checked('#w_paseos'), 'D6: Füssen (interés 4) no tiene paseos cargados y en Múnich interesan poco: viene apagado', txt(pg, '#wzwalkn'))
+        pg.click('#w_paseos'); pg.wait_for_timeout(80); chk(pg.is_checked('#w_paseos'), 'D6: se prende con un toque')
+        wz_generar(pg); cierra(pg); c = {x['city']: x['perDay']['paseo'] for x in wz(pg)['args']}; hay_p = [x for x in S(pg)['assign'] if x['id'].startswith('w-')]
+        chk(c.get('munich', 0) >= 1 and len(hay_p) >= 1, 'D6: y prendido a mano trae paseos en Múnich', [c, hay_p]); pg.context.close()
+        pg = nueva(prefs=PREF(paseo=4), extra={'trip': FM, 'transfers': MEDIO('tren', '10:00', '12:00', '2027-03-10')}); wz_abrir(pg, 3, ms=1500)
+        chk(pg.is_checked('#w_paseos') and not hay(pg, '#wzwalkc'), 'D7: si van en todas las que tienen paseos, no hace falta aclarar en cuáles', txt(pg, '#wzwalkn')); pg.context.close()
+
     @sec('E · completar un día')
     def _():
         pg = nueva(); wz_abrir(pg, 3, ms=2000); wz_generar(pg); cierra(pg); antes = por_dia(pg)[1]; wz_abrir(pg, 2)
@@ -151,6 +218,7 @@ with sync_playwright() as p:
         chk(s['starts'].get('L:1') == 540 and set(antes) <= set(por_dia(pg)[1]), 'E1: el día sigue arrancando a las 09:00: las visitas que ya tenía no se corren', [s['starts'], antes, por_dia(pg)])
         # «Sumar visitas desde las» después de la hora de terminar: no traba
         wz_abrir(pg, 2); wz_dia(pg, 1, on=True, modo='fill', sumar='20:00'); f = filas(pg); chk(f[1] == 'Sin tiempo', 'E2: sumar desde las 20:00 con 19:30 de tope: «Sin tiempo», sin error', f)
+        n = txt(pg, '#wdaynote'); chk('se suman otras' not in n and 'se mantienen tus visitas; no queda tiempo para sumar otras' in n, 'E2: y la nota de abajo no promete sumar', n)
         wz_seguir(pg); chk(wz_paso(pg) == [3, ''], 'E2: y se puede seguir', wz_paso(pg)); pg.context.close()
 
     @sec('G · medidas')

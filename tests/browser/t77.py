@@ -39,8 +39,14 @@ def dias_en_pantalla(pg):
       return App._plans.filter(p => p.order.length).map(p => ({ d: p.d, km: km[p.d], n: p.order.length,
         cierra: [...new Set(p.sim.steps.flatMap(s => s.it.closed || []))], meses: p.sim.steps.map(s => s.it.months || null).filter(Boolean) }));
     })()""")
-def rompen(dias, fechas, nums):
-    """Los pares de días intercambiables que rompen la regla (con tolerancia) y cuántos pares se compararon."""
+def tocados(vistas):
+    """v58.72: los días (número de día del viaje) a los que el repaso de horarios les cambió una visita después de ordenarlos («Cambié «A» por «B» el Día 4…»,
+    «Pasé «A» del Día 1 al Día 4…», «Saqué «A» del Día 4…»). El armado los ordenó con otra visita: su «A pie» ya no dice cómo los ordenó. Con los paseos a pie
+    puestos desde el vamos pasa más seguido (un paseo es largo); medido en 12 ciudades el 01/01/2027, en 1 de cada 24 viajes de ritmo equilibrado."""
+    txt = ' '.join(v[1] for v in vistas)
+    return {int(n) for frase in re.findall(r'(?:Cambié|Pasé|Saqué) «[^»]+»(?:[^.«]*«[^»]+»)*[^.«]*\.', txt) for n in re.findall(r'Día (\d+)', frase)}
+def rompen(dias, fechas, nums, fuera=()):
+    """Los pares de días intercambiables que rompen la regla (con tolerancia) y cuántos pares se compararon. fuera: los días que el repaso tocó (ver tocados)."""
     wd = lambda iso: (datetime.date.fromisoformat(iso).weekday() + 1) % 7      # como getDay(): 0 = domingo
     mes = lambda iso: datetime.date.fromisoformat(iso).month
     puede = lambda a, b: wd(fechas[b['d']]) not in a['cierra'] and all(mes(fechas[b['d']]) in m for m in a['meses'])
@@ -50,16 +56,20 @@ def rompen(dias, fechas, nums):
         for b in dias[i + 1:]:
             if a['km'] is None or b['km'] is None or not (puede(a, b) and puede(b, a)): continue
             pares += 1
+            if nums[a['d']] in fuera or nums[b['d']] in fuera: continue
             if valle(a) and not valle(b) and a['km'] > b['km'] + TOL: mal.append((a['d'] + 1, b['d'] + 1, a['km'], b['km']))
             if not valle(a) and valle(b) and b['km'] > a['km'] + TOL: mal.append((a['d'] + 1, b['d'] + 1, a['km'], b['km']))
             if not valle(a) and not valle(b) and a['km'] < b['km'] - TOL: mal.append((a['d'] + 1, b['d'] + 1, a['km'], b['km']))
             if valle(a) and valle(b) and b['km'] > a['km'] + TOL: mal.append((a['d'] + 1, b['d'] + 1, a['km'], b['km']))
     return mal, pares
 def fechas_de(inicio, n): return [(datetime.date.fromisoformat(inicio) + datetime.timedelta(days=i)).isoformat() for i in range(n)]
-def armar(pg, limites=None, ms=6000):
+def armar(pg, limites=None, ms=6000, antes=False):
     """Arma todos los días y cierra, una por una, las ventanas que aparecen al terminar (avisos, días que superan la caminata, días que terminan
     temprano…) dejando todo como está. Devuelve lo que decía cada una, en orden: [título, texto]."""
-    wz_abrir(pg, 2, ms=ms); wz_todos(pg); wz_seguir(pg)
+    wz_abrir(pg, 2, ms=ms); wz_todos(pg)
+    if antes: wz_general(pg, desde='09:30', maxima=False)
+    wz_seguir(pg)
+    if antes: pg.set_checked('#w_paseos', False); pg.wait_for_timeout(150)
     if limites: wz_limites(pg, limites)
     wz_generar(pg)
     pg.wait_for_timeout(600)
@@ -82,7 +92,7 @@ with sync_playwright() as p:
     @sec('A. Roma, 5 días')
     def _():
         pg, errs = mk(b, 390); todos.append(errs)
-        setup(pg, 'roma', '2027-03-03', '2027-03-07'); armar(pg)
+        setup(pg, 'roma', '2027-03-03', '2027-03-07'); fuera = tocados(armar(pg))
         a = pg.evaluate("App._wz && App._wz.args")
         chk(a and len(a) == 1 and a[0].get('nums') == [1, 2, 3, 4, 5], 'A: el armado recibe qué día del viaje es cada uno (1 a 5)', a and [x.get('nums') for x in a])
         chk(a and (a[0].get('profile') or {}).get('fitness') == 6 and 'priority' in (a[0].get('profile') or {}), 'A: el armado recibe el nivel de caminata y la movilidad del viajero', a and a[0].get('profile'))
@@ -90,7 +100,7 @@ with sync_playwright() as p:
         chk(len(dias) == 5 and all(x['km'] is not None for x in dias), 'A (control): los cinco días tienen visitas y muestran su «A pie»', dias)
         kms = [x['km'] for x in dias if x['km'] is not None]
         chk(len(kms) > 1 and max(kms) - min(kms) >= 0.5, 'A (control): no todos los días caminan lo mismo', kms)
-        mal, pares = rompen(dias, fechas, [1, 2, 3, 4, 5])
+        mal, pares = rompen(dias, fechas, [1, 2, 3, 4, 5], fuera); print('   A: días que tocó el repaso:', sorted(fuera) or 'ninguno')
         chk(pares >= 4, 'A (control): hay días intercambiables para comparar', pares)
         chk(not mal, 'A: en el resumen de días, el día 3 es el que menos se camina y los demás van de más a menos', (mal, kms))
         pg.context.close()
@@ -98,11 +108,11 @@ with sync_playwright() as p:
     @sec('B. nivel 2 de caminata')
     def _():
         pg, errs = mk(b, 390); todos.append(errs)
-        setup(pg, 'roma', '2027-03-03', '2027-03-07', extra={'prefs': {'fitness': 2, 'priority': 'equilibrado', 'pace': 'normal'}}); armar(pg)
+        setup(pg, 'roma', '2027-03-03', '2027-03-07', extra={'prefs': {'fitness': 2, 'priority': 'equilibrado', 'pace': 'normal'}}); fuera = tocados(armar(pg))
         a = pg.evaluate("App._wz && App._wz.args")
         chk(a and (a[0].get('profile') or {}).get('fitness') == 2, 'B: con nivel 2 de caminata, el armado recibe ese nivel', a and a[0].get('profile'))
         dias = dias_en_pantalla(pg)
-        mal, pares = rompen(dias, fechas_de('2027-03-03', 5), [1, 2, 3, 4, 5])
+        mal, pares = rompen(dias, fechas_de('2027-03-03', 5), [1, 2, 3, 4, 5], fuera); print('   B: días que tocó el repaso:', sorted(fuera) or 'ninguno')
         chk(pares >= 4, 'B (control): hay días intercambiables para comparar', pares)
         chk(not mal, 'B: el resumen de días cumple la regla con el «A pie» de ese nivel', (mal, [x['km'] for x in dias]))
         pg.context.close()
@@ -116,7 +126,7 @@ with sync_playwright() as p:
         viaje = {'trip': {'city': 'roma', 'legs': [{'id': 'L1', 'city': 'roma', 'start': '2027-03-08', 'end': '2027-03-10', 'hotel': None},
                                                  {'id': 'L2', 'city': 'florencia', 'start': '2027-03-10', 'end': '2027-03-13', 'hotel': None}]},
                  'transfers': {'L1>L2': {'type': 'tren', 'depT': '14:00', 'arrT': '16:30', 'arrDate': '2027-03-10'}}}
-        setup(pg, 'roma', '2027-03-08', '2027-03-10', extra=viaje); armar(pg, ms=9000)
+        setup(pg, 'roma', '2027-03-08', '2027-03-10', extra=viaje); fuera = tocados(armar(pg, ms=9000))
         a = pg.evaluate("App._wz && App._wz.args")
         porc = {x.get('city'): x.get('nums') for x in (a or [])}
         chk(porc.get('roma') == [1, 2, 3] and porc.get('florencia') == [3, 4, 5, 6], 'C: se cuenta sobre el viaje entero: Roma recibe los días 1 a 3 y Florencia, del 3 al 6', porc)
@@ -125,7 +135,7 @@ with sync_playwright() as p:
         dias = dias_en_pantalla(pg)
         flo = [x for x in dias if x['d'] >= 4]
         chk(len(flo) == 3, 'C (control): Florencia tiene visitas en sus tres días completos', [(x['d'], x['n']) for x in dias])
-        mal, pares = rompen(flo, fechas, nums)
+        mal, pares = rompen(flo, fechas, nums, fuera); print('   C: días que tocó el repaso:', sorted(fuera) or 'ninguno')
         chk(pares >= 2, 'C (control): hay días intercambiables para comparar', pares)
         chk(not mal, 'C: en Florencia, de sus días completos (4, 5 y 6 del viaje) el que menos se camina es el 6', (mal, [(nums[x['d']], x['km']) for x in flo], pares))
         pg.context.close()
@@ -156,7 +166,10 @@ with sync_playwright() as p:
         viaje = {'trip': {'city': 'brujas', 'legs': [{'id': 'L1', 'city': 'brujas', 'start': '2027-03-03', 'end': '2027-03-09', 'hotel': None},
                                                    {'id': 'L2', 'city': 'roma', 'start': '2027-03-09', 'end': '2027-03-10', 'hotel': None}]},
                  'transfers': {'L1>L2': {'type': 'tren', 'depT': '18:00', 'arrT': '20:00', 'arrDate': '2027-03-09'}}}
-        setup(pg, 'brujas', '2027-03-03', '2027-03-09', extra=viaje); vistas = armar(pg, {'monumento': 3, 'museo': 2, 'parque': 1}, ms=9000)
+        setup(pg, 'brujas', '2027-03-03', '2027-03-09', extra=viaje)
+        # v58.72: acá se mira cómo se cuentan los días en el aviso, y para eso tiene que haber reparto: se arma como hasta la v58.71 (desde las 09:30, sin límite y sin
+        # paseos). Con lo que viene puesto ahora también se reparte (sección D), pero en este viaje justo queda en el borde: en 6 días o en ninguno de más, según la máquina.
+        vistas = armar(pg, {'monumento': 3, 'museo': 2, 'parque': 1}, ms=9000, antes=True)
         rp = pg.evaluate("App._wz && App._wz.reparto") or []
         libres = pg.evaluate("App._wz && App._wz.free") or []
         chk(len(rp) >= 1 and all(x['usados'] > x['necesarios'] for x in rp), 'E (control): en Brujas sobran días y se reparte', rp)
