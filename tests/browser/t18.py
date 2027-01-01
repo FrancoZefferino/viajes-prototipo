@@ -66,7 +66,7 @@ with sync_playwright() as p:
         wn=pg.evaluate("[...document.querySelectorAll('.wz .wday')].map(w=>[w.dataset.k,(w.querySelector('.wtrf')||{innerText:''}).innerText.replace(/\\s+/g,' '),(w.querySelector('.wdtime')||{innerText:''}).innerText.replace(/\\s+/g,' ').trim()])")
         # v58.71: si el traslado no deja tiempo (hay que terminar a las 09:00 y el día empieza a las 09:30), la nota lo dice; antes decía «se arma hasta las 09:00» y no se armaba nada
         chk('no queda tiempo para armar este día' in dict((k,t) for k,t,_ in wn)['2'] and 'desde las 17:30' in dict((k,t) for k,t,_ in wn)['3'], f'{W}: notas del asistente {[x for x in wn if x[1]]}')
-        chk(dict((k,v) for k,_,v in wn)['3']=='Desde las 17:30', f'{W}: Desde las del día de llegada = 17:30')
+        chk(dict((k,v) for k,_,v in wn)['3']=='17:30 – 19:30', f'{W}: el día de llegada se arma de 17:30 a 19:30')   # v58.72: la hora de terminar viene puesta; antes, «Desde las 17:30»
         if W==390: pg.screenshot(path='/tmp/h8/s/v34_wizard.png')
         wz_seguir(pg); wz_lanzar(pg)
         waitplan(pg)
@@ -96,7 +96,9 @@ with sync_playwright() as p:
         pg,errs=mk(b,W,H,mobile=mob); st(pg, shared=False, transfers={'L1>L2':{'type':'avion','depT':'15:00','arrT':'08:00','arrDate':'2027-01-22'}})
         gen(pg); waitplan(pg)
         s=S(pg); c=cnt(s); print('   G visitas por jornada:', dict(sorted(c.items())))
-        chk(1<=c.get(2,0)<=2, f'{W}: salida 15:00 -> Roma último día con 1 o 2 visitas ({c.get(2,0)})')
+        # v58.72: el asistente arranca a las 09:00 (antes 09:30): con media hora más pueden entrar 3. Lo que importa es que termine a tiempo para el vuelo
+        pg.evaluate("App.tab('trip'); App.view(2)"); pg.wait_for_timeout(500); dd=pg.inner_text('#pbody')
+        chk(1<=c.get(2,0)<=3 and 'Con este recorrido terminás' not in dd, f'{W}: salida 15:00 -> Roma último día con 1 a 3 visitas, y termina antes de las 12:00 ({c.get(2,0)})')
         chk(c.get(3,0)>=2, f'{W}: llegada 08:00 -> primer día de Venecia armado ({c.get(3,0)})')
         pg.evaluate("App.openDay(2)"); pg.wait_for_timeout(500)
         ex=pg.evaluate("[...document.querySelectorAll('.flag.warn')].map(x=>x.innerText.replace(/\\s+/g,' ')).filter(t=>/3 h antes|dentro de tu traslado/.test(t))")

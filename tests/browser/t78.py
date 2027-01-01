@@ -47,6 +47,9 @@ def cerrar_ventanas(pg):
     return vistas
 def generar(pg):
     wz_generar(pg); pg.wait_for_timeout(600); return cerrar_ventanas(pg)
+def apagar(pg):
+    """v58.72: «Paseos a pie» viene prendido si el interés es 3 o más (antes, siempre apagado): para probar «sin pedir paseos» se lo apaga a mano."""
+    pg.uncheck('#w_paseos'); pg.wait_for_timeout(150)
 def paseos(pg, raiz='w-'):
     return [(a['id'], a['day']) for a in estado(pg)['assign'] if a['id'].startswith(raiz)]
 def orden(pg, d=0):
@@ -65,7 +68,8 @@ with sync_playwright() as p:
         pg, errs = mk(b, 390); todos.append(errs)
         setup(pg, *HALLSTATT); wz_abrir(pg, 2, ms=2500); wz_todos(pg); wz_seguir(pg)
         chk(aviso(pg) == AVISO, 'A: el paso 3 avisa que en Hallstatt el paseo por el pueblo va siempre y que después se puede sacar', aviso(pg))
-        chk(not pg.is_checked('#w_paseos'), 'A (control): «Paseos a pie» está apagado')
+        apagar(pg)
+        chk(not pg.is_checked('#w_paseos') and aviso(pg) == AVISO, 'A (control): «Paseos a pie» está apagado, y el aviso del pueblo sigue', aviso(pg))
         caja = pg.evaluate("(() => { const e = document.querySelector('.wz #wzpueblo'), r = e.getBoundingClientRect(); return [e.scrollWidth, e.clientWidth, Math.round(r.left), Math.round(r.right), document.documentElement.clientWidth]; })()")
         chk(caja[0] <= caja[1] + 1 and caja[2] >= 0 and caja[3] <= caja[4], 'H: a 390 px el aviso entra en la pantalla', caja)
         vistas = generar(pg)
@@ -146,7 +150,7 @@ with sync_playwright() as p:
         pg, errs = mk(b, 390); todos.append(errs)
         setup(pg, 'madrid', '2027-03-10', '2027-03-11'); wz_abrir(pg, 2, ms=1500); wz_todos(pg); wz_seguir(pg)
         chk(pg.locator('.wz #wzpueblo').count() == 0, 'F: en Madrid el paso 3 no trae el aviso del pueblo')
-        generar(pg)
+        apagar(pg); generar(pg)
         a = pg.evaluate("App._wz && App._wz.args")
         chk(a and len(a) == 1 and 'paseoFijo' not in a[0], 'F: en Madrid el armado no recibe ningún paseo fijo', a and sorted(a[0].keys()))
         chk(paseos(pg) == [], 'F: sin pedir paseos, Madrid no trae ninguno', paseos(pg))
@@ -164,7 +168,7 @@ with sync_playwright() as p:
         chk(aviso(pg) == AVISO.replace('En Hallstatt,', 'En Melk,'), 'G: en un viaje por Viena y Melk, el aviso nombra solo a Melk', aviso(pg))
         caja = pg.evaluate("(() => { const e = document.querySelector('.wz #wzpueblo'), r = e.getBoundingClientRect(); return [e.scrollWidth, e.clientWidth, Math.round(r.left), Math.round(r.right), document.documentElement.clientWidth]; })()")
         chk(caja[0] <= caja[1] + 1 and caja[2] >= 0 and caja[3] <= caja[4], 'H: a 1280 px el aviso entra en la pantalla', caja)
-        generar(pg)
+        apagar(pg); generar(pg)
         a = {x['city']: x for x in (pg.evaluate("App._wz && App._wz.args") or [])}
         chk('paseoFijo' not in a.get('viena', {'paseoFijo': 1}) and a.get('melk', {}).get('paseoFijo') == W_MELK, 'G: Viena no recibe ningún paseo fijo; Melk, el suyo', {k: v.get('paseoFijo') for k, v in a.items()})
         ps = paseos(pg)
@@ -198,7 +202,7 @@ with sync_playwright() as p:
                  'transfers': {'L1>L2': tren('09:00', '13:00', '2027-03-11'), 'L2>L3': tren('09:00', '13:00', '2027-03-13')}}
         setup(pg, 'hallstatt', '2027-03-09', '2027-03-11', extra=viaje); wz_abrir(pg, 2, ms=5000); wz_todos(pg); wz_seguir(pg)
         chk(aviso(pg) == AVISO, 'J: el aviso nombra a Hallstatt una sola vez', aviso(pg))
-        generar(pg)
+        apagar(pg); generar(pg)
         fijos = [x.get('paseoFijo') for x in (pg.evaluate("App._wz && App._wz.args") or []) if x['city'] == 'hallstatt']
         # v58.66 (volver a la misma ciudad): sin alojamiento cargado, las dos estadías del pueblo se arman juntas, en una sola llamada con todos
         # sus días; antes eran dos llamadas ([W, None]). El caso de dos llamadas (alojamientos distintos) lo comprueba t84, secciones E y E2.

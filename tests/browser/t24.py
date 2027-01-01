@@ -259,6 +259,9 @@ with sync_playwright() as p:
         pg.evaluate("window.dispatchEvent(new Event('offline'))"); pg.wait_for_timeout(400)
         chk(pg.evaluate("document.querySelector('#offbar').classList.contains('show')") and 'Sin conexión' in sel(pg,'#offbar'), 'Sin conexión: aparece el cartel')
         if W == 390: pg.screenshot(path=OUT+'v39_offbar_390.png')
+        # (el cartel baja con una animación: en una máquina lenta, a los 400 ms todavía está bajando. Se espera a que llegue, hasta 5 s, y recién ahí se mide. 01/01/2027, GitHub)
+        try: pg.wait_for_function("document.querySelector('#offbar').getBoundingClientRect().top >= 0", timeout=5000)
+        except Exception: pass
         r = pg.evaluate("(() => { const e = document.querySelector('#offbar').getBoundingClientRect(); return [e.left >= 0, e.right <= innerWidth, e.top >= 0] })()")
         chk(all(r), 'Sin conexión: el cartel entra en la pantalla', r)
         pg.evaluate("window.dispatchEvent(new Event('online'))"); pg.wait_for_timeout(400)

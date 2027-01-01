@@ -4,7 +4,11 @@ import { hm, fmt } from './utils.js';
 export const START_DEFAULT = 9 * 60 + 30;    // el día arranca a las 09:30 si no se elige otra hora
 export const START_MIN = 7 * 60;             // lo más temprano que se puede arrancar
 export const FROM_MAX = 23 * 60 + 45;        // lo más tarde que ofrece el campo «Desde las»
-export const UNTIL_DEFAULT = 19 * 60 + 30;   // fin de jornada que se propone al tocar «Terminar antes de las» (sin tocarlo, el día no tiene límite)
+export const UNTIL_DEFAULT = 19 * 60 + 30;   // fin de jornada recomendado (Relajado y Equilibrado)
+// v58.72 · Lo que «Planificación inteligente» trae puesto, para cambiarlo si se quiere (pedido de Franco del 31/12/2026: «que venga seteado así pero que lo
+// puedan modificar»; «para Intenso me gusta 20:30»). START_DEFAULT (09:30) sigue siendo la hora de la app: los días armados a mano no se corren.
+export const INICIO_RECOMENDADO = 9 * 60;
+export const finRecomendado = pace => (pace === 'intenso' ? 20 * 60 + 30 : UNTIL_DEFAULT);
 const MIN_SPAN = 90;                         // «Hasta las» tiene que dejar al menos 1 h 30 min desde que arranca el día
 
 const minutes = text => { if (!text || typeof text !== 'string' || !/^\d{1,2}:\d{2}$/.test(text)) return null; const m = hm(text); return Number.isFinite(m) ? m : null; };
@@ -33,10 +37,11 @@ export function copyFrom(text, minFrom = 0) {
 
 // ---------- v58.71 · con qué hora abre el selector la primera vez que se toca un campo vacío ----------
 // Un campo de hora vacío abre, en el teléfono, en la hora del momento («vienen horarios raros»). Por eso, al tocarlo, se carga una hora con sentido.
-// «Terminar antes de las»: 19:30; si el día arranca tan tarde que no quedan 1 h 30 min, 2 horas después del arranque. hasta: lo que deja el traslado de ese día.
-export function topeAlTocar(from, hasta = Infinity) {
+// «Terminar antes de las»: la recomendada (rec: 19:30, o 20:30 en Intenso); si el día arranca tan tarde que no quedan 1 h 30 min, 2 horas después del
+// arranque. hasta: lo que deja el traslado de ese día.
+export function topeAlTocar(from, hasta = Infinity, rec = UNTIL_DEFAULT) {
   const f = Number.isFinite(from) ? from : START_DEFAULT, h = Number.isFinite(hasta) ? Math.floor(hasta / 15) * 15 : Infinity;
-  const base = f + MIN_SPAN <= UNTIL_DEFAULT ? UNTIL_DEFAULT : Math.min(FROM_MAX, f + 120);
+  const base = f + MIN_SPAN <= rec ? rec : Math.min(FROM_MAX, f + 120);
   return h >= f + MIN_SPAN ? Math.min(base, h) : base;
 }
 // El traslado entre ciudades: la salida, al mediodía; la llegada, 2 horas después de la salida. Si da la vuelta, es del día siguiente; si solo se puede
@@ -48,7 +53,7 @@ export function trasladoAlTocar(campo, salida, { mismoDia = false, mas = 0 } = {
   const m = (s == null ? MEDIODIA : s) + 120 + mas;
   return fmt(mismoDia ? Math.min(FIN_DEL_DIA, m) : m % 1440);
 }
-// ¿Lo que deja el traslado de salida (hasta) no alcanza para armar nada? Con menos de 75 minutos el armado saltea un día vacío (blockedDay, en autoplan.js).
+// ¿Lo que queda hasta la hora de terminar o el traslado (hasta) no alcanza para armar nada? Con menos de 75 minutos el armado saltea un día vacío (blockedDay, en autoplan.js).
 // completa: el día ya tiene visitas y se le suman otras; ahí ese mínimo no corre.
 const MIN_ARMADO = 75;
 export const sinTiempo = (from, hasta, completa = false) => Number.isFinite(hasta) && hasta - from < (completa ? 1 : MIN_ARMADO);

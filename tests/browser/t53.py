@@ -101,6 +101,8 @@ with sync_playwright() as p:
         s = S(pg); t = s['transfers'].get('L1>L2') or {}; c = cnt(s)
         chk(t.get('arrDate') == '2027-01-14' and t.get('depT') == '20:00' and not t.get('arrPick'), 'C5: se guarda la llegada el mismo día, como propuesta (no elegida a mano)', t)
         chk(all(c.get(k, 0) >= 2 for k in range(7)), 'C6: se arman los 7 días', dict(sorted(c.items())))
+        # v58.72: los paseos a pie vienen prendidos y el armado puede traer un aviso («Por cercanía, Día 1 tiene 2 paseos…»): se cierra, como la persona
+        if dlg_open(pg): cerrar_dlg(pg); pg.wait_for_timeout(300)
         pg.evaluate("App.tab('dest')"); pg.wait_for_timeout(300)
         tj = pg.locator('.trcard').inner_text()
         chk('primer día se arma completo' in tj and 'hasta las 23:40' not in tj, 'C7: la tarjeta dice que el primer día en Florencia se arma completo', tj[-200:])

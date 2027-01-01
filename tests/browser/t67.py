@@ -4,7 +4,12 @@
 # al planificador en cada ciudad (límites por día, ritmo, horarios, excluidos, imprescindibles, excursiones, entradas, tope por persona…),
 # el «no antes de las…» de cada día y lo que quedaba guardado con el viaje (assets/wz_parity.json). Acá se manejan los mismos casos
 # por la pantalla nueva y se compara dato por dato. El tiempo de cálculo no se compara (depende de la máquina): se mira lo que entra, no el itinerario.
-import sys, json; sys.path.insert(0, '/tmp/h8')
+#
+# v58.72 · El asistente trae puesto lo recomendado (09:00 a 19:30, o a 20:30 en Intenso, y «Paseos a pie» según los intereses): es un cambio pedido, y
+# lo grabado es de cuando venía 09:30, sin límite y sin paseos. La comparación se hace en dos partes, para no aflojarla:
+#   1) los 14 casos, poniendo A MANO lo que antes venía puesto (salvo lo que el caso ya cambia): el armado tiene que recibir lo mismo que antes;
+#   2) 5 casos sin tocar nada de eso: lo único distinto de lo grabado tiene que ser lo que ahora viene puesto (ver con_lo_puesto), dato por dato.
+import sys, json, copy; sys.path.insert(0, '/tmp/h8')
 from datetime import date
 from h import *
 from wz_casos import CASOS, resumen
@@ -40,11 +45,12 @@ def dif(a, b, ruta=''):
     return [] if a == b else [f'{ruta}: {a!r} ≠ {b!r}']
 
 
-def manejar(pg, ops):
+def manejar(pg, ops, como_antes=True):
     """Lo que elige la persona en cada caso, por la pantalla nueva: paso 1 (ritmo), paso 2 (horarios y días) y paso 3 (visitas)."""
     if ops.get('pace'): pg.evaluate("v => document.querySelector('.wz input[name=pf_pace][value=' + v + ']').click()", ops['pace'])
     wz_seguir(pg)
-    if 'gen' in ops: wz_general(pg, desde=ops['gen'].get('from'), maxima=ops['gen'].get('hard'))
+    gen = ops.get('gen') or {}
+    if como_antes or gen: wz_general(pg, desde=gen.get('from') or '09:30', maxima=gen.get('hard') or False)
     for k, d in (ops.get('days') or {}).items():
         completa = d.get('mode') == 'fill'   # en un día que se completa, la hora es «Sumar visitas desde las»
         wz_dia(pg, k, on=d.get('on'), modo=d.get('mode'), sumar=d.get('from') if completa else None, desde=None if completa else d.get('from'), maxima=d.get('hard'))
@@ -53,6 +59,7 @@ def manejar(pg, ops):
     if ops.get('walks'):
         assert not pg.is_disabled('#w_paseos'), 'esta ciudad no tiene paseos'
         pg.check('#w_paseos'); pg.wait_for_timeout(100); wz_contador(pg, 'paseo', ops['walks'])
+    elif como_antes: pg.uncheck('#w_paseos'); pg.wait_for_timeout(100)
     if ops.get('free'): wz_gratis(pg, bool(ops.get('outside')))
     if 'cap' in ops: wz_tope(pg, ops['cap'])   # por persona: el asistente guarda el total del grupo, como antes
     if ops.get('exc'): wz_excursiones(pg, ops['exc'])
@@ -115,10 +122,35 @@ def los_tipicos(n, r):
         chk((tip is None and not espera) or (tip is not None and tip == espera), f'{n}: en {a.get("city")}, el armado recibe los paseos típicos solo si se pidieron paseos y la ciudad tiene su lista (v58.68)', [tip, espera])
 
 
+# v58.72 · `general`: un dato nuevo en cada día, que viaja solo si su hora de terminar es la del horario general (la de todos los días) y no una propia
+# ni la de un traslado. Como los otros, se comprueba contra lo que tiene que valer y recién después se aparta.
+def la_hora_general(n, r, caso):
+    hard = ((caso['ops'].get('gen') or {}).get('hard'))
+    for a in r['args']:
+        tiene = [s.pop('general', None) for s in a['slots']]
+        chk(tiene == [True if hard else None] * len(a['slots']), f'{n}: en {a.get("city")}, el armado sabe si la hora de terminar es la general (v58.72)', tiene)
+
+
+# v58.72 · Lo grabado, con lo que ahora viene puesto y nada más: los días que iban de 09:30 a «sin límite» van de 09:00 a la hora recomendada para el
+# ritmo (`general`), un día que se completa conserva su «desde» y suma esa hora, y los paseos van 1 por día (en todos estos casos el interés es 3).
+SIN_TOCAR = ('base', 'guardados', 'completar', 'elecciones', 'traslado_omitido')
+def con_lo_puesto(r, caso):
+    r = copy.deepcopy(r); hasta = 1230 if caso['ops'].get('pace') == 'intenso' else 1170
+    propios = {int(k.split(':')[1]) for c in ('limits', 'starts') for k in (caso['setup'].get('extra') or {}).get(c, {})}
+    for a in r['args']:
+        a['perDay']['paseo'] = 1
+        for i, s in enumerate(a['slots']):
+            if i in propios or 'until' in s and s['until'] is not None: continue
+            if s['from'] == 570: s['from'] = 540
+            s['until'] = hasta; s['general'] = True
+    return r
+
+
 with sync_playwright() as p:
     b = browser(p)
-    for c in CASOS:
+    for c, sin_tocar in [(c, False) for c in CASOS] + [(c, True) for c in CASOS if c['n'] in SIN_TOCAR]:
         n = c['n']; antes = GRABADO[n]
+        if sin_tocar: antes = con_lo_puesto(antes, c); n += ' (sin tocar nada)'
         pg, errs = mk(b, 390)
         try:
             pg.route('**/api.frankfurter.*/**', lambda r: r.abort())   # sin cotizaciones nuevas: el tope no depende del día en que se corre
@@ -126,7 +158,7 @@ with sync_playwright() as p:
                 pg.goto('http://localhost:5240/'); pg.evaluate("s => localStorage.setItem('viajes-settings-v1', JSON.stringify(s))", c['ajustes'])
             setup(pg, **c['setup'])
             wz_abrir(pg, 1, ms=1)
-            manejar(pg, c['ops'])
+            manejar(pg, c['ops'], not sin_tocar)
             pg.wait_for_timeout(420)   # «Generar itinerario» no responde en los primeros 0,4 s de la pantalla (doble toque)
             pg.click('#wgo'); pg.wait_for_function("!document.getElementById('thinking') && App._wz", timeout=120000); pg.wait_for_timeout(700)
             estado = S(pg); ahora = resumen(pg.evaluate("App._wz"), estado)
@@ -135,6 +167,13 @@ with sync_playwright() as p:
         datos_del_reparto(n, ahora, estado)   # v58.59: los dos datos nuevos se comprueban aparte y se apartan (ver arriba)
         lo_que_ya_visita(n, ahora, estado, c)   # v58.67: lo mismo con «yaVisita»
         los_tipicos(n, ahora)                   # v58.68: y con «tipicos»
+        if sin_tocar:
+            # las 09:00 quedan como hora de empezar de cada día que se armó con ellas (y solo de esos)
+            esperan = {k: v for k, v in antes['starts'].items() if v is not None}
+            arman = {k: s['from'] for a in antes['args'] for k, s in [(str((date.fromisoformat(f) - INICIO).days), s) for f, s in zip(a['dates'], a['slots'])]}
+            chk(len([v for v in ahora['starts'].values() if v == 540]) == len([v for v in arman.values() if v == 540]) and all(ahora['starts'].get(k) == v for k, v in esperan.items()), f'{n}: las 09:00 quedan en los días armados con ellas; las horas que ya tenía el viaje no se tocan', [ahora['starts'], esperan, arman])
+            antes['starts'] = ahora['starts']; antes['guardado']['starts'] = ahora['guardado']['starts']
+        else: la_hora_general(n, ahora, c)      # v58.72: y con «general»
         for que, claves in (('qué ciudades y qué días se arman', ('city', 'days', 'dates', 'start', 'center', 'hotel', 'noFree')),
                             ('máximos por día, ritmo y si los límites son flexibles', ('perDay', 'pace', 'slack')),
                             ('desde y hasta cuándo se arma cada día, y qué visitas se conservan', ('slots',)),

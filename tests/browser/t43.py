@@ -358,18 +358,18 @@ with sync_playwright() as p:
         pg, errs = mk(b, 390)
         abrir_wiz(pg, paso=2)
         # v58.49: hay un «Horario general» para todos los días (antes, «Desde las» y «Hasta las» en cada día). Cada fila de «Días a planificar» dice el horario de ese día.
-        # v58.71: «Empezar a las» y «Terminar antes de las» están siempre a la vista. Arranca a las 09:30 y «Sin límite»; al tocar la segunda queda 19:30
-        # (antes había que pasar de «Según mi ritmo» a «Hora máxima» para verla).
-        antes = filas(pg); modo = con_limite(pg)
+        # v58.71: «Empezar a las» y «Terminar antes de las» están siempre a la vista. v58.72: vienen puestas en 09:00 y 19:30 (antes, 09:30 y «Sin límite»);
+        # se le puede quitar el límite y, al tocar el campo, vuelve 19:30.
+        puesto = filas(pg); modo = con_limite(pg); prop = propios(pg); wz_final(pg, 'pace'); antes = filas(pg)
         ayuda1 = fila(pg, '.wzgen')
         wz_final(pg, 'hard'); ayuda2 = fila(pg, '.wzgen')
-        chk(pg.input_value('#wg_from') == '09:30' and pg.input_value('#wg_until') == '19:30' and antes == ['Desde las 09:30'] * 5 and filas(pg) == ['09:30 – 19:30'] * 5, 'E2: cada día arranca a las 09:30 y, si se pide una hora máxima, termina a las 19:30', (pg.input_value('#wg_from'), pg.input_value('#wg_until'), antes, filas(pg)))
+        chk(pg.input_value('#wg_from') == '09:00' and pg.input_value('#wg_until') == '19:30' and puesto == ['09:00 – 19:30'] * 5 and antes == ['Desde las 09:00'] * 5 and filas(pg) == ['09:00 – 19:30'] * 5, 'E2: cada día viene de 09:00 a 19:30; sin límite, «Desde las 09:00»; y al pedirlo de nuevo, 19:30', (puesto, pg.input_value('#wg_from'), pg.input_value('#wg_until'), antes, filas(pg)))
         # la aclaración: textos cortos en la tarjeta (antes, un párrafo). Que no se puede empezar antes de las 07:00 se avisa al intentarlo.
         wz_hora(pg, '#wg_from', '06:00'); pg.wait_for_timeout(420); pg.click('#wznext'); pg.wait_for_timeout(500)
         aviso = pg.evaluate("document.querySelector('#toast').textContent")
         chk('Empezar a las' in ayuda1 and 'Terminar antes de las' in ayuda1 and 'Sin límite' in ayuda1 and 'Cada día termina según tu ritmo de viaje.' in ayuda1 and 'Quitar límite' not in ayuda1 and 'Quitar límite' in ayuda2 and 'Vale para los días sin horario propio.' in ayuda2
             and 'a partir de las 07:00' in aviso and wz_paso(pg) == [2, ''], 'E2: la tarjeta explica «Empezar a las» y «Terminar antes de las» (sin límite y con límite), y avisa que se empieza desde las 07:00', (ayuda1, ayuda2, aviso, wz_paso(pg)))
-        chk(modo is False and propios(pg) == [False] * 5, 'E2: el horario general arranca «Sin límite» y ningún día tiene horario propio', (modo, propios(pg)))
+        chk(modo is True and prop == [False] * 5, 'E2: el horario general arranca con la hora recomendada y ningún día tiene horario propio', (modo, prop))
         chk(not [e for e in errs if 'PAGEERR' in e], 'E2: sin errores de página', errs[:2])
         pg.close()
 
@@ -407,12 +407,12 @@ with sync_playwright() as p:
         s = S(pg); ids = asignados(pg)
         chk(len(ids) >= 10, 'E4: se arma el itinerario', len(ids))
         chk(s.get('limits', {}) == {}, 'E4: el 19:30 de la hora máxima no queda guardado como límite en ningún día', s.get('limits'))
-        chk(s.get('starts', {}) == {}, 'E4: el 09:30 de «Empezar a las» no queda guardado como arranque elegido en ningún día', s.get('starts'))
+        chk(len(s.get('starts', {})) == 5 and set(s['starts'].values()) == {540}, 'E4: cada día queda arrancando a las 09:00 (v58.72)', s.get('starts'))
         chk('r-coliseo' in ids, 'E4: (control) sin excluir nada, el Coliseo está', ids)
-        chk(not [i for i in ids if i.startswith('w-r-')], 'E4: (control) sin pedirlos, no hay paseos a pie', [i for i in ids if i.startswith('w-r-')])
+        chk(1 <= len([i for i in ids if i.startswith('w-r-')]) <= 5, 'E4: con interés 3 hay paseos a pie, uno por día como mucho (v58.72; antes, solo si se los pedía)', [i for i in ids if i.startswith('w-r-')])
         chk(s['autoPrefs'].get('exclude') == [], 'E4: no quedan exclusiones guardadas', s['autoPrefs'].get('exclude'))
         pg.evaluate("App.tab('trip')"); pg.wait_for_timeout(700)
-        chk('Elegiste terminar a las' not in pg.evaluate("document.body.innerText"), 'E4: Mi viaje no muestra avisos de «terminar a las»')
+        chk('Elegiste' not in pg.evaluate("document.body.innerText"), 'E4: Mi viaje no muestra avisos de «Elegiste empezar…» ni «Elegiste terminar…»')
         chk(not [e for e in errs if 'PAGEERR' in e], 'E4: sin errores de página', errs[:2])
         pg.close()
 
@@ -423,7 +423,8 @@ with sync_playwright() as p:
         t = mtxt(pg)
         # v58.49: «Paseos a pie» (antes «Incluir paseos a pie») es un interruptor; «Máximo por día» aparece al prenderlo, con su contador (antes era un campo apagado).
         chk('Paseos a pie' in fila(pg, 'label.wzline:has(#w_paseos)') and not pg.is_disabled('#w_paseos'), 'E5: aparece «Paseos a pie»', fila(pg, 'label.wzline:has(#w_paseos)'))
-        chk(not pg.is_checked('#w_paseos') and pg.locator('#wzwalkn .wzstepper').count() == 0, 'E5: el máximo de paseos no aparece hasta prender «Paseos a pie»', fila(pg, '#wzwalkn'))
+        chk(pg.is_checked('#w_paseos'), 'E5: viene prendido, porque el interés por los paseos es 3 (v58.72)'); pg.uncheck('#w_paseos'); pg.wait_for_timeout(120)
+        chk(pg.locator('#wzwalkn .wzstepper').count() == 0, 'E5: el máximo de paseos no aparece hasta prender «Paseos a pie»', fila(pg, '#wzwalkn'))
         # v58.71: el aviso de los restaurantes pasó a «Mi viaje», donde se ve el itinerario armado (lo mira t89); en el asistente no queda ninguna nota de ese tipo
         chk('no se agregan solos' not in t.lower() and 'restaurantes' not in t.lower(), 'E5: el paso 3 no habla de los restaurantes (ese aviso está en «Mi viaje»)', t[-300:])
         pg.check('#w_paseos'); pg.wait_for_timeout(150)
@@ -468,8 +469,8 @@ with sync_playwright() as p:
         f = filas(pg); wz_dia(pg, 1, propio=True, guardar=False); wz_final(pg, 'hard', None, 1); h1 = pg.input_value('#wd_until_1')
         wz_seguir(pg)
         chk('Coliseo' in fila(pg, '#exclbtn'), 'E5: al volver a abrir, el Coliseo sigue excluido', fila(pg, '#exclbtn'))
-        chk(f[0] == '09:30 – 17:00' and f[1] == 'Desde las 09:30' and h1 == '19:30', 'E5: el día con límite muestra 17:00; los demás no tienen, y si se les pide una hora máxima se ofrece 19:30', (f, h1))
-        chk(pg.is_checked('#w_paseos') is False, 'E5: «Paseos a pie» arranca apagado cada vez')
+        chk(f[0] == '09:00 – 17:00' and f[1] == '09:00 – 19:30' and h1 == '19:30', 'E5: el día con límite muestra 17:00; los demás siguen con la recomendada', (f, h1))
+        chk(pg.is_checked('#w_paseos') is True, 'E5: «Paseos a pie» vuelve a venir según los intereses (v58.72; antes, apagado cada vez)')
         wz_sub(pg, '#exclbtn', 'pick'); pg.wait_for_timeout(200); pg.click('#wzcats .mcat:has-text("Monumentos")'); pg.wait_for_timeout(200)
         chk(pg.evaluate("document.querySelector('#exclbox .mrow:has(input:checked) .mname')?.innerText") == 'Coliseo', 'E5: y el Coliseo sigue marcado en la lista')
         chk(not [e for e in errs if 'PAGEERR' in e], 'E5: sin errores de página', errs[:2])

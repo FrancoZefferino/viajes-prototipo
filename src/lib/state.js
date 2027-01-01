@@ -82,6 +82,7 @@ function cleanAuto(a, base) {
   // v58.49: los horarios que recuerda «Planificación inteligente» (general y propios de cada día). Un viaje de antes no los tiene: no se inventa el campo
   const h = cleanHours(o.hours);
   if (h) o.hours = h; else delete o.hours;
+  if (typeof o.walks !== 'boolean') delete o.walks;   // v58.72: «Paseos a pie» prendido o apagado a mano; sin el campo, según los intereses
   return o;
 }
 // El presupuesto guardado, saneado (importes finitos y positivos, estados y categorías conocidos)

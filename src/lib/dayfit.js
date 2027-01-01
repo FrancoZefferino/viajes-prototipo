@@ -184,6 +184,7 @@ export function repairDays(o = {}) {
   const J = journeys();
   const days = [...new Set(o.days || J.map(j => j.k))].filter(k => J[k]).sort((a, b) => a - b), inDays = new Set(days);
   const must = new Set(o.must || []), made = new Set((o.made || []).filter(e => S.assign.includes(e)));
+  const topes = o.topes || {};   // v58.72: los días cuya hora de terminar es la recomendada (para decir cuál es, no «la que elegiste»)
   const budget = dayBudgetOf(o.pace), slack = o.slack !== false, maxEval = o.maxEval ?? 400, maxMs = o.maxMs ?? 2500, t0 = Date.now();
   const log = { moved: [], swapped: [], removed: [], left: [], notes: [], evals: 0, stopped: false };
   let cache = new Map();   // cómo está cada día mientras no cambie nada
@@ -408,10 +409,12 @@ export function repairDays(o = {}) {
   else if (removed.length) log.notes.push(`Saqué ${removed.length} visitas que no entraban en su horario y no tenían otro día ni otro lugar parecido: ${lst(removed, r => `${q(r.name)} (${dl(r.day)})`)}.`);
   for (const r of log.removed.filter(x => x.para)) log.notes.push(`Saqué ${q(r.name)} del ${dl(r.day)} para llegar a tiempo a ${q(r.para)}: no había otro día ni otro lugar parecido.`);
   // v58.65: lo que se tocó para que el día termine dentro de su límite, con su motivo (el traslado o la hora que eligió la persona)
-  const PARA = { traslado: 'termine antes de tu traslado', limite: 'termine a la hora que elegiste' };
-  for (const m of log.moved.filter(x => PARA[x.motivo])) log.notes.push(`Pasé ${q(m.name)} del ${dl(m.from)} al ${dl(m.to)} para que el ${dl(m.from)} ${PARA[m.motivo]}.`);
-  for (const w of log.swapped.filter(x => PARA[x.motivo])) log.notes.push(`Cambié ${q(w.outName)} por ${q(w.inName)} el ${dl(w.day)} para que ${PARA[w.motivo]}.`);
-  for (const x of log.removed.filter(y => PARA[y.motivo])) log.notes.push(`Saqué ${q(x.name)} del ${dl(x.day)} para que ${PARA[x.motivo]}: no había otro día ni otro lugar parecido.`);
+  // v58.72: si la hora de terminar es la recomendada (topes: { día: minutos }), no se dice «la hora que elegiste»: se dice cuál es
+  const para = (motivo, d) => (motivo === 'traslado' ? 'termine antes de tu traslado' : topes[d] != null ? `termine antes de las ${fmt(topes[d])}` : 'termine a la hora que elegiste');
+  const conMotivo = x => x.motivo === 'traslado' || x.motivo === 'limite';
+  for (const m of log.moved.filter(conMotivo)) log.notes.push(`Pasé ${q(m.name)} del ${dl(m.from)} al ${dl(m.to)} para que el ${dl(m.from)} ${para(m.motivo, m.from)}.`);
+  for (const w of log.swapped.filter(conMotivo)) log.notes.push(`Cambié ${q(w.outName)} por ${q(w.inName)} el ${dl(w.day)} para que ${para(w.motivo, w.day)}.`);
+  for (const x of log.removed.filter(conMotivo)) log.notes.push(`Saqué ${q(x.name)} del ${dl(x.day)} para que ${para(x.motivo, x.day)}: no había otro día ni otro lugar parecido.`);
   const fuera = log.left.filter(x => x.kind !== 'tarde');
   if (fuera.length) log.notes.push(`${fuera.length === 1 ? 'Una visita no entra' : fuera.length + ' visitas no entran'} del todo en su horario: ${lst(fuera, x => `${q(x.name)} (${dl(x.day)})`)}. Tocá el día para ver cómo arreglarlo.`);
   for (const x of log.left.filter(y => y.kind === 'tarde')) log.notes.push(`${dl(x.day)}: ${x.text}`);
