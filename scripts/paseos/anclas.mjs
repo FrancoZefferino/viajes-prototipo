@@ -72,12 +72,12 @@ export function resolver(ref, datos) {
   return mal('no tiene la forma b:<id>, wd:Q…, osm:n…, osm:w… u osm:r… (con @fracción opcional en una vía)');
 }
 
-// Los lugares de la ciudad tal como los usa la app (sin sus paseos).
+// Los lugares de la ciudad tal como los usa la app (sin sus paseos). También los repetidos (v58.69): un paseo puede pasar por uno (la Fuente de Neptuno, en su plaza).
 export async function lugaresDe(ciudad) {
   const { rawOf } = await import('../ciudades-fuente.mjs');
   const D = await import('../../src/data/index.js');
   if (!D.isLoaded(ciudad)) D.registerCity(ciudad, await rawOf(ciudad));
-  return D.cityItems(ciudad).filter(it => it.cat !== 'paseo');
+  return D.cityAll(ciudad).filter(it => it.cat !== 'paseo');
 }
 
 // Junta todo lo bajado de una ciudad: { belanco, wd, osm, wikis, wv }. Lo usan el generador y la etapa que pide los trazados (paseost):

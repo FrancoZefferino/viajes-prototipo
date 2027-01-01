@@ -7,7 +7,7 @@ import '../../tests/support/cargar-todo.mjs';   // deja cargadas las ciudades li
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { CITIES } from '../../src/data/cities.js';
-import { cityItems } from '../../src/data/index.js';
+import { cityAll } from '../../src/data/index.js';   // v58.69: también los lugares repetidos: un viaje guardado que usa uno de arriba tiene que seguir subiendo
 import { distKm } from '../../src/lib/utils.js';
 import { DEFINICIONES } from './definiciones.mjs';
 
@@ -168,7 +168,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const c = CITIES.find(x => x.id === ciudad), f = `${RAW}/transporte/${ciudad}.json`;
     if (!c) { errores.push(`${ciudad}: no es una ciudad de la app`); continue; }
     if (!existsSync(f)) { errores.push(`${ciudad}: falta ${f}`); continue; }
-    const items = cityItems(ciudad), r = armarCiudad(ciudad, DEFINICIONES[ciudad], JSON.parse(readFileSync(f, 'utf8')), items);
+    const items = cityAll(ciudad), r = armarCiudad(ciudad, DEFINICIONES[ciudad], JSON.parse(readFileSync(f, 'utf8')), items);
     errores.push(...r.errores);
     datos[ciudad] = { s: r.subidas, f: r.fuera };
     controles[ciudad] = control(ciudad, c.name, r, DEFINICIONES[ciudad], items);
@@ -178,7 +178,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   }
   // todo el catálogo: lo descrito como montaña, cima o glaciar en ciudades que todavía no tienen subidas (para decidir las próximas)
   const sosp = [];
-  for (const c of CITIES.filter(x => x.ready && !DEFINICIONES[x.id])) for (const it of cityItems(c.id)) if (it.cat !== 'paseo' && DE_MONTANA.test(it.desc || '')) sosp.push(`| ${c.name} | ${it.name} | ${it.desc} |`);
+  for (const c of CITIES.filter(x => x.ready && !DEFINICIONES[x.id])) for (const it of cityAll(c.id)) if (it.cat !== 'paseo' && DE_MONTANA.test(it.desc || '')) sosp.push(`| ${c.name} | ${it.name} | ${it.desc} |`);
   const textoSosp = ['# Lugares descritos como montaña, cima o glaciar en ciudades sin subidas cargadas (control generado)', '',
     'No cambia nada en la app: es la lista para decidir las próximas ciudades. Hoy el armado los trata como cualquier lugar.', '', `Son ${sosp.length}.`, '', '| Ciudad | Lugar | Descripción |', '|---|---|---|', ...sosp, ''].join('\n');
   console.log(`Catálogo: ${sosp.length} lugares descritos como montaña, cima o glaciar en ciudades sin subidas cargadas`);

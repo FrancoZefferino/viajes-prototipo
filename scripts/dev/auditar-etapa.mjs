@@ -11,7 +11,7 @@ import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import '../../tests/unit/fakeenv.mjs';
 import { cargarTodo } from '../ciudades-fuente.mjs';
-import { cityItems } from '../../src/data/index.js';
+import { cityAll } from '../../src/data/index.js';   // v58.69: se audita todo lo generado, también los repetidos que no se ofrecen
 import { hoursState, priceState } from '../../src/lib/estado.js';
 import { compararFila, muestra, resumir, confirmadoSinFuente, esPrincipal, otraCiudad, posiblesRepetidos } from '../importador/verificar.mjs';
 import { CITIES } from '../../src/data/cities.js';
@@ -40,7 +40,7 @@ for (const a of ALTAS) {
   const ruta = resolve('src/data/gen', id + '.js');
   if (!existsSync(ruta)) { filas.push(`| ${nombre} | sin archivo de lugares |`); continue; }
   const { GEN } = await import(pathToFileURL(ruta).href + '?t=' + Date.now());
-  const items = new Map(cityItems(id).map(it => [it.id, it])), vf = leer(`${id}.vf.json`), osm = leer(`${id}.osm.json`) || {}, osmn = leer(`${id}.osmn.json`) || [];
+  const items = new Map(cityAll(id).map(it => [it.id, it])), vf = leer(`${id}.vf.json`), osm = leer(`${id}.osm.json`) || {}, osmn = leer(`${id}.osmn.json`) || [];
   const nativos = new Map(osmn.map(e => [e.k, e]));
   const n = GEN.length, esWd = f => /^Q\d+$/.test(f[0]);
   const cuenta = () => ({ confirmado: 0, estimado: 0, sinDato: 0, total: 0 });

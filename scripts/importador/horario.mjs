@@ -43,6 +43,10 @@ function ventanas(txt) {   // «09:00-13:00,14:00-18:00» → [540, 1080] (de la
   return Number.isFinite(ini) ? [ini, fin] : null;
 }
 
+// La mañana en una regla y la tarde en otra, para los mismos días: «Mo-Sa 10:00-13:00; Mo-Fr 15:00-17:30» (la iglesia del Carmen de Faro). Para la norma de OpenStreetMap la segunda reemplaza a
+// la primera, pero si las horas no se pisan quien lo cargó quiso decir las dos: se toman juntas, igual que «10:00-13:00,15:00-17:30» en una sola regla. Si se pisan, reemplaza, como siempre.
+const juntar = (antes, valor) => (Array.isArray(antes) && Array.isArray(valor) && (valor[0] >= antes[1] || valor[1] <= antes[0]) ? [Math.min(antes[0], valor[0]), Math.max(antes[1], valor[1])] : valor);
+
 // Un horario que cierra de madrugada (a las 06:00 o antes) es un error de carga en OpenStreetMap, no algo que se pueda visitar (caso real: una capilla
 // con «Tu 03:00-05:15»). Lo que pasa de la medianoche ya lo lleva parseHorario a las 23:59, así que esto solo atrapa rangos dentro de la madrugada.
 export const horarioAbsurdo = h => !!h && aMin(h.close) <= 6 * 60;
@@ -56,7 +60,10 @@ export function parseHorario(texto) {
   // Se leen las reglas en orden. Cada una puede traer fechas (temporada). Las reglas sin fechas valen para todo el año.
   const base = Array(7).fill(null);          // por día: null = sin regla, 'off' = cerrado, [abre, cierra] = abierto
   const temporadas = new Map();              // «Apr-Oct» → su propio patrón semanal (parte de lo que valía hasta ahí)
-  const aplicar = (patron, dias, valor) => { for (const d of dias) patron[d] = valor; };
+  const dichos = new Set();                  // «temporada|día» que ya nombró otra regla («» = todo el año): solo entonces la nueva puede ser la otra mitad del día
+  const aplicar = (patron, dias, valor, clave) => {
+    for (const d of dias) { const k = clave + '|' + d; patron[d] = dichos.has(k) ? juntar(patron[d], valor) : valor; if (clave !== undefined) dichos.add(k); }
+  };
   for (const regla of s.split(';').map(r => r.trim()).filter(Boolean)) {
     let resto = regla, clave = null;
     const mf = RE_FECHAS.exec(resto);
@@ -74,8 +81,8 @@ export function parseHorario(texto) {
       if (/^(off|closed)$/i.test(grupo)) valor = 'off';
       else if (RE_HORAS.test(grupo)) { valor = ventanas(grupo); if (!valor) return null; }
       else continue;                         // no se entiende (sunrise, «+», semanas…): se salta esa regla
-      if (clave) { if (!temporadas.has(clave)) temporadas.set(clave, [...base]); aplicar(temporadas.get(clave), dias, valor); }
-      else { aplicar(base, dias, valor); for (const p of temporadas.values()) aplicar(p, dias, valor); }
+      if (clave) { if (!temporadas.has(clave)) temporadas.set(clave, [...base]); aplicar(temporadas.get(clave), dias, valor, clave); }
+      else { aplicar(base, dias, valor, ''); for (const p of temporadas.values()) aplicar(p, dias, valor); }
     }
   }
   const patrones = [...temporadas.values()];

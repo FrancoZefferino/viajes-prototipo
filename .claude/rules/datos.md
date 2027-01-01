@@ -5,6 +5,7 @@ paths:
   - "scripts/dev/altas/**"
   - "docs/ciudades/**"
   - "scripts/paseos/**"
+  - "scripts/repetidos/**"
 ---
 # Datos de lugares y ciudades
 
@@ -15,5 +16,6 @@ paths:
 - **Paseos a pie generados (desde la v58.21).** `src/data/paseos/<ciudad>.js` y `scripts/paseos/controles/<ciudad>.json` los escribe `scripts/paseos/generar.mjs`: no se editan a mano. Se cambia la definición (`scripts/paseos/definiciones/<ciudad>.mjs`) y se genera de nuevo con lo crudo de la rama `importador-datos` (el recorrido que se publica es siempre el que pidió GitHub). Fuentes: OpenStreetMap, Wikidata y Wikivoyage; **no se usa Komoot, AllTrails ni Wikiloc**. Wikivoyage es referencia, no texto: no se copia ni se traduce; el texto es propio, cada hecho cita su fuente y no lleva precios, horarios, distancias ni duraciones. Ninguna coordenada se escribe a mano. Los minutos de un paseo son una estimación por fórmula. `tests/unit/paseos-datos.test.mjs` vuelve a controlar cada paseo publicado contra su registro, y cada paseo se mira sobre el mapa real (`scripts/paseos/hoja.py`) antes de publicarlo. Un paseo «de siempre» que se revisa con este método (París y Roma en la v58.22) conserva su id y su orden y lo declara con `deSiempre: true`; ese campo no va en un paseo nuevo. **El sistema completo (criterios, límites, integración con el armado, casos conocidos y el procedimiento para sumar ciudades) está en `scripts/paseos/LEEME.md`: se lee antes de tocar paseos.**
 - `docs/ciudades/<id>.<huella>.js` los arma `node scripts/build-docs.mjs`; nunca a mano (CI comprueba que salgan idénticos del armado).
 - **Los ids publicados no se cambian ni se sacan sin el OK de Franco**: los viajes guardados de la gente apuntan a ellos.
+- **Un lugar repetido no se borra: se anota** (desde la v58.69). Si con visitar uno ya se vio el otro, va a `scripts/repetidos/lista.mjs` y la app ofrece uno solo; el número publicado sigue en los datos y un viaje guardado que lo usa lo sigue viendo. Los pares parecidos que no son repetidos van a `distintos.mjs`. `node scripts/repetidos/revisar.mjs <ciudad> --rel=<carpeta>` lista los que nadie miró. Para buscar un lugar por su número en un guion o una prueba se usa `cityAll` (todo lo publicado), no `cityItems` (lo que se ofrece). Ver `scripts/repetidos/LEEME.md`.
 - Un cambio de datos es riesgo normal (nivel 1); una etapa de catálogo o una limpieza masiva, nivel 3: auditoría por lotes con `scripts/dev/auditar-etapa.mjs`; lo revisado y conservado queda en `scripts/importador/revisados.mjs`, con su motivo.
 - Al sumar ciudades hay valores fijos en pruebas que dependen del catálogo (`tests/support/catalogo.json`, `t41`, `t43`, `t45`, `t50`, `COUNTRY_RANK`, monedas…). La lista completa está en el documento del Proyecto `claude/estado-actual-y-como-retomar.md` (sección «Dónde está cada cosa», «Qué actualizar en cada etapa»). Conviene correr temprano una pasada de pantalla de diagnóstico para encontrar las expectativas viejas.

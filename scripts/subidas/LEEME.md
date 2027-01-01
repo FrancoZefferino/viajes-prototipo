@@ -167,7 +167,7 @@ La pantalla (`main.js`) pide el lugar principal de la subida obligatoria como im
   cargado el Schwarzsee no entra (tampoco entraba en la v58.60). **Grindelwald** arma 2 visitas en 1 día y deja 3 libres (lo que Franco
   aceptó al sacar las cumbres del armado). Es el mismo caso que Zell am See (Schmittenhöhe), anotado en `t41` desde la v58.11.
   **Decisión de Franco (29/12/2026): «1a ahora y b en siguiente versión».** Las dos ciudades quedan anotadas en `t41` como casos conocidos
-  (`POCOS_POR_SUBIDAS`: un piso de lugares en vez del 80 % y de las 2 visitas por día), y que el armado mida el desvío de un lugar de arriba
+  (`CASOS_CONOCIDOS`: un piso de lugares en vez del 80 % y de las 2 visitas por día), y que el armado mida el desvío de un lugar de arriba
   por su subida se hace en la versión siguiente (es motor; ver la sección 7).
 - **Innsbruck: el armado casi nunca elige la Nordkette.** Es «una visita más» (decisión de Franco), y en el orden de la ciudad quedó en el
   puesto 31 de 33 (el orden sale de la fama en Wikipedia y la Nordkettenbahn tiene pocas páginas). En 6 armados de prueba no entró ninguna
@@ -193,7 +193,7 @@ Segunda tanda prevista: Garmisch (Zugspitze) e Interlaken (Harder Kulm).
 
 **Decidido para la versión siguiente** («1a ahora y b en siguiente versión»):
 - Que el armado mida el desvío de un lugar de arriba por su subida, no en km en línea recta (motor). Al hacerlo, sacar a Zermatt de
-  `POCOS_POR_SUBIDAS` (`tests/browser/t41.py`) si ya no hace falta, y mirar de nuevo el Schwarzsee con alojamiento y la Nordkette.
+  `CASOS_CONOCIDOS` (`tests/browser/t41.py`) si ya no hace falta, y mirar de nuevo el Schwarzsee con alojamiento y la Nordkette.
 
 **Chico, del motor, para la misma versión** (tercera revisión del 29/12/2026; no se tocó el motor después de la última revisión):
 - La clave de la memoria de `planDay` (`optimizer.js`) no incluye `aqui`. Solo importaría si el GPS coincide con el lugar en 4 decimales y

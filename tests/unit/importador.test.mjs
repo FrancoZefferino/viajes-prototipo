@@ -37,6 +37,22 @@ t(eq(H('Mo-Su 10:00-20:00; Dec 25,Jan 01,Jan 06 off'), { open: '10:00', close: '
 t(eq(H('Mo-Su 10:00-20:00; Dec 24 10:00-15:00'), { open: '10:00', close: '20:00', closed: [] }), 'horario real: una fecha suelta con otro horario tampoco', H('Mo-Su 10:00-20:00; Dec 24 10:00-15:00'));
 t(H('closed') === null && H('off') === null, 'horario real: «closed» / «off» solos → null (siempre cerrado: se usa la estimación)');
 t(H('Mo-Fr 09:00-20:00+; Sa 09:00-14:00+') === null, 'horario real: horarios abiertos con «+» no se interpretan → null');
+// v58.69: la mañana en una regla y la tarde en otra. Para la norma de OpenStreetMap la segunda reemplaza a la primera, pero quien lo cargó quiso decir las dos (la iglesia del Carmen de Faro, el
+// Museo Zuloaga de Segovia, el Arqueológico de Split, el Ayuntamiento de Rothenburg): quedaban como si abrieran recién a las 14, 15 o 16, y el armado no propone solo lo que abre tan tarde.
+{
+  const es = (s, open, close, closed, que) => t(eq(H(s), { open, close, closed }), 'horario real: ' + que, H(s));
+  es('Mo-Sa 10:00-13:00; Mo-Fr 15:00-17:30', '10:00', '13:00', [0], 'la mañana de lunes a sábado y la tarde de lunes a viernes → la mañana, que vale todos los días que abre');
+  es('Tu-Su 10:00-14:00; Tu-Sa 16:00-20:00', '10:00', '14:00', [1], 'igual si es el domingo el que abre solo de mañana');
+  es('Mo-Fr 15:00-17:30; Mo-Sa 10:00-13:00', '10:00', '13:00', [0], 'y en el otro orden');
+  es('Mo,Tu,Th 09:00-12:00, Tu 14:00-16:00, Th 14:00-18:00', '09:00', '12:00', [0, 3, 5, 6], 'separado con comas, cada tarde con su hora');
+  es('Mo-Fr 09:00-12:00; Mo-Fr 12:00-18:00', '09:00', '18:00', [0, 6], 'dos tramos seguidos de los mismos días son el día entero, como si estuvieran en una sola regla');
+  es('Jun-Sep: Mo-Su 10:30-18:00;Oct-May: We-Mo 10:00-12:00;Oct-May: We-Mo 14:00-17:00', '10:30', '17:00', [], 'también dentro de una temporada');
+  // lo que no cambia: si se pisan, la segunda reemplaza; «off» reemplaza; y una temporada con otras horas no se suma a las del resto del año (puede ser que en verano abra solo de tarde)
+  es('Mo-Su 09:00-18:00; Sa 10:00-14:00', '10:00', '14:00', [], 'si las horas se pisan, la segunda regla reemplaza a la primera, como siempre');
+  es('Mo-Su 09:00-17:00; Fr 18:00-22:00', '09:00', '17:00', [], 'una noche suelta no cambia el horario de la semana');
+  es('Mo-Sa 10:00-13:00; Mo off; Mo 15:00-18:00', '10:00', '13:00', [0], 'un «off» en el medio borra lo anterior de ese día');
+  t(H('Mo-Su 10:00-13:00; Jun-Sep: Mo-Su 15:00-20:00') === null && H('Apr-Oct: Mo-Sa 10:00-13:00; Nov-Mar: Mo-Sa 15:00-18:00') === null, 'horario real: dos temporadas sin horas en común siguen sin dar un horario para todo el año', [H('Mo-Su 10:00-13:00; Jun-Sep: Mo-Su 15:00-20:00'), H('Apr-Oct: Mo-Sa 10:00-13:00; Nov-Mar: Mo-Sa 15:00-18:00')]);
+}
 
 // ---------- entrada: «fee» y «charge» de OpenStreetMap ----------
 t(eq(parseCobro({ fee: 'no' }, 'EUR'), { ticket: false, price: 0 }), 'cobro: fee=no → gratis', parseCobro({ fee: 'no' }, 'EUR'));
@@ -119,6 +135,19 @@ const imp = [
 const f = fusionar(imp, mano);
 t(f.nuevos.map(x => x.fila.q).join() === 'Q4,Q5', 'unir: se sacan los que ya están escritos a mano (mismo artículo de Wikipedia, o mismo nombre y mismo lugar) y se dejan los demás', f.nuevos.map(x => x.fila.q));
 t(f.repetidos.length === 3 && f.repetidos.every(x => x.con), 'unir: se anota con cuál de los escritos a mano se repetían (para el informe)', f.repetidos.map(x => x.con));
+// v58.69 · La causa de que el Reina Sofía estuviera dos veces: el artículo escrito a mano («Museo_Reina_Sofía») es una redirección y no se parece al título de Wikidata, y el nombre corto no está
+// de corrido dentro del largo. Con el número de Wikidata de lo escrito a mano (lo baja la etapa «relaciones»: raw/rel/<ciudad>.json, «mano») se reconoce igual.
+const manoR = [{ id: 'm-reina', name: 'Museo Reina Sofía', wiki: 'Museo_Reina_Sofía', lat: 40.4080, lng: -3.6946 }, { id: 'm-cristal', name: 'Palacio de Cristal', wiki: 'Palacio_de_Cristal', lat: 40.4136, lng: -3.6820 }];
+const impR = [
+  { fila: F('Museo Nacional Centro de Arte Reina Sofía', ['Q1'], { q: 'Q460889', en: 'Museo_Nacional_Centro_de_Arte_Reina_Sofía', lat: 40.4079, lng: -3.6945 }), tipo: 'museo' },
+  { fila: F('Palacio de Velázquez', ['Q2'], { q: 'Q9053187', en: 'Palacio_de_Velázquez', lat: 40.4153, lng: -3.6816 }), tipo: 'palacio' },
+];
+t(fusionar(impR, manoR).nuevos.length === 2, '(control) unir: sin el número, el Reina Sofía entraría dos veces', fusionar(impR, manoR).nuevos.map(x => x.fila.q));
+const fr = fusionar(impR, manoR, { numeros: { 'm-reina': 'Q460889', 'm-cristal': null } });
+t(fr.nuevos.map(x => x.fila.q).join() === 'Q9053187' && fr.repetidos.map(x => x.fila.q + '=' + x.con).join() === 'Q460889=m-reina' && fr.anotar.length === 0, 'unir: con el número de Wikidata de lo escrito a mano se reconoce aunque el título y el nombre sean otros', [fr.nuevos.map(x => x.fila.q), fr.repetidos.map(x => x.con)]);
+// Lo ya publicado no se saca nunca solo (los viajes guardados apuntan a su número): queda, y se avisa para anotarlo en scripts/repetidos/lista.mjs
+const fp = fusionar(impR, manoR, { numeros: { 'm-reina': 'Q460889' }, publicados: new Set(['Q460889', 'Q9053187']) });
+t(fp.nuevos.map(x => x.fila.q).join() === 'Q460889,Q9053187' && fp.repetidos.length === 0 && fp.anotar.map(x => x.fila.q + '=' + x.con).join() === 'Q460889=m-reina', 'unir: uno que ya está publicado no se saca; se avisa con cuál se repite', [fp.nuevos.map(x => x.fila.q), fp.anotar.map(x => x.con)]);
 
 // ---------- pasar a la forma compacta con que se guarda en la app, y volver ----------
 const ok = { fila: F('catedral de la Almudena', ['Q3'], { q: 'Q555', lat: 40.41571, lng: -3.71418, en: 'Almudena_Cathedral', desEs: 'catedral católica de Madrid' }), tipo: 'iglesia' };

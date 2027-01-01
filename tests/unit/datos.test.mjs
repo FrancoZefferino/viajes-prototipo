@@ -43,14 +43,14 @@ t(busca('').length === ready.length && busca('   ').length === ready.length, 'bu
 t(busca('zzzz').length === 0 && busca('ona').length === 0 && busca('lonx').length === 0, 'buscador: lo que no empieza ninguna palabra (zzzz, «ona» del medio de Barcelona) no encuentra nada', [busca('zzzz'), busca('ona'), busca('lonx')]);
 
 // ---------- ids únicos en toda la app ----------
-const todos = ready.flatMap(c => D.cityItems(c.id));
+const todos = ready.flatMap(c => D.cityAll(c.id));   // v58.69: todo lo publicado, también los repetidos que no se ofrecen (un viaje guardado los puede usar)
 const ids = new Map();
 for (const it of todos) ids.set(it.id, (ids.get(it.id) || 0) + 1);
 t([...ids.values()].every(n => n === 1), 'ids: ningún lugar repetido entre ciudades ni dentro de una', [...ids].filter(([, n]) => n > 1).map(([i]) => i).slice(0, 10));
 
 // ---------- cada lugar trae lo que la app necesita ----------
 const malos = [];
-for (const c of ready) for (const it of D.cityItems(c.id)) {
+for (const c of ready) for (const it of new Set([...D.cityAll(c.id), ...D.cityItems(c.id)])) {   // (lo que se ofrece va aparte porque el que queda de un grupo de repetidos es una ficha nueva: otra duración y, a veces, otro horario)
   if (it.cat === 'paseo') continue;
   const f = [];
   if (!D.CATS[it.cat]) f.push('categoría');
@@ -91,7 +91,7 @@ for (const c of ready) {
     else if (g.wiki && m.wiki && normalizar(g.wiki) === normalizar(m.wiki)) rep.push(g.name + ' = ' + m.name + ' (mismo artículo)');
   }
   t(rep.length === 0, `${c.id}: ningún importado repite uno escrito a mano`, rep.slice(0, 6));
-  const total = mano.filter(it => it.cat !== 'excursion').length + imp.length;
+  const total = D.cityAll(c.id).filter(it => it.id.startsWith('wd-') || !['paseo', 'excursion'].includes(it.cat)).length;   // v58.69: lo que trae el importador más lo escrito a mano, con los repetidos
   // v57.1: cada ciudad trae hasta su «tope» (120 las grandes, 50 las chicas, 40 Niza y Salzburgo) y menos si no hay tantos lugares conocidos; las 12 grandes de la v57 (con lo escrito a mano) quedan cerca de 120
   const tope = (CONF[c.id] || {}).tope || 120, chica = tope <= 50, v57 = ['madrid', 'barcelona', 'berlin', 'munich', 'roma', 'milan', 'venecia', 'lisboa', 'paris', 'praga', 'viena', 'londres'].includes(c.id);
   // Etapa 1: una ciudad con su propio «minimo» (pueblos y ciudades dentro de una región turística: Zermatt, Hallstatt, Sorrento…) se mide con ese mínimo; el resto, con 20 o 30 como siempre.

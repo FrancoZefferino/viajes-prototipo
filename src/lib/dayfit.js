@@ -16,7 +16,7 @@
 // Todo lo que se hace queda en el resultado (moved, swapped, removed) y en frases para avisar (notes).
 // =====================================================================
 import { S } from './state.js';
-import { BY_ID, CLOSED_TXT, cityItems } from '../data/index.js';
+import { BY_ID, CLOSED_TXT, cityRank } from '../data/index.js';
 import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN } from './optimizer.js';
 import { journeys, jour, jNum, hotelOf, dIdx, tripDate } from './trip.js';
 import { fmt } from './utils.js';
@@ -193,7 +193,7 @@ export function repairDays(o = {}) {
   const rankMemo = new Map();
   const rank = id => {   // importancia en su ciudad: cuanto más abajo en la lista, menos importante
     const it = BY_ID[id]; if (!it) return 1e9;
-    if (!rankMemo.has(it.city)) rankMemo.set(it.city, new Map(cityItems(it.city).map((x, i) => [x.id, i])));
+    if (!rankMemo.has(it.city)) rankMemo.set(it.city, cityRank(it.city));   // v58.69: el puesto de siempre (esconder los lugares repetidos no corre a los demás)
     const r = rankMemo.get(it.city).get(id); return r == null ? 1e6 : r;
   };
   const repairable = (e, d) => made.has(e) && S.assign.includes(e) && !locked(e, d);

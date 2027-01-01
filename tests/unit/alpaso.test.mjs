@@ -89,6 +89,10 @@ const mon = r => idsDe(r).filter(id => BY_ID[id].cat === 'monumento');
 // del viaje) y cinco sobre Gran Vía, todos rápidos y gratis. Lo demás de Madrid queda excluido. De los cinco, tres son de los 15 primeros
 // monumentos de Madrid (Cibeles, Metrópolis y Plaza de España) y dos no (la Fuente de Cibeles es el 23.º y Callao el 34.º): esos dos no se
 // suman nunca, por más que el catálogo de prueba sea chico (el puesto es el del catálogo de la ciudad, no el de lo que quedó para elegir).
+// v58.69: la Fuente de Cibeles se ve en la misma visita que la Plaza de Cibeles y la app ya no la ofrece aparte. Acá se prueban reglas del motor, que no cambió
+// (no sumar algo pegado a lo que ya está; solo los 15 primeros de su tipo), así que se usa la lista completa de Madrid, en su orden de siempre. Lo que pasa en
+// la app con un lugar repetido lo prueban repetidos.test.mjs y t87.py.
+{ const lista = D.cityItems('madrid'); lista.splice(0, lista.length, ...D.cityAll('madrid').map(i => BY_ID[i.id])); D.setCityData('madrid'); }
 const LEJOS = ['m-plazamayor', 'm-sol', 'm-alcala'], SOBRE = ['m-cibeles', 'm-granvia', 'm-espana', 'wd-Q2736564', 'wd-Q2099125'];
 const todos = D.cityItems('madrid').map(i => i.id), orden = id => todos.indexOf(id);
 t([...LEJOS, ...SOBRE].every(id => BY_ID[id] && BY_ID[id].cat === 'monumento' && BY_ID[id].visit <= 20 && isFreePlace(BY_ID[id])) && Math.max(...LEJOS.map(orden)) < Math.min(...SOBRE.map(orden))

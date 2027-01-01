@@ -30,6 +30,8 @@
 //   de Franco del 28/12/2026 y se sumó el mirador Welterbe-Blick (agregado).
 // etapa-24.json (v58.61) tampoco suma ciudades: declara como agregado a Innsbruck la Nordkettenbahn (wd-Q1635786, «Top of Innsbruck»: pedido de Franco del 29/12/2026,
 //   para la subida en funicular y teleféricos). Los 30 lugares que ya tenía siguen igual y en el mismo orden.
+// etapa-25.json (v58.69) tampoco: declara corregidas Annecy, Faro, Rothenburg, Segovia y Split, por el horario de 6 lugares que OpenStreetMap trae en dos reglas (mañana y tarde) y se
+//   leía como si la segunda reemplazara a la primera (scripts/importador/horario.mjs). Los ids no cambian; los lugares repetidos de esa versión tampoco los tocan: se anotan aparte.
 //   quitados (opcional): { ciudad: { ids, n, sha256, motivo } } lugares publicados que una etapa sacó a propósito. Un id publicado no se saca sin el OK de Franco
 //   (.claude/rules/datos.md): el motivo es obligatorio y tiene que nombrar ese OK (lo exige tests/unit/ids.test.mjs). n y sha256 son la huella de lo que quedó.
 //   Se guardan con --etapa N --quitar ciudad=motivo (una vez por ciudad): el guion anota como quitados los ids guardados de esa ciudad que hoy no están.
@@ -38,7 +40,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { CITIES } from '../src/data/cities.js';
-import { cityItems } from '../src/data/index.js';
+import { cityAll } from '../src/data/index.js';   // v58.69: todo lo publicado, también los lugares repetidos que ya no se ofrecen (los viajes guardados apuntan a ellos)
 
 const DIR = fileURLToPath(new URL('../tests/unit/fixtures/', import.meta.url));
 export const sha = text => createHash('sha256').update(text).digest('hex');
@@ -47,7 +49,7 @@ const leer = n => JSON.parse(readFileSync(DIR + n, 'utf8'));
 export function snapshot() {
   const ids = {}, hash = {};
   for (const c of CITIES.filter(x => x.ready)) {
-    const items = cityItems(c.id);
+    const items = cityAll(c.id);
     ids[c.id] = items.map(it => it.id);
     hash[c.id] = { n: items.length, sha256: sha(JSON.stringify(items)) };
   }
@@ -73,7 +75,7 @@ function agregadasHoy(base, previas) {
   const out = {};
   for (const [c, b] of Object.entries(base)) {
     if (!CITIES.some(x => x.id === c && x.ready)) continue;
-    const ya = new Set([...b.ids, ...(previas[c] || [])]), nuevos = cityItems(c).map(i => i.id).filter(id => !ya.has(id));
+    const ya = new Set([...b.ids, ...(previas[c] || [])]), nuevos = cityAll(c).map(i => i.id).filter(id => !ya.has(id));
     if (nuevos.length) out[c] = nuevos;
   }
   return out;
@@ -95,7 +97,7 @@ if (entrada) {
     for (const e of previas) for (const [c, l] of Object.entries(e.agregadas || {})) agrAntes[c] = [...(agrAntes[c] || []), ...l];
     const ciudades = {}, agregadas = agregadasHoy(baseAntes, agrAntes);
     for (const c of CITIES.filter(x => x.ready && !baseAntes[x.id])) {
-      const items = cityItems(c.id);
+      const items = cityAll(c.id);
       ciudades[c.id] = { ids: items.map(i => i.id), n: items.length, sha256: sha(JSON.stringify(items)) };
     }
     // datos de ciudades anteriores que esta etapa cambió a propósito (con los mismos ids): se guardan con su motivo (--motivo ciudad=texto, una vez por ciudad)
@@ -103,7 +105,7 @@ if (entrada) {
     const corregidas = {};
     for (const [c, b] of Object.entries(baseAntes)) {
       if (!CITIES.some(x => x.id === c && x.ready)) continue;
-      const extra = new Set(agrAntes[c] || []), items = cityItems(c).filter(i => !extra.has(i.id) && !(agregadas[c] || []).includes(i.id));
+      const extra = new Set(agrAntes[c] || []), items = cityAll(c).filter(i => !extra.has(i.id) && !(agregadas[c] || []).includes(i.id));
       if (JSON.stringify(items.map(i => i.id)) === JSON.stringify(b.ids) && (items.length !== b.n || sha(JSON.stringify(items)) !== b.sha256)) corregidas[c] = { n: items.length, sha256: sha(JSON.stringify(items)), motivo: motivos[c] || '' };
     }
     // lugares publicados que esta etapa sacó a propósito (--quitar ciudad=motivo, una vez por ciudad): los ids guardados de esa ciudad que hoy no están
@@ -111,8 +113,8 @@ if (entrada) {
     const quitados = {};
     for (const [c, motivo] of Object.entries(pedidos)) {
       const b = baseAntes[c]; if (!b) continue;
-      const hoy = new Set(cityItems(c).map(i => i.id)), ids = b.ids.filter(id => !hoy.has(id)); if (!ids.length) continue;
-      const extra = new Set([...(agrAntes[c] || []), ...(agregadas[c] || [])]), items = cityItems(c).filter(i => !extra.has(i.id));
+      const hoy = new Set(cityAll(c).map(i => i.id)), ids = b.ids.filter(id => !hoy.has(id)); if (!ids.length) continue;
+      const extra = new Set([...(agrAntes[c] || []), ...(agregadas[c] || [])]), items = cityAll(c).filter(i => !extra.has(i.id));
       quitados[c] = { ids, n: items.length, sha256: sha(JSON.stringify(items)), motivo: motivo || '' };
     }
     writeFileSync(DIR + `etapa-${n}.json`, JSON.stringify({ etapa: n, ciudades, agregadas, ...(Object.keys(corregidas).length ? { corregidas } : {}), ...(Object.keys(quitados).length ? { quitados } : {}) }) + '\n');
@@ -123,7 +125,7 @@ if (entrada) {
     for (const c of new Set([...Object.keys(base), ...Object.keys(now.ids)])) {
       const b = base[c], extra = new Set(agregadas[c] || []), hoy = (now.ids[c] || []).filter(id => !extra.has(id));
       if (!b || JSON.stringify(b.ids) !== JSON.stringify(hoy)) { dif++; console.log('ids distintos en', c); continue; }
-      const items = cityItems(c).filter(i => !extra.has(i.id));
+      const items = cityAll(c).filter(i => !extra.has(i.id));
       if (items.length !== b.n || sha(JSON.stringify(items)) !== b.sha256) { dif++; console.log('huella distinta en', c); }
     }
     console.log(dif ? `${dif} diferencias` : 'Sin diferencias');

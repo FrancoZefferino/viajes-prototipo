@@ -1,12 +1,14 @@
 // v58.8 · Carga por ciudad: los datos de las ciudades son exactamente los de la v58.7 (y, desde la etapa 1 del catálogo, los guardados de cada etapa).
 // Ningún id desaparece ni cambia de ciudad, ningún id se repite entre ciudades y cada ciudad tiene la misma huella.
 // (Los archivos de comparación salen de scripts/ids-fixture.mjs: la base se generó con el código de la v58.7 y cada etapa suma el suyo con --etapa N.)
+// v58.69: se compara TODO lo publicado (cityAll), también los lugares repetidos que la app ya no ofrece (509): los viajes guardados apuntan a ellos. Lo que se ofrece
+// (cityItems) es lo publicado menos esos; lo controlan repetidos.test.mjs y repetidos-datos.test.mjs.
 import { t, done } from './fakeenv.mjs';
 import '../support/cargar-todo.mjs';   // v58.8: las ciudades se cargan a pedido; esta prueba usa los lugares de todas
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CITIES } from '../../src/data/cities.js';
-import { BY_ID, cityItems } from '../../src/data/index.js';
+import { BY_ID, cityAll } from '../../src/data/index.js';
 import { sha, cargarBase } from '../../scripts/ids-fixture.mjs';
 import { PLACES as P_PARIS } from '../../src/data/places.js';
 import { PLACES as P_ROMA } from '../../src/data/roma.js';
@@ -25,7 +27,7 @@ import * as MUNICH from '../../src/data/munich.js';
 const { base, agregadas, etapas } = cargarBase();
 const listas = CITIES.filter(c => c.ready).map(c => c.id);
 const extra = c => new Set(agregadas[c] || []);
-const sinAgregados = c => cityItems(c).filter(i => !extra(c).has(i.id));
+const sinAgregados = c => cityAll(c).filter(i => !extra(c).has(i.id));
 const deLa587 = Object.values(base).filter(b => b.desde === '58.7').length;
 
 t(deLa587 === 63, 'la base de la v58.7 tiene las 63 ciudades', deLa587);
@@ -48,7 +50,7 @@ t(agregadoMal.length === 0, 'lo que una etapa declaró agregado a una ciudad que
 
 // (b) ningún id se repite entre ciudades
 const visto = new Map(), repetidos = [];
-for (const c of listas) for (const it of cityItems(c)) { if (visto.has(it.id)) repetidos.push([it.id, visto.get(it.id), c]); else visto.set(it.id, c); }
+for (const c of listas) for (const it of cityAll(c)) { if (visto.has(it.id)) repetidos.push([it.id, visto.get(it.id), c]); else visto.set(it.id, c); }
 t(repetidos.length === 0, 'ningún id se repite entre ciudades', repetidos.slice(0, 5));
 const total = Object.values(base).reduce((a, b) => a + b.ids.length, 0) + Object.values(agregadas).reduce((a, l) => a + l.length, 0);
 t(visto.size === total, 'la cantidad total de lugares es la de la base guardada más lo declarado agregado (' + total + ')', visto.size);
