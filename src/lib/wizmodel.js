@@ -104,7 +104,7 @@ function forget(h, ref, cambiar) {
   return c;
 }
 export const forgetLimit = (h, ref) => forget(h, ref, d => slotDe({ ...d, hard: false }));
-export const forgetStart = (h, ref) => forget(h, ref, d => ({ ...d, from: d.from < START_DEFAULT ? START_DEFAULT : d.from }));
+export const forgetStart = (h, ref) => forget(h, ref, ({ rf, ...d }) => ({ ...d, from: d.from < START_DEFAULT ? START_DEFAULT : d.from }));   // (rf: la de las 09:30 ya no es la recomendada)
 
 // ---------- tope diario por persona ----------
 const gente = n => (Number.isInteger(n) && n > 0 ? n : 1);

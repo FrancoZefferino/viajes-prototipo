@@ -2001,6 +2001,7 @@ label.wzline, .wzopt { cursor: pointer; }
 .wzrow > .ic:last-child { flex: none; color: var(--ink); }
 .wzline > span:first-child { flex: 1; min-width: 0; font-weight: 600; }
 .wzline.wzin { min-height: 44px; padding-top: 0; padding-bottom: 8px; padding-left: 46px; }
+#wzwalkc { margin: -4px 14px 8px 46px; }   /* v58.72: en qué ciudades van los paseos, cuando no es en todas */
 .wzgroup > #wzwalkn { border-top: 0; }   /* «Máximo por día» va pegado a «Paseos a pie»: es parte de la misma fila */
 .wzline.wzin > span:first-child { font-weight: 400; font-size: 14.5px; color: var(--muted); }
 .wzcard .wzline { min-height: 46px; padding: 3px 0; }
@@ -2188,7 +2189,7 @@ label.wzline, .wzopt { cursor: pointer; }
   .wz input[type=time] { min-width: 96px; padding: 6px; }
   .wz .wmode button { font-size: 14px; }
   .wzfoto { gap: 10px; } .wzfimg { width: 96px; height: 62px; }
-  .wzline.wzin { padding-left: 42px; white-space: nowrap; }
+  .wzline.wzin { padding-left: 42px; white-space: nowrap; } #wzwalkc { margin-left: 42px; }
   .wzstepper button { width: 38px; }
 }
 @media (prefers-reduced-motion: reduce) { .wzsw, .wzsw::after, .wzmov summary > .ic:last-child, .wdtop > .ic:last-child { transition: none; } }

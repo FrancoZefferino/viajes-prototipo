@@ -39,10 +39,10 @@ with sync_playwright() as p:
     wz_abrir(pg, 2); wz_todos(pg)
     # v58.71: el día se abre en la misma lista (ya no hay otra pantalla ni «Guardar día»): su hora se lee ahí, con el día abierto.
     f0 = hora(pg, 0); wz_dia_abrir(pg, 0); h0 = pg.input_value('#wd_until_0'); wz_dia_abrir(pg, 0, False)
-    chk(h0 == '15:00' and f0 == '09:30 – 15:00', '20: el asistente vuelve a mostrar 15:00', (h0, f0))
-    # el día 2 no tiene hora máxima; si se le pide una, se ofrece el 19:30 de siempre (y se sale del asistente sin armar: no se guarda)
+    chk(h0 == '15:00' and f0 == '09:00 – 15:00', '20: el asistente vuelve a mostrar 15:00', (h0, f0))
+    # el día 2 sigue con la recomendada (v58.72: 09:00 a 19:30; antes, sin hora máxima) y se sale del asistente sin armar: no se guarda
     f1 = hora(pg, 1); wz_dia(pg, 1, propio=True, guardar=False); wz_final(pg, 'hard', None, 1); h1 = pg.input_value('#wd_until_1')
-    chk(h1 == '19:30' and f1 == 'Desde las 09:30' and list(S(pg).get('limits', {})) == [lid + ':0'], '20: los otros días siguen con el 19:30 de siempre, que no es un límite guardado', (h1, f1, S(pg).get('limits')))
+    chk(h1 == '19:30' and f1 == '09:00 – 19:30' and list(S(pg).get('limits', {})) == [lid + ':0'], '20: los otros días siguen con el 19:30 de siempre, que no es un límite guardado', (h1, f1, S(pg).get('limits')))
     settle(pg)
     # editar el día (agregar una visita) no pierde el límite
     pg.evaluate("App.openDay && App.openDay(0)")
