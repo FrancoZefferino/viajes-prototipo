@@ -1,7 +1,7 @@
 import { ic } from './lib/icons.js';
 import { APP_VERSION } from './version.js';
 import './style.css';
-import { ITEMS, BY_ID, CATS, FILTERS, CLOSED_TXT, dayColor, filterOn, isShortWalk, registerCustomWalk, unregisterCustomWalk, setCityData, cityItems, registerMyPlace, unregisterMyPlace, isLoaded, loadedIds, cityTransport } from './data/index.js';
+import { ITEMS, BY_ID, CATS, FILTERS, CLOSED_TXT, dayColor, filterOn, isShortWalk, registerCustomWalk, unregisterCustomWalk, setCityData, cityItems, verRepetidos, registerMyPlace, unregisterMyPlace, isLoaded, loadedIds, cityTransport } from './data/index.js';
 import { prepareState, stateCities, unknownPlaceIds, arranque, warmCities } from './data/cargar.js';
 import { restoreTrip, planBackup, verifyBackup } from './lib/backup.js';
 import { buildBackupZip, readBackupZip } from './lib/backupzip.js';
@@ -27,6 +27,7 @@ import { paseosFueraDelArmado } from './lib/traza.js';
 import { paseoDePueblo } from './lib/pueblos.js';
 import { alPasoVigentes } from './lib/alpaso.js';
 import { tipicosDe } from './lib/zonas.js';
+import { usadosDe, enDiasDe, loQueSeVisita, porOtroNombre, textoIncluye, textoIncluidoEn, mismaVisita } from './lib/repetidos.js';
 import { obligatoriasDe, cierreDe, arribaDe, finalDe, grupoDe, lugaresDe, esFueraDelArmado, mismoNivel, sigueArriba } from './lib/subidas.js';
 import { partesDeSubida, subidasDelDia, avisoSubida, textoCierre, notaDeLugar, notaDelAsistente, notaGratis, notaDeProxima } from './lib/subidasvista.js';
 import { ceil15, START_MIN, START_DEFAULT, UNTIL_DEFAULT, FROM_MAX } from './lib/wizhours.js';
@@ -66,8 +67,19 @@ let EXCURSIONS = [], WALKS = [];
 // Lugares propios (v37): se suman a su ciudad al abrir el viaje y se sacan al cambiar de viaje
 const regMine = () => (S.myPlaces || []).forEach(registerMyPlace);
 const unregMine = list => (list || []).forEach(p => unregisterMyPlace(p.id));
+// v58.69 · Lugares repetidos (lib/repetidos.js): de los que son la misma visita se ofrece uno solo, pero un viaje que ya usaba otro lo sigue viendo.
+// Mientras se arma un itinerario manda lo que queda fijo y lo elegido en el asistente (ARMANDO, ver buildWizard).
+// EN_USO: lo que el viaje usó desde que se cargó la ciudad; algo que se acaba de sacar de un día no desaparece de golpe (se puede volver a poner).
+let ARMANDO = null, EN_USO = new Set();
+function verLosDelViaje(sumar = false) {
+  if (ARMANDO) { verRepetidos(ARMANDO.usados, ARMANDO.fijos, true); return; }
+  const usa = usadosDe(S);
+  EN_USO = sumar ? new Set([...EN_USO, ...usa]) : usa;
+  verRepetidos(EN_USO, enDiasDe(S));
+}
 function applyCity(id) {
   const c = getCity(id);
+  verLosDelViaje();
   setCityData(c.id);
   setCurrency(c.cur || '€');
   setPhotoCity(c.wikiWord || c.name);
@@ -330,6 +342,7 @@ $('#app').innerHTML = `
 /* ---------------- render ---------------- */
 function refresh({ fit = false } = {}) {
   if (S.onlyTrip && !cityHasStops()) { S.onlyTrip = false; save(); }   // una ciudad todavía vacía se ve entera, y sigue así al sumar el primer lugar
+  verLosDelViaje(true);   // v58.69: antes de calcular los días (lo que dura una visita depende de si el viaje visita aparte algo que tiene adentro)
   computePlans();
   renderBadges(); renderPanel(); renderOverlay();
   renderMap({ plans: mapPlans(), fit });
@@ -486,10 +499,12 @@ function badgesOf(it) {
   if (f && f.acc && f.acc.lvl === 'si') b.push(`<span class="bdg acc" title="Accesible">${ic('accessibility', 13)}</span>`);
   return b.join('');
 }
-function placeRow(it, sub) {
+// v58.69: buscar por el nombre de un repetido («Partenón») encuentra el que se visita (la Acrópolis). '' = coincide su nombre (o no se busca nada); null = no va
+const porNombre = (it, q) => (q ? porOtroNombre(it, n => norm(n).includes(q)) : '');
+function placeRow(it, sub, otro = '') {   // otro: por qué está en la búsqueda si su nombre no coincide
   const days = daysOf(it.id), bd = badgesOf(it);
   return `<div class="li ${UI.sel === it.id ? 'sel' : ''}" data-id="${it.id}" onmouseenter="App.hover('${it.id}')" onmouseleave="App.hover(null)" onclick="App.select('${it.id}')">
-    <div class="grow"><div class="nm">${esc(it.name)}</div><div class="sub">${sub}</div>${bd ? `<div class="bdgs">${bd}</div>` : ''}</div>
+    <div class="grow"><div class="nm">${esc(it.name)}</div>${otro ? `<div class="sub otro">${esc(otro)}</div>` : ''}<div class="sub">${sub}</div>${bd ? `<div class="bdgs">${bd}</div>` : ''}</div>
     ${it.cat === 'paseo' ? '' : heartBtn(it.id)}
     ${noTrip() ? '' : `<div class="ddots">${days.length ? days.map(d => `<span class="dchip sm" style="--c:${dayColor(d)}">${jNum(d)}</span>`).join('') : '<span class="nod">Sin programar</span>'}</div>`}</div>`;
 }
@@ -507,11 +522,11 @@ function renderExploreList() {
   for (const [cat, c] of Object.entries(CATS)) {
     if (cat === 'paseo') continue;
     const off = !S.filters[cat] && cat !== 'restaurante';   // los restaurantes siempre en la lista, con su interruptor del mapa; los lugares propios, siempre
-    const list = ITEMS.filter(it => it.cat === cat && (!off || it.mine) && (!q || norm(it.name).includes(q)) && passX(it, UI.xf, FS));
+    const list = ITEMS.filter(it => it.cat === cat && (!off || it.mine) && porNombre(it, q) !== null && passX(it, UI.xf, FS));
     if (!list.length) continue;
     const sw = cat === 'restaurante' ? `<label class="switch" title="Mostrar en el mapa"><input type="checkbox" ${S.filters.restaurante && !S.onlyTrip ? 'checked' : ''} onchange="App.filterShow('restaurante')"><span></span><em>Ver en el mapa</em></label>` : '';
     html += `<div class="group"><div class="ghead"><span class="dot" style="background:${c.color}"></span>${c.icon} ${c.plural} <small>${list.length}</small>${sw}</div>
-      ${list.map(it => placeRow(it, it.cat === 'excursion' ? `Día completo · ${esc(it.access.label)}` : `${fmtDur(it.visit)}${it.ticket ? ' · con entrada' : ''}`)).join('')}</div>`;
+      ${list.map(it => placeRow(it, it.cat === 'excursion' ? `Día completo · ${esc(it.access.label)}` : `${fmtDur(it.visit)}${it.ticket ? ' · con entrada' : ''}`, porNombre(it, q))).join('')}</div>`;
   }
   $('#elist').innerHTML = (html || `<div class="empty">${anyX(UI.xf) ? noXMsg() + ` <button class="link" onclick="App.xf('clear')">Quitar filtros</button>` : 'No hay resultados. Revisá los filtros del mapa.'}</div>`) + (anyX(UI.xf) && !html ? '' : addPlaceBtn());
 }
@@ -2329,6 +2344,11 @@ function fichaHtml(it) {
     ${datosLine(it) ? `<p class="fsrc fdatos">${esc(datosLine(it))}</p>` : ''}
   </div>`;
 }
+// v58.69 · Lugares repetidos: qué se ve en la misma visita, o con qué otro nombre figura. En un viaje que ya usaba el repetido, su ficha dice cuál es el otro.
+function incluyeHtml(it) {
+  const en = it.incluidoEn && BY_ID[it.incluidoEn.id], txt = textoIncluye(it) || (en ? textoIncluidoEn(it, en.name) : '');
+  return txt ? `<p class="small incluye">${esc(txt)}</p>` : '';
+}
 function notesHtml(it) {
   return `<div class="notes"><label for="noteTx"><b>${ic('pen-line', 15)} Mis notas</b></label>
     <textarea id="noteTx" rows="3" maxlength="600" placeholder="Algo para recordar: a qué hora ir, qué pedir, con quién…" oninput="App.noteSave('${it.id}', this.value)">${esc(S.notes[it.id] || '')}</textarea>
@@ -2353,6 +2373,7 @@ function openItem(id, fly) {
     ${it.tip ? `<div class="tip">${ic('lightbulb')} <b>${it.est ? 'Aviso' : 'Recomendación'}:</b> ${esc(it.tip)}</div>` : ''}
     ${notaDeLugar(it) ? `<div class="tip subida">${ic('cable-car')} ${esc(notaDeLugar(it))}</div>` : ''}
     <p class="desc">${escBr(it.desc)}</p>
+    ${incluyeHtml(it)}
     ${fuentesPaseo(it)}
     ${fichaHtml(it)}
     <div id="popDays"></div>
@@ -3290,15 +3311,17 @@ function wzSubHotel(s) {
     foot: saved ? '' : wzSaveBtn('Guardar alojamiento', !s.sel) };
 }
 // Imprescindibles y lugares a excluir: buscador, categorías y una lista con foto y casilla
-const wzPickAll = s => cityItems(s.city).filter(it => PICKS_UI[s.kind].cats.includes(it.cat));
+// (v58.69: lo que ya estaba elegido al abrir se ve siempre, aunque sea un lugar repetido que dejó de ofrecerse: si no, no se podría sacar)
+const wzPickAll = s => { const l = cityItems(s.city), van = new Set(l.map(it => it.id)); return [...l, ...[...s.first].filter(id => !van.has(id) && BY_ID[id] && BY_ID[id].city === s.city).map(id => BY_ID[id])].filter(it => PICKS_UI[s.kind].cats.includes(it.cat)); };
+const wzPickOtro = (s, it) => (s.q.trim() ? porOtroNombre(it, n => coincide(s.q, n)) : '');   // v58.69: como porNombre, con la búsqueda del asistente
 const wzPickCount = n => (n ? `${n} seleccionado${n > 1 ? 's' : ''}` : 'Ninguno seleccionado');
 // lo que está a la vista: la ciudad elegida, el tipo de lugar elegido (o todos) y lo que coincide con la búsqueda
-const wzPickVis = s => wzPickAll(s).filter(it => (s.cat === 'all' || it.cat === s.cat) && (!s.q.trim() || coincide(s.q, it.name)));
+const wzPickVis = s => wzPickAll(s).filter(it => (s.cat === 'all' || it.cat === s.cat) && wzPickOtro(s, it) !== null);
 function wzPickRows(s) {
   const vis = wzPickVis(s);
   // lo que ya estaba elegido al abrir va primero (se ve sin buscarlo); el orden no cambia mientras se marca, para que las filas no salten bajo el dedo
   const list = [...vis.filter(it => s.first.has(it.id)), ...vis.filter(it => !s.first.has(it.id))];
-  return list.length ? `<div class="mlist">${list.map(it => `<label class="mrow${s.set.has(it.id) ? ' on' : ''}">${thumbTile(it)}<span class="mname">${esc(it.name)}</span><input type="checkbox" value="${it.id}" ${s.set.has(it.id) ? 'checked' : ''} onchange="App.wzPick('${it.id}',this.checked)"></label>`).join('')}</div>`
+  return list.length ? `<div class="mlist">${list.map(it => `<label class="mrow${s.set.has(it.id) ? ' on' : ''}">${thumbTile(it)}<span class="mname">${esc(it.name)}${wzPickOtro(s, it) ? `<small class="otro">${esc(wzPickOtro(s, it))}</small>` : ''}</span><input type="checkbox" value="${it.id}" ${s.set.has(it.id) ? 'checked' : ''} onchange="App.wzPick('${it.id}',this.checked)"></label>`).join('')}</div>`
     : `<p class="wzhint wzempty">${s.q.trim() ? 'No hay lugares con ese nombre.' : 'No hay lugares de este tipo.'}</p>`;
 }
 function wzPickCats(s) {
@@ -3510,7 +3533,12 @@ async function buildWizard(chosen) {
   const perDay = { ...Object.fromEntries(AUTO_CATS.map(k => [k, WZ.per[k]])), tienda: 0, paseo: walks ? WZ.walkN : 0 };   // v58.50: tiendas siempre en 0 (el mismo dato que antes recibía el armado con «Compras» apagado)
   const excursions = wzExcByCity().flatMap(x => x[1]).filter(e => WZ.exc.has(e.id)).map(e => e.id);
   const pace = prof().pace || 'normal';   // v58.49: el ritmo se elige una sola vez, en el paso 1 (es el de las preferencias de la ciudad que se está mirando)
-  const must = [...WZ.must].filter(id => BY_ID[id]);
+  // v58.69 · Lugares repetidos: lo que queda fijo (los días que no se rehacen y las entradas) y lo elegido. Un imprescindible o un favorito de antes que se ve en
+  // la visita de otro (la Capilla Sixtina) pide esa visita (los Museos Vaticanos) y se dice al terminar. Si algo de adentro ya está fijo, el que lo contiene no se
+  // propone además: sería ir dos veces.
+  const fijos = new Set([...kept.filter(a => journeys()[a.day]).map(a => rootOf(BY_ID[a.id] || { id: a.id }).id), ...S.tickets.map(t => t.placeId)]);
+  const pedidos = loQueSeVisita([...WZ.must].filter(id => BY_ID[id]), BY_ID, fijos, new Set(noQuiero)), gustos = loQueSeVisita(S.favs.filter(id => BY_ID[id]), BY_ID, fijos, new Set(noQuiero));
+  const must = pedidos.ids, favs = gustos.ids, pasaron = [...pedidos.pasaron, ...gustos.pasaron];
   // v58.61 · Subidas («juntos y en un solo viaje»): si un día que no se arma ya tiene un lugar de una subida (o hay una entrada para ese día),
   // los demás lugares de esa subida no se proponen para los días que se arman: sería subir otra vez. Lo imprescindible y lo que tiene entrada
   // entran igual. (En un día que se completa no hace falta: el armado ve lo que el día ya tiene y suma ahí lo de su subida.)
@@ -3593,7 +3621,7 @@ async function buildWizard(chosen) {
       const yaVisita = [...new Set([...kept.filter(a => J[a.day]), ...assign].filter(a => inCity(a.id, tanda.city)).map(a => rootOf(BY_ID[a.id]).id).concat(S.tickets.filter(t => inCity(t.placeId, tanda.city)).map(t => t.placeId)))];
       const tipicos = pd.paseo > 0 ? tipicosDe(tanda.city).filter(id => BY_ID[id]) : [];
       const opts = { start: J[ks[0]].date, dates: ks.map(k => J[k].date), exclude: noVan.length ? [...new Set([...exclude, ...noVan])] : exclude, slots, days: ks.length, perDay: pd, pace, hotel: tanda.hotel || null,
-        excursions: excursions.filter(id => inCity(id, tanda.city)), must: [...new Set([...must.filter(id => inCity(id, tanda.city)), ...obligadas])], favs: S.favs.filter(id => inCity(id, tanda.city)),
+        excursions: excursions.filter(id => inCity(id, tanda.city)), must: [...new Set([...must.filter(id => inCity(id, tanda.city)), ...obligadas])], favs: favs.filter(id => inCity(id, tanda.city)),
         dayBudget: perPersonCap(tanda.city), freeBias: freeOn, freeOnly: freeOn, exterior: outsideOn,
         tickets: S.tickets.filter(t => inCity(t.placeId, tanda.city)).map(t => ({ ...t, pp: t.price > 0 ? convert(t.price, ticketCur(t, BY_ID[t.placeId]), isoOfSym(c.cur)) / (t.qty || 1) : t.price === 0 && t.pv === 2 ? 0 : null })), center: { lat: c.center[1], lng: c.center[0] }, slack,
         noFree: ks.map((k, i) => J[k].shared ? i : -1).filter(i => i >= 0), shouldStop: () => !!(THINK && THINK.stop), maxMs: legMs,
@@ -3665,11 +3693,13 @@ async function buildWizard(chosen) {
     }
     return { assign, notes, score, km: dist, free: freeK.sort((a, b) => a - b), spare, fuera, args, puso, alPaso, reparto };
   };
-  const plan = await planAll(!strictOn);
+  let plan;
+  ARMANDO = { fijos, usados: new Set([...fijos, ...must, ...favs, ...excursions]) };
+  try { plan = await planAll(!strictOn); } finally { ARMANDO = null; applyCity(cur); }
   thinkProgress(1);
   await new Promise(r => setTimeout(r, Math.max(150, 1400 - (Date.now() - (THINK ? THINK.t0 : 0)))));   // que no parpadee si salió muy rápido
   hideThinking();
-  const ctx = { chosen, fillDays, afterOf, kept, J, pace, must: new Set([...must, ...delPueblo, ...deSubida]), spare: plan.spare || {}, capOf, slack: !strictOn, over: [], free: plan.free || [], reparto: plan.reparto || [], alPaso: (plan.alPaso || []).flat(), limits: Object.fromEntries([...chosen].map(k => [k, untilUser(k)])), starts: Object.fromEntries([...chosen].map(k => [k, startUser(k)])) };
+  const ctx = { chosen, fillDays, afterOf, kept, J, pace, pasaron, must: new Set([...must, ...delPueblo, ...deSubida]), spare: plan.spare || {}, capOf, slack: !strictOn, over: [], free: plan.free || [], reparto: plan.reparto || [], alPaso: (plan.alPaso || []).flat(), limits: Object.fromEntries([...chosen].map(k => [k, untilUser(k)])), starts: Object.fromEntries([...chosen].map(k => [k, startUser(k)])) };
   // ¿algún día pasó su máximo? (solo puede pasar con los límites estrictos apagados): se avisa al terminar, sin preguntar
   if (!strictOn) {
     for (const k of [...chosen].sort((a, b) => a - b)) {
@@ -3684,7 +3714,7 @@ async function buildWizard(chosen) {
     after: Object.fromEntries([...chosen].map(k => [k, afterOf(k)])), limits: ctx.limits, starts: ctx.starts };   // fuera: paseos no pedidos que no entraron a la búsqueda (v58.21) · args, after, limits y starts: lo que recibió el armado y los horarios que quedan (v58.49)
   applyWizard(plan, ctx);
 }
-function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pace, must = new Set(), spare = {}, capOf = {}, slack = true, over = [], free = [], reparto = [], alPaso = [], limits = {}, starts = {} }) {
+function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pace, pasaron = [], must = new Set(), spare = {}, capOf = {}, slack = true, over = [], free = [], reparto = [], alPaso = [], limits = {}, starts = {} }) {
   notes = [...notes];
   // «Hasta las…» y «Desde las…» (antes de las 09:30) quedan guardados con el viaje (por tramo y día): siguen valiendo al recargar, recalcular, editar el día o pedir sugerencias
   if (!S.starts) S.starts = {};
@@ -3703,6 +3733,7 @@ function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pa
   // (repairWithPauses, en lib/pausadia.js) y lo que por una pausa no entra se avisa al terminar, para que lo decida la persona (Franco, 25/12/2026).
   const keptSet = new Set(kept), pausas = takePauses(S.assign.filter(a => !keptSet.has(a)));
   S.assign = [...kept, ...fresh];
+  verLosDelViaje();   // v58.69: lo que dura cada visita, con el itinerario nuevo (antes de revisar los horarios)
   for (const k of fillDays) if (!assign.some(a => a.day === k)) notes.push(`El ${dlab(k)} no tiene más tiempo libre desde las ${wFrom(k)}.`);
   fixClosed();
   // v58.5 (86 y 90): lo que el armado dejó fuera de su horario (dos visitas que se pisan, un lugar que ya cerró) se pasa a otro día, se cambia por otro
@@ -3727,6 +3758,11 @@ function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pa
   const porPz = rp.porPausas.filter(x => BY_ID[x.id]);   // lo que por una pausa no entra en su horario: no se saca, se avisa
   if (porPz.length) notes.push(porPz.length === 1 ? `Con las pausas que tenías, «${placeName(porPz[0].id)}» queda fuera de su horario el ${dlab(porPz[0].day)}. No lo saqué: tocá el día para acortar la pausa o decidir qué hacer.`
     : `Con las pausas que tenías, ${porPz.length} visitas quedan fuera de su horario: ${joinNames(porPz.map(x => `«${placeName(x.id)}» (${dlab(x.day)})`))}. No las saqué: tocá el día para acortar la pausa o decidir qué hacer.`);
+  // v58.69: lo que la persona había elegido y ahora se ve en la visita de otro lugar que quedó en el itinerario
+  for (const a of [...new Set(pasaron.map(x => x.a))].filter(id => S.assign.some(x => x.id === id && x.day < S.trip.days))) {
+    const l = [...new Set(pasaron.filter(x => x.a === a).map(x => x.de))];
+    notes.push(`${quoted(l)} ${l.length > 1 ? 'se ven' : 'se ve'} en la misma visita que «${placeName(a)}».`);
+  }
   UI.view = 'all'; UI.tab = 'trip';
   if (!save()) return; closeModal(); refresh({ fit: true });
   const n = new Set(fresh.filter(e => S.assign.includes(e)).map(e => e.id)).size, ks = [...chosen].sort((a, b) => a - b);
@@ -3972,6 +4008,7 @@ function earlyCands(d, fuera = null) {
   const pre = [];
   order.forEach((it, rank) => {
     if (it.cat === 'excursion' || it.virtual || it.custom || inTrip.has(it.id) || (fuera && fuera.has(it.id))) return;
+    if (mismaVisita(it, inTrip)) return;   // v58.69: la Acrópolis, si el viaje ya tiene el Partenón
     if ((it.closed || []).includes(dt.getDay()) || (it.months && !it.months.includes(dt.getMonth() + 1))) return;
     // v58.61 · Subidas: no se proponen cumbres, glaciares ni casos dudosos (el armado no los elige), ni un lugar de arriba si el día no tiene ya
     // uno en su misma parada: una sugerencia no suma una subida ni parte la de otro día. «Cerca» se mide entre lugares del mismo nivel.
@@ -4305,8 +4342,8 @@ function renderNextBook() { const el = $('#nextbook'); if (el) el.innerHTML = ne
 /* --- cerca de mí (Explorar) --- */
 function nearRows() {
   const me = getMe(), q = norm(UI.q.trim()), FS = favSet();
-  return ITEMS.filter(it => it.cat !== 'paseo' && (S.filters[it.cat] || it.cat === 'restaurante' || it.mine) && (!q || norm(it.name).includes(q)) && passX(it, UI.xf, FS))
-    .map(it => ({ it, d: distKm(me, it) })).sort((a, b) => a.d - b.d);
+  return ITEMS.filter(it => it.cat !== 'paseo' && (S.filters[it.cat] || it.cat === 'restaurante' || it.mine) && porNombre(it, q) !== null && passX(it, UI.xf, FS))
+    .map(it => ({ it, d: distKm(me, it), otro: porNombre(it, q) })).sort((a, b) => a.d - b.d);
 }
 function renderNear() {
   const bar = $('#nearbar'); if (!bar) return;
@@ -4323,7 +4360,7 @@ function renderNear() {
     const rows = nearRows(), c = getCity(S.trip.city).center, away = distKm(me, { lat: c[1], lng: c[0] });
     let html = '';
     if (away > 50 && !isFake()) html += `<div class="nearmsg warn">Estás a unos ${Math.round(away)} km de ${esc(cityName(S.trip.city))}: los tiempos serían enormes. <button class="link sm" onclick="App.nearCenter()">Probar desde el centro de la ciudad</button></div>`;
-    html += rows.length ? `<div class="group"><div class="ghead">${ic('locate-fixed', 16)} Del más cercano al más lejano <small>${rows.length}</small></div>${rows.slice(0, 40).map(({ it, d }) => placeRow(it, `${distTxt(d)} · ${d * 1.3 / WALK_SPEED * 60 > 90 ? 'lejos para ir a pie' : '~' + fmtDur(walkMin(d)) + ' a pie'} <i>(en línea recta)</i>`)).join('')}</div>` : `<div class="empty">No hay resultados. Revisá los filtros del mapa.</div>`;
+    html += rows.length ? `<div class="group"><div class="ghead">${ic('locate-fixed', 16)} Del más cercano al más lejano <small>${rows.length}</small></div>${rows.slice(0, 40).map(({ it, d, otro }) => placeRow(it, `${distTxt(d)} · ${d * 1.3 / WALK_SPEED * 60 > 90 ? 'lejos para ir a pie' : '~' + fmtDur(walkMin(d)) + ' a pie'} <i>(en línea recta)</i>`, otro)).join('')}</div>` : `<div class="empty">No hay resultados. Revisá los filtros del mapa.</div>`;
     list.innerHTML = html;
   } else if (on) list.innerHTML = '';
   else renderExploreList();
