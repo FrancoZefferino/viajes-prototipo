@@ -11,6 +11,8 @@
 # I. Computadora: todo como antes (la ✕, sin flecha, sin barra; «Crear viaje» empieza de cero).
 # J. Medidas: de 320 a 900 px de ancho y acostado, nada se sale ni queda debajo de la barra.
 # K. Las mismas pantallas fuera de crear un viaje: explorar desde el Mapa, sumar una ciudad y el traslado desde «Destinos».
+# L. Secuencias raras encontradas en la revisión independiente: señalar el alojamiento y empezar otro viaje, sumar una ciudad o planificar; girar la tableta; salir mientras bajan
+#    los lugares; un enlace que llega con una pantalla abierta; el fondo, fuera del alcance del teclado y del lector de pantalla.
 # Para correr una sola sección: T88_SOLO=F python3 tests/browser/t88.py
 import sys, json, os, datetime; sys.path.insert(0, '/tmp/h8')
 from h import *
@@ -120,7 +122,7 @@ with sync_playwright() as p:
         ir(pg, 'map'); pg.click('.mapacts .go'); pg.wait_for_timeout(350); es(pg, 'revisa', 'C7: «Planificar» del Mapa también sigue con lo que había')
         pg.click('text=Continuar a la planificación'); pg.wait_for_timeout(1000); s = P(pg); chk(s['p'] == 'wz1', 'C8: y como se pidió planificar, al terminar abre «Planificación inteligente»', s)
         # empezar de nuevo
-        vacia(pg); roma(pg); ir(pg, 'home'); pg.click('#empezar'); pg.wait_for_timeout(350); es(pg, 'paises', 'C9: «Empezar de nuevo» abre los países'); chk('Elegí tus destinos' in txt(pg, '#pktop') and 'Volver a tu viaje' not in txt(pg, '#modal'), 'C10: como un viaje nuevo («Elegí tus destinos»)', txt(pg, '#pktop'))
+        vacia(pg); roma(pg); ir(pg, 'home'); pg.click('#empezar'); pg.wait_for_timeout(300); chk('Roma' in txt(pg, '#dlg') and P(pg)['p'] is None, 'C9: «Empezar de nuevo» pregunta antes de descartar lo elegido, y dice qué', txt(pg, '#dlg')); pg.click('#dlgNo'); pg.wait_for_timeout(250); chk(txt(pg, '.startgo b') == 'Seguir con tu viaje', 'C9: «Cancelar» no cambia nada'); pg.click('#empezar'); pg.wait_for_timeout(250); pg.click('#dlgYes'); pg.wait_for_timeout(350); es(pg, 'paises', 'C9: y al confirmar abre los países'); chk('Elegí tus destinos' in txt(pg, '#pktop') and 'Volver a tu viaje' not in txt(pg, '#modal'), 'C10: como un viaje nuevo («Elegí tus destinos»)', txt(pg, '#pktop'))
         flecha(pg); chk(txt(pg, '.startgo b') == 'Crear viaje' and not hay(pg, '#empezar'), 'C11: y lo anterior ya no está', txt(pg, '#pbody')[:160])
         # la foto hace lo mismo que el botón
         roma(pg); ir(pg, 'home'); pg.click('.startfoto img'); pg.wait_for_timeout(300); es(pg, 'revisa', 'C12: tocar la foto también sigue con el viaje')
@@ -153,7 +155,7 @@ with sync_playwright() as p:
         pg.evaluate("App.newTrip()"); pg.wait_for_timeout(300); chk(pg.evaluate("document.querySelector('#dlgback').classList.contains('open')") and 'Florencia' in txt(pg, '#dlg'), 'E5: «Crear nuevo viaje» con uno a medias pregunta', txt(pg, '#dlg'))
         pg.keyboard.press('Escape'); pg.wait_for_timeout(250); chk(P(pg)['p'] is None and 'Florencia' in txt(pg, '#borrador'), 'E6: cerrar la pregunta no cambia nada')
         pg.evaluate("App.newTrip()"); pg.wait_for_timeout(250); pg.click('#dlgYes'); pg.wait_for_timeout(300); es(pg, 'revisa', 'E7: «Seguir con ese viaje» sigue'); ir(pg, 'home'); pg.evaluate("App.newTrip()"); pg.wait_for_timeout(250); pg.click('#dlgNo'); pg.wait_for_timeout(300); es(pg, 'paises', 'E8: «Empezar de nuevo» arranca de cero'); flecha(pg); ir(pg, 'home'); chk(not hay(pg, '#borrador'), 'E9: y el anterior ya no está')
-        pg.evaluate("App.newTrip()"); pg.wait_for_timeout(300); pick_city(pg, 'Florencia', 'Italia'); pg.wait_for_timeout(250); fechas(pg, 12, 14); ir(pg, 'home'); pg.click('#borrador .link'); pg.wait_for_timeout(300); chk(not hay(pg, '#borrador') and P(pg)['p'] is None, 'E10: «Descartar» lo saca de Inicio')
+        pg.evaluate("App.newTrip()"); pg.wait_for_timeout(300); pick_city(pg, 'Florencia', 'Italia'); pg.wait_for_timeout(250); fechas(pg, 12, 14); ir(pg, 'home'); pg.click('#borrador .link'); pg.wait_for_timeout(300); pg.click('#dlgYes'); pg.wait_for_timeout(300); chk(not hay(pg, '#borrador') and P(pg)['p'] is None, 'E10: «Descartar» pregunta y lo saca de Inicio')
         # terminar el nuevo no toca el que estaba
         pg.evaluate("App.newTrip()"); pg.wait_for_timeout(300); pick_city(pg, 'Florencia', 'Italia'); pg.wait_for_timeout(250); fechas(pg, 12, 14); ir(pg, 'trip'); ir(pg, 'home'); pg.click('text=Continuar a la planificación'); pg.wait_for_timeout(1100)
         pg.evaluate("App.tab('profile')"); pg.wait_for_timeout(300); t = txt(pg, '#misviajes'); chk('Roma' in t and 'Florencia' in t, 'E11: al terminar hay dos viajes: Roma sigue y Florencia es nuevo', t)
@@ -181,7 +183,7 @@ with sync_playwright() as p:
         # paso 1: lo tocado y no guardado
         pg.evaluate("document.querySelector('input[name=int_museo][value=\"1\"]').click()"); pg.evaluate("document.querySelector('.wzbody').scrollTop = 90"); pg.wait_for_timeout(100); alto = P(pg)['top']
         ir(pg, 'tickets'); s = P(pg); chk(s['p'] is None and s['tab'] == 'tickets', 'F3: a Entradas', s); ir(pg, 'home'); s = es(pg, 'wz1', 'F4: «Inicio» vuelve al paso 1')
-        chk(pg.evaluate("document.querySelector('input[name=int_museo]:checked').value") == '1' and abs(s['top'] - alto) < 3, 'F5: con el interés que se había cambiado y a la misma altura', s)
+        chk(pg.evaluate("document.querySelector('input[name=int_museo]:checked').value") == '1' and abs(s['top'] - alto) < 3, 'F5: con el interés que se había cambiado y a la misma altura', [alto, s['top'], pg.evaluate("document.querySelector('input[name=int_museo]:checked').value")])
         ir(pg, 'home'); s = P(pg); chk(s['p'] is None and 'Elegí cómo planificar' in txt(pg, '#pbody') and 'Seguí donde la dejaste' in txt(pg, '[data-go=smart]'), 'F6: otro toque en «Inicio»: la portada del viaje, y la opción dice que se puede seguir', [s, txt(pg, '[data-go=smart]')])
         pg.click('[data-go=smart]'); pg.wait_for_timeout(400); es(pg, 'wz1', 'F7: «Planificación inteligente» sigue'); chk(pg.evaluate("document.querySelector('input[name=int_museo]:checked').value") == '1', 'F8: con lo elegido')
         wz_seguir(pg); chk(S(pg)['prefs']['interests']['museo'] == 1, 'F9: y al continuar se guarda como siempre'); r, s = ficha(pg); chk(r and s['p'] == 'wz2', 'F10 paso 2: la barra', s)
@@ -290,6 +292,41 @@ with sync_playwright() as p:
         # las ventanas comunes siguen siendo ventanas: con ✕ y la barra detrás
         pg.evaluate("App.open('r-coliseo')"); pg.wait_for_timeout(400); s = P(pg); chk(s['p'] == 'ventana' and s['equis'] and not s['barra'] and pg.evaluate("document.querySelector('#modal').getAttribute('aria-modal')") == 'true', 'K15: la ficha de un lugar sigue siendo una ventana con ✕', s); pg.click('#modal .mclose'); pg.wait_for_timeout(250); s = P(pg); chk(s['barra'], 'K16: al cerrarla la barra está libre', s)
         pg.context.close()
+
+    def senalar(pg, pierna='L1'):   # asistente, paso 2 → Alojamiento → «Señalar en el mapa»
+        wz_sub(pg, '#wzhotel', 'hotel')
+        if pg.locator(f'.wz [data-leg="{pierna}"]').count(): pg.click(f'.wz [data-leg="{pierna}"]'); pg.wait_for_timeout(150)
+        pg.click('#wzhmap'); pg.wait_for_timeout(450)
+    def al_paso2(pg): ir(pg, 'home'); pg.click('[data-go=smart]'); pg.wait_for_timeout(350); wz_seguir(pg)
+
+    @sec('L · Secuencias raras (revisión independiente)')
+    def _():
+        pg = nueva(b); dos(pg); al_paso2(pg); wz_hora(pg, '#wg_from', '11:15'); senalar(pg); pg.click('.maphead .citybtn'); pg.wait_for_timeout(300); pg.click('text=Empezar un viaje nuevo'); pg.wait_for_timeout(400); pick_city(pg, 'Madrid', 'España'); pg.wait_for_timeout(250); fechas(pg, 20, 22); pg.click('text=Continuar a la planificación'); pg.wait_for_timeout(1100)
+        ir(pg, 'map'); s = P(pg); chk(s['tab'] == 'map' and not hay(pg, '#banner .banner'), 'L1: empezado otro viaje mientras se señalaba el alojamiento, «Mapa» responde y ya no se está señalando', s)
+        ir(pg, 'tickets'); ir(pg, 'home'); s = P(pg); chk(s['p'] is None and s['tab'] == 'home', 'L2: y «Inicio» no abre el asistente del viaje anterior', s); pg.context.close()
+        pg = nueva(b); dos(pg); al_paso2(pg); senalar(pg); pg.click('.maphead .citybtn'); pg.wait_for_timeout(300); pg.click('text=Agregar otra ciudad'); pg.wait_for_timeout(300); pick_city(pg, 'Venecia', 'Italia'); pg.wait_for_timeout(250); fechas(pg, 11, 13); pg.wait_for_timeout(900); ir(pg, 'map'); s = P(pg); chk(s['tab'] == 'map', 'L3: sumada una ciudad mientras se señalaba, «Mapa» responde al primer toque', s); pg.context.close()
+        pg = nueva(b); dos(pg); al_paso2(pg); pg.uncheck('.w_day[value="1"]'); wz_hora(pg, '#wg_from', '10:15'); senalar(pg, 'L2'); pg.click('.mapacts .go'); pg.wait_for_timeout(500); es(pg, 'wz2', 'L4: «Planificar», mientras se señala el alojamiento, vuelve al paso 2'); chk(pg.locator('#wg_from').count() and not pg.is_checked('.w_day[value="1"]') and pg.input_value('#wg_from') == '10:15', 'L5: con lo elegido (antes empezaba de nuevo)'); chk(S(pg)['trip']['city'] == 'roma', 'L6: y la ciudad activa vuelve a ser la de antes de señalar', S(pg)['trip']['city'])
+        senalar(pg, 'L2'); ir(pg, 'map'); chk(hay(pg, '#banner .banner'), 'L7: tocar «Mapa» mientras se señala no corta el modo'); pg.evaluate("App.sheet(true)"); pg.wait_for_timeout(300); ir(pg, 'map'); chk(pg.evaluate("!document.querySelector('.app').classList.contains('sheet')") and hay(pg, '#banner .banner'), 'L8: y cierra la lista de Explorar, si estaba abierta'); ir(pg, 'home'); chk(S(pg)['trip']['city'] == 'roma' and P(pg)['p'] == 'wz2', 'L9: con «Inicio» también vuelve la ciudad de antes', [S(pg)['trip']['city'], P(pg)['p']]); pg.context.close()
+        # girar una tableta: de 820 a 1180 px de ancho
+        pg = nueva(b, 820, 1180); vacia(pg); roma(pg); ir(pg, 'home'); pg.set_viewport_size({'width': 1180, 'height': 820}); pg.wait_for_timeout(400); pg.click('.startgo'); pg.wait_for_timeout(350); s = P(pg); chk(s['p'] == 'revisa' and 'Roma' in txt(pg, '.rv'), 'L10: girar la tableta no borra el viaje a medio armar: «Seguir con tu viaje» sigue', s)
+        chk(pg.evaluate("document.querySelector('#modal').getAttribute('aria-modal')") == 'true', 'L11: acostada es una ventana, como en la computadora'); pg.set_viewport_size({'width': 820, 'height': 1180}); pg.wait_for_timeout(300); r, s = ficha(pg); chk(r and pg.evaluate("document.querySelector('#modal').getAttribute('aria-modal')") == 'false', 'L12: y al enderezarla vuelve la barra', s); pg.context.close()
+        # «Continuar» mientras bajan los lugares, y salir con la flecha
+        pg = nueva(b); vacia(pg); crear(pg); pick_city(pg, 'Budapest', 'Hungría'); pg.wait_for_timeout(250); fechas(pg, 5, 8); pend = []; pg.route(lambda u: '/ciudades/budapest' in u, lambda r: pend.append(r)); pg.evaluate("App.startTrip(); 0"); pg.wait_for_timeout(400); flecha(pg); ir(pg, 'tickets'); [r.continue_() for r in pend]; pg.wait_for_timeout(1500); s = P(pg); chk(len(pend) > 0 and s['tab'] == 'tickets' and not S(pg).get('onboarded'), 'L13: si se sale con la flecha mientras bajan los lugares, el viaje no se crea solo', [len(pend), s, S(pg).get('onboarded')]); ir(pg, 'home'); chk(txt(pg, '.startgo b') == 'Seguir con tu viaje', 'L14: y queda para seguirlo'); pg.context.close()
+        # un enlace compartido que llega con una pantalla abierta
+        pg = nueva(b); setup(pg, 'madrid', extra={'trip': {'city': 'madrid', 'legs': [leg('X', 'madrid', iso(20), iso(22))]}, 'assign': [{'uid': 'x1', 'id': 'm-prado', 'day': 0}]}); pg.evaluate("App.share()"); pg.wait_for_timeout(300); pg.evaluate("App.shLink()"); pg.wait_for_timeout(700); h = pg.evaluate("(document.querySelector('#shUrl') || {}).value || ''").split('#', 1)[1]; pg.context.close()
+        llega = lambda pg: (pg.evaluate("h => { location.hash = h; }", h), pg.wait_for_timeout(1400), pg.evaluate("App.shClose()"), pg.wait_for_timeout(300))
+        pg = nueva(b); vacia(pg); roma(pg); llega(pg); chk(txt(pg, '.startgo b') == 'Seguir con tu viaje', 'L15: un enlace abierto encima de «Revisá tu viaje»: al cerrarlo, la portada ofrece seguir', txt(pg, '.startgo')); pg.context.close()
+        pg = nueva(b); viaje1(pg); al_paso2(pg); pg.uncheck('.w_day[value="1"]'); llega(pg); pg.click('[data-go=smart]'); pg.wait_for_timeout(400); es(pg, 'wz2', 'L16: encima del asistente: se puede seguir donde estaba'); chk(not pg.is_checked('.w_day[value="1"]'), 'L17: con lo elegido')
+        pg.click('#wzdates'); pg.wait_for_timeout(300); llega(pg); pg.evaluate("App.newTrip()"); pg.wait_for_timeout(300); pick_city(pg, 'Florencia', 'Italia'); pg.wait_for_timeout(250); ir(pg, 'home'); chk('Florencia · sin fechas todavía' in txt(pg, '#borrador'), 'L18: encima del calendario del asistente: el viaje nuevo que se empieza después queda a medio armar como cualquiera', txt(pg, '#borrador')); pg.context.close()
+        # lo escrito en el buscador de alojamiento, y las preferencias sin guardar si solo cambiaron las fechas
+        pg = nueva(b); viaje1(pg); al_paso2(pg); wz_sub(pg, '#wzhotel', 'hotel'); pg.fill('#hq', 'Via Cavour 15'); ir(pg, 'tickets'); ir(pg, 'home'); chk(P(pg)['p'] == 'wz2:hotel' and pg.input_value('#hq') == 'Via Cavour 15', 'L19: lo escrito en el buscador de alojamiento sigue ahí', P(pg)['p']); pg.context.close()
+        pg = nueva(b); dos(pg); ir(pg, 'home'); pg.click('[data-go=smart]'); pg.wait_for_timeout(350); pg.evaluate("document.querySelector('input[name=int_museo][value=\"1\"]').click()"); ir(pg, 'map'); pg.evaluate("App.tab('dest')"); pg.wait_for_timeout(300); pg.evaluate("App.legDates('trip', 'L2')"); pg.wait_for_timeout(300); fechas(pg, 9, 12); pg.wait_for_timeout(900)
+        if P(pg)['p'] is None: pg.evaluate("App.wizard()"); pg.wait_for_timeout(400)
+        chk(P(pg)['p'] == 'wz1' and pg.evaluate("document.querySelector('input[name=int_museo]:checked').value") == '1' and S(pg)['trip']['legs'][1]['end'] == iso(12), 'L20: cambiar las fechas no borra las preferencias que se estaban eligiendo', [P(pg)['p'], S(pg)['trip']['legs']]); pg.context.close()
+        # el fondo no se alcanza con el teclado ni con el lector de pantalla; la barra, sí
+        pg = nueva(b); vacia(pg); crear(pg); fondo = "(() => { const e = document.querySelector('.startgo'); e.focus(); return [document.activeElement === e, !!document.querySelector('.bnav').closest('[inert]')]; })()"; c = pg.evaluate(fondo); chk(c == [False, False], 'L21: el botón tapado de la portada no recibe el foco; la barra sigue libre', c); flecha(pg); c = pg.evaluate(fondo); chk(c == [True, False], 'L22: al volver a la portada, sí', c); pg.context.close()
+        # un iPad acostado (1180 px): el pie del asistente queda como estaba
+        pg = nueva(b, 1180, 820); pg.context.new_cdp_session(pg).send('Emulation.setSafeAreaInsetsOverride', {'insets': {'bottom': 20, 'bottomMax': 20}}); viaje1(pg); pg.evaluate("App.wizard()"); pg.wait_for_timeout(400); c = pg.evaluate("innerHeight - document.querySelector('#wznext').getBoundingClientRect().bottom"); chk(c == 18, 'L23: iPad acostado (más de 900 px): el pie del asistente mide lo mismo que en la v58.69', c); pg.context.close()
     b.close()
 malos = [e for l in ERR for e in l]
 chk(not malos, 'sin errores de página', malos[:3])

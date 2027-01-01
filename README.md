@@ -50,7 +50,7 @@ Al tocar «Crear viaje» desaparecía la barra de abajo: elegir países, ciudade
 
 - **La barra queda siempre a la vista** en esas pantallas, en los 3 pasos del asistente, en lo que abren y en el traslado. Se esconde solo mientras se arma el itinerario.
 - **Viven dentro de «Inicio».** Tocar Mapa, Mi viaje, Entradas o Ajustes lleva ahí; volver a «Inicio» deja todo donde estaba (el país, lo escrito, las fechas a medio elegir, las horas del traslado, las preferencias sin guardar). Otro toque en «Inicio» lleva a la portada.
-- **En la portada, «Seguir con tu viaje» y «Empezar de nuevo».** Si ya hay otro viaje, el nuevo se ve aparte en Inicio, para seguirlo o descartarlo. «Planificar mi viaje», desde cualquier sección, también sigue con lo que había.
+- **En la portada, «Seguir con tu viaje» y «Empezar de nuevo».** Si ya hay otro viaje, el nuevo se ve aparte en Inicio, para seguirlo o descartarlo. Antes de descartar algo, pregunta. «Planificar mi viaje», desde cualquier sección, también sigue con lo que había.
 - **Una flecha en lugar de la ✕.** Vuelve un paso; desde el primero sale a la portada (o a la sección de la que se venía, si no se eligió nada) y lo elegido queda esperando.
 - **Si mientras tanto cambió el viaje**, el asistente se pone al día: visitas, fechas, ciudades, horarios quitados en «Mi viaje», preferencias, viajeros y moneda. Lo demás queda como se dejó.
 - **Un viaje que ya existe nunca se pisa**: si entra otro por un enlace mientras uno espera, el que esperaba se guarda aparte.

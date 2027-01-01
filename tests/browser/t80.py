@@ -292,7 +292,7 @@ with sync_playwright() as p:
         t = modal_txt(pg)
         chk('Cancelar' not in t and 'puede ser de las dos' not in t and 'Empezar el viaje' not in t and not pg.locator('#modal .steps').count(), 'F: sin «Cancelar», sin el texto del día compartido y sin la barra vieja')
         pg.mouse.move(1, 1); pg.wait_for_timeout(300)   # el puntero quedó donde estaba «Confirmar fechas»: encima del botón nuevo se vería con el color de «pasar por encima» (y el cambio de color tarda un instante)
-        pie = pg.evaluate("(() => { const e = document.querySelector('#modal .calfoot .btn.block'), r = e.getBoundingClientRect(); return [e.innerText.replace(/\\s+/g, ' ').trim(), !!e.querySelector('svg'), Math.round(innerHeight - r.bottom), getComputedStyle(e).backgroundColor]; })()")
+        pie = pg.evaluate("(() => { const e = document.querySelector('#modal .calfoot .btn.block'), r = e.getBoundingClientRect(); return [e.innerText.replace(/\\s+/g, ' ').trim(), !!e.querySelector('svg'), Math.round(document.querySelector('#modal').getBoundingClientRect().bottom - r.bottom), getComputedStyle(e).backgroundColor]; })()")   # v58.70: «abajo» es arriba de la barra, donde termina la pantalla
         chk(pie[0] == 'Continuar a la planificación' and pie[1] and 0 <= pie[2] <= 60 and pie[3] == VERDE, 'F: abajo, fijo, «Continuar a la planificación» con su flecha', pie)
         pg.click('.rvmore'); pg.wait_for_timeout(150)
         chk(txts(pg, '.rvmenu button') == ['Cambiar ciudad'] and pg.get_attribute('.rvmore', 'aria-expanded') == 'true', 'F: con una sola ciudad el menú ofrece solo «Cambiar ciudad»', txts(pg, '.rvmenu button'))

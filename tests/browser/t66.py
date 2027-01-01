@@ -399,6 +399,7 @@ with sync_playwright() as p:
         pg.evaluate("App.budget()"); pg.wait_for_timeout(300); pg.evaluate("App.bPeople(1)"); pg.wait_for_timeout(250); pg.evaluate("App.bPeople(1)"); pg.wait_for_timeout(250); pg.evaluate("App.close()")
         s = S(pg)
         chk(s['budget']['people'] == 4 and s['autoPrefs']['dayCap'] == {'amount': 120, 'cur': 'EUR'}, 'D5: al pasar de 2 a 4 viajeros, el total guardado sube a € 120 para que cada uno siga con € 30', [s['budget']['people'], s['autoPrefs']['dayCap']])
+        pg.reload(); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(1300)   # v58.70: en el celular el asistente queda esperando; con la página recargada se lee lo guardado (que se ponga al día sin recargar lo mira t88, G7)
         wz_abrir(pg, 3)
         chk(txt(pg, '#capbtn') == 'Tope diario por persona € 30', 'D5: el asistente sigue mostrando € 30 por persona', txt(pg, '#capbtn'))
         wz_sub(pg, '#capbtn', 'cap')

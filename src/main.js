@@ -1374,6 +1374,7 @@ async function openSharedFromHash() {
   const r = await decodeLink(location.hash, { prepare: async ids => { const p = await needCities({ trip: { legs: ids.map(city => ({ city })) } }, { quiet: true }); faltan = p.failed; return p.ok; } });   // v58.8: las ciudades del enlace, antes de validarlo
   if (r === 'ciudades') { cityFail(faltan, openSharedFromHash, ' El enlace no se perdió: sigue en la barra del navegador.'); return; }
   if (typeof r === 'string') { history.replaceState(null, '', location.pathname + location.search); toast(MSG_LINK[r] || MSG_LINK.formato, 6000); return; }
+  if (pausar()) { closeModal(true); renderPanel(); }   // v58.70: llegó con una pantalla de crear el viaje o del asistente abierta: queda esperando
   VW = r; renderShared();
 }
 function renderShared() {
@@ -2266,12 +2267,17 @@ function warnOverlap(placeId, o, again) {
 // Una ventana "locked" no se puede cerrar con la X, el fondo ni Esc (hoy no se usa ninguna: la bienvenida también se puede cerrar).
 // v58.70: las pantallas completas (elegir destino, fechas, «Revisá tu viaje», el asistente y el traslado) dejan a la vista la barra de abajo en el celular
 // (.conbarra en style.css). Ahí la página de atrás no queda bloqueada del todo: aria-modal va en falso para que un lector de pantalla también llegue a la barra.
+// Lo que queda tapado sí se bloquea (inert): ni el teclado ni el lector de pantalla llegan a la portada de atrás. Se vuelve a mirar al girar una tableta (900 px).
 const PANTALLA = /\b(pickmodal|wzfull)\b/;
+function fondo() {
+  const libre = document.body.classList.contains('conbarra') && isMobile(), m = $('#modal'); if (!m) return;
+  m.setAttribute('aria-modal', String(!libre));
+  document.querySelectorAll('.app > .panel, .app > .mapwrap').forEach(e => { e.inert = libre; });
+}
 function openModal(html, cls = '') {
-  const m = $('#modal'), barra = PANTALLA.test(cls);
+  const m = $('#modal');
   m.className = 'modal open ' + cls;
-  m.setAttribute('aria-modal', String(!(barra && isMobile())));
-  document.body.classList.toggle('conbarra', barra);
+  document.body.classList.toggle('conbarra', PANTALLA.test(cls)); fondo();
   m.innerHTML = `<button class="mclose" onclick="App.close()" aria-label="Cerrar">${ic('x')}</button>${html}`;
   m.scrollTop = 0;
   $('#mback').classList.add('open');
@@ -2280,7 +2286,7 @@ let PZ = null;   // v58.52: la ventana de pausas abierta: { d, id, m, n, fromPau
 function closeModal(force) {
   const m = $('#modal');
   if (!force && m.classList.contains('locked')) return;
-  m.classList.remove('open'); m.classList.remove('locked'); $('#mback').classList.remove('open'); document.body.classList.remove('conbarra');
+  m.classList.remove('open'); m.classList.remove('locked'); $('#mback').classList.remove('open'); document.body.classList.remove('conbarra'); fondo();
   OPEN_ID = null; UI.askTime = null; UI.arrive = null; UI.bud = false; TR = null; PZ = null; m.oninput = m.onchange = null;
   if (UI.mv) { UI.mv = null; maybeStopGeo(); }
   closeLightbox();
@@ -2646,7 +2652,7 @@ function recorrido() {   // ¿qué hay a la vista?: 'new' (creando un viaje), 'w
   const m = $('#modal'); if (!m.classList.contains('open')) return null;
   if (wzOpen()) return 'wiz';
   if (!m.classList.contains('pickmodal')) return null;
-  if (UI.resumeWz === 'cal') return 'wiz';
+  if (UI.resumeWz === 'cal' && m.classList.contains('calmodal') && CAL && CAL.ctx === 'trip') return 'wiz';
   return (m.classList.contains('calmodal') ? CAL && CAL.ctx === 'new' : m.classList.contains('rvmodal') || (PICK.ctx === 'new' && !PICK.explore)) ? 'new' : null;
 }
 // El recorrido vive en Inicio: si se entra desde otra sección, se pasa a Inicio y se anota de dónde se venía, por si se sale sin elegir nada
@@ -2665,16 +2671,29 @@ function salirDeInicio(f) {
   if (va.tab === 'map') [60, 320].forEach(ms => setTimeout(resizeMap, ms));
 }
 // Se abrió, se creó o se borró un viaje: el asistente que esperaba era del anterior
-function otroViaje() { WZ.pausa = null; UI.volver = null; UI.origen = null; }
-// El viaje nuevo que se puede seguir (solo en el celular: en la computadora «Crear viaje» empieza siempre de cero, como hasta ahora)
-const borrador = () => (isMobile() && hayBorrador(NT) ? NT : null);
+function otroViaje() {
+  WZ.pausa = null; UI.volver = null; UI.origen = null; UI.resumeWz = null;
+  if (UI.pickHotel) { UI.pickHotel = false; renderBanner(); }   // se estaba señalando el alojamiento del anterior
+}
+// El viaje nuevo que se puede seguir. En la computadora «Crear viaje» empieza siempre de cero, como hasta ahora; pero lo que quedó esperando en el celular (NT.espera)
+// no se pierde por girar una tableta y pasar de 900 px.
+const borrador = () => (NT && NT.espera && hayBorrador(NT) ? NT : null);
 const borradorTxt = b => resumenBorrador(b, cityName);
+const preguntaDescartar = (b, title, yes, onYes) => openDialog({ icon: ic('triangle-alert', 22), title, text: `Se pierde lo que elegiste: <b>${esc(borradorTxt(b))}</b>.`, yes, no: 'Cancelar', onYes, onNo: () => {}, onDismiss: () => {} });
 function borradorHtml() {   // en Inicio, con otro viaje ya creado
   const b = borrador(); if (!b) return '';
   return `<section class="card borrador" id="borrador" aria-label="Viaje nuevo a medio armar"><div><b>Viaje nuevo a medio armar</b><small>${esc(borradorTxt(b))}</small></div>
     <div class="borrbtns"><button type="button" class="btn sm" onclick="App.planTrip()">Seguir</button><button type="button" class="link" onclick="App.planDescartar()">Descartar</button></div></section>`;
 }
+// Lo que está a la vista queda esperando (si es una de esas pantallas). Devuelve cuál era.
+function pausar() {
+  const f = !isMobile() ? null : recorrido() || (UI.resumeWz === 'map' && !noTrip() ? 'wiz' : null);
+  if (f === 'wiz') wzPausar(); else if (f) ntPausar();
+  if (f) { UI.resumeWz = null; if (UI.pickHotel) { UI.pickHotel = false; renderBanner(); } }
+  return f;
+}
 function ntPausar() {
+  NT.espera = true;
   const m = $('#modal'), pant = m.classList.contains('calmodal') ? 'cal' : m.classList.contains('rvmodal') ? 'rv' : 'pick';
   NT.vista = { pant, top: m.scrollTop, pais: CCTRY, q: PKQ, pick: PICK, cal: pant === 'cal' ? CAL : null };
 }
@@ -3016,6 +3035,7 @@ const listTxt = l => (l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l[l.len
 function openWizard() {
   if (noTrip()) { planTrip(true); return; }   // primero destino y fechas; al terminar sigue «Planificación inteligente»
   if (!stateCities(S).every(isLoaded)) { reloadCities().then(ok => { if (ok) openWizard(); }); return; }   // v58.8: sin los lugares de la ciudad no se puede planificar (se vaciaría el itinerario)
+  if (UI.resumeWz === 'map') pausar();   // «Planificar», en el Mapa, mientras se señalaba el alojamiento: es el mismo asistente
   entrarAInicio();
   if (wzPausado()) { wzSeguir(); return; }   // v58.70: quedó esperando (se fue a otra sección o a la portada): se sigue donde estaba
   UI.resumeWz = null;   // se abre de nuevo: ya no hay un asistente anterior al que volver
@@ -3050,8 +3070,10 @@ const wzPausado = () => !!WZ.pausa && !noTrip() && WZ.pausa.viaje === activeTrip
 function wzPausar() {
   const s = WZ.sub, b = wzOpen() ? $('#modal .wzbody') : null;
   if (b && s && s.name === 'tr') { const p = pairByKey(s.keys[0]); if (p) WZ.sub = { ...s, borr: trRead('tr', p, null) }; }   // las horas del traslado viven en los campos hasta «Guardar»
+  if (b && s && s.name === 'hotel' && $('#hq')) WZ.sub = { ...s, q: $('#hq').value };
   if (b && !s && WZ.step === 1) pfCapture();
-  WZ.pausa = { viaje: activeTripId(), top: b ? b.scrollTop : WZ.top || 0, pf: WZ.step === 1 ? PF : null, tramos: wzTramos(), gustos: wzGustos(), topes: wzTopes(), gente: S.budget.people, cur: getDisplayCur(), cal: UI.resumeWz === 'cal' && !b ? CAL : null };
+  WZ.pausa = { viaje: activeTripId(), top: b ? b.scrollTop : WZ.top || 0, pf: WZ.step === 1 ? PF : null, tramos: wzTramos(), gustos: wzGustos(), topes: wzTopes(), gente: S.budget.people, cur: getDisplayCur(), cal: UI.resumeWz === 'cal' && !b ? CAL : null,
+    ciudad: UI.resumeWz === 'map' && S.trip.city !== WZ.city ? [S.trip.city, WZ.city] : null };   // se había pasado a otra ciudad para señalar su alojamiento
   PF = null; cancelHotelSearch();
 }
 // Se vuelve al mismo lugar, con el viaje como está ahora: lo que cambió mientras tanto (visitas, fechas, ciudades, horarios, preferencias, viajeros, moneda) se ve; lo demás queda como se dejó
@@ -3063,6 +3085,7 @@ function wzSeguir() {
   const cs = tripCities(), sirve = id => !!BY_ID[id] && cs.includes(BY_ID[id].city);
   podar(WZ, sirve); if (WZ.sub && WZ.sub.set) WZ.sub.set = new Set([...WZ.sub.set].filter(sirve));
   if (otros || p.cur !== cur) WZ.sub = null;   // la subpantalla abierta hablaba de un día, una ciudad o una moneda que pudo cambiar
+  if (p.ciudad && S.trip.city === p.ciudad[0] && cs.includes(p.ciudad[1]) && switchCity(p.ciudad[1])) { UI.view = 'all'; save(); goToCity(); refresh(); }   // (igual que al terminar de señalar: resumeWizard)
   WZ.city = S.trip.city;
   if (p.cal && !otros) { UI.resumeWz = 'cal'; WZ.backTab = UI.tab; CAL = p.cal; renderCalendar(); focusTitle('.caltitle'); return; }
   const antes = JSON.parse(p.topes), ab = WZ.sub && WZ.sub.name === 'day' ? WZ.days[WZ.sub.k] : null, abn = ab && [ab.n, ab.mine].join();
@@ -3077,11 +3100,11 @@ function wzSeguir() {
   const s = WZ.sub;
   if (ab && s) { const d = WZ.days[s.k]; if (abn !== [d.n, d.mine].join()) { s.mode = d.mode; s.fillAt = d.fillAt; } }   // se le sumaron o quitaron visitas: se propone de nuevo completar o replanificar
   if (s && s.name === 'tr') { const keys = s.keys.filter(k => pairByKey(k) && !recOf(k)); WZ.sub = keys.length ? { ...s, keys, borr: keys[0] === s.keys[0] ? s.borr : null } : null; }   // pudo cargarse desde «Destinos»
-  if (WZ.step === 1) { if (p.pf && !otros && p.gustos === wzGustos()) PF = p.pf; else wzPrefsInit(); }   // si se guardaron otras preferencias en Perfil, valen esas
+  if (WZ.step === 1) { if (p.pf && p.gustos === wzGustos() && p.pf.cities.join() === cs.join()) PF = p.pf; else wzPrefsInit(); }   // si se guardaron otras preferencias en Perfil, valen esas
   if (WZ.step === 3) wzPerDefaults();
   if (!enSub) WZ.top = p.top;   // (con una subpantalla abierta, p.top es la altura de ella; la del paso sigue en WZ.top)
   wzRender();
-  if (WZ.sub) { const b = $('#modal .wzbody'); if (b) b.scrollTop = p.top; }
+  if (!enSub || WZ.sub) { const b = $('#modal .wzbody'); if (b) b.scrollTop = p.top; }   // otra vez, ya con todo dibujado: hay textos que se completan al final y cambian el alto
 }
 // Los máximos por día salen de los intereses del paso 1. Si se cambiaron los intereses, vuelven a calcularse; si no, vale lo que se ajustó a mano.
 function wzPerDefaults() {
@@ -4709,15 +4732,12 @@ window.App = {
   tab(t, portada = false) {   // portada: ir a Inicio sin retomar lo que había quedado esperando
     if (t === 'explore' || t === 'walks') { UI.exTab = t === 'walks' ? 'walks' : 'places'; t = 'map'; }
     if (t === 'dest' && noTrip()) { planTrip(); return; }
-    if (THINK || (isMobile() && t === 'map' && UI.resumeWz === 'map')) return;   // se está armando el itinerario, o ya se está en el Mapa señalando el alojamiento
+    if (THINK) return;   // se está armando el itinerario
+    if (isMobile() && t === 'map' && UI.tab === 'map' && UI.resumeWz === 'map') { if (UI.sheet) { UI.sheet = false; renderPanel(); } return; }   // ya se está en el Mapa, señalando el alojamiento: se sigue
     // v58.70: con una pantalla de crear el viaje o del asistente a la vista, queda esperando; si no, «Inicio» retoma la que había quedado
     // (en la computadora no: ahí una ventana abierta tapa las secciones, y todo sigue como estaba)
-    const f = !isMobile() ? null : recorrido() || (UI.resumeWz === 'map' ? 'wiz' : null), deInicio = portada || UI.tab === 'home' || UI.tab === 'dest';
-    if (f) {
-      if (f === 'wiz') wzPausar(); else ntPausar();
-      if (UI.pickHotel) { UI.pickHotel = false; renderBanner(); }
-      UI.volver = deInicio && t === 'home' ? null : f; UI.origen = null;
-    }
+    const deInicio = portada || UI.tab === 'home' || UI.tab === 'dest', f = pausar();
+    if (f) { UI.volver = deInicio && t === 'home' ? null : f; UI.origen = null; }
     if (isMobile() && document.body.classList.contains('conbarra')) closeModal(true);   // (las que no son de crear el viaje, como explorar o sumar una ciudad, se cierran)
     const sigue = t === 'home' && !deInicio ? UI.volver : null; if (t === 'home') UI.volver = null;
     UI.resumeWz = null;                     // si te vas a otra sección, ya no se vuelve a «Planificación inteligente»
@@ -4928,7 +4948,7 @@ window.App = {
     finishNewTrip(NT.legs, null);
   },
   open(id, fly) { handleItemClick(id, fly); },
-  close() { const f = recorrido(); closeModal(); if (!resumeWizard('ventana')) salirDeInicio(f); },   // si la ventana se había abierto desde «Planificación inteligente» (el calendario), se vuelve al mismo paso
+  close() { const f = recorrido(); if (f === 'new' && isMobile()) ntPausar(); closeModal(); if (!resumeWizard('ventana')) salirDeInicio(f); },   // si la ventana se había abierto desde «Planificación inteligente» (el calendario), se vuelve al mismo paso
   renderPop(id) { renderPopDays(id); },
   pickDay(id, d) {
     if (noTrip()) { askTrip('Elegí tus destinos y fechas para marcar este lugar en un día.'); return; }
@@ -5322,11 +5342,14 @@ window.App = {
   useGeneral() { delete S.cityPrefs[S.trip.city]; applyInterestFilters(S.prefs); save(); refresh(); okToast('Usando tus preferencias generales'); },
   newTrip() {
     const b = borrador(); if (!b) { planTrip(); return; }
-    openDialog({ icon: ic('map-pin', 22), title: 'Tenés un viaje a medio armar', text: `<b>${esc(borradorTxt(b))}</b>. ¿Seguís con ese o empezás otro de cero?`, yes: 'Seguir con ese viaje', no: 'Empezar de nuevo', onYes: () => planTrip(), onNo: () => App.planNuevo(), onDismiss: () => {} });
+    openDialog({ icon: ic('map-pin', 22), title: 'Tenés un viaje a medio armar', text: `<b>${esc(borradorTxt(b))}</b>. ¿Seguís con ese o empezás otro de cero?`, yes: 'Seguir con ese viaje', no: 'Empezar de nuevo', onYes: () => planTrip(), onNo: () => App.planNuevo(true), onDismiss: () => {} });
   },
   planTrip,
-  planNuevo() { NT = null; planTrip(); },   // «Empezar de nuevo»
-  planDescartar() { NT = null; UI.volver = null; renderPanel(); toast('Viaje a medio armar descartado'); },
+  planNuevo(ya) {   // «Empezar de nuevo» (ya: se acaba de preguntar)
+    const b = borrador(), va = () => { NT = null; planTrip(); };
+    if (!b || ya) va(); else preguntaDescartar(b, '¿Empezar de nuevo?', 'Empezar de nuevo', va);
+  },
+  planDescartar() { const b = borrador(); if (b) preguntaDescartar(b, '¿Descartar este viaje?', 'Descartar', () => { NT = null; UI.volver = null; renderPanel(); }); },
   atras: volverAtras,
   wizFree() { const c = $('#w_free'); WZ.free = !!(c && c.checked); if (!WZ.free) { WZ.outside = false; wizFreeNote(); return; } wizFreeNote(); askOutside(); },
   askOutside() { askOutside(); },
@@ -5701,6 +5724,7 @@ initMap($('#map'), {
   onHotelMoved(p) { const l = curLeg(); l.hotel = { ...l.hotel, lat: p.lat, lng: p.lng }; save(); refresh(); okToast('Ubicación del alojamiento ajustada'); },
 });
 window.addEventListener('resize', resizeMap);
+window.matchMedia('(max-width: 900px)').addEventListener('change', fondo);
 setCollapsed(false);
 upgradeBudget();   // gastos y entradas guardados con versiones anteriores pasan al formato nuevo (día estable, «no se sabe» ≠ gratis)
 if (fixClosed()) save();   // lo guardado antes que ahora está cerrado a esa hora/día pasa a «Solo por fuera»

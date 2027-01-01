@@ -1905,12 +1905,13 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 .datebox.set { border-color: var(--accent); color: var(--accent); }
 .datebox.set b { color: var(--ink); }
 /* el pie se pega al borde de abajo de la ventana: el «bottom» negativo cancela el relleno de la ventana (si no, el navegador lo frena arriba del relleno y por debajo se asoma el calendario) */
-.calfoot { position: sticky; bottom: calc(-1 * var(--pmb, 20px)); z-index: 2; display: flex; flex-direction: column; gap: 8px; margin: 10px calc(-1 * var(--pmx, 18px)) calc(-1 * var(--pmb, 20px)); padding: 10px var(--pmx, 18px) 12px; background: var(--card); border-top: 1px solid var(--line); }
+.calfoot { position: sticky; bottom: calc(-1 * var(--pmb, 20px)); z-index: 2; display: flex; flex-direction: column; gap: 8px; margin: 10px calc(-1 * var(--pmx, 18px)) calc(-1 * var(--pmb, 20px)); padding: 10px var(--pmx, 18px) calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--card); border-top: 1px solid var(--line); }
 /* en el celular la ventana de fechas es una columna: «Confirmar fechas» queda abajo de todo aunque el calendario sea corto */
 @media (max-width: 900px) {
   .modal.calmodal, .modal.rvmodal { display: flex; flex-direction: column; }
   .modal.calmodal > *, .modal.rvmodal > * { flex: none; }
   .modal.calmodal .calfoot, .modal.rvmodal .calfoot { margin-top: auto; }
+  .calfoot { padding-bottom: 12px; }   /* v58.70: el lugar de la rayita del iPhone lo deja la barra de abajo */
 }
 .calfoot .flag { margin: 0; }
 .calfoot .btn { margin: 0; }
@@ -1964,10 +1965,12 @@ h2.wztitle .ic { flex: none; margin: 0; }
 .wzbar { display: block; height: 8px; border-radius: 999px; background: #E2E8EE; overflow: hidden; }
 .wzbar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
 .wzbody { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 2px 16px 14px; }
-.wzfoot { flex: none; padding: 8px 16px 10px; background: #fff; box-shadow: 0 -10px 14px -12px rgba(20, 45, 56, .18); }
+.wzfoot { flex: none; padding: 8px 16px calc(10px + env(safe-area-inset-bottom, 0px)); background: #fff; box-shadow: 0 -10px 14px -12px rgba(20, 45, 56, .18); }
 .wzfoot:empty { display: none; }
 .wzfoot .btn.block { min-height: 50px; border-radius: 14px; font-size: 17px; font-weight: 700; gap: 8px; }
 .wzfoot .btn .ic { width: 20px; height: 20px; }
+/* v58.70: la barra de abajo ocupa 66 px: en el celular se aprietan los espacios (no las letras ni los botones) para que cada paso siga entrando como antes */
+@media (max-width: 900px) { .wz .wzprog { padding-top: 0; padding-bottom: 4px; } .wz .wzbody { padding-bottom: 8px; } .wz .wzfoot { padding-top: 6px; padding-bottom: 8px; } .wz .wzbody .wzh1 { margin-top: 2px; } .wz .wzbody .wzh3 { margin-top: 12px; } .wz .wzh1 + .wzh3, .wz #pfform > .wzh3:first-child { margin-top: 4px; } .wz .wzint { margin-bottom: 6px; } }
 /* títulos y textos */
 .wz .wzh1 { margin: 6px 0 2px; font-size: 27px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; outline: none; overflow-wrap: anywhere; }
 .wz .wzsub { margin: 0 0 10px; font-size: 15px; line-height: 1.35; color: var(--muted); }

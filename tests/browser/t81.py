@@ -52,7 +52,8 @@ PANT = """(() => { const m = document.querySelector('#modal.open'), w = m && m.q
   const vis = e => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
   const tx = s => { const e = w.querySelector(s); return (vis(e) && e.innerText.replace(/\\s+/g, ' ').trim()) || null; };
   const r = m.getBoundingClientRect();
-  return { completa: r.left <= 0.5 && r.top <= 0.5 && r.right >= innerWidth - 0.5 && r.bottom >= innerHeight - 0.5, cartel: document.querySelector('#dlgback').classList.contains('open'),
+  const pie = innerWidth <= 900 ? document.querySelector('.bnav').getBoundingClientRect().top : innerHeight;   // v58.70: en el celular la barra de abajo queda a la vista: la pantalla llega justo hasta ella
+  return { completa: r.left <= 0.5 && r.top <= 0.5 && r.right >= innerWidth - 0.5 && Math.abs(r.bottom - pie) <= 0.5, cartel: document.querySelector('#dlgback').classList.contains('open'),
     sub: w.dataset.sub || '', orden: tx('.trord'), titulo: tx('.wzh1'), sale: tx('.wzsub'), barra: vis(w.querySelector('.wzprog .wzbar')), cabeza: tx('.wztitle'),
     tipos: w.querySelectorAll('input[name=trType]').length, dep: (w.querySelector('#trDep') || {}).value, arr: (w.querySelector('#trArr') || {}).value,
     elegir: [...w.querySelectorAll('.trph')].filter(vis).map(e => e.innerText.trim()), dur: tx('#trDur'), win: tx('#trWin'), err: tx('#trErr'),
