@@ -311,11 +311,12 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
     for (const [id, d] of Object.entries(pinned)) if (BY_ID[id].cat !== 'excursion') out.push({ id, day: d });
     for (const { id, day } of extraPins) out.push({ id, day });
     const conEntrada = new Set(out.map(x => x.day)), sale = {}, noEntraron = [];
+    // a qué hora termina ese día si se suma este lugar: después de lo que ya se puso y, si se sube en funicular o teleférico, con su viaje
+    const fin = (it, d) => terminaria(it, sale[d] ?? slot(d).from) + (CON_SUB && grupoDe(it.id) ? Math.max(0, viajeDe(it) - viajeYa(grupoDe(it.id), out.filter(x => x.day === d).map(x => x.id), it.id)) : 0);
     for (const it of [WP, ...must.map(id => BY_ID[id])]) {
       if (!it || it.cat === 'excursion' || pinned[it.id] != null) continue;
-      const desde = d => sale[d] ?? slot(d).from;
-      const d = [...Array(days).keys()].find(x => !excDays.has(x) && !conEntrada.has(x) && !closedOn(it, x) && terminaria(it, desde(x)) <= Math.min(hastaDe(x), cierraA(it)));
-      if (d != null) { out.push({ id: it.id, day: d }); sale[d] = terminaria(it, desde(d)); }
+      const d = [...Array(days).keys()].find(x => !excDays.has(x) && !conEntrada.has(x) && !closedOn(it, x) && fin(it, x) <= Math.min(hastaDe(x), cierraA(it)));
+      if (d != null) { const t = fin(it, d); out.push({ id: it.id, day: d }); sale[d] = t; }
       else if (it === WP) notes.push(paseoNoEntro());
       else noEntraron.push(it.id);
     }

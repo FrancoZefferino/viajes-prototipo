@@ -17,7 +17,7 @@ import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, SCALE, level, defaultPref
 import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN, WALK_SPEED, taxiMinutes } from './lib/optimizer.js';
 import { precioTaxi, textoRango, lineasDeTaxi, hayTaxi, origenPrecio, ciudadesDeReferencia } from './lib/taxi.js';
 import { hayAuto, usaAuto, avisoAuto, avisoSinAuto, medioDelDia, NOTA_PRESUPUESTO_AUTO } from './lib/auto.js';
-import { evalAll, problemsOf, problemText, moveTargets, fitsOn, repairDays, dupIds, dedupeDay, separaSubida } from './lib/dayfit.js';
+import { evalAll, problemsOf, problemText, moveTargets, fitsOn, repairDays, dupIds, dedupeDay, separaSubida, closedOnDay } from './lib/dayfit.js';
 import { atras, hayBorrador, resumenBorrador, podar } from './lib/recorrido.js';
 import { fmtRangeLong, tripSpan, tripGaps, citiesTitle, buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, calendarRef, canGoBack, cityHasStops, onlyTripOn } from './lib/trip.js';
 import { autoPlanSteps, finSinLimite } from './lib/autoplan.js';
@@ -4045,11 +4045,15 @@ function applyWizard({ assign, notes }, { chosen, fillDays, afterOf, kept, J, pa
   }
   if (sinLugares.length) notes.push(sinLugares.length === 1 ? `El ${excCual(sinLugares[0])} quedó sin visitas: no encontré lugares para sumar ese día.`
     : `El ${listTxt(sinLugares.map((k, i) => (i ? 'el ' : '') + excCual(k)))} quedaron sin visitas: no encontré lugares para sumar esos días.`);
-  // v58.72: lo imprescindible que no entró porque ningún día de su ciudad tenía tiempo (si quedó en otra estadía en la misma ciudad, no hay nada que decir)
+  // v58.72: lo imprescindible que no entró porque ningún día de su ciudad tenía tiempo (si quedó en otra estadía en la misma ciudad, no hay nada que decir).
+  // El motivo es el que es: si el lugar cierra todos los días que se marcaron, no es que falte tiempo.
   const faltan = [...new Set(noEntraron)].filter(id => BY_ID[id] && !S.assign.some(a => a.id === id && a.day < S.trip.days));
   for (const c of [...new Set(faltan.map(id => BY_ID[id].city))]) {
-    const l = faltan.filter(id => BY_ID[id].city === c);
-    notes.push(`${quoted(l)} ${l.length > 1 ? 'no entraron' : 'no entró'}: no queda tiempo en los días que marcaste${isMulti() ? ` en ${cityName(c)}` : ''}. ${l.length > 1 ? 'Podés sumarlos' : 'Podés sumarlo'} a mano.`);
+    const ks = [...chosen].filter(k => J[k] && J[k].city === c), cierra = id => ks.every(k => closedOnDay(BY_ID[id], k));
+    const dias = `${ks.length > 1 ? 'los días' : 'el día'} que marcaste${isMulti() ? ` en ${cityName(c)}` : ''}`, v = (l, uno, varios) => (l.length > 1 ? varios : uno);
+    const de = faltan.filter(id => BY_ID[id].city === c), cerrados = de.filter(cierra), sinRato = de.filter(id => !cierra(id));
+    if (cerrados.length) notes.push(`${quoted(cerrados)} ${v(cerrados, 'no entró: no abre', 'no entraron: no abren')} ${dias}.`);
+    if (sinRato.length) notes.push(`${quoted(sinRato)} ${v(sinRato, 'no entró', 'no entraron')}: no queda tiempo en ${dias}. Podés ${v(sinRato, 'sumarlo', 'sumarlos')} a mano.`);
   }
   // v58.67: lo que se sumó solo por estar al paso de un paseo de su día (lib/alpaso.js) se dice: puede pasar el cupo del viaje de su tipo.
   // Solo lo que sigue en el itinerario después del repaso Y en un día que todavía tiene su paseo (el repaso de horarios puede haber pasado

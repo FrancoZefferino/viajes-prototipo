@@ -145,6 +145,10 @@ const TARDE = { from: h(18, 30), until: h(19, 30), general: true }, entrada = (i
   t(p.ids[0].join() === 'w-hallstatt-orilla-del-lago' && !p.r.notes.some(x => /no entró/.test(x)), 'D11: el paseo del pueblo (media hora) también entra en una noche de paso', [p.ids, p.r.notes]);
   const q = noche('hallstatt', [{ from: h(19), until: h(19, 30), general: true }], { paseoFijo: 'w-hallstatt-orilla-del-lago' });
   t(!q.ids[0].length && q.r.notes.some(x => /no entró/.test(x)), 'D12: y si no cabe, lo dice como siempre', [q.ids, q.r.notes]);
+  // un lugar al que se sube en funicular: también cuenta el viaje (Welterbe-Blick: 25 min para llegar, 15 de visita y 30 de funicular)
+  const subir = until => noche('hallstatt', [{ from: h(9), until, general: true }], { must: ['wd-osmn7570123878'] }), no = subir(h(10)), si = subir(h(10, 12));
+  t(!no.ids[0].length && no.faltan.join() === 'wd-osmn7570123878', 'D13: con una hora no alcanza para subir en funicular, ver y bajar: se devuelve', [no.ids, no.faltan]);
+  t(si.ids[0].join() === 'wd-osmn7570123878' && !si.faltan.length, 'D14: con 1 h 12 min, sí', [si.ids, si.faltan]);
 }
 
 // ---------------------------------------------------------------- 4. los días solo se cambian entre sí si terminan a la misma hora

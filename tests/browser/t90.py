@@ -161,7 +161,11 @@ with sync_playwright() as p:
         # imprescindibles en una noche de paso: el que cabe entra; el que no, se dice
         pg = nueva(extra={'trip': DOS, 'transfers': TREN('15:00', '17:30')}); wz_abrir(pg, 2, ms=2000); solo(pg, 2); wz_seguir(pg); elegir(pg, 'roma', ['r-trevi', 'r-coliseo']); wz_generar(pg); a = avisos(pg); cierra(pg); d = por_dia(pg)
         chk(d == {2: ['r-trevi']}, 'F2: la Fontana di Trevi, elegida como imprescindible, entra esa noche', d)
-        chk('«Coliseo» no entró: no queda tiempo en los días que marcaste en Roma. Podés sumarlo a mano.' in a and 'quedó sin visitas' not in a, 'F2: el Coliseo no cabe, y se dice', a); pg.context.close()
+        chk('«Coliseo» no entró: no queda tiempo en el día que marcaste en Roma. Podés sumarlo a mano.' in a and 'quedó sin visitas' not in a, 'F2: el Coliseo no cabe, y se dice', a); pg.context.close()
+        # el motivo es el que es: si el lugar cierra ese día, no es que falte tiempo (la Galería Borghese cierra los lunes; se llega un lunes)
+        LUN = {'city': 'madrid', 'legs': [{'id': 'L1', 'city': 'madrid', 'start': '2027-01-17', 'end': '2027-01-18', 'hotel': None}, {'id': 'L2', 'city': 'roma', 'start': '2027-01-18', 'end': '2027-01-20', 'hotel': None}]}
+        pg = nueva(extra={'trip': LUN, 'transfers': MEDIO('tren', '15:00', '17:30', '2027-01-18')}); wz_abrir(pg, 2, ms=2000); solo(pg, 2); wz_seguir(pg); elegir(pg, 'roma', ['r-borghese', 'r-coliseo']); wz_generar(pg); a = avisos(pg); cierra(pg)
+        chk('«Galería Borghese» no entró: no abre el día que marcaste en Roma.' in a and '«Coliseo» no entró: no queda tiempo en el día que marcaste en Roma.' in a, 'F2: la Galería Borghese cierra ese día: se dice eso, y no que falta tiempo', a); pg.context.close()
         # lo que no cabe en esa noche va otro día: no hay nada que reclamar
         pg = nueva(extra={'trip': DOS, 'transfers': TREN('15:00', '17:30')}); wz_abrir(pg, 3, ms=2500); elegir(pg, 'roma', ['r-coliseo']); wz_generar(pg); a = avisos(pg); cierra(pg); d = por_dia(pg)
         chk(any('r-coliseo' in d.get(k, []) for k in (3, 4)) and 'no entró' not in a, 'F2: si otro día en Roma tiene tiempo, el Coliseo va ahí, sin aviso', [d, a]); pg.context.close()

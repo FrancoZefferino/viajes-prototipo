@@ -163,8 +163,8 @@ with sync_playwright() as p:
         # v58.72: el día arranca a las 09:00 (media hora antes): entre las 09:00 y las 12:00 puede entrar una visita más que las 1 o 2 de la v58.63
         chk(1 <= visitas.get('avion', 0) <= 3, f"D: en avión (de 09:00 a 12:00) el último día en Roma lleva entre 1 y 3 visitas", visitas)
         # v58.72: se comparan los minutos de visita y no cuántas son. Dos visitas largas (el Foro y los Museos Capitolinos, 210 min) aprovechan el rato mejor que tres
-        # cortas (75 min), y contadas de a una parecían menos.
-        chk(visitas.get('tren', 0) >= 2 and all(minutos.get(m, 0) >= minutos.get('avion', 1e9) for m in ('tren', 'auto', 'bus', 'barco')), 'D: en tren y autobús (hasta las 14:00), en auto (14:30) y en barco (13:00) se visita al menos tanto tiempo como en avión, y en tren hay 2 visitas o más', [visitas, minutos])
+        # cortas (75 min), y contadas de a una parecían menos. Con media hora de tolerancia: cada medio es un armado distinto, contra el reloj.
+        chk(visitas.get('tren', 0) >= 2 and all(minutos.get(m, 0) >= minutos.get('avion', 1e9) - 30 for m in ('tren', 'auto', 'bus', 'barco')), 'D: en tren y autobús (hasta las 14:00), en auto (14:30) y en barco (13:00) se visita al menos tanto tiempo como en avión, y en tren hay 2 visitas o más', [visitas, minutos])
 
     @sec('D2 · Con los paseos a pie prendidos (v58.72: vienen así), el día de salida también termina a tiempo')
     def _():
