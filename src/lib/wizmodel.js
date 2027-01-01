@@ -1,13 +1,13 @@
 // «Planificación inteligente» (v58.49): lo que el asistente decide sin mirar la pantalla.
 // · Horarios: hay un horario general y cada día puede tener el suyo. Se guardan con el viaje (S.autoPrefs.hours) para que el asistente los
-//   recuerde al volver a abrirlo. Un horario es { from, hard, until } en minutos: «Empezar a las», si hay «Hora máxima» y cuál es.
+//   recuerde al volver a abrirlo. Un horario es { from, hard, until } en minutos: «Empezar a las», si hay un límite en «Terminar antes de las» y cuál es.
 //   El armado sigue recibiendo lo mismo que antes; esto solo es la memoria del formulario.
 // · Tope diario: se muestra y se carga POR PERSONA, pero se guarda el total del grupo ({ amount, cur }), como hasta la v58.48
 //   (así una copia de seguridad o un viaje abierto con una versión anterior siguen valiendo lo mismo).
 import { hm, fmt } from './utils.js';
 import { START_DEFAULT, START_MIN, FROM_MAX, UNTIL_DEFAULT, ceil15 } from './wizhours.js';
 
-const MIN_SPAN = 90;        // una «Hora máxima» tiene que dejar al menos 1 h 30 min desde que arranca el día
+const MIN_SPAN = 90;        // un límite tiene que dejar al menos 1 h 30 min desde que arranca el día
 const MAX_OWN = 400;        // días con horario propio que se guardan (un viaje no tiene más)
 const REF = /^[\w-]{1,40}:\d{1,4}$/;   // la misma clave que usan S.limits y S.starts: 'idDelTramo:día'
 const entero = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
@@ -58,7 +58,7 @@ export function dayDefault({ base, prevEnd = null, twFrom = 0 }) {
 }
 
 // ¿Qué le falta al horario de un día elegido? null si está bien.
-// from: texto «HH:MM» con el que arranca · until: minutos de la «Hora máxima» (o null) · floor: llegada del traslado + el margen de su medio (minutos)
+// from: texto «HH:MM» con el que arranca · until: minutos de «Terminar antes de las» (o null) · floor: llegada del traslado + el margen de su medio (minutos)
 export function slotError({ from, hard, until, floor = 0 }) {
   const ok = typeof from === 'string' && /^\d{1,2}:\d{2}$/.test(from);
   if (ok && hm(from) < START_MIN) return 'early';
@@ -71,7 +71,7 @@ export function slotError({ from, hard, until, floor = 0 }) {
 export const slotLabel = ({ from, hard, until }) => (hard && until != null ? `${from} – ${fmt(until)}` : `Desde las ${from}`);
 
 const mismo = (a, b) => a.from === b.from && a.hard === b.hard && (!a.hard || a.until === b.until);
-// Lo que se guarda de un horario. Sin «Hora máxima», la hora que haya quedado escrita no vale nada: se guarda la de siempre (19:30), que es la que se ofrece al pedir una
+// Lo que se guarda de un horario. Sin límite, la hora que haya quedado escrita no vale nada: se guarda la de siempre (19:30), que es la que se ofrece al pedir una
 const slotDe = d => ({ from: d.from, hard: !!d.hard, until: d.hard ? d.until : UNTIL_DEFAULT });
 
 // Lo que se guarda al generar: el general y los días que tienen horario propio

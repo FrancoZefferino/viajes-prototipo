@@ -111,7 +111,7 @@ with sync_playwright() as p:
 
     # ---------- C. Inicio con viaje: «¿Cómo querés armar tu viaje?» con dos botones (v58.15; en la v58.2 estaban dentro del recuadro del viaje) ----------
     # v58.48 (dibujo de Franco del 23/12/2026): el bloque se llamaba «¿Cómo querés planificar tu itinerario?», iba dentro de una tarjeta y pintaba el inteligente de lila y el manual de verde.
-    # Ahora no tiene recuadro, el inteligente va en verde lleno y el manual en blanco con borde verde (el violeta quedó solo para «Generar itinerario»). El detalle está en t65.py.
+    # Ahora no tiene recuadro, el inteligente va en verde lleno y el manual en blanco con borde verde (desde la v58.71 no queda ningún violeta). El detalle está en t65.py.
     @sec('C · inicio con viaje')
     def _():
         for W in (390, 360, 1280):
@@ -303,7 +303,8 @@ with sync_playwright() as p:
             pg.click('#pfform input[name=int_parque][value="0"] + span'); pg.click('#pfform input[name=pf_pace][value="intenso"] + span')
             wz_seguir(pg)
             btn = pg.query_selector('#wzhotel')
-            chk(btn is not None and 'Agregar alojamiento' in btn.inner_text() and 'Opcional' in btn.inner_text(), f'{W} · H: en el paso 2 hay una fila «Agregar alojamiento» (opcional)', btn and btn.inner_text())
+            # v58.71 (láminas aprobadas por Franco): la fila se llama siempre «Alojamiento», con «Opcional» al lado (antes, «Agregar alojamiento» hasta cargar uno)
+            chk(btn is not None and re.sub(r'\s+', ' ', btn.inner_text()).strip() == 'Alojamiento Opcional', f'{W} · H: en el paso 2 hay una fila «Alojamiento» (opcional)', btn and btn.inner_text())
             if not btn: pg.context.close(); continue
             btn.scroll_into_view_if_needed(); pg.wait_for_timeout(150)
             yd = pg.evaluate("document.querySelector('#wzdays').getBoundingClientRect().bottom")
@@ -315,7 +316,7 @@ with sync_playwright() as p:
             cab = pg.inner_text('.wzbody')
             chk('Agregar alojamiento' in cab and 'Madrid' in cab and '11' in cab and '17' in cab, f'{W} · H: con su título y la ciudad con sus fechas', cab[:120])
             chk(pg.evaluate("(() => { const q = document.querySelector('#hq'); return !!q && q.getClientRects().length > 0 && q.placeholder === 'Hotel o dirección'; })()"), f'{W} · H: con el buscador del alojamiento a la vista («Hotel o dirección»)')
-            chk(pg.locator('.wzback').count() == 1 and pg.locator('.wzprog').count() == 0 and pg.is_disabled('#wzsave'), f'{W} · H: con la flecha para volver al paso 2, y «Guardar alojamiento» apagado hasta elegir uno')
+            chk(pg.locator('.wzback').count() == 1 and wz_avance(pg) == '2 de 3' and pg.is_disabled('#wzsave'), f'{W} · H: con la flecha para volver al paso 2, el avance a la vista (v58.71: también en las pantallas de un paso) y «Guardar alojamiento» apagado hasta elegir uno', wz_avance(pg))
             pg.fill('#hq', 'Hotel Palacio'); pg.evaluate('App.searchHotel()'); pg.wait_for_selector('#hres .hopt', timeout=8000)
             pg.click('#hres .hopt >> nth=0'); pg.wait_for_timeout(500)
             sin_guardar = S(pg)['trip']['legs'][0]['hotel']

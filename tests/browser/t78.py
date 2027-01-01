@@ -179,7 +179,8 @@ with sync_playwright() as p:
                                                   {'id': 'L2', 'city': 'melk', 'start': '2027-03-11', 'end': '2027-03-13', 'hotel': None}]},
                  'transfers': {'L1>L2': {'type': 'tren', 'depT': '10:00', 'arrT': '11:10', 'arrDate': '2027-03-11'}}}
         setup(pg, 'viena', '2027-03-09', '2027-03-11', extra=viaje); wz_abrir(pg, 2, ms=2000); wz_todos(pg)
-        ks = pg.evaluate("[...document.querySelectorAll('.wdays .wday')].filter(w => /Melk/.test(w.innerText)).map(w => +w.dataset.k)")
+        # v58.71: los días van agrupados por ciudad: los de Melk son los de la tarjeta que sigue a su título (antes, cada fila decía la ciudad)
+        ks = pg.evaluate("[...document.querySelectorAll('.wzciu')].filter(h => /Melk/.test(h.innerText)).flatMap(h => [...h.nextElementSibling.querySelectorAll('.wday')]).map(w => +w.dataset.k)")
         for k in ks: pg.uncheck(f'.wday[data-k="{k}"] .w_day'); pg.wait_for_timeout(80)
         wz_seguir(pg)
         chk(len(ks) >= 2, 'I (control): el paso 2 muestra los días de Melk', ks)

@@ -13,7 +13,7 @@ import { hoursState, hoursSuffix, datosLine } from './lib/estado.js';
 import { CITIES, getCity, destinoDeExcursion } from './data/cities.js';
 import { PROVIDERS, offersFor } from './data/providers.js';
 import { S, UI, save, tx, begin, commit, storedTrips, isUnsaved, onSaveState, resetState, freshTrip, freshState, activeTripId, tripEntries, tripState, openTrip, addTrip, importTrip, renameTrip, duplicateTrip, removeTrip, nextAfterRemove, onSaveFail, isRealTrip, BUDGET_MAX } from './lib/state.js';
-import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, SCALE, level, defaultPrefs, PRIO_TXT, PRIO_HINT, PACE_TXT, PACE_ICON, MOVE_TXT, MOVE_HINT, MOVE_ICON, moveMode, walkLevel, profileFor, perDayFrom, perDayOther, walkHint, fitnessText } from './lib/prefs.js';
+import { INTEREST_CATS, INTEREST_LABEL, INTEREST_ICON, SCALE, level, defaultPrefs, PRIO_TXT, PRIO_HINT, PRIO_AYUDA, PACE_TXT, PACE_ICON, MOVE_TXT, MOVE_HINT, MOVE_ICON, moveMode, walkLevel, profileFor, perDayFrom, perDayOther, walkHint, fitnessText } from './lib/prefs.js';
 import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN, WALK_SPEED, taxiMinutes } from './lib/optimizer.js';
 import { precioTaxi, textoRango, lineasDeTaxi, hayTaxi, origenPrecio, ciudadesDeReferencia } from './lib/taxi.js';
 import { hayAuto, usaAuto, avisoAuto, avisoSinAuto, medioDelDia, NOTA_PRESUPUESTO_AUTO } from './lib/auto.js';
@@ -31,8 +31,8 @@ import { tipicosDe } from './lib/zonas.js';
 import { usadosDe, enDiasDe, loQueSeVisita, conSusNombres, entraSolo, porOtroNombre, textoIncluye, textoIncluidoEn, mismaVisita } from './lib/repetidos.js';
 import { obligatoriasDe, cierreDe, arribaDe, finalDe, grupoDe, lugaresDe, esFueraDelArmado, mismoNivel, sigueArriba } from './lib/subidas.js';
 import { partesDeSubida, subidasDelDia, avisoSubida, textoCierre, notaDeLugar, notaDelAsistente, notaGratis, notaDeProxima } from './lib/subidasvista.js';
-import { ceil15, START_MIN, START_DEFAULT, UNTIL_DEFAULT, FROM_MAX } from './lib/wizhours.js';
-import { defaultHours, cleanHours, dayHours, dayDefault, slotError, hoursToSave, forgetLimit, forgetStart, capPerPerson, capTotal, rescaleCap } from './lib/wizmodel.js';
+import { ceil15, START_MIN, START_DEFAULT, FROM_MAX, topeAlTocar, trasladoAlTocar, finDelDia, sinTiempo } from './lib/wizhours.js';
+import { defaultHours, cleanHours, dayHours, dayDefault, slotError, slotLabel, hoursToSave, forgetLimit, forgetStart, capPerPerson, capTotal, rescaleCap } from './lib/wizmodel.js';
 import { tzOf } from './lib/tz.js';
 import { timeSlots, suggestTime, placeTicket, ticketChecks, ticketsInTrip, ticketsLeftOut } from './lib/entradas.js';
 import { active as activeTransfers, pairs, recOf, setTransfer, arrDates, arrDateOf, autoArrDate, sharedDay, hasData as hasTrData, errorOf, statusOf, windowOf, clashOn, skippedDays, missingFor, KINDS, kindOf, bufOf, lineOf, pairByKey, durOf, skipNote, orderTxt, tzDiffer } from './lib/transfers.js';
@@ -532,7 +532,7 @@ function renderExploreList() {
     const list = ITEMS.filter(it => it.cat === cat && (!off || it.mine) && porNombre(it, q) !== null && passX(it, UI.xf, FS));
     if (!list.length) continue;
     const sw = cat === 'restaurante' ? `<label class="switch" title="Mostrar en el mapa"><input type="checkbox" ${S.filters.restaurante && !S.onlyTrip ? 'checked' : ''} onchange="App.filterShow('restaurante')"><span></span><em>Ver en el mapa</em></label>` : '';
-    html += `<div class="group"><div class="ghead"><span class="dot" style="background:${c.color}"></span>${c.icon} ${c.plural} <small>${list.length}</small>${sw}</div>
+    html += `<div class="group" data-cat="${cat}"><div class="ghead"><span class="dot" style="background:${c.color}"></span>${c.icon} ${c.plural} <small>${list.length}</small>${sw}</div>
       ${list.map(it => placeRow(it, it.cat === 'excursion' ? `Día completo · ${esc(it.access.label)}` : `${fmtDur(it.visit)}${it.ticket ? ' · con entrada' : ''}`, porNombre(it, q))).join('')}</div>`;
   }
   $('#elist').innerHTML = (html || `<div class="empty">${anyX(UI.xf) ? noXMsg() + ` <button class="link" onclick="App.xf('clear')">Quitar filtros</button>` : 'No hay resultados. Revisá los filtros del mapa.'}</div>`) + (anyX(UI.xf) && !html ? '' : addPlaceBtn());
@@ -645,9 +645,11 @@ function trFields(pre, p, t) {
   const dates = arrDates(p), picked = !!(t && (t.arrPick || (!t.arrDate && hasTrData(t)) || (t.arrDate && t.arrDate !== autoArrDate(p, t.depT, t.arrT))));
   const cur = t && (t.arrDate || picked) ? arrDateOf(p, t) : autoArrDate(p, t && t.depT, t && t.arrT), type = (t && t.type) || 'tren';
   const auto = dates.length > 1 ? ` oninput="App.trAuto('${pre}', '${esc(p.key)}')" onchange="App.trAuto('${pre}', '${esc(p.key)}')"` : '';
-  // v58.63: una hora sin cargar dice «Elegir hora» encima del cuadro (el campo de hora del teléfono, vacío, no muestra nada). No se propone ninguna hora:
-  // nadie guarda un horario inventado sin querer. El cartelito no recibe los toques (van al campo) y se va al entrar al campo o al cargar la hora.
-  const hora = (id, nombre, v) => `<label class="field">${nombre}<span class="trbox${v ? '' : ' vacio'}"><i class="tric" aria-hidden="true">${ic('clock', 18)}</i><input type="time" id="${pre}${id}" step="300"${auto} value="${v}"><em class="trph" aria-hidden="true">Elegir hora</em></span></label>`;
+  // v58.63: una hora sin cargar dice «Elegir hora» encima del cuadro (el campo de hora del teléfono, vacío, no muestra nada). Sin tocarla no se propone
+  // ninguna: nadie guarda un horario inventado sin querer. El cartelito no recibe los toques (van al campo) y se va al entrar al campo o al cargar la hora.
+  // v58.71 (pedido de Franco del 31/12/2026): al tocarla, el selector abría en la hora del momento; ahora la salida abre en las 12:00 y la llegada, 2 horas
+  // después de la salida (trTocar). Con «mousedown», que en el teléfono llega con el toque (no al deslizar la pantalla) y antes de que el campo reciba el foco.
+  const hora = (id, nombre, v) => `<label class="field" onmousedown="App.trTocar(event, '${pre}', '${id}', '${esc(p.key)}')">${nombre}<span class="trbox${v ? '' : ' vacio'}"><i class="tric" aria-hidden="true">${ic('clock', 18)}</i><input type="time" id="${pre}${id}" step="300"${auto} value="${v}"><em class="trph" aria-hidden="true">Elegir hora</em></span></label>`;
   return `<h4 class="trh" id="${pre}hK">Medio de transporte</h4>
     <div class="trkinds" role="radiogroup" aria-labelledby="${pre}hK">${KINDS.map(([k, name, icon]) => `<label class="trkind"><input type="radio" name="${pre}Type" value="${k}" ${k === type ? 'checked' : ''}><span>${ic(icon, 20)}<em>${name}</em></span></label>`).join('')}</div>
     <h4 class="trh">Horarios del traslado</h4>
@@ -659,6 +661,18 @@ function trAuto(pre, key) {
   const p = pairs().find(x => x.key === key), sel = document.getElementById(pre + 'ArrD');
   if (!p || !sel || sel.dataset.auto !== '1') return;
   sel.value = autoArrDate(p, (document.getElementById(pre + 'Dep') || {}).value, (document.getElementById(pre + 'Arr') || {}).value);
+}
+// v58.71: el primer toque en una hora vacía la carga con una hora de la que partir. Una hora ya elegida (o a medio escribir) no se toca.
+function trTocar(ev, pre, k, key) {
+  const i = document.getElementById(pre + k), d = document.getElementById(pre + 'Dep'), p = pairByKey(key);
+  if (!i || !p || i.value || (ev && ev.button) || (i.validity && i.validity.badInput)) return;
+  // el día de llegada que se eligió a mano manda; si no, se acomoda solo a la hora (trAuto)
+  const s = document.getElementById(pre + 'ArrD'), elegido = s && s.dataset.auto === '0' ? s.value : '';
+  const sale = d ? d.value : '', mismoDia = arrDates(p).length < 2 || elegido === arrDates(p)[0], hora = mas => trasladoAlTocar(k, sale, { mismoDia, mas });
+  // cada hora es la de su ciudad: de Reikiavik a Atenas, 12:00 → 14:00 no es un viaje de 2 horas sino de ninguna. Ahí se propone la primera que sirva.
+  const sirve = h => k === 'Dep' || !sale || !errorOf(p, { depT: sale, arrT: h, arrDate: elegido || autoArrDate(p, sale, h) });
+  i.value = [0, 60, 120, 180].map(hora).find(sirve) || hora(0);
+  trAuto(pre, key); trLive();
 }
 function trRead(pre, p, base) {
   const q = id => document.getElementById(pre + id);
@@ -676,7 +690,7 @@ function trRead(pre, p, base) {
 //     WZ.sub = { name: 'tr', keys, done }: si faltan varios se piden de a uno, y `done` es el «Continuar» o el «Generar» que quedó esperando.
 //   · «Destinos»: con «Cargar» o «Editar» (antes, una ventana). La misma pantalla con su propio encabezado y los datos opcionales; TR = { key }.
 // Abajo: el botón principal y, como opción secundaria, «Omitir traslado» (al editar un traslado cargado, «Eliminar traslado»).
-// La distribución sigue el dibujo de Franco (29/12/2026): arriba «Traslado entre ciudades» (o «Traslado 1 de 2»), el título, el día y una línea de ayuda;
+// La distribución sigue el dibujo de Franco (29/12/2026): arriba «Traslado entre ciudades» (o «Traslado 1 de 2»), el título, el día y, en «Destinos», una línea de ayuda (v58.71: en el asistente se fue);
 // después «Medio de transporte» y «Horarios del traslado» con sus títulos, la duración y «Guardar y continuar» con «Omitir traslado» debajo.
 // De ese dibujo no se tomó (acordado con él): «Paso 2 de 3», las horas ya puestas (09:00 y 13:00) y un único texto para omitir.
 // ---------------------------------------------------------------------
@@ -693,7 +707,7 @@ function trBody(p, t, full) {
     ${ord ? `<p class="trord">${ord}</p>` : ''}
     <h3 class="wzh1" tabindex="-1"${num ? ` aria-label="${num}: ${A} → ${B}"` : ''}>${A} → ${B}</h3>
     <p class="wzsub">Sale el <b>${esc(dayLong(p.from.end))}</b></p>
-    <p class="wzhint trayuda">Indicá los horarios para reservar el tiempo de traslado en tu itinerario.</p>
+    ${full ? '<p class="wzhint trayuda">Indicá los horarios para reservar el tiempo de traslado en tu itinerario.</p>' : ''}
     ${trFields('tr', p, t)}
     <p class="trdur" id="trDur" aria-live="polite"></p>
     <p class="wzhint trwin" id="trWin" hidden></p>
@@ -916,7 +930,6 @@ function renderHome() {
 /* ---------------- PERFIL ---------------- */
 // Lo personal: la cuenta, Mis viajes y el estilo de viaje. Se entra por la «F» de arriba (con sesión), por «Mi cuenta», «Mis viajes» y «Preferencias de viaje» de Ajustes, o por la tarjeta «Preferencias» de Inicio.
 // Las preferencias que marcaste, una por fila. Tocá una fila para cambiarla.
-const PRIO_SHORT = { ahorrar: 'Ahorro', equilibrado: 'Balanceado', comodidad: 'Comodidad' };
 const MOVE_SHORT = { publico: 'Transporte público', taxi: 'Taxi o app', auto: 'Auto' };   // v58.56; v58.57: el auto
 function renderProfile() {
   const p = S.prefs, own = !!S.cityPrefs[S.trip.city];
@@ -935,7 +948,7 @@ function renderProfile() {
     <button class="prow pint" onclick="App.editPref('int')"><span class="prowtop"><span class="pic">${ic('heart', 22)}</span><span class="ptx"><b>Tus intereses</b></span>${ic('chevron-right', 18, 'pch')}</span><span class="ichips">${chips}</span></button>
     ${row('pace', 'timer', 'Ritmo de viaje', PACE_TXT[p.pace])}
     ${row('fit', 'person-standing', 'Preferencia de caminata', fitnessText(p.fitness))}
-    ${row('prio', 'train-front', 'Preferencia de movilidad', PRIO_SHORT[p.priority])}
+    ${row('prio', 'train-front', 'Preferencia de movilidad', PRIO_TXT[p.priority])}
     ${row('move', MOVE_ICON[moveMode(p)], '¿Cómo te vas a mover?', MOVE_SHORT[moveMode(p)])}
   </div>
   <button class="prow pplan" onclick="App.wizard()"><span class="pic">${ic('sparkles', 22)}</span><span class="ptx"><b>Planificación inteligente</b><small>Usa estas preferencias para generar tu itinerario.</small></span>${ic('chevron-right', 18, 'pch')}</button>
@@ -1707,10 +1720,20 @@ function renderTimeline() {
     ${UI.view === 'all' || UI.view === 'none' ? allDaysSummary() : dayTimeline(d)}`;
   flushThumbs();
 }
+// v58.71 · «Los restaurantes los elegís vos»: antes lo decía el último paso del asistente; ahora aparece arriba del itinerario que se armó solo, mientras no haya
+// ninguno cargado. La ✕ lo cierra para siempre en este teléfono (es una preferencia de la pantalla, no un dato del viaje: no va en S).
+const RTIP_KEY = 'belanco-aviso-restaurantes-v1';
+let RTIP = false; try { RTIP = localStorage.getItem(RTIP_KEY) === '1'; } catch (e) { /* sin memoria: se ve otra vez al abrir la app */ }
+function restipHtml() {
+  const van = S.assign.filter(a => a.day < S.trip.days && BY_ID[a.id]);
+  if (RTIP || !van.some(a => a.auto) || van.some(a => BY_ID[a.id].cat === 'restaurante') || !ITEMS.some(it => it.cat === 'restaurante')) return '';
+  return `<div class="restip" id="restip">${ic('utensils', 20)}<div class="grow"><b>Los restaurantes los elegís vos</b><small>No se agregan solos.</small><button type="button" class="link restgo" onclick="App.restGo()">Buscar en Explorar</button></div>
+    <button type="button" class="restx" onclick="App.restOk()" aria-label="Cerrar este aviso">${ic('x', 18)}</button></div>`;
+}
 function allDaysSummary() {
   if (!S.assign.length) return `<div class="card empty">Todavía no marcaste lugares. Tocá un punto gris en el <b>Mapa</b> y elegí el día, o dejá que la <b>Planificación inteligente</b> arme tu itinerario.<br><button class="btn sm plan" style="margin-top:12px" onclick="App.wizard()">${ic('sparkles', 16)} Crear mi itinerario</button></div>`;
   let lastLeg = null;
-  return listPlans().map(p => { const j = jour(p.d), head = isMulti() && j.legId !== lastLeg ? `<button class="sumcity" onclick="App.cityFilter('${j.city}')" title="Ver solo ${esc(cityName(j.city))}">${ic('map-pin')} ${esc(cityName(j.city))} <small>${fmtRange(legOf(p.d))}</small></button>` : ''; lastLeg = j.legId;
+  return restipHtml() + listPlans().map(p => { const j = jour(p.d), head = isMulti() && j.legId !== lastLeg ? `<button class="sumcity" onclick="App.cityFilter('${j.city}')" title="Ver solo ${esc(cityName(j.city))}">${ic('map-pin')} ${esc(cityName(j.city))} <small>${fmtRange(legOf(p.d))}</small></button>` : ''; lastLeg = j.legId;
     const has = p.order.length, rep = has ? dayRep(p) : null;
     return head + `<div class="sumday" onclick="App.view(${p.d})">
     ${has ? thumbTile(rep) : `<span class="th">${ic('sun')}</span>`}
@@ -2555,9 +2578,9 @@ function readMove() {
   return MOVE_TXT[v] ? v : undefined;
 }
 function moveInput() { const b = $('#pf_movebox'); if (b) b.dataset.auto = ''; if (PF) PF.dirty = true; wzMovResumen(); }
-// En el asistente («Planificación inteligente») la pregunta va dentro del desplegable «Movilidad», en dos renglones: como tarjeta aparte, el paso 1
-// dejaba de entrar en un teléfono (t66 I1). Plegado, el renglón dice «Balanceado», o «Taxi o app · Balanceado» cuando la forma de moverse es el taxi.
-const wzMovTxt = (prio, move) => [move === 'taxi' ? MOVE_TXT.taxi : move === 'auto' ? MOVE_SHORT.auto : '', PRIO_SHORT[prio] || ''].filter(Boolean).join(' · ');
+// En el asistente («Planificación inteligente») la pregunta va dentro del desplegable «Movilidad», al final del paso 1. Plegado, el renglón dice
+// «Equilibrado · Transporte» (v58.71; antes, solo «Balanceado»: cómo se va a mover se nombraba nada más que con el taxi o el auto).
+const wzMovTxt = (prio, move) => [PRIO_TXT[prio] || '', move === 'publico' ? 'Transporte' : MOVE_SHORT[move] || ''].filter(Boolean).join(' · ');
 function wzMovResumen() {
   const mv = $('#wzmovv'); if (!mv) return;
   const v = n => (document.querySelector(`input[name=${n}]:checked`) || {}).value;
@@ -3011,12 +3034,13 @@ function openCityMenu() {
 }
 
 /* --- armado automático: «Planificación inteligente» en 3 pasos (v58.49) --- */
-// El asistente ocupa toda la pantalla y tiene tres pasos: 1 «Tu estilo de viaje» (las mismas preferencias de Perfil), 2 «Días y horarios» y 3 «Tus visitas».
+// El asistente ocupa toda la pantalla y tiene tres pasos: 1 «Tu estilo de viaje» (las mismas preferencias de Perfil), 2 «Días y horarios» y 3 «Últimos detalles».
+// v58.71 (láminas aprobadas por Franco el 1/1/2027): el avance se lee «Preferencias · Horarios · Visitas», también en las subpantallas.
 // Todo lo que se elige vive en WZ (el modelo) y la pantalla se dibuja desde ahí: por eso se puede ir al calendario, al mapa o a cargar un traslado
 // y volver al mismo paso sin perder nada. El armado (buildWizard) lee de WZ y recibe lo mismo que con el asistente de una sola pantalla (lo cuida t67).
 // Imprescindibles: lo que se marca entra sí o sí en el viaje. Lugares a excluir: no se agregan solos (lo que ya armaste a mano o tiene entrada no se toca).
 // Un lugar no puede estar en las dos listas.
-let WZ = { step: 0, sub: null, must: new Set(), excl: new Set(), exc: new Set(), days: {}, gen: defaultHours(), saved: null, city: null };
+let WZ = { step: 0, sub: null, must: new Set(), excl: new Set(), exc: new Set(), days: {}, abre: new Set(), gen: defaultHours(), saved: null, city: null };
 // v58.50: las tiendas salieron de «Planificación inteligente» (decisión de Franco del 23/12/2026): no se ofrecen como imprescindibles ni como «Compras»
 // y el armado nunca las agrega. Siguen en el mapa y en «Añadir actividades», para sumarlas a mano.
 const MUST_CATS = ['monumento', 'museo', 'parque'];             // sin restaurantes, tiendas ni caminatas: no se arman solos
@@ -3033,6 +3057,10 @@ const wzOpen = () => !!document.querySelector('#modal.open.wzfull:not(.trfull) .
 const wzSubIs = n => !!(WZ.sub && WZ.sub.name === n && wzOpen());
 const WZ_WD = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const wzDayName = k => { const d = tripDate(k); return `${WZ_WD[d.getDay()]} ${d.getDate()}`; };
+// Un día nombrado en un aviso: «Mié 20», como se ve en la lista. El día que se cambia de ciudad está dos veces: ahí se aclara de cuál es.
+const wzDiaTxt = k => { const js = journeys(), f = (js[k] || {}).date; return wzDayName(k) + (js.filter(j => j.date === f).length > 1 ? ` (${cityName(jCity(k))})` : ''); };
+// «Roma · 14–17 ene» o «2 ciudades · 14–19 ene»
+const wzViajeTxt = () => { const cs = tripCities(); return `${cs.length > 1 ? cs.length + ' ciudades' : esc(cityName(cs[0]))} · ${fmtRange(tripSpan(S.trip.legs))}`; };
 const numTxt = n => String(+(+n).toFixed(2)).replace('.', ',');
 const listTxt = l => (l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1] : l[0] || '');
 
@@ -3063,7 +3091,7 @@ function wzInit() {
     free: !!ap.freeFirst, outside: !!(ap.freeFirst && ap.outsideFree), strict: !!ap.strict,
     walks: false, walkN: 1, per: null, perBase: '',
     capTotal: cap === '' ? null : cap,   // el total del grupo, como se guarda; en pantalla se ve y se carga por persona
-    saved, gen: saved ? { ...saved.gen } : defaultHours(), days: {}, movOpen: false, top: 0, backTab: null, pausa: null };
+    saved, gen: saved ? { ...saved.gen } : defaultHours(), days: {}, abre: new Set(), movOpen: false, advOpen: false, top: 0, backTab: null, pausa: null };
   wzDays();
 }
 /* ----- v58.70: el asistente espera mientras se mira otra sección ----- */
@@ -3088,21 +3116,19 @@ function wzSeguir() {
   if (p.gente !== S.budget.people && WZ.capTotal > 0) WZ.capTotal = +(WZ.capTotal * S.budget.people / p.gente).toFixed(2);   // lo que se eligió es por persona (igual que rescaleCap con el guardado)
   const cs = tripCities(), sirve = id => !!BY_ID[id] && cs.includes(BY_ID[id].city);
   podar(WZ, sirve); if (WZ.sub && WZ.sub.set) WZ.sub.set = new Set([...WZ.sub.set].filter(sirve));
-  if (otros || p.cur !== cur) WZ.sub = null;   // la subpantalla abierta hablaba de un día, una ciudad o una moneda que pudo cambiar
+  if (otros || p.cur !== cur) WZ.sub = null;   // la subpantalla abierta hablaba de una ciudad o una moneda que pudo cambiar
   if (p.ciudad && S.trip.city === p.ciudad[0] && cs.includes(p.ciudad[1]) && switchCity(p.ciudad[1])) { UI.view = 'all'; save(); goToCity(); refresh(); }   // (igual que al terminar de señalar: resumeWizard)
   WZ.city = S.trip.city;
   if (p.cal && !otros) { UI.resumeWz = 'cal'; WZ.backTab = UI.tab; CAL = p.cal; renderCalendar(); focusTitle('.caltitle'); return; }
-  const antes = JSON.parse(p.topes), ab = WZ.sub && WZ.sub.name === 'day' ? WZ.days[WZ.sub.k] : null, abn = ab && [ab.n, ab.mine].join();
+  const antes = JSON.parse(p.topes);
   WZ.saved = cleanHours((S.autoPrefs || {}).hours);
   for (const d of Object.values(WZ.days)) {   // «Desde las…» o «Hasta las…» quitados en «Mi viaje»: vale lo de allá
     const st = (S.starts || {})[d.ref], li = (S.limits || {})[d.ref], [st0, li0] = antes[d.ref] || [];
     if ((st ?? null) === (st0 ?? null) && (li ?? null) === (li0 ?? null)) continue;
     Object.assign(d, dayHours({ saved: WZ.saved, ref: d.ref, start: Number.isInteger(st) ? st : null, limit: Number.isInteger(li) ? li : null, gen: WZ.gen }));
-    if (d === ab) WZ.sub = null;
   }
-  wzDays();
+  wzDays();   // (un día al que se le sumaron o quitaron visitas propone de nuevo completar o replanificar)
   const s = WZ.sub;
-  if (ab && s) { const d = WZ.days[s.k]; if (abn !== [d.n, d.mine].join()) { s.mode = d.mode; s.fillAt = d.fillAt; } }   // se le sumaron o quitaron visitas: se propone de nuevo completar o replanificar
   if (s && s.name === 'tr') { const keys = s.keys.filter(k => pairByKey(k) && !recOf(k)); WZ.sub = keys.length ? { ...s, keys, borr: keys[0] === s.keys[0] ? s.borr : null } : null; }   // pudo cargarse desde «Destinos»
   if (WZ.step === 1) { if (p.pf && p.gustos === wzGustos() && p.pf.cities.join() === cs.join()) PF = p.pf; else wzPrefsInit(); }   // si se guardaron otras preferencias en Perfil, valen esas
   if (WZ.step === 3) wzPerDefaults();
@@ -3155,28 +3181,32 @@ const wFrom = k => { const d = WZ.days && WZ.days[k]; return d ? wzFromOf(d) : f
 // ¿Le falta algo al horario de un día? Devuelve el aviso, o '' si está bien
 const WZ_ERR = {
   early: fill => `«${fill ? 'Sumar visitas desde las' : 'Empezar a las'}» tiene que ser a partir de las ${fmt(START_MIN)}`,   // nadie arranca a las 5 de la mañana
-  nohour: () => 'elegí la «Hora máxima» o pasá a «Según mi ritmo»',
+  nohour: () => 'elegí la hora de «Terminar antes de las» o quitale el límite',
   short: (fill, forced, from) => `«Terminar antes de las» tiene que ser al menos 1 h 30 min después de «${fill ? 'Sumar visitas desde las' : 'Empezar a las'}»${forced ? ` (ese día arranca a las ${from})` : ''}`,
+  tarde: () => 'ese día llegás muy tarde: desmarcalo o quitá el límite',   // se llega tan tarde que ninguna hora deja 1 h 30 min
 };
 function wzDayError(d, base = d) {
   const fill = base.n > 0 && d.mode === 'fill', h = wzSlot(d), from = wzFromOf(d, base);
   const e = slotError({ from, hard: h.hard, until: h.until, floor: (base.tw && base.tw.from) || 0 });
-  return e ? WZ_ERR[e](fill, !fill && wzEff(d, base).forced, from) : '';
+  return !e ? '' : e === 'short' && ((base.tw && base.tw.from) || 0) + 90 > 1439 ? WZ_ERR.tarde() : WZ_ERR[e](fill, !fill && wzEff(d, base).forced, from);
 }
 const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-/* ----- el marco: encabezado, barra de pasos, cuerpo que se desliza y botón fijo ----- */
+/* ----- el marco: encabezado, avance, cuerpo que se desliza y botón fijo ----- */
+// v58.71: el avance, en tres tramos con nombre. Para el lector de pantalla sigue siendo una sola barra: «1 de 3: Preferencias».
+const WZ_TRAMOS = ['Preferencias', 'Horarios', 'Visitas'];
+const wzAvance = n => `<div class="wzprog"><div class="wzbar" role="progressbar" aria-label="Avance" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${n}" aria-valuetext="${n} de 3: ${WZ_TRAMOS[n - 1]}">${WZ_TRAMOS.map((x, i) => `<span class="wzseg${i < n ? ' ya' : ''}${i === n - 1 ? ' act' : ''}"><i></i><b>${x}</b></span>`).join('')}</div></div>`;
 function wzRender(keep) {
   const m = $('#modal'), b0 = keep ? m.querySelector('.wzbody') : null, top = b0 ? b0.scrollTop : 0, s = WZ.sub;
   const a = keep ? document.activeElement : null;   // al redibujar la misma pantalla se conserva dónde estaba el foco (teclado y lectores de pantalla)
-  const foco = !a || !m.contains(a) ? '' : a.id ? '#' + a.id : a.dataset.m ? `.${a.parentNode.classList.contains('wmode') ? 'wmode' : 'wend'} [data-m="${a.dataset.m}"]`
+  const foco = !a || !m.contains(a) ? '' : a.id ? '#' + a.id
     : a.classList.contains('pftab') ? '.pftab.on' : a.type === 'radio' && a.name ? `input[name="${a.name}"][value="${a.value}"]` : '';
   const v = s ? WZ_SUBS[s.name](s) : WZ_STEPS[WZ.step]();
   openModal(`<div class="wz" data-step="${WZ.step}"${s ? ` data-sub="${s.name}"` : ''}>
     <header class="wzhead"><button type="button" class="wzback" onclick="App.wzBack()" aria-label="Volver">${ic('arrow-left', 22)}</button>
-      <h2 class="wztitle">${ic('sparkles', 22, 'ai')}<span>Planificación inteligente</span></h2>
+      <h2 class="wztitle"><span>Planificación inteligente</span></h2>
       <button type="button" class="wzx" onclick="App.close()" aria-label="Cerrar">${ic('x', 22)}</button></header>
-    ${s && s.name !== 'tr' ? '' : `<div class="wzprog"><span class="wzbar" role="progressbar" aria-label="Avance" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${WZ.step}" aria-valuetext="${WZ.step} de 3"><i style="width:${Math.round(WZ.step / 3 * 1000) / 10}%"></i></span></div>`}
+    ${wzAvance(WZ.step)}
     <div class="wzbody">${v.body}</div>
     <footer class="wzfoot">${v.foot}</footer></div>`, 'wzfull');
   const b = m.querySelector('.wzbody'); if (b) b.scrollTop = keep ? top : (s ? 0 : WZ.top || 0);
@@ -3202,7 +3232,6 @@ function wzPrefsInit() {
   PF = { mode: 'wz', tab: S.cityPrefs[S.trip.city] ? S.trip.city : 'all', cities, dirty: false, drafts: { all: clonePrefs(S.prefs) } };
   for (const c of cities) PF.drafts[c] = S.cityPrefs[c] ? clonePrefs(S.cityPrefs[c]) : null;
 }
-const WZ_PRIO_ICON = { ahorrar: 'footprints', equilibrado: 'bus', comodidad: 'car' };
 function wzStep1() {
   const P = PF, tab = P.tab, isCity = tab !== 'all', showTabs = P.cities.length > 1 || isCity;
   const cur = isCity ? (P.drafts[tab] || P.drafts.all) : P.drafts.all;
@@ -3212,15 +3241,15 @@ function wzStep1() {
       <h4 class="wzh3">¿Qué te interesa?</h4><p class="wzhint">0 = Nada · 5 = Muchísimo</p>
       ${INTEREST_CATS.map(c => `<div class="wzint" data-c="${c}"><span class="wzintl"><i class="wzic">${INTEREST_ICON[c]}</i><b>${INTEREST_LABEL[c]}</b></span>${seg6('int_' + c, cur.interests[c])}</div>`).join('')}
       <h4 class="wzh3">Ritmo de viaje</h4>
-      ${tiles('pf_pace', PACE_TXT, cur.pace, PACE_ICON)}
-      <div class="wzcard wzwalk"><h4 class="wzcardh izq">${ic('person-standing', 24)}<span>¿Cuánto preferís caminar por día?</span></h4>
+      ${tiles('pf_pace', PACE_TXT, cur.pace)}
+      <div class="wzcard wzwalk"><h4 class="wzcardh"><span>¿Cuánto preferís caminar por día?</span></h4>
         ${fitValHtml(cur.fitness)}
         <input type="range" id="pf_fit" min="1" max="10" step="1" value="${cur.fitness}" oninput="App.fitInput()" aria-label="Cuánto preferís caminar por día">
         <div class="wzhint" id="pf_fitl" data-short="1"></div></div>
-      <details class="wzmov" ${WZ.movOpen ? 'open' : ''} ontoggle="App.wzMov(this.open)"><summary><i class="wzic">${ic('bus', 20)}</i> <b>Movilidad</b> <em id="wzmovv">${wzMovTxt(cur.priority, moveMode(cur))}</em> ${ic('chevron-down', 18)}</summary>
-        ${Object.keys(PRIO_TXT).map(k => `<label class="wzopt"><input type="radio" name="pf_prio" value="${k}" ${cur.priority === k ? 'checked' : ''} onchange="App.fitInput()"> <i class="wzic">${ic(WZ_PRIO_ICON[k] || 'bus', 22)}</i> <span><b>${PRIO_TXT[k]}</b> <small>${PRIO_HINT[k]}</small></span></label>`).join('')}
+      <details class="wzmov" ${WZ.movOpen ? 'open' : ''} ontoggle="App.wzMov(this.open)"><summary><b>Movilidad</b> <em id="wzmovv">${wzMovTxt(cur.priority, moveMode(cur))}</em> ${ic('chevron-down', 20)}</summary>
+        ${Object.keys(PRIO_TXT).map(k => `<label class="wzopt"><input type="radio" name="pf_prio" value="${k}" ${cur.priority === k ? 'checked' : ''} onchange="App.fitInput()"> <span><b>${PRIO_TXT[k]}</b> <small>${PRIO_AYUDA[k]}</small></span></label>`).join('')}
         <div class="movebox" id="pf_movebox" role="radiogroup" aria-labelledby="pf_movelbl" data-auto="${MOVE_TXT[cur.move] ? '' : '1'}"><h5 class="wzmvh" id="pf_movelbl">¿Cómo te vas a mover?</h5>
-          ${Object.keys(MOVE_TXT).map(k => `<label class="wzopt"><input type="radio" name="pf_move" value="${k}" ${moveMode(cur) === k ? 'checked' : ''} onchange="App.moveInput()" onclick="App.moveInput()"> <i class="wzic">${ic(MOVE_ICON[k], 22)}</i> <span><b>${MOVE_TXT[k]}</b> <small>${MOVE_HINT[k]}</small></span></label>`).join('')}
+          ${Object.keys(MOVE_TXT).map(k => `<label class="wzopt"><input type="radio" name="pf_move" value="${k}" ${moveMode(cur) === k ? 'checked' : ''} onchange="App.moveInput()" onclick="App.moveInput()"> <span><b>${MOVE_TXT[k]}</b> <small>${MOVE_HINT[k]}</small></span></label>`).join('')}
           <p class="wzhint">Vale para los tramos que no caminás. El precio del taxi es una estimación y los gastos del auto no entran en el presupuesto.</p></div></details>
     </div>`, foot: wzNextBtn, after: fitInput };
 }
@@ -3241,67 +3270,129 @@ function wzSavePrefs() {
 }
 
 /* ----- paso 2 · Días y horarios ----- */
-// «Empezar a las» y «Terminar» (según mi ritmo u hora máxima): lo comparten el horario general (pre 'wg') y el de un día ('wd')
-const wzEndHtml = (pre, h) => (h.hard
-  ? `<label class="wzline"><span>Terminar antes de las</span><input type="time" id="${pre}_until" step="900" value="${h.until != null ? fmt(h.until) : ''}" onchange="App.wzTime('${pre}','until',this)"></label>${pre === 'wg' ? '<p class="wzhint">Se aplica a los días sin horario propio.</p>' : ''}`
-  : '<p class="wzhint">El día termina al completar el plan.</p>');
-const wzHoursHtml = (pre, h, sinDesde) => `${sinDesde ? '' : `<label class="wzline"><span>Empezar a las</span><input type="time" id="${pre}_from" step="900" value="${fmt(h.from)}" onchange="App.wzTime('${pre}','from',this)"></label>`}
-  <div class="wzend"><span>Terminar</span><span class="mini-seg wend" role="group" aria-label="Cómo termina el día"><button type="button" data-m="pace" class="${h.hard ? '' : 'on'}" aria-pressed="${h.hard ? 'false' : 'true'}" onclick="App.wzEnd('${pre}','pace')">Según mi ritmo</button><button type="button" data-m="hard" class="${h.hard ? 'on' : ''}" aria-pressed="${h.hard ? 'true' : 'false'}" onclick="App.wzEnd('${pre}','hard')">Hora máxima</button></span></div>
-  <div id="${pre}_endbox">${wzEndHtml(pre, h)}</div>`;
+// v58.71: «Empezar a las» y «Terminar antes de las», los dos siempre a la vista. Los comparten el horario general (pre 'wg') y el de un día ('wd', con k).
+// Sin límite, el campo dice «Sin límite»; al tocarlo queda puesta una hora de la que partir (19:30: topeAlTocar) y aparece «Quitar límite».
+// (Hasta la v58.70 había que pasar de «Según mi ritmo» a «Hora máxima» para ver la hora.)
+const wzSfx = k => (k == null ? '' : '_' + k);
+const wzConTope = h => h.hard && h.until != null;
+const wzTopeTxt = (pre, h, k) => (wzConTope(h)
+  ? `${pre === 'wg' ? 'Vale para los días sin horario propio. ' : ''}<button type="button" class="link wzsinlim" id="${pre}_sinlim${wzSfx(k)}" onclick="App.wzSinTope('${pre}'${k == null ? '' : ', ' + k})">Quitar límite</button>`
+  : pre === 'wg' ? 'Cada día termina según tu ritmo de viaje.' : '');
+const wzHoursHtml = (pre, h, sinDesde, k) => { const x = wzSfx(k), a = k == null ? '' : ', ' + k; return `${sinDesde ? '' : `<label class="wzline"><span>Empezar a las</span><span class="trbox"><input type="time" id="${pre}_from${x}" step="900" value="${fmt(h.from)}" onchange="App.wzTime('${pre}','from',this${a})"></span></label>`}
+  <label class="wzline" onmousedown="App.wzTope(event,'${pre}'${a})"><span>Terminar antes de las</span><span class="trbox${wzConTope(h) ? '' : ' vacio'}"><input type="time" id="${pre}_until${x}" step="900" value="${wzConTope(h) ? fmt(h.until) : ''}" aria-describedby="${pre}_lim${x}" onchange="App.wzTime('${pre}','until',this${a})"><em class="trph" aria-hidden="true">Sin límite</em></span></label>
+  <p class="wzhint wzlim" id="${pre}_lim${x}" tabindex="-1">${wzTopeTxt(pre, h, k)}</p>`; };
+// El traslado de ese día no deja tiempo para armar nada: sale muy temprano, o lo que se tarda en llegar pasa de la medianoche.
+// OJO: no es lo único. Un día que arranca a la tarde puede quedar vacío según el ritmo (`END` en autoplan.js: Equilibrado, desde las 18:30, más o menos). Eso lo
+// decide el armado y acá no se copia: la fila sigue diciendo «Desde las 18:30». Se ve con la v58.72, que cambia a qué hora termina el día.
+const wdSinTiempo = d => !!d.tw && (d.tw.from >= 1440 || sinTiempo(hm(wzFromOf(d)), d.tw.until, wzFill(d)));
 // Nota de un día que tiene un traslado entre ciudades
 function wdTrf(j) {
-  const t = j.tw || {}, out = [];
-  if (t.in) out.push(`${ic(kindOf(t.in.t.type)[2], 14)} Llegás a las ${fmt(t.in.arrM)}: se puede armar desde las ${fmt(t.from)}.`);   // v58.64: «se puede armar desde»: la hora de inicio de la fila puede ser más tarde
-  if (t.out) out.push(`${ic(kindOf(t.out.t.type)[2], 14)} Traslado a las ${fmt(t.out.depM)}: se arma hasta las ${fmt(Math.max(0, t.until))}.`);
-  if (j.skipped) out.push(`${ic('triangle-alert', 14)} Traslado omitido: este día no se arma solo.`);
+  const t = j.tw || {}, out = [], corto = !!t.out && sinTiempo(hm(wzFromOf(j)), t.until, wzFill(j));   // corto: lo que deja la salida no alcanza (con dos traslados el mismo día, se dice una vez)
+  if (t.in) out.push(`${ic(kindOf(t.in.t.type)[2], 14)} Llegás a las ${fmt(t.in.arrM)}${corto ? '' : t.from < 1440 ? `: se puede armar desde las ${fmt(t.from)}` : ': no queda tiempo para armar este día'}.`);   // v58.64: «se puede armar desde»: la hora de inicio de la fila puede ser más tarde
+  if (t.out) {
+    const [id, nombre, icono] = kindOf(t.out.t.type), sale = `${ic(icono, 14)} ${id === 'otro' ? 'Traslado' : nombre} a las ${fmt(t.out.depM)}: `;
+    out.push(sale + (corto ? 'no queda tiempo para armar este día.' : `se arma hasta las ${fmt(t.until)}.`));
+  }
+  if (j.skipped) out.push(`${ic('triangle-alert', 14)} Traslado omitido: este día no se arma solo. Cargalo desde «Destinos» para poder planificarlo.`);
   return out.length ? `<div class="wtrf">${out.join(' ')}</div>` : '';
 }
-// Cómo se lee el horario de un día en la lista: «Desde las 09:30» o, con hora máxima, «09:30 – 15:00». En verde y negrita si no es el horario general.
+// Cómo se lee el horario de un día en la lista: «Desde las 09:30» o, si termina a una hora (el límite elegido o el traslado de salida), «09:30 – 15:00».
+// En verde y negrita si no es el horario general: el suyo propio, o el de un día que se completa (v58.71: el que impone un traslado, no; lo explica su nota).
+// Un horario que no cierra (el límite general, en un día que se llega tarde) no se escribe: se pide revisarlo, y al abrir el día está el motivo.
 function wzTimeHtml(d) {
   if (!d.on) return `<span class="wdtime off">${d.n ? 'Queda como está' : 'No se planifica'}</span>`;
-  const h = wzSlot(d), from = wzFromOf(d), own = d.own || wzFill(d) || wzEff(d).forced;
-  return `<span class="wdtime${own ? ' own' : ''}">${h.hard && h.until != null ? `<b>${from} – ${fmt(h.until)}</b>` : `Desde las <b>${from}</b>`}</span>`;
+  if (wzDayError(d)) return '<span class="wdtime mal">Revisá el horario</span>';
+  if (wdSinTiempo(d)) return '<span class="wdtime off">Sin tiempo</span>';
+  const h = wzSlot(d), fin = finDelDia(wzConTope(h) ? h.until : null, d.tw ? d.tw.until : Infinity);
+  return `<span class="wdtime${d.own || wzFill(d) ? ' own' : ''}">${slotLabel({ from: wzFromOf(d), hard: fin != null, until: fin })}</span>`;
 }
+// Un día que se completa no usa el «Empezar a las» del general (arranca en «Sumar visitas desde las»): de ahí solo toma hasta cuándo
+const wzGenTxt = fill => { const g = WZ.gen, t = wzConTope(g); return fill ? (t ? `Hasta las ${fmt(g.until)}` : 'Sin límite de hora') : t ? `${fmt(g.from)} – ${fmt(g.until)}` : `Desde las ${fmt(g.from)}`; };
+// v58.71: un día se abre en la misma lista (antes, en otra pantalla con «Guardar día»). Lo que se toca vale en el momento; puede haber varios abiertos (WZ.abre).
+function wzDayPanel(d) {
+  const k = d.k, fill = wzFill(d), b = (m, on, txt) => `<button type="button" data-m="${m}" class="${on ? 'on' : ''}" aria-pressed="${on ? 'true' : 'false'}" onclick="App.wzDayF(${k},'mode','${m}')">${txt}</button>`;
+  if (!d.on) return `<p class="wzhint">${d.n ? 'El día queda como está y esas visitas no se repiten en otros días.' : 'El día queda libre.'}</p>`;
+  return `${!d.n ? '' : `<div class="mini-seg wmode" role="group" aria-label="Qué hacer con lo que ya tiene el día">${b('fill', fill, 'Completar')}${b('redo', !fill, 'Replanificar')}</div>
+    ${fill ? `<label class="wzline"><span>Sumar visitas desde las</span><span class="trbox"><input type="time" id="wd_fill_${k}" step="900" value="${d.fillAt}" onchange="App.wzTime('wd','fill',this,${k})"></span></label><p class="wzhint">Se mantienen tus visitas y se suman otras.</p>`
+      : '<p class="wzhint">Se reemplaza lo planificado (las entradas compradas se mantienen).</p>'}`}
+    <label class="wdgen"><input type="checkbox" id="wd_gen_${k}" ${d.own ? '' : 'checked'} onchange="App.wzDayF(${k},'gen',this.checked)"><span><b>Usar horario general</b><small>${wzGenTxt(fill)}</small></span></label>
+    ${d.own ? `<div class="wdown">${wzHoursHtml('wd', d, fill, k)}</div>` : ''}
+    <p class="wderr" id="wd_err_${k}" role="alert">${wzErrTxt(wzDayError(d))}</p>`;
+}
+const wzErrTxt = e => (e ? `${ic('triangle-alert', 14)} ${esc(mayus(e))}.` : '');
+const wzAbierto = d => !d.skipped && WZ.abre.has(d.ref);
+function wzDayHtml(d) {
+  const v = `${d.n} visita${d.n > 1 ? 's' : ''}`, ab = wzAbierto(d);
+  // debajo del nombre, un renglón solo cuando el día ya tiene algo cargado
+  const sub = !d.n ? '' : !d.mine ? `${v} sugerida${d.n > 1 ? 's' : ''}` : d.mine === d.n ? `${v} seleccionada${d.n > 1 ? 's' : ''}` : v;
+  const fila = `<span class="wdtop"><span class="wdname"><b>${wzDayName(d.k)}</b>${sub ? `<small>${sub}</small>` : ''}</span>${wzTimeHtml(d)}${d.skipped ? '<i class="wdfijo"></i>' : ic('chevron-down', 20)}</span>`;
+  return `<div class="wday${d.on ? ' on' : ''}${d.n ? ' has' : ''}${ab ? ' ab' : ''}" data-k="${d.k}"><div class="wdline">
+      <label class="wdchk"><input type="checkbox" class="w_day" value="${d.k}" ${d.on ? 'checked' : ''} ${d.skipped ? 'disabled' : ''} onchange="App.wzDayOn(${d.k},this.checked)" aria-label="Planificar ${esc(wzDiaTxt(d.k))}"></label>
+      ${d.skipped ? `<div class="wdrow">${fila}</div>` : `<button type="button" class="wdrow" id="wd_row_${d.k}" aria-expanded="${ab ? 'true' : 'false'}"${ab ? ` aria-controls="wdx_${d.k}"` : ''} onclick="App.wzDayAb(${d.k})">${fila}</button>`}</div>
+    <div class="wdnote">${wdTrf(d)}</div>${ab ? `<div class="wdx" id="wdx_${d.k}" role="group" aria-label="${esc(wzDiaTxt(d.k))}">${wzDayPanel(d)}</div>` : ''}</div>`;
+}
+// Con varias ciudades, los días van agrupados por ciudad (el del cambio está en las dos)
 function wzDaysHtml() {
-  const multi = isMulti();
-  return Object.values(WZ.days).map(d => {
-    const v = `${d.n} visita${d.n > 1 ? 's' : ''}`;
-    // debajo del día, un renglón solo cuando dice algo: de qué ciudad es (viaje de varias ciudades) o qué tiene ya cargado. En un viaje simple y vacío queda «Mar 19», como en el dibujo
-    const sub = multi || d.n ? [dlab(d.k), multi ? esc(cityName(d.city)) : '', !d.n ? '' : !d.mine ? `${v} sugerida${d.n > 1 ? 's' : ''}` : d.mine === d.n ? `${v} seleccionada${d.n > 1 ? 's' : ''}` : v].filter(Boolean).join(' · ') : '';
-    return `<div class="wday${d.on ? ' on' : ''}${d.n ? ' has' : ''}" data-k="${d.k}"><div class="wdline">
-      <label class="wdchk"><input type="checkbox" class="w_day" value="${d.k}" ${d.on ? 'checked' : ''} ${d.skipped ? 'disabled' : ''} onchange="App.wzDayOn(${d.k},this.checked)" aria-label="Planificar el ${dlab(d.k)}"></label>
-      <button type="button" class="wdrow" onclick="App.wzSub('day',${d.k})"><span class="wdtop"><b>${wzDayName(d.k)}</b>${wzTimeHtml(d)}${ic('chevron-right', 18)}</span>${sub ? `<small>${sub}</small>` : ''}</button></div>${wdTrf(d)}</div>`;
-  }).join('');
+  const ds = Object.values(WZ.days), caja = l => `<div class="wdays">${l.map(wzDayHtml).join('')}</div>`;
+  if (!isMulti()) return caja(ds);
+  return S.trip.legs.map(l => [l, ds.filter(d => d.ref.slice(0, d.ref.lastIndexOf(':')) === l.id)]).filter(x => x[1].length)
+    .map(([l, suyos]) => `<h5 class="wzciu"><b>${esc(cityName(l.city))}</b> <small>${fmtRange(l)}</small></h5>${caja(suyos)}`).join('');
 }
-// Aviso debajo de los días: qué se arma, qué queda como está y qué se reemplaza. De paso, deja al día los botones de abajo.
+// Aviso debajo de los días: qué se arma, qué queda como está y qué se reemplaza. De paso, deja al día la cuenta, los botones de abajo y «Todo listo para planificar».
 function wzDayNote() {
   const ds = Object.values(WZ.days), on = ds.filter(d => d.on).map(d => d.k), off = ds.filter(d => !d.on).map(d => d.k);
   const has = k => WZ.days[k].n > 0;
   const redo = on.filter(k => has(k) && wMode(k) === 'redo'), fill = on.filter(k => has(k) && wMode(k) === 'fill'), keepWith = off.filter(has);
-  const list = ks => ks.map(dlab).join(', ').replace(/, ([^,]*)$/, ' y $1');
+  const list = ks => esc(listTxt(ks.map(wzDiaTxt)));
   const el = $('#wdaynote');
   if (el) el.innerHTML = !on.length ? ic('triangle-alert') + ' Seleccioná al menos un día para planificar.'
     : [keepWith.length ? `${list(keepWith)} queda${keepWith.length > 1 ? 'n' : ''} como está${keepWith.length > 1 ? 'n' : ''} y esas visitas no se repiten.` : '',
-       ...fill.map(k => `En el ${dlab(k)} se mantienen tus visitas y se suman otras desde las ${wFrom(k)}.`),
-       redo.length ? `${ic('triangle-alert')} En ${list(redo)} se reemplaza lo planificado (las entradas compradas se mantienen).` : ''].filter(Boolean).join(' ');
+       ...fill.map(k => `${list([k])}: se mantienen tus visitas y se suman otras desde las ${wFrom(k)}.`),
+       redo.length ? `${ic('triangle-alert')} ${list(redo)}: se reemplaza lo planificado (las entradas compradas se mantienen).` : ''].filter(Boolean).join(' ');
+  const n = $('#wzcuenta'); if (n) n.textContent = `${on.length} de ${ds.length}`;
   const nx = $('#wznext'); if (nx && WZ.step === 2 && !WZ.sub) nx.disabled = !on.length;
-  const go = $('#wgo'); if (go) { go.disabled = !on.length; go.innerHTML = `${ic('sparkles', 18)} <span>${on.length && off.length ? `Planificar ${on.length === 1 ? 'el ' + dlab(on[0]) : on.length + ' días'}` : 'Generar itinerario'}</span>`; }
+  const go = $('#wgo'); if (go) { go.disabled = !on.length; go.textContent = 'Crear mi itinerario'; }
+  const li = $('#wzlisto'); if (li) { li.innerHTML = wzListoHtml(); li.classList.toggle('no', !on.length); }
 }
-// Vuelve a dibujar la lista de días (sin tocar los campos de hora: en el teléfono, redibujar un campo abierto cierra su selector)
-function wzPaintDays() { const box = $('#wzdays'); if (box) box.innerHTML = wzDaysHtml(); wzDayNote(); }
+// Vuelve a dibujar la lista de días. Un campo de hora abierto no se puede redibujar (en el teléfono se cierra su selector): por eso al cambiar una hora se toca
+// solo lo que cambió (wzDayTouch) y el día entero se dibuja de nuevo solo con un toque en una casilla o en un botón (wzDayDraw). El foco queda donde estaba.
+function wzConFoco(box, dibujar) {
+  const a = document.activeElement, dia = a && box && box.contains(a) ? a.closest('.wday') : null, k = dia && dia.dataset.k;
+  const sel = !dia ? '' : a.id ? '#' + a.id : a.classList.contains('w_day') ? `.wday[data-k="${k}"] .w_day` : a.dataset.m ? `.wday[data-k="${k}"] [data-m="${a.dataset.m}"]` : '';
+  dibujar();
+  const f = sel && document.querySelector('#wzdays ' + sel); if (f) f.focus({ preventScroll: true });
+}
+function wzPaintDays() { const box = $('#wzdays'); if (box) wzConFoco(box, () => { box.innerHTML = wzDaysHtml(); }); wzDayNote(); }
+const wzDayEl = k => document.querySelector(`#wzdays .wday[data-k="${k}"]`);
+function wzDayDraw(k) { const w = wzDayEl(k), d = WZ.days[k]; if (w && d) wzConFoco(w, () => { w.outerHTML = wzDayHtml(d); }); wzDayNote(); }
+function wzDayTouch(k) {
+  const w = wzDayEl(k), d = WZ.days[k]; if (!w || !d) return;
+  w.querySelector('.wdtime').outerHTML = wzTimeHtml(d);
+  w.querySelector('.wdnote').innerHTML = wdTrf(d);
+  const e = w.querySelector('.wderr'); if (e) trPut(e, wzErrTxt(wzDayError(d)), { fijo: true });
+  wzDayNote();
+}
+// El campo «Terminar antes de las» después de un cambio: «Sin límite» encima si quedó vacío, y «Quitar límite» si tiene hora
+function wzTopePinta(pre, h, k) {
+  const i = $(`#${pre}_until${wzSfx(k)}`), n = $(`#${pre}_lim${wzSfx(k)}`), con = wzConTope(h);
+  if (i) i.parentNode.classList.toggle('vacio', !con);
+  if (n) n.innerHTML = wzTopeTxt(pre, h, k);
+}
+// El horario general no cierra (muy temprano, o sin 1 h 30 min entre una hora y la otra): se dice en su tarjeta
+const wzGenError = () => { const g = WZ.gen, e = slotError({ from: fmt(g.from), hard: g.hard, until: g.until }); return e ? WZ_ERR[e](false, false, '') : ''; };
+function wzGenPinta() { const e = $('#wg_err'); if (e) trPut(e, wzErrTxt(wzGenError()), { fijo: true }); wzPaintDays(); }
 function wzHotelRow() {
   const legs = S.trip.legs, con = legs.filter(l => l.hotel);
   const val = !con.length ? 'Opcional' : legs.length === 1 ? esc(con[0].hotel.label) : `${con.length} de ${legs.length}`;
-  return wzRow('wzhotel', 'bed-double', con.length ? 'Alojamiento' : 'Agregar alojamiento', val, "App.wzSub('hotel')");
+  return wzRow('wzhotel', 'bed-double', 'Alojamiento', val, "App.wzSub('hotel')");
 }
 function wzStep2() {
   return { body: `<h3 class="wzh1" tabindex="-1">Días y horarios</h3>
-    <div class="wztrip"><i class="wzic">${ic('calendar-days', 22)}</i><span class="wztripl">${S.trip.legs.map(l => `<span>${esc(cityName(l.city))} · ${fmtRange(l)}</span>`).join('')}</span>
+    <div class="wztrip"><i class="wzic">${ic('calendar-days', 20)}</i><span class="wztripl">${wzViajeTxt()}</span>
       <button type="button" class="link" id="wzdates" onclick="App.wzDates()">Cambiar fechas</button></div>
-    ${isMulti() ? '<p class="wzhint">Cada ciudad se planifica en sus días. El día que cambiás de ciudad, las visitas se reparten entre las dos.</p>' : ''}
-    <div class="wzcard wzgen"><h4 class="wzcardh"><span>Horario general</span>${ic('clock', 24)}</h4>${wzHoursHtml('wg', WZ.gen)}</div>
-    <h4 class="wzh3">Días a planificar</h4><p class="wzhint">Tocá un día para cambiar su horario.</p>
-    <div class="wdays" id="wzdays">${wzDaysHtml()}</div>
+    <div class="wzcard wzgen" role="group" aria-labelledby="wg_h"><h4 class="wzcardh" id="wg_h"><span>Horario general</span></h4>${wzHoursHtml('wg', WZ.gen)}<p class="wderr" id="wg_err" role="alert">${wzErrTxt(wzGenError())}</p></div>
+    <h4 class="wzh3 wzdh"><span>Días a planificar</span><small id="wzcuenta"></small></h4>
+    <div id="wzdays">${wzDaysHtml()}</div>
     <p class="wzhint" id="wdaynote"></p>
     <div class="wzgroup">${wzHotelRow()}</div>`, foot: wzNextBtn, after: wzDayNote };
 }
@@ -3323,10 +3414,14 @@ function wzChosen(again) {
   }
   const ks = [...chosen].sort((a, b) => a - b);
   if (ks.some(k => !WZ.days[k].own)) {   // el horario general, una sola vez (no un aviso por cada día que lo usa)
-    const g = WZ.gen, e = slotError({ from: fmt(g.from), hard: g.hard, until: g.until });
-    if (e) { toast(`Horario general: ${WZ_ERR[e](false, false, '')}`, 4200); return null; }
+    const e = wzGenError();
+    if (e) { const c = $('.wzgen'); if (c) c.scrollIntoView({ block: 'nearest' }); toast(`Horario general: ${e}`, 4200); return null; }
   }
-  for (const k of ks) { const e = wzDayError(WZ.days[k]); if (e) { toast(`${dlab(k)}: ${e}`, 4200); return null; } }
+  for (const k of ks) {
+    const d = WZ.days[k], e = wzDayError(d); if (!e) continue;
+    if (wzDayEl(k)) { WZ.abre.add(d.ref); wzDayDraw(k); wzDayEl(k).scrollIntoView({ block: 'nearest' }); }   // v58.71: el día queda abierto y a la vista, con lo que le falta
+    toast(`${wzDiaTxt(k)}: ${e}`, 4200); return null;
+  }
   return chosen;
 }
 // Después de cargar u omitir un traslado, o de desmarcar un día: se actualiza lo que está a la vista
@@ -3350,7 +3445,7 @@ function wzSalir() {
   wzPausar(); closeModal(); salirDeInicio('wiz');
 }
 
-/* ----- paso 3 · Tus visitas ----- */
+/* ----- paso 3 · Últimos detalles (en el avance, «Visitas») ----- */
 const wzNames = set => { const l = [...set].map(id => BY_ID[id]).filter(Boolean).map(it => esc(it.name)); return l.length > 2 ? `${l[0]} y ${l.length - 1} más` : l.join(' y '); };
 const wzHasWalks = () => tripCities().some(c => cityItems(c).some(i => i.cat === 'paseo'));   // ¿hay paseos a pie cargados en alguna ciudad del viaje?
 const wzExcByCity = () => tripCities().map(c => [c, cityItems(c).filter(i => i.cat === 'excursion')]).filter(x => x[1].length);
@@ -3383,23 +3478,45 @@ const wzSubidaNote = () => {
   return t ? `<p class="wzhint" id="wzsubida">${ic('cable-car', 14)} ${esc(t)}</p>` : '';
 };
 const wzWalkBox = () => (WZ.walks ? `<div class="wzline wzin"><span>Máximo por día</span>${wzStepper('paseo', WZ.walkN, 1, 10)}</div>` : '');
+// La foto de la primera ciudad (la misma de «Mis viajes»); sin foto o sin conexión, un dibujo. Si llega después de dibujar, se pone sola.
+const wzFoto = () => { const c = S.trip.legs[0].city; return `<div class="wzfoto"><span class="wzfimg" data-city="${c}">${tripCoverHtml(c)}</span><span class="wzrowt"><b>${wzViajeTxt()}</b><small>Todo este paso es opcional</small></span></div>`; };
+function wzFotoPide() {
+  const c = S.trip.legs[0].city; if (cityPhotoOf(c)) return;
+  loadCityPhoto(c).then(u => { const e = document.querySelector('.wz .wzfimg'); if (u && e && e.dataset.city === c && !e.querySelector('img')) e.innerHTML = tripCoverHtml(c); });
+}
+const wzLimTxt = () => (WZ.strict ? 'Límites estrictos' : WZ.per && JSON.stringify(WZ.per) !== JSON.stringify(Object.fromEntries(LIM_CATS.map(c => [c, perDayFrom(prof().interests)[c]]))) ? 'Límites ajustados' : '');
+// «Todo listo para planificar» y el resumen: los días del calendario que se arman (el del cambio de ciudad cuenta una vez), el ritmo y la caminata.
+// Si el día del cambio se arma en una ciudad y en la otra no, lo dice: «5 días (1, en parte)».
+// Con preferencias propias por ciudad, el ritmo y la caminata se dicen solo si son los mismos en todas las que se arman.
+function wzListoHtml() {
+  const ds = Object.values(WZ.days), on = ds.filter(d => d.on), js = journeys(), fechas = l => new Set(l.map(d => (js[d.k] || {}).date)).size;
+  const arma = on.filter(d => !wdSinTiempo(d));   // un día sin tiempo no se arma, aunque esté marcado
+  if (!arma.length && on.length) return `${ic('triangle-alert', 24)}<span><b>No queda tiempo para armar</b><small>El traslado ocupa lo que marcaste. Volvé a «Horarios» y sumá otro día.</small></span>`;
+  if (!on.length) return `${ic('triangle-alert', 24)}<span><b>Falta elegir los días</b><small>Volvé a «Horarios» y marcá al menos uno.</small></span>`;
+  const ps = [...new Set(on.map(d => d.city))].map(c => profileFor(S, c)), uno = f => { const v = [...new Set(ps.map(f))]; return v.length === 1 ? v[0] : null; };
+  const n = fechas(arma), todos = fechas(ds), parte = n + fechas(ds.filter(d => !arma.includes(d))) - todos, pace = uno(p => p.pace), fit = uno(p => p.fitness);
+  return `${ic('circle-check', 24)}<span><b>Todo listo para planificar</b><small>${[(n < todos ? `${n} de ${todos} días` : `${n} día${n > 1 ? 's' : ''}`) + (parte ? ` (${parte}, en parte)` : ''), pace ? PACE_TXT[pace] : '', fit ? `Caminata ${fit}/10` : ''].filter(Boolean).join(' · ')}</small></span>`;
+}
 function wzStep3() {
-  const hasWalks = wzHasWalks(), exc = wzExcByCity();
-  return { body: `<h3 class="wzh1" tabindex="-1">Tus visitas en ${esc(listTxt(tripCities().map(cityName)))}</h3><p class="wzsub">Todo este paso es opcional.</p>
-    <div class="wzgroup">${wzRow('mustbtn', 'star', 'Imprescindibles', wzNames(WZ.must) || 'Ninguno', "App.wzSub('pick','must')", true)}</div>
-    <div class="wzgroup">${wzRow('exclbtn', 'circle-minus', 'Lugares a excluir', wzNames(WZ.excl) || 'Ninguno', "App.wzSub('pick','excl')", true)}</div>
+  const hasWalks = wzHasWalks(), exc = wzExcByCity(), lim = wzLimTxt();
+  return { body: `<h3 class="wzh1" tabindex="-1">Últimos detalles</h3>
+    ${wzFoto()}
+    <h4 class="wzh3">Lugares</h4>
+    <div class="wzgroup">${wzRow('mustbtn', 'star', 'Imprescindibles', wzNames(WZ.must) || 'Ninguno', "App.wzSub('pick','must')", true)}
+      ${wzRow('exclbtn', 'circle-minus', 'Lugares a excluir', wzNames(WZ.excl) || 'Ninguno', "App.wzSub('pick','excl')", true)}
+      ${exc.length ? wzRow('excbtn', 'map-pin', 'Excursiones de día completo', wzNames(WZ.exc) || 'Ninguna', "App.wzSub('exc')", true) : ''}</div>
     <h4 class="wzh3">Actividades</h4>
     <div class="wzgroup"><label class="wzline${hasWalks ? '' : ' off'}"><i class="wzic">${CATS.paseo.icon}</i><span class="wzrowt"><b>Paseos a pie</b>${hasWalks ? '' : '<small>Todavía no hay paseos a pie cargados para esta ciudad.</small>'}</span>${wzSwitch('w_paseos', WZ.walks && hasWalks, "App.wzToggle('walks',this.checked)", !hasWalks)}</label>
-      <div id="wzwalkn">${hasWalks ? wzWalkBox() : ''}</div>
-      ${exc.length ? wzRow('excbtn', 'map-pin', 'Excursiones de día completo', wzNames(WZ.exc) || 'Ninguna', "App.wzSub('exc')", true) : ''}</div>
-    ${wzPuebloNote()}${wzSubidaNote()}<p class="wzhint">${ic('utensils', 14)} Los restaurantes no se agregan solos: sumalos vos a cada día desde Explorar.</p>
-    <h4 class="wzh3">Entradas y límites</h4>
+      <div id="wzwalkn">${hasWalks ? wzWalkBox() : ''}</div></div>
+    ${wzPuebloNote()}${wzSubidaNote()}
+    <h4 class="wzh3">Presupuesto</h4>
     <div class="wzgroup"><label class="wzline"><i class="wzic">${ic('ticket', 22)}</i><span class="wzrowt"><b>Solo visitas gratuitas</b></span>${wzSwitch('w_free', WZ.free, 'App.wizFree()')}</label>
       <div id="w_freenote" class="wfreenote wzhint"></div>
-      ${wzRow('capbtn', 'coins', 'Tope diario por persona', wzCapTxt(), "App.wzSub('cap')")}
-      ${wzRow('limbtn', 'calendar-days', 'Límites de visitas por día', WZ.strict ? 'Estrictos' : 'Flexibles', "App.wzSub('lim')")}</div>
-    <p class="wzhint wzlast">Después podés editar el itinerario.</p>`,
-    foot: '<button type="button" class="btn block magic" id="wgo" onclick="App.runWizard()"></button>', after: () => { wzDayNote(); wizFreeNote(); } };
+      ${wzRow('capbtn', 'coins', 'Tope diario por persona', wzCapTxt(), "App.wzSub('cap')")}</div>
+    <details class="wzmov wzadv" ${WZ.advOpen ? 'open' : ''} ontoggle="App.wzAdv(this.open)"><summary><b>Configuración avanzada</b>${lim ? ` <em>${lim}</em>` : ''} ${ic('chevron-down', 20)}</summary>
+      ${wzRow('limbtn', 'calendar-days', 'Límites de visitas por día', WZ.strict ? 'Estrictos' : 'Flexibles', "App.wzSub('lim')")}</details>
+    <div class="wzcard wzlisto" id="wzlisto"></div>`,
+    foot: '<button type="button" class="btn block" id="wgo" onclick="App.runWizard()"></button><p class="wzpie">Podrás editarlo después.</p>', after: () => { wzDayNote(); wizFreeNote(); wzFotoPide(); } };
 }
 const WZ_STEPS = { 1: wzStep1, 2: wzStep2, 3: wzStep3 };
 
@@ -3407,11 +3524,7 @@ const WZ_STEPS = { 1: wzStep1, 2: wzStep2, 3: wzStep3 };
 function wzSubOpen(name, arg) {
   if (THINK || !wzOpen()) return;
   const b = $('#modal .wzbody'); WZ.top = b ? b.scrollTop : 0;   // para volver al mismo lugar del paso
-  if (name === 'day') {
-    const d = WZ.days[arg]; if (!d) return;
-    const h = wzSlot(d);
-    WZ.sub = { name, k: d.k, on: d.on, mode: d.mode, fillAt: d.fillAt, own: d.own, from: h.from, hard: h.hard, until: h.until };
-  } else if (name === 'pick') {
+  if (name === 'pick') {
     const cs = tripCities(), P = PICKS_UI[arg]; if (!P) return;
     const conLugares = cs.filter(c => cityItems(c).some(it => P.cats.includes(it.cat)));
     WZ.sub = { name, kind: arg, set: new Set(WZ[arg]), first: new Set(WZ[arg]), cat: 'all', q: '', city: conLugares.includes(WZ.city) ? WZ.city : conLugares[0] || WZ.city };
@@ -3431,21 +3544,6 @@ function wzSubClose() {
   WZ.sub = null; wzRender();
 }
 const wzHead = (title, sub, icon) => `<h3 class="wzh1${icon ? ' wzh1i' : ''}" tabindex="-1">${icon ? ic(icon, 26) + ' ' : ''}${title}</h3>${sub ? `<p class="wzsub">${sub}</p>` : ''}`;
-// Un día: si se planifica, si se completa o se rehace (cuando ya tiene visitas) y su horario (el general o uno propio)
-function wzSubDay(s) {
-  const d = WZ.days[s.k], fill = d.n > 0 && s.mode === 'fill', v = `${d.n} visita${d.n > 1 ? 's' : ''}`;
-  const g = WZ.gen, genTxt = g.hard && g.until != null ? `${fmt(g.from)} – ${fmt(g.until)}` : `Desde las ${fmt(g.from)}`;
-  return { body: `${wzHead(dayTitle(s.k).replace(',', ''), `${ic('calendar-days', 16)} ${esc(cityName(d.city))} · ${dlab(s.k)}`)}
-    <div class="wzgroup"><label class="wzline"><i class="wzic">${ic('circle-check', 22)}</i><span class="wzrowt"><b>Planificar este día</b>${d.n ? `<small>Ya tiene ${v}${!d.mine ? ` sugerida${d.n > 1 ? 's' : ''}` : ''}.</small>` : ''}</span>${wzSwitch('wd_on', s.on, "App.wzDayF('on',this.checked)", d.skipped)}</label></div>
-    ${wdTrf(d)}
-    ${!s.on ? `<p class="wzhint">${d.skipped ? 'Cargá el traslado desde «Destinos» para poder planificarlo.' : d.n ? 'El día queda como está y esas visitas no se repiten en otros días.' : 'El día queda libre.'}</p>` : `
-    ${d.n ? `<div class="wzgroup wzmodebox"><div class="wzend"><span class="mini-seg wmode" role="group" aria-label="Qué hacer con lo que ya tiene el día"><button type="button" data-m="fill" class="${fill ? 'on' : ''}" aria-pressed="${fill ? 'true' : 'false'}" onclick="App.wzDayF('mode','fill')">Completar</button><button type="button" data-m="redo" class="${fill ? '' : 'on'}" aria-pressed="${fill ? 'false' : 'true'}" onclick="App.wzDayF('mode','redo')">Replanificar</button></span></div>
-      ${fill ? `<label class="wzline"><span>Sumar visitas desde las</span><input type="time" id="wd_fill" step="900" value="${s.fillAt}" onchange="App.wzTime('wd','fill',this)"></label><p class="wzhint">Se mantienen tus visitas y se suman otras.</p>`
-        : '<p class="wzhint">Se reemplaza lo planificado (las entradas compradas se mantienen).</p>'}</div>` : ''}
-    <div class="wzgroup"><label class="wzline"><i class="wzic">${ic('clock', 22)}</i><span class="wzrowt"><b>Usar horario general</b><small>${genTxt}</small></span>${wzSwitch('wd_gen', !s.own, "App.wzDayF('gen',this.checked)")}</label></div>
-    ${s.own ? `<div class="wzcard" id="wd_card"><h4 class="wzcardh"><span>Horario de este día</span>${ic('clock', 24)}</h4>${wzHoursHtml('wd', s, fill)}</div>` : ''}`}`,
-    foot: wzSaveBtn('Guardar día ' + ic('arrow-right', 18)) };
-}
 // Cambiar fechas con varias ciudades: se elige cuál (con una sola se abre directo su calendario)
 function wzSubDates() {
   return { body: `${wzHead('Cambiar fechas', 'Elegí la ciudad.')}
@@ -3565,16 +3663,11 @@ function wzSubLim(s) {
     <h4 class="wzh3">Cómo aplicar los límites</h4>
     <div class="wzgroup">${opt(0, 'Flexibles', 'Se pueden sumar 1 o 2 visitas cercanas.')}${opt(1, 'Estrictos', 'Nunca se supera el máximo.')}</div>`, foot: wzSaveBtn('Guardar límites') };
 }
-const WZ_SUBS = { day: wzSubDay, dates: wzSubDates, hotel: wzSubHotel, pick: wzSubPick, exc: wzSubExc, cap: wzSubCap, lim: wzSubLim, tr: wzSubTr };
+const WZ_SUBS = { dates: wzSubDates, hotel: wzSubHotel, pick: wzSubPick, exc: wzSubExc, cap: wzSubCap, lim: wzSubLim, tr: wzSubTr };
 // «Guardar…» de una subpantalla: el borrador pasa al modelo y se vuelve al paso
 function wzSubSave() {
   const s = WZ.sub; if (!s || THINK) return;
-  if (s.name === 'day') {
-    const d = WZ.days[s.k]; if (!d) return;
-    if (s.on && !d.skipped) { const e = wzDayError(s, d); if (e) { toast(mayus(e), 4200); return; } }
-    d.on = !!s.on && !d.skipped; d.mode = s.mode; d.fillAt = s.fillAt; d.own = !!s.own;
-    if (s.own) { d.from = s.from; d.hard = !!s.hard; d.until = s.until; }
-  } else if (s.name === 'pick') {
+  if (s.name === 'pick') {
     WZ[s.kind] = s.set; const otra = WZ[otherKind(s.kind)];
     for (const id of s.set) otra.delete(id);   // un lugar no puede estar en las dos listas
   } else if (s.name === 'exc') WZ.exc = s.set;
@@ -3717,7 +3810,7 @@ async function buildWizard(chosen) {
   const deSubida = new Set();
   // lo elegido queda guardado con el viaje; `hours` (v58.49) es el horario general y el propio de cada día, para que el asistente lo recuerde
   S.autoPrefs = { excursions, must, exclude: [...WZ.excl].filter(id => BY_ID[id]), strict: strictOn, freeFirst: freeOn, outsideFree: outsideOn, dayCap, hours: hoursToSave(WZ.gen, Object.values(WZ.days)) };
-  const untilUser = k => { const d = WZ.days[k], h = d ? wzSlot(d) : null; return h && h.hard && Number.isInteger(h.until) ? h.until : null; };   // solo con «Hora máxima»: con «Según mi ritmo» no hay límite (ni se guarda ni se le pasa al armado)
+  const untilUser = k => { const d = WZ.days[k], h = d ? wzSlot(d) : null; return h && h.hard && Number.isInteger(h.until) ? h.until : null; };   // solo si eligió «Terminar antes de las»: con «Sin límite» no hay límite (ni se guarda ni se le pasa al armado)
   const startUser = k => { const m = hm(wFrom(k)); return m >= START_MIN && m < 570 ? m : null; };   // «Empezar a las» antes de las 09:30: se guarda con el día; más tarde, cada visita lleva su «no antes de las…»
   const J = journeys(), cur = S.trip.city, capOf = {};
   const inCity = (id, c) => BY_ID[id] && BY_ID[id].city === c;
@@ -4753,6 +4846,12 @@ window.App = {
     if (sigue === 'wiz' && wzPausado()) openWizard(); else if (sigue === 'new' && NT && NT.vista) ntSeguir();
   },
   // celular: la lista de Explorar se abre sobre el mapa (y se cierra con la manija o la X)
+  // v58.71: «Buscar en Explorar» (el aviso de los restaurantes de «Mi viaje»): la lista entera, sin filtros, en la parte de los restaurantes
+  restGo() {
+    UI.q = ''; UI.xf = emptyX(); App.tab('explore'); if (isMobile()) App.sheet(true);
+    const g = $('#elist [data-cat="restaurante"]'), b = $('#pbody'); if (g && b) b.scrollTop += g.getBoundingClientRect().top - b.getBoundingClientRect().top - 8;
+  },
+  restOk() { RTIP = true; try { localStorage.setItem(RTIP_KEY, '1'); } catch (e) { /* sin lugar: queda cerrado hasta cerrar la app */ } const e = $('#restip'), b = $('#pbody'); if (e) e.remove(); if (b) { b.tabIndex = -1; b.focus({ preventScroll: true }); } },
   sheet(v) { UI.sheet = !!v; if (v) { UI.tab = 'map'; renderPanel(); $('#pbody').scrollTop = 0; } renderBadges(); },
   exTab(k) { UI.exTab = k; renderPanel(); $('#pbody').scrollTop = 0; },
   openDay(d) { UI.tab = 'trip'; UI.sheet = false; UI.backTab = null; App.view(d); $('#pbody').scrollTop = 0; },
@@ -5215,31 +5314,43 @@ window.App = {
   wzSub(name, arg) { wzSubOpen(name, arg); },
   wzSave: wzSubSave,
   wzMov(open) { WZ.movOpen = !!open; },
-  // paso 2: marcar un día en la lista, las horas y cómo termina el día (del horario general o de la pantalla de un día)
-  wzDayOn(k, on) { const d = WZ.days[k]; if (!d) return; d.on = !!on && !d.skipped; wzPaintDays(); },
-  wzTime(pre, f, el) {
-    const h = pre === 'wg' ? WZ.gen : wzSubIs('day') ? WZ.sub : null; if (!h) return;
-    if (f === 'fill') { if (!el.value) el.value = WZ.days[h.k].fillFrom; h.fillAt = el.value; }
+  wzAdv(open) { WZ.advOpen = !!open; },
+  // paso 2: marcar un día, abrirlo en la lista, y sus horas (k) o las del horario general (pre 'wg'). Lo que se toca vale en el momento.
+  wzDayOn(k, on) { const d = WZ.days[k]; if (!d) return; d.on = !!on && !d.skipped; wzDayDraw(k); },
+  wzDayAb(k) {
+    const d = WZ.days[k]; if (!d || d.skipped) return;
+    if (WZ.abre.has(d.ref)) WZ.abre.delete(d.ref); else WZ.abre.add(d.ref);
+    wzDayDraw(k);
+    const w = wzDayEl(k); if (w && WZ.abre.has(d.ref)) w.scrollIntoView({ block: 'nearest' });
+  },
+  wzTime(pre, f, el, k) {
+    const h = pre === 'wg' ? WZ.gen : WZ.days[k]; if (!h) return;
+    if (f === 'fill') { if (!el.value) el.value = h.fillFrom; h.fillAt = el.value; }
     else if (f === 'from') { if (!el.value) el.value = fmt(START_DEFAULT); h.from = Math.min(FROM_MAX, hm(el.value)); }   // un campo vaciado vuelve a la hora de siempre
-    else h.until = el.value ? hm(el.value) : null;
-    if (pre === 'wg') wzPaintDays();
+    else { h.hard = !!el.value; if (h.hard) h.until = hm(el.value); wzTopePinta(pre, h, k); }   // vacío = sin límite
+    if (pre === 'wg') wzGenPinta(); else wzDayTouch(k);
   },
-  wzEnd(pre, m) {
-    const h = pre === 'wg' ? WZ.gen : wzSubIs('day') ? WZ.sub : null; if (!h) return;
-    h.hard = m === 'hard';
-    if (h.hard && (h.until == null || h.until < h.from + 90)) h.until = h.from + 90 <= UNTIL_DEFAULT ? UNTIL_DEFAULT : null;   // se ofrece 19:30, salvo que el día arranque tan tarde que no queden 1 h 30 min
-    const seg = document.querySelector(pre === 'wg' ? '.wzgen .wend' : '#wd_card .wend');
-    if (seg) seg.querySelectorAll('button').forEach(b => { const on = b.dataset.m === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-    const box = $('#' + pre + '_endbox'); if (box) box.innerHTML = wzEndHtml(pre, h);
-    if (pre === 'wg') wzPaintDays();
+  // v58.71: el primer toque en «Terminar antes de las», si no tiene límite, lo pone en una hora de la que partir (19:30). «mousedown»: ver trFields
+  wzTope(ev, pre, k) {
+    const h = pre === 'wg' ? WZ.gen : WZ.days[k], i = $(`#${pre}_until${wzSfx(k)}`);
+    // una hora a medio escribir no se pisa mientras se la escribe; si quedó a medias y se salió del campo, ya dice «Sin límite» y se propone de nuevo
+    if (!h || !i || i.value || (ev && ev.button) || (document.activeElement === i && i.validity && i.validity.badInput)) return;
+    h.until = pre === 'wg' ? topeAlTocar(h.from) : topeAlTocar(Math.max(hm(wzFromOf(h)), (h.tw && h.tw.from) || 0), h.tw ? h.tw.until : Infinity);
+    h.hard = true; i.value = fmt(h.until);
+    wzTopePinta(pre, h, k); if (pre === 'wg') wzGenPinta(); else wzDayTouch(k);
   },
-  // la pantalla de un día: «Planificar este día», «Completar / Replanificar» y «Usar horario general»
-  wzDayF(f, v) {
-    const s = wzSubIs('day') ? WZ.sub : null; if (!s) return;
-    if (f === 'on') s.on = !!v;
-    else if (f === 'mode') { s.mode = v === 'fill' ? 'fill' : 'redo'; s.fillAt = WZ.days[s.k].fillFrom; }   // al volver a «Completar» se repone la hora en que terminan tus visitas
-    else if (f === 'gen') { s.own = !v; if (!s.own) { const g = WZ.gen; s.from = g.from; s.hard = g.hard; s.until = g.until; } }
-    wzRender(true);
+  wzSinTope(pre, k) {
+    const h = pre === 'wg' ? WZ.gen : WZ.days[k], i = $(`#${pre}_until${wzSfx(k)}`); if (!h) return;
+    h.hard = false; if (i) i.value = '';
+    wzTopePinta(pre, h, k); if (pre === 'wg') wzGenPinta(); else wzDayTouch(k);
+    const f = pre === 'wg' ? $('#wg_lim') : $('#wd_gen_' + k); if (f) f.focus({ preventScroll: true });   // el botón que se tocó ya no está (no al campo de la hora: en el teléfono abriría su selector)
+  },
+  // «Completar / Replanificar» y «Usar horario general» de un día
+  wzDayF(k, f, v) {
+    const d = WZ.days[k]; if (!d) return;
+    if (f === 'mode') { d.mode = v === 'fill' ? 'fill' : 'redo'; d.fillAt = d.fillFrom; }   // al volver a «Completar» se repone la hora en que terminan tus visitas
+    else if (f === 'gen') { d.own = !v; const g = WZ.gen; d.from = g.from; d.hard = g.hard; d.until = g.until; }   // su horario propio arranca con las horas del general
+    wzDayDraw(k);
   },
   wzDates() { if (S.trip.legs.length === 1) App.wzCal(S.trip.legs[0].id); else wzSubOpen('dates'); },
   wzCal(id) { if (!S.trip.legs.some(l => l.id === id)) return; wzLeave('cal'); App.legDates('trip', id); },   // el calendario de siempre; al confirmar o cancelar se vuelve al paso 2
@@ -5308,7 +5419,7 @@ window.App = {
     const q = EARLY ? EARLY.queue : []; EARLY = null; closeModal();
     if (q.length) { q.shift(); setTimeout(() => askEarly(q), 250); }
   },
-  trOpen: openTransfer, trSave, trDelete, trSkip, trAuto, trLive,
+  trOpen: openTransfer, trSave, trDelete, trSkip, trAuto, trLive, trTocar,
   budget: openBudget, bItem, bSave, bDel, bAmount, bPeople, setCur, bRates, bTog,
   // v39: compartir, sin conexión y copia de seguridad
   share: openShare, shHotel(on) { SH.hotel = !!on; }, shPdf: sharePdf, shText: shareText, shLink: shareLink,

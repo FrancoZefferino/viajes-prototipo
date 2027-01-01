@@ -149,8 +149,8 @@ t(p4.S.prefsDone === true && freshState().prefsDone === false, 'un valor raro se
 // ---- horarios de «Crear mi itinerario»: el 19:30 que se ofrece y cómo se copian los horarios
 const W = await import('../../src/lib/wizhours.js');
 t(W.UNTIL_DEFAULT === 19 * 60 + 30, 'el fin de jornada que se ofrece es 19:30');
-t(W.untilOffer(570) === '19:30' && W.untilOffer(18 * 60) === '19:30', 'se ofrece 19:30 mientras queden 1 h 30 min desde que arranca el día', [W.untilOffer(570), W.untilOffer(1080)]);
-t(W.untilOffer(18 * 60 + 15) === '' && W.untilOffer(20 * 60) === '', 'si el día arranca tan tarde que no quedan 1 h 30 min, no se ofrece nada');
+t(W.topeAlTocar(570) === 19 * 60 + 30 && W.topeAlTocar(18 * 60) === 19 * 60 + 30, 'se ofrece 19:30 mientras queden 1 h 30 min desde que arranca el día', [W.topeAlTocar(570), W.topeAlTocar(1080)]);
+t(W.topeAlTocar(18 * 60 + 15) === 20 * 60 + 15 && W.topeAlTocar(20 * 60) === 22 * 60, 'si el día arranca tan tarde que no quedan 1 h 30 min, no se ofrece ese 19:30 sino 2 horas después (v58.71; antes no se ofrecía nada y había que escribirla)', [W.topeAlTocar(1095), W.topeAlTocar(1200)]);
 t(W.untilLimit('', false) === null && W.untilLimit(undefined, false) === null && W.untilLimit('x', false) === null, '«Hasta las» vacío o inválido: sin límite');
 t(W.untilLimit('17:00', false) === 1020 && W.untilLimit('06:00', true) === 360, 'cualquier otra hora es un límite elegido');
 t(W.untilLimit('19:30', false) === null, 'con «Según mi ritmo», el 19:30 que se ofrece no es un límite');

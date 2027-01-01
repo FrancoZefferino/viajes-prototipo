@@ -26,12 +26,10 @@ export const PER_DAY_WALKS = [0, 1, 1, 1, 2, 2];
 // Compras: ya no son un interés; si se piden, el punto de partida es 1 por día
 const SHOPS_PER_DAY = 1;
 
-export const PRIO_TXT = {
-  ahorrar: 'Priorizar el ahorro',
-  equilibrado: 'Balanceado',
-  comodidad: 'Priorizar la comodidad',
-};
-export const PRIO_HINT = { ahorrar: 'Caminás más', equilibrado: 'Un punto medio', comodidad: 'Caminás menos' };
+// v58.71: los nombres cortos de la lámina aprobada por Franco (antes «Priorizar el ahorro», «Balanceado» y «Priorizar la comodidad»), iguales en Perfil y en el asistente
+export const PRIO_TXT = { ahorrar: 'Ahorrar', equilibrado: 'Equilibrado', comodidad: 'Comodidad' };
+export const PRIO_HINT = { ahorrar: 'Caminás más', equilibrado: 'Un punto medio', comodidad: 'Caminás menos' };   // en Perfil, tres tarjetas angostas
+export const PRIO_AYUDA = { ahorrar: 'Caminás más y gastás menos.', equilibrado: 'Un poco de cada cosa.', comodidad: 'Menos caminata, más transporte.' };   // en el asistente, a todo el ancho
 export const PACE_TXT = { tranquilo: 'Relajado', normal: 'Equilibrado', intenso: 'Intenso' };
 export const PACE_ICON = { tranquilo: 'coffee', normal: 'compass', intenso: 'zap' };
 // v58.56 · Caminatas 5A: «¿Cómo te vas a mover?». Decide en qué van los tramos que NO se caminan (lo que se camina lo sigue mandando la barra).

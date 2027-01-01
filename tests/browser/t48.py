@@ -184,8 +184,14 @@ with sync_playwright() as p:
             fp = tempfile.mktemp(suffix='.json'); open(fp, 'w').write(json.dumps({'kind': 'easy-tripsy-copia', 'v': 1, 'trips': [{'name': 'Roma con repetidos', 'state': s}]})); return fp
         def restaurar(pg, fp):
             pg.evaluate("App.appInfo('bak')"); pg.wait_for_timeout(250)
-            pg.set_input_files('#bkFile', fp); pg.wait_for_timeout(600)
-            pg.evaluate("App.dlg(true)"); pg.wait_for_timeout(1200)
+            # v58.71: se espera a cada cartel en lugar de una pausa fija. Con la máquina cargada el aviso del final llega a los 0,9–1,2 s y G5 leía todavía la pregunta.
+            # Si no llega ninguno en 4 s (G6: una copia sin nada que avisar), se lee lo que haya: antes se miraba a los 1,2 s.
+            preg = "document.querySelector('#dlg').innerText.includes('¿Restaurar esta copia?')"; abierto = "document.querySelector('#dlgback').classList.contains('open')"
+            pg.set_input_files('#bkFile', fp); pg.wait_for_function(f"{abierto} && {preg}", timeout=15000)
+            pg.evaluate("App.dlg(true)")
+            try: pg.wait_for_function(f"{abierto} && !{preg}", timeout=4000)
+            except Exception: pass
+            pg.wait_for_timeout(200)
             return pg.evaluate("document.querySelector('#dlg').innerText.replace(/\\s+/g,' ')")
         pg, errs = mk(b, 390)
         setup(pg, 'paris', '2027-01-19', '2027-01-21', [{'uid': 'p1', 'id': 'eiffel', 'day': 0}])

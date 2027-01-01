@@ -374,12 +374,14 @@ with sync_playwright() as p:
     def _():
         pg, errs = mk(b, 390, 844); todos.append(errs)
         setup(pg, 'roma', '2027-01-19', '2027-01-23'); wz_abrir(pg, 1)
-        bar = pg.evaluate("(() => { const p = document.querySelector('.wzprog'), i = p && p.querySelector('.wzbar i'), r = p && p.querySelector('.wzbar').getBoundingClientRect(); return p ? [p.innerText.trim(), p.querySelector('.wzbar').getAttribute('aria-valuenow'), i.getBoundingClientRect().width / r.width, r.width / innerWidth] : null; })()")
-        chk(bar and bar[0] == '' and bar[1] == '1' and 0.3 < bar[2] < 0.37 and bar[3] > 0.8, 'G: en el paso 1 queda la barra de avance (un tercio), sin número y a lo ancho', bar)
+        # v58.71 (láminas aprobadas por Franco): el avance son tres tramos con nombre; sigue sin número, que es lo que confundía con el recorrido entero
+        BAR = "(() => { const p = document.querySelector('.wzprog'), b = p && p.querySelector('.wzbar'), s = b ? [...b.querySelectorAll('.wzseg i')] : [], r = b && b.getBoundingClientRect(), w = l => l.reduce((a, e) => a + e.getBoundingClientRect().width, 0); return p ? [p.innerText.trim().split(/\\s+/), b.getAttribute('aria-valuenow'), w(s.filter(e => getComputedStyle(e).backgroundColor === 'rgb(15, 118, 110)')) / w(s), r.width / innerWidth] : null; })()"
+        bar = pg.evaluate(BAR)
+        chk(bar and bar[0] == ['Preferencias', 'Horarios', 'Visitas'] and bar[1] == '1' and 0.3 < bar[2] < 0.37 and bar[3] > 0.8, 'G: en el paso 1 queda la barra de avance (un tercio), con los nombres, sin número y a lo ancho', bar)
         chk(not re.search(r'Paso \d de 3', modal_txt(pg)) and not pg.locator('.wzstep').count(), 'G: el asistente ya no dice «Paso N de 3»')
         wz_seguir(pg)
-        bar = pg.evaluate("(() => { const p = document.querySelector('.wzprog'), i = p.querySelector('.wzbar i'), r = p.querySelector('.wzbar').getBoundingClientRect(); return [p.querySelector('.wzbar').getAttribute('aria-valuenow'), i.getBoundingClientRect().width / r.width]; })()")
-        chk(bar[0] == '2' and 0.63 < bar[1] < 0.70 and not re.search(r'Paso \d de 3', modal_txt(pg)), 'G: en el paso 2 la barra avanza a dos tercios', bar)
+        bar = pg.evaluate(BAR)
+        chk(bar[1] == '2' and 0.63 < bar[2] < 0.70 and not re.search(r'Paso \d de 3', modal_txt(pg)), 'G: en el paso 2 la barra avanza a dos tercios', bar)
         chk(not errs, 'G: sin errores de página', errs[:3])
         pg.context.close()
 
