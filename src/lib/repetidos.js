@@ -28,15 +28,29 @@ export function leerRepetidos(rep, existe) {
   return out;
 }
 
-// El orden de la ciudad sin los repetidos. Las filas van de la más a la menos importante: el que queda toma el mejor puesto de su grupo
-// (de ese orden salen los 3 primeros monumentos y museos que el armado cuida: lib/zonas.js).
-export function ordenBase(ids, grupos) {
+// El orden de la ciudad sin los repetidos. Las filas van de la más a la menos importante: el que queda toma el mejor puesto de su grupo.
+// De ese orden salen los primeros monumentos y museos que el armado cuida (lib/zonas.js: top = 3 de cada tipo), y eso no se pierde por juntar dos tipos distintos: si un repetido era de los
+// primeros del suyo, el que queda es de los primeros del suyo. Va último entre esos, y el que pasa al puesto siguiente es el menos importante de los que no reemplazan a nadie. (El Museo de
+// Ronda era el primer museo de la ciudad, y el palacio donde está, el sexto monumento.) tipo(id) = su categoría; sin ese dato, solo el mejor puesto.
+const CUIDADOS = ['monumento', 'museo'];
+export function ordenBase(ids, grupos, tipo = null, top = 0) {
   const pos = new Map(ids.map((id, i) => [id, i])), fuera = new Set();
   for (const g of grupos) {
     for (const o of g.ocultos) fuera.add(o.id);
     pos.set(g.queda, Math.min(...[g.queda, ...g.ocultos.map(o => o.id)].map(id => pos.get(id) ?? Infinity)));
   }
-  return ids.filter(id => !fuera.has(id)).sort((a, b) => pos.get(a) - pos.get(b));
+  let out = ids.filter(id => !fuera.has(id)).sort((a, b) => pos.get(a) - pos.get(b));
+  const de = (l, c) => (tipo ? l.filter(id => tipo(id) === c) : []), eran = new Set(CUIDADOS.flatMap(c => de(ids, c).slice(0, top)));
+  const reemplazan = new Set(grupos.filter(g => g.ocultos.some(o => eran.has(o.id))).map(g => g.queda));
+  for (const c of CUIDADOS) {
+    const suyos = de(out, c), fijos = suyos.filter(id => reemplazan.has(id)).slice(0, top);
+    const primeros = new Set([...fijos, ...suyos.filter(id => !reemplazan.has(id)).slice(0, top - fijos.length)]);
+    const sale = suyos.find(id => !primeros.has(id)), suben = suyos.slice(suyos.indexOf(sale)).filter(id => primeros.has(id));
+    if (!sale || !suben.length) continue;
+    out = out.filter(id => !suben.includes(id));
+    out.splice(out.indexOf(sale), 0, ...suben);
+  }
+  return out;
 }
 
 // Qué se ve en un viaje. usados: los ids que ese viaje usa (ver usadosDe) · dias: los que se visitan de verdad, en un día o con entrada (ver enDiasDe).

@@ -99,6 +99,20 @@ t(ids.every(c => ve(c).length === D.cityAll(c).length - escondidos.filter(p => p
   t(D.cityRank('atenas').get('u-prueba') === D.cityAll('atenas').length && D.cityRank('atlantida').size === 0, 'un lugar propio va después de todos, como siempre; una ciudad sin cargar no tiene puestos', D.cityRank('atenas').get('u-prueba'));
   D.unregisterMyPlace('u-prueba');
 }
+// lo importante de cada ciudad (los 3 primeros monumentos y los 3 primeros museos, que el armado cuida) no se pierde al juntar: si un repetido lo era, el que queda lo es
+{
+  const { puestosDe, esImportante } = await import('../../src/lib/zonas.js');
+  const casos = ciudades.flatMap(c => { const antes = puestosDe(D.cityAll(c)), ahora = puestosDe(ve(c)), de = todo(c);
+    return REPETIDOS[c].filter(g => ['monumento', 'museo'].includes(de.get(idCompleto(g.queda)).cat) && partes(g).some(p => esImportante(de.get(p.id), antes))).map(g => ({ que: `${c}: ${g.nombre}`, ok: esImportante(D.BY_ID[idCompleto(g.queda)], ahora) })); });
+  t(casos.length >= 30 && casos.every(x => x.ok), `los ${casos.length} lugares que quedan en vez de uno importante siguen siendo importantes (el Palacio de Mondragón por el Museo de Ronda)`, casos.filter(x => !x.ok).map(x => x.que));
+}
+// el horario de estos salía de dos reglas de OpenStreetMap (mañana y tarde) leídas como si la segunda reemplazara a la primera: el armado no los proponía
+{
+  const h = id => { const i = D.BY_ID[id]; return [i.open, i.close, i.closed.join('')].join(' '); };
+  t(h('wd-osmw295463814') === '10:00 13:00 0', 'Faro: la iglesia del Carmen abre de mañana (de lunes a sábado)', h('wd-osmw295463814'));
+  t(h('wd-Q28664145') === '10:00 14:00 1', 'Segovia: el Museo Zuloaga abre de mañana (de martes a domingo)', h('wd-Q28664145'));
+  t(h('wd-Q598800') === '09:00 14:00 0' && h('wd-Q41424928') === '09:00 12:00 0356', 'Split y Rothenburg: el museo arqueológico y el ayuntamiento también', [h('wd-Q598800'), h('wd-Q41424928')]);
+}
 // una ciudad no puede quedar vacía por esto
 t(ids.every(c => ve(c).filter(i => i.cat !== 'paseo').length >= 5), 'ninguna ciudad queda con menos de 5 lugares', ids.filter(c => ve(c).filter(i => i.cat !== 'paseo').length < 5));
 

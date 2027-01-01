@@ -37,11 +37,11 @@ def filas(pg): return pg.evaluate("[...document.querySelectorAll('#pbody [data-r
 SUBS = [['cuenta', 'Cuenta', 'Tu perfil, viajes y preferencias'], ['app', 'Aplicación', 'Idioma, sin conexión y notificaciones'], ['moneda', 'Moneda y precios', 'Moneda, precios y presupuesto'], ['ayuda', 'Ayuda e información', 'Soporte, acerca de Belanco y más']]
 def goto_guest(pg): pg.goto('http://localhost:5240/'); pg.wait_for_selector('#pbody'); pg.wait_for_timeout(900)
 import datetime, glob, json
-def lugares(cid):
+def lugares(cid):   # los que se ofrecen: desde la v58.69 el globo no cuenta los repetidos (`rep`: el que queda y los que se ven con él)
     f = glob.glob(f'/home/claude/viajes-prototipo/docs/ciudades/{cid}.*.js')[0]
     t = open(f, encoding='utf-8').read()
     j = json.loads(t[t.index(']=') + 2: t.rindex(';')])
-    return len(j['mano']) + len(j['gen'])
+    return len(j['mano']) + len(j['gen']) - sum(len(ids) for _, tipos in j.get('rep', []) for ids in tipos.values())
 def alejar(pg, n):
     for _ in range(n): pg.click('.maplibregl-ctrl-zoom-out'); pg.wait_for_timeout(480)
     pg.wait_for_timeout(500)
@@ -556,10 +556,12 @@ with sync_playwright() as p:
                 cand = pg.evaluate("""(() => { const vw = innerWidth, vh = innerHeight; return [...document.querySelectorAll('#map .cg')].map(e => { const r = e.getBoundingClientRect(), x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2, t = document.elementFromPoint(x, y); return { id: e.dataset.city, nombre: e.querySelector('b').innerText.trim(), x, y, l: r.left, t: r.top, libre: !!(t && t.closest('.cg') === e), d: Math.hypot(x - vw / 2, y - vh / 2) }; }).filter(c => c.libre && c.id !== 'paris').sort((a, b) => a.d - b.d); })()""")
                 chk(len(cand) > 0, f'{tag}: …hay un globo de otra ciudad al alcance para arrastrar desde él', [g['nombre'] for g in gs2])
                 if cand:
-                    gp = cand[0]
+                    gp = cand[0]; antes = {g['id']: g for g in globos(pg)}
                     pg.mouse.move(gp['x'], gp['y']); pg.mouse.down(); pg.mouse.move(gp['x'] + 40, gp['y'] + 24, steps=8); pg.wait_for_timeout(300); pg.mouse.up(); pg.wait_for_timeout(600)
-                    gq = next((g for g in globos(pg) if g['id'] == gp['id']), None)
-                    chk(gq is not None and abs((gq['l'] - gp['l']) - 40) <= 8 and abs((gq['t'] - gp['t']) - 24) <= 8, f"{tag}: arrastrar desde el globo de {gp['nombre']} mueve el mapa (el globo acompaña)", (gp['l'], gp['t'], gq and gq['l'], gq and gq['t']))
+                    # v58.69: se mira que acompañen todos los globos que siguen en pantalla, no solo el tocado. Al correrse el mapa puede aparecer uno con más lugares que tape
+                    # al tocado (regla del mapa: si dos se pisan queda el de más lugares): a 390, Milán sale de la pantalla, aparece Ginebra (54) y tapa a Lyon (52; antes 56).
+                    desp = {g['id']: g for g in globos(pg)}; siguen = [i for i in antes if i in desp]; corr = {i: (round(desp[i]['l'] - antes[i]['l']), round(desp[i]['t'] - antes[i]['t'])) for i in siguen}
+                    chk(len(siguen) >= 5 and all(abs(x - 40) <= 8 and abs(y - 24) <= 8 for x, y in corr.values()), f"{tag}: arrastrar desde el globo de {gp['nombre']} mueve el mapa (los globos acompañan)", corr)
                     chip0 = pg.evaluate(CHIP)
                     chk(chip0 and all('París' in c for c in chip0) and not any(gp['nombre'] in c for c in chip0), f"{tag}: …y no abre {gp['nombre']} (arrastrar no es tocar)", chip0)
                 pg.click(f"#map .cg[data-city={otro['id']}]"); pg.wait_for_timeout(3500)

@@ -37,6 +37,21 @@ t(lee([['A', { '*': ['A1'] }]]).length === 0 && lee([['A', null], null, 7, ['A']
   t(ordenBase(['A', 'x', 'A1'], g).join() === 'A,x', 'si el que queda ya estaba antes, no se mueve');
   t(ordenBase(ids, []).join() === ids.join(), 'sin repetidos, el orden de siempre');
 }
+// Lo importante (los 3 primeros monumentos y los 3 primeros museos: lib/zonas.js) no puede perderse por juntar dos lugares de distinto tipo: el Museo de Ronda era el primer museo de la ciudad
+// y el que queda, el Palacio de Mondragón donde está, es el sexto monumento. Si un repetido era de los primeros de su tipo, el que queda es de los primeros del suyo.
+{
+  const cat = { m: 'monumento', u: 'museo', p: 'parque' }, tipo = id => cat[id[0]], orden = (ids, gs) => ordenBase(ids.split(' '), gs.map(([queda, ...o]) => ({ queda, ocultos: o.map(x => ({ id: x.replace(/^[=+-]/, ''), tipo: /^[=-]/.test(x) ? x[0] : '+' })), min: 0, datos: null })), tipo, 3).join(' ');
+  const ronda = 'm1 m2 m3 p1 m4 m5 m6 u1 u2 u3 u4';
+  t(orden(ronda, [['m6', 'u1']]) === 'm1 m2 m6 m3 p1 m4 m5 u2 u3 u4', 'el palacio de un museo importante pasa a ser el tercero de los monumentos (el último de los tres: no le saca el puesto a los dos primeros)', orden(ronda, [['m6', 'u1']]));
+  t(orden(ronda, [['m6', '-u1']]) === 'm1 m2 m6 m3 p1 m4 m5 u2 u3 u4', 'también si lo escondido no era un lugar aparte (los Museos Estatales de Dresde y el Palacio)', orden(ronda, [['m6', '-u1']]));
+  t(orden(ronda, [['m6', 'u4']]) === 'm1 m2 m3 p1 m4 m5 m6 u1 u2 u3', 'si el repetido no era importante, el que queda sigue en su puesto', orden(ronda, [['m6', 'u4']]));
+  t(orden(ronda, [['m2', 'u1']]) === 'm1 m2 m3 p1 m4 m5 m6 u2 u3 u4', 'si el que queda ya era importante, no se mueve', orden(ronda, [['m2', 'u1']]));
+  t(orden(ronda, [['p1', 'u1']]) === 'm1 m2 m3 p1 m4 m5 m6 u2 u3 u4', 'un parque no es «importante» para esa regla: queda donde estaba', orden(ronda, [['p1', 'u1']]));
+  t(orden(ronda, [['m5', 'u1'], ['m6', 'u2']]) === 'm1 m5 m6 m2 m3 p1 m4 u3 u4', 'dos palacios con museos importantes entran los dos, en su orden', orden(ronda, [['m5', 'u1'], ['m6', 'u2']]));
+  t(orden(ronda, [['m3', 'u2'], ['m6', 'u1']]) === 'm1 m3 m6 m2 p1 m4 m5 u3 u4', 'el que sube no le saca el puesto a otro que también lo tiene que tener: lo deja el que no', orden(ronda, [['m3', 'u2'], ['m6', 'u1']]));
+  t(orden('u1 u2 u3 u4 m1 m2 m3 m4', [['u4', 'm1']]) === 'u1 u2 u4 u3 m2 m3 m4', 'vale igual para un museo que tiene adentro un monumento importante', orden('u1 u2 u3 u4 m1 m2 m3 m4', [['u4', 'm1']]));
+  t(orden('m1 m2 u1', [['m2', 'u1']]) === 'm1 m2', 'en una ciudad con pocos lugares no hace falta mover nada', orden('m1 m2 u1', [['m2', 'u1']]));
+}
 
 /* ---------- 3 · qué se ve, según lo que usa el viaje ---------- */
 const G = [{ queda: 'A', ocultos: [{ id: 'A1', tipo: '=' }, { id: 'A2', tipo: '+' }, { id: 'A3', tipo: '-' }], min: 0, datos: null }, { queda: 'B', ocultos: [{ id: 'B1', tipo: '+' }, { id: 'B2', tipo: '+' }], min: 0, datos: null }];

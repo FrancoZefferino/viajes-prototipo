@@ -2,7 +2,7 @@
 // Fuentes: Wikidata (dominio público, CC0) y, para algunos horarios y entradas, OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL).
 export const GEN = [
 ["Q880354","monumento","St. Jakob","St._James's_Church,_Rothenburg_ob_der_Tauber",49.37791,10.17768,"09:00","18:00",[],30,0,"Iglesia parroquial en Rothenburg ob der Tauber.","hpv"],
-["Q41424928","monumento","Rathaus",null,49.37722,10.1785,"14:00","18:00",[0,3,5,6],75,9,"Palacio en Rothenburg ob der Tauber.","pv"],
+["Q41424928","monumento","Rathaus",null,49.37722,10.1785,"09:00","12:00",[0,3,5,6],60,9,"Palacio en Rothenburg ob der Tauber.","pv"],
 ["Q23787389","museo","Mittelalterliches Kriminalmuseum",null,49.37562,10.17908,"13:00","16:00",[],60,10,"Museo en Alemania.","pv"],
 ["Q2396584","monumento","Tauberbrücke Rothenburg ob der Tauber","Tauber_Bridge,_Rothenburg_ob_der_Tauber",49.3727,10.1764,"00:00","23:59",[],15,0,"Puente en arco en Rothenburg ob der Tauber.","hpv"],
 ["Q1670103","monumento","Topplerschlösschen",null,49.3765,10.1686,"09:30","17:30",[],75,9,"Château en Rothenburg ob der Tauber.","hpv"],

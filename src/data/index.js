@@ -3,6 +3,7 @@ import { getRoute } from '../lib/routing.js';
 import { distKm } from '../lib/utils.js';
 import { ic } from '../lib/icons.js';
 import { leerRepetidos, ordenBase, listaVisible } from '../lib/repetidos.js';
+import { ZONAS } from '../lib/zonas.js';
 
 export const CATS = {
   monumento:   { label: 'Monumento histórico', plural: 'Monumentos',           color: '#8d5524', icon: ic('landmark') },
@@ -85,7 +86,7 @@ function juntarRepetidos(id, raw) {
     BY_ID[k.id] = nuevo;
     for (const o of g.ocultos) BY_ID[o.id] = { ...de.get(o.id), incluidoEn: { id: k.id, tipo: o.tipo } };
   }
-  CITY_REP[id] = { base: ordenBase(CITY_ALL[id].map(it => it.id), grupos), grupos, de };
+  CITY_REP[id] = { base: ordenBase(CITY_ALL[id].map(it => it.id), grupos, x => de.get(x).cat, ZONAS.top), grupos, de };
   verCiudad(id, new Set(), new Set(), false);
 }
 // Rehace por dentro la lista de una ciudad (los demás archivos guardan la misma referencia). Los lugares propios quedan al final, como siempre.

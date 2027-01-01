@@ -11,7 +11,7 @@ export const GEN = [
 ["Q1564354","monumento","Trg Republike",null,43.50899,16.43641,"00:00","23:59",[],20,0,"Plaza en Split.","hpv"],
 ["Q17626060","monumento","Concatedral de San Pedro","Co-Cathedral_of_St._Peter,_Split",43.5102,16.4564,"09:00","18:00",[],30,0,"Iglesia en Split.","hpv"],
 ["Q26256587","monumento","Splitska sinagoga","Split_Synagogue",43.50908,16.43932,"09:00","18:00",[],30,0,"Sinagoga en Split.","hpv"],
-["Q598800","museo","Arheološki muzej u Splitu","Split_Archaeological_Museum",43.51556,16.43444,"15:00","20:00",[0],90,9,"Museo en Split.","pv"],
+["Q598800","museo","Arheološki muzej u Splitu","Split_Archaeological_Museum",43.51556,16.43444,"09:00","14:00",[0],90,9,"Museo en Split.","pv"],
 ["Q854533","museo","Muzej hrvatskih arheoloških spomenika","Museum_of_Croatian_Archaeological_Monuments",43.50442,16.42212,"10:00","18:00",[1],90,9,"Museo en Split.","hpv"],
 ["Q12629306","monumento","Crkva sv. Martina u Splitu","St._Martin's_Church_(Split)",43.50919,16.44067,"09:00","18:00",[],30,0,"Iglesia en Split.","hpv"],
 ["Q16112384","monumento","Palacio arzobispal de Split",null,43.50666,16.44261,"09:30","17:30",[],75,8,"Palacio arzobispal en Split.","hpv"],

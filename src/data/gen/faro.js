@@ -15,7 +15,7 @@ export const GEN = [
 ["osmn1888338654","museo","Museu Marítimo Almirante Ramalho Ortigão",null,37.01637,-7.93752,"09:00","16:30",[0,6],90,1,"Museo en Faro.","v"],
 ["osmn4867247754","museo","Museu Municipal de Faro",null,37.01295,-7.93384,"11:30","18:00",[1],90,2,"Museo en Faro.","v"],
 ["osmw100130541","monumento","Palácio Fialho",null,37.01956,-7.91739,"09:30","17:30",[],75,7,"Casa señorial en Faro.","hpv"],
-["osmw295463814","monumento","Igreja do Carmo",null,37.02023,-7.93471,"15:00","17:30",[0],30,2,"Iglesia en Faro.","v"],
+["osmw295463814","monumento","Igreja do Carmo",null,37.02023,-7.93471,"10:00","13:00",[0],30,2,"Iglesia en Faro.","v"],
 ["osmw723558385","monumento","Capela de São Luís",null,37.02196,-7.92764,"09:00","18:00",[],30,0,"Capilla en Faro.","hpv"],
 ["osmn4010859708","monumento","Ermita de San Sebastián",null,37.02052,-7.9376,"09:00","18:00",[],30,0,"Iglesia en Faro.","hpv"],
 ["osmn14421325616","monumento","Igreja da Misericórdia",null,37.01494,-7.93449,"09:00","18:00",[],30,0,"Iglesia en Faro.","hpv"],

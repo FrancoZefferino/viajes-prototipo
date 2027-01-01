@@ -18,7 +18,7 @@
 # L. El paseo que el ajuste acaba de sacar no se vuelve a ofrecer en la pregunta del día que termina temprano.
 # M. Los otros motivos (hora fijada, pausa, caminata propia, sin paseo, no alcanza), un nombre con HTML y «No pude ajustar…».
 # En todas: sin errores de página.
-import sys, json, re; sys.path.insert(0, '/tmp/h8')
+import sys, json, re, glob; sys.path.insert(0, '/tmp/h8')
 from h import *
 from playwright.sync_api import sync_playwright
 OK = lambda m: print('OK  ', m)
@@ -41,6 +41,14 @@ CENTRO, AVENTINO, TRASTEVERE, VILLA, GIANICOLO = 'w-r-centro', 'w-r-aventino', '
 TOTAL = []
 def auto(ids, day=0): return [{'uid': f'e{day}{i}', 'id': x, 'day': day, 'auto': True} for i, x in enumerate(ids)]   # como lo deja el asistente
 DIA_PASADO = auto(V5 + [CENTRO])   # paseo de 1,94 km + 5 visitas: ≈ 3,0 km
+def pitti_de_antes():
+    """El archivo de Florencia con el horario que tenía el Palacio Pitti hasta la v58.68 (ver la sección M, el día que se cambia de ciudad)."""
+    txt = open(glob.glob('/home/claude/viajes-prototipo/docs/ciudades/florencia.*.js')[0], encoding='utf-8').read()
+    ini = txt.index('=', txt.index(']=') + 1) + 1
+    d = json.loads(txt[ini:].rstrip().rstrip(';'))
+    g = next(x for x in d['rep'] if x[0] == 'wd-Q29286'); assert len(g) == 4, g   # [el que queda, lo de adentro, minutos, de quién toma el horario]
+    del g[3]
+    return txt[:ini] + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';\n'
 
 T = "const t = e => e ? e.innerText.replace(/\\u00a0/g, ' ').replace(/\\s+/g, ' ').trim() : '';"
 VENT = "(() => { " + T + """ const d = document.querySelector('#dlgback.open #dlg.exceso'); if (!d) return null;
@@ -406,6 +414,10 @@ with sync_playwright() as p:
         # para ir a un lugar y volver: optimizer.sinIdaYVuelta) esa jornada camina menos y sacar un paseo pasó a valer con y sin el ajuste de Roma,
         # así que dejó de mostrar este caso. Con estos lugares se da de nuevo: son los mismos de B21 en tests/unit/exceso.test.mjs.
         flor = auto(['wd-Q191739', 'wd-Q51252', 'wd-Q29286', 'w-florencia-duomo-pitti', 'w-florencia-san-lorenzo-annunziata'], 2) + [{'uid': 'c0', 'id': 'wd-Q2418618', 'day': 3, 'auto': True}, {'uid': 'c1', 'id': 'w-florencia-san-miniato', 'day': 3, 'auto': True, 'pause': {'m': 45}}]
+        # v58.69: el caso está armado con el horario que tenía el Palacio Pitti ('wd-Q29286', 10 a 18). Desde esta versión toma el de la Galería Palatina, que es lo que
+        # se visita adentro (8:15 a 18:30): el día de Florencia empieza por el Pitti, el orden cambia y el caso no se da (igual que B21 en tests/unit/exceso.test.mjs,
+        # donde se comprobó que es lo único que cambió). Se sirve Florencia con el horario de antes para seguir probando lo mismo.
+        pg.route('**/ciudades/florencia.*.js', lambda r: r.fulfill(status=200, content_type='text/javascript', body=pitti_de_antes()))
         # v58.56: este caso está armado con los minutos de los tramos en transporte público (como B21 en tests/unit/exceso.test.mjs). Desde la 58.56 el
         # nivel 1 sin elegir va en taxi, que tarda otros minutos y deja a la jornada de Florencia sin ajuste posible: se elige «transporte público»
         # para seguir probando lo mismo que antes.

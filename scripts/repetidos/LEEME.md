@@ -74,8 +74,10 @@ misma visita», nunca «con la misma entrada», y todos los minutos llevan la ma
 ## 4. Cómo se ve en la app
 
 1. **En un viaje nuevo** los repetidos no están: ni en el armado, ni en el mapa, ni en Explorar, ni en los imprescindibles, ni en lo que se sugiere.
-2. **El que queda** toma el mejor puesto de importancia de su grupo (de ese orden salen los 3 primeros monumentos y museos que el armado cuida,
-   `src/lib/zonas.js`), dura la visita completa y su ficha dice qué incluye. El puesto de los demás lugares no se corre (`cityRank`).
+2. **El que queda** toma el mejor puesto de importancia de su grupo, dura la visita completa y su ficha dice qué incluye. De ese orden salen los 3
+   primeros monumentos y los 3 primeros museos que el armado cuida (`src/lib/zonas.js`), y **eso no se pierde al juntar**: si un repetido era de los
+   primeros museos y el que queda es un monumento (o al revés), pasa a ser el tercero de los suyos (`ordenBase`). El que le deja el lugar queda cuarto.
+   Para arreglar un día que no cierra, el puesto de los demás no se corre (`cityRank`).
 3. **Buscar un repetido encuentra al que queda**: «Partenón» trae la Acrópolis, con «Incluye «Partenón»».
 4. **Un viaje que ya usaba un repetido lo sigue viendo**: en sus días, favoritos, entradas, notas, paseos propios, imprescindibles y excursiones
    (`usadosDe`). Haberlo excluido no lo trae de vuelta. Si usa el gemelo y no el que queda, se ve solo el gemelo.
@@ -95,7 +97,8 @@ Un archivo de ciudad viejo (guardado en el teléfono) no trae la lista: la ciuda
    nombre, el punto y la página de Wikipedia (es lo que corre la prueba): encuentra lo más obvio, no el mismo lugar cargado en dos idiomas.
 4. Cada par va a `lista.mjs` (es la misma visita) o a `distintos.mjs` (no lo es).
 5. `node scripts/build-docs.mjs` y las pruebas de la sección 1. Si se corre `repetidos-datos` con un par nuevo sin anotar, falla y lo nombra.
-6. Mirar cómo cambian los 3 primeros monumentos y museos de la ciudad: un museo importante adentro de un edificio sube el edificio.
+6. Mirar cómo cambian los 3 primeros monumentos y museos de la ciudad: un museo importante adentro de un edificio sube el edificio. Y el horario del que
+   queda: si abre a las 15 o después, el armado no lo propone solo (regla de siempre de `autoplan.js`) y la visita desaparece de los viajes nuevos.
 
 **La causa, arreglada.** El importador no reconocía lo escrito a mano cuando su título de Wikipedia era una redirección (`Museo_Reina_Sofía`): por eso se
 cargaron dos veces diez lugares. Desde la v58.69 los compara por su número de Wikidata (`fusionar`, `scripts/importador/armar.mjs`). Lo que ya está
@@ -104,7 +107,16 @@ publicado no se saca: el informe lo lista para anotarlo acá.
 ## 6. Casos conocidos
 
 - **Praga**: la Catedral de San Vito y el Callejón del Oro están escritos a mano, así que no se esconden aunque estén adentro del Castillo. Decisión de Franco pendiente.
-- **Visitas que se alargan**: 77 lugares pasan a durar la visita completa (25 minutos más en promedio; la Acrópolis, de 45 min a 2 h; la Alhambra, de 1 h 15 a
+- **Un museo importante adentro de un edificio que no lo era**, siete ciudades: Ronda (Palacio de Mondragón), Timișoara (Castillo de Hunyadi), Bratislava
+  (Ayuntamiento Viejo), Dresde (Palacio), Carcasona (Château Comtal), Annecy (Palais de l'Isle) y Bari (Palazzo della Provincia). El edificio es ahora
+  el tercer monumento. Sin esa regla, los de Ronda, Timișoara, Bratislava y Dresde dejaban de entrar en los viajes de 2 y 3 días (medido).
+- **El horario de mañana y tarde en dos reglas** («Mo-Sa 10:00-13:00; Mo-Fr 15:00-17:30»): el importador leía solo la segunda y la iglesia del Carmen de Faro
+  y el Museo Zuloaga de Segovia quedaban como si abrieran a las 15 y a las 16. Arreglado en `scripts/importador/horario.mjs`; cambió 6 renglones en 5
+  ciudades (también el Arqueológico de Split, que no salía nunca, y el ayuntamiento de Rothenburg).
+- **Un solo horario para toda la semana**: el Centro Portugués de Fotografía de Oporto abre de 10 a 18, pero los fines de semana desde las 15; la app guarda lo
+  común a todos los días (15 a 18) y el armado no lo propone solo. Antes salía por el edificio («Cadeia da Relação»), con un horario estimado. Lo mismo le
+  pasa desde antes a la Catedral de Granada (domingos desde las 15). Guardar un horario por día es otro trabajo.
+- **Visitas que se alargan**: 78 lugares pasan a durar la visita completa (25 minutos más en promedio; la Acrópolis, de 45 min a 2 h; la Alhambra, de 1 h 15 a
   3 h). Un viaje guardado que tenía la Acrópolis sola muestra ese día más largo: la duración sale del catálogo.
 - **Visitas que duran menos que su parte más larga**: 26 grupos tienen un `min` menor a propósito (una placita con una iglesia chica estimada en una hora).
 - **Mercados navideños** de Tallin, Núremberg, Dresde y Leipzig: figuraban todo el año y quedan en su plaza. Los de Fráncfort (`Q1445063`) y Stuttgart

@@ -153,6 +153,9 @@ trip.syncTrip(); D.setCityData('annecy');
   S.tickets = [{ placeId: museo.id, date: '2027-03-01', time: '15:00', qty: 1, price: 0 }];
   S.assign = [...ids, museo.id].map(id => entry(id, 0));
   D.verRepetidos(new Set(S.assign.map(a => a.id)));   // v58.69: el museo, el observatorio y el centro de interpretación se ven en la visita al castillo y al Palais de l'Isle: ya no se ofrecen aparte, pero un viaje que los tenía los sigue viendo (como acá)
+  // v58.69: con los horarios que tenían cuando apareció el caso. OpenStreetMap trae la mañana y la tarde de los dos museos del castillo en dos reglas y el importador leía solo la tarde
+  // (14:00 a 17:00, una hora de visita); con el horario entero (desde las 10:30) se llega a tiempo y lo que se prueba acá, que es el arreglo del día, no se daría.
+  for (const id of [museo.id, 'wd-osmn4891589832']) Object.assign(D.BY_ID[id], { open: '14:00', close: '17:00', visit: 60 });
   t(lates().length === 1, 'control: Annecy, se llega tarde al museo', lates());
   const antes = steps().filter(x => x.lateClose).length;
   r = repairDays({ days: [0], made: S.assign.filter(a => a.id !== museo.id) });
