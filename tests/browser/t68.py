@@ -282,7 +282,7 @@ with sync_playwright() as p:
         setup(pg, **PARIS, hotel=HP, extra={'prefsDone': True})
         wz_abrir(pg, 3); c = cuerpo(pg)
         chk(pg.locator('#w_shops').count() == 0 and 'Compras' not in c, f'{t}: el paso 3 no tiene «Compras»', c[:200])
-        chk(pg.locator('#w_paseos').count() == 1 and 'Paseos a pie' in c and pg.locator('#excbtn').count() == 1 and 'Los restaurantes no se agregan solos' in c, f'{t}: siguen «Paseos a pie», las excursiones y la nota de los restaurantes', c[:200])
+        chk(pg.locator('#w_paseos').count() == 1 and 'Paseos a pie' in c and pg.locator('#excbtn').count() == 1 and 'restaurantes' not in c.lower(), f'{t}: siguen «Paseos a pie» y las excursiones (v58.71: la nota de los restaurantes pasó a «Mi viaje»; la mira t89)', c[:200])
         wz_sub(pg, '#mustbtn', 'pick'); cats = pestanas(pg); filas = nombres(pg, 'mustbox')
         chk(cats == ['Todos', 'Monumentos', 'Museos', 'Parques'], f'{t}: imprescindibles se busca por Todos, Monumentos, Museos y Parques (sin «Tiendas»)', cats)
         chk('Museo del Louvre' in filas and len(filas) >= 20, f'{t}: entre los imprescindibles está el Museo del Louvre', filas[:4])

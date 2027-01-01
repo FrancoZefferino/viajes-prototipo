@@ -4,7 +4,7 @@ import { hm, fmt } from './utils.js';
 export const START_DEFAULT = 9 * 60 + 30;    // el día arranca a las 09:30 si no se elige otra hora
 export const START_MIN = 7 * 60;             // lo más temprano que se puede arrancar
 export const FROM_MAX = 23 * 60 + 45;        // lo más tarde que ofrece el campo «Desde las»
-export const UNTIL_DEFAULT = 19 * 60 + 30;   // fin de jornada que se ofrece: se ve en el campo, pero solo es un límite si se elige «Hora máxima»
+export const UNTIL_DEFAULT = 19 * 60 + 30;   // fin de jornada que se propone al tocar «Terminar antes de las» (sin tocarlo, el día no tiene límite)
 const MIN_SPAN = 90;                         // «Hasta las» tiene que dejar al menos 1 h 30 min desde que arranca el día
 
 const minutes = text => { if (!text || typeof text !== 'string' || !/^\d{1,2}:\d{2}$/.test(text)) return null; const m = hm(text); return Number.isFinite(m) ? m : null; };
@@ -15,11 +15,8 @@ export const ceil15 = m => Math.min(FROM_MAX, Math.ceil(m / 15) * 15);
 // ¿«Desde las» es antes de lo que se puede? (un campo vacío o inválido no cuenta: se usa la hora de siempre)
 export const fromTooEarly = text => { const m = minutes(text); return m != null && m < START_MIN; };
 
-// «Hasta las» con el que se abre cada día: 19:30, salvo que el día arranque tan tarde que no queden 1 h 30 min
-export const untilOffer = fromMin => (fromMin + MIN_SPAN <= UNTIL_DEFAULT ? fmt(UNTIL_DEFAULT) : '');
-
 // Lo que dice «Hasta las» → límite elegido (minutos) o null si no hay límite.
-// «Hora máxima» (hard): vale la hora del campo, también 19:30. «Según mi ritmo»: el 19:30 que se ofrece no es un límite (el día termina según el ritmo),
+// Con límite (hard): vale la hora del campo, también 19:30. Sin límite: el 19:30 que se ofrece no es un límite (el día termina según el ritmo),
 // pero cualquier otra hora que se escriba sí lo es.
 export function untilLimit(text, hard) {
   const m = minutes(text);
@@ -32,4 +29,28 @@ export function copyFrom(text, minFrom = 0) {
   const m = minutes(text);
   const base = m == null ? START_DEFAULT : Math.max(START_MIN, Math.min(FROM_MAX, m));
   return fmt(minFrom > base ? ceil15(minFrom) : base);
+}
+
+// ---------- v58.71 · con qué hora abre el selector la primera vez que se toca un campo vacío ----------
+// Un campo de hora vacío abre, en el teléfono, en la hora del momento («vienen horarios raros»). Por eso, al tocarlo, se carga una hora con sentido.
+// «Terminar antes de las»: 19:30; si el día arranca tan tarde que no quedan 1 h 30 min, 2 horas después del arranque. hasta: lo que deja el traslado de ese día.
+export function topeAlTocar(from, hasta = Infinity) {
+  const f = Number.isFinite(from) ? from : START_DEFAULT, h = Number.isFinite(hasta) ? Math.floor(hasta / 15) * 15 : Infinity;
+  const base = f + MIN_SPAN <= UNTIL_DEFAULT ? UNTIL_DEFAULT : Math.min(FROM_MAX, f + 120);
+  return h >= f + MIN_SPAN ? Math.min(base, h) : base;
+}
+// El traslado entre ciudades: la salida, al mediodía; la llegada, 2 horas después de la salida. Si da la vuelta, es del día siguiente; si solo se puede
+// llegar el mismo día (mismoDia: la otra ciudad empieza esa fecha), lo último del día. mas: minutos de más, cuando la hora de las dos ciudades es muy distinta.
+const MEDIODIA = 12 * 60, FIN_DEL_DIA = 23 * 60 + 55;
+export function trasladoAlTocar(campo, salida, { mismoDia = false, mas = 0 } = {}) {
+  if (campo === 'Dep') return fmt(MEDIODIA);
+  const s = minutes(salida);
+  const m = (s == null ? MEDIODIA : s) + 120 + mas;
+  return fmt(mismoDia ? Math.min(FIN_DEL_DIA, m) : m % 1440);
+}
+// Hasta qué hora se arma un día, para decirlo en la lista: el límite elegido (o null) y lo que deja el traslado de salida, lo que termine antes.
+// Un traslado que sale antes de que arranque el día no deja nada: esa hora no se escribe (lo dice el aviso del traslado).
+export function finDelDia(from, tope, hasta = Infinity) {
+  const h = Number.isFinite(hasta) && hasta > from ? hasta : null;
+  return tope != null && h != null ? Math.min(tope, h) : tope ?? h;
 }

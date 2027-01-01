@@ -5,7 +5,7 @@
 # A. En el asistente (dos ciudades el mismo día): ocupa toda la pantalla y ya no hay cartel; queda la barra de avance, sin «Paso N de 3»; las horas arrancan
 #    vacías con «Elegir hora» (no se inventa un horario); la duración aparece sola; el botón principal es grande y «Omitir traslado» es secundario;
 #    la flecha vuelve al paso 2 sin guardar; «Guardar y continuar» lleva al paso 3.
-#    Con el dibujo de Franco a la vista (29/12/2026): arriba «Traslado entre ciudades», el título, el día y una línea de ayuda; los títulos
+#    Con el dibujo de Franco a la vista (29/12/2026): arriba «Traslado entre ciudades», el título y el día (la línea de ayuda se fue en la v58.71); los títulos
 #    «Medio de transporte» y «Horarios del traslado»; «Hora de salida» y «Hora de llegada» con su reloj; «Duración del traslado: 4 h».
 # B. «Omitir traslado» en el asistente: queda anotado y se sigue al paso 3. Como queda donde estaba «Continuar», no responde a un segundo toque lento.
 # C. Tres ciudades: «Traslado 1 de 2» y «Traslado 2 de 2»; el texto de omitir cambia si las ciudades no comparten el día; cada pantalla arranca vacía;
@@ -86,7 +86,8 @@ with sync_playwright() as p:
         chk(x and x['completa'] and not x['cartel'] and x['sub'] == 'tr' and wz_paso(pg) == [2, 'tr'], 'A: al continuar el paso 2 con un traslado sin cargar se abre una pantalla completa (ya no un cartel)', x)
         chk(x['barra'] and not re.search(r'Paso \d de 3', pg.inner_text('#modal')), 'A: queda la barra de avance, sin «Paso N de 3»')
         chk(x['titulo'] == 'Roma → Venecia' and x['orden'] == 'Traslado entre ciudades' and '21 de enero' in (x['sale'] or ''), 'A: arriba «Traslado entre ciudades», de dónde a dónde y qué día sale; con un solo traslado no se numera', [x['titulo'], x['orden'], x['sale']])
-        chk(x['ayuda'] == 'Indicá los horarios para reservar el tiempo de traslado en tu itinerario.' and x['secciones'] == ['Medio de transporte', 'Horarios del traslado'], 'A: la línea de ayuda y los títulos «Medio de transporte» y «Horarios del traslado», como en el dibujo de Franco', [x['ayuda'], x['secciones']])
+        # v58.71 (lámina 4 aprobada por Franco): en el asistente se fue la línea «Indicá los horarios para reservar el tiempo…», así la pantalla entra con los nombres del avance. En «Destinos» sigue (la mira t89)
+        chk(x['ayuda'] is None and x['secciones'] == ['Medio de transporte', 'Horarios del traslado'], 'A: sin línea de ayuda, los títulos «Medio de transporte» y «Horarios del traslado», como en el dibujo de Franco', [x['ayuda'], x['secciones']])
         chk(x['tipos'] == 6 and x['dep'] == '' and x['arr'] == '' and x['elegir'] == ['Elegir hora', 'Elegir hora'] and x['dur'] is None and x['win'] is None and x['err'] is None, 'A: las horas arrancan vacías con «Elegir hora» (no se inventa un horario) y todavía no hay duración', x)
         chk(x['rotulos'] == ['Hora de salida Elegir hora', 'Hora de llegada Elegir hora'] and x['relojes'] == 2, 'A: cada hora tiene su nombre («Hora de salida», «Hora de llegada») y su reloj', [x['rotulos'], x['relojes']])
         viva = pg.evaluate("(() => { const d = document.querySelector('#trDur'); return [d.hidden, getComputedStyle(d).display, d.innerText.trim(), d.getBoundingClientRect().height]; })()")

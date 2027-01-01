@@ -27,6 +27,7 @@
 #    oficial de la ciudad o del país («referencia del país» o «referencia general de Europa»); con tarifa oficial sigue mostrando el rango solo;
 #  · D: en el asistente, las dos opciones de la pregunta forman un grupo con nombre (para el lector de pantalla).
 # En todas: sin errores de página.
+# v58.71 (láminas aprobadas por Franco): el resumen de «Movilidad» dice siempre las dos cosas y en el orden de la pantalla: «Equilibrado · Transporte» (antes, «Balanceado», y cómo te movés solo si no era el transporte público)
 import sys, json, re; sys.path.insert(0, '/tmp/h8')
 from h import *
 from playwright.sync_api import sync_playwright
@@ -190,20 +191,20 @@ with sync_playwright() as p:
           titulo: t(b.querySelector('.wzmvh')), ops: [...b.querySelectorAll('.wzopt')].map(t), marcada: (b.querySelector('input[name=pf_move]:checked') || {}).value, auto: b.dataset.auto, resumen: t(d.querySelector('summary')) } : null; }""" % T
         w = pg.evaluate(WZ)
         chk(w == {'tarjeta': False, 'abierta': False, 'titulo': '¿Cómo te vas a mover?', 'ops': ['A pie y en transporte público Los tramos largos, en metro, tranvía u ómnibus', 'Taxi o app Los tramos largos, en taxi o app', 'Auto propio o alquilado Los tramos largos, en auto'],   # v58.57: la tercera
-                  'marcada': 'publico', 'auto': '', 'resumen': 'Movilidad Balanceado'}, 'D: el primer paso del asistente trae la pregunta dentro de «Movilidad» (plegada), con lo guardado', w)
+                  'marcada': 'publico', 'auto': '', 'resumen': 'Movilidad Equilibrado · Transporte'}, 'D: el primer paso del asistente trae la pregunta dentro de «Movilidad» (plegada), con lo guardado', w)
         g = pg.evaluate("() => { const t = %s; const b = document.querySelector('.wzmov #pf_movebox'); const l = b && document.getElementById(b.getAttribute('aria-labelledby') || '-'); return b ? { role: b.getAttribute('role'), nombre: t(l) } : null; }" % T)
         chk(g == {'role': 'radiogroup', 'nombre': '¿Cómo te vas a mover?'}, 'D (revisión): en el asistente, las dos opciones de la pregunta forman un grupo con nombre para el lector de pantalla', g)
         pg.click('.wzmov summary'); pg.wait_for_timeout(150)
         pg.check('.wzmov input[name=pf_move][value=taxi]'); pg.wait_for_timeout(150)
         w = pg.evaluate(WZ)
-        chk(w is not None and w['marcada'] == 'taxi' and w['resumen'] == 'Movilidad Taxi o app · Balanceado', 'D: al elegir «Taxi o app» en el asistente, el renglón de «Movilidad» lo dice', w)
+        chk(w is not None and w['marcada'] == 'taxi' and w['resumen'] == 'Movilidad Equilibrado · Taxi o app', 'D: al elegir «Taxi o app» en el asistente, el renglón de «Movilidad» lo dice', w)
         wz_seguir(pg)
         chk((estado(pg)['cityPrefs'].get('madrid') or {}).get('move') == 'taxi', 'D: …y «Continuar» lo guarda', estado(pg)['cityPrefs'])
         # asistente sin nada elegido: la pregunta sigue a la barra, el renglón lo va diciendo y «Continuar» no escribe nada
         setup(pg, *MADRID, assign=UN_TRAMO, extra={**nivel(6), 'prefsDone': True}); wz_abrir(pg, 1)
         a = pg.evaluate("""() => { const t = %s; const b = document.querySelector('.wzmov #pf_movebox'); if (!b) return null; const v = () => [(b.querySelector('input:checked') || {}).value, t(document.querySelector('.wzmov summary'))]; const antes = v();
           const r = document.querySelector('#pf_fit'); r.value = 1; r.dispatchEvent(new Event('input', { bubbles: true })); return { antes, en1: v(), auto: b.dataset.auto }; }""" % T)
-        chk(a == {'antes': ['publico', 'Movilidad Balanceado'], 'en1': ['taxi', 'Movilidad Taxi o app · Balanceado'], 'auto': '1'}, 'D: en el asistente, sin tocarla, sigue a la barra (nivel 1 → «Taxi o app» a la vista en el renglón)', a)
+        chk(a == {'antes': ['publico', 'Movilidad Equilibrado · Transporte'], 'en1': ['taxi', 'Movilidad Equilibrado · Taxi o app'], 'auto': '1'}, 'D: en el asistente, sin tocarla, sigue a la barra (nivel 1 → «Taxi o app» a la vista en el renglón)', a)
         wz_seguir(pg)
         e = estado(pg)['prefs']
         chk(e.get('fitness') == 1 and 'move' not in e, 'D: …y «Continuar» no guarda nada elegido: queda en automático', e)

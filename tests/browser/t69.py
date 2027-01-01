@@ -110,7 +110,7 @@ with sync_playwright() as p:
         barra(pg, 6)
         pg.click('.wzmov summary'); pg.wait_for_timeout(150)
         pg.check('.wzmov input[name=pf_prio][value=comodidad]'); pg.wait_for_timeout(150)
-        chk(txt(pg, '.wzmov summary') == 'Movilidad Comodidad' and txt(pg, '#pf_fitl') == CORTA(12), 'D: al elegir «Priorizar la comodidad» cambia el resumen de Movilidad y la línea sigue en 12 km', [txt(pg, '.wzmov summary'), txt(pg, '#pf_fitl')])
+        chk(txt(pg, '.wzmov summary') == 'Movilidad Comodidad · Transporte' and txt(pg, '#pf_fitl') == CORTA(12), 'D: al elegir «Comodidad» (v58.71: el resumen dice también cómo te movés) cambia el resumen de Movilidad y la línea sigue en 12 km', [txt(pg, '.wzmov summary'), txt(pg, '#pf_fitl')])
         chk(pg.evaluate(DESBORDE) == [], 'D: nada se desborda en el asistente', pg.evaluate(DESBORDE))
         chk(not malos(errs), 'D: sin errores de página', malos(errs)[:2])
         pg.context.close()

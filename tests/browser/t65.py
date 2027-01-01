@@ -8,7 +8,7 @@
 #    los botones alineados con la foto, el «Resumen del viaje» en tres columnas (ícono arriba y UNA línea de texto por dato, como en su dibujo) y sin «Siguiente paso».
 # B. Con el itinerario armado: primero «Ver mi itinerario», las dos opciones de armado más chicas y «Siguiente paso» de vuelta.
 # C. La tarjeta «Hoy · Día N» de Inicio se va solo cuando el día está libre.
-# D. Colores: verde para avanzar; violeta solo en «Generar itinerario» y en la estrellita del título del planificador.
+# D. Colores: verde para avanzar; violeta, en ningún lado (v58.71, láminas aprobadas por Franco: «Crear mi itinerario» pasó a verde y el asistente perdió la estrellita).
 import sys, datetime; sys.path.insert(0, '/tmp/h8')
 from h import *
 from playwright.sync_api import sync_playwright
@@ -50,12 +50,12 @@ RESUMEN = """(() => [...document.querySelectorAll('.sumcard .sumcol')].map(e => 
     icono_arriba: !!qi && qi.bottom <= qb.top + 1, entero: cajas.every(x => x.left >= q.left - 1 && x.right <= q.right + 1) && b.scrollWidth <= b.clientWidth + 1}; }))()"""
 def en_columnas(res): return len(res) == 3 and all(abs(r['t'] - res[0]['t']) <= 1 for r in res) and res[0]['r'] <= res[1]['l'] + 1 and res[1]['r'] <= res[2]['l'] + 1 and all(r['icono_arriba'] for r in res)
 def una_linea(res): return len(res) == 3 and all(r['lineas'] == 1 and r['entero'] for r in res)
-# Todo lo que se ve en violeta (la paleta «magic» y los lilas escritos a mano), salvo lo único que puede serlo: el botón «Generar itinerario» (#wgo) y la estrellita del título del planificador (.ic.ai)
+# Todo lo que se ve en violeta (la vieja paleta «magic» y los lilas escritos a mano). Hasta la v58.70 había dos excepciones, el botón de armar (#wgo) y la estrellita del título (.ic.ai); ya no hay ninguna.
 VIOLETAS = """(() => {
   const PAL = ['rgb(115, 87, 232)', 'rgb(91, 66, 201)', 'rgb(241, 238, 253)', 'rgb(221, 213, 248)', 'rgb(252, 251, 255)', 'rgb(244, 241, 255)', 'rgb(238, 240, 254)', 'rgb(236, 235, 251)', 'rgb(238, 234, 253)', 'rgb(241, 232, 250)', 'rgb(107, 63, 160)'];
   const out = new Set();
   for (const e of document.querySelectorAll('body *')) {
-    if (e.closest('#wgo') || e.closest('.ic.ai') || !e.getClientRects().length) continue;
+    if (!e.getClientRects().length) continue;
     const c = getComputedStyle(e); if (c.visibility === 'hidden') continue;
     const que = [];
     if (PAL.includes(c.backgroundColor)) que.push('fondo');
@@ -223,7 +223,7 @@ with sync_playwright() as p:
         chk(violetas(pg) == [] and estilo(pg, '#livebar .livebar.sim', 'backgroundColor') != estilo(pg, '.sumcard', 'backgroundColor'), 'C: …y se distingue sin usar violeta', (violetas(pg), estilo(pg, '#livebar .livebar.sim', 'backgroundColor')))
         pg.context.close()
 
-    # ---------- D. Colores: verde para avanzar; violeta solo en «Generar itinerario» y la estrellita del título ----------
+    # ---------- D. Colores: verde para avanzar; violeta, en ningún lado ----------
     @sec('D · mapa, Mi viaje, Entradas, Perfil y Ajustes')
     def _():
         for W, H, mobile in ((390, 844, True), (1280, 800, False)):
@@ -281,12 +281,12 @@ with sync_playwright() as p:
     def _():
         pg, errs = mk(b, 390)
         setup(pg, 'roma', '2027-01-19', '2027-01-23', extra={'prefsDone': True})
-        # v58.49: «Planificación inteligente» en 3 pasos. «Generar itinerario» está en el paso 3; el título, con su estrellita, es el mismo en los tres.
+        # v58.71: el botón del paso 3 dice «Crear mi itinerario» (antes «Generar itinerario») y va en verde, como todo lo que avanza; el título ya no lleva estrellita.
         wz_abrir(pg, 3, ms=2500)
         color = estilo_quieto(pg, '#wgo', 'backgroundColor')
-        chk(color == VIOLETA and pg.evaluate("document.querySelector('#wgo').innerText.trim()") == 'Generar itinerario', 'D: «Generar itinerario» sigue en violeta', color)
-        chk(estilo(pg, '#modal h2 .ic.ai', 'color') == VIOLETA, 'D: …y la estrellita del título del planificador, también', estilo(pg, '#modal h2 .ic.ai', 'color'))
-        chk(violetas(pg) == [], 'D: en el planificador no hay otro violeta', violetas(pg))
+        chk(color == VERDE and pg.evaluate("document.querySelector('#wgo').innerText.trim()") == 'Crear mi itinerario', 'D: «Crear mi itinerario» va en verde', color)
+        chk(pg.locator('#modal h2 .ic').count() == 0 and 'Planificación inteligente' in pg.inner_text('#modal h2'), 'D: …y el título del planificador va sin estrellita', pg.inner_text('#modal h2'))
+        chk(violetas(pg) == [], 'D: en el planificador no hay nada violeta', violetas(pg))
         chk(estilo(pg, '#mustbtn .ic', 'color') == VERDE and estilo(pg, '#exclbtn .ic', 'color') == VERDE, 'D: los íconos de Imprescindibles y de Excluir van en verde', (estilo(pg, '#mustbtn .ic', 'color'), estilo(pg, '#exclbtn .ic', 'color')))
         # v58.49: Imprescindibles y «Lugares a excluir» son pantallas propias; la cuenta es el texto «1 seleccionado» (antes, un numerito sobre el botón)
         wz_sub(pg, '#mustbtn', 'pick'); pg.wait_for_timeout(250)

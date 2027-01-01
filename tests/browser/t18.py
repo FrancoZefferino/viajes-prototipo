@@ -64,7 +64,8 @@ with sync_playwright() as p:
         wz_abrir(pg, 2, ms=4500); pg.wait_for_timeout(300)
         # v58.49: los días están en el paso 2 y la hora desde la que se arma cada uno se lee en su fila («Desde las 17:30»); antes era un campo (.w_from)
         wn=pg.evaluate("[...document.querySelectorAll('.wz .wday')].map(w=>[w.dataset.k,(w.querySelector('.wtrf')||{innerText:''}).innerText.replace(/\\s+/g,' '),(w.querySelector('.wdtime')||{innerText:''}).innerText.replace(/\\s+/g,' ').trim()])")
-        chk('hasta las 09:00' in dict((k,t) for k,t,_ in wn)['2'] and 'desde las 17:30' in dict((k,t) for k,t,_ in wn)['3'], f'{W}: notas del asistente {[x for x in wn if x[1]]}')
+        # v58.71: si el traslado no deja tiempo (hay que terminar a las 09:00 y el día empieza a las 09:30), la nota lo dice; antes decía «se arma hasta las 09:00» y no se armaba nada
+        chk('no queda tiempo para armar este día' in dict((k,t) for k,t,_ in wn)['2'] and 'desde las 17:30' in dict((k,t) for k,t,_ in wn)['3'], f'{W}: notas del asistente {[x for x in wn if x[1]]}')
         chk(dict((k,v) for k,_,v in wn)['3']=='Desde las 17:30', f'{W}: Desde las del día de llegada = 17:30')
         if W==390: pg.screenshot(path='/tmp/h8/s/v34_wizard.png')
         wz_seguir(pg); wz_lanzar(pg)

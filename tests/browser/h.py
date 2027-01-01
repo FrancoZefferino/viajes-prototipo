@@ -118,8 +118,9 @@ WZ_PASO = "(() => { const w = document.querySelector('#modal.open.wzfull .wz'); 
 def wz_paso(pg): return pg.evaluate(WZ_PASO)
 def wz_avance(pg):
     """v58.62: el asistente ya no escribe «Paso N de 3» (ese contador es ahora el del recorrido entero: destino y fechas, cómo planificar, itinerario).
-    Lo que queda es su barra de avance, que dice «N de 3» para los lectores de pantalla. Devuelve ese texto, o None si no hay asistente."""
-    return pg.evaluate("(() => { const e = document.querySelector('#modal.open.wzfull .wzbar'); return e ? e.getAttribute('aria-valuetext') : null; })()")
+    Lo que queda es su avance, que para los lectores de pantalla dice «1 de 3: Preferencias» (v58.71: con el nombre del tramo, que mira t89).
+    Devuelve «1 de 3», o None si no hay asistente."""
+    return pg.evaluate("(() => { const e = document.querySelector('#modal.open.wzfull .wzbar'); return e ? e.getAttribute('aria-valuetext').split(':')[0] : null; })()")
 def wz_fuera(pg):
     """Saca el puntero de encima del botón de abajo (si queda ahí, el botón se ve con el color de «pasar por encima»)."""
     pg.mouse.move(1, 1)
@@ -141,33 +142,42 @@ def wz_ir(pg, paso):
     while wz_paso(pg)[0] > paso: pg.click('.wzback'); pg.wait_for_timeout(120)
     while wz_paso(pg)[0] < paso: wz_seguir(pg)
 def wz_sub(pg, sel, nombre):
+    """Toca una fila que abre otra pantalla. v58.71: «Límites de visitas por día» quedó dentro de «Configuración avanzada», que viene plegada: se abre antes."""
+    if sel == '#limbtn' and not pg.evaluate("document.querySelector('.wzadv').open"): pg.click('.wzadv summary'); pg.wait_for_timeout(80)
     pg.click(sel); pg.wait_for_selector(f'.wz[data-sub="{nombre}"]', timeout=8000); pg.wait_for_timeout(120)
 def wz_guardar(pg):
     pg.click('#wzsave'); pg.wait_for_selector('.wz:not([data-sub])', timeout=8000); wz_fuera(pg); pg.wait_for_timeout(120)
 def wz_hora(pg, sel, v):
     pg.fill(sel, v); pg.dispatch_event(sel, 'change'); pg.wait_for_timeout(60)
-def wz_final(pg, modo, hora=None, pre='wg'):
-    """«Terminar»: 'pace' (Según mi ritmo) u 'hard' (Hora máxima, con su hora). pre: 'wg' en el horario general, 'wd' en el de un día."""
-    caja = '.wzgen' if pre == 'wg' else '#wd_card'
-    pg.click(f'{caja} .wend [data-m="{modo}"]'); pg.wait_for_timeout(100)
-    if modo == 'hard' and hora: wz_hora(pg, f'#{pre}_until', hora)
+# v58.71: «Terminar antes de las» está siempre a la vista («Sin límite» hasta que se elige una hora) y cada día se abre en la misma lista, sin otra pantalla
+# ni «Guardar día». Por eso los ids de un día llevan su número: #wd_from_0, #wd_until_0, #wd_fill_0, #wd_gen_0. Los ayudantes se llaman igual que antes.
+def wz_final(pg, modo, hora=None, k=None):
+    """Hasta cuándo: 'pace' (sin límite) u 'hard' (con límite; sin hora, el que se propone al tocar el campo). k: el día, o None para el horario general."""
+    pre, x = ('wg', '') if k is None else ('wd', f'_{k}')
+    if modo == 'pace':
+        if pg.locator(f'#{pre}_sinlim{x}').count(): pg.click(f'#{pre}_sinlim{x}'); pg.wait_for_timeout(80)
+    elif hora: wz_hora(pg, f'#{pre}_until{x}', hora)
+    else: pg.click(f'#{pre}_until{x}'); pg.wait_for_timeout(80)
 def wz_general(pg, desde=None, maxima=None):
-    """En el paso 2: el horario general. maxima: hora de «Hora máxima», o False para «Según mi ritmo»."""
+    """En el paso 2: el horario general. maxima: la hora de «Terminar antes de las», o False para «Sin límite»."""
     if desde: wz_hora(pg, '#wg_from', desde)
     if maxima: wz_final(pg, 'hard', maxima)
     elif maxima is False: wz_final(pg, 'pace')
+def wz_dia_abrir(pg, k, abierto=True):
+    """En el paso 2: abre (o cierra) el día k en la lista."""
+    if (pg.get_attribute(f'#wd_row_{k}', 'aria-expanded') == 'true') != abierto: pg.click(f'#wd_row_{k}'); pg.wait_for_timeout(100)
 def wz_dia(pg, k, on=None, modo=None, sumar=None, propio=None, desde=None, maxima=None, guardar=True):
-    """En el paso 2: abre el día k y cambia lo pedido. propio=False vuelve al horario general; desde o maxima lo hacen propio."""
-    wz_sub(pg, f'.wday[data-k="{k}"] .wdrow', 'day')
-    if on is not None: pg.set_checked('#wd_on', on); pg.wait_for_timeout(100)
-    if modo: pg.click(f'.wz .wmode [data-m="{modo}"]'); pg.wait_for_timeout(100)
-    if sumar: wz_hora(pg, '#wd_fill', sumar)
+    """En el paso 2: abre el día k y cambia lo pedido. propio=False vuelve al horario general; desde o maxima lo hacen propio. guardar=False lo deja abierto."""
+    if on is not None: pg.set_checked(f'.wz .w_day[value="{k}"]', on); pg.wait_for_timeout(100)
+    wz_dia_abrir(pg, k)
+    if modo: pg.click(f'.wday[data-k="{k}"] .wmode [data-m="{modo}"]'); pg.wait_for_timeout(100)
+    if sumar: wz_hora(pg, f'#wd_fill_{k}', sumar)
     if propio is None and (desde or maxima is not None): propio = True
-    if propio is not None: pg.set_checked('#wd_gen', not propio); pg.wait_for_timeout(100)
-    if desde: wz_hora(pg, '#wd_from', desde)
-    if maxima: wz_final(pg, 'hard', maxima, 'wd')
-    elif maxima is False: wz_final(pg, 'pace', None, 'wd')
-    if guardar: wz_guardar(pg)
+    if propio is not None: pg.set_checked(f'#wd_gen_{k}', not propio); pg.wait_for_timeout(100)
+    if desde: wz_hora(pg, f'#wd_from_{k}', desde)
+    if maxima: wz_final(pg, 'hard', maxima, k)
+    elif maxima is False: wz_final(pg, 'pace', None, k)
+    if guardar: wz_dia_abrir(pg, k, False)
 def wz_contador(pg, campo, valor):
     """Lleva un contador (− n +) al valor pedido, tocando sus botones."""
     for _ in range(30):
@@ -201,8 +211,8 @@ def wz_gratis(pg, exteriores):
     pg.check('#w_free'); pg.wait_for_selector('#dlgback.open'); pg.wait_for_timeout(150)
     pg.click('#dlgYes' if exteriores else '#dlgNo'); pg.wait_for_timeout(200)
 def wz_lanzar(pg):
-    """Toca «Generar itinerario» y no espera a que termine (para mirar la pantalla «Armando recorrido…»)."""
-    pg.wait_for_timeout(420)   # misma espera que en wz_seguir: «Generar itinerario» no responde al segundo toque de un doble toque
+    """Toca «Crear mi itinerario» y no espera a que termine (para mirar la pantalla «Armando recorrido…»)."""
+    pg.wait_for_timeout(420)   # misma espera que en wz_seguir: «Crear mi itinerario» no responde al segundo toque de un doble toque
     pg.click('#wgo')
 def wz_generar(pg, espera=120000, pausa=800):
     wz_lanzar(pg); pg.wait_for_function("!document.getElementById('thinking')", timeout=espera); pg.wait_for_timeout(pausa)

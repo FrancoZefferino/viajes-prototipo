@@ -269,7 +269,7 @@ with sync_playwright() as p:
             # v58.49: el asistente son 3 pasos y varias subpantallas: se recorren todas las que escriben textos de los datos (antes era una sola ventana)
             wz_abrir(pg, 1); limpio('asistente del itinerario · paso 1')
             wz_seguir(pg); wz_todos(pg); limpio('asistente del itinerario · paso 2 (días y horarios)')
-            wz_sub(pg, '.wday[data-k="0"] .wdrow', 'day'); limpio('asistente del itinerario · pantalla de un día'); pg.click('.wzback'); pg.wait_for_timeout(200)
+            wz_dia(pg, 0, propio=True, guardar=False); limpio('asistente del itinerario · un día abierto'); wz_dia(pg, 0, propio=False)   # v58.71: el día se abre en la misma lista
             wz_seguir(pg); limpio('asistente del itinerario · paso 3')
             wz_sub(pg, '#mustbtn', 'pick'); pg.wait_for_timeout(400)
             nombres = pg.eval_on_selector_all('.mrow .mname', "els => els.filter(e => e.textContent.startsWith('<img src=x onerror=window.__xss=11>')).length")

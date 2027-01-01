@@ -184,7 +184,8 @@ with sync_playwright() as p:
             fp = tempfile.mktemp(suffix='.json'); open(fp, 'w').write(json.dumps({'kind': 'easy-tripsy-copia', 'v': 1, 'trips': [{'name': 'Roma con repetidos', 'state': s}]})); return fp
         def restaurar(pg, fp):
             pg.evaluate("App.appInfo('bak')"); pg.wait_for_timeout(250)
-            pg.set_input_files('#bkFile', fp); pg.wait_for_timeout(600)
+            # v58.71: se espera a que aparezca la pregunta en lugar de 600 ms fijos (con la máquina cargada, el «sí» llegaba antes que la pregunta y G5 leía la pregunta en vez del aviso)
+            pg.set_input_files('#bkFile', fp); pg.wait_for_function("document.querySelector('#dlgback').classList.contains('open') && document.querySelector('#dlg').innerText.includes('¿Restaurar esta copia?')", timeout=15000)
             pg.evaluate("App.dlg(true)"); pg.wait_for_timeout(1200)
             return pg.evaluate("document.querySelector('#dlg').innerText.replace(/\\s+/g,' ')")
         pg, errs = mk(b, 390)

@@ -15,6 +15,7 @@
 # K. En el mapa, el cartelito de un tramo en auto dice «En auto» y lleva un dibujo distinto del taxi y del transporte.
 # G. A 390 px y a 1280 px nada se desborda y las tres tarjetas de la pregunta entran.
 # En todas: sin errores de página.
+# v58.71 (láminas aprobadas por Franco): el resumen de «Movilidad» dice siempre las dos cosas y en el orden de la pantalla: «Equilibrado · Transporte» (antes, «Balanceado», y cómo te movés solo si no era el transporte público)
 import sys, json, re; sys.path.insert(0, '/tmp/h8')
 from h import *
 from playwright.sync_api import sync_playwright
@@ -129,13 +130,13 @@ with sync_playwright() as p:
         WZ = """() => { const t = %s; const d = document.querySelector('.wzmov'), b = document.querySelector('.wzmov #pf_movebox'); return d && b ? { abierta: d.open, ops: [...b.querySelectorAll('.wzopt')].map(t),
           marcada: (b.querySelector('input[name=pf_move]:checked') || {}).value, resumen: t(d.querySelector('summary')), ayuda: t(b.querySelector('.wzhint')) } : null; }""" % T
         w = pg.evaluate(WZ)
-        chk(w is not None and not w['abierta'] and len(w['ops']) == 3 and w['ops'][2] == 'Auto propio o alquilado Los tramos largos, en auto' and w['marcada'] == 'auto' and w['resumen'] == 'Movilidad Auto · Balanceado', 'D: el asistente trae las tres opciones dentro de «Movilidad» y el renglón plegado dice «Auto · Balanceado»', w)
+        chk(w is not None and not w['abierta'] and len(w['ops']) == 3 and w['ops'][2] == 'Auto propio o alquilado Los tramos largos, en auto' and w['marcada'] == 'auto' and w['resumen'] == 'Movilidad Equilibrado · Auto', 'D: el asistente trae las tres opciones dentro de «Movilidad» y el renglón plegado dice «Equilibrado · Auto»', w)
         pg.click('.wzmov summary'); pg.wait_for_timeout(150)
         pg.check('.wzmov input[name=pf_move][value=publico]'); pg.wait_for_timeout(150)
         w2 = pg.evaluate(WZ)
         pg.check('.wzmov input[name=pf_move][value=auto]'); pg.wait_for_timeout(150)
         w3 = pg.evaluate(WZ)
-        chk(w2['resumen'] == 'Movilidad Balanceado' and w3['resumen'] == 'Movilidad Auto · Balanceado' and 'gastos del auto' in w3['ayuda'], 'D: al cambiar la opción en el asistente, el renglón de «Movilidad» lo va diciendo', [w2, w3])
+        chk(w2['resumen'] == 'Movilidad Equilibrado · Transporte' and w3['resumen'] == 'Movilidad Equilibrado · Auto' and 'gastos del auto' in w3['ayuda'], 'D: al cambiar la opción en el asistente, el renglón de «Movilidad» lo va diciendo', [w2, w3])
         chk(desborde(pg)['sw'] <= desborde(pg)['w'], 'D: con «Movilidad» abierta nada se desborda a 390 px', desborde(pg))
         wz_seguir(pg)
         chk((estado(pg)['cityPrefs'].get('madrid') or estado(pg)['prefs']).get('move') == 'auto', 'D: …y «Continuar» lo guarda', [estado(pg)['cityPrefs'], estado(pg)['prefs']])

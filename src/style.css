@@ -9,7 +9,6 @@
   --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --bg: #F6F8FA; --card: #FFFFFF; --ink: #142D38; --muted: #64748B; --line: #E6EBEF; --line-2: #D6DEE5;
   --accent: #0F766E; --accent-ink: #0B5F59; --accent-soft: #E6F4F2; --accent-line: #BFE0DC;
-  --magic: #7357E8; --magic-ink: #5B42C9; --magic-soft: #F1EEFD; --magic-line: #DDD5F8;
   --ok: #0F766E; --ok-soft: #E6F4F2; --warn: #8A4B0B; --warn-soft: #FDF3E3; --danger: #B42318; --danger-soft: #FDECEA;
   --soft: #EEF3F6; --text-2: #475569;
   --r-lg: 20px; --r-md: 16px; --r-sm: 12px;
@@ -104,7 +103,6 @@ p { margin: 8px 0; }
 .btn.line { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
 .btn.line.danger { color: var(--danger); }
 .btn.sm { min-height: 34px; padding: 6px 11px; font-size: 13px; border-radius: 9px; }
-.btn.magic { background: var(--magic); color: #fff; }
 .link { color: var(--accent); font-weight: 600; font-size: 13px; }
 .link.sm { font-size: 12px; margin-left: 4px; }
 .danger { color: var(--danger); }
@@ -635,7 +633,7 @@ input.err, select.err { border-color: var(--danger) !important; box-shadow: 0 0 
 /* =====================================================================
    v24 — sistema visual nuevo
    Verde azulado = acciones (avanzar, también hacia el armado inteligente) · colores de los días = mapa
-   Violeta (v58.48): SOLO el botón «Generar itinerario» (.btn.magic) y la estrellita del título del planificador (h2 .ic.ai). Lo cuida tests/browser/t65.py, que compara contra una lista de violetas conocidos: un violeta nuevo escrito a mano (fuera de --magic) hay que sumarlo a esa lista.
+   Violeta: ninguno (v58.71, láminas aprobadas por Franco: «Crear mi itinerario» pasó a verde y el asistente perdió la estrellita). Lo cuida tests/browser/t65.py, que compara contra una lista de violetas conocidos.
    Tipografía: Plus Jakarta Sans. Íconos: Lucide. Tarjetas con bordes casi invisibles y sombras suaves.
    ===================================================================== */
 b, strong { font-weight: 600; }
@@ -709,8 +707,6 @@ button, input, select { font-family: inherit; }
 .btn.ghost:hover { background: #D6EBE8; }
 .btn.line { background: var(--card); color: var(--ink); border: 1px solid var(--line-2); }
 .btn.line:hover { background: var(--bg); border-color: #C3CFD8; }
-.btn.magic { background: var(--magic); color: #fff; }
-.btn.magic:hover { background: var(--magic-ink); }
 .btn.dng, .btn.dng:hover { background: var(--danger); }
 .btn.done { background: var(--accent); }
 .btn:focus-visible { outline: 3px solid #9ED4CE; outline-offset: 2px; }
@@ -906,7 +902,6 @@ input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1
 
 /* títulos con ícono */
 h2 .ic { width: 22px; height: 22px; vertical-align: -.12em; margin-right: 2px; color: var(--accent); }
-h2 .ic.ai { color: var(--magic); }
 .photos .ph { flex-direction: column; gap: 8px; }
 .photos .ph .ic { width: 26px; height: 26px; color: var(--muted); }
 .dlgicon .ic { width: 22px; height: 22px; }
@@ -1457,7 +1452,7 @@ a.prow .ptx small { display: block; }
 .bdg.unk { background: transparent; color: var(--text-2); font-weight: 600; box-shadow: inset 0 0 0 1px var(--line); }   /* no se sabe cuánto cuesta */
 .bdg.must { background: var(--warn-soft); color: var(--warn); }
 .bdg.acc { background: #E7F0FB; color: #1d5fa8; padding: 2px 6px; }
-.bdg.mine { background: var(--soft); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }   /* v58.48: era violeta; el violeta quedó solo para «Generar itinerario» y la estrellita del planificador */
+.bdg.mine { background: var(--soft); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }   /* v58.48: era violeta */
 .ttl { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .ttl h2 { flex: 1; min-width: 0; }
 .ficha { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
@@ -1808,7 +1803,6 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 .btn:disabled:hover { filter: none; background: var(--accent); }
 .btn.line:disabled:hover { background: var(--card); border-color: var(--line-2); }
 .btn.ghost:disabled:hover { background: var(--accent-soft); }
-.btn.magic:disabled:hover { background: var(--magic); }
 .btn.dng:disabled:hover { background: var(--danger); }
 .link.quiet { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-weight: 500; font-size: 14px; padding: 0 14px; }
 .link.quiet:hover { color: var(--ink); text-decoration: underline; }
@@ -1946,7 +1940,7 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 
 /* =====================================================================
    v58.49 — «Planificación inteligente»: el asistente de armado a pantalla completa, en 3 pasos
-   Encabezado arriba, cuerpo que se desliza y botón fijo abajo. Verde para avanzar; violeta solo «Generar itinerario» y la estrellita del título.
+   Encabezado arriba, cuerpo que se desliza y botón fijo abajo. Verde para avanzar (desde la v58.71, también «Crear mi itinerario»).
    Tarjeta verde suave (.wzcard) = lo que se está ajustando; tarjeta con borde (.wzgroup) = filas para tocar.
    ===================================================================== */
 .modal.wzfull { inset: 0; width: auto; max-width: none; max-height: none; padding: 0; border-radius: 0; background: #fff; box-shadow: none; overflow: hidden; transform: none; transition: opacity .18s; }
@@ -1960,17 +1954,20 @@ i.s-estimado, .bchip.s-estimado i { background: #E8A33D; }
 .wzback:focus-visible, .wzx:focus-visible, .wzrow:focus-visible, .wdrow:focus-visible, .wzmov summary:focus-visible { outline: 3px solid #9ED4CE; outline-offset: -3px; }
 .wzback .ic, .wzx .ic { width: 24px; height: 24px; }
 h2.wztitle { flex: 1; min-width: 0; margin: 0; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: clamp(15px, 4.6vw, 19px); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; white-space: nowrap; }
-h2.wztitle .ic { flex: none; margin: 0; }
-.wzprog { flex: none; padding: 2px 16px 8px; }   /* v58.62: queda la barra sola (el «Paso N de 3» ahora cuenta el recorrido de crear el viaje, no el del asistente) */
-.wzbar { display: block; height: 8px; border-radius: 999px; background: #E2E8EE; overflow: hidden; }
-.wzbar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+.wzprog { flex: none; padding: 2px 16px 8px; }   /* v58.71: el avance en tres tramos con nombre («Preferencias · Horarios · Visitas») */
+.wzbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.wzseg i { display: block; height: 6px; border-radius: 999px; background: #DCE5E9; }
+.wzseg b { display: block; margin-top: 4px; text-align: center; font-size: 12.5px; font-weight: 600; line-height: 1.3; color: var(--muted); white-space: nowrap; }
+.wzseg.ya i { background: var(--accent); }
+.wzseg.ya b { color: var(--accent); }
+.wzseg.act b { font-weight: 800; }
 .wzbody { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 2px 16px 14px; }
 .wzfoot { flex: none; padding: 8px 16px calc(10px + env(safe-area-inset-bottom, 0px)); background: #fff; box-shadow: 0 -10px 14px -12px rgba(20, 45, 56, .18); }
 .wzfoot:empty { display: none; }
 .wzfoot .btn.block { min-height: 50px; border-radius: 14px; font-size: 17px; font-weight: 700; gap: 8px; }
 .wzfoot .btn .ic { width: 20px; height: 20px; }
 /* v58.70: la barra de abajo ocupa 66 px: en el celular se aprietan los espacios (no las letras ni los botones) para que cada paso siga entrando como antes */
-@media (max-width: 900px) { .wz .wzprog { padding-top: 0; padding-bottom: 4px; } .wz .wzbody { padding-bottom: 8px; } .wz .wzfoot { padding-top: 6px; padding-bottom: 8px; } .wz .wzbody .wzh1 { margin-top: 2px; } .wz .wzbody .wzh3 { margin-top: 12px; } .wz .wzh1 + .wzh3, .wz #pfform > .wzh3:first-child { margin-top: 4px; } .wz .wzint { margin-bottom: 6px; } }
+@media (max-width: 900px) { .wz .wzprog { padding-top: 0; padding-bottom: 4px; } .wz .wzbody { padding-bottom: 8px; } .wz .wzfoot { padding-top: 6px; padding-bottom: 8px; } .wz .wzbody .wzh1 { margin-top: 2px; } .wz .wzbody .wzh3 { margin-top: 12px; } .wz .wzh1 + .wzh3, .wz #pfform > .wzh3:first-child { margin-top: 4px; }  }
 /* títulos y textos */
 .wz .wzh1 { margin: 6px 0 2px; font-size: 27px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; outline: none; overflow-wrap: anywhere; }
 .wz .wzsub { margin: 0 0 10px; font-size: 15px; line-height: 1.35; color: var(--muted); }
@@ -1989,7 +1986,6 @@ h2.wztitle .ic { flex: none; margin: 0; }
 /* tarjetas */
 .wzcard { margin: 10px 0; padding: 11px 14px 12px; border-radius: 16px; background: var(--accent-soft); }
 .wz .wzcardh { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 3px; font-size: 17px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; }
-.wz .wzcardh.izq { justify-content: flex-start; }
 .wz .wzcardh .ic { flex: none; width: 24px; height: 24px; color: var(--accent); }
 .wzgroup { margin: 8px 0; border: 1px solid var(--line-2); border-radius: 16px; background: #fff; overflow: hidden; }
 .wzgroup > * + * { border-top: 1px solid var(--line); }
@@ -2011,15 +2007,24 @@ label.wzline, .wzopt { cursor: pointer; }
 .wzline.wzin > span:first-child { font-weight: 400; font-size: 14.5px; color: var(--muted); }
 .wzcard .wzline { min-height: 46px; padding: 3px 0; }
 .wzgroup .wzhint { margin: 0; padding: 4px 14px 10px; border-top: 0; }
-.wz input[type=time] { flex: none; min-width: 120px; min-height: 40px; padding: 6px 12px; border: 1px solid var(--line-2); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; }
+.wz input[type=time] { flex: none; min-width: 104px; min-height: 42px; padding: 6px 10px; border: 1px solid var(--line-2); border-radius: 12px; background: #fff; color: var(--accent); font: inherit; font-size: 16px; font-weight: 700; text-align: center; }
+.wz input[type=time]::-webkit-date-and-time-value { text-align: center; }
+.wzline .trbox { flex: none; }
+.wzline .trbox input { display: block; }
+@media not all and (hover: hover) and (pointer: fine) { .wzline .trbox input::-webkit-calendar-picker-indicator { display: none; } }   /* en el teléfono el selector se abre al tocar el campo: el reloj que agrega Chrome sobra (como en el traslado) */
+.wzline .trbox .trph { justify-content: center; padding: 0 6px; border-radius: 11px; font-size: 15.5px; font-weight: 600; }
+.wzcard .wzline + .wzline, .wdx .wzline + .wzline { border-top: 1px solid var(--accent-line); }
+.wz .wzlim { margin: 2px 0 0; outline: none; }
+.wz .wzlim:empty, .wz .wderr:empty { display: none; }
+.wz .wzsinlim { min-height: 32px; margin: 0; padding: 0; font-size: 13.5px; font-weight: 700; }
+.wz .wderr { margin: 6px 0 0; font-size: 13.5px; font-weight: 600; line-height: 1.35; color: var(--danger); }
+.wz .wderr .ic { vertical-align: -2px; }
 .wz input[type=time]:focus-visible, .wzsearch:focus-within, .wz .bamt:focus-within { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px #CFE9E5; }
-/* «Terminar»: según mi ritmo u hora máxima (y «Completar / Replanificar»), a todo el ancho */
-.wzend { display: flex; flex-direction: column; gap: 5px; padding: 3px 0 4px; font-weight: 600; }
-.wzmodebox .wzend { padding: 10px 12px 8px; }
-.wz .wend, .wz .wmode { display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin: 0; border-radius: 13px; background: #fff; }
-.wz .wend button, .wz .wmode button { min-height: 40px; padding: 5px 8px; border-radius: 12px; font-size: 15px; font-weight: 600; color: var(--ink); background: none; }
-.wz .wend button.on, .wz .wmode button.on { background: var(--accent); color: #fff; }
-.wzcard .wzend + div > .wzhint, .wzcard > .wzhint:last-child, .wzcard div > .wzhint:last-child { margin-bottom: 0; }
+/* «Completar / Replanificar», a todo el ancho */
+.wz .wmode { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; width: 100%; margin: 0 0 4px; padding: 3px; border: 0; border-radius: 12px; background: #fff; }
+.wz .wmode button { min-height: 42px; padding: 5px 8px; border-radius: 10px; font-size: 15px; font-weight: 600; color: var(--ink); background: none; }
+.wz .wmode button.on { background: var(--accent); color: #fff; }
+.wzcard > .wzhint:last-child, .wzcard div > .wzhint:last-child { margin-bottom: 0; }
 /* interruptor */
 .wzsw { -webkit-appearance: none; appearance: none; flex: none; position: relative; width: 50px; height: 30px; margin: 0; border-radius: 999px; background: #CBD5DE; cursor: pointer; transition: background .15s; }
 .wzsw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(20, 45, 56, .3); transition: transform .15s; }
@@ -2028,10 +2033,10 @@ label.wzline, .wzopt { cursor: pointer; }
 .wzsw:disabled { opacity: .45; cursor: default; }
 .wzsw:focus-visible, .wzopt input:focus-visible, .wzstepper button:focus-visible { outline: 3px solid #9ED4CE; outline-offset: 2px; }
 /* casillas y botones redondos (dibujados: los del sistema quedan chicos para el dedo) */
-.wdchk input, .wz .mrow input, .wz .wzexc input { -webkit-appearance: none; appearance: none; flex: none; width: 24px; height: 24px; margin: 0; border: 2px solid #A9B7C2; border-radius: 7px; background: #fff center / 16px 16px no-repeat; cursor: pointer; }
-.wdchk input:checked, .wz .mrow input:checked, .wz .wzexc input:checked { border-color: var(--accent); background-color: var(--accent); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); }
+.wdchk input, .wdgen input, .wz .mrow input, .wz .wzexc input { -webkit-appearance: none; appearance: none; flex: none; width: 24px; height: 24px; margin: 0; border: 2px solid #A9B7C2; border-radius: 7px; background: #fff center / 16px 16px no-repeat; cursor: pointer; }
+.wdchk input:checked, .wdgen input:checked, .wz .mrow input:checked, .wz .wzexc input:checked { border-color: var(--accent); background-color: var(--accent); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); }
 .wdchk input:disabled { opacity: .4; cursor: default; }
-.wdchk input:focus-visible, .wz .mrow input:focus-visible, .wz .wzexc input:focus-visible { outline: 3px solid #9ED4CE; outline-offset: 2px; }
+.wdchk input:focus-visible, .wdgen input:focus-visible, .wz .mrow input:focus-visible, .wz .wzexc input:focus-visible { outline: 3px solid #9ED4CE; outline-offset: 2px; }
 .wzopt input { -webkit-appearance: none; appearance: none; flex: none; width: 24px; height: 24px; margin: 0; border: 2px solid #A9B7C2; border-radius: 50%; background: #fff; cursor: pointer; }
 .wzopt input:checked { border-color: var(--accent); box-shadow: inset 0 0 0 4px #fff; background: var(--accent); }
 .wzopt > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
@@ -2044,22 +2049,18 @@ label.wzline, .wzopt { cursor: pointer; }
 .wzstepper button:disabled { color: #B6C2CC; cursor: default; }
 .wzstepper button:not(:disabled):hover { background: var(--soft); }
 .wzstepper output { display: flex; align-items: center; justify-content: center; min-width: 40px; border-left: 1px solid var(--line-2); border-right: 1px solid var(--line-2); font-size: 17px; font-weight: 700; }
-/* paso 1 */
-.wzint { margin: 0 0 8px; padding: 7px 12px 4px; border: 1px solid var(--line-2); border-radius: 16px; background: #fff; }
-.wzintl { display: flex; align-items: center; gap: 10px; min-height: 22px; margin: 0 2px; font-size: 16px; line-height: 1.25; }
-.wzintl b { font-weight: 700; }
-.wz .seg6 { gap: 0; padding: 0; border: 0; border-radius: 0; background: none; }
-/* cada número se toca en 44 px de alto (la etiqueta), pero la banda que se ve mide 36: el borde lo dibuja cada casilla */
-.wz .seg6 label { padding: 4px 0; cursor: pointer; }
-.wz .seg6 span { min-height: 36px; padding: 0; border: solid var(--line-2); border-width: 1px 1px 1px 0; border-radius: 0; background: #fff; font-size: 16px; font-weight: 700; color: var(--text-2); }
-.wz .seg6 label:first-child span { border-left-width: 1px; border-radius: 11px 0 0 11px; }
-.wz .seg6 label:last-child span { border-radius: 0 11px 11px 0; }
-.wz .seg6 input:checked + span { position: relative; margin-left: -1px; border-left-width: 1px; border-color: var(--accent); border-radius: 10px; background: var(--accent); color: #fff; box-shadow: none; }
-.wz .seg6 label:first-child input:checked + span { margin-left: 0; }
+/* paso 1 (v58.71): cada interés sin recuadro, el nombre arriba y seis botones separados abajo; el ritmo en una línea */
+.wzint { padding: 9px 0 10px; border-bottom: 1px solid var(--line); }
+.wzintl { display: flex; align-items: center; gap: 9px; min-height: 22px; margin: 0 0 7px; font-size: 16px; line-height: 1.25; }
+.wzintl b { font-weight: 600; }
+.wz .seg6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding: 0; border: 0; border-radius: 0; background: none; }
+.wz .seg6 label { cursor: pointer; }
+.wz .seg6 span { min-height: 44px; padding: 0; border: 0; border-radius: 11px; background: #F0F4F6; font-size: 16px; font-weight: 600; color: var(--text-2); }
+.wz .seg6 input:checked + span { background: var(--accent); color: #fff; font-weight: 700; box-shadow: none; }
 .wz .tiles { margin: 0 0 2px; }
-.wz .tile-r span { min-height: 64px; padding: 8px 6px; gap: 3px; border-radius: 14px; }
-.wz .tile-r b { font-size: 15px; }
-.wz .tile-r input:checked + span b { color: var(--accent); }
+.wz .tile-r span { min-height: 46px; padding: 6px 4px; border-radius: 12px; }
+.wz .tile-r b { font-size: 15px; font-weight: 600; }
+.wz .tile-r input:checked + span b { color: var(--accent); font-weight: 700; }
 .wzwalk .fitval { align-items: baseline; }
 .wzwalk .fitval em { font-size: 15px; font-weight: 500; color: var(--muted); }
 .wzwalk .fitval .fitnum { font-size: 17px; }
@@ -2074,26 +2075,58 @@ label.wzline, .wzopt { cursor: pointer; }
 .wzmov[open] summary > .ic:last-child { transform: rotate(180deg); }
 .wzmov .wzopt { border-top: 1px solid var(--line); }
 .wz .pftabs { margin: 8px 0 8px; }
-/* paso 2 */
-.wztrip { display: flex; align-items: center; gap: 10px; margin: 4px 0 10px; font-size: 16px; }
-.wztrip .wzic { color: var(--ink); align-self: flex-start; margin-top: 1px; }
-.wztripl { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.wztrip .link { flex: none; align-self: flex-start; min-height: 44px; margin: -10px 0; padding: 0 0 0 6px; font-size: 15.5px; font-weight: 700; }
+/* paso 2 (v58.71): los dos horarios a la vista; cada día se abre en la misma lista */
+.wztrip { display: flex; align-items: center; gap: 9px; margin: 4px 0 8px; font-size: 16px; }
+.wztrip .wzic { color: var(--ink); }
+.wztripl { flex: 1; min-width: 0; }
+.wztrip .link { flex: none; min-height: 44px; margin: -10px 0; padding: 0 0 0 6px; font-size: 15.5px; font-weight: 700; }
+.wz .wzdh { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.wz .wzdh small { flex: none; font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+.wz .wzciu { margin: 12px 2px 7px; font-size: 16.5px; font-weight: 700; line-height: 1.25; color: var(--accent); }
+.wz .wzciu small { margin-left: 3px; font-size: 13.5px; font-weight: 500; color: var(--muted); }
 .wz .wdays { border: 1px solid var(--line-2); border-radius: 16px; background: #fff; overflow: hidden; }
 .wz .wday + .wday { border-top: 1px solid var(--line); }
 .wdline { display: flex; align-items: stretch; }
 .wdchk { flex: none; display: flex; align-items: center; justify-content: center; width: 50px; min-height: 48px; cursor: pointer; }
 .wdrow { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 1px; min-height: 48px; padding: 5px 10px 5px 2px; text-align: left; color: var(--ink); cursor: pointer; }
-.wdtop { display: flex; align-items: center; gap: 8px; }   /* el día, su horario y la flecha, en una línea */
-.wdtop > b { flex: 1; min-width: 0; font-size: 17px; font-weight: 700; line-height: 1.2; }   /* solo el nombre del día: la hora (.wdtime b) conserva su tamaño */
-.wdrow small { font-size: 12.5px; line-height: 1.3; color: var(--muted); }   /* el renglón de abajo ocupa todo el ancho de la fila: se lee entero (si no entra, sigue en otra línea) */
-.wdtime { flex: none; font-size: 15px; color: var(--muted); white-space: nowrap; }
-.wdtime b { font-weight: 500; }
-.wdtime.own b { font-weight: 700; color: var(--accent); }
-.wdtop > .ic:last-child { flex: none; color: var(--ink); }
+.wdtop { display: grid; grid-template-columns: minmax(0, 1fr) auto 20px; align-items: center; column-gap: 8px; }   /* el día, su horario y la flecha; debajo, a todo el ancho, lo que ya tiene */
+.wdname { display: contents; }
+.wdname small { grid-area: 2 / 1 / auto / span 2; margin-top: 1px; }
+.wdname b { font-size: 16.5px; font-weight: 700; line-height: 1.2; }
+.wdrow small { font-size: 12.5px; line-height: 1.3; color: var(--muted); }
+.wdtime { grid-area: 1 / 2; font-size: 15px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.wdtime.own { font-weight: 700; color: var(--accent); }
+.wdtop > :last-child { grid-area: 1 / 3 / span 2 / auto; }
+.wdtop > .ic:last-child { color: var(--ink); transition: transform .15s; }
+.wday.ab .wdtop > .ic:last-child { transform: rotate(180deg); }
+.wdfijo { width: 20px; }   /* un día que no se abre (traslado omitido): el hueco de la flecha, para que las horas queden en línea */
 .wz .wtrf { margin: -4px 14px 10px 52px; }
-.wz .wdays + .wzhint { margin: 10px 2px 4px; }
-.wz .wdays + .wzhint:empty { display: none; }
+/* el día abierto */
+.wdx { margin: 0 9px 9px; padding: 8px 12px; border-radius: 12px; background: var(--accent-soft); }
+.wdx .wzline { min-height: 48px; padding: 3px 0; }
+.wdx .wzhint { margin: 0; }
+.wdx .wzline + .wzhint { margin-bottom: 6px; }
+.wdgen { display: flex; align-items: center; gap: 11px; min-height: 44px; cursor: pointer; }
+.wdgen > span { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.wdgen b { font-size: 15.5px; font-weight: 700; line-height: 1.25; }
+.wdgen small { font-size: 13.5px; line-height: 1.3; color: var(--muted); }
+.wdx .wmode ~ .wdgen { margin-top: 4px; border-top: 1px solid var(--accent-line); }
+.wdown { margin-top: 4px; border-top: 1px solid var(--accent-line); }
+.wz #wdaynote { margin: 10px 2px 4px; }
+.wz #wdaynote:empty { display: none; }
+/* paso 3 (v58.71) */
+.wzfoto { display: flex; align-items: center; gap: 13px; margin: 6px 0 4px; }
+.wzfimg { flex: none; display: flex; align-items: center; justify-content: center; width: 112px; height: 70px; border-radius: 13px; background: var(--accent-soft); color: var(--accent); overflow: hidden; }
+.wzfimg img { width: 100%; height: 100%; object-fit: cover; }
+.wzadv > .wzrow { border-top: 1px solid var(--line); }
+.wzlisto { display: flex; align-items: center; gap: 12px; margin: 12px 0 6px; }
+.wzlisto > .ic { flex: none; color: var(--accent); }
+.wzlisto > span { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.wzlisto b { font-size: 16px; font-weight: 700; line-height: 1.25; }
+.wzlisto small { font-size: 13.5px; line-height: 1.3; color: var(--muted); }
+.wzlisto.no { background: var(--soft); }
+.wzlisto.no > .ic { color: var(--warn); }
+.wzpie { margin: 5px 0 0; text-align: center; font-size: 12.5px; line-height: 1.3; color: var(--muted); }
 /* alojamiento */
 .wz .hsearch { margin: 4px 0 10px; }
 .wz .hsearch input { min-height: 48px; padding: 8px 12px; border-radius: 14px; font-size: 16px; }
@@ -2150,12 +2183,13 @@ label.wzline, .wzopt { cursor: pointer; }
   .wz .wzh1 { font-size: 25px; }
   .wzrow, .wzline, .wzopt { gap: 10px; padding-left: 12px; padding-right: 12px; }
   .wdtime { font-size: 14px; }
-  .wz input[type=time] { min-width: 112px; }
-  .wz .wend button, .wz .wmode button { font-size: 14px; }
+  .wz input[type=time] { min-width: 96px; padding: 6px; }
+  .wz .wmode button { font-size: 14px; }
+  .wzfoto { gap: 10px; } .wzfimg { width: 96px; height: 62px; }
   .wzline.wzin { padding-left: 42px; white-space: nowrap; }
   .wzstepper button { width: 38px; }
 }
-@media (prefers-reduced-motion: reduce) { .wzsw, .wzsw::after, .wzmov summary > .ic:last-child { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .wzsw, .wzsw::after, .wzmov summary > .ic:last-child, .wdtop > .ic:last-child { transition: none; } }
 
 /* ---------- v58.53 · Caminatas 3: ventana de los días que superan la preferencia de caminata ---------- */
 .dlg.exceso { width: min(480px, 100%); }
@@ -2325,7 +2359,7 @@ label.wzline, .wzopt { cursor: pointer; }
 .trf .trtimes .field { margin-bottom: 10px; }
 /* La hora, con el reloj a la izquierda como en el dibujo. Tiene que entrar entera también en formato de 12 h («08:00 p. m.»): por eso la letra y los
    márgenes cambian con el ancho (más abajo), y lo comprueba la sección J de t81. */
-.trf .trtimes input[type=time] { min-height: 54px; padding: 10px 10px 10px 40px; border-radius: 14px; font-size: 18px; font-weight: 600; }
+.trf .trtimes input[type=time] { min-height: 54px; padding: 10px 10px 10px 40px; border-radius: 14px; font-size: 18px; font-weight: 600; color: var(--ink); }
 .trf .trtimes input[type=time]::-webkit-calendar-picker-indicator { display: none; }   /* en el teléfono el selector se abre al tocar el campo: el reloj de la derecha que agrega Chrome sobra */
 .trbox { position: relative; display: block; }
 .trbox .tric { position: absolute; z-index: 1; left: 13px; top: 50%; display: flex; transform: translateY(-50%); color: var(--text-2); pointer-events: none; }
@@ -2363,3 +2397,13 @@ label.wzline, .wzopt { cursor: pointer; }
   .trbox .tric { display: none; }
   .trph { padding: 0 12px; }
 }
+
+/* v58.71 · «Mi viaje»: «Los restaurantes los elegís vos», arriba del itinerario que se armó solo */
+.restip { display: flex; align-items: flex-start; gap: 11px; margin: 0 0 12px; padding: 12px 4px 10px 14px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--soft); }
+.restip > .ic { flex: none; margin-top: 1px; color: var(--accent); }
+.restip .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.restip b { font-size: 15.5px; font-weight: 700; line-height: 1.3; }
+.restip small { font-size: 13.5px; line-height: 1.35; color: var(--muted); }
+.restip .link { min-height: 36px; margin: 0 0 -4px; padding: 0; font-size: 14.5px; font-weight: 700; }
+.restx { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -8px 0 0; border-radius: 50%; color: var(--ink); cursor: pointer; }
+.restx:focus-visible { outline: 3px solid #9ED4CE; outline-offset: -3px; }
