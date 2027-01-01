@@ -59,25 +59,26 @@ En el catálogo había lugares cargados dos veces con distinto nombre (el «Muse
 
 El motor (`autoplan.js`, `optimizer.js`, `routing.js`) no se tocó: arma con la lista de lugares de la ciudad, y los repetidos ya no están en ella.
 
-Medido contra la v58.68 en las 163 ciudades con repetidos (489 viajes de 2, 3 y 5 días con paseos, 1.630 días, con menos tiempo de armado que la app; una corrida de cada versión, y de una corrida a otra un viaje cambia un poco):
+Medido contra la v58.68 en las 180 ciudades con repetidos (540 viajes de 2, 3 y 5 días con paseos, 1.800 días, con menos tiempo de armado que la app; una corrida de cada versión, y de una corrida a otra un viaje cambia un poco):
 
 | | v58.68 | v58.69 |
 |---|---|---|
-| Viajes con una misma visita puesta dos veces | 269 | 0 |
-| …y las dos el mismo día | 246 | 0 |
-| Visitas de más por repetidos | 385 | 0 |
-| Visitas a algo que no es un lugar aparte | 16 | 0 |
-| Visitas (sin contar paseos) | 9.222 | 9.041 |
-| …de esas, distintas | 8.821 | 9.041 |
-| Lo más importante que entra | 2.836 de 2.868 | 2.817 de 2.850 |
-| Días con visitas | 1.608 | 1.601 |
-| Días libres (sin visitas) | 22 | 29 |
-| Días con 3 visitas o menos | 58 | 67 |
-| Días que terminan antes de las 15:00 | 147 | 158 |
-| Visitas que llegan antes de abrir o se pasan del cierre | 22 | 23 |
+| Viajes con una misma visita puesta dos veces | 310 | 0 |
+| …y las dos el mismo día | 281 | 0 |
+| Visitas de más por repetidos | 455 | 0 |
+| Visitas a algo que no es un lugar aparte | 30 | 0 |
+| Visitas (sin contar paseos) | 10.097 | 9.821 |
+| …de esas, distintas | 9.612 | 9.821 |
+| Lo más importante que entra | 3.136 de 3.168 | 3.117 de 3.150 |
+| Días con visitas | 1.761 | 1.751 |
+| Días libres (sin visitas) | 39 | 49 |
+| Días con 3 visitas o menos | 70 | 88 |
+| …contando solo visitas distintas: días con una o dos | 25 | 15 |
+| Días que terminan antes de las 15:00 | 173 | 184 |
+| Visitas que llegan antes de abrir o se pasan del cierre | 28 | 28 |
 | El día que termina más tarde | 19:05 | 19:42 |
-| Kilómetros a pie, en total | 4.058 | 4.117 |
-| Saltos de más de 1,2 km, en total | 686 | 706 |
+| Kilómetros a pie, en total | 4.389 | 4.432 |
+| Saltos de más de 1,2 km, en total | 746 | 780 |
 
 Lo importante que falta es casi siempre por horario o por tiempo, igual que antes. En Toulouse, por ejemplo, el Museo de los Agustinos tomó el horario confirmado de su convento y cierra justo los dos días del viaje medido (martes y miércoles): antes se proponía cerrado.
 
@@ -85,7 +86,7 @@ Lo que hay que saber:
 
 - **Los minutos de las visitas completas son estimados, y en ningún caso se confirmó en el sitio oficial que sea una sola entrada.** Por eso la app dice «en la misma visita», nunca «con la misma entrada».
 - **Un viaje guardado que tenía la Acrópolis sola muestra ese día más largo**: la duración sale del catálogo. Es más cercano a la realidad, pero se nota.
-- **En pueblos chicos puede quedar un día libre más o un día más corto**: había días que se llenaban con el mismo lugar dos veces. Si quedan días libres, la app lo dice, como siempre.
+- **En pueblos chicos puede quedar un día libre más o un día más corto**: había días que se llenaban con el mismo lugar dos veces (en Hallstatt, 4 días, uno era la iglesia, su altar y el lago; ahora queda un día con una sola visita). Si quedan días libres, la app lo dice, como siempre.
 - **Un viaje guardado puede mostrar una «Visita exterior» que antes no estaba.** Diez lugares que tomaron el horario confirmado o estimado de su museo suman un día de cierre (el Castillo Sforzesco, los lunes; los palacios de Dresde y Rohan de Estrasburgo, los martes…). Si estaban puestos ese día, al abrir el viaje la app los pasa a visita por fuera, con su aviso, como hace desde siempre con un lugar cerrado. No se pierden y se pueden cambiar de día.
 - **Lo escrito a mano que está adentro de otro sigue apareciendo** (en Praga, la Catedral de San Vito y el Callejón del Oro, que están en el Castillo). Queda para decidir con Franco.
 - **Dos lugares importantes no se proponen solos por el horario**: el Centro Portugués de Fotografía de Oporto (antes salía como «Cadeia da Relação», con un horario estimado) y la Catedral de Granada (desde antes). Abren a las 10 la mayoría de los días y a las 15 los domingos (el de Oporto, también los sábados), pero la app guarda un solo horario para toda la semana, el común a todos los días, y el armado no propone solo lo que abre a las 15 o después.

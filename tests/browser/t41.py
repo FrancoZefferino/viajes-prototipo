@@ -41,10 +41,13 @@ SUBIDAS = json.loads(subprocess.run(['node', '-e', f"import('{REPO}/src/data/sub
 # las cumbres y los glaciares quedan fuera del armado, los lugares de una subida van juntos el mismo día, y el armado mide el desvío en km en línea
 # recta, así que una cima sola (el Schwarzsee) no se junta con el pueblo: va sola en un día (el mismo caso que Zell am See, más abajo). Medido el
 # 29/12/2026 con esta misma prueba: Zermatt {0: 4, 1: 4, 2: 1, 3: 1} en 6 armados de 6, Grindelwald {0: 2}. Detalle: scripts/subidas/LEEME.md.
-# En esas dos ciudades no se pide el 80 % de los lugares ni 2 visitas por día; se pide el piso de acá: (lugares, días) = lo medido, con
+# En esas ciudades no se pide el 80 % de los lugares ni 2 visitas por día; se pide el piso de acá: (lugares, días) = lo medido, con
 # tolerancia en Zermatt (tercera revisión: sin el piso de días, 8 lugares en un solo día también pasaban), y lo que se le pide a toda ciudad con subidas: el lugar principal de cada subida obligatoria en el plan y ningún lugar «fuera del armado».
 # Que el armado mida el desvío de un lugar de arriba por su subida queda para la versión siguiente (es motor).
-POCOS_POR_SUBIDAS = {'zermatt': (8, 3), 'grindelwald': (2, 1)}
+# v58.69: Hallstatt también. De los 19 lugares que ofrece, 4 quedan fuera del armado y otro está arriba de un teleférico que es opcional: puede usar 14 y usa 13. Hasta la v58.68 un día se
+# completaba con el altar que está adentro de la iglesia de ese mismo día; sin esa visita repetida queda {0: 6, 1: 4, 2: 1, 3: 2}, con la iglesia de Obertraun (del otro lado del lago) sola en un día.
+# Medido el 1/1/2027, igual en 4 armados de 4. El piso pide casi todo: 12 lugares en los 4 días
+POCOS_POR_SUBIDAS = {'zermatt': (8, 3), 'grindelwald': (2, 1), 'hallstatt': (12, 4)}
 DESDE, HASTA = '2027-03-10', '2027-03-13'   # las fechas del viaje de la sección B
 MONEDA_DE = {'londres': '£', 'edimburgo': '£', 'budapest': 'HUF', 'estambul': 'TRY', 'copenhague': 'DKK', 'estocolmo': 'SEK', 'cracovia': 'PLN', 'varsovia': 'PLN', 'gdansk': 'PLN', 'bergen': 'NOK', 'oslo': 'NOK', 'reikiavik': 'ISK', 'lucerna': 'CHF', 'zurich': 'CHF', 'bucarest': 'RON', 'sarajevo': 'BAM',
             # etapa 1 del catálogo (v58.9): las ciudades de Suiza y del Reino Unido, y las de dinar serbio y lek albanés (las demás van en euros; Bulgaria ya usa el euro)
