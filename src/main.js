@@ -3183,11 +3183,12 @@ const WZ_ERR = {
   early: fill => `«${fill ? 'Sumar visitas desde las' : 'Empezar a las'}» tiene que ser a partir de las ${fmt(START_MIN)}`,   // nadie arranca a las 5 de la mañana
   nohour: () => 'elegí la hora de «Terminar antes de las» o quitale el límite',
   short: (fill, forced, from) => `«Terminar antes de las» tiene que ser al menos 1 h 30 min después de «${fill ? 'Sumar visitas desde las' : 'Empezar a las'}»${forced ? ` (ese día arranca a las ${from})` : ''}`,
+  tarde: () => 'ese día llegás muy tarde: desmarcalo o quitá el límite',   // se llega tan tarde que ninguna hora deja 1 h 30 min
 };
 function wzDayError(d, base = d) {
   const fill = base.n > 0 && d.mode === 'fill', h = wzSlot(d), from = wzFromOf(d, base);
   const e = slotError({ from, hard: h.hard, until: h.until, floor: (base.tw && base.tw.from) || 0 });
-  return e ? WZ_ERR[e](fill, !fill && wzEff(d, base).forced, from) : '';
+  return !e ? '' : e === 'short' && ((base.tw && base.tw.from) || 0) + 90 > 1439 ? WZ_ERR.tarde() : WZ_ERR[e](fill, !fill && wzEff(d, base).forced, from);
 }
 const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -3280,15 +3281,17 @@ const wzTopeTxt = (pre, h, k) => (wzConTope(h)
 const wzHoursHtml = (pre, h, sinDesde, k) => { const x = wzSfx(k), a = k == null ? '' : ', ' + k; return `${sinDesde ? '' : `<label class="wzline"><span>Empezar a las</span><span class="trbox"><input type="time" id="${pre}_from${x}" step="900" value="${fmt(h.from)}" onchange="App.wzTime('${pre}','from',this${a})"></span></label>`}
   <label class="wzline" onmousedown="App.wzTope(event,'${pre}'${a})"><span>Terminar antes de las</span><span class="trbox${wzConTope(h) ? '' : ' vacio'}"><input type="time" id="${pre}_until${x}" step="900" value="${wzConTope(h) ? fmt(h.until) : ''}" aria-describedby="${pre}_lim${x}" onchange="App.wzTime('${pre}','until',this${a})"><em class="trph" aria-hidden="true">Sin límite</em></span></label>
   <p class="wzhint wzlim" id="${pre}_lim${x}" tabindex="-1">${wzTopeTxt(pre, h, k)}</p>`; };
-// El traslado de ese día no deja tiempo para armar nada: sale muy temprano, o llega cuando el día ya terminó
+// El traslado de ese día no deja tiempo para armar nada: sale muy temprano, o lo que se tarda en llegar pasa de la medianoche.
+// OJO: no es lo único. Un día que arranca a la tarde puede quedar vacío según el ritmo (`END` en autoplan.js: Equilibrado, desde las 18:30, más o menos). Eso lo
+// decide el armado y acá no se copia: la fila sigue diciendo «Desde las 18:30». Se ve con la v58.72, que cambia a qué hora termina el día.
 const wdSinTiempo = d => !!d.tw && (d.tw.from >= 1440 || sinTiempo(hm(wzFromOf(d)), d.tw.until, wzFill(d)));
 // Nota de un día que tiene un traslado entre ciudades
 function wdTrf(j) {
-  const t = j.tw || {}, out = [];
-  if (t.in) out.push(`${ic(kindOf(t.in.t.type)[2], 14)} Llegás a las ${fmt(t.in.arrM)}: ${t.from < 1440 ? `se puede armar desde las ${fmt(t.from)}` : 'no queda tiempo para armar este día'}.`);   // v58.64: «se puede armar desde»: la hora de inicio de la fila puede ser más tarde
+  const t = j.tw || {}, out = [], corto = !!t.out && sinTiempo(hm(wzFromOf(j)), t.until, wzFill(j));   // corto: lo que deja la salida no alcanza (con dos traslados el mismo día, se dice una vez)
+  if (t.in) out.push(`${ic(kindOf(t.in.t.type)[2], 14)} Llegás a las ${fmt(t.in.arrM)}${corto ? '' : t.from < 1440 ? `: se puede armar desde las ${fmt(t.from)}` : ': no queda tiempo para armar este día'}.`);   // v58.64: «se puede armar desde»: la hora de inicio de la fila puede ser más tarde
   if (t.out) {
     const [id, nombre, icono] = kindOf(t.out.t.type), sale = `${ic(icono, 14)} ${id === 'otro' ? 'Traslado' : nombre} a las ${fmt(t.out.depM)}: `;
-    out.push(sale + (sinTiempo(hm(wzFromOf(j)), t.until, wzFill(j)) ? 'no queda tiempo para armar este día.' : `se arma hasta las ${fmt(t.until)}.`));
+    out.push(sale + (corto ? 'no queda tiempo para armar este día.' : `se arma hasta las ${fmt(t.until)}.`));
   }
   if (j.skipped) out.push(`${ic('triangle-alert', 14)} Traslado omitido: este día no se arma solo. Cargalo desde «Destinos» para poder planificarlo.`);
   return out.length ? `<div class="wtrf">${out.join(' ')}</div>` : '';
@@ -3483,13 +3486,15 @@ function wzFotoPide() {
 }
 const wzLimTxt = () => (WZ.strict ? 'Límites estrictos' : WZ.per && JSON.stringify(WZ.per) !== JSON.stringify(Object.fromEntries(LIM_CATS.map(c => [c, perDayFrom(prof().interests)[c]]))) ? 'Límites ajustados' : '');
 // «Todo listo para planificar» y el resumen: los días del calendario que se arman (el del cambio de ciudad cuenta una vez), el ritmo y la caminata.
-// Si ese día se arma en una ciudad y en la otra no, lo dice: «5 días (1, en parte)».
+// Si el día del cambio se arma en una ciudad y en la otra no, lo dice: «5 días (1, en parte)».
 // Con preferencias propias por ciudad, el ritmo y la caminata se dicen solo si son los mismos en todas las que se arman.
 function wzListoHtml() {
   const ds = Object.values(WZ.days), on = ds.filter(d => d.on), js = journeys(), fechas = l => new Set(l.map(d => (js[d.k] || {}).date)).size;
+  const arma = on.filter(d => !wdSinTiempo(d));   // un día sin tiempo no se arma, aunque esté marcado
+  if (!arma.length && on.length) return `${ic('triangle-alert', 24)}<span><b>No queda tiempo para armar</b><small>El traslado ocupa lo que marcaste. Volvé a «Horarios» y sumá otro día.</small></span>`;
   if (!on.length) return `${ic('triangle-alert', 24)}<span><b>Falta elegir los días</b><small>Volvé a «Horarios» y marcá al menos uno.</small></span>`;
   const ps = [...new Set(on.map(d => d.city))].map(c => profileFor(S, c)), uno = f => { const v = [...new Set(ps.map(f))]; return v.length === 1 ? v[0] : null; };
-  const n = fechas(on), todos = fechas(ds), parte = n + fechas(ds.filter(d => !d.on)) - todos, pace = uno(p => p.pace), fit = uno(p => p.fitness);
+  const n = fechas(arma), todos = fechas(ds), parte = n + fechas(ds.filter(d => !arma.includes(d))) - todos, pace = uno(p => p.pace), fit = uno(p => p.fitness);
   return `${ic('circle-check', 24)}<span><b>Todo listo para planificar</b><small>${[(n < todos ? `${n} de ${todos} días` : `${n} día${n > 1 ? 's' : ''}`) + (parte ? ` (${parte}, en parte)` : ''), pace ? PACE_TXT[pace] : '', fit ? `Caminata ${fit}/10` : ''].filter(Boolean).join(' · ')}</small></span>`;
 }
 function wzStep3() {

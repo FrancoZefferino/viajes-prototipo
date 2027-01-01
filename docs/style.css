@@ -2016,7 +2016,8 @@ label.wzline, .wzopt { cursor: pointer; }
 .wz .wzlim:empty, .wz .wderr:empty { display: none; }
 .wz .wzsinlim { min-height: 40px; margin: -4px 0; padding: 0; font-size: 13.5px; font-weight: 700; }
 /* sobre los fondos de color, el gris de siempre no llega a 4,5:1 de contraste: ahí los textos secundarios van un tono más oscuros */
-.wzcard, .wdx, .wzlisto, .wzopt:has(input:checked), .pfnote, .restip { --muted: var(--text-2); }
+.wzcard, .wdx, .wzlisto, .pfnote, .restip { --muted: var(--text-2); }
+.wzopt:has(input:checked) { --muted: var(--text-2); }   /* aparte: un navegador sin :has() descarta la regla entera */
 .wz .wderr { margin: 6px 0 0; font-size: 13.5px; font-weight: 600; line-height: 1.35; color: var(--danger); }
 .wz .wderr .ic { vertical-align: -2px; }
 .wz input[type=time]:focus-visible, .wzsearch:focus-within, .wz .bamt:focus-within { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px #CFE9E5; }

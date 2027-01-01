@@ -184,6 +184,20 @@ with sync_playwright() as p:
         # el día del cambio, armado en una ciudad sola
         pg.uncheck(dia(pg, 3) + ' .w_day'); wz_seguir(pg)
         chk(txt(pg, '#wzlisto') == 'Todo listo para planificar 5 días (1, en parte) · Equilibrado · Caminata 6/10', 'C6: sin la tarde en Roma, el resumen dice que un día se arma en parte', txt(pg, '#wzlisto')); pg.context.close()
+        # el resumen no cuenta un día en el que no queda tiempo
+        pg = nueva(extra=tr('11:00', '13:00')); wz_abrir(pg, 2); pg.uncheck(dia(pg, 3) + ' .w_day'); wz_seguir(pg)
+        chk('4 de 5 días ·' in txt(pg, '#wzlisto'), 'C7: si en una ciudad no hay tiempo y la otra quedó afuera, ese día no se cuenta: «4 de 5 días»', txt(pg, '#wzlisto')); pg.context.close()
+        pg = nueva(extra={'trip': DOS, 'transfers': {'L1>L2': {'skip': True}}}); wz_abrir(pg, 3)
+        chk('4 de 5 días ·' in txt(pg, '#wzlisto'), 'C7: con el traslado omitido, tampoco', txt(pg, '#wzlisto')); pg.context.close()
+        # llegada casi a medianoche con límite: ninguna hora sirve, y el aviso dice qué hacer
+        pg = nueva(extra=tr('23:00', '23:30')); wz_abrir(pg, 2); pg.click('#wg_until'); pg.wait_for_timeout(100); abrir(pg, 3)
+        chk(filas(pg)[3]['hora'] == 'Revisá el horario' and txt(pg, dia(pg, 3) + ' .wderr') == 'Ese día llegás muy tarde: desmarcalo o quitá el límite.', 'C8: si ninguna hora sirve, el aviso propone desmarcar el día', txt(pg, dia(pg, 3)))
+        pg.uncheck(dia(pg, 3) + ' .w_day'); wz_seguir(pg); chk(wz_paso(pg) == [3, ''], 'C8: y con eso se puede seguir', wz_paso(pg)); pg.context.close()
+        # tres ciudades, la del medio en un solo día: llega y se va
+        tres = {'city': 'madrid', 'legs': [DOS['legs'][0], {'id': 'L3', 'city': 'paris', 'start': '2027-01-21', 'end': '2027-01-21', 'hotel': None}, {**DOS['legs'][1]}]}
+        pg = nueva(extra={'trip': tres, 'transfers': {'L1>L3': {'type': 'tren', 'depT': '11:00', 'arrT': '13:00', 'arrDate': '2027-01-21'}, 'L3>L2': {'type': 'tren', 'depT': '15:30', 'arrT': '17:00', 'arrDate': '2027-01-21'}}}); wz_abrir(pg, 2)
+        n = txt(pg, dia(pg, 3)); chk(filas(pg)[3]['hora'] == 'Sin tiempo' and 'Llegás a las 13:00. Tren a las 15:30: no queda tiempo para armar este día.' in n and 'se puede armar' not in n, 'C9: una ciudad de un rato: la nota no se contradice', n)
+        wz_seguir(pg); chk('5 días (1, en parte) ·' in txt(pg, '#wzlisto'), 'C9: con tres ciudades, el día de los dos viajes cuenta una vez, en parte', txt(pg, '#wzlisto')); pg.context.close()
 
     @sec('D · últimos detalles')
     def _():
