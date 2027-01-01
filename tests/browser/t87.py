@@ -12,6 +12,8 @@
 # H. Madrid, con los dos Reina Sofía elegidos de antes (uno imprescindible y el otro favorito): va una sola vez, y se dice.
 # I. Madrid, con el gemelo en «Lugares a excluir»: el Reina Sofía no aparece con el otro nombre.
 #    (H e I salen de la revisión independiente del 1/1/2027)
+# J. Milán y Florencia, con máximos por tipo distintos: lo que puede entrar se mira con los de la ciudad de cada lugar. La Pinacoteca y el Castillo Sforzesco van una sola
+#    vez y el favorito no se pierde (segunda revisión, 1/1/2027).
 # El planificador trabaja contra el reloj: no se compara el itinerario exacto, solo lo que tiene que valer siempre.
 # Para correr una sola sección mientras se trabaja: T87_SOLO=A python3 tests/browser/t87.py
 # En todas: sin errores de página.

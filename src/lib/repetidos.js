@@ -114,7 +114,7 @@ export function conSusNombres(ids, byId, salvo = new Set()) {
 // → { must, favs, pasaron: [{ de, a, igual, firme }] }: lo que cambió, para decirlo (igual: es el mismo lugar con otro nombre · firme: era un imprescindible)
 export function loQueSeVisita({ must = [], favs = [] }, byId, { fijos = new Set(), excluidos = new Set(), puede = () => true } = {}) {
   const elegidos = new Set([...must, ...favs].filter(id => !excluidos.has(id))), pasaron = [];
-  const por = (id, firme, entra) => {
+  const por = (id, entra) => {
     const k = grupo(id, byId), tipo = !k ? '' : k.id === id ? '=' : byId[id].incluidoEn.tipo;
     if ((tipo !== '=' && tipo !== '+') || fijos.has(id) || excluidos.has(id)) return { v: id };
     const nombres = nombresDe(k), igual = tipo === '=', puesto = nombres.find(n => fijos.has(n));
@@ -125,7 +125,7 @@ export function loQueSeVisita({ must = [], favs = [] }, byId, { fijos = new Set(
     return { v: sobra || excluidos.has(v) || (!entra(v) && entra(id)) ? id : v, igual };
   };
   const una = (ids, firme, entra) => [...new Set(ids.map(id => {
-    const { v, igual } = por(id, firme, entra);
+    const { v, igual } = por(id, entra);
     if (v && v !== id && !pasaron.some(p => p.de === id)) pasaron.push({ de: id, a: v, igual, firme });
     return v;
   }).filter(Boolean))];
