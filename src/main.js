@@ -18,6 +18,7 @@ import { makeCtx, planDay, simulate, quickRouteKm, OUTSIDE_MIN, WALK_SPEED, taxi
 import { precioTaxi, textoRango, lineasDeTaxi, hayTaxi, origenPrecio, ciudadesDeReferencia } from './lib/taxi.js';
 import { hayAuto, usaAuto, avisoAuto, avisoSinAuto, medioDelDia, NOTA_PRESUPUESTO_AUTO } from './lib/auto.js';
 import { evalAll, problemsOf, problemText, moveTargets, fitsOn, repairDays, dupIds, dedupeDay, separaSubida } from './lib/dayfit.js';
+import { atras, hayBorrador, resumenBorrador, podar } from './lib/recorrido.js';
 import { fmtRangeLong, tripSpan, tripGaps, citiesTitle, buildJourneys, syncTrip, journeys, jour, tripDate, dIdx, jNum, jCity, legOf, hotelOf, isMulti, daysOfCity, curLeg, curHotel, legConflict, editLegs, legLen, addDaysIso, daysBetween, isoOf, newLegId, legColor, OUT_DAY, cutOf, setCut, calendarRef, canGoBack, cityHasStops, onlyTripOn } from './lib/trip.js';
 import { autoPlanSteps } from './lib/autoplan.js';
 import { tandasDeArmado, tomadoPorOtras } from './lib/estadias.js';
@@ -151,7 +152,13 @@ function askTrip(what) {
 // Empezar un viaje desde cero (primera pantalla: bienvenida y ciudad).
 // modo: true = «Planificación inteligente» sin viaje todavía (al terminar de elegir ciudad y fechas pide las preferencias y arma el itinerario);
 // sin modo = «Crear viaje»: al terminar la app vuelve a Inicio, donde se elige cómo planificar (v58.15: se sacó el modo 'manual', que saltaba al mapa)
-function planTrip(modo) { closeModal(true); NT = null; openCityPicker(!S.onboarded, 'new'); if (NT && modo === true) NT.wizard = true; }
+// v58.70: en el celular, si quedó un viaje a medio armar se sigue con ese (antes empezaba de cero y se perdía lo elegido); «Empezar de nuevo» lo descarta (planNuevo)
+function planTrip(modo) {
+  closeModal(true); entrarAInicio();
+  const b = borrador();
+  if (b) { if (modo === true) b.wizard = true; ntSeguir(); return; }
+  NT = null; openCityPicker(!S.onboarded, 'new'); if (NT && modo === true) NT.wizard = true;
+}
 const HINT_MANUAL = 'Tocá un lugar del mapa y elegí el día en que vas a ir.';
 const city = () => getCity(S.trip.city);
 const dlab = d => 'Día ' + jNum(d);
@@ -718,7 +725,7 @@ function openTransfer(key) {
 // Dentro del asistente: la subpantalla del traslado que falta (el primero de la lista)
 function wzSubTr(s) {
   const p = pairByKey(s.keys[0]); if (!p) return { body: '', foot: '' };
-  const t = trLoaded(p.key);
+  const t = s.borr || trLoaded(p.key);   // borr (v58.70): lo que se había escrito antes de ir a mirar otra sección
   return { body: trBody(p, t, false), foot: trFoot(p, t, true), after: trLive };
 }
 // Escribe un texto de la pantalla solo si cambió (así el lector de pantalla no repite la duración ni el error con cada tecla) y lo esconde si quedó vacío.
@@ -804,7 +811,7 @@ function trAsk(list, done) {
 // Se guardó o se omitió el traslado que estaba a la vista: el siguiente de la lista o, si era el último, lo que había quedado esperando
 function trAskNext() {
   const s = WZ.sub, rest = s.keys.slice(1);
-  if (rest.length) { WZ.sub = { ...s, keys: rest }; wzRender(); return; }
+  if (rest.length) { WZ.sub = { ...s, keys: rest, borr: null }; wzRender(); return; }
   // Primero se vuelve a dibujar el paso (con los días al día: wzDays), por si `done` no avanza (por ejemplo, si los días elegidos quedaron sin armar).
   // Se conserva la marca de tiempo del doble toque: `done` es el «Continuar» que la persona ya tocó, no un toque nuevo sobre la pantalla recién dibujada.
   const t0 = WZ.t0;
@@ -844,14 +851,16 @@ const FOTO_INICIO = { src: 'inicio-coliseo.webp', alt: 'El Coliseo de Roma visto
 function renderHomeEmpty() {
   // v58.62 (dibujo de Franco del 29/12/2026): título, foto real del Coliseo (guardada en la app: se ve sin conexión), un solo botón y los 3 pasos. Tocar la foto hace lo mismo que
   // el botón (hasta la v58.61 todo el recuadro era el botón); el crédito es un enlace aparte, por eso el toque va en la imagen y no en el recuadro.
+  const b = borrador();   // v58.70: un viaje a medio armar (en el celular) se puede seguir desde acá
   const paso = (n, t) => `<li><span class="num" aria-hidden="true">${n}</span><span>${t}</span></li>`;
   $('#pbody').innerHTML = `
   <section class="hero none" id="hero">
     <div class="herotxt"><h2>Planificá tu viaje a tu manera y en menos tiempo.</h2>
-      <p>Elegí tus destinos y fechas para empezar.</p></div>
+      <p>${b ? `Quedó a medio armar: <b>${esc(borradorTxt(b))}</b>` : 'Elegí tus destinos y fechas para empezar.'}</p></div>
     <figure class="startfoto"><img src="${FOTO_INICIO.src}" alt="${FOTO_INICIO.alt}" width="1080" height="675" decoding="async" onclick="App.planTrip()" onerror="this.closest('figure').remove()">
       <figcaption><a href="legal/acerca.html#fotos" target="_blank" rel="noopener">${FOTO_INICIO.credito}</a></figcaption></figure>
-    <button class="choice go startgo" data-go="define" onclick="App.planTrip()"><span class="chtx"><b>Crear viaje</b></span>${ic('arrow-right', 20, 'chch')}</button>
+    <button class="choice go startgo" data-go="define" onclick="App.planTrip()"><span class="chtx"><b>${b ? 'Seguir con tu viaje' : 'Crear viaje'}</b></span>${ic('arrow-right', 20, 'chch')}</button>
+    ${b ? '<button type="button" class="link startnew" id="empezar" onclick="App.planNuevo()">Empezar de nuevo</button>' : ''}
   </section>
   <section class="whatnext" id="quesigue" aria-label="Tu viaje en 3 pasos"><h3>Tu viaje en 3 pasos</h3>
     <ol>${paso(1, 'Elegí destino y fechas')}${paso(2, 'Elegí cómo planificar')}${paso(3, 'Organizá tu itinerario')}</ol>
@@ -883,10 +892,11 @@ function renderHome() {
   $('#pbody').innerHTML = `
   ${hero}
   <div id="livebar">${liveBarHtml()}</div>
+  ${borradorHtml()}
   ${has ? `<button class="choice go seeplan" id="seeplan" data-go="see" onclick="App.tab('trip')"><span class="chic">${ic('briefcase', 30)}</span><span class="chtx"><b>Ver mi itinerario</b><small>Día por día, con horarios y recorridos.</small></span>${ic('chevron-right', 18, 'chch')}</button>` : ''}
   <section class="howplan${has ? ' mini' : ''}" id="howplan">${has ? '<h3>¿Cómo querés armar tu viaje?</h3>' : `${pasoHtml(2)}<h3>Elegí cómo planificar tu viaje</h3>`}
     <div class="herochoices">
-      ${choice('smart', 'smart', 'App.wizard()', 'sparkles', 'Planificación inteligente', 'Generá un itinerario adaptado a tus preferencias.')}
+      ${choice('smart', 'smart', 'App.wizard()', 'sparkles', 'Planificación inteligente', wzPausado() ? 'Seguí donde la dejaste.' : 'Generá un itinerario adaptado a tus preferencias.')}
       ${choice('manual', 'manual', 'App.organize()', 'calendar-days', 'Planificación manual', 'Elegí tus visitas y organizá cada día.')}
     </div></section>
   ${has ? `<div class="card sumcard"><h3>${ic('chart-no-axes-column-increasing', 18)} Resumen del viaje</h3>
@@ -1039,7 +1049,7 @@ function openTripMenu(id, mode = 'menu') {
     <div class="stack"><button class="btn block dng" onclick="App.tripDeleteOk()">Eliminar viaje</button><button class="btn block line" onclick="App.tripMenu('${id}')">Cancelar</button></div>`;
   else body = `<h2>${esc(r.name)}</h2><p class="small" style="margin-top:0">${sub}</p>
     <div class="stack">
-      ${r.active ? `<button class="btn block" onclick="App.close();App.tab('home')">Ir a mi viaje</button>` : `<button class="btn block" onclick="App.tripOpen('${id}')">Abrir este viaje</button>`}
+      ${r.active ? `<button class="btn block" onclick="App.close();App.tab('home',true)">Ir a mi viaje</button>` : `<button class="btn block" onclick="App.tripOpen('${id}')">Abrir este viaje</button>`}
       <button class="btn block line" onclick="App.tripRename()">Cambiar nombre</button>
       <button class="btn block line" onclick="App.tripDup()">Duplicar</button>
     </div>
@@ -1048,7 +1058,8 @@ function openTripMenu(id, mode = 'menu') {
 }
 // Lo que cambia en la pantalla cuando se abre otro viaje (o se borra el abierto y pasa a abrirse otro)
 function afterTripSwitch() {
-  NT = null; PF = null; PL = null; UI.pickPlace = false; UI.resumeWz = null; UI.xf = emptyX();
+  otroViaje();   // (v58.70: el viaje nuevo a medio armar, NT, no depende del que está abierto: mirar otro no lo borra)
+  PF = null; PL = null; UI.pickPlace = false; UI.resumeWz = null; UI.xf = emptyX();
   syncTrip(); applyCity(S.trip.city); upgradeBudget();
   UI.view = 'all'; UI.ticketDay = 0; UI.tab = 'home'; UI.backTab = null; UI.sheet = false; UI.sel = null; UI.hover = null; UI.q = ''; UI.cityFilter = null; UI.hotelEditing = false; UI.pickHotel = false; cancelHotelSearch();
   if (fixClosed()) save();
@@ -1400,7 +1411,7 @@ function openImported(st, name) {
   }
   syncTrip(); applyCity(S.trip.city); upgradeBudget();
   applyInterestFilters(profileFor(S));
-  UI.view = 'all'; UI.tab = 'home'; UI.sheet = false; UI.ticketDay = 0; UI.sel = null; UI.hover = null; UI.cityFilter = null;
+  UI.view = 'all'; UI.tab = 'home'; UI.sheet = false; UI.ticketDay = 0; UI.sel = null; UI.hover = null; UI.cityFilter = null; otroViaje();
   save(); closeModal(true); goToCity(); refresh({ fit: S.assign.length > 0 });
   return true;
 }
@@ -2253,9 +2264,14 @@ function warnOverlap(placeId, o, again) {
 
 /* ---------------- VENTANAS ---------------- */
 // Una ventana "locked" no se puede cerrar con la X, el fondo ni Esc (hoy no se usa ninguna: la bienvenida también se puede cerrar).
+// v58.70: las pantallas completas (elegir destino, fechas, «Revisá tu viaje», el asistente y el traslado) dejan a la vista la barra de abajo en el celular
+// (.conbarra en style.css). Ahí la página de atrás no queda bloqueada del todo: aria-modal va en falso para que un lector de pantalla también llegue a la barra.
+const PANTALLA = /\b(pickmodal|wzfull)\b/;
 function openModal(html, cls = '') {
-  const m = $('#modal');
+  const m = $('#modal'), barra = PANTALLA.test(cls);
   m.className = 'modal open ' + cls;
+  m.setAttribute('aria-modal', String(!(barra && isMobile())));
+  document.body.classList.toggle('conbarra', barra);
   m.innerHTML = `<button class="mclose" onclick="App.close()" aria-label="Cerrar">${ic('x')}</button>${html}`;
   m.scrollTop = 0;
   $('#mback').classList.add('open');
@@ -2264,7 +2280,7 @@ let PZ = null;   // v58.52: la ventana de pausas abierta: { d, id, m, n, fromPau
 function closeModal(force) {
   const m = $('#modal');
   if (!force && m.classList.contains('locked')) return;
-  m.classList.remove('open'); m.classList.remove('locked'); $('#mback').classList.remove('open');
+  m.classList.remove('open'); m.classList.remove('locked'); $('#mback').classList.remove('open'); document.body.classList.remove('conbarra');
   OPEN_ID = null; UI.askTime = null; UI.arrive = null; UI.bud = false; TR = null; PZ = null; m.oninput = m.onchange = null;
   if (UI.mv) { UI.mv = null; maybeStopGeo(); }
   closeLightbox();
@@ -2618,6 +2634,70 @@ function pfSave() {
   toast(own.length ? `Preferencias guardadas (propias para ${own.join(' y ')})` : 'Preferencias guardadas');
 }
 
+/* --- v58.70 · la barra de abajo mientras se crea el viaje y en «Planificación inteligente» --- */
+// Pedido de Franco del 31/12/2026: esas pantallas «sigan dentro de Inicio». En el celular, tocar otra sección lleva ahí; volver a «Inicio» deja todo donde estaba,
+// y otro toque en «Inicio» lleva a la portada. Hay dos cosas que pueden quedar esperando, cada una con lo suyo:
+//   · NT, el viaje nuevo a medio armar: NT.vista es la pantalla en la que se dejó (país, lo escrito, las fechas a medio elegir, a qué altura de la lista)
+//   · WZ, el asistente: WZ.pausa es lo que no está en el modelo (las preferencias sin guardar del paso 1, el calendario abierto) y cómo era el viaje al dejarlo
+// Las pantallas se vuelven a dibujar desde esos datos. Nada de esto se guarda en el teléfono: al cerrar la app del todo se pierde, como siempre.
+// UI.volver: cuál se retoma al tocar «Inicio» ('new', 'wiz' o null si lo último que se vio de Inicio fue la portada). UI.origen: desde qué sección se entró.
+// En la computadora no hay barra ni se puede ir a otra sección con una ventana abierta: todo queda como estaba.
+function recorrido() {   // ¿qué hay a la vista?: 'new' (creando un viaje), 'wiz' (el asistente, o el calendario que abrió) o null
+  const m = $('#modal'); if (!m.classList.contains('open')) return null;
+  if (wzOpen()) return 'wiz';
+  if (!m.classList.contains('pickmodal')) return null;
+  if (UI.resumeWz === 'cal') return 'wiz';
+  return (m.classList.contains('calmodal') ? CAL && CAL.ctx === 'new' : m.classList.contains('rvmodal') || (PICK.ctx === 'new' && !PICK.explore)) ? 'new' : null;
+}
+// El recorrido vive en Inicio: si se entra desde otra sección, se pasa a Inicio y se anota de dónde se venía, por si se sale sin elegir nada
+function entrarAInicio() {
+  UI.volver = null; UI.origen = null;
+  if (!isMobile() || UI.tab === 'home') return;
+  UI.origen = { tab: UI.tab, sheet: !!UI.sheet, top: $('#pbody').scrollTop };
+  UI.tab = 'home'; UI.sheet = false; UI.backTab = null; renderBadges(); renderPanel(); $('#pbody').scrollTop = 0;
+}
+// Se salió del recorrido con la flecha (o con Esc): con un viaje a medio armar, a la portada, donde se ve; si no, a la sección de la que se venía
+function salirDeInicio(f) {
+  const o = UI.origen; UI.origen = null;
+  if (!f || !isMobile()) return;
+  const va = o && !(f === 'new' && borrador()) ? o : { tab: 'home', sheet: false, top: 0 };
+  UI.tab = va.tab; UI.sheet = va.sheet; renderBadges(); renderPanel(); $('#pbody').scrollTop = va.top;
+  if (va.tab === 'map') [60, 320].forEach(ms => setTimeout(resizeMap, ms));
+}
+// Se abrió, se creó o se borró un viaje: el asistente que esperaba era del anterior
+function otroViaje() { WZ.pausa = null; UI.volver = null; UI.origen = null; }
+// El viaje nuevo que se puede seguir (solo en el celular: en la computadora «Crear viaje» empieza siempre de cero, como hasta ahora)
+const borrador = () => (isMobile() && hayBorrador(NT) ? NT : null);
+const borradorTxt = b => resumenBorrador(b, cityName);
+function borradorHtml() {   // en Inicio, con otro viaje ya creado
+  const b = borrador(); if (!b) return '';
+  return `<section class="card borrador" id="borrador" aria-label="Viaje nuevo a medio armar"><div><b>Viaje nuevo a medio armar</b><small>${esc(borradorTxt(b))}</small></div>
+    <div class="borrbtns"><button type="button" class="btn sm" onclick="App.planTrip()">Seguir</button><button type="button" class="link" onclick="App.planDescartar()">Descartar</button></div></section>`;
+}
+function ntPausar() {
+  const m = $('#modal'), pant = m.classList.contains('calmodal') ? 'cal' : m.classList.contains('rvmodal') ? 'rv' : 'pick';
+  NT.vista = { pant, top: m.scrollTop, pais: CCTRY, q: PKQ, pick: PICK, cal: pant === 'cal' ? CAL : null };
+}
+function ntSeguir() {
+  const v = NT.vista; NT.vista = null; NT.first = noTrip();   // mientras esperaba pudo entrar otro viaje (un enlace, una copia) o borrarse el que había
+  if (v && v.pant === 'cal') { PICK = v.pick; CCTRY = v.pais; CAL = v.cal; renderCalendar(); focusTitle('.caltitle'); }
+  else if (v && v.pant === 'pick') {
+    CCTRY = v.pais; openCityPicker(NT.first, 'new', true, false, { ref: v.pick.ref, replace: v.pick.replace }); PICK.abrio = v.pick.abrio;
+    if (v.q) { PKQ = v.q; $('#citysearch').value = v.q; pkRender(); }
+  } else openNewTripLegs();
+  if (v) $('#modal').scrollTop = v.top;
+}
+// La flecha de las pantallas de elegir destino, fechas y «Revisá tu viaje» (el asistente tiene la suya: wzBack)
+function volverAtras() {
+  const c = $('#modal').classList, pant = c.contains('calmodal') ? 'cal' : c.contains('rvmodal') ? 'rv' : 'pick';
+  const a = atras({ pant, pais: CCTRY, abrio: PICK.abrio, sumando: PICK.adding, tramo: pant === 'cal' && CAL ? CAL.legId : null });
+  if (a === 'cancelar') App.calBack();
+  else if (a === 'ciudad') App.calChange();
+  else if (a === 'paises') App.cityCountry(null);
+  else if (a === 'revisar' && PICK.ctx === 'new') openNewTripLegs();
+  else App.close();
+}
+
 /* --- ciudades del viaje: elegir país y ciudad → fechas → lista de ciudades --- */
 // NT: el viaje nuevo que se está armando (todavía no reemplaza al actual). PICK: para qué se elige la ciudad.
 let NT = null, PICK = { ctx: 'new' };
@@ -2706,7 +2786,8 @@ const focusTitle = sel => { const e = $(sel); if (e && e.focus) e.focus({ preven
 const pkFocus = () => focusTitle(CCTRY ? '#countryname' : '#cityask');
 const pkCountryThumbs = () => { const e = CCTRY && countriesOf().find(c => c.name === CCTRY); if (e) wantThumbs(e.cities.filter(c => c.ready)); };   // las fotos se piden solo al abrir un país (nunca en la primera pantalla ni al buscar)
 // El encabezado de las tres pantallas (elegir destino, fechas y «Tu viaje»): el logo chico y «Belanco»; la ✕ de cerrar la pone openModal. El logo es decorativo (al lado ya dice «Belanco»).
-const pkHead = () => `<div class="pkhead"><img src="logo-96.png" alt="" width="28" height="28"><b>Belanco</b></div>`;
+// v58.70: en el celular, en lugar de la ✕ va la flecha de volver (las dos están en la página; style.css muestra una según el ancho)
+const pkHead = () => `<div class="pkhead"><button type="button" class="pkback" onclick="App.atras()" aria-label="Volver">${ic('arrow-left', 22)}</button><img src="logo-96.png" alt="" width="28" height="28"><b>Belanco</b></div>`;
 const pkSearchBox = () => `<div class="pksearch">${ic('search', 18, 'pksi')}<input id="citysearch" type="text" inputmode="search" enterkeyhint="search" placeholder="Buscar país o ciudad" aria-label="Buscar país o ciudad" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="App.cityFind(this.value)"><button class="pkclear" id="pkclear" type="button" aria-label="Borrar lo escrito" onclick="App.cityClear()" hidden>${ic('x', 16)}</button></div>`;
 // extra (v58.62): { ref } el día en que tiene que abrir el calendario (el primero de unos «días sin destino»); { replace } el id de la ciudad que se está cambiando
 // («Cambiar ciudad» en «Revisá tu viaje»: al elegir otra, queda con las mismas fechas)
@@ -2715,7 +2796,7 @@ function openCityPicker(first, ctx = 'new', keepCountry = false, explore = false
   PKQ = '';
   if (!explore && ctx === 'new' && !NT) NT = { legs: [], first };
   const adding = !explore && (ctx === 'trip' || !!(NT && NT.legs.length));
-  PICK = { ctx, first, explore, adding, ref: extra.ref || null, replace: extra.replace || null };
+  PICK = { ctx, first, explore, adding, ref: extra.ref || null, replace: extra.replace || null, abrio: CCTRY };   // abrio: el país en el que se abrió (lo usa la flecha)
   openModal(`${pkHead()}
     <div id="pktop"></div>
     ${pkSearchBox()}
@@ -2884,7 +2965,7 @@ function finishNewTrip(legs, p) {
   applyInterestFilters(profileFor(S));
   UI.view = 'all'; UI.tab = 'home'; UI.sheet = false; UI.ticketDay = 0; UI.sel = null; UI.hover = null; UI.cityFilter = null;
   const wz = !!(NT && NT.wizard);
-  NT = null;
+  NT = null; otroViaje();
   if (!save()) return; closeModal(true); goToCity(); refresh();
   if (wz) { openWizard(); return; }
   const names = sorted.map(l => cityName(l.city));
@@ -2935,6 +3016,8 @@ const listTxt = l => (l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l[l.len
 function openWizard() {
   if (noTrip()) { planTrip(true); return; }   // primero destino y fechas; al terminar sigue «Planificación inteligente»
   if (!stateCities(S).every(isLoaded)) { reloadCities().then(ok => { if (ok) openWizard(); }); return; }   // v58.8: sin los lugares de la ciudad no se puede planificar (se vaciaría el itinerario)
+  entrarAInicio();
+  if (wzPausado()) { wzSeguir(); return; }   // v58.70: quedó esperando (se fue a otra sección o a la portada): se sigue donde estaba
   UI.resumeWz = null;   // se abre de nuevo: ya no hay un asistente anterior al que volver
   if (UI.pickHotel) { UI.pickHotel = false; renderBanner(); backFromMap(); }   // ni un «Señalar en el mapa» pendiente de ese asistente
   wzInit();
@@ -2956,8 +3039,49 @@ function wzInit() {
     free: !!ap.freeFirst, outside: !!(ap.freeFirst && ap.outsideFree), strict: !!ap.strict,
     walks: false, walkN: 1, per: null, perBase: '',
     capTotal: cap === '' ? null : cap,   // el total del grupo, como se guarda; en pantalla se ve y se carga por persona
-    saved, gen: saved ? { ...saved.gen } : defaultHours(), days: {}, movOpen: false, top: 0, backTab: null };
+    saved, gen: saved ? { ...saved.gen } : defaultHours(), days: {}, movOpen: false, top: 0, backTab: null, pausa: null };
   wzDays();
+}
+/* ----- v58.70: el asistente espera mientras se mira otra sección ----- */
+const wzTramos = () => JSON.stringify(S.trip.legs.map(l => [l.id, l.city, l.start, l.end]));
+const wzGustos = () => JSON.stringify([S.prefs, S.cityPrefs]);
+const wzTopes = () => JSON.stringify(Object.fromEntries(Object.values(WZ.days).map(d => [d.ref, [(S.starts || {})[d.ref], (S.limits || {})[d.ref]]])));
+const wzPausado = () => !!WZ.pausa && !noTrip() && WZ.pausa.viaje === activeTripId();
+function wzPausar() {
+  const s = WZ.sub, b = wzOpen() ? $('#modal .wzbody') : null;
+  if (b && s && s.name === 'tr') { const p = pairByKey(s.keys[0]); if (p) WZ.sub = { ...s, borr: trRead('tr', p, null) }; }   // las horas del traslado viven en los campos hasta «Guardar»
+  if (b && !s && WZ.step === 1) pfCapture();
+  WZ.pausa = { viaje: activeTripId(), top: b ? b.scrollTop : WZ.top || 0, pf: WZ.step === 1 ? PF : null, tramos: wzTramos(), gustos: wzGustos(), topes: wzTopes(), gente: S.budget.people, cur: getDisplayCur(), cal: UI.resumeWz === 'cal' && !b ? CAL : null };
+  PF = null; cancelHotelSearch();
+}
+// Se vuelve al mismo lugar, con el viaje como está ahora: lo que cambió mientras tanto (visitas, fechas, ciudades, horarios, preferencias, viajeros, moneda) se ve; lo demás queda como se dejó
+function wzSeguir() {
+  const p = WZ.pausa, enSub = !!WZ.sub, otros = p.tramos !== wzTramos(), cur = getDisplayCur(); WZ.pausa = null; UI.resumeWz = null;
+  cancelHotelSearch(); UI.hotelEditing = false; UI.pickHotel = false; UI.walkFrom = null; renderBanner();
+  if (p.cur !== cur && WZ.capTotal > 0) WZ.capTotal = +convert(WZ.capTotal, p.cur, cur).toFixed(2);
+  if (p.gente !== S.budget.people && WZ.capTotal > 0) WZ.capTotal = +(WZ.capTotal * S.budget.people / p.gente).toFixed(2);   // lo que se eligió es por persona (igual que rescaleCap con el guardado)
+  const cs = tripCities(), sirve = id => !!BY_ID[id] && cs.includes(BY_ID[id].city);
+  podar(WZ, sirve); if (WZ.sub && WZ.sub.set) WZ.sub.set = new Set([...WZ.sub.set].filter(sirve));
+  if (otros || p.cur !== cur) WZ.sub = null;   // la subpantalla abierta hablaba de un día, una ciudad o una moneda que pudo cambiar
+  WZ.city = S.trip.city;
+  if (p.cal && !otros) { UI.resumeWz = 'cal'; WZ.backTab = UI.tab; CAL = p.cal; renderCalendar(); focusTitle('.caltitle'); return; }
+  const antes = JSON.parse(p.topes), ab = WZ.sub && WZ.sub.name === 'day' ? WZ.days[WZ.sub.k] : null, abn = ab && [ab.n, ab.mine].join();
+  WZ.saved = cleanHours((S.autoPrefs || {}).hours);
+  for (const d of Object.values(WZ.days)) {   // «Desde las…» o «Hasta las…» quitados en «Mi viaje»: vale lo de allá
+    const st = (S.starts || {})[d.ref], li = (S.limits || {})[d.ref], [st0, li0] = antes[d.ref] || [];
+    if ((st ?? null) === (st0 ?? null) && (li ?? null) === (li0 ?? null)) continue;
+    Object.assign(d, dayHours({ saved: WZ.saved, ref: d.ref, start: Number.isInteger(st) ? st : null, limit: Number.isInteger(li) ? li : null, gen: WZ.gen }));
+    if (d === ab) WZ.sub = null;
+  }
+  wzDays();
+  const s = WZ.sub;
+  if (ab && s) { const d = WZ.days[s.k]; if (abn !== [d.n, d.mine].join()) { s.mode = d.mode; s.fillAt = d.fillAt; } }   // se le sumaron o quitaron visitas: se propone de nuevo completar o replanificar
+  if (s && s.name === 'tr') { const keys = s.keys.filter(k => pairByKey(k) && !recOf(k)); WZ.sub = keys.length ? { ...s, keys, borr: keys[0] === s.keys[0] ? s.borr : null } : null; }   // pudo cargarse desde «Destinos»
+  if (WZ.step === 1) { if (p.pf && !otros && p.gustos === wzGustos()) PF = p.pf; else wzPrefsInit(); }   // si se guardaron otras preferencias en Perfil, valen esas
+  if (WZ.step === 3) wzPerDefaults();
+  if (!enSub) WZ.top = p.top;   // (con una subpantalla abierta, p.top es la altura de ella; la del paso sigue en WZ.top)
+  wzRender();
+  if (WZ.sub) { const b = $('#modal .wzbody'); if (b) b.scrollTop = p.top; }
 }
 // Los máximos por día salen de los intereses del paso 1. Si se cambiaron los intereses, vuelven a calcularse; si no, vale lo que se ajustó a mano.
 function wzPerDefaults() {
@@ -3191,7 +3315,12 @@ function wzBack() {
   if (THINK) return;
   if (WZ.sub) { wzSubClose(); return; }
   if (WZ.step > 1) { wzStep(WZ.step - 1); return; }
-  closeModal();
+  wzSalir();
+}
+// v58.70: en el celular la flecha es la única forma de salir del asistente, así que lo elegido queda esperando; en la computadora, como siempre
+function wzSalir() {
+  if (!isMobile()) { closeModal(); return; }
+  wzPausar(); closeModal(); salirDeInicio('wiz');
 }
 
 /* ----- paso 3 · Tus visitas ----- */
@@ -4577,15 +4706,27 @@ window.App = {
   // Cambiar de sección (Inicio, Mapa, Mi viaje, Entradas, Ajustes). «explore» y «walks» (nombres viejos) llevan al Mapa
   // «Planificación manual» con el viaje ya creado: a mano, directo al mapa (sin preferencias)
   organize() { closeModal(true); App.tab('map'); toast(HINT_MANUAL, 4200); },
-  tab(t) {
+  tab(t, portada = false) {   // portada: ir a Inicio sin retomar lo que había quedado esperando
     if (t === 'explore' || t === 'walks') { UI.exTab = t === 'walks' ? 'walks' : 'places'; t = 'map'; }
     if (t === 'dest' && noTrip()) { planTrip(); return; }
+    if (THINK || (isMobile() && t === 'map' && UI.resumeWz === 'map')) return;   // se está armando el itinerario, o ya se está en el Mapa señalando el alojamiento
+    // v58.70: con una pantalla de crear el viaje o del asistente a la vista, queda esperando; si no, «Inicio» retoma la que había quedado
+    // (en la computadora no: ahí una ventana abierta tapa las secciones, y todo sigue como estaba)
+    const f = !isMobile() ? null : recorrido() || (UI.resumeWz === 'map' ? 'wiz' : null), deInicio = portada || UI.tab === 'home' || UI.tab === 'dest';
+    if (f) {
+      if (f === 'wiz') wzPausar(); else ntPausar();
+      if (UI.pickHotel) { UI.pickHotel = false; renderBanner(); }
+      UI.volver = deInicio && t === 'home' ? null : f; UI.origen = null;
+    }
+    if (isMobile() && document.body.classList.contains('conbarra')) closeModal(true);   // (las que no son de crear el viaje, como explorar o sumar una ciudad, se cierran)
+    const sigue = t === 'home' && !deInicio ? UI.volver : null; if (t === 'home') UI.volver = null;
     UI.resumeWz = null;                     // si te vas a otra sección, ya no se vuelve a «Planificación inteligente»
     if (t === 'settings') UI.setPage = null;   // v58.15: «Ajustes» de la barra siempre muestra la primera pantalla
     UI.tab = t; UI.sheet = false; UI.backTab = null;
     if (t !== 'dest') { UI.hotelEditing = false; cancelHotelSearch(); }
     renderBadges(); renderPanel(); $('#pbody').scrollTop = 0;
     if (t === 'map') [60, 320].forEach(ms => setTimeout(resizeMap, ms));
+    if (sigue === 'wiz' && wzPausado()) openWizard(); else if (sigue === 'new' && NT && NT.vista) ntSeguir();
   },
   // celular: la lista de Explorar se abre sobre el mapa (y se cierra con la manija o la X)
   sheet(v) { UI.sheet = !!v; if (v) { UI.tab = 'map'; renderPanel(); $('#pbody').scrollTop = 0; } renderBadges(); },
@@ -4781,12 +4922,13 @@ window.App = {
     const nt = NT; nt.busy = true;   // v58.8: las ciudades del viaje se bajan antes de empezarlo (y un segundo toque no lo empieza dos veces)
     const ok = (await needCities({ trip: { legs: nt.legs } }, { retry: () => App.startTrip() })).ok;
     nt.busy = false;
-    if (!ok || NT !== nt) return;
+    if (!ok || NT !== nt || nt.vista) return;   // nt.vista (v58.70): mientras bajaban se fue a otra sección; al volver, «Continuar» sigue ahí
+    nt.first = noTrip();   // si mientras tanto entró otro viaje, este va aparte: nunca lo pisa
     if (!S.onboarded) S.onboarded = true;   // el primer viaje: desde acá ya hay un viaje de verdad
     finishNewTrip(NT.legs, null);
   },
   open(id, fly) { handleItemClick(id, fly); },
-  close() { closeModal(); resumeWizard('ventana'); },   // si la ventana se había abierto desde «Planificación inteligente» (el calendario), se vuelve al mismo paso
+  close() { const f = recorrido(); closeModal(); if (!resumeWizard('ventana')) salirDeInicio(f); },   // si la ventana se había abierto desde «Planificación inteligente» (el calendario), se vuelve al mismo paso
   renderPop(id) { renderPopDays(id); },
   pickDay(id, d) {
     if (noTrip()) { askTrip('Elegí tus destinos y fechas para marcar este lugar en un día.'); return; }
@@ -5178,8 +5320,14 @@ window.App = {
   pfReset() { PF.drafts[PF.tab] = null; PF.dirty = false; renderPrefs(); },
   editTripPrefs() { openPrefs({ mode: 'edit', tab: S.trip.city }); },
   useGeneral() { delete S.cityPrefs[S.trip.city]; applyInterestFilters(S.prefs); save(); refresh(); okToast('Usando tus preferencias generales'); },
-  newTrip() { planTrip(); },
+  newTrip() {
+    const b = borrador(); if (!b) { planTrip(); return; }
+    openDialog({ icon: ic('map-pin', 22), title: 'Tenés un viaje a medio armar', text: `<b>${esc(borradorTxt(b))}</b>. ¿Seguís con ese o empezás otro de cero?`, yes: 'Seguir con ese viaje', no: 'Empezar de nuevo', onYes: () => planTrip(), onNo: () => App.planNuevo(), onDismiss: () => {} });
+  },
   planTrip,
+  planNuevo() { NT = null; planTrip(); },   // «Empezar de nuevo»
+  planDescartar() { NT = null; UI.volver = null; renderPanel(); toast('Viaje a medio armar descartado'); },
+  atras: volverAtras,
   wizFree() { const c = $('#w_free'); WZ.free = !!(c && c.checked); if (!WZ.free) { WZ.outside = false; wizFreeNote(); return; } wizFreeNote(); askOutside(); },
   askOutside() { askOutside(); },
   async exploreCity(id) {
@@ -5212,7 +5360,8 @@ window.App = {
     openCityPicker(PICK.first, c.ctx, true, false, { ref: c.ref });
   },
   // «Ver [ciudad] como destino» (ficha de una excursión que también es una ciudad): empieza un viaje nuevo a esa ciudad, con el calendario abierto
-  destino(id) { const c = getCity(id); if (!c.ready || c.id !== id) return; planTrip(); App.pickCity(id); },
+  // (v58.70: con un viaje a medio armar, la ciudad se suma a ese)
+  destino(id) { const c = getCity(id); if (!c.ready || c.id !== id) return; const b = borrador(); if (b) { b.vista = { pant: 'pick', top: 0, pais: null, q: '', pick: {} }; } planTrip(); App.pickCity(id); if (b && b.legs.length) toast('Se suma al viaje que estás armando'); },
   pickCity(id) {
     if (!getCity(id).ready) return;
     CCTRY = getCity(id).country;   // si se cancela el calendario, se vuelve a las ciudades de ese país
@@ -5253,7 +5402,7 @@ window.App = {
       if (!resetState()) { undo(); return; }
       setTimeout(gcFiles, 300);
       syncTrip(); applyCity(S.trip.city); UI.view = 'all'; UI.ticketDay = 0; UI.tab = 'home'; UI.sheet = false; UI.sel = null; UI.hover = null; UI.cityFilter = null;
-      NT = null; closeModal(true); refresh({ fit: true }); toast('Viaje eliminado');
+      otroViaje(); closeModal(true); refresh({ fit: true }); toast('Viaje eliminado');
       return;
     }
     setTimeout(gcFiles, 300);
@@ -5432,7 +5581,7 @@ document.addEventListener('keydown', e => {
   if (dialogOpen()) { closeDialog(null); return; }
   const rvm = $('#modal.open .rvmenu:not([hidden])');   // v58.62: con el menú de tres puntos de «Revisá tu viaje» abierto, Esc cierra el menú (no la ventana, que se llevaba el viaje a medio armar)
   if (rvm) { const b = $('#rvmore_' + rvm.id.slice(7)); rvMenu(null); if (b) b.focus({ preventScroll: true }); return; }
-  if ($('#modal').classList.contains('open')) { if (wzOpen() && WZ.sub) wzBack(); else { closeModal(); resumeWizard('ventana'); } }   // en una subpantalla del asistente, Esc vuelve al paso
+  if ($('#modal').classList.contains('open')) { if (wzOpen()) { if (WZ.sub) wzBack(); else wzSalir(); } else App.close(); }   // en una subpantalla del asistente, Esc vuelve al paso
   else if (UI.filtersOpen) { UI.filtersOpen = false; renderFilters(); }
   else App.clearSel();
   App.cancelModes();

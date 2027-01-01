@@ -301,9 +301,9 @@ with sync_playwright() as p:
         chk(wz_paso(pg) == [2, ''] and not tr(pg), 'I: Esc en la pantalla del traslado vuelve al paso 2 sin guardar', [wz_paso(pg), tr(pg)])
         pedir(pg, primero=False); horas(pg, '09:00', '10:35'); pg.click('#trgo'); pg.wait_for_timeout(700); x = pant(pg)
         chk(x and x['orden'] == 'Traslado 2 de 2' and x['titulo'] == 'Florencia → Venecia', 'I: guardado el primero, pide el segundo', x and [x['orden'], x['titulo']])
-        # la ✕ cierra el asistente con el segundo traslado a la vista
-        pg.click('.wzx'); pg.wait_for_timeout(500); t = tr(pg)
-        chk(pg.locator('#modal.open').count() == 0 and (t.get('L1>L2') or {}).get('depT') == '09:00' and 'L2>L3' not in t, 'I: la ✕ cierra el asistente: el primero queda guardado y el segundo sin cargar', t)
+        # se sale del asistente con el segundo traslado a la vista (v58.70: en el celular, con la flecha)
+        wz_cerrar(pg); pg.wait_for_timeout(250); t = tr(pg)
+        chk(pg.locator('#modal.open').count() == 0 and (t.get('L1>L2') or {}).get('depT') == '09:00' and 'L2>L3' not in t, 'I: al salir del asistente, el primero queda guardado y el segundo sin cargar', t)
         card = pg.locator('.trcard').nth(0).inner_text()
         chk('09:00' in card and '10:35' in card and 'Editar' in card, 'I: la tarjeta de «Destinos», que estaba atrás, ya muestra el traslado guardado en el asistente', card[:160])
         # ahora, desde «Destinos», el OTRO traslado: no se confunde con el que había quedado a la vista en el asistente

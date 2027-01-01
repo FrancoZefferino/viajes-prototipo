@@ -66,13 +66,13 @@ with sync_playwright() as p:
         # 5) tocar el recuadro abre la bienvenida (primera captura) y se puede cerrar
         tab(pg, 'home', mobile)
         hero_click(pg); ok(modal(pg) and 'Elegí tus destinos' in mtxt(pg) and 'Paso 1 de 3' in mtxt(pg) and 'Bienvenido' not in mtxt(pg), 'v58.62: tocar la foto abre «Elegí tus destinos», paso 1 de 3 (ya no hay bienvenida)'); pg.screenshot(path=f'{OUT}elegir_destino_{W}.png')
-        ok(pg.evaluate("!document.querySelector('#modal').classList.contains('locked') && !!document.querySelector('#modal .mclose')"), 'la elección de destino no está bloqueada y tiene X')
-        pg.click('#modal .mclose'); pg.wait_for_timeout(300); ok(not modal(pg), 'X cierra la elección de destino')
-        hero_click(pg); ok('Ahora no, quiero mirar la app' not in mtxt(pg), 'v58.16: ya no está «Ahora no, quiero mirar la app» (se cierra con la ✕)'); pg.click('#modal .mclose'); pg.wait_for_timeout(300); ok(not modal(pg), 'la ✕ cierra (el botón «Ahora no, quiero mirar la app» ya no existe)')
+        ok(pg.evaluate("!document.querySelector('#modal').classList.contains('locked') && [...document.querySelectorAll('#modal .mclose, #modal .pkback')].some(e => e.getClientRects().length > 0)"), 'la elección de destino no está bloqueada y tiene cómo salir (la ✕; en el celular, desde la v58.70, la flecha)')
+        cerrar_pant(pg); ok(not modal(pg), 'la ✕ (o la flecha) cierra la elección de destino')
+        hero_click(pg); ok('Ahora no, quiero mirar la app' not in mtxt(pg), 'v58.16: ya no está «Ahora no, quiero mirar la app» (se cierra con la ✕)'); cerrar_pant(pg); ok(not modal(pg), 'la ✕ cierra (el botón «Ahora no, quiero mirar la app» ya no existe)')
         # fondo: tocar afuera también cierra (v58.16: solo en la compu, donde es una ventana centrada; en el celular ocupa toda la pantalla y no hay «afuera»)
         if not mobile: hero_click(pg); pg.mouse.click(5, 5); pg.wait_for_timeout(300); ok(not modal(pg), 'tocar afuera cierra')
-        else: hero_click(pg); ok(pg.evaluate("(() => { const r = document.querySelector('#modal').getBoundingClientRect(); return r.left === 0 && r.top === 0 && r.width === innerWidth; })()"), 'v58.16: en el celular la elección de destino ocupa toda la pantalla'); pg.click('#modal .mclose'); pg.wait_for_timeout(300)
-        pg.click('.hero [data-go=define]'); pg.wait_for_timeout(400); ok(modal(pg) and 'Elegí tus destinos' in mtxt(pg), 'v58.62: el botón «Crear viaje» abre «Elegí tus destinos»'); pg.click('#modal .mclose'); pg.wait_for_timeout(200)
+        else: hero_click(pg); ok(pg.evaluate("(() => { const r = document.querySelector('#modal').getBoundingClientRect(); return r.left === 0 && r.top === 0 && r.width === innerWidth; })()"), 'v58.16: en el celular la elección de destino ocupa toda la pantalla'); cerrar_pant(pg)
+        pg.click('.hero [data-go=define]'); pg.wait_for_timeout(400); ok(modal(pg) and 'Elegí tus destinos' in mtxt(pg), 'v58.62: el botón «Crear viaje» abre «Elegí tus destinos»'); cerrar_pant(pg)
         ok(pg.evaluate("!document.querySelector('.nextstrip') && !document.querySelector('.qcard.wide')"), 'v58.15: ya no están «Siguiente paso» ni «Ciudades, fechas y alojamiento» (queda «Crear viaje»)')
         # 6) «Planificación inteligente» sin viaje (desde Perfil): pide destino y fechas, y se puede volver atrás
         smart_sin_viaje(pg, mobile)
@@ -84,10 +84,14 @@ with sync_playwright() as p:
         elegir_fechas(pg, 9, 12); pg.click('text=Confirmar fechas'); pg.wait_for_timeout(300)
         # v58.62: «Revisá tu viaje» ya no tiene «Cancelar» (dibujo de Franco): se sale con la ✕, que tampoco crea nada
         ok('Revisá tu viaje' in mtxt(pg) and 'Continuar a la planificación' in mtxt(pg) and 'Cancelar' not in mtxt(pg) and 'Empezar el viaje' not in mtxt(pg), 'v58.62: «Revisá tu viaje» con «Continuar a la planificación», sin «Cancelar»')
-        pg.click('#modal .mclose'); pg.wait_for_timeout(300); ok(not modal(pg) and st(pg)['onboarded'] is False and st(pg)['assign'] == [], 'la ✕ no crea nada: sigue sin viaje')
+        cerrar_pant(pg); ok(not modal(pg) and st(pg)['onboarded'] is False and st(pg)['assign'] == [], 'salir (la ✕ o la flecha) no crea nada: sigue sin viaje')
         # ahora completo todo: viaje + asistente
-        smart_sin_viaje(pg, mobile); pick_city(pg, 'Roma', 'Italia'); pg.wait_for_timeout(300)
-        elegir_fechas(pg, 9, 12); pg.click('text=Confirmar fechas'); pg.wait_for_timeout(300)
+        smart_sin_viaje(pg, mobile)
+        # v58.70 (pedido de Franco): en el celular lo elegido queda a medio armar y se sigue desde «Revisá tu viaje»; en la computadora se empieza de cero, como siempre
+        if mobile: ok('Revisá tu viaje' in mtxt(pg) and 'Roma' in mtxt(pg), 'v58.70: en el celular, al volver a planificar sigue con Roma y sus fechas')
+        else:
+            pick_city(pg, 'Roma', 'Italia'); pg.wait_for_timeout(300)
+            elegir_fechas(pg, 9, 12); pg.click('text=Confirmar fechas'); pg.wait_for_timeout(300)
         pg.click('text=Continuar a la planificación'); pg.wait_for_timeout(1100)
         s = st(pg); ok(s['onboarded'] and s['trip']['legs'][0]['city'] == 'roma', 'viaje creado')
         # v58.49: ya no existen la ventana «Personalizá tu experiencia» ni «Crear mi itinerario». La primera vez se entra directo al paso 1 de
