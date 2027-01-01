@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { CITIES } from '../src/data/cities.js';
 import { MANUALES } from '../src/data/manuales.js';
+import { repetidosDe } from './repetidos/lista.mjs';
 
 export const readyIds = () => CITIES.filter(c => c.ready).map(c => c.id);
 
@@ -31,15 +32,15 @@ export async function transporteGenerado(id, dir = DIR_TRANSPORTE) {
   return tr.e.length ? tr : null;
 }
 
-// → { mano, gen, walks, tr? }: lo que espera registerCity(id, raw). walks: primero los escritos a mano y después los generados (los ids de siempre conservan su orden).
-// tr (estaciones y líneas) solo está si la ciudad tiene datos de transporte.
+// → { mano, gen, walks, tr?, rep? }: lo que espera registerCity(id, raw). walks: primero los escritos a mano y después los generados (los ids de siempre conservan su orden).
+// tr (estaciones y líneas) solo está si la ciudad tiene datos de transporte; rep (v58.69: lugares repetidos, scripts/repetidos/lista.mjs), si tiene alguno.
 export async function rawOf(id, { paseos, transporte } = {}) {
   const m = MANUALES[id] || { mano: [], walks: [] };
   let gen = [];
   try { gen = (await import(new URL(`../src/data/gen/${id}.js`, import.meta.url))).GEN; }
   catch (e) { if (e && e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }   // una ciudad sin importar todavía no tiene gen/<id>.js
-  const tr = await transporteGenerado(id, transporte);
-  return { mano: m.mano, gen, walks: [...m.walks, ...await paseosGenerados(id, paseos)], ...(tr ? { tr } : {}) };
+  const tr = await transporteGenerado(id, transporte), rep = repetidosDe(id);
+  return { mano: m.mano, gen, walks: [...m.walks, ...await paseosGenerados(id, paseos)], ...(tr ? { tr } : {}), ...(rep.length ? { rep } : {}) };
 }
 
 // Registra todas las ciudades listas y deja a París como ciudad actual (así quedaba la app al importar data/index.js antes de la v58.8).

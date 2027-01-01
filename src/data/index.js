@@ -2,6 +2,7 @@ import { genPlaces } from './make.js';
 import { getRoute } from '../lib/routing.js';
 import { distKm } from '../lib/utils.js';
 import { ic } from '../lib/icons.js';
+import { leerRepetidos, ordenBase, listaVisible } from '../lib/repetidos.js';
 
 export const CATS = {
   monumento:   { label: 'Monumento histórico', plural: 'Monumentos',           color: '#8d5524', icon: ic('landmark') },
@@ -47,19 +48,61 @@ export const BY_ID = {};
 export let CITY_ID = null;
 const CITY_ITEMS = {};
 const CITY_TR = {};   // v58.54: estaciones y líneas de transporte público de cada ciudad cargada (solo las que tienen datos)
+const CITY_ALL = {};   // v58.69: todo lo publicado de cada ciudad cargada, tal cual viene en su archivo y en su orden (también los repetidos, que no se ofrecen)
+const CITY_REP = {};   // v58.69: los repetidos de cada ciudad cargada que tiene alguno (ver lib/repetidos.js)
 export const isLoaded = id => !!CITY_ITEMS[id];
 export const loadedIds = () => Object.keys(CITY_ITEMS);
-// raw = { mano: lugares escritos a mano, gen: filas que bajó el importador, walks: caminatas, tr?: transporte público (v58.54) }. Dentro de cada categoría, primero van los escritos a mano
-// (los de mayor importancia, a ojo) y después los importados, del más al menos famoso. true = se registró; false = ya estaba cargada.
+// raw = { mano: lugares escritos a mano, gen: filas que bajó el importador, walks: caminatas, tr?: transporte público (v58.54), rep?: lugares repetidos (v58.69) }.
+// Dentro de cada categoría, primero van los escritos a mano (los de mayor importancia, a ojo) y después los importados, del más al menos famoso.
+// true = se registró; false = ya estaba cargada.
 export function registerCity(id, raw) {
   if (CITY_ITEMS[id]) return false;
   const places = [...(raw.mano || []), ...genPlaces(raw.gen || [])];
-  CITY_ITEMS[id] = [...places, ...(raw.walks || []).map(asItem)].map(it => ({ ...it, city: id }));
-  for (const it of CITY_ITEMS[id]) BY_ID[it.id] = it;
+  CITY_ALL[id] = [...places, ...(raw.walks || []).map(asItem)].map(it => ({ ...it, city: id }));
+  CITY_ITEMS[id] = [...CITY_ALL[id]];
+  for (const it of CITY_ALL[id]) BY_ID[it.id] = it;
+  juntarRepetidos(id, raw);
   const tr = raw.tr;   // un archivo de ciudad viejo (guardado en el teléfono) o una ciudad sin datos no lo traen: la ciudad queda como siempre
   if (tr && typeof tr === 'object' && Array.isArray(tr.o) && Array.isArray(tr.e) && Array.isArray(tr.l) && tr.e.length) CITY_TR[id] = tr;
   return true;
 }
+// v58.69 · Lugares repetidos (lib/repetidos.js). El que queda es una ficha nueva que sabe qué incluye, dura la visita completa (la parte más larga, o lo que se
+// fijó) y, si se indicó, toma el horario y el precio de esa parte, con sus marcas de estimado. A un lugar escrito a mano no se le cambia nada de eso.
+// Si no tenía fotos y su gemelo (el mismo lugar con otro nombre) sí, usa las del gemelo.
+// Los repetidos salen de la lista de la ciudad pero siguen en BY_ID: un viaje guardado que los usa no pierde nada (ver verRepetidos).
+function juntarRepetidos(id, raw) {
+  const de = new Map(CITY_ALL[id].map(it => [it.id, it])), grupos = leerRepetidos(raw.rep, x => de.has(x));
+  if (!grupos.length) return;
+  const mano = new Set((raw.mano || []).map(it => it.id)), filas = new Map((raw.gen || []).map(f => ['wd-' + f[0], f]));
+  for (const g of grupos) {
+    const k = de.get(g.queda), f = filas.get(g.queda), d = g.datos && filas.get(g.datos);
+    // la fila de siempre con el horario (6 a 8), el precio (10) y las marcas (12) de la parte indicada; el tiempo de visita sigue con su propia marca
+    const conDatos = f && d ? genPlaces([[...f.slice(0, 6), d[6], d[7], d[8], f[9], d[10], f[11], ['h', 's', 'p', 'v', 'm'].filter(m => ('vm'.includes(m) ? f : d)[12].includes(m)).join('')]])[0] : k;
+    const gemelo = g.ocultos.find(o => o.tipo === '=' && de.get(o.id).wiki);
+    const nuevo = { ...k, ...conDatos, wiki: k.wiki || (gemelo ? de.get(gemelo.id).wiki : null), incluye: g.ocultos.map(o => ({ id: o.id, name: de.get(o.id).name, tipo: o.tipo })) };
+    g.sola = k.visit;
+    g.entera = mano.has(k.id) ? k.visit : g.min || Math.max(k.visit, ...g.ocultos.filter(o => o.tipo !== '-').map(o => de.get(o.id).visit));
+    BY_ID[k.id] = nuevo;
+    for (const o of g.ocultos) BY_ID[o.id] = { ...de.get(o.id), incluidoEn: { id: k.id, tipo: o.tipo } };
+  }
+  CITY_REP[id] = { base: ordenBase(CITY_ALL[id].map(it => it.id), grupos), grupos, de };
+  verCiudad(id, new Set(), new Set(), false);
+}
+// Rehace por dentro la lista de una ciudad (los demás archivos guardan la misma referencia). Los lugares propios quedan al final, como siempre.
+function verCiudad(id, usados, dias, armado) {
+  const r = CITY_REP[id], v = listaVisible(r.base, r.grupos, usados, dias, armado), lista = CITY_ITEMS[id];
+  for (const g of r.grupos) BY_ID[g.queda].visit = v.enteras.has(g.queda) ? g.entera : g.sola;
+  if (v.ids.join() === r.van) return;
+  r.van = v.ids.join();
+  lista.splice(0, lista.length, ...v.ids.map(x => BY_ID[x]), ...lista.filter(it => !r.de.has(it.id)));
+  if (CITY_ID === id) ITEMS.splice(0, ITEMS.length, ...lista);
+}
+// Qué repetidos se ven en las ciudades cargadas: los que el viaje abierto usa (usados y dias: ids, ver usadosDe y enDiasDe en lib/repetidos.js).
+// armado: mientras se arma un itinerario, con lo fijo y lo elegido.
+export function verRepetidos(usados, dias = usados, armado = false) { for (const id of Object.keys(CITY_REP)) verCiudad(id, usados, dias, armado); }
+// Todo lo publicado de una ciudad, tal cual está en su archivo (también los repetidos): para las pruebas de datos y los guiones que buscan un lugar por su número.
+export const cityAll = id => CITY_ALL[id] || [];
+
 // v58.54 · Transporte público de una ciudad cargada: { e: estaciones, l: líneas } (ver src/lib/estaciones.js), o null si no tiene datos.
 export const cityTransport = id => CITY_TR[id] || null;
 export const cityItems = id => CITY_ITEMS[id] || [];
