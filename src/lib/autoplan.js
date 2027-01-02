@@ -106,7 +106,7 @@ const FAV_KM = 2;       // un favorito «vale» hasta 2 km de recorrido extra (u
 const RANK_KM = 0.06;    // cuánto "vale" cada puesto de importancia, medido en km de recorrido
 const FLEX_MAX_KM = 2.5;  // una tienda no puede alargar el recorrido del día más que esto
 const FILL_KM = 1.6;     // al completar días, un lugar nuevo no puede alargar el recorrido más que esto
-const LEJOS_KM = 30;     // v58.74: castigo por dejar lo más importante en un día que después no se puede adelantar (ver `lejos`)
+const LEJOS_KM = 18;     // v58.74: castigo por cada día de atraso con el que terminaría el museo número uno; el monumento, el doble (ver `lejos`)
 const OVERLAP_KM = 1.0;  // castigo (en km de recorrido) por cada lugar de OTRO día que queda sobre el camino de una caminata
 const NEAR_KM = 0.6;     // a esta distancia del trazado de una caminata se considera "en su camino"
 const PROX_KM = 0.6;     // dos lugares a menos de esto se prefieren en el mismo día (si no, el viajero vuelve a la misma zona otro día)
@@ -581,37 +581,43 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // v58.74 · LO MÁS IMPORTANTE, EN UN DÍA QUE SE PUEDA ADELANTAR. Con la búsqueda terminada, el día del número uno se lleva entero a los primeros de la ciudad
   // (fatigueOrder). Pero hay días que no se mueven (el de salida, el de una entrada, el que tiene horario propio) y un día no va a una fecha en que algo suyo
   // cierra. Si la búsqueda no lo mira, lo deja en el día en que hay que irse, o con un museo que cierra lunes y martes en un viaje que empieza un lunes, y queda
-  // atrasado. Por eso dejarlo así le cuesta LEJOS_KM (el doble si es el monumento: si no entran los dos, primero él). Es un costo, no una prohibición: nunca lo deja
-  // afuera (no visitarlo cuesta lo mismo), y si no hay otra forma queda donde quedó. Medido el 2/1/2027: 27 estadías de 4 y 5 días con llegada a las 16:00 y salida a
-  // las 14:00; sin esto, en 7 quedaba uno de los dos fuera de sus días; con esto, en ninguna.
-  //   uno.dias: los días en los que el número uno se atrasa lo menos posible
-  //   enTermino: ¿pueden quedar ESTOS números uno en sus días, a la vez, y todos los demás días en una fecha en la que no cierra nada suyo? Hay que mirarlos juntos: en
-  //   Venecia, desde un sábado, cada uno llegaba por su cuenta, pero el martes (el cuarto día) no podía ser de ningún otro y uno de los dos se atrasaba.
+  // atrasado. Por eso en cada paso se pregunta qué día TERMINARÍA siendo el suyo con el mejor orden posible de los días, y cada día de atraso cuesta LEJOS_KM (el doble
+  // si es el monumento: si no entran los dos, primero él). Así, si los dos primeros días ya están llenos, va el tercero y no el de salida.
+  // Es un costo, no una prohibición. No visitarlo cuesta lo mismo que dejarlo para el último día: por esto nunca queda afuera. Y adelantar un día el monumento vale
+  // menos (36) que lo tercero más importante de un tipo (40, ver placeVal): un armado que pierde algo importante o un favorito no gana por eso.
+  // Por qué 18 (medido el 2/1/2027 en 30 estadías de 3 y 4 días con llegada a las 16:00 y salida a las 14:00): en la v58.73 el monumento quedaba en término en 19; con
+  // 12, en 29; con 18 y con 20, en las 30, y entra lo mismo de importante que antes; con cien veces más para el monumento, también en las 30, pero con 3 visitas menos.
+  //   UNOS: el monumento y el museo número uno, en ese orden; desde: el primer día de la ciudad en el que pueden estar (2 y 3, o después si antes cierran)
+  //   llegan: ¿pueden quedar ESTOS números uno hasta el día que dice cada uno, a la vez, y todos los demás días en una fecha en la que no cierra nada suyo? Hay que mirarlos
+  //   juntos: en Venecia, desde un sábado, cada uno llegaba por su cuenta, pero el martes (el cuarto día) no podía ser de ningún otro y uno de los dos se atrasaba.
   const conFecha = new Set([...Object.entries(pinned).filter(([id]) => BY_ID[id].cat !== 'excursion').map(([, d]) => d), ...extraPins.map(x => x.day)]);
   const QUIETOS = new Set(R0.filter(d => conFecha.has(d) || slot(d).keep.length > 0 || noSeMueve(d))), HORAS = new Map(R0.map(d => [d, horasDe(d)]));
+  const ULTIMO = Math.max(...R0.map(diaEn)), cuesta = (u, dia) => LEJOS_KM * (u.tipo === 'monumento' ? 2 : 1) * Math.max(0, dia - PRIMEROS[u.tipo].hasta);
   const UNOS = Object.entries(numerosUno(Object.fromEntries([...[...IMP].filter(id => R0.some(d => !closedOn(BY_ID[id], d))), ...Object.keys(pinned)].map(id => [id, 0]))))
-    .filter(([, id]) => IMP.has(id))
-    .map(([c, id]) => { const va = R0.filter(d => !closedOn(BY_ID[id], d)), atr = d => atrasoDe([c], diaEn(d)), min = Math.min(...va.map(atr)); return { id, km: LEJOS_KM * (c === 'monumento' ? 2 : 1), dias: va.filter(d => atr(d) === min) }; });
+    .filter(([, id]) => IMP.has(id)).sort(([a], [b]) => PRIMEROS[b].pesa - PRIMEROS[a].pesa)
+    .map(([tipo, id]) => ({ id, tipo, desde: Math.max(PRIMEROS[tipo].hasta, Math.min(...R0.filter(d => !closedOn(BY_ID[id], d)).map(diaEn))) }));
   const abreEl = d => { const i = dayInfo(d); return i.abre || (i.abre = new Set(R0.filter(x => st[d].ids.every(id => !closedOn(BY_ID[id], x))))); };   // en qué fechas no cierra nada de lo que hoy está en ese día
   let deR = null, sueltos = [];   // los días que se pueden cambiar entre sí, de los que se están armando (R cambia mientras se decide cuántos quedan libres)
-  const enTermino = unos => {
+  const llegan = van => {
     if (deR !== R) { deR = R; sueltos = R.filter(d => !QUIETOS.has(d)); }
     return hayOrden(sueltos.length, (g, p) => {
       const d = sueltos[g], x = sueltos[p];
-      return HORAS.get(d) === HORAS.get(x) && (g === p || abreEl(d).has(x)) && unos.every(u => dayOf[u.id] !== d || u.dias.includes(x));
+      return HORAS.get(d) === HORAS.get(x) && (g === p || abreEl(d).has(x)) && van.every(v => dayOf[v.id] !== d || diaEn(x) <= v.hasta);
     });
   };
   const lejos = () => {
     let km = 0;
     const van = [];
-    for (const u of UNOS) { const d = dayOf[u.id]; if (d != null && !QUIETOS.has(d)) van.push(u); else if (d == null || !u.dias.includes(d)) km += u.km; }
-    if (!van.length || enTermino(van)) return km;
-    if (van.length < 2) return km + van[0].km;
-    const [a, b] = van;
-    return km + Math.min(enTermino([a]) ? b.km : Infinity, enTermino([b]) ? a.km : Infinity, a.km + b.km);
+    for (const u of UNOS) {
+      const d = dayOf[u.id];
+      if (d == null || QUIETOS.has(d)) km += cuesta(u, d == null ? ULTIMO : diaEn(d)); else van.push({ id: u.id, u, hasta: u.desde });
+    }
+    // casi siempre llegan los dos y alcanza con preguntarlo una vez; si no, de a uno y en orden: cada uno, lo antes que se pueda con el anterior ya ubicado
+    if (van.length && !llegan(van)) van.forEach((v, i) => { const hasta = van.slice(0, i + 1); while (v.hasta < ULTIMO && !llegan(hasta)) v.hasta++; });
+    return van.reduce((sum, v) => sum + cuesta(v.u, v.hasta), km);
   };
   // objetivo a minimizar: suma de recorridos + saltos largos (zona) + desparejo entre días + lugares que dos días comparten de camino + recorridos que se pisan + variedad
-  // + lo más importante en un día que después no se puede adelantar (v58.74)
+  // + el atraso con el que terminaría lo más importante (v58.74)
   // (conZona = false: el objetivo de siempre, sin la zona. Lo usa tiendasPass para decidir SI algo se suma: la zona ordena, no decide cuánto entra)
   const objective = (conZona = true) => {
     let km = 0, tt = 0;
