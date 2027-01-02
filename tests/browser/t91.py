@@ -6,6 +6,9 @@
 # C. La tarjeta del alojamiento no dice que se arrastra: dice cómo cambiarlo. «Cambiar» → «Señalar en mapa» → tocar el mapa lo deja donde se tocó, también al recargar.
 # D. Mientras se señala un punto (el alojamiento o un lugar propio), el toque es para eso, caiga donde caiga: sobre la cama, un pin, el cartelito de un tramo o un paseo dibujado.
 #    Hasta la v58.72 ahí no se marcaba nada, y un pin o un paseo abrían su ficha. Con el ícono fijo, señalar es la forma de corregir la ubicación (revisión independiente, 2/1/2027).
+# E. Un modo por vez, y «Señalar en mapa» no queda esperando (segunda revisión, 2/1/2027): si te vas a otra sección se corta, y después tocar un pin abre su ficha y no corre el
+#    alojamiento. Tampoco queda esperando si el alojamiento se resuelve en su tarjeta (elegirlo en el buscador o cancelar), que en la computadora sigue a la vista. Con un lugar propio a medio cargar no se corta (no se guarda nada hasta «Guardar lugar», y se perdería lo escrito). Pedir otra cosa en el mapa apaga la anterior.
+#    La ventanita de una estación se cierra al empezar a señalar. Desde «Planificación inteligente», señalar sobre un pin marca y vuelve al paso 2.
 # En todas: sin errores de página.
 import sys, json, math; sys.path.insert(0, '/tmp/h8')
 from h import *
@@ -113,4 +116,61 @@ with sync_playwright() as p:
         q = a_la_vista(pg, '.hotel-mk'); tocar(q)
         chk(pg.locator('#modal.open .plloc.ok').count() == 1 and igual(guardado(pg), antes), f'D · {W} px: señalando un lugar propio, tocar sobre la cama marca el lugar (y el alojamiento no cambia)', [abierta(pg), guardado(pg)])
         chk(not errs, f'D · {W} px: sin errores de página', errs[:3]); pg.context.close()
+    # E
+    ARCO = {'lat': 48.8738, 'lng': 2.2950}
+    BUSCADOR = json.dumps({'type': 'FeatureCollection', 'features': [{'type': 'Feature', 'id': 'poi.1', 'place_name': 'Hotel del Arco, Paris, France', 'text': 'Hotel del Arco', 'center': [ARCO['lng'], ARCO['lat']], 'geometry': {'type': 'Point', 'coordinates': [ARCO['lng'], ARCO['lat']]}, 'properties': {}}]})
+    NOTRE = '.mk[title="Catedral de Notre-Dame"]'
+    cartel = lambda: pg.inner_text('.banner') if pg.locator('.banner').count() else None
+    for W, H, movil in ((390, 844, True), (1280, 800, False)):
+        pg, errs = mk(b, W, H, mobile=movil)
+        tocar = lambda q: (q and (pg.touchscreen.tap(*q) if movil else pg.mouse.click(*q)), pg.wait_for_timeout(700))
+        cerca = lambda h, va: bool(va) and metros(h, va) <= 30
+        lleva = lambda q: q and al_mapa(pg, *q)
+        seccion = lambda t: (pg.click(f'.bnav [data-tab={t}]' if movil else f'.tabs [data-tab={t}]'), pg.wait_for_timeout(700))
+        setup(pg, city='paris', s='2027-05-10', e='2027-05-12', assign=DIA, hotel=HOTEL)
+        pg.evaluate("App.tab('dest')"); pg.wait_for_timeout(500)
+        pg.click('.desthotel button:has-text("Cambiar")'); pg.wait_for_timeout(300); pg.click('.hlinks button:has-text("Señalar en mapa")'); pg.wait_for_timeout(700)
+        seccion('map'); chk('alojamiento' in (cartel() or ''), f'E · {W} px: señalando, tocar «Mapa» sigue señalando', cartel())
+        seccion('trip'); seccion('map')
+        chk(cartel() is None, f'E · {W} px: irse a otra sección corta «Señalar en mapa»', cartel())
+        tocar(a_la_vista(pg, LOUVRE))
+        chk(igual(guardado(pg), HOTEL) and 'Museo del Louvre' in (abierta(pg) or ''), f'E · {W} px: …y al volver, tocar un pin abre su ficha y no corre el alojamiento', [guardado(pg), abierta(pg)])
+        pg.evaluate("App.close()"); pg.wait_for_timeout(500)
+        if not igual(guardado(pg), HOTEL): setup(pg, city='paris', s='2027-05-10', e='2027-05-12', assign=DIA, hotel=HOTEL); en_el_mapa(pg)   # falló lo de arriba: lo que sigue se mira igual
+        if not movil:   # en la computadora la tarjeta sigue a la vista mientras se señala: el alojamiento se puede resolver ahí, y entonces tampoco queda esperando
+            pg.route('**/api.maptiler.com/**', lambda r: r.fulfill(status=200, content_type='application/json', body=BUSCADOR))
+            for como in ('se cancela en su tarjeta', 'se lo elige en el buscador'):
+                pg.evaluate("App.tab('dest')"); pg.wait_for_timeout(400)
+                pg.click('.desthotel button:has-text("Cambiar")'); pg.wait_for_timeout(200); pg.click('.hlinks button:has-text("Señalar en mapa")'); pg.wait_for_timeout(500); c = cartel()
+                if 'cancela' in como: pg.click('.hlinks button:has-text("Cancelar")')
+                else: pg.fill('#hq', 'Hotel del Arco'); pg.evaluate("App.searchHotel()"); pg.wait_for_selector('#hres .hopt', timeout=8000); pg.click('#hres .hopt >> nth=0')
+                pg.wait_for_timeout(600)
+                chk('tu alojamiento' in (c or '') and cartel() is None, f'E · {W} px: si en vez de señalarlo {como}, deja de señalar', [c, cartel()])
+            h = guardado(pg); chk(metros(h, ARCO) < 1, f'E · {W} px: …y queda el que se eligió', h)
+            setup(pg, city='paris', s='2027-05-10', e='2027-05-12', assign=DIA, hotel=HOTEL); en_el_mapa(pg)
+        # un lugar propio a medio cargar
+        pg.evaluate("App.placeNew()"); pg.fill('#plName', 'Café de prueba'); pg.evaluate("App.plPick()"); pg.wait_for_timeout(600)
+        seccion('trip'); seccion('map')
+        chk('el lugar' in (cartel() or ''), f'E · {W} px: con un lugar propio a medio cargar, irse a otra sección no corta (se perdería lo escrito)', cartel())
+        tocar(a_la_vista(pg, LOUVRE))
+        chk(pg.locator('#modal.open .plloc.ok').count() == 1 and pg.evaluate("(document.querySelector('#plName') || {}).value") == 'Café de prueba' and cartel() is None, f'E · {W} px: …y tocar un pin lo marca y vuelve a su formulario, con lo escrito', [abierta(pg), cartel()])
+        # un modo por vez: vale lo último que se pidió
+        pg.evaluate("App.plPick()"); pg.wait_for_timeout(500); pg.evaluate("App.walkFrom('louvre')"); pg.wait_for_timeout(600)
+        c = cartel(); tocar(a_la_vista(pg, NOTRE))
+        chk('Paseo a pie desde' in (c or '') and 'Nuevo paseo a pie' in (abierta(pg) or '') and cartel() is None, f'E · {W} px: «Crear paseo a pie» con un lugar propio esperando: el pin es el destino del paseo', [c, abierta(pg), cartel()])
+        pg.evaluate("App.close()"); pg.wait_for_timeout(500)
+        pg.evaluate("App.placeNew(); App.plPick()"); pg.wait_for_timeout(500); pg.evaluate("App.pickHotel()"); pg.wait_for_timeout(600)
+        c = cartel(); q = a_la_vista(pg, LOUVRE); va = lleva(q); tocar(q); h = guardado(pg)
+        chk('tu alojamiento' in (c or '') and cerca(h, va) and abierta(pg) is None and cartel() is None, f'E · {W} px: «Señalar en mapa» con un lugar propio esperando: se marca el alojamiento', [c, h, va, abierta(pg), cartel()])
+        # la ventanita de una estación no queda tapando
+        pg.evaluate("App.cancelModes(); App.close()"); pg.wait_for_timeout(400)
+        x = pg.evaluate("App._irAEstacion('Cité')"); pg.wait_for_timeout(1500); tocar((x['x'], x['y'])); n = pg.locator('.tr-pop').count()
+        pg.evaluate("App.pickHotel()"); pg.wait_for_timeout(500)
+        chk(n == 1 and pg.locator('.tr-pop').count() == 0, f'E · {W} px: al empezar a señalar se cierra la ventanita de una estación', [n, pg.locator('.tr-pop').count()])
+        pg.evaluate("App.cancelModes()"); pg.wait_for_timeout(300)
+        # desde «Planificación inteligente»
+        wz_abrir(pg, 2); wz_sub(pg, '#wzhotel', 'hotel'); pg.click('#wzhchange'); pg.wait_for_timeout(200); pg.click('#wzhmap'); pg.wait_for_timeout(900)
+        previo = guardado(pg); q = a_la_vista(pg, '.mk'); va = lleva(q); tocar(q); pg.wait_for_timeout(300); h = guardado(pg)
+        chk(not igual(h, previo) and cerca(h, va) and (wz_paso(pg) or [None])[0] == 2, f'E · {W} px: desde «Planificación inteligente», señalar sobre un pin lo marca y vuelve al paso 2', [h, va, wz_paso(pg)])
+        chk(not errs, f'E · {W} px: sin errores de página', errs[:3]); pg.context.close()
     b.close()

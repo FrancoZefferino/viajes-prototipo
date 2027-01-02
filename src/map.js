@@ -310,7 +310,7 @@ function drawStations() {
   src.setData(tr ? estacionesGeo(tr, S.tr, usadas) : EMPTY);
   taparBase(!!tr);
 }
-function cerrarEstacion() { if (popEst) { try { popEst.remove(); } catch (e) { /* ya no está */ } popEst = null; } }
+export function cerrarEstacion() { if (popEst) { try { popEst.remove(); } catch (e) { /* ya no está */ } popEst = null; } }
 // La estación que hay donde se tocó (con un margen para el dedo), o null. Mientras se señala un lugar en el mapa, ninguna: el toque es para eso.
 function estacionEn(pt) {
   if (!ready || !map.style || !map.getLayer('estaciones') || senalando() || UI.walkFrom) return null;
@@ -593,7 +593,7 @@ function drawMarkers() {
   }
   applyHighlight();
   // alojamiento: ícono de cama. Queda fijo (v58.73): hasta la v58.72 se arrastraba, y al mover el mapa con el dedo encima el alojamiento se corría
-  // y se guardaba sin querer. Se cambia solo a propósito, desde su tarjeta («Cambiar», en «Ciudades, fechas y alojamiento»).
+  // y se guardaba sin querer. Se cambia solo a propósito, desde su tarjeta («Cambiar», en «Ciudades, fechas y alojamiento») o desde «Planificación inteligente».
   const hotel = curHotel();   // el alojamiento de la ciudad que se está mirando
   if (hotel) {
     if (!hotelMarker) {

@@ -49,8 +49,9 @@ Cada paseo generado lleva dos formas del mismo recorrido: `traza` (el recorrido 
 «Eso tendría que quedar fijo. Que no se corra "tan fácil"» (pedido de Franco del 2/1/2027). No cambia cómo se arma: el motor no se tocó.
 
 - **El ícono de la cama ya no se arrastra.** Hasta la v58.72, al mover el mapa con el dedo sobre el ícono, el alojamiento se corría y se guardaba en el momento: los recorridos pasaban a salir de otro lugar. Ahora el dedo mueve el mapa.
-- **Se cambia solo a propósito**, desde su tarjeta en «Ciudades, fechas y alojamiento»: «Cambiar», y ahí se lo busca por nombre o dirección, o se toca «Señalar en mapa».
-- **Mientras se señala un punto, el toque siempre lo marca**, caiga donde caiga: también sobre la cama, un pin, el cartelito de un tramo o un paseo dibujado. Hasta la v58.72 ahí no se marcaba nada, y un pin o un paseo abrían su ficha. Vale igual para «Marcar en el mapa» de un lugar propio.
+- **Se cambia solo a propósito**, desde su tarjeta en «Ciudades, fechas y alojamiento» o desde «Planificación inteligente»: «Cambiar», y ahí se lo busca por nombre o dirección, o se toca «Señalar en mapa».
+- **Mientras se señala un punto, el toque siempre lo marca**, caiga donde caiga: también sobre la cama, un pin, el cartelito de un tramo o un paseo dibujado. Hasta la v58.72 ahí no se marcaba nada, y un pin o un paseo abrían su ficha. Vale igual para «Marcar en el mapa» de un lugar propio. Si había una ventanita de una estación abierta, se cierra al empezar.
+- **«Señalar en mapa» no queda esperando.** Se corta al irse a otra sección, y también si el alojamiento se elige en el buscador o se cancela. Hasta la v58.72 seguía prendido, y más tarde un toque en el mapa lo corría. Un lugar propio a medio cargar sí sigue: no se guarda hasta «Guardar lugar», y se perdería lo escrito. Además hay un modo por vez: pedir otra cosa en el mapa («Crear paseo a pie», por ejemplo) apaga la anterior.
 - **Un alojamiento que ya se había corrido no vuelve solo**: no hay cómo saber dónde estaba. Se pone de nuevo con «Cambiar».
 
 Prueba: `tests/browser/t91.py`.
