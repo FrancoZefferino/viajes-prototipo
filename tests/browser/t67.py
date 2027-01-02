@@ -124,11 +124,15 @@ def los_tipicos(n, r):
 
 # v58.72 · `general`: un dato nuevo en cada día, que viaja solo si su hora de terminar es la del horario general (la de todos los días) y no una propia
 # ni la de un traslado. Como los otros, se comprueba contra lo que tiene que valer y recién después se aparta.
+# v58.74 · `desdeGeneral`: lo mismo con la hora de EMPEZAR, y viaja solo si es la general y es después de las 09:30 (el caso «general»: 10:00). Un día con su propia
+# hora («horarios»: 11:00), uno que se completa («completar»: 14:00) o el de la llegada («dos_ciudades»: 18:30) no lo llevan.
 def la_hora_general(n, r, caso):
-    hard = ((caso['ops'].get('gen') or {}).get('hard'))
+    gen = caso['ops'].get('gen') or {}; hard = gen.get('hard'); tarde = (gen.get('from') or '09:30') > '09:30'
     for a in r['args']:
         tiene = [s.pop('general', None) for s in a['slots']]
         chk(tiene == [True if hard else None] * len(a['slots']), f'{n}: en {a.get("city")}, el armado sabe si la hora de terminar es la general (v58.72)', tiene)
+        desde = [s.pop('desdeGeneral', None) for s in a['slots']]
+        chk(desde == [True if tarde else None] * len(a['slots']), f'{n}: en {a.get("city")}, el armado sabe si todos los días empiezan después de las 09:30 por la hora general (v58.74)', desde)
 
 
 # v58.72 · Lo grabado, con lo que ahora viene puesto y nada más: los días que iban de 09:30 a «sin límite» van de 09:00 a la hora recomendada para el

@@ -6,6 +6,7 @@
 // El armado trabaja contra el reloj: se comprueban reglas, nunca un itinerario exacto (.claude/rules/motor.md).
 import { t, done } from './fakeenv.mjs';
 import '../support/cargar-todo.mjs';
+import { atrasos } from '../support/primeros.mjs';
 const D = await import('../../src/data/index.js');
 const A = await import('../../src/lib/autoplan.js');
 const W = await import('../../src/lib/wizhours.js');
@@ -40,25 +41,30 @@ const aPie = (city, puestos, iso, dayFrom = null) => {
   return Math.round(totalDia(desgloseDia(simulate(planDay(ids, ctx), ctx))) * 10) / 10;
 };
 const cerrado = (id, iso) => { const it = D.BY_ID[id], dt = new Date(iso + 'T12:00:00'); return it.closed.includes(dt.getDay()) || !!(it.months && !it.months.includes(dt.getMonth() + 1)); };
-// los pares de días que rompen la regla del cansancio (la misma cuenta que tests/unit/reparto.test.mjs)
+// los pares de días que rompen la regla del cansancio (la misma cuenta que tests/unit/reparto.test.mjs; v58.74: solo decide entre los días que se pueden
+// intercambiar sin atrasar lo más importante)
 const rompen = ({ city, dates, dias }, dayFrom, fijos = []) => {
   const km = dias.map((x, d) => aPie(city, x, dates[d], dayFrom)), mov = dias.map((x, d) => d).filter(d => dias[d].length && !fijos.includes(d)), valle = d => (d + 1) % 3 === 0;
   const cambian = (a, b) => dias[a].every(x => !cerrado(x.id, dates[b])) && dias[b].every(x => !cerrado(x.id, dates[a]));
-  const mal = []; let pares = 0;
+  const mal = [], atraso = atrasos(D.cityItems(city), dias); let pares = 0, comparados = 0;
   for (const a of mov) for (const b of mov) {
     if (a >= b || !cambian(a, b)) continue;
     pares++;
+    const asi = atraso(a, a + 1) + atraso(b, b + 1), cambiados = atraso(a, b + 1) + atraso(b, a + 1);
+    if (cambiados < asi) mal.push([a + 1, b + 1, 'lo más importante podía ir antes']);
+    if (cambiados !== asi) continue;
+    comparados++;
     const liv = valle(a) === valle(b) ? b : (valle(a) ? a : b), otro = liv === a ? b : a;
     if (km[liv] > km[otro] + 0.05 + 1e-9) mal.push([a + 1, b + 1, km[a], km[b]]);
   }
-  return { mal, km, pares };
+  return { mal, km, pares, comparados };
 };
 const lugares = p => p.dias.map(x => x.length);
 
 // 2a. con la hora general puesta en todos los días, el orden por cansancio sigue valiendo (también cuando la hora recorta: Intenso)
 for (const [city, days, pace] of [['paris', 5, 'normal'], ['roma', 6, 'normal'], ['paris', 5, 'intenso']]) {
   const p = arma(city, days, { slot: { from: h(9), until: FIN[pace], general: true }, pace }), v = rompen(p, h(9));
-  t(v.pares >= 6, `B1 (control) ${city}, ${days} días, ${pace}: hay días intercambiables para comparar`, v);
+  t(v.pares >= 6 && v.comparados >= 2, `B1 (control) ${city}, ${days} días, ${pace}: hay días intercambiables para comparar`, v);
   t(!v.mal.length, `B2 ${city}, ${days} días, ${pace}, 09:00 a la hora recomendada: el día 3 es el que menos se camina y los demás van de más a menos`, v);
 }
 // 2b. …y si sobran días se reparte y quedan días libres igual que sin hora de fin (Brujas tiene contenido para unos 5)

@@ -4,10 +4,13 @@
 //   · Se mide con el «A pie» que muestra cada día (lib/caminata.js). Vale para cualquier largo y se cuenta sobre el viaje entero.
 //   · Si sobran días se reparte sin exagerar: hasta un 40 % más de días que los necesarios (5 → 7) y ningún día repartido baja de media
 //     jornada (con un 10 % de tolerancia).
+// v58.74 · Lo más importante, primero (definido con Franco el 02/01/2027): el monumento número uno de la ciudad va en sus 2 primeros días y el
+//   museo número uno, en los 3 primeros; si no se puede, el primer día que se pueda. Con eso fijo, lo de arriba sigue igual.
 // Primera parte: las reglas, como funciones puras (exactas). Segunda parte: el armado de verdad, que trabaja contra el reloj: se comprueba la
 // regla sobre lo que devuelve (nunca un itinerario exacto: .claude/rules/motor.md).
 import { t, done } from './fakeenv.mjs';
 import '../support/cargar-todo.mjs';
+import { atrasos } from '../support/primeros.mjs';
 const D = await import('../../src/data/index.js');
 const { autoPlan, autoPlanSteps, dayBudgetOf } = await import('../../src/lib/autoplan.js');
 const { simulate, planDay } = await import('../../src/lib/optimizer.js');
@@ -19,7 +22,7 @@ const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // ---------------------------------------------------------------- 1. las reglas (funciones puras)
 t(!R.falta, 'existe src/lib/reparto.js', R.falta);
 if (!R.falta) {
-  const { ordenDeDias, ordenConVacios, esValle, cargaDe, topeDeDias, pisoDeDia } = R;
+  const { ordenDeDias, ordenConVacios, esValle, cargaDe, topeDeDias, pisoDeDia, pesosDeDias, PRIMEROS = {}, atrasoDe = () => NaN, hayOrden = () => null } = R;
   // aplica el orden: qué carga queda en cada día
   const queda = (cargas, valles, puede) => { const p = ordenDeDias({ cargas, valles, puede }); return p && p.map(g => cargas[g]); };
   const vallesDe = nums => nums.map(esValle);
@@ -70,6 +73,104 @@ if (!R.falta) {
     t(ordenConVacios({ cargas: [5, 3], valles: [false, false], puede: (g, p) => g === 0 && p === 0 }) === null, '…y si no hay ninguna forma, no devuelve nada');
     t(igual(ordenConVacios({ cargas: [2, 5, 4], valles: v3 }), ordenDeDias({ cargas: [2, 5, 4], valles: v3 })), 'sin días vacíos es lo mismo que ordenDeDias');
   }
+  // ---- v58.74 · lo más importante, primero
+  t(PRIMEROS.monumento && PRIMEROS.monumento.hasta === 2 && PRIMEROS.museo && PRIMEROS.museo.hasta === 3, 'v58.74: el monumento número uno tiene los 2 primeros días de la ciudad; el museo número uno, los 3 primeros', PRIMEROS);
+  t([1, 2].every(d => atrasoDe(['monumento'], d) === 0) && [1, 2, 3].every(d => atrasoDe(['museo'], d) === 0) && atrasoDe([], 9) === 0, 'v58.74: dentro de esos días no hay atraso (y un día sin nada de eso nunca lo tiene)');
+  t(atrasoDe(['monumento'], 3) > 0 && atrasoDe(['monumento'], 5) > atrasoDe(['monumento'], 4) && atrasoDe(['museo'], 4) > 0 && atrasoDe(['monumento', 'museo'], 6) === atrasoDe(['monumento'], 6) + atrasoDe(['museo'], 6), 'v58.74: después, el atraso crece con cada día, y si los dos van juntos se suman');
+  // lleva[g]: de qué tipo lleva el número uno el grupo g; dias[p]: qué día de la ciudad es la posición p (1 = el primero)
+  const conPrimeros = (cargas, valles, lleva, puede, dias = cargas.map((_, i) => i + 1)) => {
+    const o = ordenConVacios({ cargas, valles, puede, atraso: (g, p) => atrasoDe(lleva[g] || [], dias[p]) });
+    return o && { o, km: o.map(g => cargas[g]), dia: tipo => dias[o.findIndex(g => (lleva[g] || []).includes(tipo))] };
+  };
+  const OCHO = vallesDe([1, 2, 3, 4, 5, 6, 7, 8]), M = ['monumento'], U = ['museo'];
+  {
+    // el París de 8 días de Franco, con lo que caminaba cada día en la v58.72: la Torre Eiffel está en el día de 4,2 km (el que menos se camina: iba al
+    // sexto día, un valle) y el Louvre en el de 8,1
+    const km = [8.1, 11.7, 8.3, 10.5, 11, 4.2, 9.2, 6.2], r = conPrimeros(km, OCHO, { 5: M, 0: U });
+    t(r && r.dia('monumento') <= 2, 'v58.74: París, 8 días: el día de la Torre Eiffel va primero o segundo aunque sea el que menos se camina', r);
+    t(r && r.dia('museo') <= 3, 'v58.74: París, 8 días: el día del Louvre va entre los tres primeros', r);
+    t(r && igual(r.km, [11.7, 4.2, 8.1, 11, 10.5, 6.2, 9.2, 8.3]), 'v58.74: …y con eso fijo, el orden que menos cansa: livianos en el 3 y el 6, y los demás de más a menos', r);
+    t(r && igual([...r.o].sort(), [0, 1, 2, 3, 4, 5, 6, 7]), 'v58.74: cada día se mueve entero: están los ocho, ninguno repetido', r);
+  }
+  {
+    const km = [9, 8, 2, 7, 6, 3, 5, 4], a = conPrimeros(km, OCHO, { 5: ['monumento', 'museo'] }), b = conPrimeros(km, OCHO, { 0: M, 5: U });
+    t(a && a.dia('monumento') <= 2 && a.dia('museo') <= 2, 'v58.74: si los dos números uno están el mismo día, ese día va primero o segundo', a);
+    t(queda(km, OCHO)[0] === km[0] && queda(km, OCHO)[2] === km[5] && b && igual(b.km, queda(km, OCHO)), 'v58.74: si con el orden de siempre ya caen en sus días (el monumento en el 1, el museo en el 3), no cambia nada', [b, queda(km, OCHO)]);
+    t(igual(conPrimeros(km, OCHO, {}).km, queda(km, OCHO)), 'v58.74: sin ningún número uno, el orden es el de siempre', conPrimeros(km, OCHO, {}));
+  }
+  {
+    // los cierres mandan, y si lo importante cierra en sus días va al primero que se pueda
+    const km = [5, 6, 7, 8, 4], v5 = vallesDe([1, 2, 3, 4, 5]), cierra = (...dias) => (g, p) => !(g === 0 && dias.includes(p + 1));
+    t(conPrimeros(km, v5, { 0: M }, cierra(1)).dia('monumento') === 2, 'v58.74: si el monumento número uno cierra el día 1, va el 2');
+    t(conPrimeros(km, v5, { 0: M }, cierra(1, 2)).dia('monumento') === 3, 'v58.74: si cierra el 1 y el 2, va el 3 (el primer día que se puede)');
+    t(conPrimeros(km, v5, { 0: M }, cierra(1, 2, 3)).dia('monumento') === 4, 'v58.74: si cierra los tres primeros, va el 4');
+    t(conPrimeros(km, v5, { 0: U }, cierra(1, 2, 3)).dia('museo') === 4, 'v58.74: lo mismo con el museo número uno');
+    const soloUno = conPrimeros([5, 6, 7, 8], [false, false, true, false], { 0: M, 1: U }, (g, p) => !(g === 0 && ![0, 2].includes(p)) && !(g === 1 && ![0, 3].includes(p)));
+    t(soloUno && soloUno.dia('monumento') === 1 && soloUno.dia('museo') === 4, 'v58.74: si los dos necesitan el mismo día, el monumento se queda con ese día y el museo va al primero que le sigue', soloUno);
+    t(conPrimeros([1, 2], [false, false], { 1: M }, (g, p) => g === 0 && p === 0) === null, 'v58.74: y si no hay ninguna forma de ubicar los días, sigue sin devolver nada');
+  }
+  {
+    // se llega un sábado a la tarde: se ordenan los días 2 a 6. El museo cierra lunes y martes (el 3 y el 4): si no va el 2, espera hasta el 5, dos días de
+    // atraso. Igual, el 2 es del monumento (primera revisión del 2/1/2027: la suma de atrasos le daba el 2 al museo y el monumento pasaba al 3)
+    const dias = [2, 3, 4, 5, 6], r = conPrimeros([6, 7, 8, 9, 10], vallesDe(dias), { 0: M, 1: U }, (g, p) => !(g === 1 && [3, 4].includes(dias[p])), dias);
+    t(r && r.dia('monumento') === 2 && r.dia('museo') === 5, 'v58.74: el monumento va primero, aunque el museo tenga que esperar varios días', r);
+  }
+  {
+    // los primeros días que se pueden mover pueden no ser el 1 y el 2 de la ciudad (una llegada tarde, una entrada): se cuenta con el día de verdad
+    const r = conPrimeros([6, 5, 2], [false, false, true], { 2: M }, undefined, [2, 4, 5]), q = conPrimeros([6, 5, 2], [true, false, false], { 2: M }, undefined, [3, 4, 5]);
+    t(r && r.dia('monumento') === 2, 'v58.74: con el día 1 y el 3 ocupados por otra cosa, el monumento número uno va el 2', r);
+    t(q && q.dia('monumento') === 3, 'v58.74: si los dos primeros días de la ciudad no se pueden mover, va el tercero', q);
+  }
+  {
+    const r = conPrimeros([5, null, 3, 4], [false, false, true, false], { 2: M });
+    t(r && r.dia('monumento') <= 2 && r.o[3] === 1, 'v58.74: con un día vacío: lo importante primero y el vacío al final', r);
+    // el vacío va al final, salvo que dejarlo en el medio adelante lo importante: el grupo 1 solo puede ir el 1 o el 4 y el monumento, el 1 o el 3
+    const puede = (g, p) => (g === 0 ? [0, 2].includes(p) : g === 1 ? [0, 3].includes(p) : true), q = conPrimeros([6, 7, 8, null], [false, false, true, false], { 0: M }, puede);
+    t(q && q.dia('monumento') === 1, 'v58.74: …y si el vacío en el medio deja que lo importante vaya antes, se queda en el medio', q);
+  }
+  {
+    // contra todos los órdenes posibles (720 por caso), con cierres al azar y, en uno de cada tres, un día vacío: primero el menor atraso del monumento, después
+    // el del museo y, a igual atraso, lo que menos cansa (con el vacío al final si se puede). La cuenta está escrita acá, aparte de la del armado.
+    let x = 7; const azar = () => (x = (x * 48271) % 2147483647) / 2147483647, n = 6, v6 = vallesDe([1, 2, 3, 4, 5, 6]), pesos = pesosDeDias(v6);
+    const todos = []; (function arma(q, resto) { if (!resto.length) todos.push(q); else resto.forEach((g, i) => arma([...q, g], resto.filter((_, j) => j !== i))); })([], [...Array(n).keys()]);
+    const antes = (a, b) => { for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 1e-6) return a[i] < b[i]; return false; };
+    let mal = null, nulos = 0, movidos = 0, conVacio = 0, vacioEnMedio = 0;
+    for (let caso = 0; caso < 180 && !mal; caso++) {
+      const hueco = caso % 3 ? -1 : Math.floor(azar() * n), km = [...Array(n)].map((_, g) => (g === hueco ? null : Math.round(azar() * 120) / 10)), cierre = [...Array(n)].map(() => [...Array(n)].map(() => azar() < 0.3)), lleva = {};
+      const con = [...Array(n).keys()].filter(g => g !== hueco), a = con[Math.floor(azar() * con.length)], b = con[Math.floor(azar() * con.length)]; lleva[a] = [...(lleva[a] || []), 'monumento']; lleva[b] = [...(lleva[b] || []), 'museo'];
+      const puede = (g, p) => g === hueco || !cierre[g][p], r = conPrimeros(km, v6, lleva, puede);
+      const dia = (o, g) => o.indexOf(g) + 1, mide = o => [Math.max(0, dia(o, a) - 2), Math.max(0, dia(o, b) - 3), hueco >= 0 && o[n - 1] !== hueco ? 1 : 0, o.reduce((s, g, p) => s + (km[g] || 0) * pesos[p], 0)];
+      let mejor = null; for (const o of todos) { if (!o.every((g, p) => puede(g, p))) continue; const c = mide(o); if (!mejor || antes(c, mejor)) mejor = c; }
+      if (!mejor || !r) { nulos++; if (!!mejor !== !!r) mal = { caso, mejor, r }; continue; }
+      // (con un vacío, los pesos son los de los días que quedan con visitas: se compara el orden y no el total)
+      const c = mide(r.o), hasta = hueco >= 0 ? 3 : 4; if (antes(mejor.slice(0, hasta), c.slice(0, hasta))) mal = { caso, km, lleva, c, mejor, o: r.o };
+      if (hueco >= 0) { conVacio++; if (c[2]) vacioEnMedio++; } else if (!igual(r.km, queda(km, v6, puede))) movidos++;
+    }
+    t(!mal, 'v58.74: contra los 720 órdenes posibles de 180 viajes de 6 días con cierres: siempre el menor atraso (primero el monumento, después el museo) y, a igual atraso, el que menos cansa', mal);
+    t(conVacio >= 30 && vacioEnMedio >= 1, '(control) hay viajes con un día vacío, y alguno lo necesita en el medio', [conVacio, vacioEnMedio]);
+    t(nulos < 40 && movidos >= 30, '(control) esos viajes sirven: casi todos tienen solución y en muchos la regla cambia el orden', [nulos, movidos]);
+  }
+  {
+    // ¿hay alguna forma de ubicar a todos? (lo que la búsqueda se pregunta en cada paso): contra todos los órdenes posibles, de 1 a 6 grupos, con pocos y con muchos impedimentos
+    let x = 11; const azar = () => (x = (x * 48271) % 2147483647) / 2147483647, ordenes = [];
+    for (let n = 0; n <= 6; n++) { const q = []; (function arma(a, resto) { if (!resto.length) q.push(a); else resto.forEach((g, i) => arma([...a, g], resto.filter((_, j) => j !== i))); })([], [...Array(n).keys()]); ordenes.push(q); }
+    let mal = null, si = 0, no = 0, corridos = 0;
+    for (let caso = 0; caso < 3000 && !mal; caso++) {
+      const n = 1 + caso % 6, densidad = 0.25 + 0.6 * azar(), va = [...Array(n)].map(() => [...Array(n)].map(() => azar() < densidad)), puede = (g, p) => va[g][p];
+      const real = ordenes[n].some(o => o.every((g, p) => puede(g, p))), r = hayOrden(n, puede);
+      if (real) si++; else no++;
+      if (real && !va.every((f, g) => f[g])) corridos++;
+      if (r !== real) mal = { n, va, real, r };
+    }
+    t(!mal, 'v58.74: «¿hay alguna forma de ubicar a todos?» contesta lo mismo que mirar todos los órdenes posibles (3.000 casos de 1 a 6 grupos)', mal);
+    t(si >= 800 && no >= 800 && corridos >= 400, '(control) en esos casos hay de todo: con salida, sin salida y con salida solo moviendo grupos', [si, no, corridos]);
+    t(hayOrden(0, () => false) === true, '…y sin grupos no hay nada que ubicar');
+  }
+  {
+    // viajes larguísimos: lo importante manda sobre cualquier cansancio, sin demora
+    const n = 60, km = [...Array(n).keys()].map(i => (i === 41 ? 0.1 : i === 7 ? 40 : 30)), t0 = Date.now(), r = conPrimeros(km, vallesDe(km.map((_, i) => i + 1)), { 41: M, 7: U });
+    t(r && r.dia('monumento') <= 2 && r.dia('museo') <= 3 && Date.now() - t0 < 1000, `v58.74: 60 días de 30 km: lo importante igual va primero (${Date.now() - t0} ms)`, r && [r.dia('monumento'), r.dia('museo')]);
+  }
   // cuántos días se usan, como mucho, cuando sobran: jornada de 450 min (ritmo Normal)
   const usa = (necesarios, disponibles, minutos) => topeDeDias({ necesarios, disponibles, minutos, jornada: 450 });
   t(usa(5, 10, 1805) === 7, 'sobran días (Brujas, 10 días): con contenido para 5 días se usan como mucho 7, no 10', usa(5, 10, 1805));
@@ -113,31 +214,91 @@ const aPie = (city, puestos, iso, profile = {}) => {
 const cerrado = (id, iso) => { const it = D.BY_ID[id], dt = new Date(iso + 'T12:00:00'); return it.closed.includes(dt.getDay()) || !!(it.months && !it.months.includes(dt.getMonth() + 1)); };
 // Los pares de días que rompen la regla. Dos días se pueden intercambiar si ningún lugar de uno cierra el día del otro; `fijos`: días que no se mueven.
 // Entre dos días que se pueden intercambiar: el valle no camina más que el otro, y de dos días comunes el de antes no camina menos.
+// v58.74: lo más importante manda. Un intercambio que lo atrasaría no se compara (ahí el cansancio no decide), y uno que lo adelantaría es un error.
 // Se compara el número que se ve (a un decimal), sin tolerancia: el día de la semana solo cuenta para los cierres, y un grupo nunca va a
 // un día en que algo suyo cierra, así que lo que midió el armado antes de ordenar es lo mismo que se mide acá después (revisión del 28/12/2026).
 const TOL = 0.05;
-const rompen = ({ city, dates, dias }, { nums = dates.map((_, i) => i + 1), fijos = [], profile = {} } = {}) => {
+const rompen = ({ city, dates, dias }, { nums = dates.map((_, i) => i + 1), fijos = [], profile = {}, fuera = [] } = {}) => {
   const km = dias.map((x, d) => aPie(city, x, dates[d], profile)), valle = d => nums[d] % 3 === 0, mov = dias.map((x, d) => d).filter(d => dias[d].length && !fijos.includes(d));
   const cambian = (a, b) => dias[a].every(x => !cerrado(x.id, dates[b])) && dias[b].every(x => !cerrado(x.id, dates[a]));
-  const mal = [];
-  let pares = 0;   // cuántos pares de días se compararon de verdad (un par que no se puede intercambiar no dice nada)
+  const mal = [], atraso = atrasos(D.cityItems(city), dias, fuera);
+  let pares = 0, comparados = 0;   // cuántos pares de días se pueden intercambiar (un par que no se puede no dice nada) y en cuántos decide el cansancio
   for (const a of mov) for (const b of mov) {
     if (a >= b || !cambian(a, b)) continue;
     pares++;
+    const asi = atraso(a, a + 1) + atraso(b, b + 1), cambiados = atraso(a, b + 1) + atraso(b, a + 1);
+    if (cambiados < asi) mal.push([a + 1, b + 1, 'lo más importante podía ir antes']);
+    if (cambiados !== asi) continue;
+    comparados++;
     const masLiviano = valle(a) === valle(b) ? b : (valle(a) ? a : b), otro = masLiviano === a ? b : a;   // entre dos comunes o dos valles, el de después; si no, el valle
     if (km[masLiviano] > km[otro] + TOL + 1e-9) mal.push([a + 1, b + 1, km[a], km[b]]);
   }
-  return { mal, km, pares };
+  return { mal, km, pares, comparados };
 };
 // La regla sobre un armado, con su control: si no hay pares de días intercambiables, la comprobación no diría nada
+// (v58.74: y de esos, en la tercera parte por lo menos tiene que decidir el cansancio: en los demás manda lo más importante)
 const regla = (p, nombre, o = {}, minPares = 3) => {
   const v = rompen(p, o);
-  t(v.pares >= minPares, `(control) ${nombre}: hay días intercambiables para comparar (${v.pares} pares)`, v);
+  t(v.pares >= minPares && v.comparados >= Math.ceil(minPares / 3), `(control) ${nombre}: hay días intercambiables para comparar (${v.pares} pares; en ${v.comparados} decide el cansancio)`, v);
   t(!v.mal.length, nombre, v);
   return v;
 };
 const lugares = p => p.dias.map(x => x.length);
 
+// ---- v58.74 · lo más importante, primero (en el armado de verdad; con una ciudad inventada y el resultado exacto: tests/unit/primeros-dias.test.mjs)
+// Los viajes empiezan un miércoles: si los dos primeros días fueran lunes y martes, un museo que cierra el lunes y otro que cierra el martes en el mismo día que
+// el monumento número uno lo mandarían al tercero (cada día se mueve entero), y estaría bien.
+// En qué día quedó un lugar (1 = el primer día; 0 = no está) y cuáles son los números uno de la ciudad
+const diaDe = (p, id) => p.dias.findIndex(x => x.some(a => a.id === id)) + 1;
+const UNO = (city, cat, n = 0) => { D.setCityData(city); return D.cityItems(city).filter(i => i.cat === cat && !i.custom)[n].id; };
+const nombre = id => D.BY_ID[id].name;
+{
+  // el viaje de Franco: París, 8 días, con su alojamiento, los paseos como vienen y el nivel de caminata 8. La Torre Eiffel le quedaba en el sexto día.
+  const eiffel = UNO('paris', 'monumento'), louvre = UNO('paris', 'museo');
+  t(eiffel === 'eiffel' && louvre === 'louvre', '(control) los números uno de París son la Torre Eiffel y el Louvre', [eiffel, louvre]);
+  const p = arma('paris', 8, { desde: 9, hotel: { name: 'H', lat: 48.859, lng: 2.3283 }, profile: { fitness: 8 }, perDay: { paseo: 2 }, maxMs: 3000 });
+  t(diaDe(p, eiffel) >= 1 && diaDe(p, eiffel) <= 2, `v58.74: París, 8 días: la Torre Eiffel va el día 1 o el 2 (quedó en el ${diaDe(p, eiffel)})`, p.dias.map(x => x.map(a => a.id)));
+  t(diaDe(p, louvre) >= 1 && diaDe(p, louvre) <= 3, `v58.74: París, 8 días: el Louvre va en los tres primeros días (quedó en el ${diaDe(p, louvre)})`, p.dias.map(x => x.map(a => a.id)));
+}
+for (const city of ['roma', 'londres', 'barcelona']) {
+  // tres de las ciudades donde quedaba más lejos (el monumento número uno en el día 8, el 8 y el 5 de 8)
+  const p = arma(city, 8, { desde: 2 }), m = UNO(city, 'monumento'), u = UNO(city, 'museo');
+  t(diaDe(p, m) >= 1 && diaDe(p, m) <= 2, `v58.74: ${city}, 8 días: ${nombre(m)} va el día 1 o el 2 (quedó en el ${diaDe(p, m)})`, p.dias.map(x => x.map(a => a.id)));
+  t(diaDe(p, u) >= 1 && diaDe(p, u) <= 3, `v58.74: ${city}, 8 días: ${nombre(u)} va en los tres primeros días (quedó en el ${diaDe(p, u)})`, p.dias.map(x => x.map(a => a.id)));
+  regla(p, `v58.74: ${city}, 8 días: con lo importante en sus días, los demás se ordenan por cansancio como siempre`, {}, 9);
+}
+{
+  // si la persona sacó el número uno, el que le sigue pasa a ser el número uno de su viaje
+  const eiffel = UNO('paris', 'monumento'), arco = UNO('paris', 'monumento', 1), p = arma('paris', 8, { desde: 2, exclude: [eiffel] });
+  t(diaDe(p, eiffel) === 0 && diaDe(p, arco) >= 1 && diaDe(p, arco) <= 2, `v58.74: París sin la Torre Eiffel (la sacó la persona): el que le sigue, ${nombre(arco)}, va el día 1 o el 2 (quedó en el ${diaDe(p, arco)})`, p.dias.map(x => x.map(a => a.id)));
+  // …pero si el viaje la visita en otro día que no se arma ahora, ya tiene su lugar: nadie se apura por ella
+  const q = arma('paris', 8, { desde: 2, exclude: [eiffel], yaVisita: [eiffel] });
+  regla(q, 'v58.74: París, con la Torre Eiffel ya puesta en otro día del viaje: los demás monumentos se ordenan solo por cansancio', { fuera: [eiffel] }, 9);
+}
+{
+  // con entrada, manda la fecha de la entrada: no se mueve, y el segundo monumento no se apura por ella
+  const eiffel = UNO('paris', 'monumento'), p = arma('paris', 8, { desde: 2, tickets: [{ placeId: eiffel, date: fecha(6), time: '10:00' }] });
+  t(diaDe(p, eiffel) === 5, 'v58.74: con una entrada para el día 5, la Torre Eiffel queda en el día 5', diaDe(p, eiffel));
+  regla(p, 'v58.74: …y los demás días se ordenan como siempre', { fijos: [4] }, 6);
+}
+{
+  // se llega a las 16:00: el día 1 es una tarde y no se mueve. Lo más importante va en él (si el armado lo puso ahí) o en el día 2, el primero entero.
+  const m = UNO('roma', 'monumento'), slots = [...Array(6).keys()].map(i => ({ from: i ? 540 : 960, until: 1170, general: true, keep: [] })), p = arma('roma', 6, { desde: 2, slots });
+  t(diaDe(p, m) >= 1 && diaDe(p, m) <= 2, `v58.74: Roma, 6 días, llegando a las 16:00: ${nombre(m)} va el día 1 o el 2 (quedó en el ${diaDe(p, m)})`, p.dias.map(x => x.map(a => a.id)));
+}
+{
+  // empezando todos los días a las 10:00 (la hora general): ningún día es especial por eso, así que vale todo lo de arriba (revisión del 2/1/2027)
+  const m = UNO('roma', 'monumento'), slots = [...Array(6).keys()].map(() => ({ from: 600, until: 1170, general: true, desdeGeneral: true, keep: [] })), p = arma('roma', 6, { desde: 2, slots });
+  t(diaDe(p, m) >= 1 && diaDe(p, m) <= 2, `v58.74: Roma, 6 días, empezando a las 10:00: ${nombre(m)} va el día 1 o el 2 (quedó en el ${diaDe(p, m)})`, p.dias.map(x => x.map(a => a.id)));
+  regla(p, 'v58.74: …y los días se ordenan por cansancio (hasta la v58.73, empezando después de las 09:30 no se ordenaba ninguno)', {}, 6);
+}
+for (const city of ['paris', 'roma', 'londres', 'madrid']) {
+  // hay que irse a las 14:00 del día 4: ese día no se mueve, así que lo más importante no tiene que quedar ahí
+  const m = UNO(city, 'monumento'), slots = [...Array(4).keys()].map(i => (i === 3 ? { from: 540, until: 840, keep: [] } : { from: 540, until: 1170, general: true, keep: [] })), p = arma(city, 4, { desde: 2, slots });
+  t(diaDe(p, m) >= 1 && diaDe(p, m) <= 2, `v58.74: ${city}, 4 días, con salida a las 14:00 del último: ${nombre(m)} va el día 1 o el 2 (quedó en el ${diaDe(p, m)})`, p.dias.map(x => x.map(a => a.id)));
+}
+
+// ---- v58.59 · el orden por cansancio
 {
   const p = arma('paris', 5, { desde: 2 });
   t(p.dias.every(x => x.length >= 3), '(control) París, 5 días: los cinco días tienen visitas', lugares(p));

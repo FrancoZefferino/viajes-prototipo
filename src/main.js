@@ -3806,6 +3806,8 @@ async function buildWizard(chosen) {
     if (!fillDays.has(k) && j && wzEff(j).forced) return null;   // día de cambio de ciudad o de llegada: arranca después por el viaje, no porque se eligió esa hora
     return v;
   };
+  // v58.74: ¿ese día arranca a la hora general (la de todos los días) y es después de las 09:30? Al ordenar los días no es especial por eso (ver noSeMueve en autoplan.js)
+  const desdeGen = k => { const d = WZ.days && WZ.days[k]; return !!d && !d.own && !fillDays.has(k) && fromOf[k] > 570 && fromOf[k] === WZ.gen.from; };
   // lo de los días que no se arman (y lo de los que se completan) queda igual, y esos lugares no se vuelven a proponer
   const kept = S.assign.filter(a => !chosen.has(a.day) || fillDays.has(a.day));
   const conEntrada = S.tickets.map(t => t.placeId);
@@ -3873,7 +3875,7 @@ async function buildWizard(chosen) {
       const pd = maxDe(tanda.city);
       ks.forEach(k => { capOf[k] = pd; });
       // general (v58.72): la hora de terminar es la de todos los días (la general, o la recomendada): el día no es «especial» por tenerla (ver `especial` en autoplan.js)
-      const slots = ks.map(k => { const w = windowOf(k), uu = untilOf(k), tu = isFinite(w.until) ? w.until : undefined; return { from: fromOf[k], until: uu == null ? tu : tu == null ? uu : Math.min(tu, uu), keep: fillDays.has(k) ? kept.filter(a => a.day === k).map(a => a.id) : [], ...(uu != null && tu == null && (!WZ.days[k].own || esRec(k)) ? { general: true } : {}) }; });
+      const slots = ks.map(k => { const w = windowOf(k), uu = untilOf(k), tu = isFinite(w.until) ? w.until : undefined; return { from: fromOf[k], until: uu == null ? tu : tu == null ? uu : Math.min(tu, uu), keep: fillDays.has(k) ? kept.filter(a => a.day === k).map(a => a.id) : [], ...(uu != null && tu == null && (!WZ.days[k].own || esRec(k)) ? { general: true } : {}), ...(desdeGen(k) ? { desdeGeneral: true } : {}) }; });
       const legMs = Math.max(1500, Math.round((window.__WZ_MS || budgetMs) * ks.length / totalDays));
       // v58.21: si en esta ciudad no se pidieron paseos, los que traen su recorrido guardado no entran a la búsqueda (el planificador no los elegiría,
       // pero los compararía con cada lugar en cada reparto y tardaría más en llegar al mismo itinerario: ver paseosFueraDelArmado en lib/traza.js)
@@ -3906,7 +3908,7 @@ async function buildWizard(chosen) {
       // si esa subida ya la hace otra tanda de la ciudad, aunque no tenga su lugar principal: se sube una sola vez).
       const obligadas = obligatoriasDe(tanda.city).filter(id => BY_ID[id] && !exclude.includes(id) && !assign.some(a => a.id === id) && !gruposDeOtras.has(grupoDe(id)));
       obligadas.forEach(id => deSubida.add(id));
-      const yaVisita = [...new Set([...kept.filter(a => J[a.day]), ...assign].filter(a => inCity(a.id, tanda.city)).map(a => rootOf(BY_ID[a.id]).id).concat(S.tickets.filter(t => inCity(t.placeId, tanda.city)).map(t => t.placeId)))];
+      const yaVisita = [...new Set([...kept.filter(a => J[a.day]), ...assign].filter(a => inCity(a.id, tanda.city)).map(a => rootOf(BY_ID[a.id]).id).concat(S.tickets.filter(t => inCity(t.placeId, tanda.city) && dIdx(t.date, t.placeId) >= 0).map(t => t.placeId)))];   // (v58.74: una entrada para una fecha de afuera del viaje no se visita)
       const tipicos = pd.paseo > 0 ? tipicosDe(tanda.city).filter(id => BY_ID[id]) : [];
       const opts = { start: J[ks[0]].date, dates: ks.map(k => J[k].date), exclude: noVan.length ? [...new Set([...exclude, ...noVan])] : exclude, slots, days: ks.length, perDay: pd, pace, hotel: tanda.hotel || null,
         excursions: excursions.filter(id => inCity(id, tanda.city)), must: [...new Set([...must.filter(id => inCity(id, tanda.city)), ...obligadas])], favs: favs.filter(id => inCity(id, tanda.city)),
