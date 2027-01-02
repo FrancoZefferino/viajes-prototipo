@@ -80,6 +80,8 @@ function bootLayers() {
   softenStyle(); addLayers(); ready = true; hideNote();
   if (last) renderMap(last);
 }
+// ¿se está señalando un punto del mapa? (el alojamiento o un lugar propio). Elegir el destino de un paseo (walkFrom) no cuenta: ahí lo que se toca es un pin
+const senalando = () => !!(UI.pickHotel || UI.pickPlace);
 export function initMap(el, h) {
   handlers = h; mapEl = el;
   if (typeof maplibregl === 'undefined' || !maplibregl || !maplibregl.Map) {
@@ -124,6 +126,8 @@ function startMap(el, h, lib) {
     try { map.setStyle(STYLE); map.once('style.load', bootLayers); } catch (e) { /* se reintenta la próxima vez */ }
   });
   map.on('click', e => {
+    // v58.73: mientras se señala un punto, el toque es para eso, caiga donde caiga (también sobre el ícono del alojamiento, un pin, un cartelito o un paseo dibujado)
+    if (senalando()) { cerrarEstacion(); handlers.onMapClick && handlers.onMapClick(e.lngLat); return; }
     const t = e.originalEvent && e.originalEvent.target;
     if (t && t.closest && t.closest('.mk, .hotel-mk, .tr-mk, .wk-mk')) { cerrarEstacion(); return; }   // tocar un pin cierra la ventanita de una estación
     if (t && t.closest && t.closest('.tr-pop')) return;   // un toque dentro de la ventanita de una estación no es un toque en el mapa
@@ -309,7 +313,7 @@ function drawStations() {
 function cerrarEstacion() { if (popEst) { try { popEst.remove(); } catch (e) { /* ya no está */ } popEst = null; } }
 // La estación que hay donde se tocó (con un margen para el dedo), o null. Mientras se señala un lugar en el mapa, ninguna: el toque es para eso.
 function estacionEn(pt) {
-  if (!ready || !map.style || !map.getLayer('estaciones') || UI.pickHotel || UI.pickPlace || UI.walkFrom) return null;
+  if (!ready || !map.style || !map.getLayer('estaciones') || senalando() || UI.walkFrom) return null;
   const m = 9, fs = map.queryRenderedFeatures([[pt.x - m, pt.y - m], [pt.x + m, pt.y + m]], { layers: CAPAS_EST.filter(c => map.getLayer(c)) });
   let mejor = null, d = Infinity;
   for (const f of fs) { const q = map.project(f.geometry.coordinates), x = Math.hypot(q.x - pt.x, q.y - pt.y); if (x < d) { d = x; mejor = f; } }
@@ -580,7 +584,10 @@ function drawMarkers() {
       b.title = nn.map(x => `Día ${x.d + 1}: parada ${x.n}`).join(' · ');
       el.appendChild(b);
     }
-    el.addEventListener('click', e => { e.stopPropagation(); cerrarEstacion(); handlers.openItem(it.id); });   // la ventana con fotos solo se abre desde acá (y cierra la ventanita de una estación)
+    el.addEventListener('click', e => {
+      if (senalando()) return;   // v58.73: el toque sigue hasta el mapa, que marca el punto
+      e.stopPropagation(); cerrarEstacion(); handlers.openItem(it.id);   // la ventana con fotos solo se abre desde acá (y cierra la ventanita de una estación)
+    });
     markerEls.set(it.id, { el, base, z });
     markers.push(new ML.Marker({ element: el, anchor: 'bottom' }).setLngLat([it.lng, it.lat]).addTo(map));
   }
