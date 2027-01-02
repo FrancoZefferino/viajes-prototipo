@@ -42,7 +42,7 @@ import { diagText } from './lib/diag.js';
 import { hm, fmt, fmtDur, money, setCurrency, km, iso, fmtDay, norm, coincide, esc, escBr, distKm, clampQty, MAX_QTY } from './lib/utils.js';
 import { searchPlaces, flagSvg, countryEntries, countLabel, featuredCountries, alphaCountries, pickTitle, searchCitiesAll } from './lib/countries.js';
 import { loadPhotos, setPhotoCity, loadThumbs, thumbOf, cityPhotoOf, loadCityPhoto, loadCityThumbs, cityThumbOf } from './lib/photos.js';
-import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity, setMe, flyMe, mapProblem, walkLine, drawnLines, drawnStations, goToStation, stationIcon } from './map.js';
+import { initMap, renderMap, focusItem, showItem, highlight, resizeMap, goToCity, setMe, flyMe, mapProblem, walkLine, drawnLines, drawnStations, goToStation, stationIcon, cerrarEstacion } from './map.js';
 import { GRUPOS_TR, gruposDe, iconoDeTramo } from './lib/estaciones.js';
 import { rutaDeTramo, rutasDelDia } from './lib/lineas.js';
 import { htmlRuta, chipDeRuta, iconoDeRuta, NOTA_LINEAS } from './lib/lineasvista.js';
@@ -460,8 +460,11 @@ function renderLegend() {
 // ¿hay que tocar algo en el mapa? (el alojamiento, un lugar propio o el destino de un paseo): va el cartel, sin el botón «Solo mi viaje», que en ventanas medianas lo taparía
 const picking = () => !!(UI.pickHotel || UI.pickPlace || UI.walkFrom);
 let wasPicking = false, pickingWalk = false;
+// v58.73: «Señalar en mapa» no queda esperando. El toque guarda el alojamiento en el momento y no se puede deshacer: si el modo seguía prendido, más tarde tocar un pin para mirarlo
+// lo corría. Se corta al irse a otra sección y cuando el alojamiento se resuelve de otra forma (elegirlo en el buscador, quitarlo, cancelar o empezar a cambiar otro).
+const noSenalarHotel = () => { if (UI.pickHotel) { UI.pickHotel = false; renderBanner(); } };
 function renderBanner() {
-  if (wasPicking !== picking()) { wasPicking = picking(); renderFilters(); }
+  if (wasPicking !== picking()) { wasPicking = picking(); if (wasPicking) cerrarEstacion(); renderFilters(); }   // v58.73: la ventanita de una estación no queda tapando lo que se va a tocar
   if (pickingWalk !== !!UI.walkFrom) { pickingWalk = !!UI.walkFrom; if (S.onlyTrip) renderMap({ plans: mapPlans() }); }   // «Solo mi viaje» se suspende mientras se elige el destino de un paseo propio
   let h = '';
   if (UI.pickHotel) h = `<div class="banner">${ic('bed-double')} <b>${isMobile() ? 'Tocá en el mapa' : 'Hacé clic en el mapa'}</b> donde está tu alojamiento <button class="btn sm line" onclick="App.cancelModes()">Cancelar</button></div>`;
@@ -592,7 +595,7 @@ function hotelSearchError(code) {
 // Una tarjeta por ciudad del viaje, con sus fechas y su alojamiento. Se abre desde Inicio (no es una sección de la barra).
 function hotelBlock(l) {
   const ed = UI.hotelEditing === l.id;
-  if (l.hotel && !ed) return `<div class="hotelsel"><div class="hicon">${ic('bed-double')}</div><div class="grow"><b>${esc(l.hotel.label)}</b><small>Podés arrastrar el ícono de la cama en el mapa para ajustar la ubicación.</small></div></div>
+  if (l.hotel && !ed) return `<div class="hotelsel"><div class="hicon">${ic('bed-double')}</div><div class="grow"><b>${esc(l.hotel.label)}</b><small>Queda fijo en el mapa. Si no está en su lugar, tocá «Cambiar».</small></div></div>
     <div class="row"><button class="btn sm line" onclick="App.hotelEdit('${l.id}')">Cambiar</button><button class="btn sm line" onclick="App.clearHotel('${l.id}')">Quitar</button></div>`;
   if (!ed) return `<div class="hotelsel pending"><div class="hicon">${ic('bed-double')}</div><div class="grow"><b>Hotel pendiente</b><small>Con tu hotel, cada día sale y vuelve de donde dormís.</small></div></div>
     <button class="btn sm line block" onclick="App.hotelEdit('${l.id}')">${ic('plus', 16)} Agregar alojamiento</button>`;
@@ -4906,6 +4909,7 @@ window.App = {
     if (t === 'settings') UI.setPage = null;   // v58.15: «Ajustes» de la barra siempre muestra la primera pantalla
     UI.tab = t; UI.sheet = false; UI.backTab = null;
     if (t !== 'dest') { UI.hotelEditing = false; cancelHotelSearch(); }
+    if (t !== 'map') noSenalarHotel();   // (un lugar propio a medio cargar sigue esperando: no se guarda hasta «Guardar lugar», y se perdería lo escrito)
     renderBadges(); renderPanel(); $('#pbody').scrollTop = 0;
     if (t === 'map') [60, 320].forEach(ms => setTimeout(resizeMap, ms));
     if (sigue === 'wiz' && wzPausado()) openWizard(); else if (sigue === 'new' && NT && NT.vista) ntSeguir();
@@ -5206,7 +5210,7 @@ window.App = {
     } else a.outside = true;
     afterOptChange(id); toast(v ? `${BY_ID[id].name}: visita exterior (~${OUTSIDE_MIN} min)` : `${BY_ID[id].name}: visita interior`);
   },
-  walkFrom(id) { if (noTrip()) { askTrip('Elegí tus destinos y fechas para crear paseos a pie.'); return; } UI.walkFrom = id; UI.pickHotel = false; closeModal(); toMapScreen(true); renderBanner(); toast('Ahora tocá en el mapa el lugar de destino'); },
+  walkFrom(id) { if (noTrip()) { askTrip('Elegí tus destinos y fechas para crear paseos a pie.'); return; } UI.walkFrom = id; UI.pickHotel = false; UI.pickPlace = false; closeModal(); toMapScreen(true); renderBanner(); toast('Ahora tocá en el mapa el lugar de destino'); },
   // v58.52 · pausas entre lugares (la ventana y las filas del día). La pausa por horario de antes ya no se crea ni se cambia: solo se elimina (cutRemove)
   pauseAdd(d) {
     const p = PLANS[d], gaps = p ? dayGaps(p.sim.steps) : [];
@@ -5330,7 +5334,7 @@ window.App = {
       const h = { lat: r.lat, lng: r.lng, label: r.label.split(',').slice(0, 3).join(',') };
       if (wzSubIs('hotel')) { const q = $('#hq'); WZ.sub.sel = h; WZ.sub.q = q ? q.value : ''; wzRender(true); return; }   // en el asistente queda elegido; se guarda con «Guardar alojamiento»
       l.hotel = h;
-      cancelHotelSearch(); UI.hotelEditing = false; save(); refresh({ fit: l.city === S.trip.city }); okToast('Alojamiento guardado');
+      cancelHotelSearch(); UI.hotelEditing = false; noSenalarHotel(); save(); refresh({ fit: l.city === S.trip.city }); okToast('Alojamiento guardado');
     };
     const c = getCity(l.city), km = c && c.center ? kmBetween(r, { lat: c.center[1], lng: c.center[0] }) : 0;
     if (km > FAR_KM) {                                     // un resultado de otra ciudad o país: se pregunta antes de guardarlo
@@ -5342,10 +5346,10 @@ window.App = {
   },
   // «Agregar» / «Cambiar» el alojamiento de una ciudad: abre la búsqueda en su tarjeta
   hotelEdit(id) {
-    cancelHotelSearch(); UI.hotelEditing = id; renderPanel();
+    cancelHotelSearch(); noSenalarHotel(); UI.hotelEditing = id; renderPanel();
     const q = $('#hq'); if (q) { q.scrollIntoView({ block: 'center' }); q.focus({ preventScroll: true }); }
   },
-  hotelCancel() { cancelHotelSearch(); UI.hotelEditing = false; renderPanel(); },
+  hotelCancel() { cancelHotelSearch(); noSenalarHotel(); UI.hotelEditing = false; renderPanel(); },
   // desde Inicio (resumen o «Siguiente paso»): va a la primera ciudad que no tiene alojamiento
   hotelNext() {
     const l = [...S.trip.legs].sort((a, b) => a.start.localeCompare(b.start)).find(x => !x.hotel);
@@ -5358,9 +5362,9 @@ window.App = {
     cancelHotelSearch();
     const l = S.trip.legs.find(x => x.id === id) || curLeg();
     if (l && l.city !== S.trip.city) { switchCity(l.city); if (UI.cityFilter) UI.cityFilter = l.city; UI.view = 'all'; save(); goToCity(); refresh({ fit: true }); }
-    UI.pickHotel = l ? l.id : true; UI.walkFrom = null; toMapScreen(true); renderBanner(); toast(isMobile() ? 'Tocá en el mapa donde está tu alojamiento' : 'Hacé clic en el mapa');
+    UI.pickHotel = l ? l.id : true; UI.walkFrom = null; UI.pickPlace = false; toMapScreen(true); renderBanner(); toast(isMobile() ? 'Tocá en el mapa donde está tu alojamiento' : 'Hacé clic en el mapa');
   },
-  clearHotel(id) { const l = S.trip.legs.find(x => x.id === id); if (l) l.hotel = null; cancelHotelSearch(); UI.hotelEditing = false; save(); refresh(); },
+  clearHotel(id) { const l = S.trip.legs.find(x => x.id === id); if (l) l.hotel = null; cancelHotelSearch(); noSenalarHotel(); UI.hotelEditing = false; save(); refresh(); },
   // revisión de caminatas (?revisar)
   auditRetry() { AUDIT_LIST.forEach(x => { if (routeInfo(x.pts).state === 'failed') forgetFail(x.pts); }); if (AUDIT_DRAW) AUDIT_DRAW(); },
   async diagCopy() {
@@ -5909,7 +5913,6 @@ initMap($('#map'), {
     cancelHotelSearch(); UI.pickHotel = false; UI.hotelEditing = false; backFromMap(); save(); refresh(); okToast('Alojamiento marcado');
     resumeWizard();   // si se pidió desde «Planificación inteligente», se vuelve al paso 2
   },
-  onHotelMoved(p) { const l = curLeg(); l.hotel = { ...l.hotel, lat: p.lat, lng: p.lng }; save(); refresh(); okToast('Ubicación del alojamiento ajustada'); },
 });
 window.addEventListener('resize', resizeMap);
 window.addEventListener('resize', fondo);
