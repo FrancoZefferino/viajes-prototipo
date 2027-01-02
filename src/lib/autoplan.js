@@ -81,7 +81,7 @@ import { FREE_CATS, priceKind, priceValid, isPaidKind, isFreeKind, isFreePlace }
 import { getCity } from '../data/cities.js';
 import { START_MIN, finRecomendado } from './wizhours.js';
 import { desgloseDia, totalDia } from './caminata.js';
-import { ordenConVacios, esValle, cargaDe, topeDeDias, pisoDeDia, PRIMEROS, atrasoDe } from './reparto.js';
+import { ordenConVacios, hayOrden, esValle, cargaDe, topeDeDias, pisoDeDia, PRIMEROS, atrasoDe } from './reparto.js';
 import { haySubidas, grupoDe, extraDe, cierreDe, esFueraDelArmado, kmDesdeParada, infoSubida, motivoDeCierre } from './subidas.js';
 import { walkLimits } from './prefs.js';
 import { AL_PASO, esPaseo, quedaAlPaso, ahorroAlPaso, seSumaSolo } from './alpaso.js';
@@ -106,6 +106,7 @@ const FAV_KM = 2;       // un favorito «vale» hasta 2 km de recorrido extra (u
 const RANK_KM = 0.06;    // cuánto "vale" cada puesto de importancia, medido en km de recorrido
 const FLEX_MAX_KM = 2.5;  // una tienda no puede alargar el recorrido del día más que esto
 const FILL_KM = 1.6;     // al completar días, un lugar nuevo no puede alargar el recorrido más que esto
+const LEJOS_KM = 30;     // v58.74: castigo por dejar lo más importante en un día que después no se puede adelantar (ver `lejos`)
 const OVERLAP_KM = 1.0;  // castigo (en km de recorrido) por cada lugar de OTRO día que queda sobre el camino de una caminata
 const NEAR_KM = 0.6;     // a esta distancia del trazado de una caminata se considera "en su camino"
 const PROX_KM = 0.6;     // dos lugares a menos de esto se prefieren en el mismo día (si no, el viajero vuelve a la misma zona otro día)
@@ -142,6 +143,9 @@ const mean = pts => ({ lat: pts.reduce((s, p) => s + p.lat, 0) / pts.length, lng
 //   para el recorrido y no se devuelven). Un día con menos de 75 minutos entre "desde" y "hasta" no se arma.
 //   general (v58.72): true si ese "hasta" es la hora general del viaje (la misma para todos los días), no la de un traslado ni una propia del
 //   día. Un día así es un día común: se ordena por cansancio, se reparte y puede quedar libre, como uno sin hora de terminar.
+//   desdeGeneral (v58.74): true si ese "desde" es la hora general de empezar y es después de las 9:30 (todos los días arrancan a las 10:00, por ejemplo).
+//   Al ordenar los días, ninguno es especial por eso: se cambian entre ellos. Para todo lo demás sigue siendo especial, como hasta la v58.73: no puede
+//   quedar libre ni se reparte si sobran días.
 // slack: los máximos por día son una guía y un día puede pasarse un poco (+2 si el máximo es 3 o más, +1 si es 1 o 2;
 //   si es 0 sigue en 0). Así se juntan en un mismo día lugares que están a pocas cuadras. El total del viaje no cambia
 //   y el tiempo del día sigue mandando. Sin slack, el máximo por día es exacto.
@@ -191,6 +195,12 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // ninguno era «común» y se apagaban el orden por cansancio (v58.59) y los días libres. Medido el 1/1/2027: en Roma el día 3 pasaba a ser el
   // que más se caminaba, y Brujas en 10 días pasaba de 7 días llenos y 3 libres a 10 días con 2 o 3 visitas.
   const especial = d => slot(d).from > DAY0 || (untilOf(d) < Infinity && !slot(d).general);
+  // v58.74: lo mismo, para ORDENAR los días. Si todos arrancan a la hora general (desdeGeneral), ninguno es especial por arrancar tarde: con `especial`
+  // acá, quien elegía empezar a las 10:00 se quedaba sin el orden por cansancio y con lo más importante en cualquier día.
+  const noSeMueve = d => (slot(d).from > DAY0 && !slot(d).desdeGeneral) || (untilOf(d) < Infinity && !slot(d).general);
+  const horasDe = d => slot(d).from + '|' + untilOf(d);   // dos días solo se cambian entre sí si arrancan y terminan a la misma hora
+  const numOf = d => (nums && Number.isInteger(nums[d]) ? nums[d] : d + 1);   // qué día del viaje es
+  const diaEn = d => numOf(d) - numOf(0) + 1;   // v58.74: y qué día de la ciudad (1 = el primero que se arma): si se rehacen el 1 y el 8, el segundo es el 8, no el 2
   const hastaDe = d => (untilOf(d) < Infinity ? untilOf(d) : finSinLimite(pace));   // v58.72: hasta cuándo se puede usar ese día
   // un día con menos de 75 minutos de margen entre "desde" y "hasta" (o con un traslado que lo ocupa) no se arma: queda para el traslado
   // (v58.72: sin hora de terminar cuenta la de su ritmo: llegar a las 21:30 no deja nada para armar)
@@ -568,7 +578,40 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   };
   // v58.68 · ZONA: lo que cuestan los saltos largos de un día (sin el más largo), sobre su orden aproximado (el mismo con el que se cuentan sus km)
   const zonaDe = info => (info.zona != null ? info.zona : (info.zona = info.n < 2 ? 0 : costoDeSaltos(saltosDe(info.order.flat().map(id => BY_ID[id]).filter(Boolean)))));
+  // v58.74 · LO MÁS IMPORTANTE, EN UN DÍA QUE SE PUEDA ADELANTAR. Con la búsqueda terminada, el día del número uno se lleva entero a los primeros de la ciudad
+  // (fatigueOrder). Pero hay días que no se mueven (el de salida, el de una entrada, el que tiene horario propio) y un día no va a una fecha en que algo suyo
+  // cierra. Si la búsqueda no lo mira, lo deja en el día en que hay que irse, o con un museo que cierra lunes y martes en un viaje que empieza un lunes, y queda
+  // atrasado. Por eso dejarlo así le cuesta LEJOS_KM (el doble si es el monumento: si no entran los dos, primero él). Es un costo, no una prohibición: nunca lo deja
+  // afuera (no visitarlo cuesta lo mismo), y si no hay otra forma queda donde quedó. Medido el 2/1/2027: 27 estadías de 4 y 5 días con llegada a las 16:00 y salida a
+  // las 14:00; sin esto, en 7 quedaba uno de los dos fuera de sus días; con esto, en ninguna.
+  //   uno.dias: los días en los que el número uno se atrasa lo menos posible
+  //   enTermino: ¿pueden quedar ESTOS números uno en sus días, a la vez, y todos los demás días en una fecha en la que no cierra nada suyo? Hay que mirarlos juntos: en
+  //   Venecia, desde un sábado, cada uno llegaba por su cuenta, pero el martes (el cuarto día) no podía ser de ningún otro y uno de los dos se atrasaba.
+  const conFecha = new Set([...Object.entries(pinned).filter(([id]) => BY_ID[id].cat !== 'excursion').map(([, d]) => d), ...extraPins.map(x => x.day)]);
+  const QUIETOS = new Set(R0.filter(d => conFecha.has(d) || slot(d).keep.length > 0 || noSeMueve(d))), HORAS = new Map(R0.map(d => [d, horasDe(d)]));
+  const UNOS = Object.entries(numerosUno(Object.fromEntries([...[...IMP].filter(id => R0.some(d => !closedOn(BY_ID[id], d))), ...Object.keys(pinned)].map(id => [id, 0]))))
+    .filter(([, id]) => IMP.has(id))
+    .map(([c, id]) => { const va = R0.filter(d => !closedOn(BY_ID[id], d)), atr = d => atrasoDe([c], diaEn(d)), min = Math.min(...va.map(atr)); return { id, km: LEJOS_KM * (c === 'monumento' ? 2 : 1), dias: va.filter(d => atr(d) === min) }; });
+  const abreEl = d => { const i = dayInfo(d); return i.abre || (i.abre = new Set(R0.filter(x => st[d].ids.every(id => !closedOn(BY_ID[id], x))))); };   // en qué fechas no cierra nada de lo que hoy está en ese día
+  let deR = null, sueltos = [];   // los días que se pueden cambiar entre sí, de los que se están armando (R cambia mientras se decide cuántos quedan libres)
+  const enTermino = unos => {
+    if (deR !== R) { deR = R; sueltos = R.filter(d => !QUIETOS.has(d)); }
+    return hayOrden(sueltos.length, (g, p) => {
+      const d = sueltos[g], x = sueltos[p];
+      return HORAS.get(d) === HORAS.get(x) && (g === p || abreEl(d).has(x)) && unos.every(u => dayOf[u.id] !== d || u.dias.includes(x));
+    });
+  };
+  const lejos = () => {
+    let km = 0;
+    const van = [];
+    for (const u of UNOS) { const d = dayOf[u.id]; if (d != null && !QUIETOS.has(d)) van.push(u); else if (d == null || !u.dias.includes(d)) km += u.km; }
+    if (!van.length || enTermino(van)) return km;
+    if (van.length < 2) return km + van[0].km;
+    const [a, b] = van;
+    return km + Math.min(enTermino([a]) ? b.km : Infinity, enTermino([b]) ? a.km : Infinity, a.km + b.km);
+  };
   // objetivo a minimizar: suma de recorridos + saltos largos (zona) + desparejo entre días + lugares que dos días comparten de camino + recorridos que se pisan + variedad
+  // + lo más importante en un día que después no se puede adelantar (v58.74)
   // (conZona = false: el objetivo de siempre, sin la zona. Lo usa tiendasPass para decidir SI algo se suma: la zona ordena, no decide cuánto entra)
   const objective = (conZona = true) => {
     let km = 0, tt = 0;
@@ -576,7 +619,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
     const m = tt / R.length;
     let bal = 0;
     for (const d of R) bal += ((st[d].time - m) / 60) ** 2;
-    return km + BETA * bal + OVERLAP_KM * overlapCount() + CROSS_W * crossKm() + varW * variety();
+    return km + BETA * bal + OVERLAP_KM * overlapCount() + CROSS_W * crossKm() + varW * variety() + lejos();
   };
   // (ids, v58.61: lo que ese día ya tiene; un lugar de una subida que ya está en el día no vuelve a sumar el viaje)
   const fits = (cnt, time, it, cost = 0, ids = null) => mustSet.has(it.id)
@@ -650,7 +693,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   // CANSANCIO (v58.59 · Caminatas 6A, definido con Franco el 27/12/2026; las reglas están en lib/reparto.js): los días valen igual para el
   // reparto, pero no para quien camina. Ningún día pierde visitas: se cambia el ORDEN de los días. Los días 3, 6 y 9 del viaje son los que
   // menos se caminan y los demás van de más a menos caminados (el primer día es el de más energía).
-  // v58.74: antes que el cansancio va lo más visitado: el día del monumento número uno, en los 2 primeros de la ciudad; el del museo, en los 3 primeros.
+  // v58.74: antes que el cansancio va lo más importante: el día del monumento número uno, en los 2 primeros de la ciudad; el del museo, en los 3 primeros.
   // Solo se mueven los días "comunes": no los que tienen entradas con fecha, lugares tuyos o arrancan más tarde.
   // «Cuánto se camina» es el «A pie» que muestra la pantalla para ese día (lib/caminata.js sobre simulate(): traslados a pie, paseos, 200 m
   // por visita y la caminata hasta las estaciones), con el nivel de caminata y la movilidad del viajero. Es una estimación, como en pantalla:
@@ -662,7 +705,6 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   //     se busca por aproximación y depende del orden de entrada.
   const ORD = new Map(POOL.map((it, i) => [it.id, i]));
   const CITY = (ITEMS.find(it => it && it.city) || {}).city || null;
-  const numOf = d => (nums && Number.isInteger(nums[d]) ? nums[d] : d + 1);
   const aPieDe = (ids, d) => {
     if (!ids.length) return 0;
     const outside = {};
@@ -674,10 +716,10 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
   };
   function fatigueOrder(dayOf) {
     const pinnedDays = new Set([...[...fixedIds].map(id => dayOf[id]), ...extraPins.map(x => x.day)]);
-    const freeAll = R.filter(d => !pinnedDays.has(d) && slot(d).keep.length === 0 && !especial(d));
+    const freeAll = R.filter(d => !pinnedDays.has(d) && slot(d).keep.length === 0 && !noSeMueve(d));
     // un día que arranca más temprano tiene más tiempo que otro: los días solo se intercambian entre los que arrancan (y, v58.72, terminan) a la misma hora
     const byFrom = new Map();
-    for (const d of freeAll) { const k = slot(d).from + '|' + untilOf(d); if (!byFrom.has(k)) byFrom.set(k, []); byFrom.get(k).push(d); }
+    for (const d of freeAll) { const k = horasDe(d); if (!byFrom.has(k)) byFrom.set(k, []); byFrom.get(k).push(d); }
     const uno = numerosUno(dayOf);
     let res = dayOf;
     for (const free of byFrom.values()) res = fatigueGroup(res, free, uno);
@@ -706,7 +748,7 @@ export function* autoPlanSteps({ start, days, perDay, excursions = [], pace = 'n
     const lleva = free.map(d => Object.keys(PRIMEROS).filter(c => uno[c] != null && grp[d].includes(uno[c])));
     // orden[p] = qué grupo (el del día free[g]) va en el día free[p]; un lugar no va a un día en que está cerrado. Si no hay forma, queda como está.
     const orden = ordenConVacios({ cargas: free.map(carga), valles: free.map(d => esValle(numOf(d))), puede: (g, p) => grp[free[g]].every(id => !closedOn(BY_ID[id], free[p])),
-      atraso: (g, p) => atrasoDe(lleva[g], free[p] + 1) });
+      atraso: (g, p) => atrasoDe(lleva[g], diaEn(free[p])) });
     if (!orden) return dayOf;
     const out2 = { ...dayOf };
     orden.forEach((g, p) => { for (const id of grp[free[g]]) out2[id] = free[p]; });
