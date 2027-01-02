@@ -87,7 +87,7 @@ p { margin: 8px 0; }
 .mk.idle .mk-num { display: none; }
 /* banderita de fin del recorrido del día */
 .end-mk { line-height: 0; pointer-events: none; z-index: 7; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
-.hotel-mk { cursor: grab; display: flex; flex-direction: column; align-items: center; }
+.hotel-mk { cursor: default; display: flex; flex-direction: column; align-items: center; }
 .hotel-mk .hb { width: 38px; height: 38px; border-radius: 11px; background: #142D38; border: 2.5px solid #fff; box-shadow: 0 3px 10px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; }
 .hotel-mk .ht { width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 8px solid #142D38; margin-top: -1px; }
 /* v58.17 (A1): crédito fijo del mapa (reemplaza al control de atribución de MapLibre, que se saca) */

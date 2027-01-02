@@ -592,7 +592,7 @@ function hotelSearchError(code) {
 // Una tarjeta por ciudad del viaje, con sus fechas y su alojamiento. Se abre desde Inicio (no es una sección de la barra).
 function hotelBlock(l) {
   const ed = UI.hotelEditing === l.id;
-  if (l.hotel && !ed) return `<div class="hotelsel"><div class="hicon">${ic('bed-double')}</div><div class="grow"><b>${esc(l.hotel.label)}</b><small>Podés arrastrar el ícono de la cama en el mapa para ajustar la ubicación.</small></div></div>
+  if (l.hotel && !ed) return `<div class="hotelsel"><div class="hicon">${ic('bed-double')}</div><div class="grow"><b>${esc(l.hotel.label)}</b><small>Queda fijo en el mapa. Si no está en su lugar, tocá «Cambiar».</small></div></div>
     <div class="row"><button class="btn sm line" onclick="App.hotelEdit('${l.id}')">Cambiar</button><button class="btn sm line" onclick="App.clearHotel('${l.id}')">Quitar</button></div>`;
   if (!ed) return `<div class="hotelsel pending"><div class="hicon">${ic('bed-double')}</div><div class="grow"><b>Hotel pendiente</b><small>Con tu hotel, cada día sale y vuelve de donde dormís.</small></div></div>
     <button class="btn sm line block" onclick="App.hotelEdit('${l.id}')">${ic('plus', 16)} Agregar alojamiento</button>`;
@@ -5909,7 +5909,6 @@ initMap($('#map'), {
     cancelHotelSearch(); UI.pickHotel = false; UI.hotelEditing = false; backFromMap(); save(); refresh(); okToast('Alojamiento marcado');
     resumeWizard();   // si se pidió desde «Planificación inteligente», se vuelve al paso 2
   },
-  onHotelMoved(p) { const l = curLeg(); l.hotel = { ...l.hotel, lat: p.lat, lng: p.lng }; save(); refresh(); okToast('Ubicación del alojamiento ajustada'); },
 });
 window.addEventListener('resize', resizeMap);
 window.addEventListener('resize', fondo);

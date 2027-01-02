@@ -585,16 +585,16 @@ function drawMarkers() {
     markers.push(new ML.Marker({ element: el, anchor: 'bottom' }).setLngLat([it.lng, it.lat]).addTo(map));
   }
   applyHighlight();
-  // alojamiento: ícono de cama, se puede arrastrar para ajustar
+  // alojamiento: ícono de cama. Queda fijo (v58.73): hasta la v58.72 se arrastraba, y al mover el mapa con el dedo encima el alojamiento se corría
+  // y se guardaba sin querer. Se cambia solo a propósito, desde su tarjeta («Cambiar», en «Ciudades, fechas y alojamiento»).
   const hotel = curHotel();   // el alojamiento de la ciudad que se está mirando
   if (hotel) {
     if (!hotelMarker) {
       const el = document.createElement('div');
       el.className = 'hotel-mk';
-      el.title = 'Tu alojamiento (arrastralo para ajustar la ubicación)';
+      el.title = 'Tu alojamiento';
       el.innerHTML = `<div class="hb"><svg viewBox="0 0 24 24" width="21" height="21" fill="#fff">${ICONS.hotel}</svg></div><div class="ht"></div>`;
-      hotelMarker = new ML.Marker({ element: el, anchor: 'bottom', draggable: true }).setLngLat([hotel.lng, hotel.lat]).addTo(map);
-      hotelMarker.on('dragend', () => { const p = hotelMarker.getLngLat(); handlers.onHotelMoved({ lat: p.lat, lng: p.lng }); });
+      hotelMarker = new ML.Marker({ element: el, anchor: 'bottom' }).setLngLat([hotel.lng, hotel.lat]).addTo(map);
     } else hotelMarker.setLngLat([hotel.lng, hotel.lat]);
     hotelMarker.getElement().style.zIndex = 6;
   } else if (hotelMarker) { hotelMarker.remove(); hotelMarker = null; }
