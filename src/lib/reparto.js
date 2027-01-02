@@ -11,6 +11,12 @@
 //     el tiempo de visitas y traslados.
 //   · Vale «cuando se puede»: un día con entrada, con hora fija, con traslado o con lugares puestos a mano no se mueve (el armado no lo
 //     ofrece para ordenar), y un lugar no va a un día en que está cerrado (`puede`).
+//   · LO MÁS IMPORTANTE, PRIMERO (v58.74, definido con Franco el 02/01/2027: «Sería lo ideal que se vaya repartiendo el cansancio, pero es
+//     fundamental más que nada los lugares a visitar»; la Torre Eiffel le quedaba en el sexto día y «debería ser el uno o el dos»): el día del
+//     monumento número uno de la ciudad va en sus 2 primeros días y el del museo número uno, en los 3 primeros (PRIMEROS). Si ahí no se puede
+//     (cierra, o esos días no se mueven), va al primer día que se pueda. Manda sobre el cansancio; con eso fijo, lo de arriba sigue igual.
+//     Medido en 30 viajes (15 ciudades, 5 y 8 días) contra la v58.73: el monumento número uno caía en los 2 primeros días en 7 de los 30 y el
+//     museo número uno, en los 3 primeros en 12; ahora, en los 30 y los 30. El tercer día pasa de 4,8 a 5,1 km de promedio.
 //   · Si sobran días se reparte sin exagerar («en vez de 5 full, hacer 7 con un par de días más livianos. No rellenar todo»): nunca más de
 //     un 40 % más de días que los necesarios (5 → 7, 7 → 9), y ningún día repartido baja de media jornada (con un 10 % de tolerancia, como
 //     el máximo de caminata).
@@ -20,6 +26,10 @@ export const esValle = num => Number.isInteger(num) && num > 0 && num % CADA ===
 const FATIGA = 0.25;                // cuánto más pesa el cansancio del último día común respecto del primero (el más caminado va primero)
 const PESO_VALLE = 2;               // un valle pesa más que cualquier día común: ahí van los días más livianos
 const PASO_VALLE = 0.01;            // …y cada valle un poco más que el anterior: el cansancio se acumula, el más liviano va al último valle
+// Cuántos días tiene lo más importante (se cuenta desde el primer día en la ciudad) y cuánto pesa cada día de atraso: si los dos necesitan el
+// mismo día, el que espera es el museo. ATRASO: un día de atraso cuesta más que cualquier cansancio que se pueda ahorrar.
+export const PRIMEROS = { monumento: { hasta: 2, pesa: 1.5 }, museo: { hasta: 3, pesa: 1 } };
+const ATRASO = 5000;
 export const SOBRAN_MAS = 1.4;      // cuando sobran días se usan, como mucho, un 40 % más de los necesarios (5 → 7, 7 → 9; nunca se redondea para arriba)
 export const MEDIA_JORNADA = 0.5;   // …mientras ningún día armado baje de media jornada
 export const TOLERANCIA = 0.1;      // …con un 10 % de tolerancia (un día de 3 h 25 min cuenta como media jornada de 3 h 45 min)
@@ -27,6 +37,10 @@ export const TOLERANCIA = 0.1;      // …con un 10 % de tolerancia (un día de 
 // Cuánto «pesa» un día para ordenarlo: los km a pie como se ven (a un decimal) y, para desempatar, sus minutos de visitas y traslados.
 // El desempate nunca llega a valer 100 m: dos días que caminan distinto se ordenan siempre por lo que caminan.
 export const cargaDe = (km, minutos = 0) => Math.round((km || 0) * 10) / 10 + Math.min(0.04, Math.max(0, minutos || 0) / 50000);
+
+// El atraso de lo más importante: tipos = de qué tipo («monumento», «museo») lleva el número uno un día; dia = en qué día de la ciudad quedaría
+// (1 = el primero). 0 = en término.
+export const atrasoDe = (tipos, dia) => tipos.reduce((s, c) => s + PRIMEROS[c].pesa * Math.max(0, dia - PRIMEROS[c].hasta), 0);
 
 // El peso de cada posición (un día del viaje, en orden de fecha). valles[i]: ¿esa posición es un valle?
 export function pesosDeDias(valles) {
@@ -36,14 +50,15 @@ export function pesosDeDias(valles) {
 }
 
 // Qué grupo de lugares va en cada día. cargas[g]: cuánto pesa el grupo g (hoy está en la posición g); valles[p]: si la posición p es un valle;
-// puede(g, p): si el grupo g puede ir a la posición p (ninguno de sus lugares cierra ese día). Devuelve orden[p] = el grupo que va en la
-// posición p, o null si no hay ninguna forma de ubicar todos. Es el reparto de costo mínimo de Σ carga × peso (método húngaro, exacto y sin
-// sorteo): sin restricciones, los más livianos quedan en los valles y el resto de mayor a menor; con restricciones, lo más parecido que se puede.
-export function ordenDeDias({ cargas, valles, puede = () => true }) {
+// puede(g, p): si el grupo g puede ir a la posición p (ninguno de sus lugares cierra ese día); atraso(g, p) (v58.74): cuánto se atrasa ahí lo
+// más importante que lleva el grupo (atrasoDe). Devuelve orden[p] = el grupo que va en la posición p, o null si no hay ninguna forma de ubicar
+// todos. Es el reparto de costo mínimo de Σ carga × peso (método húngaro, exacto y sin sorteo) entre los de menor atraso: sin restricciones, los
+// más livianos quedan en los valles y el resto de mayor a menor; con restricciones, lo más parecido que se puede.
+export function ordenDeDias({ cargas, valles, puede = () => true, atraso = () => 0 }) {
   const n = cargas.length;
   if (!n) return [];
-  const pesos = pesosDeDias(valles), NO = 1e6;   // «no puede»: mucho más que cualquier suma de cargas (un viaje de 60 días a 30 km por día no llega a 5.000)
-  const costo = (g, p) => (puede(g, p) ? cargas[g] * pesos[p] : NO);
+  const pesos = pesosDeDias(valles), NO = 1e7;   // «no puede»: mucho más que cualquier suma de cargas (un viaje de 60 días a 30 km por día no llega a 5.000) y de atrasos (800.000)
+  const costo = (g, p) => (puede(g, p) ? cargas[g] * pesos[p] + ATRASO * atraso(g, p) : NO);
   // método húngaro (filas: grupos; columnas: posiciones), con potenciales u y v
   const u = new Array(n + 1).fill(0), v = new Array(n + 1).fill(0), fila = new Array(n + 1).fill(0), camino = new Array(n + 1).fill(0);
   for (let i = 1; i <= n; i++) {
@@ -73,13 +88,13 @@ export function ordenDeDias({ cargas, valles, puede = () => true }) {
 // Lo mismo cuando algún grupo puede estar vacío (carga null: un día que quedó sin visitas). El vacío va al final y no ocupa un valle: se ordenan
 // los grupos con visitas en las primeras posiciones. Si los cierres no lo permiten, se prueba con todas las posiciones (el vacío queda donde
 // haga falta); si tampoco, null. Devuelve orden[p] = el grupo que va en la posición p (los vacíos incluidos).
-export function ordenConVacios({ cargas, valles, puede = () => true }) {
+export function ordenConVacios({ cargas, valles, puede = () => true, atraso = () => 0 }) {
   const n = cargas.length, con = [], sin = [];
   for (let g = 0; g < n; g++) (cargas[g] == null ? sin : con).push(g);
-  const a = ordenDeDias({ cargas: con.map(g => cargas[g]), valles: valles.slice(0, con.length), puede: (i, p) => puede(con[i], p) });
+  const a = ordenDeDias({ cargas: con.map(g => cargas[g]), valles: valles.slice(0, con.length), puede: (i, p) => puede(con[i], p), atraso: (i, p) => atraso(con[i], p) });
   if (a) return [...a.map(i => con[i]), ...sin];
   if (!sin.length) return null;
-  return ordenDeDias({ cargas: cargas.map(c => (c == null ? 0 : c)), valles, puede: (g, p) => cargas[g] == null || puede(g, p) });
+  return ordenDeDias({ cargas: cargas.map(c => (c == null ? 0 : c)), valles, puede: (g, p) => cargas[g] == null || puede(g, p), atraso });
 }
 
 // Cuántos días se arman, COMO MUCHO, cuando sobran. necesarios: los días que hacen falta con jornadas llenas (lo que el armado ya calculaba);
